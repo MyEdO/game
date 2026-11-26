@@ -1,7 +1,7 @@
 /**
  * Le bord (#4411) : les postes où l'on affecte les héros aux rôles du navire, la station du héros choisi, les Activités
- * de la semaine en mer (`../../voyage.md`, sections `postes-de-bord*`, `activites-en-mer`). Rôles et compétences : MDG 14
- * l.15-37 ; Moral : MDG 14 l.133-143 ; `src/data/crew-roles.json`, `src/noyau/shipCrew.ts` ; station : MDG 13 l.714,
+ * de la semaine en mer (`../../voyage.md`, sections `postes-de-bord*`, `activites-en-mer`). Rôles et compétences :
+ * MDG 14 l.15-37 ; Moral : MDG 14 l.133-143 ; `src/data/crew-roles.json`, `src/noyau/shipCrew.ts` ; station : MDG 13 l.714,
  * l.730, l.751, `src/data/ship-stations.json` ; Activités : MDG 15 l.266-300, `src/noyau/seaActivities.ts`.
  */
 import { groupe } from './compagnie.ts';

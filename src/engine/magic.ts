@@ -1138,8 +1138,8 @@ export function resolveMagicMissile(
 
 /** Part du DR d'Incantation ajoutée aux Dégâts d'un Projectile magique (LDB 46 l.101) — sous
  *  `VDM 02 l.68` : « Pour calculer les Dégâts, ajoutez le Bonus de Force Mentale du lanceur aux
- *  Dégâts du Sort. » Le DR retiré peut être regagné en Dégâts par la Surincantation (`VDM 02
- *  l.198`, `missileOvercastDamageBonus`). Point de lecture UNIQUE du delta (option
+ *  Dégâts du Sort. » Le DR retiré peut être regagné en Dégâts par la Surincantation
+ *  (`VDM 02 l.198`, `missileOvercastDamageBonus`). Point de lecture UNIQUE du delta (option
  *  `magie-vdm-incantation`). */
 export function missileDamageSL(sl: number, overcastDamageSteps = 0, source: OvercastSource = 'arcane', cat: Catalogue = catalogueDuProcessus()): number {
   return regle('magie-vdm-incantation', cat) === true

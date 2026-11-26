@@ -5,8 +5,8 @@ import type { Scene } from './scene';
 
 /**
  * #210 Lot 3 — cases de FORMATION autour de l'empreinte d'un poste terrestre CREWÉ (bélier, batterie de
- * siège…) : `crewFormationSlots` (géométrie pure, ADE II 8 l.258 — « on pousse par les flancs/
- * l'arrière ») et `assignCrewFormation` (occupation de scène + repli `findFreeTile`).
+ * siège…) : `crewFormationSlots` (géométrie pure, formation d'interface #210)
+ * et `assignCrewFormation` (occupation de scène + repli `findFreeTile`).
  */
 const scene = (w = 10, h = 10): Scene =>
   ({ id: 's', name: 's', dimensions: { w, h }, ambiance: 'jour', layers: [{ z: 0, tiles: new Array(w * h).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;

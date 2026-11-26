@@ -951,7 +951,7 @@ export function aPassifVisible(c: Combatant): boolean {
 export function passiveMods(c: Combatant): PassiveMod[] {
   const out: PassiveMod[] = [];
   out.push(...traumaPassiveMods(c));
-  // LDB 20 l.157–159 ; LDB 18 l.340, l.342
+  // LDB 20 l.157-159 ; LDB 18 l.340, l.342
   if (c.diseases?.length && modSurvives(c, 'maladie')) {
     out.push(...diseasePassiveOps(c)); // déjà kind `maladie` + `src` = le symptôme émetteur
   }
@@ -1173,8 +1173,8 @@ function senseMatches(opSense: PairedSense | undefined, testSense: PairedSense |
   return opSense == null || testSense == null || opSense === testSense;
 }
 
-/** Pénalités permanentes à une Compétence nommée dues aux traumatismes (séquelle de fracture, LDB 18
- *  l.202/212 — ex. −5/−10 « Langue » après une fracture à la Tête). `testSense` restreint les `skillMod`
+/** Pénalités permanentes à une Compétence nommée dues aux traumatismes (séquelle de fracture,
+ *  LDB 18 l.202/212 — ex. −5/−10 « Langue » après une fracture à la Tête). `testSense` restreint les `skillMod`
  *  qui portent un `sense` (Surdité, LDB 18 : Perception auditive seulement — `senseMatches`) au Test COURANT ;
  *  transmis par `testValue`. Sommées (LDB 14 l.95) ; ≤ 0. */
 export function traumaSkillPenaltyParts(c: Combatant, skill?: string, testSense?: PairedSense): PassiveMod[] {

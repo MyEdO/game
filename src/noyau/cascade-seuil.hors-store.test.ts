@@ -3,8 +3,8 @@
  * tirage (`roulerDe`), lu contre un INDICE déclaré SUR l'étape.
  *
  * Ce que ces contrats tiennent :
- *  - le sens de la comparaison est celui du RAW — « obtient le nombre de l'*Indice* ou PLUS » (LDB 85
- *    l.98, Démoniaque), « résultat SUPÉRIEUR OU ÉGAL à *Indice* » (LDB 85 l.278, Protection) : l'égalité
+ *  - le sens de la comparaison est celui du RAW — « obtient le nombre de l'*Indice* ou PLUS »
+ *    (LDB 85 l.98, Démoniaque), « résultat SUPÉRIEUR OU ÉGAL à *Indice* » (LDB 85 l.278, Protection) : l'égalité
  *    SAUVE ;
  *  - un dé JETÉ s'ÉCRIT, qu'il sauve ou non, à l'unique graphie du seuil (`formatWardSave`), et la
  *    PROVENANCE se dit quand une zone octroie le Trait (Dôme, LDB 47 l.410) ;

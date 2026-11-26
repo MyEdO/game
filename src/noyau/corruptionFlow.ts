@@ -140,8 +140,8 @@ function denouementDExposition(get: Get, set: Set, hero: Combatant, gain: number
   return gainCorruption(get, set, hero, gain, align).lignes;
 }
 
-/** Les Points que doit le Test d'Exposition jeté de la fenêtre `pc` (`corruptionGain`) ; 0 pour un Test de seuil. LDB 19
- *  l.35 ; LDB 19 l.48 ; LDB 19 l.58 */
+/** Les Points que doit le Test d'Exposition jeté de la fenêtre `pc` (`corruptionGain`) ; 0 pour un Test de seuil.
+ *  LDB 19 l.35 ; LDB 19 l.48 ; LDB 19 l.58 */
 export function gainDeLExposition(pc: PendingCorruption): number {
   return pc.kind === 'seuil' || pc.roll == null ? 0 : corruptionGain(pc.level ?? 'mineure', !!pc.success, pc.sl ?? 0);
 }

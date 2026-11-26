@@ -130,7 +130,7 @@ describe('le Marchandage joué par le pont', () => {
   });
 });
 
-describe('les contacts de Guilde par le pont (LDB 68 l.46–48)', () => {
+describe('les contacts de Guilde par le pont (LDB 68 l.46-48)', () => {
   it('joue les boutons de l’étal, du choix de Guilde et des deux jets, puis rend l’étal', () => {
     const { sauvegarde, echec } = surUnBancHorsTest((banc) => {
       const g = banc.getState;

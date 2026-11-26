@@ -160,8 +160,8 @@ describe('Middenball — les camps, le tour, la somme (NADJ 16 l.117-119)', () =
   });
 
   /**
-   * L'AVANTAGE AGIT (l.119 : « en utilisant les règles habituelles relatives à l'Avantage » ; LDB 14
-   * l.30 : « +10 à un Test de Combat ou de Psychologie approprié »). Il ne suffit pas de le COMPTER
+   * L'AVANTAGE AGIT (l.119 : « en utilisant les règles habituelles relatives à l'Avantage » ;
+   * LDB 14 l.215 : « +10 à un Test de Combat ou de Psychologie appropriés »). Il ne suffit pas de le COMPTER
    * sur la fiche : il doit entrer dans la CIBLE du tour suivant — et seulement pour un Test de Combat.
    */
   it('deux tours gagnés d’affilée : Avantage 2, pour le héros comme pour les figurants de son camp (LDB 14 l.204-209)', () => {

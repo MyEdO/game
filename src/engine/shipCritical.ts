@@ -52,7 +52,7 @@ export const shipLocationLabel = (loc: ShipLocation): PlayerText => t(SHIP_LOC_K
  *  de Localisation) + `hull.criticalTable` (jeu de Critiques). Absentes → jeu naval MDG (comportement historique). */
 export interface HullCritOpts { locationTable?: string | null; criticalTable?: string | null }
 
-/** MSRC 07 l.48–58, l.72–94 ; MDG 13 l.571–582, l.656–664. */
+/** MSRC 07 l.48-58, l.72-94 ; MDG 13 l.571-582, l.656-664. */
 export function optsDeCritiqueDeCoque(
   coque: CoqueAvecContexteNaval,
   trajet?: ContexteDeTrajetNaval,

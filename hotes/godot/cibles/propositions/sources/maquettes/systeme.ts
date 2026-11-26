@@ -1,7 +1,7 @@
 /**
  * LE SYSTÈME (#4411) : l'instant de la partie en cours et la séance de la compagnie, communs aux écrans posés hors du jeu
  * (menu de la partie, sauvegardes, fin de séance, fin de chapitre). Motivations et Ambitions écrites : les exemples de
- * LDB 05 l.444, l.776-778, l.786-788 ; ce qu'octroie une Ambition accomplie : LDB 05 l.795-799, l.837-841.
+ * LDB 05 l.443, l.776-778, l.786-788 ; ce qu'octroie une Ambition accomplie : LDB 05 l.795-799, l.837-841.
  */
 import type { HerosDeLaSeance, Instant, Seance } from './maquette.ts';
 

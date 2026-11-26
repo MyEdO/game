@@ -109,7 +109,7 @@ describe('statusCharmMod — issue de la Réaction au Statut (option social-reac
   });
 });
 
-describe('Statut par Compétence (LDB 08 l.73,77,83)', () => {
+describe('Statut par Compétence (LDB 08 l.73/77/83)', () => {
   it.each([
     ['commandement', S('or', 1), S('bronze', 4), 20],
     ['commandement', S('argent', 1), S('bronze', 4), 10],

@@ -49,9 +49,9 @@ interface RollLineBase {
   /** Ids du Test — MÊME forme que `RollRequest['test']` (aucun texte : la ligne se NOMME depuis le catalogue). */
   test?: SujetContextualise & { sense?: PairedSense };
   difficulty: Difficulty;
-  /** Modificateurs NOMMÉS qui s'ajoutent À LA CIBLE et que la valeur ne contient PAS (dérive MSRC 7
-   *  l.38, hors de contrôle l.41, −5 cumulatif du redressement l.40, km déjà au pas de course EDOC 7
-   *  l.229). Les déclarer ici les compte UNE fois — dans la cible et sur la ligne. */
+  /** Modificateurs NOMMÉS qui s'ajoutent À LA CIBLE et que la valeur ne contient PAS (dérive
+   *  MSRC 7 l.38, hors de contrôle l.41, −5 cumulatif du redressement l.40, km déjà au pas de course
+   *  EDOC 7 l.229). Les déclarer ici les compte UNE fois — dans la cible et sur la ligne. */
   surLaCible?: ModLine[];
   /** PLAFONNEMENT des `surLaCible` (`LDB 14 l.91-96`) : le monteur combine lui-même les
    *  modificateurs (`combineMods`, plafonds data-driven `combat-plafond-bonus-difficulte`/`-malus`, appliqués

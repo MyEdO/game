@@ -101,8 +101,8 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   pierre ») et le décor de la cour la peint (`D.relais`, `sources/voyage/voyage.js`) : la route ouverte sur les
   champs, la palissade de pieux sous sa tour de guet dans la forêt, le rempart crénelé et son portail.
 - Règle : « La majorité des auberges situées en dehors des grandes villes sont entourées d'un mur d'un type ou d'un
-  autre. Il est fait de bois ou de pierre selon les régions, et mesure en général 2 à 4 mètres de haut » (EDO 01
-  l.27).
+  autre. Il est fait de bois ou de pierre selon les régions, et mesure en général 2 à 4 mètres de haut »
+  (EDO 01 l.27).
 - À valider : Sept Rayons n'a aucun `services` en donnée : le cartouche « Auberge » (Entrer, Dormir, Recueillir des
   informations) et son boniment sont à écrire ; le texte de présentation du lieu est un exemple ; « billet en main »
   vers Altdorf est un exemple ; durées des départs (« 5 j », « 2 j ») en plaques ; « Ouvrir la carte » en pastille

@@ -194,7 +194,7 @@ export function armeSansEquipe(w: Weapon): Weapon {
   };
 }
 
-/** LDB 62 l.58,135,146-147,176,184,188 ; AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.724 ;
+/** LDB 62 l.58/135/147/176/184/188 ; AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.724 ;
  *  AA 10 l.148 ; ZI 13 l.193 */
 export function effectiveWeapon(arme: Weapon, ctx?: WeaponContext): Weapon {
   const profil = appliquerAtoutOptionnel(arme);
@@ -220,7 +220,7 @@ export function effectiveWeapon(arme: Weapon, ctx?: WeaponContext): Weapon {
   // LDB 62 l.146-147
   if (ctx?.hasGroupSkill === false && manie.subType === 'fleau') return { ...manie, qualities: [{ id: 'dangereuse' }], noFamilyQualities: true };
 
-  // LDB 62 l.184,188
+  // LDB 62 l.184/188
   if (ctx?.groupSkillMode === 'degrade') {
     const kept = resolveQualities(manie).filter((r) => !isAtoutQuality(r.id)).map((r) => r.instance);
     return { ...manie, qualities: kept, noFamilyQualities: true };

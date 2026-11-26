@@ -110,8 +110,8 @@ describe('Vérole Urticante — immunité après guérison (l.97)', () => {
 describe('gangrène — progression journalière (l.135+)', () => {
   it('échecs cumulés > BE → Localisation perdue (journalisée)', () => {
     const c = mk({ diseases: [contractDisease('peste-noire', makeRNG(5), { incubation: 0, duration: 30 })!] });
-    // Le Test journalier de Gangrène part à la porte (« Test de Résistance Accessible (+20) », LDB 20
-    // l.176) ; issues INJECTÉES : tout raté, BE 0 → Localisation perdue dès le 1er échec.
+    // Le Test journalier de Gangrène part à la porte (« Test de Résistance Accessible (+20) »,
+    // LDB 20 l.176) ; issues INJECTÉES : tout raté, BE 0 → Localisation perdue dès le 1er échec.
     const { specs, defer } = porteEntretien();
     tickDisease(c, 3 * MINUTES_PER_DAY, makeRNG(6), defer, 0);
     const gangrenes = specs.filter((s) => s.kind === 'maladie-gangrene');

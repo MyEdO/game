@@ -66,7 +66,7 @@ const opsDEchec = (min: number): GameOp[] => {
   return fail.effet.ops;
 };
 
-/** Le patrouilleur : 25 m → Taille MOYENNE (MDG 12 l.126, 21-35) ; sa Taille est LUE, pas supposée. */
+/** Le patrouilleur : 25 m → Taille MOYENNE (MDG 12 l.126 : 21-35) ; sa Taille est LUE, pas supposée. */
 const MOYENNE = coque('bateau-de-patrouille', [{ id: 'nid-de-pie' }]);
 
 describe('les CINQ rangées du gréement jouent leur Test (MDG 13, règle 7 : plus rien en prose seule)', () => {

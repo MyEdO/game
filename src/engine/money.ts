@@ -75,8 +75,8 @@ export function withinStatusBudget(priceBrass: number, tier: StatusTier, standin
   return priceBrass <= statusBudgetBrass(tier, standing);
 }
 
-/** Somme par Standing de chaque Échelon : ses dés (`n` à 0 = somme fixe `plus`) et sa pièce. LDB 08
- *  l.115-119, LDB 05 l.576-578 */
+/** Somme par Standing de chaque Échelon : ses dés (`n` à 0 = somme fixe `plus`) et sa pièce.
+ *  LDB 08 l.115-119, LDB 05 l.576-578 */
 const GAIN_PAR_STANDING: Record<StatusTier, { de: DiceSpec; unite: keyof Money }> = {
   bronze: { de: { n: 2, sides: 10 }, unite: 'brass' },
   argent: { de: { n: 1, sides: 10 }, unite: 'silver' },

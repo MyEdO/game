@@ -103,8 +103,8 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   (`src/noyau/partyFlow.ts:650-716`).
 - À valider : la croix plutôt que la plaque « Continuer » du jeu (`verbe.finDeSeance.fermer`) ; le gain par héros en
   tête du feuillet, qu'aucune vue de `src/hote` ne sert (`heroSessionXp`) ; Motivations et Ambitions d'exemple, celles
-  de LDB 05 l.444, l.776-778, l.786-788 ; « Aucune Ambition … notée » (`src/ui/SessionEndModal.tsx:70-74`) ; la
-  retraite du héros à l'Ambition à long terme accomplie (LDB 05 l.799) n'est pas offerte, le jeu ne l'a pas.
+  de LDB 05 l.443, l.776-778, l.786-788 ; « Aucune Ambition … notée » (`src/ui/SessionEndModal.tsx:70-74`) ; la
+  retraite du héros à l'Ambition à long terme accomplie (LDB 05 l.800) n'est pas offerte, le jeu ne l'a pas.
 - Verbe qui manque : l'Ambition de groupe n'est écrite nulle part (ni champ d'état, ni verbe) : l'écran ne montre que
   ses cases ; l'écrire et la réécrire demande un verbe neuf.
 

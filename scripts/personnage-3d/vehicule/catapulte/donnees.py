@@ -1,5 +1,5 @@
 """Données des engins à bras de torsion (#2987), en mètres : le châssis et le bras communs, puis ce que porte le bout du
-bras, la poche rigide de la catapulte (AA p.122) et du mangonneau (ADE II p.88), ou la fronde de l'onagre (ADE II p.88).
+bras, la poche rigide de la catapulte (AA 10 l.169) et du mangonneau (ADE II 08 l.272), ou la fronde de l'onagre (ADE II 08 l.274).
 Aucune illustration au corpus : proportions d'adaptation d'après ces descriptions. Repère de `maille.py` : le tir vers
 l'avant (-y) ; l'emprise est recentrée en x et y, z = 0 reste le sol."""
 

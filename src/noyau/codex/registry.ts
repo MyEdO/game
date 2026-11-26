@@ -752,8 +752,8 @@ function libelleDeJet({ test }: FlowTestNode): string {
  *  AA « approche alternative », #157) — 8 catégories (4 familles × 2 jeux), MÊME projection : plage
  *  d100 → nom, effet immédiat (`ops`, même vocabulaire GameOp que passifs/sorts), le JET de la rangée
  *  (Difficulté + conséquence de l'échec, #1682) et les Traumatismes engendrés en cross-réf (résolus par
- *  id → libellé, comme les Tables de Corruption pour les mutations). La trivialité (« T », AA 07
- *  l.79) est DÉRIVÉE de la rangée, jamais relue d'un champ. */
+ *  id → libellé, comme les Tables de Corruption pour les mutations). La trivialité (« T »,
+ *  AA 07 l.79) est DÉRIVÉE de la rangée, jamais relue d'un champ. */
 function critEntryItem(e: CritTableEntry, jeu: JeuDeCritique, table: CritTableKey): CodexItem {
   const jet = e.test;
   const amputation = e.amputation?.flow;
@@ -994,8 +994,8 @@ function miscastOpRow(o: Record<string, unknown>): CodexRow {
       return { t: 'ref', category: 'etats', id, label, show, ...(dur ? { badge: dur } : {}) };
     }
     case 'wounds': {
-      // Mitigation DITE par la donnée (`ignoreTB`/`ignoreAP`), aux trois régimes du RAW — LDB 46
-      // l.63 et l.69, LDB 40 l.68.
+      // Mitigation DITE par la donnée (`ignoreTB`/`ignoreAP`), aux trois régimes du RAW —
+      // LDB 46 l.63 et l.69, LDB 40 l.68.
       const ignore = [o.ignoreTB ? tr('codex.fiche.leBonusDEndurance') : null, o.ignoreAP ? tr('codex.fiche.lesPa') : null].filter(Boolean);
       return { t: 'kv', k: tr('codex.fiche.blessures'), v: `${miscastAmountLabel(o.amount)}${ignore.length ? tr('codex.fiche.ignorant', { v: ignore.join(tr('codex.fiche.et')) }) : ''}` };
     }

@@ -25,8 +25,8 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /**
  * #1657 B3-2b-c — LA COQUE SUIT LE COUP JUSQU'À LA CHUTE.
  *
- * La hauteur dont on tombe est celle de la TABLE, lue par (Taille du bateau × station) — `MDG 13
- * l.684`. Elle n'est donc PAS dans le nœud : c'est le CONTEXTE de la coque qui la donne, et ce
+ * La hauteur dont on tombe est celle de la TABLE, lue par (Taille du bateau × station) —
+ * `MDG 13 l.684`. Elle n'est donc PAS dans le nœud : c'est le CONTEXTE de la coque qui la donne, et ce
  * contexte doit survivre à la cadence du héros (le nœud part par la porte, le jet se joue dans une
  * fenêtre, la branche d'échec ne s'applique que plus tard, depuis une étape SÉRIALISÉE).
  *

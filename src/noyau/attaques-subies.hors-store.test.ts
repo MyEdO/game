@@ -2,8 +2,8 @@
  * La série d'attaques subies hors bataille (#3892) : l'op `attaquesSubies` appliquée par l'effet de scène `ops`, `battle`
  * nul, ouvre son dé `nombre` à la porte (`nombreDAttaquesSubies`) ; le dé tombé, la Défense du héros s'ouvre par la
  * chaîne d'une attaque d'ennemi (`doAttack` → `maybeOpenDefense`) et se ferme par `jetValider('defense')` ; refusée, le coup
- * se résout par `resolveAttack`. MDG 15
- * l.163-164, l.177-178 ; `.claude/rules/moteur-et-flux.md:13`.
+ * se résout par `resolveAttack`.
+ * MDG 15 l.163-164, l.177-178 ; `.claude/rules/moteur-et-flux.md:13`.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { horsBataille } from './coupHorsBataille.testkit';

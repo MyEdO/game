@@ -27,7 +27,7 @@ import { COND } from './conditions';
 import type { MilieuDeNavigation } from './shipBuild';
 
 export type CombatantAvecMilieuNaval = Combatant & {
-  /** MSRC 07 l.48–58, l.72–94 ; MDG 13 l.571–582, l.656–664. */
+  /** MSRC 07 l.48-58, l.72-94 ; MDG 13 l.571-582, l.656-664. */
   milieuNaval?: MilieuDeNavigation;
 };
 

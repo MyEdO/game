@@ -82,8 +82,8 @@ function walled(edges: Set<string>, ax: number, ay: number, bx: number, by: numb
 export interface TraverseCapability {
   /** Une arête `WallSeg.climb` devient traversable (mur ET falaise `surfaceLink` bypassés). */
   climb?: boolean;
-  /** Coût de la traversée = pas NORMAL (1 case), pas la ½ vitesse du Talent Grimpeur joueur (LDB 15
-   *  l.53). Sans ce flag, la traversée n'est PAS activée ici (coût variable non représentable dans ce
+  /** Coût de la traversée = pas NORMAL (1 case), pas la ½ vitesse du Talent Grimpeur joueur
+   *  (LDB 15 l.55). Sans ce flag, la traversée n'est PAS activée ici (coût variable non représentable dans ce
    *  BFS à pas uniforme — aucune capacité actuelle ne combine `climb` sans `climbFullSpeed`). */
   climbFullSpeed?: boolean;
 }

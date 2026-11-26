@@ -54,7 +54,7 @@ function testOuvert(banc: Banc, c: Combatant, skill: string) {
   return etape;
 }
 
-describe('Entretien des États à l’horloge (LDB 13 l.45–47)', () => {
+describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
   it('Empoisonné : perd un PB et tout Avantage avant le Test, puis reprend chaque Round après validation', () => {
     const c = mk({ current: 8, advantage: 2, conditions: [{ id: 'empoisonne', value: 1 }] });
     const banc = decor([c]);
@@ -68,7 +68,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45–47)', () => {
     expect(stacks(porteur(banc, c), 'empoisonne')).toBe(1);
   });
 
-  it('Empoisonné : le Test prend la difficulté du poison et DR 1 retire deux pions avant de donner Exténué (LDB 16 l.70–78)', () => {
+  it('Empoisonné : le Test prend la difficulté du poison et DR 1 retire deux pions avant de donner Exténué (LDB 16 l.70-78)', () => {
     const c = mk({ current: 8, endurance: 65, conditions: [{ id: 'empoisonne', value: 2, difficulte: 'difficile' }] });
     const banc = decor([c]);
     avancer(banc);
@@ -89,7 +89,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45–47)', () => {
     expect(hasCondition(porteur(banc, c), 'extenue')).toBe(true);
   });
 
-  it('Sonné isolé : la récupération ouvre Résistance, retire deux États et donne Exténué (LDB 16 l.127–129)', () => {
+  it('Sonné isolé : la récupération ouvre Résistance, retire deux États et donne Exténué (LDB 16 l.127-129)', () => {
     const c = mk({ conditions: [{ id: 'sonne', value: 2 }] });
     const banc = decor([c]);
     avancer(banc);
@@ -121,7 +121,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45–47)', () => {
     expect(porteur(banc, c).conditions).toContainEqual({ id: 'sonne', value: 1, unlockBy: 'medicalAid' });
   });
 
-  it('Brisé isolé : hors de vue sans dissimulation, Calme est Intermédiaire et vide Brisé avant Exténué (LDB 16 l.54–58)', () => {
+  it('Brisé isolé : hors de vue sans dissimulation, Calme est Intermédiaire et vide Brisé avant Exténué (LDB 16 l.54-58)', () => {
     const c = mk({ conditions: [{ id: 'brise', value: 1 }] });
     const banc = decor([c]);
     avancer(banc);
@@ -264,7 +264,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45–47)', () => {
     if (fate) expect(apres.wounds.current).toBeGreaterThanOrEqual(1);
   });
 
-  it('des Premiers Secours retirent Hémorragique, évitant la mort (LDB 09 l.261 ; LDB 16 l.107–109)', () => {
+  it('des Premiers Secours retirent Hémorragique, évitant la mort (LDB 09 l.261 ; LDB 16 l.107-109)', () => {
     const c = mk({ current: 3, conditions: [{ id: 'hemorragique', value: 3 }] });
     applyStopBleed(c, 2, { test: 'guerison', bandages: false });
     const banc = decor([c], { graine: 7 });

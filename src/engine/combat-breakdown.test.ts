@@ -495,8 +495,8 @@ describe('MÊLÉE + Chance : le surnombre survit au re-jet (#1153 L4)', () => {
 });
 
 describe('COUP DANS LE DOS : le +20 est NOMMÉ à sa cause (#1153 L4, #1218)', () => {
-  /** Le +20 du dos tourné est l'entrée `LDB 14 l.62` (`LDB 13 l.171`, `LDB 15 l.68` ; rappel `LDB 15
-   *  l.66`) : il COMPOSE la Difficulté du jet, il n'est pas une chip hors table. */
+  /** Le +20 du dos tourné est l'entrée `LDB 14 l.62` (`LDB 13 l.171`, `LDB 15 l.68` ; rappel
+   *  `LDB 15 l.66`) : il COMPOSE la Difficulté du jet, il n'est pas une chip hors table. */
   for (const [nom, cible] of [
     ['cible saine', mk({ id: 'c' })],
     ['cible À TERRE', mk({ id: 'c', conditions: [{ id: 'a-terre', value: 1 }] as never })],

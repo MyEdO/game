@@ -132,8 +132,8 @@ export function seuilsDeSauvegarde(
 }
 
 /**
- * CE QUE SAUVER FAIT À UNE TOUCHE — « le coup est ignoré, même s'il s'agit d'un critique » (LDB 85
- * l.98, LDB 85 l.278). ÉCRITURE UNIQUE lue par TOUS les sites qui jugent la touche : les modificateurs à la
+ * CE QUE SAUVER FAIT À UNE TOUCHE — « le coup est ignoré, même s'il s'agit d'un critique »
+ * (LDB 85 l.98, LDB 85 l.278). ÉCRITURE UNIQUE lue par TOUS les sites qui jugent la touche : les modificateurs à la
  * ré-entrée, les effets d'une attaque gratuite, la reprise d'un maillon de balayage. PURE.
  *
  * CE QUI EST IGNORÉ est ce que le livre nomme : les Dégâts, les Blessures, le Critique, les effets de
@@ -142,8 +142,8 @@ export function seuilsDeSauvegarde(
  *
  * CE QUI RESTE VRAI : la touche a bien EU LIEU (`hit`). Le livre lie le gain d'Avantage au Test, pas
  * aux Blessures — « Si vous remportez le Test, vous touchez votre adversaire et gagnez +1 Avantage »
- * (LDB 13 l.123), « Sur un succès, vous touchez votre adversaire et gagnez +1 Avantage » (LDB 13
- * l.125) : un coup sauvé garde donc son Avantage, son Engagement et sa ligne de journal.
+ * (LDB 13 l.123), « Sur un succès, vous touchez votre adversaire et gagnez +1 Avantage »
+ * (LDB 13 l.125) : un coup sauvé garde donc son Avantage, son Engagement et sa ligne de journal.
  */
 export function toucheSauvee(res: AttackResult): AttackResult {
   return { ...res, woundsLost: 0, damage: 0, autoKill: false, sansPrise: 'sauvegarde' };

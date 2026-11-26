@@ -994,7 +994,7 @@ export function rederiverLArmeTenue(c: Combatant, weapon: Weapon): void {
   c.weapons = c.weapons.map((x) => (x.uid === w.uid ? w : x));
 }
 
-/** LDB 60 l.50 ; LDB 14 l.34 ; LDB 62 l.280 ; AA 10 l.274–276 */
+/** LDB 60 l.50 ; LDB 14 l.34 ; LDB 62 l.280 ; AA 10 l.274-276 */
 export function lacherLArme(c: Combatant, weapon: Weapon): void {
   if (weapon.natural) return;
   const it = objetSourceDeLArme(c, weapon);
@@ -1667,7 +1667,7 @@ function userLArmurePlate(c: Combatant, loc: HitLocation): boolean {
   return true;
 }
 
-/** LDB 63 l.19–21, l.30 ; LDB 85 l.39 ; EDO App.2 l.196 */
+/** LDB 63 l.19-21, l.30 ; LDB 85 l.39 ; EDO App.2 l.196 */
 function userLArmureSansPiece(c: Combatant, loc: HitLocation): boolean {
   const derivee = armureDerivee(c);
   if (derivee && userLePADeMutation(c, loc, 'deviable')) {

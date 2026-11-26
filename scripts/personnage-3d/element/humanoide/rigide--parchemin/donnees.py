@@ -1,5 +1,5 @@
 """Données de `humanoide--rigide--parchemin` (le Sorcier, #3844, #4351) : le parchemin roulé (`src/data/apparences.json`), forme des
-trappings `parchemin` (LDB p.304) et `parchemin-de-sort`.
+trappings `parchemin` (LDB 68 l.20) et `parchemin-de-sort`.
 
 Illustration directrice : ligne de `INDEX.md` du recueil `illustrations-wfrp` « Sorcier | sorcier | `carrieres/sorcier.png` |
 Livre de Base | 94 | certaine » (hors dépôt). Ce qu'elle montre : quatre rouleaux écrus glissés en travers de la

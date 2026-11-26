@@ -108,7 +108,7 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
     expect(valeurDuTest()).toBe(sansMalus);
   });
 
-  /** LDB 46 l.173 ; VDM 02 l.163–165 */
+  /** LDB 46 l.173 ; VDM 02 l.163-165 */
   it('une incantation puise dans la réserve du fragment de campagne seulement à la validation', () => {
     const pierre = objetDeCampagne({
       ...findTrappingById('malepierre-brute')!, id: 'fragment-du-projet', label: 'Fragment de malepierre',

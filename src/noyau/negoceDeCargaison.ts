@@ -27,8 +27,8 @@ import { choiceStep, composeRollLabel, monoStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 
 /** L'étape de Marchandage du genre `kind` : le marchandeur `porteur`, soutenu par le groupe, contre l'opposition figée
- *  de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. MSRC 13 l.127, l.158 ; MDG 15 l.335, l.385 ; LDB 12
- *  l.187 */
+ *  de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. MSRC 13 l.127, l.158 ; MDG 15 l.335, l.385 ;
+ *  LDB 12 l.187 */
 export function etapeDeMarchandage(
   s: Jeu, porteur: Combatant, kind: GenreDEtape, actionLabel: string, stake: StakeRef, meta: CascadeStepMeta,
 ): BuiltCascadeStep {
@@ -68,8 +68,8 @@ export interface IssueDuNegoce {
 const VAINQUEUR_DU_GROUPE: Readonly<Record<VainqueurOppose, VainqueurOppose>> = { attaquant: 'defenseur', defenseur: 'attaquant', egalite: 'egalite' };
 
 /** L'issue du Marchandage de l'étape jetée `step`, le groupe défendant contre le jet figé de son `meta.opposed` ;
- *  `marchandNegociateur` : le marchand porte le Talent Négociateur ; `vendeur` : le fragment du DR de camp. LDB 12
- *  l.160 ; MSRC 13 l.127, l.158 */
+ *  `marchandNegociateur` : le marchand porte le Talent Négociateur ; `vendeur` : le fragment du DR de camp.
+ *  LDB 12 l.160 ; MSRC 13 l.127, l.158 */
 export function issueDuNegoce(s: Jeu, step: CascadeStep, sens: SensDuPrix, marchandNegociateur: boolean, vendeur: PlayerText | '' = ''): IssueDuNegoce {
   const jet = garanti(estJete(step.result) ? step.result : undefined, step.id, 'jet du Marchandage');
   const fige = garanti(stepOpposedFreeze(step), step.id, 'opposition figée du Marchandage');

@@ -4448,7 +4448,7 @@ export const fr = {
   'ammo.fronde': 'Billes',
   'ammo.generic': 'munitions',
 
-  // ── #1318 V8c₅ — ÉPELLATION de la monnaie (`engine/money.ts`, `money.*`, LDB 57 l.25/31/33). Le
+  // ── #1318 V8c₅ — ÉPELLATION de la monnaie (`engine/money.ts`, `money.*`, LDB 57 l.11/13). Le
   // pluriel est porté par l'appelant (`{s}`), comme `op.corruptionAjoutee`.
   'money.gold': "{n} couronne{s} d'or",
   'money.silver': "{n} pistole{s} d'argent",
@@ -4469,8 +4469,8 @@ export const fr = {
   'structCrit.fragCollapse': ' — Effondrement !',
   'structCrit.collapse': "{name} s'effondre — une brèche s'ouvre.",
 
-  // ── #1318 V8c₅ — JEUX DE TAVERNE : issue d'une manche/partie (`engine/tavernGame.ts`, NADJ 16
-  // l.11/34). Le nom du jeu vient d'`activities.json` (donnée), l'issue est une clé.
+  // ── #1318 V8c₅ — JEUX DE TAVERNE : issue d'une manche/partie (`engine/tavernGame.ts`,
+  // NADJ 16 l.11/34). Le nom du jeu vient d'`activities.json` (donnée), l'issue est une clé.
   'tavern.issueWon': 'gagné',
   'tavern.issueLost': 'perdu',
   'tavern.issueTie': 'égalité',
@@ -4510,8 +4510,8 @@ export const fr = {
   'trv.issueFail': 'ÉCHEC, +{n} Exténué{over}',
   'trv.fatigue': '{name} termine la journée fourbu sous sa charge : +{n} Exténué (Encombrement).',
 
-  // ── #1318 V8c₅ — AVANCEMENT : raisons de refus (`engine/advancement.ts`, `adv.*`, LDB 07
-  // l.89/135-148). Ces `reason` remontent à l'écran via `pf.refused`/`pf.careerRefused`.
+  // ── #1318 V8c₅ — AVANCEMENT : raisons de refus (`engine/advancement.ts`, `adv.*`,
+  // LDB 07 l.89/135-148). Ces `reason` remontent à l'écran via `pf.refused`/`pf.careerRefused`.
   'adv.notEnoughXp': 'PX insuffisants',
   'adv.talentMax': 'Maxi du Talent atteint',
   'adv.unknownSkill': 'Compétence inconnue',

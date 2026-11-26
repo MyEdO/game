@@ -851,7 +851,7 @@ export function scanLegacyVocab(relPath, contenu) {
 // ---------------------------------------------------------------------------------------------
 // Famille 3 — AFFIRMATION-RAW non ancrée (AGENTS.md règle 6). Un commentaire qui AFFIRME ce que
 // le RAW exige/n'exige pas, sans réf de livre dans le MÊME commentaire, est du poison présumé :
-// c'est la classe « bélier » 2026-07-06 (« RAW ne l'exige pas » — faux, ADE II ch.8 exige l'Équipe)
+// c'est la classe « bélier » 2026-07-06 (« RAW ne l'exige pas » — faux, ADE II 8 exige l'Équipe)
 // — la vérité d'une thèse n'est pas machine-vérifiable, son ANCRAGE l'est. Canal ALERTE (jamais
 // bloquant) : la session qui l'écrit doit ouvrir le Source et citer, ou reformuler en réf nue.
 // ---------------------------------------------------------------------------------------------
