@@ -107,7 +107,6 @@ import { motifDuReposClos, ouvrirLeRepos, placesOfKind, sceneLieu } from './rest
 import { refusDeLInterlude } from './interludeFlow';
 import { refusDeQuitterLaScene } from './entreeEnScene';
 import { refusDOuvrirLaCarte } from './travelFlow';
-import { refusDeLancerLeCombat } from './combatSlice';
 import { refusDAmorcerLaBataille } from './massBattleFlow';
 import { refusDuMarchand } from './merchantFlow';
 import { refusDeLaDesignation } from './campagne';
@@ -1653,6 +1652,14 @@ export function refusDOuvrirLeFlow(s: Jeu, flow: Flow): string | null {
   }
   return flow.kind === 'effet' ? (EFFECT_HANDLERS[flow.effet.type] as EffectHandler).refusDOuverture(flow.effet, s) : null;
 }
+
+/** La rencontre `encounterId` de la scène courante. */
+export const rencontreDeLaScene = (s: Pick<Jeu, 'scene'>, encounterId: string) => s.scene?.encounters.find((e) => e.id === encounterId);
+
+/** Pourquoi le combat de la rencontre `encounterId` ne se lance pas : la scène n'a pas cette rencontre ; `null` sinon.
+ *  Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. */
+export const refusDeLancerLeCombat = (s: Pick<Jeu, 'scene'>, encounterId: string): string | null =>
+  (rencontreDeLaScene(s, encounterId) ? null : t('combat.refus.rencontreInconnue', { id: encounterId }));
 
 /** Le lanceur, le sort et la cible de l'effet `castSpell`, ou la raison qui l'empêche. PUR. */
 function lancerDeLEffet(s: Jeu, e: Extract<Effect, { type: 'castSpell' }>): { caster: Combatant; spell: SpellData; target: Combatant } | { refus: string } {

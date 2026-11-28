@@ -167,6 +167,8 @@ import {
   applyEffects,
   openSkillTest,
   drainPendingLog,
+  rencontreDeLaScene,
+  refusDeLancerLeCombat,
 } from './combatEffects';
 import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
@@ -878,14 +880,6 @@ function frapperDeLaSeconde(get: Get, set: Set, targetId: string, testPasse: boo
   const { res, victim } = resolveDualSecond(get, attacker, target, off, ds.jet);
   poserLaFrappeSuivante(get, set, { attackerId: attacker.id, targetId, location: res.location ?? null, result: res, victimId: victim?.id, dualSecond: true, weaponUid: off.uid });
 }
-
-/** La rencontre `encounterId` de la scène courante. */
-const rencontreDeLaScene = (s: Pick<Jeu, 'scene'>, encounterId: string) => s.scene?.encounters.find((e) => e.id === encounterId);
-
-/** Pourquoi le combat de la rencontre `encounterId` ne se lance pas : la scène n'a pas cette rencontre ; `null` sinon.
- *  Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. */
-export const refusDeLancerLeCombat = (s: Pick<Jeu, 'scene'>, encounterId: string): string | null =>
-  (rencontreDeLaScene(s, encounterId) ? null : t('combat.refus.rencontreInconnue', { id: encounterId }));
 
 export function createCombatSlice(get: Get, set: Set) {
   /** Dissout l'INTENTION LOCALE armée et dit s'il y en avait une (spec zone 4) : le clic du champ qui
