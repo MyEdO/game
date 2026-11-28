@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { maxWounds, effectiveMaxWounds, blessuresReconciliees, blessuresPosees } from './characteristics';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { Characteristics, Combatant } from './types';
+
+const CAT = catalogueDeTest({});
 
 describe('maxWounds par catégorie de Taille (LDB 85 l.393-401)', () => {
   const chars = { force: 35, endurance: 40, 'force-mentale': 30 } as Characteristics; // BF3, BE4, BFM3 → Moyenne 14
@@ -38,48 +41,48 @@ const profil = (over: Partial<Combatant> = {}): Omit<Combatant, 'wounds'> =>
 const BUFF_E = [{ label: 'Soin', characteristic: 'endurance' as const, bonus: 10, duration: { scale: 'rounds' as const, left: 3 } }];
 const ne = (over: Partial<Combatant> = {}, maximum?: number): Combatant => {
   const p = profil(over);
-  return blessuresSurLeProfil({ ...p, wounds: blessuresPosees(p, maximum) }) as Combatant;
+  return blessuresSurLeProfil({ ...p, wounds: blessuresPosees(p, maximum, undefined, CAT) }) as Combatant;
 };
 
 describe('effectiveMaxWounds — formule du profil courant + écart du livre (LDB 05 l.1001)', () => {
   it('porteur né à la formule : 12, écart 0', () => {
     const c = ne();
     expect(c.wounds).toEqual({ current: 12, max: 12, ecart: 0 });
-    expect(effectiveMaxWounds(c)).toBe(12);
+    expect(effectiveMaxWounds(c, CAT)).toBe(12);
   });
   it('buff +10 Endurance → +2 Blessures (Moyenne)', () => {
-    expect(effectiveMaxWounds({ ...ne(), activeEffects: BUFF_E })).toBe(14);
+    expect(effectiveMaxWounds({ ...ne(), activeEffects: BUFF_E }, CAT)).toBe(14);
   });
   it('buff +10 E sur un Énorme → 56 (la Taille multiplie le profil courant)', () => {
-    expect(effectiveMaxWounds({ ...ne({ size: 'enorme' }), activeEffects: BUFF_E })).toBe(56);
+    expect(effectiveMaxWounds({ ...ne({ size: 'enorme' }), activeEffects: BUFF_E }, CAT)).toBe(56);
   });
   it('Endurance du profil abaissée (Dégâts de Caractéristique) : le maximum suit', () => {
     const c = ne();
     c.characteristics.endurance = 10;
-    expect(effectiveMaxWounds(c)).toBe(8); // 3 + 2×1 + 3
+    expect(effectiveMaxWounds(c, CAT)).toBe(8); // 3 + 2×1 + 3
   });
   it('B imprimé (20, statbloc) : écart +8 figé à la naissance, le maximum suit ensuite le profil', () => {
     const c = ne({}, 20);
     expect(c.wounds).toEqual({ current: 20, max: 20, ecart: 8 });
-    expect(effectiveMaxWounds(c)).toBe(20);
-    expect(effectiveMaxWounds({ ...c, activeEffects: BUFF_E })).toBe(22);
+    expect(effectiveMaxWounds(c, CAT)).toBe(20);
+    expect(effectiveMaxWounds({ ...c, activeEffects: BUFF_E }, CAT)).toBe(22);
   });
   it('Trait Nuée : cinq fois la créature type, le profil compris (LDB 85 l.253)', () => {
     const c = ne({ traits: [{ id: 'nuee' }] });
     expect(c.wounds.max).toBe(60);
-    expect(effectiveMaxWounds({ ...c, activeEffects: BUFF_E })).toBe(70);
+    expect(effectiveMaxWounds({ ...c, activeEffects: BUFF_E }, CAT)).toBe(70);
   });
 });
 
 describe('effectiveMaxWounds — Fabriqué : le maximum suit le Bonus de Force, pas de Force Mentale', () => {
   const fabrique = () => ne({ characteristics: { force: 30, endurance: 30, 'force-mentale': 0 } as Characteristics, traits: [{ id: 'fabrique' }] });
 
-  it('sans buff : 3 + 6 + 3 = 12', () => expect(effectiveMaxWounds(fabrique())).toBe(12));
+  it('sans buff : 3 + 6 + 3 = 12', () => expect(effectiveMaxWounds(fabrique(), CAT)).toBe(12));
   it('buff +10 Force Mentale → SANS effet (Fabriqué ignore la FM pour les Blessures)', () => {
-    expect(effectiveMaxWounds({ ...fabrique(), activeEffects: [{ label: 'Buff', characteristic: 'force-mentale', bonus: 10, duration: { scale: 'rounds', left: 3 } }] })).toBe(12);
+    expect(effectiveMaxWounds({ ...fabrique(), activeEffects: [{ label: 'Buff', characteristic: 'force-mentale', bonus: 10, duration: { scale: 'rounds', left: 3 } }] }, CAT)).toBe(12);
   });
   it('buff +10 Force → +2 Blessures (terme F ET terme BFM substitué)', () => {
-    expect(effectiveMaxWounds({ ...fabrique(), activeEffects: [{ label: 'Buff', characteristic: 'force', bonus: 10, duration: { scale: 'rounds', left: 3 } }] })).toBe(14);
+    expect(effectiveMaxWounds({ ...fabrique(), activeEffects: [{ label: 'Buff', characteristic: 'force', bonus: 10, duration: { scale: 'rounds', left: 3 } }] }, CAT)).toBe(14);
   });
 });
 
@@ -95,57 +98,57 @@ describe('blessuresReconciliees — le maximum suit, les Points perdus demeurent
   it('un buff +E monte max ET courant ; l’expiration les redescend', () => {
     const c = blesse(10);
     c.activeEffects = BUFF_E;
-    c.wounds = blessuresReconciliees(c);
+    c.wounds = blessuresReconciliees(c, CAT);
     expect(c.wounds).toMatchObject({ max: 14, current: 12 });
     c.activeEffects = [];
-    c.wounds = blessuresReconciliees(c);
+    c.wounds = blessuresReconciliees(c, CAT);
     expect(c.wounds).toMatchObject({ max: 12, current: 10 });
   });
 
   it('1/12, une transformation ôte 6 : 0/6 ; sa fin rend 1/12, aucune Blessure regagnée sans soin', () => {
     const c = blesse(1);
     c.activeEffects = TRANSFORMATION;
-    c.wounds = blessuresReconciliees(c);
+    c.wounds = blessuresReconciliees(c, CAT);
     expect(c.wounds).toEqual({ current: 0, max: 6, ecart: 0, perduesSousZero: 5 });
     c.activeEffects = [];
-    c.wounds = blessuresReconciliees(c);
+    c.wounds = blessuresReconciliees(c, CAT);
     expect(c.wounds).toEqual({ current: 1, max: 12, ecart: 0 });
   });
 
   it('Points perdus sous la forme : ils demeurent à la fin, plancher 0', () => {
     const c = blesse(12);
     c.activeEffects = TRANSFORMATION;
-    c.wounds = blessuresReconciliees(c);
+    c.wounds = blessuresReconciliees(c, CAT);
     expect(c.wounds).toMatchObject({ max: 6, current: 6 });
     c.wounds = { ...c.wounds, current: 2 };
     c.activeEffects = [];
-    c.wounds = blessuresReconciliees(c);
+    c.wounds = blessuresReconciliees(c, CAT);
     expect(c.wounds).toEqual({ current: 8, max: 12, ecart: 0 });
   });
 
   it('lecture recommandée : soigné au-dessus de 0 sous la forme, la part sous 0 est soldée', () => {
     const c = blesse(1);
     c.activeEffects = TRANSFORMATION;
-    c.wounds = blessuresReconciliees(c);
+    c.wounds = blessuresReconciliees(c, CAT);
     c.wounds = { ...c.wounds, current: 2 };
     c.activeEffects = [];
-    expect(blessuresReconciliees(c)).toEqual({ current: 8, max: 12, ecart: 0 });
+    expect(blessuresReconciliees(c, CAT)).toEqual({ current: 8, max: 12, ecart: 0 });
   });
 
   it('pure : rien ne bouge → le même objet ; le porteur reçu n’est pas muté', () => {
     const c = blesse(10);
-    expect(blessuresReconciliees(c)).toBe(c.wounds);
+    expect(blessuresReconciliees(c, CAT)).toBe(c.wounds);
     const buffe = { ...blesse(10), activeEffects: BUFF_E };
     const avant = buffe.wounds;
-    blessuresReconciliees(buffe);
+    blessuresReconciliees(buffe, CAT);
     expect(buffe.wounds).toBe(avant);
     expect(avant).toEqual({ current: 10, max: 12, ecart: 0 });
   });
 
   it('idempotente', () => {
     const c = { ...blesse(10), activeEffects: BUFF_E };
-    c.wounds = blessuresReconciliees(c);
-    expect(blessuresReconciliees(c)).toBe(c.wounds);
+    c.wounds = blessuresReconciliees(c, CAT);
+    expect(blessuresReconciliees(c, CAT)).toBe(c.wounds);
   });
 
   it('une fixture (`blessuresDeBase`) naît au maximum posé sur le profil de son porteur, puis le suit', () => {
@@ -153,6 +156,6 @@ describe('blessuresReconciliees — le maximum suit, les Points perdus demeurent
     const c = blessuresSurLeProfil({ ...p, wounds: blessuresDeBase(20, 10, p) }) as Combatant;
     expect(c.wounds).toEqual({ current: 10, max: 20, ecart: 8 });
     c.activeEffects = BUFF_E;
-    expect(blessuresReconciliees(c)).toEqual({ current: 12, max: 22, ecart: 8 });
+    expect(blessuresReconciliees(c, CAT)).toEqual({ current: 12, max: 22, ecart: 8 });
   });
 });

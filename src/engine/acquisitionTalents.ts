@@ -1,31 +1,46 @@
-import { chaosSpellsOf, findTalentById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { bonus } from './characteristics';
 import { baseWithTalents } from './talentsPossedes';
 import type { Combatant, TalentInstance } from './types';
-import { effectiveEntry } from './variants';
 
 /** LDB 05 l.406 ; LDB 07 l.47 ; LDB 10 l.17–18, l.704 ; AA 13 l.55, l.72. */
-export function talentMaxById(hero: PorteurDeTalents, talentId: string, spec?: string): number | null {
-  const max = effectiveEntry(findTalentById(talentId))?.max;
+export function talentMaxById(
+  hero: PorteurDeTalents,
+  talentId: string,
+  spec: string | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): number | null {
+  const max = entreeDe('talents', talentId, cat)?.max;
   if (max == null) return null;
   if (typeof max === 'number') return max;
-  if (max === 'sortsDuDomaine') return spec ? chaosSpellsOf(spec).length : null;
-  return bonus(baseWithTalents(hero, max.bonusOf));
+  if (max === 'sortsDuDomaine') return spec ? (entreeDe('gods', spec, cat)?.chaosSpells?.length ?? 0) : null;
+  return bonus(baseWithTalents(hero, max.bonusOf, cat));
 }
 
 /** LDB 07 l.105, l.156 ; LDB 10 l.17–18, l.548 ; LDB 46 l.177. */
-export function talentAcquisitions(hero: Pick<PorteurDeTalents, 'talents'>, talentId: string, spec?: string): number {
-  const parDomaine = findTalentById(talentId)?.grantsArcaneDomain === true;
+export function talentAcquisitions(
+  hero: Pick<PorteurDeTalents, 'talents'>,
+  talentId: string,
+  spec: string | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): number {
+  const parDomaine = entreeDe('talents', talentId, cat)?.grantsArcaneDomain === true;
   return (hero.talents ?? [])
     .filter((t) => t.talentId === talentId && (!parDomaine || memeSpecialisation(t.spec, spec)))
     .reduce((n, t) => n + t.times, 0);
 }
 
 /** Le héros a-t-il atteint le Maxi de ce Talent (`talentAcquisitions`). */
-export function talentMaxReached(hero: PorteurDeTalents, talentId: string, spec?: string): boolean {
-  const max = talentMaxById(hero, talentId, spec);
-  return max != null && talentAcquisitions(hero, talentId, spec) >= max;
+export function talentMaxReached(
+  hero: PorteurDeTalents,
+  talentId: string,
+  spec: string | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): boolean {
+  const max = talentMaxById(hero, talentId, spec, cat);
+  return max != null && talentAcquisitions(hero, talentId, spec, cat) >= max;
 }
 
 /** Ce que l'acquisition d'un Talent lit et écrit sur son porteur. */
@@ -39,8 +54,8 @@ const estLInstanceDe = (ref: RefDesignee) => (x: TalentInstance): boolean => x.t
  * l.18`, `talentMaxReached`), puis l'instance existante gagne un `times`, ou une instance neuve est
  * posée. Rend `false`, sans rien écrire, quand le Maxi est atteint.
  */
-export function acquerirTalent(porteur: PorteurDeTalents, ref: RefDesignee): boolean {
-  if (talentMaxReached(porteur, ref.id, ref.spec)) return false;
+export function acquerirTalent(porteur: PorteurDeTalents, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (talentMaxReached(porteur, ref.id, ref.spec, cat)) return false;
   const talents = porteur.talents ?? [];
   const meme = estLInstanceDe(ref);
   porteur.talents = talents.some(meme)

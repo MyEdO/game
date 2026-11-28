@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { effectiveChar, volatileCharLines } from './characteristics';
 import { testValue } from './skills';
-import { passiveCharSum, traumaById, dechirureFractureFicheId, avecSequelles } from './trauma';
+import { passiveCharSum, avecSequelles, type SequelleNeuve } from './trauma';
 import { RULE_REF } from './ruleRefs';
 import type { Combatant, CharKey, EffectSource } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -22,42 +23,52 @@ function mk(activeEffects: { characteristic: CharKey; bonus: number; label?: str
  *  le pool se lit à l'id du catalogue, jamais au `kind`. */
 const SORT = (id: string): EffectSource => ({ kind: 'sort', id });
 
+const PRIERE = 'priere-du-pool-de-test';
+const AUTRE_PRIERE = 'autre-priere-du-pool-de-test';
+const CAT = catalogueDeTest({
+  'spells.json': [PRIERE, AUTRE_PRIERE].map((id) => ({
+    id, type: 'spells', label: id, family: 'beni', ecole: 'Béni', subType: null,
+    cn: null, range: null, target: null, duration: null,
+    desc: 'Prière de test.', source: { book: 'livre-de-base', page: 1 },
+  })),
+});
+
 describe('effectiveChar — pools de non-cumul (LDB 46 l.119, LDB 40 l.19) ; le reste se somme (LDB 14 l.95)', () => {
   it('aucun effet actif → valeur de base', () => {
-    expect(effectiveChar(mk(), 'force')).toBe(40);
+    expect(effectiveChar(mk(), 'force', CAT)).toBe(40);
   });
   it('Sorts : seul le MEILLEUR bonus s’applique (+20, +10 → +20)', () => {
-    expect(effectiveChar(mk([{ characteristic: 'force', bonus: 20, source: SORT('a') }, { characteristic: 'force', bonus: 10, source: SORT('b') }]), 'force')).toBe(60);
+    expect(effectiveChar(mk([{ characteristic: 'force', bonus: 20, source: SORT('a') }, { characteristic: 'force', bonus: 10, source: SORT('b') }]), 'force', CAT)).toBe(60);
   });
   it('Sorts : seule la PIRE pénalité s’applique (−10, −20 → −20)', () => {
-    expect(effectiveChar(mk([{ characteristic: 'force', bonus: -10, source: SORT('a') }, { characteristic: 'force', bonus: -20, source: SORT('b') }]), 'force')).toBe(20);
+    expect(effectiveChar(mk([{ characteristic: 'force', bonus: -10, source: SORT('a') }, { characteristic: 'force', bonus: -20, source: SORT('b') }]), 'force', CAT)).toBe(20);
   });
   it('Sorts : meilleur bonus + pire pénalité (+20, +10, −10 → +10 net)', () => {
-    expect(effectiveChar(mk([{ characteristic: 'force', bonus: 20, source: SORT('a') }, { characteristic: 'force', bonus: 10, source: SORT('b') }, { characteristic: 'force', bonus: -10, source: SORT('c') }]), 'force')).toBe(50);
+    expect(effectiveChar(mk([{ characteristic: 'force', bonus: 20, source: SORT('a') }, { characteristic: 'force', bonus: 10, source: SORT('b') }, { characteristic: 'force', bonus: -10, source: SORT('c') }]), 'force', CAT)).toBe(50);
   });
   it('la MÊME Prière ne se cumule pas ; deux Prières différentes se somment ; Prière + Sort se somment', () => {
-    expect(effectiveChar(mk([{ characteristic: 'force', bonus: 10, source: SORT('benediction-de-bataille') }, { characteristic: 'force', bonus: 10, source: SORT('benediction-de-bataille') }]), 'force')).toBe(50);
-    expect(effectiveChar(mk([{ characteristic: 'force', bonus: 10, source: SORT('benediction-de-bataille') }, { characteristic: 'force', bonus: 10, source: SORT('prouesses-martiales') }]), 'force')).toBe(60);
-    expect(effectiveChar(mk([{ characteristic: 'force', bonus: 10, source: SORT('benediction-de-bataille') }, { characteristic: 'force', bonus: -20, source: SORT('malediction-d-anraheir') }]), 'force')).toBe(30);
+    expect(effectiveChar(mk([{ characteristic: 'force', bonus: 10, source: SORT(PRIERE) }, { characteristic: 'force', bonus: 10, source: SORT(PRIERE) }]), 'force', CAT)).toBe(50);
+    expect(effectiveChar(mk([{ characteristic: 'force', bonus: 10, source: SORT(PRIERE) }, { characteristic: 'force', bonus: 10, source: SORT(AUTRE_PRIERE) }]), 'force', CAT)).toBe(60);
+    expect(effectiveChar(mk([{ characteristic: 'force', bonus: 10, source: SORT(PRIERE) }, { characteristic: 'force', bonus: -20, source: SORT('a') }]), 'force', CAT)).toBe(30);
   });
   it('effets hors pool (non magiques) : sommés', () => {
-    expect(effectiveChar(mk([{ characteristic: 'force', bonus: -10 }, { characteristic: 'force', bonus: -20 }]), 'force')).toBe(10);
+    expect(effectiveChar(mk([{ characteristic: 'force', bonus: -10 }, { characteristic: 'force', bonus: -20 }]), 'force', CAT)).toBe(10);
   });
   it('effets ciblant une AUTRE caractéristique → ignorés', () => {
-    expect(effectiveChar(mk([{ characteristic: 'agilite', bonus: 30 }]), 'force')).toBe(40);
+    expect(effectiveChar(mk([{ characteristic: 'agilite', bonus: 30 }]), 'force', CAT)).toBe(40);
   });
 });
 
 describe('volatileCharLines — décomposition étiquetée des contributions retenues (issue #202)', () => {
   it('invariant : Σ(lines.value) = effectiveChar − characteristics − passiveCharSum, pour tout combattant', () => {
     const c = mk([{ characteristic: 'capacite-de-combat', bonus: 20, label: 'Bénédiction de Bataille', source: SORT('a') }, { characteristic: 'capacite-de-combat', bonus: 10, label: 'Autre buff', source: SORT('b') }, { characteristic: 'capacite-de-combat', bonus: -10, label: 'Malédiction' }]);
-    const sum = volatileCharLines(c, 'capacite-de-combat').reduce((s, l) => s + l.value, 0);
-    expect(sum).toBe(effectiveChar(c, 'capacite-de-combat') - c.characteristics['capacite-de-combat'] - passiveCharSum(c, 'capacite-de-combat'));
+    const sum = volatileCharLines(c, 'capacite-de-combat', CAT).reduce((s, l) => s + l.value, 0);
+    expect(sum).toBe(effectiveChar(c, 'capacite-de-combat', CAT) - c.characteristics['capacite-de-combat'] - passiveCharSum(c, 'capacite-de-combat'));
   });
 
   it('un seul buff +10 CC → une ligne étiquetée, `famille: jet` (hors table des Difficultés)', () => {
     const buff = { characteristic: 'capacite-de-combat' as const, bonus: 10, label: 'Bénédiction de Bataille' };
-    expect(volatileCharLines(mk([buff]), 'capacite-de-combat')).toEqual([{ label: buff.label, value: 10, famille: 'jet' }]);
+    expect(volatileCharLines(mk([buff]), 'capacite-de-combat', CAT)).toEqual([{ label: buff.label, value: 10, famille: 'jet' }]);
   });
 
   it('Sorts +20/+10/−10 même carac → seules les lignes gagnantes (+20 et −10), le +10 dominé absent', () => {
@@ -66,7 +77,7 @@ describe('volatileCharLines — décomposition étiquetée des contributions ret
       { characteristic: 'capacite-de-combat', bonus: 10, label: 'Sort B', source: SORT('b') },
       { characteristic: 'capacite-de-combat', bonus: -10, label: 'Sort C', source: SORT('c') },
     ]);
-    const lines = volatileCharLines(c, 'capacite-de-combat');
+    const lines = volatileCharLines(c, 'capacite-de-combat', CAT);
     expect(lines.map((l) => [l.ref, l.value])).toEqual([[{ category: 'spells', id: 'a' }, 20], [{ category: 'spells', id: 'c' }, -10]]);
     expect(lines.reduce((s, l) => s + l.value, 0)).toBe(10);
   });
@@ -78,28 +89,31 @@ describe('volatileCharLines — décomposition étiquetée des contributions ret
    * Le nom attendu est celui que le `Trauma` PORTE, et il est le même sur les deux canaux.
    */
   it('séquelle → ligne au NOM de la séquelle, sommée avec la pénalité d’un Sort (hors pool)', () => {
-    const trauma = traumaById(dechirureFractureFicheId('fracture', 'majeur', 'corps'), undefined, 'corps');
+    const trauma: SequelleNeuve = {
+      label: 'Fracture de test', location: 'corps',
+      ops: [{ op: 'charMod', characteristic: 'force', mod: -30 }],
+    };
     const c = mk([], 40, { traumas: avecSequelles([], [trauma]) });
-    const lines = volatileCharLines(c, 'force');
+    const lines = volatileCharLines(c, 'force', CAT);
     expect(lines).toEqual([{ label: trauma.label, value: -30, famille: 'jet', ref: undefined }]);
-    expect(effectiveChar(c, 'force')).toBe(40 - 30);
+    expect(effectiveChar(c, 'force', CAT)).toBe(40 - 30);
     const maudit = mk([{ characteristic: 'force', bonus: -10, label: 'Sort', source: SORT('a') }], 40, { traumas: avecSequelles([], [trauma]) });
-    expect(effectiveChar(maudit, 'force')).toBe(40 - 30 - 10);
+    expect(effectiveChar(maudit, 'force', CAT)).toBe(40 - 30 - 10);
   });
 });
 
 describe('Fièvre : pénalité aux TESTS, jamais une baisse de Caractéristique (LDB 20 l.170, #1827)', () => {
   const fievreux = () => mk([], 40, { diseases: [{ phase: 'active', symptoms: [{ symptomId: 'fievre' }] }] as never });
   it('la Force effective (donc BF, dégâts, Blessures) reste intacte', () => {
-    expect(effectiveChar(fievreux(), 'force')).toBe(40);
+    expect(effectiveChar(fievreux(), 'force', CAT)).toBe(40);
   });
   it('le Test de Force porte le −10', () => {
     expect(testValue(fievreux(), { characteristic: 'force' })).toBe(30);
   });
   it('faim + fièvre : la Force effective porte la Faim seule, le Test de Force la Faim et la Fièvre (LDB 18 l.342, LDB 20 l.170)', () => {
     const affame = mk([], 40, { hunger: { days: 4, tests: 1, failures: 1 }, diseases: [{ phase: 'active', symptoms: [{ symptomId: 'fievre' }] }] as never });
-    expect(volatileCharLines(affame, 'force').map((l) => [l.ref, l.value])).toEqual([[RULE_REF['faim-et-soif'], -10]]);
-    expect(effectiveChar(affame, 'force')).toBe(30);
+    expect(volatileCharLines(affame, 'force', CAT).map((l) => [l.ref, l.value])).toEqual([[RULE_REF['faim-et-soif'], -10]]);
+    expect(effectiveChar(affame, 'force', CAT)).toBe(30);
     expect(testValue(affame, { characteristic: 'force' })).toBe(20);
   });
 });
@@ -109,9 +123,9 @@ describe('ActiveEffect.passive : le pool suit l’entité SOURCE, pas le canal (
     activeEffects: ['a', 'b'].map((id) => ({ label: id, bonus: 0, duration: { scale: 'rounds', left: 3 }, source: { kind, id }, passive: [{ op: 'charMod', characteristic: 'force', mod: -10 }] })) as never,
   });
   it('deux objets : leurs réductions se somment', () => {
-    expect(effectiveChar(porteur('objet'), 'force')).toBe(20);
+    expect(effectiveChar(porteur('objet'), 'force', CAT)).toBe(20);
   });
   it('deux Sorts : la pire pénalité seule', () => {
-    expect(effectiveChar(porteur('sort'), 'force')).toBe(30);
+    expect(effectiveChar(porteur('sort'), 'force', CAT)).toBe(30);
   });
 });
