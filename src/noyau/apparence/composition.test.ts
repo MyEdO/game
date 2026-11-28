@@ -1,212 +1,264 @@
-/**
- * #3086 (D1, D2, D3, D6(b)) — ce que porte une composition et ce qui apporte chaque chose, ses catalogues et ses axes tirés
- * des marques et des métas du schéma, l'entrée de preset d'une composition, enveloppe d'un preset reprise, avec son verdict,
- * et la seule validation d'une composition. Les attendus se lisent au catalogue et au schéma, jamais recopiés.
- */
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { CLES_ENVELOPPE } from '../../data/schemas/grammaire/document';
+import { file as FICHIER_DES_PRESETS, meta as metaDesPresets, schema as schemaDesPresets } from '../../data/schemas/defs/presets-de-personnage';
+import type { Id } from '../../data/schemas/grammaire/ref';
+import type { RACINE_D_APPARENCE } from '../../data/schemas/grammaire/sousListes';
+import { CAP_IDENTITE_PROP } from '../../data/schemas/props.types';
+import { noeudDuChamp } from '../../data/schemas/validate';
+import { serializeDataset } from '../../data/schemas/serialize';
+import { BUILD_NEUTRE } from '../../lib/corpulence';
+import { ecartsDeCleDElement, libelleDeCleDElement } from './cleDElement';
 import {
   cataloguesDeComposition,
   compositionDuPreset,
+  emplacementsDeRangement,
   lireComposition,
   porteeDeComposition,
   presetDeComposition,
   type Axe,
   type Composition,
 } from './composition';
-import {
-  findEnsembleParHabille,
-  findPieceById,
-  findPresetDePersonnageById,
-  findTrappingById,
-  findVarianteById,
-  gardeRobe,
-  piecesDeLObjet,
-  presetsDePersonnage,
-  raceAppearance,
-  trappingsInstanciables,
-  type PresetDePersonnage,
-} from '../../data';
-import { resetData, setDataset } from '../../data/overrides';
-import { CLES_ENVELOPPE } from '../../data/schemas/grammaire/document';
-import { file as FICHIER_DES_PRESETS, meta as metaDesPresets } from '../../data/schemas/defs/presets-de-personnage';
-import { noeudDuChamp } from '../../data/schemas/validate';
-import { serializeDataset } from '../../data/schemas/serialize';
-import { BUILD_NEUTRE } from '../../lib/corpulence';
-import { piecesDEnsemble } from './gardeRobe';
 
-const soldat = findPresetDePersonnageById('soldat')!;
-const composition = compositionDuPreset(soldat);
-/** Le Soldat sans sa tenue ni les variantes de pièces, dont celles des pièces que la tenue apporte. */
-const { tenue: _tenue, variantesPieces: _variantes, ...sansTenue } = composition;
-/** `brut` passé par la seule porte d'une composition (`lireComposition`), qui frappe ses ids. */
-const lue = (brut: unknown): Composition => {
-  const lu = lireComposition(brut);
-  if (!lu.ok) throw new Error(JSON.stringify(lu.fautes));
-  return lu.valeur;
+const RACE = 'composition-race' as Id<'raceAppearance'>;
+const GABARIT = 'composition-gabarit' as Id<'gabarit'>;
+const TETE = 'composition-tete' as Id<'gardeRobe', 'tete'>;
+const COIFFURE = 'composition-coiffure' as Id<'gardeRobe', 'coiffure'>;
+const TENUE = 'composition-tenue' as Id<'gardeRobe', 'tenue'>;
+const CHEMISE = 'composition-chemise' as Id<'gardeRobe', 'piece'>;
+const CEINTURE = 'composition-ceinture' as Id<'gardeRobe', 'piece'>;
+const GANTS = 'composition-gants' as Id<'gardeRobe', 'piece'>;
+const PLASTRON = 'composition-plastron' as Id<'gardeRobe', 'piece'>;
+const VARIANTE = 'composition-ceinture-brodee' as Id<'gardeRobe', 'variante'>;
+const DOS = 'composition-dos' as Id<'gardeRobe', 'emplacement'>;
+const FLANC = 'composition-flanc' as Id<'gardeRobe', 'emplacement'>;
+const EMBLEME = 'composition-embleme' as Id<'gardeRobe', 'embleme'>;
+const FORME = 'composition-forme' as Id<'apparence', typeof RACINE_D_APPARENCE>;
+const LAME = 'composition-lame' as Id<'trapping'>;
+const DAGUE = 'composition-dague' as Id<'trapping'>;
+const OBJET_VETU = 'composition-objet-vetu' as Id<'trapping'>;
+const ARMURE = 'composition-armure' as Id<'trapping'>;
+const SERVICE = 'composition-service';
+const PEAU = 'composition-peau' as Id<'material', 'couleur'>;
+const YEUX = 'composition-yeux' as Id<'material', 'couleur'>;
+const YEUX_VERTS = 'composition-yeux-verts' as Id<'material', 'couleur'>;
+const LIVRE = 'composition-livre';
+const SOURCE = { book: LIVRE, page: 1 };
+const COQUE = 'composition-coque';
+const AMELIORATION = 'composition-amelioration';
+const DECOR = 'composition-decor';
+const MATIERE_DE_DECOR = 'composition-matiere-de-decor' as Id<'material', 'prop'>;
+
+const composition: Composition = {
+  race: { id: RACE }, sex: 'M', tete: { id: TETE }, coiffure: { id: COIFFURE },
+  tenue: { id: TENUE }, pieces: [CEINTURE], prises: { main: { id: LAME } },
+  objets: [DAGUE], rangementsObjets: { [DAGUE]: { id: DOS } }, embleme: { id: EMBLEME },
 };
 
+const preset = { id: 'composition-preset' as EntreeDuDataset<'presetsDePersonnage'>['id'], type: 'presets-de-personnage', label: 'Porteur de test', source: SOURCE, ...composition } as const;
+const trappings = { type: 'trappings', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: SOURCE } satisfies Omit<NonNullable<LivreDeTest['trappings.json']>[number], 'id' | 'label'>;
+const gardeRobe = { type: 'garde-robe' } as const;
+const couleur = { type: 'materials', domain: 'couleur' } as const;
+const cat = catalogueDeTest({
+  'books.json': [{ id: LIVRE, type: 'books', label: 'Livre de test', abbr: 'TST', language: 'VF', folder: null }],
+  'gabarits.json': [{ id: GABARIT, type: 'gabarits', label: 'Gabarit de test', sl: 1.2, st: 1.1, legs: 0.9 }],
+  'raceAppearance.json': [{ id: RACE, type: 'raceAppearance', label: 'Race de test', gabarit: { id: GABARIT } }],
+  'garde-robe.json': [
+    { ...gardeRobe, id: TETE, kind: 'tete', label: 'Tête de test' },
+    { ...gardeRobe, id: COIFFURE, kind: 'coiffure', label: 'Coiffure de test' },
+    { ...gardeRobe, id: TENUE, kind: 'tenue', label: 'Tenue de test' },
+    { ...gardeRobe, id: CHEMISE, kind: 'piece', label: 'Chemise de test', categorie: 'vetement' },
+    { ...gardeRobe, id: CEINTURE, kind: 'piece', label: 'Ceinture de test', categorie: 'accessoire', emplacement: { id: FLANC } },
+    { ...gardeRobe, id: GANTS, kind: 'piece', label: 'Gants de test', categorie: 'vetement' },
+    { ...gardeRobe, id: PLASTRON, kind: 'piece', label: 'Plastron de test', categorie: 'armure', localisations: ['corps'] },
+    { ...gardeRobe, id: VARIANTE, kind: 'variante', label: 'Ceinture brodée', piece: { id: CEINTURE } },
+    { ...gardeRobe, id: 'composition-uniforme', kind: 'ensemble', label: 'Uniforme de test', habille: { type: 'tenue', id: TENUE }, pieces: [CHEMISE] },
+    { ...gardeRobe, id: 'composition-ensemble', kind: 'ensemble', label: 'Ensemble de test', habille: { type: 'trapping', id: OBJET_VETU }, pieces: [GANTS] },
+    { ...gardeRobe, id: DOS, kind: 'emplacement', label: 'Dos' },
+    { ...gardeRobe, id: FLANC, kind: 'emplacement', label: 'Flanc' },
+    { ...gardeRobe, id: EMBLEME, kind: 'embleme', label: 'Sceau de test', svg: '<svg viewBox="0 0 1 1"></svg>' },
+  ],
+  'trappings.json': [
+    { ...trappings, id: LAME, label: 'Lame de test', shape: { id: FORME } },
+    { ...trappings, id: DAGUE, label: 'Dague de test', shape: { id: FORME }, rangement: { id: FLANC } },
+    { ...trappings, id: OBJET_VETU, label: 'Objet d’ensemble', shape: { id: FORME } },
+    { ...trappings, id: ARMURE, label: 'Armure de test', categorie: 'armor', loc: 'Corps' },
+    { ...trappings, id: SERVICE, label: 'Service de test', service: true, shape: { id: FORME }, rangement: { id: DOS } },
+  ],
+  'apparences.json': [{ id: FORME, type: 'apparences', label: 'Forme de test' }],
+  'materials.json': [
+    { ...couleur, id: PEAU, label: 'Peau de test', color: '#eed4ac' },
+    { ...couleur, id: YEUX, label: 'Yeux de test', color: '#aa8988' },
+    { ...couleur, id: YEUX_VERTS, label: 'Yeux verts de test', color: '#22bb44' },
+    { id: 'composition-teinte', type: 'materials', domain: 'objet', label: 'Teinte d’objet de test', palette: {} },
+    { id: MATIERE_DE_DECOR, type: 'materials', domain: 'prop', label: 'Matière de décor de test', color: '#998866', roughness: 0.8, metalness: 0 },
+  ],
+  'presets-de-personnage.json': [preset],
+  'props.json': [{
+    id: DECOR, type: 'props', label: 'Décor de test',
+    volume: {
+      capIdentite: CAP_IDENTITE_PROP,
+      primitives: [{
+        kind: 'box', center: { xM: 0, yM: 0, hM: 0.5 }, size: { xM: 1, yM: 1, hM: 1 }, material: MATIERE_DE_DECOR,
+      }],
+    },
+  }],
+  'vehicles.json': [{
+    id: COQUE, type: 'vehicles', label: 'Coque de test', source: SOURCE,
+    hull: { char: { endurance: 40, B: 40 }, bodyShape: 'vehicule', propulsion: 'maritime' },
+  }],
+  'naval-traits.json': [{ id: AMELIORATION, type: 'naval-traits', label: 'Amélioration de test', kind: 'amelioration', desc: 'Amélioration de test.' }],
+});
+
 describe('porteeDeComposition', () => {
-  afterEach(resetData);
-
-  it('un objet habillé par un ensemble apporte ses pièces, sans apparence ni point', () => {
-    const { portees } = porteeDeComposition(lue({ ...sansTenue, objets: ['gants'] }));
-    expect(portees.filter((p) => p.par?.id === 'gants')).toEqual(
-      piecesDEnsemble({ id: 'gants', type: 'trapping' }).map((id) => ({ cle: { champ: 'piece', id }, label: findPieceById(id)!.label, par: expect.objectContaining({ type: 'trapping', id: 'gants' }) })),
-    );
+  it('un objet habillé par un ensemble apporte ses pièces à la place de sa forme', () => {
+    const { portees } = porteeDeComposition({ ...composition, objets: [OBJET_VETU] }, cat);
+    expect(portees.filter((p) => p.par?.id === OBJET_VETU)).toEqual([
+      { cle: { champ: 'piece', id: GANTS }, label: 'Gants de test', par: { type: 'trapping', id: OBJET_VETU, label: 'Ensemble de test' } },
+    ]);
   });
 
-  it('une armure sans ensemble apporte les pièces qui couvrent les localisations de son trapping (#3456), comme au combat', () => {
-    const { pieces: _pieces, ...sansPieces } = sansTenue;
-    const { portees } = porteeDeComposition(lue({ ...sansPieces, objets: ['veste-de-cuir'] }));
-    const attendues = piecesDeLObjet('veste-de-cuir');
-    expect(attendues.length).toBeGreaterThan(0);
-    expect(portees.filter((p) => p.par?.id === 'veste-de-cuir').map((p) => p.cle)).toEqual(attendues.map((id) => ({ champ: 'piece', id })));
+  it('une armure sans ensemble apporte les pièces qui couvrent ses localisations (#3456)', () => {
+    const { portees } = porteeDeComposition({ ...composition, objets: [ARMURE] }, cat);
+    expect(portees.filter((p) => p.par?.id === ARMURE).map((p) => p.cle)).toEqual([{ champ: 'piece', id: PLASTRON }]);
   });
 
-  it('ses couleurs : celles de sa race de rendu, chacune remplacée par la sienne (#4379)', () => {
-    const { couleurs: _couleurs, ...sansCouleurs } = sansTenue;
-    expect(porteeDeComposition(lue(sansCouleurs))).not.toHaveProperty('couleurs');
-    setDataset('raceAppearance', raceAppearance.map((r) => (r.id === sansTenue.race.id ? { ...r, couleurs: { peau: { id: 'peau-pale' }, yeux: { id: 'yeux-gris' } } } : r)));
-    expect(porteeDeComposition(lue({ ...sansCouleurs, couleurs: { yeux: { id: 'yeux-verts' } } })).couleurs).toEqual({ peau: { id: 'peau-pale' }, yeux: { id: 'yeux-verts' } });
+  it('résout la tête, la coiffure, le gabarit et l’emblème dans la composition active', () => {
+    expect(porteeDeComposition(composition, cat)).toMatchObject({ embleme: { id: EMBLEME }, facteurs: { sl: 1.2, st: 1.1, legs: 0.9 } });
+    expect(porteeDeComposition(composition, cat).portees.slice(0, 2)).toEqual([
+      { cle: { champ: 'tete', id: TETE }, label: 'Tête de test' },
+      { cle: { champ: 'coiffure', id: COIFFURE }, label: 'Coiffure de test' },
+    ]);
   });
 
-  it('un objet tenu porte son apparence à sa prise', () => {
-    expect(porteeDeComposition(soldat).portees).toContainEqual(expect.objectContaining({ cle: { champ: 'apparence', id: 'hallebarde' }, point: 'main' }));
+  it('les couleurs de la composition recouvrent celles de sa race, sans changer le premier catalogue (#4379)', () => {
+    const race = { ...entreeDe('raceAppearance', RACE, cat)!, couleurs: { peau: { id: PEAU }, yeux: { id: YEUX } } };
+    const autre = catalogueDeTest({ ...cat, 'raceAppearance.json': [race] });
+    expect(porteeDeComposition(composition, cat)).not.toHaveProperty('couleurs');
+    expect(porteeDeComposition({ ...composition, couleurs: { yeux: { id: YEUX_VERTS } } }, autre).couleurs)
+      .toEqual({ peau: { id: PEAU }, yeux: { id: YEUX_VERTS } });
+    expect(porteeDeComposition(composition, cat)).not.toHaveProperty('couleurs');
   });
 
-  it('un objet porté se range à l’emplacement que la composition lui choisit, à défaut au `rangement` de son trapping', () => {
-    const { portees } = porteeDeComposition(lue({ ...composition, objets: [...(composition.objets ?? []), 'arme-simple', 'dague'], rangementsObjets: { 'arme-simple': { id: 'dos' } } }));
-    expect(portees.find((p) => p.par?.id === 'arme-simple')?.point).toBe('dos');
-    expect(portees.find((p) => p.par?.id === 'dague')?.point).toBe(findTrappingById('dague')?.rangement?.id);
+  it('porte un objet tenu à sa prise, et range le reste au choix du porteur puis au point du trapping', () => {
+    const lue = porteeDeComposition(composition, cat);
+    expect(lue.portees).toContainEqual(expect.objectContaining({ cle: { champ: 'apparence', id: FORME }, label: 'Forme de test', point: 'main' }));
+    expect(lue.portees.find((p) => p.par?.id === DAGUE)?.point).toBe(DOS);
+    expect(porteeDeComposition({ ...composition, rangementsObjets: {} }, cat).portees.find((p) => p.par?.id === DAGUE)?.point).toBe(FLANC);
   });
 
-  it('une pièce portée prend sa variante (#3446), à son libellé, à l’emplacement de sa pièce, apportée comme elle', () => {
-    const { portees } = porteeDeComposition(lue({ ...composition, variantesPieces: { bottes: { id: 'bottines' }, baudrier: { id: 'baudrier-sur-armure' } } }));
-    const bottines = portees.find((p) => p.cle.id === 'bottines');
-    expect(bottines).toMatchObject({ cle: { champ: 'piece', id: 'bottines' }, label: findVarianteById('bottines')!.label, par: { type: 'tenue', id: 'uniforme-de-soldat' } });
-    expect(portees.find((p) => p.cle.id === 'baudrier-sur-armure')?.point).toBe(findPieceById('baudrier')!.emplacement!.id);
-    expect(portees.map((p) => p.cle.id)).not.toContain('bottes');
+  it('garde la catégorie et le point de la pièce dont la variante apporte son libellé (#3446)', () => {
+    const lue = porteeDeComposition({ ...composition, variantesPieces: { [CEINTURE]: { id: VARIANTE } } }, cat);
+    expect(lue.portees).toContainEqual({ cle: { champ: 'piece', id: VARIANTE }, label: 'Ceinture brodée', point: FLANC });
+    expect(lue.portees).toContainEqual({
+      cle: { champ: 'piece', id: CHEMISE }, label: 'Chemise de test', par: { type: 'tenue', id: TENUE, label: 'Uniforme de test' },
+    });
+    expect(lue.portees.map((p) => p.cle.id)).not.toContain(CEINTURE);
   });
 
-  it('ce qui apporte une pièce porte le libellé de son ensemble : la chemise du Soldat, par l’uniforme de soldat', () => {
-    const chemise = porteeDeComposition(soldat).portees.find((p) => p.cle.id === 'chemise');
-    expect(chemise?.par).toEqual({ type: 'tenue', id: 'uniforme-de-soldat', label: 'Uniforme de soldat' });
-    expect(chemise?.par?.label).toBe(findEnsembleParHabille({ type: 'tenue', id: 'uniforme-de-soldat' })?.label);
+  it('offre les rangements du trapping instanciable puis ceux de ses presets', () => {
+    expect(emplacementsDeRangement(FORME, cat)).toEqual([FLANC, DOS]);
+    const { 'presets-de-personnage.json': _presets, ...sansPresets } = cat;
+    expect(emplacementsDeRangement(FORME, catalogueDeTest(sansPresets))).toEqual([FLANC]);
   });
 });
 
 describe('cataloguesDeComposition', () => {
-  const catalogues = cataloguesDeComposition();
-
-  it('chaque champ référence publie les entrées de sa sous-liste en `{ id, label }`', () => {
-    expect(catalogues.tete).toEqual(gardeRobe.filter((g) => g.kind === 'tete').map(({ id, label }) => ({ id, label })));
-    expect(catalogues.pieces).toEqual(gardeRobe.filter((g) => g.kind === 'piece').map(({ id, label }) => ({ id, label })));
-    expect(catalogues.objets).toEqual(trappingsInstanciables().map(({ id, label }) => ({ id, label })));
+  it('offre les références par sous-liste et le nuancier par domaine, depuis le seul catalogue donné', () => {
+    const catalogues = cataloguesDeComposition(cat);
+    expect(catalogues.tete).toEqual([{ id: TETE, label: 'Tête de test' }]);
+    expect(catalogues.pieces.map((c) => c.id)).toEqual([CHEMISE, CEINTURE, GANTS, PLASTRON]);
+    expect(catalogues.objets.map((c) => c.id)).toEqual([LAME, DAGUE, OBJET_VETU, ARMURE]);
+    expect(catalogues.nuancier).toEqual(collectionDuCatalogue('materials', cat).flatMap((m) => m.domain === 'couleur' ? [{ id: m.id, label: m.label, couleur: m.color }] : []));
+    expect(catalogues.presets).toEqual([{ id: preset.id, label: preset.label, composition }]);
+    expect(cataloguesDeComposition(catalogueDeTest({}))).toMatchObject({ tete: [], objets: [], presets: [], nuancier: [] });
   });
 
-  it('un enum nommé publie ses valeurs, celui d’une clé de record aussi', () => {
+  it('publie les enums nommés, puis dérive les axes, leurs bornes, leurs libellés et le neutre du schéma', () => {
+    const catalogues = cataloguesDeComposition(cat);
     expect(catalogues.sex.map((c) => c.id)).toEqual(['M', 'F']);
     expect(catalogues.prises).toEqual([{ id: 'main', label: 'Main directrice' }, { id: 'secondaire', label: 'Main secondaire' }]);
-  });
-
-  it('les axes, dans leur ordre : la forme dérivée du schéma, le libellé de sa méta, sa liste, les bornes et le neutre de la corpulence', () => {
     expect(catalogues.axes.map(({ champ, forme }) => [champ, forme])).toEqual([
-      ['race', 'ref'],
-      ['gabarit', 'ref'],
-      ['sex', 'valeur'],
-      ['build', 'plage'],
-      ['tete', 'ref'],
-      ['coiffure', 'ref'],
-      ['tenue', 'ref'],
+      ['race', 'ref'], ['gabarit', 'ref'], ['sex', 'valeur'], ['build', 'plage'], ['tete', 'ref'], ['coiffure', 'ref'], ['tenue', 'ref'],
     ]);
     for (const axe of catalogues.axes) {
       expect(axe.label).toBe(metaDesPresets[axe.champ].label);
       if (axe.forme !== 'plage') expect(axe.liste).toBe(axe.champ);
     }
     const build = (noeudDuChamp(FICHIER_DES_PRESETS, 'build') as { unwrap: () => { minValue: number; maxValue: number } }).unwrap();
-    expect(catalogues.axes.find((a) => a.champ === 'build')).toEqual({ champ: 'build', label: metaDesPresets.build.label, forme: 'plage', min: build.minValue, max: build.maxValue, neutre: BUILD_NEUTRE });
+    expect(catalogues.axes.find((a) => a.champ === 'build')).toEqual({
+      champ: 'build', label: metaDesPresets.build.label, forme: 'plage', min: build.minValue, max: build.maxValue, neutre: BUILD_NEUTRE,
+    });
   });
 
-  it('un axe `plage` sans `neutre` ne se type pas', () => {
-    // @ts-expect-error `neutre` est exigé d’une plage
+  it('un axe plage exige un neutre', () => {
+    // @ts-expect-error
     const sansNeutre: Axe = { champ: 'build', label: metaDesPresets.build.label, forme: 'plage', min: 0, max: 1 };
-    expect(catalogues.axes).not.toContainEqual(sansNeutre);
+    expect(cataloguesDeComposition(cat).axes).not.toContainEqual(sansNeutre);
   });
 });
 
-describe('lireComposition', () => {
-  it('la composition d’un preset est son entrée sans l’enveloppe, et se lit', () => {
-    expect(Object.keys(composition)).toEqual(Object.keys(soldat).filter((k) => !(CLES_ENVELOPPE as readonly string[]).includes(k)));
-    expect(lireComposition(composition)).toEqual({ ok: true, valeur: composition });
+describe('lireComposition et presetDeComposition', () => {
+  it('retire l’enveloppe, puis valide la composition seulement sous son catalogue', () => {
+    expect(Object.keys(compositionDuPreset(preset))).toEqual(Object.keys(preset).filter((k) => !(CLES_ENVELOPPE as readonly string[]).includes(k)));
+    expect(lireComposition(composition, cat)).toEqual({ ok: true, valeur: composition });
+    expect(lireComposition(composition, catalogueDeTest({}))).toMatchObject({ ok: false });
+    expect(lireComposition(undefined, cat)).toMatchObject({ ok: false, fautes: [{ chemin: [] }] });
+    expect(lireComposition(preset, cat)).toMatchObject({ ok: false });
   });
 
-  it('une composition absente, enveloppée ou fautive est refusée, chaque faute à son chemin', () => {
-    expect(lireComposition(undefined)).toMatchObject({ ok: false, fautes: [{ chemin: [] }] });
-    expect(lireComposition(soldat)).toMatchObject({ ok: false });
-    expect(lireComposition({ ...composition, prises: { main: { id: 'hallebarde' }, secondaire: { id: 'hallebarde' } } })).toEqual({
-      ok: false,
-      fautes: [{ chemin: ['prises', 'secondaire'], message: expect.stringContaining('porté deux fois') }],
+  it('adresse chaque faute au champ qui la porte', () => {
+    expect(lireComposition({ ...composition, prises: { main: { id: LAME }, secondaire: { id: LAME } } }, cat)).toEqual({
+      ok: false, fautes: [{ chemin: ['prises', 'secondaire'], message: expect.stringContaining('porté deux fois') }],
+    });
+    expect(lireComposition({ ...composition, rangementsObjets: { [LAME]: { id: DOS } } }, cat)).toEqual({
+      ok: false, fautes: [{ chemin: ['rangementsObjets', LAME], message: expect.stringContaining(LAME) }],
+    });
+    expect(lireComposition({ ...composition, pieces: [], variantesPieces: { [CEINTURE]: { id: VARIANTE } } }, cat)).toEqual({
+      ok: false, fautes: [{ chemin: ['variantesPieces', CEINTURE], message: expect.stringContaining('sans être une des pièces portées') }],
+    });
+    expect(lireComposition({ ...composition, variantesPieces: { [CHEMISE]: { id: VARIANTE } } }, cat)).toEqual({
+      ok: false, fautes: [{ chemin: ['variantesPieces', CHEMISE], message: expect.stringContaining(`variante de « ${CEINTURE} »`) }],
+    });
+    expect(lireComposition({ ...composition, pieces: [CEINTURE, CHEMISE] }, cat)).toEqual({
+      ok: false, fautes: [{ chemin: ['pieces', 1], message: expect.stringContaining(CHEMISE) }],
     });
   });
 
-  it('ranger un objet qui n’est pas un des `objets` est une faute à sa clé', () => {
-    expect(lireComposition({ ...composition, rangementsObjets: { 'arme-simple': { id: 'dos' } } })).toEqual({
-      ok: false,
-      fautes: [{ chemin: ['rangementsObjets', 'arme-simple'], message: expect.stringContaining('arme-simple') }],
-    });
-  });
-
-  it('la variante d’une pièce non portée, ou d’une autre pièce, est une faute à sa clé (#3446)', () => {
-    const sansBaudrier = { ...composition, pieces: composition.pieces!.filter((p) => p !== 'baudrier') };
-    expect(lireComposition({ ...sansBaudrier, variantesPieces: { baudrier: { id: 'baudrier-sur-armure' } } })).toEqual({
-      ok: false,
-      fautes: [{ chemin: ['variantesPieces', 'baudrier'], message: expect.stringContaining('sans être une des pièces portées') }],
-    });
-    expect(lireComposition({ ...composition, variantesPieces: { bottes: { id: 'brassards-d-acier' } } })).toEqual({
-      ok: false,
-      fautes: [{ chemin: ['variantesPieces', 'bottes'], message: expect.stringContaining('variante de « brassards »') }],
-    });
-  });
-
-  it('une pièce déjà portée par l’ensemble de la tenue est une faute (D6(b))', () => {
-    expect(lireComposition({ ...composition, pieces: [...composition.pieces!, 'chemise'] })).toEqual({
-      ok: false,
-      fautes: [{ chemin: ['pieces', composition.pieces!.length], message: expect.stringContaining('chemise') }],
-    });
-  });
-});
-
-describe('presetDeComposition', () => {
-  afterEach(resetData);
-
-  it('un preset qui porte d’autres clés d’enveloppe (`labelF`, `maison`) : sa composition se lit, et son entrée les reprend toutes et reparse à l’égal du preset', () => {
-    const vetu: PresetDePersonnage = { ...soldat, labelF: 'Soldate', maison: 'Arbitrage de fixture' };
-    setDataset('presetsDePersonnage', [vetu]);
-    const sienne = compositionDuPreset(vetu);
-    expect(lireComposition(sienne)).toEqual({ ok: true, valeur: sienne });
-    const rendu = presetDeComposition(sienne, 'soldat');
-    expect(rendu).toMatchObject({ ok: true, verdict: [] });
-    expect(JSON.parse((rendu as { entree: string }).entree)).toEqual(vetu);
-  });
-
-  it('la composition du Soldat sous son preset reprend son enveloppe, est valide, et son entrée reparse à l’égal de son JSON', () => {
-    const rendu = presetDeComposition(composition, 'soldat');
-    expect(rendu).toMatchObject({ ok: true, verdict: [] });
-    expect(JSON.parse((rendu as { entree: string }).entree)).toEqual(soldat);
-  });
-
-  it('l’entrée valide suit l’ordre des clés du schéma, quel que soit celui de la composition', () => {
+  it('reprend toute l’enveloppe du preset, dans l’ordre du schéma, et reparse sans faute', () => {
+    const vetu = { ...preset, labelF: 'Porteuse de test', maison: 'Arbitrage de fixture' };
+    const autre = catalogueDeTest({ ...cat, 'presets-de-personnage.json': [vetu] });
     const inverse = Object.fromEntries(Object.entries(composition).reverse()) as Composition;
-    expect(presetDeComposition(inverse, 'soldat')).toMatchObject({ entree: serializeDataset(soldat) });
+    const rendu = presetDeComposition(inverse, preset.id, autre);
+    const modele = parserSousCatalogue(schemaDesPresets, [vetu], autre);
+    if (!modele.success) throw modele.error;
+    expect(rendu).toMatchObject({ ok: true, verdict: [], entree: serializeDataset(modele.data[0]) });
+    if (!rendu.ok) throw new Error('Preset de test absent');
+    expect(JSON.parse(rendu.entree)).toEqual(vetu);
   });
 
-  it('sans preset, l’entrée porte le type et la composition, et le verdict nomme l’enveloppe manquante', () => {
-    const rendu = presetDeComposition(composition) as { entree: string; verdict: { chemin: unknown[] }[] };
-    expect(JSON.parse(rendu.entree)).toEqual({ type: soldat.type, ...composition });
+  it('nomme l’enveloppe manquante et les presets connus', () => {
+    const rendu = presetDeComposition(composition, undefined, cat);
+    if (!rendu.ok) throw new Error('Composition de test absente');
+    expect(JSON.parse(rendu.entree)).toEqual({ type: preset.type, ...composition });
     expect(rendu.verdict.map((f) => f.chemin)).toEqual([['id'], ['label'], ['source']]);
+    expect(presetDeComposition(composition, 'inconnu', cat)).toEqual({ ok: false, presets: [preset.id] });
   });
+});
 
-  it('un preset inconnu est refusé, avec les ids des presets', () => {
-    expect(presetDeComposition(composition, 'inconnu')).toEqual({ ok: false, presets: presetsDePersonnage.map((p) => p.id) });
+describe('clés d’élément', () => {
+  it('lit les libellés et les catégories de la garde-robe, de la forme, de la coque et de son livre', () => {
+    expect(libelleDeCleDElement({ tete: TETE }, cat)).toBe('Tête de test');
+    expect(libelleDeCleDElement({ coiffure: COIFFURE }, cat)).toBe('Coiffure de test');
+    expect(libelleDeCleDElement({ piece: VARIANTE }, cat)).toBe('Ceinture brodée');
+    expect(libelleDeCleDElement({ apparence: FORME }, cat)).toBe('Forme de test');
+    expect(libelleDeCleDElement({ definition: COQUE }, cat)).toBe('Coque de test (TST)');
+    expect(libelleDeCleDElement({ amelioration: AMELIORATION }, cat)).toBe('Amélioration de test');
+    expect(libelleDeCleDElement({ prop: DECOR }, cat)).toBe('Décor de test');
+    expect(ecartsDeCleDElement('accessoire', { piece: VARIANTE }, cat)).toEqual([]);
+    expect(ecartsDeCleDElement('armure', { piece: VARIANTE }, cat)).toMatchObject([{ code: 'piece-hors-categorie', champ: 'piece' }]);
+    expect(ecartsDeCleDElement('vehicule', { definition: COQUE }, catalogueDeTest({}))).toMatchObject([{ code: 'cle-inconnue', champ: 'definition' }]);
   });
 });
