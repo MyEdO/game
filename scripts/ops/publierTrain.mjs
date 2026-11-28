@@ -70,7 +70,8 @@ import { DOSSIER, PORTE, branchesDePush } from '../gates/workflowsDuDepot.mjs'
 import { commitsDeLaPlage } from '../guards/lib/plageFermante.mjs'
 import { verdictDePublication } from '../guards/lib/livraison.mjs'
 import { GENERATORS, estCiblePure } from '../docs/build-all.mjs'
-import { etatFileDePr, fusionDePr } from '../guards/lib/fusionPr.mjs'
+import { etatFileDePr, etatFileDePrRest, fusionDePr, fusionDePrRest } from '../guards/lib/fusionPr.mjs'
+import { estConteneurDistant } from '../hooks/memoire-du-depot.mjs'
 import { BORNE_EJECTIONS, ETAPES, prDeRest } from './etapesDuTrain.mjs'
 import { attendreSync } from '../guards/lib/spawnResilient.mjs'
 import { ecrireJsonAtomique } from '../guards/lib/ecritureJsonAtomique.mjs'
@@ -570,10 +571,13 @@ function numeroDeTicket(geste, numero) {
  * Données : `generators` (`GENERATORS` de `build-all.mjs`), les cibles pures des conflits de fusion ; `filtresDePush`, les
  * filtres `push.branches` de `ci.yml` (`branchesDePush`).
  */
-export function contexteDe({ racine, branche, options, journaliser, fdLog, publication = null, maintenant = Date.now, dormir = attendreSync }) {
+export function contexteDe({ racine, branche, options, journaliser, fdLog, publication = null, maintenant = Date.now, dormir = attendreSync, env = process.env }) {
   const depot = depotDuTrain(racine, dormir)
   const stdio = ['ignore', fdLog, fdLog]
   const parentsVus = new Map()
+  const accesFile = estConteneurDistant(env)
+    ? { lire: etatFileDePrRest, demander: fusionDePrRest }
+    : { lire: etatFileDePr, demander: fusionDePr }
   return {
     racine,
     maintenant,
@@ -633,11 +637,11 @@ export function contexteDe({ racine, branche, options, journaliser, fdLog, publi
     },
     demanderFusion({ numero, sha } = {}) {
       numeroDeTicket('demanderFusion', numero)
-      return fusionDePr({ depot: DEPOT, numero, sha: shaComplet('demanderFusion', sha), appel: appelGh(racine), maintenant, journaliser })
+      return accesFile.demander({ depot: DEPOT, numero, sha: shaComplet('demanderFusion', sha), appel: appelGh(racine), maintenant, journaliser })
     },
     etatFileDePr({ numero, sha } = {}) {
       numeroDeTicket('etatFileDePr', numero)
-      return etatFileDePr({ depot: DEPOT, numero, sha: shaComplet('etatFileDePr', sha), appel: appelGh(racine), maintenant })
+      return accesFile.lire({ depot: DEPOT, numero, sha: shaComplet('etatFileDePr', sha), appel: appelGh(racine), maintenant })
     },
     lireTicket: (numero) => lireTicket({ depot: DEPOT, numero: numeroDeTicket('lireTicket', numero), appel: appelGh(racine) }),
     commenter(numero, corps) {

@@ -72,8 +72,7 @@ export const courseDeFile = (courses, numero, { tete, parentsDe, ecartees = new 
     return vu.ok && vu.parents.includes(tete)
   }) ?? null
 
-/** Les `databaseId` des courses de file TERMINÉES de la PR `numero`, relevés à l'accusé d'une demande de
- *  fusion : aucune ne juge cette demande (#2392). PUR. */
+/** Les `databaseId` des courses de file TERMINÉES de la PR `numero` (#2392, #5234). PUR. */
 export const coursesDeFileTerminees = (courses, numero) => (courses ?? [])
   .filter((c) => String(c?.headBranch ?? '').startsWith(prefixeDeFile(numero)) && String(c.status ?? 'completed') === 'completed')
   .map((c) => c.databaseId)
@@ -336,15 +335,15 @@ function issueDeBranche(ci, pr, tete) {
  * même tête (#2392) ; `ecartees` : les courses terminées avant la demande (`coursesDeFileTerminees`).
  * @returns {{attendre:true, dit:string}|{redemander:true, raison:string}|{rouge:true, raison:string}}
  */
-function causeDEjection(ctx, pr, tete, ecartees, enFile) {
+function causeDEjection(ctx, pr, tete, ecartees, sortieDeFile) {
   const vues = ctx.coursesDeFile()
   if (!vues.disponible) return { attendre: true, dit: `courses de file illisibles : ${vues.raison}` }
   const course = courseDeFile(vues.valeur, pr.numero, { tete, parentsDe: ctx.parentsDe, ecartees })
   const juge = course ? verdictJuge([course], course.headSha, ctx.jobsEnEchec) : { etat: 'absente' }
   const { etat } = juge
-  if (!['rouge', 'annulee'].includes(etat)) return enFile
-    ? { attendre: true, dit: `course de file ${etat}` }
-    : { redemander: true, raison: `PR #${pr.numero} sortie de la file sans course en échec (course de file ${etat})` }
+  if (!['rouge', 'annulee'].includes(etat)) return sortieDeFile
+    ? { redemander: true, raison: `PR #${pr.numero} sortie de la file sans course en échec (course de file ${etat})` }
+    : { attendre: true, dit: `course de file ${etat}` }
   const url = `https://github.com/${DEPOT}/actions/runs/${course.databaseId}`
   const base = ctx.parentsDe(course.headSha).parents?.[0]
   const vuTronc = ctx.tronc()
@@ -550,6 +549,9 @@ export const ETAPES = [
       let refus = null
       const refuser = (pr, raison) => { refus = { pr: pr.numero, raison }; demande = null }
       const ecartees = new Set()
+      const ecarterLesCoursesTerminees = (courses, numero) => {
+        for (const id of coursesDeFileTerminees(courses, numero)) ecartees.add(id)
+      }
       const patienter = () => ctx.dormir(Math.max(0, Math.min(PERIODE_SONDE_MS, fin - ctx.maintenant())))
       while (ctx.maintenant() < fin) {
         const lu = ctx.lirePr()
@@ -594,6 +596,32 @@ export const ETAPES = [
           noterLeCompte(issue)
           if (!issue.ok || issue.statut === 'anomalie')
             return attendu({ ok: false, detail: { pr: pr.numero }, raison: `lecture de file de la PR #${pr.numero} REFUSÉE${sousLeCompte(issue)} : ${issue.raison}` })
+          const fileMasquee = issue.fileObservable === false
+          if (!demande && fileMasquee) {
+            const vues = ctx.coursesDeFile()
+            if (!vues.disponible) {
+              ctx.journaliser(`[publier] file — courses de file illisibles avant la demande : ${vues.raison}\n`)
+              patienter()
+              continue
+            }
+            ecarterLesCoursesTerminees(vues.valeur, pr.numero)
+            let refusDesParents = null
+            const course = courseDeFile(vues.valeur, pr.numero, {
+              tete: journal.tete,
+              parentsDe(sha) {
+                const parents = ctx.parentsDe(sha)
+                if (!parents.ok) refusDesParents ??= parents.raison ?? 'réponse indisponible'
+                return parents
+              },
+              ecartees,
+            })
+            if (course) demande = 'armed'
+            else if (refusDesParents !== null) {
+              ctx.journaliser(`[publier] file — parents du groupe illisibles avant la demande : ${refusDesParents}\n`)
+              patienter()
+              continue
+            }
+          }
           if (!demande && !issue.statut) {
             issue = ctx.demanderFusion({ numero: pr.numero, sha: journal.tete })
             noterLeCompte(issue)
@@ -603,16 +631,16 @@ export const ETAPES = [
             }
           }
           if (issue.statut === 'merged') return fusionnee(pr, issue.fusion)
-          if (!demande && ['armed', 'enqueued'].includes(issue.statut)) {
+          if (!demande && !fileMasquee && ['armed', 'enqueued'].includes(issue.statut)) {
             const vues = ctx.coursesDeFile()
-            if (vues.disponible) for (const id of coursesDeFileTerminees(vues.valeur, pr.numero)) ecartees.add(id)
+            if (vues.disponible) ecarterLesCoursesTerminees(vues.valeur, pr.numero)
             else ctx.journaliser(`[publier] file — courses de file illisibles à la demande : ${vues.raison}\n`)
           }
-          if (issue.statut === 'enqueued') demande = { enFile: true }
+          if (issue.statut === 'enqueued' || (issue.statut === 'armed' && issue.fileObservable === false)) demande = issue.statut
           if (issue.statut === 'armed') ctx.journaliser(`[publier] file — PR #${pr.numero} armée, GitHub attend les checks\n`)
-          if (demande?.enFile) {
-            const file = issue
-            const cause = causeDEjection(ctx, pr, journal.tete, ecartees, file.statut === 'enqueued')
+          if (demande) {
+            const sortieDeFile = demande === 'enqueued' && issue.statut !== 'enqueued'
+            const cause = causeDEjection(ctx, pr, journal.tete, ecartees, sortieDeFile)
             if (cause.attendre) ctx.journaliser(`[publier] file — PR #${pr.numero} : ${cause.dit}\n`)
             else if (cause.redemander) {
               const horsBorne = ejectionHorsBorne(journal, cause)
