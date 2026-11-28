@@ -121,7 +121,8 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
     case 'shipCritical': {
       const n = Math.max(0, Math.round(resolveFormula(o.count, ref, ctx.rng)));
       for (let i = 0; i < n; i++) {
-        applyVesselCritical(get, set, rollShipCritical(o.location === 'aleatoire' ? localisationAleatoire(ctx.rng) : o.location, ctx.rng), o.equipageEpargne);
+        const localisation = o.location === 'aleatoire' ? localisationAleatoire(ctx.rng) : o.location;
+        applyVesselCritical(get, set, rollShipCritical(localisation, ctx.rng), o.equipageEpargne, coque, ctx.rng);
       }
       return [];
     }

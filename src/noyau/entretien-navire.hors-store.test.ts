@@ -5,6 +5,10 @@ import { schema as schemaActivites } from '../data/schemas/defs/activities';
 import type { ActivityDef } from '../engine/activities';
 import { CARGO_ENTRIES, type CargoLot } from '../engine/cargo';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { makeRNG } from '../engine/dice';
+import { stacks } from '../engine/conditions';
+import { avarieDeVoile, reparationDeVoile, rollShipCritical } from '../engine/shipCritical';
+import { TIME_COST } from '../engine/timeCost';
 import { customTrapping, encDeLaCapacite } from '../engine/items';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -12,7 +16,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, inexplique } from './cascade.testkit';
 import type { CampaignVessel } from './etat';
 import { emptyScene } from './monde/scene';
-import { buildSeaPlan } from './seaVoyageFlow';
+import { applyVesselCritical, buildSeaPlan, mDeCroisiere } from './seaVoyageFlow';
 import { jouerLaSemaine } from './semaineEnMer.testkit';
 import { resolvePortRef, type WorldMap } from './worldMap';
 
@@ -259,6 +263,70 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     expect(stock(get, PIECES)).toBe(15);
     expect(stock(get, BOIS)).toBe(0);
     expect(courant(get).options?.find((o) => o.key === '0')?.refus).toMatch(/bois et des pièces/);
+    choisir(get, 'terminer');
+  });
+
+  it('retire le seul effet de propulsion réparé par l’Entretien à bord et conserve les anciennes notes', () => {
+    const ancienneNote = 'Avarie du gréement';
+    const { getState: get, setState: set } = fixture('mer', { criticals: [ancienneNote] });
+    applyVesselCritical(get, set, rollShipCritical('greement', makeRNG(1), 2), true);
+    applyVesselCritical(get, set, rollShipCritical('coque', makeRNG(1), 8), true);
+    expect(mDeCroisiere(get().vessel!)).toBe(4);
+    expect(stacks(get().travelPlan!.vehicle!, 'voie-d-eau')).toBe(1);
+
+    entretien(get);
+    choisir(get, '1');
+    saisir(get, 8);
+    tester(get, 1);
+    expect(mDeCroisiere(get().vessel!)).toBe(5);
+    expect(stacks(get().travelPlan!.vehicle!, 'voie-d-eau')).toBe(1);
+
+    choisir(get, '1');
+    saisir(get, 12);
+    tester(get, 1);
+    expect(get().vessel!.criticals).toEqual([ancienneNote]);
+    expect(get().travelPlan!.vehicle!.critEntriesSuffered).toEqual([ancienneNote]);
+    expect(stacks(get().travelPlan!.vehicle!, 'voie-d-eau')).toBe(0);
+    choisir(get, 'terminer');
+  });
+
+  it('ne propose qu’un Test d’équipage d’Entretien pour deux mâts brisés', () => {
+    const mousse = heros(0, CHARPENTIER);
+    mousse.shipRole = 'mousse';
+    mousse.characteristics.agilite = 80;
+    mousse.skills.push({ id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 20 });
+    const { getState: get, setState: set } = fixture('mer', {
+      criticals: [], crew: [{ roleId: 'mousse', count: 15 }],
+    }, [mousse]);
+    const matBrise = () => rollShipCritical('greement', makeRNG(1), 10);
+    applyVesselCritical(get, set, matBrise(), true);
+    applyVesselCritical(get, set, matBrise(), true);
+    const debut = get().gameTime;
+    expect(mDeCroisiere(get().vessel!)).toBe(0);
+    entretien(get);
+    expect(courant(get).options?.filter((o) => o.label === 'Installer une voile improvisée').map((o) => o.key)).toEqual(['0']);
+    choisir(get, '0');
+
+    let rounds = 0;
+    while (!reparationDeVoile(get().vessel!.criticals![0])?.improvisee && rounds < 16) {
+      const avantLeRound = get().gameTime;
+      expect(courant(get).participants?.length).toBeGreaterThan(0);
+      expect(courant(get).participants?.every((p) => p.difficulty === 'difficile')).toBe(true);
+      avanceEtapeCascade(get, () => 11);
+      expect(get().gameTime - avantLeRound).toBe(TIME_COST.combatRound);
+      rounds++;
+      if (courant(get).options?.some((option) => option.key === 'poursuivre')) choisir(get, 'poursuivre');
+    }
+    expect(rounds).toBeGreaterThan(1);
+    const critiques = get().vessel!.criticals!;
+    expect(critiques.map((cle) => reparationDeVoile(cle)?.improvisee)).toEqual([true, true]);
+    expect(courant(get).options?.some((o) => o.label === 'Installer une voile improvisée')).toBe(false);
+    expect(avarieDeVoile(critiques).facteur).toBe(0.25);
+    expect(mDeCroisiere(get().vessel!)).toBe(1.25);
+    expect(get().travelPlan!.vehicle!.critEntriesSuffered).toEqual(critiques);
+    expect(get().gameTime - debut).toBe(rounds * TIME_COST.combatRound);
+    expect(stock(get, PIECES)).toBe(35);
+    expect(stock(get, BOIS)).toBe(30);
     choisir(get, 'terminer');
   });
 

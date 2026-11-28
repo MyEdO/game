@@ -1,6 +1,9 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { rollShipCritical, resolveShipCriticalHit, shipCritEntryCodexCategory } from './shipCritical';
+import {
+  rollShipCritical, resolveShipCriticalHit, shipCritEntryCodexCategory, appliquerCritiqueDeNavire, avarieDeVoile,
+  cleDuCritiqueDeNavire, drDuCritiqueDeNavire, marquerLaVoileImprovisee, noteDuCritiqueDeNavire, reparationDeVoile, voileImproviseeDuNavire,
+} from './shipCritical';
 import { SHIP_CRIT_SET, RIVER_CRIT_SET, type ShipCritKey } from '../data/shipCriticals';
 import { exposition as expositionNavale } from '../data/schemas/defs/ship-criticals';
 import { exposition as expositionFluviale } from '../data/schemas/defs/river-criticals';
@@ -43,8 +46,56 @@ describe('rollShipCritical (MDG 13) — code générique sur ship-criticals.json
     const r = rollShipCritical('greement', makeRNG(1), 10);
     expect(r.id).toBe('mat-brise');
     expect(r.shrapnel).toBe(10);
-    expect(r.ops).toEqual([]); // aucun État sur la coque ; le Mât brisé est narratif (note)
+    expect(r.ops).toEqual([]);
     expect(r.note).toContain('Éclats 10'); // l'effet verbatim est conservé
+  });
+
+  it.each([
+    [2, -1, 1, -1], [3, 0, 0.5, -1], [4, -2, 1, -1],
+    [7, 0, 0, 0], [9, 0, 0, 0], [10, 0, 0, 0],
+  ])('gréement %i : Mouvement et DR des Tests de Voile (MDG 13 l.710-718)', (jet, mMod, facteur, dr) => {
+    const cle = cleDuCritiqueDeNavire(rollShipCritical('greement', makeRNG(1), jet));
+    expect(avarieDeVoile([cle])).toMatchObject({ mMod, facteur, bloque: facteur === 0 });
+    expect(drDuCritiqueDeNavire([cle], 'voile')).toBe(dr);
+    expect(drDuCritiqueDeNavire([cle], 'ramer')).toBe(0);
+  });
+
+  it('conserve la note de sauvegarde et lit la voile improvisée par sa rangée', () => {
+    const critique = rollShipCritical('greement', makeRNG(1), 10);
+    const cle = cleDuCritiqueDeNavire(critique);
+    const improvisee = marquerLaVoileImprovisee(cle);
+    expect(noteDuCritiqueDeNavire(critique.note)).toBe(critique.note);
+    expect(avarieDeVoile([critique.note]).bloque).toBe(false);
+    expect(noteDuCritiqueDeNavire(improvisee)).toBe(critique.note);
+    expect(reparationDeVoile(cle)).toEqual({ testType: { id: 'entretien' }, difficulty: 'difficile', dr: 80, facteur: 0.25, improvisee: false });
+    expect(reparationDeVoile(improvisee)?.improvisee).toBe(true);
+    expect(avarieDeVoile([improvisee])).toMatchObject({ bloque: false, facteur: 0.25 });
+  });
+
+  it('une voile improvisée couvre les deux Mâts brisés à 25 % et les Voiles détruites restent bloquantes', () => {
+    const mat = cleDuCritiqueDeNavire(rollShipCritical('greement', makeRNG(1), 10));
+    const voileDetruite = cleDuCritiqueDeNavire(rollShipCritical('greement', makeRNG(1), 7));
+    const improvisee = marquerLaVoileImprovisee(mat);
+    expect(voileImproviseeDuNavire([mat, mat])).toBe(false);
+    expect(avarieDeVoile([mat, mat])).toMatchObject({ bloque: true, facteur: 0 });
+    for (const mats of [[improvisee, mat], [mat, improvisee], [improvisee, improvisee]]) {
+      expect(voileImproviseeDuNavire(mats)).toBe(true);
+      expect(avarieDeVoile(mats)).toMatchObject({ bloque: false, facteur: 0.25, facteurDeVitesse: 0.25 });
+      expect(avarieDeVoile([...mats, voileDetruite])).toMatchObject({ bloque: true, facteur: 0 });
+    }
+  });
+
+  it('la voile improvisée reste en service après le retrait de l’ancien Mât brisé', () => {
+    const coque = ship();
+    const rng = makeRNG(1);
+    const critique = rollShipCritical('greement', rng, 10);
+    const improvisee = marquerLaVoileImprovisee(cleDuCritiqueDeNavire(critique));
+    coque.critEntriesSuffered = [improvisee];
+    appliquerCritiqueDeNavire(coque, [], critique, rng, idsDeTest);
+    expect(coque.critEntriesSuffered).toEqual([improvisee, improvisee]);
+    coque.critEntriesSuffered = coque.critEntriesSuffered.slice(1);
+    expect(voileImproviseeDuNavire(coque.critEntriesSuffered)).toBe(true);
+    expect(avarieDeVoile(coque.critEntriesSuffered)).toMatchObject({ bloque: false, facteur: 0.25 });
   });
 
   it('d10 tiré quand non imposé (seedé, déterministe)', () => {

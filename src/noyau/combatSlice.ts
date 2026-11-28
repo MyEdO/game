@@ -288,9 +288,10 @@ import {
   continueSeaDayAfterExhaustion,
   continuerLeTempsEnMer,
   finalizePortArrival,
-  syncHullWoundsFromVessel,
+  synchroniserAvariesDuNavire,
 } from './seaVoyageFlow';
 import { continueSeaActivitiesAfterCascade } from './seaActivities';
+import { drDuCritiqueDeNavire, synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { resolveCrewTestByRoles, crewTestSuccess, capToSuccesMinime, crewRoleValue } from '../engine/crewMorale';
 import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { findSeaShantyById, conditionLabel } from '../data';
@@ -1283,7 +1284,10 @@ export function createCombatSlice(get: Get, set: Set) {
       const extraDR = shipSaboteurDR(ship) + navalTestTypeDR(traits, 'batterie') + visibilityDR;
       // DR partagé calé sur le chemin JOUEUR (`maneuverCrewTotal`) : Σ contributions (essentiel ×2) + Moral +
       // Manque de bras (−2/tranche) + sabotage/traits ; plafonné à un Succès Minime dès qu'une tranche manque (l.55).
-      const crewTest = resolveCrewTestByRoles(assignments, 'batterie', 'intermediaire', shipMoraleScore(get, ship), navigation, battleRng(), { extraDR: undercrew.dr + extraDR });
+      const crewTest = resolveCrewTestByRoles(assignments, 'batterie', 'intermediaire', shipMoraleScore(get, ship), navigation, battleRng(), {
+        extraDR: undercrew.dr + extraDR,
+        drParCompetence: (id) => drDuCritiqueDeNavire(ship.critEntriesSuffered, id),
+      });
       const dr = undercrew.capSuccesMinime ? capToSuccesMinime(crewTest.total) : crewTest.total;
       const gunners = assignments.map((a) => a.crew.id);
       const bA = markActed(get, set); // AVANT la volée : `actedAvant` le capture, chaque reprise de coup le rend (#1852 ; #1595)
@@ -1763,7 +1767,8 @@ export function createCombatSlice(get: Get, set: Set) {
       const coqueDeCampagne = coquesDesignees.length === 1 ? coquesDesignees[0] : undefined;
       if (surLeNavireDeCampagne && vessel0 && coqueDeCampagne?.kind === 'heros'
         && estNavire(coqueDeCampagne) && lierLaCoqueDeCampagne(coqueDeCampagne, vessel0)) {
-        syncHullWoundsFromVessel(coqueDeCampagne, vessel0);
+        synchroniserAvariesDuNavire(coqueDeCampagne, vessel0);
+        if (travelPlan?.vehicle && estLeNavireDeCampagne(travelPlan.vehicle, vessel0)) synchroniserLesEtatsNavals(coqueDeCampagne, travelPlan.vehicle);
         if (vessel0.label) coqueDeCampagne.label = vessel0.label;
       }
       roster.forEach(({ m }, i) => {

@@ -20,12 +20,17 @@ import { findTableEntry } from './tables';
 import { applyOps, type GameOp } from './ops';
 import { shipHitLocation, type ShipRig, type ShipLocation } from './combat';
 import { poserEnjeu, type FlowTestNode } from './flowCore';
-import { categorieDeLaNiche, combatStakeRef, findShipStation, findVehicleById, type StakeRef } from '../data';
+import { categorieDeLaNiche, combatStakeRef, findConditionById, findShipStation, findVehicleById, type StakeRef } from '../data';
 import { suiteAvecPas } from '../data/schemas/grammaire/cle-d-espace';
 import { hullNavalTraits, shipHasNavalTrait } from './navalTraits';
-import type { Combatant, NavalTraitRef } from './types';
+import type { Combatant, ConditionInstance, NavalTraitRef } from './types';
+import { propulsionDuNavire, type MilieuDeNavigation, type PropulsionDuNavire } from './shipBuild';
+import type { PropulsionKind } from './propulsion';
 import { milieuNavalDeclare, type CoqueAvecContexteNaval, type ContexteDeTrajetNaval } from './coque';
-import { RIVER_CRIT_SET, SHIP_CRIT_SET, shipCritSet, type ShipCritSet, type ShipCritKey, type ShipCrewHit, type CrewTarget } from '../data/shipCriticals';
+import {
+  RIVER_CRIT_SET, SHIP_CRIT_SET, shipCritSet,
+  type ShipCritSet, type ShipCritKey, type ShipCrewHit, type CrewTarget, type ShipCritEntry,
+} from '../data/shipCriticals';
 import { t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
@@ -100,6 +105,97 @@ export interface ShipCriticalResolved {
   /** Effets LONG TERME / narratifs verbatim (réductions de Man/Mouvement, réparations, chutes du gréement). */
   note: string;
   log: string;
+}
+
+const PREFIXE_CRITIQUE_NAVAL = 'critique-navire';
+const VOILE_IMPROVISEE = 'voile-improvisee';
+
+export function cleDuCritiqueDeNavire(crit: ShipCriticalResolved, set: ShipCritSet = SHIP_CRIT_SET): string {
+  return [PREFIXE_CRITIQUE_NAVAL, set.id, crit.location, crit.id].join('/');
+}
+
+function entreeDuCritiqueDeNavire(cle: string): { entree: ShipCritEntry; improvisee: boolean } | undefined {
+  const [prefixe, jeuId, localisation, id, etat] = cle.split('/');
+  if (prefixe !== PREFIXE_CRITIQUE_NAVAL) return undefined;
+  const jeu = [SHIP_CRIT_SET, RIVER_CRIT_SET].find((candidat) => candidat.id === jeuId);
+  const entree = jeu?.tables[localisation as ShipCritKey]?.find((rangee) => rangee.id === id);
+  return entree && { entree, improvisee: etat === VOILE_IMPROVISEE };
+}
+
+export function noteDuCritiqueDeNavire(cle: string): string {
+  return entreeDuCritiqueDeNavire(cle)?.entree.note ?? cle;
+}
+
+export function opsDuCritiqueDeNavire(cle: string): readonly GameOp[] {
+  return entreeDuCritiqueDeNavire(cle)?.entree.ops ?? [];
+}
+
+/** États de coque du MDG. */
+export function synchroniserLesEtatsNavals(cible: Combatant, source: Combatant): void {
+  const naval = (etat: ConditionInstance) => findConditionById(etat.id)?.source?.book === 'mer-des-griffes';
+  cible.conditions = [...cible.conditions.filter((etat) => !naval(etat)), ...source.conditions.filter(naval).map((etat) => ({ ...etat }))];
+}
+
+/** MDG 13 l.718 */
+export function reparationDeVoile(cle: string): (NonNullable<ShipCritEntry['reparationDeVoile']> & { improvisee: boolean }) | undefined {
+  const rangee = entreeDuCritiqueDeNavire(cle);
+  if (!rangee?.entree.reparationDeVoile) return undefined;
+  return { ...rangee.entree.reparationDeVoile, improvisee: rangee.improvisee };
+}
+
+export function marquerLaVoileImprovisee(cle: string): string {
+  return `${cle}/${VOILE_IMPROVISEE}`;
+}
+
+function facteurDeLaVoileImprovisee(cles: readonly string[] | undefined): number | undefined {
+  for (const cle of cles ?? []) {
+    const reparation = reparationDeVoile(cle);
+    if (reparation?.improvisee) return reparation.facteur;
+  }
+  return undefined;
+}
+
+export function voileImproviseeDuNavire(cles: readonly string[] | undefined): boolean {
+  return facteurDeLaVoileImprovisee(cles) !== undefined;
+}
+
+/** MDG 13 l.710-718 */
+export function avarieDeVoile(cles: readonly string[] | undefined): { bloque: boolean; mMod: number; facteur: number; facteurDeVitesse: number } {
+  let mMod = 0;
+  let facteur = 1;
+  const improvisation = facteurDeLaVoileImprovisee(cles);
+  for (const cle of cles ?? []) {
+    const rangee = entreeDuCritiqueDeNavire(cle);
+    if (!rangee) continue;
+    for (const op of rangee.entree.passive ?? []) {
+      if (op.op === 'moveMod') mMod += op.mod;
+      if (op.op !== 'moveScale') continue;
+      if (improvisation !== undefined && op.num === 0 && rangee.entree.reparationDeVoile) continue;
+      facteur *= op.num / op.den;
+    }
+  }
+  const facteurDeVitesse = improvisation ?? 1;
+  return { bloque: facteur === 0, mMod, facteur: facteur * facteurDeVitesse, facteurDeVitesse };
+}
+
+/** MDG 13 l.18-19, l.298, l.715-718 */
+export function propulsionAvarieeDuNavire(
+  vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, milieu: MilieuDeNavigation,
+  critiques: readonly string[] | undefined, mode?: PropulsionKind,
+): PropulsionDuNavire | null {
+  const modeDisponible = mode ?? (avarieDeVoile(critiques).bloque ? 'avirons' : undefined);
+  return propulsionDuNavire(vehicleId, upgrades, milieu, modeDisponible);
+}
+
+/** MDG 13 l.710-712 */
+export function drDuCritiqueDeNavire(cles: readonly string[] | undefined, skillId: string): number {
+  let dr = 0;
+  for (const cle of cles ?? []) {
+    for (const op of entreeDuCritiqueDeNavire(cle)?.entree.passive ?? []) {
+      if (op.op === 'skillDRBonus' && op.skill?.id === skillId && typeof op.bonus === 'number') dr += op.bonus;
+    }
+  }
+  return dr;
 }
 
 /** MDG 13 l.664/696 ; MSRC 07 l.72-94 */
@@ -304,7 +400,27 @@ export function applyHullCritical(
     return { location: 'equipage', hullOps: [], shrapnel: [], extraHullCrits: [], marinId: marin.id, lines };
   }
 
-  const crit = hit.crit!;
+  const outcome = appliquerCritiqueDeNavire(hull, crew, hit.crit!, rng, idNeuf, { set });
+  return { ...outcome, lines: [...lines, ...outcome.lines] };
+}
+
+/** MDG 13 l.664-668 ; MDG 15 l.49-51 ; MSRC 07 l.72-94 */
+export function appliquerCritiqueDeNavire(
+  hull: Combatant, crew: Combatant[], crit: ShipCriticalResolved, rng: RNG, idNeuf: FabriqueDId,
+  { set = SHIP_CRIT_SET, equipageEpargne }: { set?: ShipCritSet; equipageEpargne?: boolean } = {},
+): HullCriticalOutcome {
+  const lines: EntreeDuJournal[] = [];
+  const exposed = equipageEpargne ? [] : exposedCrew(crew);
+  const memoriser = (rangee: ShipCriticalResolved): void => {
+    if (set.id !== SHIP_CRIT_SET.id) return;
+    const entree = set.tables[rangee.location]?.find((candidate) => candidate.id === rangee.id);
+    if (!entree) return;
+    const cles = hull.critEntriesSuffered ?? [];
+    const cle = cleDuCritiqueDeNavire(rangee, set);
+    const avecVoileDeSecours = entree.reparationDeVoile && voileImproviseeDuNavire(cles);
+    hull.critEntriesSuffered = [...cles, avecVoileDeSecours ? marquerLaVoileImprovisee(cle) : cle];
+  };
+  memoriser(crit);
   lines.push(ligneDeTexte(crit.log));
   // Effets de coque en `GameOp` : États navals (Voie d'eau / En flammes) ET « Canon perdu » (op
   // `removeShipPoste`, qui démancipe le chef via `crew`). On capte leurs lignes de journal.
@@ -316,7 +432,7 @@ export function applyHullCritical(
   // `removeShipPoste`). L'ÉPREUVE n'est PAS jouée ici : elle ressort en `crewHit.testFlow`, que
   // l'appelant ouvre par la porte.
   let crewHitOut: (CrewHitOutcome & { label: string }) | undefined;
-  if (crit.crewHit) {
+  if (crit.crewHit && !equipageEpargne) {
     const out = applyCrewHit(hull, crew, crit.crewHit, rng, idNeuf);
     crewHitOut = { ...out, label: crit.label };
     for (const id of out.stationsFermees) lines.push(ligneDeTexte(t('shipCrit.stationFermee', { loc: findShipStation(id)?.label ?? id })));
@@ -344,8 +460,9 @@ export function applyHullCritical(
   // Critiques de Coque supplémentaires (1d10…) — résolus sur la Coque (ops seulement, pas de récursion d'Éclats).
   const extraHullCrits: ShipCriticalResolved[] = [];
   for (let i = 0; i < crit.extraHullCrits; i++) {
-    const extra = rollShipCritical('coque', rng);
-    applyOps(hull, extra.ops, { rng, idNeuf });
+    const extra = rollShipCritical('coque', rng, undefined, set);
+    memoriser(extra);
+    lines.push(...applyOps(hull, extra.ops, { rng, idNeuf, crew }).lignes);
     extraHullCrits.push(extra);
   }
   if (extraHullCrits.length) lines.push(ligneDeTexte(t('shipCrit.extraHull', { n: extraHullCrits.length })));

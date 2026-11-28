@@ -1566,10 +1566,8 @@ export interface Combatant {
   /** A subi ≥1 Blessure critique DANS le combat courant (transitoire) — déclenche en fin de combat le Test
    *  de Résistance Très Facile (+60) « ou Infection Mineure » (LDB 20 l.90). Remis à zéro au prochain combat. */
   tookCriticalThisFight?: boolean;
-  /** Historique des ENTRÉES de Blessure critique subies (ids STABLES de `criticals.json`),
-   *  appendé à chaque résolution (`applyCriticalToTarget`). PERSISTE à vie (jamais réinitialisé au combat) :
-   *  sert les escalades conditionnées à l'occurrence (« Si vous tombez une seconde fois sur cette blessure… »,
-   *  Blessure majeure à l'oreille, LDB 18 l.71) — lu par `resolveCritique` (`escalation.onRepeat`). */
+  /** Références aux entrées de Blessure critique subies : registre des Traumatismes pour un personnage
+   *  (LDB 18 l.71) et des avaries actives pour une coque maritime (MDG 13 l.664, l.692). */
   critEntriesSuffered?: string[];
   /** La blessure a été PANSÉE DANS le combat courant — soin de Blessures réussi sous Bandages
    *  (`resolveWoundsHeal`), ou op `preventInfection` (cataplasme de guérison, Cautériser) : LDB 09 l.260,

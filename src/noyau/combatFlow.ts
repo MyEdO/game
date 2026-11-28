@@ -62,7 +62,7 @@ import { beatHold } from './combatDirector';
 import { programmer } from './plateforme';
 import { facingToward, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
 import { rollWindsOfMagic, hasSecondeVue } from '../engine/windsOfMagic';
-import { setVesselHull, activeSeaPrecipitation } from './seaVoyageFlow';
+import { setVesselHull, activeSeaPrecipitation, coqueDuNavireDeCampagne } from './seaVoyageFlow';
 import { visibilityTestDRMods } from '../engine/seaWeather';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import {
@@ -337,7 +337,7 @@ import {
   type ManeuverDef,
   SPEC_SOURCES,
 } from '../data';
-import { applyHullCritical, exposedCrew, optsDeCritiqueDeCoque } from '../engine/shipCritical';
+import { applyHullCritical, exposedCrew, optsDeCritiqueDeCoque, synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { endShanty, membreDuBord, metaDuPoste, monterLesVagues, posteDeLEtape, resolveShipUnits, withCrewActed, type PosteDuBord } from './shipCrew';
 import { beginShipwreck } from './shipwreck';
 import { isInanimate, isStructure, structureAimCell, ramVsNonDoor } from '../engine/structures';
@@ -2583,7 +2583,12 @@ export function applyHullCriticalToTarget(
     ? (target.crewIds.map((id) => actorIn(etat, id)).filter(Boolean) as Combatant[])
     : [];
   const tables = optsDeCritiqueDeCoque(target, etat.travelPlan);
+  const ancienNombreDeCritiques = target.critEntriesSuffered?.length ?? 0;
   const outcome = applyHullCritical(target, crew, rig, battleRng(), etat.forgerUnId, forcedLocRoll, forcedCritRoll, tables);
+  if (etat.vessel && estLeNavireDeCampagne(target, etat.vessel)) {
+    const nouveaux = target.critEntriesSuffered?.slice(ancienNombreDeCritiques);
+    if (nouveaux?.length) set({ vessel: { ...etat.vessel, criticals: [...(etat.vessel.criticals ?? []), ...nouveaux] } });
+  }
   if (!outcome.marinId) target.criticalWounds = (target.criticalWounds ?? 0) + 1; // MDG 13 l.584
   const lignesDuCritique = outcome.lines;
   log.push(...lignesDuCritique);
@@ -7967,7 +7972,11 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // (`travelPlan.vehicle`) restée en mémoire depuis AVANT ce combat.
   const vessel = get().vessel;
   const hull = battle.combatants.find((c) => estLeNavireDeCampagne(c, vessel));
-  if (vessel && hull) setVesselHull(get, set, hull.wounds.current, hull.wounds.max);
+  if (vessel && hull) {
+    setVesselHull(get, set, hull.wounds.current, hull.wounds.max);
+    const coqueDeTrajet = coqueDuNavireDeCampagne(get().travelPlan, vessel);
+    if (coqueDeTrajet) synchroniserLesEtatsNavals(coqueDeTrajet, hull);
+  }
   // Réconciliation de la scène : tout combattant ISSU d'une entité de scène (identité unifiée,
   // Combatant.id === SceneEntity.id) et hors d'action quitte la scène. Victoire → les ennemis sont tous
   // hors d'action = retirés ; défaite → ennemis vivants = conservés ; les héros du groupe ne sont jamais
