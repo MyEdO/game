@@ -118,8 +118,8 @@ déclare les seules zones du dépôt.
 | `scenes` | contenu de campagne | `noyau`, `data`, `schemas`, `engine`, feuilles |
 | `hote` | module commun aux hôtes du noyau, et leurs services d'hôte : entropie, stockage web | la porte du noyau, `scenes`, feuilles |
 | `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichages : hôte texte (MCP), hôte Godot | les droits de `hote`, et `hote` |
-| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET` : ceux des affichages, sans `scenes`), plus ses ouvertures : `engine` (#4932), `data`, `schemas` et `scenes` (#4933), le `noyau` hors de sa porte (#4931) |
-| `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, plus l'affichage `godot`, plus ses ouvertures : le `noyau` hors de sa porte (#5005), `engine` (#5006), `data`, `schemas` et `scenes` (#5007) |
+| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), et les ouvertures déclarées dans `COUCHES` |
+| `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
 | racine de `src/` | tests transverses et leur préparation | toutes les zones, hors des projets |
 
 - **Un projet est fermé** (#4903 H3) : aucune autre zone ne l'importe, ni en exécution ni en type, ni par
@@ -127,15 +127,14 @@ déclare les seules zones du dépôt.
   un motif joker d'`import.meta.glob` qui peut l'atteindre (`dossierJoker`, `couchesLint.mjs`), ni en transit par
   un module hors des zones (`scripts/corpus/guards/clotureDesZonesQuiSurvivent.test.mjs`), par la nature de la zone
   (`fermeParLeProjet` : son dossier est sous `projets/`). Sa ligne se construit
-  (`ligneDeProjet`) : les droits d'un projet, plus les `affichages` qu'il déclare, des droits et non des
-  ouvertures, plus ses `ouvertures`, chacune nommée par son ticket, et son `outillage`, les modules hors des zones
-  qu'il lit ; ouvrir une zone l'importe et retire sa porte. Le banc refuse une ligne qui nomme un autre projet, un
-  affichage déclaré hors de `hotes/` et une ouverture morte.
+  avec `ligneDeProjet(dossier, { affichages, outillage })`. Le constructeur applique les droits communs d'un
+  projet (ceux des affichages, sans `scenes`) et ajoute les affichages déclarés sous `hotes/`. L’outillage désigne
+  les modules hors des zones qu'il lit. Les ouvertures historiques se lisent dans `COUCHES`.
+  Chacune donne le droit d'importer la zone et retire sa porte. En CI, `scripts/guards/ouvertures-des-projets.mjs` vérifie
+  que ces ouvertures ne font que décroître et que chacune renvoie à un ticket ouvert (#5198).
 - **Un hôte du noyau ne nomme aucun verbe** (`src/hote/derive-du-noyau.hors-store.test.ts`) : la garde juge
   chaque zone de `HOTES_DU_NOYAU`, projets compris, sauf celle dont la ligne ouvre le noyau hors de sa porte
-  (`ouvertures.noyau`, posée par `ligneDeProjet`) : une zone qui lit encore le noyau hors de sa porte ne dérive pas
-  encore de lui. Le roguelite y entre quand son ouverture du noyau se résorbe (#4931), après les vues des gestes
-  hors combat (#4938) et le lecteur de la dépense de PX (#4870).
+  (`COUCHES[zone].ouvertures.noyau`). Une zone entre dans le périmètre de la garde au retrait de cette ouverture.
 
 - **Le noyau ne lit de l'hôte que ce que l'hôte lui fournit** (mur `murs/sans-hote`) : la graine du RNG de
   bataille, la cadence, les règles maison, l'appel différé (`programmer`, `src/noyau/plateforme.ts`), le héros

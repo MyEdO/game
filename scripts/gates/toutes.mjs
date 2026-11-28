@@ -226,6 +226,10 @@ export const ECRIT_LU = {
       '`mods/verifier.mjs`, qu’il importe, copie sous un `mkdtempSync` de os.tmpdir() effacé en finally ; ' +
       '`scripts/guards/budget-contexte.test.mjs` forge ses fixtures avec instanceDeDepot sous os.tmpdir(), ' +
       'écrit son evenement.json sous cette racine temporaire et la nettoie par rmSync en finally ; ' +
+      '`scripts/guards/ouvertures-des-projets.test.mjs` (#5198) écrit sa fixture de COUCHES et ses refs dans le dépôt ' +
+      'jetable d’instanceDeDepot, et son evenement.json dans un autre mkdtempSync de os.tmpdir(). Les deux dossiers ' +
+      'sont retirés par t.after. La sonde strace du 2026-11-28 confirme les écritures sous TMPDIR, vide à la sortie, ' +
+      'avec `git status --porcelain` identique avant et après. Le blob de l’arbre réel est lu par contenuDuBlob ; ' +
       '`mods/murDeMod.test.mjs` crée ses fichiers de sélection native par mkdirSync/writeFileSync ' +
       'sous mkdtempSync(join(os.tmpdir(), "lint-mod-perimetre-")), puis rmSync en finally ; ' +
       'lancerLint y crée sa configuration temporaire .lint- et la retire en finally ; +1 écrivain le 2026-10-07 (#2187) : ' +
