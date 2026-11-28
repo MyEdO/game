@@ -9659,12 +9659,13 @@ function frappeDeLaFrenesie(get: Get, input: EnemyTurnInput, b: EnemyAction, fre
  *  Test, sa réussite certaine, son Action gardée (`frappeDeLaFrenesie`) ; un autre doit gagner sur la frappe de `b`
  *  (`frappeDeLAction`). LDB 85 l.282 */
 function manoeuvreGratuiteVoulue(get: Get, enemy: Combatant, input: EnemyTurnInput, b: EnemyAction): string | undefined {
+  const offertes = selfManeuversOf(enemy).filter((def) => def.activation === 'free' && input.manoeuvresSurSoiOffertes.includes(def.id));
+  if (!offertes.length) return undefined;
   const s = get();
   const battle = s.battle!;
   const sB = frappeDeLAction(s.scene, battle, input, b);
   let meilleure: { id: string; frappe: number } | undefined;
-  for (const def of selfManeuversOf(enemy)) {
-    if (def.activation !== 'free' || !input.manoeuvresSurSoiOffertes.includes(def.id)) continue;
+  for (const def of offertes) {
     const clone = cloneSousLesOps(enemy, maneuverEffects(def).flatMap((e) => spellEffectOps(e.flow)));
     clone.advantage = spendableAdvantage(battle, enemy) - garanti(avantageDebite(battle, enemy, def), def.id, 'prix de la manœuvre offerte');
     let frappe: number | null;
