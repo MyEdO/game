@@ -168,6 +168,8 @@ import {
   applyEffects,
   openSkillTest,
   drainPendingLog,
+  rencontreDeLaScene,
+  refusDeLancerLeCombat,
 } from './combatEffects';
 import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
@@ -1702,9 +1704,8 @@ export function createCombatSlice(get: Get, set: Set) {
 
     lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: Parameters<MachinerieDuNoyau['lancerLeCombat']>[2]) => {
       const { scene, party, partyPos } = get();
-      if (!scene) return;
-      const rencontre = scene.encounters.find((e) => e.id === encounterId);
-      if (!rencontre) return;
+      if (!scene || refusDeLancerLeCombat(get(), encounterId)) return;
+      const rencontre = garanti(rencontreDeLaScene(get(), encounterId), encounterId, 'rencontre de la scène');
       const { enc, victoire } = structuredClone({ enc: rencontre, victoire: onVictory }); // #2097
       // Couture UNIVERSELLE de suspension (noyau/cascade.ts) : un combat qui s'ouvre PENDANT une
       // cascade active (ex. un abordage déclenché par l'applier d'une étape de voyage) la PARQUE au
