@@ -58,9 +58,14 @@ function lotsAuSol(avant: Jeu['objetsAuSol'], apres: Jeu['objetsAuSol'], groupe:
  * jetons ne sont pas repris (celui du lancement d'un combat direct ; aucun à la reprise d'une rencontre qui en suit une
  * autre), puis, tant que la rencontre dure, ceux de chaque reprise et de chaque geste joué. La rencontre est close quand
  * l'écran de fin est sorti : le combat levé, ou celui d'une rencontre qui la suit (`onVictory`), qu'un nouvel appel joue.
+ * `surVidage` reçoit le nombre de reprises de chaque vidage de l’horloge.
  * Lève une erreur de validation sans rencontre ouverte.
  */
-export function jouerLaRencontre(o: PartieAuGroupe, dernier?: ResultatDeLAppel): IssueDeRencontre {
+export function jouerLaRencontre(
+  o: PartieAuGroupe,
+  dernier?: ResultatDeLAppel,
+  surVidage?: (reprises: number) => void,
+): IssueDeRencontre {
   const { partie, jetons } = o;
   const avant = partie.etat();
   valider(avant.battle, 'aucune rencontre ouverte');
@@ -69,7 +74,8 @@ export function jouerLaRencontre(o: PartieAuGroupe, dernier?: ResultatDeLAppel):
   const horloge = horlogeVirtuelle((id) => jetons.programmes(jetons.reprendre(id)), dernier ? jetons.programmes(dernier) : []);
   let issue: RencontreClose['issue'] | null = null;
   for (let n = 0; ; n++) {
-    horloge.vider();
+    const reprises = horloge.vider();
+    surVidage?.(reprises);
     const e = partie.etat();
     if (issue && !e.battle?.over) {
       return {
