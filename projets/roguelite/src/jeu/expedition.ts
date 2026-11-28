@@ -17,7 +17,7 @@ import {
   VILLAGE,
   gesteDeLObjet,
   gesteDIncanter,
-  doter,
+  recevoirDesObjets,
   saitSoigner,
   soignerUnCompagnon,
   verdictDuSoin,
@@ -137,7 +137,7 @@ function ramasserLesMunitions(e: Etat): void {
       if (manque <= 0) continue;
       const tenu = h.c.items?.find((i) => i.trappingId === id);
       if (tenu) tenu.qty = (tenu.qty ?? 1) + manque;
-      else h.c.items = [...(h.c.items ?? []), ...doter([id], `retour${e.graine++}`).map((i) => ({ ...i, qty: manque }))];
+      else h.c = recevoirDesObjets(h.c, [{ id, count: { fixed: manque } }], `retour${e.graine++}`).heros;
     }
   }
 }

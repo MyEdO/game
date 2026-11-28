@@ -9,13 +9,15 @@ import { Combatant } from './types';
 import type { GameOp, PassiveMod } from './ops';
 import type { CodexTarget } from './ruleRefs';
 import { hasQuality, qualitySocMods } from './qualities/dispatch';
+import type { GabaritDObjet } from './items';
 
 /** Préfixe d'id des pseudo-qualités de pénalité de port : `en-<skillId>` (`en-discretion`, `en-perception`). */
 const WEAR_PREFIX = 'en-';
+type PorteurDePieces = { items?: readonly GabaritDObjet[] };
 
 /** Pénalités de port (skillId stable, valeur ≤ 0) des armures ÉQUIPÉES, modulées par l'artisanat
  *  (Pratique +10 plancher 0, Peu Fiable ×2). SOURCE UNIQUE : `wornArmourPenalty` + le collecteur passif. */
-function wearEntries(c: Combatant): { skill: string; value: number; src?: CodexTarget; label: string }[] {
+function wearEntries(c: PorteurDePieces): { skill: string; value: number; src?: CodexTarget; label: string }[] {
   const out: { skill: string; value: number; src?: CodexTarget; label: string }[] = [];
   for (const piece of c.items ?? []) {
     if (!piece.equipped || piece.kind !== 'armor') continue;
@@ -36,13 +38,13 @@ function wearEntries(c: Combatant): { skill: string; value: number; src?: CodexT
 }
 
 /** Somme des pénalités de port (≤ 0) des armures ÉQUIPÉES de `c` pour la compétence `skillId` stable. */
-export function wornArmourPenalty(c: Combatant, skillId: string): number {
+export function wornArmourPenalty(c: PorteurDePieces, skillId: string): number {
   return wearEntries(c).filter((e) => e.skill === skillId).reduce((s, e) => s + e.value, 0);
 }
 
 /** Pénalités de port → ops `skillMod` skill-qualifiées (kind `intrinseque`, Σ) pour le collecteur passif
  *  unifié, chacune ATTRIBUÉE à la pièce qui la porte (`src`) pour que le détail de jet la NOMME. */
-export function qualityWearMods(c: Combatant): PassiveMod[] {
+export function qualityWearMods(c: PorteurDePieces): PassiveMod[] {
   return wearEntries(c).map((e) => ({ op: { op: 'skillMod' as const, skill: { id: e.skill }, mod: e.value }, kind: 'intrinseque' as const, label: e.label, ...(e.src ? { src: e.src } : {}) }));
 }
 

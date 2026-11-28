@@ -51,7 +51,7 @@ import type { MagicEnvironment } from './magicEnvironment';
 import { effectiveCastingNumber } from './castingNumber';
 import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
 import { sourceDuTraitA } from './armourBypass';
-import { wornArmourPoints } from './items';
+import { wornArmourPoints, type GabaritDObjet } from './items';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { casesDansLaPortee } from './grid';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
@@ -311,7 +311,7 @@ export function focalisationValue(c: Combatant, skill: { id: 'focalisation'; spe
  * `magie-vdm-incantation` (VDM 02 l.5, VDM 02 l.169) : le Sorcier du Chaos (Talent
  * Magie du Chaos, `castingKindOf(...) === 'chaos'`) ignore les armures du Chaos.
  */
-export function armourCastDRPenalty(c: Combatant): number {
+export function armourCastDRPenalty(c: Combatant, items: readonly GabaritDObjet[] = c.items ?? []): number {
   // Domaine d'Arcane par ID STABLE (`arcaneDomainIdOf`) + matière TYPÉE de la source (Groupe de la pièce,
   // `matiere` du Trait) — aucune devinette par regex. Métal ignore le métal, Bête le cuir (LDB 46 l.150-152,
   // inconditionnel). Sorcier du Chaos ignore le Chaos (VDM 02 l.169) — GATÉ par `magie-vdm-incantation`
@@ -324,7 +324,7 @@ export function armourCastDRPenalty(c: Combatant): number {
     ...(rule('magie-vdm-incantation') === true && effectiveTalents(c).some((t) => castingKindOf(t.talentId) === 'chaos') ? ['chaos' as const] : []),
   ]);
   const exemptee = (m: MatiereDArmure | undefined): boolean => m !== undefined && ignorees.has(m);
-  const pieces = wornArmourPoints(c.items ?? [], (i) => exemptee(matiereDuGroupe(i.subType)));
+  const pieces = wornArmourPoints(items, (i) => exemptee(matiereDuGroupe(i.subType)));
   // LDB 46 l.150 ; VDM 02 l.169 ; #1463
   return Math.max(0, ...LOCALISATIONS_DE_COUP.map((loc) => {
     const trait = sourceDuTraitA(c, loc);

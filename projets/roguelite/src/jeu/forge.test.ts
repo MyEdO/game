@@ -3,7 +3,7 @@ import {
   acheter, acheterUneArme, acheterUneArmure, acheterUneProvision, ameliorer, armesEnVente, armuresEnVente, nouvellePartie,
   allure, panoplie, prixDe, voieDe, provisionsEnVente, provisionsPortees, recrue, ARMES_DE_LA_FORGE, MUNITIONS, PROFILS, type Etat,
 } from './index';
-import { articleDuCatalogue, DISPONIBILITES, doter, objetsEnRayon, porterAuNiveau, protection, poserLesReglesDuRoguelite } from '../noyau';
+import { articleDuCatalogue, DISPONIBILITES, gabaritDObjet, objetsEnRayon, porterAuNiveau, protection, poserLesReglesDuRoguelite } from '../noyau';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -177,7 +177,10 @@ describe('armures de la forge', () => {
 
   it('une sauvegarde qui porte une ancienne panoplie de mailles se charge, se lit en armure moyenne et se remplace à la forge', () => {
     const e = auHameau(3, 2), h = soldat(e);
-    h.c.items = [...h.c.items!.filter((i) => i.kind !== 'armor'), ...doter(['coiffe-de-mailles', 'cotte-de-mailles', 'chausses-de-mailles'], 'v2').map((i) => ({ ...i, equipped: true }))];
+    const mailles = ['coiffe-de-mailles', 'cotte-de-mailles', 'chausses-de-mailles'].map((id) => ({
+      ...gabaritDObjet(id)!, uid: `v2-${id}`, equipped: true,
+    }));
+    h.c.items = [...h.c.items!.filter((i) => i.kind !== 'armor'), ...mailles];
     const relue = JSON.parse(JSON.stringify(e)) as Etat, r = relue.roster.find((x) => x.c.id === h.c.id)!;
     expect(allure(r).armure?.poids).toBe('armure-moyenne');
     expect(armuresEnVente(relue, r).map((a) => a.id)).toEqual(['armure-legere', 'armure-moyenne', 'armure-lourde']);

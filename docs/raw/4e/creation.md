@@ -350,6 +350,10 @@ Trois options, dans l'ordre :
 
 Voir le **Chapitre 3 : Classes et Carrières** pour les possessions spécifiques à chaque Carrière au Niveau 1. `LDB 05 l.569-576`
 
+> « Lorsque vous débutez la partie, vous obtenez toutes les Possessions de départ listées sous le premier Échelon de votre Évolution de Carrière. » — `LDB 05 l.572`
+
+Le Guide de l'équipement traite les acquisitions qui suivent la dotation de départ (`LDB 05 l.546`).
+
 ### Richesse initiale
 
 > « Découvrez le Statut de votre Personnage (Bronze, Argent ou Or, avec un numéro appelé Standing). Multipliez votre Standing par la Richesse initiale. »

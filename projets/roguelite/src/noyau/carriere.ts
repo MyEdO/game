@@ -2,8 +2,6 @@
  * La carrière : ce que le niveau offre, les Talents qui agissent en combat, les sorts et miracles.
  */
 import { buyCharAdvance, buySkillAdvance, buyTalent } from '../../../../src/engine/advancement';
-import { resolveTrappingChoices } from '../../../../src/engine/trappingChoices';
-import { doterLePorteur } from '../../../../src/engine/bourse';
 import {
   CAREER_SKILLS_ADVANCED,
   careerCompletionAdvances,
@@ -23,6 +21,7 @@ import {
   castingKindOf,
   emplacementsDeDotation,
   valeursDeLEmplacement,
+  recevoirLesObjetsDuCatalogue,
   type ChoixDeDotation,
   fabriqueLocale,
   makeRNG,
@@ -41,7 +40,6 @@ import {
   CHAR_KEYS,
   type Combatant,
   type CharKey,
-  type ItemInstance,
   byId,
   characteristics,
   displayLabelForSex,
@@ -364,16 +362,14 @@ export const sortsDeLaVoie = (talent: 'magie-des-arcanes' | 'invocation', spec: 
   return spells.filter((s) => talentOuvre({ kind, spec }, s) && (s.family !== 'arcane' || !s.domainId || s.domainId.id === spec) && spellSupportOf(s) !== 'narratif').map((s) => s.id);
 };
 
-/** Les objets que les niveaux 2 à `niveau` de la carrière de `c` dotent : la branche de chaque `{pick, of}` tirée à la
- *  graine `graine` ; un joker d'arme reste sans objet, comme à la création (`createHero`). LDB 07 */
-export function dotationDesNiveaux(c: Combatant, niveau: number, graine: number): ItemInstance[] {
-  const dotations = levelsForCareer(c.career ?? '').filter((l) => l.level > 1 && l.level <= niveau).flatMap((l) => l.trappings);
-  if (!dotations.length) return [];
+/** Les possessions sélectionnées par le profil de recrutement, avec les branches tirées à la graine `graine`. */
+export function preparerLesPossessionsDeCarriere(c: Combatant, niveaux: readonly number[], graine: number) {
+  const dotations = levelsForCareer(c.career ?? '').filter((l) => niveaux.includes(l.level)).flatMap((l) => l.trappings);
   const rng = makeRNG(graine);
   const choix: ChoixDeDotation = {};
   for (const e of emplacementsDeDotation(dotations)) {
     const valeurs = e.sorte === 'branches' ? valeursDeLEmplacement(e, c) : [];
     if (valeurs.length) choix[e.adresse] = valeurs[rng.int(0, valeurs.length - 1)];
   }
-  return doterLePorteur(resolveTrappingChoices(dotations, choix), rng, fabriqueLocale(`n${graine}`)).items;
+  return recevoirLesObjetsDuCatalogue(c, dotations, choix, rng, fabriqueLocale(`n${graine}`));
 }

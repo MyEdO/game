@@ -72,14 +72,24 @@ describe('recrues du relais', () => {
     expect(tir?.munitions?.nombre).toBeGreaterThan(0);
   });
 
-  it('le Répurgateur reçoit la dotation de son niveau 2, une seule arme à feu ou de poing tirée', () => {
+  it('le profil du Répurgateur lui remet une seule arme à feu ou de poing tirée', () => {
     const e = nouvellePartie(6);
+    const profil = profilDe('repurgateur');
     for (let i = 0; i < 6; i++) {
-      const h = recrue(e, profilDe('repurgateur'));
+      const h = recrue(e, profil);
       const tirs = (h.c.items ?? []).filter((x) => x.trappingId === 'pistolet' || x.trappingId === 'arbalete-de-poing');
       expect(tirs).toHaveLength(1);
       expect(panoplie(h).tir?.id).toBe(tirs[0].trappingId);
+      expect(h.c.items?.find((i) => i.trappingId === 'chapeau' && i.spec === 'en cuir')?.equipped).toBe(true);
     }
+  });
+
+  it('le même Répurgateur atteint le niveau 2 sans arme de tir si son profil ne la prévoit pas', () => {
+    const e = nouvellePartie(6);
+    const h = recrue(e, { ...profilDe('repurgateur'), possessionsDeCarriere: undefined });
+    expect(h.c.careerLevel).toBe(2);
+    expect(h.c.items?.some((i) => i.trappingId === 'pistolet' || i.trappingId === 'arbalete-de-poing')).toBe(false);
+    expect(panoplie(h).tir).toBeUndefined();
   });
 
   it('le Tueur tient sa hache de carrière ; Maniement de deux armes acquis, sa meilleure autre arme à une main va en main secondaire', () => {

@@ -10,11 +10,13 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { pratiquer } from './interlude.testkit';
 import { createHero } from '../engine/character';
-import { avecObjet, itemFromTrappingById, contexteDeNaissanceDObjet } from '../engine/items';
+import { adresseDeCreation } from '../engine/adresseDeCreation';
+import { makeRNG } from '../engine/dice';
 import { coutDeLAugmentation } from '../engine/advancement';
 import { casesDuNiveau } from '../engine/casesDeCarriere';
 import { cleDEntrainement, entrainementOptions, learnableTalents } from '../engine/activities';
 import { buildAdvancementView } from './monde/advancement';
+import { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
 import { fromBrass, toBrass, PA_PER_SC } from '../engine/money';
 import { testScene } from '../scenes/test-fixture';
@@ -157,10 +159,40 @@ describe('Cases de carrière et passage de niveau (CRB 018 l.19-27 ; CRB 048 l.2
   it('un Talent de carrière coche une case ; une dotation du niveau suivant reçue deux fois n’en coche qu’une', () => {
     const { banc, lu } = banc5e();
     banc.getState().acheterLeTalent(lu().id, { id: 'chat-de-gouttiere' });
-    const corde = () => itemFromTrappingById('corde', banc.getState().forgerUnId, undefined, contexteDeNaissanceDObjet(lu()))!;
-    banc.setState({ party: [avecObjet(avecObjet(lu(), corde()), corde())] });
+    const n = lu().items?.length ?? 0;
+    const recu = recevoirLesObjetsDuCatalogue(lu(), [{ id: 'corde', count: { fixed: 2 } }], {}, makeRNG(1), banc.getState().forgerUnId);
+    expect(recu.heros.items).toHaveLength(n + 2);
+    expect(new Set(recu.objets.map((objet) => objet.uid)).size).toBe(2);
+    banc.setState({ party: [recu.heros] });
     expect(lu().casesDeCarriere?.voleur?.[1]).toEqual({ achats: 1, dotations: ['corde'] });
     expect(casesDuNiveau(lu(), 'voleur', 1)).toBe(2);
+  });
+  it('passe au niveau 2 sans créer d’objet puis remet la possession choisie', () => {
+    const { banc, lu } = banc5e();
+    acheter(banc, lu().id, ['agilite', 'initiative', 'force-mentale'], 10);
+    const avant = structuredClone(lu().items);
+    const offre = buildAdvancementView(banc.getState(), lu()).targets.find((cible) => cible.level === 2);
+    expect(offre?.refus).toBeNull();
+    const geste = offre!.geste;
+    if (geste.verbe !== 'changerDeCarriere') throw new Error(geste.verbe);
+    banc.actions.changerDeCarriere(...(geste.args as Parameters<Banc['actions']['changerDeCarriere']>));
+    expect(lu().careerLevel).toBe(2);
+    expect(lu().items).toEqual(avant);
+
+    const promu = lu();
+    const recu = recevoirLesObjetsDuCatalogue(
+      promu,
+      [{ pick: 1, of: [{ id: 'dague' }, { id: 'corde' }] }],
+      { [adresseDeCreation.dotation([0])]: 1 },
+      makeRNG(1),
+      banc.getState().forgerUnId,
+    );
+    expect(promu.items).toEqual(avant);
+    expect(recu.objets.map(({ trappingId, equipped }) => ({ trappingId, equipped }))).toEqual([{ trappingId: 'corde', equipped: false }]);
+    const [corde] = recu.objets;
+    expect(corde.uid).toBeTruthy();
+    expect(avant?.some((objet) => objet.uid === corde.uid)).toBe(false);
+    expect(recu.heros.items).toContain(corde);
   });
   it('rétrogradé par une Faveur rompue, le héros remonte au niveau perdu pour 100 PX sans nouvelle case', () => {
     const { banc, lu } = banc5e(voleur('5e'), { 'faveur-rumeur-se-repand': true });
