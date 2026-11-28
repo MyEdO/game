@@ -1680,7 +1680,7 @@ function meneurDuTestEtendu(s: Jeu, e: Extract<Effect, { type: 'extendedTest' }>
   const pool = acteursEnJeu(s).filter((c) => c.kind === 'heros');
   const leader = partyBest(pool, e)?.actor;
   const best = leader ? partyAssisted(pool, e, undefined, adjacentAuMeneur(s, leader)) : null;
-  if (!best) return { refus: refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.label, 'Caractéristique du Test étendu') }) };
+  if (!best) return { refus: refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }) };
   const { joue, difficulty } = resoudreFlowTest(e, { cc: conditionCtxDe(s), sujet: best.actor, groupe: s.party });
   return joue ? { best, difficulty } : { refus: t('eff.testEtenduFerme', { label: e.label }) };
 }
