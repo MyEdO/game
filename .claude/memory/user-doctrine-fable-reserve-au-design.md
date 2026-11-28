@@ -1,6 +1,6 @@
 ---
 name: user-doctrine-fable-reserve-au-design
-description: "Fable conçoit les maquettes et réalise les modèles 3D. Codex peut produire des images et implémenter une interface validée."
+description: "Fable crée les primitives d'interface (au plus des compositions) et les modèles 3D ; un écran se compose des primitives et gabarits sans Fable. Codex ne fait ni 3D ni design UI."
 metadata:
   type: user
 ---
@@ -11,5 +11,7 @@ metadata:
 
 **Précision (2026-11-19)** : « Enfin tu comprends ce que je veux dire par "svg html css" ? Je parlais de maquette »
 
-**Why :** Fable coûte cher ; son apport est l'œil du dessinateur, pas l'écriture du code.
-**How to apply :** confier les sujets 3D à une session Claude et la création de modèles à Fable (`modeleur`). Confier à Fable la conception des maquettes d'interface, y compris en SVG, HTML ou CSS. Codex peut produire des images et implémenter une maquette validée, quel que soit le langage de l'interface. Le portage dans Godot (`ecraniste`), la vérification et la lecture suivent `calibrage.md`.
+**Verbatim (2026-11-28)**, sur les écrans du jeu de bandes (#5197) : « Une composition au kit commun en attendant mieux. Quelque soit le projet, l'UI doit etre la chose qui doit etre facilement modifiable. On parlait de gabari, de primitive et autres. Même si ce qui existe deja n'est pas validé, que ce soit ce qui est de godot ou le roguelite, la méthodologie doit faire que modifier une interface doit etre simple et que Fable n'est utile que pour créer des primitives et au plus des compositions »
+
+**Why :** Fable coûte cher ; son apport est l'œil du dessinateur, pas l'écriture du code. Une interface faite de primitives et de gabarits se modifie à un seul endroit (fiche `user-doctrine-ui-coherente-par-primitives-comme-les-donnees`), donc sans repasser par Fable.
+**How to apply :** confier les sujets 3D à une session Claude et la création de modèles à Fable (`modeleur`). Confier à Fable la création des primitives d'interface, et au plus d'une composition qu'aucune primitive ni aucun gabarit existant ne couvre, y compris en SVG, HTML ou CSS. Un écran, dans tout projet et tout hôte, se compose des primitives et gabarits existants sans Fable, même s'ils ne sont pas encore validés : leur validation les modifie en place, et chaque écran suit. L'absence d'une validation de maquette ne bloque donc pas un écran composé. Codex peut produire des images et implémenter une maquette validée, quel que soit le langage de l'interface. Le portage dans Godot (`ecraniste`), la vérification et la lecture suivent `calibrage.md`.

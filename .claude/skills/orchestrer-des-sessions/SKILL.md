@@ -18,7 +18,7 @@ Doctrine `.claude/memory/user-doctrine-orchestration-des-sessions.md`.
   et mène son lot de bout en bout, de la prise du ticket au solde sur `main` après CI verte. Elle
   committe par chemins et publie elle-même par la file de fusion.
 - **Affectation.** Appliquer la fiche `user-doctrine-fable-reserve-au-design` pour les sujets 3D et
-  la conception de maquettes d'interface. Une session qui a besoin d'un autre lot soumet son brief
+  la création des primitives d'interface. Une session qui a besoin d'un autre lot soumet son brief
   à l'orchestrateur de sessions.
 
 ## Cycle
