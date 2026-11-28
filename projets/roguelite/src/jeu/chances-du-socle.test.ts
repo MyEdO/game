@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { addCondition, COND } from '../../../../src/engine/conditions';
-import { chancesDeReussite, epreuveTentable, jouerLEpreuve, poserLesReglesDuRoguelite } from '../noyau';
+import { epreuveTentable, jouerLEpreuve, poserLesReglesDuRoguelite, probabiliteDeReussite } from '../noyau';
 import { ecranDeLExpedition } from '../ui/lieux';
 import { ACTIONS_A_JET, agirDansLaSalle, herosDuGroupe, refusDAction, refusDuPatient, SOIN_EN_ROUTE, viseeDuSoigneur } from './index';
 import { devant, recit } from './salles.testkit';
@@ -30,7 +30,8 @@ describe('le socle dit les chances de chaque héros avant de choisir', () => {
       tentables++;
       const issue = jouerLEpreuve([h.c], epreuveTentable(h.c, epreuves)!, 1);
       if ('refus' in issue) throw new Error(issue.refus);
-      expect(c).toContain(`Intimidation ${issue.cible} · <b class="chiffres">${chancesDeReussite(issue.cible)}\u00a0%</b>`);
+      const chances = Math.round(100 * probabiliteDeReussite(issue.cible));
+      expect(c).toContain(`Intimidation ${issue.cible} · <b class="chiffres">${chances}\u00a0%</b>`);
     }
     expect(tentables).toBeGreaterThan(0);
   });

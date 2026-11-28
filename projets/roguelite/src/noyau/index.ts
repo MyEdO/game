@@ -13,6 +13,9 @@ export {
   isConditionLocked,
   isOutOfAction,
   refusDeDetermination,
+  etatInitialDuJeu,
+  previsualiserLeTest,
+  probabiliteDeReussite,
 } from '../../../../src/noyau';
 export { purgerEtats } from '../../../../src/engine/conditions';
 export { deElide } from '../../../../src/i18n';

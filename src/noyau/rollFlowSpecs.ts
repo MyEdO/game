@@ -2554,7 +2554,7 @@ export const FLOWS = paresseux({
         const f = forcedTR(jet, die, p.target, issue.sl);
         return { ...issue, roll: f.roll, sl: f.sl, forcee: true };
       }
-      return issueDuDeDuTest(_s, p, actor, rollTest(jet, p.skillValue, p.difficulty, battleRng()));
+      return issueDuDeDuTest(_s, p, actor, jeterLeTest(jet, cibleBrute(p), battleRng()));
     },
     outcome: (p) => rollOutcome(p.roll, p.target, p.sl), // d100 propre réussi (LDB 12 l.11)
     bonus: { derive: (_s, p, actor) => issueApresLOutil(p, actor, p.roll != null && evaluateTest(p.roll, p.target).success, p.sl - sommeDesModificateursDR(p.modsDR) + 1) },

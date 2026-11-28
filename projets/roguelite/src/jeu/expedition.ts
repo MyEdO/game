@@ -3,6 +3,7 @@
  */
 import {
   epreuveTentable,
+  etatInitialDuJeu,
   jouerLeCombat,
   jouerLEpreuve,
   partiesDuTest,
@@ -21,7 +22,7 @@ import {
   saitSoigner,
   soignerUnCompagnon,
   verdictDuSoin,
-  viseeDeLEpreuve,
+  previsualiserLeTest,
   viseeDuSoin,
   purgerEtats,
   type Applique,
@@ -226,9 +227,19 @@ export function refusDAction(h: Heros, action: IdActionAJet): string | null {
   return epreuveTentable(h.c, epreuves) ? null : `Ne sait tenter ni ${epreuves.map((ep) => partiesDuTest(ep.flux).competence).join(' ni ')}.`;
 }
 
-/** Ce que le héros `h` viserait à l'`action` (`viseeDeLEpreuve`), ou `undefined` s'il ne peut pas la tenter. */
-export const viseeDAction = (h: Heros, action: IdActionAJet): Visee | undefined =>
-  (refusDAction(h, action) ? undefined : viseeDeLEpreuve(h.c, ACTIONS_A_JET[action].epreuves));
+/** Visée du Test de l'action pour ce héros. */
+export function viseeDAction(h: Heros, action: IdActionAJet): Visee | undefined {
+  if (!valide(h)) return undefined;
+  const ep = epreuveTentable(h.c, ACTIONS_A_JET[action].epreuves);
+  if (!ep) return undefined;
+  const apercu = previsualiserLeTest({ ...etatInitialDuJeu(), party: [h.c] }, h.c.id, ep.flux);
+  if (!apercu) return undefined;
+  return {
+    competence: partiesDuTest(ep.flux).competence,
+    cible: apercu.ligne.target,
+    chances: Math.round(100 * apercu.chances),
+  };
+}
 
 /** Ce que le `soigneur` viserait au soin du héros `h` (`viseeDuSoin`), ou `undefined` sur un refus (`refusDuPatient`). */
 const viseeDuSoinDe = (soigneur: Heros, h: Heros): Visee | undefined => {
