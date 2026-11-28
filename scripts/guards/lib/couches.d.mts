@@ -24,14 +24,15 @@ export interface Couche {
 /** Les droits d'un projet : ceux des hôtes, sans `scenes`. */
 export const DROITS_D_UN_PROJET: Couche;
 
-/** La ligne du projet de dossier `dossier` : les droits d'un projet, plus les affichages qu'il déclare, plus ses
- *  ouvertures ; ouvrir une zone l'importe et retire sa porte. `outillage` : les modules hors des zones que lit chacun de
- *  ses outillages. */
+/** La ligne du projet de dossier `dossier` : les droits d'un projet, ses affichages et ses ouvertures historiques.
+ *  `outillage` donne les modules hors des zones que lit chacun de ses outillages. */
 export function ligneDeProjet(
   dossier: string,
-  ouvertures: Readonly<Record<string, number>>,
   declarations?: { readonly affichages?: readonly string[]; readonly outillage?: Readonly<Record<string, readonly string[]>> },
 ): Couche;
+
+/** La ligne est-elle issue du constructeur de ce module ? */
+export function estLigneDeProjet(ligne: unknown): boolean;
 
 /** `z` est-il un projet : une zone dont le dossier est sous `projets/` ? */
 export function estProjet(z: unknown): boolean;

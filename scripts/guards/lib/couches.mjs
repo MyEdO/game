@@ -5,8 +5,8 @@
 // Une zone est un dossier : `dossier`, `src/<zone>` par défaut ; `racine` désigne les fichiers posés à même `src/`
 // (tests transverses). Hors de `src/`, chaque dossier de `hotes/` est un affichage et chaque dossier de `projets/` un
 // projet (#4903 H3), chacun sa zone. La ligne d'un projet se construit (`ligneDeProjet`) : les droits d'un projet
-// (`DROITS_D_UN_PROJET`), plus les affichages qu'il déclare, plus ses `ouvertures`, chacune nommée par son ticket, et
-// son `outillage`. Un projet est fermé à toute autre zone,
+// (`DROITS_D_UN_PROJET`), les affichages et l'outillage qu'il déclare, et les ouvertures de son dossier dans le
+// registre privé, chacune nommée par son ticket (#5198). Un projet est fermé à toute autre zone,
 // `importe: '*'` compris (`fermeParLeProjet`). Par zone :
 //  - `importe` : les zones qu'elle importe librement (`'*'` : toutes) ;
 //  - `types` : les zones qu'elle ne lit que par un arc effacé à la compilation (`import type`…) ;
@@ -42,25 +42,49 @@ const DROITS_D_HOTE = Object.freeze({ importe: Object.freeze(['noyau', 'scenes',
 /** Les droits d'un hôte qui lit le module commun des hôtes (`hote`) : ceux d'un hôte, plus `hote`. */
 const DROITS_DES_HOTES = Object.freeze({ ...DROITS_D_HOTE, importe: Object.freeze([...DROITS_D_HOTE.importe, 'hote']) });
 
-/** Les droits d'un projet (#4903 H3) : ceux des hôtes (`DROITS_DES_HOTES`), sans `scenes`. */
-export const DROITS_D_UN_PROJET = Object.freeze({ ...DROITS_DES_HOTES, importe: Object.freeze(DROITS_DES_HOTES.importe.filter((z) => z !== 'scenes')) });
+const dictionnaireFige = (champs) => Object.freeze(Object.assign(Object.create(null), champs));
 
-/** La ligne du projet de dossier `dossier` (#4903 H3) : les droits d'un projet (`DROITS_D_UN_PROJET`), plus les
- *  `affichages` qu'il déclare, des droits, plus ses `ouvertures` (`{ <zone>: <n° de ticket> }`) ; ouvrir une zone
- *  l'importe et retire sa porte. `outillage` : les modules hors des zones que lit chacun de ses outillages. La ligne
- *  garde ses affichages et ses ouvertures. PURE. */
-export function ligneDeProjet(dossier, ouvertures, { affichages = [], outillage } = {}) {
+/** Les droits d'un projet (#4903 H3) : ceux des hôtes (`DROITS_DES_HOTES`), sans `scenes`. */
+export const DROITS_D_UN_PROJET = dictionnaireFige({
+  ...DROITS_DES_HOTES,
+  importe: Object.freeze(DROITS_DES_HOTES.importe.filter((z) => z !== 'scenes')),
+  portes: dictionnaireFige(DROITS_DES_HOTES.portes),
+});
+
+const AUCUNE_OUVERTURE = dictionnaireFige({});
+const OUVERTURES_DES_PROJETS = dictionnaireFige({
+  'projets/roguelite': dictionnaireFige({ engine: 4932 }),
+  'projets/jeu-de-role': dictionnaireFige({ noyau: 5005, engine: 5006, data: 5007, schemas: 5007, scenes: 5007 }),
+});
+const LIGNES_DE_PROJET = new WeakSet();
+
+/** La ligne du projet de dossier `dossier` (#4903 H3) : les droits d'un projet, ses affichages et ses ouvertures
+ *  historiques. Seule une ouverture retire la porte de la zone. */
+export function ligneDeProjet(dossier, declarations = {}) {
+  if (typeof dossier !== 'string' || arguments.length > 2 || declarations === null
+    || Object.getPrototypeOf(declarations) !== Object.prototype
+    || Reflect.ownKeys(declarations).some((cle) => cle !== 'affichages' && cle !== 'outillage')) {
+    throw new TypeError(`ligneDeProjet(${typeof dossier === 'string' ? dossier : '?'}) attend les options affichages et outillage`);
+  }
+  const { affichages = [], outillage } = declarations;
+  const affichagesDeclares = Object.freeze([...affichages]);
+  const ouvertures = OUVERTURES_DES_PROJETS[dossier] ?? AUCUNE_OUVERTURE;
   const ouvertes = Object.keys(ouvertures);
-  return Object.freeze({
-    dossier,
+  const ligne = dictionnaireFige({
     ...DROITS_D_UN_PROJET,
-    importe: Object.freeze([...new Set([...DROITS_D_UN_PROJET.importe, ...affichages, ...ouvertes])]),
-    portes: Object.freeze(Object.fromEntries(Object.entries(DROITS_D_UN_PROJET.portes).filter(([z]) => !ouvertes.includes(z)))),
+    dossier,
+    importe: Object.freeze([...new Set([...DROITS_D_UN_PROJET.importe, ...affichagesDeclares, ...ouvertes])]),
+    portes: dictionnaireFige(Object.fromEntries(Object.entries(DROITS_D_UN_PROJET.portes ?? {}).filter(([z]) => !ouvertes.includes(z)))),
     ...(outillage && { outillage: Object.freeze({ ...outillage }) }),
-    affichages: Object.freeze([...affichages]),
-    ouvertures: Object.freeze({ ...ouvertures }),
+    affichages: affichagesDeclares,
+    ouvertures,
   });
+  LIGNES_DE_PROJET.add(ligne);
+  return ligne;
 }
+
+/** La ligne est-elle issue du constructeur de ce module ? */
+export const estLigneDeProjet = (ligne) => LIGNES_DE_PROJET.has(ligne);
 
 export const COUCHES = Object.freeze({
   lib: { importe: [], survit: true },
@@ -100,13 +124,13 @@ export const COUCHES = Object.freeze({
     },
     paquetsDOutillage: { 'hotes/godot/asset/evaluateur/': ['three'] },
   },
-  roguelite: ligneDeProjet('projets/roguelite', { engine: 4932 }, {
+  roguelite: ligneDeProjet('projets/roguelite', {
     outillage: {
       'projets/roguelite/recette/commun.mjs': ['scripts/recette/navigateur.mjs'],
       'projets/roguelite/recette/images.mjs': ['scripts/recette/ecart.mjs'],
     },
   }),
-  'jeu-de-role': ligneDeProjet('projets/jeu-de-role', { noyau: 5005, engine: 5006, data: 5007, schemas: 5007, scenes: 5007 }, {
+  'jeu-de-role': ligneDeProjet('projets/jeu-de-role', {
     affichages: ['godot'],
     outillage: { 'projets/jeu-de-role/suites/projetsLivres.testkit.ts': ['scripts/guards/lib/projetsLivres.mjs'] },
   }),
