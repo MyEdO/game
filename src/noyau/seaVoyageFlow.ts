@@ -495,13 +495,15 @@ const VOIE_D_EAU = 'voie-d-eau';
 
 /** MDG 13 l.670-676, l.740-744 */
 function indiceDesVoiesDEau(critiques: readonly string[] | undefined): number {
-  let indice = 0;
+  const pionsParEtat = new Map<string, number>();
   for (const critique of critiques ?? []) {
     for (const op of opsDuCritiqueDeNavire(critique)) {
-      if (op.op === 'condition' && op.id.id === VOIE_D_EAU && typeof op.value === 'number') indice += op.value;
+      if (op.op !== 'condition' || typeof op.value !== 'number') continue;
+      const id = op.id.id;
+      pionsParEtat.set(id, (pionsParEtat.get(id) ?? 0) + op.value);
     }
   }
-  return indice;
+  return pionsParEtat.get(VOIE_D_EAU) ?? 0;
 }
 
 export function fixerLesCritiquesDuNavire(get: Get, set: Set, vessel: CampaignVessel, criticals: string[]): void {

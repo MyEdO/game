@@ -440,7 +440,8 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
   }
   /** Un lot de cale de `enc` Enc de la marchandise `cargoId`. */
   const lot = (cargoId: string, enc: number): CargoLot => ({ uid: idNeuf(), cargoId, enc, basePriceGold: 7 });
-  const ENDOMMAGE = navire({ wounds: { current: B - 8, max: B }, criticals: [{ id: 'c1' } as never], reparationTemporaire: true });
+  const ANCIENNE_NOTE = 'Avarie du gréement';
+  const ENDOMMAGE = navire({ wounds: { current: B - 8, max: B }, criticals: [ANCIENNE_NOTE], reparationTemporaire: true });
   /** Banc du noyau à quai : le groupe `party`, le navire `vessel` à quai au lieu `A`. */
   const bancDe = (party: Combatant[], vessel: CampaignVessel = ENDOMMAGE, etat: Partial<EtatDeJeu> = {}) =>
     ouvrirLeBanc({ graine: 2, cadence: 'manuel', etat: etatAQuai(vessel, bourse, 'local', { party, ...etat }) });
@@ -507,7 +508,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
   });
 
   it('coque pleine portant un Critique : le constructeur passe, le refus du groupe ne dit pas la coque intacte', () => {
-    const d = devisDeChantier(navire({ wounds: { current: B, max: B }, criticals: [{ id: 'c1' } as never] }), bourse, null, [reparateur({ [CONSTRUCTEUR]: 10 }, 10)]);
+    const d = devisDeChantier(navire({ wounds: { current: B, max: B }, criticals: [ANCIENNE_NOTE] }), bourse, null, [reparateur({ [CONSTRUCTEUR]: 10 }, 10)]);
     expect(d.refusReparation).toBeNull();
     expect(d.refusReparationParLeGroupe).toBe(t('sv.aucuneBlessureARestaurer'));
   });
@@ -537,7 +538,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     const avant = get().gameTime;
     jouer(get, 1, 6, 3);
     expect(get().vessel!.wounds).toEqual({ current: B - 2, max: B });
-    expect(get().vessel!.criticals).toEqual([{ id: 'c1' }]);
+    expect(get().vessel!.criticals).toEqual([ANCIENNE_NOTE]);
     expect(get().vessel!.reparationTemporaire).toBeUndefined();
     expect(get().gameTime - avant).toBe(3 * 60);
     expect(piecesDe(get), '6 Blessures = 2 tranches = 4 Enc').toBe(10 - 4);

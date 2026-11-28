@@ -20,7 +20,7 @@ import { findTableEntry } from './tables';
 import { applyOps, type GameOp } from './ops';
 import { shipHitLocation, type ShipRig, type ShipLocation } from './combat';
 import { poserEnjeu, type FlowTestNode } from './flowCore';
-import { categorieDeLaNiche, combatStakeRef, findConditionById, findShipStation, findVehicleById, type StakeRef } from '../data';
+import { categorieDeLaNiche, combatStakeRef, idsDesEtatsDuLivre, findShipStation, findVehicleById, type StakeRef } from '../data';
 import { suiteAvecPas } from '../data/schemas/grammaire/cle-d-espace';
 import { hullNavalTraits, shipHasNavalTrait } from './navalTraits';
 import type { Combatant, ConditionInstance, NavalTraitRef } from './types';
@@ -132,7 +132,9 @@ export function opsDuCritiqueDeNavire(cle: string): readonly GameOp[] {
 
 /** États de coque du MDG. */
 export function synchroniserLesEtatsNavals(cible: Combatant, source: Combatant): void {
-  const naval = (etat: ConditionInstance) => findConditionById(etat.id)?.source?.book === 'mer-des-griffes';
+  const idsNavals = idsDesEtatsDuLivre('mer-des-griffes');
+  if (!idsNavals) return;
+  const naval = (etat: ConditionInstance) => idsNavals.has(etat.id);
   cible.conditions = [...cible.conditions.filter((etat) => !naval(etat)), ...source.conditions.filter(naval).map((etat) => ({ ...etat }))];
 }
 
@@ -462,7 +464,7 @@ export function appliquerCritiqueDeNavire(
   for (let i = 0; i < crit.extraHullCrits; i++) {
     const extra = rollShipCritical('coque', rng, undefined, set);
     memoriser(extra);
-    lines.push(...applyOps(hull, extra.ops, { rng, idNeuf, crew }).lignes);
+    lines.push(...applyOps(hull, extra.ops, { rng, idNeuf }).lignes);
     extraHullCrits.push(extra);
   }
   if (extraHullCrits.length) lines.push(ligneDeTexte(t('shipCrit.extraHull', { n: extraHullCrits.length })));

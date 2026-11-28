@@ -423,11 +423,16 @@ function ouvrirChoixEntretien(get: Get, set: Set, hero: Combatant, def: Activity
   }
 }
 
+function lignesDEntretien(message?: string) {
+  return message ? [ligneDeTexte(message)] : [];
+}
+
 function repriseDEntretien(get: Get, set: Set, hero: Combatant, def: ActivityDef, suite: SuiteDEntretien, message?: string) {
   const choix = choixDEntretien(get, hero, def, suite);
   const raison = message ?? (typeof choix === 'string' ? choix : undefined);
   if (choix && typeof choix !== 'string') pushStep(set, () => choix, 'seaActivities');
-  return raison ? { applique: { lignes: [ligneDeTexte(raison)], faits: [] } } : undefined;
+  const lignes = lignesDEntretien(raison);
+  return lignes.length ? { applique: { lignes, faits: [] } } : undefined;
 }
 
 function testDEntretien(
@@ -570,7 +575,7 @@ function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: Ac
   const reprendLeJour = step.meta?.repriseProgression === true;
   const reprendre = (message?: string) => {
     if (!reprendLeJour) return repriseDEntretien(get, set, hero, def, suite, message);
-    const lignes = message ? [ligneDeTexte(message)] : [];
+    const lignes = lignesDEntretien(message);
     noteSeaLine(get, set, lignes);
     return { applique: { lignes, faits: [] }, insert: reprendreLaProgressionApresLaVoile(get, set) };
   };

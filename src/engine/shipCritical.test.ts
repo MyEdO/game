@@ -2,7 +2,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   rollShipCritical, resolveShipCriticalHit, shipCritEntryCodexCategory, appliquerCritiqueDeNavire, avarieDeVoile,
-  cleDuCritiqueDeNavire, drDuCritiqueDeNavire, marquerLaVoileImprovisee, noteDuCritiqueDeNavire, reparationDeVoile, voileImproviseeDuNavire,
+  cleDuCritiqueDeNavire, drDuCritiqueDeNavire, marquerLaVoileImprovisee, noteDuCritiqueDeNavire, reparationDeVoile, voileImproviseeDuNavire, synchroniserLesEtatsNavals,
 } from './shipCritical';
 import { SHIP_CRIT_SET, RIVER_CRIT_SET, type ShipCritKey } from '../data/shipCriticals';
 import { exposition as expositionNavale } from '../data/schemas/defs/ship-criticals';
@@ -96,6 +96,17 @@ describe('rollShipCritical (MDG 13) — code générique sur ship-criticals.json
     coque.critEntriesSuffered = coque.critEntriesSuffered.slice(1);
     expect(voileImproviseeDuNavire(coque.critEntriesSuffered)).toBe(true);
     expect(avarieDeVoile(coque.critEntriesSuffered)).toMatchObject({ bloque: false, facteur: 0.25 });
+  });
+
+  it('transmet les États du navire en préservant les autres États propres à chaque coque', () => {
+    const trajet = ship();
+    const combat = ship();
+    trajet.conditions = [{ id: 'voie-d-eau', value: 2 }, { id: 'a-terre', value: 1 }];
+    combat.conditions = [{ id: 'en-flammes-navire', value: 1 }, { id: 'extenue', value: 1 }];
+    synchroniserLesEtatsNavals(combat, trajet);
+    expect(combat.conditions).toEqual([{ id: 'extenue', value: 1 }, { id: 'voie-d-eau', value: 2 }]);
+    combat.conditions[1].value = 3;
+    expect(trajet.conditions).toEqual([{ id: 'voie-d-eau', value: 2 }, { id: 'a-terre', value: 1 }]);
   });
 
   it('d10 tiré quand non imposé (seedé, déterministe)', () => {
