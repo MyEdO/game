@@ -76,9 +76,10 @@ import { LOCALISATIONS_DE_COUP } from './localisations';
 import { dansLaSousListe } from '../data/schemas/grammaire/ref';
 import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
 import { craftEncDelta } from './qualities/craftEconomy';
-import { hasQuality, isUnbreakable, qualityIndice, resolveQualities, magazineSize } from './qualities/dispatch';
+import { hasQuality, isUnbreakable, qualityIndice, resolveQualities, magazineSize, type QualityCarrier } from './qualities/dispatch';
 import { rollDice, type RNG } from './dice';
 import { compteDeLaDotation, sommeTiree } from './possessionGrants';
+import { resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices';
 import type { Money } from './money';
 import { garanti } from '../lib/garanti';
 import { itemCapability } from './capabilities';
@@ -301,6 +302,10 @@ export interface WeaponSpec extends ProprietesIntrinsequesDArme {
  *  PROFIL COMPLET d'une Possession (identité `trappingId`, Portée `{bf}`, effets à la touche, Groupe de
  *  Projectiles, bande de portée minimale, main qui la tient) : aucun champ d'arme ne se pose après coup. */
 export function buildWeapon(spec: WeaponSpec): Weapon {
+  return construireLeProfilDArme(spec);
+}
+
+function construireLeProfilDArme(spec: Omit<WeaponSpec, 'uid'> & { uid?: string }): Weapon {
   const w: Weapon = {
     ...copierIntrinseques(spec, true),
     label: spec.label,
@@ -313,7 +318,7 @@ export function buildWeapon(spec: WeaponSpec): Weapon {
   if (spec.subType !== undefined) w.subType = spec.subType;
   if (spec.weaponGroup !== undefined) w.weaponGroup = spec.weaponGroup;
   if (spec.defaultAmmo !== undefined) w.defaultAmmo = spec.defaultAmmo;
-  w.uid = spec.uid; // TOUJOURS défini (universel : Pendings d'arme par uid)
+  if (spec.uid !== undefined) w.uid = spec.uid;
   if (spec.teinte !== undefined) w.teinte = spec.teinte;
   if (spec.apparence !== undefined) w.apparence = spec.apparence;
   if (spec.natural !== undefined) w.natural = spec.natural;
@@ -614,7 +619,7 @@ export function maxEncumbrance(c: Combatant): number {
  *  Encombrement plein ; un objet RANGÉ dans un contenant est absorbé par celui-ci (LDB 64 l.5) et ne
  *  compte pas au total. Réutilisée par `totalEncumbrance` (héros) ET `possessionTotalEnc` (§5,
  *  SOCLE POSSESSIONS #616) — SOURCE UNIQUE de la sommation d'items, jamais un `Combatant` factice. */
-export function itemsEncumbrance(items: ItemInstance[]): number {
+export function itemsEncumbrance(items: readonly GabaritDObjet[]): number {
   return (items ?? []).reduce((s, i) => {
     if (i.inside) return s; // rangé dans un contenant → absorbé par lui (LDB 64 l.5), ne compte pas
     // Pas de doublement d'Enc à l'exécution (ADE II 2 l.755 : « la version ogre… vaut deux fois
@@ -707,7 +712,7 @@ export function isOffHandEligible(it: ItemInstance): boolean {
  *  couche d'armure non Flexible » (l.74) ; le reste forme la couche extérieure rigide.
  *  Une seule pièce par couche et par localisation. */
 export type ArmourLayer = 'souple' | 'flexible' | 'rigide';
-export function armourLayer(it: ItemInstance): ArmourLayer {
+export function armourLayer(it: QualityCarrier): ArmourLayer {
   if (it.subType === 'cuir-souple') return 'souple'; // type d'armure « Cuir souple » (id)
   if (hasQuality(it, 'flexible')) return 'flexible';
   return 'rigide';
@@ -782,7 +787,7 @@ export function defaultContainerFor(c: Combatant, it: ItemInstance): string | nu
 /** Objets ÉQUIPÉS en conflit de port avec `it` : armure de MÊME couche sur ≥1 localisation commune
  *  (pas deux justaucorps de cuir l'un sur l'autre), ou autre cape déjà portée. Équiper `it` doit
  *  d'abord les retirer (échange façon jeu vidéo). */
-export function equipConflicts(c: Pick<Combatant, 'items'> & Partial<Pick<Combatant, 'loadouts'>>, it: ItemInstance): ItemInstance[] {
+export function equipConflicts(c: Pick<Combatant, 'items'> & Partial<Pick<Combatant, 'loadouts'>>, it: GabaritDObjet & { uid?: string }): ItemInstance[] {
   const others = (c.items ?? []).filter((o) => o.uid !== it.uid && o.equipped);
   if (it.kind === 'armor' && it.locs?.length) {
     const layer = armourLayer(it);
@@ -817,7 +822,7 @@ export function estUnGanteletVerrouille(it: GabaritDObjet): boolean {
 
 /** Les gantelets verrouillés aux mains de `c`, `sauf` excepté : les portés, et le plus de gantelets que tient l'un de ses
  *  sets (`peutEtreTenu` rend porté et tenu exclusifs). Chacun couvre une main, quel que soit le set pris. AA 08 l.234 */
-export function ganteletsAuxMains(c: Pick<Combatant, 'items'> & Partial<Pick<Combatant, 'loadouts'>>, sauf?: ItemInstance): { tenus: number; portes: ItemInstance[] } {
+export function ganteletsAuxMains(c: Pick<Combatant, 'items'> & Partial<Pick<Combatant, 'loadouts'>>, sauf?: { uid?: string }): { tenus: number; portes: ItemInstance[] } {
   const gantelets = (c.items ?? []).filter((g) => g.uid !== sauf?.uid && estUnGanteletVerrouille(g));
   const tenus = (c.loadouts ?? []).map((lo) => MAINS.filter((m) => gantelets.some((g) => g.uid === lo[m] && peutEtreTenu(g))).length);
   return { tenus: Math.max(0, ...tenus), portes: gantelets.filter((g) => g.equipped) };
@@ -1118,8 +1123,8 @@ export function appliquerProfilDuTrait(arme: Weapon, profil?: ProfilDArmePorte):
 /**
  * PROJECTION UNIQUE `ItemInstance` → `Weapon` : la SEULE dérivation d'une arme jouable depuis une
  * Possession, quel qu'en soit le canal — loadout de héros (`recomputeLoadout`), poste d'artillerie servi
- * (`mannedPosteWeapon`), armement d'entité de scène (`creatureEquip`). Passe par le constructeur UNIQUE
- * `buildWeapon` (profil complet : identité, Portée `{bf}`, effets à la touche, portée minimale, Taille
+ * (`mannedPosteWeapon`), armement d'entité de scène (`creatureEquip`). Le constructeur partagé avec
+ * `buildWeapon` couvre le profil complet (identité, Portée `{bf}`, effets à la touche, portée minimale, Taille
  * prévue) puis replie les altérations PORTÉES PAR L'OBJET (`applyEnchants`) → l'arme rendue est déjà
  * Magique/+Dégâts/onHit, visible partout ET appliquée à la résolution.
  * `hand` = main qui la tient (absent hors loadout) ; `ctx.mounted` alimente `weaponHands` (LDB 62 l.142-143).
@@ -1127,8 +1132,17 @@ export function appliquerProfilDuTrait(arme: Weapon, profil?: ProfilDArmePorte):
  * amputation (`recomputeLoadout`, `mannedPosteWeapon`).
  */
 export function weaponFromItem(objet: ItemInstance, hand?: Main, ctx?: ContexteDeManiement, profil?: ProfilDArmePorte): Weapon {
+  return projeterLArmeDeLObjet(objet, objet.uid, hand, ctx, profil);
+}
+
+/** Profil de lecture d'un gabarit du catalogue, sans identité d'instance. */
+export function profilDArmeDuGabarit(objet: GabaritDObjet): Weapon {
+  return projeterLArmeDeLObjet(objet);
+}
+
+function projeterLArmeDeLObjet(objet: GabaritDObjet, uid?: string, hand?: Main, ctx?: ContexteDeManiement, profil?: ProfilDArmePorte): Weapon {
   const it = objetAuProfilEffectif(objet);
-  const arme = buildWeapon({
+  const arme = construireLeProfilDArme({
     ...copierIntrinseques(it, true),
     label: itemLabel(it), trappingId: it.trappingId, type: it.kind as 'melee' | 'distance',
     // Possession de catalogue SANS profil de Dégâts (munitions de trait) : Dégâts « – ».
@@ -1136,7 +1150,7 @@ export function weaponFromItem(objet: ItemInstance, hand?: Main, ctx?: ContexteD
     damage: it.damage ?? { aucun: true },
     qualities: it.qualities, subType: it.subType, weaponGroup: it.weaponGroup, defaultAmmo: it.defaultAmmo,
     reload: qualityIndice(it, 'recharge') ?? 0, damageTaken: it.damageTaken,
-    ...(it.teinte ? { teinte: it.teinte } : {}), apparence: it.apparence, hands: weaponHands(it, ctx), hand, uid: it.uid,
+    ...(it.teinte ? { teinte: it.teinte } : {}), apparence: it.apparence, hands: weaponHands(it, ctx), hand, uid,
     mountSide: it.mountSide, resolveChar: warMachineResolveChar(it),
   });
   return applyEnchants(appliquerProfilDuTrait(arme, profil), it.enchants ?? []);
@@ -1523,7 +1537,7 @@ export function emplacementDeCape(items: ItemInstance[]): EmplacementPorte {
  * PA portés par localisation : somme, par couche (`armourLayer`), de la meilleure pièce équipée.
  * LDB 63 l.60, l.74 ; #4820. `exclude` retire des pièces du calcul (`ignoredArmourAP`).
  */
-export function wornArmourPoints(items: ItemInstance[], exclude?: (it: ItemInstance) => boolean): ArmourPoints {
+export function wornArmourPoints<I extends GabaritDObjet>(items: readonly I[], exclude?: (it: I) => boolean): ArmourPoints {
   const couches: Record<ArmourLayer, ArmourPoints> = { souple: emptyArmour(), flexible: emptyArmour(), rigide: emptyArmour() };
   for (const it of items) {
     if (!it.equipped || it.kind !== 'armor' || !it.pa || !it.locs || it.destroyed) continue;
@@ -1712,8 +1726,17 @@ export function damageScore(d?: WeaponDamageSpec): number {
  *  comptes), puis `inventaireDesDotations`. Une dotation de texte, de possession, d'argent, une mention ou un
  *  emplacement non tranché (`trappingChoices.ts`) ne donne aucun objet. */
 export function buildInventory(refs: TrappingRef[], rng: RNG, idNeuf: FabriqueDId, contexte?: ContexteDeNaissanceDObjet, resolveTrapping?: TrappingResolver): ItemInstance[] {
+  return inventaireDesDotations(resoudreLesDotationsDObjet(refs, rng), idNeuf, contexte, resolveTrapping);
+}
+
+/** Prépare les choix, quantités et valeurs des objets du profil avant leur remise. */
+export function preparerLesObjetsDuCatalogue(dotations: readonly TrappingRef[], choix: ChoixDeDotation, rng: RNG): DotationResolue[] {
+  return resoudreLesDotationsDObjet(resolveTrappingChoices(dotations, choix), rng);
+}
+
+function resoudreLesDotationsDObjet(refs: readonly TrappingRef[], rng: RNG): DotationResolue[] {
   const comptes: DotationResolue[] = refs.filter(estDotationDObjet).map((ref) => ({ ref, ...(ref.count ? { n: compteDeLaDotation(ref, (de) => rollDice(de, rng)) } : {}) }));
-  return inventaireDesDotations(comptes.map((d) => (d.ref.valeur ? { ...d, valeur: sommeTiree(d.ref.valeur, rng) } : d)), idNeuf, contexte, resolveTrapping);
+  return comptes.map((d) => (d.ref.valeur ? { ...d, valeur: sommeTiree(d.ref.valeur, rng) } : d));
 }
 
 /** Une dotation d'objet à compte RÉSOLU : `n` absent, un objet, la munition à la taille de son paquet ; `valeur`, la
@@ -1989,15 +2012,7 @@ export function setReloadProgress(c: Combatant | undefined, weapon: Weapon | und
   if (reg) reg.reloadProgress = Math.max(0, dr);
 }
 
-/** CHOIX de munition « à charger au prochain rechargement » (`ammoUid`) — écrivain UNIQUE : hotbar du joueur
- *  (`approvisionnerLArme`), sélecteur de pièce du navire (`approvisionnerLaPiece`, MDG 12 l.410-424). La munition se
- *  fixe AU CHARGEMENT (arbitrage utilisateur 2026-08-16 par AskUserQuestion, verbatim de la demande qui l'ouvre : « on
- *  doit pouvoir choisir ses munitions avec nos armes de tir facilement depuis sa barre d'action ») : changer celle d'une
- *  arme ou d'une pièce CHARGÉE d'une autre la DÉCHARGE (`unloadWeapon`), le Test étendu de recharge est à refaire
- *  (LDB 62 l.335) et le chargeur d'une arme À répétition se vide avec ; re-choisir la munition chargée est sans effet ;
- *  rien n'est détruit (décompte au tir, `consumeAmmo`). L'arme `weapon` de `c` lit son registre (`loadRegister`, la
- *  pièce qu'elle sert comprise) ; sans arme résolue, la pièce `poste` seule. `docs/plans/2026-08-16-hud-combat.md` §1.
- *  Mute en place. */
+/** LDB 62 l.335 ; MDG 12 l.410-424 ; `docs/plans/2026-08-16-hud-combat.md` §1. */
 export function choisirLaMunition(resolveTrapping: TrappingResolver, c: Combatant | undefined, weapon: Weapon | undefined, uid: string | undefined, poste?: ShipPoste): void {
   const arme = c && weapon ? { c, weapon } : undefined;
   const reg: WeaponLoadState | undefined = poste ?? (arme ? loadRegister(arme.c, arme.weapon, 'ecriture') : undefined);

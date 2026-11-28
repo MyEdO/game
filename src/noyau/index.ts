@@ -11,6 +11,7 @@ export { creerPartie, type Partie, type Intention, type EntreesDeLaPartie, type 
 export { EVT, type ChargeDAttaque, type TestJete } from './bus';
 export { lancementDuProjet, type LancementDeScenario } from './lancementDeScenario';
 export { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
+export { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
 export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
 export type { JeuDuNoyau } from './machinerieDuNoyau';
 export type { Get } from './flowTypes';
@@ -101,6 +102,7 @@ export {
   findSpeciesById,
   findTalentById,
   findTrappingById,
+  idDObjet,
   names,
   sexeDuPorteur,
   skills,
@@ -131,16 +133,19 @@ export {
   ammoFamily,
   chargeLArme,
   equipConflicts,
+  gabaritDObjet,
   isOffHandEligible,
   isShieldTrapping,
   isWearable,
   itemsEncumbrance,
   maxEncumbrance,
   objetsDeLInventaire,
+  preparerLesObjetsDuCatalogue,
+  profilDArmeDuGabarit,
   reachRankOf,
   totalEncumbrance,
-  weaponFromItem,
   wornArmourPoints,
+  type GabaritDObjet,
 } from '../engine/items';
 export {
   carriereActuelle,

@@ -137,10 +137,20 @@ export const CONSIGNES: readonly { doctrine: DoctrineId | null; nom: string; bul
   { doctrine: 'tirailleurs', nom: 'Harceler', bulle: 'Garde ses distances, recule devant l’ennemi et vise les plus dangereux.' },
   { doctrine: 'racaille', nom: 'Se ménager', bulle: 'Achève les blessés et se replie quand il est très entamé.' },
 ];
-/** Une carrière du roster : son palier de relais, le niveau de carrière où elle s'engage, son rôle, ce qui la
- *  caractérise à la création, les objets du catalogue qu'elle reçoit en plus de sa dotation, sa voie de lanceur, et
- *  les dieux parmi lesquels se tire la spécialisation de son Talent d'identité (`beni`), qui fixe sa voie. */
-export interface Profil { id: string; relais: number; niveau: number; role: Role; identite: Identite; devise: string; dotation?: readonly string[]; voie?: Voie; dieux?: readonly string[] }
+/** Une carrière du roster et les choix de scénario qui définissent sa recrue. */
+export interface Profil {
+  id: string;
+  relais: number;
+  niveau: number;
+  role: Role;
+  identite: Identite;
+  devise: string;
+  /** Niveaux dont le profil reprend les objets de carrière à l'engagement. */
+  possessionsDeCarriere?: readonly number[];
+  dotation?: readonly string[];
+  voie?: Voie;
+  dieux?: readonly string[];
+}
 
 /** La voie du Talent `talent` spécialisé en `spec` : son libellé et ses sorts choisis (`SORTS_DES_VOIES`). */
 const voie = (talent: Voie['talent'], spec: string): Voie => ({ talent, spec, nom: nomDeTalent({ id: talent, spec }),
@@ -163,17 +173,17 @@ export const PROFILS: readonly Profil[] = [
   college('pyromancien', 0, 'feu', 'Le Collège Flamboyant. Magie mineure.'),
   college('hierophante', 0, 'lumiere', 'Le Collège Lumineux. Magie mineure.'),
   { id: 'tueur', relais: 1, niveau: 1, role: 'front', identite: { talent: { id: 'tueur' } }, devise: 'Cherche une mort glorieuse. Tueur.' },
-  { id: 'repurgateur', relais: 1, niveau: 2, role: 'tireur', identite: { talent: { id: 'determine' }, designations: [tir(2, 'poudre-noire')] }, devise: 'Traque l’hérétique. Déterminé.' },
-  { id: 'medecin', relais: 1, niveau: 2, role: 'soigneur', identite: { talent: { id: 'pansement-de-fortune' } }, devise: 'Recoud les plaies, tranche le mal. Pansement de fortune.' },
-  { id: 'voleur', relais: 1, niveau: 2, role: 'eclaireur', identite: { talent: { id: 'chat-de-gouttiere' } }, devise: 'Passe sans bruit par les toits. Chat de gouttière.' },
+  { id: 'repurgateur', relais: 1, niveau: 2, possessionsDeCarriere: [2], role: 'tireur', identite: { talent: { id: 'determine' }, designations: [tir(2, 'poudre-noire')] }, devise: 'Traque l’hérétique. Déterminé.' },
+  { id: 'medecin', relais: 1, niveau: 2, possessionsDeCarriere: [2], role: 'soigneur', identite: { talent: { id: 'pansement-de-fortune' } }, devise: 'Recoud les plaies, tranche le mal. Pansement de fortune.' },
+  { id: 'voleur', relais: 1, niveau: 2, possessionsDeCarriere: [2], role: 'eclaireur', identite: { talent: { id: 'chat-de-gouttiere' } }, devise: 'Passe sans bruit par les toits. Chat de gouttière.' },
   college('druide', 1, 'vie', 'Le Collège de Jade. Magie mineure.'),
   college('chamane', 1, 'bete', 'Le Collège d’Ambre. Magie mineure.'),
   { id: 'joueur-d-epee', relais: 2, niveau: 1, role: 'front', identite: { talent: { id: 'guerrier-ne' }, designations: [cac(2, 'parade')] }, devise: 'Le zweihänder des Carroburg. Guerrier né.' },
-  { id: 'duelliste', relais: 2, niveau: 2, role: 'front', identite: { talent: { id: 'battement' }, designations: [cac(1, 'escrime'), cac(4, 'deux-mains')] }, devise: 'Bat le fer adverse. Battement.' },
-  { id: 'chasseur-de-primes', relais: 2, niveau: 2, role: 'tireur', identite: { talent: { id: 'frappe-assommante' } }, devise: 'Vivant, de préférence. Frappe assommante.' },
+  { id: 'duelliste', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'front', identite: { talent: { id: 'battement' }, designations: [cac(1, 'escrime'), cac(4, 'deux-mains')] }, devise: 'Bat le fer adverse. Battement.' },
+  { id: 'chasseur-de-primes', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'tireur', identite: { talent: { id: 'frappe-assommante' } }, devise: 'Vivant, de préférence. Frappe assommante.' },
   // careerLevels.json l.11637
-  { id: 'ingenieur', relais: 2, niveau: 2, role: 'tireur', identite: { talent: { id: 'artilleur' } }, dotation: ['pistolet'], devise: 'La poudre et la mécanique. Artilleur.' },
-  { id: 'pretre-guerrier', relais: 2, niveau: 2, role: 'front', identite: { talent: { id: 'beni' }, designations: [cac(1, 'base'), cac(2, 'deux-mains'), tir(2, 'arbalete')] }, devise: 'L’arme et la foi. Béni.', dieux: ['sigmar', 'ulric', 'myrmidia'] },
+  { id: 'ingenieur', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'tireur', identite: { talent: { id: 'artilleur' } }, dotation: ['pistolet'], devise: 'La poudre et la mécanique. Artilleur.' },
+  { id: 'pretre-guerrier', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'front', identite: { talent: { id: 'beni' }, designations: [cac(1, 'base'), cac(2, 'deux-mains'), tir(2, 'arbalete')] }, devise: 'L’arme et la foi. Béni.', dieux: ['sigmar', 'ulric', 'myrmidia'] },
   college('alchimiste', 2, 'metal', 'Le Collège Doré. Magie mineure.'),
   college('spirite', 2, 'mort', 'Le Collège d’Améthyste. Magie mineure.'),
 ];
