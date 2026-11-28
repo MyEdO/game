@@ -1,21 +1,15 @@
-import type { TrappingRef } from '../data';
-import type { RNG } from '../engine/dice';
 import type { FabriqueDId } from '../engine/fabriqueDId';
-import { buildInventory, contexteDeNaissanceDObjet, recevoirLObjet } from '../engine/items';
-import { resolveTrappingChoices, type ChoixDeDotation } from '../engine/trappingChoices';
+import { inventaireDesDotations, contexteDeNaissanceDObjet, recevoirLObjet, type DotationResolue } from '../engine/items';
 import type { Combatant, ItemInstance } from '../engine/types';
 
 /** Remet les objets choisis à un héros. Les objets rendus sont les nouvelles instances de son inventaire final.
  *  CRB 018 l.25 */
 export function recevoirLesObjetsDuCatalogue(
   heros: Combatant,
-  dotations: readonly TrappingRef[],
-  choix: ChoixDeDotation,
-  rng: RNG,
+  dotations: readonly DotationResolue[],
   idNeuf: FabriqueDId,
 ): { heros: Combatant; objets: ItemInstance[] } {
-  const refs = resolveTrappingChoices(dotations, choix);
-  const acquis = buildInventory(refs, rng, idNeuf, contexteDeNaissanceDObjet(heros));
+  const acquis = inventaireDesDotations(dotations, idNeuf, contexteDeNaissanceDObjet(heros));
   if (!acquis.length) return { heros, objets: [] };
 
   const porteur = structuredClone(heros);

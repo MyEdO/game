@@ -21,6 +21,7 @@ import {
   castingKindOf,
   emplacementsDeDotation,
   valeursDeLEmplacement,
+  preparerLesObjetsDuCatalogue,
   recevoirLesObjetsDuCatalogue,
   type ChoixDeDotation,
   fabriqueLocale,
@@ -371,5 +372,6 @@ export function preparerLesPossessionsDeCarriere(c: Combatant, niveaux: readonly
     const valeurs = e.sorte === 'branches' ? valeursDeLEmplacement(e, c) : [];
     if (valeurs.length) choix[e.adresse] = valeurs[rng.int(0, valeurs.length - 1)];
   }
-  return recevoirLesObjetsDuCatalogue(c, dotations, choix, rng, fabriqueLocale(`n${graine}`));
+  const objets = preparerLesObjetsDuCatalogue(dotations, choix, rng);
+  return recevoirLesObjetsDuCatalogue(c, objets, fabriqueLocale(`n${graine}`));
 }

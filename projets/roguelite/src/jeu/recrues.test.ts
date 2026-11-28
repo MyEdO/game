@@ -129,6 +129,13 @@ describe('recrues du relais', () => {
     expect(compositions.size).toBeGreaterThanOrEqual(3);
   });
 
+  it('le bouclier du Soldat de la partie fixe coche une case de son niveau 1', () => {
+    const soldat = nouvellePartie(42).roster.find((h) => h.carriere === 'soldat')!;
+    expect(soldat.c.careerLevel).toBe(1);
+    expect(soldat.c.items?.some((objet) => objet.trappingId === 'bouclier')).toBe(true);
+    expect(soldat.c.casesDeCarriere?.soldat?.[1]?.dotations).toHaveLength(1);
+  });
+
   it('le Prêtre-guerrier tire son dieu parmi Sigmar, Ulric et Myrmidia ; son Béni et sa voie le suivent', () => {
     const e = nouvellePartie(9);
     const dieux = new Set<string>();

@@ -12,6 +12,7 @@ import { pratiquer } from './interlude.testkit';
 import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { makeRNG } from '../engine/dice';
+import { preparerLesObjetsDuCatalogue } from '../engine/items';
 import { coutDeLAugmentation } from '../engine/advancement';
 import { casesDuNiveau } from '../engine/casesDeCarriere';
 import { cleDEntrainement, entrainementOptions, learnableTalents } from '../engine/activities';
@@ -160,7 +161,7 @@ describe('Cases de carrière et passage de niveau (CRB 018 l.19-27 ; CRB 048 l.2
     const { banc, lu } = banc5e();
     banc.getState().acheterLeTalent(lu().id, { id: 'chat-de-gouttiere' });
     const n = lu().items?.length ?? 0;
-    const recu = recevoirLesObjetsDuCatalogue(lu(), [{ id: 'corde', count: { fixed: 2 } }], {}, makeRNG(1), banc.getState().forgerUnId);
+    const recu = recevoirLesObjetsDuCatalogue(lu(), [{ ref: { id: 'corde' }, n: 2 }], banc.getState().forgerUnId);
     expect(recu.heros.items).toHaveLength(n + 2);
     expect(new Set(recu.objets.map((objet) => objet.uid)).size).toBe(2);
     banc.setState({ party: [recu.heros] });
@@ -180,13 +181,12 @@ describe('Cases de carrière et passage de niveau (CRB 018 l.19-27 ; CRB 048 l.2
     expect(lu().items).toEqual(avant);
 
     const promu = lu();
-    const recu = recevoirLesObjetsDuCatalogue(
-      promu,
+    const dotations = preparerLesObjetsDuCatalogue(
       [{ pick: 1, of: [{ id: 'dague' }, { id: 'corde' }] }],
       { [adresseDeCreation.dotation([0])]: 1 },
       makeRNG(1),
-      banc.getState().forgerUnId,
     );
+    const recu = recevoirLesObjetsDuCatalogue(promu, dotations, banc.getState().forgerUnId);
     expect(promu.items).toEqual(avant);
     expect(recu.objets.map(({ trappingId, equipped }) => ({ trappingId, equipped }))).toEqual([{ trappingId: 'corde', equipped: false }]);
     const [corde] = recu.objets;

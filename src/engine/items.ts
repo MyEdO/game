@@ -79,6 +79,7 @@ import { craftEncDelta } from './qualities/craftEconomy';
 import { hasQuality, isUnbreakable, qualityIndice, resolveQualities, magazineSize, type QualityCarrier } from './qualities/dispatch';
 import { rollDice, type RNG } from './dice';
 import { compteDeLaDotation, sommeTiree } from './possessionGrants';
+import { resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices';
 import type { Money } from './money';
 import { garanti } from '../lib/garanti';
 import { itemCapability } from './capabilities';
@@ -1725,8 +1726,17 @@ export function damageScore(d?: WeaponDamageSpec): number {
  *  comptes), puis `inventaireDesDotations`. Une dotation de texte, de possession, d'argent, une mention ou un
  *  emplacement non tranché (`trappingChoices.ts`) ne donne aucun objet. */
 export function buildInventory(refs: TrappingRef[], rng: RNG, idNeuf: FabriqueDId, contexte?: ContexteDeNaissanceDObjet, resolveTrapping?: TrappingResolver): ItemInstance[] {
+  return inventaireDesDotations(resoudreLesDotationsDObjet(refs, rng), idNeuf, contexte, resolveTrapping);
+}
+
+/** Prépare les choix, quantités et valeurs des objets du profil avant leur remise. */
+export function preparerLesObjetsDuCatalogue(dotations: readonly TrappingRef[], choix: ChoixDeDotation, rng: RNG): DotationResolue[] {
+  return resoudreLesDotationsDObjet(resolveTrappingChoices(dotations, choix), rng);
+}
+
+function resoudreLesDotationsDObjet(refs: readonly TrappingRef[], rng: RNG): DotationResolue[] {
   const comptes: DotationResolue[] = refs.filter(estDotationDObjet).map((ref) => ({ ref, ...(ref.count ? { n: compteDeLaDotation(ref, (de) => rollDice(de, rng)) } : {}) }));
-  return inventaireDesDotations(comptes.map((d) => (d.ref.valeur ? { ...d, valeur: sommeTiree(d.ref.valeur, rng) } : d)), idNeuf, contexte, resolveTrapping);
+  return comptes.map((d) => (d.ref.valeur ? { ...d, valeur: sommeTiree(d.ref.valeur, rng) } : d));
 }
 
 /** Une dotation d'objet à compte RÉSOLU : `n` absent, un objet, la munition à la taille de son paquet ; `valeur`, la

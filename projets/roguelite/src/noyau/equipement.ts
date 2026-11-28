@@ -16,7 +16,6 @@ import {
   trappingsInstanciables,
   weaponGroups,
   fabriqueLocale,
-  makeRNG,
   itemsEncumbrance,
   maxEncumbrance,
   totalEncumbrance,
@@ -97,11 +96,11 @@ export const tenableEnMainSecondaire = (it: ItemInstance): boolean => isOffHandE
 
 /** Remet les objets du catalogue au porteur avec la fabrique d'identifiants de la transaction. */
 export function recevoirDesObjets(heros: Combatant, refs: readonly { id: string; count?: { fixed: number } }[], prefixe: string) {
-  const objets = refs.flatMap(({ id, ...champs }) => {
+  const objets = refs.flatMap(({ id, count }) => {
     const idConnu = idDObjet(id);
-    return idConnu ? [{ id: idConnu, ...champs }] : [];
+    return idConnu ? [{ ref: { id: idConnu }, ...(count ? { n: count.fixed } : {}) }] : [];
   });
-  return recevoirLesObjetsDuCatalogue(heros, objets, {}, makeRNG(refs.length), fabriqueLocale(prefixe));
+  return recevoirLesObjetsDuCatalogue(heros, objets, fabriqueLocale(prefixe));
 }
 
 /** Libellé d'un Groupe d'armes (`weaponGroups.json`). */
