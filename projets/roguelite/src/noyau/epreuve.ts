@@ -11,10 +11,7 @@ import {
   type Jeu,
   EVT,
   type TestJete,
-  rollLine,
-  DIFFICULTE_PAR_DEFAUT,
   DIFFICULTY_LABELS,
-  evaluateTest,
   peutTenter,
   TIME_COST,
   type Combatant,
@@ -91,19 +88,3 @@ export const epreuveTentable = (heros: Combatant, epreuves: readonly Epreuve[]):
 
 /** Ce qu'un héros vise à un Test : la Compétence testée, la cible du jet, ses chances en pour cent. */
 export interface Visee { competence: string; cible: number; chances: number }
-
-/** Les chances, en pour cent, qu'un d100 réussisse un Test de cible `cible`, bandes automatiques comprises
- *  (`evaluateTest`). LDB 12 l.7-13, l.28 */
-export const chancesDeReussite = (cible: number): number =>
-  Array.from({ length: 100 }, (_, i) => evaluateTest(i + 1, cible).success).filter(Boolean).length;
-
-/** Ce que `heros` viserait aux `epreuves` : la première qu'il peut tenter (`epreuveTentable`), sa Compétence, la cible
- *  de son Test telle que le noyau la monte (`rollLine` : Compétence ou Caractéristique, Difficulté, modificateurs du
- *  héros) et ses chances (`chancesDeReussite`) ; `undefined` s'il n'en peut tenter aucune. */
-export function viseeDeLEpreuve(heros: Combatant, epreuves: readonly Epreuve[]): Visee | undefined {
-  const ep = epreuveTentable(heros, epreuves);
-  if (!ep) return undefined;
-  const { skill, difficulty } = ep.flux.test;
-  const { target } = rollLine({ actor: heros, test: skill ? { skill } : {}, difficulty: difficulty ?? DIFFICULTE_PAR_DEFAUT });
-  return { competence: partiesDuTest(ep.flux).competence, cible: target, chances: chancesDeReussite(target) };
-}

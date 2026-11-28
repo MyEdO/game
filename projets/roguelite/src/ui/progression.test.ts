@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import * as J from '../jeu';
 import {
   articleDuCatalogue,
-  chancesDeReussite,
+  probabiliteDeReussite,
   libelleDeCarac,
   maniement,
   memeSpecialisation,
@@ -64,7 +64,7 @@ describe('un seul écran de progression', () => {
     const { texte } = apercuDuPas(progressionDuHeros(e, h), 'capacite-de-combat');
     expect(J.acheterUnPas(e, h.c.id, { genre: 'carac', id: 'capacite-de-combat' }).refus).toBeNull();
     const apres = maniement(h.c, arme).attaque;
-    const ecart = chancesDeReussite(apres) - chancesDeReussite(avant.attaque);
+    const ecart = Math.round(100 * (probabiliteDeReussite(apres) - probabiliteDeReussite(avant.attaque)));
     expect(ecart).toBeGreaterThan(0);
     expect(texte.split('\n')).toContain(`${articleDuCatalogue(arme).label} · ${avant.test} de ${avant.attaque} à ${apres} : +${ecart} % de chances de toucher`);
   });
@@ -78,7 +78,7 @@ describe('un seul écran de progression', () => {
     const avant = testValue(h.c, calme);
     expect(J.acheter(e, h.c.id, { genre: 'talent', ref: { id: 'imperturbable' } })).toBeNull();
     const apres = testValue(h.c, calme);
-    const ecart = chancesDeReussite(apres) - chancesDeReussite(avant);
+    const ecart = Math.round(100 * (probabiliteDeReussite(apres) - probabiliteDeReussite(avant)));
     expect(ecart).toBeGreaterThan(0);
     expect(apercuDe(bouton).texte.split('\n')).toContain(`Calme de ${avant} à ${apres} : +${ecart} % de chances`);
   });

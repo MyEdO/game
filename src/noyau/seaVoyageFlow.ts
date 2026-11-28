@@ -379,7 +379,7 @@ export interface SeaRecapChrome {
 /** Précipitations du jour de mer ACTIF (MDG 13 l.185) — la déclaration `pont` d'une ligne de jet
  *  (`ligneDeJet.rollLine`) hors combat, et la source de `Combatant.envPrecipitation` à l'ouverture d'un combat. `undefined` hors
  *  voyage maritime. */
-export function activeSeaPrecipitation(get: Get): string | undefined {
+export function activeSeaPrecipitation(get: () => Pick<Jeu, 'travelPlan'>): string | undefined {
   return get().travelPlan?.sea?.weather.precipitations;
 }
 

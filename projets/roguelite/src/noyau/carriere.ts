@@ -35,6 +35,7 @@ import {
   ficheDuCombattant,
   effectiveMaxWounds,
   peutTenter,
+  probabiliteDeReussite,
   testValue,
   weaponSkillId,
   competenceEnCarriere,
@@ -60,7 +61,6 @@ import {
 } from '../../../../src/noyau';
 import { auHameau, type Geste } from './hameau';
 import { articleDuCatalogue, maniement } from './equipement';
-import { chancesDeReussite } from './epreuve';
 
 
 /** Abréviation et libellé d'une Caractéristique, tels que la donnée les porte (`characteristics.json`). */
@@ -246,7 +246,7 @@ export interface AvantApres { avant: number; apres: number }
 /** Un achat de carrière : les Augmentations d'une Caractéristique ou d'une Compétence jusqu'à `but` points, ou un
  *  Talent. */
 export type AchatDeCarriere = (CibleDuPas & { but: number }) | { genre: 'talent'; ref: { id: string; spec?: string } };
-/** Un Test de combat avant et après un achat : sa valeur, et ses chances (`chancesDeReussite`) ; `attaque` : le Test
+/** Un Test de combat avant et après un achat : sa valeur, et ses chances en pour cent ; `attaque` : le Test
  *  d'attaque d'une arme. */
 export interface EcartDeTest extends AvantApres { label: string; attaque: boolean; chances: AvantApres }
 
@@ -262,7 +262,7 @@ function competencesDeCombat(c: Combatant): { id: string; spec?: string }[] {
 /** Ce que `achat` change au héros `c` en combat, lu par le moteur sur une copie qui l'a acheté (`acheterSur`,
  *  `buyTalent`) : le Test d'attaque de chaque arme `armes` du catalogue entre ses mains (`maniement`), puis celui de
  *  chaque Compétence de combat qu'il tente (`competencesDeCombat`, `testValue`) ou qu'il achète, avec leurs chances
- *  (`chancesDeReussite`) ; le Bonus de chaque Caractéristique (`bonusDe`) et les Blessures (`effectiveMaxWounds`).
+ *  (`probabiliteDeReussite`) ; le Bonus de chaque Caractéristique (`bonusDe`) et les Blessures (`effectiveMaxWounds`).
  *  `null` si le noyau refuse l'achat. */
 export function effetEnCombat(
   c: Combatant, achat: AchatDeCarriere, armes: readonly string[],
@@ -270,7 +270,13 @@ export function effetEnCombat(
   const copie = copieSansCompte(c);
   if (achat.genre === 'talent' ? !buyTalent(copie, achat.ref.id, achat.ref.spec).ok : acheterSur(copie, achat, achat.but, 0).refus !== null) return null;
   const ecart = (label: string, attaque: boolean, avant: number, apres: number): EcartDeTest =>
-    ({ label, attaque, avant, apres, chances: { avant: chancesDeReussite(avant), apres: chancesDeReussite(apres) } });
+    ({
+      label, attaque, avant, apres,
+      chances: {
+        avant: Math.round(100 * probabiliteDeReussite(avant)),
+        apres: Math.round(100 * probabiliteDeReussite(apres)),
+      },
+    });
   const tenues = armes.map((id) => ({ id, m: maniement(c, id) }));
   const attaques = tenues.map(({ id, m }) => ecart(`${articleDuCatalogue(id).label} · ${m.test}`, true, m.attaque, maniement(copie, id).attaque));
   const achetee = achat.genre === 'competence' && !tenues.some(({ m }) => m.designe.skill?.id === achat.ref.id && memeSpecialisation(m.designe.skill.spec, achat.ref.spec)) ? [achat.ref] : [];
