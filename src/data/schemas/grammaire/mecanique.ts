@@ -2514,7 +2514,7 @@ function construire<R extends Regimes>(regimes: R) {
     }), { crewTarget: { label: "cible d’équipage" }, test: { label: "Test" }, ops: { label: "opérations" } }), 'construire', 'shipCrewHit');
 
   /** MDG 13 l.718 */
-  const reparationDeVoile = nommerChamps(z.strictObject({
+  const reparationDeVoile = marquerProduit(nommerChamps(z.strictObject({
     testType: ref('crewTestType'),
     difficulty: difficultySchema,
     dr: z.number().int().positive(),
@@ -2524,7 +2524,7 @@ function construire<R extends Regimes>(regimes: R) {
     difficulty: { label: 'Difficulté' },
     dr: { label: 'DR requis' },
     facteur: { label: 'Part de la vitesse normale' },
-  });
+  }), 'construire', 'reparationDeVoile');
 
   /** `ShipCritEntry` (`src/data/shipCriticals.ts`) — entrée d100 de Critique de coque, partagée par
    *  `ship-criticals` (navale) et `river-criticals` (fluviale). */
