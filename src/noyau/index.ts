@@ -367,7 +367,9 @@ export { effetDuGeste, reglagesDesElements, type Reglage, type ValeurDuReglage }
 export { declarationDuReglageNomme, REGLAGE_DE_L_AXE, VERBE_DE_REGLAGE } from './reglagesDuJet';
 export { VERBE_DE_CHOIX, declarationDuChoixNomme, type AxeDuChoix, type FenetreAChoix } from './choixDesFenetres';
 export { reglagesDesChoix, type CoutDeLaValeur } from './choixDeFenetre';
-export { avecSigne } from '../engine/types';
+export { avecSigne, CHAR_LABELS } from '../engine/types';
+export { formatDice } from '../engine/dice';
+export { charAbr } from '../data';
 export { MANIEMENTS, ROLES_D_ANIMATION, maniementDeLaForme, type RoleDAnimation } from './animation';
 export type { VerrouDesMots } from './fabriquesDuNoyau';
 export type { Maniement } from '../data/schemas/grammaire/valeurs';
