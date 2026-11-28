@@ -7,6 +7,7 @@
  * `presetDeComposition` rend son entrée JSON, l'enveloppe d'un preset reprise, et les fautes de son schéma.
  */
 import { z } from 'zod';
+import type { TrappingData } from '../../data';
 import type { HitLocation } from '../../engine/types';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import { entityAppearanceSchema, type Couleurs, type FormesDeTete } from '../../data/schemas/grammaire/valeurs';
@@ -177,6 +178,8 @@ export interface ObjetPorte {
   teinte?: string;
 }
 
+const rangementDuTrapping = (objet: TrappingData | undefined): string | undefined => objet?.rangement?.id;
+
 /** Ce que porte `objet`, à sa teinte : ses pièces (`piecesDeLObjet`), chacune sous sa variante de `variantes`, sinon
  *  son premier candidat, avec sa racine s'il en est une variante, à sa prise s'il est tenu, sinon à son `rangement`, à
  *  défaut celui de son trapping (D1) ; sans candidat ou sans point, sa ligne de rapport. */
@@ -184,7 +187,7 @@ function porteesDeLObjet({ nom, trappingId, candidats, prise, rangement, locs, t
   const habille = trappingId === undefined ? undefined : { type: 'trapping' as const, id: trappingId };
   const habits = piecesDeLObjet(trappingId, locs, cat);
   if (habits.length) return { portees: portees(habits, variantes, habille && par(habille, cat), teinte, cat) };
-  const point = prise ?? rangement ?? entreeDe('trappings', trappingId, cat)?.rangement?.id;
+  const point = prise ?? rangement ?? rangementDuTrapping(entreeDe('trappings', trappingId, cat));
   const [apparence] = candidats;
   if (apparence === undefined || point === undefined) return { rapport: t(apparence === undefined ? 'compo.objetSansApparence' : 'compo.objetSansPoint', { objet: nom }) };
   const racine = racineDesCandidats(candidats)!;
@@ -242,10 +245,13 @@ export const emplacementsDeRangement = (apparence: string, cat: Catalogue = cata
   ...new Set([
     ...collectionDuCatalogue('trappings', cat)
       .filter((t) => dansLaSousListe(INSTANCIABLE_PAR_ID, t))
-      .flatMap((t) => (t.shape?.id === apparence && t.rangement ? [t.rangement.id] : [])),
+      .flatMap((t) => {
+        const rangement = t.shape?.id === apparence ? rangementDuTrapping(t) : undefined;
+        return rangement === undefined ? [] : [rangement];
+      }),
     ...collectionDuCatalogue('presetsDePersonnage', cat).flatMap((p) =>
       (p.objets ?? []).flatMap((id) => {
-        const ou = p.rangementsObjets?.[id]?.id ?? entreeDe('trappings', id, cat)?.rangement?.id;
+        const ou = p.rangementsObjets?.[id]?.id ?? rangementDuTrapping(entreeDe('trappings', id, cat));
         return ou !== undefined && candidatsDeLObjet(p, id, cat)[0] === apparence ? [ou] : [];
       }),
     ),

@@ -96,7 +96,6 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import {
   ensembleDe,
   piecesDeLObjet as piecesDeLObjetSousLeCatalogue,
-  varianteDePiece,
 } from './schemas/catalogue/garde-robe';
 import {
   CATEGORIES_A_POOL_DES_TABLES_TIREES,
@@ -986,9 +985,6 @@ export type StarData = RangeeDe<typeof signesAstrologiques>;
 export type LocationData = EntreeDe<typeof locationsDef>;
 /** Ouvrage WFRP4 référencé (bibliographie). `desc` = présentation en texte/Markdown (règle 5). */
 export type BookData = EntreeDe<typeof booksDef>;
-/** Apparence de base d'une espèce (Humain, Ogre, Skaven…) — éditable dans le Compendium. PAR
- *  RÉFÉRENCE : id de gabarit (`gabarits.json`). */
-export type RaceAppearanceData = EntreeDe<typeof raceAppearanceDef>;
 /** Une espèce du plan de bestiaire (`planDeBestiaire.json`, #2993) : la base humanoïde à sa race de rendu, un corps
  *  de générateur, ou omise et son motif ; l'échelle d'art de qui porte un corps. */
 type PlanDEspece = EntreeDe<typeof planDeBestiaireDef>;
@@ -1537,11 +1533,8 @@ export const raceAppearance = datasetDe<typeof raceAppearanceDef>(raceAppearance
 /** Le plan de bestiaire (`planDeBestiaire.json`, #2993) : lu par la composition d'un combattant
  *  (`noyau/apparence/combattant.ts`) et par `scripts/personnage-3d/base/`. */
 export const planDeBestiaire: PlanDEspece[] = datasetDe<typeof planDeBestiaireDef>(planDeBestiaireJson);
-export const findPlanDEspeceById = indexParId('planDeBestiaire', planDeBestiaire);
-export type { GabaritId } from './schemas/defs/gabarits';
 /** Carrures (`gabarits.json`, #2972), résolues par `src/noyau/apparence/gabarit.ts`. */
 export const gabarits = datasetDe<typeof gabaritsDef>(gabaritsJson);
-export const findGabaritById = indexParId('gabarits', gabarits);
 /** Garde-robe des éléments 3D (`garde-robe.json`, #3114, #3113, #3111, #3116) : têtes, coiffures, tenues, emplacements, pièces, ensembles, emblèmes, variantes. */
 export const gardeRobe = datasetDe<typeof gardeRobeDef>(gardeRobeJson);
 /** Une ligne de la garde-robe. */
@@ -1554,23 +1547,15 @@ const parNature = <K extends LigneDeGardeRobe['kind']>(kind: K) => {
   return (id: string | null | undefined) => idx(id) as LigneDeGardeRobe<K> | undefined;
 };
 export const findPieceById = parNature('piece');
-export const findEmblemeById = parNature('embleme');
 export const findTeteById = parNature('tete');
 export const findCoiffureById = parNature('coiffure');
-/** `varianteDePiece` du catalogue sur `catalogueDuProcessus()` (#5070, fossile 3). */
-export const findVarianteById = (id: string | null | undefined): LigneDeGardeRobe<'variante'> | undefined => varianteDePiece(id, catalogueDuProcessus());
 /** `ensembleDe` du catalogue sur `catalogueDuProcessus()` (#5070, fossile 3). */
 export const findEnsembleParHabille = (habille: HabilleDEnsemble): LigneDeGardeRobe<'ensemble'> | undefined => ensembleDe(habille, catalogueDuProcessus());
 /** `piecesDeLObjet` du catalogue sur `catalogueDuProcessus()` (#5070, fossile 3). */
 export const piecesDeLObjet = (trappingId: string | undefined, locs?: readonly HitLocation[]): readonly PieceId[] =>
   piecesDeLObjetSousLeCatalogue(trappingId, locs, catalogueDuProcessus());
-/** La tenue de la garde-robe dont `carriere` est une des `carrieres` (#3456), `undefined` sinon. */
-export const findTenueDeCarriere = (carriere: string | null | undefined): LigneDeGardeRobe<'tenue'> | undefined =>
-  gardeRobe.find((e): e is LigneDeGardeRobe<'tenue'> => e.kind === 'tenue' && carriere != null && (e.carrieres ?? []).some((c) => c === carriere));
 /** Presets de personnage entier (`presets-de-personnage.json`, #3086). */
 export const presetsDePersonnage = datasetDe<typeof presetsDePersonnageDef>(presetsDePersonnageJson);
-/** Un preset de personnage entier, au type de son schéma (`schemas/defs/presets-de-personnage.ts`). */
-export type PresetDePersonnage = EntreeDe<typeof presetsDePersonnageDef>;
 export const findPresetDePersonnageById = indexParId('presetsDePersonnage', presetsDePersonnage);
 export const locations = datasetDe<typeof locationsDef>(locationsJson);
 const lieuParId = indexParId('locations', locations);
