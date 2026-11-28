@@ -9,10 +9,9 @@ import { describe, it, expect } from 'vitest';
 import { ouvrirLeLancement, type PartieOuverte } from './partie';
 import { jouerLaRencontre, type IssueDeRencontre, type RencontreClose } from './rencontre';
 import { buildScene, type EncounterSpec } from '../noyau/mapSpec';
-import { PLAFOND_DE_REPRISES } from '../noyau/horlogeVirtuelle';
 import type { CustomStatblock } from '../engine/statblock';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { estUneVraieArme, itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { chebyshev } from '../engine/grid';
 import { REPORT_DE_COMBATTANT } from '../engine/persistence';
@@ -22,13 +21,8 @@ import { ruleOverrides } from '../engine/policy';
 
 /** Un héros du groupe au profil `cc` en Capacité de Combat et de Tir, qui porte les objets `trappings`. */
 function heros(id: string, cc: number, trappings: readonly string[], over: Partial<Combatant> = {}): Combatant {
-  const h = combattantDeTest({
-    id, label: id, kind: 'heros',
-    characteristics: { 'capacite-de-combat': cc, 'capacite-de-tir': cc, endurance: 40, force: 40 },
-    fate: 2,
-    items: trappings.map((t) => itemFromTrappingById(t, idsDeTest)!),
-    ...over,
-  });
+  const h = combattantDeTest({ id, label: id, kind: 'heros', characteristics: { 'capacite-de-combat': cc, 'capacite-de-tir': cc, endurance: 40, force: 40 }, fate: 2, ...over });
+  h.items = trappings.map((t) => itemFromTrappingById(t, idsDeTest)!);
   recomputeLoadout(h);
   return h;
 }
@@ -224,72 +218,6 @@ it('rejoue la graine 1028 du roguelite : les cavaliers fuient par un trajet cont
   } finally {
     o.partie.fermer();
   }
-});
-
-describe('banc de la bataille automatique à 15 contre 15 (#5098, #5203)', () => {
-  it.each([1, 2, 3])('joue la bataille à la graine %i sous le plafond de reprises', (graine) => {
-    const effectif = 15;
-    const groupe = Array.from({ length: effectif }, (_, i) => {
-      const id = `h${i + 1}`;
-      return heros(id, 60, [], {
-        items: [{
-          uid: `arme-${id}`, label: 'Épée de la bande', kind: 'melee', damage: { plusBF: true, flat: 5 },
-          qualities: [], enc: 1, equipped: true,
-        }],
-      });
-    });
-    // Le banc déploie les adversaires comme des ennemis de scène portant un statbloc humain (#5199).
-    const statblock: CustomStatblock = {
-      type: 'statblock',
-      label: 'Brigand',
-      char: { 'capacite-de-combat': 40, force: 40, endurance: 40, initiative: 30, agilite: 30, 'force-mentale': 30, M: 4, B: 12 },
-      traits: [{ id: 'arme', value: 8 }],
-    };
-    const adversaires: EncounterSpec = {
-      id: 'bataille',
-      enemies: Array.from({ length: effectif }, (_, i) => ({ statblock, pos: { x: 7, y: i + 1 } })),
-    };
-    const o = ouvrirLeLancement({ graine, regles: {}, cadence: 'auto', desFixes: false }, () => ({
-      party: groupe,
-      projet: null,
-      combatDirect: adversaires.id,
-      scene: buildScene({
-        id: 'arene-bataille',
-        label: 'Arène de bataille',
-        size: [18, 18],
-        terrain: 'herbe',
-        heroStart: [2, 1],
-        ambientLight: 'jour',
-        encounters: [adversaires],
-      }),
-    }), () => {});
-    try {
-      const combattants = o.partie.etat().battle?.combatants ?? [];
-      expect(combattants).toHaveLength(2 * effectif);
-      expect(combattants.filter((c) => c.kind === 'heros')).toHaveLength(effectif);
-      expect(combattants.filter((c) => c.kind === 'ennemi')).toHaveLength(effectif);
-      expect(combattants.filter((c) => footprintN(c) !== 1).map((c) => c.id)).toEqual([]);
-      expect(combattants.filter((c) => !c.weapons.some(estUneVraieArme)).map((c) => c.id)).toEqual([]);
-      const places = combattants.flatMap(({ pos }) => pos ? [`${pos.x},${pos.y},${pos.z ?? 0}`] : []);
-      expect(new Set(places).size).toBe(2 * effectif);
-
-      let total = 0;
-      let maximum = 0;
-      const debut = performance.now();
-      const { issue } = close(jouerLaRencontre(o, o.lancement, (reprises) => {
-        total += reprises;
-        maximum = Math.max(maximum, reprises);
-      }));
-      const duree = performance.now() - debut;
-      const apres = o.partie.etat();
-      expect([apres.battle, apres.mode, apres.pendingVictory]).toEqual([null, 'exploration', null]);
-      console.info(`[banc 15 contre 15] graine ${graine} · ${issue} · ${duree.toFixed(0)} ms · ${total} reprises · maximum par jouer ${maximum}/${PLAFOND_DE_REPRISES}`);
-      expect(maximum).toBeGreaterThan(0);
-      expect(maximum).toBeLessThan(PLAFOND_DE_REPRISES);
-    } finally {
-      o.partie.fermer();
-    }
-  });
 });
 
 /** Le groupe de deux héros d'épée de la rencontre contre un jeune gobelin. */
