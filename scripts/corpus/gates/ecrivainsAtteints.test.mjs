@@ -74,6 +74,9 @@ const ATTENDU = {
     'scripts/test/node-tests.mjs',
     'scripts/docs/lib/fraicheur-docs.mjs',
     'scripts/guards/budget-contexte.test.mjs',
+    // #5198 : instanceDeDepot et evenement.json sous deux dossiers d'os.tmpdir(), retirés par t.after.
+    // Sonde strace sous TMPDIR isolé, vide à la sortie, avec git status --porcelain identique avant et après.
+    'scripts/guards/ouvertures-des-projets.test.mjs',
     'scripts/docs/lib/enregistreur-lectures.mjs',
     'scripts/guards/contrat-typescript.test.mjs',
     'scripts/guards/lib/lint-parite.test.mjs',
