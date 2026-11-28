@@ -622,10 +622,15 @@ export function jetDeLaRangee(p: BatchParticipant): JetDeTest {
  * `lireDeEtape`. En mode `'test'` la cible passe par `rollTest` (qui l'écrête aux bornes de
  * `TestPolicy`) ; en mode `'seuil'` le dé est NU et la cible intacte.
  */
+export function modificateurDeDRDeCascade(porteur: { meta?: CascadeStepMeta }): number {
+  const mod = porteur.meta?.modificateurDR;
+  return typeof mod === 'number' ? mod : 0;
+}
+
 export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
   if (st.evaluation === 'seuil') return lireDeEtape(d100(rng), st.target, st.evaluation);
   const t = rollTest(jetDeLEtape(st), st.target, 'intermediaire', rng);
-  return { roll: t.roll, target: st.target, sl: t.sl, success: t.success };
+  return { roll: t.roll, target: st.target, sl: t.sl + modificateurDeDRDeCascade(st), success: t.success };
 }
 
 /** Jet d'UN participant batch — GÉNÉRIQUE : d100 contre sa cible EFFECTIVE (`target`, difficulté déjà
@@ -644,7 +649,11 @@ export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: Op
  *  réussite. PUR. */
 export function evaluerRangeeBatch(p: BatchParticipant, t: TestResult, opposed?: OpposedRowFreeze): CascadeRoll {
   if (opposed) return opposedCascadeRoll(t, opposed, p.target, p.base);
-  return { roll: t.roll, target: t.target, sl: t.sl + (t.success ? (p.bonusSlOnSuccess ?? 0) : 0), success: t.success };
+  return {
+    roll: t.roll, target: t.target,
+    sl: t.sl + modificateurDeDRDeCascade(p) + (t.success ? (p.bonusSlOnSuccess ?? 0) : 0),
+    success: t.success,
+  };
 }
 
 /** Résilience « Je ne faillirai pas ! » (LDB 17 l.68) pour UN participant batch : DR MAXIMAL policy-aware
@@ -652,7 +661,7 @@ export function evaluerRangeeBatch(p: BatchParticipant, t: TestResult, opposed?:
 export function forceBatchParticipant(p: BatchParticipant): CascadeRoll {
   const die = bestForcedRoll(p.target);
   const t = forcedTR(jetDeLaRangee(p), die, p.target, evaluateTest(die, p.target).sl + (p.bonusSlOnSuccess ?? 0));
-  return { roll: die, target: p.target, sl: t.sl, success: true };
+  return { roll: die, target: p.target, sl: t.sl + modificateurDeDRDeCascade(p), success: true };
 }
 
 /** Agrège les jets d'une étape À PARTICIPANTS PRÊTE en un `CascadeRoll` scalaire — GÉNÉRIQUE (aucun

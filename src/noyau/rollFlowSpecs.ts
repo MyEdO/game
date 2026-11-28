@@ -174,6 +174,7 @@ import { d100 } from '../engine/dice';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import { runFromTest, fallFromTest } from '../engine/movement';
 import { rollCrewRole, forceCrewRole } from './shipManeuver';
+import { drDuCritiqueDeNavire } from '../engine/shipCritical';
 import {
   deDEtape,
   maladresseCourante,
@@ -186,6 +187,7 @@ import {
   rollBatchParticipant,
   forceBatchParticipant,
   evaluerRangeeBatch,
+  modificateurDeDRDeCascade,
   opposedCascadeRoll,
   stepOpposedFreeze,
   lireDeEtape,
@@ -455,7 +457,8 @@ const remplacerLEtape = (p: PendingCascade, etapes: CascadeStep[]): PendingCasca
 function evaluerEtape(st: CascadeStep, target: number, tr: TestResult): CascadeRoll {
   if (st.evaluation === 'seuil') return lireDeEtape(tr.roll, target, st.evaluation);
   const opp = stepOpposedFreeze(st);
-  return opp ? opposedCascadeRoll(tr, opp, target, st.base) : { roll: tr.roll, target, sl: tr.sl, success: tr.success };
+  const sl = tr.sl + modificateurDeDRDeCascade(st);
+  return opp ? opposedCascadeRoll({ ...tr, sl }, opp, target, st.base) : { roll: tr.roll, target, sl, success: tr.success };
 }
 
 /** Le Test qu'une inversion vise sur une étape de cascade : la Compétence que la rangée teste (`teste`) et le contexte
@@ -544,21 +547,31 @@ export function creerVerbesDeJet(get: Get, set: Set, clotures: CloturesDuJet): V
 /** Spec PARTAGÉE des Tests d'équipage MULTI (MDG 14) : un jet PAR RÔLE tenu (`rollCrewRole`), Résilience
  *  = DR max du contributeur (`forceCrewRole`), Chance « +1 DR » sur SON jet. Consommée par les flux jumeaux
  *  (manœuvre / bordée) — la spec n'est écrite qu'UNE fois. */
-function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { participants: ShipManeuverParticipant[] }>(
+function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { shipId: string; participants: ShipManeuverParticipant[] }>(
   key: 'pendingShipManeuver' | 'pendingShipBattery',
 ): import('./rollFlowFactory').RollFlowSpec<P, ShipManeuverParticipant> {
+  const die = roll3Die<ShipManeuverParticipant, P>((_s, r, actor) => testeDuRole(r, actor));
+  const critiquesDuNavire = (s: Jeu, p: P) => inBattleId(s.battle, p.shipId)?.critEntriesSuffered;
   return {
     key,
     multi: { slots: (p) => p.participants, idOf: (r) => r.id, replace: (p, parts) => ({ ...p, participants: parts }) },
     rolled: (r) => !!r.result,
-    die: roll3Die<ShipManeuverParticipant, P>((_s, r, actor) => testeDuRole(r, actor)),
+    die: {
+      ...die,
+      write: (s, r, actor, get, tr, p) => {
+        const sujet = testeDuRole(r, actor);
+        const dr = sujet && 'skill' in sujet && sujet.skill ? drDuCritiqueDeNavire(critiquesDuNavire(s, p), sujet.skill.id) : 0;
+        return die.write(s, r, actor, get, { ...tr, sl: tr.sl + dr }, p);
+      },
+    },
     actor: (s, r) => actorIn(s, r.id),
     clotures: { annuler: 'toujours' },
     caps: { forcer: true },
-    resolve: (_s, r, actor, _get, forced) => {
-      if (!actor || refusSansJet(r) != null) return null; // LDB 09 l.30 ; #2588 Q1
-      if (!forced) return rollCrewRole(actor, r.roleId, r.navigation, battleRng(), r.cumul, r.sense);
-      const rr = forceCrewRole(actor, r.roleId, r.navigation, r.cumul, r.sense);
+    resolve: (s, r, actor, _get, forced, p) => {
+      if (!actor || !p || refusSansJet(r) != null) return null; // LDB 09 l.30 ; #2588 Q1
+      const critiques = critiquesDuNavire(s, p);
+      if (!forced) return rollCrewRole(actor, r.roleId, r.navigation, battleRng(), r.cumul, r.sense, critiques);
+      const rr = forceCrewRole(actor, r.roleId, r.navigation, r.cumul, r.sense, critiques);
       return rr ? { result: rr } : null;
     },
     outcome: (r) => cleanRollOutcome(r.result), // d100 propre réussi (LDB 12 l.25-28)
@@ -1578,14 +1591,13 @@ export const FLOWS = paresseux({
     },
     resolve: (_s, st, _actor, _get, forced) => {
       if (st.target == null) return null; // étape sans jet → rien à lancer
-      const opp = stepOpposedFreeze(st); // Test OPPOSÉ figé (Assommante) → l'issue vient de resolveOpposed.
       if (forced?.sl != null) {
         // Résistance (Menace), LDB 10 l.1016-1020 : auto-succès du Test de l'étape (Contraction,
         // Exposition à la Corruption, Venin…) — DR IMPOSÉ = Bonus d'Endurance (pas de choix du dé). Un dé lu en
         // seuil n'est pas un Test : rien n'y est jeté.
         if (st.evaluation === 'seuil') return { result: { roll: 1, target: st.target, sl: forced.sl, success: true } };
         const r = forcedTR(jetDeLEtape(st), 1, st.target, forced.sl);
-        return { result: { roll: r.roll, target: st.target, sl: r.sl, success: r.success } };
+        return { result: { roll: r.roll, target: st.target, sl: r.sl + modificateurDeDRDeCascade(st), success: r.success } };
       }
       if (forced) {
         // Résilience « Je ne faillirai pas ! » (LDB 17 l.68) : « au lieu de lancer les dés, vous
@@ -1600,15 +1612,14 @@ export const FLOWS = paresseux({
         if (st.evaluation === 'seuil') return { result: { roll: 1, target: st.target, sl: 0, success: true } };
         const die = bestForcedRoll(st.target);
         const f = forcedTR(jetDeLEtape(st), die, st.target, evaluateTest(die, st.target).sl);
-        return { result: { roll: f.roll, target: st.target, sl: f.sl, success: f.success } };
+        return { result: { roll: f.roll, target: st.target, sl: f.sl + modificateurDeDRDeCascade(st), success: f.success } };
       }
       if (st.evaluation === 'seuil') return { result: roulerDeEtape(st, battleRng()) };
       const t = rollTest(jetDeLEtape(st), st.target, 'intermediaire', battleRng());
       // Test OPPOSÉ : l'issue success/sl du défenseur vient de `resolveOpposed(jetDéfenseur, aT figé)`
       // (l'attaquant garde son jet — calque `recover`/`disengage`), PAS de `roll ≤ target`. Le défenseur
       // RÉSISTE si l'attaquant ne l'emporte PAS (défenseur OU égalité). Simple sinon (réussite ≤ cible).
-      if (opp) return { result: opposedCascadeRoll(t, opp, st.target, st.base) };
-      return { result: { roll: t.roll, target: st.target, sl: t.sl, success: t.success } };
+      return { result: evaluerEtape(st, st.target, t) };
     },
     outcome: (st) => testOutcome(st.result),
     // Inversion (LDB 12 l.42) sur une étape-Test : la Compétence et le contexte de l'étape. Un dé lu en
@@ -2135,7 +2146,7 @@ export const FLOWS = paresseux({
       // aucune ré-opposition — calque de l'étape MONO) ; les autres rangées de la bande sont intactes.
       if (forced?.sl != null) {
         const f = forcedTR(jetDeLaRangee(r), 1, r.target, forced.sl);
-        return { result: { roll: f.roll, target: r.target, sl: f.sl, success: f.success } };
+        return { result: { roll: f.roll, target: r.target, sl: f.sl + modificateurDeDRDeCascade(r), success: f.success } };
       }
       // Résilience : le défenseur d'une opposition RÉSISTE (binaire, `forceBatchParticipant` rend
       // `success:true`) — l'attaquant figé ne l'emporte plus, comme sur l'étape MONO.

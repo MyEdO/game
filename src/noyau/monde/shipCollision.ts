@@ -14,14 +14,17 @@ import { applyOps } from '../../engine/ops';
 import { type RNG } from '../../engine/dice';
 import { nomDe } from '../../engine/nom';
 import { t } from '../../i18n';
-import { propulsionDuNavire, type MilieuDeNavigation } from '../../engine/shipBuild';
+import type { MilieuDeNavigation } from '../../engine/shipBuild';
+import { avarieDeVoile, propulsionAvarieeDuNavire } from '../../engine/shipCritical';
 import { garanti } from '../../lib/garanti';
 
 /** Mappe une coque-`Combatant` en `CollisionShip` (vue Dégâts) : IC = `collisionIndex` (Bonus d'Endurance +
  *  Bonus de Blessures) ; M = `propulsionDuNavire` dans le `milieu` du flux ; Bélier lu dans
  *  les Traits du TYPE + Améliorations d'INSTANCE (`belierRam`). PUR. */
 function toCollisionShip(hull: Combatant, milieu: MilieuDeNavigation): CollisionShip {
-  const m = garanti(propulsionDuNavire(hull.creatureId, hull.upgrades, milieu), hull.creatureId, 'propulsion du navire').m;
+  const propulsion = garanti(propulsionAvarieeDuNavire(hull.creatureId, hull.upgrades, milieu, hull.critEntriesSuffered), hull.creatureId, 'propulsion du navire');
+  const avarie = propulsion.mode === 'voile' ? avarieDeVoile(hull.critEntriesSuffered) : undefined;
+  const m = avarie ? Math.max(0, propulsion.m + avarie.mMod) * avarie.facteur : propulsion.m;
   return { ic: collisionIndex(hull), m, belier: belierRam(hullNavalTraits(hull)) };
 }
 

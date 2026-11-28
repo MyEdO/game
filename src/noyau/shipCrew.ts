@@ -38,7 +38,7 @@ import type { PairedSense } from '../engine/ops';
 import { crewRoles, dataLabel, findCrewRoleById, findCrewTestTypeById, findTrappingById, findVehicleById, findSeaShantyById } from '../data';
 import { estNavire, milieuDeLaCoque, profilNavalDe } from '../engine/coque';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
-import { exposedCrew } from '../engine/shipCritical';
+import { exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { partyBest, peutTenter, testValue } from '../engine/skills';
 import { maxBy } from '../engine/pick';
@@ -51,7 +51,6 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { equipageApte, ecrireActeur, inBattleId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
-import { propulsionDuNavire } from '../engine/shipBuild';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { estCompetenceDePropulsion } from '../engine/propulsion';
 import { choisirLaMunition } from '../engine/items';
@@ -142,7 +141,7 @@ export function equipageImplique(party: readonly Combatant[], manieurs: readonly
  *  MSRC 07 l.11–17 ; MDG 13 l.18–19. */
 export function navigationDuNavire(get: Get, ship: Combatant): RefDesignee {
   const milieu = milieuDeLaCoque(ship, get().travelPlan);
-  return garanti(propulsionDuNavire(ship.creatureId, ship.upgrades, milieu), ship.creatureId, 'propulsion du navire').competence;
+  return garanti(propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, milieu, ship.critEntriesSuffered), ship.creatureId, 'propulsion du navire').competence;
 }
 
 export function shipCrewAssignments(ship: Combatant, combatants: Combatant[], testTypeId: string, navigation: RefDesignee): CrewAssignment[] {

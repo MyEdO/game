@@ -21,7 +21,7 @@ import { testValue, partyBest, peutTenter, refusNePeutTenter, refusPersonneNePeu
 import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNavigation';
 import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
-import { exposedCrew } from '../engine/shipCritical';
+import { avarieDeVoile, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { crewRoleValue, crewRoleTestMods, crewTalentDR, moraleBand, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
 import { placementPenalty, translaterFormation } from './monde/shipPostes';
 import { inBattleId } from './monde/combatants';
@@ -32,7 +32,7 @@ import { t } from '../i18n';
 import { refuserGeste } from './refusVisible';
 import { findCrewRoleById, type CrewRoleData } from '../data';
 import { profilNavalDe, estNavire, milieuDeLaCoque } from '../engine/coque';
-import { propulsionDuNavire, type MilieuDeNavigation } from '../engine/shipBuild';
+import type { MilieuDeNavigation } from '../engine/shipBuild';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { RNG } from '../engine/dice';
 import type { Combatant, Difficulty } from '../engine/types';
@@ -54,14 +54,14 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pe
  *  rôle est inconnu. La valeur suit `crewRoleValue` (meilleure compétence du rôle pour ce marin) ; sur un jet
  *  RÉUSSI s'ajoute le +DR de Talent en contexte Test d'équipage (`crewTalentDR` — Commandant émérite, MDG 09 l.54).
  *  `sense` (optionnel) : sens narratif du Test précis (Vigie du phare, MDG 13 l.337) — transmis à `crewRoleValue`. */
-export function rollCrewRole(crew: Combatant, roleId: string, navigation: RefDesignee, rng: RNG, cumul = false, sense?: PairedSense): { result: CrewRoleRoll; refus?: PlayerText } | null {
+export function rollCrewRole(crew: Combatant, roleId: string, navigation: RefDesignee, rng: RNG, cumul = false, sense?: PairedSense, critiques?: readonly string[]): { result: CrewRoleRoll; refus?: PlayerText } | null {
   const role = findCrewRoleById(roleId);
   if (!role) return null;
   const rv = crewRoleValue(crew, role, navigation, sense);
   if (rv.refus != null) return ligneSansJet(rv.refus);
   const surCible = crewRoleTestMods(crew, role, navigation, sense).reduce((s, m) => s + m.value, 0);
   const t = rollTest({ porteur: crew.id, teste: { skill: rv.used } }, rv.value, difficulteDuRole(cumul), rng, surCible);
-  return { result: { roll: t.roll, target: t.target, sl: t.sl + (t.success ? crewTalentDR(crew, role, navigation) : 0) } };
+  return { result: { roll: t.roll, target: t.target, sl: t.sl + drDuCritiqueDeNavire(critiques, rv.used.id) + (t.success ? crewTalentDR(crew, role, navigation) : 0) } };
 }
 
 /** Difficulté du Test d'un rôle ; `cumul` : marin engagé dans un autre Test d'équipage ce Round — MDG 14 l.53. */
@@ -74,7 +74,7 @@ function ligneDuRoleTentable(crew: Combatant, role: CrewRoleData, valeur: number
 }
 
 /** Résilience « Je ne faillirai pas ! » pour UN contributeur (PJ) : DR MAXIMAL à son rôle (LDB 17 l.68). PUR. */
-export function forceCrewRole(crew: Combatant, roleId: string, navigation: RefDesignee, cumul = false, sense?: PairedSense): Exclude<CrewRoleRoll, EchecSansJet> | null {
+export function forceCrewRole(crew: Combatant, roleId: string, navigation: RefDesignee, cumul = false, sense?: PairedSense, critiques?: readonly string[]): Exclude<CrewRoleRoll, EchecSansJet> | null {
   const role = findCrewRoleById(roleId);
   if (!role) return null;
   const rv = crewRoleValue(crew, role, navigation, sense);
@@ -89,7 +89,7 @@ export function forceCrewRole(crew: Combatant, roleId: string, navigation: RefDe
   // voies d'un même Test — roulé et forcé par Résilience — ne peuvent pas jetter sur deux cibles.
   const target = ligneDuRoleTentable(crew, role, rv.value, navigation, cumul, sense).target;
   const die = bestForcedRoll(target);
-  const t = forcedTR({ porteur: crew.id, teste: { skill: rv.used } }, die, target, evaluateTest(die, target).sl + crewTalentDR(crew, role, navigation));
+  const t = forcedTR({ porteur: crew.id, teste: { skill: rv.used } }, die, target, evaluateTest(die, target).sl + crewTalentDR(crew, role, navigation) + drDuCritiqueDeNavire(critiques, rv.used.id));
   return { roll: die, target, sl: t.sl };
 }
 
@@ -122,8 +122,8 @@ export function maneuverCrewTotal(
 /** `ManeuverResult` d'un Test d'ÉQUIPAGE : le total d'équipage tient lieu de DR de Navigation ; `success` =
  *  `crewTestSuccess` du DR final, Man compris (MDG 14 l.13, l.76). Le déplacement suit la Progression. PUR. */
 export function deriveManeuverFromCrew(ship: Combatant, crewTotal: number, milieu: MilieuDeNavigation): ManeuverResult {
-  const { baseM, manoeuvre, extraDR } = shipManeuverParams(ship, milieu);
-  const out = resolveShipManeuver(crewTotal, baseM, manoeuvre, extraDR);
+  const params = shipManeuverParams(ship, milieu);
+  const out = progressionDeLaManoeuvre(params, crewTotal);
   return { ...out, success: crewTestSuccess(out.dr), navDR: crewTotal, advanced: 0 };
 }
 
@@ -161,6 +161,8 @@ export interface ManeuverResult extends ShipManeuverOutcome {
  *  ci-dessous pour le barreur SOLO (`deriveManeuver`, hors Test d'équipage) — jamais les deux à la fois. */
 export interface ManeuverParams {
   baseM: number;
+  propulsionBloquee: boolean;
+  facteurDeVitesse: number;
   manoeuvre: number;
   extraDR: number;
   competence: RefDesignee;
@@ -172,7 +174,12 @@ function maneuverTestTypeDR(ship: Combatant): number {
 }
 export function shipManeuverParams(ship: Combatant, milieu: MilieuDeNavigation): ManeuverParams {
   const vd = profilNavalDe(ship);
-  const { m: baseM, competence } = garanti(propulsionDuNavire(ship.creatureId, ship.upgrades, milieu), ship.creatureId, 'propulsion du navire');
+  const avarie = avarieDeVoile(ship.critEntriesSuffered);
+  const { m: baseM, competence, mode } = garanti(
+    propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, milieu, ship.critEntriesSuffered),
+    ship.creatureId, 'propulsion du navire',
+  );
+  const voileAvariee = mode === 'voile' ? avarie : undefined;
   // Répartition des pièces (MDG 12 l.432-433) : un bord surchargé pénalise −1/−2 M, Man ET DR de Navigation
   // (trois colonnes RAW DISTINCTES → cumulées). Sans Contenance connue → aucune pénalité.
   const place = vd?.capacity
@@ -189,8 +196,15 @@ export function shipManeuverParams(ship: Combatant, milieu: MilieuDeNavigation):
   // autre modèle et n'en dépend pas — le 2× ne joue qu'ici, où le M du navire pilote la manœuvre tactique.
   const navalTraits = hullNavalTraits(ship);
   const mult = navalMoveMult(navalTraits);
+  const mouvement = Math.round(((baseM + navalMoveMod(navalTraits) + place.m + (overload?.mMod ?? 0)) * mult.num) / mult.den);
+  const facteurDeVitesse = voileAvariee?.facteurDeVitesse ?? 1;
+  const baseApresAvarie = voileAvariee && (voileAvariee.mMod !== 0 || voileAvariee.facteur !== 1)
+    ? Math.max(0, mouvement + voileAvariee.mMod) * (voileAvariee.facteur / facteurDeVitesse)
+    : mouvement;
   return {
-    baseM: Math.round(((baseM + navalMoveMod(navalTraits) + place.m + (overload?.mMod ?? 0)) * mult.num) / mult.den),
+    baseM: baseApresAvarie,
+    propulsionBloquee: voileAvariee?.bloque ?? false,
+    facteurDeVitesse,
     manoeuvre: (vd?.manoeuvre ?? 0) + place.man + (overload?.drDeManoeuvre ?? 0),
     // « Bouteur » (MSRC 12 l.66) → +20 au Test de Navigation pour diriger ; « Gréement de course » (l.137)
     // → −10. Converti en DR d'équipage (`navalNavTestDR`, ÷10) — injecté ICI UNE fois (deriveManeuver/FromCrew),
@@ -200,19 +214,25 @@ export function shipManeuverParams(ship: Combatant, milieu: MilieuDeNavigation):
   };
 }
 
+/** MDG 13 l.68-75, l.715-718 */
+function progressionDeLaManoeuvre(params: ManeuverParams, navDR: number, extraDR = params.extraDR): ShipManeuverOutcome {
+  const out = resolveShipManeuver(navDR, params.baseM, params.manoeuvre, extraDR);
+  return { ...out, movement: params.propulsionBloquee ? 0 : out.movement * params.facteurDeVitesse };
+}
+
 /** `ManeuverResult` du Test de Navigation d'un barreur SOLO (PUR, aucune mutation, aucun RNG) : `success`
  *  = `nav.success` (LDB 12 l.11) ; le Man entre au DR (MDG 13 l.119 ; MDG 12 l.50). */
 function deriveManeuver(params: ManeuverParams, ship: Combatant, nav: { sl: number; roll: number; target: number; success: boolean }, helmsman: PlayerText): ManeuverResult {
-  const { baseM, manoeuvre, extraDR } = params;
-  const out = resolveShipManeuver(nav.sl, baseM, manoeuvre, extraDR + maneuverTestTypeDR(ship)); // barreur SOLO, hors Test d'équipage
-  return { ...out, success: nav.success, navDR: nav.sl, roll: nav.roll, target: nav.target, helmsman, advanced: 0 };
+  const navDR = nav.sl + drDuCritiqueDeNavire(ship.critEntriesSuffered, params.competence.id);
+  const out = progressionDeLaManoeuvre(params, navDR, params.extraDR + maneuverTestTypeDR(ship));
+  return { ...out, success: nav.success, navDR, roll: nav.roll, target: nav.target, helmsman, advanced: 0 };
 }
 
 /** Barre que personne ne peut tenir : aucun Test, donc rien que Man ni les modificateurs du Test ne
  *  modifient (MDG 12 l.50, MDG 13 l.119). La Progression (MDG 13 l.68-75) se lit au DR d'`ECHEC_SANS_JET`.
  *  `helmsman` : le barreur IMPOSÉ qui ne peut pas tenter, nommé au journal. LDB 09 l.30 ; #2588 Q1. */
 function maneuverSansJet(params: ManeuverParams, refus: PlayerText, helmsman?: PlayerText): ManeuverResult {
-  const out = resolveShipManeuver(ECHEC_SANS_JET.sl, params.baseM, 0);
+  const out = progressionDeLaManoeuvre({ ...params, manoeuvre: 0 }, ECHEC_SANS_JET.sl, 0);
   return { ...out, success: ECHEC_SANS_JET.success, navDR: ECHEC_SANS_JET.sl, ...(helmsman != null ? { helmsman } : {}), refus, advanced: 0 };
 }
 

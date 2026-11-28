@@ -23,6 +23,7 @@
 - [Tir de batterie (la bordée)](#tir-de-batterie-la-bordée)
 - [Infliger des Dégâts aux navires](#infliger-des-dégâts-aux-navires)
 - [Critiques de navire (Éclats, Voie d'eau, En flammes)](#critiques-de-navire-éclats-voie-deau-en-flammes)
+- [Critiques de gréement et propulsion](#critiques-de-gréement-et-propulsion)
 - [Collision / éperonnage](#collision--éperonnage)
 - [Moral du navire](#moral-du-navire)
 
@@ -380,9 +381,42 @@ d'un personnage (`LDB 18 l.53`) ; ni MDG ni MSRC ne disent quel lancer elle pren
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombat-navalcritiques-de-navire-eclats-voie-d-eau-en-flammes)
 
-**État du code.** ✅ `applyHullCritical` (localisation, Équipage, Éclats, Voie d'eau, En flammes en GameOp, Critiques
-de Coque récursifs). ✅ (R1) **« tout coup à B=0 = Critique »** : `resolveVolley` critique sur `wounds.current ≤ 0`.
+**État du code.** `applyHullCritical` résout la localisation en combat. En voyage, `applyVesselCritical`
+reçoit celle de l’événement. Les deux appellent la résolution de rangée qui pose les États de coque,
+les Éclats et les coups à l’équipage. Le cumul d’inondation et l’écopage hors combat relèvent de #1595.
+✅ (R1) **« tout coup à B=0 = Critique »**. `resolveVolley` critique sur `wounds.current ≤ 0`.
 ✅ bordée : Critique (double 1d100 OU B=0) **gaté par le succès** du Test d'équipage (`crewTestSuccess`).
+
+---
+
+## Critiques de gréement et propulsion
+
+**Sources RAW.** `MDG 13 l.710-718` · `l.664-692` · `MDG 14 l.9-19`, `l.116-124` · `MDG 15 l.57-78`, `l.152-153`, `l.304-306` · `LDB 12 l.170-176`.
+
+| d10 | Critique | Mouvement à la voile | Tests de Voile |
+|---|---|---|---|
+| 2 | Voiles trouées | −1 M | −1 DR |
+| 3 | Vergue détachée | M divisé par deux | −1 DR |
+| 4 | Voiles déchirées | −2 M | −1 DR |
+| 7 | Voiles détruites | Aucune propulsion à la voile | |
+| 9 | Vergue brisée | Aucune propulsion à la voile | |
+| 10 | Mât brisé | Aucune propulsion à la voile. Une voile improvisée rétablit 25 % de la vitesse normale. | |
+
+Les conséquences immédiates et les réparations figurent dans les [tables de Critiques par Localisation](combat.md#tables-de-critiques-par-localisation-d10). Pour installer la voile improvisée, le Mât brisé demande un Test d’équipage étendu d’Entretien Difficile (−20) à 80 DR. Sa réparation totale se fait à terre (`MDG 13 l.718`). Les rôles de l’Entretien sont Capitaine, Chansonnier, Mousse (essentiel), Timonier et Navigateur (`MDG 14 l.116-124`). Le −2 DR pour une substitution de Métier vise les tests qui remplacent effectivement un Métier. En temps limité, l’Entretien étendu cumule les DR par Round (`MDG 13 l.692`, `LDB 12 l.174`).
+
+Le Test est commun à tous les mâts brisés du navire. Une seule voile improvisée rétablit le quart
+de sa vitesse normale. Les autres avaries bloquantes continuent de s’appliquer et les mâts se
+réparent complètement à terre. [Arbitrage utilisateur du 28 novembre 2026](https://github.com/MyEdO/game/issues/4111#issuecomment-7244859573)
+
+Pendant « Bateau endommagé », le navire subit un Coup Critique de localisation aléatoire (`MDG 15 l.152-153`). Appliquer les effets de la rangée (`MDG 13 l.664`). La procédure de voyage rapide dispense des dégâts d’Éclats et des coups à l’Équipage parce que les pertes de son tableau les couvrent déjà (`MDG 15 l.49-51`).
+
+**État du code.** Les rangées portent les effets de Mouvement et de DR. Le navire garde la clé de
+la rangée jusqu’à sa réparation. Les anciennes notes de sauvegarde restent affichées et réparables.
+En voyage comme en combat, le M et le DR de Voile se lisent sur les critiques actifs.
+
+[Progression d’un navire](deplacement.md#progression-dun-navire-mdg) · [Vitesse des longs voyages](deplacement.md#longs-voyages--résolution-et-vitesse-mdg) · [Entretien du navire](activites.md#entretien-du-navire)
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombat-navalcritiques-de-greement-et-propulsion)
 
 ---
 

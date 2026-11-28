@@ -1,5 +1,12 @@
 [
   {
+    "id": "4e/combat-naval#critiques-de-navire-eclats-voie-d-eau-en-flammes",
+    "type": "raw.manifest",
+    "label": "Critiques de navire (Éclats, Voie d'eau, En flammes)",
+    "ticket": "#1595",
+    "bloque": "Corr-E, MDG 13 l.672-676 : phase d'inondation et d'écopage en Rounds hors combat, après la pose de l'État."
+  },
+  {
     "id": "4e/combat#conversion-combat-poursuite",
     "type": "raw.manifest",
     "label": "Conversion Combat → Poursuite",

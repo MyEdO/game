@@ -153,6 +153,19 @@
         "max": 2,
         "id": "voiles-trouees",
         "label": "Voiles trouées",
+        "passive": [
+          {
+            "op": "moveMod",
+            "mod": -1
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "voile"
+            },
+            "bonus": -1
+          }
+        ],
         "note": "Les voiles du bateau sont criblées de trous ; le M de Voile du navire est réduit de 1 et les Tests de Voile subissent –1 DR. Réparation : Test étendu de Métier (Tailleur) Facile (+40) pour un total de 20 DR."
       },
       {
@@ -160,6 +173,20 @@
         "max": 3,
         "id": "vergue-detachee",
         "label": "Vergue détachée",
+        "passive": [
+          {
+            "op": "moveScale",
+            "num": 1,
+            "den": 2
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "voile"
+            },
+            "bonus": -1
+          }
+        ],
         "note": "L'une des vergues s'est détachée de son mât et pend mollement, retenue par les cordages. Le Mouvement du navire grâce à sa Voile est divisé par deux et les Tests de Voile subissent –1 DR. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de tomber. Réparation : Test étendu de Voile Accessible (+20) pour un total de 30 DR.",
         "crewHit": {
           "crewTarget": {
@@ -205,6 +232,19 @@
         "max": 4,
         "id": "voiles-dechirees",
         "label": "Voiles déchirées",
+        "passive": [
+          {
+            "op": "moveMod",
+            "mod": -2
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "voile"
+            },
+            "bonus": -1
+          }
+        ],
         "note": "Les voiles ont subi des déchirures importantes ; le M de Voile du bateau est réduit de 2 et les Tests de Voile subissent –1 DR. Réparation : Test étendu de Métier (Tailleur) Accessible (+20) pour un total de 30 DR."
       },
       {
@@ -265,6 +305,13 @@
         "max": 7,
         "id": "voiles-detruites",
         "label": "Voiles détruites",
+        "passive": [
+          {
+            "op": "moveScale",
+            "num": 0,
+            "den": 1
+          }
+        ],
         "note": "Les voiles sont en lambeaux. Le vaisseau ne peut plus se déplacer en étant propulsé par ses voiles. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de tomber. Réparation : Test étendu de Métier (Tailleur) Complexe (–10) pour un total de 40 DR.",
         "crewHit": {
           "crewTarget": {
@@ -318,6 +365,13 @@
         "max": 9,
         "id": "vergue-brisee",
         "label": "Vergue brisée",
+        "passive": [
+          {
+            "op": "moveScale",
+            "num": 0,
+            "den": 1
+          }
+        ],
         "shrapnel": 8,
         "note": "L'une des vergues s'est brisée. Le vaisseau ne peut plus se déplacer en étant propulsé par ses voiles. Éclats 8. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Intermédiaire (+0) sous peine de tomber. Réparation : Test étendu de Métier (Charpentier) Complexe (–10) pour un total de 50 DR.",
         "crewHit": {
@@ -364,6 +418,21 @@
         "max": 10,
         "id": "mat-brise",
         "label": "Mât brisé",
+        "passive": [
+          {
+            "op": "moveScale",
+            "num": 0,
+            "den": 1
+          }
+        ],
+        "reparationDeVoile": {
+          "testType": {
+            "id": "entretien"
+          },
+          "difficulty": "difficile",
+          "dr": 80,
+          "facteur": 0.25
+        },
         "shrapnel": 10,
         "note": "Le vaisseau ne peut plus se déplacer en étant propulsé par ses voiles. Éclats 10. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Complexe (–10) sous peine de tomber. Réparation : Test d'équipage étendu d'Entretien Difficile (–20) pour un total de 80 DR afin d'installer une voile improvisée pouvant propulser le bateau à 25 % de sa vitesse normale. Une réparation totale ne peut être effectuée qu'en atteignant la terre ferme et en remettant totalement en état le vaisseau.",
         "crewHit": {

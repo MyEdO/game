@@ -185,6 +185,7 @@ interface CrewContributorBase {
   /** +DR de Talent sur SON jet RÉUSSI (règle LDB 10 l.19, contexte Test d'équipage — Commandant émérite,
    *  MDG 09 l.54 : « Ce bonus s'applique aux Tests d'équipage »). Ajouté AVANT le doublement essentiel. */
   successDR?: number;
+  drDeCompetence?: number;
 }
 
 export interface CrewTestResult {
@@ -214,7 +215,7 @@ export function resolveCrewTest(
 ): CrewTestResult {
   const contributions = contributors.map((c) => {
     const t = c.refus != null ? ECHEC_SANS_JET : rollTest(c.jet, c.value, c.difficulty ?? difficulty, rng, c.modifier ?? 0);
-    const sl = t.sl + (t.success ? (c.successDR ?? 0) : 0); // +DR de Talent sur un jet RÉUSSI (Commandant émérite)
+    const sl = t.sl + (c.refus == null ? c.drDeCompetence ?? 0 : 0) + (t.success ? c.successDR ?? 0 : 0); // +DR de Talent sur un jet RÉUSSI (Commandant émérite)
     const counted = c.essential ? sl * 2 : sl;
     return { label: c.label, sl, essential: !!c.essential, counted, ...(c.refus != null ? { refus: c.refus } : {}) };
   });
@@ -414,7 +415,7 @@ export function resolveCrewTestByRoles(
   moraleScore: number,
   navigation: RefDesignee,
   rng: RNG,
-  opts: { understaffed?: boolean; extraDR?: number } = {},
+  opts: { understaffed?: boolean; extraDR?: number; drParCompetence?: (id: string) => number } = {},
 ): CrewTestResult {
   const essentialRole = findCrewTestTypeById(testTypeId)?.essential.id;
   const contributors: CrewContributor[] = assignments.map((a) => {
@@ -427,6 +428,7 @@ export function resolveCrewTestByRoles(
       essential: a.roleId === essentialRole,
       label: role.label,
       difficulty: a.doubleRole ? easeDifficulty(difficulty, -2) : undefined,
+      drDeCompetence: rv.used && opts.drParCompetence?.(rv.used.id),
       successDR: crewTalentDR(a.crew, role, navigation), // Commandant émérite (MDG 09 l.54)
     };
   });

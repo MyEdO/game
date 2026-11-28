@@ -1706,6 +1706,19 @@ export function psychologyLabel(id: string): PlayerText {
  *  après une édition au Codex. Consommée par le scan du journal (`engine/conditions.conditionIdInText`)
  *  qui itère des ids et n'obtient le libellé que pour le chercher dans un texte FRANÇAIS. */
 export const conditionIds = memoParVersion('etats', () => etats.map((e) => e.id));
+const idsDesEtatsParLivre = memoParVersion('etats', () => {
+  const parLivre = new Map<string, Set<string>>();
+  for (const etat of etats) {
+    const livre = etat.source?.book;
+    if (!livre) continue;
+    const ids = parLivre.get(livre) ?? new Set<string>();
+    ids.add(etat.id);
+    parLivre.set(livre, ids);
+  }
+  return parLivre;
+});
+/** Identifiants des États dont la fiche cite ce livre, actualisés après une édition du catalogue. */
+export const idsDesEtatsDuLivre = (livre: string): ReadonlySet<string> | undefined => idsDesEtatsParLivre().get(livre);
 const especeParId = indexParId('species', species);
 /** Résout une Espèce par son `id` STABLE (slug du libellé) — réf runtime/données (Combatant.species,
  *  pregens, draft). Le libellé ne sert qu'à l'affichage. */
