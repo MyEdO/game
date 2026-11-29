@@ -829,7 +829,7 @@ export function refusDeComposerLeHeros(s: Pick<Jeu, 'battle' | 'net' | 'party' |
 }
 
 /** Ce que lit l'entrée d'un héros dans une compagnie. */
-export type EtatDeLEntree = Pick<Jeu, 'battle' | 'party' | 'net' | 'tailleDuGroupe' | 'compagnies' | 'compagnieDuGroupe'>;
+export type EtatDeLEntree = Pick<Jeu, 'battle' | 'party' | 'net' | 'possessions' | 'tailleDuGroupe' | 'compagnies' | 'compagnieDuGroupe'>;
 
 /** Où entre un recruté : au groupe, ou à la réserve d'une compagnie. */
 type EntreeDuRecrute = { ou: 'groupe' } | { ou: 'reserve'; compagnie: IdDeCompagnie };
@@ -861,7 +861,7 @@ export function refusDeRecruter(s: EtatDeLEntree, heros: HerosEngage, compagnie:
  *  le héros engagé (`verdictDEngagement`), ou le refus de l'entrée puis celui de l'engagement. La résolution que
  *  `refusDeRecruter` et `recruterLeHeros` consomment. MyEdO/game#5251 */
 function recrutement(s: EtatDeLEntree, heros: HerosEngage, compagnie: IdDeCompagnie | null): { entree: EntreeDuRecrute; seat: number } | { refus: string } {
-  const verdict = verdictDEngagement(heros);
+  const verdict = verdictDEngagement(s, heros);
   const seat = decidingSeat(s);
   const entree = entreeDuRecrute(s, 'refus' in verdict ? undefined : verdict.id, compagnie, seat);
   if ('refus' in entree) return entree;
@@ -1051,8 +1051,8 @@ export function refusDeChangerDeCompagnie(s: Pick<Jeu, 'battle' | 'party' | 'com
 export function changerDeCompagnie(get: Get, set: Set, heroId: string, compagnie: IdDeCompagnie): void {
   if (compositionRefusee(get, set, refusDeChangerDeCompagnie(get(), heroId, compagnie))) return;
   const s = get();
-  const place = placeDuHeros(s, heroId);
-  if (place?.ou !== 'reserve') return;
+  const place = garanti(placeDuHeros(s, heroId), heroId, 'héros placé');
+  if (place.ou !== 'reserve') throw new Error(`changerDeCompagnie : ${heroId} hors de toute réserve, que le verdict refuse`);
   const sans = avecLaReserve(s.compagnies, place.compagnie, (r) => r.filter((h) => h.id !== heroId));
   set({ compagnies: avecLaReserve(sans, compagnie, (r) => [...r, place.heros]) });
 }
@@ -1065,7 +1065,7 @@ export function changerDeCompagnie(get: Get, set: Set, heroId: string, compagnie
  *  déjà placé est refusé et dit (`refusDejaPlace`). */
 export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: HerosEngage): void {
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
-  const verdict = verdictDEngagement(heros);
+  const verdict = verdictDEngagement(get(), heros);
   if (compositionRefusee(get, set, refusDeComposerLeHeros(get(), heroId, decidingSeat(get())) ?? ('refus' in verdict ? verdict.refus : null)) || 'refus' in verdict) return;
   const s = get();
   const idx = s.party.findIndex((h) => h.id === heroId);

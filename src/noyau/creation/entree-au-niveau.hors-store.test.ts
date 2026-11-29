@@ -15,6 +15,9 @@ import type { Combatant } from '../../engine/types';
 import { careerLabelFor } from '../../data';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { t } from '../../i18n';
+import { initialNet } from '../etat';
+import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
+import { refusDeDecisionDeGroupe, withActingSeat } from '../netOwnership';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -62,5 +65,17 @@ describe('entrée d’un héros au niveau N', () => {
     expect(s.prochainId).toBe(avant);
     expect(s.journal[s.journal.length - 1]?.texte).toBe(t('party.niveauHorsCarriere', { carriere: careerLabelFor({ career: 'chasseur' }), niveau }));
   });
-});
 
+  it('un siège qui ne tient pas les décisions de groupe ne fait entrer qu’au niveau 1, sans consommer d’id', () => {
+    banc.setState({ net: { ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Invité' }, slots: [0, 0, 0, 1] } });
+    const d = brouillon('4e', 'chasseur');
+    const avant = banc.getState().prochainId;
+    const refus = withActingSeat(1, () => refusDeDecisionDeGroupe(banc.getState()));
+    expect(refus).not.toBeNull();
+    appliquerLIntentionDUnSiege(banc.getState, 1, 'recruterLeHeros', [{ brouillon: d, id: 'g4', niveau: 4 }]);
+    expect(banc.getState().party.some((h) => h.id === 'g4')).toBe(false);
+    expect(banc.getState().prochainId).toBe(avant);
+    appliquerLIntentionDUnSiege(banc.getState, 1, 'recruterLeHeros', [{ brouillon: d, id: 'g1', niveau: 1 }]);
+    expect(banc.getState().party.find((h) => h.id === 'g1')?.careerLevel).toBe(1);
+  });
+});

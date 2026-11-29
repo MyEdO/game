@@ -12,7 +12,7 @@ import type { Intention } from '../partie';
 import type { RosterEntry } from '../persistance/roster';
 import type { IdDePretire } from '../designations';
 import type { HorsDesignation } from '../actionsDuNoyau';
-import { decidingSeat } from '../netOwnership';
+import { decidingSeat, refusDeDecisionDeGroupe } from '../netOwnership';
 import { refusDEntree, refusDeComposerLeHeros, refusDeRecruter, type EtatDeLEntree } from '../partyFlow';
 import { buildHero, draftLevel, draftWealth, stepIds, validateStep, type CreatorDraft } from './brouillon';
 import { porterAuNiveau } from '../monde/planDuNiveau';
@@ -35,10 +35,11 @@ export type HerosEngage =
 /** La première étape invalide du brouillon `d` (`validateStep`) ; `null` s'il est complet. */
 const refusDuBrouillon = (d: CreatorDraft): string | null => stepIds(d).map((id) => validateStep(d, id)).find((e) => e !== null) ?? null;
 
-/** Le verdict de `h` AVANT tout id forgé : l'id du héros qu'il bâtira quand il se connaît (pré-tiré, id de roster posé),
- *  absent pour un brouillon sans id ; sinon la raison qui le refuse (pré-tiré inconnu, étape invalide, niveau absent de
- *  sa carrière). */
-export function verdictDEngagement(h: HerosEngage): { id: string | undefined } | { refus: string } {
+/** Le verdict de `h` dans `s` AVANT tout id forgé : l'id du héros qu'il bâtira quand il se connaît (pré-tiré, id de
+ *  roster posé), absent pour un brouillon sans id ; sinon la raison qui le refuse (pré-tiré inconnu, étape invalide,
+ *  niveau absent de sa carrière, ou niveau au-delà du premier posé par un siège qui ne tient pas les décisions de groupe,
+ *  `refusDeDecisionDeGroupe`). MyEdO/game#5303 */
+export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'possessions'>, h: HerosEngage): { id: string | undefined } | { refus: string } {
   if ('pretire' in h) {
     const def = pregens.find((p) => p.id === h.pretire);
     return def ? { id: idDuPretire(def.id) } : { refus: t('party.pretireInconnu', { id: String(h.pretire) }) };
@@ -48,6 +49,8 @@ export function verdictDEngagement(h: HerosEngage): { id: string | undefined } |
   if (h.niveau !== undefined && !draftLevel(h.brouillon, h.niveau)) {
     return { refus: t('party.niveauHorsCarriere', { carriere: careerLabelFor({ career: h.brouillon.careerId }), niveau: h.niveau }) };
   }
+  const refusDuSiege = (h.niveau ?? 1) > 1 ? refusDeDecisionDeGroupe(s) : null;
+  if (refusDuSiege) return { refus: refusDuSiege };
   return { id: h.id };
 }
 
