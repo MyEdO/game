@@ -23,6 +23,8 @@ import { installCost } from './shipBuild';
 import { findVehicleById, findNavalTrait, findCrewTestTypeById, NAVAL_TRAITS } from '../data';
 import type { Combatant } from './types';
 import { schema as schemaDesTraitsNavals } from '../data/schemas/defs/naval-traits';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /**
  * EFFETS des Traits & Améliorations de navire (MDG 12) — DATA-DRIVEN : les valeurs vivent dans le catalogue
@@ -235,8 +237,8 @@ describe('Améliorations MSRC 12 (Personnalisation) — MÊME canal que MDG, ent
       install: { installation: { bands: bandes }, weightEnc: { bands: [barque] } },
     });
 
-    expect(schemaDesTraitsNavals.safeParse([installation([barque, esquif])]).success).toBe(true);
-    expect(schemaDesTraitsNavals.safeParse([installation([barque, barqueDejaCitee])])).toMatchObject({
+    expect(parserSousCatalogue(schemaDesTraitsNavals, [installation([barque, esquif])], catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schemaDesTraitsNavals, [installation([barque, barqueDejaCitee])], catalogueDuProcessus())).toMatchObject({
       success: false,
       error: { issues: [{
         path: [0, 'install', 'installation', 'bands', 1, 'vehicules', 0],

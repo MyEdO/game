@@ -6,6 +6,8 @@ import { effectTables, findEffectTableById } from './index';
 import { deDeLaTableTiree, facesDuDe } from '../engine/tables';
 import { estObjet } from '../lib/objet.mjs';
 import { gameOpSchema } from './schemas/grammaire/mecanique';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 /**
  * Intégrité de `tables.json` (tables d'effets référençables) + BIEN-FORMATION des ops `rollTable` dans TOUS
@@ -67,7 +69,7 @@ describe('bien-formation des ops rollTable (tous les datasets)', () => {
     const refs = ops.filter((o) => 'table' in o);
     expect(refs.length).toBeGreaterThan(0);
     const bad = refs.flatMap((op) => {
-      const resultat = gameOpSchema.safeParse(op);
+      const resultat = parserSousCatalogue(gameOpSchema, op, catalogueDuProcessus());
       return resultat.success ? [] : [{ op, fautes: resultat.error.issues }];
     });
     expect(bad, `référence de table refusée :\n${JSON.stringify(bad)}`).toEqual([]);

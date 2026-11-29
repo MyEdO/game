@@ -16,6 +16,8 @@ import { desDuTest } from './dice.testkit';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { groups, psychologies } from '../data';
 import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattantDeTest.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const porteur = (psychState: PsychAffliction[] = []): Combatant => (blessuresSurLeProfil({
   id: 'h1', label: 'h1', kind: 'heros', advantage: 0, conditions: [], characteristics: profilDeTest(), psychState, psychTraits: [],
@@ -41,7 +43,7 @@ describe('préconditions de forme', () => {
 });
 
 describe('schéma de la pose d’auteur (LDB 21 l.56, l.17-19)', () => {
-  const parse = (op: unknown) => gameOpSchema.safeParse(op);
+  const parse = (op: unknown) => parserSousCatalogue(gameOpSchema, op, catalogueDuProcessus());
 
   it('refuse une entrée qui en devient une autre (`becomes`), jamais posée telle quelle', () => {
     const refus = parse(opPsy.pose(devenant!.id));

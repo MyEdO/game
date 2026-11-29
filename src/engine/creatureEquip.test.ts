@@ -14,6 +14,8 @@ import { findCreatureById, findTrappingById } from '../data';
 import { traitInstanceSchema } from '../data/schemas/grammaire/reference';
 import { attackDRAdjust, dangerousNine, qualityDamageStep, resolveQualities } from './qualities/dispatch';
 import { resetRule, setRule } from './policy';
+import { jugerSousCatalogue, parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const t = (o: TraitInstance): TraitInstance => o;
 
@@ -285,10 +287,10 @@ describe('statblocs armés au catalogue : Atouts/Allonge du catalogue, Dégâts 
 describe('profil d’arme dans le Trait posé', () => {
   it('admet références de qualités et Allonge canoniques sur les Traits d’arme', () => {
     const melee = { id: 'arme', profilDArme: { qualites: [{ id: 'defensive' }], retire: ['percutante'], allonge: 'Moyenne' } };
-    expect(traitInstanceSchema.parse(melee)).toEqual(melee);
-    expect(traitInstanceSchema.safeParse({ id: 'a-distance', profilDArme: { retire: ['imprecise'] } }).success).toBe(true);
-    expect(traitInstanceSchema.safeParse({ ...melee, id: 'a-distance' }).success).toBe(false);
-    expect(traitInstanceSchema.safeParse({ ...melee, id: 'morsure' }).success).toBe(false);
-    expect(traitInstanceSchema.safeParse({ ...melee, profilDArme: { retire: ['Inconnue'] } }).success).toBe(false);
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => traitInstanceSchema.parse(melee))).toEqual(melee);
+    expect(parserSousCatalogue(traitInstanceSchema, { id: 'a-distance', profilDArme: { retire: ['imprecise'] } }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(traitInstanceSchema, { ...melee, id: 'a-distance' }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(traitInstanceSchema, { ...melee, id: 'morsure' }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(traitInstanceSchema, { ...melee, profilDArme: { retire: ['Inconnue'] } }, catalogueDuProcessus()).success).toBe(false);
   });
 });

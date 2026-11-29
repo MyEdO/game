@@ -665,10 +665,13 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['epinglerLIndice', TOUJOURS],
     ['marquerLesIndices', TOUJOURS],
     // Composition du groupe : tranchée par le geste, une fois — l'ajout par `refusDAjoutAuGroupe`, le retrait et le
-    // remplacement par `refusDeComposerLeHeros` (`partyFlow.ts`).
+    // remplacement par `refusDeComposerLeHeros`, l'engagement et la mise en réserve par `refusDEngager` et
+    // `refusDeMettreEnReserve` (`partyFlow.ts`).
     ['recruterLeHeros', TOUJOURS],
     ['renvoyerLeHeros', TOUJOURS],
     ['remplacerLeHeros', TOUJOURS],
+    ['engagerLeHeros', TOUJOURS],
+    ['mettreEnReserve', TOUJOURS],
     // Le geste d'un héros du groupe hors combat : son Activité de marche (EDOC 05), sa mise à la table de jeu.
     ['affecterAuRoleDeMarche', PAR_ARG0],
     ['jouerALaTaverne', PAR_ARG0],

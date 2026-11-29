@@ -3,7 +3,7 @@
  * la chaîne (anti-backtracking), et producteurs des drapeaux que la carte et la clôture lisent.
  * Aucune donnée de fixture — la campagne committée est le sujet.
  */
-import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
+import { idsDeTest, type ConditionCtx } from '../../../src/noyau/moteur.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
@@ -11,7 +11,6 @@ import { routesEtat, routesFrom, visiblePlaces } from '../../../src/noyau/worldM
 import { reachableCells } from '../../../src/noyau/mapQC';
 import { aPorteeDe } from '../../../src/noyau/monde/exploreNav';
 import { startOf } from '../../../src/noyau/monde/scene';
-import type { ConditionCtx } from '../../../src/engine/flowCore';
 import { tableTotale } from '../../../src/lib/tableTotale';
 import { diligenceCampaign } from '../campagnes';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';

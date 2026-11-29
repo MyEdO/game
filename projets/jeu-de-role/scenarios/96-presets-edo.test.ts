@@ -1,11 +1,9 @@
-import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
+import { idsDeTest, savoirVoiesFluvialesBonus } from '../../../src/noyau/moteur.testkit';
 import { describe, it, expect } from 'vitest';
 import { presetDuNarratif, resolvePresetCreature } from '../../../src/noyau/monde/resolveursDuNarratif';
 import { creatureToCombatant } from '../../../src/noyau/monde/spawn';
-import { testValue } from '../../../src/engine/skills';
-import { savoirVoiesFluvialesBonus } from '../../../src/engine/riverNavigation';
+import { testValue, type Combatant } from '../../../src/noyau/index';
 import { scenario } from './96-presets-edo';
-import type { Combatant } from '../../../src/engine/types';
 const scenarioConstruit = scenario.construire(idsDeTest);
 /** Le résolveur de preset du narratif du scénario. */
 const presetPnjById = presetDuNarratif(scenarioConstruit.narratif ?? null);

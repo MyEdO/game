@@ -103,6 +103,7 @@ import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { ficheDEntite } from '../monde/sceneNpc';
 import { presetDuNarratif } from '../monde/resolveursDuNarratif';
 import { boutonDeLEdition, gesteDuFormulaire, inspecteurDeLaSession } from '../../hote/editeur';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 
 /** Un narratif vide : aucun preset de PNJ, aucune entrée à référencer. */
 const NARRATIF_VIDE = emptyNarratif();
@@ -915,7 +916,7 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
       for (const choix of choixDuChamp('entite', ent, ['statblock'], cadre()) ?? []) {
         if (choix.refus !== null) { refusees++; continue; }
         const ecrite = avecLaValeurDuPorteur('entite', ent, ['statblock'], choix.valeur, cadre());
-        if (!ecrite.ok || !sceneEntitySchema.safeParse(ecrite.valeur).success) fautives.push(`${c.id} : ${choix.libelle}`);
+        if (!ecrite.ok || !parserSousCatalogue(sceneEntitySchema, ecrite.valeur, catalogueDuProcessus()).success) fautives.push(`${c.id} : ${choix.libelle}`);
       }
     }
     expect(fautives).toEqual([]);
@@ -972,7 +973,7 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
 
     // Accord : le parse dit exactement ces fautes, à leur champ.
     for (const [nom, ent] of Object.entries(fixtures)) {
-      const issues = sceneEntitySchema.safeParse(ent).error?.issues.filter((i) => i.code === 'custom') ?? [];
+      const issues = parserSousCatalogue(sceneEntitySchema, ent, catalogueDuProcessus()).error?.issues.filter((i) => i.code === 'custom') ?? [];
       expect(issues.map((i) => ({ chemin: i.path, message: i.message })), nom).toEqual(fautes(ent));
     }
   });
@@ -2377,7 +2378,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
   const campagne = () => jouer(ouvrirLEdition(structuredClone(CAMPAGNE) as ProjetDEdition, { duDepot: false }), { geste: 'document', document: 'narratif' });
   /** Les fautes du projet de la session `s` au parse de son schéma, sous l'enveloppe de `CAMPAGNE`. */
   const fautesDuProjet = (s: SessionDEdition) => {
-    const r = projetSchema.safeParse({ ...CAMPAGNE, ...projetEdite(s) });
+    const r = parserSousCatalogue(projetSchema, { ...CAMPAGNE, ...projetEdite(s) }, s.catalogue);
     return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
   };
   /** Les quatre positions de l'objet dans le projet de `s` : deux valeurs, puis les clés des deux records d'apparence. */

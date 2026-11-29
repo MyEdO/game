@@ -7,7 +7,7 @@ import { presetDuNarratif, resolvePresetCreature } from '../../../src/noyau/mond
 import { creatureToCombatant } from '../../../src/noyau/monde/spawn';
 import { parseProject } from '../../../src/noyau/worldMap';
 import type { NarratifBlock } from '../../../src/data/schemas/defs-scenes/narratif';
-import type { Combatant } from '../../../src/engine/types';
+import type { Combatant } from '../../../src/noyau/index';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

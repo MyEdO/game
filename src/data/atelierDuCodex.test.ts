@@ -32,6 +32,7 @@ import { SIZE_RANGED_MOD } from '../engine/size';
 import { tirerLaReactionAuStatut, tirerLeCapricieux } from '../engine/social';
 import { auChemin } from '../lib/objet.mjs';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { jugerSousCatalogue } from './schemas/catalogue/references';
 
 type Entree = Record<string, unknown>;
 const traits = () => datasetArray('traits');
@@ -437,7 +438,7 @@ describe('mutationTables — références et couverture dans la transaction de l
       id, type: 'mutations' as const, label: id, maison: 'Mutation de test', desc: 'Mutation de test.', kind: 'physique' as const,
     }));
     setDataset('mutations', [...datasetArray('mutations'), ...mutations]);
-    setDataset('mutationTables', [...datasetArray('mutationTables'), { ...table, entries: rangs.map((r) => rangee.parse(r)) }]);
+    setDataset('mutationTables', [...datasetArray('mutationTables'), { ...table, entries: rangs.map((r) => jugerSousCatalogue(catalogueDuProcessus(), () => rangee.parse(r))) }]);
   });
   afterEach(() => resetData());
 
@@ -512,7 +513,7 @@ describe('designations et supprimerEntree — ce qui désigne une entrée, et so
   });
 
   it('un paquet passé compte : sa référence le désigne, dite sous son fichier', () => {
-    const repere = reperesDuParse(projetSchema, versDisque(paquetDeTest)).find((r) => r.type === 'creature' && !r.parCle)!;
+    const repere = jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(projetSchema, versDisque(paquetDeTest))).find((r) => r.type === 'creature' && !r.parCle)!;
     const id = auChemin(paquetDeTest, repere.path) as string;
     const paquet = { fichier: 'paquet-de-test.json', projet: paquetDeTest };
     expect(designations('creatures', id, [paquet], catalogueDuProcessus()).filter((d) => d.startsWith('paquet-de-test.json › ')).length).toBeGreaterThan(0);

@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { noeudTest, flowSchema } from './mecanique';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 /**
  * #1657 B2a / #1682 — RESSERREMENT NOMINATIF de `noeudTest(branche, { difficulteRequise })`.
@@ -28,7 +30,7 @@ const issues = (r: { success: boolean; error?: { issues: { path: PropertyKey[]; 
 
 describe('noeudTest — `difficulteRequise` resserre le nœud PARTAGÉ, pour son document seul', () => {
   it('RESSERRÉ : un nœud sans `difficulty` est REFUSÉ, et l’issue NOMME le champ', () => {
-    const r = noeudTest(flowSchema, { difficulteRequise: true }).safeParse(SANS_DIFFICULTE);
+    const r = parserSousCatalogue(noeudTest(flowSchema, { difficulteRequise: true }), SANS_DIFFICULTE, catalogueDuProcessus());
     expect(r.success, 'le nœud resserré a ACCEPTÉ un jet sans Difficulté').toBe(false);
     expect(issues(r)).toEqual([
       'test.difficulty: Test : `difficulty` exigée.',
@@ -36,12 +38,12 @@ describe('noeudTest — `difficulteRequise` resserre le nœud PARTAGÉ, pour son
   });
 
   it('RESSERRÉ : le même nœud AVEC sa `difficulty` passe (le refus vise la Difficulté, rien d’autre)', () => {
-    expect(noeudTest(flowSchema, { difficulteRequise: true }).safeParse(AVEC_DIFFICULTE).success).toBe(true);
+    expect(parserSousCatalogue(noeudTest(flowSchema, { difficulteRequise: true }), AVEC_DIFFICULTE, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('PARTAGÉ : le nœud SANS option accepte le même nœud sans `difficulty` — le resserrement ne fuit pas', () => {
-    expect(noeudTest(flowSchema).safeParse(SANS_DIFFICULTE).success, 'le resserrement a débordé sur TOUS les Flows').toBe(true);
-    expect(noeudTest(flowSchema, {}).safeParse(SANS_DIFFICULTE).success).toBe(true);
-    expect(noeudTest(flowSchema, { difficulteRequise: false }).safeParse(SANS_DIFFICULTE).success).toBe(true);
+    expect(parserSousCatalogue(noeudTest(flowSchema), SANS_DIFFICULTE, catalogueDuProcessus()).success, 'le resserrement a débordé sur TOUS les Flows').toBe(true);
+    expect(parserSousCatalogue(noeudTest(flowSchema, {}), SANS_DIFFICULTE, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(noeudTest(flowSchema, { difficulteRequise: false }), SANS_DIFFICULTE, catalogueDuProcessus()).success).toBe(true);
   });
 });

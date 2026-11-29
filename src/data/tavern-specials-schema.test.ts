@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { schema } from './schemas/defs/tavernGames';
 import { sceneEntitySchema } from './schemas/defs-scenes/scene';
 import tavernGames from './tavernGames.json';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const SOURCE = { book: 'nuits-agitees-et-dures-journees', page: 93, note: 'NADJ 16 l.82' };
 
@@ -13,13 +15,13 @@ const SOURCE = { book: 'nuits-agitees-et-dures-journees', page: 93, note: 'NADJ 
 function refus(id: string, specials: unknown[]): string[] {
   const rang = tavernGames.findIndex((g) => g.id === id);
   const jeux = tavernGames.map((g) => (g.id === id ? { ...structuredClone(g), specials } : g));
-  const r = schema.safeParse(jeux);
+  const r = parserSousCatalogue(schema, jeux, catalogueDuProcessus());
   return r.success ? [] : r.error.issues.filter((i) => i.path[0] === rang).map((i) => i.path.slice(1).join('.'));
 }
 
 describe('tavernGames › specials — NADJ 16 l.82', () => {
   it('le catalogue tel qu’il est se parse, Spécial de l’Arène compris', () => {
-    expect(schema.safeParse(tavernGames).success).toBe(true);
+    expect(parserSousCatalogue(schema, tavernGames, catalogueDuProcessus()).success).toBe(true);
     expect(refus('arene', [{ effet: 'cran', hasTalent: 'tireur-d-elite', steps: 1, source: SOURCE }])).toEqual([]);
     expect(refus('arene', [{ effet: 'difficulte', hasTalent: 'tireur-d-elite', difficulty: 'facile', source: SOURCE }])).toEqual([]);
   });
@@ -51,11 +53,11 @@ describe('SceneEntity › tavernGame.id — résolu au catalogue des jeux de tav
   const pnj = (gameId: string) => ({ id: 'j', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, tavernGame: { id: gameId } });
 
   it('un jeu du catalogue est admis', () => {
-    expect(sceneEntitySchema.safeParse(pnj('dominos')).success).toBe(true);
+    expect(parserSousCatalogue(sceneEntitySchema, pnj('dominos'), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('un id mort est refusé au parse, à son chemin', () => {
-    const r = sceneEntitySchema.safeParse(pnj('fantome'));
+    const r = parserSousCatalogue(sceneEntitySchema, pnj('fantome'), catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.error!.issues.map((i) => i.path.join('.'))).toEqual(['tavernGame.id']);
   });

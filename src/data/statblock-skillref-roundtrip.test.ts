@@ -17,6 +17,8 @@ import { skillRefLabel, talentRefLabel, type SkillRef, type TalentRef } from '.'
 import { formatTrait } from '../engine/traits/dispatch';
 import type { TraitPose } from './schemas/grammaire/reference';
 import { traitInstanceSchema } from './schemas/grammaire/reference';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const CAS: SkillRef[] = [
   { id: 'savoir', spec: 'loi', value: 80 },
@@ -112,16 +114,16 @@ describe('format livre — Trait', () => {
       { id: 'armure', parLocalisation: { tete: 0, brasG: 1, brasD: 2, corps: 0, jambeG: 0, jambeD: 0 } },
     ] as TraitPose[]) {
       expect(parseTraitInstance(formatTrait(t)), JSON.stringify(t)).toEqual(t);
-      expect(traitInstanceSchema.safeParse(t).success, JSON.stringify(t)).toBe(true);
+      expect(parserSousCatalogue(traitInstanceSchema, t, catalogueDuProcessus()).success, JSON.stringify(t)).toBe(true);
     }
   });
 
   it('le schéma refuse deux clés de valeur, une fourchette décroissante, un Aspect avec l’Indice par Localisation, une matière hors du Trait Armure', () => {
-    expect(traitInstanceSchema.safeParse({ id: 'peur', value: 2, matiere: 'metal' }).success).toBe(false);
-    expect(traitInstanceSchema.safeParse({ id: 'armure', value: 2, matiere: 'metal' }).success).toBe(true);
-    expect(traitInstanceSchema.safeParse({ id: 'peur', value: 2, plage: { min: 1, max: 2 } }).success).toBe(false);
-    expect(traitInstanceSchema.safeParse({ id: 'peur', plage: { min: 2, max: 1 } }).success).toBe(false);
-    expect(traitInstanceSchema.safeParse({ id: 'armure', arg: 'Peau', parLocalisation: { tete: 1, brasG: 1, brasD: 1, corps: 1, jambeG: 1, jambeD: 1 } }).success).toBe(false);
+    expect(parserSousCatalogue(traitInstanceSchema, { id: 'peur', value: 2, matiere: 'metal' }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(traitInstanceSchema, { id: 'armure', value: 2, matiere: 'metal' }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(traitInstanceSchema, { id: 'peur', value: 2, plage: { min: 1, max: 2 } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(traitInstanceSchema, { id: 'peur', plage: { min: 2, max: 1 } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(traitInstanceSchema, { id: 'armure', arg: 'Peau', parLocalisation: { tete: 1, brasG: 1, brasD: 1, corps: 1, jambeG: 1, jambeD: 1 } }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('Indice relatif, Difficulté et Traits conférés se lisent à la saisie et reviennent à l’identique', () => {
@@ -136,20 +138,20 @@ describe('format livre — Trait', () => {
     for (const [texte, pose] of lus) {
       expect(parseTraitInstance(texte), texte).toEqual(pose);
       expect(parseTraitInstance(formatTrait(pose)), JSON.stringify(pose)).toEqual(pose);
-      expect(traitInstanceSchema.safeParse(pose).success, JSON.stringify(pose)).toBe(true);
+      expect(parserSousCatalogue(traitInstanceSchema, pose, catalogueDuProcessus()).success, JSON.stringify(pose)).toBe(true);
     }
   });
 
   it('seul un Trait d’attaque confère, seul le Souffle porte une Difficulté, un Indice posé ne tire aucun dé', () => {
-    expect(traitInstanceSchema.safeParse({ id: 'vol', value: 60, confere: [{ id: 'venin' }] }).success).toBe(false);
-    expect(traitInstanceSchema.safeParse({ id: 'morsure', value: 6, difficulte: 'difficile' }).success).toBe(false);
-    expect(traitInstanceSchema.safeParse({ id: 'arme', value: { dice: { n: 1, sides: 10 } } }).success).toBe(false);
+    expect(parserSousCatalogue(traitInstanceSchema, { id: 'vol', value: 60, confere: [{ id: 'venin' }] }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(traitInstanceSchema, { id: 'morsure', value: 6, difficulte: 'difficile' }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(traitInstanceSchema, { id: 'arme', value: { dice: { n: 1, sides: 10 } } }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('une saisie qui joint plusieurs specs n’est pas découpée : une instance, refusée au parse sur un registre fermé', () => {
     const saisie = parseTraitInstance('Haine (Noble, Homme-bête)');
     expect(saisie).toEqual({ id: 'haine', arg: 'Noble, Homme-bête' });
-    expect(traitInstanceSchema.safeParse(saisie).success).toBe(false);
-    expect(traitInstanceSchema.safeParse(parseTraitInstance('Haine (Noble)')).success).toBe(true);
+    expect(parserSousCatalogue(traitInstanceSchema, saisie, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(traitInstanceSchema, parseTraitInstance('Haine (Noble)'), catalogueDuProcessus()).success).toBe(true);
   });
 });
