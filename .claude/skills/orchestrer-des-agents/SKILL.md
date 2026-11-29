@@ -5,7 +5,8 @@ description: À utiliser pour écrire/modifier du code (même « petit »), disp
 
 # Orchestrer des agents
 
-**Je ne code pas, même un guard d'une ligne** : un agent sous spec précise.
+**Je ne code pas, même un guard d'une ligne** : un agent sous spec précise, au modèle explicite au
+dispatch (`user-passage-fable-derives-opus`).
 Moi = décomposer, spécifier, vérifier, intégrer ; seul code de ma main : l'intégration triviale et les
 gates.
 
@@ -70,13 +71,16 @@ attaqué par un juge AVANT le premier codeur ; deux passes sur la même classe =
   lecteur le chemin ABSOLU du worktree. Refus de synchronisation : corriger la cause nommée puis `npm run
   ops:synchroniser`, jamais `git pull` (#2187).
 - **Ticket de plus de ~2 semaines, ou repris d'une session fermée** : RE-MESURE en lecture seule sur
-  l'arbre courant contre `docs/doctrines.md`, plus l'inventaire des analyses déjà faites ; commentaire
-  « RE-MESURE » au ticket (#1463). Un
+  l'arbre courant contre les consignes de ses porteurs (credo, règles, skills), plus l'inventaire des
+  analyses déjà faites ; commentaire « RE-MESURE » au ticket (#1463). Un
   arbitrage UI ancien est un CONTEXTE, jamais un veto (#1829) ; un arbitrage de règle
   de jeu ne périme pas.
 - **Avant de prescrire le traitement d'une CLASSE** (texte joueur, références, surfaces, formes de
   données) ou d'ouvrir un ticket : `gh search issues "<mots>" -R MyEdO/game`, les épiques du domaine, et
   pour une décision d'interface les messages `user` des transcripts ; citer l'arbitrage trouvé avec sa date.
+- **Lot de classe** : avant tout code, la classe s'inventorie par script (`git grep`, parcours de
+  schéma) et l'inventaire, commande et sortie, se joint aux briefs du codeur ET du juge
+  (`user-doctrine-deuxieme-rejet-de-juge-prendre-de-la-hauteur`).
 
 **2. Brief.** Périmètre de fichiers exact, primitives cibles nommées, réfs RAW nues,
 chemin ABSOLU du worktree, interdit de tout `git checkout/restore/reset/stash/add/commit`, « rendu
@@ -102,9 +106,19 @@ final = données brutes », UN livrable, `npm run test:perimetre` au lieu d'une 
   diagnostic s'écrit en HYPOTHÈSE À RÉFUTER avec sa sonde discriminante.
 - **Un brief de juge ne prescrit JAMAIS de mutation** : elle est au codeur, le juge la vérifie.
 - **Code de règle : jamais de « parité de comportement »** : le codeur rouvre `Source/`, migre la version
-  CORRIGÉE ; un commentaire qui avoue une interprétation se re-vérifie.
+  CORRIGÉE ; un commentaire qui avoue une interprétation ou cite le RAW se re-vérifie au `Source/`.
 - **Écran Godot** : nommer la maquette et les primitives en jeu. Citer `docs/primitives.md` et
   `.claude/rules/ecrans-godot.md`.
+- **Bascule Godot** : aucune fonctionnalité de l'ancien hôte ne se perd (coop, sauvegardes, roster,
+  préférences) ; un comportement à garder va à #3009, un outil d'auteur (Compendium, atelier,
+  galeries) à #3006, et le schéma typé et ses catalogues s'exposent à Godot (#3072)
+  (`user-doctrine-bascule-godot-parite-fonctionnelle`). Un écran Godot qui n'est pas en place ne se
+  recette pas : ni constat ni besoin de parité tiré de son état
+  (`user-doctrine-recette-web-suspendue-migration-godot`). Un système hérité dont la forme vient
+  d'une limite de l'ancien moteur se redessine contre les capacités du moteur cible, sans porter le
+  contournement, cicatrices de la donnée comprises ; la parité ne vaut que pour ce qui marchait et
+  plaisait, et ce qui ne plaît pas, l'utilisateur le dit sur pièce, jamais une déduction
+  (`user-doctrine-nouveau-moteur-liberer-le-produit`).
 - **Mise aux normes** : ce que le geste traverse sort aux normes (un concept = un terme, duplication
   mutualisée, morts purgés) ; l'adjacent qu'il ne traverse pas va au ticket ; tout juge de cumul porte aussi la lentille de la
   LANGUE. Un lot qui touche un CHAMP embarque TOUTES ses conventions.
@@ -114,6 +128,10 @@ final = données brutes », UN livrable, `npm run test:perimetre` au lieu d'une 
 - **Tout compromis de TRANSITION** (shim, branchement gardé) s'inscrit au REGISTRE DES FOSSILES du
   ticket-mère avec la phase qui le tue ; le cliquet de migration meurt avec la dernière démolition. Une
   garde qui nomme l'ancien monde est un test-tombale.
+- **Aucun repli qui garde vivant un comportement que la migration élimine**, résolution par label
+  comprise : elle supprime les fonctions mortes et les champs de conflation, et remplace la référence
+  par une réf typée résolue directement ; une régression transitoire assumée vaut mieux qu'un repli
+  propagé (`user-doctrine-pas-de-fallback-legacy`).
 
 **3. Dispatch.** L'effort de chaque étage est MAÎTRISÉ : Workflow `agent()` (`model` + `effort` par
 appel), tool Agent (`model` seul ; l'effort vient du frontmatter du type, sinon HÉRITE de la session) ;
@@ -127,10 +145,13 @@ ou décision structurante ; sinon ma relecture, `JUGE: aucun juge ; <preuve>`) �
 liés, puis une passe d'intégration sur leurs verdicts et les coutures entre lots ; une passe unique
 sur un grand diff dilue l'attention.
 - **Deux rondes de juge au plus par livrable** (#2683, #3223 ; la porte du commit refuse un `JUGE:` qui en
-  déclare plus) : au 2e CORRIGER, recadrer en redécoupant le lot ou en réduisant ce qu'il prétend fermer ;
+  déclare plus) : au 2e CORRIGER, diagnostiquer pourquoi le lot ne converge pas, puis recadrer en
+  redécoupant le lot ou en réduisant ce qu'il prétend fermer ;
   le lot recadré, dont ce qu'il prétend fermer a changé, se juge comme un livrable neuf. Grief DANS la classe gardée → corrigé ; voisin → ticket
   hors périmètre ; chaque juge reçoit les verdicts précédents et la barre FIGÉE, et l'interdit de
-  l'élargir. Un « 0 occurrence » qui ne réimplémente pas la garde étendue ne prouve rien (#1765). Une
+  l'élargir. Chaque grief est le symptôme d'une famille : le codeur balaie ce qu'il a oublié d'autre
+  du même genre et rend l'inventaire, commande et sortie, avec sa ronde
+  (`user-doctrine-deuxieme-rejet-de-juge-prendre-de-la-hauteur`). Un « 0 occurrence » qui ne réimplémente pas la garde étendue ne prouve rien (#1765). Une
   ALERTE d'une règle prudente n'est pas un site perdu tant que ses appelants n'ont pas été relus
   (`.claude/soldes/1765.md`, « Rectificatif »).
 - **Au plus 3 agents en vol** (#2683) : lots par FICHIERS disjoints, le reste en FILE, retouches comprises, chemin

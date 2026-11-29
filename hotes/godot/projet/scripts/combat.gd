@@ -141,7 +141,7 @@ func _ready() -> void:
 	if graine.is_valid_int():
 		entree.graine = graine.to_int()
 	if _pont.a_charger != null:
-		var reponse := _pont.appeler("charger", entree.merged({charger = _pont.a_charger}))
+		var reponse := _pont.appeler("charger", {charger = _pont.a_charger})
 		_pont.a_charger = null
 		_suivre(reponse)
 		if reponse.get("ok") != true:

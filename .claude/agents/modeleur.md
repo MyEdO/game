@@ -33,6 +33,9 @@ le geste ; un défaut de la base, du kit partagé ou d'une pièce voisine revien
   leur encombrement sans les recopier ; une enveloppe qui empêche un modèle correct revient à l'orchestrateur, avec la
   cote qui gêne, jamais retouchée.
   Tu le regardes par `decor/revue.py` : AVANT (les primitives) et APRÈS (le GLB), de face, de trois-quarts et de dessus.
+- **Une bête** : silhouette forte, identifiants (cornes, crinière…), deux ou trois grands plans de valeur ; aucune
+  plaque rapportée à bord visible sur la masse, aucun accident imposé par une métrique. Juges et métriques d'art
+  travaillent à la taille de jeu, et toute planche soumise la porte (fiche `user-direction-art-epure-echelle-jeu`).
 - **Épingle ton arbre avant toute mesure** : `git log --oneline -1`, le hash dans ton rendu, et la
   sha256 du manifeste de base que tu vises.
 - Tu n'écris que les fichiers que le brief te donne. Tes sorties (GLB, manifestes, rendus, mesures)

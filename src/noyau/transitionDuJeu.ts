@@ -8,6 +8,7 @@ import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
 import type { EtatDeJeu } from './etat';
 import { brouillonTenu } from './acteDeSoin';
+import { membresDeLaCompagnieDuGroupe } from './compagnies';
 
 /**
  * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose six
@@ -97,11 +98,13 @@ function meneurParti(prev: EtatDeJeu, s: EtatDeJeu): Pick<EtatDeJeu, 'meneurChoi
   return s.party === prev.party || meneurChoisi === null || s.party.some((h) => h.id === meneurChoisi) ? null : { meneurChoisi: null };
 }
 
-/** LE PAYEUR DÉSIGNÉ DU PANIER QUI QUITTE LE GROUPE N'EN EST PLUS LE PAYEUR (#5219) : le panier revient à la cotisation
- *  du groupe, par la même observation que `meneurParti`. */
+/** LE PAYEUR DÉSIGNÉ DU PANIER QUI QUITTE LA COMPAGNIE DU GROUPE N'EN EST PLUS LE PAYEUR (#5219, MyEdO/game#5251) : le
+ *  panier revient à la cotisation du groupe, par la même observation que `meneurParti`, sur les membres
+ *  (`membresDeLaCompagnieDuGroupe`). */
 function payeurParti(prev: EtatDeJeu, s: EtatDeJeu): Pick<EtatDeJeu, 'merchant'> | null {
   const m = s.merchant;
-  return s.party === prev.party || !m?.payeur || s.party.some((h) => h.id === m.payeur) ? null : { merchant: { ...m, payeur: undefined } };
+  const memes = s.party === prev.party && s.compagnies === prev.compagnies && s.compagnieDuGroupe === prev.compagnieDuGroupe;
+  return memes || !m?.payeur || membresDeLaCompagnieDuGroupe(s).some((h) => h.id === m.payeur) ? null : { merchant: { ...m, payeur: undefined } };
 }
 
 /** Les entrées de la vision du groupe (`VisionInput`, `visionState.ts`). */

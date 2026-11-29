@@ -456,7 +456,7 @@ test('docs ciblés : copie puis docs:build --perimes, ordre et cwd conservés', 
   const { racine, jeter } = depotAvecOrigin()
   try {
     const appels = []
-    const scripts = ['scripts/docs/build-primitives.mjs', 'scripts/docs/build-doctrines.mjs']
+    const scripts = ['scripts/docs/build-primitives.mjs', 'scripts/docs/build-reprise.mjs']
     const vu = creerChantier({
       env: POSTE, racine, nom: '2456-selection',
       npm: (_cmd, args, opts) => { appels.push({ args, cwd: opts.cwd }); return { status: 0 } },

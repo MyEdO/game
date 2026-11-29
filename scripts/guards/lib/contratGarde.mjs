@@ -10,7 +10,7 @@
 // toute `decision` qu'elle rendrait (`evaluerGardes`), et les règles de couverture des gardes de CONTRÔLE ne
 // la visent pas.
 // Le répartiteur (`scripts/hooks/repartition.mjs`) lit, construit le contexte, évalue et cumule.
-// Aucune garde ne DEMANDE (`ask`) : doctrine `user-doctrine-gardes-jamais-de-ask` (2026-09-28).
+// Aucune garde ne DEMANDE (`ask`) : `user-doctrine-gardes-jamais-de-ask`.
 import { dirname, relative, resolve, sep } from 'node:path'
 import { ancetreExistant, canoniser } from '../../docs/lib/chemin-mesure.mjs'
 import { arbrePrincipal, depotAuxPannes, depotDe, estIgnore, racineSurDisque } from './gitPorte.mjs'
