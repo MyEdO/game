@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import type { z } from 'zod';
 import type { Characteristics, CharKey } from './types';
 import type { MountIncidentEffects } from './travelTables';
 import { charKeySchema } from '../data/schemas/grammaire/valeurs';
@@ -9,6 +10,8 @@ import { schema as activitiesSchema } from '../data/schemas/defs/activities';
 import { schema as miscastSchema } from '../data/schemas/defs/miscast';
 import { schema as weatherSchema, weatherIdSchema } from '../data/schemas/defs/weather';
 import { schema as incidentsMontureSchema } from '../data/schemas/defs/incidents-monture';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /**
  * `CharKey` est une union FERMÉE de slugs (#311) : un token court (`CC`, `FM`…) ne compile pas en
@@ -62,7 +65,7 @@ const creature = (champs: Record<string, unknown>) => [{
 }];
 
 describe('les champs de donnée qui nomment une Caractéristique refusent le token court (#2724)', () => {
-  const cas: { nom: string; schema: { safeParse(v: unknown): { success: boolean; error?: { issues: unknown[] } } }; fixture: (carac: string) => unknown }[] = [
+  const cas: { nom: string; schema: z.ZodType; fixture: (carac: string) => unknown }[] = [
     { nom: 'creatures.char', schema: creaturesSchema, fixture: (carac) => creature({ char: { [carac]: 30 } }) },
     { nom: 'creatures.optionals[].grant[].characteristic', schema: creaturesSchema,
       fixture: (carac) => creature({ optionals: [{ note: 'swap', label: 'Octroi fixture', remove: [], grant: [{ characteristic: carac, value: 15 }] }] }) },
@@ -83,10 +86,10 @@ describe('les champs de donnée qui nomment une Caractéristique refusent le tok
   for (const { nom, schema, fixture } of cas) {
     it(nom, () => {
       for (const carac of ['agilite', 'intelligence']) {
-        const { success, error } = schema.safeParse(fixture(carac));
+        const { success, error } = parserSousCatalogue(schema, fixture(carac), catalogueDuProcessus());
         expect(success, JSON.stringify(error?.issues)).toBe(true);
       }
-      expect(schema.safeParse(fixture('Int')).success).toBe(false);
+      expect(parserSousCatalogue(schema, fixture('Int'), catalogueDuProcessus()).success).toBe(false);
     });
   }
 });

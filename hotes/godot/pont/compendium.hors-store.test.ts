@@ -18,6 +18,7 @@ import { traitCapabilitiesSchema } from '../../../src/data/schemas/defs/traits';
 import { validateDataset } from '../../../src/data/schemas/validate';
 import { categoryByKey } from '../../../src/noyau/index';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
+import { jugerSousCatalogue, parserSousCatalogue } from '../../../src/data/schemas/catalogue/references';
 
 /** Le libellé de fiche de l'entrée `id` de la catégorie `categorie`. */
 const libelleDe = (categorie: string, id: string): string => categoryByKey(categorie)!.items.find((i) => i.id === id)!.label;
@@ -68,10 +69,10 @@ describe('compendium', () => {
     setDataset('classes', [...datasetArray('classes'), classe]);
     const carriere = {
       id: 'codex-test-carriere-renvois', label: 'Traceur des brumes', type: 'careers' as const,
-      class: ref('classe').parse({ id: classe.id }), source, desc,
+      class: jugerSousCatalogue(catalogueDuProcessus(), () => ref('classe').parse({ id: classe.id })), source, desc,
     };
     setDataset('careers', [...datasetArray('careers'), carriere]);
-    const referenceDeCarriere = ref('career').parse({ id: carriere.id });
+    const referenceDeCarriere = jugerSousCatalogue(catalogueDuProcessus(), () => ref('career').parse({ id: carriere.id }));
     const marques = [['capacite-de-combat', 'capacite-de-tir', 'force'], ['endurance'], ['initiative'], ['agilite']] as const;
     const niveaux = marques.map((characteristics, index) => {
       const level = index + 1;
@@ -90,7 +91,7 @@ describe('compendium', () => {
     setDataset('carrieresAleatoires', [...datasetArray('carrieresAleatoires'), colonne]);
     const baseDEspece = {
       type: 'species' as const, family: 'Peuples des brumes', refChar: 'humain' as const,
-      refCareer: idDe('carrieresAleatoires', 'colonne').parse(colonne.id),
+      refCareer: jugerSousCatalogue(catalogueDuProcessus(), () => idDe('carrieresAleatoires', 'colonne').parse(colonne.id)),
       movement: 3, fate: { fate: 1, resilience: 1, extra: 1 },
       baseChar: {
         'capacite-de-combat': 20, 'capacite-de-tir': 20, force: 20, endurance: 20, initiative: 20,
@@ -194,7 +195,7 @@ describe('compendium', () => {
       label: 'Table de test',
       maison: 'Table de test',
       die: { n: 1, sides: 6 },
-      entries: [rangee.parse(originale)],
+      entries: [jugerSousCatalogue(catalogueDuProcessus(), () => rangee.parse(originale))],
     };
     setDataset('mutationTables', [...datasetArray('mutationTables'), document]);
 
@@ -223,7 +224,7 @@ describe('compendium', () => {
     setDataset('psychologies', [...datasetArray('psychologies'), initiale, autre, exclue]);
     const porteur = {
       id: 'codex-test-trait-psychologique', label: 'Trait de test', type: 'traits' as const, desc: 'Trait de test.', source,
-      capabilities: { psychType: traitCapabilitiesSchema.shape.psychType.parse(initiale.id) },
+      capabilities: { psychType: jugerSousCatalogue(catalogueDuProcessus(), () => traitCapabilitiesSchema.shape.psychType.parse(initiale.id)) },
     };
     setDataset('traits', [...datasetArray('traits'), porteur]);
     const { appel } = table();
@@ -249,8 +250,8 @@ describe('compendium', () => {
       datasetArray('psychologies').filter((e) => !e.psychImmune).map((e) => [option(e.id), e.label]),
     ));
     expect(boutonDe(atelier, option(initiale.id)).presse).toBe(true);
-    expect(traitCapabilitiesSchema.shape.psychType.safeParse(exclue.id).success).toBe(false);
-    expect(traitCapabilitiesSchema.shape.psychType.safeParse('psychologie-inexistante').success).toBe(false);
+    expect(parserSousCatalogue(traitCapabilitiesSchema.shape.psychType, exclue.id, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(traitCapabilitiesSchema.shape.psychType, 'psychologie-inexistante', catalogueDuProcessus()).success).toBe(false);
 
     const choisie = zonesDe(appel('compendium', boutonDe(atelier, option(autre.id)).jeu));
     expect(enregistrer(choisie)).toMatchObject({ psychType: autre.id });

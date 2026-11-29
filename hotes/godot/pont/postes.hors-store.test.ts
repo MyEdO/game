@@ -12,6 +12,8 @@ import { ameliorationsMontees, emblemeMonte, noeudsCaches, postesEnVigueur, post
 import { paletteDesCouleurs } from './composition';
 import { findCouleurById, findTeinteById, type EmblemeResolu } from '../../../src/noyau/index';
 import { couleursSchema } from '../../../src/data/schemas/grammaire/valeurs';
+import { jugerSousCatalogue } from '../../../src/data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 
 const COMMITES = await modelesCommites();
 
@@ -22,7 +24,7 @@ describe('la palette d’une pièce montée (`postesMontes`)', () => {
   const MANIFESTE = { postes: { tribord: [[-3, 1.9, 4]], proue: [[1.2, 5.6, 13]] } };
   const SERVIS = { 'canon-moyen': 'canon-moyen' };
   it('celle du véhicule, où la palette de la teinte de la pièce colore', () => {
-    const navire = paletteDesCouleurs(couleursSchema.parse({ bois: { id: 'peau-brune' }, metal: { id: 'peau-pale' } }));
+    const navire = paletteDesCouleurs(jugerSousCatalogue(catalogueDuProcessus(), () => couleursSchema.parse({ bois: { id: 'peau-brune' }, metal: { id: 'peau-pale' } })));
     expect(navire).toEqual({ bois: findCouleurById('peau-brune')!.color, metal: findCouleurById('peau-pale')!.color });
     const montes = postesMontes(MANIFESTE, [], [{ definition: 'canon-moyen', bord: 'tribord', teinte: 'aethyrique' }, { definition: 'canon-moyen', bord: 'proue' }], SERVIS, navire);
     expect(montes.map((m) => m.palette)).toEqual([{ ...navire, ...findTeinteById('aethyrique')!.palette }, navire]);
