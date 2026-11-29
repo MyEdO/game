@@ -245,13 +245,6 @@ export const LEGACY_VOCAB_SITES = [
     date: "2026-09-26",
   },
   {
-    fichier: "src/engine/overcast.test.ts",
-    motif: "désormais",
-    ancre: "TABLEAU DE SURINCANTATION (`VDM 02 l.207-215`), désormais en DONNÉE (`src/data/surincantation.json`,",
-    lot: "L7 désormais",
-    date: "2026-09-26",
-  },
-  {
     fichier: "src/engine/prix-offre-bandes.test.ts",
     motif: "désormais",
     ancre: "Ils sont désormais des fourchettes `{min, max}` lues par `findTableEntry` (`./tables`), la dernière",

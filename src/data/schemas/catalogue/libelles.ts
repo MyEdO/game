@@ -68,14 +68,14 @@ function libelleNu(category: string, id: string, cat: Catalogue): string | undef
 export function refLabel(category: string, ref: RefASpecialisation, repli: string | undefined, cat: Catalogue): PlayerText {
   if (ref.choix != null) return choixLabel(category, ref.id, ref.choix, cat);
   const base = dataLabel(libelleNu(category, ref.id, cat), repli ?? ref.id);
-  return ref.spec ? dataLabel(`${base} (${specLabel(category, ref.id, ref.spec, cat)})`) : base;
+  return ref.spec ? t('ref.auChoix', { base, mot: specLabel(category, ref.id, ref.spec, cat) }) : base;
 }
 
 export function choixLabel(category: string, id: string, choix: NonNullable<RefASpecialisation['choix']>, cat: Catalogue): PlayerText {
   const base = refLabel(category, { id }, undefined, cat);
   if (choix === 'toutes') return t('ref.auChoix', { base, mot: t('ref.motToutes') });
   return Array.isArray(choix) && choix.length
-    ? dataLabel(`${base} (${ouListe(choix.map((o) => specLabel(category, id, o, cat)))})`)
+    ? t('ref.auChoix', { base, mot: ouListe(choix.map((o) => specLabel(category, id, o, cat))) })
     : t('ref.auChoix', { base, mot: t('ref.motAuChoix') });
 }
 
