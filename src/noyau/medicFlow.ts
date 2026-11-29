@@ -58,28 +58,29 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { nomDe } from '../engine/nom';
+import { membresDeLaCompagnieDuGroupe, type EtatDesCompagnies } from './compagnies';
 
 /** Refus d'ouvrir l'infirmerie, tenue par le PNJ `npc` s'il y en a un : la raison affichée, ou `null`. En combat, les
  *  soins passent par la console. Sur un patient DEMANDÉ (`heroId`), son refus (`refusDuPatient`) ; sinon, il faut un
  *  patient qui s'offre, et le refus dit pourquoi le premier blessé ne s'offre pas. Verdict UNIQUE du geste
  *  `ouvrirLeMedecin` et de son offre (`gesteDeSoins`). */
-export function refusDeSoins(s: Pick<Jeu, 'battle' | 'party' | 'compagnies'>, heroId?: string, npc?: MedicNpc): string | null {
+export function refusDeSoins(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe'>, heroId?: string, npc?: MedicNpc): string | null {
   const enCombat = refusEnCombat('medic.inCombat')(s);
   if (enCombat) return enCombat;
   if (heroId != null) return refusDuPatient(s, heroId, { npc });
   if (patientParDefaut(s, npc)) return null;
-  const blesse = s.party.find(isHealable);
+  const blesse = membresDeLaCompagnieDuGroupe(s).find(isHealable);
   return blesse ? refusDuPatient(s, blesse.id, { npc }) : t('medic.personneASoigner');
 }
 
 /** L'offre de soigner le patient `patientId` (`ouvrirLeMedecin`) : son refus, `refusDeSoins`. PUR. */
-export function gesteDeSoins(s: Pick<Jeu, 'battle' | 'party' | 'compagnies'>, patientId: string): GesteFermable {
+export function gesteDeSoins(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe'>, patientId: string): GesteFermable {
   return { geste: { verbe: 'ouvrirLeMedecin', args: [patientId] }, refus: refusDeSoins(s, patientId) };
 }
 
-/** Le premier héros que l'infirmerie soigne (`refusDuPatient`). */
-const patientParDefaut = (s: Pick<Jeu, 'party' | 'compagnies'>, npc?: MedicNpc): string | undefined =>
-  s.party.find((h) => refusDuPatient(s, h.id, { npc }) === null)?.id;
+/** Le premier membre de la compagnie du groupe que l'infirmerie soigne (`refusDuPatient`, MyEdO/game#5251). */
+const patientParDefaut = (s: EtatDesCompagnies, npc?: MedicNpc): string | undefined =>
+  membresDeLaCompagnieDuGroupe(s).find((h) => refusDuPatient(s, h.id, { npc }) === null)?.id;
 
 /** Ouvre l'infirmerie (hors combat), tenue par le PNJ soigneur `npc` s'il y en a un (effet `medicalAid`), ou dit son
  *  refus (`refusDeSoins`). Patient : celui demandé, sinon le premier qui s'offre. */

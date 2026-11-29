@@ -81,8 +81,9 @@ export interface Partie {
   reprendreLaCadence: () => ResultatDeLAppel;
   /** Joue l'intention : au nom de son `siege` s'il est posé (`appliquerLIntentionDUnSiege`), sinon par l'action de
    *  l'état (`get()[type]`), celle qu'un invité a enrobée pour la demander à l'hôte (`transmettreLesIntentions`).
-   *  Une intention que son siège ne joue pas (`refusDeLIntention` : un verbe `monde` hors du siège du monde, et chez un
-   *  invité une intention qui porte un siège ou un verbe `hôte`) se refuse (`refuserGeste`), l'issue reste `'appliquee'`. */
+   *  Une intention que son siège ne joue pas (`refusDeLIntention` : un verbe `monde` hors du siège du monde, chez l'hôte
+   *  un verbe `invité` ou de jet que sa route refuse au siège local, et chez un invité une intention qui porte un siège
+   *  ou un verbe `hôte`) se refuse (`refuserGeste`), l'issue reste `'appliquee'`. */
   envoyer: (intention: Intention) => ResultatDeLAppel;
   /** Lance un scénario construit par l'hôte (`lancerLeScenario`), comme tout appel : ce que le lancement émet
    *  et écrit revient dans SON résultat. */

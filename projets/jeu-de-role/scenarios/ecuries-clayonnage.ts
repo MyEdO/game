@@ -1,11 +1,9 @@
-import { avecRencontres } from '../../../src/noyau';
+import { avecRencontres, paquetDuJeu, type Scene } from '../../../src/noyau';
 import type { FabriqueDId } from '../../../src/engine/fabriqueDId';
 import { contexteDeNaissanceDObjet, itemFromTrappingById, loadoutCreate, loadoutSetSlot, recomputeLoadout } from '../../../src/engine/items';
 import type { Combatant } from '../../../src/engine/types';
 import { herosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { diligenceCampaign } from '../campagnes';
-import { paquetDuJeu } from '../../../src/noyau/index';
-import type { Scene } from '../../../src/noyau/monde/scene';
 import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
 
 /**

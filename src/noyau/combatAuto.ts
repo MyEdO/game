@@ -467,7 +467,7 @@ export function willAutoResolve(s: Jeu): boolean {
   const pol = autoPolicyOf(s);
   if (!pol) return false;
   switch (pol.mode) {
-    case 'hostOnly': return false;
+    case 'never': return false;
     case 'self': return true;
     case 'choice': return cadenceAutoCombat() && (pickActiveModalKey(s) === 'destin' || !!pol.autoDrive);
     case 'partial': {
@@ -507,7 +507,7 @@ export function tickCombatAuto(get: Get, set: Set): void {
   const pol = autoPolicyOf(s);
   if (!pol) return;
   switch (pol.mode) {
-    case 'hostOnly':
+    case 'never':
       return;
     case 'choice':
       // Auto-combat seul : le Sauvetage par Destin est dépensé automatiquement pour éviter la mort,

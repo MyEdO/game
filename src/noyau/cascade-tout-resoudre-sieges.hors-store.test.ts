@@ -1,6 +1,6 @@
 /**
- * #1273 — « Tout résoudre » (`jetLancer('cascade')` sans rangée) sur une bande PARTAGÉE (`groupOwner`), en coop : un siège
- * ne résout que SES rangées en attente, l'hôte toute la bande (arbitrage du 2026-11-16 au ticket). « Continuer »
+ * #1273 — « Tout résoudre » (`jetLancer('cascade')` sans rangée) sur une bande PARTAGÉE (`groupOwner`), en coop : chaque
+ * siège, l'hôte compris, ne résout que les rangées des personnages qu'il contrôle (arbitrage du 2026-11-29, #5287). « Continuer »
  * (`jetValider('cascade')`) ne fait rien avancer tant qu'une rangée attend son jet (`stepReady`) ; la fenêtre affichée au siège
  * dit la même chose (`fermeturesDeLaFenetre`). Chemin complet : `appliquerLIntentionDUnSiege`, comme l'hôte le joue.
  */
@@ -62,7 +62,7 @@ const toutResoudreAuSiege = (siege: number) => {
   return fermeturesDeLaFenetre(banc.getState()).get(cleDuGeste(TOUT_RESOUDRE));
 };
 
-describe('#1273 — « Tout résoudre » d’une bande partagée : chacun les siens, l’hôte tout', () => {
+describe('#1273 — « Tout résoudre » d’une bande partagée : chacun les siens, l’hôte compris', () => {
   it('l’invité ne résout que SA rangée, puis « Continuer » ne fait rien avancer tant que celle de l’hôte attend', () => {
     table();
     expect(intention(1, 'jetLancer', ['cascade'])).toBe('appliquee');
@@ -108,11 +108,12 @@ describe('#1273 — « Tout résoudre » d’une bande partagée : chacun les si
     expect(toutResoudreAuSiege(1)).toBe('etapesJouees');
   });
 
-  it('l’hôte résout toute la bande', () => {
+  it('l’hôte ne résout que SA rangée : la bande attend celle de l’invité', () => {
     table();
     expect(intention(0, 'jetLancer', ['cascade'])).toBe('appliquee');
-    expect(banc.getState().pendingCascade!.cursor, 'la bande résolue, la séquence est au bilan').toBe(1);
-    expect(banc.getState().pendingCascade!.participants[0].participants!.every((r) => !!r.result)).toBe(true);
+    expect(resultatDe('h1'), 'la rangée de l’hôte').toBeTruthy();
+    expect(resultatDe('h2'), 'l’hôte résolvait la rangée de l’invité').toBeNull();
+    expect(banc.getState().pendingCascade!.cursor, 'la bande reste ouverte').toBe(0);
   });
 
   it('hors coop, le joueur seul résout toute la bande', () => {

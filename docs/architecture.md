@@ -750,8 +750,9 @@ src/noyau/classesDesActions.ts  La classe coop de chaque action manuscrite du no
                             local), module feuille dont `netOwnership` dérive la route de la classe `monde`.
 src/noyau/intentionsDeSiege.ts  Allowlist coop : `GUEST_INTENTS` que `reseau.ts` enrobe chez l'invité,
                             `refusDeLIntention` que `Partie.envoyer` lit avant tout effet ou envoi (un verbe
-                            `monde` hors du siège du monde ; chez l'invité, un verbe `hôte` ou une intention à
-                            siège), et `appliquerLIntentionDUnSiege`, seul point d'entrée d'une intention chez l'hôte.
+                            `monde` hors du siège du monde ; chez l'hôte, un verbe `invité` ou de jet que sa route
+                            refuse au siège local ; chez l'invité, un verbe `hôte` ou une intention à siège), et
+                            `appliquerLIntentionDUnSiege`, seul point d'entrée d'une intention chez l'hôte.
 src/noyau/monde/asciiMap.ts       AUTHORING de map en ASCII pour les scénarios de TEST et les GÉNÉRATEURS (un
                             paquet de campagne MANUSCRIT pose sa carte à l'éditeur, skill `creer-une-map`)
                             plutôt que poser les tuiles une à une. `parseAsciiRows(rows,

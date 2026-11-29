@@ -189,16 +189,14 @@ export function decidingSeat(s: Pick<Jeu, 'net'>): number {
  * bandeau spectateur) — il DÉLÈGUE à `seatOwns`, source unique du routage siège→combattant employée par
  * la validation d'intent : afficher et agir ne peuvent pas répondre différemment. Un ennemi / une étape
  * MONDE appartient donc au siège MJ (`gmSeat`) quand il existe, pas « à l'hôte par défaut ».
- * Solo (`mode:'local'`) : toujours vrai. Sans combattant concerné : l'hôte.
+ * Solo (`mode:'local'`) : toujours vrai. Sans combattant concerné : le siège du monde (`siegeDe`).
  * Pendant l'application d'un intent, « local » = le siège AGISSANT (cf. `withActingSeat`) — c'est ce
  * qui permet aux gardes d'action de `combatSlice` de servir l'invité sans une ligne de code par flux.
  */
 export function ownsLocal(state: Jeu, combatantId: string | undefined): boolean {
   const { mode, mySeat } = state.net;
   if (mode === 'local') return true;
-  if (actionDuSiege) return seatOwns(state, actionDuSiege.siege, combatantId); // `seatOwns` traite l'absence d'acteur
-  if (!combatantId) return mode === 'hote';
-  return seatOwns(state, mySeat, combatantId);
+  return seatOwns(state, actionDuSiege?.siege ?? mySeat, combatantId);
 }
 
 /**
@@ -366,8 +364,7 @@ export function humanControlled(s: Jeu, c: Combatant): boolean {
  *  - ennemi → le siège porte le rôle MJ (bac-à-sable) ; sans siège MJ, l'ennemi est à l'IA (qui roule
  *    sans ces verbes) et personne — hôte compris — ne dépense ses ressources ;
  *  - PNJ neutre → jamais ;
- *  - étape MONDE (`WORLD_STEP_OWNER`) ou jet sans acteur → `seatOwns` (le siège MJ s'il existe, l'hôte
- *    sinon).
+ *  - étape MONDE (`WORLD_STEP_OWNER`) ou jet sans acteur → `seatOwns` (le siège du monde, `worldSeat`).
  * Un `ownerId` qui ne désigne aucun combattant connu → faux (jamais d'affordance sur un jet inconnu).
  * Solo (`mode:'local'`) : un seul siège, il tient tout ce qu'un humain pilote.
  */
@@ -500,7 +497,7 @@ const CLIC_CARTE: Route = {
     const def = held ? HORS_MODAL_BY_PENDING[held] : undefined;
     if (!def) return null;
     const owner = def.owner(s);
-    return owner === '*' || seatOwns(s, seat, owner); // `undefined` → l'hôte (contrat de `seatOwns`)
+    return owner === '*' || seatOwns(s, seat, owner); // `undefined` → le siège du monde (`siegeDe`)
   },
 };
 
@@ -508,7 +505,7 @@ const CLIC_CARTE: Route = {
  * CLIC-TOKEN pendant une visée de TIR RAPIDE armée (Talent « Tir rapide ») : le clic n'ouvre pas un
  * ciblage ordinaire, il DÉCLENCHE le tir d'interruption du héros visant (`combatSlice.cliquerLeCombattant`
  * consulte `preemptAiming` AVANT toute autre garde) — la possession suit donc le TIREUR. Sans cela, la
- * pause de début de Round n'a AUCUN combattant actif (`turn: -1`) et le repli universel rendait l'hôte :
+ * pause de début de Round n'a AUCUN combattant actif (`turn: -1`) et le repli universel rendait le siège du monde :
  * le clic de l'invité tireur était refusé. Hors visée armée : la route du clic de carte, inchangée.
  */
 const CLIC_ENTITE: Route = {
@@ -632,7 +629,7 @@ const routeDuGesteDeFenetre = (declaration: (args: unknown[]) => GesteDeFenetreD
     if (geste.qui === 'quorum' || geste.qui === 'mondeAuQuorum') return true;
     if (geste.qui === 'monde') return ROUTE_DU_MONDE.rule(s, seat, args);
     const owner = geste.proprietaire(s);
-    return owner === '*' || seatOwns(s, seat, owner); // `undefined` → l'hôte (contrat de `seatOwns`)
+    return owner === '*' || seatOwns(s, seat, owner); // `undefined` → le siège du monde (`siegeDe`)
   },
 });
 
@@ -701,6 +698,26 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // Les gestes d'un PORTEUR, en combat comme hors combat : le siège du porteur de l'objet, lu dans l'état.
     ['utiliserLObjet', PAR_PORTEUR_DE_L_OBJET],
     ['poserLObjet', PAR_PORTEUR_DE_L_OBJET],
+    // Ce que possède un héros (#5287) : sa progression, son historique, ses faveurs et ses panoplies (le héros, 1ᵉʳ
+    // argument), ses objets (leur porteur ; le donneur transmet) et ses possessions (leur propriétaire, `siegeDe` ;
+    // l'embarquée décide de son embarquement), au siège de son propriétaire.
+    ...([
+      'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'acheterLeSort', 'acheterLaComposante',
+      'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'rompreLaFaveur', 'creerLaPanoplie',
+      'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'renommerLaPossession', 'remiserLaPossession',
+      'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'cederLaPossession', 'embarquer',
+    ] as const).map((a) => [a, PAR_ARG0] as const),
+    ...([
+      'equiperLObjet', 'rangerLObjet', 'poserLApparence', 'designerLeComposant', 'entrainerLaProthese', 'transmettreLObjet',
+    ] as const).map((a) => [a, PAR_PORTEUR_DE_L_OBJET] as const),
+    // L'évaluation d'un objet porté : son porteur ; d'une ligne de butin en fenêtre de partage (à tous), tout siège, le
+    // corps refusant une ligne absente (`cibleAEvaluer`).
+    ['evaluerLObjet', {
+      rule: (s, seat, args) => {
+        const uid = idArg(args[0]);
+        return uid !== undefined && porteurDeLObjet(s, uid) !== undefined ? PAR_PORTEUR_DE_L_OBJET.rule(s, seat, args) : true;
+      },
+    }],
     ['cliquerLaCase', CLIC_DU_CHAMP],
     // Le réglage d'un jet en attente (`routeDuReglage`).
     ['jetRegler', ROUTE_DU_REGLAGE],
@@ -731,7 +748,7 @@ function repliUniversel(s: Jeu, seat: number): boolean {
 }
 
 /** QUI TIENT LA MAIN au repli universel : le concerné de la modale ouverte ('*' = tous), sinon le combattant actif ;
- *  `undefined` : personne (hors combat, aucune modale), donc l'hôte. */
+ *  `undefined` : personne (hors combat, aucune modale), donc le siège du monde (`siegeDe`). */
 export function quiTientLaMain(s: Jeu): string | undefined {
   const owner = modalOwnerOf(s);
   if (owner !== null) return owner;

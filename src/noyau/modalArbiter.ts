@@ -4,12 +4,12 @@
  *  - `when`  : le pending qui l'active ;
  *  - `owner` : le combattant CONCERNÉ (gating coop « chacun voit SES modales » + validation des
  *              intents côté hôte) — `'*'` = tout le monde (sort ennemi : Contre-sort multi),
- *              `undefined` = aucun acteur joueur → l'HÔTE seul.
+ *              `undefined` = aucun acteur joueur → le SIÈGE DU MONDE seul (`sieges.siegeDe`).
  *  - `auto`  : POLITIQUE d'automatisation « Cadence de combat » (cf. `combatAuto.ts`) — REQUISE :
  *              ajouter une modale FORCE à déclarer comment elle s'auto-résout (le commit ne compile
  *              pas sinon → exhaustivité garantie). `self` = jet propre (drive = actions à enchaîner),
  *              `choice` = vrai choix joueur (Rapide laisse ; l'IA tranche en Auto-combat), `partial` =
- *              pilote dédié (cascade pas-à-pas, révélation auto-acquittée), `hostOnly` = hors-combat / jamais auto.
+ *              pilote dédié (cascade pas-à-pas, révélation auto-acquittée), `never` = jamais auto-résolu.
  *
  * AJOUTER UNE MODALE = UNE entrée ici (+ son composant dans `ui/ActiveModal.COMPONENT`).
  * `pickActiveModalKey` et `modalOwnerOf` sont DÉRIVÉS du registre — rien d'autre à toucher.
@@ -32,7 +32,7 @@ export type ArbiterState = Partial<Jeu>;
 /** Verbes qu'un joueur JOUE dans une fenêtre (jet, choix, confirmation, refus) : des actions de la partie. */
 export type VerbesDeFenetre = readonly (keyof ActionsDuNoyau)[];
 
-/** La déclaration EXPLICITE d'une fenêtre sans verbe de joueur à elle (pur affichage, ou geste de l'hôte seul) :
+/** La déclaration EXPLICITE d'une fenêtre sans verbe de joueur à elle (pur affichage, ou geste du siège du monde seul) :
  *  une liste vide anonyme ne la vaut pas (`fenetres-nomment-leurs-verbes.hors-store.test.ts`). */
 export const AUCUN_VERBE_DE_JOUEUR: readonly never[] = Object.freeze([]);
 
@@ -90,7 +90,7 @@ export type AutoPolicy =
                                                                             // Auto-combat tranche — `autoDrive` = actions à
                                                                             // enchaîner si l'IA doit le résoudre (ex. cast)
   | { mode: 'partial' }                                                    // cascade / révélation : pilote dédié (combatAuto)
-  | { mode: 'hostOnly' };                                                  // hors-combat / hôte : jamais auto-résolu
+  | { mode: 'never' };                                                  // jamais auto-résolu
 
 export interface ModalDef<K extends string = string> {
   key: K;
@@ -101,7 +101,7 @@ export interface ModalDef<K extends string = string> {
    *  les gestes qui ENGAGENT ou QUITTENT le tour restent fermés (#1852) — la situation, elle, dure.
    *  Lu par `modalHolds` (gardes clavier/manette), jamais par le rendu. */
   tientLaMain?: (s: ArbiterState) => boolean;
-  /** Combattant concerné ('*' = tous ; undefined = hôte seul). */
+  /** Combattant concerné ('*' = tous ; undefined = le siège du monde seul). */
   owner: (s: ArbiterState) => string | undefined | '*';
   /** Politique d'automatisation (Cadence de combat) — REQUISE. */
   auto: AutoPolicy;
@@ -142,7 +142,7 @@ export const MODAL_DEFS = [
   // DÉSIGNATION d'un héros pour un état de campagne (EDO 02 l.91) : décision de GROUPE, au siège du
   // MONDE (`WORLD_STEP_OWNER` — celui de `ownsGroupDecision`, comme le dialogue) ; jamais auto-résolue. Elle se
   // clôt sans choix une fois aucun héros vivant à désigner.
-  { key: 'designationHeros', when: (s) => !!s.pendingDesignationHeros, owner: () => WORLD_STEP_OWNER, auto: { mode: 'hostOnly' }, covers: ['pendingDesignationHeros'], sortie: 'proprietaire', sortieFermee: (s) => (s.party?.some((h) => !h.dead) ? 'herosADesigner' : null) },
+  { key: 'designationHeros', when: (s) => !!s.pendingDesignationHeros, owner: () => WORLD_STEP_OWNER, auto: { mode: 'never' }, covers: ['pendingDesignationHeros'], sortie: 'proprietaire', sortieFermee: (s) => (s.party?.some((h) => !h.dead) ? 'herosADesigner' : null) },
   { key: 'renier', when: (s) => !!s.pendingRenounce, owner: (s) => s.pendingRenounce?.heroId, auto: { mode: 'choice' }, covers: ['pendingRenounce'] },
   // Battement (LDB 10 l.103) : jet PROPRE de CC (non opposé) → 'self' (Lancer puis Appliquer).
   { key: 'battement', when: (s) => !!s.pendingBattement, owner: (s) => s.pendingBattement?.attackerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'battement' }, { verbe: 'jetValider', flux: 'battement' }] }, covers: ['pendingBattement'], flux: ['battement'] },
@@ -187,13 +187,13 @@ export const MODAL_DEFS = [
   // L'infirmerie CÈDE le devant à une CASCADE en cours (`!s.pendingCascade`) — le Test d'infection
   // post-opératoire (LDB 10 l.184) est un jet INFLUENÇABLE qui doit passer AU-DESSUS du panneau ; à sa
   // clôture l'infirmerie RÉAPPARAÎT (même patron que `soins` cédant à `infirmerie`).
-  { key: 'infirmerie', when: (s) => !!s.medic && !s.pendingCascade, owner: decideurDuSoin, auto: { mode: 'hostOnly' }, covers: ['pendingSurgery'], flux: ['soins', 'chirurgie'], sortie: 'proprietaire', sortieFermee: (s) => (soinEnCours(s) ? 'soinEnCours' : null) }, // pendingHeal COUVERT par 'heal' ci-dessous (l'infirmerie le lit aussi, mais n'en est pas l'unique propriétaire)
+  { key: 'infirmerie', when: (s) => !!s.medic && !s.pendingCascade, owner: decideurDuSoin, auto: { mode: 'never' }, covers: ['pendingSurgery'], flux: ['soins', 'chirurgie'], sortie: 'proprietaire', sortieFermee: (s) => (soinEnCours(s) ? 'soinEnCours' : null) }, // pendingHeal COUVERT par 'heal' ci-dessous (l'infirmerie le lit aussi, mais n'en est pas l'unique propriétaire)
   // Repos (nuit) : chacun règle SES héros et se dit prêt, le siège du monde dort au quorum — modale chez tous.
-  { key: 'repos', when: (s) => !!s.pendingRest, owner: () => '*', auto: { mode: 'hostOnly' }, covers: ['pendingRest'], validation: 'mondeAuQuorum', sortie: 'monde', sortieFermee: (s) => (s.pendingRest?.travelHalt ? 'halteDeVoyage' : null) },
+  { key: 'repos', when: (s) => !!s.pendingRest, owner: () => '*', auto: { mode: 'never' }, covers: ['pendingRest'], validation: 'mondeAuQuorum', sortie: 'monde', sortieFermee: (s) => (s.pendingRest?.travelHalt ? 'halteDeVoyage' : null) },
   // Conseil de bord (paie hebdomadaire + Moral, #229) : décision de bourse PARTAGÉE → le siège du monde (comme
   // les autres actions à l'argent du groupe, `CHOIX_DES_FENETRES.conseil`) ; hors-combat, jamais auto (la cadence
   // auto ne l'ouvre pas).
-  { key: 'conseil', when: (s) => !!s.pendingCouncil, owner: () => WORLD_STEP_OWNER, auto: { mode: 'hostOnly' }, covers: ['pendingCouncil'], sortie: 'monde', sortieFermee: (s) => (s.pendingCouncil?.phase === 'bilan' ? null : 'paieDue') },
+  { key: 'conseil', when: (s) => !!s.pendingCouncil, owner: () => WORLD_STEP_OWNER, auto: { mode: 'never' }, covers: ['pendingCouncil'], sortie: 'monde', sortieFermee: (s) => (s.pendingCouncil?.phase === 'bilan' ? null : 'paieDue') },
   { key: 'soins', when: (s) => !!s.pendingHeal && !s.medic, owner: (s) => s.pendingHeal?.healerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'soins' }, { verbe: 'jetValider', flux: 'soins' }] }, covers: ['pendingHeal'], flux: ['soins'] },
   // (Le Contre-sort (Dissipation) est une RÉACTION au Sort figé dans `pendingCast`, rendue DANS la
   //  modale `cast` ci-dessous : une rangée `RollRow` par contre-lanceur (`pendingCounterspell
@@ -257,7 +257,7 @@ export const MODAL_DEFS = [
   //  useTestJetProps) — `pendingTest` coexiste comme porteur de données, comme `pendingAttack` pour l'attaque.)
   // Jet d'Activité d'interlude (LDB 23) — hors combat, même règle coop qu'en combat : le PROPRIÉTAIRE
   // du héros joue, les autres voient « X joue… ».
-  { key: 'activite', when: (s) => !!s.pendingActivity, owner: (s) => s.pendingActivity?.heroId, auto: { mode: 'hostOnly' }, covers: ['pendingActivity'], flux: ['activite'] },
+  { key: 'activite', when: (s) => !!s.pendingActivity, owner: (s) => s.pendingActivity?.heroId, auto: { mode: 'never' }, covers: ['pendingActivity'], flux: ['activite'] },
   { key: 'corruption', when: (s) => !!s.pendingCorruption, owner: (s) => s.pendingCorruption?.heroId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'corruption' }, { verbe: 'jetValider', flux: 'corruption' }] }, covers: ['pendingCorruption'], flux: ['corruption'] },
 ] as const satisfies readonly ModalDef[];
 
@@ -307,7 +307,7 @@ export function voyageHubActive(s: ArbiterState): boolean {
  * Registre des pendings HORS-modale (#284) : pas d'entrée `MODAL_DEFS`, rendus par un ÉCRAN dédié
  * (`ScreenShell`/panneau de jeu) plutôt qu'une modale de combat — marché/butin/victoire/campagne/
  * ciblage carte… Chaque entrée déclare son OWNER coop, MÊME VOCABULAIRE que `ModalDef.owner`
- * ('*' = tous les sièges voient/agissent, `undefined` = hôte seul).
+ * ('*' = tous les sièges voient/agissent, `undefined` = le siège du monde seul).
  */
 export interface HorsModalDef<K extends string = string> {
   key: K;
@@ -340,12 +340,12 @@ export const HORS_MODAL = [
   { key: 'butin', pendingKey: 'pendingLoot', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'monde' }, // Butin hors victoire : chacun voit qui l'emporte
   { key: 'victoire', pendingKey: 'pendingVictory', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'quorum', drive: 'sortie' }, // Écran de victoire : chaque siège se dit prêt, le quorum le ferme
   { key: 'viseeDeSiege', pendingKey: 'pendingSiegeAim', tientLaMain: true, owner: (s) => s.pendingSiegeAim?.gunnerId, verbes: ['cliquerLaCase'], sortie: 'proprietaire' }, // Placeur de case (ciblage carte, pas de modale) : le clic de case dépose l'impact
-  { key: 'interaction', pendingKey: 'pendingInteract', tientLaMain: false, owner: () => undefined }, // Interaction de décor : hôte (pas de héros structuré porté par le pending)
+  { key: 'interaction', pendingKey: 'pendingInteract', tientLaMain: false, owner: () => undefined }, // Interaction de décor : le siège du monde (pas de héros structuré porté par le pending)
   { key: 'debutDuRound', pendingKey: 'pendingRoundStart', tientLaMain: true, owner: () => '*', verbes: ['cliquerLaCase'], validation: 'quorum', drive: 'validation' }, // Pause de début de Round (fenêtre Chance) : chaque siège se dit prêt, le quorum lance le Round ; le clic du combattant tire la visée armée (Tir rapide)
   { key: 'activitesEnMer', pendingKey: 'pendingSeaActivities', tientLaMain: true, owner: () => '*', validation: 'monde' }, // Activités hebdomadaires en mer : chaque siège choisit pour ses héros, le siège du monde valide la semaine
   { key: 'relacheATerre', pendingKey: 'pendingShoreLeave', tientLaMain: true, owner: () => '*' }, // Relâche à terre (MDG 15) : décision de groupe
-  { key: 'campagne', pendingKey: 'pendingCampaign', tientLaMain: false, owner: () => undefined }, // Campagne choisie au menu : un écran de l'hôte avant tout siège, que « Lancer » charge
-  { key: 'commandes', pendingKey: 'pendingOrders', tientLaMain: false, owner: () => undefined }, // Commandes d'interlude : dépense de bourse de groupe, hôte
+  { key: 'campagne', pendingKey: 'pendingCampaign', tientLaMain: false, owner: () => undefined }, // Campagne choisie au menu, avant tout siège : son lancement passe par `Partie.lancer`
+  { key: 'commandes', pendingKey: 'pendingOrders', tientLaMain: false, owner: () => undefined }, // Commandes d'interlude : chaque commande se passe au siège de son héros (`commanderLObjet`)
   // Balayage / 2ᵉ frappe : ciblage carte (TargetPrompt), pas de modale — leurs gestes (enchaîner par le clic du
   // combattant, terminer, renoncer) sont ceux de l'ATTAQUANT qui les tient (#1016).
   { key: 'frappeMortelle', pendingKey: 'pendingCleave', tientLaMain: true, owner: (s) => s.pendingCleave?.attackerId, verbes: ['cliquerLaCase'], sortie: 'proprietaire' },

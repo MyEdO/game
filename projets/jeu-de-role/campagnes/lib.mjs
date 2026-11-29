@@ -12,10 +12,7 @@
  * l'architecture, les murs, les couches et les rencontres passent par ce contrat. L'auteur écrit des IDS ; ce fichier ne fait
  * que les VALIDER exactement (fail-fast, doctrine « labels interdits »).
  */
-import { buildScene } from '../../../src/noyau/mapSpec.ts';
-import { documentDeProjet } from '../../../src/noyau/worldMap.ts';
-import { emptyNarratif } from '../../../src/noyau/monde/campaignNarratif.ts';
-import { idDuCorps } from '../../../src/noyau/monde/scene.ts';
+import { buildScene, documentDeProjet, emptyNarratif, idDuCorps } from '../../../src/noyau/index.ts';
 import {
   findCreatureById,
   byId,

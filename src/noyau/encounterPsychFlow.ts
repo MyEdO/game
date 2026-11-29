@@ -114,7 +114,7 @@ function psychRow(hero: Combatant, kind: string, sansPeur: boolean): BatchPartic
  *
  * DÉCLARATION au socle (`makeBandFactory`, #1262 V2) : la POSSESSION est posée par le mint
  * (`bandStep`) — plusieurs héros appelés → `groupOwner`, un seul → SON `actorId`. Sans elle, l'arbitre
- * (`modalArbiter`) rendait la fenêtre à l'HÔTE SEUL et le siège qui tient le héros ne voyait jamais la
+ * (`modalArbiter`) rend la fenêtre au siège du monde et le siège qui tient le héros ne voit jamais la
  * rangée où se joue SON Test de Calme (classe #1268).
  */
 const psychBands = makeBandFactory<PsychDue>({

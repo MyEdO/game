@@ -127,7 +127,7 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
     const briseEpee = { ...itemFromTrappingById('brise-epee', idsDeTest)!, damageTaken: 1 };
     const { partie } = ouvrir(false, [briseEpee]);
     try {
-      const ligne = () => objetsAReparer(partie.etat().party, findTrappingById).find(({ item }) => item.uid === briseEpee.uid)!;
+      const ligne = () => objetsAReparer(partie.etat(), findTrappingById).find(({ item }) => item.uid === briseEpee.uid)!;
       expect(ligne().refus).toBeNull();
       const cout = toBrass(coutDeReparation(ligne().item, findTrappingById));
       expect(cout).toBeGreaterThan(0);
@@ -163,7 +163,7 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
     try {
       const demande = { giveHeroId: etat.party[0].id, giveTrappingId: 'corde', getStockId: 'hallebarde', getCount: 1 };
       const texte = 'Troc : il faut 5 × Corde à céder (1 disponible(s)).';
-      expect(devisDeTroc(etat.merchant, etat.party, demande, findTrappingById).refus).toBe(texte);
+      expect(devisDeTroc(etat.merchant, etat, demande, findTrappingById).refus).toBe(texte);
       for (const args of choixDuTroc(etat, demande)) partie.envoyer({ type: 'fenetreChoisir', args });
       expect(partie.etat().merchant!.stock).toEqual([{ id: 'hallebarde', qty: 3 }]);
       expect(partie.etat().journal.some((l) => l.texte.includes(texte))).toBe(true);
@@ -183,7 +183,7 @@ describe('#3059 — vente au panier : le crédit est le total du devis de l’é
       partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterALaVente', 'v1'] });
       partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterALaVente', 'v2'] });
       const s = partie.etat();
-      const devis = devisDeVente(s.merchant!, s.party, findTrappingById);
+      const devis = devisDeVente(s.merchant!, s, findTrappingById);
       const somme = s.party[0].items!.filter((i) => i.uid === 'v1' || i.uid === 'v2').reduce((n, i) => n + toBrass(sellGain(i, s.merchant!, findTrappingById)), 0);
       expect(toBrass(devis.total)).toBe(somme);
       expect(somme).toBeGreaterThan(0);
