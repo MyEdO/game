@@ -287,8 +287,10 @@ describe('#1426 — le flux RNG de la vente terrestre ne dépend pas de l’opti
     vendreALaHalle(get, set, lot.uid);
     expect(get().pendingCascade, 'le siège du monde tient la fenêtre : elle s’ouvre même sans option de pose').toBeTruthy();
     lancer(); // 1ʳᵉ tentative : le dé se LANCE (aucune pose), c'est le geste sans option
-    lancer(); // 2ᵉ tentative (moitié du lot), la 1ʳᵉ ayant raté sous cette graine
-    lancer(); // le Marchandage, son jet de marchandeur lancé contre celui du marchand, figé à l'ouverture
+    lancer(); // la 1ʳᵉ ayant raté sous cette graine, « Proposer la moitié » (MSRC 13 l.146) : aucun dé
+    lancer(); // 2ᵉ tentative (moitié du lot)
+    lancer(); // la conclusion à la Mise à prix, « Marchander » (MSRC 13 l.158) : aucun dé, le marchand figé à l'ouverture
+    lancer(); // le Marchandage, son jet de marchandeur lancé contre celui du marchand
     lancer(); // la conclusion, « Conclure » (MSRC 13 l.158) : aucun dé
     expect(get().pendingCascade).toBeNull();
     const vente = get().journal.find((l) => l.texte.includes('vendus'))?.texte;
@@ -324,6 +326,7 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
     marcheAvecLot();
     vendreALaHalle(get, set, lot.uid);
     poser(1); // ≤ 70 → acheteur trouvé
+    lancer(); // « Marchander »
     lancer(); // le Marchandage
     lancer(); // la conclusion, « Conclure »
     const j = get().journal.map((e) => e.texte).join('\n');
@@ -335,6 +338,7 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
     marcheAvecLot();
     vendreALaHalle(get, set, lot.uid);
     poser(99); // > 70 → pas d'acheteur pour tout le lot
+    lancer(); // « Proposer la moitié »
     const p = get().pendingCascade;
     expect(p, 'la 2ᵉ tentative est une SECONDE étape posable').toBeTruthy();
     const step = p!.participants[p!.cursor];
@@ -347,7 +351,9 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
     marcheAvecLot();
     vendreALaHalle(get, set, lot.uid);
     poser(99);
+    lancer(); // « Proposer la moitié »
     poser(1);
+    lancer(); // « Marchander »
     lancer(); // le Marchandage
     lancer(); // la conclusion, « Conclure »
     const j = get().journal;
@@ -361,6 +367,7 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
     marcheAvecLot();
     vendreALaHalle(get, set, lot.uid);
     poser(99);
+    lancer(); // « Proposer la moitié »
     poser(99);
     expect(get().journal.map((e) => e.texte).join('\n')).toContain('aucun acheteur intéressé à Altdorf (Demande 70)');
     expect(get().pendingCascade).toBeNull();

@@ -153,7 +153,7 @@
     ],
     "etat": "complet",
     "ticket": null,
-    "notes": "Marchandage de cargaison, port et halle : étape de cascade à opposition figée (negoceDeCargaison.ts), prévu = appliqué (#4810). La vente se conclut ou se refuse dans une étape de choix qui suit le jet (etapeDeConclusion ; MSRC 13 l.158, MDG 15 l.385)."
+    "notes": "Marchandage de cargaison, port et halle : étape de cascade à opposition figée (negoceDeCargaison.ts), prévu = appliqué (#4810). Le Marchandage est facultatif (etapeDAchat, etapeDeConclusion ; MSRC 13 l.127, l.158 ; MDG 15 l.335, l.385) ; la vente se conclut ou se refuse au prix proposé ; après un acheteur introuvable, le meneur propose la moitié du lot ou renonce (etapeDeLaMoitie ; MSRC 13 l.146, MDG 15 l.362)."
   },
   {
     "id": "equipage",

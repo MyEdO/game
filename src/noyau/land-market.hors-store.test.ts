@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { acheterAuMarche, deDuMarchandeur, etapeCourante, marchanderEtLire, ouvrirLeMarchandageDeVente, poserLeDeDuMarchandeur } from './cargaison.testkit';
+import { acheterAuMarche, deDuMarchandeur, marchander, marchanderEtLire, ouvrirLeMarchandageDeVente, poserLeDeDuMarchandeur } from './cargaison.testkit';
 import { t } from '../i18n';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { emptyScene } from './monde/scene';
@@ -83,7 +83,7 @@ function freshState(withCarrier = true) {
 }
 
 /** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur, puis validé. */
-function marchander(d100: number): void {
+function marchanderAuDe(d100: number): void {
   poserLeDeDuMarchandeur(get, d100);
   get().jetValider('cascade');
   banc.reprendreLesEnAttente();
@@ -177,7 +177,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     seedBattleRng(3);
     const before = partyMoneyTotal(get).gold;
     lesDesA(1, 99, () => acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, 'metal', 20));
-    marchander(deDuMarchandeur(etapeCourante(get), 6));
+    marchanderAuDe(deDuMarchandeur(marchander(get), 6));
     expect(get().journal.some((l) => /remise de 30 %/.test(l.texte)), get().journal.map((e) => e.texte).join('\n')).toBe(true);
     expect(before - partyMoneyTotal(get).gold).toBe(140); // 20 Enc × 10 CO × 0,7
   });

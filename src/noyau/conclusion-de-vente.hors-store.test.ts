@@ -114,7 +114,7 @@ for (const lieu of LIEUX) {
         const desabonne = banc.subscribe((s) => { if (s.pendingCascade) vue = s.pendingCascade; });
         trancherLaConclusion(get, 'renoncer');
         desabonne();
-        const conclusion = (vue as Jeu['pendingCascade'])?.participants.find((e) => e.kind === lieu.conclusion);
+        const conclusion = (vue as Jeu['pendingCascade'])?.participants.filter((e) => e.kind === lieu.conclusion).pop();
         expect(conclusion?.chosen, 'l’option retenue sur l’étape').toBe('renoncer');
         expect(toBrass(partyMoneyTotal(get))).toBe(bourse);
         expect(lieu.encTenu(get())).toBe(enc);

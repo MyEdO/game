@@ -22,7 +22,7 @@ import { testValue } from '../engine/skills';
 import { setRule } from '../engine/policy';
 import { partyMoneyTotal, payFromGroup } from './bourseFlow';
 import {
-  acheterAuMarche, aLaHalleDeTest, auPortDeTest, CONVOI_DE_TEST, etapeCourante, ouvrirLeMarchandageDeVente, PORT_DE_TEST, poserLeDeDuMarchandeur, prixEnVue,
+  acheterAuMarche, aLaHalleDeTest, auPortDeTest, CONVOI_DE_TEST, marchander, ouvrirLeMarchandageDeVente, PORT_DE_TEST, poserLeDeDuMarchandeur, prixEnVue,
   trancherLaConclusion,
 } from './cargaison.testkit';
 import { lesDesA } from './battleRng.testkit';
@@ -176,7 +176,7 @@ describe('le négoce de cargaison prévoit le prix que sa validation applique (M
    *  publie avant la validation, les dés que la validation tire (aucun : l'opposition est figée à l'ouverture, le jet
    *  du marchandeur est posé) et ce que la bourse a varié. */
   function validerLeNegoce(genre: string, d100: number) {
-    expect(etapeCourante(get).kind).toBe(genre);
+    expect(marchander(get).kind).toBe(genre);
     poserLeDeDuMarchandeur(get, d100);
     const prevus = prixEnVue(get);
     const avant = toBrass(partyMoneyTotal(get));

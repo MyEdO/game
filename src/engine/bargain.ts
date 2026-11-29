@@ -2,10 +2,14 @@
  * Marchandage RAW — achat (LDB 59 l.43) et vente (LDB 59 l.54) d'objets du commerce courant ; négoce
  * de cargaison (MDG 15 l.335/385, MSRC 13 l.127/158 → WFJDR p.291 = LDB 59 l.43).
  */
+import type { TestDesigne } from './skills';
 import { SL_ASTOUNDING, type OpposedResult } from './tests';
 
 /** Le sens d'un prix marchandé : ce que le groupe achète ou ce qu'il vend. */
 export type SensDuPrix = 'achat' | 'vente';
+
+/** Le Test opposé de Marchandage, du joueur comme de l'opposant. LDB 59 l.43 */
+export const MARCHANDAGE: TestDesigne = { skill: { id: 'marchandage' } };
 
 /** Issue d'un Test opposé de Marchandage, vue de l'acheteur (LDB 59 l.43). */
 export interface BargainOutcome {

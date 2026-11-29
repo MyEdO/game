@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { acheterAuMarche, deDuMarchandeur, etapeCourante, marchanderEtLire, ouvrirLeMarchandageDeVente } from './cargaison.testkit';
+import { acheterAuMarche, deDuMarchandeur, marchander, marchanderEtLire, ouvrirLeMarchandageDeVente } from './cargaison.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -14,7 +14,6 @@ import { persistCarriersCargo } from './carriers';
 import { createHero } from '../engine/character';
 import { testValue } from '../engine/skills';
 import type { Possession } from '../engine/possession';
-import type { CascadeStep } from './pendings';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { RULE_REF } from '../engine/ruleRefs';
 
@@ -82,7 +81,7 @@ describe('Marchandage PORTUAIRE soutenu : le Soutien ne départage pas (LDB 12 l
     const { leader, helper } = pairAvecSoutien();
     setupPort([leader, helper]);
     acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20);
-    const step = get().pendingCascade!.participants[0] as CascadeStep;
+    const step = marchander(get);
     expect(step.kind).toBe('port-achat-marchandage');
     expect(step.base).toBe(45); // Niveau de Compétence NU (LDB 09 l.17) — la grandeur du départage (l.160)
     expect(step.mods?.[0]).toMatchObject({ ref: RULE_REF.soutien, value: 10 }); // 1 soutien éligible (l.189-190)
@@ -93,7 +92,7 @@ describe('Marchandage PORTUAIRE soutenu : le Soutien ne départage pas (LDB 12 l
     const { leader, helper } = pairAvecSoutien(40);
     setupPort([leader, helper]);
     lesDesA(1, 1, () => acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20));
-    const etape = etapeCourante(get);
+    const etape = marchander(get);
     expect(etape.meta?.opposed?.aT.base).toBeGreaterThan(40);
     const ligne = marchandeEtLit(deDuMarchandeur(etape, 0, { marchand: buySellerDR(true, false) }));
     expect(ligne).toMatch(/surcoût de \d+ %/);
@@ -155,7 +154,7 @@ describe('Marchandage TERRESTRE soutenu : la Compétence nue départage (MSRC 13
   it('ACHAT, DR égal : Compétence NUE sous celle du marchand → surcoût, alors que la valeur SOUTENUE la dépasse', () => {
     const leader = setupLand(NUE_TERRESTRE);
     lesDesA(7, 20, () => acheterALaHalle(get, set, LAND_CARRIER, 'vin-eau-de-vie', 40));
-    const etape = etapeCourante(get);
+    const etape = marchander(get);
     expect(etape.kind).toBe('halle-achat-marchandage');
     const marchand = etape.meta!.opposed!.aT.base!;
     expect(NUE_TERRESTRE).toBeLessThan(marchand);

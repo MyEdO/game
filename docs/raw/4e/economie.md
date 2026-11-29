@@ -350,7 +350,7 @@ Taille disponible = **(Taille + Richesse) × résultat 1d100**, arrondi à la di
 
 ### Étape 4 — Marchandage à l'achat
 
-Test opposé de **Marchandage** vs. le vendeur : ±10 %, « jusqu'à 20 % si le Personnage possède le Talent Négociateur », procédure renvoyée à « la page 291 du livre de règles WFJDR » (MSRC 13 l.127) = LDB 59 l.43. Règle effective : celle du Marchandage d'objet, cumul de Négociateur compris (arbitrage #2547, 2026-10-09, voir [Marchandage](#marchandage--test-opposé-réductions-négociateur)) — ±10 %, +10 % au Succès Stupéfiant, +10 % avec Négociateur.
+Test opposé de **Marchandage** vs. le vendeur, facultatif (« les Personnages peuvent négocier le prix », MSRC 13 l.127) : ±10 %, « jusqu'à 20 % si le Personnage possède le Talent Négociateur », procédure renvoyée à « la page 291 du livre de règles WFJDR » (MSRC 13 l.127) = LDB 59 l.43. Règle effective : celle du Marchandage d'objet, cumul de Négociateur compris (arbitrage #2547, 2026-10-09, voir [Marchandage](#marchandage--test-opposé-réductions-négociateur)) — ±10 %, +10 % au Succès Stupéfiant, +10 % avec Négociateur.
 
 **Compétence Marchandage d'un marchand classique** : 32–50 (lancer 2d10+30 ou choisir).
 
@@ -363,7 +363,7 @@ Test opposé de **Marchandage** vs. le vendeur : ±10 %, « jusqu'à 20 % si le 
 - Un emplacement **ne demande pas** ce qu'il produit lui-même (exception : vin/eau-de-vie Supérieur → toujours d10 PE d'acheteurs).
 - Interdiction de vendre à l'emplacement d'achat (attendre 1 semaine minimum, ou se déplacer).
 
-**Chance de trouver un acheteur** : Taille × 10, +30 si l'emplacement a Commerce en Produits. Lancer 1d100 ≤ résultat → acheteur trouvé. Si raté : proposer la moitié de la cargaison et relancer.
+**Chance de trouver un acheteur** : Taille × 10, +30 si l'emplacement a Commerce en Produits. Lancer 1d100 ≤ résultat → acheteur trouvé. Si raté : au choix, proposer la moitié de la cargaison et relancer (MSRC 13 l.146).
 
 **Offre de l'acheteur (Mise à prix)** selon la Richesse de l'emplacement :
 
@@ -377,7 +377,7 @@ Test opposé de **Marchandage** vs. le vendeur : ±10 %, « jusqu'à 20 % si le 
 
 La colonne « Description » est décalée d’un rang dans la table de Mise à prix (MSRC 13 l.150-156), et l’exemple de Kemperbad (Prospère, indice 4, +5 %, MSRC 13 l.174) confirme la lecture par indice avec les libellés de la table d’Indice de richesse (MSRC 13 l.52-60). [#1664](https://github.com/MyEdO/game/issues/1664)
 
-Puis Test opposé de **Marchandage** pour ajuster (comme à l'achat : ±10 %, +10 % au Succès Stupéfiant, +10 % avec Négociateur).
+Puis Test opposé de **Marchandage**, facultatif (MSRC 13 l.158), pour ajuster (comme à l'achat : ±10 %, +10 % au Succès Stupéfiant, +10 % avec Négociateur).
 
 **Renoncer à la vente** : au prix proposé, avec ou sans Marchandage, les Personnages concluent ou renoncent (MSRC 13 l.158).
 

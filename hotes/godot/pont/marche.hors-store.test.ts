@@ -65,7 +65,10 @@ describe('le marché de cargaison par le pont', () => {
     const porteurs = compose.vue.zones['fenetre.reglages'].find((e) => e.id === CHOIX_PORTEUR) as Choix;
     jouer(porteurs.valeurs[0].jeu);
     const marchande = jouer({ type: 'fenetreChoisir', args: ['marcheDeTerre', 'acheter', true] });
-    expect(marchande.vue.projection.fenetre?.cle, 'le Marchandage du lot se joue dans sa fenêtre de jet (MSRC 13 l.127)').toBe('cascade');
+    expect(marchande.vue.projection.fenetre?.cle, 'l’achat du lot se tranche dans sa fenêtre de jet').toBe('cascade');
+    const choix = marchande.vue.zones['fenetre.reglages'].find((e): e is Choix => e.type === 'choix' && e.id === 'jetRegler@cascade#choix')!;
+    expect(choix.valeurs.map((v) => v.libelle), 'marchander, ou acheter au prix plein (MSRC 13 l.127)').toEqual(['Marchander', expect.stringMatching(/^Acheter à /)]);
+    jouer(choix.valeurs[0].jeu);
     const jete = jouer({ type: 'jetLancer', args: ['cascade'] });
     const prixDe = (x: Suite) => x.vue.projection.jets.flatMap((j) => j.lignes.flatMap((l) => l.consequences ?? [])).filter((f) => f.genre === 'prix');
     const prevu = prixDe(jete);

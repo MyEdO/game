@@ -11,6 +11,7 @@
  */
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { PlayerText } from '../i18n/playerText';
+import { MARCHANDAGE } from '../engine/bargain';
 import type { TrappingResolver } from '../engine/items';
 import type { Jeu } from './etat';
 import { bouclierDuBinome, bouclierDuBinomeEnJeu } from './combat/surnombre';
@@ -996,8 +997,6 @@ const testeDuRechargement = (p: PendingReload, actor: Combatant): TestDesigne =>
 /** Ce que teste l'Évaluation `p` : Évaluation, ou Intuition en Détection (`APPRAISE_SKILL`). LDB 59 l.41 ; LDB 10 l.336 */
 const testeDEvaluation = (p: PendingAppraise): TestDesigne => designeGaranti(APPRAISE_SKILL[p.mode ?? 'evaluation'], p.actorId);
 
-/** Test opposé de Marchandage, du joueur comme de l'opposant. LDB 59 l.43 */
-const MARCHANDAGE: TestDesigne = { skill: { id: 'marchandage' } };
 
 /** Test d'Initiative de la personne au moteur. MDG 12 l.326-328 */
 const TEST_DE_LA_FUITE_DE_VAPEUR: TestDesigne = { characteristic: 'initiative' };
