@@ -423,10 +423,10 @@ export function controlsActive(state: Jeu): boolean {
   return ownsLocal(state, activeId);
 }
 
-/** Emplacements de groupe encore à remplir par ce siège : slots attribués − héros possédés.
- *  (En mode local, slots = [0,0,0,0] → l'hôte garde les 4 emplacements, comme avant la coop.) */
-export function seatSlotsRemaining(s: Pick<Jeu, 'net' | 'party'>, seat: number): number {
-  const slots = (s.net.slots ?? [0, 0, 0, 0]).filter((x) => x === seat).length;
+/** Emplacements de groupe encore à remplir par ce siège : ses emplacements parmi les `tailleDuGroupe` (`slots[rang] ?? 0`,
+ *  l'hôte tient tout emplacement non attribué) − héros possédés. */
+export function seatSlotsRemaining(s: Pick<Jeu, 'net' | 'party' | 'tailleDuGroupe'>, seat: number): number {
+  const slots = Array.from({ length: s.tailleDuGroupe }, (_, rang) => s.net.slots[rang] ?? 0).filter((x) => x === seat).length;
   const owned = s.party.filter((h) => siegeDuHeros(s.net, h.id) === seat).length;
   return slots - owned;
 }

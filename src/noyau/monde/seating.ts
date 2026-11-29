@@ -37,7 +37,6 @@
 import { findPropById } from '../../data';
 import { caseDe, cransDepuisCapIdentite, placesLocalesDuProp } from '../../data/schemas/props.types';
 import { DIR8_DELTA, DIR8_ORDER, rotateDir8, type Dir8 } from '../../geometry/dir8';
-import { PARTY_MAX } from './combatants';
 import { solPraticable, sceneMetresPerTile, wallBetween, type Scene, type SceneEntity } from './scene';
 import { memoByRef } from './sceneMemo';
 import type { Pt } from './path';
@@ -46,7 +45,7 @@ import { piedDuDecor } from './poseDuDecor';
 /**
  * Qui occupe une place : un EMPLACEMENT du groupe, ou un PNJ de la scène (authoré).
  *
- * Côté groupe, l'occupant est un RANG (1..`PARTY_MAX`), jamais un id de héros : le document
+ * Côté groupe, l'occupant est un RANG (1, 2…), jamais un id de héros : le document
  * d'une scène ne peut pas nommer un personnage que le joueur créera plus tard. « Héros 1 » désigne
  * l'emplacement ; le runtime y résout `party[rang - 1]`, et un rang qu'aucun héros n'occupe est
  * simplement élagué au chargement — jamais une erreur de document.
@@ -323,7 +322,7 @@ export function seatIsOccupiable(scene: Scene, slot: ResolvedSeatSlot): boolean 
 /** L'emplacement de groupe est-il un rang DÉCLARABLE ? Borne d'AUTHORING : elle ne dit pas qu'un
  *  héros y est assis aujourd'hui, elle dit que « Héros N » existe comme emplacement. */
 export const rangDeGroupeValide = (rang: number): boolean =>
-  Number.isInteger(rang) && rang >= 1 && rang <= PARTY_MAX;
+  Number.isInteger(rang) && rang >= 1;
 
 /** L'occupant désigne-t-il un corps RÉELLEMENT présent ? `partySize` = taille du groupe COURANT
  *  (0 hors partie, à l'éditeur) : un emplacement au-delà ne tient personne. */
@@ -453,7 +452,7 @@ export function seatAssignmentDefects(scene: Scene): SeatAssignmentDefect[] {
         // Le GROUPE n'appartient pas au document : seul le RANG se vérifie. Un emplacement que
         // personne n'occupe encore n'est pas un défaut — il s'élague au chargement.
         if (!rangDeGroupeValide(occupant.rang))
-          out.push({ at: propId, message: `Assise « ${propId}/${slotId} » : l'emplacement « ${labelEmplacement(occupant.rang)} » est hors du groupe (« ${labelEmplacement(1)} » à « ${labelEmplacement(PARTY_MAX)} »)` });
+          out.push({ at: propId, message: `Assise « ${propId}/${slotId} » : l'emplacement « ${labelEmplacement(occupant.rang)} » n'existe pas (les emplacements du groupe partent de « ${labelEmplacement(1)} »)` });
         continue;
       }
       const pnj = scene.entities.find((e) => e.id === occupant.entityId && e.kind === 'personnage');

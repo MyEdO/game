@@ -9,12 +9,13 @@ import { enTeteDuPorteur, ficheDuCombattant, ficheDuPorteur, type Jeu } from './
 import { nouvelEntete, ouvrirLaPartie } from '../hote/partieDeTest';
 import { itemFromTrappingById } from '../engine/items';
 import { catalogueDeLaPartie } from '../hote/contenu';
+import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
 /** L'état du scénario `id` à son lancement. */
 function auLancement<T>(id: string, faire: (etat: Jeu) => T): T {
-  const { partie } = ouvrirLaPartie(CATALOGUE, nouvelEntete(CATALOGUE, id, { graine: 7 }), () => {});
+  const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, id, { graine: 7 }), () => {});
   try {
     return faire(partie.etat());
   } finally {

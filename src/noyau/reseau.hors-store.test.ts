@@ -10,6 +10,7 @@ import { resetCadence, setCadence } from '../engine/cadence';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emettreIntentInvite, sanitizeIntentArgs } from './reseau';
+import { emplacementsDuGroupe } from './sieges';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { tableDeDissipation } from './tableDeDissipation.testkit';
 import { applyEffects } from './combatEffects';
@@ -303,7 +304,8 @@ describe('les sièges de la coop : une attribution refusée laisse `net` inchang
     banc.getState().affecterLEmplacementAuSiege(1, 1);
     banc.getState().affecterLeHerosAuSiege('h', 1);
     banc.getState().affecterLeSiegeMJ(1);
-    expect(banc.getState().net).toMatchObject({ slots: [0, 1, 0, 0], ownership: { h: 1 }, gmSeat: 1 });
+    expect(emplacementsDuGroupe(banc.getState()).map((e) => e.siege)).toEqual([0, 1, 0, 0]);
+    expect(banc.getState().net).toMatchObject({ ownership: { h: 1 }, gmSeat: 1 });
   });
 });
 

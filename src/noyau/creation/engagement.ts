@@ -77,7 +77,7 @@ export interface PretireOffert {
 }
 
 /** Chaque pré-tiré de la donnée (`pregens`, dans son ordre) tel que le groupe de `s` le recrute. */
-export function pretiresOfferts(s: Pick<Jeu, 'battle' | 'party' | 'net'>): PretireOffert[] {
+export function pretiresOfferts(s: Pick<Jeu, 'battle' | 'party' | 'net' | 'tailleDuGroupe'>): PretireOffert[] {
   return pregens.map((d) => ({
     id: d.id,
     nom: d.label,
@@ -101,7 +101,7 @@ export interface HerosDuRosterOffert {
 
 /** Chaque entrée de `roster`, dans son ordre, telle que le groupe de `s` la recrute : son brouillon engagé sous l'id
  *  de son héros, que le roster garde. */
-export function herosDuRosterOfferts(s: Pick<Jeu, 'battle' | 'party' | 'net'>, roster: readonly RosterEntry[]): HerosDuRosterOffert[] {
+export function herosDuRosterOfferts(s: Pick<Jeu, 'battle' | 'party' | 'net' | 'tailleDuGroupe'>, roster: readonly RosterEntry[]): HerosDuRosterOffert[] {
   return roster.map((e) => {
     const engage: HerosEngage = { brouillon: e.draft, id: e.hero.id };
     return {
@@ -117,12 +117,12 @@ export function herosDuRosterOfferts(s: Pick<Jeu, 'battle' | 'party' | 'net'>, r
 
 /** Le refus d'un héros nouveau au groupe : le refus d'ajout du siège qui décide (`refusDAjoutAuGroupe`) ; `null` s'il
  *  y entre. */
-export const refusDUnNouveauHeros = (s: Pick<Jeu, 'battle' | 'party' | 'net'>): string | null => refusDAjoutAuGroupe(s, undefined, decidingSeat(s));
+export const refusDUnNouveauHeros = (s: Pick<Jeu, 'battle' | 'party' | 'net' | 'tailleDuGroupe'>): string | null => refusDAjoutAuGroupe(s, undefined, decidingSeat(s));
 
 /** Le refus d'engager `d` pour le siège qui décide : en édition du héros `heroId`, le refus de le composer
  *  (`refusDeComposerLeHeros`), sinon le refus d'un héros nouveau (`refusDUnNouveauHeros`) ; puis la première étape
  *  invalide (`refusDuBrouillon`). `null` s'il s'engage. */
-export function refusDEngagement(s: Pick<Jeu, 'battle' | 'party' | 'net' | 'possessions'>, d: CreatorDraft, heroId?: string): string | null {
+export function refusDEngagement(s: Pick<Jeu, 'battle' | 'party' | 'net' | 'tailleDuGroupe' | 'possessions'>, d: CreatorDraft, heroId?: string): string | null {
   return (heroId ? refusDeComposerLeHeros(s, heroId, decidingSeat(s)) : refusDUnNouveauHeros(s)) ?? refusDuBrouillon(d);
 }
 

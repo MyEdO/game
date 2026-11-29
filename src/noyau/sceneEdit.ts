@@ -80,7 +80,6 @@ import { creatures, findCreatureById, findPropById, findSiegeEngineById, refEstV
 import { siegeEmplacementEntity } from './monde/siegeEmplacement';
 import { stairFlightCells, interiorCells } from './planDefects';
 import { estAbsent, terrainAbsent, terrainsAvecGlyphe } from './monde/terrain';
-import { PARTY_MAX } from './monde/combatants';
 import {
   assignSeat,
   pruneSeatAssignments,
@@ -2033,10 +2032,10 @@ function patchEntity(scene: Scene, id: string, patch: Partial<SceneEntity>): Sce
 
 /**
  * TAILLE de groupe que l'ÉDITEUR fait valoir. Un document authore des EMPLACEMENTS (« Héros 1 »…
- * « Héros N »), pas des héros : les quatre emplacements sont donc tous tenus pour déclarables, et
- * aucun ne s'élague à l'authoring. C'est au CHARGEMENT que la taille réelle du groupe tranche.
+ * « Héros N »), pas des héros, et ne connaît pas le jeu qui le jouera : tout emplacement est donc tenu pour déclarable,
+ * et aucun ne s'élague à l'authoring. C'est au CHARGEMENT que la taille réelle du groupe tranche.
  */
-const GROUPE_A_L_AUTHORING = PARTY_MAX;
+const GROUPE_A_L_AUTHORING = Number.POSITIVE_INFINITY;
 
 /**
  * SEAM UNIQUE D'ASSISE — la scène rendue est normalisée en trois temps, dans cet ordre :

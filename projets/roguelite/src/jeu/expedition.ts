@@ -34,6 +34,7 @@ import {
   maladies,
   souillure,
   type Combatant,
+  TAILLE_DU_GROUPE,
 } from '../noyau';
 
 import {
@@ -48,7 +49,6 @@ import {
   PRIERE_DE_SOIN,
   PX_PAR_SALLE,
   SEMAINE_DE_REPOS,
-  TAILLE_DU_GROUPE,
   TROPHEES,
   TypeDeSalle,
   ACTIONS_A_JET,

@@ -40,7 +40,7 @@ function mesurerLaBataille(graine: number): void {
     id: 'bataille',
     enemies: Array.from({ length: EFFECTIF }, (_, i) => ({ statblock, pos: { x: 7, y: i + 1 } })),
   };
-  const o = ouvrirLeLancement({ graine, regles: {}, cadence: 'auto', desFixes: false }, () => ({
+  const o = ouvrirLeLancement({ graine, regles: {}, cadence: 'auto', desFixes: false }, groupe.length, () => ({
     party: groupe,
     projet: null,
     combatDirect: adversaires.id,

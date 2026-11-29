@@ -421,7 +421,7 @@ export interface CampaignVessel {
 }
 
 /** État réseau SÉRIALISABLE (dans l'état du jeu). `ownership` : heroId → siège (0 = hôte).
- *  `slots` : siège attribué à chacun des 4 emplacements de l'écran d'équipe (0 = hôte).
+ *  `slots` : siège attribué à chaque emplacement de l'écran d'équipe, par rang (`slots[rang] ?? 0`, 0 = hôte).
  *  `rangs` : heroId → emplacement qu'il occupe, lu par `emplacementsDuGroupe` (`sieges.ts`). */
 export interface NetState {
   mode: 'local' | 'hote' | 'invite';
@@ -445,13 +445,16 @@ export interface NetState {
 }
 export const initialNet = (): NetState => ({
   mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, presence: {},
-  connection: 'connecte', hoteAbsent: false, ownership: {}, slots: [0, 0, 0, 0], rangs: {},
+  connection: 'connecte', hoteAbsent: false, ownership: {}, slots: [], rangs: {},
 });
 
 /** Les champs de JEU de l'état (#2817 D5) : tout hôte les porte ; aucun champ d'interface. */
 export interface EtatDeJeu {
   screen: Ecran;
   party: Combatant[];
+  /** Le nombre de héros que le groupe engage, que le jeu déclare et que l'hôte pose à chaque ouverture de la partie
+   *  (`ouvrirAuGroupe`) ; 0 tant qu'aucun jeu ne l'a posé. MyEdO/game#5250 */
+  tailleDuGroupe: number;
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
   meneurChoisi: IdDeHeros | null;
   scene: Scene | null;
@@ -862,6 +865,7 @@ export function etatInitialDuJeu(): EtatDeJeu {
     marchandagesDeBillet: {},
     travelRecap: null,
     party: [],
+    tailleDuGroupe: 0,
     meneurChoisi: null,
     scene: null,
     campaignNarratif: null,

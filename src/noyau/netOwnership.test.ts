@@ -22,10 +22,12 @@ import { setCadence, resetCadence } from '../engine/cadence';
 import type { Jeu } from './etat';
 import { cascadeDeTest } from './cascade.testkit';
 import { GUEST_INTENTS } from './intentionsDeSiege';
+import { TAILLE_DU_GROUPE_DE_TEST } from './banc.testkit';
 
 const base = (over: Partial<Jeu>): Jeu =>
   ({
     net: { mode: 'hote', mySeat: 0, seatNames: { 0: 'Hôte', 1: 'Antoine' }, ownership: { h2: 1 }, slots: [0, 0, 0, 0] },
+    tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST,
     // `kind` PORTÉ par le groupe (comme tout héros réel, `createHero`) : hors combat, `seatInfluences`
     // résout le porteur d'un jet dans `party` et distingue héros ⇄ ennemi sur ce champ.
     party: [{ id: 'h1', kind: 'heros' }, { id: 'h2', kind: 'heros' }],
