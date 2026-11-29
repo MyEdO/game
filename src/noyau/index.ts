@@ -436,6 +436,27 @@ export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeL
 export { gesteDeSoins } from './medicFlow';
 export { gesteDeDetermination, gesteDIncantation } from './combatSlice';
 export { buildAdvancementView, type TalentDesigne } from './monde/advancement';
+export {
+  budgetDeDevis,
+  butDuPas,
+  exigenceDuNiveau,
+  HORS_COMBAT,
+  niveauSuivant,
+  offresDeCarac,
+  offresDeCompetence,
+  offresDeTalent,
+  PAS,
+  planDuNiveau,
+  pointsDe,
+  porterAuNiveau,
+  simulerUnPas,
+  type CibleDuPas,
+  type EtapeDuPlan,
+  type Exigence,
+  type OffreDAchat,
+  type OffreDeCarac,
+  type OffreDeTalent,
+} from './monde/planDuNiveau';
 export { VERBE_DE_VALIDATION } from './validationDeFenetre';
 export { VERBE_DE_SORTIE } from './sortieDeFenetre';
 export { carteEnVue, trajetsDepuis, type CarteEnVue, type LieuDuPlan, type PlanDeLaCarte, type TrajetEnVue } from './carteEnVue';

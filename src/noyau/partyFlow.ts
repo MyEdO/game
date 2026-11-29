@@ -412,7 +412,7 @@ export function depenserPx(get: Get, set: Set, heroId: string, depense: (h: Comb
   return true;
 }
 
-type VerbeDAchatDeProgression = 'acheterLaCaracteristique' | 'acheterLaCompetence' | 'acheterLeTalent';
+type VerbeDAchatDeProgression = 'acheterLaCaracteristique' | 'acheterLaCompetence' | 'acheterLeTalent' | 'changerDeCarriere';
 
 export type GesteDAchatDeProgression<V extends VerbeDAchatDeProgression = VerbeDAchatDeProgression> = {
   [K in V]: { verbe: K; args: Parameters<ActionsDuNoyau[K]> };
@@ -427,10 +427,11 @@ function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste:
     case 'acheterLaCaracteristique': return resoudreAchatDeCaracteristique(s, heros, geste.args[1]);
     case 'acheterLaCompetence': return resoudreAchatDeCompetence(s, heros, geste.args[1]);
     case 'acheterLeTalent': return resoudreAchatDeTalent(heros, geste.args[1]);
+    case 'changerDeCarriere': return resoudreChangementDeCarriere(s, heros, geste.args[1], geste.args[2]);
   }
 }
 
-/** Joue les achats de ce héros dans l’ordre, avec ses PX et les refus de l’état fourni. */
+/** Joue les achats de ce héros dans l’ordre, changements de carrière compris, avec ses PX et les refus de l’état fourni. */
 export function simulerAchatsDeProgression(
   s: EtatDAvancement, heros: Combatant, gestes: readonly GesteDAchatDeProgression[],
 ): { heros: Combatant; couts: number[]; refus: string | null } {
@@ -775,25 +776,20 @@ export function entrainerLaProthese(get: Get, set: Set, uid: string): void {
 }
 
 export function changerDeCarriere(get: Get, set: Set, heroId: string, newCareer: string, newLevel: number): void {
-  let msg: EntreeDuJournal | null = null;
-  if (!depenserPx(get, set, heroId, (h) => {
-    const clone: Combatant = structuredClone(h);
-    // Validation LDB 07 l.137 + LDB 07 l.144-148 : complétion, niveau cible, surcoût de Classe.
-    const completed = isCompleted(clone);
-    const refus = refusDeChangerDeCarriere(get(), clone, newCareer, newLevel, completed);
-    if (refus) {
-      msg = ligneDeTexte(refus);
-      return h;
-    }
-    const r = engineChangeCareer(clone, newCareer, newLevel, contexteDeChangement(clone, newCareer, newLevel, completed));
-    if (!r.ok) {
-      msg = ligneDeTexte(t('pf.careerRefused', { name: nomDe(clone), reason: r.reason ?? '' }));
-      return h;
-    }
-    msg = ligneDeTexte(t('pf.careerChanged', { name: nomDe(clone), career: careerLabelFor({ career: newCareer, appearance: clone.appearance }), level: newLevel, cost: r.cost }));
-    return clone;
-  })) return;
-  if (msg) get().ecrireAuJournal(msg);
+  jouerAchatDeProgression(get, set, { verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel] });
+}
+
+/** Le changement de `heros` vers le niveau `newLevel` de `newCareer` avec ses PX et les refus de l'état `s` : le héros
+ *  changé, son coût et son message, ou le refus (complétion, niveau cible, surcoût de Classe). LDB 07 l.137 ; LDB 07
+ *  l.144-148 */
+function resoudreChangementDeCarriere(s: Pick<Jeu, 'battle'>, heros: Combatant, newCareer: string, newLevel: number): ResolutionDAchat {
+  const clone: Combatant = structuredClone(heros);
+  const completed = isCompleted(clone);
+  const refus = refusDeChangerDeCarriere(s, clone, newCareer, newLevel, completed);
+  if (refus) return { refus };
+  const r = engineChangeCareer(clone, newCareer, newLevel, contexteDeChangement(clone, newCareer, newLevel, completed));
+  if (!r.ok) return { refus: t('pf.careerRefused', { name: nomDe(clone), reason: r.reason ?? '' }) };
+  return { heros: clone, cout: r.cost, message: t('pf.careerChanged', { name: nomDe(clone), career: careerLabelFor({ career: newCareer, appearance: clone.appearance }), level: newLevel, cost: r.cost }) };
 }
 
 /** Couture de la composition du groupe (ajout, retrait, remplacement, intentions coop comprises) : en

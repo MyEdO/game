@@ -111,7 +111,7 @@ const profil = (id: string): Profil => PROFILS.find((p) => p.id === id)!;
 function lanceur(e: Etat, p: Profil, niveau: number, dieu: string | undefined, essais: readonly string[]): Heros {
   let h = recrue(e, p);
   while (dieu && dieuDe(h.c) !== dieu) h = recrue(e, p);
-  h.c = porterAuNiveau(h.c, niveau, e.graine++);
+  h.c = porterAuNiveau(h.c, niveau);
   h.c.xp = 1e6; e.roster.push(h);
   apprendreLaVoie(e, h);
   if (h.c.talents.some((t) => t.talentId === 'magie-des-arcanes')) h.c.spells = [...new Set([...(h.c.spells ?? []), ...essais])];
@@ -152,7 +152,7 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
           const e = nouvellePartie(7000 + i * 10);
           poserLaBourse(e, 1e6); e.trophees = 99; while (!ameliorer(e, 'salle'));
           const h = lanceur(e, p, niveau, dieu, essais);
-          const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, niveau, e.graine++))];
+          const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, niveau))];
           const { ennemis, lumiere } = rencontres[i % rencontres.length];
           compter(h.c.id, groupe, ennemis, 9000 + i, lumiere, par);
         }

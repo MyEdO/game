@@ -1,7 +1,7 @@
 /**
  * Les compagnies jouées à l'hôte texte (MyEdO/game#5251) : un héros de la réserve d'une compagnie hors du groupe se
  * renvoie ; deux compagnies de 15, 12 héros engagés, la partie sauvée puis rechargée retrouve les deux effectifs ; un
- * héros passe d'une compagnie à une autre (#5303).
+ * héros passe d'une compagnie à une autre, un héros recruté au niveau 3 compris (#5303).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { fermerLaTable, table, verbe } from './hote.testkit';
@@ -111,6 +111,27 @@ describe('les compagnies à l’hôte texte', () => {
     placesUniques(rechargee);
     expect(rechargee.party.map((h) => h.id)).toContain('c1');
     expect(effectifDeLaCompagnie(rechargee, candidats).map((h) => h.id)).toEqual(['c2']);
+  });
+
+  it('un héros recruté au niveau 3 dans la seconde compagnie passe à la première, s’engage, et se recharge au niveau 3', () => {
+    const { jouer, etat } = partie();
+    jouer(verbe('creerLaCompagnie', 'Bande'), verbe('creerLaCompagnie', 'Candidats'));
+    const [bande, candidats] = etat().compagnies.map((c) => c.id);
+    jouer(verbe('recruterLeHeros', { ...engage('n3'), niveau: 3 }, candidats));
+    placesUniques(etat());
+    expect(effectifDeLaCompagnie(etat(), candidats).find((h) => h.id === 'n3')?.careerLevel).toBe(3);
+
+    jouer(verbe('changerDeCompagnie', 'n3', bande));
+    placesUniques(etat());
+    jouer(verbe('engagerLeHeros', 'n3'));
+    placesUniques(etat());
+    expect(etat().party.find((h) => h.id === 'n3')?.careerLevel).toBe(3);
+
+    const lue = lireSave(exporterLaSauvegarde(snapshotSave(etat(), '2026-11-29T00:00:00Z')));
+    if (typeof lue === 'string') throw new Error(lue);
+    const rechargee = chargerLaSave(lue).etat;
+    placesUniques(rechargee);
+    expect(rechargee.party.find((h) => h.id === 'n3')?.careerLevel).toBe(3);
   });
 
   it('le passage se refuse pour un héros engagé, vers sa propre compagnie, vers une compagnie inconnue, et en combat', () => {

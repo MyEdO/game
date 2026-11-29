@@ -198,6 +198,15 @@
     "verrou": "src/noyau/gestes-hors-combat.hors-store.test.ts"
   },
   {
+    "id": "planDuNiveau",
+    "type": "primitives.manifest",
+    "label": "planDuNiveau/porterAuNiveau",
+    "fichier": "src/noyau/monde/planDuNiveau.ts",
+    "concept": "plan conseillé d'un niveau de carrière (Talent du niveau, Augmentations qui le complètent, niveau suivant) et progression pure d'un héros jusqu'au niveau N : PX du plan crédités puis dépensés, passage par la résolution de `changerDeCarriere`",
+    "perimetre": "entrée d'un héros au niveau N (`herosDeLEngagement`), plan conseillé et recrues du roguelite",
+    "verrou": "src/noyau/creation/entree-au-niveau.hors-store.test.ts"
+  },
+  {
     "id": "meneurDuMonde",
     "type": "primitives.manifest",
     "label": "estDebout/meneurDuMonde/meneurDeboutDuMonde/poserCapDuGroupe",
