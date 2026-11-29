@@ -245,6 +245,8 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   /** LDB 68 l.25, l.48 */
   licenceDeGuilde?: true;
 }
+/** L'objet `id` résolu (catalogue ou campagne), `undefined` s'il est inconnu. */
+export type TrappingResolver = (id: string) => TrappingData | undefined;
 /** Profil d'arme d'une DONNÉE (`TrappingData.derivedWeapon`) : la `Weapon` du moteur, ses Groupes désignés
  *  par `ref('weaponGroup')`. Le moteur l'arme par `armeDeLaDonnee` (`engine/items.ts`). */
 export type ArmeDerivee = Omit<Weapon, 'subType' | 'weaponGroup'> & { subType?: { id: string }; weaponGroup?: { id: string } };
