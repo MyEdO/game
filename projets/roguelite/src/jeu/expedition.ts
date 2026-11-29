@@ -36,6 +36,7 @@ import {
   formatMoney,
   fromBrass,
   toBrass,
+  unitesDeLObjet,
   PA_PER_CO,
   type Combatant,
   type Money,
@@ -133,7 +134,7 @@ const TYPES_DE_MUNITION = new Set(Object.values(MUNITIONS));
 /** Les munitions que porte un héros, par objet du catalogue. */
 function munitionsDe(h: Heros): Record<string, number> {
   const n: Record<string, number> = {};
-  for (const i of h.c.items ?? []) if (i.trappingId && TYPES_DE_MUNITION.has(i.trappingId)) n[i.trappingId] = (n[i.trappingId] ?? 0) + (i.qty ?? 1);
+  for (const i of h.c.items ?? []) if (i.trappingId && TYPES_DE_MUNITION.has(i.trappingId)) n[i.trappingId] = (n[i.trappingId] ?? 0) + unitesDeLObjet(i);
   return n;
 }
 /** Valeur d'adaptation : au retour, chacun ramasse ses flèches, carreaux et pierres ; il repart avec ce qu'il avait. */
@@ -145,7 +146,7 @@ function ramasserLesMunitions(e: Etat): void {
       const manque = n - (maintenant[id] ?? 0);
       if (manque <= 0) continue;
       const tenu = h.c.items?.find((i) => i.trappingId === id);
-      if (tenu) tenu.qty = (tenu.qty ?? 1) + manque;
+      if (tenu) tenu.qty = unitesDeLObjet(tenu) + manque;
       else h.c = recevoirDesObjets(h.c, [{ id, count: { fixed: manque } }], `retour${e.graine++}`).heros;
     }
   }

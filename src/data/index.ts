@@ -1465,10 +1465,12 @@ export const premierOffert = (catalogue: readonly { id: string }[], quoi: string
   if (!premier) throw new Error(`${quoi} : le catalogue est VIDE — l’outil n’a plus de pinceau dérivable.`);
   return premier.id;
 };
-/** Ce qu'un effet NEUF sème avant tout choix d'auteur (`givePossession`, `startPursuit`, `setVessel`). */
+/** Ce qu'un effet NEUF sème avant tout choix d'auteur (`givePossession`, `startPursuit`, `setVessel`, `payerEnObjets`,
+ *  Condition `hasItem`). */
 export const creatureSemee = (): string => premierOffert(creatures, 'Créature semée par un effet neuf');
 export const vehiculeSeme = (): string => premierOffert(vehicles, 'Véhicule semé par un effet neuf');
 export const navireSeme = (): string => premierOffert(vehicles.filter((v) => v.ship), 'Navire semé par un effet neuf');
+export const objetSeme = (): string => premierOffert(trappingsInstanciables(), 'Objet semé par un effet neuf');
 /** La Taille que porte un Talent du catalogue (`TalentData.size`) : la lecture que les primitives de Taille
  *  de `engine/size.ts` (`sizeFromTalents`, `sizeFromProfile`) reçoivent injectée. */
 export const tailleDuTalent = (talentId: string): import('../engine/size').SizeCategory | undefined => findTalentById(talentId)?.size;

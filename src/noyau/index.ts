@@ -129,6 +129,8 @@ export {
   profilDArmeDuGabarit,
   reachRankOf,
   totalEncumbrance,
+  unitesDeLObjet,
+  unitesDuTrapping,
   wornArmourPoints,
   type GabaritDObjet,
 } from '../engine/items';
