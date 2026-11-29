@@ -5,7 +5,7 @@
  */
 import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
-import { Combatant, ItemInstance, type TestIds } from '../engine/types';
+import { Combatant, ItemInstance, type QualityInstance, type TestIds } from '../engine/types';
 import {
   recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingById, avecObjet, ficheDObjetPorte, objetDuTrapping, type TrappingResolver,
 } from '../engine/items';
@@ -161,8 +161,8 @@ interface StockPersiste {
 export type MerchantStocks = Record<string, StockPersiste>;
 
 /** Prix de la fiche `t` (son prix × sa qualité d'artisanat, `craftPriceFactor`) × le facteur `facteur`, arrondi au sou
- *  une seule fois ; `null` : prix non chiffré (« ND », LDB 62 l.28). SEULE formule du prix d'un objet du commerce. PUR. */
-function prixDeLaFiche(t: { price: Partial<Money> | 'ND' | null; qualities?: QualityRef[] }, facteur = 1): Money | null {
+ *  une seule fois ; `null` : prix non chiffré (« ND », LDB 62 l.28). SEULE formule du prix d'un objet du commerce, à l'achat comme à la vente. PUR. */
+function prixDeLaFiche(t: { price: Partial<Money> | 'ND' | null; qualities?: QualityInstance[] }, facteur = 1): Money | null {
   if (!t.price || typeof t.price !== 'object') return null;
   const brass = toBrass(priceToMoney(t.price)) * craftPriceFactor({ qualities: t.qualities ?? [] }) * facteur;
   return Number.isFinite(brass) ? fromBrass(Math.round(brass)) : null;
@@ -712,7 +712,7 @@ function payerLesAchats(get: Get, set: Set): void {
   const total = devis.total;
   const paye = !devis.refus && (m.payeur === undefined
     ? payFromGroup(get, set, total, { purpose: 'panier marchand' })
-    : payWithAllocation(get, set, { debits: soloPayer(m.payeur, total), recipient: m.payeur, purpose: 'panier marchand' }));
+    : payWithAllocation(get, set, { debits: soloPayer(m.payeur, total), purpose: 'panier marchand' }));
   if (!paye) { refuserGeste(get, set, devis.refus ?? t('mf.bourseInsuffisantePourLePanier')); return; }
   // Crée les objets achetés (par UNITÉ) en attente de répartition + déplète le stock. Une ligne
   // UNITÉ (véhicule/créature-monture, #760) rejoint elle aussi `pendingDistribution` — le joueur
@@ -773,8 +773,8 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
   // catalogue. Le Marchandage de vente joue quand même (×1 sans Marchandage, ×plus si gagné).
   if (item.price) return fromBrass(halve(Math.round(toBrass(item.price) * (sellFactor / FACTEUR_DE_VENTE_SANS_MARCHANDAGE))));
   const t = ficheDObjetPorte(item, resolveTrapping);
-  const base = t ? toBrass(priceToMoney(t.price)) * craftPriceFactor(item) : 0;
-  return fromBrass(halve(Math.round(base * m.resaleRate * sellFactor)));
+  const prix = t && prixDeLaFiche({ price: t.price, qualities: item.qualities }, m.resaleRate * sellFactor);
+  return fromBrass(halve(prix ? toBrass(prix) : 0));
 }
 
 /** Refus de VENTE d'une instance, avec sa RAISON (null = vendable). LDB 59 l.54 : « Vous vérifiez

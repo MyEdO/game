@@ -90,4 +90,14 @@ describe('l’échoppe à rayon (#5219)', () => {
     banc.getState().fenetreChoisir('marchand', 'payer', true);
     expect(bourses(banc), 'a vidée, b paie le reste').toEqual({ a: 0, b: avant.b - (lanterne() - avant.a), c: avant.c });
   });
+
+  it('le payeur qui quitte le groupe rend le panier à la cotisation, l’échoppe reste jouable', () => {
+    const banc = ouvrir();
+    banc.getState().fenetreChoisir('marchand', 'payeur', 'b');
+    banc.getState().renvoyerLeHeros('b');
+    expect(banc.getState().merchant!.payeur).toBeUndefined();
+    expect(() => marchandEnVue(banc.getState())).not.toThrow();
+    banc.getState().fenetreChoisir('marchand', 'ajouterAuPanier', 'lanterne');
+    expect(banc.getState().merchant!.cart).toEqual([{ id: 'lanterne', qty: 1 }]);
+  });
 });

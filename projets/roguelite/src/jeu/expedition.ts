@@ -353,10 +353,7 @@ function combattre(e: Etat, ennemis: string[]): { issue: IssueDuCombat; lignes: 
   const d = destinationCourante(e)!;
   const groupe = herosDuGroupe(e);
   const issue = jouerLeCombat(ordreDEntree(groupe.filter(valide)).map((h) => h.c), ennemis, e.graine++, d.lumiere);
-  for (const apres of issue.groupe) {
-    const h = groupe.find((g) => g.c.id === apres.id);
-    if (h) h.c = apres;
-  }
+  remplacer(groupe, issue.groupe);
   for (const h of groupe) if (issue.morts.includes(h.c.id)) h.c.dead = true;
   if (issue.issue === 'impasse') {
     return { issue, lignes: [], fin: { titre: 'Retraite', combat: issue, fin: 'defaite', lignes: ['Le combat s’enlise ; le groupe décroche en bon ordre.', ...rentrer(e, false)] } };

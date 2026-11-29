@@ -20,7 +20,7 @@ export function poserLaBourse(e: Etat, co: number, groupe: readonly Heros[] = e.
 /** Le gain de l'expédition en cours (`gainDeLExpedition`), en CO. */
 export const gainEnCouronnes = (e: Etat): number => toBrass(gainDeLExpedition(e)) / PA_PER_CO;
 
-/** Fait gagner `co` CO au groupe de l'expédition, par tête, au comptoir de sa destination. */
+/** Fait gagner `co` CO au groupe de l'expédition, par tête. */
 export function gagnerEnRoute(e: Etat, co: number): void {
   poserLaBourse(e, couronnes(herosDuGroupe(e)) + co, herosDuGroupe(e));
 }

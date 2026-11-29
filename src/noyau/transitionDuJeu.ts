@@ -10,15 +10,16 @@ import type { EtatDeJeu } from './etat';
 import { brouillonTenu } from './acteDeSoin';
 
 /**
- * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose cinq
+ * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose six
  * observations de la même écriture : les Blessures des combattants touchés (`blessuresSuivies`),
- * l'occupation des sièges (`chaisesLevees`), le meneur désigné qui a quitté le groupe (`meneurParti`), puis la mémoire de
- * la vue (`memoireDeLaVue`), lue sur l'état que les trois premières rendent : la vision qu'elles changent est celle que le
+ * l'occupation des sièges (`chaisesLevees`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
+ * du panier qui l'a quitté (`payeurParti`), puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les quatre
+ * premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
  */
 export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
   const scene = chaisesLevees(prev, s);
-  const ecriture = { ...blessuresSuivies(prev, s), ...(scene ? { scene } : {}), ...meneurParti(prev, s) };
+  const ecriture = { ...blessuresSuivies(prev, s), ...(scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s) };
   Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, brouillonTenu({ ...s, ...ecriture }));
   return Object.keys(ecriture).length ? ecriture : null;
@@ -94,6 +95,13 @@ function chaisesLevees(prev: EtatDeJeu, s: EtatDeJeu): EtatDeJeu['scene'] {
 function meneurParti(prev: EtatDeJeu, s: EtatDeJeu): Pick<EtatDeJeu, 'meneurChoisi'> | null {
   const { meneurChoisi } = s;
   return s.party === prev.party || meneurChoisi === null || s.party.some((h) => h.id === meneurChoisi) ? null : { meneurChoisi: null };
+}
+
+/** LE PAYEUR DÉSIGNÉ DU PANIER QUI QUITTE LE GROUPE N'EN EST PLUS LE PAYEUR (#5219) : le panier revient à la cotisation
+ *  du groupe, par la même observation que `meneurParti`. */
+function payeurParti(prev: EtatDeJeu, s: EtatDeJeu): Pick<EtatDeJeu, 'merchant'> | null {
+  const m = s.merchant;
+  return s.party === prev.party || !m?.payeur || s.party.some((h) => h.id === m.payeur) ? null : { merchant: { ...m, payeur: undefined } };
 }
 
 /** Les entrées de la vision du groupe (`VisionInput`, `visionState.ts`). */
