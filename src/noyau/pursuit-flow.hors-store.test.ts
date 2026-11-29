@@ -6,9 +6,8 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
-import { t } from '../i18n';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
 import { EFFECT_HANDLERS, applyEffects } from './combatEffects';
 import { findCreatureById } from '../data';
@@ -229,14 +228,14 @@ describe('Poursuite terrestre (#95)', () => {
     expect(pursuitOf(banc.getState())?.manche).toBe(2);
   });
 
-  it('l’abandon de la séquence reste à l’hôte : refusé au siège d’un invité, et dans l’état d’un invité', () => {
+  it('l’abandon de la séquence est au siège du monde : refusé au siège d’un invité, et dans l’état d’un invité', () => {
     const [, b] = heroes();
     startGroundPursuit(banc.getState, banc.setState, { partyRole: 'pursuing', distance: 5, skill: 'athletisme', foes: [{ id: 'humain' }] });
     banc.setState({ net: { ...banc.getState().net, mode: 'hote', ownership: { [b.id]: 1 } } });
     expect([0, 1].filter((siege) => intentAllowedFor(banc.getState(), siege, 'jetRegler', ['cascade', 'abandon', true])), 'l’hôte seul').toEqual([0]);
-    banc.setState({ net: { ...banc.getState().net, mode: 'invite' } });
+    banc.setState({ net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } });
     banc.getState().jetRegler('cascade', 'abandon', true);
-    expect(banc.getState().journal.slice(-1)[0].texte).toBe(t('jet.refus.hoteSeul'));
+    expect(banc.getState().journal.slice(-1)[0].texte).toBe(refusAuSiegeDuMonde(banc.getState()));
     expect(pursuitOf(banc.getState()), 'la poursuite continue').not.toBeNull();
   });
 

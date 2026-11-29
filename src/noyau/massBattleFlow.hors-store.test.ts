@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { d100 } from '../engine/dice';
 import { evaluateTest } from '../engine/tests';
@@ -1048,13 +1048,13 @@ describe('Aléa & fermeture', () => {
     expect([mbState().hazard?.label, banc.getState().journal.map((e) => e.texte).slice(-1)[0]]).toEqual(['Peur', raison()]);
   });
 
-  it('coop : le choix de l’aléa est à l’hôte, refusé à l’invité, dans son état comme à la route', () => {
+  it('coop : le choix de l’aléa est au siège du monde, refusé à l’invité, dans son état comme à la route', () => {
     enRound();
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: {}, slots: [0, 1, 0, 0] } });
     const args = ['batailleDeMasse', 'alea', 'peur'];
     expect([intentAllowedFor(banc.getState(), 0, 'fenetreChoisir', args), intentAllowedFor(banc.getState(), 1, 'fenetreChoisir', args)]).toEqual([true, false]);
     banc.setState({ net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } });
-    expect(refusDuChoixNomme(banc.getState(), 'batailleDeMasse', 'alea', 'peur')).toBe(t('choix.refus.hoteSeul'));
+    expect(refusDuChoixNomme(banc.getState(), 'batailleDeMasse', 'alea', 'peur')).toBe(refusAuSiegeDuMonde(banc.getState()));
   });
 
   it('refuse et le dit : un tirage hors Round', () => {

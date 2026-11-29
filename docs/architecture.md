@@ -746,10 +746,12 @@ projets/jeu-de-role/        Le jeu de rôle (`.claude/rules/jeu-de-role.md`, #49
                             `campagnes/arene/generate.mjs` (`projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`),
                             une édition à l'éditeur est écrasée au prochain `generate`, ou refusée par cette garde.
                             L'Arène déroge ainsi à `user-doctrine-campagne-jamais-generee-par-script` : #1601.
-src/noyau/intentionsDeSiege.ts  Allowlist coop : la classe de chaque action du noyau (invité, hôte,
-                            local), `GUEST_INTENTS` que `reseau.ts` enrobe chez l'invité, `refusChezLInvite`
-                            que `Partie.envoyer` lit chez l'invité, et `appliquerLIntentionDUnSiege`, seul point
-                            d'entrée d'une intention chez l'hôte.
+src/noyau/classesDesActions.ts  La classe coop de chaque action manuscrite du noyau (invité, monde, hôte,
+                            local), module feuille dont `netOwnership` dérive la route de la classe `monde`.
+src/noyau/intentionsDeSiege.ts  Allowlist coop : `GUEST_INTENTS` que `reseau.ts` enrobe chez l'invité,
+                            `refusDeLIntention` que `Partie.envoyer` lit avant tout effet ou envoi (un verbe
+                            `monde` hors du siège du monde ; chez l'invité, un verbe `hôte` ou une intention à
+                            siège), et `appliquerLIntentionDUnSiege`, seul point d'entrée d'une intention chez l'hôte.
 src/noyau/monde/asciiMap.ts       AUTHORING de map en ASCII pour les scénarios de TEST et les GÉNÉRATEURS (un
                             paquet de campagne MANUSCRIT pose sa carte à l'éditeur, skill `creer-une-map`)
                             plutôt que poser les tuiles une à une. `parseAsciiRows(rows,
@@ -853,10 +855,11 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
   `netOwnership.controlsActive`). Garde : `src/noyau/jets-sans-classe.hors-store.test.ts` (coop × commandée),
   `src/noyau/voyage-cadence.hors-store.test.ts` (jour sous ordres par route). Lever ⇒ router les Tests de routine par
   owner de poste comme le fait déjà le registre de modales pour les interruptions.
-- **Conseil de bord (paie hebdomadaire + Moral, #229) hostOnly** — `CHOIX_DES_FENETRES.conseil`
-  (`src/noyau/choixDesFenetres.ts`, `qui: 'hote'`) : décision de bourse PARTAGÉE (argent du groupe) → seul
-  l'hôte la tranche, comme les autres actions à l'argent du groupe (achat/vente marchand…) ; le choix d'un
-  invité se refuse à la frontière (`choix.refus.hoteSeul`). Lever ⇒ un vote ou une délégation de la paie.
+- **Conseil de bord (paie hebdomadaire + Moral, #229) au siège du monde** — `CHOIX_DES_FENETRES.conseil`
+  (`src/noyau/choixDesFenetres.ts`, `qui: 'monde'`) : décision de bourse PARTAGÉE (argent du groupe) → seul
+  le siège du monde la tranche (`worldSeat`, #4813), comme les autres actions à l'argent du groupe (achat/vente
+  marchand…) ; le choix d'un autre siège se refuse à la frontière (`refusDeDecisionDeGroupe`). Lever ⇒ un vote ou
+  une délégation de la paie.
 
 ## Systèmes clés (état actuel)
 

@@ -52,7 +52,7 @@ export function creerActionsDeCampagne(get: Get, set: Set) {
   } satisfies FabriqueDuNoyau;
 }
 
-/** Le document se ferme et rejoue sa `suite` ; sa sortie est à l'hôte (`SURFACES_HORS_PENDING`). */
+/** Le document se ferme et rejoue sa `suite` ; sa sortie est au siège du monde (`SURFACES_HORS_PENDING`). */
 export function sortiesDeCampagne(get: Get, set: Set) {
   return {
     document: () => {

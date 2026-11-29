@@ -29,10 +29,10 @@ import { installCost, piecesDeLaReparation } from '../engine/shipBuild';
 import { encDeLaCapacite, itemFromTrappingById } from '../engine/items';
 import type { CargoLot } from '../engine/cargo';
 import { resolveStake, voyageStakeRef } from '../data';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, inexplique, soutienDe } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
-import { refusDeGesteSurLeGroupe } from './bourseFlow';
+import { refusDeDecisionDeGroupe } from './netOwnership';
 import { t } from '../i18n';
 
 const COGUE = findVehicleById('cogue')!;
@@ -55,7 +55,7 @@ function etatAQuai(vessel: CampaignVessel, bourse: Money, mode: 'local' | 'invit
     worldMap: { id: 'm', label: 'Mer', places: [{ id: 'A', label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'port' } }], routes: [] },
     lieu: 'A',
     vessel: { escale: 'A', ...vessel },
-    net: { ...etatInitialDuJeu().net, mode },
+    net: { ...etatInitialDuJeu().net, mode, mySeat: mode === 'invite' ? 1 : 0 },
     ...etat,
   };
 }
@@ -181,8 +181,8 @@ describe('#3059 — Amélioration et entrée au port : le geste applique le verd
   });
 });
 
-describe('#3059 — siège invité : les dépenses du chantier sont à l’hôte', () => {
-  it('réparation, carénage, Amélioration et embauche envoyés se refusent (`coop.hoteSeul`), rien de débité ni posé ; l’écran dit le refus de groupe', () => {
+describe('#3059 — siège invité : les dépenses du chantier sont au siège du monde', () => {
+  it('réparation, carénage, Amélioration et embauche envoyés se refusent au siège qui ne tient pas le monde, rien de débité ni posé ; l’écran dit le même refus', () => {
     const trait = NAVAL_TRAITS.find((tr) => tr.kind === 'amelioration' && tr.install && (installCost(tr.install, COGUE.ship!.lengthM, 1).gold ?? 0) > 0)!;
     const partie = aQuai(navire({ wounds: { current: B - 4, max: B }, fouling: { level: 2, lastTestDay: 0 } }), { gold: 10000, silver: 0, brass: 0 }, 'invite');
     try {
@@ -197,8 +197,9 @@ describe('#3059 — siège invité : les dépenses du chantier sont à l’hôte
       expect(v.fouling!.level).toBe(2);
       expect(v.upgrades ?? []).toEqual([]);
       expect(v.crew ?? []).toEqual([]);
-      expect(partie.etat().journal.map((e) => e.texte).filter((l) => l === t('coop.hoteSeul')).length).toBe(4);
-      expect(refusDeGesteSurLeGroupe(partie.etat())).toBe(t('groupe.hoteSeul'));
+      const refus = refusAuSiegeDuMonde(partie.etat());
+      expect(partie.etat().journal.map((e) => e.texte).filter((l) => l === refus).length).toBe(4);
+      expect(refusDeDecisionDeGroupe(partie.etat()), 'le refus que lit l’écran').toBe(refus);
     } finally {
       partie.fermer();
     }
@@ -222,7 +223,7 @@ describe('#3059 — siège invité : vente, bradage et Conseil disent le refus d
       expect(s.vessel!.cargo).toEqual([lot]);
       expect(bourseDuGroupe(partie)).toBe(avant);
       expect(s.pendingCouncil?.phase).toBe('choix');
-      expect(s.journal.filter((l) => l.texte.includes(t('choix.refus.hoteSeul'))).length, 'vente, bradage et paie').toBe(3);
+      expect(s.journal.filter((l) => l.texte.includes(refusAuSiegeDuMonde(s))).length, 'vente, bradage et paie').toBe(3);
     } finally {
       partie.fermer();
     }
@@ -272,7 +273,7 @@ describe('#3059 — escale : embauche et débarquement jugés au noyau', () => {
   });
 });
 
-describe('#3059 — Activités en mer : valider la semaine est une décision d’hôte (MDG 15 l.266-306)', () => {
+describe('#3059 — Activités en mer : valider la semaine est une décision du siège du monde (MDG 15 l.266-306)', () => {
   it('siège invité : `fenetreValider(\'seaActivities\')` refusé en tête, aucune cascade ouverte, bourses intactes', () => {
     const heros = tousLesHerosDeScenario(idsDeTest).slice(0, 2).map((h) => withBourseMoney(h, { gold: 100, silver: 0, brass: 0 }, idsDeTest));
     const partie = creerPartie({
@@ -281,7 +282,7 @@ describe('#3059 — Activités en mer : valider la semaine est une décision d�
       scene: { ...emptyScene('mer', 2, 2), label: 'Mer', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
       gameTime: 8 * 60,
       vessel: navire(),
-      net: { ...etatInitialDuJeu().net, mode: 'invite' },
+      net: { ...etatInitialDuJeu().net, mode: 'invite', mySeat: 1 },
       pendingSeaActivities: { picks: { [heros[0].id]: { activityId: 'commerce-opportunite', investGold: 10 }, [heros[1].id]: { activityId: 'cartographie', stashGold: 5 } }, day: { kmFrom: 0, kmTo: 0, hours: 0, lines: [] } } as never,
     }, { graine: 5, reglesMaison: {}, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
     try {
@@ -292,7 +293,7 @@ describe('#3059 — Activités en mer : valider la semaine est une décision d�
       expect(fenetres()).toEqual(avant);
       expect(s.pendingSeaActivities?.opportunityQueue, 'aucune Activité résolue').toBeUndefined();
       expect(s.party.map((h) => toBrass(bourseOf(h)))).toEqual([24000, 24000]); // 100 CO × 240 sous
-      expect(s.journal.some((l) => l.texte.includes(t('validation.refus.hoteSeul')))).toBe(true);
+      expect(s.journal.some((l) => l.texte.includes(refusAuSiegeDuMonde(s)))).toBe(true);
     } finally {
       partie.fermer();
     }

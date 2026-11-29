@@ -215,6 +215,10 @@ export interface Projection {
      *  autres, par distance croissante. */
     voisins: { liste: CombattantProjete[]; enPlus: number };
   };
+  /** Ce que le groupe peut jouer hors combat, chaque geste prêt à jouer (`gestesDExploration`), avec ou sans scène ;
+   *  `null` en combat. */
+  gestes: { liste: GesteDExploration[]; enPlus: number } | null;
+  /** Le plateau d'exploration, `null` en combat ou sans scène. */
   exploration: null | {
     /** La case du groupe, son étage quand la scène en a plusieurs, son cap (`capDuGroupe`). */
     groupe: [x: number, y: number];
@@ -222,8 +226,6 @@ export interface Projection {
     cap: string | null;
     /** Les héros du groupe, le meneur (`meneurDuMonde`) d'abord, chacun à la case du groupe. */
     heros: CombattantProjete[];
-    /** Ce que le groupe peut jouer depuis sa case, chaque geste prêt à jouer (`gestesDExploration`). */
-    gestes: { liste: GesteDExploration[]; enPlus: number };
     /** Les entités de la scène que le groupe connaît (`entiteConnue`), chacune à sa case : décors, PNJ, objets ; hors
      *  des coques qui se montrent par le monde (`seMontreParLeMonde`). */
     entites: { liste: EntiteProjetee[]; enPlus: number };
@@ -426,6 +428,7 @@ export function projeter(etat: Jeu, pas: number, journal: number, bornes: Bornes
           voisins: { liste: [...engages, ...autres.slice(0, bornes.autres)], enPlus: Math.max(0, autres.length - bornes.autres) },
         }
       : null,
+    gestes: b ? null : tranche(gestesDExploration(etat), bornes.gestes),
     exploration: b || !etat.scene
       ? null
       : {
@@ -433,7 +436,6 @@ export function projeter(etat: Jeu, pas: number, journal: number, bornes: Bornes
           etage: etat.scene.layers.length > 1 ? (etat.partyPos.z ?? 0) : null,
           cap: capDuGroupe(etat),
           heros: herosMeneurDAbord(etat).map((h) => ({ ...combattant(etat, h, undefined), pos: [etat.partyPos.x, etat.partyPos.y, etat.partyPos.z ?? 0] })),
-          gestes: tranche(gestesDExploration(etat), bornes.gestes),
           entites: tranche(etat.scene.entities.filter((e) => !seMontreParLeMonde(etat.scene, e.id) && entiteConnue(etat, e)).map((e) => ({ id: e.id, genre: e.kind, nom: e.label ?? null, pos: [e.pos.x, e.pos.y, e.z ?? 0] })), bornes.entites),
         },
     refus: etat.refus,

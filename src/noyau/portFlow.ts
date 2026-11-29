@@ -45,8 +45,7 @@ import {
   type IssueDuNegoce,
 } from './negoceDeCargaison';
 import { toBrass, fromBrass, formatMoney, PA_PER_CO, canAfford, toMoney, priceToMoney, type Money } from '../engine/money';
-import { partyMoneyTotal, payFromGroup, distributeCredit, refusDeGesteSurLeGroupe, totalDesBourses } from './bourseFlow';
-import { refuseSi } from './verrousDeFiche';
+import { partyMoneyTotal, payFromGroup, distributeCredit, totalDesBourses } from './bourseFlow';
 import { remiseMaximaleDeMarchandage } from './merchantFlow';
 import { refuserGeste } from './refusVisible';
 import { findVehicleById, findCrewRoleById, findTrappingById, crewRoles, combatStakeRef, refLabel, type CrewRoleData } from '../data';
@@ -200,10 +199,10 @@ export function devisDAchatEnPort(s: Pick<Jeu, 'port' | 'vessel' | 'net' | 'part
   const want = Math.max(0, Math.min(Math.floor(voulu), max));
   const plancherGold = offre ? prixDuLotEnPort(want, offre, -remiseMaximaleDeMarchandage(s.party)) : 0;
   const base = { enc: want, max, estimationGold: offre ? prixDuLotEnPort(want, offre, 0) : 0, plancherGold, surcharge: want > libre, offre };
-  const refus = refusDeGesteSurLeGroupe(s) ?? (!offre || !s.vessel ? t('port.offreAbsente')
+  const refus = !offre || !s.vessel ? t('port.offreAbsente')
     : porteurId !== CAMPAIGN_VESSEL_CARRIER_ID ? t('port.horsDuNavire') : want <= 0 ? t('port.holdFull')
     : !canAfford(totalDesBourses(s.party), toMoney({ gold: plancherGold })) ? t('cargo.bourseSousPlancher', { plancher: formatMoney(toMoney({ gold: plancherGold })) })
-    : null);
+    : null;
   return refus === null && offre ? { ...base, offre, refus } : { ...base, refus: refus ?? t('port.offreAbsente') };
 }
 
@@ -214,8 +213,8 @@ export function refusAQuai(s: Pick<Jeu, 'vessel' | 'lieu' | 'worldMap'>): string
 }
 
 /** Refus d'un geste maritime à quai : chantier, équipage, avitaillement. */
-export function refusDeGesteAQuai(s: Pick<Jeu, 'vessel' | 'lieu' | 'worldMap' | 'net'>): string | null {
-  return refusDeGesteSurLeGroupe(s) ?? refusAQuai(s)
+export function refusDeGesteAQuai(s: Pick<Jeu, 'vessel' | 'lieu' | 'worldMap'>): string | null {
+  return refusAQuai(s)
     ?? (s.vessel && estBateauFluvial(s.vessel) ? t('port.gesteMaritimeIndisponible') : null);
 }
 
@@ -482,7 +481,6 @@ const PORT_SELL_GOSSIP_KIND = 'port-vente-ragot';
  *  Retire le lot vendu de la cale, crédite la bourse. CASCADE (Ragot → acheteur → Marchandage → conclusion) —
  *  chaque étape routée par la policy M/V/I (cf. docstring d'en-tête). */
 export function vendreAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
-  if (refuseSi(get, set, refusDeGesteSurLeGroupe)) return;
   if (!get().port || !get().vessel) return;
   const cale = lotALaCale(get(), lotId);
   if (!cale) { refuserGeste(get, set, t('port.horsDuNavire')); return; }
@@ -530,11 +528,10 @@ function dechargerLeLot(get: Get, set: Set, uid: string): EntreeDuJournal[] {
   return [ligneDeTexte(t('eff.perteDechargee', { enc: perdus, cargo: findCargoById(lot.cargoId)?.label ?? lot.cargoId }))];
 }
 
-/** Refus de brader le lot `cargoId` au port ouvert : `refusDeGesteSurLeGroupe`, puis port qui ne rachète pas ce
- *  lot (`dumpingPricePct` nul, MDG 15 l.399) ; `null` sinon. Tombe dans `jeterAuPort`, lu par l'écran. */
-export function refusDeBradageEnPort(s: Pick<Jeu, 'net' | 'port'>, cargoId: string): string | null {
-  return refusDeGesteSurLeGroupe(s)
-    ?? (s.port && dumpingPricePct(s.port.port, cargoId) == null ? t('port.dumpRefused', { label: findCargoById(cargoId)?.label ?? cargoId }) : null);
+/** Refus de brader le lot `cargoId` au port ouvert : port qui ne rachète pas ce lot (`dumpingPricePct` nul,
+ *  MDG 15 l.399) ; `null` sinon. Tombe dans `jeterAuPort`, lu par l'écran. */
+export function refusDeBradageEnPort(s: Pick<Jeu, 'port'>, cargoId: string): string | null {
+  return s.port && dumpingPricePct(s.port.port, cargoId) == null ? t('port.dumpRefused', { label: findCargoById(cargoId)?.label ?? cargoId }) : null;
 }
 
 /** BRADER un lot (l.399) : ¼ du prix de base dans un port « commerce » ou en Demande — sinon refus. */

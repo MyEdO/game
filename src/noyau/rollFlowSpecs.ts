@@ -236,7 +236,7 @@ import { rule } from '../engine/policy';
 import { difficulteDEntreeEnFrenesie } from '../engine/psychology';
 import { t } from '../i18n';
 import { libelleDeLaFermeture } from './libelles';
-import { influencesLocally } from './netOwnership';
+import { influencesLocally, refusDeDecisionDeGroupe } from './netOwnership';
 import { estOperation } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { APPRAISE_SKILL } from './merchantFlow';
@@ -2752,12 +2752,12 @@ export const oppositionsEnAttente = (p: PendingCastOpposition): OppositionPartic
 
 /** Ce qui refuse le réglage venu d'une frontière (JSON d'un hôte, intention d'un siège) : un réglage que son flux ne
  *  déclare pas (`REGLAGES_DU_JET`), une rangée absente d'un réglage de rangée, ou posée sur un réglage de fenêtre, le
- *  réglage de l'hôte dans l'état d'un invité ; `null` : il se joue. */
+ *  réglage du monde au siège qui ne le tient pas (`refusDeDecisionDeGroupe`) ; `null` : il se joue. */
 function refusDuReglage(s: Jeu, flux: unknown, reglage: unknown, pid: unknown): string | null {
   const declaration = declarationDuReglage(flux, reglage);
   if (!declaration) return t('jet.refus.reglageAbsent');
   if (typeof pid === 'string' ? declaration.portee !== 'rangee' : declaration.portee === 'rangee' && !declaration.toutes) return t('jet.refus.rangee');
-  return declaration.qui === 'hote' && s.net.mode === 'invite' ? t('jet.refus.hoteSeul') : null;
+  return declaration.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
 }
 
 /** Ce qui ferme maintenant le réglage `reglage` du flux `flux`, sur la rangée `pid` d'un réglage de rangée : sa phase

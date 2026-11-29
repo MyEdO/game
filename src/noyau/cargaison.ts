@@ -22,7 +22,6 @@ import {
 } from './landMarketFlow';
 import { bulkCarriers, CAMPAIGN_VESSEL_CARRIER_ID, primaryCargoCarrier } from './carriers';
 import type { CargoCarrier } from '../engine/cargo';
-import { refusDeGesteSurLeGroupe } from './bourseFlow';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 
@@ -62,7 +61,7 @@ const PORT: FormuleDeMarche = {
   offres: (s) => s.port?.offers ?? [],
   porteurs: (s) => bulkCarriers(s).filter((c) => c.id === CAMPAIGN_VESSEL_CARRIER_ID),
   devis: (s, porteurId, cargoId, enc) => devisDAchatEnPort(s, porteurId, cargoId, enc),
-  refusDuPorteur: (s, porteurId) => refusDeGesteSurLeGroupe(s) ?? (porteurId === CAMPAIGN_VESSEL_CARRIER_ID ? null : t('port.horsDuNavire')),
+  refusDuPorteur: (_s, porteurId) => (porteurId === CAMPAIGN_VESSEL_CARRIER_ID ? null : t('port.horsDuNavire')),
   refusDeBradage: refusDeBradageEnPort,
   brouillon: (s) => s.port?.achat,
   poser: (get, set, achat) => set({ port: avecLAchat(garanti(get().port, 'port', 'port ouvert'), achat) }),
@@ -75,7 +74,7 @@ const HALLE: FormuleDeMarche = {
     const d = devisDAchatDeCargaison(s, porteurId, cargoId, enc);
     return { enc: d.enc, max: d.offre?.enc ?? 0, estimationGold: d.estimationGold, refus: d.refus && raisonDuRefusDAchatDeCargaison(d.refus) };
   },
-  refusDuPorteur: refusDeGesteSurLeGroupe,
+  refusDuPorteur: () => null,
   refusDeBradage: refusDeBradageALaHalle,
   brouillon: (s) => s.landMarket?.achat,
   poser: (get, set, achat) => set({ landMarket: avecLAchat(garanti(get().landMarket, 'halle', 'halle ouverte'), achat) }),

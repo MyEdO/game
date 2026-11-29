@@ -13,7 +13,8 @@ import type { Possession } from '../engine/possession';
 import { marcheDuLieu, type WorldMap } from './worldMap';
 import { carrierById } from './carriers';
 import { devisDAchatDeCargaison } from './landMarketFlow';
-import { refusDeGesteSurLeGroupe } from './bourseFlow';
+import { refusAuSiegeDuMonde } from './banc.testkit';
+import { marcheEnVue } from './marcheEnVue';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import type { CargoLot } from '../engine/cargo';
@@ -105,7 +106,7 @@ function halleFixee(mode: 'local' | 'invite', cargo: CargoLot[] = [], produits =
     possessions: [{ uid: 'convoi', ownerId: heros.id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-le-groupe' }, items: [], cargo }],
     scene: { ...emptyScene('ville-a', 2, 2), label: 'Ville', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     landMarket: { placeId: 'A', label: 'Grünburg', market: { ...marcheDuLieu(carte.places[0])!, produits: [...produits] }, offers: [{ cargoId: 'metal', label: 'Métal', enc: 20, basePrice: 10, wine: false }] },
-    net: { ...etatInitialDuJeu().net, mode },
+    net: { ...etatInitialDuJeu().net, mode, mySeat: mode === 'invite' ? 1 : 0 },
   }, entrees);
 }
 
@@ -127,8 +128,8 @@ describe('#3059 — achat de cargaison : bourse sous le prix plancher au meilleu
   });
 });
 
-describe('#3059 — siège invité : les gestes de la halle sur la bourse et la cale sont à l’hôte', () => {
-  it('vente et bradage refusés par la fenêtre, évaluation du vin et transfert envoyés refusés (`coop.hoteSeul`), cargaison intacte', () => {
+describe('#3059 — siège invité : les gestes de la halle sur la bourse et la cale sont au siège du monde', () => {
+  it('vente, bradage, évaluation du vin et transfert refusés au siège qui ne tient pas le monde, cargaison intacte ; l’écran dit le même refus', () => {
     const lot: CargoLot = { uid: 'lot-1', cargoId: 'metal', enc: 12, basePriceGold: 10 };
     const partie = halleFixee('invite', [lot]);
     try {
@@ -137,9 +138,10 @@ describe('#3059 — siège invité : les gestes de la halle sur la bourse et la 
       partie.envoyer({ type: 'evaluerLeVin', args: ['metal'] });
       partie.envoyer({ type: 'deplacerLaCargaison', args: ['lot-1', 'convoi', 5] });
       expect(carrierById(partie.etat(), 'convoi')!.cargo).toEqual([lot]);
-      expect(partie.etat().journal.filter((l) => l.texte.includes(t('choix.refus.hoteSeul'))).length, 'vente et bradage').toBe(2);
-      expect(partie.etat().journal.filter((l) => l.texte === t('coop.hoteSeul')).length, 'évaluation et transfert').toBe(2);
-      expect(refusDeGesteSurLeGroupe(partie.etat()), 'le refus de groupe que lit l’écran').toBe(t('groupe.hoteSeul'));
+      const refus = refusAuSiegeDuMonde(partie.etat());
+      expect(partie.etat().journal.filter((l) => l.texte.includes(refus)).length, 'vente, bradage, évaluation et transfert').toBe(4);
+      const lotEnVue = marcheEnVue(partie.etat())!.cargaison[0].lots[0];
+      expect([lotEnVue.vendre.refus, lotEnVue.brader.refus, lotEnVue.deplacer.refus], 'le refus que lit l’écran').toEqual([refus, refus, refus]);
     } finally {
       partie.fermer();
     }

@@ -498,10 +498,10 @@ export interface VueDuPont {
    * la rangée que ses gestes désignent), `jets` (`jetsEnVue`), et `combat`, avec `barre` (`etatDeLaBarre` :
    * `{ forme, raison }`), `offres` (`offresDeLActif`), `cibles` (`validTargets`), `apercu` (`battle.preview` :
    * `{ genre, cible, case, cout }`) et `voisins` (les combattants en vue, chacun avec ses États `{ id, valeur }`) ; hors
-   * combat, `exploration`, avec `groupe` (la case du groupe) et `etage` (sa couche, `null` sur une scène d'une seule
-   * couche), `heros` (chaque héros projeté comme un combattant, à la case et la couche du groupe), `entites` (celles que
-   * le groupe connaît, `entiteConnue`, hors des coques qui se montrent par le monde, `seMontreParLeMonde`) et `gestes`
-   * (`gestesDExploration`). Une position projetée (`pos` d'un combattant ou d'une entité, `case` de l'aperçu) est
+   * combat, `gestes` (`gestesDExploration`, avec ou sans scène) et, sur une scène, `exploration`, avec `groupe` (la case
+   * du groupe) et `etage` (sa couche, `null` sur une scène d'une seule couche), `heros` (chaque héros projeté comme un
+   * combattant, à la case et la couche du groupe) et `entites` (celles que le groupe connaît, `entiteConnue`, hors des
+   * coques qui se montrent par le monde, `seMontreParLeMonde`). Une position projetée (`pos` d'un combattant ou d'une entité, `case` de l'aperçu) est
    * `[x, y, z]`, la case et sa couche ; le plateau pose chacun, sa surbrillance comprise, sur le sol de sa couche
    * (`hauteurs`).
    */
@@ -2346,8 +2346,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    *   refuse) ; verbe de la barre refusé par le refus de son geste (`refusDuGeste`, sa raison) : barre non ouverte,
    *   aucune entrée pertinente qui déclare ce geste, argument qui ne désigne aucun candidat de l'entrée, entrée fermée
    *   par ses gates ; valeur d'un formulaire tiré du schéma que la session d'édition n'écrit pas (sa raison, section
-   *   « Éditeur ») ; en combat, chez un invité, verbe de classe `hôte` ou intention qui porte un siège
-   *   (`refusChezLInvite`, sa raison ; hors combat, la raison est une ligne du journal de la `Suite`)
+   *   « Éditeur ») ; en combat, verbe de classe `monde` hors du siège du monde, et chez un invité verbe de classe
+   *   `hôte` ou intention qui porte un siège (`refusDeLIntention`, sa raison ; hors combat, la raison est une ligne du
+   *   journal de la `Suite`)
    * - `interne` : levée qu'aucun contrôle n'attendait
    *
    * Les trois premières catégories sont celles du module commun (`CategorieDErreur`, `src/hote/partie.ts`) ; le texte
