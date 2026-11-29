@@ -600,7 +600,9 @@ export interface EtatDeJeu {
    *  (`lancerLaScene`). Snapshotté via `stateFields` comme `campaignDoc`. */
   sceneInstances: Record<string, SceneMutation>;
   /** LES FICHES DES PNJ DE SCÈNE sur lesquels la partie a écrit, chacune sous son `scene.id`, à l'id de son entité (#2333) : lues
-   *  par `ficheDuPnjDeScene`, écrites par `garderLesFichesDesPnj`, élaguées au retrait de l'entité (`removeEntities`).
+   *  par `ficheDuPnjDeScene`, écrites par `garderLesFichesDesPnj`, par la purge d'horloge (`purgeClockEffects`), par les
+   *  Rounds écoulés (`jouerLEntretienDesRoundsEcoules`), par l'entretien du jour (`runDailyUpkeep`) et à la sortie de
+   *  scène (`quitterLaScene`), élaguées au retrait de l'entité (`removeEntities`).
    *  Un PNJ absent du registre garde sa fiche dérivée de l'entité. Une scène reconstruite sous le même `scene.id` dans
    *  une même partie (roguelite `hameau`) partage ses fiches par id d'entité. Survit aux transitions, part en save,
    *  vidé en nouvelle partie (`lancerLaScene`). */

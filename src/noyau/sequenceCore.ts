@@ -268,8 +268,9 @@ export const DECROISSANCE_DU_TOUR: readonly GameOp[] = [{ op: 'spendAdvantage', 
 
 /**
  * Applique les ops DÉCLARÉES d'une manche : `winner` aux vainqueurs de la manche, `attrition` à tous
- * les porteurs dont l'intervalle échoit à cette manche. Les porteurs sont NOMMÉS PAR ID (résolus ici,
- * `actorIn`) : c'est le socle qui déclenche, le réducteur du domaine reste PUR. Rend les lignes.
+ * les porteurs dont l'intervalle échoit à cette manche. Les porteurs sont NOMMÉS PAR ID (résolus ici : `actorIn`
+ * pour le vainqueur, `acteurOuPnjDeScene` pour l'attrition, qui atteint le PNJ de scène hors rencontre) : c'est le
+ * socle qui déclenche, le réducteur du domaine reste PUR. Rend les lignes.
  *
  * `conclut` = la manche a CONCLU la séquence. L'ATTRITION ne s'y applique pas : elle est le prix des
  * manches qui PASSENT sans que la partie se décide (« Pour chaque Bonus d'Endurance tours qui passent

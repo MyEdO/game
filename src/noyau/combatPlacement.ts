@@ -115,13 +115,13 @@ export function removeEntities(get: Get, set: SetFn, ids: string[]) {
 }
 
 /** L'ÉCRITURE UNIQUE de la fiche d'un PNJ de la scène courante (`fichesDesPnj`, #2333) : chaque fiche de `fiches` se garde
- *  au registre, sauf celle d'un PNJ hors d'action, qui quitte la scène comme les tombés d'un combat (`finalizeBattle`,
- *  `removeEntities`). */
+ *  au registre, sauf celle d'un PNJ mort, qui quitte la scène (`removeEntities`). Un PNJ Inconscient reste, ses États
+ *  courent. LDB 40 l.75 ; LDB 18 l.15 */
 export function garderLesFichesDesPnj(get: Get, set: SetFn, fiches: readonly Combatant[]): void {
   const scene = get().scene;
-  const debout = fiches.filter((c) => !isOutOfAction(c));
-  if (scene && debout.length) set({ fichesDesPnj: registreAvecLesFiches(get().fichesDesPnj, scene.id, debout) });
-  removeEntities(get, set, fiches.filter(isOutOfAction).map((c) => c.id));
+  const vivantes = fiches.filter((c) => !c.dead);
+  if (scene && vivantes.length) set({ fichesDesPnj: registreAvecLesFiches(get().fichesDesPnj, scene.id, vivantes) });
+  removeEntities(get, set, fiches.filter((c) => c.dead).map((c) => c.id));
 }
 
 export function removeEntity(get: Get, set: SetFn, id: string) {

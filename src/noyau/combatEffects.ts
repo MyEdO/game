@@ -61,6 +61,7 @@ import {
   socialPsychLines,
   testValue,
   refusPersonneNePeutTenter,
+  refusNePeutTenter,
 } from '../engine/skills';
 import { actorStatus, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux, tirerLaReactionAuStatut, type IssueDeReaction } from '../engine/social';
 import { cibleBrute, probabiliteDeReussite } from '../engine/tests';
@@ -1711,6 +1712,7 @@ function lancerDeLEffet(s: Jeu, e: Extract<Effect, { type: 'castSpell' }>): { ca
   if (!caster) return { refus: t('eff.lanceurAbsent', { id: e.casterId }) };
   const spell = findSpellById(e.sort.id);
   if (!spell) return { refus: t('eff.sortAbsent', { id: e.sort.id }) };
+  if (!peutTenter(caster)) return { refus: refusNePeutTenter(caster, { action: spell.label }) };
   return { caster, spell, target: (e.targetId ? actorIn(s, e.targetId) : undefined) ?? caster };
 }
 
@@ -1755,6 +1757,7 @@ function priantDeLaPetitePriere(s: Pick<Jeu, 'party'>, e: Extract<Effect, { type
 function soigneurDuSoinPayant(s: EtatDesFichesDePnj, e: Extract<Effect, { type: 'medicalAid' }>): MedicNpc | { refus: string } {
   const npc = ficheDuPnjDeScene(s, e.entityId.id);
   if (!npc) return { refus: t('eff.medecinSansPnj', { id: e.entityId.id || '(aucun)' }) };
+  if (!peutTenter(npc)) return { refus: refusNePeutTenter(npc, { skill: { id: HEAL_SKILL } }) };
   if (!possesses(npc, { id: HEAL_SKILL })) return { refus: t('eff.medecinSansCompetenceDeSoin', { name: nomDe(npc) }) };
   const acts = (e.acts ?? []).filter((a) => pratiqueLActe(npc, a.act));
   if (!acts.length) return { refus: t('eff.medecinSansActe', { name: nomDe(npc) }) };

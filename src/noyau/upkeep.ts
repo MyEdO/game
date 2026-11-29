@@ -241,6 +241,12 @@ export function runDailyUpkeep(get: Get, set: Set, opts: { fedDaily?: boolean; o
   const provisions = aBord ? get().vessel?.provisions : undefined;
   const cale = provisions && { lots: provisions };
   const incubation = incubationPendantLeVoyage(get);
+  // Le corps qui guérit, le jour franchi : maladies (LDB 20, règle optionnelle `maladie-mode`) puis convalescence
+  // (LDB 18), pour un héros comme pour un PNJ gardé au registre.
+  const maladiesEtConvalescence = (c: Combatant, defer: UpkeepDeferTest, soin: boolean, peutDeclarer?: (maladieId: string) => boolean): EntreeDuJournal[] => [
+    ...(rule('maladie-mode') !== 'off' ? dailyDiseaseUpkeep(c, battleRng(), defer, soin, peutDeclarer) : []),
+    ...tickTraumaRecovery(c, 1, defer),
+  ];
   for (let d = last + 1; d <= today; d++) {
     for (const h of party) {
       if (h.dead) continue;
@@ -291,13 +297,9 @@ export function runDailyUpkeep(get: Get, set: Set, opts: { fedDaily?: boolean; o
         // cascade, jamais un jet roulé ici (sinon pré-résolu).
         defer({ kind: 'dessoulage', label: t('upkeep.sobering'), base: alc, test: alcool, difficulty: 'intermediaire' });
       }
-      // 2. Maladies (LDB 20 — jours calendaires, #T3). Règle optionnelle : désactivable (maladie-mode off).
-      if (rule('maladie-mode') !== 'off') {
-        const peutDeclarer = incubation && ((maladieId: string) => incubation(h.id, maladieId));
-        lines.push(...lignesDEntretien(dailyDiseaseUpkeep(h, battleRng(), defer, soigne(h, d), peutDeclarer), h.id));
-      }
-      // 3. Convalescence des Blessures critiques (LDB 18 — jours calendaires, #T3).
-      lines.push(...lignesDEntretien(tickTraumaRecovery(h, 1, defer), h.id));
+      // 2-3. Maladies puis convalescence des Blessures critiques (jours calendaires, #T3).
+      const peutDeclarer = incubation ? (maladieId: string) => incubation(h.id, maladieId) : undefined;
+      lines.push(...lignesDEntretien(maladiesEtConvalescence(h, defer, soigne(h, d), peutDeclarer), h.id));
     }
     // 4. Effets déclenchés d'HORLOGE portés par la DONNÉE (Trait, Mutation, État… — `clockHooks`,
     //    bus-owned). `onDayStart` : une émission par jour franchi (le rattrapage en doit autant que
@@ -327,11 +329,18 @@ export function runDailyUpkeep(get: Get, set: Set, opts: { fedDaily?: boolean; o
     const left = rationsDeCale(cale.lots);
     lines.unshift({ entree: ligneDeTexte(t('upkeep.holdUsed', { n: prises, left, s: left > 1 ? 's' : '' })) });
   }
-  // Le PNJ de scène gardé au registre dort chaque nuit franchie (valeur d'adaptation, #2333), sans Test de récupération.
-  // LDB 18 l.296 ; LDB 16 l.92
+  // Le PNJ de scène gardé au registre, chaque jour franchi : maladies, convalescence et nuit, part déterministe.
+  // Ses Tests différés (récupération, maladie, fin de fracture) restent à #5350 : la cascade de nuit ne vise
+  // que le groupe (`restFlow`). LDB 20 ; LDB 18 l.296 ; LDB 16 l.92 ; #2333
   const fichesDesPnj = fichesDuRegistre(get());
   const reposDesPnj: Applique = { lignes: [], faits: [] };
-  for (const { fiche } of fichesDesPnj) for (let d = last + 1; d <= today; d++) applyRecoveryDay(fiche, null, reposDesPnj);
+  const sansTestDiffere: UpkeepDeferTest = () => {};
+  for (const { fiche } of fichesDesPnj) {
+    for (let d = last + 1; d <= today; d++) {
+      reposDesPnj.lignes.push(...maladiesEtConvalescence(fiche, sansTestDiffere, false));
+      applyRecoveryDay(fiche, null, reposDesPnj);
+    }
+  }
   // Navire de campagne (MDG 14) : PAIE hebdomadaire de l'équipage salarié puis recalcul du Moral, pour
   // CHAQUE semaine franchie depuis `lastMoraleWeek` (`tickCampaignVesselWeek`). #216, #1652.
   set({ lastUpkeepDay: today, party: [...party], fichesDesPnj }); // persiste faim/eau/maladies/convalescence AVANT le débit des gages

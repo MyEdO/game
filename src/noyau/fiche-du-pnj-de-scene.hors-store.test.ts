@@ -1,14 +1,15 @@
 /**
  * LA FICHE VIVANTE D'UN PNJ DE SCÈNE (#2333) : ce que la partie écrit sur lui se garde (`fichesDesPnj`) et se relit
  * partout où la partie le lit (`ficheDuPnjDeScene`) — prière, combat, taverne, temps, save.
- * LDB 40 l.25 ; LDB 41 l.17 ; LDB 09 l.260 ; NADJ 16 l.34 ; #5056
+ * LDB 40 l.25 ; LDB 41 l.17 ; LDB 09 l.260 ; NADJ 16 l.34 ; #5056 La sœur, ses sorts, la Colère et les jeux de taverne sont
+ * ceux que ce fichier déclare (`pnjPriant.testkit.ts`).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
-import { applyEffects } from './combatEffects';
+import { applyEffects, EFFECT_HANDLERS } from './combatEffects';
 import { finalizeBattle } from './combatFlow';
 import { touchActors } from './combatOrParty';
 import { inBattleId } from './monde/combatants';
@@ -17,7 +18,11 @@ import { garderLesFichesDesPnj } from './combatPlacement';
 import { enTeteDuPorteur } from './ficheDuPorteur';
 import { groupeDeScenario, tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
-import { avecSequelles, traumaById, dechirureFractureFicheId } from '../engine/trauma';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { COLERE, PRIERE, SOEUR, blesse, poserLaPrierePnj, sansPriere } from './pnjPriant.testkit';
+import { refusDeJouer } from './tavernFlow';
+import { refusNePeutTenter } from '../engine/skills';
+import { HEAL_SKILL } from '../engine/healing';
 import { applyOps } from '../engine/ops';
 import { hasCondition, COND } from '../engine/conditions';
 import { bonus } from '../engine/characteristics';
@@ -27,8 +32,11 @@ import { setRule, resetRule } from '../engine/policy';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { initialNet } from './etat';
-import type { Combatant, HitLocation } from '../engine/types';
-import type { EncounterMember, Scene, SceneEntity } from './monde/scene';
+import type { Combatant } from '../engine/types';
+import type { TavernGame } from '../engine/tavernGame';
+import type { EntreeVivante } from '../data/schemas/datasets';
+import type { Effect } from '../data/schemas/defs-scenes/effets';
+import type { EncounterMember, Scene } from './monde/scene';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -36,12 +44,27 @@ afterEach(() => { vi.restoreAllMocks(); });
 
 const s = () => banc.getState();
 
-/** Sœur de Shallya : prêtresse au 2e Niveau, Invocation (Shallya) ; Prière 45. */
-const SOEUR: SceneEntity = {
-  id: 'soeur', kind: 'personnage', label: 'Sœur Hilde', creature: { id: 'humain' }, pos: { x: 2, y: 2 },
-  carrieres: { pretre: 2 }, talentsDeCarriere: { pretre: [{ id: 'invocation', spec: 'shallya' }] },
-} as SceneEntity;
-const BRUTE: SceneEntity = { id: 'brute', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 15, y: 10 } } as SceneEntity;
+poserLaPrierePnj();
+
+const SOURCE = { book: 'livre-de-base', page: 1 } as const;
+/** Une lutte de fixture : Test étendu de Force, 10 DR, un Exténué à chaque Bonus d'Endurance manches sans vainqueur. */
+const LUTTE: EntreeVivante<TavernGame> = {
+  id: 'lutte-de-fixture', type: 'tavernGames', label: 'Lutte de fixture', characteristic: 'force', mode: 'etendu', target: 10, drBonus: 'force', avantage: true,
+  roundOps: { winner: [{ op: 'gainAdvantage', amount: 1 }], attrition: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }], attritionEvery: { charBonus: 'endurance' } },
+  desc: '', source: SOURCE,
+};
+/** Une beuverie de fixture : Test combiné, un Test de Résistance à l'alcool à chaque échéance d'échecs. */
+const BEUVERIE: EntreeVivante<TavernGame> = {
+  id: 'beuverie-de-fixture', type: 'tavernGames', label: 'Beuverie de fixture', skill: { id: 'pari' }, characteristic: 'initiative', mode: 'oppose', difficulty: 'accessible',
+  combined: {
+    second: { characteristic: 'initiative' }, echecsParEcheance: 3, effacementsParEcheance: 2, markLoser: true, stopCondition: 'inconscient', tours: 6,
+    test: { skill: { id: 'resistance-a-l-alcool' }, difficulty: 'intermediaire' }, ops: [{ op: 'intoxicate' }],
+  },
+  scoreUnit: 'marques', scoreUnitSingular: 'marque', desc: '', source: SOURCE,
+};
+poserLeDataset('tavernGames', (livre) => [...livre, LUTTE, BEUVERIE]);
+
+const BRUTE = sansPriere('brute');
 
 const membres = (soeur: Omit<EncounterMember, 'entityId'>): EncounterMember[] => [{ entityId: 'soeur', ...soeur }, { entityId: 'brute' }];
 
@@ -56,24 +79,15 @@ function sceneDeLaSoeur(id = 'chez-la-soeur'): Scene {
 }
 const AILLEURS: Scene = { ...testScene(), id: 'ailleurs', entities: testScene().entities.filter((e) => e.kind === 'heroStart'), encounters: [] };
 
-const LOCS: HitLocation[] = ['brasG', 'brasD', 'jambeG', 'jambeD'];
-
-/** Le soldat, porteur de quatre Blessures Critiques (déchirures mineures). */
-function blesse(): Combatant {
-  const [hero] = groupeDeScenario(idsDeTest, 'soldat');
-  hero.traumas = avecSequelles([], LOCS.map((loc) => traumaById(dechirureFractureFicheId('dechirure', 'mineur', loc), { be: 25 }, loc)!));
-  hero.criticalWounds = LOCS.length;
-  return hero;
-}
-
 /** Le groupe du soldat blessé entre dans la scène de la sœur, sans MJ. */
 function monte(): void {
-  banc.setState({ party: [blesse()], battle: null, pendingCast: null, pendingCascade: null, journal: [], net: { ...initialNet() } });
+  banc.setState({ party: [blesse(groupeDeScenario(idsDeTest, 'soldat')[0])], battle: null, pendingCast: null, pendingCascade: null, journal: [], net: { ...initialNet() } });
   s().lancerLaScene(sceneDeLaSoeur());
 }
 
 const soeur = (): Combatant => ficheDuPnjDeScene(s(), 'soeur')!;
-const prier = (): void => { applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: 'soeur', sort: { id: 'larmes-de-shallya' }, targetId: s().party[0].id }]); };
+const priere = () => ({ type: 'castSpell', casterId: 'soeur', sort: { id: PRIERE.id }, targetId: s().party[0].id }) as const;
+const prier = (): void => { applyEffects(banc.getState, banc.setState, [priere()]); };
 const journal = (): string => s().journal.map((l) => l.texte).join('\n');
 const etats = (c: Combatant): string[] => c.conditions.map((x) => x.id);
 
@@ -87,9 +101,9 @@ describe('la prière de la sœur se garde sur sa fiche', () => {
     prier();
     expect(soeur().sinPoints).toBe(1);
     // Le dé des unités (1) ne dépasse pas le Péché (1) : la Colère des dieux.
-    imposerLesD100(41, 99, 99, 99);
+    imposerLesD100(41, 50);
     prier();
-    expect(journal()).toMatch(/Colère des dieux/);
+    expect(journal()).toContain(COLERE.avertissement);
     s().entrerDansLaScene(AILLEURS);
     s().entrerDansLaScene(sceneDeLaSoeur());
     expect(soeur().prieresDeRencontre).toEqual({});
@@ -118,22 +132,35 @@ describe('la prière de la sœur se garde sur sa fiche', () => {
   });
 });
 
-describe('la prêtresse que sa Colère met hors d’action', () => {
-  it('« Purifier la chair » à 1 PB : Inconsciente, elle quitte la scène et le registre comme un tombé de combat (LDB 40 l.75)', () => {
+describe('la prêtresse que sa Colère laisse Inconsciente', () => {
+  /** La Colère de 30 Blessures, puis l'échec à −4 DR : Inconsciente à 0 Blessure. */
+  function chatiee(): void {
     monte();
-    const f = soeur();
-    applyOps(f, [{ op: 'wounds', amount: f.wounds.max - 1, ignoreTB: true, ignoreAP: true }], { idNeuf: s().forgerUnId, rng: battleRng() });
-    garderLesFichesDesPnj(banc.getState, banc.setState, [f]);
-    expect(soeur().wounds.current).toBe(1);
-    const heberge: { fin?: Combatant } = {};
-    banc.subscribe((e) => { if (e.pnjHeberge) heberge.fin = structuredClone(e.pnjHeberge.combattant); });
     imposerLesD100(99, 84, ...Array<number>(30).fill(99));
     prier();
-    expect(journal()).toMatch(/Purifier la chair/);
-    expect(heberge.fin?.wounds.current).toBe(0);
-    expect(etats(heberge.fin!)).toContain('inconscient');
-    expect(s().scene!.entities.map((e) => e.id)).toEqual(['start', 'brute']);
-    expect(s().fichesDesPnj).toEqual([]);
+    expect(journal()).toContain(COLERE.chatiment);
+  }
+
+  it('Inconsciente à 0 Blessure, elle reste en scène et au registre ; une nuit plus tard, ses Blessures la réveillent (LDB 40 l.75 ; LDB 18 l.15)', () => {
+    chatiee();
+    expect(s().scene!.entities.map((e) => e.id)).toEqual(['start', 'soeur', 'brute']);
+    expect(soeur().wounds.current).toBe(0);
+    expect(etats(soeur())).toContain('inconscient');
+    expect(s().fichesDesPnj.map((g) => g.fiche.id)).toEqual(['soeur']);
+    s().avancerLeTemps(MINUTES_PER_DAY);
+    expect(soeur().wounds.current).toBeGreaterThan(0);
+    expect(etats(soeur())).not.toContain('inconscient');
+  });
+
+  it('Inconsciente, elle ne prie pas, ne soigne pas et ne s’attable pas (LDB 09 l.30)', () => {
+    setRule('jeux-de-taverne', true);
+    try {
+      chatiee();
+      expect(EFFECT_HANDLERS.castSpell.refusDOuverture!(priere(), s())).toBe(refusNePeutTenter(soeur(), { action: PRIERE.label }));
+      const soin: Extract<Effect, { type: 'medicalAid' }> = { type: 'medicalAid', acts: [{ act: 'blessures', cost: { silver: 5 } }], entityId: { id: 'soeur' } };
+      expect(EFFECT_HANDLERS.medicalAid.refusDOuverture!(soin, s())).toBe(refusNePeutTenter(soeur(), { skill: { id: HEAL_SKILL } }));
+      expect(refusDeJouer(s(), s().party[0].id, { gameId: LUTTE.id, opponent: { kind: 'pnj', id: 'soeur' } })).toBe(refusNePeutTenter(soeur(), { action: LUTTE.label }));
+    } finally { resetRule('jeux-de-taverne'); }
   });
 });
 
@@ -198,23 +225,23 @@ describe('l’adversaire de taverne garde sa fiche', () => {
     s().jetValider('cascade');
   }
 
-  it('Bras de fer : l’Exténué de l’attrition touche la sœur et lui reste (NADJ 16 l.34)', () => {
+  it('Lutte : l’Exténué de l’attrition touche la sœur et lui reste (NADJ 16 l.34)', () => {
     const [a] = tousLesHerosDeScenario(idsDeTest) as Combatant[];
     banc.setState({ party: [a], battle: null, pendingCascade: null, journal: [] });
     s().lancerLaScene(sceneDeLaSoeur());
-    s().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'pnj', id: 'soeur' } });
+    s().jouerALaTaverne(a.id, { gameId: LUTTE.id, opponent: { kind: 'pnj', id: 'soeur' } });
     const be = bonus(soeur().characteristics.endurance);
     // Aucun camp n'approche des 10 DR : chaque manche passe sans vainqueur.
     for (let manche = 1; manche <= be; manche++) poseManche(-6);
     expect(hasCondition(soeur(), COND.extenue)).toBe(true);
   });
 
-  it('Cerevis : la sœur qui rate son Test de Résistance à l’alcool reste ivre hors de la partie (NADJ 16 l.90 ; LDB 09 l.485)', () => {
+  it('Beuverie : la sœur qui rate son Test de Résistance à l’alcool reste ivre hors de la partie (NADJ 16 l.90 ; LDB 09 l.485)', () => {
     const [a] = tousLesHerosDeScenario(idsDeTest) as Combatant[];
     banc.setState({ party: [a], battle: null, pendingCascade: null, journal: [] });
     s().lancerLaScene(sceneDeLaSoeur());
     imposerLesD100(...Array<number>(40).fill(99));
-    s().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'pnj', id: 'soeur' } });
+    s().jouerALaTaverne(a.id, { gameId: BEUVERIE.id, opponent: { kind: 'pnj', id: 'soeur' } });
     const seq = s().sequence!;
     const combined = { echecs: { joueur: 0, adversaire: 2 }, effacements: { joueur: 0, adversaire: 0 }, tour: 1 };
     banc.setState({ sequence: { ...seq, chargeUtile: { ...(seq.chargeUtile as object), combined } } as typeof seq });
@@ -236,6 +263,17 @@ describe('le registre et le temps', () => {
     const avant = soeur().wounds.current;
     s().avancerLeTemps(MINUTES_PER_DAY);
     expect(soeur().wounds.current).toBeGreaterThan(avant);
+  });
+
+  it('deux jours franchis décomptent la convalescence de la fiche gardée comme celle du héros (LDB 18 l.222)', () => {
+    monte();
+    const dechirure = { uid: 'd', label: 'Déchirure de fixture', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 5, recoveryTotal: 5 } as const;
+    const fiche = { ...soeur(), traumas: [{ ...dechirure }], criticalWounds: 1 };
+    garderLesFichesDesPnj(banc.getState, banc.setState, [fiche]);
+    banc.setState({ party: [{ ...s().party[0], traumas: [{ ...dechirure }], criticalWounds: 1 }] });
+    s().avancerLeTemps(2 * MINUTES_PER_DAY);
+    expect(s().party[0].traumas?.map((t) => t.recoveryDays)).toEqual([3]);
+    expect(soeur().traumas?.map((t) => t.recoveryDays)).toEqual([3]);
   });
 
   it('save puis chargement : le registre revient, élagué de ce que le registre courant ne connaît plus', () => {
