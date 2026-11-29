@@ -3,9 +3,11 @@ import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openRoundEndCascade } from './combatFlow';
-import { cumulEtenduDeRangee } from './progresEtendu';
+import { cumulEtenduDeRangee, progresDeFocalisation } from './progresEtendu';
 import { createHero } from '../engine/character';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { LIVRE_D_INCANTATION } from '../engine/catalogueIncantation.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { unarmedWeapon } from '../engine/items';
 import { setRule, resetRule } from '../engine/policy';
 import { testScene } from '../scenes/test-fixture';
@@ -135,6 +137,21 @@ describe('Règle optionnelle « DR 0 = ±1 » lue par le pas canonique (LDB 12 l
 });
 
 describe('Focalisation — Test étendu, un échec cumule son DR négatif (LDB 46 l.130 ; LDB 12 l.174)', () => {
+  it('la progression retrouve une réserve pour un sort qui appartient au catalogue de la partie', () => {
+    const id = 'focalisation-propre-au-banc';
+    const catalogue = catalogueDeTest({
+      ...LIVRE_D_INCANTATION,
+      'spells.json': [{
+        id, label: 'Sort du banc', type: 'spells', ecole: 'Magie des Arcanes', family: 'arcane', subType: null,
+        cn: 8, range: null, target: null, duration: null, desc: '', source: { book: 'livre-de-base', page: 238 },
+      }],
+    });
+    const lanceur = combattantDeTest({ id: 'mage-du-banc', focus: { spell: id, dr: 3 } });
+    banc.setState({ catalogue, party: [lanceur], pendingFocus: { casterId: lanceur.id, spellId: id, result: null } });
+    const s = banc.getState();
+    expect(progresDeFocalisation(s.pendingFocus!, s.party[0], 8, s.catalogue)).toEqual({ prev: 3, step: null });
+  });
+
   it('réserve 3 sur NI 8, échec DR −2 : la réserve tombe à 1', () => {
     const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 1, careerTalent: { id: 'magie-mineure' }, talentsRolled: false });
     w.focus = { spell: 'manifestation-de-demon-mineur', dr: 3 };

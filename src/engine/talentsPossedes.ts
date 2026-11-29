@@ -1,4 +1,3 @@
-import { findTalentById, findTraitById } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -42,10 +41,10 @@ export interface PorteurDeTalents<T extends Pick<TalentInstance, 'talentId' | 's
  *  `c.traits` (marche pour un PJ ou une créature, indépendant de `liveTraits`/spawn) — même lecture
  *  ciblée que `passiveCastPenalties` (magic.ts) pour un op STRUCTUREL, jamais un modificateur numérique
  *  foldé par `traitPassiveMods`/`passiveMods`. */
-export function traitGrantedTalents(c: Pick<PorteurDeTalents, 'traits'>): RefDesignee[] {
+export function traitGrantedTalents(c: Pick<PorteurDeTalents, 'traits'>, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
   const out: RefDesignee[] = [];
   for (const tr of c.traits ?? []) {
-    for (const op of findTraitById(tr.id)?.passive ?? []) {
+    for (const op of entreeDe('traits', tr.id, cat)?.passive ?? []) {
       if (op.op !== 'grantTalent') continue;
       out.push({ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}) });
     }
@@ -79,10 +78,13 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): RefDe
  *  suspension n'y touche pas, le Talent revient sans PX à l'échéance de l'effet. Dédoublonne par
  *  `(talentId, spec)` — un porteur qui possède AUSSI le talent en propre n'est compté qu'une fois
  *  (l'entrée structurelle, `times` réel, prime sur l'octroi). */
-export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'spec'> = TalentInstance>(c: PorteurDeTalents<T>): (T | TalentInstance)[] {
+export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'spec'> = TalentInstance>(
+  c: PorteurDeTalents<T>,
+  cat: Catalogue = catalogueDuProcessus(),
+): (T | TalentInstance)[] {
   const own = c.talents ?? [];
   const granted: RefDesignee[] = [];
-  for (const g of [...traitGrantedTalents(c), ...effectGrantedTalents(c)]) {
+  for (const g of [...traitGrantedTalents(c, cat), ...effectGrantedTalents(c)]) {
     const already = own.some((t) => t.talentId === g.id && memeSpecialisation(t.spec, g.spec))
       || granted.some((k) => k.id === g.id && memeSpecialisation(k.spec, g.spec));
     if (!already) granted.push(g);
@@ -93,9 +95,9 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
 
 /** Traits de créature que confèrent les Talents possédés de `c` (`TalentData.confereTrait`), la
  *  spécialisation de l'instance en argument : dérivés à la lecture, jamais posés. LDB 10 l.506, l.548 */
-export function traitsConferes(c: Combatant): TraitInstance[] {
-  return effectiveTalents(c).flatMap((t) => {
-    const id = findTalentById(t.talentId)?.confereTrait?.id;
+export function traitsConferes(c: Combatant, cat: Catalogue = catalogueDuProcessus()): TraitInstance[] {
+  return effectiveTalents(c, cat).flatMap((t) => {
+    const id = entreeDe('talents', t.talentId, cat)?.confereTrait?.id;
     if (!id) return [];
     return [t.spec ? { id, arg: t.spec } : { id }];
   });
@@ -104,11 +106,11 @@ export function traitsConferes(c: Combatant): TraitInstance[] {
 /** Modificateurs PASSIFS continus des talents POSSÉDÉS (`TalentData.passive` : Coup puissant, Dur à cuire…)
  *  en `OpPassive[]`, émis kind `intrinseque` et RÉPÉTÉS par niveau (`t.times`).
  *  Lus par le collecteur `passiveMods` (trauma) EXACTEMENT comme `traitPassiveMods` pour les traits — le
- *  talent (instance = id seul) est résolu par `findTalentById`. Disjoint des traits → zéro double-comptage. */
-export function talentPassiveMods(c: Combatant): PassiveMod[] {
+ *  talent (instance = id seul) est résolu dans le catalogue. Disjoint des traits → zéro double-comptage. */
+export function talentPassiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const out: PassiveMod[] = [];
-  for (const t of effectiveTalents(c)) {
-    const ops = findTalentById(t.talentId)?.passive;
+  for (const t of effectiveTalents(c, cat)) {
+    const ops = entreeDe('talents', t.talentId, cat)?.passive;
     // `src` = LE talent émetteur : il NOMME la composante d'un détail de jet et ouvre sa fiche
     // (patron des traits/mutations) — jamais le repli de famille (`passivePartLine`).
     if (ops) for (let i = 0; i < (t.times ?? 1); i++) for (const op of ops) out.push({ op, kind: 'intrinseque', src: { category: 'talents', id: t.talentId } });

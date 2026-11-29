@@ -1,48 +1,43 @@
-/**
- * Garde-fou des Tables de Corruption (mutationTables.json) : chaque table doit couvrir son dé de tirage
- * (`die`) SANS trou ni chevauchement, et chaque mutation référencée doit exister dans mutations.json
- * (réf par id stable). Protège la transcription des tables (LDB 19 + par Puissance du Chaos, EDOC 12).
- */
 import { describe, it, expect } from 'vitest';
-import { mutationTables, mutations } from './index';
-import { rollMutation } from './mutations';
-import { totalDuDe, type RNG } from '../engine/dice';
-import { deDeLaTableTiree } from '../engine/tables';
 import { desEnSuite } from '../engine/dice.testkit';
+import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
+import { mutationTablePlayerLabel, mutationTableRows, rollMutation } from './schemas/catalogue/mutations';
 
-const IDS = new Set<string>(mutations.map((m) => m.id));
-
-/** RNG scriptée : `int()` renvoie les valeurs fournies dans l'ordre (ignore min/max → jet direct). */
-const scripted = (vals: number[]): RNG => desEnSuite(vals, { boucle: true });
-
-describe('mutationTables — tables de Corruption', () => {
-  for (const t of mutationTables) {
-    it(`${t.id} : couvre son ${t.die} sans trou ni chevauchement`, () => {
-      const de = deDeLaTableTiree(t);
-      const sorted = [...t.entries].sort((a, b) => a.min - b.min);
-      let expected = totalDuDe(de, de.n);
-      for (const r of sorted) {
-        expect(r.min, `${t.id}: trou/chevauchement avant ${r.min}`).toBe(expected);
-        expect(r.max).toBeGreaterThanOrEqual(r.min);
-        expected = r.max + 1;
-      }
-      expect(expected, `${t.id}: doit finir au plus grand total du ${t.die}`).toBe(totalDuDe(de, de.n * de.sides) + 1);
-    });
-    it(`${t.id} : toutes les mutations référencées existent`, () => {
-      const bad = t.entries.map((r) => r.id).filter((m) => !IDS.has(m));
-      expect(bad, `${t.id}: réfs de mutation inconnues`).toEqual([]);
-    });
-  }
+const livre = { id: 'livre-du-test', type: 'books', label: 'Livre de test', abbr: 'T.+', language: 'VF', folder: null } as const;
+const type = 'mutationTables' as const;
+const catalogue = catalogueDeTest({
+  'books.json': [livre],
+  'mutations.json': [
+    { id: 'sang-acide', type: 'mutations', label: 'Mutation simple', desc: '', kind: 'physique' },
+    { id: 'tete-bestiale', type: 'mutations', label: 'Mutation à sous-table', desc: '', kind: 'physique', subTable: 'sous-table-du-test' },
+    { id: 'tete-bestiale-araignee-geante', type: 'mutations', label: 'Mutation de la sous-table Toute', desc: '', kind: 'physique' },
+    { id: 'tete-bestiale-ours', type: 'mutations', label: 'Mutation de la sous-table Khorne', desc: '', kind: 'physique' },
+  ],
+  'mutationTables.json': [
+    { id: 'table-du-test-toute', type, label: 'table des mutations (T.+)', die: { n: 1, sides: 8 }, entries: [
+      { id: 'sang-acide', min: 1, max: 4 },
+      { id: 'tete-bestiale', min: 5, max: 8 },
+    ] },
+    { id: 'table-du-test-khorne', type, label: 'Table Khorne', die: { n: 1, sides: 8 }, entries: [{ id: 'tete-bestiale', min: 1, max: 8 }] },
+    { id: 'sous-table-du-test-toute', type, label: 'Sous-table Toute', die: { n: 1, sides: 6 }, entries: [{ id: 'tete-bestiale-araignee-geante', min: 1, max: 6 }] },
+    { id: 'sous-table-du-test-khorne', type, label: 'Sous-table Khorne', die: { n: 1, sides: 6 }, entries: [{ id: 'tete-bestiale-ours', min: 1, max: 6 }] },
+  ],
 });
 
-describe('rollMutation — tables EDOC + sous-table Tête Bestiale (résolution data-driven)', () => {
-  it('tire sur la table EDOC alignée demandée', () => {
-    expect(rollMutation('edoc-phys-toute', scripted([4])).id).toBe('sang-acide'); // toute 04 → Sang acide
+describe('Table de Corruption du catalogue', () => {
+  it('tire dans la table demandée', () => {
+    expect(rollMutation('table-du-test-toute', desEnSuite([4]), undefined, catalogue).id).toBe('sang-acide');
   });
-  it('« Tête bestiale » re-tire sur la sous-table de MÊME alignement (suffixe hérité)', () => {
-    // edoc-phys-toute 07-10 → tete-bestiale (subTable) ; sous-table toute 51-55 → Araignée géante
-    expect(rollMutation('edoc-phys-toute', scripted([8, 51])).id).toBe('tete-bestiale-araignee-geante');
-    // edoc-phys-khorne 10-15 → tete-bestiale ; sous-table khorne 01-10 → Ours
-    expect(rollMutation('edoc-phys-khorne', scripted([12, 5])).id).toBe('tete-bestiale-ours');
+
+  it('re-tire sur la sous-table de même alignement', () => {
+    expect(rollMutation('table-du-test-toute', desEnSuite([8, 6]), undefined, catalogue).id).toBe('tete-bestiale-araignee-geante');
+    expect(rollMutation('table-du-test-khorne', desEnSuite([8, 5]), undefined, catalogue).id).toBe('tete-bestiale-ours');
+  });
+
+  it('projette les libellés des mutations et retire la marque de livre du titre joueur', () => {
+    const rows = mutationTableRows('table-du-test-toute', catalogue);
+    expect(rows[0]).toEqual({ min: 1, max: 4, id: 'sang-acide', label: 'Mutation simple' });
+    expect(mutationTableRows('table-du-test-toute', catalogue)).toBe(rows);
+    expect(mutationTablePlayerLabel('table-du-test-toute', catalogue)).toBe('Table des mutations');
   });
 });

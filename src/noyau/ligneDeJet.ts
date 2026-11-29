@@ -21,6 +21,8 @@ import {
   type SupportDetail,
   type TestDesigne,
 } from '../engine/skills';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { garanti } from '../lib/garanti';
 import type { PlayerText } from '../i18n/playerText';
@@ -252,7 +254,7 @@ export function assertSeparabilite(surLaCible: ModLine[], combine: number, circC
  * `rollSansPilote`) : le mensonge se voit au premier passage au lieu de se lire comme une base juste.
  * Une Difficulté inconnue est refusée de même : sans elle la cible serait `NaN`, en silence.
  */
-export function rollLine(spec: RollLineSpec): RollLineParts {
+export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
   const t = spec.test ?? {};
   const dansLaValeur = spec.dansLaValeur ?? [];
   const fusedSum = dansLaValeur.reduce((s, m) => s + m.value, 0);
@@ -266,12 +268,12 @@ export function rollLine(spec: RollLineSpec): RollLineParts {
   }
   const value = spec.valeur ?? (spec.combat
     ? combatChannelValue(spec.actor, spec.combat, t)
-    : (spec.actor ? testValue(spec.actor, t, t.sense) : 0));
+    : (spec.actor ? testValue(spec.actor, t, t.sense, cat) : 0));
   const split = spec.combat
     ? combatValueSplit(spec.actor, spec.combat, t, value, spec.soutien, fusedSum)
     : testValueSplit(spec.actor, value, {
       support: spec.soutien, sujet: t, sense: t.sense, fused: fusedSum,
-    });
+    }, cat);
   if (!split.exact && !spec.valeurEtrangere) {
     const formule = spec.combat ? (spec.combat.kind === 'test' ? 'la valeur de Test de combat brute' : 'la valeur de combat NUE') : 'le Niveau de Compétence';
     const msg = `[seam] rollLine : la valeur (${value}) ne se reconstruit pas depuis ${formule} `

@@ -10,7 +10,9 @@ import { libelleDeLaFermeture, libelleDuReglage } from './libelles';
 import { fermetureDuReglage, ligneDuTestNomme } from './rollFlowSpecs';
 import { NATURES_D_INFLUENCE, type NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import { testDExposition } from './corruptionFlow';
-import { refLabel } from '../data';
+import { catalogueDu } from '../engine/catalogueDu';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
 /** Une nature offerte : la valeur du choix, la cible de son Test (`ligneDuTestNomme`) et la Compétence qu'il teste. */
 export type OptionDeNature = { valeur: NatureDInfluence; libelle: string; refus: string | null; cible: number; competence: string };
@@ -28,19 +30,20 @@ export function refusDeLaNature(s: Jeu): string | null {
 
 /** La fenêtre de l'exposition en attente : le choix de la nature (`jetRegler('corruption', 'nature', …)`), `null` au seuil, sous une
  *  nature imposée par la source ou sans porteur ; `null` sans Corruption en attente. LDB 19 l.29, l.70 */
-export function fenetreDeCorruption(s: Jeu): { nature: ChoixDeNature | null } | null {
+export function fenetreDeCorruption(s: Jeu & Partial<CatalogueDeLaPartie>): { nature: ChoixDeNature | null } | null {
   const pc = s.pendingCorruption;
   if (!pc) return null;
   const heros = actorIn(s, pc.heroId);
   if (pc.kind === 'seuil' || pc.natureFixee || !heros) return { nature: null };
+  const cat = catalogueDu(s);
   return {
     nature: {
       geste: gesteDuReglage('corruption', 'nature'),
       libelle: libelleDuReglage('corruption', 'nature'),
       choisie: pc.nature ?? null,
       options: NATURES_D_INFLUENCE.map((cle) => {
-        const { test } = testDExposition(cle, pc.difficulteFixee);
-        return { valeur: cle, libelle: test.label, competence: refLabel('skills', test.skill), cible: ligneDuTestNomme(heros, test).target, refus: refusDeLaNature(s) };
+        const { test } = testDExposition(cle, pc.difficulteFixee, cat);
+        return { valeur: cle, libelle: test.label, competence: refLabel('skills', test.skill, undefined, cat), cible: ligneDuTestNomme(heros, test, cat).target, refus: refusDeLaNature(s) };
       }),
     },
   };

@@ -11,7 +11,9 @@ import type { GameOp } from './ops';
 import type { TrappingResolver, WeaponSpec } from './items';
 import { recomputeLoadout, gabaritDObjet, ensureDefaultLoadout, newLoadoutId, isUnarmed, isShieldItem } from './items';
 import { hasQuality } from './qualities/dispatch';
-import { trappingsInstanciables, byId } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 
 type ConjuredSet = NonNullable<NonNullable<Combatant['activeEffects']>[number]['conjuredSet']>;
 
@@ -100,20 +102,21 @@ function isConjurableWeapon(it: Pick<ItemInstance, 'qualities' | 'unarmed' | 'im
 /** Formes proposées au lanceur : « n'importe quelle Compétence de Corps à corps que vous POSSÉDEZ »
  *  (LDB 47) → TOUTES les armes réelles des Spécialisations de Corps à corps connues (le lanceur
  *  CHOISIT son arme), les Spé les mieux entraînées d'abord. Aucune Spé → l'arme de base par défaut. */
-export function conjureFormOptions(caster: Pick<Combatant, 'skills'>): ConjureForm[] {
+export function conjureFormOptions(caster: Pick<Combatant, 'skills'>, cat: Catalogue = catalogueDuProcessus()): ConjureForm[] {
   const groupAdv = new Map<string, number>(); // id de Groupe → meilleures avances connues
   // « Compétence de Corps à corps » = compétence dont les SPÉ sont les Groupes d'armes de mêlée : c'est
   // la déclaration `specsSource` de son entrée de `skills.json` — et c'est exactement la garantie dont la
   // suite a besoin (`s.spec` EST alors un id de Groupe, comparable à `it.subType`).
   for (const s of caster.skills ?? []) {
-    if (byId('skill', s.id)?.specsSource === 'weaponGroupsMelee' && s.spec) {
+    if (entreeDe('skills', s.id, cat)?.specsSource === 'weaponGroupsMelee' && s.spec) {
       groupAdv.set(s.spec, Math.max(groupAdv.get(s.spec) ?? 0, s.advances ?? 0));
     }
   }
   if (!groupAdv.size) groupAdv.set('base', 0); // mage sans Spé → armes de base
   const out: { weapon: string; group: string; adv: number }[] = [];
-  for (const t of trappingsInstanciables()) {
-    const it = gabaritDObjet(t.id);
+  const resolveTrapping: TrappingResolver = (id) => entreeDe('trappings', id, cat);
+  for (const t of trappingsInstanciables(cat)) {
+    const it = gabaritDObjet(t.id, resolveTrapping);
     if (it?.kind !== 'melee' || !it.subType || !isConjurableWeapon(it)) continue;
     // groupAdv est keyé par id de Groupe ; it.subType EST l'id de Groupe de l'arme → match direct.
     const adv = groupAdv.get(it.subType);

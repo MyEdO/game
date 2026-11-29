@@ -7,19 +7,91 @@ import type { Combatant } from './types';
 import { makeRNG } from './dice';
 import {
   corruptionGain, corruptionThresholdExceeded, mutationKindFor, mutationLimitExceeded,
-  attachMutation, detachMutation, mutationArmourBonus,
+  attachMutation, detachMutation, mutationArmourBonus, recoitLaCorruption,
 } from './corruption';
-import { natureDeMutationDe } from '../data';
-import { mutationById, rollMutation } from '../data/mutations';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { mutationById, natureDeMutationDe, rollMutation } from '../data/schemas/catalogue/mutations';
 import { passiveSkillSum, passiveTestMod } from './trauma';
 import { effectiveChar } from './characteristics';
 import { testValue } from './skills';
 import { effectiveMovement } from './encumbrance';
 import { desDuTest } from './dice.testkit';
 import { groupesDe } from './groups';
-import { passifsDe } from '../data/schemas/grammaire/mecanique';
-import { opPsy } from './psych/opsPsy';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattantDeTest.testkit';
+
+type TableDeNature = NonNullable<LivreDeTest['mutation-nature.json']>[number];
+type Race = TableDeNature['race'];
+const source = { book: 'livre-de-base', page: 1 } as const;
+const die = { n: 1, sides: 100 };
+
+function tableDeNature(race: Race, dernierePhysique: number): TableDeNature {
+  return {
+    id: `mutation-nature-${race}`, type: 'mutation-nature', label: race, race, die,
+    entries: [
+      ...(dernierePhysique > 0 ? [{ id: 'physique' as const, min: 1, max: dernierePhysique }] : []),
+      { id: 'mentale', min: dernierePhysique + 1, max: 100 },
+    ],
+  };
+}
+
+function espece(id: string, refChar: Race): NonNullable<LivreDeTest['species.json']>[number] {
+  return {
+    id, type: 'species', label: id, family: refChar, refChar, refCareer: 'humain', movement: 4,
+    fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: profilDeTest(), skills: [], talents: [], grantGroups: [], source,
+  };
+}
+
+const mutations: NonNullable<LivreDeTest['mutations.json']> = [
+  { id: 'crete-du-test', type: 'mutations', label: 'Crête', desc: '', kind: 'physique',
+    passive: [{ op: 'grantTalent', talent: { id: 'attirant', spec: 'mutants-et-hommes-betes' } }] },
+  { id: 'bicephale-du-test', type: 'mutations', label: 'Bicéphale', desc: '', kind: 'physique',
+    passive: [{ op: 'grantTalent', talent: { id: 'ambidextre' } }] },
+  { id: 'haine-du-test', type: 'mutations', label: 'Haine sporadique', desc: '', kind: 'mentale',
+    passive: [{ op: 'grantTrait', trait: { id: 'haine' }, cible: { pick: 1, table: { id: 'obsessions' } } }] },
+  { id: 'colere-du-test', type: 'mutations', label: 'Colère impie', desc: '', kind: 'mentale',
+    passive: [{ op: 'grantPsychTrait', psychType: { id: 'frenesie' } }] },
+  { id: 'tentacule-du-test', type: 'mutations', label: 'Tentacule épais', desc: '', kind: 'physique',
+    passive: [{ op: 'grantTrait', trait: { id: 'tentacules' } }] },
+  { id: 'cretin-du-test', type: 'mutations', label: 'Crétin', desc: '', kind: 'physique',
+    passive: [{ op: 'charMod', characteristic: 'intelligence', mod: -40, min: 10 }] },
+  { id: 'corpulent', type: 'mutations', label: 'Corpulent', desc: '', kind: 'physique' },
+  { id: 'terrible-inquietude', type: 'mutations', label: 'Terrible inquiétude', desc: '', kind: 'mentale' },
+];
+
+const cat = catalogueDeTest({
+  'species.json': [
+    espece('humains-reiklander', 'humain'), espece('humains-middenheim', 'humain'),
+    espece('nains', 'nain'), espece('nains-norse', 'nain'),
+    espece('halflings', 'halfling'), espece('halflings-havrebas', 'halfling'),
+    espece('hauts-elfes', 'haut-elfe'), espece('elfes-sylvains', 'elfe-sylvain'),
+    espece('ogres', 'ogre'), espece('gnomes', 'gnome'), espece('espece-du-test', 'nain'),
+  ],
+  'mutation-nature.json': [
+    tableDeNature('humain', 50), tableDeNature('nain', 5), tableDeNature('halfling', 10),
+    tableDeNature('haut-elfe', 0), tableDeNature('elfe-sylvain', 0),
+    tableDeNature('ogre', 10), tableDeNature('gnome', 50),
+  ],
+  'mutationTables.json': [
+    { id: 'physique-du-test', type: 'mutationTables', label: 'Physique', die, entries: [{ id: 'corpulent', min: 1, max: 100 }] },
+    { id: 'mentale-du-test', type: 'mutationTables', label: 'Mentale', die, entries: [{ id: 'terrible-inquietude', min: 1, max: 100 }] },
+  ],
+  'mutations.json': mutations,
+  'talents.json': [
+    { id: 'attirant', type: 'talents', label: 'Attirant', max: { bonusOf: 'sociabilite' }, test: null, source },
+    { id: 'ambidextre', type: 'talents', label: 'Ambidextre', max: 2, test: null, source },
+  ],
+  'obsessions.json': {
+    id: 'obsessions', type: 'obsessions', label: 'Cibles du test', die: { n: 2, sides: 6 },
+    entries: [{ id: 'nain', min: 2, max: 12 }],
+  },
+});
+
+const catalogueExcluantLeCultiste = catalogueDeTest({
+  'regles.json': [{
+    id: 'corrompu', type: 'regles', label: 'Corrompu', desc: '', source,
+    exclusDeCorruption: ['cultiste'], motifExclusionDeCorruption: 'Exclusion du témoin',
+  }],
+});
 
 function hero(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -53,47 +125,54 @@ describe('corruptionGain (LDB 19 l.35/48/58)', () => {
 });
 
 describe('seuil & limites (l.80/95)', () => {
+  it('le même personnage reçoit ou non la Corruption selon le catalogue', () => {
+    const c = hero({ creatureId: 'cultiste' });
+    expect(recoitLaCorruption(c, cat)).toBe(true);
+    expect(recoitLaCorruption(c, catalogueExcluantLeCultiste)).toBe(false);
+  });
+
   it('seuil : corruption > BFM + BE (35→3 + 42→4 = 7)', () => {
-    expect(corruptionThresholdExceeded(hero({ corruption: 7 }))).toBe(false);
-    expect(corruptionThresholdExceeded(hero({ corruption: 8 }))).toBe(true);
+    expect(corruptionThresholdExceeded(hero({ corruption: 7 }), cat)).toBe(false);
+    expect(corruptionThresholdExceeded(hero({ corruption: 8 }), cat)).toBe(true);
   });
   it('limites : physiques > BE ou mentales > BFM → damné', () => {
     const phys = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `m${i}`, type: 'mutations' as const, label: `m${i}`, desc: '', kind: 'physique' as const, roll: 1 }));
-    expect(mutationLimitExceeded(hero({ mutations: phys(4) }))).toBe(false); // BE 4
-    expect(mutationLimitExceeded(hero({ mutations: phys(5) }))).toBe(true);
+    expect(mutationLimitExceeded(hero({ mutations: phys(4) }), cat)).toBe(false); // BE 4
+    expect(mutationLimitExceeded(hero({ mutations: phys(5) }), cat)).toBe(true);
     const ment = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `m${i}`, type: 'mutations' as const, label: `m${i}`, desc: '', kind: 'mentale' as const, roll: 1 }));
-    expect(mutationLimitExceeded(hero({ mutations: ment(3) }))).toBe(false); // BFM 3
-    expect(mutationLimitExceeded(hero({ mutations: ment(4) }))).toBe(true);
+    expect(mutationLimitExceeded(hero({ mutations: ment(3) }), cat)).toBe(false); // BFM 3
+    expect(mutationLimitExceeded(hero({ mutations: ment(4) }), cat)).toBe(true);
   });
 });
 
 describe('mutationKindFor — le tableau corps ou esprit de la race de l’espèce (`mutation-nature.json`, ids STABLES)', () => {
   it('Humain : corps 01-50, esprit 51-100 (LDB 19 l.78-81)', () => {
-    expect(mutationKindFor('humains-reiklander', 50)).toBe('physique');
-    expect(mutationKindFor('humains-middenheim', 51)).toBe('mentale');
+    expect(mutationKindFor('humains-reiklander', 50, cat)).toBe('physique');
+    expect(mutationKindFor('humains-middenheim', 51, cat)).toBe('mentale');
   });
   it('Nain 01-05, Halfling 01-10, Elfe jamais physique (LDB 19 l.78-81)', () => {
-    expect(mutationKindFor('nains', 5)).toBe('physique');
-    expect(mutationKindFor('nains-norse', 6)).toBe('mentale');
-    expect(mutationKindFor('halflings', 10)).toBe('physique');
-    expect(mutationKindFor('halflings-havrebas', 11)).toBe('mentale');
-    expect(mutationKindFor('hauts-elfes', 1)).toBe('mentale');
-    expect(mutationKindFor('elfes-sylvains', 100)).toBe('mentale');
+    expect(mutationKindFor('nains', 5, cat)).toBe('physique');
+    expect(mutationKindFor('nains-norse', 6, cat)).toBe('mentale');
+    expect(mutationKindFor('halflings', 10, cat)).toBe('physique');
+    expect(mutationKindFor('halflings-havrebas', 11, cat)).toBe('mentale');
+    expect(mutationKindFor('hauts-elfes', 1, cat)).toBe('mentale');
+    expect(mutationKindFor('elfes-sylvains', 100, cat)).toBe('mentale');
   });
   it('Ogre : corps 01-10, esprit 11-00 (ADE II 02 l.172-177)', () => {
-    expect(mutationKindFor('ogres', 10)).toBe('physique');
-    expect(mutationKindFor('ogres', 11)).toBe('mentale');
+    expect(mutationKindFor('ogres', 10, cat)).toBe('physique');
+    expect(mutationKindFor('ogres', 11, cat)).toBe('mentale');
   });
   it('Gnome : comme les humains (NADJ 15 l.173)', () => {
-    expect(mutationKindFor('gnomes', 50)).toBe('physique');
-    expect(mutationKindFor('gnomes', 51)).toBe('mentale');
+    expect(mutationKindFor('gnomes', 50, cat)).toBe('physique');
+    expect(mutationKindFor('gnomes', 51, cat)).toBe('mentale');
   });
   it('PNJ dont l’espèce est une clé de race d’apparence : le document de cette race', () => {
-    expect(natureDeMutationDe('nain').id).toBe('mutation-nature-nain');
-    expect(mutationKindFor('nain', 6)).toBe('mentale');
+    expect(natureDeMutationDe('nain', cat).id).toBe('mutation-nature-nain');
+    expect(mutationKindFor('nain', 6, cat)).toBe('mentale');
+    expect(mutationKindFor('espece-du-test', 5, cat)).toBe('physique');
   });
   it.each([undefined, 'race-sans-tableau'])('nomme la race non couverte : %s', (race) => {
-    expect(() => natureDeMutationDe(race)).toThrow(
+    expect(() => natureDeMutationDe(race, cat)).toThrow(
       `[document de la nature de la mutation pour la race] « ${String(race)} »`,
     );
   });
@@ -102,37 +181,36 @@ describe('mutationKindFor — le tableau corps ou esprit de la race de l’espè
 describe('effets de mutation lus à la volée', () => {
   it('charMods permanents → effectiveChar (base, cumulable avec un buff magique)', () => {
     const c = hero();
-    attachMutation(c, { type: 'mutations', id: 'corpulent', label: 'Corpulent', desc: '', kind: 'physique', roll: 8, passive: [{ op: 'charMod', characteristic: 'force', mod: 5 }, { op: 'charMod', characteristic: 'endurance', mod: 5 }, { op: 'moveMod', mod: -1 }] }, desDuTest);
-    expect(effectiveChar(c, 'force')).toBe(35);
+    attachMutation(c, { type: 'mutations', id: 'corpulent', label: 'Corpulent', desc: '', kind: 'physique', roll: 8, passive: [{ op: 'charMod', characteristic: 'force', mod: 5 }, { op: 'charMod', characteristic: 'endurance', mod: 5 }, { op: 'moveMod', mod: -1 }] }, desDuTest, cat);
+    expect(effectiveChar(c, 'force', cat)).toBe(35);
     c.activeEffects = [{ label: 'Puissance', characteristic: 'force', bonus: 10, duration: { scale: 'rounds', left: 3 } }];
-    expect(effectiveChar(c, 'force')).toBe(45); // base mutée 35 + buff 10 (pas d'écrasement)
-    expect(effectiveChar(c, 'endurance')).toBe(c.characteristics.endurance + 5); // Corpulent E+5 via le collecteur (base + delta)
+    expect(effectiveChar(c, 'force', cat)).toBe(45); // base mutée 35 + buff 10 (pas d'écrasement)
+    expect(effectiveChar(c, 'endurance', cat)).toBe(c.characteristics.endurance + 5); // Corpulent E+5 via le collecteur (base + delta)
   });
   it('movement → effectiveMovement', () => {
     const c = hero();
-    attachMutation(c, { type: 'mutations', id: 'court-sur-pattes', label: 'Court sur pattes', desc: '', kind: 'physique', roll: 73, passive: [{ op: 'moveMod', mod: -1 }] }, desDuTest);
+    attachMutation(c, { type: 'mutations', id: 'court-sur-pattes', label: 'Court sur pattes', desc: '', kind: 'physique', roll: 73, passive: [{ op: 'moveMod', mod: -1 }] }, desDuTest, cat);
     expect(effectiveMovement(c)).toBe(3);
   });
   it('PA naturels apAll + apLocations', () => {
     const c = hero();
-    attachMutation(c, { type: 'mutations', id: 'ecailles-epineuses', label: 'Écailles épineuses', desc: '', kind: 'physique', roll: 78, passive: [{ op: 'ap', amount: 1 }] }, desDuTest);
-    attachMutation(c, { type: 'mutations', id: 'cornes-asymetriques', label: 'Cornes asymétriques', desc: '', kind: 'physique', roll: 83, passive: [{ op: 'ap', loc: 'tete', amount: 1 }] }, desDuTest);
+    attachMutation(c, { type: 'mutations', id: 'ecailles-epineuses', label: 'Écailles épineuses', desc: '', kind: 'physique', roll: 78, passive: [{ op: 'ap', amount: 1 }] }, desDuTest, cat);
+    attachMutation(c, { type: 'mutations', id: 'cornes-asymetriques', label: 'Cornes asymétriques', desc: '', kind: 'physique', roll: 83, passive: [{ op: 'ap', loc: 'tete', amount: 1 }] }, desDuTest, cat);
     expect(mutationArmourBonus(c, 'tete')).toBe(2);
     expect(mutationArmourBonus(c, 'corps')).toBe(1);
   });
   it('mods de Tests : compétence nommée + Tests d\'une caractéristique (testValue)', () => {
     const c = hero({ skills: [{ id: 'pistage', advances: 5 } as never, { id: 'charme', advances: 0 } as never] });
-    attachMutation(c, { type: 'mutations', id: 'groin-poilu', label: 'Groin poilu', desc: '', kind: 'physique', roll: 93, passive: [{ op: 'skillMod', skill: { id: 'pistage' }, mod: 10 }] }, desDuTest);
-    attachMutation(c, { type: 'mutations', id: 'visage-inverse', label: 'Visage inversé', desc: '', kind: 'physique', roll: 53, passive: [{ op: 'testMod', amount: -20, characteristic: 'sociabilite' }] }, desDuTest);
+    attachMutation(c, { type: 'mutations', id: 'groin-poilu', label: 'Groin poilu', desc: '', kind: 'physique', roll: 93, passive: [{ op: 'skillMod', skill: { id: 'pistage' }, mod: 10 }] }, desDuTest, cat);
+    attachMutation(c, { type: 'mutations', id: 'visage-inverse', label: 'Visage inversé', desc: '', kind: 'physique', roll: 53, passive: [{ op: 'testMod', amount: -20, characteristic: 'sociabilite' }] }, desDuTest, cat);
     expect(passiveSkillSum(c, 'pistage')).toBe(10); // compétence nommée → collecteur passif (Σ, intrinsèque)
     expect(passiveTestMod(c, 'sociabilite')).toBe(-20); // Tests char-qualifiés (Visage inversé) → collecteur passif
     expect(testValue(c, { skill: { id: 'charme' } })).toBe(30 - 20); // Soc 30, Tests de Sociabilité −20 (bout en bout)
   });
   it('attachMutation pousse les Traits dérivés (créature + psychologie)', () => {
     const c = hero();
-    attachMutation(c, { type: 'mutations', id: 'tentacule-epais', label: 'Tentacule épais', desc: '', kind: 'physique', roll: 38, passive: [{ op: 'grantTrait', trait: { id: 'tentacules' } }] }, desDuTest);
-    const passive = passifsDe().parse([opPsy.octroi('frenesie')]);
-    attachMutation(c, { type: 'mutations', id: 'colere-impie', label: 'Colère impie', desc: '', kind: 'mentale', roll: 93, passive }, desDuTest);
+    attachMutation(c, { type: 'mutations', id: 'tentacule-epais', label: 'Tentacule épais', desc: '', kind: 'physique', roll: 38, passive: [{ op: 'grantTrait', trait: { id: 'tentacules' } }] }, desDuTest, cat);
+    attachMutation(c, mutationById('colere-du-test', cat)!, desDuTest, cat);
     // L'instance accordée porte SA provenance (`TraitInstance.src`) : c'est ce registre que le
     // `removeTrait` d'une mutation interroge pour ne retirer que le sien.
     expect(c.traits?.filter((t) => t.id === 'tentacules')).toEqual([
@@ -142,10 +220,10 @@ describe('effets de mutation lus à la volée', () => {
   });
 });
 
-describe('rollMutation — tables verbatim', () => {
+describe('rollMutation — tables du catalogue de test', () => {
   it('déterministe au seed, borné aux tables', () => {
-    const a = rollMutation('physique', makeRNG(5));
-    const b = rollMutation('physique', makeRNG(5));
+    const a = rollMutation('physique-du-test', makeRNG(5), undefined, cat);
+    const b = rollMutation('physique-du-test', makeRNG(5), undefined, cat);
     expect(a).toEqual(b);
     expect(a.roll).toBeGreaterThanOrEqual(1);
     expect(a.roll).toBeLessThanOrEqual(100);
@@ -154,31 +232,31 @@ describe('rollMutation — tables verbatim', () => {
   });
   it('chaque jet d100 trouve une entrée dans les deux tables', () => {
     for (let seed = 1; seed <= 40; seed++) {
-      expect(rollMutation('physique', makeRNG(seed)).label).toBeTruthy();
-      expect(rollMutation('mentale', makeRNG(seed)).label).toBeTruthy();
+      expect(rollMutation('physique-du-test', makeRNG(seed), undefined, cat).label).toBeTruthy();
+      expect(rollMutation('mentale-du-test', makeRNG(seed), undefined, cat).label).toBeTruthy();
     }
   });
 });
 
 describe('Talent octroyé par une mutation — acquisition bornée par le Maxi (LDB 10 l.18)', () => {
   it('Crête sur la tête attachée deux fois sous un Maxi de 1 ne dépasse pas le Maxi', () => {
-    const crete = mutationById('crete-sur-la-tete')!;
+    const crete = mutationById('crete-du-test', cat)!;
     const c = hero({ characteristics: { ...hero().characteristics, sociabilite: 15 } });
-    attachMutation(c, crete, desDuTest);
-    attachMutation(c, crete, desDuTest);
+    attachMutation(c, crete, desDuTest, cat);
+    attachMutation(c, crete, desDuTest, cat);
     expect(c.talents).toEqual([{ talentId: 'attirant', spec: 'mutants-et-hommes-betes', times: 1 }]);
   });
   it('le détachement rend l’instance acquise par l’attache', () => {
-    const crete = mutationById('crete-sur-la-tete')!;
+    const crete = mutationById('crete-du-test', cat)!;
     const c = hero();
-    attachMutation(c, crete, desDuTest);
+    attachMutation(c, crete, desDuTest, cat);
     detachMutation(c, crete);
     expect(c.talents).toEqual([]);
   });
   it('au Maxi, l’attache n’acquiert rien et le détachement ne retire rien', () => {
-    const bicephale = mutationById('bicephale')!;
+    const bicephale = mutationById('bicephale-du-test', cat)!;
     const c = hero({ talents: [{ talentId: 'ambidextre', times: 2 }] });
-    attachMutation(c, bicephale, desDuTest);
+    attachMutation(c, bicephale, desDuTest, cat);
     expect(c.talents).toEqual([{ talentId: 'ambidextre', times: 2 }]);
     detachMutation(c, bicephale);
     expect(c.talents).toEqual([{ talentId: 'ambidextre', times: 2 }]);
@@ -187,9 +265,9 @@ describe('Talent octroyé par une mutation — acquisition bornée par le Maxi (
 
 describe('Groupe des Mutants lu en direct sur les mutations portées (EDOC 12 l.56, l.181)', () => {
   it('l’attache fait un Mutant, le détachement le défait', () => {
-    const crete = mutationById('crete-sur-la-tete')!;
+    const crete = mutationById('crete-du-test', cat)!;
     const c = hero({ groups: ['humain'] });
-    attachMutation(c, crete, desDuTest);
+    attachMutation(c, crete, desDuTest, cat);
     expect(groupesDe(c)).toContain('mutants');
     detachMutation(c, crete);
     expect(groupesDe(c)).not.toContain('mutants');
@@ -198,86 +276,86 @@ describe('Groupe des Mutants lu en direct sur les mutations portées (EDOC 12 l.
 
 describe('détachement PAR PROVENANCE (#1853)', () => {
   it('Haine sporadique : la Haine à Cible TIRÉE part avec la mutation (EDOC 12 l.217)', () => {
-    const haine = mutationById('haine-sporadique')!;
+    const haine = mutationById('haine-du-test', cat)!;
     const c = hero({ traits: [] });
-    attachMutation(c, haine, makeRNG(7));
-    expect(c.traits?.filter((t) => t.id === 'haine' && t.src?.id === 'haine-sporadique')).toHaveLength(1);
+    attachMutation(c, haine, makeRNG(7), cat);
+    expect(c.traits?.filter((t) => t.id === 'haine' && t.src?.id === 'haine-du-test')).toHaveLength(1);
     detachMutation(c, haine);
     expect(c.traits?.some((t) => t.id === 'haine')).toBe(false);
   });
   it('Colère impie : le Trait psy porte sa provenance, la Frénésie NATIVE survit au détachement', () => {
-    const colere = mutationById('colere-impie')!;
+    const colere = mutationById('colere-du-test', cat)!;
     const c = hero({ psychTraits: [{ type: 'frenesie' }] });
-    attachMutation(c, colere, desDuTest);
-    expect(c.psychTraits).toEqual([{ type: 'frenesie' }, { type: 'frenesie', src: { kind: 'mutation', id: 'colere-impie' } }]);
+    attachMutation(c, colere, desDuTest, cat);
+    expect(c.psychTraits).toEqual([{ type: 'frenesie' }, { type: 'frenesie', src: { kind: 'mutation', id: 'colere-du-test' } }]);
     detachMutation(c, colere);
     expect(c.psychTraits).toEqual([{ type: 'frenesie' }]);
   });
   it('deux instances de la même mutation : en détacher une laisse le trait de l’autre', () => {
-    const tentacule = mutationById('tentacule-epais')!;
+    const tentacule = mutationById('tentacule-du-test', cat)!;
     const c = hero({ traits: [] });
-    attachMutation(c, { ...tentacule, roll: 1 }, desDuTest);
+    attachMutation(c, { ...tentacule, roll: 1 }, desDuTest, cat);
     const uid = c.traits?.find((t) => t.id === 'tentacules')?.uid;
     expect(uid).toEqual(expect.any(String));
-    attachMutation(c, { ...tentacule, roll: 2 }, desDuTest);
+    attachMutation(c, { ...tentacule, roll: 2 }, desDuTest, cat);
     detachMutation(c, { ...tentacule, roll: 2 });
     expect(c.traits?.filter((t) => t.id === 'tentacules')).toEqual([
-      expect.objectContaining({ uid, src: { kind: 'mutation', id: 'tentacule-epais' } }),
+      expect.objectContaining({ uid, src: { kind: 'mutation', id: tentacule.id } }),
     ]);
   });
 });
 
 describe('plancher d’un charMod, figé à l’attache (EDO 11 l.190 ; #1853)', () => {
-  const cretin = () => mutationById('cretin')!;
+  const cretin = () => mutationById('cretin-du-test', cat)!;
   const charModsInt = (c: Combatant) => (c.mutations ?? []).flatMap((m) => m.passive ?? []).filter((o) => o.op === 'charMod' && o.characteristic === 'intelligence');
 
   it('Int 30 : l’instance porte le delta résolu, sans plancher ; le catalogue reste intact', () => {
     const c = hero();
-    attachMutation(c, cretin(), desDuTest);
-    expect(effectiveChar(c, 'intelligence')).toBe(10);
+    attachMutation(c, cretin(), desDuTest, cat);
+    expect(effectiveChar(c, 'intelligence', cat)).toBe(10);
     expect(charModsInt(c)).toEqual([{ op: 'charMod', characteristic: 'intelligence', mod: -20 }]);
     expect(cretin().passive).toContainEqual({ op: 'charMod', characteristic: 'intelligence', mod: -40, min: 10 });
   });
 
   it('une Augmentation POSTÉRIEURE s’ajoute au delta figé : 10 + 5 = 15', () => {
     const c = hero();
-    attachMutation(c, cretin(), desDuTest);
+    attachMutation(c, cretin(), desDuTest, cat);
     c.characteristics.intelligence += 5;
-    expect(effectiveChar(c, 'intelligence')).toBe(15);
+    expect(effectiveChar(c, 'intelligence', cat)).toBe(15);
   });
 
   it('sous le plancher, ou dessus, le delta est nul — jamais positif', () => {
     for (const v of [6, 10]) {
       const c = hero({ characteristics: { ...hero().characteristics, intelligence: v } });
-      attachMutation(c, cretin(), desDuTest);
-      expect(effectiveChar(c, 'intelligence'), `Int ${v}`).toBe(v);
+      attachMutation(c, cretin(), desDuTest, cat);
+      expect(effectiveChar(c, 'intelligence', cat), `Int ${v}`).toBe(v);
       expect(charModsInt(c), `Int ${v}`).toEqual([{ op: 'charMod', characteristic: 'intelligence', mod: 0 }]);
     }
   });
 
   it('au-dessus de plancher + perte, la perte entière : Int 60 → 20', () => {
     const c = hero({ characteristics: { ...hero().characteristics, intelligence: 60 } });
-    attachMutation(c, cretin(), desDuTest);
-    expect(effectiveChar(c, 'intelligence')).toBe(20);
+    attachMutation(c, cretin(), desDuTest, cat);
+    expect(effectiveChar(c, 'intelligence', cat)).toBe(20);
   });
 
   it('la référence est la base PERMANENTE : un charMod permanent compte, un sort temporaire non', () => {
     const c = hero();
-    attachMutation(c, { type: 'mutations', id: 'esprit-vif', label: 'Esprit vif', desc: '', kind: 'mentale', roll: 1, passive: [{ op: 'charMod', characteristic: 'intelligence', mod: 5 }] }, desDuTest);
+    attachMutation(c, { type: 'mutations', id: 'esprit-vif', label: 'Esprit vif', desc: '', kind: 'mentale', roll: 1, passive: [{ op: 'charMod', characteristic: 'intelligence', mod: 5 }] }, desDuTest, cat);
     c.activeEffects = [{ label: 'Sagesse', characteristic: 'intelligence', bonus: 20, duration: { scale: 'rounds', left: 3 } }];
-    attachMutation(c, cretin(), desDuTest);
-    expect(effectiveChar(c, 'intelligence')).toBe(10 + 20);
+    attachMutation(c, cretin(), desDuTest, cat);
+    expect(effectiveChar(c, 'intelligence', cat)).toBe(10 + 20);
     c.activeEffects = [];
-    expect(effectiveChar(c, 'intelligence')).toBe(10);
+    expect(effectiveChar(c, 'intelligence', cat)).toBe(10);
   });
 
   it('attacher, détacher, ré-attacher : retour exact à la base', () => {
     const c = hero();
-    attachMutation(c, cretin(), desDuTest);
+    attachMutation(c, cretin(), desDuTest, cat);
     detachMutation(c, cretin());
-    expect(effectiveChar(c, 'intelligence')).toBe(30);
+    expect(effectiveChar(c, 'intelligence', cat)).toBe(30);
     expect(c.mutations).toEqual([]);
-    attachMutation(c, cretin(), desDuTest);
-    expect(effectiveChar(c, 'intelligence')).toBe(10);
+    attachMutation(c, cretin(), desDuTest, cat);
+    expect(effectiveChar(c, 'intelligence', cat)).toBe(10);
   });
 });

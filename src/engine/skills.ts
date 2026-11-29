@@ -6,6 +6,8 @@ import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { Combatant, CharKey } from './types';
 import { byId, psychologies, refLabel, testSkillLabel } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t, deElide } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { itemCapability } from './capabilities';
@@ -26,7 +28,6 @@ import { traumaSkillPenalty, traumaSkillPenaltyParts, passiveSkillSum, passiveSk
 import type { GameOp, PairedSense } from './ops';
 import type { ModLine } from './combat';
 import { RULE_REF } from './ruleRefs';
-import { rule } from './policy';
 import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psychology';
 import { maxBy } from './pick';
 import { nomDe } from './nom';
@@ -38,31 +39,36 @@ import { nomDe } from './nom';
  *  ligne ici. Renvoie la CharKey à utiliser (inchangée si aucune règle ne s'applique).
  *  (Une carac alternative PAR ENTITÉ est portée par la DONNÉE — `SkillInstance.characteristic`, lue par
  *  effectiveSkillCharKey en amont — ou, pour l'incantation, par un Trait (`castingChar`, `castingCharKey`).) */
-function altCharKey(c: Combatant, skillId: string, ck: CharKey): CharKey {
-  const alt = byId('skill', skillId)?.altChar;
+function altCharKey(c: Combatant, skillId: string, ck: CharKey, cat: Catalogue): CharKey {
+  const alt = entreeDe('skills', skillId, cat)?.altChar;
   if (!alt || (alt.from && ck !== alt.from)) return ck;
-  const pick = alt.chars[String(rule(alt.gatedByRule.id))];
+  const pick = alt.chars[String(regle(alt.gatedByRule.id, cat))];
   if (!pick) return ck;
   // Liste = la MEILLEURE des Caractéristiques citées chez ce porteur (argmax UNIQUE du moteur).
-  return Array.isArray(pick) ? (maxBy(pick, (k) => effectiveChar(c, k))?.item ?? ck) : pick;
+  return Array.isArray(pick) ? (maxBy(pick, (k) => effectiveChar(c, k, cat))?.item ?? ck) : pick;
 }
 
 /** Caractéristique (CharKey STABLE) d'une compétence par son `id`. `SkillData.characteristic` EST
  *  une CharKey ('dexterite'…), multilangue-safe — jamais une conversion par libellé. */
-export function skillCharKeyById(skillId: string): CharKey | undefined {
-  return byId('skill', skillId)?.characteristic;
+export function skillCharKeyById(skillId: string, cat: Catalogue = catalogueDuProcessus()): CharKey | undefined {
+  return entreeDe('skills', skillId, cat)?.characteristic;
 }
 
 /** Caractéristique EFFECTIVE d'un Test de compétence — POINT UNIQUE (consommé par `testValue` ET
  *  `castingValue`) : explicite > carac de l'INSTANCE possédée (défaut DATA-DRIVEN : un statbloc peut
  *  porter une carac alternative) > carac de la Compétence (JSON, par id) > repli ; PUIS surcharge par
  *  règle optionnelle « caractéristique alternative » (`altCharKey` : Métier/Intimidation/Magie ogre). */
-export function effectiveSkillCharKey(c: Combatant, sujet: SujetDuJet, fallback: CharKey = 'dexterite'): CharKey {
+export function effectiveSkillCharKey(
+  c: Combatant,
+  sujet: SujetDuJet,
+  fallback: CharKey = 'dexterite',
+  cat: Catalogue = catalogueDuProcessus(),
+): CharKey {
   const { skill: ref, characteristic: explicit } = sujet;
   if (explicit) return explicit;
   const sk = ref ? c.skills.find((s) => refCouvre(ref, s)) : undefined;
-  let ck: CharKey = sk?.characteristic ?? (ref ? skillCharKeyById(ref.id) : undefined) ?? fallback;
-  if (ref) ck = altCharKey(c, ref.id, ck);
+  let ck: CharKey = sk?.characteristic ?? (ref ? skillCharKeyById(ref.id, cat) : undefined) ?? fallback;
+  if (ref) ck = altCharKey(c, ref.id, ck, cat);
   return ck;
 }
 
@@ -74,7 +80,10 @@ export function effectiveSkillCharKey(c: Combatant, sujet: SujetDuJet, fallback:
  *  l'appelant/la scène, cf. Talent Sens aiguisé `manual:true`) ; restreint les `skillMod` sense-scopés
  *  (Surdité, LDB 18 — `traumaSkillPenalty`). Absent = comportement historique (le RAW n'est pas levé
  *  faute d'info sur le Test précis). */
-export function testValue(c: Combatant, sujet: SujetContextualise, sense?: PairedSense): number {
+export function testValue(
+  c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): number {
   const { skill: ref, characteristic, disease } = sujet;
   if (!ref && !characteristic) return 0;
   // `ref.id` = skillId STABLE (multilingue : jamais un libellé). La compétence possédée est trouvée par id ;
@@ -83,8 +92,8 @@ export function testValue(c: Combatant, sujet: SujetContextualise, sense?: Paire
   const skill = ref?.id;
   const sk = ref ? c.skills.find((s) => refCouvre(ref, s)) : undefined;
   // Caractéristique : POINT UNIQUE partagé avec castingValue (carac d'instance data-driven + carac alternative).
-  const ck = effectiveSkillCharKey(c, sujet);
-  const base = effectiveChar(c, ck);
+  const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
+  const base = effectiveChar(c, ck, cat);
   const states = testStatePenalty(c, skill, { sense, disease });
   const enc = ck === 'agilite' ? agilityTestPenalty(c) : 0; // charge : couche d'ÉTAT orthogonale (≠ passif d'élément)
   const traumaSkill = traumaSkillPenalty(c, skill, sense); // séquelle permanente (fracture Langue l.300 ; Surdité l.363)
@@ -97,7 +106,7 @@ export function testValue(c: Combatant, sujet: SujetContextualise, sense?: Paire
   // GLOBAUX (sans char) sont déjà comptés via `testStatePenalty`. `movementOnly`
   // (#193, Genou démis « Tests impliquant cette jambe ») restreint aux Tests classés « déplacement ».
   const fxChar = activeCharTestMod(c, ck, { movement: isMovementSkill(skill) });
-  return base + (sk?.advances ?? 0) + states + enc + traumaSkill + passive + fxChar + skillToolMod(c, skill);
+  return base + (sk?.advances ?? 0) + states + enc + traumaSkill + passive + fxChar + skillToolMod(c, skill, cat);
 }
 
 /** Ce qu'un Test désigne : sa Compétence (`TestNomme` d'une fiche, `RefDesignee` d'une donnée) ou sa
@@ -118,11 +127,14 @@ export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease'>;
  * collecteur `passiveMods`, via `passivePartLine`/`refLabel`) : aucun branchement par id d'entité.
  * L'ORDRE des postes suit celui de `testValue`, poste pour poste.
  */
-export function testValueParts(c: Combatant, sujet: SujetContextualise, sense?: PairedSense): ModLine[] {
+export function testValueParts(
+  c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): ModLine[] {
   const { skill: ref, characteristic, disease } = sujet;
   if (!ref && !characteristic) return []; // ni compétence ni caractéristique : `testValue` rend 0
   const skill = ref?.id;
-  const ck = effectiveSkillCharKey(c, sujet);
+  const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const out: ModLine[] = [];
   out.push(...testStatePenaltyParts(c, skill, { sense, disease })); // LDB 16 l.13, l.105
   // Encombrement (LDB 61 « Surchargé ») : ne pèse QUE sur un Test d'Agilité — aucune source d'entité à
@@ -136,7 +148,7 @@ export function testValueParts(c: Combatant, sujet: SujetContextualise, sense?: 
   // Outil manquant (LDB 09 l.168) : c'est la DONNÉE de la Compétence qui déclare l'outil requis
   // (`SkillData.tool` — `capability`/`withoutMod`, sans libellé d'affichage), donc le renvoi Codex est
   // la fiche de la Compétence elle-même, qui porte la règle.
-  const tool = skillToolMod(c, skill);
+  const tool = skillToolMod(c, skill, cat);
   if (tool && skill) out.push({ label: 'Sans outil', value: tool, famille: 'jet', ref: { category: 'skills', id: skill } });
   return out.filter((l) => l.value !== 0);
 }
@@ -146,8 +158,10 @@ export function testValueParts(c: Combatant, sujet: SujetContextualise, sense?: 
  *  pénalité de -10 ») : si la donnée de la compétence déclare `tool` et que l'acteur ne POSSÈDE aucun
  *  objet non détruit portant la capability requise, `withoutMod` s'applique. Possession NON gatée sur
  *  le port (`itemCapability`) : avoir les outils dans le sac suffit — on les sort pour s'en servir. */
-export function skillToolMod(c: Combatant, skill?: string): number {
-  const tool = skill ? byId('skill', skill)?.tool : undefined;
+export function skillToolMod(
+  c: Combatant, skill: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): number {
+  const tool = skill ? entreeDe('skills', skill, cat)?.tool : undefined;
   if (!tool) return 0;
   const has = (c.items ?? []).some((it) => !it.destroyed && itemCapability(it, tool.capability));
   return has ? 0 : tool.withoutMod;
@@ -163,11 +177,11 @@ export function skillToolMod(c: Combatant, skill?: string): number {
  *  `magic.castingBaseValue`), jamais un recalcul parallèle de la formule. `skill` absent = Test de
  *  PURE Caractéristique (`explicitChar` seule, aucune Augmentation) — même porte que `testValue`,
  *  qui accepte la même forme ; ni compétence ni caractéristique ⇒ 0 (rien à tester). */
-export function skillBaseValue(c: Combatant, sujet: SujetDuJet): number {
+export function skillBaseValue(c: Combatant, sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus()): number {
   const { skill: ref, characteristic } = sujet;
   if (!ref && !characteristic) return 0;
   const adv = ref ? c.skills.find((s) => refCouvre(ref, s))?.advances ?? 0 : 0;
-  return effectiveChar(c, effectiveSkillCharKey(c, sujet)) + adv;
+  return effectiveChar(c, effectiveSkillCharKey(c, sujet, undefined, cat), cat) + adv;
 }
 
 /** Valeur de Test « brute » pour un Test de COMBAT : `testValue` PRIVÉE de la pénalité d'États HORS combat
@@ -405,16 +419,17 @@ export function supportSplit(value: number, support?: SupportDetail): { base: nu
 export function testValueSplit(
   c: Combatant | undefined,
   value: number,
-  opts?: { support?: SupportDetail; sujet?: SujetContextualise; sense?: PairedSense; fused?: number },
+  opts: { support?: SupportDetail; sujet?: SujetContextualise; sense?: PairedSense; fused?: number } | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { base: number; mods: ModLine[]; exact: boolean } {
   const sup = supportSplit(value, opts?.support);
   const sujet = opts?.sujet;
   // Rien à décomposer (côté MONDE, Test sans compétence ni caractéristique) : la valeur EST la base,
   // il n'y a aucune reconstruction à rater.
   if (!c || !sujet || (!sujet.skill && !sujet.characteristic)) return { ...sup, exact: true };
-  const parts = testValueParts(c, sujet, opts.sense);
+  const parts = testValueParts(c, sujet, opts.sense, cat);
   const sum = parts.reduce((s, p) => s + p.value, 0);
-  const nu = skillBaseValue(c, sujet);
+  const nu = skillBaseValue(c, sujet, cat);
   if (nu + sum + (opts.fused ?? 0) !== sup.base) return { ...sup, exact: false };
   return { base: sup.base - sum, mods: [...sup.mods, ...parts], exact: true };
 }

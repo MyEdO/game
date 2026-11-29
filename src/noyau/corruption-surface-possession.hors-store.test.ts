@@ -5,25 +5,28 @@
  * mutation appliquée d'office, sans que SON joueur ait jamais vu la fenêtre. En SOLO les deux
  * prédicats coïncident : la régression y est invisible, d'où le harnais à deux sièges.
  */
-import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { gainCorruption } from './corruptionFlow';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { catalogueDeCorruption } from './corruption.testkit';
 import { pilotedByHuman } from './netOwnership';
 import { tenuParUnHumain } from './sieges';
 import { initialNet } from './etat';
-import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => {
+  banc = ouvrirLeBanc();
+  banc.setState({ catalogue: catalogueDeCorruption() });
+});
 
 const g = () => banc.getState();
 const NET0 = initialNet();
 
 /** Héros dont le seuil BFM+BE vaut 0 : le moindre gain le franchit. */
 function heroAuSeuil(): Combatant {
-  const h = tousLesHerosDeScenario(idsDeTest)[0];
+  const h = combattantDeTest({ id: 'heros-de-fixture', kind: 'heros' });
   h.characteristics.endurance = 1;
   h.characteristics['force-mentale'] = 1;
   h.corruption = 10;

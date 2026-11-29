@@ -10,7 +10,6 @@ import { listeEt, t, type MsgKey } from '../i18n';
 import type { Sexe, SourceRef, SecondaryRef, RaceKey, MatiereDArmure } from './schemas/grammaire/valeurs';
 import {
   catalogueSpecs,
-  dansLaSousListe,
   espaceDe,
   idDe,
   idsDe,
@@ -43,7 +42,7 @@ import {
   type DatasetDeCategorie,
 } from './schemas/_cles-de-dataset.generated';
 import { RACINES_VIVANTES } from './_racines-vivantes.generated';
-import { INSTANCIABLE_PAR_ID } from './schemas/grammaire/sousListes';
+import { filtrerTrappingsInstanciables } from './schemas/catalogue/trappingsInstanciables';
 import type { ClasseDeQualite, DotationDeMention, DotationDePossession, QualiteDObjetRef, QualityRef, Somme, TrappingRef } from './schemas/grammaire/reference';
 import type { IdsParEspace } from './schemas/_ids.generated';
 import {
@@ -93,6 +92,17 @@ import { deDeTirageDe, rangeesDe, type RangeeDe } from './schemas/rangees';
 import { deDeLaTableTiree, type DeDeTable } from '../engine/tables';
 import { ouvertParSaRegle as ouvertSousLeCatalogue } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { dataLabel } from './schemas/dataLabel';
+import { stakeRef as enjeuSousCatalogue, type CatalogStake } from './schemas/catalogue/enjeuDeCascade';
+import {
+  choixLabel as choixLabelSousCatalogue,
+  libelleDeSource,
+  ouListe,
+  refLabel as refLabelSousCatalogue,
+  specLabel as specLabelSousCatalogue,
+} from './schemas/catalogue/libelles';
+
+import { natureDeMutationDe as natureSousCatalogue } from './schemas/catalogue/mutations';
 import {
   ensembleDe,
   piecesDeLObjet as piecesDeLObjetSousLeCatalogue,
@@ -352,10 +362,7 @@ export const findActionById = (id: string): ActionDef | undefined => ACTIONS.fin
  *  forme ouverte au MOTEUR — un littéral de texte au call-site n'y compile pas (arbitrage Z5 appliqué à la zone
  *  d'enjeu), les producteurs passent par la porte fail-closed `stakeRef`, sous ses signatures typées par famille
  *  (`combatStakeRef`, `flowStakeRef`, `nightStakeRef`, `voyageStakeRef`, `activityStakeRef`, `weatherStakeRef`). */
-export interface CatalogStake {
-  key: StakeKey;
-  values?: Record<string, string | number>;
-}
+export type { CatalogStake } from './schemas/catalogue/enjeuDeCascade';
 
 /** ENJEU AUTHORÉ par un DOCUMENT DE CONTENU (Flow d'une scène/campagne), la sortie d'`authoredStakeSchema` —
  *  arbitrage user 2026-08-12 (#1262) : « l'enjeu d'un Flow authoré s'AUTHORE DANS LA SCÈNE — champ stake dans
@@ -501,19 +508,9 @@ function stakeEntry(key: StakeKey): { text?: string; rule?: { category: string; 
 function stakeRef<D extends StakeDataset>(
   dataset: D,
   kind: string,
-  opts: { entryId?: string; entryCategory?: string; values?: Record<string, string | number> } = {},
+  opts?: { entryId?: string; entryCategory?: string; values?: Record<string, string | number> },
 ): CatalogStake & { key: { dataset: D } } {
-  if (!stakeEntry({ dataset, kind })) {
-    throw new Error(`stakeRef('${dataset}/${kind}') : aucune entrée d'enjeu — une surface qui LANCE dit ce qu'elle met en jeu`);
-  }
-  return {
-    key: {
-      dataset, kind,
-      ...(opts.entryId ? { entryId: opts.entryId } : {}),
-      ...(opts.entryCategory ? { entryCategory: opts.entryCategory } : {}),
-    },
-    ...(opts.values ? { values: opts.values } : {}),
-  };
+  return enjeuSousCatalogue(dataset, kind, opts, catalogueDuProcessus());
 }
 
 /** Enjeu d'une étape de cascade de VOYAGE (`stakeRef`) : les valeurs remplissent les trous du gabarit. */
@@ -647,10 +644,6 @@ export type SpecEntry = NonNullable<SkillData['specs']>[number];
 /** id d'une entrée `specs[]`. */
 export function specEntryId(e: SpecEntry): string {
   return e.id;
-}
-/** Libellé d'affichage d'une entrée `specs[]`, lu comme l'espace de ses libellés le lit (`LIBELLE_AU_LABEL`). */
-export function specEntryLabel(e: SpecEntry): PlayerText {
-  return dataLabel(libelleDeLElement(e, LIBELLE_AU_LABEL.champs), e.id);
 }
 /** Registre partagé qui DÉRIVE le pool d'ids d'une `specs[]` (résolu en libellé par `specLabel`, énuméré
  *  par `wildcardSpecs`) — chaque valeur pointe UNE entrée du catalogue `SPEC_SOURCES` (SSOT, fin des
@@ -1127,7 +1120,7 @@ export function findTrappingById(id: string | null | undefined): TrappingData | 
  *  lit tout producteur d'ids d'objet (conjuration, armes choisissables, galeries, validation) ; l'offre au
  *  joueur en est la vue `trappingsEnVente`. Le catalogue brut ne se lit qu'aux sites que nomme `trappings-vue-guard.test.ts`. */
 export const trappingsInstanciables = memoParVersion(['trappings', 'reglesOptionnelles'], () =>
-  trappingsEffectifs().filter((t) => dansLaSousListe(INSTANCIABLE_PAR_ID, t)));
+  filtrerTrappingsInstanciables(trappingsEffectifs()));
 /** `ouvertParSaRegle` du catalogue sur `catalogueDuProcessus()` (#5069, fossile 3). */
 export const ouvertParSaRegle = (e: CareerData | SpeciesData | TrappingData): boolean => ouvertSousLeCatalogue(e, catalogueDuProcessus());
 const bandesActives = memoParVersion(['trappings', 'reglesOptionnelles'], () =>
@@ -1680,8 +1673,7 @@ export function tableDesRacesAleatoires(races: ReadonlySet<RaceKey>): (typeof es
 export const mutationNature = datasetDe<typeof tableauDeLaNatureDeMutation>(mutationNatureJson);
 /** Le document de la race d'une espèce (`id` stable ou clé de race d'un PNJ). LDB 19 l.76-81 */
 export function natureDeMutationDe(speciesId: string | undefined): (typeof mutationNature)[number] {
-  const race = findSpeciesById(speciesId)?.refChar ?? speciesId;
-  return garanti(mutationNature.find((d) => d.race === race), race, 'document de la nature de la mutation pour la race');
+  return natureSousCatalogue(speciesId, catalogueDuProcessus());
 }
 /** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 15 l.404-418 ; MSRC 13
  *  l.69-78) — app-owned éditable au Codex (`setDataset`), même référence. */
@@ -2242,19 +2234,6 @@ export function choixDeLaSpec({ type, id }: FeuilleDeSpec): { id: string; label:
   const categorie = datasetDeLEspaceDuType(type) ?? '';
   return catalogueSpecs(type, id).map((s) => ({ id: s, label: specLabel(categorie, id, s) }));
 }
-/** Libellé d'affichage d'un id, par source de spéc, tel que sa déclaration le dit (`SourceDeSpecs.libelle`) :
- *  table d'un vocabulaire du moteur, ou champs de l'entrée de l'univers (`entree`) ; sinon l'id. */
-function libelleDeSource(decl: SourceDeSpecs, entree: (id: string) => Readonly<Record<string, unknown>> | undefined): (id: string) => string {
-  const libelle = decl.libelle;
-  if ('vocabulaire' in libelle) {
-    const table: Readonly<Record<string, string>> = VOCABULAIRES[libelle.vocabulaire];
-    return (id) => table[id] ?? id;
-  }
-  return (id) => {
-    const e = entree(id);
-    return (e && libelleDeLElement(e, libelle.champs)) ?? id;
-  };
-}
 /** UNE source de spéc, lue sur sa déclaration (`SOURCES_DE_SPECS`) : `pool()` = ids CHOISISSABLES par un
  *  joueur ; `label()` = affichage ; `entree()` = l'entrée de l'univers qu'un id nomme, lue sur la racine
  *  vivante de son document (`entreeDeRacine`) ; aucune hors d'une source `resoutEnEntree` (vocabulaire, niche). `admetEntree()` juge
@@ -2302,37 +2281,17 @@ export function specCatalogOf(def: { specsSource?: SpecsSource; specs?: SpecEntr
  *  sinon cherche l'id dans `def.specs` (`SpecEntry[]`, résolu en label FR) ; sinon verbatim (texte
  *  libre / id inconnu — jamais d'erreur d'affichage). SOURCE UNIQUE de résolution de spéc. */
 export function specLabel(category: string, refId: string, specId: string): PlayerText {
-  const def = category === 'skills' ? byId('skill', refId) : category === 'talents' ? findTalentById(refId) : undefined;
-  if (def?.specsSource) return dataLabel(SPEC_SOURCES[def.specsSource].label(specId));
-  const entry = def?.specs?.find((s) => specEntryId(s) === specId);
-  return entry ? specEntryLabel(entry) : dataLabel(specId);
+  return specLabelSousCatalogue(category, refId, specId, catalogueDuProcessus());
 }
-/**
- * MINTEUR (b) de `PlayerText` (#1318 V8a₁) — le PASSAGE des textes AUTHORÉS (le `label` d'une entité
- * de catalogue, le `title` d'une entrée de table, l'`invite` d'un nœud de Flow, l'intitulé d'un péril
- * de scène) vers l'affichage. Ces textes ne sont PAS traduisibles par clé : ils vivent dans la donnée,
- * et une 2ᵉ langue les surcharge par fichier `id → label` (plan évacué → #320, Phase E).
- *
- * CE QU'IL N'EST PAS : le fossile `rawText` sous un autre nom — d'autant moins négociable que ce fossile
- * est MORT (#1318 E7-FINAL). Il gelait un LITTÉRAL FR écrit au call-site ; ici l'argument est TOUJOURS lu
- * dans la donnée. Le cliquet nominatif `src/player-text-ratchet.test.ts` tient cette différence à ZÉRO,
- * sans gel : un littéral FR passé à `dataLabel(` rougit la CI — la garde, pas le nom, ferme le retour.
- *
- * `repli` : la dégradation quand la donnée ne porte pas de texte — un ID, ou un libellé DÉJÀ dérivé du
- * catalogue (`refLabel`, `CHAR_LABELS`). Jamais un littéral FR : même cliquet.
- */
-export function dataLabel(texte: string | undefined | null, repli?: string): PlayerText {
-  // eslint-disable-next-line murs/marques -- #1318 V8a₁ : l'unique cast de ce minteur (b) — forger la marque EST son corps de métier (cf. JSDoc), et le cliquet `src/player-text-ratchet.test.ts` refuse qu'un littéral FR y entre.
-  return (texte ?? repli ?? '') as PlayerText;
-}
+
+export { dataLabel } from './schemas/dataLabel';
+export { specEntryLabel } from './schemas/catalogue/libelles';
 
 /** Libellé d'affichage d'une `RefDesignee` : « Magie des Arcanes (Ghur) » — base (repli sur l'id) + spec —,
  *  ou d'un emplacement `choix` par `choixLabel`. Aucun site ne s'en sert de clé : une identité de
  *  référence est `refKey(id, spec)`. */
 export function refLabel(category: string, ref: RefASpecialisation, repli = ref.id): PlayerText {
-  if (ref.choix != null) return choixLabel(category, ref.id, ref.choix);
-  const base = dataLabel(findById(category, ref.id)?.label, repli);
-  return ref.spec ? dataLabel(`${base} (${specLabel(category, ref.id, ref.spec)})`) : base;
+  return refLabelSousCatalogue(category, ref, repli, catalogueDuProcessus());
 }
 /** Copie une qualité de catalogue en `QualityInstance` RUNTIME FRAÎCHE (`{id, value?}` ou `{id, majoration}`) — objet
  *  neuf (le runtime mute `qualities` : enchantements, munitions). */
@@ -2390,15 +2349,7 @@ export function talentConcrete(t: { talentId: string; spec?: string }): PlayerTe
  * `LDB 09 l.40`.
  */
 export function choixLabel(category: string, id: string, choix: NonNullable<RefASpecialisation['choix']>): PlayerText {
-  const base = refLabel(category, { id });
-  if (choix === 'toutes') return t('ref.auChoix', { base, mot: t('ref.motToutes') });
-  return Array.isArray(choix) && choix.length
-    ? dataLabel(`${base} (${ouListe(choix.map((o) => specLabel(category, id, o)))})`)
-    : t('ref.auChoix', { base, mot: t('ref.motAuChoix') });
-}
-/** Alternative « A ou B ou C » : le liant vit au catalogue (`ref.ou`). */
-function ouListe(options: readonly string[]): PlayerText {
-  return dataLabel(options.join(` ${t('ref.ou')} `));
+  return choixLabelSousCatalogue(category, id, choix, catalogueDuProcessus());
 }
 /** Libellé d'un nœud `{ pick, of }` (`Parmi`) aux libellés d'options `options` : « 2 parmi : a, b », ou « a ou b ». */
 function libelleDuParmi(pick: number, options: PlayerText[]): PlayerText {

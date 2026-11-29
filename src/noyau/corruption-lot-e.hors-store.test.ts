@@ -2,23 +2,24 @@
  * Lot E — compléments Corruption : Âme pure (LDB 10, seuil +niveau), « Je te renie ! »
  * (LDB 17 l.67, refus de mutation contre 1 Résilience), exposition par le Trait Corruption.
  */
-import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { gainCorruption } from './corruptionFlow';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { catalogueDeCorruption } from './corruption.testkit';
 import { draineCascade } from './cascade.testkit';
 import { corruptionThresholdExceeded } from '../engine/corruption';
-import { idDuHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { createHero } from '../engine/character';
 import { bonus } from '../engine/characteristics';
 import type { Combatant } from '../engine/types';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => {
+  banc = ouvrirLeBanc();
+  banc.setState({ catalogue: catalogueDeCorruption() });
+});
 
-/** Sans Talent aléatoire (`talentsRolled: false`) : aucun tirage d'Âme pure (LDB 10 l.52). */
 function hero(): Combatant {
-  return createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', id: idDuHerosDeScenario('soldat'), seed: 101, talentsRolled: false });
+  return combattantDeTest({ id: 'hero-corruption', kind: 'heros', species: 'humains-reiklander', label: 'Sigmund' });
 }
 
 beforeEach(() => {
@@ -31,11 +32,11 @@ describe('Âme pure (LDB 10) — seuil de Corruption +niveau', () => {
     const h = hero();
     const base = bonus(h.characteristics['force-mentale']) + bonus(h.characteristics.endurance);
     h.corruption = base + 1;
-    expect(corruptionThresholdExceeded(h)).toBe(true);
+    expect(corruptionThresholdExceeded(h, banc.getState().catalogue)).toBe(true);
     h.talents = [...h.talents, { talentId: 'ame-pure', times: 2 }];
-    expect(corruptionThresholdExceeded(h)).toBe(false); // seuil +2
+    expect(corruptionThresholdExceeded(h, banc.getState().catalogue)).toBe(false); // seuil +2
     h.corruption = base + 3;
-    expect(corruptionThresholdExceeded(h)).toBe(true);
+    expect(corruptionThresholdExceeded(h, banc.getState().catalogue)).toBe(true);
   });
 });
 

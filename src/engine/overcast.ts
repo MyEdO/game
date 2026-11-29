@@ -9,11 +9,9 @@
 import type { GameOp } from './ops';
 import type { SpellRange, SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
-import { rule } from './policy';
-import surincantationJson from '../data/surincantation.json';
-import { rangeesDe, type RangeeDe } from '../data/schemas/rangees';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { findTierEntry } from './tables';
-import type * as surincantation from '../data/schemas/defs/surincantation';
 
 export type OvercastSource = 'arcane' | 'blessing' | 'miracle';
 export type OvercastAxis = 'range' | 'zone' | 'duration' | 'targets' | 'damage';
@@ -32,11 +30,11 @@ export function overcastSourceOf(spell: { family?: string }): OvercastSource {
 /** Axes surincantables d'une source : la Zone d'Effet est réservée à l'arcane (`LDB 41 l.21-27`,
  *  `LDB 42 l.9-11`) ; l'axe Dégâts au Projectile magique sous `VDM 02 l.198` (`LDB 46 l.101`). L'ordre
  *  est celui d'affichage de la modale. */
-function overcastAxes(source: OvercastSource, missile: boolean): OvercastAxis[] {
+function overcastAxes(source: OvercastSource, missile: boolean, cat: Catalogue): OvercastAxis[] {
   const base: OvercastAxis[] = source === 'arcane'
     ? ['range', 'zone', 'duration', 'targets']
     : ['range', 'duration', 'targets'];
-  return missile && overcastModel(source) === 'vdm' ? [...base, 'damage'] : base;
+  return missile && overcastModel(source, cat) === 'vdm' ? [...base, 'damage'] : base;
 }
 
 /** Ce que le prédicat des axes lit d'un sort. */
@@ -52,7 +50,7 @@ export interface OvercastSpell {
  * réglage `cast.surincantation*` et par le plan de l'IA. `LDB 47 l.15`, `l.27`, `l.28` ; `LDB 42 l.9-11` ;
  * `LDB 41 l.21-27` ; `VDM 02 l.198-199` ; `CRB 070 l.77-79`.
  */
-export function overcastAxesFor(spell: OvercastSpell, missile: boolean): OvercastAxis[] {
+export function overcastAxesFor(spell: OvercastSpell, missile: boolean, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
   const source = overcastSourceOf(spell);
   const vous = spell.range?.kind === 'self' || spell.target?.kind === 'self';
   const permis: Record<OvercastAxis, boolean> = {
@@ -62,7 +60,7 @@ export function overcastAxesFor(spell: OvercastSpell, missile: boolean): Overcas
     targets: !vous && spell.target?.kind === 'count',
     damage: true,
   };
-  return overcastAxes(source, missile).filter((a) => permis[a]);
+  return overcastAxes(source, missile, cat).filter((a) => permis[a]);
 }
 
 /**
@@ -70,23 +68,13 @@ export function overcastAxesFor(spell: OvercastSpell, missile: boolean): Overcas
  * `VDM 02 l.194-215` (règle optionnelle `magie-vdm-incantation`). Les Bénédictions (LDB 41) et les
  * Miracles (LDB 42) ne sont pas des Tests d'Incantation : VDM ne les révise pas.
  */
-function overcastModel(source: OvercastSource): 'ldb' | 'vdm' {
-  return source === 'arcane' && rule('magie-vdm-incantation') === true ? 'vdm' : 'ldb';
+function overcastModel(source: OvercastSource, cat: Catalogue): 'ldb' | 'vdm' {
+  return source === 'arcane' && regle('magie-vdm-incantation', cat) === true ? 'vdm' : 'ldb';
 }
-
-/** TABLEAU DE SURINCANTATION (`VDM 02 l.207-215`), LU de la donnée `src/data/surincantation.json` :
- *  DR dépensés sur UNE colonne → effet obtenu. `targets` = Cibles ADDITIONNELLES ;
- *  `range`/`zone`/`duration` = multiplicateurs de la valeur listée ; `damage` = Dégât en plus
- *  (Projectiles magiques uniquement, `VDM 02 l.198`).
- *  La table EFFECTIVEMENT lue par le moteur — MÊME référence que le module JSON (singleton ESM) :
- *  une édition au Compendium est vue en direct, et la garde de parité (`overcast.test.ts`) refuse
- *  toute ré-inscription en dur (une copie littérale ne serait plus la même référence). */
-type LigneDeSurincantation = RangeeDe<typeof surincantation>;
-export const VDM_OVERCAST: LigneDeSurincantation[] = rangeesDe<typeof surincantation>(surincantationJson);
 
 /** Rangée atteinte par `dr` DR dépensés sur une colonne (`findTierEntry`) ; `undefined` en dessous
  *  du plus petit palier. */
-const vdmRow = (dr: number) => findTierEntry(VDM_OVERCAST, dr);
+const vdmRow = (dr: number, cat: Catalogue) => findTierEntry(cat['surincantation.json']?.entries ?? [], dr);
 
 /**
  * Surplus de Surincantation pour un DR et un NI donnés — l'arithmétique de `castOvercastBudget`
@@ -98,31 +86,31 @@ const vdmRow = (dr: number) => findTierEntry(VDM_OVERCAST, dr);
  * cible : la Résistance à la Magie réduit le DR du Sort CONTRE une cible (`spellSLFor`), elle n'entre
  * pas dans ce budget. L'asymétrie avec le gate de NI par cible (#1007) est un choix, réf #1023.
  */
-export function overcastBudget(source: OvercastSource, sl: number, ni: number): number {
+export function overcastBudget(source: OvercastSource, sl: number, ni: number, cat: Catalogue = catalogueDuProcessus()): number {
   const surplus = Math.max(0, sl - ni);
-  return overcastModel(source) === 'vdm' ? surplus : Math.floor(surplus / 2);
+  return overcastModel(source, cat) === 'vdm' ? surplus : Math.floor(surplus / 2);
 }
 
 /**
  * Coût en DR d'UN pas de Surincantation pour la source donnée — POINT DE LECTURE UNIQUE
  * (modale, tout affichage). `VDM 02 l.196-201` : DR par DR, sans division. LDB : +2 DR par pas.
  */
-export function overcastStepCost(source: OvercastSource): number {
-  return overcastModel(source) === 'vdm' ? 1 : 2;
+export function overcastStepCost(source: OvercastSource, cat: Catalogue = catalogueDuProcessus()): number {
+  return overcastModel(source, cat) === 'vdm' ? 1 : 2;
 }
 
 /** Cibles SUPPLÉMENTAIRES débloquées par `steps` pas alloués à l'axe Cible. Arcane/Miracle : ×initial
  *  (chaque pas ajoute la valeur de Cible initiale du sort) ; Bénédiction : +1 par pas (FIXE). Sous VDM,
  *  `steps` = DR dépensés sur la colonne « Cible additionnelle » du Tableau de Surincantation. */
-export function extraTargetCapacity(source: OvercastSource, steps: number, initialTargets: number): number {
-  if (overcastModel(source) === 'vdm') return vdmRow(steps)?.targets ?? 0;
+export function extraTargetCapacity(source: OvercastSource, steps: number, initialTargets: number, cat: Catalogue = catalogueDuProcessus()): number {
+  if (overcastModel(source, cat) === 'vdm') return vdmRow(steps, cat)?.targets ?? 0;
   return source === 'blessing' ? steps : steps * Math.max(1, initialTargets);
 }
 
 /** Multiplicateur du DIAMÈTRE de Zone d'Effet après `steps` pas alloués à l'axe Zone (arcane seulement).
  *  LDB 47 l.15 : chaque pas ajoute la ZdE initiale (×(1+n)) ; VDM : colonne « ZdE étendue » du Tableau. */
-export function zoneDiameterMultiplier(source: OvercastSource, steps: number): number {
-  if (overcastModel(source) === 'vdm') return vdmRow(steps)?.zone ?? 1;
+export function zoneDiameterMultiplier(source: OvercastSource, steps: number, cat: Catalogue = catalogueDuProcessus()): number {
+  if (overcastModel(source, cat) === 'vdm') return vdmRow(steps, cat)?.zone ?? 1;
   return 1 + steps;
 }
 
@@ -130,15 +118,15 @@ export function zoneDiameterMultiplier(source: OvercastSource, steps: number): n
  *  Arcane/Miracle : mult = 1 + pas, bonus = 0 (×initial — le multiplicateur joue aussi sur une durée
  *  d'HORLOGE). Bénédiction : mult = 1, bonus = 6 Rounds × pas (FIXE, donc rounds-only). SOURCE UNIQUE
  *  de la règle de durée — `applyCast` la consomme. */
-export function overcastDurationParts(source: OvercastSource, steps: number): { mult: number; bonusRounds: number } {
-  if (overcastModel(source) === 'vdm') return { mult: vdmRow(steps)?.duration ?? 1, bonusRounds: 0 };
+export function overcastDurationParts(source: OvercastSource, steps: number, cat: Catalogue = catalogueDuProcessus()): { mult: number; bonusRounds: number } {
+  if (overcastModel(source, cat) === 'vdm') return { mult: vdmRow(steps, cat)?.duration ?? 1, bonusRounds: 0 };
   return source === 'blessing' ? { mult: 1, bonusRounds: BLESSING_STEP * steps } : { mult: 1 + steps, bonusRounds: 0 };
 }
 
 /** Portée EFFECTIVE (mètres) après `steps` pas de Portée. Arcane/Miracle : base × (1 + pas) ;
  *  Bénédiction : base + 6 m × pas (FIXE — étend même une portée Contact, 0 m, LDB 41 l.27). */
-export function effectiveRangeMetres(source: OvercastSource, baseMetres: number, steps: number): number {
-  if (overcastModel(source) === 'vdm') return baseMetres * (vdmRow(steps)?.range ?? 1);
+export function effectiveRangeMetres(source: OvercastSource, baseMetres: number, steps: number, cat: Catalogue = catalogueDuProcessus()): number {
+  if (overcastModel(source, cat) === 'vdm') return baseMetres * (vdmRow(steps, cat)?.range ?? 1);
   return source === 'blessing' ? baseMetres + BLESSING_STEP * steps : baseMetres * (1 + steps);
 }
 
@@ -146,8 +134,8 @@ export function effectiveRangeMetres(source: OvercastSource, baseMetres: number,
  *  Surincantation — restreint aux Projectiles magiques (`VDM 02 l.198`) : seul le point de lecture
  *  du Projectile (`missileDamageSL`) appelle cette fonction. Sous le LDB, cet axe n'existe pas
  *  (le DR s'ajoute directement, `LDB 46 l.101`) : renvoie 0. */
-export function missileOvercastDamageBonus(source: OvercastSource, steps: number): number {
-  return overcastModel(source) === 'vdm' ? (vdmRow(steps)?.damage ?? 0) : 0;
+export function missileOvercastDamageBonus(source: OvercastSource, steps: number, cat: Catalogue = catalogueDuProcessus()): number {
+  return overcastModel(source, cat) === 'vdm' ? (vdmRow(steps, cat)?.damage ?? 0) : 0;
 }
 
 /** Le sort porte-t-il un jet sur Tableau COUPLÉ à la Surincantation de Durée (EDOC 13 l.276) ? Détection

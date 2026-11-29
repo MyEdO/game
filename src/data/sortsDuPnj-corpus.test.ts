@@ -1,0 +1,67 @@
+import { describe, expect, it, vi } from 'vitest';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { makeRNG } from '../engine/dice';
+import { groupesDe } from '../engine/groups';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { applyOps } from '../engine/ops';
+import { listesDeSorts } from '../engine/sortsDuPnj';
+import { CAT_DE_SORTS } from '../engine/grimoireCatalogue.testkit';
+import { choixDuTrait, resoudreLeChoixDuTrait } from '../engine/traitOctroye';
+import { findEffectTableById } from './index';
+import { rangee } from './schemas/defs/tables';
+import { gameOpSchema, passifsDe } from './schemas/grammaire/mecanique';
+
+const pnj = () => combattantDeTest({ id: 'pnj', porteurDeFiche: { ref: 'humain' } });
+
+describe('le choix du Domaine d’un Trait octroyé', () => {
+  const choix = { op: 'grantTrait', trait: { id: 'lanceur-de-sorts' }, choix: true } as const;
+
+  it('la grammaire réserve le choix au seul octroi direct d’une rangée', () => {
+    const tzeentch = findEffectTableById('allure-demoniaque-tzeentch').entries.find((r) => r.min === 10)!;
+    expect(rangee.safeParse(tzeentch).success).toBe(true);
+    expect(tzeentch.ops).toEqual([choix]);
+    expect(gameOpSchema.safeParse(choix).success).toBe(false);
+    expect(passifsDe().safeParse([choix]).success).toBe(false);
+
+    const candidatsRefuses = [
+      [{ ...choix, trait: { ...choix.trait, arg: 'feu' } }],
+      [{ ...choix, trait: { id: 'peur', value: 3 } }],
+      [choix, { op: 'removeTrait', trait: { id: 'lanceur-de-sorts' } }],
+      [{ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [choix] }] }],
+    ];
+    for (const ops of candidatsRefuses) expect(rangee.safeParse({ ...tzeentch, ops }).success).toBe(false);
+  });
+
+  it('le registre propose des identifiants de Domaines et réserve la Gueule aux Ogres', () => {
+    const clefs = choixDuTrait(choix.trait.id, pnj()).map((o) => o.key);
+    expect(clefs).toHaveLength(16);
+    expect(new Set(clefs).size).toBe(16);
+    expect(clefs).toEqual(expect.arrayContaining(['feu', 'demonologie', 'tzeentch', 'nurgle', 'slaanesh']));
+    expect(clefs).not.toEqual(expect.arrayContaining(['gueule']));
+    expect(clefs).not.toContain('khorne');
+    expect(clefs).not.toContain('arcane');
+    expect(clefs).not.toContain('mineure');
+    expect(choixDuTrait(choix.trait.id, combattantDeTest({ groups: ['ogre'] }))).toContainEqual({ key: 'gueule', label: 'Gueule' });
+  });
+
+  it('le moteur seul choisit de façon stable sans consommer de dé', () => {
+    const a = pnj();
+    const b = pnj();
+    const rng = makeRNG(73);
+    const tirer = vi.spyOn(rng, 'int');
+    applyOps(a, [choix], { rng, idNeuf: idsDeTest, defaultDurationRounds: 2 });
+    applyOps(b, [choix], { rng, idNeuf: idsDeTest, defaultDurationRounds: 2 });
+    expect(a.traits).toEqual([{ id: 'lanceur-de-sorts', arg: choixDuTrait(choix.trait.id, a)[0].key }]);
+    expect(b.traits).toEqual(a.traits);
+    expect(tirer).not.toHaveBeenCalled();
+  });
+
+  it('le Domaine temporaire est nommé sans ajouter d’allégeance', () => {
+    const c = combattantDeTest({ talents: [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }] });
+    const ctx = { rng: makeRNG(73), idNeuf: idsDeTest, defaultDurationRounds: 1, catalogue: CAT_DE_SORTS };
+    applyOps(c, [resoudreLeChoixDuTrait(choix, 'slaanesh')], ctx);
+    expect(listesDeSorts(c).find((liste) => liste.cle === 'lanceur-de-sorts:slaanesh')?.libelle).toBe('Lanceur de Sorts (Slaanesh)');
+    expect(groupesDe(c)).toContain('tzeentch');
+    expect(groupesDe(c)).not.toContain('slaanesh');
+  });
+});

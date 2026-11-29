@@ -37,12 +37,13 @@ import {
   starSubDie,
   ouvertParSaRegle,
 } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { idsDeLaSousListe, type RefASpecialisation } from '../data/schemas/grammaire/ref';
 import { plageDeCouleur, type RaceKey } from '../data/schemas/grammaire/valeurs';
 import { garanti } from '../lib/garanti';
 import { bonus } from './characteristics';
 import { baseWithTalents } from './talentEffects';
-import { castingKindOf } from './combatFeatures/dispatch';
 
 // Bonus de PX des choix aléatoires acceptés (citations en tête de fichier).
 export const XP_SPECIES_ACCEPTED = 20; // LDB 04 l.91
@@ -195,9 +196,9 @@ export function applyStarOps(starId: string, chars: Characteristics, addTalent: 
  *  (Magie mineure/Béni…) parmi ceux du héros. Le BFM passe par `baseWithTalents` (source unique des
  *  +5 de Talent), jamais une relecture manuelle des Caractéristiques brutes. Fonction PURE partagée
  *  par `createHero`, les sorts d'un PNJ (`sortsDuPnj`) et le créateur joueur (`src/noyau/creation/brouillon.ts`). */
-export function pettySpellQuotaFor(hero: Combatant): number {
-  if (!(hero.talents ?? []).some((t) => castingKindOf(t.talentId) === 'mineure')) return 0;
-  return bonus(baseWithTalents(hero, 'force-mentale'));
+export function pettySpellQuotaFor(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  if (!(hero.talents ?? []).some((t) => entreeDe('talents', t.talentId, cat)?.combat?.castingKind === 'mineure')) return 0;
+  return bonus(baseWithTalents(hero, 'force-mentale', cat));
 }
 
 /** Complète une liste de Sorts de Magie mineure AUTHORÉS (ids) jusqu'au `quota` (LDB 10 l.714) —

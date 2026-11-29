@@ -19,11 +19,19 @@ import {
   type BattleZone,
 } from './zones';
 import type { SceneEffectZone } from './scene';
-import { findSpellById } from '../../data';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { deFixe } from '../../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 
 const rng: RNG = deFixe(5) as RNG;
+const SORT_DE_ZONE = 'sort-de-zone-du-catalogue-de-test';
+const CAT = catalogueDeTest({
+  'spells.json': [{
+    id: SORT_DE_ZONE, type: 'spells', label: 'Zone de test', family: 'arcane', ecole: 'Arcanes',
+    subType: null, domainId: { id: 'bete' }, cn: null, range: null, target: null, duration: null,
+    desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 },
+  }],
+});
 
 function mk(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -72,23 +80,21 @@ describe('crossZones — « Quiconque traverse le mur de feu » (LDB 47)', () =>
   const caster = mk({ id: 'w', label: 'Pyromancien', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 } as Combatant['characteristics'] });
   it('chemin qui traverse : BFM Dégâts (mitigés BE) + En flammes, UNE fois par zone', () => {
     const m = mk({ id: 'm', label: 'Brigand' }); // E 30 → BE 3 ; FM lanceur 40 → 4 Dégâts → 1 PB
-    const lines = crossZones([wall], m, [{ x: 3, y: 5 }, { x: 4, y: 5 }, { x: 5, y: 5 }], () => caster, rng, idsDeTest);
+    const lines = crossZones([wall], m, [{ x: 3, y: 5 }, { x: 4, y: 5 }, { x: 5, y: 5 }], () => caster, rng, idsDeTest, undefined, CAT);
     expect(m.wounds.current).toBe(11);
     expect(m.conditions.some((c) => c.id === 'en-flammes')).toBe(true);
     expect(lines.map((e) => e.texte).join(' ')).toMatch(/traverse Mur de feu/);
   });
   // LDB 48 l.286 ; #1595 c.6240485441 Q2.
   it('BE + PA ≥ BFM : la traversée ne coûte aucune Blessure, En flammes reste', () => {
-    const ops = findSpellById('mur-de-feu')!.effects as unknown as { etapes: { effet: { ops: { onCross: BattleZone['onCross'] }[] } }[] };
-    const murDuSort: BattleZone = { ...wall, onCross: ops.etapes[0].effet.ops[0].onCross };
     const m = mk({ id: 'm3', label: 'Blindé', armour: { tete: 1, brasG: 1, brasD: 1, corps: 1, jambeG: 1, jambeD: 1 } as Combatant['armour'] }); // BE 3 + PA 1 = BFM 4
-    crossZones([murDuSort], m, [{ x: 3, y: 5 }, { x: 4, y: 5 }, { x: 5, y: 5 }], () => caster, rng, idsDeTest);
+    crossZones([wall], m, [{ x: 3, y: 5 }, { x: 4, y: 5 }, { x: 5, y: 5 }], () => caster, rng, idsDeTest, undefined, CAT);
     expect(m.wounds.current).toBe(12);
     expect(m.conditions.some((c) => c.id === 'en-flammes')).toBe(true);
   });
   it('chemin qui contourne : rien', () => {
     const m = mk({ id: 'm2' });
-    const lines = crossZones([wall], m, [{ x: 3, y: 8 }, { x: 4, y: 8 }, { x: 5, y: 8 }], () => caster, rng, idsDeTest);
+    const lines = crossZones([wall], m, [{ x: 3, y: 8 }, { x: 4, y: 8 }, { x: 5, y: 8 }], () => caster, rng, idsDeTest, undefined, CAT);
     expect(m.wounds.current).toBe(12);
     expect(lines).toHaveLength(0);
   });
@@ -102,13 +108,33 @@ describe('zonesRoundTick — « Quiconque se trouve dans la ZdE au début d’un
   it('occupant : 1d10+6 Dégâts ignorant les PA (mitigés BE) + 1 En flammes', () => {
     const inZone = mk({ id: 'a', pos: { x: 6, y: 5 }, armour: { tete: 9, brasG: 9, brasD: 9, corps: 9, jambeG: 9, jambeD: 9 } as Combatant['armour'] });
     const outZone = mk({ id: 'b', pos: { x: 20, y: 20 } });
-    const ticks = zonesRoundTick([fire], [inZone, outZone], rng, idsDeTest);
+    const ticks = zonesRoundTick([fire], [inZone, outZone], rng, idsDeTest, undefined, CAT);
     // d10 scripté = 5 → 11 Dégâts − BE 3 = 8 (PA 9 ignorées)
     expect(inZone.wounds.current).toBe(4);
     expect(inZone.conditions.some((c) => c.id === 'en-flammes')).toBe(true);
     expect(outZone.wounds.current).toBe(12);
     expect(ticks.map((t) => t.entree.texte).join(' ')).toMatch(/PA ignorés/);
     expect(ticks.every((t) => t.combatant.id === 'a')).toBe(true); // chaque ligne porte son combattant
+  });
+});
+
+describe('immunité au Domaine du sort qui pose une zone', () => {
+  it('le catalogue du flux décide de la traversée et du Round', () => {
+    const ops: NonNullable<BattleZone['onCross']> = [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }];
+    const zone: BattleZone = {
+      label: 'Zone de test', tiles: [{ x: 5, y: 5 }], rounds: 1, source: { kind: 'sort', id: SORT_DE_ZONE },
+      onCross: ops, perRound: ops,
+    };
+    const catSansSort = catalogueDeTest({});
+    const protege = mk({ traits: [{ id: 'manifestation-de-ghur' }] });
+    crossZones([zone], protege, zone.tiles, () => undefined, rng, idsDeTest, undefined, CAT);
+    zonesRoundTick([zone], [protege], rng, idsDeTest, undefined, CAT);
+    expect(protege.wounds.current).toBe(12);
+
+    const expose = mk({ traits: [{ id: 'manifestation-de-ghur' }] });
+    crossZones([zone], expose, zone.tiles, () => undefined, rng, idsDeTest, undefined, catSansSort);
+    zonesRoundTick([zone], [expose], rng, idsDeTest, undefined, catSansSort);
+    expect(expose.wounds.current).toBe(6);
   });
 });
 
@@ -121,17 +147,17 @@ describe('GameOp[] dans une zone — wounds mitigé + condition unlessCondition 
   };
   it('crossZones : 8 − BE 3 − PA 2 = 3 Blessures + Brisé entretenu sans empiler', () => {
     const m = mk({ id: 'm', pos: { x: 4, y: 5 }, armour: { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 } as Combatant['armour'] });
-    crossZones([ward], m, [{ x: 4, y: 5 }, { x: 5, y: 5 }, { x: 6, y: 5 }], () => undefined, rng, idsDeTest);
+    crossZones([ward], m, [{ x: 4, y: 5 }, { x: 5, y: 5 }, { x: 6, y: 5 }], () => undefined, rng, idsDeTest, undefined, CAT);
     expect(m.wounds.current).toBe(9); // 12 − 3
     expect(m.conditions.filter((c) => c.id === 'brise').reduce((a, c) => a + (c.value ?? 1), 0)).toBe(1);
-    crossZones([ward], m, [{ x: 4, y: 5 }, { x: 5, y: 5 }], () => undefined, rng, idsDeTest);
+    crossZones([ward], m, [{ x: 4, y: 5 }, { x: 5, y: 5 }], () => undefined, rng, idsDeTest, undefined, CAT);
     expect(m.conditions.filter((c) => c.id === 'brise').reduce((a, c) => a + (c.value ?? 1), 0)).toBe(1); // unlessCondition : pas empilé
   });
   it('zonesRoundTick : même mitigation + Brisé entretenu pour l’occupant', () => {
     const c = mk({ id: 'a', pos: { x: 5, y: 5 }, armour: { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 } as Combatant['armour'] });
-    zonesRoundTick([ward], [c], rng, idsDeTest);
+    zonesRoundTick([ward], [c], rng, idsDeTest, undefined, CAT);
     expect(c.wounds.current).toBe(9);
-    zonesRoundTick([ward], [c], rng, idsDeTest);
+    zonesRoundTick([ward], [c], rng, idsDeTest, undefined, CAT);
     expect(c.wounds.current).toBe(6); // 2e tick : encore 3 Blessures
     expect(c.conditions.filter((x) => x.id === 'brise').reduce((a, x) => a + (x.value ?? 1), 0)).toBe(1); // entretenu
   });
@@ -173,25 +199,25 @@ describe('z-blind — zones authorées d’étage (#799)', () => {
   it('crossZones : inerte pour un mover au rez (z0), actif pour le même (x,y) à l’étage (z1)', () => {
     const [bz] = sceneZonesToBattle([trapUpstairs]);
     const ground = mk({ id: 'g', pos: { x: 4, y: 4 } });
-    crossZones([bz], ground, [{ x: 3, y: 4 }, { x: 4, y: 4 }, { x: 5, y: 4 }], () => undefined, rng, idsDeTest);
+    crossZones([bz], ground, [{ x: 3, y: 4 }, { x: 4, y: 4 }, { x: 5, y: 4 }], () => undefined, rng, idsDeTest, undefined, CAT);
     expect(ground.wounds.current).toBe(12); // z0 non touché par une zone z1
 
     const upstairs = mk({ id: 'u', pos: { x: 4, y: 4, z: 1 } });
-    crossZones([bz], upstairs, [{ x: 3, y: 4, z: 1 }, { x: 4, y: 4, z: 1 }, { x: 5, y: 4, z: 1 }], () => undefined, rng, idsDeTest);
+    crossZones([bz], upstairs, [{ x: 3, y: 4, z: 1 }, { x: 4, y: 4, z: 1 }, { x: 5, y: 4, z: 1 }], () => undefined, rng, idsDeTest, undefined, CAT);
     expect(upstairs.wounds.current).toBe(10); // 5 − BE 3 (E 30) = 2 Blessures, même (x,y) mais z1
   });
   it('zonesRoundTick : même partition z0/z1', () => {
     const [bz] = sceneZonesToBattle([trapUpstairs]);
     const ground = mk({ id: 'g', pos: { x: 4, y: 4 } });
     const upstairs = mk({ id: 'u', pos: { x: 4, y: 4, z: 1 } });
-    const ticks = zonesRoundTick([bz], [ground, upstairs], rng, idsDeTest);
+    const ticks = zonesRoundTick([bz], [ground, upstairs], rng, idsDeTest, undefined, CAT);
     expect(ground.conditions.some((c) => c.id === 'en-flammes')).toBe(false);
     expect(upstairs.conditions.some((c) => c.id === 'en-flammes')).toBe(true);
     expect(ticks.every((t) => t.combatant.id === 'u')).toBe(true);
   });
   it('barrierTilesFor : la case authorée porte z1 (consommée z-aware par tileKey en aval, combatGeometry.ts)', () => {
     const [bz] = sceneZonesToBattle([trapUpstairs]);
-    const tiles = barrierTilesFor([bz], mk({ id: 'm' }));
+    const tiles = barrierTilesFor([bz], mk({ id: 'm' }), CAT);
     expect(tiles).toEqual([{ x: 4, y: 4, z: 1 }]);
   });
   it('zoneCovers : rétro-compat z absent des deux côtés = z0 (aucune régression du legacy sans z)', () => {

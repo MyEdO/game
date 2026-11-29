@@ -19,7 +19,9 @@ import { RNG } from './dice';
 import { bonus, effectiveChar } from './characteristics';
 import { talentCorruptionThreshold } from './combatFeatures/talents';
 import { findTableEntry } from './tables';
-import { findRegleById, natureDeMutationDe, type MutationData } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { followsCharacterRules } from './relations';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { acquerirTalent, retirerTalent } from './acquisitionTalents';
@@ -70,16 +72,16 @@ export interface EtatDeMutation {
 }
 
 /** Mutation subie (donnée persistée ; cf. Tableaux LDB 19 l.112/140) : son entrée de catalogue, écrite au régime vivant (une mutation maison du Codex la porte aussi), et son état. */
-export type Mutation = EntreeVivante<MutationData> & EtatDeMutation;
+export type Mutation = EntreeVivante<EntreeDuDataset<'mutations'>> & EtatDeMutation;
 
 // ---------------------------------------------------------------------------
 // Gains de Corruption (l.30-75)
 // ---------------------------------------------------------------------------
 
 /** LDB 19 l.29 et l.70 ; arbitrage #4096 du 2026-11-19. */
-export function recoitLaCorruption(c: Combatant): boolean {
+export function recoitLaCorruption(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (!followsCharacterRules(c)) return false;
-  const regle = findRegleById('corrompu');
+  const regle = entreeDe('regles', 'corrompu', cat);
   return !(regle?.motifExclusionDeCorruption && regle.exclusDeCorruption?.some((id) => id === c.creatureId));
 }
 
@@ -93,25 +95,25 @@ export function corruptionGain(level: ExposureLevel, success: boolean, dr: numbe
 /** Seuil « Corrompu » (l.80) : BFM + BE (+ niveau d'Âme pure, LDB 10 — « Vous pouvez gagner un nombre de
  *  Points de Corruption supplémentaires égal à votre niveau d'Âme pure avant d'avoir à effectuer un Test
  *  pour savoir si vous êtes corrompu »). SOURCE UNIQUE de la valeur (jauge de fiche + `corruptionThresholdExceeded`). */
-export function corruptionThreshold(c: Combatant): number {
-  return bonus(effectiveChar(c, 'force-mentale')) + bonus(effectiveChar(c, 'endurance')) + talentCorruptionThreshold(c);
+export function corruptionThreshold(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return bonus(effectiveChar(c, 'force-mentale', cat)) + bonus(effectiveChar(c, 'endurance', cat)) + talentCorruptionThreshold(c, cat);
 }
 
 /** Seuil « Corrompu » (l.80) : plus de Points de Corruption que BFM + BE. Talent Âme pure (LDB 10) :
  *  « Vous pouvez gagner un nombre de Points de Corruption supplémentaires égal à votre niveau d'Âme
  *  pure avant d'avoir à effectuer un Test pour savoir si vous êtes corrompu » → seuil +niveau. */
-export function corruptionThresholdExceeded(c: Combatant): boolean {
-  return (c.corruption ?? 0) > corruptionThreshold(c);
+export function corruptionThresholdExceeded(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return (c.corruption ?? 0) > corruptionThreshold(c, cat);
 }
 
 /** « PROFANE » au sens de la Protection de Phâ (LDB 48 l.393) : créature ayant le Trait Mort-vivant OU
  *  Démoniaque, OU porteuse de Mutations, OU dont la Corruption dépasse ses Bonus de FM + E combinés.
  *  Lue par la Zone sacrée (barrière d'entrée + Brisé aux profanes présents). */
-export function isProfane(c: Combatant): boolean {
+export function isProfane(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   const traits = c.traits ?? [];
   if (traits.some((t) => t.id === 'mort-vivant' || t.id === 'demoniaque')) return true;
   if ((c.mutations?.length ?? 0) > 0) return true;
-  return (c.corruption ?? 0) > bonus(effectiveChar(c, 'force-mentale')) + bonus(effectiveChar(c, 'endurance'));
+  return (c.corruption ?? 0) > bonus(effectiveChar(c, 'force-mentale', cat)) + bonus(effectiveChar(c, 'endurance', cat));
 }
 
 // ---------------------------------------------------------------------------
@@ -120,24 +122,24 @@ export function isProfane(c: Combatant): boolean {
 
 /** La nature de la mutation que le tirage `roll` désigne au tableau corps ou esprit de la race de l'espèce
  *  (`id` STABLE, `natureDeMutationDe`). LDB 19 l.76-81 */
-export function mutationKindFor(species: string | undefined, roll: number): 'physique' | 'mentale' {
-  return mutationKindSchema.parse(findTableEntry(natureDeMutationDe(species).entries, roll).id);
+export function mutationKindFor(species: string | undefined, roll: number, cat: Catalogue = catalogueDuProcessus()): 'physique' | 'mentale' {
+  return mutationKindSchema.parse(findTableEntry(natureDeMutationDe(species, cat).entries, roll).id);
 }
 
 /** Mutations comptées par nature et leurs Limites de Corruption. LDB 19 l.87. */
-export function limitesDeMutation(c: Combatant): { phys: number; ment: number; limitePhys: number; limiteMent: number } {
+export function limitesDeMutation(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { phys: number; ment: number; limitePhys: number; limiteMent: number } {
   const mutations = c.mutations ?? [];
   return {
     phys: mutations.filter((m) => m.kind === 'physique').length,
     ment: mutations.filter((m) => m.kind === 'mentale').length,
-    limitePhys: bonus(effectiveChar(c, 'endurance')),
-    limiteMent: bonus(effectiveChar(c, 'force-mentale')),
+    limitePhys: bonus(effectiveChar(c, 'endurance', cat)),
+    limiteMent: bonus(effectiveChar(c, 'force-mentale', cat)),
   };
 }
 
 /** Limites de Corruption franchies (`limitesDeMutation`). LDB 19 l.87. */
-export function mutationLimitExceeded(c: Combatant): boolean {
-  const { phys, ment, limitePhys, limiteMent } = limitesDeMutation(c);
+export function mutationLimitExceeded(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const { phys, ment, limitePhys, limiteMent } = limitesDeMutation(c, cat);
   return phys > limitePhys || ment > limiteMent;
 }
 
@@ -157,7 +159,7 @@ function resoudrePlancher(c: Combatant, op: NonNullable<Mutation['passive']>[num
  *  PARTAGÉ `grantedTraits.ts`) : MÊME chemin que l'op homonyme de `applyOps`, permanent (aucun `ActiveEffect`
  *  porteur — une mutation n'expire jamais). `grantTalent` : `acquerirTalent` (engine/acquisitionTalents.ts), les
  *  passifs d'une mutation ne passant pas par `applyOps`. Rend l'instance attachée. */
-export function attachMutation(c: Combatant, tiree: Mutation, rng: RNG): Mutation {
+export function attachMutation(c: Combatant, tiree: Mutation, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Mutation {
   const m = structuredClone(tiree); // #2097
   if (m.passive) m.passive = m.passive.map((op) => resoudrePlancher(c, op));
   const talentsAcquis: RefDesignee[] = [];
@@ -166,12 +168,12 @@ export function attachMutation(c: Combatant, tiree: Mutation, rng: RNG): Mutatio
     if (op.op === 'grantTrait') {
       // PROVENANCE de l'instance : la mutation elle-même (registre `TraitInstance.src`), interrogée par
       // son `removeTrait` de re-ciblage et par `detachMutation`.
-      for (const t of traitsOctroyes(op, { lanceur: c, porteur: c, rng, src })) grantTrait(c, t);
+      for (const t of traitsOctroyes(op, { lanceur: c, porteur: c, rng, src }, cat)) grantTrait(c, t);
     } else if (op.op === 'grantPsychTrait') {
       const { type, cible } = traitOctroye(op);
       grantPsychTrait(c, type, cible, src);
     } else if (op.op === 'grantTalent') {
-      if (acquerirTalent(c, op.talent)) talentsAcquis.push(op.talent);
+      if (acquerirTalent(c, op.talent, cat)) talentsAcquis.push(op.talent);
     }
   }
   delete m.talentsAcquis;

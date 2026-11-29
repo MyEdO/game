@@ -8,7 +8,9 @@ import type { Combatant, EffectSource } from './types';
 import type { GameOp } from './ops';
 import { indiceSurLeProfil, slBonus } from './formule';
 import { traitsDuPorteur, type TraitInstance } from './statEntry';
-import { TIRAGE_DE_CIBLE } from '../data/obsessions';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { TIRAGE_DE_CIBLE } from '../data/schemas/catalogue/obsessions';
 import { dataLabel, findDomainById, findTraitById, gods, specPoolOf } from '../data';
 import type { PlayerText } from '../i18n/playerText';
 import { groupMatch, groupesDe } from './groups';
@@ -50,6 +52,7 @@ export function resoudreLeChoixDuTrait(o: OctroiDeTrait, arg: string): OctroiDeT
 export function traitsOctroyes(
   o: Pick<OctroiDeTrait, 'trait' | 'cible' | 'indicePerSL' | 'choix'>,
   { lanceur, porteur, rng, sl, src }: { lanceur: Combatant; porteur: Combatant; rng: RNG; sl?: number; src?: EffectSource },
+  cat: Catalogue = catalogueDuProcessus(),
 ): TraitInstance[] {
   const { value, ...pose } = o.trait;
   if (o.choix) {
@@ -61,7 +64,7 @@ export function traitsOctroyes(
   const indice = value === undefined ? {} : { value: parDR ? { sum: [value, parDR] } : value };
   const cible = o.cible;
   const poses = cible
-    ? Array.from({ length: cible.pick }, () => ({ ...pose, ...indice, arg: TIRAGE_DE_CIBLE[cible.table.id](rng) }))
+    ? Array.from({ length: cible.pick }, () => ({ ...pose, ...indice, arg: TIRAGE_DE_CIBLE[cible.table.id](rng, cat) }))
     : [{ ...pose, ...indice }];
-  return traitsDuPorteur(poses, { id: porteur.id, indice: indiceSurLeProfil(lanceur) }, porteur.traits, { src });
+  return traitsDuPorteur(poses, { id: porteur.id, indice: indiceSurLeProfil(lanceur, cat) }, porteur.traits, { src });
 }

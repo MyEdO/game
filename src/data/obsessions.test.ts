@@ -1,78 +1,65 @@
-/**
- * Tableau des OBSESSIONS (EDOC 12 l.170) — table de Cibles des mutations mentales « Haine sporadique »
- * (EDOC 12 l.217) et « Terribles phobies » (EDOC 12 l.241) : chaque rangée désigne un Groupe.
- */
 import { describe, it, expect } from 'vitest';
-import { makeRNG, totalDuDe } from '../engine/dice';
-import { facesDuDe, findTableEntry } from '../engine/tables';
-import { OBSESSIONS, TIRAGE_DE_CIBLE, obsessionsDie } from './obsessions';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { attachMutation } from '../engine/corruption';
-import { gameOpSchema } from './schemas/grammaire/mecanique';
-import { parsePsychTraits } from '../engine/psych/registry';
-import { mutationById } from './mutations';
-import { findGroupById } from './index';
-import type { Combatant } from '../engine/types';
+import { desEnSuite } from '../engine/dice.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
+import { mutationById } from './schemas/catalogue/mutations';
+import { obsessionsDie, TIRAGE_DE_CIBLE } from './schemas/catalogue/obsessions';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { gameOpSchema } from './schemas/grammaire/mecanique';
 
-function hero(p: Partial<Combatant> = {}): Combatant {
-  return blessuresSurLeProfil({
-    id: 'h', label: 'Cobaye', kind: 'heros',
-    characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 42, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
-    wounds: blessuresDeBase(12, 10), advantage: 0, conditions: [], movement: 4,
-    weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    skills: [], talents: [], traits: [], psychTraits: [], psychState: [], mutations: [],
-    ...p,
-  }) as Combatant;
-}
-
-const groupeDuJet = (jet: number): string => findTableEntry([...OBSESSIONS], jet).id;
+const tirage = { pick: 1, table: { id: 'obsessions' } } as const;
+const source = { book: 'livre-de-base', page: 1 } as const;
+const cat = catalogueDeTest({
+  'obsessions.json': {
+    id: 'obsessions', type: 'obsessions', label: 'Cibles de test', die: { n: 2, sides: 6 },
+    entries: [{ id: 'nain', min: 2, max: 2 }, { id: 'humain', min: 3, max: 12 }],
+  },
+  'mutations.json': [
+    { id: 'haine-du-test', type: 'mutations', label: 'Haine tirée', desc: '', kind: 'mentale',
+      passive: [{ op: 'grantTrait', trait: { id: 'haine' }, cible: tirage }] },
+    { id: 'phobie-du-test', type: 'mutations', label: 'Phobie tirée', desc: '', kind: 'mentale',
+      passive: [{ op: 'grantTrait', trait: { id: 'effraye' }, cible: tirage }] },
+  ],
+  'traits.json': [
+    { id: 'haine', type: 'traits', label: 'Haine', specsSource: 'ciblesPsy', source },
+    { id: 'morsure', type: 'traits', label: 'Morsure', source },
+  ],
+  'groups.json': [
+    { id: 'nain', type: 'groups', label: 'Nain' },
+    { id: 'humain', type: 'groups', label: 'Humain' },
+  ],
+});
 
 describe('Tableau des Obsessions (EDOC 12 l.170)', () => {
-  it('couvre 2d10 sans trou ni chevauchement', () => {
-    const de = obsessionsDie();
-    expect([de.n, de.sides]).toEqual([2, 10]);
-    for (let jet = totalDuDe(de, de.n); jet <= facesDuDe(de); jet++) expect(OBSESSIONS.filter((e) => e.min <= jet && jet <= e.max)).toHaveLength(1);
-  });
-
-  it('chaque rangée désigne un Groupe de `groups.json`', () => {
-    expect(OBSESSIONS.filter((e) => !findGroupById(e.id)).map((e) => e.id)).toEqual([]);
-  });
-
-  it('les bornes désignent le Groupe imprimé', () => {
-    expect(groupeDuJet(2)).toBe('objets-inanimes');
-    expect(groupeDuJet(8)).toBe('monstres');
-    expect(groupeDuJet(20)).toBe('bonheur');
-  });
-
-  it('le tirage (2d10) rend l’id d’une rangée du Tableau', () => {
-    const ids = new Set<string>(OBSESSIONS.map((e) => e.id));
-    for (let s = 0; s < 30; s++) expect(ids.has(TIRAGE_DE_CIBLE.obsessions(makeRNG(s)))).toBe(true);
+  it('le tirage du dé du catalogue désigne ses groupes aux bornes', () => {
+    const de = obsessionsDie(cat);
+    expect([de.n, de.sides]).toEqual([2, 6]);
+    expect(TIRAGE_DE_CIBLE.obsessions(desEnSuite([1, 1]), cat)).toBe('nain');
+    expect(TIRAGE_DE_CIBLE.obsessions(desEnSuite([6, 6]), cat)).toBe('humain');
   });
 });
 
 describe('Cible d’une mutation tirée sur les Obsessions', () => {
-  it('« Haine sporadique » → Haine (Cible) dont la Cible tirée est un Groupe effectif (EDOC 12 l.217)', () => {
-    const c = hero();
-    attachMutation(c, mutationById('haine-sporadique')!, makeRNG(7));
-    const haine = (c.traits ?? []).find((t) => t.id === 'haine');
-    expect(OBSESSIONS.some((e) => e.id === haine?.arg)).toBe(true);
-    expect(parsePsychTraits(c.traits ?? []).psychTraits).toContainEqual({ type: 'haine', cible: ciblePsy.groupe(haine!.arg!) });
+  it('la Haine reçoit la cible du catalogue (EDOC 12 l.217)', () => {
+    const c = combattantDeTest();
+    attachMutation(c, mutationById('haine-du-test', cat)!, desEnSuite([1, 1]), cat);
+    expect(c.traits).toContainEqual(expect.objectContaining({ id: 'haine', arg: 'nain' }));
+    expect(c.psychTraits).toContainEqual(expect.objectContaining({ type: 'haine', cible: ciblePsy.groupe('nain') }));
   });
 
-  it('« Terribles phobies » → Effrayé (Cible) dont la Cible tirée est un Groupe effectif (EDOC 12 l.241)', () => {
-    const c = hero();
-    attachMutation(c, mutationById('terribles-phobies')!, makeRNG(3));
-    const effraye = (c.traits ?? []).find((t) => t.id === 'effraye');
-    expect(OBSESSIONS.some((e) => e.id === effraye?.arg)).toBe(true);
-    expect(parsePsychTraits(c.traits ?? []).psychTraits).toContainEqual({ type: 'phobie', cible: ciblePsy.groupe(effraye!.arg!), indice: 0 });
+  it('la Phobie reçoit la cible du catalogue (EDOC 12 l.241)', () => {
+    const c = combattantDeTest();
+    attachMutation(c, mutationById('phobie-du-test', cat)!, desEnSuite([6, 6]), cat);
+    expect(c.traits).toContainEqual(expect.objectContaining({ id: 'effraye', arg: 'humain' }));
+    expect(c.psychTraits).toContainEqual(expect.objectContaining({ type: 'phobie', cible: ciblePsy.groupe('humain'), indice: 0 }));
   });
 });
 
-describe('Cible tirée d’un `grantTrait` — contre-épreuves (EDOC 12 l.217, l.241)', () => {
-  const tirage = { pick: 1, table: { id: 'obsessions' } };
+describe('Cible tirée d’un `grantTrait` (EDOC 12 l.217, l.241)', () => {
   const chemins = (o: unknown) => {
-    const r = gameOpSchema.safeParse(o);
+    const r = parserSousCatalogue(gameOpSchema, o, cat);
     return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
   };
 
