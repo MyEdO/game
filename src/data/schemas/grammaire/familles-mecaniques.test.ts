@@ -9,6 +9,8 @@ import { CHAMPS_A_CHOIX, CHAMPS_RESERVES, conditionSchema, gameOpSchema, mecaniq
 import { noeudDuChamp, schemaForFile } from '../validate';
 import traitsJson from '../../traits.json';
 import { rangee as signeAstrologique } from '../defs/stars';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 /** Le tableau d'ops du champ `passive` de `talents.json`, tel que son def le déclare. */
 const passiveDeTalent = (): z.ZodType => {
@@ -25,12 +27,12 @@ describe('familles mécaniques — régime des champs à choix, portée à la ra
   });
 
   it('`grantCareerSkill` à `choix` : REFUSÉ par la famille fermée, ADMIS à la racine de `talents.passive`', () => {
-    expect(gameOpSchema.safeParse(carriereAChoix).success).toBe(false);
-    expect(passiveDeTalent().safeParse([carriereAChoix]).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, carriereAChoix, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(passiveDeTalent(), [carriereAChoix], catalogueDuProcessus()).success).toBe(true);
   });
 
   it('le même `grantCareerSkill` à `choix` IMBRIQUÉ sous `perRound` dans `talents.passive` est REFUSÉ', () => {
-    expect(passiveDeTalent().safeParse([{ op: 'perRound', ops: [carriereAChoix] }]).success).toBe(false);
+    expect(parserSousCatalogue(passiveDeTalent(), [{ op: 'perRound', ops: [carriereAChoix] }], catalogueDuProcessus()).success).toBe(false);
   });
 
   it('mémoïsée par la forme canonique : `specSeule` explicite rend la famille fermée', () => {
@@ -84,24 +86,24 @@ const effetDeSort = (op: unknown) => ({ kind: 'effet', effet: { type: 'ops', on:
 
 describe('champs RÉSERVÉS aux Sorts — `grantPsychTrait` envers, résistance, durée (VDM 10 l.324-327 ; #1463)', () => {
   it('contrat positif : ADMIS dans les `effects` d’un Sort', () => {
-    expect(noeud('spells.json', 'effects').safeParse(effetDeSort({ ...envers, resistanceSiAmis: resistance, durationHours: 2 })).success).toBe(true);
+    expect(parserSousCatalogue(noeud('spells.json', 'effects'), effetDeSort({ ...envers, resistanceSiAmis: resistance, durationHours: 2 }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('test opposé : REFUSÉS par la famille fermée, les Mutations et les Symptômes', () => {
     for (const op of [envers, duree]) {
-      expect(gameOpSchema.safeParse(op).success).toBe(false);
-      expect(noeud('mutations.json', 'passive').safeParse([op]).success).toBe(false);
-      expect(noeud('symptoms.json', 'passive').safeParse([op]).success).toBe(false);
+      expect(parserSousCatalogue(gameOpSchema, op, catalogueDuProcessus()).success).toBe(false);
+      expect(parserSousCatalogue(noeud('mutations.json', 'passive'), [op], catalogueDuProcessus()).success).toBe(false);
+      expect(parserSousCatalogue(noeud('symptoms.json', 'passive'), [op], catalogueDuProcessus()).success).toBe(false);
     }
-    expect(noeud('mutations.json', 'passive').safeParse([haine]).success).toBe(true);
-    expect(noeud('symptoms.json', 'passive').safeParse([haine]).success).toBe(true);
+    expect(parserSousCatalogue(noeud('mutations.json', 'passive'), [haine], catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(noeud('symptoms.json', 'passive'), [haine], catalogueDuProcessus()).success).toBe(true);
   });
 
   it('`envers` exclut une `cible`, exige une variante individuelle ; la résistance exige `envers`', () => {
     const sort = noeud('spells.json', 'effects');
-    expect(sort.safeParse(effetDeSort({ ...envers, cible: { id: 'skaven' } })).success).toBe(false);
-    expect(sort.safeParse(effetDeSort({ ...envers, psychType: { id: 'frenesie' } })).success).toBe(false);
-    expect(sort.safeParse(effetDeSort({ ...haine, resistanceSiAmis: resistance })).success).toBe(false);
+    expect(parserSousCatalogue(sort, effetDeSort({ ...envers, cible: { id: 'skaven' } }), catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(sort, effetDeSort({ ...envers, psychType: { id: 'frenesie' } }), catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(sort, effetDeSort({ ...haine, resistanceSiAmis: resistance }), catalogueDuProcessus()).success).toBe(false);
   });
 });
 
@@ -113,22 +115,22 @@ describe('fin d’une affliction ciblée — `endPsych.instance` et Condition `c
   it('contrat positif : ADMISES dans les `effects` d’un Trait psychologique', () => {
     const effets = noeud('psychology.json', 'effects');
     expect(effets.safeParse(siPlusEnVue({ kind: 'cibleEnVue' }, finDInstance)).success).toBe(true);
-    expect(effets.safeParse(siPlusEnVue({ kind: 'cibleEnVue', hostiles: true })).success).toBe(true);
+    expect(parserSousCatalogue(effets, siPlusEnVue({ kind: 'cibleEnVue', hostiles: true }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('test opposé : REFUSÉES par la famille fermée et les `effects` de talent et de trait — elles y seraient fausses en silence', () => {
     expect(gameOpSchema.safeParse(finDInstance).success).toBe(false);
     expect(conditionSchema.safeParse({ kind: 'cibleEnVue' }).success).toBe(false);
     for (const file of ['talents.json', 'traits.json']) {
-      expect(noeud(file, 'effects').safeParse(siPlusEnVue({ kind: 'cibleEnVue' })).success).toBe(false);
+      expect(parserSousCatalogue(noeud(file, 'effects'), siPlusEnVue({ kind: 'cibleEnVue' }), catalogueDuProcessus()).success).toBe(false);
       expect(noeud(file, 'effects').safeParse(siPlusEnVue({ kind: 'foeInLoS' }, finDInstance)).success).toBe(false);
-      expect(noeud(file, 'effects').safeParse(siPlusEnVue({ kind: 'foeInLoS' })).success).toBe(true);
+      expect(parserSousCatalogue(noeud(file, 'effects'), siPlusEnVue({ kind: 'foeInLoS' }), catalogueDuProcessus()).success).toBe(true);
     }
   });
 
   it('`endPsych` porte EXACTEMENT l’un de `type` et `instance`', () => {
     const effets = noeud('psychology.json', 'effects');
-    expect(effets.safeParse(siPlusEnVue({ kind: 'cibleEnVue' }, { ...finDInstance, type: { id: 'haine' } })).success).toBe(false);
+    expect(parserSousCatalogue(effets, siPlusEnVue({ kind: 'cibleEnVue' }, { ...finDInstance, type: { id: 'haine' } }), catalogueDuProcessus()).success).toBe(false);
     expect(effets.safeParse(siPlusEnVue({ kind: 'cibleEnVue' }, { op: 'endPsych' })).success).toBe(false);
   });
 });
@@ -138,7 +140,7 @@ describe('Condition `allieAuContact` réservée aux `effects` de Trait, au débu
   const effet = (trigger: string) =>
     [{ trigger, on: 'soi', flow: { kind: 'si', condition: { kind: 'not', of: guide }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'loseTurn' }] } } } }];
   const stupide = (traitsJson as { id: string }[]).find((t) => t.id === 'stupide')!;
-  const parse = (trigger: string) => schemaForFile('traits.json')!.safeParse([{ ...stupide, effects: effet(trigger) }]);
+  const parse = (trigger: string) => parserSousCatalogue(schemaForFile('traits.json')!, [{ ...stupide, effects: effet(trigger) }], catalogueDuProcessus());
 
   it('contrat positif : ADMISE dans les `effects` d’un Trait sur `onRoundStart`', () => {
     expect(parse('onRoundStart').success).toBe(true);
@@ -153,7 +155,7 @@ describe('Condition `allieAuContact` réservée aux `effects` de Trait, au débu
   }
 
   it('test opposé : REFUSÉE par la famille fermée et hors des Traits', () => {
-    expect(conditionSchema.safeParse(guide).success).toBe(false);
-    for (const file of ['talents.json', 'psychology.json']) expect(noeud(file, 'effects').safeParse(effet('onRoundStart')).success).toBe(false);
+    expect(parserSousCatalogue(conditionSchema, guide, catalogueDuProcessus()).success).toBe(false);
+    for (const file of ['talents.json', 'psychology.json']) expect(parserSousCatalogue(noeud(file, 'effects'), effet('onRoundStart'), catalogueDuProcessus()).success).toBe(false);
   });
 });

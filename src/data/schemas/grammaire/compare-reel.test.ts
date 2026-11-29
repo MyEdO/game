@@ -12,6 +12,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { listerArbre } from '../../../../scripts/guards/lib/lister.mjs';
 import { conditionSchema } from './mecanique';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 const fichiersJson = (racine: string): string[] =>
   listerArbre(racine, { filtre: (rel) => rel.endsWith('.json') }).map((rel) => `${racine}/${rel}`);
@@ -52,7 +54,7 @@ describe('grammaire — les `compare` RÉELLEMENT authorés parsent contre la gr
 
   it('chacun parse contre `conditionSchema` — aucun rouge, chemin nommé sinon', () => {
     const rouges = POPULATION.flatMap(({ chemin, noeud }) => {
-      const res = conditionSchema.safeParse(noeud);
+      const res = parserSousCatalogue(conditionSchema, noeud, catalogueDuProcessus());
       return res.success ? [] : [`${chemin} :: ${res.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join(' | ')}`];
     });
     expect(rouges).toEqual([]);
