@@ -57,13 +57,13 @@ interface OffreDAchat<Achat extends GesteDAchatDeProgression> {
   geste: Achat;
 }
 
-interface OffreDeCarac extends OffreDAchat<GesteDAchatDeProgression<'acheterLaCaracteristique'>> {
+interface OffreDeCarac extends OffreDAchat<VueDAvancement['chars'][number]['geste']> {
   id: CharKey;
   points: number;
   cout: number | null;
 }
 
-export interface OffreDeCompetence extends OffreDAchat<GesteDAchatDeProgression<'acheterLaCompetence'>> {
+export interface OffreDeCompetence extends OffreDAchat<VueDAvancement['skills'][number]['geste']> {
   ref: RefDesignee;
   points: number;
   cout: number | null;
@@ -71,7 +71,7 @@ export interface OffreDeCompetence extends OffreDAchat<GesteDAchatDeProgression<
   valeur: number;
 }
 
-export interface OffreDeTalent extends OffreDAchat<GesteDAchatDeProgression<'acheterLeTalent'>> {
+export interface OffreDeTalent extends OffreDAchat<NonNullable<VueDAvancement['talents'][number]['geste']>> {
   ref: RefDesignee;
   possede: number;
   cout: number;
