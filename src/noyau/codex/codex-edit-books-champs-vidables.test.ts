@@ -11,7 +11,7 @@ const entrees = [
   {
     id: 'livre-de-la-suite', type: 'books', label: 'Livre de la suite', abbr: 'LS',
     language: 'VF', folder: 'Bibliothèque de test', desc: 'Présentation du livre.',
-    dir: 'Livre de test', pdf: 'livre-de-test.pdf', coeur: 'test', teneur: 'mixte', niveauDeSection: 3,
+    dir: 'Livre de test', pdf: null, coeur: 'test', teneur: 'mixte', niveauDeSection: 3,
   },
   { id: 'annexe-de-la-suite', type: 'books', label: 'Annexe de la suite', abbr: 'AS', language: null, folder: null },
 ] satisfies NonNullable<LivreDeTest['books.json']>;
@@ -28,19 +28,22 @@ const VIDABLES = CHAMPS.filter((c) => c.nullable && REGIME.meta?.[c.key]).map((c
 /** Les champs vidables à l'écran que ce banc LAISSE hors de son verdict — nommés, jamais tus. */
 const HORS_VERDICT = CHAMPS.filter((c) => c.nullable && !REGIME.meta?.[c.key]).map((c) => c.key);
 
-/** Les livres de la suite, la PREMIÈRE entrée qui porte `cle` la recevant à `valeur`. */
+/** Remplace la valeur de `cle` sur la première entrée qui déclare cette clé. */
 const datasetAvec = (cle: string, valeur: unknown): unknown[] => {
-  const i = entrees.findIndex((e: Record<string, unknown>) => e[cle] != null);
+  const i = entrees.findIndex((e) => Object.prototype.hasOwnProperty.call(e, cle));
   return entrees.map((e, k) => (k === i ? { ...e, [cle]: valeur } : e));
 };
 
 describe('atelier — tout champ optionnel d’un livre se vide par le geste (#1825)', () => {
-  it('les livres de la suite passent la porte d’enregistrement', () => {
+  it('les livres de la suite sont valides et un nom de fichier PDF sans extension est refusé', () => {
     expect(validateDataset(FILE, entrees, CAT)).toBeNull();
+    const [livre, annexe] = entrees;
+    expect(validateDataset(FILE, [{ ...livre, pdf: 'livre-de-test' }, annexe], CAT)).not.toBeNull();
   });
 
-  it('le formulaire offre au moins un champ vidable, et chacun porte un libellé FR (jamais sa clé technique)', () => {
-    expect(VIDABLES.length).toBeGreaterThan(0);
+  it('le formulaire offre le PDF parmi les champs vidables, et chacun porte un libellé FR (jamais sa clé technique)', () => {
+    const champPdf = CHAMPS.find((c) => c.label === REGIME.meta?.pdf?.label);
+    expect(champPdf?.nullable).toBe(true);
     for (const cle of VIDABLES) {
       const champ = CHAMPS.find((c) => c.key === cle)!;
       expect(champ.label, `${cle} n’a pas de libellé FR`).not.toBe(cle);

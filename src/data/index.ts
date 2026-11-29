@@ -32,7 +32,6 @@ import {
   CATEGORIE_CODEX_DU_FICHIER,
   DATASET_DE_LA_CATEGORIE,
   DATASET_DE_L_ESPACE,
-  type CleDeDataset,
   type DatasetDeCategorie,
 } from './schemas/_cles-de-dataset.generated';
 import { RACINES_VIVANTES } from './_racines-vivantes.generated';
@@ -98,7 +97,6 @@ import {
 import {
   choixDeLaFeuilleDId as choixDeLaFeuilleDIdSousCatalogue,
   choixDeLaSpec as choixDeLaSpecSousCatalogue,
-  datasetDeLEspaceDuType as datasetDeLEspaceDuTypeSousCatalogue,
 } from './schemas/catalogue/choix';
 import { poolDeSpecs } from './schemas/catalogue/ids';
 import { porteLeMarqueur } from './schemas/catalogue/marqueurs';
@@ -1913,10 +1911,6 @@ function entreeDeRacine(fichier: string, id: string): Readonly<Record<string, un
   if (!Object.prototype.hasOwnProperty.call(DATASET_DE_L_ESPACE, fichier)) throw new Error(`entreeDeRacine : « ${fichier} » ne porte aucun dataset de racine.`);
   const d = DATASET_DE_L_ESPACE[fichier];
   return indexParId(d.cle, collectionDeRacine(d))(id) as Readonly<Record<string, unknown>> | undefined;
-}
-/** Le dataset de l'espace de `type`, s'il en porte un. */
-export function datasetDeLEspaceDuType(type: TypeEntite): CleDeDataset | undefined {
-  return datasetDeLEspaceDuTypeSousCatalogue(type);
 }
 /** Les choix d'une feuille d'id sous le catalogue du processus. */
 export function choixDeLaFeuilleDId(feuille: Pick<FeuilleDId, 'type' | 'sousListe'>): { id: string; label: string }[] {

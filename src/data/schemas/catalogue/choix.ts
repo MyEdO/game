@@ -18,7 +18,7 @@ function collectionDuType(type: TypeEntite): DatasetDeCategorie | undefined {
 }
 
 /** Le dataset de l'espace de `type`, s'il en porte un. */
-export function datasetDeLEspaceDuType(type: TypeEntite): CleDeDataset | undefined {
+function datasetDeLEspaceDuType(type: TypeEntite): CleDeDataset | undefined {
   return collectionDuType(type)?.cle;
 }
 
