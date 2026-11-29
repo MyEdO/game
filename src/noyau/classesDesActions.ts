@@ -11,7 +11,7 @@
  * (`netOwnership.ROUTES`) et que tout autre siège se voit refuser avant tout effet (`refusDeLIntention`, #5287) ; `monde`
  * = la décision de groupe qui n'appartient à aucun combattant, que joue le siège du monde (`worldSeat`), hôte ou invité,
  * et que tout autre siège se voit refuser avant tout effet (`refusDeLIntention`, #4813) ; `hôte` = l'administration de la
- * partie (attribution des sièges) ; `local` = état d'écran du client, jamais un intent. La
+ * partie (attribution des sièges, contenu du projet) ; `local` = état d'écran du client, jamais un intent. La
  * machinerie (`MachinerieDuNoyau`) n'est pas un verbe et n'a pas de classe (#3370).
  */
 import type { ActionsDuNoyau } from './actionsDuNoyau';
