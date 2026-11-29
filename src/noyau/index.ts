@@ -50,7 +50,6 @@ export { dailyWaterLitres } from '../engine/seaWeather';
 export { isEngagedWith } from '../engine/engagement';
 export { makeRNG, type RNG } from '../engine/dice';
 export { isConditionLocked, isOutOfAction, raisonVerrouEtat, refusDeDetermination } from '../engine/conditions';
-export { CAREER_SKILLS_ADVANCED, careerCompletionAdvances } from '../engine/advancement';
 export { modeleDe } from '../engine/modeleDeProgression';
 export { casesDuNiveau } from '../engine/casesDeCarriere';
 export { spellCost, talentOuvre } from '../engine/grimoire';
@@ -532,7 +531,6 @@ export {
   refusDeLancer,
   refusDeRenvoyer,
   simulerAchatsDeProgression,
-  type GesteDAchatDeProgression,
 } from './partyFlow';
 export { buildHero, especesOffertes, type CreatorDraft } from './creation/brouillon';
 export {
