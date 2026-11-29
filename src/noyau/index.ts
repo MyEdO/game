@@ -76,7 +76,6 @@ export { consommableDe, isConsumable } from '../engine/consumables';
 export { effectiveWeaponDamage } from '../engine/weaponDamage';
 export { ZONES_D_ARMURE } from '../engine/classementDeTrait';
 export { armourCastDRPenalty } from '../engine/magic';
-export { adresseDeCreation } from '../engine/adresseDeCreation';
 export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { corruptionThreshold } from '../engine/corruption';
 export { cappedHealAmount, HEAL_SKILL, type HealMode } from '../engine/healing';
@@ -156,7 +155,7 @@ export {
   type ParcoursDeCarriere,
 } from '../engine/pnjDeCarriere';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
-export { availableChars, candidatsDuSlot, designationsFor, parseRefKey, prisParLesAutres, refKey, skillSlots, slotCovers } from '../engine/careerSlots';
+export { availableChars, candidatsDuSlot, designationsFor, parseRefKey, prisParLesAutres, refKey, skillSlots } from '../engine/careerSlots';
 export {
   dotationsDuPnj,
   emplacementsDeDotation,
@@ -502,7 +501,7 @@ export {
   type IntentionDEngagement,
 } from './creation/engagement';
 export { gesteDAchatDuSort, partieEnCours, refusDeLancer, refusDeRenvoyer } from './partyFlow';
-export { buildHero, carrieresOffertes, especesOffertes, type CreatorDraft } from './creation/brouillon';
+export { buildHero, especesOffertes, type CreatorDraft } from './creation/brouillon';
 export {
   apresLeGeste,
   brouillonDeLaPartie,

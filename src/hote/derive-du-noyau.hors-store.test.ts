@@ -20,7 +20,7 @@ import { estFichierVitest, estKitDeTest } from '../../scripts/guards/lib/fichier
 import { COUCHES, HOTES_DU_NOYAU, dossierDe, ligneDeProjet } from '../../scripts/guards/lib/couches.mjs';
 import { calculsDeRegle, estMiseEnPage } from '../../scripts/guards/lib/gdscriptSansRegle.mjs';
 import { lexemesGdscript } from '../../scripts/guards/lib/gdscript.mjs';
-import { analyserCorpus, typescript } from '../../scripts/guards/lib/dialecte.mjs';
+import { analyserCorpus, typescript, type FichierSource } from '../../scripts/guards/lib/dialecte.mjs';
 import { GENERATORS, estCiblePure } from '../../scripts/docs/build-all.mjs';
 import { VERBES } from './verbes.generated';
 import { CLES_DE_FENETRE, nomsDesGestesDuBrouillon } from '../noyau/index';
@@ -82,7 +82,7 @@ const CLES: ReadonlySet<string> = new Set(CLES_DE_FENETRE);
 const nommes = (ids: readonly IdDeChaine[]): { mot: string; ligne: number }[] =>
   ids.filter((i) => VERBES_DE_LA_PARTIE.has(i.mot) || (i.fenetre && CLES.has(i.mot))).map(({ mot, ligne }) => ({ mot, ligne }));
 
-function gestesDuBrouillonNommes(fichiers: { rel: string; text: string }[]): string[] {
+function gestesDuBrouillonNommes(fichiers: readonly FichierSource[]): string[] {
   const ts = typescript();
   const noms = new Set<string>(nomsDesGestesDuBrouillon);
   const sansEnveloppe = (expression: Expression) => {
