@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { entreeDe, ouvertParSaRegle, regle } from './catalogue';
+import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, regle, type CleDeListe } from './catalogue';
+import { DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
 import { catalogueDeTest, type LivreDeTest } from './catalogueDeTest.testkit';
 import { idDeFixture } from '../../idDeFixture.testkit';
 
@@ -32,8 +33,13 @@ describe('entreeDe — lecture par id dans le catalogue passé', () => {
     expect(entreeDe('reglesOptionnelles', undefined, cat)).toBeUndefined();
   });
 
-  it('un document absent se lit comme une collection vide', () => {
-    expect(entreeDe('trappings', 'quelconque', catalogueDeTest({}))).toBeUndefined();
+  it('un catalogue sans document rend une collection vide à chaque clé', () => {
+    const vide = catalogueDeTest({});
+    // Chaque rangée de l'espace nomme une collection-liste : c'est la table que lit `collectionDuCatalogue`.
+    const cles = Object.values(DATASET_DE_L_ESPACE).map((d) => d.cle as CleDeListe);
+    expect(cles.length, 'les clés de dataset du catalogue').toBeGreaterThan(0);
+    expect(cles.filter((cle) => collectionDuCatalogue(cle, vide).length > 0)).toEqual([]);
+    expect(entreeDe('trappings', 'quelconque', vide)).toBeUndefined();
   });
 });
 
