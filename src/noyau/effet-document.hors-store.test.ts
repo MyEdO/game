@@ -83,7 +83,7 @@ describe('Effect `document` — chaque document se lit avant la suite', () => {
     expect(get().flags['reste-du-lot']).toBe(true);
   });
 
-  it('chez un invité hors du siège du monde, fermer ne rejoue rien : le siège du monde tient le Flow', () => {
+  it('hors du siège du monde, fermer le document est refusé et ne rejoue rien', () => {
     runFlow(get, banc.setState, { kind: 'sequence', etapes: [remettre('doc-heritage'), { kind: 'effet', effet: { type: 'setFlag', flag: 'suite' } }] });
     banc.setState({ net: { ...get().net, mode: 'invite', mySeat: 1 } });
     get().fenetreFermer('document');

@@ -400,7 +400,7 @@ const defaiteDuCombat = (s: ArbiterState): boolean => s.mode === 'battle' && s.b
 
 export const SURFACES_HORS_PENDING = [
   // L'échoppe se valide par la répartition des achats entre les héros.
-  { key: 'marchand', tientLaMain: (s) => !!s.merchant, validation: 'monde', sortie: 'monde' },
+  { key: 'marchand', tientLaMain: (s) => !!s.merchant, owner: () => WORLD_STEP_OWNER, validation: 'monde', sortie: 'monde' },
   { key: 'jeuxDeTaverne', tientLaMain: (s) => !!s.tavernGames, sortie: 'monde' },
   { key: 'document', tientLaMain: (s) => !!s.document, sortie: 'monde' },
   // Montées en EXPLORATION seulement (`ui/CampaignView`) : hors de ce mode, le slot n'a pas d'écran.

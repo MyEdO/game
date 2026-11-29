@@ -150,6 +150,13 @@ describe('#4813 — les gestes de fenêtre déclarés au monde', () => {
     }
   });
 
+  it('le panier de l’échoppe : composé au seul siège MJ, comme son paiement', () => {
+    const s = { ...enSession(etatAttable(), { mode: 'hote', mySeat: 0, gmSeat: 1 }), merchant: { entityId: 'pnj', stock: [{ id: 'corde', qty: 3 }], cart: [] } } as unknown as EtatDeJeu;
+    for (const [axe, valeur] of [['ajouterAuPanier', 'corde'], ['viderLePanier', true], ['payer', true]] as const) {
+      expect([0, 1, 2].filter((x) => intentAllowedFor(s as never, x, 'fenetreChoisir', ['marchand', axe, valeur])), axe).toEqual([1]);
+    }
+  });
+
   it('la sortie de la carte du monde et la validation de l’interlude : au seul siège MJ', () => {
     const s = { ...enSession(etatAttable(), { mode: 'hote', mySeat: 0, gmSeat: 1 }), mode: 'exploration', worldMapOpen: true, interlude: { heroes: [] } } as unknown as EtatDeJeu;
     expect([0, 1, 2].filter((x) => intentAllowedFor(s as never, x, 'fenetreFermer', ['carteDuMonde']))).toEqual([1]);

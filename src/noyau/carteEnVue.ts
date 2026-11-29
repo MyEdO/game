@@ -45,8 +45,9 @@ export interface RouteDuPlan { route: string; de: string; vers: string; depuisIc
  *  chaque route qui en relie deux. */
 export interface PlanDeLaCarte { lieux: LieuDuPlan[]; routes: RouteDuPlan[] }
 
-/** La carte ouverte : son plan, et la reprise d'un voyage interrompu. */
-export interface CarteEnVue { plan: PlanDeLaCarte; reprendre: GesteDuNoyau | null }
+/** La carte ouverte : son plan, et la reprise d'un voyage interrompu, refusée au siège qui ne tient pas la décision de
+ *  groupe (`refus`, `refusDeDecisionDeGroupe`). */
+export interface CarteEnVue { plan: PlanDeLaCarte; reprendre: { geste: GesteDuNoyau; refus: string | null } | null }
 
 /** Les modes qu'un trajet offre : les siens, et en selle quand il se fait à pied et que tout le groupe est monté
  *  (EDOC 07 l.140). */
@@ -95,5 +96,5 @@ export function planDepuis(s: Jeu, map: WorldMap, ici: MapPlace, trajets: Trajet
 export function carteEnVue(s: Jeu): CarteEnVue | null {
   const ici = fenetreDuJeu(s)?.cle === 'carteDuMonde' ? lieuDuGroupe(s) : undefined;
   if (!s.worldMap || !ici) return null;
-  return { plan: planDepuis(s, s.worldMap, ici, trajetsDepuis(s, s.worldMap, ici)), reprendre: s.travelPlan?.interrupted ? { verbe: 'reprendreLeVoyage', args: [] } : null };
+  return { plan: planDepuis(s, s.worldMap, ici, trajetsDepuis(s, s.worldMap, ici)), reprendre: s.travelPlan?.interrupted ? { geste: { verbe: 'reprendreLeVoyage', args: [] }, refus: refusDeDecisionDeGroupe(s) } : null };
 }

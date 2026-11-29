@@ -120,4 +120,4 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   `fenetreFermer('finDeChapitre')` sur « Plus tard » (ajourne, rien n'est appliqué : `:118`).
 - À valider : un seul écran quand le jeu en fait deux volets (`chap.poursuivre`) ; les Ambitions écrites absentes des
   colonnes, lisibles sur `fin-de-seance` ; le champ de l'Ambition suivante (`ecrireLHistorique`) n'y est pas ;
-  « +140 PX » d'exemple ; l'état de l'invité (« Masquer », `chap.refusHote`) non dessiné.
+  « +140 PX » d'exemple ; l'état de l'invité (« Masquer », `groupe.refus.siege`) non dessiné.

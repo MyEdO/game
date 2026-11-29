@@ -519,7 +519,7 @@ function trajetsDeLaCarte(p: Projection): Element[] {
   if (!c) return [];
   return [
     planDeLaCarte('carte/plan', c.plan, (l) => l.trajets.map(departDuTrajet)),
-    ...(c.reprendre ? [boutonDeGeste('carte/reprendre', t('ecran.carte.reprendre'), c.reprendre, null)] : []),
+    ...(c.reprendre ? [boutonDeGeste('carte/reprendre', t('ecran.carte.reprendre'), c.reprendre.geste, c.reprendre.refus)] : []),
   ];
 }
 

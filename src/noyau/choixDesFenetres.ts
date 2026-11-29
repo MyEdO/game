@@ -248,7 +248,7 @@ export const CHOIX_DES_FENETRES = {
   dialogue: { reponse: clot },
   designationHeros: { heros: clot },
   activitesEnMer: { activite: duHeros, investir: duHeros, cacher: duHeros },
-  // Le panier, la vente et le troc se composent au siège du propriétaire de l'échoppe (l'hôte), et dans l'état d'un
+  // Le panier, la vente et le troc se composent au siège du propriétaire de l'échoppe (le siège du monde), et dans l'état d'un
   // invité (#3059) ; ce qui touche la bourse, le stock ou les possessions est au siège du monde.
   marchand: {
     ajouterAuPanier: reprenable, oterDuPanier: reprenable, retirerDuPanier: reprenable, viderLePanier: reprenable,
