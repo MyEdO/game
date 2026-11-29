@@ -42,7 +42,8 @@ import { verdictApprentissage } from '../engine/grimoire';
 import { isMagicMissile } from '../engine/magic';
 import { applyFall } from '../engine/movement';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { sceneNpc } from './monde/sceneNpc';
+import { acteurOuPnjDeScene, sceneNpc } from './monde/sceneNpc';
+import { refusDesSortsChoisis } from '../engine/sortsDuPnj';
 import { dialoguesDeLaScene } from './monde/scene';
 import {
   bestForTests,
@@ -158,6 +159,7 @@ import {
   idDeLaDernierePoussee,
   etapesDeLaFenetre,
   annoterEtapeDeLaFenetre,
+  libererLePnjHeberge,
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
 import { choiceStep, rollStep, hostStep, idDansLaSequence, monoStep, openBand, openChoice, openSequence, pousseSi, pushDie } from './rollSeam';
@@ -1694,9 +1696,10 @@ export const rencontreDeLaScene = (s: Pick<Jeu, 'scene'>, encounterId: string) =
 export const refusDeLancerLeCombat = (s: Pick<Jeu, 'scene'>, encounterId: string): string | null =>
   (rencontreDeLaScene(s, encounterId) ? null : t('combat.refus.rencontreInconnue', { id: encounterId }));
 
-/** Le lanceur, le sort et la cible de l'effet `castSpell`, ou la raison qui l'empêche. PUR. */
+/** Le lanceur — un acteur en jeu ou le PNJ de scène hors rencontre (`acteurOuPnjDeScene`) —, le sort et la cible de
+ *  l'effet `castSpell`, ou la raison qui l'empêche. PUR. */
 function lancerDeLEffet(s: Jeu, e: Extract<Effect, { type: 'castSpell' }>): { caster: Combatant; spell: SpellData; target: Combatant } | { refus: string } {
-  const caster = actorIn(s, e.casterId);
+  const caster = acteurOuPnjDeScene(s, e.casterId);
   if (!caster) return { refus: t('eff.lanceurAbsent', { id: e.casterId }) };
   const spell = findSpellById(e.sort.id);
   if (!spell) return { refus: t('eff.sortAbsent', { id: e.sort.id }) };
@@ -2681,17 +2684,28 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const lancer = lancerDeLEffet(get(), e);
       if ('refus' in lancer) return void env.get().ecrireAuJournal(ligneDeTexte(lancer.refus));
       const { caster, spell, target } = lancer;
-      if (e.mode === 'forcerLaReussite') {
+      const forcer = e.mode === 'forcerLaReussite';
+      const missile = forcer ? null : refusDuMissileHorsCombat(get(), spell);
+      if (missile) return void refuserGeste(get, set, missile);
+      // Le PNJ de scène incante hébergé (`pnjHeberge`) : ses écritures et ses étapes le trouvent parmi les acteurs en jeu.
+      if (!actorIn(get(), caster.id)) set({ pnjHeberge: { combattant: caster } });
+      if (forcer) {
         // Exécuteur déclaré par `combatFlow` (table `lancerLeSortGaranti`). #98
         for (const line of tablesPosees().lancerLeSortGaranti(get, set, caster, target, spell.id)) env.get().ecrireAuJournal(line);
         env.get().ecrireAuJournal(ligneDeTexte(t('eff.rituelGaranti', { name: nomDe(caster), sort: spell.label })));
-        return;
-      }
-      const missile = refusDuMissileHorsCombat(get(), spell);
-      if (missile) return void refuserGeste(get, set, missile);
-      tablesPosees().lancerLeSort(get, set, caster, target, spell.id);
+      } else tablesPosees().lancerLeSort(get, set, caster, target, spell.id);
+      libererLePnjHeberge(get, set);
     },
-    refs: (e) => (e.casterId ? [] : [{ level: 'error', message: 'Effet Incanter : lanceur manquant' }]),
+    // Un PNJ de la scène incante de sa fiche, dans les listes de sorts qu'elle ouvre (`refusDesSortsChoisis`) ; son Talent
+    // se juge à l'incantation (`refusDuLancer`).
+    refs: (e, ctx) => {
+      if (!e.casterId) return [{ level: 'error', message: 'Effet Incanter : lanceur manquant' }];
+      if (!ctx.entityIds.has(e.casterId)) return [];
+      const npc = ctx.npcSheet(e.casterId);
+      if (!npc) return [{ level: 'error', message: `Incanter → le PNJ « ${e.casterId} » n'a aucune fiche (ni réf de bestiaire, ni profil, ni preset)` }];
+      const refus = refusDesSortsChoisis(npc, [e.sort.id]);
+      return refus ? [{ level: 'error', message: `Incanter → le PNJ « ${e.casterId} » : ${refus}` }] : [];
+    },
   },
 
   // ── Tests ──────────────────────────────────────────────────────────────

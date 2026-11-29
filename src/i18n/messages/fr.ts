@@ -3127,6 +3127,7 @@ export const fr = {
   'store.shipTack': '{ship} vire de bord — nouveau cap : {dir}.',
   'store.avancerLeNavire': '{ship} avance de {n} case{s} (cap {dir}).',
   'store.saveInBattle': 'Impossible de sauvegarder en plein combat.',
+  'store.saveIncantation': 'Impossible de sauvegarder pendant l’incantation d’un personnage de la scène.',
   'store.saveInvite': 'Seul l’hôte de la partie sauvegarde.',
   'store.saveOk': 'Partie sauvegardée (emplacement {slot}).',
   'store.saveKo': 'Sauvegarde impossible (stockage indisponible ou plein).',

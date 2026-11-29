@@ -19,6 +19,12 @@
     "ticket": "#375"
   },
   {
+    "id": "4e/religion#larmes-de-shallya-priere-ininterrompue",
+    "type": "raw.manifest",
+    "label": "Larmes de Shallya — Prière ininterrompue",
+    "bloque": "LDB 43 l.97 : la Prière de 10 − BSoc Rounds et son interruption, qui annule le bénéfice, n'ont aucun mécanisme — aucun temps d'incantation au catalogue des sorts (`duration` est la Durée de l'effet)."
+  },
+  {
     "id": "4e/bestiaire#catalogue-du-bestiaire",
     "type": "raw.manifest",
     "label": "Catalogue du bestiaire",

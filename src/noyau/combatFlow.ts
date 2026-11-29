@@ -343,7 +343,16 @@ import { beginShipwreck } from './shipwreck';
 import { isInanimate, isStructure, structureAimCell, ramVsNonDoor } from '../engine/structures';
 import { rollStructureCritical, structureCollapseLog, tableDesCritiquesDeStructure, type StructureCriticalResolved } from '../engine/structureCritical';
 import { structureCriticalsDie } from '../data/structureCriticals';
-import { actorIn, auContactDeLaSerie, choisitSaMontureHorsCombat, ecrireActeur, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
+import {
+  acteursEnJeu,
+  actorIn,
+  auContactDeLaSerie,
+  choisitSaMontureHorsCombat,
+  ecrireActeur,
+  inBattleId,
+  porteurParId,
+  possessionEnJeu,
+} from './monde/combatants';
 import { ecrireLesBlessuresDeLaBete } from '../engine/possession';
 import { checkPartyWiped } from './partyWipe';
 import { choixDeCiblesDuSort, filtreDeCiblesDuSort } from './reglagesDIncantation';
@@ -6218,17 +6227,18 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
  *  Surincantation/pose de zone → Critique → effets). `pendingCast` reste le porteur de données ; ses
  *  résolveurs (`jetValider('incantation')`/`jetAnnuler('incantation')`/`castCommitZone`/`jetValider('opposition')`/`jetValider('contreSort')`)
  *  ferment LES DEUX au point terminal. La cascade reste OUVERTE pour TOUTE la situation. Lanceur
- *  ENNEMI → `groupOwner:true` (l'arbitre `cascade` met l'owner à '*' : moment partagé + Contre-sort
- *  multi en coop) ; HÉROS → owner dérivé de `actorId` (le lanceur). Hôte aussi l'incantation HORS
- *  COMBAT (couture D) : la fenêtre lit `battle?.combatants ?? party`, l'owner = le héros lanceur,
- *  et les résolveurs de cast ferment le pending directement (jamais la sortie du bilan → pas de reprise IA).
+ *  ENNEMI en combat → `groupOwner:true` (l'arbitre `cascade` met l'owner à '*' : moment partagé + Contre-sort
+ *  multi en coop, `routeCounterspell`) ; sinon owner dérivé de `actorId` (le lanceur). Hôte aussi l'incantation HORS
+ *  COMBAT (couture D) : la fenêtre lit les acteurs en jeu (`actorIn`), l'owner = le lanceur — héros, ou PNJ de scène
+ *  hébergé (`pnjHeberge`) qu'aucun humain ne tient, dont l'étape se joue d'office (`jouerLHoteDOffice`) —, et les
+ *  résolveurs de cast ferment le pending directement (jamais la sortie du bilan → pas de reprise IA).
  *
  *  RENVOIE si la fenêtre s'est ouverte : le mint refuse l'étape sans `pendingCast`, et l'appelant reste
  *  maître de la dégradation (il vient de poser le pending, il sait quoi en faire). */
 export function openCastCascade(get: Get, set: SetFn, caster: Combatant): boolean {
   const step = hostStep(get, {
     id: idDansLaSequence(get, `incantation-${caster.id}`, 'combat'), kind: 'incantation', jet: 'incantation', actorId: caster.id,
-    ...(caster.kind === 'ennemi' ? { groupOwner: true } : {}),
+    ...(caster.kind === 'ennemi' && get().battle ? { groupOwner: true } : {}),
   });
   if (!step) return false;
   openSequence(get, set, { title: tr('step.incantation'), icon: 'action/incanter', purpose: 'combat', steps: [step] });
@@ -6543,7 +6553,7 @@ export function overcastReset(pc: Pick<PendingCast, 'zone'>, mpt: number): Parti
 export function surincantationDuMoteur(
   s: Jeu, pc: PendingCast, caster: Combatant, spell: SpellData, res: CastResult, critChoice: CritChoice | undefined,
 ): ReturnType<typeof aiOvercastPlan> {
-  return aiDriven(s, caster) ? aiOvercastPlan(s.scene, caster, pc, spell, res, s.battle?.combatants ?? s.party, spellSightOf(() => s), critChoice) : {};
+  return aiDriven(s, caster) ? aiOvercastPlan(s.scene, caster, pc, spell, res, acteursEnJeu(s), spellSightOf(() => s), critChoice) : {};
 }
 
 /** Surincantation d'un lanceur conduit par le moteur, pour toute source : le budget (`castOvercastBudget`) se
@@ -6558,7 +6568,7 @@ export function aiOvercastPlan(
   pc: Pick<PendingCast, 'targetId' | 'zone' | 'missile'>,
   spell: SpellData,
   res: CastResult,
-  pool: Combatant[],
+  pool: readonly Combatant[],
   sight?: SpellSight,
   critChoice?: CritChoice,
 ): { overcast?: { range: number; zone: number; duration: number; targets: number; damage: number }; extraTargetIds?: string[] } {
@@ -6592,7 +6602,7 @@ export function aiOvercastPlan(
  *  combat, un sort bénéfique un allié non mort ni évacué. LDB 47 l.28-31 ; LDB 18 l.42-46 */
 export function overcastTargetCandidates(
   scene: Scene | null,
-  pool: Combatant[],
+  pool: readonly Combatant[],
   caster: Combatant,
   targetId: string,
   spell: SpellData,

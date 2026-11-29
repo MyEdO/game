@@ -310,7 +310,7 @@ import { navalTestTypeDR, hullNavalTraits } from '../engine/navalTraits';
 import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
 import { seaMagicContext, touchActors } from './combatOrParty';
-import { actorIn, inBattleId, porteurParId } from './monde/combatants';
+import { acteursEnJeu, actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { refusDImmunite } from './determinationDuJet';
 import { porteurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
@@ -2306,7 +2306,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       ? { ...pc.zone, radius: zoneRadiusTilesAt(pc.zone.r0m ?? 0, next.zone, sceneMetresPerTile(get().scene)) }
       : pc.zone;
     // Cible RÉDUITE : on élague les désignations au-delà de la nouvelle capacité (alloc ⊥ désignation).
-    const caster = (get().battle?.combatants ?? get().party).find((c) => c.id === pc.casterId);
+    const caster = actorIn(get(), pc.casterId);
     const cap = caster ? extraTargetCapacity(source, next.targets, spellTargetCount(spell, caster)) : 0;
     const extraTargetIds = (pc.extraTargetIds ?? []).length > cap ? (pc.extraTargetIds ?? []).slice(0, cap) : pc.extraTargetIds;
     // Le choix de jets sur le Tableau (EDOC 13 l.276) reste borné aux pas Durée alloués : si l'axe
@@ -2493,8 +2493,8 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       ciblesSupplementaires: (ids) => {
         const pc = get().pendingCast;
         if (!pc || !pc.result?.cast) return;
-        const pool = get().battle?.combatants ?? get().party;
-        const caster = pool.find((c) => c.id === pc.casterId);
+        const pool = acteursEnJeu(get());
+        const caster = actorIn(get(), pc.casterId);
         const spell = findSpellById(pc.spellId);
         if (!caster || !spell) return;
         const eligibles = new Set(overcastTargetCandidates(get().scene, pool, caster, pc.targetId, spell, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get)).map((c) => c.id));

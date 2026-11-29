@@ -1566,12 +1566,25 @@ export function resumeSuspendedCascade(get: Get, set: Set): boolean {
 }
 
 /** LA REPRISE PARTAGÉE de la pile (#942 L1, #4006) : hors combat et slot libre, la tête de `suspendedCascades`
- *  revient (`resumeSuspendedCascade`). Une séquence parquée par `lancerLeCombat` reste au teardown du combat
- *  (`sortiesDIssueDeCombat`). Lue par la clôture de cascade (`dispatchCascadeDone`), par la sortie d'hôte
- *  (`sortirDeLHote`) et par le pilote immédiat qui vient de parquer sa séquence sous ce qu'un applier a ouvert
- *  (`piloteImmediat`). */
+ *  revient (`resumeSuspendedCascade`), puis le PNJ hébergé que plus rien ne porte sort (`libererLePnjHeberge`). Une
+ *  séquence parquée par `lancerLeCombat` reste au teardown du combat (`sortiesDIssueDeCombat`). Lue par la clôture de
+ *  cascade (`dispatchCascadeDone`), par la sortie d'hôte (`sortirDeLHote`) et par le pilote immédiat qui vient de
+ *  parquer sa séquence sous ce qu'un applier a ouvert (`piloteImmediat`). */
 export function reprendreLaPile(get: Get, set: Set): void {
-  if (!enSortieDHote.has(get) && !get().battle && !get().pendingCascade) resumeSuspendedCascade(get, set);
+  if (enSortieDHote.has(get)) return;
+  if (!get().battle && !get().pendingCascade) resumeSuspendedCascade(get, set);
+  libererLePnjHeberge(get, set);
+}
+
+/** LA SORTIE UNIQUE du PNJ hébergé (`pnjHeberge`) : il quitte les acteurs en jeu quand plus rien ne le porte — ni
+ *  l'incantation (`pendingCast`), ni une étape de la séquence au slot ou en pile (`porteursDeLEtape`), Colère des dieux
+ *  et Test qui la suit compris. #5166 */
+export function libererLePnjHeberge(get: Get, set: Set): void {
+  const s = get();
+  const id = s.pnjHeberge?.combattant.id;
+  if (id === undefined || s.pendingCast?.casterId === id) return;
+  if ([s.pendingCascade, ...s.suspendedCascades].some((c) => c?.participants.some((st) => porteursDeLEtape(st).includes(id)))) return;
+  set({ pnjHeberge: null });
 }
 
 /** La séquence du slot est celle d'un pilote À CONTEXTE, hors combat (#4075) : la condition sous laquelle

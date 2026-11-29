@@ -1,9 +1,10 @@
 /**
  * Effet d'auteur `castSpell` (#98) : lancer scripté depuis un dialogue/trigger. EN COMBAT, route par
  * le flux d'incantation STANDARD (`castSpell`, combatFlow) — même chemin que l'IA. HORS COMBAT, un
- * héros du groupe route par `incanterLeSort` (couture D, jet réel) ; un PNJ hors combat (pas de
- * Combatant) est refusé — pas de pseudo-combat inventé. `mode:'forcerLaReussite'` (arbitrage d'auteur)
- * joue le Flow du sort à DR = NI, sans jet, en combat comme hors combat.
+ * héros du groupe route par `incanterLeSort` (couture D, jet réel) ; un personnage de la scène à fiche
+ * incante hébergé, sans bataille ouverte (`pnj-de-scene-prie.hors-store.test.ts`, #5166) ; un id qui ne
+ * désigne ni l'un ni l'autre est refusé. `mode:'forcerLaReussite'` (arbitrage d'auteur) joue le Flow du
+ * sort à DR = NI, sans jet, en combat comme hors combat.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -87,11 +88,12 @@ describe('Effet castSpell (#98)', () => {
       expect(pc!.targetId).toBe(wiz.id); // pas de cible fournie → le lanceur (soi)
     });
 
-    it('un PNJ (pas un héros du groupe, pas en combat) est refusé — pas de pseudo-combat inventé', () => {
+    it('un id qui ne désigne ni un acteur ni un personnage de la scène est refusé, sans bataille ouverte', () => {
       const wiz = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', careerTalent: { id: 'magie-mineure' }, seed: 707 });
       banc.setState({ party: [wiz], battle: null, pendingCast: null, journal: [] });
       applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: 'pnj-rituel', sort: { id: 'chute' } }]);
       expect(banc.getState().pendingCast).toBeNull();
+      expect(banc.getState().battle).toBeNull();
       expect(banc.getState().journal.some((l) => /introuvable/i.test(l.texte))).toBe(true);
     });
 

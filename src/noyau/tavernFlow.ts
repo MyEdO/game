@@ -117,7 +117,7 @@ import type { RNG } from '../engine/dice';
 import { actorIn } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
-import { pnjAuProfil, sceneNpc } from './monde/sceneNpc';
+import { acteurOuPnjDeScene, pnjAuProfil, sceneNpc } from './monde/sceneNpc';
 import type { TrappingResolver } from '../engine/items';
 import { objetDuNarratif, presetDuNarratif, type ResolveurDePreset } from './monde/resolveursDuNarratif';
 import type { Scene } from './monde/scene';
@@ -189,8 +189,7 @@ export function tavernGameValue(hero: Combatant, game: TavernGame): number {
  *  SOURCE UNIQUE — sans elle, un site lirait `party` seul et le PNJ à fiche redeviendrait anonyme. */
 function tavernActor(get: Get<Jeu>, id: string | undefined): Combatant | undefined {
   if (!id) return undefined;
-  const s = get();
-  return actorIn(s, id) ?? sceneNpc(s.scene, id, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif));
+  return acteurOuPnjDeScene(get(), id);
 }
 
 /**

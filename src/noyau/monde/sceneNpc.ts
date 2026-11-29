@@ -12,11 +12,11 @@ import { idDuCorps, type Scene, type SceneEntity } from './scene';
 import { spawnEnemy } from './spawn';
 import type { PorteurDeFiche } from '../../engine/statblock';
 import { parcoursDe } from '../../engine/pnjDeCarriere';
-import { nomDePreset, presetDuNarratif, resolvePresetCreature, type ResolveurDePreset } from './resolveursDuNarratif';
+import { nomDePreset, objetDuNarratif, presetDuNarratif, resolvePresetCreature, type ResolveurDePreset } from './resolveursDuNarratif';
 import type { NomDIndividu } from '../../engine/psych/ciblage';
 import type { SansMarqueNonAffichable } from '../../i18n/playerText';
 import type { Jeu } from '../etat';
-import { inBattleId } from './combatants';
+import { actorIn, inBattleId, rencontreEngagee } from './combatants';
 import { typeNonNomme } from '../../data/schemas/defs-scenes/scene';
 import { findCreatureById, findFicheDeVehicule, findSiegeEngineById, findSpeciesById, isNamed, profilsStandard, sexeDuPorteur } from '../../data';
 import { raceKeySchema, type RaceKey, type Sexe } from '../../data/schemas/grammaire/valeurs';
@@ -142,17 +142,24 @@ export function pnjAuPreset(presetId: string, id: string, presetDe: ResolveurDeP
  * LE PNJ DE SCÈNE derrière un id, hors combat — sa fiche, la MÊME que `ficheDEntite`. `undefined` quand l'id ne désigne aucun `personnage`, ou un personnage sans fiche : chaque
  * lecteur le DIT (refus nommé de l'infirmerie, faute de `validateScene`).
  *
- * DETTE DITE (#1279 S4-c, décision d'architecture commissionnée à part) : cette dérivation est
- * ÉPHÉMÈRE. Il n'existe aucun registre de Combatants persistants hors combat (`actorIn` =
- * `battle.combatants ?? party`, `noyau/monde/combatants.ts`), donc ce que la partie ÉCRIRAIT sur cette
- * fiche — un État d'attrition (`SequenceRoundOps.attrition`, appliqué par `sequenceRoundOps` sur des
- * porteurs résolus par `actorIn`), un mouvement de bourse (`creditBourse`/`debitBourse` écrivent
- * dans `party`) — ne s'y déposerait pas. Le lot S4-b est donc en LECTURE SEULE : le PNJ joue de sa
- * fiche, il n'en subit rien. Aucune simulation ne comble ce trou.
+ * Fiche ÉPHÉMÈRE, dérivée à chaque lecture : ce que la partie écrit sur elle se perd à la fin du geste qui l'a
+ * jouée — État d'attrition (`sequenceRoundOps`), bourse (`creditBourse`/`debitBourse`), et, sur le PNJ hébergé le
+ * temps de son incantation (`EtatDeJeu.pnjHeberge`), Péché, Colère des dieux, États, `prieresDeRencontre` et
+ * `focus`. #2333
  */
 export function sceneNpc(scene: Scene | null | undefined, id: string, presetDe: ResolveurDePreset, resolveTrapping?: TrappingResolver): Combatant | undefined {
   const ent = scene?.entities.find((e) => e.id === id);
   return ent && ficheDuPersonnage(ent, presetDe, resolveTrapping);
+}
+
+/** Le PNJ de scène `id` hors rencontre (`rencontreEngagee`), à la fiche lue au narratif de la campagne (`sceneNpc`). */
+export function pnjDeSceneHorsRencontre(s: Pick<Jeu, 'scene' | 'campaignNarratif' | 'battle' | 'serieSubie'>, id: string): Combatant | undefined {
+  return rencontreEngagee(s) ? undefined : sceneNpc(s.scene, id, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif));
+}
+
+/** L'acteur `id` de la partie (`actorIn`), sinon le PNJ de scène hors rencontre (`pnjDeSceneHorsRencontre`). */
+export function acteurOuPnjDeScene(s: Jeu, id: string): Combatant | undefined {
+  return actorIn(s, id) ?? pnjDeSceneHorsRencontre(s, id);
 }
 
 /** Les fiches des personnages de la scène qui veillent les malades (`SceneEntity.veilleLesMalades`) ; un veilleur sans

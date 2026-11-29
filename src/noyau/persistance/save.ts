@@ -256,19 +256,21 @@ function reprendreUnRetourDEquipageAncien(data: DonneesDeSave, avant: CampaignVe
 export const estUnPointDeReprise = (e: Evenement): boolean => e.type === 'emis' && e.evt === EVT.ARRIVEE_EN_SCENE && !e.payload.neuve;
 
 /** Pourquoi une save ne s'écrit pas : en combat ou pendant une série d'attaques subies (`serieSubie`) — l'état
- *  tactique suspendu n'est pas un point de reprise sûr —, ou demandée par un autre siège que celui de l'hôte (0,
- *  `NetState`), chez qui la save vit. */
-export type RefusDeSauvegarde = 'combat' | 'invite';
+ *  tactique suspendu n'est pas un point de reprise sûr —, pendant l'incantation d'un PNJ de scène (`pnjHeberge`), dont
+ *  la fiche hébergée ne se sauvegarde pas, ou demandée par un autre siège que celui de l'hôte (0, `NetState`), chez
+ *  qui la save vit. */
+export type RefusDeSauvegarde = 'combat' | 'incantation' | 'invite';
 
 /** La raison de ne pas écrire la save de `etat` à la demande du siège `siege`, `null` si elle s'écrit. */
-export function refusDeSauvegarde(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie'>, siege: number): RefusDeSauvegarde | null {
+export function refusDeSauvegarde(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'pnjHeberge'>, siege: number): RefusDeSauvegarde | null {
   if (rencontreEngagee(etat)) return 'combat';
+  if (etat.pnjHeberge) return 'incantation';
   return siege === 0 ? null : 'invite';
 }
 
 /** Si le point de reprise de `etat` se garde pour le siège `siege` : la partie d'une campagne lancée
  *  (`CampaignDoc.projet`), jamais celle d'un scénario de test ni d'un essai, et que rien ne refuse d'écrire
  *  (`refusDeSauvegarde`). */
-export function pointDeRepriseAGarder(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'campaignDoc'>, siege: number): boolean {
+export function pointDeRepriseAGarder(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'pnjHeberge' | 'campaignDoc'>, siege: number): boolean {
   return etat.campaignDoc?.projet != null && refusDeSauvegarde(etat, siege) === null;
 }

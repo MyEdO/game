@@ -29,12 +29,13 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 
 /** SEULE couture de re-rendu après mutation EN PLACE d'un acteur : notifie les ensembles que lit le jeu
  *  (`acteursEnJeu`) — la file de combat (`battle.combatants`) en combat, et le groupe après le report
- *  (`apresLeReport`, #4860) ; hors combat le groupe, la série d'attaques subies, l'hôte de ses combattants, et les bêtes qui
- *  suivent le groupe, dont la projection écrit ses Blessures (`possessionsDesBetesTouchees`, #4804). */
+ *  (`apresLeReport`, #4860) ; hors combat le groupe, la série d'attaques subies, l'hôte de ses combattants, le PNJ de scène
+ *  qui incante (`pnjHeberge`), et les bêtes qui suivent le groupe, dont la projection écrit ses Blessures
+ *  (`possessionsDesBetesTouchees`, #4804). */
 export function touchActors(state: Jeu): PatchDeFlux {
   if (state.battle) return { battle: { ...state.battle, combatants: [...state.battle.combatants] }, ...(apresLeReport(state) ? { party: [...state.party] } : {}) };
   const possessions = possessionsDesBetesTouchees(state);
-  return { party: [...state.party], ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(possessions !== state.possessions ? { possessions } : {}) };
+  return { party: [...state.party], ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.pnjHeberge ? { pnjHeberge: { ...state.pnjHeberge } } : {}), ...(possessions !== state.possessions ? { possessions } : {}) };
 }
 
 /**
