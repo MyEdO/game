@@ -6,6 +6,7 @@
  * rend pas. Un genre neuf : un alias et une entrée ici, rien dans l'hôte.
  */
 import type { Jeu } from './etat';
+import { membresDeLaCompagnieDuGroupe } from './compagnies';
 import { portesDuMobile } from './marcheDuGroupe';
 import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu } from './lieuFlow';
 import { couchagesDeLaNuit } from './restFlow';
@@ -53,6 +54,11 @@ import { battleSceneById, postesDeBataille } from './massBattleFlow';
 export type IdDeCombattant = string;
 /** Un héros du groupe (`party`). */
 export type IdDeHeros = string;
+/** Un membre de la compagnie du groupe : un héros engagé ou de sa réserve (`membresDeLaCompagnieDuGroupe`), l'argument
+ *  des verbes hors scène. MyEdO/game#5251 */
+export type IdDeMembre = string;
+/** Une compagnie de la partie (`EtatDeJeu.compagnies`). MyEdO/game#5251 */
+export type IdDeCompagnie = string;
 /** Un porteur d'objets : un héros du groupe ou une possession (`resolveCarrier`, `monde/carrier.ts`). */
 export type IdDePorteur = string;
 /** Une possession du groupe, par son `uid`. */
@@ -273,6 +279,8 @@ const FLUX_A_RANGEES = (Object.keys(FLOW_VERBS) as FlowKey[]).filter((flux) => F
 export const DESIGNATIONS = {
   IdDeCombattant: { mot: 'id de combattant', lire: combattants, nom: nomDeCombattant },
   IdDeHeros: { mot: 'id de héros', lire: (s) => ids(s.party), nom: (s) => parLabel(s.party) },
+  IdDeMembre: { mot: 'id de membre', lire: (s) => ids(membresDeLaCompagnieDuGroupe(s)), nom: (s) => parLabel(membresDeLaCompagnieDuGroupe(s)) },
+  IdDeCompagnie: { mot: 'id de compagnie', lire: (s) => ids(s.compagnies), nom: (s) => parLabel(s.compagnies) },
   IdDePorteur: {
     mot: 'id de porteur',
     lire: (s) => [...ids(s.party), ...s.possessions.map((p) => p.uid)],

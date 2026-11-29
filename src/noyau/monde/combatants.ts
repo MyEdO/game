@@ -48,22 +48,23 @@ export function combattantsDeLaSerie(s: Partial<Pick<Jeu, 'serieSubie'>>): Comba
 
 /**
  * ÉCRITURE d'un acteur par id, jumelle d'`actorIn` (#2312) : `transformer` s'applique à la copie du
- * groupe (`party`) ET, en combat, à celle de la file de combat (`battle.combatants`). Rend le patch
+ * groupe (`party`), à celle d'une réserve de compagnie (#5251) ET, en combat, à celle de la file de combat (`battle.combatants`). Rend le patch
  * d'état, que l'appelant compose dans SON `set`. `qui` : un id, ou une liste d'ids.
  * `transformer` s'applique à CHAQUE copie : il ne tire aucun dé — un dé se tire AVANT, sur l'acteur lu,
  * et entre dans la transformation comme une valeur. Il ne mute pas la copie reçue. Le seul effet de bord
  * admis est une AFFECTATION idempotente (un message, un verdict) : chaque copie y écrit la même valeur.
  */
 export function ecrireActeur(
-  state: Pick<Jeu, 'party' | 'battle'>,
+  state: Pick<Jeu, 'party' | 'battle' | 'compagnies'>,
   qui: string | readonly string[],
   transformer: (c: Combatant) => Combatant,
-): Pick<Jeu, 'party'> & Partial<Pick<Jeu, 'battle'>> {
+): Pick<Jeu, 'party' | 'compagnies'> & Partial<Pick<Jeu, 'battle'>> {
   const ids = new Set(typeof qui === 'string' ? [qui] : qui);
   const patch = (c: Combatant): Combatant => (ids.has(c.id) ? transformer(c) : c);
   const b = state.battle;
   return {
     party: state.party.map(patch),
+    compagnies: state.compagnies.some((c) => c.reserve.some((h) => ids.has(h.id))) ? state.compagnies.map((c) => ({ ...c, reserve: c.reserve.map(patch) })) : state.compagnies,
     ...(b ? { battle: { ...b, combatants: b.combatants.map(patch) } } : {}),
   };
 }

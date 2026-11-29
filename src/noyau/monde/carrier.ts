@@ -84,12 +84,12 @@ export function avecLeLot(items: readonly ItemInstance[], lot: readonly ItemInst
  *  armes re-dérivées (`recomputeLoadout`) et la dotation de carrière de chaque objet reçu cochée
  *  (`cocherLesDotationsRecues`). */
 export function ecrireLesPorteurs(
-  s: Pick<Jeu, 'party' | 'battle' | 'possessions'>,
+  s: Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies'>,
   ecritures: Readonly<Record<string, (items: ItemInstance[]) => ItemInstance[]>>,
-): Partial<Pick<Jeu, 'party' | 'battle' | 'possessions'>> {
+): Partial<Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies'>> {
   const estPossession = (id: string) => s.possessions.some((p) => p.uid === id);
   const acteurs = Object.keys(ecritures).filter((id) => !estPossession(id));
-  const patch: Partial<Pick<Jeu, 'party' | 'battle' | 'possessions'>> = acteurs.length
+  const patch: Partial<Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies'>> = acteurs.length
     ? ecrireActeur(s, acteurs, (h) => {
       const c: Combatant = structuredClone(h);
       const avant = new Set((c.items ?? []).map((i) => i.uid));
@@ -108,9 +108,9 @@ export function ecrireLesPorteurs(
  *  ou l'état chargé change. Les armes déjà capturées par un jet restent dans ses pendings. AA 02 l.17, l.21 ; AA 08 l.65 ;
  *  #4208 */
 export function patchDeLEquipement(
-  s: Pick<Jeu, 'party' | 'battle' | 'serieSubie' | 'possessions'>,
-): Partial<Pick<Jeu, 'party' | 'battle' | 'serieSubie' | 'possessions'>> | undefined {
-  const ids = [...s.party, ...(s.battle?.combatants ?? [])].filter((c) => porteurALEquipementEffectif(c) !== c).map((c) => c.id);
+  s: Pick<Jeu, 'party' | 'battle' | 'serieSubie' | 'possessions' | 'compagnies'>,
+): Partial<Pick<Jeu, 'party' | 'battle' | 'serieSubie' | 'possessions' | 'compagnies'>> | undefined {
+  const ids = [...s.party, ...s.compagnies.flatMap((c) => c.reserve), ...(s.battle?.combatants ?? [])].filter((c) => porteurALEquipementEffectif(c) !== c).map((c) => c.id);
   const acteurs = ids.length ? ecrireActeur(s, ids, porteurALEquipementEffectif) : undefined;
   const possessions = s.possessions.map((p) => {
     const items = armuresRapides(p.items);

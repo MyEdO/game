@@ -100,7 +100,9 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // ═══ invité : GROUPE — composition (chaque siège SES emplacements, tranchée par `ROUTES`) et carnet
   // d'enquête (#670, `TOUJOURS` : épingle de groupe, nouveauté vue par siège). ═══
   recruterLeHeros: 'invité', renvoyerLeHeros: 'invité', remplacerLeHeros: 'invité', epinglerLIndice: 'invité',
-  marquerLesIndices: 'invité',
+  marquerLesIndices: 'invité', engagerLeHeros: 'invité', mettreEnReserve: 'invité',
+  // La création d'une compagnie (#5251) : l'hôte seul.
+  creerLaCompagnie: 'hôte',
   // Le meneur commun hors combat : au siège du monde (`netOwnership.ROUTES`, #4530).
   designerLeMeneur: 'invité',
   // ═══ invité : INTERLUDE (LDB 23) — chaque Activité vise un héros (1er argument ou pending/dépôt),
@@ -168,7 +170,7 @@ const INVITEES = (Object.keys(CLASSE_DES_ACTIONS_DU_NOYAU) as (keyof Classes)[])
 
 /** Groupe : composition, meneur commun et carnet d'enquête. */
 export const PARTY_INTENTS: ReadonlySet<string> = new Set<ActionDeClasse<'invité'>>([
-  'recruterLeHeros', 'renvoyerLeHeros', 'remplacerLeHeros', 'designerLeMeneur', 'epinglerLIndice', 'marquerLesIndices',
+  'recruterLeHeros', 'renvoyerLeHeros', 'remplacerLeHeros', 'engagerLeHeros', 'mettreEnReserve', 'designerLeMeneur', 'epinglerLIndice', 'marquerLesIndices',
 ]);
 
 /** Activités d'interlude. `ouvrirLInterlude` est `hôte`, et la clôture se valide par l'hôte (`fenetreValider('interlude')`) :

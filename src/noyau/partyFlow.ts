@@ -100,7 +100,7 @@ import { nomDuPorteur, poserLObjet } from './objetsAuSol';
 import type { Get, Set } from './flowTypes';
 import { battleRng } from './battleRng';
 import { herosDeLEngagement, richesseDeLEngagement, verdictDEngagement, type HerosEngage } from './creation/engagement';
-import type { Jeu } from './etat';
+import type { Compagnie, Jeu } from './etat';
 import type { EtatDAvancement } from './monde/advancement';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { gainCorruption } from './corruptionFlow';
@@ -110,7 +110,8 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import type { IdDeHeros } from './designations';
+import type { IdDeCompagnie, IdDeHeros } from './designations';
+import { compagnieParId, placeDuHeros } from './compagnies';
 import { garanti } from '../lib/garanti';
 import { nomDe } from '../engine/nom';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
@@ -831,13 +832,38 @@ export function refusDeComposerLeHeros(s: Pick<Jeu, 'battle' | 'net' | 'party' |
   return refusComposition(s) ?? (seatOwns(s, seat, heroId) ? null : t('pf.heroOfAnotherSeat'));
 }
 
-/** Raison du refus de RECRUTER `heros` pour le siège qui décide (`decidingSeat`) : le refus d'ajout au groupe
- *  (`refusDAjoutAuGroupe`) du héros qu'il bâtira, puis la raison qui refuse l'engagement lui-même
- *  (`verdictDEngagement`) ; `null` s'il se recrute. Verdict UNIQUE de `recruterLeHeros` et des écrans qui l'offrent. */
-export function refusDeRecruter(s: Pick<Jeu, 'battle' | 'party' | 'net' | 'tailleDuGroupe'>, heros: HerosEngage): string | null {
+/** Ce que lit l'entrée d'un héros dans une compagnie. */
+export type EtatDeLEntree = Pick<Jeu, 'battle' | 'party' | 'net' | 'tailleDuGroupe' | 'compagnies' | 'compagnieDuGroupe'>;
+
+/** Où entre le héros `heroId` (un héros encore à bâtir s'il manque) recruté pour la compagnie `compagnie`, celle du
+ *  groupe par défaut, par le siège `seat` : au groupe s'il y entre (`refusDAjoutAuGroupe`), sinon à la réserve de la
+ *  compagnie ; à la réserve d'une autre compagnie ; ou le refus. MyEdO/game#5251 */
+function entreeDuRecrute(s: EtatDeLEntree, heroId: string | undefined, compagnie: IdDeCompagnie | null, seat: number): { ou: 'groupe' } | { ou: 'reserve'; compagnie: IdDeCompagnie } | { refus: string } {
+  const cible = compagnie ?? s.compagnieDuGroupe;
+  if (cible !== null && !compagnieParId(s, cible)) return { refus: t('pf.compagnieInconnue') };
+  const present = heroId === undefined ? undefined : placeDuHeros(s, heroId)?.heros;
+  const refus = refusComposition(s) ?? (present ? t('pf.partyDuplicate', { name: nomDe(present) }) : null);
+  if (refus) return { refus };
+  if (cible !== s.compagnieDuGroupe) return { ou: 'reserve', compagnie: garanti(cible, 'compagnie', 'compagnie hors du groupe') };
+  const auGroupe = refusDAjoutAuGroupe(s, heroId, seat);
+  if (!auGroupe) return { ou: 'groupe' };
+  return cible === null ? { refus: auGroupe } : { ou: 'reserve', compagnie: cible };
+}
+
+/** Raison du refus de RECRUTER `heros` pour la compagnie `compagnie` (celle du groupe par défaut) par le siège qui
+ *  décide (`decidingSeat`) : le refus de son entrée (`entreeDuRecrute`) du héros qu'il bâtira, puis la raison qui refuse
+ *  l'engagement lui-même (`verdictDEngagement`) ; `null` s'il se recrute. Verdict UNIQUE de `recruterLeHeros` et des
+ *  écrans qui l'offrent. */
+export function refusDeRecruter(s: EtatDeLEntree, heros: HerosEngage, compagnie: IdDeCompagnie | null = null): string | null {
   const verdict = verdictDEngagement(heros);
-  const seat = decidingSeat(s);
-  return 'refus' in verdict ? refusDAjoutAuGroupe(s, undefined, seat) ?? verdict.refus : refusDAjoutAuGroupe(s, verdict.id, seat);
+  return refusDEntree(s, 'refus' in verdict ? undefined : verdict.id, compagnie) ?? ('refus' in verdict ? verdict.refus : null);
+}
+
+/** Raison du refus d'entrée du héros `heroId` (un héros encore à bâtir s'il manque) dans la compagnie `compagnie`,
+ *  celle du groupe par défaut, pour le siège qui décide (`entreeDuRecrute`) ; `null` s'il entre. MyEdO/game#5251 */
+export function refusDEntree(s: EtatDeLEntree, heroId: string | undefined, compagnie: IdDeCompagnie | null = null): string | null {
+  const entree = entreeDuRecrute(s, heroId, compagnie, decidingSeat(s));
+  return 'refus' in entree ? entree.refus : null;
 }
 
 /** Raison du refus de RENVOYER le héros `heroId` pour le siège qui décide (`refusDeComposerLeHeros`) ; `null` s'il se
@@ -867,18 +893,19 @@ export function partieEnCours(s: Pick<Jeu, 'scene' | 'pendingCampaign'>): boolea
  *  créateur), le héros bâti par le noyau de `heros` (`herosDeLEngagement`), refusé par `refusDAjoutAuGroupe` ou par
  *  le brouillon incomplet. Les possessions aux dés d'un pré-tiré se tirent d'abord, puis sa Richesse de départ (`richesseDeLEngagement`, LDB 05 l.578-583), tirée ICI seul au RNG du
  *  jeu (`battleRng`), crédite SA propre Bourse (SOCLE POSSESSIONS §8, #531). */
-export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage): void {
+export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagnie: IdDeCompagnie | null = null): void {
   const s = get();
   const seat = decidingSeat(s);
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
-  if (compositionRefusee(get, set, refusDeRecruter(s, heros))) return;
+  if (compositionRefusee(get, set, refusDeRecruter(s, heros, compagnie))) return;
+  const verdict = verdictDEngagement(heros);
+  const entree = entreeDuRecrute(s, 'refus' in verdict ? undefined : verdict.id, compagnie, seat);
+  if ('refus' in entree) return;
   const copy: Combatant = ensureBourse(herosDeLEngagement(heros, get().forgerUnId, battleRng()), get().forgerUnId);
   const wealth = richesseDeLEngagement(heros, battleRng());
-  const rangs = { ...rangsDuGroupe(s), [copy.id]: rangDAjout(s, seat)! };
-  set({
-    party: [...s.party, copy],
-    net: { ...s.net, ownership: { ...s.net.ownership, [copy.id]: seat }, rangs },
-  });
+  const ownership = { ...s.net.ownership, [copy.id]: seat };
+  if (entree.ou === 'groupe') set({ party: [...s.party, copy], net: { ...s.net, ownership, rangs: { ...rangsDuGroupe(s), [copy.id]: rangDAjout(s, seat)! } } });
+  else set({ compagnies: avecLaReserve(s.compagnies, entree.compagnie, (r) => [...r, copy]), net: { ...s.net, ownership } });
   creditBourse(get, set, copy.id, wealth);
   get().ecrireAuJournal(ligneDeTexte(t('pf.startingWealth', { name: nomDe(copy), money: formatMoney(wealth) })));
 }
@@ -912,9 +939,9 @@ export function releaseHeroSeats<S extends Scene | null>(scene: S): S {
 export function renvoyerLeHeros(get: Get, set: Set, heroId: string): void {
   if (compositionRefusee(get, set, refusDeRenvoyer(get(), heroId))) return;
   const s = get();
-  const idx = s.party.findIndex((h) => h.id === heroId);
-  if (idx < 0) return;
-  const hero = s.party[idx];
+  const place = placeDuHeros(s, heroId);
+  if (!place) return;
+  const hero = place.heros;
   const remaining = s.party.filter((h) => h.id !== heroId);
   const heir = remaining.find((h) => !h.dead);
   if (heir) {
@@ -928,7 +955,74 @@ export function renvoyerLeHeros(get: Get, set: Set, heroId: string): void {
   delete ownership[heroId];
   const rangs = rangsDuGroupe(s);
   delete rangs[heroId];
-  set((s2) => ({ party: s2.party.filter((h) => h.id !== heroId), net: { ...s2.net, ownership, rangs } }));
+  set((s2) => ({
+    party: s2.party.filter((h) => h.id !== heroId),
+    ...(place.ou === 'reserve' ? { compagnies: avecLaReserve(s2.compagnies, place.compagnie, (r) => r.filter((h) => h.id !== heroId)) } : {}),
+    net: { ...s2.net, ownership, rangs },
+  }));
+}
+
+/** Les compagnies de `compagnies`, la réserve de `id` passée par `changer`. */
+const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: Combatant[]) => Combatant[]): Compagnie[] =>
+  compagnies.map((c) => (c.id === id ? { ...c, reserve: changer(c.reserve) } : c));
+
+/** Crée la compagnie `label`, réserve vide ; la première créée tient le groupe engagé (`compagnieDuGroupe`).
+ *  MyEdO/game#5251 */
+export function creerLaCompagnie(get: Get, set: Set, label: string): void {
+  const s = get();
+  const id = s.forgerUnId('compagnie');
+  set({ compagnies: [...s.compagnies, { id, label, reserve: [] }], compagnieDuGroupe: s.compagnieDuGroupe ?? id });
+}
+
+/** Raison du refus d'ENGAGER au groupe le héros `heroId` de la réserve de la compagnie du groupe, pour le siège qui
+ *  décide : composition close, héros hors de cette réserve, héros d'un autre siège, groupe plein ou emplacements du
+ *  siège épuisés (`refusDAjoutAuGroupe`) ; `null` s'il s'engage. MyEdO/game#5251 */
+export function refusDEngager(s: EtatDeLEntree & Pick<Jeu, 'possessions'>, heroId: string): string | null {
+  const seat = decidingSeat(s);
+  const place = placeDuHeros(s, heroId);
+  const enReserve = place?.ou === 'reserve' && place.compagnie === s.compagnieDuGroupe;
+  return refusComposition(s) ?? (enReserve ? null : t('pf.horsDeLaReserve')) ?? refusDeComposerLeHeros(s, heroId, seat) ?? refusDAjoutAuGroupe(s, heroId, seat);
+}
+
+/** Engage au groupe, au rang `rangDAjout`, le héros `heroId` de la réserve de la compagnie du groupe ; refusé par
+ *  `refusDEngager`. MyEdO/game#5251 */
+export function engagerLeHeros(get: Get, set: Set, heroId: string): void {
+  if (compositionRefusee(get, set, refusDEngager(get(), heroId))) return;
+  const s = get();
+  const compagnie = garanti(s.compagnieDuGroupe, 'compagnieDuGroupe', 'engagement depuis la réserve');
+  const heros = garanti(placeDuHeros(s, heroId), heroId, 'héros en réserve').heros;
+  set({
+    party: [...s.party, heros],
+    compagnies: avecLaReserve(s.compagnies, compagnie, (r) => r.filter((h) => h.id !== heroId)),
+    net: { ...s.net, rangs: { ...rangsDuGroupe(s), [heroId]: rangDAjout(s, decidingSeat(s))! } },
+  });
+}
+
+/** Raison du refus de METTRE EN RÉSERVE le héros engagé `heroId`, pour le siège qui décide : composition close, aucune
+ *  compagnie au groupe, héros hors du groupe ou d'un autre siège (`refusDeComposerLeHeros`) ; `null` s'il y passe.
+ *  MyEdO/game#5251 */
+export function refusDeMettreEnReserve(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'possessions' | 'compagnieDuGroupe'>, heroId: string): string | null {
+  return refusComposition(s)
+    ?? (s.compagnieDuGroupe === null ? t('pf.sansCompagnie') : null)
+    ?? (s.party.some((h) => h.id === heroId) ? null : t('pf.horsDuGroupe'))
+    ?? refusDeComposerLeHeros(s, heroId, decidingSeat(s));
+}
+
+/** Passe le héros engagé `heroId` à la réserve de la compagnie du groupe, son rang (`net.rangs`) libéré et le meneur
+ *  choisi rendu à l'élection s'il l'était ; refusé par `refusDeMettreEnReserve`. MyEdO/game#5251 */
+export function mettreEnReserve(get: Get, set: Set, heroId: string): void {
+  if (compositionRefusee(get, set, refusDeMettreEnReserve(get(), heroId))) return;
+  const s = get();
+  const compagnie = garanti(s.compagnieDuGroupe, 'compagnieDuGroupe', 'mise en réserve');
+  const heros = garanti(s.party.find((h) => h.id === heroId), heroId, 'héros engagé');
+  const rangs = rangsDuGroupe(s);
+  delete rangs[heroId];
+  set({
+    party: s.party.filter((h) => h.id !== heroId),
+    compagnies: avecLaReserve(s.compagnies, compagnie, (r) => [...r, heros]),
+    net: { ...s.net, rangs },
+    ...(s.meneurChoisi === heroId ? { meneurChoisi: null } : {}),
+  });
 }
 
 /** Remplace ATOMIQUEMENT le héros `heroId` par celui que le noyau bâtit de `heros` (`herosDeLEngagement`) à SA position dans `party` (substitution en
@@ -990,8 +1084,11 @@ export function sortiesDuGroupe(_get: Get, set: Set) {
 
 export function creerActionsDuGroupe(get: Get, set: Set) {
   return {
-    recruterLeHeros: (heros) => recruterLeHeros(get, set, heros),
+    recruterLeHeros: (heros, compagnie) => recruterLeHeros(get, set, heros, compagnie),
     renvoyerLeHeros: (heroId) => renvoyerLeHeros(get, set, heroId),
+    creerLaCompagnie: (label) => creerLaCompagnie(get, set, label),
+    engagerLeHeros: (heroId) => engagerLeHeros(get, set, heroId),
+    mettreEnReserve: (heroId) => mettreEnReserve(get, set, heroId),
     remplacerLeHeros: (heroId, heros) => remplacerLeHeros(get, set, heroId, heros),
     equiperLObjet: (uid, porte) => equiperLObjet(get, set, uid, porte),
     rangerLObjet: (uid, containerUid) => rangerLObjet(get, set, uid, containerUid),

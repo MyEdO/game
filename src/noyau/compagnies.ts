@@ -1,0 +1,44 @@
+/**
+ * LES COMPAGNIES (MyEdO/game#5251, design D1 de #5199) : une compagnie tient une réserve de héros hors du groupe
+ * engagé (`party`). L'effectif d'une compagnie est sa réserve, plus `party` pour la compagnie du groupe
+ * (`compagnieDuGroupe`). Un héros n'a qu'une place : `party` ou une réserve (`placeDuHeros`).
+ */
+import type { Combatant } from '../engine/types';
+import type { Compagnie, Jeu } from './etat';
+import type { IdDeCompagnie } from './designations';
+import { actorIn } from './monde/combatants';
+
+/** Ce qu'une lecture des compagnies lit de l'état. */
+export type EtatDesCompagnies = Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>;
+
+/** La compagnie d'id `id` de `s`. */
+export const compagnieParId = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie | null): Compagnie | undefined =>
+  (id === null ? undefined : s.compagnies.find((c) => c.id === id));
+
+/** L'effectif de la compagnie `id` : sa réserve, précédée du groupe engagé pour la compagnie du groupe. */
+export function effectifDeLaCompagnie(s: EtatDesCompagnies, id: IdDeCompagnie): Combatant[] {
+  const reserve = compagnieParId(s, id)?.reserve ?? [];
+  return id === s.compagnieDuGroupe ? [...s.party, ...reserve] : reserve;
+}
+
+/** Les membres de la compagnie du groupe : le groupe engagé, puis sa réserve ; le groupe seul sans compagnie. Ce que
+ *  désigne `IdDeMembre`, l'argument des verbes hors scène. */
+export const membresDeLaCompagnieDuGroupe = (s: EtatDesCompagnies): Combatant[] =>
+  (s.compagnieDuGroupe === null ? s.party : effectifDeLaCompagnie(s, s.compagnieDuGroupe));
+
+/** La place d'un héros : engagé au groupe, ou dans la réserve d'une compagnie. */
+export type PlaceDuHeros = { heros: Combatant } & ({ ou: 'groupe' } | { ou: 'reserve'; compagnie: IdDeCompagnie });
+
+/** La place du héros `id` dans `s`, l'accès unique d'un verbe hors scène à son héros ; `undefined` s'il n'en a pas. */
+export function placeDuHeros(s: Pick<Jeu, 'party' | 'compagnies'>, id: string): PlaceDuHeros | undefined {
+  const engage = s.party.find((h) => h.id === id);
+  if (engage) return { ou: 'groupe', heros: engage };
+  for (const c of s.compagnies) {
+    const heros = c.reserve.find((h) => h.id === id);
+    if (heros) return { ou: 'reserve', compagnie: c.id, heros };
+  }
+  return undefined;
+}
+
+/** Le héros `id` d'un verbe hors scène : sa copie en jeu (`actorIn`), sinon sa place (`placeDuHeros`). */
+export const membreParId = (s: Jeu, id: string): Combatant | undefined => actorIn(s, id) ?? placeDuHeros(s, id)?.heros;

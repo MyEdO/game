@@ -663,10 +663,13 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['epinglerLIndice', TOUJOURS],
     ['marquerLesIndices', TOUJOURS],
     // Composition du groupe : tranchée par le geste, une fois — l'ajout par `refusDAjoutAuGroupe`, le retrait et le
-    // remplacement par `refusDeComposerLeHeros` (`partyFlow.ts`).
+    // remplacement par `refusDeComposerLeHeros`, l'engagement et la mise en réserve par `refusDEngager` et
+    // `refusDeMettreEnReserve` (`partyFlow.ts`).
     ['recruterLeHeros', TOUJOURS],
     ['renvoyerLeHeros', TOUJOURS],
     ['remplacerLeHeros', TOUJOURS],
+    ['engagerLeHeros', TOUJOURS],
+    ['mettreEnReserve', TOUJOURS],
     // Le meneur commun hors combat : décision de groupe, au siège du monde (#4530).
     ['designerLeMeneur', { rule: (s, seat) => !s.battle && seat === worldSeat(s) }],
     // Activités d'interlude (audit M7) : le 1er argument est le héros visé — son propriétaire agit ; composer et
