@@ -5,6 +5,8 @@
  * ferme la précédente, et `fermerLaTable` ferme la dernière.
  */
 import { creerHote, type Disque, type EntreesDeLire, type EntreesDeNouvelle, type GesteDeLAgent, type Reponse } from './serveur';
+import type { ContenuDUnJeu } from '../../src/hote/contenu';
+import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
 
 /** Le nom de la partie d'une table. */
 export const PARTIE = 'p';
@@ -22,7 +24,7 @@ const avecLignes = (r: Reponse) => ({ ...r, lignes: r.texte.split('\n') });
 
 /** Une table : la partie `PARTIE` posée à `texte` (aucune sans lui), les trois outils, le fichier et ses verrous ;
  *  l'hôte joue le catalogue commun et les scénarios `scenarios` que remet un jeu (`creerHote`). */
-export function table(texte?: string, scenarios: Parameters<typeof creerHote>[1] = []) {
+export function table(texte?: string, scenarios: ContenuDUnJeu['scenarios'] = []) {
   fermerLaTable();
   const fichiers = new Map<string, string>(texte === undefined ? [] : [[PARTIE, texte]]);
   const tenues = new Set<string>();
@@ -33,7 +35,7 @@ export function table(texte?: string, scenarios: Parameters<typeof creerHote>[1]
     prendre: (nom) => (tenues.add(nom), null),
     rendre: (nom) => void tenues.delete(nom),
   };
-  const hote = creerHote(disque, scenarios);
+  const hote = creerHote(disque, { scenarios, tailleDuGroupe: contenuDuCommun.tailleDuGroupe });
   derniere = hote;
   return {
     hote,

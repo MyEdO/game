@@ -92,7 +92,7 @@ function valeursDeLInspecteur(e: Edition, id: string): Bouton[] {
 const deLEditeur = (sc: { id: string }) => sc.id === 'scene-de-l-editeur';
 const campagneDeLEditeur = campagneDuPaquet({ ...paquetDeTest, scenes: [...paquetDeTest.scenes.filter(deLEditeur), ...paquetDeTest.scenes.filter((sc) => !deLEditeur(sc))] }, file);
 /** Le contenu du jeu de cette suite : la seule campagne de l'éditeur. */
-const contenuDeLEditeur = { campagnes: [campagneDeLEditeur], scenarios: [], dossiers: contenuDuCommun.dossiers };
+const contenuDeLEditeur = { tailleDuGroupe: contenuDuCommun.tailleDuGroupe, campagnes: [campagneDeLEditeur], scenarios: [], dossiers: contenuDuCommun.dossiers };
 const CAMPAGNE = campagneDeLEditeur.id;
 const COMMITES = await modelesCommites();
 /** Le document que relit le dépôt jetable où s'écrit le texte `texte` d'un enregistrement. */
@@ -1304,8 +1304,12 @@ describe('l’éditeur de carte par le pont, le combat et l’ameublement', () =
     expect(boutonDe(presser(boutonDe(plus, 'assise')), 'assise').presse).toBe(true);
     const place = pose.vue.zones['editeur.inspecteur'].find((el) => el.type === 'liste' && el.id.startsWith('place/')) as Choix;
     expect(boutonDe(pose, `${place.id}/personne`).presse).toBe(true);
+    const rangs = (e: Edition) => (e.vue.zones['editeur.inspecteur'].find((el) => el.id === place.id) as Choix).valeurs.map((b) => b.id).filter((id) => id.includes('/heros-'));
+    expect(rangs(pose), 'aucun emplacement assis : le premier').toEqual([`${place.id}/heros-1`]);
     const tenue = presser(boutonDe(pose, `${place.id}/heros-1`));
     expect([boutonDe(tenue, `${place.id}/heros-1`).presse, boutonDe(tenue, `${place.id}/personne`).presse]).toEqual([true, false]);
+    const troisieme = presser(boutonDe(presser(boutonDe(tenue, `${place.id}/heros-2`)), `${place.id}/heros-3`));
+    expect(rangs(troisieme), 'le rang qui suit le plus haut assis, sans plafond').toEqual([1, 2, 3, 4].map((r) => `${place.id}/heros-${r}`));
   });
 
   it('un décor : une action ajoutée sous son identifiant libre, renommée à son formulaire, écrite au formulaire tiré du schéma, à l’onglet Rôles (#3606 M1e)', () => {

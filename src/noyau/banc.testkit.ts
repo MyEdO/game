@@ -25,7 +25,7 @@ import { garanti } from '../lib/garanti';
 import type { DocumentDAuteur } from './campagne';
 
 /** Les entrées d'un banc : l'état de départ fusionné à `etatInitialDuJeu()` sur l'écran de la campagne, où se joue la
- *  partie (la barre de l'actif n'est ouverte que là, `etatDeLaBarre`), et les entrées de D8 (`EntreesDeLaPartie`), par
+ *  partie, au groupe de `TAILLE_DU_GROUPE_DE_TEST` (la barre de l'actif n'est ouverte que là, `etatDeLaBarre`), et les entrées de D8 (`EntreesDeLaPartie`), par
  *  défaut `ENTREES_DU_BANC`. */
 export type EntreesDuBanc = Partial<EntreesDeLaPartie> & { etat?: Partial<EtatDeJeu> };
 
@@ -86,6 +86,10 @@ export function surUnBancHorsTest<T>(corps: (banc: Banc) => T): T {
 
 interface BancPose { banc: Banc; fermer: () => void }
 
+/** La taille du groupe que déclare le jeu des tests (`EtatDeJeu.tailleDuGroupe`) : celle du banc, et celle qu'un test
+ *  donne à l'ouverture d'une partie par l'hôte (`ouvrirAuGroupe`). */
+export const TAILLE_DU_GROUPE_DE_TEST = 4;
+
 /** Les entrées de D8 d'un banc sans entrée : la graine 1, aucune règle maison, la cadence et les dés fixés par
  *  défaut, le héros persisté nulle part. */
 export const ENTREES_DU_BANC: EntreesDeLaPartie = Object.freeze({
@@ -105,7 +109,7 @@ function poserLeBanc({ etat, ...entrees }: EntreesDuBanc): BancPose {
     proprietaire.reprendre(jeton);
     return [];
   });
-  const proprietaire = ouvrirLeProprietaire({ ...etatInitialDuJeu(), screen: 'campaign', ...etat }, { ...ENTREES_DU_BANC, ...entrees }, (jeton, delai) => {
+  const proprietaire = ouvrirLeProprietaire({ ...etatInitialDuJeu(), screen: 'campaign', tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, ...etat }, { ...ENTREES_DU_BANC, ...entrees }, (jeton, delai) => {
     const id = suivant++;
     jetons.set(id, jeton);
     horloge.armer([{ id, delai }]);

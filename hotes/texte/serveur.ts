@@ -86,11 +86,12 @@ const reponseDErreur = (e: ErreurDeGeste): Reponse => ({
   erreur: e.categorie,
 });
 
-/** L'hôte sur le disque `disque` et sur les scénarios de test `scenarios` que le jeu lui remet, joués avec le
- *  catalogue commun (`catalogueDeLaPartie`, qui lève sur un id remis déjà au catalogue) : la partie ouverte et les
- *  trois outils. */
-export function creerHote(disque: Disque, scenarios: ContenuDUnJeu['scenarios']) {
-  const catalogue = catalogueDeLaPartie(scenarios);
+/** L'hôte sur le disque `disque` et sur le contenu `contenu` que le jeu lui remet : ses scénarios de test, joués avec
+ *  le catalogue commun (`catalogueDeLaPartie`, qui lève sur un id remis déjà au catalogue), et la taille de son groupe ;
+ *  la partie ouverte et les trois outils. */
+export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenarios' | 'tailleDuGroupe'>) {
+  const catalogue = catalogueDeLaPartie(contenu.scenarios);
+  const { tailleDuGroupe } = contenu;
   let ouverte: { nom: string; texte: string; r: PartieRejouee } | null = null;
 
   /** Ferme la partie ouverte et la rend. */
@@ -127,7 +128,7 @@ export function creerHote(disque: Disque, scenarios: ContenuDUnJeu['scenarios'])
     if (texte === null) throw new ErreurDeGeste('validation', `aucune partie ${nom} : ${appelEcrit('nouvelle')} d’abord`);
     if (ouverte?.nom === nom && ouverte.texte === texte) return ouverte;
     const { entete, gestes } = lireLeFichier(catalogue, texte);
-    return { nom, r: ouvrir(nom, texte, () => rejouer(catalogue, entete, gestes)) };
+    return { nom, r: ouvrir(nom, texte, () => rejouer(catalogue, tailleDuGroupe, entete, gestes)) };
   }
 
   const projection = (r: PartieRejouee) => projeter(r.partie.etat(), r.gestes.length, r.journal.length);
@@ -135,7 +136,7 @@ export function creerHote(disque: Disque, scenarios: ContenuDUnJeu['scenarios'])
   function nouvelle(e: EntreesDeNouvelle): Reponse {
     const entete = nouvelEntete(catalogue, e.scenario, e);
     const texte = ligneDuFichier(entete);
-    const r = ouvrir(e.partie, texte, () => rejouer(catalogue, entete, []));
+    const r = ouvrir(e.partie, texte, () => rejouer(catalogue, tailleDuGroupe, entete, []));
     disque.ecrire(e.partie, texte);
     const p = projection(r);
     return { texte: borner([`partie neuve ${e.partie} : ${e.scenario}, graine ${entete.graine}, cadence ${entete.cadence}`, ...rendreLaVue(p)], 'nouvelle').join('\n'), erreur: null };

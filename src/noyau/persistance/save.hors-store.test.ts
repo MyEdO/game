@@ -47,12 +47,12 @@ const heros = (id: string, ...etats: string[]) => ({ id, label: id, kind: 'heros
 const ENTREES = { graine: 3, cadence: 'manuel' as const, desFixes: true, persisterLeHeros: () => {} };
 
 describe('snapshotSave — l’état du JEU, jamais l’interface d’un hôte', () => {
-  it('ses clés sont celles de l’état initial du jeu, hors `campaignNarratif` ; aucune clé de l’hôte n’entre', () => {
+  it('ses clés sont celles de l’état initial du jeu, hors `tailleDuGroupe` et `campaignNarratif` ; aucune clé de l’hôte n’entre', () => {
     const save = snapshotSave(etatDUnHote(), '2026-10-27T00:00:00.000Z', { 'regle-x': true });
     const jeu = Object.keys(etatInitialDuJeu());
     const cles = Object.keys(save.data);
     expect(cles.filter((k) => !jeu.includes(k)), 'une clé de la save hors `EtatDeJeu`').toEqual([]);
-    expect(jeu.filter((k) => !cles.includes(k))).toEqual(['campaignNarratif']);
+    expect(jeu.filter((k) => !cles.includes(k))).toEqual(['tailleDuGroupe', 'campaignNarratif']);
     expect(metaDeSave(save)).toEqual({ version: FORMAT_SAVE, savedAt: '2026-10-27T00:00:00.000Z', sceneLabel: 'Sans scène', gameTime: etatInitialDuJeu().gameTime });
     expect(save.rules).toEqual({ 'regle-x': true });
   });

@@ -4,7 +4,7 @@
 import type { Jeu, NetState } from './etat';
 import type { Intention } from './partie';
 import type { Combatant } from '../engine/types';
-import { PARTY_MAX, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
+import { inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
 import { WORLD_STEP_OWNER } from './pendings';
 import { t } from '../i18n';
 
@@ -48,7 +48,7 @@ export function siegeDuHeros(net: Pick<NetState, 'ownership'>, heroId: string): 
   return net.ownership[heroId] ?? 0;
 }
 
-/** Un EMPLACEMENT de l'écran d'équipe : son rang (0 à `PARTY_MAX` − 1), le siège qui le remplit (`net.slots`), le héros
+/** Un EMPLACEMENT de l'écran d'équipe : son rang (0 à `tailleDuGroupe` − 1), le siège qui le remplit (`net.slots`), le héros
  *  qui l'occupe et le siège de ce héros (`siegeDuHeros`), qui peut différer de celui de l'emplacement après une
  *  réattribution. */
 export interface Emplacement {
@@ -58,20 +58,22 @@ export interface Emplacement {
   proprietaire: number | null;
 }
 
-/** Ce que lisent les emplacements : le groupe, et le réseau qui porte les rangs, les sièges des emplacements et des héros. */
+/** Ce que lisent les emplacements : le groupe, sa taille engagée, et le réseau qui porte les rangs, les sièges des
+ *  emplacements et des héros. */
 export interface GroupeAssis {
   net: Pick<NetState, 'rangs' | 'slots' | 'ownership'>;
   party: readonly Pick<Combatant, 'id'>[];
+  tailleDuGroupe: number;
 }
 
-/** Les `PARTY_MAX` emplacements du groupe, en solo comme en coop : chaque héros à son rang (`net.rangs`), un héros
+/** Les `tailleDuGroupe` emplacements du groupe, en solo comme en coop : chaque héros à son rang (`net.rangs`), un héros
  *  sans rang valide ou au rang déjà pris aux rangs vides, dans l'ordre de `party`. Un rang libéré reste vide. */
 export function emplacementsDuGroupe(s: GroupeAssis): Emplacement[] {
-  const occupants: (string | null)[] = Array.from({ length: PARTY_MAX }, () => null);
+  const occupants: (string | null)[] = Array.from({ length: s.tailleDuGroupe }, () => null);
   const sansRang: string[] = [];
   for (const h of s.party) {
     const rang = s.net.rangs[h.id];
-    if (rang !== undefined && rang >= 0 && rang < PARTY_MAX && occupants[rang] === null) occupants[rang] = h.id;
+    if (rang !== undefined && rang >= 0 && rang < s.tailleDuGroupe && occupants[rang] === null) occupants[rang] = h.id;
     else sansRang.push(h.id);
   }
   for (const id of sansRang) {
@@ -115,12 +117,15 @@ export function refusDuSiegeMJ(net: NetState, siege: number | null): string | nu
   return siege === null ? null : refusDuSiegeInconnu(net, siege);
 }
 
+/** Le groupe assis d'une table : son réseau entier, dont la table de ses sièges (`siegesDeLaTable`). */
+type GroupeALaTable = GroupeAssis & { net: NetState };
+
 /** Le refus d'attribuer l'emplacement `rang` au siège `siege` : un rang hors des emplacements, un emplacement occupé
  *  (`emplacementsDuGroupe`), un siège hors de la table ; `null` s'il s'attribue. */
-export function refusDAttribuerLEmplacement(net: NetState, party: GroupeAssis['party'], rang: number, siege: number): string | null {
-  if (!Number.isInteger(rang) || rang < 0 || rang >= net.slots.length) return t('coop.assign.slotUnknown');
-  if (emplacementsDuGroupe({ net, party })[rang]?.heroId) return t('coop.assign.slotTaken');
-  return refusDuSiegeInconnu(net, siege);
+export function refusDAttribuerLEmplacement(s: GroupeALaTable, rang: number, siege: number): string | null {
+  if (!Number.isInteger(rang) || rang < 0 || rang >= s.tailleDuGroupe) return t('coop.assign.slotUnknown');
+  if (emplacementsDuGroupe(s)[rang]?.heroId) return t('coop.assign.slotTaken');
+  return refusDuSiegeInconnu(s.net, siege);
 }
 
 /** Le réseau après l'attribution du héros `heroId` au siège `seat` (lobby) : décidée par l'hôte seul, refusée par
@@ -140,9 +145,10 @@ export function poserLeSiegeMJ(net: NetState, seat: number | null): NetState {
 
 /** Le réseau après l'attribution de l'EMPLACEMENT `slot` de l'écran d'équipe au siège `seat`, que son
  *  joueur remplira : décidée par l'hôte seul, refusée par `refusDAttribuerLEmplacement`, sinon `net` inchangé. */
-export function attribuerLEmplacement(net: NetState, party: GroupeAssis['party'], slot: number, seat: number): NetState {
-  if (net.mode !== 'hote' || refusDAttribuerLEmplacement(net, party, slot, seat)) return net;
-  const slots = [...net.slots];
+export function attribuerLEmplacement(s: GroupeALaTable, slot: number, seat: number): NetState {
+  const { net } = s;
+  if (net.mode !== 'hote' || refusDAttribuerLEmplacement(s, slot, seat)) return net;
+  const slots = Array.from({ length: Math.max(net.slots.length, slot + 1) }, (_, rang) => net.slots[rang] ?? 0);
   slots[slot] = seat;
   return { ...net, slots };
 }
@@ -166,7 +172,7 @@ export interface SiegeOffert {
 
 /** Chaque attribution de siège que l'hôte d'une session peut jouer (#3009) : chaque héros du groupe, chaque emplacement
  *  vide (`emplacementsDuGroupe`), puis le rôle MJ ; aucune hors du mode `hote`. */
-export function siegesOfferts(s: Pick<Jeu, 'net' | 'party'>): SiegeOffert[] {
+export function siegesOfferts(s: Pick<Jeu, 'net' | 'party' | 'tailleDuGroupe'>): SiegeOffert[] {
   if (s.net.mode !== 'hote') return [];
   const table = siegesDeLaTable(s.net);
   const parSiege = (tient: (seat: number) => boolean, intention: (seat: number) => Intention): ChoixDeSiege[] =>

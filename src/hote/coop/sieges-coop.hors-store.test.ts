@@ -8,7 +8,7 @@ import { idsDeTest, rosterDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { FakeTransport } from './transport.testkit';
 import { HostSession, GuestSession } from './session';
-import { ouvrirLeBanc } from '../../noyau/banc.testkit';
+import { ouvrirLeBanc, TAILLE_DU_GROUPE_DE_TEST } from '../../noyau/banc.testkit';
 import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { emplacementsDuGroupe } from '../../noyau/sieges';
@@ -27,7 +27,7 @@ function table() {
   const [h1] = tousLesHerosDeScenario(idsDeTest);
   const hote = ouvrirLeBanc({ etat: { party: [h1], net: { ...initialNet(), mode: 'hote', roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, slots: [0, 0, 1, 0] } } });
   // L'invité : son état de jeu, posé par chaque instantané reçu (un seul jeu se branche par test).
-  const invite = { etat: { ...etatInitialDuJeu(), net: { ...initialNet(), mode: 'invite' as const, mySeat: 1, roomCode: 'ABCDEF' } } as EtatDeJeu };
+  const invite = { etat: { ...etatInitialDuJeu(), tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, net: { ...initialNet(), mode: 'invite' as const, mySeat: 1, roomCode: 'ABCDEF' } } as EtatDeJeu };
   const host = new HostSession({
     build: 'test',
     applyIntent: (action, args, seat) => { appliquerLIntentionDUnSiege(hote.getState, seat, action, args); },
@@ -79,7 +79,7 @@ describe('Engager en coop : le héros de chaque siège entre au groupe (#2907 S3
     });
     // L'invité au siège `siege` : son miroir, ses intentions vers l'hôte ; l'entropie de chaque siège est sa source propre.
     const invite = (siege: number, label: string) => {
-      const miroir = { etat: { ...etatInitialDuJeu(), net: { ...initialNet(), mode: 'invite' as const, mySeat: siege, roomCode: 'ABCDEF' } } as EtatDeJeu };
+      const miroir = { etat: { ...etatInitialDuJeu(), tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, net: { ...initialNet(), mode: 'invite' as const, mySeat: siege, roomCode: 'ABCDEF' } } as EtatDeJeu };
       const session = new GuestSession({ build: 'test', label, applySnapshot: (d) => { miroir.etat = appliquerLInstantane(d, miroir.etat).etat; } });
       const [a, b] = FakeTransport.pair();
       host.addGuest(a, siege);
