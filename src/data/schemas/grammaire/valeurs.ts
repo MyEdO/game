@@ -1,4 +1,4 @@
-import { nommerChamps, nommerNoeud, metaDesChamps, type MetaDesChamps } from './meta';
+import { nommerChamps, nommerNoeud, metaDesChamps, type MetaDesChamps, type NomDeNoeud } from './meta';
 /**
  * VALEURS de la grammaire de document (#1466 L1a) — les types de VALEUR partagés par tout document
  * de l'application : source, dés, formule, difficulté, caractéristique, localisation, apparence,
@@ -56,7 +56,6 @@ import { INSTANCIABLE_PAR_ID } from './sousListes';
 import { libelleDeValeur } from './meta';
 import { descendre } from './descente';
 import { marquerProduit, produitDe } from './interne/produits';
-import { saisonParId } from '../../saisons';
 import { LIBELLES_DES_ICONES } from '../icons';
 import { MAX_FRAGMENTS, estGraphieDeChapitre } from '../source/decoupe';
 
@@ -1041,32 +1040,27 @@ export const replisSansExposeSchema = nommerChamps(z.strictObject({
   maison: maisonSchema.optional(),
 }), { cible: { label: "cible" }, maison: { label: "arbitrage maison" } });
 
-const libelleDeSaison = (cle: string): string => saisonParId(cle)?.label ?? cle;
+/** Les noms de `saisonSchema` et de `parSaison` : leurs saisons se nomment par `weather.json › seasons[]`. Le type
+ *  déclaré `NomDeNoeud` garde leur inférence hors du type du `Catalogue`, qui les compose. */
+const SAISONS_AU_CATALOGUE: NomDeNoeud = { libellesAuCatalogue: 'weather' };
+const PAR_SAISON: NomDeNoeud = { ...SAISONS_AU_CATALOGUE, label: 'par saison' };
 
 /**
  * UNE VALEUR PAR SAISON — quatre colonnes saisonnières (`Season`, `src/engine/travelStages.ts`) :
  * disponibilité d100 (MDG 15 l.406-418, MSRC 13 l.73-78) et prix de base (MDG 15 l.422-434, MSRC 13
  * l.84-89) des cargaisons, modificateur de la météo marine (MDG 13 l.164-166). Les quatre clés se
- * déclarent ICI, une seule fois pour le dépôt ; ce que la colonne CONTIENT reste au porteur. Le libellé
- * d'une colonne est celui de la saison en donnée (`saisonParId`), lu à chaque accès ; une saison sans
- * fiche se nomme par sa clé.
+ * déclarent ICI, une seule fois pour le dépôt ; ce que la colonne CONTIENT reste au porteur. Chaque clé se
+ * nomme par `weather.json › seasons[]` sous le catalogue (`libellesDesCles`).
  */
 export const parSaison = <T extends z.ZodType>(valeur: T) =>
-  marquerProduit(nommerChamps(z.strictObject({ printemps: valeur, ete: valeur, automne: valeur, hiver: valeur }), {
-    printemps: { get label() { return libelleDeSaison('printemps'); } },
-    ete: { get label() { return libelleDeSaison('ete'); } },
-    automne: { get label() { return libelleDeSaison('automne'); } },
-    hiver: { get label() { return libelleDeSaison('hiver'); } },
-  }), 'parSaison', 'saisons');
+  marquerProduit(nommerNoeud(z.strictObject({ printemps: valeur, ete: valeur, automne: valeur, hiver: valeur }), PAR_SAISON), 'parSaison', 'saisons');
 
 /** Les clés de `parSaison`, lues sur son nœud. */
 type Saison = keyof ReturnType<typeof parSaison<z.ZodNever>>['shape'];
 
-/** Une SAISON, valeur d'un champ : les clés de `parSaison`, chacune nommée par sa fiche (`saisonParId`), lue
- *  à chaque accès. */
-export const saisonSchema = enumNomme(
-  Object.defineProperties({}, tableTotale(Object.keys(parSaison(z.never()).shape) as Saison[], (s) => ({ enumerable: true, get: () => libelleDeSaison(s) }))) as Record<Saison, string>,
-);
+/** Une SAISON, valeur d'un champ : les clés de `parSaison`, chacune nommée par `weather.json › seasons[]` sous le
+ *  catalogue (`valeursSous`). */
+export const saisonSchema = nommerNoeud(z.enum(Object.keys(parSaison(z.never()).shape) as [Saison, ...Saison[]]), SAISONS_AU_CATALOGUE);
 
 /**
  * PRIX DE BASE d'une cargaison par SAISON (MDG 15 l.422-434, MSRC 13 l.80-90) : le résolveur y lit la

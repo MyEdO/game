@@ -263,7 +263,7 @@ function designationsHors(cibles: readonly CibleDeReference[], id: string, hors:
   const { typees, chaines } = indexDesReferences(paquets);
   return [...cibles.flatMap((cible) => (typees.get(cleDeReference(cible, id)) ?? []).filter((d) => !cible.startsWith('local:') || memeDocument!(d))), ...(chaines.get(id) ?? [])]
     .filter((d) => hors === undefined || !traverse(d.document, d.chemin, hors))
-    .map((d) => `${d.fichier} › ${cheminLisible(lieuDe(d.schema, d.document, d.chemin))}`);
+    .map((d) => `${d.fichier} › ${cheminLisible(lieuDe(d.schema, d.document, d.chemin, catalogueDuProcessus()))}`);
 }
 
 /** Qui désigne l'entrée `id` de la catégorie `categoryKey` dans `src/data` et dans les paquets `paquets`

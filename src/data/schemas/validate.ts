@@ -21,7 +21,7 @@ import { dependancesDuRaffinement } from './grammaire/ref';
 import { SOURCES_DE_SPECS } from './grammaire/sourcesDeSpecs';
 import { atteindre, champDeCharge, cleDesLibellesDeLaSource, collectionDe, noeudsDeLElement, type EspaceDeNoms } from './grammaire/collection-cle';
 import { DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE, OBJECT_CATEGORY_DERIVE } from './exposition-derivee';
-import { valeursDe, metaDesChamps, nomDeNoeud, type MetaChamp } from './grammaire/meta';
+import { valeursDe, metaDesChamps, nomDeNoeud, libellesDesCles, type MetaChamp } from './grammaire/meta';
 import { proseNonMaterialisee, versDisque } from './grammaire/prose';
 import { mecaniqueDe, regimesDuNoeud, type Regimes } from './grammaire/mecanique';
 import type { Catalogue } from './catalogue/catalogue';
@@ -47,8 +47,8 @@ export type Faute = {
   readonly code: string;
 };
 
-/** #2432 */
-export function lieuDe(schema: unknown, valeur: unknown, chemin: readonly (string | number)[]): SegmentDeLieu[] {
+/** #2432 ; chaque champ nommé sous `cat` (`libellesDesCles`). */
+export function lieuDe(schema: unknown, valeur: unknown, chemin: readonly (string | number)[], cat: Catalogue): SegmentDeLieu[] {
   const lieu: SegmentDeLieu[] = [];
   let noeuds = ouverts([schema], valeur);
   for (const segment of chemin) {
@@ -65,10 +65,10 @@ export function lieuDe(schema: unknown, valeur: unknown, chemin: readonly (strin
       if (cle === undefined) lieu.push({ genre: 'rang', rang: segment + 1, nom });
       else lieu.push({ genre: 'element', liste, cle, nom, ...(estConteneur(enfant) && typeof enfant.label === 'string' ? { libelle: enfant.label } : {}) });
     } else {
-      const metas = noeuds.map(n => metaDesChamps(n)?.[segment]).filter((m): m is MetaChamp => !!m);
+      const libelles = noeuds.map(n => libellesDesCles(n, cat)?.[segment]).filter((l): l is string => l !== undefined);
       const declares = noeuds.filter(n => enfantsDe(n).some(e => e.cle === segment));
-      if (declares.length && !metas.length) throw new Error(`champ connu sans nom : ${segment}`);
-      const noms = [...new Set(metas.map(m => m.label))];
+      if (declares.length && !libelles.length) throw new Error(`champ connu sans nom : ${segment}`);
+      const noms = [...new Set(libelles)];
       const parents = [...new Set(noeuds.map(nomDeNoeud).map(n => n?.nom).filter((n): n is string => !!n))];
       const commun = parents.length === 1 ? parents[0] : undefined;
       if (noms.length > 1 && !commun) throw new Error(`noms divergents sans parent commun : ${segment}`);
@@ -83,10 +83,10 @@ export function lieuDe(schema: unknown, valeur: unknown, chemin: readonly (strin
 }
 
 /** Les fautes de `valeur` refusée par `schema` (son `ZodError`), dans l'ordre de ses `issues`. */
-function fautesDe(schema: unknown, valeur: unknown, error: z.ZodError): readonly Faute[] {
+function fautesDe(schema: unknown, valeur: unknown, error: z.ZodError, cat: Catalogue): readonly Faute[] {
   return error.issues.map((iss) => {
     const chemin = iss.path.map((k) => (typeof k === 'number' ? k : String(k)));
-    return { chemin, lieu: lieuDe(schema, valeur, chemin), message: iss.message, code: iss.code };
+    return { chemin, lieu: lieuDe(schema, valeur, chemin, cat), message: iss.message, code: iss.code };
   });
 }
 
@@ -396,7 +396,7 @@ export function validateDataset(file: string, value: unknown, cat: Catalogue): s
  *  tire son rapport (`rapportDeFautes`) et sa surface les lit sans re-parser de texte. */
 export function validateDocument(schema: z.ZodType, value: unknown, cat: Catalogue): readonly Faute[] | null {
   const result = parserSousCatalogue(schema, value, cat);
-  return result.success ? null : fautesDe(schema, value, result.error);
+  return result.success ? null : fautesDe(schema, value, result.error, cat);
 }
 
 /** Refus d'une forme VIVANTE (`validerFormeVivante`) : la cause dit laquelle des deux portes refuse. */
@@ -415,6 +415,6 @@ export function validerFormeVivante(schema: z.ZodType, value: unknown, cat: Cata
   const cause = 'prose-non-materialisee';
   return {
     cause,
-    fautes: nus.map((chemin) => ({ chemin, lieu: lieuDe(schema, value, chemin), message: 'passage adressé sans son texte.', code: cause })),
+    fautes: nus.map((chemin) => ({ chemin, lieu: lieuDe(schema, value, chemin, cat), message: 'passage adressé sans son texte.', code: cause })),
   };
 }

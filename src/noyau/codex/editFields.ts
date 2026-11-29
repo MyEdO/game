@@ -6,7 +6,7 @@
  * union (`unionDuNoeud`) et l'élément d'une liste (`elementDuNoeud`).
  */
 import { LIBELLES_ENVELOPPE, type CleEnveloppe } from '../../data/schemas/grammaire/document';
-import { derouleEnum, libelleDeValeur, metaDesChamps, nomDeNoeud, valeursDe, type MetaChamp } from '../../data/schemas/grammaire/meta';
+import { derouleEnum, libellesDesCles, metaDesChamps, nomDeNoeud, valeursDe, valeursSous, type MetaChamp } from '../../data/schemas/grammaire/meta';
 import { declarationDEnfants, defDe, enfantsDe, ouverts, pasDeDonnee, valeursAdmises, type DeclarationDEnfants } from '../../data/schemas/grammaire/descente';
 import { collectionDe } from '../../data/schemas/grammaire/collection-cle';
 import {
@@ -200,7 +200,7 @@ export function champsDeclares(noeud: unknown): (readonly [string, unknown])[] |
  *  (`choixDeLaFeuilleDId`), des spécialisations de chacune de ses feuilles `specDe` dont l'entrée est FERMÉE
  *  (`choixDeLaSpec`, `entreeOuverte`), une entrée ouverte restant un texte, et des valeurs de ses énumérations et
  *  littéraux membres ; sinon, de sa seule forme,
- *  les valeurs d'une énumération (`libelleDeValeur`), d'un littéral (`libelleDuLitteral`), faux et vrai d'un
+ *  les valeurs d'une énumération (`valeursSous`), d'un littéral (`libelleDuLitteral`), faux et vrai d'un
  *  booléen ; de plusieurs formes qui sont chacune un choix (une union de littéraux), la réunion, sans doublon, de leurs
  *  valeurs ; `undefined` pour tout autre nœud. Retenues par nœud (`memoByRef`). */
 export const choixDuNoeud = (noeud: unknown): readonly ValeurDuChoix[] | undefined =>
@@ -227,7 +227,10 @@ const choixRetenus = memoByRef((noeud: object): readonly ValeurDuChoix[] | undef
   const def = defDe(n);
   const nommees = (valeurs: readonly (string | number | boolean)[], libelle: (v: string | number | boolean) => string): ValeurDuChoix[] => valeurs.map((valeur) => ({ valeur, libelle: libelle(valeur) }));
   switch (def?.type) {
-    case 'enum': return nommees(Object.values(def.entries ?? {}) as string[], (v) => libelleDeValeur(n, v as string));
+    case 'enum': {
+      const noms = valeursSous(n, catalogueDuProcessus());
+      return nommees(Object.values(def.entries ?? {}) as string[], (v) => noms?.[v as string] ?? (v as string));
+    }
     case 'literal': {
       const valeurs = def.values as unknown[];
       const primitives = valeurs.every((v): v is string | number | boolean => ['string', 'number', 'boolean'].includes(typeof v));
@@ -551,7 +554,7 @@ export interface RegimeDeLibelle {
  * une méta dessus) ; sinon méta d'édition du def ; sinon la clé technique — seam d'extinction à
  * mesure de l'adoption (L1b #1467).
  *
- * Au régime `profondeur`, un sous-champ se nomme par la méta de SON nœud objet (`nommerChamps`), lue
+ * Au régime `profondeur`, un sous-champ se nomme par SON nœud objet sous `cat` (`libellesDesCles`), lu
  * sur la fermeture `ouverts` (optionnel, union) — ni l'enveloppe ni la méta du document, qui décrivent
  * le PREMIER NIVEAU ; à défaut, sa clé technique.
  *
@@ -559,8 +562,8 @@ export interface RegimeDeLibelle {
  * un DISCRIMINANT de charge utile (characteristics/qualities/skills/trappings/spells, mesuré) — le
  * libeller « Type de document » mentirait à l'écran.
  */
-export function libelleDuChamp(key: string, { meta, noeud, niveau = 'document' }: RegimeDeLibelle = {}): string {
-  if (niveau === 'profondeur') return ouverts([noeud]).map((n) => metaDesChamps(n)?.[key]?.label).find((l) => l !== undefined) ?? key;
+export function libelleDuChamp(key: string, { meta, noeud, niveau = 'document' }: RegimeDeLibelle = {}, cat: Catalogue = catalogueDuProcessus()): string {
+  if (niveau === 'profondeur') return ouverts([noeud]).map((n) => libellesDesCles(n, cat)?.[key]).find((l) => l !== undefined) ?? key;
   // Lecture sur les PROPRES clés de la table (jamais la chaîne de prototypes : `toString` rendrait
   // une fonction là où l'écran attend une chaîne).
   if (Object.prototype.hasOwnProperty.call(LIBELLES_ENVELOPPE, key) && !(key === 'type' && !meta)) return LIBELLES_ENVELOPPE[key as CleEnveloppe];
@@ -570,14 +573,14 @@ export function libelleDuChamp(key: string, { meta, noeud, niveau = 'document' }
 /** Champs (ordre = 1re apparition), type inféré du 1er échantillon non-null de chaque clé — et, pour
  *  un tableau, de l'UNION de ses éléments sur toutes les entrées ; libellé par `libelleDuChamp`
  *  (la `meta` du def, quand il en a une, arrive par le registre de schémas).
- *  Au régime `profondeur`, un nœud objet NOMMÉ (`nommerChamps`) dont les échantillons n'ont que des clés
+ *  Au régime `profondeur`, un nœud objet NOMMÉ sous `cat` (`libellesDesCles`) dont les échantillons n'ont que des clés
  *  déclarées offre TOUS ses champs, dans l'ordre de sa déclaration : un champ qu'aucun échantillon ne
  *  porte prend son kind de son nœud. */
-export function inferFields(entries: Record<string, unknown>[], regime: RegimeDeLibelle = {}): FieldDesc[] {
+export function inferFields(entries: Record<string, unknown>[], regime: RegimeDeLibelle = {}, cat: Catalogue = catalogueDuProcessus()): FieldDesc[] {
   const vues: string[] = [];
   for (const e of entries) for (const k of Object.keys(e)) if (!vues.includes(k)) vues.push(k);
   const ferme = ouverts([regime.noeud]);
-  const declares = regime.niveau === 'profondeur' ? ferme.map((n) => metaDesChamps(n)).find((m) => m !== undefined) : undefined;
+  const declares = regime.niveau === 'profondeur' ? ferme.map((n) => libellesDesCles(n, cat)).find((m) => m !== undefined) : undefined;
   const keys = declares && vues.every((k) => Object.prototype.hasOwnProperty.call(declares, k)) ? Object.keys(declares) : vues;
   return keys.map((key) => {
     let sample: unknown;
@@ -599,22 +602,22 @@ export function inferFields(entries: Record<string, unknown>[], regime: RegimeDe
     }
     const echantillon = Array.isArray(sample) ? elements : sample;
     // Un champ ÉNUMÉRÉ se rend en `select` : ses options ET leurs libellés viennent de son NŒUD
-    // (`enumNomme`, #1694), jamais de la donnée observée — une valeur qu'aucune entrée ne porte encore
+    // (`valeursSous`, #1694), jamais de la donnée observée — une valeur qu'aucune entrée ne porte encore
     // reste proposable, et une valeur inconnue de l'enum n'est pas proposée. Le NŒUD vaut à TOUTE
     // profondeur : un champ énuméré de sous-formulaire se nomme comme un champ de racine.
     const noeud = ferme.flatMap(enfantsDe).find((e) => e.cle === key)?.noeud;
-    const valeurs = valeursDe(noeud);
+    const valeurs = valeursSous(noeud, cat);
     // Le VIDABLE et la valeur vide se lisent sur le NŒUD ; l'échantillon ne tranche qu'un champ hors schéma.
     const absence = absenceDuNoeud(noeud);
     const nullable = absence === undefined ? sawNull || sample === undefined : absence !== false;
-    if (valeurs) return { key, label: libelleDuChamp(key, regime), kind: (derouleEnum(noeud)?.liste ? 'selectList' : 'select') as FieldKind, nullable, valeurs, noeud };
+    if (valeurs) return { key, label: libelleDuChamp(key, regime, cat), kind: (derouleEnum(noeud)?.liste ? 'selectList' : 'select') as FieldKind, nullable, valeurs, noeud };
     // Un champ qui porte ici un tableau, là un scalaire (union `booléen | chaînes`) n'a aucun contrôle
     // structuré qui rende ses deux formes : il s'édite en JSON.
     // Le texte d'une prose nommée (`proseNommee`) se saisit sur plusieurs lignes.
     const infere = tableaux && scalaires ? 'json' : !vues.includes(key) ? kindDuNoeud(key, noeud) : kindDuChampVu(key, noeud, echantillon);
     const kind = infere === 'text' && ferme.some((n) => declarationProseNommee(n)?.champ === key) ? 'textarea' : infere;
     const bornes = kind === 'number' ? bornesDuNoeud(noeud) : undefined;
-    return { key, label: libelleDuChamp(key, regime), kind, nullable, noeud, ...(bornes ? { bornes } : {}) };
+    return { key, label: libelleDuChamp(key, regime, cat), kind, nullable, noeud, ...(bornes ? { bornes } : {}) };
   });
 }
 

@@ -23,11 +23,12 @@ const doc = document(
         weather: weatherIdSchema,
       }), { ...metaDesChamps(plageSchema, { exigees: true }), weather: { label: 'Météo' } }),
       {
-        champs: { id: z.string(), label: z.string(), source: sourceRefSchema.optional() },
+        champs: { id: z.string(), label: z.string().min(1), source: sourceRefSchema.optional() },
         meta: { id: { label: 'Identifiant' }, label: { label: 'Libellé' }, source: { label: 'Source' } },
       },
     ),
     'id',
+    { espace: {} },
   ),
   /** EDOC 8 l.82 */
   physicalTestChars: z.array(charKeySchema),

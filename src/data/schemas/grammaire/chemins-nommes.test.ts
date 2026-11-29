@@ -19,6 +19,8 @@ import { effectSchema, libelleEffet } from '../defs-scenes/effets';
 import { placeServiceSchema } from '../defs-scenes/worldmap';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
+const cat = catalogueDuProcessus();
+
 const sceneJouet = () => {
   const scene = emptyScene('scene-test', 4, 4);
   scene.id = 'scene-jouet';
@@ -29,7 +31,7 @@ const projetJouet = () => ({ type: 'projet', id: 'jouet', label: 'Jouet', versio
 
 describe('chemins nommés par leur schéma', () => {
   it('couvre tous les objets atteints, charges dynamiques comprises', () => {
-    const mesure = mesurerCheminsNommes(DEFS_DE_DOCUMENT.map(def => def.schema));
+    const mesure = mesurerCheminsNommes(DEFS_DE_DOCUMENT.map(def => def.schema), cat);
     console.log(JSON.stringify({ objets: mesure.objets, champs: mesure.champs, fautes: mesure.fautes }));
     expect(mesure.fautes).toEqual([]);
     expect(DEFS_DE_DOCUMENT.length).toBeGreaterThanOrEqual(128);
@@ -40,7 +42,7 @@ describe('chemins nommés par leur schéma', () => {
   });
   it('nomme un champ absent par son parent', () => {
     const schema = nommerChamps(z.strictObject({ texte: z.string() }), { texte: { label: 'texte attendu' } });
-    expect(cheminLisible(lieuDe(schema, {}, ['texte']))).toBe('texte attendu');
+    expect(cheminLisible(lieuDe(schema, {}, ['texte'], cat))).toBe('texte attendu');
   });
   it('refuse les métas absentes et orphelines', () => {
     expect(() => nommerChamps(z.strictObject({ texte: z.string() }), {} as never)).toThrow('texte');
@@ -69,14 +71,14 @@ describe('chemins nommés par leur schéma', () => {
   });
   it('porte le journal récursif, sans traduction locale', () => {
     const scene = { type: 'scene', id: 's', label: 'Scène', dimensions: { w: 1, h: 1 }, tiles: [], entities: [], triggers: [{ id: 'trig-0', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'journal', desc: '' } }] } }] };
-    const faute = validateDocument(sceneSchema, scene, catalogueDuProcessus())?.find(f => f.chemin[f.chemin.length - 1] === 'desc');
+    const faute = validateDocument(sceneSchema, scene, cat)?.find(f => f.chemin[f.chemin.length - 1] === 'desc');
     expect(faute).toBeDefined();
     expect(cheminLisible(faute!.lieu)).toBe('déclencheur « trig-0 » › étape 1 › effet Journal › texte');
   });
   const journalVide = () => ({ kind: 'effet', effet: { type: 'journal', desc: '' } });
   const lieuxDeJournaux = (flow: unknown) => {
     const scene = { type: 'scene', id: 's', label: 'Scène', dimensions: { w: 1, h: 1 }, tiles: [], entities: [], triggers: [{ id: 'trig-0', rect: { x: 0, y: 0, w: 1, h: 1 }, flow }] };
-    const fautes = validateDocument(sceneSchema, scene, catalogueDuProcessus())!.filter(f => f.chemin[f.chemin.length - 1] === 'desc');
+    const fautes = validateDocument(sceneSchema, scene, cat)!.filter(f => f.chemin[f.chemin.length - 1] === 'desc');
     expect(fautes).toHaveLength(2);
     return fautes.map(f => cheminLisible(f.lieu));
   };
@@ -98,16 +100,16 @@ describe('chemins nommés par leur schéma', () => {
     const enfant = nommerNoeud(nommerChamps(z.strictObject({ id: z.string(), texte: z.string() }), { id: { label: 'identifiant' }, texte: { label: 'texte' } }), { element: 'réponse' });
     const simple = nommerChamps(z.strictObject({ choix: z.array(enfant) }), { choix: { label: 'réponses' } });
     const cle = nommerChamps(z.strictObject({ choix: listeCle(enfant, 'id') }), { choix: { label: 'réponses' } });
-    for (const schema of [simple, cle]) expect(cheminLisible(lieuDe(schema, { choix: [{}] }, ['choix', 0, 'texte']))).toBe('réponse 1 › texte');
-    expect(cheminLisible(lieuDe(cle, { choix: [{ id: 'r-1' }] }, ['choix', 0, 'texte']))).toBe('réponse « r-1 » › texte');
+    for (const schema of [simple, cle]) expect(cheminLisible(lieuDe(schema, { choix: [{}] }, ['choix', 0, 'texte'], cat))).toBe('réponse 1 › texte');
+    expect(cheminLisible(lieuDe(cle, { choix: [{ id: 'r-1' }] }, ['choix', 0, 'texte'], cat))).toBe('réponse « r-1 » › texte');
   });
   it('garde une enveloppe fautive, masque seulement une enveloppe intermédiaire', () => {
     const schema = nommerChamps(z.strictObject({ flow: nommerChamps(z.strictObject({ texte: z.string() }), { texte: { label: 'texte' } }) }), { flow: { label: 'enchaînement', transparent: true } });
-    expect(cheminLisible(lieuDe(schema, {}, ['flow']))).toBe('enchaînement');
-    expect(cheminLisible(lieuDe(schema, {}, ['flow', 'texte']))).toBe('texte');
-    expect(cheminLisible(lieuDe(schema, {}, ['clé-étrangère']))).toBe('champ inconnu « clé-étrangère »');
+    expect(cheminLisible(lieuDe(schema, {}, ['flow'], cat))).toBe('enchaînement');
+    expect(cheminLisible(lieuDe(schema, {}, ['flow', 'texte'], cat))).toBe('texte');
+    expect(cheminLisible(lieuDe(schema, {}, ['clé-étrangère'], cat))).toBe('champ inconnu « clé-étrangère »');
     const variantes = z.union([schema, nommerChamps(z.strictObject({ flow: schema.shape.flow }), { flow: { label: 'enchaînement' } })]);
-    expect(cheminLisible(lieuDe(variantes, {}, ['flow', 'texte']))).toBe('enchaînement › texte');
+    expect(cheminLisible(lieuDe(variantes, {}, ['flow', 'texte'], cat))).toBe('enchaînement › texte');
   });
   it('reprend le sens des noms au propriétaire des champs', () => {
     for (const [schema, chemin, nom] of [
@@ -119,9 +121,9 @@ describe('chemins nommés par leur schéma', () => {
       [restPlacesSchema, ['maison'], 'chez soi'],
       [sceneSchema, ['rest', 'maison'], 'repos › chez soi'],
       [placeServiceSchema, ['rest', 'quality'], 'repos › qualité'],
-    ] as const) expect(cheminLisible(lieuDe(schema, {}, chemin))).toBe(nom);
+    ] as const) expect(cheminLisible(lieuDe(schema, {}, chemin, cat))).toBe(nom);
     for (const cle of ['focusNoMiscastOnDouble', 'castNoMiscastOnDouble']) {
-      expect(cheminLisible(lieuDe(combatFeatureSchema, {}, [cle]))).toMatch(/^aucune Imparfaite sur un double réussi /);
+      expect(cheminLisible(lieuDe(combatFeatureSchema, {}, [cle], cat))).toMatch(/^aucune Imparfaite sur un double réussi /);
     }
   });
   it('dérive chaque nom d’effet de son titre court propriétaire', () => {
@@ -139,14 +141,14 @@ describe('chemins nommés par leur schéma', () => {
     const variante = (type: 'a' | 'b', nom: string) => nommerChamps(z.strictObject({ type: z.literal(type), value: z.string() }), { type: { label: 'type' }, value: { label: nom } });
     const schema = nommerNoeud(z.discriminatedUnion('type', [variante('a', 'premier texte'), variante('b', 'second texte')]), { nom: 'texte commun' });
     for (const valeur of [{}, { type: 'invalide' }]) {
-      expect(cheminLisible(lieuDe(schema, valeur, ['type']))).toBe('type');
-      expect(cheminLisible(lieuDe(schema, valeur, ['value']))).toBe('texte commun');
+      expect(cheminLisible(lieuDe(schema, valeur, ['type'], cat))).toBe('type');
+      expect(cheminLisible(lieuDe(schema, valeur, ['value'], cat))).toBe('texte commun');
     }
-    expect(cheminLisible(lieuDe(schema, { type: 'b' }, ['value']))).toBe('second texte');
+    expect(cheminLisible(lieuDe(schema, { type: 'b' }, ['value'], cat))).toBe('second texte');
   });
   it('retrouve les vraies charges imbriquées des opérations', () => {
     const donnee = { op: 'transform', tag: 'transformation', ops: [{ op: 'heal' }] };
-    const fautes = validateDocument(gameOpSchema, donnee, catalogueDuProcessus())!;
+    const fautes = validateDocument(gameOpSchema, donnee, cat)!;
     expect(fautes).toHaveLength(1);
     expect(fautes[0].chemin).toEqual(['ops', 0, 'amount']);
     expect(cheminLisible(fautes[0].lieu)).toBe('opérations 1 › quantité');
@@ -158,17 +160,17 @@ describe('chemins nommés par leur schéma', () => {
     const partiel = nommerChamps(original.partial(), noms);
     const affine = nommerChamps(original.superRefine(() => {}), noms);
     for (const schema of [etendu, partiel, affine, original.optional(), z.lazy(() => original), original.pipe(z.transform(v => v))]) {
-      expect(cheminLisible(lieuDe(schema, undefined, ['texte']))).toBe('texte');
+      expect(cheminLisible(lieuDe(schema, undefined, ['texte'], cat))).toBe('texte');
     }
     const doc = document('jouet', 'config', { contenu: original }, { contenu: { label: 'contenu' } }, { codex: { exempt: { kind: 'vocabulaire-app-interne', raison: 'fixture de test sans exposition' } }, edit: { none: 'fixture' } });
-    for (const schema of [doc.entree, doc.entreePartielle]) expect(cheminLisible(lieuDe(schema, {}, ['contenu', 'texte']))).toBe('contenu › texte');
+    for (const schema of [doc.entree, doc.entreePartielle]) expect(cheminLisible(lieuDe(schema, {}, ['contenu', 'texte'], cat))).toBe('contenu › texte');
   });
   it('reprend les noms des seuls champs republiables dans la variante finale', () => {
     const doc = document('jouet', 'config', { contenu: z.string(), autre: z.number() }, { contenu: { label: 'texte republié' }, autre: { label: 'autre quantité' } }, { codex: { exempt: { kind: 'vocabulaire-app-interne', raison: 'fixture de test sans exposition' } }, edit: { none: 'fixture' } }, { variantes: ['contenu'] });
     for (const schema of [doc.entree, doc.entreePartielle]) {
-      expect(cheminLisible(lieuDe(schema, {}, ['variants', 0, 'contenu']))).toBe('Variantes 1 › texte republié');
-      expect(cheminLisible(lieuDe(schema, {}, ['variants', 0, 'when']))).toBe('Variantes 1 › condition');
-      expect(mesurerCheminsNommes([schema]).fautes).toEqual([]);
+      expect(cheminLisible(lieuDe(schema, {}, ['variants', 0, 'contenu'], cat))).toBe('Variantes 1 › texte republié');
+      expect(cheminLisible(lieuDe(schema, {}, ['variants', 0, 'when'], cat))).toBe('Variantes 1 › condition');
+      expect(mesurerCheminsNommes([schema], cat).fautes).toEqual([]);
     }
     const base = { type: 'jouet', id: 'jouet', label: 'Jouet', maison: 'fixture', contenu: 'texte', autre: 1 };
     expect(doc.entree.safeParse({ ...base, variants: [{ when: { rule: 'combat-aa-avantage-groupe' } }] }).success).toBe(true);
