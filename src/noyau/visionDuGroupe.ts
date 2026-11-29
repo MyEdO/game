@@ -139,6 +139,10 @@ export function nomEnVue(etat: Jeu, id: string): PlayerText | null {
   return c ? nomObserve(c) : null;
 }
 
+/** Le nom du membre `h` de la compagnie du groupe : `nomEnVue`, sinon, en réserve, son nom (`nomObserve`).
+ *  MyEdO/game#5251 */
+export const nomDuMembre = (etat: Jeu, h: Combatant): PlayerText => nomEnVue(etat, h.id) ?? nomObserve(h);
+
 type EtatDesPersonnesVues = EntreesDeLaConnaissance & Pick<EtatDeJeu, 'personnesVues' | 'campaignNarratif'>;
 
 function memoireDesPersonnes(etat: Pick<EtatDesPersonnesVues, 'scene' | 'personnesVues'>): Record<string, PlayerText> | undefined {

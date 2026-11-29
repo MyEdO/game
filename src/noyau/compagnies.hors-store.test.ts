@@ -96,6 +96,20 @@ describe('les compagnies', () => {
     expect(toBrass(bourseDeLaCompagnie(s, bande))).toBe(toBrass(totalDesBourses(s.party)) + enReserve[0]);
   });
 
+  it('renvoyer un héros d’une compagnie lègue sa bourse à un vivant de cette compagnie, jamais au groupe engagé', () => {
+    const { banc, bande, candidats } = deuxCompagnies(4);
+    banc.getState().recruterLeHeros(engage('b1'));
+    banc.getState().recruterLeHeros(engage('c1'), candidats);
+    banc.getState().recruterLeHeros(engage('c2'), candidats);
+    const avant = banc.getState();
+    banc.getState().renvoyerLeHeros('c1');
+    const s = banc.getState();
+    expect(toBrass(bourseDeLaCompagnie(s, bande))).toBe(toBrass(bourseDeLaCompagnie(avant, bande)));
+    expect(toBrass(bourseDeLaCompagnie(s, candidats))).toBe(toBrass(bourseDeLaCompagnie(avant, candidats)));
+    banc.getState().renvoyerLeHeros('c2');
+    expect(toBrass(bourseDeLaCompagnie(banc.getState(), bande))).toBe(toBrass(bourseDeLaCompagnie(avant, bande)));
+  });
+
   it('au chargement, un État inconnu d’un héros en réserve seul est retiré et dit', () => {
     const { banc, candidats } = deuxCompagnies(1);
     banc.getState().recruterLeHeros(engage('a'));

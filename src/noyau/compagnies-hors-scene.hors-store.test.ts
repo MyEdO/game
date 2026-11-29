@@ -19,8 +19,11 @@ import { emptyScene } from './monde/scene';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { t } from '../i18n';
 import { seedBattleRng } from './battleRng';
-import type { Combatant } from '../engine/types';
+import type { Combatant, ItemInstance } from '../engine/types';
 import { DESIGNATIONS } from './designations';
+import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { toBrass } from '../engine/money';
+import { marchandEnVue } from './marchandEnVue';
 
 /** Un banc à deux engagés et deux compagnies ; `r` passe à la réserve de la compagnie du groupe. */
 function unMembreEnReserve() {
@@ -38,6 +41,81 @@ function unMembreEnReserve() {
   };
   return { banc, enReserve, persistes };
 }
+
+/** `unMembreEnReserve`, chaque héros à 10 CO, l'armurier `pnj` ouvert en scène ; `objets` s'ajoutent à la réserve. */
+function aLEchoppe(objets: ItemInstance[] = []) {
+  const membre = unMembreEnReserve();
+  const { banc } = membre;
+  const scene = emptyScene('marche', 6, 6);
+  scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 2, y: 2 } });
+  scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 3, y: 2 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
+  banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'marche', projet: null });
+  banc.setState((s) => ecrireActeur(s, ['g', 'r'], (h) => withBourseMoney(
+    { ...h, items: [...(h.items ?? []), ...(h.id === 'r' ? objets : [])] }, { gold: 10, silver: 0, brass: 0 }, idsDeTest,
+  )));
+  banc.getState().ouvrirLeMarchand('pnj');
+  expect(banc.getState().merchant?.entityId, 'l’échoppe s’ouvre').toBe('pnj');
+  const bourse = (id: string) => toBrass(bourseOf(garanti(placeDuHeros(banc.getState(), id), id, 'héros placé').heros));
+  return { ...membre, bourse };
+}
+
+describe('à l’échoppe, un membre en réserve (MyEdO/game#5251)', () => {
+  it('il paie le panier, payeur désigné', () => {
+    const { banc, bourse } = aLEchoppe();
+    const choisir = banc.getState().fenetreChoisir;
+    choisir('marchand', 'payeur', 'r');
+    expect(banc.getState().merchant?.payeur).toBe('r');
+    const article = banc.getState().merchant!.stock.find((l) => l.qty > 0)!.id;
+    choisir('marchand', 'ajouterAuPanier', article);
+    const [r, g] = [bourse('r'), bourse('g')];
+    choisir('marchand', 'payer', true);
+    expect(banc.getState().merchant?.pendingDistribution?.length, 'le panier est payé').toBe(1);
+    expect(bourse('r')).toBeLessThan(r);
+    expect(bourse('g')).toBe(g);
+  });
+
+  it('le payeur engagé mis en réserve reste payeur', () => {
+    const { banc } = aLEchoppe();
+    banc.getState().fenetreChoisir('marchand', 'payeur', 'g');
+    banc.getState().renvoyerLeHeros('r');
+    banc.getState().mettreEnReserve('g');
+    expect(placeDuHeros(banc.getState(), 'g')?.ou).toBe('reserve');
+    expect(banc.getState().merchant?.payeur).toBe('g');
+  });
+
+  it('il vend son objet, et le gain revient à sa bourse', () => {
+    const lame = { ...garanti(itemFromTrappingById('dague', idsDeTest), 'dague', 'objet'), uid: 'lame-r', equipped: false };
+    const { banc, enReserve, bourse } = aLEchoppe([lame]);
+    const avant = bourse('r');
+    expect(marchandEnVue(banc.getState())?.vente.heros.find((h) => h.id === 'r')?.possessions.map((o) => o.uid), 'l’écran l’offre à la vente').toContain('lame-r');
+    banc.getState().fenetreChoisir('marchand', 'ajouterALaVente', 'lame-r');
+    banc.getState().fenetreChoisir('marchand', 'vendre', true);
+    expect(enReserve().items!.some((i) => i.uid === 'lame-r'), 'l’objet est vendu').toBe(false);
+    expect(bourse('r')).toBeGreaterThan(avant);
+  });
+
+  it('il fait réparer son objet, à ses frais', () => {
+    const abimee = { ...garanti(itemFromTrappingById('hallebarde', idsDeTest), 'hallebarde', 'objet'), uid: 'abimee-r', damageTaken: 2, equipped: false };
+    const { banc, enReserve, bourse } = aLEchoppe([abimee]);
+    const [r, g] = [bourse('r'), bourse('g')];
+    banc.getState().fenetreChoisir('marchand', 'reparer', 'abimee-r');
+    expect(enReserve().items!.find((i) => i.uid === 'abimee-r')!.damageTaken ?? 0).toBe(0);
+    expect([r - bourse('r'), bourse('g')]).toEqual([96, g]);
+  });
+
+  it('il fait évaluer son objet par l’évaluateur du groupe engagé, qui l’identifie', () => {
+    const anneau = { uid: 'anneau-r', label: 'Anneau', kind: 'misc', qualities: [], enc: 0, equipped: false, identified: false } as ItemInstance;
+    const { banc, enReserve } = aLEchoppe([anneau]);
+    banc.setState((s) => ecrireActeur(s, 'g', (h) => ({ ...h, skills: [...h.skills.filter((sk) => sk.id !== 'evaluation'), { id: 'evaluation', advances: 90, characteristic: 'intelligence' }] })));
+    banc.getState().evaluerLObjet('anneau-r');
+    expect(banc.getState().pendingAppraise).toMatchObject({ itemUid: 'anneau-r', actorId: 'g' });
+    banc.getState().ensemencerLeTirage(1);
+    banc.getState().jetLancer('evaluation');
+    expect(banc.getState().pendingAppraise?.success).toBe(true);
+    banc.getState().jetValider('evaluation');
+    expect(enReserve().items!.find((i) => i.uid === 'anneau-r')!.identified).not.toBe(false);
+  });
+});
 
 describe('les verbes hors scène d’un membre en réserve', () => {
   it('il s’équipe d’un objet qu’il porte', () => {
@@ -104,6 +182,20 @@ describe('les verbes hors scène d’un membre en réserve', () => {
     banc.getState().jetValider('soins');
     expect(enReserve().wounds.current).toBeGreaterThan(1);
     expect(banc.getState().compagnies, 'le soin en place se notifie (`touchActors`)').not.toBe(reserves);
+  });
+
+  it('l’infirmerie le propose comme patient, et le soigne par défaut quand il est le seul blessé', () => {
+    const { banc } = unMembreEnReserve();
+    const blesser = (ids: string[]) => banc.setState((s) => ecrireActeur(s, ids, (h) => ({ ...h, wounds: { ...h.wounds, current: 1 } })));
+    banc.setState((s) => ecrireActeur(s, 'g', (h) => ({ ...h, skills: [...h.skills.filter((sk) => sk.id !== 'guerison'), { id: 'guerison', advances: 60, characteristic: 'intelligence' }] })));
+    blesser(['r']);
+    banc.getState().ouvrirLeMedecin();
+    expect(banc.getState().medic?.patientId).toBe('r');
+    banc.setState({ medic: null });
+    blesser(['g']);
+    banc.getState().ouvrirLeMedecin('g');
+    banc.getState().fenetreChoisir('infirmerie', 'patient', 'r');
+    expect(banc.getState().medic?.patientId).toBe('r');
   });
 
   it('utiliser son consommable, geste du groupe engagé, lui est refusé par l’offre et par le verbe', () => {

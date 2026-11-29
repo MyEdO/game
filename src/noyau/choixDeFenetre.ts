@@ -7,7 +7,8 @@
  */
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { nomEnVue } from './visionDuGroupe';
+import { nomDuMembre, nomEnVue } from './visionDuGroupe';
+import { herosHorsScene, membreParId, membresDeLaCompagnieDuGroupe } from './compagnies';
 import { fateSaveOptions } from '../engine/fortune';
 import { refusDuPatient } from './acteDeSoin';
 import { findMoraleFactor, payChoices } from '../engine/crewMorale';
@@ -125,7 +126,7 @@ const caseDuHeros = (axe: AxeDuHerosDeLaSeance) => reglage('finDeSeance', axe, o
 const article = (id: string): ValeurDuReglage => ouverte(id, garanti(catalogEntryOf(id), id, 'article du marchand').label);
 /** La seule valeur d'un geste qui vide (`axe`) tant que `plein` : `true`. */
 const vider = (axe: 'viderLePanier' | 'viderLaVente', plein: (m: MerchantState) => boolean) => reglage('marchand', axe, (s) => (s.merchant && plein(s.merchant) ? [ouverte(true, libelleDuChoix('marchand', axe))] : []));
-/** Chaque objet du groupe que `retenu` garde, l'échoppe ouverte, fermé par la raison de `refus`. */
+/** Chaque objet d'un héros hors scène (`herosHorsScene`, MyEdO/game#5251) que `retenu` garde, l'échoppe ouverte, fermé par la raison de `refus`. */
 const objetsALEchoppe = (
   axe: AxeDe<'marchand'>,
   retenu: (it: ItemInstance, m: MerchantState, resolveTrapping: TrappingResolver) => boolean,
@@ -134,7 +135,7 @@ const objetsALEchoppe = (
   const m = s.merchant;
   if (!m) return [];
   const resolveTrapping = objetDuNarratif(s.campaignNarratif);
-  return s.party.flatMap((h) => (h.items ?? [])
+  return herosHorsScene(s).flatMap((h) => (h.items ?? [])
     .filter((it) => retenu(it, m, resolveTrapping))
     .map((it) => ouverte(it.uid, itemLabel(it), refus(it, resolveTrapping))));
 });
@@ -300,7 +301,7 @@ export const OUVERTS_DU_CHOIX = {
   infirmerie: {
     patient: reglage('infirmerie', 'patient', (s) => {
       const verrou = soinEnCours(s) ? libelleDeLaFermeture('soinEnCours') : null;
-      return s.party.map((h) => ouverte(h.id, nomDuPorteur(s, h.id), verrou ?? refusDuPatient(s, h.id, s.medic ?? {})));
+      return membresDeLaCompagnieDuGroupe(s).map((h) => ouverte(h.id, nomDuMembre(s, h), verrou ?? refusDuPatient(s, h.id, s.medic ?? {})));
     }, (s) => s.medic?.patientId ?? null),
     abandon: reglage('infirmerie', 'abandon', (s) => (s.medic?.surgery || s.pendingSurgery ? [ouverte(true, libelleDuChoix('infirmerie', 'abandon'))] : [])),
     plaie: reglage('infirmerie', 'plaie', (s) => plaiesNommees(s).map((p) => ouverte(p.uid, p.libelle)), (s) => s.medic?.surgery?.traumaUid ?? s.pendingHeal?.plaie ?? null),
@@ -341,21 +342,21 @@ export const OUVERTS_DU_CHOIX = {
     repartition: reglage('marchand', 'repartition', (s, pid) => (duGroupe(s, pid) ? (s.merchant?.pendingDistribution ?? []).map((d) => ouverte(d.uid, libelleDeLaRepartition(d))) : [])),
     payeur: aLEchoppe('payeur', (s, m) => {
       const { total } = devisDuPanier(m, contexteDAchat(s, m));
-      return [ouverte(null, t('valeur.payeur.groupe')), ...s.party.map((h) => ouverte(h.id, nomDuPorteur(s, h.id), refusDuPayeur(h, total)))];
+      return [ouverte(null, t('valeur.payeur.groupe')), ...herosHorsScene(s).map((h) => ouverte(h.id, nomDuMembre(s, h), refusDuPayeur(h, total)))];
     }, (s) => s.merchant?.payeur ?? null),
     payer: aLEchoppe('payer', (s, m) => [ouverte(true, libelleDuChoix('marchand', 'payer'), devisDuPanier(m, contexteDAchat(s, m)).refus)]),
-    vendre: aLEchoppe('vendre', (s, m) => [ouverte(true, libelleDuChoix('marchand', 'vendre'), devisDeVente(m, s.party, objetDuNarratif(s.campaignNarratif)).refus)]),
+    vendre: aLEchoppe('vendre', (s, m) => [ouverte(true, libelleDuChoix('marchand', 'vendre'), devisDeVente(m, s, objetDuNarratif(s.campaignNarratif)).refus)]),
     refuser: aLEchoppe('refuser', (_s, m) => MODES_DE_MARCHE.map((mode) => duMarche(mode, refusDeRefusDuMarche(m, mode)))),
     marchander: aLEchoppe('marchander', (s, m) => MODES_DE_MARCHE.map((mode) => duMarche(mode, refusDeMarchandage(s, m, mode)))),
     chercher: aLEchoppe('chercher', (s, m) => [ouverte(true, libelleDuChoix('marchand', 'chercher'), refusDeRecherche(s, m))]),
-    reparer: aLEchoppe('reparer', (s) => objetsAReparer(s.party, objetDuNarratif(s.campaignNarratif)).map((o) => ouverte(o.item.uid, `${o.item.label} · ${nomDuPorteur(s, o.hero.id)}`, o.refus))),
+    reparer: aLEchoppe('reparer', (s) => objetsAReparer(s, objetDuNarratif(s.campaignNarratif)).map((o) => ouverte(o.item.uid, `${o.item.label} · ${nomDuMembre(s, o.hero)}`, o.refus))),
     // LDB 59 l.64-76
-    trocCeder: aLEchoppe('trocCeder', (s) => optionsDeTroc(s.party, objetDuNarratif(s.campaignNarratif)).map((o) => {
-      const hero = garanti(s.party.find((h) => h.id === o.heroId), o.heroId, 'héros cédant');
-      return ouverte(exemplaireCede(hero, o.trappingId), `${o.label} ×${o.count} (${nomDuPorteur(s, hero.id)})`, o.refus);
+    trocCeder: aLEchoppe('trocCeder', (s) => optionsDeTroc(s, objetDuNarratif(s.campaignNarratif)).map((o) => {
+      const hero = garanti(membreParId(s, o.heroId), o.heroId, 'héros cédant');
+      return ouverte(exemplaireCede(hero, o.trappingId), `${o.label} ×${o.count} (${nomDuMembre(s, hero)})`, o.refus);
     }), (s) => {
       const cede = s.merchant?.troc?.cede;
-      const hero = cede && s.party.find((h) => h.id === cede.heroId);
+      const hero = cede && membreParId(s, cede.heroId);
       return hero && cede ? exemplaireCede(hero, cede.trappingId) : null;
     }),
     trocRecevoir: aLEchoppe('trocRecevoir', (_s, m) => m.stock.filter((l) => l.qty > 0).map((l) => {
@@ -373,7 +374,7 @@ export const OUVERTS_DU_CHOIX = {
     },
     troquer: aLEchoppe('troquer', (s, m) => {
       const demande = demandeDuTroc(m);
-      return demande ? [ouverte(true, libelleDuChoix('marchand', 'troquer'), devisDeTroc(m, s.party, demande, objetDuNarratif(s.campaignNarratif)).refus)] : [];
+      return demande ? [ouverte(true, libelleDuChoix('marchand', 'troquer'), devisDeTroc(m, s, demande, objetDuNarratif(s.campaignNarratif)).refus)] : [];
     }),
   },
   butin: { ligne: lignesDuButin('butin', (s) => s.pendingLoot?.gear) },

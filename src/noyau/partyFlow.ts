@@ -111,7 +111,7 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
-import { compagnieParId, membreParId, placeDuHeros } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, membreParId, placeDuHeros } from './compagnies';
 import { garanti } from '../lib/garanti';
 import { nomDe } from '../engine/nom';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
@@ -942,11 +942,11 @@ export function releaseHeroSeats<S extends Scene | null>(scene: S): S {
   return next as S;
 }
 
-/** Retire un héros du groupe (écran d'équipe), refusé par `refusDeRenvoyer`, et nettoie sa possession
- *  réseau ; son rang (`net.rangs`) reste vide.
+/** Retire un héros de sa place, groupe ou réserve (écran d'équipe), refusé par `refusDeRenvoyer`, et nettoie sa
+ *  possession réseau ; son rang (`net.rangs`) reste vide.
  *  SUCCESSION (§6/§19, décision №3, SOCLE POSSESSIONS #615) — jamais d'orphelin gelé : les
- *  Possessions du héros retiré ET sa Bourse passent à un héritier VIVANT, défaut = le DOYEN (1er
- *  membre RESTANT de `party` après retrait qui n'est PAS mort — un héros mort reste dans `party`,
+ *  Possessions du héros retiré ET sa Bourse passent à un héritier VIVANT de SA compagnie (`effectifDeLaCompagnie`,
+ *  `party` sans compagnie, MyEdO/game#5251), défaut = le DOYEN (1er membre RESTANT qui n'est PAS mort — un héros mort reste dans `party`,
  *  idiome `party.filter(h => !h.dead)` du repo : un cadavre n'hérite pas). Aucun vivant restant
  *  (groupe vidé ou tout-morts) → repli : rien à hériter, la Bourse/les Possessions du partant
  *  restent SUR LUI (il quitte le groupe avec son bien, aucun héritier vivant à défausser dessus). */
@@ -956,8 +956,8 @@ export function renvoyerLeHeros(get: Get, set: Set, heroId: string): void {
   const place = placeDuHeros(s, heroId);
   if (!place) return;
   const hero = place.heros;
-  const remaining = s.party.filter((h) => h.id !== heroId);
-  const heir = remaining.find((h) => !h.dead);
+  const compagnie = place.ou === 'reserve' ? place.compagnie : s.compagnieDuGroupe;
+  const heir = (compagnie === null ? s.party : effectifDeLaCompagnie(s, compagnie)).find((h) => h.id !== heroId && !h.dead);
   if (heir) {
     for (const p of get().possessions) {
       if (p.ownerId === heroId) transmettreLaPossession(get, set, p.uid, heir.id);

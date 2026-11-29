@@ -28,7 +28,8 @@ import { fenetreDuJeu } from './combatAuto';
 import { VERBE_DE_CHOIX, type AxeDe, type ChoixDesFenetres } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { nomEnVue } from './visionDuGroupe';
+import { nomDuMembre } from './visionDuGroupe';
+import { herosHorsScene } from './compagnies';
 import type { PlayerText } from '../i18n/playerText';
 
 /** Un article de l'étal : son nom, sa quantité en stock, son prix unitaire (`null` : sans prix), ce que le panier en
@@ -110,7 +111,7 @@ export function marchandEnVue(s: Jeu): MarchandEnVue | null {
   const duMonde = refusDeDecisionDeGroupe(s);
   const devis = devisDuPanier(m, contexteDAchat(s, m));
   const resolveTrapping = objetDuNarratif(s.campaignNarratif);
-  const vente = devisDeVente(m, s.party, resolveTrapping);
+  const vente = devisDeVente(m, s, resolveTrapping);
   const auLot = new Set((m.sellCart ?? []).map((c) => c.uid));
   return {
     marchand: m.entityId,
@@ -122,8 +123,8 @@ export function marchandEnVue(s: Jeu): MarchandEnVue | null {
       payer: { geste: choix('payer', true), refus: duMonde ?? devis.refus },
     },
     vente: {
-      heros: s.party.map((h) => ({
-        id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros vendeur'),
+      heros: herosHorsScene(s).map((h) => ({
+        id: h.id, nom: nomDuMembre(s, h),
         possessions: (h.items ?? []).map((it) => ({
           uid: it.uid, objet: it.trappingId ?? null, nom: it.label, gain: sellGain(it, m, resolveTrapping), refus: sellRefusal(it, resolveTrapping), auLot: auLot.has(it.uid),
           basculer: choix(auLot.has(it.uid) ? 'retirerDeLaVente' : 'ajouterALaVente', it.uid),
