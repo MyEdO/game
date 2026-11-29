@@ -8,6 +8,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { stripVTControlCharacters } from 'node:util'
 import { CHEMIN_DE_L_ARCHITECTURE, CHEMIN_DES_COUCHES, planDUnProjet, poserLeProjet } from './projet.mjs'
 
 const DEPOT = fileURLToPath(new URL('../../', import.meta.url))
@@ -43,7 +44,7 @@ export default defineConfig({ plugins: [proseSource()], cacheDir: '.vite', test:
 `)
   const vitest = spawnSync(process.execPath, [join(DEPOT, 'node_modules/vitest/vitest.mjs'), 'run', '--configLoader', 'native', '--root', racine, '--config', join(racine, 'vitest.config.mjs')], { cwd: racine, encoding: 'utf8' })
   assert.equal(vitest.status, 0, `${vitest.stdout}\n${vitest.stderr}`)
-  assert.match(vitest.stdout, /Tests\s+1 passed \(1\)/)
+  assert.match(stripVTControlCharacters(vitest.stdout), /Tests\s+1 passed \(1\)/)
 })
 
 test('le geste refuse un nom hors kebab-case ou une zone déjà déclarée', () => {
