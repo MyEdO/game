@@ -110,7 +110,7 @@ function halleFixee(mode: 'local' | 'invite', cargo: CargoLot[] = [], produits =
 }
 
 describe('#3059 — achat de cargaison : bourse sous le prix plancher au meilleur Marchandage (MSRC 13 l.127 ; LDB 59 l.43)', () => {
-  it('bourse vide, lot partiel de 10 Enc : plancher 90 CO (110 CO − 20 points), refus avant le jet, rien de chargé', () => {
+  it('bourse vide, lot partiel de 10 Enc : plancher 88 CO (110 CO × 0,8 : la base majorée, puis la remise ; MSRC 13 l.131, l.127), refus avant le jet, rien de chargé', () => {
     const partie = halleFixee('local');
     try {
       expect(hasBargainBonus(partie.etat().party[0]), 'fixture : le meneur n’est pas Négociateur').toBe(false);
@@ -119,8 +119,8 @@ describe('#3059 — achat de cargaison : bourse sous le prix plancher au meilleu
       acheter(partie, 'convoi', 'metal', 10);
       expect(fenetres()).toEqual(avant);
       expect(carrierById(partie.etat(), 'convoi')!.cargo).toEqual([]);
-      expect(journalDit(partie, t('cargo.bourseSousPlancher', { plancher: '90 CO' }))).toBe(true);
-      expect(devisDAchatDeCargaison(partie.etat(), 'convoi', 'metal', 10)).toMatchObject({ estimationGold: 110, plancherGold: 90, refus: { motif: 'bourse', plancher: 90 } });
+      expect(journalDit(partie, t('cargo.bourseSousPlancher', { plancher: '88 CO' }))).toBe(true);
+      expect(devisDAchatDeCargaison(partie.etat(), 'convoi', 'metal', 10)).toMatchObject({ estimationGold: 110, plancherGold: 88, refus: { motif: 'bourse', plancher: 88 } });
     } finally {
       partie.fermer();
     }

@@ -2438,7 +2438,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 135,
-      "note": "MDG 15 l.335-341 — le moteur porte le +1 DR de Surplus au VENDEUR ; le RAW l'accorde aux « Tests de Marchandage entrepris pour acheter des marchandises dans la colonne Surplus » (« car les vendeurs locaux peuvent toujours se permettre d'offrir de bons prix sur ce type de cargaison ») : écart ouvert en #1140"
+      "note": "MDG 15 l.335-341 — le moteur porte le +1 DR de Surplus au VENDEUR ; le RAW l'accorde aux « Tests de Marchandage entrepris pour acheter des marchandises dans la colonne Surplus » (« car les vendeurs locaux peuvent toujours se permettre d'offrir de bons prix sur ce type de cargaison ») : écart ouvert en #3002"
     }
   },
   {
@@ -2456,6 +2456,40 @@
       "book": "mer-des-griffes",
       "page": 136,
       "note": "MDG 15 l.385-397"
+    }
+  },
+  {
+    "id": "halle-achat-marchandage",
+    "type": "stakes",
+    "label": "Marchandage d’achat de cargaison à la halle",
+    "cascade": "combat",
+    "template": "Test opposé de Marchandage contre le marchand. Vous l’emportez : le prix baisse de 10 %, de 10 % de plus sur un DR net stupéfiant, et de 10 % de plus avec le Talent Négociateur. Il l’emporte : le prix monte de 10 %, de 10 % de plus sur un DR net stupéfiant.",
+    "form": "descripteur",
+    "rule": {
+      "id": "marchandage",
+      "type": "skill"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 73,
+      "note": "MSRC 13 l.127"
+    }
+  },
+  {
+    "id": "halle-vente-marchandage",
+    "type": "stakes",
+    "label": "Marchandage de vente de cargaison à la halle",
+    "cascade": "combat",
+    "template": "Test opposé de Marchandage contre l’acheteur. Vous l’emportez : la mise à prix monte de 10 %, de 10 % de plus sur un DR net stupéfiant, et de 10 % de plus avec le Talent Négociateur. Il l’emporte : elle baisse de 10 %, de 10 % de plus sur un DR net stupéfiant.",
+    "form": "descripteur",
+    "rule": {
+      "id": "marchandage",
+      "type": "skill"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 74,
+      "note": "MSRC 13 l.158"
     }
   },
   {

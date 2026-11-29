@@ -1,23 +1,19 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { acheterAuMarche } from './cargaison.testkit';
+import { acheterAuMarche, deDuMarchandeur, etapeCourante, poserLeDeDuMarchandeur } from './cargaison.testkit';
+import { lesDesA } from './battleRng.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { seedBattleRng, battleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { setRule } from '../engine/policy';
 import { creditBourse } from './bourseFlow';
-import { applierDe } from './cascade';
-import { rollMerchantSkill, rollMerchantOpposition, type PortProfile } from '../engine/seaVoyage';
-import { rollMerchantSkill as rollLandMerchantSkill } from '../engine/landCargo';
+import type { PortProfile } from '../engine/seaVoyage';
 import { acheterALaHalle } from './landMarketFlow';
-import { d100 } from '../engine/dice';
-import { evaluateTest } from '../engine/tests';
 import { testValue, skillBaseValue } from '../engine/skills';
 import { addCondition, COND } from '../engine/conditions';
 import type { Possession } from '../engine/possession';
 import type { CascadeStep } from './pendings';
 import type { Combatant, SkillInstance } from '../engine/types';
-import { lignesDeLApplier } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -68,29 +64,19 @@ function setupPort(party: Combatant[]): void {
   creditBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
 }
 
-/** Rejoue la séquence de tirages du Marchandage portuaire : la valeur du marchand (posée à
- *  l'ouverture de l'étape) puis son jet opposé (tiré par l'applier). */
-function probePort(seed: number): { merchant: number; merchantSL: number } {
-  seedBattleRng(seed);
-  const rng = battleRng();
-  const merchant = rollMerchantSkill(false, rng).value;
-  const merchantSL = rollMerchantOpposition(merchant, rng).sl;
-  return { merchant, merchantSL };
-}
-
-/** Cherche une graine DISCRIMINANTE : Compétence du marchand STRICTEMENT entre la valeur de Test
- *  Empoisonnée (`NUE + ETAT`) et la Compétence NUE — la seule fenêtre où le critère de départage se
- *  voit — et un dé de héros qui égalise les DR (`want` renseigne le dé à poser). */
-function findSeed(probe: (s: number) => { merchant: number; merchantSL: number }, heroTarget: number): { seed: number; merchant: number; die: number; sl: number } {
-  for (let seed = 1; seed <= 2000; seed++) {
-    const { merchant, merchantSL } = probe(seed);
-    if (merchant <= NUE + ETAT || merchant >= NUE) continue;
-    for (let die = 1; die <= 99; die++) {
-      if (die > heroTarget) continue; // le héros doit RÉUSSIR (un échec DR négatif ne prouve rien ici)
-      if (evaluateTest(die, heroTarget).sl === merchantSL) return { seed, merchant, die, sl: merchantSL };
-    }
-  }
-  throw new Error('aucune graine discriminante trouvée');
+/** Le Marchandage de cargaison courant, le marchand à une Compétence STRICTEMENT entre la valeur de Test Empoisonnée
+ *  (`NUE + ETAT`) et la Compétence NUE — la seule fenêtre où le critère de départage se voit —, joué au dé qui égalise
+ *  les DR (le héros RÉUSSIT), puis validé ; rend la ligne qui le dit. */
+function departageEtLit(): string {
+  const etape = etapeCourante(get);
+  const marchand = etape.meta!.opposed!.aT.base!;
+  expect(marchand).toBeGreaterThan(NUE + ETAT); // la valeur de Test EMPOISONNÉE perdrait (le piège)
+  expect(marchand).toBeLessThan(NUE); // …la Compétence NUE, elle, l'emporte (l.160)
+  const de = deDuMarchandeur(etape);
+  expect(de).toBeLessThanOrEqual(etape.target!);
+  poserLeDeDuMarchandeur(get, de);
+  get().jetValider('cascade');
+  return get().journal.map((e) => e.texte).find((l) => /Marchandage \(/.test(l)) ?? '';
 }
 
 describe('#1153 L2 — PORT : l’État ne se fond plus dans la grandeur du départage (LDB 12 l.160)', () => {
@@ -112,22 +98,12 @@ describe('#1153 L2 — PORT : l’État ne se fond plus dans la grandeur du dép
     const [leader] = tousLesHerosDeScenario(idsDeTest);
     marchandeurEmpoisonne(leader);
     setupPort([leader]);
-    const { seed, merchant, die, sl } = findSeed(probePort, NUE + ETAT);
-    expect(merchant).toBeGreaterThan(NUE + ETAT); // la valeur de Test EMPOISONNÉE perdrait (le piège)
-    expect(merchant).toBeLessThan(NUE); // …la Compétence NUE, elle, l'emporte (l.160)
-    seedBattleRng(seed);
-    acheterAuMarche(get, 'port', 'vessel', 'bois-mer', LOT_ENC);
-    const opened = get().pendingCascade!.participants[0] as CascadeStep;
-    expect(opened.meta?.merchantValue).toBe(merchant);
-    const step = { ...opened, result: { roll: die, target: opened.target!, sl, success: true } } as CascadeStep;
-    const out = applierDe('port-achat-marchandage')!(get, set, step, leader, { steps: [step], index: 0 });
-    const line = lignesDeLApplier(out).join(' ');
-    expect(line).toMatch(/remise de \d+ %/);
-    expect(line).not.toMatch(/surcoût/);
+    lesDesA(1, 20, () => acheterAuMarche(get, 'port', 'vessel', 'bois-mer', LOT_ENC));
+    expect(departageEtLit()).toMatch(/remise de \d+ %/);
   });
 });
 
-// ── Marché TERRESTRE (MSRC 13 l.127-131) : même départage, flux synchrone ────────────────────────
+// ── Marché TERRESTRE (MSRC 13 l.127-131) : même départage ─────────────────────────────────────
 
 const LAND_CARRIER = 'convoi-test';
 const convoiPossession = (ownerId: string): Possession =>
@@ -150,38 +126,14 @@ function setupLand(): Combatant {
   return leader;
 }
 
-/** Rejoue la séquence de `acheterALaHalle` : marchand 2d10+30 (l.129), puis les deux d100 opposés. */
-function probeLandBuy(seed: number): { merchant: number; merchantSL: number; heroRoll: number } {
-  seedBattleRng(seed);
-  const rng = battleRng();
-  const merchant = rollLandMerchantSkill(rng);
-  const heroRoll = d100(rng);
-  return { merchant, merchantSL: evaluateTest(d100(rng), merchant).sl, heroRoll };
-}
-
-const bargainLineOf = (): string => get().journal.map((e) => e.texte).find((l) => /Marchandage \(/.test(l)) ?? '';
-
 describe('#1153 L2 — MARCHÉ TERRESTRE : l’État ne se fond plus dans la grandeur du départage', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));
 
   it('ACHAT, DR égal : le marchandeur Empoisonné l’emporte par sa Compétence — remise, jamais surcoût', () => {
-    // Ici le dé du héros est TIRÉ par le flux : on cherche la graine où il égalise déjà les DR.
-    let found: { seed: number; merchant: number } | null = null;
-    for (let seed = 1; seed <= 4000 && !found; seed++) {
-      const p = probeLandBuy(seed);
-      if (p.merchant <= NUE + ETAT || p.merchant >= NUE) continue;
-      const hero = evaluateTest(p.heroRoll, NUE + ETAT);
-      if (hero.success && hero.sl === p.merchantSL) found = { seed, merchant: p.merchant };
-    }
-    expect(found).not.toBeNull();
     const leader = setupLand();
     expect(testValue(leader, { skill: { id: 'marchandage' } })).toBe(NUE + ETAT);
     expect(skillBaseValue(leader, { skill: { id: 'marchandage' } })).toBe(NUE);
-    expect(found!.merchant).toBeGreaterThan(NUE + ETAT);
-    expect(found!.merchant).toBeLessThan(NUE);
-    seedBattleRng(found!.seed);
-    acheterALaHalle(get, set, LAND_CARRIER, 'vin-eau-de-vie', LOT_ENC);
-    expect(bargainLineOf()).toMatch(/remise de \d+ %/);
-    expect(bargainLineOf()).not.toMatch(/surcoût/);
+    lesDesA(4, 20, () => acheterALaHalle(get, set, LAND_CARRIER, 'vin-eau-de-vie', LOT_ENC));
+    expect(departageEtLit()).toMatch(/remise de \d+ %/);
   });
 });

@@ -1,8 +1,8 @@
 /**
  * LE MARCHÉ DE CARGAISON PAR LE PONT (#3534) : la halle de Grünburg (MSRC 13) et le port de Salzenmund (MDG 15) joués
  * comme Godot les joue (`marcheEnVue`). Chaque offre, son Enc et son prix, son achat composé par les choix du marché (le
- * porteur qui le charge, l'Enc, la conclusion, en réglages de la fenêtre) ; le lot acheté, son porteur, sa vente, son
- * bradage et son transfert vers un porteur co-localisé.
+ * porteur qui le charge, l'Enc, la conclusion, en réglages de la fenêtre), son Marchandage dans sa fenêtre de jet et le
+ * prix qu'il projette ; le lot acheté, son porteur, sa vente, son bradage et son transfert vers un porteur co-localisé.
  */
 import { afterEach, describe, it, expect } from 'vitest';
 import { drainer, table, gestesDessines } from './pont.testkit';
@@ -64,7 +64,15 @@ describe('le marché de cargaison par le pont', () => {
     const compose = jouer((dans(corps(suite)['offre/laine-terre'], 'acheter') as Bouton).jeu);
     const porteurs = compose.vue.zones['fenetre.reglages'].find((e) => e.id === CHOIX_PORTEUR) as Choix;
     jouer(porteurs.valeurs[0].jeu);
-    const achete = jouer({ type: 'fenetreChoisir', args: ['marcheDeTerre', 'acheter', true] });
+    const marchande = jouer({ type: 'fenetreChoisir', args: ['marcheDeTerre', 'acheter', true] });
+    expect(marchande.vue.projection.fenetre?.cle, 'le Marchandage du lot se joue dans sa fenêtre de jet (MSRC 13 l.127)').toBe('cascade');
+    const jete = jouer({ type: 'jetLancer', args: ['cascade'] });
+    const prixDe = (x: Suite) => x.vue.projection.jets.flatMap((j) => j.lignes.flatMap((l) => l.consequences ?? [])).filter((f) => f.genre === 'prix');
+    const prevu = prixDe(jete);
+    expect(prevu, 'le prix que la validation appliquera, projeté avant elle').toEqual([expect.objectContaining({ genre: 'prix', detail: { sens: 'achat' } })]);
+    expect(prixDe(jouer({ type: 'jetValider', args: ['cascade'] })), 'le prix appliqué, au bilan de la fenêtre, est le prix prévu').toEqual(prevu);
+    const achete = jouer({ type: 'fenetreFermer', args: ['cascade'] });
+    expect(achete.vue.projection.fenetre?.cle, 'la halle reprend la main').toBe('marcheDeTerre');
     const c = corps(achete);
     const lot = Object.values(c).find((e) => e.id.startsWith('lot/'))!;
     expect(lot, 'le lot de laine').toMatchObject({ type: 'entite', nom: 'Laine' });

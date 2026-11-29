@@ -295,7 +295,7 @@ export function rollMerchantOpposition(merchantValue: number, rng: RNG): TestRes
 /** Le marchand PNJ, sans fiche, teste son Marchandage. */
 const JET_DU_MARCHAND: JetDeTest = { porteur: null, teste: { skill: { id: 'marchandage' } } };
 
-/** DR de camp du Marchandage d'ACHAT (MDG 15 l.335-341). PUR — écart de camp ouvert en #1140. */
+/** DR de camp du Marchandage d'ACHAT (MDG 15 l.335-341). PUR — écart de camp ouvert en #3002. */
 export function buySellerDR(partial: boolean, surplus: boolean): number {
   return (partial ? CARGO.achat.drVendeurAchatPartiel : 0) + (surplus ? CARGO.achat.drVendeurSurplus : 0);
 }

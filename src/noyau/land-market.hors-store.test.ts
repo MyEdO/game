@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { acheterAuMarche } from './cargaison.testkit';
+import { acheterAuMarche, deDuMarchandeur, etapeCourante, ouvrirLeMarchandageDeVente, poserLeDeDuMarchandeur } from './cargaison.testkit';
 import { t } from '../i18n';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { emptyScene } from './monde/scene';
@@ -7,7 +7,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng, battleRng } from './battleRng';
 import { draineCascadeDifferee } from './cascade.testkit';
-import { imposerLesD100 } from './battleRng.testkit';
+import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { toBrass } from '../engine/money';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
 import { datasetObject, setObjectDataset } from '../data/overrides';
@@ -82,6 +82,13 @@ function freshState(withCarrier = true) {
   creditBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
 }
 
+/** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur, puis validé. */
+function marchander(d100: number): void {
+  poserLeDeDuMarchandeur(get, d100);
+  get().jetValider('cascade');
+  banc.reprendreLesEnAttente();
+}
+
 /** Vend le lot désigné et JOUE la fenêtre du dé de monde (#1426) : « Lancer », puis les maillons
  *  différés (mise à prix, Marchandage) que la continuation enchaîne. */
 function vendre(lotId: string): void {
@@ -108,6 +115,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     const offer = get().landMarket!.offers[0];
     const before = partyMoneyTotal(get).gold;
     acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, offer.cargoId, Math.min(30, offer.enc)); // ≤ Contenance 80
+    draineCascadeDifferee(get, () => banc.reprendreLesEnAttente());
     const cargo = carrierCargo();
     expect(cargo.length).toBe(1);
     expect(cargo[0].cargoId).toBe(offer.cargoId);
@@ -121,6 +129,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     get().ouvrirLeMarche();
     const offer = get().landMarket!.offers[0];
     acheterAuMarche(get, 'marcheDeTerre', 'convoi-2', offer.cargoId, Math.min(30, offer.enc));
+    draineCascadeDifferee(get, () => banc.reprendreLesEnAttente());
     expect(carrierCargo(), 'le premier convoi n’était pas désigné').toEqual([]);
     expect(carrierById(get(), 'convoi-2')!.cargo.map((l) => l.cargoId)).toEqual([offer.cargoId]);
   });
@@ -166,12 +175,9 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     meneur.skills = [...meneur.skills.filter((sk) => sk.id !== 'marchandage'), { id: 'marchandage', advances: 60 } as never];
     banc.setState({ party: [meneur], landMarket: { placeId: 'A', label: 'Grünburg', market: structuredClone(marcheDuLieu(landMap.places[0])!), offers: [{ cargoId: 'metal', label: 'Métal', enc: 20, basePrice: 10 }] } } as never);
     seedBattleRng(3);
-    const rng = battleRng() as { int: (min: number, max: number) => number };
-    const brut = rng.int.bind(rng);
-    const des = [5, 99]; // le meneur, puis le marchand
-    rng.int = (min, max) => (min === 1 && max === 100 && des.length ? des.shift()! : brut(min, max));
     const before = partyMoneyTotal(get).gold;
-    acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, 'metal', 20);
+    lesDesA(1, 99, () => acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, 'metal', 20));
+    marchander(deDuMarchandeur(etapeCourante(get), 6));
     expect(get().journal.some((l) => /remise de 30 %/.test(l.texte)), get().journal.map((e) => e.texte).join('\n')).toBe(true);
     expect(before - partyMoneyTotal(get).gold).toBe(140); // 20 Enc × 10 CO × 0,7
   });
@@ -183,12 +189,9 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     banc.setState({ party: [meneur], landMarket: { placeId: 'A', label: 'Grünburg', market: structuredClone(marcheDuLieu(landMap.places[0])!), offers: [] } } as never);
     setCarrierCargo([{ uid: 'lot-2', cargoId: 'vivres', enc: 20, basePriceGold: 2 }]);
     seedBattleRng(2);
-    const rng = battleRng() as { int: (min: number, max: number) => number };
-    const brut = rng.int.bind(rng);
-    const des = [5, 70, 40]; // acheteur trouvé, le meneur (DR 1 au plus haut), le marchand (2d10+30)
-    rng.int = (min, max) => (min === 1 && max === 100 && des.length ? des.shift()! : brut(min, max));
-    vendre('lot-2');
-    expect(get().journal.some((l) => /Marchandage \(70 vs 40\) : \+20 %/.test(l.texte)), get().journal.map((e) => e.texte).join('\n')).toBe(true);
+    get().fenetreChoisir('marcheDeTerre', 'vendre', 'lot-2');
+    marchander(deDuMarchandeur(ouvrirLeMarchandageDeVente(get, () => banc.reprendreLesEnAttente(), 1, 40), 1));
+    expect(get().journal.some((l) => /Marchandage \(.*\) : \+20 %/.test(l.texte)), get().journal.map((e) => e.texte).join('\n')).toBe(true);
   });
 
   it('le bradage de cargaison brade à la moitié du prix de base (Lieu de Commerce, l.160)', () => {
@@ -253,6 +256,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
 
       expect(marcheEnVue(get())?.offres.find((o) => o.id === id)?.qualite).toEqual({ rang: 3, nom: 'Bon', fiable: true });
       expect(acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, id, 10)).toBeNull();
+      draineCascadeDifferee(get, () => banc.reprendreLesEnAttente());
       expect(carrierCargo()).toMatchObject([{ cargoId: id, enc: 10, basePriceGold: 0.3 }]);
     } finally {
       rng.int = tirer;
