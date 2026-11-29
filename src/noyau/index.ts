@@ -12,7 +12,7 @@ export { EVT, type ChargeDAttaque, type TestJete } from './bus';
 export { lancementDuProjet, type LancementDeScenario } from './lancementDeScenario';
 export { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
 export { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
-export { etatInitialDuJeu, initialNet, type ContenuDuProjet, type EtatDeJeu, type Jeu, type ValeurJson } from './etat';
+export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
 export type { JeuDuNoyau } from './machinerieDuNoyau';
 export type { Get } from './flowTypes';
 export type { Jeton } from './plateforme';
