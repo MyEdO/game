@@ -43,7 +43,8 @@ prochain lot ancré, ou NOMMER le blocage réel (quota, validation utilisateur, 
   reprendre le lot : chercher l'outil qui existe avant d'en construire un, consigner la réparation au dépôt
   (règle, skill, script) dans le même geste. Un geste refait trois fois à la main, ou rejoué d'un lot au
   suivant par un script hors dépôt (atelier, scratchpad), entre au dépôt comme commande nommée jouée par un
-  run, dans le lot en cours. Un rouge sans lien avec le lot se corrige ou reçoit son ticket, sortie collée :
+  run, dans le lot en cours. Un outil que le geste traverse se rejoue avant de dire fini ; pour l'hôte
+  Godot, les jeux du parcours touché (`hotes/godot/lot-de-recettes.mjs --natif --jeux`). Un rouge sans lien avec le lot se corrige ou reçoit son ticket, sortie collée :
   le rejouer seul ne solde rien. Ce qui ne se répare pas d'ici (machine, accès) se dit à l'utilisateur,
   mesure jointe, une fois (fiches `user-doctrine-reparer-l-atelier-avant-de-subir`,
   `user-doctrine-refonte-emmene-ses-outils`).

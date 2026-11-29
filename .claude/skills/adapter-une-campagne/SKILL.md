@@ -34,7 +34,7 @@ ne se lit que pour remettre cet arbitrage en cause.
   description destinée au MJ reformulée en texte lu à l'écran, même quand le livre la porte ; tout texte
   maison passe devant un juge esprit (étape 8) ; documents et règles verbatim.
 - `user-doctrine-lecture-vo-campagne-pour-comprendre` : tomes, compagnons, journaux de dev VO et
-  `Enemy Within Supplementary` se lisent pour comprendre ; les sept `*.fr.md` du tome 5 et de son compagnon
+  `Enemy Within Supplementary` (choix révisable, pas l'arbitrage) se lisent pour comprendre ; les sept `*.fr.md` du tome 5 et de son compagnon
   sont des traductions DeepL de l'utilisateur, ni VF publiée ni arbitrées.
 - `user-doctrine-campagne-jamais-generee-par-script` : le paquet est manuscrit.
 - `user-doctrine-cadence-portes-de-gout-une-par-acte` : une porte de goût par acte (arbitrage 3 du
@@ -167,7 +167,7 @@ ci-dessus gardent le verbatim. Elle ne se re-demande pas : une question qu'elle 
   L'improvisation du MJ est matière de conception, taguée `maison`.
 - Toute table porte ses deux personas adverses : saboteur et hors-cadre.
 - La VO se lit pour comprendre (`user-doctrine-lecture-vo-campagne-pour-comprendre`). Un livre présent
-  en VF se cite en VF. Une donnée de jeu n'en sort que mécanique et absente de la VF
+  en VF se cite en VF (choix révisable, pas l'arbitrage). Une donnée de jeu n'en sort que mécanique et absente de la VF
   (`.claude/rules/donnees-catalogue.md`) ; le reste se tranche avec l'utilisateur au démarrage des
   tomes 4 et 5.
 

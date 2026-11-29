@@ -12,7 +12,8 @@ par un script (fiche `user-doctrine-campagne-jamais-generee-par-script`). Modèl
 Un scénario contient ses systèmes : un système (siège, navire…) s'applique parce que son contenu est posé, jamais
 par l'interrupteur d'une règle optionnelle ; `src/data/reglesOptionnelles.json` ne garde que les vraies variantes
 des livres. Ce que touche un créateur de contenu circule dans le paquet exporté et importé et reste une donnée,
-jamais du code (fiche `user-vision-produit-trois-etages-2026-09-06`).
+jamais du code. Une partie se joue seule ou en groupe : le contrôle de l'environnement et des ennemis se
+répartit par siège, et les dés fixés sont une option (fiche `user-vision-produit-trois-etages-2026-09-06`).
 
 ## Le chemin canonique en 6 étapes
 

@@ -99,9 +99,7 @@ const doc = document(
     /** Une règle qui n'est qu'une ligne ou une case de table adresse le TABLEAU ENTIER :
      *  `user-doctrine-regle-ligne-de-tableau-adresse-le-tableau-entier`. */
     fragmentsAdmis: ['blocs'],
-    /** Un registre de RENVOIS au livre, sans prose : #1887, utilisateur, 2026-09-22 : « régles a pour but de
-     *  faire référence aux endroits dans le livre qui concerne le modification/enjeu via un lien et non un
-     *  texte verbatine comme aujourd'hui ». */
+    /** Un registre de RENVOIS au livre, sans prose : #1887. */
     porteursDeProse: ['descRef'],
   },
 );
