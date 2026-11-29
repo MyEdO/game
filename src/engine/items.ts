@@ -545,6 +545,46 @@ export function objetDuTrapping(c: Pick<Combatant, 'items'>, trappingId: string)
   return c.items?.find((i) => i.trappingId === trappingId);
 }
 
+/** Unités que compte l'objet `it` : la quantité d'un paquet, sinon une. */
+export const unitesDeLObjet = (it: Pick<ItemInstance, 'qty'>): number => it.qty ?? 1;
+
+/** Unités du trapping `trappingId` dans les inventaires de `porteurs`. */
+export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<ItemInstance, 'trappingId' | 'qty'>[] }[], trappingId: string): number {
+  return porteurs.reduce((n, c) => n + (c.items ?? []).filter((i) => i.trappingId === trappingId).reduce((u, i) => u + unitesDeLObjet(i), 0), 0);
+}
+
+/** Unités prises à chaque porteur, par uid d'objet. */
+export type PrisesDObjets = Record<string, Record<string, number>>;
+
+/** Jusqu'à `n` unités du trapping `trappingId` tirées des inventaires de `porteurs`, dans leur ordre, chacun jusqu'à son
+ *  stock. */
+export function prisesDuTrapping(porteurs: readonly Pick<Combatant, 'id' | 'items'>[], trappingId: string, n: number): PrisesDObjets {
+  let reste = n;
+  const prises: PrisesDObjets = {};
+  for (const c of porteurs) {
+    for (const i of c.items ?? []) {
+      if (reste <= 0) return prises;
+      if (i.trappingId !== trappingId) continue;
+      const m = Math.min(reste, unitesDeLObjet(i));
+      (prises[c.id] ??= {})[i.uid] = m;
+      reste -= m;
+    }
+  }
+  return prises;
+}
+
+/** Retire de `c` les unités `prises` (uid → unités) : un paquet décroît, un objet épuisé sort, puis l'équipement se
+ *  re-dérive. Mute `c`. */
+export function retirerLesUnites(c: Combatant, prises: Readonly<Record<string, number>>): void {
+  c.items = (c.items ?? []).flatMap((i) => {
+    const m = prises[i.uid];
+    if (!m) return [i];
+    const reste = unitesDeLObjet(i) - m;
+    return reste > 0 ? [{ ...i, qty: reste }] : [];
+  });
+  recomputeLoadout(c);
+}
+
 /** Objet « custom » minimal (trinket / objet de quête) quand le nom n'est PAS un vrai trapping de la
  *  base : permet de donner un objet au groupe via `giveTrapping` sans entrée de données (cf. retrait de
  *  l'inventaire de groupe — « donner un objet = un trapping custom OU réel »). kind `misc`, sans stats. */
