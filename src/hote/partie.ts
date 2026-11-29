@@ -7,8 +7,8 @@
  * `partieDeTest.ts`, que ce module n'importe pas (#4836).
  */
 import {
-  creerPartie, etatInitialDuJeu, preferenceDef, refusDesSurcharges, ruleOverrides, valeurDEntree,
-  type Cadence, type EntreesDeLaPartie, type EtatDeJeu, type FabriqueDId, type LancementDeScenario, type IdDePreference, type PrefValue, type Jeton, type Partie, type Programme, type ResultatDeLAppel,
+  chargerLaSave, creerPartie, etatInitialDuJeu, preferenceDef, refusDesSurcharges, ruleOverrides, valeurDEntree,
+  type Cadence, type EntreesDeLaPartie, type EtatDeJeu, type FabriqueDId, type LancementDeScenario, type IdDePreference, type PrefValue, type Jeton, type Partie, type Programme, type ResultatDeLAppel, type SaveGame,
 } from '../noyau/index';
 
 /** Ce que le jeu déclare à chaque ouverture de sa partie (`ouvrirAuGroupe`) : le nombre de héros qu'engage son groupe,
@@ -130,6 +130,14 @@ export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persis
     persisterLeHeros,
   });
   return { partie, jetons: tenueDesJetons(partie, premierJeton) };
+}
+
+/** Rouvre sur ce que le jeu `jeu` déclare (`ouvrirAuGroupe`) la partie de la sauvegarde `save` (`chargerLaSave`), sur
+ *  ses règles maison, aux dés de la graine `graine` ; `retraits` : ce que cette version du jeu ne connaît plus et que le
+ *  chargement a retiré. */
+export function rouvrirLaSauvegarde(save: SaveGame, graine: number, jeu: JeuOuvert, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'retraits'> {
+  const { etat, regles, retraits } = chargerLaSave(save);
+  return { ...ouvrirAuGroupe(entreesDuJeu(graine, regles), jeu, persisterLeHeros, premierJeton, etat), retraits };
 }
 
 /** Ouvre la partie des entrées `entrees` sur ce que le jeu `jeu` déclare (`ouvrirAuGroupe`), puis lance ce que

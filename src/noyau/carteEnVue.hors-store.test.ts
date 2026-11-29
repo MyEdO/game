@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, refusAuSiegeDuMonde } from './banc.testkit';
 import { carteEnVue, trajetsDepuis } from './carteEnVue';
+import { boutonsDuVerbe } from '../hote/ecran.testkit';
 import { initialNet } from './etat';
 import { placeById, type WorldMap } from './worldMap';
 import { scenario as maritime } from '../scenes/test-scenarios/14-voyage-maritime';
@@ -61,7 +62,7 @@ describe('la longueur d’un trajet (`trajetsDepuis`) : une distance exacte et s
   });
 });
 
-describe('la reprise d’un voyage interrompu (`carteEnVue`) : refusée au siège qui ne tient pas le monde (#4813)', () => {
+describe('la reprise d’un voyage interrompu, à l’écran : refusée au siège qui ne tient pas le monde (#4813, #5298)', () => {
   /** La carte ouverte au lieu de départ d'un trajet interrompu, au siège `mySeat` d'une table au siège MJ 1. */
   function reprise(mySeat: number) {
     const banc = ouvrirLeBanc();
@@ -72,15 +73,17 @@ describe('la reprise d’un voyage interrompu (`carteEnVue`) : refusée au sièg
       net: { ...initialNet(), mode: mySeat === 0 ? 'hote' : 'invite', mySeat, gmSeat: 1, seatNames: { 0: 'Hôte', 1: 'Meneuse' }, roomCode: 'ABCDEF' },
       travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 1, interrupted: true },
     });
-    return { s: banc.getState(), reprendre: carteEnVue(banc.getState())?.reprendre };
+    const s = banc.getState();
+    return { s, reprendre: carteEnVue(s)?.reprendre, boutons: boutonsDuVerbe(s, 'reprendreLeVoyage') };
   }
 
   it('chez l’hôte, le siège MJ tenant le monde : le geste offert, refusé en nommant le siège MJ', () => {
-    const { s, reprendre } = reprise(0);
-    expect(reprendre).toEqual({ geste: { verbe: 'reprendreLeVoyage', args: [] }, refus: refusAuSiegeDuMonde(s) });
+    const { s, reprendre, boutons } = reprise(0);
+    expect(reprendre).toEqual({ verbe: 'reprendreLeVoyage', args: [] });
+    expect(boutons.map((b) => b.refus)).toEqual([refusAuSiegeDuMonde(s)]);
   });
 
   it('au siège MJ : le geste offert, sans refus', () => {
-    expect(reprise(1).reprendre).toEqual({ geste: { verbe: 'reprendreLeVoyage', args: [] }, refus: null });
+    expect(reprise(1).boutons.map((b) => b.refus)).toEqual([null]);
   });
 });
