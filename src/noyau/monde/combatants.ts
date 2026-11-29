@@ -18,12 +18,6 @@ import type { Pt } from './path';
 import { tablesPosees } from '../tablesPosees';
 import { ecrireLesBlessuresDeLaBete } from '../../engine/possession';
 
-/**
- * TAILLE MAXIMALE du groupe — les quatre aventuriers de la campagne. Constante CANONIQUE : toute
- * borne d'emplacement de héros la cite, jamais un chiffre.
- */
-export const PARTY_MAX = 4;
-
 /** Le report de fin de rencontre est-il fait (`battle.over`, posé après `finalizeBattle`) ? #4860 */
 export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
   return !!s.battle?.over;

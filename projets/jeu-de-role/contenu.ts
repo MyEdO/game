@@ -1,4 +1,4 @@
-/** LE CONTENU DU JEU DE RÔLE (#4936) : ses campagnes, ses scénarios de test et ses fiches de dossier de chapitre
+/** LE CONTENU DU JEU DE RÔLE (#4936) : la taille de son groupe, ses campagnes, ses scénarios de test et ses fiches de dossier de chapitre
  *  (`ContenuDUnJeu`, `src/hote/contenu.ts`), que remettent son entrée du pont (`godot.ts`) et l'hôte texte de
  *  `.mcp.json` (`scripts/hote-texte.mjs --contenu`). */
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
@@ -14,6 +14,7 @@ import edo01 from './dossiers/EDO/01.json';
 import edo02 from './dossiers/EDO/02.json';
 
 export const contenu: ContenuDUnJeu = {
+  tailleDuGroupe: 4,
   campagnes,
   scenarios: [arene, presetsEdo, documentsEdo, ecuriesClayonnage, diligence, diligenceSallePleine],
   dossiers: lireLesFiches('projets/jeu-de-role/dossiers', { 'EDO/01.json': edo01, 'EDO/02.json': edo02 }),

@@ -46,7 +46,6 @@ import type {
   WallSeg,
 } from './monde/scene';
 import { DEFAULT_TERRAIN, canonEdge, emptyScene, porteAuteur, tileAt, wallOverlayOf } from './monde/scene';
-import { findStructureById, structureAppearances } from '../data';
 // DÉFAUTS DE COMPILATION (#1716) : ce que ce compilateur pose quand la déclaration laisse le terrain
 // implicite — chemin de ronde et masse d'une `cells` d'enceinte. Donnée éditable au Codex, même patron
 // que `DEFAULT_TERRAIN = semencesDeScene.terrain.id` (`noyau/monde/scene.ts`).
@@ -57,6 +56,8 @@ import { defautsDeCompilation } from '../data';
 import { PENTE_TOIT_DEG, sceneSchema, wallSegSchema, type Terrain } from '../data/schemas/defs-scenes/scene';
 import { rapportDeFautes, validerFormeVivante } from '../data/schemas/validate';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { idsDe, idsDeLEspaceSous } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 // SOLS NUS : la primitive PARTAGÉE de l'audit de plan (`terrains.json › built`, complément) — la CLI
 // `map:check` (famille `etage-sans-appui`) et cette porte jugent le même appui sur le même ensemble.
@@ -770,13 +771,13 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
       ...(wall.climb ? { climb: wall.climb } : {}),
       ...(wall.secret ? { secret: wall.secret, closed: true } : {}),
     };
-    const compile = wallSegSchema.safeParse({
+    const compile = parserSousCatalogue(wallSegSchema, {
       ...(side === '\\' || side === '/' ? { x: wall.x, y: wall.y, side } : canonEdge(wall.x, wall.y, side)), ...(z ? { z } : {}),
       ...(wall.door ? { door: true } : {}), ...champs,
-    });
+    }, cat);
     if (!compile.success) {
       // Un id inconnu se nomme par la source de l'AUTEUR (`assertAuthoredIds`) avant l'arête compilée.
-      assertAuthoredIds(spec, s);
+      assertAuthoredIds(spec, s, cat);
       throw new Error(`buildScene: WallSpec (${wall.x},${wall.y},${wall.side}) — ${compile.error.issues.map((i) => i.message).join(' ; ')}`);
     }
     if (side === '\\' || side === '/') continue;
@@ -994,7 +995,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   //    et les zones connus — une masse se valide contre le bâtiment RÉEL, jamais contre elle-même.
   if (spec.architecture?.length) validateBuildingMasses(s);
   validateFloorSupport(s, new Set((spec.knownUnsupportedFloor ?? []).map((c) => `${c.x},${c.y},${c.z}`)));
-  assertAuthoredIds(spec, s);
+  assertAuthoredIds(spec, s, cat);
   // La scène compilée passe la porte de TOUT document de scène (unicité des ids à clé comprise).
   const refus = validerFormeVivante(sceneSchema, s, cat);
   if (refus) throw new Error(rapportDeFautes(`buildScene « ${spec.id} »`, refus.fautes));
@@ -1003,7 +1004,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
 }
 
 /**
- * Tous les ids de CATALOGUE authorés par un `MapSpec`, validés à la compilation contre `src/data` —
+ * Tous les ids de CATALOGUE authorés par un `MapSpec`, validés à la compilation contre `cat` —
  * un id faux ne produirait sinon qu'un `console.warn` DEV au rendu (`noyau/monde/volume/missing.ts`) et la
  * carte se construirait avec une arête sans matière. La garde porte sur TOUTES les sources d'id du
  * spec, jamais sur la seule table la plus récente : `wallLegend` (y compris un char déclaré mais absent
@@ -1011,9 +1012,10 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
  * `cells.wall/gate` et `elevate[].parapet`. Même politique fail-fast que la collision de graines de
  * `zonesFromSeeds` : un plan faux ne se joue pas à moitié.
  */
-function assertAuthoredIds(spec: MapSpec, scene: Scene): void {
+function assertAuthoredIds(spec: MapSpec, scene: Scene, cat: Catalogue): void {
   const inconnus: { source: string; quoi: string; id: string; catalogue: string }[] = [];
-  const appearanceIds = new Set<string>(structureAppearances.map((a) => a.id));
+  const structureIds = idsDe('structure', cat);
+  const appearanceIds = idsDeLEspaceSous('structureAppearance.json', cat)!;
   // Un MÊME id faux est atteint par plusieurs sources (le char de `wallLegend` ET chacune des arêtes
   // qu'il a posées) : une faute = UNE ligne, nommée par la source la PLUS PROCHE de l'auteur — les
   // tables du spec sont parcourues avant les arêtes compilées.
@@ -1025,7 +1027,7 @@ function assertAuthoredIds(spec: MapSpec, scene: Scene): void {
     inconnus.push({ source, quoi, id, catalogue });
   };
   const structure = (id: string | undefined, source: string) => {
-    if (id !== undefined && !findStructureById(id)) signale('structure', id, 'structures.json', source);
+    if (id !== undefined && !structureIds.has(id)) signale('structure', id, 'structures.json', source);
   };
   const appearance = (id: string | undefined, source: string) => {
     if (id !== undefined && !appearanceIds.has(id)) signale('apparence', id, 'structureAppearance.json', source);

@@ -88,6 +88,7 @@ import { deDeTirageDe, rangeesDe, type RangeeDe } from './schemas/rangees';
 import { deDeLaTableTiree, type DeDeTable } from '../engine/tables';
 import { ouvertParSaRegle as ouvertSousLeCatalogue, type Catalogue } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { parserSousCatalogue } from './schemas/catalogue/references';
 import { stakeRef as enjeuSousCatalogue, type CatalogStake } from './schemas/catalogue/enjeuDeCascade';
 import {
   choixLabel as choixLabelSousCatalogue,
@@ -2016,10 +2017,10 @@ export function qualityInstance(q: QualiteDObjetRef): import('../engine/types').
   };
 }
 const idDObjetSchema = idDe('trapping');
-/** L'id d'objet du catalogue que désigne `v`, `undefined` hors catalogue : la porte d'un id saisi (choix de dotation,
+/** L'id d'objet de `cat` que désigne `v`, `undefined` hors de lui : la porte d'un id saisi (choix de dotation,
  *  Artisanat, atelier du Codex). */
-export function idDObjet(v: string | undefined): Id<'trapping'> | undefined {
-  const lu = idDObjetSchema.safeParse(v);
+export function idDObjet(v: string | undefined, cat: Catalogue = catalogueDuProcessus()): Id<'trapping'> | undefined {
+  const lu = parserSousCatalogue(idDObjetSchema, v, cat);
   return lu.success ? lu.data : undefined;
 }
 /** Libellé d'affichage d'une `QualityRef` (ou `QualityInstance` runtime) : « Tranchante », « Solide 3 »,

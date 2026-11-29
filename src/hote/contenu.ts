@@ -8,8 +8,10 @@ import type { TestScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios';
 
 /** Les campagnes, les scénarios de test et les fiches de dossier de chapitre qu'un jeu remet à l'affichage ; l'éditeur
- *  sert les entrées des fiches à ce qu'un paquet couvre ou écarte. */
+ *  sert les entrées des fiches à ce qu'un paquet couvre ou écarte. `tailleDuGroupe` : le nombre de héros qu'engage
+ *  chacune de ses parties (`ouvrirAuGroupe`). */
 export interface ContenuDUnJeu {
+  readonly tailleDuGroupe: number;
   readonly campagnes: readonly BuiltinCampaign[];
   readonly scenarios: readonly TestScenario[];
   readonly dossiers: readonly FicheLue[];

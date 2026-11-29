@@ -26,9 +26,9 @@ export function nouvelEntete(catalogue: readonly TestScenario[], scenario: strin
   return { scenario, ...nouvellesEntrees(options) };
 }
 
-/** Ouvre la partie de l'en-tête : son scénario, pris au catalogue `catalogue`, lancé par le constructeur unique du
- *  lancement (`lancementDuScenario`, `ouvrirLeLancement`). */
-export function ouvrirLaPartie(catalogue: readonly TestScenario[], entete: Entete, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieOuverte {
+/** Ouvre la partie de l'en-tête au groupe de `tailleDuGroupe` héros que le jeu déclare : son scénario, pris au
+ *  catalogue `catalogue`, lancé par le constructeur unique du lancement (`lancementDuScenario`, `ouvrirLeLancement`). */
+export function ouvrirLaPartie(catalogue: readonly TestScenario[], tailleDuGroupe: number, entete: Entete, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieOuverte {
   const scenario = scenarioDeTest(catalogue, entete.scenario);
-  return ouvrirLeLancement(entete, (idNeuf) => lancementDuScenario(scenario, idNeuf), persisterLeHeros, premierJeton);
+  return ouvrirLeLancement(entete, tailleDuGroupe, (idNeuf) => lancementDuScenario(scenario, idNeuf), persisterLeHeros, premierJeton);
 }

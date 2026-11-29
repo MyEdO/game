@@ -16,7 +16,7 @@ import {
 
 export type PartieOuverte = PartieDuLancement['partie'];
 export type Resultat = PartieDuLancement['lancement'];
-type Lancement = Parameters<typeof ouvrirLeLancement>[1];
+type Lancement = Parameters<typeof ouvrirLeLancement>[2];
 type Programme = ReturnType<PartieDuLancement['jetons']['programmes']>[number];
 
 /** Les lignes qu'un résultat écrit au journal, celles du journal et le texte des évènements. */
@@ -48,6 +48,9 @@ export function poserLesReglesDuRoguelite(ecarts: Readonly<Record<string, unknow
   poserLesReglesMaisonPersistees({ ...REGLES_DU_ROGUELITE, ...ecarts });
 }
 
+/** Le nombre de héros qu'engage chaque partie du roguelite, posé à son ouverture (`ouvrirEcoutee`). MyEdO/game#4947 */
+export const TAILLE_DU_GROUPE = 4;
+
 /** Le choix qui laisse venir la mutation d'un « Je te renie ! » ouvert (`pendingRenounce`) : le roguelite ne gère pas
  *  la Résilience (MyEdO/game#4947). LDB 17 l.67 */
 const RENIER = { type: VERBE_DE_CHOIX, args: ['renier', 'renier', false] } as unknown as Intention;
@@ -56,11 +59,11 @@ const RENIER = { type: VERBE_DE_CHOIX, args: ['renier', 'renier', false] } as un
 const PLAFOND_DE_POMPE = 200;
 
 /** Ouvre la partie du noyau en cadence automatique à la graine `graine` sur ce que `lancement` construit
- *  (`ouvrirLeLancement`, `src/hote/partie.ts`), sous les règles en vigueur au registre (`poserLesReglesDuRoguelite`). Sa tenue des jetons passe chaque résultat
+ *  (`ouvrirLeLancement`, `src/hote/partie.ts`), groupe de `TAILLE_DU_GROUPE`, sous les règles en vigueur au registre (`poserLesReglesDuRoguelite`). Sa tenue des jetons passe chaque résultat
  *  qu'elle reçoit à `ecouter`, puis laisse venir la mutation d'un « Je te renie ! » ouvert (`RENIER`) et en programme
  *  aussi les jetons. */
 export function ouvrirEcoutee(graine: number, lancement: Lancement, ecouter: (r: Resultat) => void = () => {}): PartieDuLancement {
-  const o = ouvrirLeLancement({ graine, regles: ruleOverrides(), cadence: 'auto', desFixes: false }, lancement, () => {});
+  const o = ouvrirLeLancement({ graine, regles: ruleOverrides(), cadence: 'auto', desFixes: false }, TAILLE_DU_GROUPE, lancement, () => {});
   const { partie, jetons } = o;
   const programmes = (r: Resultat): Programme[] => {
     ecouter(r);

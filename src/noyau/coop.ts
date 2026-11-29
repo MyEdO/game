@@ -21,9 +21,9 @@ export function buildDeLaCoop(): string {
   return `${FORMAT_SAVE}.${hash32(...regles, '§', ...etatIdsConnus(), 'cadenceHote', ...CADENCE_MODES).toString(36)}`;
 }
 
-/** Les clés de `EtatDeJeu` LOCALES au client, hors instantané (spec HUD zone 4, spec HUD §1d, `refusVisible.ts`) :
- *  l'invité garde les siennes. */
-export const LOCALES_AU_CLIENT = ['localIntent', 'dispelCarrierId', 'refus'] as const satisfies readonly (keyof EtatDeJeu)[];
+/** Les clés de `EtatDeJeu` LOCALES au client, hors instantané (spec HUD zone 4, spec HUD §1d, `refusVisible.ts`, et la
+ *  taille du groupe que son jeu déclare, `ouvrirAuGroupe`) : l'invité garde les siennes. */
+export const LOCALES_AU_CLIENT = ['localIntent', 'dispelCarrierId', 'refus', 'tailleDuGroupe'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /** L'instantané coop de `etat` (spec coop §3, spec v2 §5) : les clés de la sauvegarde (`snapshotSave`), le paquet de
  *  campagne réduit à son stub (`campaignDoc` porte ses scènes), les règles maison et la cadence de table de l'hôte.

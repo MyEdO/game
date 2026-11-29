@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { buildScene, type MapSpec } from './mapSpec';
 import { sceneToAscii } from './monde/sceneToAscii';
 import { labelEmplacement, type SeatAssignments } from './monde/seating';
-import { PARTY_MAX } from './monde/combatants';
 import { validateScene } from './validateScene';
 
 /**
@@ -127,16 +126,21 @@ describe('sceneToAscii — l’export dit ce qu’il ne restitue pas', () => {
 });
 
 describe('MapSpec.seatAssignments — les places de GROUPE s’authorent par EMPLACEMENT', () => {
-  it('un rang du groupe canonique se compile tel quel, sans jamais nommer de héros', () => {
+  it('un rang du groupe se compile tel quel, sans jamais nommer de héros', () => {
     const s = buildScene({ ...BASE, entities: [{ ...TABLE }], seatAssignments: { 'table-1': { 'place-2': { kind: 'groupe', rang: 2 } } } });
     expect(s.seatAssignments).toEqual({ 'table-1': { 'place-2': { kind: 'groupe', rang: 2 } } });
     expect(validateScene([s]).filter((w) => w.level === 'error')).toEqual([]);
   });
 
-  it('un rang HORS du groupe canonique est refusé fail-fast', () => {
+  it('un rang du groupe n’a pas de plafond : le document ne connaît pas le jeu qui le jouera', () => {
+    const s = buildScene({ ...BASE, entities: [{ ...TABLE }], seatAssignments: { 'table-1': { 'place-2': { kind: 'groupe', rang: 40 } } } });
+    expect(validateScene([s]).filter((w) => w.level === 'error')).toEqual([]);
+  });
+
+  it('un rang qui n’est pas un entier d’au moins 1 est refusé fail-fast', () => {
     expect(() =>
-      buildScene({ ...BASE, entities: [{ ...TABLE }], seatAssignments: { 'table-1': { 'place-2': { kind: 'groupe', rang: PARTY_MAX + 1 } } } }),
-    ).toThrow(new RegExp(`l'emplacement « ${labelEmplacement(PARTY_MAX + 1)} » est hors du groupe`));
+      buildScene({ ...BASE, entities: [{ ...TABLE }], seatAssignments: { 'table-1': { 'place-2': { kind: 'groupe', rang: 0 } } } }),
+    ).toThrow(new RegExp(`l'emplacement « ${labelEmplacement(0)} » n'existe pas`));
   });
 
   it('une place de groupe n’exige AUCUN id fixe : elle ne désigne pas une entité', () => {

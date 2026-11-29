@@ -109,10 +109,12 @@ export interface PartieOuverte extends PartieAuGroupe {
 
 /** Ouvre la partie des entrées `entrees` sur l'état `etat` (`creerPartie`) : l'état initial, au groupe, sans scène ni
  *  lancement, dont le groupe se compose par les verbes du noyau avant de se lancer (`Partie.lancer`) ; ou l'état d'une
- *  sauvegarde chargée (`chargerLaSave`). Le héros est persisté par le service `persisterLeHeros` de l'hôte
- *  (`EntreesDeLaPartie`), ses jetons numérotés à partir de `premierJeton`. */
-export function ouvrirAuGroupe(entrees: EntreesDeLEntete, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat: EtatDeJeu = etatInitialDuJeu()): PartieAuGroupe {
-  const partie = creerPartie(etat, {
+ *  sauvegarde chargée (`chargerLaSave`). Le groupe engage les `tailleDuGroupe` héros que le jeu déclare, un entier d'au
+ *  moins 1. Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
+ *  numérotés à partir de `premierJeton`. */
+export function ouvrirAuGroupe(entrees: EntreesDeLEntete, tailleDuGroupe: number, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat: EtatDeJeu = etatInitialDuJeu()): PartieAuGroupe {
+  valider(Number.isInteger(tailleDuGroupe) && tailleDuGroupe >= 1, `taille du groupe non entière ou nulle : ${tailleDuGroupe}`);
+  const partie = creerPartie({ ...etat, tailleDuGroupe }, {
     graine: entrees.graine,
     reglesMaison: entrees.regles,
     cadence: entrees.cadence,
@@ -122,10 +124,10 @@ export function ouvrirAuGroupe(entrees: EntreesDeLEntete, persisterLeHeros: Entr
   return { partie, jetons: tenueDesJetons(partie, premierJeton) };
 }
 
-/** Ouvre la partie des entrées `entrees` (`ouvrirAuGroupe`), puis lance ce que `lancement` construit aux ids de la
- *  partie (`forgerUnId`). Un lancement qui lève ferme la partie. */
-export function ouvrirLeLancement(entrees: EntreesDeLEntete, lancement: (idNeuf: FabriqueDId) => LancementDeScenario, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieOuverte {
-  const o = ouvrirAuGroupe(entrees, persisterLeHeros, premierJeton);
+/** Ouvre la partie des entrées `entrees` au groupe de `tailleDuGroupe` héros (`ouvrirAuGroupe`), puis lance ce que
+ *  `lancement` construit aux ids de la partie (`forgerUnId`). Un lancement qui lève ferme la partie. */
+export function ouvrirLeLancement(entrees: EntreesDeLEntete, tailleDuGroupe: number, lancement: (idNeuf: FabriqueDId) => LancementDeScenario, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieOuverte {
+  const o = ouvrirAuGroupe(entrees, tailleDuGroupe, persisterLeHeros, premierJeton);
   try {
     return { ...o, lancement: o.partie.lancer(lancement(o.partie.etat().forgerUnId)) };
   } catch (erreur) {

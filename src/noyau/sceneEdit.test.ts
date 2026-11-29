@@ -36,7 +36,6 @@ import {
   seatOccupant,
   toitureEffective,
 } from './sceneEdit';
-import { PARTY_MAX } from './monde/combatants';
 import { validateScene } from './validateScene';
 import { estAbsent, terrainAbsent } from './monde/terrain';
 import { perimeterWallSegs } from './sceneEdit.testkit';
@@ -774,8 +773,8 @@ describe('normaliseAssises / seatOccupant — le seam unique d’assise', () => 
     expect(res.scene.seatAssignments).toEqual({ 'table-1': { 'place-1': { kind: 'groupe', rang: 2 } } });
   });
 
-  it('un rang HORS BORNE du groupe canonique est refusé quel que soit le groupe', () => {
-    expect(seatOccupant(attablee(), 'table-1', 'place-1', { kind: 'groupe', rang: PARTY_MAX + 1 }, 99)).toMatchObject({
+  it('un rang qui n’est pas un entier d’au moins 1 est refusé quel que soit le groupe', () => {
+    expect(seatOccupant(attablee(), 'table-1', 'place-1', { kind: 'groupe', rang: 0 }, 99)).toMatchObject({
       ok: false,
       reason: 'occupant-absent',
     });

@@ -15,6 +15,7 @@ import {
   type Designation,
   type QualiteDeRepos,
   type DoctrineId,
+  TAILLE_DU_GROUPE,
 } from '../noyau';
 
 import { profil } from './outils';
@@ -28,7 +29,6 @@ export interface Batiment { id: IdBatiment; nom: string; role: string; paliers: 
 export const phraseDuPalier = (p: Batiment['paliers'][number]): string => p.apports.map((a) => a.texte).join(' ; ');
 const apport = (picto: string, texte: string, chiffre?: string): Apport => (chiffre ? { picto, chiffre, texte } : { picto, texte });
 
-export const TAILLE_DU_GROUPE = 4;
 /** Les voyageurs que le relais propose à son palier, tous engagés sans frais : de quoi monter un groupe entier, et un
  *  de plus par palier. */
 export const candidatsAuPalier = (palier: number): number => TAILLE_DU_GROUPE + palier;

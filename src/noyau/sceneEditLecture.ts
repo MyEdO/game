@@ -726,7 +726,7 @@ function choixDesOptions(ent: SceneEntity, chemin: readonly Segment[], cat: Cata
 function choixDuProfil(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Catalogue): readonly ChoixDuContexte[] {
   const creature = entreeDe('creatures', ent.creature?.id, cat);
   const copie = creature && statblockDeLaCreature(creature);
-  const lue = copie && customStatblockSchema.safeParse(copie);
+  const lue = copie && parserSousCatalogue(customStatblockSchema, copie, cat);
   return [
     { valeur: emptyStatblock(nomDEntite(ent, presetDe)), libelle: t('ecran.editeur.profil.neuf'), refus: null },
     ...(creature && lue ? [{ valeur: copie, libelle: t('ecran.editeur.profil.copie', { fiche: creature.label }), refus: lue.success ? null : lue.error.issues[0].message }] : []),

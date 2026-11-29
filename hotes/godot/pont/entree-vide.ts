@@ -2,4 +2,4 @@
  *  ni fiche, l'entrée que la suite de la construction bâtit par `--entree` (`hotes/godot/construire.hors-store.test.ts`). */
 import { demarrerLePont } from './entree';
 
-demarrerLePont({ campagnes: [], scenarios: [], dossiers: [] });
+demarrerLePont({ tailleDuGroupe: 4, campagnes: [], scenarios: [], dossiers: [] });
