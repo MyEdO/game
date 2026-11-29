@@ -9,7 +9,7 @@
 export * from './vocabulaireDesModeles';
 export { creerPartie, type Partie, type Intention, type EntreesDeLaPartie, type ResultatDeLAppel, type Evenement, type LigneDuJournal } from './partie';
 export { EVT, type ChargeDAttaque, type TestJete } from './bus';
-export { lancementDuProjet, type EntreeEnScene, type LancementDeScenario } from './lancementDeScenario';
+export { lancementDuProjet, type LancementDeScenario } from './lancementDeScenario';
 export { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
 export { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
 export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
