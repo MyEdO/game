@@ -173,7 +173,7 @@ describe('l’apparence d’un objet se lit dans le catalogue passé', () => {
   const RACINE = 'racine-du-livre-de-test';
   const VARIANTE = 'variante-du-livre-de-test';
   const OBJET_A_FORME = 'objet-a-forme-du-livre-de-test';
-  const objetDeLaRacine = (id: string) => ({ id, type: 'trappings', label: 'Objet à forme du livre de test', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: SOURCE, shape: { id: idDeFixture('apparence', RACINE) } }) as const;
+  const objetDeLaRacine = (id: string): NonNullable<LivreDeTest['trappings.json']>[number] => ({ id, type: 'trappings', label: 'Objet à forme du livre de test', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: SOURCE, shape: { id: idDeFixture('apparence', RACINE) } });
   /** Une racine et sa variante du seul catalogue, et un objet dont la forme est la racine. */
   const CAT_DES_FORMES = catalogueDeTest({
     'books.json': LIVRES,
