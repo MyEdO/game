@@ -14,7 +14,7 @@ import { marcheDuLieu, type WorldMap } from './worldMap';
 import { carrierById } from './carriers';
 import { devisDAchatDeCargaison } from './landMarketFlow';
 import { refusAuSiegeDuMonde } from './banc.testkit';
-import { marcheEnVue } from './marcheEnVue';
+import { boutonsDuVerbe, choixOuFormulaire } from '../hote/ecran.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import type { CargoLot } from '../engine/cargo';
@@ -140,8 +140,9 @@ describe('#3059 — siège invité : les gestes de la halle sur la bourse et la 
       expect(carrierById(partie.etat(), 'convoi')!.cargo).toEqual([lot]);
       const refus = refusAuSiegeDuMonde(partie.etat());
       expect(partie.etat().journal.filter((l) => l.texte.includes(refus)).length, 'vente, bradage, évaluation et transfert').toBe(4);
-      const lotEnVue = marcheEnVue(partie.etat())!.cargaison[0].lots[0];
-      expect([lotEnVue.vendre.refus, lotEnVue.brader.refus, lotEnVue.deplacer.refus], 'le refus que lit l’écran').toEqual([refus, refus, refus]);
+      const s = partie.etat();
+      const choixDuLot = boutonsDuVerbe(s, 'fenetreChoisir').filter((b) => 'args' in b.jeu && b.jeu.args[2] === 'lot-1');
+      expect([...choixDuLot.map((b) => b.refus), choixOuFormulaire(s, 'deplacer')?.refus], 'le refus que lit l’écran : vente, bradage, transfert').toEqual([refus, refus, refus]);
     } finally {
       partie.fermer();
     }
