@@ -7,10 +7,11 @@ import {
   pagesDeCreation,
   refusDeLaPage,
   rubriquesDeLaPage,
-  type CreatorDraft,
+  tirerUneEspeceOfferte,
   type GesteDuBrouillon,
+  type PageDeCreation,
+  type RubriqueDeCreation,
   careerLabelFor,
-  levelsForCareer,
   characteristics,
   conditionLabel,
   refLabel,
@@ -18,22 +19,17 @@ import {
   type PorteurDeSexe,
   type RefDesignee,
   buildHero,
-  carrieresOffertes,
-  especesOffertes,
-  adresseDeCreation,
-  skillSlots,
-  slotCovers,
+  designationDeCompetence,
   fabriqueLocale,
   ficheDuCombattant,
   raisonVerrouEtat,
   makeRNG,
+  memeSpecialisation,
   type RNG,
   type Combatant,
   type CharKey,
   type ConditionInstance,
 } from '../../../../src/noyau';
-import { randomSpeciesTable } from '../../../../src/engine/creation';
-import { designateSlot } from '../../../../src/engine/careerSlots';
 
 /** La spécialisation `spec` de la Compétence `id` désignée à l'emplacement « (Au choix) » du niveau `niveau`. */
 export interface Designation { niveau: number; id: string; spec: string }
@@ -46,76 +42,96 @@ export interface Identite { talent: { id: string; spec?: string }; sortsMineurs?
  *  dotation à choix, et le Talent de carrière quand celui de l'identité est déjà au Maxi par un Talent tiré. */
 const CHOIX_AU_HASARD: ReadonlySet<GesteDuBrouillon['geste']> = new Set(['specialiteDeCarriere', 'specialiteDEspece', 'talentDEspece', 'utilisation', 'dotation', 'talentDeCarriere']);
 
-/** Les Sorts mineurs que la page des Talents de `d` offre encore. LDB 10 l.714 */
-const sortsMineursLibres = (d: CreatorDraft): GesteDuBrouillon[] =>
-  rubriquesDeLaPage(d, 'skills.talents').flatMap((r) => (r.genre === 'choix' ? r.options.flatMap((o) => (o.geste.geste === 'sortMineur' && !o.choisie && !o.refus ? [o.geste] : [])) : []));
+type ChoixDeCreation = Extract<RubriqueDeCreation, { genre: 'choix' }>;
+type OptionDeCreation = ChoixDeCreation['options'][number];
+type OffreDeCreation = Extract<RubriqueDeCreation, { genre: 'geste' }> | OptionDeCreation;
 
-/** Un héros neuf de la carrière `carriere` et de l'espèce `espece`, créé par le brouillon du noyau sous la règle
- *  `creation-5e` (`poserLesReglesDuRoguelite`), par ses gestes publics (`apresLeGeste`) : ses Caractéristiques tirées,
- *  leur bonus de carrière porté au plus haut sur chaque Caractéristique de carrière à son tour, ses Compétences
- *  d'espèce à +5 (les `utile` d'abord, puis au hasard), la Répartition simple de carrière, son Talent d'identité, ses
- *  Talents tirés, ses Sorts mineurs (ceux de l'identité, puis au hasard jusqu'au quota), sa bourse, son sexe et son
- *  nom ; les choix restants (`CHOIX_AU_HASARD`) tirés à la graine `graine`. Une désignation du niveau 1 passe par la
- *  création (`specialiteDeCarriere`), une autre se pose sur le héros par `designateSlot`. CRB 006 l.5 ; CRB 014 l.11 ;
- *  CRB 008 l.59 ; CRB 015 l.7, l.12 */
+/** CRB 006 l.5 ; CRB 008 l.59 ; CRB 014 l.5-11 ; CRB 015 l.7, l.12 ; CRB 016 l.5 */
 export function nouvelleRecrue(graine: number, carriere: string, espece: string, identite: Identite, utile: (ref: RefDesignee) => boolean): Combatant {
   const rng = makeRNG(graine);
   let d = brouillonDeLaPartie(graine, 0);
   if (d.procedure !== '5e') throw new Error('Recrue hors de la règle `creation-5e` : `poserLesReglesDuRoguelite` se joue au démarrage.');
-  const jouer = (g: GesteDuBrouillon) => { d = apresLeGeste(d, g); };
-  jouer({ geste: 'espece', args: [espece] });
-  jouer({ geste: 'carriere', args: [carriere] });
-  jouer({ geste: 'tirerLesCaracteristiques', args: [] });
-  for (const id of rubriquesDeLaPage(d, 'chars').map((x) => x.id)) {
-    const r = rubriquesDeLaPage(d, 'chars').find((x) => x.id === id);
-    if (r?.genre !== 'choix') continue;
-    const bonus = r.options.flatMap((o) => (o.geste.geste === 'compteur' && o.geste.args[0].genre === 'augmentation' && !o.refus ? [o.geste] : []));
-    if (bonus.length) jouer(bonus.reduce((m, g) => (g.args[1] > m.args[1] ? g : m)));
+  const rubriques = (page: PageDeCreation) => rubriquesDeLaPage(d, page, { choixComplets: true, graineDuNom: graine });
+  const choix = (page: PageDeCreation) => rubriques(page).filter((r): r is ChoixDeCreation => r.genre === 'choix');
+  const options = (page: PageDeCreation, id: string) => choix(page).find((r) => r.id === id)?.options ?? [];
+  const offre = (page: PageDeCreation, id: string) =>
+    rubriques(page).find((r): r is Extract<OffreDeCreation, { genre: 'geste' }> => r.genre === 'geste' && r.id === id);
+  const jouer = (offerte: OffreDeCreation | undefined, cible: string) => {
+    if (!offerte) throw new Error(`${carriere} × ${espece} · ${cible} : aucune offre de création.`);
+    if (offerte.refus) throw new Error(`${carriere} × ${espece} · ${cible} : ${offerte.refus}`);
+    d = apresLeGeste(d, offerte.geste);
+  };
+  const choisir = (page: PageDeCreation, id: string, condition: (o: OptionDeCreation) => boolean, cible: string) =>
+    jouer(options(page, id).find(condition), cible);
+
+  choisir('species', 'lignee', ({ geste }) => geste.geste === 'espece' && geste.args[0] === espece, `espèce ${espece}`);
+  choisir('career', 'carriere', ({ geste }) => geste.geste === 'carriere' && geste.args[0] === carriere, `carrière ${carriere}`);
+  jouer(offre('chars', 'tirage'), 'tirage des Caractéristiques');
+  for (const { id } of choix('chars').filter((r) => r.sujet?.genre === 'augmentation')) {
+    const bonus = options('chars', id).filter((o): o is Extract<OptionDeCreation, { genre: 'nombre' }> => o.genre === 'nombre' && !o.refus);
+    if (bonus.length) jouer(bonus.reduce((m, o) => (o.n > m.n ? o : m)), id);
   }
-  const paliers = rubriquesDeLaPage(d, 'skills.race').flatMap((r) => (r.genre === 'choix' ? r.options.flatMap((o) => (o.geste.geste === 'palier' && o.geste.args[1] === 5 ? [o.geste] : [])) : []));
-  const auHasard = paliers.map((g) => ({ g, rang: (utile(g.args[0]) ? 0 : 1) + rng.int(0, 999) / 1000 }));
-  for (const { g } of auHasard.sort((a, b) => a.rang - b.rang)) jouer(g);
-  const premier = levelsForCareer(carriere).find((l) => l.level === 1)?.skills ?? [];
+  const palierPlusCinq = (o: OptionDeCreation) => o.genre === 'palier' && o.n === 5;
+  const paliers = choix('skills.race').flatMap(({ id, sujet, options: offertes }) => {
+    if (sujet?.genre !== 'competence' || !offertes.some(palierPlusCinq)) return [];
+    const rang = (utile({ id: sujet.id, spec: sujet.spec }) ? 0 : 1) + rng.int(0, 999) / 1000;
+    return [{ id, rang }];
+  });
+  for (const { id } of paliers.sort((a, b) => a.rang - b.rang)) {
+    const palier = options('skills.race', id).find(palierPlusCinq);
+    if (palier?.refus) continue;
+    jouer(palier, id);
+  }
   const designations = identite.designations ?? [];
-  for (const x of designations.filter((y) => y.niveau === 1)) {
-    const i = premier.findIndex((r) => 'id' in r && r.id === x.id && r.choix != null);
-    if (i < 0) throw new Error(`Désignation ${x.id} (${x.spec}) : aucun emplacement « (Au choix) » au niveau 1 de ${carriere}.`);
-    jouer({ geste: 'specialiteDeCarriere', args: [adresseDeCreation.carriereCompetence(i), x.spec] });
+  for (const { id, spec } of designations.filter((x) => x.niveau === 1)) {
+    const specialite = choix('skills.career').find((r) => r.sujet?.genre === 'specialite' && r.sujet.competence.id === id);
+    const cible = specialite?.options.find(({ geste }) => geste.geste === 'specialiteDeCarriere' && geste.args[1] === spec);
+    jouer(cible, `désignation ${id} (${spec}) au niveau 1`);
   }
-  jouer({ geste: 'competencesDeCarriere', args: [] });
-  jouer({ geste: 'talentDeCarriere', args: [identite.talent] });
-  jouer({ geste: 'tirerLesTalents', args: [] });
-  for (const s of identite.sortsMineurs ?? []) jouer({ geste: 'sortMineur', args: [s] });
-  for (let libres = sortsMineursLibres(d); libres.length && refusDeLaPage(d, 'skills.talents'); libres = sortsMineursLibres(d)) jouer(libres[rng.int(0, libres.length - 1)]);
-  jouer({ geste: 'tirerLaBourse', args: [] });
-  jouer({ geste: 'sexe', args: [rng.int(0, 1) ? 'M' : 'F'] });
-  jouer({ geste: 'tirerUnNom', args: [graine] });
+  jouer(offre('skills.career', 'defaut'), 'répartition des Compétences de carrière');
+  const talent = identite.talent;
+  choisir('skills.talents', 'talentDeCarriere', ({ geste }) =>
+    geste.geste === 'talentDeCarriere' && geste.args[0].id === talent.id && memeSpecialisation(geste.args[0].spec, talent.spec), `Talent ${talent.id}`);
+  const tirage = offre('skills.talents', 'tirage');
+  if (tirage) jouer(tirage, 'tirage des Talents');
+  for (const id of identite.sortsMineurs ?? []) {
+    const sort = options('skills.talents', 'sorts').find(({ geste }) => geste.geste === 'sortMineur' && geste.args[0] === id);
+    if (sort?.refus) continue;
+    jouer(sort, `Sort mineur ${id}`);
+  }
+  const sortsMineursLibres = () => options('skills.talents', 'sorts').filter((o) => !o.choisie && !o.refus);
+  for (let libres = sortsMineursLibres(); libres.length && refusDeLaPage(d, 'skills.talents'); libres = sortsMineursLibres()) {
+    jouer(libres[rng.int(0, libres.length - 1)], 'Sort mineur au hasard');
+  }
+  jouer(offre('trappings', 'bourse'), 'tirage de la bourse');
+  const sexe = rng.int(0, 1) ? 'M' : 'F';
+  choisir('details', 'sexe', ({ geste }) => geste.geste === 'sexe' && geste.args[0] === sexe, 'sexe');
+  jouer(offre('details', 'nom'), 'tirage du nom');
   for (let page = pagesDeCreation(d).find((p) => refusDeLaPage(d, p)); page; page = pagesDeCreation(d).find((p) => refusDeLaPage(d, p))) {
-    const options = rubriquesDeLaPage(d, page).flatMap((r) => (r.genre === 'choix' && !r.options.some((o) => o.choisie && !o.refus) ? [r.options.filter((o) => !o.refus && CHOIX_AU_HASARD.has(o.geste.geste))] : [])).find((l) => l.length);
-    if (!options) throw new Error(`${carriere} × ${espece} : la page ${page} de la création refuse (${refusDeLaPage(d, page)}).`);
-    jouer(options[rng.int(0, options.length - 1)].geste);
+    const nouveauTirage = page === 'skills.talents' ? offre(page, 'tirage') : undefined;
+    if (nouveauTirage) {
+      jouer(nouveauTirage, 'tirage des Talents');
+      continue;
+    }
+    const offertes = rubriquesDeLaPage(d, page).flatMap((r) => (r.genre === 'choix' && !r.options.some((o) => o.choisie && !o.refus)
+      ? [r.options.filter((o) => !o.refus && CHOIX_AU_HASARD.has(o.geste.geste))] : [])).find((l) => l.length);
+    if (!offertes) throw new Error(`${carriere} × ${espece} : la page ${page} de la création refuse (${refusDeLaPage(d, page)}).`);
+    jouer(offertes[rng.int(0, offertes.length - 1)], page);
   }
-  const c = buildHero(d, fabriqueLocale(`r${graine}`));
-  const niveaux = levelsForCareer(carriere);
-  const emplacements = skillSlots(niveaux, Math.max(...niveaux.map((l) => l.level)));
-  for (const x of designations.filter((y) => y.niveau > 1)) {
-    const slot = emplacements.find((s) => s.needsChoice && s.level === x.niveau && slotCovers(s, x.id, x.spec));
-    const r = slot ? designateSlot(c, carriere, slot, x.id, x.spec, emplacements) : { ok: false, reason: 'aucun emplacement' };
-    if (!r.ok) throw new Error(`Désignation ${x.id} (${x.spec}) au niveau ${x.niveau} de ${carriere} : ${r.reason}.`);
+  let c = buildHero(d, fabriqueLocale(`r${graine}`));
+  for (const { id, spec, niveau } of designations.filter((x) => x.niveau > 1)) {
+    const r = designationDeCompetence(c, niveau, { id, spec });
+    if ('refus' in r) throw new Error(`Désignation ${id} (${spec}) au niveau ${niveau} de ${carriere} : ${r.refus}`);
+    c = r.heros;
   }
   return c;
 }
 
-/** Une espèce de `especes` tirée pour la carrière `carriere`, sur la création 5e du noyau : parmi les espèces que le
- *  brouillon offre (`especesOffertes`) et dont le tirage de carrière offre `carriere` (`carrieresOffertes`), au poids de
- *  leur rangée à la table des espèces du brouillon (`randomSpeciesTable`). CRB 006 l.9-17 ; CRB 013 l.7-9 */
+/** CRB 006 l.9-17 ; CRB 013 l.7-9 */
 export function tirerUneEspece(rng: RNG, carriere: string, especes: readonly string[]): string {
-  const d = brouillonDeLaPartie(0, 0);
-  const offertes = especesOffertes(d);
-  const permise = (id: string) => especes.includes(id) && carrieresOffertes(apresLeGeste(d, { geste: 'espece', args: [id] })).some((c) => c.id === carriere);
-  const rangees = randomSpeciesTable(offertes).entries.flatMap(({ min, max, ids }) => ids.filter(permise).slice(0, 1).map((id) => ({ id, poids: max - min + 1 })));
-  let jet = rng.int(1, rangees.reduce((n, r) => n + r.poids, 0));
-  return rangees.find((r) => (jet -= r.poids) <= 0)!.id;
+  const espece = tirerUneEspeceOfferte(brouillonDeLaPartie(0, 0), rng, { especes, carriere });
+  if (typeof espece !== 'string') throw new Error(`Espèce de la recrue ${carriere} : ${espece.refus}`);
+  return espece;
 }
 
 /** Valeur courante d'une Caractéristique, Augmentations et effets compris. */

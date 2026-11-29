@@ -18,12 +18,14 @@ import {
   pettySpellQuota,
   rollDraftCareer,
   rollDraftChars,
+  rollDraftName,
   rollDraftSpecies,
   rollDraftTalents,
   rollDraftWealth,
   speciesSkillRefs,
   speciesTalentFixedEntries,
   speciesTalentRandomDrawn,
+  tirerUneEspeceOfferte,
   withCareer,
   withCareerTalent,
   withCoastalSwap,
@@ -61,7 +63,7 @@ import { enregistrerEntree } from '../../data/atelierDuCodex';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { codexLookupById } from '../codex/registry';
 import { randomSpeciesTable, rollCareer, XP_CAREER_TOP3, XP_CHARS_KEPT, XP_CHARS_REASSIGNED, XP_SPECIES_ACCEPTED } from '../../engine/creation';
-import { deFixe, deMin } from '../../engine/dice.testkit';
+import { aucunDe, deFixe, deMin } from '../../engine/dice.testkit';
 
 const rubrique = (r: RubriqueDeCreation[], id: string): RubriqueDeCreation => {
   const x = r.find((e) => e.id === id);
@@ -89,6 +91,41 @@ describe('la création en pages', () => {
   it('un brouillon neuf par rang, le même pour la même partie', () => {
     expect(brouillonDeLaPartie(7, 0)).toEqual(brouillonDeLaPartie(7, 0));
     expect(brouillonDeLaPartie(7, 1).seed).not.toBe(brouillonDeLaPartie(7, 0).seed);
+  });
+
+  it('les choix directs permettent de jouer une espèce, une carrière et une spécialité avant la répartition', () => {
+    const initial = newDraft(7);
+    const contexte = { choixComplets: true };
+    expect(rubriquesDeLaPage(initial, 'species').some((r) => r.id === 'lignee')).toBe(false);
+    const lignee = du(rubriquesDeLaPage(initial, 'species', contexte), 'lignee', 'choix');
+    const humain = lignee.options.find((o) => o.geste.geste === 'espece' && o.geste.args[0] === 'humains-reiklander');
+    expect(humain?.refus).toBeNull();
+    const avecEspece = apresLeGeste(initial, humain!.geste);
+    expect(avecEspece.speciesId).toBe('humains-reiklander');
+
+    expect(rubriquesDeLaPage(avecEspece, 'career').some((r) => r.id === 'carriere')).toBe(false);
+    const carrieres = du(rubriquesDeLaPage(avecEspece, 'career', contexte), 'carriere', 'choix');
+    const ratier = carrieres.options.find((o) => o.geste.geste === 'carriere' && o.geste.args[0] === 'ratier');
+    expect(ratier?.refus).toBeNull();
+    const avecCarriere = apresLeGeste(avecEspece, ratier!.geste);
+    expect(avecCarriere.careerId).toBe('ratier');
+    expect(rubriquesDeLaPage(avecCarriere, 'skills.career').some((r) => r.id.startsWith('specialite/'))).toBe(false);
+
+    const competence = rubriquesDeLaPage(avecCarriere, 'skills.career', contexte)
+      .find((r) => r.genre === 'choix' && r.sujet?.genre === 'specialite' && r.sujet.competence.id === 'discretion');
+    if (competence?.genre !== 'choix') throw new Error('La Discrétion du Ratier offre ses spécialités');
+    const souterrains = competence.options.find((o) => o.geste.geste === 'specialiteDeCarriere' && o.geste.args[1] === 'souterrains');
+    expect(souterrains?.refus).toBeNull();
+    const specialise = apresLeGeste(avecCarriere, souterrains!.geste);
+    expect(Object.values(specialise.specChoices)).toEqual(['souterrains']);
+    expect(specialise.skillAdvances).toEqual({});
+  });
+
+  it('le nom offert se tire à la graine demandée', () => {
+    const d = withSpecies(newDraft(7), 'humains-reiklander');
+    const nom = du(rubriquesDeLaPage(d, 'details', { graineDuNom: 0 }), 'nom', 'geste');
+    expect(nom.geste.args).toEqual([0]);
+    expect(apresLeGeste(d, nom.geste).label).toBe(rollDraftName(d, 0).label);
   });
 
   it('aucun dé ne parle avant son geste : chaque tirage est un geste, son jet dit après', () => {
@@ -540,6 +577,16 @@ describe('la procédure 5e publie ses gains, ses dotations, ses langues et ses p
     const d = neuf();
     expect(du(rubriquesDeLaPage(d, 'species'), 'tirage', 'geste').donnees).toEqual({ genre: 'tirage', de: randomSpeciesTable(especesOffertes(d)).die, gain: { fortune: 1 } });
     expect(donnee(rubriquesDeLaPage(garde(), 'species'), 'fortune')).toEqual({ genre: 'gain', part: 'fortune', n: 1 });
+  });
+
+  it('le tirage parmi les espèces et carrières offertes ne pose aucun jet sur le brouillon', () => {
+    const d = neuf();
+    const especes = ['humains-reiklander', 'nains'];
+    expect(tirerUneEspeceOfferte(d, deMin, { especes, carriere: 'ratier' })).toBe('humains-reiklander');
+    expect(tirerUneEspeceOfferte(d, aucunDe, { especes, carriere: 'carriere-inexistante' })).toMatchObject({ refus: expect.any(String) });
+    expect(tirerUneEspeceOfferte(d, aucunDe, { especes: ['humains-nordland'], carriere: 'ratier' })).toMatchObject({ refus: expect.any(String) });
+    expect(d.speciesRoll).toBeUndefined();
+    expect(d.speciesId).toBe('');
   });
 
   it('la carrière : la relance pour une dotation, le choix des dotations du niveau 2 et son quota, le gain en dotations', () => {

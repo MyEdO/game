@@ -99,7 +99,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { TirageDeTalents } from '../../data/schemas/grammaire/avancement';
 import type { Appearance } from '../../engine/authoringAppearance';
 import { generateName } from '../../engine/names';
-import { makeRNG } from '../../engine/dice';
+import { makeRNG, type RNG } from '../../engine/dice';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
 
 /** Le brouillon = les choix de création (`ChoixDeCreation`, en ids) + l'état de l'assistant. */
@@ -316,12 +316,31 @@ export const careerCharKeys = (d: CreatorDraft): CharKey[] =>
   draftLevel(d)?.characteristics ?? [];
 
 // ── 1) Espèce ──
+type FiltreDEspece = { especes: readonly string[]; carriere: string };
+type TirageDEspece = NonNullable<CreatorDraft['speciesRoll']>;
+
+function tirageDEspece(d: CreatorDraft, rng: RNG): TirageDEspece;
+function tirageDEspece(d: CreatorDraft, rng: RNG, filtre: FiltreDEspece): TirageDEspece | null;
+function tirageDEspece(d: CreatorDraft, rng: RNG, filtre?: FiltreDEspece): TirageDEspece | null {
+  const offertes = especesOffertes(d);
+  const admissibles = filtre && new Set(offertes.map((s) => s.id).filter((id) =>
+    filtre.especes.includes(id) && carrieresOffertes(withSpecies(d, id)).some((c) => c.id === filtre.carriere)));
+  return rollSpecies(rng, offertes, admissibles);
+}
+
 export function rollDraftSpecies(d: CreatorDraft): CreatorDraft {
   if (d.speciesRoll) return d; // FIGÉ : pas de relance (LDB 04 — aucune n'est offerte)
-  const r = rollSpecies(fluxDeCreation(d.seed, 'espece'), especesOffertes(d));
+  const r = tirageDEspece(d, fluxDeCreation(d.seed, 'espece'));
   // La rangée tirée offre `ids`, sa première choisie par défaut. LDB 04 l.91 ; ADE I 02 l.257
   return withSpecies({ ...d, speciesRoll: r }, r.ids[0]);
 }
+
+/** CRB 006 l.5-17 ; CRB 013 l.7-9 */
+export function tirerUneEspeceOfferte(d: CreatorDraft, rng: RNG, filtre: FiltreDEspece): string | { refus: string } {
+  const tirage = tirageDEspece(d, rng, filtre);
+  return tirage ? tirage.ids[0] : { refus: 'Aucune espèce offerte pour cette carrière.' };
+}
+
 /** L'espèce choisie est-elle de la rangée tirée ? LDB 04 l.91 ; CRB 006 l.7 */
 const especeTireeGardee = (d: CreatorDraft): boolean => !!d.speciesRoll && d.speciesRoll.ids.includes(d.speciesId);
 /** Le gain du tirage d'espèce, tant que l'espèce choisie est de la rangée tirée. LDB 04 l.91 ; CRB 006 l.7 */

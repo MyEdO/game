@@ -59,8 +59,10 @@ import {
   availableChars,
   designationsFor,
   freeSlotFor,
+  slotCovers,
   designateSlot,
   acquerirTalent,
+  type CareerSlot,
 } from '../engine/careerSlots';
 import {
   applyTalentAcquisition,
@@ -469,29 +471,41 @@ export function acheterLaCompetence(get: Get, set: Set, heroId: string, skill: R
   if (msg) get().ecrireAuJournal(msg);
 }
 
-/** Désigne GRATUITEMENT un emplacement « (Au choix) » de la carrière courante sur une (id, spec)
- *  concrète (éventuellement déjà possédée via l'espèce) — il devient in-carrière et montable en
- *  PX. Arbitrage RAW : specs distinctes par carrière, désignations par carrière. */
+function herosAvecDesignation(
+  heros: Combatant, carriere: string, slot: CareerSlot, option: RefDesignee, emplacements: CareerSlot[],
+): { heros: Combatant } | { refus: string } {
+  const clone = structuredClone(heros);
+  const verdict = designateSlot(clone, carriere, slot, option.id, option.spec, emplacements);
+  return verdict.ok ? { heros: clone } : { refus: verdict.reason ?? '' };
+}
+
+export function designationDeCompetence(heros: Combatant, niveau: number, option: RefDesignee): { heros: Combatant } | { refus: string } {
+  const carriere = heros.career ?? '';
+  const emplacements = skillSlots(levelsForCareer(carriere), niveau);
+  const slot = emplacements.find((s) => s.level === niveau && s.needsChoice && slotCovers(s, option.id, option.spec));
+  if (!slot) return { refus: t('pf.unknownSlot', { name: nomDe(heros) }) };
+  return herosAvecDesignation(heros, carriere, slot, option, emplacements);
+}
+
+/** LDB 09 l.34-44 ; CRB 045 l.25 */
 export function designerLeCreneau(get: Get, set: Set, heroId: string, slotKey: string, option: RefDesignee): void {
-  const { id: optionId, spec } = option;
   let msg: EntreeDuJournal | null = null;
   set((s) => ecrireActeur(s, heroId, (h) => {
-    const clone: Combatant = structuredClone(h);
-    const ctx = careerCtx(clone);
+    const ctx = careerCtx(h);
     const all = [...ctx.sSlots, ...ctx.tSlots];
     const slot = all.find((sl) => sl.key === slotKey);
     if (!slot) {
-      msg = ligneDeTexte(t('pf.unknownSlot', { name: nomDe(clone) }));
+      msg = ligneDeTexte(t('pf.unknownSlot', { name: nomDe(h) }));
       return h;
     }
-    const r = designateSlot(clone, ctx.career, slot, optionId, spec, all);
-    if (!r.ok) {
-      msg = ligneDeTexte(t('pf.designateRefused', { name: nomDe(clone), reason: r.reason ?? '' }));
+    const verdict = herosAvecDesignation(h, ctx.career, slot, option, all);
+    if ('refus' in verdict) {
+      msg = ligneDeTexte(t('pf.designateRefused', { name: nomDe(h), reason: verdict.refus }));
       return h;
     }
     const label = refLabel(slot.kind === 'skill' ? 'skills' : 'talents', option); // AFFICHAGE seul
-    msg = ligneDeTexte(t('pf.designated', { name: nomDe(clone), label }));
-    return clone;
+    msg = ligneDeTexte(t('pf.designated', { name: nomDe(h), label }));
+    return verdict.heros;
   }));
   if (msg) get().ecrireAuJournal(msg);
 }

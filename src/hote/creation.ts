@@ -275,8 +275,8 @@ export const apresLaCreation = (c: CreationOuverte, g: Exclude<GesteDeLaCreation
 
 /** Le bouton des zones `z` qui joue le geste de la création `creation`, égal en profondeur (`jsonCanonique`) ;
  *  `undefined` quand l'écran n'en offre aucun. */
-export function boutonDeLaCreation(z: ZonesDeLaCreation, creation: unknown): Bouton | undefined {
+export function boutonDeLaCreation(z: ZonesDeLaCreation, creation: unknown): (Bouton & { jeu: { creation: GesteDeLaCreation | null } }) | undefined {
   const cle = jsonCanonique({ creation });
   return [...z['groupe.gestes'], ...z['creation.gestes'], ...z['creation.corps'].flatMap((e) => (e.type === 'bouton' ? [e] : e.type === 'choix' || e.type === 'liste' ? e.valeurs : []))]
-    .find((b) => jsonCanonique(b.jeu) === cle);
+    .find((b): b is Bouton & { jeu: { creation: GesteDeLaCreation | null } } => 'creation' in b.jeu && jsonCanonique(b.jeu) === cle);
 }

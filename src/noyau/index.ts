@@ -506,6 +506,7 @@ export { buildHero, carrieresOffertes, especesOffertes, type CreatorDraft } from
 export {
   apresLeGeste,
   brouillonDeLaPartie,
+  nomsDesGestesDuBrouillon,
   pagesDeCreation,
   PARTS_DU_GAIN,
   refusDeLaPage,
@@ -514,6 +515,8 @@ export {
   type PageDeCreation,
   type RubriqueDeCreation,
 } from './creation/vueDeLaCreation';
+export { tirerUneEspeceOfferte } from './creation/brouillon';
+export { designationDeCompetence } from './partyFlow';
 export type { Gain } from './creation/procedure';
 export { lireLesRetraits, cumulerLesRetraits, nommerLesRetraits, type RetraitsDElagage } from './persistance/elagage';
 export { poserLesReglesMaisonPersistees, reglesMaisonMutables, surchargerUneRegleMaison, retablirUneRegleMaison } from './reglesMaison';
