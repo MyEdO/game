@@ -1,7 +1,7 @@
 # Authoring de campagne — la carte des coutures d'auteur
 
 Référence VIVANTE (maintenue au fil du code). Une **campagne** = un projet multi-scènes relié par une
-carte du monde (`{ <identité>, scenes, worldMap, narratif }`), COMMITÉ, manuscrit ou possédé par un générateur (§1). Pour le
+carte du monde (`{ <identité>, scenes, worldMap, narratif }`), COMMITÉ et manuscrit (§1). Pour le
 pas-à-pas « par où commencer », voir le skill `creer-une-campagne`. Ce document cartographie CHAQUE
 système qu'un auteur mobilise. Règle d'or transverse : **on n'authore que des IDS stables** (le libellé
 est de l'affichage multilangue — AGENTS.md, encadré « id STABLE ») ; **personne ne lit le journal**
@@ -22,14 +22,13 @@ est de l'affichage multilangue — AGENTS.md, encadré « id STABLE ») ; **pers
   (`src/noyau/validateScene.ts`) et `projets/jeu-de-role/suites/bundled-projects.test.ts` (tout `*-projet.json` au glob)
   confrontent le contenu. Un changement de forme réécrit les paquets commités dans le MÊME commit, par
   leur générateur ou, pour un paquet manuscrit, par un script one-shot non commité (#2404).
-- **Générateurs** `scripts/<dossier>/generate.mjs` + lib `projets/jeu-de-role/campagnes/lib.mjs` : contrat byte-stable
+- **Générateurs (dette)** `projets/jeu-de-role/campagnes/<dossier>/generate.mjs` + lib `projets/jeu-de-role/campagnes/lib.mjs` : contrat byte-stable
   (`projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`, #1522 — `build()` PUR et chemin `OUT`, artefact comparé
   à l'octet) qui fait du script le propriétaire exclusif de son paquet ; leur `scene()` compile un `MapSpec` par
   `buildScene()` (`src/noyau/mapSpec.ts`), comme les scénarios de test décrits dans `docs/test-scenarios.md`.
   Une option que `scene()` ne lit pas LÈVE en se nommant. Régime réservé au contenu CALCULÉ
-  non authorable à la main, jamais à un projet de campagne : `barge-du-sel` et `loup-et-saumure` sont la
-  dette #1601 (« Campagnes possédées par un GÉNÉRATEUR … statuer la migration vers MANUSCRIT »), `arene`
-  vit sous le même régime (#1601). Les validateurs id-only de la lib (`creatureId`/`skillId`/`spellId`/`speciesId`/
+  non authorable à la main, jamais à un projet de campagne : `barge-du-sel`, `loup-et-saumure` et `arene`
+  sont une dette dont la migration vers le manuscrit relève de l'épique #665. Les validateurs id-only de la lib (`creatureId`/`skillId`/`spellId`/`speciesId`/
   `tenueId`/`inventaire`) FAIL-FAST pour ses seuls consommateurs.
 
 ## 2. Navire de campagne (`state.vessel`)
@@ -569,7 +568,10 @@ variantes que chaque type admet sont déclarées dans `psychology.json` (`cibles
   se reformule en texte lu à l'écran même quand le livre la porte — l'une et l'autre SANS `source`, et
   toutes deux passent devant un juge esprit (skill `adapter-une-campagne`, étape 8) ; le verbatim n'y
   tient plus que pour les documents et les règles (fiche
-  `user-doctrine-regle-5-campagne-repliques-et-narration-maison`).
+  `user-doctrine-regle-5-campagne-repliques-et-narration-maison`). La garde de copie (`proseSourcees`,
+  `projets/jeu-de-role/suites/bundled-projects.test.ts`) cherche chaque paragraphe dans le livre entier : elle ne
+  prouve ni le folio, ni l'ordre, ni l'adjacence d'un passage complet. La prose de `src/data` reste hors de cette
+  exception.
 
 ## 12. Tous les Effects de scène (carte générée)
 

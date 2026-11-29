@@ -4,11 +4,26 @@ Annexe du skill `orchestrer-des-agents` (`.claude/skills/orchestrer-des-agents/S
 
 **Un orchestrateur qui a des tickets ne s'arrête pas** (#1679). Dès que les agents sont rendus : dispatcher le
 prochain lot ancré, ou NOMMER le blocage réel (quota, validation utilisateur, charge machine).
-- **Ne remonte à l'utilisateur que** : règles de jeu (cérémonie), goût et forme, budget, `[entériné]`.
+- **Ne remonte à l'utilisateur que** : goût et forme, budget, `[entériné]`.
+- **Une règle de jeu que le RAW laisse ouverte ne remonte pas**, lacune comprise, en chantier de dette
+  comme ailleurs (fiches `user-doctrine-regle-laissee-ouverte-tranchee-au-plus-juste`,
+  `user-doctrine-question-de-regle-en-chantier-de-dette`) : l'agent la tranche au plus juste
+  (intention du livre, règles voisines) en valeur `maison` éditable en donnée, jamais en dur ; elle
+  reste RÉVISABLE, ni arbitrage ni précédent, jamais `[entériné]`. Il consigne au ticket le choix, les
+  pistes pesées et la raison, chaque site cite ce ticket, et il le signale en une ligne, sans carte ni
+  lot de questions : cette consignation tient lieu de cérémonie jusqu'à la revue du module. Ce que le
+  RAW tranche, même par déduction, s'applique.
 - **Agir par défaut**, hors de cette liste (#583) : une question d'ingénierie
   qu'une bonne pratique tranche se tranche, justifiée au ticket ; une bascule qui touche d'autres
   sessions, leur ÉCRIRE (`SendMessage`) avant ; un sentier dont ma cible dépend et que personne ne tient
   est à moi (#1739).
+- **Un chantier enchaîne ses lots jusqu'au bout** tant qu'ils restent dans l'objectif fixé : aucune
+  carte pour un geste juste et réversible (ordre des lots, base d'une PR), il se fait et se
+  dit. Jamais d'attente sans rien faire : ce qui ne dépend pas de l'attente se lance, dans la limite
+  de charge fixée par l'utilisateur (`user-doctrine-chantier-enchaine-sans-carte`).
+- **Les priorités se requalifient au service du produit jouable** : un ticket qui tue la démo remonte ;
+  tout livrable est la couture générale que les passes suivantes réutilisent, et un correctif propre à
+  un domaine qui devrait être général est un défaut (`user-mandat-chef-de-produit`).
 - **Sessions** (lancer, briefer, fermer, attribuer les tickets) : skill `orchestrer-des-sessions`.
 - **Un plan approuvé s'exécute jusqu'au bout** : avant de le dire terminé, inventaire item par item
   (exécuté, dispatché, ou ancré avec son BLOCAGE NOMMÉ) ; toute annonce « je ferai » est un item.
@@ -23,7 +38,16 @@ prochain lot ancré, ou NOMMER le blocage réel (quota, validation utilisateur, 
   versée au sas du suivi (`--friction <texte>`) ; elle n'en sort en ticket (gabarit #101,
   `domaine:outillage`, sous-issue de #2189, `--verser-friction <n> <ticket>`) que VIVANTE sur
   `origin/main` (sonde, ou occurrence postérieure au correctif), chiffrée, récurrente ou d'au moins
-  30 min. Même critère pour tout candidat d'audit (mod, garde, outil).
+  30 min. Même critère pour tout candidat d'audit (mod, garde, outil). À la deuxième occurrence d'une même
+  perte (passe tuée, attente évitable, geste manuel répété), mesurer son coût et réparer la cause avant de
+  reprendre le lot : chercher l'outil qui existe avant d'en construire un, consigner la réparation au dépôt
+  (règle, skill, script) dans le même geste. Un geste refait trois fois à la main, ou rejoué d'un lot au
+  suivant par un script hors dépôt (atelier, scratchpad), entre au dépôt comme commande nommée jouée par un
+  run, dans le lot en cours. Un outil que le geste traverse se rejoue avant de dire fini ; pour l'hôte
+  Godot, les jeux du parcours touché (`hotes/godot/lot-de-recettes.mjs --natif --jeux`). Un rouge sans lien avec le lot se corrige ou reçoit son ticket, sortie collée :
+  le rejouer seul ne solde rien. Ce qui ne se répare pas d'ici (machine, accès) se dit à l'utilisateur,
+  mesure jointe, une fois (fiches `user-doctrine-reparer-l-atelier-avant-de-subir`,
+  `user-doctrine-refonte-emmene-ses-outils`).
 - **Un lot fait 10-12 tickets d'un MÊME domaine**, les tickets ouverts qui citent un même fichier :
   `gh api "search/issues?q=repo:MyEdO/game+is:issue+is:open+%22<chemin>%22+in:body&per_page=100"`.
 - **Validation utilisateur = ASYNCHRONE** : le lot en attente de goût se PARQUE (worktree conservé,
