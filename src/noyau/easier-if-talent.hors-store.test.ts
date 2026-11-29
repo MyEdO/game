@@ -7,6 +7,8 @@ import { flowTestSchema } from '../data/schemas/grammaire/mecanique';
 import type { Combatant } from '../engine/types';
 import { hasTalent } from '../engine/magic';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -30,7 +32,7 @@ describe('`FlowTest.easierIf.hasTalent` : un id de Talent (#1924)', () => {
   });
 
   it('le schéma résout l’id au catalogue et refuse un libellé', () => {
-    const t = (hasTalent: string) => flowTestSchema.safeParse({ skill: { id: 'charme' }, easierIf: { hasTalent } }).success;
+    const t = (hasTalent: string) => parserSousCatalogue(flowTestSchema, { skill: { id: 'charme' }, easierIf: { hasTalent } }, catalogueDuProcessus()).success;
     expect(t('beni')).toBe(true);
     expect(t('Béni')).toBe(false);
   });

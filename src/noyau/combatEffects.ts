@@ -31,7 +31,7 @@ import { RULE_REF } from '../engine/ruleRefs';
 import { battleRng } from './battleRng';
 import { d10, d100, type RNG } from '../engine/dice';
 import { petitePriereAnswered } from '../engine/prayer';
-import { applyOps, resolveFormula, demandesDeDes, gelerOpsCtx, D10_CHUTE, estOpDuNavire, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuMarche, tirerLaTable,
+import { applyOps, resolveFormula, demandesDeDes, gelerOpsCtx, D10_CHUTE, estOpDuNavire, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuMarche, estOpDuPaiementEnObjets, tirerLaTable,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
 import { nomDeSource, type Applique, type FaitApplique } from '../engine/faits';
 import { rule } from '../engine/policy';
@@ -121,7 +121,7 @@ import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rations
 import { isWeatherWarded, exposureTarget, exposureCoatMods, type ExposureKind } from '../engine/exposure';
 import { findSpellById, type SpellData } from '../data/index';
 import { toBrass, fromBrass, toMoney, formatMoney } from '../engine/money';
-import { mouvementDeLaBourseDuGroupe, condCtx, conditionCtxDe, partyMoneyTotal } from './bourseFlow';
+import { mouvementDeLaBourseDuGroupe, condCtx, conditionCtxDe, partyMoneyTotal, payerEnObjets } from './bourseFlow';
 import { alterLeMarche } from './portFlow';
 import { groupePosable, setDoorOpen, setDoorRevealed, setDoorTentee } from './monde/scene';
 import { triggersEnJeu, type TriggerEnJeu } from './monde/decouvertePorteSecrete';
@@ -1010,28 +1010,33 @@ export function estCibleDeScene(on: EffectOp['on']): on is Exclude<CibleDEffetDe
   return CIBLES_D_EFFET_DE_SCENE.some((c) => c.on === (genreDeCible(on) ?? 'party'));
 }
 
-/** Op du MONDE : de la bourse du groupe ou du marché d'un port, sans cible de scène. */
-const estOpDuMonde = (o: GameOp): boolean => estOpDeLaBourseDuGroupe(o) || estOpDuMarche(o);
+/** Op du MONDE : de la bourse du groupe, du paiement en objets du groupe ou du marché d'un port, sans cible de scène. */
+const estOpDuMonde = (o: GameOp): boolean => estOpDeLaBourseDuGroupe(o) || estOpDuPaiementEnObjets(o) || estOpDuMarche(o);
 
-/** Résout les ops du MONDE de la feuille `e` — la BOURSE DU GROUPE et le MARCHÉ D'UN PORT —, une fois chacune,
+/** Résout les ops du MONDE de la feuille `e` — la BOURSE DU GROUPE, le PAIEMENT EN OBJETS et le MARCHÉ D'UN PORT —, une fois chacune,
  *  quantités résolues sur le référent de scène (`referentDeScene`) ; rend la feuille sans elles, ou `null` s'il
  *  n'y reste rien. MDG 15 l.245-247, l.253, l.256, l.259, l.263 */
 function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp | null {
   if (!e.ops.some(estOpDuMonde)) return e;
   for (const o of meneurDuMonde(env.get()) ? e.ops.filter(estOpDuMonde) : []) {
-    if (estOpDuMarche(o)) {
-      const ref = referentDeScene(env.get, env.set);
-      alterLeMarche(env.get, env.set, o, nomDeSource({ label: e.label ?? env.label }), (f) => Math.max(0, Math.round(resolveFormula(f, ref, rng))), rng).forEach((l) => env.get().ecrireAuJournal(ligneDeTexte(l)));
-      continue;
-    }
-    if (!estOpDeLaBourseDuGroupe(o)) continue;
-    const avant = toBrass(partyMoneyTotal(env.get));
-    mouvementDeLaBourseDuGroupe(env.get, env.set, Math.round(resolveFormula(o.montant.brass, referentDeScene(env.get, env.set), rng)));
-    const delta = toBrass(partyMoneyTotal(env.get)) - avant;
-    if (delta) env.get().ecrireAuJournal(ligneDeTexte(t('eff.bourseDuGroupe', { sens: delta > 0 ? '+' : '−', montant: formatMoney(fromBrass(Math.abs(delta))) })));
+    jouerLOpDuMonde(env, e, o, rng).forEach((l) => env.get().ecrireAuJournal(ligneDeTexte(l)));
   }
   const reste = e.ops.filter((o) => !estOpDuMonde(o));
   return reste.length ? { ...e, ops: reste } : null;
+}
+
+/** Joue l'op du MONDE `o` de la feuille `e` (`resoudreLesOpsDuMonde`), et rend les lignes que le journal en dit. */
+function jouerLOpDuMonde(env: EffectEnv, e: EffectOp, o: GameOp, rng: RNG): string[] {
+  if (estOpDuMarche(o)) {
+    const ref = referentDeScene(env.get, env.set);
+    return alterLeMarche(env.get, env.set, o, nomDeSource({ label: e.label ?? env.label }), (f) => Math.max(0, Math.round(resolveFormula(f, ref, rng))), rng);
+  }
+  if (estOpDuPaiementEnObjets(o)) return [payerEnObjets(env.get, env.set, o.objet.id, o.count)];
+  if (!estOpDeLaBourseDuGroupe(o)) return [];
+  const avant = toBrass(partyMoneyTotal(env.get));
+  mouvementDeLaBourseDuGroupe(env.get, env.set, Math.round(resolveFormula(o.montant.brass, referentDeScene(env.get, env.set), rng)));
+  const delta = toBrass(partyMoneyTotal(env.get)) - avant;
+  return delta ? [t('eff.bourseDuGroupe', { sens: delta > 0 ? '+' : '−', montant: formatMoney(fromBrass(Math.abs(delta))) })] : [];
 }
 
 /** La feuille `e` dont la durée `pendantJours` est TIRÉE une fois (sur `sujet`) puis bakée en échéance

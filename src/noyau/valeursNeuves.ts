@@ -10,7 +10,7 @@ import { VIVRES_DE_CALE } from '../engine/seaNavigation';
 import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
 import { OPTIONAL_RULES } from '../engine/policy';
-import { memoParVersion } from '../data';
+import { memoParVersion, objetSeme } from '../data';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { OP_DEFS, testFixeDEquipageSchema } from '../data/schemas/grammaire/mecanique';
 import { classeDeProduit } from '../data/schemas/grammaire/produits';
@@ -155,6 +155,7 @@ export function newOp(op: string): Record<string, unknown> {
     case 'corruptionExposure': return { op: 'corruptionExposure', level: 'mineure' };
     case 'castPenalty': return { op: 'castPenalty', mod: -10 };
     case 'money': return { op: 'money', montant: { brass: 1 } };
+    case 'payerEnObjets': return { op: 'payerEnObjets', objet: { id: objetSeme() }, count: 1 };
     case 'statusMod': return { op: 'statusMod', amount: 1 };
     case 'grantReverseToken': return { op: 'grantReverseToken' };
     case 'castWard': return { op: 'castWard', radius: 5, mod: 0 };

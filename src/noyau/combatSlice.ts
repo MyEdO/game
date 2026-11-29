@@ -207,7 +207,7 @@ import { canPushback } from '../engine/qualities/dispatch';
 import { talentFearIndice, hasCommandTeam, hasFocusHarmony } from '../engine/combatFeatures/dispatch';
 import { teamCommandTargets } from './monde/commandTeam';
 import { consommableDe } from '../engine/consumables';
-import { consignerLaDose, refusDeConsommer, runConsumable } from './consumableFlow';
+import { consignerLaDose, refusDeConsommer, refusHorsDuJeu, runConsumable } from './consumableFlow';
 import { effectiveMovement } from '../engine/encumbrance';
 import {
   isOutOfAction,
@@ -311,6 +311,7 @@ import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
 import { seaMagicContext, touchActors } from './combatOrParty';
 import { acteursEnJeu, actorIn, inBattleId, porteurParId } from './monde/combatants';
+import { membreParId } from './compagnies';
 import { refusDImmunite } from './determinationDuJet';
 import { porteurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
@@ -2047,11 +2048,9 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!porteurId) return void refuserGesteDuSiege(get, set, t('pf.objetSansPorteur'));
       const s = get();
       const battle = s.battle;
-      const porteur = actorIn(s, porteurId);
-      if (!porteur) {
-        const heros = s.party.find((h) => h.id === porteurId);
-        return void refuserGesteDuSiege(get, set, heros ? t('cs.consommableHorsRencontre', { name: nomDe(heros) }) : t('pf.objetHorsDesHeros'));
-      }
+      const porteur = membreParId(s, porteurId);
+      if (!porteur) return void refuserGesteDuSiege(get, set, t('pf.objetHorsDesHeros'));
+      if (refuseSi(get, set, (s) => refusHorsDuJeu(s, porteur))) return;
       if (battle) {
         const refus = refusDuTourDe(s, porteurId, t('cs.consommableHorsDuTour', { name: nomDe(porteur) }));
         if (refus) return void refuserGesteDuSiege(get, set, refus);
@@ -2449,7 +2448,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const ph = garanti(get().pendingHeal, soigneurId, 'soin du soigneur');
         if (refuseSi(get, set, () => refusDuSoigneur(get(), soigneurId))) return;
         const medic = { ...garanti(get().medic, soigneurId, 'infirmerie du soigneur'), soigneurId };
-        set({ medic, pendingHeal: { ...soinDeLActe({ medic, party: get().party }, ph.mode), bandagesDe: ph.bandagesDe } });
+        set({ medic, pendingHeal: { ...soinDeLActe({ ...get(), medic }, ph.mode), bandagesDe: ph.bandagesDe } });
       },
     },
     incantation: {
@@ -3357,7 +3356,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!ph) return;
       set({ pendingHeal: null });
       const st = get();
-      const target = actorIn(st, ph.targetId);
+      const target = membreParId(st, ph.targetId);
       if (!target) return;
       const log: EntreeDuJournal[] = [];
       // Bandages engagés : une unité s'use réussite ou échec (décision de l'orchestrateur, 2026-11-03, #3059, maison).

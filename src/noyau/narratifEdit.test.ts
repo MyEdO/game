@@ -13,6 +13,7 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import * as collectionCle from '../data/schemas/grammaire/collection-cle';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 
 const narratif = (): NarratifBlock => ({
   ...emptyNarratif(),
@@ -49,7 +50,7 @@ const CAT = catalogueDeTest({
 const effets = (p: ProjetEdite) => (p.scenes[0].triggers[0].flow as { etapes: { effet: unknown }[] }).etapes.map((s) => s.effet);
 const sain = (p: ProjetEdite) => {
   expect(fautesDeSites(sitesDuProjet(p), p.narratif), 'référence pendante').toEqual([]);
-  expect(narratifSchema.safeParse(p.narratif).success, 'le narratif ne parse pas').toBe(true);
+  expect(parserSousCatalogue(narratifSchema, p.narratif, CAT).success, 'le narratif ne parse pas').toBe(true);
 };
 
 describe('unicité d’un id', () => {

@@ -1,8 +1,6 @@
-import type { FabriqueDId } from '../../../src/engine/fabriqueDId';
+import { contexteDeNaissanceDObjet, itemFromTrappingById, paquetDuJeu, type FabriqueDId } from '../../../src/noyau/index';
 import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_heros';
-import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../../src/engine/items';
 import { areneCampaign } from '../campagnes';
-import { paquetDuJeu } from '../../../src/noyau/index';
 import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
 
 /**

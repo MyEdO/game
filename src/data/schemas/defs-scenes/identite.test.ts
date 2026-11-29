@@ -5,6 +5,8 @@
 import { describe, it, expect } from 'vitest';
 import { narratifSchema, type NarratifBlock } from './narratif';
 import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 const P27 = { book: 'ennemi-dans-l-ombre', page: 27, note: 'EDO 02 l.114-125' };
 const L127 = { book: 'ennemi-dans-l-ombre', page: 27, note: 'EDO 02 l.127' };
@@ -28,7 +30,7 @@ const narratif = (id: Identite): NarratifBlock => ({
 
 /** Les fautes `chemin sous l'identité → message`. */
 function fautes(id: Identite): string[] {
-  const r = narratifSchema.safeParse(narratif(id));
+  const r = parserSousCatalogue(narratifSchema, narratif(id), catalogueDuProcessus());
   return r.success ? [] : r.error.issues.map((i) => `${i.path.slice(4).join('.')} → ${i.message}`);
 }
 

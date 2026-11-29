@@ -10,6 +10,8 @@
 import { describe, expect, it } from 'vitest';
 import { schema } from './oups';
 import oupsJson from '../../oups.json';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 /** Bande minimale, et l'Incident de Tir — mêmes formes que la donnée réelle. */
 const SOURCE = { book: 'livre-de-base', page: 160, note: 'Tableau des Oups !, LDB 14 l.21-30' } as const;
@@ -25,15 +27,15 @@ const sans = <T extends object, K extends keyof T>(o: T, k: K): Omit<T, K> => {
 
 /** Premier message d'erreur rendu par le parse — le contrat se lit AU MESSAGE, pas au seul booléen. */
 const refus = (data: unknown): string => {
-  const r = schema.safeParse(data);
+  const r = parserSousCatalogue(schema, data, catalogueDuProcessus());
   expect(r.success, 'le schéma a ACCEPTÉ une entrée qu’il doit refuser').toBe(false);
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' | ');
 };
 
 describe('oups.json — une ligne est une BANDE du dé ou l’Incident de Tir, jamais entre les deux', () => {
   it('TÉMOIN : le dataset RÉEL est accepté, et le couple minimal aussi', () => {
-    expect(schema.safeParse(oupsJson).success).toBe(true);
-    expect(schema.safeParse(table(BANDE, MISFIRE)).success).toBe(true);
+    expect(parserSousCatalogue(schema, oupsJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, table(BANDE, MISFIRE), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('C1 — `misfire` AVEC une bande : refusé, en nommant la borne hors de son cas', () => {
@@ -55,16 +57,16 @@ describe('oups.json — une ligne est une BANDE du dé ou l’Incident de Tir, j
   });
 
   it('un `kind` hors catalogue est refusé — le moteur ne sait jouer que les 8 déclarés', () => {
-    expect(schema.safeParse(table({ ...BANDE, kind: 'exploseLaTete' })).success).toBe(false);
+    expect(parserSousCatalogue(schema, table({ ...BANDE, kind: 'exploseLaTete' }), catalogueDuProcessus()).success).toBe(false);
   });
 
   it('une ligne SANS `source` est refusée, et l’erreur nomme le chemin `entries.[i].source`', () => {
-    const r = schema.safeParse(table(BANDE, sans(MISFIRE, 'source')));
+    const r = parserSousCatalogue(schema, table(BANDE, sans(MISFIRE, 'source')), catalogueDuProcessus());
     expect(r.success).toBe(false);
     if (!r.success) expect(r.error.issues.some((i) => i.path.join('.') === 'entries.1.source')).toBe(true);
   });
 
   it('le document SANS `die` est refusé : le dé de la table est une donnée (LDB 14 l.23-30)', () => {
-    expect(schema.safeParse(sans(table(BANDE), 'die')).success).toBe(false);
+    expect(parserSousCatalogue(schema, sans(table(BANDE), 'die'), catalogueDuProcessus()).success).toBe(false);
   });
 });

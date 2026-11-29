@@ -15,6 +15,8 @@ import type damageTypesDoc from '../../damage-types.json';
 import type traitsDoc from '../../traits.json';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 /** Le document tel qu'il est écrit : l'import JSON est hydraté au chargement des données (`descRef`). */
 const lu = <T>(fichier: string): T => JSON.parse(readFileSync(join(process.cwd(), 'src/data', fichier), 'utf8'));
@@ -24,7 +26,7 @@ const damageTypesJson = lu<typeof damageTypesDoc>('damage-types.json');
 const traitsJson = lu<typeof traitsDoc>('traits.json');
 
 const messages = (schema: z.ZodType, doc: unknown): string => {
-  const r = schema.safeParse(doc);
+  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
 };
@@ -83,7 +85,7 @@ const LISTES = [
 
 describe('#2968 L02 — Domaine de magie et Trait annulé désignés par `ref(type)`', () => {
   it.each(PORTEURS)('$porteur : le document réel et une référence connue parsent', ({ schema, doc, connue }) => {
-    expect(schema.safeParse(doc({ id: connue })).success).toBe(true);
+    expect(parserSousCatalogue(schema, doc({ id: connue }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each(PORTEURS)('$porteur : une référence inconnue est refusée, son catalogue nommé', ({ schema, doc, refus }) => {
@@ -91,11 +93,11 @@ describe('#2968 L02 — Domaine de magie et Trait annulé désignés par `ref(ty
   });
 
   it.each(PORTEURS)('$porteur : une référence écrite en id nu est refusée', ({ schema, doc, connue }) => {
-    expect(schema.safeParse(doc(connue)).success).toBe(false);
+    expect(parserSousCatalogue(schema, doc(connue), catalogueDuProcessus()).success).toBe(false);
   });
 
   it.each(LISTES)('$porteur : une liste de Domaines connus parse', ({ schema, doc }) => {
-    expect(schema.safeParse(doc(['feu', 'bete'])).success).toBe(true);
+    expect(parserSousCatalogue(schema, doc(['feu', 'bete']), catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each(LISTES)('$porteur : un Domaine inconnu dans la liste est refusé, son catalogue nommé', ({ schema, doc }) => {

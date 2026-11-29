@@ -9,12 +9,14 @@ import { schema as schemaServices } from './lieux-services';
 import { landMarketProfileSchema, mapPlaceSchema } from '../defs-scenes/worldmap';
 import lieuxServicesJson from '../../lieux-services.json';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 const PLACE = paquetDeTest.worldMap.places[0];
 const MARCHE = { richesse: 3, produits: [] };
 
 const messages = (schema: z.ZodType, doc: unknown): string => {
-  const r = schema.safeParse(doc);
+  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
 };
@@ -27,12 +29,12 @@ const PORTEURS: readonly { porteur: string; schema: z.ZodType; avec: (fond: unkn
 
 describe('#2968 L17 — la bande d’ambiance désignée par `ref(\'fond\')`', () => {
   it('les porteurs réels parsent', () => {
-    expect(schemaServices.safeParse(lieuxServicesJson).success).toBe(true);
+    expect(parserSousCatalogue(schemaServices, lieuxServicesJson, catalogueDuProcessus()).success).toBe(true);
     expect(mapPlaceSchema.safeParse(PLACE).success).toBe(true);
   });
 
   it.each(PORTEURS)('$porteur : une référence connue parse', ({ schema, avec }) => {
-    expect(schema.safeParse(avec({ id: 'halle-marchande' })).success).toBe(true);
+    expect(parserSousCatalogue(schema, avec({ id: 'halle-marchande' }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each(PORTEURS)('$porteur : une référence inconnue est refusée, son catalogue et son registre nommés', ({ schema, avec }) => {
@@ -46,6 +48,6 @@ describe('#2968 L17 — la bande d’ambiance désignée par `ref(\'fond\')`', (
   });
 
   it.each(PORTEURS)('$porteur : une référence écrite en id nu est refusée', ({ schema, avec }) => {
-    expect(schema.safeParse(avec('port')).success).toBe(false);
+    expect(parserSousCatalogue(schema, avec('port'), catalogueDuProcessus()).success).toBe(false);
   });
 });

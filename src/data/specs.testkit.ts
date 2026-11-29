@@ -4,9 +4,9 @@
  * catalogue (`SPEC`, libellé `LIBELLE`). Un test qui juge une spécialisation le fait sous ce catalogue, sur ces fiches
  * fabriquées, jamais sur une entrée du corpus.
  */
-import type { Catalogue } from '../catalogue/catalogue';
-import { catalogueAvec } from '../../catalogueAvec.testkit';
-import { idDeFixture } from '../../idDeFixture.testkit';
+import type { Catalogue } from './schemas/catalogue/catalogue';
+import { catalogueAvec } from './catalogueAvec.testkit';
+import { idDeFixture } from './idDeFixture.testkit';
 
 export const OUVERTE = 'fixture-3081-ouverte';
 export const FERMEE = 'fixture-3081-fermee';

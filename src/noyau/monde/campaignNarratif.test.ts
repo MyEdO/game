@@ -12,7 +12,7 @@ import { presetDuNarratif, resolvePresetCreature } from './resolveursDuNarratif'
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import { objetDeCampagne } from '../../scenes/fixtures/objetDeCampagne.testkit';
 import { emptyScene } from './scene';
-import { CATALOGUE_DES_SPECS as cat, CREEE, FERMEE, LIBELLE, OUVERTE } from '../../data/schemas/grammaire/specs.testkit';
+import { CATALOGUE_DES_SPECS as cat, CREEE, FERMEE, LIBELLE, OUVERTE } from '../../data/specs.testkit';
 
 // ids RÉELS de la règle globale (`src/data`) — base de preset valide + cible de collision.
 const GLOBAL_CREATURE = 'humain';

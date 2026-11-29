@@ -18,6 +18,8 @@ import { arcanePhenomena } from './arcanePhenomena';
 import { castingNumberOf } from '../engine/magic';
 import { effectiveCastingNumber, type CastingNumberMod } from '../engine/castingNumber';
 import { GRIMOIRE_NI_MODS } from '../engine/grimoire';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 /** Entrée de sort RÉELLE (Caresse de Laniph), re-taguée Rituel — même forme que la donnée committée. */
 const asRituel = () => {
@@ -30,16 +32,16 @@ const asRituel = () => {
 
 describe('schéma — `isRitual` est un champ ADMIS de `spells.json`', () => {
   it('une entrée portant `isRitual: true` valide', () => {
-    const parsed = spellsSchema.safeParse([asRituel()]);
+    const parsed = parserSousCatalogue(spellsSchema, [asRituel()], catalogueDuProcessus());
     expect(parsed.error?.message ?? 'ok').toBe('ok');
     expect(parsed.success).toBe(true);
   });
 
   it('le champ reste BOOLÉEN et le `strictObject` refuse toujours un voisin inventé', () => {
     const mauvaisType = { ...asRituel(), isRitual: 'oui' };
-    expect(spellsSchema.safeParse([mauvaisType]).success).toBe(false);
+    expect(parserSousCatalogue(spellsSchema, [mauvaisType], catalogueDuProcessus()).success).toBe(false);
     const inconnu = { ...asRituel(), estUnRituel: true };
-    expect(spellsSchema.safeParse([inconnu]).success).toBe(false);
+    expect(parserSousCatalogue(spellsSchema, [inconnu], catalogueDuProcessus()).success).toBe(false);
   });
 });
 

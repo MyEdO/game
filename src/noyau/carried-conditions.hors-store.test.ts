@@ -41,6 +41,8 @@ import type { Combatant, ActiveEffect } from '../engine/types';
 import { deFixe, desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Applique } from '../engine/faits';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const CHAMON = 'transmutation-de-chamon';
 const ETATS = ['aveugle', 'assourdi', 'sonne'] as const;
@@ -302,7 +304,7 @@ describe('Verrou d’État (LDB 18) et source d’un pion dérivé', () => {
 
 describe('op `condition { carried }` — refus NOMINATIFS (#1695)', () => {
   const refus = (op: Record<string, unknown>): string => {
-    const r = gameOpSchema.safeParse(op);
+    const r = parserSousCatalogue(gameOpSchema, op, catalogueDuProcessus());
     expect(r.success, `la forme ${JSON.stringify(op)} a été ACCEPTÉE`).toBe(false);
     return r.success ? '' : r.error.issues.map((i) => i.message).join(' | ');
   };
@@ -323,10 +325,10 @@ describe('op `condition { carried }` — refus NOMINATIFS (#1695)', () => {
   });
 
   it('« carried » seul ou à durée propre en Rounds passe, et une durée SANS « carried » passe', () => {
-    expect(gameOpSchema.safeParse({ op: 'condition', id: { id: 'sonne' }, carried: true }).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'condition', id: { id: 'sonne' }, carried: true, durationRounds: 3 }).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'condition', id: { id: 'sonne' }, durationRounds: 3 }).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'condition', id: { id: 'empetre' }, escapeStrength: 40 }).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'sonne' }, carried: true }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'sonne' }, carried: true, durationRounds: 3 }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'sonne' }, durationRounds: 3 }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'empetre' }, escapeStrength: 40 }, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('« carried » sans DURÉE de contexte ne pose RIEN, et le dit au journal', () => {
@@ -339,14 +341,14 @@ describe('op `condition { carried }` — refus NOMINATIFS (#1695)', () => {
 
   it('un Sort à Durée INSTANTANÉE portant un `carried` est refusé au parse du document', () => {
     const base = findSpellById(CHAMON)!;
-    const ok = spellEntreeSchema.safeParse(JSON.parse(JSON.stringify(base)));
+    const ok = parserSousCatalogue(spellEntreeSchema, JSON.parse(JSON.stringify(base)), catalogueDuProcessus());
     expect(ok.success, 'le Sort RÉEL, à Durée en Rounds, doit passer').toBe(true);
     const instantane = { ...JSON.parse(JSON.stringify(base)), duration: { kind: 'instant' } };
-    const ko = spellEntreeSchema.safeParse(instantane);
+    const ko = parserSousCatalogue(spellEntreeSchema, instantane, catalogueDuProcessus());
     expect(ko.success, 'un Sort instantané portant trois États « pour la durée du Sort » a été ACCEPTÉ').toBe(false);
     expect(ko.success ? '' : ko.error.issues.map((i) => i.message).join(' | ')).toContain('op « condition » (aveugle) : « carried » exige une DURÉE');
     const aDureePropre = { ...instantane, effects: JSON.parse(JSON.stringify(instantane.effects).replace(/"carried":true/g, '"carried":true,"durationRounds":2')) };
-    expect(spellEntreeSchema.safeParse(aDureePropre).success, 'un `carried` à durée propre se date lui-même').toBe(true);
+    expect(parserSousCatalogue(spellEntreeSchema, aDureePropre, catalogueDuProcessus()).success, 'un `carried` à durée propre se date lui-même').toBe(true);
   });
 });
 

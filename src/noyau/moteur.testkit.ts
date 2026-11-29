@@ -1,0 +1,16 @@
+export { activityAvailableAt, activityById } from '../engine/activities';
+export type { BargainOutcome } from '../engine/bargain';
+export { createHero } from '../engine/character';
+export { effectiveChar } from '../engine/characteristics';
+export { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+export { attachMutation } from '../engine/corruption';
+export { weaponFromTrait } from '../engine/creatureEquip';
+export { carriedFlows, evalCondition, flowEffects, racinesDeFlow, walkFlow, type Condition, type ConditionCtx } from '../engine/flowCore';
+export { idsDeTest } from '../engine/idsDeTest.testkit';
+export { spellMoney } from '../engine/money';
+export { resetRule, setRule } from '../engine/policy';
+export { savoirVoiesFluvialesBonus } from '../engine/riverNavigation';
+export { findManannFactor } from '../engine/seaVoyage';
+export { skillBaseValue } from '../engine/skills';
+export { prixParPassager, transportCost, travelPlanCalc, travelSpeed, type TarifDePassage } from '../engine/travel';
+export type { Characteristics } from '../engine/types';

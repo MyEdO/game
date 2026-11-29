@@ -20,6 +20,8 @@ import { customStatblockSchema } from '../data/schemas/defs-scenes/communs';
 import { fautesDuPorteur, ORIGINE, porteursDuBestiaire, porteursDuPaquet, SPAWN_TRAITS, type Porteur } from './spawnMutations.testkit';
 import { file as PAQUET_DE_TEST } from '../data/schemas/defs-scenes/paquet-de-test';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Op-kinds du `passive` d'une mutation, classés. Un op-kind NEUF non classé rougit la garde. */
 const OPS_ACQUISITION = ['grantTrait', 'grantPsychTrait', 'grantTalent'] as const; // (c), (d)
@@ -110,16 +112,16 @@ describe('porte de SCHÉMA : l’arg d’un trait à source FERMÉE résout dans
   const statbloc = (traits: TraitList): unknown => ({ type: 'statblock', label: 'X', char: {}, traits });
 
   it('un arg inconnu ou un libellé est REFUSÉ au parse, l’id est admis', () => {
-    expect(customStatblockSchema.safeParse(statbloc([{ id: 'mutation', arg: 'Cornes' }])).success).toBe(false);
-    expect(customStatblockSchema.safeParse(statbloc([{ id: 'corruption-mentale', arg: 'Totalement déséquilibré' }])).success).toBe(false);
-    expect(customStatblockSchema.safeParse(statbloc([{ id: 'corruption-mentale', arg: 'totalement-desequilibre' }])).success).toBe(true);
-    expect(customStatblockSchema.safeParse(statbloc([{ id: 'mutation' }])).success).toBe(true);
+    expect(parserSousCatalogue(customStatblockSchema, statbloc([{ id: 'mutation', arg: 'Cornes' }]), catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(customStatblockSchema, statbloc([{ id: 'corruption-mentale', arg: 'Totalement déséquilibré' }]), catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(customStatblockSchema, statbloc([{ id: 'corruption-mentale', arg: 'totalement-desequilibre' }]), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(customStatblockSchema, statbloc([{ id: 'mutation' }]), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('un statbloc VALIDÉ ne fait jamais lever le spawn, quel que soit l’arg de mutation', () => {
     const args = [...mutations.flatMap((m) => [m.id, m.label]), 'Cornes', ''];
     for (const traitId of SPAWN_TRAITS) for (const arg of args) {
-      const parse = customStatblockSchema.safeParse(statbloc([{ id: traitId, arg }]));
+      const parse = parserSousCatalogue(customStatblockSchema, statbloc([{ id: traitId, arg }]), catalogueDuProcessus());
       if (parse.success) expect(() => statblockToCombatant(parse.data as CustomStatblock, 'x', ORIGINE), `${traitId}(${arg})`).not.toThrow();
     }
   });

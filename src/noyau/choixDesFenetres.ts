@@ -11,7 +11,7 @@
 import type { FateSaveOption } from '../engine/fortune';
 import type {
   IdDActivite, IdDActiviteEnMer, IdDAleaDeBataille, IdDArticle, IdDArticleAAcheter,
-  IdDeChoixDePaie, IdDeCombattantPromouvable, IdDeCreatureADepecer, IdDeHeros, IdDeLigneDeButin, IdDeRangee, IdDeLigneDeRepartition, IdDePlaieDeLOperation,
+  IdDeChoixDePaie, IdDeCombattantPromouvable, IdDeCreatureADepecer, IdDeHeros, IdDeMembre, IdDeLigneDeButin, IdDeRangee, IdDeLigneDeRepartition, IdDePlaieDeLOperation,
   IdDeQualiteDArtisanat, IdDeReponseDeDialogue, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTireurRapide, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDuCoupleMonte,
   IdDePosteDeBataille, IdDeSceneDeBataille,
   IdDOffreDeCargaison, IdDePorteurDeCargaison, IdDeCargaison, IdDePointDInteret, IdDeCouchage,
@@ -49,7 +49,7 @@ export interface ChoixDesFenetres {
     accorder: boolean;
   };
   infirmerie: {
-    patient: IdDeHeros;
+    patient: IdDeMembre;
     abandon: true;
     /** La Blessure Critique que l'opération armée, ou le brouillon d'une opération, vise (`plaiesDeLOperation`). */
     plaie: IdDePlaieDeLOperation;
@@ -89,8 +89,8 @@ export interface ChoixDesFenetres {
     releverLePrix: IdDObjet;
     /** L'achat payé que prend le héros de la rangée. */
     repartition: IdDeLigneDeRepartition;
-    /** Le héros dont la bourse paie le panier ; `null` : la cotisation du groupe. */
-    payeur: IdDeHeros | null;
+    /** Le membre dont la bourse paie le panier ; `null` : la cotisation du groupe. */
+    payeur: IdDeMembre | null;
     /** Le panier d'achat se paie. */
     payer: true;
     /** Le panier de vente se vend (LDB 59 l.52). */

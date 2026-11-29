@@ -10,6 +10,8 @@ import { resetRule, setRule } from '../engine/policy';
 import { schema } from './schemas/defs/careers';
 import careersJson from './careers.json';
 import { versDisque } from './schemas/grammaire/prose';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const CHEVAUCHEUR = 'creation-chevaucheur-de-blaireau';
 const espece = (id: string) => findSpeciesById(id)!;
@@ -66,26 +68,26 @@ describe('schéma de `aLaPlaceDe` et `especesALaPlaceDe`', () => {
   const sans = (cle: string) => disque.map((c, i) => (i === RANG ? Object.fromEntries(Object.entries(c).filter(([k]) => k !== cle)) : c));
 
   it('le document réel parse', () => {
-    expect(schema.safeParse(disque).success).toBe(true);
+    expect(parserSousCatalogue(schema, disque, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('refuse une carrière écrite en id nu, et une espèce inconnue', () => {
-    expect(schema.safeParse(avec({ aLaPlaceDe: 'soldat' })).success).toBe(false);
-    expect(schema.safeParse(avec({ especesALaPlaceDe: ['tileens'] })).success).toBe(false);
+    expect(parserSousCatalogue(schema, avec({ aLaPlaceDe: 'soldat' }), catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(schema, avec({ especesALaPlaceDe: ['tileens'] }), catalogueDuProcessus()).success).toBe(false);
   });
 
   it('refuse `especesALaPlaceDe` et `talentALaPlaceDe` sans `aLaPlaceDe`, et nomme le champ', () => {
-    const r = schema.safeParse(sans('aLaPlaceDe'));
+    const r = parserSousCatalogue(schema, sans('aLaPlaceDe'), catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.error?.issues.map((i) => i.message)).toContainEqual(expect.stringContaining('« piquier » porte `especesALaPlaceDe` sans `aLaPlaceDe`'));
     const sansSubstitution = disque.map((c) => (c.id === 'soldat' ? { ...c, talentALaPlaceDe: BENI_TILEEN } : c));
-    const t = schema.safeParse(sansSubstitution);
+    const t = parserSousCatalogue(schema, sansSubstitution, catalogueDuProcessus());
     expect(t.success).toBe(false);
     expect(t.error?.issues.map((i) => i.message)).toContainEqual(expect.stringContaining('« soldat » porte `talentALaPlaceDe` sans `aLaPlaceDe`'));
   });
 
   it('refuse un dieu hors du catalogue de Béni dans `talentALaPlaceDe`', () => {
-    expect(schema.safeParse(avec({ talentALaPlaceDe: { id: 'beni', choix: ['myrmidia', 'dieu-inconnu'] } })).success).toBe(false);
-    expect(schema.safeParse(avec({ talentALaPlaceDe: BENI_TILEEN })).success).toBe(true);
+    expect(parserSousCatalogue(schema, avec({ talentALaPlaceDe: { id: 'beni', choix: ['myrmidia', 'dieu-inconnu'] } }), catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(schema, avec({ talentALaPlaceDe: BENI_TILEEN }), catalogueDuProcessus()).success).toBe(true);
   });
 });

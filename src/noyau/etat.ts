@@ -8,7 +8,7 @@ import type { BattleActionMode } from '../data/schemas/defs/actions';
 import type { ShipMoraleState } from '../engine/crewMorale';
 import type { Dir8 } from '../geometry/dir8';
 import type { LocalIntent } from './localIntent';
-import type { IdDeHeros, IdDIntention } from './designations';
+import type { IdDeCompagnie, IdDeHeros, IdDIntention } from './designations';
 import type { RefusIHM } from './refusVisible';
 import type { EtatDeSequence } from './sequenceContract';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -448,6 +448,13 @@ export const initialNet = (): NetState => ({
   connection: 'connecte', hoteAbsent: false, ownership: {}, slots: [], rangs: {},
 });
 
+/** Une compagnie : son nom et sa réserve, ses héros hors du groupe engagé. MyEdO/game#5251 */
+export interface Compagnie {
+  id: IdDeCompagnie;
+  label: string;
+  reserve: Combatant[];
+}
+
 /** Les champs de JEU de l'état (#2817 D5) : tout hôte les porte ; aucun champ d'interface. */
 export interface EtatDeJeu {
   screen: Ecran;
@@ -455,6 +462,11 @@ export interface EtatDeJeu {
   /** Le nombre de héros que le groupe engage, que le jeu déclare et que l'hôte pose à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; 0 tant qu'aucun jeu ne l'a posé. MyEdO/game#5250 */
   tailleDuGroupe: number;
+  /** Les compagnies de la partie : chacune tient sa réserve, des héros hors du groupe engagé (`party`). Un héros n'a
+   *  qu'une place, `party` ou une réserve (`placeDuHeros`). MyEdO/game#5251 */
+  compagnies: Compagnie[];
+  /** La compagnie dont le groupe engagé (`party`) fait partie ; null sans compagnie. MyEdO/game#5251 */
+  compagnieDuGroupe: IdDeCompagnie | null;
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
   meneurChoisi: IdDeHeros | null;
   scene: Scene | null;
@@ -870,6 +882,8 @@ export function etatInitialDuJeu(): EtatDeJeu {
     travelRecap: null,
     party: [],
     tailleDuGroupe: 0,
+    compagnies: [],
+    compagnieDuGroupe: null,
     meneurChoisi: null,
     scene: null,
     campaignNarratif: null,

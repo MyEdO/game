@@ -14,6 +14,8 @@ import { coDescendre, type PointDeDonnee } from '../grammaire/descente';
 import { sourceHeritee } from '../grammaire/prose';
 import { emptyScene } from '../../../noyau/monde/scene';
 import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 const ADAPTE = { book: 'ennemi-dans-l-ombre', page: 14 };
 const SOURCE = { book: 'ennemi-dans-l-ombre', page: 12 };
@@ -52,19 +54,19 @@ const prose = (s: Site): Record<string, unknown> => (s.verbatim === 'descRef' ? 
 
 describe.each(SITES)('adapteDe — site $nom', (site) => {
   it('le verbatim SEUL parse', () => {
-    expect(site.schema.safeParse({ ...site.nu, [site.verbatim]: site.valeurVerbatim }).error).toBeUndefined();
+    expect(parserSousCatalogue(site.schema, { ...site.nu, [site.verbatim]: site.valeurVerbatim }, catalogueDuProcessus()).error).toBeUndefined();
   });
 
   it('l’adapté SEUL parse', () => {
-    expect(site.schema.safeParse({ ...site.nu, ...prose(site), adapteDe: ADAPTE }).error).toBeUndefined();
+    expect(parserSousCatalogue(site.schema, { ...site.nu, ...prose(site), adapteDe: ADAPTE }, catalogueDuProcessus()).error).toBeUndefined();
   });
 
   it('ni l’un ni l’autre parse : la provenance ne s’exige pas au parse', () => {
-    expect(site.schema.safeParse({ ...site.nu, ...prose(site) }).error).toBeUndefined();
+    expect(parserSousCatalogue(site.schema, { ...site.nu, ...prose(site) }, catalogueDuProcessus()).error).toBeUndefined();
   });
 
   it('les DEUX ensemble sont refusés : UNE faute, au chemin `adapteDe`', () => {
-    const r = site.schema.safeParse({ ...site.nu, [site.verbatim]: site.valeurVerbatim, adapteDe: ADAPTE });
+    const r = parserSousCatalogue(site.schema, { ...site.nu, [site.verbatim]: site.valeurVerbatim, adapteDe: ADAPTE }, catalogueDuProcessus());
     expect(r.error?.issues.map((i) => ({ path: i.path, message: i.message }))).toEqual([
       { path: ['adapteDe'], message: 'texte à la fois copié et adapté d’un passage : garde l’un ou l’autre.' },
     ]);
@@ -76,19 +78,19 @@ describe('adapteDe — la prose d’un nœud de dialogue et d’un journal reste
     ['dialogues[].nodes[]', dialogueNodeSchema, { id: 'n1', choices: [], adapteDe: ADAPTE }],
     ['journal', journalSchema, { type: 'journal', adapteDe: ADAPTE }],
   ] as const)('%s : `adapteDe` sans texte est refusé (prose obligatoire)', (_site, schema, valeur) => {
-    const r = schema.safeParse(valeur);
+    const r = parserSousCatalogue(schema, valeur, catalogueDuProcessus());
     expect(r.error?.issues.map((i) => i.path)).toEqual([['desc']]);
   });
 });
 
 describe('preset : `adapteDe` et profil ADRESSÉ s’excluent', () => {
   it('profil adressé + `adapteDe` : refusé au chemin `adapteDe` ; sans adresse, l’adapté parse', () => {
-    const r = presetPnjSchema.safeParse({ id: 'pnj', base: { id: 'humain' }, adapteDe: ADAPTE, profil: { descRef: DESC_REF } });
+    const r = parserSousCatalogue(presetPnjSchema, { id: 'pnj', base: { id: 'humain' }, adapteDe: ADAPTE, profil: { descRef: DESC_REF } }, catalogueDuProcessus());
     expect(r.error?.issues.map((i) => ({ path: i.path, message: i.message }))).toEqual([
       { path: ['adapteDe'], message: 'texte adapté, alors que la description de « profil » est la copie adressée du livre.' },
     ]);
-    expect(presetPnjSchema.safeParse({ id: 'pnj', base: { id: 'humain' }, adapteDe: ADAPTE, profil: { desc: 'Un cocher bourru.' } }).error).toBeUndefined();
-    expect(presetPnjSchema.safeParse({ id: 'pnj', base: { id: 'humain' }, source: SOURCE, profil: { descRef: DESC_REF } }).error).toBeUndefined();
+    expect(parserSousCatalogue(presetPnjSchema, { id: 'pnj', base: { id: 'humain' }, adapteDe: ADAPTE, profil: { desc: 'Un cocher bourru.' } }, catalogueDuProcessus()).error).toBeUndefined();
+    expect(parserSousCatalogue(presetPnjSchema, { id: 'pnj', base: { id: 'humain' }, source: SOURCE, profil: { descRef: DESC_REF } }, catalogueDuProcessus()).error).toBeUndefined();
   });
 });
 
@@ -104,7 +106,7 @@ describe('`sourceHeritee` — frontière locale de provenance', () => {
         { id: 'copie', base: { id: 'humain' }, source: { ...SOURCE, page: 15 }, profil: { label: 'C' } },
       ] },
     };
-    const v = projetSchema.safeParse(projet);
+    const v = parserSousCatalogue(projetSchema, projet, catalogueDuProcessus());
     expect(v.error?.issues).toBeUndefined();
     const [nu, adapte, copie] = projet.narratif.presetsPnj.map((p) => p.profil);
     const heritees = new Map<unknown, unknown>();

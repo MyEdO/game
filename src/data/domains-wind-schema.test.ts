@@ -12,6 +12,8 @@ import { describe, it, expect } from 'vitest';
 import { schema } from './schemas/defs/domains';
 import { findDomainById } from './index';
 import { auditFolio } from '../../scripts/guards/lib/folioIntegrity.mjs';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const BOOK = 'vents-de-la-magie';
 
@@ -140,7 +142,7 @@ const SEPT_VENTS = [
 
 describe('windModifiers — le champ accueille les HUIT Vents sans modification du schéma (#729)', () => {
   it('les 7 rubriques restantes parsent contre le schéma réel de domains.json', () => {
-    const r = schema.safeParse(SEPT_VENTS);
+    const r = parserSousCatalogue(schema, SEPT_VENTS, catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`)).toEqual([]);
   });
 

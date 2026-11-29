@@ -22,6 +22,8 @@ import * as spellsDef from './schemas/defs/spells';
 import * as trappingsDef from './schemas/defs/trappings';
 import * as weaponGroupsDef from './schemas/defs/weaponGroups';
 import { characteristics, skills, traits } from './index';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const DIR = __dirname;
 /** Les datasets `.json` de `src/data`, en ordre total — UN listage pour les sites qui le lisent. */
@@ -256,9 +258,9 @@ describe('garde-fou « une variante ne déclare QUE des champs résolus » (#564
   it('MORSURE — le SCHÉMA lui-même refuse le champ non résolu (zod, avant même la garde)', () => {
     const entry = JSON.parse(readFileSync(join(DIR, 'talents.json'), 'utf8'))
       .find((t: { id: string }) => t.id === 'fuite');
-    expect(talentsDef.schema.safeParse([entry]).success).toBe(true);
+    expect(parserSousCatalogue(talentsDef.schema, [entry], catalogueDuProcessus()).success).toBe(true);
     const poisoned = { ...entry, variants: [{ ...entry.variants[0], passive: [{ op: 'heal' }] }] };
-    expect(talentsDef.schema.safeParse([poisoned]).success).toBe(false);
+    expect(parserSousCatalogue(talentsDef.schema, [poisoned], catalogueDuProcessus()).success).toBe(false);
   });
 
   it('chaque champ résolu déclaré est bien un champ du schéma d’ENTRÉE de son dataset (aucune clé fantôme)', () => {

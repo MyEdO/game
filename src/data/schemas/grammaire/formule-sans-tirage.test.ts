@@ -4,6 +4,8 @@ import { gameOpSchema } from './mecanique';
 import { entree as sortSchema } from '../defs/spells';
 import { spells } from '../../index';
 import type { FormuleSansTirage } from '../../../engine/ops';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 /** CONTRAT (#2817) : une quantité lue AVANT tout jet — portée, cibles et zone d'un Sort, bonus de DR,
  *  modificateur de Test affiché — n'admet aucun terme de jet (`{dice}`, `{rolled}`, `{sl}`), à quelque
@@ -32,7 +34,7 @@ describe('formuleSansTirageSchema — aucune quantité lue avant le jet ne porte
     ['une règle optionnelle', { rule: 'mendier-discours' }],
     ['une composition sans jet', { times: { of: { bonusOf: 'force-mentale' }, factor: 2 } }],
   ])('%s passe', (_nom, formule) => {
-    expect(formuleSansTirageSchema.safeParse(formule).success).toBe(true);
+    expect(parserSousCatalogue(formuleSansTirageSchema, formule, catalogueDuProcessus()).success).toBe(true);
   });
 });
 
@@ -50,7 +52,7 @@ describe('les champs de requête prennent la grammaire sans tirage', () => {
     ['charDRBonus.bonus', { op: 'charDRBonus', characteristic: 'sociabilite', bonus: DE }],
     ['incomingSpellDRMod.amount', { op: 'incomingSpellDRMod', amount: DE }],
   ])('`%s` à dés est refusé au parse', (_champ, op) => {
-    const r = gameOpSchema.safeParse(op);
+    const r = parserSousCatalogue(gameOpSchema, op, catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(messages(r)).toContain('{dice}');
   });
@@ -58,7 +60,7 @@ describe('les champs de requête prennent la grammaire sans tirage', () => {
   const sortDope = (champ: Record<string, unknown>): Record<string, unknown> => ({ ...spells[0], ...champ });
 
   it('le sort de base des fixtures passe tel quel', () => {
-    expect(sortSchema.safeParse(spells[0]).success).toBe(true);
+    expect(parserSousCatalogue(sortSchema, spells[0], catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each([
@@ -66,7 +68,7 @@ describe('les champs de requête prennent la grammaire sans tirage', () => {
     ['target.n', { target: { kind: 'count', n: DE } }],
     ['target.meters', { target: { kind: 'area', span: 'radius', meters: DE } }],
   ])('`%s` à dés est refusé au parse d’un Sort', (_champ, champ) => {
-    const r = sortSchema.safeParse(sortDope(champ));
+    const r = parserSousCatalogue(sortSchema, sortDope(champ), catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(messages(r)).toContain('{dice}');
   });

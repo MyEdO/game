@@ -12,6 +12,7 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import type { Catalogue } from './schemas/catalogue/catalogue';
 import { auChemin } from '../lib/objet.mjs';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
+import { jugerSousCatalogue } from './schemas/catalogue/references';
 
 const CREATURE = 'creature-de-la-fixture-designations';
 
@@ -23,7 +24,7 @@ const avecLaCreature = (): Catalogue => {
 
 /** Le paquet de test, sa première référence de créature reposée sur la créature de la fixture. */
 function paquetQuiDesigneLaFixture() {
-  const repere = reperesDuParse(projetSchema, versDisque(paquetDeTest)).find((r) => r.type === 'creature' && !r.parCle)!;
+  const repere = jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(projetSchema, versDisque(paquetDeTest))).find((r) => r.type === 'creature' && !r.parCle)!;
   const projet = structuredClone(paquetDeTest) as unknown as Record<string, unknown>;
   const parent = auChemin(projet, repere.path.slice(0, -1)) as Record<string | number, unknown>;
   parent[repere.path[repere.path.length - 1] as string | number] = CREATURE;

@@ -11,6 +11,7 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { findEffectTableById } from './index';
 import { rangee } from './schemas/defs/tables';
 import { gameOpSchema, passifsDe } from './schemas/grammaire/mecanique';
+import { parserSousCatalogue } from './schemas/catalogue/references';
 
 const pnj = () => combattantDeTest({ id: 'pnj', porteurDeFiche: { ref: 'humain' } });
 
@@ -19,10 +20,10 @@ describe('le choix du Domaine d’un Trait octroyé', () => {
 
   it('la grammaire réserve le choix au seul octroi direct d’une rangée', () => {
     const tzeentch = findEffectTableById('allure-demoniaque-tzeentch').entries.find((r) => r.min === 10)!;
-    expect(rangee.safeParse(tzeentch).success).toBe(true);
+    expect(parserSousCatalogue(rangee, tzeentch, catalogueDuProcessus()).success).toBe(true);
     expect(tzeentch.ops).toEqual([choix]);
-    expect(gameOpSchema.safeParse(choix).success).toBe(false);
-    expect(passifsDe().safeParse([choix]).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, choix, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(passifsDe(), [choix], catalogueDuProcessus()).success).toBe(false);
 
     const candidatsRefuses = [
       [{ ...choix, trait: { ...choix.trait, arg: 'feu' } }],
@@ -30,7 +31,7 @@ describe('le choix du Domaine d’un Trait octroyé', () => {
       [choix, { op: 'removeTrait', trait: { id: 'lanceur-de-sorts' } }],
       [{ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [choix] }] }],
     ];
-    for (const ops of candidatsRefuses) expect(rangee.safeParse({ ...tzeentch, ops }).success).toBe(false);
+    for (const ops of candidatsRefuses) expect(parserSousCatalogue(rangee, { ...tzeentch, ops }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('le registre propose des identifiants de Domaines et réserve la Gueule aux Ogres', () => {
