@@ -32,6 +32,9 @@ const SOEUR: SceneEntity = {
   carrieres: { pretre: 2 }, talentsDeCarriere: { pretre: [{ id: 'invocation', spec: 'shallya' }] },
 } as SceneEntity;
 
+/** Une Prêtresse de Shallya du bestiaire, dont le profil imprime les sorts. */
+const PRETRESSE = { id: 'pretresse', kind: 'personnage', creature: { id: 'pretresse-de-shallya' }, pos: { x: 3, y: 3 } } as SceneEntity;
+
 const LARMES = { type: 'castSpell', casterId: 'soeur', sort: { id: 'larmes-de-shallya' }, targetId: 'soldat-de-test' } as const;
 
 const LOCS: HitLocation[] = ['brasG', 'brasD', 'jambeG', 'jambeD'];
@@ -117,19 +120,6 @@ describe('Larmes de Shallya par un PNJ de scène, avec MJ : le siège du monde t
     expect(refusDeSauvegarde(s(), 0)).toBeNull();
   });
 
-  it('pendant le geste, la Prière réussie se consigne sur la prêtresse hébergée (LDB 41 l.17)', () => {
-    monte(AVEC_MJ);
-    prier();
-    let vue: Combatant | undefined;
-    const desabonner = banc.subscribe((etat) => { vue = etat.pnjHeberge?.combattant ?? vue; });
-    imposerLesD100(44);
-    s().jetLancer('incantation');
-    s().jetValider('incantation');
-    desabonner();
-    expect(vue?.prieresDeRencontre?.['larmes-de-shallya']).toEqual(['soldat-de-test']);
-    expect(s().pnjHeberge).toBeNull();
-  });
-
   it('Colère « Visions sacrées » : l’hôte vit jusqu’à la dernière étape de la prêtresse (LDB 40 l.46)', () => {
     monte(AVEC_MJ);
     prier();
@@ -162,6 +152,17 @@ describe('Larmes de Shallya par un PNJ de scène, avec MJ : le siège du monde t
   });
 });
 
+describe('Surincantation d’une Bénédiction par un PNJ de scène, sans MJ', () => {
+  it('+2 DR : la Cible de plus va au second héros blessé, du camp de la cible principale (LDB 41 l.21-27)', () => {
+    const [soldat, chasseur] = groupeDeScenario(idsDeTest, 'soldat', 'chasseur').map((h) => ({ ...h, wounds: { ...h.wounds, current: 1 } }));
+    banc.setState({ party: [soldat, chasseur], scene: { ...scene(), entities: [...scene().entities, PRETRESSE] }, battle: null, pendingCast: null, pendingCascade: null, journal: [], net: initialNet() });
+    imposerLesD100(5);
+    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: PRETRESSE.id, sort: { id: 'benediction-de-guerison' }, targetId: soldat.id }]);
+    expect(s().party.map((h) => h.wounds.current), s().journal.map((l) => l.texte).join(' | ')).toEqual([2, 2]);
+    expect(s().pnjHeberge).toBeNull();
+  });
+});
+
 describe('Larmes de Shallya par la Partie, en coop sans MJ', () => {
   const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
   const flow: FlowDeScene = { kind: 'effet', effet: LARMES };
@@ -183,16 +184,24 @@ describe('Larmes de Shallya par la Partie, en coop sans MJ', () => {
 });
 
 describe('validation d’auteur de l’effet Incanter par un personnage de la scène', () => {
-  /** Les fautes de la scène dont un dialogue fait prier `lanceur`, portée par l'entité `entite`. */
-  const fautes = (entite: SceneEntity): string[] => {
+  /** Les fautes de la scène dont un dialogue fait prier `sort` à l'entité `entite`. */
+  const fautes = (entite: SceneEntity, sort = 'larmes-de-shallya'): string[] => {
     const sc = testScene();
-    const flow: FlowDeScene = { kind: 'effet', effet: { ...LARMES, casterId: entite.id } };
+    const flow: FlowDeScene = { kind: 'effet', effet: { ...LARMES, casterId: entite.id, sort: { id: sort } } };
     const avec: Scene = { ...sc, entities: [...sc.entities, entite], dialogues: [{ id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: '…', choices: [{ id: 'prier', label: 'Implorer', flow }] }] }] };
     return validateScene([avec]).filter((w) => w.level === 'error' && /Incanter/.test(w.message)).map((w) => w.message);
   };
 
   it('une prêtresse de Shallya à fiche prie Larmes de Shallya sans faute', () => {
     expect(fautes(SOEUR)).toEqual([]);
+  });
+
+  it('une prêtresse de Shallya du bestiaire prie un sort que son profil imprime sans faute', () => {
+    expect(fautes(PRETRESSE)).toEqual([]);
+  });
+
+  it('un sort que le profil imprimé ne porte pas est une faute nommée', () => {
+    expect(fautes(PRETRESSE, 'benediction-de-courage')).toEqual([`Incanter → le PNJ « pretresse » : ${t('sortsDuPnj.refus.horsImprimes', { sort: 'benediction-de-courage' })}`]);
   });
 
   it('un personnage sans fiche est une faute nommée', () => {

@@ -6060,7 +6060,7 @@ export function routeCounterspell(get: Get, set: SetFn): boolean {
  * qu'un participant JOUÉ de la fenêtre d'incantation n'est pas le lanceur : la fenêtre porte alors les
  * jets de PLUSIEURS sièges (opposition de cible, Contre-sort), et l'arbitre `cascade` doit l'ouvrir à
  * tous — chacun n'influence que SA rangée (gating par rangée + `intentAllowedFor` par participant).
- * SOURCE UNIQUE des deux ouvertures multi de la situation de cast. NB : lanceur ENNEMI → l'étape naît
+ * SOURCE UNIQUE des deux ouvertures multi de la situation de cast. NB : lanceur ENNEMI en combat → l'étape naît
  * déjà `groupOwner` (`openCastCascade`), cet appel est alors inerte.
  *
  * La bascule REMINTE l'étape au lieu de la muter : `hostStep` est le seul mint qui expose `groupOwner`
@@ -6599,7 +6599,7 @@ export function aiOvercastPlan(
 
 /** Cibles SUPPLÉMENTAIRES proposables pour la Surincantation « Cible », hors cible principale, à portée quand les
  *  positions existent, en état d'être ciblées : un sort offensif (`spellIsOffensive`) vise un adversaire encore en
- *  combat, un sort bénéfique un allié non mort ni évacué. LDB 47 l.28-31 ; LDB 18 l.42-46 */
+ *  combat, un sort bénéfique un allié de la cible principale non mort ni évacué. LDB 47 l.28-31 ; LDB 18 l.42-46 */
 export function overcastTargetCandidates(
   scene: Scene | null,
   pool: readonly Combatant[],
@@ -6614,9 +6614,10 @@ export function overcastTargetCandidates(
 ): Combatant[] {
   const range = effectiveSpellRangeTiles(spell.range, caster, source, rangeSteps, sceneMetresPerTile(scene), cat);
   const offensif = spellIsOffensive(spell);
+  const camp = offensif ? caster.kind : (pool.find((m) => m.id === targetId)?.kind ?? caster.kind);
   return pool.filter((m) => {
     if (m.id === targetId) return false;
-    if (offensif ? m.kind === caster.kind || isOutOfAction(m) : m.kind !== caster.kind || m.dead || m.outOfRencontre) return false;
+    if (offensif ? m.kind === camp || isOutOfAction(m) : m.kind !== camp || m.dead || m.outOfRencontre) return false;
     if (range != null && caster.pos && m.pos && distanceDeCombat(scene, caster, m) > range) return false;
     // Ligne de Vue (LDB 46 l.121) : une cible supplémentaire doit aussi être visible du lanceur.
     return !spellSightBlocked(sight, caster, m);

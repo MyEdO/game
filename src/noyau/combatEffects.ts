@@ -43,7 +43,10 @@ import { isMagicMissile } from '../engine/magic';
 import { applyFall } from '../engine/movement';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { acteurOuPnjDeScene, sceneNpc } from './monde/sceneNpc';
-import { refusDesSortsChoisis } from '../engine/sortsDuPnj';
+import {
+  refusDesSortsChoisis,
+  sortsImprimes,
+} from '../engine/sortsDuPnj';
 import { dialoguesDeLaScene } from './monde/scene';
 import {
   bestForTests,
@@ -2701,14 +2704,19 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       } else tablesPosees().lancerLeSort(get, set, caster, target, spell.id);
       libererLePnjHeberge(get, set);
     },
-    // Un PNJ de la scène incante de sa fiche, dans les listes de sorts qu'elle ouvre (`refusDesSortsChoisis`) ; son Talent
-    // se juge à l'incantation (`refusDuLancer`).
+    // Un PNJ de la scène incante de sa fiche : un sort que son profil imprime (`sortsImprimes`), sinon un sort des listes
+    // qu'elle ouvre (`refusDesSortsChoisis`) ; son Talent se juge à l'incantation (`refusDuLancer`).
     refs: (e, ctx) => {
       if (!e.casterId) return [{ level: 'error', message: 'Effet Incanter : lanceur manquant' }];
       if (!ctx.entityIds.has(e.casterId)) return [];
       const npc = ctx.npcSheet(e.casterId);
       if (!npc) return [{ level: 'error', message: `Incanter → le PNJ « ${e.casterId} » n'a aucune fiche (ni réf de bestiaire, ni profil, ni preset)` }];
-      const refus = refusDesSortsChoisis(npc, [e.sort.id]);
+      const imprimes = sortsImprimes(npc.porteurDeFiche);
+      const refus = !imprimes.length
+        ? refusDesSortsChoisis(npc, [e.sort.id])
+        : imprimes.includes(e.sort.id)
+          ? undefined
+          : t('sortsDuPnj.refus.horsImprimes', { sort: e.sort.id });
       return refus ? [{ level: 'error', message: `Incanter → le PNJ « ${e.casterId} » : ${refus}` }] : [];
     },
   },
