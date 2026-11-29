@@ -66,7 +66,7 @@ it('le choix Colérique garde le nom déjà vu et le pont tait la case actuelle,
   const { appel, stockage } = table();
   const vueDeLaSauvegarde = (save: SaveGame) => {
     expect(ecrireLaSauvegarde(stockage, contenuDeTest, 1, save)).toBe(true);
-    const { vue } = suiteDe(appel('charger', { charger: 1, graine: 1 }));
+    const { vue } = suiteDe(appel('charger', { charger: 1 }));
     expect(appel('quitter')).toMatchObject({ ok: true });
     return vue;
   };

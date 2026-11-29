@@ -178,7 +178,7 @@ describe('les réglages par le pont', () => {
 
     appel('quitter');
     stockage.setItem(cleDEmplacement(contenuDeTest, 1), JSON.stringify({ ...base, rules: { ...base.rules, [id]: true } }));
-    expect(appel('charger', { charger: 1, graine: 7 }).ok).toBe(true);
+    expect(appel('charger', { charger: 1 }).ok).toBe(true);
     expect(degats()).toMatchObject({ libelle: expect.stringContaining('+BF+1') });
   });
 

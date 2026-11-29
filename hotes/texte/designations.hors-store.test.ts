@@ -32,9 +32,9 @@ describe('un id inconnu se refuse en `validation`, un id valide passe', () => {
     const valides = refuseLId(t, verbe('cliquerLaCase', { x: 7, y: 5 }, 'nobody'), /entite : "nobody" n’est pas un id de combattant ou d’entité de scène \(valides : .*enemy-enc-dome-1/);
     passeLeControle(t, verbe('cliquerLaCase', { x: 7, y: 5 }, valides.find((id) => id.startsWith('enemy'))!));
   });
-  it('héros : `creerLaPanoplie`', { timeout: 120_000 }, () => {
+  it('membre : `creerLaPanoplie`', { timeout: 120_000 }, () => {
     const t = partie('revisit');
-    const [heros] = refuseLId(t, verbe('creerLaPanoplie', 'nobody'), /heroId : "nobody" n’est pas un id de héros \(valides : /);
+    const [heros] = refuseLId(t, verbe('creerLaPanoplie', 'nobody'), /membreId : "nobody" n’est pas un id de membre \(valides : /);
     const r = t.jouer(verbe('creerLaPanoplie', heros));
     expect(r.erreur, r.texte).toBeNull();
   });
@@ -74,7 +74,7 @@ describe('un id inconnu se refuse en `validation`, un id valide passe', () => {
   });
   it('un id du catalogue : `menerLActionDeBataille`, un id que l’état du lieu ouvre : `ouvrirLaBoutique`, `recueillirLesRumeurs`', { timeout: 120_000 }, () => {
     const t = partie('revisit');
-    const [heros] = refuseLId(t, verbe('creerLaPanoplie', 'nobody'), /heroId : "nobody" n’est pas un id de héros \(valides : /);
+    const [heros] = refuseLId(t, verbe('creerLaPanoplie', 'nobody'), /membreId : "nobody" n’est pas un id de membre \(valides : /);
     refuseLId(t, verbe('menerLActionDeBataille', heros, 'nulle'), /activityId : "nulle" n’est pas un id d’Activité \(valides : plein-air, /);
     refuseLId(t, verbe('ouvrirLaBoutique', 'forgeron'), /echoppeId : "forgeron" n’est pas un id d’échoppe du lieu \(valides : aucun ici\)/);
     refuseLId(t, verbe('recueillirLesRumeurs', 'auberge'), /hebergementId : "auberge" n’est pas un id d’hébergement du lieu \(valides : aucun ici\)/);
@@ -86,7 +86,7 @@ describe('un id inconnu se refuse en `validation`, un id valide passe', () => {
   });
   it('un id facultatif : `ouvrirLeMedecin`, le patient', { timeout: 120_000 }, () => {
     const t = partie('revisit');
-    refuseLId(t, verbe('ouvrirLeMedecin', 'nobody'), /patientId : "nobody" n’est pas un id de héros/);
+    refuseLId(t, verbe('ouvrirLeMedecin', 'nobody'), /membreId : "nobody" n’est pas un id de membre/);
   });
   it('la signature dit ce que le paramètre désigne', () => {
     const r = table().lire('verbes', { id: 'cliquerLaCase' });

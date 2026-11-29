@@ -85,10 +85,11 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import type { IdDArticle, IdDArticleAAcheter, IdDeHeros, IdDeLigneDeButin, IdDeLigneDeRepartition, IdDObjet } from './designations';
+import type { IdDArticle, IdDArticleAAcheter, IdDeHeros, IdDeLigneDeButin, IdDeLigneDeRepartition, IdDeMembre, IdDObjet } from './designations';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire, refuseSi } from './verrousDeFiche';
 import { porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
+import { herosHorsScene, membreParId } from './compagnies';
 import { ligneDeTexte } from '../engine/journal';
 import { recapDe } from './recapLine';
 
@@ -106,7 +107,7 @@ export interface MerchantState {
    *  pour un marchand de scène sans décor seedé. Rendue dans le slot `backdrop` du `ScreenShell`. */
   backdrop?: string;
   /** Le héros dont la bourse paie le panier (`marchand.payeur`) ; absent : la cotisation du groupe (`payFromGroup`). */
-  payeur?: IdDeHeros;
+  payeur?: IdDeMembre;
   /** Stock & panier keyés par `trappingId` (`TrappingData.id`) — le libellé est résolu à l'affichage. */
   stock: LigneDeStock[];
   bargainBuy?: BargainOutcome | null;
@@ -139,7 +140,7 @@ export const BROUILLON_DE_TROC_VIDE: BrouillonDeTroc = Object.freeze({ cede: nul
 
 /** Un Troc en composition : le bien cédé (son porteur et son objet du catalogue), l'article acquis et sa quantité. */
 export interface BrouillonDeTroc {
-  cede: { heroId: IdDeHeros; trappingId: string } | null;
+  cede: { heroId: IdDeMembre; trappingId: string } | null;
   recu: IdDArticle | null;
   quantite: number;
 }
@@ -259,7 +260,7 @@ function entiteDuMarchand(s: Jeu, m: MerchantState): SceneEntity | undefined {
 export interface ContexteDAchat { ent: SceneEntity | undefined; party: Combatant[]; payeur: Combatant | null; bourse: Money }
 
 export function contexteDAchat(s: Jeu, m: MerchantState): ContexteDAchat {
-  const payeur = m.payeur === undefined ? null : garanti(s.party.find((h) => h.id === m.payeur), m.payeur, 'payeur du panier');
+  const payeur = m.payeur === undefined ? null : garanti(membreParId(s, m.payeur), m.payeur, 'payeur du panier');
   return { ent: entiteDuMarchand(s, m), party: s.party, payeur, bourse: payeur ? bourseOf(payeur) : totalDesBourses(s.party) };
 }
 
@@ -842,11 +843,11 @@ export function exemplaireCede(hero: Combatant, trappingId: string): IdDObjet {
  *  commerce ordinaire, ou sans prix listé chiffré). */
 export interface OptionDeTroc { heroId: string; trappingId: string; label: string; count: number; refus: string | null }
 
-/** Biens cédables au Troc (LDB 59 l.64-76) par (héros, trapping) — SOURCE UNIQUE de l'écran de Troc et du choix
- *  `marchand.trocCeder`. */
-export function optionsDeTroc(party: readonly Combatant[], resolveTrapping: TrappingResolver): OptionDeTroc[] {
+/** Biens cédables au Troc (LDB 59 l.64-76) par (héros hors scène, trapping) — SOURCE UNIQUE de l'écran de Troc et du
+ *  choix `marchand.trocCeder`. MyEdO/game#5251 */
+export function optionsDeTroc(s: Jeu, resolveTrapping: TrappingResolver): OptionDeTroc[] {
   const out: OptionDeTroc[] = [];
-  for (const h of party) {
+  for (const h of herosHorsScene(s)) {
     const ids = new Set((h.items ?? []).flatMap((it) => (it.trappingId && !isHeld(h, it) ? [it.trappingId] : [])));
     for (const trappingId of ids) {
       const trapping = resolveTrapping(trappingId);
@@ -864,13 +865,13 @@ export type DemandeDeTroc = { giveHeroId: string; giveTrappingId: string; getSto
 export type DevisDeTroc = ({ refus: null; quote: BarterQuote } | { refus: string; quote: BarterQuote | null }) & { getCount: number; max: number };
 
 /** Devis d'un Troc (LDB 59 l.64-76) — son refus tombe dans `troquerLesObjets`, lu par l'écran. */
-export function devisDeTroc(m: MerchantState, party: Combatant[], opts: DemandeDeTroc, resolveTrapping: TrappingResolver): DevisDeTroc {
+export function devisDeTroc(m: MerchantState, s: Jeu, opts: DemandeDeTroc, resolveTrapping: TrappingResolver): DevisDeTroc {
   const getCount = Math.max(1, Math.floor(opts.getCount ?? 1));
   const donne = resolveTrapping(opts.giveTrappingId);
   const recu = findTrappingById(opts.getStockId);
   const refused = barterRefusal(donne) ?? barterRefusal(recu);
   const quote = refused ? null : barterQuote(donne, recu, getCount);
-  const hero = party.find((h) => h.id === opts.giveHeroId);
+  const hero = membreParId(s, opts.giveHeroId);
   const stockQty = m.stock.find((l) => l.id === opts.getStockId)?.qty ?? 0;
   const dispo = hero ? exemplairesCedables(hero, opts.giveTrappingId).length : 0;
   const label = donne?.label ?? opts.giveTrappingId;
@@ -896,12 +897,12 @@ function troquerLesObjets(get: Get, set: Set): void {
   const m = garanti(get().merchant, 'marchand', 'échoppe ouverte');
   const opts = garanti(demandeDuTroc(m), m.entityId, 'troc composé');
   const resolveTrapping = objetDuNarratif(get().campaignNarratif);
-  const v = devisDeTroc(m, get().party, opts, resolveTrapping);
+  const v = devisDeTroc(m, get(), opts, resolveTrapping);
   const quote = garanti(v.quote, opts.getStockId, 'devis du troc');
   const { getCount } = v;
   const donne = garanti(resolveTrapping(opts.giveTrappingId), opts.giveTrappingId, 'troc — objet cédé').label;
   const recu = garanti(findTrappingById(opts.getStockId), opts.getStockId, 'troc — objet reçu').label;
-  const hero = garanti(get().party.find((h) => h.id === opts.giveHeroId), opts.giveHeroId, 'troc — héros cédant');
+  const hero = garanti(membreParId(get(), opts.giveHeroId), opts.giveHeroId, 'troc — héros cédant');
   const givable = exemplairesCedables(hero, opts.giveTrappingId);
   const soldUids = givable.slice(0, quote.giveCount).map((i) => i.uid);
   const acquis = Array.from({ length: getCount }, () => itemFromTrappingById(opts.getStockId, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero))).filter((i) => i !== null);
@@ -926,6 +927,15 @@ function troquerLesObjets(get: Get, set: Set): void {
   })));
 }
 
+/** Le héros qui porte l'objet `uid` (`porteurDeLObjet`), lu à sa place (`membreParId`, MyEdO/game#5251), et cet objet ;
+ *  `undefined` hors des héros. */
+function objetDUnMembre(s: Jeu, uid: string): { heros: Combatant; item: ItemInstance } | undefined {
+  const id = porteurDeLObjet(s, uid);
+  const heros = id === undefined ? undefined : membreParId(s, id);
+  const item = heros?.items?.find((i) => i.uid === uid);
+  return heros && item ? { heros, item } : undefined;
+}
+
 /** Retire de leurs porteurs (clone + recompute) les instances `entries` (uid+heroId) : patch `ecrireActeur`. */
 function removeSold(s: Jeu, entries: { uid: string; heroId: string }[]): ReturnType<typeof ecrireActeur> {
   return ecrireActeur(s, entries.map((e) => e.heroId), (h) => {
@@ -942,9 +952,9 @@ export interface LigneDeVente { hero: Combatant; it: ItemInstance; gain: Money; 
 
 /** Devis du panier de VENTE — SOURCE UNIQUE du total crédité par `vendreLeLot` et affiché par l'écran ;
  *  `total` ne compte que les lignes sans refus, `refus` dit qu'aucune ne se vend. */
-export function devisDeVente(m: MerchantState, party: Combatant[], resolveTrapping: TrappingResolver): { lignes: LigneDeVente[]; total: Money; refus: string | null } {
+export function devisDeVente(m: MerchantState, s: Jeu, resolveTrapping: TrappingResolver): { lignes: LigneDeVente[]; total: Money; refus: string | null } {
   const lignes = (m.sellCart ?? []).flatMap((c): LigneDeVente[] => {
-    const hero = party.find((h) => h.id === c.heroId);
+    const hero = membreParId(s, c.heroId);
     const it = hero?.items?.find((i) => i.uid === c.uid);
     return hero && it ? [{ hero, it, gain: sellGain(it, m, resolveTrapping), refus: sellRefusal(it, resolveTrapping) }] : [];
   });
@@ -959,7 +969,7 @@ export function devisDeVente(m: MerchantState, party: Combatant[], resolveTrappi
  *  objets de leurs porteurs, honore la négociation de vente. */
 function vendreLeLot(get: Get, set: Set): void {
   const m = garanti(get().merchant, 'marchand', 'échoppe ouverte');
-  const devis = devisDeVente(m, get().party, objetDuNarratif(get().campaignNarratif));
+  const devis = devisDeVente(m, get(), objetDuNarratif(get().campaignNarratif));
   for (const l of devis.lignes) if (l.refus) get().ecrireAuJournal(ligneDeTexte(t('trade.sellRefused', { reason: l.refus })));
   const vendues = devis.lignes.filter((l) => !l.refus);
   const gainByHero: Record<string, Money> = {}; // crédit PERSONNEL : chaque gain revient au PORTEUR de l'objet vendu (#531 §8)
@@ -988,10 +998,10 @@ export function refusDeReparation(hero: Combatant, item: ItemInstance, resolveTr
   return refusDeBourse(hero, coutDeReparation(item, resolveTrapping), 'mf.bourseInsuffisantePourLaReparation', { label: item.label });
 }
 
-/** Chaque objet abîmé d'un héros du groupe, avec ce qui refuse de le réparer : une arme réduite à l'état improvisé
- *  (`isRepairable`), puis la bourse de son porteur (`refusDeReparation`). */
-export function objetsAReparer(party: readonly Combatant[], resolveTrapping: TrappingResolver): { hero: Combatant; item: ItemInstance; refus: string | null }[] {
-  return party.flatMap((hero) => (hero.items ?? []).filter((item) => degatsSubis(item) > 0).map((item) => ({
+/** Chaque objet abîmé d'un héros hors scène (`herosHorsScene`, MyEdO/game#5251), avec ce qui refuse de le réparer : une
+ *  arme réduite à l'état improvisé (`isRepairable`), puis la bourse de son porteur (`refusDeReparation`). */
+export function objetsAReparer(s: Jeu, resolveTrapping: TrappingResolver): { hero: Combatant; item: ItemInstance; refus: string | null }[] {
+  return herosHorsScene(s).flatMap((hero) => (hero.items ?? []).filter((item) => degatsSubis(item) > 0).map((item) => ({
     hero, item, refus: isRepairable(item) ? refusDeReparation(hero, item, resolveTrapping) : t('mf.irreparable', { label: item.label }),
   })));
 }
@@ -1000,8 +1010,7 @@ export function objetsAReparer(party: readonly Combatant[], resolveTrapping: Tra
  *  `coutDeReparation`, aux frais de son porteur (`porteurDeLObjet`). Le choix `marchand.reparer` ne l'admet que parmi
  *  `objetsAReparer`, sans refus. */
 function reparerLObjet(get: Get, set: Set, uid: string): void {
-  const heroId = garanti(porteurDeLObjet(get(), uid), uid, 'porteur de l’objet réparé');
-  const item = garanti(get().party.find((h) => h.id === heroId)?.items?.find((i) => i.uid === uid), uid, 'objet réparé');
+  const { heros: { id: heroId }, item } = garanti(objetDUnMembre(get(), uid), uid, 'objet réparé');
   const cost = coutDeReparation(item, objetDuNarratif(get().campaignNarratif));
   payWithAllocation(get, set, { debits: soloPayer(heroId, cost), recipient: heroId, purpose: 'réparation' });
   set((s) => ecrireActeur(s, heroId, (h) => {
@@ -1146,12 +1155,12 @@ function openAppraise(
   } });
 }
 
-/** Ce qu'évalue `evaluerLObjet` : l'objet qu'un héros du groupe porte, sinon la ligne d'un butin encore en fenêtre
+/** Ce qu'évalue `evaluerLObjet` : l'objet qu'un héros porte (`objetDUnMembre`), sinon la ligne d'un butin encore en fenêtre
  *  (`butin` puis `victoire`) ; sa cible ouverte (`openAppraise`) et ce que lisent ses refus. `null` : l'uid ne désigne ni
  *  l'un ni l'autre. */
 function cibleAEvaluer(s: Jeu, uid: string): { target: Parameters<typeof openAppraise>[2]; cible: CibleDEvaluation; fiche?: TrappingData } | null {
   const resolveTrapping = objetDuNarratif(s.campaignNarratif);
-  const item = s.party.find((h) => h.id === porteurDeLObjet(s, uid))?.items?.find((i) => i.uid === uid);
+  const item = objetDUnMembre(s, uid)?.item;
   if (item) return { target: { itemUid: uid }, cible: item, fiche: ficheDObjetPorte(item, resolveTrapping) };
   for (const scope of ['butin', 'victoire'] as const) {
     const ligne = ligneDuButin(s, scope, uid);
@@ -1194,7 +1203,7 @@ export function evaluerLObjet(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigne
 /** La ligne `uid` du butin `scope` encore en fenêtre. */
 const ligneDuButin = (s: Jeu, scope: 'butin' | 'victoire', uid: string) => (scope === 'butin' ? s.pendingLoot : s.pendingVictory)?.gear?.find((g) => g.uid === uid);
 
-/** Patch la cible de l'Évaluation/Détection — objet porté (party) ou ligne de butin en fenêtre. */
+/** Patch la cible de l'Évaluation/Détection — objet porté par un héros (`objetDUnMembre`) ou ligne de butin en fenêtre. */
 function patchAppraiseTarget(get: Get, set: Set, pa: { itemUid?: string; gear?: { scope: 'butin' | 'victoire'; uid: IdDeLigneDeButin } },
   { detecteur, ...patch }: { identified?: boolean; magicKnown?: boolean; detecteur?: string; appraiseTriedDay?: number }): void {
   /** La Détection tentée par `detecteur` s'ajoute à la liste de sa cible. LDB 10 l.336 */
@@ -1215,7 +1224,7 @@ function patchAppraiseTarget(get: Get, set: Set, pa: { itemUid?: string; gear?: 
     });
     return;
   }
-  const porteur = get().party.map((h) => actorIn(get(), h.id) ?? h).find((h) => (h.items ?? []).some((i) => i.uid === pa.itemUid));
+  const porteur = pa.itemUid === undefined ? undefined : objetDUnMembre(get(), pa.itemUid)?.heros;
   if (!porteur) return;
   set((s) => ecrireActeur(s, porteur.id, (h) => {
     const clone: Combatant = structuredClone(h);
@@ -1238,7 +1247,7 @@ function acquitterLEvaluation(get: Get, set: Set): void {
     // Qualités MAGIQUES de la cible : sur une ligne de butin on les connaît (effet) ; sur un objet
     // porté, l'ajout est fondu dans `qualities` → on compte 1 règle (cas du butin du jeu).
     const line = pa.gear ? ligneDuButin(get(), pa.gear.scope, pa.gear.uid) : undefined;
-    const item = pa.itemUid ? get().party.flatMap((h) => h.items ?? []).find((i) => i.uid === pa.itemUid) : undefined;
+    const item = pa.itemUid ? objetDUnMembre(get(), pa.itemUid)?.item : undefined;
     const isMagic = line ? line.magic : !!item && (item.identified === false || !!item.magicKnown);
     const rules = line ? (line.effect.qualities?.length ?? (line.effect.identified === false ? 1 : 0)) : 1;
     const actor = garanti(nomEnVue(get(), pa.actorId), pa.actorId, 'détecteur de la Détection');
@@ -1313,8 +1322,8 @@ export function choixDuMarchand(get: Get, set: Set) {
       chercher: () => chercherLaDisponibilite(get, set),
       reparer: (uid) => reparerLObjet(get, set, uid),
       trocCeder: (uid) => {
-        const heroId = garanti(porteurDeLObjet(get(), uid), uid, 'porteur du bien cédé');
-        const trappingId = garanti(get().party.find((h) => h.id === heroId)?.items?.find((i) => i.uid === uid)?.trappingId, uid, 'bien cédé du catalogue');
+        const { heros: { id: heroId }, item } = garanti(objetDUnMembre(get(), uid), uid, 'bien cédé');
+        const trappingId = garanti(item.trappingId, uid, 'bien cédé du catalogue');
         troc(() => ({ cede: { heroId, trappingId } }));
       },
       trocRecevoir: (id) => troc(() => ({ recu: id, quantite: 1 })),

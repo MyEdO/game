@@ -130,9 +130,9 @@ describe('appliquerLIntentionDUnSiege — allowlist, possession, siège du trans
     party: [], journal: [], net: { ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Invité' }, slots: [1, 0, 0, 0] },
   });
 
-  it('composition : `recruterLeHeros` prend le siège du transport, jamais celui des args', () => {
+  it('composition : `recruterLeHeros` prend le siège du transport', () => {
     hoteEtUnInvite();
-    expect(applyIntent(1, 'recruterLeHeros', [engage('g1'), 0])).toBe('appliquee');
+    expect(applyIntent(1, 'recruterLeHeros', [engage('g1')])).toBe('appliquee');
     expect(banc.getState().net.ownership.g1, 'l’invité a posé son héros au siège qu’il a choisi').toBe(1);
   });
 
@@ -144,7 +144,7 @@ describe('appliquerLIntentionDUnSiege — allowlist, possession, siège du trans
     });
     expect(applyIntent(1, 'recruterLeHeros', [engage('g1')])).toBe('appliquee');
     expect(banc.getState().party.map((h) => h.id)).toEqual(['h1', 'h2', 'h3', 'h4']);
-    expect(refusDAjoutAuGroupe(banc.getState(), undefined, 1)).toBe('Le groupe est complet (4 héros).');
+    expect(refusDAjoutAuGroupe(banc.getState(), 1)).toBe('Le groupe est complet (4 héros).');
   });
 
   it('composition : l’intent d’un invité au quota épuisé atteint le geste, qui le refuse ; le verdict de SON siège le dit', () => {
@@ -152,7 +152,7 @@ describe('appliquerLIntentionDUnSiege — allowlist, possession, siège du trans
     expect(applyIntent(1, 'recruterLeHeros', [engage('g1')])).toBe('appliquee');
     expect(applyIntent(1, 'recruterLeHeros', [engage('g2')])).toBe('appliquee');
     expect(banc.getState().party.map((h) => h.id)).toEqual(['g1']);
-    expect(refusDAjoutAuGroupe(banc.getState(), undefined, 1)).toBe('Tous vos emplacements du groupe sont remplis.');
+    expect(refusDAjoutAuGroupe(banc.getState(), 1)).toBe('Tous vos emplacements du groupe sont remplis.');
   });
 
   it('composition : `remplacerLeHeros` aussi', () => {

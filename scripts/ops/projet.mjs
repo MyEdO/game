@@ -32,8 +32,8 @@ export const ouvrir = (graine: number): PartieAuGroupe => ouvrirAuGroupe(entrees
 /** La sauvegarde de la partie \`o\`, datée de \`date\`. */
 export const sauver = (o: PartieAuGroupe, date: string): SaveGame => snapshotSave(o.partie.etat(), date, REGLES);
 
-/** La partie de la sauvegarde \`save\`, rouverte aux dés de la graine \`graine\`. */
-export const recharger = (save: SaveGame, graine: number): PartieAuGroupe => rouvrirLaSauvegarde(save, graine, JEU, sansPersistance);
+/** La partie de la sauvegarde \`save\`, rouverte aux dés que la sauvegarde a gardés. */
+export const recharger = (save: SaveGame): PartieAuGroupe => rouvrirLaSauvegarde(save, JEU, sansPersistance);
 `
 
 /** La recette du projet `nom`. @param {string} nom */
@@ -50,7 +50,9 @@ describe('recette du projet ${nom}', () => {
     const avant = sauver(o, DATE);
     const lue = lireSave(exporterLaSauvegarde(avant));
     if (typeof lue === 'string') throw new Error(\`sauvegarde refusée : \${lue}\`);
-    expect(sauver(recharger(lue, 1), DATE).data).toEqual({ ...avant.data, screen: 'campaign' });
+    const rechargee = recharger(lue);
+    expect(rechargee.partie.etat().tailleDuGroupe).toBe(o.partie.etat().tailleDuGroupe);
+    expect(sauver(rechargee, DATE).data).toEqual({ ...avant.data, screen: 'campaign' });
   });
 });
 `

@@ -19,7 +19,7 @@ function partie(inconnu: { appraiseTriedDay?: number; detectTriedBy?: string[] }
   const rosa = party[1];
   const pilon = rosa.items!.find((i) => i.label === 'Pilon et Mortier')!;
   Object.assign(pilon, { identified: false, ...inconnu });
-  const s: Parameters<typeof gestesDeLObjet>[0] = { battle: null, party, possessions: [], gameTime: 3 * MINUTES_PER_DAY + 10, scene: null, campaignNarratif: null, flags: {}, etats: {} };
+  const s: Parameters<typeof gestesDeLObjet>[0] = { battle: null, party, compagnies: [], compagnieDuGroupe: null, possessions: [], gameTime: 3 * MINUTES_PER_DAY + 10, scene: null, campaignNarratif: null, flags: {}, etats: {} };
   return { s, rosa, uid: (label: string) => rosa.items!.find((i) => i.label === label)!.uid };
 }
 
@@ -58,7 +58,7 @@ describe('les gestes d’un objet', () => {
 
   it('en combat, chacun se refuse par le verdict de l’inventaire', () => {
     const { s, rosa, uid } = partie();
-    const enCombat = { ...s, battle: {} as NonNullable<Jeu['battle']> };
+    const enCombat = { ...s, battle: { combatants: s.party } as NonNullable<Jeu['battle']> };
     const g = gestesDeLObjet(enCombat, rosa.id, uid('Potion de guérison'))!;
     expect([g.utiliser?.refus, g.ranger?.refus, g.donner?.refus, g.poser.refus]).toEqual(Array(4).fill(t('pf.inventoryLocked')));
   });

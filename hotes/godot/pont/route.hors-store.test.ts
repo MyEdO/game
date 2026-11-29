@@ -102,7 +102,7 @@ describe('la journée de route par le pont', () => {
     const save = JSON.parse(r.stockage.getItem(cleDEmplacement(contenuDeTest, 1))!) as SaveGame;
     r.stockage.setItem(cleDEmplacement(contenuDeTest, 1), JSON.stringify({ ...save, data: { ...save.data, travelPlan: { ...save.data.travelPlan!, ...plan } } }));
     r.appel('quitter');
-    return drainer(r.appel, r.appel('charger', { charger: 1, graine: 7 })).suite;
+    return drainer(r.appel, r.appel('charger', { charger: 1 })).suite;
   };
 
   it('le reste du trajet s’arrondit à l’affichage, sur des distances exactes', () => {
