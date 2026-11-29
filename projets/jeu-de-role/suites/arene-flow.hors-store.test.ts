@@ -1,10 +1,9 @@
-import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
+import { evalCondition, flowEffects, idsDeTest, type Condition } from '../../../src/noyau/moteur.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { runFlow } from '../../../src/noyau/combatEffects';
 import type { RectDeCases } from '../../../src/data/schemas/grammaire/valeurs';
 import { wallBetween, type Scene, type WallSeg } from '../../../src/noyau/monde/scene';
-import { evalCondition, flowEffects, type Condition } from '../../../src/engine/flowCore';
 import { parseProject } from '../../../src/noyau/worldMap';
 import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';

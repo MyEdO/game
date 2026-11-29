@@ -1,4 +1,4 @@
-import { idsDeTest } from '../../../../src/engine/idsDeTest.testkit';
+import { idsDeTest } from '../../../../src/noyau/moteur.testkit';
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error — lib .mjs des générateurs de campagne, sans types (validateurs id-only branchés dans NPC/scene/poste).
 import { NPC, NUEE_DE_RATS, poste, scene } from '../lib.mjs';

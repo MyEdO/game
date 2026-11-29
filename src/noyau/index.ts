@@ -46,6 +46,7 @@ export {
 export { libelleDeDistance } from '../engine/travel';
 export { clockLabel } from '../engine/duration';
 export { currentSeason } from '../engine/travelStages';
+export { dailyWaterLitres } from '../engine/seaWeather';
 export { isEngagedWith } from '../engine/engagement';
 export { makeRNG, type RNG } from '../engine/dice';
 export { isConditionLocked, isOutOfAction, raisonVerrouEtat, refusDeDetermination } from '../engine/conditions';
@@ -117,17 +118,22 @@ export {
 export {
   ammoFamily,
   chargeLArme,
+  contexteDeNaissanceDObjet,
   equipConflicts,
   gabaritDObjet,
   isOffHandEligible,
   isShieldTrapping,
   isWearable,
+  itemFromTrappingById,
   itemsEncumbrance,
+  loadoutCreate,
+  loadoutSetSlot,
   maxEncumbrance,
   objetsDeLInventaire,
   preparerLesObjetsDuCatalogue,
   profilDArmeDuGabarit,
   reachRankOf,
+  recomputeLoadout,
   totalEncumbrance,
   unitesDeLObjet,
   unitesDuTrapping,
