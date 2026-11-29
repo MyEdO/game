@@ -1,8 +1,6 @@
 import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { diligenceCampaign } from '../campagnes';
-import { paquetDuJeu } from '../../../src/noyau/index';
-import type { Scene, SceneEntity } from '../../../src/noyau/monde/scene';
-import { assignSeat, seatSlotsOf } from '../../../src/noyau/monde/seating';
+import { assoirALaPlace, paquetDuJeu, seatSlotsOf, type Scene, type SceneEntity } from '../../../src/noyau';
 import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
 import type { Sexe } from '../../../src/data/schemas/grammaire/valeurs';
 
@@ -63,7 +61,7 @@ function poserDepart(base: Scene): Scene {
 /**
  * Assoit les 16 convives, une place chacun. La `pos` de chaque PNJ est l'abord EFFECTIF de sa place,
  * LU sur `seatSlotsOf` (arbitré à l'échelle de la scène) — jamais une coordonnée devinée : c'est
- * l'invariant que `seatAssignmentDefects`/`validateScene` vérifient. `assignSeat` écrit l'occupation
+ * l'invariant que `seatAssignmentDefects`/`validateScene` vérifient. `assoirALaPlace` écrit l'occupation
  * et refuse toute place qui ne se tiendrait pas.
  */
 function meublerDeGens(depart: Scene): Scene {
@@ -83,7 +81,7 @@ function meublerDeGens(depart: Scene): Scene {
         appearance: { species: convive.species, sex: convive.sex, tenue: convive.tenue },
       };
       scene = { ...scene, entities: [...scene.entities, pnj] };
-      const res = assignSeat(scene, propId, slot.slotId, { kind: 'entite', entityId: convive.id }, 0);
+      const res = assoirALaPlace(scene, propId, slot.slotId, { kind: 'entite', entityId: convive.id });
       if (!res.ok) throw new Error(`La Diligence — salle pleine : ${convive.id} refusé à ${propId}/${slot.slotId} (${res.reason})`);
       scene = res.scene;
     }
