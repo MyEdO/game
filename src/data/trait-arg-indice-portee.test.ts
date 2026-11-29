@@ -13,6 +13,7 @@ import { traitInstanceSchema, refusDArgDeTrait } from './schemas/grammaire/refer
 import { marqueurDeLaForme } from './schemas/catalogue/marqueurs';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { gameOpSchema } from './schemas/grammaire/mecanique';
+import { parserSousCatalogue } from './schemas/catalogue/references';
 
 describe('Démoniaque (Indice) — la sauvegarde de chaque démon de la donnée', () => {
   it('wardSaves rend l’Indice de chaque démon de creatures.json', () => {
@@ -29,7 +30,7 @@ describe('Démoniaque (Indice) — la sauvegarde de chaque démon de la donnée'
 
 describe('instance de Trait — un Indice ou une Portée déclarés ne vivent pas en `arg`', () => {
   it('refuse `{ id: "demoniaque", arg: "8+" }` en nommant le Trait, la valeur et le champ', () => {
-    const r = traitInstanceSchema.safeParse({ id: 'demoniaque', arg: '8+' });
+    const r = parserSousCatalogue(traitInstanceSchema, { id: 'demoniaque', arg: '8+' }, catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.error?.issues.map((i) => [i.path.join('.'), i.message])).toEqual([
       ['arg', 'Trait « demoniaque » : « 8+ » est un Indice — il s\'écrit en « value » (nombre), jamais en « arg ».'],
@@ -37,7 +38,7 @@ describe('instance de Trait — un Indice ou une Portée déclarés ne vivent pa
   });
 
   it('refuse `{ id: "langue-prehensile", arg: "6 mètres" }` en nommant le champ `range`', () => {
-    const r = traitInstanceSchema.safeParse({ id: 'langue-prehensile', value: 6, arg: '6 mètres' });
+    const r = parserSousCatalogue(traitInstanceSchema, { id: 'langue-prehensile', value: 6, arg: '6 mètres' }, catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.error?.issues.map((i) => [i.path.join('.'), i.message])).toEqual([
       ['arg', 'Trait « langue-prehensile » : « 6 mètres » est une Portée — il s\'écrit en « range » (nombre), jamais en « arg ».'],
@@ -45,8 +46,8 @@ describe('instance de Trait — un Indice ou une Portée déclarés ne vivent pa
   });
 
   it('accepte la forme corrigée `value` / `range`', () => {
-    expect(traitInstanceSchema.safeParse({ id: 'demoniaque', value: 8 }).success).toBe(true);
-    expect(traitInstanceSchema.safeParse({ id: 'langue-prehensile', value: 6, range: 6 }).success).toBe(true);
+    expect(parserSousCatalogue(traitInstanceSchema, { id: 'demoniaque', value: 8 }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(traitInstanceSchema, { id: 'langue-prehensile', value: 6, range: 6 }, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('un Trait qui ne déclare ni Indice ni Portée garde son `arg`', () => {
@@ -54,7 +55,7 @@ describe('instance de Trait — un Indice ou une Portée déclarés ne vivent pa
   });
 
   it('le Trait octroyé par `grantTrait` passe par les mêmes refus', () => {
-    const r = gameOpSchema.safeParse({ op: 'grantTrait', trait: { id: 'demoniaque', arg: '8+' } });
+    const r = parserSousCatalogue(gameOpSchema, { op: 'grantTrait', trait: { id: 'demoniaque', arg: '8+' } }, catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.error?.issues.map((i) => [i.path.join('.'), i.message])).toEqual([
       ['trait.arg', 'GameOp « grantTrait » : Trait « demoniaque » : « 8+ » est un Indice — il s\'écrit en « value » (nombre), jamais en « arg ».'],

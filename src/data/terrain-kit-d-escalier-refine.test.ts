@@ -8,6 +8,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { schema } from './schemas/defs/terrains';
 import { kitSchema } from './schemas/defs/structureAppearance';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 type Entree = { id: string; built?: true; solidHeightM?: number; kitDEscalier?: string };
 
@@ -17,7 +19,7 @@ const charger = (): Entree[] => JSON.parse(readFileSync(fileURLToPath(new URL('.
 function refus(id: string, saboter: (t: Entree) => void): string[] {
   const dataset = charger();
   saboter(dataset.find((t) => t.id === id)!);
-  const r = schema.safeParse(dataset);
+  const r = parserSousCatalogue(schema, dataset, catalogueDuProcessus());
   return r.success ? [] : r.error.issues.map((i) => `@${i.path.join('.')} : ${i.message}`);
 }
 
