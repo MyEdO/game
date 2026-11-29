@@ -1307,6 +1307,7 @@ export const fr = {
   // Écran d'équipe (PartyScreen) — Phase D.
   'party.title': "Votre groupe d'aventuriers",
   'party.pretireInconnu': 'Aucun pré-tiré ne porte l’id « {id} ».',
+  'party.niveauHorsCarriere': 'La carrière « {carriere} » n’a pas de niveau {niveau}.',
   'party.back.menu': '← Menu',
   'party.back.quit': '← Quitter',
   'party.campaign.change': 'Changer',
@@ -4175,6 +4176,8 @@ export const fr = {
   'pf.horsDeLaReserve': 'Ce héros n’est pas dans la réserve de la compagnie du groupe.',
   'pf.sansCompagnie': 'Le groupe n’a pas de compagnie où mettre un héros en réserve.',
   'pf.horsDuGroupe': 'Ce héros n’est pas engagé au groupe.',
+  'pf.horsDUneReserve': 'Ce héros n’est dans aucune réserve : mettez-le d’abord en réserve.',
+  'pf.dejaDeLaCompagnie': 'Ce héros est déjà dans cette compagnie.',
   'pf.partyDuplicate': '{name} fait déjà partie du groupe.',
   'pf.seatSlotsSpent': 'Tous vos emplacements du groupe sont remplis.',
   'pf.heroOfAnotherSeat': 'Ce héros revient à un autre joueur.',
@@ -4531,6 +4534,7 @@ export const fr = {
   'ref.valant': '{base} valant {somme}',
   // Réf de source d'une entrée (`data/index.ts#sourceRefLabel`) : titre du livre, puis la page.
   'ref.sourcePage': '{livre} p. {page}',
+  'ref.libelleAvecSigle': '{label} ({sigle})',
   'slot.notCovered': "ce choix n'est pas couvert par cet emplacement",
   'slot.alreadyDesignated': 'emplacement déjà désigné',
   'slot.takenByOther': 'déjà pris par un autre emplacement de ce Niveau de Carrière',

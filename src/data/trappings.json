@@ -7857,11 +7857,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2460) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2458) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 92,
-      "note": "LDB 08 l.2460"
+      "note": "LDB 08 l.2458"
     }
   },
   {

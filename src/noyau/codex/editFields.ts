@@ -6,7 +6,7 @@
  * union (`unionDuNoeud`) et l'élément d'une liste (`elementDuNoeud`).
  */
 import { LIBELLES_ENVELOPPE, type CleEnveloppe } from '../../data/schemas/grammaire/document';
-import { derouleEnum, libellesDesCles, metaDesChamps, nomDeNoeud, valeursDe, valeursSous, type MetaChamp } from '../../data/schemas/grammaire/meta';
+import { derouleEnum, libellesDesCles, metaDesChamps, nomDeNoeud, valeursSous, type MetaChamp } from '../../data/schemas/grammaire/meta';
 import { declarationDEnfants, defDe, enfantsDe, ouverts, pasDeDonnee, valeursAdmises, type DeclarationDEnfants } from '../../data/schemas/grammaire/descente';
 import { collectionDe } from '../../data/schemas/grammaire/collection-cle';
 import {
@@ -21,14 +21,14 @@ import {
 } from '../../data/schemas/grammaire/ref';
 import { declarationProseNommee } from '../../data/schemas/grammaire/prose';
 import { declarationDeTestFixe } from '../../data/schemas/grammaire/mecanique';
-import { choixDeLaFeuilleDId, choixDeLaSpec } from '../../data';
+import { choixDeLaFeuilleDId, choixDeLaSpec } from '../../data/schemas/catalogue/choix';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import { entreeOuverte } from '../../data/schemas/catalogue/marqueurs';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { libelleDuLitteral } from '../libelles';
 import { estObjet } from '../../lib/objet.mjs';
-import { memoByRef } from '../monde/sceneMemo';
+import { memoParIdentite, memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
 import type { SourceDeLEdition } from '../edition/adresseDeProse';
 
 export type FieldKind = 'text' | 'textarea' | 'number' | 'checkbox' | 'stringList' | 'numberList' | 'source' | 'descRef' | 'recordNumber' | 'recordText' | 'object' | 'json' | 'select' | 'selectList';
@@ -142,8 +142,8 @@ function echantillonDeForme(noeud: unknown): unknown {
   }
 }
 
-/** Les échantillons des formes concrètes de la fermeture canonique (`ouverts`) du nœud, retenus par nœud (`memoByRef`). */
-const echantillonsDuNoeud = memoByRef((noeud: object): readonly unknown[] => ouverts([noeud]).filter((n) => !estTransparent(n)).map(echantillonDeForme));
+/** Les échantillons des formes concrètes de la fermeture canonique (`ouverts`), retenus par identité du nœud. */
+const echantillonsDuNoeud = memoParIdentite((noeud: object): readonly unknown[] => ouverts([noeud]).filter((n) => !estTransparent(n)).map(echantillonDeForme));
 
 /** Échantillon de la valeur qu'admet `noeud`, lu sur sa fermeture canonique (`echantillonsDuNoeud`) ; `SANS_FORME`
  *  quand ses formes concrètes ne partagent pas un même kind, ou qu'aucune n'a de contrôle typé. */
@@ -160,8 +160,8 @@ export function kindDuNoeud(key: string, noeud: unknown): FieldKind {
   return e === SANS_FORME ? 'json' : kindOf(key, e);
 }
 
-/** La seule forme de `seuleForme`, retenue par nœud (`memoByRef`) : un nœud de schéma ne change pas. */
-const seuleFormeDuNoeud = memoByRef((noeud: object): unknown => {
+/** La seule forme de `seuleForme`, retenue par identité du nœud de schéma. */
+const seuleFormeDuNoeud = memoParIdentite((noeud: object): unknown => {
   const formes = ouverts([noeud]).filter((n) => !estTransparent(n));
   return formes.length === 1 ? formes[0] : undefined;
 });
@@ -202,24 +202,26 @@ export function champsDeclares(noeud: unknown): (readonly [string, unknown])[] |
  *  littéraux membres ; sinon, de sa seule forme,
  *  les valeurs d'une énumération (`valeursSous`), d'un littéral (`libelleDuLitteral`), faux et vrai d'un
  *  booléen ; de plusieurs formes qui sont chacune un choix (une union de littéraux), la réunion, sans doublon, de leurs
- *  valeurs ; `undefined` pour tout autre nœud. Retenues par nœud (`memoByRef`). */
-export const choixDuNoeud = (noeud: unknown): readonly ValeurDuChoix[] | undefined =>
-  noeud !== null && typeof noeud === 'object' ? choixRetenus(noeud) : undefined;
+ *  valeurs ; `undefined` pour tout autre nœud. Retenues par nœud et catalogue. */
+export const choixDuNoeud = (noeud: unknown, cat: Catalogue = catalogueDuProcessus()): readonly ValeurDuChoix[] | undefined =>
+  noeud !== null && typeof noeud === 'object' ? choixRetenus(noeud, [cat], () => lireChoix(noeud, cat)) : undefined;
 
-const choixRetenus = memoByRef((noeud: object): readonly ValeurDuChoix[] | undefined => {
+const choixRetenus = memoParIdentiteEtDeps<object, readonly ValeurDuChoix[] | undefined>();
+
+function lireChoix(noeud: object, cat: Catalogue): readonly ValeurDuChoix[] | undefined {
   const formes = ouverts([noeud]);
-  const feuilles = formes.map(declarationDeFeuilleDId).filter((d) => d !== undefined && !d.portee);
-  const specs = formes.map(declarationDeFeuilleDeSpec).filter((d) => d !== undefined && !entreeOuverte(d.type, d.id, catalogueDuProcessus()));
+  const feuilles = formes.map(declarationDeFeuilleDId).filter((d): d is NonNullable<typeof d> => d !== undefined && !d.portee);
+  const specs = formes.map(declarationDeFeuilleDeSpec).filter((d): d is NonNullable<typeof d> => d !== undefined && !entreeOuverte(d.type, d.id, cat));
   if (feuilles.length || specs.length) {
     const vus = new Set<unknown>();
-    const membres = formes.filter((n) => !estTransparent(n) && ['enum', 'literal'].includes(defDe(n)?.type ?? '')).flatMap((n) => choixDuNoeud(n) ?? []);
-    const entrees = [...feuilles.flatMap((f) => choixDeLaFeuilleDId(f!)), ...specs.flatMap((f) => choixDeLaSpec(f!))];
+    const membres = formes.filter((n) => !estTransparent(n) && ['enum', 'literal'].includes(defDe(n)?.type ?? '')).flatMap((n) => choixDuNoeud(n, cat) ?? []);
+    const entrees = [...feuilles.flatMap((f) => choixDeLaFeuilleDId(f, cat)), ...specs.flatMap((f) => choixDeLaSpec(f, cat))];
     return [...entrees.map((e): ValeurDuChoix => ({ valeur: e.id, libelle: e.label })), ...membres]
       .filter((o) => !vus.has(o.valeur) && !!vus.add(o.valeur));
   }
   const n = seuleForme(noeud);
   if (n === undefined) {
-    const branches = formes.filter((f) => !estTransparent(f)).map(choixDuNoeud);
+    const branches = formes.filter((f) => !estTransparent(f)).map((f) => choixDuNoeud(f, cat));
     if (branches.length < 2 || branches.some((b) => b === undefined)) return undefined;
     const vus = new Set<unknown>();
     return (branches as ValeurDuChoix[][]).flat().filter((o) => !vus.has(o.valeur) && !!vus.add(o.valeur));
@@ -228,7 +230,7 @@ const choixRetenus = memoByRef((noeud: object): readonly ValeurDuChoix[] | undef
   const nommees = (valeurs: readonly (string | number | boolean)[], libelle: (v: string | number | boolean) => string): ValeurDuChoix[] => valeurs.map((valeur) => ({ valeur, libelle: libelle(valeur) }));
   switch (def?.type) {
     case 'enum': {
-      const noms = valeursSous(n, catalogueDuProcessus());
+      const noms = valeursSous(n, cat);
       return nommees(Object.values(def.entries ?? {}) as string[], (v) => noms?.[v as string] ?? (v as string));
     }
     case 'literal': {
@@ -239,7 +241,7 @@ const choixRetenus = memoByRef((noeud: object): readonly ValeurDuChoix[] | undef
     case 'boolean': return nommees([false, true], (v) => libelleDuLitteral(v)!);
     default: return undefined;
   }
-});
+}
 
 /** Le nœud ÉLÉMENT de rang `rang` du nœud quand sa seule forme est une liste (`[]`, le même à tout rang) ou un tuple
  *  (`[rang]`, `undefined` au-delà de son arité, `ariteDuNoeud`) ; `undefined` sinon. */
@@ -278,9 +280,9 @@ export function recordDuNoeud(noeud: unknown): { cle: unknown; valeur: unknown }
  *  admise que son contexte y pose (`FieldDesc.contexte`), sinon par valeur de sa clé (`choixDuNoeud`), puis par clé que
  *  la donnée porte hors d'elles ; chacune nommée par le libellé de sa clé, vidable, puisqu'elle se retire de son record,
  *  sauf là où son contexte l'exige (`ContexteDuChamp.exige`), au contexte du record. */
-export function champsDuRecord(record: FieldDesc, donnee: Record<string, unknown>, ici: readonly (string | number)[]): FieldDesc[] {
+export function champsDuRecord(record: FieldDesc, donnee: Record<string, unknown>, ici: readonly (string | number)[], cat: Catalogue = catalogueDuProcessus()): FieldDesc[] {
   const { cle, valeur } = recordDuNoeud(record.noeud)!;
-  const offertes = record.contexte?.choix(ici)?.filter((c) => c.refus === null) ?? choixDuNoeud(cle) ?? [];
+  const offertes = record.contexte?.choix(ici)?.filter((c) => c.refus === null) ?? choixDuNoeud(cle, cat) ?? [];
   const cles = [...offertes.map((o) => ({ cle: String(o.valeur), libelle: o.libelle })), ...Object.keys(donnee).filter((k) => !offertes.some((o) => o.valeur === k)).map((k) => ({ cle: k, libelle: k }))];
   const kind = kindDuNoeud('', valeur);
   const bornes = kind === 'number' ? bornesDuNoeud(valeur) : undefined;
@@ -290,9 +292,9 @@ export function champsDuRecord(record: FieldDesc, donnee: Record<string, unknown
 /** Le champ `f` est-il un record (`recordDuNoeud`) dont les clés sont posées au chemin `ici` : par son contexte
  *  (`FieldDesc.contexte`), sinon par les valeurs de son nœud de clé (`choixDuNoeud`) ? Un record à clé ouverte que rien
  *  ne pose ne l'est pas. */
-export function clesPosees(f: FieldDesc, ici: readonly (string | number)[]): boolean {
+export function clesPosees(f: FieldDesc, ici: readonly (string | number)[], cat: Catalogue = catalogueDuProcessus()): boolean {
   const record = recordDuNoeud(f.noeud);
-  return record !== undefined && (f.contexte?.choix(ici) ?? choixDuNoeud(record.cle)) !== undefined;
+  return record !== undefined && (f.contexte?.choix(ici) ?? choixDuNoeud(record.cle, cat)) !== undefined;
 }
 
 /** Une variante d'une union : la valeur de son discriminant (vide : la variante d'une union à présence qui ne le porte
@@ -350,8 +352,8 @@ function noeudDUnion(noeud: unknown): unknown {
 
 /** Le libellé de la branche `option`, de valeur `cle` au discriminant `discriminant` : celui de son nœud (`nommerNoeud`),
  *  sinon celui de cette valeur dans l'énumération nommée qui porte son discriminant. */
-function libelleDeLaBranche(option: unknown, discriminant: string, cle: string): string | undefined {
-  return nomDeNoeud(option)?.label ?? ouverts(pasDeDonnee(ouverts([option]), discriminant)).map((n) => valeursDe(n)?.[cle]).find((l) => l !== undefined);
+function libelleDeLaBranche(option: unknown, discriminant: string, cle: string, cat: Catalogue): string | undefined {
+  return nomDeNoeud(option)?.label ?? ouverts(pasDeDonnee(ouverts([option]), discriminant)).map((n) => valeursSous(n, cat)?.[cle]).find((l) => l !== undefined);
 }
 
 /** Les charges d'un répartiteur, dans leur ordre déclaré à travers les groupes transparents. */
@@ -381,12 +383,13 @@ function variantesDOperations(
  *  par son payload ; d'une union discriminée, chaque branche, de
  *  l'unique valeur de son discriminant (`libelleDeLaBranche`) ; d'une union à présence, de même, la branche qui ne porte
  *  pas son discriminant de clé vide, nommée par son nœud ; d'une union sans discriminant, chaque branche
- *  (`variantesSansDiscriminant`). `undefined` hors d'une union, ou si une variante est sans nom. Retenue par nœud
- *  (`memoByRef`). */
-export const unionDuNoeud = (noeud: unknown): UnionDuNoeud | undefined =>
-  noeud !== null && typeof noeud === 'object' ? unionRetenue(noeud) : undefined;
+ *  (`variantesSansDiscriminant`). `undefined` hors d'une union, ou si une variante est sans nom. Retenue par nœud et catalogue. */
+export const unionDuNoeud = (noeud: unknown, cat: Catalogue = catalogueDuProcessus()): UnionDuNoeud | undefined =>
+  noeud !== null && typeof noeud === 'object' ? unionRetenue(noeud, [cat], () => lireUnion(noeud, cat)) : undefined;
 
-const unionRetenue = memoByRef((noeud: object): UnionDuNoeud | undefined => {
+const unionRetenue = memoParIdentiteEtDeps<object, UnionDuNoeud | undefined>();
+
+function lireUnion(noeud: object, cat: Catalogue): UnionDuNoeud | undefined {
   const n = noeudDUnion(noeud);
   if (n === undefined) return undefined;
   const declaration = declarationDEnfants(n);
@@ -402,11 +405,11 @@ const unionRetenue = memoByRef((noeud: object): UnionDuNoeud | undefined => {
     const lues = valeursAdmises(b)[discriminant];
     const admises = [...(lues ?? [])];
     const cle = presence !== undefined && lues === undefined ? '' : admises.length === 1 && typeof admises[0] === 'string' ? admises[0] : undefined;
-    return { cle, libelle: cle === undefined ? undefined : libelleDeLaBranche(b, discriminant, cle), noeud: b };
+    return { cle, libelle: cle === undefined ? undefined : libelleDeLaBranche(b, discriminant, cle, cat), noeud: b };
   });
   const nommees = variantes.filter((v): v is VarianteDuNoeud => v.cle !== undefined && v.libelle !== undefined);
   return nommees.length === variantes.length ? { noeud: n, discriminant, variantes: nommees } : undefined;
-});
+}
 
 /** La variante de l'union `u` où se lit la valeur `valeur` : celle de son discriminant (absent : la variante de clé
  *  vide), que sa co-descente ouvre (`ouverts`) ; d'une union sans discriminant, la première, dans l'ordre du parse,
@@ -433,10 +436,10 @@ function formeDeLaValeur(noeud: unknown, valeur: unknown): unknown {
 /** Où s'écrivent les champs de la valeur `valeur` du nœud : à travers ses unions, le nœud de leur variante courante
  *  (`varianteCourante`), et les discriminants que tiennent leurs choix ; puis, d'une union sans variantes nommées, la
  *  branche que dessine la valeur (`formeDeLaValeur`) ; `undefined` quand une union n'a pas de variante courante. */
-export function formeAuPoint(noeud: unknown, valeur: unknown): { noeud: unknown; tenus: string[] } | undefined {
+export function formeAuPoint(noeud: unknown, valeur: unknown, cat: Catalogue = catalogueDuProcessus()): { noeud: unknown; tenus: string[] } | undefined {
   const tenus: string[] = [];
   let n = noeud;
-  for (let u = unionDuNoeud(n); u; u = unionDuNoeud(n)) {
+  for (let u = unionDuNoeud(n, cat); u; u = unionDuNoeud(n, cat)) {
     const v = varianteCourante(u, valeur);
     if (v === undefined) return undefined;
     if (u.discriminant !== '') tenus.push(u.discriminant);
@@ -467,9 +470,9 @@ function cleTenue(liste: unknown, element: unknown): readonly [string, unknown] 
 /** La clé d'identité que tient la liste `liste` à son élément `element` (`identiteTenue`) est-elle figée par le code :
  *  ses valeurs sont un choix fermé de son nœud (`choixDuNoeud`), un littéral ou un enum que le moteur déclare, jamais
  *  une donnée d'auteur ? */
-export function identiteFigee(liste: unknown, element?: unknown): boolean {
+export function identiteFigee(liste: unknown, element: unknown = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   const cle = cleTenue(liste, element);
-  return cle !== undefined && choixDuNoeud(cle[1]) !== undefined;
+  return cle !== undefined && choixDuNoeud(cle[1], cat) !== undefined;
 }
 
 /** La fermeture `ouverts` du nœud offre-t-elle une forme OBJET à clés déclarées qui porte toutes les
@@ -624,8 +627,10 @@ export function inferFields(entries: Record<string, unknown>[], regime: RegimeDe
 /** Les champs qu'offre le formulaire de la valeur objet `donnee` du nœud `noeud` (`inferFields` au régime `profondeur`),
  *  sans les clés `tenus` : les discriminants que tient le choix d'une variante (`formeAuPoint`), l'identité que tient sa
  *  liste (`identiteTenue`). */
-export function champsOfferts(noeud: unknown, donnee: Record<string, unknown>, tenus: readonly string[] = []): FieldDesc[] {
-  return inferFields([donnee], { noeud, niveau: 'profondeur' }).filter((f) => !tenus.includes(f.key)).map((f) => ({ ...f, noeud: noeudDuChampAuPoint(noeud, donnee, f.key, f.noeud) }));
+export function champsOfferts(noeud: unknown, donnee: Record<string, unknown>, tenus: readonly string[] = [], cat: Catalogue = catalogueDuProcessus()): FieldDesc[] {
+  return inferFields([donnee], { noeud, niveau: 'profondeur' }, cat)
+    .filter((f) => !tenus.includes(f.key))
+    .map((f) => ({ ...f, noeud: noeudDuChampAuPoint(noeud, donnee, f.key, f.noeud, cat) }));
 }
 
 /** Les feuilles `specDe`, retenues par entrée : le nœud d'un champ est stable d'un appel à l'autre. */
