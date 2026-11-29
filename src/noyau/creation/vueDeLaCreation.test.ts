@@ -10,35 +10,57 @@ import {
   rollDraftDetails,
   carrieresOffertes,
   draftSpecies,
+  draftWealth,
+  dotationsDuNiveauSuivantOffertes,
+  especesOffertes,
+  languesDEspece,
   newDraft,
+  pettySpellQuota,
   rollDraftCareer,
   rollDraftChars,
+  rollDraftSpecies,
+  rollDraftTalents,
   rollDraftWealth,
+  speciesSkillRefs,
+  speciesTalentFixedEntries,
+  speciesTalentRandomDrawn,
   withCareer,
+  withCareerTalent,
   withCoastalSwap,
   withSpecies,
   type CreatorDraft,
 } from './brouillon';
 import { apresLeGeste, brouillonDeLaPartie, pagesDeCreation, rubriquesDeLaPage, type RubriqueDeCreation } from './vueDeLaCreation';
 import {
+  advancementLabel,
+  careerLabelFor,
   carrieresAleatoires,
+  dataLabel,
   especesAleatoires,
   eyes,
   fabricationAtouts,
   findQualityById,
+  findSpellById,
+  findTrappingById,
+  libelleDeCouleur,
   names,
   offreDuJet,
+  refLabel,
   species,
+  tableDeCarrieres,
   talentsAleatoires,
+  trappingRefLabel,
   varianteDe,
 } from '../../data';
+import { procedureDe } from './procedure';
 import { avecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../../data/dotations.fixture';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { setDataset, type DatasetKey } from '../../data/overrides';
+import { resetRule, setRule } from '../../engine/policy';
 import { enregistrerEntree } from '../../data/atelierDuCodex';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { codexLookupById } from '../codex/registry';
-import { rollCareer } from '../../engine/creation';
+import { randomSpeciesTable, rollCareer, XP_CAREER_TOP3, XP_CHARS_KEPT, XP_CHARS_REASSIGNED, XP_SPECIES_ACCEPTED } from '../../engine/creation';
 import { deFixe, deMin } from '../../engine/dice.testkit';
 
 const rubrique = (r: RubriqueDeCreation[], id: string): RubriqueDeCreation => {
@@ -47,6 +69,21 @@ const rubrique = (r: RubriqueDeCreation[], id: string): RubriqueDeCreation => {
   return x;
 };
 const options = (r: RubriqueDeCreation) => (r.genre === 'choix' ? r.options : []);
+type Genre<G extends RubriqueDeCreation['genre']> = Extract<RubriqueDeCreation, { genre: G }>;
+/** La rubrique d'id `id`, du genre `genre`. */
+const du = <G extends RubriqueDeCreation['genre']>(r: RubriqueDeCreation[], id: string, genre: G): Genre<G> => {
+  const x = rubrique(r, id);
+  if (x.genre !== genre) throw new Error(`${id} : ${x.genre}, pas ${genre}`);
+  return x as Genre<G>;
+};
+/** Le nom d'une option, `null` quand elle n'en porte pas. */
+const nomDe = (o: ReturnType<typeof options>[number]): string | null => (o.genre === 'nom' ? o.nom : null);
+/** Les Atouts d'une option, `null` quand elle n'en porte pas. */
+const atoutsDe = (o: ReturnType<typeof options>[number]) => (o.genre === 'atouts' ? o.atouts : null);
+/** Le nombre d'une option, `null` quand elle n'en porte pas. */
+const nombreDe = (o: ReturnType<typeof options>[number]): number | null => (o.genre === 'nombre' ? o.n : null);
+/** La donnée de la valeur d'id `id`. */
+const donnee = (r: RubriqueDeCreation[], id: string) => du(r, id, 'valeur').donnee;
 
 describe('la création en pages', () => {
   it('un brouillon neuf par rang, le même pour la même partie', () => {
@@ -58,27 +95,27 @@ describe('la création en pages', () => {
     const d = withCareer(withSpecies(brouillonDeLaPartie(7, 0), 'humains-reiklander'), 'soldat');
     for (const p of pagesDeCreation(d)) expect(rubriquesDeLaPage(d, p).filter((r) => r.genre === 'jet'), p).toEqual([]);
     const tirage = rubrique(rubriquesDeLaPage(d, 'chars'), 'tirage');
-    expect(rubriquesDeLaPage(d, 'chars').filter((r) => r.id.startsWith('carac/')).map((r) => r.genre === 'valeur' && r.valeur), 'les Caractéristiques se taisent avant les dés').toEqual(Array(10).fill(null));
+    expect(rubriquesDeLaPage(d, 'chars').filter((r) => r.id.startsWith('carac/')).map((r) => r.genre === 'valeur' && r.donnee.genre === 'carac' && r.donnee.valeur), 'les Caractéristiques se taisent avant les dés').toEqual(Array(10).fill(null));
     const tiree = apresLeGeste(d, (tirage as Extract<RubriqueDeCreation, { genre: 'geste' }>).geste);
-    expect(rubriquesDeLaPage(tiree, 'chars').filter((r) => r.id.startsWith('carac/')).every((r) => r.genre === 'valeur' && /^\d+$/.test(r.valeur!)), 'puis se disent').toBe(true);
+    expect(rubriquesDeLaPage(tiree, 'chars').filter((r) => r.id.startsWith('carac/')).every((r) => r.genre === 'valeur' && r.donnee.genre === 'carac' && Number.isInteger(r.donnee.valeur)), 'puis se disent').toBe(true);
   });
 
   it('chaque option se choisit par son geste ; au-delà du quota, plus rien à répartir', () => {
     const d = brouillonDeLaPartie(7, 0);
-    const halflings = options(rubrique(rubriquesDeLaPage(d, 'species'), 'famille')).find((o) => o.libelle === 'Halflings')!;
-    expect(options(rubrique(rubriquesDeLaPage(apresLeGeste(d, halflings.geste), 'species'), 'famille')).filter((o) => o.choisie).map((o) => o.libelle)).toEqual(['Halflings']);
+    const halflings = options(rubrique(rubriquesDeLaPage(d, 'species'), 'famille')).find((o) => nomDe(o) === 'Halflings')!;
+    expect(options(rubrique(rubriquesDeLaPage(apresLeGeste(d, halflings.geste), 'species'), 'famille')).filter((o) => o.choisie).map(nomDe)).toEqual(['Halflings']);
 
     let c = withCareer(withSpecies(d, 'humains-reiklander'), 'soldat');
     c = apresLeGeste(c, (rubrique(rubriquesDeLaPage(c, 'chars'), 'tirage') as Extract<RubriqueDeCreation, { genre: 'geste' }>).geste);
     const [premiere, seconde] = rubriquesDeLaPage(c, 'chars').filter((r) => r.id.startsWith('augmentation/'));
-    c = apresLeGeste(c, options(premiere).find((o) => o.libelle === '5')!.geste);
-    expect(options(rubrique(rubriquesDeLaPage(c, 'chars'), seconde.id)).map((o) => [o.libelle, o.refus !== null])).toEqual([['0', false], ['1', true], ['2', true], ['3', true], ['4', true], ['5', true]]);
+    c = apresLeGeste(c, options(premiere).find((o) => nombreDe(o) === 5)!.geste);
+    expect(options(rubrique(rubriquesDeLaPage(c, 'chars'), seconde.id)).map((o) => [nombreDe(o), o.refus !== null])).toEqual([[0, false], [1, true], [2, true], [3, true], [4, true], [5, true]]);
   });
 
   it.each([
-    ['hauts-elfes', 'haut-elfe', 'Citrine et Turquoise'],
-    ['elfes-sylvains', 'elfe-sylvain', 'Châtain clair et Châtaigne'],
-  ] as const)('affiche et restitue les deux couleurs de %s sans déplacer les autres jets', (espece, colonne, libelle) => {
+    ['hauts-elfes', 'haut-elfe', ['Citrine', 'Turquoise']],
+    ['elfes-sylvains', 'elfe-sylvain', ['Châtain clair', 'Châtaigne']],
+  ] as const)('affiche et restitue les deux couleurs de %s sans déplacer les autres jets', (espece, colonne, noms) => {
     const initial = withCareer(withSpecies(newDraft(7), espece), 'soldat');
     const physique = rubrique(rubriquesDeLaPage(initial, 'details'), 'physique');
     if (physique.genre !== 'geste') throw new Error('Le physique doit s’offrir aux dés');
@@ -88,7 +125,7 @@ describe('la création en pages', () => {
     expect(heros.details?.eyes).toEqual(attendu);
     const rouvert = draftFromHero(heros, 7);
     expect(rouvert.eyes).toEqual(attendu);
-    expect(rubrique(rubriquesDeLaPage(rouvert, 'details'), 'yeux')).toMatchObject({ valeur: libelle });
+    expect(donnee(rubriquesDeLaPage(rouvert, 'details'), 'yeux')).toEqual({ genre: 'yeux', couleurs: attendu.map((ref, i) => ({ ref, nom: noms[i] })) });
 
     const autresTirages = (d: CreatorDraft) => ({
       carriere: rollDraftCareer(d).careerRolls,
@@ -112,7 +149,7 @@ describe('la création en pages', () => {
     expect(premier.eyes).toEqual([{ id: 'au-choix', colonne: 'haut-elfe' }]);
     expect(rubrique(page(premier), 'physique')).toMatchObject({ genre: 'geste' });
     const deux = prendre(premier, 'choixSecondeCouleur', 1, 'bleu');
-    expect(rubrique(page(deux), 'yeux')).toMatchObject({ valeur: 'Jais et Saphir' });
+    expect(donnee(page(deux), 'yeux')).toEqual({ genre: 'yeux', couleurs: [{ ref: { id: 'au-choix', colonne: 'haut-elfe' }, nom: 'Jais' }, { ref: { id: 'bleu', colonne: 'haut-elfe' }, nom: 'Saphir' }] });
     const modifie = prendre(deux, 'choixYeux', 0, 'bleu');
     expect(buildHero(modifie, idsDeTest, 'heros-choisi').details?.eyes).toEqual([
       { id: 'bleu', colonne: 'haut-elfe' }, { id: 'bleu', colonne: 'haut-elfe' },
@@ -120,9 +157,9 @@ describe('la création en pages', () => {
     expect(prendre(modifie, 'choixSecondeCouleur', 1, null).eyes).toEqual([{ id: 'bleu', colonne: 'haut-elfe' }]);
 
     const passeHumain = withSpecies(deux, 'humains-reiklander');
-    expect(rubrique(page(passeHumain), 'yeux')).toMatchObject({ valeur: 'Jais et Saphir' });
+    expect(donnee(page(passeHumain), 'yeux')).toEqual(donnee(page(deux), 'yeux'));
     expect(page(passeHumain).some((r) => r.id === 'choixSecondeCouleur')).toBe(false);
-    expect(options(rubrique(page(passeHumain), 'choixYeux')).map((o) => o.libelle)).not.toContain('Au choix');
+    expect(options(rubrique(page(passeHumain), 'choixYeux')).map(nomDe)).not.toContain('Au choix');
     expect(prendre(passeHumain, 'choixYeux', 0, 'vert').eyes).toEqual([{ id: 'vert', colonne: 'humain' }]);
   });
 });
@@ -138,13 +175,13 @@ describe('les deux noms offerts aux ogres (ADE II 02 l.325-382)', () => {
   };
 
   it('propose un nom traditionnel et un nom humain à l’Ogre', () => {
-    expect(rubrique(page(ogre), 'nom')).toMatchObject({ libelle: 'Nom ogre aux dés' });
-    expect(rubrique(page(ogre), 'nom-humain')).toMatchObject({ libelle: 'Nom humain aux dés' });
-    expect(rubrique(page(reiklander), 'nom')).toMatchObject({ libelle: 'Nom aux dés' });
+    expect(du(page(ogre), 'nom', 'geste').donnees).toEqual({ genre: 'nom', ogre: true });
+    expect(du(page(ogre), 'nom-humain', 'geste')).toMatchObject({ geste: { geste: 'tirerUnNom', args: [expect.any(Number), 'humain'] }, donnees: null });
+    expect(du(page(reiklander), 'nom', 'geste').donnees).toEqual({ genre: 'nom', ogre: false });
     expect(page(reiklander).map((r) => r.id).filter((id) => id.startsWith('nom'))).toEqual(['nom']);
     const traditionnel = tirer(ogre, 'nom');
     expect(traditionnel.label).toBe('Marenn');
-    expect(rubrique(page(traditionnel), 'nomTire')).toMatchObject({ valeur: 'Marenn' });
+    expect(donnee(page(traditionnel), 'nomTire')).toEqual({ genre: 'nom', nom: 'Marenn' });
     expect(tirer(ogre, 'nom-humain').label).toBe(tirer(reiklander, 'nom').label);
   });
 
@@ -226,7 +263,7 @@ it('une couleur renommée au Codex suit le même héros rouvert dans la créatio
   const yeux = () => rubrique(rubriquesDeLaPage(rouvert, 'details'), 'yeux');
   expect(heros.details?.eyes).toEqual([{ id: 'gris', colonne: 'humain' }]);
   expect(rouvert.eyes).toEqual(heros.details?.eyes);
-  expect(yeux()).toMatchObject({ genre: 'valeur', valeur: 'Gris' });
+  expect(yeux()).toMatchObject({ genre: 'valeur', donnee: { genre: 'yeux', couleurs: [{ ref: { id: 'gris', colonne: 'humain' }, nom: 'Gris' }] } });
 
   const index = eyes.findIndex((r) => r.id === 'gris');
   const rangee = eyes[index];
@@ -234,7 +271,7 @@ it('une couleur renommée au Codex suit le même héros rouvert dans la créatio
   if (!transaction.ok) throw new Error(transaction.erreurs.join(', '));
   try {
     expect(transaction.texte).toContain('Gris perle');
-    expect(yeux()).toMatchObject({ genre: 'valeur', valeur: 'Gris perle' });
+    expect(yeux()).toMatchObject({ genre: 'valeur', donnee: { genre: 'yeux', couleurs: [{ ref: { id: 'gris', colonne: 'humain' }, nom: 'Gris perle' }] } });
     expect(heros.details?.eyes).toEqual([{ id: 'gris', colonne: 'humain' }]);
   } finally {
     transaction.reprendre();
@@ -248,9 +285,9 @@ describe('la race puis la lignée : les espèces se groupent par race (`refChar`
     setDataset('species', renommee);
     try {
       const page = rubriquesDeLaPage(withSpecies(newDraft(1), 'nains'), 'species');
-      const races = options(rubrique(page, 'famille')).map((o) => o.libelle);
-      expect(races.filter((l) => l.startsWith('Nains'))).toEqual(['Nains']);
-      expect(options(rubrique(page, 'lignee')).map((o) => o.libelle)).toEqual(renommee.filter((s) => s.refChar === 'nain').map((s) => s.variant ?? s.label));
+      const races = options(rubrique(page, 'famille')).map(nomDe);
+      expect(races.filter((l) => l?.startsWith('Nains'))).toEqual(['Nains']);
+      expect(options(rubrique(page, 'lignee')).map(nomDe)).toEqual(renommee.filter((s) => s.refChar === 'nain').map((s) => s.variant ?? s.label));
     } finally {
       setDataset('species', origine);
     }
@@ -309,14 +346,13 @@ describe('le second lancer : un geste offert au jet dont la carrière a une vari
 
   it('offert sur un jet à variante, il tire le second d100, que le tirage dit, puis ne s’offre plus', () => {
     const soldat = premierJetOu((d) => d.careerRolls[0].id === 'soldat');
-    const offert = rubrique(rubriquesDeLaPage(soldat, 'career'), 'variante/0');
-    expect(offert.genre === 'geste' && offert.libelle).toBe('Second lancer : Soldat');
-    const engage = apresLeGeste(soldat, (offert as Extract<RubriqueDeCreation, { genre: 'geste' }>).geste);
+    const offert = du(rubriquesDeLaPage(soldat, 'career'), 'variante/0', 'geste');
+    expect(offert.donnees).toEqual({ genre: 'variante', carriere: { id: 'soldat', nom: 'Soldat' } });
+    const engage = apresLeGeste(soldat, offert.geste);
     const [jet] = engage.careerRolls;
     const page = rubriquesDeLaPage(engage, 'career');
     expect(page.filter((r) => r.id.startsWith('variante/')), 'fait, le second lancer ne s’offre plus').toEqual([]);
-    const tirage = rubrique(page, 'tirage');
-    expect(tirage.genre === 'jet' && tirage.resultat, 'le tirage dit les deux d100').toBe(`${jet.roll} → ${jet.second!.roll}`);
+    expect(du(page, 'tirage', 'jet').jet, 'le tirage dit les deux d100').toEqual({ tirage: 'carriere', de: { n: 1, sides: 100 }, jets: [{ jet: jet.roll, second: jet.second!.roll }] });
   });
 
   it('absent sur un jet dont la carrière n’a pas de variante', () => {
@@ -326,28 +362,34 @@ describe('le second lancer : un geste offert au jet dont la carrière a une vari
 });
 
 describe('les tirages disent le dé de leur table, jamais un littéral (#3578)', () => {
-  const libelle = (d: CreatorDraft, page: Parameters<typeof rubriquesDeLaPage>[1]) => rubrique(rubriquesDeLaPage(d, page), 'tirage').libelle;
+  /** Ce que la rubrique `tirage` de la page publie : le geste et ce qu'il tire, ou le jet tombé et son dé. */
+  const tirage = (d: CreatorDraft, page: Parameters<typeof rubriquesDeLaPage>[1]) => {
+    const r = rubrique(rubriquesDeLaPage(d, page), 'tirage');
+    return r.genre === 'geste' ? r.donnees : r.genre === 'jet' && 'de' in r.jet ? r.jet.de : null;
+  };
   const sousLeDeDe = <K extends DatasetKey>(cle: K, documents: Parameters<typeof setDataset<K>>[1], corps: () => void) => {
     const imprimes = [...documents];
     setDataset(cle, imprimes.map((x) => (typeof x === 'object' && 'die' in x ? { ...x, die: { n: 1, sides: 10 } } : x)));
     try { corps(); } finally { setDataset(cle, imprimes); }
   };
   const humain = () => withSpecies(newDraft(1), 'humains-reiklander');
+  const d100 = { n: 1, sides: 100 };
+  const d10 = { n: 1, sides: 10 };
 
   it('sans surcharge, le dé imprimé', () => {
-    expect(libelle(newDraft(1), 'species')).toBe('Race au 1d100 (+20 PX)');
-    expect(libelle(humain(), 'career')).toBe('Carrière au 1d100 (+50 PX)');
-    expect(libelle(rollDraftCareer(humain()), 'career')).toBe('Carrière au 1d100');
-    expect(libelle(humain(), 'skills.talents')).toBe('Tirer 3 Talents au 1d100');
+    expect(tirage(newDraft(1), 'species')).toEqual({ genre: 'tirage', de: d100, gain: { px: 20 } });
+    expect(tirage(humain(), 'career')).toEqual({ genre: 'tirage', de: d100, gain: { px: 50 } });
+    expect(tirage(rollDraftCareer(humain()), 'career')).toEqual(d100);
+    expect(tirage(humain(), 'skills.talents')).toEqual({ genre: 'talents', n: 3, des: [d100] });
   });
 
   it('sous un dé posé au Codex, le dé de la table tirée', () => {
-    sousLeDeDe('especesAleatoires', especesAleatoires, () => expect(libelle(newDraft(1), 'species')).toBe('Race au 1d10 (+20 PX)'));
+    sousLeDeDe('especesAleatoires', especesAleatoires, () => expect(tirage(newDraft(1), 'species')).toEqual({ genre: 'tirage', de: d10, gain: { px: 20 } }));
     sousLeDeDe('carrieresAleatoires', carrieresAleatoires, () => {
-      expect(libelle(humain(), 'career')).toBe('Carrière au 1d10 (+50 PX)');
-      expect(libelle(rollDraftCareer(humain()), 'career')).toBe('Carrière au 1d10');
+      expect(tirage(humain(), 'career')).toEqual({ genre: 'tirage', de: d10, gain: { px: 50 } });
+      expect(tirage(rollDraftCareer(humain()), 'career')).toEqual(d10);
     });
-    sousLeDeDe('talentsAleatoires', talentsAleatoires, () => expect(libelle(humain(), 'skills.talents')).toBe('Tirer 3 Talents au 1d10'));
+    sousLeDeDe('talentsAleatoires', talentsAleatoires, () => expect(tirage(humain(), 'skills.talents')).toEqual({ genre: 'talents', n: 3, des: [d10] }));
   });
 });
 
@@ -359,13 +401,180 @@ describe('les possessions : l’Atout au choix d’une arme au choix suit son ar
       const page = rubriquesDeLaPage(d, 'trappings');
       const ids = page.map((r) => r.id);
       expect(ids.indexOf(dot([7, 0])), 'l’Atout suit l’arme').toBe(ids.indexOf(dot([7])) + 1);
-      expect(options(rubrique(page, dot([7]))).length).toBeGreaterThan(0);
+      const armes = options(rubrique(page, dot([7])));
+      expect(armes.length).toBeGreaterThan(0);
+      expect(armes.map(nomDe), 'chaque arme se dit par son nom').toEqual(armes.map((o) => (o.geste.geste === 'dotation' ? dataLabel(findTrappingById(String(o.geste.args[1]))!.label) : null)));
       const atout = rubrique(page, dot([7, 0]));
-      expect(options(atout).map((o) => o.libelle)).toEqual(fabricationAtouts().map((id) => findQualityById(id)!.label));
-      const solide = options(atout).find((o) => o.libelle === findQualityById('solide')!.label)!;
+      expect(options(atout).map(atoutsDe)).toEqual(fabricationAtouts().map((id) => [{ id, nom: dataLabel(findQualityById(id)!.label) }]));
+      const solide = options(atout).find((o) => atoutsDe(o)?.[0].id === 'solide')!;
       const pose = apresLeGeste(d, solide.geste);
       expect(pose.trappingChoices?.[dot([7, 0])]).toBe('solide');
-      expect(options(rubrique(rubriquesDeLaPage(pose, 'trappings'), dot([7, 0]))).filter((o) => o.choisie).map((o) => o.libelle)).toEqual([solide.libelle]);
+      expect(options(rubrique(rubriquesDeLaPage(pose, 'trappings'), dot([7, 0]))).filter((o) => o.choisie).map(atoutsDe)).toEqual([atoutsDe(solide)]);
     });
+  });
+});
+
+describe('chaque rubrique se publie en données, que l’hôte compose (#4574)', () => {
+  const soldat = (graine = 7) => withCareer(withSpecies(newDraft(graine), 'humains-reiklander'), 'soldat');
+  /** Le dé de la Table de carrières aléatoires du brouillon `d`. */
+  const deDeCarriere = (d: CreatorDraft) => tableDeCarrieres(draftSpecies(d)!.refCareer, d.coastalSwap).die;
+
+  it('le tirage de l’espèce : le dé et ses PX, puis le jet, les espèces qu’il désigne et le gain', () => {
+    const d = newDraft(1);
+    const de = randomSpeciesTable(especesOffertes(d)).die;
+    expect(du(rubriquesDeLaPage(d, 'species'), 'tirage', 'geste')).toMatchObject({ geste: { geste: 'tirerLEspece' }, donnees: { genre: 'tirage', de, gain: { px: XP_SPECIES_ACCEPTED } } });
+    const tire = rollDraftSpecies(d);
+    const page = rubriquesDeLaPage(tire, 'species');
+    expect(du(page, 'tirage', 'jet').jet).toEqual({
+      tirage: 'espece', de, jet: tire.speciesRoll!.roll,
+      especes: tire.speciesRoll!.ids.map((id) => ({ id, nom: dataLabel(species.find((s) => s.id === id)!.label) })),
+    });
+    expect(donnee(page, 'px')).toEqual({ genre: 'gain', part: 'px', n: XP_SPECIES_ACCEPTED });
+    expect(donnee(page, 'espece')).toEqual({ genre: 'entite', id: tire.speciesId, nom: dataLabel(draftSpecies(tire)!.label) });
+  });
+
+  it('les jets de carrière : deux de plus pour leurs PX, puis la relance sans gain', () => {
+    const un = rollDraftCareer(withSpecies(newDraft(1), 'humains-reiklander'));
+    const relance = (d: CreatorDraft) => du(rubriquesDeLaPage(d, 'career'), 'relance', 'geste').donnees;
+    expect(relance(un)).toEqual({ genre: 'relance', de: deDeCarriere(un), gain: { px: XP_CAREER_TOP3 } });
+    const trois = rollDraftCareer(un);
+    expect(du(rubriquesDeLaPage(trois, 'career'), 'tirage', 'jet').jet).toMatchObject({ tirage: 'carriere', jets: trois.careerRolls.map((r) => ({ jet: r.roll, second: r.second?.roll ?? null })) });
+    expect(trois.careerRolls).toHaveLength(3);
+    expect(relance(trois)).toEqual({ genre: 'relance', de: deDeCarriere(trois), gain: {} });
+  });
+
+  it('la méthode et son gain, les compteurs et les paliers en nombres, chaque choix son sujet', () => {
+    const d = soldat();
+    const chars = rubriquesDeLaPage(d, 'chars');
+    expect(du(chars, 'methode', 'choix').options.map((o) => o.genre === 'methode' && [o.methode, o.gain])).toEqual([['tire', { px: XP_CHARS_KEPT }], ['reassigne', { px: XP_CHARS_REASSIGNED }], ['repartition', {}]]);
+    const [augmentation] = chars.filter((r) => r.id.startsWith('augmentation/'));
+    expect(augmentation).toMatchObject({ genre: 'choix', sujet: { genre: 'augmentation', cle: augmentation.id.slice('augmentation/'.length) } });
+    expect(options(augmentation).map(nombreDe)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(du(chars, 'destin', 'choix').sujet).toBeNull();
+    const palier = du(rubriquesDeLaPage(d, 'skills.race'), 'palier/0', 'choix');
+    const [ref] = speciesSkillRefs(d);
+    expect(palier.sujet).toEqual({ genre: 'competence', id: ref.id, spec: ref.spec, nom: advancementLabel('skills', ref) });
+    expect(palier.options.map((o) => o.genre === 'palier' && o.n)).toEqual([0, 3, 5]);
+    const reparti = du(rubriquesDeLaPage(apresLeGeste(d, du(chars, 'methode', 'choix').options[2].geste), 'chars'), 'carac/force', 'choix');
+    expect(reparti.sujet).toEqual({ genre: 'carac', cle: 'force' });
+  });
+
+  it('la bourse : son montant en Money et les faces de ses dés', () => {
+    const d = rollDraftWealth(soldat());
+    const { montant, faces } = draftWealth(d);
+    expect(faces.length).toBeGreaterThan(0);
+    expect(du(rubriquesDeLaPage(d, 'trappings'), 'bourse', 'jet').jet).toEqual({ tirage: 'bourse', montant, faces });
+  });
+
+  it('l’âge en années, la taille en centimètres, les couleurs par leur cellule ; sans taille, pas de rubrique de taille', () => {
+    const d = rollDraftDetails(soldat());
+    const page = rubriquesDeLaPage(d, 'details');
+    expect(donnee(page, 'age')).toEqual({ genre: 'age', ans: d.age });
+    expect(donnee(page, 'taille')).toEqual({ genre: 'taille', cm: d.height });
+    expect(d.hair).toHaveProperty('colonne');
+    expect(donnee(page, 'cheveux')).toEqual({ genre: 'cheveux', couleur: { ref: d.hair, nom: libelleDeCouleur('hairs', d.hair) } });
+    expect(rubriquesDeLaPage({ ...d, height: undefined }, 'details').map((r) => r.id)).not.toContain('taille');
+  });
+
+  it('les Talents par id et spécialisation : acquis, tiré en double et sa relance', () => {
+    const s = soldat();
+    const [acquis] = speciesTalentFixedEntries(s);
+    expect(donnee(rubriquesDeLaPage(s, 'skills.talents'), 'acquis/0')).toEqual({ genre: 'talent', id: acquis.id, spec: acquis.spec, nom: refLabel('talents', acquis), etat: null });
+    const tire = rollDraftTalents(soldat(1));
+    const double = speciesTalentRandomDrawn(tire).find((x) => x.doublon);
+    if (!double) throw new Error('la graine 1 doit tirer un Talent en double');
+    const page = rubriquesDeLaPage(tire, 'skills.talents');
+    const talent = { id: double.ref.id, nom: refLabel('talents', { id: double.ref.id }) };
+    expect(donnee(page, `tire/${double.adresse}`)).toEqual({ genre: 'talent', ...talent, etat: double.auMaxi ? 'auMaxi' : 'dejaPossede' });
+    expect(du(page, `relance/${double.adresse}`, 'geste').donnees).toEqual({ genre: 'relanceDeTalent', talent });
+  });
+
+  it('le Talent de carrière : chaque option identifiée par son geste, sa spécialisation comprise', () => {
+    const d = withCareer(withSpecies(newDraft(7), 'humains-reiklander'), 'artisan');
+    const talents = (x: CreatorDraft) => du(rubriquesDeLaPage(x, 'skills.talents'), 'talentDeCarriere', 'choix').options;
+    const refDe = (o: ReturnType<typeof talents>[number]) => (o.geste.geste === 'talentDeCarriere' ? o.geste.args[0] : null);
+    const ids = talents(d).map((o) => refDe(o)!.id);
+    const specialise = ids.find((id, i) => ids.indexOf(id) !== i);
+    if (!specialise) throw new Error('la carrière doit offrir un Talent sous plusieurs spécialisations');
+    const memes = talents(d).filter((o) => refDe(o)!.id === specialise);
+    expect(new Set(memes.map((o) => refDe(o)!.spec)).size).toBe(memes.length);
+    expect(memes.map(nomDe)).toEqual(memes.map((o) => refLabel('talents', refDe(o)!)));
+    const choisi = apresLeGeste(d, memes[1].geste);
+    expect(choisi.careerTalent).toEqual(refDe(memes[1]));
+    expect(talents(choisi).filter((o) => o.choisie).map(nomDe)).toEqual([nomDe(memes[1])]);
+  });
+
+  it('les sorts de Magie mineure : leur quota au sujet, au-delà plus rien à répartir', () => {
+    const d = withCareerTalent(withCareer(withSpecies(newDraft(7), 'humains-reiklander'), 'sorcier'), { id: 'magie-mineure' });
+    const sorts = (x: CreatorDraft) => du(rubriquesDeLaPage(x, 'skills.talents'), 'sorts', 'choix');
+    const quota = pettySpellQuota(d);
+    expect(sorts(d).sujet).toEqual({ genre: 'sorts', quota });
+    expect(sorts(d).options.map(nomDe)).toEqual(sorts(d).options.map((o) => (o.geste.geste === 'sortMineur' ? dataLabel(findSpellById(o.geste.args[0])!.label) : null)));
+    expect(sorts(d).options.length).toBeGreaterThan(quota);
+    const pleins = sorts(d).options.slice(0, quota).reduce((x, o) => apresLeGeste(x, o.geste), d);
+    expect(sorts(pleins).options.slice(0, quota + 1).map((o) => [o.choisie, o.refus !== null]))
+      .toEqual([...Array<[boolean, boolean]>(quota).fill([true, false]), [false, true]]);
+  });
+
+  it('la présentation : le total des PX et les Caractéristiques en nombres', () => {
+    const d = rollDraftChars(soldat());
+    const page = rubriquesDeLaPage(d, 'presentation');
+    expect(donnee(page, 'px')).toMatchObject({ genre: 'pxTotal' });
+    expect(donnee(page, 'carriere')).toEqual({ genre: 'entite', id: d.careerId, nom: careerLabelFor({ career: d.careerId, appearance: { sex: d.apparence.sex } }) });
+    expect(page.filter((r) => r.id.startsWith('carac/')).every((r) => r.genre === 'valeur' && r.donnee.genre === 'carac' && Number.isInteger(r.donnee.valeur))).toBe(true);
+  });
+});
+
+describe('la procédure 5e publie ses gains, ses dotations, ses langues et ses paliers en données (CRB 005-016)', () => {
+  /** Le brouillon ouvert sous la règle `creation-5e`. */
+  const neuf = (): CreatorDraft => {
+    setRule('creation-5e', true);
+    const d = newDraft(7);
+    resetRule('creation-5e');
+    return d;
+  };
+  /** Le brouillon 5e, l'espèce puis la carrière tirées. */
+  const garde = (): CreatorDraft => rollDraftCareer(rollDraftSpecies(neuf()));
+
+  it('l’espèce gardée vaut +1 Fortune, au geste puis en valeur', () => {
+    const d = neuf();
+    expect(du(rubriquesDeLaPage(d, 'species'), 'tirage', 'geste').donnees).toEqual({ genre: 'tirage', de: randomSpeciesTable(especesOffertes(d)).die, gain: { fortune: 1 } });
+    expect(donnee(rubriquesDeLaPage(garde(), 'species'), 'fortune')).toEqual({ genre: 'gain', part: 'fortune', n: 1 });
+  });
+
+  it('la carrière : la relance pour une dotation, le choix des dotations du niveau 2 et son quota, le gain en dotations', () => {
+    const d = garde();
+    const page = rubriquesDeLaPage(d, 'career');
+    expect(du(page, 'relance', 'geste').donnees).toEqual({ genre: 'relance', de: tableDeCarrieres(draftSpecies(d)!.refCareer, d.coastalSwap).die, gain: { dotations: 1 } });
+    const dotations = (x: CreatorDraft) => du(rubriquesDeLaPage(x, 'career'), 'dotationsDuNiveauSuivant', 'choix');
+    const offertes = dotationsDuNiveauSuivantOffertes(d);
+    expect(dotations(d).sujet).toEqual({ genre: 'dotationsDuNiveauSuivant', quota: 2 });
+    expect(dotations(d).options.map(nomDe)).toEqual(offertes.map(trappingRefLabel));
+    expect(offertes.length).toBeGreaterThan(2);
+    const pleines = dotations(d).options.slice(0, 2).reduce((x, o) => apresLeGeste(x, o.geste), d);
+    expect(dotations(pleines).options.slice(0, 3).map((o) => [o.choisie, o.refus !== null])).toEqual([[true, false], [true, false], [false, true]]);
+    expect(donnee(page, 'dotations')).toEqual({ genre: 'gain', part: 'dotations', n: 2 });
+  });
+
+  it('les méthodes et le bonus de carrière qu’elles valent', () => {
+    const page = rubriquesDeLaPage(rollDraftChars(garde()), 'chars');
+    expect(du(page, 'methode', 'choix').options.map((o) => o.genre === 'methode' && o.gain)).toEqual([{ bonusDeCarriere: 6 }, { bonusDeCarriere: 3 }, {}]);
+    expect(donnee(page, 'bonusDeCarriere')).toEqual({ genre: 'gain', part: 'bonusDeCarriere', n: 6 });
+  });
+
+  it('la langue courante et ses points, les seuls paliers que la procédure ouvre, les Augmentations par pas de 5', () => {
+    const d = garde();
+    const race = rubriquesDeLaPage(d, 'skills.race');
+    const especes = procedureDe(d).especes;
+    if (especes.type !== 'crb') throw new Error('la procédure 5e porte ses espèces CRB');
+    const [ref] = languesDEspece(d).refs;
+    expect(donnee(race, 'langue/0')).toEqual({ genre: 'langue', id: ref.id, spec: ref.spec, nom: refLabel('skills', ref), points: especes.pointsDesLangues });
+    expect(du(race, 'palier/0', 'choix').options.map((o) => o.genre === 'palier' && o.n)).toEqual([0, 5]);
+    const [competence] = rubriquesDeLaPage(d, 'skills.career').filter((r) => r.id.startsWith('competence/'));
+    expect(options(competence).map(nombreDe)).toEqual([0, 5, 10, 15]);
+  });
+
+  it('la présentation : le Destin des premiers tirages gardés', () => {
+    expect(donnee(rubriquesDeLaPage(rollDraftChars(garde()), 'presentation'), 'ohFickleFate')).toEqual({ genre: 'ohFickleFate', destin: 1 });
   });
 });

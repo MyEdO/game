@@ -476,7 +476,9 @@ export { effetDuGeste, reglagesDesElements, type Reglage, type ValeurDuReglage }
 export { declarationDuReglageNomme, REGLAGE_DE_L_AXE, VERBE_DE_REGLAGE } from './reglagesDuJet';
 export { VERBE_DE_CHOIX, declarationDuChoixNomme, type AxeDuChoix, type FenetreAChoix } from './choixDesFenetres';
 export { reglagesDesChoix, type CoutDeLaValeur } from './choixDeFenetre';
-export { avecSigne } from '../engine/types';
+export { avecSigne, CHAR_LABELS } from '../engine/types';
+export { formatDice } from '../engine/dice';
+export { charAbr } from '../data';
 export { maniementDeLaForme } from './animation';
 export type { VerrouDesMots } from './fabriquesDuNoyau';
 export {
@@ -505,12 +507,14 @@ export {
   apresLeGeste,
   brouillonDeLaPartie,
   pagesDeCreation,
+  PARTS_DU_GAIN,
   refusDeLaPage,
   rubriquesDeLaPage,
   type GesteDuBrouillon,
   type PageDeCreation,
   type RubriqueDeCreation,
 } from './creation/vueDeLaCreation';
+export type { Gain } from './creation/procedure';
 export { lireLesRetraits, cumulerLesRetraits, nommerLesRetraits, type RetraitsDElagage } from './persistance/elagage';
 export { poserLesReglesMaisonPersistees, reglesMaisonMutables, surchargerUneRegleMaison, retablirUneRegleMaison } from './reglesMaison';
 export {

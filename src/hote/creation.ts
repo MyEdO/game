@@ -1,21 +1,29 @@
 /**
  * LA CRÉATION D'UN HÉROS À L'ÉCRAN D'UN HÔTE (#3328) : le bouton qui l'ouvre ou la ferme, puis la page ouverte, une à
- * la fois (`pagesDeCreation`) : son titre et son rang, ses rubriques en éléments (`rubriquesDeLaPage`), ses gestes
- * (la page précédente, la suivante refusée tant que la page ne se quitte pas, l'engagement à la dernière). La
- * création est un état de l'hôte (`CreationOuverte`) que ses gestes changent (`apresLaCreation`) ; seul l'engagement
+ * la fois (`pagesDeCreation`) : son titre et son rang, ses rubriques, publiées en données (`rubriquesDeLaPage`) et
+ * composées ici en éléments, ses gestes (la page précédente, la suivante refusée tant que la page ne se quitte pas,
+ * l'engagement à la dernière). La création est un état de l'hôte (`CreationOuverte`) que ses gestes changent (`apresLaCreation`) ; seul l'engagement
  * touche la partie.
  */
 import {
   apresLeGeste,
+  avecSigne,
+  CHAR_LABELS,
+  charAbr,
+  formatDice,
+  formatMoney,
   pagesDeCreation,
+  PARTS_DU_GAIN,
   refusDeLaPage,
   refusDEngagement,
   refusDUnNouveauHeros,
   rubriquesDeLaPage,
+  type Gain,
+  type GesteDuBrouillon,
   type Jeu as Partie,
   type RubriqueDeCreation,
 } from '../noyau/index';
-import { t } from '../i18n';
+import { listeEt, t, type MsgKey } from '../i18n';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import {
   ligne,
@@ -37,17 +45,175 @@ const bouton = (id: string, libelle: string, creation: GesteDeLaCreation | null,
   type: 'bouton', id, libelle, jeu: { creation }, presse, focus, detail: null, touche: null, refus,
 });
 
+type Rubrique<G extends RubriqueDeCreation['genre']> = Extract<RubriqueDeCreation, { genre: G }>;
+
+/** Le libellé d'un geste qui ne tire rien, par son verbe ; le nom humain d'un ogre (`nom-humain`) est le tirage de nom
+ *  sans donnée. */
+const LIBELLE_DU_GESTE: Partial<Record<GesteDuBrouillon['geste'], MsgKey>> = {
+  tirerLesCaracteristiques: 'crea.vue.tirerCaracteristiques',
+  relancerLesCaracteristiques: 'crea.vue.relancerCaracteristiques',
+  competencesDEspece: 'crea.vue.competencesDEspece',
+  competencesDeCarriere: 'crea.vue.competencesDeCarriere',
+  restrictions: 'crea.vue.restrictions',
+  cotiers: 'crea.vue.cotiers',
+  tirerLaBourse: 'crea.vue.tirerBourse',
+  tirerUnNom: 'crea.vue.tirerNomHumain',
+  tirerLePhysique: 'crea.vue.tirerPhysique',
+};
+
+/** La part d'un gain en mots, par sa part. */
+const PART_DU_GAIN: Readonly<Record<keyof Gain, MsgKey>> = {
+  px: 'crea.vue.gainDePx',
+  fortune: 'crea.vue.gainDeFortune',
+  dotations: 'crea.vue.gainDeDotations',
+  bonusDeCarriere: 'crea.vue.gainDeBonusDeCarriere',
+};
+const partDuGain = (part: keyof Gain, n: number): string => t(PART_DU_GAIN[part], { n });
+
+/** Le libellé de la valeur d'une part d'un gain. */
+const LIBELLE_DE_LA_PART: Readonly<Record<keyof Gain, MsgKey>> = {
+  px: 'crea.vue.px',
+  fortune: 'crea.vue.fortune',
+  dotations: 'crea.vue.dotations',
+  bonusDeCarriere: 'crea.vue.bonusDeCarriere',
+};
+
+/** Le gain `g` dit en mots, chaque part non nulle dans l'ordre de `PARTS_DU_GAIN` ; vide sans aucune. */
+const libelleDuGain = (g: Gain): string => listeEt(PARTS_DU_GAIN.flatMap((part) => (g[part] ? [partDuGain(part, g[part])] : [])));
+
+/** Le libellé d'un tirage et de son gain, par son verbe. */
+const LIBELLE_DU_TIRAGE: Partial<Record<GesteDuBrouillon['geste'], MsgKey>> = {
+  tirerLEspece: 'crea.vue.tirerEspece',
+  tirerLeSigne: 'crea.vue.tirerSigne',
+  tirerLaCarriere: 'crea.vue.tirerCarriere',
+};
+
+/** Le libellé d'un geste : ce qu'il tire, au dé de sa table et pour son gain, la relance de
+ *  carrière (sans gain, « Relancer »), la carrière de son second lancer, les Talents et leurs dés, le Talent relancé, l'origine du nom ;
+ *  sinon son verbe (`LIBELLE_DU_GESTE`). */
+function libelleDuGeste(r: Rubrique<'geste'>): string {
+  const d = r.donnees;
+  switch (d?.genre) {
+    case 'tirage': return t(LIBELLE_DU_TIRAGE[r.geste.geste]!, { die: formatDice(d.de), gain: libelleDuGain(d.gain) });
+    case 'relance': {
+      const gain = libelleDuGain(d.gain);
+      return gain ? t('crea.vue.deuxJetsDePlus', { gain }) : t('crea.vue.relancerCarriere');
+    }
+    case 'variante': return t('crea.vue.secondLancer', { carriere: d.carriere.nom });
+    case 'talents': return t('crea.vue.tirerTalents', { n: d.n, die: listeEt([...new Set(d.des.map(formatDice))]) });
+    case 'relanceDeTalent': return t('crea.vue.relancerTalent', { nom: d.talent.nom });
+    case 'nom': return t(d.ogre ? 'crea.vue.tirerNomOgre' : 'crea.vue.tirerNom');
+    case undefined: return t(LIBELLE_DU_GESTE[r.geste.geste]!);
+  }
+}
+
+/** Un jet tombé : son libellé au dé de sa table, son résultat (les jets de carrière et leur second lancer, la bourse),
+ *  son détail (les espèces, le signe, les faces de la bourse). */
+function jetTombe(r: Rubrique<'jet'>): Jet {
+  const j = r.jet;
+  const [libelle, resultat, detail] = ((): [string, string, string | null] => {
+    switch (j.tirage) {
+      case 'espece': return [t('crea.vue.tirageEspece', { die: formatDice(j.de) }), String(j.jet), listeEt(j.especes.map((e) => e.nom))];
+      case 'carriere': return [
+        t('crea.vue.tirageCarriere', { die: formatDice(j.de) }),
+        j.jets.map((x) => (x.second === null ? String(x.jet) : t('crea.vue.jetEtSecondLancer', { jet: x.jet, second: x.second }))).join(t('crea.vue.separateur')),
+        null,
+      ];
+      case 'signe': return [t('crea.vue.tirageSigne', { die: formatDice(j.de) }), String(j.jet), j.signe?.nom ?? null];
+      case 'bourse': return [t('crea.vue.bourse'), formatMoney(j.montant), j.faces.join(t('crea.vue.separateur'))];
+    }
+  })();
+  return { type: 'jet', id: r.id, ton: 'neutre', qui: null, combattant: null, libelle, cible: null, resultat, dr: null, verdict: null, modificateurs: [], detail };
+}
+
+/** Le libellé d'un choix dont l'id dit le sujet (`sujet: null`). */
+const LIBELLE_DU_CHOIX: Readonly<Record<string, MsgKey>> = {
+  famille: 'crea.vue.race',
+  lignee: 'crea.vue.lignee',
+  tirees: 'crea.vue.tirees',
+  classe: 'crea.vue.classe',
+  carriere: 'crea.vue.carriere',
+  methode: 'crea.vue.methode',
+  destin: 'ecran.destin',
+  resilience: 'ecran.fiche.resilience',
+  signe: 'crea.vue.signe',
+  talentDeCarriere: 'crea.vue.talentDeCarriere',
+  sexe: 'crea.vue.sexe',
+  choixYeux: 'crea.vue.choisirYeux',
+  choixSecondeCouleur: 'crea.vue.secondeCouleurDesYeux',
+};
+
+/** Le libellé d'un choix : ce qu'il règle (une Caractéristique, son Augmentation, une Compétence, sa spécialisation,
+ *  un Talent, son utilisation, les sorts et leur quota, une branche, un emplacement de dotation), sinon son id
+ *  (`LIBELLE_DU_CHOIX`). */
+function libelleDuChoix(r: Rubrique<'choix'>): string {
+  const s = r.sujet;
+  if (!s) return t(LIBELLE_DU_CHOIX[r.id]);
+  switch (s.genre) {
+    case 'carac': return charAbr(s.cle);
+    case 'augmentation': return t('crea.vue.augmentation', { carac: charAbr(s.cle) });
+    case 'competence': case 'talent': case 'dotation': return s.nom;
+    case 'specialite': return t('crea.vue.specialite', { nom: s.competence.nom });
+    case 'utilisation': return t('crea.vue.utilisation', { nom: s.talent.nom });
+    case 'sorts': return t('crea.vue.sortsMineurs', { n: s.quota });
+    case 'dotationsDuNiveauSuivant': return t('crea.vue.dotationsDuNiveauSuivant', { n: s.quota });
+    case 'branche': return t('crea.vue.auChoix');
+  }
+}
+
+/** Le libellé d'une option : son nom ; ses Atouts, joints par une virgule ; son nombre ; un palier de Compétence de
+ *  race, signé ; une méthode et son gain ; la couleur unique des yeux. */
+function libelleDOption(o: Rubrique<'choix'>['options'][number]): string {
+  switch (o.genre) {
+    case 'nom': return o.nom;
+    case 'atouts': return o.atouts.map((a) => a.nom).join(', ');
+    case 'nombre': return String(o.n);
+    case 'palier': return o.n ? avecSigne(o.n) : '0';
+    case 'methode': {
+      const methode = t(`crea.vue.methode.${o.methode}`);
+      const gain = libelleDuGain(o.gain);
+      return gain ? t('crea.vue.methodeEtPx', { methode, gain }) : methode;
+    }
+    case 'uneSeuleCouleur': return t('crea.vue.uneSeuleCouleurDesYeux');
+  }
+}
+
+/** Une valeur en puce : son libellé, sa valeur, son détail (la Caractéristique en toutes lettres, la description). Une
+ *  part du gain d'une page se dit par sa part (`partDuGain`), le total de la présentation un nombre, les premiers tirages
+ *  gardés leur Destin, une langue courante ses points ; une entité, un Talent ou le nom du héros (`nom`) se nomment au
+ *  libellé, le nom tiré (`nomTire`) à la valeur. */
+function puceDeValeur(r: Rubrique<'valeur'>): Puce {
+  const v = r.donnee;
+  const [libelle, valeur, detail] = ((): [string, string | null, string | null] => {
+    switch (v.genre) {
+      case 'gain': return [t(LIBELLE_DE_LA_PART[v.part]), partDuGain(v.part, v.n), null];
+      case 'pxTotal': return [t('crea.vue.px'), String(v.px), null];
+      case 'ohFickleFate': return [t('crea.vue.ohFickleFate'), t('crea.vue.gainDeDestin', { n: v.destin }), null];
+      case 'langue': return [v.nom, t('crea.vue.langueCourante', { n: v.points }), null];
+      case 'carac': return [charAbr(v.cle), v.valeur === null ? null : String(v.valeur), CHAR_LABELS[v.cle]];
+      case 'entite': return [v.nom, null, null];
+      case 'talent': return [v.nom, v.etat && t(`crea.vue.${v.etat}`), null];
+      case 'nom': return r.id === 'nomTire' ? [t('crea.vue.nom'), v.nom, null] : [v.nom, null, null];
+      case 'age': return [t('crea.vue.age'), String(v.ans), null];
+      case 'taille': return [t('crea.vue.taille'), t('crea.vue.centimetres', { n: v.cm }), null];
+      case 'yeux': return [t('crea.vue.yeux'), v.couleurs.length ? listeEt(v.couleurs.map((c) => c.nom)) : null, null];
+      case 'cheveux': return [t('crea.vue.cheveux'), v.couleur?.nom ?? null, null];
+    }
+  })();
+  return { type: 'puce', id: r.id, ton: 'neutre', libelle, valeur, detail: resume(detail ?? r.desc), jeu: null };
+}
+
 /** Une rubrique de la page en élément : un geste en bouton, un jet tombé, un choix en rangée ou en liste (chaque option
  *  un bouton, la choisie pressée), une valeur en puce, son détail résumé (`resume`). */
 function element(r: RubriqueDeCreation): Element {
   switch (r.genre) {
-    case 'geste': return bouton(r.id, r.libelle, r.geste, r.refus, r.presse);
-    case 'jet': return { type: 'jet', id: r.id, ton: 'neutre', qui: null, combattant: null, libelle: r.libelle, cible: null, resultat: r.resultat, dr: null, verdict: null, modificateurs: [], detail: r.detail } satisfies Jet;
+    case 'geste': return bouton(r.id, libelleDuGeste(r), r.geste, r.refus, r.presse);
+    case 'jet': return jetTombe(r);
     case 'choix': return {
-      type: r.options.length > RANGEE_AU_PLUS ? 'liste' : 'choix', id: r.id, ton: 'neutre', libelle: r.libelle, focus: false, refus: null,
-      valeurs: r.options.map((o, i) => bouton(`${r.id}/${i}`, o.libelle, o.geste, o.refus, o.choisie)),
+      type: r.options.length > RANGEE_AU_PLUS ? 'liste' : 'choix', id: r.id, ton: 'neutre', libelle: libelleDuChoix(r), focus: false, refus: null,
+      valeurs: r.options.map((o, i) => bouton(`${r.id}/${i}`, libelleDOption(o), o.geste, o.refus, o.choisie)),
     } satisfies Choix;
-    case 'valeur': return { type: 'puce', id: r.id, ton: 'neutre', libelle: r.libelle, valeur: r.valeur, detail: resume(r.detail), jeu: null } satisfies Puce;
+    case 'valeur': return puceDeValeur(r);
   }
 }
 
