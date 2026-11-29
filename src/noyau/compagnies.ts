@@ -26,6 +26,11 @@ export function effectifDeLaCompagnie(s: EtatDesCompagnies, id: IdDeCompagnie): 
 export const membresDeLaCompagnieDuGroupe = (s: EtatDesCompagnies): Combatant[] =>
   (s.compagnieDuGroupe === null ? s.party : effectifDeLaCompagnie(s, s.compagnieDuGroupe));
 
+/** Les héros qu'un verbe hors scène désigne : le groupe engagé en combat, hors combat les membres de la compagnie du
+ *  groupe (`membresDeLaCompagnieDuGroupe`). MyEdO/game#5251 */
+export const herosHorsScene = (s: EtatDesCompagnies & Pick<Jeu, 'battle'>): Combatant[] =>
+  (s.battle ? s.party : membresDeLaCompagnieDuGroupe(s));
+
 /** La place d'un héros : engagé au groupe, ou dans la réserve d'une compagnie. */
 export type PlaceDuHeros = { heros: Combatant } & ({ ou: 'groupe' } | { ou: 'reserve'; compagnie: IdDeCompagnie });
 

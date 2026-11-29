@@ -88,7 +88,7 @@ import { levelsForCareer, careerLabelFor, findApparenceById, findSpellById, refL
 import { t } from '../i18n';
 import { decidingSeat, seatSlotsRemaining } from './netOwnership';
 import { rangDAjout, rangsDuGroupe, seatOwns } from './sieges';
-import { actorIn, ecrireActeur } from './monde/combatants';
+import { ecrireActeur } from './monde/combatants';
 import { releaseSeat } from './monde/seating';
 import type { Scene } from './monde/scene';
 import { persisterLeHeros } from './plateforme';
@@ -111,7 +111,7 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
-import { compagnieParId, placeDuHeros } from './compagnies';
+import { compagnieParId, membreParId, placeDuHeros } from './compagnies';
 import { garanti } from '../lib/garanti';
 import { nomDe } from '../engine/nom';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
@@ -306,14 +306,14 @@ export function refusDeSupprimerSet(s: Pick<Jeu, 'battle'>, hero: Combatant, id:
 }
 
 export function supprimerLaPanoplie(get: Get, set: Set, heroId: string, id: string): void {
-  const hero = actorIn(get(), heroId);
+  const hero = membreParId(get(), heroId);
   const refus = hero ? refusDeSupprimerSet(get(), hero, id) : t('pf.loadoutNotFound');
   if (refus) return void refuserGeste(get, set, refus);
   mutLoadout(set, heroId, (c) => loadoutDelete(c, id));
 }
 /** Refus de tenir `uid` (ou de vider l'emplacement, `null`) dans la main `slot` du set `loadoutId` : la
  *  raison affichée, ou `null`. Verdict UNIQUE du geste `garnirLaPanoplie` et des deux écrans d'armes
- *  (`EquipmentPanel`, `HandPicker`). `hero` = la copie que l'appelant lit (`actorIn`). LDB 14 l.138 */
+ *  (`EquipmentPanel`, `HandPicker`). `hero` = la copie que l'appelant lit (`membreParId`). LDB 14 l.138 */
 export function refusEmplacementDeMain(
   s: Pick<Jeu, 'battle'>, hero: Combatant, loadoutId: string, slot: Main, uid: string | null,
 ): string | null {
@@ -334,7 +334,7 @@ export function refusEmplacementDeMain(
 }
 
 export function garnirLaPanoplie(get: Get, set: Set, heroId: string, id: string, slot: Main, uid: string | null): void {
-  const hero = actorIn(get(), heroId);
+  const hero = membreParId(get(), heroId);
   if (!hero) return void refuserGeste(get, set, t('pf.loadoutNotFound'));
   const refus = refusEmplacementDeMain(get(), hero, id, slot, uid);
   if (refus) return void refuserGeste(get, set, refus);
@@ -374,7 +374,7 @@ export function poserLApparence(get: Get, set: Set, uid: string, apparence: stri
   const heroId = herosPorteur(get, set, uid);
   if (!heroId) return;
   const resolveTrapping = objetDuNarratif(get().campaignNarratif);
-  const it = get().party.find((h) => h.id === heroId)!.items!.find((i) => i.uid === uid)!;
+  const it = membreParId(get(), heroId)!.items!.find((i) => i.uid === uid)!;
   if (!it.trappingId) return void refuserGeste(get, set, t('pf.apparenceSansCatalogue', { item: it.label }));
   const proposition = { ...it };
   const choixAdmis = choisirApparenceDObjet(proposition, apparence, resolveTrapping);
@@ -607,14 +607,14 @@ export function acheterLeSort(get: Get, set: Set, heroId: string, spellId: strin
 /** L'offre d'apprendre le sort `spellId` au héros `heroId` (`acheterLeSort`), `null` sans lui : son refus est celui de
  *  toute dépense de PX (`refusDepensePx`), puis `refusDAchatDuSort`. PUR. */
 export function gesteDAchatDuSort(s: Jeu, heroId: string, spellId: string): GesteFermable | null {
-  const hero = actorIn(s, heroId);
+  const hero = membreParId(s, heroId);
   return hero ? { geste: { verbe: 'acheterLeSort', args: [heroId, spellId] }, refus: refusDepensePx(s) ?? refusDAchatDuSort(hero, spellId) } : null;
 }
 
 /** Achète un composant d'incantation lié à un Sort d'Arcane/Domaine CONNU du héros, payé sur sa Bourse
  *  (`coutDuComposant`). LDB 46 l.107-113 */
 export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId: string): void {
-  const hero = actorIn(get(), heroId);
+  const hero = membreParId(get(), heroId);
   const refus = refusAchatDeComposant(hero, spellId);
   if (refus) return void refuserGeste(get, set, refus);
   const sp = findSpellById(spellId)!;
@@ -672,7 +672,7 @@ export function refusDeDesignation(hero: Combatant, uid: string, spellId: string
 export function designerLeComposant(get: Get, set: Set, uid: string, spellId: string): void {
   const heroId = herosPorteur(get, set, uid);
   if (!heroId) return;
-  const hero = get().party.find((h) => h.id === heroId)!;
+  const hero = membreParId(get(), heroId)!;
   const refus = refusDeDesignation(hero, uid, spellId);
   if (refus) return void refuserGeste(get, set, refus);
   mutLoadout(set, heroId, (c) => {
@@ -690,7 +690,7 @@ export function ecrireLHistorique(get: Get, set: Set, heroId: string, patch: { m
     motivation: patch.motivation ?? h.motivation,
     details: { ...h.details, ambitionShort: patch.ambitionShort ?? h.details?.ambitionShort, ambitionLong: patch.ambitionLong ?? h.details?.ambitionLong },
   })));
-  const hero = get().party.find((h) => h.id === heroId);
+  const hero = membreParId(get(), heroId);
   if (hero) persisterLeHeros(hero);
 }
 
@@ -1107,7 +1107,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     acheterLeSort: (heroId, spellId) => {
       const r = acheterLeSort(get, set, heroId, spellId);
       if (r.ok && r.chaos) {
-        const hero = actorIn(get(), heroId);
+        const hero = membreParId(get(), heroId);
         if (hero) {
           for (const l of gainCorruption(get, set, hero, 1).lignes) get().ecrireAuJournal(l);
           set(touchActors(get()));

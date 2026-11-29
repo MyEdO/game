@@ -100,7 +100,7 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   séance suivante (LDB 17 l.41). Libellés des cases : `verbe.finDeSeance.*`.
 - Verbes : `ouvrirLaFinDeSeance()` (plaque du menu), `fenetreChoisir('finDeSeance', axe, booléen, heroId?)` par case,
   `fenetreValider('finDeSeance')` sur « Terminer la séance », `fenetreFermer('finDeSeance')` sur la croix,
-  `ecrireLHistorique(heroId, { ambitionShort | ambitionLong | motivation })` pour le champ ouvert
+  `ecrireLHistorique(membreId, { ambitionShort | ambitionLong | motivation })` pour le champ ouvert
   (`src/noyau/partyFlow.ts:650-716`).
 - À valider : la croix plutôt que la plaque « Continuer » du jeu (`verbe.finDeSeance.fermer`) ; le gain par héros en
   tête du feuillet, qu'aucune vue de `src/hote` ne sert (`heroSessionXp`) ; Motivations et Ambitions d'exemple, celles

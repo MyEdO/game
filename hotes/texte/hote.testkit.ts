@@ -23,8 +23,9 @@ export function fermerLaTable(): void {
 const avecLignes = (r: Reponse) => ({ ...r, lignes: r.texte.split('\n') });
 
 /** Une table : la partie `PARTIE` posée à `texte` (aucune sans lui), les trois outils, le fichier et ses verrous ;
- *  l'hôte joue le catalogue commun et les scénarios `scenarios` que remet un jeu (`creerHote`). */
-export function table(texte?: string, scenarios: ContenuDUnJeu['scenarios'] = []) {
+ *  l'hôte joue le catalogue commun et les scénarios `scenarios` que remet un jeu, au groupe de `tailleDuGroupe` héros
+ *  (`creerHote`). */
+export function table(texte?: string, scenarios: ContenuDUnJeu['scenarios'] = [], tailleDuGroupe = contenuDuCommun.tailleDuGroupe) {
   fermerLaTable();
   const fichiers = new Map<string, string>(texte === undefined ? [] : [[PARTIE, texte]]);
   const tenues = new Set<string>();
@@ -35,7 +36,7 @@ export function table(texte?: string, scenarios: ContenuDUnJeu['scenarios'] = []
     prendre: (nom) => (tenues.add(nom), null),
     rendre: (nom) => void tenues.delete(nom),
   };
-  const hote = creerHote(disque, { scenarios, tailleDuGroupe: contenuDuCommun.tailleDuGroupe });
+  const hote = creerHote(disque, { scenarios, tailleDuGroupe });
   derniere = hote;
   return {
     hote,

@@ -6,7 +6,8 @@
  * rend pas. Un genre neuf : un alias et une entrée ici, rien dans l'hôte.
  */
 import type { Jeu } from './etat';
-import { membresDeLaCompagnieDuGroupe } from './compagnies';
+import type { Combatant } from '../engine/types';
+import { herosHorsScene, membresDeLaCompagnieDuGroupe } from './compagnies';
 import { portesDuMobile } from './marcheDuGroupe';
 import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu } from './lieuFlow';
 import { couchagesDeLaNuit } from './restFlow';
@@ -59,7 +60,7 @@ export type IdDeHeros = string;
 export type IdDeMembre = string;
 /** Une compagnie de la partie (`EtatDeJeu.compagnies`). MyEdO/game#5251 */
 export type IdDeCompagnie = string;
-/** Un porteur d'objets : un héros du groupe ou une possession (`resolveCarrier`, `monde/carrier.ts`). */
+/** Un porteur d'objets : un membre de la compagnie du groupe ou une possession (`resolveCarrier`, `monde/carrier.ts`). */
 export type IdDePorteur = string;
 /** Une possession du groupe, par son `uid`. */
 export type IdDePossession = string;
@@ -231,12 +232,16 @@ const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => inde
 const sansNom: Nommer = () => null;
 const atoutsDeLattaque = (s: Jeu) => (fenetreDAttaque(s)?.choixDAtout?.options ?? []).flatMap((o) =>
   o.valeur === null ? [] : [{ id: o.valeur, label: o.libelle }]);
-/** Chaque combattant une fois par id : sa copie de bataille d'abord, puis les héros du groupe hors de la bataille. */
-const lesCombattants = (s: Jeu) => {
+/** Chaque combattant une fois par id : sa copie de bataille d'abord, puis les héros de `heros` hors de la bataille. */
+const avecLaBataille = (s: Jeu, heros: readonly Combatant[]) => {
   const enBataille = s.battle?.combatants ?? [];
   const engages = new Set(ids(enBataille));
-  return [...enBataille, ...s.party.filter((h) => !engages.has(h.id))];
+  return [...enBataille, ...heros.filter((h) => !engages.has(h.id))];
 };
+const lesCombattants = (s: Jeu) => avecLaBataille(s, s.party);
+/** Les porteurs des objets et des panoplies : les combattants, et hors combat la réserve de la compagnie du groupe
+ *  (`herosHorsScene`). */
+const lesPorteurs = (s: Jeu) => avecLaBataille(s, herosHorsScene(s));
 const combattants = (s: Jeu): string[] => ids(lesCombattants(s));
 const nomDeCombattant = (s: Jeu): Nommer => parLabel(lesCombattants(s));
 /** Le nom d'une créature vaincue (`pendingVictory.defeated`) : celui de son groupe en vue s'il en a un, sinon celui de
@@ -246,11 +251,11 @@ const nomDuVaincu = (s: Jeu): Nommer => {
   return indexe([...groupes.filter((d) => d.enVue), ...groupes.filter((d) => !d.enVue)], (d) => d.id, (d) => d.nom);
 };
 const lesObjets = (s: Jeu) => [
-  ...lesCombattants(s).flatMap((c) => [...(c.items ?? []), ...(c.postes ?? []).flatMap((p) => p.ammo ?? [])]),
+  ...lesPorteurs(s).flatMap((c) => [...(c.items ?? []), ...(c.postes ?? []).flatMap((p) => p.ammo ?? [])]),
   ...s.possessions.flatMap((p) => p.items),
 ];
 const lesPostes = (s: Jeu) => lesCombattants(s).flatMap((c) => c.postes ?? []);
-const lesPanoplies = (s: Jeu) => lesCombattants(s).flatMap((c) => c.loadouts ?? []);
+const lesPanoplies = (s: Jeu) => lesPorteurs(s).flatMap((c) => c.loadouts ?? []);
 const lesEntites = (s: Jeu) => s.scene?.entities ?? [];
 const lesActionsDEntite = (s: Jeu) => (s.scene ? lesEntites(s).flatMap((e) => actionsDe(s.scene!, e, s)) : []);
 const lesModesDeVoyage = () => Object.entries(travelModeLabels()).map(([id, label]) => ({ id, label }));
@@ -283,9 +288,9 @@ export const DESIGNATIONS = {
   IdDeCompagnie: { mot: 'id de compagnie', lire: (s) => ids(s.compagnies), nom: (s) => parLabel(s.compagnies) },
   IdDePorteur: {
     mot: 'id de porteur',
-    lire: (s) => [...ids(s.party), ...s.possessions.map((p) => p.uid)],
+    lire: (s) => [...ids(herosHorsScene(s)), ...s.possessions.map((p) => p.uid)],
     nom: (s) => {
-      const heros = parLabel(s.party);
+      const heros = parLabel(herosHorsScene(s));
       const possession = nomDePossession(s);
       return (id) => heros(id) ?? possession(id);
     },
@@ -367,7 +372,7 @@ export const DESIGNATIONS = {
   },
   IdDeTalent: { mot: 'id de Talent', lire: () => ids(talents), nom: (_s) => parLabel(talents) },
   IdDeCarriere: { mot: 'id de Carrière', lire: () => ids(careers), nom: (_s) => parLabel(careers) },
-  IdDeCreneau: { mot: 'id d’emplacement de carrière', lire: (s) => sansDoublon(s.party.flatMap(creneauxDuHeros)), nom: (_s) => sansNom },
+  IdDeCreneau: { mot: 'id d’emplacement de carrière', lire: (s) => sansDoublon(herosHorsScene(s).flatMap(creneauxDuHeros)), nom: (_s) => sansNom },
   IdDeCompetenceOuDeTalent: {
     mot: 'id de Compétence ou de Talent',
     lire: () => sansDoublon([...ids(skills), ...ids(talents)]),

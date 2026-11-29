@@ -13,7 +13,8 @@ import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { ecrireActeur } from './monde/combatants';
-import { membreParId } from './compagnies';
+import { effectifDeLaCompagnie, membreParId, type EtatDesCompagnies } from './compagnies';
+import type { IdDeCompagnie } from './designations';
 import { t, type MsgKey } from '../i18n';
 import { nomDe } from '../engine/nom';
 
@@ -43,6 +44,10 @@ export function partyMoneyTotal(get: Get<Jeu>): Money {
 export function totalDesBourses(party: Combatant[]): Money {
   return party.reduce((sum, h) => moneyAdd(sum, bourseOf(h)), ZERO_MONEY);
 }
+
+/** La bourse de la compagnie `id` : la somme des bourses de son effectif (`effectifDeLaCompagnie`), une vue, jamais une
+ *  monnaie de la compagnie. MyEdO/game#5251 */
+export const bourseDeLaCompagnie = (s: EtatDesCompagnies, id: IdDeCompagnie): Money => totalDesBourses(effectifDeLaCompagnie(s, id));
 
 /** `ConditionCtx` de SCÈNE depuis l'état vivant — SOURCE UNIQUE (remplace le `Jeu.money`
  *  disparu) : injecte le total des bourses du groupe (`totalDesBourses`) dans la Condition `money`,

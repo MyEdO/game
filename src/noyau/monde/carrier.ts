@@ -13,28 +13,28 @@ import { armuresRapides, cocherLesDotationsRecues, porteurALEquipementEffectif, 
 import { BOURSE_TRAPPING_ID } from '../../engine/bourse';
 import { fromBrass, toBrass } from '../../engine/money';
 import { ecrireActeur } from './combatants';
+import { placeDuHeros } from '../compagnies';
 
 export type Carrier = { kind: 'heros'; hero: Combatant } | { kind: 'possession'; possession: Possession };
 
-/** Porteur d'objets par id — héros de `party` (par `id`) sinon possession de `possessions` (par `uid`). */
-export function resolveCarrier(
-  state: { party: Combatant[]; possessions: Possession[] },
-  carrierId: string,
-): Carrier | undefined {
-  const hero = state.party.find((h) => h.id === carrierId);
+/** Porteur d'objets par id — héros à sa place (`placeDuHeros` : groupe ou réserve, MyEdO/game#5251) sinon possession de
+ *  `possessions` (par `uid`). */
+export function resolveCarrier(state: Pick<Jeu, 'party' | 'compagnies' | 'possessions'>, carrierId: string): Carrier | undefined {
+  const hero = placeDuHeros(state, carrierId)?.heros;
   if (hero) return { kind: 'heros', hero };
   const possession = state.possessions.find((p) => p.uid === carrierId);
   return possession ? { kind: 'possession', possession } : undefined;
 }
 
-/** L'id du porteur de l'objet `uid` : le combattant (bataille, puis groupe) ou la possession qui l'a dans ses `items`,
- *  `undefined` si personne ne le porte. Un uid n'a qu'un porteur (#2907). */
-export function porteurDeLObjet(s: Pick<Jeu, 'battle' | 'party' | 'possessions'>, uid: string): string | undefined {
+/** L'id du porteur de l'objet `uid` : le combattant (bataille, groupe, puis réserves des compagnies, MyEdO/game#5251) ou
+ *  la possession qui l'a dans ses `items`, `undefined` si personne ne le porte. Un uid n'a qu'un porteur (#2907). */
+export function porteurDeLObjet(s: EtatDesPorteurs, uid: string): string | undefined {
   const porte = (items: readonly { uid: string }[] | undefined) => (items ?? []).some((i) => i.uid === uid);
-  return [...(s.battle?.combatants ?? []), ...s.party].find((c) => porte(c.items))?.id ?? s.possessions.find((p) => porte(p.items))?.uid;
+  return [...(s.battle?.combatants ?? []), ...s.party, ...s.compagnies.flatMap((c) => c.reserve)].find((c) => porte(c.items))?.id
+    ?? s.possessions.find((p) => porte(p.items))?.uid;
 }
 
-type EtatDesPorteurs = Pick<Jeu, 'battle' | 'party' | 'possessions'>;
+type EtatDesPorteurs = Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'possessions'>;
 
 /** Refus d'un geste sur l'objet `uid` que personne ne porte ; `null` sinon. */
 export function refusSansPorteur(s: EtatDesPorteurs, uid: string): string | null {
@@ -42,10 +42,10 @@ export function refusSansPorteur(s: EtatDesPorteurs, uid: string): string | null
 }
 
 /** Refus d'un geste d'un héros sur l'objet `uid` (sa bourse, ses PX, son Test) : personne ne le porte, ou son porteur
- *  n'est pas un héros du groupe ; `null` sinon. */
+ *  n'est pas un héros à sa place (`placeDuHeros`, MyEdO/game#5251) ; `null` sinon. */
 export function refusDuHerosPorteur(s: EtatDesPorteurs, uid: string): string | null {
   const id = porteurDeLObjet(s, uid);
-  return !id ? t('pf.objetSansPorteur') : s.party.some((h) => h.id === id) ? null : t('pf.objetHorsDesHeros');
+  return !id ? t('pf.objetSansPorteur') : placeDuHeros(s, id) ? null : t('pf.objetHorsDesHeros');
 }
 
 /** Ce qui SITUE un porteur (`carriersColocated`, `engine/cargo.ts`) : un héros suit toujours le groupe ;

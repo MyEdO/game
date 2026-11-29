@@ -8,6 +8,9 @@ import { engage } from './creation/engagement.testkit';
 import { effectifDeLaCompagnie, placeDuHeros } from './compagnies';
 import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
 import { t } from '../i18n';
+import { bourseDeLaCompagnie, totalDesBourses } from './bourseFlow';
+import { bourseOf } from '../engine/bourse';
+import { toBrass } from '../engine/money';
 
 /** Le texte de la dernière ligne du journal. */
 const dernier = (journal: readonly { texte: string }[]) => journal[journal.length - 1]?.texte;
@@ -61,6 +64,17 @@ describe('les compagnies', () => {
     seul.getState().mettreEnReserve('h1');
     expect(seul.getState().party.map((h) => h.id)).toEqual(['h1']);
     expect(dernier(seul.getState().journal)).toBe(t('pf.sansCompagnie'));
+  });
+
+  it('un héros recruté en réserve reçoit sa Richesse de départ ; la bourse de la compagnie est la somme de son effectif', () => {
+    const { banc, bande, candidats } = deuxCompagnies(2);
+    for (const id of ids(3, 'b')) banc.getState().recruterLeHeros(engage(id));
+    banc.getState().recruterLeHeros(engage('c1'), candidats);
+    const s = banc.getState();
+    const enReserve = [placeDuHeros(s, 'b3'), placeDuHeros(s, 'c1')].map((p) => toBrass(bourseOf(p!.heros)));
+    expect(enReserve.every((b) => b > 0)).toBe(true);
+    expect(bourseDeLaCompagnie(s, bande)).toEqual(totalDesBourses(effectifDeLaCompagnie(s, bande)));
+    expect(toBrass(bourseDeLaCompagnie(s, bande))).toBe(toBrass(totalDesBourses(s.party)) + enReserve[0]);
   });
 
   it('la sauvegarde garde les compagnies et leurs réserves', () => {
