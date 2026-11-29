@@ -80,7 +80,7 @@ import { arcanePhenomenaData } from './arcanePhenomena';
 // Surincantation (VDM 02, tableau NICHÉ dans `{source,ref,table}`) — importés comme les autres
 // datasets migrés du CODE en donnée, MÊME module JSON singleton que leur lecteur moteur.
 import { OPTIONAL_RULES } from '../engine/policy';
-import { VDM_OVERCAST } from '../engine/overcast';
+import { VDM_OVERCAST } from './surincantation';
 import { ARTILLERY_MISFIRE } from './artilleryMisfire';
 import { windsOfMagicTable } from '../engine/windsOfMagic';
 import { NAVAL_PROGRESSION } from '../engine/shipNavigation';

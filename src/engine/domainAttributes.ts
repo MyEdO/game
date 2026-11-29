@@ -37,7 +37,8 @@ import type { TriggeredEffect } from './flowCore';
 import { RNG } from './dice';
 import { groupMatch, groupesDe } from './groups';
 import { bypassedAP } from './armourBypass';
-import { findDomainById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import { arcaneDomainOf } from './combatFeatures/dispatch';
 import { applyOps } from './ops';
@@ -49,8 +50,8 @@ type SpellDomainRef = { domainId?: { id: string } };
 
 /** Le combattant possède-t-il le Talent « Magie des Arcanes (Domaine) » (exemption des riders) ?
  *  Taxonomie des 4 types de Sorts (mineurs/Arcane/Domaine/Chaos), LDB 46 l.14. */
-export function hasArcaneTalent(c: Combatant, domain: string): boolean {
-  const arc = arcaneDomainOf(c);
+export function hasArcaneTalent(c: Combatant, domain: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const arc = arcaneDomainOf(c, cat);
   return arc != null && arc.toLowerCase() === domain.toLowerCase();
 }
 
@@ -65,8 +66,9 @@ export function domainMissileMods(
   spell: SpellDomainRef,
   loc: HitLocation,
   totalAP: number,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { apIgnored: number; bonusDamage: number } {
-  const missile = findDomainById(spell.domainId?.id)?.missile;
+  const missile = entreeDe('domains', spell.domainId?.id, cat)?.missile;
   if (!missile) return { apIgnored: 0, bonusDamage: 0 };
   const ignored = bypassedAP(target, loc, missile.bypass, totalAP);
   return { apIgnored: ignored, bonusDamage: missile.bonusFromBypass ? ignored : 0 };
@@ -84,35 +86,35 @@ export const isLiving = (c: Combatant): boolean => !isUndead(c) && !isDaemon(c);
  *  Mort → Exténué ; Vie → purge/flétrissure) — DONNÉE éditable (`DomainData.onHitEffects`, `TriggeredEffect[]`).
  *  Le gating (cible adverse / vivante / mort-vivante / résistance par Talent) vit dans les Conditions Flow
  *  `relation`/`has`. Appliqués par le dispatcher `noyau/triggeredEffects` (walker `runPureFlowLines`, `noyau/combat/flowEval`). */
-export function domainOnHitEffects(spell: SpellDomainRef): TriggeredEffect[] {
+export function domainOnHitEffects(spell: SpellDomainRef, cat: Catalogue = catalogueDuProcessus()): TriggeredEffect[] {
   // `DomainData.effects` est typé avec la feuille `Effect` complète (couche state, pour l'éditeur de
   // Flow partagé) ; un rider de Domaine ne porte JAMAIS de transition/dialogue (que des `GameOp`), donc
   // le rétrécir à la feuille `EffectOp` engine-pure est SAIN (signature publique du moteur = pure, #8).
-  return findDomainById(spell.domainId?.id)?.effects ?? [];
+  return entreeDe('domains', spell.domainId?.id, cat)?.effects ?? [];
 }
 
 /** Bonus d'incantation lié à l'ENVIRONNEMENT (LDB 48 l.690 — Vie/Ghyran : « Recevez un bonus de +10 aux
  *  lancers pour Incanter ou Focaliser dans un environnement rural ou sauvage »). Lu en DONNÉE
  *  (`DomainData.environmentBonus`) ; `env` = classification de la Scène (`Scene.environment`). 0 si le
  *  Domaine n'a pas d'attribut d'environnement ou si l'environnement courant n'y figure pas. */
-export function domainEnvironmentBonus(spell: SpellDomainRef, env: string | null | undefined): number {
-  const eb = findDomainById(spell.domainId?.id)?.environmentBonus;
+export function domainEnvironmentBonus(spell: SpellDomainRef, env: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  const eb = entreeDe('domains', spell.domainId?.id, cat)?.environmentBonus;
   if (!eb || !env) return 0;
   return eb.environments.includes(env) ? eb.mod : 0;
 }
 
 /** Le Sort relève-t-il du Domaine de la SORCELLERIE (LDB 49) ? Marqueur DONNÉE (`DomainData.sorcery`). */
-export function isSorceryDomain(spell: SpellDomainRef): boolean {
-  return findDomainById(spell.domainId?.id)?.sorcery === true;
+export function isSorceryDomain(spell: SpellDomainRef, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return entreeDe('domains', spell.domainId?.id, cat)?.sorcery === true;
 }
 
 /** Ops post-incantation appliquées AU LANCEUR après un Sort de Domaine réussi — PARAMÈTRE en données
  *  (`DomainData.casterOps` : `GameOp[]`). Ex. Bête (Ghur) : `grantTrait` Peur 1 pendant 1d10 Rounds.
  *  Exécutées via `applyOps` — source unique, pas de réimplémentation de grantTrait ici. */
-export function domainCasterOps(caster: Combatant, spell: SpellDomainRef, rng: RNG, idNeuf: FabriqueDId): EntreeDuJournal[] {
-  const ops = findDomainById(spell.domainId?.id)?.casterOps;
+export function domainCasterOps(caster: Combatant, spell: SpellDomainRef, rng: RNG, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
+  const ops = entreeDe('domains', spell.domainId?.id, cat)?.casterOps;
   if (!ops?.length) return [];
-  return applyOps(caster, ops, { rng, idNeuf, label: 'Attribut de domaine' }).lignes;
+  return applyOps(caster, ops, { rng, idNeuf, label: 'Attribut de domaine', catalogue: cat }).lignes;
 }
 
 /**
@@ -128,26 +130,26 @@ const VENT = { tempete: 'violente-tempete', calme: 'calme-plat' } as const satis
  *  ligne) n'est pas modélisée — `resolveFocus` n'a pas de cible physique (pas de `target: Combatant`),
  *  donc rien à tester pour l'État *En flammes* d'une COQUE. Nécessiterait de faire porter une cible
  *  au Test de Focalisation (chantier hors périmètre #337). */
-export function domainSeaFocalisationDR(spell: SpellDomainRef, atSea: boolean): number {
+export function domainSeaFocalisationDR(spell: SpellDomainRef, atSea: boolean, cat: Catalogue = catalogueDuProcessus()): number {
   if (!atSea) return 0;
-  return findDomainById(spell.domainId?.id)?.seaModifier?.focalisationDR ?? 0;
+  return entreeDe('domains', spell.domainId?.id, cat)?.seaModifier?.focalisationDR ?? 0;
 }
 
 /** Vie (Ghyran, l.186) : « Les DR des Tests de Focalisation sont doublés sur les mers. » */
-export function domainSeaFocalisationDoubled(spell: SpellDomainRef, atSea: boolean): boolean {
-  return atSea && !!findDomainById(spell.domainId?.id)?.seaModifier?.focalisationDrDoubled;
+export function domainSeaFocalisationDoubled(spell: SpellDomainRef, atSea: boolean, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return atSea && !!entreeDe('domains', spell.domainId?.id, cat)?.seaModifier?.focalisationDrDoubled;
 }
 
 /** Vie (Ghyran, l.186) : « une Focalisation Critique donne une Incantation Imparfaite Majeure au lieu
  *  de Mineure » (l'exception « Harmonisation aethyrique » reste gérée par l'appelant, LDB 46). */
-export function domainSeaFocusCritMiscastMajeure(spell: SpellDomainRef, atSea: boolean): boolean {
-  return atSea && !!findDomainById(spell.domainId?.id)?.seaModifier?.focusCritMiscastMajeure;
+export function domainSeaFocusCritMiscastMajeure(spell: SpellDomainRef, atSea: boolean, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return atSea && !!entreeDe('domains', spell.domainId?.id, cat)?.seaModifier?.focusCritMiscastMajeure;
 }
 
 /** Cieux (Azyr, l.184) : « +1 DR sur les Tests d'Incantation » en Violente tempête, « -1 DR » en Calme plat. */
-export function domainSeaIncantationDR(spell: SpellDomainRef, atSea: boolean, wind: string | null | undefined): number {
+export function domainSeaIncantationDR(spell: SpellDomainRef, atSea: boolean, wind: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   if (!atSea) return 0;
-  const sm = findDomainById(spell.domainId?.id)?.seaModifier;
+  const sm = entreeDe('domains', spell.domainId?.id, cat)?.seaModifier;
   if (!sm) return 0;
   if (wind === VENT.tempete) return sm.incantationStormDR ?? 0;
   if (wind === VENT.calme) return sm.incantationCalmDR ?? 0;
@@ -156,8 +158,8 @@ export function domainSeaIncantationDR(spell: SpellDomainRef, atSea: boolean, wi
 
 /** Bête (Ghur, l.180) : « les Incantations et Focalisations critiques ainsi que les Maladresses se
  *  produisent à la fois sur les doubles et les résultats se terminant par un 0. » */
-export function domainSeaWidensCritFumble(spell: SpellDomainRef, atSea: boolean): boolean {
-  return atSea && !!findDomainById(spell.domainId?.id)?.seaModifier?.critFumbleOnTens;
+export function domainSeaWidensCritFumble(spell: SpellDomainRef, atSea: boolean, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return atSea && !!entreeDe('domains', spell.domainId?.id, cat)?.seaModifier?.critFumbleOnTens;
 }
 
 /**
@@ -181,8 +183,8 @@ export interface WindContext {
 
 /** Delta de DR du Vent pour `test`, somme des modificateurs dont la circonstance tient et dont
  *  l'annulation ne tient pas. 0 si le Domaine n'a pas de rubrique de Vent. */
-export function domainWindDR(spell: SpellDomainRef, test: WindTest, ctx: WindContext = {}): number {
-  const mods = findDomainById(spell.domainId?.id)?.windModifiers;
+export function domainWindDR(spell: SpellDomainRef, test: WindTest, ctx: WindContext = {}, cat: Catalogue = catalogueDuProcessus()): number {
+  const mods = entreeDe('domains', spell.domainId?.id, cat)?.windModifiers;
   if (!mods?.length) return 0;
   const circ = ctx.circumstances ?? [];
   let dr = 0;

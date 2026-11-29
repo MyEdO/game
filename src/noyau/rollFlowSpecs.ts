@@ -70,6 +70,9 @@ import type {
 import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings';
 import type { PendingActivity, PendingActivityFields, ActivityOppositionOn } from './interludeFlow';
 import type { Combatant, ReverseQuery, Weapon } from '../engine/types';
+import { catalogueDu } from '../engine/catalogueDu';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
@@ -979,8 +982,8 @@ export function ligneDeProtection(actor: Combatant): RollLineParts {
 
 /** Ligne du Test `test` que nomme une fiche (`testDeRegle`), sur l'acteur vivant : lue par le résolveur et par la
  *  fenêtre de la Course, de l'Approche, de la Chute, de la Fuite et de la Corruption. */
-export function ligneDuTestNomme(actor: Combatant, test: TestNomme): RollLineParts {
-  return rollLine({ actor, test, difficulty: test.difficulty });
+export function ligneDuTestNomme(actor: Combatant, test: TestNomme, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
+  return rollLine({ actor, test, difficulty: test.difficulty }, cat);
 }
 
 /** Ce que teste la Focalisation de `actor` pour `spell` (`focalisationTestee`, le sujet de `resolveFocus`) ; `undefined`
@@ -2609,7 +2612,11 @@ export const FLOWS = paresseux({
     // mutation) → menace 'Mutation'. Résilience (LDB 17 l.68, `caps.forced`) : ce Test en est un comme
     // un autre. Test SIMPLE → aucun plancher opposé ; l'accesseur de dé vient de la lentille.
     caps: { forcer: true, resister: true },
-    resolve: (_s, p, actor) => (actor ? jetPose(jetDeLaLigne(jetDuTestNomme(actor, p.test), ligneDuTestNomme(actor, p.test))) as Partial<PendingCorruption> : null),
+    resolve: (_s, p, actor, get) => {
+      if (!actor) return null;
+      const ligne = ligneDuTestNomme(actor, p.test, get().catalogue);
+      return jetPose(jetDeLaLigne(jetDuTestNomme(actor, p.test), ligne)) as Partial<PendingCorruption>;
+    },
     outcome: (p) => rollOutcome(p.roll, p.target ?? 0, p.sl),
     // Chance « +1 DR » (`bumpSL`, success intact), Résilience (LDB 17 l.68 — dé par défaut ET dé choisi,
     // l'accesseur étant dérivé d'`actorTR`/`applyRoll`) et Résistance (Menace) GLOBALES via la lentille :
@@ -2617,7 +2624,7 @@ export const FLOWS = paresseux({
     lens: {
       actorTR: (p) => p.roll != null ? hydrateTR({ roll: p.roll, ...cibleMesuree({ target: p.target ?? 0, clamped: p.clamped }), success: !!p.success, sl: p.sl ?? 0 }) : null,
       applyRoll: (_s, _slot, _actor, _get, tr) => jetPose(tr),
-      dieTarget: (p, actor) => cibleBrute(ligneDuTestNomme(actor, p.test)),
+      dieTarget: (p, actor, s) => cibleBrute(ligneDuTestNomme(actor, p.test, catalogueDu(s ?? {}))),
       teste: (_s, p) => designeGaranti(p.test, p.test.label),
     },
   }),

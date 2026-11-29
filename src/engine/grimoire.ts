@@ -20,13 +20,14 @@
  */
 import { Combatant } from './types';
 import { bonus, effectiveChar } from './characteristics';
-import { spells, gods, blessingsOf, miraclesOf, chaosSpellsOf, findSpellById, type SpellData } from '../data'; // appartenance sort→dieu par IDS (dataset gods)
-import { castingKindOf } from './combatFeatures/dispatch';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents } from './talentEffects';
 import type { CastingKind } from './combatFeatures/types';
-import { effectiveEntry } from './variants';
 import { itemCapability } from './capabilities';
 import type { CastingNumberMod } from './castingNumber';
+
+type SpellData = EntreeDuDataset<'spells'>;
 
 export interface CasterTalent {
   kind: CastingKind;
@@ -40,10 +41,10 @@ export interface CasterTalent {
 
 /** Talents de lanceur du porteur — lus du REGISTRE de talents (castingKind), specs = `spec` de l'instance
  *  (« Invocation (Sigmar) » → 'Sigmar'), jamais un name-match : ajouter un Talent de lanceur = une def. */
-export function casterTalents(c: Combatant): CasterTalent[] {
+export function casterTalents(c: Combatant, cat: Catalogue = catalogueDuProcessus()): CasterTalent[] {
   const out: CasterTalent[] = [];
-  for (const t of effectiveTalents(c)) {
-    const kind = castingKindOf(t.talentId);
+  for (const t of effectiveTalents(c, cat)) {
+    const kind = entreeDe('talents', t.talentId, cat)?.combat?.castingKind;
     if (!kind) continue;
     out.push({ kind, spec: t.spec || undefined, talentId: t.talentId, niveau: t.times ?? 1 });
   }
@@ -56,10 +57,10 @@ function familyOf(spell: SpellData): CasterTalent['kind'] | null {
 }
 
 /** Nombre de sorts CONNUS de la famille (référence des bandes de coût). */
-export function knownCount(c: Combatant, family: CasterTalent['kind']): number {
+export function knownCount(c: Combatant, family: CasterTalent['kind'], cat: Catalogue = catalogueDuProcessus()): number {
   let n = 0;
   for (const x of c.spells ?? []) {
-    const sp = findSpellById(x); // `c.spells` = ids de sort (runtime)
+    const sp = entreeDe('spells', x, cat);
     if (sp && familyOf(sp) === family) n++;
   }
   return n;
@@ -67,10 +68,10 @@ export function knownCount(c: Combatant, family: CasterTalent['kind']): number {
 
 /** Nombre de Sorts connus d'un Domaine PRÉCIS (`SpellData.domainId`) — `VDM 02 l.190` (« appris au
  *  moins 8 Sorts s'y rapportant »/« du Domaine précédent »). */
-export function domainSpellsKnown(c: Combatant, domainId: string): number {
+export function domainSpellsKnown(c: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus()): number {
   let n = 0;
   for (const x of c.spells ?? []) {
-    if (findSpellById(x)?.domainId?.id === domainId) n++;
+    if (entreeDe('spells', x, cat)?.domainId?.id === domainId) n++;
   }
   return n;
 }
@@ -89,16 +90,16 @@ export function arcaneDomainsOf(spell: SpellData): string[] | null {
 }
 
 /** Le sort est-il un Sort d'Arcanes du Chaos : de la Magie du Chaos, d'aucun Dieu Sombre (`gods.json`). EDOC 13 l.264-266 */
-function estArcaneDuChaos(spell: SpellData): boolean {
-  return spell.family === 'chaos' && !gods.some((g) => g.chaosSpells?.some((id) => id === spell.id));
+function estArcaneDuChaos(spell: SpellData, cat: Catalogue): boolean {
+  return spell.family === 'chaos' && !collectionDuCatalogue('gods', cat).some((g) => g.chaosSpells?.includes(spell.id));
 }
 
 /** LDB 10 ; LDB 46 l.12-14 ; EDOC 13 l.262 */
-export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec'>, spell: SpellData): boolean {
+export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec'>, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
   const fam = familyOf(spell);
   if (t.kind === 'chaos') {
     if (fam === 'arcane') return !spell.ritual && arcaneDomainsOf(spell) == null;
-    return fam === 'chaos' && (t.spec == null || estArcaneDuChaos(spell) || chaosSpellsOf(t.spec).includes(spell.id));
+    return fam === 'chaos' && (t.spec == null || estArcaneDuChaos(spell, cat) || entreeDe('gods', t.spec, cat)?.chaosSpells?.includes(spell.id) === true);
   }
   if (fam !== t.kind) return false;
   if (fam === 'arcane') {
@@ -106,21 +107,22 @@ export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec'>, spell: Spell
     return allowed == null || t.spec == null || allowed.includes(t.spec);
   }
   // Culte ou Dieu par `gods.id` (miracles/blessings), JAMAIS le `subType` (libellé d'affichage).
-  if (fam === 'invocation') return t.spec == null || miraclesOf(t.spec).includes(spell.id);
-  if (fam === 'beni') return t.spec == null || blessingsOf(t.spec).includes(spell.id);
+  if (fam === 'invocation') return t.spec == null || entreeDe('gods', t.spec, cat)?.miracles?.includes(spell.id) === true;
+  if (fam === 'beni') return t.spec == null || entreeDe('gods', t.spec, cat)?.blessings?.includes(spell.id) === true;
   return true;
 }
 
 /** Sorts connus que seule la Magie du Chaos ouvre : un par prise du Talent (LDB 10 l.706-708). */
-function sortsDesPrises(c: Combatant): number {
-  const talents = casterTalents(c);
-  return (c.spells ?? []).map(findSpellById).filter((sp): sp is SpellData =>
-    sp !== undefined && talents.some((t) => t.kind === 'chaos' && talentOuvre(t, sp)) && !talents.some((t) => t.kind !== 'chaos' && talentOuvre(t, sp))).length;
+function sortsDesPrises(c: Combatant, cat: Catalogue): number {
+  const talents = casterTalents(c, cat);
+  return (c.spells ?? []).map((id) => entreeDe('spells', id, cat)).filter((sp): sp is SpellData =>
+    sp !== undefined && talents.some((t) => t.kind === 'chaos' && talentOuvre(t, sp, cat))
+    && !talents.some((t) => t.kind !== 'chaos' && talentOuvre(t, sp, cat))).length;
 }
 
 /** Le Talent du héros qui rend CE sort apprenable (`talentOuvre`). */
-export function eligibleTalent(c: Combatant, spell: SpellData): CasterTalent | undefined {
-  return casterTalents(c).find((t) => talentOuvre(t, spell));
+export function eligibleTalent(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): CasterTalent | undefined {
+  return casterTalents(c, cat).find((t) => talentOuvre(t, spell, cat));
 }
 
 /** Valeur réduite d'un Rituel (`SpellData['ritual']['reduced']`) et la clause qui l'ouvre. */
@@ -132,10 +134,10 @@ export type RitualReduced = NonNullable<NonNullable<SpellData['ritual']>['reduce
  * bénéficie). La clause vise les Domaines que le LANCEUR pratique — ses Talents, jamais le Domaine
  * du Rituel. `null` si le Rituel n'imprime pas de parenthèses ou si le lanceur n'y a pas droit.
  */
-export function ritualReduction(c: Combatant, spell: { ritual?: { reduced?: RitualReduced } }): RitualReduced | null {
+export function ritualReduction(c: Combatant, spell: { ritual?: { reduced?: RitualReduced } }, cat: Catalogue = catalogueDuProcessus()): RitualReduced | null {
   const red = spell.ritual?.reduced;
   if (!red) return null;
-  for (const t of casterTalents(c)) {
+  for (const t of casterTalents(c, cat)) {
     if (t.kind === 'chaos' && red.chaosMagic) return red;
     if (t.kind === 'arcane' && t.spec != null && red.domains.some((d) => d === t.spec)) return red;
   }
@@ -145,9 +147,9 @@ export function ritualReduction(c: Combatant, spell: { ritual?: { reduced?: Ritu
 /** Verdict d'apprentissage de `spell` par `c` (LDB 46 l.14-20, LDB 10, #2312). */
 export type VerdictApprentissage = 'dejaConnu' | 'nonEligible' | 'eligible';
 
-export function verdictApprentissage(c: Combatant, spell: SpellData): VerdictApprentissage {
+export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): VerdictApprentissage {
   if ((c.spells ?? []).some((x) => x === spell.id)) return 'dejaConnu';
-  return eligibleTalent(c, spell) ? 'eligible' : 'nonEligible';
+  return eligibleTalent(c, spell, cat) ? 'eligible' : 'nonEligible';
 }
 
 /**
@@ -166,20 +168,21 @@ export function verdictApprentissage(c: Combatant, spell: SpellData): VerdictApp
  *  - Chaos : le Sort de chaque prise du Talent est inclus (0, `sortsDesPrises`) ; au-delà, 100 PX, une prise
  *    de plus (LDB 10 l.706-708), et +1 Point de Corruption dans les deux cas — appliqués par l'acheteur.
  */
-export function spellCost(c: Combatant, spell: SpellData): number | null {
-  if (verdictApprentissage(c, spell) !== 'eligible') return null;
-  if (spell.ritual) return ritualReduction(c, spell)?.xp ?? spell.ritual.xp;
-  const fam = eligibleTalent(c, spell)!.kind;
+export function spellCost(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): number | null {
+  if (verdictApprentissage(c, spell, cat) !== 'eligible') return null;
+  if (spell.ritual) return ritualReduction(c, spell, cat)?.xp ?? spell.ritual.xp;
+  const talent = eligibleTalent(c, spell, cat)!;
+  const fam = talent.kind;
   if (fam === 'beni') return 0;
-  if (fam === 'chaos') return sortsDesPrises(c) < eligibleTalent(c, spell)!.niveau ? 0 : 100;
-  const known = knownCount(c, fam);
+  if (fam === 'chaos') return sortsDesPrises(c, cat) < talent.niveau ? 0 : 100;
+  const known = knownCount(c, fam, cat);
   if (fam === 'mineure') {
-    const band = Math.max(1, bonus(effectiveChar(c, 'force-mentale')));
+    const band = Math.max(1, bonus(effectiveChar(c, 'force-mentale', cat)));
     if (known < band) return 0; // inclus au Talent (LDB 10 l.714)
     return 50 * Math.ceil(known / band);
   }
   if (fam === 'arcane') {
-    const band = Math.max(1, bonus(effectiveChar(c, 'intelligence')));
+    const band = Math.max(1, bonus(effectiveChar(c, 'intelligence', cat)));
     return 100 * Math.max(1, Math.ceil(known / band));
   }
   // Invocation
@@ -187,14 +190,10 @@ export function spellCost(c: Combatant, spell: SpellData): number | null {
 }
 
 /** Tous les sorts apprenables MAINTENANT par le héros, avec leur coût. */
-export function learnableSpells(c: Combatant): { spell: SpellData; cost: number }[] {
+export function learnableSpells(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { spell: SpellData; cost: number }[] {
   const out: { spell: SpellData; cost: number }[] = [];
-  for (const s0 of spells) {
-    // Énumération du catalogue : chaque entrée est ramenée à sa forme EFFECTIVE (`effectiveEntry`,
-    // `src/engine/variants.ts`) — c'est l'ENTRÉE RENDUE qui en dépend (le NI affiché par
-    // la fiche), `spellCost` ci-dessus ne lisant que `id`/`family`/`domainId`.
-    const sp = effectiveEntry(s0);
-    const cost = spellCost(c, sp);
+  for (const sp of collectionDuCatalogue('spells', cat)) {
+    const cost = spellCost(c, sp, cat);
     if (cost != null) out.push({ spell: sp, cost });
   }
   return out;
@@ -209,11 +208,11 @@ export function carriedGrimoire(c: Combatant): { label: string } | undefined {
 
 /** Sort lançable DEPUIS le grimoire porté (LDB 46 l.95-97, 47 l.19-21, `VDM 12 l.644-652`) : non
  *  mémorisé, du Domaine d'un Talent Magie des Arcanes du lanceur. Ne chiffre AUCUN NI. */
-export function canCastFromGrimoire(c: Combatant, spell: SpellData): boolean {
+export function canCastFromGrimoire(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
   if ((c.spells ?? []).some((x) => x === spell.id)) return false; // mémorisé : pas besoin du livre
   if (!carriedGrimoire(c)) return false;
   if (spell.family !== 'arcane') return false; // un grimoire transcrit des Sorts d'Arcane (pas des Prières)
-  return !!eligibleTalent(c, spell);
+  return !!eligibleTalent(c, spell, cat);
 }
 
 /** NI d'un Sort lu au grimoire (LDB 47 l.21, `VDM 12 l.646-647`) — modificateurs en donnée, passés

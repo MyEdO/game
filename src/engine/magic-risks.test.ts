@@ -4,17 +4,52 @@
  * Vents » (−1 DR/PA d'armure portée), Avantage sur l'Incantation (pas la
  * Focalisation).
  */
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import type { Combatant, ItemInstance } from './types';
 import { makeRNG } from './dice';
-import { setRule, resetRule } from './policy';
 import {
   resolveFocus, castingValue, armourCastDRPenalty, resolveCasting, focusSkillFor,
   incantationArcane,
-  focalisationValue,
+  focalisationValue, castingBaseValue, effectiveSpellRangeTiles,
 } from './magic';
 import { deSelonLaPlage } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
+
+const SOURCE = { book: 'livre-de-base', page: 1 } as const;
+const SORT_DU_TEST = 'sort-de-caracteristique-du-test';
+const PRIERE_DU_TEST = 'priere-de-caracteristique-du-test';
+const GROUPE_D_ARMURE_DU_TEST = 'armure-metallique-de-test';
+const catalogueDIncantation = (regles: LivreDeTest['regles'] = {}) => catalogueDeTest({
+  ...LIVRE_D_INCANTATION,
+  regles,
+  'domains.json': [{ id: 'brume-de-test', label: 'Ombres', type: 'domains', wind: 'Ulgu' }],
+  'skills.json': [
+    { id: 'langue', type: 'skills', label: 'Langue', desc: 'Compétence de test.', source: SOURCE, acces: 'avancee', characteristic: 'intelligence' },
+    { id: 'focalisation', type: 'skills', label: 'Focalisation', desc: 'Compétence de test.', source: SOURCE, acces: 'avancee', characteristic: 'force-mentale' },
+  ],
+  'talents.json': [
+    { id: 'magie-des-arcanes', type: 'talents', label: 'Talent d’Arcane de test', source: SOURCE, max: null, test: null, combat: { castingKind: 'arcane' } },
+    { id: 'magie-du-chaos', type: 'talents', label: 'Talent du Chaos de test', source: SOURCE, max: null, test: null, combat: { castingKind: 'chaos' } },
+  ],
+  'spells.json': [
+    { id: SORT_DU_TEST, family: 'arcane' as const },
+    { id: PRIERE_DU_TEST, family: 'beni' as const },
+  ].map(({ id, family }) => ({
+    id, type: 'spells', family, label: id, ecole: family, subType: null, cn: null, range: null, target: null, duration: null,
+    desc: 'Sort de test.', source: SOURCE,
+  })),
+  'weaponGroups.json': [
+    { id: 'cuir-souple', label: 'Cuir souple', type: 'weaponGroups', kind: 'armour', material: 'leather', couche: 0 },
+    { id: 'cuir-bouilli', label: 'Cuir bouilli', type: 'weaponGroups', kind: 'armour', material: 'leather', couche: 1 },
+    { id: 'mailles', label: 'Mailles', type: 'weaponGroups', kind: 'armour', material: 'metal', couche: 2 },
+    { id: 'armure-du-chaos', label: 'Armure du Chaos', type: 'weaponGroups', kind: 'armour', material: 'chaos', couche: 4 },
+    { id: GROUPE_D_ARMURE_DU_TEST, label: 'Armure métallique du test', type: 'weaponGroups', kind: 'armour', material: 'metal', couche: 2 },
+  ],
+});
+const CATALOGUE = catalogueDIncantation();
+const VDM_ACTIF = catalogueDIncantation({ 'magie-vdm-incantation': true });
 
 function wiz(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -32,7 +67,7 @@ function wiz(p: Partial<Combatant> = {}): Combatant {
 }
 
 const SORT_FEU = { label: 'Boule', ecole: 'Magie des Arcanes', subType: 'Feu', domainId: { id: 'feu' }, cn: 5, desc: 'x' };
-const SORT_OMBRES = { label: 'Voile', ecole: 'Magie des Arcanes', subType: 'Ombres', domainId: { id: 'ombres' }, cn: 4, desc: 'x' };
+const SORT_OMBRES = { label: 'Voile', ecole: 'Magie des Arcanes', subType: 'Ombres', domainId: { id: 'brume-de-test' }, cn: 4, desc: 'x' };
 const SORT_COMMUN = { label: 'Arme aethyrique', ecole: 'Magie des Arcanes', subType: null, cn: 2, desc: 'x' };
 
 describe('Focalisation — spécialisation par Vent (LDB 46)', () => {
@@ -40,7 +75,7 @@ describe('Focalisation — spécialisation par Vent (LDB 46)', () => {
     const c = wiz();
     expect(focusSkillFor(c, SORT_FEU)).toBeTruthy();
     expect(focusSkillFor(c, SORT_OMBRES)).toBeUndefined();
-    const r = resolveFocus(c, SORT_OMBRES, makeRNG(1));
+    const r = resolveFocus(c, SORT_OMBRES, makeRNG(1), undefined, undefined, undefined, undefined, undefined, CATALOGUE);
     expect(r.roll).toBe(0);
     expect(r.log.texte).toContain('Focalisation (Ulgu)'); // AFFICHAGE par Vent (Ombres = Ulgu, LDB 48)
   });
@@ -57,13 +92,13 @@ describe('Focalisation — maladresse élargie (l.140)', () => {
     const c = wiz();
     // On force les jets via un RNG stub.
     const rngFor = (roll: number) => deSelonLaPlage((lo, hi) => (hi === 100 ? roll : lo));
-    const f90 = resolveFocus(c, SORT_FEU, rngFor(90));
+    const f90 = resolveFocus(c, SORT_FEU, rngFor(90), undefined, undefined, undefined, undefined, undefined, CATALOGUE);
     expect(f90.isFumble).toBe(true);
-    const f87 = resolveFocus(c, SORT_FEU, rngFor(87));
+    const f87 = resolveFocus(c, SORT_FEU, rngFor(87), undefined, undefined, undefined, undefined, undefined, CATALOGUE);
     expect(f87.isFumble).toBe(false);
-    const f99 = resolveFocus(c, SORT_FEU, rngFor(99)); // double raté
+    const f99 = resolveFocus(c, SORT_FEU, rngFor(99), undefined, undefined, undefined, undefined, undefined, CATALOGUE); // double raté
     expect(f99.isFumble).toBe(true);
-    const f44 = resolveFocus(c, SORT_FEU, rngFor(44)); // double RÉUSSI → critique, pas maladresse
+    const f44 = resolveFocus(c, SORT_FEU, rngFor(44), undefined, undefined, undefined, undefined, undefined, CATALOGUE); // double RÉUSSI → critique, pas maladresse
     expect(f44.isFumble).toBe(false);
     expect(f44.isCritical).toBe(true);
   });
@@ -75,44 +110,47 @@ describe('« Repousser les Vents » — armure portée (LDB 46 l.150-152)', () =
   const chaosArmour: ItemInstance = { uid: 'a3', name: 'Armure du Chaos', subType: 'armure-du-chaos', kind: 'armor', enc: 2, equipped: true, pa: 2, locs: ['corps'], qualities: [] } as never;
   const plastron: ItemInstance = { uid: 'a4', name: 'Plastron de cuir', subType: 'cuir-bouilli', kind: 'armor', enc: 2, equipped: true, pa: 2, locs: ['corps'], qualities: [] } as never;
   it('−1 DR par PA sur la Localisation la mieux protégée : PA cumulés à la Localisation, cuir souple compris (LDB 63 l.50, l.60)', () => {
-    expect(armourCastDRPenalty(wiz())).toBe(0);
-    expect(armourCastDRPenalty(wiz({ items: [mailles, cuir] }))).toBe(3);
-    expect(armourCastDRPenalty(wiz({ items: [plastron, cuir] }))).toBe(3);
-    expect(armourCastDRPenalty(wiz({ items: [mailles, { ...cuir, locs: ['brasG'] }] }))).toBe(2);
+    expect(armourCastDRPenalty(wiz(), undefined, CATALOGUE)).toBe(0);
+    expect(armourCastDRPenalty(wiz({ items: [mailles, cuir] }), undefined, CATALOGUE)).toBe(3);
+    expect(armourCastDRPenalty(wiz({ items: [plastron, cuir] }), undefined, CATALOGUE)).toBe(3);
+    expect(armourCastDRPenalty(wiz({ items: [mailles, { ...cuir, locs: ['brasG'] }] }), undefined, CATALOGUE)).toBe(2);
   });
   it('Magie des Arcanes (Métal) ignore le métal ; (Bêtes) ignore le cuir — inconditionnel', () => {
     const metalMage = wiz({ items: [mailles], talents: [{ talentId: 'magie-des-arcanes', spec: 'metal', times: 1 }] });
-    expect(armourCastDRPenalty(metalMage)).toBe(0);
-    expect(armourCastDRPenalty({ ...metalMage, items: [mailles, cuir] })).toBe(1);
+    expect(armourCastDRPenalty(metalMage, undefined, CATALOGUE)).toBe(0);
+    expect(armourCastDRPenalty({ ...metalMage, items: [mailles, cuir] }, undefined, CATALOGUE)).toBe(1);
     const beastMage = wiz({ items: [cuir], talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] });
-    expect(armourCastDRPenalty(beastMage)).toBe(0);
+    expect(armourCastDRPenalty(beastMage, undefined, CATALOGUE)).toBe(0);
     // …mais pas l'inverse.
-    expect(armourCastDRPenalty(wiz({ items: [mailles], talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] }))).toBe(2);
+    expect(armourCastDRPenalty(wiz({ items: [mailles], talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] }), undefined, CATALOGUE)).toBe(2);
+  });
+  it('exempte une pièce sélectionnée selon la matière de son groupe dans le catalogue reçu', () => {
+    const sorcier = wiz({ items: [cuir], talents: [{ talentId: 'magie-des-arcanes', spec: 'metal', times: 1 }] });
+    const armureDuTest = { ...mailles, subType: GROUPE_D_ARMURE_DU_TEST };
+
+    expect(armourCastDRPenalty(sorcier, undefined, CATALOGUE)).toBe(1);
+    expect(armourCastDRPenalty(sorcier, [armureDuTest], CATALOGUE)).toBe(0);
   });
   describe('Sorcier du Chaos ignore les armures du Chaos (VDM 02 l.169) — GATÉ par magie-vdm-incantation', () => {
-    afterEach(() => resetRule('magie-vdm-incantation'));
     it('ON + Talent Magie du Chaos : exemption', () => {
-      setRule('magie-vdm-incantation', true);
       const chaosSorcerer = wiz({ items: [chaosArmour], talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }] });
-      expect(armourCastDRPenalty(chaosSorcerer)).toBe(0);
+      expect(armourCastDRPenalty(chaosSorcerer, undefined, VDM_ACTIF)).toBe(0);
     });
     it('ON + Talent Magie du Chaos : le métal ordinaire reste pénalisé', () => {
-      setRule('magie-vdm-incantation', true);
-      expect(armourCastDRPenalty(wiz({ items: [mailles], talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }] }))).toBe(2);
+      expect(armourCastDRPenalty(wiz({ items: [mailles], talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }] }), undefined, VDM_ACTIF)).toBe(2);
     });
     it('ON, SANS le Talent Magie du Chaos : pénalisé même sous armure du Chaos (contrôle négatif)', () => {
-      setRule('magie-vdm-incantation', true);
-      expect(armourCastDRPenalty(wiz({ items: [chaosArmour] }))).toBe(2);
+      expect(armourCastDRPenalty(wiz({ items: [chaosArmour] }), undefined, VDM_ACTIF)).toBe(2);
     });
     it('OFF (défaut) : pénalisé même AVEC le Talent Magie du Chaos — la règle VDM est désactivée', () => {
-      expect(armourCastDRPenalty(wiz({ items: [chaosArmour], talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }] }))).toBe(2);
+      expect(armourCastDRPenalty(wiz({ items: [chaosArmour], talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }] }), undefined, CATALOGUE)).toBe(2);
     });
   });
   it('le DR d\'incantation est réduit par l\'armure (succès conservé)', () => {
     // Valeur 60 (Int 50 + 10) ; jet 10 → DR +5 ; armure 2 PA → DR +3.
     const c = wiz({ items: [mailles] });
     const rngFor = (roll: number) => deSelonLaPlage((lo, hi) => (hi === 100 ? roll : lo));
-    const res = resolveCasting(c, SORT_COMMUN, rngFor(10));
+    const res = resolveCasting(c, SORT_COMMUN, rngFor(10), undefined, undefined, undefined, undefined, undefined, undefined, CATALOGUE);
     expect(res.sl).toBe(3);
     expect(res.cast).toBe(true); // DR 3 ≥ NI 2
   });
@@ -121,7 +159,24 @@ describe('« Repousser les Vents » — armure portée (LDB 46 l.150-152)', () =
 describe('Avantage et magie (l.125)', () => {
   it('l\'Avantage s\'applique à l\'Incantation (+10/point), PAS à la Focalisation', () => {
     const c = wiz({ advantage: 2 });
-    expect(castingValue(c, incantationArcane())).toBe(50 + 10 + 20);
-    expect(focalisationValue(c, { id: 'focalisation', spec: 'feu' })).toBe(45 + 10);
+    expect(castingValue(c, incantationArcane(), CATALOGUE)).toBe(50 + 10 + 20);
+    expect(focalisationValue(c, { id: 'focalisation', spec: 'feu' }, CATALOGUE)).toBe(45 + 10);
+  });
+
+  it('la valeur d’incantation et la portée lisent les effets du même catalogue', () => {
+    const caracteristiques = ['intelligence', 'force-mentale'] as const;
+    const c = wiz({
+      skills: [],
+      activeEffects: caracteristiques.flatMap((characteristic) =>
+        [SORT_DU_TEST, PRIERE_DU_TEST].map((id) => ({
+          label: id, characteristic, bonus: 10, source: { kind: 'sort', id },
+          duration: { scale: 'rounds', left: 1 },
+        }))),
+    });
+    c.characteristics.intelligence = 30;
+    c.characteristics['force-mentale'] = 10;
+    expect(castingBaseValue(c, incantationArcane(), CATALOGUE)).toBe(50);
+    const range = { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' } as const;
+    expect(effectiveSpellRangeTiles(range, c, 'arcane', 0, 1, CATALOGUE)).toBe(30);
   });
 });

@@ -7,10 +7,43 @@
  */
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
-import { findDomainByWind, findDomainById, refLabel, spells } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { focusSpecOf, focusSkillFor } from './magic';
 import { eligibleTalent } from './grimoire';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+
+const source = { book: 'livre-de-base', page: 122 } as const;
+const CATALOGUE = catalogueDeTest({
+  ...LIVRE_D_INCANTATION,
+  'domains.json': [
+    { id: 'bete', label: 'Bête', type: 'domains', wind: 'Ghur' },
+    { id: 'dhar', label: 'Magie noire', type: 'domains', wind: 'Dhar' },
+  ],
+  'skills.json': [{
+    id: 'focalisation', label: 'Focalisation', type: 'skills', specsSource: 'winds',
+    characteristic: 'force-mentale', acces: 'avancee', source, desc: '',
+  }],
+  'talents.json': [
+    { id: 'magie-des-arcanes', label: 'Magie des Arcanes', type: 'talents', specsSource: 'arcaneDomains',
+      combat: { castingKind: 'arcane' }, source, max: 1, test: null, desc: '' },
+    { id: 'beni', label: 'Béni', type: 'talents', specsSource: 'cultBlessings', source, max: 1, test: null, desc: '' },
+    { id: 'invocation', label: 'Invocation', type: 'talents', specsSource: 'cultMiracles', source, max: 1, test: null, desc: '' },
+    { id: 'magie-du-chaos', label: 'Magie du Chaos', type: 'talents', specsSource: 'cultChaos', source, max: 1, test: null, desc: '' },
+  ],
+  'gods.json': [
+    { id: 'sigmar', label: 'Sigmar', type: 'gods', title: 'Culte témoin', blessings: [], miracles: [], source, desc: '' },
+    { id: 'manann', label: 'Manann', type: 'gods', title: 'Culte témoin', blessings: [], miracles: [], source, desc: '' },
+    { id: 'tzeentch', label: 'Tzeentch', type: 'gods', title: 'Culte témoin', blessings: [], miracles: [], source, desc: '' },
+  ],
+  'spells.json': [{
+    id: 'sort-de-la-bete-temoin', label: 'Sort d’épreuve', domainId: { id: 'bete' }, type: 'spells',
+    ecole: 'Magie des Arcanes', family: 'arcane', subType: null, range: null, target: null, duration: null,
+    cn: 7, source, desc: '',
+  }],
+});
 
 function mage(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -23,47 +56,23 @@ function mage(p: Partial<Combatant> = {}): Combatant {
   }) as Combatant;
 }
 
-describe('findDomainByWind — Vent → id de domaine (LDB 48 desc « Domaine du Feu (Aqshy) »)', () => {
-  it('les 8 Vents élémentaires + Dhar résolvent leur domaine', () => {
-    expect(findDomainByWind('Aqshy')?.id).toBe('feu');
-    expect(findDomainByWind('Azyr')?.id).toBe('cieux');
-    expect(findDomainByWind('Chamon')?.id).toBe('metal');
-    expect(findDomainByWind('Ghur')?.id).toBe('bete');
-    expect(findDomainByWind('Ghyran')?.id).toBe('vie');
-    expect(findDomainByWind('Hysh')?.id).toBe('lumiere');
-    expect(findDomainByWind('Shyish')?.id).toBe('mort');
-    expect(findDomainByWind('Ulgu')?.id).toBe('ombres');
-    expect(findDomainByWind('Dhar')?.id).toBe('dhar');
-  });
-  it('un Vent inconnu → undefined', () => {
-    expect(findDomainByWind('Inconnu')).toBeUndefined();
-    expect(findDomainByWind(undefined)).toBeUndefined();
-  });
-  it('chaque domaine élémentaire porte le Vent extrait de son desc', () => {
-    expect(findDomainById('bete')?.wind).toBe('Ghur');
-    expect(findDomainById('feu')?.wind).toBe('Aqshy');
-    // Un domaine non-élémentaire n'a pas de Vent propre.
-    expect(findDomainById('necromancie')?.wind).toBeUndefined();
-  });
-});
-
 describe('refLabel — affichage Vent (focalisation) vs Lore (arcanes) vs Culte (prières)', () => {
   it('Focalisation affiche le VENT du domaine (id bete → « Ghur »)', () => {
-    expect(refLabel('skills', { id: 'focalisation', spec: 'bete' })).toBe('Focalisation (Ghur)');
-    expect(refLabel('skills', { id: 'focalisation', spec: 'dhar' })).toBe('Focalisation (Dhar)');
+    expect(refLabel('skills', { id: 'focalisation', spec: 'bete' }, undefined, CATALOGUE)).toBe('Focalisation (Ghur)');
+    expect(refLabel('skills', { id: 'focalisation', spec: 'dhar' }, undefined, CATALOGUE)).toBe('Focalisation (Dhar)');
   });
   it('Magie des Arcanes affiche le LORE du domaine (id bete → « Bête »)', () => {
-    expect(refLabel('talents', { id: 'magie-des-arcanes', spec: 'bete' })).toBe('Magie des Arcanes (Bête)');
+    expect(refLabel('talents', { id: 'magie-des-arcanes', spec: 'bete' }, undefined, CATALOGUE)).toBe('Magie des Arcanes (Bête)');
   });
   it('Béni/Invocation/Magie du Chaos affichent le nom du dieu (id → label via gods.label)', () => {
-    expect(refLabel('talents', { id: 'beni', spec: 'sigmar' })).toBe('Béni (Sigmar)');
-    expect(refLabel('talents', { id: 'invocation', spec: 'manann' })).toBe('Invocation (Manann)');
-    expect(refLabel('talents', { id: 'magie-du-chaos', spec: 'tzeentch' })).toBe('Magie du Chaos (Tzeentch)');
+    expect(refLabel('talents', { id: 'beni', spec: 'sigmar' }, undefined, CATALOGUE)).toBe('Béni (Sigmar)');
+    expect(refLabel('talents', { id: 'invocation', spec: 'manann' }, undefined, CATALOGUE)).toBe('Invocation (Manann)');
+    expect(refLabel('talents', { id: 'magie-du-chaos', spec: 'tzeentch' }, undefined, CATALOGUE)).toBe('Magie du Chaos (Tzeentch)');
   });
 });
 
 describe('mage Bête — Focalisation ET Talent lanceur matchent un Sort Bête (domainId bete)', () => {
-  const beteSpell = spells.find((s) => s.domainId?.id === 'bete')!;
+  const beteSpell = entreeDe('spells', 'sort-de-la-bete-temoin', CATALOGUE)!;
 
   it('focusSpecOf lit le domainId du Sort', () => {
     expect(focusSpecOf(beteSpell)).toBe('bete');
@@ -79,9 +88,9 @@ describe('mage Bête — Focalisation ET Talent lanceur matchent un Sort Bête (
 
   it('le Talent Magie des Arcanes (Bête) [id bete] rend le Sort Bête apprenable', () => {
     const c = mage({ talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] });
-    expect(eligibleTalent(c, beteSpell)).toBeTruthy();
+    expect(eligibleTalent(c, beteSpell, CATALOGUE)).toBeTruthy();
     // Un mage d'un autre Domaine (Feu) ne peut pas l'apprendre.
     const feuMage = mage({ talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
-    expect(eligibleTalent(feuMage, beteSpell)).toBeFalsy();
+    expect(eligibleTalent(feuMage, beteSpell, CATALOGUE)).toBeFalsy();
   });
 });

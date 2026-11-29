@@ -1,4 +1,3 @@
-import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyMutation, gainCorruption, mutationTableIdFor } from './corruptionFlow';
@@ -11,20 +10,22 @@ import {
   mutationKindFor, attachMutation, mutationLimitExceeded, corruptionThresholdExceeded,
 } from '../engine/corruption';
 import {
-  mutationTableIds, mutationAt, mutationSubTableFor, mutationTableDie, mutationTableRows, rollMutation,
-} from '../data/mutations';
-import { mutationNature, natureDeMutationDe, species } from '../data';
-import { setDataset, resetData } from '../data/overrides';
-import { createHero } from '../engine/character';
+  mutationTableIds, mutationAt, mutationSubTableFor, mutationTableDie, mutationTableRows, rollMutation, natureDeMutationDe,
+} from '../data/schemas/catalogue/mutations';
+import { catalogueDeCorruption, LIVRE_DE_CORRUPTION } from './corruption.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { setDesFixes, desFixes } from '../engine/fixedDie';
 import { canFixDie } from './netOwnership';
 import { draineCascade } from './cascade.testkit';
-import { setRule } from '../engine/policy';
 import type { Combatant } from '../engine/types';
 import { desEnSuite } from '../engine/dice.testkit';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => {
+  banc = ouvrirLeBanc();
+  banc.setState({ catalogue: catalogueDeCorruption() });
+});
+const cat = () => banc.getState().catalogue;
 
 /**
  * MUTATION de Corruption en étapes à TABLE (#942 L5) — les TROIS tirages de la dissolution (LDB 19
@@ -41,8 +42,8 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const HUMAIN = 'humains-reiklander';
 
-function heroSolo(speciesId = HUMAIN, seed = 4): Combatant {
-  const h = createHero({ idNeuf: idsDeTest, speciesId, careerId: 'soldat', label: 'H', seed });
+function heroSolo(speciesId = HUMAIN): Combatant {
+  const h = combattantDeTest({ id: 'heros', kind: 'heros', species: speciesId, label: 'H' });
   h.corruption = 6;
   banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [] });
   return banc.getState().party[0];
@@ -54,10 +55,10 @@ function cheminAvant(hero: Combatant, seed: number) {
   seedBattleRng(seed);
   const rng = battleRng();
   const kindRoll = d100(rng);
-  const kind = mutationKindFor(hero.species, kindRoll);
-  const m = rollMutation(mutationTableIdFor(kind), rng);
+  const kind = mutationKindFor(hero.species, kindRoll, cat());
+  const m = rollMutation(mutationTableIdFor(kind, undefined, cat()), rng, undefined, cat());
   const clone = structuredClone(hero);
-  attachMutation(clone, m, rng);
+  attachMutation(clone, m, rng, cat());
   return { kindRoll, kind, m, suivant: d100(rng), clone };
 }
 
@@ -70,88 +71,83 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
     expect(desFixes()).toBe(false);
   });
 
-  it('registre : une entrée par table RÉELLE de mutationTables.json, lignes projetées de la DONNÉE (par référence)', () => {
-    expect(mutationTableIds().length).toBeGreaterThan(0);
-    for (const id of mutationTableIds()) {
-      const def = tableStepDef(id)!;
+  it('registre : une entrée par table du catalogue, lignes projetées de la DONNÉE (par référence)', () => {
+    expect(mutationTableIds(cat()).length).toBeGreaterThan(0);
+    for (const id of mutationTableIds(cat())) {
+      const def = tableStepDef(id, cat())!;
       expect(def, `table « ${id} » non enregistrée`).toBeDefined();
-      expect(def.rows).toBe(mutationTableRows(id)); // par RÉFÉRENCE : zéro duplication de fourchettes
-      expect(def.die).toEqual(mutationTableDie(id)); // le dé de la DONNÉE (`die`)
+      expect(def.rows).toBe(mutationTableRows(id, cat())); // par RÉFÉRENCE : zéro duplication de fourchettes
+      expect(def.die).toEqual(mutationTableDie(id, cat())); // le dé de la DONNÉE (`die`)
       // La ligne d'affichage est le libellé de la mutation atteinte par le dé (lookup moteur).
       const row = def.rows[0];
-      expect(def.lines(row.min)[0]).toBe(mutationAt(id, row.min).label);
+      expect(def.lines(row.min)[0]).toBe(mutationAt(id, row.min, cat()).label);
     }
   });
 
   it('registre : une table « corps ou esprit » par document de mutation-nature.json, à son dé, et son dé concorde avec le lookup moteur (LDB 19 l.76-81)', () => {
-    for (const doc of mutationNature) {
-      const def = tableStepDef(doc.id)!;
+    for (const doc of LIVRE_DE_CORRUPTION['mutation-nature.json']) {
+      const def = tableStepDef(doc.id, cat())!;
       expect(def, `document « ${doc.id} » sans table de nature`).toBeDefined();
       expect(def.rows).toBe(doc.entries); // les lignes du tableau sont celles de la DONNÉE, par référence
       expect(def.die).toEqual(deDeLaTableTiree(doc));
     }
     // Chaque espèce tire au document de sa race (`refChar`).
-    for (const sp of species) expect(natureDeMutationDe(sp.id).race, sp.id).toBe(sp.refChar);
+    for (const sp of LIVRE_DE_CORRUPTION['species.json']) expect(natureDeMutationDe(sp.id, cat()).race, sp.id).toBe(sp.refChar);
     // Sur TOUT le dé et pour chaque race, l'id de ligne EST la nature du moteur.
     for (const sp of ['hauts-elfes', 'nains', 'halflings', 'ogres', 'gnomes', HUMAIN]) {
-      const doc = natureDeMutationDe(sp);
+      const doc = natureDeMutationDe(sp, cat());
       const decl = { tableId: doc.id };
       for (let die = 1; die <= 100; die++) {
-        expect(rollTableStep({ ...decl, forcedRoll: die }, makeRNG(1)).id, `${sp} @${die}`).toBe(mutationKindFor(sp, die));
+        expect(rollTableStep({ ...decl, forcedRoll: die }, makeRNG(1), { get: banc.getState }).id, `${sp} @${die}`).toBe(mutationKindFor(sp, die, cat()));
       }
     }
   });
 
-  it('le dé de l’étape de nature est celui du document de la race : surchargé à d10, le naturel reste ≤ 10 (#1667)', () => {
+  it('le dé de l’étape de nature est celui du document passé au flux (#1667)', () => {
     const hero = heroSolo('nains');
-    const doc = natureDeMutationDe(hero.species);
-    setDataset('mutationNature', mutationNature.map((d) => (d.id === doc.id ? { ...d, die: { n: 1, sides: 10 } } : d)));
-    try {
-      applyMutation(banc.getState, banc.setState, hero);
-      const nature = banc.getState().pendingCascade!.participants[0];
-      expect(nature.table).toMatchObject({ tableId: doc.id });
-      const naturels = Array.from({ length: 40 }, (_, s) => rollTableStep(nature.table!, makeRNG(s + 1)).roll);
-      expect(Math.max(...naturels)).toBeLessThanOrEqual(10);
-      expect(Math.min(...naturels)).toBeGreaterThanOrEqual(1);
-    } finally {
-      resetData();
-    }
+    const doc = natureDeMutationDe(hero.species, cat());
+    const d10 = { ...doc, die: { n: 1, sides: 10 }, entries: [{ id: 'mentale' as const, min: 1, max: 10 }] };
+    banc.setState({ catalogue: catalogueDeCorruption({ 'mutation-nature.json': [d10] }) });
+    applyMutation(banc.getState, banc.setState, hero);
+    const nature = banc.getState().pendingCascade!.participants[0];
+    expect(nature.table).toMatchObject({ tableId: doc.id });
+    const naturels = Array.from({ length: 40 }, (_, s) => rollTableStep(nature.table!, makeRNG(s + 1), { get: banc.getState }).roll);
+    expect(Math.max(...naturels)).toBeLessThanOrEqual(10);
+    expect(Math.min(...naturels)).toBeGreaterThanOrEqual(1);
   });
 
-  it('registre : surchargé à d10, `TableStepDef.die` = 1d10 ; un id renommé est tirable sous son id neuf (#1667)', () => {
-    const doc = natureDeMutationDe('nains');
-    const avant = tableStepDef(doc.id)!.die;
-    setDataset('mutationNature', mutationNature.map((d) => (d.id === doc.id ? { ...d, id: 'nature-neuve', die: { n: 1, sides: 10 } } : d)));
-    try {
-      expect([avant, tableStepDef('nature-neuve')?.die]).toEqual([{ n: 1, sides: 100 }, { n: 1, sides: 10 }]);
-    } finally {
-      resetData();
-    }
+  it('la famille relit le dé et l’identité du document du nouveau catalogue (#1667)', () => {
+    const doc = natureDeMutationDe('nains', cat());
+    const avant = tableStepDef(doc.id, cat())!.die;
+    const d10 = { ...doc, id: 'nature-neuve', die: { n: 1, sides: 10 }, entries: [{ id: 'mentale' as const, min: 1, max: 10 }] };
+    banc.setState({ catalogue: catalogueDeCorruption({ 'mutation-nature.json': [d10] }) });
+    expect([avant, tableStepDef(d10.id, cat())?.die]).toEqual([{ n: 1, sides: 100 }, { n: 1, sides: 10 }]);
+    expect(tableStepDef(doc.id, cat())).toBeUndefined();
   });
 
   it('`rollMutation` : le dé INJECTÉ résout la table de PREMIER niveau et s’ARRÊTE avant la sous-table', () => {
     // « Tête bestiale » (EDOC 12) : la ligne PORTE une sous-table alignée.
-    const ligne = mutationTableRows('edoc-phys-khorne').find((r) => r.id === 'tete-bestiale')!;
+    const ligne = mutationTableRows('edoc-phys-khorne', cat()).find((r) => r.id === 'tete-bestiale')!;
     const premier = makeRNG(9).int(1, 100); // le flux reste INTACT : aucun dé consommé par un dé posé
     const rng = makeRNG(9);
-    const m = rollMutation('edoc-phys-khorne', rng, ligne.min);
+    const m = rollMutation('edoc-phys-khorne', rng, ligne.min, cat());
     expect(m.id).toBe('tete-bestiale'); // ARRÊT : la sous-table n'a PAS été ré-tirée d'office
     expect(m.roll).toBe(ligne.min);
     expect(d100(rng), 'un dé a été consommé malgré le dé posé').toBe(premier);
     // Le SECOND tirage est injectable à son tour → la descente est pilotable niveau par niveau.
-    const sub = mutationSubTableFor('edoc-phys-khorne', m)!;
+    const sub = mutationSubTableFor('edoc-phys-khorne', m, cat())!;
     expect(sub).toBe('edoc-tete-bestiale-khorne');
-    const feuille = rollMutation(sub, makeRNG(3), 1);
-    expect(feuille.id).toBe(mutationAt(sub, 1).id);
-    expect(mutationSubTableFor(sub, feuille)).toBeNull();
+    const feuille = rollMutation(sub, makeRNG(3), 1, cat());
+    expect(feuille.id).toBe(mutationAt(sub, 1, cat()).id);
+    expect(mutationSubTableFor(sub, feuille, cat())).toBeNull();
     // Sans dé posé, la descente automatique reste celle d'avant (sous-table ré-tirée dans la foulée).
-    expect(rollMutation('edoc-phys-khorne', scripted([ligne.min, 1])).id).toBe(mutationAt(sub, 1).id);
+    expect(rollMutation('edoc-phys-khorne', scripted([ligne.min, 1]), undefined, cat()).id).toBe(mutationAt(sub, 1, cat()).id);
   });
 
   it('SONDE DIFFÉRENTIELLE (option ÉTEINTE) : même mutation, mêmes effets ET même flux RNG qu’avant', () => {
     for (const sp of [HUMAIN, 'nains', 'hauts-elfes']) {
       for (let seed = 1; seed <= 12; seed++) {
-        const hero = heroSolo(sp, seed);
+        const hero = heroSolo(sp);
         const ref = cheminAvant(hero, seed);
         seedBattleRng(seed);
         applyMutation(banc.getState, banc.setState, hero);
@@ -202,14 +198,14 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
     const step = banc.getState().pendingCascade!.participants[0];
     expect(step.kind).toBe('mutationNature');
     expect(stepInteraction(step)).toBe('table'); // dé À POSER → les deux affordances de la modale
-    expect(step.table).toMatchObject({ tableId: natureDeMutationDe(hero.species).id });
+    expect(step.table).toMatchObject({ tableId: natureDeMutationDe(hero.species, cat()).id });
     expect(step.table!.result).toBeUndefined();
     expect(hero.mutations ?? []).toHaveLength(0);
   });
 
   it('LDB 19 l.76 « D’ABORD, vous perdez… ENSUITE, effectuez un lancer » : les Points sont débités À L’ENTRÉE, fenêtre comprise', () => {
     const hero = heroSolo();
-    const bfm = bonus(effectiveChar(hero, 'force-mentale'));
+    const bfm = bonus(effectiveChar(hero, 'force-mentale', cat()));
     expect(bfm, 'fixture sans perte mesurable').toBeGreaterThan(0);
     setDesFixes(true);
     const avant = hero.corruption!;
@@ -217,7 +213,7 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
     expect(hero.corruption, 'les Points ne sont pas débités avant les tirages').toBe(Math.max(0, avant - bfm));
     // CONSÉQUENCE mesurée du débit : pendant la fenêtre de pose, le seuil est relu sur la Corruption
     // DÉJÀ amputée → un nouveau gain n'ouvre PAS un second Test de seuil (donc pas de 2ᵉ mutation).
-    expect(corruptionThresholdExceeded(hero)).toBe(false);
+    expect(corruptionThresholdExceeded(hero, cat())).toBe(false);
     gainCorruption(banc.getState, banc.setState, hero, 1);
     expect(banc.getState().pendingCorruption, 'un 2ᵉ Test de seuil s’est rouvert pendant la fenêtre').toBeNull();
   });
@@ -237,7 +233,7 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
     expect(table.table!.result).toBeUndefined();
     expect(hero.mutations ?? []).toHaveLength(0); // toujours rien appliqué
     // LIGNE choisie dans la donnée, posée par son dé.
-    const ligne = mutationTableRows('physique')[3];
+    const ligne = mutationTableRows('physique', cat())[3];
     banc.getState().jetImposerLeResultat('cascadeTirage', ligne.min, table.id);
     banc.getState().jetValider('cascade');
     const victime = banc.getState().party[0];
@@ -268,16 +264,16 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
   });
 
   it('POSER les dés, ligne à SOUS-TABLE : une TROISIÈME étape est insérée et pilotée', () => {
-    setRule('corruption-tables-edoc', 'khorne');
+    banc.setState({ catalogue: catalogueDeCorruption({ regles: { 'corruption-tables-edoc': 'khorne' } }) });
     const hero = heroSolo();
     setDesFixes(true);
-    applyMutation(banc.getState, banc.setState, hero, undefined, 'khorne');
+    applyMutation(banc.getState, banc.setState, hero);
     const nature = banc.getState().pendingCascade!.participants[0];
     banc.getState().jetImposerLeResultat('cascadeTirage', 12, nature.id); // Corps
     banc.getState().jetValider('cascade');
     const table = banc.getState().pendingCascade!.participants[1];
     expect(table.table!.tableId).toBe('edoc-phys-khorne');
-    const bestiale = mutationTableRows('edoc-phys-khorne').find((r) => r.id === 'tete-bestiale')!;
+    const bestiale = mutationTableRows('edoc-phys-khorne', cat()).find((r) => r.id === 'tete-bestiale')!;
     banc.getState().jetImposerLeResultat('cascadeTirage', bestiale.min, table.id);
     banc.getState().jetValider('cascade');
     // Sous-table INSÉRÉE (pas appliquée d'office) : le 3e dé reste à poser.
@@ -286,7 +282,7 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
     expect(sous.table!.tableId).toBe('edoc-tete-bestiale-khorne');
     expect(sous.table!.result).toBeUndefined();
     expect(banc.getState().party[0].mutations ?? []).toHaveLength(0);
-    const animal = mutationTableRows('edoc-tete-bestiale-khorne')[2];
+    const animal = mutationTableRows('edoc-tete-bestiale-khorne', cat())[2];
     banc.getState().jetImposerLeResultat('cascadeTirage', animal.min, sous.id);
     banc.getState().jetValider('cascade');
     const victime = banc.getState().party[0];
@@ -304,30 +300,46 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
     banc.getState().jetImposerLeResultat('cascadeTirage', 12, nature.id);
     banc.getState().jetValider('cascade');
     const table = banc.getState().pendingCascade!.participants[1];
-    banc.getState().jetImposerLeResultat('cascadeTirage', mutationTableRows('physique')[0].min, table.id);
+    banc.getState().jetImposerLeResultat('cascadeTirage', mutationTableRows('physique', cat())[0].min, table.id);
     banc.getState().jetValider('cascade');
     const victime = banc.getState().party[0];
-    expect(mutationLimitExceeded(victime)).toBe(true);
+    expect(mutationLimitExceeded(victime, cat())).toBe(true);
     expect(victime.damned).toBe(true);
   });
 
-  it('victime NON contrôlée par le siège local (ennemi sans siège MJ) : l’étape est POUSSÉE et le socle la résout D’OFFICE', () => {
+  it('victime sans siège : la table propre au catalogue de la partie est tirée et appliquée d’office', () => {
     const hero = heroSolo();
     setDesFixes(true);
     const npc = { ...structuredClone(hero), id: 'npc-1', kind: 'ennemi', followsCharacterRules: true } as Combatant;
     npc.mutations = [];
     // Le PNJ est ATTEIGNABLE par `actorIn` (sinon la fenêtre se fermerait pour une simple cible
     // introuvable, pas pour la bonne raison) : sans siège MJ pris, il n'est contrôlé par personne.
-    banc.setState({ party: [hero, npc] });
+    const id = 'nature-inconnue-du-processus-5074';
+    expect(tableStepDef(id, cat())).toBeUndefined();
+    const personnage = natureDeMutationDe(npc.species, cat());
+    const natureDeFixture = { ...personnage, id, die: { n: 1, sides: 6 }, entries: [{ id: 'physique' as const, min: 1, max: 6 }] };
+    const mutationDeFixture = { id: 'corpulent', type: 'mutations' as const, label: 'Source propre à la partie', kind: 'physique' as const, desc: '' };
+    const tableDeFixture = {
+      id: 'physique', type: 'mutationTables' as const, label: 'Table propre à la partie', die: { n: 1, sides: 6 },
+      entries: [{ id: 'corpulent' as const, min: 1, max: 6 }],
+    };
+    banc.setState({
+      party: [hero, npc],
+      catalogue: catalogueDeCorruption({
+        'mutation-nature.json': [natureDeFixture], 'mutationTables.json': [tableDeFixture], 'mutations.json': [mutationDeFixture],
+      }),
+    });
     seedBattleRng(2);
     applyMutation(banc.getState, banc.setState, npc);
     // Le porteur n'est tenu par AUCUN siège : le socle a déjà tiré l'étape sous le curseur, elle naît
     // résolue (`cascade.poserLeCurseur`). Aucune branche de flux n'a décidé ça : c'est la politique.
     const nature = banc.getState().pendingCascade!.participants[0];
     expect(nature.kind).toBe('mutationNature');
-    expect(nature.table!.result, 'une table sans siège est restée non tirée').toBeTruthy();
+    expect(nature.table).toMatchObject({ tableId: id, result: { id: 'physique' } });
+    expect(nature.table!.result!.roll).toBeLessThanOrEqual(6);
+    expect(nature.stake).toMatchObject({ key: { entryId: 'physique', entryCategory: 'mutationTables' } });
     draineCascade(banc.getState);
-    expect(banc.getState().party[1].mutations?.length).toBe(1);
+    expect(banc.getState().party[1].mutations).toEqual([expect.objectContaining({ id: 'corpulent', label: 'Source propre à la partie' })]);
   });
 });
 

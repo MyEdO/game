@@ -1,6 +1,7 @@
 import { metaDesChamps, nommerNoeud } from '../grammaire/meta';
 /** EDOC 12 l.170 */
 import { z } from 'zod';
+import type { PorteurDeDe } from '../../../engine/tables';
 import { document } from '../grammaire/document';
 import { plageSchema } from '../grammaire/valeurs';
 import { ref } from '../grammaire/ref';
@@ -27,7 +28,7 @@ const doc = document(
   { rangee, deDeTirage: true },
 );
 
-export const schema = doc.schema;
+export const schema = doc.schema satisfies z.ZodType<PorteurDeDe>;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;

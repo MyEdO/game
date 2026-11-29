@@ -2,23 +2,25 @@
  * Lot E — compléments Corruption : Âme pure (LDB 10, seuil +niveau), « Je te renie ! »
  * (LDB 17 l.67, refus de mutation contre 1 Résilience), exposition par le Trait Corruption.
  */
-import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { gainCorruption } from './corruptionFlow';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeCorruption, LIVRE_DE_CORRUPTION } from './corruption.testkit';
 import { draineCascade } from './cascade.testkit';
 import { corruptionThresholdExceeded } from '../engine/corruption';
-import { idDuHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { createHero } from '../engine/character';
 import { bonus } from '../engine/characteristics';
 import type { Combatant } from '../engine/types';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => {
+  banc = ouvrirLeBanc();
+  banc.setState({ catalogue: catalogueDeCorruption() });
+});
 
-/** Sans Talent aléatoire (`talentsRolled: false`) : aucun tirage d'Âme pure (LDB 10 l.52). */
 function hero(): Combatant {
-  return createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', id: idDuHerosDeScenario('soldat'), seed: 101, talentsRolled: false });
+  return combattantDeTest({ id: 'hero-corruption', kind: 'heros', species: 'humains-reiklander', label: 'Sigmund' });
 }
 
 beforeEach(() => {
@@ -28,14 +30,21 @@ beforeEach(() => {
 
 describe('Âme pure (LDB 10) — seuil de Corruption +niveau', () => {
   it('le talent relève le seuil BFM+BE du nombre de niveaux', () => {
+    const catalogue = catalogueDeTest({
+      ...LIVRE_DE_CORRUPTION,
+      'talents.json': [{
+        id: 'ame-pure', type: 'talents', label: 'Âme pure', max: { bonusOf: 'force-mentale' }, test: null,
+        source: { book: 'livre-de-base', page: 132 }, combat: { corruptionThreshold: true },
+      }],
+    });
     const h = hero();
     const base = bonus(h.characteristics['force-mentale']) + bonus(h.characteristics.endurance);
     h.corruption = base + 1;
-    expect(corruptionThresholdExceeded(h)).toBe(true);
+    expect(corruptionThresholdExceeded(h, catalogue)).toBe(true);
     h.talents = [...h.talents, { talentId: 'ame-pure', times: 2 }];
-    expect(corruptionThresholdExceeded(h)).toBe(false); // seuil +2
+    expect(corruptionThresholdExceeded(h, catalogue)).toBe(false);
     h.corruption = base + 3;
-    expect(corruptionThresholdExceeded(h)).toBe(true);
+    expect(corruptionThresholdExceeded(h, catalogue)).toBe(true);
   });
 });
 

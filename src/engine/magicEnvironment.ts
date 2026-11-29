@@ -13,11 +13,12 @@
  * connaît ni la scène ni le calendrier.
  */
 import type { Combatant } from './types';
-import { rule } from './policy';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { chaosDomainOf } from './combatFeatures/dispatch';
-import { findSaturationLevelById, findArcanePhenomenonById, findArcaneTableById } from '../data/arcanePhenomena';
+import { findSaturationLevelById, findArcanePhenomenonById, findArcaneTableById } from '../data/schemas/catalogue/arcanePhenomena';
 import type { CastingNumberMod } from './castingNumber';
-import type { ArcaneTableRow, PhenomenonScope, PhenomenonTest, PhenomenonTestMod } from '../data/arcanePhenomena';
+import type { ArcaneTableRow, PhenomenonScope, PhenomenonTest, PhenomenonTestMod } from '../data/schemas/catalogue/arcanePhenomena';
 import { findTableEntry } from './tables';
 
 export type { PhenomenonTest };
@@ -55,13 +56,14 @@ function scopeMatches(
   spell: SpellDomainRef,
   env: MagicEnvironment,
   caster: Combatant | undefined,
+  cat: Catalogue,
 ): boolean {
   if (!scope) return true;
   const domain = spell.domainId?.id ?? null;
   const dominant = env.dominantWinds ?? [];
   if (scope.domains && domain != null && scope.domains.some((d) => d === domain)) return true;
   if (scope.domainsExcept && domain != null && !scope.domainsExcept.some((d) => d === domain)) return true;
-  if (scope.chaosMagic && caster && chaosDomainOf(caster) != null) return true;
+  if (scope.chaosMagic && caster && chaosDomainOf(caster, cat) != null) return true;
   if (scope.dominantWinds && domain != null && dominant.includes(domain)) return true;
   if (scope.nonDominantWinds && domain != null && !dominant.includes(domain)) return true;
   return false;
@@ -88,11 +90,11 @@ export function modDR(mod: PhenomenonTestMod, chosen?: number): number {
   return Math.min(Math.max(chosen, lo), Math.max(mod.dr, hi));
 }
 
-function modsOf(env: MagicEnvironment): { mod: PhenomenonTestMod; chosen?: number; winds?: readonly string[] }[] {
+function modsOf(env: MagicEnvironment, cat: Catalogue): { mod: PhenomenonTestMod; chosen?: number; winds?: readonly string[] }[] {
   const out: { mod: PhenomenonTestMod; chosen?: number; winds?: readonly string[] }[] = [];
-  for (const mod of findSaturationLevelById(env.saturationLevelId)?.testMods ?? []) out.push({ mod });
+  for (const mod of findSaturationLevelById(env.saturationLevelId, cat)?.testMods ?? []) out.push({ mod });
   for (const occ of env.phenomena ?? []) {
-    for (const mod of findArcanePhenomenonById(occ.id)?.testMods ?? []) out.push({ mod, chosen: occ.dr, winds: occ.winds });
+    for (const mod of findArcanePhenomenonById(occ.id, cat)?.testMods ?? []) out.push({ mod, chosen: occ.dr, winds: occ.winds });
   }
   return out;
 }
@@ -105,13 +107,14 @@ export function environmentTestDR(
   spell: SpellDomainRef,
   test: PhenomenonTest,
   env: MagicEnvironment = {},
-  caster?: Combatant,
+  caster: Combatant | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  if (rule('magie-vdm-environnementale') !== true) return 0;
+  if (regle('magie-vdm-environnementale', cat) !== true) return 0;
   let dr = 0;
-  for (const { mod, chosen, winds } of modsOf(env)) {
+  for (const { mod, chosen, winds } of modsOf(env, cat)) {
     if (!mod.tests.includes(test)) continue;
-    if (!scopeMatches(mod.scope, spell, env, caster)) continue;
+    if (!scopeMatches(mod.scope, spell, env, caster, cat)) continue;
     if (!windRestrictionHolds(mod, spell, winds)) continue;
     dr += modDR(mod, chosen);
   }
@@ -123,21 +126,21 @@ export function environmentTestDR(
  * collecte que `environmentTestDR`, même garde d'option. Aucun lieu n'est nommé : la liste sort des
  * `niMods` des phénomènes présents. Le calcul lui-même vit dans `effectiveCastingNumber`.
  */
-export function environmentNIMods(env: MagicEnvironment = {}): CastingNumberMod[] {
-  if (rule('magie-vdm-environnementale') !== true) return [];
+export function environmentNIMods(env: MagicEnvironment = {}, cat: Catalogue = catalogueDuProcessus()): CastingNumberMod[] {
+  if (regle('magie-vdm-environnementale', cat) !== true) return [];
   const out: CastingNumberMod[] = [];
-  for (const occ of env.phenomena ?? []) out.push(...(findArcanePhenomenonById(occ.id)?.niMods ?? []));
+  for (const occ of env.phenomena ?? []) out.push(...(findArcanePhenomenonById(occ.id, cat)?.niMods ?? []));
   return out;
 }
 
 /** L'Incantation Critique est-elle ÉLARGIE aux réussites finissant par 0 (Jonction saturée,
  *  `VDM 14` folio 198) par l'un des phénomènes présents ? */
-export function environmentWidensCrit(env: MagicEnvironment = {}): boolean {
-  if (rule('magie-vdm-environnementale') !== true) return false;
-  return (env.phenomena ?? []).some((occ) => findArcanePhenomenonById(occ.id)?.critOnTens === true);
+export function environmentWidensCrit(env: MagicEnvironment = {}, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (regle('magie-vdm-environnementale', cat) !== true) return false;
+  return (env.phenomena ?? []).some((occ) => findArcanePhenomenonById(occ.id, cat)?.critOnTens === true);
 }
 
 /** Tirage sur une table du chapitre (`findTableEntry` — jamais un lookup recodé). */
-export function rollArcaneTable(tableId: string, roll: number): ArcaneTableRow {
-  return findTableEntry(findArcaneTableById(tableId).entries, roll);
+export function rollArcaneTable(tableId: string, roll: number, cat: Catalogue = catalogueDuProcessus()): ArcaneTableRow {
+  return findTableEntry(findArcaneTableById(tableId, cat).entries, roll);
 }

@@ -3,7 +3,7 @@
  * relit à chaque tirage (#1692, #2889 D10) : le conteneur est figé, jamais la donnée qu'il interroge.
  */
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
-import { ouvrirLeBanc } from './banc.testkit';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { peripeties } from '../data';
 import { DATASET_KEYS, OBJECT_DATASET_KEYS, datasetArray, datasetObject, setDataset, setObjectDataset } from '../data/overrides';
 import { makeRNG } from '../engine/dice';
@@ -29,14 +29,18 @@ function datasetsRelusPar(famille: () => ReadonlyMap<string, unknown>): string[]
   return relus;
 }
 
-beforeEach(() => { ouvrirLeBanc(); });
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc(); });
 
 describe('tablesDuJeu — une donnée tirable éditée se relit au tirage suivant', () => {
   it('chaque famille de tables tirables relit au moins un dataset après son édition', () => {
     const familles = tablesDuJeu().famillesTirables;
     expect(familles.length, 'des familles sont déclarées').toBeGreaterThan(0);
     const figees = familles
-      .map((famille, rang) => ({ tables: [...famille().keys()].slice(0, 2).join(', '), relus: datasetsRelusPar(famille), rang }))
+      .map((famille, rang) => {
+        const lire = () => famille(banc.getState().catalogue);
+        return { tables: [...lire().keys()].slice(0, 2).join(', '), relus: datasetsRelusPar(lire), rang };
+      })
       .filter((f) => f.relus.length === 0)
       .map((f) => `famille n°${f.rang} (${f.tables})`);
     expect(figees, 'une famille qui ne relit aucun dataset sert la donnée d’avant l’édition').toEqual([]);

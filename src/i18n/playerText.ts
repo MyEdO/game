@@ -18,9 +18,9 @@
  * (`x as PlayerText`, `<PlayerText>x`, sous tableau/`readonly`/générique, et l'ALIAS de type). Restent
  * hors portée : l'ANNOTATION d'une valeur déjà élargie, le RENOMMAGE à l'import, l'alias GÉNÉRIQUE ou
  * calculé. Tous les minteurs sont sous ce lint (#1709 C3c-3b, #1988), chacun par exemption AU SITE avec
- * sa raison : `t()` (`i18n/index.ts`), `composeRollLabel` (`noyau/rollSeam.ts`), les deux casts du
- * minteur (b) — `data/index.ts` (`dataLabel`) et `data/mutations.ts` (`mutationTablePlayerLabel`) —, le nom d'un
- * combattant `nomDe` (`engine/nom.ts`, #4017), celui d'un porteur en vue `nomEnVue` (`noyau/visionDuGroupe.ts`, #4017)
+ * sa raison : `t()` (`i18n/index.ts`), `composeRollLabel` (`noyau/rollSeam.ts`), le minteur (b) `dataLabel`
+ * (`data/schemas/dataLabel.ts`), le nom d'un combattant `nomDe` (`engine/nom.ts`, #4017),
+ * celui d'un porteur en vue `nomEnVue` (`noyau/visionDuGroupe.ts`, #4017)
  * et la fabrique de fixture `i18n/fixtureText.ts`.
  *
  * La CONCATÉNATION blanchit à l'envers : `` `${a} — ${b}` `` de deux `PlayerText` rend un `string` nu.

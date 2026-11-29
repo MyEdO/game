@@ -8,6 +8,7 @@
  * `netOwnership.jetFigeRevele` sur `JET_FIGE` gouverne les faits du dé figé et de l'opposition (#990).
  */
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FlowKey } from './flowVerbs';
 import type { HostJet } from './slotsDeJet';
 import type {
@@ -36,7 +37,11 @@ import { castInfo, castInfoIsPrayer, castTestOf } from '../engine/magic';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { formatDice } from '../engine/dice';
 import { formatWardSave } from '../engine/traits/dispatch';
-import { findCrewRoleById, findSpellById, refLabel, testSkillLabel } from '../data';
+import { findCrewRoleById, refLabel, testSkillLabel } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel as refLabelSousCatalogue } from '../data/schemas/catalogue/libelles';
+import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
 import { HORS_MODAL, MODAL_DEFS, type HorsModalDef, type ModalDef } from './modalArbiter';
 import { attackWeaponOf, faitsPrevusDeLaFuite, faitsPrevusDeLaRangee, faitsPrevusDeLOups, faitsPrevusDuCritique } from './combatFlow';
@@ -285,14 +290,14 @@ export const libelleDuTestNomme = (test: Pick<TestNomme, 'skill'>): string => re
 export const libelleDuTestDeScene = (pt: { skill?: string; label: string }): string => pt.skill ?? pt.label;
 
 /** Ce que nomme la ligne du Test d'incantation du sort `spellId` : la Compétence testée (`castInfo`), et le sort. LDB 40 l.13 ; LDB 46 l.22-24 */
-function referencesDIncantation(spellId: string): { reference: ReferenceDeJet | null; sort: ReferenceDeSort } {
-  const spell = findSpellById(spellId);
+function referencesDIncantation(spellId: string, cat: Catalogue): { reference: ReferenceDeJet | null; sort: ReferenceDeSort } {
+  const spell = entreeDe('spells', spellId, cat);
   return { reference: spell ? referenceDeCompetence(castInfo(spell).skill) : null, sort: { genre: 'sort', id: spellId } };
 }
 
 /** Le libellé de ligne d'une incantation : la Prière, ou l'Incantation et son NI. */
-export function libelleDIncantation(spellId: string): string {
-  const spell = findSpellById(spellId);
+export function libelleDIncantation(spellId: string, cat: Catalogue = catalogueDuProcessus()): string {
+  const spell = entreeDe('spells', spellId, cat);
   if (!spell) return '';
   return castInfoIsPrayer(spell) ? 'Prière' : `Incantation / NI ${spell.cn ?? 0}`;
 }
@@ -488,7 +493,7 @@ function rangees<P extends { id: string; result?: unknown; refus?: unknown }>(pa
  * LE LECTEUR DE CHAQUE FLUX DE JET (`FLOW_VERBS`) — table TOTALE : un flux neuf déclare comment ses jets se lisent.
  * `null` : son pending est fermé.
  */
-const LECTEURS: Record<FlowKey, (s: Jeu) => JetLuEnVue | null> = {
+const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>) => JetLuEnVue | null> = {
   attaque: (s) => {
     const pa = s.pendingAttack;
     if (!pa) return null;
@@ -539,12 +544,13 @@ const LECTEURS: Record<FlowKey, (s: Jeu) => JetLuEnVue | null> = {
   incantation: (s) => {
     const pc = s.pendingCast;
     if (!pc) return null;
+    const cat = catalogueDu(s);
     const r = pc.result;
     const revele = jetFigeRevele(s, JET_FIGE.incantation(s, pc));
     const annonce = !r || revele ? fenetreDIncantation(s)?.ligne : undefined;
-    return vue('incantation', [ligne(pc.casterId, libelleDIncantation(pc.spellId), r && { ...castTestOf(r), sl: r.slPropre ?? r.sl }, annonce?.target, {
+    return vue('incantation', [ligne(pc.casterId, libelleDIncantation(pc.spellId, cat), r && { ...castTestOf(r), sl: r.slPropre ?? r.sl }, annonce?.target, {
       masque: revele ? undefined : 'roll',
-      ...referencesDIncantation(pc.spellId),
+      ...referencesDIncantation(pc.spellId, cat),
       mods: annonce?.mods,
       composition: annonce && compositionDuJet(annonce),
       critique: r?.isCritical,
@@ -561,7 +567,8 @@ const LECTEURS: Record<FlowKey, (s: Jeu) => JetLuEnVue | null> = {
     if (!pc || !cast) return attente;
     const tranche = csp.participants.length === 1 && csp.participants[0].result;
     if (tranche) {
-      const lanceur = ligne(pc.casterId, libelleDIncantation(pc.spellId), cast, undefined, referencesDIncantation(pc.spellId));
+      const cat = catalogueDu(s);
+      const lanceur = ligne(pc.casterId, libelleDIncantation(pc.spellId, cat), cast, undefined, referencesDIncantation(pc.spellId, cat));
       return vue('contreSort', [lanceur, ...reponses], oppositionEnVue(resolveOpposed(cast, tranche.counter)), undefined, 'oppose');
     }
     const comparaisons = reponses.flatMap((l, i) => {
@@ -697,10 +704,13 @@ const LECTEURS: Record<FlowKey, (s: Jeu) => JetLuEnVue | null> = {
   corruption: (s) => {
     const p = s.pendingCorruption;
     if (!p) return null;
+    const cat = catalogueDu(s);
     const hero = actorIn(s, p.heroId);
     const gain = gainDeLExposition(p);
-    const fait = hero && gain > 0 ? faitDuGainDeCorruption(s, hero, gain) : null;
-    return vue('corruption', [{ ...ligne(p.heroId, libelleDuTestNomme(p.test), p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, cibleDuLecteur(s, p.heroId, (c) => ligneDuTestNomme(c, p.test)), { reference: referenceDuSujet(p.test) }),
+    const fait = hero && gain > 0 ? faitDuGainDeCorruption(s, hero, gain, cat) : null;
+    const libelle = refLabelSousCatalogue('skills', p.test.skill, undefined, cat);
+    const cible = cibleDuLecteur(s, p.heroId, (c) => ligneDuTestNomme(c, p.test, cat));
+    return vue('corruption', [{ ...ligne(p.heroId, libelle, p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, cible, { reference: referenceDuSujet(p.test) }),
       ...(fait ? { faits: [fait] } : {}) }]);
   },
   test: (s) => {

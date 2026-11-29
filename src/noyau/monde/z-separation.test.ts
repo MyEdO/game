@@ -18,6 +18,9 @@ import type { Combatant } from '../../engine/types';
 import type { Scene, SceneEntity, SceneEffectZone } from './scene';
 import type { Pt } from './path';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+
+const CAT = catalogueDeTest({});
 
 const mk = (id: string, x: number, y: number, z = 0, h = 0): Combatant =>
   (blessuresSurLeProfil({
@@ -107,27 +110,27 @@ describe('z-blindness #807 — zoneCovers / onCross / perRound / barrière', () 
   it("onCross (crossZones) — NÉGATIF : mover z0 traverse le même (x,y) que la zone z1, inerte", () => {
     const mover = mk('m', 3, 4, 0);
     const path: Pt[] = [{ x: 3, y: 4, z: 0 }, { x: 4, y: 4, z: 0 }, { x: 5, y: 4, z: 0 }];
-    const lines = crossZones([zoneOnZ1], mover, path, noCaster, rng, idsDeTest);
+    const lines = crossZones([zoneOnZ1], mover, path, noCaster, rng, idsDeTest, undefined, CAT);
     expect(lines).toEqual([]);
     expect(mover.wounds.current).toBe(20);
   });
   it('onCross (crossZones) — POSITIF : mover z1 traverse la case couverte, subit onCross', () => {
     const mover = mk('m', 3, 4, 1);
     const path: Pt[] = [{ x: 3, y: 4, z: 1 }, { x: 4, y: 4, z: 1 }, { x: 5, y: 4, z: 1 }];
-    const lines = crossZones([zoneOnZ1], mover, path, noCaster, rng, idsDeTest);
+    const lines = crossZones([zoneOnZ1], mover, path, noCaster, rng, idsDeTest, undefined, CAT);
     expect(lines.length).toBeGreaterThan(0);
     expect(mover.wounds.current).toBe(15);
   });
 
   it("perRound (zonesRoundTick) — NÉGATIF : combattant z0 stationné au même (x,y), inerte", () => {
     const c = mk('c', 4, 4, 0);
-    const out = zonesRoundTick([zoneOnZ1], [c], rng, idsDeTest);
+    const out = zonesRoundTick([zoneOnZ1], [c], rng, idsDeTest, undefined, CAT);
     expect(out).toEqual([]);
     expect(c.wounds.current).toBe(20);
   });
   it('perRound (zonesRoundTick) — POSITIF : combattant z1 stationné dedans, subit perRound', () => {
     const c = mk('c', 4, 4, 1);
-    const out = zonesRoundTick([zoneOnZ1], [c], rng, idsDeTest);
+    const out = zonesRoundTick([zoneOnZ1], [c], rng, idsDeTest, undefined, CAT);
     expect(out.length).toBe(1);
     expect(c.wounds.current).toBe(15);
   });

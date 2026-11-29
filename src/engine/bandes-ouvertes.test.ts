@@ -5,7 +5,8 @@ import { moraleBand } from './crewMorale';
 import { progressionMovement } from './shipNavigation';
 import { orientationOutcome, overspeedRow, pursuitDistanceGain } from './seaNavigation';
 import { evenementsDeBord, resolveFastVoyage } from './seaVoyage';
-import { findEffectTableById } from '../data/effectTables';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 
 /**
  * Bandes OUVERTES de la donnée (`null`, `tableOuverte`, `src/engine/tables.ts`) : les bornes infinies
@@ -37,7 +38,13 @@ describe('bandes ouvertes — la valeur extrême tombe dans la bande extrême', 
     expect(resolveFastVoyage(1000, 0, 0, makeRNG(1)).palier.id).toBe('parfait');
   });
 
-  it('Table d’effets (VDM 12 l.435, « 11+ ») : 50 → « Grosse explosion ! »', () => {
-    expect(findTableEntry(findEffectTableById('vdm-catastrophes-de-brassage').entries, 50).label).toBe('Grosse explosion !');
+  it('Table d’effets (VDM 12 l.435) : dé déclaré et borne haute ouverte', () => {
+    const id = 'catastrophes-de-test';
+    const cat = catalogueDeTest({ 'tables.json': [{
+      id, type: 'tables', label: 'Catastrophes de test', die: { n: 2, sides: 10 }, borneHauteOuverte: true,
+      entries: [{ min: 2, max: 10, ops: [] }, { min: 11, max: null, label: 'Explosion de test', ops: [] }],
+    }] });
+    expect(effectTableDie(id, cat)).toEqual({ n: 2, sides: 10 });
+    expect(findTableEntry(findEffectTableById(id, cat).entries, 50).label).toBe('Explosion de test');
   });
 });

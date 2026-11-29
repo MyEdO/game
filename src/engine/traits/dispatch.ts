@@ -12,18 +12,18 @@ import { ARG_JOKER, type TraitPose } from '../../data/schemas/grammaire/referenc
 import { actorHasSkill } from '../skills';
 import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeTrait';
 import {
-  charAbr,
   findTraitById,
   findQualityById,
   findDamageTypeById,
-  findGodById,
   findConditionById,
   findCreatureById,
-  SPEC_SOURCES,
   type SpecsSource,
   type TraitCapabilities,
   type TraitData,
 } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
 import type { PassiveMod } from '../ops';
 import { t, type MsgKey } from '../../i18n';
 import { cibleDeLArg, libelleDeCible, type NomDIndividu } from '../psych/ciblage';
@@ -37,12 +37,12 @@ export const traitLabelById = (id: string): string => findTraitById(id)?.label ?
  *  (trait indice-seul, arg descriptif libre) ou joker « au choix » → verbatim. Un id INCONNU / texte
  *  libre (`specsOpen`) reste verbatim — `SPEC_SOURCES[source].label` le rend tel quel (repli `?? id`),
  *  la saveur libre est donc préservée sans cas spécial. */
-function resolveTraitArg(def: TraitData | undefined, arg: string): string {
+function resolveTraitArg(def: TraitData | undefined, arg: string, cat: Catalogue): string {
   const source = def?.specsSource;
   if (!source || ARG_JOKER.test(arg.trim())) return arg;
   const cle = arg.trim();
-  const dieu = def.capabilities?.spellcaster ? findGodById(cle) : undefined;
-  return dieu?.chaosSpells?.length ? dieu.label : SPEC_SOURCES[source].label(cle);
+  const dieu = def.capabilities?.spellcaster ? entreeDe('gods', cle, cat) : undefined;
+  return dieu?.chaosSpells?.length ? dieu.label : libelleDeSpecSource(source, cle, cat);
 }
 
 /** Traits dont la valeur est un BONUS de Dégâts signé (« Morsure +9 », « À distance +8 ») — affichés
@@ -57,32 +57,40 @@ function resolveTraitArg(def: TraitData | undefined, arg: string): string {
  *  (Poison, Difficulté Difficile (–20)) », MDG 16 l.226). Forme d'ALLER-RETOUR de l'éditeur : l'affichage
  *  passe par `traitLisible`. */
 export function formatTrait(t: TraitPose): string {
-  return formaterTrait(t, (_id, def, arg) => resolveTraitArg(def, arg));
+  const cat = catalogueDuProcessus();
+  return formaterTrait(t, (_id, def, arg) => resolveTraitArg(def, arg, cat), cat);
 }
 
 /** Libellé JOUEUR d'un Trait posé (inspection, fiches, journal, Codex, libellé d'attaque) : `formatTrait`, la
  *  Cible psy de son `arg` (`cibleDeLArg`) dite par `libelleDeCible`, l'individu nommé par `nomDIndividu`. */
-export function traitLisible(t: TraitPose, nomDIndividu?: NomDIndividu): string {
+export function traitLisible(
+  t: TraitPose,
+  nomDIndividu: NomDIndividu | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): string {
   return formaterTrait(t, (id, def, arg) => {
-    const cible = cibleDeLArg(id, arg);
-    return cible === undefined ? resolveTraitArg(def, arg) : libelleDeCible(cible, nomDIndividu);
-  });
+    const cible = cibleDeLArg(id, arg, cat);
+    return cible === undefined ? resolveTraitArg(def, arg, cat) : libelleDeCible(cible, nomDIndividu);
+  }, cat);
 }
 
 /** Le rendu d'un Trait posé, son `arg` lu par `lireArg`. */
-function formaterTrait(t: TraitPose, lireArg: (id: string, def: TraitData | undefined, arg: string) => string): string {
-  const td = findTraitById(t.id);
-  const label = traitLabelById(t.id);
+function formaterTrait(t: TraitPose, lireArg: (id: string, def: TraitData | undefined, arg: string) => string, cat: Catalogue): string {
+  const td = entreeDe('traits', t.id, cat);
+  const label = td?.label ?? t.id;
   const head = t.count != null ? `${t.count} ${label}` : label;
   const isAttack = !!td?.attaque;
   const ward = !isAttack && !!td?.capabilities?.wardSave;
   const val = t.plage ? ` ${t.plage.min}-${t.plage.max}` : typeof t.value !== 'number' ? '' : isAttack ? ` +${t.value}` : ward ? ` ${t.value}+` : ` ${t.value}`;
-  const relatif = t.value === undefined || typeof t.value === 'number' ? undefined : formaterIndiceRelatif(t.value, charAbr);
+  const relatif = t.value === undefined || typeof t.value === 'number' ? undefined : formaterIndiceRelatif(t.value, (cle) => {
+    const carac = entreeDe('characteristics', cle, cat);
+    return (carac?.nature === 'roll' ? carac.abr : undefined) ?? cle;
+  });
   const rel = relatif ? ` (${relatif})` : '';
   const aspect = [t.arg ? lireArg(t.id, td, t.arg) : '', t.difficulte ? `Difficulté ${DIFFICULTY_LABELS[t.difficulte]}` : ''].filter(Boolean).join(', ');
   const arg = t.parLocalisation ? ` (${formaterParLocalisation(t.parLocalisation)})` : aspect ? ` (${aspect})` : '';
   const range = t.range != null ? ` (${t.range})` : '';
-  const conferes = (t.confere ?? []).map((c) => ` (${formaterTrait(c, lireArg)})`).join('');
+  const conferes = (t.confere ?? []).map((c) => ` (${formaterTrait(c, lireArg, cat)})`).join('');
   // Attaques : « Nom +Dégâts (Type) [(portée)] (conférés) » ; autres : « Nom (Spec) Indice ».
   return isAttack ? `${head}${val}${rel}${arg}${range}${conferes}` : `${head}${arg}${rel}${val}${range}`;
 }

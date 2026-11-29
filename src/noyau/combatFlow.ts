@@ -479,6 +479,8 @@ import { scatter } from '../engine/scatter';
 import { TIME_COST } from '../engine/timeCost';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { findSpell, findSpellById } from '../data/index';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Résout un sort par ID STABLE. SOURCE UNIQUE de la résolution de sort dans le flux de combat.
  *  `Combatant.spells` = ids au runtime (créatures via spawn, héros assemblés) → AUCUN repli libellé
@@ -1614,7 +1616,7 @@ export function ligneDeDefense(
 export function previewCast(
   caster: Combatant,
   spell: NonNullable<ReturnType<typeof findSpell>>,
-  opts?: {
+  opts: {
     missile?: boolean;
     /** Le jet est tombé : les Vents Tourbillonnants s'y lisent, révélés ou non (`ventsAnnonces`). */
     jete?: boolean;
@@ -1622,17 +1624,18 @@ export function previewCast(
      *  la victime, attribut et environnement de Domaine (`castContextMods`) compris. Absent (aucune
      *  cible désignée) : aperçu de la seule valeur du lanceur. */
     ctx?: { s: Jeu; target: Combatant; skipWard?: boolean };
-  },
+  } | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { label: string; base: number; target: number; mods: ModLine[] } {
   const ci = castInfo(spell);
-  const target = castingValue(caster, ci);
+  const target = castingValue(caster, ci, cat);
   const advLine = advantageModLine(caster); // Tests d'Incantation
-  const penMod = castPenaltyMod(caster, ci.skill.id); // contrecoups actifs (Imparfaite/Colère)
+  const penMod = castPenaltyMod(caster, ci.skill.id, cat); // contrecoups actifs (Imparfaite/Colère)
   const windsLine = opts?.ctx ? ventsAnnonces(opts.ctx.s.battle, !!opts.jete) : null;
   const windsMod = windsLine?.value ?? 0;
   const isPrayer = !ci.requireNI; // la branche de résolution, pas un proxy sur `cn`
-  const ni = castingNumberOf(spell, {}, [], caster);
-  const ctx = opts?.ctx ? castContextMods(opts.ctx.s, caster, opts.ctx.target, spell, { skipWard: opts.ctx.skipWard }) : null;
+  const ni = castingNumberOf(spell, {}, [], caster, cat);
+  const ctx = opts?.ctx ? castContextMods(opts.ctx.s, caster, opts.ctx.target, spell, { skipWard: opts.ctx.skipWard }, cat) : null;
   const mods: ModLine[] = [
     ...(advLine ? [advLine] : []),
     ...(penMod ? [{ label: 'Contrecoup', value: penMod, famille: 'jet' as const }] : []),
@@ -1641,7 +1644,7 @@ export function previewCast(
   ];
   return {
     label: isPrayer ? tr('cf.libelleDeLaPriere') : tr('cf.libelleDuSort', { ni }), // le test reste Langue (Magick) — « Projectile magique » ne change QUE Localisation/Dégâts après réussite (LDB 46 l.101)
-    base: castingBaseValue(caster, ci),
+    base: castingBaseValue(caster, ci, cat),
     target: target + windsMod + (ctx?.total ?? 0),
     mods,
   };
@@ -6520,8 +6523,8 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
 
 /** Axes de Surincantation OUVERTS au lancement `pc` : ceux de CE sort (`overcastAxesFor`), tant que
  *  le gabarit de zone n'est pas posé (`LDB 47 l.15`, `l.28`). Lu par la modale et réglage `cast.surincantation*`. */
-export function castOvercastAxes(pc: Pick<PendingCast, 'zone' | 'missile'>, spell: OvercastSpell): OvercastAxis[] {
-  return pc.zone?.center ? [] : overcastAxesFor(spell, !!pc.missile);
+export function castOvercastAxes(pc: Pick<PendingCast, 'zone' | 'missile'>, spell: OvercastSpell, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
+  return pc.zone?.center ? [] : overcastAxesFor(spell, !!pc.missile, cat);
 }
 
 /** Un geste a changé le budget de Surincantation après une allocation (effet d'Incantation Critique,
@@ -6596,9 +6599,10 @@ export function overcastTargetCandidates(
   // `rangeSteps` 0 = portée de base ; étendre la Portée élargit l'ensemble des cibles atteignables. LDB 47 ; LDB 41 ; LDB 42
   source: OvercastSource,
   rangeSteps: number,
-  sight?: SpellSight,
+  sight: SpellSight | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): Combatant[] {
-  const range = effectiveSpellRangeTiles(spell.range, caster, source, rangeSteps, sceneMetresPerTile(scene));
+  const range = effectiveSpellRangeTiles(spell.range, caster, source, rangeSteps, sceneMetresPerTile(scene), cat);
   const offensif = spellIsOffensive(spell);
   return pool.filter((m) => {
     if (m.id === targetId) return false;
@@ -6611,8 +6615,8 @@ export function overcastTargetCandidates(
 
 /** Sort effectif d'un pendingCast : NI DOUBLÉ pour une lecture au grimoire (LDB 47 l.21), QUADRUPLÉ
  *  pour un Rituel (`VDM 12 l.647`, `VDM 02 l.369`). */
-export function effectiveSpellOf(pc: { spellId: string; grimoire?: boolean }): ReturnType<typeof findSpell> {
-  const spell = resolveSpell(pc.spellId);
+export function effectiveSpellOf(pc: { spellId: string; grimoire?: boolean }, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof findSpell> {
+  const spell = entreeDe('spells', pc.spellId, cat);
   if (!spell || !pc.grimoire || spell.cn == null) return spell;
   const subject = { id: spell.id, domainId: spell.domainId?.id, kind: spell.isRitual ? ('rituel' as const) : ('sort' as const) };
   return { ...spell, cn: effectiveCastingNumber(spell.cn, subject, GRIMOIRE_NI_MODS) };
@@ -7527,10 +7531,12 @@ function domainBreathType(caster: Combatant): string | undefined {
 
 /** Bonus d'incantation CONDITIONNEL du Domaine (Aqshy l.157 : +`bonus` par État `perCondition` situé à
  *  `radiusStat` m du lanceur) — PARAMÈTRE en données (`DomainData.castBonus`) ; géométrie résolue ici. */
-export function domainCastBonus(s: Jeu, caster: Combatant, spell: { domainId?: { id: string } }): number {
-  const cb = findDomainById(spell.domainId?.id)?.castBonus;
+export function domainCastBonus(
+  s: Jeu, caster: Combatant, spell: { domainId?: { id: string } }, cat: Catalogue = catalogueDuProcessus(),
+): number {
+  const cb = entreeDe('domains', spell.domainId?.id, cat)?.castBonus;
   if (!cb || !caster.pos) return 0;
-  const radius = porteeEnCases(bonusDe(caster, cb.radiusStat), sceneMetresPerTile(s.scene));
+  const radius = porteeEnCases(bonusDe(caster, cb.radiusStat, undefined, cat), sceneMetresPerTile(s.scene));
   let pions = 0;
   for (const c of s.battle?.combatants ?? []) {
     if (!c.pos || isOutOfAction(c)) continue;
@@ -7584,12 +7590,13 @@ export function castWardLine(s: Jeu, target: Combatant, spell: SpellLike): ModLi
  */
 export function castContextMods(
   s: Jeu, caster: Combatant, target: Combatant, spell: SpellLike,
-  opts?: { skipWard?: boolean },
+  opts: { skipWard?: boolean } | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { mods: ModLine[]; total: number; ward: number; domain: number; env: number } {
   const wardLine = opts?.skipWard ? null : castWardLine(s, target, spell);
   const ward = wardLine?.value ?? 0;
-  const domain = domainCastBonus(s, caster, spell);
-  const env = domainEnvironmentBonus(spell, s.scene?.environment);
+  const domain = domainCastBonus(s, caster, spell, cat);
+  const env = domainEnvironmentBonus(spell, s.scene?.environment, cat);
   // La ligne de Domaine (attribut ET environnement) porte SON Domaine en référence : c'est lui, pas une
   // règle générique, qui décrit le bonus (Aqshy/Ghyran — LDB 48 l.157/690).
   const dref = spell.domainId ? { category: 'domains', id: spell.domainId.id } : undefined;

@@ -5,17 +5,20 @@
  * par la fenêtre d'incantation (`fenetreDIncantation`).
  */
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FermetureDuJet } from './rollFlowFactory';
 import type { ReglageDu } from './reglagesDuJet';
 import { actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
-import { findSpellById, type SpellData } from '../data/index';
+import { entreeDe, regle, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { catalogueDu } from '../engine/catalogueDu';
 import { castInfoIsPrayer } from '../engine/magic';
 import { spellEffectOps, type Condition } from '../engine/flowCore';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { spellHasOvercastTableRoll } from '../engine/overcast';
-import { rule } from '../engine/policy';
 import { t } from '../i18n';
+
+type SpellData = EntreeDuDataset<'spells'>;
 
 /** VDM 09 l.346–354 */
 const CAMPS_AU_CHOIX = [
@@ -39,9 +42,9 @@ export function choixDeCiblesDuSort(cible: SpellData['target']) {
 }
 
 /** Options désignables de l'incantation en combat. */
-export function choixDeCiblesEnAttente(s: Jeu) {
+export function choixDeCiblesEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const pc = s.pendingCast;
-  return s.battle && pc?.zone ? choixDeCiblesDuSort(findSpellById(pc.spellId)?.target ?? null) : [];
+  return s.battle && pc?.zone ? choixDeCiblesDuSort(entreeDe('spells', pc.spellId, catalogueDu(s))?.target ?? null) : [];
 }
 
 /** L'option retenue pour le lancement, la première par défaut. */
@@ -65,9 +68,10 @@ export type ReglageOffertDeLIncantation = Extract<
 /** Ce qui ferme le réglage `reglage` de l'incantation en attente là où il ne change rien au Sort ou que le moteur règle
  *  seul (`nonOffert`), et au siège qui ne pilote pas le lanceur (`rangeeTemoin`) ; `null` : il s'offre. Sans
  *  incantation, aucun ne s'offre. */
-export function offreDeLIncantation(s: Jeu, reglage: ReglageOffertDeLIncantation): FermetureDuJet | null {
+export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, reglage: ReglageOffertDeLIncantation): FermetureDuJet | null {
+  const cat = catalogueDu(s);
   const pc = s.pendingCast;
-  const sort = pc && findSpellById(pc.spellId);
+  const sort = pc && entreeDe('spells', pc.spellId, cat);
   const lanceur = pc && actorIn(s, pc.casterId);
   if (!pc || !sort || !lanceur) return 'nonOffert';
   const jet = pc.result;
@@ -79,10 +83,10 @@ export function offreDeLIncantation(s: Jeu, reglage: ReglageOffertDeLIncantation
     // LDB 46 l.26-32
     effetCritique: () => !!jet?.isCritical && !castInfoIsPrayer(sort),
     // LDB 47
-    formeConjuree: () => ops.some((o) => o.op === 'grantWeapon' && o.chooseForm) && conjureFormOptions(lanceur).length > 0,
+    formeConjuree: () => ops.some((o) => o.op === 'grantWeapon' && o.chooseForm) && conjureFormOptions(lanceur, cat).length > 0,
     choixDeCibles: () => choixDeCiblesEnAttente(s).length > 0,
     // LDB 40 l.42
-    discret: () => castInfoIsPrayer(sort) && !!rule('priere-conviction'),
+    discret: () => castInfoIsPrayer(sort) && !!regle('priere-conviction', cat),
     // EDOC 13 l.276
     jetsDeTable: () => !!jet?.cast && (pc.overcast?.duration ?? 0) > 0 && spellHasOvercastTableRoll(ops),
   } satisfies Record<ReglageOffertDeLIncantation, () => boolean>;
