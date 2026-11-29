@@ -16,11 +16,13 @@ import semencesJson from '../../semences-de-scene.json';
 import terrainsJson from '../../terrains.json';
 import traitsJson from '../../traits.json';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Entree = Record<string, unknown>;
 
 const messages = (schema: z.ZodType, doc: unknown): string => {
-  const r = schema.safeParse(doc);
+  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
 };
@@ -62,15 +64,15 @@ const PORTEURS = [
 
 describe('#2968 L11 — terrain, décor et matière de relief désignés par `ref(type)`', () => {
   it('le paquet de test parse', () => {
-    expect(schemaDefauts.safeParse(defautsJson).success).toBe(true);
-    expect(schemaSemences.safeParse(semencesJson).success).toBe(true);
-    expect(schemaTerrains.safeParse(terrainsJson).success).toBe(true);
-    expect(schemaTraits.safeParse(traitsJson).success).toBe(true);
-    for (const scene of paquetDeTest.scenes) expect(sceneSchema.safeParse(scene).success, scene.id).toBe(true);
+    expect(parserSousCatalogue(schemaDefauts, defautsJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schemaSemences, semencesJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schemaTerrains, terrainsJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schemaTraits, traitsJson, catalogueDuProcessus()).success).toBe(true);
+    for (const scene of paquetDeTest.scenes) expect(parserSousCatalogue(sceneSchema, scene, catalogueDuProcessus()).success, scene.id).toBe(true);
   });
 
   it.each(PORTEURS)('$porteur : une référence connue parse', ({ schema, doc, connue }) => {
-    expect(schema.safeParse(doc({ id: connue })).success).toBe(true);
+    expect(parserSousCatalogue(schema, doc({ id: connue }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each(PORTEURS)('$porteur : une référence inconnue est refusée, son catalogue nommé', ({ schema, doc, refus }) => {
@@ -78,7 +80,7 @@ describe('#2968 L11 — terrain, décor et matière de relief désignés par `re
   });
 
   it.each(PORTEURS)('$porteur : une référence écrite en id nu est refusée', ({ schema, doc, connue }) => {
-    expect(schema.safeParse(doc(connue)).success).toBe(false);
+    expect(parserSousCatalogue(schema, doc(connue), catalogueDuProcessus()).success).toBe(false);
   });
 
   it.each(PORTEURS.filter((p) => p.refus.includes('« relief »')))('$porteur : une matière hors du relief est refusée, sa sous-liste nommée', ({ schema, doc }) => {
@@ -87,7 +89,7 @@ describe('#2968 L11 — terrain, décor et matière de relief désignés par `re
 
   describe('`layers[].tiles` : liste de terrains (`refs`)', () => {
     it('une couche de terrains connus parse', () => {
-      expect(layerSchema.safeParse({ z: 0, tiles: ['herbe', 'pave'] }).success).toBe(true);
+      expect(parserSousCatalogue(layerSchema, { z: 0, tiles: ['herbe', 'pave'] }, catalogueDuProcessus()).success).toBe(true);
     });
 
     it('un terrain inconnu dans la couche est refusé, son catalogue nommé', () => {
@@ -99,7 +101,7 @@ describe('#2968 L11 — terrain, décor et matière de relief désignés par `re
     const decors = (v: unknown) => avec(terrainsJson, 'bois', 'overlayProps', v);
 
     it('une liste de décors connus parse', () => {
-      expect(schemaTerrains.safeParse(decors(['arbre', 'pin'])).success).toBe(true);
+      expect(parserSousCatalogue(schemaTerrains, decors(['arbre', 'pin']), catalogueDuProcessus()).success).toBe(true);
     });
 
     it('un décor inconnu dans la liste est refusé, son catalogue nommé', () => {
@@ -107,11 +109,11 @@ describe('#2968 L11 — terrain, décor et matière de relief désignés par `re
     });
 
     it('une liste vide est refusée : le terrain qui la porte pose au moins un décor', () => {
-      expect(schemaTerrains.safeParse(decors([])).success).toBe(false);
+      expect(parserSousCatalogue(schemaTerrains, decors([]), catalogueDuProcessus()).success).toBe(false);
     });
 
     it('un décor écrit en référence emboîtée est refusé (ids nus)', () => {
-      expect(schemaTerrains.safeParse(decors([{ id: 'arbre' }])).success).toBe(false);
+      expect(parserSousCatalogue(schemaTerrains, decors([{ id: 'arbre' }]), catalogueDuProcessus()).success).toBe(false);
     });
   });
 });

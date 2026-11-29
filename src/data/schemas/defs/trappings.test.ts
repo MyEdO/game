@@ -7,17 +7,19 @@ import { describe, expect, it } from 'vitest';
 import { schema } from './trappings';
 import { trappings } from '../../index';
 import { versDisque } from '../grammaire/prose';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 const clone = () => structuredClone(versDisque(trappings));
 const refus = (doc: unknown): string[] => {
-  const r = schema.safeParse(doc);
+  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? [] : r.error.issues.map((i) => i.message);
 };
 
 describe('trappings.json — une armure porte son type d’armure (#2948)', () => {
   it('le document réel parse', () => {
-    expect(schema.safeParse(versDisque(trappings)).success).toBe(true);
+    expect(parserSousCatalogue(schema, versDisque(trappings), catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each([
@@ -35,7 +37,7 @@ describe('trappings.json — une armure porte son type d’armure (#2948)', () =
     const doc = clone();
     const objet = doc.find((t) => t.categorie === 'trapping')!;
     objet.subType = null;
-    expect(schema.safeParse(doc).success).toBe(true);
+    expect(parserSousCatalogue(schema, doc, catalogueDuProcessus()).success).toBe(true);
   });
 });
 
