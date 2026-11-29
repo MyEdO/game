@@ -58,9 +58,8 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 
 ## menu-de-la-partie
 - Le jeu flouté et assombri ; la colonne de l'accueil : Sauvegardes, Options, Jouer en ligne, Quitter la partie
-  (`src/hote/groupe.ts:72-75`), et « Terminer la séance » (`ouvrirLaFinDeSeance`, `src/noyau/actionsDuNoyau.ts:224`).
-- À valider : la plaque ouvre `fin-de-seance` ; son refus hors exploration ou hors du siège du monde (`ouvrirLaFinDeSeance`,
-  `src/noyau/partyFlow.ts`, `refusDeLIntention`) non dessiné ; geste « Reprendre » absent du jeu ; sur-titre « Partie en pause » ; colonne à gauche plutôt qu'au
+  (`src/hote/groupe.ts:72-75`). Aucune plaque de fin de séance : le scénario l'ouvre (#5295).
+- À valider : geste « Reprendre » absent du jeu ; sur-titre « Partie en pause » ; colonne à gauche plutôt qu'au
   centre.
 
 ## options
@@ -90,7 +89,7 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   sur l'image plutôt que sur parchemin.
 
 ## fin-de-seance
-- Ouverte du menu de la partie, par-dessus le jeu assombri : un feuillet par héros avec ce qu'il a écrit (Motivation,
+- Par-dessus le jeu assombri : un feuillet par héros avec ce qu'il a écrit (Motivation,
   Ambitions à court et à long terme), ses trois cases et ce que chacune octroie, sa Détermination sur son maximum, et
   en tête ce que la séance lui vaut ; le groupe en bande, ses deux cases ; « Terminer la séance » ; la croix referme
   sans rien octroyer. Une Ambition cochée ouvre le champ de la suivante.
@@ -98,7 +97,7 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   (LDB 05 l.795-799) ; Ambitions de groupe, +50 et +500 PX à chaque héros (LDB 05 l.837-841) ; +1 Détermination pour
   qui a agi selon sa Motivation, plafonnée (LDB 17 l.81, `src/engine/session.ts:28-45`) ; la Chance revient à la
   séance suivante (LDB 17 l.41). Libellés des cases : `verbe.finDeSeance.*`.
-- Verbes : `ouvrirLaFinDeSeance()` (plaque du menu), `fenetreChoisir('finDeSeance', axe, booléen, heroId?)` par case,
+- Ouverte par le scénario (Effet `sessionEnd`, récap de chapitre, #5295). Verbes : `fenetreChoisir('finDeSeance', axe, booléen, heroId?)` par case, au siège MJ,
   `fenetreValider('finDeSeance')` sur « Terminer la séance », `fenetreFermer('finDeSeance')` sur la croix,
   `ecrireLHistorique(heroId, { ambitionShort | ambitionLong | motivation })` pour le champ ouvert
   (`src/noyau/partyFlow.ts:650-716`).
