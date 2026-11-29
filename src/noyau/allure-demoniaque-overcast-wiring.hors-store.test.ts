@@ -154,7 +154,7 @@ describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
     expect(projection.fenetre?.etape).toEqual({ id: choix.id, genre: 'choixDeTrait', interaction: 'choix', choix: domaines });
 
     const json = exporterLaSauvegarde(snapshotSave(jeu(), '2026-11-21T00:00:00.000Z'));
-    const lue = lireSave(json);
+    const lue = lireSave(json, null);
     if (typeof lue === 'string') throw new Error(lue);
     banc.setState(chargerLaSave(lue).etat);
     jeu().jetRegler('cascade', 'choix', 'Feu', choix.id);

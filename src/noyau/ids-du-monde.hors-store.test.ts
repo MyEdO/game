@@ -43,7 +43,7 @@ describe('un id forgé après un chargement n’est aucun de ceux de la save (#2
     const deLaSave = idsDuMonde(texte);
     expect(deLaSave.size).toBe(2);
 
-    const p2 = creerPartie(chargerLaSave(lireSave(texte) as SaveGame).etat, ENTREES);
+    const p2 = creerPartie(chargerLaSave(lireSave(texte, null) as SaveGame).etat, ENTREES);
     try {
       const neuf = itemFromTrappingById('hallebarde', p2.etat().forgerUnId)!;
       expect(deLaSave.has(neuf.uid)).toBe(false);

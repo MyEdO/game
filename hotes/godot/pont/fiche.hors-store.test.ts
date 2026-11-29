@@ -14,6 +14,7 @@ import { clicDuCombattant, type Suite } from './pont';
 import type { Bouton, Choix, Entite, Jeu, Puce } from '../../../src/hote/elements';
 import type { ZonesDuCompendium } from '../../../src/hote/compendium';
 import { cleDEmplacement } from '../../../src/hote/sauvegardes';
+import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { findCreatureById, findSpellById, findTalentById, findTraitById, sourceRefLabel } from '../../../src/data';
 
 const { appel, stockage } = table();
@@ -224,9 +225,9 @@ describe('la fiche d’un porteur par le pont', () => {
     appel('jouer', s.vue.zones['groupe.pretires'][0].elements.find((x): x is Bouton => x.type === 'bouton')!.jeu);
     expect(appel('sauvegarder', { sauvegarder: 1 }).ok).toBe(true);
     appel('quitter');
-    const save = JSON.parse(stockage.getItem(cleDEmplacement(1))!);
+    const save = JSON.parse(stockage.getItem(cleDEmplacement(contenuDeTest, 1))!);
     save.data.party[0].conditions = [{ id: 'a-terre', value: 1 }];
-    stockage.setItem(cleDEmplacement(1), JSON.stringify(save));
+    stockage.setItem(cleDEmplacement(contenuDeTest, 1), JSON.stringify(save));
     const charge = suiteDe(appel('charger', { charger: 1, graine: 7 }));
     const [porteur] = suiteDe(appel('fiche', ficheDuHeros(charge.vue, 0).jeu)).vue.zones['fiche.porteur'];
     const etat = porteur.elements.find((e): e is Puce => e.type === 'puce' && e.id === 'etat/a-terre');

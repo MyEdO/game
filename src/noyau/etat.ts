@@ -448,6 +448,16 @@ export const initialNet = (): NetState => ({
   connection: 'connecte', hoteAbsent: false, ownership: {}, slots: [], rangs: {},
 });
 
+/** Une valeur JSON : ce qu'une donnée persistée porte sans forme connue du noyau. */
+export type ValeurJson = string | number | boolean | null | ValeurJson[] | { [cle: string]: ValeurJson };
+
+/** L'état propre d'un projet, que le noyau garde sans le lire : ses `donnees`, au `format` que le projet dérive de son
+ *  type fermé. MyEdO/game#5300 */
+export interface ContenuDuProjet {
+  format: string;
+  donnees: ValeurJson;
+}
+
 /** Les champs de JEU de l'état (#2817 D5) : tout hôte les porte ; aucun champ d'interface. */
 export interface EtatDeJeu {
   screen: Ecran;
@@ -455,6 +465,9 @@ export interface EtatDeJeu {
   /** Le nombre de héros que le groupe engage, que le jeu déclare et que l'hôte pose à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; 0 tant qu'aucun jeu ne l'a posé. MyEdO/game#5250 */
   tailleDuGroupe: number;
+  /** L'état propre du projet (`poserLeContenuDuProjet`), que la save garde et que la lecture d'une save juge à son
+   *  format (`lireSave`) ; `null` tant que le projet n'en a posé aucun. MyEdO/game#5300 */
+  contenuDuProjet: ContenuDuProjet | null;
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
   meneurChoisi: IdDeHeros | null;
   scene: Scene | null;
@@ -866,6 +879,7 @@ export function etatInitialDuJeu(): EtatDeJeu {
     travelRecap: null,
     party: [],
     tailleDuGroupe: 0,
+    contenuDuProjet: null,
     meneurChoisi: null,
     scene: null,
     campaignNarratif: null,

@@ -127,6 +127,8 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   designerLeSupport: 'local',
   // ── Sièges de la coop : l'attribution des héros, des emplacements et du rôle MJ (`noyau/sieges.ts`) ──────────
   affecterLeHerosAuSiege: 'hôte', affecterLEmplacementAuSiege: 'hôte', affecterLeSiegeMJ: 'hôte',
+  // L'état propre du projet, que la save de l'hôte garde (`noyau/contenuDuProjet.ts`).
+  poserLeContenuDuProjet: 'hôte',
   // L'armement d'une intention, verbe de la barre : n'écrit que `localIntent`, l'état local de l'émetteur.
   armerLIntention: 'local',
 } as const satisfies TableDesClasses;

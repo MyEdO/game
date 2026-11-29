@@ -30,7 +30,7 @@ describe('la taille engagée du groupe', () => {
     expect(emplacementsDuGroupe(s).map((e) => e.heroId)).toEqual(ids(15, 'h'));
     expect(refusDeRecruter(s, engage('h16'))).toBe(t('pf.partyFull', { max: 15 }));
 
-    const lue = lireSave(JSON.stringify(snapshotSave(s, '2026-11-29T00:00:00Z'))) as SaveGame;
+    const lue = lireSave(JSON.stringify(snapshotSave(s, '2026-11-29T00:00:00Z')), null) as SaveGame;
     const { partie } = ouvrirAuGroupe(ENTREES, 15, () => {}, 0, chargerLaSave(lue).etat);
     try {
       const rechargee = partie.etat();

@@ -9,6 +9,7 @@ import { combattantEnVue } from '../../../src/noyau/visionDuGroupe';
 import { lancementDuScenario } from '../../../src/scenes/test-scenarios/_shared';
 import { testScenarios } from '../../../src/scenes/test-scenarios';
 import { ecrireLaSauvegarde } from '../../../src/hote/sauvegardes';
+import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { clicDuCombattant } from './pont';
 import { suiteDe, table } from './pont.testkit';
 
@@ -64,7 +65,7 @@ it('le choix Colérique garde le nom déjà vu et le pont tait la case actuelle,
 
   const { appel, stockage } = table();
   const vueDeLaSauvegarde = (save: SaveGame) => {
-    expect(ecrireLaSauvegarde(stockage, 1, save)).toBe(true);
+    expect(ecrireLaSauvegarde(stockage, contenuDeTest, 1, save)).toBe(true);
     const { vue } = suiteDe(appel('charger', { charger: 1, graine: 1 }));
     expect(appel('quitter')).toMatchObject({ ok: true });
     return vue;

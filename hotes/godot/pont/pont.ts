@@ -1170,7 +1170,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
 
   /** La partie `o` écrite à l'emplacement `slot` du stockage, datée de l'heure réelle, ses règles maison en vigueur
    *  comprises ; si sa relecture la confirme. */
-  const sauver = (o: Tenue, slot: AnySlot): boolean => ecrireLaSauvegarde(stockage, slot, snapshotSave(o.partie.etat(), new Date().toISOString(), ruleOverrides()));
+  const sauver = (o: Tenue, slot: AnySlot): boolean => ecrireLaSauvegarde(stockage, contenu, slot, snapshotSave(o.partie.etat(), new Date().toISOString(), ruleOverrides()));
 
   /** Le point de reprise de `o` gardé à l'emplacement automatique, quand le noyau le dit à garder
    *  (`pointDeRepriseAGarder`). */
@@ -1293,7 +1293,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      */
     accueil(json) {
       entreeDe('accueil', json, []);
-      return { zones: zonesDeLAccueil(stockage) };
+      return { zones: zonesDeLAccueil(stockage, contenu) };
     },
     /**
      * `{ scenario, graine? }` : l'id d'un scénario de test du catalogue de la partie (le catalogue commun et les
@@ -1390,7 +1390,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      */
     sauvegardes(json) {
       entreeDe('sauvegardes', json, []);
-      return { zones: zonesDesSauvegardes(stockage, ouverte?.partie.etat() ?? null) };
+      return { zones: zonesDesSauvegardes(stockage, contenu, ouverte?.partie.etat() ?? null) };
     },
     /**
      * `{ sauvegarder }` : un emplacement manuel (1, 2 ou 3), le `jeu` d'un bouton de la zone `sauvegardes.emplacements`
@@ -1408,7 +1408,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const refus = refusDeSauvegarde(etat, etat.net.mySeat);
       if (refus) throw new ErreurDeGeste('regle', t(MESSAGE_DU_REFUS[refus]));
       if (!sauver(o, e.sauvegarder as SaveSlot)) throw new ErreurDeGeste('regle', t('store.saveKo'));
-      return { zones: zonesDesSauvegardes(stockage, etat) };
+      return { zones: zonesDesSauvegardes(stockage, contenu, etat) };
     },
     /**
      * `{ charger, graine? }` : un emplacement (`auto`, 1, 2 ou 3), le `jeu` d'un bouton de la zone
@@ -1424,7 +1424,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       sansPartie('charger');
       const slot = [AUTO_SLOT, ...SAVE_SLOTS].find((s) => s === e.charger);
       valider(slot !== undefined, `charger : charger, un emplacement (${[AUTO_SLOT, ...SAVE_SLOTS].join(', ')})`);
-      const save = lireLaSauvegarde(stockage, slot!);
+      const save = lireLaSauvegarde(stockage, contenu, slot!);
       valider(save, `charger : ${nomDEmplacement(slot!)}, ${t('saveload.error.load')}`);
       const { etat, regles, retraits } = chargerLaSave(save!);
       reposerLesReglages();

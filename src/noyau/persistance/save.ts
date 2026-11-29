@@ -128,13 +128,15 @@ export function metaDeSave(save: SaveGame): SaveMeta {
 }
 
 /** CAUSE du rejet d'une sauvegarde — l'écran de chargement en fait un message DISTINCT : une save d'un
- *  autre format et un contenu illisible ne se disent pas d'un même mot. */
-export const CAUSES_DE_REFUS_DE_SAVE = ['autreFormat', 'illisible', 'sceneInvalide'] as const;
+ *  autre format, un contenu de projet d'un autre format et un contenu illisible ne se disent pas d'un même mot. */
+export const CAUSES_DE_REFUS_DE_SAVE = ['autreFormat', 'autreContenu', 'illisible', 'sceneInvalide'] as const;
 export type ObsoleteCause = (typeof CAUSES_DE_REFUS_DE_SAVE)[number];
 
-/** Un texte de save : la save au `FORMAT_SAVE`, ou la CAUSE de son refus, ses ids jugés sous `cat`. Source unique de la
- *  lecture d'un emplacement et de l'import. */
-export function lireSave(brut: string, cat: Catalogue = catalogueDuProcessus()): SaveGame | ObsoleteCause {
+/** Un texte de save : la save au `FORMAT_SAVE`, ou la CAUSE de son refus, ses ids jugés sous `cat`. Son contenu de projet
+ *  (`EtatDeJeu.contenuDuProjet`), quand elle en porte un, est au format `formatDuContenu` que le jeu qui lit dérive de
+ *  son type ; `null` : un jeu sans contenu de projet. Source unique de la lecture d'un emplacement et de l'import.
+ *  MyEdO/game#5300 */
+export function lireSave(brut: string, formatDuContenu: string | null, cat: Catalogue = catalogueDuProcessus()): SaveGame | ObsoleteCause {
   let parsed: unknown;
   try {
     parsed = JSON.parse(brut);
@@ -142,6 +144,8 @@ export function lireSave(brut: string, cat: Catalogue = catalogueDuProcessus()):
     return 'illisible';
   }
   if (!isValidSave(parsed)) return 'autreFormat';
+  const contenu = parsed.data.contenuDuProjet;
+  if (contenu && contenu.format !== formatDuContenu) return 'autreContenu';
   if (scenesRefusees(parsed.data, cat)) return 'sceneInvalide';
   return parsed;
 }
