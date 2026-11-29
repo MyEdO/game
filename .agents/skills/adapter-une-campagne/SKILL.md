@@ -18,24 +18,33 @@ https://github.com/MyEdO/game/issues/665#issuecomment-5849927764. Cette skill la
 - Les agents mesurent la fidélité, la couverture et les frictions. Seul l'utilisateur juge le plaisir,
   manette en main : aucun agent ne tranche le goût.
 
-## Doctrines — lire les fiches avant tout dossier
+## Arbitrages portés par ce skill
 
-- `user-doctrine-adaptation-livre-vers-jeu-regime-propre` : état de l'art, puis découpage validé en goût.
+Chaque consigne ci-dessous et dans la charte nomme la fiche qui garde le verbatim de son arbitrage ; une fiche
+ne se lit que pour remettre cet arbitrage en cause.
+
+- `user-doctrine-adaptation-livre-vers-jeu-regime-propre` : l'état de l'art des adaptations de module papier en
+  CRPG est fait (grounding du pilotage) ; le découpage chapitre par chapitre (le média de chaque beat) se valide en
+  goût à la porte de chaque acte, et aucune décision de contenu ne remonte à l'utilisateur hors de ces portes.
 - `user-doctrine-adaptation-libre-imperatifs-du-livre` : les impératifs du livre sont des invariants, le
-  reste se conçoit, tagué `maison`.
+  reste se conçoit, tagué `maison`. Ce que le livre marque optionnel, le porteur du chapitre le tranche et
+  consigne sa raison au ticket, sans question à l'utilisateur. La latitude porte sur le contenu narratif : les
+  règles de jeu restent RAW (AGENTS.md règle 1), et la trame des cinq tomes (les états lus par le Tome 5) est
+  intouchable.
 - `user-doctrine-regle-5-campagne-repliques-et-narration-maison` : réplique absente du livre maison ;
   description destinée au MJ reformulée en texte lu à l'écran, même quand le livre la porte ; tout texte
   maison passe devant un juge esprit (étape 8) ; documents et règles verbatim.
-- `user-doctrine-lecture-vo-campagne-pour-comprendre` : tomes, compagnons et journaux de dev VO se lisent
-  pour comprendre.
+- `user-doctrine-lecture-vo-campagne-pour-comprendre` : tomes, compagnons, journaux de dev VO et
+  `Enemy Within Supplementary` se lisent pour comprendre ; les sept `*.fr.md` du tome 5 et de son compagnon
+  sont des traductions DeepL de l'utilisateur, ni VF publiée ni arbitrées.
 - `user-doctrine-campagne-jamais-generee-par-script` : le paquet est manuscrit.
 - `user-doctrine-cadence-portes-de-gout-une-par-acte` : une porte de goût par acte (arbitrage 3 du
   pilotage ci-dessus).
 
 ## Charte d'adaptation
 
-Tirée des réponses de l'utilisateur au pilotage du 2026-09-26 (#665, issuecomment-5849927764), portées
-par les fiches ci-dessus. Elle ne se re-demande pas : une question qu'elle tranche ne monte à aucune porte.
+Tirée des réponses de l'utilisateur au pilotage de #665 (issuecomment-5849927764), dont les fiches
+ci-dessus gardent le verbatim. Elle ne se re-demande pas : une question qu'elle tranche ne monte à aucune porte.
 
 - **Piliers de plaisir.** Le jeu doit être plaisant et respecter l’esprit du JDR et de la campagne (fiche `user-doctrine-adaptation-livre-vers-jeu-regime-propre`). La référence est le CRPG adapté d'un module papier : réactivité (chaque geste rend un
   retour visible), densité (chaque lieu offre quelque chose à faire ou à apprendre), et la réponse du
@@ -50,7 +59,7 @@ par les fiches ci-dessus. Elle ne se re-demande pas : une question qu'elle tranc
   - une **règle de jeu** laissée au MJ reçoit un arbitrage EXPLICITE (AGENTS.md règle 7) : donnée maison
     éditable, ou choix du joueur, avec la cérémonie du credo (verbatim et date au ticket) ;
   - le **reste narratif** se conçoit comme un MJ, en puisant dans les compagnons (fiche `user-doctrine-adaptation-libre-imperatifs-du-livre`), et chaque ajout est tagué `maison`.
-- **Budget d'art.** Aucune vague d’art sans demande (#665). C'est un
+- **Budget d'art.** Aucune vague d’art sans demande (skill `creer-un-personnage-3d`). C'est un
   défaut : l'utilisateur le lève quand il le veut.
 
 ## Les étapes et leurs outils
@@ -158,8 +167,10 @@ par les fiches ci-dessus. Elle ne se re-demande pas : une question qu'elle tranc
   prévoit.
   L'improvisation du MJ est matière de conception, taguée `maison`.
 - Toute table porte ses deux personas adverses : saboteur et hors-cadre.
-- La VO se lit pour comprendre (fiche `user-doctrine-lecture-vo-campagne-pour-comprendre`). Un livre
-  présent en VF se cite en VF : évaluation d'ingénierie révisable, pas l'arbitrage.
+- La VO se lit pour comprendre (`user-doctrine-lecture-vo-campagne-pour-comprendre`). Un livre présent
+  en VF se cite en VF. Une donnée de jeu n'en sort que mécanique et absente de la VF
+  (`.claude/rules/donnees-catalogue.md`) ; le reste se tranche avec l'utilisateur au démarrage des
+  tomes 4 et 5.
 
 ## Où vit quoi
 

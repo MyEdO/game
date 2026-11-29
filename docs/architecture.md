@@ -683,6 +683,11 @@ hotes/godot/                HÔTE GODOT du noyau (#2928, zone `godot`) : le pont
                             l'export web ou, hors d'une page, par un processus Node (`processus.mjs` : `vivant.mjs`
                             sous l'éditeur, #3945, que `npm run godot:ouvrir` ouvre sur le projet ; `embarque.mjs`,
                             empaqueté à côté de l'exécutable de bureau, #3951).
+                            Le web est la première cible : ce qui se livre se joue dans l'export Web et rien ne s'y
+                            dégrade au profit du bureau. Le bureau s'ajoute par le même hôte et le même noyau, un seul
+                            pont et un transport par lieu du noyau (#3945), jamais un second jeu ; un rendu plus riche au
+                            bureau est permis, une règle ou une fonctionnalité de jeu propre à une cible ne l'est pas
+                            (#3944, fiche `user-doctrine-web-d-abord-bureau-en-plus`).
                             `pont/pont.ts` (une méthode = une chaîne JSON en entrée, une en sortie, jamais une levée ;
                             gestes par le module commun, vue faite des lecteurs du noyau, jetons tenus par numéro ; la
                             porte `appelerEnOctets` des transports de Godot passe les tableaux de `morceaux` en un
@@ -748,7 +753,7 @@ projets/jeu-de-role/        Le jeu de rôle (`.claude/rules/jeu-de-role.md`, #49
                             joués par `jouerLeLot` de `lot-de-recettes.mjs`), `suites/`. L'Arène est l'octet du `build()` de
                             `campagnes/arene/generate.mjs` (`projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`),
                             une édition à l'éditeur est écrasée au prochain `generate`, ou refusée par cette garde.
-                            L'Arène déroge ainsi à `user-doctrine-campagne-jamais-generee-par-script` : #1601.
+                            L'Arène déroge ainsi à `user-doctrine-campagne-jamais-generee-par-script` : dette, épique #665.
 src/noyau/classesDesActions.ts  La classe coop de chaque action manuscrite du noyau (invité, monde, hôte,
                             local), module feuille dont `netOwnership` dérive la route de la classe `monde`.
 src/noyau/intentionsDeSiege.ts  Allowlist coop : `GUEST_INTENTS` que `reseau.ts` enrobe chez l'invité,

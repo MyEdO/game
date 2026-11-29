@@ -9,6 +9,11 @@ description: À utiliser quand on crée ou modifie une CAMPAGNE (scènes reliée
 Un paquet de campagne est **MANUSCRIT** : posé à l'éditeur, ou édité comme document JSON, jamais produit
 par un script (fiche `user-doctrine-campagne-jamais-generee-par-script`). Modèle : `projets/jeu-de-role/campagnes/diligence/`.
 
+Un scénario contient ses systèmes : un système (siège, navire…) s'applique parce que son contenu est posé, jamais
+par l'interrupteur d'une règle optionnelle ; `src/data/reglesOptionnelles.json` ne garde que les vraies variantes
+des livres. Ce que touche un créateur de contenu circule dans le paquet exporté et importé et reste une donnée,
+jamais du code (fiche `user-vision-produit-trois-etages-2026-09-06`).
+
 ## Le chemin canonique en 6 étapes
 
 1. **Le paquet `projets/jeu-de-role/campagnes/<campagne>/<campagne>-projet.json`**, commité, MANUSCRIT, édité à l'éditeur
@@ -47,9 +52,9 @@ par un script (fiche `user-doctrine-campagne-jamais-generee-par-script`). Modèl
   Consommateurs : `projets/jeu-de-role/campagnes/arene/`, `projets/jeu-de-role/campagnes/barge-du-sel/generate.mjs`, `projets/jeu-de-role/campagnes/loup-et-saumure/generate.mjs`
   et ce banc. Il ne sert à un contenu neuf que pour du contenu CALCULÉ non authorable à la main, jamais
   pour un projet de campagne ; « enrichir un JSON manuscrit par script » est interdit.
-- Les générateurs de `barge-du-sel` et `loup-et-saumure` sont la dette #1601 (« Campagnes possédées par un
-  GÉNÉRATEUR … statuer la migration vers MANUSCRIT ») ; `projets/jeu-de-role/campagnes/arene/generate.mjs`
-  produit `arene-projet.json` sous le même régime (#1601). Aucun n'est un modèle.
+- Les générateurs de `barge-du-sel`, `loup-et-saumure` et `arene` sont une dette : leur paquet, octet de leur
+  `build()`, n'accepte aucune édition à l'éditeur ; leur migration vers le manuscrit relève de l'épique #665.
+  Aucun n'est un modèle.
 
 ## Narratif — frontière référence ⟂ narratif
 
@@ -57,7 +62,8 @@ Le bloc `narratif` (`src/data/schemas/defs-scenes/narratif.ts`) vit au NIVEAU PR
 (champs, bridge `presetId`, éditeur : **`docs/campagne-authoring.md` §10ter**). Le contenu de RÉFÉRENCE
 (créature, possession, compétence, sort…) vit dans `src/data` (`docs/donnees.md`) ; le contenu NARRATIF
 (affaires, indices, méchants, objets d'intrigue) est EMBARQUÉ dans `narratif` et RÉFÉRENCE la règle
-globale PAR ID (`PresetPnj.base`), jamais versé dans `src/data` ni au Compendium. `emptyNarratif()` est
+globale PAR ID (`PresetPnj.base`), jamais versé dans `src/data` ni au Compendium (fiche
+`user-doctrine-campagne-json-portable-frontiere-reference-narratif`). `emptyNarratif()` est
 valide ; un bloc mal formé fait échouer `parseProject`.
 
 ## Pièges

@@ -732,11 +732,12 @@ export const ECRIT_LU = {
         'les cibles de CODE sont produites AVANT toute gate (`npm run gen`, ci-dessous) : `ecrireOuVerifier` ' +
         'ne réécrit pas un rendu identique',
     },
-    lit: ['docs/', ...DOSSIERS_DES_ZONES, 'scripts/', 'Source/', '.claude/memory/', CACHE_FRAICHEUR],
+    lit: ['docs/', ...DOSSIERS_DES_ZONES, 'scripts/', 'Source/', 'AGENTS.md', '.claude/credo.md', '.claude/sous-agents.md', '.claude/rules/', '.claude/agents/', '.claude/skills/', '.claude/settings.json', CACHE_FRAICHEUR],
     raison:
       'chaque générateur de `GENERATORS` joué en écriture, puis les vérificateurs purs ; LIT Source/ ' +
-      '(catalogues et rapports d’Atlas) et .claude/memory/ parce que `build-doctrines.mjs` dérive ' +
-      '`docs/doctrines.md` des fiches `.claude/memory/user-*.md` SUIVIES par git (`fichesSuivies`) ; ' +
+      '(catalogues et rapports d’Atlas), les consignes que `check-doc-refs.mjs` balaie (credo, AGENTS.md, ' +
+      'règles, agents, skills, `.claude/sous-agents.md`), `.claude/skills/` (`build-ajouter-donnee.mjs`) et ' +
+      '`.claude/settings.json` (`build-reprise.mjs`) ; ' +
       'protectionWorktree.mjs est acquis par gitPorte.mjs : ses écrivains retirerResiduelVide (rmdirSync) et ' +
       'relierFichierGit (writeFileSync exclusif) ne s’appellent que depuis retirerWorktree ; aucun générateur de docs:build ne demande un retrait de worktree ; ' +
       'etatDuDemiRetire n’écrit que sous mkdtempSync d’os.tmpdir(), effacé par rmSync en finally',

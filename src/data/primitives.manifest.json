@@ -1121,7 +1121,7 @@
     "label": "dataLabel",
     "fichier": "src/data/index.ts",
     "concept": "minteur (b) : passage d'un texte AUTHORÉ de la donnée à l'affichage, rendu en `PlayerText`",
-    "perimetre": "tout libellé de donnée montré au joueur (clé : l'id, `docs/doctrines.md`, user-doctrine-ids-stables-labels-affichage)",
+    "perimetre": "tout libellé de donnée montré au joueur (clé : l'id, fiche `user-doctrine-ids-stables-labels-affichage`)",
     "verrou": "src/noyau/built-brand-lint.test.ts, src/player-text-ratchet.test.ts"
   },
   {
