@@ -8,7 +8,7 @@ import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { advanceTurn } from './combatFlow';
-import { buildEncounter, type AuthoredEnemy } from './monde/encounterAuthoring';
+import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 
 const PIECES = ['plastron', 'brassards', 'jambieres-d-acier', 'heaume'];
 const ID_DU_PORTEUR = 'enemy-enc-armure-0';
@@ -16,19 +16,18 @@ const ID_DU_PORTEUR = 'enemy-enc-armure-0';
 function installerLeCombat(ref: string, inventaire?: Record<string, boolean>, adversairePnj?: string) {
   const banc = ouvrirLeBanc({ desFixes: true });
   const party = groupeDeScenario(idsDeTest, 'soldat', 'tueur', 'chasseur', 'pretre');
-  const scene = testScene();
+  const decor = testScene();
   const enemies: AuthoredEnemy[] = [{
     creature: { id: ref }, pos: { x: 7, y: 10 }, inventaire, side: adversairePnj ? 'allie' : 'ennemi',
   }];
   if (adversairePnj) enemies.push({ creature: { id: adversairePnj }, pos: { x: 7, y: 11 } });
-  const { entities, encounter } = buildEncounter({ id: 'enc-armure', enemies });
-  scene.entities = [scene.entities[0], ...entities];
-  scene.encounters = [encounter];
+  const scene = avecRencontres({ ...decor, entities: [decor.entities[0]] }, [{ id: 'enc-armure', enemies }]);
+  const [encounter] = scene.encounters;
   banc.setState({ party });
   banc.getState().lancerLaScene(scene);
   banc.getState().lancerLeCombat(encounter.id, undefined, { noSurprise: true });
   const battle = banc.getState().battle!;
-  const order = [...party.map((h) => h.id), ...entities.map((e) => e.id)];
+  const order = [...party.map((h) => h.id), ...encounter.members!.map((m) => m.entityId)];
   banc.setState({ battle: { ...battle, order, baseOrder: order } });
   const combattant = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
   return {

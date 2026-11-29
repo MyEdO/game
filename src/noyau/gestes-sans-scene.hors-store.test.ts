@@ -1,7 +1,7 @@
 /**
  * LES GESTES D'EXPLORATION SANS SCÈNE (#5292). Question tenue ici : en exploration sans scène, quels gestes le groupe
  * peut-il jouer ? Ceux dont le corps ne lit pas la scène : la carte du monde, l'écran du lieu et la désignation du
- * meneur, refusés hors du siège du monde ; aucun geste spatial. La projection les sert hors du plateau (`gestes`), qui
+ * meneur, refusés à l'écran hors du siège du monde ; aucun geste spatial. La projection les sert hors du plateau (`gestes`), qui
  * reste nul sans scène.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -10,6 +10,7 @@ import { emptyScene, type Scene } from './monde/scene';
 import { gestesDExploration } from './gestesDExploration';
 import { initialNet, type NetState } from './etat';
 import { projeter } from '../hote/projection';
+import { refusDesGestesDExploration } from '../hote/ecran.testkit';
 import { idDuPretire } from '../data/pregens';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -50,10 +51,10 @@ describe('#5292 — les gestes d’exploration sans scène', () => {
     expect(gestesDExploration(banc.getState()).every((g) => g.refus === undefined)).toBe(true);
   });
 
-  it('sans scène, un siège MJ invité tenant le monde : chez l’hôte, chacun refusé en nommant le siège MJ', () => {
+  it('sans scène, un siège MJ invité tenant le monde : chez l’hôte, l’écran refuse chacun en nommant le siège MJ (#5298)', () => {
     poser(null, { mode: 'hote', mySeat: 0, gmSeat: 1, roomCode: 'ABCDEF' });
     const s = banc.getState();
-    expect(gestesDExploration(s).map((g) => [g.gestes[0], g.refus])).toEqual(SANS_SCENE.map((g) => [g, refusAuSiegeDuMonde(s)]));
+    expect(SANS_SCENE.map((g) => refusDesGestesDExploration(s, g.verbe))).toEqual(SANS_SCENE.map(() => [refusAuSiegeDuMonde(s)]));
   });
 
   it('avec scène : les mêmes, au même rang, après les gestes spatiaux', () => {

@@ -22,7 +22,7 @@ import { recitEnVue } from './recitEnVue';
 import { encounterTable } from '../engine/travelTables';
 import { PERIPETIES } from '../data/peripeties';
 import { emptyScene, Scene } from './monde/scene';
-import { buildEncounter } from './monde/encounterAuthoring';
+import { avecRencontres } from './monde/encounterAuthoring';
 import { documentDeProjet, parseProject, type MapRouteTrace, type RoutePeril, type WorldMap } from './worldMap';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { campaignStart, dayIndex } from '../engine/clock';
@@ -74,9 +74,11 @@ const hero = (p: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
 }) as Combatant);
 function sceneA(surprise?: 'groupe' | 'ennemis'): Scene {
   const s = emptyScene('scene-test', 10, 10); s.id = 'lieu-a-scene'; s.label = 'A';
-  const enc = buildEncounter({ id: 'enc-test', surprise, enemies: [{ statblock: { type: 'statblock', label: 'Brigand', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, B: 8 } }, pos: { x: 5, y: 5 } }] });
-  s.entities.push(...enc.entities); s.encounters = [enc.encounter];
-  return s;
+  return avecRencontres(s, [{
+    id: 'enc-test',
+    surprise,
+    enemies: [{ statblock: { type: 'statblock', label: 'Brigand', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, B: 8 } }, pos: { x: 5, y: 5 } }],
+  }]);
 }
 function sceneB(): Scene { const s = emptyScene('scene-test', 10, 10); s.id = 'lieu-b-scene'; s.label = 'B'; return s; }
 function map(rp: Partial<MapRouteTrace> = {}): WorldMap {

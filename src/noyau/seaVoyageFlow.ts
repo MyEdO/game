@@ -80,7 +80,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { buildScene } from './mapSpec';
 import type { AuthoredEnemy } from './monde/encounterAuthoring';
-import { registerScene, sceneDuRegistre } from './monde/registreDesScenes';
+import { sceneDuRegistre } from './monde/registreDesScenes';
 import { vehicleCombatant } from '../engine/vehicle';
 import {
   type StakeRef,
@@ -2443,16 +2443,14 @@ function sceneDuPont(coque: CoqueDuPont, label: string, debut: string, rencontre
   });
 }
 
-/** Lance le combat `encounterId` de la Scène du pont : l'enregistre, INTERROMPT la traversée et lance le
- *  combat — MÊME couture de suspension/reprise que l'embuscade authorée (`openAuthoredSeaAmbush` :
+/** Lance le combat `encounterId` de la Scène du pont : INTERROMPT la traversée, puis y entre et lance le combat
+ *  (`entrerDansLaScene`) — MÊME couture de suspension/reprise que l'embuscade authorée (`openAuthoredSeaAmbush` :
  *  `interrupted` + `lancerLeCombat` suspend la cascade en cours, le teardown de combat la reprend).
  *  `onVictory` : la suite jouée sur la victoire (`finishVictory`). */
 function combattreSurLePont(get: Get, set: Set, scene: Scene, encounterId: string, onVictory?: Flow, noSurprise = true): void {
   const plan = garanti(get().travelPlan?.sea && get().travelPlan, encounterId, 'traversée en mer');
-  registerScene(scene);
   set({ travelPlan: { ...plan, interrupted: true, sea: { ...plan.sea!, boarding: undefined } } });
-  get().quitterLaScene(BOARDING_SCENE_ID, undefined);
-  get().lancerLeCombat(encounterId, onVictory, { noSurprise });
+  get().entrerDansLaScene(scene, [encounterId, onVictory, { noSurprise }]);
 }
 
 /** L'abordage du navire hostile `b` sur le pont : sa coque porte sa première vague d'abordage

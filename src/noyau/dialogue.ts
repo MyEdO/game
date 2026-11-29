@@ -7,7 +7,7 @@
  *  · `ouvrirDialogue` — la SEULE fabrique d'un état de conversation : tout ouvreur y passe, et la
  *    conversation naît avec sa `session`, l'id MONOTONE qui regroupe SES tours à la relecture ;
  *  · `reponsesDuNoeud` — la liste VISIBLE des réponses : filtre `when`, rang d'affichage 1..n,
- *    verdict d'offre (le siège qui décide, la bourse du groupe). Le RANG est celui de la liste
+ *    verdict d'offre (la bourse du groupe). Le RANG est celui de la liste
  *    visible, l'`id` celui de la donnée (c'est lui que reçoit le choix `dialogue.reponse`) ;
  *  · `testAnnonce` — le Test que le flux d'une réponse DÉCLENCHE, en ids STABLES (jamais un libellé
  *    recopié dans la donnée), que `libelleDuTestAnnonce` résout en libellés au registre pour l'hôte qui
@@ -28,7 +28,7 @@ import { DIFFICULTY_LABELS } from '../engine/types';
 import type { DialogueTurn } from './monde/dialogueHistory';
 import type { EtatDialogue } from './pendings';
 import { condCtx, partyMoneyTotal } from './bourseFlow';
-import { ownsGroupDecision, refusDeDecisionDeGroupe } from './netOwnership';
+import { ownsGroupDecision } from './netOwnership';
 import { t } from '../i18n';
 import { surfaceTientLaMain } from './modalArbiter';
 import type { Jeu } from './etat';
@@ -90,10 +90,8 @@ export interface ReponseDeDialogue {
   icon?: IconId;
   /** Coût normalisé de la réponse payante (affiché, et payé par le choix `dialogue.reponse`). */
   cost?: ReturnType<typeof toMoney>;
-  /** La réponse est-elle OFFERTE ? Verdict du choix `dialogue.reponse`. */
-  enabled: boolean;
-  /** TEXTE du refus d'une réponse non offerte — ce siège ne décide pas pour le groupe (coop, #1262), ou
-   *  réponse payante que la bourse du groupe ne couvre pas : la fenêtre l'affiche, le choix `dialogue.reponse` le dit. */
+  /** TEXTE du refus d'une réponse non offerte — réponse payante que la bourse du groupe ne couvre pas : la fenêtre
+   *  l'affiche, le choix `dialogue.reponse` le dit. */
   refus?: string;
   test?: TestAnnonce;
 }
@@ -113,7 +111,6 @@ export function reponsesDuNoeud(s: Jeu): ReponseDeDialogue[] {
   // `money` y lit le total des bourses du groupe, comme les triggers et les `si` de scène.
   const cc = condCtx(get);
   const money = partyMoneyTotal(get);
-  const refusDuSiege = refusDeDecisionDeGroupe(s);
   const out: ReponseDeDialogue[] = [];
   node.choices.forEach((c) => {
     if (c.when && !evalCondition(c.when, cc)) return;
@@ -126,9 +123,7 @@ export function reponsesDuNoeud(s: Jeu): ReponseDeDialogue[] {
       label: c.label,
       ...(c.icon ? { icon: c.icon } : {}),
       ...(cost ? { cost } : {}),
-      enabled: !refusDuSiege && solvable,
-      ...(refusDuSiege ? { refus: refusDuSiege }
-        : !solvable ? { refus: t('store.dialogueNoMoney') } : {}),
+      ...(solvable ? {} : { refus: t('store.dialogueNoMoney') }),
       ...(test ? { test } : {}),
     });
   });

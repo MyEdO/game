@@ -19,6 +19,8 @@ import { entreeDe } from '../../../scripts/guards/lib/sourceCorpus.mjs';
 import { AMORCAGE_EN_DEUX_TEMPS, indexChargeable, moduleChargeable, TABLE_VIDE } from '../../../scripts/gen-espaces.mjs';
 import { z } from 'zod';
 import { IDS_PAR_ESPACE } from '../_ids.generated';
+import { catalogueDuProcessus } from '../catalogueDuProcessus';
+import { jugerSousCatalogue, lecteurDe, parserSousCatalogue } from './catalogue/references';
 import { SCHEMA_DEFS } from './_registry.generated';
 import { SCHEMA_DEFS_SCENES } from './_registry-scenes.generated';
 import '../index';
@@ -80,7 +82,7 @@ describe('INDEX DES IDS — chaque cible a son espace', () => {
   });
 
   it('chaque espace DÉSIGNÉ par une feuille `idDe` ou un `lire.catalogue(…).porteLeMarqueur` construit est une clé de l’index', () => {
-    const designes = espacesDesignes();
+    const designes = espacesDesignes(lecteurDe(catalogueDuProcessus()));
     expect(designes.length, 'aucune désignation construite : la preuve serait vacante').toBeGreaterThan(20);
     expect(designes).toContain('materials.json?domain=roof');
     expect(designes).toContain('trappings.json?service');
@@ -210,8 +212,8 @@ describe('AMORÇAGE — la co-descente relève les collections sans lire l’ind
   });
 
   it('au parse, la même donnée est refusée contre l’index', () => {
-    expect(schema.safeParse(donnee).success).toBe(false);
-    expect(() => mesureDuParse(schema, donnee)).toThrow(/invalide au parse normal/);
+    expect(parserSousCatalogue(schema, donnee, catalogueDuProcessus()).success).toBe(false);
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(schema, donnee))).toThrow(/invalide au parse normal/);
   });
 });
 

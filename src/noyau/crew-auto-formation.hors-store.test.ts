@@ -2,7 +2,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { buildScene } from './mapSpec';
-import { buildEncounters } from './monde/encounterAuthoring';
 import { crewFormationSlots } from './monde/shipPostes';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Scene } from './monde/scene';
@@ -24,24 +23,21 @@ const HEADING = 'N' as const;
 const AUTHORED_POS = { x: 9, y: 9 };
 
 function makeScene(): Scene {
-  const scene = buildScene({
+  return buildScene({
     id: 'crew-auto-fx-scene', label: 'Crew auto fx', desc: 'test scénario', size: [12, 12],
     terrain: 'herbe', heroStart: [1, 1],
+    encounters: [{
+      id: ENC_ID,
+      enemies: [
+        {
+          engin: { id: 'belier-ade2' }, pos: HULL_POS, facing: HEADING, side: 'allie',
+          postes: [{ engin: { id: 'belier-ade2' }, crewIds: [IDS[1], IDS[2]] }],
+        },
+        { creature: { id: 'brute' }, pos: HULL_POS, side: 'allie', ai: true }, // SANS position propre (== coque)
+        { creature: { id: 'brute' }, pos: AUTHORED_POS, side: 'allie', ai: true }, // position AUTHORÉE distincte
+      ],
+    }],
   });
-  const { entities, encounters } = buildEncounters([{
-    id: ENC_ID,
-    enemies: [
-      {
-        engin: { id: 'belier-ade2' }, pos: HULL_POS, facing: HEADING, side: 'allie',
-        postes: [{ engin: { id: 'belier-ade2' }, crewIds: [IDS[1], IDS[2]] }],
-      },
-      { creature: { id: 'brute' }, pos: HULL_POS, side: 'allie', ai: true }, // SANS position propre (== coque)
-      { creature: { id: 'brute' }, pos: AUTHORED_POS, side: 'allie', ai: true }, // position AUTHORÉE distincte
-    ],
-  }]);
-  scene.entities.push(...entities);
-  scene.encounters = encounters;
-  return scene;
 }
 
 function start(): void {

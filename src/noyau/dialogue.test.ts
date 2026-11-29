@@ -67,17 +67,9 @@ describe('reponsesDuNoeud — l’OFFRE, verdict partagé par le clic et par la 
   it('bourse trop courte : la réponse payante est VISIBLE mais FERMÉE, avec sa raison', () => {
     const dlg = noeud([{ id: 'payer', label: 'Payer', cost: { silver: 5 } }] as DialogueNode['choices']);
     const pauvre = reponsesDuNoeud(etat(dlg))[0];
-    expect(pauvre.enabled).toBe(false);
     expect(pauvre.refus).toBe('Pas assez d’argent pour cette option.');
     const riche = reponsesDuNoeud(etat(dlg, { party: [hero(240)] }))[0];
-    expect(riche.enabled).toBe(true);
     expect(riche.refus).toBeUndefined();
-  });
-
-  it('coop, siège qui ne DÉCIDE pas : toutes les réponses sont fermées, le texte nomme le siège qui répond', () => {
-    const dlg = noeud([{ id: 'une', label: 'Une' }, { id: 'deux', label: 'Deux' }] as DialogueNode['choices']);
-    const r = reponsesDuNoeud(etat(dlg, { net: { mode: 'invite', mySeat: 1, ownership: {}, seatNames: { 0: 'Greta' } } as unknown as Jeu['net'] }));
-    expect(r.every((x) => !x.enabled && x.refus === 'Greta décide pour le groupe.')).toBe(true);
   });
 });
 
@@ -172,8 +164,8 @@ describe('conversationEnVue — la conversation en données (#4574)', () => {
       orateur: { id: 'gustav', nom: 'Gustav' },
       replique: '…',
       reponses: [
-        { id: 'sonder', rang: 1, label: 'Le sonder', enabled: true, test: { skill: { id: 'intuition' }, difficulty: 'difficile' }, geste: { verbe: 'fenetreChoisir', args: ['dialogue', 'reponse', 'sonder'] } },
-        { id: 'payer', rang: 2, label: 'Payer', cost: { gold: 0, silver: 5, brass: 0 }, enabled: false, refus: 'Pas assez d’argent pour cette option.', geste: { verbe: 'fenetreChoisir', args: ['dialogue', 'reponse', 'payer'] } },
+        { id: 'sonder', rang: 1, label: 'Le sonder', test: { skill: { id: 'intuition' }, difficulty: 'difficile' }, geste: { verbe: 'fenetreChoisir', args: ['dialogue', 'reponse', 'sonder'] } },
+        { id: 'payer', rang: 2, label: 'Payer', cost: { gold: 0, silver: 5, brass: 0 }, refus: 'Pas assez d’argent pour cette option.', geste: { verbe: 'fenetreChoisir', args: ['dialogue', 'reponse', 'payer'] } },
       ],
     });
   });

@@ -21,7 +21,6 @@ import { aiApproachPlan, refusDeDefenseReactive, runEnemyAI, tireSansEquipe } fr
 import { auContactParmi, bouclierDuBinome, effectifAuContactParmi } from './combat/surnombre';
 import { mountUp } from './mount';
 import { buildScene } from './mapSpec';
-import { buildEncounters } from './monde/encounterAuthoring';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { budgetsDAllure, refusDeCourse, refusDuBinome } from './refusDuTour';
 import { peutFuir, refusDEsquiveDeDesengagement } from './combat/desengagement';
@@ -176,13 +175,16 @@ describe('le Surnombre compte un cavalier et sa monture pour un — LDB 14 l.110
   });
 
   it('un PNJ allié de la rencontre (`side: \'allie\'`) compte au contact pour le camp des héros', () => {
-    const scene = buildScene({ id: 'allie-au-contact', label: 'Allié au contact', desc: 'test', size: [12, 12], terrain: 'herbe', heroStart: [1, 1] });
-    const { entities, encounters } = buildEncounters([{ id: 'enc', enemies: [
-      { creature: { id: 'brute' }, pos: { x: 8, y: 8 } },
-      { creature: { id: 'brute' }, pos: { x: 9, y: 8 }, side: 'allie' },
-    ] }]);
-    scene.entities.push(...entities);
-    scene.encounters = encounters;
+    const scene = buildScene({
+      id: 'allie-au-contact', label: 'Allié au contact', desc: 'test', size: [12, 12], terrain: 'herbe', heroStart: [1, 1],
+      encounters: [{
+        id: 'enc',
+        enemies: [
+          { creature: { id: 'brute' }, pos: { x: 8, y: 8 } },
+          { creature: { id: 'brute' }, pos: { x: 9, y: 8 }, side: 'allie' },
+        ],
+      }],
+    });
     const banc = ouvrirLeBanc();
     banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
     banc.getState().lancerLaScene(scene);
