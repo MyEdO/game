@@ -6,7 +6,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { gainCorruption } from './corruptionFlow';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { catalogueDeCorruption } from './corruption.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeCorruption, LIVRE_DE_CORRUPTION } from './corruption.testkit';
 import { draineCascade } from './cascade.testkit';
 import { corruptionThresholdExceeded } from '../engine/corruption';
 import { bonus } from '../engine/characteristics';
@@ -29,14 +30,21 @@ beforeEach(() => {
 
 describe('Âme pure (LDB 10) — seuil de Corruption +niveau', () => {
   it('le talent relève le seuil BFM+BE du nombre de niveaux', () => {
+    const catalogue = catalogueDeTest({
+      ...LIVRE_DE_CORRUPTION,
+      'talents.json': [{
+        id: 'ame-pure', type: 'talents', label: 'Âme pure', max: { bonusOf: 'force-mentale' }, test: null,
+        source: { book: 'livre-de-base', page: 132 }, combat: { corruptionThreshold: true },
+      }],
+    });
     const h = hero();
     const base = bonus(h.characteristics['force-mentale']) + bonus(h.characteristics.endurance);
     h.corruption = base + 1;
-    expect(corruptionThresholdExceeded(h, banc.getState().catalogue)).toBe(true);
+    expect(corruptionThresholdExceeded(h, catalogue)).toBe(true);
     h.talents = [...h.talents, { talentId: 'ame-pure', times: 2 }];
-    expect(corruptionThresholdExceeded(h, banc.getState().catalogue)).toBe(false); // seuil +2
+    expect(corruptionThresholdExceeded(h, catalogue)).toBe(false);
     h.corruption = base + 3;
-    expect(corruptionThresholdExceeded(h, banc.getState().catalogue)).toBe(true);
+    expect(corruptionThresholdExceeded(h, catalogue)).toBe(true);
   });
 });
 

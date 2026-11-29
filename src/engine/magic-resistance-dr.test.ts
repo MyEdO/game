@@ -25,6 +25,15 @@ const TRAIT_DE_RESISTANCE = 'resistance-du-temoin';
 const catalogueDIncantation = (regles: LivreDeTest['regles'] = {}) => catalogueDeTest({
   ...LIVRE_D_INCANTATION,
   regles,
+  'talents.json': [{
+    id: 'resistance-a-la-magie',
+    label: 'Résistance à la Magie',
+    type: 'talents',
+    max: { bonusOf: 'endurance' },
+    test: null,
+    source: { book: 'livre-de-base', page: 144 },
+    passive: [{ op: 'incomingSpellDRMod', amount: -2 }],
+  }],
   'traits.json': [{
     id: TRAIT_DE_RESISTANCE,
     label: 'Résistance de l’armure témoin',
@@ -65,15 +74,16 @@ describe('#1007 — Collecteurs : la réduction vient de la DONNÉE (op passive 
     expect(traitSpellDRMod(nu(), CATALOGUE)).toBe(0);
   });
   it('talent : −2 par niveau (`LDB 10 l.1026`)', () => {
-    expect(talentSpellDRMod(talent(1))).toBe(-2);
-    expect(talentSpellDRMod(talent(3))).toBe(-6);
-    expect(talentSpellDRMod(nu())).toBe(0);
+    expect(talentSpellDRMod(talent(1), CATALOGUE)).toBe(-2);
+    expect(talentSpellDRMod(talent(3), CATALOGUE)).toBe(-6);
+    expect(talentSpellDRMod(nu(), CATALOGUE)).toBe(0);
   });
   it('#1007 DIVERGENCE 5 (clause de zone) : le plus haut score du TALENT parmi les cibles s’applique à tout le lancement', () => {
     const zone = [nu(), talent(1), talent(3)];
-    expect(zoneTalentSpellDRMod(zone)).toBe(-6);
-    expect(spellDRModFor(zone[0], zoneTalentSpellDRMod(zone), CATALOGUE)).toBe(-6); // la cible SANS talent subit le DR réduit de la zone
-    expect(spellDRModFor(zone[1], zoneTalentSpellDRMod(zone), CATALOGUE)).toBe(-6); // jamais son propre −2
+    const mod = zoneTalentSpellDRMod(zone, CATALOGUE);
+    expect(mod).toBe(-6);
+    expect(spellDRModFor(zone[0], mod, CATALOGUE)).toBe(-6); // la cible SANS talent subit le DR réduit de la zone
+    expect(spellDRModFor(zone[1], mod, CATALOGUE)).toBe(-6); // jamais son propre −2
   });
   it('cumul Trait+Talent sur une MÊME cible : le plus FORT seul, jamais la somme (arbitrage 2026-08-03, #1040)', () => {
     // Trait 2 (−2, `LDB 85 l.302`) vs Talent 1 (−2) → −2 ; vs Talent 2 (−4) → −4. Jamais −4 / −6.
@@ -86,8 +96,9 @@ describe('#1007 — Collecteurs : la réduction vient de la DONNÉE (op passive 
   });
   it('entre TALENTS, le plus haut score de la zone s’applique SEUL (`LDB 10 l.1026`, verbatim de talents.json)', () => {
     const zone = [talent(1), talent(3)];
-    expect(zoneTalentSpellDRMod(zone), 'jamais −2 + −6').toBe(-6);
-    expect(spellDRModFor(zone[0], zoneTalentSpellDRMod(zone), CATALOGUE), 'aucun trait ici : le talent de zone seul').toBe(-6);
+    const mod = zoneTalentSpellDRMod(zone, CATALOGUE);
+    expect(mod, 'jamais −2 + −6').toBe(-6);
+    expect(spellDRModFor(zone[0], mod, CATALOGUE), 'aucun trait ici : le talent de zone seul').toBe(-6);
   });
   it('DR réduit plancher à 0 (jamais négatif)', () => {
     expect(spellSLFor(1, talent(3), undefined, CATALOGUE)).toBe(0);
@@ -146,7 +157,7 @@ describe('#1007 — sonde du juge : les 6 divergences mesurées (BFM 4 / BE 3 / 
 
   it('#1007 DIVERGENCE 5 — le TALENT de la zone s’applique à une cible qui ne le porte pas', () => {
     const sansTalent = nu();
-    const zoneMod = zoneTalentSpellDRMod([sansTalent, talent(1)]);
+    const zoneMod = zoneTalentSpellDRMod([sansTalent, talent(1)], CATALOGUE);
     expect(zoneMod).toBe(-2);
     const r = evaluateMissile(caster, sansTalent, projectile as never, { ...cast(3), zoneSpellDRMod: zoneMod }, undefined, undefined, CATALOGUE);
     expect(r.damage).toBe(9); // 4 + (3−2) + 4

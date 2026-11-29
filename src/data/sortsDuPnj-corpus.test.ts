@@ -7,6 +7,7 @@ import { applyOps } from '../engine/ops';
 import { listesDeSorts } from '../engine/sortsDuPnj';
 import { CAT_DE_SORTS } from '../engine/grimoireCatalogue.testkit';
 import { choixDuTrait, resoudreLeChoixDuTrait } from '../engine/traitOctroye';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { findEffectTableById } from './index';
 import { rangee } from './schemas/defs/tables';
 import { gameOpSchema, passifsDe } from './schemas/grammaire/mecanique';
@@ -60,7 +61,7 @@ describe('le choix du Domaine d’un Trait octroyé', () => {
     const c = combattantDeTest({ talents: [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }] });
     const ctx = { rng: makeRNG(73), idNeuf: idsDeTest, defaultDurationRounds: 1, catalogue: CAT_DE_SORTS };
     applyOps(c, [resoudreLeChoixDuTrait(choix, 'slaanesh')], ctx);
-    expect(listesDeSorts(c).find((liste) => liste.cle === 'lanceur-de-sorts:slaanesh')?.libelle).toBe('Lanceur de Sorts (Slaanesh)');
+    expect(listesDeSorts(c, catalogueDuProcessus()).find((liste) => liste.cle === 'lanceur-de-sorts:slaanesh')?.libelle).toBe('Lanceur de Sorts (Slaanesh)');
     expect(groupesDe(c)).toContain('tzeentch');
     expect(groupesDe(c)).not.toContain('slaanesh');
   });

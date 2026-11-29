@@ -73,8 +73,11 @@ export function resolveFormula(
   sl: number | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const jet = (t: TermeDeJet): number => 'rolled' in t ? rolled ?? 0 : 'sl' in t ? sl ?? 0 : 'tire' in t ? valeurNonLiee(t) : rollDice(t.dice, rng);
-  return evaluer<TermeDeJet>(f, referentDe(ref, cat), jet, indice, stacks, gap, woundsDealt, cat);
+  return evaluer<TermeDeJet>(
+    f, referentDe(ref, cat),
+    (t) => ('rolled' in t ? rolled ?? 0 : 'sl' in t ? sl ?? 0 : 'tire' in t ? valeurNonLiee(t) : rollDice(t.dice, rng)),
+    indice, stacks, gap, woundsDealt, cat,
+  );
 }
 
 /** Une valeur liée atteint l'évaluation sans avoir été tirée : anomalie de portée, jamais un 0 muet. */

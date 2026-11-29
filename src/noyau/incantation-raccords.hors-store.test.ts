@@ -177,7 +177,7 @@ describe('forme d’arme invoquée et ton de la Prière : le verbe refuse ce que
     const { banc } = horsCombat('arme-aethyrique', null);
     const vue = fenetreDIncantation(banc.getState())!;
     const L = banc.getState().party[0];
-    expect(vue.forme!.options.map((o) => o.valeur)).toEqual(conjureFormOptions(L).map((f) => f.weapon));
+    expect(vue.forme!.options.map((o) => o.valeur)).toEqual(conjureFormOptions(L, banc.getState().catalogue).map((f) => f.weapon));
     expect(refusDeLaForme(banc.getState(), 'corde')).toBeTruthy();
     banc.getState().jetRegler('incantation', 'formeConjuree', 'corde');
     expect(banc.getState().pendingCast!.conjureForm).toBeUndefined();

@@ -15,10 +15,14 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { catalogueDeCorruption, LIVRE_DE_CORRUPTION } from './corruption.testkit';
 import { fenetreDeCorruption } from './fenetreDeCorruption';
+import { jetsEnVue } from './jetsEnVue';
 import { FLOWS } from './rollFlowSpecs';
 
+const REGLES_DE_CORRUPTION = LIVRE_DE_CORRUPTION['regles.json'].map((r) => r.id === 'influences-corruptrices'
+  ? { ...r, tests: r.tests.map((test) => test.id === 'spirituelle' ? { ...test, label: 'Test du catalogue de la partie' } : test) }
+  : r);
 const COMPETENCES_DE_CORRUPTION = LIVRE_DE_CORRUPTION['skills.json'].map((skill) =>
-  skill.id === 'calme' ? { ...skill, characteristic: 'intelligence' as const } : skill);
+  skill.id === 'calme' ? { ...skill, label: 'Calme du banc', characteristic: 'intelligence' as const } : skill);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -55,10 +59,11 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
 
   it('nature IMPOSÉE par la source → figée, réglage corruption.nature sans effet', () => {
     const { a, party } = party2();
-    banc.setState({ party });
+    banc.setState({ party, catalogue: catalogueDeCorruption({ 'regles.json': REGLES_DE_CORRUPTION }) });
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'spirituelle', heroId: a.id }]);
-    expect(banc.getState().pendingCorruption!.nature).toBe('spirituelle');
-    expect(banc.getState().pendingCorruption!.natureFixee).toBe(true);
+    expect(banc.getState().pendingCorruption).toMatchObject({
+      nature: 'spirituelle', natureFixee: true, test: { label: 'Test du catalogue de la partie' },
+    });
     banc.getState().jetRegler('corruption', 'nature', 'physique'); // figée → ignoré
     expect(banc.getState().pendingCorruption!.nature).toBe('spirituelle');
   });
@@ -70,16 +75,15 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', heroId: a.id }]);
     expect(banc.getState().pendingCorruption!.nature).toBe('physique'); // défaut affiché
     expect(banc.getState().pendingCorruption!.natureFixee).toBeFalsy();
-    const regles = LIVRE_DE_CORRUPTION['regles.json'].map((r) => r.id === 'influences-corruptrices'
-      ? { ...r, tests: r.tests.map((test) => test.id === 'spirituelle' ? { ...test, label: 'Test du catalogue de la partie' } : test) }
-      : r);
-    banc.setState({ catalogue: catalogueDeCorruption({ 'regles.json': regles, 'skills.json': COMPETENCES_DE_CORRUPTION }) });
+    banc.setState({ catalogue: catalogueDeCorruption({ 'regles.json': REGLES_DE_CORRUPTION, 'skills.json': COMPETENCES_DE_CORRUPTION }) });
     expect(fenetreDeCorruption(banc.getState())?.nature?.options.find((o) => o.valeur === 'spirituelle'))
-      .toMatchObject({ libelle: 'Test du catalogue de la partie', competence: 'Calme', cible: 70 });
+      .toMatchObject({ libelle: 'Test du catalogue de la partie', competence: 'Calme du banc', cible: 70 });
     banc.getState().jetRegler('corruption', 'nature', 'spirituelle'); // le joueur tranche
     expect(banc.getState().pendingCorruption).toMatchObject({ nature: 'spirituelle', test: { label: 'Test du catalogue de la partie' } });
     const s = banc.getState();
     expect(FLOWS.corruption.picker?.(s.pendingCorruption, a, s)?.target).toBe(70);
+    expect(jetsEnVue(s).find((jet) => jet.flux === 'corruption')?.lignes[0])
+      .toMatchObject({ test: 'Calme du banc', cible: 70 });
     // Après le jet, plus de changement possible.
     banc.getState().jetLancer('corruption');
     expect(banc.getState().pendingCorruption?.target).toBe(70);

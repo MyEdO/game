@@ -76,6 +76,7 @@ const cat = catalogueDeTest({
     { id: 'mentale-du-test', type: 'mutationTables', label: 'Mentale', die, entries: [{ id: 'terrible-inquietude', min: 1, max: 100 }] },
   ],
   'mutations.json': mutations,
+  'skills.json': [{ id: 'charme', type: 'skills', label: 'Charme', characteristic: 'sociabilite', acces: 'base', source }],
   'talents.json': [
     { id: 'attirant', type: 'talents', label: 'Attirant', max: { bonusOf: 'sociabilite' }, test: null, source },
     { id: 'ambidextre', type: 'talents', label: 'Ambidextre', max: 2, test: null, source },
@@ -205,7 +206,7 @@ describe('effets de mutation lus à la volée', () => {
     attachMutation(c, { type: 'mutations', id: 'visage-inverse', label: 'Visage inversé', desc: '', kind: 'physique', roll: 53, passive: [{ op: 'testMod', amount: -20, characteristic: 'sociabilite' }] }, desDuTest, cat);
     expect(passiveSkillSum(c, 'pistage')).toBe(10); // compétence nommée → collecteur passif (Σ, intrinsèque)
     expect(passiveTestMod(c, 'sociabilite')).toBe(-20); // Tests char-qualifiés (Visage inversé) → collecteur passif
-    expect(testValue(c, { skill: { id: 'charme' } })).toBe(30 - 20); // Soc 30, Tests de Sociabilité −20 (bout en bout)
+    expect(testValue(c, { skill: { id: 'charme' } }, undefined, cat)).toBe(30 - 20); // Soc 30, Tests de Sociabilité −20 (bout en bout)
   });
   it('attachMutation pousse les Traits dérivés (créature + psychologie)', () => {
     const c = hero();

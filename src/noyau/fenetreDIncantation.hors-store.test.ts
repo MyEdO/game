@@ -6,7 +6,10 @@ import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc } from './banc.testkit';
+import { cascadeDeTest } from './cascade.testkit';
 import { fenetreDIncantation } from './fenetreDIncantation';
+import { jetsEnVue } from './jetsEnVue';
+import { cleDeFixture } from './noyau.testkit';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -29,10 +32,14 @@ describe('le catalogue du banc sert la fenêtre d’incantation', () => {
     banc.setState({
       catalogue,
       party: [mage],
+      pendingCascade: cascadeDeTest([{ id: 'incantation-du-banc', kind: cleDeFixture('castJet'), jet: 'incantation', actorId: mage.id }]),
       pendingCast: { casterId: mage.id, targetId: mage.id, spellId: sort.id, grimoire: true, missile: false, result: null },
     });
     expect(fenetreDIncantation(banc.getState())).toMatchObject({
       sort: sort.label, ni: 14, ligne: { label: 'Incantation / NI 7' },
+    });
+    expect(jetsEnVue(banc.getState()).find((jet) => jet.flux === 'incantation')?.lignes[0]).toMatchObject({
+      test: 'Incantation / NI 7', reference: { genre: 'competence', id: 'langue', spec: 'magick' },
     });
   });
 
