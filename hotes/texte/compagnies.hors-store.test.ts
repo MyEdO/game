@@ -90,7 +90,7 @@ describe('les compagnies à l’hôte texte', () => {
   });
 
   it('un héros passe de la réserve d’une compagnie à celle d’une autre, place unique gardée, puis sauvé et rechargé', () => {
-    const { jouer, refus, etat } = partie();
+    const { jouer, etat } = partie();
     jouer(verbe('creerLaCompagnie', 'Bande'), verbe('creerLaCompagnie', 'Candidats'));
     const [bande, candidats] = etat().compagnies.map((c) => c.id);
     jouer(verbe('recruterLeHeros', engage('c1'), candidats), verbe('recruterLeHeros', engage('c2'), candidats));
