@@ -17,6 +17,7 @@ import { setRule } from '../engine/policy';
 import { t } from '../i18n';
 import { makeRNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -59,7 +60,7 @@ const vider = (): void => {
   banc.getState().fenetreFermer('cascade');
 };
 const enJeu = (id: string): Combatant | undefined => banc.getState().battle?.combatants.find((c) => c.id === id);
-const journal = (): string => (banc.getState().battle?.log ?? []).map((e) => e.entree.texte).join('\n')
+const journal = (): string => (banc.getState().battle?.log ?? []).map((e) => texteDe(e.entree)).join('\n')
   + '\n' + JSON.stringify(banc.getState().pendingCascade ?? null);
 
 describe('coup sur une coque à 0 Blessure', () => {

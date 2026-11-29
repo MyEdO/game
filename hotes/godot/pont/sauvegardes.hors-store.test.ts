@@ -120,7 +120,7 @@ describe('sauvegarder et reprendre par le pont', () => {
     save.data.gameTime = 4321;
     stockage.setItem(cleDEmplacement(1), JSON.stringify(save));
     const charge = suiteDe(appel('charger', { charger: 1 }));
-    expect(charge.journal.map((l) => ('entree' in l ? l.entree.texte : null))).toEqual([t('saveload.elague', { liste: t('elagage.etats', { ids: 'etat-inconnu' }) })]);
+    expect(charge.journal.map((l) => ('entree' in l && l.entree.sorte === 'ligne' ? l.entree.texte : null))).toEqual([t('saveload.elague', { liste: t('elagage.etats', { ids: 'etat-inconnu' }) })]);
     expect(charge.journal.map((l) => l.heure)).toEqual([4321]);
   });
 

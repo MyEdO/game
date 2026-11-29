@@ -27,6 +27,7 @@ import { idDEtiquetteDObjet } from '../lib/entityId';
 import { nomDe } from '../engine/nom';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { texteDe } from '../engine/journal.testkit';
 
 /**
  * Flux de Psychologie À LA RENCONTRE, hors combat (couture C). Depuis 2026-06-10 : la Peur/Terreur de
@@ -146,7 +147,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     banc.getState().jetValider('cascade');
     const hero = banc.getState().party[0];
     expect((hero.psychState ?? []).some((p) => p.type === 'animosite' && p.cible === ciblePsy.groupe('elfe') && p.active === true)).toBe(true);
-    expect(banc.getState().journal.map((e) => e.texte)).toContain(t('out.cibleGrip', { name: nomDe(h), psych: psychologyLabel('animosite') }));
+    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('out.cibleGrip', { name: nomDe(h), psych: psychologyLabel('animosite') }));
     expect(banc.getState().pendingCascade).toBeNull();
   });
 
@@ -160,7 +161,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     const hero = banc.getState().party[0];
     expect((hero.psychState ?? []).some((p) => p.type === 'animosite' && p.active === true)).toBe(false);
     expect(hero.resilience).toBe(0);
-    expect(banc.getState().journal.map((e) => e.texte)).toContain(t('out.cibleMaster', { name: nomDe(h), psych: psychologyLabel('animosite') }));
+    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('out.cibleMaster', { name: nomDe(h), psych: psychologyLabel('animosite') }));
   });
 
   it('Détermination = immunité temporaire (LDB 17 l.59) : psychImmuneRoundsLeft posé, animosité inerte (≈ succès one-shot), -1 Détermination', () => {
@@ -234,7 +235,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     expect((hb.psychState ?? []).some((p) => p.type === 'animosite' && p.active === true)).toBe(true);
     // Verdict PAR RANGÉE : chaque rangée porte SA conséquence (jamais un agrégat de bande).
     const done = banc.getState().journal;
-    expect(done.some((l) => /A .*insensible/.test(l.texte))).toBe(true);
+    expect(done.some((l) => /A .*insensible/.test(texteDe(l)))).toBe(true);
   });
 
   // Sonde du juge (L1) : une bande ne doit pas être SOURDE au seam `onOwnTestFailed` — MSRC 16 l.152-158

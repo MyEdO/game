@@ -6,6 +6,7 @@ import { seedBattleRng } from './battleRng';
 import type { Combatant, Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -56,7 +57,7 @@ describe('Défense du champion / Riposte — contre-attaque (PINNING avant migra
     applyAttackResult(banc.getState, banc.setState, hero, enemy, hero.weapons[0], { ...defenderWins, parryWeapon: enemy.weapons[0] });
     const h = banc.getState().battle!.combatants.find((c) => c.id === hero.id)!;
     expect(h.wounds.current).toBeLessThan(before); // l'attaquant a encaissé la contre-attaque
-    expect(banc.getState().battle!.log.some((e) => /riposte|champion|contre/i.test(e.entree.texte))).toBe(true);
+    expect(banc.getState().battle!.log.some((e) => /riposte|champion|contre/i.test(texteDe(e.entree)))).toBe(true);
   });
 
   it('sans le Trait Champion → AUCUNE contre-attaque (l’attaquant est intact)', () => {

@@ -19,6 +19,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { refusDeLActeALInfirmerie, type MedicNpc } from './acteDeSoin';
 import { intentAllowedFor } from './netOwnership';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -42,7 +43,7 @@ const saignant = (p: Partial<Combatant> = {}) => hero({ id: 'p', label: 'Patient
 function poser(party: Combatant[], medic: Partial<{ npc: MedicNpc; surgery: unknown }> = {}): void {
   banc.setState({ mode: 'exploration', battle: null, party, pendingHeal: null, pendingSurgery: null, medic: { patientId: 'p', ...medic } as never, journal: [] });
 }
-const dernierRefus = () => banc.getState().journal[banc.getState().journal.length - 1]?.texte;
+const dernierRefus = () => texteDe(banc.getState().journal[banc.getState().journal.length - 1]);
 
 describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon, joué par `jetLancer(soins)`', () => {
   it('Hémorragie verrouillée par Chirurgie, chirurgien présent : « Opérer » arme l’opération au lancer', () => {

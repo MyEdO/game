@@ -14,6 +14,7 @@ import { ligneDeTexte } from './journal';
 import { fixtureText } from '../i18n/fixtureText';
 import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { texteDe } from './journal.testkit';
 
 /** Les genres que le journal dit par leur ligne (`texteDuFait`) : le contrat positif. */
 const GENRES_AVEC_LIGNE: readonly FaitApplique['genre'][] = ['blessures', 'avantage', 'etat', 'corruption', 'argent'];
@@ -137,7 +138,7 @@ describe('applyOps rend ses faits et leurs lignes', () => {
     for (const cas of CORPUS) {
       const { lignes, faits } = cas.jouer();
       const lues = faits.filter(avecLigne).map((f) => texteDuFait(f, 'Cobaye', cas.source));
-      expect(lignes.filter((l) => lues.includes(l.texte)).map((e) => e.texte), cas.nom).toEqual(lues);
+      expect(lignes.filter((l) => lues.includes(texteDe(l))).map((e) => texteDe(e)), cas.nom).toEqual(lues);
     }
   });
 

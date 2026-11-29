@@ -325,7 +325,7 @@ describe('Affamé — Test de trigger onKill routé (cadence-aware)', () => {
     const live = banc.getState().battle!.combatants.find((c) => c.id === hungry.id)!;
     expect(live.loseNextAction).toBe(true);   // échec FM → festoie (op loseTurn)
     expect(live.loseNextMovement).toBe(true);
-    expect(banc.getState().pendingLogQueue.some((q) => /Force Mentale/.test(q.entree.texte))).toBe(true);
+    expect(banc.getState().pendingLogQueue.some((q) => /Force Mentale/.test(texteDe(q.entree)))).toBe(true);
   });
 });
 
@@ -471,6 +471,7 @@ import type { AttackResult } from '../engine/combat';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { deFixe, desDuTest } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16)', () => {
   function combat() {

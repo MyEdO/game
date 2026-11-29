@@ -22,6 +22,7 @@ import type { SceneEffectZone } from './scene';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { deFixe } from '../../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { texteDe } from '../../engine/journal.testkit';
 
 const rng: RNG = deFixe(5) as RNG;
 const SORT_DE_ZONE = 'sort-de-zone-du-catalogue-de-test';
@@ -83,7 +84,7 @@ describe('crossZones — « Quiconque traverse le mur de feu » (LDB 47)', () =>
     const lines = crossZones([wall], m, [{ x: 3, y: 5 }, { x: 4, y: 5 }, { x: 5, y: 5 }], () => caster, rng, idsDeTest, undefined, CAT);
     expect(m.wounds.current).toBe(11);
     expect(m.conditions.some((c) => c.id === 'en-flammes')).toBe(true);
-    expect(lines.map((e) => e.texte).join(' ')).toMatch(/traverse Mur de feu/);
+    expect(lines.map((e) => texteDe(e)).join(' ')).toMatch(/traverse Mur de feu/);
   });
   // LDB 48 l.286 ; #1595 c.6240485441 Q2.
   it('BE + PA ≥ BFM : la traversée ne coûte aucune Blessure, En flammes reste', () => {
@@ -113,7 +114,7 @@ describe('zonesRoundTick — « Quiconque se trouve dans la ZdE au début d’un
     expect(inZone.wounds.current).toBe(4);
     expect(inZone.conditions.some((c) => c.id === 'en-flammes')).toBe(true);
     expect(outZone.wounds.current).toBe(12);
-    expect(ticks.map((t) => t.entree.texte).join(' ')).toMatch(/PA ignorés/);
+    expect(ticks.map((t) => texteDe(t.entree)).join(' ')).toMatch(/PA ignorés/);
     expect(ticks.every((t) => t.combatant.id === 'a')).toBe(true); // chaque ligne porte son combattant
   });
 });

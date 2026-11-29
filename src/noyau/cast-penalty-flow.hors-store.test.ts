@@ -8,6 +8,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { carryOverState } from '../engine/persistence';
 import type { Combatant } from '../engine/types';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -32,7 +33,7 @@ describe('gates d\'incantation', () => {
     banc.setState({ party: [p] as Combatant[] });
     banc.getState().incanterLeSort(p.id, 'benediction-de-guerison', p.id);
     expect(banc.getState().pendingCast).toBeNull();
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/ne peut pas prier/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/ne peut pas prier/);
   });
 
   it('blocage de Focalisation → focaliserLeSort refuse', () => {
@@ -56,7 +57,7 @@ describe('purge par l\'horloge (avancerLeTemps)', () => {
     expect(banc.getState().party[0].castPenalties).toHaveLength(1); // pas encore
     banc.getState().avancerLeTemps(10);
     expect(banc.getState().party[0].castPenalties).toHaveLength(0);
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/Drain de puissance se dissipe/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Drain de puissance se dissipe/);
   });
 });
 

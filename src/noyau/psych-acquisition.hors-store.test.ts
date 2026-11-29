@@ -21,6 +21,7 @@ import { t } from '../i18n';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -225,7 +226,7 @@ describe('ADE II 09 l.9-11 — Phobie du noir en combat (bande `psychologieDeCom
   const terreurRatee = (foe: Combatant, avant: TerreurSubie[]) => {
     setBattle([hero({ label: 'Hardi', terreursSubies: avant }), foe], null);
     const step = bandeRatee(foe, ['h1']);
-    return { h: porteur('h1'), lignes: step.participants![0].outcome?.map((l) => l.entree.texte) ?? [] };
+    return { h: porteur('h1'), lignes: step.participants![0].outcome?.map((l) => texteDe(l.entree)) ?? [] };
   };
   const source = (groups: string[]) => hero({ id: 'e1', label: 'Spectre', kind: 'ennemi', fate: 0, groups } as Partial<Combatant>);
 
@@ -349,7 +350,7 @@ describe('ADE II 09 l.9-11 — Phobie du noir hors combat (Terreur d’auteur `i
     expect(h.psychTraits).toEqual([{ type: 'phobie', cible: ciblePsy.groupe('skaven') }]);
     expect(h.terreursSubies).toEqual([]);
     const ligne = t('cf.phobieAcquise', { name: 'Hardi', groupe: groupLabel('skaven') });
-    expect(banc.getState().journal.some((l) => l.texte.startsWith(ligne)), ligne).toBe(true);
+    expect(banc.getState().journal.some((l) => texteDe(l).startsWith(ligne)), ligne).toBe(true);
   });
 });
 

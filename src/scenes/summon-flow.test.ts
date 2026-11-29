@@ -9,6 +9,7 @@ import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { texteDe } from '../engine/journal.testkit';
 
 /**
  * Moteur d'invocation (SpellSpec.summon) : la créature entre en combat dans le camp du lanceur,
@@ -63,7 +64,7 @@ describe('applySummon', () => {
     const order = h.state().battle.order;
     expect(new Set(order).size).toBe(order.length); // AUCUN doublon (order ≠ baseOrder dédoublés)
     expect(h.state().battle.baseOrder).not.toBe(h.state().battle.order); // dédoublés à l'insertion
-    expect(lines.map((e) => e.texte).join(' ')).toMatch(/invoque 6/);
+    expect(lines.map((e) => texteDe(e)).join(' ')).toMatch(/invoque 6/);
   });
 
   it('summon hostile : camp opposé au lanceur', () => {

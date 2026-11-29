@@ -20,6 +20,7 @@ import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import type { CargoLot } from '../engine/cargo';
 import { t } from '../i18n';
 import { acheterAuMarche } from './cargaison.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 /** Achète par les choix de la halle, chacun envoyé comme un hôte l'envoie. */
 const acheter = (partie: Partie, porteur: string, cargoId: string, enc: number) =>
@@ -54,7 +55,7 @@ function offre(partie: Partie, enc: number): string {
   return o!.cargoId;
 }
 
-const journalDit = (partie: Partie, texte: string) => partie.etat().journal.some((l) => l.texte.includes(texte));
+const journalDit = (partie: Partie, texte: string) => partie.etat().journal.some((l) => texteDe(l).includes(texte));
 
 describe('#3059 — achat de cargaison : un seul refus pour l’écran et le geste', () => {
   it('lot sous le minimum : refusé par le devis, et le geste ne charge rien en le disant', () => {
@@ -139,7 +140,7 @@ describe('#3059 — siège invité : les gestes de la halle sur la bourse et la 
       partie.envoyer({ type: 'deplacerLaCargaison', args: ['lot-1', 'convoi', 5] });
       expect(carrierById(partie.etat(), 'convoi')!.cargo).toEqual([lot]);
       const refus = refusAuSiegeDuMonde(partie.etat());
-      expect(partie.etat().journal.filter((l) => l.texte.includes(refus)).length, 'vente, bradage, évaluation et transfert').toBe(4);
+      expect(partie.etat().journal.filter((l) => texteDe(l).includes(refus)).length, 'vente, bradage, évaluation et transfert').toBe(4);
       const s = partie.etat();
       const choixDuLot = boutonsDuVerbe(s, 'fenetreChoisir').filter((b) => 'args' in b.jeu && b.jeu.args[2] === 'lot-1');
       expect([...choixDuLot.map((b) => b.refus), choixOuFormulaire(s, 'deplacer')?.refus], 'le refus que lit l’écran : vente, bradage, transfert').toEqual([refus, refus, refus]);

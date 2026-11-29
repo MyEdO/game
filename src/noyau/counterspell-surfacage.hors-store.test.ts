@@ -11,6 +11,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { entreesDuContreSort, reluDans } from './combatDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -76,7 +77,7 @@ describe('#1028 — Contre-sort : la POSSESSION décide du surfaçage, jamais le
     expect(pcs!.participants.map((p) => p.id)).toEqual([E.id]);
     expect(pcs!.participants[0].interactive, 'rangée du MJ : choix, influences, dé fixé').toBe(true);
     expect(pcs!.participants[0].result, 'rien n’est roulé avant que le MJ ne le décide').toBeNull();
-    expect(banc.getState().pendingCast!.result!.log.texte, 'aucun Contre-sort en fait accompli').not.toContain('Contre-sort');
+    expect(texteDe(banc.getState().pendingCast!.result!.log), 'aucun Contre-sort en fait accompli').not.toContain('Contre-sort');
     expect(E.dispelledThisRound, 'l’essai du Round n’est pas consommé sans jet').toBeFalsy();
     // Fenêtre PARTAGÉE : l'étape `cast` bascule en groupe (le MJ voit la modale du lanceur héros).
     const step = banc.getState().pendingCascade?.participants.find((s) => s.jet === 'incantation');
