@@ -2455,9 +2455,9 @@ h **Sorcier novice – Bronze 3**
 
 d'artefact, Mains agiles, Sixième sens
 
-### **Maître Sorcier – Or 1**
-
 **Possessions :** licence magique
+
+### **Maître Sorcier – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Évaluation, Savoir (Guerre), Soin aux animaux
 
