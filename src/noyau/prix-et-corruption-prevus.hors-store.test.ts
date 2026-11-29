@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { battleRng, seedBattleRng } from './battleRng';
+import { battleRng } from './battleRng';
 import { applyEffects } from './combatEffects';
 import { jetsEnVue, type ConsequenceEnVue } from './jetsEnVue';
 import { createHero } from '../engine/character';
@@ -20,15 +20,17 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
 import { testValue } from '../engine/skills';
 import { setRule } from '../engine/policy';
-import { creditBourse, partyMoneyTotal, payFromGroup } from './bourseFlow';
-import { acheterAuMarche, etapeCourante, ouvrirLeMarchandageDeVente, poserLeDeDuMarchandeur, prixEnVue } from './cargaison.testkit';
+import { partyMoneyTotal, payFromGroup } from './bourseFlow';
+import {
+  acheterAuMarche, aLaHalleDeTest, auPortDeTest, CONVOI_DE_TEST, etapeCourante, ouvrirLeMarchandageDeVente, PORT_DE_TEST, poserLeDeDuMarchandeur, prixEnVue,
+  trancherLaConclusion,
+} from './cargaison.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { devisDAchatEnPort } from './portFlow';
 import { devisDAchatDeCargaison } from './landMarketFlow';
-import { persistCarriersCargo } from './carriers';
 import { sellOfferPct } from '../engine/landCargo';
 import { fromBrass, toBrass, toMoney } from '../engine/money';
-import { offerPricePct, type PortProfile } from '../engine/seaVoyage';
+import { offerPricePct } from '../engine/seaVoyage';
 import type { Jeu } from './etat';
 import type { Combatant, ItemInstance, SkillInstance } from '../engine/types';
 
@@ -167,31 +169,8 @@ describe('la fenêtre du Marchandage prévoit le prix que sa validation fige (LD
 
 describe('le négoce de cargaison prévoit le prix que sa validation applique (MSRC 13 l.127-131, l.158 ; MDG 15 l.335, l.385 ; LDB 59 l.43)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));
-  const PORT: PortProfile = { taille: 10, richesse: 4, production: [] } as PortProfile;
-  const scene = { id: 'scene-P', label: 'Port', dimensions: { w: 2, h: 2 }, layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }], entities: [], dialogues: [], triggers: [] };
-  const CONVOI = 'convoi-test';
-
-  function auPort(meneur: Combatant): void {
-    seedBattleRng(1);
-    set({
-      party: [meneur], battle: null, journal: [], pendingCascade: null, scene,
-      worldMap: { id: 'm', nom: 'x', places: [{ id: 'P', label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'scene-P' }, port: PORT }], routes: [] },
-      vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 20, basePriceGold: 10 }], lastVoyageMilles: 0 },
-      port: { placeId: 'P', label: 'Port', port: structuredClone(PORT), offers: [{ cargoId: 'bois-mer', label: 'Bois', enc: 40, basePrice: 10, surplus: false }] },
-    } as never);
-    creditBourse(get, set, meneur.id, { gold: 5000, silver: 0, brass: 0 });
-  }
-
-  function aLaHalle(meneur: Combatant): void {
-    seedBattleRng(1);
-    set({
-      party: [meneur], battle: null, vessel: null, worldMap: null, journal: [], pendingCascade: null, scene, tradeRumours: [],
-      possessions: [{ uid: CONVOI, ownerId: meneur.id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-le-groupe' }, items: [] }],
-      landMarket: { placeId: 'L', label: 'Halle', market: { taille: 10, richesse: 4, produits: [] }, offers: [{ cargoId: 'vin-eau-de-vie', label: 'Vin', enc: 20, basePrice: 10, wine: false }] },
-    } as never);
-    set(persistCarriersCargo(get(), [{ carrierId: CONVOI, cargo: [{ uid: 'lot-2', cargoId: 'vin-eau-de-vie', enc: 20, basePriceGold: 10 }] }]));
-    creditBourse(get, set, meneur.id, { gold: 5000, silver: 0, brass: 0 });
-  }
+  const auPort = (meneur: Combatant): void => auPortDeTest(get, set, [meneur]);
+  const aLaHalle = (meneur: Combatant): void => aLaHalleDeTest(get, set, [meneur]);
 
   /** Valide l'étape du négoce par le geste du joueur, le jet du marchandeur posé à `d100` : le prix que la fenêtre
    *  publie avant la validation, les dés que la validation tire (aucun : l'opposition est figée à l'ouverture, le jet
@@ -231,33 +210,42 @@ describe('le négoce de cargaison prévoit le prix que sa validation applique (M
     expect(-varie).toBe(toBrass(toMoney({ gold: Math.round(affiche * (1 + valeur / 100)) })));
   });
 
-  it('port, vente : la recette est le prix d’offre que le fait varie', () => {
+  /** La vente du Marchandage validé conclue (MSRC 13 l.158 ; MDG 15 l.385) : la recette que « Conclure » encaisse. */
+  function conclue(): number {
+    const avant = toBrass(partyMoneyTotal(get));
+    trancherLaConclusion(get, 'conclure');
+    return toBrass(partyMoneyTotal(get)) - avant;
+  }
+
+  it('port, vente : la recette conclue est le prix d’offre que le fait varie', () => {
     const meneur = negociateur();
     auPort(meneur);
     get().fenetreChoisir('port', 'vendre', 'lot-1');
     ouvrirLeMarchandageDeVente(get, () => banc.reprendreLesEnAttente(), 10, 100);
     const { valeur, varie } = marchandeGagne('port-vente-marchandage', meneur, 'vente');
-    expect(varie).toBe(toBrass(toMoney({ gold: Math.round(20 * 10 * (offerPricePct(PORT, 'bois-mer') / 100) * (1 + valeur / 100)) })));
+    expect(varie, 'le Marchandage validé n’encaisse rien : la conclusion suit').toBe(0);
+    expect(conclue()).toBe(toBrass(toMoney({ gold: Math.round(20 * 10 * (offerPricePct(PORT_DE_TEST, 'bois-mer') / 100) * (1 + valeur / 100)) })));
   });
 
   it('halle, achat d’un lot partiel : le prix payé est le prix affiché, majoré du lot partiel, que le fait varie', () => {
     const meneur = negociateur();
     aLaHalle(meneur);
-    const devis = devisDAchatDeCargaison(get(), CONVOI, 'vin-eau-de-vie', 10);
+    const devis = devisDAchatDeCargaison(get(), CONVOI_DE_TEST, 'vin-eau-de-vie', 10);
     expect(devis.partiel).toBe(true);
-    lesDesA(10, 100, () => expect(acheterAuMarche(get, 'marcheDeTerre', CONVOI, 'vin-eau-de-vie', 10)).toBeNull());
+    lesDesA(10, 100, () => expect(acheterAuMarche(get, 'marcheDeTerre', CONVOI_DE_TEST, 'vin-eau-de-vie', 10)).toBeNull());
     const { valeur, varie } = marchandeGagne('halle-achat-marchandage', meneur, 'achat');
     expect(-varie).toBe(toBrass(toMoney({ gold: devis.estimationGold * (1 + valeur / 100) })));
   });
 
-  it('halle, vente : la recette est la mise à prix que le fait varie', () => {
+  it('halle, vente : la recette conclue est la mise à prix que le fait varie', () => {
     const meneur = negociateur();
     aLaHalle(meneur);
     get().fenetreChoisir('marcheDeTerre', 'vendre', 'lot-2');
     ouvrirLeMarchandageDeVente(get, () => banc.reprendreLesEnAttente(), 10, 100);
     const { valeur, varie } = marchandeGagne('halle-vente-marchandage', meneur, 'vente');
+    expect(varie, 'le Marchandage validé n’encaisse rien : la conclusion suit').toBe(0);
     const miseAPrix = 20 * 10 * sellOfferPct(get().landMarket!.market) / 100;
-    expect(varie).toBe(toBrass(toMoney({ gold: miseAPrix * (1 + valeur / 100) })));
+    expect(conclue()).toBe(toBrass(toMoney({ gold: miseAPrix * (1 + valeur / 100) })));
   });
 
   /** La bourse ramenée entre le plancher et le prix affiché du devis `devis`, le marchand l'emporte (dés bas contre un
@@ -279,7 +267,7 @@ describe('le négoce de cargaison prévoit le prix que sa validation applique (M
 
   it('halle, bourse entre le plancher et le prix, Marchandage perdu : rien de prévu, rien d’appliqué', () => {
     aLaHalle(negociateur());
-    refusApresLeJet(devisDAchatDeCargaison(get(), CONVOI, 'vin-eau-de-vie', 20), () => acheterAuMarche(get, 'marcheDeTerre', CONVOI, 'vin-eau-de-vie', 20), 'halle-achat-marchandage');
+    refusApresLeJet(devisDAchatDeCargaison(get(), CONVOI_DE_TEST, 'vin-eau-de-vie', 20), () => acheterAuMarche(get, 'marcheDeTerre', CONVOI_DE_TEST, 'vin-eau-de-vie', 20), 'halle-achat-marchandage');
     expect(get().landMarket!.offers[0].enc).toBe(20);
   });
 });

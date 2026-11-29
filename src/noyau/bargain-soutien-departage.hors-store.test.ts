@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { acheterAuMarche, deDuMarchandeur, etapeCourante, ouvrirLeMarchandageDeVente, poserLeDeDuMarchandeur } from './cargaison.testkit';
+import { acheterAuMarche, deDuMarchandeur, etapeCourante, marchanderEtLire, ouvrirLeMarchandageDeVente } from './cargaison.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -72,13 +72,8 @@ function pairAvecSoutien(nue = 45): { leader: Combatant; helper: Combatant } {
   return { leader, helper };
 }
 
-/** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur, puis validé ; rend la ligne qui le dit. */
-function marchandeEtLit(d100: number): string {
-  poserLeDeDuMarchandeur(get, d100);
-  get().jetValider('cascade');
-  banc.reprendreLesEnAttente();
-  return get().journal.map((e) => e.texte).find((l) => /Marchandage \(/.test(l)) ?? '';
-}
+/** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur, la vente conclue ; rend la ligne qui le dit. */
+const marchandeEtLit = (d100: number): string => marchanderEtLire(get, () => banc.reprendreLesEnAttente(), d100);
 
 describe('Marchandage PORTUAIRE soutenu : le Soutien ne départage pas (LDB 12 l.160 / l.189-190)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));

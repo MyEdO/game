@@ -76,7 +76,7 @@ bandeau de jet opposé est celui du combat.
   (seuil masqué « ? », `src/engine/combat.ts:519`), « Test opposé », les enjeux (Gagné −10 %, Succès Stupéfiant −20 %,
   Perdu +10 %, Négociateur 10 % de plus), les réserves, « Lancer », « Résilience », « Annuler ». Le cartouche du négociant et la page du chargement restent lisibles au-dessus.
 - RAW : Marchandage, « augmenter ou diminuer le prix de 10 % », jusqu'à 20 % sur Succès Stupéfiant (+6) ou avec
-  Négociateur LDB 59 l.43, MSRC 13 l.127 ; le marchand qui gagne monte le prix (`src/noyau/landMarketFlow.ts:325`) ;
+  Négociateur LDB 59 l.43, MSRC 13 l.127 ; le marchand qui gagne monte le prix (`src/noyau/landMarketFlow.ts:330`) ;
   marchand 2d10+30 MSRC 13 l.129. Code : `src/engine/bargain.ts:15-29`, `src/noyau/merchantFlow.ts:236`, `:861`.
 - À valider : le centre est celui de tout jet avant le dé (`combat.md`, grille d'avant le dé) : le lot et
   l'estimation au sous-titre, « Test opposé » en grande ligne, les quatre enjeux en cartes 1-4, le négociant à droite.
@@ -90,9 +90,11 @@ bandeau de jet opposé est celui du combat.
 - Le jet résolu : dés et DR des deux camps, « DR net +4 », « Gagné (−10 % à l'achat) », prix barré et prix marchandé
   (2 CO 15/– vers 2 CO 9/– 6 sc), ligne « Marchandage gagné −10 % » ajoutée au compte de la page.
 - Les parts des bourses suivent le prix marchandé. Suites : les réserves, « Conclure », « Relancer » et « Résilience »
-  fermées sur une réussite, « Chance : +1 DR », « Pacte », « Refuser le marché » (`src/noyau/merchantFlow.ts:879`,
-  `:897-916`).
-- RAW : LDB 59 l.43 ; MSRC 13 l.127.
+  fermées sur une réussite, « Chance : +1 DR », « Pacte », « Refuser le marché » (`src/noyau/merchantFlow.ts:1021`,
+  `:667-676`).
+- RAW : LDB 59 l.43 ; MSRC 13 l.127, l.158 ; MDG 15 l.385.
+- Code de la cargaison : après « Continuer » sur le jet, la vente se conclut ou se refuse dans une étape de choix
+  (« Conclure à <prix> » / « Refuser le marché », `src/noyau/negoceDeCargaison.ts`, `etapeDeConclusion`).
 - À valider : le centre de tout jet (`combat.md`, « Bandeau du jet »), même structure que l'attaque : « Réussite », la
   conséquence `prix` −10 % (pictogramme `pieces`, le prix conclu, 594 sous au lieu de 660, au survol, montré ouvert),
   le DR net +4 en petit ; les suites en plaques, « Conclure » armée ; le compte de la page mis à jour dès le verdict.
@@ -102,7 +104,7 @@ bandeau de jet opposé est celui du combat.
   services sont des cartouches, en deux colonnes devant la carte : L'entrepôt (déplié, réplique d'accueil,
   « Entrer »), Votre cogue (coque et cale), Chantier naval, La taverne, L'avitailleur.
 - Fragment de carte, « Ouvrir la carte », départs « Prendre la mer » (Norden, Hargendorf) ; sortie « Explorer ».
-- Code : `src/noyau/portFlow.ts:1-25` (recruter l.521, avitailler l.588), `src/noyau/seaVoyageFlow.ts:2345-2403`
+- Code : `src/noyau/portFlow.ts:1-25` (recruter l.554, avitailler l.621), `src/noyau/seaVoyageFlow.ts:2345-2403`
   (devis de chantier, réparation, carénage).
 - À valider : le port dessiné comme un lieu, ses services en cartouches plutôt qu'en liste ; l'état du navire lu sur le
   navire ; les départs en mer sur la carte du lieu ; un seul cartouche déplié à la fois.
@@ -129,7 +131,7 @@ bandeau de jet opposé est celui du combat.
   l'achat ». Le bandeau ne porte plus les bourses : elles se lisent au pied de la page.
 - Verbes : `fenetreChoisir('port','offre', id)`, `fenetreChoisir('port','encombrement', n)`,
   `fenetreChoisir('port','acheter')` ; paiement `payFromGroup` (entreprise commune, #3004).
-- RAW : MDG 15 l.331-341. Code : `src/noyau/portFlow.ts:188-201`, `:315`.
+- RAW : MDG 15 l.331-341. Code : `src/noyau/portFlow.ts:175-199`, `:327`.
 - À valider : la réglette d'Encombrement sur la page ; le +1 DR du lot partiel annoncé avant le Marchandage ; les
   parts réglables par bourse, que le noyau ne prend pas en argument (il débite le groupe).
 
@@ -150,9 +152,9 @@ bandeau de jet opposé est celui du combat.
 - La taverne des marins : les neuf rôles de `src/data/crew-roles.json` en lignes, la solde à la semaine et le nombre
   à bord ; « Mousse » choisi, « Mousses à embaucher » réglé à 2, « Solde ajoutée 2 CO 8/– », « Solde de l'équipage
   18 CO », plaques « Embaucher » et « Débarquer ». Aucun bloc de bourses : l'embauche ne débite rien
-  (`src/noyau/portFlow.ts:517-520`), la solde tombe à la semaine.
+  (`src/noyau/portFlow.ts:549-554`), la solde tombe à la semaine.
 - Verbes : `recruterLEquipage(roleId, count?)`, `renvoyerLEquipage(roleId, count?)`.
-- RAW : soldes MDG 14 l.293-302. Code : `src/noyau/portFlow.ts:499-551`.
+- RAW : soldes MDG 14 l.293-302. Code : `src/noyau/portFlow.ts:531-583`.
 - À valider : seuls Mousse et Chirurgien sont des lignes du livre, les sept autres soldes sont une correspondance
   maison de la donnée ; l'équipage sans portrait ; « Débarquer » sur la même page que l'embauche.
 
@@ -160,7 +162,7 @@ bandeau de jet opposé est celui du combat.
 - L'avitailleur : Biscuits de mer (120), Nourriture préservée (60), Tonneau d'eau (8), chacun sa réglette et son
   prix ; devis 15 CO 8/–, parts 3 CO 17/– chacun, « Avitailler la cale » ; la phrase du tonneau en verbatim.
 - Verbe : `avitaillerLeNavire(quantites, tonneaux)`.
-- RAW : MDG 14 l.236-252. Code : `src/noyau/portFlow.ts:553-601`.
+- RAW : MDG 14 l.236-252. Code : `src/noyau/portFlow.ts:585-633`.
 - À valider : les jours de vivres que l'achat donne à l'équipage ne sont pas montrés (aucun lecteur ne les sert) ;
   l'Encombrement des vivres dans la cale non montré.
 - À valider (#4585) : la cale du port dit ses vivres et son eau douce sur une ligne.

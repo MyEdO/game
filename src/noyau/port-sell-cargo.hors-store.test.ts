@@ -1,9 +1,11 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { acheterAuMarche, deDuMarchandeur, etapeCourante, ouvrirLeMarchandageDeVente, poserLeDeDuMarchandeur } from './cargaison.testkit';
+import { acheterAuMarche, deDuMarchandeur, etapeCourante, marchanderEtLire, ouvrirLeMarchandageDeVente } from './cargaison.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { t } from '../i18n';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineCascadeDifferee } from './cascade.testkit';
+import { addCondition } from '../engine/conditions';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { setRule } from '../engine/policy';
@@ -24,17 +26,10 @@ afterEach(() => { vi.restoreAllMocks(); });
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
 
-const tick = async (): Promise<void> => { banc.avancer(0); };
+/** Joue la cascade de vente jusqu'à sa clôture, chaque étape comme le joueur (la conclusion à son défaut, « Conclure »),
+ *  l'enchaînement différé rejoué entre deux étapes. */
 async function drain(): Promise<void> {
-  for (let i = 0; i < 30; i++) {
-    const p = get().pendingCascade;
-    if (p) {
-      const cur = p.participants[p.cursor];
-      if (cur && cur.target != null && !cur.result) get().jetLancer('cascade', cur.id);
-      get().jetValider('cascade');
-    }
-    await tick();
-  }
+  draineCascadeDifferee(get, () => banc.avancer(0), 30);
 }
 
 function setSkill(c: Combatant, skillId: string, advances: number): void {
@@ -83,13 +78,12 @@ describe('la vente de cargaison au port — cascade Ragot → acheteur → March
     expect(gossipOutcome).toBe(true);
   });
 
-  it('port SANS relation au bien (gossip nul), acheteur GARANTI (Taille énorme → cible ≥ 100), groupe VIDE (aucun marchandeur) → vente conclue au prix d’offre', async () => {
+  it('port SANS relation au bien (gossip nul), acheteur GARANTI (Taille énorme → cible ≥ 100), groupe INCONSCIENT (aucun marchandeur) → vente conclue au prix d’offre', async () => {
     // relation 'sansProduction' (bois absent de production/surplus) : gossip=null, cible=(taille+demande)×10.
-    // Groupe VIDE = branche « aucun marchandeur » (seul un parti vide y mène : tout héros marchande à sa
-    // Sociabilité de base). Sous SOCLE POSSESSIONS, un crédit de groupe (`distributeCredit`) sans héros
-    // n'a AUCUN bénéficiaire : le revenu se prouve donc sur la LIGNE de vente (montant en CO, jamais 0 sc),
-    // pas sur une bourse de groupe qui n'existe plus.
-    setup({ taille: 10, richesse: 4, production: [] }, []);
+    // Aucun marchandeur : nul ne peut tenter le Test (LDB 09 l.30). MDG 15 l.385
+    const hero = tousLesHerosDeScenario(idsDeTest)[0];
+    addCondition(hero, 'inconscient');
+    setup({ taille: 10, richesse: 4, production: [] }, [hero]);
     get().fenetreChoisir('port', 'vendre', 'lot-1');
     await drain();
     expect(get().pendingCascade).toBeNull();
@@ -224,13 +218,8 @@ describe('l’achat de cargaison au port — Marchandage d’achat SURFACÉ par 
   });
 });
 
-/** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur, puis validé ; rend la ligne qui le dit. */
-function marchandeEtLit(d100: number): string {
-  poserLeDeDuMarchandeur(get, d100);
-  get().jetValider('cascade');
-  banc.reprendreLesEnAttente();
-  return get().journal.map((e) => e.texte).find((l) => /Marchandage \(/.test(l)) ?? '';
-}
+/** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur, la vente conclue ; rend la ligne qui le dit. */
+const marchandeEtLit = (d100: number): string => marchanderEtLire(get, () => banc.reprendreLesEnAttente(), d100);
 
 describe('Marchandage portuaire et Négociateur (MDG 15 l.335/385 → LDB 59 l.43, LDB 10 l.818 ; arbitrage #2547)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));

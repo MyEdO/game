@@ -151,9 +151,9 @@
       "src/engine/cargo.ts",
       "src/engine/landCargo.ts"
     ],
-    "etat": "partiel",
-    "ticket": "#5257 (renoncer au marché après le Marchandage, MSRC 13 l.158 ; MDG 15 l.385 : port et halle)",
-    "notes": "Marchandage de cargaison, port et halle : étape de cascade à opposition figée (negoceDeCargaison.ts), prévu = appliqué (#4810)."
+    "etat": "complet",
+    "ticket": null,
+    "notes": "Marchandage de cargaison, port et halle : étape de cascade à opposition figée (negoceDeCargaison.ts), prévu = appliqué (#4810). La vente se conclut ou se refuse dans une étape de choix qui suit le jet (etapeDeConclusion ; MSRC 13 l.158, MDG 15 l.385)."
   },
   {
     "id": "equipage",
