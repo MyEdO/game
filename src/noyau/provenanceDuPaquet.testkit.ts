@@ -9,6 +9,8 @@ import { books } from '../data';
 import { coDescendre, type PointDeDonnee } from '../data/schemas/grammaire/descente';
 import { declarationProseNommee, sourceHeritee } from '../data/schemas/grammaire/prose';
 import { projetSchema } from '../data/schemas/defs-scenes/projet';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { estObjet } from '../lib/objet.mjs';
 
 export interface ProseSourcee {
@@ -67,7 +69,7 @@ export function fautesDeProvenance(doc: DocDeProvenance, fichier: string): strin
   coDescendre(projetSchema, doc, (p) => {
     const schema = p.noeuds.find((n): n is ZodType => declarationProseNommee(n)?.regime === 'document');
     if (!schema) return;
-    const resultat = schema.safeParse(p.valeur);
+    const resultat = parserSousCatalogue(schema, p.valeur, catalogueDuProcessus());
     if (!resultat.success) for (const issue of resultat.error.issues) {
       fautes.push(`${fichier}${cheminDe(p)}${issue.path.length ? '.' + issue.path.join('.') : ''} : ${issue.message}`);
     }

@@ -19,6 +19,8 @@ import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.test
 import { patchDeLEquipement } from './monde/carrier';
 import { spawnEnemy } from './monde/spawn';
 import { retablirUneRegleMaison, surchargerUneRegleMaison } from './reglesMaison';
+import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const REGLE = 'armure-regles-rapides';
 afterEach(() => resetRule(REGLE));
@@ -35,7 +37,7 @@ describe('les possessions se convertissent aux coutures du noyau', () => {
   it('un plastron donné devient une armure lourde (`recevoirLObjet`)', () => {
     const banc = ouvrirLeBanc({ reglesMaison: { [REGLE]: true } });
     banc.setState({ party: [heros('a')] });
-    applyEffects(() => banc.getState(), banc.setState, [giveTrappingSchema.parse({ type: 'giveTrapping', objet: { id: 'plastron' }, heroId: 'a' })]);
+    applyEffects(() => banc.getState(), banc.setState, [jugerSousCatalogue(catalogueDuProcessus(), () => giveTrappingSchema.parse({ type: 'giveTrapping', objet: { id: 'plastron' }, heroId: 'a' }))]);
     expect(armures(herosDe(banc, 'a').items)).toEqual(['armure-lourde']);
   });
 

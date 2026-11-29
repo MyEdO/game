@@ -30,6 +30,7 @@ import { spellOps } from '../../engine/flowCore';
 import { opPsy } from '../../engine/psych/opsPsy';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 
 /** Le catalogue sous lequel le formulaire juge chaque parse. */
 const CAT = catalogueDuProcessus();
@@ -58,7 +59,7 @@ function sample(kind: string): GameOp {
     if (!ecrit.ok) throw new Error(`${kind} : ${chemin.join('.')} refuse son choix ${String(choix.valeur)}`);
     brouillon = ecrit.valeur;
   });
-  const parsed = gameOpSchema.safeParse(brouillon);
+  const parsed = parserSousCatalogue(gameOpSchema, brouillon, catalogueDuProcessus());
   if (!parsed.success) throw new Error(`${kind} : ${parsed.error.message}`);
   return parsed.data;
 }

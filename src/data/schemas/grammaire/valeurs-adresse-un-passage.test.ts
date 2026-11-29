@@ -5,6 +5,8 @@
 import { describe, it, expect } from 'vitest';
 import { adresseUnPassage, descRefSchema, MIN_FRAGMENTS } from './valeurs';
 import { psychologies, regles } from '../../index';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 const adresses = [...regles, ...psychologies].flatMap((e) => (e.descRef === undefined ? [] : [e.descRef]));
 
@@ -13,7 +15,7 @@ describe('adresseUnPassage — même seuil que le schéma', () => {
     expect(adresses.length, 'la donnée porte des adresses').toBeGreaterThan(0);
     for (const ref of adresses) {
       expect(adresseUnPassage(ref)).toBe(true);
-      expect(descRefSchema.safeParse(ref).success).toBe(true);
+      expect(parserSousCatalogue(descRefSchema, ref, catalogueDuProcessus()).success).toBe(true);
     }
   });
 
@@ -21,7 +23,7 @@ describe('adresseUnPassage — même seuil que le schéma', () => {
     const vraie = adresses[0];
     const enComposition = { ...vraie, parts: vraie.parts.slice(0, MIN_FRAGMENTS - 1) };
     expect(adresseUnPassage(enComposition)).toBe(false);
-    expect(descRefSchema.safeParse(enComposition).success).toBe(false);
+    expect(parserSousCatalogue(descRefSchema, enComposition, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('ce qui n’est pas une adresse n’en désigne aucune', () => {

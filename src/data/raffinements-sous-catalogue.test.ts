@@ -156,7 +156,7 @@ describe('la prose d’un livre extrait (`refineProse`) se lit dans le registre 
     const valeur = { id: 'a', descRef: { book: LIVRE, ch: '01', parts: [{ kind: 'blocs', sec: 's', secOcc: 1, b0: 1, b1: 1, sum: '0123456789abcdef' }] } };
     const introuvable = `passage introuvable : le livre « ${LIVRE} » n’est pas extrait.`;
     expect(messages(schema, valeur)).not.toContain(introuvable);
-    expect(schema.safeParse(valeur).error?.issues.map((i) => i.message)).toContain(introuvable);
+    expect(parserSousCatalogue(schema, valeur, catalogueDuProcessus()).error?.issues.map((i) => i.message)).toContain(introuvable);
   });
 });
 

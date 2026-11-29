@@ -12,6 +12,8 @@ import { spellOps } from './flowCore';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** La porte, quand le Test différé n'est pas le sujet du test. */const ignore: UpkeepDeferTest = () => {};
 
@@ -170,7 +172,7 @@ describe('`aggravateSymptom` : TROIS issues distinctes, jamais un booléen (EDOC
 
 describe('FK des ops de symptôme : une coquille est REFUSÉE AU PARSE (#674 M1)', () => {
   const op = (patch: Record<string, unknown>) =>
-    gameOpSchema.safeParse({ op: 'aggravateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' }, severity: 'grave', ...patch });
+    parserSousCatalogue(gameOpSchema, { op: 'aggravateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' }, severity: 'grave', ...patch }, catalogueDuProcessus());
 
   it('la forme JUSTE passe', () => {
     expect(op({}).success).toBe(true);
@@ -185,9 +187,9 @@ describe('FK des ops de symptôme : une coquille est REFUSÉE AU PARSE (#674 M1)
   });
 
   it('`grantSymptom` porte les MÊMES deux clés étrangères', () => {
-    expect(gameOpSchema.safeParse({ op: 'grantSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'toxine' } }).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'grantSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'toxin' } }).success).toBe(false);
-    expect(gameOpSchema.safeParse({ op: 'grantSymptom', disease: { id: 'pneumoni' }, symptom: { id: 'toxine' } }).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'grantSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'toxine' } }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'grantSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'toxin' } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'grantSymptom', disease: { id: 'pneumoni' }, symptom: { id: 'toxine' } }, catalogueDuProcessus()).success).toBe(false);
   });
 });
 

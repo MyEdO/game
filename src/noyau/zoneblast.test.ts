@@ -13,7 +13,7 @@ const hero = (id: string, current: number): Combatant =>
 
 function fakeStore(party: Combatant[], partyPos: { x: number; y: number }) {
   const ecrit: EntreeDuJournal[] = [];
-  let s: any = { battle: undefined, suspendedCascades: [], possessions: [], party, partyPos, flags: {}, journal: [], ecrireAuJournal: (m: EntreeDuJournal | EntreeDuJournal[]) => { ecrit.push(...[m].flat()); } };
+  let s: any = { battle: undefined, suspendedCascades: [], possessions: [], party, compagnies: [], partyPos, flags: {}, journal: [], ecrireAuJournal: (m: EntreeDuJournal | EntreeDuJournal[]) => { ecrit.push(...[m].flat()); } };
   const get = () => s;
   const set = (patch: any) => { s = { ...s, ...(typeof patch === 'function' ? patch(s) : patch) }; };
   return { get, set, state: () => s, ecrit };

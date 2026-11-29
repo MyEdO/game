@@ -6,6 +6,8 @@ import { carrieresAleatoires, careers } from '../../data';
 import { setDataset } from '../../data/overrides';
 import { rangee } from '../../data/schemas/defs/carrieres-aleatoires';
 import { t } from '../../i18n';
+import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 describe('fillDraftDefaults (#518 — recette DEV)', () => {
   afterEach(() => resetRule('creation-signes-astraux'));
@@ -59,7 +61,7 @@ describe('la carrière du brouillon : celles qu’il offre, au remplacement prè
     const imprimes = structuredClone([...carrieresAleatoires]);
     const tardive = careers.slice(careers.findIndex((c) => c.class.id === 'cotiers')).find((c) => c.class.id !== 'cotiers')!.id;
     try {
-      setDataset('carrieresAleatoires', imprimes.map((d) => (d.id === 'humain' ? { ...d, entries: d.entries.map((r) => rangee.parse({ ...r, id: tardive })) } : d)));
+      setDataset('carrieresAleatoires', imprimes.map((d) => (d.id === 'humain' ? { ...d, entries: d.entries.map((r) => jugerSousCatalogue(catalogueDuProcessus(), () => rangee.parse({ ...r, id: tardive }))) } : d)));
       for (const swap of [false, true]) {
         const d = fillDraftDefaults(humain(swap), 'career');
         expect(carrieresOffertes(d).map((c) => c.id), `swap=${swap}`).toContain(d.careerId);

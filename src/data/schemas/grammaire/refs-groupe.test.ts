@@ -17,6 +17,7 @@ import { valeursDe } from './meta';
 import { DEFS_DE_DOCUMENT } from '../validate';
 import { tableTotale } from '../../../lib/tableTotale';
 import { groups, SPEC_SOURCES, talents } from '../../index';
+import { parserSousCatalogue } from '../catalogue/references';
 
 /** Chaque feuille `idDe('groupe')` atteinte depuis les documents et les payloads d'op, avec son path de schéma. */
 const FEUILLES: readonly { path: string; noeud: z.ZodType; decl: FeuilleDId }[] = (() => {
@@ -57,7 +58,7 @@ describe('feuilles `idDe(\'groupe\')` — un id de Groupe résout au parse', () 
   });
 
   it('chaque feuille refuse un id fantôme', () => {
-    expect(FEUILLES.filter((f) => f.noeud.safeParse(FANTOME).success).map((f) => f.path)).toEqual([]);
+    expect(FEUILLES.filter((f) => parserSousCatalogue(f.noeud, FANTOME, catalogueDuProcessus()).success).map((f) => f.path)).toEqual([]);
   });
 
   it('un champ qui DÉCLARE des Groupes (`grantGroups`, `groups`, `vsGroups`) est une feuille porteuse', () => {
@@ -71,17 +72,17 @@ describe('feuilles `idDe(\'groupe\')` — un id de Groupe résout au parse', () 
     expect(COMPOSITES.length).toBeGreaterThan(0);
     const [declarable] = DECLARABLES;
     for (const joker of [...JOKERS, ...COMPOSITES]) {
-      expect(PORTEUSES.filter((f) => f.noeud.safeParse(joker).success).map((f) => `${f.path} ← ${joker}`)).toEqual([]);
-      expect([...APPARTENANCE, ...CIBLES].filter((f) => !f.noeud.safeParse(joker).success).map((f) => `${f.path} ← ${joker}`)).toEqual([]);
+      expect(PORTEUSES.filter((f) => parserSousCatalogue(f.noeud, joker, catalogueDuProcessus()).success).map((f) => `${f.path} ← ${joker}`)).toEqual([]);
+      expect([...APPARTENANCE, ...CIBLES].filter((f) => !parserSousCatalogue(f.noeud, joker, catalogueDuProcessus()).success).map((f) => `${f.path} ← ${joker}`)).toEqual([]);
     }
-    expect([...PORTEUSES, ...APPARTENANCE].filter((f) => !f.noeud.safeParse(declarable).success).map((f) => f.path)).toEqual([]);
+    expect([...PORTEUSES, ...APPARTENANCE].filter((f) => !parserSousCatalogue(f.noeud, declarable, catalogueDuProcessus()).success).map((f) => f.path)).toEqual([]);
   });
 
   it('un Groupe relatif est refusé par chaque feuille porteuse ou d’appartenance, admis par chaque feuille cible', () => {
     expect(RELATIFS.length).toBeGreaterThan(0);
     for (const relatif of RELATIFS) {
-      expect([...PORTEUSES, ...APPARTENANCE].filter((f) => f.noeud.safeParse(relatif).success).map((f) => `${f.path} ← ${relatif}`)).toEqual([]);
-      expect(CIBLES.filter((f) => !f.noeud.safeParse(relatif).success).map((f) => `${f.path} ← ${relatif}`)).toEqual([]);
+      expect([...PORTEUSES, ...APPARTENANCE].filter((f) => parserSousCatalogue(f.noeud, relatif, catalogueDuProcessus()).success).map((f) => `${f.path} ← ${relatif}`)).toEqual([]);
+      expect(CIBLES.filter((f) => !parserSousCatalogue(f.noeud, relatif, catalogueDuProcessus()).success).map((f) => `${f.path} ← ${relatif}`)).toEqual([]);
     }
   });
 });
@@ -114,15 +115,15 @@ describe('Condition `has` — `ref.id` résout dans le registre de son `what`', 
       const [sien] = siens;
       const etranger = WHATS.filter((w) => w !== what).flatMap((w) => [...idsDe(REGISTRE[w], catalogueDuProcessus())]).find((id) => !siens.has(id));
       expect(etranger, what).toBeDefined();
-      expect(conditionSchema.safeParse({ kind: 'has', who: 'target', what, ref: { id: sien } }).success, `${what} ← ${sien}`).toBe(true);
-      expect(conditionSchema.safeParse({ kind: 'has', who: 'target', what, ref: { id: etranger } }).success, `${what} ← ${etranger}`).toBe(false);
+      expect(parserSousCatalogue(conditionSchema, { kind: 'has', who: 'target', what, ref: { id: sien } }, catalogueDuProcessus()).success, `${what} ← ${sien}`).toBe(true);
+      expect(parserSousCatalogue(conditionSchema, { kind: 'has', who: 'target', what, ref: { id: etranger } }, catalogueDuProcessus()).success, `${what} ← ${etranger}`).toBe(false);
     }
   });
 
   it('la spécialisation n’appartient qu’au Talent', () => {
     for (const what of WHATS.filter((w) => w !== 'talent')) {
       const [sien] = idsDe(REGISTRE[what], catalogueDuProcessus());
-      expect(conditionSchema.safeParse({ kind: 'has', who: 'target', what, ref: { id: sien, spec: 'x' } }).success, what).toBe(false);
+      expect(parserSousCatalogue(conditionSchema, { kind: 'has', who: 'target', what, ref: { id: sien, spec: 'x' } }, catalogueDuProcessus()).success, what).toBe(false);
     }
   });
 
@@ -132,7 +133,7 @@ describe('Condition `has` — `ref.id` résout dans le registre de son `what`', 
     const nu = talents.find((id) => !estSpecialisable('talent', id, catalogueDuProcessus()));
     expect(specialise).toBeDefined();
     expect(nu).toBeDefined();
-    const has = (id: string, spec?: string) => conditionSchema.safeParse({ kind: 'has', who: 'target', what: 'talent', ref: { id, ...(spec === undefined ? {} : { spec }) } }).success;
+    const has = (id: string, spec?: string) => parserSousCatalogue(conditionSchema, { kind: 'has', who: 'target', what: 'talent', ref: { id, ...(spec === undefined ? {} : { spec }) } }, catalogueDuProcessus()).success;
     const [sienne] = catalogueSpecs('talent', specialise!, catalogueDuProcessus());
     expect(has(specialise!), specialise).toBe(true);
     expect(has(specialise!, sienne), `${specialise} (${sienne})`).toBe(true);
@@ -149,7 +150,7 @@ describe('Condition `skill` — la spécialisation est une de celles de la Comp�
     const nue = competences.find((id) => !estSpecialisable('skill', id, catalogueDuProcessus()));
     expect(specialisee).toBeDefined();
     expect(nue).toBeDefined();
-    const skill = (id: string, spec?: string) => conditionSchema.safeParse({ kind: 'skill', id, ...(spec === undefined ? {} : { spec }) }).success;
+    const skill = (id: string, spec?: string) => parserSousCatalogue(conditionSchema, { kind: 'skill', id, ...(spec === undefined ? {} : { spec }) }, catalogueDuProcessus()).success;
     const [sienne] = catalogueSpecs('skill', specialisee!, catalogueDuProcessus());
     expect(skill(specialisee!, sienne), `${specialisee} (${sienne})`).toBe(true);
     expect(skill(specialisee!, FANTOME), `${specialisee} (${FANTOME})`).toBe(false);
@@ -162,6 +163,6 @@ describe('Catalogue de spécialisations d’un id qui n’est aucune entrée (#4
   it('un id vide a le catalogue d’un id inconnu, sans lever ; le parse d’un Trait conféré d’id vide se juge', () => {
     for (const type of ['trait', 'talent', 'skill'] as const) expect(catalogueSpecs(type, '', catalogueDuProcessus()), type).toEqual(catalogueSpecs(type, FANTOME, catalogueDuProcessus()));
     const [table] = tablesDeCiblesSchema.options;
-    expect(gameOpSchema.safeParse({ op: 'grantTrait', trait: { id: '' }, cible: { table: { id: table } } }).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'grantTrait', trait: { id: '' }, cible: { table: { id: table } } }, catalogueDuProcessus()).success).toBe(false);
   });
 });

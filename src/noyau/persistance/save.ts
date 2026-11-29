@@ -175,12 +175,24 @@ export function exporterLaSauvegarde(save: SaveGame): string {
   return JSON.stringify(save, null, 2);
 }
 
-/** La save prête à charger : ses surcharges de règles, les États et Traits psychologiques portés par son groupe, élagués de ce que le
- *  registre courant ne connaît plus (`elaguerLePersiste`), et les ids retirés, à nommer au joueur. */
+/** La save prête à charger : ses surcharges de règles, les États et Traits psychologiques portés par son groupe et par
+ *  les réserves de ses compagnies (MyEdO/game#5251), élagués de ce que le registre courant ne connaît plus
+ *  (`elaguerLePersiste`), et les ids retirés, à nommer au joueur. */
 function elaguerSave(save: SaveGame): { save: SaveGame; retraits: RetraitsDElagage } {
   const party = Array.isArray(save.data.party) ? save.data.party : undefined;
-  const { regles, porteurs, retraits } = elaguerLePersiste({ regles: save.rules ?? {}, porteurs: party ?? [] });
-  return { save: { ...save, rules: regles, data: party ? { ...save.data, party: porteurs } : save.data }, retraits };
+  const compagnies = Array.isArray(save.data.compagnies) ? save.data.compagnies : undefined;
+  const reserves = (compagnies ?? []).map((c) => c.reserve);
+  const { regles, porteurs, retraits } = elaguerLePersiste({ regles: save.rules ?? {}, porteurs: [...(party ?? []), ...reserves.flat()] });
+  const restants = porteurs.slice((party ?? []).length);
+  const elaguees = compagnies?.map((c) => ({ ...c, reserve: restants.splice(0, c.reserve.length) }));
+  return {
+    save: {
+      ...save,
+      rules: regles,
+      data: { ...save.data, ...(party ? { party: porteurs.slice(0, party.length) } : {}), ...(elaguees ? { compagnies: elaguees } : {}) },
+    },
+    retraits,
+  };
 }
 
 /** Une save chargée : l'état de jeu à ouvrir (`creerPartie`), ses règles maison, la graine de la partie qui l'ouvre

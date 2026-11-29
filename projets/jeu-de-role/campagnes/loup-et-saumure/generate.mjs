@@ -19,8 +19,7 @@ import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scene, hero, NPC, P, flowOf, flagWhen, testNode, poste, resetIds, projectDoc, remetLeDocument } from '../lib.mjs';
-import { emptyNarratif } from '../../../../src/noyau/index.ts';
-import { dailyWaterLitres } from '../../../../src/engine/seaWeather.ts';
+import { dailyWaterLitres, emptyNarratif } from '../../../../src/noyau/index.ts';
 
 /** Construction PURE du document de projet : la SOURCE possède 100 % de la donnée de l'artefact
  *  (`projets/jeu-de-role/campagnes/loup-et-saumure/loup-et-saumure-projet.json`), le CLI ci-dessous n'en est que la voie
@@ -42,8 +41,8 @@ function armedPoste(trappingId, side, coffre) {
   return { ...poste(trappingId, side), ammo: coffre, selectedAmmo: { id: Object.keys(coffre)[0] } };
 }
 
-// #241 — fond de cale du Grimm au départ : régime de bord médian (MDG 14 l.242) × 43 âmes (journal
-// « 43 âmes à bord sur 50 ») × 4 jours (quelques jours d'eau, pas l'autonomie totale du voyage).
+// #241 — fond de cale du Grimm au départ, pour 43 personnes et 4 jours.
+// MDG 14 l.242
 const GRIMM_WATER_LITRES = dailyWaterLitres('mediane') * 43 * 4;
 
 /** Entité-COQUE brute (navire = Combattant à PV, `vehicule` de `vehicles.json`) — chemin `entities` du

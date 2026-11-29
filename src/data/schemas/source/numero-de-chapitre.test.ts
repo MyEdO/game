@@ -19,10 +19,11 @@ import {
   plageDeLigne1, plageEnTexte, prefixesDeChapitres,
 } from './decoupe.ts';
 import { descRefSchema } from '../grammaire/valeurs';
-import { poserRegimeVivant } from '../grammaire/idsVivants';
 // @ts-expect-error - plugin ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { proseSource } from '../../../../scripts/source/prose-source-plugin.mjs';
 import { sitesDuDossier } from '../../../../scripts/raw/check-source-format.mjs';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueAvec } from '../../catalogueAvec.testkit';
 
 const LIVRE = 'livre-forge';
 /** Un livre plus gros que tout livre réel (max 85 chapitres) : sa largeur de graphie est TROIS. */
@@ -153,18 +154,12 @@ describe('livre FORGÉ à 120 chapitres — la chaîne entière porte le numéro
       ch,
       parts: [{ kind: 'blocs' as const, sec: 'chapitre-105', secOcc: 1, b0: 0, b1: 0, sum: 'a'.repeat(16) }],
     });
-    // Le livre forgé entre au catalogue des livres par la couture du régime vivant, restaurée ensuite.
-    const vrai = poserRegimeVivant(undefined);
-    poserRegimeVivant((cle) => (cle === 'books.json' ? new Set([LIVRE]) : vrai?.(cle)));
-    try {
-      expect(descRefSchema.safeParse(adresse('105')).success).toBe(true);
-      expect(descRefSchema.safeParse(adresse('007')).success).toBe(true);
-      expect(descRefSchema.safeParse(adresse('21')).success).toBe(true);
-      expect(descRefSchema.safeParse(adresse('7')).success).toBe(false);
-      expect(descRefSchema.safeParse(adresse('10a')).success).toBe(false);
-    } finally {
-      poserRegimeVivant(vrai);
-    }
+    const cat = catalogueAvec({ 'books.json': [{ id: LIVRE, type: 'books', label: 'Livre forgé' }] as never });
+    expect(parserSousCatalogue(descRefSchema, adresse('105'), cat).success).toBe(true);
+    expect(parserSousCatalogue(descRefSchema, adresse('007'), cat).success).toBe(true);
+    expect(parserSousCatalogue(descRefSchema, adresse('21'), cat).success).toBe(true);
+    expect(parserSousCatalogue(descRefSchema, adresse('7'), cat).success).toBe(false);
+    expect(parserSousCatalogue(descRefSchema, adresse('10a'), cat).success).toBe(false);
   });
 });
 

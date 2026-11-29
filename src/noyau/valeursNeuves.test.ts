@@ -12,6 +12,8 @@ import { emptyWorldMap } from './worldMap';
 import { DEFS_DE_DOCUMENT } from '../data/schemas/validate';
 import { enfantsDe } from '../data/schemas/grammaire/descente';
 import { unionDuNoeud, varianteCourante } from './codex/editFields';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve parse son schéma, hors sentinelle vide', () => {
   it('newOp : chaque op du vocabulaire (`OP_DEFS`) naît conforme à `gameOpSchema`', () => {
@@ -21,7 +23,7 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
   });
 
   it('newOp : le terrain d’`offTerrainMod` est le premier terrain électif non franchissable du registre', () => {
-    expect(gameOpSchema.safeParse(newOp('offTerrainMod')).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, newOp('offTerrainMod'), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('formulaForShape : chaque forme rend une formule de cette forme, conforme à `formulaSinSchema`', () => {
@@ -60,7 +62,7 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
     const carte = emptyWorldMap('carte-neuve');
     expect(carte.label).toBe(semencesDeScene.carte);
     expect(worldMapSchema.safeParse(carte).success).toBe(true);
-    expect(routePerilSchema.safeParse(peripetieNeuve()).success).toBe(true);
+    expect(parserSousCatalogue(routePerilSchema, peripetieNeuve(), catalogueDuProcessus()).success).toBe(true);
     const lieu = { id: 'l', label: 'L', scene: { id: 's' }, pos: { x: 10, y: 10 }, port: portNeuf(), market: marcheNeuf() };
     expect(mapPlaceSchema.safeParse(lieu).success).toBe(true);
     expect(portNeuf(), 'chaque port neuf est une valeur propre').not.toBe(portNeuf());

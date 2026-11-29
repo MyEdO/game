@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
+import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import type { Scene } from '../../../src/noyau/monde/scene';
 import { scenario } from './ecuries-clayonnage';
 import { scenario as diligence } from './diligence';

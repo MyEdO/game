@@ -8,6 +8,7 @@ import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { idsDe, idsDeLaSousListe } from '../catalogue/ids';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { CIBLE_D_APPARTENANCE } from './sousListes';
+import { jugerSousCatalogue, parserSousCatalogue } from '../catalogue/references';
 
 const tousLesRegimes = Object.fromEntries(CONDITIONS_RESERVEES.map((kind) => [`condition.${kind}`, 'admis'] as const));
 const famille = mecaniqueDe(tousLesRegimes);
@@ -45,7 +46,7 @@ function temoinsDe(kind: Condition['kind']): Condition[] {
         psych: [...idsDe('psychology', catalogueDuProcessus())],
         immunity: [...idsDe('damageType', catalogueDuProcessus())],
       } satisfies Record<typeof hasWhatSchema.options[number], readonly string[]>;
-      return hasWhatSchema.options.map((what) => hasConditionSchema.parse({ kind: 'has', who: condition.who, what, ref: { id: ids[what][0] } }));
+      return hasWhatSchema.options.map((what) => jugerSousCatalogue(catalogueDuProcessus(), () => hasConditionSchema.parse({ kind: 'has', who: condition.who, what, ref: { id: ids[what][0] } })));
     }
     default: return [condition];
   }
@@ -66,8 +67,8 @@ describe('les discriminants de Condition et leur régime', () => {
     for (const kind of kindsDuSchema(famille.condition)) {
       for (const condition of temoinsDe(kind as Condition['kind'])) {
         expect(condition.kind).toBe(kind);
-        expect(famille.condition.parse(condition)).toEqual(condition);
-        const fermee = conditionSchema.safeParse(condition);
+        expect(jugerSousCatalogue(catalogueDuProcessus(), () => famille.condition.parse(condition))).toEqual(condition);
+        const fermee = parserSousCatalogue(conditionSchema, condition, catalogueDuProcessus());
         if (reservees.has(kind)) {
           expect(fermee.error?.issues).toMatchObject([
             { path: [], message: expect.stringContaining(`Condition « ${kind} » : réservée`) },
