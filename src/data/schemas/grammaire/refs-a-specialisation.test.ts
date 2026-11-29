@@ -13,6 +13,8 @@ import { declarationDeRefASpecialisation, refOuSpec } from './ref';
 import { nommerChamps } from './meta';
 import { produitDe } from './interne/produits';
 import { armureDecriteParLeTraitSchema, dotationDeCatalogueSchema, objetDeCatalogueSchema } from './reference';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 const OBJETS_DE_CATALOGUE: ReadonlySet<unknown> = new Set([objetDeCatalogueSchema, armureDecriteParLeTraitSchema]);
 
@@ -47,13 +49,13 @@ describe('objets `{ id, spec }` du registre', () => {
   });
 
   it('la Compétence d’une facilitation, de l’attaquant d’un Test opposé et d’une Condition `skill` résolvent au catalogue', () => {
-    expect(facilitationSchema.safeParse({ hasSkill: { id: 'zorglub' } }).success).toBe(false);
-    expect(facilitationSchema.safeParse({ hasSkill: { id: 'athletisme', spec: 'zorglub' } }).success).toBe(false);
-    expect(facilitationSchema.safeParse({ hasSkill: { id: 'athletisme' }, steps: 1 }).success).toBe(true);
-    const opposeA = (attackerSkill: string) => flowTestSchema.safeParse({ characteristic: 'force', difficulty: 'intermediaire', opposed: { attacker: 'force', attackerSkill } }).success;
+    expect(parserSousCatalogue(facilitationSchema, { hasSkill: { id: 'zorglub' } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(facilitationSchema, { hasSkill: { id: 'athletisme', spec: 'zorglub' } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(facilitationSchema, { hasSkill: { id: 'athletisme' }, steps: 1 }, catalogueDuProcessus()).success).toBe(true);
+    const opposeA = (attackerSkill: string) => parserSousCatalogue(flowTestSchema, { characteristic: 'force', difficulty: 'intermediaire', opposed: { attacker: 'force', attackerSkill } }, catalogueDuProcessus()).success;
     expect(opposeA('zorglub')).toBe(false);
     expect(opposeA('athletisme')).toBe(true);
-    const competence = (c: object) => conditionSchema.safeParse({ kind: 'skill', ...c }).success;
+    const competence = (c: object) => parserSousCatalogue(conditionSchema, { kind: 'skill', ...c }, catalogueDuProcessus()).success;
     expect(competence({ id: 'crochetage', advances: 5, who: 'any' })).toBe(true);
     expect(competence({ id: 'zorglub' })).toBe(false);
     expect(competence({ id: 'savoir', spec: 'histoire' })).toBe(true);
