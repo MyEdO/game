@@ -9,8 +9,7 @@
  * Il est une FEUILLE : aucun import exécutable (le type des clés, `CleDeDataset`, s'efface à la
  * compilation). C'est ce qui le rend consommable par `src/data/index.ts`, que le seam ne peut pas
  * atteindre (`overrides.ts` importe `./index` : y poser le compteur fermerait le cycle et le lirait
- * en TDZ). Même patron que `schemas/grammaire/idsVivants.ts`, l'autre module feuille posé par la
- * couche donnée.
+ * en TDZ).
  */
 import type { CleDeDataset } from './schemas/_cles-de-dataset.generated';
 

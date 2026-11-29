@@ -172,8 +172,8 @@ describe('prose nommée — déclaration et provenance locales', () => {
     it(`${chemin} conserve la présence du champ`, () => {
       const sansTexte: Record<string, unknown> = { ...nu };
       delete sansTexte[definition.champ];
-      expect(schema.safeParse(sansTexte).success).toBe(definition.presence === 'optionnel');
-      expect(schema.safeParse({ ...nu, [definition.champ]: '' }).success).toBe(definition.presence === 'optionnel');
+      expect(parserSousCatalogue(schema, sansTexte, catalogueDuProcessus()).success).toBe(definition.presence === 'optionnel');
+      expect(parserSousCatalogue(schema, { ...nu, [definition.champ]: '' }, catalogueDuProcessus()).success).toBe(definition.presence === 'optionnel');
     });
   }
 

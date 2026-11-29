@@ -113,7 +113,7 @@ déclare les seules zones du dépôt.
 | `lib`, `geometry`, `i18n` | feuilles | rien d'autre sous `src/` |
 | `engine` | règles WFRP pures | `data`, `schemas`, feuilles |
 | `data` | base app-owned et son chargement | `engine`, `schemas`, feuilles |
-| `schemas` (`src/data/schemas/`) | contrat de la donnée : grammaire, defs, types d'ids, catalogue, et les modules purs de `src/data` (dessins, sons, source, sérialisation, types de dataset) | `engine`, `data` (#5069), feuilles |
+| `schemas` (`src/data/schemas/`) | contrat de la donnée : grammaire, defs, types d'ids, catalogue, et les modules purs de `src/data` (dessins, sons, source, sérialisation, types de dataset) | `engine`, feuilles |
 | `noyau` | orchestration pure : (état, intention) → (état, journal, événements) ; modèle du monde (`noyau/monde/`) ; outils d'auteur purs que lisent le contenu et l'éditeur ; modèles-vues que tout hôte dessine | `engine`, `data`, `schemas`, feuilles |
 | `scenes` | contenu de campagne | `noyau`, `data`, `schemas`, `engine`, feuilles |
 | `hote` | module commun aux hôtes du noyau, et leurs services d'hôte : entropie, stockage web | la porte du noyau, `scenes`, feuilles |

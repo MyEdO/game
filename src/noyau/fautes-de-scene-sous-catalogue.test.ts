@@ -5,7 +5,7 @@
  * ponts, une pièce et deux munitions de familles d'armes forgées, deux créatures, l'une au Groupe skaven, un Trait à
  * Cible.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { buildScene } from './mapSpec';
 import { sceneAvecLEntite } from './sceneEdit';
@@ -14,10 +14,9 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
-import { datasetArray, resetData, setDataset } from '../data/overrides';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { affinerAvecCatalogues, sousLeCatalogue } from '../data/schemas/grammaire/ref';
+import { affinerAvecCatalogues, idDe, sousLeCatalogue } from '../data/schemas/grammaire/ref';
 import { sceneEntitySchema, sceneSchema } from '../data/schemas/defs-scenes/scene';
 import { NAVIRE, navire, navireDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { ouvrirLEdition, editer } from './edition/session';
@@ -29,8 +28,6 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CustomStatblock } from '../engine/statblock';
 import { inspecteurDeLaSession } from '../hote/editeur';
 import { dotationsDuPnj, emplacementsDeDotation } from '../engine/trappingChoices';
-
-afterEach(() => resetData());
 
 const PIECE = 'piece-du-livre-de-test';
 const BOULET = 'boulet-du-livre-de-test';
@@ -63,6 +60,9 @@ const creatureAuxGroupes = (id: string, groupes: (typeof GROUPE_SKAVEN)[]): NonN
  *  (`levelsForCareer`, `dotationsDuPnj`, #5076). */
 const SOUS_LES_CREATURES = catalogueAvec({ 'creatures.json': [creatureAuxGroupes(SKAVEN, [GROUPE_SKAVEN]), creatureAuxGroupes(HUMAIN, [])] });
 
+/** La levée d'une lecture d'ids ou de catalogue hors de la fenêtre d'un catalogue (`grammaire/ref.ts`). */
+const HORS_FENETRE = /Lecture d’ids hors de la fenêtre d’un catalogue/;
+
 const fautesCustom = (r: z.ZodSafeParseResult<unknown>) => (r.error?.issues ?? []).filter((i) => i.code === 'custom').map(({ path, message }) => ({ path, message }));
 
 describe('les fautes croisées d’une entité de scène se jugent contre le catalogue passé', () => {
@@ -81,11 +81,9 @@ describe('les fautes croisées d’une entité de scène se jugent contre le cat
     ]);
   });
 
-  it('un `safeParse` nu, hors fenêtre, juge contre le catalogue du processus : le navire posé au seam, au cap diagonal, est refusé', () => {
-    setDataset('vehicles', [...datasetArray('vehicles'), navireDuLivreDeTest()]);
-    expect(fautesCustom(sceneEntitySchema.safeParse(navire('NE')))).toEqual([
-      { path: ['facing'], message: `navire « ${NAVIRE} » au cap NE — un navire à ponts ne prend qu'un cap cardinal (N/E/S/O)` },
-    ]);
+  it('un `safeParse` nu, hors fenêtre, LÈVE : un id valide comme une entité de scène', () => {
+    expect(() => idDe('skill').safeParse('athletisme')).toThrow(HORS_FENETRE);
+    expect(() => sceneEntitySchema.safeParse(navire('NE'))).toThrow(HORS_FENETRE);
   });
 });
 
@@ -131,16 +129,16 @@ describe('la fenêtre `{ ids, cat }` est bornée à son appel', () => {
   const voit = (r: z.ZodSafeParseResult<unknown>) => !r.success;
   const aucunId = () => new Set<string>();
 
-  it('hors fenêtre le catalogue du processus, sous elle le sien, l’imbrication rendue à l’englobante', () => {
-    expect(voit(sonde.safeParse('x'))).toBe(false);
+  it('hors fenêtre la lecture du catalogue LÈVE, sous elle elle lit le sien, l’imbrication rendue à l’englobante', () => {
+    expect(() => sonde.safeParse('x')).toThrow(HORS_FENETRE);
     expect(voit(parserSousCatalogue(sonde, 'x', CAT))).toBe(true);
     expect(sousLeCatalogue(aucunId, CAT, () => [voit(sonde.safeParse('x')), voit(parserSousCatalogue(sonde, 'x', catalogueDeTest({}))), voit(sonde.safeParse('x'))])).toEqual([true, false, true]);
-    expect(voit(sonde.safeParse('x'))).toBe(false);
+    expect(() => sonde.safeParse('x')).toThrow(HORS_FENETRE);
   });
 
   it('une levée sous la fenêtre la rend à la précédente', () => {
     expect(() => sousLeCatalogue(aucunId, CAT, () => { throw new Error('levée du livre de test'); })).toThrow('levée du livre de test');
-    expect(voit(sonde.safeParse('x'))).toBe(false);
+    expect(() => sonde.safeParse('x')).toThrow(HORS_FENETRE);
   });
 });
 

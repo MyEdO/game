@@ -141,7 +141,7 @@ describe('effectSchema — le corpus RÉELLEMENT posé dans les deux racines aut
     // porter à `effectSchema` une issue sur `type` lui-même, là où un champ manquant la porte ailleurs.
     const parType = new Set(poses.map((p) => (p.noeud as { type: string }).type));
     const inconnus = [...parType].filter((t) => {
-      const r = effectSchema.safeParse({ type: t });
+      const r = parserSousCatalogue(effectSchema, { type: t }, catalogueDuProcessus());
       return !r.success && r.error.issues.some((i) => i.path.length === 1 && i.path[0] === 'type');
     });
     expect(inconnus, 'type(s) posé(s) qu’aucune variante de l’union ne discrimine').toEqual([]);

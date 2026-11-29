@@ -7,6 +7,8 @@ import type { EntreeVivante } from '../../../data/schemas/datasets';
 import { structureAppearance } from './structures';
 import { FASCIA_THICK_M, roofFasciaThickM, roofMaterial } from './matieres';
 import { RELIEF_PART_KEYS, schema } from '../../../data/schemas/defs/structureAppearance';
+import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 
 /** CALIBRAGE épinglé du relief mince (#1176) — ce test garde les VALEURS, jamais la topologie :
  *  les comptes de triangles et de paires coplanaires (`worldTris.test.ts`) sont insensibles à une
@@ -114,21 +116,21 @@ describe('SCHÉMA de `structureAppearance.json` — les clés de relief sont CON
     // Une partie de la famille `matiere` authorée en surcharge échoue au CHARGEMENT : `wallPartDepthM`
     // rend l'épaisseur du MUR pour ces parties-là, la surcharge n'agirait sur rien.
     for (const inerte of WALL_PARTS.filter((p) => wallPartRelief(p).famille === 'matiere')) {
-      expect([inerte, schema.safeParse(entree({ jut: { [inerte]: 0.3 } })).success]).toEqual([inerte, false]);
-      expect([inerte, schema.safeParse(entree({ thick: { [inerte]: 0.3 } })).success]).toEqual([inerte, false]);
+      expect([inerte, parserSousCatalogue(schema, entree({ jut: { [inerte]: 0.3 } }), catalogueDuProcessus()).success]).toEqual([inerte, false]);
+      expect([inerte, parserSousCatalogue(schema, entree({ thick: { [inerte]: 0.3 } }), catalogueDuProcessus()).success]).toEqual([inerte, false]);
     }
   });
 
   it('la forme réelle `{ jut, thick }` par partie passe', () => {
-    expect(schema.safeParse(entree({ jut: { moulure: 0.3 }, thick: { vantail: 0.2 } })).success).toBe(true);
-    expect(schema.safeParse(entree({})).success).toBe(true);
-    expect(schema.safeParse(entree()).success).toBe(true);
+    expect(parserSousCatalogue(schema, entree({ jut: { moulure: 0.3 }, thick: { vantail: 0.2 } }), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, entree({}), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, entree(), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('une clé de partie FAUTIVE échoue au chargement (elle n’est plus ignorée en silence)', () => {
-    expect(schema.safeParse(entree({ jut: { mouluree: 0.3 } })).success).toBe(false);
-    expect(schema.safeParse(entree({ thick: { zzz: 0.3 } })).success).toBe(false);
-    expect(schema.safeParse(entree({ juts: { moulure: 0.3 } })).success).toBe(false);
-    expect(schema.safeParse(entree({ jut: { moulure: 'gros' } })).success).toBe(false);
+    expect(parserSousCatalogue(schema, entree({ jut: { mouluree: 0.3 } }), catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(schema, entree({ thick: { zzz: 0.3 } }), catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(schema, entree({ juts: { moulure: 0.3 } }), catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(schema, entree({ jut: { moulure: 'gros' } }), catalogueDuProcessus()).success).toBe(false);
   });
 });

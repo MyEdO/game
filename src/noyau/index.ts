@@ -50,7 +50,6 @@ export { dailyWaterLitres } from '../engine/seaWeather';
 export { isEngagedWith } from '../engine/engagement';
 export { makeRNG, type RNG } from '../engine/dice';
 export { isConditionLocked, isOutOfAction, raisonVerrouEtat, refusDeDetermination } from '../engine/conditions';
-export { CAREER_SKILLS_ADVANCED, careerCompletionAdvances } from '../engine/advancement';
 export { modeleDe } from '../engine/modeleDeProgression';
 export { casesDuNiveau } from '../engine/casesDeCarriere';
 export { spellCost, talentOuvre } from '../engine/grimoire';
@@ -444,6 +443,27 @@ export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeL
 export { gesteDeSoins } from './medicFlow';
 export { gesteDeDetermination, gesteDIncantation } from './combatSlice';
 export { buildAdvancementView, type TalentDesigne } from './monde/advancement';
+export {
+  budgetDeDevis,
+  butDuPas,
+  exigenceDuNiveau,
+  HORS_COMBAT,
+  niveauSuivant,
+  offresDeCarac,
+  offresDeCompetence,
+  offresDeTalent,
+  PAS,
+  planDuNiveau,
+  pointsDe,
+  porterAuNiveau,
+  simulerUnPas,
+  type CibleDuPas,
+  type EtapeDuPlan,
+  type Exigence,
+  type OffreDAchat,
+  type OffreDeCarac,
+  type OffreDeTalent,
+} from './monde/planDuNiveau';
 export { VERBE_DE_VALIDATION } from './validationDeFenetre';
 export { VERBE_DE_SORTIE } from './sortieDeFenetre';
 export { carteEnVue, trajetsDepuis, type CarteEnVue, type LieuDuPlan, type PlanDeLaCarte, type TrajetEnVue } from './carteEnVue';
@@ -511,7 +531,6 @@ export {
   refusDeLancer,
   refusDeRenvoyer,
   simulerAchatsDeProgression,
-  type GesteDAchatDeProgression,
 } from './partyFlow';
 export { buildHero, especesOffertes, type CreatorDraft } from './creation/brouillon';
 export {
