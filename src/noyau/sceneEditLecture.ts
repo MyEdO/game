@@ -1374,6 +1374,7 @@ export function choixDuChamp<S extends SorteDePorteur>(sorte: S, donnee: DonneeD
 }
 
 /** Le formulaire du porteur de sorte `sorte`, de donnée `donnee`, dans le cadre `cadre` (`champsDuFormulaire`) : sur
- *  sa forme (`formeDuPorteur`), aux choix de son contexte (`choixDuChamp`) et sur le `Source/` du cadre. */
+ *  sa forme (`formeDuPorteur`), aux choix de son contexte (`choixDuChamp`), sur le `Source/` et sous le catalogue du
+ *  cadre. */
 export const formulaireDe = <S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPorteur[S], cadre: CadreDuPorteur): FieldDesc[] =>
-  champsDuFormulaire(formeDuPorteur(sorte, donnee, cadre), donnee, (chemin) => choixDuChamp(sorte, donnee, chemin, cadre), cadre.source);
+  champsDuFormulaire(formeDuPorteur(sorte, donnee, cadre), donnee, (chemin) => choixDuChamp(sorte, donnee, chemin, cadre), cadre.source, cadre.catalogue);

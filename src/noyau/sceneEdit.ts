@@ -1231,13 +1231,13 @@ const choixDuPorteur = <S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPort
   (ici) => choixDuChamp(sorte, donnee, ici, cadre);
 
 /** Le retrait de chaque champ, à son chemin, du formulaire du porteur de sorte `sorte`, de donnée `donnee`, dans le
- *  cadre `cadre`, s'écrit-il (`retraitAuFormulaire`, sur sa forme `formeDuPorteur`) ? */
+ *  cadre `cadre`, s'écrit-il (`retraitAuFormulaire`, sur sa forme `formeDuPorteur`, sous le catalogue du cadre) ? */
 export const retraitOffert = <S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPorteur[S], cadre: CadreDuPorteur): ((chemin: readonly Segment[]) => boolean) =>
-  retraitAuFormulaire(formeDuPorteur(sorte, donnee, cadre), donnee, choixDuPorteur(sorte, donnee, cadre));
+  retraitAuFormulaire(formeDuPorteur(sorte, donnee, cadre), donnee, choixDuPorteur(sorte, donnee, cadre), cadre.catalogue);
 
 /** La donnée `donnee` du porteur de sorte `sorte` où `valeur` s'écrit au chemin `chemin` de son formulaire
- *  (`ecritureAuFormulaire`, sur sa forme `formeDuPorteur`, aux choix de son contexte et sur le `Source/` du cadre
- *  `cadre`) ; ou son refus. */
+ *  (`ecritureAuFormulaire`, sur sa forme `formeDuPorteur`, aux choix de son contexte, sur le `Source/` et sous le
+ *  catalogue du cadre `cadre`) ; ou son refus. */
 export const avecLaValeurDuPorteur = <S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPorteur[S], chemin: readonly Segment[], valeur: unknown, cadre: CadreDuPorteur): EcritureDeValeur<DonneeDuPorteur[S]> => {
   if (sorte === 'lieu' && chemin.length === 1 && chemin[0] === 'amarrage' && (valeur === undefined || valeur === 'simple')) {
     const sansCale = { ...donnee } as typeof donnee & Pick<MapPlace, 'constructeurDeBateaux' | 'materiauxCaleSeche'>;
@@ -1245,14 +1245,14 @@ export const avecLaValeurDuPorteur = <S extends SorteDePorteur>(sorte: S, donnee
     delete sansCale.materiauxCaleSeche;
     donnee = sansCale;
   }
-  return ecritureAuFormulaire(formeDuPorteur(sorte, donnee, cadre), donnee, chemin, valeur, choixDuPorteur(sorte, donnee, cadre), cadre.source);
+  return ecritureAuFormulaire(formeDuPorteur(sorte, donnee, cadre), donnee, chemin, valeur, choixDuPorteur(sorte, donnee, cadre), cadre.source, cadre.catalogue);
 };
 
 /** La donnée `donnee` du porteur de sorte `sorte` où l'élément de liste au chemin `chemin` de son formulaire passe
- *  avant le précédent (`monteeAuFormulaire`, sur sa forme `formeDuPorteur`, aux choix de son contexte et sur le
- *  `Source/` du cadre `cadre`) ; ou son refus. */
+ *  avant le précédent (`monteeAuFormulaire`, sur sa forme `formeDuPorteur`, aux choix de son contexte, sur le
+ *  `Source/` et sous le catalogue du cadre `cadre`) ; ou son refus. */
 export const avecLElementMonte = <S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPorteur[S], chemin: readonly Segment[], cadre: CadreDuPorteur): EcritureDeValeur<DonneeDuPorteur[S]> =>
-  monteeAuFormulaire(formeDuPorteur(sorte, donnee, cadre), donnee, chemin, choixDuPorteur(sorte, donnee, cadre), cadre.source);
+  monteeAuFormulaire(formeDuPorteur(sorte, donnee, cadre), donnee, chemin, choixDuPorteur(sorte, donnee, cadre), cadre.source, cadre.catalogue);
 
 /** La donnée `donnee` du porteur de sorte `sorte` où l'adresse de prose au chemin `chemin` de son formulaire est
  *  rescellée après relecture (`rescellementAuFormulaire`, sur le `Source/` du cadre `cadre`) ; ou son refus. */
@@ -1665,9 +1665,9 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
 /** Le projet `projet`, où la scène `sceneId` est montrée, sans le porteur `porteur`, ou sans son élément `element` de sa
  *  sous-collection à clé, retiré par la table de sa sorte (`ECRITURES_DES_PORTEURS`, `retirer`, `retirerElement`) ; ou
  *  son refus : celui que la table dit (`refusDeRetirer`), sinon la première faute du parse de son document (`DOCUMENTS`,
- *  `schema`) que le document d'avant ne portait pas (`fauteNeuve`), dite ; un document retiré avec son porteur singulier
+ *  `schema`) sous le catalogue `cat` que le document d'avant ne portait pas (`fauteNeuve`), dite ; un document retiré avec son porteur singulier
  *  n'en porte aucune. `undefined` : sa sorte ne le retire pas par la table. */
-export function projetSansLePorteur(projet: ProjetDEdition, sceneId: string, porteur: { sorte: SorteDePorteur; id: string }, element?: string): { ok: true; valeur: ProjetDEdition } | { ok: false; regle: string } | undefined {
+export function projetSansLePorteur(projet: ProjetDEdition, sceneId: string, porteur: { sorte: SorteDePorteur; id: string }, element: string | undefined, cat: Catalogue): { ok: true; valeur: ProjetDEdition } | { ok: false; regle: string } | undefined {
   const { retirer, retirerElement, refusDeRetirer } = ECRITURES_DES_PORTEURS[porteur.sorte];
   const retrait = element === undefined
     ? retirer && ((p: ProjetDEdition) => retirer(p, sceneId, porteur.id))
@@ -1678,7 +1678,7 @@ export function projetSansLePorteur(projet: ProjetDEdition, sceneId: string, por
   const apres = retrait(projet);
   const document = DOCUMENTS[accesDe(porteur.sorte).document] as { lire: (p: ProjetDEdition, id: string) => unknown; schema: unknown };
   const lu = document.lire(apres, sceneId);
-  const faute = lu === undefined ? undefined : fauteNeuve(document.schema, document.lire(projet, sceneId), lu);
+  const faute = lu === undefined ? undefined : fauteNeuve(document.schema, document.lire(projet, sceneId), lu, cat);
   return faute === undefined ? { ok: true, valeur: apres } : { ok: false, regle: faute };
 }
 

@@ -3,8 +3,10 @@
  * offre et ses retraits déclarés), sa description (`champsDuFormulaire`, décrite par `inferFields`), l'écriture d'une
  * valeur à un chemin de sa donnée (`ecritureAuFormulaire`), le retrait de chaque champ (`retraitAuFormulaire`) et le
  * rescellement d'une adresse de prose (`rescellementAuFormulaire`). Un porteur les appelle avec sa forme et les choix de son
- * contexte : ceux de l'éditeur de carte, `FORMULAIRES` (`src/noyau/sceneEditLecture.ts`).
+ * contexte : ceux de l'éditeur de carte, `FORMULAIRES` (`src/noyau/sceneEditLecture.ts`). Chaque parse d'un nœud s'y juge
+ * sous le catalogue `cat` que l'appelant passe (`parserSousCatalogue`, #5070).
  */
+import type { z } from 'zod';
 import {
   ariteDuNoeud,
   champsDeclares,
@@ -28,6 +30,8 @@ import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { lecteurDesPoints, type PointDuChemin } from '../../data/schemas/grammaire/descente';
 import { auChemin, estObjet } from '../../lib/objet.mjs';
 import { adresseRecalee, adresseRescellee, adressesScellees, estCheminDerive, type SourceDeLEdition } from './adresseDeProse';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /** Un pas du chemin d'un champ dans sa donnée : une clé d'objet, ou un rang de liste. */
 export type Segment = string | number;
@@ -75,27 +79,27 @@ export function ecritureOfferte(offerts: CheminsOfferts, chemin: readonly Segmen
 
 /** La clé présente au bout du chemin `chemin` de la donnée que lit `lire` (`lecteurDesPoints`) est-elle exigée par le
  *  record qui la porte : son retrait y pose une faute du parse de son nœud que le record ne portait pas (`fauteNeuve`,
- *  un nombre de clés au moins) ? */
-function cleExigeeParSonRecord(lire: (chemin: readonly Segment[]) => PointDuChemin, chemin: readonly Segment[]): boolean {
+ *  un nombre de clés au moins, sous le catalogue `cat`) ? */
+function cleExigeeParSonRecord(lire: (chemin: readonly Segment[]) => PointDuChemin, chemin: readonly Segment[], cat: Catalogue): boolean {
   const cle = chemin[chemin.length - 1];
   const { noeuds, valeur: record } = lire(chemin.slice(0, -1));
   if (typeof cle !== 'string' || !estObjet(record) || !(cle in record)) return false;
   const sans = Object.fromEntries(Object.entries(record).filter(([k]) => k !== cle));
-  return noeuds.some((n) => recordDuNoeud(n) !== undefined && fauteNeuve(n, record, sans) !== undefined);
+  return noeuds.some((n) => recordDuNoeud(n) !== undefined && fauteNeuve(n, record, sans, cat) !== undefined);
 }
 
 /** Le formulaire de forme `forme`, de donnée `donnee` : le champ de tête de chacun de ses champs offerts, décrit par
  *  `inferFields` sur son nœud, vidable si aucun porteur ne l'exige, dans son contexte : ce qu'il offre sous lui
  *  (`cheminOffert`, jamais ce qu'une adresse de prose dérive, `estCheminDerive`), où il s'écrit entier
  *  (`ecritureOfferte`), ce qu'un porteur exige (`exigeParSonPorteur`) ou la clé que son record exige
- *  (`cleExigeeParSonRecord`), ses choix `choix` et le `Source/` `source` de ses adresses. */
-export function champsDuFormulaire({ noeud, champs }: FormeDuFormulaire, donnee: unknown, choix: ChoixDuFormulaire, source: SourceDeLEdition): FieldDesc[] {
+ *  (`cleExigeeParSonRecord`, sous le catalogue `cat`), ses choix `choix` et le `Source/` `source` de ses adresses. */
+export function champsDuFormulaire({ noeud, champs }: FormeDuFormulaire, donnee: unknown, choix: ChoixDuFormulaire, source: SourceDeLEdition, cat: Catalogue): FieldDesc[] {
   const decrits = inferFields([donnee as Record<string, unknown>], { noeud, niveau: 'profondeur' });
   const lire = lecteurDesPoints(noeud, donnee);
   const contexte: ContexteDuChamp = {
     offert: (chemin) => cheminOffert(champs, chemin) && !estCheminDerive(noeud, donnee, chemin),
     ecrivable: (chemin, actuelle) => ecritureOfferte(champs, chemin, actuelle),
-    exige: (chemin) => exigeParSonPorteur((j) => lire(chemin.slice(0, j)).noeuds, chemin.length) || cleExigeeParSonRecord(lire, chemin),
+    exige: (chemin) => exigeParSonPorteur((j) => lire(chemin.slice(0, j)).noeuds, chemin.length) || cleExigeeParSonRecord(lire, chemin, cat),
     choix,
     source,
   };
@@ -115,19 +119,20 @@ const vidableANull = (noeud: unknown): boolean => { const r = retraitDuNoeud(noe
 /** La valeur `valeur` est-elle de la sorte du nœud `noeud`, où la valeur `actuelle` est écrite ? `undefined` : s'il
  *  admet le retrait ; d'un champ à choix, l'une de ses valeurs (`choixDuNoeud`) ; d'un objet, sa valeur neuve
  *  (`valeurNeuveDe`) ; d'une union, l'une de ses variantes à choisir (`variantesAChoisir`), ou de l'union ou de la liste
- *  qu'est sa variante courante ; sinon, et pour une union ou une liste saisie entière, une valeur que le nœud parse. */
-function admise(noeud: unknown, actuelle: unknown, valeur: unknown): boolean {
+ *  qu'est sa variante courante ; sinon, et pour une union ou une liste saisie entière, une valeur que le nœud parse sous
+ *  le catalogue `cat`. */
+function admise(noeud: unknown, actuelle: unknown, valeur: unknown, cat: Catalogue): boolean {
   if (valeur === undefined) return retirable(noeud);
   const choix = choixDuNoeud(noeud);
   if (choix) return choix.some((o) => o.valeur === valeur);
   if (champsDeclares(noeud)) return jsonCanonique(valeur) === jsonCanonique(valeurNeuveDe(noeud));
-  const parse = () => (noeud as { safeParse: (v: unknown) => { success: boolean } }).safeParse(valeur).success;
+  const parse = () => parserSousCatalogue(noeud as z.ZodType, valeur, cat).success;
   const jouee = jsonCanonique(valeur);
   const union = unionDuNoeud(noeud);
   if (union) {
     const courante = varianteCourante(union, actuelle)?.noeud;
     return variantesAChoisir(noeud, actuelle)!.some((v) => jsonCanonique(v.valeur) === jouee)
-      || ((unionDuNoeud(courante) !== undefined || elementDuNoeud(courante) !== undefined) && admise(courante, actuelle, valeur)) || parse();
+      || ((unionDuNoeud(courante) !== undefined || elementDuNoeud(courante) !== undefined) && admise(courante, actuelle, valeur, cat)) || parse();
   }
   return parse();
 }
@@ -150,11 +155,12 @@ function ecrit(o: unknown, [cle, ...reste]: readonly Segment[], valeur: unknown,
  *  rang d'un élément d'une liste ou d'un tuple présent (`elementDuNoeud`), la variante courante d'une union comprise
  *  (`formeAuPoint`), ou, d'une liste seule, celui qui suit son dernier, où l'élément s'ajoute (0 d'une liste absente),
  *  un tuple tenant son arité (`ariteDuNoeud`) ; une clé du record présent (`recordDuNoeud`) qu'il porte, ou
- *  qu'il offre (`champsDuRecord`) : l'un des choix admis que le contexte y pose, sinon une clé qu'admet son nœud ; une clé
+ *  qu'il offre (`champsDuRecord`) : l'un des choix admis que le contexte y pose, sinon une clé qu'admet son nœud sous le
+ *  catalogue `cat` ; une clé
  *  déclarée de l'objet présent (`champsDeclares`), à travers ses unions (`formeAuPoint`), ni discriminant que tient le
  *  choix d'une variante, ni l'identité `tenue` que tient la liste qui le porte (`identiteTenue`) ; `undefined` si le
  *  formulaire ne l'offre pas. */
-function noeudDuPas(noeud: unknown, point: unknown, pas: Segment, poses: () => readonly ChoixDuContexte[] | undefined, tenue: readonly string[]): unknown {
+function noeudDuPas(noeud: unknown, point: unknown, pas: Segment, poses: () => readonly ChoixDuContexte[] | undefined, tenue: readonly string[], cat: Catalogue): unknown {
   if (typeof pas === 'number') {
     const forme = formeAuPoint(noeud, point)?.noeud ?? noeud;
     const element = elementDuNoeud(forme, pas);
@@ -166,7 +172,7 @@ function noeudDuPas(noeud: unknown, point: unknown, pas: Segment, poses: () => r
   const record = recordDuNoeud(noeud);
   if (record) {
     const cles = poses();
-    const offerte = cles ? cles.some((c) => c.refus === null && c.valeur === pas) : (record.cle as { safeParse: (v: unknown) => { success: boolean } }).safeParse(pas).success;
+    const offerte = cles ? cles.some((c) => c.refus === null && c.valeur === pas) : parserSousCatalogue(record.cle as z.ZodType, pas, cat).success;
     return offerte || Object.keys(point).includes(pas) ? record.valeur : undefined;
   }
   const forme = formeAuPoint(noeud, point);
@@ -175,16 +181,16 @@ function noeudDuPas(noeud: unknown, point: unknown, pas: Segment, poses: () => r
 }
 
 /** Les nœuds de chaque pas du chemin `chemin` (`noeudDuPas`) depuis la donnée `donnee` de l'objet de schéma `objet`, aux
- *  choix `choix` que pose le contexte de son porteur, et la valeur au bout ; l'identité que tient une liste
+ *  choix `choix` que pose le contexte de son porteur, sous le catalogue `cat`, et la valeur au bout ; l'identité que tient une liste
  *  (`identiteTenue`) reportée au pas qui suit son rang ; `undefined` si le formulaire n'offre pas l'un de ses pas, ou
  *  s'il est vide. */
-function noeudsDuChemin(objet: unknown, donnee: Objet, chemin: readonly Segment[], choix: ChoixDuFormulaire): { noeuds: unknown[]; point: unknown } | undefined {
+function noeudsDuChemin(objet: unknown, donnee: Objet, chemin: readonly Segment[], choix: ChoixDuFormulaire, cat: Catalogue): { noeuds: unknown[]; point: unknown } | undefined {
   const noeuds: unknown[] = [];
   let point: unknown = donnee;
   let tenue: readonly string[] = [];
   for (const [rang, pas] of chemin.entries()) {
     const parent = noeuds.length ? noeuds[noeuds.length - 1] : objet;
-    const noeud = noeudDuPas(parent, point, pas, () => choix(chemin.slice(0, rang)), tenue);
+    const noeud = noeudDuPas(parent, point, pas, () => choix(chemin.slice(0, rang)), tenue, cat);
     if (noeud === undefined) return undefined;
     noeuds.push(noeud);
     const suivant = (point as Record<Segment, unknown> | undefined)?.[pas];
@@ -203,14 +209,14 @@ function porteUneAutreExigee(noeud: unknown, point: unknown, cle: Segment, exige
 }
 
 /** Le chemin où s'écrit le retrait du champ au chemin `chemin` de la donnée `donnee` de l'objet de schéma `objet`, aux
- *  choix `choix`, et le vide qu'il y écrit (`retraitDuNoeud`) : le sien si son nœud admet son vide sans qu'un porteur
+ *  choix `choix`, sous le catalogue `cat`, et le vide qu'il y écrit (`retraitDuNoeud`) : le sien si son nœud admet son vide sans qu'un porteur
  *  l'exige (`exigeParSonPorteur`), ou s'il est l'entrée d'un record ou l'élément présent d'une liste, qui s'en retire ;
  *  sinon, de proche en proche à travers les clés des objets qui le portent, tant que chacun ne porte aucune autre donnée
  *  exigée présente (`porteUneAutreExigee`), celui du plus proche qui admet son vide, retiré entier, ses champs
  *  facultatifs avec lui, ou vidé à `null` ; ou son refus : un chemin que le formulaire n'offre pas (`nonOffert`), un
  *  champ que son objet exige (`requis`). */
-function cheminDuRetrait(objet: unknown, donnee: Objet, chemin: readonly Segment[], choix: ChoixDuFormulaire): { chemin: readonly Segment[]; vide: null | undefined } | 'nonOffert' | 'requis' {
-  const pas = noeudsDuChemin(objet, donnee, chemin, choix);
+function cheminDuRetrait(objet: unknown, donnee: Objet, chemin: readonly Segment[], choix: ChoixDuFormulaire, cat: Catalogue): { chemin: readonly Segment[]; vide: null | undefined } | 'nonOffert' | 'requis' {
+  const pas = noeudsDuChemin(objet, donnee, chemin, choix, cat);
   if (!pas) return 'nonOffert';
   const { noeuds } = pas;
   const prefixe = (j: number) => [j ? noeuds[j - 1] : objet];
@@ -240,18 +246,18 @@ export type RefusDeValeur = 'nonOffert' | 'horsSorte' | 'illisible' | 'requis' |
 /** Ce qu'écrit une valeur : la donnée écrite, ou son refus. */
 export type EcritureDeValeur<T> = { ok: true; valeur: T } | { ok: false; refus: RefusDeValeur };
 
-/** Les fautes du parse de l'objet de schéma `objet` sur `donnee`, chacune par son message et son chemin, ses rangs
- *  effacés : un retrait décale les rangs des éléments qui le suivent. */
-const fautesDuParse = (objet: unknown, donnee: unknown): { cle: string; message: string }[] =>
-  ((objet as { safeParse: (v: unknown) => { error?: { issues: { path: PropertyKey[]; message: string }[] } } }).safeParse(donnee).error?.issues ?? [])
+/** Les fautes du parse de l'objet de schéma `objet` sur `donnee`, sous le catalogue `cat`, chacune par son message et
+ *  son chemin, ses rangs effacés : un retrait décale les rangs des éléments qui le suivent. */
+const fautesDuParse = (objet: unknown, donnee: unknown, cat: Catalogue): { cle: string; message: string }[] =>
+  (parserSousCatalogue(objet as z.ZodType, donnee, cat).error?.issues ?? [])
     .map((i) => ({ cle: jsonCanonique([i.path.map((p) => (typeof p === 'number' ? '#' : String(p))), i.message]), message: i.message }));
 
 /** Le message de la première faute du parse de `objet` sur `apres` qui n'était pas déjà sur `avant`, compte tenu des
- *  fautes égales (`fautesDuParse`) ; `undefined` sans faute neuve. */
-export function fauteNeuve(objet: unknown, avant: unknown, apres: unknown): string | undefined {
+ *  fautes égales (`fautesDuParse`, sous le catalogue `cat`) ; `undefined` sans faute neuve. */
+export function fauteNeuve(objet: unknown, avant: unknown, apres: unknown, cat: Catalogue): string | undefined {
   const deja = new Map<string, number>();
-  for (const { cle } of fautesDuParse(objet, avant)) deja.set(cle, (deja.get(cle) ?? 0) + 1);
-  for (const { cle, message } of fautesDuParse(objet, apres)) {
+  for (const { cle } of fautesDuParse(objet, avant, cat)) deja.set(cle, (deja.get(cle) ?? 0) + 1);
+  for (const { cle, message } of fautesDuParse(objet, apres, cat)) {
     const reste = deja.get(cle) ?? 0;
     if (!reste) return message;
     deja.set(cle, reste - 1);
@@ -260,10 +266,10 @@ export function fauteNeuve(objet: unknown, avant: unknown, apres: unknown): stri
 }
 
 /** Le refus d'une valeur écrite `valeur` qui n'est pas de la sorte du champ de nœud `noeud` : le message de la première
- *  faute de son parse, qui dit la forme attendue ; `horsSorte` si le parse l'admet (une valeur hors des choix que le
- *  contexte pose). */
-function refusDeSorte(noeud: unknown, valeur: unknown): RefusDeValeur {
-  const [faute] = fautesDuParse(noeud, valeur);
+ *  faute de son parse sous le catalogue `cat`, qui dit la forme attendue ; `horsSorte` si le parse l'admet (une valeur
+ *  hors des choix que le contexte pose). */
+function refusDeSorte(noeud: unknown, valeur: unknown, cat: Catalogue): RefusDeValeur {
+  const [faute] = fautesDuParse(noeud, valeur, cat);
   return faute ? { regle: faute.message } : 'horsSorte';
 }
 
@@ -276,9 +282,10 @@ function refusDeSorte(noeud: unknown, valeur: unknown): RefusDeValeur {
  *  rang qui suit le dernier élément d'une liste ou à une clé neuve d'un record, sa valeur neuve (`valeurNeuveDe`), dite
  *  par son parse (`refusDeSorte`) ;
  *  un retrait (le champ retiré ou vidé, la liste raccourcie) dont l'objet écrit porte une faute de son parse que la donnée ne portait pas (`fauteNeuve`), dite. Hors retrait, le schéma
- *  entier ne se vérifie qu'à l'enregistrement et à l'essai (#3606, décision 3). */
-export function avecLaValeur(objet: unknown, donnee: Objet, chemin: readonly Segment[], valeur: unknown, choix: ChoixDuFormulaire = () => undefined): EcritureDeValeur<Objet> {
-  const pas = noeudsDuChemin(objet, donnee, chemin, choix);
+ *  entier ne se vérifie qu'à l'enregistrement et à l'essai (#3606, décision 3). Chaque parse se juge sous le catalogue
+ *  `cat`. */
+export function avecLaValeur(objet: unknown, donnee: Objet, chemin: readonly Segment[], valeur: unknown, choix: ChoixDuFormulaire, cat: Catalogue): EcritureDeValeur<Objet> {
+  const pas = noeudsDuChemin(objet, donnee, chemin, choix, cat);
   if (!pas) return { ok: false, refus: 'nonOffert' };
   const { noeuds, point } = pas;
   const dernier = noeuds[noeuds.length - 1];
@@ -289,22 +296,23 @@ export function avecLaValeur(objet: unknown, donnee: Objet, chemin: readonly Seg
   const retiree = ecrite === undefined && ((rang && point !== undefined) || recordDuNoeud(noeuds.length > 1 ? noeuds[noeuds.length - 2] : objet) !== undefined);
   const cleNeuve = !rang && recordDuNoeud(noeuds.length > 1 ? noeuds[noeuds.length - 2] : objet) !== undefined;
   const neuve = () => (rang || cleNeuve) && point === undefined && jsonCanonique(ecrite) === jsonCanonique(valeurNeuveDe(dernier));
-  const ecrivable = poses ? poses.some((c) => c.refus === null && jsonCanonique(c.valeur) === jsonCanonique(ecrite)) : retiree || videe || admise(dernier, point, ecrite) || neuve();
-  if (!ecrivable) return { ok: false, refus: valeur === null ? 'illisible' : ecrite === undefined ? 'horsSorte' : refusDeSorte(dernier, ecrite) };
+  const ecrivable = poses ? poses.some((c) => c.refus === null && jsonCanonique(c.valeur) === jsonCanonique(ecrite)) : retiree || videe || admise(dernier, point, ecrite, cat) || neuve();
+  if (!ecrivable) return { ok: false, refus: valeur === null ? 'illisible' : ecrite === undefined ? 'horsSorte' : refusDeSorte(dernier, ecrite, cat) };
   const apres = ecrit(donnee, chemin, ecrite, (rang) => retirable(noeuds[rang])) as Objet;
   const retrait = ecrite === undefined || videe || (Array.isArray(point) && Array.isArray(ecrite) && ecrite.length < point.length);
-  const faute = retrait ? fauteNeuve(objet, donnee, apres) : undefined;
+  const faute = retrait ? fauteNeuve(objet, donnee, apres, cat) : undefined;
   return faute === undefined ? { ok: true, valeur: apres } : { ok: false, refus: { regle: faute } };
 }
 
-/** Où s'écrit `valeur` au chemin `chemin` du formulaire de forme `forme`, de donnée `donnee`, aux choix `choix`, et ce
+/** Où s'écrit `valeur` au chemin `chemin` du formulaire de forme `forme`, de donnée `donnee`, aux choix `choix`, sous le
+ *  catalogue `cat`, et ce
  *  qui s'y écrit : `valeur` au chemin, ou, `valeur` absente, le vide de son retrait au chemin de celui-ci
  *  (`cheminDuRetrait`) ; ou son refus : celui du retrait, une
  *  écriture hors de ses champs, ou qui emporte un champ qu'ils n'offrent pas (`ecritureOfferte`, sur la liste entière
  *  pour le retrait d'un de ses éléments, qui décale ceux qui le suivent), hors d'un retrait déclaré qu'est ce chemin
  *  (`FormeDuFormulaire.retraits`), à ce qu'une adresse de prose dérive (`estCheminDerive`), n'est pas offerte. */
-function ouSEcrit({ noeud, champs: offerts, retraits }: FormeDuFormulaire, donnee: unknown, chemin: readonly Segment[], valeur: unknown, choix: ChoixDuFormulaire): { ok: true; ecrit: readonly Segment[]; valeur: unknown } | { ok: false; refus: RefusDeValeur } {
-  const retrait = valeur === undefined ? cheminDuRetrait(noeud, donnee as Objet, chemin, choix) : { chemin, vide: valeur };
+function ouSEcrit({ noeud, champs: offerts, retraits }: FormeDuFormulaire, donnee: unknown, chemin: readonly Segment[], valeur: unknown, choix: ChoixDuFormulaire, cat: Catalogue): { ok: true; ecrit: readonly Segment[]; valeur: unknown } | { ok: false; refus: RefusDeValeur } {
+  const retrait = valeur === undefined ? cheminDuRetrait(noeud, donnee as Objet, chemin, choix, cat) : { chemin, vide: valeur };
   if (typeof retrait === 'string') return { ok: false, refus: retrait };
   const ecrit = retrait.chemin;
   const declare = valeur === undefined && jsonCanonique(ecrit) === jsonCanonique(chemin) && retraits.some((r) => jsonCanonique(r) === jsonCanonique(chemin));
@@ -314,19 +322,19 @@ function ouSEcrit({ noeud, champs: offerts, retraits }: FormeDuFormulaire, donne
 }
 
 /** Le retrait de chaque champ, à son chemin, du formulaire de forme `forme`, de donnée `donnee`, aux choix `choix`,
- *  s'écrit-il (`ouSEcrit`), sans compter les fautes du parse qu'il porterait (`fauteNeuve`) ? */
-export const retraitAuFormulaire = (forme: FormeDuFormulaire, donnee: unknown, choix: ChoixDuFormulaire) =>
-  (chemin: readonly Segment[]): boolean => ouSEcrit(forme, donnee, chemin, undefined, choix).ok;
+ *  sous le catalogue `cat`, s'écrit-il (`ouSEcrit`), sans compter les fautes du parse qu'il porterait (`fauteNeuve`) ? */
+export const retraitAuFormulaire = (forme: FormeDuFormulaire, donnee: unknown, choix: ChoixDuFormulaire, cat: Catalogue) =>
+  (chemin: readonly Segment[]): boolean => ouSEcrit(forme, donnee, chemin, undefined, choix, cat).ok;
 
 /** La donnée `donnee` du formulaire de forme `forme` où `valeur` s'écrit au chemin `chemin`, là où elle s'écrit
- *  (`ouSEcrit` ; `avecLaValeur`, aux choix `choix`), son adresse de prose recalée (`adresseRecalee`) et chaque
+ *  (`ouSEcrit` ; `avecLaValeur`, aux choix `choix`, sous le catalogue `cat`), son adresse de prose recalée (`adresseRecalee`) et chaque
  *  fragment d'adresse scellé sur le `Source/` `source` (`scellee`) ; ou son refus : celui de `ouSEcrit`, d'`avecLaValeur`
  *  ou de `scellee`. */
-export function ecritureAuFormulaire<T>(forme: FormeDuFormulaire, donnee: T, chemin: readonly Segment[], valeur: unknown, choix: ChoixDuFormulaire, source: SourceDeLEdition): EcritureDeValeur<T> {
-  const ou = ouSEcrit(forme, donnee, chemin, valeur, choix);
+export function ecritureAuFormulaire<T>(forme: FormeDuFormulaire, donnee: T, chemin: readonly Segment[], valeur: unknown, choix: ChoixDuFormulaire, source: SourceDeLEdition, cat: Catalogue): EcritureDeValeur<T> {
+  const ou = ouSEcrit(forme, donnee, chemin, valeur, choix, cat);
   if (!ou.ok) return ou;
   const { noeud } = forme;
-  const ecrite = avecLaValeur(noeud, donnee as Objet, ou.ecrit, ou.valeur, choix);
+  const ecrite = avecLaValeur(noeud, donnee as Objet, ou.ecrit, ou.valeur, choix, cat);
   return ecrite.ok ? scellee(noeud, donnee, adresseRecalee(noeud, donnee, ecrite.valeur, ou.ecrit), source) : ecrite;
 }
 
@@ -339,15 +347,15 @@ function scellee<T>(noeud: unknown, donnee: T, apres: unknown, source: SourceDeL
 }
 
 /** La donnée `donnee` du formulaire de forme `forme` où l'élément au chemin `chemin`, le rang d'une liste, passe avant
- *  le précédent, aux choix `choix`, chaque fragment d'adresse scellé sur le `Source/` `source` (`scellee`) ; ou son
+ *  le précédent, aux choix `choix`, sous le catalogue `cat`, chaque fragment d'adresse scellé sur le `Source/` `source` (`scellee`) ; ou son
  *  refus : un chemin que le formulaire n'offre pas (`noeudsDuChemin`), qui ne désigne pas un élément présent après le
  *  premier, ou une liste qu'il n'écrit pas entière (`ecritureOfferte`) ou qu'une adresse de prose dérive
  *  (`estCheminDerive`), n'est pas offert. */
-export function monteeAuFormulaire<T>({ noeud, champs }: FormeDuFormulaire, donnee: T, chemin: readonly Segment[], choix: ChoixDuFormulaire, source: SourceDeLEdition): EcritureDeValeur<T> {
+export function monteeAuFormulaire<T>({ noeud, champs }: FormeDuFormulaire, donnee: T, chemin: readonly Segment[], choix: ChoixDuFormulaire, source: SourceDeLEdition, cat: Catalogue): EcritureDeValeur<T> {
   const rang = chemin[chemin.length - 1];
   const ici = chemin.slice(0, -1);
   const liste = auChemin(donnee, ici);
-  const offerte = typeof rang === 'number' && rang > 0 && Array.isArray(liste) && rang < liste.length && noeudsDuChemin(noeud, donnee as Objet, chemin, choix) !== undefined
+  const offerte = typeof rang === 'number' && rang > 0 && Array.isArray(liste) && rang < liste.length && noeudsDuChemin(noeud, donnee as Objet, chemin, choix, cat) !== undefined
     && ecritureOfferte(champs, ici, liste) && !estCheminDerive(noeud, donnee, ici);
   if (!offerte) return { ok: false, refus: 'nonOffert' };
   const montee = liste.map((e, i) => (i === rang - 1 ? liste[rang] : i === rang ? liste[rang - 1] : e));
