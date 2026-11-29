@@ -9,7 +9,8 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { porteurDeLId, refusDeRenommage, refusDeRetrait, renommeAuProjet, retireDuProjet, type ProjetEdite } from './narratifEdit';
 import { narratifSchema, type NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { fautesDeSites, sitesDuProjet } from '../data/schemas/defs-scenes/refs-narratives';
-import { creatures } from '../data';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 import * as collectionCle from '../data/schemas/grammaire/collection-cle';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 
@@ -35,6 +36,16 @@ const salle = (): Scene => ({
   }],
 });
 const projet = (): ProjetEdite => ({ scenes: [salle()], worldMap: null, narratif: narratif() });
+const CREATURE = idDeFixture('creature', 'creature-de-la-suite');
+const POSSESSION = idDeFixture('trapping', 'possession-de-la-suite');
+/** Le catalogue de la suite : la seule créature et la seule possession qu'elle déclare. */
+const CAT = catalogueDeTest({
+  'creatures.json': [{
+    id: CREATURE, type: 'creatures', label: 'Créature de la suite', source: { book: 'LDB', page: 1 }, title: null, folder: null,
+    char: { B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' },
+  }],
+  'trappings.json': [{ id: POSSESSION, type: 'trappings', label: 'Possession de la suite', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: { book: 'LDB', page: 1 } }],
+});
 const effets = (p: ProjetEdite) => (p.scenes[0].triggers[0].flow as { etapes: { effet: unknown }[] }).etapes.map((s) => s.effet);
 const sain = (p: ProjetEdite) => {
   expect(fautesDeSites(sitesDuProjet(p), p.narratif), 'référence pendante').toEqual([]);
@@ -44,50 +55,50 @@ const sain = (p: ProjetEdite) => {
 describe('unicité d’un id', () => {
   it('nomme le porteur d’un autre registre, la règle globale, une sous-entrée sœur', () => {
     const n = narratif();
-    expect(porteurDeLId(n, { registre: 'affaires', id: 'aff' }, 'ind-sceau')).toBe('l\'indice « Le sceau »');
-    expect(porteurDeLId(n, { registre: 'affaires', id: 'aff' }, creatures[0].id)).toBe('la règle globale (créature, possession, véhicule ou structure)');
-    expect(porteurDeLId(n, { registre: 'indices', id: 'ind-lettre', sous: 'lue' }, 'dechiffree')).toBe('le stade 2');
-    expect(porteurDeLId(n, { registre: 'etats', id: 'humeur', sous: 'calme' }, 'furieux')).toBe('la valeur 2');
-    expect(porteurDeLId(n, { registre: 'affaires', id: 'aff' }, 'aff')).toBeNull();
+    expect(porteurDeLId(n, { registre: 'affaires', id: 'aff' }, 'ind-sceau', CAT)).toBe('l\'indice « Le sceau »');
+    expect(porteurDeLId(n, { registre: 'affaires', id: 'aff' }, CREATURE, CAT)).toBe('la règle globale (créature, possession, véhicule ou structure)');
+    expect(porteurDeLId(n, { registre: 'indices', id: 'ind-lettre', sous: 'lue' }, 'dechiffree', CAT)).toBe('le stade 2');
+    expect(porteurDeLId(n, { registre: 'etats', id: 'humeur', sous: 'calme' }, 'furieux', CAT)).toBe('la valeur 2');
+    expect(porteurDeLId(n, { registre: 'affaires', id: 'aff' }, 'aff', CAT)).toBeNull();
   });
 
   it('refusDeRenommage : vide, déjà porté ; inchangé et libre retenus', () => {
     const n = narratif();
-    expect(refusDeRenommage(n, { registre: 'affaires', id: 'aff' }, '  ')).toBe('Identifiant vide');
-    expect(refusDeRenommage(n, { registre: 'affaires', id: 'aff' }, 'doc-affiche')).toBe('Identifiant « doc-affiche » déjà porté par le document « L’affiche »');
-    expect(refusDeRenommage(n, { registre: 'affaires', id: 'aff' }, 'aff')).toBeNull();
-    expect(refusDeRenommage(n, { registre: 'affaires', id: 'aff' }, 'aff-neuve')).toBeNull();
+    expect(refusDeRenommage(n, { registre: 'affaires', id: 'aff' }, '  ', CAT)).toBe('Identifiant vide');
+    expect(refusDeRenommage(n, { registre: 'affaires', id: 'aff' }, 'doc-affiche', CAT)).toBe('Identifiant « doc-affiche » déjà porté par le document « L’affiche »');
+    expect(refusDeRenommage(n, { registre: 'affaires', id: 'aff' }, 'aff', CAT)).toBeNull();
+    expect(refusDeRenommage(n, { registre: 'affaires', id: 'aff' }, 'aff-neuve', CAT)).toBeNull();
   });
 });
 
 describe('renommeAuProjet', () => {
   it('une entrée : propage aux scènes, aux indices rattachés et aux recoupements', () => {
-    const p = renommeAuProjet(projet(), { registre: 'indices', id: 'ind-lettre' }, ' ind-missive ');
+    const p = renommeAuProjet(projet(), { registre: 'indices', id: 'ind-lettre' }, ' ind-missive ', CAT);
     expect(p.narratif.indices.map((i) => i.id)).toEqual(['ind-missive', 'ind-sceau']);
     expect(p.narratif.indices[1].refs).toEqual(['ind-missive']);
     expect(effets(p)[1]).toEqual({ type: 'revealClue', indiceId: 'ind-missive', stade: 'dechiffree' });
     sain(p);
-    const a = renommeAuProjet(projet(), { registre: 'affaires', id: 'aff' }, 'aff-route');
+    const a = renommeAuProjet(projet(), { registre: 'affaires', id: 'aff' }, 'aff-route', CAT);
     expect(a.narratif.indices.map((i) => i.affaireId)).toEqual(['aff-route', 'aff-route']);
     sain(a);
   });
 
   it('une sous-entrée : stade et valeur, propagés', () => {
-    const p = renommeAuProjet(projet(), { registre: 'indices', id: 'ind-lettre', sous: 'dechiffree' }, 'traduite');
+    const p = renommeAuProjet(projet(), { registre: 'indices', id: 'ind-lettre', sous: 'dechiffree' }, 'traduite', CAT);
     expect(p.narratif.indices[0].stades.map((s) => s.id)).toEqual(['lue', 'traduite']);
     expect(effets(p)[1]).toEqual({ type: 'revealClue', indiceId: 'ind-lettre', stade: 'traduite' });
     sain(p);
-    const v = renommeAuProjet(projet(), { registre: 'etats', id: 'humeur', sous: 'calme' }, 'serein');
+    const v = renommeAuProjet(projet(), { registre: 'etats', id: 'humeur', sous: 'calme' }, 'serein', CAT);
     expect((v.narratif.etats[0].forme as { valeurs: { id: string }[] }).valeurs.map((x) => x.id)).toEqual(['serein', 'furieux']);
     sain(v);
   });
 
   it('refusé : projet inchangé (doublon inter-registres, id global, stade sœur, vide)', () => {
     const p = projet();
-    expect(renommeAuProjet(p, { registre: 'affaires', id: 'aff' }, 'doc-affiche')).toBe(p);
-    expect(renommeAuProjet(p, { registre: 'affaires', id: 'aff' }, creatures[0].id)).toBe(p);
-    expect(renommeAuProjet(p, { registre: 'indices', id: 'ind-lettre', sous: 'lue' }, 'dechiffree')).toBe(p);
-    expect(renommeAuProjet(p, { registre: 'documents', id: 'doc-affiche' }, '')).toBe(p);
+    expect(renommeAuProjet(p, { registre: 'affaires', id: 'aff' }, 'doc-affiche', CAT)).toBe(p);
+    expect(renommeAuProjet(p, { registre: 'affaires', id: 'aff' }, CREATURE, CAT)).toBe(p);
+    expect(renommeAuProjet(p, { registre: 'indices', id: 'ind-lettre', sous: 'lue' }, 'dechiffree', CAT)).toBe(p);
+    expect(renommeAuProjet(p, { registre: 'documents', id: 'doc-affiche' }, '', CAT)).toBe(p);
   });
 });
 
@@ -135,13 +146,13 @@ describe('objets du narratif : sites par clé ∪ sites de la portée ouverte su
 
   it('renommer vers un id déjà pris : un autre objet de campagne, une possession du catalogue, une créature ; refusé, dit, projet inchangé', () => {
     const p = avecObjets();
-    const pris = [autre.id, 'arme-simple', creatures[0].id];
-    expect(pris.map((id) => refusDeRenommage(p.narratif, cible, id))).toEqual([
+    const pris = [autre.id, POSSESSION, CREATURE];
+    expect(pris.map((id) => refusDeRenommage(p.narratif, cible, id, CAT))).toEqual([
       'Identifiant « hache-de-campagne » déjà porté par l\'objet « Hache de campagne »',
-      'Identifiant « arme-simple » déjà porté par la règle globale (créature, possession, véhicule ou structure)',
-      `Identifiant « ${creatures[0].id} » déjà porté par la règle globale (créature, possession, véhicule ou structure)`,
+      `Identifiant « ${POSSESSION} » déjà porté par la règle globale (créature, possession, véhicule ou structure)`,
+      `Identifiant « ${CREATURE} » déjà porté par la règle globale (créature, possession, véhicule ou structure)`,
     ]);
-    expect(pris.map((id) => renommeAuProjet(p, cible, id))).toEqual(pris.map(() => p));
+    expect(pris.map((id) => renommeAuProjet(p, cible, id, CAT))).toEqual(pris.map(() => p));
   });
 
   it('un objet que rien ne désigne se retire ; celui que donne un déclencheur se refuse, la salle nommée', () => {
@@ -165,7 +176,7 @@ describe('objets du narratif : sites par clé ∪ sites de la portée ouverte su
     const p = avecObjets();
     expect(coDescentes(() => {
       expect(refusDeRetrait(p, { registre: 'documents', id: 'doc-affiche' })).toBe('Encore désigné par : scène « Le relais » — changez ou retirez ces références d\'abord.');
-      expect(effets(renommeAuProjet(p, { registre: 'documents', id: 'doc-affiche' }, 'doc-placard'))[0]).toEqual({ type: 'document', documentId: 'doc-placard' });
+      expect(effets(renommeAuProjet(p, { registre: 'documents', id: 'doc-affiche' }, 'doc-placard', CAT))[0]).toEqual({ type: 'document', documentId: 'doc-placard' });
     })).toBe(0);
     expect(coDescentes(() => refusDeRetrait(p, cible))).toBe(1);
   });

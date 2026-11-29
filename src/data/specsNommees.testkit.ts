@@ -7,7 +7,8 @@ import { expect } from 'vitest';
 import { createHash } from 'node:crypto';
 import { ecartsDeStock, cleDeSite, sitesEnEntrees, type EntreeDeSite, type Site } from '../../scripts/guards/lib/stock.mjs';
 import { isSentinel, walkSkillRefs } from '../../scripts/data/lib/skillSpecWalk.mjs';
-import { catalogueSpecs, refusDeSpec } from './schemas/grammaire/ref';
+import { catalogueSpecs, refusDeSpec } from './schemas/catalogue/ids';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 /** Les entrées de `stock` dont le fichier est un document du corpus (`fichiersDeSpecs`). */
 export const duCorpus = <E extends EntreeDeSite>(stock: readonly E[], fichiersDeSpecs: ReadonlyMap<string, string>): E[] => {
@@ -79,12 +80,12 @@ export function collecteSpecs(
       const site = (famille: string, node: { id: string; spec?: string }) => siteIntegrite(famille, fichier, owner, arrName, node.id, node.spec ?? '');
       walkSkillRefs(entry, (node) => {
         const type = arrName === 'skills' ? 'skill' : 'talent';
-        const catalogue = catalogueSpecs(type, node.id).length > 0;
+        const catalogue = catalogueSpecs(type, node.id, catalogueDuProcessus()).length > 0;
         // Un nœud à `choix` PORTE un régime de spécialisation (borne ou libre) : ce n'est pas une réf NUE.
         if (node.choix != null) return;
         if (node.spec == null) { if (catalogue) nues.push({ where: `${file}(${owner})`, book, refId: node.id, site: site('competence-nue', node) }); return; }
         if (isSentinel(node.spec)) { sentinelles.push(site('talent-sentinelle', node)); return; }
-        if (refusDeSpec(type, node.id, node.spec) !== 'nonSpecialisable') return;
+        if (refusDeSpec(type, node.id, node.spec, catalogueDuProcessus()) !== 'nonSpecialisable') return;
         textes.push({ key: `${file}|${owner}|${node.id}|${node.spec}`, site: site('talent-texte', node) });
       }, arrName);
     }

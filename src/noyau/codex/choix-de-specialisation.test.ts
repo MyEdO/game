@@ -12,7 +12,9 @@ import { recast } from '../../data/valeursNeuves';
 import { projetSchema } from '../../data/schemas/defs-scenes/projet';
 import { schema as talentsSchema } from '../../data/schemas/defs/talents';
 import { noeudsAuChemin } from '../../data/schemas/grammaire/descente';
-import { catalogueSpecs, entreeOuverte, mesureDuParse } from '../../data/schemas/grammaire/ref';
+import { mesureDuParse } from '../../data/schemas/grammaire/ref';
+import { catalogueSpecs } from '../../data/schemas/catalogue/ids';
+import { entreeOuverte } from '../../data/schemas/catalogue/marqueurs';
 import { objetDeCampagne } from '../../scenes/fixtures/objetDeCampagne.testkit';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { emptyScene } from '../monde/scene';
@@ -27,17 +29,17 @@ const donnee = { skill: { id: 'art' }, stake: { authored: 'x' } };
 describe('choix des spécialisations fermées', () => {
   it('la menace offre le catalogue de Résistance, chaque choix admis, et refuse un texte libre', () => {
     const choix = choixDuNoeud(menaceSchema)!.map((o) => o.valeur);
-    expect(choix).toEqual(catalogueSpecs('talent', 'resistance'));
+    expect(choix).toEqual(catalogueSpecs('talent', 'resistance', catalogueDuProcessus()));
     for (const v of choix) expect(avecLaValeur(testDeSceneSchema, donnee, ['menace'], v)).toMatchObject({ ok: true });
     expect(avecLaValeur(testDeSceneSchema, donnee, ['menace'], 'texte joué')).toEqual({ ok: false, refus: { regle: expect.stringMatching(/absente des spécialisations de « resistance »/) } });
   });
 
   it('le spec d’une compétence fermée (art) offre son catalogue, au point de son id', () => {
-    expect(entreeOuverte('skill', 'art')).toBe(false);
+    expect(entreeOuverte('skill', 'art', catalogueDuProcessus())).toBe(false);
     const skill = champsOfferts(testDeSceneSchema, donnee).find((f) => f.key === 'skill')!;
     const spec = champsOfferts(skill.noeud, donnee.skill).find((f) => f.key === 'spec')!;
-    expect(choixDuNoeud(spec.noeud)!.map((o) => o.valeur)).toEqual(catalogueSpecs('skill', 'art'));
-    const premiere = catalogueSpecs('skill', 'art')[0];
+    expect(choixDuNoeud(spec.noeud)!.map((o) => o.valeur)).toEqual(catalogueSpecs('skill', 'art', catalogueDuProcessus()));
+    const premiere = catalogueSpecs('skill', 'art', catalogueDuProcessus())[0];
     expect(avecLaValeur(testDeSceneSchema, donnee, ['skill', 'spec'], premiere)).toMatchObject({ ok: true });
     expect(avecLaValeur(testDeSceneSchema, donnee, ['skill', 'spec'], 'texte joué')).toEqual({ ok: false, refus: { regle: expect.stringMatching(/absente des spécialisations de « art »/) } });
     const specialisee = { ...donnee, skill: { id: 'art', spec: premiere } };
@@ -45,7 +47,7 @@ describe('choix des spécialisations fermées', () => {
   });
 
   it('le spec d’une compétence ouverte (metier) reste un texte', () => {
-    expect(entreeOuverte('skill', 'metier')).toBe(true);
+    expect(entreeOuverte('skill', 'metier', catalogueDuProcessus())).toBe(true);
     const ouverte = { ...donnee, skill: { id: 'metier' } };
     const skill = champsOfferts(testDeSceneSchema, ouverte).find((f) => f.key === 'skill')!;
     const spec = champsOfferts(skill.noeud, ouverte.skill).find((f) => f.key === 'spec')!;
@@ -89,7 +91,7 @@ describe('les Conditions et le Test de Talent offrent les choix de leur schéma'
     const champSkill = correspondance.find((field) => field.key === 'skill')!;
     const champs = champsOfferts(champSkill.noeud, skill);
     expect(choixDuNoeud(champs.find((field) => field.key === 'spec')!.noeud)?.map((option) => option.valeur))
-      .toEqual(catalogueSpecs('skill', 'langue'));
+      .toEqual(catalogueSpecs('skill', 'langue', catalogueDuProcessus()));
     expect(correspondance.find((field) => field.key === 'sauf')?.label).toBe('Exclure la spécialisation');
     const nouvelle = { skill: { id: 'langue' } };
     expect(avecLaValeur(noeud, nouvelle, ['skill', 'spec'], 'bagarre')).toMatchObject({ ok: false });

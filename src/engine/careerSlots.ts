@@ -31,7 +31,9 @@ import {
   CareerLevelData,
   type AdvancementRef,
 } from '../data';
-import { entreeOuverte, refusDeSpec, memeSpecialisation } from '../data/schemas/grammaire/ref';
+import { lecturesDuProcessus, memeSpecialisation } from '../data/schemas/grammaire/ref';
+import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { domainSpellsKnown } from './grimoire';
 import { t } from '../i18n';
 
@@ -174,8 +176,8 @@ export function slotCovers(slot: CareerSlot, optionId: string, spec?: string): b
   return slot.options.some((o) => {
     if (o.optionId !== optionId) return false;
     if (!o.wildcard) return memeSpecialisation(o.spec, spec);
-    if (spec == null || refusDeSpec(slot.kind, optionId, spec) !== null) return false;
-    return (!o.specOptions && entreeOuverte(slot.kind, optionId)) || wildcardSpecs(o, slot.kind).includes(spec);
+    if (spec == null || lecturesDuProcessus().refusDeSpec(slot.kind, optionId, spec) !== null) return false;
+    return (!o.specOptions && entreeOuverte(slot.kind, optionId, catalogueDuProcessus())) || wildcardSpecs(o, slot.kind).includes(spec);
   });
 }
 

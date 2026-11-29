@@ -1,17 +1,19 @@
 import { Combatant, type SkillInstance } from '../../engine/types';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { byId, findSiegeEngineById, type SkillRef } from '../../data';
-import { estSpecialisable, refusDeSpec } from '../../data/schemas/grammaire/ref';
+import { estSpecialisable, refusDeSpec } from '../../data/schemas/catalogue/ids';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { ContenuDeScenario, LancementDeScenario } from '../../noyau/lancementDeScenario';
 import type { IconIdGenerated } from '../../data/schemas/icones.generated';
 
 /** Ajoute ou renforce une Compétence d'un héros de scénario, à la Caractéristique de la donnée. Une
  *  Compétence groupée se possède par spécialisation, désignée par son id — LDB 09 l.40, LDB 09 l.44. */
-export function renforcerCompetence(c: Combatant, skillId: string, advances: number, spec?: string): void {
+export function renforcerCompetence(c: Combatant, skillId: string, advances: number, spec?: string, cat: Catalogue = catalogueDuProcessus()): void {
   const def = byId('skill', skillId);
   if (!def) throw new Error(`[scénario] Compétence inconnue : ${skillId}`);
-  if (spec == null && estSpecialisable('skill', skillId)) throw new Error(`[scénario] ${skillId} est groupée : sa spécialisation manque`);
-  const refus = spec == null ? null : refusDeSpec('skill', skillId, spec);
+  if (spec == null && estSpecialisable('skill', skillId, cat)) throw new Error(`[scénario] ${skillId} est groupée : sa spécialisation manque`);
+  const refus = spec == null ? null : refusDeSpec('skill', skillId, spec, cat);
   if (refus) throw new Error(`[scénario] ${skillId} : spécialisation ${spec} refusée (${refus})`);
   const ex = c.skills.find((k) => k.id === skillId && k.spec === spec);
   if (ex) ex.advances = Math.max(ex.advances, advances);

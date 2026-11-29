@@ -6,7 +6,8 @@
  * porte du projet. Fixtures : un navire à ponts présent SEULEMENT dans le catalogue de la suite
  * (`navireDuLivreDeTest`), le même navire posé au seam du processus et sans ponts sous un catalogue déclaré, un catalogue
  * privé de toute créature, où la fiche se juge par son absence, des créatures à Blessures déclarées par la suite, dont
- * l'une, à Trait de sorts, est posée au seam, et une espèce déclarée dont l'une est le profil standard.
+ * l'une, à Trait de sorts, est posée au seam, une espèce déclarée dont l'une est le profil standard, et une créature du
+ * seul catalogue dont une affaire du narratif prend l'id (`renommer`, `refusDeRenommer`).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import {
@@ -16,7 +17,9 @@ import {
   essaiDeLaScene,
   ouvrirLEdition,
   projetDuDepot,
+  projetEdite,
   refusDeLaValeur,
+  refusDuRenommage,
   sceneEditee,
   sessionSousLeCatalogue,
   texteAEnregistrer,
@@ -244,5 +247,26 @@ describe('la session reposée sous un catalogue (`sessionSousLeCatalogue`, fossi
     const caps = (t: SessionDEdition) => avertissementsDeLaSession(t).map((w) => w.message).filter((m) => m.endsWith(CAP_NE));
     expect(caps(deBiais), 'le navire inconnu du processus n’a pas de cap jugé').toEqual([]);
     expect(caps(sessionSousLeCatalogue(deBiais, CAT)), 'mêmes scènes, autre catalogue : la validation le relit').toHaveLength(1);
+  });
+});
+
+describe('le renommage d’une entrée du narratif se juge sous le catalogue de la session (`renommer`, `refusDeRenommer`)', () => {
+  const FICHE = 'fiche-renommee-de-la-suite';
+  const SOUS_LA_FICHE = catalogueDeTest({ 'creatures.json': [fiche(FICHE)] });
+  const nommer = { geste: 'nommer', nom: FICHE } as const;
+  /** L'affaire du narratif, sélectionnée dans la session ouverte sous `cat`. */
+  const affaireSous = (cat: Catalogue): SessionDEdition => {
+    const projet = { scenes: [bassin()], narratif: { ...emptyNarratif(), affaires: [{ id: 'aff', titre: 'La route' }] } } as ProjetDEdition;
+    const s = editer(ouvrirLEdition(projet, { duDepot: false }, cat), { geste: 'document', document: 'narratif' });
+    return editer(s, { geste: 'selectionner', porteur: { sorte: 'affaires', id: 'aff' } });
+  };
+
+  it('renommer une affaire en l’id d’une créature du seul catalogue est refusé, dit, sous lui ; retenu sous un catalogue sans elle', () => {
+    const sous = affaireSous(SOUS_LA_FICHE);
+    expect(refusDuRenommage(sous, nommer)).toBe(`Identifiant « ${FICHE} » déjà porté par la règle globale (créature, possession, véhicule ou structure)`);
+    expect(editer(sous, nommer)).toBe(sous);
+    const sansElle = affaireSous(SANS_CREATURE);
+    expect(refusDuRenommage(sansElle, nommer)).toBeNull();
+    expect(projetEdite(editer(sansElle, nommer)).narratif.affaires.map((a) => a.id)).toEqual([FICHE]);
   });
 });

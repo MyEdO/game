@@ -327,7 +327,7 @@ function validerMutation(fichier: string, racine: unknown): string | null {
   const cat = catalogueDuProcessus();
   const refus = validateDataset(fichier, racine, cat);
   if (refus) return refus;
-  for (const lecteur of fichiersLisantLeCatalogue(fichier, renvoiDeLEspaceVivant) ?? []) {
+  for (const lecteur of fichiersLisantLeCatalogue(fichier, renvoiDeLEspaceVivant, cat) ?? []) {
     const refusDuLecteur = validateDataset(lecteur, versDisque(RACINES_VIVANTES[lecteur]), cat);
     if (refusDuLecteur) return refusDuLecteur;
   }

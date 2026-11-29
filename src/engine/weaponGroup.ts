@@ -3,7 +3,9 @@
  * pas d'un parsing approximatif du libellé.
  */
 import type { Combatant, SkillInstance, Weapon } from './types';
-import { porteLeMarqueur } from '../data/schemas/grammaire/ref';
+import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { byId, findWeaponGroupById, groupeDeLArme, type ManiementAlternatif } from '../data';
 import { maxBy } from './pick';
 
@@ -13,13 +15,11 @@ export function weaponGroup(w?: Pick<Weapon, 'subType'>): string | null {
   return w?.subType ?? null;
 }
 
-const marqueAPoudre = porteLeMarqueur('weaponGroup', 'poudre');
-/** Groupe d'arme ou de munition À POUDRE : marqueur `poudre` de `weaponGroups.json`. LDB 62 l.99 ; LDB 62 l.129 */
-export const groupeAPoudre = (id: string | null | undefined): boolean => !!id && marqueAPoudre(id);
+/** Groupe d'arme ou de munition À POUDRE sous `cat` : marqueur `poudre` de `weaponGroups.json`. LDB 62 l.99 ; LDB 62 l.129 */
+export const groupeAPoudre = (id: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean => !!id && porteLeMarqueur('weaponGroup', 'poudre', id, cat);
 
-const marqueLancee = porteLeMarqueur('weaponGroup', 'lancee');
-/** Groupe d'armes LANCÉES : marqueur `lancee` de `weaponGroups.json`. LDB 14 l.142 ; #4330 */
-export const groupeLance = (id: string | null | undefined): boolean => !!id && marqueLancee(id);
+/** Groupe d'armes LANCÉES sous `cat` : marqueur `lancee` de `weaponGroups.json`. LDB 14 l.142 ; #4330 */
+export const groupeLance = (id: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean => !!id && porteLeMarqueur('weaponGroup', 'lancee', id, cat);
 /** Arme LANCÉE : son Groupe (`groupeDeLArme`) porte le marqueur `lancee`. LDB 14 l.142 ; #4330 */
 export const isThrownWeapon = (w: Pick<Weapon, 'weaponGroup' | 'subType'>): boolean => groupeLance(groupeDeLArme(w));
 
