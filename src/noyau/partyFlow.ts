@@ -1038,6 +1038,29 @@ export function mettreEnReserve(get: Get, set: Set, heroId: string): void {
   });
 }
 
+/** Raison du refus de faire passer le héros `heroId` à la réserve de la compagnie `compagnie` : composition close,
+ *  compagnie inconnue, héros hors de toute réserve (un engagé y passe d'abord, `mettreEnReserve`), ou déjà de cette
+ *  compagnie ; `null` s'il y passe. Verdict UNIQUE de `changerDeCompagnie` et des écrans qui l'offrent. MyEdO/game#5303 */
+export function refusDeChangerDeCompagnie(s: Pick<Jeu, 'battle' | 'party' | 'compagnies'>, heroId: string, compagnie: IdDeCompagnie): string | null {
+  const place = placeDuHeros(s, heroId);
+  const enReserve = place?.ou === 'reserve' ? place : null;
+  return refusComposition(s)
+    ?? (compagnieParId(s, compagnie) ? null : t('pf.compagnieInconnue'))
+    ?? (enReserve ? null : t('pf.horsDUneReserve'))
+    ?? (enReserve?.compagnie === compagnie ? t('pf.dejaDeLaCompagnie') : null);
+}
+
+/** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie`, avec sa bourse et ses possessions, qu'il
+ *  porte ; refusé par `refusDeChangerDeCompagnie`. MyEdO/game#5303 */
+export function changerDeCompagnie(get: Get, set: Set, heroId: string, compagnie: IdDeCompagnie): void {
+  if (compositionRefusee(get, set, refusDeChangerDeCompagnie(get(), heroId, compagnie))) return;
+  const s = get();
+  const place = placeDuHeros(s, heroId);
+  if (place?.ou !== 'reserve') return;
+  const sans = avecLaReserve(s.compagnies, place.compagnie, (r) => r.filter((h) => h.id !== heroId));
+  set({ compagnies: avecLaReserve(sans, compagnie, (r) => [...r, place.heros]) });
+}
+
 /** Remplace ATOMIQUEMENT le héros `heroId` par celui que le noyau bâtit de `heros` (`herosDeLEngagement`) à SA position dans `party` (substitution en
  *  place → préserve l'index/ordre) et à SON rang (`net.rangs`) ; refusé par `refusDeComposerLeHeros`, la possession
  *  passe du siège qui décide (`decidingSeat`, qui possède `heroId`) au remplaçant (l'ancien id est libéré).
@@ -1099,6 +1122,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     recruterLeHeros: (heros, compagnie) => recruterLeHeros(get, set, heros, compagnie),
     renvoyerLeHeros: (heroId) => renvoyerLeHeros(get, set, heroId),
     creerLaCompagnie: (label) => creerLaCompagnie(get, set, label),
+    changerDeCompagnie: (herosPlaceId, compagnie) => changerDeCompagnie(get, set, herosPlaceId, compagnie),
     engagerLeHeros: (heroId) => engagerLeHeros(get, set, heroId),
     mettreEnReserve: (heroId) => mettreEnReserve(get, set, heroId),
     remplacerLeHeros: (heroId, heros) => remplacerLeHeros(get, set, heroId, heros),

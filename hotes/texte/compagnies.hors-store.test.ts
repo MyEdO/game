@@ -1,13 +1,16 @@
 /**
  * Les compagnies jouées à l'hôte texte (MyEdO/game#5251) : un héros de la réserve d'une compagnie hors du groupe se
- * renvoie ; deux compagnies de 15, 12 héros engagés, la partie sauvée puis rechargée retrouve les deux effectifs.
+ * renvoie ; deux compagnies de 15, 12 héros engagés, la partie sauvée puis rechargée retrouve les deux effectifs ; un
+ * héros passe d'une compagnie à une autre (#5303).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { fermerLaTable, table, verbe } from './hote.testkit';
 import { lireLeFichier, rejouer } from './partieTexte';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { engage } from '../../src/noyau/creation/engagement.testkit';
-import { effectifDeLaCompagnie } from '../../src/noyau/compagnies';
+import { effectifDeLaCompagnie, herosPlaces } from '../../src/noyau/compagnies';
+import { refusDeChangerDeCompagnie } from '../../src/noyau/partyFlow';
+import type { Jeu } from '../../src/noyau/etat';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from '../../src/noyau/persistance/save';
 
 const CATALOGUE = catalogueDeLaPartie([]);
@@ -16,13 +19,19 @@ const ids = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => 
 
 afterEach(fermerLaTable);
 
-/** Une partie de l'hôte texte à `TAILLE` engagés : `jouer` lève sur un geste refusé, `etat` rejoue son fichier. */
+/** Une partie de l'hôte texte à `TAILLE` engagés : `jouer` lève sur un geste refusé, `refus` rend le texte du refus
+ *  d'un geste, `etat` rejoue son fichier. */
 function partie() {
   const t = table(undefined, [], TAILLE);
   expect(t.nouvelle('porte-close', { graine: 7 }).erreur).toBeFalsy();
   const jouer = (...gestes: Parameters<typeof t.jouer>) => {
     const r = t.jouer(...gestes);
     if (r.erreur) throw new Error(r.texte);
+  };
+  const refus = (...gestes: Parameters<typeof t.jouer>) => {
+    const r = t.jouer(...gestes);
+    if (!r.erreur) throw new Error('geste joué, refus attendu');
+    return r.texte;
   };
   const etat = () => {
     const { entete, gestes } = lireLeFichier(CATALOGUE, t.fichier());
@@ -33,8 +42,14 @@ function partie() {
       r.partie.fermer();
     }
   };
-  return { jouer, etat };
+  return { jouer, refus, etat };
 }
+
+/** Chaque id placé n'a qu'une place (`herosPlaces`). */
+const placesUniques = (s: Pick<Jeu, 'party' | 'compagnies'>) => {
+  const places = herosPlaces(s).map((h) => h.id);
+  expect(new Set(places).size).toBe(places.length);
+};
 
 describe('les compagnies à l’hôte texte', () => {
   it('renvoyer retire un héros de la réserve d’une compagnie hors du groupe', () => {
@@ -72,5 +87,44 @@ describe('les compagnies à l’hôte texte', () => {
     expect(rechargee.party.map((h) => h.id)).toEqual(s.party.map((h) => h.id));
     expect(effectifDeLaCompagnie(rechargee, bande).map((h) => h.id)).toEqual(effectifDeLaCompagnie(s, bande).map((h) => h.id));
     expect(effectifDeLaCompagnie(rechargee, candidats).map((h) => h.id)).toEqual(ids(15, 'c'));
+  });
+
+  it('un héros passe de la réserve d’une compagnie à celle d’une autre, place unique gardée, puis sauvé et rechargé', () => {
+    const { jouer, refus, etat } = partie();
+    jouer(verbe('creerLaCompagnie', 'Bande'), verbe('creerLaCompagnie', 'Candidats'));
+    const [bande, candidats] = etat().compagnies.map((c) => c.id);
+    jouer(verbe('recruterLeHeros', engage('c1'), candidats), verbe('recruterLeHeros', engage('c2'), candidats));
+
+    jouer(verbe('changerDeCompagnie', 'c1', bande));
+    const s = etat();
+    placesUniques(s);
+    expect(effectifDeLaCompagnie(s, candidats).map((h) => h.id)).toEqual(['c2']);
+    expect(s.compagnies.find((c) => c.id === bande)?.reserve.map((h) => h.id)).toEqual(['c1']);
+
+    jouer(verbe('engagerLeHeros', 'c1'));
+    placesUniques(etat());
+    expect(etat().party.map((h) => h.id)).toContain('c1');
+
+    const lue = lireSave(exporterLaSauvegarde(snapshotSave(etat(), '2026-11-29T00:00:00Z')));
+    if (typeof lue === 'string') throw new Error(lue);
+    const rechargee = chargerLaSave(lue).etat;
+    placesUniques(rechargee);
+    expect(rechargee.party.map((h) => h.id)).toContain('c1');
+    expect(effectifDeLaCompagnie(rechargee, candidats).map((h) => h.id)).toEqual(['c2']);
+  });
+
+  it('le passage se refuse pour un héros engagé, vers sa propre compagnie, vers une compagnie inconnue, et en combat', () => {
+    const { jouer, refus, etat } = partie();
+    jouer(verbe('creerLaCompagnie', 'Bande'), verbe('creerLaCompagnie', 'Candidats'));
+    const [bande, candidats] = etat().compagnies.map((c) => c.id);
+    jouer(verbe('recruterLeHeros', engage('c1'), candidats));
+    const engage1 = etat().party[0].id;
+
+    expect(refus(verbe('changerDeCompagnie', engage1, candidats))).toContain('Ce héros n’est dans aucune réserve');
+    expect(refus(verbe('changerDeCompagnie', 'c1', candidats))).toContain('Ce héros est déjà dans cette compagnie.');
+    expect(refus(verbe('changerDeCompagnie', 'c1', 'compagnie-inconnue'))).toBeTruthy();
+    const enCombat = { ...etat(), battle: {} } as unknown as Jeu;
+    expect(refusDeChangerDeCompagnie(enCombat, 'c1', bande)).toBe('La composition du groupe ne change pas en combat.');
+    expect(effectifDeLaCompagnie(etat(), candidats).map((h) => h.id)).toEqual(['c1']);
   });
 });

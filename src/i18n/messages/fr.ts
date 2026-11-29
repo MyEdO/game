@@ -4166,6 +4166,8 @@ export const fr = {
   'pf.horsDeLaReserve': 'Ce héros n’est pas dans la réserve de la compagnie du groupe.',
   'pf.sansCompagnie': 'Le groupe n’a pas de compagnie où mettre un héros en réserve.',
   'pf.horsDuGroupe': 'Ce héros n’est pas engagé au groupe.',
+  'pf.horsDUneReserve': 'Ce héros n’est dans aucune réserve : mettez-le d’abord en réserve.',
+  'pf.dejaDeLaCompagnie': 'Ce héros est déjà dans cette compagnie.',
   'pf.partyDuplicate': '{name} fait déjà partie du groupe.',
   'pf.seatSlotsSpent': 'Tous vos emplacements du groupe sont remplis.',
   'pf.heroOfAnotherSeat': 'Ce héros revient à un autre joueur.',
