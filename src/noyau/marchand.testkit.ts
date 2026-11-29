@@ -1,6 +1,7 @@
 /**
  * Achat d'UNE unité chez le marchand ouvert par le chemin du produit : le panier (`fenetreChoisir('marchand', 'ajouterAuPanier', …)` → `fenetreChoisir('marchand', 'payer', true)`),
- * puis la répartition chez le premier héros (`fenetreValider('marchand')`), sur le propriétaire de l'état `get`.
+ * puis la répartition chez le premier héros (`fenetreValider('marchand')`), sur le propriétaire de l'état `get` ; le Troc
+ * composé ; et les échoppes de test : l'armurier du relais, le colporteur à rayon (#5219).
  */
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
@@ -9,11 +10,14 @@ import { exemplaireCede, type DemandeDeTroc } from './merchantFlow';
 import { garanti } from '../lib/garanti';
 import type { Combatant } from '../engine/types';
 import { withBourseMoney } from '../engine/bourse';
+import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fromBrass } from '../engine/money';
 import { ouvrirLeBanc } from './banc.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { emptyScene } from './monde/scene';
+import { emptyScene, type Scene } from './monde/scene';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import type { FabriqueDId } from '../engine/fabriqueDId';
 
 export function acheterAuPanier(get: Get, id: string): void {
   const s = get();
@@ -55,4 +59,29 @@ export function armurierDuRelais(hero: Combatant, narratif = emptyNarratif()) {
     get().jouerAction('artisan', 'commercer');
   };
   return { get, set, ouvrir };
+}
+
+/** Le rayon du colporteur (#5219) : ce qu'il vend à la place du catalogue de l'armurier, au double du prix listé. */
+export const RAYON_DU_COLPORTEUR = ['lanterne', 'corde'];
+export const MAJORATION_DU_COLPORTEUR = 2;
+
+/** La place d'un village : le départ du groupe, et à côté le colporteur `colporteur` (archétype armurier, son rayon, sa
+ *  majoration). */
+export function sceneDuColporteur(): Scene {
+  const scene = emptyScene('place-du-village', 5, 5);
+  scene.entities.push(
+    { id: 'depart', kind: 'heroStart', pos: { x: 1, y: 1 } },
+    {
+      id: 'colporteur', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 },
+      merchant: { archetype: { id: 'armurier' }, settlement: 'village', rayon: RAYON_DU_COLPORTEUR, buyMarkup: MAJORATION_DU_COLPORTEUR },
+    },
+  );
+  return scene;
+}
+
+/** Le groupe du colporteur : `a` (250 sous de cuivre, une dague à vendre), `b` (600 sous), `c` (10 sous). */
+export function groupeDuColporteur(idNeuf: FabriqueDId): Combatant[] {
+  const heros = (id: string, sous: number, items = [] as NonNullable<Combatant['items']>) =>
+    withBourseMoney(combattantDeTest({ id, label: id.toUpperCase(), kind: 'heros', items }), fromBrass(sous), idNeuf);
+  return [heros('a', 250, [garanti(itemFromTrappingById('dague', idNeuf), 'dague', 'dague à vendre')]), heros('b', 600), heros('c', 10)];
 }

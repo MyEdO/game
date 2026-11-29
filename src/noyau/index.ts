@@ -438,6 +438,8 @@ export { VERBE_DE_VALIDATION } from './validationDeFenetre';
 export { carteEnVue, trajetsDepuis, type CarteEnVue, type LieuDuPlan, type PlanDeLaCarte, type TrajetEnVue } from './carteEnVue';
 export { lieuEnVue } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
+export { prixDAchat } from './merchantFlow';
+export { totalDesBourses } from './bourseFlow';
 export { marcheEnVue, type MarcheEnVue } from './marcheEnVue';
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
 export { CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet } from './voyageCadence';

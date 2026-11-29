@@ -46,6 +46,7 @@ import { t, t as msg } from '../i18n';
 import { priceToMoney, add as moneyAdd, canAfford, fromBrass, toBrass, formatMoney, statusBudgetBrass, type Money } from '../engine/money';
 import { payWithAllocation, payFromGroup, soloPayer, creditBourse, totalDesBourses, refusDeBourse, refusDeGesteSurLeGroupe } from './bourseFlow';
 import { actorStatus } from '../engine/social';
+import { bourseOf } from '../engine/bourse';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import {
   findTrappingById,
@@ -104,6 +105,8 @@ export interface MerchantState {
    *  de lieu qui ouvre la visite (`lieux-services.json`, ex. `forge` pour le forgeron, #369) ; absente
    *  pour un marchand de scène sans décor seedé. Rendue dans le slot `backdrop` du `ScreenShell`. */
   backdrop?: string;
+  /** Le héros dont la bourse paie le panier (`marchand.payeur`) ; absent : la cotisation du groupe (`payFromGroup`). */
+  payeur?: IdDeHeros;
   /** Stock & panier keyés par `trappingId` (`TrappingData.id`) — le libellé est résolu à l'affichage. */
   stock: LigneDeStock[];
   bargainBuy?: BargainOutcome | null;
@@ -157,12 +160,20 @@ interface StockPersiste {
 
 export type MerchantStocks = Record<string, StockPersiste>;
 
-/** Prix listé d'un objet en sous de cuivre (catalogue × qualité d'artisanat) — la référence du seuil
- *  « Tenir les comptes » ET du Troc (avant majoration/Marchandage). null (0) si prix non chiffré. */
-function listedBrassOf(t: { price: Partial<Money> | 'ND' | null; qualities?: QualityRef[] }): number {
-  const b = toBrass(priceToMoney(t.price)) * craftPriceFactor({ qualities: t.qualities ?? [] });
-  return Number.isFinite(b) ? Math.round(b) : 0;
+/** Prix de la fiche `t` (son prix × sa qualité d'artisanat, `craftPriceFactor`) × le facteur `facteur`, arrondi au sou
+ *  une seule fois ; `null` : prix non chiffré (« ND », LDB 62 l.28). SEULE formule du prix d'un objet du commerce. PUR. */
+function prixDeLaFiche(t: { price: Partial<Money> | 'ND' | null; qualities?: QualityRef[] }, facteur = 1): Money | null {
+  if (!t.price || typeof t.price !== 'object') return null;
+  const brass = toBrass(priceToMoney(t.price)) * craftPriceFactor({ qualities: t.qualities ?? [] }) * facteur;
+  return Number.isFinite(brass) ? fromBrass(Math.round(brass)) : null;
 }
+
+/** Prix listé d'un objet en sous de cuivre (`prixDeLaFiche` au facteur 1) — la référence du seuil « Tenir les comptes »
+ *  ET du Troc (avant majoration/Marchandage). 0 si prix non chiffré. */
+const listedBrassOf = (t: Parameters<typeof prixDeLaFiche>[0]): number => {
+  const prix = prixDeLaFiche(t);
+  return prix ? toBrass(prix) : 0;
+};
 
 /** Ligne de catalogue GÉNÉRALISÉE (#619 Lot A) — trapping OU UNITÉ vendue par archétype (`unitKinds`,
  *  véhicule `vehicles.json` / créature-monture `creatures.json`, facette `purchase`).
@@ -242,13 +253,19 @@ function entiteDuMarchand(s: Jeu, m: MerchantState): SceneEntity | undefined {
   return s.scene?.entities.find((e) => e.id === m.entityId);
 }
 
-/** Ce que juge un verdict d'achat : l'entité du marchand, le groupe, sa bourse et le refus de dépense du
- *  siège (`refusDeGesteSurLeGroupe`). Le geste le dresse sur l'état (`contexteDAchat`), l'écran sur ses props. */
-export interface ContexteDAchat { ent: SceneEntity | undefined; party: Combatant[]; bourse: Money; refusHote: string | null }
+/** Ce que juge un verdict d'achat : l'entité du marchand, le groupe, le héros payeur (`null` : la cotisation), la bourse
+ *  qui paie (celle du payeur, sinon le total du groupe) et le refus de dépense du siège (`refusDeGesteSurLeGroupe`). Le
+ *  geste le dresse sur l'état (`contexteDAchat`), l'écran sur ses props. */
+export interface ContexteDAchat { ent: SceneEntity | undefined; party: Combatant[]; payeur: Combatant | null; bourse: Money; refusHote: string | null }
 
 export function contexteDAchat(s: Jeu, m: MerchantState): ContexteDAchat {
-  return { ent: entiteDuMarchand(s, m), party: s.party, bourse: totalDesBourses(s.party), refusHote: refusDeGesteSurLeGroupe(s) };
+  const payeur = m.payeur === undefined ? null : garanti(s.party.find((h) => h.id === m.payeur), m.payeur, 'payeur du panier');
+  return { ent: entiteDuMarchand(s, m), party: s.party, payeur, bourse: payeur ? bourseOf(payeur) : totalDesBourses(s.party), refusHote: refusDeGesteSurLeGroupe(s) };
 }
+
+/** Refus du héros `hero` de payer seul le total `total` du panier : la raison affichée, ou `null`. Verdict UNIQUE du
+ *  payeur, lu par le devis (`devisDuPanier`) et par les valeurs du choix `marchand.payeur`. */
+export const refusDuPayeur = (hero: Combatant, total: Money): string | null => refusDeBourse(hero, total, 'mf.bourseDuPayeurInsuffisante');
 
 /** Remise MAXIMALE qu'un Marchandage d'achat peut obtenir au meilleur négociateur du groupe, en % :
  *  Succès Stupéfiant et Négociateur compris (LDB 59 l.43 ; LDB 10 l.818 ; `bargainPct`). 0 sans
@@ -258,16 +275,22 @@ export function remiseMaximaleDeMarchandage(party: Combatant[]): number {
   return best ? bargainPct(true, SL_ASTOUNDING, hasBargainBonus(best.actor)) : 0;
 }
 
-/** Prix d'achat UNITAIRE d'une ligne de stock (LDB 59 l.9-11 ; LDB 59 l.43). SOURCE UNIQUE lue par
- *  `payerLesAchats`, `refusDAjout` et l'écran du marchand. `null` : ligne hors catalogue ou prix « ND »
- *  (LDB 62 l.28). */
+/** Prix d'achat UNITAIRE de l'article `id` du catalogue (`catalogEntryOf`) au facteur `facteur` (la majoration d'achat
+ *  `buyMarkup`, Marchandage compris pour `prixDeLigne`) : `prixDeLaFiche`. `null` : article hors catalogue ou prix « ND ».
+ *  PUR. */
+export function prixDAchat(id: string, facteur = 1): Money | null {
+  const entry = catalogEntryOf(id);
+  return entry ? prixDeLaFiche(entry, facteur) : null;
+}
+
+/** Prix d'achat UNITAIRE d'une ligne de stock : `prixDAchat` à la majoration du marchand et au facteur du Marchandage
+ *  d'achat (LDB 59 l.43), gratuit sous « Tenir les comptes » (LDB 59 l.9-11). SOURCE UNIQUE lue par `payerLesAchats`,
+ *  `refusDAjout` et l'écran du marchand. */
 export function prixDeLigne(m: MerchantState, id: string, ent: SceneEntity | undefined, party: Combatant[]): Money | null {
   const entry = catalogEntryOf(id);
   if (!entry?.price) return null;
   if (comptesFree(ent, party, listedBrassOf(entry))) return fromBrass(0);
-  const haggle = m.bargainBuy ? bargainBuyFactor(m.bargainBuy) : 1;
-  const brass = toBrass(priceToMoney(entry.price)) * craftPriceFactor({ qualities: entry.qualities ?? [] }) * (m.buyMarkup ?? 1) * haggle;
-  return Number.isFinite(brass) ? fromBrass(Math.round(brass)) : null;
+  return prixDAchat(id, (m.buyMarkup ?? 1) * (m.bargainBuy ? bargainBuyFactor(m.bargainBuy) : 1));
 }
 
 /** Une ligne du panier d'achat chiffrée par `prixDeLigne`. */
@@ -275,15 +298,16 @@ export interface LigneDuPanier { id: string; qty: number; unitaire: Money | null
 /** `refus` : la raison affichée, ou `null`. */
 export interface DevisDuPanier { lignes: LigneDuPanier[]; total: Money; refus: string | null }
 
-/** Devis du panier d'achat contre la bourse `bourse` du groupe — SOURCE UNIQUE du total payé par
+/** Devis du panier d'achat contre la bourse qui paie (`ContexteDAchat`) — SOURCE UNIQUE du total payé par
  *  `payerLesAchats` et affiché par l'écran. */
-export function devisDuPanier(m: MerchantState, { ent, party, bourse, refusHote }: ContexteDAchat): DevisDuPanier {
+export function devisDuPanier(m: MerchantState, { ent, party, payeur, bourse, refusHote }: ContexteDAchat): DevisDuPanier {
   const lignes = (m.cart ?? []).map((c): LigneDuPanier => {
     const unitaire = prixDeLigne(m, c.id, ent, party);
     return { id: c.id, qty: c.qty, unitaire, sousTotal: unitaire ? fromBrass(toBrass(unitaire) * c.qty) : null };
   });
   const total = fromBrass(lignes.reduce((s, l) => s + (l.sousTotal ? toBrass(l.sousTotal) : 0), 0));
-  return { lignes, total, refus: refusHote ?? (!lignes.length ? t('mf.panierVide') : !canAfford(bourse, total) ? t('mf.bourseInsuffisantePourLePanier') : null) };
+  const refusDeLaBourse = payeur ? refusDuPayeur(payeur, total) : canAfford(bourse, total) ? null : t('mf.bourseInsuffisantePourLePanier');
+  return { lignes, total, refus: refusHote ?? (!lignes.length ? t('mf.panierVide') : refusDeLaBourse) };
 }
 
 const MERCHANT_GUILD_CHOICE = 'marchand-contact-choix';
@@ -441,8 +465,13 @@ function computeFreshStockLines(
 ): { stock: LigneDeStock[]; tested: StockLine[]; echecs: EchecDeDisponibilite[] } {
   const guild = !!marketRule(ent, 'guild');
   const marketMode = marketRule(ent, 'marketMode') as string;
+  // Le rayon de l'entité (#5219) remplace le catalogue de l'archétype, unités comprises, et tout y est garanti.
+  const rayon = ent?.merchant?.rayon;
+  const vendu = rayon
+    ? (t: TrappingData) => rayon.includes(t.id)
+    : (t: TrappingData) => (!arch.category.categories || arch.category.categories.includes(t.categorie)) && (!arch.category.subTypes || (t.subType !== null && arch.category.subTypes.some((id) => id === t.subType?.id)));
   const cat: CatalogItem[] = trappingsEnVente()
-    .filter((t) => (!arch.category.categories || arch.category.categories.includes(t.categorie)) && (!arch.category.subTypes || (t.subType !== null && arch.category.subTypes.some((id) => id === t.subType?.id))))
+    .filter(vendu)
     .map((t) => {
       const base: CatalogItem['availability'] = isTradable(t.availability) ? t.availability : null;
       const av = guild && base ? shiftAvailability(base, { qualities: t.qualities }, { guild: true }) : base;
@@ -451,7 +480,7 @@ function computeFreshStockLines(
   // Unités vendues (#619 Lot A) — DÉRIVÉES des catégories `arch.unitKinds` (`unitIdsOfKind`, jamais une
   // liste d'ids en dur), MÊME catalogue/tirage que les trappings (aucune 2e sommation de stock) ; la
   // Guilde (crafting) ne les concerne pas.
-  const unitCat: CatalogItem[] = (arch.unitKinds ?? []).flatMap((kind) => unitIdsOfKind(kind)).flatMap((id) => {
+  const unitCat: CatalogItem[] = (rayon ? [] : arch.unitKinds ?? []).flatMap((kind) => unitIdsOfKind(kind)).flatMap((id) => {
     const entry = catalogEntryOf(id);
     if (!entry?.unit) return [];
     return [{ id, label: entry.label, availability: entry.availability }];
@@ -463,9 +492,10 @@ function computeFreshStockLines(
   const seed = [...`${entityId}:${period}:${gossipDay ? 'g' : ''}`].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7) >>> 0;
   const dispoBonus = partyAvailabilityBonus(get().party, gossipDay);
   const rng = makeRNG(seed);
+  const curated = rayon ?? arch.curated;
   const { stock, echecs } = marketMode === 'sans-disponibilite' || marketMode === 'simplifie'
-    ? { stock: fullStock(fullCat, settlement, rng, arch.curated), echecs: [] }
-    : rollStock(fullCat, settlement, rng, arch.curated, dispoBonus);
+    ? { stock: fullStock(fullCat, settlement, rng, curated), echecs: [] }
+    : rollStock(fullCat, settlement, rng, curated, dispoBonus);
   return { stock: stock.map(({ id, qty }) => ({ id, qty })), tested: stock.filter((l) => l.test), echecs };
 }
 
@@ -680,7 +710,10 @@ function payerLesAchats(get: Get, set: Set): void {
   const cart = m.cart ?? [];
   const devis = devisDuPanier(m, contexteDAchat(get(), m));
   const total = devis.total;
-  if (devis.refus || !payFromGroup(get, set, total, { purpose: 'panier marchand' })) { refuserGeste(get, set, devis.refus ?? t('mf.bourseInsuffisantePourLePanier')); return; }
+  const paye = !devis.refus && (m.payeur === undefined
+    ? payFromGroup(get, set, total, { purpose: 'panier marchand' })
+    : payWithAllocation(get, set, { debits: soloPayer(m.payeur, total), recipient: m.payeur, purpose: 'panier marchand' }));
+  if (!paye) { refuserGeste(get, set, devis.refus ?? t('mf.bourseInsuffisantePourLePanier')); return; }
   // Crée les objets achetés (par UNITÉ) en attente de répartition + déplète le stock. Une ligne
   // UNITÉ (véhicule/créature-monture, #760) rejoint elle aussi `pendingDistribution` — le joueur
   // choisit le héros PROPRIÉTAIRE via le même écran de répartition que les objets de sac ;
@@ -1272,6 +1305,7 @@ export function choixDuMarchand(get: Get, set: Set) {
       baisserLePrix: (uid) => baisses(uid, 1),
       releverLePrix: (uid) => baisses(uid, -1),
       repartition: (uid, heroId) => ecrire((m) => ({ pendingDistribution: (m.pendingDistribution ?? []).map((d) => (d.uid === uid ? { ...d, heroId } : d)) })),
+      payeur: (heroId) => ecrire(() => ({ payeur: heroId ?? undefined })),
       payer: () => payerLesAchats(get, set),
       vendre: () => vendreLeLot(get, set),
       refuser: (mode) => refuserLeMarche(get, set, mode),

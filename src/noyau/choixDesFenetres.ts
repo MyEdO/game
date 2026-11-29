@@ -89,6 +89,8 @@ export interface ChoixDesFenetres {
     releverLePrix: IdDObjet;
     /** L'achat payé que prend le héros de la rangée. */
     repartition: IdDeLigneDeRepartition;
+    /** Le héros dont la bourse paie le panier ; `null` : la cotisation du groupe. */
+    payeur: IdDeHeros | null;
     /** Le panier d'achat se paie. */
     payer: true;
     /** Le panier de vente se vend (LDB 59 l.52). */
@@ -248,13 +250,13 @@ export const CHOIX_DES_FENETRES = {
   dialogue: { reponse: clot },
   designationHeros: { heros: clot },
   activitesEnMer: { activite: duHeros, investir: duHeros, cacher: duHeros },
-  // Le panier, la vente et le troc se composent au siège du propriétaire de l'échoppe (l'hôte), et dans l'état d'un
-  // invité (#3059) ; ce qui touche la bourse, le stock ou les possessions est à l'hôte.
+  // Le panier, son payeur, la vente et le troc se composent au siège du propriétaire de l'échoppe (l'hôte), et dans
+  // l'état d'un invité (#3059) ; ce qui touche la bourse, le stock ou les possessions est à l'hôte.
   marchand: {
     ajouterAuPanier: reprenable, oterDuPanier: reprenable, retirerDuPanier: reprenable, viderLePanier: reprenable,
     ajouterALaVente: reprenable, retirerDeLaVente: reprenable, viderLaVente: reprenable,
     baisserLePrix: reprenable, releverLePrix: reprenable, repartition: duHerosParLHote,
-    payer: figeParLHote, vendre: figeParLHote, refuser: figeParLHote, marchander: figeParLHote, chercher: figeParLHote, reparer: figeParLHote,
+    payeur: reprenable, payer: figeParLHote, vendre: figeParLHote, refuser: figeParLHote, marchander: figeParLHote, chercher: figeParLHote, reparer: figeParLHote,
     trocCeder: reprenable, trocRecevoir: reprenable, trocQuantite: reprenable, troquer: figeParLHote,
   },
   butin: { ligne: duHerosParLHote },
