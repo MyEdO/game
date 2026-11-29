@@ -5,9 +5,11 @@
  */
 import type { EspeceDApparence } from '../engine/authoringAppearance';
 import type { PlayerText } from '../i18n/playerText';
-import type { ConsumableDuration, PeriodeDeDose } from '../engine/consumables';
+import { dataLabel } from './schemas/dataLabel';
+import type { TrappingData } from './schemas/trappings.types';
+import type { CreatureData } from './schemas/creatures.types';
 import { listeEt, t, type MsgKey } from '../i18n';
-import type { Sexe, SourceRef, SecondaryRef, RaceKey, MatiereDArmure } from './schemas/grammaire/valeurs';
+import type { Sexe, SourceRef, RaceKey, MatiereDArmure, SpecsSource } from './schemas/grammaire/valeurs';
 import {
   dansLaSousListe,
   espaceDe,
@@ -48,7 +50,6 @@ import {
   type NatureDeMention,
   type harvestRaritySchema,
   type harvestDangerSchema,
-  type specsSourceSchema,
   type CountSpec,
 } from './schemas/grammaire/valeurs';
 import { LIBELLE_AU_LABEL, resoutEnEntree, SOURCES_DE_SPECS, type SourceDeSpecs } from './schemas/grammaire/sourcesDeSpecs';
@@ -58,7 +59,6 @@ import { libelleDeValeur } from './schemas/grammaire/meta';
 import type { z } from 'zod';
 import type { traitCapabilitiesSchema } from './schemas/defs/traits';
 import type { authoredStakeSchema } from './schemas/grammaire/mecanique';
-import type { TriggeredEffect } from '../engine/flowCore';
 import { slugId } from './schemas/slug';
 import { parLibelle } from '../lib/ordre.mjs';
 import { estObjet } from '../lib/objet.mjs';
@@ -168,7 +168,6 @@ import type * as tablesDeCorruption from './schemas/defs/mutationTables';
 import type * as activitiesDef from './schemas/defs/activities';
 import { datasetDe, type DatasetDe, type EntreeDe } from './schemas/datasets';
 import type * as pregensDef from './schemas/defs/pregens';
-import type * as trappingsDef from './schemas/defs/trappings';
 import type { MerchantArchetypeDef } from './schemas/merchants.types';
 import type * as crewTestTypesDef from './schemas/defs/crew-test-types';
 import type * as signesAstrologiques from './schemas/defs/stars';
@@ -245,7 +244,7 @@ import gabaritsJson from './gabarits.json';
 import planDeBestiaireJson from './planDeBestiaire.json';
 import type * as gabaritsDef from './schemas/defs/gabarits';
 import gardeRobeJson from './garde-robe.json';
-import { type EmplacementId, type HabilleDEnsemble, type PieceId } from './schemas/defs/garde-robe';
+import { type HabilleDEnsemble, type PieceId } from './schemas/defs/garde-robe';
 import type * as gardeRobeDef from './schemas/defs/garde-robe';
 import presetsDePersonnageJson from './presets-de-personnage.json';
 import type * as presetsDePersonnageDef from './schemas/defs/presets-de-personnage';
@@ -286,9 +285,9 @@ import shipConstructionJson from './ship-construction.json';
 import riverNavigationJson from './river-navigation.json';
 import seaCargoJson from './sea-cargo.json';
 import landCargoJson from './land-cargo.json';
-import { CharKey, type HitLocation, Weapon, VehicleData, StructureData, Availability, type PerteSansEquipe } from '../engine/types';
+import { CharKey, type HitLocation, VehicleData, StructureData } from '../engine/types';
 import { formatDice } from '../engine/dice';
-import { formuleDeMonnaie, type Money } from '../engine/money';
+import { formuleDeMonnaie } from '../engine/money';
 // runtime : registre feuille (data/sizes.json + engine/qualities/ids), sans cycle vers data/index
 import {
   sizeFromProfile,
@@ -648,25 +647,7 @@ export function specEntryId(e: SpecEntry): string {
 export function specEntryLabel(e: SpecEntry): PlayerText {
   return dataLabel(libelleDeLElement(e, LIBELLE_AU_LABEL.champs), e.id);
 }
-/** Registre partagé qui DÉRIVE le pool d'ids d'une `specs[]` (résolu en libellé par `specLabel`, énuméré
- *  par `wildcardSpecs`) — chaque valeur pointe UNE entrée du catalogue `SPEC_SOURCES` (SSOT, fin des
- *  `specs[]` maintenues à la main qui dérivaient) : `weaponGroupsMelee`/`weaponGroupsRanged` (Corps à
- *  corps / Projectiles — ids de `weaponGroups.json` filtrés par `combat`), `winds` (Focalisation —
- *  Domaines à `wind` de `domains.json`, AFFICHE le Vent), `arcaneDomains` (Magie des Arcanes — Domaines
- *  `arcane` de `domains.json`, AFFICHE le Lore), `cultBlessings`/`cultMiracles`/`cultChaos` (Béni /
- *  Invocation / Magie du Chaos — `gods.id` filtrés par `blessings`/`miracles`/`chaosSpells`, AFFICHE le
- *  nom du dieu), `seaShanties` (Chanson de marin — ids de `sea-shanties.json`). Sources d'ARGUMENT de Trait
- *  (Immunité, Peur, Vulnérabilité, Mutation, Souffle…) : `ciblesPsy` (Cible d'un Trait psy ciblé — un Groupe de `groups.json` ; une scène admet en plus `@id`, un
- *  individu, `refusDuTraitPose` de `grammaire/reference.ts`),
- *  `groupesDAppartenance` (Ennemi de Sans Peur — la sous-liste `CIBLE_D_APPARTENANCE` de `groups.json`),
- *  `diseases` (Maladie — `maladies.json`), `sizes` (catégorie de Taille — `engine/size`), `mutations`
- *  (Mutation — `mutations.json`), `breathTypes` (Type de Souffle — `breath-types.json`), `damageTypes`
- *  (Immunité aux Dégâts — `damage-types.json`, lue par la Condition `has … what:'immunity'`), `weaponsMelee`/
- *  `weaponsRanged` (Arme / À distance, LDB 85 l.33/9 — `arg` = une arme PRÉCISE du catalogue `trappings`
- *  filtrée par `type`, `specsOpen` car ces traits acceptent aussi une attaque naturelle/générique hors
- *  catalogue), `exposureLevels` (Degré de Corruption — vocabulaire `ExposureLevel`), `difficulties`
- *  (Difficulté du Venin — vocabulaire `Difficulty`). Absent = specs inline (`SpecEntry[]`). */
-export type SpecsSource = z.output<typeof specsSourceSchema>;
+export type { SpecsSource } from './schemas/grammaire/valeurs';
 export type SkillData = EntreeDe<typeof skillsDef>;
 /** Talent (LDB 10), son id fermé sur l'union générée (`Id<'talent'>`). */
 export type TalentData = EntreeDe<typeof talentsDef>;
@@ -674,239 +655,7 @@ export type TalentData = EntreeDe<typeof talentsDef>;
 export type TalentTest = NonNullable<TalentData['test']>;
 /** UN « matcher » de Test d'un Talent (`TalentTest.matches`). */
 export type TestMatch = TalentTest['matches'][number];
-/** Capacités IRRÉDUCTIBLES d'un objet (drapeaux NON exprimables en GameOp) — canal `capabilities`, MÊME
- *  logique que `TraitCapabilities`/`QualityCapabilities` : règles que le moteur INTERROGE par id, jamais
- *  par le nom FR de l'objet. Lues par `engine/capabilities` (`itemCapability` par-objet, `hasCapability`
- *  agrégat par-personnage cross-source). */
-export interface ItemCapabilities {
-  /** LDB 62 l.58 ; AA 08 l.212 */
-  improvisedWithoutCharge?: boolean;
-  /** Gantelet verrouillé (AA folio 94) : le porteur NE LÂCHE PAS l'arme tenue dans la main gantée la 1re
-   *  fois que les circonstances l'y forceraient (désarmement / Piège-lame) — lu par `applyBladeTrap`
-   *  (GATÉ sur le port). */
-  preventForcedDrop?: boolean;
-  /** Protège des intempéries (Cape/Manteau, LDB 65 l.44) — annule le malus de Test d'Exposition au
-   *  froid (GATÉ sur le port). */
-  weatherProtection?: boolean;
-  /** Abri de campement (Tente, LDB 74 l.39) — annule/atténue l'Exposition d'une nuit dehors (NON gaté). */
-  isShelter?: boolean;
-  /** Ration de voyage (LDB 66 l.20) — consommée par l'entretien de Faim (NON gaté). */
-  isRations?: boolean;
-  /** Grimoire / livre de Sorts (LDB 47 l.21) — un Sort non mémorisé du Domaine peut y être lu (NON gaté). */
-  isGrimoire?: boolean;
-  /** Composant d'incantation (LDB 46 l.107-113), lié à un Sort par `ItemInstance.sortLie` (NON gaté). */
-  isSpellComponent?: boolean;
-  /** Outils de crochetage (LDB 67 l.66 : « nécessaire pour utiliser la Compétence Crochetage sans
-   *  pénalité ») — consommé par `SkillData.tool` (crochetage → −10 sans outil, LDB 09 l.168). NON gaté
-   *  sur le port : les posséder suffit (on les sort pour s'en servir, comme `isRations`). */
-  lockpicks?: boolean;
-  /** Soupe de chou fermenté (MDG 14 l.230) : le Test de contraction du scorbut passe à Facile (+40)
-   *  « si le Personnage mange régulièrement de la soupe » — NON gaté (posséder ses rations suffit). */
-  scurvyGuard?: boolean;
-  /** Peau de phoque (MDG 14 l.277-279) : « +1 DR sur les Tests de Résistance effectués pour supporter
-   *  l'exposition au froid » — GATÉ sur le port (c'est un pardessus). */
-  sealskin?: boolean;
-  /** Pièces détachées de navire (MDG 14 l.281-283) : « consommées quand vous entreprenez l'Activité
-   *  Entretien du navire » — NON gaté (stock de cale). */
-  shipParts?: boolean;
-  /** Arme SOLIDEMENT FIXÉE au porteur (Poing de fer ogre, ADE II 02 l.741-745 : « il ne pourra pas en
-   *  être désarmé ») — immunité PERMANENTE et INCONDITIONNELLE au retrait (`case 'disarm'`, `engine/ops.ts`),
-   *  distincte du Gantelet verrouillé (`preventForcedDrop`, AA folio 94 : protection À USAGE UNIQUE par
-   *  période avec pénalité de -20). Lue par-objet (`itemCapability`), pas gatée sur le port : l'arme est
-   *  fixée à la main qui la tient. */
-  disarmImmune?: boolean;
-  /** Objet lancé détruit, qui ne tombe pas au sol (`appliquerLaTouche`, `noyau/combatFlow.ts`). #4330 */
-  detruitAuLancer?: boolean;
-  /** Armure de monture, portée par la bête et jamais équipée par une dotation (`harnacher`, `noyau/mount.ts`). AA 09 l.184 ; ADE I 07 l.66 ; #4135 */
-  armureDeMonture?: boolean;
-  /** Arme à corde séparable (Lance-harpon, ADE II 02 l.724 : « Si la corde est séparée de la flèche, la
-   *  portée passe à 60 et l'arme ne possède plus l'Atout Immobilisante ») — active le mode de tir
-   *  `WeaponContext.harpoonRopeCut` (`effectiveWeapon`, `noyau/combatFlow.ts` `weaponContextOf`), choisi
-   *  par le joueur avant le jet (`PendingAttack.harpoonRopeCut`). Lue par-objet (`itemCapability`). */
-  ropeMode?: boolean;
-  /** Contenant d'eau (Outre à eau, LDB 64 l.18 / Seau, LDB 67 l.59) : consommé par l'action de combat « Asperger
-   *  d'eau » (MDG 16 l.19, #497) qui pose `Combatant.wateredThisRound` sur une Créature marine
-   *  adjacente hors de l'eau — NON gaté sur le port (on le sort du sac, comme `isRations`). */
-  waterContainer?: boolean;
-}
-export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'variants' | 'qualitesAuChoix' | 'groups' | 'gatedByRule' | 'remplace'> {
-  /** id STABLE (slug du libellé) — cible des `TrappingRef`, robuste au renommage. */
-  id: string;
-  label: string;
-  /** Latéralité TYPÉE (LDB 62) : `2` = arme à deux mains, absent = une main. SOURCE DE VÉRITÉ unique
-   *  et multilangue-safe — jamais un marqueur d'affichage re-parsé dans le libellé. */
-  hands?: 1 | 2;
-  /** Taille TYPÉE du paquet de munitions (« 12 flèches », LDB 290) — jamais lue dans le libellé. */
-  packSize?: number;
-  /** CATÉGORIE de catalogue — vocabulaire FERMÉ `TrappingTypeId`, miroir de l'enum du def.
-   *  ≠ `Weapon.type` (moteur) et ≠ `ItemInstance.kind` : le pont est `kindOf()` (traduction). */
-  categorie: TrappingTypeId;
-  /** Groupe d'objet (`WeaponGroupData`) : Groupe d'arme (Base/Escrime…), famille de munition
-   *  (Arc/Poudre noire…), type d'armure (Plate/Mailles…) ou catégorie d'inventaire. */
-  subType: { id: string } | null;
-  /** Groupe de Projectiles qui OPÈRE une arme de siège (`WeaponGroupData` : arbalete/catapulte/ingenierie/
-   *  poudre-noire, AA 10 l.178-193) quand `subType` = catégorie de catalogue (« armes-de-siege »). Pilote
-   *  la Spé de tir (`acceptableSpecs`) et le décompte d'équipage (Projectiles appropriée, AA 10 l.230). */
-  weaponGroup?: { id: string };
-  /** Rendu visuel et sonore de l'arme (`rendus.json`), à la place de celui de son Groupe : un engin de siège, dont le
-   *  Groupe dit qui le sert, pas ce qu'il tire (#3771). */
-  rendu?: { id: string };
-  /** Cf. `Weapon.perteSansEquipe`. AA 10 l.148 ; ZI 13 l.193 */
-  perteSansEquipe?: PerteSansEquipe;
-  /** Cf. `Weapon.bouclierDEquipe`. ZI 13 l.193 */
-  bouclierDEquipe?: { id: string };
-  /** Pièce à TIR INDIRECT (mortier/catapulte — « arc élevé », AA 10 l.169/171) : peut viser une CASE au sol.
-   *  Propagé Trapping → ItemInstance → Weapon (`indirect`) ; lu par `availableAttacks`. Canon/baliste = direct. */
-  indirect?: boolean;
-  /** LDB 62 l.278 — approximation MAISON (le RAW ne liste pas les armes à lame), éditable. Propagé
-   *  Trapping → ItemInstance → Weapon (`bladed`). */
-  bladed?: boolean;
-  /** LDB 47 — approximation MAISON (matière du projectile, non tabulée par le RAW), éditable. Propagé
-   *  Trapping → ItemInstance → Weapon (`organicProjectile`). */
-  organicProjectile?: boolean;
-  /** Effets DÉCLENCHÉS « à la touche » portés en DONNÉE (`TriggeredEffect[]`, MÊME vocabulaire que les
-   *  enchantements d'arme et les traits) : Canon à flammes nain — « 2 + DR États En flammes à chaque cible
-   *  affectée » (ADE II 8 l.243). Propagé Trapping → ItemInstance → Weapon (`onHitEffects`), dispatché
-   *  par `fireTriggers('onHit')` sur la cible primaire ET les cibles de la zone d'Explosion. */
-  onHitEffects?: TriggeredEffect[];
-  /** Effets DÉCLENCHÉS de l'objet PORTÉ ou TENU (`isHeld`), résolus par `effectSourcesOf`, jamais
-   *  copiés sur l'instance. #4202 */
-  effects?: TriggeredEffect[];
-  /** Passifs de l'ARME elle-même (vocabulaire de `weaponPassiveOps`), ≠ `passive` du PORTEUR. Propagé
-   *  Trapping → ItemInstance → Weapon (`passifDArme`). ZI 13 l.199 */
-  passifDArme?: import('../engine/ops').OpPassive[];
-  /** PORTÉE MINIMALE de tir (bande) : la cible plus proche que cette bande REFUSE le tir (≠ malus). Machines
-   *  de siège à distance = `'courte'` (pas de Bout Portant, ADE II 8 l.253) ; trébuchet/mortier =
-   *  `'moyenne'` (« distance inférieure à leur Portée Courte » interdite, l.251). Propagé jusqu'à `Weapon`,
-   *  lu par `firedAttackBlock` (`belowMinRangeBand`). Absent = pas de minimale. */
-  minRangeBand?: import('../engine/types').RangeBandId;
-  /** Les munitions (`categorie:'ammunition'`) de l'arme, la représentative en tête : les seules qu'elle charge
-   *  (`chargeLArme`). LDB 62 l.131 ; AA 08 l.517 ; AA 10 l.150 ; MDG 12 l.410-424 */
-  munitions?: string[];
-  /** #2967 */
-  shape?: { id: string };
-  /** LDB 62 l.28 */
-  unarmed?: true;
-  /** LDB 62 l.31 ; LDB 62 l.135 */
-  improvised?: true;
-  /** LDB 62 l.33-35 ; AA 08 l.156 ; ZI 13 l.911 ; AA 08 l.290 ; ADE II 02 l.660 */
-  shield?: true;
-  /** Formes choisibles (racines de `apparences.json`) d'une arme ABSTRAITE (« Arme simple » → épée/hache/
-   *  masse/marteau de guerre/demi-lance). Le picker pose le choix sur `ItemInstance.apparence` ;
-   *  défaut = `shape` du trapping. Absent pour une arme à forme unique. */
-  formChoices?: string[];
-  /** Emplacement de la garde-robe où l'objet porté se range hors des mains (#3116). */
-  rangement?: { id: EmplacementId };
-  /** Arme INHABITUELLE (ACE 12 l.17 « Entraînement avec une arme inhabituelle ») : exige la
-   *  maîtrise (`Combatant.masteredWeapons`) pour être maniée avec la Compétence du Groupe. Flag
-   *  d'AUTEUR (artefacts uniques : « le couteau de lancer de Harald L'Infâme ») — éditable au Codex. */
-  requiresMastery?: boolean;
-  /** Maniements de l'arme dans d'autres Groupes de Corps à corps que `subType`, par id de Groupe
-   *  (`WeaponGroupData.id`) ; ils s'ajoutent à ceux de son Groupe (`GroupeDArme.manieAussi`), et l'emportent
-   *  sur eux à Groupe égal. Choix : `maniementRetenu` (`engine/weaponGroup.ts`). AA 08 l.188 ; AA 08 l.190 ;
-   *  AA 08 l.314 ; AA 08 l.343 */
-  manieAussi?: Record<string, ManiementAlternatif>;
-  /** PROTHÈSE (LDB 73) : ses PALIERS d'entraînement, achetés dans l'ordre déclaré. `cost` = PX ;
-   *  `label` = libellé JOUEUR du palier (éditable — aucun texte de palier en dur à l'écran) ;
-   *  `reduces` = points de pénalité rachetés par ce palier (`ItemInstance.prosthesisReduced`, cumulés) ;
-   *  `grants` = aspect ENTIÈREMENT levé (`movement` → `prosthesisMoveTrained`, `all` → `prosthesisTrained`).
-   *  Les deux formes du RAW : Fausse jambe = 2 paliers à `grants` (100 PX Mouvement puis 200 PX Esquive,
-   *  l.23) ; Crochet = rachat GRADUÉ (l.19 « 100 PX pour chaque tranche de 5, soustraite de la pénalité,
-   *  retirant la pénalité entière pour 400 PX ») = 4 paliers `reduces:5`, le dernier portant `grants:'all'`.
-   *  Lu par `nextProsthesisTier` (engine/trauma) — l'écran et le flux d'achat ne nomment aucune prothèse. */
-  prosthesisTraining?: { px: number; label: string; reduces?: number; grants?: 'movement' | 'all' }[];
-  /** Encombrement (Points d'Encombrement). Honnête : la donnée porte aussi des STRINGS pour des cas
-   *  NON-ENCOMBRANTS / non chiffrés — `'ND'` (ateliers : on ne les transporte pas) et `'Variable'`
-   *  (arme improvisée). Ces strings sont traitées comme 0 au calcul (`itemFromTrappingById`). */
-  enc?: number | 'ND' | 'Variable' | null;
-  /** Taille PRÉVUE pour l'objet (ADE II 2 l.753-757) — présente sur la version « taille ogre » d'une
-   *  possession ordinaire (`enc` reste la valeur CLASSIQUE, doublée au runtime, `totalEncumbrance`). Absente
-   *  sur le catalogue NATIVEMENT ogre (massue ogre, pansière ogre… l.604 : Enc déjà entré à sa valeur pleine,
-   *  pas de doublement). Propagée à `ItemInstance.sizeFor` / `Weapon.sizeFor`. */
-  sizeFor?: import('../engine/size').SizeCategory;
-  /** Seul Groupe de peuple (`groups.json`) à qui une arme au choix de carrière l'offre (`offerteAuPorteur`).
-   *  Arbitrage #4110 (2026-11-16) */
-  reserveeA?: { id: string };
-  availability: Availability | 'ND' | null;
-  /** Allonge de MÊLÉE — vocabulaire FERMÉ `ReachValue` (les sept longueurs de LDB 62 l.156-164, plus
-   *  « Variable » l.31) ou null, VALIDÉ au chargement par le schéma zod (`schemas/defs/trappings.ts`).
-   *  NE conflate PLUS aucune Portée de tir : ni nombre, ni formule « BFx3 » (→ `range:{bf}`), ni
-   *  modificateur de munition « Moitié de l'arme »/« +50 »/« Comme l'arme » (→ `ammoRangeMod`). */
-  reach?: import('../engine/types').ReachValue | null;
-  /** Portée de TIR — SPEC non résolue (`WeaponRangeSpec`) : `number` = mètres FIXES (arc/arbalète/
-   *  pistolet…), `{bf}` = Bonus de Force × bf mètres (armes de JET — javelot/bombe…). Absent/null pour
-   *  la mêlée et les munitions (qui héritent de l'arme). Résolue à l'usage par `effectiveRange`. */
-  range?: import('../engine/types').WeaponRangeSpec | null;
-  /** MUNITION : modificateur STRUCTURÉ de la Portée de l'arme de tir (`AmmoRangeMod` : `{mult}` fraction /
-   *  `{add}` mètres ±). Appliqué en combat (`porteeDeTir`) à l'arme qui tire cette munition. « Comme
-   *  l'arme » = absent/null (Portée de l'arme inchangée). Sorti de `reach` (qui n'est qu'une Allonge mêlée). */
-  ammoRangeMod?: import('../engine/types').AmmoRangeMod | null;
-  loc?: string | null;
-  pa?: number | null;
-  /** Dégâts d'arme STRUCTURÉS (cf. `WeaponDamageSpec`) — remplace la chaîne « +BF+4 » re-parsée au runtime. */
-  damage?: import('../engine/types').WeaponDamageSpec | null;
-  /** Qualités d'arme/armure (`QualityRef` : id + Indice éventuel « Solide 3 » → value), ou majorée d'une munition. */
-  qualities: QualiteDObjetRef[];
-  desc?: string;
-  /** Effet d'un CONSOMMABLE (potion/drogue/bandage — LDB 71/72/67) en **Flow** (noyau `engine/flowCore`) :
-   *  feuilles `do` d'ops (MÊME vocabulaire que sorts/passifs), branches `if` (Fleur de lune par race),
-   *  nœuds `test` pour les Tests « au boire » (Brise-cœur/Belladone/Nécessaire antipoison), résolus
-   *  cadence-aware par le runner state (`runConsumable`). Édité au Codex via `FlowEditor` (comme les
-   *  effets d'un sort). Résolu par `consommableDe` (`engine/consumables.ts`). */
-  consumable?: import('../engine/flowCore').Flow;
-  /** Durée d'HORLOGE des effets durables du consommable (LDB 71/72 « Durée : … ») — résolue AU BOIRE
-   *  (dés tirés une fois), les ops durables du Flow expirent à l'échéance (`purgeClockEffects`). */
-  consumableDuration?: ConsumableDuration;
-  /** Dose : la période où un même buveur n'en prend qu'une (`doseDejaPrise`). LDB 72 l.22-30 */
-  dose?: PeriodeDeDose;
-  /** Contenant (LDB 64) : capacité de rangement (« Contenu », en Enc). Sacs/sacoches/sac à dos. */
-  container?: { capacity: number };
-  /** NI d'énergie magique qu'UN GRAMME de cet objet apporte à un Test d'Incantation/Focalisation en
-   *  malepierre (`VDM 02 l.165` : « 1 gramme de malepierre équivaut à 20 NI »). Éditable — jamais une
-   *  constante de code. Absent = objet non consommable comme réserve de NI. */
-  niPerGram?: number;
-  /** Taux de consommation de la réserve de NI d'un objet `niPerGram` : NI décomptés par point de DR
-   *  bonus accordé (`VDM 02 l.163-165` ne fixe AUCUNE formule de consommation, seulement l'équivalence
-   *  `niPerGram`) — arbitrage documenté par l'entrée elle-même (champ `maison` du schéma), éditable —
-   *  jamais une constante de code. Absent = 1 (défaut). */
-  niConsumedPerDR?: number;
-  /** Arbitrage NON-verbatim documentant un ou plusieurs champs (ex. `niConsumedPerDR`) — même patron
-   *  que `CreatureData.maison`/`NavalTraitData.maison`. */
-  maison?: string;
-  /** Colonne « Prix »/« Coût ». Honnête, comme `enc` : un montant chiffré, la MARQUE `'ND'` que le
-   *  livre imprime (LDB 62 l.28 Mains nues, l.31 Arme improvisée, LDB 68 l.11 Licence de Guilde), ou
-   *  `null` quand le livre n'imprime AUCUNE valeur (Rocher, Filet, sel sacré, carte marine…). `'ND'`
-   *  et `null` valent tous deux zéro sou au calcul (`priceToMoney`) ; seule la MARQUE se rend. */
-  price: Money | 'ND' | null;
-  source: SourceRef;
-  /** Emplacement SECONDAIRE (#563) — même objet réimprimé/à cheval prose⇄ligne-de-stats ailleurs
-   *  (ex. Cimeterre : prose AA 90, ligne de stats AA 91). Accessors `allLocations`/`sourceBooks`
-   *  (`src/data/schemas/sourceRefs.ts`), aucun lecteur n'inline `alsoIn`. */
-  alsoIn?: SecondaryRef[];
-  /** Arme DÉRIVÉE conférée tant que l'objet est ÉQUIPÉ (prothèse-arme, LDB 73 : le Crochet « est
-   *  considéré comme une Dague » en mêlée). Lue par recomputeLoadout : ajouter une prothèse-arme =
-   *  remplir ce champ dans la donnée, jamais un name-match `i.name === 'Crochet'`. */
-  derivedWeapon?: ArmeDerivee;
-  /** Capacités IRRÉDUCTIBLES de l'objet (drapeaux NON exprimables en GameOp) — canal `capabilities`,
-   *  MÊME logique que `TraitCapabilities`/`QualityCapabilities` : règles que le moteur INTERROGE par id
-   *  (`engine/capabilities`), jamais par le nom FR de l'objet. Couvre les 5 marqueurs de catégorie :
-   *  `weatherProtection` (Cape/Manteau), `isShelter` (Tente), `isRations` (Vivres), `isGrimoire`
-   *  (Grimoire), `preventForcedDrop` (Gantelet verrouillé). Édité au Compendium. */
-  capabilities?: ItemCapabilities;
-  /** Modificateurs PASSIFS continus de l'objet (OpPassive[], MÊME vocabulaire que traits/qualités/sorts) —
-   *  appliqués tant que l'objet est PORTÉ ou TENU (collecteur `passiveMods`). Ex. Bésicles → `skillMod`
-   *  +20 Langue/Perception (LDB 67). */
-  passive?: import('../engine/ops').OpPassive[];
-  /** Tarif d'un SERVICE (LDB 66 l.12-14), pas un objet possédable : marqueur de la sous-liste
-   *  `INSTANCIABLE_PAR_ID` (`schemas/grammaire/sousListes.ts`), hors de `trappingsInstanciables` ;
-   *  reste la source de PRIX de son consommateur (référencée par id) et visible au Codex/Compendium. */
-  service?: boolean;
-  /** LDB 68 l.25, l.48 */
-  licenceDeGuilde?: true;
-}
-/** Profil d'arme d'une DONNÉE (`TrappingData.derivedWeapon`) : la `Weapon` du moteur, ses Groupes désignés
- *  par `ref('weaponGroup')`. Le moteur l'arme par `armeDeLaDonnee` (`engine/items.ts`). */
-export type ArmeDerivee = Omit<Weapon, 'subType' | 'weaponGroup'> & { subType?: { id: string }; weaponGroup?: { id: string } };
+export type { ArmeDerivee, ItemCapabilities, ManiementAlternatif, TrappingData, TrappingTypeId } from './schemas/trappings.types';
 /** Groupe d'objet (taxonomie `subType` id-ifiée) : Groupe d'ARME (Base, Escrime, Deux-mains, Armes
  *  d'hast…), famille de MUNITION (Arc, Arbalète, Poudre noire…), type d'ARMURE (Plate, Mailles, Cuir
  *  souple/bouilli) ou catégorie d'INVENTAIRE (Outils, Possessions diverses…). `id` = cible de
@@ -915,16 +664,6 @@ export type ArmeDerivee = Omit<Weapon, 'subType' | 'weaponGroup'> & { subType?: 
 export type WeaponGroupData = EntreeDe<typeof weaponGroupsDef>;
 /** Un Groupe d'ARME. */
 export type GroupeDArme = Extract<WeaponGroupData, { kind: 'weapon' }>;
-/** Maniement d'une arme dans un autre Groupe de Corps à corps que le sien, ouvert au porteur qui en possède
- *  la Spé. `qualites` y remplacent celles de même id de l'arme, `retire` y ôte les qualités nommées (de
- *  l'arme ou de son Groupe) ; `aPied` : seulement quand le porteur n'est pas monté ; `mains` : l'arme y est
- *  tenue à une main. */
-export interface ManiementAlternatif {
-  qualites?: QualityRef[];
-  retire?: string[];
-  aPied?: true;
-  mains?: 1;
-}
 /** Un Groupe d'ARMURE. */
 export type GroupeDArmure = Extract<WeaponGroupData, { kind: 'armour' }>;
 /** Groupe d'APPARTENANCE (WFRP4, Traits psy ciblés — LDB 21) : identité CANONIQUE i18n-safe.
@@ -939,8 +678,7 @@ export const merchantFamilies: MerchantFamilyData[] = datasetDe<typeof merchantF
 export type HarvestRarity = z.infer<typeof harvestRaritySchema>;
 export type HarvestDanger = z.infer<typeof harvestDangerSchema>;
 
-/** Créature du bestiaire (LDB 76), son id fermé sur l'union générée (`Id<'creature'>`). */
-export type CreatureData = EntreeDe<typeof creaturesDef>;
+export type { CreatureData } from './schemas/creatures.types';
 /** État (LDB 16), son id fermé sur l'union générée (`Id<'etat'>`). */
 export type EtatData = EntreeDe<typeof etatsDef>;
 
@@ -1893,9 +1631,7 @@ export function byId<T extends TypeResolu>(type: T, id: string): EntiteDe<T> | u
  * la `SkillInstance` runtime est toujours concrète.
  */
 export type SkillRef = RefASpecialisation & { value: number };
-/** `SkillRef` d'un porteur qui DÉSIGNE (`competenceChiffreeSchema`, `schemas/defs-scenes/communs.ts`) : la scène
- *  et le `CustomStatblock` ne portent aucun emplacement (`choix`). */
-export type SkillRefDesignee = RefDesignee & { value: number };
+export type { SkillRefDesignee } from './schemas/defs-scenes/communs';
 /** Libellé d'affichage d'une `SkillRef` : « Langue (Magick) 63 », « Savoir (Au choix) 65 »,
  *  « Métier (Armurier ou Forgeron) 50 ». */
 export function skillRefLabel(ref: SkillRef): PlayerText {
@@ -1960,9 +1696,6 @@ export function findGroupeDArmureById(id: string | null | undefined): GroupeDArm
 export function weaponGroupLabel(id: string | null | undefined): PlayerText {
   return dataLabel(id ? weaponGroupBrutParId(id)?.label : '', id ?? '');
 }
-/** VOCABULAIRE FERMÉ des catégories de possession (`TrappingData.categorie`), miroir de l'enum du
- *  schéma `src/data/schemas/defs/trappings.ts` — une union, pas un registre de données. */
-export type TrappingTypeId = 'melee' | 'distance' | 'ammunition' | 'armor' | 'trapping';
 const groupeParId = indexParId('groups', groups);
 /** Résout un Groupe d'APPARTENANCE par son `id` STABLE (cible de Trait psy, filtre onlyGroups/exceptGroups). */
 export function findGroupById(id: string | null | undefined): GroupData | undefined {
@@ -2301,25 +2034,8 @@ export function specLabel(category: string, refId: string, specId: string): Play
   const entry = def?.specs?.find((s) => specEntryId(s) === specId);
   return entry ? specEntryLabel(entry) : dataLabel(specId);
 }
-/**
- * MINTEUR (b) de `PlayerText` (#1318 V8a₁) — le PASSAGE des textes AUTHORÉS (le `label` d'une entité
- * de catalogue, le `title` d'une entrée de table, l'`invite` d'un nœud de Flow, l'intitulé d'un péril
- * de scène) vers l'affichage. Ces textes ne sont PAS traduisibles par clé : ils vivent dans la donnée,
- * et une 2ᵉ langue les surcharge par fichier `id → label` (plan évacué → #320, Phase E).
- *
- * CE QU'IL N'EST PAS : le fossile `rawText` sous un autre nom — d'autant moins négociable que ce fossile
- * est MORT (#1318 E7-FINAL). Il gelait un LITTÉRAL FR écrit au call-site ; ici l'argument est TOUJOURS lu
- * dans la donnée. Le cliquet nominatif `src/player-text-ratchet.test.ts` tient cette différence à ZÉRO,
- * sans gel : un littéral FR passé à `dataLabel(` rougit la CI — la garde, pas le nom, ferme le retour.
- *
- * `repli` : la dégradation quand la donnée ne porte pas de texte — un ID, ou un libellé DÉJÀ dérivé du
- * catalogue (`refLabel`, `CHAR_LABELS`). Jamais un littéral FR : même cliquet.
- */
-export function dataLabel(texte: string | undefined | null, repli?: string): PlayerText {
-  // eslint-disable-next-line murs/marques -- #1318 V8a₁ : l'unique cast de ce minteur (b) — forger la marque EST son corps de métier (cf. JSDoc), et le cliquet `src/player-text-ratchet.test.ts` refuse qu'un littéral FR y entre.
-  return (texte ?? repli ?? '') as PlayerText;
-}
 
+export { dataLabel } from './schemas/dataLabel';
 /** Libellé d'affichage d'une `RefDesignee` : « Magie des Arcanes (Ghur) » — base (repli sur l'id) + spec —,
  *  ou d'un emplacement `choix` par `choixLabel`. Aucun site ne s'en sert de clé : une identité de
  *  référence est `refKey(id, spec)`. */

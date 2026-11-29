@@ -240,8 +240,9 @@ export function litterauxDataLabel(source: string): string[] {
   return out;
 }
 
-/** Le module qui DÉFINIT `dataLabel` (et le NOMME en JSDoc) est hors du balayage : il en parle. */
-const HORS_DATA_LABEL = new Set(['src/data/index.ts', 'src/data/mutations.ts']);
+/** Hors du balayage : le module qui DÉFINIT `dataLabel` (et le NOMME en JSDoc), il en parle ; `src/data/index.ts`, dont
+ *  les gabarits n'assemblent que des libellés déjà dérivés du catalogue (`refLabel`, `specLabel`, `t()`). */
+const HORS_DATA_LABEL = new Set(['src/data/schemas/dataLabel.ts', 'src/data/index.ts']);
 
 /** Violations d'un cliquet : dépassement d'un gel, ou fichier NEUF hors gel. Vide = vert. */
 export function violations(recensement: Record<string, number>, gel: Readonly<Record<string, number>>, quoi: string): string[] {

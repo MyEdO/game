@@ -37,6 +37,7 @@ function rendu() {
   const TRAUMA = 'src/engine/trauma.ts'
   const CAPS = 'src/engine/capabilities.ts'
   const INDEX = 'src/data/index.ts'
+  const OBJETS = 'src/data/schemas/trappings.types.ts'
   const DEFS = 'src/data/schemas/defs'
   const DATA = 'src/data'
 
@@ -49,7 +50,7 @@ function rendu() {
     return p
   }
   const plat = (s) => s.replace(/\s+/g, ' ').trim().replaceAll('|', '\\|')
-  for (const p of [FLOWCORE, MECANIQUE, TRIGGERS, TRAUMA, CAPS, INDEX, DEFS]) ancre(p, 'source du générateur')
+  for (const p of [FLOWCORE, MECANIQUE, TRIGGERS, TRAUMA, CAPS, INDEX, OBJETS, DEFS]) ancre(p, 'source du générateur')
 
   const ligne = (sf, pos) => sf.getLineAndCharacterOfPosition(pos).line + 1
 
@@ -183,16 +184,17 @@ function rendu() {
   const champsDuSchema = (nom) => listerDossier(DEFS).filter((f) => f.endsWith('.ts') && !f.includes('.test.'))
     .map((f) => champsDuSchemaObjet(loadSource(`${DEFS}/${f}`).sf, nom)).find(Boolean)
   const CAPACITES = ['TraitCapabilities', 'QualityCapabilities', 'ItemCapabilities', 'SymptomCapabilities']
-    .filter((n) => new RegExp(`(interface|type) ${n}\\b`).test(readFileSync(INDEX, 'utf8')))
-    .map((n) => {
-      const d = declaration(INDEX, n)
+    .map((n) => ({ n, fichier: [INDEX, OBJETS].find((f) => new RegExp(`(interface|type) ${n}\\b`).test(readFileSync(f, 'utf8'))) }))
+    .filter(({ fichier }) => fichier)
+    .map(({ n, fichier }) => {
+      const d = declaration(fichier, n)
       if (ts.isInterfaceDeclaration(d.noeud)) return { ...d, drapeaux: d.noeud.members.filter(ts.isPropertySignatureDeclaration).length }
       const schema = schemaInfere(d.noeud, d.sf)
       const champs = schema && champsDuSchema(schema)
       if (!champs) abandon(`\`${n}\` n'est ni une interface ni l'inférence d'un schéma objet de \`${DEFS}\``)
       return { ...d, drapeaux: champs.length }
     })
-  if (CAPACITES.length < 3) abandon(`moins de 3 types de capacités dans ${INDEX} — le canal a changé de forme`)
+  if (CAPACITES.length < 3) abandon(`moins de 3 types de capacités dans ${INDEX} et ${OBJETS} — le canal a changé de forme`)
 
   // ── Documents PORTEURS, par canal — def zod + population réelle ──────────────────────────────────
 

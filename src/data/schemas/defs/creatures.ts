@@ -1,6 +1,6 @@
 import { nommerChamps, nommerNoeud } from '../grammaire/meta';
 /**
- * Schéma de `creatures.json` — le BESTIAIRE, d'où dérive `CreatureData` (`src/data/index.ts`). GROS
+ * Schéma de `creatures.json` — le BESTIAIRE, d'où dérive `CreatureData` (`schemas/creatures.types.ts`). GROS
  * dataset : inventaire de clés fait par script node sur TOUTES les entrées du fichier (histogramme
  * complet, pas d'échantillonnage).
  */
