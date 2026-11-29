@@ -1,11 +1,10 @@
-// Tests du pilotage de Chromium par CDP, du cycle de processus et des gestes.
-// La session utilise une socket factice. Sous Windows, `lireProcessus` vérifie aussi la commande CIM via PowerShell.
+// Tests du pilotage de Chromium par une CDPSession factice et des gestes de recette.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { isAbsolute, join as joinPath, resolve as resolvePath } from 'node:path'
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 import os from 'node:os'
-import { spawnSync } from 'node:child_process'
+import { EventEmitter } from 'node:events'
 import {
   ALT,
   DELAI_EVALUATE,
@@ -20,22 +19,13 @@ import {
   evaluate,
   isNavigationError,
   poserFichier,
-  resoudreChrome,
   TARGET_NAVIGATED,
+  PAGE_PLANTEE,
   cliquerSelecteur,
   consoleGuard,
-  OPTIONS_SPAWN_CHROME,
-  purgerProfilsOrphelins,
-  nomDeProfil,
-  pidDeProfil,
   selectOption,
   cliquerPremierOffert,
   brancherCdp,
-  killChromeTree,
-  lireProcessus,
-  nettoyerALaSortie,
-  lireDevToolsActivePort,
-  purgerProfil,
   leverApresNettoyage,
   espionReseau,
   survoler,
@@ -47,8 +37,6 @@ import {
   appuiLong,
   toucher,
   infobulleDe,
-  dernierTelechargement,
-  DOSSIER_TELECHARGEMENTS,
   shot,
   verdictDebordement,
   ATTRIBUTS_VOLATILS,
@@ -57,34 +45,26 @@ import {
   frappe,
 } from './lib.mjs'
 import { JSDOM } from 'jsdom'
+import { chromium } from 'playwright'
 import * as kitRecette from './lib.mjs'
+import { EPINGLE, lancerLeNavigateurEpingle } from './navigateur.mjs'
 
-/** La socket factice d'une session de test : la session ne l'expose pas (`brancherCdp`), le test la
- *  garde. */
-const sockets = new WeakMap()
-const socketDe = (session) => sockets.get(session)
+const cdpParSession = new WeakMap()
+const cdpDe = (session) => cdpParSession.get(session)
+const navigateurFactice = () => Object.assign(new EventEmitter(), { isConnected: () => true })
 
-/** Session BRANCHÉE (`brancherCdp`) sur une socket factice : chaque appel CDP, `Input` compris (émis
- *  par `geste` et `frappe`), est servi par `socketDe(session).gerer(methode, params)`, qu'un test peut
- *  envelopper. `envoyes` garde chaque message parti sur la socket. */
-function brancherFactice(gerer) {
-  const ecoutes = { message: [], close: [] }
-  const ws = {
-    gerer,
-    envoyes: [],
-    readyState: WebSocket.OPEN,
-    addEventListener: (t, fn) => ecoutes[t].push(fn),
-    send(brut) {
-      const m = JSON.parse(brut)
-      ws.envoyes.push(m)
-      Promise.resolve()
-        .then(() => ws.gerer(m.method, m.params ?? {}))
-        .then((result) => ({ id: m.id, result: result ?? {} }), (e) => ({ id: m.id, error: { message: e.message } }))
-        .then((r) => ecoutes.message.forEach((fn) => fn({ data: JSON.stringify(r) })))
-    },
+/** Un double de CDPSession dont les appels `send` sont relevés puis servis par `gerer`. */
+function brancherFactice(gerer = () => ({}), navigateur = navigateurFactice()) {
+  const cdp = new EventEmitter()
+  cdp.envoyes = []
+  cdp.gerer = gerer
+  cdp.send = async (method, params) => {
+    cdp.envoyes.push({ method, params })
+    await Promise.resolve()
+    return structuredClone((await cdp.gerer(method, params)) ?? {})
   }
-  const session = brancherCdp(ws)
-  sockets.set(session, ws)
+  const session = brancherCdp(cdp, navigateur)
+  cdpParSession.set(session, cdp)
   return session
 }
 
@@ -468,81 +448,6 @@ test('poserFichier : racine `dans` absente = refus NOMMANT la racine', async () 
   assert.deepEqual(poses, [])
 })
 
-// ── Découverte de Chrome (`resoudreChrome`) : système de fichiers FACTICE, aucun disque ──
-/** Un disque factice : `fichiers` existent, `dossiers[d]` liste le contenu de `d`. */
-const disque = (fichiers = [], dossiers = {}) => ({
-  existe: (p) => fichiers.includes(p) || p in dossiers,
-  lister: (d) => dossiers[d] ?? [],
-})
-const WIN = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
-const PW = (racine, v) => `${racine}/chromium-${v}/chrome-linux/chrome`
-
-test('Chrome : CHROME_PATH prime sur tout le reste', () => {
-  const r = resoudreChrome({ env: { CHROME_PATH: '/x/chrome' }, fs: disque([WIN]), uid: 1000 })
-  assert.deepEqual(r, { chemin: '/x/chrome', args: [] })
-})
-
-test('Chrome : le chemin EXPLICITE de l’appelant prime sur CHROME_PATH', () => {
-  const r = resoudreChrome({ explicite: '/y/chrome', env: { CHROME_PATH: '/x/chrome' }, fs: disque(), uid: 1000 })
-  assert.equal(r.chemin, '/y/chrome')
-})
-
-test('Chrome : un chemin Windows présent passe avant Playwright, sur win32', () => {
-  const fs = disque([WIN, PW('/opt/pw-browsers', 1194)], { '/opt/pw-browsers': ['chromium-1194'] })
-  assert.equal(resoudreChrome({ env: {}, fs, uid: undefined, plateforme: 'win32' }).chemin, WIN)
-})
-
-test('Chrome : hors win32, un chemin Windows n’est jamais essayé — il se résoudrait contre le dossier courant', () => {
-  const essayes = []
-  const base = disque([WIN, PW('/opt/pw-browsers', 1194)], { '/opt/pw-browsers': ['chromium-1194'] })
-  const fs = { ...base, existe: (p) => (essayes.push(p), base.existe(p)) }
-  assert.equal(resoudreChrome({ env: {}, fs, uid: 1000, plateforme: 'linux' }).chemin, PW('/opt/pw-browsers', 1194))
-  assert.ok(!essayes.includes(WIN), essayes.join(' · '))
-})
-
-test('Chrome : Chromium Playwright trouvé par LECTURE du dossier, version la plus haute, headless_shell écarté', () => {
-  const racine = '/pw'
-  const fs = disque([PW(racine, 1194), PW(racine, 1200)], {
-    [racine]: ['chromium', 'chromium_headless_shell-1300', 'chromium-1194', 'chromium-1200', 'ffmpeg-1011'],
-  })
-  assert.equal(resoudreChrome({ env: { PLAYWRIGHT_BROWSERS_PATH: racine }, fs, uid: 1000 }).chemin, PW(racine, 1200))
-})
-
-test('Chrome : sans PLAYWRIGHT_BROWSERS_PATH, la racine est /opt/pw-browsers', () => {
-  const fs = disque([PW('/opt/pw-browsers', 1194)], { '/opt/pw-browsers': ['chromium-1194'] })
-  assert.equal(resoudreChrome({ env: {}, fs, uid: 1000 }).chemin, PW('/opt/pw-browsers', 1194))
-})
-
-test('Chrome : les deux dispositions de Playwright sont trouvées — chrome-linux64 (récente) comme chrome-linux', () => {
-  const recent = `/pw/chromium-1243/chrome-linux64/chrome`
-  const fsRecent = disque([recent], { '/pw': ['chromium-1243', 'chromium_headless_shell-1243'] })
-  assert.equal(resoudreChrome({ env: { PLAYWRIGHT_BROWSERS_PATH: '/pw' }, fs: fsRecent, uid: 1000 }).chemin, recent)
-  const fsAncien = disque([PW('/pw', 1194)], { '/pw': ['chromium-1194'] })
-  assert.equal(resoudreChrome({ env: { PLAYWRIGHT_BROWSERS_PATH: '/pw' }, fs: fsAncien, uid: 1000 }).chemin, PW('/pw', 1194))
-})
-
-test('Chrome : un dossier chromium-N sans exécutable est ignoré', () => {
-  const fs = disque([PW('/pw', 1194)], { '/pw': ['chromium-1194', 'chromium-1300'] })
-  assert.equal(resoudreChrome({ env: { PLAYWRIGHT_BROWSERS_PATH: '/pw' }, fs, uid: 1000 }).chemin, PW('/pw', 1194))
-})
-
-test('Chrome : --no-sandbox en root SEULEMENT', () => {
-  const fs = disque([WIN])
-  assert.deepEqual(resoudreChrome({ env: {}, fs, uid: 0, plateforme: 'win32' }).args, ['--no-sandbox'])
-  assert.deepEqual(resoudreChrome({ env: {}, fs, uid: 1000, plateforme: 'win32' }).args, [])
-  assert.deepEqual(resoudreChrome({ env: {}, fs, uid: undefined, plateforme: 'win32' }).args, [])
-})
-
-test('Chrome : aucun candidat — refus NOMMANT les chemins essayés', () => {
-  assert.throws(() => resoudreChrome({ env: {}, fs: disque(), uid: 1000 }), (e) => {
-    assert.match(e.message, /aucun Chrome trouvé/)
-    assert.match(e.message, /CHROME_PATH/)
-    assert.match(e.message, /\/opt\/pw-browsers\/chromium-\*\/chrome-linux\/chrome/)
-    assert.match(e.message, /\/opt\/pw-browsers\/chromium-\*\/chrome-linux64\/chrome/)
-    return true
-  })
-})
-
 // ------------------------------------------------- page jsdom PILOTÉE : clics réels simulés
 
 /** Page jsdom pilotée comme par le CDP : `Runtime.evaluate` évalue dans le document ; la cible qu'un
@@ -592,8 +497,8 @@ test('recette CDP : le localiseur, le contrôle et la frappe fonctionnent sans c
 test('clic : mouvement et relâchement échouent, cause et code primaires conservés', async () => {
   const { session } = pagePilotee('<div id="surface"></div>')
   let releases = 0
-  const gerer = socketDe(session).gerer
-  socketDe(session).gerer = async (m, p) => {
+  const gerer = cdpDe(session).gerer
+  cdpDe(session).gerer = async (m, p) => {
     if (p.type === 'mouseMoved' && p.buttons === 4) throw new Error('Inspected target navigated or closed')
     if (p.type === 'mouseReleased') { releases++; throw new Error('release secondaire') }
     return gerer(m, p)
@@ -713,224 +618,78 @@ test('libellé de select enveloppé : options exclues, champ intact', async () =
 
 
 
-test('instantanés processus : Windows et ps complets, formes malformées refusées avant arrêt', () => {
-  const lire = (plateforme, stdout) => lireProcessus({ plateforme, executer: () => ({ status: 0, stdout }), horloge: () => 100000 })
-  assert.deepEqual(lire('win32', '[{"ProcessId":42,"ParentProcessId":0,"Cree":5000}]'), [{ pid: 42, parent: 0, cree: 5000 }])
-  lireProcessus({ plateforme: 'win32', executer: (_commande, args) => {
-    assert.ok(args.at(-1).includes('Get-CimInstance Win32_Process -Filter "ProcessId > 0"') && args.at(-1).includes('CreationDate'))
-    return { status: 0, stdout: '[]' }
-  } })
-  assert.deepEqual(lire('linux', ' 42 0 30 Ss\n43 42 2 Sl\n44 42 1 Z\n'), [{ pid: 42, parent: 0, cree: 70000 }, { pid: 43, parent: 42, cree: 98000 }])
-  for (const stdout of ['{}', '[{}]', '[null]', '[{"ProcessId":42}]', '[{"ProcessId":0,"ParentProcessId":1}]', '[{"ProcessId":"42","ParentProcessId":1}]', '[{"ProcessId":42,"ParentProcessId":-1}]', '[{"ProcessId":42.1,"ParentProcessId":1}]', '[{"ProcessId":42,"ParentProcessId":1},{"ProcessId":42,"ParentProcessId":1}]', '[{"ProcessId":42,"ParentProcessId":1,"Cree":-1}]', '[{"ProcessId":42,"ParentProcessId":1}]', '[{"ProcessId":42,"ParentProcessId":1,"Cree":null}]', '[{"ProcessId":42,"ParentProcessId":1,"Cree":"hier"}]']) {
-    assert.throws(() => lire('win32', stdout), /malformé/)
-  }
-  for (const stdout of ['42 1 3', '42 nope 3 S', '42 1 3 S surplus', '0 1 3 S', '42 -1 3 S', '42.1 1 3 S', '42 1 3 S\n43', '42 1 3 S\n42 1 3 Z']) {
-    assert.throws(() => lire('linux', stdout), /malformé/)
-  }
-  let arrets = 0
-  for (const instantane of [null, [{}], [{ pid: NaN, parent: 0 }], [{ pid: 42, parent: undefined, cree: 0 }], [{ pid: 42, parent: 0 }], [{ pid: 42, parent: 0, cree: 0 }, { pid: 42, parent: 1, cree: 0 }]]) {
-    assert.throws(() => killChromeTree({ pid: 42 }, { plateforme: 'win32', observer: () => instantane, executer: () => { arrets++; return { status: 0 } } }), /malformé/)
-  }
-  assert.equal(arrets, 0)
-})
-
-/** Bouton qui FERME la fenêtre au clic. */
-
-
-
-
-// ------------------------------------------------- D4 : le pilote de combat
-
-
-
-
-
-
-
-
-
-// ------------------------------------------------- D6, K15 : la console, tous niveaux
-
-/** Session minimale à écouteurs : `emettre(m)` joue un message CDP. */
-function sessionEcoutee() {
-  const listeners = new Set()
-  return { sessionId: 'S1', listeners, emettre: (m) => { for (const fn of listeners) fn({ sessionId: 'S1', ...m }) } }
-}
-
 test('consoleGuard : TOUS les niveaux enregistrés ; errors() juge, warnings() se liste, log/info ne jugent pas', () => {
-  const s = sessionEcoutee()
+  const s = brancherFactice()
+  const emettre = (m) => cdpDe(s).emit('event', m)
   const g = consoleGuard(s)
-  for (const type of ['log', 'info', 'warning', 'error']) s.emettre({ method: 'Runtime.consoleAPICalled', params: { type, args: [{ value: type }] } })
-  s.emettre({ method: 'Runtime.exceptionThrown', params: { exceptionDetails: { text: 'boum' } } })
-  s.emettre({ method: 'Log.entryAdded', params: { entry: { level: 'error', source: 'network', text: 'Failed to load resource: 404', url: '/x.png' } } })
-  s.emettre({ method: 'Log.entryAdded', params: { entry: { level: 'warning', source: 'security', text: 'CSP' } } })
-  s.listeners.forEach((fn) => fn({ sessionId: 'AUTRE', method: 'Runtime.consoleAPICalled', params: { type: 'error', args: [{ value: 'voisine' }] } }))
+  for (const type of ['log', 'info', 'warning', 'error']) emettre({ method: 'Runtime.consoleAPICalled', params: { type, args: [{ value: type }] } })
+  emettre({ method: 'Runtime.exceptionThrown', params: { exceptionDetails: { text: 'boum' } } })
+  emettre({ method: 'Log.entryAdded', params: { entry: { level: 'error', source: 'network', text: 'Failed to load resource: 404', url: '/x.png' } } })
+  emettre({ method: 'Log.entryAdded', params: { entry: { level: 'warning', source: 'security', text: 'CSP' } } })
+  cdpDe(brancherFactice()).emit('event', { method: 'Runtime.consoleAPICalled', params: { type: 'error', args: [{ value: 'voisine' }] } })
   assert.deepEqual(g.entries.map((e) => e.type), ['log', 'info', 'warning', 'error', 'exception', 'error', 'warning'])
   assert.deepEqual(g.errors().map((e) => e.text), ['error', 'boum', 'Failed to load resource: 404 (/x.png)'])
   assert.deepEqual(g.warnings().map((e) => e.text), ['warning', 'CSP'])
 })
 
-test('Chrome n’est JAMAIS lancé `detached` : il meurt avec le process qui le tient (K9)', () => {
-  assert.equal('detached' in OPTIONS_SPAWN_CHROME, false)
-  assert.equal(Object.isFrozen(OPTIONS_SPAWN_CHROME), true)
-})
+for (const { nom, code, terminer } of [
+  { nom: 'la fermeture de la CDPSession', code: TARGET_NAVIGATED, terminer: (cdp) => cdp.emit('close') },
+  { nom: 'la déconnexion du navigateur', code: TARGET_NAVIGATED, terminer: (_, navigateur) => navigateur.emit('disconnected') },
+  { nom: 'le crash', code: PAGE_PLANTEE, terminer: (cdp) => cdp.emit('event', { method: 'Inspector.targetCrashed' }) },
+]) {
+  test(`brancherCdp : ${nom} rejette les appels en vol et à venir de la page`, async () => {
+    const navigateur = navigateurFactice()
+    const session = brancherFactice(() => new Promise(() => {}), navigateur)
+    const cdp = cdpDe(session)
+    const evaluer = (expression) => kitRecette.courseContreMontre(
+      session.rpc('Runtime.evaluate', { expression }), 1000, 'appel CDP sans verdict',
+    )
+    const enVol = assert.rejects(evaluer('1'), { code })
 
-
-/** Disque en mémoire : `fichiers` (chemin → texte) et `dossiers` (ensemble). */
-function disqueMemoire(fichiers = {}, dossiers = []) {
-  const f = new Map(Object.entries(fichiers))
-  const d = new Set(dossiers)
-  const liens = new Map()
-  const existe = (c) => f.has(c) || d.has(c)
-  return {
-    f, d, liens,
-    existe,
-    lire: (c) => f.get(c),
-    lireLien: (c) => liens.get(c) ?? null,
-    lister: () => [...d, ...f.keys()].map((c) => c.split('/').pop()),
-    supprimer: (c) => { f.delete(c); d.delete(c) },
-  }
+    const autre = brancherFactice(async () => ({ result: { value: 2 } }))
+    assert.equal(await evaluate(autre, '2'), 2)
+    terminer(cdp, navigateur)
+    await enVol
+    cdp.emit('close')
+    await assert.rejects(evaluer('3'), (e) => e.code === code && isNavigationError(e) === (code === TARGET_NAVIGATED))
+    assert.deepEqual(cdp.envoyes, [{ method: 'Runtime.evaluate', params: { expression: '1' } }])
+    assert.equal(await evaluate(autre, '2'), 2)
+  })
 }
 
-/** L'identité feinte d'un pid : création mesurée `creation`, tolérance 1 s ; ses lectures. */
-const identiteFeinte = (creation) => {
-  const lectures = []
-  return { lectures, identite: { toleranceMs: 1_000, lireCreation: (pid) => { lectures.push(pid); return creation } } }
+test('brancherCdp : le rejet Playwright qui précède la fermeture est typé', async () => {
+  const session = brancherFactice(async () => { throw new Error('cdpSession.send: Target page, context or browser has been closed') })
+  await assert.rejects(session.rpc('Runtime.evaluate'), { code: TARGET_NAVIGATED })
+})
+
+for (const commandeSuspendue of ['Browser.getVersion', 'detach']) {
+  const horsPlateforme = process.platform !== 'linux' || process.arch !== 'x64'
+  test(`lancerLeNavigateurEpingle : la déconnexion interrompt ${commandeSuspendue}`, { skip: horsPlateforme && commandeSuspendue === 'detach' }, async (t) => {
+    const navigateur = navigateurFactice()
+    const appel = Promise.withResolvers()
+    const attendreLaReponse = () => {
+      appel.resolve()
+      return new Promise(() => {})
+    }
+    navigateur.newBrowserCDPSession = async () => ({
+      send: async (commande) => {
+        assert.equal(commande, 'Browser.getVersion')
+        if (commandeSuspendue === commande) return attendreLaReponse()
+        return { product: `Chrome/${EPINGLE.chrome}` }
+      },
+      detach: async () => attendreLaReponse(),
+    })
+    navigateur.close = t.mock.fn(async () => {})
+    t.mock.method(chromium, 'launch', async () => navigateur)
+    const lancement = kitRecette.courseContreMontre(lancerLeNavigateurEpingle(), 1000, 'attestation sans verdict')
+    await Promise.all([
+      assert.rejects(lancement, /Chromium s’est déconnecté pendant la vérification de son épingle/),
+      appel.promise.then(() => navigateur.emit('disconnected')),
+    ])
+    assert.equal(navigateur.listenerCount('disconnected'), 0)
+    assert.equal(navigateur.close.mock.callCount(), 1)
+  })
 }
-
-/** Fausse socket CDP de niveau navigateur : note ce qui part, répond à l'attache. */
-function fausseSocket({ erreurs = {} } = {}) {
-  const ecoutes = { message: [], close: [] }
-  const ws = {
-    envoyes: [],
-    addEventListener: (t, fn) => ecoutes[t].push(fn),
-    send(brut) {
-      if (ws.readyState !== WebSocket.OPEN) return // WHATWG WebSockets, `send()` : muet en CLOSING/CLOSED
-      const m = JSON.parse(brut)
-      ws.envoyes.push(m)
-      const result = m.method === 'Target.attachToTarget' ? { sessionId: 'S-client' } : {}
-      const reponse = erreurs[m.method] ? { id: m.id, error: { message: erreurs[m.method] } } : { id: m.id, result }
-      setTimeout(() => ecoutes.message.forEach((fn) => fn({ data: JSON.stringify(reponse) })))
-    },
-    readyState: WebSocket.OPEN,
-    close: () => { ws.ferme = true; ws.readyState = WebSocket.CLOSED },
-  }
-  setTimeout(() => ws.onopen?.())
-  return ws
-}
-
-
-/** Borne une promesse : `PENDU` si elle ne se règle pas en `ms` (le test rougit au lieu de pendre). */
-const bornee = (p, ms = 1000) => Promise.race([p.then(() => 'résolu', (e) => e), new Promise((r) => setTimeout(() => r('PENDU'), ms))])
-
-test('brancherCdp : un appel sur socket FERMÉE est REJETÉ sans pendre, typé cible partie', async () => {
-  const ws = fausseSocket()
-  const session = brancherCdp(ws)
-  ws.close()
-  const issue = await bornee(session.rpcNavigateur('Target.detachFromTarget', { sessionId: 'x' }))
-  assert.ok(issue instanceof Error, `attendu un rejet, obtenu ${issue}`)
-  assert.equal(issue.code, TARGET_NAVIGATED)
-  assert.deepEqual(ws.envoyes, [])
-})
-
-test('brancherCdp : la page PLANTE, tout appel sur SA session, en vol ou à venir, est rejeté typé, sans passer pour une navigation', async () => {
-  const ecoutes = { message: [], close: [] }
-  const envoyes = []
-  const ws = { addEventListener: (t, fn) => ecoutes[t].push(fn), send: (brut) => envoyes.push(JSON.parse(brut).method), readyState: WebSocket.OPEN }
-  const dire = (m) => ecoutes.message.forEach((fn) => fn({ data: JSON.stringify(m) }))
-  const session = brancherCdp(ws, { sessionId: 'S' })
-  let regle = false
-  const enVol = bornee(session.rpc('Runtime.evaluate', { expression: '1' }).finally(() => { regle = true }))
-  const duNavigateur = bornee(session.rpcNavigateur('Target.closeTarget', { targetId: 'T' }), 50)
-  dire({ method: 'Inspector.targetCrashed', sessionId: 'autre' })
-  await new Promise((r) => setTimeout(r))
-  assert.equal(regle, false)
-  dire({ method: 'Inspector.targetCrashed', sessionId: 'S' })
-  const issue = await enVol
-  assert.equal(issue.code, kitRecette.PAGE_PLANTEE)
-  assert.equal(isNavigationError(issue), false)
-  assert.equal((await bornee(session.rpc('Runtime.evaluate', { expression: '2' }))).code, kitRecette.PAGE_PLANTEE)
-  assert.deepEqual(envoyes, ['Runtime.evaluate', 'Target.closeTarget'])
-  assert.equal(await duNavigateur, 'PENDU')
-})
-
-
-test('purgerProfilsOrphelins : FAIL-SAFE — lanceur vivant ÉPARGNÉ (gardien ou session ponctuelle), lanceur mort PURGÉ, sans PID ÉPARGNÉ', async () => {
-  const dossier = resolvePath('/tmp')
-  const ponctuel = nomDeProfil(101) // `launchSession` d'un autre arbre, sans fichier de session
-  const mort = nomDeProfil(202)
-  const ancien = 'recette-cdp-profile-1700000000000-42' // nom sans PID
-  const noms = [ponctuel, mort, ancien, 'autre-dossier']
-  const disque = disqueMemoire({}, noms.map((n) => resolvePath(dossier, n)))
-  disque.lister = () => noms.filter((n) => disque.existe(resolvePath(dossier, n)))
-  const bilan = await purgerProfilsOrphelins({ dossier, disque, vivant: (pid) => pid === 101, identite: identiteFeinte(null).identite, plateforme: 'win32' })
-  assert.deepEqual(bilan, { trouves: 3, purges: 1, vivants: 1, sansPreuve: [resolvePath(dossier, ancien)], echecs: [] })
-  assert.equal(disque.existe(resolvePath(dossier, ponctuel)), true)
-  assert.equal(disque.existe(resolvePath(dossier, mort)), false)
-  assert.equal(disque.existe(resolvePath(dossier, ancien)), true)
-})
-
-/** Cinq profils de lanceurs MORTS, chacun avec son `SingletonLock` (ou sans). */
-function profilsAVerrou() {
-  const dossier = resolvePath('/tmp')
-  const n = { chromeVivant: nomDeProfil(301), chromeMort: nomDeProfil(302), sansVerrou: nomDeProfil(303), autreHote: nomDeProfil(304), illisible: nomDeProfil(305) }
-  const noms = Object.values(n)
-  const disque = disqueMemoire({}, noms.map((x) => resolvePath(dossier, x)))
-  disque.lister = () => noms.filter((x) => disque.existe(resolvePath(dossier, x)))
-  const verrou = (x) => resolvePath(dossier, x, 'SingletonLock')
-  disque.liens.set(verrou(n.chromeVivant), 'hote-a-9001')
-  disque.liens.set(verrou(n.chromeMort), 'hote-a-9002')
-  disque.liens.set(verrou(n.autreHote), 'hote-b-9003')
-  disque.liens.set(verrou(n.illisible), 'sans-pid')
-  const chemin = (x) => resolvePath(dossier, x)
-  return { dossier, disque, n, chemin, vivant: (pid) => pid === 9001 || pid === 9003 }
-}
-
-test('purgerProfilsOrphelins : hors win32, le Chrome du `SingletonLock` doit AUSSI être mort, sur CET hôte', async () => {
-  const { dossier, disque, n, chemin, vivant } = profilsAVerrou()
-  const { identite, lectures } = identiteFeinte(Number.MAX_SAFE_INTEGER)
-  const bilan = await purgerProfilsOrphelins({ dossier, disque, vivant, identite, plateforme: 'linux', hote: 'hote-a' })
-  assert.deepEqual(bilan, { trouves: 5, purges: 2, vivants: 1, sansPreuve: [chemin(n.autreHote), chemin(n.illisible)], echecs: [] })
-  assert.deepEqual(lectures, [], 'le `SingletonLock` ne porte aucune naissance : l’existence seule (`NAISSANCE_ABSENTE`), jamais mesurée')
-  assert.equal(disque.existe(chemin(n.chromeVivant)), true)
-  assert.equal(disque.existe(chemin(n.chromeMort)), false)
-  assert.equal(disque.existe(chemin(n.sansVerrou)), false)
-})
-
-test('purgerProfilsOrphelins : sous win32, le lanceur mort suffit (job object) — le verrou n’est pas lu', async () => {
-  const { dossier, disque, vivant } = profilsAVerrou()
-  disque.lireLien = () => { throw new Error('verrou lu sous win32') }
-  const bilan = await purgerProfilsOrphelins({ dossier, disque, vivant, plateforme: 'win32', hote: 'hote-a' })
-  assert.deepEqual(bilan, { trouves: 5, purges: 5, vivants: 0, sansPreuve: [], echecs: [] })
-})
-
-// #2603
-test('purgerProfilsOrphelins : un lanceur RÉUTILISÉ depuis la naissance de son nom est mort, son profil PURGÉ ; sous la tolérance, ÉPARGNÉ', async () => {
-  for (const [ecart, purges, vivants] of [[1_001, 1, 0], [1_000, 0, 1]]) {
-    const dossier = resolvePath('/tmp')
-    const nom = nomDeProfil(101)
-    const disque = disqueMemoire({}, [resolvePath(dossier, nom)])
-    disque.lister = () => [nom].filter((n) => disque.existe(resolvePath(dossier, n)))
-    const { identite, lectures } = identiteFeinte(pidDeProfil(nom).naissance + ecart)
-    const bilan = await purgerProfilsOrphelins({ dossier, disque, vivant: () => true, identite, plateforme: 'win32' })
-    assert.deepEqual([bilan.purges, bilan.vivants, lectures], [purges, vivants, [101]], `création à naissance + ${ecart} ms`)
-  }
-})
-
-test('nomDeProfil / pidDeProfil : le lanceur (PID et naissance) se consigne et se relit ; un nom ancien n’en porte aucun', () => {
-  const avant = Date.now()
-  const lu = pidDeProfil(nomDeProfil(4321))
-  assert.equal(lu?.pid, 4321)
-  assert.ok(lu.naissance >= avant && lu.naissance <= Date.now(), `naissance ${lu.naissance}`)
-  assert.equal(pidDeProfil('recette-cdp-profile-1700000000000-42'), null)
-})
-
-// ------------------------------------------------- setup.mjs : la mise en place partagée
-
-// ------------------------------------------------- K16 : capture d'un pion
-
-
-
 
 // ------------------------------------------------- un contrôle FERMÉ ne se clique pas en silence
 
@@ -1071,220 +830,6 @@ test('selectOption : une option `disabled` est REFUSÉE comme un contrôle ferm�
 const erreurDeCode = (code, message = code) => Object.assign(new Error(message), { code })
 
 
-test('killChromeTree : le verdict vient des descendants observés avant et après, y compris code 255', () => {
-  const chrome = { pid: 42 }
-  const avant = [{ pid: 42, parent: 1, cree: 1 }, { pid: 43, parent: 42, cree: 2 }, { pid: 44, parent: 43, cree: 3 }]
-  const observer = (apres) => { let n = 0; return () => n++ ? apres : avant }
-  for (const status of [0, 128, 255, 1]) killChromeTree(chrome, { plateforme: 'win32', observer: observer([]), executer: () => ({ status }) })
-  assert.throws(() => killChromeTree(chrome, { plateforme: 'win32', observer: observer([{ pid: 44, parent: 1, cree: 3 }]), executer: () => ({ status: 255 }) }), /survivants 44/)
-  assert.throws(() => killChromeTree(chrome, { observer: () => { throw new Error('observation refusée') } }), /observation refusée/)
-  const tues = []
-  killChromeTree(chrome, { plateforme: 'linux', observer: observer([]), tuerPid: (pid) => tues.push(pid) })
-  assert.deepEqual(tues, [44, 43, 42])
-})
-
-
-test('killChromeTree : extinction différée observée, descendants cumulés et pause bornée', () => {
-  let now = 0, lectures = 0
-  const pauses = []
-  const snapshots = [[{pid:42,parent:1,cree:0},{pid:43,parent:42,cree:0}], [{pid:43,parent:1,cree:0},{pid:44,parent:43,cree:0}], [{pid:44,parent:1,cree:0}], []]
-  const result = killChromeTree({pid:42}, {
-    plateforme:'win32', executer:()=>({status:128}),
-    observer:()=>snapshots[Math.min(lectures++, snapshots.length-1)],
-    horloge:()=>now, patienter:ms=>{pauses.push(ms);now+=ms}, attenteMs:75,
-  })
-  assert.deepEqual(result.observes, [42,43,44])
-  assert.deepEqual(result.survivants, [])
-  assert.deepEqual(pauses, [50,25])
-})
-
-test('killChromeTree : survivant persistant, observation coûteuse et horloge immobile refusés', () => {
-  let now = 0, lectures = 0, pauses = 0
-  const options = {plateforme:'win32',executer:()=>({status:0}),observer:()=>[{pid:42,parent:1,cree:0}],horloge:()=>now,patienter:ms=>{pauses++;now+=ms},attenteMs:75}
-  assert.throws(()=>killChromeTree({pid:42}, options), /survivants 42/)
-  assert.equal(now,75)
-  assert.equal(pauses,2)
-  now=0;pauses=0
-  assert.throws(()=>killChromeTree({pid:42},{...options,observer:()=>{if(lectures++)now+=100;return [{pid:42,parent:1,cree:0}]}}), /survivants 42/)
-  assert.equal(pauses,0)
-  now=0
-  assert.throws(()=>killChromeTree({pid:42},{...options,patienter:()=>{}}), /horloge.*progression/)
-  for(const attenteMs of [Infinity,-1,NaN]) {
-    let arrets=0
-    assert.throws(()=>killChromeTree({pid:42},{...options,attenteMs,executer:()=>{arrets++;return {status:0}}}), /délai/)
-    assert.equal(arrets,0)
-  }
-})
-
-test('nettoyerALaSortie : un échec est NOMMÉ et n’arrête pas les nettoyages suivants', () => {
-  const dits = []
-  const supprimes = []
-  const echecs = nettoyerALaSortie([{ chrome: { pid: 1 }, profile: '/p1' }, { chrome: { pid: 2 }, profile: '/p2' }], {
-    tuer: (c) => { if (c.pid === 1) throw new Error('taskkill refusé') },
-    supprimer: (p) => supprimes.push(p),
-    signaler: (m) => dits.push(m),
-  })
-  assert.deepEqual(echecs, ['Chrome 1 : taskkill refusé'])
-  assert.deepEqual(supprimes, ['/p1', '/p2'])
-  assert.match(dits[0], /Chrome 1 non nettoyé — taskkill refusé/)
-})
-
-
-/** Lecteur de `DevToolsActivePort` qui rend `etats` dans l'ordre (le dernier se répète) ; `null` = fichier absent. */
-const lecteurDe = (...etats) => {
-  const lus = []
-  return { lus, lire: (chemin) => { lus.push(chemin); const e = etats[Math.min(lus.length, etats.length) - 1]; if (e === null) throw erreurDeCode('ENOENT'); return e } }
-}
-
-test('lireDevToolsActivePort : le port de la première ligne, le WebSocket du chemin de la seconde, lus dans le profil', async () => {
-  const l = lecteurDe('41237\n/devtools/browser/0b5e-77\n')
-  assert.deepEqual(await lireDevToolsActivePort('/p', 1000, l), { port: 41237, wsUrl: 'ws://127.0.0.1:41237/devtools/browser/0b5e-77' })
-  assert.deepEqual(l.lus, [joinPath('/p', 'DevToolsActivePort')])
-})
-
-for (const [cas, etat] of [['absent', null], ['vide', ''], ['d’une seule ligne', '41237\n']]) {
-  test(`lireDevToolsActivePort : un fichier ${cas} s’attend, puis se lit`, async () => {
-    const l = lecteurDe(etat, '41237\n/devtools/browser/0b5e-77')
-    assert.equal((await lireDevToolsActivePort('/p', 2000, l)).port, 41237)
-    assert.equal(l.lus.length, 2)
-  })
-}
-
-test('lireDevToolsActivePort : à l’échéance, l’erreur NOMME le fichier attendu', async () => {
-  await assert.rejects(() => lireDevToolsActivePort('/p', 50, lecteurDe('41237\n')), (e) => e.message.includes(joinPath('/p', 'DevToolsActivePort')) && /"41237"/.test(e.message))
-})
-
-test('purgerProfil : un handle TENU (EBUSY) se réessaie, une autre erreur LÈVE', async () => {
-  let essais = 0
-  const tenu = { existe: () => essais < 2, supprimer: () => { essais += 1; if (essais === 1) throw erreurDeCode('EBUSY') } }
-  assert.equal(purgerProfil('/p', { disque: tenu, pasMs: 1 }), true)
-  const refuse = { existe: () => true, supprimer: () => { throw erreurDeCode('EACCES') } }
-  assert.throws(() => purgerProfil('/p', { disque: refuse, pasMs: 1 }), /EACCES/)
-})
-
-test('purgerProfil : EBUSY se réessaie jusqu’à l’ÉCHÉANCE, pas un nombre fixe d’essais ; au-delà, `false`', () => {
-  let now = 0, essais = 0
-  const tenuLongtemps = { existe: () => now < 12000, supprimer: () => { essais += 1; now += 1000; if (now < 12000) throw erreurDeCode('EBUSY') } }
-  assert.equal(purgerProfil('/p', { disque: tenuLongtemps, horloge: () => now, patienter: (ms) => { now += ms } }), true)
-  assert.ok(now >= 12000 && now <= 15000, `libéré à ${now} ms après ${essais} essais`)
-  now = 0
-  const tenuToujours = { existe: () => true, supprimer: () => { throw erreurDeCode('EBUSY') } }
-  assert.equal(purgerProfil('/p', { disque: tenuToujours, echeanceMs: 500, horloge: () => now, patienter: (ms) => { now += ms } }), false)
-  assert.equal(now, 500)
-})
-
-test('killChromeTree : un PID RÉUTILISÉ (créé après l’arrêt, ou recréé sous un PID suivi) est écarté ; l’échéance part APRÈS l’arrêt', () => {
-  let now = 10000
-  const avant = [{ pid: 42, parent: 1, cree: 1000 }, { pid: 43, parent: 42, cree: 2000 }]
-  const observer = (apres) => { let n = 0; return () => n++ ? apres : avant }
-  const options = { plateforme: 'win32', executer: () => ({ status: 255 }), horloge: () => now, patienter: (ms) => { now += ms }, attenteMs: 100 }
-  const reutilises = [{ pid: 43, parent: 7, cree: 11700 }, { pid: 44, parent: 43, cree: 11800 }, { pid: 45, parent: 42, cree: 12000 }]
-  assert.deepEqual(killChromeTree({ pid: 42 }, { ...options, observer: observer(reutilises) }).survivants, [])
-  now = 10000
-  assert.throws(() => killChromeTree({ pid: 42 }, { ...options, observer: observer([{ pid: 43, parent: 1, cree: 2000 }, { pid: 46, parent: 43, cree: 9000 }]) }), /survivants 43, 46/)
-  now = 10000
-  let lectures = 0
-  const lent = { ...options, attenteMs: 3000, executer: () => { now += 5000; return { status: 255 } }, observer: () => (lectures++ < 3 ? avant : []) }
-  assert.deepEqual(killChromeTree({ pid: 42 }, lent).survivants, [])
-})
-
-test('killChromeTree : sous CIM (milliseconde), une date de création qui diffère d’1 ms est un AUTRE processus ; sous ps, la seconde tolère', () => {
-  const avant = [{ pid: 42, parent: 1, cree: 1000 }, { pid: 43, parent: 42, cree: 2000 }]
-  const observer = (apres) => { let n = 0; return () => n++ ? apres : avant }
-  const recree = [{ pid: 43, parent: 42, cree: 2001 }]
-  assert.deepEqual(killChromeTree({ pid: 42 }, { plateforme: 'win32', executer: () => ({ status: 0 }), observer: observer(recree), attenteMs: 0 }).survivants, [])
-  assert.throws(() => killChromeTree({ pid: 42 }, { plateforme: 'linux', tuerPid: () => {}, observer: observer(recree), attenteMs: 0 }), /survivants 43/)
-})
-
-function arretChromeObserve(instantanes, { plateforme = 'win32', attenteMs = 0 } = {}) {
-  let lecture = 0
-  let maintenant = 20_000
-  const tues = []
-  return {
-    tues,
-    arreter: () => killChromeTree({ pid: 42 }, {
-      plateforme,
-      attenteMs,
-      observer: () => instantanes[Math.min(lecture++, instantanes.length - 1)],
-      executer: () => ({ status: 255, stderr: 'arrêt simulé' }),
-      tuerPid: (pid) => tues.push(pid),
-      horloge: () => maintenant,
-      patienter: (ms) => { maintenant += ms },
-    }),
-  }
-}
-
-for (const phase of ['avant', 'après']) {
-  test(`killChromeTree : l’orphelin ancien et sa branche ne survivent pas dans le verdict (première vue ${phase} l’arrêt)`, () => {
-    const racine = { pid: 42, parent: 1, cree: 10_000 }
-    const orphelin = { pid: 43, parent: 42, cree: 9_999 }
-    const branche = [orphelin, { pid: 44, parent: 43, cree: 10_001 }]
-    const avant = phase === 'avant' ? [...branche, racine] : [racine]
-    const { arreter } = arretChromeObserve([avant, branche])
-    assert.deepEqual(arreter(), { racine: 42, observes: [42], survivants: [] })
-  })
-}
-
-test('killChromeTree : la filiation par ps tolère 1 500 ms et garde l’arrêt du descendant avant le parent', () => {
-  const avant = [
-    { pid: 44, parent: 43, cree: 9_000 },
-    { pid: 43, parent: 42, cree: 8_500 },
-    { pid: 45, parent: 42, cree: 8_499 },
-    { pid: 46, parent: 45, cree: 10_000 },
-    { pid: 42, parent: 1, cree: 10_000 },
-  ]
-  const { arreter, tues } = arretChromeObserve([avant, []], { plateforme: 'linux' })
-  assert.deepEqual(arreter().observes, [42, 43, 44])
-  assert.deepEqual(tues, [44, 43, 42])
-})
-
-test('killChromeTree : parent absent, une date connue autorise la filiation à la milliseconde près', () => {
-  const racine = { pid: 42, parent: 1, cree: 10_000 }
-  const parent = { pid: 43, parent: 42, cree: 11_000 }
-  const orphelinAncien = { pid: 44, parent: 43, cree: 10_999 }
-  const orphelinConnu = { pid: 45, parent: 43, cree: 11_000 }
-  const sansDate = { pid: 46, parent: 42, cree: 12_000 }
-  const { arreter } = arretChromeObserve([[racine, parent], [orphelinAncien, orphelinConnu], []], { attenteMs: 50 })
-  assert.deepEqual(arreter().observes, [42, 43, 45])
-  assert.deepEqual(arretChromeObserve([[sansDate], [sansDate]]).arreter().observes, [42])
-})
-
-test('killChromeTree : le remplacement d’un parent borne les admissions aux relevés suivants', () => {
-  const racine = { pid: 42, parent: 1, cree: 10_000 }
-  const parent = { pid: 43, parent: 42, cree: 11_000 }
-  const remplace = { ...parent, cree: 12_000 }
-  const descendant = { pid: 44, parent: 43, cree: 11_250 }
-  const orphelin = { pid: 45, parent: 43, cree: 11_500 }
-  const enfantRemplace = { pid: 46, parent: 43, cree: 12_500 }
-  const tardif = { pid: 47, parent: 44, cree: 20_001 }
-  const avant = [racine, descendant, parent]
-  const orphelinAvecRemplacant = arretChromeObserve([avant, [remplace, orphelin, enfantRemplace]])
-  assert.throws(orphelinAvecRemplacant.arreter, /survivants 45 après arrêt de 42/)
-  const apres = [
-    [remplace, { ...descendant, parent: 1 }, enfantRemplace],
-    [tardif, { ...descendant, parent: 1 }, orphelin, enfantRemplace],
-  ]
-  const { arreter } = arretChromeObserve([avant, ...apres], { attenteMs: 50 })
-  assert.throws(arreter, /survivants 44, 45 après arrêt de 42 \(code 255\) et 50 ms d’attente — arrêt simulé$/)
-})
-
-test('killChromeTree : un descendant découvert après l’arrêt conserve aussi sa première naissance', () => {
-  const racine = { pid: 42, parent: 1, cree: 10_000 }
-  const parent = { pid: 43, parent: 42, cree: 11_000 }
-  const enfantRemplace = { pid: 44, parent: 43, cree: 12_500 }
-  const { arreter } = arretChromeObserve([[racine], [parent], [{ ...parent, cree: 12_000 }, enfantRemplace]], { attenteMs: 50 })
-  assert.deepEqual(arreter(), { racine: 42, observes: [42, 43], survivants: [] })
-})
-
-test('lireProcessus : sous CIM, un processus SANS date de création fait échouer la lecture, jamais une date 0', { skip: process.platform !== 'win32' && 'PowerShell absent' }, () => {
-  const executer = (commande, args, options) => {
-    const cim = 'Get-CimInstance Win32_Process -Filter "ProcessId > 0"'
-    assert.ok(args.at(-1).includes(cim))
-    return spawnSync(commande, [...args.slice(0, -1), args.at(-1).replace(cim, '@([pscustomobject]@{ ProcessId = 42; ParentProcessId = 1; CreationDate = $null })')], options)
-  }
-  assert.throws(() => lireProcessus({ plateforme: 'win32', executer }), /observation des processus impossible \(code 1\) — .*date de creation absente, PID 42/s)
-})
-
 test('leverApresNettoyage : la principale sort ; un nettoyage qui échoue lui est JOINT, jamais substitué', async () => {
   const principale = erreurDeCode('TARGET_NAVIGATED', 'principale')
   await assert.rejects(() => leverApresNettoyage(principale, async () => {}), (e) => e === principale)
@@ -1301,7 +846,6 @@ test('leverApresNettoyage : la principale sort ; un nettoyage qui échoue lui es
 test('espionReseau : une URL illisible est NOTÉE comme telle, jamais perdue', async () => {
   const { dom, session } = pagePilotee('<div></div>')
   dom.window.fetch = () => Promise.resolve()
-  session.listeners = new Set()
   const espion = await espionReseau(session)
   dom.window.fetch({ get url() { throw new Error('getter cassé') } })
   assert.deepEqual(await espion.urls(), ['(URL illisible : getter cassé)'])
@@ -1362,8 +906,8 @@ function pageDefilante(html) {
     const y = Number(porteur ? porteur.getAttribute('data-y') : 0) - p.etat.defilement
     return { x: 10, y, top: y, bottom: y + 20, left: 10, right: 110, width: 100, height: 20 }
   }
-  const rpc = socketDe(p.session).gerer
-  socketDe(p.session).gerer = async (m, params) => {
+  const rpc = cdpDe(p.session).gerer
+  cdpDe(p.session).gerer = async (m, params) => {
     if (m === 'Input.dispatchMouseEvent' && params.type === 'mouseWheel') { p.etat.crans.push(params.deltaY); p.etat.defilement += params.deltaY }
     return rpc(m, params)
   }
@@ -1388,15 +932,15 @@ test('deplierVers : le clic du <summary> attend son recouvrement pendant `attent
 
 test('deplierVers : une molette qui ne fait plus défiler LÈVE en le nommant', async () => {
   const { session } = pageDefilante('<p id="loin" data-y="5000">loin</p>')
-  socketDe(session).gerer = ((rpc) => async (m, p) => (m === 'Input.dispatchMouseEvent' && p.type === 'mouseWheel' ? {} : rpc(m, p)))(socketDe(session).gerer)
+  cdpDe(session).gerer = ((rpc) => async (m, p) => (m === 'Input.dispatchMouseEvent' && p.type === 'mouseWheel' ? {} : rpc(m, p)))(cdpDe(session).gerer)
   await assert.rejects(() => deplierVers(session, '#loin', { pauseMs: 0 }), /la molette ne fait plus défiler vers « #loin »/)
 })
 
 test('molette : le pointeur posé puis un cran CDP `mouseWheel` au centre de la partie visible de la cible, sans scrollIntoView', async () => {
   const { etat, session } = pageDefilante('<div id="liste" data-y="100">liste</div>')
   const souris = []
-  const rpc = socketDe(session).gerer
-  socketDe(session).gerer = async (m, params) => { if (m === 'Input.dispatchMouseEvent') souris.push([params.type, params.x, params.y]); return rpc(m, params) }
+  const rpc = cdpDe(session).gerer
+  cdpDe(session).gerer = async (m, params) => { if (m === 'Input.dispatchMouseEvent') souris.push([params.type, params.x, params.y]); return rpc(m, params) }
   const point = await molette(session, { selecteur: '#liste' }, 120)
   assert.deepEqual({ x: point.x, y: point.y }, { x: 60, y: 110 })
   assert.deepEqual(etat.crans, [120])
@@ -1407,8 +951,8 @@ test('molette : le pointeur posé puis un cran CDP `mouseWheel` au centre de la 
 test('molette : `crans` crans tournés d’un même geste, au point contrôlé, le pointeur posé une fois', async () => {
   const { etat, session } = pageDefilante('<div id="liste" data-y="100">liste</div>')
   const souris = []
-  const rpc = socketDe(session).gerer
-  socketDe(session).gerer = async (m, params) => { if (m === 'Input.dispatchMouseEvent') souris.push([params.type, params.x, params.y]); return rpc(m, params) }
+  const rpc = cdpDe(session).gerer
+  cdpDe(session).gerer = async (m, params) => { if (m === 'Input.dispatchMouseEvent') souris.push([params.type, params.x, params.y]); return rpc(m, params) }
   await molette(session, { selecteur: '#liste' }, -120, { crans: 3 })
   assert.deepEqual(etat.crans, [-120, -120, -120])
   assert.deepEqual(souris, [['mouseMoved', 60, 110], ['mouseWheel', 60, 110], ['mouseWheel', 60, 110], ['mouseWheel', 60, 110]])
@@ -1426,8 +970,8 @@ test('typeInField : focalisé par le clic, un <input type=number> pré-rempli es
   const { doc, etat, session } = pagePilotee('<input id="n" type="number" value="5">')
   let toutSelectionne = false
   doc.defaultView.HTMLInputElement.prototype.select = function () { toutSelectionne = true }
-  const rpc = socketDe(session).gerer
-  socketDe(session).gerer = async (m, p) => {
+  const rpc = cdpDe(session).gerer
+  cdpDe(session).gerer = async (m, p) => {
     const r = await rpc(m, p)
     if (m === 'Input.dispatchMouseEvent' && p.type === 'mouseReleased') etat.marque.focus()
     if (m === 'Input.insertText') { const a = doc.activeElement; a.value = (toutSelectionne ? '' : a.value) + p.text }
@@ -1456,8 +1000,8 @@ function pageGestes(html) {
   const p = pagePilotee(html)
   p.dom.window.Element.prototype.getBoundingClientRect = () => ({ x: 10, y: 10, width: 20, height: 20 })
   p.etat.params = []
-  const rpc = socketDe(p.session).gerer
-  socketDe(p.session).gerer = async (m, params) => {
+  const rpc = cdpDe(p.session).gerer
+  cdpDe(p.session).gerer = async (m, params) => {
     if (m !== 'Runtime.evaluate') p.etat.params.push({ m, t: Date.now(), ...params })
     return rpc(m, params)
   }
@@ -1531,32 +1075,6 @@ test('gestes : une cible SANS boîte (non rendue) est refusée avant tout évén
   assert.deepEqual(etat.emis, [])
 })
 
-// ------------------------------------------------- dernierTelechargement
-
-/** Disque factice d'un dossier de téléchargements : `fichiers` = { nom: { t, contenu } }. */
-const disqueTelechargements = (fichiers) => ({
-  existe: () => true,
-  lister: () => Object.keys(fichiers),
-  dater: (chemin) => fichiers[chemin.split(/[\\/]/).pop()].t,
-  lire: (chemin) => fichiers[chemin.split(/[\\/]/).pop()].contenu,
-})
-
-test('dernierTelechargement : le plus RÉCENT, puis le suivant — jamais deux fois le même', async () => {
-  const fichiers = { 'a.json': { t: 1, contenu: '{"a":1}' }, 'b.json': { t: 2, contenu: '{"b":2}' } }
-  const session = { profile: joinPath('profil') }
-  const premier = await dernierTelechargement(session, { disque: disqueTelechargements(fichiers), timeoutMs: 50, pasMs: 5 })
-  assert.deepEqual(premier, { chemin: joinPath('profil', DOSSIER_TELECHARGEMENTS, 'b.json'), nom: 'b.json', contenu: '{"b":2}' })
-  assert.equal((await dernierTelechargement(session, { disque: disqueTelechargements(fichiers), timeoutMs: 50, pasMs: 5 })).nom, 'a.json')
-  await assert.rejects(() => dernierTelechargement(session, { disque: disqueTelechargements(fichiers), timeoutMs: 30, pasMs: 5 }), /aucun fichier téléchargé complet en 30 ms/)
-})
-
-test('dernierTelechargement : un téléchargement EN COURS (.crdownload) est attendu, puis nommé à l’échéance', async () => {
-  const fichiers = { 'x.json': { t: 1, contenu: '{}' }, 'y.json.crdownload': { t: 2, contenu: '' } }
-  await assert.rejects(() => dernierTelechargement({ profile: 'p' }, { disque: disqueTelechargements(fichiers), timeoutMs: 30, pasMs: 5 }), /en cours : y\.json\.crdownload/)
-  setTimeout(() => { delete fichiers['y.json.crdownload']; fichiers['y.json'] = { t: 3, contenu: '{"y":1}' } }, 20)
-  assert.equal((await dernierTelechargement({ profile: 'p' }, { disque: disqueTelechargements(fichiers), timeoutMs: 500, pasMs: 5 })).nom, 'y.json')
-})
-
 // ------------------------------------------------- shot ne change pas l'état capturé
 
 test('shot : par défaut, le focus RESTE — le tiroir qui se ferme au blur reste ouvert ; `neutraliser` le retire', async (t) => {
@@ -1603,14 +1121,7 @@ test('verdictDebordement : un calque ABSENT est un refus nommé, jamais un verdi
 
 test('evaluate : une expression qui mêle guillemets simples, doubles et accent grave arrive INTACTE à la page', async () => {
   const dom = new JSDOM('<button aria-label="Fin du tour">x</button>', { runScripts: 'outside-only' })
-  const ws = new EventTarget()
-  ws.readyState = WebSocket.OPEN
-  ws.send = (brut) => {
-    const m = JSON.parse(brut)
-    const value = dom.window.eval(m.params.expression)
-    queueMicrotask(() => ws.dispatchEvent(Object.assign(new Event('message'), { data: JSON.stringify({ id: m.id, result: { result: { value } } }) })))
-  }
-  const session = brancherCdp(ws)
+  const session = brancherFactice((_, { expression }) => ({ result: { value: dom.window.eval(expression) } }))
   const expression = `document.querySelector('[aria-label="Fin du tour"]').getAttribute("aria-label") + ' · ' + \`l'arc « ${'x'} »\` + " \\"cité\\""`
   assert.equal(await evaluate(session, expression), 'Fin du tour · l\'arc « x » "cité"')
 })
@@ -1658,11 +1169,11 @@ test('ATTRIBUTS_VOLATILS : le compteur d’images et la file de rendu', () => {
 
 // ------------------------------------------------- #1953 : un émetteur, une cible — tests de contrat
 
-test('verrou : `rpc` et `rpcNavigateur` refusent le domaine Input, rien ne part sur la socket', async () => {
+test('verrou : `rpc` refuse le domaine Input, rien ne part sur la CDPSession', async () => {
   const vus = []
   const session = brancherFactice(async (m) => { vus.push(m); return {} })
   await assert.rejects(() => session.rpc('Input.dispatchMouseEvent', { type: 'mousePressed', x: 1, y: 1 }), /rpc « Input\.dispatchMouseEvent » : le domaine Input n'est émis que par `geste`/)
-  await assert.rejects(() => session.rpcNavigateur('Input.dispatchKeyEvent', { type: 'keyUp' }), /domaine Input/)
+  await assert.rejects(() => session.rpc('Input.dispatchKeyEvent', { type: 'keyUp' }), /domaine Input/)
   await session.rpc('Runtime.evaluate', { expression: '1' })
   assert.deepEqual(vus, ['Runtime.evaluate'])
 })
@@ -1737,15 +1248,15 @@ test('frappe : une session non branchée n’a aucun émetteur ; `focus` exige l
 
 // ------------------------------------------------- #1953, quatrième passage : verrou, point, localiseur unique
 
-test('verrou : un `Target.sendMessageToTarget` relayant Input est refusé, la socket n’est pas exposée', async () => {
+test('verrou : un `Target.sendMessageToTarget` relayant Input est refusé, la CDPSession reste privée', async () => {
   const session = brancherFactice(async () => ({}))
-  const relais = (method) => session.rpcNavigateur('Target.sendMessageToTarget', { sessionId: 'S1', message: JSON.stringify({ id: 1, method, params: {} }) })
+  const relais = (method) => session.rpc('Target.sendMessageToTarget', { sessionId: 'S1', message: JSON.stringify({ id: 1, method, params: {} }) })
   await assert.rejects(() => relais('Input.dispatchMouseEvent'), /rpc « Target\.sendMessageToTarget » relayant « Input\.dispatchMouseEvent » : le domaine Input n'est émis que par `geste`/)
   await assert.rejects(() => session.rpc('Target.sendMessageToTarget', { message: '{pas du json' }), /message relayé illisible/)
   await relais('Runtime.evaluate')
-  assert.deepEqual(socketDe(session).envoyes.map((m) => m.method), ['Target.sendMessageToTarget'])
-  assert.ok(!socketDe(session).envoyes.some((m) => /Input\./.test(JSON.stringify(m))), 'aucun Input sur la socket')
-  assert.ok(!Object.values(session).some((v) => v === socketDe(session)), 'la session n’expose pas sa socket')
+  assert.deepEqual(cdpDe(session).envoyes.map((m) => m.method), ['Target.sendMessageToTarget'])
+  assert.ok(!cdpDe(session).envoyes.some((m) => /Input\./.test(JSON.stringify(m))), 'aucun Input sur la CDPSession')
+  assert.ok(!Object.values(session).some((v) => v === cdpDe(session)), 'la session n’expose pas sa CDPSession')
 })
 
 test('geste : `emettre` à un autre point que le point contrôlé LÈVE ; le glissé bouton tenu le quitte', async () => {
@@ -1786,8 +1297,8 @@ test('geste : une émission EN VOL non attendue (relâchement-dépôt) part AVAN
 
 test('frappe : une frappe NON ATTENDUE refusée fait LEVER la frappe, et rien ne part après son retour', async () => {
   const { etat, session } = pagePilotee('')
-  const servir = socketDe(session).gerer
-  socketDe(session).gerer = async (methode, params) => {
+  const servir = cdpDe(session).gerer
+  cdpDe(session).gerer = async (methode, params) => {
     if (methode !== 'Input.insertText') return servir(methode, params)
     await new Promise((r) => setTimeout(r, 20))
     await servir(methode, params)
@@ -1808,7 +1319,7 @@ test('geste : un glissé HORS FENÊTRE lève ; son relâchement gauche est un D�
     await emettre('souris', { type: 'mouseReleased', x: 9999, y: -50, button: 'left', clickCount: 1 })
   }), /geste : glissé « mouseReleased » au point \(9999, -50\) HORS FENÊTRE \(1024×768\) — aucun événement émis ; bouton relâché au point contrôlé \(5, 5\)$/)
   assert.deepEqual(horsFenetre.etat.emis, ['Input.dispatchMouseEvent:mousePressed', 'Input.dispatchMouseEvent:mouseReleased'])
-  assert.deepEqual(socketDe(horsFenetre.session).envoyes.filter((m) => m.method === 'Input.dispatchMouseEvent').at(-1).params, { type: 'mouseReleased', x: 5, y: 5, button: 'left', clickCount: 1 })
+  assert.deepEqual(cdpDe(horsFenetre.session).envoyes.filter((m) => m.method === 'Input.dispatchMouseEvent').at(-1).params, { type: 'mouseReleased', x: 5, y: 5, button: 'left', clickCount: 1 })
   const voile = pagePilotee('<button id="a">A</button><div class="voile" style="position:fixed">Modale</div>')
   await assert.rejects(() => geste(voile.session, { selecteur: '#a' }, { attenteMs: 50 }, async (loc, emettre) => {
     await appuyer(loc, emettre)
@@ -1816,7 +1327,7 @@ test('geste : un glissé HORS FENÊTRE lève ; son relâchement gauche est un D�
     await emettre('souris', { type: 'mouseReleased', x: 40, y: 40, button: 'left', clickCount: 1 })
   }), /geste « #a » \(dépôt\) : AUTRE COUCHE — au point \(40, 40\), div\.voile « Modale ».* ; bouton relâché au point contrôlé \(5, 5\)$/)
   assert.deepEqual(voile.etat.emis, ['Input.dispatchMouseEvent:mousePressed', 'Input.dispatchMouseEvent:mouseReleased'])
-  assert.deepEqual(socketDe(voile.session).envoyes.filter((m) => m.method === 'Input.dispatchMouseEvent').at(-1).params, { type: 'mouseReleased', x: 5, y: 5, button: 'left', clickCount: 1 })
+  assert.deepEqual(cdpDe(voile.session).envoyes.filter((m) => m.method === 'Input.dispatchMouseEvent').at(-1).params, { type: 'mouseReleased', x: 5, y: 5, button: 'left', clickCount: 1 })
 })
 
 test('geste : un relâchement-dépôt NON ATTENDU refusé sous un voile fait LEVER le geste, le recouvrant nommé', async () => {
@@ -1845,10 +1356,10 @@ test('geste : `evenements` qui échoue avec un refus EN VOL lève les DEUX, join
 })
 
 /** Rend MUETTES les émissions `Input` de `page` que `muet(methode, params)` désigne (toutes par défaut) :
- *  elles ne reçoivent JAMAIS d'accusé de réception (la socket reste ouverte). */
+ *  elles ne reçoivent JAMAIS d'accusé de réception (la CDPSession reste ouverte). */
 function rendreMuet(page, muet = (methode) => methode.startsWith('Input.')) {
-  const servir = socketDe(page.session).gerer
-  socketDe(page.session).gerer = (methode, params) => muet(methode, params) ? new Promise(() => {}) : servir(methode, params)
+  const servir = cdpDe(page.session).gerer
+  cdpDe(page.session).gerer = (methode, params) => muet(methode, params) ? new Promise(() => {}) : servir(methode, params)
   return page
 }
 
@@ -1861,7 +1372,7 @@ test('clic : un `mousePressed` sans accusé de réception est suivi de son `mous
   const { session } = pageInputMuet('<button id="a">A</button>', (methode, params) => methode === 'Input.dispatchMouseEvent' && params.type === 'mousePressed')
   await assert.rejects(() => geste(session, { selecteur: '#a' }, { attenteMs: 0, delaiEntreeMs: 40 }, clic()),
     /^Error: geste : Input\.dispatchMouseEvent : accusé de réception absent après 40 ms/)
-  assert.deepEqual(socketDe(session).envoyes.filter((m) => m.method === 'Input.dispatchMouseEvent').map((m) => m.params.type), ['mouseMoved', 'mousePressed', 'mouseReleased'])
+  assert.deepEqual(cdpDe(session).envoyes.filter((m) => m.method === 'Input.dispatchMouseEvent').map((m) => m.params.type), ['mouseMoved', 'mousePressed', 'mouseReleased'])
 })
 
 /** Les helpers EXPORTÉS de `lib.mjs` dont le corps appelle `geste` ou `frappe`, lus dans la source. */

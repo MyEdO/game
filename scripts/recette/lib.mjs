@@ -1,15 +1,11 @@
 // Pilotage de Chromium par CDP pour les recettes et étalons de l’export Web Godot.
-import { spawn, spawnSync } from 'node:child_process';
-import { writeFileSync, mkdirSync, existsSync, readdirSync, readFileSync, readlinkSync, rmSync, statSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, resolve, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
-import { attendreSync } from '../guards/lib/spawnResilient.mjs';
-import { TOLERANCE_CREATION_MS } from '../guards/lib/processusWorktrees.mjs';
-import { NAISSANCE_ABSENTE, estPidVivant, estPidVivantDepuis } from '../guards/lib/pid.mjs';
-import { IDENTITE_MESUREE } from '../test/identiteMesuree.mjs';
 import { RACINE, normaliserRacine } from '../port-dev.mjs';
+import { lancerLeNavigateurEpingle } from './navigateur.mjs';
 
 /** Racine de l'arbre depuis lequel CETTE recette tourne. */
 export const RACINE_COURANTE = normaliserRacine(RACINE);
@@ -19,45 +15,6 @@ export const DOSSIER_CAPTURES = join(os.tmpdir(), 'recette-captures', createHash
 export function validerDossierCaptures(dir = DOSSIER_CAPTURES) {
   if (typeof dir !== 'string' || !isAbsolute(dir)) throw new Error('capture : dossier absolu requis — reçu « ' + dir + ' »');
   return dir;
-}
-
-const CHROME_WINDOWS = [
-  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-  'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-];
-/** Racine des navigateurs Playwright quand `PLAYWRIGHT_BROWSERS_PATH` n'est pas posée. */
-const RACINE_PLAYWRIGHT = '/opt/pw-browsers';
-/** Exécutable sous `chromium-<N>/`, par disposition de Playwright (`chrome-linux64` dans les versions récentes). */
-const EXECUTABLES_PLAYWRIGHT = ['chrome-linux/chrome', 'chrome-linux64/chrome'];
-
-/**
- * Exécutable Chrome et arguments de lancement propres à la machine. Ordre : chemin `explicite` de
- * l'appelant, `CHROME_PATH`, chemins Windows présents (sur `win32` seulement : ailleurs ils se
- * résoudraient contre le dossier courant), puis le Chromium Playwright de plus haute
- * version sous `PLAYWRIGHT_BROWSERS_PATH` (défaut `/opt/pw-browsers`), trouvé par lecture du dossier
- * (`chromium-<N>/` suivi d'un sous-chemin de `EXECUTABLES_PLAYWRIGHT`). `--no-sandbox` en root seulement : Chromium refuse d'y
- * démarrer avec son bac à sable. PURE : `fs`, `uid` et `plateforme` injectés.
- * @param {{ explicite?: string, env: Record<string, string | undefined>, fs: { existe: (p: string) => boolean, lister: (d: string) => string[] }, uid?: number, plateforme: string }} o
- * @returns {{ chemin: string, args: string[] }}
- */
-export function resoudreChrome({ explicite, env, fs, uid, plateforme }) {
-  const args = uid === 0 ? ['--no-sandbox'] : [];
-  const direct = explicite || env.CHROME_PATH;
-  if (direct) return { chemin: direct, args };
-  const windows = plateforme === 'win32' ? CHROME_WINDOWS.find((p) => fs.existe(p)) : undefined;
-  if (windows) return { chemin: windows, args };
-  const racine = env.PLAYWRIGHT_BROWSERS_PATH || RACINE_PLAYWRIGHT;
-  const playwright = (fs.existe(racine) ? fs.lister(racine) : [])
-    .map((d) => /^chromium-(\d+)$/.exec(d))
-    .filter(Boolean)
-    .sort((a, b) => Number(b[1]) - Number(a[1]))
-    .flatMap((m) => EXECUTABLES_PLAYWRIGHT.map((e) => `${racine}/${m[0]}/${e}`))
-    .find((p) => fs.existe(p));
-  if (playwright) return { chemin: playwright, args };
-  throw new Error(
-    `aucun Chrome trouvé — pose CHROME_PATH, ou installe Chrome (${CHROME_WINDOWS.join(', ')}) ` +
-      `ou un Chromium Playwright (${EXECUTABLES_PLAYWRIGHT.map((e) => `${racine}/chromium-*/${e}`).join(', ')})`,
-  );
 }
 
 /** Attend `ms` millisecondes. */
@@ -75,6 +32,7 @@ const NAV_MESSAGES = [
   /Execution context was destroyed/i,
   /Cannot find context with specified id/i,
   /Target closed/i,
+  /Target page, context or browser has been closed/i,
   /Session with given id not found/i,
   /No target with given id/i,
 ];
@@ -101,261 +59,6 @@ function cdpError(message) {
   const e = new Error(message);
   if (isNavigationError(e)) e.code = TARGET_NAVIGATED;
   return e;
-}
-
-function validerProcessus(processus) {
-  if (!Array.isArray(processus)) throw new Error('killChromeTree : instantané des processus malformé, tableau attendu');
-  const vus = new Set();
-  for (const [i, p] of processus.entries()) {
-    if (!Number.isSafeInteger(p?.pid) || p.pid <= 0 || !Number.isSafeInteger(p?.parent) || p.parent < 0 || vus.has(p.pid) || !Number.isFinite(p.cree) || p.cree < 0) {
-      throw new Error('killChromeTree : instantané des processus malformé, entrée ' + i + ' — PID positif unique, parent entier positif ou nul et date de création finie, positive ou nulle, attendus');
-    }
-    vus.add(p.pid);
-  }
-  return processus;
-}
-
-/** Instantané CIM des processus : un processus sans date de création LÈVE, la lecture échoue. */
-export const COMMANDE_PROCESSUS_CIM = 'ConvertTo-Json -Compress -InputObject @(Get-CimInstance Win32_Process -Filter "ProcessId > 0" | ForEach-Object { if (-not $_.CreationDate) { throw "date de creation absente, PID $($_.ProcessId)" }; [pscustomobject]@{ ProcessId = $_.ProcessId; ParentProcessId = $_.ParentProcessId; Cree = [int64]($_.CreationDate.ToUniversalTime() - [datetime]\'1970-01-01\').TotalMilliseconds } })';
-
-/** Instantané PID/parent/création (`cree`, ms epoch, EXIGÉE) via CIM sous Windows, à la milliseconde,
- *  ps ailleurs (`etimes`, à la seconde, d'où `TOLERANCE_CREATION_MS`) ; toute observation illisible refuse. Un zombie
- *  (`stat` en `Z`) est un processus mort, que son parent n'a pas recueilli : il n'est pas de l'instantané. */
-export function lireProcessus({ plateforme = process.platform, executer = spawnSync, horloge = Date.now } = {}) {
-  const r = plateforme === 'win32'
-    ? executer('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', COMMANDE_PROCESSUS_CIM], { encoding: 'utf8' })
-    : executer('ps', ['-eo', 'pid=,ppid=,etimes=,stat='], { encoding: 'utf8' });
-  if (r.error) throw r.error;
-  if (r.status !== 0) throw new Error(`killChromeTree : observation des processus impossible (code ${r.status}) — ${r.stderr || ''}`);
-  if (plateforme === 'win32') {
-    const lignes = JSON.parse(r.stdout);
-    if (!Array.isArray(lignes)) throw new Error('killChromeTree : instantané des processus malformé, tableau attendu');
-    return validerProcessus(lignes.map((p) => ({ pid: p?.ProcessId, parent: p?.ParentProcessId, cree: p?.Cree })));
-  }
-  const maintenant = horloge();
-  const lignes = r.stdout.trim().split('\n').filter(Boolean).map((s) => {
-    const ligne = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s*$/.exec(s);
-    if (!ligne) throw new Error('killChromeTree : ligne de processus malformée « ' + s + ' »');
-    return { pid: Number(ligne[1]), parent: Number(ligne[2]), cree: Math.max(0, maintenant - Number(ligne[3]) * 1000), zombie: ligne[4].startsWith('Z') };
-  });
-  return validerProcessus(lignes).filter((p) => !p.zombie).map(({ pid, parent, cree }) => ({ pid, parent, cree }));
-}
-
-/** ÉCHÉANCE d'extinction d'un Chrome et de libération de son profil, qui tient la CHARGE : #2540, une
- *  observation CIM coûte 600 à 800 ms sur une machine chargée, et l'extinction y dépassait 2000 ms. */
-export const ATTENTE_EXTINCTION_MS = 15000;
-
-/** Arrête l’arbre puis observe son extinction jusqu'à une échéance synchrone prise APRÈS l'arrêt,
- *  indépendamment du code taskkill. Chaque PID suivi conserve sa première date de création. Une
- *  nouvelle filiation exige une naissance compatible avec celle du parent suivi et antérieure à son
- *  éventuel remplacement. Un descendant découvert après coup doit être né avant l'arrêt. */
-export function killChromeTree(chrome, { plateforme = process.platform, executer = spawnSync, observer = () => lireProcessus({ plateforme, executer }), tuerPid = (pid) => process.kill(pid, 'SIGKILL'), attenteMs = ATTENTE_EXTINCTION_MS, horloge = Date.now, patienter = attendreSync } = {}) {
-  if (!Number.isInteger(chrome.pid) || chrome.pid <= 0) throw new Error('killChromeTree : PID racine absent, arbre non observable');
-  if (!Number.isFinite(attenteMs) || attenteMs < 0) throw new Error('killChromeTree : délai non fini ou négatif');
-  const avant = validerProcessus(observer());
-  const suivis = new Map([[chrome.pid, undefined]]);
-  const remplacements = new Map();
-  const tolerance = TOLERANCE_CREATION_MS[plateforme === 'win32' ? 'cim' : 'ps'];
-  const suivre = (instantane, debutArret = Infinity) => {
-    const candidats = new Map();
-    for (const p of instantane) {
-      const naissance = suivis.get(p.pid);
-      const memeProcessus = naissance === undefined
-        ? p.cree <= debutArret + tolerance
-        : Math.abs(p.cree - naissance) <= tolerance;
-      if (memeProcessus) candidats.set(p.pid, p);
-      else if (naissance !== undefined && p.cree > naissance && !remplacements.has(p.pid)) remplacements.set(p.pid, p.cree);
-    }
-    const racine = candidats.get(chrome.pid);
-    if (racine && suivis.get(chrome.pid) === undefined) suivis.set(chrome.pid, racine.cree);
-    for (let n = -1; n !== suivis.size;) {
-      n = suivis.size;
-      for (const p of candidats.values()) {
-        if (suivis.has(p.pid)) continue;
-        const parentSuivi = suivis.get(p.parent);
-        if (parentSuivi === undefined) continue;
-        const naissanceParent = candidats.get(p.parent)?.cree ?? parentSuivi;
-        const remplacement = remplacements.get(p.parent);
-        if (p.cree < naissanceParent - tolerance || (remplacement !== undefined && p.cree >= remplacement - tolerance)) continue;
-        suivis.set(p.pid, p.cree);
-      }
-    }
-    return [...candidats.values()].filter((p) => suivis.has(p.pid));
-  };
-  suivre(avant);
-  const lireHeure = () => {
-    const t = horloge();
-    if (!Number.isFinite(t)) throw new Error('killChromeTree : horloge non finie');
-    return t;
-  };
-  const debut = lireHeure();
-  let r;
-  if (plateforme === 'win32') {
-    r = executer('taskkill', ['/PID', String(chrome.pid), '/T', '/F'], { encoding: 'utf8' });
-  } else {
-    for (const pid of [...suivis.keys()].reverse()) {
-      try { tuerPid(pid); } catch (e) { if (e.code !== 'ESRCH') throw e; }
-    }
-  }
-  const fin = lireHeure() + attenteMs;
-  let survivants;
-  for (;;) {
-    const apres = validerProcessus(observer());
-    const maintenant = lireHeure();
-    survivants = suivre(apres, debut);
-    if (!survivants.length) return { racine: chrome.pid, observes: [...suivis.keys()], survivants: [] };
-    if (maintenant >= fin) break;
-    patienter(Math.min(50, fin - maintenant));
-    if (lireHeure() <= maintenant) throw new Error('killChromeTree : horloge sans progression après attente');
-  }
-  throw new Error(`killChromeTree : processus survivants ${survivants.map((p) => p.pid).join(', ')} après arrêt de ${chrome.pid} (code ${r?.status ?? 'signal'}) et ${attenteMs} ms d’attente — ${r?.stderr || r?.stdout || ''}`);
-}
-
-/**
- * Filet de sécurité process-wide : tout Chrome spawné par ce module qui survivrait à un chemin
- * d'échec non couvert (script tiers oubliant son try/finally, SIGTERM d'un lanceur à délai, rendu en sortie) est tué
- * + son profil purgé à la sortie du process — jamais de fuite silencieuse. `process.on('exit')` est SYNCHRONE : l'arrêt
- * (`killChromeTree`) et la purge (`purgerProfil`, retentée jusqu'à `ATTENTE_EXTINCTION_MS`) y attendent
- * en synchrone (`attendreSync`).
- */
-const activeChildren = new Set();
-
-/** Le filet de sortie sur `enfants` : chaque Chrome tué, chaque profil supprimé ; un échec est NOMMÉ
- *  (`signaler`) et n'arrête pas les suivants. Rend la liste des échecs. */
-export function nettoyerALaSortie(enfants, { tuer = killChromeTree, supprimer = (p) => { if (!purgerProfil(p)) throw new Error(`toujours présent après ${ATTENTE_EXTINCTION_MS} ms`); }, signaler = (m) => console.error(m) } = {}) {
-  const echecs = [];
-  for (const { chrome, profile } of enfants) {
-    for (const [quoi, geste] of [[`Chrome ${chrome.pid}`, () => tuer(chrome)], [`profil ${profile}`, () => supprimer(profile)]]) {
-      try {
-        geste();
-      } catch (e) {
-        echecs.push(`${quoi} : ${e.message}`);
-        signaler(`recette — filet de sortie : ${quoi} non nettoyé — ${e.message}`);
-      }
-    }
-  }
-  return echecs;
-}
-process.on('exit', () => { nettoyerALaSortie(activeChildren); });
-process.on('SIGTERM', () => process.exit(143));
-
-/** `resoudreChrome` sur le disque et l'environnement réels. */
-const chromeDeLaMachine = (explicite) =>
-  resoudreChrome({ explicite, env: process.env, fs: { existe: existsSync, lister: readdirSync }, uid: process.getuid?.(), plateforme: process.platform });
-
-/** Le port et l'URL WebSocket du navigateur qui tient le profil `profile`, lus dans le `DevToolsActivePort` que
- *  Chrome lancé avec `--remote-debugging-port=0` y écrit (le port, puis le chemin du WebSocket du navigateur),
- *  attendu `timeoutMs` au plus : un fichier absent, vide ou d'une seule ligne s'attend. */
-export async function lireDevToolsActivePort(profile, timeoutMs = 10000, { lire = (chemin) => readFileSync(chemin, 'utf8') } = {}) {
-  const fichier = join(profile, 'DevToolsActivePort');
-  const deadline = Date.now() + timeoutMs;
-  let lu = 'absent';
-  while (Date.now() < deadline) {
-    try {
-      const [ligne1 = '', ligne2 = ''] = lire(fichier).split('\n').map((l) => l.trim());
-      const port = Number(ligne1);
-      if (Number.isInteger(port) && port > 0 && ligne2.startsWith('/')) return { port, wsUrl: `ws://127.0.0.1:${port}${ligne2}` };
-      lu = JSON.stringify(`${ligne1}\n${ligne2}`.trim());
-    } catch (e) {
-      if (e.code !== 'ENOENT') throw e;
-    }
-    await sleep(250);
-  }
-  throw new Error(`Chrome (CDP) : ${fichier} sans ses deux lignes (port, chemin du WebSocket) après ${timeoutMs}ms — dernière lecture : ${lu}`);
-}
-
-/** Préfixe des profils Chrome JETABLES du kit, sous `os.tmpdir()` — la purge des orphelins le lit. */
-export const PREFIXE_PROFIL = 'recette-cdp-profile-';
-
-/** Nom d'un profil : il porte le PID du process qui lance Chrome (`p<pid>`) et sa naissance (`Date.now()`,
- *  posé par ce process), relus par `purgerProfilsOrphelins` (#2603). */
-export const nomDeProfil = (pid) => `${PREFIXE_PROFIL}p${pid}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
-
-/** Le lanceur consigné dans un nom de profil (`nomDeProfil`) : `{ pid, naissance }`, ou `null` si le nom n'en porte pas (#2603). */
-export function pidDeProfil(nom) {
-  const m = new RegExp(`^${PREFIXE_PROFIL}p(\\d+)-(\\d+)-`).exec(nom);
-  return m ? { pid: Number(m[1]), naissance: Number(m[2]) } : null;
-}
-
-/** Sous-dossier du profil jetable où Chrome dépose les téléchargements (`launchSession`). */
-export const DOSSIER_TELECHARGEMENTS = 'telechargements';
-
-/**
- * Le DERNIER fichier téléchargé par la page (`{ chemin, nom, contenu }`, contenu lu en UTF-8) : le
- * plus récent du dossier de téléchargements du profil que cette session n'a jamais rendu. Attend
- * `timeoutMs` qu'un fichier COMPLET arrive (aucun `.crdownload` en cours) ; à l'échéance, LÈVE en
- * nommant le dossier et les téléchargements encore en cours. Le dossier vit dans le profil jetable :
- * il est purgé avec lui (`purgerProfil`).
- */
-export async function dernierTelechargement(session, { timeoutMs = 15000, pasMs = 200, disque = DISQUE } = {}) {
-  if (!session.profile) throw new Error('dernierTelechargement : la session ne porte aucun profil');
-  const dossier = join(session.profile, DOSSIER_TELECHARGEMENTS);
-  session.telechargementsRendus ??= new Set();
-  const fin = Date.now() + timeoutMs;
-  for (;;) {
-    const noms = disque.existe(dossier) ? disque.lister(dossier) : [];
-    const enCours = noms.filter((n) => n.endsWith('.crdownload'));
-    const neufs = noms.filter((n) => !n.endsWith('.crdownload') && !session.telechargementsRendus.has(n));
-    if (neufs.length && !enCours.length) {
-      const nom = neufs.map((n) => ({ n, t: disque.dater(join(dossier, n)) })).sort((a, b) => b.t - a.t)[0].n;
-      session.telechargementsRendus.add(nom);
-      const chemin = join(dossier, nom);
-      return { chemin, nom, contenu: disque.lire(chemin) };
-    }
-    if (Date.now() >= fin) {
-      throw new Error(`dernierTelechargement : aucun fichier téléchargé complet en ${timeoutMs} ms dans ${dossier}${enCours.length ? ` — en cours : ${enCours.join(', ')}` : ''}`);
-    }
-    await sleep(pasMs);
-  }
-}
-
-/** Options de lancement de Chrome : JAMAIS `detached` — sous win32 l'arbre Chrome meurt avec le process
- *  qui l'a lancé (job object de libuv), donc un gardien tué ne laisse aucun Chrome orphelin (K9). */
-export const OPTIONS_SPAWN_CHROME = Object.freeze({ stdio: 'ignore' });
-
-/** Le disque réel, utilisé pour lire les téléchargements et purger les profils Chrome. */
-export const DISQUE = Object.freeze({
-  existe: existsSync,
-  lister: readdirSync,
-  lire: (chemin) => readFileSync(chemin, 'utf8'),
-  dater: (chemin) => statSync(chemin).mtimeMs,
-  lireLien: (chemin) => {
-    try { return readlinkSync(chemin); } catch (e) { if (e.code === 'ENOENT') return null; throw e; }
-  },
-  supprimer: (chemin) => rmSync(chemin, { recursive: true, force: true }),
-});
-
-/** Codes d'une suppression REFUSÉE parce qu'un handle est encore tenu (Windows, après la mort de Chrome). */
-const CODES_HANDLE_TENU = Object.freeze(['EBUSY', 'EPERM', 'ENOTEMPTY']);
-
-/**
- * Supprime un profil temporaire CDP et VÉRIFIE qu'il n'existe plus : Windows retient des handles
- * quelques instants après la mort de Chrome (EBUSY/EPERM), on réessaie à pas croissants jusqu'à
- * l'échéance `echeanceMs`. SYNCHRONE : le filet de sortie (`process.on('exit')`) la joue aussi. Rend
- * `true` si le dossier est absent à la fin, `false` sinon — jamais une purge supposée.
- */
-export function purgerProfil(profil, { echeanceMs = ATTENTE_EXTINCTION_MS, pasMs = 100, disque = DISQUE, horloge = Date.now, patienter = attendreSync } = {}) {
-  const fin = horloge() + echeanceMs;
-  for (let i = 1; ; i++) {
-    try {
-      disque.supprimer(profil);
-    } catch (e) {
-      if (!CODES_HANDLE_TENU.includes(e.code)) throw e;
-    }
-    if (!disque.existe(profil)) return true;
-    const reste = fin - horloge();
-    if (reste <= 0) return false;
-    patienter(Math.min(pasMs * i, reste));
-  }
-}
-
-/** Attend la SORTIE du process Chrome (`exit`), `delaiMs` au plus : le profil se libère après elle. */
-async function attendreSortie(chrome, delaiMs = 5000) {
-  if (chrome.exitCode !== null || chrome.signalCode !== null) return;
-  await new Promise((resolve) => {
-    const fin = setTimeout(resolve, delaiMs);
-    chrome.once('exit', () => { clearTimeout(fin); resolve(); });
-  });
 }
 
 /**
@@ -393,75 +96,35 @@ export async function pourChaqueVue(session, fn, { reposMs = 500 } = {}) {
   }
 }
 
+/** Drapeaux de Playwright qui changent le rendu ou les capacités de pointage des recettes. */
+const DRAPEAUX_DE_RENDU = [
+  '--hide-scrollbars',
+  '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',
+  '--enable-features=CDPScreenshotNewSurface',
+  '--force-color-profile=srgb',
+];
+
 /**
- * Lance Chrome headless et attache une session CDP dédiée (targetId + sessionId propres).
- *
- * Viewport par DÉFAUT = la vue de RÉFÉRENCE (`VUE_REFERENCE`, bureau 1707×780) : la fenêtre que
- * l'utilisateur a RÉELLEMENT devant lui. Le défaut historique de 1280 a fait juger « étriqués »
- * pendant deux jours des écrans qui rendaient juste à leur largeur de référence (lot « matières &
- * proportions », #393), et les 900px de haut des recettes suivantes ne tiennent sur AUCUN de ses
- * écrans. Une recette responsive passe sa vue explicitement (`pourChaqueVue`, `setViewport`).
- * `args` : des drapeaux de Chrome propres à la recette (le WebGL logiciel de l'hôte Godot, `hotes/godot/recette.mjs`).
+ * Attache une session CDP à une page du Chromium épinglé. La taille par défaut est celle de
+ * `VUE_REFERENCE`. `args` porte les drapeaux propres à la recette, dont le WebGL logiciel de Godot.
  */
-export async function launchSession({ chromePath, width = VUE_REFERENCE.largeur, height = VUE_REFERENCE.hauteur, timeoutMs = 10000, args = [] } = {}) {
-  const lancement = chromeDeLaMachine(chromePath);
-  const profile = join(os.tmpdir(), nomDeProfil(process.pid));
-  mkdirSync(profile, { recursive: true });
-  const chrome = spawn(lancement.chemin, [
-    ...lancement.args, '--headless=new', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
-    `--window-size=${width},${height}`, '--no-first-run', '--no-default-browser-check', ...args, 'about:blank',
-  ], { ...OPTIONS_SPAWN_CHROME });
-  const childEntry = { chrome, profile };
-  activeChildren.add(childEntry);
-
-  // Tout échec APRÈS le spawn (avant qu'un `session` ne soit rendu à l'appelant, donc avant qu'il
-  // puisse appeler `session.close()`) doit tuer ce Chrome et purger son profil ici — sinon fuite.
+export async function launchSession({ width = VUE_REFERENCE.largeur, height = VUE_REFERENCE.hauteur, timeoutMs = 10000, args = [] } = {}) {
+  const navigateur = await lancerLeNavigateurEpingle({
+    timeout: timeoutMs,
+    args: [`--window-size=${width},${height}`, ...args],
+    ignoreDefaultArgs: DRAPEAUX_DE_RENDU,
+    chromiumSandbox: process.getuid?.() !== 0,
+  });
   try {
-    const { port, wsUrl } = await lireDevToolsActivePort(profile, timeoutMs); // même délai réglable que l’amorçage de l’app
-    const ws = new WebSocket(wsUrl);
-    await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
-
-    const session = brancherCdp(ws, { chrome, profile, port });
-
-    const { targetId } = await session.rpc('Target.createTarget', { url: 'about:blank' });
-    session.targetId = targetId;
-    const { sessionId } = await session.rpc('Target.attachToTarget', { targetId, flatten: true });
-    session.sessionId = sessionId;
-
+    const page = await navigateur.newPage({ viewport: null });
+    const session = brancherCdp(await page.context().newCDPSession(page), navigateur);
     await session.rpc('Page.enable');
     await session.rpc('Runtime.enable');
-    await session.rpc('Emulation.setDeviceMetricsOverride', {
-      width, height, deviceScaleFactor: 1, mobile: false,
-    });
-    // Les téléchargements vont DANS le profil jetable (`dernierTelechargement`) : purgés avec lui.
-    const telechargements = join(profile, DOSSIER_TELECHARGEMENTS);
-    mkdirSync(telechargements, { recursive: true });
-    await session.rpcNavigateur('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: telechargements });
-
-    /** Ferme le target CDP + tue le process Chrome + purge le profil temp (toujours appeler en fin de
-     *  script). Rend `{ profilPurge }` : la purge est VÉRIFIÉE (`purgerProfil`), jamais supposée. */
-    session.close = async () => {
-      try {
-        await session.rpcNavigateur('Target.closeTarget', { targetId: session.targetId });
-      } catch (e) {
-        if (!cibleDejaPartie(e)) throw e;
-      }
-      ws.close();
-      killChromeTree(chrome);
-      await attendreSortie(chrome);
-      const profilPurge = purgerProfil(profile);
-      activeChildren.delete(childEntry);
-      return { profilPurge };
-    };
-
+    await session.rpc('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    session.close = () => navigateur.close();
     return session;
   } catch (e) {
-    await leverApresNettoyage(e, async () => {
-      killChromeTree(chrome);
-      await attendreSortie(chrome);
-      purgerProfil(profile);
-      activeChildren.delete(childEntry);
-    });
+    await leverApresNettoyage(e, () => navigateur.close());
   }
 }
 
@@ -489,77 +152,50 @@ export async function leverApresNettoyage(principale, nettoyage) {
   throw principale;
 }
 
-/**
- * BRANCHE une connexion CDP de niveau NAVIGATEUR (`ws`) : appels en vol, écouteurs, rejet TYPÉ des
- * appels en vol quand la socket se coupe. Rend la `session` : `rpc` porte le `sessionId` de la cible
- * attachée, `rpcNavigateur` jamais (niveau navigateur : `Target.*`).
- */
-export function brancherCdp(ws, champs = {}) {
-  let id = 0;
-  const pending = new Map();
-  const listeners = new Set();
-  let plantee = false;
-  const pagePlantee = () => Object.assign(new Error('la page a planté (Inspector.targetCrashed) : son processus de rendu est mort'), { code: PAGE_PLANTEE });
-  const session = { chrome: null, listeners, sessionId: null, targetId: null, profile: null, contextCleared: false, ...champs };
-  ws.addEventListener('message', (ev) => {
-    const m = JSON.parse(typeof ev.data === 'string' ? ev.data : ev.data.toString());
-    if (m.method === 'Runtime.executionContextsCleared' && (!m.sessionId || m.sessionId === session.sessionId)) {
-      session.contextCleared = true;
-    }
-    if (m.id && pending.has(m.id)) {
-      const { resolve, reject } = pending.get(m.id);
-      pending.delete(m.id);
-      if (m.error) reject(cdpError(m.error.message)); else resolve(m.result);
-    }
-    // Page PLANTÉE (son processus de rendu est mort) : Chrome ne répond plus à aucun appel adressé à sa
-    // session. Ceux en vol sont rejetés TYPÉS, ceux à venir le sont à l'envoi (`envoyer`).
-    if (m.method === 'Inspector.targetCrashed' && m.sessionId === session.sessionId) {
-      plantee = true;
-      for (const [mid, { reject, sessionId }] of pending) {
-        if (sessionId !== session.sessionId) continue;
-        pending.delete(mid);
-        reject(pagePlantee());
-      }
-    }
-    for (const fn of listeners) fn(m);
-  });
-  // Socket coupée alors que des appels sont en vol : les rejeter TYPÉS plutôt que de les laisser
-  // pendre pour toujours (un `await session.rpc(...)` jamais réglé fige le script sans message).
-  const cibleFermee = () => {
-    const e = new Error('Inspected target navigated or closed');
-    e.code = TARGET_NAVIGATED;
-    return e;
+/** Branche une CDPSession de page et type le rejet des appels lors d'un crash ou d'une coupure. */
+export function brancherCdp(cdp, navigateur) {
+  const session = { listeners: new Set() };
+  const enVol = new Set();
+  let fin;
+  const terminer = (erreur) => {
+    fin ??= erreur;
+    for (const rejeter of enVol) rejeter(fin);
+    enVol.clear();
   };
-  ws.addEventListener('close', () => {
-    for (const [mid, { reject }] of pending) {
-      pending.delete(mid);
-      reject(cibleFermee());
+  cdp.on('event', (m) => {
+    if (m.method === 'Inspector.targetCrashed') {
+      terminer(Object.assign(new Error('la page a planté (Inspector.targetCrashed) : son processus de rendu est mort'), { code: PAGE_PLANTEE }));
     }
+    for (const fn of session.listeners) fn(m);
   });
-  // Socket qui n'est plus OUVERTE : `send` y est muet (aucune réponse ne viendra), l'appel est REJETÉ
-  // tout de suite, typé comme une socket coupée.
-  const envoyer = (method, params, sessionId) => new Promise((resolve, reject) => {
-    if (ws.readyState !== WebSocket.OPEN) { reject(cibleFermee()); return; }
-    if (plantee && sessionId) { reject(pagePlantee()); return; }
-    const mid = ++id;
-    const msg = { id: mid, method, params };
-    if (sessionId) msg.sessionId = sessionId;
-    pending.set(mid, { resolve, reject, sessionId });
-    ws.send(JSON.stringify(msg));
-  });
-  // Le domaine `Input` n'est émis que par `geste` et `frappe` : l'émetteur BRUT leur est remis par
-  // `emetteursBruts`, `rpc` et `rpcNavigateur` le refusent, relayé par `Target.sendMessageToTarget`
-  // compris. La socket reste dans cette fermeture : la session ne l'expose pas.
-  const verrouille = (envoi) => (method, params = {}) => {
+  const couper = () => terminer(cdpError('Inspected target navigated or closed'));
+  cdp.on('close', couper);
+  navigateur.once('disconnected', couper);
+  if (!navigateur.isConnected()) couper();
+
+  const brut = async (method, params = {}) => {
+    if (fin) throw fin;
+    let rejeter;
+    const interruption = new Promise((_, reject) => { rejeter = reject; });
+    enVol.add(rejeter);
+    try {
+      return await Promise.race([cdp.send(method, params), interruption]);
+    } catch (e) {
+      if (isNavigationError(e) && e.code !== TARGET_NAVIGATED) throw cdpError(e.message);
+      throw e;
+    } finally {
+      enVol.delete(rejeter);
+    }
+  };
+
+  // `rpc` refuse les entrées directes et relayées. Seuls `geste` et `frappe` disposent de l'émetteur.
+  session.rpc = (method, params = {}) => {
     const visee = method === RELAIS_CIBLE ? methodeRelayee(params.message) : method;
     if (visee === null) return Promise.reject(new Error(`rpc « ${method} » : message relayé illisible (JSON portant \`method\` attendu) — aucun événement émis`));
     return DOMAINE_ENTREE.test(visee)
       ? Promise.reject(new Error(`rpc « ${method === RELAIS_CIBLE ? `${method} » relayant « ${visee}` : method} » : le domaine Input n'est émis que par \`geste\` (souris, toucher) ou \`frappe\` (clavier) — aucun événement émis`))
-      : envoi(method, params);
+      : brut(method, params);
   };
-  const brut = (method, params = {}) => envoyer(method, params, session.sessionId);
-  session.rpc = verrouille(brut);
-  session.rpcNavigateur = verrouille((method, params) => envoyer(method, params, null));
   emetteursBruts.set(session, (qui, delaiMs) => (method, params) =>
     courseContreMontre(brut(method, params), delaiMs, `${qui} : ${method} : accusé de réception absent après ${delaiMs} ms (la page peut avoir reçu l'événement)`));
   return session;
@@ -695,13 +331,11 @@ export const avertissementsDe = (entries) => entries.filter((e) => e.type === 'w
  * Collecte la console de LA session courante, TOUS niveaux (`log` et `info` compris, avec leur
  * niveau), exceptions et entrées `Log` (réseau, 404, CSP, avertissements du navigateur). `errors()`
  * juge, `warnings()` se liste, `log`/`info` sont enregistrés sans juger.
- * Filtré par `sessionId` : le CDP multiplexe plusieurs sessions/onglets sur la même connexion, un
- * buffer de navigation appartient à la seule session courante.
+ * La CDPSession fournit les événements de cette seule page.
  */
 export function consoleGuard(session) {
   const entries = [];
   const handler = (m) => {
-    if (m.sessionId !== session.sessionId) return;
     const e = entreeDeConsole(m);
     if (!e) return;
     entries.push(e);
@@ -735,7 +369,6 @@ export async function espionReseau(session, { filtre } = {}) {
   const vues = [];
   const ajouter = (url) => { if (typeof url === 'string' && url && !vues.includes(url)) vues.push(url); };
   const handler = (m) => {
-    if (m.sessionId !== session.sessionId) return;
     if (m.method === 'Network.requestWillBeSent') ajouter(m.params?.request?.url);
   };
   session.listeners.add(handler);
@@ -1844,55 +1477,3 @@ export async function typeInField(session, selecteur, texte, { clear = true, att
 
 /** Frappe RÉELLE d'une touche — alias FRANÇAIS de `realKey` (même geste, même pipeline CDP). */
 export const frapperTouche = realKey;
-/** Vrai si l'échec d'un appel de fermeture dit que la cible ou la socket est DÉJÀ partie : erreur de
- *  navigation (`isNavigationError`, dont la socket coupée de `brancherCdp`), ou session inconnue du
- *  navigateur. */
-const cibleDejaPartie = (e) => isNavigationError(e) || /No session with given id/i.test(String(e?.message ?? ''));
-
-/** Le Chrome inscrit au `SingletonLock` d'un profil (lien `hôte-pid` que Chrome pose sous POSIX, sans naissance) :
- *  `{ absent: true }` sans verrou, `{ hote, pid }` lu, `{ illisible }` sinon. */
-function verrouChrome(profil, { disque = DISQUE } = {}) {
-  let cible;
-  try {
-    cible = disque.lireLien(join(profil, 'SingletonLock'));
-  } catch (e) {
-    return { illisible: e.code ?? String(e) };
-  }
-  if (cible === null) return { absent: true };
-  const m = /^(.+)-(\d+)$/.exec(cible);
-  return m ? { hote: m[1], pid: Number(m[2]) } : { illisible: cible };
-}
-
-/**
- * PURGE les profils ORPHELINS du kit (`PREFIXE_PROFIL` sous `dossier`). FAIL-SAFE : un profil ne se purge
- * que sur PREUVE qu'aucun process ne l'utilise :
- *  - son lanceur, consigné dans son nom (`pidDeProfil`), est MORT : PID absent, ou RÉUTILISÉ depuis la naissance
- *    du nom (`estPidVivantDepuis`) ;
- *  - hors win32, EN PLUS, le Chrome de son `SingletonLock` (`verrouChrome`) est mort, sur CET hôte (son
- *    existence seule, `NAISSANCE_ABSENTE` : le verrou de Chrome n'en porte pas), ou
- *    le verrou est absent : hors du job object de win32 (`OPTIONS_SPAWN_CHROME`), Chrome peut survivre
- *    à son lanceur.
- * Lanceur ou Chrome vivant → compté dans `vivants`. Nom sans PID, verrou illisible ou d'un autre hôte →
- * chemin listé dans `sansPreuve`, laissé intact. Rend `{ trouves, purges, vivants, sansPreuve, echecs }`
- * — chaque purge est VÉRIFIÉE.
- */
-export async function purgerProfilsOrphelins({
-  dossier = os.tmpdir(), disque = DISQUE, vivant = estPidVivant, identite = IDENTITE_MESUREE, plateforme = process.platform, hote = os.hostname(),
-} = {}) {
-  const trouves = disque.lister(dossier).filter((n) => n.startsWith(PREFIXE_PROFIL));
-  const bilan = { trouves: trouves.length, purges: 0, vivants: 0, sansPreuve: [], echecs: [] };
-  for (const nom of trouves) {
-    const profil = join(dossier, nom);
-    const lanceur = pidDeProfil(nom);
-    if (lanceur === null) { bilan.sansPreuve.push(profil); continue; }
-    if (estPidVivantDepuis(lanceur.pid, lanceur.naissance, identite, { estVivant: vivant })) { bilan.vivants += 1; continue; }
-    if (plateforme !== 'win32') {
-      const verrou = verrouChrome(profil, { disque });
-      if (!verrou.absent && (verrou.pid === undefined || verrou.hote !== hote)) { bilan.sansPreuve.push(profil); continue; }
-      if (!verrou.absent && estPidVivantDepuis(verrou.pid, NAISSANCE_ABSENTE, identite, { estVivant: vivant })) { bilan.vivants += 1; continue; }
-    }
-    if (purgerProfil(profil, { disque, echeanceMs: 1500 })) bilan.purges += 1;
-    else bilan.echecs.push(profil);
-  }
-  return bilan;
-}

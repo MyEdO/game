@@ -1,9 +1,7 @@
 // LE NAVIGATEUR ÉPINGLÉ DES OUTILS WEB (#4903 L6) : le build de Chromium que Playwright installe (`EPINGLE`), seul
 // navigateur des images comparées au pixel (étalons des planches, maquettes, recette d'images du roguelite) et des
-// recettes du roguelite. `lancerLeNavigateurEpingle` le lance et refuse tout autre build (`refusDuNavigateur`).
+// recettes Web Godot et du roguelite. `lancerLeNavigateurEpingle` le lance et refuse tout autre build (`refusDuNavigateur`).
 // Installation : `PLAYWRIGHT_BROWSERS_PATH=<dossier> npx -y playwright@<EPINGLE.playwright> install chromium`.
-// `scripts/recette/lib.mjs` pilote encore l'export Web Godot par CDP, sans Playwright (#5016) ; ses étalons passent le
-// même refus (`hotes/godot/etalons.mjs`).
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 
@@ -31,11 +29,33 @@ export function refusDuNavigateur(navigateur, { plateforme, architecture }) {
  *  (`channel`), jamais le headless shell ; un autre build est fermé, et son refus levé. */
 export async function lancerLeNavigateurEpingle(options = {}) {
   const navigateur = await chromium.launch({ ...options, channel: 'chromium' })
-  const { product } = await (await navigateur.newBrowserCDPSession()).send('Browser.getVersion')
-  const refus = refusDuNavigateur(product, { plateforme: process.platform, architecture: process.arch })
-  if (refus) {
-    await navigateur.close()
-    throw new Error(refus)
+  const attester = async () => {
+    const sonde = await navigateur.newBrowserCDPSession()
+    const { product } = await sonde.send('Browser.getVersion')
+    const refus = refusDuNavigateur(product, { plateforme: process.platform, architecture: process.arch })
+    if (refus) throw new Error(refus)
+    await sonde.detach()
   }
-  return navigateur
+  let rejeter
+  const rupture = new Promise((_, reject) => { rejeter = reject })
+  const couper = () => rejeter(new Error('Chromium s’est déconnecté pendant la vérification de son épingle'))
+  navigateur.once('disconnected', couper)
+  try {
+    try {
+      if (!navigateur.isConnected()) couper()
+      await Promise.race([rupture, attester()])
+    } finally {
+      navigateur.off('disconnected', couper)
+    }
+    return navigateur
+  } catch (erreur) {
+    const erreurs = [erreur]
+    try {
+      await navigateur.close()
+    } catch (nettoyage) {
+      erreurs.push(nettoyage)
+    }
+    if (erreurs.length > 1) throw new AggregateError(erreurs, erreur.message, { cause: erreur })
+    throw erreur
+  }
 }

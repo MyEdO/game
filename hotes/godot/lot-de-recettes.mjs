@@ -107,7 +107,7 @@ const PREPARER = {
   bord: (dossier, sortie) =>
     spawnSync(process.execPath, ['scripts/lancer-local.mjs', 'vitest', '--', 'vitest', 'run', 'hotes/godot/recettes/route-a-bord.hors-store.test.ts'], { cwd: RACINE, env: { ...process.env, ROUTE: dossier }, stdio: ['ignore', sortie, sortie] }).status,
 }
-/** Le délai d'un jeu ; au-delà, `recette.mjs` reçoit SIGTERM et sort en éteignant son Chrome (`scripts/recette/lib.mjs`). */
+/** Le délai d'un jeu ; au-delà, `recette.mjs` reçoit SIGTERM et sort. */
 const DELAI_MS = 90 * 60 * 1000
 
 /** Le code de sortie de `node <args>` lancé depuis la racine, sa sortie et ses erreurs dans le descripteur `sortie`,

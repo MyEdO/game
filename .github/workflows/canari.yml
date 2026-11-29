@@ -135,18 +135,23 @@ jobs:
         continue-on-error: true
         if: ${{ !cancelled() && steps.server-install.outcome == 'success' }}
         run: npm run server:typecheck
-      # La passe des maquettes (#4585, `npm run godot:maquettes`) : chaque état de chaque écran de
-      # `hotes/godot/cibles/propositions/sources/maquettes/` rendu et relevé, 10 à 15 min, trop lourd pour le budget de
-      # `ci.yml`. Le Chromium épinglé des planches (`EPINGLE`, scripts/recette/navigateur.mjs, que `rendre.mjs` lance), installé
-      # ici par le Playwright des devDependencies sous le même `PLAYWRIGHT_BROWSERS_PATH` que les étalons.
-      - id: godot-maquettes
+      # Chromium des maquettes, des étalons et des recettes Web, épinglé dans scripts/recette/navigateur.mjs.
+      - id: godot-chromium
         continue-on-error: true
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/chromium-epingle
         run: |
-          npx playwright install chromium
-          npm run godot:maquettes
+          npx playwright install chromium --no-shell
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          echo "PLAYWRIGHT_BROWSERS_PATH=$PLAYWRIGHT_BROWSERS_PATH" >> "$GITHUB_ENV"
+      # La passe des maquettes (#4585, `npm run godot:maquettes`) : chaque état de chaque écran de
+      # `hotes/godot/cibles/propositions/sources/maquettes/` rendu et relevé, 10 à 15 min, trop lourd pour le budget de
+      # `ci.yml`.
+      - id: godot-maquettes
+        continue-on-error: true
+        if: ${{ !cancelled() && steps.godot-chromium.outcome == 'success' }}
+        run: npm run godot:maquettes
       - if: ${{ !cancelled() && steps.godot-maquettes.outcome == 'failure' }}
         uses: actions/upload-artifact@v4
         with:
@@ -154,23 +159,16 @@ jobs:
           path: dist/maquettes-passe
       # L'export Web de l'hôte Godot et le lot de ses recettes dans la page (#4007), puis le même lot en natif (#3945),
       # dont les jeux rendus sur un écran virtuel et les rechargements. `ci.yml` joue `combat`, `editeur` et `compendium`
-      # en natif (`godot:recette`). Chrome est celui du runner.
+      # en natif (`godot:recette`).
       - id: godot-export
         continue-on-error: true
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node hotes/godot/construire.mjs --export --sortie "$RUNNER_TEMP/godot-web"
-      # Le banc des étalons (#3935) sur ce même export : chaque planche comparée au pixel à son étalon, dans le Chromium
-      # que l'épingle nomme (`EPINGLE`, scripts/recette/navigateur.mjs), installé par le Playwright des devDependencies
-      # sous son propre `PLAYWRIGHT_BROWSERS_PATH` posé au step : les recettes gardent le Chrome du runner.
+      # Le banc des étalons (#3935) sur ce même export : chaque planche comparée au pixel à son étalon.
       - id: godot-etalons
         continue-on-error: true
-        if: ${{ !cancelled() && steps.godot-export.outcome == 'success' }}
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/chromium-epingle
-        run: |
-          npx playwright install chromium
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-          node hotes/godot/etalons.mjs --web "$RUNNER_TEMP/godot-web" --rapport "$RUNNER_TEMP/godot-etalons"
+        if: ${{ !cancelled() && steps.godot-export.outcome == 'success' && steps.godot-chromium.outcome == 'success' }}
+        run: node hotes/godot/etalons.mjs --web "$RUNNER_TEMP/godot-web" --rapport "$RUNNER_TEMP/godot-etalons"
       - if: ${{ !cancelled() && steps.godot-etalons.outcome == 'failure' }}
         uses: actions/upload-artifact@v4
         with:
@@ -178,10 +176,8 @@ jobs:
           path: ${{ runner.temp }}/godot-etalons
       - id: godot-recettes
         continue-on-error: true
-        if: ${{ !cancelled() && steps.godot-export.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.godot-export.outcome == 'success' && steps.godot-chromium.outcome == 'success' }}
         timeout-minutes: 300
-        env:
-          CHROME_PATH: /usr/bin/google-chrome
         run: node hotes/godot/lot-de-recettes.mjs --web "$RUNNER_TEMP/godot-web" --captures "$RUNNER_TEMP/godot-recettes"
       - if: ${{ !cancelled() && steps.godot-recettes.outcome == 'failure' }}
         uses: actions/upload-artifact@v4
@@ -293,6 +289,7 @@ jobs:
             raw-check-code-refs=${{ steps.raw-check-code-refs.outcome }}
             server-install=${{ steps.server-install.outcome }}
             server-typecheck=${{ steps.server-typecheck.outcome }}
+            godot-chromium=${{ steps.godot-chromium.outcome }}
             godot-maquettes=${{ steps.godot-maquettes.outcome }}
             godot-export=${{ steps.godot-export.outcome }}
             godot-etalons=${{ steps.godot-etalons.outcome }}

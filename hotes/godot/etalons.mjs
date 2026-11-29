@@ -3,7 +3,7 @@
 // `scripts/recette/lib.mjs`), sans son monde 3D (`?planche=<nom>&monde=sans`, `projet/scripts/pont_de_planche.gd`, un
 // navigateur neuf par planche, deux planches de front par `enFileBornee`), capturée une fois dite montrée
 // (`wfrpPlancheMontree`), et comparée pixel à pixel à son étalon `etalons/<nom>.png`. Avant toute capture, le navigateur
-// lancé et la plateforme passent l'épingle (`refusDuNavigateur` : `Chrome/<EPINGLE.chrome>` sous Linux x86-64), sinon
+// lancé et la plateforme passent l'épingle (`lancerLeNavigateurEpingle`), sinon
 // le banc sort en 1. Un étalon qu'aucune planche de l'export ne porte, un pixel d'écart, un étalon absent ou d'une autre
 // taille, ou une erreur de la page, dont une méthode du pont que la planche ne sert pas, sort en 1. Le rapport
 // (`--rapport <dossier>`) garde le rendu de chaque planche, sa capture avec le monde, et une page qui les range près de
@@ -22,7 +22,6 @@ import { enFileBornee } from '../../scripts/guards/lib/fileBornee.mjs'
 import { VUE_REFERENCE, consoleGuard, launchSession, sleep, waitFor } from '../../scripts/recette/lib.mjs'
 import { DOSSIER_DES_ETALONS, MAQUETTES, VALIDES, coteACote, etalonsSansPlanche } from './planches.mjs'
 import { ecart } from '../../scripts/recette/ecart.mjs'
-import { refusDuNavigateur } from '../../scripts/recette/navigateur.mjs'
 import { FIL_DE_LA_PAGE_MS, WEBGL_LOGICIEL, servir } from './servir.mjs'
 
 const { values: o } = parseArgs({
@@ -59,13 +58,6 @@ async function comparer() {
   const orphelins = etalonsSansPlanche(readdirSync(DOSSIER_DES_ETALONS), tous)
   if (orphelins.length) {
     console.error(`[etalons] étalon(s) qu'aucune planche de l'export ne porte : ${orphelins.join(', ')}`)
-    return 1
-  }
-  const sonde = await lancer()
-  const { product } = await sonde.rpcNavigateur('Browser.getVersion').finally(() => sonde.close())
-  const refus = refusDuNavigateur(product, { plateforme: process.platform, architecture: process.arch })
-  if (refus) {
-    console.error(`[etalons] ${refus}`)
     return 1
   }
   const noms = o.planche ?? tous
@@ -128,4 +120,5 @@ async function comparer() {
   return fautes || erreurs.length ? 1 : 0
 }
 
+process.once('SIGTERM', () => process.exit(143))
 process.exitCode = await comparer()
