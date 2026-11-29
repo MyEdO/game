@@ -263,9 +263,8 @@ export function jetSurfaced(s: Jeu, c: Combatant): boolean {
  * C'est `jetSurfaced` ci-dessus, atteint par id plutôt que par objet ; le surfaçage d'un jet
  * (`rollSeam.surfaceOf`) n'y ajoute que la cadence.
  *
- * « TENU PAR UN HUMAIN » N'EST PAS « POSSÉDÉ » : `seatOwns(s, 0, ennemi)` rend vrai par REPLI quand
- * aucun siège MJ n'existe — ce repli sert l'ACTION (l'hôte exécute pour l'automate qui conduit cet
- * ennemi), pas la TENUE du dé. Un ennemi sans siège MJ, un héros `aiControlled`, un porteur inconnu
+ * « TENU PAR UN HUMAIN » N'EST PAS « POSSÉDÉ » : sans siège MJ, un ennemi est au siège du monde (`siegeDe`),
+ * qui exécute pour l'automate qui le conduit — c'est l'ACTION, pas la TENUE du dé. Un ennemi sans siège MJ, un héros `aiControlled`, un porteur inconnu
  * ne tiennent donc aucune fenêtre : leur étape se résout d'office et se montre au bilan.
  * Le MONDE fait exception par construction : `worldSeat` existe TOUJOURS et est humain — la
  * résolution de ce siège reste ici (`seatOwns` route déjà la sentinelle vers lui), jamais recopiée
