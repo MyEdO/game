@@ -7,7 +7,7 @@ import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset }
 
 type EffectTableRow = RangeeDe<typeof tablesDEffets>;
 type EffectTable = EntreeDuDataset<'effectTables'>;
-export type EffectTableLue = Omit<EffectTable, 'entries'> & { entries: (EffectTableRow & { min: number; max: number })[] };
+type EffectTableLue = Omit<EffectTable, 'entries'> & { entries: (EffectTableRow & { min: number; max: number })[] };
 
 const projeterTable = (table: EffectTable): EffectTableLue => {
   const entries = table.borneHauteOuverte

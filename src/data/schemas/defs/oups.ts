@@ -1,5 +1,6 @@
 /** LDB 14 l.21-34 */
 import { z } from 'zod';
+import type { PorteurDeDe } from '../../../engine/tables';
 import { document } from '../grammaire/document';
 import { nommerChamps } from '../grammaire/meta';
 import { enumNomme, plageSchema, sourceRefSchema } from '../grammaire/valeurs';
@@ -63,7 +64,7 @@ const doc = document(
   { rangee, deDeTirage: true, espace: { discriminant: 'kind', chargeParDiscriminant } },
 );
 
-export const schema = doc.schema;
+export const schema = doc.schema satisfies z.ZodType<PorteurDeDe>;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;

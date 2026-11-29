@@ -96,7 +96,6 @@ import {
   refLabel as refLabelSousCatalogue,
   specLabel as specLabelSousCatalogue,
 } from './schemas/catalogue/libelles';
-import { natureDeMutationDe as natureSousCatalogue } from './schemas/catalogue/mutations';
 import { poolDeSpecs } from './schemas/catalogue/ids';
 import { porteLeMarqueur } from './schemas/catalogue/marqueurs';
 import {
@@ -643,10 +642,6 @@ export type { SpecsSource } from './schemas/grammaire/valeurs';
 export type SkillData = EntreeDe<typeof skillsDef>;
 /** Talent (LDB 10), son id fermé sur l'union générée (`Id<'talent'>`). */
 export type TalentData = EntreeDe<typeof talentsDef>;
-/** Champ « Tests » d'un Talent (LDB 10) : `raw` verbatim (Codex), `matches` lus par la logique. */
-export type TalentTest = NonNullable<TalentData['test']>;
-/** UN « matcher » de Test d'un Talent (`TalentTest.matches`). */
-export type TestMatch = TalentTest['matches'][number];
 export type { ArmeDerivee, ItemCapabilities, ManiementAlternatif, TrappingData, TrappingTypeId } from './schemas/trappings.types';
 /** Groupe d'objet (taxonomie `subType` id-ifiée) : Groupe d'ARME (Base, Escrime, Deux-mains, Armes
  *  d'hast…), famille de MUNITION (Arc, Arbalète, Poudre noire…), type d'ARMURE (Plate, Mailles, Cuir
@@ -1388,10 +1383,6 @@ export function tableDesRacesAleatoires(races: ReadonlySet<RaceKey>): (typeof es
  *  NADJ 15 l.173) — app-owned éditable au Codex (`setDataset`), même référence ; chaque rangée tire l'une des deux
  *  natures (`affinerDataset` de `schemas/defs/mutation-nature.ts`). */
 export const mutationNature = datasetDe<typeof tableauDeLaNatureDeMutation>(mutationNatureJson);
-/** Le document de la race d'une espèce (`id` stable ou clé de race d'un PNJ). LDB 19 l.76-81 */
-export function natureDeMutationDe(speciesId: string | undefined): (typeof mutationNature)[number] {
-  return natureSousCatalogue(speciesId, catalogueDuProcessus());
-}
 /** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 15 l.404-418 ; MSRC 13
  *  l.69-78) — app-owned éditable au Codex (`setDataset`), même référence. */
 export const cargaisonsAleatoires = datasetDe<typeof tableauDesCargaisons>(cargaisonsAleatoiresJson);

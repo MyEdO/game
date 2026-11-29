@@ -17,7 +17,7 @@ export type MutationTable = EntreeDuDataset<'mutationTables'>;
 /** Une LIGNE d'étape d'une table de Corruption : la fourchette de `mutationTables.json` projetée
  *  sur l'**id** STABLE de la mutation référencée, plus son `label` (AFFICHAGE seul — picker de lignes).
  *  Forme compatible `TableStepRow` (`noyau/cascade.ts`) : la DONNÉE reste la seule source des plages. */
-export interface MutationTableRow {
+interface MutationTableRow {
   min: number;
   max: number;
   id: string;

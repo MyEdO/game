@@ -14,8 +14,7 @@ import {
 } from './schemas/catalogue/arcanePhenomena';
 
 export type {
-  ArcaneData, ArcanePhenomenon, ArcaneTable, ArcaneTableRow, PhenomenonScope,
-  PhenomenonTest, PhenomenonTestMod, SaturationLevel, WindSaturationEffects,
+  ArcanePhenomenon, ArcaneTable, PhenomenonScope, PhenomenonTestMod, SaturationLevel, WindSaturationEffects,
 } from './schemas/catalogue/arcanePhenomena';
 
 /** Le document VIVANT, lu ici seul : `data/overrides.ts` l'importe pour le seam. */

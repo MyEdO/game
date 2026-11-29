@@ -12,9 +12,7 @@
  * du décor, qu'un libellé joueur a le droit de porter en clair.
  */
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { bookMarkerRx as lireLeMotif, stripBookMarker as retirerLaMarque } from './schemas/catalogue/bookMarker';
-
-export const bookMarkerRx = (): RegExp => lireLeMotif(catalogueDuProcessus());
+import { stripBookMarker as retirerLaMarque } from './schemas/catalogue/bookMarker';
 
 /** Le libellé PRIVÉ de sa marque de provenance (inchangé s'il n'en porte pas). */
 export function stripBookMarker(label: string): string {

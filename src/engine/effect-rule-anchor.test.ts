@@ -138,7 +138,7 @@ function unanchoredCallsites(): Callsite[] {
  * décroître : ancrer un callsite (poser `effectId`/`sourceSpellId` sur son `OpsCtx`) impose de l'ôter d'ici.
  */
 const BASELINE: string[] = [
-  "engine/domainAttributes.ts | ops | { rng, idNeuf, label: 'Attribut de domaine' }", // ops d'un Attribut de domaine de magie
+  "engine/domainAttributes.ts | ops | { rng, idNeuf, label: 'Attribut de domaine', catalogue: cat }", // ops d'un Attribut de domaine de magie
   'engine/shipCritical.ts | ops | { rng, idNeuf, hull }', // conséquence du coup à l'équipage d'un critique de navire (branche d'échec du nœud, ou ops certaines) ; la COQUE entre au contexte depuis #1657 B3-2b-c (la hauteur de chute se lit par sa Taille, MDG 13 l.684)
   'engine/shipCritical.ts | crit.ops | { rng, idNeuf, crew }', // ops d'un critique de navire (équipage)
   'engine/shipCritical.ts | set.shrapnelHit! | { rng, idNeuf }', // éclats d'un critique de navire (le `!` tient l'anomalie NOMMÉE juste au-dessus : un jeu sans `shrapnelHit` ne peut pas porter d'Éclats)
@@ -158,8 +158,8 @@ const BASELINE: string[] = [
   // à viser à ce jour) — les deux lignes s'ôtent d'ici le jour où elle existe.
   'noyau/sequenceCore.ts | [...ops] | { idNeuf: get().forgerUnId, rng: battleRng(), caster: c, ...campAdvantageHooks(get) }', // ops de manche aux vainqueurs et aux perdants de la manche
   'noyau/sequenceCore.ts | [...decl.attrition] | { idNeuf: get().forgerUnId, rng: battleRng(), caster: c }', // ops d'attrition d'intervalle
-  'noyau/monde/zones.ts | z.onCross | { idNeuf, caster: resolveCaster(z.casterId), rng, label: z.label, resolveTrapping }', // ops de franchissement d'une zone d'effet
-  'noyau/monde/zones.ts | z.perRound | { idNeuf, caster, rng, label: z.label, resolveTrapping }', // ops récurrentes d'une zone d'effet
+  'noyau/monde/zones.ts | z.onCross | { idNeuf, caster: resolveCaster(z.casterId), rng, label: z.label, resolveTrapping, catalogue: cat }', // ops de franchissement d'une zone d'effet
+  'noyau/monde/zones.ts | z.perRound | { idNeuf, caster, rng, label: z.label, resolveTrapping, catalogue: cat }', // ops récurrentes d'une zone d'effet
 ];
 
 describe('ancrage de règle des ActiveEffect posés', () => {

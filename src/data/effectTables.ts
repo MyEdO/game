@@ -4,8 +4,6 @@ import { datasetDe } from './schemas/datasets';
 import type * as tablesDEffets from './schemas/defs/tables';
 import effectTablesJson from './tables.json';
 
-export type { EffectTableLue } from './schemas/catalogue/effectTables';
-
 /** Toutes les tables d'effets vivantes du Compendium. */
 export const effectTables = datasetDe<typeof tablesDEffets>(effectTablesJson);
 
