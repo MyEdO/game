@@ -5,6 +5,7 @@
  * dialecte de `miscast.json` (terme `{ sinPoints }`, `engine/miscast.ts`) n'en devient un qu'au tirage
  * (`rollMiscast`), qui lie les Points de Péché du lanceur (LDB 40 l.58) : ses ops se lisent donc après ce tirage.
  */
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { humanizeOp } from './humanize';
 import { t } from '../../i18n';
@@ -37,7 +38,7 @@ function opsDe(noeud: unknown, out: GameOp[] = []): GameOp[] {
 function opsDesContrecoups(): GameOp[] {
   return (['mineure', 'majeure', 'colere'] as MiscastSeverity[]).flatMap((gravite) =>
     miscastTableRows(miscastTableId(gravite)).flatMap((rangee) => {
-      const tire = rollMiscast(gravite, makeRNG(1), gravite === 'colere' ? 0 : 3, undefined, rangee.min);
+      const tire = rollMiscast(gravite, makeRNG(1), gravite === 'colere' ? 0 : 3, undefined, rangee.min, catalogueDuProcessus());
       return opsDe([tire.ops, tire.targetOps]);
     }));
 }

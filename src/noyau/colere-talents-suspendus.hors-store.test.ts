@@ -6,6 +6,7 @@
  * (`effectiveTalents`) ne les voit plus, une Prière de leur famille est refusée (LDB 10 l.109, l.625) ;
  * à l'échéance d'horloge, les Talents reviennent, acquis inchangés et sans PX.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -40,7 +41,7 @@ function pretre(): Combatant {
 /** Tire la rangée de Colère dont le dé NATUREL est `de` sous `PECHE` Points de Péché, puis l'applique
  *  au prêtre, les dés de durée étant `desDeDuree`. */
 function subirLaColere(p: Combatant, de: number, desDeDuree: number[]) {
-  const m = rollMiscast('colere', aucunDe, PECHE, undefined, de);
+  const m = rollMiscast('colere', aucunDe, PECHE, undefined, de, catalogueDuProcessus());
   const lignes = applyOps(p, m.ops, { idNeuf: idsDeTest, rng: desEnSuite(desDeDuree), label: m.label, now: MAINTENANT, source: miscastRowSource(miscastTableId('colere'), m.rowId) }).lignes;
   return { m, lignes };
 }

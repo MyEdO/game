@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -124,21 +125,21 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
   it('`rollMiscast` : le dé INJECTÉ résout la ligne et s’ARRÊTE avant la relance (aucun dé consommé)', () => {
     const premier = makeRNG(9).int(1, 100); // le flux reste INTACT : un dé posé n'en consomme aucun
     const rng = makeRNG(9);
-    const casc = rollMiscast('mineure', rng, 0, undefined, 96);
+    const casc = rollMiscast('mineure', rng, 0, undefined, 96, catalogueDuProcessus());
     expect(casc.reroll, 'la relance a été jouée d’office au lieu d’être rendue').toBe('majeure');
     expect(casc.label).toBe('Chaos en cascade');
     expect(casc.ops, 'une ligne à relance n’applique RIEN').toEqual([]);
     expect(casc.rolls).toEqual([96]);
     expect(d100(rng), 'un dé a été consommé malgré le dé posé').toBe(premier);
     // 91-95 : la MULTIPLICATION est rendue de la même façon (deux lancers à piloter).
-    expect(rollMiscast('mineure', makeRNG(1), 0, undefined, 91).reroll).toBe('mineure-x2');
+    expect(rollMiscast('mineure', makeRNG(1), 0, undefined, 91, catalogueDuProcessus()).reroll).toBe('mineure-x2');
     // Ligne TERMINALE : le dé posé donne son contrecoup, sans relance.
-    const feu = rollMiscast('majeure', makeRNG(1), 0, undefined, 26);
+    const feu = rollMiscast('majeure', makeRNG(1), 0, undefined, 26, catalogueDuProcessus());
     expect(feu.label).toBe('Feu de l’âme'.replace('’', "'"));
     expect(feu.reroll).toBeUndefined();
     expect(feu.ops.length).toBeGreaterThan(0);
     // SANS dé posé, la descente automatique reste celle d'avant (relance jouée dans la foulée).
-    const auto = rollMiscast('mineure', scripted([96, 26]));
+    const auto = rollMiscast('mineure', scripted([96, 26]), 0, undefined, undefined, catalogueDuProcessus());
     expect(auto.reroll, 'un tirage NATUREL ne rend pas de relance à piloter').toBeUndefined();
     expect(auto.label).toBe(`Chaos en cascade → ${feu.label}`);
   });
@@ -152,7 +153,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
       for (let seed = 1; seed <= 12; seed++) {
         const hero = mageSolo(seed);
         seedBattleRng(seed);
-        const ref = rollMiscast(sev, battleRng()); // le moteur, qui descend seul ses relances
+        const ref = rollMiscast(sev, battleRng(), 0, undefined, undefined, catalogueDuProcessus()); // le moteur, qui descend seul ses relances
         seedBattleRng(seed);
         applyMiscast(banc.getState, banc.setState, hero, sev);
         const { des, lignes } = joueEnRetenant();
@@ -161,7 +162,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
           .toBe(miscastRowAt(miscastTableId(sev), des[0]).id);
         // Une ligne de tête qui PRESCRIT une relance a bien reçu une étape de plus — et une ligne
         // terminale n'en a pas reçu : les relances se pilotent, elles ne se jouent pas d'office.
-        const prescrit = !!rollMiscast(sev, makeRNG(1), 0, undefined, des[0]).reroll;
+        const prescrit = !!rollMiscast(sev, makeRNG(1), 0, undefined, des[0], catalogueDuProcessus()).reroll;
         expect(lignes.length > 1, `${sev}/${seed} : la relance de la ligne de tête`).toBe(prescrit);
       }
     }
@@ -379,7 +380,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     resetDesFixes();
     banc.setState({ pendingCascade: null, suspendedCascades: [] });
     const graine = [...Array(80)].map((_, i) => i + 1)
-      .find((s) => { seedBattleRng(s); return rollMiscast('mineure', battleRng()).tableRolls === 2; })!;
+      .find((s) => { seedBattleRng(s); return rollMiscast('mineure', battleRng(), 0, undefined, undefined, catalogueDuProcessus()).tableRolls === 2; })!;
     expect(graine, 'aucune graine à DEUX jets : le cas multi-jets n’est pas exercé').toBeDefined();
     const inline = mageSolo();
     inline.resilience = 0;
@@ -441,16 +442,16 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     };
     expect(poseSonPoint(), 'le jet de la relance ne compte pas').toBe(2);
     // Le COMPTE de jets du moteur, sur les trois formes de cascade (c'est lui que les deux modes lisent).
-    expect(rollMiscast('mineure', scripted([40])).tableRolls).toBe(1);
-    expect(rollMiscast('mineure', scripted([96, 26])).tableRolls, 'un 96-00 compte SES DEUX jets').toBe(2);
-    expect(rollMiscast('mineure', scripted([91, 95, 40, 30])).tableRolls, 'les résultats 91-00 relancés sont des jets eux aussi').toBe(4);
+    expect(rollMiscast('mineure', scripted([40]), 0, undefined, undefined, catalogueDuProcessus()).tableRolls).toBe(1);
+    expect(rollMiscast('mineure', scripted([96, 26]), 0, undefined, undefined, catalogueDuProcessus()).tableRolls, 'un 96-00 compte SES DEUX jets').toBe(2);
+    expect(rollMiscast('mineure', scripted([91, 95, 40, 30]), 0, undefined, undefined, catalogueDuProcessus()).tableRolls, 'les résultats 91-00 relancés sont des jets eux aussi').toBe(4);
     // OPTION ÉTEINTE (les dés tombent à leur étape) : sur la MÊME graine, l'écart avec/sans
     // Sorcellerie vaut exactement le nombre d'ÉTAPES jouées — une valeur mécanique ne dépend pas de
     // l'option de confort, et le compte de jets se lit sur la séquence RÉELLE, pas sur un second chemin.
     resetDesFixes();
     // Graines RETENUES : celles dont le flux CASCADE réellement (sinon la sonde ne mesurerait que le
     // cas à un seul jet et laisserait passer un agrégat) + une graine mono comme témoin.
-    const compte = (seed: number) => { seedBattleRng(seed); return rollMiscast('mineure', battleRng()).tableRolls; };
+    const compte = (seed: number) => { seedBattleRng(seed); return rollMiscast('mineure', battleRng(), 0, undefined, undefined, catalogueDuProcessus()).tableRolls; };
     const toutes = [...Array(80)].map((_, i) => i + 1);
     const multi = toutes.filter((s) => compte(s) > 1).slice(0, 3);
     const mono = toutes.find((s) => compte(s) === 1)!;

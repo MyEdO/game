@@ -25,6 +25,8 @@ import { categorieDeLaNiche, findDomainById, combatStakeRef } from '../data';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
 import type { GameOp } from './ops';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { CATEGORY_BY_SOURCE_KIND, type EffectSource, type EffectSourceKind } from './types';
 // Type-only (effacé à la compilation, comme `domainAttributes`/`ops` importent déjà `TriggeredEffect`) :
 // le nœud de Test imbriqué d'une entrée de table EST un nœud de Flow `test` — la STRUCTURE de logique
@@ -102,13 +104,17 @@ function lierLePeche(valeur: unknown, sin: number): unknown {
 }
 
 /**
- * Les ops d'une rangée, le Péché lié à `sin`, lues par le vocabulaire canonique (`gameOpSchema`). C'est le SEUL
+ * Les ops d'une rangée, le Péché lié à `sin`, lues par le vocabulaire canonique (`gameOpSchema`) sous `cat`. C'est le SEUL
  * endroit où le Péché entre dans la chaîne des ops : la liaison se fait à l'EXPANSION de la rangée
  * (`rollMiscast`), et non à l'application de l'op, car `noyau/combatFlow.ts` expie le Péché avant `applyOps`.
  * LDB 40 l.46
  */
-function lierLesOps(ops: readonly OpAuPeche[], sin: number): GameOp[] {
-  return ops.map((op) => gameOpSchema.parse(lierLePeche(op, sin)));
+function lierLesOps(ops: readonly OpAuPeche[], sin: number, cat: Catalogue): GameOp[] {
+  return ops.map((op) => {
+    const lu = parserSousCatalogue(gameOpSchema, lierLePeche(op, sin), cat);
+    if (!lu.success) throw lu.error;
+    return lu.data;
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -122,9 +128,9 @@ interface Row {
   max: number;
   label: string;
   /** Ops IMMÉDIATS auto-applicables, closés sur les Points de Péché (sinon : entrée narrative, MJ). */
-  ops?: (sin: number) => GameOp[];
+  ops?: (sin: number, cat: Catalogue) => GameOp[];
   /** Ops IMMÉDIATS aux cibles de l'incantation, closés sur les Points de Péché. */
-  targetOps?: (sin: number) => GameOp[];
+  targetOps?: (sin: number, cat: Catalogue) => GameOp[];
   /** Clé de table déclarée par le Domaine du lanceur (`JsonRow.domainTable`). */
   domainTable?: JsonRow['domainTable'];
   /** Test imbriqué de l'entrée (« … ou Sonné »), résolu cadence-aware. */
@@ -140,11 +146,11 @@ function buildRow(jr: JsonRow & { min: number; max: number }): Row {
   if (jr.domainTable) row.domainTable = jr.domainTable;
   if (jr.ops && jr.ops.length > 0) {
     const ops = jr.ops;
-    row.ops = (sin: number) => lierLesOps(ops, sin);
+    row.ops = (sin: number, cat: Catalogue) => lierLesOps(ops, sin, cat);
   }
   if (jr.targetOps && jr.targetOps.length > 0) {
     const targetOps = jr.targetOps;
-    row.targetOps = (sin: number) => lierLesOps(targetOps, sin);
+    row.targetOps = (sin: number, cat: Catalogue) => lierLesOps(targetOps, sin, cat);
   }
   if (jr.test) row.test = jr.test;
   return row;
@@ -327,15 +333,15 @@ function domainRowTable(row: Row, domainId?: string) {
 
 /** Ops d'une rangée : ses ops IMMÉDIATS, puis — quand le Domaine du lanceur déclare la table de la
  *  clé de la rangée — un `rollTable` sur cette table. */
-function rowOps(row: Row, sin: number, domainId?: string): GameOp[] {
-  const ops = row.ops ? row.ops(sin) : [];
+function rowOps(row: Row, sin: number, domainId: string | undefined, cat: Catalogue): GameOp[] {
+  const ops = row.ops ? row.ops(sin, cat) : [];
   const tableId = domainRowTable(row, domainId);
   return tableId ? [...ops, { op: 'rollTable', table: { id: tableId } }] : ops;
 }
 
 /** Ops d'une rangée destinés aux cibles de l'incantation. */
-function rowTargetOps(row: Row, sin: number): GameOp[] {
-  return row.targetOps ? row.targetOps(sin) : [];
+function rowTargetOps(row: Row, sin: number, cat: Catalogue): GameOp[] {
+  return row.targetOps ? row.targetOps(sin, cat) : [];
 }
 
 /**
@@ -348,7 +354,7 @@ function rowTargetOps(row: Row, sin: number): GameOp[] {
  * lui est appliqué comme à un dé tiré. Il ARRÊTE le tirage avant toute RELANCE (`reroll` posé, `ops`
  * vide) — l'appelant insère alors l'étape suivante, chaque niveau pilotable.
  */
-export function rollMiscast(severity: MiscastSeverity, rng: RNG, sinPoints = 0, domainId?: string, forcedRoll?: number): MiscastResult {
+export function rollMiscast(severity: MiscastSeverity, rng: RNG, sinPoints: number, domainId: string | undefined, forcedRoll: number | undefined, cat: Catalogue): MiscastResult {
   const tables = miscastTables();
   const table = tables[severity];
   const base = forcedRoll ?? rollDice(miscastDie(miscastTableId(severity)), rng);
@@ -359,7 +365,7 @@ export function rollMiscast(severity: MiscastSeverity, rng: RNG, sinPoints = 0, 
   // table que la tradition du lanceur ne déclare pas (`VDM 02 l.238`).
   if (row.reroll === 'majeure' || domainRowTable(row, domainId) === null) {
     if (forcedRoll != null) return { severity, rolls: [roll], label: row.label, ops: [], targetOps: [], reroll: 'majeure', rowId: row.id, tableRolls: 1, log: ligneDeTexte(`${label(severity)} (${roll}) : ${row.label}`) };
-    const sub = rollMiscast('majeure', rng, 0, domainId);
+    const sub = rollMiscast('majeure', rng, 0, domainId, undefined, cat);
     return {
       severity,
       rolls: [roll, ...sub.rolls],
@@ -391,7 +397,7 @@ export function rollMiscast(severity: MiscastSeverity, rng: RNG, sinPoints = 0, 
       const sub = pick(tables.mineure, r);
       rolls.push(r);
       if (domainRowTable(sub, domainId) === null) {
-        const maj = rollMiscast('majeure', rng, 0, domainId);
+        const maj = rollMiscast('majeure', rng, 0, domainId, undefined, cat);
         rolls.push(...maj.rolls);
         tableRolls += maj.tableRolls;
         labels.push(`${sub.label} (${r}) → ${maj.label}`);
@@ -401,8 +407,8 @@ export function rollMiscast(severity: MiscastSeverity, rng: RNG, sinPoints = 0, 
         continue;
       }
       labels.push(`${sub.label} (${r})`);
-      ops.push(...rowOps(sub, 0, domainId));
-      targetOps.push(...rowTargetOps(sub, 0));
+      ops.push(...rowOps(sub, 0, domainId, cat));
+      targetOps.push(...rowTargetOps(sub, 0, cat));
       if (sub.test) tests.push(mkTest(sub.test, sub.id, 'mineure'));
     }
     return {
@@ -419,8 +425,8 @@ export function rollMiscast(severity: MiscastSeverity, rng: RNG, sinPoints = 0, 
     };
   }
 
-  const ops = rowOps(row, sinPoints, domainId);
-  const targetOps = rowTargetOps(row, sinPoints);
+  const ops = rowOps(row, sinPoints, domainId, cat);
+  const targetOps = rowTargetOps(row, sinPoints, cat);
   const testFlow = row.test ? mkTest(row.test, row.id, severity) : undefined;
   const applied = ops.length || targetOps.length || testFlow ? ` [appliqué]` : ` [arbitrage MJ]`;
   return {

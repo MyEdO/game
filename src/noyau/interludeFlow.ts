@@ -460,7 +460,7 @@ function craftStart(get: Get, set: Set, heroId: string, trappingId: string, atou
   const st = heroState(get(), heroId);
   const h = get().party.find((x) => x.id === heroId);
   const metier = h && metierOf(h);
-  const id = idDObjet(trappingId);
+  const id = idDObjet(trappingId, get().catalogue);
   const t = findTrappingById(trappingId);
   // Gamme/Disponibilité/matériaux : dérivation PARTAGÉE avec le catalogue UI (craftSpecOf).
   const spec = t && craftSpecOf(t);
