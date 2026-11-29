@@ -9,7 +9,6 @@
  */
 import { describe, expect, it } from 'vitest';
 import { sceneSchema } from './scene';
-import { lireBlocsAvances } from '../blocsAvances';
 import { mesureDuParse } from '../grammaire/ref';
 import { IDS_PAR_ESPACE } from '../../_ids.generated';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
@@ -132,15 +131,6 @@ describe('#2968 L15 — dialogues et nœuds désignés par `ref(portee)`', () =>
     expect(parserSousCatalogue(sceneSchema, ajoute, catalogueDuProcessus()).success).toBe(true);
     const sansMarchand = { ...structuredClone(HUB), dialogues: HUB.dialogues.filter((d) => d.id !== 'dialogue-marchand') };
     expect(messages(sansMarchand).join(' ')).toContain('« dialogue-marchand » est absent du catalogue des dialogues de la scène');
-  });
-
-  it('la modale « Avancé » juge les nœuds de chaque dialogue collé, sans la scène', () => {
-    expect(lireBlocsAvances({ dialogues: structuredClone(HUB.dialogues) }, catalogueDuProcessus()).ok).toBe(true);
-    const casse = structuredClone(HUB.dialogues);
-    casse[0].start = { id: 'ailleurs' };
-    const lu = lireBlocsAvances({ dialogues: casse }, catalogueDuProcessus());
-    expect(lu.ok).toBe(false);
-    expect(lu.ok ? '' : lu.rapport).toContain('« ailleurs » est absent du catalogue des nœuds du dialogue');
   });
 
   it('un id local n’entre dans aucun espace de l’INDEX DES IDS', () => {

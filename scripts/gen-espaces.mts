@@ -403,7 +403,7 @@ async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string
     `/** DATASET DE CHAQUE ESPACE dont la collection est celle d'une clé de dataset (\`cleNichee\` de son fichier et\n` +
     ` *  de sa suite \`DATASET_SUITE_DERIVE\`) : sa clé (index vivant, \`indexParId\`) et le chemin de sa collection\n` +
     ` *  dans la racine — lus par le libellé d'une source de spécialisations (\`SPEC_SOURCES\`) et par l'espace\n` +
-    ` *  d'un type (\`datasetDeLEspaceDuType\`, \`src/data/index.ts\`). */\n` +
+    ` *  d'un type (\`datasetDeLEspaceDuType\`, \`src/data/schemas/catalogue/choix.ts\`). */\n` +
     `export const DATASET_DE_L_ESPACE: Readonly<Record<string, DatasetDeCategorie>> = {\n` +
     datasetsDeLEspace.map(([e, { cle, fichier, chemin }]) => `  ${litteralJs(e)}: { cle: ${litteralJs(cle)}, fichier: ${litteralJs(fichier)}, chemin: [${chemin.map(litteralDePas).join(', ')}] },\n`).join('') +
     `};\n\n` +
