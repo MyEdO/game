@@ -18,8 +18,11 @@ import type { ItemInstance } from '../engine/types';
 import { itemFromTrappingById } from '../engine/items';
 import { t } from '../i18n';
 import { choixDuTroc } from './marchand.testkit';
+import { refusAuSiegeDuMonde } from './banc.testkit';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
-import { catalogEntryOf, devisDuPanier, prixDeLigne, coutDeReparation, objetsAReparer, devisDeTroc, devisDeVente, sellGain } from './merchantFlow';
+import {
+  catalogEntryOf, contexteDAchat, devisDuPanier, prixDeLigne, coutDeReparation, objetsAReparer, devisDeTroc, devisDeVente, sellGain,
+} from './merchantFlow';
 
 const bourseDuGroupe = (p: Partie) => toBrass(p.etat().party.reduce((s, h) => moneyAdd(s, bourseOf(h)), fromBrass(0)));
 
@@ -40,7 +43,7 @@ function ouvrir(tenirComptes: boolean, objets: ItemInstance[] = [], mode: 'local
   if (mode === 'local') return { partie, budget };
   const ouverte = partie.etat();
   partie.fermer();
-  return { partie: creerPartie({ ...ouverte, net: { ...ouverte.net, mode } }, entrees), budget };
+  return { partie: creerPartie({ ...ouverte, net: { ...ouverte.net, mode, mySeat: 1 } }, entrees), budget };
 }
 
 /** Majoration d'achat posée sur le marchand de la fixture (`SceneEntity.merchant.buyMarkup`). */
@@ -63,7 +66,7 @@ function acheter(partie: Partie, id: string): { devis: ReturnType<typeof devisDu
   partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterAuPanier', id] });
   const s = partie.etat();
   const ent = s.scene!.entities.find((e) => e.id === 'pnj');
-  const devis = devisDuPanier(s.merchant!, { ent, party: s.party, bourse: s.party.reduce((acc, h) => moneyAdd(acc, bourseOf(h)), fromBrass(0)), refusHote: null });
+  const devis = devisDuPanier(s.merchant!, contexteDAchat(s, s.merchant!));
   const unitaire = prixDeLigne(s.merchant!, id, ent, s.party);
   const avant = bourseDuGroupe(partie);
   partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'payer', true] });
@@ -194,7 +197,7 @@ describe('#3059 — vente au panier : le crédit est le total du devis de l’é
 });
 
 
-describe('#3059 — siège invité : l’invité compose le panier, l’encaissement est à l’hôte', () => {
+describe('#3059 — siège invité : l’invité compose le panier, l’encaissement est au siège du monde', () => {
   it('ajout au panier ouvert ; paiement, réparation, vente et Troc refusés, sans écriture', () => {
     const abimee = { ...itemFromTrappingById('hallebarde', idsDeTest)!, uid: 'abimee', damageTaken: 2, equipped: false };
     const avendre = { ...itemFromTrappingById('hallebarde', idsDeTest)!, uid: 'avendre', equipped: false };
@@ -219,7 +222,7 @@ describe('#3059 — siège invité : l’invité compose le panier, l’encaisse
       expect(apres.party[0].items!.find((i) => i.uid === 'abimee')!.damageTaken).toBe(2);
       expect(apres.party[0].items!.some((i) => i.uid === 'avendre')).toBe(true);
       expect(apres.merchant!.stock.find((l) => l.id === ligne.id)!.qty).toBe(ligne.qty);
-      expect(apres.journal.filter((l) => l.texte.includes(t('choix.refus.hoteSeul'))).length).toBe(4);
+      expect(apres.journal.filter((l) => l.texte.includes(refusAuSiegeDuMonde(apres))).length).toBe(4);
     } finally {
       partie.fermer();
     }

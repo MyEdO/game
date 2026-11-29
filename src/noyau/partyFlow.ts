@@ -715,12 +715,6 @@ export function ouvrirLaFinDeSeance(set: Set): void {
   set({ finDeSeance: { heros: {}, groupe: {} } });
 }
 
-/** Pourquoi le menu de jeu ne clôt pas la séance : hors exploration, ou chez l'invité ; `null` = elle s'ouvre. */
-export function refusDeFinDeSeance(s: Pick<Jeu, 'mode' | 'net'>): string | null {
-  if (s.mode !== 'exploration') return t('gameMenu.finDeSeance.horsExploration');
-  return s.net.mode === 'invite' ? t('gameMenu.finDeSeance.invite') : null;
-}
-
 /**
  * Fin de séance de jeu (LDB 05 Ambitions l.793-841 + LDB 17 Détermination l.81) : octroie les PX
  * d'Ambition accomplie (personnelle +50/+500, de groupe +50/+500 à chaque héros), regagne 1 Point de
@@ -1070,7 +1064,7 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
 }
 
 
-/** Les cases de la fin de séance (`CorpsDesChoix`), cochées ou décochées par l'hôte, parmi celles que l'état ouvre
+/** Les cases de la fin de séance (`CorpsDesChoix`), cochées ou décochées par le siège du monde, parmi celles que l'état ouvre
  *  (`OUVERTS_DU_CHOIX`). */
 export function choixDeLaFinDeSeance(get: Get, set: Set) {
   const ouverte = () => garanti(get().finDeSeance, 'finDeSeance', 'fin de séance ouverte');
@@ -1136,13 +1130,12 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     designerLeComposant: (uid, spellId) => designerLeComposant(get, set, uid, spellId),
     ecrireLHistorique: (heroId, patch) => ecrireLHistorique(get, set, heroId, patch),
     ouvrirLaFinDeSeance: () => {
-      const refus = refusDeFinDeSeance(get());
-      if (refus) refuserGeste(get, set, refus);
+      if (get().mode !== 'exploration') refuserGeste(get, set, t('gameMenu.finDeSeance.horsExploration'));
       else ouvrirLaFinDeSeance(set);
     },
     entrainerLaProthese: (uid) => entrainerLaProthese(get, set, uid),
     changerDeCarriere: (heroId, newCareer, newLevel) => changerDeCarriere(get, set, heroId, newCareer, newLevel),
-    fixerLeGroupe: (p) => set({ party: p.map(porteurALEquipementEffectif), tailleDuGroupe: Math.max(get().tailleDuGroupe, p.length) }),
+    fixerLeGroupe: (p) => { get().marquerLesIdsPortes(p); set({ party: p.map(porteurALEquipementEffectif), tailleDuGroupe: Math.max(get().tailleDuGroupe, p.length) }); },
     // Longues Séances de Jeu (LDB 17 l.47) : réutilise l'Effet `restoreFortune` (NE DUPLIQUE PAS la
     // logique — même case que le début de session, qui appelle `engine/fortune.restoreFortune`).
     // Corps de BLOC, retour CONSOMMÉ (#1508) : une flèche à corps expression typée `() => void` avale le

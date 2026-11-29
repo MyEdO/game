@@ -19,6 +19,7 @@ import {
   type Heros,
 } from './index';
 import { porterAuNiveau, poserLesReglesDuRoguelite, progression } from '../noyau';
+import { couronnes, poserLaBourse } from './bourse.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -26,7 +27,7 @@ const profilDe = (id: string) => PROFILS.find((p) => p.id === id)!;
 /** Une partie au relais `palier`, bâti par le jeu (`ameliorer`). */
 function auRelais(graine: number, palier: number): Etat {
   const e = nouvellePartie(graine);
-  e.or = 10_000; e.trophees = 10;
+  poserLaBourse(e, 10_000); e.trophees = 10;
   for (let i = 0; i < palier; i++) expect(ameliorer(e, 'relais')).toBeNull();
   return e;
 }
@@ -171,8 +172,8 @@ describe('forge : l’armure qui gêne l’Incantation', () => {
     expect(acheterUneArmure(alchimiste.e, alchimiste.h.c.id, 'armure-legere')).toMatch(/^Armure légère : −1 DR/);
     const chamane = mage('chamane');
     expect(acheterUneArmure(chamane.e, chamane.h.c.id, 'armure-legere')).toBeNull();
-    const or = chamane.e.or;
+    const or = couronnes(chamane.e.roster);
     expect(acheterUneArmure(chamane.e, chamane.h.c.id, 'armure-moyenne')).toMatch(/^Armure moyenne : −2 DR/);
-    expect(chamane.e.or).toBe(or);
+    expect(couronnes(chamane.e.roster)).toBe(or);
   });
 });

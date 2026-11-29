@@ -2637,13 +2637,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   openTavernGames: {
     group: 'Combat & social', label: libelleEffet('openTavernGames'), icon: 'navigation/des',
     make: () => ({ type: 'openTavernGames' }),
-    refusDOuverture: (_e, s) => refusDOuvrirLaTaverne(s),
+    refusDOuverture: refusDOuvrirLaTaverne,
     // Option facultative : sans effet si éteinte (comme interlude). Le PROPOSEUR est celui qui PARLE
     // (`state.dialogue.speakerId`, posé par l'interaction ou `startDialogue`) quand son entité offre
     // une partie (`SceneEntity.tavernGame`) : la table s'ouvre alors sur SON offre. Aucun PNJ n'est
     // nommé ici — tout proposeur en hérite, et une ouverture hors dialogue reste générique.
     apply: (_e, env) => {
-      if (refusDOuvrirLaTaverne(env.get())) return;
+      if (refusDOuvrirLaTaverne()) return;
       const { dialogue, scene, campaignNarratif } = env.get();
       const parle = dialogue?.speakerId;
       const propose = parle && tavernNpcOffers(scene, presetDuNarratif(campaignNarratif), objetDuNarratif(campaignNarratif)).some((o) => o.id === parle);

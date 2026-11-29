@@ -11,9 +11,13 @@ import type { Jeu } from './etat';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { libelleDeLaFermeture } from './libelles';
 import { estFenetreQuiSeFerme, sortieDeLaFenetre, type FenetreQuiSeFerme, type GesteDeFenetreDeclare, type QuiValideLaFenetre } from './modalArbiter';
-import { decidingSeat, quorumAtteint } from './netOwnership';
+import { decidingSeat, quorumAtteint, refusDeDecisionDeGroupe } from './netOwnership';
+import { worldSeat } from './sieges';
 import { refuserGesteDuSiege } from './refusVisible';
 import type { FermetureDuJet } from './rollFlowFactory';
+
+/** Le verbe qui ferme une fenêtre (`ActionsDuNoyau.fenetreFermer`). */
+export const VERBE_DE_SORTIE = 'fenetreFermer' as const satisfies keyof Pick<ActionsDuNoyau, 'fenetreFermer'>;
 
 /** Le corps de la sortie de chaque fenêtre qui se ferme, que seul `fenetreFermer` appelle : une fenêtre qui déclare sa
  *  `sortie` sans corps ne compile pas. */
@@ -21,19 +25,19 @@ export type SortiesDeFenetre = { readonly [F in FenetreQuiSeFerme]: () => void }
 
 type GesteDeclare = GesteDeFenetreDeclare<QuiValideLaFenetre>;
 
-/** Le geste se joue-t-il au quorum : chaque siège requis s'y dit prêt (`quorum`, `hoteAuQuorum`). */
-const auQuorum = (g: GesteDeclare): boolean => g.qui === 'quorum' || g.qui === 'hoteAuQuorum';
+/** Le geste se joue-t-il au quorum : chaque siège requis s'y dit prêt (`quorum`, `mondeAuQuorum`). */
+const auQuorum = (g: GesteDeclare): boolean => g.qui === 'quorum' || g.qui === 'mondeAuQuorum';
 
 /** Les sièges que le pending de la fenêtre à quorum `g` marque prêts. */
 const marquesDe = (s: Jeu, g: GesteDeclare): Readonly<Record<number, boolean>> =>
   (g.marques ? (s as unknown as Record<string, { readyBySeat?: Record<number, boolean> } | null>)[g.marques]?.readyBySeat : undefined) ?? {};
 
 /** Le geste à quorum `g` se joue-t-il maintenant, au siège qui décide (`decidingSeat`), sur les sièges prêts
- *  `marques` : les sièges requis le sont (`quorumAtteint`), hors de l'état d'un invité, et pour `hoteAuQuorum` à l'appel
- *  de l'hôte. */
+ *  `marques` : les sièges requis le sont (`quorumAtteint`), hors de l'état d'un invité, et pour `mondeAuQuorum` à l'appel
+ *  du siège du monde (`worldSeat`). */
 function seJoueAuQuorum(s: Jeu, g: GesteDeclare, marques: Readonly<Record<number, boolean>>): boolean {
   if (s.net.mode === 'invite' || !quorumAtteint(s, marques)) return false;
-  return g.qui === 'quorum' || decidingSeat(s) === 0;
+  return g.qui === 'quorum' || decidingSeat(s) === worldSeat(s);
 }
 
 /** Ce qui ferme maintenant le geste à quorum `g` : le siège qui décide s'y est déjà dit prêt, et le geste ne se joue pas
@@ -64,7 +68,7 @@ export function fermetureDeLaSortie(s: Jeu, fenetre: FenetreQuiSeFerme): Fermetu
 }
 
 /** Ce qui refuse la sortie de `fenetre` venue d'une frontière (JSON d'un hôte, intention d'un siège) : une fenêtre qui
- *  ne se ferme pas, une fenêtre fermée, la sortie de l'hôte dans l'état d'un invité, ce qui ferme sa sortie maintenant
+ *  ne se ferme pas, une fenêtre fermée, la sortie du monde au siège qui ne la tient pas (`refusDeDecisionDeGroupe`), ce qui ferme sa sortie maintenant
  *  (`fermetureDeLaSortie`) ; `null` : elle se joue. */
 export function refusDeLaSortie(s: Jeu, fenetre: unknown): string | null {
   return estFenetreQuiSeFerme(fenetre) ? refusDeLaSortieNommee(s, fenetre) : t('sortie.refus.inconnue');
@@ -74,7 +78,8 @@ export function refusDeLaSortie(s: Jeu, fenetre: unknown): string | null {
 export function refusDeLaSortieNommee(s: Jeu, fenetre: FenetreQuiSeFerme): string | null {
   const sortie = garanti(sortieDeLaFenetre(fenetre), fenetre, 'sortie déclarée');
   if (!sortie.ouverte(s)) return t('sortie.refus.fermee');
-  if (sortie.qui === 'hote' && s.net.mode === 'invite') return t('sortie.refus.hoteSeul');
+  const duMonde = sortie.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
+  if (duMonde) return duMonde;
   const fermee = fermetureDeLaSortie(s, fenetre);
   return fermee && libelleDeLaFermeture(fermee);
 }

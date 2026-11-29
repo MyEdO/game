@@ -6,7 +6,10 @@
  * (relais, forge, hospice, salle d'armes), l'emmener (départ), ou ouvrir sa fiche (ailleurs).
  */
 import * as J from '../jeu';
-import { blessuresARendre, deElide, encombrement, maniement, nomDeCreature, protection, talentsAcquis, texteDuTalent, type Maniement } from '../noyau';
+import {
+  blessuresARendre, deElide, encombrement, formatMoney, fromBrass, maniement, nomDeCreature, protection, talentsAcquis, texteDuTalent, toBrass,
+  type Maniement, type Money,
+} from '../noyau';
 import { medaillon, picto, plaque } from '../kit';
 import { CADRES_DE_L_HOTE, type Socle } from './ecran';
 import { progressionDuHeros } from './fiche';
@@ -36,7 +39,8 @@ export const cartouche = (icone: string, nom: string, sous: string) => `<div cla
 function manqueAuPalier(e: J.Etat, b: J.Batiment): string | null {
   const suivant = b.paliers[e.batiments[b.id] + 1];
   if (!suivant) return null;
-  const manque = [e.or < suivant.cout ? `${suivant.cout - e.or} CO` : '', e.trophees < suivant.trophees ? pluriel(suivant.trophees - e.trophees, 'trophée') : ''].filter(Boolean);
+  const reste = toBrass(J.enCouronnes(suivant.cout)) - toBrass(J.bourseDe(e.roster));
+  const manque = [reste > 0 ? formatMoney(fromBrass(reste)) : '', e.trophees < suivant.trophees ? pluriel(suivant.trophees - e.trophees, 'trophée') : ''].filter(Boolean);
   return manque.length ? `Il manque ${manque.join(' et ')}.` : null;
 }
 
@@ -49,8 +53,9 @@ const apports = (p: J.Batiment['paliers'][number]) => p.apports.map(({ picto: ic
 /** Le prix d'un palier en deux cases du tableau, ses couronnes puis ses trophées, chacune à son pictogramme ; `e` :
  *  ce que la bourse ne couvre pas se dit en rouge. */
 const prixDuPalier = (p: J.Batiment['paliers'][number], e?: J.Etat) => {
-  const cout = (n: number, icone: string, dit: string, avoir?: number) => `<td class="prix${avoir != null && avoir < n ? ' manque' : ''}">${n ? `<span class="cout" aria-label="${n} ${dit}">${picto(icone, 20, 1.7)}<b class="chiffres">${n}</b></span>` : ''}</td>`;
-  return cout(p.cout, 'pieces', 'CO', e?.or) + cout(p.trophees, 'crane', p.trophees > 1 ? 'trophées' : 'trophée', e?.trophees);
+  const cout = (n: number, icone: string, dit: string, manque: boolean) => `<td class="prix${manque ? ' manque' : ''}">${n ? `<span class="cout" aria-label="${n} ${dit}">${picto(icone, 20, 1.7)}<b class="chiffres">${n}</b></span>` : ''}</td>`;
+  return cout(p.cout, 'pieces', 'CO', !!e && !!J.refusDeLaBourse(J.bourseDe(e.roster), J.enCouronnes(p.cout)))
+    + cout(p.trophees, 'crane', p.trophees > 1 ? 'trophées' : 'trophée', !!e && e.trophees < p.trophees);
 };
 
 /** Le tableau des paliers d'un bâtiment, au survol de son palier actuel comme du geste qui l'agrandit : chaque rang
@@ -75,7 +80,7 @@ function apercuDesPaliers(e: J.Etat, b: J.Batiment) {
 function batir(e: J.Etat, b: J.Batiment, taille: 'petite' | 'moyenne' = 'moyenne') {
   const suivant = b.paliers[e.batiments[b.id] + 1];
   return achat({
-    verbe: J.enRuine(e.batiments, b.id) ? 'Relever' : 'Bâtir', prix: suivant.cout, avoir: e.or, taille, icone: 'enclume', refus: manqueAuPalier(e, b),
+    verbe: J.enRuine(e.batiments, b.id) ? 'Relever' : 'Bâtir', prix: J.enCouronnes(suivant.cout), avoir: J.bourseDe(e.roster), taille, icone: 'enclume', refus: manqueAuPalier(e, b),
     attrs: `data-a="ameliorer" data-id="${b.id}"${apercuDesPaliers(e, b)}`,
     ...(suivant.trophees ? { suite: pluriel(suivant.trophees, 'trophée') } : {}),
   });
@@ -113,7 +118,7 @@ function servicesDuRelais(e: J.Etat, h: J.Heros, congediement: string | null): s
   const qualite = J.qualiteDeLaChambre(e);
   const chambre = `<article class="carte-service soin${refus ? ' clos' : ''}">${vignette('lit', !!refus)}<div class="nom-propre moyen gothique">Chambre ${esc(NOM_DE_QUALITE[qualite])}</div>
     <p class="effet">${esc(h.c.label)} ne part pas une semaine et se repose au lit, jour après jour : Blessures et fatigue. Au hameau, on ne se repose qu’ici ou à l’hospice, qui soigne d’un coup, panse et opère.</p><span class="sous-titre">une semaine à l’auberge</span>
-    ${achat({ verbe: 'Louer', prix: J.prixDeLaChambre(e), avoir: e.or, attrs: `data-a="chambre" ${id}`, refus })}</article>`;
+    ${achat({ verbe: 'Louer', prix: J.prixDeLaChambre(e), avoir: J.bourseDe(e.roster), attrs: `data-a="chambre" ${id}`, refus })}</article>`;
   const refusDeRenvoi = J.refusDeRenvoi(e, h);
   const geste = congediement === h.c.id
     ? `${plaque('Confirmer le renvoi', `data-a="congedier-ok" ${id}`, { taille: 'petite', armee: true })}${plaque('Garder', 'data-a="congedier-non"', { taille: 'petite' })}`
@@ -139,7 +144,7 @@ function pageDuRelais({ e, servi, congediement }: Lecture): Page {
       <div class="sous-titre">${esc(carriereDe(c))} · ${esc(J.nomDEspece(c.espece))}</div>
       ${r ? `<div class="role">${picto(r.picto, 18, 1.8)}${esc(r.nom)}</div>` : ''}<p class="effet">${esc(J.deviseDe(c.carriere))}</p>
       <div class="traits">${voie ? `<span class="etiquette rectangle qualite voie"${apercuDe(voie.apercu)}>${voie.signe}${esc(voie.nom)}</span>` : ''}${talent ? `<span class="etiquette rectangle qualite"${apercuDe({ nom: talent.label, nature: 'Talent', texte: texteDuTalent(talent.id) })}>${esc(talent.label)}</span>` : ''}<span class="etiquette rectangle qualite neutre">${c.c.wounds.max} Blessures</span></div>
-      ${achat({ verbe: 'Engager', prix: 0, avoir: e.or, attrs: `data-a="recruter" data-i="${i}"` })}</article>`;
+      ${achat({ verbe: 'Engager', prix: fromBrass(0), avoir: J.bourseDe(e.roster), attrs: `data-a="recruter" data-i="${i}"` })}</article>`;
   }).join('');
   return { classe: 'rangee', corps: `${servi ? servicesDuRelais(e, servi, congediement) : ''}${candidats || placard('chope', 'Personne au relais', 'D’autres voyageurs arriveront avec la prochaine diligence.')}` };
 }
@@ -211,10 +216,10 @@ function pageDeLaForge({ e, servi: h, emplacement }: Lecture): Page {
     .map((a) => ({ a, m: maniement(h.c, a.id) })).sort((x, y) => y.m.attaque - x.m.attaque || y.m.degats - x.m.degats);
   const offres = emplacement === 'armure'
     ? J.armuresEnVente(e, h).map((a) => article('armure', a.label, `${mesuresDArmure(a.pa)}${mesure('Enc.', a.enc)}`, `${etiquettesDeQualites(a.qualites)}${tropLourd(a.enc, p.armure?.enc)}`,
-      achat({ verbe: 'Acheter', prix: a.prix, avoir: e.or, attrs: `data-a="armure" data-id="${h.c.id}" data-k="${a.id}"`, taille: 'petite' })))
+      achat({ verbe: 'Acheter', prix: a.prix, avoir: J.bourseDe(e.roster), attrs: `data-a="armure" data-id="${h.c.id}" data-k="${a.id}"`, taille: 'petite' })))
     : armes.map(({ a, m }) => article(iconeDArme(a.label), a.label, mesuresDArme(a, tenue),
       `${a.mains === 2 && emplacement !== 'tir' ? `<span class="etiquette rectangle qualite defaut"${p.secondaire ? ` data-bulle="${esc(p.secondaire.label)} quitte sa main."` : ''}>Deux mains${p.secondaire ? `<span class="suite"> · sans ${esc(p.secondaire.label.toLowerCase())}</span>` : ''}</span>` : ''}${MAITRISE[m.maitrise] ? `<span class="etiquette rectangle qualite defaut suite" data-bulle="${esc(`${MAITRISE[m.maitrise]!.bulle} : ${m.test}`)}">${MAITRISE[m.maitrise]!.mot}</span>` : ''}${etiquettesDeQualites(a.qualites)}${tropLourd(a.enc, tenue?.enc)}`,
-      achat({ verbe: 'Acheter', prix: a.prix, avoir: e.or, attrs: `data-a="arme" data-id="${h.c.id}" data-k="${a.id}"`, taille: 'petite', ...(emplacement === 'secondaire' && deuxMains ? { refus: `${p.main!.label} prend les deux mains.` } : {}) })));
+      achat({ verbe: 'Acheter', prix: a.prix, avoir: J.bourseDe(e.roster), attrs: `data-a="arme" data-id="${h.c.id}" data-k="${a.id}"`, taille: 'petite', ...(emplacement === 'secondaire' && deuxMains ? { refus: `${p.main!.label} prend les deux mains.` } : {}) })));
   return {
     classe: 'forge',
     corps: `<div class="porteur">${gauche}</div><div class="etal${offres.length <= 4 ? ' ample' : ''}" style="--colonnes:${offres.length <= 4 ? 4 : 5}">${offres.join('') || placard('enclume', 'Rien d’autre ici', 'La forge agrandie en proposera davantage.')}</div>`,
@@ -225,7 +230,7 @@ function pageDeLaForge({ e, servi: h, emplacement }: Lecture): Page {
  *  l'hospice (l'hospice en ruine n'en vend pas), lus à l'hospice et au départ ; les vivres, lus au départ seul. */
 function provisions(e: J.Etat, h: J.Heros, vente: readonly J.Article[]): string {
   const refus = J.sejourDit(h);
-  return vente.length ? `<div class="provisions">${vente.map((a) => `<div class="provision"${apercuDe(apercuDeProvision(a.id))}>${picto(iconeDeProvision(a.id), 20, 1.6)}<span class="n">${esc(a.label)}</span>${achat({ verbe: 'Acheter', prix: a.prix, avoir: e.or, attrs: `data-a="provision" data-id="${h.c.id}" data-k="${a.id}"`, taille: 'petite', refus })}</div>`).join('')}</div>` : '';
+  return vente.length ? `<div class="provisions">${vente.map((a) => `<div class="provision"${apercuDe(apercuDeProvision(a.id))}>${picto(iconeDeProvision(a.id), 20, 1.6)}<span class="n">${esc(a.label)}</span>${achat({ verbe: 'Acheter', prix: a.prix, avoir: J.bourseDe(e.roster), attrs: `data-a="provision" data-id="${h.c.id}" data-k="${a.id}"`, taille: 'petite', refus })}</div>`).join('')}</div>` : '';
 }
 
 /** L'hospice pour le héros servi : son état à gauche, chaque soin en carte — ce qu'il fait, ce qu'il coûte, et
@@ -235,10 +240,10 @@ function pageDeLaChapelle({ e, servi: h }: Lecture): Page {
   const ruine = J.enRuine(e.batiments, 'temple') ? 'L’hospice est en ruine.' : null;
   const hospice = J.sejourDit(h);
   const tarif = J.tarifDuSoin(e);
-  const soin = (o: { icone: string; nom: string; effet: string; duree: string; verbe: string; prix: number | null; attrs: string; refus: string | null }) => {
+  const soin = (o: { icone: string; nom: string; effet: string; duree: string; verbe: string; prix: Money | null; attrs: string; refus: string | null }) => {
     const refus = ruine ?? (o.prix == null ? 'L’hospice agrandi l’offrira.' : hospice ?? o.refus);
     return `<article class="carte-service soin${refus ? ' clos' : ''}">${vignette(o.icone, !!refus)}<div class="nom-propre moyen gothique">${esc(o.nom)}</div><p class="effet">${esc(o.effet)}</p>${o.duree ? `<span class="sous-titre">${esc(o.duree)}</span>` : ''}
-      ${o.prix == null ? plaque(esc(o.verbe), '', { fermee: true, titre: esc(refus ?? '') }) : achat({ verbe: o.verbe, prix: o.prix, avoir: e.or, attrs: o.attrs, refus })}</article>`;
+      ${o.prix == null ? plaque(esc(o.verbe), '', { fermee: true, titre: esc(refus ?? '') }) : achat({ verbe: o.verbe, prix: o.prix, avoir: J.bourseDe(e.roster), attrs: o.attrs, refus })}</article>`;
   };
   const id = `data-id="${h.c.id}"`;
   const vente = provisions(e, h, J.provisionsEnVente(e));
@@ -247,7 +252,7 @@ function pageDeLaChapelle({ e, servi: h }: Lecture): Page {
     classe: 'chapelle',
     corps: `<div class="porteur">${herosEnTete(h, 'affiche')}${etats(h.c)}${etiquettesDeSequelles(h.c)}${e.roster.some((x) => x.sejour?.ou === 'temple') ? `<div class="rub">À l’hospice</div><div class="sejours">${sejours(e, 'temple')}</div>` : ''}</div>
       <div class="etal ample" style="--colonnes:4">
-      ${soin({ icone: 'soin', nom: 'Soigner', effet: 'Tous les Points de Blessure, et les États de la rencontre.', duree: J.blesse(h) ? `de ${Math.max(0, h.c.wounds.current)} à ${h.c.wounds.max} Blessures${tarif ? ` · ${blessuresARendre(h.c)} Blessures × ${tarif} CO` : ''}` : '', verbe: 'Soigner', prix: J.prixDuSoin(e, h), attrs: `data-a="soigner" ${id}`, refus: J.blesse(h) ? null : 'Aucune blessure.' })}
+      ${soin({ icone: 'soin', nom: 'Soigner', effet: 'Tous les Points de Blessure, et les États de la rencontre.', duree: J.blesse(h) ? `de ${Math.max(0, h.c.wounds.current)} à ${h.c.wounds.max} Blessures${tarif ? ` · ${blessuresARendre(h.c)} Blessures × ${formatMoney(J.enCouronnes(tarif))}` : ''}` : '', verbe: 'Soigner', prix: J.prixDuSoin(e, h), attrs: `data-a="soigner" ${id}`, refus: J.blesse(h) ? null : 'Aucune blessure.' })}
       ${soin({ icone: 'lit', nom: 'Panser', effet: 'Les sœurs pansent les plaies : une déchirure mineure guérit plus vite, une fracture est réduite.', duree: `dans la journée · Test de Guérison des sœurs (${J.GUERISON_DE_L_HOSPICE})`, verbe: 'Panser', prix: J.prixDeLHospice(e, 'panser'), attrs: `data-a="hospice" ${id} data-k="panser"`, refus: J.refusDeLHospice(e, h, 'panser') })}
       ${soin({ icone: 'dague', nom: 'Opérer', effet: 'Le chirurgien opère les blessures qui l’exigent : plaie d’amputation, fracture majeure, artère.', duree: 'une semaine à l’hospice', verbe: 'Opérer', prix: J.prixDeLHospice(e, 'operer'), attrs: `data-a="hospice" ${id} data-k="operer"`, refus: J.refusDeLHospice(e, h, 'operer') })}
       ${soin({ icone: 'etoile', nom: 'Larmes de Shallya', effet: 'Le miracle guérit une Blessure critique de convalescence, jamais une amputation.', duree: 'une séquelle', verbe: 'Prier', prix: J.prixDeSequelle(e), attrs: `data-a="sequelle" ${id}`, refus: J.sequellesGuerissables(h) ? null : 'Aucune séquelle que la prière puisse guérir.' })}
@@ -332,7 +337,7 @@ export function panneauDeService(ctx: Contexte, service: Service): PanneauDeServ
       <div class="paliers"><p class="effet">${esc(destination.recit)}</p></div>${plaque('Autre route', 'data-a="batiment" data-id="cartographe"', { icone: 'carte' })}`
     : `<div class="enseigne-service">${medaillon('livre', 'moyen')}<div><div class="nom-propre petit gothique">Jour ${e.jour}</div><div class="sous-titre">ce que la compagnie a vécu</div></div></div><div class="paliers"></div>`;
   return {
-    cadre: cadreA(CADRES_DE_L_HOTE.batiment, `<div class="tete-service">${tete}<div class="ressources bourse-service"><span class="etiquette compte or">${e.or} CO</span><span class="etiquette compte or">${pluriel(e.trophees, 'trophée')}</span></div>
+    cadre: cadreA(CADRES_DE_L_HOTE.batiment, `<div class="tete-service">${tete}<div class="ressources bourse-service"><span class="etiquette compte or">${formatMoney(J.bourseDe(e.roster))}</span><span class="etiquette compte or">${pluriel(e.trophees, 'trophée')}</span></div>
       <button type="button" class="croix-panneau" data-a="fermer-panneau" aria-label="Fermer" data-bulle="Fermer">×</button></div>
       ${destination || e.expedition ? '' : railDesBatiments(e, service)}<div class="corps-service ${page.classe}">${page.corps}</div>${page.pied ? `<div class="pied-service">${page.pied}</div>` : ''}`, { ruban: esc(b ? b.nom : destination ? destination.nom : 'Chronique'), classe: 'page-service', etire: true }),
     socle,

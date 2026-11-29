@@ -4,7 +4,7 @@
  * siège que le registre déclare (`netOwnership.ROUTES`).
  */
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc } from './banc.testkit';
+import { ouvrirLeBanc, refusAuSiegeDuMonde } from './banc.testkit';
 import { cascadeDeTest } from './cascade.testkit';
 import { fermeturesDeLaFenetre } from './verbesOuverts';
 import { intentAllowedFor } from './netOwnership';
@@ -41,14 +41,14 @@ describe('fenetreFermer', () => {
     expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('sortie.refus.fermee'));
   });
 
-  it('la sortie de l’hôte reste à l’hôte : refusée dans l’état d’un invité, et au siège d’un invité', () => {
+  it('la sortie du monde suit le siège du monde : refusée dans l’état d’un invité qui ne le tient pas, et à son siège', () => {
     const banc = ouvrirLeBanc();
-    banc.setState({ pendingChapterRecap: { titre: 'C', px: 0, chronique: [], tombes: [], lieux: [] }, net: { ...banc.getState().net, mode: 'invite' } });
+    banc.setState({ pendingChapterRecap: { titre: 'C', px: 0, chronique: [], tombes: [], lieux: [] }, net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } });
     banc.getState().fenetreFermer('finDeChapitre');
     expect(banc.getState().pendingChapterRecap).not.toBeNull();
-    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('sortie.refus.hoteSeul'));
+    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(refusAuSiegeDuMonde(banc.getState()));
 
-    banc.setState({ net: { ...banc.getState().net, mode: 'hote' } });
+    banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 0 } });
     expect(intentAllowedFor(banc.getState(), 1, 'fenetreFermer', ['finDeChapitre'])).toBe(false);
     expect(intentAllowedFor(banc.getState(), 0, 'fenetreFermer', ['finDeChapitre'])).toBe(true);
     banc.getState().fenetreFermer('finDeChapitre');

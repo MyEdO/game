@@ -1250,11 +1250,6 @@ export const especeDApparenceSchema = z.union(
   { error: (iss) => messageDEspeceInconnue(String(iss.input)) },
 );
 
-/** Faute de l'espèce d'apparence `id` (`especeDApparenceSchema`), `null` si elle est admise. */
-export function fauteDEspece(id: string): string | null {
-  return especeDApparenceSchema.safeParse(id).success ? null : messageDEspeceInconnue(id);
-}
-
 /** Tenue d’apparence qui se FERME sur la donnée : carrière ou `nu`. #3116, #3456 */
 export const tenueFermeeSchema: z.ZodType<string, string> = z.union([idDe('career'), z.literal('nu')], {
   error: (iss) => messageDeTenueInconnue(String(iss.input)),

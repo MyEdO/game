@@ -35,6 +35,7 @@ import {
 import { sceneEntitySchema, PENTE_TOIT_DEG, type Terrain } from '../data/schemas/defs-scenes/scene';
 import { buildingRoofMaterial } from './monde/buildings';
 import { encloseRect } from './sceneEdit.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { ActionAuthoree, SceneEntity } from './monde/scene';
 
 /** Primitives pures consommées par le headless-editor `buildScene`. */
@@ -119,7 +120,7 @@ describe('édition de scène — zone d’effet : presentation/id (#841 FU-B, le
     };
     const avecPiece = { ...scene, architecture: [corps] };
     const nom = 'salle-du-tresor';
-    const renommee = renameEffectZone(avecPiece, id, nom);
+    const renommee = renameEffectZone(avecPiece, id, nom, catalogueDuProcessus());
     expect(renommee.effectZones?.[0].id).toBe(nom);
     const liens = (s: Scene) => {
       const body = s.architecture![0];
@@ -142,10 +143,10 @@ describe('édition de scène — zone d’effet : presentation/id (#841 FU-B, le
     const oldId = scene.effectZones![0].id;
     const { scene: scene2 } = addEffectZone(scene, { x: 3, y: 3, w: 2, h: 2 });
     const dupeId = scene2.effectZones![1].id;
-    expect(renameEffectZone(scene2, 'inexistant', 'x')).toBe(scene2);
-    expect(renameEffectZone(scene2, oldId, '  ')).toBe(scene2);
-    expect(renameEffectZone(scene2, oldId, oldId)).toBe(scene2);
-    expect(renameEffectZone(scene2, oldId, dupeId)).toBe(scene2);
+    expect(renameEffectZone(scene2, 'inexistant', 'x', catalogueDuProcessus())).toBe(scene2);
+    expect(renameEffectZone(scene2, oldId, '  ', catalogueDuProcessus())).toBe(scene2);
+    expect(renameEffectZone(scene2, oldId, oldId, catalogueDuProcessus())).toBe(scene2);
+    expect(renameEffectZone(scene2, oldId, dupeId, catalogueDuProcessus())).toBe(scene2);
   });
 });
 

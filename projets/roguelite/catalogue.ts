@@ -12,7 +12,8 @@ import {
   PROFILS,
   REMEDES_DE_L_HOSPICE,
   VIVRES_DU_DEPART,
-  prixDe,
+  article,
+  enCouronnes,
   ROLES,
   prixDUneChambre,
   SORTS_DES_VOIES,
@@ -21,7 +22,7 @@ import {
   PRIERE_DE_SOIN,
   ARMURES_DE_LA_FORGE,
 } from './src/jeu';
-import { articleDuCatalogue, nomDeCarriere, nomDeCompetence, nomDeCreature, nomDeGroupe, nomDeSort, nomDeTalent } from './src/noyau';
+import { articleDuCatalogue, formatMoney, nomDeCarriere, nomDeCompetence, nomDeCreature, nomDeGroupe, nomDeSort, nomDeTalent } from './src/noyau';
 
 export const CHEMIN_DU_CATALOGUE = fileURLToPath(new URL('./CATALOGUE.md', import.meta.url));
 
@@ -64,9 +65,9 @@ export function catalogue(): string {
     '## Compétences utiles', '', [...COMPETENCES_UTILES].map(competence).join(', '), '',
     '## Talents de carrière écartés de la salle d’armes', '', [...TALENTS_HORS_DU_COMBAT].map((id) => talent({ id })).join(', '), '',
     '## Forge', '', forge, '', `Armures : ${ARMURES_DE_LA_FORGE.map(objet).join(', ')}.`, '',
-    '## Auberge relais', '', tableau(['Palier', 'Chambre', 'Prix de la semaine'], CHAMBRE_DU_RELAIS.map((q, i) => [String(i), q, `${prixDUneChambre(q)} CO`])), '',
-    '## Hospice', '', tableau(['Palier', 'Soin par Blessure rendue'], PRIX_DU_SOIN_PAR_BLESSURE.flatMap((p, i) => (p == null ? [] : [[String(i), `${p} CO`]]))), '', REMEDES_DE_L_HOSPICE.map(objet).join(', '), '',
-    '## Départ', '', `Vivres pour la route : ${VIVRES_DU_DEPART.map((id) => `${objet(id)}, ${prixDe(id)} CO`).join(' ; ')}.`, '',
+    '## Auberge relais', '', tableau(['Palier', 'Chambre', 'Prix de la semaine'], CHAMBRE_DU_RELAIS.map((q, i) => [String(i), q, formatMoney(prixDUneChambre(q))])), '',
+    '## Hospice', '', tableau(['Palier', 'Soin par Blessure rendue'], PRIX_DU_SOIN_PAR_BLESSURE.flatMap((p, i) => (p == null ? [] : [[String(i), formatMoney(enCouronnes(p))]]))), '', REMEDES_DE_L_HOSPICE.map(objet).join(', '), '',
+    '## Départ', '', `Vivres pour la route : ${VIVRES_DU_DEPART.map((id) => `${objet(id)}, ${formatMoney(article(id).prix)}`).join(' ; ')}.`, '',
     '## Destinations et adversaires', '', destinations, '',
   ].join('\n');
 }

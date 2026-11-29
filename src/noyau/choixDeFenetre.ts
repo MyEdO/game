@@ -43,13 +43,13 @@ import {
 import {
   activitesDuNavireEnResolution, plafondDeMiseDOpportunite, plafondDePlanque, seaActivitiesCatalog, seaActivityBlocked, seaActivityRefus,
 } from './seaActivities';
-import { decidingSeat } from './netOwnership';
+import { decidingSeat, refusDeDecisionDeGroupe } from './netOwnership';
 import { seatOwns } from './sieges';
 import type { IdDeHeros, IdDeRangee } from './designations';
 import { herosDeLaSeance, type AxeDuGroupe, type AxeDuHerosDeLaSeance } from './partyFlow';
 import {
   BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, barterRefusal, catalogEntryOf, contexteDAchat, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer,
-  lignesDAchat, optionsDeTroc, refusDeMarchandage, refusDeRecherche, refusDeRefusDuMarche, sellRefusal, type MerchantState, type ModeDeMarche,
+  lignesDAchat, optionsDeTroc, refusDeMarchandage, refusDuPayeur, refusDeRecherche, refusDeRefusDuMarche, sellRefusal, type MerchantState, type ModeDeMarche,
 } from './merchantFlow';
 import { findTrappingById } from '../data/index';
 import { couchagesDeLaNuit, dormeurDuRepos, foodOptions, nourrituresDeTroupe } from './restFlow';
@@ -339,6 +339,10 @@ export const OUVERTS_DU_CHOIX = {
     baisserLePrix: objetsALEchoppe('baisserLePrix', (it, m, resolveTrapping) => sellRefusal(it, resolveTrapping) === null && baissesDe(m, it) < BAISSES_DE_PRIX_MAX),
     releverLePrix: objetsALEchoppe('releverLePrix', (it, m) => baissesDe(m, it) > 0),
     repartition: reglage('marchand', 'repartition', (s, pid) => (duGroupe(s, pid) ? (s.merchant?.pendingDistribution ?? []).map((d) => ouverte(d.uid, libelleDeLaRepartition(d))) : [])),
+    payeur: aLEchoppe('payeur', (s, m) => {
+      const { total } = devisDuPanier(m, contexteDAchat(s, m));
+      return [ouverte(null, t('valeur.payeur.groupe')), ...s.party.map((h) => ouverte(h.id, nomDuPorteur(s, h.id), refusDuPayeur(h, total)))];
+    }, (s) => s.merchant?.payeur ?? null),
     payer: aLEchoppe('payer', (s, m) => [ouverte(true, libelleDuChoix('marchand', 'payer'), devisDuPanier(m, contexteDAchat(s, m)).refus)]),
     vendre: aLEchoppe('vendre', (s, m) => [ouverte(true, libelleDuChoix('marchand', 'vendre'), devisDeVente(m, s.party, objetDuNarratif(s.campaignNarratif)).refus)]),
     refuser: aLEchoppe('refuser', (_s, m) => MODES_DE_MARCHE.map((mode) => duMarche(mode, refusDeRefusDuMarche(m, mode)))),
@@ -437,7 +441,7 @@ export const OUVERTS_DU_CHOIX = {
   port: choixDuMarche('port'),
   marcheDeTerre: choixDuMarche('marcheDeTerre'),
   ecranDuLieu: { entrer: reglage('ecranDuLieu', 'entrer', (s) => entreesDuLieu(s).map((p) => ouverte(p.id, p.label, refusDEntrerAuPoint(s, p)))) },
-  // LDB 05 l.793-841, LDB 17 l.81 : chaque case se coche ou se décoche jusqu'à la fin de la séance, par l'hôte.
+  // LDB 05 l.793-841, LDB 17 l.81 : chaque case se coche ou se décoche jusqu'à la fin de la séance, par le siège du monde.
   finDeSeance: {
     ambitionCourte: caseDuGroupe('ambitionCourte'),
     ambitionLongue: caseDuGroupe('ambitionLongue'),
@@ -501,7 +505,7 @@ export function semaineAReprendre(s: Jeu): boolean {
 
 /** Ce qui refuse le choix venu d'une frontière (JSON d'un hôte, intention d'un siège) : un choix que la fenêtre ne
  *  déclare pas, une fenêtre fermée, une rangée absente d'un choix de rangée, ou posée sur un choix de la fenêtre, le choix
- *  de l'hôte dans l'état d'un invité, le choix du héros d'un autre siège, une valeur que l'état n'ouvre pas ou hors de
+ *  du monde au siège qui ne le tient pas (`refusDeDecisionDeGroupe`), le choix du héros d'un autre siège, une valeur que l'état n'ouvre pas ou hors de
  *  ses bornes, ou la raison qui la ferme ; `null` : il se joue. */
 export function refusDuChoix(s: Jeu, fenetre: unknown, axe: unknown, valeur: unknown, pid?: unknown): string | null {
   return estFenetreAChoix(fenetre) && estAxeDe(fenetre, axe)
@@ -515,7 +519,8 @@ export function refusDuChoixNomme(s: Jeu, fenetre: FenetreAChoix, axe: AxeDuChoi
   const declaration = garanti(declarationDuChoixNomme(fenetre, axe), `${fenetre}.${axe}`, 'choix déclaré');
   if (!garanti(fenetreDuRegistre(fenetre), fenetre, 'fenêtre à choix').ouverte(s)) return t('choix.refus.fermee');
   if ((pid !== undefined) !== (declaration.portee === 'rangee')) return t('choix.refus.rangee');
-  if (declaration.qui === 'hote' && s.net.mode === 'invite') return t('choix.refus.hoteSeul');
+  const duMonde = declaration.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
+  if (duMonde) return duMonde;
   if (declaration.portee === 'rangee' && declaration.qui === 'proprietaire' && !seatOwns(s, decidingSeat(s), pid as IdDeHeros)) return t('choix.refus.autreSiege');
   const lu = reglageDuChoixDeFenetre(s, fenetre, axe, pid);
   if (lu.bornes) return dansLesBornes(valeur, lu.bornes) ? null : t('choix.refus.bornes');

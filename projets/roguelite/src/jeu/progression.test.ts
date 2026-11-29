@@ -18,6 +18,7 @@ import {
 import { planDuNiveau, porterAuNiveau, progression, poserLesReglesDuRoguelite } from '../noyau';
 import { buildAdvancementView, casesDuNiveau, type Combatant } from '../../../../src/noyau';
 import { alchimiste4eAvecMetiers, heros4e, jouerLesAchatsAuNoyau, recrue5e, verifierLePrixDuPlan } from './recrue5e.testkit';
+import { poserLaBourse } from './bourse.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -25,7 +26,7 @@ beforeAll(() => poserLesReglesDuRoguelite());
  *  enseigner le niveau 3. */
 function recrueDe(carriere: string, niveau: number, xp: number): { e: Etat; h: Heros } {
   const e = nouvellePartie(7);
-  e.or = 10_000; e.trophees = 10;
+  poserLaBourse(e, 10_000); e.trophees = 10;
   expect(ameliorer(e, 'salle')).toBeNull();
   expect(ameliorer(e, 'salle')).toBeNull();
   const h = recrue(e, PROFILS.find((p) => p.id === carriere)!);
@@ -38,7 +39,7 @@ const soldat = (niveau: number, xp: number) => recrueDe('soldat', niveau, xp);
 /** Un Soldat 4e (`heros4e`) au roster d'une partie dont la salle d'armes est bâtie. */
 function soldat4e(xp: number): { e: Etat; h: Heros } {
   const e = nouvellePartie(7);
-  e.or = 10_000; e.trophees = 10;
+  poserLaBourse(e, 10_000); e.trophees = 10;
   expect(ameliorer(e, 'salle')).toBeNull();
   const h = heros4e('soldat', 3, xp);
   e.roster.push(h);

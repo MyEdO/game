@@ -66,6 +66,7 @@ describe('la Guérison entre deux salles', () => {
       soldat().c.wounds.current = 2;
       expect(refusDuPatient(medecin(), soldat())).toBeNull();
       recit(soignerEnRoute(e, medecin().c.id, soldat().c.id));
+      soldat().c.wounds.current = 2;
       expect(refusDuPatient(medecin(), soldat())).toBe(DEJA_SOIGNE);
     }
   }, 60_000);

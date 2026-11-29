@@ -10,7 +10,7 @@ import type { JeuDuNoyau } from './machinerieDuNoyau';
 export type Get<E = JeuDuNoyau> = () => E;
 /** Les clés RÉSERVÉES : aucun flux ne les écrit par son patch. `journal` et `lignesAuJournal` ont pour écrivains
  *  `ecrireAuJournal` (`journal.ts`) et `lancerLaScene` (`entreeEnScene.ts`) (#319, #2724, #3009) ; `gameTime`,
- *  `avancerLHorloge` (`horloge.ts`, #668, #2817 D7) ; `prochainId`, `forgerUnId`, et `combatsOuverts`, `marquerUnCombatOuvert`
+ *  `avancerLHorloge` (`horloge.ts`, #668, #2817 D7) ; `prochainId`, `forgerUnId` et `marquerLesIdsPortes`, et `combatsOuverts`, `marquerUnCombatOuvert`
  *  (`idsDuMonde.ts`, #2907, #3009), que `lancerLaScene` garde. Tous passent par `SetDesClesReservees`, et le
  *  remplacement d'état par `RemplacerLEtat`. */
 export type CleReservee = 'journal' | 'lignesAuJournal' | 'gameTime' | 'prochainId' | 'combatsOuverts';

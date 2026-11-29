@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { resetRule } from '../engine/policy';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -171,11 +171,11 @@ describe('victory.depecer : le dépeçage est un choix de la victoire, à l’h�
     expect(g().pendingVictory?.harvested).toEqual(['griffon']);
   });
 
-  it('dans l’état d’un invité, le choix est refusé, et le refus se dit', () => {
+  it('dans l’état d’un invité qui ne tient pas le monde, le choix est refusé, et le refus se dit', () => {
     banc.setState({ party: [heros('a')], pendingVictory: ecran() } as never);
-    banc.setState({ net: { ...initialNet(), mode: 'invite' } });
+    banc.setState({ net: { ...initialNet(), mode: 'invite', mySeat: 1 } });
     g().fenetreChoisir('victoire', 'depecer', 'griffon');
-    expect([dernier(), g().pendingVictory?.harvested]).toEqual([t('choix.refus.hoteSeul'), []]);
+    expect([dernier(), g().pendingVictory?.harvested]).toEqual([refusAuSiegeDuMonde(g()), []]);
   });
 
   it('une créature sans profil de récolte est hors de l’offre : refusée, et le refus se dit', () => {

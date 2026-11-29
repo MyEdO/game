@@ -401,7 +401,6 @@ function trajetDIci(s: Jeu, routeId: string): { from: MapPlace; route: MapRoute;
  *  par `partirEnVoyage` et par le bouton de départ de la carte du monde (#3059). La nuit (`departureGated`)
  *  et la route du jour faite (`routeDuJourFaite`) DIFFÈRENT le départ, ils ne le refusent pas. */
 export function refusDeDepart(s: Jeu, routeId: string, mode: TravelMode, opts: OptionsDeDepart = {}): string | null {
-  if (s.net.mode === 'invite') return t('wm.hoteDecide');
   if (s.battle) return t('tf.refusEnCombat');
   const trajet = trajetDIci(s, routeId);
   if (typeof trajet === 'string') return trajet;

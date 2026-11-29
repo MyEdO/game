@@ -22,6 +22,7 @@ import {
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../../src/noyau/coop';
 import { surUnBancHorsTest } from '../../../src/noyau/banc.testkit';
 import { appliquerLIntentionDUnSiege } from '../../../src/noyau/intentionsDeSiege';
+import { nomDuSiege } from '../../../src/noyau/sieges';
 import { armerLeCarreau, lancerLeCarreau, repondantDuContreSort } from '../../../src/noyau/contre-sort.testkit';
 import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
@@ -357,7 +358,7 @@ describe('le pont rejoint un salon', () => {
     expect(appel('nouvelles')).toEqual(RIEN);
   });
 
-  it('M3 (a, b, c) — en combat, au tour du héros de son siège : l’attaque armée chez lui puis le clic du champ partent, un verbe `local` ne part pas, un verbe de l’hôte en `regle`', async () => {
+  it('M3 (a, b, c) — en combat, au tour du héros de son siège : l’attaque armée chez lui puis le clic du champ partent, un verbe `local` ne part pas, un verbe de l’hôte et un verbe du monde en `regle`', async () => {
     const instantane = await combatDeLHote();
     const { battle, net } = JSON.parse(instantane).data as { battle: { combatants: { id: string; pos: { x: number; y: number } }[] }; net: { ownership: Record<string, number> } };
     const ennemi = battle.combatants.find((c) => net.ownership[c.id] === undefined)!;
@@ -372,8 +373,11 @@ describe('le pont rejoint un salon', () => {
     expect(await intentionsParties(ws), '(a)').toEqual(partiesEnA);
     expect(offre(suiteDe(appel('jouer', { type: 'armerLIntention', args: ['course'] })), 'course'), 'la course ne s’est pas armée chez l’invité').toMatchObject({ presse: true });
     expect(await intentionsParties(ws), '(b) le verbe `local` est parti').toEqual(partiesEnA);
-    expect(erreurDe(appel('jouer', { type: 'ouvrirLaCarte', args: [] }))).toEqual({ categorie: 'regle', message: t('coop.hoteSeul') });
+    expect(erreurDe(appel('jouer', { type: 'affecterLeSiegeMJ', args: [1] }))).toEqual({ categorie: 'regle', message: t('coop.hoteSeul') });
     expect(await intentionsParties(ws), '(c) le verbe de l’hôte est parti').toEqual(partiesEnA);
+    const { message } = erreurDe(appel('jouer', { type: 'ouvrirLaCarte', args: [] }));
+    expect(message, '(c) un verbe du monde, hors du siège du monde').toBe(t('groupe.refus.siege', { siege: nomDuSiege(net as never, 0) }));
+    expect(await intentionsParties(ws), '(c) le verbe du monde est parti d’un siège qui ne le tient pas').toEqual(partiesEnA);
   });
 
   it('M3 (d) — le miroir d’un lobby : `lancer` et une règle maison en `regle` avec la raison du noyau, les règles et le stockage intacts', async () => {

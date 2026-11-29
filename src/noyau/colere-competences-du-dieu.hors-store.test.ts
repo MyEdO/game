@@ -7,6 +7,7 @@
  * 26-30 les frappe toutes pour des HEURES, 56-60 une seule tirée au hasard pour des JOURS ; à l'échéance
  * d'horloge, le malus tombe. Sans divinité ou sans liste, la rangée est sans effet et le dit.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -40,7 +41,7 @@ function associees(p: Combatant): string[] {
 
 /** Tire la rangée de Colère dont le dé NATUREL est `de` sous `peche` Points de Péché, puis l'applique. */
 function subirLaColere(p: Combatant, peche: number, de: number, rng: RNG) {
-  const m = rollMiscast('colere', aucunDe, peche, undefined, de);
+  const m = rollMiscast('colere', aucunDe, peche, undefined, de, catalogueDuProcessus());
   const lignes = applyOps(p, m.ops, { idNeuf: idsDeTest, rng, label: m.label, now: MAINTENANT, source: miscastRowSource(miscastTableId('colere'), m.rowId) }).lignes;
   return { m, lignes };
 }

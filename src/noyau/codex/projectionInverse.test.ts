@@ -1,12 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { schema as mutationsSchema } from '../../data/schemas/defs/mutations';
 import { listeCle, ouvrirPortees } from '../../data/schemas/grammaire/collection-cle';
 import { ouverts, pasDeDonnee } from '../../data/schemas/grammaire/descente';
-import { poserRegimeVivant } from '../../data/schemas/grammaire/idsVivants';
 import { nommerChamps } from '../../data/schemas/grammaire/meta';
-import { espaceDe, recordDIds, ref, refTypee, sousLeCatalogue } from '../../data/schemas/grammaire/ref';
-import { lecteurDe, parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { recordDIds, ref, refTypee } from '../../data/schemas/grammaire/ref';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { enumNomme } from '../../data/schemas/grammaire/valeurs';
@@ -17,21 +18,14 @@ const HOMONYME = 'homonyme-de-fixture';
 const MORSURE = 'morsure-de-fixture';
 const VENIN = 'venin-de-fixture';
 
-const espaces = new Map<string, ReadonlySet<string>>([
-  [espaceDe('trapping'), new Set([OBJET, HOMONYME])],
-  [espaceDe('skill'), new Set([HOMONYME])],
-  [espaceDe('talent'), new Set([HOMONYME])],
-]);
-const espaceVide = new Set<string>();
+/** Le catalogue de la suite : les possessions, la compétence et le talent qu'elle déclare. */
+const CAT = catalogueDeTest({
+  'trappings.json': [{ id: OBJET }, { id: HOMONYME }],
+  'skills.json': [{ id: HOMONYME }],
+  'talents.json': [{ id: HOMONYME }],
+} as never);
 
-describe('projection des inverses du Codex depuis le schéma', () => {
-  let regimeAvant: ReturnType<typeof poserRegimeVivant>;
-  beforeEach(() => {
-    regimeAvant = poserRegimeVivant((cle) => espaces.get(cle) ?? espaceVide);
-  });
-  afterEach(() => {
-    poserRegimeVivant(regimeAvant);
-  });
+describe('projection des inverses du Codex depuis le schéma, sous le catalogue passé', () => {
 
   it('expose un nouveau chemin à la déclaration du champ, avec son détail', () => {
     const objet = ref('trapping');
@@ -49,10 +43,10 @@ describe('projection des inverses du Codex depuis le schéma', () => {
       possessionHorsPortee: { id: HOMONYME },
     };
 
-    expect(projeterInversesCodex(sansDeclaration, [entree])).toEqual([[
+    expect(projeterInversesCodex(sansDeclaration, [entree], CAT)).toEqual([[
       { type: 'trapping', id: OBJET, detail: 'Départ' },
     ]]);
-    expect(projeterInversesCodex(avecDeclaration, [entree])).toEqual([[
+    expect(projeterInversesCodex(avecDeclaration, [entree], CAT)).toEqual([[
       { type: 'trapping', id: OBJET, detail: 'Départ' },
       { type: 'trapping', id: HOMONYME, detail: 'Départ' },
     ]]);
@@ -79,7 +73,7 @@ describe('projection des inverses du Codex depuis le schéma', () => {
         typees: [{ type: 'skill', id: HOMONYME }, { type: 'talent', id: HOMONYME }],
         parCle: { [HOMONYME]: 1 },
       },
-    }])).toEqual([[
+    }], CAT)).toEqual([[
       { type: 'trapping', id: HOMONYME },
       { type: 'skill', id: HOMONYME },
       { type: 'talent', id: HOMONYME },
@@ -105,13 +99,13 @@ describe('projection des inverses du Codex depuis le schéma', () => {
     const cible = (id: string) => ({ type: 'trapping', id });
     const dotee = (id: string) => ({ ...cible(id), detail: 'Dotation' });
     const bornees = [objet, homonyme];
-    projeterInversesCodex(schema, [{ possessions: [objet, homonyme], bornees }]);
+    projeterInversesCodex(schema, [{ possessions: [objet, homonyme], bornees }], CAT);
     const mesureUnique = valeursMesurees.splice(0);
 
     expect(projeterInversesCodex(schema, [
       { possessions: [objet, homonyme, { ...objet }], bornees },
       { possessions: [{ ...homonyme }, { ...objet }], bornees: [homonyme, objet] },
-    ])).toEqual([
+    ], CAT)).toEqual([
       [cible(OBJET), cible(HOMONYME), cible(OBJET), dotee(OBJET), dotee(HOMONYME)],
       [cible(HOMONYME), cible(OBJET), dotee(HOMONYME), dotee(OBJET)],
     ]);
@@ -128,7 +122,7 @@ describe('projection des inverses du Codex depuis le schéma', () => {
 
     expect(projeterInversesCodex(schema, [
       { references: [{ id: OBJET, note: undefined }, { id: OBJET }, { id: OBJET, note: undefined }] },
-    ])).toEqual([[{ type: 'trapping', id: OBJET }]]);
+    ], CAT)).toEqual([[{ type: 'trapping', id: OBJET }]]);
   });
 
   it('publie le Trait octroyé par une Mutation dont la Morsure confère du Venin', () => {
@@ -149,8 +143,9 @@ describe('projection des inverses du Codex depuis le schéma', () => {
     ] });
     const [schema] = pasDeDonnee(ouverts([mutationsSchema]), 0) as z.ZodType[];
     expect(parserSousCatalogue(schema, mutation, cat).success).toBe(true);
-    expect(sousLeCatalogue(lecteurDe(cat), cat, () => projeterInversesCodex(schema, [mutation]))).toEqual([[
+    expect(projeterInversesCodex(schema, [mutation], cat)).toEqual([[
       { type: 'trait', id: MORSURE },
     ]]);
+    expect(() => projeterInversesCodex(schema, [mutation], catalogueDuProcessus()), 'sans la Morsure, la mesure lève').toThrow(/parse de mesure/);
   });
 });

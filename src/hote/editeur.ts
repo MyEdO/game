@@ -1846,7 +1846,7 @@ function sousEntreesDuRegistre<R extends keyof typeof SOUS_ENTREES>(registre: R)
  *  courante pressée, chacune refusée avec la raison qui refuse de la changer (`refusDeForme`), qui joue `{ geste:
  *  'forme', kind }` ; puis ses sous-entrées (`sousEntreesDuRegistre`). #3606 */
 function propresDeLEtat(s: SessionDEdition, etat: DonneeDuPorteur['etats']): (Choix | Ligne | Bouton | Formulaire)[] {
-  const refus = refusDeForme(projetEdite(s), etat.id) ?? null;
+  const refus = refusDeForme(projetEdite(s), etat.id, s.catalogue) ?? null;
   const formes = (Object.keys(FORMES_D_ETAT) as FormeDEtatKind[]).map((kind) => {
     const courante = etat.forme.kind === kind;
     return boutonDEdition(`etat/forme/${kind}`, FORMES_D_ETAT[kind].label, { geste: 'forme', kind }, courante, courante ? null : refus);

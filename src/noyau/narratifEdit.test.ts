@@ -4,7 +4,7 @@
  * Chaque résultat : aucune référence pendante (`fautesDeSites`), un narratif qui parse.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { emptyScene, type Scene } from './monde/scene';
+import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { porteurDeLId, refusDeRenommage, refusDeRetrait, renommeAuProjet, retireDuProjet, type ProjetEdite } from './narratifEdit';
 import { narratifSchema, type NarratifBlock } from '../data/schemas/defs-scenes/narratif';
@@ -105,14 +105,14 @@ describe('renommeAuProjet', () => {
 describe('retireDuProjet', () => {
   it('une entrée désignée : refusé, la raison nomme le lieu ; projet inchangé', () => {
     const p = projet();
-    expect(refusDeRetrait(p, { registre: 'documents', id: 'doc-affiche' })).toBe('Encore désigné par : scène « Le relais » — changez ou retirez ces références d\'abord.');
-    expect(retireDuProjet(p, { registre: 'documents', id: 'doc-affiche' })).toBe(p);
-    expect(retireDuProjet(p, { registre: 'affaires', id: 'aff' })).toBe(p);
+    expect(refusDeRetrait(p, { registre: 'documents', id: 'doc-affiche' }, CAT)).toBe('Encore désigné par : scène « Le relais » — changez ou retirez ces références d\'abord.');
+    expect(retireDuProjet(p, { registre: 'documents', id: 'doc-affiche' }, CAT)).toBe(p);
+    expect(retireDuProjet(p, { registre: 'affaires', id: 'aff' }, CAT)).toBe(p);
   });
 
   it('un indice libre : retiré, et ses recoupements avec lui', () => {
     const p = { ...projet(), scenes: [] };
-    const out = retireDuProjet(p, { registre: 'indices', id: 'ind-lettre' });
+    const out = retireDuProjet(p, { registre: 'indices', id: 'ind-lettre' }, CAT);
     expect(out.narratif.indices.map((i) => i.id)).toEqual(['ind-sceau']);
     expect(out.narratif.indices[0].refs).toBeUndefined();
     sain(out);
@@ -120,14 +120,14 @@ describe('retireDuProjet', () => {
 
   it('une sous-entrée : la dernière se garde, une désignée se refuse, une libre se retire', () => {
     const p = projet();
-    expect(refusDeRetrait(p, { registre: 'indices', id: 'ind-sceau', sous: 'vu' })).toBe('Un indice garde au moins un stade.');
-    expect(retireDuProjet(p, { registre: 'indices', id: 'ind-lettre', sous: 'dechiffree' })).toBe(p);
-    const out = retireDuProjet(p, { registre: 'indices', id: 'ind-lettre', sous: 'lue' });
+    expect(refusDeRetrait(p, { registre: 'indices', id: 'ind-sceau', sous: 'vu' }, CAT)).toBe('Un indice garde au moins un stade.');
+    expect(retireDuProjet(p, { registre: 'indices', id: 'ind-lettre', sous: 'dechiffree' }, CAT)).toBe(p);
+    const out = retireDuProjet(p, { registre: 'indices', id: 'ind-lettre', sous: 'lue' }, CAT);
     expect(out.narratif.indices[0].stades.map((s) => s.id)).toEqual(['dechiffree']);
     sain(out);
-    const v = retireDuProjet(p, { registre: 'etats', id: 'humeur', sous: 'furieux' });
+    const v = retireDuProjet(p, { registre: 'etats', id: 'humeur', sous: 'furieux' }, CAT);
     expect((v.narratif.etats[0].forme as { valeurs: { id: string }[] }).valeurs.map((x) => x.id)).toEqual(['calme']);
-    expect(refusDeRetrait(v, { registre: 'etats', id: 'humeur', sous: 'calme' })).toBe('Un état énuméré garde au moins une valeur.');
+    expect(refusDeRetrait(v, { registre: 'etats', id: 'humeur', sous: 'calme' }, CAT)).toBe('Un état énuméré garde au moins une valeur.');
     sain(v);
   });
 });
@@ -155,11 +155,20 @@ describe('objets du narratif : sites par clé ∪ sites de la portée ouverte su
     expect(pris.map((id) => renommeAuProjet(p, cible, id, CAT))).toEqual(pris.map(() => p));
   });
 
+  it('la clé d’apparence d’un porteur se lit sous le catalogue passé : site de l’objet de campagne sous un catalogue sans l’id, référence du catalogue qui le porte', () => {
+    const p = projet();
+    p.narratif = { ...p.narratif, objets: [objetDeCampagne({ id: POSSESSION, label: 'Possession de campagne' })] };
+    p.scenes[0].entities = [{ id: 'porteur', kind: 'prop', decor: { id: 'coffre' }, pos: { x: 1, y: 1 }, appearance: { apparencesObjets: { [POSSESSION]: { id: 'epee' } } } } as SceneEntity];
+    const retrait = { registre: 'objets', id: POSSESSION } as const;
+    expect(refusDeRetrait(p, retrait, catalogueDeTest({}))).toBe('Encore désigné par : scène « Le relais » — changez ou retirez ces références d\'abord.');
+    expect(refusDeRetrait(p, retrait, CAT)).toBeUndefined();
+  });
+
   it('un objet que rien ne désigne se retire ; celui que donne un déclencheur se refuse, la salle nommée', () => {
     const p = avecObjets();
-    expect(refusDeRetrait(p, { registre: 'objets', id: autre.id })).toBeUndefined();
-    expect(retireDuProjet(p, { registre: 'objets', id: autre.id }).narratif.objets.map((o) => o.id)).toEqual([objet.id]);
-    expect(refusDeRetrait(p, cible)).toBe('Encore désigné par : scène « Le relais » — changez ou retirez ces références d\'abord.');
+    expect(refusDeRetrait(p, { registre: 'objets', id: autre.id }, CAT)).toBeUndefined();
+    expect(retireDuProjet(p, { registre: 'objets', id: autre.id }, CAT).narratif.objets.map((o) => o.id)).toEqual([objet.id]);
+    expect(refusDeRetrait(p, cible, CAT)).toBe('Encore désigné par : scène « Le relais » — changez ou retirez ces références d\'abord.');
   });
 
   it('un registre sans portée (`documents`) : ses sites sont ceux par clé, sans co-descente (`sitesDeLaPortee` jamais lu) ; un objet la paie', () => {
@@ -175,9 +184,9 @@ describe('objets du narratif : sites par clé ∪ sites de la portée ouverte su
     };
     const p = avecObjets();
     expect(coDescentes(() => {
-      expect(refusDeRetrait(p, { registre: 'documents', id: 'doc-affiche' })).toBe('Encore désigné par : scène « Le relais » — changez ou retirez ces références d\'abord.');
+      expect(refusDeRetrait(p, { registre: 'documents', id: 'doc-affiche' }, CAT)).toBe('Encore désigné par : scène « Le relais » — changez ou retirez ces références d\'abord.');
       expect(effets(renommeAuProjet(p, { registre: 'documents', id: 'doc-affiche' }, 'doc-placard', CAT))[0]).toEqual({ type: 'document', documentId: 'doc-placard' });
     })).toBe(0);
-    expect(coDescentes(() => refusDeRetrait(p, cible))).toBe(1);
+    expect(coDescentes(() => refusDeRetrait(p, cible, CAT))).toBe(1);
   });
 });

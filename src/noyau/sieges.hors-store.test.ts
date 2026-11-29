@@ -8,8 +8,8 @@ import {
   refusDAttribuerLEmplacement, refusDAttribuerLeHeros, refusDuSiegeMJ, siegeDuHeros, siegesDeLaTable, siegesOfferts,
 } from './sieges';
 import { creerPartie, type EntreesDeLaPartie } from './partie';
+import { CLASSE_DES_ACTIONS_DU_NOYAU } from './classesDesActions';
 import { TAILLE_DU_GROUPE_DE_TEST } from './banc.testkit';
-import { CLASSE_DES_ACTIONS_DU_NOYAU } from './intentionsDeSiege';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ligneDeTexte } from '../engine/journal';

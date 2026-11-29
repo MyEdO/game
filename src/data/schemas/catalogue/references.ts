@@ -44,6 +44,9 @@ export const lecteurDe = memoParIdentite((cat: Catalogue): LectureDIds => {
   };
 });
 
+/** Le jugement `juger`, chaque id et chaque faute croisée qu'il lit jugés contre `cat`. */
+export const jugerSousCatalogue = <T>(cat: Catalogue, juger: () => T): T => sousLeCatalogue(lecteurDe(cat), cat, juger);
+
 /** Le parse de `valeur` par `schema`, chaque id et chaque faute croisée jugés contre `cat` : le résultat de `safeParse`. */
 export const parserSousCatalogue = <S extends z.ZodType>(schema: S, valeur: unknown, cat: Catalogue): z.ZodSafeParseResult<z.output<S>> =>
-  sousLeCatalogue(lecteurDe(cat), cat, () => schema.safeParse(valeur));
+  jugerSousCatalogue(cat, () => schema.safeParse(valeur));

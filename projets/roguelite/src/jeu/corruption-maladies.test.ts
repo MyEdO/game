@@ -4,6 +4,7 @@ import { maladieDeclaree, MINUTES_PER_DAY } from '../../../../src/noyau';
 import { jouerLEpreuve, makeRNG, maladies, souillure, type Combatant, type Epreuve, poserLesReglesDuRoguelite } from '../noyau';
 import { ecranDuHeros } from '../ui/fiche';
 import { attendreUneSemaine, compagnieEpuisee, confierALHospice, EPREUVES, nouvellePartie, SEMAINE_DE_REPOS, type Etat, type Heros } from './index';
+import { poserLaBourse } from './bourse.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -41,7 +42,7 @@ describe('l’horloge des maladies entre les expéditions', () => {
     const base = nouvellePartie(6);
     contracter(base.roster[0].c, 'fievre-du-rongeur', 0, 20);
     base.batiments.temple = 2;
-    base.or = 1000;
+    poserLaBourse(base, 1000);
     epuisee(base);
     const temoin = structuredClone(base);
     const soigne = base.roster[0];

@@ -59,8 +59,8 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 ## menu-de-la-partie
 - Le jeu flouté et assombri ; la colonne de l'accueil : Sauvegardes, Options, Jouer en ligne, Quitter la partie
   (`src/hote/groupe.ts:72-75`), et « Terminer la séance » (`ouvrirLaFinDeSeance`, `src/noyau/actionsDuNoyau.ts:224`).
-- À valider : la plaque ouvre `fin-de-seance` ; son refus hors exploration ou chez l'invité (`refusDeFinDeSeance`,
-  `src/noyau/partyFlow.ts:682`) non dessiné ; geste « Reprendre » absent du jeu ; sur-titre « Partie en pause » ; colonne à gauche plutôt qu'au
+- À valider : la plaque ouvre `fin-de-seance` ; son refus hors exploration ou hors du siège du monde (`ouvrirLaFinDeSeance`,
+  `src/noyau/partyFlow.ts`, `refusDeLIntention`) non dessiné ; geste « Reprendre » absent du jeu ; sur-titre « Partie en pause » ; colonne à gauche plutôt qu'au
   centre.
 
 ## options
@@ -120,4 +120,4 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   `fenetreFermer('finDeChapitre')` sur « Plus tard » (ajourne, rien n'est appliqué : `:118`).
 - À valider : un seul écran quand le jeu en fait deux volets (`chap.poursuivre`) ; les Ambitions écrites absentes des
   colonnes, lisibles sur `fin-de-seance` ; le champ de l'Ambition suivante (`ecrireLHistorique`) n'y est pas ;
-  « +140 PX » d'exemple ; l'état de l'invité (« Masquer », `chap.refusHote`) non dessiné.
+  « +140 PX » d'exemple ; l'état de l'invité (« Masquer », `groupe.refus.siege`) non dessiné.

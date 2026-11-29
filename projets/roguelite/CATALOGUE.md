@@ -75,8 +75,8 @@ Armures : Armure légère (armure-legere), Armure moyenne (armure-moyenne), Armu
 
 | Palier | Chambre | Prix de la semaine |
 |---|---|---|
-| 0 | pietre | 19 CO |
-| 1 | normale | 39 CO |
+| 0 | pietre | 19 CO 5/– |
+| 1 | normale | 38 CO 10/– |
 | 2 | grande | 77 CO |
 
 ## Hospice
@@ -85,7 +85,7 @@ Armures : Armure légère (armure-legere), Armure moyenne (armure-moyenne), Armu
 |---|---|
 | 1 | 2 CO |
 | 2 | 1 CO |
-| 3 | 0 CO |
+| 3 | 0 sc |
 
 Cataplasme de guérison (cataplasme-de-guerison), Soude commune (soude-commune), Potion de guérison (potion-de-guerison), Potion de vitalité (potion-de-vitalite), Racine des tombes (racine-des-tombes), Faxtoryll (faxtoryll)
 

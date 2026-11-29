@@ -28,6 +28,8 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE } from './schemas/_cles-de-dataset.generated';
 import { cleNichee, suiteAvecPas, suivreLeChemin } from './schemas/grammaire/cle-d-espace';
 import { estFeuilleDId, reperesDuParse, TYPES, type CibleDeReference } from './schemas/grammaire/ref';
+import { jugerSousCatalogue } from './schemas/catalogue/references';
+import type { Catalogue } from './schemas/catalogue/catalogue';
 import { coDescendre, declarationDEnfants, noeudsAuChemin } from './schemas/grammaire/descente';
 import { projetSchema } from './schemas/defs-scenes/projet';
 import { versDisque } from './schemas/grammaire/prose';
@@ -172,8 +174,9 @@ interface IndexDesReferences {
   readonly chaines: ReadonlyMap<string, readonly Designation[]>;
 }
 
-/** Le dernier index des références (`indexDesReferences`), avec la version des datasets et les paquets qu'il a lus. */
-let dernierIndex: { generation: number; paquets: readonly PaquetLu[]; index: IndexDesReferences } | undefined;
+/** Le dernier index des références (`indexDesReferences`), avec la version des datasets, les paquets qu'il a lus et le
+ *  catalogue qui l'a jugé. */
+let dernierIndex: { generation: number; paquets: readonly PaquetLu[]; cat: Catalogue; index: IndexDesReferences } | undefined;
 
 /** La clé d'index d'une référence : sa cible et l'id désigné. */
 const cleDeReference = (type: CibleDeReference, id: string): string => `${type}|${id}`;
@@ -198,21 +201,22 @@ function entreesDesCollections(): ReadonlySet<unknown> {
 
 /**
  * Les occurrences d'ids de chaque racine vivante (`RACINES_VIVANTES`) et de chaque paquet `paquets`, sur leur forme
- * disque (`versDisque`) : chaque référence typée mesurée au parse (`reperesDuParse`), par `cleDeReference` (la valeur
+ * disque (`versDisque`) : chaque référence typée mesurée au parse sous le catalogue `cat` (`reperesDuParse`,
+ * `jugerSousCatalogue`), par `cleDeReference` (la valeur
  * au chemin du repère, ou la clé de record qui la porte, `parCle`) ; et toute autre chaîne, par sa valeur (#4020,
  * `.claude/rules/donnees.md`), hors de la clé d'identité d'une entrée de collection (`entreesDesCollections`) et des
  * chemins qu'une référence typée attribue à son espace. Relu après toute écriture au seam (`versionDesDatasets`) ou
- * d'autres paquets.
+ * d'autres paquets, ou sous un autre catalogue.
  */
-function indexDesReferences(paquets: readonly PaquetLu[]): IndexDesReferences {
+function indexDesReferences(paquets: readonly PaquetLu[], cat: Catalogue): IndexDesReferences {
   const version = versionDesDatasets();
-  if (dernierIndex?.generation === version && dernierIndex.paquets === paquets) return dernierIndex.index;
+  if (dernierIndex?.generation === version && dernierIndex.paquets === paquets && dernierIndex.cat === cat) return dernierIndex.index;
   const typees = new Map<string, Designation[]>();
   const chaines = new Map<string, Designation[]>();
   const identites = entreesDesCollections();
   const lire = (fichier: string, schema: unknown, document: unknown) => {
     const cheminsTypes = new Set<string>();
-    for (const r of reperesDuParse(schema as Parameters<typeof reperesDuParse>[0], versDisque(document))) {
+    for (const r of jugerSousCatalogue(cat, () => reperesDuParse(schema as Parameters<typeof reperesDuParse>[0], versDisque(document)))) {
       const chemin = r.path as readonly (string | number)[];
       const id = r.parCle ? chemin[chemin.length - 1] : auChemin(document, chemin);
       if (!r.parCle) cheminsTypes.add(JSON.stringify(chemin));
@@ -234,7 +238,7 @@ function indexDesReferences(paquets: readonly PaquetLu[]): IndexDesReferences {
   for (const [fichier, racine] of Object.entries(RACINES_VIVANTES)) lire(fichier, schemaForFile(fichier), racine);
   for (const { fichier, projet } of paquets) lire(fichier, projetSchema, projet);
   const index = { typees, chaines };
-  dernierIndex = { generation: version, paquets, index };
+  dernierIndex = { generation: version, paquets, cat, index };
   return index;
 }
 
@@ -256,31 +260,32 @@ const traverse = (document: unknown, chemin: readonly (string | number)[], entre
   return noeud === entree;
 };
 
-/** Les désignations de l'id `id` (`indexDesReferences`) : une référence typée de l'une des cibles `cibles`, ou une
- *  chaîne égale à `id` qu'aucune référence typée n'attribue à un autre espace, hors de l'objet `hors` qui le porte ;
- *  chacune dite « fichier › chemin » (`cheminLisible`). Une collision d'ids entre espaces non typés désigne. */
-function designationsHors(cibles: readonly CibleDeReference[], id: string, hors: unknown, paquets: readonly PaquetLu[], memeDocument?: (d: Designation) => boolean): string[] {
-  const { typees, chaines } = indexDesReferences(paquets);
+/** Les désignations de l'id `id` (`indexDesReferences`, sous le catalogue `cat`) : une référence typée de l'une des
+ *  cibles `cibles`, ou une chaîne égale à `id` qu'aucune référence typée n'attribue à un autre espace, hors de l'objet
+ *  `hors` qui le porte ; chacune dite « fichier › chemin » (`cheminLisible`). Une collision d'ids entre espaces non
+ *  typés désigne. */
+function designationsHors(cibles: readonly CibleDeReference[], id: string, hors: unknown, paquets: readonly PaquetLu[], cat: Catalogue, memeDocument?: (d: Designation) => boolean): string[] {
+  const { typees, chaines } = indexDesReferences(paquets, cat);
   return [...cibles.flatMap((cible) => (typees.get(cleDeReference(cible, id)) ?? []).filter((d) => !cible.startsWith('local:') || memeDocument!(d))), ...(chaines.get(id) ?? [])]
     .filter((d) => hors === undefined || !traverse(d.document, d.chemin, hors))
-    .map((d) => `${d.fichier} › ${cheminLisible(lieuDe(d.schema, d.document, d.chemin, catalogueDuProcessus()))}`);
+    .map((d) => `${d.fichier} › ${cheminLisible(lieuDe(d.schema, d.document, d.chemin, cat))}`);
 }
 
-/** Qui désigne l'entrée `id` de la catégorie `categoryKey` dans `src/data` et dans les paquets `paquets`
- *  (`designationsHors`), une référence typée de son espace, hors de l'entrée elle-même : la suppression se refuse.
- *  Aucune pour un dataset-objet, qu'aucune référence ne vise. */
-export function designations(categoryKey: string, id: string, paquets: readonly PaquetLu[]): string[] {
+/** Qui désigne l'entrée `id` de la catégorie `categoryKey` dans `src/data` et dans les paquets `paquets`, sous le
+ *  catalogue `cat` (`designationsHors`), une référence typée de son espace, hors de l'entrée elle-même : la suppression
+ *  se refuse. Aucune pour un dataset-objet, qu'aucune référence ne vise. */
+export function designations(categoryKey: string, id: string, paquets: readonly PaquetLu[], cat: Catalogue): string[] {
   const ds = editableDataset(categoryKey);
   if (!ds) return [];
-  return designationsHors(typesDeLaCategorie(categoryKey), id, entreesDuDataset(ds).find((e) => e.id === id), paquets);
+  return designationsHors(typesDeLaCategorie(categoryKey), id, entreesDuDataset(ds).find((e) => e.id === id), paquets, cat);
 }
 
 /** Qui désigne l'élément de clé `cle` valant `id` de la liste au chemin `liste` de l'entrée enregistrée au rang `index`
  *  de la catégorie `categoryKey` (sa configuration, d'un dataset-objet), hors de l'élément lui-même
  *  (`designationsHors`) : une référence typée de l'espace de la liste (`fichier#…`, `cleNichee`), une référence locale
- *  de sa collection dans son propre document, ou une chaîne égale ; aucune si l'entrée enregistrée ne porte pas cet
- *  élément. */
-export function designationsDeLElement(categoryKey: string, index: number, liste: readonly (string | number)[], cle: string, id: string, paquets: readonly PaquetLu[]): string[] {
+ *  de sa collection dans son propre document, ou une chaîne égale, sous le catalogue `cat` ; aucune si l'entrée
+ *  enregistrée ne porte pas cet élément. */
+export function designationsDeLElement(categoryKey: string, index: number, liste: readonly (string | number)[], cle: string, id: string, paquets: readonly PaquetLu[], cat: Catalogue): string[] {
   const ds = editableDataset(categoryKey);
   const objet = editableObjectDataset(categoryKey)?.ds;
   const entree: unknown = ds ? entreesDuDataset(ds)[index] : datasetObject(objet!);
@@ -294,12 +299,12 @@ export function designationsDeLElement(categoryKey: string, index: number, liste
   const champs = liste.filter((pas): pas is string => typeof pas === 'string');
   const collection = champs[champs.length - 1];
   const cibles: CibleDeReference[] = [...(Object.keys(TYPES) as (keyof typeof TYPES)[]).filter((t) => TYPES[t].espace === espace), `local:${collection}`];
-  return designationsHors(cibles, id, element, paquets, (d) => d.document === RACINES_VIVANTES[fichier]);
+  return designationsHors(cibles, id, element, paquets, cat, (d) => d.document === RACINES_VIVANTES[fichier]);
 }
 
 /**
  * Retire l'entrée au rang `index` du dataset-liste de `categoryKey` (#4020), même transaction qu'`enregistrerEntree` :
- * refuse sans rien poser une entrée que d'autres désignent (`designations`, sur les paquets `paquets`), ou une
+ * refuse sans rien poser une entrée que d'autres désignent (`designations`, sur les paquets `paquets`, sous le catalogue du processus), ou une
  * catégorie qui n'est pas un dataset-liste ; sinon la retire, valide la racine sérialisée contre son schéma et, au
  * refus, REPREND l'état d'avant. Le texte rendu est la forme disque de la source entière.
  */
@@ -309,7 +314,7 @@ export function supprimerEntree(categoryKey: string, index: number, paquets: rea
   const entries = entreesDuDataset(ds);
   const entree = entries[index];
   if (!entree) return { ok: false, erreurs: [`aucune entrée au rang ${index}`] };
-  const designee = typeof entree.id === 'string' ? designations(categoryKey, entree.id, paquets) : [];
+  const designee = typeof entree.id === 'string' ? designations(categoryKey, entree.id, paquets, catalogueDuProcessus()) : [];
   if (designee.length) return { ok: false, erreurs: designee.map((d) => `désignée par ${d}`) };
   const avant = entries.slice();
   const texteAvant = serializeDataset(datasetSerializeRoot(ds));

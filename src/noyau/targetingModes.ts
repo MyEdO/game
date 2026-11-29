@@ -16,7 +16,7 @@ import { ligneDeTexte } from '../engine/journal';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { IdDeModeDeCiblage } from '../data/schemas/defs/actions';
 import type { Get, Set } from './flowTypes';
-import type { ActionDeClasse } from './intentionsDeSiege';
+import type { ActionDeClasse } from './classesDesActions';
 import type { Combatant } from '../engine/types';
 import type { DifficultyShown } from '../engine/combat';
 import { ciblesBasculees } from './reglagesDuJet';

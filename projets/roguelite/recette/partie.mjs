@@ -1,7 +1,7 @@
 // Une partie de bout en bout : bâtir, équiper, progresser, approvisionner, loger et renvoyer au relais, partir,
 // franchir les salles en utilisant les sacs, rentrer. Chaque geste doit être visible, cliquable, et son effet constaté.
 // Usage : node projets/roguelite/recette/partie.mjs <dossier-des-captures> <partie-fixe.json>
-import { CAPTURES, erreurs, geste, lancer, page, recharger, sauvegarde, surLaPartieFixe } from './commun.mjs';
+import { CAPTURES, enSous, erreurs, geste, lancer, page, poserLaBourse, recharger, sauvegarde, surLaPartieFixe } from './commun.mjs';
 
 /** Les bâtiments d'une partie neuve (`nouvellePartie`) : la partie bâtit depuis le premier palier. */
 const SANS_BATIMENT = (e) => { for (const k of Object.keys(e.batiments)) e.batiments[k] = 0; };
@@ -26,12 +26,12 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(e.batiments)) e.batim
   await q.context().close();
   let p = await page(b, [1366, 768], surLaPartieFixe((e) => {
     SANS_BATIMENT(e);
-    e.or = 900; e.trophees = 4;
+    e.trophees = 4;
     // Le pas, puis le plan suivi en partie, laissent au héros servi de quoi prendre une Compétence à la fiche.
     for (const h of e.roster) h.c.xp = 630;
     e.roster[3].c.wounds.current = 2;
   }));
-  const or = async () => Number((await p.textContent('.ressources .etiquette')).replace(/\D/g, ''));
+  const or = async () => enSous(await p.textContent('.ressources .etiquette'));
   // Au socle qui demande qui tente : chaque carte ouverte dit sa Compétence, sa cible et ses chances, une seule marque au moins les meilleures.
   const chancesAuSocle = async () => ({
     ouvertes: await p.$$eval('.socle-compagnie .carte-heros:not([disabled])', (e) => e.map((x) => x.querySelector('.ligne-etat.visee')?.textContent ?? '')),
@@ -42,7 +42,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(e.batiments)) e.batim
   // L'hospice au palier 1, un héros aux plaies à panser : le refus se dit avant le clic ; au clic, le refus comme le soin
   // joué se lisent en toast par-dessus le panneau.
   const plaies = (e, or) => {
-    e.or = or; e.batiments.temple = 1;
+    poserLaBourse(e, or); e.batiments.temple = 1;
     e.roster[0].c.traumas = [
       { uid: 't1', label: 'Déchirure musculaire (Mineure)', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 23, recoveryTotal: 25 },
       { uid: 't2', label: 'Fracture (Mineure)', location: 'jambeD', kind: 'fracture', severity: 'mineur', recoveryDays: 37, recoveryTotal: 40 },
@@ -122,11 +122,11 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(e.batiments)) e.batim
   constater(!!auSacVide, 'la colonne d’un héros emmené au sac vide offre ses provisions');
   if (auSacVide) {
     const provision = `.emporte [data-a="provision"][data-id="${auSacVide}"]`;
-    const prix = Number((await p.textContent(provision)).match(/(\d+) CO/)[1]);
+    const prix = enSous((await p.textContent(provision)).split('·')[1]);
     const orAvantProvision = await or();
     await p.click(provision);
     const sac = await p.$eval(provision, (x) => x.closest('.emporte').querySelectorAll('.cases-sac .case-objet').length);
-    constater(sac === 1 && (await or()) === orAvantProvision - prix && await p.isVisible('[data-a="partir"]'), `le héros emmené achète une provision au départ : son sac la montre, la bourse baisse de ${prix} CO (${orAvantProvision} → ${await or()})`);
+    constater(sac === 1 && (await or()) === orAvantProvision - prix && await p.isVisible('[data-a="partir"]'), `le héros emmené achète une provision au départ : son sac la montre, la bourse baisse de ${prix} sc (${orAvantProvision} → ${await or()} sc)`);
     const deborde = await p.$eval('.corps-service', (c) => c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1);
     constater(!deborde, 'les colonnes du départ tiennent sans ascenseur');
   }

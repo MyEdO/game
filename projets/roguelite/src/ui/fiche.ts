@@ -73,7 +73,7 @@ function pasAAcheter(h: J.Heros, cible: J.CibleDuPas, nom: string): string {
   if (!pas || !lignes) return '';
   const cibleAttrs = cible.genre === 'carac' ? `data-g="carac" data-k="${cible.id}"` : `data-g="competence" data-k="${cible.ref.id}"${cible.ref.spec ? ` data-s="${esc(cible.ref.spec)}"` : ''}`;
   const apercu = apercuDe({ nom: `${nom} +${pas.points}`, nature: `${pas.fois} Augmentation${pas.fois > 1 ? 's' : ''} · ${pas.prix} PX`, texte: lignes.join('\n') || 'Aucun Test de combat ne change.' });
-  return achat({ verbe: `+${pas.points}`, prix: pas.prix, monnaie: 'PX', avoir: h.c.xp ?? 0, attrs: `data-a="pas" data-id="${h.c.id}" ${cibleAttrs}${apercu}`, taille: 'petite' });
+  return achat({ verbe: `+${pas.points}`, prix: pas.prix, avoir: h.c.xp ?? 0, attrs: `data-a="pas" data-id="${h.c.id}" ${cibleAttrs}${apercu}`, taille: 'petite' });
 }
 
 // ─── Ce qui s'achète en PX ──────────────────────────────────────────────────────────────────────────────────
@@ -103,7 +103,7 @@ function niveauSuivant(e: J.Etat, h: J.Heros, o: Offres): string {
   const refus = suivant.niveau > J.niveauMaximal(e) ? 'La salle d’armes n’enseigne pas encore ce niveau : agrandissez-la.' : o.complet ? null : 'Les exigences du niveau ne sont pas toutes remplies.';
   return `<div class="rub">Niveau ${suivant.niveau} · ${esc(suivant.titre)}</div><div class="exigences">
       ${exigencesDuNiveau(o)}</div>
-    ${achat({ verbe: `Passer ${suivant.titre}`, prix: suivant.cout, monnaie: 'PX', avoir: h.c.xp ?? 0, attrs: `data-a="niveau" data-id="${h.c.id}"`, refus })}`;
+    ${achat({ verbe: `Passer ${suivant.titre}`, prix: suivant.cout, avoir: h.c.xp ?? 0, attrs: `data-a="niveau" data-id="${h.c.id}"`, refus })}`;
 }
 
 /** Le plan conseillé en un clic (`J.planVersLeNiveau`) : son total, et en aperçu ses étapes ; fermé avec sa raison
@@ -114,7 +114,7 @@ function planConseille(h: J.Heros): string {
   const xp = h.c.xp ?? 0;
   const ligne = (x: EtapeDuPlan) => `${x.genre === 'carac' ? libelleDeCarac(x.id).abr : x.label}${x.genre === 'carac' || x.genre === 'competence' ? ` +${x.points}` : ''} · ${x.cout} PX`;
   const refus = xp < etapes[0].cout ? `Il faut ${etapes[0].cout} PX pour sa première étape.` : '';
-  return `<div class="plan"${apercuDe({ nom: 'Le plan conseillé', nature: `${etapes.length} étape${etapes.length > 1 ? 's' : ''} · ${total} PX`, texte: etapes.map(ligne).join('\n') })}>${achat({ verbe: 'Suivre le plan', prix: total, monnaie: 'PX', avoir: xp, attrs: `data-a="plan" data-id="${h.c.id}"`, refus })}</div>`;
+  return `<div class="plan"${apercuDe({ nom: 'Le plan conseillé', nature: `${etapes.length} étape${etapes.length > 1 ? 's' : ''} · ${total} PX`, texte: etapes.map(ligne).join('\n') })}>${achat({ verbe: 'Suivre le plan', prix: total, avoir: xp, attrs: `data-a="plan" data-id="${h.c.id}"`, refus })}</div>`;
 }
 
 /** Les Caractéristiques en cases : celles de la carrière, cernées de laiton, portent la marque de leurs Augmentations
@@ -150,7 +150,7 @@ function achatDuTalent(h: J.Heros, t: Offres['talents'][number], i: number): str
   const apercu = lignes?.length ? apercuDe({ nom: t.label, nature: `Talent · ${t.cout} PX`, texte: lignes.join('\n') }) : '';
   const avoir = h.c.xp ?? 0;
   return achat({
-    verbe: t.possede ? 'Renforcer' : 'Apprendre', prix: t.cout, monnaie: 'PX', avoir,
+    verbe: t.possede ? 'Renforcer' : 'Apprendre', prix: t.cout, avoir,
     refus: t.refus, attrs: `data-a="talent" data-id="${h.c.id}" data-i="${i}"${apercu}`, taille: 'petite',
   });
 }
@@ -172,7 +172,7 @@ function sortsAApprendre(h: J.Heros): string {
   const appris = h.c.talents.some((t) => t.talentId === voie.talent);
   const liste = !appris ? glose(`Au niveau 2, le Talent ${esc(voie.nom)} ouvre ces sorts.`) : J.sortsProposes(h).map((id) => {
     const prix = prixDuSort(h.c, id)!;
-    return sort(id, 'À apprendre', achat({ verbe: 'Apprendre', prix, monnaie: 'PX', avoir: h.c.xp ?? 0, attrs: `data-a="sort" data-id="${h.c.id}" data-k="${id}"`, taille: 'petite' }));
+    return sort(id, 'À apprendre', achat({ verbe: 'Apprendre', prix, avoir: h.c.xp ?? 0, attrs: `data-a="sort" data-id="${h.c.id}" data-k="${id}"`, taille: 'petite' }));
   }).join('') || glose(voie.sorts.every((s) => (h.c.spells ?? []).includes(s.id)) ? 'Tout est appris.' : 'Rien d’autre à ce niveau de carrière.');
   return `<div class="rub">${esc(voie.nom)}</div><div class="deux-colonnes">${liste}</div>`;
 }

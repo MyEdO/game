@@ -1,11 +1,12 @@
 /**
  * LA VALIDATION D'UNE FENÊTRE (#3369) : un seul verbe, `fenetreValider(fenetre)`, la fenêtre en argument. Chaque fenêtre
- * qui se valide le déclare dans son registre (`validation`, `modalArbiter.ts`) : l'hôte seul, le quorum (chaque siège
- * requis se dit prêt, le dernier la valide) ou l'hôte au quorum. Ce qui ferme sa validation vit dans
+ * qui se valide le déclare dans son registre (`validation`, `modalArbiter.ts`) : le siège du monde, le quorum (chaque siège
+ * requis se dit prêt, le dernier la valide) ou le monde au quorum. Ce qui ferme sa validation vit dans
  * `FERMETURES_DE_LA_VALIDATION`, son corps dans la table totale `ValidationsDeFenetre`, assemblée par
  * `fabriquesDuNoyau.ts`.
  */
 import { t } from '../i18n';
+import { refusDeDecisionDeGroupe } from './netOwnership';
 import { garanti } from '../lib/garanti';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
@@ -52,7 +53,7 @@ export function fermetureDeLaValidation(s: Jeu, fenetre: FenetreAValider): Ferme
 }
 
 /** Ce qui refuse la validation de `fenetre` venue d'une frontière (JSON d'un hôte, intention d'un siège) : une fenêtre
- *  qui ne se valide pas, une fenêtre fermée, la validation de l'hôte dans l'état d'un invité, ce qui ferme sa validation
+ *  qui ne se valide pas, une fenêtre fermée, la validation du monde au siège qui ne la tient pas (`refusDeDecisionDeGroupe`), ce qui ferme sa validation
  *  maintenant (`fermetureDeLaValidation`) ; `null` : elle se joue. */
 export function refusDeLaValidation(s: Jeu, fenetre: unknown): string | null {
   return estFenetreAValider(fenetre) ? refusDeLaValidationNommee(s, fenetre) : t('validation.refus.inconnue');
@@ -62,7 +63,8 @@ export function refusDeLaValidation(s: Jeu, fenetre: unknown): string | null {
 export function refusDeLaValidationNommee(s: Jeu, fenetre: FenetreAValider): string | null {
   const validation = garanti(validationDeLaFenetre(fenetre), fenetre, 'validation déclarée');
   if (!validation.ouverte(s)) return t('validation.refus.fermee');
-  if (validation.qui === 'hote' && s.net.mode === 'invite') return t('validation.refus.hoteSeul');
+  const duMonde = validation.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
+  if (duMonde) return duMonde;
   const fermee = fermetureDeLaValidation(s, fenetre);
   return fermee && libelleDeLaFermeture(fermee);
 }

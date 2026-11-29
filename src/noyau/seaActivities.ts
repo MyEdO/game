@@ -7,7 +7,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { PlayerText } from '../i18n/playerText';
 import { contexteDeNaissanceDObjet, itemFromTrappingById, recevoirLObjet } from '../engine/items';
 import { toBrass, fromBrass, formatMoney, PA_PER_CO } from '../engine/money';
-import { payFromGroup, payWithAllocation, soloPayer, distributeCredit, refusDeGesteSurLeGroupe, totalDesBourses } from './bourseFlow';
+import { payFromGroup, payWithAllocation, soloPayer, distributeCredit, totalDesBourses } from './bourseFlow';
 import { currentPort, encLibreNominale, refusAQuai } from './portFlow';
 import { refuserGeste } from './refusVisible';
 import { cargoTotalEnc, removeCargo } from '../engine/cargo';
@@ -249,7 +249,7 @@ export function creerActionsDesActivitesEnMer(get: Get, set: Set) {
     ouvrirEntretienDuNavire: () => {
       const s = get();
       const port = currentPort(get);
-      const refus = refusDeGesteSurLeGroupe(s) ?? refusAQuai(s);
+      const refus = refusAQuai(s);
       if (refus || !port) { refuserGeste(get, set, refus ?? t('sact.entretienSansPort')); return; }
       if (s.pendingSeaActivities || s.pendingCascade || s.mode !== 'exploration') { refuserGeste(get, set, t('barre.mainTenue')); return; }
       poserLesActivitesDuNavire(set, { picks: {}, escale: port.placeId });

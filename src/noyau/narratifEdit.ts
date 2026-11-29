@@ -12,6 +12,7 @@ import { LIBELLE_NARRATIF } from './codex/libellesNarratifs';
 import { t } from '../i18n';
 import { collisionneAvecLeGlobal, metaNarratif, type NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { porteesOuvertes, sitesDeLaPortee } from '../data/schemas/grammaire/collection-cle';
 import { ouverts } from '../data/schemas/grammaire/descente';
@@ -43,10 +44,10 @@ export interface ProjetEdite {
 type ProjetDesEcrivains = Pick<ProjetEdite, 'scenes' | 'narratif'> & { worldMap?: WorldMap | null };
 
 /** Les sites LOCAUX du registre `registre` dans `projet`, tel quel, fautif ou non : ceux de la portée que la racine du
- *  projet ouvre sur sa collection (`sitesDeLaPortee`) ; aucun sans elle. */
-function sitesLocaux(projet: ProjetDesEcrivains, registre: RegistreCreable): readonly SiteLocal[] {
+ *  projet ouvre sur sa collection (`sitesDeLaPortee`), jugés sous `cat` ; aucun sans elle. */
+function sitesLocaux(projet: ProjetDesEcrivains, registre: RegistreCreable, cat: Catalogue): readonly SiteLocal[] {
   const portee = ouverts([projetSchema]).flatMap(porteesOuvertes).find((p) => p.collection === `narratif.${registre}`);
-  return portee ? sitesDeLaPortee(projetSchema, projet, portee) : [];
+  return portee ? jugerSousCatalogue(cat, () => sitesDeLaPortee(projetSchema, projet, portee)) : [];
 }
 
 /** L'identité que porte l'état `etat`, s'il en porte une (forme `heros`). */
@@ -124,7 +125,7 @@ function sousEntreesEcrites(etat: EtatNarratif, valeurs: (vs: readonly { id: str
 export function renommeAuProjet<P extends ProjetDesEcrivains>(projet: P, cible: CibleNarrative, nouveau: string, cat: Catalogue): P {
   const next = nouveau.trim();
   if (next === (cible.sous ?? cible.id) || refusDeRenommage(projet.narratif, cible, next, cat)) return projet;
-  const p = renommeRef(projet, cible, next, sitesLocaux(projet, cible.registre));
+  const p = renommeRef(projet, cible, next, sitesLocaux(projet, cible.registre, cat));
   return { ...p, narratif: renommeDansLeNarratif(p.narratif, cible, next) };
 }
 
@@ -155,20 +156,20 @@ function saisiesDuRepere(narratif: NarratifBlock, cible: CibleNarrative): string
 
 /** La raison qui refuse de retirer `cible` : la dernière sous-entrée de son entrée, ou les lieux DISTINCTS
  *  qui la désignent encore ; `undefined` : le retrait est permis. */
-export function refusDeRetrait(projet: ProjetDesEcrivains, cible: CibleNarrative): string | undefined {
+export function refusDeRetrait(projet: ProjetDesEcrivains, cible: CibleNarrative, cat: Catalogue): string | undefined {
   const soeurs = cible.sous === undefined ? undefined : sousEntrees(projet.narratif, { registre: cible.registre, id: cible.id });
   if (soeurs && soeurs.elements.length <= 1) return t(`narratifEdit.minimum.${soeurs.famille}`);
   const saisies = saisiesDuRepere(projet.narratif, cible);
   if (saisies.length) return t('narratifEdit.repere.saisi', { lignes: saisies.join(', ') });
-  const sites = referencesA(projet, cible, sitesLocaux(projet, cible.registre));
+  const sites = referencesA(projet, cible, sitesLocaux(projet, cible.registre, cat));
   const lieux = [...new Set(sites.map((s) => lieuLisible(lieuDuSite(projet, s))))].join(', ');
   return sites.length ? t('narratifEdit.encoreDesigne', { lieux }) : undefined;
 }
 
 /** Retire `cible` du narratif ; un indice retiré l'est aussi des recoupements. Refusé (projet inchangé) :
  *  `refusDeRetrait`. */
-export function retireDuProjet<P extends ProjetDesEcrivains>(projet: P, cible: CibleNarrative): P {
-  if (refusDeRetrait(projet, cible)) return projet;
+export function retireDuProjet<P extends ProjetDesEcrivains>(projet: P, cible: CibleNarrative, cat: Catalogue): P {
+  if (refusDeRetrait(projet, cible, cat)) return projet;
   const n = projet.narratif;
   const { registre, id, sous } = cible;
   let narratif: NarratifBlock;
@@ -190,15 +191,15 @@ export function formeNeuve(kind: FormeDEtatKind): EtatNarratif['forme'] {
 
 /** La raison qui refuse de changer la forme de l'état `id` : une référence le désigne encore, dont l'usage dépend de sa
  *  forme (`refusDeRetrait`), ou il porte une identité qu'une autre forme ne porte pas ; `undefined` : permis. */
-export function refusDeForme(projet: ProjetDesEcrivains, id: string): string | undefined {
+export function refusDeForme(projet: ProjetDesEcrivains, id: string, cat: Catalogue): string | undefined {
   const etat = projet.narratif.etats.find((e) => e.id === id);
-  return refusDeRetrait(projet, { registre: 'etats', id }) ?? (etat && identiteDe(etat) ? t('narratifEdit.forme.identite') : undefined);
+  return refusDeRetrait(projet, { registre: 'etats', id }, cat) ?? (etat && identiteDe(etat) ? t('narratifEdit.forme.identite') : undefined);
 }
 
 /** Le projet `projet` où l'état `id` prend la forme neuve `kind` (`formeNeuve`) ; tel quel si elle est la sienne, ou si
  *  le changement est refusé (`refusDeForme`). */
-export function formeChangee<P extends ProjetDesEcrivains>(projet: P, id: string, kind: FormeDEtatKind): P {
+export function formeChangee<P extends ProjetDesEcrivains>(projet: P, id: string, kind: FormeDEtatKind, cat: Catalogue): P {
   const etat = projet.narratif.etats.find((e) => e.id === id);
-  if (!etat || etat.forme.kind === kind || refusDeForme(projet, id) !== undefined) return projet;
+  if (!etat || etat.forme.kind === kind || refusDeForme(projet, id, cat) !== undefined) return projet;
   return { ...projet, narratif: { ...projet.narratif, etats: projet.narratif.etats.map((e) => (e === etat ? { ...e, forme: formeNeuve(kind) } : e)) } };
 }

@@ -19,7 +19,7 @@ import {
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { BRUNA, etatAttable, rangsAssis } from './taverneAttablee.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { CLASSE_DES_ACTIONS_DU_NOYAU } from './intentionsDeSiege';
+import { CLASSE_DES_ACTIONS_DU_NOYAU } from './classesDesActions';
 import { portesDuMobile } from './marcheDuGroupe';
 import { emptyScene } from './monde/scene';
 import { t } from '../i18n';
@@ -226,7 +226,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
     }
   });
 
-  it('en partie locale et chez l’hôte d’une session, un verbe `hôte` se joue : la porte fermée s’ouvre', () => {
+  it('en partie locale et chez l’hôte d’une session sans siège MJ, un verbe `monde` se joue : la porte fermée s’ouvre', () => {
     const scene = emptyScene('scene-test', 4, 4);
     scene.effectZones = [{ id: 'piece', label: 'Pièce', presentation: 'interior', area: { kind: 'rect', x: 1, y: 1, w: 1, h: 1 } }];
     scene.walls = [{ x: 1, y: 1, side: 'N', door: true, closed: true }];
@@ -410,12 +410,12 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
       diffuser();
     });
     const verbeDHote = Object.entries(CLASSE_DES_ACTIONS_DU_NOYAU).find(([, classe]) => classe === 'hôte')![0];
-    const refusChezLInvite = (partie: Partie) => expect(textes(partie.envoyer({ type: verbeDHote, args: [] } as unknown as Intention)), 'témoin : le refus s’écrit chez l’invité').toEqual([t('coop.hoteSeul')]);
+    const refusDHoteChezLInvite = (partie: Partie) => expect(textes(partie.envoyer({ type: verbeDHote, args: [] } as unknown as Intention)), 'témoin : le refus s’écrit chez l’invité').toEqual([t('coop.hoteSeul')]);
     invite((partie) => {
       partie.recevoir(zero);
-      refusChezLInvite(partie);
+      refusDHoteChezLInvite(partie);
       expect(textes(partie.recevoir(deux))).toEqual(['Une.', 'Deux.']);
-      refusChezLInvite(partie);
+      refusDHoteChezLInvite(partie);
       expect(textes(partie.recevoir(deux))).toEqual([]);
     });
   });

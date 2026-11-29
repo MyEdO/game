@@ -35,7 +35,7 @@ import {
   type NomDeVerbeDeJet,
   type RollVerb,
 } from './flowVerbs';
-import type { ActionDeClasse } from './intentionsDeSiege';
+import { ACTIONS_DU_MONDE, type ActionDeClasse } from './classesDesActions';
 import type { PendingKey } from './stateFields';
 import { declarationDuReglage, estFluxRegle } from './reglagesDuJet';
 import { declarationDuChoix } from './choixDesFenetres';
@@ -203,10 +203,11 @@ export function ownsLocal(state: Jeu, combatantId: string | undefined): boolean 
 
 /**
  * DÉCISION DE GROUPE — le geste qui n'appartient à AUCUN combattant : la conversation (`dialogue.ts`), la marche du groupe
- * hors combat (`cliquerLaCase`) et la désignation du meneur (`designerLeMeneur`), au siège du monde (`worldSeat`, #4530).
- * Ce siège est ce que `seatOwns` rend sur le sentinel MONDE (`WORLD_STEP_OWNER`) : le prédicat y délègue, au siège qui agit
- * (`withActingSeat`) comme au siège local, et l'offre, le geste local et l'intention routée (`ROUTES`) répondent par la
- * même table de vérité. SOLO : toujours vrai.
+ * hors combat (`cliquerLaCase`), les verbes de la classe `monde` et les gestes de fenêtre que leur registre déclare au
+ * monde, au siège du monde (`worldSeat`, #4530, #4813). Ce siège est ce que `seatOwns` rend sur le sentinel MONDE
+ * (`WORLD_STEP_OWNER`) : le prédicat y délègue, au siège qui agit (`withActingSeat`) comme au siège local, et l'offre, le
+ * refus local (`refusDeLIntention`) et l'intention routée (`ROUTE_DU_MONDE`) répondent par la même table de vérité.
+ * SOLO : toujours vrai.
  */
 export function ownsGroupDecision(s: Jeu): boolean {
   return ownsLocal(s, WORLD_STEP_OWNER);
@@ -441,7 +442,7 @@ export interface Route {
 }
 
 /** L'entrée d'une route, par nom de verbe (#3371 §3.5) : un verbe que l'invité joue. */
-type EntreeDeRoute = readonly [ActionDeClasse<'invité'> | NomDeVerbeDeJet, Route];
+type EntreeDeRoute = readonly [ActionDeClasse<'invité' | 'monde'> | NomDeVerbeDeJet, Route];
 
 /**
  * Assemble la table des routes en FAIL-FAST : une clé fournie deux fois lève un litige NOMINATIF au
@@ -467,6 +468,9 @@ const idArg = (a: unknown): string | undefined => (typeof a === 'string' ? a : u
  *  transport, `decidingSeat`, jamais dans les arguments) ou annote un état de GROUPE sans porteur ni
  *  effet de règle (épingle du carnet, #670). */
 const TOUJOURS: Route = { rule: () => true };
+/** La décision de groupe, au siège du monde (`worldSeat`) : la route de la classe `monde` et des gestes que leur
+ *  déclaration donne au monde. Elle dit QUI ; QUAND (combat, lieu, option) est au corps du geste. */
+const ROUTE_DU_MONDE: Route = { rule: (s, seat) => seat === worldSeat(s) };
 /** Possession du combattant désigné par le 1ᵉʳ argument. */
 const PAR_ARG0: Route = { rule: (s, seat, args) => seatOwns(s, seat, idArg(args[0])) };
 /** Possession du porteur de l'objet désigné par le 1ᵉʳ argument, lu dans l'état (`porteurDeLObjet`) ; objet sans
@@ -515,7 +519,7 @@ const CLIC_ENTITE: Route = {
  *  décision de GROUPE (#669), au siège du monde (`worldSeat`) ; en combat, un combattant désigné prend `CLIC_ENTITE`,
  *  une case libre `CLIC_CARTE`. */
 const CLIC_DU_CHAMP: Route = {
-  rule: (s, seat, args) => (!s.battle ? seat === worldSeat(s) : args[1] ? CLIC_ENTITE.rule(s, seat, args) : CLIC_CARTE.rule(s, seat, args)),
+  rule: (s, seat, args) => (!s.battle ? ROUTE_DU_MONDE.rule(s, seat, args) : args[1] ? CLIC_ENTITE.rule(s, seat, args) : CLIC_CARTE.rule(s, seat, args)),
 };
 
 /**
@@ -588,7 +592,7 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
 /**
  * Possession du réglage d'un jet (`jetRegler(flux, reglage, valeur, pid?)`), d'après sa déclaration (`REGLAGES_DU_JET`)
  * — un réglage que son flux ne déclare pas : personne.
- *  - le réglage de l'hôte seul (`qui`, l'abandon de la séquence) : l'hôte ;
+ *  - le réglage du monde (`qui`, l'abandon de la séquence) : le siège du monde (`ROUTE_DU_MONDE`) ;
  *  - le réglage que le siège d'un autre combattant joue (`porteurDeLaValeur` : les Bandages, LDB 74 l.41) : ce
  *    combattant ;
  *  - un réglage de rangée (l'arme d'enfoncement, EDO 11 l.93) : le combattant de la rangée (`pid`) ; sans rangée, un
@@ -604,7 +608,7 @@ const ROUTE_DU_REGLAGE: Route = {
     const [flux, reglage, valeur, pid] = args;
     const declaration = declarationDuReglage(flux, reglage);
     if (!declaration || !estFluxRegle(flux)) return false;
-    if (declaration.qui === 'hote') return seatOwns(s, seat, undefined); // `undefined` → l'hôte (contrat de `seatOwns`)
+    if (declaration.qui === 'monde') return ROUTE_DU_MONDE.rule(s, seat, args);
     if (declaration.porteurDeLaValeur) return seatInfluences(s, seat, declaration.porteurDeLaValeur(s, valeur));
     const w: FlowVerbs = FLOW_VERBS[flux];
     if (declaration.portee === 'rangee') {
@@ -617,16 +621,17 @@ const ROUTE_DU_REGLAGE: Route = {
 
 /**
  * La validation, la sortie ou un choix d'une fenêtre (`fenetreValider`, `fenetreFermer`, `fenetreChoisir`) : la fenêtre
- * est le 1ᵉʳ argument, et sa déclaration dit qui joue le geste — l'hôte seul, le siège du propriétaire de la fenêtre
- * nommée ('*' : tout siège), ou, à quorum, tout siège, qui ne marque prêt que le sien (lu au transport,
+ * est le 1ᵉʳ argument, et sa déclaration dit qui joue le geste — le siège du monde (`ROUTE_DU_MONDE`), le siège du
+ * propriétaire de la fenêtre nommée ('*' : tout siège), ou, à quorum, tout siège, qui ne marque prêt que le sien (lu au transport,
  * `decidingSeat`). Une fenêtre ou un choix inconnu, une fenêtre fermée : personne.
  */
 const routeDuGesteDeFenetre = (declaration: (args: unknown[]) => GesteDeFenetreDeclare<QuiValideLaFenetre> | undefined): Route => ({
   rule: (s, seat, args) => {
     const geste = declaration(args);
     if (!geste?.ouverte(s)) return false;
-    if (geste.qui === 'quorum' || geste.qui === 'hoteAuQuorum') return true;
-    const owner = geste.qui === 'hote' ? undefined : geste.proprietaire(s);
+    if (geste.qui === 'quorum' || geste.qui === 'mondeAuQuorum') return true;
+    if (geste.qui === 'monde') return ROUTE_DU_MONDE.rule(s, seat, args);
+    const owner = geste.proprietaire(s);
     return owner === '*' || seatOwns(s, seat, owner); // `undefined` → l'hôte (contrat de `seatOwns`)
   },
 });
@@ -670,8 +675,9 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['remplacerLeHeros', TOUJOURS],
     ['engagerLeHeros', TOUJOURS],
     ['mettreEnReserve', TOUJOURS],
-    // Le meneur commun hors combat : décision de groupe, au siège du monde (#4530).
-    ['designerLeMeneur', { rule: (s, seat) => !s.battle && seat === worldSeat(s) }],
+    // Le geste d'un héros du groupe hors combat : son Activité de marche (EDOC 05), sa mise à la table de jeu.
+    ['affecterAuRoleDeMarche', PAR_ARG0],
+    ['jouerALaTaverne', PAR_ARG0],
     // Activités d'interlude (audit M7) : le 1er argument est le héros visé — son propriétaire agit ; composer et
     // pratiquer une Activité se choisit au siège du héros de la rangée (`fenetreChoisir('interlude', …)`).
     ['commanderLObjet', PAR_ARG0],
@@ -709,6 +715,8 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
   ],
   // Les gestes de jet, clôture comprise, routés par le flux qu'ils visent (`routeDuVerbeDeJet`).
   VERBES_DE_JET.map((v) => [NOM_DU_VERBE_DE_JET[v], routeDuVerbeDeJet(v)] as const),
+  // Les décisions de groupe de la classe `monde`, au siège du monde (#4813).
+  ACTIONS_DU_MONDE.map((a) => [a, ROUTE_DU_MONDE] as const),
 );
 
 /**

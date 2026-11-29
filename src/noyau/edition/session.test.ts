@@ -2254,10 +2254,10 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
     expect(narratif(jouer(heros, { geste: 'forme', kind: 'enum' })).etats[0].forme).toEqual({ kind: 'enum', valeurs: [{ id: 'valeur-1', label: 'Valeur 1' }] });
     expect(jouer(s, { geste: 'forme', kind: 'enum' }), 'sa forme').toBe(s);
     const avecIdentite = jouer(heros, valeur('etats', 'humeur', ['forme', 'identite'], identiteNeuve()));
-    expect([refusDeForme(projetEdite(avecIdentite), 'humeur'), jouer(avecIdentite, { geste: 'forme', kind: 'enum' })]).toEqual(['Retirez d’abord l’identité de l’état : une autre forme n’en porte pas.', avecIdentite]);
+    expect([refusDeForme(projetEdite(avecIdentite), 'humeur', avecIdentite.catalogue), jouer(avecIdentite, { geste: 'forme', kind: 'enum' })]).toEqual(['Retirez d’abord l’identité de l’état : une autre forme n’en porte pas.', avecIdentite]);
     const pose: Scene = { ...RELAIS, triggers: [{ ...RELAIS.triggers[0], id: 't1', flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'poserEtat', etat: 'humeur', valeur: 'calme' } }] } }] } as Scene;
     const designe = choisir(jouer(ouvrirLEdition({ scenes: [pose], narratif: NARRATIF } as ProjetDEdition, { duDepot: false }), { geste: 'document', document: 'narratif' }), 'etats', 'humeur');
-    expect(refusDeForme(projetEdite(designe), 'humeur')).toMatch(/^Encore désigné par : scène « Le relais »/);
+    expect(refusDeForme(projetEdite(designe), 'humeur', designe.catalogue)).toMatch(/^Encore désigné par : scène « Le relais »/);
     expect(jouer(designe, { geste: 'forme', kind: 'heros' })).toBe(designe);
   });
 
@@ -2297,7 +2297,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
     expect([forme(sansLigne).identite?.lignes, sansLigne.historique.passe.length]).toEqual([[{ espece: 'humain', sexe: 'F', valeurs: [{ repere: 'repere-1', valeur: '' }] }], pose.historique.passe.length + 1]);
     expect(refusDeLaValeur(sansLigne, valeur('etats', 'humeur', ici('lignes', 0, 'valeurs', 0, 'repere'), 'autre'))).toBe('nonOffert');
     const sansIdentite = jouer(sansLigne, valeur('etats', 'humeur', ici()));
-    expect([forme(sansIdentite), refusDeForme(projetEdite(sansIdentite), 'humeur')]).toEqual([{ kind: 'heros' }, undefined]);
+    expect([forme(sansIdentite), refusDeForme(projetEdite(sansIdentite), 'humeur', sansIdentite.catalogue)]).toEqual([{ kind: 'heros' }, undefined]);
     expect(forme(jouer(sansIdentite, { geste: 'forme', kind: 'enum' }))).toEqual({ kind: 'enum', valeurs: [{ id: 'valeur-1', label: 'Valeur 1' }] });
   });
 

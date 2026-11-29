@@ -184,7 +184,7 @@ import {
 } from '../engine/crewMorale';
 import { mangerLaCale, noterLeRepas, rationsDeCale } from '../engine/provisions';
 import { toMoney, toBrass, canAfford, formatMoney, fromBrass, type Money } from '../engine/money';
-import { partyMoneyTotal, payFromGroup, mouvementDeLaBourseDuGroupe, refusDeGesteSurLeGroupe, totalDesBourses } from './bourseFlow';
+import { partyMoneyTotal, payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses } from './bourseFlow';
 import {
   appliquerCritiqueDeNavire,
   avarieDeVoile,
@@ -2932,11 +2932,11 @@ function devisDeReparationFluviale(
   const porteur: PorteurDeReparation | null = voie === 'constructeur'
     ? valeur === undefined ? null : { monde: true, ligne: { test: { skill: { id: 'metier', spec: CONSTRUCTION_DE_BATEAUX } }, valeur } }
     : cale.materiauxPourLeGroupe ? reparateurDuGroupe(s.party, true) : null;
-  const refus = refusDeGesteSurLeGroupe(s) ?? (!porteur
+  const refus = !porteur
     ? t(voie === 'constructeur' ? 'fleuve.sansConstructeur' : cale.materiauxPourLeGroupe ? 'fleuve.sansReparateur' : 'fleuve.sansMateriaux')
     : !accord && missing <= 0 && !vessel.reparationTemporaire ? t('sv.aucuneBlessureARestaurer')
     : !accord && limite > 0 && plafond <= 0 ? t('sv.yardTooExpensive', { cost: tarif })
-    : null);
+    : null;
   return { max, current, missing, plafond, tarif, porteur, refus };
 }
 
@@ -3084,7 +3084,7 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   const s = get();
   const { vessel } = s;
   const port = lieuDuGroupe(s)?.port;
-  const refusDuQuai = port ? (refusDeGesteSurLeGroupe(s) ?? refusAQuai(s)) : refusDeGesteAQuai(s);
+  const refusDuQuai = port ? refusAQuai(s) : refusDeGesteAQuai(s);
   const devis = devisDAmelioration(vessel, traitId, units, partyMoneyTotal(get), refusDuQuai, port?.ref);
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return []; }
   const navire = garanti(vessel, 'vessel', 'navire du devis d’Amélioration');

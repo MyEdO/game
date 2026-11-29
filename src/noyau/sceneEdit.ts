@@ -160,6 +160,7 @@ import {
 } from './sceneEditLecture';
 import { tableTotale } from '../lib/tableTotale';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 export type Pt = { x: number; y: number };
@@ -1047,12 +1048,12 @@ export function renameEntry(scene: Scene, from: string, to: string): Scene {
 }
 
 /** Renomme une entrée et tous les points d'arrivée qui la désignent avec sa scène. */
-export function renommeEntreeDuProjet(projet: ProjetDEdition, sceneId: string, de: string, vers: string): ProjetDEdition {
+export function renommeEntreeDuProjet(projet: ProjetDEdition, sceneId: string, de: string, vers: string, cat: Catalogue): ProjetDEdition {
   const scene = DOCUMENTS.scene.lire(projet, sceneId);
   if (!scene) return projet;
   const renommee = renameEntry(scene, de, vers);
   if (renommee === scene) return projet;
-  const sites = sitesVisantLaScene(projet, sceneId).flatMap(({ chemin, parCle }) => {
+  const sites = sitesVisantLaScene(projet, sceneId, cat).flatMap(({ chemin, parCle }) => {
     const [champ, identifiant] = chemin.slice(-2);
     if (parCle || champ !== 'scene' || identifiant !== 'id') return [];
     const parent = chemin.slice(0, -2);
@@ -1077,13 +1078,13 @@ export function renameTrigger(scene: Scene, from: string, to: string): Scene {
   return { ...scene, triggers: scene.triggers.map((t) => (t.id === from ? { ...t, id: next } : t)) };
 }
 
-/** Renomme la rencontre `from` et ses références dans la portée `encounters` de `sceneSchema`.
+/** Renomme la rencontre `from` et ses références dans la portée `encounters` de `sceneSchema`, jugées sous `cat`.
  *  Refusé (scène inchangée) pour un id vide ou déjà porté par une autre rencontre. */
-export function renameEncounter(scene: Scene, from: string, to: string): Scene {
+export function renameEncounter(scene: Scene, from: string, to: string, cat: Catalogue): Scene {
   const next = to.trim();
   if (!next || next === from || scene.encounters.some((e) => e.id === next) || !scene.encounters.some((e) => e.id === from)) return scene;
   const copie = structuredClone(scene);
-  const references = sitesDeLaPortee(sceneSchema, copie, RENCONTRES_DE_LA_SCENE)
+  const references = jugerSousCatalogue(cat, () => sitesDeLaPortee(sceneSchema, copie, RENCONTRES_DE_LA_SCENE))
     .filter((site) => site.id === from)
     .sort((a, b) => b.chemin.length - a.chemin.length);
   for (const { chemin, parCle } of references) ecritAuChemin(copie, chemin, parCle, next);
@@ -1111,11 +1112,11 @@ function refusDIdDeDialogue(scene: Scene, de: string, vers: string): string | nu
   return refusDId(de, vers.trim(), (candidat) => dialoguesDeLaScene(scene).has(candidat) ? `« ${candidat} »` : null);
 }
 
-/** Renomme le dialogue et propage son identifiant à ses ouvreurs par la portée des dialogues de sa scène. */
-export function renameDialogue(scene: Scene, from: string, to: string): Scene {
+/** Renomme le dialogue et propage son identifiant à ses ouvreurs par la portée des dialogues de sa scène, jugée sous `cat`. */
+export function renameDialogue(scene: Scene, from: string, to: string, cat: Catalogue): Scene {
   const next = to.trim();
   if (next === from || !dialoguesDeLaScene(scene).has(from) || refusDIdDeDialogue(scene, from, next)) return scene;
-  const sites = sitesDeLaPortee(sceneSchema, scene, DIALOGUES_DE_LA_SCENE).filter((site) => site.id === from);
+  const sites = jugerSousCatalogue(cat, () => sitesDeLaPortee(sceneSchema, scene, DIALOGUES_DE_LA_SCENE)).filter((site) => site.id === from);
   const copie = reecritSites(scene, sites, next);
   return { ...copie, dialogues: copie.dialogues.map((d) => (d.id === from ? { ...d, id: next } : d)) };
 }
@@ -1294,7 +1295,7 @@ export function sceneAvecLEntite(scene: Scene, avant: SceneEntity, apres: SceneE
 interface EcritureDeScene<D> {
   ecrire: (scene: Scene, avant: D, apres: D, cat: Catalogue) => EcritureDeValeur<Scene>;
   creer?: (scene: Scene) => { scene: Scene; id: string };
-  renommer?: (scene: Scene, de: string, vers: string) => Scene;
+  renommer?: (scene: Scene, de: string, vers: string, cat: Catalogue) => Scene;
   retirer?: (scene: Scene, id: string) => Scene;
   renommerElement?: (scene: Scene, id: string, de: string, vers: string, parent?: string) => Scene;
   refusDeRenommer?: (scene: Scene, id: string, vers: string, element: string | undefined, parent?: string) => string | null;
@@ -1318,10 +1319,10 @@ export interface EcritureDuPorteur<D> {
   avecs?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, entrees: readonly EntreeNommee[]) => readonly string[];
   renommer?: (projet: ProjetDEdition, sceneId: string, de: string, vers: string, entrees: readonly EntreeNommee[], cat: Catalogue) => ProjetDEdition;
   refusDeRenommer?: (projet: ProjetDEdition, sceneId: string, id: string, vers: string, element: string | undefined, entrees: readonly EntreeNommee[], parent: string | undefined, cat: Catalogue) => string | null;
-  retirer?: (projet: ProjetDEdition, sceneId: string, id: string) => ProjetDEdition;
+  retirer?: (projet: ProjetDEdition, sceneId: string, id: string, cat: Catalogue) => ProjetDEdition;
   renommerElement?: (projet: ProjetDEdition, sceneId: string, id: string, de: string, vers: string, parent: string | undefined, cat: Catalogue) => ProjetDEdition;
-  retirerElement?: (projet: ProjetDEdition, sceneId: string, id: string, element: string) => ProjetDEdition;
-  refusDeRetirer?: (projet: ProjetDEdition, sceneId: string, id: string, element?: string) => string | undefined;
+  retirerElement?: (projet: ProjetDEdition, sceneId: string, id: string, element: string, cat: Catalogue) => ProjetDEdition;
+  refusDeRetirer?: (projet: ProjetDEdition, sceneId: string, id: string, element: string | undefined, cat: Catalogue) => string | undefined;
 }
 
 /** L'écriture du porteur que la table `e` écrit dans la scène montrée du projet (`DOCUMENTS`, `scene`) : chacun de ses
@@ -1347,7 +1348,7 @@ function deLaScene<D>(e: Partial<EcritureDeScene<D>>): Partial<EcritureDuPorteur
       const cree = creer(lire(projet, sceneId)!);
       return { projet: ecrire(projet, sceneId, cree.scene), id: cree.id };
     } }),
-    ...(renommer && { renommer: (projet: ProjetDEdition, sceneId: string, de: string, vers: string) => releve(projet, sceneId, (sc) => renommer(sc, de, vers)) }),
+    ...(renommer && { renommer: (projet: ProjetDEdition, sceneId: string, de: string, vers: string, _entrees: readonly EntreeNommee[], cat: Catalogue) => releve(projet, sceneId, (sc) => renommer(sc, de, vers, cat)) }),
     ...(retirer && { retirer: (projet: ProjetDEdition, sceneId: string, id: string) => releve(projet, sceneId, (sc) => retirer(sc, id)) }),
     ...(renommerElement && { renommerElement: (projet: ProjetDEdition, sceneId: string, id: string, de: string, vers: string, parent?: string) => releve(projet, sceneId, (sc) => renommerElement(sc, id, de, vers, parent)) }),
     ...(refusDeRenommer && { refusDeRenommer: (projet: ProjetDEdition, sceneId: string, id: string, vers: string, element: string | undefined, _entrees: readonly EntreeNommee[], parent?: string) => refusDeRenommer(DOCUMENTS.scene.lire(projet, sceneId)!, id, vers, element, parent) }),
@@ -1379,9 +1380,9 @@ function refusDeRetirerLElement(projet: ProjetDEdition, _sceneId: string, id: st
 
 /** Le projet `projet` où la rencontre `de` de la scène `sceneId` prend l'identifiant `vers` (`renameEncounter`), propagé
  *  à l'embuscade de chaque route qui la lance (`routesDeLEmbuscade`). #3606 */
-function rencontreRenommee(projet: ProjetDEdition, sceneId: string, de: string, vers: string): ProjetDEdition {
+function rencontreRenommee(projet: ProjetDEdition, sceneId: string, de: string, vers: string, cat: Catalogue): ProjetDEdition {
   const scene = DOCUMENTS.scene.lire(projet, sceneId)!;
-  const renommee = renameEncounter(scene, de, vers);
+  const renommee = renameEncounter(scene, de, vers, cat);
   if (renommee === scene) return projet;
   const avec = DOCUMENTS.scene.ecrire(projet, sceneId, renommee);
   const routes = new Set(routesDeLEmbuscade(projet, sceneId, de));
@@ -1541,7 +1542,7 @@ function ecritureDuRegistre<R extends RegistreCreable>(registre: R): EcritureDuP
   const cible = (id: string, sous?: string): CibleNarrative => (sous === undefined ? { registre, id } : { registre, id, sous });
   const sousEntrees = SOUS_ENTREES[registre] && {
     renommerElement: (projet: ProjetDEdition, _sceneId: string, id: string, de: string, vers: string, _parent: string | undefined, cat: Catalogue) => renommeAuProjet(projet, cible(id, de), vers, cat),
-    retirerElement: (projet: ProjetDEdition, _sceneId: string, id: string, element: string) => retireDuProjet(projet, cible(id, element)),
+    retirerElement: (projet: ProjetDEdition, _sceneId: string, id: string, element: string, cat: Catalogue) => retireDuProjet(projet, cible(id, element), cat),
   };
   const reecrite = (REECRITURES[registre] ?? ((entree) => entree)) as (entree: DonneeDuPorteur[R]) => DonneeDuPorteur[R];
   return {
@@ -1558,8 +1559,8 @@ function ecritureDuRegistre<R extends RegistreCreable>(registre: R): EcritureDuP
     },
     renommer: (projet, _sceneId, de, vers, _entrees, cat) => renommeAuProjet(projet, cible(de), vers, cat),
     refusDeRenommer: (projet, _sceneId, id, vers, element, _entrees, _parent, cat) => refusDeRenommage(projet.narratif, cible(id, element), vers, cat),
-    retirer: (projet, _sceneId, id) => retireDuProjet(projet, cible(id)),
-    refusDeRetirer: (projet, _sceneId, id, element) => refusDeRetraitNarratif(projet, cible(id, element)),
+    retirer: (projet, _sceneId, id, cat) => retireDuProjet(projet, cible(id), cat),
+    refusDeRetirer: (projet, _sceneId, id, element, cat) => refusDeRetraitNarratif(projet, cible(id, element), cat),
     ...sousEntrees,
   };
 }
@@ -1628,7 +1629,7 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
       creer: addEncounter,
       retirer: removeEncounter,
     }),
-    renommer: rencontreRenommee,
+    renommer: (projet, sceneId, de, vers, _entrees, cat) => rencontreRenommee(projet, sceneId, de, vers, cat),
     refusDeRetirer: embuscadesDeLaRencontre,
   },
   scene: { ecrire: remplace('scene') },
@@ -1669,10 +1670,10 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
 export function projetSansLePorteur(projet: ProjetDEdition, sceneId: string, porteur: { sorte: SorteDePorteur; id: string }, element: string | undefined, cat: Catalogue): { ok: true; valeur: ProjetDEdition } | { ok: false; regle: string } | undefined {
   const { retirer, retirerElement, refusDeRetirer } = ECRITURES_DES_PORTEURS[porteur.sorte];
   const retrait = element === undefined
-    ? retirer && ((p: ProjetDEdition) => retirer(p, sceneId, porteur.id))
-    : retirerElement && ((p: ProjetDEdition) => retirerElement(p, sceneId, porteur.id, element));
+    ? retirer && ((p: ProjetDEdition) => retirer(p, sceneId, porteur.id, cat))
+    : retirerElement && ((p: ProjetDEdition) => retirerElement(p, sceneId, porteur.id, element, cat));
   if (!retrait) return undefined;
-  const refus = refusDeRetirer?.(projet, sceneId, porteur.id, element);
+  const refus = refusDeRetirer?.(projet, sceneId, porteur.id, element, cat);
   if (refus !== undefined) return { ok: false, regle: refus };
   const apres = retrait(projet);
   const document = DOCUMENTS[accesDe(porteur.sorte).document] as { lire: (p: ProjetDEdition, id: string) => unknown; schema: unknown };
@@ -1780,13 +1781,13 @@ export function addEffectZone(scene: Scene, rect: RectDeCases, z = 0, seed: Effe
   return { scene: { ...scene, effectZones: zones }, id };
 }
 
-/** Renomme une zone d'effet et les références de pièce des étages et façades.
+/** Renomme une zone d'effet et les références de pièce des étages et façades, jugées sous `cat`.
  *  Renvoie la scène inchangée si `from` absent, `to` vide/identique, ou collision d'id. */
-export function renameEffectZone(scene: Scene, from: string, to: string): Scene {
+export function renameEffectZone(scene: Scene, from: string, to: string, cat: Catalogue): Scene {
   const next = to.trim();
   const zones = scene.effectZones ?? [];
   if (!next || next === from || zones.some((z) => z.id === next) || !zones.some((z) => z.id === from)) return scene;
-  const sites = sitesDeLaPortee(sceneSchema, scene, PIECES_DE_LA_SCENE).filter((site) => site.id === from);
+  const sites = jugerSousCatalogue(cat, () => sitesDeLaPortee(sceneSchema, scene, PIECES_DE_LA_SCENE)).filter((site) => site.id === from);
   const copie = reecritSites(scene, sites, next);
   return { ...copie, effectZones: zones.map((zone) => zone.id === from ? { ...zone, id: next } : zone) };
 }
@@ -1937,17 +1938,17 @@ function reecritSitesDuProjet(projet: ProjetDEdition, sites: readonly SiteLocal[
   };
 }
 
-const sitesVisantLaScene = (projet: ProjetDEdition, id: string): SiteLocal[] =>
-  sitesDeLaPortee(projetSchema, projet, SCENES_DU_PROJET).filter((site) => site.id === id);
+const sitesVisantLaScene = (projet: ProjetDEdition, id: string, cat: Catalogue): SiteLocal[] =>
+  jugerSousCatalogue(cat, () => sitesDeLaPortee(projetSchema, projet, SCENES_DU_PROJET)).filter((site) => site.id === id);
 
 /** Renomme une scène et propage son identifiant à ses références dans le même projet. */
-export function renommeSceneDuProjet(projet: ProjetDEdition, de: string, vers: string): ProjetDEdition {
+export function renommeSceneDuProjet(projet: ProjetDEdition, de: string, vers: string, cat: Catalogue): ProjetDEdition {
   const scene = DOCUMENTS.scene.lire(projet, de);
   if (!scene) return projet;
   const autres = projet.worldMap ? [...projet.scenes, projet.worldMap] : projet.scenes;
   const renommee = renameScene(scene, autres, vers);
   if (renommee === scene) return projet;
-  return reecritSitesDuProjet(DOCUMENTS.scene.ecrire(projet, de, renommee), sitesVisantLaScene(projet, de), renommee.id);
+  return reecritSitesDuProjet(DOCUMENTS.scene.ecrire(projet, de, renommee), sitesVisantLaScene(projet, de, cat), renommee.id);
 }
 
 /** Réécrit le point d'entrée `id` : sa case est plafonnée à la zone jouable et ramenée à une case entière

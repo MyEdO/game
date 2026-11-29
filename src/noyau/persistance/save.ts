@@ -196,20 +196,20 @@ export interface SaveChargee {
 }
 
 /**
- * Charge `lue` (au `FORMAT_SAVE`, `lireSave`) : élaguée (#1463 LD.1), posée sur l'état initial du jeu, écran
- * campagne. La session réseau est celle de l'hôte qui charge, jamais celle figée dans la save : `initialNet()`.
+ * Charge `lue` (au `FORMAT_SAVE`, `lireSave`), ses ids jugés sous `cat` : élaguée (#1463 LD.1), posée sur l'état initial
+ * du jeu, écran campagne. La session réseau est celle de l'hôte qui charge, jamais celle figée dans la save : `initialNet()`.
  * L'assise de la scène est élaguée de ce que CE groupe ne porte plus (`pruneSeatAssignments`) ; une scène sans assise
  * n'en gagne pas le champ. Le paquet de campagne re-dérive `HORS_SAVE` (`narratifDuPaquet`) ; ses scènes s'enregistrent
  * à l'ouverture de la partie sur l'état chargé (`ouvrirLeProprietaire`).
  */
-export function chargerLaSave(lue: SaveGame): SaveChargee {
+export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcessus()): SaveChargee {
   const { save, retraits } = elaguerSave(lue);
   const data = save.data;
   const scene = data.scene?.seatAssignments
     ? { ...data.scene, seatAssignments: pruneSeatAssignments(data.scene, (data.party ?? []).length) }
     : data.scene;
   const vessel = data.vessel ? bornerLesRegistresDuBord(data.vessel) : null;
-  const reprise = data.vessel && vessel && vessel !== data.vessel ? reprendreUnRetourDEquipageAncien(data, data.vessel, vessel) : {};
+  const reprise = data.vessel && vessel && vessel !== data.vessel ? reprendreUnRetourDEquipageAncien(data, data.vessel, vessel, cat) : {};
   const conseil = vessel && vessel !== data.vessel && data.pendingCouncil?.phase === 'choix'
     ? { ...data.pendingCouncil, wageBrass: weeklyCrewWageBrass(vessel.crew) }
     : data.pendingCouncil ?? null;
@@ -240,10 +240,10 @@ function contientUnEnjeuDeRetourDEquipage(flow: Flow | undefined): boolean {
 }
 
 /** MDG 15 l.245 */
-function reprendreUnRetourDEquipageAncien(data: DonneesDeSave, avant: CampaignVessel, apres: CampaignVessel): Partial<DonneesDeSave> {
+function reprendreUnRetourDEquipageAncien(data: DonneesDeSave, avant: CampaignVessel, apres: CampaignVessel, cat: Catalogue): Partial<DonneesDeSave> {
   const lier = (flow: Flow | undefined): Flow | undefined => flow && reecrireLesOps(flow, (o) =>
     o.op === 'equipage' && typeof o.delta === 'number' && o.delta > 0 && o.role === undefined
-      ? opsDeRetourDEquipage(avant, apres, o.delta) : o);
+      ? opsDeRetourDEquipage(avant, apres, o.delta, cat) : o);
   const reprendre = (cascade: PendingCascade): PendingCascade => ({
     ...cascade,
     participants: cascade.participants.map((etape) => {

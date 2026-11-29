@@ -209,9 +209,10 @@ describe('Membres de Guildes — achat et Disponibilité (LDB 68 l.46–48)', ()
     const admis = (verbe: string, ...args: unknown[]) => [0, 1, 2].filter((s) => intentAllowedFor(g(), s, verbe, args));
     const jouer = (siege: number, verbe: string, ...args: unknown[]) =>
       expect(appliquerLIntentionDUnSiege(g, siege, verbe, args)).toBe('appliquee');
+    const monde = gmSeat ?? 0;
     const achat = ['marchand', 'ajouterAuPanier', id];
-    expect(admis('fenetreChoisir', ...achat)).toEqual([0]);
-    jouer(0, 'fenetreChoisir', ...achat);
+    expect(admis('fenetreChoisir', ...achat), 'le panier de l’échoppe se compose au siège du monde (#4813)').toEqual([monde]);
+    jouer(monde, 'fenetreChoisir', ...achat);
 
     const choix = ['cascade', 'choix', 'consulter', etape(g)!.id];
     expect(admis('jetRegler', ...choix)).toEqual([1]);
@@ -225,7 +226,6 @@ describe('Membres de Guildes — achat et Disponibilité (LDB 68 l.46–48)', ()
     jouer(1, 'jetValider', 'cascade');
     expect(etape(g)?.kind).toBe('marchand-contact-relance');
 
-    const monde = gmSeat ?? 0;
     expect(admis('jetLancer', 'cascade', etape(g)!.id)).toEqual([monde]);
     jouer(monde, 'jetLancer', 'cascade', etape(g)!.id);
     jouer(monde, 'jetValider', 'cascade');

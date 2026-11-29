@@ -14,6 +14,7 @@
 //         plusieurs parties : graines consécutives, sans journal, moyennes par sortie.
 import { tableTotale } from '../../src/lib/tableTotale';
 import * as J from './src/jeu';
+import { couronnes } from './src/jeu/bourse.testkit';
 import { poserLesReglesDuRoguelite } from './src/noyau';
 import { apprendreLaVoie, attendu, equiper } from './balayage';
 
@@ -63,13 +64,13 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
       e = JSON.parse(JSON.stringify(e)) as J.Etat; // la sauvegarde relue entre deux expéditions
       const depense = tableTotale(POSTES, () => 0);
       /** Paie `geste` au poste `poste` : ce qu'il ôte à la bourse. */
-      const payer = (poste: Poste, geste: () => void) => { const avant = e.or; geste(); depense[poste] += avant - e.or; };
+      const payer = (poste: Poste, geste: () => void) => { const avant = couronnes(e.roster); geste(); depense[poste] += avant - couronnes(e.roster); };
       voir(e);
       while (e.candidats.length && e.roster.filter(partant).length < J.TAILLE_DU_GROUPE) { const c = e.candidats[0]; if (J.recruter(e, 0)) break; compter(engages, `${e.batiments.relais}|${c.carriere}`); }
       let blessures = 0;
       payer('soins', () => { for (const h of e.roster) { const avant = h.c.wounds.current; if (J.blesse(h) && !J.soignerAuTemple(e, h.c.id)) blessures += h.c.wounds.current - avant; } });
       payer('chambres', () => { for (const h of e.roster) if (!partant(h)) J.prendreUneChambre(e, h.c.id); });
-      payer('batiments', () => { for (const b of ORDRE_DES_BATIMENTS) if ((J.palierSuivant(e, b)?.cout ?? Infinity) + RESERVE <= e.or) J.ameliorer(e, b); });
+      payer('batiments', () => { for (const b of ORDRE_DES_BATIMENTS) if ((J.palierSuivant(e, b)?.cout ?? Infinity) + RESERVE <= couronnes(e.roster)) J.ameliorer(e, b); });
       for (const [b, palier] of Object.entries(e.batiments)) {
         const cle = `${b}|${palier}`;
         if (palier && !atteints.has(cle)) { atteints.add(cle); paliers.set(cle, [...(paliers.get(cle) ?? []), e.jour]); }
@@ -91,12 +92,12 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
       const ouvertes = J.destinationsOuvertes(e);
       const dest = ouvertes.filter((d) => attendu(d.palier).niveau <= niveau).pop() ?? ouvertes[0];
       const err = J.partir(e, dest.id, groupe.map((h) => h.c.id));
-      if (err) { log('départ refusé', err, e.roster.length, e.or, J.attendreUneSemaine(e) ?? 'la compagnie attend une semaine'); continue; }
+      if (err) { log('départ refusé', err, e.roster.length, couronnes(e.roster), J.attendreUneSemaine(e) ?? 'la compagnie attend une semaine'); continue; }
       if (!partiesVers.has(dest.id)) {
         partiesVers.add(dest.id);
         departs.set(dest.id, [...(departs.get(dest.id) ?? []), { jour: e.jour, niveau: groupe.reduce((n, h) => n + (h.c.careerLevel ?? 1), 0) / groupe.length, forge: e.batiments.forge }]);
       }
-      const orAuDepart = e.or, jourAuDepart = e.jour;
+      const orAuDepart = couronnes(e.roster), jourAuDepart = e.jour;
       let auMaitre: number | null = null, vaincu = false, soins = 0;
       while (e.expedition) {
         if (e.expedition.salles[e.expedition.index].type === 'boss' && auMaitre === null) auMaitre = etatDu(J.herosDuGroupe(e));
@@ -121,9 +122,9 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
         log(`  ${r.titre}${r.combat ? ` (${r.combat.issue}, ${r.combat.pas.length} pas)` : ''} | valides ${valides}/${g.length}`);
         if (e.expedition && (valides < 2 || e.expedition.index >= rentrerApres) && !r.fin) { J.rentrer(e, false); log('  → retour'); }
       }
-      sorties.push({ rang: exp, jour: e.jour, destination: dest.id, gagne: e.or - orAuDepart, depense, or: e.or, jours: e.jour - jourAuDepart, blessures, hospice: e.batiments.temple,
+      sorties.push({ rang: exp, jour: e.jour, destination: dest.id, gagne: couronnes(e.roster) - orAuDepart, depense, or: couronnes(e.roster), jours: e.jour - jourAuDepart, blessures, hospice: e.batiments.temple,
         morts: groupe.filter((h) => !e.roster.includes(h)).length, auMaitre, auRetour: etatDu(groupe.filter((h) => e.roster.includes(h))), vaincu, soins });
-      log(`J${e.jour} ${dest.nom}: +${e.or - orAuDepart} CO, dépensé ${JSON.stringify(depense)}, or ${e.or}, trophées ${e.trophees}, roster ${e.roster.length}, niveaux ${e.roster.map((h) => `${h.c.careerLevel ?? 1}:${h.c.xp ?? 0}`).join(" ")}, bât ${JSON.stringify(e.batiments)}`);
+      log(`J${e.jour} ${dest.nom}: +${couronnes(e.roster) - orAuDepart} CO, dépensé ${JSON.stringify(depense)}, or ${couronnes(e.roster)}, trophées ${e.trophees}, roster ${e.roster.length}, niveaux ${e.roster.map((h) => `${h.c.careerLevel ?? 1}:${h.c.xp ?? 0}`).join(" ")}, bât ${JSON.stringify(e.batiments)}`);
     }
   }
   const moyenne = (l: readonly number[]) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : NaN);

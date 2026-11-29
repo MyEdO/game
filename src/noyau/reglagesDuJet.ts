@@ -186,7 +186,7 @@ export type PorteeDuReglage = 'fenetre' | 'rangee';
 export type EffetDuChoix = 'reprenable' | 'fige' | 'clot';
 
 /** La déclaration d'un réglage : sa phase, sa portée, son effet, le siège qui le joue quand ce n'est pas le porteur du
- *  jet (`qui` : l'hôte seul ; `porteurDeLaValeur` : le combattant lu sur la valeur, `netOwnership`), et ce qui le ferme
+ *  jet (`qui` : le siège du monde ; `porteurDeLaValeur` : le combattant lu sur la valeur, `netOwnership`), et ce qui le ferme
  *  dans sa phase là où il ne change rien au jet (`offre`, `null` : il s'offre). Un réglage de rangée qui déclare
  *  `toutes` (les rangées encore à régler, de tout siège) se joue aussi sans rangée, sur chacune de celles du siège qui
  *  agit (« Tout déclarer »). */
@@ -195,7 +195,7 @@ export interface DeclarationDuReglage {
   portee: PorteeDuReglage;
   effet: EffetDuChoix;
   toutes?: (s: Pick<Jeu, 'pendingCounterspell'>) => readonly string[];
-  qui?: 'hote';
+  qui?: 'monde';
   porteurDeLaValeur?: (s: Pick<Jeu, 'pendingHeal'>, valeur: unknown) => string | undefined;
   offre?: (s: Jeu) => FermetureDuJet | null;
 }
@@ -220,7 +220,7 @@ export const REGLAGES_DU_JET = {
     carte: horsDuJet,
   },
   cascade: {
-    abandon: { ...horsDuJet, effet: 'clot', qui: 'hote', offre: (s) => (sequenceAbandonOf(() => s) ? null : 'nonOffert') },
+    abandon: { ...horsDuJet, effet: 'clot', qui: 'monde', offre: (s) => (sequenceAbandonOf(() => s) ? null : 'nonOffert') },
     choix: { ...horsDuJet, portee: 'rangee' },
     quantite: { ...horsDuJet, portee: 'rangee' },
   },

@@ -1,12 +1,12 @@
 /**
  * LE CHOIX D'UNE FENÊTRE (#3369) : `fenetreChoisir(fenetre, axe, valeur)` joue le corps que `CorpsDesChoix` donne à
  * l'axe, parmi les valeurs que l'état lui ouvre (`OUVERTS_DU_CHOIX`), et refuse le reste en le disant ; en coop, il suit
- * le siège que sa déclaration nomme (`CHOIX_DES_FENETRES`, `netOwnership.ROUTES`) : l'hôte seul, ou le propriétaire de
- * la fenêtre nommée, jamais celui de la modale qui tient la main.
+ * le siège que sa déclaration nomme (`CHOIX_DES_FENETRES`, `netOwnership.ROUTES`) : le siège du monde, ou le propriétaire
+ * de la fenêtre nommée, jamais celui de la modale qui tient la main.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
@@ -26,8 +26,8 @@ function hoteEtUnInvite(banc: Banc): { a: string; b: string } {
   return { a: a.id, b: b.id };
 }
 
-/** Chaque choix que l'hôte seul joue, l'état qui ouvre sa fenêtre, et le champ qui reste tant qu'il ne se joue pas. */
-const CHOIX_DE_L_HOTE: readonly (readonly [string, ArgumentsDuChoix, Record<string, unknown>])[] = [
+/** Chaque choix que le siège du monde joue, l'état qui ouvre sa fenêtre, et le champ qui reste tant qu'il ne se joue pas. */
+const CHOIX_DU_MONDE: readonly (readonly [string, ArgumentsDuChoix, Record<string, unknown>])[] = [
   ['conseil', ['conseil', 'paie', 'pas-de-paie'], { pendingCouncil: { today: 7, wageBrass: 240, phase: 'choix' } }],
   ['relacheATerre', ['relacheATerre', 'accorder', true], { pendingShoreLeave: { to: { id: 'B', label: 'B' } } }],
   ['finDeSeance', ['finDeSeance', 'ambitionCourte', true], { finDeSeance: { heros: {}, groupe: {} } }],
@@ -51,18 +51,27 @@ describe('fenetreChoisir', () => {
     expect(intentAllowedFor(banc.getState(), 0, 'fenetreChoisir', ['destin', 'inconnu', 'eviter']), 'axe inconnu : aucun siège').toBe(false);
   });
 
-  it.each(CHOIX_DE_L_HOTE)('le choix de l’hôte reste à l’hôte (%s) : refusé dans l’état d’un invité, et au siège d’un invité', (_fenetre, args, ouverte) => {
+  it.each(CHOIX_DU_MONDE)('le choix du monde suit le siège du monde (%s) : sans MJ l’hôte, avec un MJ invité ce siège seul', (_fenetre, args, ouverte) => {
     const banc = ouvrirLeBanc();
     hoteEtUnInvite(banc);
-    banc.setState({ ...ouverte, net: { ...banc.getState().net, mode: 'invite' } } as never);
+    const fenetreIntacte = (avant: object): void => {
+      for (const cle of Object.keys(ouverte)) expect((banc.getState() as unknown as Record<string, unknown>)[cle], 'la fenêtre reste ouverte').toBe((avant as Record<string, unknown>)[cle]);
+    };
+    banc.setState({ ...ouverte, net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } } as never);
     const avant = banc.getState();
     banc.getState().fenetreChoisir(...args);
-    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('choix.refus.hoteSeul'));
-    for (const cle of Object.keys(ouverte)) expect((banc.getState() as unknown as Record<string, unknown>)[cle], 'la fenêtre reste ouverte').toBe((avant as unknown as Record<string, unknown>)[cle]);
+    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0], 'refusé dans l’état d’un invité joueur').toBe(refusAuSiegeDuMonde(banc.getState()));
+    fenetreIntacte(avant);
 
-    banc.setState({ net: { ...banc.getState().net, mode: 'hote' } });
-    expect(intentAllowedFor(banc.getState(), 1, 'fenetreChoisir', args), 'au siège d’un invité').toBe(false);
-    expect(intentAllowedFor(banc.getState(), 0, 'fenetreChoisir', args), 'au siège de l’hôte').toBe(true);
+    banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 0 } });
+    expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'fenetreChoisir', args)), 'sans MJ : l’hôte').toEqual([0]);
+
+    banc.setState({ net: { ...banc.getState().net, gmSeat: 1 } });
+    expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'fenetreChoisir', args)), 'MJ invité : son siège').toEqual([1]);
+    const chezLHote = banc.getState();
+    banc.getState().fenetreChoisir(...args);
+    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0], 'refusé dans l’état de l’hôte, qui ne tient plus le monde').toBe(t('groupe.refus.siege', { siege: 'Invité' }));
+    fenetreIntacte(chezLHote);
   });
 
   it('le choix du propriétaire suit son siège : une seule modale ouverte, le même siège que celui de la modale', () => {
@@ -200,13 +209,13 @@ describe('fenetreChoisir', () => {
       expect(refusDeLaValidationNommee(banc.getState(), 'activitesEnMer'), 'le Repos repris').toBeNull();
     });
 
-    it('l’hôte seul valide la semaine : refusée dans l’état d’un invité et au siège d’un invité, la semaine reste ouverte', () => {
+    it('le siège du monde valide la semaine : refusée dans l’état d’un invité et au siège d’un invité, la semaine reste ouverte', () => {
       const banc = ouvrirLeBanc();
       semaine(banc);
       expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'fenetreValider', ['activitesEnMer']))).toEqual([0]);
-      banc.setState({ net: { ...banc.getState().net, mode: 'invite' } });
+      banc.setState({ net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } });
       banc.getState().fenetreValider('activitesEnMer');
-      expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('validation.refus.hoteSeul'));
+      expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(refusAuSiegeDuMonde(banc.getState()));
       expect(banc.getState().pendingSeaActivities, 'la semaine reste ouverte').not.toBeNull();
     });
   });
@@ -247,15 +256,15 @@ describe('fenetreChoisir', () => {
       expect(admis(banc, ['repos', 'pitance', 'rien', b]), 'le héros de l’invité').toEqual([1]);
     });
 
-    it('le butin hors combat et la répartition sont à l’hôte : refusés au siège et dans l’état d’un invité', () => {
+    it('le butin hors combat et la répartition sont au siège du monde : refusés au siège et dans l’état d’un invité', () => {
       const banc = ouvrirLeBanc();
       const { b } = tout(banc);
-      const deLHote: readonly ArgumentsDuChoix[] = [['butin', 'ligne', 'L0', b], ['marchand', 'repartition', 'D0', b]];
-      for (const args of deLHote) expect(admis(banc, args), `${args[0]}.${args[1]}`).toEqual([0]);
-      banc.setState({ net: { ...banc.getState().net, mode: 'invite' } });
-      for (const args of deLHote) {
+      const duMonde: readonly ArgumentsDuChoix[] = [['butin', 'ligne', 'L0', b], ['marchand', 'repartition', 'D0', b]];
+      for (const args of duMonde) expect(admis(banc, args), `${args[0]}.${args[1]}`).toEqual([0]);
+      banc.setState({ net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } });
+      for (const args of duMonde) {
         banc.getState().fenetreChoisir(...args);
-        expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0], `${args[0]}.${args[1]}`).toBe(t('choix.refus.hoteSeul'));
+        expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0], `${args[0]}.${args[1]}`).toBe(refusAuSiegeDuMonde(banc.getState()));
       }
     });
 
