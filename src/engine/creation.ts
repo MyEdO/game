@@ -69,11 +69,29 @@ export function randomSpeciesTable(ouvertes: readonly SpeciesData[] = allSpecies
   };
 }
 
-/** Le tirage d'espèce sur la table des espèces `ouvertes` (`randomSpeciesTable`). LDB 04 l.91 ; CRB 006 l.7-17 */
-export function rollSpecies(rng: RNG, ouvertes?: readonly SpeciesData[]): { roll: number; ids: string[] } {
+type TirageDEspece = { roll: number; ids: string[] };
+
+/** LDB 04 l.91 ; CRB 006 l.7-17 */
+export function rollSpecies(rng: RNG, ouvertes?: readonly SpeciesData[]): TirageDEspece;
+export function rollSpecies(rng: RNG, ouvertes: readonly SpeciesData[], admissibles: ReadonlySet<string> | undefined): TirageDEspece | null;
+export function rollSpecies(rng: RNG, ouvertes?: readonly SpeciesData[], admissibles?: ReadonlySet<string>): TirageDEspece | null {
   const table = randomSpeciesTable(ouvertes);
-  const r = rollDice(table.die, rng);
-  return { roll: r, ids: findTableEntry(table.entries, r).ids };
+  if (!admissibles) {
+    const r = rollDice(table.die, rng);
+    return { roll: r, ids: findTableEntry(table.entries, r).ids };
+  }
+
+  let total = 0;
+  const rangees = table.entries.flatMap(({ min, max, ids }) => {
+    const retenus = ids.filter((id) => admissibles.has(id));
+    if (!retenus.length) return [];
+    const debut = total + 1;
+    total += max - min + 1;
+    return [{ min: debut, max: total, ids: retenus }];
+  });
+  if (!total) return null;
+  const r = rng.int(1, total);
+  return { roll: r, ids: findTableEntry(rangees, r).ids };
 }
 
 /**

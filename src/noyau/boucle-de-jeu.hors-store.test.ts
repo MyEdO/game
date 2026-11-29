@@ -49,8 +49,10 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { blessuresPosees } from '../engine/characteristics';
+import { nomDe } from '../engine/nom';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { creneauxDuHeros, designationDeCompetence } from './partyFlow';
 
 let banc: Banc;
 beforeEach(() => {
@@ -1432,6 +1434,28 @@ describe('Avancement par PX (store) — câblage moteur', () => {
     expect(baseWithTalents(h0(), 'capacite-de-combat')).toBe(35); // base + passif Guerrier né = 35
     expect(h0().charAdvances!['capacite-de-combat'] ?? 0).toBe(0); // « ne compte pas comme des Augmentations »
     expect(h0().xp).toBe(900);
+  });
+
+  it('désigne à l’avance le créneau de Compétence du niveau exact, sans achat ni changement de niveau', () => {
+    const heros = mkHero({ career: 'erudit', xp: 1000 });
+    const option = { id: 'savoir', spec: 'histoire' };
+    const verdict = designationDeCompetence(heros, 2, option);
+    if ('refus' in verdict) throw new Error(verdict.refus);
+
+    const choix = Object.entries(verdict.heros.careerSlotChoices?.erudit ?? {});
+    expect(choix).toHaveLength(1);
+    const [[creneau, retenue]] = choix;
+    expect(retenue).toBe('savoir|histoire');
+    expect(creneauxDuHeros(heros)).not.toContain(creneau);
+    expect(creneauxDuHeros({ ...heros, careerLevel: 2 })).toContain(creneau);
+    expect(heros.careerSlotChoices?.erudit).toBeUndefined();
+    expect(verdict.heros).toMatchObject({ careerLevel: heros.careerLevel, xp: heros.xp, skills: heros.skills });
+
+    set1(heros);
+    banc.getState().designerLeCreneau(heros.id, creneau, option);
+    expect(h0().careerSlotChoices?.erudit).toBeUndefined();
+    expect(designationDeCompetence(verdict.heros, 2, { id: 'savoir', spec: 'loi' })).toEqual({ refus: t('slot.alreadyDesignated') });
+    expect(designationDeCompetence(heros, 5, option)).toEqual({ refus: t('pf.unknownSlot', { name: nomDe(heros) }) });
   });
 
   it('emplacement « (Au choix) » : désignation gratuite d\'un talent d\'espèce, puis montée ×2 à 200 PX', () => {
