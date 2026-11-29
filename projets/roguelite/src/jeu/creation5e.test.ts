@@ -13,7 +13,7 @@ import {
   type Profil,
 } from './index';
 import { makeRNG, planDuNiveau, porterAuNiveau, poserLesReglesDuRoguelite, progression, tirerUneEspece } from '../noyau';
-import { prixDuPlanAuNoyau } from './recrue5e.testkit';
+import { verifierLePrixDuPlan } from './recrue5e.testkit';
 import { brouillonDeLaPartie, findSpeciesById, names, especesOffertes } from '../../../../src/noyau';
 import { casesDuNiveau, modeleDe, type Combatant } from '../../../../src/noyau';
 /** Une sauvegarde de `nouvellePartie(5)` au code 2db8e5bd9b, d'avant la création 5e, ses candidats retirés. */
@@ -88,10 +88,8 @@ describe('recrues : la création 5e du noyau', () => {
         ecarts.push(...horsDuPas(c).map((x) => `${cle} : ${x}`));
         const prog = progression(c);
         const plan = planDuNiveau(c, prog);
-        const remises = new Map(prog.competences.map((k) => [`${k.ref.id}:${k.ref.spec ?? ''}`, k.remise]));
-        const prix = plan.reduce((s, x) => s + x.cout, 0);
-        const auNoyau = prixDuPlanAuNoyau(c, plan, remises);
-        if (prix !== auNoyau) ecarts.push(`${cle} : plan à ${prix} PX, ${auNoyau} au noyau`);
+        const joue = verifierLePrixDuPlan(c, plan);
+        if (joue.careerLevel !== p.niveau + 1) ecarts.push(`${cle} : plan joué au niveau ${joue.careerLevel}`);
         const porte = porterAuNiveau({ ...c, xp: 0 }, p.niveau + 1, 5);
         if (porte.careerLevel !== p.niveau + 1 || (porte.xp ?? 0) !== 0) ecarts.push(`${cle} : porté au niveau ${porte.careerLevel}, ${porte.xp} PX restants`);
         const cases = casesDuNiveau(porte, p.id, p.niveau);

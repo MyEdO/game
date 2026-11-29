@@ -6,7 +6,6 @@
 export type { Applique, Combatant, CharKey, DoctrineId, ItemInstance, RNG, Sexe } from '../../../../src/noyau';
 export {
   memeSpecialisation,
-  refCouvre,
   parseTable,
   gesteDeDetermination,
   makeRNG,

@@ -7,6 +7,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   buildAdvancementView,
+  casesDuNiveau,
   creerPartie,
   etatInitialDuJeu,
   fenetreDuJeu,
@@ -18,6 +19,7 @@ import {
   gesteDeLaisserPasserLeTemps,
   gesteDuRepos,
   gestesDeLObjet,
+  simulerAchatsDeProgression,
   arena,
   MINUTES_PER_DAY,
   VERBE_DE_VALIDATION,
@@ -36,6 +38,7 @@ import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { chaosSpellsOf, findSpellById, spells } from '../data';
 import { eligibleTalent } from '../engine/grimoire';
 import type { Combatant } from '../engine/types';
+import { blessuresReconciliees } from '../engine/characteristics';
 import type { SceneEntity } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -43,7 +46,7 @@ import { draineCascade } from './cascade.testkit';
 import { dayIndex } from '../engine/clock';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { poserLaDetermination } from '../engine/talentEffects';
+import { baseWithTalents, poserLaDetermination } from '../engine/talentEffects';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -166,6 +169,82 @@ describe('buildAdvancementView — chaque rangée achetable est le geste de son 
     });
   });
 
+});
+
+describe('simulerAchatsDeProgression', () => {
+  it('rejoue la désignation d’Artiste, la remise sur Art et les achats suivants jusqu’au premier refus. AA 02 l.397-401 ; LDB 10 l.70', () => {
+    avecGroupe([heros('cartographe', { xp: 130, talents: [], skills: [], charAdvances: {}, careerSlotChoices: {} })], (partie) => {
+      const etat = partie.etat();
+      const initial = etat.party[0];
+      const avant = structuredClone(initial);
+      const vue = buildAdvancementView(etat, initial);
+      const artiste = vue.talents.flatMap((r) => r.options ?? [])
+        .find(({ geste }) => geste.args[1].id === 'artiste' && geste.args[1].spec === 'cartographie')!;
+      const art = vue.skills.find((r) => r.skill.id === 'art' && r.skill.spec === 'cartographie')!;
+      const dexterite = vue.chars.find((r) => r.key === 'dexterite')!;
+      expect(art.nextCost).toBe(10);
+      const achats = [artiste.geste, art.geste, dexterite.geste];
+      const simule = simulerAchatsDeProgression(etat, initial, [...achats, dexterite.geste, art.geste]);
+
+      expect(simule.couts).toEqual([100, 5, 25]);
+      expect(simule.refus).not.toBeNull();
+      expect(initial).toEqual(avant);
+      for (const geste of achats) jouer(partie, geste);
+      const apresAchats = partie.etat().party[0];
+      expect(apresAchats.xp).toBe(0);
+      expect(buildAdvancementView(partie.etat(), apresAchats).talents
+        .find((r) => r.talentId === 'artiste')?.geste).toEqual(artiste.geste);
+      expect(lignesDuJournal(jouer(partie, dexterite.geste))).toEqual([simule.refus]);
+      expect(simule.heros).toEqual(partie.etat().party[0]);
+    });
+  });
+
+  it('rend les effets d’acquisition, les Blessures et les cases du Soldat 5e, puis le refus du Maxi. CRB 021 l.726-728 ; CRB 045 l.54, l.62', () => {
+    const soldat = heros('soldat-5e', { careerLevel: 3, progression: '5e', xp: 1000, talents: [], charAdvances: {}, casesDeCarriere: {} });
+    soldat.characteristics = { ...soldat.characteristics, endurance: 29 };
+    const blessures = blessuresReconciliees(soldat);
+    soldat.wounds = { ...blessures, current: blessures.max - 2 };
+    avecGroupe([soldat], (partie) => {
+      const etat = partie.etat();
+      const initial = etat.party[0];
+      const vue = buildAdvancementView(etat, initial);
+      const talent = vue.talents.find((r): r is TalentDesigne => r.talentId === 'guerrier-ne')!;
+      const endurance = vue.chars.find((r) => r.key === 'endurance')!;
+      const achats = [endurance.geste, talent.geste];
+      const simule = simulerAchatsDeProgression(etat, initial, [...achats, talent.geste, endurance.geste]);
+
+      expect(simule.couts).toEqual([125, 100]);
+      expect(simule.heros.xp).toBe(775);
+      expect(simule.heros.wounds.max).toBeGreaterThan(initial.wounds.max);
+      expect(simule.heros.wounds.max - simule.heros.wounds.current).toBe(2);
+      expect(baseWithTalents(simule.heros, 'capacite-de-combat')).toBe(baseWithTalents(initial, 'capacite-de-combat') + 5);
+      expect(casesDuNiveau(simule.heros, 'soldat-5e', 3)).toBe(2);
+      for (const geste of achats) jouer(partie, geste);
+      const apres = partie.etat();
+      const offresApres = buildAdvancementView(apres, apres.party[0]);
+      const refusDuMaxi = offresApres.talents.find((r) => r.talentId === 'guerrier-ne')!.refus;
+      expect(refusDuMaxi).not.toBeNull();
+      expect(offresApres.chars.find((r) => r.key === 'endurance')!.refus).toBeNull();
+      expect(simule.refus).toBe(refusDuMaxi);
+      expect(lignesDuJournal(jouer(partie, talent.geste))).toEqual([refusDuMaxi]);
+      expect(simule.heros).toEqual(partie.etat().party[0]);
+    });
+  });
+
+  it('offre et achète Chant inconnu quand Oreille absolue l’ajoute à la carrière. LDB 10 l.891', () => {
+    avecGroupe([heros('soldat', { talents: [{ talentId: 'oreille-absolue', times: 1 }], skills: [], xp: 10 })], (partie) => {
+      const etat = partie.etat();
+      const initial = etat.party[0];
+      const offre = buildAdvancementView(etat, initial).skills
+        .find((r) => r.skill.id === 'divertissement' && r.skill.spec === 'chant')!;
+      expect(offre).toMatchObject({ known: false, inCareer: true, dansUnEmplacement: false, nextCost: 10, refus: null });
+      const simule = simulerAchatsDeProgression(etat, initial, [offre.geste]);
+      jouer(partie, offre.geste);
+      expect(simule).toMatchObject({ couts: [10], refus: null });
+      expect(simule.heros).toEqual(partie.etat().party[0]);
+      expect(simule.heros.skills).toContainEqual(expect.objectContaining({ id: 'divertissement', spec: 'chant', advances: 1 }));
+    });
+  });
 });
 
 describe('gesteDAchatDuSort — apprendre un sort désigné', () => {

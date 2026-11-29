@@ -49,20 +49,9 @@ export { currentSeason } from '../engine/travelStages';
 export { isEngagedWith } from '../engine/engagement';
 export { makeRNG, type RNG } from '../engine/dice';
 export { isConditionLocked, isOutOfAction, raisonVerrouEtat, refusDeDetermination } from '../engine/conditions';
-export {
-  CAREER_SKILLS_ADVANCED,
-  careerCompletionAdvances,
-  coutDeLAugmentation,
-  coutDuChangement,
-  coutDuTalent,
-  niveauValide,
-  talentSlotsAchetables,
-  type Chiffrage,
-  type ContexteDeCompletion,
-} from '../engine/advancement';
+export { CAREER_SKILLS_ADVANCED, careerCompletionAdvances } from '../engine/advancement';
 export { modeleDe } from '../engine/modeleDeProgression';
 export { casesDuNiveau } from '../engine/casesDeCarriere';
-export { talentMaxReached } from '../engine/acquisitionTalents';
 export { spellCost, talentOuvre } from '../engine/grimoire';
 export { spellSupportOf } from '../engine/spellspec';
 export { castingKindOf } from '../engine/combatFeatures/dispatch';
@@ -82,7 +71,7 @@ export { corruptionThreshold } from '../engine/corruption';
 export { cappedHealAmount, HEAL_SKILL, type HealMode } from '../engine/healing';
 export { surgeryTraumas } from '../engine/trauma';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
-export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+export { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export { parseTable } from '../data/schemas/source/decoupe';
 export { arena } from './mapSpec';
@@ -96,7 +85,6 @@ export {
   characteristics,
   conditionLabel,
   diseaseLabel,
-  displayLabelForSex,
   findCreatureById,
   findQualityById,
   findSpeciesById,
@@ -104,7 +92,6 @@ export {
   findTrappingById,
   idDObjet,
   names,
-  sexeDuPorteur,
   skills,
   spells,
   symptomLabel,
@@ -112,7 +99,6 @@ export {
   trappingsEnVente,
   trappingsInstanciables,
   weaponGroups,
-  type CareerLevelData,
   type PorteurDeSexe,
   findCareerById,
   findSpellById,
@@ -156,7 +142,7 @@ export {
   type ParcoursDeCarriere,
 } from '../engine/pnjDeCarriere';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
-export { availableChars, candidatsDuSlot, designationsFor, parseRefKey, prisParLesAutres, refKey, skillSlots, slotCovers } from '../engine/careerSlots';
+export { candidatsDuSlot, parseRefKey, prisParLesAutres, refKey, skillSlots, slotCovers } from '../engine/careerSlots';
 export {
   dotationsDuPnj,
   emplacementsDeDotation,
@@ -222,7 +208,7 @@ export { SLOTS } from '../lib/palette';
 export { mouvementDuTour } from './mount';
 export { distanceDeCombat, footprintN } from './monde/footprint';
 export { bonusDe, effectiveArmourAt, effectiveMaxWounds, forceDuPorteur } from '../engine/characteristics';
-export { competenceEnCarriere, reservesPropres } from '../engine/talentEffects';
+export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
 export { fenetreDuJeu, CLES_DE_FENETRE, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from './dialogue';
@@ -501,7 +487,14 @@ export {
   refusDUnNouveauHeros,
   type IntentionDEngagement,
 } from './creation/engagement';
-export { gesteDAchatDuSort, partieEnCours, refusDeLancer, refusDeRenvoyer } from './partyFlow';
+export {
+  gesteDAchatDuSort,
+  partieEnCours,
+  refusDeLancer,
+  refusDeRenvoyer,
+  simulerAchatsDeProgression,
+  type GesteDAchatDeProgression,
+} from './partyFlow';
 export { buildHero, carrieresOffertes, especesOffertes, type CreatorDraft } from './creation/brouillon';
 export {
   apresLeGeste,
