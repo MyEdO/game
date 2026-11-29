@@ -50,14 +50,30 @@ const estTransition = (e: Effect): e is Extract<Effect, { type: 'transition' }> 
  *  groupe (`cliquerLaCase`) et la classe `monde`. */
 const DECISIONS_DE_GROUPE: ReadonlySet<GesteDuNoyau['verbe']> = new Set<GesteDuNoyau['verbe']>(['cliquerLaCase', ...ACTIONS_DU_MONDE]);
 
-/** Les gestes d'exploration du groupe ; aucun hors exploration. */
+/** Les gestes d'exploration qui ne lisent pas la scène (#5292) : la carte du monde, l'écran du lieu et la désignation
+ *  du meneur. */
+function gestesSansScene(s: Jeu): GesteDExploration[] {
+  const out: GesteDExploration[] = [];
+  if (s.worldMap && (s.lieu || s.travelPlan)) out.push({ libelle: t('exploration.carte'), gestes: [{ verbe: 'ouvrirLaCarte', args: [] }] });
+  if (s.lieu && !s.travelPlan) out.push({ libelle: t('exploration.lieu'), gestes: [{ verbe: 'ouvrirLeLieu', args: [] }] });
+  const meneur = meneurDuMonde(s);
+  for (const h of marcheOuverte(s) ? s.party : []) {
+    if (h === meneur || !estDebout(h)) continue;
+    out.push({ libelle: t('exploration.meneur', { heros: nomDe(h) }), gestes: [{ verbe: 'designerLeMeneur', args: [h.id] }] });
+  }
+  return out;
+}
+
+/** Les gestes d'exploration du groupe ; aucun hors exploration ; sans scène, ceux qui ne la lisent pas
+ *  (`gestesSansScene`). */
 export function gestesDExploration(s: Jeu): GesteDExploration[] {
-  const { scene, partyPos } = s;
-  if (!scene || s.mode !== 'exploration') return [];
+  if (s.mode !== 'exploration') return [];
   const refusDuGroupe = refusDeDecisionDeGroupe(s);
   /** Le geste, refusé par `refusDuGroupe` s'il joue une décision de groupe que ce siège ne tient pas. */
   const deGroupe = (g: GesteDExploration): GesteDExploration =>
     refusDuGroupe && g.gestes.some((x) => DECISIONS_DE_GROUPE.has(x.verbe)) ? { ...g, refus: refusDuGroupe } : g;
+  const { scene, partyPos } = s;
+  if (!scene) return gestesSansScene(s).map(deGroupe);
   const visible = computeStateVisible(s);
   const chemins = cheminsDuGroupe(scene, partyPos, s.party);
   const out: GesteDExploration[] = [];
@@ -88,13 +104,7 @@ export function gestesDExploration(s: Jeu): GesteDExploration[] {
       });
     }
   }
-  if (s.worldMap && (s.lieu || s.travelPlan)) out.push({ libelle: t('exploration.carte'), gestes: [{ verbe: 'ouvrirLaCarte', args: [] }] });
-  if (s.lieu && !s.travelPlan) out.push({ libelle: t('exploration.lieu'), gestes: [{ verbe: 'ouvrirLeLieu', args: [] }] });
-  const meneur = meneurDuMonde(s);
-  for (const h of marcheOuverte(s) ? s.party : []) {
-    if (h === meneur || !estDebout(h)) continue;
-    out.push({ libelle: t('exploration.meneur', { heros: nomDe(h) }), gestes: [{ verbe: 'designerLeMeneur', args: [h.id] }] });
-  }
+  out.push(...gestesSansScene(s));
   if (!gestesDeplacantsOuverts(s)) return out.map(deGroupe);
   const bordees = new Set(duGroupe.map((a) => a.cle));
   const ailleurs: (GesteDExploration & { pas: number; arete: string })[] = [];

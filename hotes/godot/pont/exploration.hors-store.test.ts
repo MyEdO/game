@@ -53,7 +53,7 @@ describe('l’exploration par le pont', () => {
     expect(monde.hauteurs.map((c) => c.rangees.flat().length), 'la hauteur de chaque case de chaque couche').toEqual(monde.hauteurs.map(() => plateau.w * plateau.h));
 
     const boutons = suite.vue.zones['exploration.gestes'];
-    expect(boutons.map((b) => b.libelle), 'chaque geste d’exploration est un bouton qui le nomme').toEqual(exploration.gestes.liste.map((g) => g.libelle));
+    expect(boutons.map((b) => b.libelle), 'chaque geste d’exploration est un bouton qui le nomme').toEqual(suite.vue.projection.gestes!.liste.map((g) => g.libelle));
     const porte = boutons.find((b) => 'suite' in b.jeu && b.jeu.suite.some((a) => a.type === 'actionnerLaPorte'));
     expect(porte, 'la porte fermée s’ouvre par un bouton').toBeDefined();
     const aretes = () => (appel('aretes') as unknown as { aretes: AreteDessinee[] }).aretes;
@@ -123,7 +123,7 @@ describe('l’exploration par le pont', () => {
     const [meneur, ...autres] = suite.vue.projection.exploration!.heros.map((h) => h.id);
     const designer = suite.vue.zones['exploration.gestes'].filter((b) => 'suite' in b.jeu && b.jeu.suite.some((a) => a.type === 'designerLeMeneur'));
     expect(designer.map((b) => 'suite' in b.jeu && b.jeu.suite.map((a) => a.args)), 'un bouton par héros qui ne mène pas').toEqual(autres.map((id) => [[id]]));
-    const offert = suite.vue.projection.exploration!.gestes.liste.find((g) => g.gestes.some((x) => x.verbe === 'designerLeMeneur'));
+    const offert = suite.vue.projection.gestes!.liste.find((g) => g.gestes.some((x) => x.verbe === 'designerLeMeneur'));
     expect(offert, 'la projection publie l’offre, sans refus en solo').toEqual({ libelle: expect.any(String), gestes: [{ verbe: 'designerLeMeneur', args: [autres[0]] }] });
     ({ suite } = drainer(appel, appel('jouer', designer[0].jeu)));
     expect(suite.vue.projection.exploration!.heros.map((h) => h.id), 'le héros désigné mène, le meneur précédent le suit dans l’ordre du groupe').toEqual([autres[0], meneur, ...autres.slice(1)]);

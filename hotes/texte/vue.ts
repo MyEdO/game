@@ -259,8 +259,11 @@ export function rendreLaVue(p: ProjectionTexte): string[] {
     if (p.exploration) {
       const x = p.exploration;
       lignes.push(`groupe ${pos(x.groupe)}${x.etage === null ? '' : ` étage ${x.etage}`}${x.cap ? ` · cap ${x.cap}` : ''} : ${x.heros.map((h) => h.nom).join(', ')}`);
-      lignes.push(...(x.gestes.liste.length ? x.gestes.liste.flatMap(ligneDeGeste) : ['gestes : aucun depuis cette case']));
-      lignes.push(...enPlus(x.gestes.enPlus, `gestes (${appelEcrit('lire', { quoi: 'offres' })})`));
+    }
+    const g = p.gestes;
+    if (g && (p.exploration || g.liste.length)) {
+      lignes.push(...(g.liste.length ? g.liste.flatMap(ligneDeGeste) : ['gestes : aucun depuis cette case']));
+      lignes.push(...enPlus(g.enPlus, `gestes (${appelEcrit('lire', { quoi: 'offres' })})`));
     }
   }
   if (p.refus) lignes.push(`dernier refus (#${p.refus.nonce}) : ${p.refus.texte}`);
