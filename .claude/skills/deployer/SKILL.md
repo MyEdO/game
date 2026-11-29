@@ -19,7 +19,7 @@ La commande produit `dist/godot/index.html`, `dist/godot/index.pck` et les resso
 ## Prod (`jeu`)
 
 Préconditions ABSOLUES :
-- demande explicite de l'utilisateur ;
+- demande explicite de l'utilisateur (`user-mandat-chef-de-produit`) ;
 - suite complète verte ;
 - le travail à publier est **COMMITTÉ ET POUSSÉ** sur `main`.
 

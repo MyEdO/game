@@ -8,8 +8,11 @@ description: À utiliser pour entrer des profils de PNJ ou de créatures au best
 
 Deux gestes distincts : **entrer un profil au bestiaire** (`src/data/creatures.json`, donnée app-owned,
 `.claude/rules/donnees.md`) et **poser un PNJ dans une scène** (`SceneEntity`, `docs/campagne-authoring.md`).
-Toute valeur vient du `Source/` (Atlas `docs/raw/4e/bestiaire.md` d'abord) ; une donnée mécanique absente de
-la VF se prend à la VO (fiche `user-doctrine-vo-fournit-la-donnee-mecanique-absente-de-la-vf`).
+Toute valeur vient du `Source/` (Atlas `docs/raw/4e/bestiaire.md` d'abord). Une donnée mécanique
+(caractéristiques, Traits, Taille, armure) absente de la VF après balayage du bon livre VF, scénarios compris,
+se prend à la VO : nombres, ids FR et nom FR seulement, `source` au livre VO réel, et aucune prose VO
+recopiée ni traduite (`user-doctrine-vo-fournit-la-donnee-mecanique-absente-de-la-vf`). Livres fan :
+`.claude/rules/donnees-catalogue.md`.
 
 ## Entrer des profils au bestiaire
 

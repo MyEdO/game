@@ -227,7 +227,7 @@ describe('la fiche d’un porteur par le pont', () => {
     const save = JSON.parse(stockage.getItem(cleDEmplacement(1))!);
     save.data.party[0].conditions = [{ id: 'a-terre', value: 1 }];
     stockage.setItem(cleDEmplacement(1), JSON.stringify(save));
-    const charge = suiteDe(appel('charger', { charger: 1, graine: 7 }));
+    const charge = suiteDe(appel('charger', { charger: 1 }));
     const [porteur] = suiteDe(appel('fiche', ficheDuHeros(charge.vue, 0).jeu)).vue.zones['fiche.porteur'];
     const etat = porteur.elements.find((e): e is Puce => e.type === 'puce' && e.id === 'etat/a-terre');
     expect([etat?.libelle, etat?.ton, etat?.jeu && 'compendium' in etat.jeu ? etat.jeu.compendium : null], 'l’État en alerte, qui renvoie à son entrée')
