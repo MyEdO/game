@@ -190,7 +190,7 @@ export function formulaireDeLAtelier(s: SessionDuCompendium): { champs: FieldDes
   if (!a) return undefined;
   const forme = formeDeLAtelier(a);
   const choix = choixDeLAtelier(a, forme.noeud, s.source);
-  return { champs: champsDuFormulaire(forme, a.entree, choix, s.source), donnee: a.entree, retire: retraitAuFormulaire(forme, a.entree, choix), retraits: forme.retraits };
+  return { champs: champsDuFormulaire(forme, a.entree, choix, s.source, catalogueDuProcessus()), donnee: a.entree, retire: retraitAuFormulaire(forme, a.entree, choix, catalogueDuProcessus()), retraits: forme.retraits };
 }
 
 /** La transaction que l'atelier de `s` demande, que l'hôte joue : l'enregistrement de son brouillon à son rang, son dé
@@ -350,8 +350,8 @@ function travailler(s: SessionDuCompendium, a: AtelierDuCompendium, g: Extract<G
     case 'resceller': {
       const forme = formeDeLAtelier(a);
       const choix = () => choixDeLAtelier(a, forme.noeud, s.source);
-      const ecrite = g.geste === 'valeur' ? ecritureAuFormulaire(forme, a.entree, g.chemin, g.valeur, choix(), s.source)
-        : g.geste === 'monter' ? monteeAuFormulaire(forme, a.entree, g.chemin, choix(), s.source)
+      const ecrite = g.geste === 'valeur' ? ecritureAuFormulaire(forme, a.entree, g.chemin, g.valeur, choix(), s.source, catalogueDuProcessus())
+        : g.geste === 'monter' ? monteeAuFormulaire(forme, a.entree, g.chemin, choix(), s.source, catalogueDuProcessus())
         : rescellementAuFormulaire(forme, a.entree, g.chemin, s.source);
       return ecrite.ok ? avec({ entree: ecrite.valeur }) : refusee(s, { chemin: g.chemin, refus: ecrite.refus });
     }

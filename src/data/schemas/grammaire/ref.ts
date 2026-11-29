@@ -40,6 +40,8 @@ import { enfantsDe } from './descente';
 import { listeSansCle } from './liste-sans-cle';
 import type { Catalogue } from '../catalogue/catalogue';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { entreeOuverte, marqueurDeLaForme, porteLeMarqueur, type FormeDeMarqueur, type MarqueurDe } from '../catalogue/marqueurs';
+import { memoParIdentite } from '../../../lib/memoParIdentite';
 
 /** Clé générée (`IdsParEspace`) de la sous-liste DISCRIMINÉE `S` de l'espace de `T` (`<espace>?<champ>=<S>`), `never` pour
  *  une sous-liste que le type ne connaît pas (une chaîne non littérale, une `SousListeMarquee`). */
@@ -204,7 +206,7 @@ const siteDuJugementLocal = (type: TypeEntite): string => `idDe('${type}', …, 
  *  comme lui (`refusDe`) ; sinon `refMorteLocale`. */
 export function refusDeLaRefLocale(noeud: unknown, portee: PorteeLocale, id: string, vide: boolean): string {
   const declaration = vide && porteeDeLaFeuille(noeud) === undefined ? declarationLue(noeud) : undefined;
-  return (declaration && refusDe(declaration.type, declaration.sousListe, siteDuJugementLocal(declaration.type), id)) ?? refMorteLocale(portee, id);
+  return (declaration && refusDe(lectureCourante(), declaration.type, declaration.sousListe, siteDuJugementLocal(declaration.type), id)) ?? refMorteLocale(portee, id);
 }
 
 /** Clé de l'espace qui fait autorité sur les ids d'un type. */
@@ -223,45 +225,45 @@ function fige(cle: string): ReadonlySet<string> | undefined {
 }
 
 /**
- * SEULE lecture des ids d'un espace, par sa clé : la MÉMOIRE d'abord (`idsVivants`, second régime
- * déclaré par `_ids.generated.ts`) — une entité créée ou renommée à l'atelier est référençable
- * IMMÉDIATEMENT —, sinon l'INDEX DES IDS généré. Hors application (scripts, gardes, `npm run gen`),
- * aucune source n'est posée et le fichier généré fait foi. `undefined` : l'espace n'existe pas.
+ * Lecture des ids d'un espace HORS FENÊTRE, par sa clé, FOSSILE 8 (#5070) : la MÉMOIRE d'abord (`idsVivants`, second
+ * régime déclaré par `_ids.generated.ts`), sinon l'INDEX DES IDS généré. `undefined` : l'espace n'existe pas.
  */
-export function lireLEspace(cle: string): ReadonlySet<string> | undefined {
+function lireLEspace(cle: string): ReadonlySet<string> | undefined {
   return idsVivants(cle) ?? fige(cle);
 }
 
 /** SEULE lecture des CLÉS de l'INDEX DES IDS (quels espaces existent). */
 const clesDeLIndex = (): readonly string[] => Object.keys(IDS_PAR_ESPACE);
 
-/** Ids d'un espace DÉSIGNÉ : une clé absente LÈVE — un désignateur qui vise un espace que la phase 2
+/** Lecture des ids d'un espace par sa clé : `undefined`, aucun espace. #5070 */
+export type LectureDIds = (cle: string) => ReadonlySet<string> | undefined;
+
+/** Ids d'un espace DÉSIGNÉ, lus par `lire` : une clé absente LÈVE — un désignateur qui vise un espace que la phase 2
  *  ne mesure pas refuserait tout en silence. */
-function idsDesignes(cle: string, site: string): ReadonlySet<string> {
-  const ids = lireLEspace(cle);
-  if (!ids) throw new Error(`${site} : « ${cle} » n'est aucun espace de l'INDEX DES IDS (\`IDS_PAR_ESPACE\`, \`npm run gen\`).`);
+function idsDesignes(lire: LectureDIds, cle: string, site: string): ReadonlySet<string> {
+  const ids = lire(cle);
+  if (!ids) throw new Error(`${site} : « ${cle} » n'est aucun espace des ids lus (l'INDEX DES IDS, \`npm run gen\`, ou le catalogue jugé).`);
   return ids;
 }
 
-/** Lecture des ids d'un espace DÉSIGNÉ par sa clé, au nom du site qui le désigne : une clé absente LÈVE. */
-export type LecteurDIds = (cle: string, site: string) => ReadonlySet<string>;
-
-/** La FENÊTRE d'un parse sous un catalogue : le lecteur des ids de `cat`, et `cat`, que lit `catalogueLu`. */
+/** La FENÊTRE d'un parse sous un catalogue : la lecture des ids de `cat`, et `cat`, que lit `catalogueLu`. */
 interface Fenetre {
-  readonly ids: LecteurDIds;
+  readonly ids: LectureDIds;
   readonly cat: Catalogue;
 }
 
 /** La fenêtre posée, le temps d'un `sousLeCatalogue` ; `undefined` hors de lui. */
 let fenetre: Fenetre | undefined;
 
-/** Le lecteur que lit le jugement d'une sous-liste et d'un id (`refusDe`), la décision de portée d'une feuille et
- *  `idsDe` : celui de la fenêtre, sinon l'INDEX DES IDS. */
-const lecteurCourant: LecteurDIds = (cle, site) => (fenetre?.ids ?? idsDesignes)(cle, site);
+/** La lecture des ids que lit un jugement : celle de la fenêtre, sinon `lireLEspace`. */
+const lectureCourante = (): LectureDIds => fenetre?.ids ?? lireLEspace;
+
+/** Ids d'un espace DÉSIGNÉ, à la lecture courante. */
+const lecteurCourant = (cle: string, site: string): ReadonlySet<string> => idsDesignes(lectureCourante(), cle, site);
 
 /** `juger()` sous la fenêtre `{ ids, cat }`, rendue à la précédente en sortie, levée comprise : la porte d'un parse sous
  *  un catalogue (`schemas/catalogue/references.ts`). */
-export function sousLeCatalogue<T>(ids: LecteurDIds, cat: Catalogue, juger: () => T): T {
+export function sousLeCatalogue<T>(ids: LectureDIds, cat: Catalogue, juger: () => T): T {
   const precedente = fenetre;
   fenetre = { ids, cat };
   try {
@@ -306,9 +308,9 @@ function cleDeSousListe(type: TypeEntite, valeur: string, site: string): string 
 /**
  * SOUS-LISTE qu'une feuille `idDe` retient de l'espace de son type : une chaîne, la sous-liste
  * DISCRIMINÉE de cette valeur (`idDe('material', 'prop')`) ; une `SousListeMarquee`, l'espace PRIVÉ des
- * sous-listes MARQUÉES qu'elle nomme (celles que lit `porteLeMarqueur`) — `idDe('trapping', INSTANCIABLE_PAR_ID)`.
+ * sous-listes MARQUÉES qu'elle nomme — `idDe('trapping', INSTANCIABLE_PAR_ID)`.
  */
-type SousListe = string | SousListeMarquee;
+export type SousListe = string | SousListeMarquee;
 
 /** Clé de la sous-liste marquée `marqueur` de l'espace d'un type (paramètre `espace.marqueurs` du def). */
 const cleDuMarqueur = (type: TypeEntite, marqueur: string): string => cleFiltree(espaceDe(type), { champ: marqueur });
@@ -319,31 +321,32 @@ const refusDeMarqueur = (type: TypeEntite, id: string, marqueur: string | undefi
     ? null
     : `« ${id} » porte le marqueur « ${marqueur} » : cette référence l'exclut du catalogue des ${TYPES[type].catalogue} (${espaceDe(type)}).`;
 
-/** Le refus d'un id PRÉSENT dans l'espace de son type par une sous-liste marquée — `null` s'il est ADMIS. */
-function refusDuMarqueur(type: TypeEntite, sousListe: SousListeMarquee, site: string, id: string): string | null {
-  return refusDeMarqueur(type, id, sousListe.horsMarqueurs.find((m) => lecteurCourant(cleDuMarqueur(type, m), site).has(id)));
+/** Le refus d'un id PRÉSENT dans l'espace de son type par une sous-liste marquée, lu par `lire` — `null` s'il est ADMIS. */
+function refusDuMarqueur(lire: LectureDIds, type: TypeEntite, sousListe: SousListeMarquee, site: string, id: string): string | null {
+  return refusDeMarqueur(type, id, sousListe.horsMarqueurs.find((m) => idsDesignes(lire, cleDuMarqueur(type, m), site).has(id)));
 }
 
-/** Le refus d'un id par une sous-liste DISCRIMINÉE — `null` s'il est ADMIS. */
-const refusDeLaDiscriminee = (type: TypeEntite, sousListe: string, site: string, id: string): string | null =>
-  lecteurCourant(cleDeSousListe(type, sousListe, site), site).has(id)
+/** Le refus d'un id par une sous-liste DISCRIMINÉE, lu par `lire` — `null` s'il est ADMIS. */
+const refusDeLaDiscriminee = (lire: LectureDIds, type: TypeEntite, sousListe: string, site: string, id: string): string | null =>
+  idsDesignes(lire, cleDeSousListe(type, sousListe, site), site).has(id)
     ? null
     : `« ${id} » est hors de la sous-liste « ${sousListe} » du catalogue des ${TYPES[type].catalogue} (${espaceDe(type)}).`;
 
 /** Le refus d'une sous-liste, jugé sur l'ENTRÉE résolue (objet du catalogue ou de la campagne) — la
- *  marquée sur ses champs (`marqueurPorte`), la discriminée sur son id —, lu par le sélecteur qui
+ *  marquée sur ses champs (`marqueurPorte`), la discriminée sur son id, lue par `lire` —, lu par le sélecteur qui
  *  résout une saisie hors du registre. */
-export function refusDeLEntree(type: TypeEntite, sousListe: SousListe, entree: { readonly id: string }): string | null {
+function refusDeLEntree(lire: LectureDIds, type: TypeEntite, sousListe: SousListe, entree: { readonly id: string }): string | null {
   return typeof sousListe === 'string'
-    ? refusDeLaDiscriminee(type, sousListe, `refusDeLEntree('${type}')`, entree.id)
+    ? refusDeLaDiscriminee(lire, type, sousListe, `refusDeLEntree('${type}')`, entree.id)
     : refusDeMarqueur(type, entree.id, marqueurPorte(sousListe, entree));
 }
 
-/** Le refus d'un id par une feuille `idDe(type, sousListe?)` — `null` s'il est ADMIS —, lu à chaque validation. */
-function refusDe(type: TypeEntite, sousListe: SousListe | undefined, site: string, id: string): string | null {
-  if (typeof sousListe === 'string') return refusDeLaDiscriminee(type, sousListe, site, id);
-  if (!lecteurCourant(espaceDe(type), site).has(id)) return refMorte(type, id);
-  return sousListe === undefined ? null : refusDuMarqueur(type, sousListe, site, id);
+/** Le refus d'un id par une feuille `idDe(type, sousListe?)`, lu par `lire` — `null` s'il est ADMIS —, lu à chaque
+ *  validation. */
+function refusDe(lire: LectureDIds, type: TypeEntite, sousListe: SousListe | undefined, site: string, id: string): string | null {
+  if (typeof sousListe === 'string') return refusDeLaDiscriminee(lire, type, sousListe, site, id);
+  if (!idsDesignes(lire, espaceDe(type), site).has(id)) return refMorte(type, id);
+  return sousListe === undefined ? null : refusDuMarqueur(lire, type, sousListe, site, id);
 }
 
 /**
@@ -355,41 +358,26 @@ export function dansLaSousListe(sousListe: SousListeMarquee, entree: object): bo
   return marqueurPorte(sousListe, entree) === undefined;
 }
 
-/** Les ids ADMIS par `idDe(type, sousListe)`, dans l'ordre de la donnée, lus au lecteur courant (le registre,
- *  régime vivant compris, `lireLEspace`, hors d'un `sousLeCatalogue`) — les options d'un sélecteur et les producteurs
- *  qui énumèrent la sous-liste. */
-export function idsDeLaSousListe(type: TypeEntite, sousListe: SousListe): readonly string[] {
+/** Les ids ADMIS par `idDe(type, sousListe)`, dans l'ordre de la donnée, lus par `lire` — les options d'un sélecteur
+ *  et les producteurs qui énumèrent la sous-liste. */
+function idsDeLaSousListe(lire: LectureDIds, type: TypeEntite, sousListe: SousListe): readonly string[] {
   const site = `idsDeLaSousListe('${type}')`;
-  if (typeof sousListe === 'string') return [...lecteurCourant(cleDeSousListe(type, sousListe, site), site)];
-  return [...lecteurCourant(espaceDe(type), site)].filter((id) => refusDuMarqueur(type, sousListe, site, id) === null);
+  if (typeof sousListe === 'string') return [...idsDesignes(lire, cleDeSousListe(type, sousListe, site), site)];
+  return [...idsDesignes(lire, espaceDe(type), site)].filter((id) => refusDuMarqueur(lire, type, sousListe, site, id) === null);
 }
 
-/** Ids admis de `type` — l'ensemble que juge `idDe(type)`, lu au lecteur courant. */
-export function idsDe(type: TypeEntite): ReadonlySet<string> {
-  return lecteurCourant(espaceDe(type), `idsDe('${type}')`);
-}
+/** Ids admis de `type`, lus par `lire` — l'ensemble que juge `idDe(type)`. */
+const idsDe = (lire: LectureDIds, type: TypeEntite): ReadonlySet<string> => idsDesignes(lire, espaceDe(type), `idsDe('${type}')`);
 
-/**
- * Appartenance à la SOUS-LISTE MARQUÉE de l'espace d'un type : les entrées qui PORTENT le champ
- * `marqueur` (paramètre `espace.marqueurs` du def, cf. `defs/props.ts`), clé `<espace>?<marqueur>`.
- * SŒUR d'`idDe` et non `idDe` lui-même : `idDe` REFUSE un id hors liste, alors qu'une entrée sans
- * marqueur est une référence valide — l'appartenance CONDITIONNE une autre règle
- * (`defs-scenes/scene.ts`, cap d'un décor), elle ne valide rien. Un marqueur que la phase 2 ne mesure
- * pas LÈVE à l'appel.
- */
-export function porteLeMarqueur(type: TypeEntite, marqueur: string): (id: string) => boolean {
-  const cle = cleDuMarqueur(type, marqueur);
-  const site = `porteLeMarqueur('${type}', '${marqueur}')`;
-  DESIGNATIONS.add(cle);
-  return (id) => idsDesignes(cle, site).has(id);
-}
+/** Ids admis de `type` à la lecture courante. */
+const idsCourants = (type: TypeEntite): ReadonlySet<string> => idsDe(lectureCourante(), type);
 
-type LecturesDeCatalogue = {
+type LecturesDeCatalogue<T extends TypeEntite> = {
   readonly ids: () => ReadonlySet<string>;
   readonly idsDeLaSousListe: (sousListe: SousListe) => readonly string[];
   readonly refus: (id: string, sousListe?: SousListe) => string | null;
   readonly refusDeLEntree: (sousListe: SousListe, entree: { readonly id: string }) => string | null;
-  readonly porteLeMarqueur: (marqueur: string) => (id: string) => boolean;
+  readonly porteLeMarqueur: (marqueur: MarqueurDe<T>) => (id: string) => boolean;
 };
 
 type LecturesDeSpecialisations = {
@@ -408,7 +396,7 @@ type LecturesDeLaSpecialisation = {
 };
 
 export type LecturesDuRaffinement = {
-  readonly catalogue: (type: TypeEntite, site?: string) => LecturesDeCatalogue;
+  readonly catalogue: <T extends TypeEntite>(type: T, site?: string) => LecturesDeCatalogue<T>;
   /** Déclare les espaces de `lus` (un type d'entité, ou un document du `Catalogue` qu'aucun type ne désigne), et rend
    *  l'accès PARESSEUX au catalogue jugé (`catalogueDeLaFenetre`). */
   readonly catalogueLu: (...lus: readonly (TypeEntite | DocumentDuCatalogue)[]) => () => Catalogue;
@@ -430,6 +418,9 @@ type DependancesDuRaffinement = {
 
 const DEPENDANCES_PAR_RAFFINEMENT = new WeakMap<object, DependancesDuRaffinement>();
 
+/** Les lectures d'ids et de spécialisations à la lecture courante, sous le catalogue de la fenêtre. */
+const lecturesCourantes = (): LecturesDesIds => lecturesDesIds(lectureCourante(), catalogueDeLaFenetre());
+
 /** Un contrôle de schéma et les lectures des catalogues qu'il construit. */
 export function raffinementDeCatalogue<V = unknown>(
   construire: (lire: LecturesDuRaffinement) => (valeur: V, ctx: z.RefinementCtx) => void,
@@ -440,11 +431,14 @@ export function raffinementDeCatalogue<V = unknown>(
     catalogue: (type, site = `raffinementDeCatalogue('${type}')`) => {
       espaces.add(espaceDe(type));
       return {
-        ids: () => idsDe(type),
-        idsDeLaSousListe: (sousListe) => idsDeLaSousListe(type, sousListe),
-        refus: (id, sousListe) => refusDe(type, sousListe, site, id),
-        refusDeLEntree: (sousListe, entree) => refusDeLEntree(type, sousListe, entree),
-        porteLeMarqueur: (marqueur) => porteLeMarqueur(type, marqueur),
+        ids: () => idsCourants(type),
+        idsDeLaSousListe: (sousListe) => idsDeLaSousListe(lectureCourante(), type, sousListe),
+        refus: (id, sousListe) => refusDe(lectureCourante(), type, sousListe, site, id),
+        refusDeLEntree: (sousListe, entree) => refusDeLEntree(lectureCourante(), type, sousListe, entree),
+        porteLeMarqueur: (marqueur) => {
+          DESIGNATIONS.add(cleDuMarqueur(type, marqueur));
+          return (id) => porteLeMarqueur(type, marqueur, id, catalogueDeLaFenetre());
+        },
       };
     },
     catalogueLu: (...lus) => {
@@ -456,11 +450,11 @@ export function raffinementDeCatalogue<V = unknown>(
       espaces.add(espace);
       specialisations.push({ espace });
       return {
-        refus: (id, spec) => refusDeSpec(type, id, spec),
-        message: (id, spec, refus, admetChoix) => messageDeRefusDeSpec(type, id, spec, refus, admetChoix),
-        estSpecialisable: (id) => estSpecialisable(type, id),
-        specAuCatalogue: (id, spec) => specAuCatalogue(type, id, spec),
-        marqueurDeLaForme: (id, spec) => marqueurDeLaForme(type, id, spec),
+        refus: (id, spec) => lecturesCourantes().refusDeSpec(type, id, spec),
+        message: (id, spec, refus, admetChoix) => messageDeRefusDeSpec(type, id, spec, refus, admetChoix, catalogueDeLaFenetre()),
+        estSpecialisable: (id) => lecturesCourantes().estSpecialisable(type, id),
+        specAuCatalogue: (id, spec) => lecturesCourantes().specAuCatalogue(type, id, spec),
+        marqueurDeLaForme: (id, spec) => marqueurDeLaForme(type, id, spec, catalogueDeLaFenetre()),
         specDe: (id) => specDe(type, id),
       };
     },
@@ -469,9 +463,9 @@ export function raffinementDeCatalogue<V = unknown>(
       espaces.add(espace);
       specialisations.push({ espace, id });
       return {
-        refus: (spec) => refusDeSpec(type, id, spec),
-        message: (spec, refus, admetChoix) => messageDeRefusDeSpec(type, id, spec, refus, admetChoix),
-        entreeOuverte: () => entreeOuverte(type, id),
+        refus: (spec) => lecturesCourantes().refusDeSpec(type, id, spec),
+        message: (spec, refus, admetChoix) => messageDeRefusDeSpec(type, id, spec, refus, admetChoix, catalogueDeLaFenetre()),
+        entreeOuverte: () => entreeOuverte(type, id, catalogueDeLaFenetre()),
       };
     },
   }));
@@ -492,59 +486,64 @@ export function dependancesDuRaffinement(controle: unknown): DependancesDuRaffin
   return typeof controle === 'object' && controle !== null ? DEPENDANCES_PAR_RAFFINEMENT.get(controle) : undefined;
 }
 
-/** Catalogue de spécialisations d'UNE entrée (vide = l'entrée n'en déclare aucune, ou `id` n'est aucune entrée de
- *  `type`, `idsDe`) : l'espace de ses `specs` (`<espace>#[<id>].specs`), l'univers de sa `specsSource` compris
+const AUCUN_ID: ReadonlySet<string> = new Set();
+
+/** Catalogue de spécialisations d'UNE entrée, lu par `lire` (vide = l'entrée n'en déclare aucune, ou `id` n'est aucune
+ *  entrée de `type`) : l'espace de ses `specs` (`<espace>#[<id>].specs`), l'univers de sa `specsSource` compris
  *  (`lectureDeLEspace`). */
-export function catalogueSpecs(type: TypeEntite, id: string): readonly string[] {
-  return idsDe(type).has(id) ? [...(lireLEspace(cleDesSpecs(espaceDe(type), id)) ?? [])] : [];
+function catalogueSpecs(lire: LectureDIds, type: TypeEntite, id: string): readonly string[] {
+  return lire(espaceDe(type))?.has(id) ? [...(lire(cleDesSpecs(espaceDe(type), id)) ?? AUCUN_ID)] : [];
 }
 
 /** La spécialisation `spec` DÉSIGNE-t-elle une entrée du catalogue de l'entrée `id` de `type`
  *  (`catalogueSpecs`) ? Appartenance seule — la résolution d'un id en libellé, le parse inverse d'un
  *  libellé, une garde « la spéc imprimée est au catalogue » ; l'ADMISSION se juge par `refusDeSpec`,
  *  qui la lit. */
-export function specAuCatalogue(type: TypeEntite, id: string, spec: string): boolean {
-  return catalogueSpecs(type, id).includes(spec);
-}
-
-/**
- * L'entrée `id` de `type` admet-elle une spécialisation en TEXTE LIBRE hors de son catalogue ? La
- * DONNÉE le dit, entrée par entrée : le marqueur `specsOpen` (paramètre `espace.marqueurs` du def,
- * `LDB 09 l.40`). Un type dont l'espace n'a pas ce marqueur n'a que des entrées FERMÉES.
- */
-export function entreeOuverte(type: TypeEntite, id: string): boolean {
-  return lireLEspace(cleFiltree(espaceDe(type), { champ: 'specsOpen' }))?.has(id) ?? false;
-}
+const specAuCatalogue = (lire: LectureDIds, type: TypeEntite, id: string, spec: string): boolean => catalogueSpecs(lire, type, id).includes(spec);
 
 /**
  * L'entrée porte-t-elle des Spécialisations ? La DONNÉE le dit, par un catalogue NON VIDE — `specs[]`
- * inline ou univers d'une `specsSource` (INDEX DES IDS, `npm run gen`) —, ou par le marqueur `specsOpen`
- * d'une entrée OUVERTE, dont la spécialisation peut être un texte libre sans catalogue (l'Aspect d'un
+ * inline ou univers d'une `specsSource` —, ou par le marqueur `specsOpen` d'une entrée OUVERTE de `cat`
+ * (`entreeOuverte`), dont la spécialisation peut être un texte libre sans catalogue (l'Aspect d'un
  * Trait, `LDB 85 l.81-83`). Sinon, ni `spec` ni `choix` n'ont de sens : la réf est un `ref(type)` nu.
  * Pour les Compétences, ce catalogue est celui des Compétences Groupées (`LDB 09 l.36`) ; pour les
  * autres types, c'est une déclaration du catalogue app-owned, sans équivalent au livre.
  */
-export function estSpecialisable(type: TypeEntite, id: string): boolean {
-  return catalogueSpecs(type, id).length > 0 || entreeOuverte(type, id);
+const estSpecialisable = (lire: LectureDIds, cat: Catalogue, type: TypeEntite, id: string): boolean =>
+  catalogueSpecs(lire, type, id).length > 0 || entreeOuverte(type, id, cat);
+
+/** Les lectures d'ids et de spécialisations sous la lecture `lire` et le catalogue `cat`. */
+export interface LecturesDesIds {
+  readonly idsDeLEspace: LectureDIds;
+  readonly idsDe: (type: TypeEntite) => ReadonlySet<string>;
+  readonly idsDeLaSousListe: (type: TypeEntite, sousListe: SousListe) => readonly string[];
+  readonly refusDeLEntree: (type: TypeEntite, sousListe: SousListe, entree: { readonly id: string }) => string | null;
+  readonly catalogueSpecs: (type: TypeEntite, id: string) => readonly string[];
+  readonly specAuCatalogue: (type: TypeEntite, id: string, spec: string) => boolean;
+  readonly estSpecialisable: (type: TypeEntite, id: string) => boolean;
+  readonly refusDeSpec: (type: TypeEntite, id: string, spec: string) => RefusDeSpec | null;
 }
 
-/**
- * Ce que la valeur d'un champ que la def d'une entrée DÉCLARE par un marqueur (paramètre `espace.marqueurs`
- * du def) a pour FORME : un Indice s'écrit en `value`, une Portée en `range` (`LDB 85 l.94`, `l.209`).
- */
-const FORMES_DE_MARQUEUR = [
-  { marqueur: 'indice', forme: /^\+?\d+\+?$/, nature: 'un Indice', champ: 'value' },
-  { marqueur: 'range', forme: /^\d+(?:[.,]\d+)?\s*(?:m|mètres?)$/i, nature: 'une Portée', champ: 'range' },
-] as const;
+/** Les lectures liées, mémoïsées par la lecture puis par le catalogue. */
+const lecturesParLecture = memoParIdentite((lire: LectureDIds) =>
+  memoParIdentite((cat: Catalogue): LecturesDesIds => ({
+    idsDeLEspace: lire,
+    idsDe: (type) => idsDe(lire, type),
+    idsDeLaSousListe: (type, sousListe) => idsDeLaSousListe(lire, type, sousListe),
+    refusDeLEntree: (type, sousListe, entree) => refusDeLEntree(lire, type, sousListe, entree),
+    catalogueSpecs: (type, id) => catalogueSpecs(lire, type, id),
+    specAuCatalogue: (type, id, spec) => specAuCatalogue(lire, type, id, spec),
+    estSpecialisable: (type, id) => estSpecialisable(lire, cat, type, id),
+    refusDeSpec: (type, id, spec) => refusDeSpec(lire, cat, type, id, spec),
+  })));
 
-/** Une forme de marqueur. */
-export type FormeDeMarqueur = (typeof FORMES_DE_MARQUEUR)[number];
+/** Les lectures d'ids et de spécialisations sous la lecture `lire` et le catalogue `cat` (#5070), les entrées lues sur
+ *  `cat` (`schemas/catalogue/marqueurs.ts`) : la porte de `schemas/catalogue/ids.ts`. */
+export const lecturesDesIds = (lire: LectureDIds, cat: Catalogue): LecturesDesIds => lecturesParLecture(lire)(cat);
 
-/** La forme de marqueur que `valeur` porte quand l'entrée `id` de `type` DÉCLARE ce marqueur, `undefined`
- *  sinon — un espace sans ce marqueur n'en déclare aucun. */
-export function marqueurDeLaForme(type: TypeEntite, id: string, valeur: string): FormeDeMarqueur | undefined {
-  return FORMES_DE_MARQUEUR.find((f) => f.forme.test(valeur.trim()) && (lireLEspace(cleDuMarqueur(type, f.marqueur))?.has(id) ?? false));
-}
+/** Les lectures HORS FENÊTRE (`lireLEspace`, fossile 8, #5070) sous le catalogue du processus : celles d'un appelant
+ *  sans `cat`, que remplacent les lectures de `schemas/catalogue/ids.ts` sous le `cat` reçu. */
+export const lecturesDuProcessus = (): LecturesDesIds => lecturesDesIds(lireLEspace, catalogueDuProcessus());
 
 /** Refus d'un id qu'aucune entrée du catalogue de `type` ne porte : l'espace, et le registre d'un
  *  vocabulaire d'art (`REGISTRE_DU_VOCABULAIRE_D_ART`). */
@@ -604,7 +603,7 @@ export const typeDeFeuilleDId = (noeud: unknown): TypeEntite | undefined => type
 /** Le nœud est-il une feuille construite par `idDe` ? */
 export const estFeuilleDId = (noeud: unknown): boolean => feuilleLue(noeud);
 
-/** Les espaces que les feuilles `idDe` et les `porteLeMarqueur` construits désignent : une clé d'espace
+/** Les espaces que les feuilles `idDe` et les `lire.catalogue(…).porteLeMarqueur` construits désignent : une clé d'espace
  *  (sous-liste marquée comprise), ou `<espace>\0<valeur>` pour une sous-liste discriminée — la cible que
  *  `espaces-contrat.test.ts` exige à l'INDEX DES IDS. */
 const DESIGNATIONS = new Set<string>();
@@ -647,7 +646,7 @@ export function idDe<T extends TypeEntite, S extends SousListe | undefined = und
   return feuilleDId(type, sousListe, options?.portee, true);
 }
 
-/** Le site d'une feuille d'id, tel que l'écrit son appel : il désigne son espace (`LecteurDIds`). */
+/** Le site d'une feuille d'id, tel que l'écrit son appel : il désigne son espace (`idsDesignes`). */
 function siteDeFeuille(type: TypeEntite, sousListe: SousListe | undefined, portee: PorteeLocale | undefined): string {
   return (sousListe === undefined
     ? `idDe('${type}'`
@@ -672,7 +671,7 @@ function feuilleDId<T extends TypeEntite, S extends SousListe | undefined>(type:
   };
   const chaine = z.string();
   const controlee = sousListe === undefined
-    ? chaine.superRefine(verifier((id) => refusDe(type, sousListe, site, id)))
+    ? chaine.superRefine(verifier((id) => refusDe(lectureCourante(), type, sousListe, site, id)))
     : affinerAvecCatalogues(chaine, (lire) => {
       const catalogue = lire.catalogue(type, site);
       return verifier((id) => catalogue.refus(id, sousListe));
@@ -1044,7 +1043,7 @@ const SENTINELLE_DE_SPEC = /^au[\s-]+choix$/i;
 export type RefusDeSpec = 'nonSpecialisable' | 'sentinelle' | 'marqueur' | 'horsCatalogue' | 'libelle';
 
 /**
- * La spécialisation `spec` de l'entrée `id` de `type` est-elle ADMISE, et sinon pourquoi — prédicat
+ * La spécialisation `spec` de l'entrée `id` de `type`, lue par `lire` sous `cat`, est-elle ADMISE, et sinon pourquoi — prédicat
  * UNIQUE de la validité d'une spécialisation, lu par le nœud à spécialisation ci-dessous, par `specDe`,
  * par la couverture d'un emplacement (`slotCovers`, `engine/careerSlots.ts`) et par la référence de
  * Talent (`talentRefSchema`, `grammaire/reference.ts`). `LDB 09 l.40`, `LDB 08 l.140`.
@@ -1054,20 +1053,20 @@ export type RefusDeSpec = 'nonSpecialisable' | 'sentinelle' | 'marqueur' | 'hors
  * `libelle` (entrée OUVERTE, spec égale — aux marques, à la casse et aux blancs de bord près, `norm`, `src/lib/normalize.ts` —
  * au LIBELLÉ d'une spécialisation de son catalogue, qui se désigne par son id), ou `null` (admise).
  */
-export function refusDeSpec(type: TypeEntite, id: string, spec: string): RefusDeSpec | null {
+function refusDeSpec(lire: LectureDIds, cat: Catalogue, type: TypeEntite, id: string, spec: string): RefusDeSpec | null {
   if (SENTINELLE_DE_SPEC.test(spec)) return 'sentinelle';
-  if (!estSpecialisable(type, id)) return 'nonSpecialisable';
-  if (marqueurDeLaForme(type, id, spec)) return 'marqueur';
-  if (specAuCatalogue(type, id, spec)) return null;
-  if (!entreeOuverte(type, id)) return 'horsCatalogue';
-  if (catalogueSpecs(type, id).length === 0) return null;
+  if (!estSpecialisable(lire, cat, type, id)) return 'nonSpecialisable';
+  if (marqueurDeLaForme(type, id, spec, cat)) return 'marqueur';
+  if (specAuCatalogue(lire, type, id, spec)) return null;
+  if (!entreeOuverte(type, id, cat)) return 'horsCatalogue';
+  if (catalogueSpecs(lire, type, id).length === 0) return null;
   const saisie = norm(spec);
-  return [...idsDesignes(cleDesLibelles(cleDesSpecs(espaceDe(type), id)), `refusDeSpec('${type}')`)].some((l) => norm(l) === saisie) ? 'libelle' : null;
+  return [...(lire(cleDesLibelles(cleDesSpecs(espaceDe(type), id))) ?? AUCUN_ID)].some((l) => norm(l) === saisie) ? 'libelle' : null;
 }
 
-/** Message UNIQUE d'un refus de `refusDeSpec` : le nœud à spécialisation, `specDe` et `talentRefSchema`
+/** Message UNIQUE d'un refus de `refusDeSpec` sous `cat` : le nœud à spécialisation, `specDe` et `talentRefSchema`
  *  le lisent. `admetChoix` : le porteur admet l'emplacement `choix`, que le refus `sentinelle` désigne alors. */
-export function messageDeRefusDeSpec(type: TypeEntite, id: string, spec: string, refus: RefusDeSpec, admetChoix: boolean): string {
+function messageDeRefusDeSpec(type: TypeEntite, id: string, spec: string, refus: RefusDeSpec, admetChoix: boolean, cat: Catalogue): string {
   const catalogue = TYPES[type].catalogue;
   const espace = espaceDe(type);
   switch (refus) {
@@ -1076,7 +1075,7 @@ export function messageDeRefusDeSpec(type: TypeEntite, id: string, spec: string,
     case 'sentinelle':
       return `« ${spec} » n'est pas une spécialisation mais un EMPLACEMENT non désigné de « ${id} » (catalogue des ${catalogue}, ${espace}) — ${admetChoix ? "s'écrit « choix »" : 'ce champ DÉSIGNE une spécialisation'}.`;
     case 'marqueur': {
-      const forme = marqueurDeLaForme(type, id, spec);
+      const forme = marqueurDeLaForme(type, id, spec, cat);
       return `« ${spec} » est ${forme?.nature} de « ${id} » (catalogue des ${catalogue}, ${espace}) — il s'écrit en « ${forme?.champ} », jamais en spécialisation.`;
     }
     case 'horsCatalogue':

@@ -1,11 +1,5 @@
 {
   "src/i18n/index.ts": [
     "setLocale"
-  ],
-  "src/noyau/landMarketFlow.ts": [
-    "LandMarketState"
-  ],
-  "src/noyau/portFlow.ts": [
-    "PortState"
   ]
 }

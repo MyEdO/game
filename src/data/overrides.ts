@@ -49,7 +49,7 @@ import { estPrefixeDeSuite, lireCleDEspace, pasDeLaSuite, suiteAvecPas } from '.
 import { lectureDuVocabulaire } from './schemas/grammaire/vocabulaires';
 import { SCHEMA_DEFS } from './schemas/_registry.generated';
 import { RACINES_VIVANTES } from './_racines-vivantes.generated';
-import { CLES_DE_DATASET, type CleDeDataset } from './schemas/_cles-de-dataset.generated';
+import { CLES_DE_DATASET, ESPACES_DU_FICHIER, type CleDeDataset } from './schemas/_cles-de-dataset.generated';
 import { bumperDataset, memoParVersion } from './versionDataset';
 import type { EntreeVivante } from './schemas/datasets';
 import { critiqueEntries, type CritEntry } from './criticals';
@@ -316,10 +316,10 @@ export function datasetFile(key: DatasetKey): string {
 /** Schéma de chaque document de `src/data` : ses marques de collection guident la navigation. */
 const SCHEMA_DU_FICHIER = new Map(SCHEMA_DEFS.map((d) => [d.file, d.schema] as const));
 
-/** Les documents VIVANTS : schéma et racine vivante de chaque fichier qui porte une clé de dataset
- *  (`RACINES_VIVANTES`) ; `undefined` ailleurs, où l'INDEX DES IDS généré fait foi. */
+/** Les documents VIVANTS : espaces de noms (`ESPACES_DU_FICHIER`) et racine vivante de chaque fichier qui porte une clé
+ *  de dataset (`RACINES_VIVANTES`) ; `undefined` ailleurs, où l'INDEX DES IDS généré fait foi. */
 const accesVivant: AccesAuxDocuments = (fichier) =>
-  fichier in RACINES_VIVANTES ? { schema: SCHEMA_DU_FICHIER.get(fichier), racine: RACINES_VIVANTES[fichier] } : undefined;
+  fichier in RACINES_VIVANTES ? { espaces: ESPACES_DU_FICHIER[fichier] ?? [], racine: RACINES_VIVANTES[fichier] } : undefined;
 
 /**
  * COLLECTION d'une clé de dataset, sur la racine vivante de son fichier (`DATASET_FICHIER_DERIVE`) —

@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './combatEffects';
+import { creerPartie, etatInitialDuJeu, EVT, previsualiserLeTest } from './index';
+import { emptyScene } from './monde/scene';
+import { makeRNG } from '../engine/dice';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { rollStep } from './rollSeam';
@@ -162,6 +165,48 @@ describe('openSkillTest × monteur canonique — la cible est BIT-IDENTIQUE (#11
     });
     memeCible(vieux, monteur);
     expect([pt.target, pt.clamped]).toEqual([monteur.target, monteur.clamped]);
+  });
+
+  it('l’aperçu et le jet naturel partagent la cible soutenue sous les Précipitations et la graine', () => {
+    const meneur = hero('meneur', { pos: { x: 0, y: 0 }, skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 5 }] });
+    const soutien = hero('soutien', { pos: { x: 0, y: 1 }, skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 1 }] });
+    const noeud = {
+      kind: 'test', test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW,
+    } as const;
+    const scene = emptyScene('pont', 4, 4);
+    scene.entities.push({
+      id: 'pont', kind: 'prop', pos: { x: 1, y: 0 }, label: 'Pont',
+      usable: { actions: [{ id: 'avancer', label: 'Avancer', flow: noeud }] },
+    } as never);
+    const graine = Array.from({ length: 100 }, (_, i) => i + 1).find((g) => {
+      const de = makeRNG(g).int(1, 100);
+      return de > 35 && de <= 55;
+    })!;
+    const jouer = (avecApercu: boolean) => {
+      const partie = creerPartie({
+        ...etatInitialDuJeu(), screen: 'campaign', party: [meneur, soutien], scene, travelPlan: seaPlan('abondantes'),
+      }, { graine, reglesMaison: {}, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
+      try {
+        const etat = partie.etat();
+        const apercu = avecApercu ? previsualiserLeTest(etat, meneur.id, noeud) : undefined;
+        if (avecApercu) {
+          const seul = previsualiserLeTest({ ...etat, party: [etat.party[0]] }, meneur.id, noeud);
+          expect(seul).toMatchObject({ ligne: { target: 25 }, chances: 0.25 });
+          expect(apercu).toMatchObject({ ligne: { base: 45, target: 35, difficulty: 'intermediaire' }, chances: 0.35 });
+        }
+        partie.envoyer({ type: 'jouerAction', args: ['pont', 'avancer'] });
+        const pending = partie.etat().pendingTest!;
+        if (apercu) expect(apercu.ligne).toEqual({ base: pending.base, target: pending.target, mods: pending.mods, clamped: pending.clamped, difficulty: pending.difficulty });
+        const lance = partie.envoyer({ type: 'jetLancer', args: ['test'] });
+        const valide = partie.envoyer({ type: 'jetValider', args: ['test'] });
+        return [...lance.evenements, ...valide.evenements].flatMap((e) => e.type === 'emis' && e.evt === EVT.TEST_JETE ? [e.payload] : []);
+      } finally {
+        partie.fermer();
+      }
+    };
+    const avec = jouer(true);
+    expect(avec).toMatchObject([{ porteur: meneur.id, issue: { roll: makeRNG(graine).int(1, 100), cible: 35, reussi: false } }]);
+    expect(avec).toEqual(jouer(false));
   });
 
   it('(e) ÉCRÊTAGE : la cible franchit le plafond — le `clamped` voyage à l’identique', () => {

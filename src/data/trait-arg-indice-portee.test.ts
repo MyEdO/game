@@ -10,6 +10,8 @@ import { wardSaves } from '../engine/traits/dispatch';
 import { traitsDuPorteur } from '../engine/statEntry';
 import { porteurDuProfil } from '../noyau/monde/spawn';
 import { traitInstanceSchema, refusDArgDeTrait } from './schemas/grammaire/reference';
+import { marqueurDeLaForme } from './schemas/catalogue/marqueurs';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { gameOpSchema } from './schemas/grammaire/mecanique';
 
 describe('Démoniaque (Indice) — la sauvegarde de chaque démon de la donnée', () => {
@@ -48,7 +50,7 @@ describe('instance de Trait — un Indice ou une Portée déclarés ne vivent pa
   });
 
   it('un Trait qui ne déclare ni Indice ni Portée garde son `arg`', () => {
-    expect(refusDArgDeTrait('perturbant', '8+')).toBeNull();
+    expect(refusDArgDeTrait('perturbant', '8+', (id, arg) => marqueurDeLaForme('trait', id, arg, catalogueDuProcessus()))).toBeNull();
   });
 
   it('le Trait octroyé par `grantTrait` passe par les mêmes refus', () => {

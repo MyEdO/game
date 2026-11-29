@@ -53,7 +53,7 @@ import {
 import { waterAppliesToSchema } from '../defs/water-exposure';
 import { testeursHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
 import type { ScheduleSpec } from '../../../engine/clock';
-import { dataLabel } from '../../index';
+import { dataLabel } from '../dataLabel';
 import type { PlayerText } from '../../../i18n/playerText';
 
 // ── Vocabulaire des effets ──────────────────────────────────────────────────────────────────────

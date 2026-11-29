@@ -17,7 +17,7 @@ import type { SchemaDef } from './types';
 import { exigeProvenanceExclusive, type Provenance } from './grammaire/document';
 import { defDe, descendre, enfantsDe, estConteneur, ouverts, pasDeDonnee } from './grammaire/descente';
 import { cleDesLibelles, cleDesSpecs, lireCleDEspace } from './grammaire/cle-d-espace';
-import { dependancesDuRaffinement, lireLEspace } from './grammaire/ref';
+import { dependancesDuRaffinement } from './grammaire/ref';
 import { SOURCES_DE_SPECS } from './grammaire/sourcesDeSpecs';
 import { atteindre, champDeCharge, cleDesLibellesDeLaSource, collectionDe, noeudsDeLElement, type EspaceDeNoms } from './grammaire/collection-cle';
 import { DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE, OBJECT_CATEGORY_DERIVE } from './exposition-derivee';
@@ -26,6 +26,7 @@ import { proseNonMaterialisee, versDisque } from './grammaire/prose';
 import { mecaniqueDe, regimesDuNoeud, type Regimes } from './grammaire/mecanique';
 import type { Catalogue } from './catalogue/catalogue';
 import { parserSousCatalogue } from './catalogue/references';
+import { idsDeLEspaceSous } from './catalogue/ids';
 
 /** Le registre des DEUX racines de documents (`src/data` + `src/scenes`). */
 export const DEFS_DE_DOCUMENT: readonly SchemaDef[] = [...SCHEMA_DEFS, ...SCHEMA_DEFS_SCENES];
@@ -172,8 +173,9 @@ const FICHIERS_DES_UNIVERS_DE_SPECS = new Set(Object.values(SOURCES_DE_SPECS).fl
 
 type LireRenvoi = (espace: string) => string | undefined;
 
-/** Les autres fichiers vivants dont un contrôle lit le catalogue ou un univers fourni par ce fichier. */
-export function fichiersLisantLeCatalogue(fichier: string, lireRenvoi: LireRenvoi): ReadonlySet<string> | undefined {
+/** Les autres fichiers vivants dont un contrôle lit le catalogue ou un univers fourni par ce fichier, les ids d'un
+ *  espace lus sous `cat`. */
+export function fichiersLisantLeCatalogue(fichier: string, lireRenvoi: LireRenvoi, cat: Catalogue): ReadonlySet<string> | undefined {
   lecteursDesCatalogues ??= indexerLecteursDesCatalogues();
   const { directs, specialisations } = lecteursDesCatalogues;
   if (!FICHIERS_DES_UNIVERS_DE_SPECS.has(fichier)) return directs.get(fichier);
@@ -194,7 +196,7 @@ export function fichiersLisantLeCatalogue(fichier: string, lireRenvoi: LireRenvo
     };
     for (const [id, candidats] of lecteursParId) {
       const correspond = id === undefined
-        ? [...(lireLEspace(espace) ?? [])].some(estFourniParLeFichier)
+        ? [...(idsDeLEspaceSous(espace, cat) ?? [])].some(estFourniParLeFichier)
         : estFourniParLeFichier(id);
       if (correspond) {
         for (const candidat of candidats) {

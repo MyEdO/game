@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { type EntreeDuJournal } from '../engine/journal';
-import { applyCriticalToTarget } from './combatFlow';
+import { applyCriticalToTarget, applyHullCriticalToTarget } from './combatFlow';
 import { seedBattleRng } from './battleRng';
 import { vehicleCombatant } from '../engine/vehicle';
 import { findVehicleById } from '../data';
@@ -8,6 +8,12 @@ import { stacks } from '../engine/conditions';
 import { toucheAuJetPose } from '../engine/combat';
 import type { Combatant, Weapon } from '../engine/types';
 import { makeRNG } from '../engine/dice';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { deriveManeuverFromCrew, maneuverCrewTotal, shipManeuverParams } from './shipManeuver';
+import { ouvrirLeBanc } from './banc.testkit';
+import { emptyScene } from './monde/scene';
+import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
+import { jete } from '../engine/tests.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 /**
@@ -53,6 +59,98 @@ describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma huma
       if (stacks(s, 'voie-d-eau') > 0 || stacks(s, 'en-flammes-navire') > 0) posed = true;
     }
     expect(posed).toBe(true);
+  });
+
+  it('un Critique de gréement en combat réduit le M de la manœuvre et suit l’UID de campagne', () => {
+    const s = ship();
+    const autre = ship();
+    const vessel = {
+      uid: 'cogue-de-campagne', vehicleId: 'cogue', criticals: ['Ancienne note'],
+      morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+    };
+    expect(lierLaCoqueDeCampagne(s, vessel)).toBe(true);
+    expect(lierLaCoqueDeCampagne(autre, { ...vessel, uid: 'autre-cogue' })).toBe(true);
+    const etat = {
+      battle: { combatants: [s, autre] },
+      party: [],
+      vessel,
+      forgerUnId: idsDeTest,
+    };
+    const get = (() => etat) as never;
+    const set = ((patch: Partial<typeof etat>) => Object.assign(etat, patch)) as never;
+    const opts = { get, forcedLocRoll: 15, forcedCritRoll: 2 };
+    expect(shipManeuverParams(s, 'maritime').baseM).toBe(5);
+    applyHullCriticalToTarget(s, 'voile', [], set, opts);
+    expect(shipManeuverParams(s, 'maritime').baseM).toBe(4);
+    expect(etat.vessel.criticals).toEqual(['Ancienne note', ...s.critEntriesSuffered!]);
+    applyHullCriticalToTarget(autre, 'voile', [], set, opts);
+    expect(shipManeuverParams(autre, 'maritime').baseM).toBe(4);
+    expect(etat.vessel.criticals).toHaveLength(2);
+    applyHullCriticalToTarget(s, 'voile', [], set, { ...opts, forcedCritRoll: 7 });
+    expect(deriveManeuverFromCrew(s, 8, 'maritime').movement).toBe(0);
+  });
+
+  it('des Voiles détruites laissent le Knarr manœuvrer aux avirons', () => {
+    const navire = vehicleCombatant(findVehicleById('knarr')!, undefined, 'maritime')!;
+    expect(shipManeuverParams(navire, 'maritime')).toMatchObject({
+      competence: { id: 'voile' }, baseM: 4, propulsionBloquee: false,
+    });
+    applyHullCriticalToTarget(navire, 'mixte', [], setStub, { get: getHorsBataille, forcedLocRoll: 15, forcedCritRoll: 7 });
+    expect(shipManeuverParams(navire, 'maritime')).toMatchObject({
+      competence: { id: 'ramer' }, baseM: 3, propulsionBloquee: false,
+    });
+    expect(deriveManeuverFromCrew(navire, 8, 'maritime').movement).toBe(5);
+  });
+
+  it('le vrai Test d’équipage en combat retire 1 DR à la rangée Voile seule, avant le doublement du Timonier', () => {
+    const jouer = (avarie: boolean) => {
+      seedBattleRng(7);
+      const { getState: get, setState: set } = ouvrirLeBanc({ desFixes: true });
+      const timonier: Combatant = {
+        ...sailor('timonier'), kind: 'heros', shipRole: 'timonier',
+        skills: [{ id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 20 }],
+      };
+      const capitaine: Combatant = {
+        ...sailor('capitaine'), kind: 'heros', shipRole: 'capitaine',
+        skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 20 }],
+      };
+      const coque: Combatant = { ...ship(), id: 'navire', pos: { x: 5, y: 5 }, crewIds: [timonier.id, capitaine.id] };
+      set({
+        battle: {
+          combatants: [coque, timonier, capitaine], order: [timonier.id], turn: 0, round: 1,
+          acted: false, log: [], over: null, reachable: new Map(), movementUsed: 0,
+        } as never,
+        party: [timonier, capitaine],
+        facing: { [coque.id]: 'N' },
+        scene: emptyScene('mer', 12, 12),
+      });
+      if (avarie) applyHullCriticalToTarget(coque, 'voile', [], set, { get, forcedLocRoll: 15, forcedCritRoll: 2, suppressReveal: true });
+      get().manoeuvrerLeNavire(timonier.id);
+      const roles = get().pendingShipManeuver!.participants;
+      expect(roles.map(({ roleId, essential }) => ({ roleId, essential }))).toEqual([
+        { roleId: 'timonier', essential: true }, { roleId: 'capitaine', essential: false },
+      ]);
+      for (const { id } of roles) {
+        get().jetLancer('manoeuvreDuNavire', id);
+        get().jetImposerLeResultat('manoeuvreDuNavire', 73, id);
+      }
+      const p = get().pendingShipManeuver!;
+      const voile = jete(p.participants.find((r) => r.id === timonier.id)?.result);
+      const commandement = jete(p.participants.find((r) => r.id === capitaine.id)?.result);
+      const total = maneuverCrewTotal(p.participants, p.essentialRoleId, p.moraleScore, p.undercrew, p.extraDR);
+      get().jetValider('manoeuvreDuNavire');
+      expect(get().pendingShipManeuver).toBeNull();
+      expect(get().battle!.acted).toBe(true);
+      return { voile, commandement, total };
+    };
+
+    const intact = jouer(false);
+    const avarie = jouer(true);
+    expect(intact.voile).toMatchObject({ roll: 73, target: 56, sl: -2 });
+    expect(avarie.voile).toEqual({ ...intact.voile, sl: -3 });
+    expect(avarie.commandement).toEqual(intact.commandement);
+    expect(avarie.commandement).toMatchObject({ roll: 73, target: 56, sl: -2 });
+    expect(avarie.total).toBe(intact.total - 2);
   });
 
   it('n’est jamais létal (la coque ne « meurt » pas d’un Critique — destruction par Blessures/Naufrage)', () => {

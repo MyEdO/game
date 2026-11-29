@@ -1,7 +1,8 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { byId, specPoolOf, specCatalogOf, specLabel } from '../data';
-import { specAuCatalogue } from '../data/schemas/grammaire/ref';
+import { specAuCatalogue } from '../data/schemas/catalogue/ids';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { wildcardSpecs } from './careerSlots';
 import { createHero } from './character';
 import { adresseDeCreation } from './adresseDeCreation';
@@ -35,7 +36,7 @@ describe('#1342 L3 — spécialisation hors pool : valide partout, jamais propos
   });
 
   it('CATALOGUE : l\'id y est désigné, et le catalogue de référence (Codex/éditeur) l\'imprime', () => {
-    expect(specAuCatalogue('skill', savoir.id, HORS_POOL.specId)).toBe(true);
+    expect(specAuCatalogue('skill', savoir.id, HORS_POOL.specId, catalogueDuProcessus())).toBe(true);
     expect(specCatalogOf(savoir)).toContain(HORS_POOL.specId);
   });
 

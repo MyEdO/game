@@ -19,7 +19,10 @@ import {
 } from './index';
 import { gameOpSchema } from './schemas/grammaire/mecanique';
 import type { SchemaDef } from './schemas/types';
-import { entreeOuverte, mesureDuParse, refusDeSpec, specAuCatalogue } from './schemas/grammaire/ref';
+import { mesureDuParse } from './schemas/grammaire/ref';
+import { refusDeSpec, specAuCatalogue } from './schemas/catalogue/ids';
+import { entreeOuverte } from './schemas/catalogue/marqueurs';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { IDS_PAR_ESPACE } from './_ids.generated';
 import { itemFromTrappingById } from '../engine/items';
 import { pretires } from './pregens';
@@ -184,7 +187,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
     const absents: string[] = [];
     const nonResolus: string[] = [];
     for (const p of PAIRES_NOMMEES) {
-      if (!specAuCatalogue(p.cat === 'skills' ? 'skill' : 'talent', p.def, p.id)) { nonResolus.push(`${p.cat}:${p.def} → ${p.id}`); continue; }
+      if (!specAuCatalogue(p.cat === 'skills' ? 'skill' : 'talent', p.def, p.id, catalogueDuProcessus())) { nonResolus.push(`${p.cat}:${p.def} → ${p.id}`); continue; }
       const vu = vues.get(`${p.cat}|${p.def}`) ?? new Set<string>();
       if (!vu.has(p.id)) absents.push(`${p.cat}:${p.def} → ${p.id} (paire FOSSILE : plus aucune référence)`);
       if (vu.has(p.imprime)) morts.push(`${p.cat}:${p.def} → ${JSON.stringify(p.imprime)} (graphie d’origine SURVIVANTE)`);
@@ -301,7 +304,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
     const OPEN = new Map<string, { ids: Set<string>; byLabel: Map<string, string> }>();
     for (const [type, defs] of [['skill', skills], ['talent', talents]] as const) {
       for (const def of defs as { id: string; specs?: SpecEntry[] }[]) {
-        if (!def.specs?.length || !entreeOuverte(type, def.id)) continue;
+        if (!def.specs?.length || !entreeOuverte(type, def.id, catalogueDuProcessus())) continue;
         OPEN.set(def.id, { ids: new Set(def.specs.map(specEntryId)), byLabel: new Map(def.specs.map((e) => [norm(specEntryLabel(e)), specEntryId(e)])) });
       }
     }
@@ -336,7 +339,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
           for (const r of refs as { id?: string; talentId?: string; spec?: string }[]) {
             const id = r.talentId ?? r.id;
             if (r.spec == null || id == null) continue;
-            const motif = refusDeSpec(type, id, r.spec);
+            const motif = refusDeSpec(type, id, r.spec, catalogueDuProcessus());
             if (motif) refus.push(`${h.id} : ${type} ${id} → ${JSON.stringify(r.spec)} (${motif})`);
           }
         }

@@ -1,73 +1,72 @@
-import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { maniementDe, maniementDeLaForme } from './animation';
-import type { Maniement } from '../data/schemas/grammaire/valeurs';
-import { findTrappingById } from '../data';
-import { buildWeapon, itemFromTrappingById, weaponFromItem } from '../engine/items';
-import { armeDeDessin, type FormeDArme } from './equipementDessine';
-import type { Weapon } from '../engine/types';
+import type { FormeDArme } from './equipementDessine';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { Id } from '../data/schemas/grammaire/ref';
+import type { RACINE_D_APPARENCE } from '../data/schemas/grammaire/sousListes';
 
-/** #2967 */
-const w = (id: string, type: 'melee' | 'distance' = 'melee'): FormeDArme => {
-  const objet = itemFromTrappingById(id, idsDeTest, findTrappingById);
-  const arme = objet ? weaponFromItem(objet) : buildWeapon({ label: id, type, damage: { plusBF: false, flat: 4 }, uid: id });
-  return armeDeDessin({ ...arme, type });
-};
+const RACINE = 'animation-temoin-racine' as Id<'apparence', typeof RACINE_D_APPARENCE>;
+const VARIANTE = 'animation-temoin-variante';
+const FORME_MUETTE = 'animation-temoin-sans-maniement';
+const GROUPE = 'animation-temoin-groupe';
 
-describe('maniementDe — dérivé de la FORME, pas du Groupe de règles', () => {
-  it('mappe un représentant de chaque classe', () => {
-    const cases: Array<[string, 'melee' | 'distance', Maniement]> = [
-      ['dague', 'melee', 'lame1m'],
-      ['rapiere', 'melee', 'escrime'],
-      ['zweihander', 'melee', 'lourde2m'],
-      ['hallebarde', 'melee', 'hampe'],
-      ['lance-de-cavalerie', 'melee', 'lance_cav'],
-      ['fleau-d-armes', 'melee', 'fleau'],
-      ['main-gauche', 'melee', 'parade'],
-      ['coup-de-poing', 'melee', 'poings'],
-      ['arc-long', 'distance', 'arc'],
-      ['arbalete', 'distance', 'arbalete'],
-      ['pistolet', 'distance', 'arme_feu'],
-      ['fronde', 'distance', 'fronde'],
-      ['javelot', 'distance', 'jet'],
-      ['fouet', 'distance', 'entraves'],
-      ['bombe', 'distance', 'explosif'],
-    ];
-    for (const [name, type, expected] of cases) {
-      expect(maniementDe(w(name, type)), name).toBe(expected);
-    }
+const apparences: NonNullable<LivreDeTest['apparences.json']> = [
+  { type: 'apparences', id: RACINE, label: 'Forme témoin', maniement: 'hampe' },
+  { type: 'apparences', id: VARIANTE, label: 'Variante témoin', forme: { id: RACINE } },
+  { type: 'apparences', id: FORME_MUETTE, label: 'Forme sans maniement' },
+];
+
+const source = { book: 'livre-de-base', page: 1 } as const;
+const groupes: NonNullable<LivreDeTest['weaponGroups.json']> = [
+  { type: 'weaponGroups', id: GROUPE, label: 'Groupe témoin', source, kind: 'weapon', maniement: 'escrime' },
+  { type: 'weaponGroups', id: 'animation-inventaire', label: 'Groupe d’inventaire', source, kind: 'inventory' },
+];
+const cat = catalogueDeTest({ 'apparences.json': apparences, 'weaponGroups.json': groupes });
+
+function arme(candidats: readonly string[], options: Partial<FormeDArme> = {}): FormeDArme {
+  return { type: 'melee', subType: GROUPE, candidats, ...options };
+}
+
+describe('maniementDe', () => {
+  it('prend le maniement de la forme servie par son catalogue avant le groupe', () => {
+    const w = arme([VARIANTE, RACINE]);
+    expect(maniementDe(w, cat)).toBe('hampe');
+    expect(maniementDe(w, catalogueDeTest({ 'weaponGroups.json': groupes }))).toBe('escrime');
   });
 
-  it('la FORME prime sur le Groupe trompeur (bec-de-corbin: Groupe Cavalerie → maniement lame1m)', () => {
-    expect(maniementDe(w('marteau-a-bec-de-corbin'))).toBe('lame1m');
+  it('prend le maniement du groupe quand la forme n’en déclare aucun', () => {
+    expect(maniementDe(arme([FORME_MUETTE]), cat)).toBe('escrime');
+    expect(maniementDe(arme([]), cat)).toBe('escrime');
   });
 
-  it('arme à feu d’ingénierie (Arquebus à répétition) → arme_feu comme la poudre noire', () => {
-    expect(maniementDe(w('arquebus-a-repetition', 'distance'))).toBe('arme_feu');
+  it('choisit le repli du type sans groupe d’arme et celui du corps sans arme', () => {
+    expect(maniementDe(arme([], { subType: 'animation-inventaire' }), cat)).toBe('lame1m');
+    expect(maniementDe(arme([], { type: 'distance', subType: 'inconnu' }), cat)).toBe('arc');
+    expect(maniementDe(undefined, cat)).toBe('lame1m');
   });
 
-  it('repli : arme non dessinée → groupe canonique (Épée → lame1m, mêlée inconnue → lame1m, distance inconnue → arc)', () => {
-    expect(maniementDe(w('epee'))).toBe('lame1m');
-    expect(maniementDe(w('truc-bizarre', 'melee'))).toBe('lame1m');
-    expect(maniementDe(w('engin-inconnu', 'distance'))).toBe('arc');
+  it('donne la priorité au maniement d’une arme naturelle', () => {
+    expect(maniementDe(arme([RACINE], { natural: true, attackKind: 'tentacules' }), cat)).toBe('entraves');
   });
 
-  it('sans arme → lame1m (défaut neutre)', () => {
-    expect(maniementDe(undefined)).toBe('lame1m');
-  });
-
-  it('#2113 S3 — arme invoquée : le maniement suit la forme résolue de `form`, comme son dessin', () => {
-    const invoquee: Weapon = buildWeapon({ label: 'Arme aethyrique', type: 'melee', damage: { plusBF: false, flat: 4 }, shape: findTrappingById('arbalete')!.shape, uid: 'conjure-1' });
-    expect(findTrappingById('arbalete')?.shape?.id, 'la sonde mord : le gabarit a une forme d’arbalète').toBe('arbalete');
-    expect(maniementDe(armeDeDessin(invoquee))).toBe('arbalete');
+  it('suit la forme résolue d’une arme de mêlée qui prend une forme de tir', () => {
+    const catalogue = catalogueDeTest({
+      'apparences.json': [{ type: 'apparences', id: 'animation-forme-invoquee', label: 'Forme invoquée', maniement: 'arbalete' }],
+      'weaponGroups.json': groupes,
+    });
+    expect(maniementDe(arme(['animation-forme-invoquee']), catalogue)).toBe('arbalete');
   });
 });
 
-describe('maniementDeLaForme — celui que déclare la racine de la forme', () => {
-  it('une racine donne le sien ; une variante, celui de sa racine ; aucune déclaration, aucun', () => {
-    expect(maniementDeLaForme('hallebarde')).toBe('hampe');
-    expect(maniementDeLaForme('grande_hache')).toBe('lourde2m');
-    expect(maniementDeLaForme('epee_soldat')).toBeUndefined();
-    expect(maniementDeLaForme('inconnue')).toBeUndefined();
+describe('maniementDeLaForme', () => {
+  it('résout la racine d’une variante sous chaque catalogue', () => {
+    const autre = catalogueDeTest({
+      'apparences.json': [{ type: 'apparences', id: RACINE, label: 'Autre racine', maniement: 'lourde2m' }, apparences[1]],
+    });
+    expect(maniementDeLaForme(RACINE, cat)).toBe('hampe');
+    expect(maniementDeLaForme(VARIANTE, autre)).toBe('lourde2m');
+    expect(maniementDeLaForme(VARIANTE, cat)).toBe('hampe');
+    expect(maniementDeLaForme(FORME_MUETTE, cat)).toBeUndefined();
+    expect(maniementDeLaForme('animation-inconnue', cat)).toBeUndefined();
   });
 });

@@ -200,7 +200,7 @@ describe('périmètre des cibles — aucune cible ne rend zéro champ', () => {
 
   it('l’entrée de `trappings.json` est DÉRIVÉE : `TrappingData` porte les champs de son schéma', () => {
     const trappings = rapport().cibles.find((c) => c.type === 'TrappingData');
-    expect(trappings, 'TrappingData absent des cibles dérivées').toMatchObject({ home: 'src/data/index.ts', catalogues: ['trappings.json'] });
+    expect(trappings, 'TrappingData absent des cibles dérivées').toMatchObject({ home: 'src/data/schemas/trappings.types.ts', catalogues: ['trappings.json'] });
     expect(trappings!.champs).toEqual(expect.arrayContaining(['service', 'formChoices', 'prosthesisTraining']));
   }, 240_000);
 });
@@ -445,9 +445,9 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'PlanDEspece.echelle': 'lu par `jugerDeclaration` (`scripts/personnage-3d/base/declaration.mjs`), qui juge l’échelle d’art du porteur d’une base',
   'TrappingData.service': 'lu par clé dynamique : marqueur de la sous-liste `INSTANCIABLE_PAR_ID` (`grammaire/sousListes.ts`)',
   'WeaponGroupData.combat': 'lu par clé dynamique : discriminant de l’espace `weaponGroups.json?combat=…` (`grammaire/sourcesDeSpecs.ts`), filtré par `grammaire/cle-d-espace.ts`',
-  'WeaponGroupData.lancee': 'lu par clé dynamique : marqueur `lancee` (`porteLeMarqueur`, `marqueLancee`, `src/engine/weaponGroup.ts`)',
-  'WeaponGroupData.poudre': 'lu par clé dynamique : marqueur `poudre` (`porteLeMarqueur`, `marqueAPoudre`, `src/engine/weaponGroup.ts`)',
-  'WeaponGroupData.siege': 'lu par clé dynamique : marqueur `siege` (`porteLeMarqueur`, `marqueDeSiege`, `src/data/index.ts`)',
+  'WeaponGroupData.lancee': 'lu par clé dynamique : marqueur `lancee` (`porteLeMarqueur`, `groupeLance`, `src/engine/weaponGroup.ts`)',
+  'WeaponGroupData.poudre': 'lu par clé dynamique : marqueur `poudre` (`porteLeMarqueur`, `groupeAPoudre`, `src/engine/weaponGroup.ts`)',
+  'WeaponGroupData.siege': 'lu par clé dynamique : marqueur `siege` (`porteLeMarqueur`, `groupeDeSiege`, `src/data/index.ts`)',
 };
 
 /** CLIQUET des champs du SCHÉMA ABSENTS du type TS de leur cible (divergence schéma↔type), hors clés

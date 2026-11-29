@@ -12,7 +12,9 @@ import { recast } from '../../data/valeursNeuves';
 import { projetSchema } from '../../data/schemas/defs-scenes/projet';
 import { schema as talentsSchema } from '../../data/schemas/defs/talents';
 import { noeudsAuChemin } from '../../data/schemas/grammaire/descente';
-import { catalogueSpecs, entreeOuverte, mesureDuParse } from '../../data/schemas/grammaire/ref';
+import { mesureDuParse } from '../../data/schemas/grammaire/ref';
+import { catalogueSpecs } from '../../data/schemas/catalogue/ids';
+import { entreeOuverte } from '../../data/schemas/catalogue/marqueurs';
 import { objetDeCampagne } from '../../scenes/fixtures/objetDeCampagne.testkit';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { emptyScene } from '../monde/scene';
@@ -22,35 +24,38 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { avecLaValeur } from '../edition/formulaire';
 import { champsOfferts, choixDuNoeud, bornesDuNoeud, formeAuPoint } from './editFields';
 
+/** Le catalogue sous lequel le formulaire juge chaque parse. */
+const CAT = catalogueDuProcessus();
+
 const donnee = { skill: { id: 'art' }, stake: { authored: 'x' } };
 
 describe('choix des spécialisations fermées', () => {
   it('la menace offre le catalogue de Résistance, chaque choix admis, et refuse un texte libre', () => {
     const choix = choixDuNoeud(menaceSchema)!.map((o) => o.valeur);
-    expect(choix).toEqual(catalogueSpecs('talent', 'resistance'));
-    for (const v of choix) expect(avecLaValeur(testDeSceneSchema, donnee, ['menace'], v)).toMatchObject({ ok: true });
-    expect(avecLaValeur(testDeSceneSchema, donnee, ['menace'], 'texte joué')).toEqual({ ok: false, refus: { regle: expect.stringMatching(/absente des spécialisations de « resistance »/) } });
+    expect(choix).toEqual(catalogueSpecs('talent', 'resistance', catalogueDuProcessus()));
+    for (const v of choix) expect(avecLaValeur(testDeSceneSchema, donnee, ['menace'], v, () => undefined, CAT)).toMatchObject({ ok: true });
+    expect(avecLaValeur(testDeSceneSchema, donnee, ['menace'], 'texte joué', () => undefined, CAT)).toEqual({ ok: false, refus: { regle: expect.stringMatching(/absente des spécialisations de « resistance »/) } });
   });
 
   it('le spec d’une compétence fermée (art) offre son catalogue, au point de son id', () => {
-    expect(entreeOuverte('skill', 'art')).toBe(false);
+    expect(entreeOuverte('skill', 'art', catalogueDuProcessus())).toBe(false);
     const skill = champsOfferts(testDeSceneSchema, donnee).find((f) => f.key === 'skill')!;
     const spec = champsOfferts(skill.noeud, donnee.skill).find((f) => f.key === 'spec')!;
-    expect(choixDuNoeud(spec.noeud)!.map((o) => o.valeur)).toEqual(catalogueSpecs('skill', 'art'));
-    const premiere = catalogueSpecs('skill', 'art')[0];
-    expect(avecLaValeur(testDeSceneSchema, donnee, ['skill', 'spec'], premiere)).toMatchObject({ ok: true });
-    expect(avecLaValeur(testDeSceneSchema, donnee, ['skill', 'spec'], 'texte joué')).toEqual({ ok: false, refus: { regle: expect.stringMatching(/absente des spécialisations de « art »/) } });
+    expect(choixDuNoeud(spec.noeud)!.map((o) => o.valeur)).toEqual(catalogueSpecs('skill', 'art', catalogueDuProcessus()));
+    const premiere = catalogueSpecs('skill', 'art', catalogueDuProcessus())[0];
+    expect(avecLaValeur(testDeSceneSchema, donnee, ['skill', 'spec'], premiere, () => undefined, CAT)).toMatchObject({ ok: true });
+    expect(avecLaValeur(testDeSceneSchema, donnee, ['skill', 'spec'], 'texte joué', () => undefined, CAT)).toEqual({ ok: false, refus: { regle: expect.stringMatching(/absente des spécialisations de « art »/) } });
     const specialisee = { ...donnee, skill: { id: 'art', spec: premiere } };
-    expect(avecLaValeur(testDeSceneSchema, specialisee, ['skill', 'spec'], undefined)).toEqual({ ok: true, valeur: donnee });
+    expect(avecLaValeur(testDeSceneSchema, specialisee, ['skill', 'spec'], undefined, () => undefined, CAT)).toEqual({ ok: true, valeur: donnee });
   });
 
   it('le spec d’une compétence ouverte (metier) reste un texte', () => {
-    expect(entreeOuverte('skill', 'metier')).toBe(true);
+    expect(entreeOuverte('skill', 'metier', catalogueDuProcessus())).toBe(true);
     const ouverte = { ...donnee, skill: { id: 'metier' } };
     const skill = champsOfferts(testDeSceneSchema, ouverte).find((f) => f.key === 'skill')!;
     const spec = champsOfferts(skill.noeud, ouverte.skill).find((f) => f.key === 'spec')!;
     expect(choixDuNoeud(spec.noeud)).toBeUndefined();
-    expect(avecLaValeur(testDeSceneSchema, ouverte, ['skill', 'spec'], 'tonnelier-de-marienburg')).toMatchObject({ ok: true });
+    expect(avecLaValeur(testDeSceneSchema, ouverte, ['skill', 'spec'], 'tonnelier-de-marienburg', () => undefined, CAT)).toMatchObject({ ok: true });
   });
 });
 
@@ -69,8 +74,8 @@ describe('les Conditions et le Test de Talent offrent les choix de leur schéma'
     const choix = choixDuNoeud(champOffert.noeud)?.map((option) => option.valeur) ?? [];
     expect(choix).toContain(valeur);
     expect(choix).not.toContain(inconnue);
-    expect(avecLaValeur(conditionSchema, condition, [champ], valeur)).toMatchObject({ ok: true });
-    expect(avecLaValeur(conditionSchema, condition, [champ], inconnue)).toMatchObject({ ok: false });
+    expect(avecLaValeur(conditionSchema, condition, [champ], valeur, () => undefined, CAT)).toMatchObject({ ok: true });
+    expect(avecLaValeur(conditionSchema, condition, [champ], inconnue, () => undefined, CAT)).toMatchObject({ ok: false });
     expect(conditionSchema.safeParse(condition).success).toBe(true);
     expect(conditionSchema.safeParse({ ...condition, [champ]: inconnue }).success).toBe(false);
   });
@@ -89,14 +94,14 @@ describe('les Conditions et le Test de Talent offrent les choix de leur schéma'
     const champSkill = correspondance.find((field) => field.key === 'skill')!;
     const champs = champsOfferts(champSkill.noeud, skill);
     expect(choixDuNoeud(champs.find((field) => field.key === 'spec')!.noeud)?.map((option) => option.valeur))
-      .toEqual(catalogueSpecs('skill', 'langue'));
+      .toEqual(catalogueSpecs('skill', 'langue', catalogueDuProcessus()));
     expect(correspondance.find((field) => field.key === 'sauf')?.label).toBe('Exclure la spécialisation');
     const nouvelle = { skill: { id: 'langue' } };
-    expect(avecLaValeur(noeud, nouvelle, ['skill', 'spec'], 'bagarre')).toMatchObject({ ok: false });
-    const specialisee = avecLaValeur(noeud, nouvelle, ['skill', 'spec'], 'magick');
+    expect(avecLaValeur(noeud, nouvelle, ['skill', 'spec'], 'bagarre', () => undefined, CAT)).toMatchObject({ ok: false });
+    const specialisee = avecLaValeur(noeud, nouvelle, ['skill', 'spec'], 'magick', () => undefined, CAT);
     expect(specialisee).toEqual({ ok: true, valeur: { skill: { id: 'langue', spec: 'magick' } } });
     if (!specialisee.ok) throw new Error('La spécialisation Magick doit pouvoir être posée.');
-    expect(avecLaValeur(noeud, specialisee.valeur, ['sauf'], true)).toEqual({ ok: true, valeur: match });
+    expect(avecLaValeur(noeud, specialisee.valeur, ['sauf'], true, () => undefined, CAT)).toEqual({ ok: true, valeur: match });
   });
 });
 
@@ -166,10 +171,10 @@ describe('Statut d’interlocuteur décomposé (`vsStatus`)', () => {
   });
 
   it('écrit des ids ; refuse un Échelon en libellé et un Standing négatif', () => {
-    expect(avecLaValeur(testDeSceneSchema, avecStatut, ['vsStatus', 'tier'], 'or')).toMatchObject({ ok: true, valeur: { vsStatus: { tier: 'or', standing: 2 } } });
-    expect(avecLaValeur(testDeSceneSchema, avecStatut, ['vsStatus', 'standing'], 0)).toMatchObject({ ok: true, valeur: { vsStatus: { tier: 'argent', standing: 0 } } });
-    expect(avecLaValeur(testDeSceneSchema, avecStatut, ['vsStatus', 'tier'], 'Or')).toMatchObject({ ok: false });
-    expect(avecLaValeur(testDeSceneSchema, avecStatut, ['vsStatus', 'standing'], -1)).toMatchObject({ ok: false });
+    expect(avecLaValeur(testDeSceneSchema, avecStatut, ['vsStatus', 'tier'], 'or', () => undefined, CAT)).toMatchObject({ ok: true, valeur: { vsStatus: { tier: 'or', standing: 2 } } });
+    expect(avecLaValeur(testDeSceneSchema, avecStatut, ['vsStatus', 'standing'], 0, () => undefined, CAT)).toMatchObject({ ok: true, valeur: { vsStatus: { tier: 'argent', standing: 0 } } });
+    expect(avecLaValeur(testDeSceneSchema, avecStatut, ['vsStatus', 'tier'], 'Or', () => undefined, CAT)).toMatchObject({ ok: false });
+    expect(avecLaValeur(testDeSceneSchema, avecStatut, ['vsStatus', 'standing'], -1, () => undefined, CAT)).toMatchObject({ ok: false });
   });
 
   it('offre les deux avis par id et accepte un Test de scène préexistant sans avis', () => {
@@ -179,11 +184,11 @@ describe('Statut d’interlocuteur décomposé (`vsStatus`)', () => {
       { valeur: 'hostile', libelle: 'Hostile' },
     ]);
     expect(testDeSceneSchema.parse(avecStatut)).toEqual(avecStatut);
-    expect(avecLaValeur(testDeSceneSchema, avecStatut, ['avisSurLeStatut'], 'hostile')).toEqual({
+    expect(avecLaValeur(testDeSceneSchema, avecStatut, ['avisSurLeStatut'], 'hostile', () => undefined, CAT)).toEqual({
       ok: true,
       valeur: { ...avecStatut, avisSurLeStatut: 'hostile' },
     });
-    expect(avecLaValeur(testDeSceneSchema, avecStatut, ['avisSurLeStatut'], 'Hostile')).toMatchObject({ ok: false });
+    expect(avecLaValeur(testDeSceneSchema, avecStatut, ['avisSurLeStatut'], 'Hostile', () => undefined, CAT)).toMatchObject({ ok: false });
   });
 
 });

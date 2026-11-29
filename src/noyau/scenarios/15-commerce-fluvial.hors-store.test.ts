@@ -123,6 +123,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
     const buyEnc = Math.min(carrierFreeEnc(primaryCargoCarrier(get())!), offer.enc);
     const purseBeforeBuy = toBrass(partyMoneyTotal(get));
     acheterAuMarche(get, 'marcheDeTerre', carrierId, offer.cargoId, buyEnc);
+    draineCascadeDifferee(get, () => banc.reprendreTout()); // le Marchandage de la halle (MSRC 13 l.127)
     const spent = purseBeforeBuy - toBrass(partyMoneyTotal(get));
     expect(spent).toBeGreaterThan(0);
     expect(primaryCargoCarrier(get())!.cargo.length).toBe(1);

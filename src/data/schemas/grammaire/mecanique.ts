@@ -2513,6 +2513,19 @@ function construire<R extends Regimes>(regimes: R) {
       }
     }), { crewTarget: { label: "cible d’équipage" }, test: { label: "Test" }, ops: { label: "opérations" } }), 'construire', 'shipCrewHit');
 
+  /** MDG 13 l.718 */
+  const reparationDeVoile = marquerProduit(nommerChamps(z.strictObject({
+    testType: ref('crewTestType'),
+    difficulty: difficultySchema,
+    dr: z.number().int().positive(),
+    facteur: z.number().gt(0).lte(1),
+  }), {
+    testType: { label: 'Test d’équipage' },
+    difficulty: { label: 'Difficulté' },
+    dr: { label: 'DR requis' },
+    facteur: { label: 'Part de la vitesse normale' },
+  }), 'construire', 'reparationDeVoile');
+
   /** `ShipCritEntry` (`src/data/shipCriticals.ts`) — entrée d100 de Critique de coque, partagée par
    *  `ship-criticals` (navale) et `river-criticals` (fluviale). */
   const shipCritEntry = marquerProduit(nommerChamps(z.strictObject({
@@ -2520,11 +2533,13 @@ function construire<R extends Regimes>(regimes: R) {
     id: z.string(),
     label: z.string(),
     ops: executeesDe(gameOp).optional(),
+    passive: passifsDe().optional(),
+    reparationDeVoile: reparationDeVoile.optional(),
     shrapnel: z.number().optional(),
     hullCrits: tirageSchema.optional(),
     crewHit: shipCrewHit.optional(),
     note: z.string(),
-  }), { ...metaDesChamps(plageSchema, { exigees: true }), id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, ops: { label: "opérations" }, shrapnel: { label: "éclats" }, hullCrits: { label: "Critiques de coque"  , texte: { regime: "technique"} }, crewHit: { label: "coup à l’équipage" }, note: { label: "note"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/ship-criticals.ts:schema"}} } }), 'construire', 'shipCritEntry');
+  }), { ...metaDesChamps(plageSchema, { exigees: true }), id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, ops: { label: "opérations" }, passive: { label: "modificateurs passifs" }, reparationDeVoile: { label: "réparation de la voile" }, shrapnel: { label: "éclats" }, hullCrits: { label: "Critiques de coque"  , texte: { regime: "technique"} }, crewHit: { label: "coup à l’équipage" }, note: { label: "note"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/ship-criticals.ts:schema"}} } }), 'construire', 'shipCritEntry');
 
   for (const noeud of [gameOp, gameOpPassif, effectOp, flow]) REGIMES_DES_NOEUDS.set(noeud, regimes);
   const catalogue: Readonly<Record<string, z.ZodType>> = opDefs;

@@ -9,11 +9,13 @@ import { describe, it, expect } from 'vitest';
 import { ouvrirLeLancement, type PartieOuverte } from './partie';
 import { jouerLaRencontre, type IssueDeRencontre, type RencontreClose } from './rencontre';
 import { buildScene, type EncounterSpec } from '../noyau/mapSpec';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import type { CustomStatblock } from '../engine/statblock';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { chebyshev } from '../engine/grid';
 import { REPORT_DE_COMBATTANT } from '../engine/persistence';
-import { fenetreDuJeu, type Cadence, type Combatant } from '../noyau/index';
+import { EVT, fenetreDuJeu, footprintN, type Cadence, type Combatant } from '../noyau/index';
 import { cadence } from '../engine/cadence';
 import { ruleOverrides } from '../engine/policy';
 
@@ -125,6 +127,97 @@ describe('jouerLaRencontre (#4829)', () => {
       o.partie.fermer();
     }
   });
+});
+
+it('rejoue la graine 1028 du roguelite : les cavaliers fuient par un trajet continu et la rencontre se termine (#5098)', () => {
+  const profils = [
+    { cc: 58, force: 36, endurance: 50, initiative: 42, agilite: 32, fm: 39, fatigue: 3, brise: 2, sort: 3, max: 17, actuel: 13 },
+    { cc: 50, force: 35, endurance: 24, initiative: 55, agilite: 39, fm: 54, fatigue: 4, brise: 0, sort: 4, max: 12, actuel: 12 },
+    { cc: 57, force: 28, endurance: 36, initiative: 43, agilite: 47, fm: 45, fatigue: 2, brise: 2, sort: 4, max: 12, actuel: 12 },
+  ];
+  const cavaliers = profils.map((p, i) => {
+    const id = `cavalier-${i + 1}`;
+    const c = combattantDeTest({
+      id, label: id, kind: 'heros',
+      characteristics: {
+        'capacite-de-combat': p.cc, force: p.force, endurance: p.endurance,
+        initiative: p.initiative, agilite: p.agilite, 'force-mentale': p.fm,
+      },
+      conditions: [{ id: 'extenue', value: p.fatigue }, ...(p.brise ? [{ id: 'brise' as const, value: p.brise }] : [])],
+      fate: p.sort,
+      items: [{
+        uid: `arme-${id}`, label: 'Épée', kind: 'melee', damage: { plusBF: true, flat: 4 },
+        qualities: [], enc: 1, equipped: true,
+      }],
+    });
+    c.wounds = blessuresDeBase(p.max, p.actuel, c);
+    recomputeLoadout(c);
+    return c;
+  });
+  const monture: CustomStatblock = {
+    type: 'statblock', label: 'Destrier',
+    char: { M: 7, 'capacite-de-combat': 35, force: 45, endurance: 35, initiative: 20, agilite: 30, intelligence: 10, 'force-mentale': 10, sociabilite: 30, B: 22 },
+    traits: [
+      { id: 'arme', value: 7 }, { id: 'dresse-dompte' }, { id: 'dresse-guerre' }, { id: 'dresse-monture' },
+      { id: 'foulee' }, { id: 'nerveux' }, { id: 'taille', arg: 'grande' },
+    ],
+  };
+  const zombie: CustomStatblock = {
+    type: 'statblock', label: 'Zombie',
+    char: { M: 4, 'capacite-de-combat': 15, force: 30, endurance: 30, initiative: 5, agilite: 10, dexterite: 15, B: 12 },
+    traits: [
+      { id: 'arme', value: 7 }, { id: 'fabrique' }, { id: 'infravision' }, { id: 'insensible-a-la-douleur' },
+      { id: 'instable' }, { id: 'mort-vivant' }, { id: 'peur', value: 2 },
+    ],
+  };
+  const scene = buildScene({
+    id: 'arene', label: 'Poursuite au crépuscule', size: [6, 15], heroStart: [4, 11], ambientLight: 'crepuscule',
+    encounters: [{ id: 'rencontre', enemies: [1, 3, 4].map((x) => ({ statblock: zombie, pos: { x, y: 1 }, facing: 'S' })) }],
+  });
+  const o = ouvrirLeLancement(
+    { graine: 1028, regles: { 'armure-regles-rapides': true }, cadence: 'auto', desFixes: false },
+    () => ({ party: cavaliers, projet: null, scene }),
+    () => {},
+  );
+  try {
+    for (const c of cavaliers) o.partie.etat().ajouterLaPossession({
+      ownerId: c.id, nature: 'bete', ref: { custom: monture }, location: { kind: 'avec-le-groupe' }, items: [],
+    });
+    o.partie.etat().lancerLeCombat('rencontre');
+    const debut = o.partie.relever();
+    const lancement = { ...debut, evenements: [...o.lancement.evenements, ...debut.evenements] };
+    const combattants = o.partie.etat().battle!.combatants;
+    expect(combattants.filter((c) => c.riderId).map((c) => footprintN(c))).toEqual([2, 2, 2]);
+    const ids = new Set(cavaliers.map((c) => c.id));
+    const position = new Map(combattants.filter((c) => ids.has(c.id)).map((c) => [c.id, { ...c.pos! }]));
+    let trajets = 0;
+    const oEcoute = {
+      ...o,
+      jetons: {
+        ...o.jetons,
+        reprendre(id: number) {
+          const resultat = o.jetons.reprendre(id);
+          for (const e of resultat.evenements) {
+            if (e.type !== 'emis' || e.evt !== EVT.ANIM_MOVE || !ids.has(e.payload.id)) continue;
+            const { id: cavalier, path } = e.payload;
+            expect(path[0], `départ annoncé de ${cavalier}`).toEqual(position.get(cavalier));
+            expect(path.length).toBeGreaterThan(1);
+            expect(path.slice(1).every((caseSuivante, i) => chebyshev(path[i], caseSuivante) === 1), `trajet de ${cavalier}`).toBe(true);
+            trajets++;
+          }
+          for (const c of o.partie.etat().battle?.combatants ?? []) {
+            if (ids.has(c.id) && c.pos) position.set(c.id, { ...c.pos });
+          }
+          return resultat;
+        },
+      },
+    };
+    close(jouerLaRencontre(oEcoute, lancement));
+    expect(trajets).toBeGreaterThan(0);
+    expect(o.partie.etat().battle).toBeNull();
+  } finally {
+    o.partie.fermer();
+  }
 });
 
 /** Le groupe de deux héros d'épée de la rencontre contre un jeune gobelin. */

@@ -20,8 +20,6 @@
 import { CHAR_LABELS, type CharKey, type Combatant } from './types';
 import { bonus } from './characteristics';
 import {
-  byId,
-  specPoolOf,
   levelsForCareer,
   findTalentById,
   findDomainById,
@@ -31,7 +29,11 @@ import {
   CareerLevelData,
   type AdvancementRef,
 } from '../data';
-import { entreeOuverte, refusDeSpec, memeSpecialisation } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation } from '../data/schemas/grammaire/ref';
+import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { poolDeSpecs, refusDeSpec } from '../data/schemas/catalogue/ids';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { domainSpellsKnown } from './grimoire';
 import { t } from '../i18n';
 
@@ -78,19 +80,14 @@ export interface CareerSlot {
 }
 
 /**
- * Pool de spécialisations PROPOSÉES par une option joker — SOURCE UNIQUE : la liste restreinte
- * `specOptions` (« (A ou B) »), sinon `specPoolOf` de la def, résolue par `optionId` + `kind`. Valeurs
+ * Pool de spécialisations PROPOSÉES par une option joker sous `cat` — SOURCE UNIQUE : la liste restreinte
+ * `specOptions` (« (A ou B) »), sinon `poolDeSpecs` de la def, résolue par `optionId` + `kind`. Valeurs
  * = ids de spec. `[]` si la def ne porte aucune spec ou n'est pas au catalogue.
  */
-export function wildcardSpecs(o: Pick<SlotOption, 'optionId' | 'specOptions'>, kind: 'skill' | 'talent'): string[] {
+export function wildcardSpecs(o: Pick<SlotOption, 'optionId' | 'specOptions'>, kind: 'skill' | 'talent', cat: Catalogue = catalogueDuProcessus()): string[] {
   if (o.specOptions) return o.specOptions;
-  const def = o.optionId == null ? undefined : defDeJoker(kind, o.optionId);
-  return def ? specPoolOf(def) : [];
-}
-
-/** Def (Compétence/Talent) d'une option par son id STABLE. */
-function defDeJoker(kind: 'skill' | 'talent', id: string) {
-  return kind === 'skill' ? byId('skill', id) : findTalentById(id);
+  const def = entreeDe(kind === 'skill' ? 'skills' : 'talents', o.optionId, cat);
+  return def ? poolDeSpecs(def, cat) : [];
 }
 
 /**
@@ -170,12 +167,12 @@ export function availableChars(levels: readonly Pick<CareerLevelData, 'level' | 
  *  `optionId` STABLE — jamais par libellé (i18n-safe). Un joker exige une spec : Compétence `LDB 09 l.40`, Talent `LDB 10 l.17`.
  *  La spec d'un joker doit être ADMISE par l'entrée (`refusDeSpec`, le prédicat du schéma) et, pour un
  *  joker restreint ou une entrée FERMÉE (`entreeOuverte`), appartenir au pool du joker (`wildcardSpecs`). */
-export function slotCovers(slot: CareerSlot, optionId: string, spec?: string): boolean {
+export function slotCovers(slot: CareerSlot, optionId: string, spec?: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   return slot.options.some((o) => {
     if (o.optionId !== optionId) return false;
     if (!o.wildcard) return memeSpecialisation(o.spec, spec);
-    if (spec == null || refusDeSpec(slot.kind, optionId, spec) !== null) return false;
-    return (!o.specOptions && entreeOuverte(slot.kind, optionId)) || wildcardSpecs(o, slot.kind).includes(spec);
+    if (spec == null || refusDeSpec(slot.kind, optionId, spec, cat) !== null) return false;
+    return (!o.specOptions && entreeOuverte(slot.kind, optionId, cat)) || wildcardSpecs(o, slot.kind, cat).includes(spec);
   });
 }
 

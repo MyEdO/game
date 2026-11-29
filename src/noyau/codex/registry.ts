@@ -824,6 +824,7 @@ function shipCritEntryItem(e: ShipCritEntry, jeu: ShipCritSet): CodexItem {
       e.hullCrits ? fact(tr('codex.fiche.critiquesCoqueSuppl'), formatDice(e.hullCrits.dice)) : null,
     ),
     sections: sections(
+      passiveSection(e.passive),
       passiveSection(e.ops, tr('codex.fiche.effetImmediat')),
       ch
         ? {

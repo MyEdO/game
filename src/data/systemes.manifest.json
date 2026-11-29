@@ -146,13 +146,14 @@
       "src/noyau/merchantFlow.ts",
       "src/noyau/portFlow.ts",
       "src/noyau/landMarketFlow.ts",
+      "src/noyau/negoceDeCargaison.ts",
       "src/engine/bargain.ts",
       "src/engine/cargo.ts",
       "src/engine/landCargo.ts"
     ],
-    "etat": "partiel",
-    "ticket": "Marchandage terrestre résolu hors modale (landMarketFlow.ts acheterALaHalle / vendreALaHalle → bargainOpposed, opposedTest direct) — #2687",
-    "notes": "—"
+    "etat": "complet",
+    "ticket": null,
+    "notes": "Marchandage de cargaison, port et halle : étape de cascade à opposition figée (negoceDeCargaison.ts), prévu = appliqué (#4810). La vente se conclut ou se refuse dans une étape de choix qui suit le jet (etapeDeConclusion ; MSRC 13 l.158, MDG 15 l.385)."
   },
   {
     "id": "equipage",

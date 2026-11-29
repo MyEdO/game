@@ -3,10 +3,10 @@
  * trait octroyé (`grantTrait`) et sa Cible tirée, la Cible d'un état psy posé (`beginPsych`), le Trait posé, la Cible
  * d'individu d'une péripétie de route (`refuserLesIndividus`), la prose
  * d'un livre extrait, l'apparence d'un objet, les jeux de races (`especes-aleatoires.json`), l'enjeu d'un dataset
- * (`catalogStakeSchema`), le billet d'une route (`mapRouteSchema`) et les règles d'un preset de personnage
- * (`compositionSchema`).
- * Fixtures : des traits, des états psy, un Groupe, un livre, un objet et son apparence, un Tableau des Obsessions, des
- * espèces, des enjeux, une manœuvre, une Activité, une météo, des véhicules, une garde-robe et une règle optionnelle DÉCLARÉS par la suite, seuls au catalogue (`catalogueDeTest`).
+ * (`catalogStakeSchema`), le billet d'une route (`mapRouteSchema`), les règles d'un preset de personnage
+ * (`compositionSchema`) et la collision d'un id narratif (`collisionneAvecLeGlobal`).
+ * Fixtures : des traits, des états psy, un Groupe, un livre, un objet et son apparence, une forme, sa variante et leurs objets, un Tableau des Obsessions, des
+ * espèces, des enjeux, une manœuvre, une Activité, une météo, des véhicules, une garde-robe, une règle optionnelle et une créature DÉCLARÉS par la suite, seuls au catalogue (`catalogueDeTest`).
  */
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
@@ -18,12 +18,18 @@ import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogStakeSchema, gameOpSchema, mecaniqueDe } from './schemas/grammaire/mecanique';
 import { fichiersLisantLeCatalogue, validateDataset } from './schemas/validate';
 import { renvoiDeLEspaceVivant } from './overrides';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { refMorte } from './schemas/grammaire/ref';
 import { traitInstanceSchema } from './schemas/grammaire/reference';
 import { mapRouteSchema, routePerilSchema } from './schemas/defs-scenes/worldmap';
 import { compositionSchema } from './schemas/defs/presets-de-personnage';
+import { narratifSchema } from './schemas/defs-scenes/narratif';
+import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { proseAdressable, refineProse } from './schemas/grammaire/prose';
-import { apparencesDObjetsSchema } from './schemas/grammaire/valeurs';
+import { apparencesDObjetsSchema, OBJETS_DU_PROJET } from './schemas/grammaire/valeurs';
+import { ouvrirPortees } from './schemas/grammaire/collection-cle';
+import { nommerChamps } from './schemas/grammaire/meta';
+import { metaNarratif } from './schemas/defs-scenes/narratif';
 import { tableTotale } from '../lib/tableTotale';
 
 const ID_DU_LIVRE = 'livre-extrait-de-test';
@@ -105,7 +111,7 @@ describe('la Cible tirée d’un trait octroyé (`grantTrait.cible`) se lit dans
   });
 
   it('les documents qui octroient un Trait à Cible tirée lisent le Tableau des Obsessions (`catalogueLu`)', () => {
-    expect(fichiersLisantLeCatalogue('obsessions.json', renvoiDeLEspaceVivant)).toContain('mutations.json');
+    expect(fichiersLisantLeCatalogue('obsessions.json', renvoiDeLEspaceVivant, catalogueDuProcessus())).toContain('mutations.json');
   });
 });
 
@@ -162,6 +168,52 @@ describe('l’apparence d’un objet se lit dans le catalogue passé', () => {
 
   it('une apparence par objet porté, sur un objet du seul catalogue, refuse une apparence qu’il n’admet pas', () => {
     expect(messages(apparencesDObjetsSchema, { [OBJET]: { id: APPARENCE } })).toContain(refus);
+  });
+
+  const RACINE = 'racine-du-livre-de-test';
+  const VARIANTE = 'variante-du-livre-de-test';
+  const OBJET_A_FORME = 'objet-a-forme-du-livre-de-test';
+  const objetDeLaRacine = (id: string): NonNullable<LivreDeTest['trappings.json']>[number] => ({ id, type: 'trappings', label: 'Objet à forme du livre de test', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: SOURCE, shape: { id: idDeFixture('apparence', RACINE) } });
+  /** Une racine et sa variante du seul catalogue, et un objet dont la forme est la racine. */
+  const CAT_DES_FORMES = catalogueDeTest({
+    'books.json': LIVRES,
+    'apparences.json': [
+      { id: RACINE, type: 'apparences', label: 'Racine du livre de test' },
+      { id: VARIANTE, type: 'apparences', label: 'Variante du livre de test', forme: { id: idDeFixture('apparence', RACINE) } },
+    ],
+    'trappings.json': [objetDeLaRacine(OBJET_A_FORME)],
+  });
+
+  it('un objet donné du seul catalogue admet la variante de sa forme, du seul catalogue', () => {
+    expect(messages(gameOpSchema, { op: 'giveTrapping', objet: { id: OBJET_A_FORME }, apparence: { id: VARIANTE } }, CAT_DES_FORMES)).toEqual([]);
+  });
+
+  it('une apparence par objet porté admet la forme de l’objet, du seul catalogue', () => {
+    expect(messages(apparencesDObjetsSchema, { [OBJET_A_FORME]: { id: RACINE } }, CAT_DES_FORMES)).toEqual([]);
+  });
+
+  describe('un objet de la campagne (`OBJETS_DU_PROJET`) admet la variante de sa forme, du seul catalogue', () => {
+    const OBJET_DE_CAMPAGNE = 'objet-de-campagne-du-livre-de-test';
+    /** `valeur` sous les objets de la campagne, que la racine du projet ouvre. */
+    const sousLesObjets = (schema: z.ZodType, valeur: unknown) => {
+      const narratif = nommerChamps(z.strictObject({ objets: narratifSchema.shape.objets }), { objets: metaNarratif.objets });
+      const projet = ouvrirPortees(nommerChamps(z.strictObject({ narratif, valeur: schema }), { narratif: { label: 'Bloc narratif' }, valeur: { label: 'valeur' } }), [OBJETS_DU_PROJET]);
+      return messages(projet, { narratif: { objets: [objetDeLaRacine(OBJET_DE_CAMPAGNE)] }, valeur }, CAT_DES_FORMES);
+    };
+
+    it('objet donné (`giveTrapping`)', () => {
+      expect(sousLesObjets(gameOpSchema, { op: 'giveTrapping', objet: { id: OBJET_DE_CAMPAGNE }, apparence: { id: VARIANTE } })).toEqual([]);
+    });
+
+    it('apparence par objet porté', () => {
+      expect(sousLesObjets(apparencesDObjetsSchema, { [OBJET_DE_CAMPAGNE]: { id: VARIANTE } })).toEqual([]);
+    });
+  });
+
+  it('les documents qui portent une apparence par objet lisent le catalogue des apparences (`catalogueLu`)', () => {
+    const lecteurs = fichiersLisantLeCatalogue('apparences.json', renvoiDeLEspaceVivant, catalogueDuProcessus());
+    expect(lecteurs).toContain('creatures.json');
+    expect(lecteurs).toContain('presets-de-personnage.json');
   });
 });
 
@@ -328,5 +380,21 @@ describe('les règles d’un preset (`compositionSchema`) se lisent dans la gard
 
   it('un objet du seul catalogue sans ensemble revêt les pièces qui couvrent ses localisations (`piecesCouvrant`)', () => {
     expect(fautes({ pieces: [PIECE_DE_TETE], objets: [OBJET_DE_TETE] })).toEqual([`objets.0 : « ${PIECE_DE_TETE} » est porté deux fois : déjà par pieces[0].`]);
+  });
+});
+
+describe('la collision d’un id narratif (`collisionneAvecLeGlobal`) se lit dans le catalogue passé', () => {
+  const CREATURE = 'creature-du-livre-de-test';
+  const SOUS_LA_CREATURE = catalogueDeTest({
+    'creatures.json': [{
+      id: CREATURE, type: 'creatures', label: 'Créature du livre de test', source: SOURCE, title: null, folder: null,
+      char: { B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' },
+    }],
+  });
+  const narratif = { ...emptyNarratif(), affaires: [{ id: CREATURE, titre: 'Affaire du livre de test' }] };
+
+  it('une affaire à l’id d’une créature du seul catalogue est refusée sous lui, admise sous un catalogue sans elle', () => {
+    expect(messages(narratifSchema, narratif, SOUS_LA_CREATURE)).toEqual([`l'id d'affaire « ${CREATURE} » collisionne avec un id de la règle globale (créature, possession, véhicule ou structure).`]);
+    expect(messages(narratifSchema, narratif)).toEqual([]);
   });
 });

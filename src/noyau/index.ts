@@ -11,6 +11,7 @@ export { creerPartie, type Partie, type Intention, type EntreesDeLaPartie, type 
 export { EVT, type ChargeDAttaque, type TestJete } from './bus';
 export { lancementDuProjet, type LancementDeScenario } from './lancementDeScenario';
 export { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
+export { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
 export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
 export type { JeuDuNoyau } from './machinerieDuNoyau';
 export type { Get } from './flowTypes';
@@ -48,25 +49,15 @@ export { currentSeason } from '../engine/travelStages';
 export { isEngagedWith } from '../engine/engagement';
 export { makeRNG, type RNG } from '../engine/dice';
 export { isConditionLocked, isOutOfAction, raisonVerrouEtat, refusDeDetermination } from '../engine/conditions';
-export {
-  CAREER_SKILLS_ADVANCED,
-  careerCompletionAdvances,
-  coutDeLAugmentation,
-  coutDuChangement,
-  coutDuTalent,
-  niveauValide,
-  talentSlotsAchetables,
-  type Chiffrage,
-  type ContexteDeCompletion,
-} from '../engine/advancement';
+export { CAREER_SKILLS_ADVANCED, careerCompletionAdvances } from '../engine/advancement';
 export { modeleDe } from '../engine/modeleDeProgression';
 export { casesDuNiveau } from '../engine/casesDeCarriere';
-export { talentMaxReached } from '../engine/acquisitionTalents';
 export { spellCost, talentOuvre } from '../engine/grimoire';
 export { spellSupportOf } from '../engine/spellspec';
 export { castingKindOf } from '../engine/combatFeatures/dispatch';
 export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
-export { evaluateTest } from '../engine/tests';
+export { probabiliteDeReussite } from '../engine/tests';
+export { previsualiserLeTest } from './combatEffects';
 export { TIME_COST } from '../engine/timeCost';
 export { encumbrancePenalties } from '../engine/encumbrance';
 export { qualityWearMods, wornArmourPenalty } from '../engine/wearPenalty';
@@ -80,7 +71,7 @@ export { corruptionThreshold } from '../engine/corruption';
 export { cappedHealAmount, HEAL_SKILL, type HealMode } from '../engine/healing';
 export { surgeryTraumas } from '../engine/trauma';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
-export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+export { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export { parseTable } from '../data/schemas/source/decoupe';
 export { arena } from './mapSpec';
@@ -94,14 +85,13 @@ export {
   characteristics,
   conditionLabel,
   diseaseLabel,
-  displayLabelForSex,
   findCreatureById,
   findQualityById,
   findSpeciesById,
   findTalentById,
   findTrappingById,
+  idDObjet,
   names,
-  sexeDuPorteur,
   skills,
   spells,
   symptomLabel,
@@ -109,7 +99,6 @@ export {
   trappingsEnVente,
   trappingsInstanciables,
   weaponGroups,
-  type CareerLevelData,
   type PorteurDeSexe,
   findCareerById,
   findSpellById,
@@ -130,16 +119,19 @@ export {
   ammoFamily,
   chargeLArme,
   equipConflicts,
+  gabaritDObjet,
   isOffHandEligible,
   isShieldTrapping,
   isWearable,
   itemsEncumbrance,
   maxEncumbrance,
   objetsDeLInventaire,
+  preparerLesObjetsDuCatalogue,
+  profilDArmeDuGabarit,
   reachRankOf,
   totalEncumbrance,
-  weaponFromItem,
   wornArmourPoints,
+  type GabaritDObjet,
 } from '../engine/items';
 export {
   carriereActuelle,
@@ -150,7 +142,7 @@ export {
   type ParcoursDeCarriere,
 } from '../engine/pnjDeCarriere';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
-export { availableChars, candidatsDuSlot, designationsFor, parseRefKey, prisParLesAutres, refKey, skillSlots, slotCovers } from '../engine/careerSlots';
+export { candidatsDuSlot, parseRefKey, prisParLesAutres, refKey, skillSlots, slotCovers } from '../engine/careerSlots';
 export {
   dotationsDuPnj,
   emplacementsDeDotation,
@@ -216,7 +208,7 @@ export { SLOTS } from '../lib/palette';
 export { mouvementDuTour } from './mount';
 export { distanceDeCombat, footprintN } from './monde/footprint';
 export { bonusDe, effectiveArmourAt, effectiveMaxWounds, forceDuPorteur } from '../engine/characteristics';
-export { competenceEnCarriere, reservesPropres } from '../engine/talentEffects';
+export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
 export { fenetreDuJeu, CLES_DE_FENETRE, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from './dialogue';
@@ -470,7 +462,9 @@ export { effetDuGeste, reglagesDesElements, type Reglage, type ValeurDuReglage }
 export { declarationDuReglageNomme, REGLAGE_DE_L_AXE, VERBE_DE_REGLAGE } from './reglagesDuJet';
 export { VERBE_DE_CHOIX, declarationDuChoixNomme, type AxeDuChoix, type FenetreAChoix } from './choixDesFenetres';
 export { reglagesDesChoix, type CoutDeLaValeur } from './choixDeFenetre';
-export { avecSigne } from '../engine/types';
+export { avecSigne, CHAR_LABELS } from '../engine/types';
+export { formatDice } from '../engine/dice';
+export { charAbr } from '../data';
 export { maniementDeLaForme } from './animation';
 export type { VerrouDesMots } from './fabriquesDuNoyau';
 export {
@@ -493,18 +487,27 @@ export {
   refusDUnNouveauHeros,
   type IntentionDEngagement,
 } from './creation/engagement';
-export { gesteDAchatDuSort, partieEnCours, refusDeLancer, refusDeRenvoyer } from './partyFlow';
+export {
+  gesteDAchatDuSort,
+  partieEnCours,
+  refusDeLancer,
+  refusDeRenvoyer,
+  simulerAchatsDeProgression,
+  type GesteDAchatDeProgression,
+} from './partyFlow';
 export { buildHero, carrieresOffertes, especesOffertes, type CreatorDraft } from './creation/brouillon';
 export {
   apresLeGeste,
   brouillonDeLaPartie,
   pagesDeCreation,
+  PARTS_DU_GAIN,
   refusDeLaPage,
   rubriquesDeLaPage,
   type GesteDuBrouillon,
   type PageDeCreation,
   type RubriqueDeCreation,
 } from './creation/vueDeLaCreation';
+export type { Gain } from './creation/procedure';
 export { lireLesRetraits, cumulerLesRetraits, nommerLesRetraits, type RetraitsDElagage } from './persistance/elagage';
 export { poserLesReglesMaisonPersistees, reglesMaisonMutables, surchargerUneRegleMaison, retablirUneRegleMaison } from './reglesMaison';
 export {
@@ -532,7 +535,6 @@ export {
   type SavedProject,
 } from './persistance/bibliotheque';
 export { ProjetRefuse, lieuDuGroupe, nomDuPoi, placeServices, type ProjectDoc } from './worldMap';
-export { rollLine } from './ligneDeJet';
 export { refusDeConsommer } from './consumableFlow';
 export { estOperation } from './acteDeSoin';
 export type { DoctrineId } from './monde/ai';

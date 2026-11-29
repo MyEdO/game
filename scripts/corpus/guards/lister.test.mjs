@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { copyFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parUnitesDeCode } from '../../guards/lib/lister.mjs'
 import { clotureDImports, estModule } from '../../guards/lib/importGraph.mjs'
@@ -11,9 +11,10 @@ import { cleDeContenu, lignesDuContenu } from '../../guards/lib/stock.mjs'
 import { lancerLint } from '../../guards/lib/lintStage.mjs'
 import configurationLint, { REGLES_ORDRE_TOTAL } from '../../../oxlint.config.mjs'
 import { armeParUnMur, blocsDuMur, couvre, exempte, fichiersLus, fichiersSousUnMur, racinesDuRegistre } from '../../test/lib/bancLister.mjs'
-import { depotDe, listerImage, SUIVI } from '../../guards/lib/gitPorte.mjs'
+import { depotReel } from '../../guards/lib/depotGabarit.mjs'
+import { depotDe, entreesDe, fichiersSuivisIgnoresDe, INDEX, listerImage, SUIVI } from '../../guards/lib/gitPorte.mjs'
 import { porteDeTousLesProjets } from '../../guards/lib/porteDesProjets.mjs'
-import { EXTENSIONS_DE_SCRIPT } from '../../guards/lib/dialecte.mjs'
+import { gitDe, resultatDeGit } from '../../test/gitDeBanc.mjs'
 
 const RACINE_DEPOT = fileURLToPath(new URL('../../../', import.meta.url)).replace(/[\\/]$/, '')
 
@@ -66,25 +67,77 @@ const EXEMPTIONS_DU_MUR = [
   "scripts/docs/lib/enregistreur-lectures.test.mjs :: const globSurPipe = (pipe) => fs.globSync('*', { cwd: pipe })",
 ]
 
-const estScript = (rel) => EXTENSIONS_DE_SCRIPT.some((ext) => rel.endsWith(ext))
-
 /** Les fichiers de script qu'arme au moins une règle du mur de l'ordre total. */
-const fichiersSousLeMur = () => fichiersSousUnMur(RACINE_DEPOT).filter((rel) => estScript(rel) && blocsDuMur().some((c) => couvre(c, rel) && !exempte(c, rel)))
+const fichiersSousLeMur = () => fichiersSousUnMur(RACINE_DEPOT).filter((rel) => estModule(rel) && blocsDuMur().some((c) => couvre(c, rel) && !exempte(c, rel)))
 
 /** Ce que la mesure copie : les fichiers armés et tout fichier d'ignore suivi (`.gitignore`, `.eslintignore`…). */
 const estFichierDIgnore = (rel) => /(^|\/)\.[\w-]*ignore$/.test(rel)
 const entreeDeLaGate = (armes, suivis) => [...armes, ...suivis.filter(estFichierDIgnore)]
 
+const EXTENSIONS_DE_CODE_HORS_MODULES = new Set([
+  '.astro', '.cs', '.css', '.gd', '.gdshader', '.gdshaderinc', '.html', '.ps1', '.py', '.sh', '.svelte', '.vue',
+])
+
+function refuserLesScriptsSuivisIgnores(depot) {
+  const suivis = fichiersSuivisIgnoresDe(depot)
+  const sansExtension = suivis.filter((rel) => !extname(rel))
+  const entrees = sansExtension.length ? entreesDe(depot, INDEX, sansExtension) : new Map()
+  const ignores = suivis.filter((rel) => {
+    const chemin = rel.toLowerCase()
+    return estModule(chemin) || EXTENSIONS_DE_CODE_HORS_MODULES.has(extname(chemin)) || entrees.get(rel)?.mode === '100755'
+  })
+  assert.deepEqual(ignores, [], `Fichiers de code suivis couverts par un ignore Git :\n${ignores.join('\n')}`)
+}
+
+test('IGNORES GIT — aucun fichier de code suivi n’est couvert par un ignore Git', () => {
+  refuserLesScriptsSuivisIgnores(depotDe(RACINE_DEPOT, { porte: porteDeTousLesProjets }))
+
+  const dossier = mkdtempSync(join(tmpdir(), 'lint-ignores-git-'))
+  try {
+    assert.equal(resultatDeGit(['rev-parse', '--is-inside-work-tree'], { cwd: dossier }).status, 128, 'le banc doit être hors dépôt avant git init')
+    const git = gitDe(dossier)
+    git('init', '--template=')
+    mkdirSync(join(dossier, '.git', 'info'))
+    const donnee = 'donnee'
+    const importActif = 'humanoide.glb.import'
+    const noyauGodot = 'hotes/godot/projet/scripts/noyau.generated.gd'
+    const sousIgnore = 'ignore de racine.TS'
+    const sousExclusionLocale = 'ignore-local.mjs'
+    const crochet = 'pre-commit'
+    const ignoresDeRacine = [donnee, importActif, `/${noyauGodot}`, sousIgnore, 'non-suivi.ts', crochet]
+    writeFileSync(join(dossier, '.gitignore'), `${ignoresDeRacine.join('\n')}\n`)
+    writeFileSync(join(dossier, '.git', 'info', 'exclude'), `${sousExclusionLocale}\n`)
+    mkdirSync(dirname(join(dossier, noyauGodot)), { recursive: true })
+    for (const rel of [donnee, importActif, noyauGodot, 'temoin.mjs', 'non-suivi.ts', sousIgnore, sousExclusionLocale, crochet]) {
+      writeFileSync(join(dossier, rel), '')
+    }
+    git('add', '--', '.gitignore', 'temoin.mjs')
+    git('add', '-f', '--', donnee, importActif)
+    const depot = depotReel(dossier)
+    assert.deepEqual(fichiersSuivisIgnoresDe(depot), [donnee, importActif])
+    refuserLesScriptsSuivisIgnores(depot)
+
+    const refuses = [noyauGodot, sousIgnore, sousExclusionLocale, crochet]
+    git('add', '-f', '--', ...refuses)
+    git('update-index', '--chmod=+x', '--', crochet)
+    assert.throws(() => refuserLesScriptsSuivisIgnores(depot), (erreur) => {
+      assert.deepEqual(erreur.actual, refuses)
+      assert.deepEqual(erreur.message.split('\n').slice(1, refuses.length + 1), refuses)
+      return true
+    })
+  } finally { rmSync(dossier, { recursive: true, force: true }) }
+})
+
 test('IGNORES — la gate lint lit tout fichier de script suivi qu’arme un mur, et aucun autre dialecte', () => {
   const suivis = listerImage(depotDe(RACINE_DEPOT, { porte: porteDeTousLesProjets }), SUIVI)
   const armes = suivis.filter(armeParUnMur)
-  const scripts = armes.filter(estScript)
+  const scripts = armes.filter(estModule)
   for (const temoin of ['scripts/docs/build-all.mjs', 'src/noyau/rollSeam.ts', 'server/src/rand.ts']) {
     assert.ok(scripts.includes(temoin), `les fichiers suivis armés ne comptent plus \`${temoin}\``)
   }
   const lus = fichiersLus(RACINE_DEPOT, entreeDeLaGate(armes, suivis))
   assert.deepEqual(scripts.filter((rel) => !lus.has(rel)), [], 'fichier suivi armé SAUTÉ par la gate (`.gitignore`, `.eslintignore`, ignore de la config, ou ignore implicite d’oxlint)')
-  assert.deepEqual([...lus].filter((rel) => !estScript(rel)), [], 'fichier armé lu par la gate dans un dialecte hors `EXTENSIONS_DE_SCRIPT`, que les gardes ne lisent pas')
+  assert.deepEqual([...lus].filter((rel) => !estModule(rel)), [], 'fichier armé lu par la gate dans un dialecte hors `EXTENSIONS_DE_SCRIPT`, que les gardes ne lisent pas')
 
   const L = 'export const a = setTimeout\n'
   const banc = new Map([

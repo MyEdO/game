@@ -8,6 +8,7 @@
  */
 import {
   armesChoisissables,
+  dataLabel,
   fabricationAtouts,
   findCareerById,
   findClassById,
@@ -31,6 +32,7 @@ import { atoutsMinimaux } from './qualities/craftEconomy';
 import { groupsFor } from './groups';
 import { possessionASaTaille } from './size';
 import type { Combatant } from './types';
+import type { PlayerText } from '../i18n/playerText';
 
 /** Choix de dotation : index de branche d'un `{pick, of}`, id d'objet d'un `{wildcard}`, clé de combinaison d'Atouts
  *  d'un `{id, qualityChoice}` ou d'un `{wildcard, qualityChoice}` (`valeursDeLEmplacement`). */
@@ -216,11 +218,17 @@ export function valeursDeLEmplacement(e: EmplacementDeDotation, porteur: Porteur
   return armesChoisissables().filter((a) => (groupe === undefined || a.groupe === groupe) && offerteAuPorteur(a, porteur)).map((a) => a.id);
 }
 
+/** Le nom de la valeur `v` de l'emplacement à branches ou joker `e` (`valeursDeLEmplacement`) : sa branche ou son arme. */
+export function nomDeLaValeur(e: EmplacementABranches | EmplacementJoker, v: number | string): PlayerText {
+  return e.sorte === 'branches' ? trappingRefLabel(e.ref.of[Number(v)]) : dataLabel(findTrappingById(String(v))!.label);
+}
+
+/** Les Atouts de la valeur `v` de l'emplacement `atout` `e` (`valeursDeLEmplacement`), dans l'ordre de leur combinaison. */
+export const atoutsDeLaValeur = (e: EmplacementAtout, v: number | string): readonly string[] => combinaisonsDAtouts(e).find((c) => c.cle === v)!.ids;
+
 /** Le libellé de la valeur `v` de l'emplacement `e` (`valeursDeLEmplacement`) : sa branche, son arme ou ses Atouts. */
 export function libelleDeLaValeur(e: EmplacementDeDotation, v: number | string): string {
-  if (e.sorte === 'branches') return trappingRefLabel(e.ref.of[Number(v)]);
-  if (e.sorte === 'joker') return findTrappingById(String(v))!.label;
-  return combinaisonsDAtouts(e).find((c) => c.cle === v)!.ids.map((id) => findQualityById(id)!.label).join(', ');
+  return e.sorte === 'atout' ? atoutsDeLaValeur(e, v).map((id) => findQualityById(id)!.label).join(', ') : nomDeLaValeur(e, v);
 }
 
 /** La liste `dotations` aux emplacements résolus par `choices`. Un emplacement non tranché (`{pick, of}`

@@ -6,13 +6,15 @@
 export type { Applique, Combatant, CharKey, DoctrineId, ItemInstance, RNG, Sexe } from '../../../../src/noyau';
 export {
   memeSpecialisation,
-  refCouvre,
   parseTable,
   gesteDeDetermination,
   makeRNG,
   isConditionLocked,
   isOutOfAction,
   refusDeDetermination,
+  etatInitialDuJeu,
+  previsualiserLeTest,
+  probabiliteDeReussite,
 } from '../../../../src/noyau';
 export { purgerEtats } from '../../../../src/engine/conditions';
 export { deElide } from '../../../../src/i18n';

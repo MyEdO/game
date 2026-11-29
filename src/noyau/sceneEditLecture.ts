@@ -79,7 +79,9 @@ import { collectionDe, entreesDeLaPortee, porteesOuvertes } from '../data/schema
 import { libelleDeLElement } from '../data/schemas/grammaire/cle-d-espace';
 import { LIBELLE_AU_LABEL } from '../data/schemas/grammaire/sourcesDeSpecs';
 import { lecteurDesPoints, noeudsAuChemin, ouverts, pasDeDonnee } from '../data/schemas/grammaire/descente';
-import { declarationDeFeuilleDId, estRefEmboitee, idsDe, porteeDuJugementLocal } from '../data/schemas/grammaire/ref';
+import { declarationDeFeuilleDId, estRefEmboitee, porteeDuJugementLocal } from '../data/schemas/grammaire/ref';
+import { idsDe } from '../data/schemas/catalogue/ids';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeEmbarquee as trappingEntree } from '../data/schemas/defs/trappings';
 import { traitInstanceSchema } from '../data/schemas/grammaire/reference';
 import { champsDeclares, choixDuNoeud, formeAuPoint, recordDuNoeud, type ChoixDuContexte, type FieldDesc } from './codex/editFields';
@@ -198,9 +200,9 @@ export type WallPaint = 'wall' | 'door' | 'diagBack' | 'diagFwd';
 /** Les faces d'où se découvre une porte secrète, `[valeur, libellé]` (`faceDAreteSchema`, EDO 07 l.263). */
 export const FACES_D_ARETE = optionsDuNoeud(faceDAreteSchema) as [FaceDArete, string][];
 
-/** Les apparences à parapet que le pinceau de crénelage peut poser. */
-export function apparencesCrenelables() {
-  const admises = idsDe('apparenceCrenelee');
+/** Les apparences à parapet que le pinceau de crénelage peut poser sous `cat`. */
+export function apparencesCrenelables(cat: Catalogue = catalogueDuProcessus()) {
+  const admises = idsDe('apparenceCrenelee', cat);
   return structureAppearances.filter((apparence) => admises.has(apparence.id));
 }
 
@@ -485,7 +487,7 @@ export const lumiereAllumee = (ent: SceneEntity): NonNullable<SceneEntity['light
  *  cardinaux seuls pour un décor volumique (`capDecorAdmis`) ou un navire à ponts (`estUnNavireAPonts`). */
 export function capsOfferts(ent: SceneEntity, cat: Catalogue): Dir8[] {
   if (ent.kind === 'personnage' && estUnNavireAPonts(ent.vehicule?.id, cat)) return DIR8_ORDER.filter(estCardinal);
-  return DIR8_ORDER.filter((cap) => capDecorAdmis(refEstVolumique(ent.decor?.id), cap));
+  return DIR8_ORDER.filter((cap) => capDecorAdmis(refEstVolumique(ent.decor?.id, cat), cap));
 }
 
 /** Les caps de l'entité `ent` de `scene` à l'inspecteur (`capsOfferts`), chacun avec le refus, sous `cat`, de ses ponts
@@ -1372,6 +1374,7 @@ export function choixDuChamp<S extends SorteDePorteur>(sorte: S, donnee: DonneeD
 }
 
 /** Le formulaire du porteur de sorte `sorte`, de donnée `donnee`, dans le cadre `cadre` (`champsDuFormulaire`) : sur
- *  sa forme (`formeDuPorteur`), aux choix de son contexte (`choixDuChamp`) et sur le `Source/` du cadre. */
+ *  sa forme (`formeDuPorteur`), aux choix de son contexte (`choixDuChamp`), sur le `Source/` et sous le catalogue du
+ *  cadre. */
 export const formulaireDe = <S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPorteur[S], cadre: CadreDuPorteur): FieldDesc[] =>
-  champsDuFormulaire(formeDuPorteur(sorte, donnee, cadre), donnee, (chemin) => choixDuChamp(sorte, donnee, chemin, cadre), cadre.source);
+  champsDuFormulaire(formeDuPorteur(sorte, donnee, cadre), donnee, (chemin) => choixDuChamp(sorte, donnee, chemin, cadre), cadre.source, cadre.catalogue);

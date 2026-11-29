@@ -77,7 +77,9 @@ import {
   porteurDeTestFixe,
   testFixeSchema,
 } from '../../data/schemas/grammaire/mecanique';
-import { entreeOuverte, idDe, idsDe, idsDeLaSousListe, refOuSpec, specDe, TYPES, type TypeEntite } from '../../data/schemas/grammaire/ref';
+import { idDe, refOuSpec, specDe, TYPES, type TypeEntite } from '../../data/schemas/grammaire/ref';
+import { idsDe, idsDeLaSousListe } from '../../data/schemas/catalogue/ids';
+import { entreeOuverte } from '../../data/schemas/catalogue/marqueurs';
 import { CIBLE_D_APPARTENANCE } from '../../data/schemas/grammaire/sousListes';
 import { VOCABULAIRES } from '../../data/schemas/grammaire/vocabulaires';
 import { CONDITION_TOUJOURS, recast, statblockDeLaCreature } from '../../data/valeursNeuves';
@@ -90,6 +92,9 @@ import { trappingRefSchema } from '../../data/schemas/grammaire/reference';
 import { dialogueNodeSchema, dialogueSchema, encounterDefSchema, victoryConditionSchema } from '../../data/schemas/defs-scenes/scene';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+
+/** Le catalogue sous lequel le formulaire juge chaque parse. */
+const CAT = catalogueDuProcessus();
 
 /** Un narratif vide : aucun preset de PNJ, aucune entrée à référencer. */
 const NARRATIF_VIDE = emptyNarratif();
@@ -137,7 +142,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
     const champs = formulaireDe('zone', z, CADRE_VIDE);
     expect(champs.map((c) => c.key)).toEqual(['crossTest', 'onCross', 'perRound', 'rendu', 'barrier']);
     const groupes = champ(champs, z, 'barrier', 'blockGroups');
-    expect(choixDuNoeud(elementDuNoeud(groupes.noeud))?.map((o) => o.valeur)).toEqual(idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE));
+    expect(choixDuNoeud(elementDuNoeud(groupes.noeud))?.map((o) => o.valeur)).toEqual(idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus()));
   });
 
   it('décrit le Test présent : la référence de Compétence au catalogue, la caractéristique et la difficulté au choix, les nombres bornés, sa garde en Condition, ses listes, son enjeu authoré (#4056)', () => {
@@ -162,9 +167,9 @@ describe('la description du formulaire d’une zone d’effet', () => {
 
   it('une référence se choisit dans la sous-liste que sa feuille déclare', () => {
     const schema = z.strictObject({ groupe: idDe('groupe', CIBLE_D_APPARTENANCE) });
-    const hors = [...idsDe('groupe')].find((id) => !idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE).includes(id))!;
-    expect(valeurNeuveDe(schema)).toEqual({ groupe: idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE)[0] });
-    expect(avecLaValeur(schema, { groupe: 'x' }, ['groupe'], hors), 'hors de la sous-liste, refusée par le message de sa feuille').toEqual({ ok: false, refus: { regle: schema.shape.groupe.safeParse(hors).error?.issues[0].message } });
+    const hors = [...idsDe('groupe', catalogueDuProcessus())].find((id) => !idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus()).includes(id))!;
+    expect(valeurNeuveDe(schema)).toEqual({ groupe: idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus())[0] });
+    expect(avecLaValeur(schema, { groupe: 'x' }, ['groupe'], hors, () => undefined, CAT), 'hors de la sous-liste, refusée par le message de sa feuille').toEqual({ ok: false, refus: { regle: schema.shape.groupe.safeParse(hors).error?.issues[0].message } });
   });
 
   it('une spécialisation nue d’une entrée fermée se choisit au catalogue de son entrée, celle d’une entrée ouverte se saisit (LDB 10 l.1014-1020)', () => {
@@ -172,7 +177,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
     expect(choix('talent', 'resistance').length, 'la Menace a un catalogue').toBeGreaterThan(0);
     expect(choixDuNoeud(menaceSchema.optional()), 'la Menace, `specFermeeDe`').toEqual(choix('talent', 'resistance'));
     expect(choixDuNoeud(specDe('skill', 'voile')), 'la Spécialisation de Voile, `specDe`').toEqual(choix('skill', 'voile'));
-    expect([entreeOuverte('skill', 'metier'), choixDuNoeud(specDe('skill', 'metier'))], 'Métier, entrée ouverte').toEqual([true, undefined]);
+    expect([entreeOuverte('skill', 'metier', catalogueDuProcessus()), choixDuNoeud(specDe('skill', 'metier'))], 'Métier, entrée ouverte').toEqual([true, undefined]);
   });
 
   it('les 135 opérations se choisissent au schéma, chacune nommée et décrite champ par champ', () => {
@@ -215,7 +220,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
 
 describe('la référence au catalogue d’un type', () => {
   it('s’offre en choix pour tout type : les ids qu’admet sa validation, chacun au libellé de son entrée', () => {
-    for (const type of Object.keys(TYPES) as TypeEntite[]) expect(choixDuNoeud(idDe(type))?.map((o) => o.valeur).sort(), type).toEqual([...idsDe(type)].sort());
+    for (const type of Object.keys(TYPES) as TypeEntite[]) expect(choixDuNoeud(idDe(type))?.map((o) => o.valeur).sort(), type).toEqual([...idsDe(type, catalogueDuProcessus())].sort());
     expect(choixDuNoeud(idDe('seaHazard'))).toEqual(seaPerils.hazards.map((h) => ({ valeur: h.id, libelle: h.label })));
   });
 });
@@ -279,49 +284,49 @@ describe('l’écriture bornée par le formulaire', () => {
   const schema = z.strictObject({ a: z.strictObject({ id: z.string(), n: z.number().optional(), b: z.strictObject({ m: z.number().optional() }).optional() }).optional() });
 
   it('une clé `id` hors de toute liste-clé est une désignation, qui s’écrit ; la clé d’une liste-clé est une identité, qui se change par son geste dédié, sauf la référence', () => {
-    expect(avecLaValeur(schema, { a: { id: 'x' } }, ['a', 'id'], 'y')).toEqual({ ok: true, valeur: { a: { id: 'y' } } });
-    expect(avecLaValeur(schema, { a: { id: 'x' } }, ['a', 'n'], 2)).toEqual({ ok: true, valeur: { a: { id: 'x', n: 2 } } });
+    expect(avecLaValeur(schema, { a: { id: 'x' } }, ['a', 'id'], 'y', () => undefined, CAT)).toEqual({ ok: true, valeur: { a: { id: 'y' } } });
+    expect(avecLaValeur(schema, { a: { id: 'x' } }, ['a', 'n'], 2, () => undefined, CAT)).toEqual({ ok: true, valeur: { a: { id: 'x', n: 2 } } });
     const identifiee = z.strictObject({ l: listeCle(z.strictObject({ nom: z.string(), n: z.number().optional() }), 'nom').optional() });
-    expect([avecLaValeur(identifiee, { l: [{ nom: 'x' }] }, ['l', 0, 'nom'], 'y'), avecLaValeur(identifiee, { l: [{ nom: 'x' }] }, ['l', 0, 'n'], 2)])
+    expect([avecLaValeur(identifiee, { l: [{ nom: 'x' }] }, ['l', 0, 'nom'], 'y', () => undefined, CAT), avecLaValeur(identifiee, { l: [{ nom: 'x' }] }, ['l', 0, 'n'], 2, () => undefined, CAT)])
       .toEqual([{ ok: false, refus: 'nonOffert' }, { ok: true, valeur: { l: [{ nom: 'x', n: 2 }] } }]);
     const [premiere, seconde] = choixDeLaFeuilleDId({ type: 'skill' });
     const designee = z.strictObject({ l: listeCle(z.strictObject({ skill: idDe('skill') }), 'skill').optional() });
-    expect(avecLaValeur(designee, { l: [{ skill: premiere.id }] }, ['l', 0, 'skill'], seconde.id), 'la clé qui est une référence se choisit').toEqual({ ok: true, valeur: { l: [{ skill: seconde.id }] } });
+    expect(avecLaValeur(designee, { l: [{ skill: premiere.id }] }, ['l', 0, 'skill'], seconde.id, () => undefined, CAT), 'la clé qui est une référence se choisit').toEqual({ ok: true, valeur: { l: [{ skill: seconde.id }] } });
   });
 
   it('un conteneur vidé par le retrait de son dernier champ part avec lui, de proche en proche, tant que son absence est admise', () => {
-    expect(avecLaValeur(schema, { a: { id: 'x', b: { m: 1 } } }, ['a', 'b', 'm'], undefined), '`a` garde son `id` requis').toEqual({ ok: true, valeur: { a: { id: 'x' } } });
+    expect(avecLaValeur(schema, { a: { id: 'x', b: { m: 1 } } }, ['a', 'b', 'm'], undefined, () => undefined, CAT), '`a` garde son `id` requis').toEqual({ ok: true, valeur: { a: { id: 'x' } } });
     const sansId = z.strictObject({ a: z.strictObject({ b: z.strictObject({ m: z.number().optional() }).optional() }).optional() });
-    expect(avecLaValeur(sansId, { a: { b: { m: 1 } } }, ['a', 'b', 'm'], undefined)).toEqual({ ok: true, valeur: {} });
-    expect(avecLaValeur(sansId, { a: { b: { m: 1 } } }, ['a', 'b'], {}), 'poser sa valeur neuve ne retire rien').toEqual({ ok: true, valeur: { a: { b: {} } } });
+    expect(avecLaValeur(sansId, { a: { b: { m: 1 } } }, ['a', 'b', 'm'], undefined, () => undefined, CAT)).toEqual({ ok: true, valeur: {} });
+    expect(avecLaValeur(sansId, { a: { b: { m: 1 } } }, ['a', 'b'], {}, () => undefined, CAT), 'poser sa valeur neuve ne retire rien').toEqual({ ok: true, valeur: { a: { b: {} } } });
   });
 
   it('refuse un pas sous un objet absent, une clé non déclarée, un rang hors d’une liste, le retrait d’un champ requis, chacun avec sa raison', () => {
-    expect(avecLaValeur(schema, {}, ['a', 'n'], 1)).toEqual({ ok: false, refus: 'nonOffert' });
-    expect(avecLaValeur(schema, { a: { id: 'x' } }, ['a', 'z'], 1)).toEqual({ ok: false, refus: 'nonOffert' });
-    expect(avecLaValeur(schema, { a: { id: 'x' } }, ['a', 0], 1)).toEqual({ ok: false, refus: 'nonOffert' });
-    expect(avecLaValeur(schema, { a: { id: 'x' } }, [], 1)).toEqual({ ok: false, refus: 'nonOffert' });
-    expect(avecLaValeur(z.strictObject({ r: z.number() }), { r: 1 }, ['r'], undefined), 'un champ requis ne se retire pas').toEqual({ ok: false, refus: 'horsSorte' });
-    expect(avecLaValeur(z.strictObject({ r: z.number() }), { r: 1 }, ['r'], null), 'un JSON illisible arrive `null`').toEqual({ ok: false, refus: 'illisible' });
+    expect(avecLaValeur(schema, {}, ['a', 'n'], 1, () => undefined, CAT)).toEqual({ ok: false, refus: 'nonOffert' });
+    expect(avecLaValeur(schema, { a: { id: 'x' } }, ['a', 'z'], 1, () => undefined, CAT)).toEqual({ ok: false, refus: 'nonOffert' });
+    expect(avecLaValeur(schema, { a: { id: 'x' } }, ['a', 0], 1, () => undefined, CAT)).toEqual({ ok: false, refus: 'nonOffert' });
+    expect(avecLaValeur(schema, { a: { id: 'x' } }, [], 1, () => undefined, CAT)).toEqual({ ok: false, refus: 'nonOffert' });
+    expect(avecLaValeur(z.strictObject({ r: z.number() }), { r: 1 }, ['r'], undefined, () => undefined, CAT), 'un champ requis ne se retire pas').toEqual({ ok: false, refus: 'horsSorte' });
+    expect(avecLaValeur(z.strictObject({ r: z.number() }), { r: 1 }, ['r'], null, () => undefined, CAT), 'un JSON illisible arrive `null`').toEqual({ ok: false, refus: 'illisible' });
   });
 
   it('un rang de liste s’écrit au chemin, entier, dans la liste présente ; un élément s’ajoute au rang qui suit le dernier, se retire et monte à son rang ; la liste s’écrit entière si elle se parse', () => {
     const liste = z.strictObject({ l: z.array(z.strictObject({ n: z.number(), t: z.string().optional() })).optional() });
     const l = [{ n: 1 }, { n: 2 }];
-    expect(avecLaValeur(liste, { l }, ['l', 1, 'n'], 5)).toEqual({ ok: true, valeur: { l: [{ n: 1 }, { n: 5 }] } });
-    for (const rang of [2, -1, 0.5, '1']) expect(avecLaValeur(liste, { l }, ['l', rang, 'n'], 5), String(rang)).toEqual({ ok: false, refus: 'nonOffert' });
-    expect(avecLaValeur(liste, { l }, ['l', 2], { n: 0 }), 'la valeur neuve au rang qui suit le dernier').toEqual({ ok: true, valeur: { l: [...l, { n: 0 }] } });
-    expect(avecLaValeur(liste, {}, ['l', 0], { n: 0 }), 'au rang 0 d’une liste absente').toEqual({ ok: true, valeur: { l: [{ n: 0 }] } });
-    expect(avecLaValeur(liste, { l }, ['l', 0], undefined), 'le premier retiré').toEqual({ ok: true, valeur: { l: [{ n: 2 }] } });
-    expect(avecLaValeur(liste, { l }, ['l', 2], undefined), 'aucun élément au rang').toEqual({ ok: false, refus: 'horsSorte' });
+    expect(avecLaValeur(liste, { l }, ['l', 1, 'n'], 5, () => undefined, CAT)).toEqual({ ok: true, valeur: { l: [{ n: 1 }, { n: 5 }] } });
+    for (const rang of [2, -1, 0.5, '1']) expect(avecLaValeur(liste, { l }, ['l', rang, 'n'], 5, () => undefined, CAT), String(rang)).toEqual({ ok: false, refus: 'nonOffert' });
+    expect(avecLaValeur(liste, { l }, ['l', 2], { n: 0 }, () => undefined, CAT), 'la valeur neuve au rang qui suit le dernier').toEqual({ ok: true, valeur: { l: [...l, { n: 0 }] } });
+    expect(avecLaValeur(liste, {}, ['l', 0], { n: 0 }, () => undefined, CAT), 'au rang 0 d’une liste absente').toEqual({ ok: true, valeur: { l: [{ n: 0 }] } });
+    expect(avecLaValeur(liste, { l }, ['l', 0], undefined, () => undefined, CAT), 'le premier retiré').toEqual({ ok: true, valeur: { l: [{ n: 2 }] } });
+    expect(avecLaValeur(liste, { l }, ['l', 2], undefined, () => undefined, CAT), 'aucun élément au rang').toEqual({ ok: false, refus: 'horsSorte' });
     const forme = { noeud: liste, champs: [['l']], retraits: [] };
-    expect(monteeAuFormulaire(forme, { l }, ['l', 1], () => undefined, SANS_SOURCE)).toEqual({ ok: true, valeur: { l: [{ n: 2 }, { n: 1 }] } });
-    for (const rang of [0, 2, '1']) expect(monteeAuFormulaire(forme, { l }, ['l', rang], () => undefined, SANS_SOURCE), `le rang ${String(rang)} ne monte pas`).toEqual({ ok: false, refus: 'nonOffert' });
-    expect(monteeAuFormulaire({ ...forme, champs: [['l', 0, 'n']] }, { l }, ['l', 1], () => undefined, SANS_SOURCE), 'une liste que le formulaire n’écrit pas entière').toEqual({ ok: false, refus: 'nonOffert' });
-    expect(avecLaValeur(liste, { l }, ['l'], [{ n: 2 }, { n: 1 }])).toEqual({ ok: true, valeur: { l: [{ n: 2 }, { n: 1 }] } });
-    expect(avecLaValeur(liste, { l }, ['l'], [{ n: 1 }, { n: 'deux' }]), 'refusée par le message de son parse').toEqual({ ok: false, refus: { regle: 'Entrée invalide : nombre attendu, chaîne de caractères reçu' } });
-    expect(avecLaValeur(liste, { l: [{ n: 1 }] }, ['l'], []), 'vidée, la liste dont l’absence est admise part').toEqual({ ok: true, valeur: {} });
-    expect(avecLaValeur(z.strictObject({ l: z.array(z.number()) }), { l: [1] }, ['l'], []), 'requise, elle reste vide').toEqual({ ok: true, valeur: { l: [] } });
+    expect(monteeAuFormulaire(forme, { l }, ['l', 1], () => undefined, SANS_SOURCE, CAT)).toEqual({ ok: true, valeur: { l: [{ n: 2 }, { n: 1 }] } });
+    for (const rang of [0, 2, '1']) expect(monteeAuFormulaire(forme, { l }, ['l', rang], () => undefined, SANS_SOURCE, CAT), `le rang ${String(rang)} ne monte pas`).toEqual({ ok: false, refus: 'nonOffert' });
+    expect(monteeAuFormulaire({ ...forme, champs: [['l', 0, 'n']] }, { l }, ['l', 1], () => undefined, SANS_SOURCE, CAT), 'une liste que le formulaire n’écrit pas entière').toEqual({ ok: false, refus: 'nonOffert' });
+    expect(avecLaValeur(liste, { l }, ['l'], [{ n: 2 }, { n: 1 }], () => undefined, CAT)).toEqual({ ok: true, valeur: { l: [{ n: 2 }, { n: 1 }] } });
+    expect(avecLaValeur(liste, { l }, ['l'], [{ n: 1 }, { n: 'deux' }], () => undefined, CAT), 'refusée par le message de son parse').toEqual({ ok: false, refus: { regle: 'Entrée invalide : nombre attendu, chaîne de caractères reçu' } });
+    expect(avecLaValeur(liste, { l: [{ n: 1 }] }, ['l'], [], () => undefined, CAT), 'vidée, la liste dont l’absence est admise part').toEqual({ ok: true, valeur: {} });
+    expect(avecLaValeur(z.strictObject({ l: z.array(z.number()) }), { l: [1] }, ['l'], [], () => undefined, CAT), 'requise, elle reste vide').toEqual({ ok: true, valeur: { l: [] } });
   });
 
   it('un retrait refuse la faute qu’il fait naître au parse de l’objet, dite ; un retrait sans faute neuve et un ajout incomplet s’écrivent (#3606, décision 3)', () => {
@@ -331,12 +336,12 @@ describe('l’écriture bornée par le formulaire', () => {
     expect(deja, 'la référence morte du nœud `c` est une faute préexistante').toEqual([['nodes', 2, 'choices', 0, 'next']]);
     const [sansA, sansB, sansC] = dialogue.nodes.map((_, rang) => dialogue.nodes.filter((_, i) => i !== rang));
     const fauteAu = (nodes: unknown[], chemin: Segment[]) => dialogueSchema.safeParse({ ...dialogue, nodes }).error!.issues.find((i) => jsonCanonique(i.path.slice(0, chemin.length)) === jsonCanonique(chemin))!.message;
-    expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', 0], undefined), 'le nœud de départ').toEqual({ ok: false, refus: { regle: fauteAu(sansA, ['start']) } });
-    expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', 2], undefined), 'le nœud suivant d’une réponse').toEqual({ ok: false, refus: { regle: fauteAu(sansC, ['nodes', 0, 'choices', 0, 'next']) } });
-    expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', 1], undefined), 'non référencé : la faute de `c` passe du rang 2 au rang 1, déjà là').toEqual({ ok: true, valeur: { ...dialogue, nodes: sansB } });
+    expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', 0], undefined, () => undefined, CAT), 'le nœud de départ').toEqual({ ok: false, refus: { regle: fauteAu(sansA, ['start']) } });
+    expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', 2], undefined, () => undefined, CAT), 'le nœud suivant d’une réponse').toEqual({ ok: false, refus: { regle: fauteAu(sansC, ['nodes', 0, 'choices', 0, 'next']) } });
+    expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', 1], undefined, () => undefined, CAT), 'non référencé : la faute de `c` passe du rang 2 au rang 1, déjà là').toEqual({ ok: true, valeur: { ...dialogue, nodes: sansB } });
     const ajoutes = [...dialogue.nodes, valeurNeuveDe(dialogueNodeSchema)];
     expect(dialogueSchema.safeParse({ ...dialogue, nodes: ajoutes }).error?.issues.length, 'le nœud neuf porte une faute neuve').toBeGreaterThan(deja!.length);
-    expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', dialogue.nodes.length], valeurNeuveDe(dialogueNodeSchema))).toEqual({ ok: true, valeur: { ...dialogue, nodes: ajoutes } });
+    expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', dialogue.nodes.length], valeurNeuveDe(dialogueNodeSchema), () => undefined, CAT)).toEqual({ ok: true, valeur: { ...dialogue, nodes: ajoutes } });
   });
 });
 
@@ -524,7 +529,7 @@ describe('une union sans discriminant se lit à la forme de ses branches : la Bo
     expect([montant, liee].map((c) => varianteCourante(u, (c as { atLeast: unknown }).atLeast)?.libelle)).toEqual(['Montant', 'Valeur liée']);
     for (const [actuelle, vers] of [[liee, 'Montant'], [montant, 'Valeur liée']] as const) {
       const choisie = variantesAChoisir(noeud(actuelle), (actuelle as { atLeast: unknown }).atLeast)!.find((v) => v.libelle === vers)!;
-      const ecrite = avecLaValeur(conditionSchema, actuelle, ['atLeast'], choisie.valeur);
+      const ecrite = avecLaValeur(conditionSchema, actuelle, ['atLeast'], choisie.valeur, () => undefined, CAT);
       if (!ecrite.ok) throw new Error(`${vers} : ${ecrite.refus}`);
       expect(varianteCourante(u, ecrite.valeur.atLeast)?.libelle, `${vers} : courante une fois écrite`).toBe(vers);
       const issues = conditionSchema.safeParse(ecrite.valeur).error?.issues.map((i) => [i.code, i.path.join('.')]) ?? [];
@@ -545,7 +550,7 @@ describe('une union sans discriminant se lit à la forme de ses branches : la Bo
     expect(givePossessionSchema.safeParse(parStatbloc).success, 'le statbloc réel parse').toBe(true);
     for (const [actuelle, vers] of [[effet, '1'], [parStatbloc, '0']] as const) {
       const choisie = variantesAChoisir(noeud(actuelle), actuelle.ref)!.find((v) => v.cle === vers)!;
-      const ecrite = avecLaValeur(givePossessionSchema, actuelle, ['ref'], choisie.valeur);
+      const ecrite = avecLaValeur(givePossessionSchema, actuelle, ['ref'], choisie.valeur, () => undefined, CAT);
       if (!ecrite.ok) throw new Error(`${vers} : ${ecrite.refus}`);
       expect([varianteCourante(u, ecrite.valeur.ref)?.cle, givePossessionSchema.safeParse(ecrite.valeur).success], `${vers} : courante et admise par le parse`).toEqual([vers, true]);
     }
@@ -916,7 +921,7 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
   });
 
   it('la carrière et l’espèce d’une Condition, le son d’un effet refusent au parse un id hors de leur catalogue (#4234)', () => {
-    const [son] = idsDe('son');
+    const [son] = idsDe('son', catalogueDuProcessus());
     expect([
       conditionSchema.safeParse({ kind: 'career', id: 'soldat' }).success,
       conditionSchema.safeParse({ kind: 'career', id: 'inconnue' }).success,
@@ -1156,8 +1161,8 @@ describe('le Test qu’un porteur fixe (`porteurDeTestFixe`)', () => {
    *  retrait (`ContexteDuChamp.exige`), et l'issue de son retrait. */
   const retrait = (f: FormeDuFormulaire, cle: string) => {
     const chemin = ['r', 'test', cle];
-    const ecrite = ecritureAuFormulaire(f, donnee, chemin, undefined, () => undefined, SANS_SOURCE);
-    const [r] = champsDuFormulaire(f, donnee, () => undefined, SANS_SOURCE);
+    const ecrite = ecritureAuFormulaire(f, donnee, chemin, undefined, () => undefined, SANS_SOURCE, CAT);
+    const [r] = champsDuFormulaire(f, donnee, () => undefined, SANS_SOURCE, CAT);
     return [cle, r.contexte!.exige(chemin) ? 'exigé' : 'libre', ecrite.ok ? 'retiré' : ecrite.refus];
   };
 
@@ -1173,7 +1178,7 @@ describe('le retrait d’un champ nullable requis', () => {
   const forme: FormeDuFormulaire = { noeud: z.strictObject({ r: z.strictObject({ a: z.number() }).nullable(), n: z.number() }), champs: [['r'], ['n']], retraits: [] };
   const donnee = { r: { a: 1 }, n: 2 };
   const retire = (chemin: Segment[]) => {
-    const ecrite = ecritureAuFormulaire(forme, donnee, chemin, undefined, () => undefined, SANS_SOURCE);
+    const ecrite = ecritureAuFormulaire(forme, donnee, chemin, undefined, () => undefined, SANS_SOURCE, CAT);
     return ecrite.ok ? ecrite.valeur : ecrite.refus;
   };
 
@@ -1190,10 +1195,10 @@ describe('un record à clé ouverte', () => {
   const forme: FormeDuFormulaire = { noeud: z.strictObject({ r: rampe }), champs: [['r']], retraits: [] };
   const deux = { r: { '0%': '#000000', '100%': '#ffffff' } };
   const ecrire = (donnee: typeof deux, chemin: Segment[], valeur?: unknown) => {
-    const ecrite = ecritureAuFormulaire(forme, donnee, chemin, valeur, () => undefined, SANS_SOURCE);
+    const ecrite = ecritureAuFormulaire(forme, donnee, chemin, valeur, () => undefined, SANS_SOURCE, CAT);
     return ecrite.ok ? ecrite.valeur : ecrite.refus;
   };
-  const exige = (donnee: typeof deux, cle: string) => champsDuFormulaire(forme, donnee, () => undefined, SANS_SOURCE)[0].contexte!.exige(['r', cle]);
+  const exige = (donnee: typeof deux, cle: string) => champsDuFormulaire(forme, donnee, () => undefined, SANS_SOURCE, CAT)[0].contexte!.exige(['r', cle]);
 
   it('ajoute une clé que son nœud de clé admet, à la valeur neuve de son nœud de valeur, puis l’écrit ; refuse une clé hors de son nœud', () => {
     const ajoutee = ecrire(deux, ['r', '50%'], valeurNeuveDe(recordDuNoeud(rampe)!.valeur)) as typeof deux;

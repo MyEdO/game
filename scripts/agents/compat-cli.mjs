@@ -4,6 +4,8 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DESTINATIONS, ENTREES_OUTIL, SURFACE_CLAUDE, SURFACE_CODEX, buildExpectedOutputs, collectDiffs, validateRolePairs } from './compat-core.mjs';
 import { INDEX, depotDe, ecrireBlob, lireEnLot, listerImage, poserDansIndex, refusDeGit, reussi } from '../guards/lib/gitPorte.mjs';
+import { SKILLS, racineDuManifeste } from '../mods/racines.mjs';
+import { manifestesReguliersDeLIndex } from '../mods/manifestesIndex.mjs';
 
 const CE_MODULE = fileURLToPath(import.meta.url);
 const RACINE_DU_DEPOT = join(dirname(CE_MODULE), '..', '..');
@@ -13,7 +15,7 @@ const DOSSIER_DES_REGISTRES = posix(relative(RACINE_DU_DEPOT, join(dirname(CE_MO
 
 /** Ce que `snapshot` lit : des fichiers, et des dossiers parcourus en entier. */
 const FICHIERS_LUS = [SURFACE_CLAUDE, SURFACE_CODEX];
-const DOSSIERS_LUS = ['.claude/skills', '.agents/skills', '.claude/agents', '.codex/agents'];
+const DOSSIERS_LUS = [SKILLS.slice(0, -1), '.agents/skills', '.claude/agents', '.codex/agents'];
 /** Les entrées NON-JS d'une production : ce que `snapshot` lit hors des `DESTINATIONS`. */
 export const ENTREES_DU_PRODUCTEUR = [...FICHIERS_LUS, ...DOSSIERS_LUS].filter((rel) => !DESTINATIONS.some((r) => rel === r || rel.startsWith(`${r}/`)));
 /** Les modules des registres (`chargerRegistres`), relatifs à la racine du dépôt. */
@@ -34,7 +36,7 @@ async function snapshot(root) {
     for (const entry of await readdir(join(root, rel), { withFileTypes: true }).catch(() => [])) {
       const child = join(rel, entry.name).replaceAll('\\', '/');
       if (entry.isDirectory()) await visit(child);
-      else files.set(child, await readFile(join(root, child)));
+      else if (!racineDuManifeste(child) || entry.isFile()) files.set(child, await readFile(join(root, child)));
     }
   }
   for (const rel of FICHIERS_LUS) {
@@ -63,7 +65,8 @@ export function dependancesDeLIndex({ cwd, env }) {
   return {
     async snapshot() {
       const chemins = [...new Set(listerImage(depot, INDEX, ...FICHIERS_LUS, ...DOSSIERS_LUS))];
-      const textes = lireEnLot(depot, INDEX, chemins);
+      const manifestes = new Set(manifestesReguliersDeLIndex(depot, chemins));
+      const textes = lireEnLot(depot, INDEX, chemins.filter((rel) => !racineDuManifeste(rel) || manifestes.has(rel)));
       lu = new Map([...textes].filter(([, texte]) => texte !== null).map(([rel, texte]) => [rel, Buffer.from(texte, 'utf8')]));
       return lu;
     },

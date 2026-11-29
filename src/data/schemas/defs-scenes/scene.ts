@@ -51,7 +51,8 @@ import {
   wallSideSchema,
 } from './communs';
 import { sceneFlowSchema } from './effets';
-import { affinerAvecCatalogues, idDe, porteLeMarqueur, recordDIds, ref, refOuSpec, refs, type PorteeLocale } from '../grammaire/ref';
+import { affinerAvecCatalogues, idDe, recordDIds, ref, refOuSpec, refs, type PorteeLocale } from '../grammaire/ref';
+import { porteLeMarqueur } from '../catalogue/marqueurs';
 import { champsDeChoix } from '../grammaire/choixDeCreation';
 import { parcoursDe, refusDuParcours, type ParcoursDeCarriere } from '../../../engine/pnjDeCarriere';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID } from '../grammaire/sousListes';
@@ -121,9 +122,6 @@ export const seatOccupantSchema = z.discriminatedUnion('kind', [
  *  dialogue/quête optionnel) — fusion des anciens `pnj`/`ennemi`, que le combat (encounters) et
  *  l'interaction (dialogueId) ne distinguaient pas. */
 export const entityKindSchema = enumNomme({ heroStart: 'Départ héros', personnage: 'Personnage', prop: 'Décor' });
-
-/** Sous-liste des décors à recette VOLUMIQUE : le marqueur `volume` de `defs/props.ts`. */
-const estVolumique = porteLeMarqueur('prop', 'volume');
 
 /** Les PORTEURS du type d'une entité, par `kind` (#877, #1882) : une entité NOMME son type, ou elle est
  *  refusée. La PRÉSENCE se juge au parse (`superRefine` de sa branche de `sceneEntitySchema`) et dans
@@ -322,7 +320,7 @@ export type EntiteAJuger = PnjAJuger & Pick<z.output<typeof baseDEntiteSchema>, 
  *  personnage, un corps au plus, le parcours de carrière au profil de sa créature de `cat` (`refusDuPnjDeCarriere`), le
  *  cap cardinal d'un navire à ponts de `cat` (`estUnNavireAPonts`, #3772) et chaque munition du coffre d'un poste que sa
  *  pièce de `cat` charge (`chargeLArme`) ; d'un décor, son calage dans sa case (#3731), le cap d'un décor volumique
- *  (#1680 ligne 3 : `capDecorAdmis`, la sous-liste lue au régime vivant, sinon au registre généré, `porteLeMarqueur`).
+ *  (#1680 ligne 3 : `capDecorAdmis`, le marqueur `volume` de son type sous `cat`, `porteLeMarqueur`).
  *  Source unique. */
 export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[] {
   const absence = porteurAbsent(ent);
@@ -347,7 +345,7 @@ export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[
     for (const axe of ['x', 'y'] as const)
       if (ent.calage && Math.abs(ent.calage[axe]) > 1) fautes.push({ chemin: ['calage', axe], message: `calage ${axe} = ${ent.calage[axe]} — de -1 à +1, la part du jeu libre du décor dans sa case` });
   }
-  if (ent.kind === 'prop' && !capDecorAdmis(ent.decor !== undefined && estVolumique(ent.decor.id), ent.facing)) {
+  if (ent.kind === 'prop' && !capDecorAdmis(ent.decor !== undefined && porteLeMarqueur('prop', 'volume', ent.decor.id, cat), ent.facing)) {
     fautes.push({ chemin: ['facing'], message: `décor volumique « ${ent.decor?.id} » au cap ${ent.facing} — un décor volumique ne prend qu'un cap cardinal (N/E/S/O)` });
   }
   return fautes;
@@ -356,7 +354,7 @@ export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[
 /** La branche d'entité `branche`, raffinée de chaque faute de `refusDeLEntite` sous le catalogue jugé, dite à son champ. */
 const avecSesFautes = <S extends z.ZodType<EntiteAJuger>>(branche: S): S =>
   affinerAvecCatalogues(branche, (lire) => {
-    const cat = lire.catalogueLu('vehicle', 'engin', 'trapping', 'creature');
+    const cat = lire.catalogueLu('vehicle', 'engin', 'trapping', 'creature', 'prop');
     return (ent, ctx) => {
       for (const f of refusDeLEntite(ent, cat())) ctx.addIssue({ code: 'custom', path: [...f.chemin], message: f.message });
     };

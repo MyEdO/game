@@ -39,7 +39,7 @@ import {
 } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { idsDeLaSousListe, type RefASpecialisation } from '../data/schemas/grammaire/ref';
+import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
 import { plageDeCouleur, type RaceKey } from '../data/schemas/grammaire/valeurs';
 import { garanti } from '../lib/garanti';
 import { bonus } from './characteristics';
@@ -199,15 +199,4 @@ export function applyStarOps(starId: string, chars: Characteristics, addTalent: 
 export function pettySpellQuotaFor(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   if (!(hero.talents ?? []).some((t) => entreeDe('talents', t.talentId, cat)?.combat?.castingKind === 'mineure')) return 0;
   return bonus(baseWithTalents(hero, 'force-mentale', cat));
-}
-
-/** Complète une liste de Sorts de Magie mineure AUTHORÉS (ids) jusqu'au `quota` (LDB 10 l.714) —
- *  les ids authorés sont GARDÉS tels quels (identité), seul un manque est comblé par d'autres sorts
- *  de la sous-liste `mineure` (`idDe('spell', 'mineure')`, `idsDeLaSousListe`), jamais un remplacement. `quota` nul renvoie `authoredIds`
- *  inchangé (aucun Talent de Magie mineure). */
-export function fillPettySpellsToQuota(authoredIds: string[], quota: number): string[] {
-  if (!quota || authoredIds.length >= quota) return authoredIds;
-  const minorIds = idsDeLaSousListe('spell', 'mineure');
-  const topUp = minorIds.filter((id) => !authoredIds.includes(id)).slice(0, quota - authoredIds.length);
-  return [...authoredIds, ...topUp];
 }

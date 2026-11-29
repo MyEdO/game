@@ -39,7 +39,10 @@ const tableau = (entete: readonly string[], lignes: readonly (readonly string[])
 export function catalogue(): string {
   const carrieres = tableau(['Carrière', 'Relais', 'Niveau', 'Rôle', 'Identité', 'Dotation d’adaptation', 'Désignations', 'Voie'], PROFILS.map((p) => [
     nomme(nomDeCarriere({ career: p.id }), p.id), String(p.relais), String(p.niveau), ROLES[p.role].nom, talent(p.identite.talent),
-    (p.dotation ?? []).map(objet).join(', '),
+    [
+      ...(p.possessionsDeCarriere ?? []).map((niveau) => `Possessions de carrière (niv. ${niveau})`),
+      ...(p.dotation ?? []).map(objet),
+    ].join(', '),
     (p.identite.designations ?? []).map((d) => `niv. ${d.niveau} : ${competence(`${d.id}:${d.spec}`)}`).join(', '),
     p.voie ? p.voie.nom : p.dieux ? `Invocation, dieu tiré : ${p.dieux.join(', ')}` : '',
   ]));

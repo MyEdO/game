@@ -1044,7 +1044,7 @@ const FILTRE = /^[ACDMRTUXB]*$/
 
 /**
  * CE QUI CHANGE de l'arbre `avant` (une ref ou un arbre) à l'image `apres` : une ref (`diff-tree -r`),
- * `INDEX` (`diff-index --cached`, ce que le commit emporte) ou `SUIVI` (`diff-index`, l'arbre de
+ * `INDEX` (`diff-index --cached --ita-invisible-in-index`, ce que le commit emporte) ou `SUIVI` (`diff-index`, l'arbre de
  * travail des chemins suivis). La plomberie seule : aucune configuration de diff de l'utilisateur ne
  * change ce qu'elle rend (#1806). Chemins et renommages se lisent par `--numstat`, qui juge le
  * CONTENU : un fichier de l'arbre dont seules les stats ont bougé n'y est pas.
@@ -1068,7 +1068,7 @@ export function ceQuiChange(depot, avant, apres) {
  *  ne change et aucune lecture de différence ne se lance.
  *  @param {Depot} depot @param {string} avant @param {string} apres @param {{ inchange?: boolean }} [opts] */
 function changeEntre(depot, avant, apres, { inchange = false } = {}) {
-  const [commande, ...bornes] = apres === INDEX ? ['diff-index', '--cached', avant]
+  const [commande, ...bornes] = apres === INDEX ? ['diff-index', '--cached', '--ita-invisible-in-index', avant]
     : apres === SUIVI ? ['diff-index', avant]
       : ['diff-tree', '-r', avant, apres]
   const lecture = (forme, pathspecs) => [commande, ...forme, ...bornes, '--', ...pathspecs]
@@ -1547,6 +1547,7 @@ export const CONTRATS_DE_DERIVATION = [
   { fonction: politiqueExclusionsDe, lectures: 'corpus', retour: { exclude: { chemin: 'corpus' }, global: { chemin: 'corpus' } } },
   { fonction: nonSuivisIgnoresDe, lectures: 'corpus', retour: 'corpus' },
   { fonction: fichiersIgnoresDe, lectures: 'corpus', retour: 'corpus' },
+  { fonction: fichiersSuivisIgnoresDe, lectures: 'corpus', retour: 'corpus' },
 ]
 
 /** Le dépôt de ce projet (`DEPOT`), en https comme en ssh, avec ou sans `.git`, casse ignorée comme
@@ -1743,8 +1744,18 @@ export function nonSuivisIgnoresDe(depot) {
 /** Les fichiers ignorés de l'arbre de travail que couvrent les pathspecs, sans réduire les dossiers ignorés à leur nom.
  * @param {Depot} depot @param {...string} pathspecs @returns {string[]} */
 export function fichiersIgnoresDe(depot, ...pathspecs) {
-  const brut = lireLeLotOuLever(depot, ['ls-files', '--others', '--ignored', '--exclude-standard', '-z', '--', ...pathspecs],
-    {}, 'fichiers ignorés', (s) => !s || s.endsWith('\0'))
+  return fichiersSousIgnoreDe(depot, '--others', 'fichiers ignorés', pathspecs)
+}
+
+/** @param {Depot} depot @returns {string[]} */
+export function fichiersSuivisIgnoresDe(depot) {
+  exigerLaPorteDuDepot(depot, 'fichiersSuivisIgnoresDe', { pathspecs: [] })
+  return fichiersSousIgnoreDe(depot, '--cached', 'fichiers suivis ignorés', [])
+}
+
+function fichiersSousIgnoreDe(depot, mode, lecture, pathspecs) {
+  const brut = lireLeLotOuLever(depot, ['ls-files', mode, '--ignored', '--exclude-standard', '-z', '--', ...pathspecs],
+    {}, lecture, (s) => !s || s.endsWith('\0'))
   return brut.split('\0').filter(Boolean)
 }
 

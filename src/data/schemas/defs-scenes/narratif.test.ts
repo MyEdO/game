@@ -7,7 +7,9 @@
 import { describe, it, expect } from 'vitest';
 import { narratifSchema } from './narratif';
 import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
-import { idsDeLaSousListe, mesureDuParse } from '../grammaire/ref';
+import { mesureDuParse } from '../grammaire/ref';
+import { idsDeLaSousListe } from '../catalogue/ids';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { RACINE_D_APPARENCE } from '../grammaire/sousListes';
 import { objetDeCampagne } from '../../../scenes/fixtures/objetDeCampagne.testkit';
 import { findTrappingById } from '../../index';
@@ -127,7 +129,7 @@ describe('narratifSchema — `couvre` et `ecartes` (#2290)', () => {
 });
 
 describe('narratifSchema — apparence d’un objet embarqué (#2972)', () => {
-  const [forme, autre] = idsDeLaSousListe('apparence', RACINE_D_APPARENCE);
+  const [forme, autre] = idsDeLaSousListe('apparence', RACINE_D_APPARENCE, catalogueDuProcessus());
   const objet = objetDeCampagne({ id: 'objet-de-sonde', label: 'Objet de sonde', shape: { id: forme }, formChoices: [forme, autre] });
 
   it('le parse de mesure d’un objet à forme ne lève pas et rend ses références `apparence`, au chemin de la donnée', () => {

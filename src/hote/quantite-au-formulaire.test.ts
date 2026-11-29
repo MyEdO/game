@@ -9,6 +9,10 @@ import { champsOfferts } from '../noyau/codex/editFields';
 import { avecLaValeur } from '../noyau/edition/formulaire';
 import { elementsDuFormulaireTire, type EcrivainDuFormulaire } from './formulaire';
 import type { GesteDuCompendium } from '../noyau/index';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+
+/** Le catalogue sous lequel le formulaire juge chaque parse. */
+const CAT = catalogueDuProcessus();
 
 const fixe = { id: 'carreau', count: { fixed: 10 } };
 const tire = { id: 'carreau', count: { roll: { n: 2, sides: 10 } } };
@@ -37,18 +41,18 @@ describe('quantité d’une dotation au formulaire (`count`)', () => {
   it('le choix de la variante pose `{fixed: 1}` ou `{roll: {n: 1, sides: 1}}`', () => {
     const choix = elements(fixe).find((e) => e.type === 'choix' && e.id === 'valeur/count/forme');
     expect(choix?.type === 'choix' ? choix.valeurs.map((b) => b.libelle) : null).toEqual(['fixé', 'jet']);
-    expect(avecLaValeur(dotationDeCatalogueSchema, tire, ['count'], { fixed: 1 })).toMatchObject({ ok: true, valeur: { count: { fixed: 1 } } });
-    expect(avecLaValeur(dotationDeCatalogueSchema, fixe, ['count'], { roll: { n: 1, sides: 1 } })).toMatchObject({ ok: true, valeur: { count: { roll: { n: 1, sides: 1 } } } });
-    expect(avecLaValeur(dotationDeCatalogueSchema, tire, ['count'], { fixed: 0 })).toMatchObject({ ok: false });
-    expect(avecLaValeur(dotationDeCatalogueSchema, fixe, ['count'], { roll: { n: 0, sides: 0 } })).toMatchObject({ ok: false });
+    expect(avecLaValeur(dotationDeCatalogueSchema, tire, ['count'], { fixed: 1 }, () => undefined, CAT)).toMatchObject({ ok: true, valeur: { count: { fixed: 1 } } });
+    expect(avecLaValeur(dotationDeCatalogueSchema, fixe, ['count'], { roll: { n: 1, sides: 1 } }, () => undefined, CAT)).toMatchObject({ ok: true, valeur: { count: { roll: { n: 1, sides: 1 } } } });
+    expect(avecLaValeur(dotationDeCatalogueSchema, tire, ['count'], { fixed: 0 }, () => undefined, CAT)).toMatchObject({ ok: false });
+    expect(avecLaValeur(dotationDeCatalogueSchema, fixe, ['count'], { roll: { n: 0, sides: 0 } }, () => undefined, CAT)).toMatchObject({ ok: false });
   });
 
   it('écrit une quantité entière de 1 ; refuse zéro, le négatif, le fractionnaire et l’ajout', () => {
-    expect(avecLaValeur(dotationDeCatalogueSchema, fixe, ['count', 'fixed'], 1000)).toMatchObject({ ok: true, valeur: { count: { fixed: 1000 } } });
-    for (const v of [0, -3, 1.5]) expect(avecLaValeur(dotationDeCatalogueSchema, fixe, ['count', 'fixed'], v), `fixed=${v}`).toMatchObject({ ok: false });
-    expect(avecLaValeur(dotationDeCatalogueSchema, tire, ['count', 'roll', 'n'], 8)).toMatchObject({ ok: true, valeur: { count: { roll: { n: 8, sides: 10 } } } });
-    expect(avecLaValeur(dotationDeCatalogueSchema, tire, ['count', 'roll', 'n'], 0)).toMatchObject({ ok: false });
-    expect(avecLaValeur(dotationDeCatalogueSchema, tire, ['count', 'roll', 'sides'], 2.5)).toMatchObject({ ok: false });
-    expect(avecLaValeur(dotationDeCatalogueSchema, tire, ['count', 'roll', 'plus'], 3)).toMatchObject({ ok: false });
+    expect(avecLaValeur(dotationDeCatalogueSchema, fixe, ['count', 'fixed'], 1000, () => undefined, CAT)).toMatchObject({ ok: true, valeur: { count: { fixed: 1000 } } });
+    for (const v of [0, -3, 1.5]) expect(avecLaValeur(dotationDeCatalogueSchema, fixe, ['count', 'fixed'], v, () => undefined, CAT), `fixed=${v}`).toMatchObject({ ok: false });
+    expect(avecLaValeur(dotationDeCatalogueSchema, tire, ['count', 'roll', 'n'], 8, () => undefined, CAT)).toMatchObject({ ok: true, valeur: { count: { roll: { n: 8, sides: 10 } } } });
+    expect(avecLaValeur(dotationDeCatalogueSchema, tire, ['count', 'roll', 'n'], 0, () => undefined, CAT)).toMatchObject({ ok: false });
+    expect(avecLaValeur(dotationDeCatalogueSchema, tire, ['count', 'roll', 'sides'], 2.5, () => undefined, CAT)).toMatchObject({ ok: false });
+    expect(avecLaValeur(dotationDeCatalogueSchema, tire, ['count', 'roll', 'plus'], 3, () => undefined, CAT)).toMatchObject({ ok: false });
   });
 });

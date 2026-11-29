@@ -101,6 +101,10 @@ Une fois assez de cases cochées, l'Endeavour *Advance Career* et **100 PX** fon
 
 > « You must tick 10 boxes before moving up to level two, 12 more for level three, and 14 more for level four, as shown on your Character Sheet. » — `CRB 048 l.45`
 
+Le personnage acquiert lui-même les possessions des niveaux supérieurs. Leur acquisition peut contribuer aux cases avant le passage de niveau (`CRB 018 l.21-27`, `l.77`). Les possessions du niveau 2 accordées par certaines décisions de tirage relèvent de la création du personnage (`CRB 013 l.11-13`).
+
+> « You will have to acquire the Trappings of higher Career Levels by yourself. » — `CRB 018 l.77`
+
 ## Perte d'un niveau et reprise
 
 Au plus haut niveau, un Test de revenu raté fait perdre 1 de *Standing* ; à 0, le personnage **descend d'un niveau** dans sa carrière, sans coût en PX, et garde les Augmentations prises au niveau supérieur (`CRB 048 l.19-23`). Reprendre le niveau perdu coûte **de nouveau** le prix en PX du niveau supérieur (`CRB 048 l.25`).

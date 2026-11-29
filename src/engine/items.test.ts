@@ -45,6 +45,7 @@ import {
   reachRankOf,
   isUnarmed,
   weaponFromItem,
+  profilDArmeDuGabarit,
   lacherLArme,
   tientUneArme,
   porteeDeTir,
@@ -119,6 +120,12 @@ describe('itemFromTrappingById — Allonge (mêlée) ⊥ Portée (distance), LDB
     expect(hall.reach).toBe('Longue');
     expect(hall.range).toBeNull();
   });
+});
+
+it('l’aperçu d’une arme ignore l’UID de l’objet du catalogue fourni', () => {
+  const objet = itemFromTrappingById('epee-batarde', idsDeTest)!;
+  expect(profilDArmeDuGabarit(objet)).not.toHaveProperty('uid');
+  expect(weaponFromItem(objet).uid).toBe(objet.uid);
 });
 
 describe('mutateurs de loadout (purs)', () => {

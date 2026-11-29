@@ -34,7 +34,9 @@ import { descRefSchema, enumNomme, sourceRefSchema } from './valeurs';
 import { proseAdressable, versDisque } from './prose';
 import { PROSE_INLINE_TOLEREE } from './prose-inline';
 import type { DescRef as DescRefParseur } from '../source/decoupe';
-import { ref, refs, specRef, refOuSpec, pick, tirageSurTable, idDe, estSpecialisable, entreeOuverte, refusDeSpec, type Id } from './ref';
+import { ref, refs, specRef, refOuSpec, pick, tirageSurTable, idDe, type Id } from './ref';
+import { estSpecialisable, refusDeSpec } from '../catalogue/ids';
+import { entreeOuverte } from '../catalogue/marqueurs';
 import { flowTestSchema } from './mecanique';
 import { byId, skills, talents, traits, type SkillData, type TypeResolu } from '../../index';
 import { avancement, talentDEspece } from './avancement';
@@ -44,6 +46,8 @@ import { entreePartielle as creaturePartielle } from '../defs/creatures';
 import { IDS_PAR_ESPACE } from '../../_ids.generated';
 import type { IdsParEspace } from '../_ids.generated';
 import { poserRegimeVivant } from './idsVivants';
+import { catalogueAvec } from '../../catalogueAvec.testkit';
+import { idDeFixture } from '../../idDeFixture.testkit';
 import { defDe, enfantsDe } from './descente';
 import { noeudObjet, validateDataset } from '../validate';
 import { estObjet } from '../../../lib/objet.mjs';
@@ -1072,16 +1076,16 @@ describe('specRef() — l’ENTRÉE visée dit si sa spécialisation est ouverte
     const fermee = entrees.find((e) => aSpecsInline(e) && !e.specsOpen)!;
 
     it(`${type} : une entrée OUVERTE (\`specsOpen\`) admet un texte libre`, () => {
-      expect(entreeOuverte(type, ouverte.id)).toBe(true);
-      expect(refusDeSpec(type, ouverte.id, 'une-specialisation-creee')).toBeNull();
+      expect(entreeOuverte(type, ouverte.id, catalogueDuProcessus())).toBe(true);
+      expect(refusDeSpec(type, ouverte.id, 'une-specialisation-creee', catalogueDuProcessus())).toBeNull();
       expect(specRef(type).safeParse({ id: ouverte.id, spec: 'une-specialisation-creee' }).success).toBe(true);
     });
 
     it(`${type} : une entrée FERMÉE admet ses specs déclarées, refuse et NOMME un texte libre`, () => {
-      expect(entreeOuverte(type, fermee.id)).toBe(false);
+      expect(entreeOuverte(type, fermee.id, catalogueDuProcessus())).toBe(false);
       const r = specRef(type);
       expect(r.safeParse({ id: fermee.id, spec: fermee.specs![0].id }).success).toBe(true);
-      expect(refusDeSpec(type, fermee.id, 'spec-hors-pool')).toBe('horsCatalogue');
+      expect(refusDeSpec(type, fermee.id, 'spec-hors-pool', catalogueDuProcessus())).toBe('horsCatalogue');
       const res = r.safeParse({ id: fermee.id, spec: 'spec-hors-pool' });
       expect(res.success).toBe(false);
       expect(JSON.stringify(res.error?.issues)).toMatch(new RegExp(`spec-hors-pool.*${type}s\\.json`));
@@ -1092,7 +1096,7 @@ describe('specRef() — l’ENTRÉE visée dit si sa spécialisation est ouverte
     const entrees = traits;
     const ouvertes = entrees.filter((e) => e.specsOpen === true).map((e) => e.id);
     expect(ouvertes.length).toBeGreaterThan(0);
-    expect(entrees.filter((e) => entreeOuverte('trait', e.id)).map((e) => e.id)).toEqual(ouvertes);
+    expect(entrees.filter((e) => entreeOuverte('trait', e.id, catalogueDuProcessus())).map((e) => e.id)).toEqual(ouvertes);
   });
 
   it('« spec » XOR « choix » : jamais les deux, jamais aucun', () => {
@@ -1105,7 +1109,7 @@ describe('specRef() — l’ENTRÉE visée dit si sa spécialisation est ouverte
   it('REFUSE « spec » sur une Compétence qui n’est pas Groupée (`LDB 09 l.36-40`)', () => {
     const athletisme = skills.find((s) => s.id === 'athletisme')!;
     expect(declareDesSpecs(athletisme)).toBe(false);
-    expect(estSpecialisable('skill', 'athletisme')).toBe(false);
+    expect(estSpecialisable('skill', 'athletisme', catalogueDuProcessus())).toBe(false);
     const res = specRef('skill').safeParse({ id: 'athletisme', spec: 'bidon' });
     expect(res.success).toBe(false);
     expect(JSON.stringify(res.error?.issues)).toMatch(/ne déclare aucune spécialisation/);
@@ -1127,77 +1131,76 @@ describe('specRef() — l’ENTRÉE visée dit si sa spécialisation est ouverte
     const magie = talents.find((t) => t.id === 'magie-des-arcanes')!;
     expect(magie.specsSource).toBeTruthy();
     expect(magie.specs).toBeUndefined();
-    expect(estSpecialisable('talent', 'magie-des-arcanes')).toBe(true);
+    expect(estSpecialisable('talent', 'magie-des-arcanes', catalogueDuProcessus())).toBe(true);
     expect(specRef('talent').safeParse({ id: 'magie-des-arcanes', spec: 'gueule' }).success).toBe(true);
     expect(specRef('talent').safeParse({ id: 'magie-des-arcanes', spec: 'domaine-inexistant' }).success).toBe(false);
   });
 });
 
 /**
- * Les deux règles GÉNÉRALES de `refusDeSpec` (#1463), sur une FIXTURE : un régime vivant synthétique pose
- * trois Traits fictifs et repose le précédent. Un Trait déclare son Indice et sa Portée par marqueur
+ * Les deux règles GÉNÉRALES de `refusDeSpec` (#1463), sur une FIXTURE : un catalogue de test (`catalogueAvec`, #5070)
+ * porte trois Traits et une Compétence fictifs. Un Trait déclare son Indice et sa Portée par marqueur
  * (`LDB 85 l.94`, `l.209`) ; un Aspect libre (`specsOpen`) n'a pas de catalogue (`LDB 85 l.81-83`).
  */
 describe('refusDeSpec — libellé de catalogue et forme de marqueur (fixture)', () => {
   const OUVERTE = 'fixture-ouverte-a-catalogue';
   const LIBRE = 'fixture-ouverte-sans-catalogue';
   const FERMEE = 'fixture-fermee';
-  const avec = (cle: string, ...ids: string[]) => new Set([...(IDS_PAR_ESPACE[cle] ?? []), ...ids]);
-  const ESPACES: Record<string, ReadonlySet<string>> = {
-    'traits.json': avec('traits.json', OUVERTE, LIBRE, FERMEE),
-    'traits.json?specsOpen': avec('traits.json?specsOpen', OUVERTE, LIBRE),
-    'traits.json?indice': avec('traits.json?indice', OUVERTE, FERMEE),
-    'traits.json?range': avec('traits.json?range', OUVERTE),
-    [`traits.json#[${OUVERTE}].specs`]: new Set(['feu', 'froid']),
-    [`traits.json#[${OUVERTE}].specs!libellés`]: new Set(['Feu', 'Froid']),
-    [`traits.json#[${FERMEE}].specs`]: new Set(['x']),
-  };
-  const avecLaFixture = (verifier: () => void): void => {
-    const precedent = poserRegimeVivant((cle) => ESPACES[cle] ?? precedent?.(cle));
-    try {
-      verifier();
-    } finally {
-      poserRegimeVivant(precedent);
-    }
-  };
+  const SOURCE = { book: idDeFixture('book', 'livre-de-la-fixture-1463'), page: 1 };
+  const CAT = catalogueAvec({
+    'traits.json': [
+      { id: OUVERTE, type: 'traits', label: OUVERTE, specsOpen: true, indice: { label: 'Indice' }, range: true, source: SOURCE },
+      { id: LIBRE, type: 'traits', label: LIBRE, specsOpen: true, source: SOURCE },
+      { id: FERMEE, type: 'traits', label: FERMEE, indice: { label: 'Indice' }, specsSource: 'weaponsRanged', source: SOURCE },
+    ],
+    'skills.json': [
+      { id: OUVERTE, type: 'skills', label: OUVERTE, characteristic: 'dexterite', acces: 'base', specsOpen: true, specs: [{ id: 'feu', label: 'Feu' }, { id: 'froid', label: 'Froid' }], source: SOURCE },
+    ],
+  });
+  const refus = (type: 'trait' | 'skill', id: string, spec: string) => refusDeSpec(type, id, spec, CAT);
 
-  it('une entrée OUVERTE sans catalogue est spécialisable : tout texte libre y est admis', () =>
-    avecLaFixture(() => {
-      expect(estSpecialisable('trait', LIBRE)).toBe(true);
-      expect(refusDeSpec('trait', LIBRE, 'Gueule béante')).toBeNull();
-    }));
-
-  it('(a) sur une entrée OUVERTE, une spec qui reproduit le LIBELLÉ d’un id du catalogue est refusée ; l’id et le texte libre passent', () =>
-    avecLaFixture(() => {
-      expect(refusDeSpec('trait', OUVERTE, 'Feu')).toBe('libelle');
-      expect(refusDeSpec('trait', OUVERTE, 'feu')).toBeNull();
-      expect(refusDeSpec('trait', OUVERTE, 'Vapeur')).toBeNull();
-    }));
-
-  it('(a) le libellé se reconnaît aux marques, à la casse et aux blancs de bord près (`norm`) — seul l’id exact passe', () =>
-    avecLaFixture(() => {
-      expect(refusDeSpec('trait', OUVERTE, 'FEU')).toBe('libelle');
-      expect(refusDeSpec('trait', OUVERTE, 'fROID')).toBe('libelle');
-      expect(refusDeSpec('trait', OUVERTE, ' feu ')).toBe('libelle');
-    }));
-
-  it('(a) sur une source à VOCABULAIRE (Venin, `difficulties`, LDB 85 l.423), le nom de Difficulté (LDB 12 l.143-151) est refusé quelle que soit sa casse', () => {
-    expect(refusDeSpec('trait', 'venin', 'Très Difficile')).toBe('libelle');
-    expect(refusDeSpec('trait', 'venin', 'très difficile')).toBe('libelle');
-    expect(refusDeSpec('trait', 'venin', 'DIFFICILE')).toBe('libelle');
-    expect(refusDeSpec('trait', 'venin', 'difficile')).toBeNull();
-    expect(refusDeSpec('trait', 'venin', 'tresDifficile')).toBeNull();
+  it('une entrée OUVERTE sans catalogue est spécialisable : tout texte libre y est admis', () => {
+    expect(estSpecialisable('trait', LIBRE, CAT)).toBe(true);
+    expect(refus('trait', LIBRE, 'Gueule béante')).toBeNull();
   });
 
-  it('(b) une spec à la FORME d’un marqueur que l’entrée déclare (Indice, Portée) est refusée, ouverte ou fermée', () =>
-    avecLaFixture(() => {
-      expect(refusDeSpec('trait', OUVERTE, '8')).toBe('marqueur');
-      expect(refusDeSpec('trait', OUVERTE, '+3')).toBe('marqueur');
-      expect(refusDeSpec('trait', OUVERTE, '12 m')).toBe('marqueur');
-      expect(refusDeSpec('trait', FERMEE, '4')).toBe('marqueur');
-      expect(refusDeSpec('trait', FERMEE, '12 m'), 'Portée non déclarée : hors catalogue, pas marqueur').toBe('horsCatalogue');
-      expect(refusDeSpec('trait', LIBRE, '8'), 'aucun marqueur déclaré : texte libre').toBeNull();
-    }));
+  it('(a) sur une entrée OUVERTE, une spec qui reproduit le LIBELLÉ d’un id du catalogue est refusée ; l’id et le texte libre passent', () => {
+    expect(refus('skill', OUVERTE, 'Feu')).toBe('libelle');
+    expect(refus('skill', OUVERTE, 'feu')).toBeNull();
+    expect(refus('skill', OUVERTE, 'Vapeur')).toBeNull();
+  });
+
+  it('(a) le libellé se reconnaît aux marques, à la casse et aux blancs de bord près (`norm`) — seul l’id exact passe', () => {
+    expect(refus('skill', OUVERTE, 'FEU')).toBe('libelle');
+    expect(refus('skill', OUVERTE, 'fROID')).toBe('libelle');
+    expect(refus('skill', OUVERTE, ' feu ')).toBe('libelle');
+  });
+
+  it('(a) sur une source à VOCABULAIRE (Venin, `difficulties`, LDB 85 l.423), le nom de Difficulté (LDB 12 l.143-151) est refusé quelle que soit sa casse', () => {
+    expect(refus('trait', 'venin', 'Très Difficile')).toBe('libelle');
+    expect(refus('trait', 'venin', 'très difficile')).toBe('libelle');
+    expect(refus('trait', 'venin', 'DIFFICILE')).toBe('libelle');
+    expect(refus('trait', 'venin', 'difficile')).toBeNull();
+    expect(refus('trait', 'venin', 'tresDifficile')).toBeNull();
+  });
+
+  it('(b) une spec à la FORME d’un marqueur que l’entrée déclare (Indice, Portée) est refusée, ouverte ou fermée', () => {
+    expect(refus('trait', OUVERTE, '8')).toBe('marqueur');
+    expect(refus('trait', OUVERTE, '+3')).toBe('marqueur');
+    expect(refus('trait', OUVERTE, '12 m')).toBe('marqueur');
+    expect(refus('trait', FERMEE, '4')).toBe('marqueur');
+    expect(refus('trait', FERMEE, '12 m'), 'Portée non déclarée : hors catalogue, pas marqueur').toBe('horsCatalogue');
+    expect(refus('trait', LIBRE, '8'), 'aucun marqueur déclaré : texte libre').toBeNull();
+  });
+
+  it('(b) une spec en forme d’Indice sur un type dont le def ne déclare pas `indice` n’est pas un marqueur : hors catalogue, sans lever', () => {
+    expect(refus('skill', OUVERTE, '8')).toBeNull();
+    expect(refusDeSpec('skill', 'art', '8', CAT)).toBe('horsCatalogue');
+  });
+
+  it('une entrée d’un type sans dataset (`actions.json`) n’est pas spécialisable', () => {
+    expect(estSpecialisable('action', 'action-de-fixture', CAT)).toBe(false);
+  });
 });
 
 describe('régime d’une réf à spécialisation — un porteur qui DÉSIGNE refuse « choix » (#1897)', () => {

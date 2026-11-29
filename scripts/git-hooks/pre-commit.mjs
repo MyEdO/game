@@ -25,6 +25,7 @@ import { rollSeamExcluded } from '../guards/lib/rollSeamWhitelist.mjs';
 import { scanNpmLockHoisted } from '../guards/lib/npmLockHoisted.mjs';
 import { scanArbresImbriques } from '../guards/lib/arbreImbrique.mjs';
 import { lintDeLIndex } from '../guards/lib/lintStage.mjs';
+import { SKILLS, racineDuManifeste } from '../mods/racines.mjs';
 import { codeDePanne, paquetsDArgv } from '../guards/lib/porteSpawn.mjs';
 import { cheminsMalNormalises, raisonDeRefusEol } from '../guards/lib/eolStage.mjs';
 import { defautsDeForme, familleDe, raisonDeRefusDeForme } from '../guards/memoire-forme.mjs';
@@ -192,7 +193,8 @@ if (staged.length) {
 }
 
 // LINT des fichiers stagés, lus dans l'index (scripts/guards/lib/lintStage.mjs).
-const lint = await lintDeLIndex(ROOT, depot, staged);
+const manifestesRetiresOuDeTypeChange = apport?.chemins('DT', [SKILLS]).filter(racineDuManifeste) ?? [];
+const lint = await lintDeLIndex(ROOT, depot, [...staged, ...manifestesRetiresOuDeTypeChange]);
 for (const d of lint.defauts) avertir('lint', `${d.site} [${d.gravite}] ${d.regle} — ${d.message}`);
 if (lint.saut) process.stderr.write(`pre-commit — lint SAUTÉ : ${lint.saut} ; la gate ${FORMES.lint} le rejuge.\n`);
 

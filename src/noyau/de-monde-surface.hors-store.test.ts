@@ -287,15 +287,19 @@ describe('#1426 — le flux RNG de la vente terrestre ne dépend pas de l’opti
     vendreALaHalle(get, set, lot.uid);
     expect(get().pendingCascade, 'le siège du monde tient la fenêtre : elle s’ouvre même sans option de pose').toBeTruthy();
     lancer(); // 1ʳᵉ tentative : le dé se LANCE (aucune pose), c'est le geste sans option
-    if (get().pendingCascade) lancer(); // 2ᵉ tentative (moitié du lot) quand la 1ʳᵉ rate
+    lancer(); // 2ᵉ tentative (moitié du lot), la 1ʳᵉ ayant raté sous cette graine
+    lancer(); // le Marchandage, son jet de marchandeur lancé contre celui du marchand, figé à l'ouverture
+    lancer(); // la conclusion, « Conclure » (MSRC 13 l.158) : aucun dé
+    expect(get().pendingCascade).toBeNull();
     const vente = get().journal.find((l) => l.texte.includes('vendus'))?.texte;
     expect(vente, 'la vente a bien eu lieu').toBeTruthy();
     // Valeur MESURÉE sur la graine 3 : elle ne vaut que par sa STABILITÉ — inverser deux tirages
     // (marchand avant acheteur, ou un dé consommé en trop) la déplace.
     // Graine 3 : le 1ᵉʳ dé d'acheteur RATE, le 2ᵉ passe sur la moitié du lot — donc la BRANCHE de
-    // reprise est jouée, puis le marchand et le Marchandage tirent DERRIÈRE, dans cet ordre.
+    // reprise est jouée, puis la valeur et le jet du marchand à l'ouverture du Marchandage, et le jet du
+    // marchandeur à son lancer, dans cet ordre.
     expect(get().journal.some((l) => l.texte.includes('la moitié (20 Enc) trouve preneur'))).toBe(true);
-    expect(vente).toBe('20 Enc de Vin/Eau-de-vie vendus (mise à prix 105 % du base — Artur — Marchandage (77 vs 49) : +10 %.) : 231 CO.');
+    expect(vente).toBe('20 Enc de Vin/Eau-de-vie vendus (mise à prix 105 % du base — Artur — Marchandage (49 vs 77) : +20 %.) : 252 CO.');
   });
 });
 
@@ -320,6 +324,8 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
     marcheAvecLot();
     vendreALaHalle(get, set, lot.uid);
     poser(1); // ≤ 70 → acheteur trouvé
+    lancer(); // le Marchandage
+    lancer(); // la conclusion, « Conclure »
     const j = get().journal.map((e) => e.texte).join('\n');
     expect(j).not.toContain('la moitié');
     expect(j).toContain('40 Enc de Vin/Eau-de-vie vendus'); // le lot ENTIER part
@@ -342,6 +348,8 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
     vendreALaHalle(get, set, lot.uid);
     poser(99);
     poser(1);
+    lancer(); // le Marchandage
+    lancer(); // la conclusion, « Conclure »
     const j = get().journal;
     const demi = j.findIndex((l) => l.texte.includes('la moitié (20 Enc) trouve preneur'));
     const vente = j.findIndex((l) => l.texte.includes('20 Enc de Vin/Eau-de-vie vendus'));

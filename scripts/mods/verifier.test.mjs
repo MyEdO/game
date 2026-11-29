@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { racinesDeMods, racinesDeModsParmi } from './racines.mjs'
+import { MANIFESTE, aUnManifesteDeMod, racinesDeMods, racinesDeModsParmi } from './racines.mjs'
 import {
   ENTETE_TYPES, ETAPES, PAQUET_CLAUDE, PROFILS, TYPES, VERSION_CLAUDE, envBlanc, lancer, npxCli, resoudreClaude, verifier,
 } from './verifier.mjs'
@@ -185,7 +185,16 @@ test('découverte : une racine sans plugin.json est ignorée ; aucun mod → auc
   const skills = jetable(t, 'mods-skills-')
   const mod = modForge(skills, 'avec')
   mkdirSync(join(skills, 'sans', 'hooks'), { recursive: true })
+  const dossier = join(skills, 'dossier')
+  mkdirSync(join(dossier, MANIFESTE), { recursive: true })
+  const casse = join(skills, 'casse')
+  mkdirSync(join(casse, dirname(MANIFESTE)), { recursive: true })
+  writeFileSync(join(casse, dirname(MANIFESTE), 'Plugin.json'), '{}')
+  modForge(skills, 'imbrique/sous')
   assert.deepEqual(racinesDeMods(skills), [mod])
+  assert.equal(aUnManifesteDeMod(mod), true)
+  assert.equal(aUnManifesteDeMod(dossier), false)
+  assert.equal(aUnManifesteDeMod(casse), false)
   const { lanceur, appels } = lanceurFactice()
   assert.deepEqual(verifier([], { lanceur }), [])
   assert.deepEqual(appels, [])
@@ -195,6 +204,12 @@ test('racinesDeModsParmi : profondeur 4 seule, `.claude-plugin` imbriqué exclu,
   assert.deepEqual(racinesDeModsParmi([
     '.claude/skills/mod/.claude-plugin/plugin.json',
     '.claude/skills/mod/hooks/a.ts',
+    '.claude/skills/.claude-plugin/plugin.json',
+    '.claude/skills//.claude-plugin/plugin.json',
+    '.claude/skills/./.claude-plugin/plugin.json',
+    '.claude/skills/../.claude-plugin/plugin.json',
+    '.claude/skills/mod\\enfant/.claude-plugin/plugin.json',
+    '.claude/skills/dossier/.claude-plugin/plugin.json/enfant',
     '.claude/skills/skill/sous/.claude-plugin/plugin.json',
     '.claude/skills/mod2/SKILL.md',
     '.claude/autre/x/.claude-plugin/plugin.json',

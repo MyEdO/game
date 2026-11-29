@@ -39,6 +39,7 @@ export const COMMANDE_ZONE_DU_PUSH = 'echo "WFRP_TEST_ZONE=${{ steps.prologue.ou
  * forme fait LEVER `gatesDeCi`, au lieu d'être ignoré en silence.
  */
 export const CI_SEULEMENT = {
+  'node scripts/guards/ouvertures-des-projets.mjs': 'lit l’état des tickets GitHub avec le jeton de la CI',
   'npm --prefix server ci': 'install serveur — posée une fois localement par `npm install`',
   [COMMANDE_ARBRE_INCHANGE]:
     'le lanceur local juge le même invariant par `photoArbre` (scripts/gates/toutes.mjs)',

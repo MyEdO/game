@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import type { IdsParEspace } from './_ids.generated';
 import type { FlowStakeId } from '../index';
-import { idsDe } from './grammaire/ref';
+import { idsDe } from './catalogue/ids';
+import { catalogueDuProcessus } from '../catalogueDuProcessus';
 
 /**
  * L'union LITTÉRALE des ids par espace (`IdsParEspace`, émise par `scripts/gen-espaces.mts`) ferme
@@ -28,9 +29,9 @@ describe('IdsParEspace — un id absent de la donnée ne compile pas', () => {
     // @ts-expect-error — 'dague' est un objet et non un engin
     const faux: IdsParEspace['siege-engines.json'] = 'dague';
     const vrai: IdsParEspace['siege-engines.json'] = 'pierrier';
-    const engins = idsDe('engin');
+    const engins = idsDe('engin', catalogueDuProcessus());
     expect(engins).toContain(vrai);
     expect(engins).not.toContain(faux);
-    expect(idsDe('trapping')).not.toContain(vrai);
+    expect(idsDe('trapping', catalogueDuProcessus())).not.toContain(vrai);
   });
 });

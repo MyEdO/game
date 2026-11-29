@@ -6,7 +6,7 @@
  */
 import type { IconId } from '../data/schemas/icons';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type EffectSource, type TerreurSubie } from './types';
-import { idsDeLaSousListe, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { lecturesDuProcessus, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
 import { t } from '../i18n';
 import { RNG } from './dice';
@@ -784,7 +784,7 @@ export const TRAITS_DE_TRAUMA = [PSY.haine, PSY.animosite, PSY.phobie] as const 
 /** Les Cibles d'un Trait de Trauma : les Groupes d'appartenance (`CIBLE_D_APPARTENANCE`) dans l'ordre de
  *  `groups.json`, sans Cible par défaut. LDB 21 l.93 */
 export const ciblesDeTrauma = (): CiblesAcquises =>
-  ({ candidats: idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE).map((id) => ciblePsy.groupe(id)) });
+  ({ candidats: lecturesDuProcessus().idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE).map((id) => ciblePsy.groupe(id)) });
 
 /** Les Traits psy que `c` possède : ceux de sa fiche et ceux que suspend un effet actif (`suppressedPsych`). */
 export const traitsPsyPossedes = (c: Pick<Combatant, 'psychTraits' | 'activeEffects'>): PsychTrait[] =>

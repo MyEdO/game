@@ -1,20 +1,21 @@
 /**
  * L'équipement : le catalogue et ce qu'il vend, l'encombrement (LDB 61).
  */
-import { doterLePorteur } from '../../../../src/engine/bourse';
 import {
   refusDeConsommer,
   etatInitialDuJeu,
   bandeDe,
   findQualityById,
   findTrappingById,
+  gabaritDObjet,
+  idDObjet,
+  recevoirLesObjetsDuCatalogue,
   refLabel,
   testSkillLabel,
   trappingsEnVente,
   trappingsInstanciables,
   weaponGroups,
   fabriqueLocale,
-  makeRNG,
   itemsEncumbrance,
   maxEncumbrance,
   totalEncumbrance,
@@ -24,7 +25,7 @@ import {
   isOffHandEligible,
   isShieldTrapping,
   reachRankOf,
-  weaponFromItem,
+  profilDArmeDuGabarit,
   encumbrancePenalties,
   qualityWearMods,
   wornArmourPenalty,
@@ -42,24 +43,28 @@ import {
   type ArmourPoints,
   type Availability,
   type Combatant,
+  type GabaritDObjet,
   type ItemInstance,
   type TestDesigne,
 } from '../../../../src/noyau';
-export { equipConflicts, AVAILABILITIES as DISPONIBILITES, type Availability as Disponibilite } from '../../../../src/noyau';
+export {
+  equipConflicts, gabaritDObjet, isWearable, AVAILABILITIES as DISPONIBILITES,
+  type Availability as Disponibilite, type GabaritDObjet,
+} from '../../../../src/noyau';
 
 /** L'armure d'une pièce (`armure-regles-rapides`) que l'objet `trappingId` est, ou dans laquelle il se lit (`bandeDe`) ;
  *  `undefined` hors de l'option, et pour une armure de monture ou ce qui n'est pas une armure. LDB 63 l.97 ; #4208 */
 export const armureRapideDe = (trappingId: string): string | undefined => (findTrappingById(trappingId)?.remplace ? trappingId : bandeDe(trappingId)?.id);
 
-/** Les objets de `c` une fois toute son armure ôtée et les pièces `pieces` revêtues à sa place. */
-const sousLesPieces = (c: Pick<Combatant, 'items'>, pieces: readonly ItemInstance[]): ItemInstance[] =>
-  [...(c.items ?? []).filter((i) => i.kind !== 'armor'), ...pieces.map((p) => ({ ...p, equipped: true }))];
+/** Les pièces d'armure telles qu'elles se lisent une fois revêtues. */
+const piecesRevetues = (pieces: readonly GabaritDObjet[]): GabaritDObjet[] =>
+  pieces.map((p) => ({ ...p, equipped: true }));
 
 /** Les DR qu'un lanceur de Magie des Arcanes perdrait à ses Tests d'Incantation s'il portait les pièces `pieces` à la
  *  place de toute son armure, 0 pour qui n'en est pas un. LDB 46 l.150-152 */
-export function drPerdusSousLesPieces(c: Combatant, pieces: readonly ItemInstance[]): number {
+export function drPerdusSousLesPieces(c: Combatant, pieces: readonly GabaritDObjet[]): number {
   if (!effectiveTalents(c).some((t) => castingKindOf(t.talentId) === 'arcane')) return 0;
-  return armourCastDRPenalty({ ...c, items: sousLesPieces(c, pieces) });
+  return armourCastDRPenalty(c, piecesRevetues(pieces));
 }
 
 /** Un objet que le catalogue vend : sa catégorie, sa Disponibilité, et s'il se consomme (`isConsumable`). */
@@ -89,9 +94,13 @@ export function munitionsDesArmes(parFamille: Readonly<Record<string, string>>):
 /** L'objet `it` peut-il se tenir en main secondaire (`isOffHandEligible`) ? LDB 14 l.138 */
 export const tenableEnMainSecondaire = (it: ItemInstance): boolean => isOffHandEligible(it);
 
-/** Les objets du catalogue `ids`, nés sous le préfixe d'uid `prefixe` (unique par achat). */
-export function doter(ids: readonly string[], prefixe: string): ItemInstance[] {
-  return doterLePorteur(ids.map((id) => ({ id })) as never, makeRNG(ids.length), fabriqueLocale(prefixe)).items;
+/** Remet les objets du catalogue au porteur avec la fabrique d'identifiants de la transaction. */
+export function recevoirDesObjets(heros: Combatant, refs: readonly { id: string; count?: { fixed: number } }[], prefixe: string) {
+  const objets = refs.flatMap(({ id, count }) => {
+    const idConnu = idDObjet(id);
+    return idConnu ? [{ ref: { id: idConnu }, ...(count ? { n: count.fixed } : {}) }] : [];
+  });
+  return recevoirLesObjetsDuCatalogue(heros, objets, fabriqueLocale(prefixe));
 }
 
 /** Libellé d'un Groupe d'armes (`weaponGroups.json`). */
@@ -130,7 +139,7 @@ export const qualitesDites = (qs: readonly { id: string; value?: number }[]): Qu
  *  son bonus mais fait perdre les Atouts de l'arme (Arbalète, Lancer : LDB 62 l.184) ; `aucun`, la Caractéristique seule. */
 export interface Maniement { attaque: number; designe: TestDesigne; test: string; maitrise: 'complet' | 'degrade' | 'aucun'; degats: number; rangDAllonge: number | null }
 export function maniement(c: Combatant, id: string): Maniement {
-  const arme = weaponFromItem(doter([id], 'essai')[0]);
+  const arme = profilDArmeDuGabarit(gabaritDObjet(id)!);
   const genre = arme.type === 'distance' ? 'distance' : 'melee';
   const designe = attackTestOf(c, arme, genre);
   return {
@@ -144,19 +153,19 @@ const parZone = (a: ArmourPoints): { zone: string; pa: number }[] => ZONES_D_ARM
 /** Les Points d'Armure que porte `c`, par zone d'armure. */
 export const protection = (c: Combatant): { zone: string; pa: number }[] => parZone(c.armour);
 /** Les Points d'Armure des pièces `pieces` revêtues ensemble (`wornArmourPoints`), par zone d'armure. */
-export const protectionDesPieces = (pieces: readonly ItemInstance[]): { zone: string; pa: number }[] => parZone(wornArmourPoints(sousLesPieces({}, pieces)));
+export const protectionDesPieces = (pieces: readonly GabaritDObjet[]): { zone: string; pa: number }[] => parZone(wornArmourPoints(piecesRevetues(pieces)));
 /** L'Encombrement des pièces `pieces` revêtues ensemble (`itemsEncumbrance`). LDB 61 l.21 */
-export const encombrementDesPieces = (pieces: readonly ItemInstance[]): number => itemsEncumbrance(sousLesPieces({}, pieces));
+export const encombrementDesPieces = (pieces: readonly GabaritDObjet[]): number => itemsEncumbrance(piecesRevetues(pieces));
 /** La Compétence que la qualité `q` de la pièce `p` pénalise au port (`qualityWearMods` d'un porteur qui ne revêt que
  *  cette pièce, réduite à cette qualité), ou `undefined`. LDB 63 l.92 */
-function competencePenalisee(p: ItemInstance, q: NonNullable<ItemInstance['qualities']>[number]): string | undefined {
-  const op = qualityWearMods({ items: [{ ...p, kind: 'armor', equipped: true, qualities: [q] }] } as Combatant)[0]?.op;
+function competencePenalisee(p: GabaritDObjet, q: NonNullable<ItemInstance['qualities']>[number]): string | undefined {
+  const op = qualityWearMods({ items: [{ ...p, kind: 'armor', equipped: true, qualities: [q] }] })[0]?.op;
   return op?.op === 'skillMod' ? op.skill.id : undefined;
 }
 /** Les qualités des pièces `pieces` revêtues ensemble (`qualitesDites`), chacune une fois ; une pénalité de port dit le
  *  total que le noyau compte par Compétence (`wornArmourPenalty`). LDB 63 l.92 */
-export function qualitesDesPieces(pieces: readonly ItemInstance[]): Qualite[] {
-  const c = { items: sousLesPieces({}, pieces) } as Combatant;
+export function qualitesDesPieces(pieces: readonly GabaritDObjet[]): Qualite[] {
+  const c = { items: piecesRevetues(pieces) };
   const brutes = pieces.flatMap((p) => (p.qualities ?? []).map((q) => {
     const skill = competencePenalisee(p, q);
     return skill ? { id: q.id, value: wornArmourPenalty(c, skill) } : q;

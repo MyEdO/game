@@ -189,6 +189,15 @@
     "verrou": "couture-de-retour.hors-store.test.ts"
   },
   {
+    "id": "simulerAchatsDeProgression",
+    "type": "primitives.manifest",
+    "label": "simulerAchatsDeProgression",
+    "fichier": "src/noyau/partyFlow.ts",
+    "concept": "prévision des achats de Caractéristiques, Compétences et Talents par les résolveurs de leurs verbes : héros après les achats réussis, coûts unitaires et premier refus",
+    "perimetre": "devis et aperçu des effets d'un achat de progression",
+    "verrou": "src/noyau/gestes-hors-combat.hors-store.test.ts"
+  },
+  {
     "id": "meneurDuMonde",
     "type": "primitives.manifest",
     "label": "estDebout/meneurDuMonde/meneurDeboutDuMonde/poserCapDuGroupe",
@@ -364,9 +373,9 @@
     "type": "primitives.manifest",
     "label": "inferFields/FieldDesc/choixDuNoeud/champsDeclares/bornesDuNoeud/unionDuNoeud/elementDuNoeud",
     "fichier": "src/noyau/codex/editFields.ts",
-    "concept": "formulaire tiré du schéma zod d'une donnée : la description champ par champ (`FieldDesc`, `inferFields`, `champsOfferts`, sans l'identité que tient une liste-clé, `identiteTenue`, figée si le code la déclare, `identiteFigee`), et ce qu'un champ admet, lu sur son nœud : les valeurs d'un choix (énumération, booléen, littéral, union de littéraux, référence de catalogue avec sa sous-liste, spécialisation d'une entrée fermée à son catalogue, `choixDeLaSpec`, le `spec` d'une référence à spécialisation lu au point de son `id`, `noeudDuChampAuPoint`), les bornes d'un nombre, les champs déclarés d'un objet, les variantes nommées d'une union et sa variante courante (`unionDuNoeud`, `varianteCourante`, `formeAuPoint`), l'élément d'une liste, et celui de chaque position d'un tuple, liste de longueur fixe (`elementDuNoeud`, `ariteDuNoeud`, `champDeLElement`) ; la valeur neuve d'un nœud et de chaque variante (`valeurNeuveDe`, `variantesAChoisir`, `src/noyau/valeursNeuves.ts` : `recast` d'une Condition, `newOp` d'une op) ; l'écriture bornée à ce que le formulaire offre, chemin à rang compris, qui ajoute, retire ou monte un élément de liste à son rang, retire un champ, une liste vidée et le conteneur qu'il vide, ou dit son refus (`avecLaValeur`, `ecritureAuFormulaire`, `monteeAuFormulaire`, `src/noyau/edition/formulaire.ts`)",
+    "concept": "formulaire tiré du schéma zod d'une donnée : la description champ par champ (`FieldDesc`, `inferFields`, `champsOfferts`, sans l'identité que tient une liste-clé, `identiteTenue`, figée si le code la déclare, `identiteFigee`), et ce qu'un champ admet, lu sur son nœud : les valeurs d'un choix (énumération, booléen, littéral, union de littéraux, référence de catalogue avec sa sous-liste, spécialisation d'une entrée fermée à son catalogue, `choixDeLaSpec`, le `spec` d'une référence à spécialisation lu au point de son `id`, `noeudDuChampAuPoint`), les bornes d'un nombre, les champs déclarés d'un objet, les variantes nommées d'une union et sa variante courante (`unionDuNoeud`, `varianteCourante`, `formeAuPoint`), l'élément d'une liste, et celui de chaque position d'un tuple, liste de longueur fixe (`elementDuNoeud`, `ariteDuNoeud`, `champDeLElement`) ; la valeur neuve d'un nœud et de chaque variante (`valeurNeuveDe`, `variantesAChoisir`, `src/noyau/valeursNeuves.ts` : `recast` d'une Condition, `newOp` d'une op) ; l'écriture bornée à ce que le formulaire offre, chemin à rang compris, qui ajoute, retire ou monte un élément de liste à son rang, retire un champ, une liste vidée et le conteneur qu'il vide, ou dit son refus, chaque parse jugé sous le catalogue `cat` du dernier paramètre (`parserSousCatalogue`), celui du cadre du porteur à l'éditeur (`avecLaValeur`, `ecritureAuFormulaire`, `monteeAuFormulaire`, `src/noyau/edition/formulaire.ts`)",
     "perimetre": "Compendium et éditeur Godot : formulaire d'une zone d'effet et de la condition d'entrée d'un déclencheur (`formulaireDe`, `FORMULAIRES`), traduit en éléments par `src/hote/formulaire.ts` (`elementsDuFormulaireTire`, `valeurDuFormulaire`) et joué par le geste `valeur` de la session d'édition",
-    "verrou": "src/noyau/edition/formulaire.test.ts"
+    "verrou": "src/noyau/edition/formulaire.test.ts ; src/noyau/edition/formulaire-sous-catalogue.test.ts"
   },
   {
     "id": "conceptDe",
@@ -409,7 +418,7 @@
     "type": "primitives.manifest",
     "label": "dansLaSousListe/idsDeLaSousListe/declarationDeFeuilleDId/refusDeLEntree",
     "fichier": "src/data/schemas/grammaire/ref.ts",
-    "concept": "une sous-liste de feuille `idDe` jugée partout par la même définition : sur l'ENTRÉE résolue (`dansLaSousListe`, `refusDeLEntree`, via `marqueurPorte`), en ids admis du registre (`idsDeLaSousListe`), en déclaration d'une feuille (`declarationDeFeuilleDId`)",
+    "concept": "une sous-liste de feuille `idDe` jugée partout par la même définition : sur l'ENTRÉE résolue (`dansLaSousListe`, `refusDeLEntree`, via `marqueurPorte`), en ids admis sous un catalogue (`idsDeLaSousListe`), en déclaration d'une feuille (`declarationDeFeuilleDId`) ; `idsDeLaSousListe` et `refusDeLEntree` se lisent sous `cat` requis (`schemas/catalogue/ids.ts`, `lecturesDesIds`)",
     "perimetre": "producteurs d'ids qui énumèrent une sous-liste (Sorts mineurs de la création), instanciation d'un trapping, sélecteurs du Codex et de l'éditeur",
     "verrou": "src/data/trappings-instanciables.test.ts, src/engine/petty-spells-sous-liste.test.ts"
   },
@@ -652,9 +661,27 @@
     "type": "primitives.manifest",
     "label": "parserSousCatalogue/sousLeCatalogue",
     "fichier": "src/data/schemas/catalogue/references.ts",
-    "concept": "le parse d'une donnée sous un catalogue passé (#5070) : le même `safeParse`, sous la fenêtre `{ ids, cat }` (`sousLeCatalogue`, `grammaire/ref.ts`, bornée à l'appel, levée et imbrication comprises) : le lecteur d'ids de `cat`, qui lit les documents de `cat` et les vocabulaires du moteur, et `cat`, que lit un raffinement croisé par `catalogueLu(...lus)` (`LecturesDuRaffinement`, accès paresseux, espaces déclarés : un type d'entité, ou la clé de fichier d'un document du `Catalogue` qu'aucun type ne désigne) ; une faute croisée est une fonction pure à `cat` requis (`refusDeLEntite`, `refusDePoseDesPonts`, `schemas/catalogue/poseDesPonts.ts`) que le parse et l'éditeur appellent ; hors fenêtre, `catalogueLu` lit le catalogue du processus (`catalogueDuProcessus`) ; le jugement d'un id, de sa sous-liste marquée ou discriminée, garde ses messages, ses paths et la sémantique des unions ; un document que `cat` ne porte pas se lit vide",
+    "concept": "le parse d'une donnée sous un catalogue passé (#5070) : le même `safeParse`, sous la fenêtre `{ ids, cat }` (`sousLeCatalogue`, `grammaire/ref.ts`, bornée à l'appel, levée et imbrication comprises) : le lecteur d'ids de `cat`, qui lit les documents de `cat` aux espaces de noms du plan généré (`ESPACES_DU_FICHIER`) et les vocabulaires du moteur, et `cat`, que lit un raffinement croisé par `catalogueLu(...lus)` (`LecturesDuRaffinement`, accès paresseux, espaces déclarés : un type d'entité, ou la clé de fichier d'un document du `Catalogue` qu'aucun type ne désigne) ; une faute croisée est une fonction pure à `cat` requis (`refusDeLEntite`, `refusDePoseDesPonts`, `schemas/catalogue/poseDesPonts.ts`) que le parse et l'éditeur appellent ; hors fenêtre, `catalogueLu` lit le catalogue du processus (`catalogueDuProcessus`) ; le jugement d'un id, de sa sous-liste marquée ou discriminée, garde ses messages, ses paths et la sémantique des unions ; un document que `cat` ne porte pas se lit vide",
     "perimetre": "toute porte qui juge les ids d'une donnée (feuilles `idDe`, `ref`, `refs`, clés de `recordDIds`) contre une bibliothèque candidate ou le catalogue d'une partie, sans `npm run gen` : `validateDocument`, `validateDataset` et `validerFormeVivante` (`schemas/validate.ts`) prennent `cat` requis, et leurs appelants hors de `schemas` le passent ; les portes du noyau (`parseProject`, `parseSceneDeProjet`, `lireSave`, `buildScene`, `validateScene`, `exigerUnProjetJouable`, `campagneDuPaquet`, lectures de composition) le reçoivent en dernier paramètre, `catalogueDuProcessus()` par défaut (fossile 2), qu'un appelant muni d'un vrai catalogue remplace (`get().catalogue`) ; la session d'édition porte le catalogue que l'hôte lui sert (`SessionDEdition.catalogue`, `ouvrirLEdition`), que le pont repose avant chaque geste (`sessionSousLeCatalogue`, fossile 9), et le passe à sa validation, à sa porte du projet, à sa table d'écriture, à son cadre de porteur et à l'inspecteur de l'hôte ; le Compendium juge une mutation sous la bibliothèque candidate (`validerMutation`, `src/data/atelierDuCodex.ts`) ; une suite juge une porte sous la base livrée augmentée de ses entrées (`catalogueAvec`, `src/data/catalogueAvec.testkit.ts`)",
     "verrou": "src/data/schemas/catalogue/references.test.ts ; src/noyau/fautes-de-scene-sous-catalogue.test.ts ; src/data/parserSousCatalogue-equivalence.test.ts ; src/data/portes-sous-catalogue.test.ts ; src/noyau/portes-sous-catalogue.hors-store.test.ts ; src/data/atelierDuCodex-bibliotheque-candidate.test.ts ; src/noyau/edition/session-sous-catalogue.test.ts ; hotes/godot/pont/editeur-sous-catalogue.hors-store.test.ts"
+  },
+  {
+    "id": "lecturesDesIds",
+    "type": "primitives.manifest",
+    "label": "lecturesDesIds/idsDe/idsDeLaSousListe/refusDeLEntree/catalogueSpecs/specAuCatalogue/estSpecialisable/refusDeSpec/idsDeLEspaceSous/poolDeSpecs",
+    "fichier": "src/data/schemas/catalogue/ids.ts",
+    "concept": "les lectures d'ids et de spécialisations sous un catalogue passé (#5070), `cat` requis en dernier paramètre : une seule implémentation (`lecturesDesIds(lire, cat)`, `grammaire/ref.ts`, mémoïsée par la lecture puis par le catalogue), paramétrée par une lecture d'ids tolérante (`LectureDIds`, `undefined` : aucun espace ; la lecture DÉSIGNÉE lève) ; `ids.ts` la lie au lecteur de `cat` (`lecteurDe`, `references.ts`), qui lit les espaces de noms de chaque document au plan généré (`ESPACES_DU_FICHIER`, `espacesDuSchema`, `grammaire/collection-cle.ts`), sans le registre généré, et lit `undefined` sous une suite nichée d'un vocabulaire ; `poolDeSpecs(def, cat)` rend le pool de spécialisations d'une Compétence ou d'un Talent, que `specPoolOf` et `SPEC_SOURCES[…].pool()` lisent sous `catalogueDuProcessus()` (fossile 3) ; un appelant sans `cat` lit `lecturesDuProcessus()` (fossile 8)",
+    "perimetre": "toute lecture des ids, sous-listes et spécialisations d'un type hors du parse d'un schéma : sélecteurs, saisie au format livre (`refFormatLivre.ts`), création de personnage, emplacements de carrière (`slotCovers`, `wildcardSpecs`), éditeur, scénarios de test ; on lit sous le `cat` reçu en dernier paramètre ; dans un raffinement, ce `cat` vient de `lire.catalogueLu(…)`",
+    "verrou": "src/data/schemas/catalogue/references.test.ts ; src/data/schemas/grammaire/grammaire.test.ts ; src/data/ids-vivants-regime.test.ts ; src/data/schemas/defs-scenes/spec-une-porte.test.ts ; src/data/schemas/grammaire/espacesDuSchema.test.ts ; src/engine/careerSlots.test.ts"
+  },
+  {
+    "id": "marqueurs",
+    "type": "primitives.manifest",
+    "label": "porteLeMarqueur/entreeOuverte/marqueurDeLaForme/MarqueurDe",
+    "fichier": "src/data/schemas/catalogue/marqueurs.ts",
+    "concept": "le champ marqueur d'une entrée (paramètre `espace.marqueurs` de son def) lu sur l'entrée de `cat` (`entreeDe`, `porteLeChampMarqueur`), `cat` requis : l'appartenance à une sous-liste marquée (`porteLeMarqueur`, un marqueur que le def ne déclare pas ne compile pas, `MarqueurDe`), l'entrée ouverte (`entreeOuverte`, `specsOpen`), la forme d'Indice ou de Portée d'une valeur (`marqueurDeLaForme`) ; un type sans dataset n'a aucune entrée marquée ; le module n'importe pas le registre généré",
+    "perimetre": "Groupes de siège, à poudre et lancés, décor volumique, capacités de Trait, entrées ouvertes, et les raffinements qui les lisent sous la fenêtre (`lire.catalogue(…).porteLeMarqueur`, `lire.specialisation(…).entreeOuverte`)",
+    "verrou": "src/data/schemas/catalogue/references.test.ts ; src/data/schemas/grammaire/grammaire.test.ts ; src/data/ids-vivants-regime.test.ts"
   },
   {
     "id": "echapperRegex",
@@ -1119,10 +1146,10 @@
     "id": "admissionApparenceDObjet",
     "type": "primitives.manifest",
     "label": "candidatsDApparenceDObjet/apparencesAdmissiblesDObjet/apparencesChoisissablesDObjet/objetsAApparenceChoisie/referenceDApparenceDObjet/messageDApparenceDObjet",
-    "fichier": "src/data/apparencesObjets.ts",
-    "concept": "résolution canonique des candidats d’un trapping par résolveur injecté (catalogue par défaut) : shape et formChoices admettent la racine de l’apparence ; lecteurs versionnés partagés avec la façade data/index ; apparences choisissables d’un objet (admises hors sa forme par défaut), seules à recevoir une référence d’auteur ; objets d’armes dont l’apparence se choisit ; refus commun aux références d’auteur",
+    "fichier": "src/data/schemas/catalogue/apparences.ts",
+    "concept": "résolution canonique des candidats d’un trapping par résolveur injecté sous le catalogue cat requis : shape et formChoices admettent la racine de l’apparence de cat ; façade src/data/apparencesObjets.ts sous catalogueDuProcessus() ; apparences choisissables d’un objet (admises hors sa forme par défaut), seules à recevoir une référence d’auteur ; objets d’armes dont l’apparence se choisit ; refus commun aux références d’auteur",
     "perimetre": "décision de naissance et choix explicite par choisirApparenceDObjet, sélecteurs d’apparence de la fiche et des éditeurs, parse de giveTrapping effet et op, EntityAppearance.apparencesObjets (éditeur web et formulaire de l’éditeur Godot), contrôles d’auteur d’objets non nés",
-    "verrou": "src/data/schemas/grammaire/apparences-objets.test.ts, src/engine/apparences-candidates.test.ts"
+    "verrou": "src/data/schemas/grammaire/apparences-objets.test.ts, src/engine/apparences-candidates.test.ts, src/data/raffinements-sous-catalogue.test.ts"
   },
   {
     "id": "processusBorne",

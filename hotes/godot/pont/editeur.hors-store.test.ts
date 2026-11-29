@@ -39,7 +39,8 @@ import { adresseDeCreation } from '../../../src/engine/adresseDeCreation';
 import { statblockDeLaCreature } from '../../../src/data/valeursNeuves';
 import { emptyScene } from '../../../src/noyau/monde/scene';
 import { parseTraitInstance } from '../../../src/data/refFormatLivre';
-import { idsDeLaSousListe } from '../../../src/data/schemas/grammaire/ref';
+import { idsDeLaSousListe } from '../../../src/data/schemas/catalogue/ids';
+import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { CIBLE_D_APPARTENANCE } from '../../../src/data/schemas/grammaire/sousListes';
 import { VOCABULAIRES } from '../../../src/data/schemas/grammaire/vocabulaires';
 import type { Fragment } from '../../../src/data/schemas/source/decoupe';
@@ -401,7 +402,7 @@ describe('l’éditeur de carte par le pont, les zones', () => {
     expect(boutonDe(opaque, 'zone/blocksLoS').presse).toBe(true);
     const barree = presser(boutonDe(opaque, 'zone/barrier'));
     expect([boutonDe(barree, 'zone/barrier').presse, boutonDe(presser(boutonDe(barree, 'zone/barrier')), 'zone/barrier').presse]).toEqual([true, false]);
-    expect(valeursDeLInspecteur(barree, 'valeur/barrier/blockGroups/ajouter').map((v) => (v.jeu as { args: unknown[] }).args.slice(1)), 'barrée, elle offre les groupes qu’elle bloque, au catalogue des Groupes d’appartenance').toEqual(idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE).map((id) => [['barrier', 'blockGroups', 0], id]));
+    expect(valeursDeLInspecteur(barree, 'valeur/barrier/blockGroups/ajouter').map((v) => (v.jeu as { args: unknown[] }).args.slice(1)), 'barrée, elle offre les groupes qu’elle bloque, au catalogue des Groupes d’appartenance').toEqual(idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus()).map((id) => [['barrier', 'blockGroups', 0], id]));
     expect(inspecteur(opaque).some((el) => el.id.startsWith('valeur/barrier')), 'ouverte, aucun').toBe(false);
 
     expect(inspecteur(posee).find((el) => el.id === 'zone/couvre')).toMatchObject({ type: 'ligne', texte: 'Aucune entrée de fiche couverte.' });

@@ -32,13 +32,13 @@ describe('la référence à une table de Talents, de l’atelier à la création
 
       const d = withSpecies(newDraft(1), espece.id);
       const page = () => rubriquesDeLaPage(d, 'skills.talents');
-      expect(page().find((r) => r.id === 'tirage')?.libelle).toBe('Tirer 2 Talents au 1d100');
+      expect(page().find((r) => r.id === 'tirage')).toMatchObject({ donnees: { genre: 'talents', n: 2, des: [{ n: 1, sides: 100 }] } });
       const adresseChoix = adresseDeCreation.especeTalent(2);
       const option = speciesTalentChoiceEntries(d).find((choix) => choix.adresse === adresseChoix)?.options.find((o) => 'table' in o);
       expect(option).toEqual({ pick: 1, table: { id } });
       const dChoisi = apresLeGeste(d, { geste: 'talentDEspece', args: [adresseChoix, option!] });
       const geste = rubriquesDeLaPage(dChoisi, 'skills.talents').find((r) => r.id === 'tirage');
-      expect(geste?.libelle).toBe('Tirer 3 Talents au 2d6 et 1d100');
+      expect(geste).toMatchObject({ donnees: { genre: 'talents', n: 3, des: [{ n: 2, sides: 6 }, { n: 1, sides: 100 }] } });
       if (geste?.genre !== 'geste') throw new Error('Tirage de Talents absent');
       const tire = apresLeGeste(dChoisi, geste.geste);
       expect(speciesTalentRandomDrawn(tire).find((r) => r.adresse === adresseDeCreation.especeTirage(2, 0))?.ref)

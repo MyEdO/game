@@ -772,7 +772,8 @@ test('la SOURCE du train : REST et deux documents GraphQL fixes, aucun geste de 
     for (const nom of ['-X', '--method']) {
       const i = argv.indexOf(nom)
       if (i === -1) continue
-      const permise = argv[i + 1] === 'POST'
+      const ccr = argv.length === 4 && argv[1] === '-X' && argv[2] === 'PUT' && argv[3] === 'repos/${depot}/pulls/${numero}/ccr/auto_merge'
+      const permise = argv[i + 1] === 'POST' || ccr
       assert.ok(permise, `méthode interdite au train : ${dit}`)
     }
     assert.equal(argv.some((a) => /state=closed/.test(a)), false, `geste de fermeture : ${dit}`)
@@ -822,7 +823,7 @@ test('#2626 contexte du train : refus auto puis repli conserve la tête', () => 
   })
   syncBuiltinESMExports()
   try {
-    const ctx = contexteDe({ racine: RACINE, branche: 'chantier/2437', options: {}, journaliser: () => {}, fdLog: 'ignore', maintenant: () => JEUNE_2495 })
+    const ctx = contexteDe({ racine: RACINE, branche: 'chantier/2437', options: {}, journaliser: () => {}, fdLog: 'ignore', maintenant: () => JEUNE_2495, env: {} })
     const vu = ctx.demanderFusion({ numero: 7, sha })
     assert.deepEqual(vu, { ok: true, statut: 'enqueued', deja: true, compte: 'cgauche', entree })
     const mutation = appels.find((a) => a.args.includes('graphql') && JSON.parse(a.options.input).query.startsWith('mutation'))
@@ -1602,7 +1603,7 @@ test('#2499 train composé : entrée jeune puis absence de groupe nommée sans n
   })
   syncBuiltinESMExports()
   try {
-    const reel = contexteDe({ racine: RACINE, branche: 'chantier/2499', options: {}, journaliser: () => {}, fdLog: 'ignore', maintenant: () => horloge })
+    const reel = contexteDe({ racine: RACINE, branche: 'chantier/2499', options: {}, journaliser: () => {}, fdLog: 'ignore', maintenant: () => horloge, env: {} })
     const { ctx } = ctxFile({ pr: REST({ head: { sha } }), branche: [{ ...courseDeBrancheVerte, headSha: sha }], fileTimeoutMin: 30 })
     ctx.demanderFusion = (p) => { demandes++; return reel.demanderFusion(p) }
     ctx.etatFileDePr = reel.etatFileDePr
@@ -1615,6 +1616,121 @@ test('#2499 train composé : entrée jeune puis absence de groupe nommée sans n
     assert.ok(lectures >= 4)
   } finally { api.mock.restore(); syncBuiltinESMExports() }
 })
+
+for (const cas of [
+  'fusion', 'déjà armée', 'reprise en vol', 'courses illisibles', 'parents illisibles', 'refus du PUT',
+  'tête changée avant le PUT', 'tête changée après le PUT', 'course rouge immédiate', 'course annulée',
+]) {
+  test(`#5234 file distante : ${cas} via REST avec le proxy qui refuse GraphQL`, () => {
+    const sha = PR_2495.headRefOid
+    const commitDeFusion = 'f'.repeat(40)
+    const pr = REST({ head: { sha }, merged: false, auto_merge: null })
+    const fusionnee = { ...pr, state: 'closed', merged: true, merge_commit_sha: commitDeFusion }
+    const dejaArmee = { ...pr, auto_merge: { enabled_at: '2026-11-28T16:00:00Z', enabled_by: { login: 'cgauche' } } }
+    const divergente = { ...pr, head: { sha: 'b'.repeat(40) } }
+    const lu = (stdout) => ({ status: 0, stdout: JSON.stringify(stdout), stderr: '' })
+    const refus = (stderr) => ({ status: 1, stdout: '', stderr })
+    const lectures = {
+      fusion: [pr, pr, pr, pr, fusionnee],
+      'déjà armée': [dejaArmee, pr, fusionnee],
+      'reprise en vol': [pr, pr, fusionnee],
+      'courses illisibles': [pr, pr, fusionnee],
+      'parents illisibles': [pr, pr],
+      'refus du PUT': [pr, pr],
+      'tête changée avant le PUT': [pr, divergente],
+      'tête changée après le PUT': [pr, pr, divergente],
+      'course rouge immédiate': [pr, pr, pr],
+      'course annulée': [pr, pr, pr, pr, pr, pr, fusionnee],
+    }[cas]
+    const gestes = []
+    const route = `repos/${DEPOT}/pulls/7`
+    const api = mock.method(childProcess, 'spawnSync', (executable, args) => {
+      assert.equal(executable, 'gh')
+      if (args.includes('graphql') || args[0] === 'pr') return refus('gh: GitHub GraphQL is not available from Claude Code sessions')
+      if (args.includes('PUT')) {
+        assert.deepEqual(args, ['api', '-X', 'PUT', `${route}/ccr/auto_merge`])
+        gestes.push('PUT')
+        return ['refus du PUT', 'reprise en vol', 'courses illisibles', 'parents illisibles'].includes(cas)
+          ? refus('gh: auto-merge indisponible') : lu({ enabled: true, merge_method: 'merge' })
+      }
+      assert.deepEqual(args, ['api', route])
+      assert.ok(lectures.length, 'lecture REST supplémentaire')
+      gestes.push('GET')
+      return lu(lectures.shift())
+    })
+    syncBuiltinESMExports()
+    try {
+      const reel = contexteDe({
+        racine: RACINE, branche: 'chantier/5234', options: {}, journaliser: () => {}, fdLog: 'ignore',
+        env: { CLAUDE_CODE_REMOTE: 'true' },
+      })
+      const course = {
+        headBranch: 'gh-readonly-queue/main/pr-7-abc', headSha: 'c'.repeat(40), status: 'completed',
+        conclusion: cas === 'course annulée' ? 'cancelled' : 'failure', databaseId: 99, workflowName: 'CI',
+      }
+      const ancienne = { ...course, databaseId: 98 }
+      const enVol = { ...course, status: 'in_progress', conclusion: null }
+      const files = {
+        fusion: [[ancienne]],
+        'reprise en vol': [[enVol, ancienne]],
+        'parents illisibles': [[enVol]],
+        'course annulée': [[], [], [course]],
+      }[cas] ?? [[]]
+      const { ctx, lignes } = ctxFile({
+        pr, branche: [{ ...courseDeBrancheVerte, headSha: sha }],
+        files, parents: ['m'.repeat(40), sha], jobs: cas === 'course rouge immédiate' ? ['suite'] : [],
+        fileTimeoutMin: ['course rouge immédiate', 'parents illisibles'].includes(cas) ? 0.002 : 30,
+      })
+      if (cas === 'course rouge immédiate')
+        ctx.coursesDeFile = () => ({ disponible: true, valeur: gestes.includes('PUT') ? [course, ancienne] : [ancienne] })
+      if (cas === 'courses illisibles')
+        ctx.coursesDeFile = () => ({ disponible: false, raison: 'lecture des courses refusée' })
+      if (cas === 'parents illisibles')
+        ctx.parentsDe = () => ({ ok: false, raison: 'lecture des parents refusée' })
+      ctx.demanderFusion = reel.demanderFusion
+      ctx.etatFileDePr = reel.etatFileDePr
+      const journal = { ...journalPush(), tete: sha }
+      const vu = etapeFile.jouer(ctx, journal)
+      assert.equal(journal.ejections ?? 0, cas === 'course annulée' ? 1 : 0)
+      if (cas === 'parents illisibles') {
+        assert.deepEqual(gestes, ['GET'])
+        assert.equal(vu.indetermine, true)
+        assert.ok(lignes.some((ligne) => ligne.includes('parents du groupe illisibles avant la demande : lecture des parents refusée')), lignes.join(''))
+        return
+      }
+      if (['fusion', 'déjà armée', 'reprise en vol', 'courses illisibles', 'course annulée'].includes(cas)) {
+        assert.equal(vu.ok, true, vu.raison)
+        assert.equal(vu.detail.fusion, commitDeFusion)
+        const observation = {
+          'reprise en vol': 'course de file en-vol',
+          'courses illisibles': 'courses de file illisibles avant la demande : lecture des courses refusée',
+        }[cas] ?? 'course de file absente'
+        assert.ok(lignes.some((ligne) => ligne.includes(observation)), lignes.join(''))
+      } else {
+        assert.equal(vu.ok, false)
+        const motif = {
+          'refus du PUT': /auto-merge indisponible/,
+          'tête changée avant le PUT': /tête de PR changée/,
+          'tête changée après le PUT': /tête de PR changée/,
+          'course rouge immédiate': /éjectée par la course .*\/runs\/99.*jobs rouges : suite/,
+        }[cas]
+        assert.match(vu.raison, motif)
+      }
+      const attendus = {
+        fusion: ['GET', 'GET', 'PUT', 'GET', 'GET', 'GET'],
+        'déjà armée': ['GET', 'GET', 'GET'],
+        'reprise en vol': ['GET', 'GET', 'GET'],
+        'courses illisibles': ['GET', 'GET', 'GET'],
+        'refus du PUT': ['GET', 'GET', 'PUT'],
+        'tête changée avant le PUT': ['GET', 'GET'],
+        'tête changée après le PUT': ['GET', 'GET', 'PUT', 'GET'],
+        'course rouge immédiate': ['GET', 'GET', 'PUT', 'GET'],
+        'course annulée': ['GET', 'GET', 'PUT', 'GET', 'GET', 'GET', 'GET', 'PUT', 'GET'],
+      }[cas]
+      assert.deepEqual(gestes, attendus)
+    } finally { api.mock.restore(); syncBuiltinESMExports() }
+  })
+}
 
 test('file : une PR FUSIONNÉE rend vert, avec le commit de fusion et le temps d’ATTENTE', () => {
   const { ctx } = ctxFile({ pr: REST({ state: 'closed', merged_at: 'x', merge_commit_sha: 'f'.repeat(40) }) })

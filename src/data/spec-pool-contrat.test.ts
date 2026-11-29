@@ -12,7 +12,9 @@ import tavernGamesJson from './tavernGames.json';
 import crewRolesJson from './crew-roles.json';
 import { schema as activitiesSchema } from './schemas/defs/activities';
 import { schema as talentsSchema } from './schemas/defs/talents';
-import { estSpecialisable, refOuSpec, specAuCatalogue } from './schemas/grammaire/ref';
+import { refOuSpec } from './schemas/grammaire/ref';
+import { estSpecialisable, specAuCatalogue } from './schemas/catalogue/ids';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { nommerNoeud } from './schemas/grammaire/meta';
 
 /**
@@ -52,7 +54,7 @@ const EST_COMPETENCE = new Set<string>(skills.map((s) => s.id));
 /** La spéc `spec` est-elle au catalogue de la def `def` (`specAuCatalogue`) ? Son type se lit à
  *  l'IDENTITÉ de la def : un id peut nommer une Compétence ET un Talent. */
 const auCatalogue = (def: (typeof DEFS)[number], spec: string): boolean =>
-  specAuCatalogue((skills as readonly object[]).includes(def) ? 'skill' : 'talent', def.id, spec);
+  specAuCatalogue((skills as readonly object[]).includes(def) ? 'skill' : 'talent', def.id, spec, catalogueDuProcessus());
 
 /** Toutes les refs `(defId, spec)` d'une porte joueur. La clé de def se lit d'ABORD sur les champs
  *  QUALIFIÉS (`skillId`/`talentId`/`skill`), PUIS sur l'`id` du nœud lui-même : depuis la référence
@@ -205,11 +207,11 @@ describe('L2 #1548 — toute Compétence spécialisable propose au moins une sp�
   it('les défs à `specsSource` sont bien DANS le périmètre (le volet inline les saute)', () => {
     const parSource = skills.filter((s) => s.specsSource && (s.specs ?? []).length === 0);
     expect(parSource.length).toBeGreaterThan(0);
-    expect(parSource.every((s) => estSpecialisable('skill', s.id))).toBe(true);
+    expect(parSource.every((s) => estSpecialisable('skill', s.id, catalogueDuProcessus()))).toBe(true);
   });
 
   it('aucune Compétence spécialisable n’a un pool VIDE', () => {
-    const vides = skills.filter((s) => estSpecialisable('skill', s.id) && specPoolOf(s).length === 0).map((s) => s.id);
+    const vides = skills.filter((s) => estSpecialisable('skill', s.id, catalogueDuProcessus()) && specPoolOf(s).length === 0).map((s) => s.id);
     expect(
       vides,
       `Compétence(s) au catalogue NON VIDE mais sans aucune spéc \`pool\` — \`designateSpec\` (src/noyau/monde/spawn.ts) n'a aucun candidat à tirer et LÈVE :\n${vides.join('\n')}`,

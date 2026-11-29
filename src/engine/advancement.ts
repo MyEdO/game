@@ -177,14 +177,18 @@ export function isCareerLevelComplete(
   const charKeys = opts.careerChars; // déjà des CharKey
   if (!charKeys.length || !charKeys.every((k) => (hero.charAdvances?.[k] ?? 0) >= req)) return false;
 
-  let held = 0;
-  for (const slot of opts.skillSlots) {
-    const tenues = hero.skills.filter((s) => tientLEmplacement(slot, opts.designations, s.id, s.spec));
-    if (Math.max(0, ...tenues.map((s) => s.advances ?? 0)) >= req) held += 1;
-  }
-  if (held < CAREER_SKILLS_ADVANCED) return false;
+  if (competencesDeCompletionValidees(hero, level, opts) < CAREER_SKILLS_ADVANCED) return false;
 
   return tientUnTalentDuNiveau(hero, opts.talentSlots, opts.designations);
+}
+
+/** LDB 07 l.124 */
+export function competencesDeCompletionValidees(
+  hero: Pick<Combatant, 'skills'>, level: number, opts: Pick<ContexteDeCompletion, 'skillSlots' | 'designations'>,
+): number {
+  const req = careerCompletionAdvances(level);
+  return opts.skillSlots.filter((slot) => hero.skills.some((s) =>
+    s.advances >= req && tientLEmplacement(slot, opts.designations, s.id, s.spec))).length;
 }
 
 /** `hero` tient-il le Talent d'un des emplacements `talentSlots` (`slotRef`) ? LDB 07 l.124 */

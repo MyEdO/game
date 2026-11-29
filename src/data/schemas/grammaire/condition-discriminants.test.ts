@@ -5,7 +5,8 @@ import type { Condition } from '../../../engine/flowCore';
 import { CONDITION_TOUJOURS, recast } from '../../valeursNeuves';
 import { CONDITIONS_RESERVEES, conditionSchema, hasConditionSchema, hasWhatSchema, mecaniqueDe } from './mecanique';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
-import { idsDe, idsDeLaSousListe } from './ref';
+import { idsDe, idsDeLaSousListe } from '../catalogue/ids';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { CIBLE_D_APPARTENANCE } from './sousListes';
 
 const tousLesRegimes = Object.fromEntries(CONDITIONS_RESERVEES.map((kind) => [`condition.${kind}`, 'admis'] as const));
@@ -35,14 +36,14 @@ function temoinsDe(kind: Condition['kind']): Condition[] {
     case 'skill':
     case 'talent':
     case 'career':
-    case 'species': return [{ ...condition, id: [...idsDe(condition.kind)][0] }];
+    case 'species': return [{ ...condition, id: [...idsDe(condition.kind, catalogueDuProcessus())][0] }];
     case 'has': {
       const ids = {
-        group: idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE),
-        talent: [...idsDe('talent')],
-        trait: [...idsDe('trait')],
-        psych: [...idsDe('psychology')],
-        immunity: [...idsDe('damageType')],
+        group: idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus()),
+        talent: [...idsDe('talent', catalogueDuProcessus())],
+        trait: [...idsDe('trait', catalogueDuProcessus())],
+        psych: [...idsDe('psychology', catalogueDuProcessus())],
+        immunity: [...idsDe('damageType', catalogueDuProcessus())],
       } satisfies Record<typeof hasWhatSchema.options[number], readonly string[]>;
       return hasWhatSchema.options.map((what) => hasConditionSchema.parse({ kind: 'has', who: condition.who, what, ref: { id: ids[what][0] } }));
     }

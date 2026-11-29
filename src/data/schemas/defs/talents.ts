@@ -115,7 +115,7 @@ const doc = document(
     codex: { keys: ['talents'] },
     edit: { dataset: 'talents' },
   },
-  // `specsOpen` : lu par `entreeOuverte` (`grammaire/ref.ts`).
+  // `specsOpen` : lu par `entreeOuverte` (`catalogue/marqueurs.ts`).
   { exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['specsOpen'] } },
 );
 

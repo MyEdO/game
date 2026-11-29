@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url'
 import { listerArbre } from '../guards/lib/lister.mjs'
 import { tableTotale } from '../../src/lib/tableTotale.ts'
 import { execFileResilient } from '../guards/lib/spawnResilient.mjs'
-import { MANIFESTE, racinesDeMods } from './racines.mjs'
+import { MANIFESTE, SKILLS, aUnManifesteDeMod, racinesDeMods } from './racines.mjs'
 
 /** Version ÉPINGLÉE du CLI Claude Code : l'API des mods est « EARLY ACCESS », elle se monte à la main. */
 export const VERSION_CLAUDE = '2.1.289'
@@ -193,12 +193,12 @@ export function verifier(mods, { lanceur = lancer, racineTemp = tmpdir(), env = 
 
 if (import.meta.main) {
   const arguments_ = process.argv.slice(2).map((a) => resolve(a))
-  const sansManifeste = arguments_.filter((a) => !existsSync(join(a, MANIFESTE)))
+  const sansManifeste = arguments_.filter((a) => !aUnManifesteDeMod(a))
   if (sansManifeste.length > 0) {
     process.stderr.write(`[mods:check] pas un mod (${MANIFESTE} absent) : ${sansManifeste.join(', ')}\n`)
     process.exit(2)
   }
-  const mods = arguments_.length > 0 ? arguments_ : racinesDeMods(join(RACINE, '.claude', 'skills'))
+  const mods = arguments_.length > 0 ? arguments_ : racinesDeMods(join(RACINE, SKILLS))
   if (mods.length === 0) {
     process.stdout.write('[mods:check] aucun mod\n')
     process.exit(0)

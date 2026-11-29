@@ -92,7 +92,10 @@ import {
 } from '../../data';
 import { modeleDe, type CleDeProgression } from '../../engine/modeleDeProgression';
 import { procedureDe, type CharMode, type Gain, type MethodeTenue } from './procedure';
-import { estSpecialisable, type RefDesignee, type RefASpecialisation, memeSpecialisation } from '../../data/schemas/grammaire/ref';
+import { type RefDesignee, type RefASpecialisation, memeSpecialisation } from '../../data/schemas/grammaire/ref';
+import { estSpecialisable } from '../../data/schemas/catalogue/ids';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { TirageDeTalents } from '../../data/schemas/grammaire/avancement';
 import type { Appearance } from '../../engine/authoringAppearance';
 import { generateName } from '../../engine/names';
@@ -778,8 +781,8 @@ export function withSpeciesSkillSpec(d: CreatorDraft, ref: RefASpecialisation, s
   return { ...d, speciesPlus5: d.speciesPlus5.map(poser), speciesPlus3: d.speciesPlus3.map(poser) };
 }
 
-/** Une Compétence retenue attend-elle sa spécialisation (joker, LDB 09 l.38) ? */
-export const attendSaSpec = (r: RefDesignee): boolean => r.spec == null && estSpecialisable('skill', r.id);
+/** Une Compétence retenue attend-elle sa spécialisation sous `cat` (joker, LDB 09 l.38) ? */
+export const attendSaSpec = (r: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean => r.spec == null && estSpecialisable('skill', r.id, cat);
 
 /** Sorts de Magie mineure INCLUS au Talent (LDB 10 l.714) : quota à choisir = BFM FINAL du probe
  *  (Augmentations gratuites + talents « +5 FM » appliqués, même pipeline que createHero) — 0 sans
@@ -1176,7 +1179,7 @@ function messageDesCompetencesDeRace(d: CreatorDraft): string | null {
     return t(plus3 ? 'crea.competencesDEspece' : 'crea.competencesDEspeceA5', { plus5, plus3 });
   const cles = [...d.speciesPlus5, ...d.speciesPlus3].map((r) => refKey(r.id, r.spec));
   if (new Set(cles).size !== cles.length) return t('crea.competenceDEspeceDouble');
-  const sansSpec = [...d.speciesPlus5, ...d.speciesPlus3].find(attendSaSpec);
+  const sansSpec = [...d.speciesPlus5, ...d.speciesPlus3].find((r) => attendSaSpec(r));
   if (sansSpec) return t('crea.choisirSpecialisation', { nom: refLabel('skills', sansSpec) });
   return null;
 }

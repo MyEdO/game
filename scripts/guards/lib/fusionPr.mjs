@@ -15,6 +15,48 @@ export const refusDEnfileur = ({ depot, numero, compte, message }) =>
 
 const surUneLigne = (texte) => String(texte ?? '').replace(/\s*[\r\n]+\s*/g, ' ').trim()
 
+const identiteValide = ({ depot, numero, sha }) => typeof depot === 'string' && /^[\w.-]+\/[\w.-]+$/.test(depot)
+  && /^[1-9]\d*$/.test(String(numero)) && Number.isSafeInteger(Number(numero)) && estShaComplet(sha)
+
+function restDe(vu) {
+  if (!vu.ok) return vu
+  try {
+    return { ok: true, data: JSON.parse(vu.stdout) }
+  } catch (e) { return { ok: false, raison: `REST illisible : ${e.message}` } }
+}
+
+export function etatFileDePrRest({ depot, numero, sha, appel }) {
+  if (!identiteValide({ depot, numero, sha })) return { ok: false, raison: 'lecture de PR : identité ou tête invalide' }
+  const lu = restDe(appel(['api', `repos/${depot}/pulls/${numero}`]))
+  if (!lu.ok) return lu
+  const pr = lu.data
+  if (pr?.number !== Number(numero) || !estShaComplet(pr.head?.sha)
+    || !['open', 'closed'].includes(pr.state) || typeof pr.merged !== 'boolean' || (pr.merged && pr.state !== 'closed'))
+    return { ok: false, raison: 'REST identité de PR hors schéma' }
+  if (pr.head.sha !== sha) return { ok: false, raison: `tête de PR changée : ${pr.head.sha}, pas la tête publiée ${sha}` }
+  if (pr.merged) return estShaComplet(pr.merge_commit_sha)
+    ? { ok: true, statut: 'merged', fusion: pr.merge_commit_sha }
+    : { ok: false, raison: 'REST PR fusionnée sans commit valide' }
+  if (pr.state !== 'open') return { ok: false, raison: 'REST PR fermée sans fusion' }
+  if (pr.auto_merge === null) return { ok: true, fileObservable: false }
+  const { enabled_at: activeLe, enabled_by: auteur } = pr.auto_merge ?? {}
+  if (typeof activeLe !== 'string' || !Number.isFinite(Date.parse(activeLe))) return { ok: false, raison: 'REST auto-merge hors schéma' }
+  const compte = auteur?.login
+  return { ok: true, statut: 'armed', deja: true, fileObservable: false, ...(typeof compte === 'string' && compte.trim() ? { compte } : {}) }
+}
+
+export function fusionDePrRest({ depot, numero, sha, appel }) {
+  const identite = etatFileDePrRest({ depot, numero, sha, appel })
+  if (!identite.ok || identite.statut) return identite
+  const lu = restDe(appel(['api', '-X', 'PUT', `repos/${depot}/pulls/${numero}/ccr/auto_merge`]))
+  if (!lu.ok) return lu
+  if (lu.data?.enabled !== true || lu.data.merge_method !== 'merge')
+    return { ok: false, raison: 'CCR : armement auto-merge non confirmé' }
+  const confirmation = etatFileDePrRest({ depot, numero, sha, appel })
+  if (!confirmation.ok || confirmation.statut) return confirmation
+  return { ...confirmation, statut: 'armed' }
+}
+
 function graphqlDe(vu) {
   if (!vu.ok) return { ok: false, raison: vu.raison ?? 'GraphQL refusé' }
   try {
@@ -83,8 +125,7 @@ export function etatFileDePr({ depot, numero, sha, appel, maintenant = Date.now 
 }
 
 export function fusionDePr({ depot, numero, sha, appel, maintenant = Date.now, journaliser = () => {} }) {
-  if (typeof depot !== 'string' || !/^[\w.-]+\/[\w.-]+$/.test(depot)
-    || !/^[1-9]\d*$/.test(String(numero)) || !Number.isSafeInteger(Number(numero)) || !estShaComplet(sha))
+  if (!identiteValide({ depot, numero, sha }))
     return { ok: false, raison: 'demande de fusion : identité ou tête invalide' }
   const lireFile = () => {
     const vue = etatFileDePr({ depot, numero, sha, appel, maintenant })

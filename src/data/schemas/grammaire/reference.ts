@@ -35,21 +35,20 @@ import { tableTotale } from '../../../lib/tableTotale';
 import {
   affinerAvecCatalogues,
   idDe,
-  marqueurDeLaForme,
   messageDeFormes,
   parmi,
-  porteLeMarqueur,
   raffinementDeCatalogue,
   recordDIds,
   ref,
   refOuSpec,
   refs,
   refTypee,
-  refusDeSpec,
   type LecturesDuRaffinement,
+  type RefusDeSpec,
   type Parmi,
 } from './ref';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
+import { porteLeMarqueur, type FormeDeMarqueur } from '../catalogue/marqueurs';
 import { cibleDeLArg, estCibleType, individusNommes, varianteAdmise, varianteDe } from '../../../engine/psych/ciblage';
 
 /**
@@ -65,11 +64,7 @@ import { cibleDeLArg, estCibleType, individusNommes, varianteAdmise, varianteDe 
  * def du Trait DÉCLARE (`marqueurDeLaForme`) — message nommé (id, valeur, champ attendu), sinon `null`.
  * Appelé par le schéma d'instance ci-dessous.
  */
-export function refusDArgDeTrait(
-  id: string,
-  arg: string,
-  lireForme: (id: string, arg: string) => ReturnType<typeof marqueurDeLaForme> = (id, arg) => marqueurDeLaForme('trait', id, arg),
-): string | null {
+export function refusDArgDeTrait(id: string, arg: string, lireForme: (id: string, arg: string) => FormeDeMarqueur | undefined): string | null {
   const forme = lireForme(id, arg);
   return forme ? `Trait « ${id} » : « ${arg} » est ${forme.nature} — il s'écrit en « ${forme.champ} » (nombre), jamais en « arg ».` : null;
 }
@@ -82,25 +77,17 @@ const CAPACITES_DE_TRAIT = { plage: 'indice', parLocalisation: 'parLocalisation'
 type CapaciteDuTrait = keyof typeof CAPACITES_DE_TRAIT;
 const CHAMPS_A_CAPACITE = Object.keys(CAPACITES_DE_TRAIT) as CapaciteDuTrait[];
 
-const declareLaCapacite = (declarer: (marqueur: string) => (id: string) => boolean) => {
-  const predicats = tableTotale(CHAMPS_A_CAPACITE, (champ) => declarer(CAPACITES_DE_TRAIT[champ]));
-  return (id: string, champ: CapaciteDuTrait): boolean => predicats[champ](id);
-};
-
-const capacitesDuTrait = declareLaCapacite((marqueur) => porteLeMarqueur('trait', marqueur));
-
 export const lireLaCapaciteDuTrait = (lire: LecturesDuRaffinement, champ: CapaciteDuTrait) =>
   lire.catalogue('trait').porteLeMarqueur(CAPACITES_DE_TRAIT[champ]);
 
-/** La def du Trait `id` admet-elle le champ d'instance `champ` ? Lu par le schéma d'instance ci-dessous,
- *  par la saisie (`parseTraitInstance`) et par l'éditeur. */
-export function traitAdmet(id: string, champ: CapaciteDuTrait): boolean {
-  return capacitesDuTrait(id, champ);
+/** La def du Trait `id` sous `cat` admet-elle le champ d'instance `champ` ? Lu par la saisie (`parseTraitInstance`). */
+export function traitAdmet(id: string, champ: CapaciteDuTrait, cat: Catalogue): boolean {
+  return porteLeMarqueur('trait', CAPACITES_DE_TRAIT[champ], id, cat);
 }
 
 /** Refus du champ `champ` sur le Trait `id` quand sa def ne déclare pas la capacité qui l'admet — message
  *  nommé, sinon `null`. Appelé par le schéma d'instance ci-dessous. */
-export function refusDeCapaciteDeTrait(id: string, champ: CapaciteDuTrait, admet = traitAdmet): string | null {
+export function refusDeCapaciteDeTrait(id: string, champ: CapaciteDuTrait, admet: (id: string, champ: CapaciteDuTrait) => boolean): string | null {
   return admet(id, champ) ? null : `Trait « ${id} » : sa def ne déclare pas « ${CAPACITES_DE_TRAIT[champ]} » — « ${champ} » ne s'y pose pas.`;
 }
 
@@ -115,11 +102,7 @@ export const ARG_JOKER = /^(un |une |deux )?au choix$/i;
  * Prédicat UNIQUE, lu par le schéma d'instance ci-dessous ; un registre ouvert admet tout autre texte
  * libre. Une instance porte une seule spécialisation.
  */
-export function refusDArgHorsRegistre(
-  id: string,
-  arg: string,
-  juger: (id: string, spec: string) => ReturnType<typeof refusDeSpec> = (id, spec) => refusDeSpec('trait', id, spec),
-): string | null {
+export function refusDArgHorsRegistre(id: string, arg: string, juger: (id: string, spec: string) => RefusDeSpec | null): string | null {
   const spec = arg.trim();
   if (!spec || ARG_JOKER.test(spec)) return null;
   const refus = juger(id, spec);
@@ -204,7 +187,8 @@ const CHAMPS_DU_TRAIT_POSE = { id: { label: "identifiant" }, value: { label: "va
 /** Les refus du Trait posé : une seule clé de valeur, la capacité de la def, l'`arg` (un individu, hors du
  *  registre, n'est admis que dans une scène, `regime`). EDOC 11 l.648 ; #3045 */
 function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
-  const admet = declareLaCapacite(lire.catalogue('trait').porteLeMarqueur);
+  const predicats = tableTotale(CHAMPS_A_CAPACITE, (champ) => lireLaCapaciteDuTrait(lire, champ));
+  const admet = (id: string, champ: CapaciteDuTrait): boolean => predicats[champ](id);
   const specialisations = lire.specialisations('trait');
   const cat = lire.catalogueLu('trait', 'psychology', 'groupe');
   return (t: TraitPose, ctx: z.RefinementCtx): void => {
@@ -343,7 +327,7 @@ export const qualiteDObjetRefSchema = nommerNoeud(z.union([qualityRefSchema, qua
 /** Les deux branches se lisent sans garde de clé (`q.value`, `q.majoration`) : chacune déclare l'autre clé absente. */
 export type QualiteDObjetRef = (QualityRef & { majoration?: never }) | (z.infer<typeof qualiteMajoreeRefSchema> & { value?: never });
 
-/** `ManiementAlternatif` (`src/data/index.ts`), keyé par les Groupes de Corps à corps qui manient aussi
+/** `ManiementAlternatif` (`schemas/trappings.types.ts`), keyé par les Groupes de Corps à corps qui manient aussi
  *  l'arme : `TrappingData.manieAussi`, `GroupeDArme.manieAussi`. AA 08 l.188 ; AA 08 l.194 ; AA 08 l.343 */
 export const manieAussiSchema = recordDIds('weaponGroup', nommerChamps(z.strictObject({
   qualites: listeSansCle(z.array(qualityRefSchema)).optional(),

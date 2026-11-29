@@ -1231,13 +1231,13 @@ const choixDuPorteur = <S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPort
   (ici) => choixDuChamp(sorte, donnee, ici, cadre);
 
 /** Le retrait de chaque champ, à son chemin, du formulaire du porteur de sorte `sorte`, de donnée `donnee`, dans le
- *  cadre `cadre`, s'écrit-il (`retraitAuFormulaire`, sur sa forme `formeDuPorteur`) ? */
+ *  cadre `cadre`, s'écrit-il (`retraitAuFormulaire`, sur sa forme `formeDuPorteur`, sous le catalogue du cadre) ? */
 export const retraitOffert = <S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPorteur[S], cadre: CadreDuPorteur): ((chemin: readonly Segment[]) => boolean) =>
-  retraitAuFormulaire(formeDuPorteur(sorte, donnee, cadre), donnee, choixDuPorteur(sorte, donnee, cadre));
+  retraitAuFormulaire(formeDuPorteur(sorte, donnee, cadre), donnee, choixDuPorteur(sorte, donnee, cadre), cadre.catalogue);
 
 /** La donnée `donnee` du porteur de sorte `sorte` où `valeur` s'écrit au chemin `chemin` de son formulaire
- *  (`ecritureAuFormulaire`, sur sa forme `formeDuPorteur`, aux choix de son contexte et sur le `Source/` du cadre
- *  `cadre`) ; ou son refus. */
+ *  (`ecritureAuFormulaire`, sur sa forme `formeDuPorteur`, aux choix de son contexte, sur le `Source/` et sous le
+ *  catalogue du cadre `cadre`) ; ou son refus. */
 export const avecLaValeurDuPorteur = <S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPorteur[S], chemin: readonly Segment[], valeur: unknown, cadre: CadreDuPorteur): EcritureDeValeur<DonneeDuPorteur[S]> => {
   if (sorte === 'lieu' && chemin.length === 1 && chemin[0] === 'amarrage' && (valeur === undefined || valeur === 'simple')) {
     const sansCale = { ...donnee } as typeof donnee & Pick<MapPlace, 'constructeurDeBateaux' | 'materiauxCaleSeche'>;
@@ -1245,14 +1245,14 @@ export const avecLaValeurDuPorteur = <S extends SorteDePorteur>(sorte: S, donnee
     delete sansCale.materiauxCaleSeche;
     donnee = sansCale;
   }
-  return ecritureAuFormulaire(formeDuPorteur(sorte, donnee, cadre), donnee, chemin, valeur, choixDuPorteur(sorte, donnee, cadre), cadre.source);
+  return ecritureAuFormulaire(formeDuPorteur(sorte, donnee, cadre), donnee, chemin, valeur, choixDuPorteur(sorte, donnee, cadre), cadre.source, cadre.catalogue);
 };
 
 /** La donnée `donnee` du porteur de sorte `sorte` où l'élément de liste au chemin `chemin` de son formulaire passe
- *  avant le précédent (`monteeAuFormulaire`, sur sa forme `formeDuPorteur`, aux choix de son contexte et sur le
- *  `Source/` du cadre `cadre`) ; ou son refus. */
+ *  avant le précédent (`monteeAuFormulaire`, sur sa forme `formeDuPorteur`, aux choix de son contexte, sur le
+ *  `Source/` et sous le catalogue du cadre `cadre`) ; ou son refus. */
 export const avecLElementMonte = <S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPorteur[S], chemin: readonly Segment[], cadre: CadreDuPorteur): EcritureDeValeur<DonneeDuPorteur[S]> =>
-  monteeAuFormulaire(formeDuPorteur(sorte, donnee, cadre), donnee, chemin, choixDuPorteur(sorte, donnee, cadre), cadre.source);
+  monteeAuFormulaire(formeDuPorteur(sorte, donnee, cadre), donnee, chemin, choixDuPorteur(sorte, donnee, cadre), cadre.source, cadre.catalogue);
 
 /** La donnée `donnee` du porteur de sorte `sorte` où l'adresse de prose au chemin `chemin` de son formulaire est
  *  rescellée après relecture (`rescellementAuFormulaire`, sur le `Source/` du cadre `cadre`) ; ou son refus. */
@@ -1305,10 +1305,10 @@ interface EcritureDeScene<D> {
  *  montrée : le projet où sa donnée `avant` devient `apres`, sous le catalogue `cat`, ou son refus ; et, pour la sorte qui les a, le projet où un
  *  porteur neuf est créé depuis la sélection `depuis`, avec l'identifiant `avec` qu'elle offre (`avecs`), sous son
  *  identifiant (`undefined` : refusé), et ce qui refuse cette création, dit ; celui où le porteur `de` prend
- *  l'identifiant `vers`, propagé à ce qui le désigne, et ce qui refuse de donner l'identifiant `vers` au porteur `id`, ou
+ *  l'identifiant `vers` sous le catalogue `cat`, propagé à ce qui le désigne, et ce qui refuse de donner l'identifiant `vers` au porteur `id`, ou
  *  à son élément `element`, adressé par son parent `parent` quand sa clé n'est unique que dans lui, dit (`null` :
  *  retenu) ; celui où le porteur `id` est retiré ; celui où l'élément `de` de la sous-collection à clé du porteur `id`,
- *  adressé de même, prend l'identifiant `vers` ; celui où son élément `element` est retiré ; et ce
+ *  adressé de même, prend l'identifiant `vers` sous `cat` ; celui où son élément `element` est retiré ; et ce
  *  qui refuse le retrait du porteur `id`, ou de son élément `element`, dit. Un renommage sous un identifiant vide ou déjà
  *  pris rend le projet tel quel. `entrees` : les entrées des fiches de dossier que l'hôte sert à la
  *  session (`SessionDEdition`, `entreesDeFiche`). #3606 */
@@ -1317,10 +1317,10 @@ export interface EcritureDuPorteur<D> {
   creer?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, avec: string | undefined, entrees: readonly EntreeNommee[]) => { projet: ProjetDEdition; id: string } | undefined;
   refusDeCreer?: (projet: ProjetDEdition, sceneId: string, depuis: Sel) => string | undefined;
   avecs?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, entrees: readonly EntreeNommee[]) => readonly string[];
-  renommer?: (projet: ProjetDEdition, sceneId: string, de: string, vers: string, entrees: readonly EntreeNommee[]) => ProjetDEdition;
-  refusDeRenommer?: (projet: ProjetDEdition, sceneId: string, id: string, vers: string, element: string | undefined, entrees: readonly EntreeNommee[], parent?: string) => string | null;
+  renommer?: (projet: ProjetDEdition, sceneId: string, de: string, vers: string, entrees: readonly EntreeNommee[], cat: Catalogue) => ProjetDEdition;
+  refusDeRenommer?: (projet: ProjetDEdition, sceneId: string, id: string, vers: string, element: string | undefined, entrees: readonly EntreeNommee[], parent: string | undefined, cat: Catalogue) => string | null;
   retirer?: (projet: ProjetDEdition, sceneId: string, id: string) => ProjetDEdition;
-  renommerElement?: (projet: ProjetDEdition, sceneId: string, id: string, de: string, vers: string, parent?: string) => ProjetDEdition;
+  renommerElement?: (projet: ProjetDEdition, sceneId: string, id: string, de: string, vers: string, parent: string | undefined, cat: Catalogue) => ProjetDEdition;
   retirerElement?: (projet: ProjetDEdition, sceneId: string, id: string, element: string) => ProjetDEdition;
   refusDeRetirer?: (projet: ProjetDEdition, sceneId: string, id: string, element?: string) => string | undefined;
 }
@@ -1541,7 +1541,7 @@ const REECRITURES: { readonly [R in RegistreCreable]?: (entree: NarratifBlock[R]
 function ecritureDuRegistre<R extends RegistreCreable>(registre: R): EcritureDuPorteur<DonneeDuPorteur[R]> {
   const cible = (id: string, sous?: string): CibleNarrative => (sous === undefined ? { registre, id } : { registre, id, sous });
   const sousEntrees = SOUS_ENTREES[registre] && {
-    renommerElement: (projet: ProjetDEdition, _sceneId: string, id: string, de: string, vers: string) => renommeAuProjet(projet, cible(id, de), vers),
+    renommerElement: (projet: ProjetDEdition, _sceneId: string, id: string, de: string, vers: string, _parent: string | undefined, cat: Catalogue) => renommeAuProjet(projet, cible(id, de), vers, cat),
     retirerElement: (projet: ProjetDEdition, _sceneId: string, id: string, element: string) => retireDuProjet(projet, cible(id, element)),
   };
   const reecrite = (REECRITURES[registre] ?? ((entree) => entree)) as (entree: DonneeDuPorteur[R]) => DonneeDuPorteur[R];
@@ -1557,8 +1557,8 @@ function ecritureDuRegistre<R extends RegistreCreable>(registre: R): EcritureDuP
       const corps = CORPS_NEUFS[registre](projet.narratif);
       return typeof corps === 'string' ? corps : undefined;
     },
-    renommer: (projet, _sceneId, de, vers) => renommeAuProjet(projet, cible(de), vers),
-    refusDeRenommer: (projet, _sceneId, id, vers, element) => refusDeRenommage(projet.narratif, cible(id, element), vers),
+    renommer: (projet, _sceneId, de, vers, _entrees, cat) => renommeAuProjet(projet, cible(de), vers, cat),
+    refusDeRenommer: (projet, _sceneId, id, vers, element, _entrees, _parent, cat) => refusDeRenommage(projet.narratif, cible(id, element), vers, cat),
     retirer: (projet, _sceneId, id) => retireDuProjet(projet, cible(id)),
     refusDeRetirer: (projet, _sceneId, id, element) => refusDeRetraitNarratif(projet, cible(id, element)),
     ...sousEntrees,
@@ -1665,9 +1665,9 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
 /** Le projet `projet`, où la scène `sceneId` est montrée, sans le porteur `porteur`, ou sans son élément `element` de sa
  *  sous-collection à clé, retiré par la table de sa sorte (`ECRITURES_DES_PORTEURS`, `retirer`, `retirerElement`) ; ou
  *  son refus : celui que la table dit (`refusDeRetirer`), sinon la première faute du parse de son document (`DOCUMENTS`,
- *  `schema`) que le document d'avant ne portait pas (`fauteNeuve`), dite ; un document retiré avec son porteur singulier
+ *  `schema`) sous le catalogue `cat` que le document d'avant ne portait pas (`fauteNeuve`), dite ; un document retiré avec son porteur singulier
  *  n'en porte aucune. `undefined` : sa sorte ne le retire pas par la table. */
-export function projetSansLePorteur(projet: ProjetDEdition, sceneId: string, porteur: { sorte: SorteDePorteur; id: string }, element?: string): { ok: true; valeur: ProjetDEdition } | { ok: false; regle: string } | undefined {
+export function projetSansLePorteur(projet: ProjetDEdition, sceneId: string, porteur: { sorte: SorteDePorteur; id: string }, element: string | undefined, cat: Catalogue): { ok: true; valeur: ProjetDEdition } | { ok: false; regle: string } | undefined {
   const { retirer, retirerElement, refusDeRetirer } = ECRITURES_DES_PORTEURS[porteur.sorte];
   const retrait = element === undefined
     ? retirer && ((p: ProjetDEdition) => retirer(p, sceneId, porteur.id))
@@ -1678,7 +1678,7 @@ export function projetSansLePorteur(projet: ProjetDEdition, sceneId: string, por
   const apres = retrait(projet);
   const document = DOCUMENTS[accesDe(porteur.sorte).document] as { lire: (p: ProjetDEdition, id: string) => unknown; schema: unknown };
   const lu = document.lire(apres, sceneId);
-  const faute = lu === undefined ? undefined : fauteNeuve(document.schema, document.lire(projet, sceneId), lu);
+  const faute = lu === undefined ? undefined : fauteNeuve(document.schema, document.lire(projet, sceneId), lu, cat);
   return faute === undefined ? { ok: true, valeur: apres } : { ok: false, regle: faute };
 }
 

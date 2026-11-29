@@ -78,7 +78,15 @@ import { t } from '../i18n';
 import { WORLD_STEP_OWNER, type CascadeStep, type PendingCascade } from './pendings';
 import { type RecapLine, recapDe } from './recapLine';
 import { phaseOfKind } from './recapLine';
-import { buildSeaPlan, refusDuDepartEnMer, runSeaDay, startFastVoyage, syncHullWoundsFromVessel, coqueDuNavireDeCampagne } from './seaVoyageFlow';
+import {
+  buildSeaPlan,
+  refusDuDepartEnMer,
+  runSeaDay,
+  startFastVoyage,
+  syncHullWoundsFromVessel,
+  synchroniserAvariesDuNavire,
+  coqueDuNavireDeCampagne,
+} from './seaVoyageFlow';
 import { buildRiverPlan, coqueDeDescente, runRiverDays, vitesseDeDescente } from './riverVoyageFlow';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { Combatant } from '../engine/types';
@@ -545,7 +553,8 @@ export function reprendreLeVoyage(get: Get, set: Set): void {
   const coque = coqueDuNavireDeCampagne(plan, vessel);
   if (coque && vessel) {
     vehicle = { ...coque };
-    syncHullWoundsFromVessel(vehicle, vessel);
+    if (plan.sea) synchroniserAvariesDuNavire(vehicle, vessel);
+    else syncHullWoundsFromVessel(vehicle, vessel);
   }
   // Le jour INTERROMPU, resté sur `plan.recap` (l'embuscade a lu sa météo), est un jour FINI : il entre
   // au log, et la suite part d'une journée neuve ou de la halte (`runTravelDays`, #2533).

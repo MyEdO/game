@@ -1,22 +1,17 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { acheterAuMarche } from './cargaison.testkit';
+import { acheterAuMarche, deDuMarchandeur, etapeCourante, marchanderEtLire, ouvrirLeMarchandageDeVente } from './cargaison.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { imposerLesD100 } from './battleRng.testkit';
+import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { seedBattleRng, battleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { setRule } from '../engine/policy';
 import { creditBourse } from './bourseFlow';
-import { applierDe } from './cascade';
 import { emptyScene } from './monde/scene';
-import { rollMerchantOpposition, type PortProfile } from '../engine/seaVoyage';
-import { rollMerchantSkill as rollLandMerchantSkill } from '../engine/landCargo';
+import { buySellerDR, sellChance, type PortProfile } from '../engine/seaVoyage';
 import { acheterALaHalle, vendreALaHalle } from './landMarketFlow';
 import { persistCarriersCargo } from './carriers';
-import { draineCascadeDifferee, lignesDeLApplier } from './cascade.testkit';
 import { createHero } from '../engine/character';
-import { d100 } from '../engine/dice';
-import { evaluateTest } from '../engine/tests';
 import { testValue } from '../engine/skills';
 import type { Possession } from '../engine/possession';
 import type { CascadeStep } from './pendings';
@@ -31,8 +26,8 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * (l.189-190 : « Chaque Personnage qui apporte son soutien octroie un bonus de +10 au Test ») ; ce
  * qui départage à DR ÉGAL est la Compétence NUE (l.160 : « c'est le groupe avec la Compétence ou la
  * Caractéristique la plus élevée qui l'emporte »). La porte du seam POSE cette valeur nue dans
- * `step.base` (`rollSeam.buildMonoStep` → `skillBaseValue`, `LDB 09 l.17`) : les appliers portuaires
- * la lisent telle quelle, plus rien à défaire.
+ * `step.base` (`rollSeam.buildMonoStep` → `skillBaseValue`, `LDB 09 l.17`), que l'opposition de cascade
+ * oppose au jet figé du marchand (`resoudreOppositionDeCascade`).
  */
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
@@ -51,6 +46,8 @@ function tuneSkill(c: Combatant, skillId: string, want: number): void {
 
 const scene = { id: 'scene-P', label: 'Port', dimensions: { w: 2, h: 2 }, layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }], entities: [], dialogues: [], triggers: [] } as never;
 const PORT: PortProfile = { taille: 4, richesse: 4, production: [] } as PortProfile;
+/** Un port qui demande le bois : la vente y porte un DR de relation au camp du groupe (MDG 15 l.389-397). */
+const PORT_DEMANDEUR: PortProfile = { taille: 10, richesse: 4, production: [], demande: { 'bois-mer': 1 } } as PortProfile;
 
 /** Port + navire + offre, avec un parti donné (bourse créditée pour l'achat). */
 function setupPort(party: Combatant[]): void {
@@ -75,34 +72,8 @@ function pairAvecSoutien(nue = 45): { leader: Combatant; helper: Combatant } {
   return { leader, helper };
 }
 
-/** Le jet du marchand tel que l'applier le tirera (même graine, même appel) — sert à caler le DR du
- *  héros sur celui du marchand : l'égalité de DR est la SEULE situation où le départage se voit. */
-function probeMerchantSL(seed: number, merchantValue: number): number {
-  seedBattleRng(seed);
-  const sl = rollMerchantOpposition(merchantValue, battleRng()).sl;
-  seedBattleRng(seed);
-  return sl;
-}
-
-/** Étape de cascade telle que `rollSeam.buildMonoStep` la construit pour un Test de groupe SOUTENU :
- *  `base` = Niveau de Compétence NU du meneur, `mods` = la ligne de Soutien, cible SOUTENUE. */
-function soutenuStep(kind: string, actorId: string, helperId: string, sl: number, meta: Record<string, unknown>): CascadeStep {
-  return {
-    id: kind, kind, actorId,
-    label: 'Marchandage', rollLabel: 'Marchandage',
-    base: 45, mods: [{ label: 'Soutien', value: 10, by: [{ id: helperId }] }],
-    target: 55,
-    result: { roll: 30, target: 55, sl, success: true },
-    meta,
-  } as CascadeStep;
-}
-
-/** Vend le lot `lot-2` du convoi et JOUE la fenêtre du dé d'acheteur (dé de MONDE, #1426), puis les
- *  maillons différés que sa conséquence enchaîne (mise à prix, Marchandage opposé). */
-function vendLotTerrestre(): void {
-  vendreALaHalle(get, set, 'lot-2');
-  draineCascadeDifferee(get, () => banc.reprendreLesEnAttente());
-}
+/** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur, la vente conclue ; rend la ligne qui le dit. */
+const marchandeEtLit = (d100: number): string => marchanderEtLire(get, () => banc.reprendreLesEnAttente(), d100);
 
 describe('Marchandage PORTUAIRE soutenu : le Soutien ne départage pas (LDB 12 l.160 / l.189-190)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));
@@ -118,64 +89,32 @@ describe('Marchandage PORTUAIRE soutenu : le Soutien ne départage pas (LDB 12 l
     expect(step.target).toBe(55); // …compris dans la CIBLE, là où le RAW le met
   });
 
-  it('ACHAT, DR égal : la Compétence NUE du meneur (45) perd contre le marchand (50) — surcoût, jamais remise', () => {
-    const { leader, helper } = pairAvecSoutien();
+  it('ACHAT, DR égal, le DR de vendeur au camp du commerçant : la Compétence NUE du meneur (40) perd contre la sienne — surcoût', () => {
+    const { leader, helper } = pairAvecSoutien(40);
     setupPort([leader, helper]);
-    const sl = probeMerchantSL(11, 50);
-    const step = soutenuStep('port-achat-marchandage', leader.id, helper.id, sl, { cargoId: 'bois-mer', want: 20, basePrice: 10, merchantValue: 50, merchantNegotiator: false, drDuVendeur: 0 });
-    const out = applierDe('port-achat-marchandage')!(get, set, step, leader, { steps: [step], index: 0 });
-    const line = lignesDeLApplier(out).join(' ');
-    expect(line).toMatch(/surcoût de \d+ %/);
-    expect(line).not.toMatch(/remise/);
+    lesDesA(1, 1, () => acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20));
+    const etape = etapeCourante(get);
+    expect(etape.meta?.opposed?.aT.base).toBeGreaterThan(40);
+    const ligne = marchandeEtLit(deDuMarchandeur(etape, 0, { marchand: buySellerDR(true, false) }));
+    expect(ligne).toMatch(/surcoût de \d+ %/);
   });
 
-  it('VENTE, DR égal : la Compétence NUE du vendeur PJ (45) perd contre l’acheteur (50) — le prix BAISSE', () => {
-    const { leader, helper } = pairAvecSoutien();
+  it('VENTE, DR égal, le DR de relation au camp du groupe : la Compétence NUE du vendeur PJ (45) l’emporte sur celle de l’acheteur — le prix MONTE', () => {
+    const { leader, helper } = pairAvecSoutien(45);
     setupPort([leader, helper]);
-    const sl = probeMerchantSL(11, 50);
-    const step = soutenuStep('port-vente-marchandage', leader.id, helper.id, sl, { lotId: 'lot-1', sellEnc: 20, offerPct: 100, merchantValue: 50, merchantNegotiator: false, drDuVendeur: 0 });
-    const out = applierDe('port-vente-marchandage')!(get, set, step, leader, { steps: [step], index: 0 });
-    const line = lignesDeLApplier(out).join(' ');
-    expect(line).toMatch(/Marchandage \(.*\) : -\d+ %/);
+    const dr = sellChance(PORT_DEMANDEUR, 'bois-mer', 0).drDuVendeur;
+    expect(dr).not.toBe(0);
+    set({ port: { ...get().port!, port: structuredClone(PORT_DEMANDEUR) }, worldMap: { ...get().worldMap!, places: [{ ...get().worldMap!.places[0], port: PORT_DEMANDEUR }] } });
+    get().fenetreChoisir('port', 'vendre', 'lot-1');
+    const etape = ouvrirLeMarchandageDeVente(get, () => banc.reprendreLesEnAttente(), 1, 1);
+    expect(etape.kind).toBe('port-vente-marchandage');
+    expect(etape.meta?.opposed?.aT.base).toBeLessThan(45);
+    const ligne = marchandeEtLit(deDuMarchandeur(etape, 0, { groupe: dr }));
+    expect(ligne).toMatch(/Marchandage \(.*\) : \+\d+ %/);
   });
 });
 
-// ── Marché TERRESTRE (MSRC 13 l.127-131 / l.133-160) : même départage, flux synchrone ────────────
-
-/** Bonus de Soutien visé sur le marché terrestre : 2 soutiens éligibles (LDB 12 l.189-190). */
-const SOUTIEN_TERRESTRE = 20;
-
-interface LandProbe { merchant: number; heroRoll: number; merchantRoll: number }
-
-/** Rejoue la séquence de tirages de `acheterALaHalle` (marchand 2d10+30, puis les deux d100 opposés). */
-function probeLandBuy(seed: number): LandProbe {
-  seedBattleRng(seed);
-  const rng = battleRng();
-  const merchant = rollLandMerchantSkill(rng);
-  return { merchant, heroRoll: d100(rng), merchantRoll: d100(rng) };
-}
-
-/** Idem pour `vendreALaHalle` — un d100 de recherche d'acheteur précède le marchand. */
-function probeLandSell(seed: number): LandProbe {
-  seedBattleRng(seed);
-  const rng = battleRng();
-  d100(rng); // acheteur (Demande ≥ 100 dans ces tests → trouvé au 1ᵉʳ jet)
-  const merchant = rollLandMerchantSkill(rng);
-  return { merchant, heroRoll: d100(rng), merchantRoll: d100(rng) };
-}
-
-/** 1ʳᵉ graine où le Marchandage tombe à DR ÉGAL, la Compétence NUE du meneur SOUS celle du marchand et
- *  sa valeur SOUTENUE au-dessus : la seule configuration où le critère de départage se voit. */
-function findTie(probe: (s: number) => LandProbe): { seed: number; nue: number; merchant: number } {
-  for (let seed = 1; seed <= 800; seed++) {
-    const p = probe(seed);
-    for (let nue = 30; nue < p.merchant; nue++) {
-      if (nue + SOUTIEN_TERRESTRE <= p.merchant) continue;
-      if (evaluateTest(p.heroRoll, nue + SOUTIEN_TERRESTRE).sl === evaluateTest(p.merchantRoll, p.merchant).sl) return { seed, nue, merchant: p.merchant };
-    }
-  }
-  throw new Error('aucune graine de DR égal trouvée');
-}
+// ── Marché TERRESTRE (MSRC 13 l.127-131 / l.133-160) : même départage ───────────────────────────
 
 const LAND_CARRIER = 'convoi-test';
 const convoiPossession = (ownerId: string): Possession =>
@@ -191,7 +130,7 @@ function setupLand(nue: number): Combatant {
   const leader = mk('meneur', 30);
   tuneSkill(leader, 'marchandage', nue);
   const helpers = [mk('soutien-1', 20), mk('soutien-2', 20)];
-  for (const h of helpers) setSkill(h, 'marchandage', 1); // Augmentation minimale exigée (LDB 12 l.195)
+  for (const h of helpers) setSkill(h, 'marchandage', 1); // LDB 12 l.195
   set({
     party: [leader, ...helpers], scene, battle: null, vessel: null,
     worldMap: null, possessions: [convoiPossession(leader.id)],
@@ -206,32 +145,33 @@ function setupLand(nue: number): Combatant {
   return leader;
 }
 
-const bargainLineOf = (): string => get().journal.map((e) => e.texte).find((l) => /Marchandage \(/.test(l)) ?? '';
+/** La Compétence NUE du meneur, sous celle du marchand (dés à 7 : 44) quand sa valeur SOUTENUE la dépasse : la seule
+ *  configuration où le critère de départage se voit. */
+const NUE_TERRESTRE = 40;
 
-describe('Marchandage TERRESTRE soutenu : `resolveOpposed` est le seul juge (MSRC 13 l.127)', () => {
+describe('Marchandage TERRESTRE soutenu : la Compétence nue départage (MSRC 13 l.127 ; LDB 12 l.160)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));
 
   it('ACHAT, DR égal : Compétence NUE sous celle du marchand → surcoût, alors que la valeur SOUTENUE la dépasse', () => {
-    const { seed, nue, merchant } = findTie(probeLandBuy);
-    expect(nue).toBeLessThan(merchant); // Compétence nue PERDANTE
-    expect(nue + SOUTIEN_TERRESTRE).toBeGreaterThan(merchant); // valeur SOUTENUE gagnante (le piège)
-    const leader = setupLand(nue);
-    expect(testValue(leader, { skill: { id: 'marchandage' } })).toBe(nue);
-    seedBattleRng(seed);
-    acheterALaHalle(get, set, LAND_CARRIER, 'vin-eau-de-vie', 40);
-    expect(bargainLineOf()).toMatch(/surcoût de \d+ %/);
-    expect(bargainLineOf()).not.toMatch(/remise/);
+    const leader = setupLand(NUE_TERRESTRE);
+    lesDesA(7, 20, () => acheterALaHalle(get, set, LAND_CARRIER, 'vin-eau-de-vie', 40));
+    const etape = etapeCourante(get);
+    expect(etape.kind).toBe('halle-achat-marchandage');
+    const marchand = etape.meta!.opposed!.aT.base!;
+    expect(NUE_TERRESTRE).toBeLessThan(marchand);
+    expect(testValue(leader, { skill: { id: 'marchandage' } })).toBe(NUE_TERRESTRE);
+    expect(etape.target).toBeGreaterThan(marchand);
+    expect(marchandeEtLit(deDuMarchandeur(etape))).toMatch(/surcoût de \d+ %/);
   });
 
   it('VENTE, DR égal : Compétence NUE sous celle de l’acheteur → le prix BAISSE', () => {
-    const { seed, nue, merchant } = findTie(probeLandSell);
-    expect(nue).toBeLessThan(merchant);
-    expect(nue + SOUTIEN_TERRESTRE).toBeGreaterThan(merchant);
-    expect(testValue(setupLand(nue), { skill: { id: 'marchandage' } })).toBe(nue);
+    setupLand(NUE_TERRESTRE);
     set(persistCarriersCargo(get(), [{ carrierId: LAND_CARRIER, cargo: [{ uid: 'lot-2', cargoId: 'vin-eau-de-vie', enc: 40, basePriceGold: 10 }] }]));
-    seedBattleRng(seed);
-    vendLotTerrestre();
-    expect(bargainLineOf()).toMatch(/Marchandage \(.*\) : -\d+ %/);
+    vendreALaHalle(get, set, 'lot-2');
+    const etape = ouvrirLeMarchandageDeVente(get, () => banc.reprendreLesEnAttente(), 7, 20);
+    expect(etape.kind).toBe('halle-vente-marchandage');
+    expect(NUE_TERRESTRE).toBeLessThan(etape.meta!.opposed!.aT.base!);
+    expect(marchandeEtLit(deDuMarchandeur(etape))).toMatch(/Marchandage \(.*\) : -\d+ %/);
   });
 });
 

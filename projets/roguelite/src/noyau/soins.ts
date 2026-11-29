@@ -14,6 +14,7 @@ import {
   estOperation,
   gesteDeSoins,
   peutTenter,
+  probabiliteDeReussite,
   makeRNG,
   maladieDeclaree,
   MINUTES_PER_DAY,
@@ -30,7 +31,7 @@ import { rollTest } from '../../../../src/engine/tests';
 import { applyHealWounds } from '../../../../src/engine/healing';
 import type { EntreeDuJournal } from '../../../../src/engine/journal';
 import { cureCriticalWounds, hasTreatableTrauma, treatTrauma, removeSurgicalTrauma } from '../../../../src/engine/trauma';
-import { chancesDeReussite, type Visee } from './epreuve';
+import type { Visee } from './epreuve';
 import { lignesDuJournal, ouvrirEnAuto } from './partie';
 
 export type { QualiteDeRepos };
@@ -166,5 +167,9 @@ export function soignerUnCompagnon(soigneur: Combatant, patient: Combatant, grai
  *  (`verdictDuSoin`) et ses chances ; sinon le refus du noyau. */
 export function viseeDuSoin(soigneur: Combatant, patient: Combatant): Visee | { refus: string } {
   const v = verdictDuSoin(soigneur, patient);
-  return 'refus' in v ? v : { competence: skills.find((s) => s.id === HEAL_SKILL)?.label ?? HEAL_SKILL, cible: v.cible, chances: chancesDeReussite(v.cible) };
+  return 'refus' in v ? v : {
+    competence: skills.find((s) => s.id === HEAL_SKILL)?.label ?? HEAL_SKILL,
+    cible: v.cible,
+    chances: Math.round(100 * probabiliteDeReussite(v.cible)),
+  };
 }

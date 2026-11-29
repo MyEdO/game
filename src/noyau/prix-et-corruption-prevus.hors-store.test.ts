@@ -1,13 +1,14 @@
 /**
- * LE PRIX ET LA CORRUPTION PRÉVUS (#4574 lot 3) : la fenêtre de Corruption et celle du Marchandage publient, tant
- * qu'elles attendent leur validation, les faits que leur application rendra — un seul résolveur au jet comme à
- * l'application (`faitDuGainDeCorruption`, `variationDuMarchandage`) ; le négoce du port pose son prix sur son étape.
+ * LE PRIX ET LA CORRUPTION PRÉVUS (#4574 lot 3, #4810) : la fenêtre de Corruption, celle du Marchandage et l'étape du
+ * négoce de cargaison publient, tant qu'elles attendent leur validation, les faits que leur application rendra — un
+ * seul résolveur au jet comme à l'application (`faitDuGainDeCorruption`, `variationDuMarchandage`, la décision du
+ * négoce).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { seedBattleRng } from './battleRng';
+import { battleRng } from './battleRng';
 import { applyEffects } from './combatEffects';
 import { jetsEnVue, type ConsequenceEnVue } from './jetsEnVue';
 import { createHero } from '../engine/character';
@@ -19,10 +20,17 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
 import { testValue } from '../engine/skills';
 import { setRule } from '../engine/policy';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
-import { acheterAuMarche } from './cargaison.testkit';
-import { toBrass, toMoney } from '../engine/money';
-import type { PortProfile } from '../engine/seaVoyage';
+import { partyMoneyTotal, payFromGroup } from './bourseFlow';
+import {
+  acheterAuMarche, aLaHalleDeTest, auPortDeTest, CONVOI_DE_TEST, etapeCourante, ouvrirLeMarchandageDeVente, PORT_DE_TEST, poserLeDeDuMarchandeur, prixEnVue,
+  trancherLaConclusion,
+} from './cargaison.testkit';
+import { lesDesA } from './battleRng.testkit';
+import { devisDAchatEnPort } from './portFlow';
+import { devisDAchatDeCargaison } from './landMarketFlow';
+import { sellOfferPct } from '../engine/landCargo';
+import { fromBrass, toBrass, toMoney } from '../engine/money';
+import { offerPricePct } from '../engine/seaVoyage';
 import type { Jeu } from './etat';
 import type { Combatant, ItemInstance, SkillInstance } from '../engine/types';
 
@@ -159,34 +167,107 @@ describe('la fenêtre du Marchandage prévoit le prix que sa validation fige (LD
   });
 });
 
-describe('le négoce du port pose sur son étape le prix qu’il applique (MDG 15 l.335 ; LDB 59 l.43)', () => {
-  const PORT: PortProfile = { taille: 4, richesse: 4, production: [] } as PortProfile;
+describe('le négoce de cargaison prévoit le prix que sa validation applique (MSRC 13 l.127-131, l.158 ; MDG 15 l.335, l.385 ; LDB 59 l.43)', () => {
+  beforeEach(() => setRule('test-bandes-auto', 'off'));
+  const auPort = (meneur: Combatant): void => auPortDeTest(get, set, [meneur]);
+  const aLaHalle = (meneur: Combatant): void => aLaHalleDeTest(get, set, [meneur]);
 
-  it('achat : le fait de prix est la variation que le lot payé porte', () => {
-    seedBattleRng(1);
-    const [meneur] = tousLesHerosDeScenario(idsDeTest);
-    set({
-      party: [meneur], battle: null, journal: [], pendingCascade: null,
-      scene: { id: 'scene-P', label: 'Port', dimensions: { w: 2, h: 2 }, layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }], entities: [], dialogues: [], triggers: [] },
-      worldMap: { id: 'm', nom: 'x', places: [{ id: 'P', label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'scene-P' }, port: PORT }], routes: [] },
-      vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [], lastVoyageMilles: 0 },
-      port: { placeId: 'P', label: 'Port', port: structuredClone(PORT), offers: [{ cargoId: 'bois-mer', label: 'Bois', enc: 40, basePrice: 10, surplus: false }] },
-    } as never);
-    creditBourse(get, set, meneur.id, { gold: 5000, silver: 0, brass: 0 });
-    expect(acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20)).toBeNull();
-    const etape = get().pendingCascade!.participants[0];
-    expect(etape.kind).toBe('port-achat-marchandage');
+  /** Valide l'étape du négoce par le geste du joueur, le jet du marchandeur posé à `d100` : le prix que la fenêtre
+   *  publie avant la validation, les dés que la validation tire (aucun : l'opposition est figée à l'ouverture, le jet
+   *  du marchandeur est posé) et ce que la bourse a varié. */
+  function validerLeNegoce(genre: string, d100: number) {
+    expect(etapeCourante(get).kind).toBe(genre);
+    poserLeDeDuMarchandeur(get, d100);
+    const prevus = prixEnVue(get);
     const avant = toBrass(partyMoneyTotal(get));
-    imposerLesD100(1, 100); // le meneur, puis le marchand à l'application
-    get().jetLancer('cascade');
+    const espion = vi.spyOn(battleRng(), 'int');
     get().jetValider('cascade');
-    const jouee = get().pendingCascade?.participants.find((s) => s.id === etape.id) ?? etape;
-    const prix = (jouee.faits ?? []).filter((f) => f.genre === 'prix');
-    expect(prix).toHaveLength(1);
-    const [fait] = prix;
-    expect(fait).toMatchObject({ genre: 'prix', cible: meneur.id, camp: 'groupe', sens: 'achat' });
-    expect(fait.valeur, 'le meneur l’emporte : une remise').toBeLessThan(0);
-    expect(avant - toBrass(partyMoneyTotal(get)), 'le lot payé au prix que le fait varie')
-      .toBe(toBrass(toMoney({ gold: Math.round(20 * 10 * (1 + fait.valeur / 100)) })));
+    const desALaValidation = espion.mock.calls.length;
+    espion.mockRestore();
+    banc.reprendreLesEnAttente();
+    return { prevus, desALaValidation, varie: toBrass(partyMoneyTotal(get)) - avant };
+  }
+
+  /** Le marchandeur l'emporte (dé 1 contre un marchand aux dés hauts) : un fait de prix du meneur, publié avant la
+   *  validation, dans le sens du groupe ; la validation ne tire aucun dé. Rend la variation prévue. */
+  function marchandeGagne(genre: string, meneur: Combatant, sens: 'achat' | 'vente') {
+    const r = validerLeNegoce(genre, 1);
+    expect(r.desALaValidation, 'la validation ne tire aucun dé').toBe(0);
+    expect(r.prevus).toHaveLength(1);
+    expect(r.prevus[0]).toMatchObject({ genre: 'prix', qui: meneur.id, detail: { sens } });
+    const { valeur } = r.prevus[0];
+    if (typeof valeur !== 'number') throw new Error('un prix prévu est un pourcentage signé');
+    expect(Math.sign(valeur), 'le groupe l’emporte : le prix va dans son sens').toBe(sens === 'achat' ? -1 : 1);
+    return { valeur, varie: r.varie };
+  }
+
+  it('port, achat d’un lot partiel : le prix payé est le prix affiché que le fait varie', () => {
+    const meneur = negociateur();
+    auPort(meneur);
+    const affiche = devisDAchatEnPort(get(), 'vessel', 'bois-mer', 20).estimationGold;
+    lesDesA(10, 100, () => expect(acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20)).toBeNull());
+    const { valeur, varie } = marchandeGagne('port-achat-marchandage', meneur, 'achat');
+    expect(-varie).toBe(toBrass(toMoney({ gold: Math.round(affiche * (1 + valeur / 100)) })));
+  });
+
+  /** La vente du Marchandage validé conclue (MSRC 13 l.158 ; MDG 15 l.385) : la recette que « Conclure » encaisse. */
+  function conclue(): number {
+    const avant = toBrass(partyMoneyTotal(get));
+    trancherLaConclusion(get, 'conclure');
+    return toBrass(partyMoneyTotal(get)) - avant;
+  }
+
+  it('port, vente : la recette conclue est le prix d’offre que le fait varie', () => {
+    const meneur = negociateur();
+    auPort(meneur);
+    get().fenetreChoisir('port', 'vendre', 'lot-1');
+    ouvrirLeMarchandageDeVente(get, () => banc.reprendreLesEnAttente(), 10, 100);
+    const { valeur, varie } = marchandeGagne('port-vente-marchandage', meneur, 'vente');
+    expect(varie, 'le Marchandage validé n’encaisse rien : la conclusion suit').toBe(0);
+    expect(conclue()).toBe(toBrass(toMoney({ gold: Math.round(20 * 10 * (offerPricePct(PORT_DE_TEST, 'bois-mer') / 100) * (1 + valeur / 100)) })));
+  });
+
+  it('halle, achat d’un lot partiel : le prix payé est le prix affiché, majoré du lot partiel, que le fait varie', () => {
+    const meneur = negociateur();
+    aLaHalle(meneur);
+    const devis = devisDAchatDeCargaison(get(), CONVOI_DE_TEST, 'vin-eau-de-vie', 10);
+    expect(devis.partiel).toBe(true);
+    lesDesA(10, 100, () => expect(acheterAuMarche(get, 'marcheDeTerre', CONVOI_DE_TEST, 'vin-eau-de-vie', 10)).toBeNull());
+    const { valeur, varie } = marchandeGagne('halle-achat-marchandage', meneur, 'achat');
+    expect(-varie).toBe(toBrass(toMoney({ gold: devis.estimationGold * (1 + valeur / 100) })));
+  });
+
+  it('halle, vente : la recette conclue est la mise à prix que le fait varie', () => {
+    const meneur = negociateur();
+    aLaHalle(meneur);
+    get().fenetreChoisir('marcheDeTerre', 'vendre', 'lot-2');
+    ouvrirLeMarchandageDeVente(get, () => banc.reprendreLesEnAttente(), 10, 100);
+    const { valeur, varie } = marchandeGagne('halle-vente-marchandage', meneur, 'vente');
+    expect(varie, 'le Marchandage validé n’encaisse rien : la conclusion suit').toBe(0);
+    const miseAPrix = 20 * 10 * sellOfferPct(get().landMarket!.market) / 100;
+    expect(conclue()).toBe(toBrass(toMoney({ gold: miseAPrix * (1 + valeur / 100) })));
+  });
+
+  /** La bourse ramenée entre le plancher et le prix affiché du devis `devis`, le marchand l'emporte (dés bas contre un
+   *  dé 100) : la fenêtre ne prévoit rien, la validation ne tire aucun dé et n'applique rien. */
+  function refusApresLeJet(devis: { plancherGold: number; estimationGold: number }, acheter: () => void, genre: string): void {
+    payFromGroup(get, set, fromBrass(toBrass(partyMoneyTotal(get)) - toBrass(toMoney({ gold: (devis.plancherGold + devis.estimationGold) / 2 }))), { purpose: 'test' });
+    lesDesA(1, 1, acheter);
+    const r = validerLeNegoce(genre, 100);
+    expect(r.prevus).toEqual([]);
+    expect(r.desALaValidation).toBe(0);
+    expect(r.varie).toBe(0);
+  }
+
+  it('port, bourse entre le plancher et le prix, Marchandage perdu : rien de prévu, rien d’appliqué', () => {
+    auPort(negociateur());
+    refusApresLeJet(devisDAchatEnPort(get(), 'vessel', 'bois-mer', 20), () => acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20), 'port-achat-marchandage');
+    expect(get().port!.offers[0].enc).toBe(40);
+  });
+
+  it('halle, bourse entre le plancher et le prix, Marchandage perdu : rien de prévu, rien d’appliqué', () => {
+    aLaHalle(negociateur());
+    refusApresLeJet(devisDAchatDeCargaison(get(), CONVOI_DE_TEST, 'vin-eau-de-vie', 20), () => acheterAuMarche(get, 'marcheDeTerre', CONVOI_DE_TEST, 'vin-eau-de-vie', 20), 'halle-achat-marchandage');
+    expect(get().landMarket!.offers[0].enc).toBe(20);
   });
 });

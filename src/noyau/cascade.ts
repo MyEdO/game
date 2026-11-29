@@ -144,15 +144,18 @@ export type CascadeApplier = (
   faitsDesEtapesValidees?: Readonly<Record<string, FaitApplique[]>>;
 } | void;
 
-/** Ce qu'une étape d'AFFICHAGE dira en se validant, quand son monteur ne pouvait pas le poser d'avance : lu
- *  à l'arrivée du curseur sur l'état que les étapes d'avant ont laissé, ses lignes posées en `outcome`, ses faits
- *  prévus à la lecture (`faitsAnnonces`). Son applier relit le MÊME calcul, si bien que la fenêtre annonce ce que
+/** Ce qu'une étape dira en se validant, quand son monteur ne pouvait pas le poser d'avance, lu sur l'état que les
+ *  étapes d'avant ont laissé : pour une étape d'AFFICHAGE, à l'arrivée du curseur, ses lignes posées en `outcome` ;
+ *  pour une étape-JET, une fois son jet posé (`step.result`). Ses faits sont prévus à la lecture (`faitsAnnonces`).
+ *  Déclarer une annonce engage le `kind` à appliquer le MÊME calcul, sans tirer de dé : la fenêtre annonce ce que
  *  « Continuer » applique. */
 export type AnnonceDEtape = (s: Jeu, step: CascadeStep) => Applique;
 
-/** Les faits que l'annonce d'une étape d'affichage prévoit (`AnnonceDEtape`), aucun pour une autre étape. */
+/** Les faits que l'annonce d'une étape prévoit (`AnnonceDEtape`) : une étape d'affichage, ou une étape dont le jet est
+ *  posé ; aucun pour une autre étape. */
 export function faitsAnnonces(s: Jeu, step: CascadeStep): FaitApplique[] {
-  return stepInteraction(step) === 'affichage' ? tablesPosees().annonces[step.kind]?.(s, step).faits ?? [] : [];
+  const lisible = stepInteraction(step) === 'affichage' || estJete(step.result);
+  return lisible ? tablesPosees().annonces[step.kind]?.(s, step).faits ?? [] : [];
 }
 
 /** La conséquence d'un `kind`, lue aux tables posées (`TablesDuJeu.appliers`). L'affichage de
@@ -632,10 +635,15 @@ export function jetDeLaRangee(p: BatchParticipant): JetDeTest {
  * `lireDeEtape`. En mode `'test'` la cible passe par `rollTest` (qui l'écrête aux bornes de
  * `TestPolicy`) ; en mode `'seuil'` le dé est NU et la cible intacte.
  */
+export function modificateurDeDRDeCascade(porteur: { meta?: CascadeStepMeta }): number {
+  const mod = porteur.meta?.modificateurDR;
+  return typeof mod === 'number' ? mod : 0;
+}
+
 export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
   if (st.evaluation === 'seuil') return lireDeEtape(d100(rng), st.target, st.evaluation);
   const t = rollTest(jetDeLEtape(st), st.target, 'intermediaire', rng);
-  return { roll: t.roll, target: st.target, sl: t.sl, success: t.success };
+  return { roll: t.roll, target: st.target, sl: t.sl + modificateurDeDRDeCascade(st), success: t.success };
 }
 
 /** Jet d'UN participant batch — GÉNÉRIQUE : d100 contre sa cible EFFECTIVE (`target`, difficulté déjà
@@ -654,7 +662,11 @@ export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: Op
  *  réussite. PUR. */
 export function evaluerRangeeBatch(p: BatchParticipant, t: TestResult, opposed?: OpposedRowFreeze): CascadeRoll {
   if (opposed) return opposedCascadeRoll(t, opposed, p.target, p.base);
-  return { roll: t.roll, target: t.target, sl: t.sl + (t.success ? (p.bonusSlOnSuccess ?? 0) : 0), success: t.success };
+  return {
+    roll: t.roll, target: t.target,
+    sl: t.sl + modificateurDeDRDeCascade(p) + (t.success ? (p.bonusSlOnSuccess ?? 0) : 0),
+    success: t.success,
+  };
 }
 
 /** Résilience « Je ne faillirai pas ! » (LDB 17 l.68) pour UN participant batch : DR MAXIMAL policy-aware
@@ -662,7 +674,7 @@ export function evaluerRangeeBatch(p: BatchParticipant, t: TestResult, opposed?:
 export function forceBatchParticipant(p: BatchParticipant): CascadeRoll {
   const die = bestForcedRoll(p.target);
   const t = forcedTR(jetDeLaRangee(p), die, p.target, evaluateTest(die, p.target).sl + (p.bonusSlOnSuccess ?? 0));
-  return { roll: die, target: p.target, sl: t.sl, success: true };
+  return { roll: die, target: p.target, sl: t.sl + modificateurDeDRDeCascade(p), success: true };
 }
 
 /** Agrège les jets d'une étape À PARTICIPANTS PRÊTE en un `CascadeRoll` scalaire — GÉNÉRIQUE (aucun

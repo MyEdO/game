@@ -14,7 +14,7 @@ export interface Programme {
 }
 
 /** Le plafond de reprises d'un geste de l'horloge : au-delà, la partie boucle. */
-const PLAFOND_DE_REPRISES = 100_000;
+export const PLAFOND_DE_REPRISES = 100_000;
 
 /** L'horloge virtuelle sur `reprendre`, qui rejoue le jeton d'un numéro et rend ceux que sa reprise programme ;
  *  `premiers` sont armés à l'instant zéro. Chaque geste reprend par échéance puis par numéro (l'ordre d'arrivée), rend

@@ -2,7 +2,7 @@ import type { IconId } from '../data/schemas/icons';
 import { libelleEffet, type Effect, type Flow } from '../data/schemas/defs-scenes/effets';
 import { cibleDeFeuilleSchema } from '../data/schemas/grammaire/mecanique';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import type { Jeu } from './etat';
+import type { EtatDeJeu, Jeu } from './etat';
 import { crochetDuSol } from './objetsAuSol';
 import type { Get, PatchDeFlux, Set as SetFn } from './flowTypes';
 import { armChapterRecapIfDue } from './chapitreRecap';
@@ -56,7 +56,8 @@ import {
   testValue,
   refusPersonneNePeutTenter,
 } from '../engine/skills';
-import { actorStatus, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux, tirerLaReactionAuStatut } from '../engine/social';
+import { actorStatus, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux, tirerLaReactionAuStatut, type IssueDeReaction } from '../engine/social';
+import { cibleBrute, probabiliteDeReussite } from '../engine/tests';
 import { restoreFortune } from '../engine/fortune';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { acquisitionPsychoActive, calmeDAcquisition } from '../engine/psychology';
@@ -185,7 +186,7 @@ import { effectiveTalents } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
 import { tenuParUnHumain } from './sieges';
 import { t } from '../i18n';
-import { stepPrecision, stepDetail } from './rollSeam';
+import { stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
 import { dataLabel, groupesLabel, type WaterExposureMode } from '../data';
 import { actionsAuthorees, objetDuSol, type Drapeaux } from './monde/usable';
 import type { SceneEntity } from './monde/scene';
@@ -1142,75 +1143,53 @@ export function messageOpHorsDeSaCible(e: { on?: EffectOp['on']; ops: readonly G
   return messageOpDuNavireHorsNavire(e) ?? messageAttaquesSubiesMalPosee(e);
 }
 
-/** Ouvre la modale d'un Test de compétence — SOURCE UNIQUE (le nœud Flow `test` ET `Effect.test` y
- *  passent). `onSuccess`/`onFailure` = branches (Flows) ; `after` = continuation reprise APRÈS la
- *  branche (suite d'un `sequence`). Choix du meilleur PJ effectif (malus social compris), candidats,
- *  `easierIf`, outil. Retourne false si aucun héros vivant ne peut tenter (le flux continue sans Test). */
-export function openSkillTest(
-  get: Get, set: SetFn, spec: FlowTest, cc: ConditionCtx, onSuccess: Flow, onFailure: Flow,
-  opts?: {
-    actorId?: string;
-    noOwnTestFailed?: boolean;
-    /** Action de combat « Cumuler l'Avantage » (LDB 09 l.305-308) : l'octroi porté par le pending et
-     *  appliqué par `jetValider('test')` — la couture reste la même, seule la conséquence est déclarée ici. */
-    combatAdvantage?: { combatantId: string; cap: number };
-    escalade?: PendingTest['escalade'];
-    /** Test initié en COMBAT : annulable pré-jet (l'Action n'est pas encore dépensée). */
-    cancellable?: boolean;
-    /** Test SUBI : le vocabulaire de sa branche (`PendingTest.subi`) — posé par `routeTriggeredTest`. */
-    subi?: PendingTest['subi'];
-    /** Les seuls héros qui peuvent jeter le Test (`FlowTest.gate`) ; le meilleur d'entre eux est proposé. */
-    parmi?: readonly string[];
-  },
-): boolean {
-  const isSocial = isSocialTest(spec);
-  const groupes = isSocial && spec.vsGroups?.length ? spec.vsGroups : undefined;
+function statutDuTest(spec: FlowTest) {
   const competence = spec.skill?.id;
-  const tgtStatus = spec.vsStatus;
-  // LDB 08 l.40-46.
-  const statut = tgtStatus && estUneCompetenceDeStatut(competence) ? {
+  return spec.vsStatus && estUneCompetenceDeStatut(competence) ? {
     competence,
-    target: tgtStatus,
-    reaction: rule('social-reaction-au-statut') ? tirerLaReactionAuStatut(battleRng()) : undefined,
+    target: spec.vsStatus,
     begging: spec.begging,
     avisSurLeStatut: spec.avisSurLeStatut,
   } : undefined;
+}
+
+// LDB 08 l.40-46
+const reactionAuStatutActive = (statut: ReturnType<typeof statutDuTest>): boolean =>
+  statut !== undefined && rule('social-reaction-au-statut');
+
+function preparerLeTestDeScene(
+  s: EtatDeJeu, spec: FlowTest, cc: ConditionCtx, parmi: readonly string[] | undefined,
+  options?: { impose: Combatant | undefined; reaction: IssueDeReaction | undefined },
+) {
+  const imposed = options?.impose;
+  const groupes = isSocialTest(spec) && spec.vsGroups?.length ? spec.vsGroups : undefined;
+  const statut = statutDuTest(spec);
   const ligneStatut = (acteur: Combatant) => statut
-    ? ligneDeStatut(statut.competence, actorStatus(acteur), statut.target, statut)
+    ? ligneDeStatut(statut.competence, actorStatus(acteur), statut.target, { ...statut, reaction: options?.reaction })
     : undefined;
-  // MSRC 15 l.149-159.
-  const capricieux = isSocial && spec.vsCapricieux ? tirerLeCapricieux(battleRng()) : undefined;
-  const capriciousRoll = capricieux?.roll;
-  const capDR = capricieux?.dr ?? 0;
   const socialMod = groupes || statut
     ? (c: Combatant) => (groupes ? socialPsychMod(c, groupes) : 0) + (ligneStatut(c)?.value ?? 0)
     : undefined;
-  // `opts.actorId` RESTREINT le Test à UN acteur précis (ex. le Personnage qui prend l'Action « Diriger
-  //  l'équipe » — le porteur du Talent, pas le meilleur du groupe) ; sinon le meilleur PJ (partyBest).
-  // L'acteur imposé est un COMBATTANT (`actorIn`) : en combat, un ennemi mené par le siège MJ en est un.
-  const restrictId = opts?.actorId;
-  const imposed = restrictId ? actorIn(get(), restrictId) : undefined;
-  const parmi = opts?.parmi;
   const admis = (c: Combatant): boolean => !parmi || parmi.includes(c.id);
-  const best = restrictId
-    ? (imposed && !imposed.dead ? { actor: imposed } : null)
-    : partyBest(get().party.filter(admis), spec, socialMod);
-  if (!best) return false;
+  const best = imposed
+    ? (!imposed.dead ? { actor: imposed } : null)
+    : partyBest(s.party.filter(admis), spec, socialMod);
+  if (!best) return undefined;
   // `parmi` : la `gate` s'est jugée par héros ; la décision se lit sur le testeur retenu, seul. MDG 15 l.197
-  const decision = resoudreFlowTest(spec, { cc: parmi ? ccDuTesteur(cc, best.actor) : cc, ...(imposed ? { sujet: imposed } : {}), groupe: get().party });
-  if (!decision.joue) return false;
+  const decision = resoudreFlowTest(spec, { cc: parmi ? ccDuTesteur(cc, best.actor) : cc, ...(imposed ? { sujet: imposed } : {}), groupe: s.party });
+  if (!decision.joue) return undefined;
   const { difficulty } = decision;
   // L'allègement se NOMME : la difficulté affichée porte ce qui l'a permise (compétence ou talent).
   const cause = decision.allegePar;
   const easedBy = cause ? ('skill' in cause ? refLabel('skills', cause.skill) : refLabel('talents', { id: cause.talent })) : undefined;
-  const pont = activeSeaPrecipitation(get); // MDG 13 l.185
+  const pont = activeSeaPrecipitation(() => s); // MDG 13 l.185
   // Pool des acteurs (`acteursEnJeu`) ; l'adjacence se lit sur la file (`adjacentAuMeneur`). Même patron que
   // `effectTargets` ci-dessus.
-  const pool = acteursEnJeu(get());
+  const pool = acteursEnJeu(s);
   // Deux populations DISTINCTES (elles l'étaient sous un seul filtre, ce qui annulait le Soutien dès
   // qu'un acteur était imposé) : `living` = qui peut SOUTENIR (LDB 12 l.187-200 — le meneur imposé ou
   // non, les autres membres capables de SON camp l'assistent) ; `runners` = qui peut LANCER (restreint par
-  // `opts.actorId`). Un Test qu'on ne peut pas soutenir se déclare `noSupport` (l.197), il ne se
+  // le porteur imposé). Un Test qu'on ne peut pas soutenir se déclare `noSupport` (l.197), il ne se
   // dérive pas de la restriction du lanceur.
   const allies = (a: Combatant): Combatant[] => pool.filter((c) => c.kind === a.kind && !c.dead);
   const runners = imposed ? [best.actor] : pool.filter((c) => c.kind === 'heros' && admis(c) && peutTenter(c, { skill: spec.skill }));
@@ -1219,7 +1198,7 @@ export function openSkillTest(
     // Soutien (LDB 12 l.187-200) : si CET acteur mène, les AUTRES membres capables l'assistent (+10, plafond
     // Bonus de Carac). Calculé par candidat car le sélecteur laisse le joueur choisir qui lance. `noSupport`
     // (l.197 : maladie/poison/peur/danger) coupe le Soutien à la source ; adjacence (l.196) : `adjacentAuMeneur`.
-    const soutD = spec.noSupport ? null : soutienDetail(living, actor, spec, adjacentAuMeneur(get(), actor));
+    const soutD = spec.noSupport ? null : soutienDetail(living, actor, spec, adjacentAuMeneur(s, actor));
     const sout = soutD?.bonus ?? 0;
     // `spec.sense` (vue/ouïe, LDB 18) restreint le malus de Surdité au seul Test de Perception auditif — le
     // Soutien (`sout`, plafonné au Bonus de Carac du meneur) et le mod social ne dépendent pas du sens.
@@ -1259,7 +1238,58 @@ export function openSkillTest(
     };
   });
   const def = candidates.find((c) => c.id === best.actor.id) ?? candidates[0];
-  if (!def) return false;
+  if (!def) return undefined;
+  return { candidates, def, difficulty, easedBy };
+}
+
+/** La ligne du candidat et la probabilité (0 à 1) de réussite de son d100 naturel.
+ *  `undefined` si aucune ligne certaine ne peut être préparée pour ce candidat. */
+export function previsualiserLeTest(
+  s: EtatDeJeu, acteurId: string, noeud: { test: FlowTest },
+): { ligne: Pick<LigneMontee, 'target' | 'clamped' | 'base' | 'mods'> & { difficulty: Difficulty }; chances: number } | undefined {
+  const { test } = noeud;
+  if (test.crewTestType || reactionAuStatutActive(statutDuTest(test))) return undefined;
+  const cc = conditionCtxDe(s);
+  const candidats = preparerLeTestDeScene(s, test, cc, testeursAdmis(s, test, cc));
+  if (!candidats) return undefined;
+  const candidat = candidats.candidates.find(({ id }) => id === acteurId);
+  if (!candidat) return undefined;
+  const { target, clamped, base, mods } = candidat;
+  const ligne = { target, clamped, base, mods, difficulty: candidats.difficulty };
+  return { ligne, chances: probabiliteDeReussite(cibleBrute(ligne)) };
+}
+
+/** Ouvre la modale d'un Test de compétence — SOURCE UNIQUE (le nœud Flow `test` ET `Effect.test` y
+ *  passent). `onSuccess`/`onFailure` = branches (Flows) ; `after` = continuation reprise APRÈS la
+ *  branche (suite d'un `sequence`). Choix du meilleur PJ effectif (malus social compris), candidats,
+ *  `easierIf`, outil. Retourne false si aucun héros vivant ne peut tenter (le flux continue sans Test). */
+export function openSkillTest(
+  get: Get, set: SetFn, spec: FlowTest, cc: ConditionCtx, onSuccess: Flow, onFailure: Flow,
+  opts?: {
+    actorId?: string;
+    noOwnTestFailed?: boolean;
+    /** Action de combat « Cumuler l'Avantage » (LDB 09 l.305-308) : l'octroi porté par le pending et
+     *  appliqué par `jetValider('test')` — la couture reste la même, seule la conséquence est déclarée ici. */
+    combatAdvantage?: { combatantId: string; cap: number };
+    escalade?: PendingTest['escalade'];
+    /** Test initié en COMBAT : annulable pré-jet (l'Action n'est pas encore dépensée). */
+    cancellable?: boolean;
+    /** Test SUBI : le vocabulaire de sa branche (`PendingTest.subi`) — posé par `routeTriggeredTest`. */
+    subi?: PendingTest['subi'];
+    /** Les seuls héros qui peuvent jeter le Test (`FlowTest.gate`) ; le meilleur d'entre eux est proposé. */
+    parmi?: readonly string[];
+  },
+): boolean {
+  const reaction = reactionAuStatutActive(statutDuTest(spec)) ? tirerLaReactionAuStatut(battleRng()) : undefined;
+  // MSRC 15 l.149-159.
+  const capricieux = isSocialTest(spec) && spec.vsCapricieux ? tirerLeCapricieux(battleRng()) : undefined;
+  const capriciousRoll = capricieux?.roll;
+  const capDR = capricieux?.dr ?? 0;
+  const impose = opts?.actorId ? actorIn(get(), opts.actorId) : undefined;
+  if (opts?.actorId && !impose) return false;
+  const preparation = preparerLeTestDeScene(get(), spec, cc, opts?.parmi, { impose, reaction });
+  if (!preparation) return false;
+  const { candidates, def, difficulty, easedBy } = preparation;
   // L'interlocuteur d'un dialogue déclare sur sa fiche ce qu'il est (amateur d'art, de théâtre) : ACE 12 l.60-62.
   const parle = get().dialogue?.speakerId;
   const contrepartie = parle ? get().scene?.entities.find((e) => e.id === parle)?.amateur : undefined;
@@ -1369,9 +1399,9 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
         return ouvrir(() => ouvrirLeTestDEquipage(get, set, node, label, sl), after, { kind: 'sequence', etapes: [node.echec, after] });
       }
       // Test non joué ou personne ne peut tenter → on reprend directement la continuation.
-      // lecture déclarée : la `gate` d'un Test de scène se juge par héros, chacun par `resoudreFlowTest` (MDG 15 l.197)
-      const parmi = node.test.gate ? testeursAdmis(get, node.test) : undefined;
-      return ouvrir(() => openSkillTest(get, set, node.test, condCtx(get), node.reussite, node.echec, parmi ? { parmi } : undefined), after, after);
+      const cc = condCtx(get);
+      const parmi = testeursAdmis(get(), node.test, cc);
+      return ouvrir(() => openSkillTest(get, set, node.test, cc, node.reussite, node.echec, parmi ? { parmi } : undefined), after, after);
     },
     choix: (node, reste) => {
       const after = reste();
@@ -1420,9 +1450,10 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
 }
 
 /** Les héros vivants qui ouvrent la `gate` du Test, évaluée sur chacun seul. MDG 15 l.197, l.231 */
-function testeursAdmis(get: Get, test: FlowTest): string[] {
-  const ctx = condCtx(get);
-  return get().party.filter((h) => !h.dead && resoudreFlowTest(test, { cc: ccDuTesteur(ctx, h) }).joue).map((h) => h.id);
+function testeursAdmis(s: EtatDeJeu, test: FlowTest, cc: ConditionCtx): string[] | undefined {
+  // lecture déclarée : la `gate` d'un Test de scène se juge par héros, chacun par `resoudreFlowTest` (MDG 15 l.197)
+  if (!test.gate) return undefined;
+  return s.party.filter((h) => !h.dead && resoudreFlowTest(test, { cc: ccDuTesteur(cc, h) }).joue).map((h) => h.id);
 }
 
 /** Le contexte de Condition réduit à UN testeur : groupe et cible, lui seul. MDG 15 l.197 */
@@ -1505,7 +1536,7 @@ function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string): Effec
 
 /** Le filtre d'adjacence du Soutien autour de `meneur`, lu sur les positions de la file de combat, après le report
  *  compris (#4860) ; `undefined` hors combat. LDB 12 l.196 */
-function adjacentAuMeneur(s: Jeu, meneur: Combatant): ((c: Combatant) => boolean) | undefined {
+function adjacentAuMeneur(s: Pick<EtatDeJeu, 'battle' | 'scene'>, meneur: Combatant): ((c: Combatant) => boolean) | undefined {
   const lui = inBattleId(s.battle, meneur.id);
   if (!lui?.pos) return undefined;
   return (c) => {

@@ -6,23 +6,8 @@
  * `optionsDuNoeud`), et ses axes (`AXES`) ; `lireComposition` la valide, seule validation d'une composition, et
  * `presetDeComposition` rend son entrée JSON, l'enveloppe d'un preset reprise, et les fautes de son schéma.
  */
-import {
-  choixDeLaFeuilleDId,
-  matieresDe,
-  findApparenceById,
-  findCoiffureById,
-  findEnsembleParHabille,
-  findGroupeDArmureById,
-  findPresetDePersonnageById,
-  findTeteById,
-  findTrappingById,
-  piecesDeLObjet,
-  presetsDePersonnage,
-  raceAppearance,
-  trappingsInstanciables,
-  type GabaritId,
-  type PresetDePersonnage,
-} from '../../data';
+import { z } from 'zod';
+import type { TrappingData } from '../../data';
 import type { HitLocation } from '../../engine/types';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import { entityAppearanceSchema, type Couleurs, type FormesDeTete } from '../../data/schemas/grammaire/valeurs';
@@ -30,6 +15,7 @@ import { serializeDataset } from '../../data/schemas/serialize';
 import { candidatsDApparenceDObjet } from '../../data/apparencesObjets';
 import { racineDesCandidats } from '../../engine/items';
 import type { TenueId } from '../../data/schemas/defs/garde-robe';
+import type { GabaritId } from '../../data/schemas/defs/gabarits';
 import {
   compositionSchema,
   surchargesDEmblemesSchema,
@@ -40,9 +26,13 @@ import {
 import { defDe, enfantsDe, ouverts, pasDeDonnee } from '../../data/schemas/grammaire/descente';
 import { CLES_ENVELOPPE, type CleEnveloppe } from '../../data/schemas/grammaire/document';
 import { optionsDuNoeud } from '../../data/schemas/grammaire/meta';
-import { declarationDeFeuilleDId, type FeuilleDId, type Id } from '../../data/schemas/grammaire/ref';
+import { declarationDeFeuilleDId, dansLaSousListe, espaceDe, type FeuilleDId, type Id } from '../../data/schemas/grammaire/ref';
+import { INSTANCIABLE_PAR_ID } from '../../data/schemas/grammaire/sousListes';
+import type { CouleurNommee } from '../../data/schemas/materials.types';
 import { noeudDuChamp, validateDocument } from '../../data/schemas/validate';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { DATASET_DE_L_ESPACE } from '../../data/schemas/_cles-de-dataset.generated';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type CleDeListe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { ensembleDe, piecesDeLObjet } from '../../data/schemas/catalogue/garde-robe';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { BUILD_NEUTRE } from '../../lib/corpulence';
@@ -50,12 +40,19 @@ import { t } from '../../i18n';
 import { tableTotale } from '../../lib/tableTotale';
 import type { ChampDeCleResolu } from './cleDElement';
 import { gabaritResolu, type GabaritResolu, type RaceDuGabarit, type TrouverGabarit } from './gabarit';
-import { emplacementDePiece, pieceOuVariante, piecesDEnsemble, emblemeDuPorteur, type EmblemeResolu } from './gardeRobe';
+import { emplacementDePiece, pieceOuVariante, piecesDEnsemble, emblemeDuPorteur, ligneDeGardeRobe, type EmblemeResolu } from './gardeRobe';
 
 /** `hotes/godot/pont/CONTRAT.md`, « Composition d'un personnage ». */
-export function facteursDeComposition(gabarit: GabaritId | undefined, race: RaceDuGabarit, trouver?: TrouverGabarit): GabaritResolu {
-  return gabaritResolu({ gabarit, race, legsMult: 1 }, trouver);
+export function facteursDeComposition(
+  gabarit: GabaritId | undefined,
+  race: RaceDuGabarit,
+  trouver: TrouverGabarit | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): GabaritResolu {
+  return gabaritResolu({ gabarit, race, legsMult: 1 }, trouver, cat);
 }
+
+type PresetDePersonnage = EntreeDuDataset<'presetsDePersonnage'>;
 
 /** Une composition : les champs d'un preset, sans son enveloppe (`CLES_ENVELOPPE`). */
 export type Composition = Omit<PresetDePersonnage, CleEnveloppe>;
@@ -129,13 +126,14 @@ export interface PorteeDeComposition extends Pick<Composition, 'sex' | 'build'> 
 
 /** Les apparences candidates de l'objet `id` porté par `composition` (`candidatsDApparenceDObjet`) : son `apparencesObjets`,
  *  à défaut la forme du trapping, en tête. */
-const candidatsDeLObjet = (composition: Pick<Composition, 'apparencesObjets'>, id: string): string[] => candidatsDApparenceDObjet(id, composition.apparencesObjets?.[id]?.id);
+const candidatsDeLObjet = (composition: Pick<Composition, 'apparencesObjets'>, id: string, cat: Catalogue): string[] =>
+  candidatsDApparenceDObjet(id, composition.apparencesObjets?.[id]?.id, (trappingId) => entreeDe('trappings', trappingId, cat));
 
 /** Ce qui apporte une chose portée : la tenue ou l'objet `habille`, au libellé de son ensemble, à défaut, pour un objet,
  *  de l'objet. */
-const par = (habille: { type: 'tenue'; id: TenueId } | { type: 'trapping'; id: string }): NonNullable<Portee['par']> => ({
+const par = (habille: { type: 'tenue'; id: TenueId } | { type: 'trapping'; id: string }, cat: Catalogue): NonNullable<Portee['par']> => ({
   ...habille,
-  label: findEnsembleParHabille(habille)?.label ?? (habille.type === 'trapping' ? findTrappingById(habille.id)?.label : undefined) ?? habille.id,
+  label: ensembleDe(habille, cat)?.label ?? (habille.type === 'trapping' ? entreeDe('trappings', habille.id, cat)?.label : undefined) ?? habille.id,
 });
 
 /** Par pièce portée, la variante que choisit une composition (`variantesPieces`, #3446). */
@@ -143,19 +141,28 @@ type VariantesDePieces = Readonly<Partial<Record<string, { id: string }>>> | und
 
 /** Les pièces de `pieces`, chacune sous sa variante de `variantes` (#3446), à défaut elle-même, à l'emplacement de sa pièce
  *  d'accessoire (`emplacementDePiece`), à la `teinte` de l'objet qui les apporte. */
-const portees = (pieces: readonly string[], variantes: VariantesDePieces, apport?: Portee['par'], teinte?: string): Portee[] =>
+const portees = (pieces: readonly string[], variantes: VariantesDePieces, apport: Portee['par'], teinte: string | undefined, cat: Catalogue): Portee[] =>
   pieces.map((piece) => {
     const id = variantes?.[piece]?.id ?? piece;
-    const point = emplacementDePiece(piece);
-    return { cle: { champ: 'piece', id }, label: pieceOuVariante(id)?.label ?? id, ...(point ? { point } : {}), ...(apport ? { par: apport } : {}), ...(teinte ? { teinte } : {}) };
+    const point = emplacementDePiece(piece, cat);
+    return { cle: { champ: 'piece', id }, label: pieceOuVariante(id, cat)?.label ?? id, ...(point ? { point } : {}), ...(apport ? { par: apport } : {}), ...(teinte ? { teinte } : {}) };
   });
 
 /** Les pièces de l'ensemble qui habille la tenue `tenue`, chacune sous sa variante de `variantes`, apportées par elle. */
-export const porteesDeLaTenue = (tenue: TenueId, variantes?: VariantesDePieces): Portee[] =>
-  portees(piecesDEnsemble({ id: tenue, type: 'tenue' }), variantes, par({ type: 'tenue', id: tenue }));
+export function porteesDeLaTenue(tenue: TenueId, variantes: VariantesDePieces = undefined, cat: Catalogue = catalogueDuProcessus()): Portee[] {
+  const habille = { id: tenue, type: 'tenue' } as const;
+  return portees(piecesDEnsemble(habille, cat), variantes, par(habille, cat), undefined, cat);
+}
+
+/** Le Groupe d'armure `id` sous `cat`, s'il en désigne un. */
+export function groupeDArmureDe(id: string | null | undefined, cat: Catalogue) {
+  const groupe = entreeDe('weaponGroups', id, cat);
+  return groupe?.kind === 'armour' ? groupe : undefined;
+}
 
 /** La teinte d'un objet : la sienne, à défaut celle du Groupe d'armure de son type `subType` (#3456). */
-export const teinteDeLObjet = (o: { teinte?: string; subType?: string | null }): string | undefined => o.teinte ?? findGroupeDArmureById(o.subType)?.teinte?.id;
+export const teinteDeLObjet = (o: { teinte?: string; subType?: string | null }, cat: Catalogue = catalogueDuProcessus()): string | undefined =>
+  o.teinte ?? groupeDArmureDe(o.subType, cat)?.teinte?.id;
 
 /** Un objet porté : ce qui le nomme au rapport, son trapping, ses apparences candidates (`apparencesCandidates`, `candidatsDApparenceDObjet` :
  *  la racine en dernière entrée ; vide, aucune), sa prise s'il est tenu, le rangement que sa composition choisit
@@ -171,23 +178,25 @@ export interface ObjetPorte {
   teinte?: string;
 }
 
+const rangementDuTrapping = (objet: TrappingData | undefined): string | undefined => objet?.rangement?.id;
+
 /** Ce que porte `objet`, à sa teinte : ses pièces (`piecesDeLObjet`), chacune sous sa variante de `variantes`, sinon
  *  son premier candidat, avec sa racine s'il en est une variante, à sa prise s'il est tenu, sinon à son `rangement`, à
  *  défaut celui de son trapping (D1) ; sans candidat ou sans point, sa ligne de rapport. */
-function porteesDeLObjet({ nom, trappingId, candidats, prise, rangement, locs, teinte }: ObjetPorte, variantes: VariantesDePieces): { portees: Portee[] } | { rapport: string } {
+function porteesDeLObjet({ nom, trappingId, candidats, prise, rangement, locs, teinte }: ObjetPorte, variantes: VariantesDePieces, cat: Catalogue): { portees: Portee[] } | { rapport: string } {
   const habille = trappingId === undefined ? undefined : { type: 'trapping' as const, id: trappingId };
-  const habits = piecesDeLObjet(trappingId, locs);
-  if (habits.length) return { portees: portees(habits, variantes, habille && par(habille), teinte) };
-  const point = prise ?? rangement ?? findTrappingById(trappingId)?.rangement?.id;
+  const habits = piecesDeLObjet(trappingId, locs, cat);
+  if (habits.length) return { portees: portees(habits, variantes, habille && par(habille, cat), teinte, cat) };
+  const point = prise ?? rangement ?? rangementDuTrapping(entreeDe('trappings', trappingId, cat));
   const [apparence] = candidats;
   if (apparence === undefined || point === undefined) return { rapport: t(apparence === undefined ? 'compo.objetSansApparence' : 'compo.objetSansPoint', { objet: nom }) };
   const racine = racineDesCandidats(candidats)!;
-  return { portees: [{ cle: { champ: 'apparence', id: apparence, ...(racine === apparence ? {} : { racine }) }, label: findApparenceById(apparence)?.label ?? apparence, point, ...(habille ? { par: par(habille) } : {}), ...(teinte ? { teinte } : {}) }] };
+  return { portees: [{ cle: { champ: 'apparence', id: apparence, ...(racine === apparence ? {} : { racine }) }, label: entreeDe('apparences', apparence, cat)?.label ?? apparence, point, ...(habille ? { par: par(habille, cat) } : {}), ...(teinte ? { teinte } : {}) }] };
 }
 
 /** Ce que portent `objets`, chacun par `porteesDeLObjet` sous les `variantes` de pièces, dans leur ordre. */
-export function porteesDesObjets(objets: readonly ObjetPorte[], variantes?: VariantesDePieces): Pick<PorteeDeComposition, 'portees' | 'rapport'> {
-  const lu = objets.map((o) => porteesDeLObjet(o, variantes));
+export function porteesDesObjets(objets: readonly ObjetPorte[], variantes: VariantesDePieces = undefined, cat: Catalogue = catalogueDuProcessus()): Pick<PorteeDeComposition, 'portees' | 'rapport'> {
+  const lu = objets.map((o) => porteesDeLObjet(o, variantes, cat));
   return { portees: lu.flatMap((o) => ('portees' in o ? o.portees : [])), rapport: lu.flatMap((o) => ('rapport' in o ? [o.rapport] : [])) };
 }
 
@@ -196,30 +205,31 @@ export function porteesDesObjets(objets: readonly ObjetPorte[], variantes?: Vari
  *  rangement choisi (`rangementsObjets`) s'il n'est pas tenu ; les pièces sous leurs variantes (`variantesPieces`) ; les
  *  facteurs de son gabarit, le corps qu'elle habille, ses couleurs : celles de sa race de rendu, chacune remplacée par
  *  la sienne (#4379), et les formes de sa tête (#4413). */
-export function porteeDeComposition(composition: Composition): PorteeDeComposition {
-  const race = raceAppearance.find((r) => r.id === composition.race.id);
+export function porteeDeComposition(composition: Composition, cat: Catalogue = catalogueDuProcessus()): PorteeDeComposition {
+  const race = entreeDe('raceAppearance', composition.race.id, cat);
   if (!race) throw new Error(`porteeDeComposition : « ${composition.race.id} » n'est aucune race de \`raceAppearance.json\`.`);
-  const liste: Portee[] = [{ cle: { champ: 'tete', id: composition.tete.id }, label: findTeteById(composition.tete.id)?.label ?? composition.tete.id }];
-  if (composition.coiffure) liste.push({ cle: { champ: 'coiffure', id: composition.coiffure.id }, label: findCoiffureById(composition.coiffure.id)?.label ?? composition.coiffure.id });
+  const liste: Portee[] = [{ cle: { champ: 'tete', id: composition.tete.id }, label: ligneDeGardeRobe('tete', composition.tete.id, cat)?.label ?? composition.tete.id }];
+  if (composition.coiffure) liste.push({ cle: { champ: 'coiffure', id: composition.coiffure.id }, label: ligneDeGardeRobe('coiffure', composition.coiffure.id, cat)?.label ?? composition.coiffure.id });
   const { variantesPieces } = composition;
-  if (composition.tenue) liste.push(...porteesDeLaTenue(composition.tenue.id, variantesPieces));
-  liste.push(...portees(composition.pieces ?? [], variantesPieces));
+  if (composition.tenue) liste.push(...porteesDeLaTenue(composition.tenue.id, variantesPieces, cat));
+  liste.push(...portees(composition.pieces ?? [], variantesPieces, undefined, undefined, cat));
   const objet = (id: Id<'trapping'>, prise?: string): ObjetPorte => {
     const rangement = composition.rangementsObjets?.[id]?.id;
-    const teinte = teinteDeLObjet({ subType: findTrappingById(id)?.subType?.id });
-    return { nom: id, trappingId: id, candidats: candidatsDeLObjet(composition, id), ...(prise ? { prise } : {}), ...(rangement ? { rangement } : {}), ...(teinte ? { teinte } : {}) };
+    const teinte = teinteDeLObjet({ subType: entreeDe('trappings', id, cat)?.subType?.id }, cat);
+    return { nom: id, trappingId: id, candidats: candidatsDeLObjet(composition, id, cat), ...(prise ? { prise } : {}), ...(rangement ? { rangement } : {}), ...(teinte ? { teinte } : {}) };
   };
   const objets = porteesDesObjets(
     [...Object.entries(composition.prises ?? {}).map(([main, tenu]) => objet(tenu.id, main)), ...(composition.objets ?? []).map((id) => objet(id))],
     variantesPieces,
+    cat,
   );
   const { sex, build, formesDeTete } = composition;
   const couleurs = { ...race.couleurs, ...composition.couleurs };
   return {
     portees: [...liste, ...objets.portees],
     rapport: objets.rapport,
-    embleme: emblemeDuPorteur(composition.embleme),
-    facteurs: facteursDeComposition(composition.gabarit?.id as GabaritId | undefined, race),
+    embleme: emblemeDuPorteur(composition.embleme, cat),
+    facteurs: facteursDeComposition(composition.gabarit?.id as GabaritId | undefined, race, undefined, cat),
     sex,
     ...(build === undefined ? {} : { build }),
     ...(Object.keys(couleurs).length ? { couleurs } : {}),
@@ -231,13 +241,18 @@ export function porteeDeComposition(composition: Composition): PorteeDeCompositi
  *  forme (D1), puis chaque emplacement où un preset range un de ses objets portés de cette apparence, choisie
  *  (`apparencesObjets`) ou de sa forme, à son rangement choisi (`rangementsObjets`), à défaut à celui de son trapping,
  *  sans doublon, dans cet ordre. */
-export const emplacementsDeRangement = (apparence: string): string[] => [
+export const emplacementsDeRangement = (apparence: string, cat: Catalogue = catalogueDuProcessus()): string[] => [
   ...new Set([
-    ...trappingsInstanciables().flatMap((t) => (t.shape?.id === apparence && t.rangement ? [t.rangement.id] : [])),
-    ...presetsDePersonnage.flatMap((p) =>
+    ...collectionDuCatalogue('trappings', cat)
+      .filter((t) => dansLaSousListe(INSTANCIABLE_PAR_ID, t))
+      .flatMap((t) => {
+        const rangement = t.shape?.id === apparence ? rangementDuTrapping(t) : undefined;
+        return rangement === undefined ? [] : [rangement];
+      }),
+    ...collectionDuCatalogue('presetsDePersonnage', cat).flatMap((p) =>
       (p.objets ?? []).flatMap((id) => {
-        const ou = p.rangementsObjets?.[id]?.id ?? findTrappingById(id)?.rangement?.id;
-        return ou !== undefined && candidatsDeLObjet(p, id)[0] === apparence ? [ou] : [];
+        const ou = p.rangementsObjets?.[id]?.id ?? rangementDuTrapping(entreeDe('trappings', id, cat));
+        return ou !== undefined && candidatsDeLObjet(p, id, cat)[0] === apparence ? [ou] : [];
       }),
     ),
   ]),
@@ -288,19 +303,20 @@ export type CataloguesDeComposition = Record<ChampCatalogue, Choix[]> & {
 };
 
 /** La première feuille `idDe` atteinte sous `noeud`, largeur d'abord, hors des clés de record. */
-function feuilleDe(noeud: unknown): FeuilleDId | undefined {
+function feuilleDe(noeud: unknown): { declaration: FeuilleDId; noeud: z.ZodType<string> } | undefined {
   const file = [noeud];
   for (let i = 0; i < file.length; i++) {
-    const declaration = declarationDeFeuilleDId(file[i]);
-    if (declaration) return declaration;
-    file.push(...enfantsDe(file[i]).filter((e) => e.segment !== '{clé}').map((e) => e.noeud));
+    const courant = file[i];
+    const declaration = declarationDeFeuilleDId(courant);
+    if (declaration) return { declaration, noeud: courant as z.ZodType<string> };
+    file.push(...enfantsDe(courant).filter((e) => e.segment !== '{clé}').map((e) => e.noeud));
   }
   return undefined;
 }
 
 /** Les choix du champ `champ` : les valeurs nommées de son enum, ou de la clé de son record (`optionsDuNoeud`), sinon
  *  ceux de sa feuille `idDe`. */
-function choixDuChamp(champ: string): Choix[] {
+function choixDuChamp(champ: string, cat: Catalogue): Choix[] {
   const noeud = noeudDuChamp(FICHIER_DES_PRESETS, champ);
   const enum_ = [noeud, ...ouverts([noeud]).flatMap((n) => enfantsDe(n).filter((e) => e.segment === '{clé}').map((e) => e.noeud))]
     .map(optionsDuNoeud)
@@ -308,7 +324,15 @@ function choixDuChamp(champ: string): Choix[] {
   if (enum_) return enum_.map(([id, label]) => ({ id, label }));
   const feuille = feuilleDe(noeud);
   if (!feuille) throw new Error(`cataloguesDeComposition : le champ ${champ} ne porte ni enum nommé ni feuille \`idDe\`.`);
-  return choixDeLaFeuilleDId(feuille);
+  const espace = espaceDe(feuille.declaration.type);
+  const dataset = DATASET_DE_L_ESPACE[espace];
+  if (!dataset) throw new Error(`cataloguesDeComposition : l'espace ${espace} du champ ${champ} ne désigne aucun dataset.`);
+  const entrees = collectionDuCatalogue(dataset.cle as CleDeListe, cat);
+  const ids = parserSousCatalogue(z.array(feuille.noeud.optional().catch(undefined)), entrees.map((e) => e.id), cat);
+  if (!ids.success) throw ids.error;
+  return entrees.flatMap((e, i) => ids.data[i] === undefined ? [] : [
+    { id: e.id, label: 'label' in e && typeof e.label === 'string' ? e.label : e.id },
+  ]);
 }
 
 /**
@@ -345,12 +369,14 @@ function axeDuChamp(champ: (typeof AXES)[number]): Axe {
  *  `objets` ; `couleurs` nomme les emplacements de palette, dont la couleur se choisit dans `nuancier` ; `axes`, ses axes
  *  (`axeDuChamp`) ; `presets`, les presets de `presets-de-personnage.json`, chacun avec sa composition, l'entrée sans son
  *  enveloppe. */
-export function cataloguesDeComposition(): CataloguesDeComposition {
+export function cataloguesDeComposition(cat: Catalogue = catalogueDuProcessus()): CataloguesDeComposition {
   return {
-    ...tableTotale(CHAMPS_CATALOGUES, choixDuChamp),
+    ...tableTotale(CHAMPS_CATALOGUES, (champ) => choixDuChamp(champ, cat)),
     axes: AXES.map(axeDuChamp),
-    presets: presetsDePersonnage.map((p) => ({ id: p.id, label: p.label, composition: compositionDuPreset(p) })),
-    nuancier: matieresDe('couleur').map((c) => ({ id: c.id, label: c.label, couleur: c.color })),
+    presets: collectionDuCatalogue('presetsDePersonnage', cat).map((p) => ({ id: p.id, label: p.label, composition: compositionDuPreset(p) })),
+    nuancier: collectionDuCatalogue('materials', cat)
+      .filter((m): m is CouleurNommee => m.domain === 'couleur')
+      .map((c) => ({ id: c.id, label: c.label, couleur: c.color })),
   };
 }
 
@@ -375,11 +401,11 @@ function typeDuPreset(): PresetDePersonnage['type'] {
  */
 export function presetDeComposition(
   composition: Composition,
-  preset?: string,
+  preset: string | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): { ok: true; entree: string; verdict: FauteDePreset[] } | { ok: false; presets: string[] } {
-  const enveloppe = preset === undefined ? undefined : findPresetDePersonnageById(preset);
-  if (preset !== undefined && !enveloppe) return { ok: false, presets: presetsDePersonnage.map((p) => p.id) };
+  const enveloppe = entreeDe('presetsDePersonnage', preset, cat);
+  if (preset !== undefined && !enveloppe) return { ok: false, presets: collectionDuCatalogue('presetsDePersonnage', cat).map((p) => p.id) };
   const { type: _type, ...enveloppeHorsType } = enveloppe ? partDuPreset(enveloppe, true) : {};
   const entree = { type: typeDuPreset(), ...enveloppeHorsType, ...composition };
   const lu = parserSousCatalogue(schemaDesPresets, [entree], cat);

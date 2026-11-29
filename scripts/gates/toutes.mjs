@@ -124,7 +124,7 @@ const LIT_DES_AUDITS = [...DOSSIERS_DES_ZONES, 'scripts/', 'server/', 'docs/', '
 export const ECRIT_LU = {
   'agents:check': {
     ecrit: [],
-    lit: ['.claude/', '.agents/', '.codex/', 'scripts/agents/'],
+    lit: ['.claude/', '.agents/', '.codex/', 'scripts/agents/', 'scripts/mods/racines.mjs'],
     raison: RETRAIT_WORKTREE_FERME +
       'mode `check` : `runCompat` n’écrit que sous `mode === "sync"` (`runCompat`, scripts/agents/compat-cli.mjs) ; ' +
       'il lit les DEUX côtés de la compat — .claude/ (source) et .agents/ + .codex/ (miroirs comparés), plus son ' +
@@ -132,7 +132,10 @@ export const ECRIT_LU = {
   },
   'test:agents': {
     ecrit: [],
-    lit: ['.claude/', '.codex/', 'scripts/agents/', 'scripts/hooks/', 'CLAUDE.md'],
+    lit: [
+      '.claude/', '.codex/', 'scripts/agents/', 'scripts/hooks/', 'scripts/mods/racines.mjs',
+      'scripts/mods/manifestesIndex.mjs', 'CLAUDE.md',
+    ],
     raison: RETRAIT_WORKTREE_FERME +
       'les écritures sont INJECTÉES et comptées, jamais faites (`atomicWrite` injecté, scripts/agents/compat.test.mjs) ; ' +
       'LIT les DEUX côtés de la compat sur l’arbre RÉEL, racine `new URL("../../", import.meta.url)` — ' +
@@ -169,6 +172,7 @@ export const ECRIT_LU = {
       '`testsSansEcriture.mjs` refuse les mutations fs des processus Node héritant du préchargeur dans la racine, ignorés compris, et photographie état et empreintes avant/après la suite ; ' +
       'les autres fixtures vivent sous os.tmpdir() ; le banc de configuration de lancerLint copie le fichier jugé dans sa fixture temporaire, ' +
       'y écrit .lint-PID-aléatoire.config.mjs et y mesure cette écriture avec le collecteur de lectures, puis exige la suppression de la configuration ; ' +
+      'lintStage.test.mjs éprouve aussi les snapshots de compatibilité des agents dans un dossier et un dépôt jetables sous os.tmpdir() ; ' +
       'fichiersLus (scripts/test/lib/bancLister.mjs) copie les fichiers armés et les fichiers d’ignore suivis sous mkdtempSync de os.tmpdir(), y lance la commande du lint, puis rmSync en finally ; ' +
       'nomsParLigneLint.test.mjs (#3821) pose ses fixtures sous mkdtempSync de os.tmpdir(), y lance oxlint --fix sous oxlint.noms-par-ligne.config.mjs, puis rmSync en finally ; ' +
       'enregistreur-lectures.mjs n’écrit sa sortie que si WFRP_LECTURES_RACINE et WFRP_LECTURES_SORTIE sont fournis, avec WFRP_LECTURES_IGNORES requis ; ' +
@@ -226,6 +230,10 @@ export const ECRIT_LU = {
       '`mods/verifier.mjs`, qu’il importe, copie sous un `mkdtempSync` de os.tmpdir() effacé en finally ; ' +
       '`scripts/guards/budget-contexte.test.mjs` forge ses fixtures avec instanceDeDepot sous os.tmpdir(), ' +
       'écrit son evenement.json sous cette racine temporaire et la nettoie par rmSync en finally ; ' +
+      '`scripts/guards/ouvertures-des-projets.test.mjs` (#5198) écrit sa fixture de COUCHES et ses refs dans le dépôt ' +
+      'jetable d’instanceDeDepot, et son evenement.json dans un autre mkdtempSync de os.tmpdir(). Les deux dossiers ' +
+      'sont retirés par t.after. La sonde strace du 2026-11-28 confirme les écritures sous TMPDIR, vide à la sortie, ' +
+      'avec `git status --porcelain` identique avant et après. Le blob de l’arbre réel est lu par contenuDuBlob ; ' +
       '`mods/murDeMod.test.mjs` crée ses fichiers de sélection native par mkdirSync/writeFileSync ' +
       'sous mkdtempSync(join(os.tmpdir(), "lint-mod-perimetre-")), puis rmSync en finally ; ' +
       'lancerLint y crée sa configuration temporaire .lint- et la retire en finally ; +1 écrivain le 2026-10-07 (#2187) : ' +
@@ -236,7 +244,7 @@ export const ECRIT_LU = {
     ecrit: [],
     lit: ['.claude/skills/', 'scripts/mods/', 'scripts/guards/lib/lister.mjs', 'scripts/guards/lib/spawnResilient.mjs', 'src/lib/tableTotale.ts', 'src/lib/ordre.mjs'],
     raison:
-      'découvre les mods sous .claude/skills/ (`racinesDeMods`, scripts/mods/racines.mjs, par `listerDossier` de ' +
+      'découvre les mods sous .claude/skills/ (`racinesDeMods`, scripts/mods/racines.mjs, par `listerEntrees` de ' +
       'scripts/guards/lib/lister.mjs, qui réexporte src/lib/ordre.mjs), compose ses env par `tableTotale` (src/lib/tableTotale.ts) et lance par l’hôte ' +
       'de processus (scripts/guards/lib/spawnResilient.mjs) ; chaque ' +
       'mod est COPIÉ, sans les artefacts du moteur, sous `mkdtempSync` de os.tmpdir() : `claude plugin validate --strict`, ' +

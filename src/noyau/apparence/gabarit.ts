@@ -2,10 +2,12 @@
  * LE GABARIT RÉSOLU d'un corps (#2972) : la carrure appliquée au squelette de référence.
  * Seule composition du gabarit — tout hôte la lit ici.
  */
-import { findGabaritById, type GabaritId, type RaceAppearanceData } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import type { GabaritId } from '../../data/schemas/defs/gabarits';
 
-export type RaceDuGabarit = Pick<RaceAppearanceData, 'gabarit' | 'gabaritOverride'>;
-export type TrouverGabarit = (id: GabaritId) => ReturnType<typeof findGabaritById>;
+export type RaceDuGabarit = Pick<EntreeDuDataset<'raceAppearance'>, 'gabarit' | 'gabaritOverride'>;
+export type TrouverGabarit = (id: GabaritId) => EntreeDuDataset<'gabarits'> | undefined;
 
 /** Carrure résolue : tous les facteurs posés, `arms` et `head` à 1 quand le gabarit les tait. */
 export interface GabaritResolu {
@@ -31,9 +33,10 @@ export function gabaritResolu({ gabarit, race, legsMult }: {
   gabarit?: GabaritId;
   race: RaceDuGabarit;
   legsMult: number;
-}, trouver: TrouverGabarit = findGabaritById): GabaritResolu {
+}, trouver: TrouverGabarit | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): GabaritResolu {
+  const chercher = trouver ?? ((id: GabaritId) => entreeDe('gabarits', id, cat));
   const { sl, st, legs, arms = 1, head = 1 } = gabarit
-    ? gabaritConnu(gabarit, trouver)
-    : { ...gabaritConnu(race.gabarit.id, trouver), ...race.gabaritOverride };
+    ? gabaritConnu(gabarit, chercher)
+    : { ...gabaritConnu(race.gabarit.id, chercher), ...race.gabaritOverride };
   return { sl, st, legs: legs * legsMult, arms, head };
 }
