@@ -200,7 +200,7 @@ describe('périmètre des cibles — aucune cible ne rend zéro champ', () => {
 
   it('l’entrée de `trappings.json` est DÉRIVÉE : `TrappingData` porte les champs de son schéma', () => {
     const trappings = rapport().cibles.find((c) => c.type === 'TrappingData');
-    expect(trappings, 'TrappingData absent des cibles dérivées').toMatchObject({ home: 'src/data/index.ts', catalogues: ['trappings.json'] });
+    expect(trappings, 'TrappingData absent des cibles dérivées').toMatchObject({ home: 'src/data/schemas/trappings.types.ts', catalogues: ['trappings.json'] });
     expect(trappings!.champs).toEqual(expect.arrayContaining(['service', 'formChoices', 'prosthesisTraining']));
   }, 240_000);
 });

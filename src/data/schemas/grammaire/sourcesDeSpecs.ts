@@ -8,7 +8,7 @@
  *
  * FEUILLE : n'importe d'exécution que des feuilles (`cle-d-espace.ts`, `sousListes.ts`).
  */
-import type { SpecsSource } from '../../index.ts';
+import type { SpecsSource } from './valeurs.ts';
 import { cleFiltree, lireCleDEspace, vocabulaireDuFichier } from './cle-d-espace.ts';
 import { CIBLE_D_APPARTENANCE } from './sousListes.ts';
 import type { NomDeVocabulaire } from './vocabulaires.ts';

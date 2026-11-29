@@ -18,6 +18,7 @@ import type { Mutation } from '../engine/corruption';
 import type * as tablesDeCorruption from './schemas/defs/mutationTables';
 import { deDeTirageDe } from './schemas/rangees';
 import type { EntreeDe } from './schemas/datasets';
+import { dataLabel } from './schemas/dataLabel';
 import { findMutationById, mutationTables, type MutationData } from './index';
 import { stripBookMarker } from './bookMarker';
 import { indexParId, memoParVersion } from './versionDataset';
@@ -67,10 +68,7 @@ function mutationTableLabel(table: string): string {
  *  livre dans un texte joueur ». La DONNÉE reste intacte (l'authoring garde sa provenance). */
 export function mutationTablePlayerLabel(table: string): PlayerText {
   const l = stripBookMarker(mutationTableLabel(table));
-  // MINTEUR (b) : texte AUTHORÉ en donnée (cf. `dataLabel`, `data/index.ts`) — cast local pour ne pas
-  // créer de cycle `index.ts` ⇄ `mutations.ts`.
-  // eslint-disable-next-line murs/marques -- #1318 V8a₁ : l'unique cast de ce minteur (b), même corps de métier et même cliquet que `dataLabel`.
-  return (l.charAt(0).toUpperCase() + l.slice(1)) as PlayerText;
+  return dataLabel(l.charAt(0).toUpperCase() + l.slice(1));
 }
 
 /** Lignes d'étape d'une table — mémoïsées : une seule projection par table, rendue PAR RÉFÉRENCE. */

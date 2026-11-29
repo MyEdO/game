@@ -7,11 +7,10 @@ import { nommerChamps, nommerNoeud } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { talentRefSchema, traitPoseDeSceneSchema } from '../grammaire/reference';
-import { refOuSpec, refs, type PorteeLocale } from '../grammaire/ref';
+import { refOuSpec, refs, type PorteeLocale, type RefDesignee } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeCle } from '../grammaire/collection-cle';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
-import type { SkillRefDesignee } from '../../index';
 import { profilChiffreSchema, sizeCategorySchema } from '../grammaire/valeurs';
 import { ID_D_ENTREE } from '../source/dossier';
 
@@ -39,7 +38,10 @@ export const ptSchema = nommerChamps(z.strictObject({ x: z.number(), y: z.number
  *  DÉRIVENT, l'éditeur en dérive ses options (`wallSideSchema.options`). Garde : `unions-canon.test.ts`. */
 export const wallSideSchema = z.enum(['N', 'E', '\\', '/']);
 export type WallSide = z.infer<typeof wallSideSchema>;
-/** `SkillRefDesignee` (`src/data/index.ts`) — la réf de la grammaire au régime qui DÉSIGNE (`{ id }` ou
+/** `SkillRef` d'un porteur qui DÉSIGNE (`competenceChiffreeSchema`) : la scène
+ *  et le `CustomStatblock` ne portent aucun emplacement (`choix`). */
+export type SkillRefDesignee = RefDesignee & { value: number };
+/** `SkillRefDesignee` — la réf de la grammaire au régime qui DÉSIGNE (`{ id }` ou
  *  `{ id, spec }`, `refOuSpec`) + la valeur de Test IMPRIMÉE ; le statbloc du bestiaire
  *  (`defs/creatures.ts`) porte, lui, des emplacements (`choix`). */
 export const competenceChiffreeSchema: z.ZodType<SkillRefDesignee> = refOuSpec('skill', { value: nommerNoeud(z.number(), { nom: 'valeur' }) });

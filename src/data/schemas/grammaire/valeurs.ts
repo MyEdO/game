@@ -15,7 +15,7 @@ import { formatDice, totalDuDe, type DiceSpec } from '../../../engine/dice';
 import { deDeLaTableTiree, facesDuDe, type DeDeTable, type PorteurDeDe } from '../../../engine/tables';
 import { messageDApparenceDObjet, type TrappingResolver } from '../../apparencesObjets';
 import { estObjet } from '../../../lib/objet.mjs';
-import type { TrappingData } from '../../index';
+import type { TrappingData } from '../trappings.types';
 
 import {
   type Amateur,
@@ -161,7 +161,7 @@ export const maniementSchema = enumNomme({
 export type Maniement = z.infer<typeof maniementSchema>;
 
 /**
- * Registre d'où DÉRIVE le pool de spécialisations d'une def (`SpecsSource`, `src/data/index.ts` ;
+ * Registre d'où DÉRIVE le pool de spécialisations d'une def (`SpecsSource` ;
  * catalogue `SPEC_SOURCES`) — UNE déclaration pour les trois defs qui portent ce champ
  * (`skills`/`talents`/`traits`), qui en tenaient chacune une copie. La couverture est TOTALE (toutes les clés de
  * `SPEC_SOURCES`, verrouillée par `grammaire/enums-nommes-grammaire.test.ts`) : elle ne peut pas être
@@ -190,6 +190,25 @@ export const specsSourceSchema = enumNomme({
   exposureLevels: 'Degrés d’Exposition',
   difficulties: 'Difficultés',
 });
+/** Registre partagé qui DÉRIVE le pool d'ids d'une `specs[]` (résolu en libellé par `specLabel`, énuméré
+ *  par `wildcardSpecs`) — chaque valeur pointe UNE entrée du catalogue `SPEC_SOURCES` (SSOT, fin des
+ *  `specs[]` maintenues à la main qui dérivaient) : `weaponGroupsMelee`/`weaponGroupsRanged` (Corps à
+ *  corps / Projectiles — ids de `weaponGroups.json` filtrés par `combat`), `winds` (Focalisation —
+ *  Domaines à `wind` de `domains.json`, AFFICHE le Vent), `arcaneDomains` (Magie des Arcanes — Domaines
+ *  `arcane` de `domains.json`, AFFICHE le Lore), `cultBlessings`/`cultMiracles`/`cultChaos` (Béni /
+ *  Invocation / Magie du Chaos — `gods.id` filtrés par `blessings`/`miracles`/`chaosSpells`, AFFICHE le
+ *  nom du dieu), `seaShanties` (Chanson de marin — ids de `sea-shanties.json`). Sources d'ARGUMENT de Trait
+ *  (Immunité, Peur, Vulnérabilité, Mutation, Souffle…) : `ciblesPsy` (Cible d'un Trait psy ciblé — un Groupe de `groups.json` ; une scène admet en plus `@id`, un
+ *  individu, `refusDuTraitPose` de `grammaire/reference.ts`),
+ *  `groupesDAppartenance` (Ennemi de Sans Peur — la sous-liste `CIBLE_D_APPARTENANCE` de `groups.json`),
+ *  `diseases` (Maladie — `maladies.json`), `sizes` (catégorie de Taille — `engine/size`), `mutations`
+ *  (Mutation — `mutations.json`), `breathTypes` (Type de Souffle — `breath-types.json`), `damageTypes`
+ *  (Immunité aux Dégâts — `damage-types.json`, lue par la Condition `has … what:'immunity'`), `weaponsMelee`/
+ *  `weaponsRanged` (Arme / À distance, LDB 85 l.33/9 — `arg` = une arme PRÉCISE du catalogue `trappings`
+ *  filtrée par `type`, `specsOpen` car ces traits acceptent aussi une attaque naturelle/générique hors
+ *  catalogue), `exposureLevels` (Degré de Corruption — vocabulaire `ExposureLevel`), `difficulties`
+ *  (Difficulté du Venin — vocabulaire `Difficulty`). Absent = specs inline (`SpecEntry[]`). */
+export type SpecsSource = z.output<typeof specsSourceSchema>;
 
 /**
  * Sévérité d'un symptôme de Maladie (`SymptomSeverity`, `src/data/index.ts`) — UNE déclaration pour
@@ -878,7 +897,7 @@ export const weaponRangeSpecSchema = z.union([nommerNoeud(z.number(), { label: '
 /** `AmmoRangeMod` : fraction de la Portée de l'arme, ou ± mètres. */
 export const ammoRangeModSchema = z.union([nommerChamps(z.strictObject({ mult: z.number() }), { mult: { label: 'Multiplicateur' } }), nommerChamps(z.strictObject({ add: z.number() }), { add: { label: 'Ajout' } })]);
 
-/** `ItemCapabilities` (`src/data/index.ts`) — sac de drapeaux IRRÉDUCTIBLES, tous optionnels. */
+/** `ItemCapabilities` (`schemas/trappings.types.ts`) — sac de drapeaux IRRÉDUCTIBLES, tous optionnels. */
 export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   preventForcedDrop: z.boolean().optional(),
   weatherProtection: z.boolean().optional(),

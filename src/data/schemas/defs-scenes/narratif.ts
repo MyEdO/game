@@ -23,7 +23,7 @@ import { flowSchema } from '../grammaire/mecanique';
 import { enjeuParle } from '../catalogue/enjeux';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { carriedFlows, walkFlow } from '../../../engine/flowCore';
-import type { CreatureData } from '../../index';
+import type { CreatureData } from '../creatures.types';
 import { REGISTRES_NARRATIFS } from './registres-narratifs';
 import { exclusiviteAdapteDe, refuserSansProvenance } from '../grammaire/document';
 import { fautesDeSites, sitesDuNarratif } from './refs-narratives';

@@ -13,7 +13,7 @@
  *  4. PLACEHOLDERS   — une string `$…` n'est tolérée QUE si elle vaut `'$arg'`/`'$indice'` ET vit dans
  *                      les `effects` de `traits.json` (substituée par `withArg`, noyau/triggeredEffects).
  *  6. FLOW PUR       — chaque `TriggeredEffect.flow` (champs `TriggeredEffect[]` du catalogue, extraits
- *                      par regex de `data/index.ts` — JAMAIS une liste de fichiers à la main) ne porte pas
+ *                      par regex de `data/schemas/trappings.types.ts` — JAMAIS une liste de fichiers à la main) ne porte pas
  *                      une op IMPURE errante (`interruptFocus`/`breakBlade`/`delayed`, op de navire) HORS branche
  *                      `reussite`/`echec` d'un `test` (`flowHasImpureOpOutsideTest`, engine/flowCore) : ces
  *                      ops n'ont de hook que dans le do-loop de `runCombatFlow` avec son contexte de
@@ -51,12 +51,12 @@ const KNOWN_OPS = new Set(Object.keys(OP_DEFS));
 // un AUTRE espace de noms pour la clé `op`, TOUJOURS porté par un objet à `kind` → exclu du dispatch GameOp.
 const COMPARE_OPS = new Set(['>=', '<=', '==', '<', '>', '!=']);
 
-// Champs `TriggeredEffect[]` du catalogue — EXTRAITS par regex de `data/index.ts` (jamais une liste de
+// Champs `TriggeredEffect[]` du catalogue — EXTRAITS par regex de `data/schemas/trappings.types.ts` (jamais une liste de
 // familles à la main) : `effects`/`onHitEffects`… Distincts par TYPE des `Flow` simples (`SpellData.effects`,
 // `TrappingData.consumable`) qui ne matchent pas ce motif → naturellement hors périmètre du verrou.
-const INDEX_SRC = readFileSync(resolve(__dirname, 'index.ts'), 'utf8');
+const OBJETS_SRC = readFileSync(resolve(__dirname, 'schemas/trappings.types.ts'), 'utf8');
 const TRIGGERED_EFFECT_FIELDS = new Set(
-  [...INDEX_SRC.matchAll(/(\w+)\?:\s*(?:import\('\.\.\/engine\/flowCore'\)\.)?TriggeredEffect(?:<\w+>)?\[\]/g)].map((m) => m[1]),
+  [...OBJETS_SRC.matchAll(/(\w+)\?:\s*(?:import\('(?:\.\.\/)+engine\/flowCore'\)\.)?TriggeredEffect(?:<\w+>)?\[\]/g)].map((m) => m[1]),
 );
 
 /** Fichiers dont les `effects` sont joués par `applyTriggeredEffects` HORS `effectSourcesOf` — profil de
@@ -177,7 +177,7 @@ describe('Intégrité des données src/data/*.json', () => {
     ).toHaveLength(1);
     expect(probe('spells.json', '$indice'), 'un template hors des deux fichiers porteurs doit rester un placeholder.').toHaveLength(1);
   });
-  it("6 — extraction des champs TriggeredEffect[] depuis data/index.ts (méta — non vide, effects/onHitEffects présents)", () => {
+  it("6 — extraction des champs TriggeredEffect[] depuis data/schemas/trappings.types.ts (méta — non vide, effects/onHitEffects présents)", () => {
     expect(TRIGGERED_EFFECT_FIELDS.size).toBeGreaterThan(0);
     for (const field of ['effects', 'onHitEffects']) expect(TRIGGERED_EFFECT_FIELDS.has(field)).toBe(true);
   });

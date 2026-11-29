@@ -327,7 +327,7 @@ export const qualiteDObjetRefSchema = nommerNoeud(z.union([qualityRefSchema, qua
 /** Les deux branches se lisent sans garde de clé (`q.value`, `q.majoration`) : chacune déclare l'autre clé absente. */
 export type QualiteDObjetRef = (QualityRef & { majoration?: never }) | (z.infer<typeof qualiteMajoreeRefSchema> & { value?: never });
 
-/** `ManiementAlternatif` (`src/data/index.ts`), keyé par les Groupes de Corps à corps qui manient aussi
+/** `ManiementAlternatif` (`schemas/trappings.types.ts`), keyé par les Groupes de Corps à corps qui manient aussi
  *  l'arme : `TrappingData.manieAussi`, `GroupeDArme.manieAussi`. AA 08 l.188 ; AA 08 l.194 ; AA 08 l.343 */
 export const manieAussiSchema = recordDIds('weaponGroup', nommerChamps(z.strictObject({
   qualites: listeSansCle(z.array(qualityRefSchema)).optional(),
