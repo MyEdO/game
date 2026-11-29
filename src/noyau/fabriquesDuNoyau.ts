@@ -219,7 +219,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'faim' | 'fatigue' | 'fer' | 'feu' | 'file' | 'fin' | 'fini' | 'fixe' | 'fleches' | 'fleuve' | 'flux' | 'focalisation' | 'force'
   | 'forcee' | 'forcer' | 'forme' | 'fortune' | 'fouille' | 'foule' | 'fracture' | 'frappe' | 'frenesie' | 'fuir'
   | 'fuite' | 'fumee' | 'g' | 'gagne' | 'gain' | 'galop' | 'gangrene' | 'gatees' | 'gauche' | 'generique' | 'gomme' | 'gratuite'
-  | 'greement' | 'groupe' | 'guerison' | 'gueule' | 'hasard' | 'haut' | 'hauteur' | 'hemorragie' | 'heros' | 'hors' | 'hostile' | 'hote'
+  | 'greement' | 'groupe' | 'guerison' | 'gueule' | 'halle' | 'hasard' | 'haut' | 'hauteur' | 'hemorragie' | 'heros' | 'hors' | 'hostile' | 'hote'
   | 'hurlement' | 'hydrique' | 'ignorer' | 'illimite' | 'immobile' | 'immuniser' | 'imparfaite' | 'imposee'
   | 'incantation' | 'inconscient' | 'ineluctable' | 'infection' | 'infestation' | 'infirmerie' | 'information'
   | 'inspecter' | 'instance' | 'intention' | 'interaction' | 'interdit' | 'interlude' | 'interrompue' | 'inverse'

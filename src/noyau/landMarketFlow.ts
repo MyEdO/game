@@ -5,31 +5,35 @@
  * diffèrent du maritime (disponibilité en 2 temps, qualité secrète du Vin, Demande/Mise à prix, bradage à ½) →
  * elles vivent dans `landCargo.ts`, ce flux ne fait que les jouer.
  *
- * POURQUOI un flux PARALLÈLE et non une factorisation de `portFlow` : le tronc commun (modèle de lot, tirage
- * saisonnier, prix de base, retrait) est DÉJÀ mutualisé dans `engine/cargo.ts` et réutilisé ici. Le reste de
- * `portFlow` est couplé au NAVIRE de campagne (`state.vessel`, Contenance de coque, PortProfile, sellChance/
- * offerPricePct/dumpingPricePct maritimes) ; la cargaison terrestre vit sur un porteur RÉEL du groupe
- * (`ItemInstance.cargo` d'une bête/véhicule, `bulkCarriers`, #327) et lit `MapPlace.market`
- * (LandMarketProfile). Fusionner
- * les deux imposerait une union `sea|land` et des branches partout → on garde deux flux fins sur le même socle
- * `cargo.ts`. Le Marchandage (Test opposé, `variationDuNegoce`) réutilise le MÊME patron que `portFlow`.
+ * Le tronc commun des cargaisons vit dans `engine/cargo.ts` ; la cargaison terrestre se charge sur un porteur du
+ * groupe (`bulkCarriers`, #327). Marchandage : MSRC 13 l.127, l.158 (`negoceDeCargaison`).
  */
 import { battleRng } from './battleRng';
 import { lieuDuGroupe, marcheDuLieu } from './worldMap';
-import { partyAssisted, partyBest, testValue, skillBaseValue, type TestDesigne } from '../engine/skills';
-import { opposedTest, type OpposedResult } from '../engine/tests';
-import { variationDuNegoce } from '../engine/bargain';
+import { partyAssisted, partyBest, testValue, type TestDesigne } from '../engine/skills';
+import { estJete } from '../engine/tests';
+import { rollMerchantOpposition } from '../engine/seaVoyage';
+import type { Applique } from '../engine/faits';
 import { type RNG } from '../engine/dice';
 import { ouvrirEtal } from './etalLotFlow';
-import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import { chainStep } from './enchainerEtape';
 import { openPartyTest, openWorldTest } from './rollSeam';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
+import {
+  faitsDuNegoce,
+  issueDuNegoce,
+  oppositionDuMarchand,
+  refusDuNegoce,
+  sansMarchandeur,
+  type DecisionDuNegoce,
+  type IssueDuNegoce,
+} from './negoceDeCargaison';
+import type { CascadeStep } from './pendings';
 import { actorIn } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { fromBrass, formatMoney, PA_PER_CO, canAfford } from '../engine/money';
-import { partyMoneyTotal, payFromGroup, distributeCredit, refusDeGesteSurLeGroupe, totalDesBourses } from './bourseFlow';
+import { payFromGroup, distributeCredit, refusDeGesteSurLeGroupe, totalDesBourses } from './bourseFlow';
 import { refuseSi } from './verrousDeFiche';
 import {
   type LandMarketProfile, rollFindMerchant, rollCargoQuantity, rollRandomLandCargo, landCargoBasePrice,
@@ -228,23 +232,8 @@ export function deplacerLaCargaison(get: Get, set: Set, lotId: IdDeCargaison, to
   log(get, set, [ligneDeTexte(t('lm.transfert', { enc: res.moved, label, de: from.label, vers: to.label }))]);
 }
 
-/** Ce que teste chaque camp du Marchandage, le marchand sans fiche compris. MSRC 13 l.127 */
+/** Ce que teste le marchandeur du groupe. MSRC 13 l.127 */
 const MARCHANDAGE: TestDesigne = { skill: { id: 'marchandage' } };
-
-/** Marchandage OPPOSÉ terrestre (MSRC 13 l.127) : les deux camps jettent, `opposedTest` est le SEUL
- *  juge (LDB 12 l.160) — le meneur y oppose son Niveau de Compétence NU, lu à l'accesseur canon
- *  (`skillBaseValue`, `LDB 09 l.17`) et non reconstitué par soustraction : sa valeur de jet
- *  (`partyAssisted`) porte le Soutien et TOUS les modificateurs de la valeur de Test (États, mutation,
- *  qualité d'objet… — inventaire : `skills.testValueParts`), qui appartiennent à la CIBLE.
- *  SOURCE UNIQUE des deux sites (achat + vente) : plus aucun départage artisanal par `>` au
- *  call-site. */
-function bargainOpposed(best: NonNullable<ReturnType<typeof partyAssisted>>, merchant: number, rng: RNG): OpposedResult {
-  // Les deux nues passent par le CANAL `bases` d'`opposedTest` (jamais reposées après coup) : le meneur
-  // oppose son Niveau de Compétence NU (accesseur canon) et le marchand sa valeur, qui EST nue.
-  return opposedTest({ attacker: { porteur: best.actor.id, teste: MARCHANDAGE }, defender: { porteur: null, teste: MARCHANDAGE } }, best.value, merchant, rng, 'intermediaire', 'intermediaire', {
-    attacker: skillBaseValue(best.actor, MARCHANDAGE), defender: merchant,
-  });
-}
 
 /** Pourquoi un lot ne s'achète pas, avant le Marchandage (MSRC 13 l.131 ; EDOC 7) — `invite` :
  *  `refusDeGesteSurLeGroupe`. */
@@ -270,10 +259,10 @@ export function raisonDuRefusDAchatDeCargaison(refus: RefusDAchatDeCargaison): s
   }
 }
 
-/** Prix d'un lot en CO, arrondi au sou : `basePrice` en CO par point d'Enc, `pct` = effet du Marchandage,
- *  `partiel` = lot partiel. MSRC 13 l.127-131 */
+/** Prix d'un lot en CO, arrondi au sou : `basePrice` en CO par point d'Enc, majoré pour un lot `partiel`
+ *  (MSRC 13 l.131), puis `pct`, l'effet du Marchandage (MSRC 13 l.127). */
 export function prixDuLotDeCargaison(enc: number, basePrice: number, partiel: boolean, pct: number): number {
-  return Math.max(0, Math.round(enc * basePrice * (1 + (pct + (partiel ? partialSurchargePct() : 0)) / 100) * PA_PER_CO)) / PA_PER_CO;
+  return Math.max(0, Math.round(enc * basePrice * (1 + (partiel ? partialSurchargePct() : 0) / 100) * (1 + pct / 100) * PA_PER_CO)) / PA_PER_CO;
 }
 
 /** Devis d'achat d'un lot : `enc` retenu (défaut : l'offre entière dans la place libre du porteur),
@@ -305,36 +294,70 @@ export function devisDAchatDeCargaison(s: CarrierStateSlice & Pick<Jeu, 'landMar
   return { ...base, porteur, refus: null };
 }
 
-/** ACHAT d'une cargaison (MSRC 13 l.129-131) : refus de `devisDAchatDeCargaison`, puis Marchandage opposé et
- *  prix `prixDuLotDeCargaison`. Débité, CHARGÉ sur le porteur désigné (plafond DUR #327). */
+/** L'achat qu'une étape de Marchandage d'achat porte (`meta`), ou que le chemin sans marchandeur conclut. */
+interface AchatALaHalle { porteurId: string; cargoId: string; want: number }
+
+const achatDeLEtape = (step: CascadeStep): AchatALaHalle => ({
+  porteurId: String(step.meta?.porteurId ?? ''), cargoId: String(step.meta?.cargoId ?? ''), want: Number(step.meta?.want ?? 0),
+});
+
+/** Le dénouement de l'ACHAT au Marchandage `issue`, lu sur l'état : l'offre, le porteur désigné (plafond DUR #327) et
+ *  la bourse relus, le prix `prixDuLotDeCargaison`. SOURCE UNIQUE de l'annonce, de l'applier `LAND_BUY_BARGAIN_KIND`
+ *  et du chemin sans marchandeur. MSRC 13 l.127-131. PUR. */
+function decisionDAchatALaHalle(s: CarrierStateSlice & Pick<Jeu, 'landMarket' | 'party'>, a: AchatALaHalle, issue: IssueDuNegoce): DecisionDuNegoce<{ st: LandMarketState; offre: LandOffer; porteur: CargoCarrier; prix: number }> {
+  const st = s.landMarket;
+  const offre = st?.offers.find((o) => o.cargoId === a.cargoId);
+  const porteur = bulkCarriers(s).find((c) => c.id === a.porteurId);
+  if (!st || !offre || !porteur) return refusDuNegoce([]);
+  const partiel = a.want < offre.enc;
+  const prix = prixDuLotDeCargaison(a.want, offre.basePrice, partiel, issue.pct);
+  const cost = fromBrass(prix * PA_PER_CO);
+  const refus = a.want > offre.enc ? t('lm.offreAbsente')
+    : !carrierCanLoad(porteur, a.want) ? t('lm.contenance', { porteur: porteur.label, libre: carrierFreeEnc(porteur), capacite: porteur.capacity })
+      : !canAfford(totalDesBourses(s.party), cost) ? t('cargo.purseShort', { price: formatMoney(cost), label: offre.label, bargain: issue.ligne })
+        : null;
+  const lignes = [ligneDeTexte(refus ?? t('lm.charge', { enc: a.want, label: offre.label, porteur: porteur.label, marchandage: issue.ligne, partiel: partiel ? t('lm.fragPartiel') : '', prix: formatMoney(cost) }))];
+  return refus ? refusDuNegoce(lignes) : { refus: false, st, offre, porteur, prix, applique: { lignes, faits: faitsDuNegoce(issue, 'achat') } };
+}
+
+/** Conclut l'ACHAT décidé par `decisionDAchatALaHalle` : débité au groupe, CHARGÉ sur le porteur désigné, offre
+ *  épuisée. MSRC 13 l.129-131 */
+function conclureLAchatALaHalle(get: Get, set: Set, a: AchatALaHalle, issue: IssueDuNegoce): Applique {
+  const d = decisionDAchatALaHalle(get(), a, issue);
+  if (d.refus) return d.applique;
+  const { st, offre, porteur } = d;
+  const { carrier: loaded } = loadCargo(porteur, { uid: get().forgerUnId('it'), cargoId: a.cargoId, enc: a.want, basePriceGold: offre.basePrice });
+  payFromGroup(get, set, fromBrass(d.prix * PA_PER_CO), { purpose: 'cargaison terrestre' });
+  set({
+    ...persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: loaded.cargo }]),
+    landMarket: { ...st, offers: st.offers.map((o) => o.cargoId === a.cargoId ? { ...o, enc: o.enc - a.want } : o).filter((o) => o.enc > 0) },
+  });
+  return d.applique;
+}
+
+/** ACHAT d'une cargaison : refus de `devisDAchatDeCargaison`, puis Marchandage opposé contre le marchand, sa valeur
+ *  et son jet figés à l'ouverture (MSRC 13 l.127-129). Sans marchandeur dans le groupe, l'achat se conclut au prix du
+ *  devis. */
 export function acheterALaHalle(get: Get, set: Set, porteurId: IdDePorteurDeCargaison, cargoId: string, enc: number): void {
-  const st = garanti(get().landMarket, cargoId, 'halle ouverte à l’achat');
   const devis = devisDAchatDeCargaison(get(), porteurId, cargoId, enc);
   if (devis.refus) { refuserGeste(get, set, raisonDuRefusDAchatDeCargaison(devis.refus)); return; }
-  const { offre: offer, porteur: carrier, enc: want, partiel: partial } = devis;
+  const achat: AchatALaHalle = { porteurId, cargoId, want: devis.enc };
   const rng = battleRng();
   const best = partyAssisted(get().party, MARCHANDAGE);
-  const merchant = rollMerchantSkill(rng); // petit marchand : 2d10 + 30 (l.129)
-  let pct = 0; // % appliqué au prix (négatif = remise pour l'acheteur)
-  let bargainLine = 'Aucun marchandeur dans le groupe — prix plein.';
-  if (best) {
-    const opp = bargainOpposed(best, merchant, rng);
-    pct = variationDuNegoce(opp, 'achat', { joueur: hasBargainBonus(best.actor), marchand: false });
-    bargainLine = t('port.bargainLine', { name: nomDe(best.actor), roll: opp.attacker.roll, opp: opp.defender.roll, seller: '', issue: pct === 0 ? t('port.priceUnchanged') : pct < 0 ? t('port.discount', { pct: -pct }) : t('port.surcharge', { pct }) });
+  const merchant = rollMerchantSkill(rng); // MSRC 13 l.129
+  if (!best) {
+    log(get, set, conclureLAchatALaHalle(get, set, achat, sansMarchandeur(t('lm.sansMarchandeurAchat'))).lignes);
+    return;
   }
-  const price = prixDuLotDeCargaison(want, offer.basePrice, partial, pct);
-  const cost = fromBrass(price * PA_PER_CO);
-  if (!canAfford(partyMoneyTotal(get), cost)) { refuserGeste(get, set, t('cargo.purseShort', { price: formatMoney(cost), label: offer.label, bargain: bargainLine })); return; }
-  const lot: CargoLot = { uid: get().forgerUnId('it'), cargoId, enc: want, basePriceGold: offer.basePrice };
-  const { carrier: loaded } = loadCargo(carrier, lot);
-  // Cargaison de GROUPE (l.129-131) : débit sans bénéficiaire unique → cotisation gloutonne des bourses.
-  payFromGroup(get, set, cost, { purpose: 'cargaison terrestre' });
-  set({
-    ...persistCarriersCargo(get(), [{ carrierId: carrier.id, cargo: loaded.cargo }]),
-    landMarket: { ...st, offers: st.offers.map((o) => o.cargoId === cargoId ? { ...o, enc: o.enc - want } : o).filter((o) => o.enc > 0) },
-  });
-  log(get, set, [ligneDeTexte(t('lm.charge', { enc: want, label: offer.label, porteur: carrier.label, marchandage: bargainLine, partiel: partial ? t('lm.fragPartiel') : '', prix: formatMoney(cost) }))]); // MSRC 13 l.131
+  openPartyTest(get, set, {
+    skill: { id: 'marchandage' },
+    actionLabel: t('port.actionBuy'),
+    difficulty: 'intermediaire',
+    stake: combatStakeRef(LAND_BUY_BARGAIN_KIND),
+  }, LAND_BUY_BARGAIN_KIND, { ...achat, opposed: oppositionDuMarchand(rollMerchantOpposition(merchant, rng), 'achat') });
 }
+
+const LAND_BUY_BARGAIN_KIND = 'halle-achat-marchandage';
 
 /**
  * VENTE d'un lot du convoi (MSRC 13 l.133-160) : trouver un acheteur (Demande = Taille×10, +30 si
@@ -368,40 +391,61 @@ function openLandSellBuyerStep(get: Get, set: Set, lotId: IdDeCargaison, sellEnc
 
 const LAND_SELL_BUYER_KIND = 'acheteurATerre';
 
-/** 2-3. Mise à prix (l.148-156) puis Marchandage opposé (l.127), une fois l'acheteur trouvé — retire le
- *  lot (ou la fraction vendue) du porteur et crédite la bourse. `avant` = les lignes déjà dues au
- *  moment de la vente (« la moitié trouve preneur »), journalisées AVANT la ligne de vente comme dans
- *  la résolution synchrone d'origine. */
-function finishLandSale(get: Get, set: Set, lotId: IdDeCargaison, sellEnc: number, avant: EntreeDuJournal[]): void {
-  const st = get().landMarket;
-  const tenu = lotDeCargaison(get(), lotId);
-  if (!st || !tenu) return;
+/** La vente qu'une étape de Marchandage de vente porte (`meta`), ou que le chemin sans marchandeur conclut. */
+interface VenteALaHalle { lotId: IdDeCargaison; sellEnc: number }
+
+const venteDeLEtape = (step: CascadeStep): VenteALaHalle => ({ lotId: String(step.meta?.lotId ?? ''), sellEnc: Number(step.meta?.sellEnc ?? 0) });
+
+/** Le dénouement de la VENTE au Marchandage `issue`, lu sur l'état : le lot relu, la Mise à prix (MSRC 13 l.148-156),
+ *  le Marchandage (l.158), la rumeur du board qui vise ce Lieu et ce bien (l.180). SOURCE UNIQUE de l'annonce, de
+ *  l'applier `LAND_SELL_BARGAIN_KIND` et du chemin sans marchandeur. PUR. */
+function decisionDeVenteALaHalle(s: CarrierStateSlice & Pick<Jeu, 'landMarket' | 'tradeRumours'>, v: VenteALaHalle, issue: IssueDuNegoce): DecisionDuNegoce<{ porteur: CargoCarrier; lot: CargoLot; gross: number }> {
+  const st = s.landMarket;
+  const tenu = lotDeCargaison(s, v.lotId);
+  if (!st || !tenu) return refusDuNegoce([]);
   const { porteur, lot } = tenu;
-  const lots = porteur.cargo;
   const label = findCargoById(lot.cargoId)?.label ?? lot.cargoId;
-  if (avant.length) log(get, set, avant);
-  const rng = battleRng();
   const offerPct = sellOfferPct(st.market);
+  const rumourMult = tradeRumourMult(s.tradeRumours ?? [], st.placeId, lot.cargoId);
+  const gross = Math.max(0, Math.round(v.sellEnc * lot.basePriceGold * (offerPct / 100) * (1 + issue.pct / 100) * rumourMult * PA_PER_CO));
+  const lignes = [ligneDeTexte(t('lm.vendu', { enc: v.sellEnc, label, pct: offerPct, marchandage: issue.ligne, rumeur: rumourMult > 1 ? t('lm.fragRumeur') : '', prix: formatMoney(fromBrass(gross)) }))];
+  return { refus: false, porteur, lot, gross, applique: { lignes, faits: faitsDuNegoce(issue, 'vente') } };
+}
+
+/** Conclut la VENTE décidée par `decisionDeVenteALaHalle` : retire le lot (ou la fraction vendue) du porteur, crédite
+ *  les bourses par tête. MSRC 13 l.133-160 */
+function conclureLaVenteALaHalle(get: Get, set: Set, v: VenteALaHalle, issue: IssueDuNegoce): Applique {
+  const d = decisionDeVenteALaHalle(get(), v, issue);
+  if (d.refus) return d.applique;
+  const { porteur, lot } = d;
+  const lots = porteur.cargo;
+  const newCargo = v.sellEnc >= lot.enc ? lots.filter((l) => l.uid !== v.lotId) : lots.map((l) => l.uid === v.lotId ? { ...l, enc: l.enc - v.sellEnc } : l);
+  distributeCredit(get, set, fromBrass(d.gross));
+  set(persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: newCargo }]));
+  return d.applique;
+}
+
+/** 2. Marchandage opposé contre l'acheteur, une fois l'acheteur trouvé, sa valeur et son jet figés à l'ouverture
+ *  (MSRC 13 l.129, l.158). Sans marchandeur dans le groupe, la vente se conclut à la Mise à prix. */
+function ouvrirLeMarchandageDeVente(get: Get, set: Set, lotId: IdDeCargaison, sellEnc: number): void {
+  if (!get().landMarket || !lotDeCargaison(get(), lotId)) return;
+  const vente: VenteALaHalle = { lotId, sellEnc };
+  const rng = battleRng();
   const best = partyAssisted(get().party, MARCHANDAGE);
   const merchant = rollMerchantSkill(rng);
-  let bargainPctVal = 0;
-  let bargainLine = 'Aucun marchandeur — mise à prix prise telle quelle.';
-  if (best) {
-    const opp = bargainOpposed(best, merchant, rng);
-    bargainPctVal = variationDuNegoce(opp, 'vente', { joueur: hasBargainBonus(best.actor), marchand: false });
-    bargainLine = t('port.bargainLine', { name: nomDe(best.actor), roll: opp.attacker.roll, opp: opp.defender.roll, seller: '', issue: bargainPctVal === 0 ? t('port.noEffect') : t('port.pctPlain', { pct: `${bargainPctVal > 0 ? '+' : ''}${bargainPctVal}` }) });
+  if (!best) {
+    log(get, set, conclureLaVenteALaHalle(get, set, vente, sansMarchandeur(t('lm.sansMarchandeurVente'))).lignes);
+    return;
   }
-  // Rumeur commerciale (l.180) : une rumeur du board visant CE Lieu et CE bien le fait vendre au DOUBLE du
-  // base. Non consommée (« autant qu'ils le souhaitent ») → elle reste sur le board.
-  const rumourMult = tradeRumourMult(get().tradeRumours ?? [], st.placeId, lot.cargoId);
-  const rumourHit = rumourMult > 1;
-  const gross = Math.max(0, Math.round(sellEnc * lot.basePriceGold * (offerPct / 100) * (1 + bargainPctVal / 100) * rumourMult * PA_PER_CO));
-  const newCargo = sellEnc >= lot.enc ? lots.filter((l) => l.uid !== lotId) : lots.map((l) => l.uid === lotId ? { ...l, enc: l.enc - sellEnc } : l);
-  // Recette de cargaison de GROUPE (l.133-160) → crédit réparti par tête sur les bourses.
-  distributeCredit(get, set, fromBrass(gross));
-  set(persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: newCargo }]));
-  log(get, set, [ligneDeTexte(t('lm.vendu', { enc: sellEnc, label, pct: offerPct, marchandage: bargainLine, rumeur: rumourHit ? t('lm.fragRumeur') : '', prix: formatMoney(fromBrass(gross)) }))]); // MSRC 13 l.180
+  openPartyTest(get, set, {
+    skill: { id: 'marchandage' },
+    actionLabel: t('port.actionSell'),
+    difficulty: 'intermediaire',
+    stake: combatStakeRef(LAND_SELL_BARGAIN_KIND),
+  }, LAND_SELL_BARGAIN_KIND, { ...vente, opposed: oppositionDuMarchand(rollMerchantOpposition(merchant, rng), 'vente') });
 }
+
+const LAND_SELL_BARGAIN_KIND = 'halle-vente-marchandage';
 
 /** Refus de brader le lot `cargoId` à la halle ouverte : `refusDeGesteSurLeGroupe`, puis lieu sans Commerce en
  *  Produits (`landDumpingPct` nul, MSRC 13 l.160) ; `null` sinon. Tombe dans `jeterALaHalle`, lu par l'écran. */
@@ -441,7 +485,7 @@ export function creerActionsDuMarcheTerrestre(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [LAND_GOSSIP_KIND, LAND_WINE_EVAL_KIND, LAND_SELL_BUYER_KIND] as const;
+export const GENRES_D_ETAPE = [LAND_GOSSIP_KIND, LAND_WINE_EVAL_KIND, LAND_SELL_BUYER_KIND, LAND_BUY_BARGAIN_KIND, LAND_SELL_BARGAIN_KIND] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -475,9 +519,8 @@ export const TABLES = {
       if (!st || !lot) return {};
       const label = findCargoById(lot.cargoId)?.label ?? lot.cargoId;
       if (step.result.success) {
-        const demi = attempt === 2 ? [ligneDeTexte(t('lm.moitieTrouvePreneur', { label, enc: sellEnc }))] : [];
-        chainStep(get, () => finishLandSale(get, set, lotId, sellEnc, demi));
-        return {};
+        chainStep(get, () => ouvrirLeMarchandageDeVente(get, set, lotId, sellEnc));
+        return attempt === 2 ? { applique: { lignes: [ligneDeTexte(t('lm.moitieTrouvePreneur', { label, enc: sellEnc }))], faits: [] } } : {};
       }
       if (attempt === 1 && retryHalf) {
         chainStep(get, () => openLandSellBuyerStep(get, set, lotId, Math.max(1, Math.floor(lot.enc / 2)), false, 2));
@@ -485,7 +528,15 @@ export const TABLES = {
       }
       return { applique: { lignes: [ligneDeTexte(t('lm.aucunAcheteur', { label, lieu: st.label, demande: garanti(step.result.target, step.id, 'Demande du marché') }))], faits: [] } };
     },
+    [LAND_BUY_BARGAIN_KIND]: (get, set, step) =>
+      (estJete(step.result) ? { applique: conclureLAchatALaHalle(get, set, achatDeLEtape(step), issueDuNegoce(get(), step, 'achat', false)) } : {}),
+    [LAND_SELL_BARGAIN_KIND]: (get, set, step) =>
+      (estJete(step.result) ? { applique: conclureLaVenteALaHalle(get, set, venteDeLEtape(step), issueDuNegoce(get(), step, 'vente', false)) } : {}),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  annonces: {
+    [LAND_BUY_BARGAIN_KIND]: (s, step) => decisionDAchatALaHalle(s, achatDeLEtape(step), issueDuNegoce(s, step, 'achat', false)).applique,
+    [LAND_SELL_BARGAIN_KIND]: (s, step) => decisionDeVenteALaHalle(s, venteDeLEtape(step), issueDuNegoce(s, step, 'vente', false)).applique,
+  } satisfies PartDeTable<'annonces', readonly [typeof LAND_BUY_BARGAIN_KIND, typeof LAND_SELL_BARGAIN_KIND]>,
   generateursDEtal: {
     land: { gen: genererHalle, apres: apresHalle },
   },

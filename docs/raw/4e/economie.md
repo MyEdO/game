@@ -354,7 +354,7 @@ Test opposé de **Marchandage** vs. le vendeur : ±10 %, « jusqu'à 20 % si le 
 
 **Compétence Marchandage d'un marchand classique** : 32–50 (lancer 2d10+30 ou choisir).
 
-**Achat partiel** (< 10 PE refusé) : le prix par 10 PE est augmenté de **+10 %** pour compenser.
+**Achat partiel** (< 10 PE refusé) : le prix de base par 10 PE est augmenté de **+10 %** pour compenser (MSRC 13 l.131). Ordre de composition : la base est majorée, puis le prix est négocié (`(1 + 10 %) × (1 + variation du Marchandage)`, `prixDuLotDeCargaison`).
 
 ### Vente de la cargaison
 

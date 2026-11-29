@@ -142,15 +142,18 @@ export type CascadeApplier = (
   faitsDesEtapesValidees?: Readonly<Record<string, FaitApplique[]>>;
 } | void;
 
-/** Ce qu'une étape d'AFFICHAGE dira en se validant, quand son monteur ne pouvait pas le poser d'avance : lu
- *  à l'arrivée du curseur sur l'état que les étapes d'avant ont laissé, ses lignes posées en `outcome`, ses faits
- *  prévus à la lecture (`faitsAnnonces`). Son applier relit le MÊME calcul, si bien que la fenêtre annonce ce que
+/** Ce qu'une étape dira en se validant, quand son monteur ne pouvait pas le poser d'avance, lu sur l'état que les
+ *  étapes d'avant ont laissé : pour une étape d'AFFICHAGE, à l'arrivée du curseur, ses lignes posées en `outcome` ;
+ *  pour une étape-JET, une fois son jet posé (`step.result`). Ses faits sont prévus à la lecture (`faitsAnnonces`).
+ *  Déclarer une annonce engage le `kind` à appliquer le MÊME calcul, sans tirer de dé : la fenêtre annonce ce que
  *  « Continuer » applique. */
 export type AnnonceDEtape = (s: Jeu, step: CascadeStep) => Applique;
 
-/** Les faits que l'annonce d'une étape d'affichage prévoit (`AnnonceDEtape`), aucun pour une autre étape. */
+/** Les faits que l'annonce d'une étape prévoit (`AnnonceDEtape`) : une étape d'affichage, ou une étape dont le jet est
+ *  posé ; aucun pour une autre étape. */
 export function faitsAnnonces(s: Jeu, step: CascadeStep): FaitApplique[] {
-  return stepInteraction(step) === 'affichage' ? tablesPosees().annonces[step.kind]?.(s, step).faits ?? [] : [];
+  const lisible = stepInteraction(step) === 'affichage' || estJete(step.result);
+  return lisible ? tablesPosees().annonces[step.kind]?.(s, step).faits ?? [] : [];
 }
 
 /** La conséquence d'un `kind`, lue aux tables posées (`TablesDuJeu.appliers`). L'affichage de

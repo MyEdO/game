@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { buildSeaPlan } from './seaVoyageFlow';
-import { encLibreNominale, vesselMaxLoadEnc } from './portFlow';
+import { encLibreNominale, encEmbarquable } from './portFlow';
 import { seaActivityBlocked } from './seaActivities';
 import { activityById } from '../engine/activities';
 import { activityStakeRef } from '../data';
@@ -310,10 +310,10 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
   it('#243 — headroom nominal vs plafond dur de surcharge (Cogue : Contenance 300, dur 450)', () => {
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 290, basePriceGold: 1 }] } });
     expect(encLibreNominale(get().vessel)).toBe(10); // 300 − 290 (nominal)
-    expect(vesselMaxLoadEnc(get)).toBe(160); // 450 − 290 (surcharge possible)
+    expect(encEmbarquable(get().vessel)).toBe(160); // 450 − 290 (surcharge possible)
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-2', cargoId: 'bois-mer', enc: 440, basePriceGold: 1 }] } });
     expect(encLibreNominale(get().vessel)).toBe(0); // au-delà de la Contenance : plus de headroom nominal
-    expect(vesselMaxLoadEnc(get)).toBe(10); // 450 − 440
+    expect(encEmbarquable(get().vessel)).toBe(10); // 450 − 440
   });
 
   it('#243 — l’achat au-delà de la Contenance surcharge (jusqu’à 150 %) et l’avertit ; jamais au-delà du plafond dur', async () => {

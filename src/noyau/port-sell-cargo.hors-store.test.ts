@@ -1,21 +1,19 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { acheterAuMarche } from './cargaison.testkit';
+import { acheterAuMarche, deDuMarchandeur, etapeCourante, ouvrirLeMarchandageDeVente, poserLeDeDuMarchandeur } from './cargaison.testkit';
+import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { t } from '../i18n';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { seedBattleRng, battleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { setRule } from '../engine/policy';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
-import type { PortProfile } from '../engine/seaVoyage';
-import { applierDe } from './cascade';
-import type { CascadeStep } from './pendings';
+import { sellChance, type PortProfile } from '../engine/seaVoyage';
 import type { Combatant, SkillInstance } from '../engine/types';
-import type { GenreDeCascade } from './tablesPosees';
-import { lignesDeLApplier } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
+afterEach(() => { vi.restoreAllMocks(); });
 
 /**
  * VENTE au port (le choix `vendre`, dernier reliquat #275/#274) — la chaîne Ragot → acheteur →
@@ -43,14 +41,6 @@ function setSkill(c: Combatant, skillId: string, advances: number): void {
   const ex = c.skills.find((s) => s.id === skillId);
   if (ex) ex.advances = advances;
   else c.skills.push({ id: skillId, advances } as SkillInstance);
-}
-
-/** Impose les PROCHAINS d100 du RNG PARTAGÉ (`battleRng`, source unique des dés) ; les autres tirages,
- *  et les d100 au-delà de la file, restent ceux de la graine. À poser APRÈS le dernier `seedBattleRng`. */
-function imposeD100(...des: number[]): void {
-  const rng = battleRng() as { int: (min: number, max: number) => number };
-  const brut = rng.int.bind(rng);
-  rng.int = (min, max) => (min === 1 && max === 100 && des.length ? des.shift()! : brut(min, max));
 }
 
 const scene = { id: 'scene-P', label: 'Port', dimensions: { w: 2, h: 2 }, layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }], entities: [], dialogues: [], triggers: [] } as never;
@@ -121,7 +111,7 @@ describe('la vente de cargaison au port — cascade Ragot → acheteur → March
   it('1ʳᵉ recherche d’acheteur ratée (d100 > nombre visé), la 2ᵉ sur la moitié du lot au MÊME nombre visé trouve preneur (MDG 15 l.362)', async () => {
     const hero = tousLesHerosDeScenario(idsDeTest)[0];
     setup({ taille: 5, richesse: 1, production: [] }, [hero]); // nombre visé 50 (MDG 15 l.362)
-    imposeD100(51, 50);
+    imposerLesD100(51, 50);
     get().fenetreChoisir('port', 'vendre', 'lot-1');
     await drain();
     expect(get().pendingCascade).toBeNull();
@@ -234,18 +224,13 @@ describe('l’achat de cargaison au port — Marchandage d’achat SURFACÉ par 
   });
 });
 
-/** Étape de Marchandage portuaire POSÉE par la porte (le choix `acheter` → `openRoll`), jet du héros rendu (`sl`). */
-function etapeMarchandage(hero: Combatant, kind: GenreDeCascade, sl: number, success: boolean, meta: CascadeStep['meta']): CascadeStep {
-  setupBuy([hero]);
-  acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20);
-  const posee = get().pendingCascade!.participants[0];
-  set({ pendingCascade: null } as never);
-  return { ...posee, id: kind, kind, meta, result: { roll: 50, target: 60, sl, success } };
+/** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur, puis validé ; rend la ligne qui le dit. */
+function marchandeEtLit(d100: number): string {
+  poserLeDeDuMarchandeur(get, d100);
+  get().jetValider('cascade');
+  banc.reprendreLesEnAttente();
+  return get().journal.map((e) => e.texte).find((l) => /Marchandage \(/.test(l)) ?? '';
 }
-const ligneDe = (kind: string, step: CascadeStep, actor: Combatant): string => {
-  const out = applierDe(kind)!(get, set, step, actor, { steps: [step], index: 0 });
-  return lignesDeLApplier(out).join(' ');
-};
 
 describe('Marchandage portuaire et Négociateur (MDG 15 l.335/385 → LDB 59 l.43, LDB 10 l.818 ; arbitrage #2547)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));
@@ -253,16 +238,19 @@ describe('Marchandage portuaire et Négociateur (MDG 15 l.335/385 → LDB 59 l.4
   it('achat : PJ Négociateur gagnant de 6 DR ou plus → remise de 30 %', () => {
     const hero = tousLesHerosDeScenario(idsDeTest)[0];
     hero.talents = [...hero.talents, { talentId: 'negociateur', times: 1 }];
-    const step = etapeMarchandage(hero, 'port-achat-marchandage', 9, true, { cargoId: 'bois-mer', want: 20, basePrice: 10, merchantValue: 40, merchantNegotiator: false, drDuVendeur: 0 });
-    imposeD100(95); // le commerçant (40) rate : DR −5
-    expect(ligneDe('port-achat-marchandage', step, hero)).toMatch(/remise de 30 %/);
+    setSkill(hero, 'marchandage', 90);
+    setupBuy([hero]);
+    lesDesA(1, 95, () => acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20));
+    expect(marchandeEtLit(deDuMarchandeur(etapeCourante(get), 6))).toMatch(/remise de 30 %/);
   });
 
   it('vente : l’acheteur Négociateur l’emporte de moins de 6 DR → le prix d’offre baisse de 20 %', () => {
     const hero = tousLesHerosDeScenario(idsDeTest)[0];
-    const step = etapeMarchandage(hero, 'port-vente-marchandage', -3, false, { lotId: 'lot-1', sellEnc: 20, offerPct: 100, merchantValue: 50, merchantNegotiator: true, drDuVendeur: 0 });
-    setup({ taille: 4, richesse: 4, production: [] } as unknown as PortProfile, [hero]);
-    imposeD100(40); // l’acheteur (50) réussit : DR +1
-    expect(ligneDe('port-vente-marchandage', step, hero)).toMatch(/: -20 %/);
+    const port = { taille: 10, richesse: 4, production: [] } as PortProfile;
+    setup(port, [hero]);
+    get().fenetreChoisir('port', 'vendre', 'lot-1');
+    const etape = ouvrirLeMarchandageDeVente(get, () => banc.reprendreLesEnAttente(), 10, 40);
+    expect(etape.meta?.merchantNegotiator).toBe(true);
+    expect(marchandeEtLit(deDuMarchandeur(etape, -1, { groupe: sellChance(port, 'bois-mer', 0).drDuVendeur }))).toMatch(/: -20 %/);
   });
 });

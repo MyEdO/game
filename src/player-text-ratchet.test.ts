@@ -57,13 +57,13 @@ import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVit
  *  `label` écrit au call-site — minté en fixture, le littéral satisfait le type et le cast tombe. */
 export const GEL_AS_CASCADE_STEP: Readonly<Record<string, number>> = {
   'src/noyau/act-gate-possession.hors-store.test.ts': 2,
-  'src/noyau/bargain-soutien-departage.hors-store.test.ts': 2,
+  'src/noyau/bargain-soutien-departage.hors-store.test.ts': 1,
   'src/noyau/cascade-bande-possession.hors-store.test.ts': 1,
   'src/noyau/cascade-batch-socle.hors-store.test.ts': 1,
   'src/noyau/cascade-quantite-second.hors-store.test.ts': 6,
   'src/noyau/cascade.hors-store.test.ts': 2,
   'src/noyau/combat-tables-choix-porte.hors-store.test.ts': 1,
-  'src/noyau/departage-etats-non-fondus.hors-store.test.ts': 3,
+  'src/noyau/departage-etats-non-fondus.hors-store.test.ts': 1,
   'src/noyau/miscast-step.hors-store.test.ts': 1,
   'src/noyau/rest-flow.hors-store.test.ts': 1,
   'src/noyau/zone-cross-test-gate.hors-store.test.ts': 1,
@@ -333,7 +333,7 @@ describe('#1318 V8a₀ T2 — les `as CascadeStep` des TESTS sont GELÉS (la pro
 
   it('le gel est SERRÉ, et son TOTAL est dit (cible 0 — V8a₁ passe ces tests par les portes)', () => {
     expect(relachees(reel, GEL_AS_CASCADE_STEP)).toEqual([]);
-    expect(somme(GEL_AS_CASCADE_STEP)).toBe(21);
+    expect(somme(GEL_AS_CASCADE_STEP)).toBe(18);
   });
 
   it('MUTATION : un cast de PLUS dans un test gelé rougit', () => {
