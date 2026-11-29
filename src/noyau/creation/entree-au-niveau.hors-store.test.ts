@@ -77,5 +77,9 @@ describe('entrée d’un héros au niveau N', () => {
     expect(banc.getState().prochainId).toBe(avant);
     appliquerLIntentionDUnSiege(banc.getState, 1, 'recruterLeHeros', [{ brouillon: d, id: 'g1', niveau: 1 }]);
     expect(banc.getState().party.find((h) => h.id === 'g1')?.careerLevel).toBe(1);
+    let refusDuRemplacement: string | undefined;
+    appliquerLIntentionDUnSiege(banc.getState, 1, 'remplacerLeHeros', ['g1', { brouillon: d, id: 'g1', niveau: 4 }], (texte) => { refusDuRemplacement = texte; });
+    expect(refusDuRemplacement).toBe(refus);
+    expect(banc.getState().party.find((h) => h.id === 'g1')?.careerLevel).toBe(1);
   });
 });
