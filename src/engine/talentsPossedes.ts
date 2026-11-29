@@ -1,4 +1,6 @@
 import { findTalentById, findTraitById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { PassiveMod } from './ops';
 import type { TraitInstance } from './statEntry';
@@ -13,10 +15,14 @@ import type { ActiveEffect, CharKey, Combatant, TalentInstance } from './types';
  * Lecture LOCALE des seuls passifs de talents : `passiveCharSum` (trauma.ts) somme les `charMod` additifs
  * de tous les porteurs.
  */
-export function baseWithTalents(c: Pick<Combatant, 'characteristics'> & Partial<Pick<Combatant, 'talents'>>, key: CharKey): number {
+export function baseWithTalents(
+  c: Pick<Combatant, 'characteristics'> & Partial<Pick<Combatant, 'talents'>>,
+  key: CharKey,
+  cat: Catalogue = catalogueDuProcessus(),
+): number {
   let val = c.characteristics[key] ?? 0;
   for (const t of c.talents ?? []) {
-    for (const op of findTalentById(t.talentId)?.passive ?? []) {
+    for (const op of entreeDe('talents', t.talentId, cat)?.passive ?? []) {
       if (op.op === 'charMod' && op.characteristic === key) val += op.mod * (t.times ?? 1);
     }
   }

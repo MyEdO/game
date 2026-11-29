@@ -6,6 +6,7 @@
  * rend le même verdict que lui. Cibles bornées 1..99 : 97 contre 99 est un échec, 03 contre 1 une réussite.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
@@ -18,6 +19,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import type { TavernPayload } from './tavernFlow';
 import { fixtureText } from '../i18n/fixtureText';
+import { TESTE_DE_TEST } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -30,7 +32,7 @@ function testPose(roll: number, cible: number, fortune = 1) {
   const t = evaluateTest(roll, cible);
   banc.setState({
     battle: null, pendingCascade: null, party: [hero],
-    pendingTest: { actorId: hero.id, label: 'Test', skillValue: cible, difficulty: 'intermediaire',
+    pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: cible, difficulty: 'intermediaire',
       requireSL: 0, target: t.target, roll, success: t.success, sl: t.sl, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
   });
   return hero;
@@ -63,7 +65,7 @@ describe('Chance et +1 DR : l’issue canonique du seam est celle d’`evaluateT
     const [h] = tousLesHerosDeScenario(idsDeTest) as Combatant[];
     banc.setState({
       party: [h], battle: { combatants: [h], log: [] } as never,
-      pendingCast: { casterId: h.id, targetId: h.id, spellId: 'drain', missile: false, result: { cast: false, roll: 97, target: 99, sl: -1, isCritical: false, isFumble: false, log: '' } },
+      pendingCast: { casterId: h.id, targetId: h.id, spellId: 'drain', missile: false, result: { cast: false, roll: 97, target: 99, sl: -1, isCritical: false, isFumble: false, log: ligneDeTexte('') } },
     } as never);
     expect(FLOWS.incantation.outcomeOf(get)?.won).toBe(false);
   });
@@ -73,7 +75,7 @@ describe('`jetsEnVue` annonce le verdict du résolveur', () => {
   it('Test de scène 97 contre 99 : la ligne est ratée', () => {
     const h = testPose(97, 99);
     // Le Test de scène est une cascade-hôte à une étape (`testsDeScene`) : la fenêtre est la cascade.
-    banc.setState({ pendingCascade: { title: 'Test', cursor: 0, seq: 1, log: [], purpose: 'combat', participants: [{ id: 'hote-test', kind: 'testDeclenche', actorId: h.id, jet: 'test', label: fixtureText('Test') }] } });
+    banc.setState({ pendingCascade: { title: 'Test', cursor: 0, seq: 1, purpose: 'combat', participants: [{ id: 'hote-test', kind: 'testDeclenche', actorId: h.id, jet: 'test', label: fixtureText('Test') }] } });
     expect(reussiDe(jetsEnVue(get()).find((j) => j.flux === 'test')?.lignes[0])).toBe(false);
   });
 
@@ -81,7 +83,7 @@ describe('`jetsEnVue` annonce le verdict du résolveur', () => {
     const [h] = tousLesHerosDeScenario(idsDeTest) as Combatant[];
     banc.setState({
       party: [h], battle: { combatants: [h], log: [] } as never,
-      pendingFocus: { casterId: h.id, spellId: 'drain', result: { dr: 0, success: true, isCritical: false, isFumble: false, roll: 40, target: 45, sl: 0, log: '' } },
+      pendingFocus: { casterId: h.id, spellId: 'drain', result: { dr: 0, success: true, isCritical: false, isFumble: false, roll: 40, target: 45, sl: 0, log: ligneDeTexte('') } },
     } as never);
     expect(reussiDe(jetsEnVue(get()).find((j) => j.flux === 'focalisation')?.lignes[0])).toBe(true);
   });

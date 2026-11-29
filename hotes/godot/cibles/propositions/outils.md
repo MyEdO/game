@@ -20,7 +20,7 @@ Premières maquettes : chaque « choix à valider » attend l'utilisateur.
 Textes repris du jeu : libellés de `src/i18n/messages/fr.ts` (`coop.*` l.1419-1441, `ecran.salon.*` l.1484-1495,
 `party.slot.invite` l.1286, `groupe.hoteSeul` l.2600, `ecran.editeur.*`, `ecran.compendium.*` l.892-932) ; talent
 « Négociateur » verbatim de `src/data/talents.json:3325` ; scènes, lieux et routes de
-`src/scenes/diligence/diligence-projet.json`.
+`projets/jeu-de-role/campagnes/diligence/diligence-projet.json`.
 
 Exemples chiffrés, sans valeur de règle : code de partie « K7M2QX », noms des joueurs (Karl, Lena, Otto), bourses de
 la halle vue en coop, « Feuillet 9 sur 15 ».
@@ -70,14 +70,14 @@ inspecteur de l'éditeur ; feuillets de liste et de fiche du registre.
 - État `porte` de l'écran `editeur-de-scene`.
 - Un plan de travail, pas un lieu. Barre : projet, documents « Scène », « Carte du monde », « Narratif », « Annuler »,
   « Rétablir », « Copier », « Coller », « Dupliquer », « Enregistrer », « Tester la scène »
-(`src/hote/editeur.ts:135-534`).
+(`src/hote/editeur.ts:347-367`).
 - À gauche, un volet à onglets « Scènes » et « Outil » (« Lieux », « Routes », « Outil » sur la carte) : « 4 scènes au projet » (les quatre du projet Diligence), « Nouvelle scène », « Dupliquer la scène »,
   « Retirer la scène » ; palette des quinze outils du jeu, « Sélection » armé.
 - Au centre : la scène vue de dessus, quadrillée, couches (« Couche 0 », « Couche 1 », « Ajouter une couche »), Nord ;
   une porte choisie, surlignée. Le plan est une esquisse, pas le relevé de la scène.
 - À droite, l'inspecteur de la porte : Type, Fermée au départ, Porte secrète, Difficulté de Perception, Découvrable
   depuis, Matériau, Apparence ; « Déclencheurs (1) », « Dialogues (0) », « Rencontres (0) » ; la validation.
-- Pied : « Arête 14, 8 E · couche 0 · Porte · Mur à ossature en bois » (`src/hote/editeur.ts:674`).
+- Pied : « Arête 14, 8 E · couche 0 · Porte · Mur à ossature en bois » (`src/hote/editeur.ts:842`).
 - À valider : l'éditeur dans les matières du jeu (bois, laiton, parchemin) plutôt qu'en outil neutre ; trois colonnes
   fixes (volet à onglets, plan, inspecteur) ; dans la barre, seul « Tester la scène » garde son libellé, les autres gestes
   leur pictogramme (« Coller » et « Dupliquer » neufs au kit) ; le Nord en bas à droite du plan ; les outils en palette
@@ -146,7 +146,7 @@ inspecteur de l'éditeur ; feuillets de liste et de fiche du registre.
 - Gestes de l'atelier (`GesteDuCompendium`, `src/noyau/codex/session.ts:94-111` ; `atelierDe`,
   `src/hote/compendium.ts:162-181`) : `valeur { chemin, valeur }` par champ, `identifier { id }`, `enregistrer`
   (plaque pleine, à gauche), `abandonner`, `supprimer`. « Supprimer » est fermée, sa raison au survol
-  (`ecran.compendium.refus.designee`, `fr.ts:912`).
+  (`ecran.compendium.refus.designee`, `fr.ts:945`).
 - À valider : les désignations en liens dans la colonne des renvois, la raison au survol de « Supprimer » qui les
   compte ; les champs absents en puces plutôt qu'en champs vides ; « Supprimer » ouvert se joue en deux pressions sur
   place (« Confirmer la suppression », « Annuler »), comme l'abandon d'une possession : le compendium n'a pas
@@ -157,7 +157,7 @@ inspecteur de l'éditeur ; feuillets de liste et de fiche du registre.
   porte les options de l'outil : « Pinceau » (1×1, 3×3 armé, 5×5, « Rectangle ») et « Terrains », les vingt-cinq de
   `src/data/terrains.json`, « Pavés » armé. Sur le plan, le pinceau de 3×3 sous le pointeur et les cases déjà
   peintes ; au pied, « Case 10, 16 · couche 0 · Terre battue · 0 m » (`ecran.editeur.pointee`).
-- Gestes (`src/noyau/edition/session.ts:557-558`, `src/hote/editeur.ts:643-648`) : `{ geste: 'outil', outil: {
+- Gestes (`src/noyau/edition/session.ts:583-585`, `src/hote/editeur.ts:809-813`) : `{ geste: 'outil', outil: {
   mode: 'terrain', terrain } }`, `{ geste: 'pinceau', taille }` (`PINCEAUX` 1, 3, 5), `{ geste: 'rectangle',
   actif }`.
 - À valider : les options de l'outil à la place de l'inspecteur tant que rien n'est choisi, la même manière pour
@@ -166,9 +166,9 @@ inspecteur de l'éditeur ; feuillets de liste et de fiche du registre.
 
 ## editeur-supprimer
 - État `supprimer` de l'écran `editeur-de-scene` : un personnage choisi sur le plan (« Gustav », nom d'exemple). Inspecteur de l'entité
-  (`inspecteurDEntite`, `src/hote/editeur.ts:807-828`) : « Nom », « Fiche », « Orientation », « Couche »,
+  (`inspecteurDEntite`, `src/hote/editeur.ts:980-1004`) : « Nom », « Fiche », « Orientation », « Couche »,
   « Inventaire », « Poser une troupe » et ses « Copies » (`{ geste: 'troupe', nombre }`), puis « Supprimer » au
-  pied (`{ geste: 'supprimer' }`, `src/noyau/edition/session.ts:598`, `:1327`).
+  pied (`{ geste: 'supprimer' }`, `src/noyau/edition/session.ts:625`, `:1388`).
 - Sur le plan, « Retirer cette couche » est fermée pour le rez, sa raison au survol (« Le rez ne se retire pas »,
   `ecran.editeur.couche.rez`).
 - À valider : « Supprimer » au pied de l'inspecteur de toute sélection (entité, arête, zone, entrée,

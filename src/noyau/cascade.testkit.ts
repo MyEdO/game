@@ -1,17 +1,23 @@
 /**
  * Kit de TEST pour `cascade.ts` — `spyApplier` mutualise le motif dupliqué des suites de cascade : un
  * applier de fixture (posé par `avecLesTables`) qui PUSH une entrée dérivée de l'étape validée dans un
- * tableau `applied` puis renvoie une conséquence (`journal`/`insert`/…) optionnelle. N'importer que depuis l'outillage de test,
+ * tableau `applied` puis renvoie une conséquence (`applique`/`insert`/…) optionnelle. N'importer que depuis l'outillage de test,
  * suite ou kit au sens d'`estSuiteVitest`/`estKitDeTest` (`scripts/guards/lib/fichierVitest.mjs`) —
  * module de test, pas de périmètre runtime.
  */
 import type { CascadeApplier } from './cascade';
+import type { Applique } from '../engine/faits';
+import { recapDe } from './recapLine';
 import type { Jeu } from './etat';
 import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings';
 import { DIFFICULTY_MODIFIERS, type Difficulty } from '../engine/types';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
 import { lignesDe } from '../engine/modLine.testkit';
+import type { TestDesigne } from '../engine/skills';
+
+/** Ce que teste une étape ou une rangée de fixture qui ne juge que le dé contre sa cible (calque de `JET_DE_TEST`). */
+export const TESTE_DE_TEST: TestDesigne = { characteristic: 'capacite-de-combat' };
 
 /** UNE séquence de test, seule fabrique des fixtures de `PendingCascade` : son compteur d'identité
  *  (`seq`, #1508) vaut le nombre d'étapes poussées, comme pour une séquence ouverte par le code. */
@@ -19,7 +25,7 @@ export function cascadeDeTest(
   participants: CascadeStep[],
   champs: Partial<Omit<PendingCascade, 'participants' | 'seq'>> = {},
 ): PendingCascade {
-  return { title: 'Test', purpose: 'test', cursor: 0, log: [], ...champs, participants, seq: participants.length };
+  return { title: 'Test', purpose: 'test', cursor: 0, ...champs, participants, seq: participants.length };
 }
 
 /** Ce qu'il faut porter pour être JUGEABLE par `inexplique` — les quatre grandeurs d'une ligne de jet,
@@ -183,13 +189,13 @@ export function draineEtLit(get: () => Jeu, max = 200): string[] {
     for (const s of get().pendingCascade?.participants ?? []) {
       // Une révélation porte SES lignes deux fois (charge `reveal` + conséquence rendue) : c'est UN
       // rendu, pas deux — sans quoi « combien de fois le joueur l'a-t-il lu ? » compterait faux.
-      const lignes = [...new Set([...(s.outcome ?? []).map((l) => l.text), ...(s.reveal?.lines ?? [])])];
+      const lignes = [...new Set([...(s.outcome ?? []).map((l) => l.entree.texte), ...(s.reveal?.lines ?? []).map((l) => l.texte)])];
       if (lignes.length) parEtape.set(s.id, lignes);
     }
   };
   capte();
   for (let i = 0; i < max && get().pendingCascade; i++) { avanceEtapeCascade(get); capte(); }
-  return [...get().journal, ...(get().battle?.log ?? []).map((e) => e.text), ...[...parEtape.values()].flat()];
+  return [...get().journal.map((e) => e.texte), ...(get().battle?.log ?? []).map((e) => e.entree.texte), ...[...parEtape.values()].flat()];
 }
 
 /**
@@ -211,8 +217,13 @@ export function draineCascadeDifferee(get: () => Jeu, avancerTimers: () => void,
   return kinds;
 }
 
+/** Les textes des lignes que rend l'application d'un applier (`out.applique`, lue par `recapDe`), dans leur ordre (#4574). */
+export function lignesDeLApplier(out: { applique?: Applique } | void | undefined): string[] {
+  return (out?.applique ? recapDe(out.applique.lignes) : []).map((l) => l.entree.texte);
+}
+
 /** Un applier-espion : `mapper(step)` alimente `applied`, `out(step)` (défaut : rien) fournit la
- *  conséquence renvoyée à `commitStep` (`journal`/`consequences`/`insert`). Se pose par `avecLesTables`. */
+ *  conséquence renvoyée à `commitStep` (`applique`/`insert`/…). Se pose par `avecLesTables`. */
 export function spyApplier<T>(
   applied: T[],
   mapper: (step: CascadeStep) => T,

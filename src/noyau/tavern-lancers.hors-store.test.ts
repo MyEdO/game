@@ -48,7 +48,7 @@ import type { CascadeStep } from './pendings';
 import { pnjAuProfil } from './monde/sceneNpc';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -315,7 +315,7 @@ describe('Les fléchettes — le total EXACT, et le dépassement qui TERMINE LE 
     expect(volley().manche, 'la manche a été jouée jusqu’au bout et la suivante s’ouvre').toBe(2);
     expect(volley().jet, 'ses deux fléchettes restantes n’ont pas été lancées').toBe(1);
     expect(volley().seat).toBe(0);
-    expect(get().journal.some((l) => l.includes('son tour est terminé'))).toBe(true);
+    expect(get().journal.some((l) => l.texte.includes('son tour est terminé'))).toBe(true);
   });
 
   it('marquer EXACTEMENT 501 remporte la partie — le gain libre se SAISIT (l.97)', () => {
@@ -405,7 +405,7 @@ describe('Les boules — la MEILLEURE boule décide, plafonnée à 6 DR (l.57)',
     }
     const res = get().tavernGames!.result!;
     expect(get().sequence, 'la partie s’est close d’elle-même').toBeNull();
-    expect(get().journal.some((l) => l.includes('sur sa borne')), 'aucune coupure par l’anti-boucle').toBe(false);
+    expect(get().journal.some((l) => l.texte.includes('sur sa borne')), 'aucune coupure par l’anti-boucle').toBe(false);
     expect(vus.length, 'les trois boules du héros ont bien été jouées une à une').toBe(3);
     expect(res.dr.joueur, 'le score final est le dernier montré au tableau').toBeGreaterThanOrEqual(0);
     expect(res.dr.joueur).toBeLessThanOrEqual(6);
@@ -428,7 +428,7 @@ describe('L’Alvatafl — les camps asymétriques et la victoire au Critique (l
   /** Manche close : le jet du challenger et le jet adverse FIGÉ. */
   function manche(actorId: string, mien: { roll: number; sl: number }, sien: { roll: number; sl: number }): MancheClose {
     const step: CascadeStep = {
-      id: `${TAVERN_ROUND_KIND}-2`, kind: TAVERN_ROUND_KIND, actorId,
+      id: `${TAVERN_ROUND_KIND}-2`, kind: TAVERN_ROUND_KIND, actorId, teste: TESTE_DE_TEST,
       label: fixtureText('L\'Alvatafl'), rollLabel: 'Savoir', difficulty: 'intermediaire', base: 40, target: 40,
       result: { roll: mien.roll, target: 40, sl: mien.sl, success: true },
       meta: {

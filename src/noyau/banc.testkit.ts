@@ -22,6 +22,7 @@ import type { EntreesDeLaPartie } from './partie';
 import type { Jeton } from './plateforme';
 import { gesteDeLOffre, offreDeId, type ContexteDOffre } from './actionRegistry';
 import { garanti } from '../lib/garanti';
+import type { DocumentDAuteur } from './campagne';
 
 /** Les entrées d'un banc : l'état de départ fusionné à `etatInitialDuJeu()` sur l'écran de la campagne, où se joue la
  *  partie (la barre de l'actif n'est ouverte que là, `etatDeLaBarre`), et les entrées de D8 (`EntreesDeLaPartie`), par
@@ -62,6 +63,15 @@ export function ouvrirLeBanc(entrees: EntreesDuBanc = {}): Banc {
   onTestFinished(() => pose?.fermer());
   pose = poserLeBanc(entrees);
   return pose.banc;
+}
+
+/** Les textes que la partie de `banc` écrit à son puits (`ecrireAuJournal`) à partir de l'appel, dans l'ordre : le journal
+ *  du store est plafonné, la capture ne l'est pas. Le puits réel écrit toujours. */
+export function capterLeJournal(banc: Pick<Banc, 'getState' | 'setState'>): string[] {
+  const textes: string[] = [];
+  const puits = banc.getState().ecrireAuJournal;
+  banc.setState({ ecrireAuJournal: (msg) => { textes.push(...[msg].flat().map((e) => e.texte)); puits(msg); } });
+  return textes;
 }
 
 /** Joue `corps` sur un banc ouvert HORS d'un test (à la collecte d'un `describe`), fermé à son retour, levée comprise. */
@@ -130,3 +140,6 @@ function poserLeBanc({ etat, ...entrees }: EntreesDuBanc): BancPose {
   };
   return { banc, fermer: proprietaire.fermer };
 }
+
+/** Le document d'auteur remis (`DocumentDAuteur`) ; `null` sans document, ou pour un document de naufrage. */
+export const documentDAuteur = (s: Pick<Jeu, 'document'>): DocumentDAuteur | null => (s.document?.genre === 'auteur' ? s.document : null);

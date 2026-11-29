@@ -14,7 +14,7 @@
 import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { lireEnSeuil, stepInteraction, stepReady, startCascade } from './cascade';
-import { dieStep, freeCons } from './rollSeam';
+import { dieStep } from './rollSeam';
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
@@ -22,6 +22,7 @@ import type { SeuilDeSauvegarde } from './pendings';
 import type { Combatant } from '../engine/types';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { ligneDeTexte } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -125,7 +126,7 @@ describe('F — le dénouement d’un dé joué EN COMBAT se montre dans le jour
     // L'applier de sauvegarde du combat vit dans `combatFlow` et RÉ-ENTRE dans le coup suspendu ; ce
     // qu'on mesure ici est le ROUTAGE d'une conséquence de cascade, avec la ligne réelle du socle.
     avecLesTables({ appliers: { seuilSpy: (_g, _s, step, porteur) =>
-      ({ consequences: freeCons([lireEnSeuil(step.de!.seuil!, step.de!.result!, nomDe(porteur!)).ligne]) }) } });
+      ({ applique: { lignes: [ligneDeTexte(lireEnSeuil(step.de!.seuil!, step.de!.result!, nomDe(porteur!)).ligne)], faits: [] } }) } });
     banc.setState({
       battle: null, party: [PORTEUR], journal: [], pendingCascade: null, suspendedCascades: [],
       net: { mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, presence: {}, ownership: {} } as never,
@@ -135,7 +136,7 @@ describe('F — le dénouement d’un dé joué EN COMBAT se montre dans le jour
   it('F1 — combat OUVERT : la ligne est dans `battle.log`, et PAS dans `state.journal`', () => {
     ouvrirCombat();
     jouerSauvegarde(6);
-    expect(logDeCombat().map((e) => e.text).join(' | '), 'la ligne du dé se lit là où le joueur regarde')
+    expect(logDeCombat().map((e) => e.entree.texte).join(' | '), 'la ligne du dé se lit là où le joueur regarde')
       .toMatch(/Ilyanwe la Voilée ignore le coup — sauvegarde 1d10 : 6 ≥ Protection \(6\+\) du Dôme\./);
     expect(banc.getState().journal, 'rien ne part au journal d’exploration pendant un combat').toEqual([]);
   });
@@ -149,20 +150,20 @@ describe('F — le dénouement d’un dé joué EN COMBAT se montre dans le jour
 
   it('F1 — HORS combat : la MÊME étape écrit au `journal` (il n’y a pas d’autre surface)', () => {
     jouerSauvegarde(6);
-    expect(banc.getState().journal.join(' | ')).toContain('ignore le coup');
+    expect(banc.getState().journal.map((e) => e.texte).join(' | ')).toContain('ignore le coup');
     expect(banc.getState().battle).toBeNull();
   });
 
-  it('F1’ — dé POSÉ en combat : la ligne de `battle.log` porte la mention « (dé fixé) »', () => {
+  it('F1’ — dé POSÉ en combat : l’entrée de `battle.log` porte `deFixe`', () => {
     ouvrirCombat();
     jouerSauvegarde(6);
-    expect(logDeCombat().find((e) => e.text.includes('sauvegarde'))!.text, 'la transparence du dé posé ne se perd pas en passant au journal de combat')
-      .toContain('(dé fixé)');
+    expect(logDeCombat().find((e) => e.entree.texte.includes('sauvegarde'))!.entree, 'la transparence du dé posé ne se perd pas en passant au journal de combat')
+      .toMatchObject({ deFixe: true });
   });
 
   it('F1’ — dé NATUREL : aucune mention (marquer à tort serait un mensonge)', () => {
     ouvrirCombat();
     jouerSauvegarde();
-    expect(logDeCombat()[0].text).not.toContain('dé fixé');
+    expect(logDeCombat()[0].entree.deFixe).toBeUndefined();
   });
 });

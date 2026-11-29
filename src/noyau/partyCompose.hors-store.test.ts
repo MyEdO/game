@@ -7,7 +7,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
 import { idDuPretire, richesseDuPretire } from '../data/pregens';
 import type { PregenDef } from '../data';
-import type { EntreeVivante } from '../data/datasets';
+import type { EntreeVivante } from '../data/schemas/datasets';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { makeRNG, rollDice } from '../engine/dice';
 import { battleRng, seedBattleRng } from './battleRng';
@@ -20,7 +20,9 @@ import { emplacementsDuGroupe, fermerLeSiege } from './sieges';
 import { refusDeComposerLeHeros, refusDeLancer, refusDeRecruter, refusDeRenvoyer } from './partyFlow';
 import { pretiresOfferts } from './creation/engagement';
 import { careerLabelFor, findSpeciesById } from '../data';
-import { lancerCampagne } from '../scenes/campaign';
+import { poserLaCampagne } from './campagne.testkit';
+import { buildScene } from './mapSpec';
+import type { CampagneLancee } from './persistance/bibliotheque';
 import { t } from '../i18n';
 import { brouillonComplet, engage } from './creation/engagement.testkit';
 import { draftWealth, newDraft } from './creation/brouillon';
@@ -47,7 +49,7 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
     banc.getState().recruterLeHeros({ brouillon: newDraft(4242), id: 'a' });
     const { party, journal } = banc.getState();
     expect(party).toEqual([]);
-    expect(journal[journal.length - 1]).toBe('Choisissez votre race.');
+    expect(journal[journal.length - 1].texte).toBe('Choisissez votre race.');
   });
 
   it('recruterLeHeros : un pré-tiré se désigne par son id, le noyau le bâtit de la donnée et tire sa Richesse au RNG du jeu', () => {
@@ -143,7 +145,7 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
     const s = banc.getState();
     expect(s.party.map((h) => h.id)).toEqual(['g1']);
     expect(s.net.ownership['g1']).toBe(1);
-    expect(s.journal.slice(journal)).toEqual([t('pf.heroOfAnotherSeat'), t('pf.heroOfAnotherSeat')]);
+    expect(s.journal.map((e) => e.texte).slice(journal)).toEqual([t('pf.heroOfAnotherSeat'), t('pf.heroOfAnotherSeat')]);
     expect(refusDeComposerLeHeros(s, 'g1', 0)).toBe(t('pf.heroOfAnotherSeat'));
     expect(refusDeComposerLeHeros(s, 'g1', 1)).toBeNull();
   });
@@ -174,7 +176,7 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
     expect(banc.getState().party.map((h) => h.id)).toEqual(['a', 'b']);
     banc.getState().remplacerLeHeros('a', engage('b'));
     expect(banc.getState().party.map((h) => h.id)).toEqual(['a', 'b']);
-    expect(banc.getState().journal.slice(-1)[0]).toBe(t('pf.partyDuplicate', { name: 'Héros b' }));
+    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('pf.partyDuplicate', { name: 'Héros b' }));
   });
 
   it('ecrireLHistorique : édite Motivation + Ambitions sur le héros du groupe (hors combat)', () => {
@@ -216,9 +218,12 @@ describe('le rang de chaque héros est un état du jeu (`net.rangs`, #3059 F10)'
   });
 });
 
-describe('lancer la partie : `refusDeLancer`, lu par `lancerCampagne` (#3059 F10)', () => {
-  it('D1 — un groupe vide : `lancerCampagne` rend le refus, aucune scène n’est posée', () => {
-    expect(lancerCampagne(banc.getState, null)).toBe(t('party.action.start.empty'));
+describe('lancer la partie : `refusDeLancer`, lu par `poserLaCampagne` (#3059 F10)', () => {
+  const DEPART = buildScene({ id: 'compose-depart', label: 'Départ', size: [2, 2] });
+  const CAMPAGNE: CampagneLancee = { id: 'compose', label: 'Composition', scenes: [DEPART], startSceneId: DEPART.id, worldMap: null, projet: { id: 'compose' } };
+
+  it('D1 — un groupe vide : `poserLaCampagne` rend le refus, aucune scène n’est posée', () => {
+    expect(poserLaCampagne(banc.getState, CAMPAGNE)).toBe(t('party.action.start.empty'));
     expect(banc.getState().scene).toBeNull();
   });
 
@@ -229,7 +234,7 @@ describe('lancer la partie : `refusDeLancer`, lu par `lancerCampagne` (#3059 F10
     });
     expect(emplacementsDuGroupe(banc.getState())[1].heroId, 'témoin : l’orphelin de l’hôte occupe l’emplacement de l’invité').toBe('b');
     expect(refusDeLancer(banc.getState())).toBe(t('party.action.start.guestPending'));
-    expect(lancerCampagne(banc.getState, null)).toBe(t('party.action.start.guestPending'));
+    expect(poserLaCampagne(banc.getState, CAMPAGNE)).toBe(t('party.action.start.guestPending'));
     expect(banc.getState().scene).toBeNull();
   });
 
@@ -238,7 +243,7 @@ describe('lancer la partie : `refusDeLancer`, lu par `lancerCampagne` (#3059 F10
     expect(refusDeLancer(banc.getState()), 'témoin : le groupe complet se lance en partie locale').toBeNull();
     banc.setState({ net: { ...initialNet(), mode: 'invite', mySeat: 1, roomCode: 'ABCDEF' } });
     expect(refusDeLancer(banc.getState())).toBe(t('party.guest.waiting'));
-    expect(lancerCampagne(banc.getState, null)).toBe(t('party.guest.waiting'));
+    expect(poserLaCampagne(banc.getState, CAMPAGNE)).toBe(t('party.guest.waiting'));
     expect(banc.getState().scene).toBeNull();
   });
 

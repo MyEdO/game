@@ -2,13 +2,13 @@
  * La boucle de jeu au banc du noyau : scène, combat, avancement par PX, fouille et butin, consommables, Chance,
  * Détermination, munitions, Destin et Résilience, horloge, marchand.
  */
+import { degatsSubis } from '../engine/repair';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { parseQualityInstance } from '../data/refFormatLivre';
 import { resetFields } from './stateFields';
 import { acheterAuPanier } from './marchand.testkit';
 import type { BattleState } from './etat';
-import { avanceEtapeCascade, draineCascade, cascadeDeTest } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { flowFromEffects, testFlow } from './monde/flow';
 import { flowEffects, EMPTY_FLOW } from '../engine/flowCore';
 import { buildAdvancementView } from './monde/advancement';
@@ -40,7 +40,7 @@ import { partyMoneyTotal, creditBourse } from './bourseFlow';
 import { ensureBourse, bourseInstanceOf, withBourseMoney } from '../engine/bourse';
 import { findTrappingById, talentConcrete } from '../data';
 import { baseWithTalents } from '../engine/talentEffects';
-import { entityPickables, OPS_DIFFEREES, applyEffects, applyEffectsLoot, runFlow } from './combatEffects';
+import { entityPickables, MAIN_RENDUE, applyEffects, applyEffectsLoot, runFlow } from './combatEffects';
 import { t } from '../i18n';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -199,7 +199,7 @@ describe('Boucle de jeu (store)', () => {
 
   it('Blessure critique (héros) : applyAttackResult SUSPEND sur UNE étape — tirage puis décision, sans effet de bord', () => {
     const { suspended } = mkDeviationSetup();
-    expect(suspended).toBe(OPS_DIFFEREES);
+    expect(suspended).toBe(MAIN_RENDUE);
     const avant = banc.getState().pendingCascade!.participants.filter((s) => s.kind === 'deviation');
     expect(avant).toHaveLength(1);
     expect(avant[0].table, 'la sévérité se tire DANS cette fenêtre').toBeTruthy();
@@ -280,7 +280,7 @@ describe('Boucle de jeu (store)', () => {
     expect(banc.getState().pendingAttack).toBeNull();
   });
 
-  // ── Phase C2a — qualité d'outil sur les Tests HORS COMBAT (Pratique/Peu Fiable/Bâclé) ──
+  // ── Outil d'un Test hors combat : Pratique, Bâclé, Peu Fiable (LDB 60 l.22, l.50, l.58) ──
   it('Effect.test : outil résolu par trappingId (id catalogue) vers pendingTest.itemUid', () => {
     const chars = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 55, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
     const hero = combattantDeTest(blessuresSurLeProfil({
@@ -321,7 +321,7 @@ describe('Boucle de jeu (store)', () => {
     banc.setState({
       party: [hero],
       pendingTest: {
-        actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire',
+        sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire',
         requireSL: 0, target: 50, roll: null, success: false, sl: 0, isDouble: undefined,
         onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW,
       },
@@ -330,56 +330,22 @@ describe('Boucle de jeu (store)', () => {
     expect(typeof banc.getState().pendingTest!.isDouble).toBe('boolean');
   });
 
-  // jetValider('test') avec outil : pendingTest injecté à la main (RNG hors combat non seedable → déterministe).
-  function mkToolTest(quality: string, over: Partial<import('../noyau/pendings').PendingTest>): Combatant {
+  it('jetValider@test : un Test raté suit sa branche d’échec', () => {
     const hero = combattantDeTest({
       id: 'h1', label: 'Lest', kind: 'heros',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 50, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
       wounds: blessuresDeBase(10), advantage: 0, conditions: [], movement: 4, skills: [], talents: [],
-      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-      items: [{ uid: 't1', label: 'Outil', kind: 'melee', qualities: quality ? [parseQualityInstance(quality)!] : [], enc: 0, equipped: false }],
+      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
     });
     banc.setState({
       party: [hero], flags: {}, journal: [],
       pendingTest: {
-        actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire',
-        requireSL: 1, target: 50, roll: 48, success: false, sl: 0, isDouble: false, itemUid: 't1',
+        sujet: TESTE_DE_TEST, actorId: 'h1', label: 'Test', skillValue: 50, difficulty: 'intermediaire',
+        requireSL: 1, target: 50, roll: 48, success: false, sl: 0, isDouble: false,
         onSuccess: flowFromEffects([{ type: 'setFlag', flag: 'reussi', value: true }]),
         onFailure: flowFromEffects([{ type: 'setFlag', flag: 'rate', value: true }]),
-        ...over,
       },
     });
-    return hero;
-  }
-
-  it('jetValider@test : Pratique (+1 DR) repêche un échec qui n’a manqué que le seuil requireSL', () => {
-    mkToolTest('Pratique', {}); // roll 48 ≤ 50, sl 0 < requireSL 1 → +1 DR ⇒ sl 1 ≥ 1
-    banc.getState().jetValider('test');
-    expect(banc.getState().flags['reussi']).toBe(true);
-  });
-
-  it('jetValider@test : Pratique ne transforme PAS un d100 raté (roll > cible) en réussite', () => {
-    mkToolTest('Pratique', { roll: 60, sl: -1, requireSL: 0 }); // roll 60 > 50 → raté au dé
-    banc.getState().jetValider('test');
-    expect(banc.getState().flags['rate']).toBe(true);
-  });
-
-  it('jetValider@test : Peu Fiable (−1 DR) ne repêche pas (échec aggravé)', () => {
-    mkToolTest('Peu Fiable', {}); // sl 0 −1 = −1 < requireSL 1 → reste raté
-    banc.getState().jetValider('test');
-    expect(banc.getState().flags['rate']).toBe(true);
-  });
-
-  it('jetValider@test : outil Bâclé qui Maladresse (échec + double) se brise', () => {
-    mkToolTest('Bâclé', { roll: 55, sl: -1, requireSL: 0, isDouble: true });
-    banc.getState().jetValider('test');
-    const item = banc.getState().party[0].items!.find((i) => i.uid === 't1')!;
-    expect(item.destroyed).toBe(true);
-    expect(banc.getState().journal.some((l) => l.includes('se brise'))).toBe(true);
-  });
-
-  it('jetValider@test : sans outil, l’issue est inchangée (branche échec)', () => {
-    mkToolTest('', { itemUid: undefined });
     banc.getState().jetValider('test');
     expect(banc.getState().flags['rate']).toBe(true);
   });
@@ -633,12 +599,12 @@ describe('Boucle de jeu (store)', () => {
     // L'action est consommée, l'incantation journalisée, et la modale fermée.
     expect(st.battle!.acted).toBe(true);
     expect(st.battle!.action).toBeNull();
-    expect(st.battle!.log.some((l) => l.text.includes('Fléchette'))).toBe(true);
+    expect(st.battle!.log.some((l) => l.entree.texte.includes('Fléchette'))).toBe(true);
     expect(st.pendingCast).toBeNull();
   });
 
   it('une Bénédiction de bonus pose un effet actif temporisé sur la cible', () => {
-    const pretre = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'pretre', label: 'Prêtre', seed: 8 });
+    const pretre = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'pretre', label: 'Prêtre', seed: 8, careerTalent: { id: 'beni', spec: 'deesse-araignee' } });
     pretre.characteristics.sociabilite = 95; // assurer la réussite de la Prière
     pretre.spells = ['benediction-de-bataille'];
     banc.setState({ party: [pretre] });
@@ -654,7 +620,7 @@ describe('Boucle de jeu (store)', () => {
     banc.getState().jetValider('incantation'); // « Appliquer »
     st = banc.getState();
     const after = st.battle!.combatants.find((c) => c.id === heroC.id)!;
-    const failed = st.battle!.log.some((l) => l.text.includes('échoue'));
+    const failed = st.battle!.log.some((l) => l.entree.texte.includes('échoue'));
     if (!failed) {
       expect(after.activeEffects?.some((e) => e.characteristic === 'capacite-de-combat' && e.bonus === 10)).toBe(true);
     }
@@ -693,7 +659,7 @@ describe('Boucle de jeu (store)', () => {
       party: [hero],
       flags: {},
       pendingTest: {
-        actorId: hero.id,
+        sujet: TESTE_DE_TEST, actorId: hero.id,
         label: 'Test de Force',
         skillValue: 95,
         difficulty: 'intermediaire',
@@ -1712,6 +1678,7 @@ describe('jouerAction — l’exécuteur unique des gestes authorés', () => {
   it('SANS `unique`, l’action reste offerte : le geste est REJOUABLE (capacité neuve du lot)', () => {
     poser([{ id: 'tirer-le-levier', flow: don(1) }]);
     banc.getState().jouerAction('coffre', 'tirer-le-levier');
+    banc.getState().fenetreFermer('butin');
     banc.getState().jouerAction('coffre', 'tirer-le-levier');
     expect(or()).toBe(2);
   });
@@ -1743,6 +1710,7 @@ describe('jouerAction — l’exécuteur unique des gestes authorés', () => {
     banc.getState().jouerAction('coffre', 'ouvrir');
     expect(banc.getState().gameTime, '`minutes: 5` — pas les 10 de la fouille').toBe(campaignStart() + 5);
 
+    banc.getState().fenetreFermer('butin');
     banc.setState({ gameTime: campaignStart() });
     banc.getState().jouerAction('coffre', 'fouiller');
     expect(banc.getState().gameTime, 'sans `minutes` : le défaut').toBe(campaignStart() + TIME_COST.search);
@@ -1751,7 +1719,7 @@ describe('jouerAction — l’exécuteur unique des gestes authorés', () => {
   it('le journal NOMME le geste joué (et non « Vous fouillez » pour toute action)', () => {
     poser([{ id: 'ouvrir', label: 'Ouvrir', flow: don(1) }]);
     banc.getState().jouerAction('coffre', 'ouvrir');
-    expect(banc.getState().journal.join(' ')).toContain('Coffre : Ouvrir…');
+    expect(banc.getState().journal.map((e) => e.texte).join(' ')).toContain('Coffre : Ouvrir…');
   });
 
   /**
@@ -1768,7 +1736,7 @@ describe('jouerAction — l’exécuteur unique des gestes authorés', () => {
     banc.setState({ scene: { ...scene, entities: scene.entities.map((e) => (e.id === 'coffre' ? { ...e, z: 1 } : e)) }, journal: [] });
     banc.getState().jouerAction('coffre', 'fouiller');
     expect(or(), 'aucun butin : le geste n’a pas été joué').toBe(0);
-    expect(banc.getState().journal, 'ni ligne de journal').toEqual([]);
+    expect(banc.getState().journal.map((e) => e.texte), 'le refus est dit, et lui seul').toEqual([t('jouerAction.refus.horsDePortee', { action: 'Fouiller' })]);
     expect(banc.getState().flags[cleActionJouee('coffre', 'fouiller')], 'ni drapeau d’épuisement').toBeUndefined();
 
     // TÉMOIN — le MÊME ordre, le décor ramené de plain-pied : rien d'autre n'a changé.
@@ -1927,7 +1895,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     expect([line.effect.detectTriedBy, line.effect.identified]).toEqual([['a'], false]);
     banc.getState().evaluerLObjet(uid, 'detection');
     expect(banc.getState().pendingAppraise).toBeNull();
-    expect(banc.getState().journal.slice(-1)[0]).toBe(t('mf.detectionDejaTentee', { label: line.label }));
+    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('mf.detectionDejaTentee', { label: line.label }));
   });
 
   it('Détection d’artefact (LDB 10 l.336) : un second détecteur tente le même artefact ; DR≥1 → identifié', () => {
@@ -2099,7 +2067,7 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     hero.fortune = 2;
     banc.setState({
       party: [hero],
-      pendingTest: { actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
+      pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
         requireSL: 0, target: 50, roll: 20, success: true, sl: 3, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
     });
     banc.getState().jetRelancer('test');
@@ -2112,7 +2080,7 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     hero.fortune = 2;
     banc.setState({
       party: [hero],
-      pendingTest: { actorId: hero.id, label: 'Test', skillValue: 5, difficulty: 'intermediaire',
+      pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 5, difficulty: 'intermediaire',
         requireSL: 0, target: 5, roll: 95, success: false, sl: -9, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
     });
     banc.getState().jetRelancer('test'); // 1re relance OK (jet raté)
@@ -2127,7 +2095,7 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     hero.fortune = 3;
     banc.setState({
       party: [hero],
-      pendingTest: { actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
+      pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
         requireSL: 2, target: 50, roll: 45, success: false, sl: 0, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
     });
     banc.getState().jetAjouterUnDR('test'); // DR 0 → 1 (< 2)
@@ -2145,7 +2113,7 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     banc.setState({
       party: [hero],
       // d100 95 > cible 50 : l'issue tient au dé (LDB 12 l.90-94), `requireSL` 0 = aucun seuil de DR exigé.
-      pendingTest: { actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
+      pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
         requireSL: 0, target: 50, roll: 95, success: false, sl: -5, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
     });
     banc.getState().jetAjouterUnDR('test');
@@ -2436,7 +2404,7 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
     const e1 = st.battle!.combatants.find((c) => c.id === E.id)!;
     expect(e1.loseNextAction).toBe(true);      // a tiré → tour normal épuisé (Action + Mouvement)
     expect(e1.loseNextMovement).toBe(true);
-    expect(st.battle!.log.some((l) => /Tir rapide/.test(l.text))).toBe(true); // interruption journalisée
+    expect(st.battle!.log.some((l) => /Tir rapide/.test(l.entree.texte))).toBe(true); // interruption journalisée
   });
 });
 
@@ -2600,7 +2568,7 @@ describe('Résilience — « Je ne faillirai pas ! » (LDB 17 l.68)', () => {
     hero.resilience = 1;
     banc.setState({
       party: [hero],
-      pendingTest: { actorId: hero.id, label: 'Test', skillValue: 30, difficulty: 'intermediaire',
+      pendingTest: { sujet: TESTE_DE_TEST, actorId: hero.id, label: 'Test', skillValue: 30, difficulty: 'intermediaire',
         requireSL: 0, target: 30, roll: 95, success: false, sl: -6, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
     });
     banc.getState().jetForcerLaReussite('test');
@@ -2715,7 +2683,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     // Voie IA : même pending, même DR réalisé, même nom d'arme → ligne IDENTIQUE (aucun 2ᵉ rédacteur).
     const progress = Math.max(0, pr.progressBefore + pr.sl);
     const ia = FLOWS.rechargement.apply(banc.getState, { p: pr, ctx: { after: progress, weapon: 'Arbalète' } });
-    expect(ia, 'parité joueur ⇄ IA : une seule déclaration d’issue').toEqual([evs[0].text]);
+    expect(ia, 'parité joueur ⇄ IA : une seule déclaration d’issue').toEqual([evs[0].entree]);
   });
 
   it('jetValider@rechargement : un DR insuffisant (Recharge 2) laisse l’arme déchargée et garde le progrès', () => {
@@ -2876,7 +2844,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     rangedOf(H).ammoUid = 'am2';
     banc.setState({
       pendingReload: {
-        actorId: H.id, weaponUid: 'w-arb', reload: 1, progressBefore: 0,
+        teste: TESTE_DE_TEST, actorId: H.id, weaponUid: 'w-arb', reload: 1, progressBefore: 0,
         skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 10, target: 40, sl: 3, success: true,
       },
     });
@@ -2896,7 +2864,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     rangedOf(H).ammoUid = 'am2';
     banc.setState({
       pendingReload: {
-        actorId: H.id, weaponUid: 'w-arb', reload: 1, progressBefore: 0,
+        teste: TESTE_DE_TEST, actorId: H.id, weaponUid: 'w-arb', reload: 1, progressBefore: 0,
         skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 10, target: 40, sl: 3, success: true,
       },
     });
@@ -2967,7 +2935,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     rangedOf(H).reloadProgress = 1;
     banc.setState({
       pendingReload: {
-        actorId: H.id, weaponUid: 'w-arb', reload: 2, progressBefore: 1,
+        teste: TESTE_DE_TEST, actorId: H.id, weaponUid: 'w-arb', reload: 2, progressBefore: 1,
         skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: 95, target: 40, sl: -2, success: false,
       },
     });
@@ -3369,19 +3337,19 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     expect(toBrass(partyMoneyTotal(banc.getState))).toBeGreaterThan(0); // Hallebarde 2 CO × 10 %
   });
 
-  it('marchand.reparer : reset damageTaken contre 10 %/PA, débite la Bourse (#2d)', () => {
-    const h = hero(); h.items = [{ uid: 'a', trappingId: 'chemise-de-mailles', label: 'Chemise de mailles', kind: 'armor', pa: 3, damageTaken: 2, qualities: [], enc: 1, equipped: true } as any];
+  it('marchand.reparer : remet en état contre 10 %/PA, débite la Bourse (#2d)', () => {
+    const h = hero(); h.items = [{ uid: 'a', trappingId: 'chemise-de-mailles', label: 'Chemise de mailles', kind: 'armor', pa: 3, locs: ['corps'], usure: { corps: 2 }, qualities: [], enc: 1, equipped: true } as any];
     banc.setState({ party: [h], scene: merchantScene() }); seedBourse({ gold: 5, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
     const before = toBrass(partyMoneyTotal(banc.getState));
     banc.getState().fenetreChoisir('marchand', 'reparer', 'a');
     const st = banc.getState();
-    expect(st.party[0].items!.find((i) => i.uid === 'a')!.damageTaken).toBe(0); // réparé
+    expect(degatsSubis(st.party[0].items!.find((i) => i.uid === 'a')!)).toBe(0); // réparé
     expect(toBrass(partyMoneyTotal(banc.getState))).toBeLessThan(before); // débité
   });
 
-  it('marchand.reparer : refuse une armure intacte (damageTaken 0) — pas de débit', () => {
-    const h = hero(); h.items = [{ uid: 'b', label: 'Chemise de mailles', kind: 'armor', pa: 3, damageTaken: 0, qualities: [], enc: 1, equipped: true } as any];
+  it('marchand.reparer : refuse une armure intacte — pas de débit', () => {
+    const h = hero(); h.items = [{ uid: 'b', label: 'Chemise de mailles', kind: 'armor', pa: 3, qualities: [], enc: 1, equipped: true } as any];
     banc.setState({ party: [h], scene: merchantScene() }); seedBourse({ gold: 5, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
     const before = toBrass(partyMoneyTotal(banc.getState));
@@ -3396,7 +3364,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     const before = toBrass(partyMoneyTotal(banc.getState));
     banc.getState().fenetreChoisir('marchand', 'reparer', 'w');
     const st = banc.getState();
-    expect(st.party[0].items!.find((i) => i.uid === 'w')!.damageTaken).toBe(0); // réparée
+    expect(degatsSubis(st.party[0].items!.find((i) => i.uid === 'w')!)).toBe(0); // réparée
     expect(toBrass(partyMoneyTotal(banc.getState))).toBeLessThan(before); // débité
   });
 
@@ -3519,7 +3487,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().evaluerLObjet('m');
     expect(banc.getState().pendingAppraise).toBeNull();
-    expect(banc.getState().journal.slice(-1)[0]).toBe('Personne dans le groupe ne peut tenter le Test d’Évaluation.');
+    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe('Personne dans le groupe ne peut tenter le Test d’Évaluation.');
   });
 
   it('jetValider@evaluation : succès → identified=true (révèle l’objet) (#2e)', () => {

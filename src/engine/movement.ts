@@ -3,10 +3,11 @@
  */
 import { RNG } from './dice';
 import { effectiveChar } from './characteristics';
-import { loseWounds, addCondition } from './conditions';
+import { loseWounds, addCondition, faitsDesPoses } from './conditions';
+import { emettreDans, type Applique } from './faits';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from './types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { rollTest, cibleMesuree, type CibleMesuree, type TestResult } from './tests';
+import { rollTest, cibleMesuree, type CibleMesuree, type JetDeTest, type TestResult } from './tests';
 import { effectiveMovement } from './encumbrance';
 
 /**
@@ -18,8 +19,8 @@ export function slowestMovement(membres: readonly Combatant[]): number {
   return membres.length ? Math.max(0, Math.min(...membres.map((c) => effectiveMovement(c)))) : 0;
 }
 
-/** Le Test de fiche que jette un cavalier (LDB 14 l.179), posé UNE fois par l'ouvreur de la Course (héros :
- *  `ouvrirLaCourse` ; IA : `aiApproachPlan`). Le saut et la chute volontaire ne se jouent pas montés : refus
+/** Le Test de fiche que jette un cavalier (LDB 14 l.179), posé UNE fois par l'ouvreur de la Course,
+ *  `ouvrirLaCourse`, que l'IA joue aussi par le geste du joueur. Le saut et la chute volontaire ne se jouent pas montés : refus
  *  `geste.refus.monte` (`noyau/gesteDArete.ts:89`), saut du groupe hors combat (`noyau/monde/jumpMove.ts`). */
 export function testDuCavalier<T extends { readonly skill: RefDesignee }>(actor: Pick<Combatant, 'mountId'>, test: T): T {
   return actor.mountId ? { ...test, skill: { id: 'chevaucher' } } : test;
@@ -35,12 +36,13 @@ export function testDuCavalier<T extends { readonly skill: RefDesignee }>(actor:
  * négatif, clampé ≥ 0.
  */
 export function resolveRun(
+  jet: JetDeTest,
   athletics: number,
   difficulty: Difficulty,
   movement: number,
   rng: RNG,
 ): IssueDeCourse {
-  return runFromTest(rollTest(athletics, difficulty, rng), movement);
+  return runFromTest(rollTest(jet, athletics, difficulty, rng), movement);
 }
 
 /** Issue rangée d'une Course : le jet (cible mesurée) et la distance qu'il donne. */
@@ -108,11 +110,12 @@ export function ladderClimbReach(movement: number): number {
  * Mouvement + DR mètres » (ex. M4, DR+2 → 6 m de plus). Le bonus s'applique même sur DR négatif (clampé ≥ 0).
  */
 export function resolveLadderClimb(
+  jet: JetDeTest,
   escalade: number,
   movement: number,
   rng: RNG,
 ): { success: boolean; roll: number; target: number; dr: number; metres: number } {
-  const t = rollTest(escalade, 'accessible', rng); // Escalade Accessible (+20)
+  const t = rollTest(jet, escalade, 'accessible', rng); // Escalade Accessible (+20)
   return { success: t.success, roll: t.roll, target: t.target, dr: t.sl, metres: Math.max(0, movement + t.sl) };
 }
 
@@ -142,6 +145,7 @@ export function climbMovementCost(metres: number, metresPerTile: number): number
  * absence du Talent ⇒ escalade IMPOSSIBLE (0 m). Sur un échec de Test : aucune progression. Pur.
  */
 export function resolveSurfaceClimb(
+  jet: JetDeTest,
   escalade: number,
   movement: number,
   rng: RNG,
@@ -150,7 +154,7 @@ export function resolveSurfaceClimb(
   if (surfaceClimbImpossible(!!opts.requiresGrimpeur, !!opts.hasGrimpeur)) {
     return { success: false, roll: 0, target: 0, dr: 0, metres: 0, impossible: true };
   }
-  const t = rollTest(escalade, opts.difficulty ?? DIFFICULTE_PAR_DEFAUT, rng);
+  const t = rollTest(jet, escalade, opts.difficulty ?? DIFFICULTE_PAR_DEFAUT, rng);
   return { success: t.success, roll: t.roll, target: t.target, dr: t.sl, metres: t.success ? Math.max(0, Math.floor(movement / 2) + t.sl) : 0, impossible: false };
 }
 
@@ -160,12 +164,13 @@ export function resolveSurfaceClimb(
  * après réduction ; seul un DR POSITIF réduit. Pur ; ne mute rien.
  */
 export function resolveDeliberateFall(
+  jet: JetDeTest,
   athletics: number,
   difficulty: Difficulty,
   metres: number,
   rng: RNG,
 ): IssueDeChute {
-  return fallFromTest(rollTest(athletics, difficulty, rng), metres);
+  return fallFromTest(rollTest(jet, athletics, difficulty, rng), metres);
 }
 
 /** Issue rangée d'une chute volontaire : le jet (cible mesurée) et la hauteur effective. */
@@ -190,11 +195,13 @@ export function fallFromTest(t: TestResult, metres: number): IssueDeChute {
  * Le 1d10 entre PAR PARAMÈTRE (#1508) : c'est un dé du jeu comme un autre, il tombe à la porte des jets
  * (étape à dé nu, affichable/posable), et `applyFall` en est le seul LECTEUR. Ce qui vit ici est la
  * formule, pas le tirage.
+ *
+ * Ses faits et leurs lignes sont émis dans `a`.
  */
-export function applyFall(c: Combatant, metres: number, d10Chute: number): void {
+export function applyFall(c: Combatant, metres: number, d10Chute: number, a: Applique): void {
   const m = Math.max(0, metres);
   const be = Math.floor(effectiveChar(c, 'endurance') / 10);
   const lost = Math.max(0, 3 * m + d10Chute - be);
-  loseWounds(c, lost);
-  if (lost > be) addCondition(c, 'a-terre');
+  loseWounds(c, lost, a);
+  if (lost > be) for (const f of faitsDesPoses(c, ['a-terre'], () => addCondition(c, 'a-terre'))) emettreDans(a, c, f);
 }

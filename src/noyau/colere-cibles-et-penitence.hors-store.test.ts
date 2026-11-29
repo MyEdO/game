@@ -12,6 +12,7 @@
  * Sort, IA), le Mouvement reste libre, et la contrainte tombe après N Rounds.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
@@ -55,7 +56,7 @@ function pretreEtAllie(peche: number) {
 /** Pose une Bénédiction de Guérison au résultat FIGÉ (`roll`), puis « Appliquer » ; la cascade se draine, tout dé
  *  de table non tombé posé à `deDeTable` (dé NATUREL de la Colère). */
 function benir(casterId: string, targetId: string, roll: number, deDeTable = 50) {
-  const result: CastResult = { cast: true, roll, target: 60, sl: 1, isCritical: false, isFumble: false, log: 'Prière exaucée.' };
+  const result: CastResult = { cast: true, roll, target: 60, sl: 1, isCritical: false, isFumble: false, log: ligneDeTexte('Prière exaucée.') };
   banc.setState({ pendingCast: { casterId, targetId, spellId: GUERISON, missile: false, result } });
   banc.getState().jetValider('incantation');
   draineEtapes(banc.getState, 50, poseSurDeNonTombe(deDeTable));
@@ -89,7 +90,7 @@ describe('Colère des dieux — 41-45 « Votre cause est indigne » (LDB 40 l.64
     banc.setState({ journal: [] });
     benir(pretre.id, allie.id, 45);
     expect(heros(allie.id).wounds.current).toBe(avant);
-    expect(banc.getState().journal.join('\n')).toMatch(/échoue automatiquement/);
+    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/échoue automatiquement/);
 
     // Autre divinité : la Bénédiction passe.
     const ulric = structuredClone(heros(pretre.id));
@@ -147,7 +148,7 @@ describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40
 
     castSpell(banc.getState, banc.setState, reluDans(banc.getState, H), reluDans(banc.getState, E), 'arme-aethyrique');
     expect(banc.getState().pendingCast).toBeNull();
-    expect(banc.getState().battle!.log.map((e) => e.text).join('\n')).toMatch(/Test de Prière pour son Action/);
+    expect(banc.getState().battle!.log.map((e) => e.entree.texte).join('\n')).toMatch(/Test de Prière pour son Action/);
     castSpell(banc.getState, banc.setState, reluDans(banc.getState, H), reluDans(banc.getState, H), GUERISON);
     expect(banc.getState().pendingCast?.spellId).toBe(GUERISON);
   });
@@ -170,10 +171,10 @@ describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40
       const data = findSpellById(id)!;
       return { id, data, cn: data.cn ?? 0, range: null, shape: 'single', landProb: 1, focusState: 'none', active: false };
     };
-    const base = { enemy: pretreIA, heroes: [proie], scene: emptyScene('scene-test', 8, 8), blocked: new Set<string>(), movement: 4 };
-    const libre = chooseEnemyAction({ ...base, enemy: { ...pretreIA, activeEffects: [] }, spells: [] });
+    const base = { enemy: pretreIA, heroes: [proie], scene: emptyScene('scene-test', 8, 8), env: { blocked: new Set<string>() }, movement: 4 };
+    const libre = chooseEnemyAction({ ...base, enemy: { ...pretreIA, activeEffects: [] }, manoeuvresSurSoiOffertes: [], spells: [] });
     expect(libre.kind).toBe('melee');
-    const contraint = chooseEnemyAction({ ...base, spells: [sortDe('arme-aethyrique')] });
+    const contraint = chooseEnemyAction({ ...base, manoeuvresSurSoiOffertes: [], spells: [sortDe('arme-aethyrique')] });
     expect(['melee', 'tir', 'incantation', 'incantationDeZone', 'focalisation']).not.toContain(contraint.kind);
   });
 });

@@ -5,20 +5,30 @@
  * la scène et le combat, puis écrit le patch que rend `auContact`.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { ligneDeTexte } from '../engine/journal';
 import { createHero } from '../engine/character';
 import type { Combatant, Weapon } from '../engine/types';
+import type { CastResult } from '../engine/magic';
 import type { EtatDeJeu } from './etat';
+import type { CombatEvent } from './combatLog';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
 import type { Pt } from './monde/path';
 import { actorIn } from './monde/combatants';
 import { footprintN } from './monde/footprint';
 import { placeCombatant } from './monde/spawn';
+import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 
 /** L'acteur `c` relu par son id dans l'état de `getState` : une écriture copie le combattant dont le maximum
  *  des Blessures bouge (`transitionDuJeu.ts`), une référence prise avant elle désigne l'ancien objet. */
 export function reluDans(getState: () => JeuDuNoyau, c: Combatant): Combatant {
   return actorIn(getState(), c.id)!;
+}
+
+/** Les entrées de Contre-sort au `battle.log` contre le Sort de `casterId` : portées par un contre-lanceur, visant
+ *  le lanceur (`applyCounterspellOutcome`). */
+export function entreesDuContreSort(getState: () => JeuDuNoyau, casterId: string): CombatEvent[] {
+  return (getState().battle?.log ?? []).filter((e) => e.kind === 'sort' && e.targetId === casterId && !!e.actorId && e.actorId !== casterId);
 }
 
 /** Le héros du duel. */
@@ -45,13 +55,13 @@ export interface ProprietaireDuDuel {
   abandonner: () => void;
 }
 
-/** Ouvre chez `p` le combat `encId` de `scene` avec le groupe `party` : la scène, le combat, la manche confirmée, les
- *  suites programmées abandonnées. */
-function ouvrirLeCombat(p: ProprietaireDuDuel, scene: Scene, party: JeuDuNoyau['party'], encId: string): void {
+/** Ouvre chez `p` le combat `encId` de `scene` avec le groupe `party` : la scène, le combat, ses Tests d'ouverture joués
+ *  et le Round 1 lancé (`lancerLeRoundDu`), les suites programmées abandonnées. */
+export function ouvrirLeCombat(p: ProprietaireDuDuel, scene: Scene, party: JeuDuNoyau['party'], encId: string): void {
   p.setState({ screen: 'campaign', party });
   p.getState().lancerLaScene(scene);
   p.getState().lancerLeCombat(encId);
-  p.getState().fenetreValider('debutDuRound');
+  lancerLeRoundDu(p);
   p.abandonner();
 }
 
@@ -65,6 +75,16 @@ export function heroFaceAUnEnnemi(p: ProprietaireDuDuel, scene: Scene): { H: Com
 }
 
 export const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
+
+/** Sort à Dégâts hors Projectile : 3 Blessures, BE et PA ignorées. */
+export const SORT_A_DEGATS = {
+  id: 'sort-a-degats-test', label: 'Sort à Dégâts', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '',
+  source: { book: 'LDB', page: 0 },
+  effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', ignoreTB: true, ignoreAP: true, amount: 3 }] } }] },
+} as never;
+
+/** L'Incantation critique (LDB 46 l.30). */
+export const INCANTATION_CRITIQUE: CastResult = { cast: true, roll: 22, target: 90, sl: 4, isCritical: true, isFumble: false, log: ligneDeTexte('jet') };
 
 /** Le combat `encId` du scénario `contenu` (sa scène et son groupe, que le test construit : le noyau n'importe pas les
  *  scénarios) ouvert chez `p`, réduit à un héros H, un ennemi E et, sur demande, un second héros ou un second ennemi T,

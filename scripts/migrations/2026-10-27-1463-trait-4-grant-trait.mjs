@@ -30,7 +30,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual as egal } from 'node:util';
-import { serializeDataset } from '../../src/data/serialize.ts';
+import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 import { remplacerLaFormeDAvant } from './lib/formeDAvant.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -48,10 +48,10 @@ const RACINES = {
   'src/data/tables.json': serializeDataset,
   'src/data/traits.json': serializeDataset,
   'src/data/trappings.json': serializeDataset,
-  'src/scenes/arene/arene-projet.json': serializeProjet,
-  'src/scenes/barge-du-sel/barge-du-sel-projet.json': serializeProjet,
-  'src/scenes/diligence/diligence-projet.json': serializeProjet,
-  'src/scenes/loup-et-saumure/loup-et-saumure-projet.json': serializeProjet,
+  'projets/jeu-de-role/campagnes/arene/arene-projet.json': serializeProjet,
+  'projets/jeu-de-role/campagnes/barge-du-sel/barge-du-sel-projet.json': serializeProjet,
+  'projets/jeu-de-role/campagnes/diligence/diligence-projet.json': serializeProjet,
+  'projets/jeu-de-role/campagnes/loup-et-saumure/loup-et-saumure-projet.json': serializeProjet,
 };
 
 /** Clés à plat d'un `grantTrait` → clé du Trait posé. */

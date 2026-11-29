@@ -47,7 +47,7 @@ describe('Mort par Hémorragique en combat (LDB 16 l.105) — hook bleed-death +
   /** Joue la séquence de fin de Round (hooks `onRoundEnd` puis finalisation des morts/Destin). */
   function endRound() {
     const battle = banc.getState().battle!;
-    const sink = (line: string, c?: Combatant) => battle.log.push(ev('etat', line, c?.id));
+    const sink: CombatHookCtx['sink'] = (entree, c) => battle.log.push(ev('etat', entree, c?.id));
     const ctx: CombatHookCtx = { get: banc.getState, set: banc.setState, battle, sink };
     runCombatHooks('onRoundEnd', ctx);
     resolveRoundBoundary(banc.getState, banc.setState);
@@ -57,7 +57,7 @@ describe('Mort par Hémorragique en combat (LDB 16 l.105) — hook bleed-death +
   function saigneInconscient(c: Combatant, n: number) {
     c.wounds = { ...c.wounds, current: 3 };
     addCondition(c, COND.hemorragique, n);
-    loseWounds(c, 10);
+    loseWounds(c, 10, { lignes: [], faits: [] });
     expect(hasCondition(c, COND.inconscient), 'Inconscient posé par la règle, pas par la fixture').toBe(true);
   }
 
@@ -98,7 +98,7 @@ describe('Mort par Hémorragique en combat (LDB 16 l.105) — hook bleed-death +
     seedBattleRng(1); // 1ᵉʳ d100 > 30, non-double → survie
     saigneInconscient(E, 3);
     endRound();
-    expect(banc.getState().battle!.log.some((l) => /survit à l'hémorragie/.test(l.text))).toBe(true);
+    expect(banc.getState().battle!.log.some((l) => /survit à l'hémorragie/.test(l.entree.texte))).toBe(true);
   });
 
   it('coagulation : un DOUBLE retire 1 pion d’Hémorragique (pas de mort)', () => {

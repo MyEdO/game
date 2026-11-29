@@ -12,6 +12,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { clotureDImports } from '../../guards/lib/importGraph.mjs';
+import { porteDeTousLesProjets } from '../../guards/lib/porteDesProjets.mjs';
+import { exigerLaPorte } from '../../guards/lib/serrureDesProjets.mjs';
 
 const MIGRATIONS = fileURLToPath(new URL('../', import.meta.url));
 const RACINE = fileURLToPath(new URL('../../../', import.meta.url));
@@ -60,19 +62,21 @@ export function depot(fichiers, copies = []) {
  *
  * Ce que les migrations lisent de `Source/`, ce sont les extractions `.md` ; les PDF (lourds,
  * gitignorés) sont écartés de la copie par leur EXTENSION — jamais par le nom de leur dossier.
- * Les defs d'un registre TS d'art (`src/data/fonds/defs`, sous `src/data`) sont le catalogue que lit une migration
+ * Les defs d'un registre TS d'art (`src/data/schemas/fonds/defs`, sous `src/data`) sont le catalogue que lit une migration
  * vers son type (#2968 P-art).
  */
-const CORPUS = ['src/data', 'src/scenes', 'scripts', 'src/lib/ordre.mjs', 'src/lib/coupeAuMot.mjs', 'src/lib/jsonCanonique.mjs', 'src/lib/objet.mjs', 'src/lib/normalize.ts', 'src/lib/regex.ts', 'src/lib/tableTotale.ts', 'docs/raw', 'Source'];
+const CORPUS = ['src/data', 'src/scenes', 'projets', 'scripts', 'src/lib/ordre.mjs', 'src/lib/coupeAuMot.mjs', 'src/lib/jsonCanonique.mjs', 'src/lib/objet.mjs', 'src/lib/normalize.ts', 'src/lib/regex.ts', 'src/lib/tableTotale.ts', 'docs/raw', 'Source'];
 
 /** Dépôt jetable sous `os.tmpdir()` portant une COPIE du `CORPUS` de l'arbre. REND sa racine. */
 export function copieDuCorpus() {
   const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'migr-corpus-'));
-  for (const rel of CORPUS)
+  for (const rel of CORPUS) {
+    exigerLaPorte(path.join(RACINE, rel), porteDeTousLesProjets, 'copieDuCorpus', { ancetres: true });
     fs.cpSync(path.join(RACINE, rel), path.join(racine, rel), {
       recursive: true,
       filter: (src) => path.extname(src).toLowerCase() !== '.pdf',
     });
+  }
   return racine;
 }
 
@@ -94,14 +98,14 @@ export function rienTouche(racine, avant) {
 /** Par racine de dépôt jetable, les dépendances statiques que `joue` y a copiées de l'arbre. */
 const dependancesPosees = new Map();
 
-/** Les fichiers du dossier `dossier` (relatif à `racine`) qui ne sont ni au nombre des posés, ni une
- *  dépendance que `joue` y a copiée. */
+/** Les entrées du dossier `dossier` (relatif à `racine`) qui ne sont ni au nombre des posés, ni une
+ *  dépendance que `joue` y a copiée, ni le dossier qui en contient une. */
 export function crees(racine, avant, dossier) {
   const poses = new Set([...avant.keys(), ...(dependancesPosees.get(racine) ?? [])]);
   return fs
     .readdirSync(path.join(racine, dossier))
     .map((f) => path.posix.join(dossier, f))
-    .filter((rel) => !poses.has(rel))
+    .filter((rel) => !poses.has(rel) && ![...poses].some((pose) => pose.startsWith(`${rel}/`)))
     .map((rel) => `${rel} : fichier CRÉÉ`);
 }
 
@@ -122,7 +126,7 @@ export function joue(racine, migration) {
     if (!dependancesPosees.has(racine)) dependancesPosees.set(racine, new Set());
     dependancesPosees.get(racine).add(rel.split(path.sep).join('/'));
   }
-  const r = spawnSync(process.execPath, [cible], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [cible], { cwd: racine, encoding: 'utf8' });
   const stdout = r.stdout ?? '';
   const stderr = r.stderr ?? '';
   return { code: r.status, stdout, stderr, sortie: `${stdout}${stderr}` };

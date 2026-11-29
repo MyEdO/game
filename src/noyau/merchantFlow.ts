@@ -5,12 +5,12 @@
  */
 import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
-import { toRecapLines } from './recapLine';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import {
   recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingById, avecObjet, ficheDObjetPorte, objetDuTrapping, type TrappingResolver,
 } from '../engine/items';
-import { isRepairable, itemRepairCostBrass } from '../engine/repair';
+import { degatsSubis, isRepairable, itemRepairCostBrass, remettreEnEtat } from '../engine/repair';
+import { isHeld } from '../engine/weaponLoad';
 import {
   bargainBuyFactor, bargainSellFactor, bargainPct, FACTEUR_DE_VENTE_SANS_MARCHANDAGE, issueDuMarchandage, type BargainOutcome,
 } from '../engine/bargain';
@@ -41,14 +41,15 @@ import {
 import { difficultySchema, settlementSchema, type Settlement } from '../data/schemas/grammaire/valeurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import type { Availability } from '../engine/types';
-import { t, t as msg } from '../i18n'; // `msg` : alias local — `t` est aussi le nom d'un trapping résolu dans ce flux
+import { t, t as msg } from '../i18n';
+ // `msg` : alias local — `t` est aussi le nom d'un trapping résolu dans ce flux
 import { priceToMoney, add as moneyAdd, canAfford, fromBrass, toBrass, formatMoney, statusBudgetBrass, type Money } from '../engine/money';
 import { payWithAllocation, payFromGroup, soloPayer, creditBourse, totalDesBourses, refusDeBourse, refusDeGesteSurLeGroupe } from './bourseFlow';
 import { actorStatus } from '../engine/social';
-import { MINUTES_PER_DAY } from '../engine/clock';
+import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import {
   findTrappingById,
-  trappingsInstanciables,
+  trappingsEnVente,
   findVehicleById,
   findCreatureById,
   vehicles,
@@ -58,11 +59,11 @@ import {
   type QualityRef,
   type TrappingData,
 } from '../data/index';
-import type { MerchantArchetypeDef } from '../data/merchants.types';
-import type { UniteAchetable } from '../data/merchants.types';
+import type { MerchantArchetypeDef } from '../data/schemas/merchants.types';
+import type { UniteAchetable } from '../data/schemas/merchants.types';
 import { FLOWS, type CloturesDuJet } from './rollFlowSpecs';
 import { startCascade } from './cascade';
-import { choiceStep, dieStep, freeCons, monoStep, openPartyTest, stepDetail, worldStep } from './rollSeam';
+import { choiceStep, dieStep, monoStep, openPartyTest, stepDetail, worldStep } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
 import { rollLine } from './ligneDeJet';
 import { actorIn, ecrireActeur } from './monde/combatants';
@@ -87,6 +88,8 @@ import type { IdDArticle, IdDArticleAAcheter, IdDeHeros, IdDeLigneDeButin, IdDeL
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire, refuseSi } from './verrousDeFiche';
 import { porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
+import { ligneDeTexte } from '../engine/journal';
+import { recapDe } from './recapLine';
 
 type LigneDeStock = { id: string; qty: number };
 
@@ -407,7 +410,7 @@ function stockApresRecours(set: Set, recours: NonNullable<ReturnType<typeof lire
     merchant: { ...m, stock: lignes },
     merchantStocks: { ...s.merchantStocks, [m.entityId]: { ...stock, stock: lignes } },
   }));
-  return { consequences: freeCons([t('mf.quantiteDisponible', { qty })]) };
+  return { applique: { lignes: [ligneDeTexte(t('mf.quantiteDisponible', { qty }))], faits: [] } };
 }
 
 /** Carrières « cohérentes » pour la recherche de Disponibilité (LDB 59 l.50) — ids STABLES, pas des
@@ -438,7 +441,7 @@ function computeFreshStockLines(
 ): { stock: LigneDeStock[]; tested: StockLine[]; echecs: EchecDeDisponibilite[] } {
   const guild = !!marketRule(ent, 'guild');
   const marketMode = marketRule(ent, 'marketMode') as string;
-  const cat: CatalogItem[] = trappingsInstanciables()
+  const cat: CatalogItem[] = trappingsEnVente()
     .filter((t) => (!arch.category.categories || arch.category.categories.includes(t.categorie)) && (!arch.category.subTypes || (t.subType !== null && arch.category.subTypes.some((id) => id === t.subType?.id))))
     .map((t) => {
       const base: CatalogItem['availability'] = isTradable(t.availability) ? t.availability : null;
@@ -479,7 +482,7 @@ function rollFreshStock(
   entityId: string, ent: SceneEntity | undefined, arch: MerchantArchetypeDef, settlement: Settlement, now: number, restockPeriod: number, gossipDay: boolean,
 ): LigneDeStock[] {
   const { stock, tested, echecs } = computeFreshStockLines(get, ent, arch, entityId, settlement, now, restockPeriod, gossipDay);
-  if (tested.length) get().ecrireAuJournal(t('mf.tirageDuMarche', { settlement: libelleDeValeur(settlementSchema, settlement), lignes: tested.map((l) => t('mf.ligneDeStock', { label: l.label, qty: l.qty })).join(', ') }));
+  if (tested.length) get().ecrireAuJournal(ligneDeTexte(t('mf.tirageDuMarche', { settlement: libelleDeValeur(settlementSchema, settlement), lignes: tested.map((l) => t('mf.ligneDeStock', { label: l.label, qty: l.qty })).join(', ') })));
   persistStock(set, entityId, now, stock, echecs);
   return stock;
 }
@@ -515,7 +518,7 @@ function openStockRevealCascade(
     id: `${MERCHANT_STOCK_KIND}:${entityId}:${now}`,
     kind: MERCHANT_STOCK_KIND,
     label: stepDetail(t('step.reassort'), dataLabel(arch?.label, archetype)),
-    ...(outcome?.length ? { outcome: toRecapLines(outcome) } : {}),
+    ...(outcome?.length ? { outcome: recapDe(outcome.map((x) => ligneDeTexte(x))) } : {}),
     meta: { entityId, archetype, settlement, now, restockPeriod, gossipDay, resaleRate, buyMarkup, ...(backdrop != null ? { backdrop } : {}) },
   };
   startCascade(get, set, { title: t('mf.titreDeReassort'), purpose: 'test', steps: [step] });
@@ -528,7 +531,7 @@ function openStockRevealCascade(
  *  par les deux entrées — aucune n'est un fork de l'autre. */
 function openMerchantByArchetype(get: Get, set: Set, entityId: string, archetype: string, lieu: MapPlace | undefined, ent?: SceneEntity, backdrop?: string): void {
   const arch = findMerchantArchetypeById(archetype);
-  if (!arch) { get().ecrireAuJournal(t('mf.archetypeInconnu', { archetype })); return; }
+  if (!arch) { get().ecrireAuJournal(ligneDeTexte(t('mf.archetypeInconnu', { archetype }))); return; }
   const settlement = garanti(colonneDeDisponibiliteDuMarchand(ent?.merchant?.settlement, lieu), entityId, 'colonne de Disponibilité du marchand');
   const resaleRate = ent?.merchant?.resaleRate ?? arch.resaleRate;
   const buyMarkup = ent?.merchant?.buyMarkup ?? arch.buyMarkup ?? 1; // majoration d’achat (1 = prix listé ; >1 = vend plus cher)
@@ -553,8 +556,15 @@ function openMerchantByArchetype(get: Get, set: Set, entityId: string, archetype
   set({ merchant: { entityId, archetype, settlement, resaleRate, buyMarkup, backdrop, stock: prev.stock, cart: [], bargainLocked: prev.bargainLocked ?? false } });
 }
 
+/** L'entité marchande `entityId` de la scène, `undefined` si la scène n'en porte pas. */
+const marchandDeLaScene = (s: Pick<Jeu, 'scene'>, entityId: string) => s.scene?.entities.find((e) => e.id === entityId && e.merchant);
+
+/** Pourquoi la boutique de l'entité `entityId` ne s'ouvre pas : la scène n'a pas ce marchand ; `null` sinon. PUR. */
+export const refusDuMarchand = (s: Pick<Jeu, 'scene'>, entityId: string): string | null =>
+  (marchandDeLaScene(s, entityId) ? null : msg('mf.marchandAbsent', { id: entityId }));
+
 export function ouvrirLeMarchand(get: Get, set: Set, entityId: string): void {
-  const ent = get().scene?.entities.find((e) => e.id === entityId);
+  const ent = marchandDeLaScene(get(), entityId);
   if (!ent?.merchant) return;
   openMerchantByArchetype(get, set, entityId, ent.merchant.archetype.id, lieuDeLaScene(get().worldMap, get().scene?.id), ent);
 }
@@ -609,7 +619,7 @@ function chercherLaDisponibilite(get: Get, set: Set): void {
   // Test de Ragot du groupe (Soutien LDB 12) — Intermédiaire (+0), le RAW ne chiffre pas la difficulté.
   const best = partyAssisted(get().party, { skill: { id: 'ragot' }, characteristic: 'sociabilite' });
   if (!best) {
-    get().ecrireAuJournal(t('mf.sansRagot'));
+    get().ecrireAuJournal(ligneDeTexte(t('mf.sansRagot')));
     finalizeSearchAvailability(get, set, m.entityId, restockPeriod, false);
     return;
   }
@@ -635,7 +645,7 @@ function quitterLeMarchand(get: Get, set: Set): void {
   const renege = !!m && ((m.bargainBuy != null && !m.bargainPaid) || (m.bargainSell != null && !m.bargainSellUsed));
   if (m && renege) {
     set((s) => ({ merchantStocks: { ...s.merchantStocks, [m.entityId]: { ...s.merchantStocks[m.entityId], bargainLocked: true } } }));
-    get().ecrireAuJournal(t('mf.marcheRenie'));
+    get().ecrireAuJournal(ligneDeTexte(t('mf.marcheRenie')));
   }
   repartirLesAchats(get, set); // ne pas perdre les objets payés non répartis
   set({ merchant: null });
@@ -662,7 +672,7 @@ function refuserLeMarche(get: Get, set: Set, mode: ModeDeMarche): void {
     merchant: { ...s.merchant!, ...patch, bargainLocked: true },
     merchantStocks: { ...s.merchantStocks, [m.entityId]: { ...s.merchantStocks[m.entityId], bargainLocked: true } },
   }));
-  get().ecrireAuJournal(t('mf.marcheRefuse'));
+  get().ecrireAuJournal(ligneDeTexte(t('mf.marcheRefuse')));
 }
 
 function payerLesAchats(get: Get, set: Set): void {
@@ -697,7 +707,7 @@ function payerLesAchats(get: Get, set: Set): void {
       merchantStocks: { ...s.merchantStocks, [eid]: { ...persisted, stock: newStock, rolledAt: persisted?.rolledAt ?? s.gameTime } },
     };
   });
-  get().ecrireAuJournal(t('mf.paye', { total: formatMoney(total), count, s: count > 1 ? 's' : '' }));
+  get().ecrireAuJournal(ligneDeTexte(t('mf.paye', { total: formatMoney(total), count, s: count > 1 ? 's' : '' })));
 }
 
 /** Range chaque achat payé chez le héros que lui donne la répartition (`marchand.repartition`) : corps de la validation
@@ -784,9 +794,9 @@ export function barterQuote(giveT: TrappingData | undefined, getT: TrappingData 
   return { ratio, giveAv, getAv, giveCount: Math.max(1, Math.ceil(giveValue / givePrice)) };
 }
 
-/** Exemplaires CÉDABLES au Troc d'un trapping chez un héros : instances NON équipées. */
+/** Exemplaires CÉDABLES au Troc d'un trapping chez un héros : instances ni portées ni tenues (`isHeld`). */
 function exemplairesCedables(hero: Combatant, trappingId: string): ItemInstance[] {
-  return (hero.items ?? []).filter((i) => i.trappingId === trappingId && !i.equipped);
+  return (hero.items ?? []).filter((i) => i.trappingId === trappingId && !isHeld(hero, i));
 }
 
 /** L'exemplaire du bien `trappingId` que `hero` cède au Troc (choix `marchand.trocCeder`) : le premier des
@@ -804,7 +814,7 @@ export interface OptionDeTroc { heroId: string; trappingId: string; label: strin
 export function optionsDeTroc(party: readonly Combatant[], resolveTrapping: TrappingResolver): OptionDeTroc[] {
   const out: OptionDeTroc[] = [];
   for (const h of party) {
-    const ids = new Set((h.items ?? []).flatMap((it) => (it.trappingId && !it.equipped ? [it.trappingId] : [])));
+    const ids = new Set((h.items ?? []).flatMap((it) => (it.trappingId && !isHeld(h, it) ? [it.trappingId] : [])));
     for (const trappingId of ids) {
       const trapping = resolveTrapping(trappingId);
       if (!trapping) continue;
@@ -876,11 +886,11 @@ function troquerLesObjets(get: Get, set: Set): void {
       merchantStocks: { ...s.merchantStocks, [eid]: { stock: newStock, rolledAt: persisted?.rolledAt ?? s.gameTime, echecs: persisted?.echecs } },
     };
   });
-  get().ecrireAuJournal(t('mf.trocConclu', {
+  get().ecrireAuJournal(ligneDeTexte(t('mf.trocConclu', {
     giveCount: quote.giveCount, giveLabel: donne,
     getCount, getLabel: recu,
     giveAv: quote.giveAv, ratio: `${quote.ratio.give}:${quote.ratio.get}`, getAv: quote.getAv,
-  }));
+  })));
 }
 
 /** Retire de leurs porteurs (clone + recompute) les instances `entries` (uid+heroId) : patch `ecrireActeur`. */
@@ -917,7 +927,7 @@ export function devisDeVente(m: MerchantState, party: Combatant[], resolveTrappi
 function vendreLeLot(get: Get, set: Set): void {
   const m = garanti(get().merchant, 'marchand', 'échoppe ouverte');
   const devis = devisDeVente(m, get().party, objetDuNarratif(get().campaignNarratif));
-  for (const l of devis.lignes) if (l.refus) get().ecrireAuJournal(t('trade.sellRefused', { reason: l.refus }));
+  for (const l of devis.lignes) if (l.refus) get().ecrireAuJournal(ligneDeTexte(t('trade.sellRefused', { reason: l.refus })));
   const vendues = devis.lignes.filter((l) => !l.refus);
   const gainByHero: Record<string, Money> = {}; // crédit PERSONNEL : chaque gain revient au PORTEUR de l'objet vendu (#531 §8)
   for (const l of vendues) gainByHero[l.hero.id] = moneyAdd(gainByHero[l.hero.id] ?? fromBrass(0), l.gain);
@@ -929,7 +939,7 @@ function vendreLeLot(get: Get, set: Set): void {
     ...removeSold(s, sold),
   }));
   for (const [heroId, g] of Object.entries(gainByHero)) creditBourse(get, set, heroId, g);
-  get().ecrireAuJournal(`Vente : ${names.join(', ')} (+${formatMoney(total)}).`);
+  get().ecrireAuJournal(ligneDeTexte(`Vente : ${names.join(', ')} (+${formatMoney(total)}).`));
 }
 
 /** Coût de réparation d'un objet endommagé (LDB 63 l.64 ; LDB 62 l.135) — SOURCE UNIQUE lue par
@@ -948,7 +958,7 @@ export function refusDeReparation(hero: Combatant, item: ItemInstance, refusHote
 /** Chaque objet abîmé d'un héros du groupe, avec ce qui refuse de le réparer : une arme réduite à l'état improvisé
  *  (`isRepairable`), puis la bourse de son porteur (`refusDeReparation`). */
 export function objetsAReparer(party: readonly Combatant[], resolveTrapping: TrappingResolver): { hero: Combatant; item: ItemInstance; refus: string | null }[] {
-  return party.flatMap((hero) => (hero.items ?? []).filter((item) => (item.damageTaken ?? 0) > 0).map((item) => ({
+  return party.flatMap((hero) => (hero.items ?? []).filter((item) => degatsSubis(item) > 0).map((item) => ({
     hero, item, refus: isRepairable(item) ? refusDeReparation(hero, item, null, resolveTrapping) : t('mf.irreparable', { label: item.label }),
   })));
 }
@@ -963,11 +973,11 @@ function reparerLObjet(get: Get, set: Set, uid: string): void {
   payWithAllocation(get, set, { debits: soloPayer(heroId, cost), recipient: heroId, purpose: 'réparation' });
   set((s) => ecrireActeur(s, heroId, (h) => {
     const clone: Combatant = structuredClone(h);
-    const it = clone.items?.find((i) => i.uid === uid); if (it) it.damageTaken = 0;
+    const it = clone.items?.find((i) => i.uid === uid); if (it) remettreEnEtat(it);
     recomputeLoadout(clone);
     return clone;
   }));
-  get().ecrireAuJournal(msg('mf.reparationFaite', { label: item.label }));
+  get().ecrireAuJournal(ligneDeTexte(msg('mf.reparationFaite', { label: item.label })));
 }
 
 /** Ouvre le Marchandage du meilleur négociateur du groupe (Soutien, LDB 12) contre `opposant`, pour
@@ -1103,11 +1113,6 @@ function openAppraise(
   } });
 }
 
-/** Indice du jour depuis l'origine de l'horloge de jeu. */
-export function gameDay(s: Pick<Jeu, 'gameTime'>): number {
-  return Math.floor(s.gameTime / MINUTES_PER_DAY);
-}
-
 /** Ce qu'évalue `evaluerLObjet` : l'objet qu'un héros du groupe porte, sinon la ligne d'un butin encore en fenêtre
  *  (`butin` puis `victoire`) ; sa cible ouverte (`openAppraise`) et ce que lisent ses refus. `null` : l'uid ne désigne ni
  *  l'un ni l'autre. */
@@ -1149,7 +1154,7 @@ export function evaluerLObjet(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigne
   if (porteurDeLObjet(get(), aEvaluer) && (refuseSi(get, set, refusDInventaire) || refuseSi(get, set, (s) => refusDuHerosPorteur(s, aEvaluer)))) return;
   const cible = cibleAEvaluer(get(), aEvaluer);
   if (!cible) return void refuserGeste(get, set, t('pf.objetSansPorteur'));
-  if (refuseSi(get, set, (s) => refusDEvaluation(s.party, cible.cible, mode, gameDay(s)))) return;
+  if (refuseSi(get, set, (s) => refusDEvaluation(s.party, cible.cible, mode, dayIndex(s.gameTime)))) return;
   openAppraise(get, set, cible.target, cible.cible.label, mode, cible.fiche, cible.cible);
 }
 
@@ -1206,33 +1211,33 @@ function acquitterLEvaluation(get: Get, set: Set): void {
     const actor = garanti(nomEnVue(get(), pa.actorId), pa.actorId, 'détecteur de la Détection');
     if (!pa.success) {
       patchAppraiseTarget(get, set, pa, { detecteur: pa.actorId });
-      get().ecrireAuJournal(t('mf.detectionVaine', { actor, item: pa.itemName }));
+      get().ecrireAuJournal(ligneDeTexte(t('mf.detectionVaine', { actor, item: pa.itemName })));
       return;
     }
     if (!isMagic) {
       patchAppraiseTarget(get, set, pa, { detecteur: pa.actorId });
-      get().ecrireAuJournal(t('mf.detectionSansAura', { actor, item: pa.itemName }));
+      get().ecrireAuJournal(ligneDeTexte(t('mf.detectionSansAura', { actor, item: pa.itemName })));
       return;
     }
     // Succès : aura sentie ; chaque DR apprend une règle → tout révélé quand DR couvre les règles.
     const allKnown = pa.sl >= Math.max(1, rules);
     patchAppraiseTarget(get, set, pa, { detecteur: pa.actorId, magicKnown: true, ...(allKnown ? { identified: true } : {}) });
-    get().ecrireAuJournal(t(allKnown ? 'mf.detectionComplete' : 'mf.detectionPartielle', { actor, item: pa.itemName, dr: pa.sl }));
+    get().ecrireAuJournal(ligneDeTexte(t(allKnown ? 'mf.detectionComplete' : 'mf.detectionPartielle', { actor, item: pa.itemName, dr: pa.sl })));
     return;
   }
   if (!pa.success) {
     // LDB 12 l.94
-    if (pa.sl < 0) patchAppraiseTarget(get, set, pa, { appraiseTriedDay: gameDay(get()) });
-    get().ecrireAuJournal(t('mf.evaluationRatee', { item: pa.itemName }));
+    if (pa.sl < 0) patchAppraiseTarget(get, set, pa, { appraiseTriedDay: dayIndex(get().gameTime) });
+    get().ecrireAuJournal(ligneDeTexte(t('mf.evaluationRatee', { item: pa.itemName })));
     return;
   }
   patchAppraiseTarget(get, set, pa, { identified: true });
-  if (pa.truePriceBrass <= 0) { get().ecrireAuJournal(t('mf.evaluationPieceUnique', { item: pa.itemName })); return; }
+  if (pa.truePriceBrass <= 0) { get().ecrireAuJournal(ligneDeTexte(t('mf.evaluationPieceUnique', { item: pa.itemName }))); return; }
   const est = appraiseEstimate(pa.availability as Parameters<typeof appraiseEstimate>[0], pa.truePriceBrass);
   const range = est.min === est.max
     ? formatMoney(fromBrass(est.min))
     : t('mf.fourchetteDEstimation', { min: formatMoney(fromBrass(est.min)), max: formatMoney(fromBrass(est.max)) });
-  get().ecrireAuJournal(t('mf.evaluationValeur', { item: pa.itemName, range }));
+  get().ecrireAuJournal(ligneDeTexte(t('mf.evaluationValeur', { item: pa.itemName, range })));
 }
 
 export function creerActionsDuMarchand(get: Get, set: Set) {
@@ -1337,7 +1342,7 @@ export const TABLES = {
         return { merchant: { entityId, archetype, settlement, resaleRate, buyMarkup, backdrop, stock, cart: [], bargainLocked: persisted?.bargainLocked ?? false } };
       });
       return {
-        consequences: freeCons(tested.map(stockTraceLine)),
+        applique: { lignes: tested.map(stockTraceLine).map((x) => ligneDeTexte(x)), faits: [] },
       };
     },
     [MERCHANT_GUILD_CHOICE]: (get, _set, step) => {
@@ -1359,7 +1364,7 @@ export const TABLES = {
     [MERCHANT_GUILD_GOSSIP]: (get, _set, step) => {
       const recours = lireLeRecoursDeGuilde(get(), step.meta);
       if (!recours || !step.result) return {};
-      if (!step.result.success) return { consequences: freeCons([t('mf.guildeSansPiste')]) };
+      if (!step.result.success) return { applique: { lignes: [ligneDeTexte(t('mf.guildeSansPiste'))], faits: [] } };
       const relance = worldStep({
         id: `${step.id}:${MERCHANT_GUILD_AVAILABILITY}`,
         kind: MERCHANT_GUILD_AVAILABILITY,
@@ -1368,7 +1373,7 @@ export const TABLES = {
         verdict: { reussite: t('mf.guildeArticleTrouve'), echec: t('mf.guildeArticleAbsent') },
         meta: recours.meta,
       });
-      return { insert: [relance], consequences: freeCons([t('mf.guildePiste')]) };
+      return { insert: [relance], applique: { lignes: [ligneDeTexte(t('mf.guildePiste'))], faits: [] } };
     },
     [MERCHANT_GUILD_AVAILABILITY]: (get, set, step) => {
       const recours = lireLeRecoursDeGuilde(get(), step.meta);
@@ -1400,11 +1405,11 @@ export const TABLES = {
       const actor = step.actorId ? actorIn(get(), step.actorId) : undefined;
       finalizeSearchAvailability(get, set, entityId, Number(meta.restockPeriod ?? MINUTES_PER_DAY), gossipDay);
       return {
-        consequences: freeCons([stepDetail(
+        applique: { lignes: [ligneDeTexte(stepDetail(
           actor ? nomDe(actor) : t('eff.groupe'),
           // LDB 59 l.50
           estJete(step.result) ? t(gossipDay ? 'mf.rechercheReussie' : 'mf.rechercheRatee') : t('mf.rechercheSansJet'),
-        )]),
+        ))], faits: [] },
       };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

@@ -10,6 +10,7 @@ import { applyOps, type OpsCtx, type GameOp } from './ops';
 import { addCondition, syncDerivedConditions, COND } from './conditions';
 import { texteDuFait, type Applique, type FaitApplique, type FaitAvecLigne } from './faits';
 import { poserLeNommeur } from './nom';
+import { ligneDeTexte } from './journal';
 import { fixtureText } from '../i18n/fixtureText';
 import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
@@ -59,8 +60,8 @@ const CORPUS: Cas[] = [
     const c = heros();
     addCondition(c, COND.hemorragique, 1, undefined, undefined, undefined, undefined, { unlockBy: 'medicalAid' });
     return appliquer([{ op: 'heal', amount: 1 }], c);
-  }, lignes: ['Cobaye regagne 1 Blessure(s).', "Cobaye : l'État Hémorragique est levé par le soin (Blessure critique)."],
-  faits: [{ genre: 'blessures', ...sur, valeur: 1 }, { genre: 'etat', ...sur, id: COND.hemorragique, valeur: -1, verrouLeve: true }] },
+  }, lignes: ['Cobaye regagne 1 Blessure(s).', "Cobaye : l'État Hémorragique est levé par le soin (Blessure critique).", 'Cobaye reçoit 1 État Exténué.'],
+  faits: [{ genre: 'blessures', ...sur, valeur: 1 }, { genre: 'etat', ...sur, id: COND.hemorragique, valeur: -1, verrouLeve: true }, { genre: 'etat', ...sur, id: COND.extenue, valeur: 1 }] },
   { nom: 'gain d’Avantage', jouer: () => appliquer([{ op: 'gainAdvantage', amount: 2 }]),
     lignes: ['Cobaye gagne 2 Avantages.'], faits: [{ genre: 'avantage', ...sur, valeur: 2, total: 2 }] },
   { nom: 'gain d’un Avantage', jouer: () => appliquer([{ op: 'gainAdvantage', amount: 1 }]),
@@ -81,25 +82,31 @@ const CORPUS: Cas[] = [
     lignes: ['Cobaye subira 1 État Exténué par Round (Brume).'], faits: [{ genre: 'etat', ...sur, id: COND.extenue, valeur: 0, duree: { parRound: 1 } }], source: 'Brume' },
   { nom: 'annonce d’un État par Round sans libellé', jouer: () => appliquer([{ op: 'condition', id: { id: COND.extenue }, perRound: true, value: 2 }]),
     lignes: ['Cobaye subira 2 État Exténué par Round (Effet).'], faits: [{ genre: 'etat', ...sur, id: COND.extenue, valeur: 0, duree: { parRound: 2 } }] },
-  { nom: 'annonce d’une cause persistante', jouer: () => appliquer([{ op: 'condition', id: { id: COND.empetre }, perRound: true, unlessCondition: { id: COND.empetre }, durationRounds: 4 }], heros(), { label: 'Lianes' }),
-    lignes: ["Cobaye regagnera l'État Empêtré à chaque fin de Round, tant que dure Lianes (4 Rounds)."],
-    faits: [{ genre: 'etat', ...sur, id: COND.empetre, valeur: 0, duree: { parRound: 1, rounds: 4 }, sauf: true }], source: 'Lianes' },
-  { nom: 're-pose d’une cause persistante', jouer: () => appliquer([{ op: 'condition', id: { id: COND.empetre }, value: 1, unlessCondition: { id: COND.empetre } }], heros(), { label: 'Filet', rejeuRecurrent: true }),
-    lignes: ['Cobaye regagne 1 État Empêtré : Filet le tient toujours.'], faits: [{ genre: 'etat', ...sur, id: COND.empetre, valeur: 1, regagne: true }], source: 'Filet' },
   { nom: 'État qui dépense l’Avantage', jouer: () => appliquer([{ op: 'condition', id: { id: COND.sonne } }], heros({ advantage: 3 })),
     lignes: ['Cobaye reçoit 1 État Sonné.', 'Cobaye perd tous ses Avantages.'],
     faits: [{ genre: 'etat', ...sur, id: COND.sonne, valeur: 1 }, { genre: 'avantage', ...sur, valeur: -3, total: 0 }] },
+  { nom: 'État non cumulable déjà porté', jouer: () => { const c = heros(); addCondition(c, COND.aTerre); return appliquer([{ op: 'condition', id: { id: COND.aTerre } }], c); },
+    lignes: [], faits: [] },
+  { nom: 'État non cumulable déjà porté, en Rounds', jouer: () => { const c = heros(); addCondition(c, COND.inconscient); return appliquer([{ op: 'condition', id: { id: COND.inconscient }, durationRounds: 2 }], c); },
+    lignes: [], faits: [] },
   { nom: 'Avantage dépensé à la perte du tour', jouer: () => appliquer([{ op: 'spendAdvantage' }], heros({ advantage: 3 })),
     lignes: ['Cobaye perd tous ses Avantages.'], faits: [{ genre: 'avantage', ...sur, valeur: -3, total: 0 }] },
   { nom: 'État porté', jouer: () => appliquer([{ op: 'condition', id: { id: COND.sonne }, carried: true }], heros(), { label: 'Sort', defaultDurationRounds: 2 }),
-    lignes: ['Cobaye gagne l’État Sonné — un mal qu’il traîne.'], faits: [{ genre: 'etat', ...sur, id: COND.sonne, valeur: 1, porte: {} }] },
+    lignes: ['Cobaye gagne l’État Sonné — un mal qu’il traîne (2 Rounds).'], faits: [{ genre: 'etat', ...sur, id: COND.sonne, valeur: 1, porte: {}, duree: { rounds: 2 } }] },
+  { nom: 'État porté à durée d’op', jouer: () => appliquer([{ op: 'condition', id: { id: COND.inconscient }, carried: true, durationRounds: 4 }], heros(), { label: 'Contrecoup', defaultDurationRounds: 2 }),
+    lignes: ['Cobaye gagne l’État Inconscient — un mal qu’il traîne (4 Rounds).'], faits: [{ genre: 'etat', ...sur, id: COND.inconscient, valeur: 1, porte: {}, duree: { rounds: 4 } }] },
+  { nom: 'État porté par un effet permanent', jouer: () => {
+    const c = heros();
+    c.activeEffects = [{ label: 'Forme', effectId: 'forme', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'condition', id: { id: COND.sonne }, value: 1 }] }];
+    return appliquer([], c);
+  }, lignes: ['Cobaye gagne l’État Sonné — un mal qu’il traîne.'], faits: [{ genre: 'etat', ...sur, id: COND.sonne, valeur: 1, porte: {} }] },
   { nom: 'État porté qui part avec son effet', jouer: () => {
     const c = heros();
     c.activeEffects = [{ label: 'Forme', effectId: 'forme', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'condition', id: { id: COND.sonne }, value: 1 }] }];
     syncDerivedConditions(c);
     return appliquer([{ op: 'endTransform', tag: 'forme' }], c);
-  }, lignes: ['Cobaye reprend sa forme (forme).', 'Cobaye perd l’État Sonné — un mal qu’il traîne ne le porte plus.'],
-  faits: [{ genre: 'etat', ...sur, id: COND.sonne, valeur: -1, porte: {} }] },
+  }, lignes: ['Cobaye reprend sa forme (forme).', 'Cobaye perd l’État Sonné — un mal qu’il traîne ne le porte plus.', 'Cobaye reçoit 1 État Exténué.'],
+  faits: [{ genre: 'etat', ...sur, id: COND.sonne, valeur: -1, porte: {} }, { genre: 'etat', ...sur, id: COND.extenue, valeur: 1 }] },
   { nom: 'tout l’État retiré', jouer: () => { const c = heros(); addCondition(c, COND.extenue, 3); return appliquer([{ op: 'removeCondition', id: { id: COND.extenue }, all: true }], c); },
     lignes: ["Cobaye retire tout l'État Exténué."], faits: [{ genre: 'etat', ...sur, id: COND.extenue, valeur: -3, tous: true }] },
   { nom: 'pions d’État retirés', jouer: () => { const c = heros(); addCondition(c, COND.extenue, 3); return appliquer([{ op: 'removeCondition', id: { id: COND.extenue }, value: 2 }], c); },
@@ -122,7 +129,7 @@ const CORPUS: Cas[] = [
 describe('applyOps rend ses faits et leurs lignes', () => {
   it.each(CORPUS.map((c) => [c.nom, c] as const))('%s : les lignes du journal, à l’octet, et leurs faits', (_nom, cas) => {
     const { lignes, faits } = cas.jouer();
-    expect(lignes).toEqual(cas.lignes);
+    expect(lignes).toEqual(cas.lignes.map((x) => ligneDeTexte(x)));
     expect(faits).toEqual(cas.faits);
   });
 
@@ -130,7 +137,7 @@ describe('applyOps rend ses faits et leurs lignes', () => {
     for (const cas of CORPUS) {
       const { lignes, faits } = cas.jouer();
       const lues = faits.filter(avecLigne).map((f) => texteDuFait(f, 'Cobaye', cas.source));
-      expect(lignes.filter((l) => lues.includes(l)), cas.nom).toEqual(lues);
+      expect(lignes.filter((l) => lues.includes(l.texte)).map((e) => e.texte), cas.nom).toEqual(lues);
     }
   });
 
@@ -156,7 +163,7 @@ describe('applyOps rend ses faits et leurs lignes', () => {
         'Silhouette subit 3 Blessure(s) (ignorant BE et PA).',
         'Silhouette gagne 1 Avantage.',
         'Silhouette : +1 Point de Corruption (total 1).',
-      ]);
+      ].map((x) => ligneDeTexte(x)));
     } finally {
       poserLeNommeur(avant);
     }

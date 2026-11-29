@@ -12,7 +12,7 @@ import { breathTypes, maneuvers, findManeuverById, findConditionById, combatStak
 import { DIFFICULTY_LABELS } from '../engine/types';
 import { souffleDuType } from '../engine/creatureAttacks';
 import { setDataset } from '../data/overrides';
-import type { EntreeVivante } from '../data/datasets';
+import type { EntreeVivante } from '../data/schemas/datasets';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { makeRNG } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -157,7 +157,7 @@ describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type'
 
     applyTriggeredEffects(get, mk({ id: 'a' }), souffle('ronge-fixture').effects ?? [], 'onHit',
       { victim: e, indice: 15, rng: makeRNG(2) });
-    expect(cotte.damageTaken).toBe(1);
+    expect(cotte.usure).toEqual({ corps: 1 });
     expect(sourceDuTraitA(e, 'corps')?.pa).toBe(1);
     recomputeLoadout(e);
     expect(armourPhysiqueAt(e, 'corps')).toBe(2);

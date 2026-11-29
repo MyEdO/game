@@ -13,6 +13,7 @@ import { engagement, rosterExport, type RosterEntry } from '../../../src/noyau/i
 import { ajouterAuRoster, chargerLeRoster, retirerDuRoster } from '../../../src/hote/roster';
 import type { Bouton, Entite, Ligne } from '../../../src/hote/elements';
 import type { Pont, Suite } from './pont';
+import { campagneDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; });
@@ -96,7 +97,7 @@ describe('le roster par le pont', () => {
     expect(erreurDe(appel('jouer', { suite: [recrutement.jeu, { type: 'inconnu' }] })).categorie).toBe('validation');
     retirerDuRoster(stockage, alda);
     expect(erreurDe(appel('roster', boutonDe(s, alda, 'exporter').jeu)).categorie, 'le héros exporté n’est plus au stockage').toBe('interne');
-    expect(suiteDe(appel('regarder', { regard: 'tactique' })).journal.map((l) => ('texte' in l ? l.texte : null)))
+    expect(suiteDe(appel('regarder', { regard: 'tactique' })).journal.map((l) => ('entree' in l ? l.entree.texte : null)))
       .toEqual([expect.stringContaining(pretire.nom)]);
   });
 
@@ -109,7 +110,7 @@ describe('le roster par le pont', () => {
     expect(suiteDe(appel('roster', { roster: { importe: rosterExport(entrees[0]) } })).vue.zones['groupe.avis']).toEqual([]);
     expect(erreurDe(appel('roster', { roster: { importe: 3 } })).categorie, 'un texte, ou null').toBe('validation');
     appel('roster', boutonDe(s, entrees[0].hero.id, 'recruter').jeu);
-    appel('lancer', { lancer: 'la-diligence' });
+    appel('lancer', { lancer: campagneDeTest.id });
     expect(erreurDe(appel('roster', { roster: { importe: rosterExport(entrees[0]) } })).categorie, 'la partie lancée n’offre plus l’import').toBe('validation');
   });
 
@@ -130,7 +131,7 @@ describe('le roster par le pont', () => {
     const alda = entrees[0].hero.id;
     const s = suiteDe(appel('ouvrir', { graine: 7 }));
     appel('roster', boutonDe(s, alda, 'recruter').jeu);
-    const lancee = suiteDe(appel('lancer', { lancer: 'la-diligence' }));
+    const lancee = suiteDe(appel('lancer', { lancer: campagneDeTest.id }));
     expect([lancee.vue.zones['groupe.roster'], lancee.vue.zones['groupe.avis']]).toEqual([[], []]);
     suiteDe(appel('jouer', { type: 'ecrireLHistorique', args: [alda, { motivation: 'Foi' }] }));
     expect(chargerLeRoster(stockage).map((e) => [e.hero.id, e.hero.motivation, e.draft.motivation])).toEqual([[alda, 'Foi', 'Foi']]);

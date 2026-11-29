@@ -3,12 +3,14 @@
  * tenu par le propriétaire du jeu (`proprietaireDuJeu.ts`) : l'état et les actions du
  * noyau, le branchement, une plateforme dont l'appel différé rend un jeton que l'hôte rejoue par `reprendre`,
  * et les entrées de D8. Chaque appel rend son issue, les événements du bus émis pendant lui, les appels
- * différés qu'il a programmés, et les lignes de journal qu'il a écrites. Un seul propriétaire par contexte JS (`branchement.ts`) : une partie ne cohabite ni
- * avec le store ni avec une autre partie ouverte.
+ * différés qu'il a programmés, et les lignes de journal qu'il a écrites. Plusieurs parties s'ouvrent dans un même
+ * contexte JS, une seule branchée (`branchement.ts`, #4862) : chaque entrée d'une partie la branche d'abord
+ * (`ProprietaireDuJeu.brancher`), et la partie suspendue garde son état, ses jetons en vol et ses singletons.
  */
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Combatant } from '../engine/types';
 import type { CombatEvent } from './combatLog';
+import type { EntreeDuJournal } from '../engine/journal';
 import type { EtatDeJeu } from './etat';
 import type { Get } from './flowTypes';
 import type { Jeton } from './plateforme';
@@ -17,11 +19,13 @@ import { appliquerLInstantane, type InstantaneApplique } from './coop';
 import { appliquerLIntentionDUnSiege, refusChezLInvite, type IssueDIntention } from './intentionsDeSiege';
 import { refuserGeste } from './refusVisible';
 import { lancerLeScenario, type LancementDeScenario } from './lancementDeScenario';
-import { bus, EVT, type ChargesDuBus } from './bus';
+import { bus, EVT, type ChargesDuBus, type TestJete } from './bus';
 import { verbeDeJetDe, type RollVerb } from './flowVerbs';
 import type { Cadence } from '../engine/cadence';
-import { patchDeLArmement } from './monde/carrier';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { patchDeLEquipement } from './monde/carrier';
 import { detientLAutoriteDuJeu } from './netOwnership';
+import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
 
 /** Une intention : l'appel d'une action du noyau, au nom du siège `siege` s'il est posé. */
 export type Intention = {
@@ -52,7 +56,7 @@ export interface EntreesDeLaPartie {
 /** Une ligne écrite pendant un appel : au journal de la partie (`journal`), ou au journal du combat
  *  (`battle.log`) ; `heure` : le temps de jeu (`gameTime`) où elle s'écrit. */
 export type LigneDuJournal =
-  | { de: 'journal'; texte: string; heure: number }
+  | { de: 'journal'; entree: EntreeDuJournal; heure: number }
   | { de: 'combat'; evenement: CombatEvent; heure: number };
 
 /** L'issue d'un appel : celle d'une intention de siège (`appliquerLIntentionDUnSiege`), `'appliquee'`
@@ -68,8 +72,11 @@ export interface ResultatDeLAppel {
 }
 
 export interface Partie {
+  /** L'état de la partie, branchée d'abord tant qu'elle est ouverte. */
   etat: Get;
-  reprojeterLArmement: () => void;
+  reprojeterLEquipement: () => void;
+  /** Remplace le catalogue de la partie par `catalogue` (#5069). */
+  recomposer: (catalogue: Catalogue) => void;
   /** Relance les automates de la partie à la cadence choisie par son hôte. */
   reprendreLaCadence: () => ResultatDeLAppel;
   /** Joue l'intention : au nom de son `siege` s'il est posé (`appliquerLIntentionDUnSiege`), sinon par l'action de
@@ -109,6 +116,9 @@ function ajoutees<T>(vu: readonly T[], courant: readonly T[]): T[] {
   return [...courant];
 }
 
+/** Le propriétaire de la partie dont un appel est en cours : aucune autre partie ne se branche pendant lui (#4862). */
+let enAppel: ProprietaireDuJeu | null = null;
+
 /** Les verbes de jet qui lancent les dés : un hôte qui les envoie joue leur son (`EVT.DICE_ROLL`). */
 const LANCERS_DU_JOUEUR = new Set<RollVerb | null>(['lancer', 'relancer']);
 
@@ -135,13 +145,26 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     vuAuCombat = [...combat];
   };
   proprietaire.abonner(capter);
-  const desabonnements = [
-    bus.on(EVT.LIGNE_AU_JOURNAL, ({ texte }: { texte: string }) => lignes.push({ de: 'journal', texte, heure: get().gameTime })),
-    ...Object.values(EVT).flatMap((evt) => (evt === EVT.LIGNE_AU_JOURNAL ? [] : [bus.on(evt, (payload) => tampon.push({ type: 'emis', evt, payload } as Evenement))])),
-  ];
+  proprietaire.ecouterBranche(() => {
+    const desabonnements = [
+      bus.on(EVT.LIGNE_AU_JOURNAL, ({ entree }: { entree: EntreeDuJournal }) => lignes.push({ de: 'journal', entree, heure: get().gameTime })),
+      ...Object.values(EVT).flatMap((evt) => (evt === EVT.LIGNE_AU_JOURNAL ? [] : [bus.on(evt, (payload) => tampon.push({ type: 'emis', evt, payload } as Evenement))])),
+    ];
+    return () => { for (const desabonner of desabonnements) desabonner(); };
+  });
 
   const ouvertePour = (geste: string): void => {
     if (!ouverte) throw new Error(`[noyau] partie fermée : \`${geste}\` après \`fermer\``);
+  };
+  /** Branche la partie, ce qui lève pendant l'appel d'une autre partie. */
+  const brancher = (): void => {
+    if (enAppel && enAppel !== proprietaire) throw new Error('[noyau] une partie ne se branche pas pendant l’appel d’une autre');
+    proprietaire.brancher();
+  };
+  /** Branche la partie ouverte avant le geste `geste`. */
+  const brancheePour = (geste: string): void => {
+    ouvertePour(geste);
+    brancher();
   };
   /** Les États que porte chaque combattant du combat et du groupe, par id. */
   const etatsPortes = (): Map<string, Set<string>> =>
@@ -151,20 +174,41 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
   /** Chaque État qu'un combattant porte et ne portait pas `avant`. */
   const etatsGagnes = (): Evenement[] =>
     [...etatsPortes()].flatMap(([porteur, etats]) => [...etats].filter((etat) => !avant.get(porteur)?.has(etat)).map((etat): Evenement => ({ type: 'etatGagne', porteur, etat })));
+  /** Les Tests jetés que le groupe ne voit pas, dans l'ordre des jets : à l'ouverture, ceux que l'état initial masque. */
+  let retenus: TestJete[] = testsJetesMasques(get());
+  /** Les événements de l'appel, chaque Test jeté tel que le groupe le voit à sa fin (`testJeteEnVue`) : les retenus
+   *  qu'il révèle d'abord, puis ceux de l'appel ; un jet masqué reste retenu. */
+  const vusParLeGroupe = (evenements: Evenement[]): Evenement[] => {
+    const etat = get();
+    const encore: TestJete[] = [];
+    const montrer = (jet: TestJete): Evenement[] => {
+      const vu = testJeteEnVue(etat, jet);
+      if (vu) return [{ type: 'emis', evt: EVT.TEST_JETE, payload: vu }];
+      encore.push(jet);
+      return [];
+    };
+    const vus = [...retenus.flatMap(montrer), ...evenements.flatMap((e) => (e.type === 'emis' && e.evt === EVT.TEST_JETE ? montrer(e.payload) : [e]))];
+    retenus = encore;
+    return vus;
+  };
   /** Un appel qui lève ne retire que les événements et les lignes venus après son entrée. */
   const appeler = (geste: string, jouer: () => IssueDeLAppel): ResultatDeLAppel => {
-    ouvertePour(geste);
+    brancheePour(geste);
     avant = etatsPortes();
     const [emisAvant, ecritesAvant] = [tampon.length, lignes.length];
+    const englobant = enAppel;
+    enAppel = proprietaire;
     try {
       const issue = jouer();
       capter();
-      return { issue, evenements: [...tampon.splice(0), ...etatsGagnes()], journal: lignes.splice(0) };
+      return { issue, evenements: [...vusParLeGroupe(tampon.splice(0)), ...etatsGagnes()], journal: lignes.splice(0) };
     } catch (erreur) {
       capter();
       tampon.splice(emisAvant);
       lignes.splice(ecritesAvant);
       throw erreur;
+    } finally {
+      enAppel = englobant;
     }
   };
   /** Pose l'instantané `instantane`, puis écrit aux lignes de l'appel ce qu'il apporte depuis `dernierRecu`. */
@@ -180,17 +224,25 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       return { neuve, autreScene };
     }
     const ecart = Math.min(etat.lignesAuJournal - precedent.lignesAuJournal, etat.journal.length);
-    for (const texte of etat.journal.slice(etat.journal.length - ecart)) lignes.push({ de: 'journal', texte, heure: etat.gameTime });
+    for (const entree of etat.journal.slice(etat.journal.length - ecart)) lignes.push({ de: 'journal', entree, heure: etat.gameTime });
     const depuis = etat.combatsOuverts === precedent.combatsOuverts ? precedent.longueurDuCombat : 0;
     for (const evenement of combat.slice(depuis)) lignes.push({ de: 'combat', evenement, heure: etat.gameTime });
     return { neuve, autreScene };
   };
 
   return {
-    etat: get,
-    reprojeterLArmement: () => {
-      ouvertePour('reprojeterLArmement');
-      set(patchDeLArmement(get()) ?? {});
+    etat: () => {
+      if (ouverte) brancher();
+      return get();
+    },
+    reprojeterLEquipement: () => {
+      brancheePour('reprojeterLEquipement');
+      const patch = patchDeLEquipement(get());
+      if (patch) set(patch);
+    },
+    recomposer: (catalogue) => {
+      brancheePour('recomposer');
+      proprietaire.recomposer(catalogue);
     },
     reprendreLaCadence: () => appeler('reprendreLaCadence', () => {
       const avant = get();
@@ -234,9 +286,9 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     fermer: () => {
       ouvertePour('fermer');
       ouverte = false;
-      for (const desabonner of desabonnements) desabonner();
       proprietaire.fermer();
       tampon.length = 0;
+      retenus = [];
       lignes.length = 0;
     },
   };

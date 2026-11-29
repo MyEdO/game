@@ -14,12 +14,11 @@ import { isImpressiveSuccess, isImpressiveFailure, isAstoundingSuccess, isAstoun
 import { INTERLUDE_EVENTS, interludeEventDie, interludeEventFor, type InterludeEventFx } from '../data/interludeEvents';
 import { startCascade } from './cascade';
 import { drainPendingLog } from './combatEffects';
-import { consequencesDe, freeCons } from './rollSeam';
 import { type RollLineParts } from './ligneDeJet';
 import type { CascadeStep, CascadeTableDecl } from './pendings';
 import { fromBrass, toBrass, formatMoney, priceToMoney, PA_PER_SC } from '../engine/money';
 import { payWithAllocation, soloPayer, creditBourse, debitBourse, refusDeBourse } from './bourseFlow';
-import { contexteDeNaissanceDObjet, itemFromTrappingRef, itemFromTrappingById, recomputeLoadout, autoStowNewItem } from '../engine/items';
+import { contexteDeNaissanceDObjet, itemFromTrappingRef, itemFromTrappingById, recevoirLObjet } from '../engine/items';
 import type { IdDeDepot } from './designations';
 import { sleepParty } from './restFlow';
 import { purgeAdventureEffects } from './upkeep';
@@ -49,12 +48,12 @@ import { gainCorruption, crochetsDeCorruption } from './corruptionFlow';
 import { fireOwnTestFailed } from './triggeredEffects';
 import { applyMiscast } from './combatFlow';
 import { acheterLeSort as partyBuySpell, depenserPx } from './partyFlow';
-import type { SupportDetail } from '../engine/skills';
+import type { SupportDetail, TestDesigne } from '../engine/skills';
 import { rule } from '../engine/policy';
 import { groupsFor } from '../engine/groups';
 import { buyTalent as engineBuyTalent, buySkillAdvance as engineBuySkillAdvance, buyCharAdvance as engineBuyCharAdvance } from '../engine/advancement';
 import { skillCharacteristicById } from '../engine/character';
-import { applyTalentAcquisition, fortuneMax, resolveMax } from '../engine/talentEffects';
+import { applyTalentAcquisition, maximaDesReserves, reporterLaHausseDesMaxima } from '../engine/talentEffects';
 import {
   findQualityById,
   findTrappingById,
@@ -74,18 +73,20 @@ import { findTableEntry } from '../engine/tables';
 import { type Combatant, type Difficulty, type QualityInstance } from '../engine/types';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import type { PendingBase } from './rollFlowFactory';
-import { t, t as msg } from '../i18n'; // `msg` : alias local — `t` est aussi le nom d'un trapping résolu dans plusieurs flux
+import { modeleDe } from '../engine/modeleDeProgression';
+import { t, t as msg, type MsgKey } from '../i18n'; // `msg` : alias local — `t` est aussi le nom d'un trapping résolu dans plusieurs flux
 
 import type { Get, Set } from './flowTypes';
 import type { EffectSource } from '../engine/types';
 import { dataLabel } from '../data';
 import { stepDetail } from './rollSeam';
-import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe, nomOuAbsence } from '../engine/nom';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 export interface InterludeHeroState {
   /** Jet d100 sur le Tableau des Événements (LDB 22). ABSENT tant que le dé n'est pas tombé (phase
@@ -196,18 +197,29 @@ function purseStep(): CascadeStep {
   };
 }
 
-/** Ouvre l'interlude : événements tirés et appliqués, commandes livrées, écran dédié. */
+/** Pourquoi l'interlude ne s'ouvre pas : option éteinte (LDB 21 l.108), en combat, déjà ouvert, ou aucun héros vivant ;
+ *  `null` s'il s'ouvre. PUR. */
+const motifDeLInterludeClos = (s: Pick<Jeu, 'battle' | 'interlude' | 'party'>): MsgKey | null => {
+  if (!rule('interlude-actif')) return 'if.optionEteinte';
+  if (s.battle) return 'if.inCombat';
+  if (s.interlude) return 'if.dejaOuvert';
+  return s.party.some((h) => !h.dead) ? null : 'if.sansHeros';
+};
+
+/** Le refus d'ouvrir l'interlude (`motifDeLInterludeClos`), dit : le verdict de l'effet `interlude`. PUR. */
+export function refusDeLInterlude(s: Pick<Jeu, 'battle' | 'interlude' | 'party'>): string | null {
+  const motif = motifDeLInterludeClos(s);
+  return motif && msg(motif);
+}
+
+/** Ouvre l'interlude : événements tirés et appliqués, commandes livrées, écran dédié ; refusé (`motifDeLInterludeClos`),
+ *  il ne dit au journal que le combat. */
 export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
-  if (!rule('interlude-actif')) return; // LDB 21 l.108
-  if (get().battle) {
-    get().ecrireAuJournal(msg('if.inCombat'));
-    return;
-  }
-  if (get().interlude) return; // déjà ouvert
+  const motif = motifDeLInterludeClos(get());
+  if (motif) return void (motif === 'if.inCombat' && get().ecrireAuJournal(ligneDeTexte(msg(motif))));
   const party = get().party.filter((h) => !h.dead);
-  if (!party.length) return;
   const w = Math.max(1, Math.floor(weeks));
-  const lines: string[] = [msg('if.openBanner', { n: w, s: w > 1 ? 's' : '' })];
+  const lines: EntreeDuJournal[] = [ligneDeTexte(msg('if.openBanner', { n: w, s: w > 1 ? 's' : '' }))];
   // L'aventure qui vient de s'achever purge ses effets « pour la prochaine aventure » (LDB 23 l.209/
   // 218/234 — statusMod de Réputation, jetons d'inversion) : cet interlude EST la borne de fin.
   // (Journalise ses propres lignes — pas de double comptage dans `lines`.)
@@ -218,10 +230,8 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     const hero = party.find((h) => h.id === o.heroId);
     const it = hero ? itemFromTrappingById(o.trappingId, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero)) : null;
     if (hero && it) {
-      hero.items = [...(hero.items ?? []), it];
-      autoStowNewItem(hero, it); // #204 : rangement par défaut
-      recomputeLoadout(hero);
-      lines.push(msg('if.orderDelivered', { name: nomDe(hero), label: trappingLabelOf(o.trappingId) }));
+      recevoirLObjet(hero, it);
+      lines.push(ligneDeTexte(msg('if.orderDelivered', { name: nomDe(hero), label: trappingLabelOf(o.trappingId) })));
     }
   }
   const baseLeft = Math.min(3, w); // « 1/semaine, max 3 » (LDB 23 l.5)
@@ -307,7 +317,7 @@ function finishInterludeDraw(get: Get, set: Set): Applique {
   if (!itl) return sortie;
   const d = denouementDuTirage(get());
   const lines = sortie.lignes;
-  lines.push(...lignesDesPertes(get(), d));
+  lines.push(...lignesDesPertes(get(), d).map((x) => ligneDeTexte(x)));
   for (const f of faitsDesPertes(get(), d)) constaterDans(sortie, f);
   for (const { heroId, brass } of d.pertes) debitBourse(get, set, heroId, fromBrass(brass));
   const perHero = { ...itl.perHero };
@@ -401,6 +411,8 @@ export interface PendingActivityFields extends PendingBase {
   heroIds?: string[];
   // ── Test COMBINÉ (Infiltration/Repérage, l.75/102 — un jet vs DEUX compétences, LDB 12 l.202-206) ──
   skill2?: string;
+  /** Ce que teste la seconde lecture du dé d'un Test combiné. */
+  teste2?: TestDesigne;
   skillValue2?: number;
   target2?: number;
   sl2?: number;
@@ -414,10 +426,10 @@ export interface PendingActivityFields extends PendingBase {
   /** Coût en sous de cuivre engagé par CETTE Activité (Réputation, LDB 23 l.228-234 : « le maximum de
    *  vos revenus standards », dépensé MÊME sur échec — calculé à l'ouverture, débité à la résolution). */
   costBrass?: number;
-  /** Compétence du Test retenue par le pré-jet (`preJetDActivite`) ou par l'ouverture d'un Test de
+  /** Ce que teste le jet, retenu par le pré-jet (`preJetDActivite`) ou par l'ouverture d'un Test de
    *  bataille : l'Entraînement au Combat (LDB 23 l.205-209) en SCOPE son jeton d'inversion, l'inversion
    *  (LDB 12 l.42) la lit, la modale en décompose la valeur. */
-  chosenSkill?: RefDesignee;
+  teste: TestDesigne;
 }
 
 const heroState = (s: Jeu, heroId: string) => s.interlude?.perHero[heroId];
@@ -461,9 +473,9 @@ function craftStart(get: Get, set: Set, heroId: string, trappingId: string, atou
   const h2 = get().party.find((x) => x.id === heroId)!;
   h2.craft = { trappingId: id, tier, avail, atouts, defauts, drDone: 0, drTarget: target.dr, difficulty: target.difficulty };
   set({ party: [...get().party] });
-  get().ecrireAuJournal(msg('if.craftStart', {
+  get().ecrireAuJournal(ligneDeTexte(msg('if.craftStart', {
     name: nomDe(h), cost: formatMoney(fromBrass(materials)), label: t.label, dr: target.dr, skill: skillInstanceLabel(metier),
-  }));
+  })));
 }
 
 // ── Catalogue d'Activités data-driven (`activities.json`, contexte 'interlude') ────────────────
@@ -493,10 +505,10 @@ export function openRitualFocus(
 ): (Partial<PendingActivityFields> & { label: string }) | undefined {
   const id = spellId ?? h.ritual?.spellId;
   const sp = id ? findSpellById(id) : undefined;
-  if (!sp?.isRitual || !(h.spells ?? []).includes(sp.id)) { get().ecrireAuJournal(id ? t('if.rituelUnknown', { id }) : t('if.rituelNoSelection', { name: nomDe(h) })); return undefined; }
-  if (sp.cn == null) { get().ecrireAuJournal(t('if.rituelNoFormula', { label: sp.label, cnFrom: sp.ritual?.cnFrom ?? '?' })); return undefined; }
-  if (h.ritual && h.ritual.spellId !== sp.id) { get().ecrireAuJournal(t('if.rituelAlreadyStarted', { name: nomDe(h), label: findSpellById(h.ritual.spellId)?.label ?? h.ritual.spellId })); return undefined; }
-  if (!focusSkillFor(h, sp)) { get().ecrireAuJournal(t('if.rituelNoFocusSkill', { name: nomDe(h), label: sp.label })); return undefined; }
+  if (!sp?.isRitual || !(h.spells ?? []).includes(sp.id)) { get().ecrireAuJournal(ligneDeTexte(id ? t('if.rituelUnknown', { id }) : t('if.rituelNoSelection', { name: nomDe(h) }))); return undefined; }
+  if (sp.cn == null) { get().ecrireAuJournal(ligneDeTexte(t('if.rituelNoFormula', { label: sp.label, cnFrom: sp.ritual?.cnFrom ?? '?' }))); return undefined; }
+  if (h.ritual && h.ritual.spellId !== sp.id) { get().ecrireAuJournal(ligneDeTexte(t('if.rituelAlreadyStarted', { name: nomDe(h), label: findSpellById(h.ritual.spellId)?.label ?? h.ritual.spellId }))); return undefined; }
+  if (!focusSkillFor(h, sp)) { get().ecrireAuJournal(ligneDeTexte(t('if.rituelNoFocusSkill', { name: nomDe(h), label: sp.label }))); return undefined; }
   if (!h.ritual) {
     const ni = ritualReduction(h, sp)?.cn ?? sp.cn;
     const drTarget = Math.ceil(ni / 2); // NI réduit de moitié en Activité (desc `accomplir-un-rituel`)
@@ -544,9 +556,8 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
     const talent = findTalentById(opts.talentId ?? '');
     const xpCost = learnOptionOf(h, opts.talentId ?? '')?.xpCost;
     if (!talent || xpCost == null) return ouverteSansCible(def);
-    const tutorBrass = toBrass(apprenticeshipTutorCost(xpCost, battleRng()));
-    const tuteurHorsBourse = refusDeBourse(h, fromBrass(tutorBrass), 'if.tuteurKo');
-    if (tuteurHorsBourse) { refuserGeste(get, set, tuteurHorsBourse); return; }
+    const tutorBrass = tuteurDApprentissage(get, set, h, xpCost);
+    if (tutorBrass === null) return;
     extra.talent = talent.id;
     extra.xpCost = xpCost;
     extra.tutorBrass = tutorBrass;
@@ -567,14 +578,13 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
   // Modificateurs NOMMÉS du pré-jet, fondus en UNE ligne de mod (`pa.mod`/`modLabel`), comme la Menace.
   const mod = preJet.mods.reduce((n, m) => n + m.value, 0);
   const ligneDeMod = mod ? { mod, modLabel: preJet.mods.map((m) => m.label).join(' + ') } : {};
-  const competence = preJet.test.skill ? { chosenSkill: structuredClone(preJet.test.skill) } : {}; // #2097
   set({
     pendingActivity: {
       heroId, kind: 'catalog', activityId, label: def.label,
       skillLabel: testSkillLabel(preJet.test), skillValue: preJet.value, ligne: preJet.ligne,
       roll: null, target: 0, sl: 0, success: false,
       ...ligneDeMod,
-      ...competence,
+      teste: structuredClone(preJet.test), // #2097
       ...(opts.itemUid ? { itemUid: opts.itemUid } : {}),
       ...(opts.spellId ? { spellId: opts.spellId } : {}),
       ...(opts.depotId ? { depotId: opts.depotId } : {}),
@@ -587,21 +597,21 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
 
 /** Retrait d'un dépôt de Mécénat (ACE 12 l.57-65) : le dépôt est SOLDÉ, le rendu suit la bande du Test
  *  d'Évaluation (« profit de 20 % » / investissement / moitié / perte). */
-function mecenatPayout(get: Get, set: Set, h: Combatant, depotId: IdDeDepot, payoutPct: number): string[] {
+function mecenatPayout(get: Get, set: Set, h: Combatant, depotId: IdDeDepot, payoutPct: number): EntreeDuJournal[] {
   const dep = (get().bank ?? []).find((d) => d.uid === depotId);
   if (dep?.kind !== 'mecenat') return [];
   set({ bank: (get().bank ?? []).filter((d) => d.uid !== depotId) });
   const payout = Math.floor((dep.brass * payoutPct) / 100);
   if (payout > 0) creditBourse(get, set, dep.heroId, fromBrass(payout));
-  return [payout > 0
+  return [ligneDeTexte(payout > 0
     ? msg('if.mecenatPayout', { name: nomDe(h), money: formatMoney(fromBrass(payout)), pct: payoutPct, invested: formatMoney(fromBrass(dep.brass)) })
-    : msg('if.mecenatLoss', { name: nomDe(h), invested: formatMoney(fromBrass(dep.brass)) })];
+    : msg('if.mecenatLoss', { name: nomDe(h), invested: formatMoney(fromBrass(dep.brass)) }))];
 }
 
 /** Issue d'un résolveur d'Activité : les lignes de journal + un `patch` de l'état d'interlude du
  *  héros (deltas NON exprimables en `GameOp` : DR du Test étendu, crédit différé des Revenus,
  *  compteur d'acharnement — fusionnés dans l'écriture finale de `jetValider('activite')`). */
-interface ResolverResult { lines: string[]; patch?: Partial<InterludeHeroState>; closeOps?: GameOp[] }
+interface ResolverResult { lines: EntreeDuJournal[]; patch?: Partial<InterludeHeroState>; closeOps?: GameOp[] }
 
 /** Ce résolveur appartient-il à la famille INTERLUDE (`RESOLVER_OWNER`) ? */
 const ownedByInterlude = (r: ActivityResolver): r is ResolverOf<'interlude'> => RESOLVER_OWNER[r] === 'interlude';
@@ -625,14 +635,14 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const outcome = pa.success ? 'reussite' : isAstoundingFailure(pa.success, pa.sl) ? 'echecStupefiant' : 'echec';
       const { tier, standing } = actorStatus(h);
       let brass = toBrass(statusIncome(tier, standing, battleRng(), outcome));
-      const lines: string[] = [];
+      const lines: EntreeDuJournal[] = [];
       // Événements de la période : leurs pourcentages s'additionnent sur le gain de base. LDB 22
       const parEvenement = revenusDeLaPeriode(get(), h.id);
       if (parEvenement.effets.length) {
         brass = Math.max(0, Math.floor((brass * (100 + parEvenement.pct)) / 100));
-        for (const { label, fx } of parEvenement.effets) lines.push(msg('if.eventRevenue', { event: label, sign: fx.revenuePct! > 0 ? '+' : '', pct: fx.revenuePct! }));
+        for (const { label, fx } of parEvenement.effets) lines.push(ligneDeTexte(msg('if.eventRevenue', { event: label, sign: fx.revenuePct! > 0 ? '+' : '', pct: fx.revenuePct! })));
       }
-      lines.push(msg('if.incomeWeek', { name: nomDe(h), money: formatMoney(fromBrass(brass)) }));
+      lines.push(ligneDeTexte(msg('if.incomeWeek', { name: nomDe(h), money: formatMoney(fromBrass(brass)) })));
       return { lines, patch: { didRevenus: true, revenueBrass: st.revenueBrass + brass } };
     }
     case 'craftExtended': {
@@ -646,24 +656,22 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       if (done) {
         const it = itemFromTrappingRef({ id: h.craft.trappingId, qualities: [...h.craft.atouts, ...h.craft.defauts].flatMap((id) => { const q = findQualityById(id); return q ? [{ id: q.id }] : []; }) }, get().forgerUnId, undefined, contexteDeNaissanceDObjet(h));
         if (it) {
-          h.items = [...(h.items ?? []), it];
-          autoStowNewItem(h, it); // #204 : rangement par défaut
-          recomputeLoadout(h);
+          recevoirLObjet(h, it);
         }
         const atL = h.craft.atouts.map(craftQualLabel), dfL = h.craft.defauts.map(craftQualLabel);
         const doneLabel = trappingLabelOf(h.craft.trappingId);
         h.craft = undefined;
         return {
-          lines: [msg('if.craftDone', {
+          lines: [ligneDeTexte(msg('if.craftDone', {
             name: nomDe(h), label: doneLabel,
             atouts: atL.length ? ` (${atL.join(', ')})` : '', defauts: dfL.length ? ` [${dfL.join(', ')}]` : '',
-          })],
+          }))],
         };
       }
       const advanceLabel = trappingLabelOf(h.craft.trappingId);
       h.craft = { ...h.craft, drDone };
       return {
-        lines: [msg('if.craftProgress', { name: nomDe(h), dr: drDone, target: h.craft.drTarget, label: advanceLabel })],
+        lines: [ligneDeTexte(msg('if.craftProgress', { name: nomDe(h), dr: drDone, target: h.craft.drTarget, label: advanceLabel }))],
       };
     }
     case 'ritualFocus': {
@@ -679,12 +687,12 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       if (done) {
         h.ritual = undefined;
         return {
-          lines: [t('if.rituelDone', { name: nomDe(h), label })],
+          lines: [ligneDeTexte(t('if.rituelDone', { name: nomDe(h), label }))],
         };
       }
       h.ritual = { ...h.ritual, drDone };
       return {
-        lines: [msg('if.ritualProgress', { name: nomDe(h), label, dr: drDone, target: h.ritual.drTarget })],
+        lines: [ligneDeTexte(msg('if.ritualProgress', { name: nomDe(h), label, dr: drDone, target: h.ritual.drTarget }))],
       };
     }
     case 'learnTalent': {
@@ -698,29 +706,16 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // sur l'acteur écrit (`actorIn`).
       const payTutor = () => payWithAllocation(get, set, { debits: soloPayer(h.id, fromBrass(pa.tutorBrass ?? 0)), recipient: h.id, purpose: 'tuteur' });
       if (pa.success) {
-        let r: ReturnType<typeof engineBuyTalent> = { ok: false, cost: 0 };
-        depenserPx(get, set, h.id, (lu) => {
-          const appris = structuredClone(lu);
-          const fortuneBefore = fortuneMax(appris);
-          const resolveBefore = resolveMax(appris);
-          r = engineBuyTalent(appris, talentId); // débite les PX + acquiert le Talent
-          if (!r.ok) return lu;
-          applyTalentAcquisition(appris, talentId);
-          appris.fortune = (appris.fortune ?? 0) + (fortuneMax(appris) - fortuneBefore); // Chanceux
-          appris.resolve = (appris.resolve ?? 0) + (resolveMax(appris) - resolveBefore); // Obstiné
-          return appris;
-        });
         // Achat jugé avant la confirmation (`refusDeConfirmerLActivite`) : sans Talent acquis, rien n'est débité.
-        if (!r.ok) return { lines: [] };
-        payTutor();
-        return { lines: [msg('if.learnTalentOk', { name: nomDe(h), label: talentLabel, cost: r.cost, tutor: formatMoney(fromBrass(pa.tutorBrass ?? 0)) })] };
+        const ligne = apprendreLeTalent(get, set, h, talentId, pa.tutorBrass ?? 0);
+        return { lines: ligne ? [ligne] : [] };
       }
       depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) })); // PX perdus en vain (échec)
       const learnFails = { ...(st.learnFails ?? {}) };
       learnFails[talentId] = (learnFails[talentId] ?? 0) + 1; // clé = id stable du Talent, +10 à la reprise
       payTutor();
       return {
-        lines: [msg('if.learnTalentKo', { name: nomDe(h), label: talentLabel })],
+        lines: [ligneDeTexte(msg('if.learnTalentKo', { name: nomDe(h), label: talentLabel }))],
         patch: { learnFails },
       };
     }
@@ -743,32 +738,32 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
           // +4 ou plus : sait s'il a des Particularités — le Stupéfiant (+6) les révèle TOUTES.
           it.magicKnown = true;
           delete it.suspectedQualities;
-          return { lines: [msg(isAstoundingSuccess(pa.success, pa.sl) ? 'if.identifyAstounding' : 'if.identifyImpressive', { name: nomDe(h), item: it.label })] };
+          return { lines: [ligneDeTexte(msg(isAstoundingSuccess(pa.success, pa.sl) ? 'if.identifyAstounding' : 'if.identifyImpressive', { name: nomDe(h), item: it.label }))] };
         }
         if (pa.sl <= 1) {
           // 0 à +1 (Succès Minime) : identifie l'objet ET découvre UNE Particularité cachée (RAW).
           it.magicKnown = true;
           delete it.suspectedQualities;
-          return { lines: [msg('if.identifyMinimal', { name: nomDe(h), item: it.label })] };
+          return { lines: [ligneDeTexte(msg('if.identifyMinimal', { name: nomDe(h), item: it.label }))] };
         }
         // +2 à +3 : identifie l'objet, connaît les Particularités visibles, pas les cachées.
-        return { lines: [msg('if.identifySuccess', { name: nomDe(h), item: it.label })] };
+        return { lines: [ligneDeTexte(msg('if.identifySuccess', { name: nomDe(h), item: it.label }))] };
       }
       // Échec : les rangs Impressionnant/Stupéfiant ancrent 1 / au moins 2 FAUSSES Particularités.
       if (isImpressiveFailure(pa.success, pa.sl)) {
         const fakes = falseQualities(it, isAstoundingFailure(pa.success, pa.sl) ? 2 : 1);
         if (fakes.length) {
           it.suspectedQualities = [...new Set([...(it.suspectedQualities ?? []), ...fakes])];
-          return { lines: [msg('if.identifyFakes', { name: nomDe(h), item: it.label, fakes: fakes.join(msg('if.fakesJoin')) })] };
+          return { lines: [ligneDeTexte(msg('if.identifyFakes', { name: nomDe(h), item: it.label, fakes: fakes.join(msg('if.fakesJoin')) }))] };
         }
-        return { lines: [msg('if.identifyConfusedWeek', { name: nomDe(h), item: it.label })] };
+        return { lines: [ligneDeTexte(msg('if.identifyConfusedWeek', { name: nomDe(h), item: it.label }))] };
       }
       // -2 à -3 (Échec, l.50) : confond l'artefact avec un type d'objet SIMILAIRE (méprise sur sa nature ; pas de fausse Particularité).
       if (pa.sl <= -2) {
-        return { lines: [msg('if.identifyConfusedType', { name: nomDe(h), item: it.label })] };
+        return { lines: [ligneDeTexte(msg('if.identifyConfusedType', { name: nomDe(h), item: it.label }))] };
       }
       // 0 à -1 (Échec Minime, l.49) : incapable d'identifier, mais conscient de son échec, sans se tromper sur la nature.
-      return { lines: [msg('if.identifyFailAware', { name: nomDe(h), item: it.label })] };
+      return { lines: [ligneDeTexte(msg('if.identifyFailAware', { name: nomDe(h), item: it.label }))] };
     }
     case 'wrathOfTheGods':
       // « réalisez un Test sur le Tableau de la Colère des Dieux […] à la place » (ACE 12 l.15) —
@@ -778,7 +773,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
       if (!it?.trappingId) return { lines: [] };
       h.masteredWeapons = [...new Set([...(h.masteredWeapons ?? []), it.trappingId])];
-      return { lines: [msg('if.masterWeapon', { name: nomDe(h), item: it.label })] };
+      return { lines: [ligneDeTexte(msg('if.masterWeapon', { name: nomDe(h), item: it.label }))] };
     }
     case 'identifyByResearch': {
       // ACE 12 l.33-42 : ≥ +4 DR = étude en profondeur (plein potentiel + dangers) ; succès ≤ +3 =
@@ -789,11 +784,11 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
         it.identified = true;
         it.magicKnown = true;
         delete it.suspectedQualities;
-        return { lines: [msg('if.researchDeep', { name: nomDe(h), item: it.label })] };
+        return { lines: [ligneDeTexte(msg('if.researchDeep', { name: nomDe(h), item: it.label }))] };
       }
       if (pa.success) {
         it.magicKnown = true;
-        return { lines: [msg('if.researchMain', { name: nomDe(h), item: it.label })] };
+        return { lines: [ligneDeTexte(msg('if.researchMain', { name: nomDe(h), item: it.label }))] };
       }
       return { lines: [] };
     }
@@ -809,39 +804,41 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // Entraînement au Combat (LDB 23 l.205-209) : « sur un succès, vous pouvez inverser un Test de
       // la Compétence associée une fois pendant votre prochaine aventure » — jeton d'inversion SCOPÉ
       // (op existant, MÊME canal que « Observer une cible »).
-      if (!pa.chosenSkill) return { lines: [] };
-      const skillLabel = refLabel('skills', pa.chosenSkill);
-      if (!pa.success) return { lines: [msg('if.combatTrainingKo', { name: nomDe(h), skill: skillLabel })] };
-      return { lines: applyOps(h, [{ op: 'grantReverseToken', skill: pa.chosenSkill }], { idNeuf: get().forgerUnId, rng: battleRng(), label: pa.label, source: activitySource(pa) }).lignes };
+      const competence = pa.teste.skill;
+      if (!competence) return { lines: [] };
+      const skillLabel = refLabel('skills', competence);
+      if (!pa.success) return { lines: [ligneDeTexte(msg('if.combatTrainingKo', { name: nomDe(h), skill: skillLabel }))] };
+      return { lines: applyOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, rng: battleRng(), label: pa.label, source: activitySource(pa) }).lignes };
     }
     case 'punchausen': {
       // Fabuleuse Vente du comte de Punchausen (AA 12 l.45-49) : « vous recevez 2d10 pistoles et […]
       // vous pouvez inverser les dés sur un Test de Charme ou de Divertissement (Narration) » — même
       // canal de jeton que « Entraînement au Combat », SCOPÉ à la Compétence utilisée pour la vente.
-      if (!pa.success || !pa.chosenSkill) return { lines: [msg('if.punchausenKo', { name: nomDe(h) })] };
+      const competence = pa.teste.skill;
+      if (!pa.success || !competence) return { lines: [ligneDeTexte(msg('if.punchausenKo', { name: nomDe(h) }))] };
       const pistoles = roll(2, 10, battleRng());
       const gain = fromBrass(pistoles * PA_PER_SC);
       // Jeton posé AVANT le crédit : `creditBourse` clone le groupe et capte la mutation de `h`.
-      const tokenLines = applyOps(h, [{ op: 'grantReverseToken', skill: pa.chosenSkill }], { idNeuf: get().forgerUnId, rng: battleRng(), label: pa.label, source: activitySource(pa) }).lignes;
+      const tokenLines = applyOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, rng: battleRng(), label: pa.label, source: activitySource(pa) }).lignes;
       creditBourse(get, set, h.id, gain); // revenu PERSO (vente du récit DE ce héros), pas partagé par tête
-      return { lines: [msg('if.punchausenOk', { name: nomDe(h), money: formatMoney(gain) }), ...tokenLines] };
+      return { lines: [ligneDeTexte(msg('if.punchausenOk', { name: nomDe(h), money: formatMoney(gain) })), ...tokenLines] };
     }
     case 'reputation': {
       // Réputation : le `statusMod` vaut « pour la prochaine aventure », il se pose à la clôture
       // (`closeOps`, appliqués par `cloreLInterlude`). LDB 23 l.228-234
-      const lines: string[] = [msg('if.reputationSpend', { name: nomDe(h), money: formatMoney(fromBrass(pa.costBrass ?? 0)) })];
+      const lines: EntreeDuJournal[] = [ligneDeTexte(msg('if.reputationSpend', { name: nomDe(h), money: formatMoney(fromBrass(pa.costBrass ?? 0)) }))];
       const delta = isAstoundingSuccess(pa.success, pa.sl) ? 2 : pa.success ? 1 : isAstoundingFailure(pa.success, pa.sl) ? -1 : 0;
       payWithAllocation(get, set, { debits: soloPayer(h.id, fromBrass(pa.costBrass ?? 0)), recipient: h.id, purpose: 'reputation' });
-      if (delta === 0) return { lines: [...lines, msg('if.reputationWasted', { name: nomDe(h) })] };
-      lines.push(msg('if.reputationAPoser', { name: nomDe(h), delta: `${delta > 0 ? '+' : ''}${delta}` }));
+      if (delta === 0) return { lines: [...lines, ligneDeTexte(msg('if.reputationWasted', { name: nomDe(h) }))] };
+      lines.push(ligneDeTexte(msg('if.reputationAPoser', { name: nomDe(h), delta: `${delta > 0 ? '+' : ''}${delta}` })));
       return { lines, closeOps: [{ op: 'statusMod', amount: delta }] };
     }
     case 'dissensionScout': {
       // Semer la dissension (LDB 23 l.236-248), 1ʳᵉ des DEUX Activités requises : Ragot Accessible
       // pour repérer les personnalités influentes du coin — débloque la 2ᵉ Activité (Charme) CETTE
       // interlude ; aucun effet mécanique en soi (pas de GameOp : la 2ᵉ Activité seule agit).
-      if (!pa.success) return { lines: [msg('if.dissensionScoutKo', { name: nomDe(h) })] };
-      return { lines: [msg('if.dissensionScoutOk', { name: nomDe(h) })], patch: { dissensionReady: true } };
+      if (!pa.success) return { lines: [ligneDeTexte(msg('if.dissensionScoutKo', { name: nomDe(h) }))] };
+      return { lines: [ligneDeTexte(msg('if.dissensionScoutOk', { name: nomDe(h) }))], patch: { dissensionReady: true } };
     }
     case 'dissensionEmeute': {
       // Semer la dissension, 2ᵉ Activité (Charme) : consomme `dissensionReady` dans TOUS les cas.
@@ -849,11 +846,11 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // foule contre la même cible » (l.244) — capacité NARRATIVE (aucune Difficulté chiffrée, « fixée
       // par le MJ selon la constitution de la foule ») : AUCUNE Scène de mobilisation de foule n'existe
       // dans le moteur pour porter cet appel à une future Scène — mesuré, non fabriqué (#508).
-      if (!pa.success) return { lines: [msg('if.dissensionRiotKo', { name: nomDe(h) })], patch: { dissensionReady: false } };
+      if (!pa.success) return { lines: [ligneDeTexte(msg('if.dissensionRiotKo', { name: nomDe(h) }))], patch: { dissensionReady: false } };
       return {
         lines: [
-          msg('if.dissensionRiotOk', { name: nomDe(h) }),
-          msg('if.dissensionRiotNote', { name: nomDe(h) }),
+          ligneDeTexte(msg('if.dissensionRiotOk', { name: nomDe(h) })),
+          ligneDeTexte(msg('if.dissensionRiotNote', { name: nomDe(h) })),
         ],
         patch: { dissensionReady: false },
       };
@@ -865,7 +862,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // HORS dégâts de combat) exigerait une couture « Blessure Critique isolée » absente du moteur
       // (les Blessures Critiques sont posées par la résolution de DÉGÂTS de combat, jamais hors
       // combat) — mesuré, non fabriqué (#510).
-      if (!pa.success) return { lines: [msg('if.contremaitreKo', { name: nomDe(h) })] };
+      if (!pa.success) return { lines: [ligneDeTexte(msg('if.contremaitreKo', { name: nomDe(h) }))] };
       const rng = battleRng();
       // Trois tirages de MONDE au dé de chaque table (`effectTableDie`) : ils sont la CONSÉQUENCE du
       // Test de Ragot déjà joué et surfacé (`pa`), pas une occasion de pose de plus.
@@ -875,8 +872,8 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const perso = tirer('contremaitre-personnalite');
       return {
         lines: [
-          msg('if.contremaitreOk', { name: nomDe(h), lieu: ligneNommee(lieu, 'contremaitre-lieu'), objectif: ligneNommee(objectif, 'contremaitre-objectif'), perso: ligneNommee(perso, 'contremaitre-personnalite') }),
-          msg('if.contremaitreNote'),
+          ligneDeTexte(msg('if.contremaitreOk', { name: nomDe(h), lieu: ligneNommee(lieu, 'contremaitre-lieu'), objectif: ligneNommee(objectif, 'contremaitre-objectif'), perso: ligneNommee(perso, 'contremaitre-personnalite') })),
+          ligneDeTexte(msg('if.contremaitreNote')),
         ],
       };
     }
@@ -927,29 +924,70 @@ export function orderItem(get: Get, set: Set, heroId: string, trappingId: string
   const itl = get().interlude!;
   itl.perHero[heroId] = { ...st, left: st.left - 1 };
   set({ interlude: { ...itl } });
-  get().ecrireAuJournal(msg('if.orderPlaced', { name: nomDe(h), label: t.label, cost: formatMoney(fromBrass(price)) }));
+  get().ecrireAuJournal(ligneDeTexte(msg('if.orderPlaced', { name: nomDe(h), label: t.label, cost: formatMoney(fromBrass(price)) })));
 }
-/** Entraînement (LDB 23 l.132-136) : « vous entraîner dans une Compétence ou une Caractéristique en
- *  dehors de votre Carrière » — PAS de Test (achat direct comme Passer commande/Banque). Coût en PX
- *  NORMAL (hors carrière, déjà doublé par `advanceCost`/`acheterLaCaracteristique`/`acheterLaCompetence`, LDB 07 l.91)
- *  + tuteur 1D10 sc (doublé pour une Compétence Avancée, l.135). `opt` recalculée ICI depuis les
+/** Prix tiré du tuteur d'Apprentissage de `h` pour un Talent à `xpCost` PX (`apprenticeshipTutorCost`), en sous de
+ *  cuivre, ou `null` quand la bourse ne le couvre pas (refus dit). LDB 23 l.72 ; CRB 048 l.226 */
+function tuteurDApprentissage(get: Get, set: Set, h: Combatant, xpCost: number): number | null {
+  const tutor = toBrass(apprenticeshipTutorCost(h, xpCost, battleRng()));
+  const tuteurHorsBourse = refusDeBourse(h, fromBrass(tutor), 'if.tuteurKo');
+  if (!tuteurHorsBourse) return tutor;
+  refuserGeste(get, set, tuteurHorsBourse);
+  return null;
+}
+
+/** Acquiert le Talent `talentId` hors carrière pour `h` (PX du Talent, effets d'acquisition), puis paie le tuteur
+ *  `tutorBrass` ; débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit sur l'acteur écrit. Rend la ligne de
+ *  journal, ou `null` sans Talent acquis (rien n'est débité). LDB 23 l.66-72 ; CRB 048 l.224-226 */
+function apprendreLeTalent(get: Get, set: Set, h: Combatant, talentId: string, tutorBrass: number): EntreeDuJournal | null {
+  let r: ReturnType<typeof engineBuyTalent> = { ok: false, cost: 0 };
+  depenserPx(get, set, h.id, (lu) => {
+    const appris = structuredClone(lu);
+    const maximaAvant = maximaDesReserves(appris);
+    r = engineBuyTalent(appris, talentId); // débite les PX + acquiert le Talent
+    if (!r.ok) return lu;
+    applyTalentAcquisition(appris, talentId);
+    reporterLaHausseDesMaxima(appris, maximaAvant);
+    return appris;
+  });
+  if (!r.ok) return null;
+  payWithAllocation(get, set, { debits: soloPayer(h.id, fromBrass(tutorBrass)), recipient: h.id, purpose: 'tuteur' });
+  return ligneDeTexte(msg('if.learnTalentOk', { name: nomDe(h), label: refLabel('talents', { id: talentId }), cost: r.cost, tutor: formatMoney(fromBrass(tutorBrass)) }));
+}
+
+/** Apprentissage SANS Test d'un modèle qui n'en demande pas (`ModeleDeProgression.apprentissage`) : tuteur tiré, jugé
+ *  sur la bourse, puis Talent acquis ; l'Activité est consommée. Le choix `pratiquer` l'a jugé (`refusDApprentissage`).
+ *  CRB 048 l.224-226 */
+function apprentissageSansTest(get: Get, set: Set, heroId: string, talentId: string): void {
+  const h = get().party.find((x) => x.id === heroId);
+  const opt = h && learnOptionOf(h, talentId);
+  if (!h || !opt) return;
+  const tutor = tuteurDApprentissage(get, set, h, opt.xpCost);
+  if (tutor === null) return;
+  const ligne = apprendreLeTalent(get, set, h, talentId, tutor);
+  if (!ligne) return;
+  consumeActivity(get, set, heroId);
+  get().ecrireAuJournal(ligne);
+}
+
+/** Entraînement hors carrière, sans Test (achat direct comme Passer commande/Banque) : coût en PX hors carrière
+ *  (`coutDeLAugmentation`) et tuteur du modèle (`entrainementTutorCost`). `opt` recalculée ICI depuis les
  *  données du héros (`optionDEntrainement`), que le choix `pratiquer` a jugée (`refusDEntrainement`).
  *  Une Compétence de Base hors carrière encore inconnue est ACQUISE à 0 Augmentation puis augmentée
- *  (même geste qu'`acheterLaCompetence`, LDB 09 l.42). */
+ *  (même geste qu'`acheterLaCompetence`, LDB 09 l.42). LDB 23 l.132-136 ; CRB 048 l.216 */
 function entrainementStart(get: Get, set: Set, heroId: string, cle: string): void {
   const st = heroState(get(), heroId);
   const h = get().party.find((x) => x.id === heroId);
   const opt = h && optionDEntrainement(h, cle);
   if (!st || !h || !opt) return;
   const { kind, id, spec } = opt;
-  const tutor = toBrass(entrainementTutorCost(opt.advanced, battleRng()));
+  const tutor = toBrass(entrainementTutorCost(h, opt, battleRng()));
   const tuteurHorsBourse = refusDeBourse(h, fromBrass(tutor), 'if.tuteurKo');
   if (tuteurHorsBourse) { refuserGeste(get, set, tuteurHorsBourse); return; }
   let r: ReturnType<typeof engineBuyCharAdvance> = { ok: false, cost: 0 };
   const accepte = depenserPx(get, set, heroId, (lu) => {
     const entraine = structuredClone(lu);
-    const fortuneBefore = fortuneMax(entraine);
-    const resolveBefore = resolveMax(entraine);
+    const maximaAvant = maximaDesReserves(entraine);
     if (kind === 'caracteristique') r = engineBuyCharAdvance(entraine, id, false);
     else {
       if (!entraine.skills.some((k) => k.id === id && memeSpecialisation(k.spec, spec))) {
@@ -958,13 +996,12 @@ function entrainementStart(get: Get, set: Set, heroId: string, cle: string): voi
       r = engineBuySkillAdvance(entraine, { id, spec }, false);
     }
     if (!r.ok) return lu;
-    entraine.fortune = (entraine.fortune ?? 0) + (fortuneMax(entraine) - fortuneBefore); // Sociabilité (Chance/Fortune)
-    entraine.resolve = (entraine.resolve ?? 0) + (resolveMax(entraine) - resolveBefore); // Volonté (Résilience/Détermination)
+    reporterLaHausseDesMaxima(entraine, maximaAvant);
     return entraine;
   });
   if (!accepte) return;
   if (!r.ok) {
-    get().ecrireAuJournal(t('if.entrainementRefused', { name: nomDe(h), label: opt.label, reason: r.reason ?? '' }));
+    get().ecrireAuJournal(ligneDeTexte(t('if.entrainementRefused', { name: nomDe(h), label: opt.label, reason: r.reason ?? '' })));
     return;
   }
   // Tuteur débité APRÈS les Augmentations : la Bourse se lit sur l'acteur écrit (`actorIn`).
@@ -972,7 +1009,7 @@ function entrainementStart(get: Get, set: Set, heroId: string, cle: string): voi
   const itl = get().interlude!;
   itl.perHero[heroId] = { ...st, left: st.left - 1 };
   set({ interlude: { ...itl } });
-  get().ecrireAuJournal(t('if.entrainementDone', { name: nomDe(h), label: opt.label, cost: r.cost, tutor: formatMoney(fromBrass(tutor)) }));
+  get().ecrireAuJournal(ligneDeTexte(t('if.entrainementDone', { name: nomDe(h), label: opt.label, cost: r.cost, tutor: formatMoney(fromBrass(tutor)) })));
 }
 
 /** Applique le jet d'Activité confirmé (consomme l'Activité). CHEMIN UNIQUE data-driven :
@@ -1009,7 +1046,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   set({ pendingActivity: null });
   if (refuseSi(get, set, (s) => refusDeConfirmerLActivite(s, pa))) return;
   if (!itl || !st || !h || !def) return;
-  const lines: string[] = [];
+  const lines: EntreeDuJournal[] = [];
   const closeOps: GameOp[] = [];
   let patch: Partial<InterludeHeroState> = {};
   const source: EffectSource = { kind: 'activite', id: def.id };
@@ -1029,12 +1066,12 @@ function appliquerLActivite(get: Get, set: Set): void {
       ? matchOutcomes(def, { success: pa.success, sl: pa.sl, fumble })
       : pa.success && def.onSuccess?.length ? [{ ops: def.onSuccess }] : [])
       .map((b) => (b.ops ? { ...b, ops: opsCiblees(b.ops, pa.traitPsy) } : b));
-    if (fumble && def.outcomes?.some((b) => b.on === 'maladresse')) lines.push(msg('if.fumble', { name: nomDe(h), roll: String(pa.roll) }));
+    if (fumble && def.outcomes?.some((b) => b.on === 'maladresse')) lines.push(ligneDeTexte(msg('if.fumble', { name: nomDe(h), roll: String(pa.roll) })));
     for (const band of bands) {
-      if (band.note) lines.push(band.note); // résultat VERBATIM de la table source
+      if (band.note) lines.push(ligneDeTexte(band.note)); // résultat VERBATIM de la table source
       // L'Activité est un geste délibéré : une issue sans objet pour le héros se DIT, `applyOps` la tait.
       const sansObjet = reussiteSansObjet(h, band.ops ?? [], { sl: pa.sl, source });
-      if (sansObjet) lines.push(sansObjet);
+      if (sansObjet) lines.push(ligneDeTexte(sansObjet));
       // Les ÉTATS d'issue tombent à la CLÔTURE de l'interlude (règle de CLASSE du contexte : les
       // semaines ne s'écoulent qu'à la fermeture, et le repos de clôture dissiperait un État posé
       // maintenant — « vous subissez 1 État Exténué le premier jour de votre prochaine aventure »,
@@ -1064,7 +1101,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   // ouverte ici SURVIT à l'écriture interlude/party finale (clés disjointes). PNJ/auto → inline (early-out sinon).
   if (!pa.success) {
     lines.push(...fireOwnTestFailed(get, pa.heroId, { sl: pa.sl, rng: battleRng(), set }));
-    lines.push(...drainPendingLog(get, set).map((e) => e.text));
+    lines.push(...drainPendingLog(get, set).map((e) => e.entree));
   }
   // Écriture UNIQUE : consomme l'Activité + fusionne closeOps différés + patch des résolveurs.
   itl.perHero[pa.heroId] = {
@@ -1099,8 +1136,8 @@ export function bankDeposit(get: Get, set: Set, heroId: string, kind: GenreDeDep
   if (refuseSi(get, set, () => refusDIndice(kind, indice))) return;
   if (!st || !h) return;
   const { debite: amount, depose: deposited } = devisDeDepot(get(), heroId, kind, amountBrass);
-  const lines: string[] = [];
-  for (const { label, fx } of effetsDeLaPeriode(get(), heroId)) if (fx.bankPct) lines.push(msg('if.eventBankPct', { pct: fx.bankPct, event: label }));
+  const lines: EntreeDuJournal[] = [];
+  for (const { label, fx } of effetsDeLaPeriode(get(), heroId)) if (fx.bankPct) lines.push(ligneDeTexte(msg('if.eventBankPct', { pct: fx.bankPct, event: label })));
   const r = kind === 'investir' ? indice ?? d10(battleRng()) : 0;
   payWithAllocation(get, set, { debits: soloPayer(heroId, fromBrass(amount)), recipient: heroId, purpose: 'dépôt-banque' });
   const uid = get().forgerUnId('it');
@@ -1108,10 +1145,10 @@ export function bankDeposit(get: Get, set: Set, heroId: string, kind: GenreDeDep
   const itl = get().interlude!;
   itl.perHero[heroId] = { ...st, left: st.left - 1 };
   set({ interlude: { ...itl } });
-  lines.push(msg(
+  lines.push(ligneDeTexte(msg(
     kind === 'investir' ? 'if.bankInvest' : kind === 'mecenat' ? 'if.bankMecenat' : 'if.bankStash',
     { name: nomDe(h), money: formatMoney(fromBrass(deposited)), rate: r },
-  ));
+  )));
   // Un dépôt en banque réputée vérifie la faillite sous la période qui l'exige. LDB 22 l.111
   if (kind === 'investir' && verificationDeFaillite(get(), heroId)) {
     lines.push(...bankWithdrawInner(get, set, uid, true));
@@ -1142,7 +1179,7 @@ export function bankWithdraw(get: Get, set: Set, depotId: IdDeDepot): void {
   for (const l of bankWithdrawInner(get, set, depotId, false)) get().ecrireAuJournal(l);
 }
 
-function bankWithdrawInner(get: Get, set: Set, depotId: IdDeDepot, crashCheckOnly: boolean): string[] {
+function bankWithdrawInner(get: Get, set: Set, depotId: IdDeDepot, crashCheckOnly: boolean): EntreeDuJournal[] {
   const dep = (get().bank ?? []).find((d) => d.uid === depotId);
   if (!dep || dep.kind === 'mecenat') return []; // Mécénat : soldé par le Test d'Évaluation (bande payoutPct)
   const h = get().party.find((x) => x.id === dep.heroId);
@@ -1156,20 +1193,20 @@ function bankWithdrawInner(get: Get, set: Set, depotId: IdDeDepot, crashCheckOnl
   if (outcome === 'perdu') {
     set({ bank: rest });
     const threshold = seuilDePerteBancaire(dep.kind, dep.rate);
-    return [msg('if.bankLost', {
+    return [ligneDeTexte(msg('if.bankLost', {
       name: nomOuAbsence(h, 'heros', dep.heroId), roll, threshold,
       what: msg(dep.kind === 'investir' ? 'if.bankFailBank' : 'if.bankFailStash'),
       money: formatMoney(fromBrass(dep.brass)),
-    })];
+    }))];
   }
-  if (crashCheckOnly) return [msg('if.bankCrashOk', { roll, rate: dep.rate })];
+  if (crashCheckOnly) return [ligneDeTexte(msg('if.bankCrashOk', { roll, rate: dep.rate }))];
   const payout = bankPayout(dep.kind, dep.brass, dep.rate);
   set({ bank: rest });
   creditBourse(get, set, dep.heroId, fromBrass(payout)); // retrait PERSONNEL : recrédité au déposant
-  return [msg('if.bankWithdraw', {
+  return [ligneDeTexte(msg('if.bankWithdraw', {
     name: nomOuAbsence(h, 'heros', dep.heroId), money: formatMoney(fromBrass(payout)), roll,
     extra: dep.kind === 'investir' ? msg('if.bankInterest', { rate: dep.rate }) : '',
-  })];
+  }))];
 }
 
 /** Clôture : applique le devis (`devisDeCloture`) que le récap affiche, puis le temps passe (repos
@@ -1178,16 +1215,16 @@ function bankWithdrawInner(get: Get, set: Set, depotId: IdDeDepot, crashCheckOnl
 function cloreLInterlude(get: Get, set: Set): void {
   const devis = devisDeCloture(get());
   if (!devis) return;
-  const lines: string[] = [];
+  const lines: EntreeDuJournal[] = [];
   for (const { heroId, niveau } of devis.retrogradations) {
     const h = get().party.find((x) => x.id === heroId)!;
     h.careerLevel = niveau;
-    lines.push(msg('if.careerDemotion', { name: nomDe(h), level: niveau }));
+    lines.push(ligneDeTexte(msg('if.careerDemotion', { name: nomDe(h), level: niveau })));
   }
-  if (devis.gaspille > 0) lines.push(msg('if.moneyWasted', { money: formatMoney(fromBrass(devis.gaspille)) }));
+  if (devis.gaspille > 0) lines.push(ligneDeTexte(msg('if.moneyWasted', { money: formatMoney(fromBrass(devis.gaspille)) })));
   for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass));
   for (const r of devis.revenus) creditBourse(get, set, r.heroId, fromBrass(r.brass));
-  if (devis.revenu > 0) lines.push(msg('if.revenueAvailable', { money: formatMoney(fromBrass(devis.revenu)) }));
+  if (devis.revenu > 0) lines.push(ligneDeTexte(msg('if.revenueAvailable', { money: formatMoney(fromBrass(devis.revenu)) })));
   // Faveurs (LDB 23 l.149, #509) : la « consécutivité » se mesure à l'interlude — granularité posée
   // par `Favor.progress` (`favorFlow.ts`), reset AVANT de refermer l'interlude, pendant qu'il est
   // encore lisible.
@@ -1200,7 +1237,7 @@ function cloreLInterlude(get: Get, set: Set): void {
   // Issues DIFFÉRÉES à la clôture (ACE 12 l.15) : posées APRÈS le repos de clôture — un État posé avant
   // serait dissipé par la récupération. Le héros se relit par son id : les bourses ont été réécrites.
   if (devis.lots.length) {
-    const after: string[] = [];
+    const after: EntreeDuJournal[] = [];
     for (const { heroId, lots } of devis.lots) {
       const h = get().party.find((x) => x.id === heroId);
       if (!h) continue;
@@ -1243,6 +1280,8 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     craftStart(get, set, heroId, garanti(c.ouvrage, heroId, 'ouvrage composé'), c.atouts, c.defauts);
   } else if (def.resolver === 'entrainement') {
     entrainementStart(get, set, heroId, garanti(c.entrainement, heroId, 'Entraînement composé'));
+  } else if (def.resolver === 'learnTalent' && !modeleDe(garanti(get().party.find((h) => h.id === heroId), heroId, 'héros de l’interlude')).apprentissage.test) {
+    apprentissageSansTest(get, set, heroId, garanti(c.cibles.talentId, heroId, 'Talent composé'));
   } else {
     openCatalogActivity(get, set, heroId, def, c.cibles);
   }
@@ -1299,11 +1338,11 @@ export const TABLES = {
     evenementDInterlude: (get, set, step, hero) => {
       const rolled = step.table?.result;
       if (!rolled || !hero) return;
-      return { consequences: freeCons(finishInterludeEvent(get, set, hero, rolled.roll)) };
+      return { applique: { lignes: finishInterludeEvent(get, set, hero, rolled.roll).map((x) => ligneDeTexte(x)), faits: [] } };
     },
     bourseDInterlude: (get, set) => {
       const applique = finishInterludeDraw(get, set);
-      return { consequences: consequencesDe(applique.lignes.length ? applique : { ...applique, lignes: [msg('if.noPurseEvent')] }) };
+      return { applique: applique.lignes.length ? applique : { ...applique, lignes: [ligneDeTexte(msg('if.noPurseEvent'))] } };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
@@ -1311,7 +1350,7 @@ export const TABLES = {
     bourseDInterlude: (s) => {
       const d = denouementDuTirage(s);
       const lignes = [...lignesDesPertes(s, d), ...(d.faillite ? [msg('if.bankCrashDue')] : [])];
-      return { lignes: lignes.length ? lignes : [msg('if.noPurseEvent')], faits: faitsDesPertes(s, d) };
+      return { lignes: (lignes.length ? lignes : [msg('if.noPurseEvent')]).map((x) => ligneDeTexte(x)), faits: faitsDesPertes(s, d) };
     },
   } satisfies PartDeTable<'annonces', readonly ['bourseDInterlude']>,
   tablesTirables: {

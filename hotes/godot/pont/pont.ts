@@ -14,7 +14,7 @@
  * @contrat En-tête
  * v8 (#2928, #2948, #3086, #3253, #3508).
  *
- * Godot est un hôte du noyau, au même titre que l'hôte texte (`src/hoteTexte/`) : il envoie des gestes et lit une vue
+ * Godot est un hôte du noyau, au même titre que l'hôte texte (`hotes/texte/`) : il envoie des gestes et lit une vue
  * faite des lecteurs du noyau. Le pont (`pont.ts`) ne porte aucune règle ; il passe par le module commun des hôtes
  * (`src/hote/`). Ticket : #2928. Les tests `*.hors-store.test.ts` de ce dossier vérifient ce contrat.
  */
@@ -29,6 +29,9 @@ import {
   snapshotSave,
   partieEnCours,
   refusDeLancer,
+  campagneDuJeu,
+  lancementDuProjet,
+  paquetDuJeu,
   brouillonDeLaPartie,
   cataloguesDeComposition,
   enTeteDuPorteur,
@@ -40,9 +43,11 @@ import {
   supprimerEntree,
   transactionDemandee,
   type SessionDuCompendium,
+  type Catalogue,
   herosDuRosterOfferts,
   ouvrirLEdition,
   projetDuDepot,
+  sessionSousLeCatalogue,
   essaiDeLaScene,
   texteAEnregistrer,
   pagesDeCreation,
@@ -137,8 +142,10 @@ import {
   visionDuMonde,
   type VisionDuMonde,
   projetEdite,
-  ENTREES_DE_DOSSIER,
+  entreesDesFiches,
   refusDuRenommage,
+  paquetDisqueDuJeu,
+  ligneDeTexte,
 } from '../../../src/noyau/index';
 import {
   ErreurDeGeste,
@@ -192,7 +199,7 @@ import {
 } from '../../../src/hote/editeur';
 import { boutonDuCompendium, estLIssueDUneTransaction, gesteDuCompendium, refusDuCompendiumDit, zonesDuCompendium } from '../../../src/hote/compendium';
 import { hash32 } from '../../../src/lib/hash';
-import { allBuiltinCampaigns, campagneDuJeu, lancementDeLaCampagne, paquetDuJeu } from '../../../src/scenes/campaign';
+import { catalogueDeLaPartie, type ContenuDUnJeu } from '../../../src/hote/contenu';
 import { zonesDesScenarios } from '../../../src/hote/scenarios';
 import {
   AUTO_SLOT,
@@ -602,8 +609,10 @@ export interface Suite {
    */
   programmes: Programme[];
   /**
-   * les lignes que la partie a écrites, `{ de: 'journal', texte, heure }` ou `{ de: 'combat', evenement, heure }`
-   * (`LigneDuJournal`, `src/noyau/partie.ts`, `heure` le temps de jeu où elle s'écrit).
+   * les lignes que la partie a écrites, `{ de: 'journal', entree, heure }` ou `{ de: 'combat', evenement, heure }`
+   * (`LigneDuJournal`, `src/noyau/partie.ts`, `heure` le temps de jeu où elle s'écrit). Une entrée (`EntreeDuJournal`,
+   * `src/engine/journal.ts`, l'`entree` d'un `evenement` comprise) est une donnée, que le pont rédige pour la zone
+   * (`redigerLEntree`, `src/hote/journal.ts`).
    */
   journal: LigneDuJournal[];
   /**
@@ -794,7 +803,8 @@ const demandeUnHeros = (e: ResultatDeLAppel['evenements'][number]): boolean => e
  *  il est rendu. */
 const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => ResultatDeLAppel): Partie => ({
   etat: partie.etat,
-  reprojeterLArmement: partie.reprojeterLArmement,
+  reprojeterLEquipement: partie.reprojeterLEquipement,
+  recomposer: partie.recomposer,
   reprendreLaCadence: () => verser(partie.reprendreLaCadence()),
   envoyer: (intention) => verser(partie.envoyer(intention)),
   lancer: (lancement) => verser(partie.lancer(lancement)),
@@ -843,8 +853,8 @@ function entreeDe(methode: string, json: string | null | undefined, cles: readon
 }
 
 /** Le projet de la campagne `id` que porte `texte`, le texte que le dépôt sert (`servir.mjs`, `depot/<id>`) : du JSON,
- *  que la porte prouve (`projetDuDepot`), de cet `id`. */
-function projetServi(id: string, texte: unknown): ProjectDoc {
+ *  que la porte prouve sous le catalogue `cat` (`projetDuDepot`, celui du processus sans lui), de cet `id`. */
+function projetServi(id: string, texte: unknown, cat: Catalogue | undefined): ProjectDoc {
   valider(typeof texte === 'string', 'editer : projet, le texte du projet que sert le dépôt');
   let lu: unknown;
   try {
@@ -852,7 +862,7 @@ function projetServi(id: string, texte: unknown): ProjectDoc {
   } catch {
     throw new ErreurDeGeste('validation', 'editer : projet, JSON illisible');
   }
-  const passe = projetDuDepot(lu);
+  const passe = projetDuDepot(lu, cat);
   if (!passe.ok) throw new ErreurDeGeste('validation', `editer : ${passe.refus}`);
   valider(passe.valeur.id === id, `editer : projet, le projet ${passe.valeur.id} au lieu de ${id}`);
   return passe.valeur;
@@ -867,9 +877,6 @@ function calquesGardes(texte: string): unknown {
     return null;
   }
 }
-
-/** Les identifiants des entrées des fiches de dossier commitées, que le pont sert à la session d'édition qu'il ouvre. */
-const ENTREES_SERVIES = ENTREES_DE_DOSSIER.map((e) => e.id);
 
 /** L'index des chapitres du `Source/` que porte `texte`, le texte que sert le poste (`servir.mjs`, `source/manifest.json`) :
  *  du JSON, par livre son sigle et ses chapitres, chacun sa graphie et son titre. */
@@ -887,14 +894,21 @@ function manifesteServi(texte: unknown): NonNullable<SessionDEdition['source']['
   return lu as NonNullable<SessionDEdition['source']['manifeste']>;
 }
 
-/** Le pont des planches et recettes figées, avec la géométrie de chaque décor disponible localement. */
-export function creerPontFige() {
-  return creerPont(null, null, false);
+/** Le pont des planches et recettes figées sur le contenu `contenu` du jeu, avec la géométrie de chaque décor
+ *  disponible localement. */
+export function creerPontFige(contenu: ContenuDUnJeu) {
+  return creerPont(null, null, contenu, false);
 }
 
-/** Le pont sur le stockage `stockage` de son hôte (`null` : aucun, rien ne se sauvegarde) et sur son réseau `reseau`
- *  (`null` : aucun, aucun salon) : ses méthodes, chacune appelée par `appeler`. */
-export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null, secoursDesDecors = true) {
+/** Le pont sur le stockage `stockage` de son hôte (`null` : aucun, rien ne se sauvegarde), sur son réseau `reseau`
+ *  (`null` : aucun, aucun salon) et sur le contenu `contenu` que le jeu lui remet, ses campagnes et ses scénarios de
+ *  test joués avec le catalogue commun (`catalogueDeLaPartie`, qui lève sur un id remis déjà au catalogue) : ses
+ *  méthodes, chacune appelée par `appeler`. */
+export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null, contenu: ContenuDUnJeu, secoursDesDecors = true) {
+  const catalogue = catalogueDeLaPartie(contenu.scenarios);
+  const { campagnes } = contenu;
+  /** Les entrées des fiches de dossier que le jeu remet, servies à la session d'édition que le pont ouvre. */
+  const entreesServies = entreesDesFiches(contenu.dossiers);
   /** Les réglages du joueur reposés : ses préférences et ses règles maison persistées, que le scénario de test d'un
    *  `demarrer` ou la sauvegarde d'un `charger` remplacent en mémoire. */
   const reposerLesReglages = (): void => {
@@ -1096,7 +1110,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       projection,
       corps: corpsDe(projection, etat, selection),
       disposition: fenetre?.disposition ?? null,
-      zones: zonesDeLEcran(etat, projection, fenetre, o.panneau, o.roster),
+      zones: zonesDeLEcran(etat, projection, fenetre, o.panneau, o.roster, campagnes),
       cases: casesAtteignables(etat),
       plateau: plateau && cleDesDecors ? { ...plateau, cleDuMonde: `${plateau.cleDuMonde}/${cleDesDecors}` } : plateau,
       lumiere: etat.scene ? lumiereDeLaScene({ ...etat, scene: etat.scene }, regard) : null,
@@ -1150,7 +1164,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    */
   /** Ouvre la création sur un brouillon neuf, à sa première page, à la place du panneau ouvert. */
   const ouvrirLaCreation = (o: Tenue): void => {
-    o.panneau = { creation: { brouillon: brouillonDeLaPartie(o.graine, o.brouillons++), page: pagesDeCreation()[0] } };
+    const brouillon = brouillonDeLaPartie(o.graine, o.brouillons++);
+    o.panneau = { creation: { brouillon, page: pagesDeCreation(brouillon)[0] } };
   };
 
   /** La partie `o` écrite à l'emplacement `slot` du stockage, datée de l'heure réelle, ses règles maison en vigueur
@@ -1281,9 +1296,10 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       return { zones: zonesDeLAccueil(stockage) };
     },
     /**
-     * `{ scenario, graine? }` : l'id d'un scénario de test du catalogue (`testScenarios`), la graine des dés (entier, 1
-     * par défaut) ; ou `{ essai: true, graine? }` : la dernière scène que l'éditeur a mise à l'essai (section
-     * « Éditeur »), refusé sans elle
+     * `{ scenario, graine? }` : l'id d'un scénario de test du catalogue de la partie (le catalogue commun et les
+     * scénarios que le jeu remet à `creerPont`), la graine des dés (entier, 1 par défaut) ; ou
+     * `{ essai: true, graine? }` : la dernière scène que l'éditeur a mise à l'essai (section « Éditeur »), refusé sans
+     * elle
      *
      * @returns une `Suite` : le lancement du scénario, ou de l'essai
      */
@@ -1297,8 +1313,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         return suite((ouverte = tenir(o, entrees.graine)));
       }
       valider(typeof e.scenario === 'string', 'demarrer : scenario, l’id d’un scénario de test');
-      const entete = nouvelEntete(e.scenario as string, { graine: e.graine as number | undefined });
-      const o = ouvrirLaPartie(entete, persisterLeHeros, premierJeton);
+      const entete = nouvelEntete(catalogue, e.scenario as string, { graine: e.graine as number | undefined });
+      const o = ouvrirLaPartie(catalogue, entete, persisterLeHeros, premierJeton);
       return suite((ouverte = tenir(o, entete.graine)));
     },
     /**
@@ -1317,10 +1333,11 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       return suite((ouverte = tenir(ouvrirAuGroupe(entrees, persisterLeHeros, premierJeton), entrees.graine)));
     },
     /**
-     * `{ lancer }` : l'id d'une campagne du jeu, le `jeu` d'un bouton de la zone `groupe.campagnes`
+     * `{ lancer }` : l'id d'une campagne que le jeu remet à `creerPont`, le `jeu` d'un bouton de la zone
+     * `groupe.campagnes`
      *
-     * @returns une `Suite` : le lancement de la campagne par le groupe composé (`lancementDeLaCampagne`,
-     * `src/scenes/campaign.ts`), sur la séquence unique du lancement, à sa scène d'entrée. Refusé (`validation`) sans
+     * @returns une `Suite` : le lancement de la campagne (`campagneDuJeu`) par le groupe composé (`lancementDuProjet`),
+     * sur la séquence unique du lancement, à sa scène d'entrée, sous l'identité de son document. Refusé (`validation`) sans
      * partie ouverte, sur un id qui n'est celui d'aucune campagne du jeu, ou quand la partie est déjà en cours
      * (`partieEnCours`, surface du noyau) ; refusé (`regle`) avec la raison du noyau quand le groupe ne se lance pas
      * (`refusDeLancer`).
@@ -1328,13 +1345,14 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     lancer(json) {
       const o = demarree();
       const e = entreeDe('lancer', json, ['lancer']);
-      const campagne = allBuiltinCampaigns.find((c) => c.id === e.lancer);
-      valider(campagne, `lancer : lancer, l’id d’une campagne du jeu (${allBuiltinCampaigns.map((c) => c.id).join(', ')})`);
+      const campagne = campagnes.find((c) => c.id === e.lancer);
+      valider(campagne, `lancer : lancer, l’id d’une campagne du jeu (${campagnes.map((c) => c.id).join(', ')})`);
       const etat = o.partie.etat();
       valider(!partieEnCours(etat), 'lancer : la partie est déjà en cours ; quitter, puis ouvrir, pour en lancer une autre');
       const refus = refusDeLancer(etat);
       if (refus) throw new ErreurDeGeste('regle', refus);
-      o.partie.lancer(lancementDeLaCampagne(campagneDuJeu(campagne!), etat.party));
+      const lancee = campagneDuJeu(campagne!);
+      o.partie.lancer(lancementDuProjet(lancee, etat.party, lancee.startSceneId, lancee.projet));
       o.pas++;
       return suite(o);
     },
@@ -1412,7 +1430,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       reposerLesReglages();
       const entrees = entreesDuJeu(graineDUnePartieDuJeu(e), regles);
       const o = (ouverte = tenir(ouvrirAuGroupe(entrees, persisterLeHeros, premierJeton, etat), entrees.graine));
-      if (retraits) o.file.push({ issue: 'appliquee', evenements: [], journal: [{ de: 'journal', texte: t('saveload.elague', { liste: nommerLesRetraits(retraits) }), heure: etat.gameTime }] });
+      if (retraits) o.file.push({ issue: 'appliquee', evenements: [], journal: [{ de: 'journal', entree: ligneDeTexte(t('saveload.elague', { liste: nommerLesRetraits(retraits) })), heure: etat.gameTime }] });
       return suite(o);
     },
     /**
@@ -1425,7 +1443,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      */
     scenarios(json) {
       entreeDe('scenarios', json, []);
-      return { zones: zonesDesScenarios() };
+      return { zones: zonesDesScenarios(catalogue) };
     },
     /**
      * aucune
@@ -1944,7 +1962,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
             ouverte = j;
             return;
           }
-          j.partie.etat().ecrireAuJournal(issue);
+          j.partie.etat().ecrireAuJournal(ligneDeTexte(issue));
           clore(j, true);
         });
         return { zones: zones() };
@@ -2059,9 +2077,19 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       return rendu;
     },
     /**
-     * `{ ouvrir, projet?, calques?, manifeste? }` : l'id d'une campagne du jeu (`allBuiltinCampaigns`,
-     * `src/scenes/campaign.ts`), le texte de son projet que sert le dépôt, celui des calques que l'hôte garde, et celui de
-     * l'index des chapitres du `Source/` que sert le poste ; ou `{ edition }` : un geste d'édition (`GesteDEdition`,
+     * aucune
+     *
+     * @returns `{ campagnes }` : l'id de chaque campagne que le jeu remet à `creerPont`, dans son ordre ; l'éditeur
+     * ouvre la première sans paramètre `campagne` ni projet manuscrit servi (section « Éditeur »)
+     */
+    campagnes(json) {
+      entreeDe('campagnes', json, []);
+      return { campagnes: campagnes.map((c) => c.id) };
+    },
+    /**
+     * `{ ouvrir, projet?, calques?, manifeste? }` : l'id d'une campagne que le jeu remet à `creerPont`, le texte de
+     * son projet que sert le dépôt, celui des calques que l'hôte garde, et celui de l'index des chapitres du
+     * `Source/` que sert le poste ; ou `{ edition }` : un geste d'édition (`GesteDEdition`,
      * `src/noyau/edition/session.ts`), un geste du pointeur sur le plan du document ouvert (la case et le point de la
      * scène ; sur la carte du monde, le point du cadre du plan `editeur.carte` multiplié par ses `unites`, sa
      * case la partie entière), l'issue d'un enregistrement, d'un chargement de planche ou
@@ -2095,18 +2123,21 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     editer(json) {
       const e = entreeDe('editer', json, (e) => ('ouvrir' in e ? ['ouvrir', 'projet', 'calques', 'manifeste'] : 'type' in e ? ['type', 'args'] : ['edition']));
       const avant = 'ouvrir' in e ? null : edition?.session ?? null;
+      /** Le catalogue du jeu ouvert ; sans lui, celui du processus, au défaut de la session (fossile 9). */
+      const catalogue = ouverte?.partie.etat().catalogue;
       let session: SessionDEdition;
       let depot: { id: string; texte: string } | null = null;
       if ('ouvrir' in e) {
-        const campagne = allBuiltinCampaigns.find((c) => c.id === e.ouvrir);
-        valider(campagne !== undefined, `editer : ouvrir, l’id d’une campagne du jeu (${allBuiltinCampaigns.map((c) => c.id).join(', ')})`);
+        const campagne = campagnes.find((c) => c.id === e.ouvrir);
+        valider(campagne !== undefined, `editer : ouvrir, l’id d’une campagne du jeu (${campagnes.map((c) => c.id).join(', ')})`);
         valider(e.calques === undefined || typeof e.calques === 'string', 'editer : calques, le texte des calques que l’hôte garde');
         const gardes = e.calques === undefined ? undefined : calquesGardes(e.calques as string);
         const manifeste = e.manifeste === undefined ? null : manifesteServi(e.manifeste);
-        session = e.projet === undefined ? ouvrirLEdition(paquetDuJeu(campagne!), false, gardes, manifeste, ENTREES_SERVIES) : ouvrirLEdition(projetServi(campagne!.id, e.projet), true, gardes, manifeste, ENTREES_SERVIES);
+        const servis = { gardes, manifeste, entreesDeFiche: entreesServies };
+        session = e.projet === undefined ? ouvrirLEdition(paquetDuJeu(campagne!), { ...servis, duDepot: false }, catalogue) : ouvrirLEdition(projetServi(campagne!.id, e.projet, catalogue), { ...servis, duDepot: true }, catalogue);
       } else {
         valider(edition !== null, 'editer : aucune carte ouverte, editer { ouvrir } d’abord');
-        const s = edition!.session;
+        const s = sessionSousLeCatalogue(edition!.session, catalogue);
         const nomme = 'type' in e ? gesteDuFormulaire(zonesDeLEditeur(s), e) : undefined;
         if ('type' in e) {
           valider(nomme, 'editer : un formulaire des zones editeur.*, { type: nommer | identifier | decrire | drapeau, args: [texte] } ou { type: valeur, args: [porteur, chemin, valeur?] }');
@@ -2170,7 +2201,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     },
     /**
      * `{ ouvrir: true, manifeste?, categorie?, id?, instance? }` : le texte de l'index des chapitres du `Source/` que sert
-     * le poste, et l'entrée où le Compendium s'ouvre, son instance (« 8 Tentacules +8 ») ; ou `{ compendium }` : le geste
+     * le poste, et l'entrée où le Compendium s'ouvre, son instance (« 8 Tentacules +8 »), sur les paquets des campagnes
+     * que le jeu remet à `creerPont` ; ou `{ compendium }` : le geste
      * du Compendium (`GesteDuCompendium`, `src/noyau/codex/session.ts`) que porte un bouton des zones `compendium.*`, un
      * qui l'offre sans refus d'abord, l'issue de l'écriture au dépôt (`{ geste: 'enregistrement', reussi, refus? }`,
      * refusée en `validation` hors d'une transaction demandée) ou celle du chapitre attendu ; ou `{ type: 'recherche' |
@@ -2192,7 +2224,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         const cible = e.categorie === undefined && e.id === undefined ? undefined : e;
         valider(cible === undefined || (typeof cible.categorie === 'string' && typeof cible.id === 'string' && (cible.instance === undefined || typeof cible.instance === 'string')), 'compendium : categorie et id, l’entrée où il s’ouvre, instance son libellé montré');
         const manifeste = e.manifeste === undefined ? null : manifesteServi(e.manifeste);
-        const paquets = allBuiltinCampaigns.map((c) => ({ fichier: c.fichier, projet: c.paquet }));
+        const paquets = campagnes.map((c) => ({ fichier: c.fichier, projet: paquetDisqueDuJeu(c) }));
         reprise = null;
         codex = ouvrirLeCompendium(manifeste, paquets, cible && { categorie: cible.categorie as string, id: cible.id as string, ...(cible.instance === undefined ? {} : { instance: cible.instance as string }) });
         valider(!cible || codex.refus === null, `compendium : ${codex.refus}`);
@@ -2366,7 +2398,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    * recharger la page. La file des résultats (section « Suite ») est celle de la partie : elle s'ouvre et se ferme
    * avec elle. Un `demarrer`, un `ouvrir` ou un `charger` refusé n'ouvre rien. Les sauvegardes vivent dans le
    * stockage que l'hôte donne au pont (`creerPont`) : celui de la page (`localStorage`), un fichier pour le pont du
-   * processus.
+   * processus. Les campagnes et les scénarios de test d'un jeu sont ceux que son point d'entrée remet au pont
+   * (`creerPont`, `ContenuDUnJeu`), les scénarios joués avec le catalogue commun.
    */
   return { appeler, appelerEnOctets, octets };
 }

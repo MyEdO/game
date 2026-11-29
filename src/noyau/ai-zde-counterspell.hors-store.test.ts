@@ -13,6 +13,7 @@
  * RESTE en pose (attend le clic réel) — `jetValider('incantation')` n'auto-pose QUE pour un lanceur `aiDriven`.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spawnEnemy } from './monde/spawn';
@@ -46,7 +47,7 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
 
   /** Un sort de ZdE FIGÉ dans pendingCast (zone NON posée + autoCenter) — état EXACT que `case 'castArea'`
    *  produit juste avant la fenêtre de Contre-sort (jet réussi, centre auto-choisi mémorisé). */
-  const okCast = () => ({ cast: true, roll: 11, target: 80, sl: 4, isCritical: false, isFumble: false, log: 'lancé' });
+  const okCast = () => ({ cast: true, roll: 11, target: 80, sl: 4, isCritical: false, isFumble: false, log: ligneDeTexte('lancé') });
 
   function setupZoneAwaitingCounter() {
     const e = spawnEnemy({ ref: 'humain' }, 'caster', { x: 5, y: 5 });
@@ -100,7 +101,7 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
     const refus = vi.fn();
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'jetAnnuler', ['contreSort'], refus)).toBe('appliquee');
     expect(banc.getState().pendingCounterspell).toBeNull();
-    expect(banc.getState().journal).toContainEqual(expect.stringMatching(/^Explosion : zone hors de portée/));
+    expect(banc.getState().journal.map((e) => e.texte)).toContainEqual(expect.stringMatching(/^Explosion : zone hors de portée/));
     expect(refus).not.toHaveBeenCalled();
   });
 
@@ -110,7 +111,7 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
     // normalement ; ici on isole la ROUTE post-Contre-sort = le chemin PARTAGÉ jetValider('incantation')).
     banc.setState({
       pendingCounterspell: {
-        participants: [{ id: h1.id, interactive: true, declared: 'solo', result: { dispelled: true, counter: { sl: 5 }, log: 'Dissipé !' } }],
+        participants: [{ id: h1.id, interactive: true, declared: 'solo', result: { dispelled: true, counter: { sl: 5 }, log: ligneDeTexte('Dissipé !') } }],
       } as never,
     });
     const hpBefore = banc.getState().battle!.combatants.find((c) => c.id === h2.id)!.wounds.current;

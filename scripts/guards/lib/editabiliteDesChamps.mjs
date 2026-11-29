@@ -99,7 +99,7 @@ import { ElementFlags, SymbolFlags, TypeFlags } from 'typescript/unstable/sync';
 // par les preuves virtuelles de `src/scene-field-editability-guard.test.ts`.
 import path from 'node:path';
 import * as ts from 'typescript/unstable/ast';
-import { repoProgram, libererSessions } from './tsProgram.mjs';
+import { repoProgram, libererSessions, membresDe } from './tsProgram.mjs';
 import { estFichierVitest, estKitDeTest } from './fichierVitest.mjs';
 import { dossierDe, porteeDeGarde } from './couches.mjs';
 import { auChemin, estObjet } from '../../../src/lib/objet.mjs';
@@ -111,12 +111,12 @@ export { cheminsCreditesJoues };
 const sous = (dossier) => (rel) => norm(rel).startsWith(`${dossier}/`);
 
 /** Les zones des hôtes du noyau, dérivées de `COUCHES` (`porteeDeGarde`, qui lève si l'une quitte la table ou cesse de
- *  survivre à la bascule) : `hote`, le modèle de vue commun ; `hotes`, le pont Godot. */
-const [DOSSIER_HOTE, DOSSIER_HOTES] = porteeDeGarde(['hote', 'hotes']);
+ *  survivre à la bascule) : `hote`, le modèle de vue commun ; `godot`, l'affichage du pont Godot. */
+const [DOSSIER_HOTE, DOSSIER_GODOT] = porteeDeGarde(['hote', 'godot']);
 
 /** Le point d'entrée de l'éditeur Godot : la méthode `editer` du pont (`hotes/godot/pont/CONTRAT.md`, #3508). Il est la
  *  seule racine de la fermeture d'appels : le pont sert aussi la partie, que l'auteur n'édite pas. */
-const PONT = `${DOSSIER_HOTES}/godot/pont`;
+const PONT = `${DOSSIER_GODOT}/pont`;
 const ENTREE_GODOT = { fichier: `${PONT}/pont.ts`, methode: 'editer' };
 
 /** Le chemin d'écriture de l'AUTEUR : le pont Godot et le modèle de vue commun des hôtes (`src/hote/`), les modules
@@ -441,12 +441,6 @@ export function perimetreDeLaRacine(program, root, racine) {
   }
   return out;
 }
-
-/** Les membres d'une union ou d'une intersection : chaque `getTypes()` est un aller-retour vers `tsc --api`, que le
- *  client ne met pas en cache (`typescript/dist/api/sync/api.js`, `fetchTypes` sans poignées) ; un type est un objet
- *  stable de sa session, ses membres se lisent donc une fois. */
-const membres = new WeakMap();
-const membresDe = (type) => membres.get(type) ?? membres.set(type, type.getTypes()).get(type);
 
 function flatten(type, acc = []) {
   if (!type) return acc;

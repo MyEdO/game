@@ -1,22 +1,22 @@
 /** Tests de scène hors combat : Test simple, Test étendu (LDB 12), enfoncer une porte (EDO Appendice 2). */
-import { reprendreLaSuite, runFlow, cloturer, comptePasDifferes, drainPendingLog, OPS_DIFFEREES } from './combatEffects';
+import { ligneDeTexte } from '../engine/journal';
+import { runFlow, cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE } from './combatEffects';
 import { fireOwnTestFailed } from './triggeredEffects';
 import { battleRng } from './battleRng';
 import { touchActors } from './combatOrParty';
 import { journaliser } from './combatLog';
 import type { BuiltCascadeStep } from './stepBrand';
-import { pousseSi, hostStep, idDansLaSequence, openSequence, resultLine } from './rollSeam';
-import { evaluateTest, extendedTestStep } from '../engine/tests';
+import { pousseSi, hostStep, idDansLaSequence, openSequence } from './rollSeam';
+import { extendedTestStep } from '../engine/tests';
 import { t } from '../i18n';
 import { dissipateSpell } from '../engine/dispel';
 import { curseurPose, sortirDeLHote } from './cascade';
 import { tablesPosees, type FragmentDeTables } from './tablesPosees';
-import { FLOWS, meetsRequiredSL, type CloturesDuJet } from './rollFlowSpecs';
+import { FLOWS, type CloturesDuJet } from './rollFlowSpecs';
 import { armeDEnfoncement, bilanDuRound } from './enfoncerUnePorte';
 import { refuserGeste } from './refusVisible';
-import { craftTestDRAdjust, hasQuality, isUnbreakable } from '../engine/qualities/dispatch';
+import { hasQuality, isUnbreakable } from '../engine/qualities/dispatch';
 import { bus, EVT } from './bus';
-import { referenceDuSujet } from './jetsEnVue';
 import { actorIn, inBattleId } from './monde/combatants';
 import { placeCombatant } from './monde/spawn';
 import { flowFromEffects } from './monde/flow';
@@ -25,14 +25,14 @@ import { chuteSurEchecDEscalade } from './monde/climbMove';
 import { campGain } from './combat/advantagePool';
 import { markActed } from './combatFlow';
 import { reprendreTestSubi } from './combat/triggeredTest';
-import { poursuivreLAccostage } from './seaVoyageFlow';
-import { EMPTY_FLOW } from '../engine/flowCore';
+import { avecLeTesteur, EMPTY_FLOW } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
 import type { Cloture, PendingExtendedTest } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { CorpsDesReglages } from './reglagesDuJet';
+import { recapDe } from './recapLine';
 
 /** Issue du Round COURANT d'un Test étendu de scène, `null` avant son jet : lue par le geste
  *  (`jetValider('testEtendu')`) et par la fenêtre. LDB 12 l.170-185 */
@@ -48,13 +48,12 @@ export function creerActionsDesTestsDeScene(get: Get, set: Set) {
       // Par la PORTE (#1262 V2 L4). Le mint vérifie que `pendingExtendedTest` est posé — il vient de
       // l'être, ligne au-dessus. L'enjeu vit sur l'ÉTAPE, que `CascadeModal` lit (`cur.stake`, #1117).
       const steps: BuiltCascadeStep[] = [];
-      pousseSi(steps, hostStep(get, { id: idDansLaSequence(get, 'ext-jet', 'test'), kind: 'jetEtendu', jet: 'testEtendu', actorId: donnee.actorId, ...(stake ? { stake } : {}) }));
+      pousseSi(steps, hostStep(get, { id: idDansLaSequence(get, 'ext-jet', 'test'), kind: 'jetEtendu', jet: 'testEtendu', actorId: donnee.actorId, meta: { differeLaSuite: true }, ...(stake ? { stake } : {}) }));
       if (steps.length) openSequence(get, set, { title: donnee.label, icon: 'interface/cle', purpose: 'test', steps });
     },
     // Enfoncer une porte à plusieurs (EDO Appendice 2) : flux multi PARALLÈLE (objet BE/B).
     enfoncerLaPorte: (opts) => {
       set({ pendingForceDoor: { label: opts.label, doorBE: opts.doorBE, doorB: opts.doorB, doorBmax: opts.doorB, flag: opts.flag,
-        ...(opts.suite ? { suite: opts.suite } : {}),
         participants: opts.heroIds.map((id) => ({ id, interactive: true, result: null })) } });
       // « Une situation = une modale » : l'enfoncement est hôté dans la cascade (rendu par CascadeModal
       // via l'étape `jet:'enfoncerLaPorte'`). `pendingForceDoor` reste le porteur des données/participants ;
@@ -63,7 +62,7 @@ export function creerActionsDesTestsDeScene(get: Get, set: Set) {
       // #1262 V2 L4 : par la PORTE (`hostStep`, forme de GROUPE) — l'étape n'est plus un littéral, et le
       // mint vérifie que `pendingForceDoor` est posé (il vient de l'être).
       const steps: BuiltCascadeStep[] = [];
-      pousseSi(steps, hostStep(get, { id: 'forceDoor', kind: 'enfoncerLaPorte', jet: 'enfoncerLaPorte', groupOwner: true }));
+      pousseSi(steps, hostStep(get, { id: 'forceDoor', kind: 'enfoncerLaPorte', jet: 'enfoncerLaPorte', groupOwner: true, meta: { differeLaSuite: true } }));
       if (steps.length) openSequence(get, set, { title: t('store.forceDoorTitle'), icon: 'action/enfoncer', purpose: 'combat', steps });
     },
   } satisfies FabriqueDuNoyau;
@@ -120,9 +119,7 @@ export const TABLES = {
      *  abdominales → Sonné/À Terre par paliers de DR, MSRC 16 l.152), donc il attend le dé comme le reste. */
     testRateDeLActeur: (get, set, c) => {
       const fired = fireOwnTestFailed(get, c.actorId, { sl: c.sl, rng: battleRng(), set });
-      const extra = drainPendingLog(get, set);
-      if (get().battle) journaliser(get, set, fired, 'etat', { actorId: c.actorId, extra });
-      else journaliser(get, set, [...fired, ...extra.map((e) => e.text)], 'etat');
+      journaliser(get, set, fired, 'etat', { actorId: c.actorId, extra: drainPendingLog(get, set) });
       set(touchActors(get()));
     },
   },
@@ -142,23 +139,21 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
       const exhausted = !done && p.tentativesMax != null && p.rounds.length >= p.tentativesMax;
       if (done || exhausted) {
         sortirDeLHote(get, set, { pendingExtendedTest: null }, () => { // ferme la cascade-hôte aussi
-          get().ecrireAuJournal(t('store.extendedDone', { label: p.label, issue: t(done ? 'store.extendedOk' : 'store.extendedKo'), total, target: p.drCible }));
+          get().ecrireAuJournal(ligneDeTexte(t('store.extendedDone', { label: p.label, issue: t(done ? 'store.extendedOk' : 'store.extendedKo'), total, target: p.drCible })));
           if (done && p.dispel) {
             // DISSIPATION réussie (LDB 46 l.160) : retire tous les effets du Sort de tous ses porteurs.
             const b = get().battle;
             const n = b ? dissipateSpell(b.combatants, p.dispel.spellId, p.dispel.casterId) : 0;
             set(touchActors(get()));
-            get().ecrireAuJournal(t('cs.dispelDone', { spell: p.dispel.label, extra: n > 1 ? t('cs.fragDispelFreed', { n }) : '' }));
+            get().ecrireAuJournal(ligneDeTexte(t('cs.dispelDone', { spell: p.dispel.label, extra: n > 1 ? t('cs.fragDispelFreed', { n }) : '' })));
           }
           if (done && p.flag) set({ flags: { ...get().flags, [p.flag]: true } }); // gate la suite (porte/serrure d'éditeur)
           // Issue de DOMAINE en donnée (kind-agnostique) : appliée qu'elle ait réussi ou buté sur `tentativesMax`.
           if (p.outcome) {
             const applier = tablesPosees().issuesDeTestEtendu[p.outcome.kind];
             const out = applier?.(get, set, p, total, done);
-            const line = out?.consequences ? resultLine(out.consequences) : '';
-            if (line) get().ecrireAuJournal(line);
+            for (const l of out?.applique ? recapDe(out.applique.lignes) : []) get().ecrireAuJournal(l.entree);
           }
-          reprendreLaSuite(get, set, p.suite);
         });
         return;
       }
@@ -171,14 +166,13 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
       const { degats: dmg, reste: doorB, cede } = bilanDuRound(p);
       if (cede) {
         sortirDeLHote(get, set, { pendingForceDoor: null }, () => { // la porte cède → ferme la situation (data + cascade hôte)
-          get().ecrireAuJournal(t('store.doorYields', { label: p.label, n: dmg, s: dmg > 1 ? 's' : '' }));
+          get().ecrireAuJournal(ligneDeTexte(t('store.doorYields', { label: p.label, n: dmg, s: dmg > 1 ? 's' : '' })));
           if (p.flag) set({ flags: { ...get().flags, [p.flag]: true } }); // ouverture en jeu (porte d'éditeur)
-          reprendreLaSuite(get, set, p.suite);
         });
       } else {
         // La porte tient : un nouveau Round s'ouvre (chacun re-frappe — jets remis à zéro).
         set({ pendingForceDoor: { ...p, doorB, participants: p.participants.map((x) => ({ ...x, result: null, rerolled: false, forcee: false })) } });
-        get().ecrireAuJournal(t('store.doorHolds', { label: p.label, n: dmg, s: dmg > 1 ? 's' : '', left: doorB, sB: doorB > 1 ? 's' : '' }));
+        get().ecrireAuJournal(ligneDeTexte(t('store.doorHolds', { label: p.label, n: dmg, s: dmg > 1 ? 's' : '', left: doorB, sB: doorB > 1 ? 's' : '' })));
       }
     },
     /** Acquitte un test de compétence : applique la branche réussite/échec. */
@@ -194,16 +188,11 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
       sortirDeLHote(get, set, { pendingTest: null }, (fermee) => {
         const actor = get().party.find((c) => c.id === pt.actorId);
         const tool = pt.itemUid ? actor?.items?.find((i) => i.uid === pt.itemUid) : undefined;
-        // Pratique/Peu Fiable : ±1 DR sur un Test RATÉ (LDB 60 l.22/58). Ne repêche qu'un échec qui a
-        // réussi le d100 mais manqué le seuil requireSL (jamais un Test raté, `evaluateTest` → on ne crée pas de réussite).
-        const drDelta = tool ? craftTestDRAdjust(tool, pt.success) : 0;
-        const effSuccess = drDelta !== 0 ? evaluateTest(lance, pt.target).success && meetsRequiredSL(pt.requireSL, pt.sl + drDelta) : pt.success;
-        bus.emit(EVT.TEST_RESOLVED, { actorId: pt.actorId, success: effSuccess, sl: pt.sl, roll: lance, target: pt.target, reference: referenceDuSujet(pt.sujet) });
         // Bâclé : un outil Bâclé qui Maladresse (échec + double) se brise (LDB 60, généralisé hors combat).
         if (tool && pt.isDouble && !pt.success && hasQuality(tool, 'bacle') && !isUnbreakable(tool)) {
           tool.destroyed = true;
           set({ party: [...get().party] }); // persiste la casse + re-render
-          get().ecrireAuJournal(t('store.toolBroken', { tool: tool.label, name: garanti(nomEnVue(get(), pt.actorId), pt.actorId, 'testeur') }));
+          get().ecrireAuJournal(ligneDeTexte(t('store.toolBroken', { tool: tool.label, name: garanti(nomEnVue(get(), pt.actorId), pt.actorId, 'testeur') })));
         }
         // Action de combat « cumuler l'Avantage » (LDB 09 l.305-308) : sur réussite, +1 Avantage plafonné au
         // `cap` de la Compétence (via `gainAdvantage`, qui respecte aussi le plafond général) ; l'Action est
@@ -212,19 +201,20 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         const battle = ca ? get().battle : null;
         if (ca && battle) {
           const c = inBattleId(battle, ca.combatantId);
-          if (c && effSuccess && (c.advantage ?? 0) < ca.cap) campGain(get, c, 1);
+          if (c && pt.success && (c.advantage ?? 0) < ca.cap) campGain(get, c, 1);
           set({ battle: { ...markActed(get, set), action: null } });
         }
-        // Branche choisie PUIS continuation (suite du `sequence` parent d'un nœud `test`), jouées par le
-        // marcheur qui parle LEUR vocabulaire — même aiguillage que `reprendreFlow`/`reprendreFlowDeCombat` :
-        // un Test SUBI (`pt.subi`) parle `target`/`caster` et repart chez le marcheur d'ACTEUR ; un Test de
-        // scène parle `party`/`hero` et reste chez `runFlow` (butin de Test → fenêtre d'attribution).
-        const avant = comptePasDifferes(get());
-        let branch = effSuccess ? pt.onSuccess : pt.onFailure;
+        // Branche choisie, jouée par le marcheur qui parle SON vocabulaire — même aiguillage que
+        // `reprendreFlow`/`reprendreFlowDeCombat` : un Test SUBI (`pt.subi`) parle `target`/`caster` et repart chez
+        // le marcheur d'ACTEUR ; un Test de scène parle `party`/`hero`/`testeur` et reste chez `runFlow` (butin de
+        // Test → fenêtre d'attribution), cuite sur son testeur (`avecLeTesteur`). La continuation du Flow parent est
+        // la suite confiée à l'étape-hôte : la sortie d'hôte la joue APRÈS les clôtures ci-dessous.
+        const avant = comptePorteursDeSuite(get());
+        let branch = pt.success ? pt.onSuccess : pt.onFailure;
         if (pt.escalade) {
           const etat = get();
           const grimpeur = actorIn(etat, pt.actorId);
-          if (effSuccess) {
+          if (pt.success) {
             if (!etat.battle) poserLeGroupe(get, set, pt.escalade.arrivee);
             else if (grimpeur) {
               placeCombatant(grimpeur, etat.scene, pt.escalade.arrivee);
@@ -237,24 +227,21 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
           }
         }
         const issue = pt.subi
-          ? reprendreTestSubi(get, set, pt, effSuccess)
-          : runFlow(get, set, { kind: 'sequence', etapes: [branch ?? EMPTY_FLOW, pt.after ?? EMPTY_FLOW] }, pt.label, pt.sl);
+          ? reprendreTestSubi(get, set, pt, pt.success)
+          : runFlow(get, set, avecLeTesteur(branch ?? EMPTY_FLOW, pt.actorId), pt.label, pt.sl);
         // CLÔTURES du Test (#1508) — elles suivent la branche, et attendent son dé s'il y en a un :
         //  · SEAM `onOwnTestFailed` (chemin modal JOUEUR — convergence des Tests de scène/compétence/combat,
         //    réf memory « JAMAIS rollTest inline chemin joueur ») : un Test RATÉ émet le trigger (Crampes
         //    abdominales → Sonné/À Terre/Inconscient par paliers de DR, MSRC 16 l.152). Réussite forcée
         //    (Résilience) exclue. RÉ-ENTRANCE : ce Test EST le sous-Test d'un `onOwnTestFailed` (FM de
-        //    palier 2) → il ne RÉ-ÉMET PAS.
-        //  · avancée de dialogue différée (un `choice.flow` avait suspendu ICI).
+        //    palier 2) → il ne RÉ-ÉMET PAS. Il suit l'échec même, avant ce qui suit le Test (MSRC 16 l.152).
         const clotures: Cloture[] = [];
-        if (!effSuccess && !pt.noOwnTestFailed) clotures.push({ verbe: 'testRateDeLActeur', actorId: pt.actorId, sl: pt.sl });
-        if (pt.dialogueNext) clotures.push({ verbe: 'dialogueSuivant', transition: pt.dialogueNext });
-        const suiteDeLHote = fermee?.participants[fermee.cursor]?.meta?.apresSuite ?? [];
-        clotures.push(...suiteDeLHote);
-        cloturer(get, set, comptePasDifferes(get()) > avant ? OPS_DIFFEREES : issue, clotures);
+        if (!pt.success && !pt.noOwnTestFailed) clotures.push({ verbe: 'testRateDeLActeur', actorId: pt.actorId, sl: pt.sl });
+        cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : issue, clotures);
         // Le Test d'un événement d'escale se clôt par la sortie d'hôte, sans `dispatchCascadeDone` : l'accostage que portait la
-        // séquence qu'elle a fermée suit la branche, avant la reprise de la pile. Une séquence qui continue l'accoste à son dénouement.
-        if (fermee?.portArrival) poursuivreLAccostage(get, set, fermee.portArrival);
+        // séquence qu'elle a fermée suit la branche et la suite confiée au Test, avant la reprise de la pile. Une séquence
+        // qui continue l'accoste à son dénouement.
+        return fermee?.portArrival ? [{ verbe: 'finaliserLAccostage', arrival: fermee.portArrival }] : [];
       });
     },
   } satisfies Partial<CloturesDuJet>;

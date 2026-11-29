@@ -23,6 +23,7 @@ import { CLASSE_DES_ACTIONS_DU_NOYAU } from './intentionsDeSiege';
 import { portesDuMobile } from './marcheDuGroupe';
 import { emptyScene } from './monde/scene';
 import { t } from '../i18n';
+import { ligneDeTexte } from '../engine/journal';
 import { bus, EVT } from './bus';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
 import { unpackHouseRules } from './persistance/save';
@@ -167,7 +168,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
         const avant = horsJournal(partie);
         const appel = partie.envoyer(sansArgument(verbe));
         expect(appel.issue, verbe).toBe('appliquee');
-        expect(appel.journal, `${verbe} : le refus n’est pas la seule ligne de l’appel`).toEqual([expect.objectContaining({ de: 'journal', texte: t('coop.hoteSeul') })]);
+        expect(appel.journal, `${verbe} : le refus n’est pas la seule ligne de l’appel`).toEqual([expect.objectContaining({ de: 'journal', entree: ligneDeTexte(t('coop.hoteSeul')) })]);
         expect(horsJournal(partie), `${verbe} s’est joué dans la copie de l’invité`).toBe(avant);
       }
       expect(envoi, 'un verbe `hôte` est parti à l’hôte').not.toHaveBeenCalled();
@@ -201,7 +202,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
       const avant = horsJournal(attable);
       const appel = attable.envoyer({ type: 'renvoyerLeHeros', args: [BRUNA.id], siege: 1 });
       expect(appel.issue).toBe('appliquee');
-      expect(appel.journal).toEqual([expect.objectContaining({ de: 'journal', texte: t('coop.siegeHoteSeul') })]);
+      expect(appel.journal).toEqual([expect.objectContaining({ de: 'journal', entree: ligneDeTexte(t('coop.siegeHoteSeul')) })]);
       expect(horsJournal(attable), 'l’intention du siège s’est jouée dans la copie de l’invité').toBe(avant);
       expect(envoi, 'l’intention du siège est partie à l’hôte').not.toHaveBeenCalled();
     } finally {
@@ -259,7 +260,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
 });
 
 describe('creerPartie — le journal de l’appel, capté à ses écrivains', () => {
-  const lignesDuJournal = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'journal' ? [l.texte] : []));
+  const lignesDuJournal = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'journal' ? [l.entree.texte] : []));
 
   it('une scène où l’on entre deux fois rend deux fois sa ligne d’entrée, une par appel', () => {
     const scene = { ...testScene(), startMessage: { texte: 'Vous entrez dans la salle.' } };
@@ -279,7 +280,7 @@ describe('creerPartie — le journal de l’appel, capté à ses écrivains', ()
     const [refus] = lignesDuJournal(vierge.envoyer(fouille));
     vierge.fermer();
     expect(refus, 'la fouille hors scène ne s’est pas refusée au journal').toBeTruthy();
-    const partie = creerPartie({ ...etatInitialDuJeu(), journal: Array.from({ length: 41 }, () => refus) }, ENTREES);
+    const partie = creerPartie({ ...etatInitialDuJeu(), journal: Array.from({ length: 41 }, () => ligneDeTexte(refus)) }, ENTREES);
     try {
       expect(lignesDuJournal(partie.envoyer(fouille))).toEqual([refus]);
       expect(lignesDuJournal(partie.envoyer(fouille))).toEqual([refus]);
@@ -332,9 +333,8 @@ describe('creerPartie — le `set` du propriétaire', () => {
     }
   });
 
-  it('un seul propriétaire : une seconde partie ouverte lève, une partie fermée ne reçoit plus rien', () => {
+  it('une partie fermée ne reçoit plus rien', () => {
     const partie = creerPartie(etatInitialDuJeu(), ENTREES);
-    expect(() => creerPartie(etatInitialDuJeu(), ENTREES)).toThrow(/déjà branché/);
     partie.fermer();
     expect(() => partie.envoyer({ type: 'terminerLeTour', args: [] })).toThrow(/partie fermée/);
   });
@@ -343,7 +343,7 @@ describe('creerPartie — le `set` du propriétaire', () => {
 
 /** L'instantané que l'hôte diffuse, copié comme le réseau le porte. */
 const instantane = (hote: Partie): Record<string, unknown> => JSON.parse(JSON.stringify(instantaneDeLaCoop(hote.etat()))) as Record<string, unknown>;
-const textes = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'journal' ? [l.texte] : []));
+const textes = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'journal' ? [l.entree.texte] : []));
 const deCombat = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'combat' ? [l.evenement] : []));
 const etatsGagnesDe = ({ evenements }: ResultatDeLAppel) => evenements.filter((e) => e.type === 'etatGagne');
 
@@ -373,7 +373,7 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
   it('R1 : pose l’état de l’hôte, l’invité garde son identité réseau, et ses verbes partent encore à l’hôte', () => {
     const [premier, second] = chezLHote(etatAttable(), (hote, diffuser) => {
       diffuser();
-      hote.etat().ecrireAuJournal('Une ligne de l’hôte.');
+      hote.etat().ecrireAuJournal(ligneDeTexte('Une ligne de l’hôte.'));
       diffuser();
     });
     invite((partie) => {
@@ -392,8 +392,8 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
   it('R2 : le journal arrive une fois ; deux lignes écrites entre deux instantanés arrivent dans l’ordre', () => {
     const [zero, deux] = chezLHote(etatInitialDuJeu(), (hote, diffuser) => {
       diffuser();
-      hote.etat().ecrireAuJournal('Première.');
-      hote.etat().ecrireAuJournal('Seconde.');
+      hote.etat().ecrireAuJournal(ligneDeTexte('Première.'));
+      hote.etat().ecrireAuJournal(ligneDeTexte('Seconde.'));
       diffuser();
     });
     invite((partie) => {
@@ -406,7 +406,7 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
   it('R3 : une ligne que l’invité écrit chez lui ne décale pas le compte de l’hôte', () => {
     const [zero, deux] = chezLHote(etatAttable(), (hote, diffuser) => {
       diffuser();
-      hote.etat().ecrireAuJournal(['Une.', 'Deux.']);
+      hote.etat().ecrireAuJournal([ligneDeTexte('Une.'), ligneDeTexte('Deux.')]);
       diffuser();
     });
     const verbeDHote = Object.entries(CLASSE_DES_ACTIONS_DU_NOYAU).find(([, classe]) => classe === 'hôte')![0];
@@ -424,9 +424,9 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     const lignes = Array.from({ length: 45 }, (_, i) => `Ligne ${i + 1}.`);
     const [zero, uneAUne, enUnAppel] = chezLHote(etatInitialDuJeu(), (hote, diffuser) => {
       diffuser();
-      for (const ligne of lignes) hote.etat().ecrireAuJournal(ligne);
+      for (const ligne of lignes) hote.etat().ecrireAuJournal(ligneDeTexte(ligne));
       diffuser();
-      hote.etat().ecrireAuJournal(lignes);
+      hote.etat().ecrireAuJournal(lignes.map((l) => ligneDeTexte(l)));
       diffuser();
     });
     invite((partie) => {
@@ -524,7 +524,7 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     });
   });
 
-  it('publie chaque bascule effective de l’armement à la coop, même sans porteur à reprojeter', () => {
+  it('publie chaque bascule effective d’une règle maison à la coop, même sans porteur à reprojeter', () => {
     const initial = etatInitialDuJeu();
     const partie = creerPartie({ ...initial, net: { ...initial.net, mode: 'hote' } }, ENTREES);
     const regle = 'combat-aa-armement';
@@ -534,14 +534,13 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     });
     try {
       expect(partie.etat().party).toEqual([]);
-      reglerUneRegleMaison(null, partie.etat(), 'test-bandes-auto', 'off', partie.reprojeterLArmement);
-      remettreUneRegleMaison(null, partie.etat(), 'test-bandes-auto', partie.reprojeterLArmement);
-      expect(publications).toEqual([]);
-      reglerUneRegleMaison(null, partie.etat(), regle, true, partie.reprojeterLArmement);
-      reglerUneRegleMaison(null, partie.etat(), regle, true, partie.reprojeterLArmement);
-      remettreUneRegleMaison(null, partie.etat(), regle, partie.reprojeterLArmement);
-      remettreUneRegleMaison(null, partie.etat(), regle, partie.reprojeterLArmement);
-      expect(publications).toEqual([{ [regle]: true }, {}]);
+      reglerUneRegleMaison(null, partie.etat(), 'test-bandes-auto', 'off', partie.reprojeterLEquipement);
+      remettreUneRegleMaison(null, partie.etat(), 'test-bandes-auto', partie.reprojeterLEquipement);
+      reglerUneRegleMaison(null, partie.etat(), regle, true, partie.reprojeterLEquipement);
+      reglerUneRegleMaison(null, partie.etat(), regle, true, partie.reprojeterLEquipement);
+      remettreUneRegleMaison(null, partie.etat(), regle, partie.reprojeterLEquipement);
+      remettreUneRegleMaison(null, partie.etat(), regle, partie.reprojeterLEquipement);
+      expect(publications).toEqual([{ 'test-bandes-auto': 'off' }, {}, { [regle]: true }, {}]);
     } finally {
       arreter();
       partie.fermer();
@@ -552,11 +551,11 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     invite((partie) => {
       const vu = vi.fn();
       const desabonner = partie.abonner(vu);
-      partie.etat().ecrireAuJournal('Hors appel.');
+      partie.etat().ecrireAuJournal(ligneDeTexte('Hors appel.'));
       bus.emit(EVT.SCENE_DIRTY);
       expect(vu).toHaveBeenCalledTimes(1);
       desabonner();
-      partie.etat().ecrireAuJournal('Hors appel, encore.');
+      partie.etat().ecrireAuJournal(ligneDeTexte('Hors appel, encore.'));
       expect(vu, 'appelée après le désabonnement').toHaveBeenCalledTimes(1);
       // L'abonné d'un hôte qui lève sur une écriture qui suit l'arrivée en scène : l'appel a déjà écrit et émis.
       let arrivee = false;

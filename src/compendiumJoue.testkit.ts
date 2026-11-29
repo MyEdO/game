@@ -28,6 +28,7 @@ import {
   estChampDAdresse,
   formulaireDeLAtelier,
   ouvrirLeCompendium,
+  paquetDisqueDuJeu,
   type GesteDuCompendium,
   type Segment,
   type SessionDuCompendium,
@@ -67,11 +68,12 @@ import { coDescendre, defDe, noeudsAuChemin, ouverts } from './data/schemas/gram
 import { adressesDe } from './noyau/edition/adresseDeProse';
 import { datasetArray, datasetObject, entreesDuDataset, type DatasetKey } from './data/overrides';
 import { editableDataset, editableObjectDataset, enregistrerEntree } from './data/atelierDuCodex';
-import { allBuiltinCampaigns } from './scenes/campaign';
+import { campagneDeTest } from './scenes/fixtures/contenuDuCommun';
 import { auChemin, estObjet } from './lib/objet.mjs';
 import { cheminsCreditesJoues, type EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
 // @ts-expect-error - plugin ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { CORPUS_DISQUE, manifesteDe, texteDuChapitre } from '../scripts/source/prose-source-plugin.mjs';
+import { catalogueDuProcessus } from './data/catalogueDuProcessus';
 
 /** Les PANNES de la catégorie mesurée : chaque geste que la session lève, au lieu de l'écrire ou de le refuser, dit
  *  par son chemin et son message ; la session reste celle d'avant lui (`jouer`). */
@@ -104,7 +106,7 @@ const atelierDe = (s: SessionDuCompendium): ZonesDuCompendium['compendium.atelie
 /** Le nœud de l'entrée de l'atelier de chaque session (`noeudDeLEntree`), une session ne changeant pas. */
 const noeudsDesSessions = new WeakMap<SessionDuCompendium, { n: unknown }>();
 const noeudDeLAtelier = (s: SessionDuCompendium): unknown =>
-  (noeudsDesSessions.get(s) ?? noeudsDesSessions.set(s, { n: noeudDeLEntree(editableDataset(s.atelier!.categorie) ?? OBJECT_CATEGORY_DERIVE[s.atelier!.categorie].ds, s.atelier!.entree) }).get(s)!).n;
+  (noeudsDesSessions.get(s) ?? noeudsDesSessions.set(s, { n: noeudDeLEntree(editableDataset(s.atelier!.categorie) ?? OBJECT_CATEGORY_DERIVE[s.atelier!.categorie].ds, s.atelier!.entree, catalogueDuProcessus()) }).get(s)!).n;
 
 /** Les valeurs scalaires que porte le corpus de chaque catégorie éditable (`CATEGORIES_EDITABLES`), chaque entrée d'un
  *  dataset-liste et la racine d'un dataset-objet, à chaque nœud de son schéma (`noeudDeLEntree`, `coDescendre`), et les
@@ -117,7 +119,7 @@ function indexDuCorpus(): WeakMap<object, unknown[]> {
     const valeurs = index.get(n as object) ?? index.set(n as object, []).get(n as object)!;
     if (!valeurs.includes(valeur)) valeurs.push(valeur);
   };
-  const indexer = (ds: string, donnee: object): void => coDescendre(noeudDeLEntree(ds, donnee), donnee, ({ noeuds, valeur }) => {
+  const indexer = (ds: string, donnee: object): void => coDescendre(noeudDeLEntree(ds, donnee, catalogueDuProcessus()), donnee, ({ noeuds, valeur }) => {
     if (estObjet(valeur)) for (const n of noeuds) if (recordDuNoeud(n)) for (const cle of Object.keys(valeur)) ajouter(n, cle);
     if (valeur === null || typeof valeur === 'object') return;
     for (const n of noeuds) ajouter(n, valeur);
@@ -165,9 +167,9 @@ function jouerLeJeu(s: SessionDuCompendium, jeu: Jeu): SessionDuCompendium {
   return suite;
 }
 
-/** Le manifeste du `Source/` versionné, servi comme le pont le sert, et les paquets de campagne du jeu. */
+/** Le manifeste du `Source/` versionné, servi comme le pont le sert, et le paquet de la campagne de test. */
 const MANIFESTE = manifesteDe(CORPUS_DISQUE);
-const PAQUETS = allBuiltinCampaigns.map((c) => ({ fichier: c.fichier, projet: c.paquet }));
+const PAQUETS = [{ fichier: campagneDeTest.fichier, projet: paquetDisqueDuJeu(campagneDeTest) }];
 
 /** L'atelier de la catégorie `categorie` : ouvert sur l'entrée `id` d'un dataset-liste, comme le pont s'ouvre sur une
  *  entrée, puis « Modifier » ; d'un dataset-objet, sa famille puis sa catégorie choisies, puis « Modifier » ; sans
@@ -384,7 +386,7 @@ interface EntreeAJouer { id: string; noeud: unknown; formes: Set<string>; champs
 /** Les entrées du dataset-liste `ds` que le Compendium liste dans la catégorie `categorie` (`codexLookupById`). */
 const entreesDe = (categorie: string, ds: DatasetKey): EntreeAJouer[] =>
   (entreesDuDataset(ds) as Record<string, unknown>[]).filter((x) => codexLookupById(categorie, x.id as string)).map((e) => {
-    const noeud = noeudDeLEntree(ds, e);
+    const noeud = noeudDeLEntree(ds, e, catalogueDuProcessus());
     const s = () => compendium(ouvrirLeCompendium(MANIFESTE, PAQUETS, { categorie, id: e.id as string }), { geste: 'modifier' });
     return { id: e.id as string, noeud, ...casDe(noeud, e, s), taille: JSON.stringify(e).length };
   });
@@ -414,7 +416,7 @@ function identite(s: SessionDuCompendium): EcritureJouee | null {
  *  le champ d'identité (`champDuChemin`) n'est pas parmi les `identifiees` de la catégorie : « Ajouter » de la liste
  *  joué, puis le formulaire `identifier/<chemin>` de l'élément ajouté, que rien ne désigne, joué vers `<clé>-joue`. */
 function identifierLesElements(s: SessionDuCompendium, noeud: unknown, identifiees: Set<string>, out: EcritureJouee[]): void {
-  for (const f of zonesDuCompendium(s)['compendium.atelier']) {
+  for (const f of atelierDe(s)) {
     if (f.type !== 'formulaire' || f.verbe !== 'identifier' || f.champs[0]?.type !== 'fixe') continue;
     const liste = (f.champs[0].valeur as Segment[]).slice(0, -1);
     const element = auChemin(s.atelier!.entree, f.champs[0].valeur as Segment[]);
@@ -449,12 +451,12 @@ function enTete(s: SessionDuCompendium): EcritureJouee | null {
  *  (`composerLAdresse`). */
 function composerLesAdresses(s: SessionDuCompendium, noeud: unknown, composees: Set<string>, out: EcritureJouee[]): void {
   let x = s;
-  for (const e of zonesDuCompendium(s)['compendium.atelier']) {
+  for (const e of atelierDe(s)) {
     if ((e.type !== 'choix' && e.type !== 'liste') || !e.id.endsWith('/ajouter') || !e.valeurs.length) continue;
     const jeu = e.valeurs[0].jeu;
     const chemin = ('args' in jeu ? jeu.args[1] : []) as Segment[];
     if (!noeudsAuChemin(noeud, x.atelier!.entree, chemin).some(estChampDAdresse)) continue;
-    const geste = gesteDuJeu(zonesDuCompendium(x), x, jeu);
+    const geste = gesteDuJeu(BANC.zones(x), x, jeu);
     if (geste?.geste === 'valeur') x = ecrire(x, geste, 'saisieChoix', out);
   }
   for (const { chemin } of adressesDe(noeud, x.atelier!.entree)) {
@@ -473,13 +475,21 @@ function composerLesAdresses(s: SessionDuCompendium, noeud: unknown, composees: 
  *  le champ qui le permet est posé (la `maison` d'une `source`, `refuserSansProvenance`). */
 function reposerLesObjets(s: SessionDuCompendium, rempli: SessionDuCompendium, noeud: unknown, reposes: Set<string>, out: EcritureJouee[]): void {
   const zones = BANC.zones(s);
+  /** Le champ (`champDuChemin`) d'un objet présent que le geste `g` retire, hors des `reposes` ; `undefined` sans lui. */
+  const champARetirer = (g: GesteDuCompendium | undefined): string | undefined => {
+    if (g?.geste !== 'valeur' || typeof g.chemin[g.chemin.length - 1] !== 'string' || !estObjet(auChemin(s.atelier!.entree, g.chemin))) return undefined;
+    const champ = champDuChemin(noeud, s.atelier!.entree, g.chemin);
+    return champ === undefined || reposes.has(champ) ? undefined : champ;
+  };
   for (const e of zones['compendium.atelier']) {
     const aucune = e.id.endsWith('/aucune');
     if (e.type !== 'bouton' || (!aucune && !e.id.endsWith('/retirer'))) continue;
+    // Le geste qu'emballe le bouton se lit avant que les zones le valident (`gesteDuJeu`), au prix de chacun de leurs boutons.
+    const emballe = BANC.deballe(e.jeu) as GesteDuCompendium | undefined;
+    if (emballe !== undefined && champARetirer(emballe) === undefined) continue;
     const retrait = gesteDuJeu(zones, s, e.jeu);
-    if (retrait?.geste !== 'valeur' || typeof retrait.chemin[retrait.chemin.length - 1] !== 'string' || !estObjet(auChemin(s.atelier!.entree, retrait.chemin))) continue;
-    const champ = champDuChemin(noeud, s.atelier!.entree, retrait.chemin);
-    if (champ === undefined || reposes.has(champ)) continue;
+    const champ = champARetirer(retrait);
+    if (champ === undefined || retrait?.geste !== 'valeur') continue;
     reposes.add(champ);
     /** L'atelier `x` où le bouton de ce retrait est joué, `undefined` s'il ne l'offre pas ou le refuse. */
     const retirer = (x: SessionDuCompendium): SessionDuCompendium | undefined => {
@@ -552,7 +562,7 @@ function mesurerLaCategorie(categorie: string): MesureDeLaCategorie {
   if (ds === undefined) jouerLAtelier(atelier(categorie), cas[0]);
   else {
     const neuve = atelier(categorie);
-    jouerLAtelier(neuve, noeudDeLEntree(ds, neuve.atelier!.entree));
+    jouerLAtelier(neuve, noeudDeLEntree(ds, neuve.atelier!.entree, catalogueDuProcessus()));
     let entrees = entreesDe(categorie, ds);
     /** Les formes que portent les entrées ouvertes, et les champs que portent celles ouvertes pour un champ. */
     const [formes, repris] = [new Set<string>(), new Set<string>()];

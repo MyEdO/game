@@ -84,25 +84,25 @@ describe('engine/healing — gate compétence & cibles', () => {
 
 describe('engine/healing — calculs DR (purs)', () => {
   it('healWoundsDelta : succès = BI+DR (plancher 0) ; échec BI+DR<0 = perte ; échec BI+DR≥0 = 0', () => {
-    expect(healWoundsDelta(3, 2, true)).toBe(5);
-    expect(healWoundsDelta(3, -5, true)).toBe(0);   // succès ne blesse jamais
-    expect(healWoundsDelta(1, -4, false)).toBe(-3); // échec, BI+DR<0 → -3
-    expect(healWoundsDelta(3, -1, false)).toBe(0);  // échec mais BI+DR≥0 → rien
+    expect(healWoundsDelta(3, 2, true, 'guerison')).toBe(5);
+    expect(healWoundsDelta(3, -5, true, 'guerison')).toBe(0);   // succès ne blesse jamais
+    expect(healWoundsDelta(1, -4, false, 'guerison')).toBe(-3); // échec, BI+DR<0 → -3
+    expect(healWoundsDelta(3, -1, false, 'guerison')).toBe(0);  // échec mais BI+DR≥0 → rien
   });
 
-  it('stopBleedOutcome : retire 1+DR borné aux pions ; Exténué quand tout retiré ; échec = rien', () => {
+  it('stopBleedOutcome : retire 1+DR borné aux pions ; échec = rien', () => {
     const G = { test: 'guerison', bandages: false } as const;
-    expect(stopBleedOutcome(2, 5, true, G)).toEqual({ removed: 3, gainExtenue: false });
-    expect(stopBleedOutcome(2, 2, true, G)).toEqual({ removed: 2, gainExtenue: true });
-    expect(stopBleedOutcome(0, 3, true, G)).toEqual({ removed: 1, gainExtenue: false });
-    expect(stopBleedOutcome(5, 3, false, G)).toEqual({ removed: 0, gainExtenue: false });
+    expect(stopBleedOutcome(2, 5, true, G)).toBe(3);
+    expect(stopBleedOutcome(2, 2, true, G)).toBe(2);
+    expect(stopBleedOutcome(0, 3, true, G)).toBe(1);
+    expect(stopBleedOutcome(5, 3, false, G)).toBe(0);
   });
 
   it('stopBleedOutcome sous Bandages : Guérison 1 + DR + 1 (LDB 09 l.261, LDB 74 l.41) ; Dextérité 1', () => {
-    expect(stopBleedOutcome(1, 4, true, { test: 'guerison', bandages: true }).removed).toBe(3); // 4 − 3 = 1 restant
-    expect(stopBleedOutcome(1, 4, true, { test: 'guerison', bandages: false }).removed).toBe(2); // 4 − 2 = 2 restants
-    expect(stopBleedOutcome(3, 4, true, { test: 'dexterite', bandages: true }).removed).toBe(1); // 4 − 1 = 3 restants
-    expect(stopBleedOutcome(3, 4, false, { test: 'dexterite', bandages: true }).removed).toBe(0);
+    expect(stopBleedOutcome(1, 4, true, { test: 'guerison', bandages: true })).toBe(3); // 4 − 3 = 1 restant
+    expect(stopBleedOutcome(1, 4, true, { test: 'guerison', bandages: false })).toBe(2); // 4 − 2 = 2 restants
+    expect(stopBleedOutcome(3, 4, true, { test: 'dexterite', bandages: true })).toBe(1); // 4 − 1 = 3 restants
+    expect(stopBleedOutcome(3, 4, false, { test: 'dexterite', bandages: true })).toBe(0);
   });
 });
 
@@ -167,7 +167,7 @@ describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LD
     const t = hero({ id: 't', wounds: blessuresDeBase(12, 11), conditions: [{ id: 'munition-logee', value: 1 }] });
     const log = applyHealWounds(t, 5);
     expect(t.wounds.current).toBe(11); // ne dépasse pas 12 − 1
-    expect(log[0]).toMatch(/munition logée bloque le soin/);
+    expect(log[0].texte).toMatch(/munition logée bloque le soin/);
   });
 
   it('resolveExtractLodgedAmmo : succès retire 1 munition (Test de Guérison Intermédiaire, LDB 62 l.250)', () => {
@@ -181,6 +181,6 @@ describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LD
     resolveExtractLodgedAmmo(t, false);
     expect(lodgedAmmoCount(t)).toBe(1);
     const t2 = hero({ id: 't2', conditions: [] });
-    expect(resolveExtractLodgedAmmo(t2, true)[0]).toMatch(/aucune munition/);
+    expect(resolveExtractLodgedAmmo(t2, true)[0].texte).toMatch(/aucune munition/);
   });
 });

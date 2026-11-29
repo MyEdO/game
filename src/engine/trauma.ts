@@ -48,17 +48,26 @@ import { wornSocialMods, qualityWearMods } from './wearPenalty';
 import type { GameOp, OpPassive, PairedSense, PassiveKind, PassiveMod } from './ops';
 import { resolveFormula, valeurSansTirage, type LectureDeCarac, type Referent } from './formule';
 import traumasJson from '../data/traumas.json';
-import { datasetDe, type EntreeDe } from '../data/datasets';
+import { datasetDe, type EntreeDe } from '../data/schemas/datasets';
 import type * as traumasDef from '../data/schemas/defs/traumas';
 import { indexParId, memoParVersion } from '../data/versionDataset';
 import { t as tr } from '../i18n'; // alias : `t` est un identifiant local très fréquent ici (la séquelle courante)
 import { isHeld } from './weaponLoad';
 import { nomDe } from './nom';
+import { ligneDeTexte, type EntreeDuJournal } from './journal';
 
 export type TraumaKind = NonNullable<TraumaFiche['kind']>;
 export type TraumaSeverity = NonNullable<TraumaFiche['severity']>;
 
 const LEG: HitLocation[] = ['jambeG', 'jambeD'];
+
+/** Une cause d'effet (`ActiveEffect.tantQue`) dure-t-elle encore sur `c` : l'une de ses séquelles encore portée (l'Aide
+ *  Médicale reçue délie les séquelles, `receiveMedicalAid`), ou sa main encore gatée ? AA 08 l.236, l.240 */
+export function causeDure(c: Combatant, cause: NonNullable<ActiveEffect['tantQue']>): boolean {
+  return 'sequelles' in cause
+    ? cause.sequelles.some((uid) => (c.traumas ?? []).some((t) => t.uid === uid))
+    : (c.handGates ?? []).includes(cause.mainGatee);
+}
 
 /** Une séquelle avant sa pose : son identité (`Trauma.uid`) lui vient de son porteur (`avecSequelles`). */
 export type SequelleNeuve = Omit<Trauma, 'uid'>;
@@ -275,9 +284,9 @@ export function applyFractureEnd(c: Combatant, success: boolean, severity: strin
  * valeur (`testValue` de Résistance, `LDB 18 l.202`) et l'ouvre — #1657 B3-3.
  * Pur ; mute `c`, renvoie le journal.
  */
-export function tickTraumaRecovery(c: Combatant, days: number, defer: UpkeepDeferTest): string[] {
+export function tickTraumaRecovery(c: Combatant, days: number, defer: UpkeepDeferTest): EntreeDuJournal[] {
   if (!c.traumas?.length || days <= 0) return [];
-  const log: string[] = [];
+  const log: EntreeDuJournal[] = [];
   const remaining: Trauma[] = [];
   const fractureTests: { severity: string; location: string; label: string }[] = [];
   for (const t of c.traumas) {
@@ -291,7 +300,7 @@ export function tickTraumaRecovery(c: Combatant, days: number, defer: UpkeepDefe
       // reste chirurgicale (le moignon exige toujours une opération), débarrassée de son décompte d'escalade.
       remaining.push({ ...t, amputateAfterDays: undefined, amputateSequel: undefined });
       if (t.amputateSequel) remaining.push(...avecSequelles([...c.traumas, ...remaining], [traumaById(t.amputateSequel, undefined, t.location)]).slice(-1));
-      log.push(tr('tra.limbLostNoSurgery', { name: nomDe(c), label: t.label, loc: locationLabel(t.location ?? 'corps', c.bodyShape) }));
+      log.push(ligneDeTexte(tr('tra.limbLostNoSurgery', { name: nomDe(c), label: t.label, loc: locationLabel(t.location ?? 'corps', c.bodyShape) })));
       continue;
     }
     if (t.recoveryDays == null) { remaining.push(t); continue; }
@@ -299,14 +308,14 @@ export function tickTraumaRecovery(c: Combatant, days: number, defer: UpkeepDefe
     if (left > 0) {
       const next = { ...t, recoveryDays: left };
       const msg = downgradeTornMuscle(next, left, c.bodyShape);
-      if (msg) log.push(tr('tra.tornRemissionLine', { name: nomDe(c), msg }));
+      if (msg) log.push(ligneDeTexte(tr('tra.tornRemissionLine', { name: nomDe(c), msg })));
       remaining.push(next);
       continue;
     }
     // Résolu : la fracture/déchirure est retirée, la Blessure critique décomptée (l.222).
     if (c.criticalWounds) c.criticalWounds = Math.max(0, c.criticalWounds - 1);
     if (t.kind === 'fracture' && !t.fractureSet) fractureTests.push({ severity: t.severity ?? 'mineur', location: t.location ?? '', label: t.label });
-    else log.push(tr('tra.recovered', { name: nomDe(c), label: t.label, loc: locationLabel(t.location ?? 'corps', c.bodyShape) }));
+    else log.push(ligneDeTexte(tr('tra.recovered', { name: nomDe(c), label: t.label, loc: locationLabel(t.location ?? 'corps', c.bodyShape) })));
   }
   c.traumas = remaining;
   // Test de fin de fracture (l.202/212) : le producteur NOMME ce qui est testé (« Test de Résistance »)
@@ -436,8 +445,8 @@ function sequelleEffet(f: TraumaFiche): string {
  * principale = brasD). La pénalité −5/doigt (et −20/main) reste CONTEXTUELLE À L'ARME
  * (`amputationCombatPenalty`), jamais un charMod posé ici.
  */
-export function consolidateAmputations(c: Combatant): string[] {
-  const log: string[] = [];
+export function consolidateAmputations(c: Combatant): EntreeDuJournal[] {
+  const log: EntreeDuJournal[] = [];
   const traumas = c.traumas ?? [];
   if (!traumas.some(IS_CUMUL)) return log;
   const kept = traumas.filter((t) => !IS_CUMUL(t));
@@ -460,7 +469,7 @@ export function consolidateAmputations(c: Combatant): string[] {
       if (cumul.portee === 'localisation') posee.label = tr('tra.locSuffix', { label: cible.label, loc: locationLabel(loc, c.bodyShape) });
       kept.push(posee);
       const effet = sequelleEffet(cible);
-      log.push(tr(effet ? 'tra.cumulEscalated' : 'tra.cumulEscalatedPlain', { name: nomDe(c), count: total, source: f.label, label: posee.label, effet }));
+      log.push(ligneDeTexte(tr(effet ? 'tra.cumulEscalated' : 'tra.cumulEscalatedPlain', { name: nomDe(c), count: total, source: f.label, label: posee.label, effet })));
     }
   }
   c.traumas = kept;
@@ -470,10 +479,12 @@ export function consolidateAmputations(c: Combatant): string[] {
 /**
  * Aide Médicale reçue (LDB 18 l.307-312 : Compétence Guérison réussie, bandage/cataplasme, ou sort/prière de
  * soin) : lève le drapeau `awaitingMedicalAid` de TOUTES les séquelles en attente — le PREMIER acte de soin des
- * 3 formes stoppe leur aggravation (escalade « 1 doigt de plus par Round » de « Main ouverte », AA 07 l.127 / LDB).
- * Appelé par les 3 formes (ops `heal`/`healCaster`/`aideMedicale` ; soin de Guérison réussi ou sous Bandages). Pur.
+ * 3 formes stoppe leur aggravation (escalade « 1 doigt de plus par Round » de « Main ouverte », AA 07 l.127 / LDB) —,
+ * et délie des séquelles chaque effet qui durait tant qu'elles (`tantQue`, AA 08 l.240).
+ * Appelé par les 3 formes (ops `heal`/`healCaster`/`aideMedicale` ; soin de Guérison réussi ou sous Bandages).
  */
 export function receiveMedicalAid(c: Combatant): string[] {
+  for (const e of c.activeEffects ?? []) if (e.tantQue && 'sequelles' in e.tantQue) delete e.tantQue;
   const awaiting = (c.traumas ?? []).filter((t) => t.awaitingMedicalAid);
   if (!awaiting.length) return [];
   for (const t of awaiting) t.awaitingMedicalAid = false;
@@ -487,15 +498,15 @@ export function receiveMedicalAid(c: Combatant): string[] {
  * applique ensuite la règle de cumul de cette séquelle (LDB 18 l.251). Mute `c`, renvoie le journal.
  * Appelé par le hook de franchissement de Round (`roundHooks`, machinerie universelle — ne nomme aucune entité).
  */
-export function tickTraumaEscalation(c: Combatant): string[] {
+export function tickTraumaEscalation(c: Combatant): EntreeDuJournal[] {
   const gated = (c.traumas ?? []).filter((t) => t.perRound && t.awaitingMedicalAid);
   if (!gated.length) return [];
-  const log: string[] = [];
+  const log: EntreeDuJournal[] = [];
   for (const t of gated) {
     const fiche = traumaFicheById(t.perRound!.versTraumaId);
     const ajout = setTraumaCount(traumaById(fiche.id, undefined, t.location), fiche, t.perRound!.unites ?? 1);
     c.traumas = avecSequelles(c.traumas, [ajout]);
-    log.push(tr('tra.escalationTick', { name: nomDe(c), label: fiche.label, loc: locationLabel(t.location ?? 'corps', c.bodyShape) }));
+    log.push(ligneDeTexte(tr('tra.escalationTick', { name: nomDe(c), label: fiche.label, loc: locationLabel(t.location ?? 'corps', c.bodyShape) })));
   }
   const cons = consolidateAmputations(c);
   // Seuil d'escalade de la séquelle FRANCHI (« Si vous perdez tous vos doigts, vous perdez votre main ») :
@@ -1004,7 +1015,7 @@ export function passiveMods(c: Combatant): PassiveMod[] {
     // Canal UNIQUE des passifs d'effet (#1695, `ActiveEffect.passive`) : toute op qu'un effet porte
     // s'annonce ICI au nom de l'effet, donc suspendable (`sourceSuspended`). Une op `condition` y devient
     // un pion DÉRIVÉ que la réconciliation pose et retire AVEC l'effet (LDB 48 l.495).
-    for (const op of e.passive ?? []) out.push({ op, kind: 'magique', src: effectRef(e), label: e.label });
+    for (const op of e.passive ?? []) out.push({ op, kind: 'magique', src: effectRef(e), label: e.label, duration: e.duration });
   }
   // SUSPENSION d'une source (`engine/suspension.ts`) : tout ce qu'une source suspendue émet est écarté
   // ICI, au collecteur unique — aucun consommateur n'a à connaître le mécanisme. Les émetteurs SANS

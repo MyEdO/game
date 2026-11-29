@@ -5,7 +5,7 @@
  * avec exactement les sémantiques du héros (equipped/inside/contenants). Tronc commun minimal + union
  * discriminée par `nature` (§4.1 « pas de God-object » — arbitrage user 2026-07-19).
  */
-import type { ItemInstance, Characteristics, NavalTraitRef } from './types';
+import type { Combatant, ItemInstance, Characteristics, NavalTraitRef } from './types';
 import type { CargoLot } from './cargo';
 import { cargoTotalEnc } from './cargo';
 import { itemsEncumbrance } from './items';
@@ -67,7 +67,7 @@ export type Possession = PossessionCommon &
         ref: LivingRef;
         charsRolled?: Characteristics; // LDB 77 l.108 — tiré UNE fois, seedé sur l'UID, FIGÉ
         appearanceSeed?: string;
-        wounds?: { current: number; max: number }; // max re-dérivé à chaque projection (clamp)
+        blessures?: number; // Blessures courantes, absentes = au maximum du profil (`projeterLaBete`) ; #4804
         mountInjury?: MountInjury; // EDOC 07 Incidents de Monte
         sansCavalier?: true; // LDB 85 l.112, #4804
         learnedTraits?: string[]; // dresse-* appris (LDB 23 → LDB 85)
@@ -153,6 +153,18 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }): { traits: Tr
   return { traits: [...innate, ...(p.learnedTraits ?? []).map((id) => ({ id }))], size: livingSize(p.ref), creatureId: 'id' in p.ref ? p.ref.id : undefined };
 }
 
+/** La bête `p` après qu'a fini `c`, sa projection (`projeterLaBete`) : ses Blessures courantes, absentes au maximum
+ *  du profil. Rend `p` inchangée quand rien ne bouge. #4804 */
+export function ecrireLesBlessuresDeLaBete(p: Possession & { nature: 'bete' }, c: Pick<Combatant, 'wounds'>): Possession & { nature: 'bete' } {
+  const blessures = c.wounds.current;
+  if (blessures >= c.wounds.max) {
+    if (p.blessures === undefined) return p;
+    const { blessures: _pleine, ...reste } = p;
+    return reste;
+  }
+  return blessures === p.blessures ? p : { ...p, blessures };
+}
+
 /** Libellé affiché : `label` d'instance (« Marguerite ») sinon le libellé du catalogue de sa nature
  *  (doctrine id/label, AGENTS.md règle stricte). PUR. */
 export function possessionLabel(p: Possession): string {
@@ -168,6 +180,22 @@ export function possessionLabel(p: Possession): string {
       return p.buildingId; // catalogue immeuble = T4 (#356), pas encore de label
     case 'engin':
       return findSiegeEngineById(p.trappingId)?.label ?? p.trappingId;
+  }
+}
+
+/** L'id de catalogue d'une possession (créature, véhicule, immeuble, engin), `undefined` pour un statbloc custom. PUR. */
+export function idDuCatalogue(p: PossessionInput): string | undefined {
+  switch (p.nature) {
+    case 'bete':
+    case 'serviteur':
+      return 'id' in p.ref ? p.ref.id : undefined;
+    case 'vehicule':
+    case 'navire':
+      return p.vehicleId;
+    case 'immeuble':
+      return p.buildingId;
+    case 'engin':
+      return p.trappingId;
   }
 }
 

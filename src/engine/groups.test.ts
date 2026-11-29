@@ -24,7 +24,7 @@ import {
   type SpecsSource,
 } from '../data';
 import { resetData, setDataset } from '../data/overrides';
-import type { EntreeVivante } from '../data/datasets';
+import type { EntreeVivante } from '../data/schemas/datasets';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { schema as groupsSchema } from '../data/schemas/defs/groups';
 import groupsJson from '../data/groups.json';
@@ -338,7 +338,7 @@ describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 12 l.170-197 ;
     const c = combattantDeTest();
     addCondition(c, etat!.id);
     expect(groupesDe(c)).toEqual(etat!.grantGroups);
-    removeCondition(c, etat!.id, 99);
+    removeCondition(c, etat!.id, 99, { lignes: [], faits: [] });
     expect(groupesDe(c)).toEqual([]);
   });
 

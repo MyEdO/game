@@ -15,13 +15,11 @@ export const RACINE_DES_CATALOGUES = 'src/data';
  * `constFields` (option PAR registre, avec `fields`) : champs de VALEUR LITTÉRALE ajoutés à chaque
  * entrée générée — ce que le def ne déclare pas parce que c'est une propriété du REGISTRE (la
  * racine `root` d'un dataset : le def dit son fichier, le registre dit d'où il vient).
- * `json` (option PAR registre) : les entrées sont les fichiers `.json` de tout l'arbre de `dir`, pas des modules de
- * def ; le registre est l'objet `{ <chemin relatif à dir>: <document> }`, sans `type` ni `typeFrom`.
  * `vocabulaire` (option PAR registre, #2968 P-art) : la table `id → libellé` de ses defs, lue aux champs
  * littéraux `id` et `libelle` (`vocabulaireDuRegistre`, `scripts/gen-registry.mjs`), s'écrit sous `nom` dans
  * `SORTIE_VOCABULAIRES_D_ART` : un VOCABULAIRE (`src/data/schemas/grammaire/vocabulaires.ts`), donc l'espace
  * `vocabulaire:<nom>` de l'index des ids, que `TYPES` (`src/data/schemas/grammaire/ref.ts`) peut déclarer.
- * @type {{ dir:string, out:string, exportName?:string, arrayName:string, type?:string, typeFrom?:string, importDir?:string, idUnion?:{ typeName:string, field:string, out?:string }, vocabulaire?:{ nom:string, id:string, libelle:string }, fields?:string[], constFields?:Record<string,string>, json?:true }[]}
+ * @type {{ dir:string, out:string, exportName?:string, arrayName:string, type?:string, typeFrom?:string, importDir?:string, idUnion?:{ typeName:string, field:string, out?:string }, vocabulaire?:{ nom:string, id:string, libelle:string }, fields?:string[], constFields?:Record<string,string> }[]}
  */
 export const REGISTRIES = [
   {
@@ -36,19 +34,19 @@ export const REGISTRIES = [
   },
   {
     // Icônes UI SVG maison (24×24, currentColor — remplacent les emojis) : 1 famille = 1 fichier defs/.
-    // + union `IconIdGenerated` des ids déclarés, à part dans `src/data/` → `IconId` (types.ts) est un VRAI type fermé.
-    dir: 'src/data/icons/defs',
-    out: 'src/data/icons/_registry.generated.ts',
+    // + union `IconIdGenerated` des ids déclarés, à part dans `src/data/schemas/` → `IconId` (types.ts) est un VRAI type fermé.
+    dir: 'src/data/schemas/icons/defs',
+    out: 'src/data/schemas/icons/_registry.generated.ts',
     exportName: 'icons',
     arrayName: 'ICON_FAMILIES',
     type: 'IconFamily',
     typeFrom: './types',
-    idUnion: { typeName: 'IconIdGenerated', field: 'id', out: 'src/data/icones.generated.ts' },
+    idUnion: { typeName: 'IconIdGenerated', field: 'id', out: 'src/data/schemas/icones.generated.ts' },
   },
   {
     // Fonds d'ambiance (dessin SVG que chaque hôte trace à ses couleurs) : 1 illustration stylisée = 1 fichier defs/.
-    dir: 'src/data/fonds/defs',
-    out: 'src/data/fonds/_registry.generated.ts',
+    dir: 'src/data/schemas/fonds/defs',
+    out: 'src/data/schemas/fonds/_registry.generated.ts',
     exportName: 'fond',
     arrayName: 'FOND_DEFS',
     type: 'FondDef',
@@ -57,8 +55,8 @@ export const REGISTRIES = [
   },
   {
     // Cadres de panneau (dessin SVG en neuf tranches que l'hôte trace à ses couleurs) : 1 cadre = 1 fichier defs/.
-    dir: 'src/data/cadres/defs',
-    out: 'src/data/cadres/_registry.generated.ts',
+    dir: 'src/data/schemas/cadres/defs',
+    out: 'src/data/schemas/cadres/_registry.generated.ts',
     exportName: 'cadre',
     arrayName: 'CADRE_DEFS',
     type: 'CadreDef',
@@ -66,18 +64,18 @@ export const REGISTRIES = [
   },
   {
     // Couches de paysage (dessin SVG que l'hôte trace à ses couleurs, empilées en un paysage) : 1 famille = 1 fichier defs/.
-    dir: 'src/data/paysages/defs',
-    out: 'src/data/paysages/_registry.generated.ts',
+    dir: 'src/data/schemas/paysages/defs',
+    out: 'src/data/schemas/paysages/_registry.generated.ts',
     exportName: 'couches',
     arrayName: 'FAMILLES_DE_COUCHES',
     type: 'FamilleDeCouches',
     typeFrom: './types',
-    idUnion: { typeName: 'IdDeCoucheGenere', field: 'id', out: 'src/data/paysages.generated.ts' },
+    idUnion: { typeName: 'IdDeCoucheGenere', field: 'id', out: 'src/data/schemas/paysages.generated.ts' },
   },
   {
     // Sons (assets CC0) : 1 son (avec variantes) = 1 fichier defs/ ; vocabulaire `sons`, que désigne un effet.
-    dir: 'src/data/sons/defs',
-    out: 'src/data/sons/_registry.generated.ts',
+    dir: 'src/data/schemas/sons/defs',
+    out: 'src/data/schemas/sons/_registry.generated.ts',
     exportName: 'sound',
     arrayName: 'SOUND_DEFS',
     type: 'SoundDef',
@@ -112,21 +110,15 @@ export const REGISTRIES = [
     optionalFields: ['meta'],
     constFields: { root: "'src/scenes'" },
   },
-  {
-    // Fiches de dossier de chapitre commitées (#2290) : 1 fiche = `docs/dossiers/<ABBR>/<NN>.json`.
-    dir: 'docs/dossiers',
-    out: 'src/data/_dossiers.generated.ts',
-    importDir: '../../docs/dossiers',
-    arrayName: 'FICHIERS_DE_DOSSIER',
-    json: true,
-  },
 ];
 
 /** Les sorties de la PHASE 2 (`scripts/gen-espaces.mts`, qui les lit ici). */
 export const SORTIES_DES_ESPACES = {
-  ids: 'src/data/schemas/_ids.generated.ts',
+  ids: 'src/data/_ids.generated.ts',
+  typesDesIds: 'src/data/schemas/_ids.generated.ts',
   cles: 'src/data/schemas/_cles-de-dataset.generated.ts',
-  racines: 'src/data/schemas/_racines-vivantes.generated.ts',
+  racines: 'src/data/_racines-vivantes.generated.ts',
+  catalogue: 'src/data/schemas/_catalogue.generated.ts',
   atelier: 'src/data/schemas/_fichiers-de-l-atelier.generated.json',
 };
 

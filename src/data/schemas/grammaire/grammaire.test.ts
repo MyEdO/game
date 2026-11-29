@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
 import { listerDossier } from '../../../../scripts/guards/lib/lister.mjs';
+import { paquetsDuCommun } from '../../../../scripts/guards/lib/paquetsDuCommun.mjs';
 import { estModule } from '../../../../scripts/guards/lib/importGraph.mjs';
 import { z } from 'zod';
 import merchantsJson from '../../merchants.json';
@@ -32,7 +33,7 @@ import { libelleDeValeur, metaDesChamps, valeursDe, nommerNoeud } from './meta';
 import { descRefSchema, enumNomme, sourceRefSchema } from './valeurs';
 import { proseAdressable, versDisque } from './prose';
 import { PROSE_INLINE_TOLEREE } from './prose-inline';
-import type { DescRef as DescRefParseur } from '../../source/decoupe';
+import type { DescRef as DescRefParseur } from '../source/decoupe';
 import { ref, refs, specRef, refOuSpec, pick, tirageSurTable, idDe, estSpecialisable, entreeOuverte, refusDeSpec, type Id } from './ref';
 import { flowTestSchema } from './mecanique';
 import { byId, skills, talents, traits, type SkillData, type TypeResolu } from '../../index';
@@ -40,11 +41,13 @@ import { avancement, talentDEspece } from './avancement';
 import { SANS_LIVRE_DEFINITIF } from './sans-livre';
 import { SCHEMA_DEFS } from '../_registry.generated';
 import { entreePartielle as creaturePartielle } from '../defs/creatures';
-import { IDS_PAR_ESPACE, type IdsParEspace } from '../_ids.generated';
+import { IDS_PAR_ESPACE } from '../../_ids.generated';
+import type { IdsParEspace } from '../_ids.generated';
 import { poserRegimeVivant } from './idsVivants';
 import { defDe, enfantsDe } from './descente';
 import { noeudObjet, validateDataset } from '../validate';
 import { estObjet } from '../../../lib/objet.mjs';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type EntreeASpecs = { id: string; specs?: { id: string }[]; specsSource?: string };
 const UNE_COMPETENCE = skills[0];
@@ -53,6 +56,8 @@ const UN_TALENT_A_SPECS = talents.find((t) => t.specs?.length)!;
 const declareDesSpecs = (e: EntreeASpecs) => !!(e.specs?.length || e.specsSource);
 
 const SOURCE_REELLE = { book: 'livre-de-base', page: 118 };
+const FRAGMENT = { kind: 'blocs', sec: 'les-tests', secOcc: 1, b0: 0, b1: 2, sum: '0123456789abcdef' } as const;
+const ADRESSE = { book: 'livre-de-base', ch: '13', parts: [FRAGMENT] };
 /** Livre VF RÉEL dont `books.json` ne porte AUCUN `dir` : rien n'est extrait, donc rien n'est
  *  adressable — une prose y reste inline légitimement (verrou V3, `grammaire/prose.ts`).
  *  Fixture SYNTHÉTIQUE : `page: 1` est un remplissage de forme, PAS une citation — aucun folio de ce
@@ -242,9 +247,8 @@ describe('document() — enveloppe posée par la fabrique', () => {
   it('`exclusiviteAdapteDe` : `adapteDe` refusé quand une entrée embarquée ADRESSE sa prose, la clé fautive nommée (#2206)', () => {
     const objet = z.strictObject({ fiche: (creaturePartielle as z.ZodType).optional(), adapteDe: sourceRefSchema.optional() });
     const schema = objet.superRefine(exclusiviteAdapteDe(objet));
-    const disque = JSON.parse(readFileSync(resolve(__dirname, '../../../scenes/diligence/diligence-projet.json'), 'utf8')) as { narratif: { presetsPnj: { profil?: { descRef?: unknown } }[] } };
-    const descRef = disque.narratif.presetsPnj.map((p) => p.profil?.descRef).find((r) => r !== undefined);
-    const ko = schema.safeParse({ fiche: { descRef }, adapteDe: SOURCE_REELLE });
+    expect(schema.safeParse({ fiche: { descRef: ADRESSE } }).success).toBe(true);
+    const ko = schema.safeParse({ fiche: { descRef: ADRESSE }, adapteDe: SOURCE_REELLE });
     expect(ko.error?.issues.map((i) => ({ path: i.path, message: i.message }))).toEqual([
       { path: ['adapteDe'], message: 'texte adapté, alors que la description de « fiche » est la copie adressée du livre.' },
     ]);
@@ -784,6 +788,8 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     // (« Apparence et personnalité », « Historique »).
     'pregens.json · desc',
     'pregens.json · source',
+    // #4898 — `especesCrb` naît adopté : chacune des espèces adresse son folio du CRB.
+    'especesCrb.json · source',
     // #1657 — `ship-stations` naît adopté : chacune des 5 présences porte le VERBATIM de la
     // clause qui la nomme (MDG 13 l.714/730/751, MDG 12 l.303, MSRC 07 l.94), `desc` est donc exigible
     // dès la création. `source` ne l'est pas au def : c'est déjà l'enveloppe qui refuse une entrée sans
@@ -1256,7 +1262,7 @@ describe('byId — la PORTE de résolution d’une entité par son id STABLE', (
   it('une réf inventée est refusée AU CHARGEMENT par sa feuille, qui nomme le catalogue — `nue` ne change que le type de sortie (#1473)', () => {
     const copie = structuredClone(talentsJson);
     copie[0].source.book = 'livre-invente';
-    expect(validateDataset('talents.json', copie)).toContain('« livre-invente » est absent du catalogue des livres (books.json).');
+    expect(validateDataset('talents.json', copie, catalogueDuProcessus())).toContain('« livre-invente » est absent du catalogue des livres (books.json).');
     expectTypeOf(idDe('book', undefined, { nue: true }).parse(talentsJson[0].source.book)).toEqualTypeOf<string>();
   });
 
@@ -1334,8 +1340,6 @@ describe('prose adressée — forme et verrous (#1389 Lot A, épique #1388)', ()
   const jouet = (type: string, exiges?: readonly CleExigible[]) =>
     document(type, 'entite', { max: z.number().optional() }, { max: { label: 'Max' } }, EXPOSITION, exiges ? { exiges } : undefined);
 
-  const FRAGMENT = { kind: 'blocs', sec: 'les-tests', secOcc: 1, b0: 0, b1: 2, sum: '0123456789abcdef' } as const;
-  const ADRESSE = { book: 'livre-de-base', ch: '13', parts: [FRAGMENT] };
   /** Adresse dans un livre RÉEL sans extraction : irrésoluble. */
   const ADRESSE_IRRESOLUBLE = { ...ADRESSE, book: SOURCE_SANS_EXTRACTION.book };
 
@@ -1387,13 +1391,13 @@ describe('prose adressée — forme et verrous (#1389 Lot A, épique #1388)', ()
     expect(partielle.safeParse({ label: 'X' }).success, 'sans prose : rien n’est exigé').toBe(true);
   });
 
-  it('les profils de preset du disque passent les verrous de la partielle de créature (#2206)', () => {
-    const disque = JSON.parse(readFileSync(resolve(__dirname, '../../../scenes/diligence/diligence-projet.json'), 'utf8')) as { narratif: { presetsPnj: { id: string; profil?: unknown }[] } };
-    const profils = disque.narratif.presetsPnj.filter((p) => p.profil !== undefined);
+  it('les profils de preset du contenu du commun passent les verrous de la partielle de créature (#2206)', () => {
+    const profils = paquetsDuCommun()
+      .flatMap((rel) => (JSON.parse(readFileSync(rel, 'utf8')) as { narratif?: { presetsPnj?: { id: string; profil?: unknown }[] } }).narratif?.presetsPnj ?? [])
+      .filter((p) => p.profil !== undefined);
     expect(profils.length).toBeGreaterThan(0);
     expect(profils.filter((p) => !creaturePartielle.safeParse(p.profil).success).map((p) => p.id)).toEqual([]);
-    const adresse = profils.map((p) => (p.profil as { descRef?: unknown }).descRef).find((r) => r !== undefined);
-    expect(creaturePartielle.safeParse({ desc: 'Une prose.', descRef: adresse }).success, 'V1 sur la partielle de créature').toBe(false);
+    expect(creaturePartielle.safeParse({ desc: 'Une prose.', descRef: ADRESSE }).success, 'V1 sur la partielle de créature').toBe(false);
   });
 
   it('V2b — la `source` et l’adresse doivent citer le MÊME livre', () => {

@@ -55,7 +55,7 @@ import { currentSeason } from '../engine/travelStages';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { chainStep } from './enchainerEtape';
 import type { CascadeStep, CascadeRoll } from './pendings';
-import { openPartyTest, openWorldTest, freeCons, consequencesDe } from './rollSeam';
+import { openPartyTest, openWorldTest } from './rollSeam';
 import { actorIn } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { traceLineOf } from '../engine/traceLine';
@@ -70,6 +70,7 @@ import { CAMPAIGN_VESSEL_CARRIER_ID } from './carriers';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 /** Une offre d'achat générée à l'escale (l.319-331) — Enc disponible + prix de base NOTÉ (le Vin fige son 3d10). */
 export interface PortOffer {
@@ -97,7 +98,7 @@ export interface PortState {
   achat?: import('./cargaison').BrouillonDAchat;
 }
 
-const log = (get: Get, _set: Set, lines: string[]) => {
+const log = (get: Get, _set: Set, lines: EntreeDuJournal[]) => {
   if (lines.length) get().ecrireAuJournal(lines);
 };
 
@@ -282,15 +283,15 @@ const faitsDuNegoce = (negociateur: Combatant | null, variation: number, sens: S
 function finalizePortBuy(get: Get, set: Set, cargoId: string, want: number, basePrice: number, pct: number, bargainLine: string, negociateur: Combatant | null): Applique {
   const st = get().port;
   const vessel = get().vessel;
-  const sans = (lignes: string[]): Applique => ({ lignes, faits: [] });
+  const sans = (lignes: EntreeDuJournal[]): Applique => ({ lignes, faits: [] });
   if (!st || !vessel) return sans([]);
   const offer = st.offers.find((o) => o.cargoId === cargoId);
   if (!offer) return sans([]);
   const enc = Math.max(0, Math.min(want, offer.enc, vesselMaxLoadEnc(get)));
-  if (enc <= 0) return sans([t('port.holdFull')]);
+  if (enc <= 0) return sans([ligneDeTexte(t('port.holdFull'))]);
   const price = prixDuLotEnPort(enc, { basePrice, remisePct: offer.remisePct }, pct);
   const cost = toMoney({ gold: price });
-  if (!canAfford(partyMoneyTotal(get), cost)) return sans([t('cargo.purseShort', { price: formatMoney(cost), label: offer.label, bargain: bargainLine })]);
+  if (!canAfford(partyMoneyTotal(get), cost)) return sans([ligneDeTexte(t('cargo.purseShort', { price: formatMoney(cost), label: offer.label, bargain: bargainLine }))]);
   const cargo: CargoLot = { uid: get().forgerUnId('it'), cargoId, enc, basePriceGold: basePrice };
   const nextCargo = [...(vessel.cargo ?? []), cargo];
   payFromGroup(get, set, cost, { purpose: 'cargaison navire' });
@@ -301,11 +302,11 @@ function finalizePortBuy(get: Get, set: Set, cargoId: string, want: number, base
     alterationsDuMarche: get().alterationsDuMarche.map((a): AlterationDuMarche => (a.placeId === st.placeId && a.offre?.cargoId === cargoId
       ? { placeId: a.placeId, jusqua: a.jusqua, offre: { ...a.offre, enc: a.offre.enc - enc } } : a)),
   });
-  const lines = [t('port.loaded', { enc, label: offer.label, bargain: bargainLine, money: formatMoney(fromBrass(toBrass(cost))) })];
+  const lines = [ligneDeTexte(t('port.loaded', { enc, label: offer.label, bargain: bargainLine, money: formatMoney(fromBrass(toBrass(cost))) }))];
   // Surcharge de la cale (MDG 12 l.70-75) : au-delà de la Contenance nominale, avertir du palier d'assiette.
   const capacity = findVehicleById(vessel.vehicleId)?.ship?.capacity ?? 0;
   const over = cargoOverload(cargoTotalEnc(nextCargo), capacity);
-  if (over.palierId) lines.push(t('port.overloaded', { pct: over.ratioPct, label: over.label, m: over.mMod, dr: over.drDeManoeuvre }));
+  if (over.palierId) lines.push(ligneDeTexte(t('port.overloaded', { pct: over.ratioPct, label: over.label, m: over.mMod, dr: over.drDeManoeuvre })));
   return { lignes: lines, faits: faitsDuNegoce(negociateur, pct, 'achat') };
 }
 
@@ -369,7 +370,7 @@ function finalizePortSale(get: Get, set: Set, lotId: IdDeCargaison, sellEnc: num
   const nextCargo = sellEnc >= lot.enc ? (vessel.cargo ?? []).filter((l) => l.uid !== lotId) : (vessel.cargo ?? []).map((l) => l.uid === lotId ? { ...l, enc: l.enc - sellEnc } : l);
   distributeCredit(get, set, fromBrass(gross * PA_PER_CO));
   set({ vessel: { ...vessel, cargo: nextCargo } });
-  return { lignes: [t('port.sold', { enc: sellEnc, label, pct: offerPct, bargain: bargainLine, money: formatMoney(fromBrass(gross * PA_PER_CO)) })], faits: faitsDuNegoce(negociateur, bargainPctVal, 'vente') };
+  return { lignes: [ligneDeTexte(t('port.sold', { enc: sellEnc, label, pct: offerPct, bargain: bargainLine, money: formatMoney(fromBrass(gross * PA_PER_CO)) }))], faits: faitsDuNegoce(negociateur, bargainPctVal, 'vente') };
 }
 
 /** 3. Marchandage opposé (vendeur PJ +DR, l.387-397) — jet de héros (`openRoll`) pour le héros ; le
@@ -438,7 +439,7 @@ export function vendreAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   if (chance.ragot) {
     const best = partyAssisted(get().party, { skill: { id: 'ragot' } });
     if (!best) {
-      log(get, set, [t('port.noCamelot', { label, relation: sellRelation(st.port, lot.cargoId) === 'surplus' ? t('port.hasSurplus') : t('port.produces') })]);
+      log(get, set, [ligneDeTexte(t('port.noCamelot', { label, relation: sellRelation(st.port, lot.cargoId) === 'surplus' ? t('port.hasSurplus') : t('port.produces') }))]);
       return;
     }
     openPartyTest(get, set, {
@@ -461,7 +462,7 @@ function decharger(get: Get, set: Set, lotId: IdDeCargaison): boolean {
 
 /** Au DÉCHARGEMENT du lot `uid` dans le port de l'escale : la perte en attente (`perteAuDechargement`) le
  *  frappe, puis est levée ; rend le journal. MDG 15 l.250 */
-function dechargerLeLot(get: Get, set: Set, uid: string): string[] {
+function dechargerLeLot(get: Get, set: Set, uid: string): EntreeDuJournal[] {
   const vessel = get().vessel;
   const perte = vessel?.perteAuDechargement;
   if (!vessel || perte === undefined) return [];
@@ -470,7 +471,7 @@ function dechargerLeLot(get: Get, set: Set, uid: string): string[] {
   const cargo = (vessel.cargo ?? []).flatMap((l) => (l.uid !== uid ? [l] : l.enc > perdus ? [{ ...l, enc: l.enc - perdus }] : []));
   const { perteAuDechargement: _p, ...reste } = vessel;
   set({ vessel: { ...reste, cargo } });
-  return [t('eff.perteDechargee', { enc: perdus, cargo: findCargoById(lot.cargoId)?.label ?? lot.cargoId })];
+  return [ligneDeTexte(t('eff.perteDechargee', { enc: perdus, cargo: findCargoById(lot.cargoId)?.label ?? lot.cargoId }))];
 }
 
 /** Refus de brader le lot `cargoId` au port ouvert : `refusDeGesteSurLeGroupe`, puis port qui ne rachète pas ce
@@ -495,7 +496,7 @@ export function jeterAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   const nextCargo = (vessel.cargo ?? []).filter((l) => l.uid !== lotId);
   distributeCredit(get, set, fromBrass(gross * PA_PER_CO));
   set({ vessel: { ...vessel, cargo: nextCargo } });
-  log(get, set, [t('port.dumped', { enc: lot.enc, label, pct, money: formatMoney(fromBrass(gross * PA_PER_CO)) })]);
+  log(get, set, [ligneDeTexte(t('port.dumped', { enc: lot.enc, label, pct, money: formatMoney(fromBrass(gross * PA_PER_CO)) }))]);
 }
 
 /** Rôles recrutables à quai : ceux dont le profil porte un barème d'embauche (`soldeDuRole`, MDG 14 l.293-302). */
@@ -521,7 +522,7 @@ export function refusDeDebarquement(vessel: Jeu['vessel'], roleId: string, refus
  *  MDG 14 l.293-302) est prélevée à l'entretien (`resolveVesselWeek`) : le moteur ne débite JAMAIS à
  *  l'embauche (aucune avance dans le modèle), la bourse ne bouge pas ici. Un rôle sans barème n'est
  *  pas recrutable. Renvoie le journal (ligne de solde totale recalculée). */
-export function recruterLEquipage(get: Get, set: Set, roleId: string, count = 1): string[] {
+export function recruterLEquipage(get: Get, set: Set, roleId: string, count = 1): EntreeDuJournal[] {
   const refus = refusDEmbauche(roleId, refusDeGesteAQuai(get()));
   if (refus) { refuserGeste(get, set, refus); return []; }
   const vessel = garanti(get().vessel, 'vessel', 'navire de l’embauche');
@@ -531,14 +532,14 @@ export function recruterLEquipage(get: Get, set: Set, roleId: string, count = 1)
   const recrute = inscrireLesRecrues(vessel, roleId, count);
   if (!recrute.admis) { refuserGeste(get, set, t('eff.equipageComplet')); return []; }
   set({ vessel: recrute.vessel });
-  const lines = [t('port.hired', { count: recrute.admis, role: role.label, wage: formatMoney(priceToMoney(solde.weekly)), total: formatMoney(fromBrass(weeklyCrewWageBrass(recrute.vessel.crew))) })];
+  const lines = [ligneDeTexte(t('port.hired', { count: recrute.admis, role: role.label, wage: formatMoney(priceToMoney(solde.weekly)), total: formatMoney(fromBrass(weeklyCrewWageBrass(recrute.vessel.crew))) }))];
   log(get, set, lines);
   return lines;
 }
 
 /** DÉBARQUEMENT d'un membre salarié à quai (#228) : retire `count` PNJ du rôle `roleId` (poste supprimé
  *  s'il tombe à 0). Aucune indemnité modélisée (le moteur ne débite qu'à la paie). Renvoie le journal. */
-export function renvoyerLEquipage(get: Get, set: Set, roleId: string, count = 1): string[] {
+export function renvoyerLEquipage(get: Get, set: Set, roleId: string, count = 1): EntreeDuJournal[] {
   const refus = refusDeDebarquement(get().vessel, roleId, refusDeGesteAQuai(get()));
   if (refus) { refuserGeste(get, set, refus); return []; }
   const vessel = garanti(get().vessel, 'vessel', 'navire du débarquement');
@@ -547,7 +548,7 @@ export function renvoyerLEquipage(get: Get, set: Set, roleId: string, count = 1)
   const { variation } = applyVesselCrewLoss(get, set, demandes, { roleId, registre: 'crew' });
   if (!variation) return [];
   const role = findCrewRoleById(roleId);
-  const lines = [t('port.dismissed', { count: variation, role: role?.label ?? roleId, total: formatMoney(fromBrass(weeklyCrewWageBrass(get().vessel?.crew))) })];
+  const lines = [ligneDeTexte(t('port.dismissed', { count: variation, role: role?.label ?? roleId, total: formatMoney(fromBrass(weeklyCrewWageBrass(get().vessel?.crew))) }))];
   log(get, set, lines);
   return lines;
 }
@@ -588,17 +589,17 @@ export function devisDAvitaillement(vessel: Jeu['vessel'], bourse: Money, refusD
 
 /** AVITAILLEMENT de la cale à quai : le groupe paie le devis (`devisDAvitaillement`), chaque vivre va à sa part des
  *  vivres de la cale, les tonneaux à son eau douce. Renvoie le journal. MDG 14 l.238-252 ; MDG 15 l.262 */
-export function avitaillerLeNavire(get: Get, set: Set, quantites: QuantitesDeVivres, tonneaux: number): string[] {
+export function avitaillerLeNavire(get: Get, set: Set, quantites: QuantitesDeVivres, tonneaux: number): EntreeDuJournal[] {
   const devis = devisDAvitaillement(get().vessel, partyMoneyTotal(get), refusDeGesteAQuai(get()), quantites, tonneaux);
   if (devis.refus) { refuserGeste(get, set, devis.refus); return []; }
   payFromGroup(get, set, devis.total, { purpose: 'avitaillement navire' });
   const achats = (Object.entries(quantites) as [Id<'trapping'>, number][]).filter(([, n]) => n > 0);
   const lines = [
-    t('port.avitaille', { rations: achats.reduce((s, [, n]) => s + n, 0), tonneaux, cost: formatMoney(devis.total) }),
+    ligneDeTexte(t('port.avitaille', { rations: achats.reduce((s, [, n]) => s + n, 0), tonneaux, cost: formatMoney(devis.total) })),
     ...achats.flatMap(([id, n]) => ajouterDesRations(get, set, n, id)),
     ...(tonneaux > 0 ? ajouterDeLEau(get, set, tonneaux) : []),
   ];
-  log(get, set, lines);
+  get().ecrireAuJournal(lines);
   return lines;
 }
 
@@ -638,7 +639,7 @@ export const TABLES = {
       const opp = resolveOpposed(heroTR, bumpSL(merchantRoll, sellerDR));
       const pct = variationDuNegoce(opp, 'achat', { joueur: hasBargainBonus(actor), marchand: merchantNegotiator });
       const bargainLine = t('port.bargainLine', { name: nomDe(actor), roll: heroTR.roll, opp: merchantRoll.roll, seller: sellerDR ? t('port.fragSellerDR', { dr: sellerDR }) : '', issue: pct === 0 ? t('port.priceUnchanged') : pct < 0 ? t('port.discount', { pct: -pct }) : t('port.surcharge', { pct }) });
-      return { consequences: consequencesDe(finalizePortBuy(get, set, cargoId, want, basePrice, pct, bargainLine, actor)) };
+      return { applique: finalizePortBuy(get, set, cargoId, want, basePrice, pct, bargainLine, actor) };
     },
     [PORT_SELL_BARGAIN_KIND]: (get, set, step) => {
       if (!estJete(step.result)) return {};
@@ -655,7 +656,7 @@ export const TABLES = {
       const opp = resolveOpposed(bumpSL(heroTR, sellerDR), merchantRoll);
       const bargainPctVal = variationDuNegoce(opp, 'vente', { joueur: hasBargainBonus(actor), marchand: merchantNegotiator });
       const bargainLine = t('port.bargainLine', { name: nomDe(actor), roll: heroTR.roll, opp: merchantRoll.roll, seller: sellerDR ? t('port.fragSellerDRSigned', { dr: `${sellerDR > 0 ? '+' : ''}${sellerDR}` }) : '', issue: bargainPctVal === 0 ? t('port.noEffect') : t('port.pctPlain', { pct: `${bargainPctVal > 0 ? '+' : ''}${bargainPctVal}` }) });
-      return { consequences: consequencesDe(finalizePortSale(get, set, lotId, sellEnc, offerPct, bargainPctVal, bargainLine, actor)) };
+      return { applique: finalizePortSale(get, set, lotId, sellEnc, offerPct, bargainPctVal, bargainLine, actor) };
     },
     [PORT_SELL_BUYER_KIND]: (get, set, step) => {
       if (!estJete(step.result)) return {};
@@ -669,14 +670,14 @@ export const TABLES = {
       const label = findCargoById(lot.cargoId)?.label ?? lot.cargoId;
       if (step.result.success) {
         chainStep(get, () => openPortSellBargainStep(get, set, lotId, sellEnc));
-        return attempt === 2 ? { consequences: freeCons([t('port.halfLot', { label, enc: sellEnc })]) } : {};
+        return attempt === 2 ? { applique: { lignes: [ligneDeTexte(t('port.halfLot', { label, enc: sellEnc }))], faits: [] } } : {};
       }
       if (attempt === 1 && retryHalf) {
         const half = Math.max(1, Math.floor(lot.enc / 2));
         chainStep(get, () => openPortSellBuyerStep(get, set, lotId, half, false, 2));
         return {};
       }
-      return { consequences: freeCons([t('port.noBuyer', { label, port: st.label, target: step.result.target })]) };
+      return { applique: { lignes: [ligneDeTexte(t('port.noBuyer', { label, port: st.label, target: step.result.target }))], faits: [] } };
     },
     [PORT_SELL_GOSSIP_KIND]: (get, set, step) => {
       const jet = step.result;
@@ -689,15 +690,15 @@ export const TABLES = {
       const actor = garanti(step.actorId ? actorIn(get(), step.actorId) : undefined, step.actorId, 'ragot au port');
       // Le Test de Ragot n'a pas de rangée propre : sa ligne se DÉRIVE (`traceLineOf`), jamais ré-imprimée à la main.
       // Né sans jet (LDB 09 l.30 ; #2588 Q1), il n'a ni dé ni cible à tracer : l'échec se dit sans eux.
-      const gossip = (issue: string) => freeCons([estJete(jet) ? traceLineOf({
+      const gossip = (issue: string): Applique => ({ lignes: [ligneDeTexte(estJete(jet) ? traceLineOf({
         who: nomDe(actor), label: t('port.gossipRow', { skill: refLabel('skills', { id: 'ragot' }), label }),
         roll: jet.roll, target: jet.target, sl: jet.sl, success: jet.success, issue,
-      }) : t('port.gossipSansJet', { name: nomDe(actor), issue })]);
+      }) : t('port.gossipSansJet', { name: nomDe(actor), issue }))], faits: [] });
       if (!jet.success) {
-        return { consequences: gossip(t('port.gossipFail', { relation: sellRelation(st.port, lot.cargoId) === 'surplus' ? t('port.hasSurplus') : t('port.produces') })) };
+        return { applique: gossip(t('port.gossipFail', { relation: sellRelation(st.port, lot.cargoId) === 'surplus' ? t('port.hasSurplus') : t('port.produces') })) };
       }
       chainStep(get, () => openPortSellBuyerStep(get, set, lotId, lot.enc, false, 1));
-      return { consequences: gossip(t('port.gossipOk')) };
+      return { applique: gossip(t('port.gossipOk')) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   generateursDEtal: {

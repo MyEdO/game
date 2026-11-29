@@ -1,0 +1,1472 @@
+{
+ "type": "projet",
+ "id": "paquet-de-test",
+ "label": "Paquet de test",
+ "icon": "scenario/entrainement",
+ "versionContenu": 1,
+ "maison": "fixture de test du commun — aucun livre ne publie ce paquet",
+ "scenes": [
+  {
+   "type": "scene",
+   "id": "scene-de-test-a",
+   "label": "Scène de test A",
+   "desc": "Scène de test.",
+   "dimensions": {
+    "w": 4,
+    "h": 4
+   },
+   "ambiance": "exterieur",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "depart",
+     "kind": "heroStart",
+     "pos": {
+      "x": 1,
+      "y": 1
+     }
+    },
+    {
+     "id": "objet-de-test",
+     "kind": "prop",
+     "pos": {
+      "x": 2,
+      "y": 2
+     },
+     "decor": {
+      "id": "tonneau"
+     },
+     "label": "Objet de test"
+    },
+    {
+     "id": "adversaire-de-test",
+     "kind": "personnage",
+     "creature": {
+      "id": "humain"
+     },
+     "pos": {
+      "x": 3,
+      "y": 0
+     },
+     "label": "Adversaire de test",
+     "dialogueId": {
+      "id": "dialogue-de-test"
+     }
+    }
+   ],
+   "dialogues": [
+    {
+     "id": "dialogue-de-test",
+     "start": {
+      "id": "noeud-de-test"
+     },
+     "nodes": [
+      {
+       "id": "noeud-de-test",
+       "desc": "Réplique de test.",
+       "choices": [
+        {
+         "id": "choix-test-etendu",
+         "label": "Escalader la paroi",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "extendedTest",
+             "skill": {
+              "id": "athletisme"
+             },
+             "difficulty": "complexe",
+             "label": "Test étendu de test",
+             "drCible": 2,
+             "flag": "test-etendu-fait"
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "choix-ops",
+         "label": "Ops",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "navire",
+             "ops": [
+              {
+               "op": "manann",
+               "facteur": {
+                "id": "pretre-sans-peche"
+               }
+              }
+             ]
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "triggers": [
+    {
+     "id": "declencheur-de-test",
+     "rect": {
+      "x": 0,
+      "y": 3,
+      "w": 4,
+      "h": 1
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "journal",
+         "desc": "Journal de test."
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "encounters": [
+    {
+     "id": "rencontre-de-test",
+     "members": [
+      {
+       "entityId": "adversaire-de-test",
+       "side": "ennemi"
+      }
+     ]
+    }
+   ],
+   "flags": {}
+  },
+  {
+   "type": "scene",
+   "id": "scene-de-test-b",
+   "label": "Scène de test B",
+   "desc": "Scène de test.",
+   "dimensions": {
+    "w": 4,
+    "h": 4
+   },
+   "ambiance": "exterieur",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "depart",
+     "kind": "heroStart",
+     "pos": {
+      "x": 1,
+      "y": 1
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [],
+   "flags": {},
+   "entryPoints": {
+    "arrivee": {
+     "x": 0,
+     "y": 2
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "scene-de-test-navale",
+   "label": "Scène de test navale",
+   "desc": "Scène de test.",
+   "dimensions": {
+    "w": 6,
+    "h": 4
+   },
+   "metresPerTile": 10,
+   "ambiance": "exterieur",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "coque-de-test",
+     "kind": "personnage",
+     "vehicule": {
+      "id": "cogue"
+     },
+     "pos": {
+      "x": 3,
+      "y": 2
+     },
+     "facing": "O",
+     "label": "Coque de test",
+     "crewIds": [
+      "matelot-de-test-1",
+      "matelot-de-test-2"
+     ],
+     "postes": [
+      {
+       "engin": {
+        "id": "canon-moyen"
+       },
+       "side": "tribord",
+       "crewIds": [],
+       "ammo": {
+        "boulet-et-poudre": 4
+       },
+       "selectedAmmo": {
+        "id": "boulet-et-poudre"
+       }
+      },
+      {
+       "engin": {
+        "id": "canon-moyen"
+       },
+       "side": "babord",
+       "crewIds": [],
+       "ammo": {
+        "boulet-et-poudre": 2
+       },
+       "selectedAmmo": {
+        "id": "boulet-et-poudre"
+       }
+      }
+     ],
+     "upgrades": [
+      {
+       "id": "renforce",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "id": "matelot-de-test-1",
+     "kind": "personnage",
+     "creature": {
+      "id": "humain"
+     },
+     "pos": {
+      "x": 3,
+      "y": 1
+     },
+     "label": "Matelot de test"
+    },
+    {
+     "id": "matelot-de-test-2",
+     "kind": "personnage",
+     "creature": {
+      "id": "humain"
+     },
+     "pos": {
+      "x": 4,
+      "y": 1
+     },
+     "label": "Matelot de test"
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [],
+   "flags": {}
+  },
+  {
+   "type": "scene",
+   "id": "scene-de-l-editeur",
+   "label": "Scène de l’éditeur",
+   "desc": "Scène de test.",
+   "dimensions": {
+    "w": 24,
+    "h": 16
+   },
+   "ambiance": "exterieur",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ],
+     "height": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "depart",
+     "kind": "heroStart",
+     "pos": {
+      "x": 20,
+      "y": 14
+     }
+    },
+    {
+     "id": "tonneau-de-l-editeur",
+     "kind": "prop",
+     "pos": {
+      "x": 19,
+      "y": 2
+     },
+     "decor": {
+      "id": "tonneau"
+     },
+     "label": "Tonneau de l’éditeur"
+    },
+    {
+     "id": "membre-de-l-editeur-1",
+     "kind": "personnage",
+     "creature": {
+      "id": "humain"
+     },
+     "pos": {
+      "x": 21,
+      "y": 2
+     },
+     "label": "Membre de test"
+    },
+    {
+     "id": "membre-de-l-editeur-2",
+     "kind": "personnage",
+     "creature": {
+      "id": "humain"
+     },
+     "pos": {
+      "x": 21,
+      "y": 4
+     },
+     "label": "Membre de test"
+    }
+   ],
+   "dialogues": [],
+   "triggers": [
+    {
+     "id": "combat-de-l-editeur",
+     "rect": {
+      "x": 19,
+      "y": 1,
+      "w": 4,
+      "h": 5
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startCombat",
+         "encounter": {
+          "id": "rencontre-de-l-editeur"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "encounters": [
+    {
+     "id": "rencontre-de-l-editeur",
+     "members": [
+      {
+       "entityId": "membre-de-l-editeur-1",
+       "side": "ennemi"
+      },
+      {
+       "entityId": "membre-de-l-editeur-2",
+       "side": "ennemi"
+      }
+     ]
+    }
+   ],
+   "flags": {}
+  }
+ ],
+ "worldMap": {
+  "id": "carte-de-test",
+  "label": "Carte de test",
+  "places": [
+   {
+    "id": "lieu-a",
+    "label": "Lieu A",
+    "pos": {
+     "x": 20,
+     "y": 50
+    },
+    "scene": {
+     "id": "scene-de-test-a"
+    },
+    "entry": "depart"
+   },
+   {
+    "id": "lieu-b",
+    "label": "Lieu B",
+    "pos": {
+     "x": 80,
+     "y": 50
+    },
+    "scene": {
+     "id": "scene-de-test-b"
+    }
+   },
+   {
+    "id": "lieu-c",
+    "label": "Lieu C",
+    "pos": {
+     "x": 50,
+     "y": 20
+    },
+    "scene": {
+     "id": "scene-de-test-b"
+    }
+   }
+  ],
+  "routes": [
+   {
+    "id": "route-a-b",
+    "a": {
+     "id": "lieu-a"
+    },
+    "b": {
+     "id": "lieu-b"
+    },
+    "km": 10,
+    "modes": [
+     "pied",
+     "diligence"
+    ],
+    "billets": {
+     "diligence": {
+      "prix": {
+       "exterieur": 2,
+       "interieur": 4
+      },
+      "depuis": {
+       "id": "lieu-a"
+      },
+      "marchandage": {
+       "presetId": "pnj-de-test",
+       "paliers": [
+        {
+         "seuil": 0,
+         "prix": {
+          "exterieur": 1,
+          "interieur": 2
+         }
+        }
+       ]
+      },
+      "maison": "fixture de test"
+     }
+    },
+    "provenances": {
+     "km": {
+      "maison": "fixture de test"
+     }
+    }
+   },
+   {
+    "id": "route-a-c",
+    "a": {
+     "id": "lieu-a"
+    },
+    "b": {
+     "id": "lieu-c"
+    },
+    "km": 12,
+    "modes": [
+     "pied"
+    ],
+    "ambush": {
+     "scene": {
+      "id": "scene-de-l-editeur"
+     },
+     "encounter": "rencontre-de-l-editeur"
+    },
+    "provenances": {
+     "km": {
+      "maison": "fixture de test"
+     }
+    }
+   },
+   {
+    "id": "route-b-c",
+    "a": {
+     "id": "lieu-b"
+    },
+    "b": {
+     "id": "lieu-c"
+    },
+    "km": 8,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "fixture de test"
+     }
+    }
+   }
+  ]
+ },
+ "narratif": {
+  "affaires": [],
+  "indices": [],
+  "presetsPnj": [
+   {
+    "id": "pnj-de-test",
+    "base": {
+     "id": "humain"
+    },
+    "profil": {
+     "label": "PNJ de test",
+     "maison": "fixture de test"
+    }
+   }
+  ],
+  "objets": [],
+  "etats": [],
+  "documents": [
+   {
+    "id": "document-de-test",
+    "titre": "Document de test",
+    "prose": "Texte de test."
+   }
+  ],
+  "ouverture": {
+   "titre": "Ouverture de test",
+   "pitch": "Pitch de test."
+  }
+ }
+}

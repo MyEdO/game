@@ -6,7 +6,7 @@ import { createHero } from '../engine/character';
 import { traceLineOf, testTraceLabel } from '../engine/traceLine';
 import { deElide } from '../i18n';
 import { startCascade, runCascadeImmediate } from './cascade';
-import { spyApplier } from './cascade.testkit';
+import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import type { CascadeStep, PendingReload, PendingTest } from './pendings';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
@@ -22,21 +22,21 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * l'issue se DÉCLARE au flux (`spec.issue`) et se journalise au VERBE TERMINAL `apply`, une fois.
  */
 describe('le dériveur — patron unique de la ligne de dé', () => {
-  it('porteur + DR : « qui — libellé : dé/cible → issue (DR ±n) »', () => {
+  it('porteur + DR : « qui — libellé : dé/cible, issue (DR ±n) »', () => {
     expect(traceLineOf({ who: fixtureText('Brawn'), label: 'Résistance', roll: 45, target: 60, sl: 2, success: true }))
-      .toBe('Brawn — Résistance : 45/60 → réussi (DR +2).');
+      .toBe('Brawn — Résistance : 45/60, réussi (DR +2).');
   });
 
   it('issue du DOMAINE quand il en a une plus précise que réussi/échec', () => {
     expect(traceLineOf({ who: fixtureText('Brawn'), label: 'Faim', roll: 78, target: 30, sl: -5, success: false, issue: 'ÉCHEC' }))
-      .toBe('Brawn — Faim : 78/30 → ÉCHEC (DR -5).');
+      .toBe('Brawn — Faim : 78/30, ÉCHEC (DR -5).');
   });
 
   it('sans porteur (le libellé nomme déjà qui lance) et sans DR (le jet n’en porte pas)', () => {
     expect(traceLineOf({ label: 'Contre-sort de Gunther', roll: 12, target: 55, sl: 4, success: true, issue: 'le Sort est DISSIPÉ' }))
-      .toBe('Contre-sort de Gunther : 12/55 → le Sort est DISSIPÉ (DR +4).');
+      .toBe('Contre-sort de Gunther : 12/55, le Sort est DISSIPÉ (DR +4).');
     expect(traceLineOf({ label: 'Épée — Disponibilité', roll: 33, target: 70, success: true, issue: 'disponible ×2' }))
-      .toBe('Épée — Disponibilité : 33/70 → disponible ×2.');
+      .toBe('Épée — Disponibilité : 33/70, disponible ×2.');
   });
 
   it('libellé absent → « Test » (repli du patron, jamais une ligne muette)', () => {
@@ -45,7 +45,7 @@ describe('le dériveur — patron unique de la ligne de dé', () => {
 
   it('Test résolu SANS fenêtre : le libellé porte la Compétence ET sa Difficulté (elle ne se lit nulle part ailleurs)', () => {
     expect(traceLineOf({ who: fixtureText('Brawn'), label: testTraceLabel('Résistance', 'difficile'), roll: 45, target: 60, sl: 2, success: true }))
-      .toBe('Brawn — Test de Résistance Difficile (−20) : 45/60 → réussi (DR +2).');
+      .toBe('Brawn — Test de Résistance Difficile (−20) : 45/60, réussi (DR +2).');
   });
 
   /** La PRÉPOSITION s'élide devant une voyelle (« Test d'Initiative », jamais « Test de Initiative ») —
@@ -102,14 +102,14 @@ describe('partition anti-doublon — la ligne de dé n’existe QUE sans fenêtr
     return h;
   }
   const step = (id: string, actorId: string): CascadeStep =>
-    ({ id, kind: cleDeFixture('tally'), actorId, label: fixtureText(id), rollLabel: 'Résistance', base: 55, target: 55, result: null });
+    ({ teste: TESTE_DE_TEST, id, kind: cleDeFixture('tally'), actorId, label: fixtureText(id), rollLabel: 'Résistance', base: 55, target: 55, result: null });
 
   it('pilote IMMÉDIAT (aucune fenêtre) : l’étape MONO reçoit SA ligne de dé, dérivée', () => {
     banc.getState().ensemencerLeTirage(3);
     const h = hero();
     runCascadeImmediate(banc.getState, banc.setState, [step('s1', h.id)]);
-    const traces = banc.getState().journal.filter((l) => /^Brawn — Résistance : \d+\/55 → (réussi|échec) \(DR [+-]\d+\)\.$/.test(l));
-    expect(traces, `journal:\n${banc.getState().journal.join('\n')}`).toHaveLength(1);
+    const traces = banc.getState().journal.filter((l) => /^Brawn — Résistance : \d+\/55, (réussi|échec) \(DR [+-]\d+\)\.$/.test(l.texte));
+    expect(traces, `journal:\n${banc.getState().journal.map((e) => e.texte).join('\n')}`).toHaveLength(1);
   });
 
   it('« Tout lancer » (modale ouverte sur le BILAN, chaque rangée montre son dé) : AUCUNE ligne de dé', () => {
@@ -117,14 +117,14 @@ describe('partition anti-doublon — la ligne de dé n’existe QUE sans fenêtr
     const h = hero();
     startCascade(banc.getState, banc.setState, { title: 'Nuit', purpose: 'test', steps: [step('s1', h.id)] });
     banc.getState().jetLancer('cascade');
-    expect(banc.getState().journal.filter((l) => /Résistance : \d+\/55/.test(l))).toEqual([]);
+    expect(banc.getState().journal.filter((l) => /Résistance : \d+\/55/.test(l.texte))).toEqual([]);
   });
 
   it('étape qui ARRIVE déjà résolue (son dé a été montré ailleurs) : aucune ligne de dé au pilote immédiat', () => {
     const h = hero();
     const resolved: CascadeStep = { ...step('s1', h.id), result: { roll: 12, target: 55, sl: 4, success: true } };
     runCascadeImmediate(banc.getState, banc.setState, [resolved]);
-    expect(banc.getState().journal.filter((l) => /Résistance : 12\/55/.test(l))).toEqual([]);
+    expect(banc.getState().journal.filter((l) => /Résistance : 12\/55/.test(l.texte))).toEqual([]);
   });
 });
 
@@ -138,8 +138,8 @@ describe('le verbe terminal `apply` — l’issue se journalise UNE fois, au gou
     } as unknown as PendingTest;
     banc.setState({ pendingTest: pt });
     banc.getState().jetValider('test');
-    const issues = banc.getState().journal.filter((l) => l.includes('Brawn réussit.'));
-    expect(issues, `journal:\n${banc.getState().journal.join('\n')}`).toHaveLength(1);
+    const issues = banc.getState().journal.filter((l) => l.texte.includes('Brawn réussit.'));
+    expect(issues, `journal:\n${banc.getState().journal.map((e) => e.texte).join('\n')}`).toHaveLength(1);
   });
 
   it('canal COMBAT (rechargement) : `apply` REND la ligne sans écrire au journal narratif (le site la tisse dans son `set`)', () => {
@@ -151,8 +151,8 @@ describe('le verbe terminal `apply` — l’issue se journalise UNE fois, au gou
     } as PendingReload;
     const lines = FLOWS.rechargement.apply(banc.getState, { p: pr, ctx: { after: 2, weapon: 'Arquebuse' } });
     expect(lines).toHaveLength(1);
-    expect(lines[0]).toContain('Arquebuse');
-    expect(lines[0]).toContain('Brawn');
+    expect(lines[0].texte).toContain('Arquebuse');
+    expect(lines[0].texte).toContain('Brawn');
     expect(banc.getState().journal, 'canal COMBAT : rien dans le journal narratif').toEqual([]);
   });
 

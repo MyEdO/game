@@ -22,10 +22,14 @@ import { interludeEnVue } from '../noyau/interludeEnVue';
 import { bancDeLInterlude } from '../noyau/interlude.testkit';
 import { dayPhase, toDate } from '../engine/clock';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
+import { testScene } from '../scenes/test-fixture';
+import { catalogueDeLaPartie } from './contenu';
+
+const CATALOGUE = catalogueDeLaPartie([]);
 
 describe('projection d’un objet de campagne', () => {
   it('publie l’apparence de naissance, tenue en main, sur l’actif et dans la liste des combattants', () => {
-    const { partie } = ouvrirLaPartie(nouvelEntete('dome', { graine: 7 }), () => {});
+    const { partie } = ouvrirLaPartie(CATALOGUE, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const base = partie.etat();
       const { hero, narratif, candidats } = porteurDObjetDeCampagne(idsDeTest, 'hache_naine');
@@ -52,9 +56,27 @@ describe('projection d’un objet de campagne', () => {
   });
 });
 
+describe('projection d’une bête-compagnon (#4804)', () => {
+  it('publie le pion du chien du Ratier dans la liste des combattants, dans le camp du groupe, sur sa case', () => {
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'ratier', label: 'R', seed: 1 });
+    const banc = ouvrirLeBanc({ etat: { party: [hero] } });
+    try {
+      banc.getState().lancerLaScene(testScene());
+      const chien = banc.getState().possessions.find((p) => p.ownerId === hero.id && p.nature === 'bete')!;
+      banc.getState().lancerLeCombat('enc-mutants');
+      const vue = projeter(banc.getState(), 0, 0, { autres: 100, offres: 100, cibles: 100, gestes: 100, entites: 100 });
+      const pion = vue.combat!.voisins.liste.find((c) => c.id === chien.uid);
+      const pos = banc.getState().battle!.combatants.find((c) => c.id === chien.uid)!.pos!;
+      expect(pion).toMatchObject({ camp: 'heros', horsCombat: false, pos: [pos.x, pos.y, pos.z ?? 0] });
+    } finally {
+      banc.abandonner();
+    }
+  });
+});
+
 describe('projection des cibles du Tab (`combat.cibles`)', () => {
   it('Frénésie, deux adversaires adjacents : seule la cible imposée est publiée (LDB 21 l.33)', () => {
-    const { partie } = ouvrirLaPartie(nouvelEntete('dome', { graine: 7 }), () => {});
+    const { partie } = ouvrirLaPartie(CATALOGUE, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const base = partie.etat(); // pause de début de Round ouverte : refermée ci-dessous
       const heros = { ...base.battle!.combatants.find((c) => c.kind === 'heros')!, pos: { x: 6, y: 6 }, engagedWith: [], psychState: [{ type: 'frenesie' }] } as Combatant;

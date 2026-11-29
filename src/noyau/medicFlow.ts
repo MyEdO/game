@@ -15,6 +15,7 @@
  * joue par `jetLancer('soins')`. Acte PAYANT (PNJ `medicalAid`, LDB 75 : l'aide médicale se paie à l'acte, 4-6
  * pistoles) : débit au lancer ; arrêter une opération jamais commencée rembourse.
  */
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { locationLabel } from '../engine/types';
 import type { IdDePlaieDeLOperation } from './designations';
 import { garanti } from '../lib/garanti';
@@ -23,7 +24,8 @@ import { battleRng } from './battleRng';
 import { d10 } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import { extendedTestStep } from '../engine/tests';
-import { addCondition, loseWounds, releaseConditionLocks } from '../engine/conditions';
+import { addCondition, faitsDesPoses, loseWounds, releaseConditionLocks } from '../engine/conditions';
+import { constaterDans, type Applique } from '../engine/faits';
 import { isHealable } from '../engine/healing';
 import { removeSurgicalTrauma, recoverDisabledLimb } from '../engine/trauma';
 import { toMoney } from '../engine/money';
@@ -50,6 +52,7 @@ import { flowStakeRef } from '../data';
 import type { PendingHeal } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
+import type { GesteFermable } from './actionsDuNoyau';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -58,7 +61,7 @@ import { nomDe } from '../engine/nom';
 /** Refus d'ouvrir l'infirmerie, tenue par le PNJ `npc` s'il y en a un : la raison affichée, ou `null`. En combat, les
  *  soins passent par la console. Sur un patient DEMANDÉ (`heroId`), son refus (`refusDuPatient`) ; sinon, il faut un
  *  patient qui s'offre, et le refus dit pourquoi le premier blessé ne s'offre pas. Verdict UNIQUE du geste
- *  `ouvrirLeMedecin` et du bouton Soins de la fiche. */
+ *  `ouvrirLeMedecin` et de son offre (`gesteDeSoins`). */
 export function refusDeSoins(s: Pick<Jeu, 'battle' | 'party'>, heroId?: string, npc?: MedicNpc): string | null {
   const enCombat = refusEnCombat('medic.inCombat')(s);
   if (enCombat) return enCombat;
@@ -66,6 +69,11 @@ export function refusDeSoins(s: Pick<Jeu, 'battle' | 'party'>, heroId?: string, 
   if (patientParDefaut(s, npc)) return null;
   const blesse = s.party.find(isHealable);
   return blesse ? refusDuPatient(s, blesse.id, { npc }) : t('medic.personneASoigner');
+}
+
+/** L'offre de soigner le patient `patientId` (`ouvrirLeMedecin`) : son refus, `refusDeSoins`. PUR. */
+export function gesteDeSoins(s: Pick<Jeu, 'battle' | 'party'>, patientId: string): GesteFermable {
+  return { geste: { verbe: 'ouvrirLeMedecin', args: [patientId] }, refus: refusDeSoins(s, patientId) };
 }
 
 /** Le premier héros que l'infirmerie soigne (`refusDuPatient`). */
@@ -89,9 +97,9 @@ export function plaiesNommees(s: Jeu): { uid: IdDePlaieDeLOperation; libelle: st
 
 /** APPLIQUE une passe de l'opération étendue (calque `jetValider('testEtendu')`) : prend le jet FIGÉ de `pendingSurgery`
  *  (déjà roulé + influencé en modale) et cumule le DR (repart à 0 sous 0, LDB 12 l.174).
- *  - `kind:'chirurgie'` : chaque passe inflige 1d10 PB + 1 Hémorragie (LDB 10 l.184) ; à 0 PB → interruption.
- *    Cible atteinte → Blessure Critique réparée + Test d'infection du PATIENT (LDB 10 l.184) DIFFÉRÉ en ÉTAPE de
- *    cascade INFLUENÇABLE (`maladieDeFinDeCombat`, jumeau de fin de combat).
+ *  - `kind:'chirurgie'` : chaque passe inflige 1d10 PB + 1 Hémorragie (LDB 10 l.184). Cible atteinte, même à 0 PB →
+ *    Blessure Critique réparée + Test d'infection du PATIENT (LDB 10 l.184) DIFFÉRÉ en ÉTAPE de cascade INFLUENÇABLE
+ *    (`maladieDeFinDeCombat`, jumeau de fin de combat) ; cible manquée à 0 PB → interruption (#5173).
  *  - `kind:'reeducation'` (« Épaule luxée »/« Genou démis », LDB 18 l.120/179) : AUCUN dégât. Cible DR 6 atteinte →
  *    usage du membre rendu (séquelle « membre désactivé » retirée) + `recoveryPenalty` posé à la cible avec une
  *    durée d'horloge PARTAGÉE de 1d10 jours (charMod −10 / `moveScale` jambe) ; pas de Test d'infection.
@@ -107,18 +115,16 @@ function appliquerLaPasse(get: Get, set: Set): void {
   const recovery = sg.kind === 'reeducation';
   const verb = recovery ? t('medic.verbRecovery') : t('medic.verbSurgery');
   const harm = recovery ? 0 : battleRng().int(1, 10);
-  if (!recovery) { loseWounds(patient, harm); addCondition(patient, 'hemorragique'); } // dégâts d'une passe de Chirurgie (LDB 10 l.184)
-  const log: string[] = [t('medic.pass', { healer: sg.healerName, verb, patient: nomDe(patient), dr: `${ps.sl >= 0 ? '+' : ''}${ps.sl}`, cum, target: sg.drCible, suite: recovery ? t('medic.fragPassEnd') : t('medic.fragPassHarm', { harm }) })];
-  if (!recovery && patient.wounds.current <= 0) { // « de fortes chances de tuer » (LDB 10) : on interrompt
-    log.push(t('medic.patientSinks', { patient: nomDe(patient) }));
-    set({ pendingSurgery: null, medic: { ...m, surgery: undefined } });
-    finishPlayerAction(get, set, log, 'soin');
-    return;
+  const consequences: Applique = { lignes: [], faits: [] };
+  if (!recovery) { // LDB 10 l.184
+    loseWounds(patient, harm, consequences);
+    for (const f of faitsDesPoses(patient, ['hemorragique'], () => addCondition(patient, 'hemorragique'))) constaterDans(consequences, f);
   }
+  const log: EntreeDuJournal[] = [ligneDeTexte(t('medic.pass', { healer: sg.healerName, verb, patient: nomDe(patient), dr: `${ps.sl >= 0 ? '+' : ''}${ps.sl}`, cum, target: sg.drCible, suite: recovery ? t('medic.fragPassEnd') : t('medic.fragPassHarm', { harm }) })), ...consequences.lignes];
   if (cum >= sg.drCible) { // cible atteinte
     if (recovery) {
       const { penalty, log: recLog } = recoverDisabledLimb(patient, sg.traumaUid);
-      log.push(...recLog);
+      log.push(...recLog.map((l) => ligneDeTexte(l)));
       // Pénalité 1d10 jours (LDB 18 l.120/179) : durée d'horloge PARTAGÉE (charMod −10 ET Mouvement ÷2 de la jambe
       // expirent ENSEMBLE) — `defaultUntilTime` fournit la même échéance à toutes les ops sans durée propre.
       if (penalty.length) {
@@ -129,7 +135,7 @@ function appliquerLaPasse(get: Get, set: Set): void {
       finishPlayerAction(get, set, log, 'soin');
       return;
     }
-    if (sg.traumaUid) log.push(...removeSurgicalTrauma(patient, sg.traumaUid)); // Chirurgie : Blessure Critique réparée (s'il y en a une à opérer)
+    if (sg.traumaUid) log.push(...removeSurgicalTrauma(patient, sg.traumaUid).map((l) => ligneDeTexte(l))); // Chirurgie : Blessure Critique réparée (s'il y en a une à opérer)
     log.push(...releaseConditionLocks(patient, 'surgery').lignes); // verrous d'État « ne peut être retiré que par Chirurgie » (Hémorragie interne, LDB 18)
     set({ pendingSurgery: null, medic: { ...m, surgery: undefined } });
     finishPlayerAction(get, set, log, 'soin');
@@ -138,6 +144,12 @@ function appliquerLaPasse(get: Get, set: Set): void {
     // Chance/Résilience + auto-succès Résistance (Menace : Maladie), LDB 17/10). La contraction
     // (`applyContraction`) est appliquée à la VALIDATION de l'étape, jamais avant l'influence.
     openContractionCascade(get, set, patient, 'infection-mineure', 'accessible', t('medic.afterSurgery'));
+    return;
+  }
+  if (!recovery && patient.wounds.current <= 0) { // #5173
+    log.push(ligneDeTexte(t('medic.patientSinks', { patient: nomDe(patient) })));
+    set({ pendingSurgery: null, medic: { ...m, surgery: undefined } });
+    finishPlayerAction(get, set, log, 'soin');
     return;
   }
   // Passe intermédiaire : cumule (medic.surgery), journalise, et RÉOUVRE la passe suivante (FLOWS.chirurgie).
@@ -155,7 +167,7 @@ function abandonnerLOperation(get: Get, set: Set): void {
   if (!m || !sg) { set({ pendingSurgery: null }); return; }
   if (!sg.last && sg.paidCost && m.patientId) distributeCredit(get, set, toMoney(sg.paidCost)); // remboursé au groupe (payeur), symétrique du débit `payFromGroup`
   set({ pendingSurgery: null, medic: { ...m, surgery: undefined } });
-  if (sg.last) get().ecrireAuJournal(t('medic.interrupted', { healer: sg.healerName }));
+  if (sg.last) get().ecrireAuJournal(ligneDeTexte(t('medic.interrupted', { healer: sg.healerName })));
 }
 
 /** L'opération que le brouillon `p` arme, son prix `paidCost` débité. */

@@ -4,6 +4,7 @@
  * sort, ré-application « un par Round » via effet actif porteur.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast, overcastTargetCandidates } from './combatFlow';
@@ -21,7 +22,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const okRes = (sl: number): CastResult => ({ cast: true, roll: 21, target: 70, sl, isCritical: false, isFumble: false, log: 'lancé' });
+const okRes = (sl: number): CastResult => ({ cast: true, roll: 21, target: 70, sl, isCritical: false, isFumble: false, log: ligneDeTexte('lancé') });
 
 function pair() {
   const [priest, ally] = groupeDeScenario(idsDeTest, 'pretre', 'soldat');
@@ -41,7 +42,7 @@ describe('États à durée (ConditionInstance.roundsLeft)', () => {
     expect(hasCondition(c, 'sonne')).toBe(true);
     const log = endOfRound(c, makeRNG(1), idsDeTest);
     expect(hasCondition(c, 'sonne')).toBe(false);
-    expect(log.join('\n')).toMatch(/Sonné \(sort\) se dissipe/);
+    expect(log.map((e) => e.texte).join('\n')).toMatch(/Sonné \(sort\) se dissipe/);
   });
 
   it('un ajout NON temporisé efface la durée (on n\'écourte jamais un État normal)', () => {
@@ -107,14 +108,14 @@ describe('overcastTargetCandidates — cibles supplémentaires proposables (moda
     const downed = { ...stub('e3', 'ennemi', 3, 0), conditions: [{ id: 'inconscient', value: 1 }] }; // Mort Subite au dépassement : LDB 18 l.46
     const dead = { ...stub('e4', 'ennemi', 4), dead: true };
     const pool = [caster, stub('e1', 'ennemi', 1), stub('e2', 'ennemi', 2), downed, dead];
-    const ids = overcastTargetCandidates(null, pool, caster, 'e1', findSpellById('carreau')!, true, 'arcane', 0).map((c) => c.id);
+    const ids = overcastTargetCandidates(null, pool, caster, 'e1', findSpellById('carreau')!, 'arcane', 0).map((c) => c.id);
     expect(ids).toEqual(['e2']);
   });
 
   it('Projectile : les cibles supplémentaires doivent être À PORTÉE du Sort', () => {
     const caster = stub('w', 'heros', 0); // Carreau : Portée FM mètres → FM 30 = 15 cases
     const far = stub('e3', 'ennemi', 90);
-    const ids = overcastTargetCandidates(null, [caster, stub('e1', 'ennemi', 1), stub('e2', 'ennemi', 2), far], caster, 'e1', findSpellById('carreau')!, true, 'arcane', 0).map((c) => c.id);
+    const ids = overcastTargetCandidates(null, [caster, stub('e1', 'ennemi', 1), stub('e2', 'ennemi', 2), far], caster, 'e1', findSpellById('carreau')!, 'arcane', 0).map((c) => c.id);
     expect(ids).toEqual(['e2']);
   });
 
@@ -123,7 +124,7 @@ describe('overcastTargetCandidates — cibles supplémentaires proposables (moda
     const ko = stub('h2', 'heros', 1, 0);
     addCondition(ko, 'inconscient', 1);
     const dead = { ...stub('h3', 'heros', 2), dead: true };
-    const ids = overcastTargetCandidates(null, [caster, stub('h1', 'heros', 3), ko, dead], caster, 'h1', { range: null }, false, 'arcane', 0).map((c) => c.id);
+    const ids = overcastTargetCandidates(null, [caster, stub('h1', 'heros', 3), ko, dead], caster, 'h1', findSpellById('benediction-de-guerison')!, 'blessing', 0).map((c) => c.id);
     expect(ids).toEqual(['w', 'h2']);
   });
 });
@@ -134,7 +135,7 @@ describe('Surincantation (LDB 47 l.28-31)', () => {
     banc.setState({ party: [wiz] as Combatant[], pendingCast: { casterId: wiz.id, targetId: wiz.id, spellId: 'armure-aethyrique', missile: false, result: null } });
     banc.getState().jetRegler('incantation', 'surincantationDuree', 1);
     expect(banc.getState().pendingCast!.overcast).toBeUndefined();
-    expect(banc.getState().journal.slice(-1)[0]).toBe(t('jet.ferme.jetNonLance'));
+    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('jet.ferme.jetNonLance'));
   });
 
   it('les pas de Surincantation respectent le budget (+2 DR par allocation, au-delà du NI)', () => {
@@ -173,6 +174,6 @@ describe('Surincantation (LDB 47 l.28-31)', () => {
     const a = banc.getState().party.find((h) => h.id === ally.id)!;
     expect(p.activeEffects?.[0]).toMatchObject({ characteristic: 'capacite-de-combat', bonus: 10, duration: { scale: 'rounds', left: 12 } }); // 6 ×2
     expect(a.activeEffects?.[0]).toMatchObject({ characteristic: 'capacite-de-combat', bonus: 10, duration: { scale: 'rounds', left: 12 } }); // cible étendue
-    expect(banc.getState().journal.join('\n')).toMatch(/Surincantation/);
+    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/Surincantation/);
   });
 });

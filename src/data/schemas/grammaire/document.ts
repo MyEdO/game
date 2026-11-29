@@ -132,7 +132,7 @@ export type ChampsHorsEnveloppe<C> = { [K in keyof C]: K extends CleEnveloppe ? 
  * Vue TS de l'ENVELOPPE que la fabrique pose (`enveloppe()` ci-dessous), `type` élargi à `string`,
  * toutes clés exigibles optionnelles : la vue PARTAGÉE par tous les documents. Le dataset d'UN
  * document a, lui, son type exact au handle (`DatasetDuDocument`), que lit la porte `datasetDe`
- * (`src/data/datasets.ts`).
+ * (`src/data/schemas/datasets.ts`).
  */
 export type EnveloppeDocument = Omit<z.infer<z.ZodObject<ReturnType<typeof enveloppe>>>, 'type'> & { type: string };
 
@@ -734,7 +734,7 @@ export function document<T extends string, F extends FamilleDocument, C extends 
   const noms = { ...nomsEntree, ...tableTotale(clesPosees, k => META_CHARGE[k]), ...(declarees.length ? { variants: { label: LIBELLES_ENVELOPPE.variants } } : {}) };
   // PROSE de la partielle : les verrous de `avecProse` ci-dessous, sans obligation (#2206). Une
   // surcharge ne porte pas l'identité de ce qu'elle surcharge : l'`id` n'est pas un champ du patch.
-  const partielle = marquerProduit(corps.omit({ id: true }).partial(),'document', 'entreePartielle', champsDuDef).superRefine(
+  const partielle = marquerProduit(corps.omit({ id: true }).partial(),'document', 'entreePartielle', champsDuDef).check(
     refineProse({ type, exigeProse: false, porteurs: porteursDeProse }),
   ) as z.ZodObject<z.ZodRawShape>;
   const { id: _identite, ...nomsDuPatch } = noms;
@@ -754,7 +754,7 @@ export function document<T extends string, F extends FamilleDocument, C extends 
     : corps;
   // PROSE : les verrous du texte et de son adresse (`grammaire/prose.ts`, V1-V5), au même stade et
   // pour la même raison que le refine de provenance ci-dessus — PRÉ-sceau, sur l'entrée entière.
-  const avecProse = avecProvenance.superRefine(
+  const avecProse = avecProvenance.check(
     refineProse({ type, exigeProse: exiges.includes('desc'), porteurs: porteursDeProse }),
   ) as z.ZodObject<z.ZodRawShape>;
   // CHARGE par discriminant (`espace.chargeParDiscriminant`) : bornée au parse de l'entrée d'une liste,

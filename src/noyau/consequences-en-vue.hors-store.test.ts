@@ -13,7 +13,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { buildScene } from './mapSpec';
 import type { WorldMap } from './worldMap';
 import { jetsEnVue } from './jetsEnVue';
-import { projeter, rendreLaVue } from '../hoteTexte/vue';
+import { projeter, rendreLaVue } from '../../hotes/texte/vue';
 import type { CascadeStep } from './pendings';
 import { evaluateTest } from '../engine/tests';
 import { fixtureText } from '../i18n/fixtureText';
@@ -46,7 +46,7 @@ describe('une étape de cascade garde ses faits appliqués', () => {
   it('l’Exténué des rumeurs ratées : son fait et sa ligne, posés ensemble à la validation', () => {
     const etape = rumeursRatees();
     expect(etape.faits).toEqual([{ genre: 'etat', cible: 'h-artur', camp: 'groupe', id: 'extenue', valeur: 1 }]);
-    expect(etape.outcome?.map((l) => [l.text, l.tone])).toContainEqual(['Artur reçoit 1 État Exténué.', 'echec']);
+    expect(etape.outcome?.map((l) => [l.entree.texte, l.entree.ton])).toContainEqual(['Artur reçoit 1 État Exténué.', 'echec']);
   });
 
   it('la rangée du jet publie la conséquence, ton vu des héros', () => {

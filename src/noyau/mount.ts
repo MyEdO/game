@@ -4,9 +4,10 @@
  * la position et l'empreinte de la MONTURE (souvent Grande → 2×2). Module-feuille pur (aucun import de
  * combatFlow) : mute les combattants, l'appelant (store) re-set la bataille + émet SCENE_DIRTY.
  */
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { Combatant, Weapon } from '../engine/types';
 import { isOutOfAction } from '../engine/conditions';
-import { effectiveMovement } from '../engine/encumbrance';
+import { effectiveMovement, mouvementDeVol } from '../engine/encumbrance';
 import { sizeGap, type SizeCategory } from '../engine/size';
 import { fearSizeAsMount, runMovementBonus } from '../engine/combatFeatures/dispatch';
 import type { ModLine, AttackOptions } from '../engine/combat';
@@ -23,7 +24,7 @@ import { structureImmune } from '../engine/structures';
 import type { Pt } from './monde/path';
 import type { BattleState, Jeu } from './etat';
 import { sceneCombatModifiers } from './monde/sceneRules';
-import { inBattleId } from './monde/combatants';
+import { inBattleId, possessionEnJeu } from './monde/combatants';
 import { t } from '../i18n';
 import { chebyshev } from '../engine/grid';
 import { effectiveTalents } from '../engine/talentEffects';
@@ -265,12 +266,12 @@ export function handleMountDeath(battle: BattleState, scene: Scene, mount: Comba
 /** Balayage post-résolution : toute monture mise hors de combat désarçonne son cavalier (à pied, strict
  *  RAW). Retourne les lignes de journal des désarçonnements (vide si rien). Appelé depuis checkBattleOver,
  *  donc déclenché quelle que soit la cause de mise hors de combat (touche, sort de zone, mort lente, Nuée). */
-export function sweepDismountDeaths(battle: BattleState, scene: Scene): string[] {
-  const lines: string[] = [];
+export function sweepDismountDeaths(battle: BattleState, scene: Scene): EntreeDuJournal[] {
+  const lines: EntreeDuJournal[] = [];
   for (const mount of battle.combatants) {
     if (!mount.riderId || !isOutOfAction(mount)) continue;
     const rider = handleMountDeath(battle, scene, mount);
-    if (rider) lines.push(t('mount.unhorsed', { rider: nomDe(rider), mount: nomDe(mount) }));
+    if (rider) lines.push(ligneDeTexte(t('mount.unhorsed', { rider: nomDe(rider), mount: nomDe(mount) })));
   }
   return lines;
 }
@@ -280,16 +281,23 @@ export function sweepDismountDeaths(battle: BattleState, scene: Scene): string[]
 const hasAcrobatiesEquestres = (c: Combatant): boolean =>
   effectiveTalents(c).some((t) => (t.times ?? 0) > 0 && t.talentId === 'acrobaties-equestres');
 
-/** Mouvement effectif d'un combattant : celui de sa MONTURE s'il est cavalier (LDB 14 l.179), sinon le sien. */
-export function mountMovement(battle: BattleState, c: Combatant): number {
-  const mount = mountOf(battle, c);
-  return effectiveMovement(mount ?? c);
+/** Le Mouvement (caractéristique) effectif d'un combattant : celui de sa MONTURE s'il est cavalier (LDB 14 l.179),
+ *  sinon le sien. Celui que lisent la Course et la Charge (LDB 15 l.18-31). */
+export function mouvementDeMarche(battle: BattleState, c: Combatant): number {
+  return effectiveMovement(mountOf(battle, c) ?? c);
 }
 
-/** Le Mouvement qui compte pour la Course : celui du Tour (`mountMovement`, LDB 14 l.179) + le Sprinter de celui
- *  qui agit (LDB 11 l.41-47). SOURCE UNIQUE de l'issue du Test (`rollFlowSpecs`) et de la zone (`computeRunReach`). */
+/** Le budget de Déplacement du Tour : la Marche (`mouvementDeMarche`), ou le Vol s'il porte plus loin
+ *  (`mouvementDeVol`). LDB 85 l.433 */
+export function mountMovement(battle: BattleState, c: Combatant): number {
+  return Math.max(mouvementDeMarche(battle, c), mouvementDeVol(mountOf(battle, c) ?? c) ?? 0);
+}
+
+/** Le Mouvement qui compte pour la Course : celui de la Marche (`mouvementDeMarche`, LDB 14 l.179) + le Sprinter de
+ *  celui qui agit (LDB 11 l.41-47). SOURCE UNIQUE de l'issue du Test (`rollFlowSpecs`) et de la zone
+ *  (`computeRunReach`). */
 export function mouvementDeCourse(battle: BattleState, c: Combatant): number {
-  return mountMovement(battle, c) + runMovementBonus(c);
+  return mouvementDeMarche(battle, c) + runMovementBonus(c);
 }
 
 /** Cases de Mouvement encore disponibles ce Tour : budget du Tour moins le Mouvement déjà parcouru
@@ -346,17 +354,18 @@ export function defenseDodgeMods(s: Pick<Jeu, 'scene' | 'gameTime'>, defender: C
 
 /** Montures LIBRES que `rider` (à pied) peut enfourcher, de la plus proche à la plus lointaine :
  *  marquées `mountable`, du MÊME camp (on n'enfourche pas la monture d'un ennemi), sans cavalier, à une
- *  case de leur empreinte (LDB 14). SOURCE UNIQUE de la disponibilité de « Monter » — la pastille de
- *  CHAQUE monture en naît, et le dispatcher y retrouve celle qu'on a désignée. */
-export function mountablesNear(battle: BattleState, scene: Scene | null, rider: Combatant): Combatant[] {
+ *  case de leur empreinte (LDB 14) ; une possession en jeu (`possessionEnJeu`) ne s'offre qu'à son propriétaire (#4804).
+ *  SOURCE UNIQUE de la disponibilité de « Monter » — la pastille de CHAQUE monture en naît, et le dispatcher y retrouve
+ *  celle qu'on a désignée. */
+export function mountablesNear(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, rider: Combatant): Combatant[] {
   return battle.combatants
-    .filter((m) => m.mountable && m.kind === rider.kind && canMount(scene, rider, m))
+    .filter((m) => m.mountable && m.kind === rider.kind && canMount(scene, rider, m) && (possessionEnJeu(s, m.id)?.ownerId ?? rider.id) === rider.id)
     .map((m) => ({ m, d: m.pos && rider.pos ? chebyshev(m.pos, rider.pos) : Infinity }))
     .sort((a, b) => a.d - b.d)
     .map((x) => x.m);
 }
 
 /** La PLUS PROCHE des montures enfourchables (`mountablesNear`) — le défaut quand aucune n'est désignée. */
-export function mountableNear(battle: BattleState, scene: Scene | null, rider: Combatant): Combatant | undefined {
-  return mountablesNear(battle, scene, rider)[0];
+export function mountableNear(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, rider: Combatant): Combatant | undefined {
+  return mountablesNear(s, battle, scene, rider)[0];
 }

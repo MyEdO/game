@@ -1,4 +1,5 @@
 /** Issue d'un combat : victoire, défaite, butin, vol de cargaison (#327). */
+import { ligneDeTexte } from '../engine/journal';
 import { applyEffects, confierLaSuite, cloturer, jouerFlowEntier, attribuerLaLigne, harvestVictoryCreature } from './combatEffects';
 import * as massBattleFlow from './massBattleFlow';
 import { resumeSuspendedCascade } from './cascade';
@@ -6,6 +7,7 @@ import { applyLandCargoRaid } from './carriers';
 import { t } from '../i18n';
 import { flowFromEffects } from './monde/flow';
 import type { Get, Set } from './flowTypes';
+import { purgerEtats } from '../engine/conditions';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -19,10 +21,10 @@ export function creerActionsDIssueDeCombat(get: Get, set: Set) {
       const total = losses.reduce((n, l) => n + l.removed, 0);
       set({ ...patch, cargoRaid: false });
       if (total > 0) {
-        // Consequence structurée (#295) — issue en donnée + total, jamais un jet silencieux.
-        get().ecrireAuJournal(t('store.cargoRaid', { issue: t(outcome === 'fuite' ? 'store.cargoRaidFled' : 'store.cargoRaidBroken'), enc: total, pct, porteurs: losses.length > 1 ? t('store.fragCargoPorters', { n: losses.length }) : '' }));
+        // Conséquence structurée (#295) — issue en donnée + total, jamais un jet silencieux.
+        get().ecrireAuJournal(ligneDeTexte(t('store.cargoRaid', { issue: t(outcome === 'fuite' ? 'store.cargoRaidFled' : 'store.cargoRaidBroken'), enc: total, pct, porteurs: losses.length > 1 ? t('store.fragCargoPorters', { n: losses.length }) : '' })));
       } else if (outcome !== 'victoire' && pct > 0) {
-        get().ecrireAuJournal(t('store.cargoRaidNothing'));
+        get().ecrireAuJournal(ligneDeTexte(t('store.cargoRaidNothing')));
       }
     },
   } satisfies FabriqueDuNoyau;
@@ -73,9 +75,11 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
      *  `combatLost` alimente le camp allié (Duel l.223 : −20 ; Percée l.175 : Charge), et la bataille CONTINUE. */
     repli: () => {
       get().denouerLeVol('defaite'); // combat perdu = le convoi est pillé (vol-terrestre-defaite-pct, #327)
-      const heal = (c: import('../engine/types').Combatant): import('../engine/types').Combatant => ({
-        ...c, wounds: { ...c.wounds, current: c.wounds.max }, conditions: [], criticalWounds: 0, dead: false, outOfRencontre: false,
-      });
+      const heal = (c: import('../engine/types').Combatant): import('../engine/types').Combatant => {
+        const soigne = { ...c, wounds: { ...c.wounds, current: c.wounds.max }, criticalWounds: 0, dead: false, outOfRencontre: false };
+        purgerEtats(soigne, () => true, { lignes: [], faits: [] });
+        return soigne;
+      };
       set({ party: get().party.map(heal), battle: null, mode: 'exploration' });
       massBattleFlow.massBattleResumeCombat(get, set, 0, 'defaite');
       resumeSuspendedCascade(get, set); // teardown de combat (couture universelle), comme la victoire

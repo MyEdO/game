@@ -1,14 +1,19 @@
 /** Horloge de jeu : l'avance du temps et ce qui la suit hors combat (#668, #T2, #T3). */
-import { comptePasDifferes, confierLaSuite, fireScheduledEffects, OPS_DIFFEREES, pushReveal, type Applique } from './combatEffects';
+import { comptePorteursDeSuite, confierLaSuite, fireScheduledEffects, MAIN_RENDUE, pushReveal } from './combatEffects';
 import { purgeSurAvanceDHorloge } from './upkeep';
 import { TIME_COST } from '../engine/timeCost';
-import { outOfCombatUpkeep, reprendreEntretienDesRounds } from './outOfCombatUpkeep';
+import { jouerLEntretienDesRoundsEcoules, reprendreEntretienDesRounds } from './outOfCombatUpkeep';
 import { releaseSeatsOfDowned } from './combatFlow';
 import { type DeferredUpkeepTest, runDailyUpkeep } from './upkeep';
 import { nightBands } from './nightBands';
 import * as restFlow from './restFlow';
 import { openSequence } from './rollSeam';
 import { checkPartyWiped } from './partyWipe';
+import { surfaceTientLaMain } from './modalArbiter';
+import { refuserGeste } from './refusVisible';
+import { t } from '../i18n';
+import type { Jeu } from './etat';
+import type { GesteFermable } from './actionsDuNoyau';
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables } from './tablesPosees';
@@ -25,22 +30,16 @@ export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees)
   } satisfies FabriqueDuNoyau;
 }
 
-export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: number): Applique {
-  const rounds = Math.floor(minutes / TIME_COST.combatRound);
-  if (!get().battle && rounds > 0) return outOfCombatUpkeep(get, set, rounds);
-  return undefined;
-}
-
 /** Prépare l'entretien quotidien du pas d'horloge après les Rounds. */
 export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number) {
   if (!get().battle && minutes >= TIME_COST.combatRound) releaseSeatsOfDowned(get, set);
   const deferred: DeferredUpkeepTest[] = [];
-  const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t) }).map(({ text }) => text);
+  const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t) }).map(({ entree }) => entree);
   return { steps: nightBands(restFlow.deferredUpkeepSteps(get().party, deferred)), log };
 }
 
 function reprendreEntretienDeLHorloge(get: Get, set: Set, minutes: number, apresLesRounds?: true): void {
-  if (!apresLesRounds && jouerLEntretienDesRoundsEcoules(get, set, minutes) === OPS_DIFFEREES) {
+  if (!apresLesRounds && jouerLEntretienDesRoundsEcoules(get, set, minutes) === MAIN_RENDUE) {
     confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes, apresLesRounds: true }]);
     return;
   }
@@ -50,19 +49,38 @@ function reprendreEntretienDeLHorloge(get: Get, set: Set, minutes: number, apres
     if (log.length) pushReveal(set, { kind: 'round', title: 'Entretien quotidien', lines: log });
     if (steps.length) set({ deferredUpkeepQueue: [...get().deferredUpkeepQueue, ...steps] });
   } else {
-    if (steps.length) openSequence(get, set, { title: 'Entretien quotidien', icon: 'temps/nuit', purpose: 'upkeep', steps, log });
+    if (steps.length) openSequence(get, set, { title: 'Entretien quotidien', icon: 'temps/nuit', purpose: 'upkeep', steps });
     else if (log.length) pushReveal(set, { kind: 'round', title: 'Entretien quotidien', lines: log }, { purpose: 'upkeep' });
   }
   checkPartyWiped(get, set);
 }
 
+/** Refus du verbe `laisserPasserLeTemps` : en combat (le temps s'y compte en Rounds), sous une fenêtre qui tient la
+ *  main (`surfaceTientLaMain`), ou une durée qui n'est pas un nombre entier de minutes, au moins une ; `null` : le
+ *  temps passe. Verdict UNIQUE du verbe et de son offre (`gesteDeLaisserPasserLeTemps`). PUR. */
+function refusDeLaisserPasserLeTemps(s: Jeu, minutes: number): string | null {
+  if (s.battle) return t('temps.refus.enCombat');
+  if (surfaceTientLaMain(s)) return t('temps.refus.mainTenue');
+  return Number.isInteger(minutes) && minutes > 0 ? null : t('temps.refus.duree');
+}
+
+/** L'offre de laisser passer `minutes` minutes (`laisserPasserLeTemps`) : son refus, `refusDeLaisserPasserLeTemps`. PUR. */
+export function gesteDeLaisserPasserLeTemps(s: Jeu, minutes: number): GesteFermable {
+  return { geste: { verbe: 'laisserPasserLeTemps', args: [minutes] }, refus: refusDeLaisserPasserLeTemps(s, minutes) };
+}
+
 export function creerActionsDHorloge(get: Get, set: Set) {
   return {
+    laisserPasserLeTemps: (minutes) => {
+      const refus = refusDeLaisserPasserLeTemps(get(), minutes);
+      if (refus) return void refuserGeste(get, set, refus);
+      get().avancerLeTemps(minutes);
+    },
     avancerLeTemps: (minutes) => {
       if (minutes <= 0) return;
-      const avant = comptePasDifferes(get());
+      const avant = comptePorteursDeSuite(get());
       get().avancerLHorloge(minutes);
-      if (comptePasDifferes(get()) > avant) {
+      if (comptePorteursDeSuite(get()) > avant) {
         confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes }]);
         return;
       }

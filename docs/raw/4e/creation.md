@@ -350,6 +350,10 @@ Trois options, dans l'ordre :
 
 Voir le **Chapitre 3 : Classes et Carrières** pour les possessions spécifiques à chaque Carrière au Niveau 1. `LDB 05 l.569-576`
 
+> « Lorsque vous débutez la partie, vous obtenez toutes les Possessions de départ listées sous le premier Échelon de votre Évolution de Carrière. » — `LDB 05 l.572`
+
+Le Guide de l'équipement traite les acquisitions qui suivent la dotation de départ (`LDB 05 l.546`).
+
 ### Richesse initiale
 
 > « Découvrez le Statut de votre Personnage (Bronze, Argent ou Or, avec un numéro appelé Standing). Multipliez votre Standing par la Richesse initiale. »
@@ -659,8 +663,8 @@ Possessions : arme simple, haillons, respect des autres Frères Loups.
 ## Noms ogres — nom traditionnel ou reiklander
 
 - **Nom reiklander** — « N'hésitez pas à suivre les directives pour un nom humain (Reiklander) » (`ADE II 02 l.327`). En création, ce choix tire dans la banque humaine au sexe du personnage.
-- **Nom traditionnel** — « Pour générer un nom d'ogre, utilisez les deux tableaux de la page suivante et combinez les deux composantes. » (`ADE II 02 l.331`) Deux tirages indépendants, une racine et une terminaison accolées. Les deux listes de `names.json` suivent les faces 01 à 99 puis 00. Les cellules manquantes dans l'extraction VF sont attestées par la transcription VO d’*Archives of the Empire — Vol II*, « Grabbing a Bite — Ogre Player Characters », ch. 04 l.276-325.
-- **Exemple** — Tergarthash Gutrend (`ADE II 02 l.323`). La racine 65 et la terminaison 19 donnent Tergarthash. Les titres et noms de clan relèvent de leur usage propre (`ADE II 02 l.337-343`).
+- **Nom traditionnel** — « Pour générer un nom d'ogre, utilisez les deux tableaux de la page suivante et combinez les deux composantes. » (`ADE II 02 l.331`) Deux tirages indépendants, une racine et une terminaison accolées. Les deux listes de `names.json` suivent les faces 01 à 99 puis 00. Tables : `ADE II 02 l.334-357` (1re partie), `ADE II 02 l.361-382` (2e partie).
+- **Exemple** — Tergarthash Gutrend (`ADE II 02 l.323`). La racine 65 et la terminaison 19 donnent Tergarthash. Les titres et noms de clan relèvent de leur usage propre (`ADE II 02 l.384-390`).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecreationnoms-ogres-nom-traditionnel-ou-reiklander)
 

@@ -60,7 +60,8 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     const casc = banc.getState().pendingCascade!;
     expect(casc.participants).toHaveLength(1);
     const st = casc.participants[0];
-    expect(Object.keys(st).sort(), 'la déclaration, et rien d’autre').toEqual(['groupOwner', 'id', 'jet', 'kind']);
+    expect(Object.keys(st).sort(), 'la déclaration, et rien d’autre').toEqual(['groupOwner', 'id', 'jet', 'kind', 'meta']);
+    expect(st.meta, 'l’étape-hôte porte la suite du Flow qui l’a ouverte (#2689)').toEqual({ differeLaSuite: true });
     expect(st.jet).toBe('enfoncerLaPorte');
     expect(st.groupOwner).toBe(true);
     expect(st.actorId, 'un jet de GROUPE n’a pas d’acteur unique').toBeUndefined();
@@ -83,11 +84,11 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
         const projection = projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
         expect(projection.fenetre?.fermes[cle], 'motif transmis dans la fenêtre').toBe(motif);
         expect(fenetre?.gestes.find((geste) => geste.cle === cle)?.raison).toBe(motif);
-        expect(zonesDeLEcran(etat, projection, fenetre, null, SANS_ROSTER)['fenetre.gestes'].find((geste) => geste.id === cle))
+        expect(zonesDeLEcran(etat, projection, fenetre, null, SANS_ROSTER, [])['fenetre.gestes'].find((geste) => geste.id === cle))
           .toMatchObject({ type: 'bouton', refus: motif, jeu: { type: 'jetLancer', args: ['cascade'] } });
       }
       get().jetLancer('cascade');
-      expect(get().journal.slice(-1), 'refus local').toEqual([motif]);
+      expect(get().journal.map((e) => e.texte).slice(-1), 'refus local').toEqual([motif]);
       const refus: string[] = [];
       appliquerLIntentionDUnSiege(get, 1, 'jetLancer', ['cascade'], (texte) => refus.push(texte));
       expect(refus, 'refus rendu à l’invité').toEqual([motif]);
@@ -121,9 +122,9 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     expect(fenetreADessiner(avant)?.gestes.find((geste) => geste.cle === cle)?.raison).toBe(motifDeSiege);
     expect(fenetreADessiner(invite)?.gestes.find((geste) => geste.cle === cle)?.raison).toBe(motifDAttente);
     get().jetLancer('cascade');
-    expect(get().journal.slice(-1), 'refus de l’appel local direct').toEqual([motifDeSiege]);
+    expect(get().journal.map((e) => e.texte).slice(-1), 'refus de l’appel local direct').toEqual([motifDeSiege]);
     expect(appliquerLIntentionDUnSiege(get, 0, 'jetLancer', ['cascade'])).toBe('refusee');
-    expect(get().journal.slice(-2)).toEqual([motifDeSiege, motifDeSiege]);
+    expect(get().journal.map((e) => e.texte).slice(-2)).toEqual([motifDeSiege, motifDeSiege]);
     const refus: string[] = [];
     appliquerLIntentionDUnSiege(get, 1, 'jetLancer', ['cascade'], (texte) => refus.push(texte));
     expect(refus).toEqual([motifDAttente]);

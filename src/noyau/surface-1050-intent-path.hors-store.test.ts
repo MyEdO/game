@@ -13,6 +13,7 @@
  *  - Résistance (Menace) d'une étape de cascade (`jetResister('cascade')`).
  */
 import { describe, it, expect, beforeEach } from 'vitest';
+import { ligneDeTexte } from '../engine/journal';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet, type BattleState } from './etat';
 import { initialFields } from './stateFields';
@@ -21,7 +22,7 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { seedBattleRng } from './battleRng';
 import { bonus } from '../engine/characteristics';
 import type { Combatant, Weapon } from '../engine/types';
-import { cascadeDeTest } from './cascade.testkit';
+import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -77,7 +78,7 @@ function ouvreOpposition() {
     pendingCascade: cascadeDeTest([{ id: 's0', kind: cleDeFixture('castJet'), jet: 'incantation', groupOwner: true }]),
     pendingCast: {
       casterId: 'e1', targetId: 'h2', spellId: 'fauche-demon', missile: false,
-      result: { cast: true, roll: 30, target: 70, sl: 6, isCritical: false, isFumble: false, log: 'x' },
+      result: { cast: true, roll: 30, target: 70, sl: 6, isCritical: false, isFumble: false, log: ligneDeTexte('x') },
     } as never,
     pendingCastOpposition: { participants: [{ id: 'h2', interactive: true, result: null }], test: { characteristic: 'force-mentale' }, menace: 'magie' } as never,
   });
@@ -217,7 +218,7 @@ describe('#1050 — Résistance (Menace) d’une étape de cascade : routée sur
     setup();
     banc.setState({
       pendingCascade: cascadeDeTest([
-        { id: 'st0', kind: 'maladieDeFinDeCombat', actorId: 'h2', groupOwner: true, menace: 'magie', label: fixtureText('Menace'), target: 40, rollLabel: 'Résistance' },
+        { teste: TESTE_DE_TEST, id: 'st0', kind: 'maladieDeFinDeCombat', actorId: 'h2', groupOwner: true, menace: 'magie', label: fixtureText('Menace'), target: 40, rollLabel: 'Résistance' },
       ]),
     });
   };
@@ -250,7 +251,7 @@ describe('#3327 — Maladresse et dé d’étape : leurs verbes de jet se jouent
     expect(applyIntent(1, 'jetValider', ['maladresse'])).toBe('refusee');
     expect(applyIntent(0, 'jetValider', ['maladresse'])).toBe('appliquee');
     expect(banc.getState().pendingCascade, 'la Maladresse appliquée clôt l’étape').toBeNull();
-    expect(banc.getState().battle!.log.map((e) => e.text).join(' | '), 'les Oups ! tirés sont écrits au journal de combat').toMatch(/^e1 — Maladresse/);
+    expect(banc.getState().battle!.log.map((e) => e.entree.texte).join(' | '), 'les Oups ! tirés sont écrits au journal de combat').toMatch(/^e1 — Maladresse/);
   });
 
   it('jetLancer@cascadeTirage et jetImposerLeResultat@cascadeTirage : le dé de l’étape d’un héros se joue à SON siège', () => {

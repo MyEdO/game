@@ -10,6 +10,8 @@
  */
 import type { Get, Set } from './flowTypes';
 import type { Combatant } from '../engine/types';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { Possession } from '../engine/possession';
 import type { AnnonceDEtape, CascadeApplier, CascadeTableFold, ExtendedTestOutcomeApplier, TableStepDef, TableStepFamily } from './cascade';
 import type { CombatHook } from './combatHooks';
 import type { HitModifier } from './combat/hitModifiers';
@@ -52,7 +54,7 @@ export type ClotureApplier<K extends Cloture['verbe']> = (get: Get, set: Set, c:
 export type LanceurDeSort = (get: Get, set: Set, caster: Combatant, target: Combatant, spellId: string) => void;
 
 /** Le lancer GARANTI de l'Effet `castSpell` `mode:'forcerLaReussite'` (#98) : rend ses lignes de journal. */
-export type LanceurGaranti = (get: Get, set: Set, caster: Combatant, target: Combatant, spellId: string) => string[];
+export type LanceurGaranti = (get: Get, set: Set, caster: Combatant, target: Combatant, spellId: string) => EntreeDuJournal[];
 
 /** Un départage d'égalité déclaré, et le récit de ce qu'il a lu quand il en tient un. */
 export interface Departage {
@@ -169,6 +171,8 @@ export interface TablesDuJeu {
   readonly clotures: { readonly [K in Cloture['verbe']]: ClotureApplier<K> };
   readonly lancerLeSort: LanceurDeSort;
   readonly lancerLeSortGaranti: LanceurGaranti;
+  /** La projection hors rencontre d'une bête possédée (`laBeteHorsRencontre`, `monde/spawn`), lue par `betesHorsRencontre`. #4804 */
+  readonly projeterLaBeteHorsRencontre: (p: Possession & { nature: 'bete' }) => Combatant;
   /** Conséquence post-touche d'une manœuvre (LDB 85 l.213). */
   readonly apresToucheDeManoeuvre: ManeuverPostHitHook;
   /** Définitions de séquence, TOUTES (`SequenceFamilies`). */

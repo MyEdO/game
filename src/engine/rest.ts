@@ -29,8 +29,19 @@ import { Combatant, UpkeepDeferTest } from './types';
 import { RNG } from './dice';
 import { rollTest } from './tests';
 import { effectiveChar, bonus } from './characteristics';
-import { testValue } from './skills';
-import { removeCondition, reprendreConnaissance, stacks, hasCondition, nightmareCheck, syncDerivedConditions, derivedStacks } from './conditions';
+import { testValue, type TestDesigne } from './skills';
+import {
+  removeCondition,
+  reprendreConnaissance,
+  stacks,
+  hasCondition,
+  nightmareCheck,
+  syncDerivedConditions,
+  derivedStacks,
+  faitsDesPoses,
+  TEST_DES_CAUCHEMARS,
+} from './conditions';
+import { absorberDans, emettreDans, type Applique } from './faits';
 import { tickDisease, diseaseBlesseCount, applyDiseasePersist, diseaseDefs, maladieDeclaree, type CycleDeFiche, type Disease } from './disease';
 import { MINUTES_PER_DAY } from './clock';
 import { isStarving, isThirsty, isDeprived } from './provisions';
@@ -39,6 +50,9 @@ import { diseaseLabel } from '../data';
 import { t, type MsgKey } from '../i18n';
 import { nomDe } from './nom';
 import { garanti } from '../lib/garanti';
+import { ligneDeTexte, type EntreeDuJournal } from './journal';
+
+const RESISTANCE_DE_RECUPERATION: TestDesigne = { skill: { id: 'resistance' } }; // LDB 18 l.296
 
 /** États qui empêchent un repos réparateur. LDB 16 l.105 */
 function unstable(c: Combatant): boolean {
@@ -78,21 +92,21 @@ export function constatSansRecuperation(c: Combatant): { cle: MsgKey; params?: R
 /**
  * UNE journée de maladie (LDB 20) pour `c` — appelée par l'entretien quotidien (#T3) à CHAQUE
  * franchissement de jour (repos OU PAS) : fait avancer incubation/durée (`tickDisease`), applique les
- * soins d'un soignant (LDB 09-Compétences : « Pour chaque journée complète… la durée de la maladie est
- * réduite de 1, jusqu'à un minimum de 1 » — −1 jour SUPPLÉMENTAIRE par maladie active), puis réconcilie
+ * soins d'un soignant (LDB 09 l.265) sur une Durée qui court ce jour-là (MDG 14 l.232), puis réconcilie
  * les États PORTÉS par les passifs des symptômes (Malaise → Exténué l.188, Fièvre (Grave) → Inconscient
  * l.170) — SOCLE `syncDerivedConditions`, jamais un delta de compte par symptôme.
  * Mute `c`, renvoie le journal.
  */
 export function dailyDiseaseUpkeep(
   c: Combatant, rng: RNG, defer: UpkeepDeferTest, caredFor = false, peutDeclarer?: CycleDeFiche['peutDeclarer'],
-): string[] {
+): EntreeDuJournal[] {
   if (c.dead || !c.diseases?.length) return [];
+  const duree = new Map(c.diseases.filter(maladieDeclaree).map((dz) => [dz, dz.minutesLeft]));
   const log = tickDisease(c, MINUTES_PER_DAY, rng, defer, bonus(effectiveChar(c, 'endurance')), peutDeclarer);
   if (caredFor) {
     for (const dz of c.diseases ?? []) {
-      // −1 JOUR supplémentaire par maladie active, minimum 1 jour restant (LDB 09-Compétences).
-      if (maladieDeclaree(dz) && dz.minutesLeft > MINUTES_PER_DAY) dz.minutesLeft -= MINUTES_PER_DAY;
+      // LDB 09 l.265 ; MDG 14 l.232
+      if (dz.minutesLeft < (duree.get(dz) ?? 0) && dz.minutesLeft > MINUTES_PER_DAY) dz.minutesLeft -= MINUTES_PER_DAY;
     }
   }
   log.push(...syncDerivedConditions(c).lignes);
@@ -108,7 +122,7 @@ export function dailyDiseaseUpkeep(
  * Le foyer est CE module et non `disease.ts` : la réconciliation lit `conditions`, que `disease.ts` ne
  * peut pas importer (cycle mesuré `conditions` → `trauma` → `disease`).
  */
-export function applyDiseaseEnd(c: Combatant, diseaseName: string, success: boolean, sl: number, rng: RNG): string[] {
+export function applyDiseaseEnd(c: Combatant, diseaseName: string, success: boolean, sl: number, rng: RNG): EntreeDuJournal[] {
   const log = applyDiseasePersist(c, diseaseName, success, sl, rng);
   log.push(...syncDerivedConditions(c).lignes);
   return log;
@@ -120,14 +134,14 @@ export function applyDiseaseEnd(c: Combatant, diseaseName: string, success: bool
  * maladies (actives d'abord), avec immunité post-guérison (Vérole Urticante) et réconciliation
  * des États PORTÉS par les passifs de leurs symptômes. Mute `c`, renvoie le journal.
  */
-export function cureDiseases(c: Combatant, n: number): string[] {
+export function cureDiseases(c: Combatant, n: number): EntreeDuJournal[] {
   if (!c.diseases?.length || n <= 0) return [];
-  const log: string[] = [];
+  const log: EntreeDuJournal[] = [];
   const order = [...c.diseases].sort((a, b) => (maladieDeclaree(a) ? 0 : 1) - (maladieDeclaree(b) ? 0 : 1));
   const removed = new Set(order.slice(0, n));
   c.diseases = c.diseases.filter((d) => !removed.has(d));
   for (const d of removed) {
-    log.push(t('rest.cured', { name: nomDe(c), disease: diseaseLabel(d.id) }));
+    log.push(ligneDeTexte(t('rest.cured', { name: nomDe(c), disease: diseaseLabel(d.id) })));
     if (diseaseDefs()[d.id]?.immuneAfterCure) c.diseaseImmunities = [...(c.diseaseImmunities ?? []), d.id];
   }
   log.push(...syncDerivedConditions(c).lignes);
@@ -192,10 +206,11 @@ export function needsRecoveryRoll(c: Combatant): boolean {
  * si aucun jet n'était requis (PB plein, affamé). Sépare le jet (différable/influençable en cascade)
  * de sa CONSÉQUENCE : dissipation d'Exténué (sommeil, 16 l.91), soin volet a (DR+BE sur réussite) +
  * volet b (+BE inconditionnel, LDB 18 l.296), plafond « blessé » (l.110), réveil (l.28). Mute `c` ; renvoie
- * `{ wokeUp }` (l'appelant journalise — `restRecovery` agrège, la cascade journalise par étape).
+ * `{ wokeUp }` (l'appelant journalise — `restRecovery` agrège, la cascade journalise par étape) ; les sorties
+ * d'États du jour sont émises dans `a`.
  * Partagé par `restRecovery` (eager) et l'applicateur de cascade « recuperation » — zéro duplication.
  */
-export function applyRecoveryDay(c: Combatant, recoveryRoll: { sl: number; success: boolean } | null): { wokeUp: boolean } {
+export function applyRecoveryDay(c: Combatant, recoveryRoll: { sl: number; success: boolean } | null, a: Applique): { wokeUp: boolean } {
   if (c.dead || c.outOfRencontre || unstable(c)) return { wokeUp: false };
   const be = bonus(effectiveChar(c, 'endurance'));
   // Faim & Soif (LDB 18 l.338) : un héros PRIVÉ (affamé OU assoiffé) ne récupère ni PB ni Exténué naturellement.
@@ -207,7 +222,7 @@ export function applyRecoveryDay(c: Combatant, recoveryRoll: { sl: number; succe
   const blesse = diseaseBlesseCount(c);
   const fat = stacks(c, 'extenue');
   const removable = starving ? 0 : Math.max(0, fat - derives);
-  if (removable > 0) removeCondition(c, 'extenue', removable);
+  if (removable > 0) removeCondition(c, 'extenue', removable, a);
   const dayStartPB = c.wounds.current;
   const soin = refusDeRecuperation(c) === null;
   // volet a : DR + BE sur réussite (une fois par jour). SOURCE UNIQUE `applyHealWounds` — plafonné
@@ -224,20 +239,20 @@ export function applyRecoveryDay(c: Combatant, recoveryRoll: { sl: number; succe
   let wokeUp = false;
   if (c.wounds.current > 0) {
     c.roundsAtZero = 0;
-    wokeUp = reprendreConnaissance(c);
-    if (hasCondition(c, 'a-terre')) removeCondition(c, 'a-terre', stacks(c, 'a-terre'));
+    wokeUp = reprendreConnaissance(c, a);
+    if (hasCondition(c, 'a-terre')) for (const f of faitsDesPoses(c, ['a-terre'], () => removeCondition(c, 'a-terre', stacks(c, 'a-terre'), a))) emettreDans(a, c, f);
   }
   // Le réveil ci-dessus retire TOUT l'Inconscient : celui qu'un fait toujours vivant PORTE (Fièvre
   // (Grave), LDB 20 l.170 — « vous obligeant à rester alité ») revient par la réconciliation.
-  syncDerivedConditions(c);
+  absorberDans(a, syncDerivedConditions(c));
   return { wokeUp };
 }
 
-export function restRecovery(c: Combatant, rng: RNG, days = 1, bilan?: { jets: RestRoll[]; notes: string[] }): string[] {
+export function restRecovery(c: Combatant, rng: RNG, days = 1, bilan?: { jets: RestRoll[]; notes: string[] }): EntreeDuJournal[] {
   if (c.dead || c.outOfRencontre) return []; // un mort / éjecté ne se repose pas
-  const journal: string[] = [];
+  const journal: EntreeDuJournal[] = [];
   const ajouter = (cle: MsgKey, params?: Parameters<typeof t>[1]) => {
-    journal.push(t(cle, { ...params, name: nomDe(c) }));
+    journal.push(ligneDeTexte(t(cle, { ...params, name: nomDe(c) })));
     if (bilan) bilan.notes.push(t(cle, { ...params, name: '' }).trimStart());
   };
   // LDB 16 l.105 : un dormeur à stabiliser ne se repose pas du tout (ni Exténué, ni cauchemars).
@@ -256,18 +271,20 @@ export function restRecovery(c: Combatant, rng: RNG, days = 1, bilan?: { jets: R
     // volet a (LDB 18 l.296) : Test de Résistance Accessible (+20) — lancé seulement si utile (PB < max, non affamé).
     let roll: { sl: number; success: boolean } | null = null;
     if (needsRecoveryRoll(c)) {
-      const base = testValue(c, { skill: { id: 'resistance' } });
-      const res = rollTest(base, 'accessible', rng);
+      const base = testValue(c, RESISTANCE_DE_RECUPERATION);
+      const res = rollTest({ porteur: c.id, teste: RESISTANCE_DE_RECUPERATION }, base, 'accessible', rng);
       bilan?.jets.push({ kind: 'recuperation', base, target: res.target, roll: res.roll, sl: res.sl, success: res.success });
       roll = { sl: res.sl, success: res.success };
     }
     // Conséquence du jour (dissipation + soin volets a/b + plafond blessé + réveil) — logique PARTAGÉE.
-    if (applyRecoveryDay(c, roll).wokeUp) wokeUp = true;
+    const sortie: Applique = { lignes: [], faits: [] };
+    if (applyRecoveryDay(c, roll, sortie).wokeUp) wokeUp = true;
+    journal.push(...sortie.lignes);
     // Cauchemars (LDB 21 l.95) : une nuit marquée peut regagner un Exténué.
     if (c.nightmares) {
       const before = stacks(c, 'extenue');
       const out: { base: number; result: import('./tests').TestResult }[] = [];
-      nightmareCheck(c, testValue(c, { skill: { id: 'calme' } }), rng, out); // LDB 21 l.95 — Test de Calme, valeur de la porte
+      nightmareCheck(c, testValue(c, TEST_DES_CAUCHEMARS), rng, out); // LDB 21 l.95 — Test de Calme, valeur de la porte
       for (const o of out) bilan?.jets.push({ kind: 'cauchemar', base: o.base, target: o.result.target, roll: o.result.roll, sl: o.result.sl, success: o.result.success });
       if (stacks(c, 'extenue') > before) nightmareNights++;
     }

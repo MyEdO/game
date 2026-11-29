@@ -30,7 +30,7 @@ import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { validateScene } from './validateScene';
 import type { Combatant, Weapon } from '../engine/types';
 import { SCHEMA_DEFS } from '../data/schemas/_registry.generated';
-import { readFileSync } from 'node:fs';
+import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { blessuresDeBase, blessuresSurLeProfil, profilDeTest } from '../engine/combattantDeTest.testkit';
 
 /** Le texte brut des documents du catalogue, par chemin relatif (`../data/<file>`). */
@@ -207,7 +207,7 @@ describe('l’op psy de donnée : sa Cible est un Groupe, dans tout document', (
   const statblocAvec = (arg: string) => ({ type: 'statblock', label: 'Chien', char: {}, traits: [{ id: traitMixte!.id, arg }] });
 
   it('le projet admet l’individu au statbloc de ses scènes, jamais à l’op', () => {
-    const projet = JSON.parse(readFileSync(new URL('../scenes/arene/arene-projet.json', import.meta.url), 'utf8'));
+    const projet = JSON.parse(JSON.stringify(paquetDeTest));
     const [scene] = projet.scenes;
     const personnage = scene.entities[0].id;
     scene.entities.push({ id: 'pnj-cible', kind: 'personnage', pos: { x: 1, y: 1 }, statblock: statblocAvec(`@${personnage}`) });
@@ -230,7 +230,7 @@ describe('l’op psy de donnée : sa Cible est un Groupe, dans tout document', (
 describe('le vivier de l’IA : la pulsion vise l’individu, de tout `kind`', () => {
   const scene = emptyScene('scene-test', 12, 12);
   const input = (enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnInput> = {}): EnemyTurnInput => ({
-    enemy, heroes, scene, blocked: new Set([...heroes, ...(extra.ciblesDePulsion ?? [])].map((h) => `${h.pos!.x},${h.pos!.y}`)), movement: enemy.movement, spells: [], ...extra,
+    enemy, heroes, scene, env: { blocked: new Set([...heroes, ...(extra.ciblesDePulsion ?? [])].map((h) => `${h.pos!.x},${h.pos!.y}`)) }, movement: enemy.movement, manoeuvresSurSoiOffertes: [], spells: [], ...extra,
   });
 
   it('`ciblesDePulsion` rend les combattants en action visés par une affliction active à pulsion, alliés compris', () => {
@@ -262,10 +262,10 @@ describe('le vivier de l’IA : la pulsion vise l’individu, de tout `kind`', (
     const e = mk('e', 'ennemi', { characteristics, pos: { x: 5, y: 5 }, psychState: [{ type: pulsion!.id, cible: ciblePsy.individu('allie'), active: true }] });
     const allie = mk('allie', 'ennemi', { characteristics, pos: { x: 5, y: 12 } });
     const h = mk('h', 'heros', { characteristics, pos: { x: 30, y: 30 } });
-    const entree: EnemyTurnInput = { enemy: e, heroes: [h], ciblesDePulsion: [allie], scene: loin, blocked: new Set(['5,12', '30,30']), movement: 4, spells: [] };
-    const r = aiApproachPlan(entree, e, chooseEnemyAction(entree), makeRNG(1));
+    const entree: EnemyTurnInput = { enemy: e, heroes: [h], ciblesDePulsion: [allie], scene: loin, env: { blocked: new Set(['5,12', '30,30']) }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] };
+    const r = aiApproachPlan(entree, chooseEnemyAction(entree), { charge: 8, course: 12 });
     expect((r.plan as { thenTargetId?: string }).thenTargetId).toBe('allie');
-    expect(r.ran).toBeNull();
+    expect(r.allure).toBe('charge');
   });
 });
 

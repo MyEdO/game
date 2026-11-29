@@ -8,6 +8,7 @@
  * `./sceneEditLecture`. NE JAMAIS importer `../ui/` ni `../gameIso/` ici.
  */
 import type { RectDeCases } from '../data/schemas/grammaire/valeurs';
+import type { EntreeNommee } from '../data/schemas/source/dossier';
 import {
   ActionAuthoree,
   DEFAULT_TERRAIN,
@@ -119,8 +120,8 @@ import { buildingRoofMaterial } from './monde/buildings';
 import { sceneZoneTiles, zoneAreaTiles } from './monde/zones';
 import { tileKey, type Pt as ScenePt } from './monde/path';
 import { premiereCaseEnAnneaux, tientDebout } from './monde/combatGeometry';
-import { actionNeuve, aUnRoleEnJeu } from './monde/usable';
-import { CAP_IDENTITE_PROP, capDecorAdmis, type Calage } from '../data/props.types';
+import { actionNeuve, aUnRoleEnJeu, sousLIdentifiant } from './monde/usable';
+import { CAP_IDENTITE_PROP, capDecorAdmis, type Calage } from '../data/schemas/props.types';
 import { ancreDuDecor, entiteFootTiles } from './monde/footprint';
 import { appuiSous, emporterLesObjets, normaliserLesAppuis, poseDeLAncre } from './monde/poseDuDecor';
 import { entitesEnCaseEtage } from './monde/decorIndex';
@@ -156,8 +157,11 @@ import {
   selPos,
   selRect,
   accesDe,
+  ficheDePersonnage,
 } from './sceneEditLecture';
 import { tableTotale } from '../lib/tableTotale';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 export type Pt = { x: number; y: number };
 
@@ -881,21 +885,24 @@ export function changePropRef(scene: Scene, propId: string, ref: string): Scene 
  *  (`borneALaCarte`). Les props appliquent leurs défauts de catalogue
  *  (empreinte, interactif si fouillable) et se posent au point visé `point` (`poseAuPoint` : case, calage, appui) ;
  *  un personnage porte sa fiche en `creature` et le libellé de la fiche, son apparence se dérive du record (#1882). Une
- *  fiche absente du bestiaire lève. */
-export function placeEntity(scene: Scene, outil: EntityTool, p: Pt, z = 0, point: Pt = p): { scene: Scene; id: string } {
+ *  fiche que `cat` ne porte pas (`ficheDePersonnage`), ou nulle, lève. */
+export function placeEntity(scene: Scene, outil: EntityTool, p: Pt, z = 0, point: Pt = p, cat: Catalogue = catalogueDuProcessus()): { scene: Scene; id: string } {
   const id = nextEntityId(outil.kind, scene.entities.map((e) => e.id));
   const base: SceneEntity = { id, kind: outil.kind, pos: borneALaCarte(scene, p, outil.kind === 'heroStart') };
-  if (outil.kind === 'personnage' && !findCreatureById(outil.ref))
-    throw new Error(`placeEntity : « ${outil.ref} » n'est pas une fiche du bestiaire — un personnage NOMME sa fiche par id STABLE (#1882)`);
   // #1463 S3 · #1882 : `nomDEntite`.
   const decor = (ref: string): SceneEntity => {
     const ent: SceneEntity = { ...base, ...propRefPatch(ref, undefined), label: findPropById(ref)?.label, ...(z ? { z } : {}) };
     return { ...ent, ...poseAuPoint(scene, ent, point) };
   };
+  const personnage = (ref: string | null): SceneEntity => {
+    if (ref === null || !ficheDePersonnage(ref, cat))
+      throw new Error(`placeEntity : « ${ref} » n'est pas une fiche du bestiaire — un personnage NOMME sa fiche par id STABLE (#1882)`);
+    return { ...base, creature: { id: ref } };
+  };
   const ent: SceneEntity = outil.kind === 'prop'
     ? decor(outil.ref)
     : outil.kind === 'personnage'
-      ? { ...base, creature: { id: outil.ref } }
+      ? personnage(outil.ref)
       : { ...base, label: libelleDeValeur(entityKindSchema, outil.kind) };
   return { scene: addEntity(scene, ent, z), id }; // l'étage se pose à la porte d'ajout
 }
@@ -1263,9 +1270,9 @@ function patchEntre<T extends object>(avant: T, apres: T): Partial<T> {
 }
 
 /** La scène `scene` où l'entité `avant` devient `apres`, chaque champ de premier niveau qui change posé par sa porte
- *  (`editEntity`) ; ou son refus, dit : la règle qu'enfreint l'entité écrite et que l'entité d'avant n'enfreignait pas
- *  (`TypeNonNomme`, `refusDeLEntite`), une entité déjà fautive restant éditable. */
-function sceneAvecLEntite(scene: Scene, avant: SceneEntity, apres: SceneEntity): EcritureDeValeur<Scene> {
+ *  (`editEntity`) ; ou son refus, dit : la règle qu'enfreint sous `cat` l'entité écrite et que l'entité d'avant
+ *  n'enfreignait pas (`TypeNonNomme`, `refusDeLEntite`), une entité déjà fautive restant éditable. */
+export function sceneAvecLEntite(scene: Scene, avant: SceneEntity, apres: SceneEntity, cat: Catalogue): EcritureDeValeur<Scene> {
   const patch = patchEntre(avant, apres);
   let ecrite: Scene;
   try {
@@ -1274,19 +1281,19 @@ function sceneAvecLEntite(scene: Scene, avant: SceneEntity, apres: SceneEntity):
     if (e instanceof TypeNonNomme) return { ok: false, refus: { regle: e.message } };
     throw e;
   }
-  const deja = new Set(refusDeLEntite(avant).map((f) => f.message));
-  const neuve = ecrite.entities.filter((e) => e.id === avant.id).flatMap(refusDeLEntite).find((f) => !deja.has(f.message));
+  const deja = new Set(refusDeLEntite(avant, cat).map((f) => f.message));
+  const neuve = ecrite.entities.filter((e) => e.id === avant.id).flatMap((e) => refusDeLEntite(e, cat)).find((f) => !deja.has(f.message));
   return neuve ? { ok: false, refus: { regle: neuve.message } } : { ok: true, valeur: ecrite };
 }
 
-/** Ce qu'une table d'écriture déclare d'un porteur de la scène : la scène où sa donnée `avant` devient `apres`, ou son
- *  refus ; et, pour la sorte qui les a, la scène où un porteur neuf est créé, sous son identifiant ; celle où le porteur
+/** Ce qu'une table d'écriture déclare d'un porteur de la scène : la scène où sa donnée `avant` devient `apres`, sous le
+ *  catalogue `cat`, ou son refus ; et, pour la sorte qui les a, la scène où un porteur neuf est créé, sous son identifiant ; celle où le porteur
  *  `de` prend l'identifiant `vers`, propagé à ce qui le désigne dans la scène ; celle où le porteur `id` est retiré ;
  *  celle où l'élément `de` de la sous-collection à clé du porteur `id`, adressé par son parent `parent` quand sa clé n'est
  *  unique que dans lui, prend l'identifiant `vers`, et ce qui refuse de donner l'identifiant `vers` à cet élément, dit
  *  (`null` : retenu). Un renommage sous un identifiant vide ou déjà pris rend la scène telle quelle. */
 interface EcritureDeScene<D> {
-  ecrire: (scene: Scene, avant: D, apres: D) => EcritureDeValeur<Scene>;
+  ecrire: (scene: Scene, avant: D, apres: D, cat: Catalogue) => EcritureDeValeur<Scene>;
   creer?: (scene: Scene) => { scene: Scene; id: string };
   renommer?: (scene: Scene, de: string, vers: string) => Scene;
   retirer?: (scene: Scene, id: string) => Scene;
@@ -1295,7 +1302,7 @@ interface EcritureDeScene<D> {
 }
 
 /** Ce que la table d'écriture d'une sorte de porteur déclare, sur le projet `projet` où la scène `sceneId` est
- *  montrée : le projet où sa donnée `avant` devient `apres`, ou son refus ; et, pour la sorte qui les a, le projet où un
+ *  montrée : le projet où sa donnée `avant` devient `apres`, sous le catalogue `cat`, ou son refus ; et, pour la sorte qui les a, le projet où un
  *  porteur neuf est créé depuis la sélection `depuis`, avec l'identifiant `avec` qu'elle offre (`avecs`), sous son
  *  identifiant (`undefined` : refusé), et ce qui refuse cette création, dit ; celui où le porteur `de` prend
  *  l'identifiant `vers`, propagé à ce qui le désigne, et ce qui refuse de donner l'identifiant `vers` au porteur `id`, ou
@@ -1303,15 +1310,15 @@ interface EcritureDeScene<D> {
  *  retenu) ; celui où le porteur `id` est retiré ; celui où l'élément `de` de la sous-collection à clé du porteur `id`,
  *  adressé de même, prend l'identifiant `vers` ; celui où son élément `element` est retiré ; et ce
  *  qui refuse le retrait du porteur `id`, ou de son élément `element`, dit. Un renommage sous un identifiant vide ou déjà
- *  pris rend le projet tel quel. `entrees` : les identifiants des entrées des fiches de dossier que l'hôte sert à la
+ *  pris rend le projet tel quel. `entrees` : les entrées des fiches de dossier que l'hôte sert à la
  *  session (`SessionDEdition`, `entreesDeFiche`). #3606 */
-interface EcritureDuPorteur<D> {
-  ecrire: (projet: ProjetDEdition, sceneId: string, avant: D, apres: D) => EcritureDeValeur<ProjetDEdition>;
-  creer?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, avec: string | undefined, entrees: readonly string[]) => { projet: ProjetDEdition; id: string } | undefined;
+export interface EcritureDuPorteur<D> {
+  ecrire: (projet: ProjetDEdition, sceneId: string, avant: D, apres: D, cat: Catalogue) => EcritureDeValeur<ProjetDEdition>;
+  creer?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, avec: string | undefined, entrees: readonly EntreeNommee[]) => { projet: ProjetDEdition; id: string } | undefined;
   refusDeCreer?: (projet: ProjetDEdition, sceneId: string, depuis: Sel) => string | undefined;
-  avecs?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, entrees: readonly string[]) => readonly string[];
-  renommer?: (projet: ProjetDEdition, sceneId: string, de: string, vers: string, entrees: readonly string[]) => ProjetDEdition;
-  refusDeRenommer?: (projet: ProjetDEdition, sceneId: string, id: string, vers: string, element: string | undefined, entrees: readonly string[], parent?: string) => string | null;
+  avecs?: (projet: ProjetDEdition, sceneId: string, depuis: Sel, entrees: readonly EntreeNommee[]) => readonly string[];
+  renommer?: (projet: ProjetDEdition, sceneId: string, de: string, vers: string, entrees: readonly EntreeNommee[]) => ProjetDEdition;
+  refusDeRenommer?: (projet: ProjetDEdition, sceneId: string, id: string, vers: string, element: string | undefined, entrees: readonly EntreeNommee[], parent?: string) => string | null;
   retirer?: (projet: ProjetDEdition, sceneId: string, id: string) => ProjetDEdition;
   renommerElement?: (projet: ProjetDEdition, sceneId: string, id: string, de: string, vers: string, parent?: string) => ProjetDEdition;
   retirerElement?: (projet: ProjetDEdition, sceneId: string, id: string, element: string) => ProjetDEdition;
@@ -1331,9 +1338,9 @@ function deLaScene<D>(e: Partial<EcritureDeScene<D>>): Partial<EcritureDuPorteur
   };
   const { ecrire: ecrireLaScene, creer, renommer, retirer, renommerElement, refusDeRenommer } = e;
   return {
-    ...(ecrireLaScene && { ecrire: (projet: ProjetDEdition, sceneId: string, avant: D, apres: D): EcritureDeValeur<ProjetDEdition> => {
+    ...(ecrireLaScene && { ecrire: (projet: ProjetDEdition, sceneId: string, avant: D, apres: D, cat: Catalogue): EcritureDeValeur<ProjetDEdition> => {
       const { lire, ecrire } = DOCUMENTS.scene;
-      const ecrite = ecrireLaScene(lire(projet, sceneId)!, avant, apres);
+      const ecrite = ecrireLaScene(lire(projet, sceneId)!, avant, apres, cat);
       return ecrite.ok ? { ok: true, valeur: ecrire(projet, sceneId, ecrite.valeur) } : ecrite;
     } }),
     ...(creer && { creer: (projet: ProjetDEdition, sceneId: string) => {
@@ -1344,7 +1351,7 @@ function deLaScene<D>(e: Partial<EcritureDeScene<D>>): Partial<EcritureDuPorteur
     ...(renommer && { renommer: (projet: ProjetDEdition, sceneId: string, de: string, vers: string) => releve(projet, sceneId, (sc) => renommer(sc, de, vers)) }),
     ...(retirer && { retirer: (projet: ProjetDEdition, sceneId: string, id: string) => releve(projet, sceneId, (sc) => retirer(sc, id)) }),
     ...(renommerElement && { renommerElement: (projet: ProjetDEdition, sceneId: string, id: string, de: string, vers: string, parent?: string) => releve(projet, sceneId, (sc) => renommerElement(sc, id, de, vers, parent)) }),
-    ...(refusDeRenommer && { refusDeRenommer: (projet: ProjetDEdition, sceneId: string, id: string, vers: string, element: string | undefined, _entrees: readonly string[], parent?: string) => refusDeRenommer(DOCUMENTS.scene.lire(projet, sceneId)!, id, vers, element, parent) }),
+    ...(refusDeRenommer && { refusDeRenommer: (projet: ProjetDEdition, sceneId: string, id: string, vers: string, element: string | undefined, _entrees: readonly EntreeNommee[], parent?: string) => refusDeRenommer(DOCUMENTS.scene.lire(projet, sceneId)!, id, vers, element, parent) }),
   };
 }
 
@@ -1539,7 +1546,7 @@ function ecritureDuRegistre<R extends RegistreCreable>(registre: R): EcritureDuP
   };
   const reecrite = (REECRITURES[registre] ?? ((entree) => entree)) as (entree: DonneeDuPorteur[R]) => DonneeDuPorteur[R];
   return {
-    ecrire: (projet, sceneId, avant, apres) => remplace(registre)(projet, sceneId, avant, reecrite(apres)),
+    ecrire: (projet, sceneId, avant, apres, cat) => remplace(registre)(projet, sceneId, avant, reecrite(apres), cat),
     creer: (projet) => {
       const corps = CORPS_NEUFS[registre](projet.narratif);
       if (typeof corps === 'string') return undefined;
@@ -1567,15 +1574,15 @@ const avecLesEcarts = (projet: ProjetDEdition, ecartes: NonNullable<NarratifBloc
 
 /** Les entrées `entrees` des fiches de dossier que l'hôte sert, qu'aucun écart du projet `projet` n'écarte encore
  *  (`NarratifEditor.tsx`, `EcartesForm`). */
-const entreesLibres = (projet: ProjetDEdition, entrees: readonly string[]): readonly string[] =>
-  entrees.filter((e) => !ecartsDe(projet).some((x) => x.entree === e));
+const entreesLibres = (projet: ProjetDEdition, entrees: readonly EntreeNommee[]): readonly string[] =>
+  entrees.map((e) => e.id).filter((e) => !ecartsDe(projet).some((x) => x.entree === e));
 
 /** Le refus de donner l'entrée `vers` à l'écart `id` du projet `projet` : une entrée hors des entrées `entrees` que
  *  l'hôte sert, ou qu'un autre écart écarte déjà ; `null` : retenue ou inchangée. */
-function refusDEntree(projet: ProjetDEdition, id: string, vers: string, entrees: readonly string[]): string | null {
+function refusDEntree(projet: ProjetDEdition, id: string, vers: string, entrees: readonly EntreeNommee[]): string | null {
   const entree = vers.trim();
   if (entree === id || entreesLibres(projet, entrees).includes(entree)) return null;
-  return entrees.includes(entree) ? tr('ecran.editeur.ecart.entreePrise', { entree }) : tr('ecran.editeur.ecart.entreeInconnue', { entree });
+  return entrees.some((e) => e.id === entree) ? tr('ecran.editeur.ecart.entreePrise', { entree }) : tr('ecran.editeur.ecart.entreeInconnue', { entree });
 }
 
 /** L'écriture d'un écart du narratif : son remplacement (`remplace`) ; sa création avec l'entrée `avec`, à motif vide,
@@ -1792,11 +1799,12 @@ export function renameEffectZone(scene: Scene, from: string, to: string): Scene 
  *
  *  L'unicité des ids d'action est une règle du SCHÉMA (`refine` du def d'entité) : sans garde au geste,
  *  elle ne mordait qu'au chargement, et la scène VIVANTE portait deux actions homonymes que
- *  `jouerAction` confondait (il joue la première, le drapeau `unique` vaut pour les deux). */
+ *  `jouerAction` confondait (il joue la première, le drapeau `unique` vaut pour les deux). L'action renommée garde
+ *  le libellé qu'elle affichait (`sousLIdentifiant`). */
 export function renameActionAuthoree(actions: ActionAuthoree[], from: string, to: string): ActionAuthoree[] {
   const next = to.trim();
   if (!next || next === from || !actions.some((a) => a.id === from) || actions.some((a) => a.id === next)) return actions;
-  return actions.map((a) => (a.id === from ? { ...a, id: next } : a));
+  return actions.map((a) => (a.id === from ? sousLIdentifiant(a, next) : a));
 }
 
 /** Rattache une entité existante à la rencontre `encId` (créée si absente). No-op si déjà membre. */
@@ -2790,11 +2798,12 @@ export type GesteDOutil = { z: number; brush: number; encId: string; encRef: str
 /** Ce qu'un geste rend : la scène, la sélection qu'il désigne, et la rencontre qu'il a complétée. */
 export type EffetDOutil = { scene: Scene; sel?: Sel; encId?: string };
 
-/** Applique l'outil `tool` à la case `p` — routine unique de l'appui et du glissé. null hors de la carte,
+/** Applique l'outil `tool` à la case `p`, la fiche d'un personnage jugée sous `cat` (`placeEntity`) — routine unique de
+ *  l'appui et du glissé. null hors de la carte,
  *  pour un outil qui n'écrit pas à la case (sélection, zone au rectangle, tracé de volée), ou quand la pose
  *  est refusée. Un décor se pose toujours, au point visé, parmi ce que la case porte déjà ; sur une entité déjà posée,
  *  les autres outils de pose la désignent sans rien écrire. */
-export function appliquerOutil(scene: Scene, tool: Tool, p: Pt, geste: GesteDOutil): EffetDOutil | null {
+export function appliquerOutil(scene: Scene, tool: Tool, p: Pt, geste: GesteDOutil, cat: Catalogue): EffetDOutil | null {
   if (!dansLaCarte(scene, p)) return null;
   const { z, brush } = geste;
   switch (tool.mode) {
@@ -2811,7 +2820,7 @@ export function appliquerOutil(scene: Scene, tool: Tool, p: Pt, geste: GesteDOut
       }
       const existing = entityAt(scene, p, z, geste.point);
       if (existing) return { scene, sel: { type: 'entity', id: existing.id } };
-      const out = tool.mode === 'entite' ? placeEntity(scene, tool, p, z) : placeEmplacement(scene, tool.trappingId, p, z);
+      const out = tool.mode === 'entite' ? placeEntity(scene, tool, p, z, p, cat) : placeEmplacement(scene, tool.trappingId, p, z);
       return out && { scene: out.scene, sel: { type: 'entity', id: out.id } };
     }
     case 'entree': {

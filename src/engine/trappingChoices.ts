@@ -8,12 +8,12 @@
  */
 import {
   armesChoisissables,
+  dataLabel,
   fabricationAtouts,
   findCareerById,
   findClassById,
   findQualityById,
   findTrappingById,
-  firstLevel,
   levelsForCareer,
   speciesSize,
   tailleDuProfil,
@@ -32,6 +32,7 @@ import { atoutsMinimaux } from './qualities/craftEconomy';
 import { groupsFor } from './groups';
 import { possessionASaTaille } from './size';
 import type { Combatant } from './types';
+import type { PlayerText } from '../i18n/playerText';
 
 /** Choix de dotation : index de branche d'un `{pick, of}`, id d'objet d'un `{wildcard}`, clé de combinaison d'Atouts
  *  d'un `{id, qualityChoice}` ou d'un `{wildcard, qualityChoice}` (`valeursDeLEmplacement`). */
@@ -51,10 +52,10 @@ type EmplacementABranches = Extract<EmplacementDeDotation, { sorte: 'branches' }
 type EmplacementJoker = Extract<EmplacementDeDotation, { sorte: 'joker' }>;
 type EmplacementAtout = Extract<EmplacementDeDotation, { sorte: 'atout' }>;
 
-/** Dotations d'un héros : celles de sa Classe puis de son Niveau de carrière (`careerLevel` défaut 1, la création). */
+/** Dotations d'un héros de Niveau `careerLevel` (défaut 1, la création) : celles de sa Classe, puis de ses Niveaux 1 à
+ *  `careerLevel` (`dotationsDuPnj`), chacun reçu en le commençant. LDB 05 l.552, l.572 ; EDO 11 l.19 */
 export function dotationsDuHeros(careerId: string, careerLevel: number = 1): TrappingRef[] {
-  const level = levelsForCareer(careerId).find((l) => l.level === careerLevel) ?? firstLevel(careerId);
-  return [...(findClassById(findCareerById(careerId)?.class.id)?.trappings ?? []), ...(level?.trappings ?? [])];
+  return [...(findClassById(findCareerById(careerId)?.class.id)?.trappings ?? []), ...dotationsDuPnj(careerId, careerLevel)];
 }
 
 /** Dotations d'un PNJ de carrière : celles des Niveaux 1 à `niveau` de sa carrière actuelle, sans celles de sa
@@ -202,7 +203,7 @@ export const porteurDeLEspece = (sp: SpeciesData): PorteurDArme => ({ size: spec
 export const porteurDuProfil = (cr: Parameters<typeof tailleDuProfil>[0] & NonNullable<Parameters<typeof groupsFor>[0]['creature']>): PorteurDArme => ({ size: tailleDuProfil(cr), groups: groupsFor({ creature: cr }) });
 
 /** L'arme choisissable `a` s'offre-t-elle au porteur `p` : à sa Taille, et réservée à aucun Groupe ou à l'un des siens.
- *  ADE II 2 l.604 ; ADE II 2 l.710 ; arbitrages #4110 (2026-11-15, 2026-11-16) */
+ *  ADE II 2 l.651 ; ADE II 2 l.757 ; arbitrages #4110 (2026-11-15, 2026-11-16) */
 const offerteAuPorteur = (a: ReturnType<typeof armesChoisissables>[number], p: PorteurDArme): boolean =>
   possessionASaTaille(a.sizeFor, p.size) && (a.reserveeA === undefined || (p.groups ?? []).includes(a.reserveeA));
 
@@ -217,11 +218,17 @@ export function valeursDeLEmplacement(e: EmplacementDeDotation, porteur: Porteur
   return armesChoisissables().filter((a) => (groupe === undefined || a.groupe === groupe) && offerteAuPorteur(a, porteur)).map((a) => a.id);
 }
 
+/** Le nom de la valeur `v` de l'emplacement à branches ou joker `e` (`valeursDeLEmplacement`) : sa branche ou son arme. */
+export function nomDeLaValeur(e: EmplacementABranches | EmplacementJoker, v: number | string): PlayerText {
+  return e.sorte === 'branches' ? trappingRefLabel(e.ref.of[Number(v)]) : dataLabel(findTrappingById(String(v))!.label);
+}
+
+/** Les Atouts de la valeur `v` de l'emplacement `atout` `e` (`valeursDeLEmplacement`), dans l'ordre de leur combinaison. */
+export const atoutsDeLaValeur = (e: EmplacementAtout, v: number | string): readonly string[] => combinaisonsDAtouts(e).find((c) => c.cle === v)!.ids;
+
 /** Le libellé de la valeur `v` de l'emplacement `e` (`valeursDeLEmplacement`) : sa branche, son arme ou ses Atouts. */
 export function libelleDeLaValeur(e: EmplacementDeDotation, v: number | string): string {
-  if (e.sorte === 'branches') return trappingRefLabel(e.ref.of[Number(v)]);
-  if (e.sorte === 'joker') return findTrappingById(String(v))!.label;
-  return combinaisonsDAtouts(e).find((c) => c.cle === v)!.ids.map((id) => findQualityById(id)!.label).join(', ');
+  return e.sorte === 'atout' ? atoutsDeLaValeur(e, v).map((id) => findQualityById(id)!.label).join(', ') : nomDeLaValeur(e, v);
 }
 
 /** La liste `dotations` aux emplacements résolus par `choices`. Un emplacement non tranché (`{pick, of}`

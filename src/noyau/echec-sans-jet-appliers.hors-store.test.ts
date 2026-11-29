@@ -8,7 +8,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { buildStageSteps } from './travelPostes';
 import { seaActivityRefus } from './seaActivities';
 import { applierDe, startCascade } from './cascade';
-import { spyApplier } from './cascade.testkit';
+import { spyApplier, TESTE_DE_TEST, lignesDeLApplier } from './cascade.testkit';
 import { ECHEC_SANS_JET } from '../engine/tests';
 import { activityById, applyTravelActivityResult, travelActivitySpec } from '../engine/activities';
 import { activiteMer, avecActivite } from '../engine/activiteMer.testkit';
@@ -19,7 +19,7 @@ import { hasCondition } from '../engine/conditions';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { type CombatStakeId, combatStakeRef, symptoms } from '../data';
 import { t } from '../i18n';
-import { bandStep, monoStep, resultLine, rollStep } from './rollSeam';
+import { bandStep, monoStep, rollStep } from './rollSeam';
 import type { PortProfile } from '../engine/seaVoyage';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
@@ -29,6 +29,7 @@ import type { GenreDEtape } from './tablesPosees';
 import { tablesDuJeu } from './tablesDuJeu';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -45,7 +46,7 @@ const INCONSCIENT = { conditions: [{ id: 'inconscient', value: 1 }] } as Partial
 
 const appliquer = (step: CascadeStep, hero?: Combatant) =>
   applierDe(step.kind)!(banc.getState, banc.setState, step, hero, { steps: [step], index: 0 });
-const ligneDe = (out: ReturnType<typeof appliquer>): string => resultLine((out && 'consequences' in out ? out.consequences : undefined) ?? []);
+const ligneDe = (out: ReturnType<typeof appliquer>): string => lignesDeLApplier(out).join(' ');
 const refusRagot = (h: Combatant) => refusNePeutTenter(h, { skill: { id: 'ragot' } });
 
 /** Étape MONO de Ragot non tentable, montée par `monoStep` avec le refus de son porteur. */
@@ -126,7 +127,7 @@ describe('Activités en mer non tentables', () => {
   });
 
   // Porte de `CodexEdit.save` : la racine sérialisée du dataset, validée contre le schéma de son fichier.
-  const enregistrement = () => validateDataset(datasetFile('activities'), datasetSerializeRoot('activities'));
+  const enregistrement = () => validateDataset(datasetFile('activities'), datasetSerializeRoot('activities'), catalogueDuProcessus());
 
   it('Compendium : l’enregistrement refuse une Activité de contexte mer à Compétence libre — `SeaActivityPick` ne porte aucune Compétence choisie (MDG 15 l.266-300)', () => {
     const { tests: _tests, difficulty: _difficulty, ...sansCompetence } = activiteMer();
@@ -175,7 +176,7 @@ describe('Psychologie non tentable : la source garde son emprise (LDB 21)', () =
     const champ = cle === 'psychologieDeRencontre' ? 'psychologieDeRencontre' : 'psychologieDeCombat';
     const hero = banc.getState().party[0];
     const ligne = rollStep({ actor: hero, test: { skill: { id: 'calme' } }, difficulty: 'intermediaire', refus: refusNePeutTenter(hero, { skill: { id: 'calme' } }) });
-    return bandStep({ id: cle, kind: cle, [champ]: decl }, [{ id: hero.id, interactive: true, result: null, ...ligne }])!;
+    return bandStep({ id: cle, kind: cle, [champ]: decl }, [{ teste: TESTE_DE_TEST, id: hero.id, interactive: true, result: null, ...ligne }])!;
   };
 
   beforeEach(() => banc.setState({ party: [heros(INCONSCIENT)], journal: [], battle: null }));
@@ -183,13 +184,13 @@ describe('Psychologie non tentable : la source garde son emprise (LDB 21)', () =
   it('psychologieDeRencontre : la rangée sans jet porte l’échec de la Peur', () => {
     const step = bande('psychologieDeRencontre');
     appliquer(step);
-    expect(step.participants![0].outcome?.map((l) => l.text)).toContain(t('out.fear', { name: 'Hilda', foe: 'la Goule' }));
+    expect(step.participants![0].outcome?.map((l) => l.entree.texte)).toContain(t('out.fear', { name: 'Hilda', foe: 'la Goule' }));
   });
 
   it('psychologieDeCombat : la rangée sans jet reste sous l’emprise, aucun DR de Calme cumulé', () => {
     const step = bande('psychologieDeCombat');
     appliquer(step);
-    expect(step.participants![0].outcome?.map((l) => l.text)).toContain("Hilda reste sous l'emprise de la Peur (0/1 DR).");
+    expect(step.participants![0].outcome?.map((l) => l.entree.texte)).toContain("Hilda reste sous l'emprise de la Peur (0/1 DR).");
   });
 });
 
@@ -229,7 +230,7 @@ describe('SEAM `onOwnTestFailed` : un échec sans jet est un Test raté de son p
   it('rangée de BANDE sans jet : SON porteur subit l’effet de son Test raté, à DR 0', () => {
     const hero = banc.getState().party[0];
     const ligne = rollStep({ actor: hero, test: { skill: { id: 'ragot' } }, difficulty: 'intermediaire', refus: refusRagot(hero) });
-    startCascade(banc.getState, banc.setState, { title: 'X', purpose: 'test', steps: [bandStep({ id: 'bande-sans-jet', kind: cleDeFixture('bande-sans-jet') }, [{ id: hero.id, interactive: true, result: null, ...ligne }])!] });
+    startCascade(banc.getState, banc.setState, { title: 'X', purpose: 'test', steps: [bandStep({ id: 'bande-sans-jet', kind: cleDeFixture('bande-sans-jet') }, [{ teste: TESTE_DE_TEST, id: hero.id, interactive: true, result: null, ...ligne }])!] });
     banc.getState().jetValider('cascade');
     expect(hasCondition(banc.getState().party[0], 'sonne'), 'Test raté à DR 0 : Sonné posé par le symptôme').toBe(true);
     expect(hasCondition(banc.getState().party[0], 'a-terre'), 'aucun DR négatif').toBe(false);

@@ -22,6 +22,7 @@ import { tableTotale } from '../../../lib/tableTotale';
 import { estIdDEtiquetteDObjet } from '../../../lib/entityId';
 import { z } from 'zod';
 import { OBJETS_DU_PROJET, ouReserve, qualiteDeReposSchema, rectDeCasesSchema, roleAmbiantSchema } from '../grammaire/valeurs';
+import { reposDAubergeSchema } from '../grammaire/hebergement';
 import {
   amateurSchema,
   cell2Schema,
@@ -50,21 +51,22 @@ import {
   wallSideSchema,
 } from './communs';
 import { sceneFlowSchema } from './effets';
-import { idDe, porteLeMarqueur, recordDIds, ref, refOuSpec, refs, type PorteeLocale } from '../grammaire/ref';
+import { affinerAvecCatalogues, idDe, porteLeMarqueur, recordDIds, ref, refOuSpec, refs, type PorteeLocale } from '../grammaire/ref';
 import { champsDeChoix } from '../grammaire/choixDeCreation';
 import { parcoursDe, refusDuParcours, type ParcoursDeCarriere } from '../../../engine/pnjDeCarriere';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID } from '../grammaire/sousListes';
 import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { proseNommee } from '../grammaire/prose';
-import { estUnNavireAPonts, findCreatureById, findSiegeEngineById, findTrappingById } from '../../index';
 import { porteurDuProfil } from '../../../engine/trappingChoices';
 import { chargeLArme } from '../../../engine/items';
-import { capDecorAdmis } from '../../props.types';
-import { refusDePoseDesPonts } from '../../poseDesPonts';
+import { capDecorAdmis } from '../props.types';
+import { estUnNavireAPonts, refusDePoseDesPonts } from '../catalogue/poseDesPonts';
+import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { estCardinal } from '../../../geometry/dir8';
-import { PARTS_RELIEF } from '../../materials.types';
+import { PARTS_RELIEF } from '../materials.types';
 import { posteSideSchema } from '../defs/vehicles';
+import { estUneCle } from '../../../i18n';
 
 /** Un terrain est un id de catalogue (cf. src/noyau/monde/terrain.ts). L'intersection vide garde l'alias
  *  VISIBLE au checker (type contextuel d'un littéral) sans rien refuser à `string` (#1789). */
@@ -162,9 +164,13 @@ export function typeNonNomme(ent: { id: string; kind: string } & Partial<Record<
 
 /** Une ACTION AUTHORÉE sur une instance de décor (#1687) — le vocabulaire OUVERT des gestes qu'un
  *  auteur pose. `id` : identité STABLE et non vide, unique sur l'entité (`listeCle`) ; `label` :
- *  surcharge d'AFFICHAGE, absent le libellé vient du catalogue i18n à la clé `usable.<id>` ; `consume` : l'entité est retirée après ;
+ *  surcharge d'AFFICHAGE, absent le libellé vient du catalogue i18n à la clé `usable.<id>`, refusé
+ *  quand le catalogue n'a pas cette clé (#4834) ; `consume` : l'entité est retirée après ;
  *  `unique` : jouable une fois (drapeau `__action_<entId>_<id>`), absent ou `false` = REJOUABLE ;
  *  `minutes` : ce que l'action coûte à l'horloge, absent = `TIME_COST.search` (`engine/timeCost.ts`). */
+/** Le catalogue i18n nomme-t-il l'action authorée d'identifiant `id` (clé `usable.<id>`) ? */
+export const actionNommeeAuCatalogue = (id: string): boolean => estUneCle(`usable.${id}`);
+
 export const actionAuthoreeSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
   label: z.string().optional(),
@@ -172,6 +178,9 @@ export const actionAuthoreeSchema = nommerChamps(z.strictObject({
   consume: z.boolean().optional(),
   unique: z.boolean().optional(),
   minutes: z.number().min(0).optional(),
+}).refine((a) => a.label !== undefined || actionNommeeAuCatalogue(a.id), {
+  path: ['label'],
+  message: 'libellé requis : aucun libellé du catalogue ne nomme cet identifiant d’action.',
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, flow: { label: "enchaînement", transparent: true }, consume: { label: "consommer" }, unique: { label: "unique" }, minutes: { label: "minutes" } });
 
 /** JOUEUR de taverne (`NADJ 04 l.72`, `SceneEntity.tavernGame`) : `id` du jeu de `tavernGames.json`, mise de DÉPART en sous,
@@ -206,16 +215,19 @@ export const marchandDeSceneSchema = nommerChamps(z.strictObject({
 export const inventaireDAuteurSchema = recordDIds('trapping', nommerNoeud(z.boolean(), { nom: 'porté' }), INSTANCIABLE_PAR_ID, { portee: OBJETS_DU_PROJET });
 export type InventaireDAuteur = z.input<typeof inventaireDAuteurSchema>;
 
+/** Le personnage que juge `refusDuPnjDeCarriere` : son parcours de carrière et ce qui le contredit. */
+type PnjAJuger = Partial<ParcoursDeCarriere> & { statblock?: unknown; presetId?: string; creature?: { id: string }; appearance?: { tenue?: string } };
+
 /** La faute d'un personnage porté à un parcours de carrière (`parcoursDe`), `undefined` s'il est admis ou n'en porte
  *  pas : un parcours part d'un profil du Bestiaire (`creature`), sans statbloc ni preset, et la carrière actuelle
- *  l'habille, sans tenue d'auteur (EDO 11 l.19) ; puis `refusDuParcours`, au porteur du profil (`porteurDuProfil`).
- *  Des choix de carrière sans carrière sont refusés. */
-export function refusDuPnjDeCarriere(ent: Partial<ParcoursDeCarriere> & { statblock?: unknown; presetId?: string; creature?: { id: string }; appearance?: { tenue?: string } }): string | undefined {
+ *  l'habille, sans tenue d'auteur (EDO 11 l.19) ; puis `refusDuParcours`, au porteur du profil de la créature de `cat`
+ *  (`porteurDuProfil`). Des choix de carrière sans carrière sont refusés. */
+export function refusDuPnjDeCarriere(ent: PnjAJuger, cat: Catalogue): string | undefined {
   const parcours = parcoursDe(ent);
   if (!parcours) return ent.talentsDeCarriere || ent.competencesDeCarriere || ent.dotationsDeCarriere ? 'choix de carrière sans carrière' : undefined;
   if (ent.statblock || ent.presetId || !ent.creature) return 'un PNJ de carrière part d’un profil du Bestiaire (« creature »), sans statbloc ni preset';
   if (ent.appearance?.tenue) return 'un PNJ de carrière porte la tenue de sa carrière actuelle, sans tenue d’auteur';
-  return refusDuParcours(parcours, porteurDuProfil(findCreatureById(ent.creature.id) ?? {}));
+  return refusDuParcours(parcours, porteurDuProfil(entreeDe('creatures', ent.creature.id, cat) ?? {}));
 }
 
 /** Un élément de `combat.optionals` d'une entité de scène (`LDB 76 l.45`) : un Trait posé, ou une note « swap » du
@@ -302,26 +314,31 @@ type EntityKindId = z.infer<typeof entityKindSchema>;
 /** Une faute CROISÉE d'une entité de scène : le champ où elle se dit, et ce qu'elle dit. */
 export interface FauteDEntite { chemin: readonly (string | number)[]; message: string }
 
-/** Les fautes CROISÉES de l'entité `ent`, que le `superRefine` de sa branche de `sceneEntitySchema` dit au parse, et que
- *  l'éditeur refuse à l'écriture (`sceneAvecLaValeur`) : le type NOMMÉ (`porteurAbsent`, #877, #1882) ; d'un personnage,
- *  un corps au plus, le parcours de carrière (`refusDuPnjDeCarriere`) et le cap
- *  cardinal d'un navire à ponts (`estUnNavireAPonts`, #3772) ; d'un
- *  décor, son calage dans sa case (#3731), le cap d'un décor volumique (#1680 ligne 3 : `capDecorAdmis`, la sous-liste lue au régime vivant, sinon au
- *  registre généré, `porteLeMarqueur`). Source unique. */
-export function refusDeLEntite(ent: Parameters<typeof refusDuPnjDeCarriere>[0] & Pick<z.output<typeof baseDEntiteSchema>, 'facing'> & Partial<Record<CorpsDuPersonnage | 'decor', { id: string }>> & { kind: string; calage?: { x: number; y: number }; postes?: readonly Pick<z.input<typeof authoredShipPosteSchema>, 'engin' | 'ammo' | 'selectedAmmo'>[] }): FauteDEntite[] {
+/** L'entité que jugent les fautes croisées (`refusDeLEntite`). */
+export type EntiteAJuger = PnjAJuger & Pick<z.output<typeof baseDEntiteSchema>, 'facing'> & Partial<Record<CorpsDuPersonnage | 'decor', { id: string }>> & { kind: string; calage?: { x: number; y: number }; postes?: readonly Pick<z.input<typeof authoredShipPosteSchema>, 'engin' | 'ammo' | 'selectedAmmo'>[] };
+
+/** Les fautes CROISÉES de l'entité `ent` sous `cat`, que le raffinement de sa branche de `sceneEntitySchema` dit au parse,
+ *  et que l'éditeur refuse à l'écriture (`sceneAvecLEntite`) : le type NOMMÉ (`porteurAbsent`, #877, #1882) ; d'un
+ *  personnage, un corps au plus, le parcours de carrière au profil de sa créature de `cat` (`refusDuPnjDeCarriere`), le
+ *  cap cardinal d'un navire à ponts de `cat` (`estUnNavireAPonts`, #3772) et chaque munition du coffre d'un poste que sa
+ *  pièce de `cat` charge (`chargeLArme`) ; d'un décor, son calage dans sa case (#3731), le cap d'un décor volumique
+ *  (#1680 ligne 3 : `capDecorAdmis`, la sous-liste lue au régime vivant, sinon au registre généré, `porteLeMarqueur`).
+ *  Source unique. */
+export function refusDeLEntite(ent: EntiteAJuger, cat: Catalogue): FauteDEntite[] {
   const absence = porteurAbsent(ent);
   const fautes: FauteDEntite[] = absence ? [{ chemin: [regleDuType(ent.kind)!.porteurs[0]], message: absence }] : [];
   if (ent.kind === 'personnage') {
     const corps = CLES_DU_CORPS.filter((k) => ent[k] !== undefined);
     if (corps.length > 1) fautes.push({ chemin: [corps[1]], message: `corps EXCLUSIFS — ${corps.map((k) => `« ${k} »`).join(', ')} : un personnage en porte un au plus` });
-    const carriere = refusDuPnjDeCarriere(ent);
+    const carriere = refusDuPnjDeCarriere(ent, cat);
     if (carriere) fautes.push({ chemin: ['carrieres'], message: carriere });
-    if (estUnNavireAPonts(ent.vehicule?.id) && ent.facing && !estCardinal(ent.facing))
+    if (estUnNavireAPonts(ent.vehicule?.id, cat) && ent.facing && !estCardinal(ent.facing))
       fautes.push({ chemin: ['facing'], message: `navire « ${ent.vehicule?.id} » au cap ${ent.facing} — un navire à ponts ne prend qu'un cap cardinal (N/E/S/O)` });
+    const objetDe = (id: string) => entreeDe('trappings', id, cat);
     ent.postes?.forEach((p, rang) => {
-      const piece = { trappingId: p.engin.id, subType: findSiegeEngineById(p.engin.id)?.subType?.id };
+      const piece = { trappingId: p.engin.id, subType: entreeDe('siegeEngines', p.engin.id, cat)?.subType?.id };
       for (const id of Object.keys(p.ammo ?? {})) {
-        if (!chargeLArme(findTrappingById, { trappingId: id, subType: findTrappingById(id)?.subType?.id }, piece)) fautes.push({ chemin: ['postes', rang, 'ammo', id], message: `munition « ${id} » que la pièce « ${p.engin.id} » ne charge pas` });
+        if (!chargeLArme(objetDe, { trappingId: id, subType: objetDe(id)?.subType?.id }, piece)) fautes.push({ chemin: ['postes', rang, 'ammo', id], message: `munition « ${id} » que la pièce « ${p.engin.id} » ne charge pas` });
       }
       if (p.selectedAmmo && !(p.selectedAmmo.id in (p.ammo ?? {}))) fautes.push({ chemin: ['postes', rang, 'selectedAmmo'], message: `munition choisie « ${p.selectedAmmo.id} » hors du coffre du poste` });
     });
@@ -336,18 +353,22 @@ export function refusDeLEntite(ent: Parameters<typeof refusDuPnjDeCarriere>[0] &
   return fautes;
 }
 
-/** Le `superRefine` d'une branche d'entité : chaque faute de `refusDeLEntite`, dite à son champ. */
-const fautesDeLaBranche = (ent: Parameters<typeof refusDeLEntite>[0], ctx: z.RefinementCtx) => {
-  for (const f of refusDeLEntite(ent)) ctx.addIssue({ code: 'custom', path: [...f.chemin], message: f.message });
-};
+/** La branche d'entité `branche`, raffinée de chaque faute de `refusDeLEntite` sous le catalogue jugé, dite à son champ. */
+const avecSesFautes = <S extends z.ZodType<EntiteAJuger>>(branche: S): S =>
+  affinerAvecCatalogues(branche, (lire) => {
+    const cat = lire.catalogueLu('vehicle', 'engin', 'trapping', 'creature');
+    return (ent, ctx) => {
+      for (const f of refusDeLEntite(ent, cat())) ctx.addIssue({ code: 'custom', path: [...f.chemin], message: f.message });
+    };
+  });
 
 /** `SceneEntity` (`noyau/monde/scene.ts`). `id` = identité STABLE partagée avec le `Combatant` au spawn.
  *  Union DISCRIMINÉE par `kind` : un DÉCOR désigne son type (`decor`, #877), un personnage son corps
- *  (`CLES_DU_CORPS`, #1882, #2968). Le `superRefine` d'une branche dit ses fautes CROSS-CHAMP (`refusDeLEntite`). */
+ *  (`CLES_DU_CORPS`, #1882, #2968). Le raffinement d'une branche dit ses fautes CROSS-CHAMP (`refusDeLEntite`). */
 export const sceneEntitySchema = z.discriminatedUnion('kind', [
   brancheDEntite('heroStart', {}, {}),
-  brancheDEntite('personnage', { creature: ref('creature').optional(), vehicule: ref('vehicle').optional(), engin: ref('engin').optional() }, { creature: { label: "créature", texte: { regime: 'technique' } }, vehicule: { label: "coque", texte: { regime: 'technique' } }, engin: { label: "engin de siège", texte: { regime: 'technique' } } }).superRefine(fautesDeLaBranche),
-  brancheDuDecor.superRefine(fautesDeLaBranche),
+  avecSesFautes(brancheDEntite('personnage', { creature: ref('creature').optional(), vehicule: ref('vehicle').optional(), engin: ref('engin').optional(), veilleLesMalades: z.literal(true).optional() }, { creature: { label: "créature", texte: { regime: 'technique' } }, vehicule: { label: "coque", texte: { regime: 'technique' } }, engin: { label: "engin de siège", texte: { regime: 'technique' } }, veilleLesMalades: { label: "veille les malades" } })),
+  avecSesFautes(brancheDuDecor),
 ]);
 
 // ── Architecture ────────────────────────────────────────────────────────────────────────────────
@@ -592,7 +613,7 @@ export const dialogueChoiceSchema = nommerChamps(z.strictObject({
   /** LIBELLÉ du choix — rôle libellé de l'enveloppe (`label`), pas de la prose : c'est l'étiquette
    *  du bouton que le joueur clique, et l'archive de dialogue la stocke comme telle. */
   label: z.string(),
-  /** Icône d'affordance (registre `src/data/icons/`, rendue par `<Icon>` dans `DialogueBox`) — jamais
+  /** Icône d'affordance (registre `src/data/schemas/icons/`, rendue par `<Icon>` dans `DialogueBox`) — jamais
    *  un emoji collé au `label` (#290, doctrine anti-emoji). */
   icon: idDIconeSchema.optional(),
   /** Condition d'AFFICHAGE du choix (algèbre `Condition`, cf. `evalCondition`). Absente = toujours visible. */
@@ -928,7 +949,7 @@ export const encountersSchema = listeCle(encounterDefSchema, 'id');
  */
 export const messageIntroductionSchema = proseNommee(nommerChamps(z.strictObject({}), {}), 'scenes[].startMessage.texte');
 
-export const sceneSchema = nommerChamps(ouvrirPortees(z.strictObject({
+export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.strictObject({
   type: z.literal('scene'),
   id: z.string(),
   label: z.string(),
@@ -953,8 +974,8 @@ export const sceneSchema = nommerChamps(ouvrirPortees(z.strictObject({
   /** NORD de la carte — rotation horaire en degrés `[0,360[` du nord réel (posé par `setNorthDeg`). */
   northDeg: z.number().optional(),
   rest: nommerChamps(
-    z.strictObject({ ...restPlacesSchema.shape, quality: qualiteDeReposSchema.optional() }),
-    { ...metaDesChamps(restPlacesSchema, { exigees: true }), quality: { label: "qualité" } },
+    z.strictObject({ ...restPlacesSchema.shape, ...reposDAubergeSchema.shape }),
+    { ...metaDesChamps(restPlacesSchema, { exigees: true }), ...metaDesChamps(reposDAubergeSchema, { exigees: true }) },
   ).optional(),
   /** Offre de repos PAR ZONE — prioritaire sur `rest` là où le groupe se tient. */
   restZones: z
@@ -991,37 +1012,40 @@ export const sceneSchema = nommerChamps(ouvrirPortees(z.strictObject({
   couvre: couvreSchema.optional(),
   /** Groupes que porte le lieu, source psychologique de la scène (`etiquetteDeScene`). #3045 */
   groups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-}).superRefine((scene, ctx) => {
-  // CARDINAL de la grille (#1789) : chaque tableau PARALLÈLE d'une couche porte EXACTEMENT `w×h`
-  // entrées — la grille est aplatie, indexée `y·w+x` (`tiles`, et quand ils sont présents `height`
-  // et `crenellated`) ; un tableau plus court rendrait des trous que les lectures devraient replier,
-  // et le repli masquerait le document malformé. C'est ce qui permet à `tileAt` de n'avoir AUCUN
-  // repli de tuile (`noyau/monde/scene.ts`) et à `heightAt` de ne replier que l'absence du tableau ENTIER.
-  const attendu = scene.dimensions.w * scene.dimensions.h;
-  (scene.layers ?? []).forEach((l, i) => {
-    const paralleles: [string, number | undefined][] = [['tiles', l.tiles.length], ['height', l.height?.length], ['crenellated', l.crenellated?.length]];
-    for (const [champ, n] of paralleles) {
-      if (n === undefined || n === attendu) continue;
+}), (lire) => {
+  const cat = lire.catalogueLu('vehicle');
+  return (scene, ctx) => {
+    // CARDINAL de la grille (#1789) : chaque tableau PARALLÈLE d'une couche porte EXACTEMENT `w×h`
+    // entrées — la grille est aplatie, indexée `y·w+x` (`tiles`, et quand ils sont présents `height`
+    // et `crenellated`) ; un tableau plus court rendrait des trous que les lectures devraient replier,
+    // et le repli masquerait le document malformé. C'est ce qui permet à `tileAt` de n'avoir AUCUN
+    // repli de tuile (`noyau/monde/scene.ts`) et à `heightAt` de ne replier que l'absence du tableau ENTIER.
+    const attendu = scene.dimensions.w * scene.dimensions.h;
+    (scene.layers ?? []).forEach((l, i) => {
+      const paralleles: [string, number | undefined][] = [['tiles', l.tiles.length], ['height', l.height?.length], ['crenellated', l.crenellated?.length]];
+      for (const [champ, n] of paralleles) {
+        if (n === undefined || n === attendu) continue;
+        ctx.addIssue({
+          code: 'custom',
+          path: ['layers', i, champ],
+          message: `\`${champ}\` porte ${n} entrée(s) pour une grille ${scene.dimensions.w}×${scene.dimensions.h} — il en faut EXACTEMENT ${attendu}`,
+        });
+      }
+    });
+    (scene.entities ?? []).forEach((entite, i) => {
+      if (entite.kind !== 'personnage') return;
+      const message = refusDePoseDesPonts(scene, entite, cat());
+      if (message) ctx.addIssue({ code: 'custom', path: ['entities', i, 'pos'], message });
+    });
+    const zone = scene.zoneJouable;
+    if (zone && (zone.x + zone.w > scene.dimensions.w || zone.y + zone.h > scene.dimensions.h)) {
       ctx.addIssue({
         code: 'custom',
-        path: ['layers', i, champ],
-        message: `\`${champ}\` porte ${n} entrée(s) pour une grille ${scene.dimensions.w}×${scene.dimensions.h} — il en faut EXACTEMENT ${attendu}`,
+        path: ['zoneJouable'],
+        message: `la zone jouable (${zone.x},${zone.y}) ${zone.w}×${zone.h} sort de la grille ${scene.dimensions.w}×${scene.dimensions.h}`,
       });
     }
-  });
-  (scene.entities ?? []).forEach((entite, i) => {
-    if (entite.kind !== 'personnage') return;
-    const message = refusDePoseDesPonts(scene, entite);
-    if (message) ctx.addIssue({ code: 'custom', path: ['entities', i, 'pos'], message });
-  });
-  const zone = scene.zoneJouable;
-  if (zone && (zone.x + zone.w > scene.dimensions.w || zone.y + zone.h > scene.dimensions.h)) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['zoneJouable'],
-      message: `la zone jouable (${zone.x},${zone.y}) ${zone.w}×${zone.h} sort de la grille ${scene.dimensions.w}×${scene.dimensions.h}`,
-    });
-  }
+  };
 }), [...PORTEES_DE_LA_SCENE, PIECES_DE_LA_SCENE]), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de scène réservée à l’atelier"} }, dimensions: { label: "dimensions" }, metresPerTile: { label: "mètres par case" }, ambiance: { label: "ambiance"  }, zoneJouable: { label: "zone jouable" }, environment: { label: "environnement"  }, weather: { label: "météo"  }, ambientLight: { label: "éclairage ambiant" , texte: { regime: "technique"} }, northDeg: { label: "orientation du nord" }, rest: { label: "repos" }, restZones: { label: "zones de repos" }, effectZones: { label: "zones d’effet" }, music: { label: "musique" }, reliefDefaults: { label: "relief par défaut" }, roofDefaults: { label: "toit par défaut" }, layers: { label: "couches" }, walls: { label: "murs" }, entities: { label: "entités" }, seatAssignments: { label: "places assignées" , texte: { regime: "technique"} }, architecture: { label: "bâtiments" }, dialogues: { label: "dialogues" }, triggers: { label: "déclencheur" }, encounters: { label: "rencontres" }, stations: { label: "présences" }, flags: { label: "drapeaux" , texte: { regime: "technique"} }, entryPoints: { label: "points d’entrée" , texte: { regime: "technique"} }, startMessage: { label: "message de départ" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, groups: { label: "groupes du lieu" , texte: { regime: "technique"} } });
 
 nommerNoeud(sceneSchema, { element: 'scène' });

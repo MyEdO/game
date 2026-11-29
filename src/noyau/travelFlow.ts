@@ -58,11 +58,12 @@ import { findVehicleById, voyageStakeRef, weather } from '../data';
 import { memoParVersion } from '../data/versionDataset';
 import { PERIPETIES, peripetieDie, peripetieSeuilDie } from '../data/peripeties';
 import { rollTest, testDetail } from '../engine/tests';
-import { partyAssisted, supportSplit, type SupportDetail } from '../engine/skills';
+import { partyAssisted, supportSplit, type SupportDetail, type TestDesigne } from '../engine/skills';
 import { addCondition, removeCondition, stacks } from '../engine/conditions';
+import type { Applique } from '../engine/faits';
 import { canAfford, formatMoney, type Money } from '../engine/money';
 import { condCtx, payFromGroup, totalDesBourses } from './bourseFlow';
-import { refuseSi } from './verrousDeFiche';
+import { refusEnCombat, refuseSi } from './verrousDeFiche';
 import { rollDice } from '../engine/dice';
 import { facesDuDe } from '../engine/tables';
 import { rule } from '../engine/policy';
@@ -72,12 +73,20 @@ import { stageAssignmentFromRoles, type StagePosting } from '../engine/activitie
 import { buildStageSteps, buildWeatherResistanceSteps, groupeAuxAguets, type StageContext } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
 import { jouerLaJournee, type TableStepDef, type TableStepRow } from './cascade';
-import { freeCons, rollSansPilote, monoStep, surfaceOf, tableStep, pousseSi } from './rollSeam';
+import { rollSansPilote, monoStep, surfaceOf, tableStep, pousseSi } from './rollSeam';
 import { t } from '../i18n';
 import { WORLD_STEP_OWNER, type CascadeStep, type PendingCascade } from './pendings';
-import type { RecapLine } from './recapLine';
-import { toRecapLines, phaseOfKind } from './recapLine';
-import { buildSeaPlan, refusDuDepartEnMer, runSeaDay, startFastVoyage, syncHullWoundsFromVessel, coqueDuNavireDeCampagne } from './seaVoyageFlow';
+import { type RecapLine, recapDe } from './recapLine';
+import { phaseOfKind } from './recapLine';
+import {
+  buildSeaPlan,
+  refusDuDepartEnMer,
+  runSeaDay,
+  startFastVoyage,
+  syncHullWoundsFromVessel,
+  synchroniserAvariesDuNavire,
+  coqueDuNavireDeCampagne,
+} from './seaVoyageFlow';
 import { buildRiverPlan, coqueDeDescente, runRiverDays, vitesseDeDescente } from './riverVoyageFlow';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { Combatant } from '../engine/types';
@@ -91,6 +100,7 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
 export interface TravelRecapDay {
@@ -106,6 +116,8 @@ export interface TravelRecapDay {
   events?: import('./recapLine').RecapEvent[];
   /** MER (route COMMANDÉE) : l'instantané du jour clos. */
   sea?: import('./seaVoyageFlow').SeaRecapChrome;
+  /** FLEUVE : l'instantané du jour clos. */
+  river?: import('./riverVoyageFlow').RiverRecapChrome;
   /** MÉTÉO d'Étape (EDOC 8 l.50) = CONTEXTE DU JOUR (arbitrage user 2026-07-11 : « elle doit juste
    *  s'afficher dans un écart lié à la journée », plus de pas de cascade). `id` = la météo du jour, publiée
    *  (`journeeEnVue`) ; `roll` = d100 INTERNE, jamais publié (« y'a que le MJ qui voit le jet de météo »). */
@@ -222,7 +234,7 @@ export interface LandDayContext {
   forcedPaceResult?: { km: number; hours: number; vehicleOut: boolean; vehicleLame: boolean };
 }
 
-const log = (get: Get, _set: Set, lines: string[]) => {
+const log = (get: Get, _set: Set, lines: EntreeDuJournal[]) => {
   if (lines.length) get().ecrireAuJournal(lines);
 };
 
@@ -460,7 +472,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     }
     const seaPlan = garanti(buildSeaPlan(get, routeId, from.id, to.id, route, seaOpts), routeId, 'plan de traversée (`refusDuDepartEnMer`)');
     set({ travelPlan: seaPlan, worldMapOpen: false, travelRecap: null, billetEnMain, ...quitterLeLieu });
-    log(get, set, [t('tf.departEnMer', { ship: nomDe(seaPlan.vehicle!), to: to.label, km: route.km })]);
+    log(get, set, [ligneDeTexte(t('tf.departEnMer', { ship: nomDe(seaPlan.vehicle!), to: to.label, km: route.km }))]);
     runSeaDay(get, set);
     return;
   }
@@ -481,7 +493,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       travelPlan: riverPlan, worldMapOpen: false, travelRecap: null,
       billetEnMain: billetApresDepart(billetEnMain, routeId, mode), ...quitterLeLieu, ...appareillage,
     });
-    log(get, set, [t('tf.departFluvial', { ship: nomDe(riverPlan.vehicle!), to: to.label, km: route.km })]);
+    log(get, set, [ligneDeTexte(t('tf.departFluvial', { ship: nomDe(riverPlan.vehicle!), to: to.label, km: route.km }))]);
     runRiverDays(get, set);
     return;
   }
@@ -492,16 +504,16 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   const offre = devis.passage?.offre;
   if (offre) {
     const modeLabel = travelModeLabels()[mode].toLowerCase();
-    if (offre.couvert) log(get, set, [t('tf.billetPresente', { mode: modeLabel })]);
+    if (offre.couvert) log(get, set, [ligneDeTexte(t('tf.billetPresente', { mode: modeLabel }))]);
     else {
       const { classeId } = devis.passage!;
       const cost = garanti(devis.passage!.cost, routeId, 'prix du passage');
       // Dépense de GROUPE (LDB 51 l.178) : passage sans bénéficiaire unique → cotisation gloutonne des bourses.
       if (!payFromGroup(get, set, cost, { purpose: 'passage' })) {
-        log(get, set, [t('tf.passageTropCher', { mode: modeLabel, cost: formatMoney(cost) })]);
+        log(get, set, [ligneDeTexte(t('tf.passageTropCher', { mode: modeLabel, cost: formatMoney(cost) }))]);
         return;
       }
-      log(get, set, [t('tf.passagePaye', { cost: formatMoney(cost), mode: modeLabel })]);
+      log(get, set, [ligneDeTexte(t('tf.passagePaye', { cost: formatMoney(cost), mode: modeLabel }))]);
       billet = offre.suite.length ? { routeId, vehicule: mode, classeId, routesRestantes: offre.suite } : null;
     }
   }
@@ -523,7 +535,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   };
   set({ travelPlan: plan, worldMapOpen: false, travelRecap: null, billetEnMain: billet, ...quitterLeLieu });
   const allureLabel = allure ? t('tf.fragmentDAllure', { allure: allureName(allure).toLowerCase() }) : '';
-  log(get, set, [t('tf.depart', { to: to.label, km: route.km, mode: travelModeLabels()[mode].toLowerCase(), allure: allureLabel })]);
+  log(get, set, [ligneDeTexte(t('tf.depart', { to: to.label, km: route.km, mode: travelModeLabels()[mode].toLowerCase(), allure: allureLabel }))]);
   runTravelDays(get, set);
 }
 
@@ -541,14 +553,15 @@ export function reprendreLeVoyage(get: Get, set: Set): void {
   const coque = coqueDuNavireDeCampagne(plan, vessel);
   if (coque && vessel) {
     vehicle = { ...coque };
-    syncHullWoundsFromVessel(vehicle, vessel);
+    if (plan.sea) synchroniserAvariesDuNavire(vehicle, vessel);
+    else syncHullWoundsFromVessel(vehicle, vessel);
   }
   // Le jour INTERROMPU, resté sur `plan.recap` (l'embuscade a lu sa météo), est un jour FINI : il entre
   // au log, et la suite part d'une journée neuve ou de la halte (`runTravelDays`, #2533).
   const interrompu = plan.recap?.days[plan.recap.days.length - 1];
   const logClos = interrompu ? { log: [...(plan.log ?? []), interrompu] } : {};
   set({ travelPlan: { ...plan, interrupted: false, recap: undefined, ...logClos, ...(vehicle ? { vehicle } : {}) }, worldMapOpen: false, travelRecap: null });
-  log(get, set, [t('tf.reprise')]);
+  log(get, set, [ligneDeTexte(t('tf.reprise'))]);
   // Mer (#275 Ronde 2 cran 3, Décision c) : `runSeaDay` ne ré-entre dans AUCUNE FSM — si une cascade de
   // voyage vit ENCORE (suspendue derrière le combat qui vient de finir), son garde de tête est un no-op
   // (l'arbitre la remontre) ; sinon elle enchaîne le jour suivant (`buildSeaDayCascade`).
@@ -557,8 +570,13 @@ export function reprendreLeVoyage(get: Get, set: Set): void {
   runTravelDays(get, set);
 }
 
+/** Le récapitulatif du segment de voyage qui part de `plan`, ses journées `days`. PUR. */
+export function segmentDuVoyage(plan: TravelPlan, days: TravelRecapDay[]): TravelRecap {
+  return { depart: plan.fromPlaceId, arrivee: plan.toPlaceId, route: plan.routeId, mode: plan.mode, status: 'arrived', km: plan.km, kmDone: plan.kmDone, days };
+}
+
 /** Clôt le récapitulatif du segment de voyage : statut, distance parcourue, suite du trajet. */
-function finishRecap(get: Get, set: Set, recap: TravelRecap | null | undefined, status: TravelRecap['status'], then?: TravelThen, dureeMin?: number): void {
+export function finishRecap(get: Get, set: Set, recap: TravelRecap | null | undefined, status: TravelRecap['status'], then?: TravelThen, dureeMin?: number): void {
   if (!recap) return;
   recap.status = status;
   recap.kmDone = get().travelPlan?.kmDone ?? recap.km;
@@ -574,11 +592,8 @@ function runTravelDays(get: Get, set: Set): void {
   // Empreinte des maladies DÉJÀ portées au départ — posée une seule fois par trajet (une reprise
   // après interruption retrouve celle du départ). Lue par la Phase d'arrivée (EDOC 09 l.21).
   if (plan0 && !plan0.diseasesAtStart) set({ travelPlan: { ...plan0, diseasesAtStart: diseaseKeys(get().party) } });
-  const recap: TravelRecap | null = plan0 ? {
-    depart: plan0.fromPlaceId, arrivee: plan0.toPlaceId, route: plan0.routeId,
-    mode: plan0.mode, status: 'arrived', km: plan0.km, kmDone: plan0.kmDone,
-    days: [], // SEGMENT courant seulement — les journées passées ont été lues à leur halte du soir
-  } : null;
+  // SEGMENT courant seulement — les journées passées ont été lues à leur halte du soir.
+  const recap: TravelRecap | null = plan0 ? segmentDuVoyage(plan0, []) : null;
   let guard = 0;
   let aPied = false;
   while (true) {
@@ -592,7 +607,7 @@ function runTravelDays(get: Get, set: Set): void {
     const party = get().party;
     if (plan.mode === 'monture' && !partyFullyMounted(party, get().possessions)) {
       set({ travelPlan: { ...plan, mode: 'pied', allure: undefined } });
-      log(get, set, [t('tf.pasTousMontes')]);
+      log(get, set, [ligneDeTexte(t('tf.pasTousMontes'))]);
       aPied = true;
       if (recap) recap.mode = 'pied';
       continue;
@@ -603,7 +618,7 @@ function runTravelDays(get: Get, set: Set): void {
     const kmh = travelSpeed(party, get().possessions, plan.mode, route.speed?.[plan.mode], plan.vehicleLame ? undefined : plan.allure);
     if (kmh <= 0) {
       set({ travelPlan: { ...plan, interrupted: true } });
-      log(get, set, [t('tf.surcharge')]);
+      log(get, set, [ligneDeTexte(t('tf.surcharge'))]);
       finishRecap(get, set, recap, 'stalled');
       return;
     }
@@ -614,7 +629,7 @@ function runTravelDays(get: Get, set: Set): void {
       const dureeMin = get().gameTime - garanti(plan.departAt, plan.routeId, 'départ du voyage'); // AVANT le null
       const atStart = plan.diseasesAtStart ?? [];
       set({ travelPlan: null });
-      log(get, set, [t('tf.arrivee', { to: to.label }), ...travelArrivalCare(get, set), ...declareArrivalDiseases(get, set, atStart)]);
+      log(get, set, [ligneDeTexte(t('tf.arrivee', { to: to.label })), ...travelArrivalCare(get, set), ...declareArrivalDiseases(get, set, atStart)]);
       finishRecap(get, set, recap, 'arrived', undefined, dureeMin);
       arriverAuLieu(set, to);
       return;
@@ -654,7 +669,7 @@ function runTravelDays(get: Get, set: Set): void {
       const recapDay: TravelRecapDay = { kmFrom: plan.kmDone, kmTo: plan.kmDone, hours: 0, lines: [], entries: [] };
       recap?.days.push(recapDay);
       if (recap) set({ travelPlan: { ...get().travelPlan!, recap } });
-      const daySteps = buildTravelDayCascade(get, set, route, recapDay, [], { toLabel: to.label, destLabel: to.label });
+      const daySteps = buildTravelDayCascade(get, set, route, [], { toLabel: to.label, destLabel: to.label });
       jouerLaJournee(get, set, [premierKm, ...daySteps], { title: t('tf.titreDuJourForce'), purpose: 'travelDay' }, traverseeCommandee(get()));
       return; // la clôture de la cascade (continueTravelDayAfterCascade) finalise le jour
     }
@@ -670,7 +685,7 @@ function runTravelDays(get: Get, set: Set): void {
     set({ travelPlan: { ...get().travelPlan!, kmDone } });
     const recapDay: TravelRecapDay = {
       kmFrom: plan.kmDone, kmTo: kmDone, hours: hoursToday,
-      lines: toRecapLines([...(aPied ? [t('tf.pasTousMontes')] : []), ...(forced?.lines ?? [])]),
+      lines: recapDe([...(aPied ? [ligneDeTexte(t('tf.pasTousMontes'))] : []), ...(forced?.lines ?? [])]),
       entries: [...(forced?.entries ?? [])],
     };
     recap?.days.push(recapDay);
@@ -681,8 +696,8 @@ function runTravelDays(get: Get, set: Set): void {
       if (forced.vehicleLame) set({ travelPlan: { ...get().travelPlan!, vehicleLame: true } });
       if (forced.vehicleOut) {
         set({ travelPlan: { ...get().travelPlan!, mode: 'pied', allure: undefined } });
-        log(get, set, [t('tf.vehiculeHorsDUsage')]);
-        recapDay.lines.push({ text: t('tf.vehiculeHorsDUsage'), tone: 'echec' });
+        log(get, set, [ligneDeTexte(t('tf.vehiculeHorsDUsage'))]);
+        recapDay.lines.push({ entree: ligneDeTexte(t('tf.vehiculeHorsDUsage'), { ton: 'echec' }) });
       }
     }
 
@@ -690,7 +705,7 @@ function runTravelDays(get: Get, set: Set): void {
     // héros en MARCHE FORCÉE (LDB 51 l.195). Le JET de marche forcée est DIFFÉRÉ : s'il y a une halte de
     // nuit, il ouvre la cascade influençable de la nuit ; sinon (arrivée/interruption) il est roulé
     // d'office ici (pas de halte où le présenter).
-    const dayLines: string[] = [];
+    const dayLines: EntreeDuJournal[] = [];
     const marchHeroes: string[] = [];
     if (plan.mode === 'pied') {
       // Décision sur le CUMUL du jour (prior + ce bloc), pas sur ce seul trajet (#340) : la fatigue
@@ -702,7 +717,7 @@ function runTravelDays(get: Get, set: Set): void {
       const overBudget = totalFoot > base + 1e-9 && !prior.marched;
       for (const h of party) {
         if (h.dead || h.outOfRencontre) continue;
-        if (crossedFatigue) { const fatigue = applyTravelFatigue(h); dayLines.push(...fatigue); recapDay.lines.push(...toRecapLines(fatigue)); }
+        if (crossedFatigue) { const fatigue = applyTravelFatigue(h).map((l) => ligneDeTexte(l)); dayLines.push(...fatigue); recapDay.lines.push(...recapDe(fatigue)); }
         if (overBudget) marchHeroes.push(h.id);
       }
       if (overBudget && marchHeroes.length) markMarchedToday(get, set, today0);
@@ -719,7 +734,7 @@ function runTravelDays(get: Get, set: Set): void {
     // d'Étape, Survie/Perception des péripéties) sont des ÉTAPES d'une CASCADE influençable
     // (`purpose:'travelDay'`, Chance/Pacte/Résilience) — plus d'auto-résolution inline. Ordre RAW (l.10)
     // : Météo (tirée ici, ambiance) → activités → péripéties.
-    const daySteps = buildTravelDayCascade(get, set, route, recapDay, marchHeroes, {
+    const daySteps = buildTravelDayCascade(get, set, route, marchHeroes, {
       toLabel: to.label, destLabel: to.label,
     }, contagion);
     // Récap du SEGMENT posé sur le plan : la cascade suspend le `while`, donc son `recap`/`recapDay`
@@ -789,7 +804,7 @@ const tablesDeMeteo = memoParVersion('weather', () => new Map<string, TableStepD
 ));
 
 function buildTravelDayCascade(
-  get: Get, set: Set, route: MapRoute, recapDay: TravelRecapDay, marchHeroes: string[],
+  get: Get, set: Set, route: MapRoute, marchHeroes: string[],
   dest: { toLabel: string; destLabel: string }, contagion: readonly BuiltCascadeStep[] = [],
 ): CascadeStep[] {
   const steps: BuiltCascadeStep[] = [];
@@ -834,7 +849,6 @@ function buildTravelDayCascade(
   set({ travelPlan: { ...get().travelPlan!, land: {
     toLabel: dest.toLabel, destLabel: dest.destLabel, marchHeroes: [...marchHeroes],
   } } });
-  void recapDay; // le récap du jour (plan.recap.days[dernier]) reçoit la tranche de journal à la clôture
   return steps;
 }
 
@@ -842,7 +856,7 @@ function buildTravelDayCascade(
  *  BATCH déplie ses PARTICIPANTS (chacun porte SA conséquence, `etapePosteEnBande`/`resistanceALaMeteo`) ;
  *  un pas MONO lit `step.outcome`. `phaseOfKind` (`noyau/recapLine.ts`) rattache la ligne à sa phase — `undefined`
  *  pour un `kind` hors catalogue (silencieux). */
-function stepRecapLines(step: CascadeStep): RecapLine[] {
+export function stepRecapLines(step: CascadeStep): RecapLine[] {
   const phase = phaseOfKind(step.kind);
   const raw = step.participants ? step.participants.flatMap((p) => p.outcome ?? []) : (step.outcome ?? []);
   return phase ? raw.map((l) => ({ ...l, phase })) : raw;
@@ -878,8 +892,8 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
     if (fp.vehicleLame) set({ travelPlan: { ...get().travelPlan!, vehicleLame: true } });
     if (fp.vehicleOut) {
       set({ travelPlan: { ...get().travelPlan!, mode: 'pied', allure: undefined } });
-      log(get, set, [t('tf.vehiculeHorsDUsage')]);
-      recapDay?.lines.push({ text: t('tf.vehiculeHorsDUsage'), tone: 'echec' });
+      log(get, set, [ligneDeTexte(t('tf.vehiculeHorsDUsage'))]);
+      recapDay?.lines.push({ entree: ligneDeTexte(t('tf.vehiculeHorsDUsage'), { ton: 'echec' }) });
     }
     if (recapDay) { recapDay.kmTo = get().travelPlan?.kmDone ?? recapDay.kmTo; recapDay.hours = fp.hours; }
   }
@@ -899,7 +913,7 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
       const h = get().party.find((x) => x.id === id);
       if (!h) continue;
       const r = forcedMarchTest(h, battleRng());
-      if (r) { log(get, set, [r.line]); recapDay?.entries?.push({ actorId: id, icon: 'voyage/a-pied', label: t('step.marcheForcee'), d: r.d, text: r.gained ? t('tf.fragmentExtenue', { n: r.gained }) : t('tf.tientLAllure'), tone: r.gained ? 'echec' : 'reussite' }); }
+      if (r) { log(get, set, [ligneDeTexte(r.line)]); recapDay?.entries?.push({ actorId: id, icon: 'voyage/a-pied', label: t('step.marcheForcee'), d: r.d, issue: [ligneDeTexte(r.gained ? t('tf.fragmentExtenue', { n: r.gained }) : t('tf.tientLAllure'))], tone: r.gained ? 'echec' : 'reussite' }); }
     }
     set({ party: [...get().party] });
   };
@@ -920,8 +934,8 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
     const atStart = get().travelPlan?.diseasesAtStart ?? [];
     set({ travelPlan: null });
     const care = [...travelArrivalCare(get, set), ...declareArrivalDiseases(get, set, atStart)];
-    if (recapDay) recapDay.lines.push(...toRecapLines(care));
-    log(get, set, [t('tf.arrivee', { to: ctx.toLabel }), ...care]);
+    if (recapDay) recapDay.lines.push(...recapDe(care));
+    log(get, set, [ligneDeTexte(t('tf.arrivee', { to: ctx.toLabel })), ...care]);
     finishRecap(get, set, recap, 'arrived', undefined, dureeMin);
     arriverAuLieu(set, garanti(placeById(get().worldMap!, plan.toPlaceId), plan.toPlaceId, 'lieu d’arrivée'));
     return true;
@@ -980,7 +994,7 @@ const tableDesPeripeties = memoParVersion('peripeties', () => new Map<string, Ta
 }]]));
 
 /** Pose l'INTERRUPTION du jour sur le contexte terrestre (relue par `continueTravelDayAfterCascade`). */
-function markLandInterrupt(get: Get, set: Set, then: TravelThen, destLabel: string): string[] {
+function markLandInterrupt(get: Get, set: Set, then: TravelThen, destLabel: string): EntreeDuJournal[] {
   const plan = get().travelPlan;
   if (plan?.land) {
     // EDOC 08 l.157.
@@ -988,7 +1002,7 @@ function markLandInterrupt(get: Get, set: Set, then: TravelThen, destLabel: stri
       ? { ...then, noSurprise: 'groupe' } : then;
     set({ travelPlan: { ...plan, land: { ...plan.land, interrupt } } });
   }
-  return [t('tf.voyageInterrompu', { to: destLabel })];
+  return [ligneDeTexte(t('tf.voyageInterrompu', { to: destLabel }))];
 }
 
 /**
@@ -999,20 +1013,20 @@ function markLandInterrupt(get: Get, set: Set, then: TravelThen, destLabel: stri
  */
 function resolveMountedTravelDay(get: Get, set: Set, hoursToday: number, allure: Allure, day: TravelRecapDay, priorHours = 0): void {
   const outcomes = resolveMountedDay(partyMounts(get().party, get().possessions), hoursToday, allure, battleRng(), priorHours);
-  const lines: string[] = [];
+  const lines: EntreeDuJournal[] = [];
   const injuries = new Map<string, MountInjury>();
   const abandoned = new Set<string>();
   const chutes: { hero: Combatant; metres: number }[] = [];
   for (const o of outcomes) {
-    lines.push(...o.lines);
+    lines.push(...o.lines.map((l) => ligneDeTexte(l)));
     for (const mt of o.tests) {
-      day.entries!.push({ actorId: o.mount.hero.id, icon: 'voyage/en-selle', label: mt.label, d: mt, text: mt.success ? t('tf.tientLAllure') : t('tf.flanche'), tone: mt.success ? 'reussite' : 'echec' });
+      day.entries!.push({ actorId: o.mount.hero.id, icon: 'voyage/en-selle', label: mt.label, d: mt, issue: [ligneDeTexte(mt.success ? t('tf.tientLAllure') : t('tf.flanche'))], tone: mt.success ? 'reussite' : 'echec' });
     }
     for (const inc of o.incidents) {
       if (inc.riderTest) {
         day.entries!.push({
           actorId: o.mount.hero.id, icon: 'voyage/en-selle', label: t('tf.incidentDeMonture', { incident: inc.entry.label }), d: inc.riderTest,
-          text: inc.riderTest.success ? t('tf.resteEnSelle') : t('tf.chuteDeSelle'), tone: inc.riderTest.success ? 'reussite' : 'echec',
+          issue: [ligneDeTexte(inc.riderTest.success ? t('tf.resteEnSelle') : t('tf.chuteDeSelle'))], tone: inc.riderTest.success ? 'reussite' : 'echec',
         });
       }
       // Chute de selle (2 mètres, EDOC 07 l.167/l.174) — Dégâts de Chute (LDB 15) via la brique partagée.
@@ -1027,7 +1041,7 @@ function resolveMountedTravelDay(get: Get, set: Set, hoursToday: number, allure:
     const injury = injuries.get(o.mount.possession.uid) ?? o.mount.possession.mountInjury;
     if (o.dead || injury === 'patte-brisee') {
       abandoned.add(o.mount.possession.uid);
-      lines.push(t('tf.montureAbandonnee', { name: nomDe(o.mount.hero), mount: possessionLabel(o.mount.possession) }));
+      lines.push(ligneDeTexte(t('tf.montureAbandonnee', { name: nomDe(o.mount.hero), mount: possessionLabel(o.mount.possession) })));
     }
   }
   if (injuries.size || abandoned.size) {
@@ -1040,7 +1054,7 @@ function resolveMountedTravelDay(get: Get, set: Set, hoursToday: number, allure:
     });
   }
   log(get, set, lines);
-  day.lines.push(...toRecapLines(lines));
+  day.lines.push(...recapDe(lines));
   for (const c of chutes) ouvrirChute(set, c.hero, c.metres);
 }
 
@@ -1048,7 +1062,7 @@ function resolveMountedTravelDay(get: Get, set: Set, hoursToday: number, allure:
 interface ForcedPaceDayResult {
   km: number;
   hours: number;
-  lines: string[];
+  lines: EntreeDuJournal[];
   entries: NonNullable<TravelRecapDay['entries']>;
   /** Cassé/Accident ou coque à 0 Blessure : véhicule hors d'usage. */
   vehicleOut: boolean;
@@ -1066,13 +1080,13 @@ function draftAnimals(count: number, endurance: number): ForcedPaceAnimal[] {
 /** Journal des bêtes éprouvées après l'échec du conducteur — SURFACE UNIQUE des deux surfaces (repli
  *  synchrone et cascade joueur). Les bêtes de l'attelage n'ont AUCUNE rangée dédiée (transport sans
  *  identité) : le journal PORTE seul leur jet et l'aggravation de `EDOC 07 l.253`. */
-function forcedPaceBeastLines(animaux: ForcedPaceAnimalOutcome[]): string[] {
-  const out: string[] = [];
+function forcedPaceBeastLines(animaux: ForcedPaceAnimalOutcome[]): EntreeDuJournal[] {
+  const out: EntreeDuJournal[] = [];
   for (const a of animaux) {
     if (!a.etats.length && !a.blessures) continue;
-    out.push(t('tf.betesEpuisees', { roll: a.resistance.roll, target: a.resistance.target }));
-    if (a.etats.length > 1) out.push(t('tf.betesEpuiseesPlus'));
-    if (a.blessures) out.push(t('tf.betesBlessees', { n: a.blessures }));
+    out.push(ligneDeTexte(t('tf.betesEpuisees', { roll: a.resistance.roll, target: a.resistance.target })));
+    if (a.etats.length > 1) out.push(ligneDeTexte(t('tf.betesEpuiseesPlus')));
+    if (a.blessures) out.push(ligneDeTexte(t('tf.betesBlessees', { n: a.blessures })));
   }
   return out;
 }
@@ -1101,6 +1115,7 @@ function forcedPaceDay(get: Get, set: Set, kmLeft: number, driver: NonNullable<R
     // l'aggravation de l.253. Ce chemin et la cascade joueur lisent le MÊME résolveur.
     const res = forcedPaceCheck({
       valeurConduite: driver.value,
+      jetConduite: { porteur: driver.actor.id, teste: CONDUITE_D_ATTELAGE },
       kmDejaCourus: galloped,
       animaux: draftAnimals(veh.draft!.count, draft.e),
       rng: battleRng(),
@@ -1120,10 +1135,10 @@ function forcedPaceDay(get: Get, set: Set, kmLeft: number, driver: NonNullable<R
       // dans `driver.value`) et les crans déjà avalés au pas de course.
       d: testDetail('Conduite d’attelage', driverLine.base, roll,
         [...driverLine.mods, ...(gallopMod ? [gallopMod] : [])]),
-      text: stupefiant ? t('tf.marcheForceeStupefiante') : t('tf.marcheForceeRetourAuPas'), tone: 'echec',
+      issue: [ligneDeTexte(stupefiant ? t('tf.marcheForceeStupefiante') : t('tf.marcheForceeRetourAuPas'))], tone: 'echec',
     });
     // Le jet est porté par `day.entries` du même jour (#295 Lot 5) ; la ligne ne garde que le verdict.
-    out.lines.push(t('tf.marcheForceeRatee', { name: nomDe(driver.actor), stupefiant: stupefiant ? t('tf.fragmentStupefiant') : '' }));
+    out.lines.push(ligneDeTexte(t('tf.marcheForceeRatee', { name: nomDe(driver.actor), stupefiant: stupefiant ? t('tf.fragmentStupefiant') : '' })));
     out.lines.push(...forcedPaceBeastLines(res.animaux));
     if (stupefiant) {
       const pb = applyVehicleProblemToTravel(get, set, out);
@@ -1156,23 +1171,23 @@ function applyVehicleProblemToTravel(get: Get, set: Set, out: Pick<ForcedPaceDay
   if (entry.id === 'incontrolable') {
     // EDOC 07 l.284, l.286 ; LDB 09 l.30.
     const driver = forcedPaceDriver(get);
-    out.lines.push(t('tf.ennuiDeVehicule', { label: entry.label }));
+    out.lines.push(ligneDeTexte(t('tf.ennuiDeVehicule', { label: entry.label })));
     if (driver) {
-      const rt = rollTest(driver.value, 'intermediaire', battleRng());
+      const rt = rollTest({ porteur: driver.actor.id, teste: CONDUITE_D_ATTELAGE }, driver.value, 'intermediaire', battleRng());
       // Repli IA/synchrone (`forcedPaceDay`) : aucune rangée nulle part pour ce jet — le journal est
       // la SEULE surface, et sa ligne se DÉRIVE (`traceLineOf`), porteur fondu dans le libellé (la phrase
       // NOMME déjà le conducteur).
-      out.lines.push(traceLineOf({
+      out.lines.push(ligneDeTexte(traceLineOf({
         label: t('tf.repriseDeControle', { name: nomDe(driver.actor) }),
         roll: rt.roll, target: rt.target, success: rt.success,
         issue: rt.success ? t('tf.controleTenu') : t('tf.controlePerdu'),
-      }));
+      })));
       if (rt.success) return { vehicleOut: false, vehicleLame: false };
-    } else out.lines.push(t('tf.sansConducteur'));
+    } else out.lines.push(ligneDeTexte(t('tf.sansConducteur')));
     entry = rollVehicleProblem(96); // 96-00 = Accident (table verbatim)
   } else if (entry.id === 'casse') {
     // « Si le véhicule se déplaçait plus vite que la marche, traitez ce résultat comme un Accident » (l.276).
-    out.lines.push(t('tf.accidentDeVehicule', { label: entry.label }));
+    out.lines.push(ligneDeTexte(t('tf.accidentDeVehicule', { label: entry.label })));
     entry = rollVehicleProblem(96);
   }
   return applyVehicleProblemEffects(get, set, entry, out.lines);
@@ -1182,7 +1197,7 @@ function applyVehicleProblemToTravel(get: Get, set: Set, out: Pick<ForcedPaceDay
  *  (`applyVehicleProblem`) + occupants (`occupantOps`). Partagé par le chemin synchrone
  *  (`applyVehicleProblemToTravel`, conducteur IA) et la chaîne cascade `rythmeForceATerre`/
  *  `rythmeForceATerreControle` (conducteur JOUEUR, #270) — SOURCE UNIQUE des Dégâts. */
-function applyVehicleProblemEffects(get: Get, set: Set, entry: ReturnType<typeof rollVehicleProblem>, lines: string[]): { vehicleOut: boolean; vehicleLame: boolean } {
+function applyVehicleProblemEffects(get: Get, set: Set, entry: ReturnType<typeof rollVehicleProblem>, lines: EntreeDuJournal[]): { vehicleOut: boolean; vehicleLame: boolean } {
   const vehicle = get().travelPlan?.vehicle;
   if (!vehicle) return { vehicleOut: false, vehicleLame: false };
   const r = applyVehicleProblem(vehicle, entry.min, battleRng(), get().forgerUnId);
@@ -1190,7 +1205,7 @@ function applyVehicleProblemEffects(get: Get, set: Set, entry: ReturnType<typeof
   // Dégâts aux occupants (Cassé : 1 Blessure ignorant BE et PA ; Accident : 2d10 − BE − PA, min 1) —
   // langue unique GameOp, portée par la table (`occupantOps`).
   if (r.entry.occupantOps?.length) {
-    const opLines: string[] = [];
+    const opLines: EntreeDuJournal[] = [];
     for (const h of get().party) {
       if (h.dead || h.outOfRencontre) continue;
       opLines.push(...applyOps(h, r.entry.occupantOps, { idNeuf: get().forgerUnId, rng: battleRng() }).lignes);
@@ -1207,8 +1222,11 @@ function applyVehicleProblemEffects(get: Get, set: Set, entry: ReturnType<typeof
  *  bonus de +10 au Test ») — les passagers d'un même véhicule sont adjacents (l.196) et la Conduite
  *  d'attelage n'est pas un Test de résistance (l.197). SOURCE UNIQUE : le km courant, le km SUIVANT et
  *  la reprise de contrôle désignent le conducteur par CETTE fonction, jamais par une valeur figée. */
+/** Ce que teste le conducteur d'un attelage forcé. EDOC 07 l.229 */
+const CONDUITE_D_ATTELAGE: TestDesigne = { skill: { id: 'conduite-d-attelage' } };
+
 function forcedPaceDriver(get: Get) {
-  return partyAssisted(get().party, { skill: { id: 'conduite-d-attelage' } });
+  return partyAssisted(get().party, CONDUITE_D_ATTELAGE);
 }
 
 /** Construit l'ÉTAPE-JET de Conduite d'attelage au kilomètre COURANT (#270, conducteur JOUEUR) — pénalité
@@ -1238,12 +1256,12 @@ function avancerLeTrajetTerrestre(get: Get, set: Set, minutes: number): BuiltCas
   return bandesDeContagion(get, set, dus);
 }
 
-function finalizeForcedPace(get: Get, set: Set, result: NonNullable<LandDayContext['forcedPaceResult']>, lines: string[]) {
+function finalizeForcedPace(get: Get, set: Set, result: NonNullable<LandDayContext['forcedPaceResult']>, lines: EntreeDuJournal[]) {
   const land = get().travelPlan?.land;
-  const consequences = freeCons(lines);
-  if (!land) return { consequences };
+  const applique: Applique = { lignes: lines, faits: [] };
+  if (!land) return { applique };
   set({ travelPlan: { ...get().travelPlan!, land: { ...land, forcedPaceResult: result } } });
-  return { consequences, insert: avancerLeTrajetTerrestre(get, set, Math.round(result.hours * 60)) };
+  return { applique, insert: avancerLeTrajetTerrestre(get, set, Math.round(result.hours * 60)) };
 }
 
 /** Clés `<idHéros>|<idMaladie>` des maladies portées par le groupe — empreinte de départ d'un trajet. */
@@ -1255,9 +1273,9 @@ const diseaseKeys = (party: Combatant[]): string[] =>
  * portée au départ (`plan.diseasesAtStart`) a été contractée sur la route : elle se déclare ici, par la
  * bascule unique `declareDisease`. Kind-agnostique — aucune maladie n'est nommée.
  */
-function declareArrivalDiseases(get: Get, set: Set, atStart: string[]): string[] {
+function declareArrivalDiseases(get: Get, set: Set, atStart: string[]): EntreeDuJournal[] {
   const avant = new Set(atStart);
-  const lines: string[] = [];
+  const lines: EntreeDuJournal[] = [];
   const party = get().party;
   for (const h of party) {
     for (const dz of h.diseases ?? []) {
@@ -1275,15 +1293,15 @@ function declareArrivalDiseases(get: Get, set: Set, atStart: string[]): string[]
  * sur coût/durée, valeur maison : on les résout gratuitement à l'arrivée (Patte brisée, elle, a coûté
  * la bête en route).
  */
-function travelArrivalCare(get: Get, set: Set): string[] {
-  const lines: string[] = [];
+function travelArrivalCare(get: Get, set: Set): EntreeDuJournal[] {
+  const lines: EntreeDuJournal[] = [];
   const heroById = new Map(get().party.map((h) => [h.id, h]));
   let touched = false;
   const possessions = get().possessions.map((p) => {
     const eff = p.nature === 'bete' ? mountIncidentEffects(p.mountInjury) : undefined;
     if (!eff || eff.notHealedByCare) return p; // séquelle hors de portée des soins d'étape (Patte brisée)
     const h = heroById.get(p.ownerId);
-    lines.push(t('tf.montureSoignee', { mount: possessionLabel(p), owner: h ? t('tf.fragmentDeCavalier', { name: nomDe(h) }) : '', soin: t(eff.preventsMount ? 'tf.montureGuerie' : 'tf.vehiculeRepare') }));
+    lines.push(ligneDeTexte(t('tf.montureSoignee', { mount: possessionLabel(p), owner: h ? t('tf.fragmentDeCavalier', { name: nomDe(h) }) : '', soin: t(eff.preventsMount ? 'tf.montureGuerie' : 'tf.vehiculeRepare') })));
     touched = true;
     return { ...p, mountInjury: undefined };
   });
@@ -1292,27 +1310,33 @@ function travelArrivalCare(get: Get, set: Set): string[] {
 }
 
 /** LDB 51 l.215 */
-function applyEreintant(get: Get, set: Set, avant: string[] = []) {
+function applyEreintant(get: Get, set: Set, avant: EntreeDuJournal[] = []) {
   const party = get().party;
-  const lines: string[] = [];
+  const lines: EntreeDuJournal[] = [];
   for (const h of party) {
     if (h.dead) continue;
     addCondition(h, 'extenue', 1);
-    lines.push(t('tf.detourEpuise', { name: nomDe(h) }));
+    lines.push(ligneDeTexte(t('tf.detourEpuise', { name: nomDe(h) })));
   }
   set({ party: [...party] });
   const insert = avancerLeTrajetTerrestre(get, set, MINUTES_PER_DAY);
   // Le jour de retard NE roule PAS l'entretien en eager (sinon Faim avant le repas de la halte) :
   // ce franchissement supplémentaire est décompté dans la cascade de nuit (`buildNightCascade`), qui
   // couvre tous les jours écoulés depuis `lastUpkeepDay` — donc ce détour aussi (non nourri : pas de repas ce jour-là).
-  lines.push(t('tf.jourDeDetour'));
+  lines.push(ligneDeTexte(t('tf.jourDeDetour')));
   log(get, set, lines);
-  return { consequences: freeCons([...avant, ...lines]), insert };
+  return { applique: { lignes: [...avant, ...lines], faits: [] }, insert };
+}
+
+/** Pourquoi la carte du monde ne s'ouvre pas : en combat, ou sans carte ; `null` sinon. Verdict de `ouvrirLaCarte` et de
+ *  l'effet `openWorldMap`. PUR. */
+export function refusDOuvrirLaCarte(s: Pick<Jeu, 'battle' | 'worldMap'>): string | null {
+  return refusEnCombat('carte.refus.enCombat')(s) ?? (s.worldMap ? null : t('carte.refus.sansCarte'));
 }
 
 export function creerActionsDuVoyage(get: Get, set: Set) {
   return {
-    ouvrirLaCarte: () => { if (!get().battle && get().worldMap) set({ worldMapOpen: true }); },
+    ouvrirLaCarte: () => { if (!refusDOuvrirLaCarte(get())) set({ worldMapOpen: true }); },
     partirEnVoyage: (routeId, modeDeVoyage, opts) => partirEnVoyage(get, set, routeId, modeDeVoyage, opts),
     reprendreLeVoyage: () => reprendreLeVoyage(get, set),
     fixerLaCadence: (cadence) => { const p = get().travelPlan; if (p) set({ travelPlan: { ...p, orders: { ...(p.orders ?? DEFAULT_VOYAGE_ORDERS), cadence } } }); },
@@ -1372,27 +1396,27 @@ export const TABLES = {
       const recapDay = jours.length ? jours[jours.length - 1] : undefined;
       if (recapDay) {
         recapDay.weather = { id: w, roll: tiree.roll };
-        recapDay.lines.push({ text: t('out.stageWeather', { weather: weatherCondition(w).label }) });
+        recapDay.lines.push({ entree: ligneDeTexte(t('out.stageWeather', { weather: weatherCondition(w).label })) });
       }
       // Les étapes qui DÉPENDENT du temps qu'il fait : elles n'existaient pas avant que le dé tombe.
       // La ligne de météo vient de la TABLE (source unique de son libellé) et rejoint le journal comme
       // toute conséquence — le dé, lui, reste sur la rangée : la prose ne le répète pas.
       return {
-        consequences: freeCons(tiree.lines),
+        applique: { lignes: tiree.lines.map((x) => ligneDeTexte(x)), faits: [] },
         insert: [...buildWeatherResistanceSteps(get, w), ...buildStageSteps(get, set, w, season)],
       };
     },
     perilATerre: (_get, _set, step) => {
       const tiree = step.table?.result;
       if (!tiree) return {};
-      if (tiree.roll !== step.meta?.seuil) return { consequences: freeCons(tiree.lines) };
+      if (tiree.roll !== step.meta?.seuil) return { applique: { lignes: tiree.lines.map((x) => ligneDeTexte(x)), faits: [] } };
       const table = tableStep({
         id: 'route-peripetie-table', kind: 'perilATerreTable', worldOwner: true, icon: 'interface/attention', label: t('step.perilATerreTable'),
         table: { tableId: PERIL_TABLE_ID },
         stake: voyageStakeRef('route-peripetie-table'),
         meta: { destLabel: String(step.meta?.destLabel ?? '') },
       });
-      return { consequences: freeCons(tiree.lines), insert: table ? [table] : [] };
+      return { applique: { lignes: tiree.lines.map((x) => ligneDeTexte(x)), faits: [] }, insert: table ? [table] : [] };
     },
     perilATerreTable: (get, set, step) => {
       const tiree = step.table?.result;
@@ -1400,7 +1424,7 @@ export const TABLES = {
       const entry = tiree && PERIPETIES.find((p) => p.id === tiree.id);
       if (!route || !tiree || !entry) return {};
       const destLabel = String(step.meta?.destLabel ?? '');
-      const j: string[] = [...tiree.lines];
+      const j: EntreeDuJournal[] = tiree.lines.map((l) => ligneDeTexte(l));
       const party = get().party;
       if (entry.kind === 'reposant') {
         for (const h of party) {
@@ -1409,11 +1433,15 @@ export const TABLES = {
             // SOURCE UNIQUE `applyHealWounds` — plafond munition logée (LDB 62 l.250) même chemin que Guérison/repos.
             j.push(...applyHealWounds(h, h.wounds.max - h.wounds.current, {
               wake: false,
-              log: () => [h.wounds.current >= h.wounds.max ? t('tf.soinComplet', { name: nomDe(h) }) : t('tf.soinPartiel', { name: nomDe(h) })],
+              log: () => [ligneDeTexte(h.wounds.current >= h.wounds.max ? t('tf.soinComplet', { name: nomDe(h) }) : t('tf.soinPartiel', { name: nomDe(h) }))],
             }));
           }
           const n = stacks(h, 'extenue');
-          if (n > 0) { removeCondition(h, 'extenue', n); j.push(t('tf.plusExtenue', { name: nomDe(h) })); }
+          if (n > 0) {
+            const sortie: Applique = { lignes: [ligneDeTexte(t('tf.plusExtenue', { name: nomDe(h) }))], faits: [] };
+            removeCondition(h, 'extenue', n, sortie);
+            j.push(...sortie.lignes);
+          }
         }
         set({ party: [...party] });
       } else if (entry.kind === 'ereintant') {
@@ -1425,7 +1453,7 @@ export const TABLES = {
           stake: voyageStakeRef('route-peripetie-survie'),
           ligne: { test: { skill: { id: 'survie-en-exterieur' } }, valeur: best.value, soutien: best.support },
         });
-        if (st) return { consequences: freeCons(j), insert: [st] };
+        if (st) return { applique: { lignes: j, faits: [] }, insert: [st] };
         return applyEreintant(get, set, j); // personne pour tester : retard direct
       } else if (entry.kind === 'attaque') {
         // Perception Accessible (+20) INFLUENÇABLE → étape-jet insérée ; son applier pose l'embuscade
@@ -1439,20 +1467,20 @@ export const TABLES = {
           ligne: { test: { skill: { id: 'perception' } }, valeur: best.value, soutien: best.support },
           meta: { destLabel, configured, ambushScene: route.ambush?.scene.id ?? '', ambushEntry: route.ambush?.entry ?? '', ambushEnc: route.ambush?.encounter ?? '' },
         });
-        if (st) return { consequences: freeCons(j), insert: [st] };
-        if (configured) { j.push(...markLandInterrupt(get, set, { kind: 'ambush', scene: route.ambush!.scene.id, entry: route.ambush!.entry, encounter: route.ambush!.encounter, noSurprise: false }, destLabel)); return { consequences: freeCons(j) }; }
-        j.push(t('tf.sansEmbuscade'));
+        if (st) return { applique: { lignes: j, faits: [] }, insert: [st] };
+        if (configured) { j.push(...markLandInterrupt(get, set, { kind: 'ambush', scene: route.ambush!.scene.id, entry: route.ambush!.entry, encounter: route.ambush!.encounter, noSurprise: false }, destLabel)); return { applique: { lignes: j, faits: [] } }; }
+        j.push(ligneDeTexte(t('tf.sansEmbuscade')));
       }
       // narratif (default) : le texte au journal suffit.
-      return { consequences: freeCons(j) };
+      return { applique: { lignes: j, faits: [] } };
     },
     /** « Voyage éreintant » (LDB 51 l.215) : Survie en extérieur (+20) INFLUENÇABLE ; échec → +1 jour de retard et
      *  +1 Exténué chacun (`applyEreintant`). */
     perilATerreSurvie: (get, set, step, hero) => {
       if (!step.result) return;
-      // Le jet est DÉJÀ affiché par la rangée de l'étape (CascadeModal) — pas de re-print (#295 Lot 5) ;
+      // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5) ;
       // succès sans effet (rien à ajouter) → aucune conséquence, l'échec parle par son effet (`applyEreintant`).
-      if (step.result.success) return { consequences: freeCons([t('tf.survieReussie', { who: nomDe(garanti(hero, step.actorId, 'survivant du péril')) })]) };
+      if (step.result.success) return { applique: { lignes: [ligneDeTexte(t('tf.survieReussie', { who: nomDe(garanti(hero, step.actorId, 'survivant du péril')) }))], faits: [] } };
       return applyEreintant(get, set);
     },
     /** « Attaqués ! » (LDB 51 l.221) : Perception (+20) INFLUENÇABLE ; réussie → le groupe les voit venir (sans
@@ -1461,16 +1489,16 @@ export const TABLES = {
       if (!step.result) return;
       const configured = !!step.meta?.configured;
       const destLabel = String(step.meta?.destLabel ?? '');
-      // Le jet est DÉJÀ affiché par la rangée de l'étape (CascadeModal) — pas de re-print (#295 Lot 5) ;
+      // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5) ;
       // échec sans embuscade configurée (rien à ajouter) → aucune conséquence.
-      const j: string[] = step.result.success
-        ? [t('tf.perceptionReussie', { who: nomDe(garanti(hero, step.actorId, 'guetteur du péril')) })]
-        : configured ? [t('tf.perceptionDEmbuscade', { who: nomDe(garanti(hero, step.actorId, 'guetteur du péril')) })] : [];
+      const j: EntreeDuJournal[] = step.result.success
+        ? [ligneDeTexte(t('tf.perceptionReussie', { who: nomDe(garanti(hero, step.actorId, 'guetteur du péril')) }))]
+        : configured ? [ligneDeTexte(t('tf.perceptionDEmbuscade', { who: nomDe(garanti(hero, step.actorId, 'guetteur du péril')) }))] : [];
       if (configured) j.push(...markLandInterrupt(get, set, {
         kind: 'ambush', scene: String(step.meta?.ambushScene ?? ''), entry: String(step.meta?.ambushEntry ?? '') || undefined,
         encounter: String(step.meta?.ambushEnc ?? ''), noSurprise: step.result.success,
       }, destLabel));
-      return { consequences: freeCons(j) };
+      return { applique: { lignes: j, faits: [] } };
     },
     /** ÉTAPE-JET de Conduite d'attelage au km (#270) : succès → chaîne le km SUIVANT (`insert`, tant que le
      *  budget du jour reste) ; échec → les bêtes repassent au pas (résistance des bêtes de l'attelage, sans
@@ -1494,18 +1522,18 @@ export const TABLES = {
       const walkKmh = veh.movement;
       if (step.result.success) {
         km += 1; hours += 1 / gallopKmh;
-        // Le jet est DÉJÀ affiché par la rangée de l'étape (CascadeModal) — pas de re-print (#295 Lot 5).
-        const j = [t('tf.marcheForceeReussie', { name })];
+        // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5).
+        const j = [ligneDeTexte(t('tf.marcheForceeReussie', { name }))];
         if (hours < plan.hoursPerDay - 1e-9 && km < kmLeft - 1e-9 && step.actorId && hero && driver) {
           const suivant = buildForcedPaceStep(driver, kmLeft, galloped + 1, km, hours);
-          if (suivant) return { consequences: freeCons(j), insert: [suivant] };
+          if (suivant) return { applique: { lignes: j, faits: [] }, insert: [suivant] };
         }
         return finalizeForcedPace(get, set, { km: Math.min(km, kmLeft), hours, vehicleOut: false, vehicleLame: false }, j);
       }
       const stupefiant = step.result.sl <= -6; // Échec Stupéfiant (EDOC 07 l.253)
-      // Le jet du conducteur est DÉJÀ affiché par la rangée de l'étape (CascadeModal) — pas de re-print
+      // Le jet du conducteur est DÉJÀ affiché par la rangée de l'étape — pas de re-print
       // (#295 Lot 5) ; les bêtes de l'attelage n'ont AUCUNE rangée dédiée — le journal les porte seul.
-      const j: string[] = [t('tf.marcheForceeRatee', { name, stupefiant: stupefiant ? t('tf.fragmentStupefiant') : '' })];
+      const j: EntreeDuJournal[] = [ligneDeTexte(t('tf.marcheForceeRatee', { name, stupefiant: stupefiant ? t('tf.fragmentStupefiant') : '' }))];
       // MÊME résolveur pur que le repli synchrone (`forcedPaceBeastCheck`) : le Test de Résistance de
       // l.229 et son aggravation de l.253 n'ont qu'une définition. Le conducteur, lui, a déjà roulé —
       // c'est l'étape INFLUENÇABLE de la cascade (`step.result`), pas un `rollTest` d'ici.
@@ -1521,7 +1549,7 @@ export const TABLES = {
       const roll = rollDice(vehicleProblemDie(), battleRng());
       let entry = rollVehicleProblem(roll);
       if (entry.id === 'incontrolable') {
-        j.push(t('tf.ennuiDeVehicule', { label: entry.label }));
+        j.push(ligneDeTexte(t('tf.ennuiDeVehicule', { label: entry.label })));
         if (step.actorId && hero && driver) {
           const st = monoStep({
             id: `${step.id}-control`, kind: 'rythmeForceATerreControle', actor: driver.actor, icon: 'voyage/charrette',
@@ -1531,26 +1559,26 @@ export const TABLES = {
             // MÊME jet que le km (Conduite d'attelage soutenue, `LDB 12 l.189`) : ni la pénalité de km
             // (`EDOC 07 l.253` ne la reconduit pas), ni une valeur figée. Les deux surfaces — étape
             // influençable et repli sans pilote ci-dessous — lisent le MÊME conducteur soutenu.
-            ligne: { test: { skill: { id: 'conduite-d-attelage' } }, valeur: driver.value, soutien: driver.support },
+            ligne: { test: CONDUITE_D_ATTELAGE, valeur: driver.value, soutien: driver.support },
             meta: { finalKm, finalHours },
           });
-          if (st) return { consequences: freeCons(j), insert: [st] };
+          if (st) return { applique: { lignes: j, faits: [] }, insert: [st] };
         }
         // Repli SANS acteur joueur (pas d'étape insérée ci-dessus) : aucune rangée nulle part pour ce jet
         // — le journal est la SEULE surface, et sa ligne se DÉRIVE (`traceLineOf`). MÊME valeur que la
         // surface influençable : le conducteur soutenu (`forcedPaceDriver`), jamais une grandeur seconde.
         if (driver) {
-          const rt = rollSansPilote(get, driver.actor, driver.value, 'intermediaire', battleRng());
-          j.push(traceLineOf({
+          const rt = rollSansPilote(get, driver.actor, CONDUITE_D_ATTELAGE, driver.value, 'intermediaire', battleRng());
+          j.push(ligneDeTexte(traceLineOf({
             label: t('tf.repriseDeControle', { name }),
             roll: rt.roll, target: rt.target, success: rt.success,
             issue: rt.success ? t('tf.controleTenu') : t('tf.controlePerdu'),
-          }));
+          })));
           if (rt.success) return finalizeForcedPace(get, set, { km: finalKm, hours: finalHours, vehicleOut: false, vehicleLame: false }, j);
-        } else j.push(t('tf.sansConducteur'));
+        } else j.push(ligneDeTexte(t('tf.sansConducteur')));
         entry = rollVehicleProblem(96);
       } else if (entry.id === 'casse') {
-        j.push(t('tf.accidentDeVehicule', { label: entry.label }));
+        j.push(ligneDeTexte(t('tf.accidentDeVehicule', { label: entry.label })));
         entry = rollVehicleProblem(96);
       }
       const outcome = applyVehicleProblemEffects(get, set, entry, j);
@@ -1563,8 +1591,8 @@ export const TABLES = {
       const m = step.meta!;
       const finalKm = Number(m.finalKm), finalHours = Number(m.finalHours);
       const name = nomDe(garanti(hero, step.actorId, 'conducteur'));
-      // Le jet est DÉJÀ affiché par la rangée de l'étape (CascadeModal) — pas de re-print (#295 Lot 5).
-      const j = [t('tf.controleRepris', { name, issue: t(step.result.success ? 'tf.controleTenuPoint' : 'tf.controlePerduExclamation') })];
+      // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5).
+      const j = [ligneDeTexte(t('tf.controleRepris', { name, issue: t(step.result.success ? 'tf.controleTenuPoint' : 'tf.controlePerduExclamation') }))];
       if (step.result.success) return finalizeForcedPace(get, set, { km: finalKm, hours: finalHours, vehicleOut: false, vehicleLame: false }, j);
       const entry = rollVehicleProblem(96); // 96-00 = Accident (table verbatim)
       const outcome = applyVehicleProblemEffects(get, set, entry, j);

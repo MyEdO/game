@@ -1,8 +1,8 @@
 /**
  * HOOKS DE CYCLE DE VIE de combat — couture d'extension calquée sur les appliers de cascade. MODULE
  * FEUILLE : n'importe RIEN de combatFlow → pas de cycle. La machinerie (règles optionnelles, traits,
- * sorts…) se DÉCLARE dans les tables du jeu (`TablesDuJeu.crochetsDeCombat`, modules `combat/roundHooks`
- * et `combat/turnHooks`) au lieu d'éditer le monolithe combatFlow ; le cœur ne connaît pas les features,
+ * sorts…) se DÉCLARE dans les tables du jeu (`TablesDuJeu.crochetsDeCombat`, module `combat/roundHooks`) au lieu
+ * d'éditer le monolithe combatFlow ; le cœur ne connaît pas les features,
  * il DISPATCHE via `runCombatHooks`. L'activation passe par le registre de règles optionnelles
  * (`policy.rule(enabledIf)`).
  *
@@ -16,6 +16,7 @@
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState } from './etat';
 import type { Combatant, Weapon } from '../engine/types';
+import type { EntreeDuJournal } from '../engine/journal';
 import type { AttackResult } from '../engine/combat';
 import { rule, type RegleOptionnelleId } from '../engine/policy';
 import type { EffectTrigger } from '../engine/flowCore';
@@ -25,7 +26,7 @@ import { tablesPosees } from './tablesPosees';
  *  DONNÉES — plus de `CombatPhase` séparé). Les hooks portés ici sont le rôle MACHINERIE de l'arène
  *  sur ce vocabulaire (tick de durées, zones, mort…) ; le contenu d'entité = `TriggeredEffect` data. */
 
-/** Contexte d'un hook : l'état (get/set) + les protagonistes du moment + un `sink(line, c?)` pour
+/** Contexte d'un hook : l'état (get/set) + les protagonistes du moment + un `sink(entree, c?)` pour
  *  journaliser (remplace les `tickLine` locales des séquences extraites de combatFlow). */
 export interface CombatHookCtx {
   get: Get;
@@ -36,8 +37,8 @@ export interface CombatHookCtx {
   target?: Combatant;
   weapon?: Weapon;
   res?: AttackResult;
-  /** Journalise une ligne (option : attribuée à un combattant). */
-  sink: (line: string, c?: Combatant) => void;
+  /** Journalise une entrée (option : attribuée à un combattant). */
+  sink: (entree: EntreeDuJournal, c?: Combatant) => void;
 }
 
 /** Un hook = une conséquence NOMMÉE d'une phase. `order` fixe sa position dans la séquence (les

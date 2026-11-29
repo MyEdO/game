@@ -5,6 +5,7 @@
  * (`FermetureDuJet`). Le duel est celui de `combatDeTest.testkit.ts`, ses pendings posés comme `jetsEnVue`.
  */
 import { describe, it, expect } from 'vitest';
+import { ligneDeTexte } from '../engine/journal';
 import {
   VERBE_DE_REGLAGE,
   creerPartie,
@@ -40,6 +41,7 @@ import type { HostJet } from './slotsDeJet';
 import type { FermetureDuJet } from './rollFlowFactory';
 import { fixtureText } from '../i18n/fixtureText';
 import { tableTotale } from '../lib/tableTotale';
+import { TESTE_DE_TEST } from './cascade.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -64,7 +66,7 @@ const COUP: AttackResult = {
   hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '',
   attackerDetail: bd('Corps à corps', 21, 45), defenderDetail: bd('Esquive', 60, 40),
 };
-const cascade = (step: CascadeStep): PendingCascade => ({ title: 'Témoin', cursor: 0, seq: 1, log: [], purpose: 'combat', participants: [step] });
+const cascade = (step: CascadeStep): PendingCascade => ({ title: 'Témoin', cursor: 0, seq: 1, purpose: 'combat', participants: [step] });
 const etape = (jet: HostJet): CascadeStep => ({ id: `hote-${jet}`, kind: 'testDeclenche', actorId: H.id, jet, label: fixtureText(`hote-${jet}`) });
 
 const attaque = (result: AttackResult | null = null): PendingAttack => ({ attackerId: H.id, targetId: E.id, location: null, result });
@@ -75,12 +77,12 @@ const defense = (jete: boolean, def = tr(60, 40)): PendingDefense => ({
   suite: { mode: 'pilotee', pa: { attackerId: E.id, targetId: H.id, location: null, result: null } },
 });
 const test = (jete: boolean, cancellable = true): PendingTest => ({
-  actorId: H.id, label: 'Escalade', skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, cancellable,
+  sujet: TESTE_DE_TEST, actorId: H.id, label: 'Escalade', skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, cancellable,
   ...(jete ? { roll: 25, success: true, sl: 1 } : { roll: null, success: false, sl: 0 }),
 });
 const incantation = (jete: boolean, isCritical = false): PendingCast => ({
   casterId: H.id, targetId: E.id, spellId: 'alerte', missile: false,
-  result: jete ? { cast: true, roll: isCritical ? 22 : 21, target: 45, sl: 2, isCritical, isFumble: false, log: '' } : null,
+  result: jete ? { cast: true, roll: isCritical ? 22 : 21, target: 45, sl: 2, isCritical, isFumble: false, log: ligneDeTexte('') } : null,
 });
 /** Le héros du duel, sa Résilience à `n`. */
 const resilienceA = (n: number): Partial<Jeu> => reserves({ resilience: n });

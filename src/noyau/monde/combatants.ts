@@ -11,9 +11,12 @@
  */
 import { isOutOfAction } from '../../engine/conditions';
 import type { Combatant } from '../../engine/types';
+import type { Possession } from '../../engine/possession';
+import type { BattleState, Jeu } from '../etat';
 import type { Dir8 } from '../../geometry/dir8';
-import type { Jeu } from '../etat';
 import type { Pt } from './path';
+import { tablesPosees } from '../tablesPosees';
+import { ecrireLesBlessuresDeLaBete } from '../../engine/possession';
 
 /**
  * TAILLE MAXIMALE du groupe — les quatre aventuriers de la campagne. Constante CANONIQUE : toute
@@ -21,14 +24,30 @@ import type { Pt } from './path';
  */
 export const PARTY_MAX = 4;
 
-/** Acteur d'une action joueur résolu dans le bon ensemble : file de combat si en combat, sinon le groupe et les
- *  combattants de la série d'attaques subies (`combattantsDeLaSerie`). */
-export function actorIn(state: Jeu, id: string): Combatant | undefined {
-  return (state.battle?.combatants ?? [...state.party, ...combattantsDeLaSerie(state)]).find((c) => c.id === id);
+/** Le report de fin de rencontre est-il fait (`battle.over`, posé après `finalizeBattle`) ? #4860 */
+export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
+  return !!s.battle?.over;
 }
 
-/** Les combattants qu'HÉBERGE la série d'attaques subies (`serieSubie`), hors du groupe : seul univers lu par
- *  `actorIn`, `porteurParId` et `sansCorps`. MDG 15 l.163-164 */
+/** Les combattants où se cherche un acteur, choisis par l'état : la file de combat ; après le report
+ *  (`apresLeReport`), le groupe et les combattants de la file hors du groupe (par id) ; hors combat, le groupe et les
+ *  combattants de la série d'attaques subies (`combattantsDeLaSerie`). Le pool de tous les lecteurs de héros ;
+ *  `porteurParId` y ajoute la réserve. #4860 */
+export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'serieSubie'>>): readonly Combatant[] {
+  const party = s.party ?? [];
+  if (!s.battle) return [...party, ...combattantsDeLaSerie(s)];
+  if (!s.battle.over) return s.battle.combatants;
+  const groupe = new Set(party.map((h) => h.id));
+  return [...party, ...s.battle.combatants.filter((c) => !groupe.has(c.id))];
+}
+
+/** Acteur d'une action joueur résolu dans le bon ensemble (`acteursEnJeu`). */
+export function actorIn(state: Jeu, id: string): Combatant | undefined {
+  return acteursEnJeu(state).find((c) => c.id === id);
+}
+
+/** Les combattants qu'HÉBERGE la série d'attaques subies (`serieSubie`), hors du groupe : lus par `acteursEnJeu`.
+ *  MDG 15 l.163-164 */
 export function combattantsDeLaSerie(s: Partial<Pick<Jeu, 'serieSubie'>>): Combatant[] {
   return s.serieSubie ? [s.serieSubie.assaillant, ...(s.serieSubie.membre ? [s.serieSubie.membre.combattant] : [])] : [];
 }
@@ -64,14 +83,14 @@ export function ecrireActeur(
  * `undefined` (plusieurs sites cherchent un id OPTIONNEL, ex. `sourceId?`) — même repli honnête que
  * `.find` sur une valeur absente : ne matche jamais, retourne `undefined`.
  */
-export function inBattleId(battle: Jeu['battle'], id: string | undefined): Combatant | undefined {
+export function inBattleId(battle: Pick<BattleState, 'combatants'> | null, id: string | undefined): Combatant | undefined {
   return id == null ? undefined : battle?.combatants.find((c) => c.id === id);
 }
 
 /**
- * Le porteur d'un dé, résolu par ID dans TOUT l'univers de jeu : la file de combat, les combattants de la série
- * d'attaques subies (`combattantsDeLaSerie`) ET le groupe. DISTINCT d'`actorIn`, qui choisit la file de combat OU
- * le reste : un héros du
+ * Le porteur d'un dé, résolu par ID dans TOUT l'univers de jeu : les acteurs en jeu (`acteursEnJeu`), le groupe et, hors
+ * combat, les bêtes qui le suivent (`betesHorsRencontre`).
+ * DISTINCT d'`actorIn`, qui s'en tient aux acteurs en jeu : un héros du
  * groupe resté HORS de la file d'un combat ouvert (allié en réserve, héros non engagé) y est
  * introuvable, et un porteur introuvable ne se surface pas — son dé se résoudrait d'office alors
  * qu'un siège le tient. La possession, elle, ne connaît pas cette frontière : `net.ownership` est
@@ -82,13 +101,38 @@ export function inBattleId(battle: Jeu['battle'], id: string | undefined): Comba
  * et valeur d'un dé ne peuvent pas répondre depuis deux univers différents.
  */
 export function porteurParId(s: Jeu, id: string): Combatant | undefined {
-  return inBattleId(s.battle, id) ?? combattantsDeLaSerie(s).find((c) => c.id === id) ?? s.party.find((c) => c.id === id);
+  return actorIn(s, id) ?? s.party.find((c) => c.id === id) ?? betesHorsRencontre(s).find((c) => c.id === id);
 }
 
-/** `c` est-il un héros du groupe ou une de ses possessions en jeu (`uid` du registre) ? Le groupe choisit sa monture
+/** Hors combat, les bêtes possédées qui suivent le groupe (`avec-le-groupe`, non détruites), chacune par sa projection
+ *  (`laBeteHorsRencontre`) : le repos les compte avec les héros. LDB 18 l.296 ; #4804 */
+export function betesHorsRencontre(s: Pick<Jeu, 'battle' | 'possessions'>): Combatant[] {
+  if (s.battle) return [];
+  const betes = s.possessions.filter((p): p is Possession & { nature: 'bete' } => p.nature === 'bete' && !p.destroyed && p.location.kind === 'avec-le-groupe');
+  return betes.length ? betes.map(tablesPosees().projeterLaBeteHorsRencontre) : [];
+}
+
+/** Le registre des possessions où chaque bête hors rencontre (`betesHorsRencontre`) a repris les Blessures de sa
+ *  projection (`ecrireLesBlessuresDeLaBete`) ; le même tableau si aucune n'a bougé. Écrit par `touchActors`. #4804 */
+export function possessionsDesBetesTouchees(s: Pick<Jeu, 'battle' | 'possessions'>): Possession[] {
+  const projections = new Map(betesHorsRencontre(s).map((c) => [c.id, c]));
+  if (!projections.size) return s.possessions;
+  const suivantes = s.possessions.map((p) => {
+    const c = p.nature === 'bete' ? projections.get(p.uid) : undefined;
+    return c && p.nature === 'bete' ? ecrireLesBlessuresDeLaBete(p, c) : p;
+  });
+  return suivantes.some((p, i) => p !== s.possessions[i]) ? suivantes : s.possessions;
+}
+
+/** La possession du registre que le combattant `id` projette en rencontre (`Combatant.id === Possession.uid`, #621). */
+export function possessionEnJeu(s: Pick<Jeu, 'possessions'>, id: string): Possession | undefined {
+  return s.possessions.find((p) => p.uid === id);
+}
+
+/** `c` est-il un héros du groupe ou une de ses possessions en jeu (`possessionEnJeu`) ? Le groupe choisit sa monture
  *  hors combat (#4804). */
 export function choisitSaMontureHorsCombat(s: Pick<Jeu, 'party' | 'possessions'>, c: Combatant): boolean {
-  return s.party.some((h) => h.id === c.id) || s.possessions.some((p) => p.uid === c.id);
+  return s.party.some((h) => h.id === c.id) || !!possessionEnJeu(s, c.id);
 }
 
 /** Une rencontre est-elle engagée : une bataille, ou une série d'attaques subies (`serieSubie`, #3892) ? */

@@ -14,7 +14,7 @@
  * candidats (`Offre.gate`), plus
  * jamais par des closures anonymes publiées positionnellement.
  */
-import type { IconId } from '../data/icons';
+import type { IconId } from '../data/schemas/icons';
 import type { Combatant } from '../engine/types';
 import type { BattleState, Jeu } from './etat';
 import type { Scene } from './monde/scene';
@@ -40,8 +40,10 @@ import { canPushback } from '../engine/qualities/dispatch';
 import { hasBattement, hasDistraire } from '../engine/combatFeatures/dispatch';
 import { actorHasSkill } from '../engine/skills';
 import { isConsumable } from '../engine/consumables';
-import { hasFreeWeaponAttack, battementFoes, distraireFoes, availableAttacks, attaqueImmediate, type AttackOption } from './combatManeuvers';
-import { selfManeuversOf, selfManeuverApplicable } from '../engine/creatureAttacks';
+import {
+  hasFreeWeaponAttack, battementFoes, distraireFoes, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
+} from './combatManeuvers';
+import { selfManeuversOf } from '../engine/creatureAttacks';
 import { healableTargets, modesDOuverture } from '../engine/healing';
 import { campAuContact } from './monde/combatGeometry';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
@@ -62,6 +64,7 @@ import {
   refusMouvementEntame,
   refusPriereImposee,
   refusSansMouvement,
+  refusSetDejaChange,
 } from './refusDuTour';
 import { servablePostes, crewPosteOf, shipOfCrew, rechargeDuTour } from './monde/shipPostes';
 import { estPoseParSesPonts } from './planDeNavire';
@@ -220,12 +223,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     hasFreeWeaponAttack(active) ? ok : no(t('agate.noFreeWeaponAttack')),
   'pietinement-gratuit': ({ active, battle, scene }) =>
     availableAttacks(scene, active, battle).some((o) => o.freeKind === 'pietinement') ? ok : no(t('agate.noTrample')),
-  'set-commutable': ({ active, battle }) =>
-    (active.loadouts?.length ?? 0) < 2
-      ? no(t('agate.singleLoadout'))
-      : battle.loadoutSwapped
-        ? no(t('agate.loadoutSwapped'))
-        : ok,
+  'set-commutable': ({ active, battle }) => ((active.loadouts?.length ?? 0) < 2 ? no(t('agate.singleLoadout')) : verdict(refusSetDejaChange(battle))),
   /** PERTINENCE d'un remède : le porteur a l'État que l'entrée déclare. */
   [GATE_ETAT_PORTE]: (ctx) => (instanceDeLEtat(ctx) ? ok : no(t('agate.stateNotCarried'))),
   /** REMÈDE ATTEIGNABLE : le porteur n'est pas hors d'état d'agir (`isOutOfAction`, lu aussi par
@@ -321,7 +319,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   tireur: ({ active }) => (armesADistance(active).length > 0 ? ok : no(t('agate.noRangedWeapon'))),
   'arme-de-repousse': ({ active }) =>
     (active.weapons.some((w) => w.type === 'melee' && canPushback(w)) ? ok : no(t('agate.noPushbackWeapon'))),
-  engage: ({ active }) => (isEngaged(active) ? ok : no(t('agate.notEngaged'))),
+  engage: ({ active, battle }) => (isEngaged(active, battle.combatants) ? ok : no(t('agate.notEngaged'))),
   'battement-connu': ({ active }) => (hasBattement(active) ? ok : no(t('agate.noBattement'))),
   'distraire-connu': ({ active }) => (hasDistraire(active) ? ok : no(t('agate.noDistraire'))),
   'frenesie-possible': ({ active }) => (isFrenzyCapable(active) && !isFrenzied(active) ? ok : no(t('agate.noFrenzy'))),
@@ -383,7 +381,7 @@ export function actionGate(actionId: string, ctx: ActionCtx): ActionGate {
 
 /** Contexte des sélecteurs : impurs par nature (ils lisent le combat, parfois la scène). */
 export interface ActionSelectorCtx extends ActionCtx {
-  state?: Jeu;
+  state: Jeu;
   /** Arme visée quand le sélecteur dépend d'une arme précise (munitions compatibles). */
   weaponUid?: string;
 }
@@ -393,10 +391,14 @@ function sortsDissipables({ active, battle }: ActionSelectorCtx): DispellableSpe
   return actorHasSkill(active, { id: 'langue', spec: 'magick' }) ? dispellableSpellsOn(battle.combatants) : [];
 }
 
+/** Les manœuvres sur soi d'`activation` que `active` peut jouer dans `battle` (`manoeuvreSurSoiJouable`). */
+const manoeuvresSurSoiJouables = (battle: BattleState, active: Combatant, activation: ManeuverDef['activation']): ManeuverDef[] =>
+  selfManeuversOf(active).filter((m) => m.activation === activation && manoeuvreSurSoiJouable(battle, active, m));
+
 /** Les SÉLECTEURS de candidats, par id (`candidates` de `actions.json`) — enveloppes nommées des
  *  fonctions déjà écrites (la liste manuscrite de l'IA n'a plus lieu d'être). */
 export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx) => unknown[]> = {
-  'montures-adjacentes': ({ active, battle, scene }) => mountablesNear(battle, scene, active),
+  'montures-adjacentes': ({ active, battle, scene, state }) => mountablesNear(state, battle, scene, active),
   'pieces-servables': ({ active, battle, scene }) => servablePostes(scene, active, battle.combatants),
   /** La pièce POUSSABLE que l'actif sert — l'entité qui porte le geste de Pousser (spec zone 4 : le
    *  geste vit sur ce qui l'offre). Le verdict d'AFFORDANCE est celui de la source unique déjà écrite
@@ -446,7 +448,10 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     const visee = active.weapons.find((x) => x.uid === weaponUid);
     return (visee ? [visee] : armesADistance(active)).flatMap((arme) => compatibleAmmo(resolveTrapping, active, arme).map((munition) => ({ arme, munition })));
   },
-  'manoeuvres-sur-soi': ({ active }) => selfManeuversOf(active).filter((m) => selfManeuverApplicable(active, m)),
+  /** Les manœuvres sur soi jouables (`manoeuvreSurSoiJouable`), celles qui prennent l'Action, puis les gratuites : leur
+   *  `activation` fixe la part du tour qu'elles prennent. */
+  'manoeuvres-sur-soi': ({ active, battle }) => manoeuvresSurSoiJouables(battle, active, 'action'),
+  'manoeuvres-sur-soi-gratuites': ({ active, battle }) => manoeuvresSurSoiJouables(battle, active, 'free'),
   /** Les sets d'armes du porteur, chacun nommé par son contenu (`loadoutLabel`). */
   'sets-d-armes': ({ active }) => (active.loadouts ?? []).map((set) => ({ set, label: loadoutLabel(set, active) })),
   'objets-au-sol': ({ active, state }) => {
@@ -497,6 +502,12 @@ const porteurDArme = declarerPorteur(['weaponUid'], (c) => {
  *  DEVINETTE d'identité (`o?.id ?? o?.uid`) : le registre la DÉCLARE, les deux surfaces qui offrent
  *  des candidats (pastilles du champ, gestes secondaires de la console) la LISENT. Toute action dont
  *  la surface offre par candidat doit avoir la sienne — garde `action-atteignabilite`. */
+/** Le porteur d'une manœuvre sur soi : elle-même, désignée par son id. */
+const porteurDeManoeuvreSurSoi = declarerPorteur(['maneuverId'], (c) => {
+  const m = c as ManeuverDef;
+  return { porteurId: m.id, args: { maneuverId: m.id }, label: m.label };
+});
+
 export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> = {
   'montures-adjacentes': declarerPorteur(['targetId'], (c) => {
     const m = c as Combatant;
@@ -544,10 +555,8 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
     return { porteurId: skillId, args: { skillId }, label: byId('skill', skillId)?.label };
   }),
   /** Une manœuvre sur soi (`manoeuvrerSurSoi`). */
-  'manoeuvres-sur-soi': declarerPorteur(['maneuverId'], (c) => {
-    const m = c as ManeuverDef;
-    return { porteurId: m.id, args: { maneuverId: m.id }, label: m.label };
-  }),
+  'manoeuvres-sur-soi': porteurDeManoeuvreSurSoi,
+  'manoeuvres-sur-soi-gratuites': porteurDeManoeuvreSurSoi,
   /** Un Sort à dissiper, par son lanceur (`dissiperLeSort`). */
   'sorts-a-dissiper': declarerPorteur(['spellId', 'casterId'], (c) => {
     const d = c as DispellableSpell;
@@ -647,7 +656,7 @@ const idDeLActif = (o: OffreAJouer): IdDeCombattant => garanti(o.active, o.def.i
 
 /** Le candidat que le CORPS d'un verbe prend pour une position omise, dans le combat de l'actif : l'argument même qu'il
  *  recevrait, lu aux fonctions que lit le corps. */
-type DefautDuCorps = (b: Pick<ActionCtx, 'active' | 'battle' | 'scene'>) => unknown;
+type DefautDuCorps = (b: Pick<ActionSelectorCtx, 'active' | 'battle' | 'scene' | 'state'>) => unknown;
 
 /** Ce que porte une position d'argument d'un verbe de la barre :
  *  - une clé du contexte de la case (`cle`) ;
@@ -699,7 +708,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   tenterDeDistraire: { args: [{ cle: 'targetId', defaut: ({ active, battle }) => distraireFoes(active, battle)[0]?.id, omissible: true }] },
   entrerEnFrenesie: {},
   manoeuvrerSurSoi: { args: [{ cle: 'maneuverId' }], requis: ['maneuverId'] },
-  monterEnSelle: { args: [{ cle: 'targetId', defaut: ({ active, battle, scene }) => mountablesNear(battle, scene, active)[0]?.id, omissible: true }] },
+  monterEnSelle: { args: [{ cle: 'targetId', defaut: ({ active, battle, scene, state }) => mountablesNear(state, battle, scene, active)[0]?.id, omissible: true }] },
   mettrePiedATerre: {},
   servirLePoste: { args: [{ cle: 'posteUid', defaut: ({ active, battle, scene }) => servablePostes(scene, active, battle.combatants)[0]?.poste.item.uid, omissible: true }] },
   quitterLePoste: {},
@@ -739,7 +748,7 @@ function gesteDuVerbeDeLaBarre(verbe: keyof VerbesDeLaBarre, o: OffreAJouer): Ge
   const ctx: Record<string, unknown> = { ...o.args };
   for (const a of lecture.args ?? []) {
     if ('entree' in a || a.omissible || !a.defaut || argumentDuContexte(a, o.def, o.args, 0) !== undefined) continue;
-    Object.assign(ctx, versLeContexte(a, a.defaut({ active: garanti(o.active, o.def.id, 'actif de l’offre'), battle: garanti(o.etat.battle, o.def.id, 'combat de l’offre'), scene: o.etat.scene })));
+    Object.assign(ctx, versLeContexte(a, a.defaut({ active: garanti(o.active, o.def.id, 'actif de l’offre'), battle: garanti(o.etat.battle, o.def.id, 'combat de l’offre'), scene: o.etat.scene, state: o.etat })));
   }
   return { verbe, args: argumentsDuContexte(lecture, o.def, ctx as ContexteDOffre) };
 }
@@ -752,7 +761,7 @@ function versLeContexte(a: ArgumentDuVerbe, v: unknown): Record<string, unknown>
 
 /** Sens ARGUMENTS → CANDIDAT : le contexte de case que les arguments `args` du verbe lu par `lecture` désignent, dans le
  *  combat `b`. Un argument omis (`undefined`, ou `null` qu'un hôte JSON écrit pour omettre) prend le défaut du corps. */
-function contexteDesArguments(lecture: LectureDuVerbe, args: readonly unknown[], b: Pick<ActionCtx, 'active' | 'battle' | 'scene'>): ContexteDOffre {
+function contexteDesArguments(lecture: LectureDuVerbe, args: readonly unknown[], b: Pick<ActionSelectorCtx, 'active' | 'battle' | 'scene' | 'state'>): ContexteDOffre {
   return Object.assign({}, ...(lecture.args ?? []).map((a, i) => {
     const pose = args[i] ?? undefined;
     return versLeContexte(a, pose === undefined && !('entree' in a) && a.defaut ? a.defaut(b) : pose);
@@ -1042,7 +1051,7 @@ function pertinente(def: ActionDef, ctx: ActionCtx): boolean {
  * visible, arbitrage 2026-08-19). Des entrées d'interlude, seule compte la sortie du ciblage courant
  * (`currentInterludeAction`).
  */
-export function offresDeLActif(ctx: ActionSelectorCtx & { state: Jeu }): Offre[] {
+export function offresDeLActif(ctx: ActionSelectorCtx): Offre[] {
   // Le combat de l'offre est celui du contexte, que l'état lu par son geste reprend.
   const etat: Jeu = { ...ctx.state, battle: ctx.battle };
   const interlude = currentInterludeAction(() => etat);

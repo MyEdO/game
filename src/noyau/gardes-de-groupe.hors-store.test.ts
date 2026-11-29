@@ -31,7 +31,7 @@ import type { Combatant } from '../engine/types';
 let banc: Banc;
 beforeEach(() => { poserLesPretires(); banc = ouvrirLeBanc(); seedBattleRng(7); });
 const get = () => banc.getState();
-const dernier = () => get().journal[get().journal.length - 1];
+const dernier = () => get().journal[get().journal.length - 1]?.texte;
 
 const heros = (n: number): Combatant[] =>
   groupeDeScenario(idsDeTest, 'soldat', 'tueur', 'sorcier', 'pretre', 'chasseur').slice(0, n).map((h) => ensureBourse(h, idsDeTest));
@@ -154,7 +154,7 @@ describe('récupération de nuit — `refusDeRecuperation` (LDB 18 l.338, LDB 16
     a.wounds = { ...a.wounds, current: 0 };
     addCondition(a, 'empoisonne', 1);
     addCondition(a, 'extenue', 1);
-    applyRecoveryDay(a, { sl: 3, success: true });
+    applyRecoveryDay(a, { sl: 3, success: true }, { lignes: [], faits: [] });
     expect(a.wounds.current).toBe(0);
     expect(hasCondition(a, 'extenue')).toBe(false);
   });

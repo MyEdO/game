@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectLabelEntityResolvers } from './scripts/guards/lib/labelLogic.mjs';
-import { RACINES_DES_ZONES, SURFACE_DU_NOYAU, ZONES_SANS_REEXPORTATION, dossierDe } from './scripts/guards/lib/couches.mjs';
+import { RACINES_DES_ZONES, SURFACES_DU_NOYAU, ZONES_SANS_REEXPORTATION, dossierDe } from './scripts/guards/lib/couches.mjs';
+import { DOSSIERS_DE_CODE_DE_MOD } from './scripts/guards/lib/horsDesZones.mjs';
 
 const MARQUES = '/^(Built(CascadeStep|RollRow)|PlayerText|AdresseDeCreation|CiblePsy|MaximumDesBlessures|DeDeTable)$/';
 const MSG_FORGE = 'Marque d’origine (#1262/#1318/#3045/#1463/#1667) : forger un `Built*`/`PlayerText`/`AdresseDeCreation`/`CiblePsy`/`MaximumDesBlessures`/`DeDeTable` par cast rend la marque décorative. Passer par un constructeur de la porte (rollSeam), par `revealToStep`, par un minteur de texte (`t`, `refLabel`, `composeRollLabel`, `nomDe`), par une fabrique d’adresse (`adresseDeCreation`, `adresseLue`), par la fabrique de Cible (`ciblePsy`), par celles des Blessures (`blessuresPosees`, `blessuresReconciliees`), ou par le constructeur du dé de table (`deDeLaTableTiree`).';
@@ -87,6 +88,8 @@ const VERROU_LISTAGE = [
 
 const STOCKAGES_WEB = ['localStorage', 'sessionStorage'];
 const MSG_STOCKAGE_WEB = 'Stockage web (#1897) : le `localStorage` et le `sessionStorage` ne se touchent que par `stockageWeb(genre)` (`src/hote/stockageWeb.ts`), quel que soit l’objet porteur (`window`, `globalThis`, `self`, déstructuration, accès indexé).';
+// #1897, #4929 — les pilotes Node d'un navigateur : le champ `localStorage` d'un `storageState` Playwright n'est pas le stockage web d'un hôte.
+const PILOTES_DE_NAVIGATEUR = ['projets/*/recette/**'];
 
 const REMEDE_CONSOLE = 'rendre l’information VISIBLE, la nommer en `aria-label`/`aria-describedby`, ou la confier au popover `CodexRef` (verbatim de la donnée)';
 const VERROU_CONSOLE = [{
@@ -185,7 +188,7 @@ const GLOBS_GENERATEURS = [
 
 const SOURCE_DU_MUR = ['scripts/guards/lib/lister.mjs'];
 
-/** Le code des zones de `COUCHES` (#2882, #2928) : `src/`, et les hôtes externes (`hotes/`). */
+/** Le code des zones de `COUCHES` (#2882, #2928) : les racines des zones (`RACINES_DES_ZONES`). */
 const CODE_DES_ZONES = RACINES_DES_ZONES.map((r) => `${r}/**`);
 const TS_DES_ZONES = RACINES_DES_ZONES.flatMap((r) => [`${r}/**/*.ts`, `${r}/**/*.tsx`]);
 
@@ -260,10 +263,9 @@ const VERROU_POSITIONS = [
 ].map((selector) => ({ selector, message: MSG_POSITIONS }));
 
 // #2278, #2280
-const GLOBS_DE_MOD = ['hooks', 'types', 'tests'].flatMap((d) => [`.claude/skills/*/${d}/**/*.ts`, `.claude/skills/*/${d}/**/*.mts`]);
-const DOSSIERS_DE_MOD = ['.claude/skills/', '.claude/skills/*/', ...['hooks', 'types', 'tests'].flatMap((d) => [`.claude/skills/*/${d}/`, `.claude/skills/*/${d}/**/`])];
+const GLOBS_DE_MOD = DOSSIERS_DE_CODE_DE_MOD.flatMap((d) => [`.claude/skills/*/${d}/**/*.ts`, `.claude/skills/*/${d}/**/*.mts`]);
 const EXTENSIONS_HORS_TS = ['js', 'mjs', 'cjs', 'cts', 'jsx', 'tsx'];
-const GLOBS_DE_MOD_HORS_TS = ['hooks', 'types', 'tests'].flatMap((d) => EXTENSIONS_HORS_TS.map((ext) => `.claude/skills/*/${d}/**/*.${ext}`));
+const GLOBS_DE_MOD_HORS_TS = DOSSIERS_DE_CODE_DE_MOD.flatMap((d) => EXTENSIONS_HORS_TS.map((ext) => `.claude/skills/*/${d}/**/*.${ext}`));
 const BANCS_DE_MOD = ['.claude/skills/**/*.test.ts'];
 const COUTURE_DE_MOD = ['.claude/skills/*/hooks/ops.ts'];
 const REMEDE_MOD = 'le calcul va à un script de `scripts/`, le mod rend (#2278)';
@@ -404,12 +406,7 @@ const VERROU_MOD_HORS_TS = [{
   message: `Module hors \`.ts\` dans un mod (\`.js\`, \`.mjs\`, \`.cjs\`, \`.cts\`, \`.jsx\`, \`.tsx\`, bancs compris) : un mod s'écrit en \`.ts\`, avec \`h()\` pour le rendu (#2278) ; ${REMEDE_MOD}.`,
 }];
 
-export const IGNORE_LINT = ['dist/**', 'node_modules/**', 'public/**', '_site/**', '**/*.json', '/*.config.*', 'server/.wrangler/**', '.playwright-mcp/**', '.wt-*/**',
-  '.claude/**/*', '!.claude/workflows/', '!.claude/workflows/**',
-  ...DOSSIERS_DE_MOD.map((dossier) => `!${dossier}`),
-  ...[...GLOBS_DE_MOD, ...GLOBS_DE_MOD_HORS_TS].map((glob) => `!${glob}`),
-  ...BANCS_DE_MOD,
-];
+export const IGNORE_LINT = ['dist/**', 'node_modules/**', '**/*.json', '/.lint-*.config.mjs', 'server/.wrangler/**', '.playwright-mcp/**', '.wt-*/**'];
 const coeur = Object.fromEntries(Object.entries(js.configs.recommended.rules).map(([k,v])=>[k==='no-dupe-args'||k==='no-octal'?'core/'+k:k,v]));
 export const BLOCS_LINT = [
 {files:['**/*'],rules:coeur},
@@ -679,12 +676,17 @@ export const BLOCS_LINT = [
   {
     // #2882, #2928
     files: CODE_DES_ZONES,
-    rules: { 'murs/zone': 'error', 'murs/suite-jouee': 'error' },
+    rules: { 'murs/suite-jouee': 'error' },
+  },
+  {
+    // #2882, #4903 L3
+    files: ['**/*'],
+    rules: { 'murs/zone': 'error' },
   },
   {
     // #2817 D2
     files: ZONES_SANS_REEXPORTATION.map((z) => `${dossierDe(z)}/**`),
-    excludeFiles: [SURFACE_DU_NOYAU, '**/*.test.*', '**/*.bench.*', '**/*.testkit.*', '**/*.d.ts'],
+    excludeFiles: [...SURFACES_DU_NOYAU, '**/*.test.*', '**/*.bench.*', '**/*.testkit.*', '**/*.d.ts'],
     rules: { 'murs/reexportation': 'error' },
   },
   {
@@ -742,10 +744,13 @@ export const BLOCS_LINT = [
     // #1897, #2724, #2928
     files: CODE_DES_ZONES,
     excludeFiles: ['**/*.test.*', '**/*.bench.*'],
-    rules: {
-      'murs/stockage-web': ['error', ...STOCKAGES_WEB.map((property) => ({ property, message: MSG_STOCKAGE_WEB }))],
-      'murs/stockage-web-global': ['error', ...STOCKAGES_WEB.map((name) => ({ name, message: MSG_STOCKAGE_WEB }))],
-    },
+    rules: { 'murs/stockage-web-global': ['error', ...STOCKAGES_WEB.map((name) => ({ name, message: MSG_STOCKAGE_WEB }))] },
+  },
+  {
+    // #1897, #2724, #2928
+    files: CODE_DES_ZONES,
+    excludeFiles: ['**/*.test.*', '**/*.bench.*', ...PILOTES_DE_NAVIGATEUR],
+    rules: { 'murs/stockage-web': ['error', ...STOCKAGES_WEB.map((property) => ({ property, message: MSG_STOCKAGE_WEB }))] },
   },
   {
     // #1463, #2995
@@ -813,7 +818,7 @@ export const BLOCS_LINT = [
   },
   {
     // #3821
-    files: ['src/**', 'hotes/**', 'scripts/**', 'server/**', '.claude/**'],
+    files: [...CODE_DES_ZONES, 'scripts/**', 'server/**', '.claude/**'],
     excludeFiles: BANCS_DE_MOD,
     rules: { 'murs/noms-par-ligne': 'error' },
   },

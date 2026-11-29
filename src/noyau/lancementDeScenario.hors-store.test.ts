@@ -1,15 +1,16 @@
 /**
  * Le lancement d'un scénario de test (#1692, `lancerLeScenario`) lit la fiche ET le contenu construit, dont
- * `interludeWeeks` (ADE II 8 l.65) ; le lancement d'une campagne du jeu (#3009, `lancementDeLaCampagne`) passe par la
- * même séquence, le groupe composé gardé.
+ * `interludeWeeks` (ADE II 8 l.65) ; le lancement d'une campagne livrée (#3009, `lancementDuProjet` de `campagneDuJeu`) passe par
+ * la même séquence, le groupe composé gardé.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { seedBattleRng } from './battleRng';
-import { lancementDuProjet, lancerLeScenario } from './lancementDeScenario';
+import { lancementDuProjet, lancerLeScenario, poserLeLancement } from './lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios';
-import { campagneDuJeu, diligenceCampaign, lancementDeLaCampagne, lancerCampagne } from '../scenes/campaign';
+import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
+import { campagneDuJeu } from './campagneLivree';
 import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.testkit';
 import { resetRule, setRule } from '../engine/policy';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -69,7 +70,7 @@ describe('le navire d’un scénario au lancement', () => {
   });
 });
 
-describe('le lancement d’une campagne du jeu par le groupe composé', () => {
+describe('le lancement d’une campagne livrée par le groupe composé', () => {
   /** Le groupe d'un pré-tiré de fixture, recruté par le verbe du noyau. */
   const recruter = (): void => {
     poserLesPretires();
@@ -79,8 +80,8 @@ describe('le lancement d’une campagne du jeu par le groupe composé', () => {
   it('la séquence unique garde le groupe recruté et sa possession, pose le document de la campagne sous son identité, à l’écran de campagne', () => {
     recruter();
     const { party, net } = banc.getState();
-    const lancee = campagneDuJeu(diligenceCampaign);
-    lancerLeScenario(banc.getState, banc.setState, lancementDeLaCampagne(lancee, party));
+    const lancee = campagneDuJeu(campagneDeTest);
+    lancerLeScenario(banc.getState, banc.setState, lancementDuProjet(lancee, party, lancee.startSceneId, lancee.projet));
     const s = banc.getState();
     expect(s.party).toEqual(party);
     expect(s.net).toEqual(net);
@@ -90,11 +91,11 @@ describe('le lancement d’une campagne du jeu par le groupe composé', () => {
     expect(s.screen).toBe('campaign');
   });
 
-  it('`lancerCampagne` pose la même campagne sans la démarrer : le groupe gardé, le document posé, l’écran laissé', () => {
+  it('`poserLeLancement` pose la même campagne sans la démarrer : le groupe gardé, le document posé, l’écran laissé', () => {
     recruter();
     const { party, net, screen } = banc.getState();
-    const lancee = campagneDuJeu(diligenceCampaign);
-    expect(lancerCampagne(banc.getState, lancee)).toBeNull();
+    const lancee = campagneDuJeu(campagneDeTest);
+    poserLeLancement(banc.getState, lancementDuProjet(lancee, party, lancee.startSceneId, lancee.projet));
     const s = banc.getState();
     expect(s.party).toEqual(party);
     expect(s.net).toEqual(net);
@@ -106,9 +107,9 @@ describe('le lancement d’une campagne du jeu par le groupe composé', () => {
 
   it('une scène d’entrée nommée ouvre la campagne sur elle ; absente du paquet, le lancement lève en la nommant', () => {
     recruter();
-    const lancee = campagneDuJeu(diligenceCampaign);
+    const lancee = campagneDuJeu(campagneDeTest);
     const autre = lancee.scenes[1];
-    lancerLeScenario(banc.getState, banc.setState, lancementDeLaCampagne(lancee, banc.getState().party, autre.id));
+    lancerLeScenario(banc.getState, banc.setState, lancementDuProjet(lancee, banc.getState().party, autre.id, lancee.projet));
     expect(banc.getState().scene?.id).toBe(autre.id);
     expect(banc.getState().campaignDoc?.startSceneId).toBe(autre.id);
     expect(() => lancementDuProjet(lancee, [], 'zz-absente', null)).toThrow(/scène d’entrée « zz-absente » absente/);

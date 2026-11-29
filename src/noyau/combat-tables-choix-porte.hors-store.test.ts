@@ -20,7 +20,7 @@ import { seatOwns } from './sieges';
 import type { Weapon, HitLocation, ArmourPoints } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import type { CascadeStep } from './pendings';
-import { OPS_DIFFEREES } from './combatEffects';
+import { MAIN_RENDUE } from './combatEffects';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
@@ -153,7 +153,7 @@ describe('#1262 lot 5b — TABLES : le dé reste À POSER, la charge dit de quoi
     hero.items = (hero.items ?? []).filter((i) => i.kind !== 'armor'); hero.armour = { ...SANS_PA }; // aucune PA → aucune voie de Déviation : on isole le seul tirage
     setDesFixes(true);
     const suspendu = applyAttackResult(banc.getState, banc.setState, E[0], hero, hache, critHit('corps'));
-    expect(suspendu).toBe(OPS_DIFFEREES);
+    expect(suspendu).toBe(MAIN_RENDUE);
 
     const st = parKind('deviation')!;
     expect(stepInteraction(st), 'le dé n’est PAS tombé : c’est la fenêtre qui le pose').toBe('table');
@@ -268,7 +268,7 @@ describe('#1262 lot 5b — AFFICHAGES : une conséquence sans dé ne se rend pas
     expect(st.fuite!.moverId).toBe(fuyard.id);
     expect(st.fuite!.foeId).toBe(frappeur.id);
     expect(st.fuite!.broken, 'Test `fuite` raté DR −1 → 1 + 1 États Brisés (LDB 15 l.66)').toBe(2);
-    expect(st.outcome?.map((l) => l.text), 'l’étape DIT la fuite qu’elle complète, jamais une fenêtre vide').toEqual([
+    expect(st.outcome?.map((l) => l.entree.texte), 'l’étape DIT la fuite qu’elle complète, jamais une fenêtre vide').toEqual([
       t('cs.fuiteReprise', { name: nomDe(fuyard), foe: nomDe(frappeur) }),
       t('cs.panic', { name: nomDe(fuyard), broken: 2 }),
     ]);

@@ -1,7 +1,7 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { acheterAuMarche } from '../cargaison.testkit';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { capterLeJournal, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { testScenarios } from '../../scenes/test-scenarios/index';
@@ -198,6 +198,8 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     expect(get().travelPlan).toBeNull();
     expect(get().lieu).toBe('p-altdorf');
     expect(get().vessel?.escale).toBe('p-altdorf');
+    expect(get().travelRecap?.status, 'le récit de la descente tient la main à l’accostage').toBe('arrived');
+    get().fenetreFermer('recitDeVoyage');
     expect(gestesDeLaCale().map(({ geste, refus }) => [geste, refus])).toEqual(
       REPARATIONS.map((verbe) => [{ verbe, args: [] }, null]),
     );
@@ -242,7 +244,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
 
     jouerLOffre('reparerLeNavire');
     const constructeur = get().pendingCascade!.participants[0];
-    expect(constructeur).toMatchObject({ kind: TEST, worldOwner: true, target: 65, skill: { id: 'metier', spec: 'construction-de-bateaux' } });
+    expect(constructeur).toMatchObject({ kind: TEST, worldOwner: true, target: 65, teste: { skill: { id: 'metier', spec: 'construction-de-bateaux' } } });
     expect(constructeur.actorId).toBeUndefined();
     expect(draineCascade(get, 10, () => 98)).toEqual([TEST]);
     expect(etatDeLaReparation()).toEqual(avant);
@@ -252,7 +254,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     const gunnar = get().party.find((p) => p.id === 'com-gunnar')!;
     const charpentier = get().pendingCascade!.participants[0];
     const competence = { id: 'metier', spec: 'charpentier' };
-    expect(charpentier).toMatchObject({ kind: TEST, actorId: gunnar.id, skill: competence });
+    expect(charpentier).toMatchObject({ kind: TEST, actorId: gunnar.id, teste: { skill: competence } });
     expect(charpentier.target).toBe(testValue(gunnar, { skill: competence }) - 10);
     expect(charpentier.mods?.map((m) => m.value)).toContain(-10);
     expect(inexplique(charpentier)).toBe(0);
@@ -288,6 +290,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     expect(get().vessel).toMatchObject({
       uid, escale: 'p-grunburg', wounds: apresConstructeur.coque, criticals: [CRITIQUE],
     });
+    get().fenetreFermer('recitDeVoyage');
     expect(gestesDeLaCale()).toEqual([]);
   });
 
@@ -408,9 +411,8 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
     seedBattleRng(5);
     barragePose();
     // Le journal du store est plafonné : chaque ligne se capte à son puits (`ecrireAuJournal`), le temps de la descente.
-    const journal: string[] = [];
     const puits = get().ecrireAuJournal;
-    banc.setState({ ecrireAuJournal: (msg) => { journal.push(...(Array.isArray(msg) ? msg : [msg])); puits(msg); } });
+    const journal = capterLeJournal(banc);
     const decisions: string[] = [];
     try {
       expect(descendre('commande', decisions), 'aucune fenêtre de jet sur la descente').toEqual([]);
@@ -423,12 +425,12 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
     const jours = journal.filter((l) => /^Progression du jour/.test(l)).length;
     expect(jours, `journal :\n${journal.join('\n')}`).toBeGreaterThan(1);
     // Un dé d'Exposition par jour, et un Test de Résistance par héros pour chaque exposition.
-    expect(journal.filter((l) => /^Exposition hydrique : \d+\/\d+ → /.test(l)).length).toBe(jours);
-    const expositions = journal.filter((l) => /^Exposition hydrique : \d+\/\d+ → exposition\.$/.test(l)).length;
+    expect(journal.filter((l) => /^Exposition hydrique : \d+\/\d+, /.test(l)).length).toBe(jours);
+    const expositions = journal.filter((l) => /^Exposition hydrique : \d+\/\d+, exposition\.$/.test(l)).length;
     expect(expositions).toBeGreaterThan(0);
-    expect(journal.filter((l) => / — Résistance : \d+\/\d+ → /.test(l)).length).toBe(expositions * get().party.length);
+    expect(journal.filter((l) => / — Résistance : \d+\/\d+, /.test(l)).length).toBe(expositions * get().party.length);
     // MSRC 5 l.13, l.17 ; #2588 (issuecomment-6124973279).
-    expect(journal.filter((l) => / — Agilité : \d+\/\d+ → /.test(l)), 'le barreur a Voile : aucune Agilité').toEqual([]);
+    expect(journal.filter((l) => / — Agilité : \d+\/\d+, /.test(l)), 'le barreur a Voile : aucune Agilité').toEqual([]);
   });
 
   it('graine 7, JOUR-PAR-JOUR : le même jour ouvre sa fenêtre', () => {

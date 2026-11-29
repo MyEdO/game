@@ -89,7 +89,10 @@ import { elision, estUneCle, pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { ordreEnVue, type Projection } from './projection';
 import { CHOIX_EN_BOUTONS, type FenetreADessiner } from './gestes';
+import { redigerLEntree, redigerSansRattache } from './journal';
+import { redigerLeDocument } from './document';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
+import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
 import type { RosterMontre } from './roster';
 import {
@@ -725,7 +728,7 @@ function recitDuVoyage(p: Projection): Element[] {
     ...(r.issue === 'arrivee' ? [] : r.journees.map((j, i): Entite => ({
       type: 'entite', id: `recit/jour/${i}`, ton: 'neutre',
       nom: t('trm.jour', { n: i + 1, distance: libelleDeDistance({ valeur: j.jusqua - j.depuis, unite: r.distance.unite }), heures: Math.round(j.heures) }),
-      elements: j.lignes.map((l, k) => ligne(String(k), l.text, l.tone ?? 'neutre')),
+      elements: j.lignes.map((l, k) => ligne(String(k), redigerLEntree(l.entree), l.entree.ton ?? 'neutre')),
     }))),
     ...(suite ? [ligne('recit/suite', t(suite))] : []),
   ];
@@ -957,7 +960,7 @@ function patientDuSoin(etat: Jeu): Element[] {
 /** Le texte du document remis (`documentEnVue`) ; son titre est celui de la fenêtre. */
 function texteDuDocument(etat: Jeu): Element[] {
   const doc = documentEnVue(etat);
-  return doc ? [ligne('lecture', doc.texte)] : [];
+  return doc ? [ligne('lecture', redigerLeDocument(doc).texte)] : [];
 }
 
 /** La victoire en attente : l'Expérience gagnée et l'argent pris en puces, puis chaque adversaire vaincu et chaque
@@ -1009,7 +1012,7 @@ function revelationDeLEtape(etat: Jeu): Element[] {
   if (!etape || !r) return [];
   return [
     ...faitsDeLEtape(etat, etape).map((f, i) => puceDuFait(etat, r.kind, f, i)),
-    ...(r.kind === 'critique' ? [] : r.lines.map((l, i) => ligne(`revelation/${i}`, l))),
+    ...(r.kind === 'critique' ? [] : r.lines.map((l, i) => ligne(`revelation/${i}`, redigerLEntree(l), l.ton ?? 'neutre'))),
     ...(r.details ?? []).map((d, i) => ligne(`${r.kind}/effet/${i}`, d.text, 'neutre', d.note ?? null)),
   ];
 }
@@ -1020,7 +1023,7 @@ function issueDeLEtape(etat: Jeu): Element[] {
   const pc = etat.pendingCascade;
   const etape = pc?.participants[pc.cursor];
   if (!etape || etape.reveal) return [];
-  return (etape.outcome ?? []).map((l, i) => ligne(`issue/${i}`, l.text, l.tone ?? 'neutre'));
+  return (etape.outcome ?? []).map((l, i) => ligne(`issue/${i}`, redigerLEntree(l.entree), l.entree.ton ?? 'neutre'));
 }
 
 /** Une jauge de `courant` sur `max`. */
@@ -1431,9 +1434,9 @@ function zonesDeLaFiche(etat: Jeu, ouverte: FicheOuverte | null): Pick<ZonesDeLE
 }
 
 /** Les zones de l'écran de la partie `etat`, de sa projection `p`, de la fenêtre qui tient la main `fenetre`, du
- *  panneau que l'hôte tient ouvert `panneau` : la fiche ou la création (`zonesDeLaCreation`), et du roster `roster` que
- *  l'hôte montre au groupe à composer (`zonesDeLaPartie`). */
-export function zonesDeLEcran(etat: Jeu, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre): ZonesDeLEcran {
+ *  panneau que l'hôte tient ouvert `panneau` : la fiche ou la création (`zonesDeLaCreation`), du roster `roster` que
+ *  l'hôte montre au groupe à composer et des campagnes `campagnes` que le jeu remet (`zonesDeLaPartie`). */
+export function zonesDeLEcran(etat: Jeu, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLEcran {
   const fiche = panneau && 'fiche' in panneau ? panneau.fiche : null;
   const c = p.combat;
   const clesDesGestes = new Set(p.fenetre?.gestes.map(cleDuGeste));
@@ -1467,7 +1470,7 @@ export function zonesDeLEcran(etat: Jeu, p: Projection, fenetre: FenetreADessine
     'groupe.heros': c ? [] : herosDuGroupe(etat, fiche, gestesSurLesCartes, jetsSurLesCartes),
     ...zonesDeLaFiche(etat, fiche),
     ...zonesDeLaCreation(etat, panneau && 'creation' in panneau ? panneau.creation : null),
-    ...zonesDeLaPartie(etat, roster),
+    ...zonesDeLaPartie(etat, roster, campagnes),
   };
 }
 
@@ -1508,11 +1511,12 @@ const tonDeLEvenement = (etat: Jeu, e: CombatEvent): Ton => {
 export function lignesDuJournal(etat: Jeu, avant: number, journal: readonly LigneDuJournal[], veille: number | null): { lignes: Ligne[]; jour: number | null } {
   let jour = veille;
   const lignes = journal.reduce<Ligne[]>((lignes, l, i) => {
-    const texte = l.de === 'journal' ? l.texte : l.evenement.text;
+    const entree = l.de === 'journal' ? l.entree : l.evenement.entree;
+    const texte = redigerLEntree(entree);
     if (!texte) return lignes;
     const precedente = lignes[lignes.length - 1] as Ligne | undefined;
     if (l.de === 'combat' && l.evenement.kind === 'detail' && precedente) {
-      const sous = texte.replace(/^\s*↳\s*/, '');
+      const sous = redigerSansRattache(entree);
       return [...lignes.slice(0, -1), { ...precedente, detail: precedente.detail === null ? sous : `${precedente.detail}\n${sous}` }];
     }
     const ce = dayIndex(l.heure);

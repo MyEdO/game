@@ -1,3 +1,4 @@
+import type { PasseDesProjets } from './serrureDesProjets.mjs';
 /** Entrée de corpus, GELÉE : le corpus est mémoïsé et partagé entre appelants. */
 export interface CorpusFile {
   /** Chemin ABSOLU du fichier. */
@@ -12,6 +13,8 @@ export interface ReadCorpusOptions {
   exts?: readonly string[];
   /** Garder les instruments Vitest et les kits de test (défaut : non). */
   tests?: boolean;
+  /** La passe de la porte des projets qu'exige une base sous `projets/` ou qui le contient. */
+  porte?: PasseDesProjets;
 }
 
 /** Corpus MÉMOÏSÉ par clé (dossiers + extensions + `tests`) : même clé = même tableau, gelé. Les
@@ -24,7 +27,7 @@ export function readCorpus(dirs: readonly string[], opts?: ReadCorpusOptions): r
 
 /** L'entrée de `p` (absolu), lue au disque la première fois qu'une clé ou un appelant la demande, puis
  *  partagée : un chemin n'a qu'un texte. Son `rel` est POSIX depuis la racine de CE dépôt (`../` hors de lui). */
-export function entreeDe(p: string): Readonly<CorpusFile>;
+export function entreeDe(p: string, options?: { porte?: PasseDesProjets }): Readonly<CorpusFile>;
 
 /** Relâche tous les corpus mémoïsés : la lecture suivante retourne au disque. Le relâchement est
  *  TOTAL (toutes les clés, pas une) et l'IDENTITÉ des tableaux et des entrées est perdue — les mémos

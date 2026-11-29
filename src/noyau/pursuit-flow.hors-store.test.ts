@@ -29,7 +29,7 @@ import { intentAllowedFor } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { setCadence } from '../engine/cadence';
 import { cleDeFixture } from './noyau.testkit';
 
@@ -49,7 +49,7 @@ function doneRound(party: { id: string }[], sl: number): MancheClose {
   const participants: CascadeStep[] = [{
     id: 'pursuit-1', kind: 'mouvementDePoursuite', label: fixtureText('Manche 1 — Athlétisme'), aggregate: 'none',
     participants: party.map((h) => ({
-      id: h.id, label: 'Athlétisme', base: 40, target: 40, interactive: true,
+      id: h.id, label: 'Athlétisme', teste: { skill: { id: 'athletisme' } }, base: 40, target: 40, interactive: true,
       result: { roll: 40, target: 40, sl, success: sl >= 0 },
     })),
   }];
@@ -197,7 +197,7 @@ describe('Poursuite terrestre (#95)', () => {
     banc.setState({ sequence: pursuitSeq({ partyRole: 'fleeing', distance: 8, foes: [{ label: fixtureText('Bandit'), movement: 4, skill: 1 }] }) });
     closeSequenceRound(banc.getState, banc.setState, doneRound(party, 6));
     expect(pursuitOf(banc.getState())).toBeNull(); // dénoué
-    expect(banc.getState().journal.some((l) => l.includes('semé'))).toBe(true);
+    expect(banc.getState().journal.some((l) => l.texte.includes('semé'))).toBe(true);
   });
 
   it('manche gagnée par les poursuivants (proie lente) → Distance ≤ 0 : le camp poursuivi DÉCIDE (l.94)', () => {
@@ -215,7 +215,7 @@ describe('Poursuite terrestre (#95)', () => {
     banc.getState().jetRegler('cascade', 'choix', 'affronter', choix.id);
     banc.getState().jetValider('cascade');
     expect(pursuitOf(banc.getState())).toBeNull();
-    expect(banc.getState().journal.some((l) => l.includes('Rattrapés'))).toBe(true);
+    expect(banc.getState().journal.some((l) => l.texte.includes('Rattrapés'))).toBe(true);
   });
 
   it('manche indécise → une nouvelle manche s’ouvre (la poursuite continue)', () => {
@@ -236,7 +236,7 @@ describe('Poursuite terrestre (#95)', () => {
     expect([0, 1].filter((siege) => intentAllowedFor(banc.getState(), siege, 'jetRegler', ['cascade', 'abandon', true])), 'l’hôte seul').toEqual([0]);
     banc.setState({ net: { ...banc.getState().net, mode: 'invite' } });
     banc.getState().jetRegler('cascade', 'abandon', true);
-    expect(banc.getState().journal.slice(-1)[0]).toBe(t('jet.refus.hoteSeul'));
+    expect(banc.getState().journal.slice(-1)[0].texte).toBe(t('jet.refus.hoteSeul'));
     expect(pursuitOf(banc.getState()), 'la poursuite continue').not.toBeNull();
   });
 
@@ -245,7 +245,7 @@ describe('Poursuite terrestre (#95)', () => {
     startGroundPursuit(banc.getState, banc.setState, { partyRole: 'pursuing', distance: 5, skill: 'athletisme', foes: [{ id: 'humain' }] });
     banc.getState().jetRegler('cascade', 'abandon', true);
     expect(pursuitOf(banc.getState())).toBeNull();
-    expect(banc.getState().journal.some((l) => l.includes('abandonne'))).toBe(true);
+    expect(banc.getState().journal.some((l) => l.texte.includes('abandonne'))).toBe(true);
   });
 
   it.each(['manuel', 'auto'] as const)('abandon d’une poursuite ouverte PAR-DESSUS une cascade hôte (%s) : la cascade parquée reprend — l’abandon immédiat sort par la même queue de clôture que l’abandon demandé', (mode) => {
@@ -283,8 +283,8 @@ describe('Poursuite terrestre (#95)', () => {
     expect(sequenceAbandonOf(banc.getState), 'manche résolue : abandon offert').not.toBeNull();
     banc.getState().jetRegler('cascade', 'abandon', true);
     const journal = banc.getState().journal;
-    const manche = journal.findIndex((l) => l.startsWith('Manche 1 :'));
-    const renonce = journal.indexOf('Le groupe cesse de fuir et fait face.');
+    const manche = journal.findIndex((l) => l.texte.startsWith('Manche 1 :'));
+    const renonce = journal.findIndex((l) => l.texte === 'Le groupe cesse de fuir et fait face.');
     expect(manche, 'la manche tirée est appliquée').toBeGreaterThanOrEqual(0);
     expect(renonce, 'puis le groupe renonce').toBeGreaterThan(manche);
     expect(pursuitOf(banc.getState())).toBeNull();
@@ -300,7 +300,7 @@ describe('Poursuite terrestre (#95)', () => {
     banc.getState().jetRegler('cascade', 'abandon', true);
     expect(banc.getState().partyWiped, 'checkPartyWiped constate la défaite').toBe(true);
     expect(pursuitOf(banc.getState())).toBeNull();
-    expect(banc.getState().journal.includes('Le groupe cesse de fuir et fait face.'), 'aucun abandon raconté').toBe(false);
+    expect(banc.getState().journal.some((l) => l.texte === 'Le groupe cesse de fuir et fait face.'), 'aucun abandon raconté').toBe(false);
   });
 
   it('manche MANUELLE à jet posé mais incomplète : ni offert, ni accepté', () => {
@@ -361,7 +361,7 @@ describe('Poursuite — une manche bandifiée se possède comme la manche vive',
   const mono = (h: Combatant, round: string): BuiltCascadeStep => monoStep({
     id: `pursuit-${round}-${h.id}`, kind: 'mouvementDePoursuite', actor: h, icon: 'voyage/a-pied',
     label: fixtureText(`Manche ${round}`), rollLabel: 'Athlétisme', difficulty: 'intermediaire',
-    montee: { base: 40, target: 40 }, stake: combatStakeRef('poursuite-manche', { values: { distance: 10, evasion: 3 } }),
+    teste: TESTE_DE_TEST, montee: { base: 40, target: 40 }, stake: combatStakeRef('poursuite-manche', { values: { distance: 10, evasion: 3 } }),
   })!;
 
   it('N coureurs → fenêtre PARTAGÉE ; un seul → la manche EST la sienne', () => {
@@ -397,14 +397,14 @@ describe('Poursuite — une manche bandifiée se possède comme la manche vive',
     const [a] = heroes();
     const source = mono(a, '1');
     const rangee = pursuitBands([source])[0].participants![0];
-    expect(Object.keys(rangee).sort()).toEqual(['base', 'difficulty', 'id', 'interactive', 'label', 'result', 'target']);
+    expect(Object.keys(rangee).sort()).toEqual(['base', 'difficulty', 'id', 'interactive', 'label', 'result', 'target', 'teste']);
     expect(rangee.menace, 'aucune Menace sur un mono de manche AUJOURD’HUI').toBeUndefined();
     expect(rangee.meta, 'ni charge de rangée').toBeUndefined();
     // …et quand l'étape en porte, elles descendent (pli du socle, jamais un oubli local).
     const avecMenace = monoStep({
       id: `pursuit-9-${a.id}`, kind: 'mouvementDePoursuite', actor: a, label: fixtureText('Manche 9'), rollLabel: 'Athlétisme',
       // Tag de catalogue quelconque : ce qui est vérifié ici est le PLI DU SOCLE (le champ descend), pas la Menace.
-      difficulty: 'intermediaire', montee: { base: 40, target: 40 }, menace: 'maladie', meta: { round: 9 },
+      difficulty: 'intermediaire', teste: TESTE_DE_TEST, montee: { base: 40, target: 40 }, menace: 'maladie', meta: { round: 9 },
       stake: combatStakeRef('poursuite-manche', { values: { distance: 10, evasion: 3 } }),
     })!;
     const r2 = pursuitBands([avecMenace])[0].participants![0];

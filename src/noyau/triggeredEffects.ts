@@ -16,6 +16,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { type OpsCtx, type GameOp } from '../engine/ops';
 import { nomDeSource } from '../engine/faits';
 import { traceLineOf, testTraceLabel } from '../engine/traceLine';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import {
   ARG_TEMPLATE,
@@ -29,6 +30,7 @@ import {
   reecrireFlow,
   reecrireLesOps,
   type TriggeredEffect,
+  type ActorView,
 } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { armureUtilisable, ficheDObjetPorte, weaponIdentity, type TrappingResolver } from '../engine/items';
@@ -37,10 +39,10 @@ import { featureLevel } from '../engine/combatFeatures/dispatch';
 import { degatsDeLEtatIgnores } from '../engine/traits/dispatch';
 import type { CombatFeature } from '../engine/combatFeatures/types';
 import { isOutOfAction, combatTestPenalty, pionsRetirables } from '../engine/conditions';
-import { surfaceOf } from './rollSeam';
+import { stepPrecision, surfaceOf } from './rollSeam';
 import { porteurParId } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { isEngagedWith, isEngaged, resteEngageAuRoundSuivant } from '../engine/engagement';
+import { engagesDe, isEngagedWith, isEngaged, resteEngageAuRoundSuivant } from '../engine/engagement';
 import { SIZE_ORDER, effectiveSize } from '../engine/size';
 import { distanceDeCombat } from './monde/footprint';
 import { chebyshev } from '../engine/grid';
@@ -62,6 +64,7 @@ import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { activeSymptoms } from '../engine/disease';
 import { difficulteDeLArg, rollTest } from '../engine/tests';
 import { rawCombatTestBase } from '../engine/skills';
+import { designeGaranti } from './ligneDeJet';
 import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { cibleEnVue, isAfflictionActive, type CibleEnVue, type PsychAffliction } from '../engine/psychology';
 import { estCibleType } from '../engine/psych/ciblage';
@@ -69,8 +72,10 @@ import { sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
 import { RNG } from '../engine/dice';
 import { effectiveTalents } from '../engine/talentEffects';
 import { campAdvantageHooks } from './combat/advantagePool';
+import { alliesAuContactParmi } from './combat/surnombre';
+import { buildActorView } from '../engine/actorView';
 import { crochetsDeCorruption } from './corruptionFlow';
-import { routeTriggeredTest, runCombatFlow } from './combat/triggeredTest';
+import { routeTriggeredTest, runCombatFlow, sujetDeTrace } from './combat/triggeredTest';
 
 /** TAGUE des effets authorés de l'ENTITÉ dont ils sont tirés — « les GameOps sont rattachés à quelque
  *  chose » (arbitrage user 2026-07-18). Cette identité voyage jusqu'à l'`OpsCtx` du dispatch, où
@@ -228,7 +233,7 @@ export interface TriggerSource { effects: TriggeredEffect[]; cap: number; key: s
 /** Sources d'attaque gratuite DÉCLENCHÉE = LES MÊMES sources que le dispatcher (`effectSourcesOf`, source
  *  unique, arme de la touche comprise) — `resolveFreeAttacks` joue celles qui portent un `grantFreeAttack`
  *  (`flowHasFreeAttack`), que le bus saute, quel que soit le KIND (Atout d'arme/Trait/Qualité/Talent/État/psy). NB : l'attaque libre « disponible » de la
- *  Frénésie vit dans son `passive` (`when:'available'`) → `availableFreeAttackOps`/`aiAvailableFreeAttack`, pas ici. */
+ *  Frénésie vit dans son `passive` (`when:'available'`) → `hasFreeWeaponAttack`/`aiAvailableFreeAttack`, pas ici. */
 export function freeAttackSourcesOf(actor: Combatant, resolveTrapping: TrappingResolver, weapon?: Weapon): TriggerSource[] {
   return effectSourcesOf(actor, resolveTrapping, weapon);
 }
@@ -254,8 +259,8 @@ function targetsFor(get: Get, actor: Combatant, on: TriggeredEffect['on'], victi
       if (capacity === 0) return [];
       const selfSize = SIZE_ORDER[effectiveSize(actor.size)];
       const eligible = battle.combatants.filter((c) =>
-        c.id !== actor.id && c.kind !== actor.kind && !isOutOfAction(c)
-        && isEngagedWith(c, actor.id) && !held.includes(c.id)
+        c.id !== actor.id && c.kind !== actor.kind
+        && isEngagedWith(actor, c) && !held.includes(c.id)
         && (on.sizeAtMost !== 'soi' || SIZE_ORDER[effectiveSize(c.size)] <= selfSize));
       eligible.sort((a, b) => distanceDeCombat(get().scene, actor, a) - distanceDeCombat(get().scene, actor, b)); // les plus proches d'abord
       return eligible.slice(0, capacity);
@@ -276,7 +281,7 @@ function targetsFor(get: Get, actor: Combatant, on: TriggeredEffect['on'], victi
         && (inner === undefined || dist(c) > inner),
       (_ctr, c) => dist(c));
   }
-  return battle.combatants.filter((c) => c.id !== actor.id && isEngagedWith(c, actor.id)); // 'engages'
+  return engagesDe(actor, battle.combatants); // 'engages'
 }
 
 /** Contexte d'application d'effets déclenchés. `margin` (marge d'un Test opposé) alimente les échelles
@@ -323,7 +328,7 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
    *  onWoundLoss/onKill/onStartled/onRoundStart/Domaine + manœuvres) ; INERTE tant qu'aucune donnée de
    *  trigger ne porte un nœud Flow `test` au 1ᵉʳ niveau (seul Mâchoires d'acier en a un, `onGainCondition`,
    *  câblé via le hook du store). Absent → pas de routage (les flows non-`test` passent par
-   *  `runPureFlowLines`, qui rend le `string[]` tissé inline par l'appelant). */
+   *  `runPureFlowLines`, qui rend les entrées tissées inline par l'appelant). */
   set?: SetFn;
   /** Compte des effets EXERCÉS (passés par l'enveloppe `ciblesDeLEffet`), tenu par l'émetteur qui le fournit
    *  (`emitCombatEvent`). */
@@ -337,13 +342,13 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
   /** `OpsCtx.onOpposingAdvantage` (Redoutable AA, `MDG 16 l.13`) — fourni par `turnHooks.fireTurnEdgeTriggers`
    *  pour `onTurnStart` ; threadé tel quel dans le `flowCtx` de CHAQUE effet (l'op `topUpAdvantage` porteuse
    *  du flag `feedOpposingPool` l'appelle). Absent ailleurs → clause inerte (cf. `engine/ops.ts`). */
-  onOpposingAdvantage?: (n: number) => string[] }
+  onOpposingAdvantage?: (n: number) => EntreeDuJournal[] }
 
 /** Flow INTERACTIF (`flowHasTest`) atteint SANS `set` (la voie cadence-aware `routeTriggeredTest` en exige un) : un `test` TOP-LEVEL se joue
  *  inline ; toute autre forme n'a pas de voie d'interaction ici — ses parties PURES jouent (l'État
  *  automatique d'un Critique de Taillade), le nœud `choix` n'est PAS offert. Un `test` ENFOUI lève
  *  toujours (`resolveInlineFlowTest`) : une branche de jet muette n'est jamais acceptable. */
-function resoudreSansRouteur(t: Combatant, actor: Combatant, flow: Flow, ctx: OpsCtx, get?: Get): string[] {
+function resoudreSansRouteur(t: Combatant, actor: Combatant, flow: Flow, ctx: OpsCtx, get?: Get): EntreeDuJournal[] {
   if (flow.kind === 'test' || !flowHasChoiceSeulement(flow)) return resolveInlineFlowTest(t, actor, flow, ctx, get);
   return runPureFlowLines(t, actor, flow, ctx);
 }
@@ -368,7 +373,7 @@ function flowHasChoiceSeulement(flow: Flow): boolean {
  *  ENFOUI (hors top-level) LÈVE — un tel cas exige la voie cadence-aware (jamais de branche succès muette).
  *  `c` SUBIT le Test (son jet) ; `porteur` est le `caster` de la branche — même paire que la voie routée
  *  (`routeTriggeredTest(get, set, t, actor, …)`). */
-function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx: OpsCtx, get?: Get): string[] {
+function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx: OpsCtx, get?: Get): EntreeDuJournal[] {
   if (flow.kind !== 'test') throw new Error('resolveInlineFlowTest: nœud non-`test` (un test enfoui exige un routeur cadence-aware).');
   const ft = flow.test;
   // GATE (op-level groupes + Condition générique `gate`) + difficulté DYNAMIQUE (`difficultyBy`) :
@@ -383,9 +388,9 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   const { difficulty } = decision;
   const skillLabel = testSkillLabel(ft) ?? 'Test';
   const rng = ctx.rng;
-  const res = rollTest(base, difficulty, rng, combatTestPenalty(c, { skill: ft.skill?.id }));
+  const res = rollTest({ porteur: c.id, teste: designeGaranti(ft, skillLabel) }, base, difficulty, rng, combatTestPenalty(c, { skill: ft.skill?.id }));
   const branch = res.success ? flow.reussite : flow.echec;
-  const lines = [traceLineOf({ who: nomDe(c), label: testTraceLabel(skillLabel, difficulty), ...res }), ...runPureFlowLines(c, porteur, branch, { ...ctx, rng, caster: porteur, sl: res.sl })];
+  const lines = [ligneDeTexte(traceLineOf({ who: nomDe(c), label: testTraceLabel(sujetDeTrace(ft, skillLabel, stepPrecision), difficulty), ...res })), ...runPureFlowLines(c, porteur, branch, { ...ctx, rng, caster: porteur, sl: res.sl })];
   // SEAM `onOwnTestFailed` (voie inline) : un Test déclenché RATÉ par le porteur émet le trigger (Crampes
   // abdominales, MSRC 16 l.152). La garde de RÉ-ENTRANCE de `fireOwnTestFailed` empêche un sous-Test résolu
   // ICI pendant le traitement (FM de palier 2) de ré-émettre. `get` absent (appelant sans store) ⇒ inerte.
@@ -399,7 +404,7 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
 function engagedAdvantageGap(get: Get, actor: Combatant): number {
   const battle = get().battle;
   if (!battle) return 0;
-  const foes = battle.combatants.filter((e) => e.kind !== actor.kind && !isOutOfAction(e) && isEngagedWith(e, actor.id));
+  const foes = engagesDe(actor, battle.combatants).filter((e) => e.kind !== actor.kind);
   if (!foes.length) return 0;
   return Math.max(0, Math.max(...foes.map((e) => e.advantage ?? 0)) - (actor.advantage ?? 0));
 }
@@ -411,7 +416,7 @@ function engagedAdvantageGap(get: Get, actor: Combatant): number {
 function engagedAdvantageLead(get: Get, actor: Combatant): number {
   const battle = get().battle;
   if (!battle) return 0;
-  const foes = battle.combatants.filter((e) => e.kind !== actor.kind && !isOutOfAction(e) && isEngagedWith(e, actor.id));
+  const foes = engagesDe(actor, battle.combatants).filter((e) => e.kind !== actor.kind);
   if (!foes.length) return 0;
   return (actor.advantage ?? 0) - Math.max(...foes.map((e) => e.advantage ?? 0));
 }
@@ -425,20 +430,36 @@ export function hasFoeInLoS(get: Get, actor: Combatant): boolean {
   return !sourcesEnVue(battle, scene, actor, (f) => f.kind !== actor.kind && !isOutOfAction(f)).next().done;
 }
 
-/** Géométrie d'arène de RÉCUPÉRATION du Brisé (LDB 16 l.54-58) pour `actor`, alimentant les Conditions
- *  `hiddenFromFoes`/`engaged`/`nearestFoe` (auto-retrait caché, gate du Test, difficulté par proximité) :
- *  - `hiddenFromFoes` : AUCUN adversaire vivant ne voit l'acteur (sens foe→acteur, `tileSeenByFoe`) — « caché
- *    hors de vue de tout ennemi » (l.56). Faux s'il n'y a aucun adversaire (rien à fuir → pas de « caché »).
- *  - `engaged` : l'acteur est-il Engagé (l.57 : aucun Test si Engagé) ;
- *  - `nearestFoeDist` : distance (cases) à l'adversaire vivant le plus proche (l.58 : Très difficile si ≤3).
+/** Les déclencheurs où le dispatcher pose le relevé d'arène du Round (`releveDeRound`) : `onRoundStart` (Condition
+ *  `allieAuContact`, LDB 85 l.335) et `onRoundEnd` (géométrie du Brisé, LDB 16 l.54-56). */
+const DECLENCHEURS_DU_RELEVE_DE_ROUND: readonly EffectTrigger[] = ['onRoundStart', 'onRoundEnd'];
+
+/** GÉOMÉTRIE DE RÉCUPÉRATION du Brisé pour `actor`, lue par les Conditions `hiddenFromFoes`, `engaged` et `nearestFoe`
+ *  (auto-retrait caché, gate du Test, difficulté par proximité ; LDB 16 l.54-56), partagée par le dispatcher et le
+ *  collecteur des Tests de fin de Round (`collectRoundEndTestSteps`) :
+ *  - `hiddenFromFoes` : aucun adversaire vivant ne voit l'acteur (sens foe→acteur, `tileSeenByFoe`), faux sans
+ *    adversaire. LDB 16 l.56
+ *  - `engaged` : l'acteur est Engagé. LDB 16 l.54
+ *  - `nearestFoeDist` : distance (cases) à l'adversaire vivant le plus proche. LDB 16 l.54
  *  RNG-free → identique côté inline (ennemi/auto) et côté cascade (héros). Hors combat / sans position = neutre. */
-export function recoveryGeometry(get: Get, actor: Combatant): { hiddenFromFoes: boolean; engaged: boolean; nearestFoeDist: number } {
+export function geometrieDuBrise(get: Get, actor: Combatant): { hiddenFromFoes: boolean; engaged: boolean; nearestFoeDist: number } {
   const { battle, scene } = get();
   if (!battle || !actor.pos) return { hiddenFromFoes: false, engaged: false, nearestFoeDist: Infinity };
   const foes = battle.combatants.filter((e) => e.kind !== actor.kind && !isOutOfAction(e) && e.pos);
   const hiddenFromFoes = !!scene && foes.length > 0 && !tileSeenByFoe(scene, foes, actor.pos, smokeOf(battle));
   const nearestFoeDist = foes.length ? Math.min(...foes.map((e) => chebyshev(actor.pos!, e.pos!))) : Infinity;
-  return { hiddenFromFoes, engaged: isEngaged(actor), nearestFoeDist };
+  return { hiddenFromFoes, engaged: isEngaged(actor, battle.combatants), nearestFoeDist };
+}
+
+/** RELEVÉ D'ARÈNE DU ROUND pour `actor`, que le dispatcher pose aux `DECLENCHEURS_DU_RELEVE_DE_ROUND` : la géométrie du
+ *  Brisé (`geometrieDuBrise`) et les alliés au contact (`alliesAuContactParmi`) de la Condition `allieAuContact`, en vues
+ *  d'acteur À PLAT (sans accesseur), portables par le `meta` d'une étape différée. LDB 85 l.335 */
+export function releveDeRound(get: Get, actor: Combatant): ReturnType<typeof geometrieDuBrise> & { alliesAuContact: ActorView[] } {
+  const { battle, scene } = get();
+  const alliesAuContact = battle && actor.pos
+    ? alliesAuContactParmi(scene, battle.combatants, actor).flatMap((a) => { const vue = buildActorView(a); return vue ? [{ ...vue }] : []; })
+    : [];
+  return { ...geometrieDuBrise(get, actor), alliesAuContact };
 }
 
 /** Verdict `cibleEnVue` de l'instance `affliction` de `actor` parmi les sources en vue (combattants en Ligne
@@ -500,8 +521,8 @@ export function flowOffert(eff: TriggeredEffect): Flow {
  *  est `resolveFreeAttacks` (combatFlow), qui tient le tiers visé (LDB 10 l.500). */
 export function applyTriggeredEffects(
   get: Get, actor: Combatant, effects: TriggeredEffect[], trigger: EffectTrigger, ctx: TriggerCtx,
-): string[] {
-  const lines: string[] = [];
+): EntreeDuJournal[] {
+  const lines: EntreeDuJournal[] = [];
   const rng = ctx.rng;
   const resolveTrapping = objetDuNarratif(get().campaignNarratif);
   // Valeur RELATIONNELLE de combat calculée UNE fois pour le porteur (battle-aware) : écart d'Avantage
@@ -509,10 +530,10 @@ export function applyTriggeredEffects(
   const gap = ctx.engagedAdvantageGap ?? engagedAdvantageGap(get, actor);
   const lead = ctx.engagedAdvantageLead ?? engagedAdvantageLead(get, actor);
   const foeInLoS = ctx.foeInLoS ?? hasFoeInLoS(get, actor);
-  // Géométrie de récupération du Brisé (caché/Engagé/proximité) — battle-aware, calculée UNE fois pour le
-  // porteur, et SEULEMENT à la frontière de Round (seul moment où un État la consomme : LDB 16 l.54-58),
-  // pour ne pas peser sur les déclencheurs d'attaque. Neutre hors `onRoundEnd` (Conditions → false/+∞).
-  const geom = trigger === 'onRoundEnd' ? recoveryGeometry(get, actor) : undefined;
+  // Relevé d'arène du Round (Brisé caché/Engagé/proximité, alliés au contact) — battle-aware, calculé UNE fois pour le
+  // porteur, et SEULEMENT aux déclencheurs de Round, les seuls qui le consomment (LDB 16 l.54-56 ; LDB 85 l.335 : la
+  // grammaire y borne `allieAuContact`), pour ne pas peser sur les déclencheurs d'attaque.
+  const geom = DECLENCHEURS_DU_RELEVE_DE_ROUND.includes(trigger) ? releveDeRound(get, actor) : undefined;
   // Verdict de l'instance sur sa Cible en vue (Condition `cibleEnVue`), mesuré au premier effet qui joue.
   let verdict: { v: CibleEnVue | undefined } | undefined;
   const cibleEnVueDeLInstance = (): CibleEnVue | undefined => (verdict ??= { v: mesurerCibleEnVue(get, actor, ctx.affliction) }).v;
@@ -526,7 +547,7 @@ export function applyTriggeredEffects(
       // fournit `set`. Un Flow `test` non routé (pas de `set`) atteindrait
       // `runPureFlowLines`, qui LÈVE (jamais de branche succès muette). Le contexte de la touche
       // (`woundsDealt`/`margin→sl`/`location`/`attackKind`) voyage dans l'opsCtx pour les Conditions `si`.
-      const flowCtx: OpsCtx = { rng, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, indice: ctx.indice, stacks: ctx.stacks, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
+      const flowCtx: OpsCtx = { rng, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, round: get().battle?.round, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, indice: ctx.indice, stacks: ctx.stacks, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
         ...(ctx.set ? crochetsDeCorruption(get, ctx.set) : {}),
         // Tampon de ré-entrance : un sous-Test (FM de palier 2 des Crampes) routé en cascade ne ré-émettra
         // pas `onOwnTestFailed` (son étape porte `meta.noOwnTestFailed`, cf. resolveFlowTest/commitStep).
@@ -554,7 +575,7 @@ export function applyTriggeredEffects(
         continue;
       }
       // Op IMPURE (`zone`…) : le walker de COMBAT la résout par son crochet, le chemin pur l'avalerait. Son journal
-      // part dans la file différée (`queueLines`), drainée par l'émetteur.
+      // part dans la file différée (`enfilerAuJournal`), drainée par l'émetteur.
       if (ctx.set && flowHasImpureOp(eff.flow)) {
         runCombatFlow({ get, set: ctx.set, target: t, caster: actor, label: nomDeSource(flowCtx), opsCtx: flowCtx }, eff.flow);
         continue;
@@ -575,7 +596,7 @@ export function applyTriggeredEffects(
  * l'AJOUTER ICI, jamais un nouveau chemin de dispatch. (Effets propres à une MANŒUVRE = scoped à son
  * profil via `maneuverEffectsOf`.)
  */
-export function fireTriggers(get: Get, actor: Combatant, trigger: EffectTrigger, ctx: TriggerCtx): string[] {
+export function fireTriggers(get: Get, actor: Combatant, trigger: EffectTrigger, ctx: TriggerCtx): EntreeDuJournal[] {
   const lines = applyTriggeredEffects(get, actor, effectsOf(actor, objetDuNarratif(get().campaignNarratif), ctx.weapon), trigger, ctx);
   lines.push(...fireConditionEffects(get, actor, trigger, ctx)); // États dispatchés EXACTEMENT comme Traits
   lines.push(...firePsychEffects(get, actor, trigger, ctx)); // états PSY (Frénésie…) — MÊME folding générique
@@ -603,7 +624,7 @@ export function resetOwnTestFailedGuard(): void { firingOwnTestFailed = false; }
  * PNJ → inline) ; `set` absent (hors combat, inline) ⇒ sous-Test inline. La ré-entrance tient dans les deux
  * cadences (drapeau module pour l'inline synchrone + tampon `noOwnTestFailed` sur l'étape de cascade).
  */
-export function fireOwnTestFailed(get: Get, actor: Combatant | string, opts: { sl: number; rng: RNG; set?: SetFn }): string[] {
+export function fireOwnTestFailed(get: Get, actor: Combatant | string, opts: { sl: number; rng: RNG; set?: SetFn }): EntreeDuJournal[] {
   if (firingOwnTestFailed) return []; // ré-entrance SYNCHRONE (sous-Test inline du palier 2) → jamais de ré-émission
   const a = typeof actor === 'string' ? porteurParId(get(), actor) : actor;
   if (!a) return [];
@@ -624,8 +645,8 @@ export function fireOwnTestFailed(get: Get, actor: Combatant | string, opts: { s
 function fireStatusEffects(
   get: Get, c: Combatant, trigger: EffectTrigger, ctx: TriggerCtx,
   statuses: { effects?: TriggeredEffect[]; stacks: number; affliction?: PsychAffliction }[],
-): string[] {
-  const lines: string[] = [];
+): EntreeDuJournal[] {
+  const lines: EntreeDuJournal[] = [];
   for (const s of statuses) {
     if (!s.effects?.length) continue;
     lines.push(...applyTriggeredEffects(get, c, s.effects, trigger, { ...ctx, stacks: s.stacks, ...(s.affliction ? { affliction: s.affliction } : {}) }));
@@ -642,7 +663,7 @@ export function sourcesDEtats(c: Combatant, resolveTrapping: TrappingResolver): 
   return effectSourcesOf(c, resolveTrapping).filter((s) => s.key.startsWith('cond:'));
 }
 
-export function fireConditionEffects(get: Get, c: Combatant, trigger: EffectTrigger, ctx: TriggerCtx): string[] {
+export function fireConditionEffects(get: Get, c: Combatant, trigger: EffectTrigger, ctx: TriggerCtx): EntreeDuJournal[] {
   return fireStatusEffects(get, c, trigger, ctx, sourcesDEtats(c, objetDuNarratif(get().campaignNarratif)).map((s) => ({ effects: s.effects, stacks: s.stacks ?? 1 })));
 }
 
@@ -651,7 +672,7 @@ export function fireConditionEffects(get: Get, c: Combatant, trigger: EffectTrig
  * l.39, l.48), une instance ciblée avec son `affliction`. MÊME cœur que les États (`fireStatusEffects`) ; la donnée
  * vit dans `psychology.json`. Inerte tant que `psychState` ne porte aucun type doté d'`effects`.
  */
-export function firePsychEffects(get: Get, c: Combatant, trigger: EffectTrigger, ctx: TriggerCtx): string[] {
+export function firePsychEffects(get: Get, c: Combatant, trigger: EffectTrigger, ctx: TriggerCtx): EntreeDuJournal[] {
   return fireStatusEffects(get, c, trigger, ctx, effectSourcesOf(c, objetDuNarratif(get().campaignNarratif)).filter((s) => s.key.startsWith('psy:')).map((s) => ({ effects: s.effects, stacks: s.stacks ?? 1, affliction: s.affliction })));
 }
 

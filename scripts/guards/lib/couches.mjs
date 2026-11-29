@@ -3,10 +3,14 @@
 // que l'arbre porte (`racinesPresentes.mjs`) la lisent, `docs/architecture.md` (§ Couches) la décrit.
 //
 // Une zone est un dossier : `dossier`, `src/<zone>` par défaut ; `racine` désigne les fichiers posés à même `src/`
-// (tests transverses). Par zone :
+// (tests transverses). Hors de `src/`, chaque dossier de `hotes/` est un affichage et chaque dossier de `projets/` un
+// projet (#4903 H3), chacun sa zone. La ligne d'un projet se construit (`ligneDeProjet`) : les droits d'un projet
+// (`DROITS_D_UN_PROJET`), les affichages et l'outillage qu'il déclare, et les ouvertures de son dossier dans le
+// registre privé, chacune nommée par son ticket (#5198). Un projet est fermé à toute autre zone,
+// `importe: '*'` compris (`fermeParLeProjet`). Par zone :
 //  - `importe` : les zones qu'elle importe librement (`'*'` : toutes) ;
 //  - `types` : les zones qu'elle ne lit que par un arc effacé à la compilation (`import type`…) ;
-//  - `portes` : pour une zone importée, le SEUL module qu'elle en lit (sa surface), en valeur comme en type ;
+//  - `portes` : pour une zone importée, les SEULS modules qu'elle en lit (ses surfaces), en valeur comme en type ;
 //  - `survit` : la zone survit à la bascule vers Godot (#2794) — elle ne charge aucun paquet de l'hôte web
 //    (`PAQUETS_DE_L_HOTE_WEB`), même pour un type, n'écrit aucun JSX, et ne lit aucun module hors des zones ; ses
 //    suites et bancs n'atteignent aucune zone qui ne survit pas, même pour un type (`fermeParLaSurvie`, #3058), et la
@@ -19,10 +23,12 @@
 // Toute autre zone lui est fermée, même pour un type.
 import { posix as cheminPosix } from 'node:path';
 
-/** La surface du noyau (#2817 D9) : la porte de `noyau` pour un hôte, le seul module de `src/noyau/` et `src/scenes/` qui réexporte (`murs/reexportation`, `couchesLint.mjs`). */
-export const SURFACE_DU_NOYAU = 'src/noyau/index.ts';
+/** Les surfaces du noyau (#2817 D9, #5187) : les portes de `noyau` pour un hôte, la surface entière puis le vocabulaire des
+ *  modèles 3D qu'elle réexporte, seuls modules de `src/noyau/` et `src/scenes/` qui réexportent (`murs/reexportation`,
+ *  `couchesLint.mjs`). */
+export const SURFACES_DU_NOYAU = Object.freeze(['src/noyau/index.ts', 'src/noyau/vocabulaireDesModeles.ts']);
 
-/** Les zones dont la production ne réexporte rien hors de `SURFACE_DU_NOYAU` (#2817 D2, `murs/reexportation`). */
+/** Les zones dont la production ne réexporte rien hors de `SURFACES_DU_NOYAU` (#2817 D2, `murs/reexportation`). */
 export const ZONES_SANS_REEXPORTATION = Object.freeze(['noyau', 'scenes']);
 
 /** Les paquets de l'hôte web (#2817 D9) : aucune zone qui survit à la bascule (`survit`) ne les charge. */
@@ -30,49 +36,107 @@ export const PAQUETS_DE_L_HOTE_WEB = Object.freeze(['react', 'react-dom', 'zusta
 
 const FEUILLES = Object.freeze(['lib', 'geometry', 'i18n']);
 
-/** Les droits d'un hôte du noyau (#2898, #2928) : la porte du noyau, les scénarios et les feuilles. */
-const DROITS_D_HOTE = Object.freeze({ importe: Object.freeze(['noyau', 'scenes', ...FEUILLES]), portes: Object.freeze({ noyau: SURFACE_DU_NOYAU }), survit: true });
+/** Les droits d'un hôte du noyau (#2898, #2928) : les portes du noyau, les scénarios et les feuilles. */
+const DROITS_D_HOTE = Object.freeze({ importe: Object.freeze(['noyau', 'scenes', ...FEUILLES]), portes: Object.freeze({ noyau: SURFACES_DU_NOYAU }), survit: true });
 
 /** Les droits d'un hôte qui lit le module commun des hôtes (`hote`) : ceux d'un hôte, plus `hote`. */
 const DROITS_DES_HOTES = Object.freeze({ ...DROITS_D_HOTE, importe: Object.freeze([...DROITS_D_HOTE.importe, 'hote']) });
+
+const dictionnaireFige = (champs) => Object.freeze(Object.assign(Object.create(null), champs));
+
+/** Les droits d'un projet (#4903 H3) : ceux des hôtes (`DROITS_DES_HOTES`), sans `scenes`. */
+export const DROITS_D_UN_PROJET = dictionnaireFige({
+  ...DROITS_DES_HOTES,
+  importe: Object.freeze(DROITS_DES_HOTES.importe.filter((z) => z !== 'scenes')),
+  portes: dictionnaireFige(DROITS_DES_HOTES.portes),
+});
+
+const AUCUNE_OUVERTURE = dictionnaireFige({});
+const OUVERTURES_DES_PROJETS = dictionnaireFige({
+  'projets/roguelite': dictionnaireFige({ engine: 4932 }),
+  'projets/jeu-de-role': dictionnaireFige({ noyau: 5005, engine: 5006, data: 5007, schemas: 5007, scenes: 5007 }),
+});
+const LIGNES_DE_PROJET = new WeakSet();
+
+/** La ligne du projet de dossier `dossier` (#4903 H3) : les droits d'un projet, ses affichages et ses ouvertures
+ *  historiques. Seule une ouverture retire la porte de la zone. */
+export function ligneDeProjet(dossier, declarations = {}) {
+  if (typeof dossier !== 'string' || arguments.length > 2 || declarations === null
+    || Object.getPrototypeOf(declarations) !== Object.prototype
+    || Reflect.ownKeys(declarations).some((cle) => cle !== 'affichages' && cle !== 'outillage')) {
+    throw new TypeError(`ligneDeProjet(${typeof dossier === 'string' ? dossier : '?'}) attend les options affichages et outillage`);
+  }
+  const { affichages = [], outillage } = declarations;
+  const affichagesDeclares = Object.freeze([...affichages]);
+  const ouvertures = OUVERTURES_DES_PROJETS[dossier] ?? AUCUNE_OUVERTURE;
+  const ouvertes = Object.keys(ouvertures);
+  const ligne = dictionnaireFige({
+    ...DROITS_D_UN_PROJET,
+    dossier,
+    importe: Object.freeze([...new Set([...DROITS_D_UN_PROJET.importe, ...affichagesDeclares, ...ouvertes])]),
+    portes: dictionnaireFige(Object.fromEntries(Object.entries(DROITS_D_UN_PROJET.portes ?? {}).filter(([z]) => !ouvertes.includes(z)))),
+    ...(outillage && { outillage: Object.freeze({ ...outillage }) }),
+    affichages: affichagesDeclares,
+    ouvertures,
+  });
+  LIGNES_DE_PROJET.add(ligne);
+  return ligne;
+}
+
+/** La ligne est-elle issue du constructeur de ce module ? */
+export const estLigneDeProjet = (ligne) => LIGNES_DE_PROJET.has(ligne);
 
 export const COUCHES = Object.freeze({
   lib: { importe: [], survit: true },
   geometry: { importe: [], survit: true },
   i18n: { importe: [], survit: true },
-  engine: { importe: ['data', ...FEUILLES], survit: true },
-  data: { importe: ['engine', ...FEUILLES], survit: true },
+  engine: { importe: ['data', 'schemas', ...FEUILLES], survit: true },
+  data: {
+    importe: ['engine', 'schemas', ...FEUILLES],
+    survit: true,
+    outillage: { 'src/data/specsNommees.testkit.ts': ['scripts/guards/lib/stock.mjs', 'scripts/data/lib/skillSpecWalk.mjs'] },
+  },
   noyau: {
-    importe: ['engine', 'data', ...FEUILLES],
+    importe: ['engine', 'data', 'schemas', ...FEUILLES],
     survit: true,
     outillage: { 'src/noyau/noeudsDeTest.testkit.ts': ['scripts/guards/lib/lister.mjs'] },
   },
+  schemas: { dossier: 'src/data/schemas', importe: ['engine', 'data', ...FEUILLES], survit: true },
   hote: DROITS_D_HOTE,
-  hoteTexte: DROITS_DES_HOTES,
-  hotes: {
-    dossier: 'hotes',
+  texte: { dossier: 'hotes/texte', ...DROITS_DES_HOTES },
+  godot: {
+    dossier: 'hotes/godot',
     ...DROITS_DES_HOTES,
     outillage: {
       'hotes/godot/construire.mjs': ['scripts/entree-d-hote.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/guards/lib/fileBornee.mjs', 'scripts/guards/lib/lister.mjs', 'scripts/guards/lib/pid.mjs', 'scripts/test/verrou.mjs'],
       'hotes/godot/avis.mjs': ['scripts/guards/lib/lister.mjs'],
-      'hotes/godot/cibles/propositions/sources/rendre.mjs': ['scripts/guards/lib/lister.mjs'],
+      'hotes/godot/cibles/propositions/sources/rendre.mjs': ['scripts/guards/lib/lister.mjs', 'scripts/recette/navigateur.mjs'],
       'hotes/godot/asset/charger.mjs': ['scripts/entree-d-hote.mjs'],
       'hotes/godot/asset/evaluer.mjs': ['scripts/test/partition.mjs'],
       'hotes/godot/asset/importer.ts': ['scripts/guards/lib/ecritureJsonAtomique.mjs'],
       'hotes/godot/asset/release.ts': ['scripts/guards/lib/ecritureJsonAtomique.mjs'],
-      'hotes/godot/etalons.mjs': ['scripts/guards/lib/fileBornee.mjs', 'scripts/recette/lib.mjs'],
+      'hotes/godot/etalons.mjs': ['scripts/guards/lib/fileBornee.mjs', 'scripts/recette/ecart.mjs', 'scripts/recette/lib.mjs', 'scripts/recette/navigateur.mjs'],
       'hotes/godot/lot-de-recettes.mjs': ['scripts/guards/lib/fileBornee.mjs'],
       'hotes/godot/pilotage/': ['scripts/recette/lib.mjs'],
-      'hotes/godot/planches.mjs': ['scripts/qc/lib/pngDecode.mjs'],
-      'hotes/godot/recette.mjs': ['scripts/guards/lib/projetsLivres.mjs', 'scripts/qc/lib/pngDecode.mjs', 'scripts/docs/lib/cibles-registres.mjs'],
+      'hotes/godot/planches.mjs': ['scripts/qc/lib/pngDecode.mjs', 'scripts/qc/lib/pngEncode.mjs'],
+      'hotes/godot/recette.mjs': ['scripts/guards/lib/projetsLivres.mjs', 'scripts/qc/lib/pngDecode.mjs', 'scripts/qc/lib/pngEncode.mjs', 'scripts/docs/lib/cibles-registres.mjs'],
       'hotes/godot/servir.mjs': ['scripts/guards/lib/projetsLivres.mjs', 'scripts/source/projetLivre.mjs', 'scripts/source/resoudre.mjs', 'scripts/source/prose-source-plugin.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/docs/lib/cibles-registres.mjs'],
     },
     paquetsDOutillage: { 'hotes/godot/asset/evaluateur/': ['three'] },
   },
+  roguelite: ligneDeProjet('projets/roguelite', {
+    outillage: {
+      'projets/roguelite/recette/commun.mjs': ['scripts/recette/navigateur.mjs'],
+      'projets/roguelite/recette/images.mjs': ['scripts/recette/ecart.mjs'],
+    },
+  }),
+  'jeu-de-role': ligneDeProjet('projets/jeu-de-role', {
+    affichages: ['godot'],
+    outillage: { 'projets/jeu-de-role/suites/projetsLivres.testkit.ts': ['scripts/guards/lib/projetsLivres.mjs'] },
+  }),
   scenes: {
-    importe: ['noyau', 'data', 'engine', ...FEUILLES],
+    importe: ['noyau', 'data', 'schemas', 'engine', ...FEUILLES],
     survit: true,
-    outillage: { 'src/scenes/projetsLivres.testkit.ts': ['scripts/guards/lib/projetsLivres.mjs'] },
   },
   racine: {
     dossier: 'src',
@@ -92,12 +156,19 @@ export const estZone = (z) => typeof z === 'string' && Object.hasOwn(COUCHES, z)
 /** Le dossier de la zone `z`, relatif à la racine du dépôt : `src/<z>` sauf déclaration. */
 export const dossierDe = (z) => COUCHES[z].dossier ?? `src/${z}`;
 
-/** Les dossiers de premier niveau du dépôt qui portent une zone (`src`, `hotes`). */
-export const RACINES_DES_ZONES = Object.freeze([...new Set(Object.keys(COUCHES).map((z) => dossierDe(z).split('/')[0]))]);
+/** Les dossiers de premier niveau dont chaque dossier est une zone (#4903 H3) : les affichages, les projets. */
+const RACINES_PAR_DOSSIER = Object.freeze(['hotes', 'projets']);
+
+/** Les dossiers de premier niveau du dépôt qui portent une zone (`src`, `hotes`, `projets`). */
+export const RACINES_DES_ZONES = Object.freeze([...new Set([...Object.keys(COUCHES).map((z) => dossierDe(z).split('/')[0]), ...RACINES_PAR_DOSSIER])]);
 
 
-/** Les hôtes du noyau : les zones qui ne lisent le noyau que par sa porte (`portes`). */
-export const HOTES_DU_NOYAU = Object.freeze(Object.keys(COUCHES).filter((z) => COUCHES[z].portes?.noyau === SURFACE_DU_NOYAU));
+/** Les hôtes du noyau (#2898, #4903 H3) : les zones bâties sur les droits d'un hôte ou d'un projet, celles dont la ligne
+ *  importe chaque zone des droits d'un projet (`DROITS_D_UN_PROJET`) autre qu'elle-même. */
+export const HOTES_DU_NOYAU = Object.freeze(Object.keys(COUCHES).filter((z) => {
+  const { importe } = COUCHES[z];
+  return importe !== '*' && DROITS_D_UN_PROJET.importe.every((v) => v === z || importe.includes(v));
+}));
 
 /** Les dossiers des zones déclarées d’une garde de corpus, issus de `COUCHES` (#3556). La zone `racine` ne
  *  désigne pas un dossier à parcourir séparément. */
@@ -112,29 +183,42 @@ export function porteeDeGarde(zones) {
 const PAR_DOSSIER = Object.keys(COUCHES).filter((z) => z !== 'racine').map((z) => [dossierDe(z), z]).sort(([a], [b]) => b.length - a.length);
 
 /** La zone d'un chemin RELATIF à la racine du dépôt : celle dont le chemin est sous le dossier (`dossierDe`), `racine`
- *  pour un fichier posé à même `src/`, `null` hors de `src/` et des dossiers de zone. Un sous-dossier de `src/` sans
- *  ligne rend son dossier (`src/<segment>`), qui n'est jamais une zone, pour que `murs/zone` le nomme — `src/hotes/`
- *  et `src/racine/` compris, dont le nom est celui d'une zone d'un autre dossier. PURE. */
+ *  pour un fichier posé à même `src/`, `null` hors des racines des zones (`RACINES_DES_ZONES`). Un dossier sans ligne
+ *  rend son dossier, qui n'est jamais une zone, pour que `murs/zone` le nomme : `src/<segment>` (`src/godot/` et
+ *  `src/racine/` compris, dont le nom est celui d'une zone d'un autre dossier), `hotes/<segment>` ou
+ *  `projets/<segment>` ; un fichier posé à même `hotes/` ou `projets/` rend cette racine. PURE. */
 export function zoneDe(rel) {
   const chemin = cheminPosix.normalize(rel.split('\\').join('/'));
   const zone = PAR_DOSSIER.find(([d]) => chemin === d || chemin.startsWith(`${d}/`));
   if (zone) return zone[1];
   const segments = chemin.split('/');
-  if (segments[0] !== 'src' || segments.length < 2) return null;
-  return segments.length === 2 ? 'racine' : `src/${segments[1]}`;
+  if (segments.length < 2) return null;
+  if (segments[0] === 'src') return segments.length === 2 ? 'racine' : `src/${segments[1]}`;
+  if (!RACINES_PAR_DOSSIER.includes(segments[0])) return null;
+  return segments.length === 2 ? segments[0] : `${segments[0]}/${segments[1]}`;
 }
 
-/** Les zones que `de` importe librement, et celles qu'elle ne lit qu'en type. */
+/** `z` est-il un projet : une zone dont le dossier est sous `projets/` (#4903 H3) ? */
+export const estProjet = (z) => estZone(z) && dossierDe(z).startsWith('projets/');
+
+/** La zone `vers` est-elle fermée à la zone `de` parce qu'elle est un projet, et `de` une autre zone (#4903 H3) ? Ni
+ *  `importe: '*'`, ni une ligne, ni une suite ne l'ouvrent. PURE. */
+export const fermeParLeProjet = (de, vers) => estProjet(vers) && de !== vers;
+
+/** Les zones que `de` importe librement, et celles qu'elle ne lit qu'en type ; un projet n'en est jamais
+ *  (`fermeParLeProjet`). */
 export function ouvertes(de) {
   const { importe, types = [] } = COUCHES[de];
-  const libres = importe === '*' ? Object.keys(COUCHES).filter((z) => z !== de) : [...importe];
-  return { libres, enType: [...types] };
+  const ouverte = (z) => z !== de && !fermeParLeProjet(de, z);
+  return { libres: (importe === '*' ? Object.keys(COUCHES) : importe).filter(ouverte), enType: types.filter(ouverte) };
 }
 
 /** Le verdict d'un arc de la zone `de` vers la zone `vers` : `null` s'il est ouvert, sinon ce qui le
- *  ferme — `'execution'` (un type passerait) ou `'type'` (fermé même pour un type). */
+ *  ferme — `'execution'` (un type passerait) ou `'type'` (fermé même pour un type) ; un projet est fermé à toute autre
+ *  zone (`fermeParLeProjet`). */
 export function fermeture(de, vers, typeSeul) {
   if (!estZone(de) || de === vers) return null;
+  if (fermeParLeProjet(de, vers)) return 'type';
   const zone = COUCHES[de];
   if (zone.importe === '*' || zone.importe.includes(vers)) return null;
   if ((zone.types ?? []).includes(vers)) return typeSeul ? null : 'execution';
@@ -177,10 +261,10 @@ export const paquetFerme = (de, paquet, importeurRel) => estZone(de) && COUCHES[
  *  `src/noyau/index` et `src/noyau` désignent le même module. PURE. */
 const moduleDe = (rel) => rel.replace(/\.(?:[cm]?[jt]sx?)$/, '').replace(/\/index$/, '');
 
-/** La porte que la zone `de` impose vers la zone `vers` quand l'arc vise `cibleRel` (chemin relatif à la racine) :
- *  `null` si `de` n'en déclare aucune vers `vers` ou si l'arc la passe, sinon le module de la porte. */
+/** Les portes que la zone `de` impose vers la zone `vers` quand l'arc vise `cibleRel` (chemin relatif à la racine) :
+ *  `null` si `de` n'en déclare aucune vers `vers` ou si l'arc passe l'une d'elles, sinon les modules des portes. */
 export function porteManquee(de, vers, cibleRel) {
-  const porte = estZone(de) && COUCHES[de].portes ? COUCHES[de].portes[vers] : undefined;
-  if (porte === undefined || moduleDe(cibleRel) === moduleDe(porte)) return null;
-  return porte;
+  const portes = estZone(de) && COUCHES[de].portes ? COUCHES[de].portes[vers] : undefined;
+  if (portes === undefined || portes.some((porte) => moduleDe(cibleRel) === moduleDe(porte))) return null;
+  return portes;
 }

@@ -410,7 +410,7 @@ describe('garde-fou « rng vivant → résolveur moteur » — un flux state/** 
       "import { rollTavernTest } from '../engine/tavernGame';",
       "import { battleRng } from '../noyau/battleRng';",
       "const v = testValue(hero, { skill: { id: 'pari' } });",
-      "const opponentTR = rollTavernTest(opponentValue, battleRng());",
+      "const opponentTR = rollTavernTest(jetAdverse, opponentValue, battleRng());",
     ].join('\n');
     expect(scanBattleRngEngineLeak('src/state/x.ts', clean, contexte()).length).toBe(0);
   });
@@ -1205,7 +1205,7 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
    * `.int()` de schéma zod ne porte rien et ne tire rien. Les deux formes réelles du dépôt sont
    * reprises à l'octet : `src/noyau/combatSetup.ts:31` (`rng.int(1, 10)` d'Initiative) et
    * `src/noyau/monde/etalLot.ts:60` (`base.int(min, max)` de peuplement d'étal) restent VUS ; la forme zod de
-   * `src/data/schemas/grammaire/valeurs.ts:85` ne compte pas.
+   * `src/data/schemas/grammaire/valeurs.ts:394` ne compte pas.
    */
   it('CRITÈRE : un `.int()` de schéma zod n’est pas un dé, un `.int(min, max)` de RNG en est un', () => {
     const zod = "import { z } from 'zod';\nexport const s = z.strictObject({ n: z.number().int().min(1), m: z.number().int().positive() });\n";
@@ -1254,9 +1254,9 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
 // ---------------------------------------------------------------------------------------------
 
 /** Les points d'application d'un COUP (#1765) : `applyAttackResult` et ses enveloppes, qui rendent
- *  `Applique` — leur suspension porte la suite du coup (`SuiteDeCoup`, `pendings.ts`). */
-const POINTS_DU_COUP = ['applyAttackResult', 'doAttack', 'applyFreeAttack', 'applyTalentFreeAttack'];
-/** Les fonctions qui appliquent des Effets/des ops et rendent `Applique` (`noyau/combatEffects` ; et
+ *  `SignalDeSuite` — leur suspension porte la suite du coup (`SuiteDeCoup`, `pendings.ts`). */
+const POINTS_DU_COUP = ['applyAttackResult', 'doAttack', 'applyTalentFreeAttack'];
+/** Les fonctions qui appliquent des Effets/des ops et rendent `SignalDeSuite` (`noyau/combatEffects` ; et
  *  les deux points d'application de COMBAT dont la grappe de dés part à la porte — `noyau/combatFlow`
  *  `applyOups`/`applyBladeTrap`, #1508 T3b-4), plus les points d'application d'un coup. */
 const POINTS_DAPPLICATION = ['applyEffects', 'applyEffectsLoot', 'applyLeafOps', 'runFlow', 'applyOups', 'applyBladeTrap', ...POINTS_DU_COUP];
@@ -1286,7 +1286,7 @@ function fonctionsNommees(sf: ts.SourceFile): Array<{ nom: string; fn: ts.Node }
 }
 
 /** Le corps `corps` rend-il une valeur DÉRIVÉE du retour d'un des `points` ? Dérivée : l'expression
- *  rendue porte l'appel (direct ou comparé, `=== OPS_DIFFEREES`), ou une variable locale qui l'a
+ *  rendue porte l'appel (direct ou comparé, `=== MAIN_RENDUE`), ou une variable locale qui l'a
  *  capturé (déclaration ou affectation, transitivement), ou le `return` est gardé par un `if` dont la
  *  condition en dérive. Les fonctions imbriquées ont leurs propres `return` : on n'y descend pas. */
 function rendUnDerive(corps: ts.Node, points: ReadonlySet<string>): boolean {
@@ -1426,7 +1426,7 @@ function appelsPerdus(): string[] {
 
 /**
  * FORME, pas liste de noms (même doctrine que le reste de ce fichier). Une application d'Effets peut
- * DIFFÉRER (ses dés partent à la porte, #1508) : elle rend alors `OPS_DIFFEREES` et rien n'est encore
+ * DIFFÉRER (ses dés partent à la porte, #1508) : elle rend alors `MAIN_RENDUE` et rien n'est encore
  * joué. Un appelant qui poursuit sans lire ce retour applique sa suite PAR-DESSUS un dé en vol — c'est
  * l'inversion d'ordre authoré que le canal existe pour empêcher.
  *
@@ -1479,7 +1479,7 @@ describe('#1508 — tout point d’application consomme son retour, ou le passe 
     expect(sonde('applyAttackResult(g, s, a, d, w, r);'), 'coup : instruction nue').toHaveLength(1);
     expect(sonde('cloturer(g, s, applyAttackResult(g, s, a, d, w, r), []);'), 'coup : `cloturer` refusé').toHaveLength(1);
     expect(sonde('nePeutPasDifferer(doAttack(g, s, a, d), "site");'), 'coup : `nePeutPasDifferer` refusé').toHaveLength(1);
-    expect(sonde('jouerFlowEntier(applyFreeAttack(g, s, a, d, k, 0));'), 'coup : rien ne suit').toEqual([]);
+    expect(sonde('jouerFlowEntier(applyTalentFreeAttack(g, s, a, op, fa));'), 'coup : rien ne suit').toEqual([]);
     expect(sonde('if (applyTalentFreeAttack(g, s, a, op, fa)) return true;'), 'coup : retour lu').toEqual([]);
   });
 
@@ -1491,22 +1491,22 @@ describe('#1508 — tout point d’application consomme son retour, ou le passe 
     expect(sonde('(applyAttackResult(g, s, a, d, w, r));'), 'parenthèse').toHaveLength(1);
     expect(sonde('applyAttackResult(g, s, a, d, w, r)!;'), 'non-nul').toHaveLength(1);
     expect(sonde('!runFlow(g, s, f);'), 'négation').toHaveLength(1);
-    expect(sonde('runFlow(g, s, f) as Applique;'), 'as').toHaveLength(1);
-    expect(sonde('runFlow(g, s, f) satisfies Applique;'), 'satisfies').toHaveLength(1);
+    expect(sonde('runFlow(g, s, f) as SignalDeSuite;'), 'as').toHaveLength(1);
+    expect(sonde('runFlow(g, s, f) satisfies SignalDeSuite;'), 'satisfies').toHaveLength(1);
     expect(sonde('void applyAttackResult(g, s, a, d, w, r);'), 'void').toHaveLength(1);
     expect(sonde('x = 1, runFlow(g, s, f);'), 'droite de virgule').toHaveLength(1);
     expect(sonde('await runFlow(g, s, f);'), 'await').toHaveLength(1);
-    expect(sonde('<Applique>runFlow(g, s, f);'), 'assertion <T>').toHaveLength(1);
+    expect(sonde('<SignalDeSuite>runFlow(g, s, f);'), 'assertion <T>').toHaveLength(1);
     expect(sonde('return (x(), runFlow(g, s, f));'), 'retour propagé sous droite de virgule').toEqual([]);
     expect(sonde('if (!(await applyTalentFreeAttack(g, s, a, op, fa))) return;'), 'await lu').toEqual([]);
-    expect(sonde('const r = <Applique>runFlow(g, s, f);'), 'capturé sous <T>, jamais relu').toHaveLength(1);
+    expect(sonde('const r = <SignalDeSuite>runFlow(g, s, f);'), 'capturé sous <T>, jamais relu').toHaveLength(1);
     expect(sonde('x = (c ? runFlow(g, s, f) : undefined, 1);'), 'ternaire sous virgule').toHaveLength(1);
-    expect(sonde('const r = (runFlow(g, s, f) as Applique);'), 'capturé sous as, jamais relu').toHaveLength(1);
+    expect(sonde('const r = (runFlow(g, s, f) as SignalDeSuite);'), 'capturé sous as, jamais relu').toHaveLength(1);
     expect(sonde('list.forEach((f) => (runFlow(g, s, f)));'), 'flèche sous parenthèse').toHaveLength(1);
     expect(sonde('console.log(c ? runFlow(g, s, f) : undefined);'), 'argument étranger sous ternaire').toHaveLength(1);
     expect(sonde('jouerFlowEntier((runFlow(g, s, f)));'), 'consommateur nommé sous parenthèse').toEqual([]);
     expect(sonde('return c ? runFlow(g, s, f) : undefined;'), 'retour propagé sous ternaire').toEqual([]);
-    expect(sonde('return c && applyFreeAttack(g, s, a, d, k, 0);'), 'retour propagé sous &&').toEqual([]);
+    expect(sonde('return c && applyTalentFreeAttack(g, s, a, op, fa);'), 'retour propagé sous &&').toEqual([]);
     expect(sonde('if (!applyTalentFreeAttack(g, s, a, op, fa)) return;'), 'négation lue').toEqual([]);
     expect(sonde('applyAttackResult(g, s, a, d, w, r) ? x() : y();'), 'condition de ternaire : lue').toEqual([]);
     expect(sonde('runFlow(g, s, f) && x();'), 'gauche de && : lue').toEqual([]);
@@ -1570,10 +1570,10 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
   it('un RELAIS rend une valeur DÉRIVÉE du coup : direct, comparé, capturé, gardé — au point fixe', () => {
     const relaisDe = (src: string): string[] => relaisDans(function* () { yield { rel: 'x.ts', sf: ast({ rel: 'x.ts', text: src })! }; }).noms;
     expect(relaisDe('function relais() { return applyAttackResult(g, s, a, d, w, r); }'), 'A — relais direct').toEqual(['relais']);
-    expect(relaisDe('function runPreemptShots() { for (const x of l) { return applyAttackResult(g, s, a, d, w, r, { suite }) === OPS_DIFFEREES; } return false; }'), 'B — booléen comparé').toEqual(['runPreemptShots']);
+    expect(relaisDe('function runPreemptShots() { for (const x of l) { return applyAttackResult(g, s, a, d, w, r, { suite }) === MAIN_RENDUE; } return false; }'), 'B — booléen comparé').toEqual(['runPreemptShots']);
     expect(relaisDe('function f() { const t = applyAttackResult(g, s, a, d, w, r); return t; }'), 'C — capturé puis rendu').toEqual(['f']);
     expect(relaisDe('function f() { let suspendu = false; suspendu = doAttack(g, s, a, d); if (suspendu) return true; return false; }'), 'affecté puis gardé').toEqual(['f']);
-    expect(relaisDe('function f() { return g(); } function h() { return f() || applyFreeAttack(g, s, a, d, k, 0); } function i() { return h(); }'), 'relais de relais').toEqual(['h', 'i']);
+    expect(relaisDe('function f() { return g(); } function h() { return f() || applyTalentFreeAttack(g, s, a, op, fa); } function i() { return h(); }'), 'relais de relais').toEqual(['h', 'i']);
     expect(relaisDe('const f = () => applyTalentFreeAttack(g, s, a, op, fa);'), 'flèche à corps expression').toEqual(['f']);
     expect(relaisDe('function f() { list.forEach(() => { return doAttack(g, s, a, d); }); return false; }'), 'le retour d’une fonction IMBRIQUÉE n’est pas celui de f').toEqual([]);
     expect(relaisDe('function f() { const t = applyAttackResult(g, s, a, d, w, r); use(t); return false; }'), 'capturé, jamais rendu').toEqual([]);
@@ -1587,13 +1587,11 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
     // (`combat/triggeredTest.ts:408`), et son appelant `resolveFreeAttacks` le redérive de l'état par
     // `defenseEnCours` (`combatFlow.ts:4107`, `:4114`).
     // Une seule représentation jusqu'au dispatcher : #2639.
-    expect(sondeVoit('function relais() { return applyFreeAttack(g, s, a, d, k, 0); } relais();'), 'le scan par NOM voit le point, pas le relais').toBe(1);
+    expect(sondeVoit('function relais() { return applyTalentFreeAttack(g, s, a, op, fa); } relais();'), 'le scan par NOM voit le point, pas le relais').toBe(1);
     expect(relaisDuCoup().sites, 'un relais NEUF d’un point du coup : son appelant doit consommer son retour').toEqual([
       'src/noyau/combatFlow.ts accorderLAttaqueGratuite',
-      'src/noyau/combatFlow.ts aiAvailableFreeAttack',
-      'src/noyau/combatFlow.ts aiCreatureFreeAttacks',
       'src/noyau/combatFlow.ts autoCleave',
-      'src/noyau/combatFlow.ts drainerLesGratuites',
+      'src/noyau/combatFlow.ts frapperDeLaSecondeParLaMachine',
       'src/noyau/combatFlow.ts jouerLApresCoup',
       'src/noyau/combatFlow.ts jouerLaFrappePassive',
       'src/noyau/combatFlow.ts jouerLaSuiteDuCoup',

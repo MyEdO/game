@@ -1,4 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
@@ -10,7 +11,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { reluDans } from './combatDeTest.testkit';
+import { entreesDuContreSort, reluDans } from './combatDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -126,7 +127,7 @@ describe('#1030 — Contre-sort : politique d’auto-résolution de la cadence A
     const ref = banc.getState().pendingCast!.result;
     const refChanted = manual.cibles.map((c) => !!c.dispelledThisRound);
     expect(refChanted.some(Boolean), 'référence non vide : au moins une rangée a chanté').toBe(true);
-    expect(ref!.log, 'la référence porte bien une issue de Contre-sort').toContain('Contre-sort');
+    expect(entreesDuContreSort(banc.getState, manual.H.id), 'la référence porte bien une issue de Contre-sort').toHaveLength(1);
 
     // (2) MÊME jet, résolu par la CADENCE AUTO : même issue déposée dans `pendingCast`.
     banc.getState().ensemencerLeTirage(3);
@@ -217,7 +218,7 @@ describe('#1030 — opposition de cible : même politique d’auto-résolution',
       pendingCast: {
         casterId: H.id, targetId: target.id, spellId: 'parole-de-tzeentch', missile: false,
         counterspellRouted: true, // le moment de la Dissipation est passé (aucun candidat)
-        result: { cast: true, roll: 30, target: 70, sl: 4, isCritical: false, isFumble: false, log: 'x' },
+        result: { cast: true, roll: 30, target: 70, sl: 4, isCritical: false, isFumble: false, log: ligneDeTexte('x') },
       },
     } as unknown as Partial<Jeu>);
     openCastCascade(banc.getState, banc.setState, H);
@@ -337,7 +338,7 @@ describe('#1030 — opposition de cible : même politique d’auto-résolution',
     banc.setState({
       pendingCast: {
         casterId: H2.id, targetId: E2.id, spellId: 'flechette', missile: true, counterspellRouted: true,
-        result: { cast: true, roll: 30, target: 70, sl: 4, isCritical: false, isFumble: false, log: 'x' },
+        result: { cast: true, roll: 30, target: 70, sl: 4, isCritical: false, isFumble: false, log: ligneDeTexte('x') },
       },
     } as unknown as Partial<Jeu>);
     banc.getState().jetValider('incantation');

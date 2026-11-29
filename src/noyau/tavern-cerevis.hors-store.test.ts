@@ -45,6 +45,7 @@ import { TAVERN_SEQUENCE, TAVERN_ROUND_KIND, type TavernPayload, type TavernComb
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { pnjAuProfil } from './monde/sceneNpc';
+import { TESTE_DE_TEST } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -80,7 +81,7 @@ function partie(challengerId: string, etat?: Partial<TavernCombinedState>, marks
  *  challenger est le SEUL de son camp — la seconde lecture se fait dessus. */
 function tour(actorId: string, mien: { roll: number; target: number; sl: number }, sien: { roll: number; sl: number }): MancheClose {
   const step: CascadeStep = {
-    id: `${TAVERN_ROUND_KIND}-2`, kind: TAVERN_ROUND_KIND, actorId,
+    id: `${TAVERN_ROUND_KIND}-2`, kind: TAVERN_ROUND_KIND, actorId, teste: TESTE_DE_TEST,
     label: fixtureText('Le Cerevis'), rollLabel: 'Pari', difficulty: 'accessible', base: mien.target, target: mien.target,
     result: { roll: mien.roll, target: mien.target, sl: mien.sl, success: evaluateTest(mien.roll, mien.target).success },
     meta: {
@@ -143,7 +144,7 @@ function verifierTestDeBoisson(buveur: Combatant): CascadeStep {
   const etape = etapeCourante();
   const cible = testValue(buveur, { skill: RESISTANCE_A_L_ALCOOL });
   expect(etape).toMatchObject({
-    kind: 'taverneBoisson', actorId: buveur.id, skill: RESISTANCE_A_L_ALCOOL,
+    kind: 'taverneBoisson', actorId: buveur.id, teste: { skill: RESISTANCE_A_L_ALCOOL },
     difficulty: 'intermediaire', base: cible, target: cible, result: null,
   });
   expect(jetsEnVue(get())).toMatchObject([{
@@ -246,13 +247,13 @@ describe('Le Cerevis — les deux lectures du MÊME dé', () => {
     // Dé ENTRE les deux cibles : le Pari passe (cible 95), l'Initiative lâche.
     closeSequenceRound(get, banc.setState, tour(a.id, { roll: cibleInit + 1, target: 95, sl: 5 }, { roll: 10, sl: 1 }));
     expect(compte().echecs.joueur, 'l’échec de la seconde lecture est compté').toBe(1);
-    expect(get().journal.some((l) => l.includes(a.label) && l.includes('grosse gorgée'))).toBe(true);
+    expect(get().journal.some((l) => l.texte.includes(a.label) && l.texte.includes('grosse gorgée'))).toBe(true);
 
     banc.setState({ tavernGames: null, journal: [], sequence: partie(a.id) });
     // Dé sous les DEUX cibles : rien à boire.
     closeSequenceRound(get, banc.setState, tour(a.id, { roll: Math.max(1, cibleInit - 5), target: 95, sl: 5 }, { roll: 10, sl: 1 }));
     expect(compte().echecs.joueur, 'les deux lectures réussissent').toBe(0);
-    expect(get().journal.some((l) => l.includes('grosse gorgée'))).toBe(false);
+    expect(get().journal.some((l) => l.texte.includes('grosse gorgée'))).toBe(false);
   });
 
   it.each([0, 1])('avec %i échec préalable, une gorgée compte sans ouvrir de Test', (avant) => {
@@ -480,7 +481,7 @@ describe('Le Cerevis — la fin de partie (arbitrage maison assumé)', () => {
     addCondition(a, COND.inconscient);
     banc.setState({ party: [a], sequence: partie(a.id, { tour: 1 }, { joueur: 0, adversaire: 1 }) });
     closeSequenceRound(get, banc.setState, tour(a.id, { roll: 20, target: 90, sl: 5 }, { roll: 20, sl: 5 }));
-    expect(get().journal.some((l) => l.includes('sous la table'))).toBe(true);
+    expect(get().journal.some((l) => l.texte.includes('sous la table'))).toBe(true);
     expect(get().tavernGames!.result!.winner, 'et le compte des chouettes tranche quand même').toBe('joueur');
   });
 });

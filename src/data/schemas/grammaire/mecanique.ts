@@ -14,7 +14,8 @@ import { declarerEnfants, defDe } from './descente';
 import { controlerSousPortee, ouvrirPortees, restreindreSousPortee } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { marquerProduit } from './interne/produits';
-import { categorieDEntreeAPool, findTraitById, trousDeLEnjeu } from '../../index';
+import { categorieAPool, trousDeLEnjeu } from '../catalogue/enjeux';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { messageRecurrenceHorloge, SELF_REF, type Formula } from '../../../engine/ops';
 import { NARRATIVE_MARKERS } from '../../../engine/conditions';
 import {
@@ -80,7 +81,6 @@ import {
   type TypeEntite,
 } from './ref';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, RACINE_D_APPARENCE } from './sousListes';
-import { GROUPES_TIRABLES } from '../../obsessions';
 import { customStatblockSchema } from '../defs-scenes/communs';
 import { VIVRES_DE_CALE } from '../../../engine/seaNavigation';
 
@@ -132,11 +132,13 @@ export const fenetreDeDeterminationSchema = z.union([
 ]);
 
 /** Champs de l'op `condition` qu'un État PORTÉ (#1695) ne peut PAS tenir — LISTE CLOSE, alignée sur ce
- *  que la branche `carried` d'`applyOps` transporte réellement (`id`/`value`/`resolveWindow`) :
- *  les DURÉES et la récurrence (l'effet porteur les tient), les VERROUS (la source EST le verrou), et
- *  les champs de LUTTE, figés par `addCondition` à la pose — que la réconciliation appelle NU. */
+ *  que la branche `carried` d'`applyOps` transporte réellement (`id`/`value`/`resolveWindow`, et la
+ *  durée en Rounds de l'op, que l'effet porteur prend) : la durée d'HORLOGE, que la réconciliation ne sait
+ *  pas dire au journal, la récurrence (l'effet porteur la tient), les VERROUS
+ *  (la source EST le verrou), et les champs de LUTTE, figés par `addCondition` à la pose — que la
+ *  réconciliation appelle NU. */
 export const CHAMPS_EXCLUS_DE_CARRIED = [
-  'durationRounds', 'durationMinutes', 'durationHours', 'perRound', 'lockedUntil', 'unlockBy',
+  'durationMinutes', 'durationHours', 'finDeRencontre', 'perRound', 'lockedUntil', 'unlockBy',
   'escapeStrength', 'escapeThreshold', 'entangleOnFail', 'struggleDamage', 'difficulte', 'argDifficulty', 'grapple',
 ] as const;
 
@@ -148,6 +150,12 @@ function refusDeLaPoseDEtat(v: Readonly<Record<string, unknown>> & { id: { id: s
   if (v.perRound === true && (v.durationMinutes != null || v.durationHours != null)) {
     ctx.addIssue({ code: 'custom', path: ['perRound'], message: messageRecurrenceHorloge(id) });
   }
+  if (v.finDeRencontre === true) {
+    for (const champ of ['durationRounds', 'durationMinutes', 'durationHours', 'perRound'] as const) {
+      if (v[champ] == null) continue;
+      ctx.addIssue({ code: 'custom', path: [champ], message: `État « ${id} » : « finDeRencontre » est une durée, EXCLUSIVE de « ${champ} ».` });
+    }
+  }
   if (v.carried === true) {
     for (const champ of CHAMPS_EXCLUS_DE_CARRIED) {
       if (v[champ] == null) continue;
@@ -155,8 +163,8 @@ function refusDeLaPoseDEtat(v: Readonly<Record<string, unknown>> & { id: { id: s
         code: 'custom',
         path: [champ],
         message: `État « ${id} » : « carried » (porté par l'effet actif de la source, #1695) est EXCLUSIF de « ${champ} » `
-          + "— un État porté ne tient ni durée, ni verrou, ni champ de lutte en propre : sa durée est celle de l'effet porteur "
-          + '(`durationFromCtx`), sa source EST son verrou (un `unlockBy` y serait inerte, `releaseConditionLocks`), et le canal '
+          + "— un État porté ne tient ni durée d'horloge, ni récurrence, ni verrou, ni champ de lutte en propre : sa durée devient celle de l'effet porteur "
+          + '(`durationFromOp`), sa source EST son verrou (un `unlockBy` y serait inerte, `releaseConditionLocks`), et le canal '
           + 'passif ne transporte que `id`/`value`/`resolveWindow` — le reste serait PERDU à la pose. Retirer l’un des deux champs.',
       });
     }
@@ -201,6 +209,10 @@ export const senseSchema = enumNomme({ vue: 'la vue', ouie: "l'ouïe" });
 export const tablesDeCiblesSchema = enumNomme({ obsessions: 'le Tableau des Obsessions' });
 export type TableDeCibles = z.infer<typeof tablesDeCiblesSchema>;
 const tableDeCiblesSchema = nommerChamps(ref(tablesDeCiblesSchema), { id: { label: 'table' } });
+/** Les Groupes que chaque table de Cibles de `cat` peut tirer : ses rangées. */
+const GROUPES_TIRABLES: Readonly<Record<TableDeCibles, (cat: Catalogue) => readonly string[]>> = {
+  obsessions: (cat) => collectionDuCatalogue('obsessions', cat).map((e) => e.id),
+};
 /** Tirage d'une Cible (`grantTrait.cible`) : `pick` tirages sur une table de Cibles. */
 const tirageDeCibleSchema = tirageSurTable(tableDeCiblesSchema);
 export type TirageDeCible = z.infer<typeof tirageDeCibleSchema>;
@@ -625,6 +637,7 @@ const DECLARATIONS_D_OPS = {
     durationRounds: formulaSchema.optional(),
     durationMinutes: formulaSchema.optional(),
     durationHours: formulaSchema.optional(),
+    finDeRencontre: z.literal(true).optional(),
     onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional(),
     onlyIfCondition: refDEtatSchema.optional(),
     unlessCondition: refDEtatSchema.optional(),
@@ -639,7 +652,7 @@ const DECLARATIONS_D_OPS = {
     unlockBy: acteDeDeverrouillageSchema.optional(),
     grapple: z.boolean().optional(),
     carried: z.literal(true).optional(),
-  }).superRefine(refusDeLaPoseDEtat), { op: { label: "opération"  }, id: { label: "État" }, value: { label: "pions" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, valuePerSL: { label: "pions par DR" }, perRound: { label: "chaque Round" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationHours: { label: 'durée en heures', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, onlyIfCondition: { label: "si la cible porte" }, unlessCondition: { label: "sauf si la cible porte" }, escapeStrength: { label: "Force d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, escapeThreshold: { label: "DR d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, entangleOnFail: { label: "aggravé sur échec" }, struggleDamage: { label: "dégâts de lutte" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, difficulte: { label: "difficulté d’élimination" }, argDifficulty: { label: "difficulté de l’argument" }, lockedUntil: { label: "verrouillé tant que" }, resolveWindow: { label: "fenêtre de Détermination" }, unlockBy: { label: "retiré seulement par" }, grapple: { label: "Empoignade" }, carried: { label: "porté par l’effet" } }),
+  }).superRefine(refusDeLaPoseDEtat), { op: { label: "opération"  }, id: { label: "État" }, value: { label: "pions" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, valuePerSL: { label: "pions par DR" }, perRound: { label: "chaque Round" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationHours: { label: 'durée en heures', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, finDeRencontre: { label: "jusqu’à la fin de la rencontre" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, onlyIfCondition: { label: "si la cible porte" }, unlessCondition: { label: "sauf si la cible porte" }, escapeStrength: { label: "Force d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, escapeThreshold: { label: "DR d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, entangleOnFail: { label: "aggravé sur échec" }, struggleDamage: { label: "dégâts de lutte" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, difficulte: { label: "difficulté d’élimination" }, argDifficulty: { label: "difficulté de l’argument" }, lockedUntil: { label: "verrouillé tant que" }, resolveWindow: { label: "fenêtre de Détermination" }, unlockBy: { label: "retiré seulement par" }, grapple: { label: "Empoignade" }, carried: { label: "porté par l’effet" } }),
   removeCondition: nommerChamps(z.strictObject({
     op: z.literal('removeCondition'),
     id: refDEtatSchema.optional(),
@@ -827,7 +840,8 @@ const DECLARATIONS_D_OPS = {
     durationHours: formulaSchema.optional(),
   }, { op: { label: "opération" }, trait: { label: "Trait" }, choix: { label: "Choisir la spécialisation" }, cible: { label: "Cible tirée" }, indicePerSL: { label: "Indice par DR" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationMinutes: { label: "durée en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationHours: { label: "durée en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }, raffinementDeCatalogue((lire) => {
     const { specAuCatalogue } = lire.specialisations('trait');
-    const lireLeTrait = lire.racine('trait', (id: string) => findTraitById(id));
+    const cat = lire.catalogueLu('trait', 'obsessions.json');
+    const lireLeTrait = (id: string) => entreeDe('traits', id, cat());
     return (o, ctx) => {
       const { id, arg } = o.trait as Pick<TraitPose, 'id' | 'arg'>;
       const cible = o.cible as TirageDeCible | undefined;
@@ -838,7 +852,7 @@ const DECLARATIONS_D_OPS = {
       if (arg !== undefined) {
         ctx.addIssue({ code: 'custom', path: ['cible'], message: `Trait « ${id} » : sa Cible est posée (« trait.arg ») ou tirée (« cible »), jamais les deux.` });
       }
-      const absents = GROUPES_TIRABLES[cible.table.id]().filter((g) => !specAuCatalogue(id, g));
+      const absents = GROUPES_TIRABLES[cible.table.id](cat()).filter((g) => !specAuCatalogue(id, g));
       if (absents.length) {
         ctx.addIssue({ code: 'custom', path: ['cible'], message: `Trait « ${id} » : la table de Cibles « ${cible.table.id} » tire un Groupe absent du catalogue de spécialisations de ce Trait (« ${absents[0]} »…).` });
       }
@@ -1264,8 +1278,16 @@ export const CHAMPS_A_CHOIX: readonly ChampAChoix[] = champsDeclares<ChampAChoix
 export const CHAMPS_RESERVES: readonly ChampReserve[] = champsDeclares<ChampReserve>(ChampReserveDeclare);
 
 /** Les Conditions RÉSERVÉES à un porteur, admises par le régime `condition.<kind>` de sa famille et refusées
- *  nommément partout ailleurs. `cibleEnVue` ne se lit qu'au contexte d'une affliction psychologique. */
-export const CONDITIONS_RESERVEES = ['cibleEnVue'] as const;
+ *  nommément partout ailleurs. `cibleEnVue` ne se lit qu'au contexte d'une affliction psychologique ; `allieAuContact`
+ *  qu'au début du Round, dans les effets de Trait (`onRoundStart`, relevé `releveDeRound`). LDB 85 l.335 */
+export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact'] as const;
+
+/** La valeur `v` (Flow, Condition, op) porte-t-elle, à quelque profondeur que ce soit, une Condition de `kind` réservé ? */
+export function porteLaCondition(v: unknown, kind: ConditionReservee): boolean {
+  if (Array.isArray(v)) return v.some((x) => porteLaCondition(x, kind));
+  if (!v || typeof v !== 'object') return false;
+  return (v as { kind?: unknown }).kind === kind || Object.values(v).some((x) => porteLaCondition(x, kind));
+}
 type ConditionReservee = (typeof CONDITIONS_RESERVEES)[number];
 
 /** Régime d'une Condition réservée. */
@@ -1310,7 +1332,7 @@ export const actorRefSchema = enumNomme(LIBELLES_D_ACTEUR);
 
 /** Cible d'une feuille `ops` nommée par une chaîne (`EffectOp.on`, `engine/flowCore.ts`) : celles d'une scène
  *  (`CIBLES_D_EFFET_DE_SCENE`, `noyau/combatEffects.ts`), puis l'acteur du déclenché. */
-export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', ...LIBELLES_D_ACTEUR });
+export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', testeur: 'Le héros qui a jeté le Test', ...LIBELLES_D_ACTEUR });
 
 /** `Relation | Camp` (`src/engine/relations.ts`) — union complète lue par la Condition `relation`.
  *  Resserré depuis `z.string()` (variantes `domains`/`talents`/`etats`/`spells`) : les 9 JSON ne
@@ -1434,6 +1456,15 @@ export const conditionCibleEnVueSchema = nommerChamps(z.strictObject({
 }), { kind: { label: 'type' }, hostiles: { label: 'hostiles seulement' } }, { typeNomme: 'ConditionCibleEnVue' });
 export type ConditionCibleEnVue = z.output<typeof conditionCibleEnVueSchema>;
 
+/** Condition réservée `allieAuContact` : un allié au contact du porteur vérifie `tel`, évaluée avec cet allié pour
+ *  `target`. Seuls les `effects` de Trait l'admettent, aux déclencheurs du relevé de Round. LDB 85 l.335 */
+export const conditionAllieAuContactSchema = nommerChamps(z.strictObject({
+  kind: z.literal('allieAuContact'),
+  // Le renvoi récursif de l'algèbre (`LienRecursif`, refermé par `ConditionDans`) : `tel` est une Condition fermée.
+  tel: z.lazy((): z.ZodType => conditionSchema) as unknown as z.ZodType<LienRecursif>,
+}), { kind: { label: 'type' }, tel: { label: 'tel que' } }, { typeNomme: 'ConditionAllieAuContact' });
+export type ConditionAllieAuContact = Extract<Condition, { kind: 'allieAuContact' }>;
+
 /** Les branches de Condition composent leurs opérandes et un renvoi vers la même algèbre. */
 function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly ConditionReservee[]) {
   const reservee = <T extends z.ZodType>(kind: ConditionReservee, branche: T) => {
@@ -1482,6 +1513,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Ennemi en Ligne de Vue', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('foeInLoS') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.foeInLoS')),
     variante('Caché de l’ennemi (hors de vue)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('hiddenFromFoes') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.hiddenFromFoes')),
     variante('Engagé avec un ennemi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('engaged') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.engaged')),
+    variante('Allié au contact', reservee('allieAuContact', conditionAllieAuContactSchema)),
     variante('Au sein d’un Test d’équipage (à bord)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('crewTest') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.crewTest')),
     variante('Pendant un Round de combat', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('roundDeCombat') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.roundDeCombat')),
     variante('Distance à l’ennemi le plus proche', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('nearestFoe'), op: compareOpSchema, value: z.number() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.nearestFoe')),
@@ -1528,7 +1560,8 @@ function conditionDe(regimes: RegimesDeCondition): z.ZodType<Condition> {
   const cle = admises.join(',');
   const deja = ALGEBRES_DE_CONDITION.get(cle);
   if (deja) return deja;
-  const condition: z.ZodType<Condition> = z.lazy(() => branchesDeCondition(condition, admises));
+  // Le renvoi de `conditionAllieAuContactSchema` est le `LienRecursif`, que `ConditionDans` referme en `Condition`.
+  const condition = z.lazy(() => branchesDeCondition(condition, admises)) as unknown as z.ZodType<Condition>;
   ALGEBRES_DE_CONDITION.set(cle, condition);
   return condition;
 }
@@ -1540,21 +1573,24 @@ export const conditionSchema: z.ZodType<ConditionDans<never>> = conditionDe({});
  *  clé de la donnée seule. Un Flow authoré peut DIRE ce qu'il met en jeu sans qu'aucun texte n'entre au
  *  document (le résolveur reste la seule porte du texte). Les `values` des trous sont CALCULÉES par le
  *  flux (porte `stakeRef`), jamais saisies : elles restent au type runtime, hors du document, qui ne vise
- *  donc qu'une entrée existante et sans trou (`trousDeLEnjeu`). */
-export const catalogStakeSchema = nommerChamps(z.strictObject({
+ *  donc qu'une entrée existante et sans trou sous le catalogue jugé (`trousDeLEnjeu`). */
+export const catalogStakeSchema = nommerChamps(affinerAvecCatalogues(z.strictObject({
   key: nommerChamps(z.strictObject({
     dataset: z.enum(['nuit', 'voyage', 'meteo', 'flux', 'activite', 'combat']),
     kind: z.string(),
     entryId: z.string().optional(),
     entryCategory: z.string().optional(),
   }), { dataset: { label: "registre"  }, kind: { label: "type" , texte: { regime: "technique"} }, entryId: { label: "entrée" , texte: { regime: "technique"} }, entryCategory: { label: "catégorie d’entrée" , texte: { regime: "technique"} } }),
-}).superRefine(({ key }, ctx) => {
-  const trous = trousDeLEnjeu(key);
-  const cle = `${key.dataset}/${key.kind}${key.entryId ? `/${key.entryId}` : ''}`;
-  if (key.entryCategory !== undefined && !categorieDEntreeAPool(key.entryCategory))
-    ctx.addIssue({ code: 'custom', path: ['key', 'entryCategory'], message: `la catégorie d’entrée « ${key.entryCategory} » de l’enjeu « ${cle} » n’a aucun pool` });
-  if (!trous) ctx.addIssue({ code: 'custom', path: ['key'], message: `aucune entrée d’enjeu « ${cle} »` });
-  else if (trous.length) ctx.addIssue({ code: 'custom', path: ['key'], message: `l’entrée d’enjeu « ${cle} » a des trous que seul le moteur remplit (${trous.join(', ')}) : un document ne peut pas la viser` });
+}), (lire) => {
+  const cat = lire.catalogueLu('stakes.json', 'weather.json', 'activity', 'psychology', 'maneuver');
+  return ({ key }, ctx) => {
+    const trous = trousDeLEnjeu(key, cat());
+    const cle = `${key.dataset}/${key.kind}${key.entryId ? `/${key.entryId}` : ''}`;
+    if (key.entryCategory !== undefined && !categorieAPool(key.entryCategory))
+      ctx.addIssue({ code: 'custom', path: ['key', 'entryCategory'], message: `la catégorie d’entrée « ${key.entryCategory} » de l’enjeu « ${cle} » n’a aucun pool` });
+    if (!trous) ctx.addIssue({ code: 'custom', path: ['key'], message: `aucune entrée d’enjeu « ${cle} »` });
+    else if (trous.length) ctx.addIssue({ code: 'custom', path: ['key'], message: `l’entrée d’enjeu « ${cle} » a des trous que seul le moteur remplit (${trous.join(', ')}) : un document ne peut pas la viser` });
+  };
 }), { key: { label: "clé" } });
 
 /** `AuthoredStake` (`src/data/index.ts`) — la phrase qu'un DOCUMENT de campagne écrit lui-même
@@ -2352,7 +2388,9 @@ export function arbreDeFlow<E, T, C, D>(
   coutDAvantage: z.ZodType<C>,
   test: z.ZodType<T>,
 ): z.ZodType<ArbreDeFlow<E, T, C, D>> {
-  const flow: z.ZodType<ArbreDeFlow<E, T, C, D>> = z.lazy(() => branchesDeFlow(feuille, condition, coutDAvantage, test, flow));
+  // Les branches se bâtissent une fois : un schéma dérivé de l'arbre (`superRefine` d'une racine) partage ses nœuds.
+  let branches: z.ZodType<ArbreDeFlow<E, T, C, D>> | undefined;
+  const flow: z.ZodType<ArbreDeFlow<E, T, C, D>> = z.lazy(() => (branches ??= branchesDeFlow(feuille, condition, coutDAvantage, test, flow)));
   return flow;
 }
 
@@ -2394,7 +2432,8 @@ function effetDOperations<S extends z.ZodType>(operations: S) {
     untilTime: z.number().optional(),
     label: z.string().optional(),
     pendantJours: formulaSchema.optional(),
-  }).refine((v) => v.untilTime === undefined || v.pendantJours === undefined, { message: 'durée EXCLUSIVE : « untilTime » (échéance bakée) OU « pendantJours » (jours tirés à l’application), jamais les deux.' }), { type: { label: "type"  }, ops: { label: "opérations" }, on: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} }, untilTime: { label: "échéance" }, label: { label: "libellé" , texte: { regime: "designation"} }, pendantJours: { label: "pendant (jours)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }), 'construire', 'effectOp');
+  }).refine((v) => v.untilTime === undefined || v.pendantJours === undefined, { message: 'durée EXCLUSIVE : « untilTime » (échéance bakée) OU « pendantJours » (jours tirés à l’application), jamais les deux.' })
+    .refine((v) => v.on !== 'testeur' || v.heroId === undefined, { path: ['heroId'], message: 'cible EXCLUSIVE : « testeur » vise le héros qui a jeté le Test, sans « heroId ».' }), { type: { label: "type"  }, ops: { label: "opérations" }, on: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} }, untilTime: { label: "échéance" }, label: { label: "libellé" , texte: { regime: "designation"} }, pendantJours: { label: "pendant (jours)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }), 'construire', 'effectOp');
 }
 
 function construire<R extends Regimes>(regimes: R) {
@@ -2474,6 +2513,19 @@ function construire<R extends Regimes>(regimes: R) {
       }
     }), { crewTarget: { label: "cible d’équipage" }, test: { label: "Test" }, ops: { label: "opérations" } }), 'construire', 'shipCrewHit');
 
+  /** MDG 13 l.718 */
+  const reparationDeVoile = marquerProduit(nommerChamps(z.strictObject({
+    testType: ref('crewTestType'),
+    difficulty: difficultySchema,
+    dr: z.number().int().positive(),
+    facteur: z.number().gt(0).lte(1),
+  }), {
+    testType: { label: 'Test d’équipage' },
+    difficulty: { label: 'Difficulté' },
+    dr: { label: 'DR requis' },
+    facteur: { label: 'Part de la vitesse normale' },
+  }), 'construire', 'reparationDeVoile');
+
   /** `ShipCritEntry` (`src/data/shipCriticals.ts`) — entrée d100 de Critique de coque, partagée par
    *  `ship-criticals` (navale) et `river-criticals` (fluviale). */
   const shipCritEntry = marquerProduit(nommerChamps(z.strictObject({
@@ -2481,11 +2533,13 @@ function construire<R extends Regimes>(regimes: R) {
     id: z.string(),
     label: z.string(),
     ops: executeesDe(gameOp).optional(),
+    passive: passifsDe().optional(),
+    reparationDeVoile: reparationDeVoile.optional(),
     shrapnel: z.number().optional(),
     hullCrits: tirageSchema.optional(),
     crewHit: shipCrewHit.optional(),
     note: z.string(),
-  }), { ...metaDesChamps(plageSchema, { exigees: true }), id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, ops: { label: "opérations" }, shrapnel: { label: "éclats" }, hullCrits: { label: "Critiques de coque"  , texte: { regime: "technique"} }, crewHit: { label: "coup à l’équipage" }, note: { label: "note"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/ship-criticals.ts:schema"}} } }), 'construire', 'shipCritEntry');
+  }), { ...metaDesChamps(plageSchema, { exigees: true }), id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, ops: { label: "opérations" }, passive: { label: "modificateurs passifs" }, reparationDeVoile: { label: "réparation de la voile" }, shrapnel: { label: "éclats" }, hullCrits: { label: "Critiques de coque"  , texte: { regime: "technique"} }, crewHit: { label: "coup à l’équipage" }, note: { label: "note"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/ship-criticals.ts:schema"}} } }), 'construire', 'shipCritEntry');
 
   for (const noeud of [gameOp, gameOpPassif, effectOp, flow]) REGIMES_DES_NOEUDS.set(noeud, regimes);
   const catalogue: Readonly<Record<string, z.ZodType>> = opDefs;

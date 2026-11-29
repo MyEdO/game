@@ -1,4 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { degatsSubis } from '../engine/repair';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { battleRng, seedBattleRng } from './battleRng';
@@ -21,8 +23,8 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Un porteur TENU est consulté quand le Critique naît d'une sous-attaque (LDB 63 l.30) ; Surpris est
- * conservé (LDB 16 l.139). Producteur témoin : la bordée (MDG 14 l.128). Le marin d'un Critique de
+ * Un porteur TENU est consulté quand le Critique naît d'une sous-attaque (LDB 63 l.30) ; LDB 16 l.139.
+ * Producteur témoin : la bordée (MDG 14 l.128). Le marin d'un Critique de
  * coque à l'Équipage (MDG 13 l.584) suspend et reprend son seul coup.
  */
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
@@ -109,13 +111,13 @@ describe('Bordée sur un porteur tenu : la fenêtre de Déviation s’ouvre (LDB
     expect(deux).toBe(seul - tir2);
   });
 
-  it('Surpris est conservé, après Dévier comme après Subir (LDB 16 l.139)', () => {
+  it('Surpris tombe au premier tir de la bordée, après Dévier comme après Subir (LDB 16 l.139)', () => {
     for (const cle of ['devier', 'subir'] as const) {
       const b = brute();
       addCondition(b, COND.surpris);
       bordee(b, [coupCritique()], 0);
       draineCascade(banc.getState, 200, undefined, choix(cle));
-      expect(hasCondition(enJeu('brute'), COND.surpris), cle).toBe(true);
+      expect(hasCondition(enJeu('brute'), COND.surpris), cle).toBe(false);
     }
   });
 
@@ -157,7 +159,7 @@ function critiqueDEquipage(marin: Combatant): { att: Combatant; nav: Combatant }
   poser([att, nav, marin]);
   seedBattleRng(1);
   const coup: CoupDeTouche = { mode: 'melee', weapon: hache, res: toucheAuJetPose(att, nav, hache, jet, 2, { rng: makeRNG(1595) }, false) };
-  const log: string[] = [];
+  const log: EntreeDuJournal[] = [];
   applyHullCriticalToTarget(nav, 'voile', log, banc.setState, {
     get: banc.getState, forcedLocRoll: 5, suppressReveal: true,
     ctx: { attackerId: att.id, attackerKind: att.kind, weapon: hache.label, coup },
@@ -180,7 +182,8 @@ describe('Marin tenu d’un Critique d’Équipage : sa fenêtre suspend son seu
     expect(recompte).toBe((touche.woundsLost ?? 0) + 1);
     expect(draineCascade(banc.getState, 200, undefined, choix('devier'))).toEqual(['deviation']);
     const m = enJeu('marin');
-    expect(m.armour[lieu as keyof typeof m.armour]).toBe(2);
+    expect(Object.values(m.items![0].usure ?? {}), 'la Déviation entame un seul Emplacement (LDB 63 l.19)').toEqual([1]);
+    expect(Object.values(m.armour).sort()).toEqual([2, 3, 3, 3, 3, 3]);
     expect(m.criticalWounds ?? 0).toBe(0);
     expect(m.wounds.current).toBe(20 - recompte);
     expect(enJeu('nav').criticalWounds ?? 0).toBe(critsCoque);
@@ -194,8 +197,8 @@ describe('Marin tenu d’un Critique d’Équipage : sa fenêtre suspend son seu
     const m = enJeu('marin');
     expect(m.criticalWounds ?? 0).toBe(1);
     expect(m.critEntriesSuffered).toHaveLength(1);
-    expect(banc.getState().battle!.log.map((l) => l.text)).toContain(`marin subit ${contre(att, marin).woundsLost} Blessure(s).`);
-    expect(m.items![0].damageTaken ?? 0).toBe(0);
+    expect(banc.getState().battle!.log.map((l) => l.entree.texte)).toContain(`marin subit ${contre(att, marin).woundsLost} Blessure(s).`);
+    expect(degatsSubis(m.items![0])).toBe(0);
     expect(enJeu('nav').criticalWounds ?? 0).toBe(critsCoque);
   });
 
@@ -206,7 +209,7 @@ describe('Marin tenu d’un Critique d’Équipage : sa fenêtre suspend son seu
     expect(draineCascade(banc.getState, 200, undefined, choix('devier'))).toEqual(['deviation', 'deviation']);
     const m = enJeu('marin');
     expect(m.criticalWounds ?? 0).toBe(0);
-    expect(m.items![0].damageTaken).toBe(2);
+    expect(degatsSubis(m.items![0])).toBe(2);
     expect(enJeu('nav').criticalWounds ?? 0).toBe(critsCoque);
   });
 });
@@ -226,7 +229,7 @@ function critiqueDEquipageAuProjectile(marin: Combatant): { lieuDeTouche: HitLoc
   nav.crewIds = [marin.id];
   poser([mage, nav, marin]);
   const sort = findSpellById('carreau')!;
-  const mres = evaluateMissile(mage, nav, sort, { cast: true, roll: 21, target: 90, sl: 4, isCritical: true, isFumble: false, log: 'jet' });
+  const mres = evaluateMissile(mage, nav, sort, { cast: true, roll: 21, target: 90, sl: 4, isCritical: true, isFumble: false, log: ligneDeTexte('jet') });
   seedBattleRng(SEED_JAMBE_DROITE);
   const coup: CoupDeTouche = { mode: 'projectile', touche: { casterId: mage.id, de: mage.id, targetId: nav.id, spell: sort, mres, zoneTalentMod: 0, critWound: true, overcastDamageSteps: 0, overcastDurationSteps: 0 } };
   applyHullCriticalToTarget(nav, 'voile', [], banc.setState, {
@@ -244,7 +247,7 @@ describe('Projectile Coup Critique redirigé sur le marin : sa Localisation rela
     expect(draineCascade(banc.getState, 200, undefined, choix('devier'))).toEqual(['deviation']);
     const m = enJeu('marin');
     expect(m.criticalWounds ?? 0, 'Critique ignoré').toBe(0);
-    expect(Object.fromEntries(m.items!.map((i) => [i.uid, i.damageTaken ?? 0])), 'le recompte relit le lieu né avec le coup')
+    expect(Object.fromEntries(m.items!.map((i) => [i.uid, degatsSubis(i)])), 'le recompte relit le lieu né avec le coup')
       .toEqual({ 'pa-tete': 0, 'pa-brasG': 0, 'pa-brasD': 0, 'pa-corps': 0, 'pa-jambeG': 0, 'pa-jambeD': 1 });
   });
 });

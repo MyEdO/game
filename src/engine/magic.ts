@@ -51,7 +51,7 @@ import type { MagicEnvironment } from './magicEnvironment';
 import { effectiveCastingNumber } from './castingNumber';
 import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
 import { sourceDuTraitA } from './armourBypass';
-import { wornArmourPoints } from './items';
+import { wornArmourPoints, type GabaritDObjet } from './items';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { casesDansLaPortee } from './grid';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
@@ -63,6 +63,7 @@ import { effectiveEntry } from './variants';
 import { ritualReduction, canCastFromGrimoire, GRIMOIRE_NI_MODS, type RitualReduced } from './grimoire';
 import { traceLineOf } from './traceLine';
 import { spellOps, type Flow } from './flowCore';
+import { ligneDeTexte, type EntreeDuJournal } from './journal';
 
 /** Sous-ensemble des champs de sort nécessaires au moteur (cf. src/data/spells.json). */
 export interface SpellLike {
@@ -100,7 +101,7 @@ export function hasTalent(c: Combatant, talentId: string): boolean {
 }
 
 /** Test de la famille Incantation : sa Compétence, et si la Caractéristique d'incantation que porte un Trait du
- *  lanceur la remplace (`TraitCapabilities.castingChar`). ADE II 2 l.728 */
+ *  lanceur la remplace (`TraitCapabilities.castingChar`). ADE II 2 l.775 */
 export interface TestDIncantation {
   skill: RefDesignee;
   caracDuLanceur?: true;
@@ -264,7 +265,7 @@ export function prayerTalentMissing(c: Combatant, spell: SpellLike): 'beni' | 'i
  * Caractéristique d'un Test d'incantation — POINT UNIQUE, lu par la valeur du Test (`castingValue`)
  * comme par le plafond de Soutien (LDB 12 l.198). Carac d'instance (data-driven, `skills.ts`) sinon
  * celle de `skills.json`. Surcharge par un Trait du lanceur quand le Test la déclare (`caracDuLanceur`) :
- * capacité `castingChar` du Trait, aucun sniff d'espèce. ADE II 2 l.728
+ * capacité `castingChar` du Trait, aucun sniff d'espèce. ADE II 2 l.775
  */
 export function castingCharKey(c: Combatant, test: TestDIncantation): CharKey {
   const duTrait = test.caracDuLanceur ? (c.traits ?? []).map((t) => findTraitById(t.id)?.capabilities?.castingChar).find((k) => k !== undefined) : undefined;
@@ -310,7 +311,7 @@ export function focalisationValue(c: Combatant, skill: { id: 'focalisation'; spe
  * `magie-vdm-incantation` (VDM 02 l.5, VDM 02 l.169) : le Sorcier du Chaos (Talent
  * Magie du Chaos, `castingKindOf(...) === 'chaos'`) ignore les armures du Chaos.
  */
-export function armourCastDRPenalty(c: Combatant): number {
+export function armourCastDRPenalty(c: Combatant, items: readonly GabaritDObjet[] = c.items ?? []): number {
   // Domaine d'Arcane par ID STABLE (`arcaneDomainIdOf`) + matière TYPÉE de la source (Groupe de la pièce,
   // `matiere` du Trait) — aucune devinette par regex. Métal ignore le métal, Bête le cuir (LDB 46 l.150-152,
   // inconditionnel). Sorcier du Chaos ignore le Chaos (VDM 02 l.169) — GATÉ par `magie-vdm-incantation`
@@ -323,7 +324,7 @@ export function armourCastDRPenalty(c: Combatant): number {
     ...(rule('magie-vdm-incantation') === true && effectiveTalents(c).some((t) => castingKindOf(t.talentId) === 'chaos') ? ['chaos' as const] : []),
   ]);
   const exemptee = (m: MatiereDArmure | undefined): boolean => m !== undefined && ignorees.has(m);
-  const pieces = wornArmourPoints(c.items ?? [], (i) => exemptee(matiereDuGroupe(i.subType)));
+  const pieces = wornArmourPoints(items, (i) => exemptee(matiereDuGroupe(i.subType)));
   // LDB 46 l.150 ; VDM 02 l.169 ; #1463
   return Math.max(0, ...LOCALISATIONS_DE_COUP.map((loc) => {
     const trait = sourceDuTraitA(c, loc);
@@ -346,10 +347,16 @@ export function focusWindLabel(spell: SpellLike): string | undefined {
   return spec ? (findDomainById(spec)?.wind ?? findDomainById(spec)?.label ?? spec) : undefined;
 }
 
+/** La Focalisation que `c` teste pour CE sort ; `null` sans Compétence. LDB 46 l.130 */
+export function focalisationTestee(c: Combatant, spell: SpellLike): { id: 'focalisation'; spec?: string } | null {
+  const sk = focusSkillFor(c, spell);
+  return sk ? { id: 'focalisation', spec: sk.spec } : null;
+}
+
 /** Valeur du Test de Focalisation de `c` pour CE sort, Vents exclus ; `null` sans Compétence. LDB 46 l.130 */
 export function focusValueOf(c: Combatant, spell: SpellLike): number | null {
-  const sk = focusSkillFor(c, spell);
-  return sk ? focalisationValue(c, { id: 'focalisation', spec: sk.spec }) : null;
+  const skill = focalisationTestee(c, spell);
+  return skill ? focalisationValue(c, skill) : null;
 }
 
 /** La Focalisation de `c` a-t-elle atteint le NI de `spell`, réserve exclue. LDB 46 l.128, l.132 */
@@ -539,20 +546,32 @@ export function spellTargetCount(spell: { target?: SpellTarget | null }, caster:
   return spell.target?.kind === 'count' ? Math.max(1, valeurSansTirage(spell.target.n, caster)) : 1;
 }
 
-/**
- * Péché et Colère Divine (LDB 40 l.44-45) : « Chaque fois que vous effectuez un
- * Test de Prière, si le dé des unités est inférieur ou égal à votre total actuel
- * de Points de Péché, vous subirez la Colère des dieux, même si le Test de Prière
- * est réussi. » La règle ne mord que si l'on A péché (section « Il est risqué de
- * faire appel à votre divinité quand vous avez agi de façon contraire à sa
- * volonté ») : à 0 Péché, aucun déclenchement. Le dé des unités d'un 100 (00) est 0.
- */
+/** Colère des dieux sur le dé des unités d'un Test de Prière, à Péché non nul ; le dé des unités d'un 100 (00) est 0.
+ *  LDB 40 l.36 */
 export function prayerWrathTriggered(roll: number, sinPoints: number): boolean {
   if (sinPoints <= 0) return false;
   return roll % 10 <= sinPoints;
 }
 
-/** Durée d'un sort exprimée en Rounds (« 6 rounds »), sinon null. */
+type PorteurDePrieres = Pick<Combatant, 'prieresDeRencontre'>;
+
+/** Les cibles de `cibleIds` que la Prière `spellId` réussie de `c` a déjà visées cette rencontre. LDB 41 l.17 ; #5056 */
+export function ciblesDejaPriees(c: PorteurDePrieres, spellId: string, cibleIds: readonly string[]): string[] {
+  const deja = c.prieresDeRencontre?.[spellId] ?? [];
+  return cibleIds.filter((id) => deja.includes(id));
+}
+
+/** La Prière `spellId` de `c` sur `cibleId` lui vaudrait-elle du Péché ? Faux pour un sort d'arcane. LDB 41 l.17 ; #5056 */
+export function priereFeraitPecher(c: PorteurDePrieres, spellId: string, cibleId: string): boolean {
+  return rule('priere-repetee-peche') > 0 && ciblesDejaPriees(c, spellId, [cibleId]).length > 0;
+}
+
+/** Consigne sur `c` les cibles `cibleIds` de sa Prière réussie `spellId`. LDB 41 l.17 ; #5056 */
+export function consignerLaPriere(c: PorteurDePrieres, spellId: string, cibleIds: readonly string[]): void {
+  const deja = c.prieresDeRencontre?.[spellId] ?? [];
+  c.prieresDeRencontre = { ...c.prieresDeRencontre, [spellId]: [...new Set([...deja, ...cibleIds])] };
+}
+
 /**
  * Durée d'un sort à l'échelle de l'HORLOGE (LDB 47), en minutes à partir de `now`, depuis la durée
  * STRUCTURÉE : `{clock}` (« 1 heure », « (Bonus de FM) jours »…) résolu contre le lanceur, `{untilDawn}`
@@ -635,7 +654,7 @@ export interface CastResult {
    *  lancement (`LDB 10 l.1026`) — posé par le site qui connaît la zone (state), lu par
    *  `spellDRModFor`/`evaluateMissile`. Absent = la cible est sa propre zone. */
   zoneSpellDRMod?: number;
-  log: string;
+  log: EntreeDuJournal;
 }
 
 /**
@@ -804,11 +823,11 @@ export function resolveCasting(
       sl: 0,
       isCritical: false,
       isFumble: false,
-      log: t('incantation.nonMaitrisee', { name: nomDe(caster), competence: skill, sort: spell.label }),
+      log: ligneDeTexte(t('incantation.nonMaitrisee', { name: nomDe(caster), competence: skill, sort: spell.label })),
     };
   }
   const value = castingValue(caster, info) + extraMod;
-  const jet = rollTest(value, difficulty, rng);
+  const jet = rollTest({ porteur: caster.id, teste: { skill: info.skill } }, value, difficulty, rng);
   // Modificateurs propres du Test — SOURCE UNIQUE, partagée avec le Contre-sort (`castTestDRMods`).
   const delta = castTestDRMods(caster, 'incantation', { success: jet.success, spell, sea, wind, env });
   // Malepierre (`LDB 46 l.173`, règle INCONDITIONNELLE) : doublement du DR obtenu tant que
@@ -891,14 +910,11 @@ export function evaluateCasting(
   const widenEnv = environmentWidensCrit(env) && jet.roll % 10 === 0;
   const isCritical = (jet.isDouble || widenSea || widenEnv) && jet.success;
   const isFumble = (jet.isDouble || widenSea) && !jet.success;
-  let log: string;
-  if (!jet.success) {
-    log = t('incantation.echec', { name: nomDe(caster), sort: spell.label });
-  } else if (!cast) {
-    log = t('incantation.sousLeNi', { name: nomDe(caster), sort: spell.label, dr: jet.sl, ni });
-  } else {
-    log = t('incantation.lance', { name: nomDe(caster), sort: spell.label, dr: jet.sl });
-  }
+  const log = ligneDeTexte(!jet.success
+    ? t('incantation.echec', { name: nomDe(caster), sort: spell.label })
+    : !cast
+      ? t('incantation.sousLeNi', { name: nomDe(caster), sort: spell.label, dr: jet.sl, ni })
+      : t('incantation.lance', { name: nomDe(caster), sort: spell.label, dr: jet.sl }));
   // `base` : le Niveau de Compétence du lanceur, RELU à sa source canonique — jamais `t.base`, que le
   // seam de jet a chargé de la valeur TESTÉE (Avantage, contrecoup, ward, Soutien fondus). LDB 12 l.160.
   return { cast, roll: jet.roll, target: jet.target, sl: jet.sl, base: castingBaseValue(caster, info), isCritical, isFumble, log, ...(info.requireNI ? { niRequired: ni } : {}) };
@@ -966,7 +982,7 @@ export interface CounterspellOutcome {
   counter: TestResult;
   /** « le Sort utilise le DR du Test opposé » : DR NET (signé) du lanceur si non dissipé. */
   casterNetSL: number;
-  log: string;
+  log: EntreeDuJournal;
 }
 
 /** L'exclusion des Prières (Bénédictions/Miracles) est une INFÉRENCE maison du mot « Sort » de
@@ -1010,11 +1026,11 @@ export function counterspellOutcomeFrom(counter: Combatant, counterT: TestResult
     counter: nue,
     casterNetSL: net,
     // Le jet du contre-lanceur n'a AUCUNE rangée : sa ligne se DÉRIVE (`traceLineOf`), au patron unique.
-    log: traceLineOf({
+    log: ligneDeTexte(traceLineOf({
       label: t('contreSort.trace', { name: nomDe(counter) }),
       roll: counterT.roll, target: counterT.target, sl: counterT.sl, success: dispelled,
       issue: dispelled ? t('contreSort.dissipe') : t('contreSort.insuffisant', { dr: net }),
-    }),
+    })),
   };
 }
 
@@ -1024,7 +1040,7 @@ export function counterspellOutcomeFrom(counter: Combatant, counterT: TestResult
  *  avant le dé (Soutien du groupe uni, LDB 12 l.189 — cf. `soutenuBonusOf`). */
 export function resolveCounterspell(counter: Combatant, castT: TestResult, rng: RNG, env: MagicEnvironment = {}, extraMod = 0): CounterspellOutcome {
   const value = counterspellValue(counter) + extraMod;
-  const t = rollTest(value, 'intermediaire', rng);
+  const t = rollTest({ porteur: counter.id, teste: { skill: incantationArcane().skill } }, value, 'intermediaire', rng);
   return counterspellOutcomeFrom(counter, withCastTestDRMods(counter, 'dissipation', t, { env }), castT);
 }
 
@@ -1204,7 +1220,7 @@ export function evaluateMissile(
     woundsLost,
     defenderDefeated: defeated,
     touche,
-    log: phraseDeTouche(touche, { location: loc, damage, woundsLost }, !!cr.isCritical, false),
+    log: ligneDeTexte(phraseDeTouche(touche, { location: loc, damage, woundsLost }, !!cr.isCritical, false)),
   };
 }
 
@@ -1251,7 +1267,7 @@ export interface FocusResult {
    *  absent/0 si aucun doublement (aucun objet, ou réserve épuisée). Écriture de la réserve
    *  (`consumeMalepierre`) déférée au site de résolution (state layer). */
   malepierreConsumed?: number;
-  log: string;
+  log: EntreeDuJournal;
 }
 
 /** DR qu'un jet de Focalisation DÉJÀ obtenu ajoute à la Focalisation de `caster` : source unique de
@@ -1296,26 +1312,26 @@ export function resolveFocus(
    *  fourni par l'appelant (état). */
   env: MagicEnvironment = {},
 ): FocusResult {
-  const nue = focusValueOf(caster, spell);
-  if (nue == null) {
+  const skill = focalisationTestee(caster, spell);
+  if (skill == null) {
     // AFFICHAGE : Focalisation est spécialisée par VENT → montre le Vent du Domaine (id bete → « Ghur »).
     const wind = focusWindLabel(spell);
     return {
       dr: 0, success: false, isCritical: false, isFumble: false, roll: 0,
-      log: wind ? t('focalisation.nonMaitriseeVent', { name: nomDe(caster), vent: wind }) : t('focalisation.nonMaitrisee', { name: nomDe(caster) }),
+      log: ligneDeTexte(wind ? t('focalisation.nonMaitriseeVent', { name: nomDe(caster), vent: wind }) : t('focalisation.nonMaitrisee', { name: nomDe(caster) })),
     };
   }
-  const value = nue + extraMod;
-  const jet = rollTest(value, difficulty, rng);
+  const value = focalisationValue(caster, skill) + extraMod;
+  const jet = rollTest({ porteur: caster.id, teste: { skill } }, value, difficulty, rng);
   const { dr, malepierreConsumed } = focusDROf(caster, spell, jet, atSea, windCtx, env);
   // Bête/Ghur en mer (MDG 02 l.180) : Critique déclenché aussi sur un résultat finissant par 0.
   const isCritical = jet.success && (jet.isDouble || (domainSeaWidensCritFumble(spell, atSea) && jet.roll % 10 === 0));
   // Maladresse ÉLARGIE en Focalisation (l.190-191) : tout double OU tout résultat
   // terminant par un 0 au-delà de la Compétence (00, 99, 90, 88…) → Imparfaite MAJEURE.
   const isFumble = !jet.success && (jet.isDouble || jet.roll % 10 === 0);
-  const log = jet.success
+  const log = ligneDeTexte(jet.success
     ? t('focalisation.reussie', { name: nomDe(caster), sort: spell.label, dr })
-    : t('focalisation.echec', { name: nomDe(caster), sort: spell.label });
+    : t('focalisation.echec', { name: nomDe(caster), sort: spell.label }));
   return { dr, success: jet.success, isCritical, isFumble, roll: jet.roll, target: jet.target, sl: jet.sl, log, ...(malepierreConsumed ? { malepierreConsumed } : {}) };
 }
 

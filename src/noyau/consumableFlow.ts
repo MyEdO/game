@@ -15,7 +15,8 @@
  * IMPURES `delayed` (Bonnet de fou/Délice de Ranald/Belladone) sont PROGRAMMÉES (`scheduleDelayedOps`).
  */
 import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
-import { consommableDe, consumableUntilTime, bakeConsumableFlow } from '../engine/consumables';
+import { consommableDe, consumableUntilTime, bakeConsumableFlow, doseDejaPrise, prendreLaDose, type PeriodeDeDose } from '../engine/consumables';
+import { ficheDObjetPorte } from '../engine/items';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { evalCondition, executerFlow, type ArretDeFlow, type ConditionCtx } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -23,13 +24,15 @@ import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { buildActorView } from '../engine/actorView';
 import { runCombatFlow, withDerivedStake } from './combat/triggeredTest';
-import { openSkillTest, runFlow, applyLeafOps, confierLaSuite, jouerFlowEntier, OPS_DIFFEREES } from './combatEffects';
+import { openSkillTest, runFlow, applyLeafOps, confierLaSuite, ouvrirEtConfier, jouerFlowEntier, MAIN_RENDUE } from './combatEffects';
 import { touchActors } from './combatOrParty';
 import { battleRng } from './battleRng';
 import type { Get, Set as SetFn } from './flowTypes';
 import { t } from '../i18n';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
 import { nomDe } from '../engine/nom';
+import { dayIndex } from '../engine/clock';
+import type { Jeu } from './etat';
 
 /** ConditionCtx de SCÈNE augmenté du BUVEUR comme acteur (`target` ET `caster`) — les Conditions
  *  d'acteur (`has group elfe` de la Fleur de lune, `compare woundsCurrent` de la Potion de guérison)
@@ -43,7 +46,7 @@ function drinkerCtx(s: EtatDesConditions, hero: Combatant): ConditionCtx {
  *  BUVEUR via `applyLeafOps` (durée bakée + `delayed` programmées), `si` évalués avec sa vue d'acteur,
  *  `test` gaté (`exceptGroups` du Bonnet de fou…) puis ouvert RESTREINT à lui (`actorId`). Un nœud
  *  `choix` (aucun consommable n'en porte) prend sa branche `non` — défaut conservateur, pas de décision
- *  silencieuse. Les branches d'un `test` suspendu sont reprises par `jetValider('test')`→`runFlow` : leurs
+ *  silencieuse. Les branches d'un `test` ouvert sont reprises par `jetValider('test')`→`runFlow` : leurs
  *  feuilles BAKÉES (`on:'hero'` + untilTime) y retombent sur le handler `ops` (applyLeafOps). */
 function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flow, label: string, source?: EffectSource): void {
   const fini: ArretDeFlow<void> = { arret: undefined };
@@ -61,7 +64,7 @@ function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flo
       // Feuille partie à la PORTE (#1508) : le reste de la pile est SA suite, exactement comme
       // pour un nœud `test` ci-dessous — sans quoi la fin du produit s'appliquerait par-dessus un
       // dé en vol. Reprise par `runFlow` : les feuilles bakées y retombent sur `ops`.
-      if (lines === OPS_DIFFEREES) {
+      if (lines === MAIN_RENDUE) {
         const steps = reste().etapes;
         if (steps.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: { kind: 'sequence', etapes: steps }, label }]);
         return fini;
@@ -82,8 +85,11 @@ function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flo
       // Enjeu DÉRIVÉ du PRODUIT bu quand la donnée n'en déclare pas (#1262 V2 L6d) : « ce qui se joue »
       // EST le consommable, et sa fiche Codex porte déjà sa règle verbatim.
       const ft = { ...withDerivedStake(node.test, source), noSupport: node.test.noSupport ?? true };
-      // Modale RESTREINTE au buveur ; impossible (mort) → continuation directe.
-      if (!openSkillTest(get, set, ft, cc, node.reussite, node.echec, after, { actorId: hero.id })) jouerFlowEntier(runFlow(get, set, after, label));
+      // Modale RESTREINTE au buveur. Elle tient la main : le reste de la pile est sa suite ; impossible (mort) ou
+      // résolue aussitôt → continuation directe.
+      if (!ouvrirEtConfier(get, set, () => openSkillTest(get, set, ft, cc, node.reussite, node.echec, { actorId: hero.id }), after, label)) {
+        jouerFlowEntier(runFlow(get, set, after, label));
+      }
       return fini;
     },
     choix: (node) => node.non,
@@ -108,16 +114,34 @@ function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes'):
   }
 }
 
-/** Refus de consommer `item` quand son Flow ne poserait rien à `hero` (ses conditions jugées sur lui), ou quand son
- *  effet réussi n'aurait rien à lui changer (`reussiteSansObjet`, jugée avant le Test au boire) : l'objet n'est pas
- *  perdu pour rien. Verdict UNIQUE d'`utiliserLObjet`, avant toute consommation. LDB 72 l.24 */
-export function refusDeConsommer(s: EtatDesConditions, hero: Combatant, item: ItemInstance, flow: Flow): string | null {
+/** État que lit le verdict de consommation : les conditions du monde, l'horloge et la fiche courante de l'objet. */
+type EtatDeConsommation = EtatDesConditions & Pick<Jeu, 'campaignNarratif'>;
+
+/** Période de la Dose de `item` et jour de jeu qui la date, lus de sa fiche courante ; `null` sans Dose. */
+function doseDe(s: EtatDeConsommation, item: ItemInstance): { trappingId: string; periode: PeriodeDeDose; jour: number } | null {
+  const periode = ficheDObjetPorte(item, objetDuNarratif(s.campaignNarratif))?.dose;
+  return periode && item.trappingId ? { trappingId: item.trappingId, periode, jour: dayIndex(s.gameTime) } : null;
+}
+
+/** Refus de consommer `item` quand `hero` en a déjà pris sa dose dans la période en cours (LDB 72 l.22-30), quand son
+ *  Flow ne lui poserait rien (ses conditions jugées sur lui), ou quand son effet réussi n'aurait rien à lui changer
+ *  (`reussiteSansObjet`, jugée avant le Test au boire) : l'objet n'est pas perdu pour rien. Verdict UNIQUE
+ *  d'`utiliserLObjet`, avant toute consommation. LDB 72 l.24 */
+export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, flow: Flow): string | null {
+  const dose = doseDe(s, item);
+  if (dose && doseDejaPrise(hero, dose.trappingId, dose.periode, dose.jour)) return t(`cs.doseDejaPrise.${dose.periode}`, { name: nomDe(hero), item: item.label });
   const cc = drinkerCtx(s, hero);
   if (opsAtteintes(flow, cc, 'toutes')?.length === 0) return t('cs.consommableSansEffet', { name: nomDe(hero), item: item.label });
   const ops = opsAtteintes(flow, cc, 'reussite');
   const source: EffectSource | undefined = item.trappingId ? { kind: 'objet', id: item.trappingId } : undefined;
   const raison = ops ? reussiteSansObjet(hero, ops, { avantLeJet: true, ...(source ? { source } : {}) }) : null;
   return raison ? t('cs.consommableSansObjet', { raison, item: item.label }) : null;
+}
+
+/** Consigne sur `hero` la dose de `item` qu'il prend, quand sa fiche en porte une. LDB 72 l.22-30 */
+export function consignerLaDose(s: EtatDeConsommation, hero: Combatant, item: ItemInstance): void {
+  const dose = doseDe(s, item);
+  if (dose) prendreLaDose(hero, dose.trappingId, dose.periode, dose.jour);
 }
 
 /** Exécute le Flow d'un consommable sur son buveur (durée résolue + bake, puis la voie du contexte). */

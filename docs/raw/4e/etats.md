@@ -58,8 +58,8 @@ Un personnage peut subir plusieurs fois le même État. Les pénalités s'accumu
 
 **Exceptions au cumul** : plusieurs États **ne se cumulent pas du tout** (un seul pion possible) :
 - **À Terre** (LDB 16 l.37 : « soit vous êtes *À Terre*, soit vous ne l'êtes pas »)
-- **Inconscient** (LDB 16 l.115 : même principe)
-- **Surpris** (LDB 16 l.137 : même principe)
+- **Inconscient** (LDB 16 l.115 : « L'État *Inconscient* ne se cumule pas – soit vous êtes *Inconscient*, soit vous ne l'êtes pas. »)
+- **Surpris** (LDB 16 l.137 : « L'État *Surpris* ne se cumule pas, et donc vous ne pouvez pas en subir plusieurs, même si, techniquement, vous pouvez être surpris plus d'une fois dans un même Round. »)
 
 **Sources RAW** :
 - `LDB 16 l.11-13` — règle de cumul (même État = additif ; États différents = pénalité la plus forte seule)
@@ -118,6 +118,7 @@ Un État peut être annulé en dépensant un Point de Détermination.
 **Retrait** : en se **relevant** (action de mouvement).
 - **VERROU à 0 Point de Blessure** (`LDB 18 l.15`) : « Jusqu'à ce que vous puissiez au moins guérir 1 Point de Blessure, vous ne pourrez pas vous débarrasser de cet État ».
 - **Par un Point de Détermination** (`LDB 17 l.61`) : « Retirez un État : si vous retirez l'État à Terre, regagnez 1 Point de Blessure lorsque vous vous mettez debout. » — la Blessure rendue lève le verrou ci-dessus.
+- **Survit à la fin de la rencontre tant que le verrou tient** (`LDB 18 l.15`) : la fin de la rencontre ne le relève pas ; seul un État qui dure la rencontre (`LDB 18 l.53`) en tombe. Code : `etatsDeRencontre` (`src/engine/persistence.ts`).
 
 **Cumul** : **non** — soit on est À Terre, soit on ne l'est pas.
 
@@ -612,7 +613,7 @@ Le Zoo Impérial (ZI) utilise à plusieurs reprises le terme « **État Assommé
 
 Interprétation probable : traduction alternative de l'anglais *Stunned* = **Sonné** (État officiel). À traiter comme Sonné si ce trait est importé dans le jeu. Ne pas créer d'état « Assommé » distinct.
 
-Le même terme apparaît dans ADE II (sort ogre du Domaine de la Gueule, `ADE II 2 l.770`) dans le même sens.
+Le même terme apparaît dans ADE II (sort ogre du Domaine de la Gueule, `ADE II 2 l.817`) dans le même sens.
 
 ### « État Fatigué »
 

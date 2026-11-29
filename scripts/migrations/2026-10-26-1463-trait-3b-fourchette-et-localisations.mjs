@@ -35,7 +35,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { aspectAToutesLocalisations, classerParenthese, emplacementsDesPieces, lirePlage } from '../../src/engine/classementDeTrait.ts';
-import { serializeDataset } from '../../src/data/serialize.ts';
+import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 import { porteLaTranche, remplacerLaFormeDAvant } from './lib/formeDAvant.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -52,8 +52,8 @@ const RACINES = {
   'src/data/vehicles.json': serializeDataset,
   'src/data/mass-battle.json': serializeDataset,
   'src/data/spells.json': serializeDataset,
-  'src/scenes/arene/arene-projet.json': serializeProjet,
-  'src/scenes/diligence/diligence-projet.json': serializeProjet,
+  'projets/jeu-de-role/campagnes/arene/arene-projet.json': serializeProjet,
+  'projets/jeu-de-role/campagnes/diligence/diligence-projet.json': serializeProjet,
 };
 /** Clés d'une liste de Traits posés. */
 const LISTES = new Set(['traits', 'optionals', 'addTraits']);

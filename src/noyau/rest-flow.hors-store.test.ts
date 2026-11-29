@@ -35,7 +35,7 @@ import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
 import { deFixe } from '../engine/dice.testkit';
 import { setCadence } from '../engine/cadence';
 import { setRule } from '../engine/policy';
-import { cascadeDeTest, draineEtapes } from './cascade.testkit';
+import { cascadeDeTest, draineEtapes, TESTE_DE_TEST } from './cascade.testkit';
 import type { WorldMap } from './worldMap';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 
@@ -179,7 +179,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
     const onFail = spellOps(diseaseDefs()['pneumonie'].dailyTest!.test.echec, 'target');
     const bande = (id: string) => cascadeDeTest([
       { id, kind: 'maladie-test-quotidien', label: fixtureText('Fièvre (Pneumonie)'), aggregate: 'none',
-        participants: [{ id: h.id, interactive: true, label: 'Résistance', base: 30, target: 30,
+        participants: [{ teste: TESTE_DE_TEST, id: h.id, interactive: true, label: 'Résistance', base: 30, target: 30,
           meta: { diseaseName: 'pneumonie', symptomId: 'fievre', opsEchec: onFail },
           result: { roll: 99, target: 30, sl: -6, success: false } }] },
     ], { title: 'Entretien', purpose: 'travel' });
@@ -201,7 +201,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
     // Cascade à une BANDE de marche forcée (#1117 L3), jet de la rangée figé sur un ÉCHEC.
     banc.setState({ pendingCascade: cascadeDeTest([
       { id: 'bande-m1', kind: 'marche-forcee', label: fixtureText('Marche forcée'), aggregate: 'none',
-        participants: [{ id: h.id, interactive: true, label: 'Résistance', base: 40, target: 40, result: { roll: 99, target: 40, sl: -4, success: false } }] },
+        participants: [{ teste: TESTE_DE_TEST, id: h.id, interactive: true, label: 'Résistance', base: 40, target: 40, result: { roll: 99, target: 40, sl: -4, success: false } }] },
     ], { title: 'Marche', purpose: 'travel' }) });
     banc.getState().jetValider('cascade'); // verrouille l'échec → +Exténué (applyForcedMarch)
     expect(stacks(banc.getState().party[0], 'extenue')).toBe(exten0 + 1);
@@ -217,7 +217,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
     banc.getState().fenetreValider('repos');
     const cas = banc.getState().pendingCascade!;
     expect(cas.participants.some((s) => s.kind === 'exposition-nocturne')).toBe(false); // tente → 0 Test difficile
-    expect(cas.log.some((l) => /tente/i.test(l))).toBe(true); // « La tente est montée… »
+    expect(banc.getState().journal.filter((e) => /tente/i.test(e.texte)), 'la note de campement, une fois au journal').toHaveLength(1);
   });
 });
 
@@ -408,6 +408,12 @@ describe('restPlacesHere — offre paramétrable sur la ZONE', () => {
     // Repos interdit (tout à false).
     sc.rest = { camp: false };
     expect(restPlacesHere({ scene: sc, partyPos: { x: 5, y: 5 } } as never)).toBeNull();
+  });
+
+  it('les lieux de repos sont ceux de l’offre, sans sa qualité ni ses offres d’auberge (#5149)', () => {
+    const sc = emptyScene('scene-test', 10, 10);
+    sc.rest = { auberge: true, quality: 'pietre', offres: [{ id: 'repas', prix: { brass: 0 }, source: { book: 'livre-de-base', page: 302 } }] };
+    expect(restPlacesHere({ scene: sc, partyPos: { x: 5, y: 5 } } as never)?.places).toStrictEqual({ auberge: true });
   });
 
   it('#803 — zone de repos au rez (z absent/0) inactive quand le groupe campe à l’étage 1', () => {

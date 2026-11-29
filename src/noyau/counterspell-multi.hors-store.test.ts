@@ -1,4 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
@@ -8,6 +9,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { entreesDuContreSort } from './combatDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -63,7 +65,7 @@ describe('Contre-sort à plusieurs candidats — N tenteurs (flux multi)', () =>
       pendingCounterspell: null,
       pendingCast: {
         casterId: caster.id, targetId: target.id, spellId: 'carreau', missile: true,
-        result: { cast: true, roll: 30, target: 60, sl, isCritical: false, isFumble: false, log: 'Sort lancé' },
+        result: { cast: true, roll: 30, target: 60, sl, isCritical: false, isFumble: false, log: ligneDeTexte('Sort lancé') },
       },
     } as unknown as Partial<Jeu>);
   }
@@ -73,7 +75,7 @@ describe('Contre-sort à plusieurs candidats — N tenteurs (flux multi)', () =>
   /** Rangée au résultat POSÉ (aucun aléa : le sujet est l'agrégation). */
   const row = (id: string, dispelled: boolean, counterSL: number, casterNetSL: number, log: string) => ({
     id, interactive: true, declared: 'solo' as const,
-    result: { dispelled, counter: { roll: 5, target: 40, sl: counterSL, success: dispelled, isDouble: false }, casterNetSL, log },
+    result: { dispelled, counter: { roll: 5, target: 40, sl: counterSL, success: dispelled, isDouble: false }, casterNetSL, log: ligneDeTexte(log) },
   });
   const cur = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
@@ -111,7 +113,7 @@ describe('Contre-sort à plusieurs candidats — N tenteurs (flux multi)', () =>
     const res = banc.getState().pendingCast!.result!;
     expect(res.dispelled, 'un succès quelconque dissipe (l.156 : « Sur un succès, vous dissipez le Sort »)').toBe(true);
     expect(res.cast).toBe(false);
-    expect(res.log).toContain('DISSIPÉ');
+    expect(entreesDuContreSort(banc.getState, h1.id).map((e) => [e.actorId, e.entree.texte])).toEqual([[E2.id, 'DISSIPÉ']]);
   });
 
   it('ÉCHEC COLLECTIF : le Sort se résout au MEILLEUR DR opposé, pas au premier venu', () => {
@@ -125,8 +127,7 @@ describe('Contre-sort à plusieurs candidats — N tenteurs (flux multi)', () =>
     banc.getState().jetValider('contreSort');
     const res = banc.getState().pendingCast!.result!;
     expect(res.dispelled).toBeFalsy();
-    expect(res.log, 'le DR retenu est le plus haut des Contre-sorts ratés').toContain('MEILLEUR');
-    expect(res.log).not.toContain('FAIBLE');
+    expect(entreesDuContreSort(banc.getState, h1.id).map((e) => [e.actorId, e.entree.texte]), 'le DR retenu est le plus haut des Contre-sorts ratés').toEqual([[E2.id, 'MEILLEUR']]);
     expect(res.sl, 'DR net du lanceur = incantation − meilleur DR opposé').toBe(4);
   });
 
@@ -179,15 +180,21 @@ describe('Contre-sort à plusieurs candidats — N tenteurs (flux multi)', () =>
         { id: heroes[1].id, interactive: true, declared: 'passer', result: null },
         { id: E.id, interactive: false, declared: 'solo', result: null },
       ] } } as unknown as Partial<Jeu>);
-      return E;
+      return { E, lanceur: heroes[0] };
     };
-    const E1 = openVierge();
+    /** L'issue : la rangée de l'IA témoin a-t-elle chanté (son entrée au `battle.log`), le Sort, et son essai. */
+    const issue = ({ E, lanceur }: ReturnType<typeof openVierge>) => ({
+      chanteurs: entreesDuContreSort(banc.getState, lanceur.id).map((e) => (e.actorId === E.id ? 'IA' : e.actorId)),
+      sort: banc.getState().pendingCast!.result!.log,
+      essai: !!cur(E.id).dispelledThisRound,
+    });
+    const v1 = openVierge();
     banc.getState().jetAnnuler('contreSort');
-    const parLaisser = { log: banc.getState().pendingCast!.result!.log, essai: !!cur(E1.id).dispelledThisRound };
-    const E2b = openVierge();
+    const parLaisser = issue(v1);
+    const v2 = openVierge();
     banc.getState().jetValider('contreSort');
-    const parAppliquer = { log: banc.getState().pendingCast!.result!.log, essai: !!cur(E2b.id).dispelledThisRound };
-    expect(parLaisser.log, 'l’IA chante dans les deux cas').toContain('Contre-sort de');
+    const parAppliquer = issue(v2);
+    expect(parLaisser.chanteurs, 'l’IA chante dans les deux cas').toEqual(['IA']);
     expect(parAppliquer, 'deux boutons, même état → même issue').toEqual(parLaisser);
   });
 
@@ -196,7 +203,7 @@ describe('Contre-sort à plusieurs candidats — N tenteurs (flux multi)', () =>
     const { heroes, E } = setup();
     const [h1] = heroes;
     enemyCast(E, h1);
-    const castLog = banc.getState().pendingCast!.result!.log;
+    const castLog = banc.getState().pendingCast!.result!.log.texte;
     openCounter([h1.id]);
     // PHASE 1 (#1042/#1059) : la porte de sortie s'ouvre une fois la composition arrêtée — ici le seul
     // candidat déclare qu'il contrera, puis renonce sans jeter.

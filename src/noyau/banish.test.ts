@@ -30,7 +30,7 @@ describe('Démoniaque — banni à la mort (op `banish` en DONNÉE, déclenché 
     const demon = mk({ traits: [{ id: 'demoniaque', value: 8 }] as never, wounds: blessuresDeBase(12, 6), dead: true as never });
     const lines = slain(demon);
     expect(demon.dead).toBe(true);
-    expect(lines.join(' ')).toMatch(/banni/i); // narration de bannissement émise même PB > 0
+    expect(lines.map((e) => e.texte).join(' ')).toMatch(/banni/i); // narration de bannissement émise même PB > 0
   });
   it('réduit à 0 PB → banni (dead)', () => {
     const demon = mk({ traits: [{ id: 'demoniaque', value: 8 }] as never });
@@ -39,7 +39,7 @@ describe('Démoniaque — banni à la mort (op `banish` en DONNÉE, déclenché 
   });
   it('créature SANS Démoniaque mise hors de combat → inerte (pas de bannissement)', () => {
     const mortal = mk({ traits: [{ id: 'bestial' }] as never, dead: true as never });
-    expect(slain(mortal).join(' ')).not.toMatch(/banni/i);
+    expect(slain(mortal).map((e) => e.texte).join(' ')).not.toMatch(/banni/i);
   });
 });
 
@@ -47,7 +47,7 @@ describe('onWoundLoss — TOUTE perte de PB (mêlée OU distance) ; le type voya
   const alive = (over: Partial<Combatant> = {}) => mk({ wounds: blessuresDeBase(10), ...over });
 
   it('Sang corrosif éclabousse les Engagés même sur une perte à DISTANCE (RAW LDB 85 l.310 : « chaque fois »)', () => {
-    const acid = alive({ id: 'ac', traits: [{ id: 'sang-corrosif' }] as never });
+    const acid = alive({ id: 'ac', traits: [{ id: 'sang-corrosif' }] as never, engagedWith: ['fo'] as never });
     const foe = alive({ id: 'fo', engagedWith: ['ac'] as never });
     const g = (() => ({ battle: { combatants: [acid, foe] } })) as never;
     const before = foe.wounds.current;

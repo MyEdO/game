@@ -21,18 +21,21 @@
  *  - Faim (LDB 18 l.337-343) : un héros sans pitance ne récupère pas (engine/provisions).
  */
 import type { z } from 'zod';
-import type { IconId } from '../data/icons';
+import type { IconId } from '../data/schemas/icons';
 import type { restPlacesSchema } from '../data/schemas/defs-scenes/scene';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import type { RollBreakdown } from '../engine/combat';
-import type { RecapTone } from './recapLine';
+import { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 import { battleRng } from './battleRng';
-import { reposDeScene } from './monde/scene';
-import { partyAssisted, peutTenter } from '../engine/skills';
-import { HEAL_SKILL } from '../engine/healing';
+import { betesHorsRencontre } from './monde/combatants';
+import { touchActors } from './combatOrParty';
+import { reposDeLaScene } from './monde/scene';
+import { partyAssisted } from '../engine/skills';
+import { designeGaranti } from './ligneDeJet';
 import { soberUpDissipate, soberUpHangover } from '../engine/drunkenness';
 import { addCondition, loseWounds } from '../engine/conditions';
+import type { Applique } from '../engine/faits';
 import { restRecovery, applyRecoveryDay, needsRecoveryRoll, applyDiseaseEnd, constatSansRecuperation, type RestRoll } from '../engine/rest';
 import { diseaseDefs, contractionDue, applyDiseaseGangrene } from '../engine/disease';
 import { applyOps } from '../engine/ops';
@@ -55,7 +58,7 @@ import { applyForcedMarch } from '../engine/travel';
 import { startCascade, runCascadeImmediate } from './cascade';
 import { nightBands, bandeDeNuit, nightRowId, genuineExposureFail, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
-import { freeCons, monoStep, choiceStep, pousseSi } from './rollSeam';
+import { monoStep, choiceStep, pousseSi } from './rollSeam';
 import { porteursABord, type PorteurABord } from './shipCrew';
 import { appliquerContagion, bandesDeContagion, type ContagionSpec } from './contagion';
 import { calculerLesTestsDExposition, incubationPendantLeVoyage } from './expositionAMaladie';
@@ -69,6 +72,9 @@ import { findTrappingById, nightStakeRef, refLabel, testSkillLabel, libelleOuAbs
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import { aubeApresNuits, MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { runDailyUpkeep } from './upkeep';
+import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
+import { confierLaSuite, MAIN_RENDUE } from './combatEffects';
+import { checkPartyWiped } from './partyWipe';
 import { continueTravelAfterNight } from './travelFlow';
 import { activeExposureSeverity } from './combatFlow';
 import { bus, EVT } from './bus';
@@ -126,12 +132,12 @@ export interface NightEntry {
   label: string;
   /** Le jet (base + mods = cible · d100 · DR). */
   d?: RollBreakdown;
-  /** Issue / note en clair (« +7 PB », « jour 4/6 »). */
-  text?: string;
+  /** Issue / note du jet (« +7 PB », « jour 4/6 »), rédigée par l'hôte, entrées jointes par une espace. */
+  issue?: EntreeDuJournal[];
   /** RUBRIQUE de la ligne : les lignes consécutives d'une MÊME rubrique (les contributeurs d'un même
    *  Test d'équipage) se lisent sous UNE rubrique, sans répéter l'en-tête. */
   group?: string;
-  /** Vocabulaire PARTAGÉ (#349) — `RecapTone`, `noyau/recapLine.ts` (même trio que `RecapLine.tone`). */
+  /** Vocabulaire PARTAGÉ (#349) — `RecapTone`, `engine/journal.ts` (même trio que le ton d'une entrée). */
   tone?: RecapTone;
   /** Type de jet HÉROS de `sleepParty` (chemin EAGER — cheat `reposerLeGroupe`, clôture d'interlude) —
    *  décoratif hors de ces deux chemins. */
@@ -171,12 +177,13 @@ import type { PendingBase } from './rollFlowFactory';
 import { dataLabel } from '../data';
 import { listeEt, t, type MsgKey } from '../i18n';
 import { lieuDuGroupe, offresDeLAubergeDeScene, type OffreDuRepos } from './worldMap';
-import { hebergementsDuLieu, refuserLeServiceFerme } from './lieuFlow';
+import { hebergementsDuLieu, refusDuServiceFerme } from './lieuFlow';
 import { refuserGeste } from './refusVisible';
 import { garanti } from '../lib/garanti';
 import { libelleDuLitteral } from './libelles';
 import type { PlayerText } from '../i18n/playerText';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { GesteFermable } from './actionsDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -190,9 +197,6 @@ const SKILL_CALME = (): string => refLabel('skills', { id: 'calme' });
 /**
  * LE moteur de nuit (sans modale) : avance l'horloge à l'aube (× days), entretien #T3, récupération
  * + cauchemars, contagion. Renvoie le bilan structuré ; écrit aussi le journal.
- * NB : on n'avance PAS l'horloge minute par minute (avancerLeTemps rejouerait l'entretien de Round —
- * hémorragie/poison/feu tueraient le dormeur ; LDB 16 l.105 : le repos suppose des États stabilisés,
- * restRecovery refuse d'ailleurs un héros Hémorragique/En flammes/Empoisonné).
  */
 export function sleepParty(
   get: Get,
@@ -204,10 +208,8 @@ export function sleepParty(
   const n = Math.max(1, Math.floor(days));
   const rng = battleRng();
   const entries: NightEntry[] = [];
-  const journal: string[] = [];
+  const journal: EntreeDuJournal[] = [];
 
-  // Soins prolongés (LDB 09) : présence d'un soignant valide (Guérison) → −1 jour/jour par maladie.
-  const caredFor = get().party.some((h) => peutTenter(h, { skill: { id: HEAL_SKILL } }));
   // La nuit passe — chaque journée de repos se termine à l'AUBE, UNE NUIT À LA FOIS : n nuits dormies
   // sont n RÉVEILS (`lastNightDay` posé à chaque aube atteinte, avant l'entretien de cette journée-là),
   // donc n émissions d'`onWake`. Un séjour de 7 nuits qui n'aurait sauté qu'à l'aube finale ne
@@ -224,12 +226,12 @@ export function sleepParty(
     // par la porte, comme dans la nuit interactive : ce chemin les résout d'office (`runCascadeImmediate`
     // — branche I du seam), il ne les roule pas lui-même et ne saute aucune fenêtre qui existerait.
     const deferred: DeferredUpkeepTest[] = [];
-    const entretien = runDailyUpkeep(get, set, { caredFor, fedDaily: opts.fedDaily, onDeferTest: (d) => deferred.push(d) });
+    const entretien = runDailyUpkeep(get, set, { fedDaily: opts.fedDaily, onDeferTest: (d) => deferred.push(d) });
     const idsDuGroupe = new Set(get().party.map((h) => h.id));
-    for (const { actorId, text } of entretien) {
+    for (const { actorId, entree } of entretien) {
       entries.push({
         actorId: actorId !== undefined && idsDuGroupe.has(actorId) ? actorId : undefined,
-        icon: 'temps/calendrier', label: 'Entretien quotidien', text, tone: 'neutre',
+        icon: 'temps/calendrier', label: 'Entretien quotidien', issue: [entree], tone: 'neutre',
       });
     }
     const steps = nightBands(deferredUpkeepSteps(get().party, deferred));
@@ -242,15 +244,15 @@ export function sleepParty(
         if (!row.outcome?.length) continue;
         entries.push({
           actorId: row.id, icon: 'medical/infection', label: garanti(step.label, step.id, 'bande de Contraction'),
-          text: row.outcome.map((l) => l.text).join(' '), tone: 'echec',
+          issue: row.outcome.map((l) => l.entree), tone: 'echec',
         });
       }
     }
   }
 
-  // Récupération + cauchemars, héros par héros (jets structurés pour le bilan).
-  const party = get().party;
-  for (const h of party) {
+  // Récupération + cauchemars, héros par héros puis bête par bête (jets structurés pour le bilan). LDB 18 l.296 ; #4804
+  const dormeurs = [...get().party, ...betesHorsRencontre(get())];
+  for (const h of dormeurs) {
     if (h.dead) continue;
     const jets: RestRoll[] = [];
     const notes: string[] = [];
@@ -267,13 +269,13 @@ export function sleepParty(
         reKind: r.kind,
       });
     });
-    for (const text of notes) entries.push({ actorId: h.id, icon: 'repos/lit', label: t('rf.nuit'), text, tone: 'neutre' });
+    for (const note of notes) entries.push({ actorId: h.id, icon: 'repos/lit', label: t('rf.nuit'), issue: [ligneDeTexte(note)], tone: 'neutre' });
     journal.push(...log);
   }
 
   const title = n > 1 ? t('rf.titleDays', { n }) : t('rf.titleNight');
-  set({ party: [...get().party] });
-  get().ecrireAuJournal([title, ...journal]);
+  set(touchActors(get()));
+  get().ecrireAuJournal([ligneDeTexte(title), ...journal]);
   bus.emit(EVT.SCENE_DIRTY);
   return entries;
 }
@@ -332,9 +334,9 @@ const appliquerLExposition = bandeDeNuit((_get, _set, band, row, hero) => {
   const kind = (band.meta?.kind as ExposureKind) ?? 'froid';
   if (!genuineExposureFail(hero, kind, row.result)) {
     const held = !row.result!.success; // échec de justesse tenu par la peau de phoque
-    return { consequences: freeCons([held
+    return { applique: { lignes: [ligneDeTexte(held
       ? t('rf.sealskinHeld', { name: nomDe(hero) })
-      : t('rf.exposureEndured', { name: nomDe(hero), what: kind === 'froid' ? t('rf.cold') : t('rf.heat') })]) };
+      : t('rf.exposureEndured', { name: nomDe(hero), what: kind === 'froid' ? t('rf.cold') : t('rf.heat') }))], faits: [] } };
   }
   // Escalade CUMULATIVE (l.330/334) : le rang de l'échec est une DONNÉE DE LA RANGÉE, dotée à la
   // construction de la vague (`nextExposureWave`) — donc APRÈS les délestages de la vague précédente.
@@ -354,11 +356,11 @@ const appliquerLExposition = bandeDeNuit((_get, _set, band, row, hero) => {
   }) : undefined;
   if (heavy && drop) {
     return {
-      consequences: freeCons([t('rf.heatFailDrop', { name: nomDe(hero), item: heavy.label })]),
+      applique: { lignes: [ligneDeTexte(t('rf.heatFailDrop', { name: nomDe(hero), item: heavy.label }))], faits: [] },
       insert: [drop],
     };
   }
-  return { consequences: freeCons(applyExposureFailure(hero, priorFails + 1, battleRng(), kind).log) };
+  return { applique: { lignes: applyExposureFailure(hero, priorFails + 1, battleRng(), kind).log, faits: [] } };
 }, (get, _set, band, ctx, drops) => {
   // Les délestages restent MONO (un CHOIX ne se joue pas en rangée) et la vague SUIVANTE ne se
   // construit qu'APRÈS eux — c'est le dernier délestage qui la déclenche (`meta.nextWaveOf`).
@@ -393,6 +395,7 @@ export function deferredUpkeepSteps(party: Combatant[], deferred: DeferredUpkeep
       // Ligne montée par le wrapper d'entretien (`upkeep.ts`, `rollStep`) AU MOMENT du Test dû : la
       // remonter ici la calculerait sur un héros que l'entretien a changé entre-temps.
       montee: { base: t.base, ...(t.mods?.length ? { mods: t.mods } : {}), target: t.target, ...(t.clamped ? { clamped: t.clamped } : {}) },
+      teste: designeGaranti(t.test ?? {}, t.kind),
       // Le JOUR rejoint le `meta` : il entre dans la CLÉ de bande (`nightBands`) — trois jours
       // franchis font trois bandes de Dessoûlage, pas trois rangées de même id dans une seule.
       meta: { ...t.meta, day: t.day } as CascadeStepMeta });
@@ -405,12 +408,11 @@ export function deferredUpkeepSteps(party: Combatant[], deferred: DeferredUpkeep
 /**
  * Construit la cascade d'UNE nuit (single-night INTERACTIVE) : avance l'horloge à l'aube, applique
  * l'entretien et la récupération sans jet, puis monte les étapes influençables. Réutilise les calculs
- * et les bandes de Contraction communs avec `sleepParty`. Renvoie les étapes, le journal et l'horloge
- * avant et après le repos.
+ * et les bandes de Contraction communs avec `sleepParty`. Renvoie les étapes et l'horloge avant et
+ * après le repos.
  */
-export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fedDaily?: boolean; extraContagion?: ContagionSpec[] } = {}): { steps: BuiltCascadeStep[]; log: string[]; slept: { from: number; to: number } } {
-  let party = get().party;
-  const log: string[] = [];
+export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fedDaily?: boolean; extraContagion?: ContagionSpec[] } = {}): { steps: BuiltCascadeStep[]; slept: { from: number; to: number } } {
+  const log: EntreeDuJournal[] = [];
   const from = get().gameTime;
   // La nuit passe — une journée de repos se termine à l'AUBE.
   const minutes = aubeApresNuits(from, 1) - from;
@@ -422,19 +424,14 @@ export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fe
   // Entretien quotidien (#T3) — la partie SANS jet est eager (rations consommées, jours décomptés) ;
   // TOUT Test de Résistance (Faim LDB 18 l.342, maladie l.110/135/162, convalescence LDB 18 l.202) est DIFFÉRÉ en
   // étape influençable (sinon il serait pré-résolu dans le journal AVANT que le joueur n'agisse).
-  const caredFor = party.some((h) => peutTenter(h, { skill: { id: HEAL_SKILL } }));
   const deferred: DeferredUpkeepTest[] = [];
-  // `runDailyUpkeep` journalise DÉJÀ ses propres lignes (upkeep.ts, source unique anti-double-comptage,
-  // #216) : on les garde dans `log` (retourné pour le bilan/la modale de cascade) SANS les re-journaliser
-  // plus bas — `upkeepCount` marque la frontière entre ce qui est déjà écrit et le reste de cette fonction.
-  const upkeep = runDailyUpkeep(get, set, { caredFor, fedDaily: opts.fedDaily, onDeferTest: (t) => deferred.push(t) });
-  log.push(...upkeep.map(({ text }) => text));
-  const upkeepCount = upkeep.length;
-  // `party` RAFRAÎCHI : `runDailyUpkeep` a pu débiter les gages (`tickCampaignVesselWeek` → clone
+  // `runDailyUpkeep` journalise ses propres lignes (#216) : `log` ne porte que ce qui suit l'entretien.
+  runDailyUpkeep(get, set, { fedDaily: opts.fedDaily, onDeferTest: (t) => deferred.push(t) });
+  // `party` lu APRÈS l'entretien : `runDailyUpkeep` a pu débiter les gages (`tickCampaignVesselWeek` → clone
   // `withBourseMoney` du/des héros ponctionnés) — toute la suite (mutations eager de récupération/
   // cauchemars, `expireOnRespite`) doit opérer sur ces réfs à jour, pas sur celles PÉRIMÉES
   // d'avant l'entretien (sinon perdues au `set({party:[...get().party]})` de clôture, l.551).
-  party = get().party;
+  const party = get().party;
 
   const steps: BuiltCascadeStep[] = [];
   // MARCHE FORCÉE de la journée de voyage (LDB 51 l.195) : un jet par héros — la chaîne ouvre la cascade.
@@ -457,7 +454,7 @@ export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fe
   if (campers.length && severity !== 'clement') {
     const camperIds = campers.map((h) => h.id);
     if (exposureShelterFromTent(party)) {
-      log.push(t('rf.tentUp'));
+      log.push(ligneDeTexte(t('rf.tentUp')));
       const count = exposureTestCount(severity, true); // tente : extrême → rythme difficile, difficile → 0
       if (count > 0) steps.push(...buildExposureBand(party, camperIds, count));
     } else {
@@ -481,7 +478,7 @@ export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fe
 
   // Récupération + cauchemars : un jet = une étape ; sans jet (PB plein/affamé/instable) → eager, et la nuit dit
   // pourquoi un dormeur ne récupère pas (`constatSansRecuperation`).
-  for (const h of party) {
+  for (const h of [...party, ...betesHorsRencontre(get())]) {
     if (h.dead) continue;
     if (needsRecoveryRoll(h)) {
       // Récupération = « Test de Résistance Accessible (+20) » (`LDB 18 l.296`) : valeur de la porte.
@@ -493,10 +490,12 @@ export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fe
     } else {
       const before = h.wounds.current;
       const sans = constatSansRecuperation(h);
-      const { wokeUp } = applyRecoveryDay(h, null);
-      if (h.wounds.current - before > 0) log.push(t('rf.recovered', { name: nomDe(h), n: h.wounds.current - before }));
-      if (wokeUp) log.push(t('heal.awake', { name: nomDe(h) }));
-      if (sans) log.push(t(sans.cle, { ...sans.params, name: nomDe(h) }));
+      const sortie: Applique = { lignes: [], faits: [] };
+      const { wokeUp } = applyRecoveryDay(h, null, sortie);
+      if (h.wounds.current - before > 0) log.push(ligneDeTexte(t('rf.recovered', { name: nomDe(h), n: h.wounds.current - before })));
+      if (wokeUp) log.push(ligneDeTexte(t('heal.awake', { name: nomDe(h) })));
+      log.push(...sortie.lignes);
+      if (sans) log.push(ligneDeTexte(t(sans.cle, { ...sans.params, name: nomDe(h) })));
     }
     if (h.nightmares) {
       const st = monoStep({ id: `nm-${h.id}`, kind: 'cauchemar', actor: h, label: t('step.cauchemars'), icon: 'creature/hurlement',
@@ -515,9 +514,9 @@ export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fe
   // Journal : le titre de nuit + tout ce qui s'est ajouté APRÈS l'entretien (tente, récupération sans
   // jet…) — l'entretien lui-même est déjà dans le journal (`runDailyUpkeep`, écriture unique, #216).
   set({ party: [...get().party] });
-  get().ecrireAuJournal([t('rf.titleNight'), ...log.slice(upkeepCount)]);
+  get().ecrireAuJournal([ligneDeTexte(t('rf.titleNight')), ...log]);
   bus.emit(EVT.SCENE_DIRTY);
-  return { steps: banded, log, slept: { from, to: get().gameTime } };
+  return { steps: banded, slept: { from, to: get().gameTime } };
 }
 
 /** Prix RAW de l'hébergement et du repas d'auberge (LDB 66 l.12-16) — SOURCE UNIQUE le catalogue
@@ -688,18 +687,18 @@ export function restCost(p: PendingRest, party: Combatant[]): Money {
   return fromBrass(Object.values(partsDuRepos(p, party)).reduce((n, m) => n + toBrass(m), 0));
 }
 
-/** Offre de repos À LA POSITION DU GROUPE : zone de repos (rect d'auteur) prioritaire, sinon
- *  réglage de scène, sinon camp (défaut). PARAMÉTRABLE SUR LA ZONE dans l'éditeur. */
-export function restPlacesHere(st: Jeu): { places: RestPlaces; quality: QualiteDeRepos } | null {
+/** Offre de repos À LA POSITION DU GROUPE : la scène résolue (`reposDeLaScene`) à la zone de repos (rect d'auteur)
+ *  qui l'y couvre, prioritaire, sinon à la scène entière. PARAMÉTRABLE SUR LA ZONE dans l'éditeur. */
+export function restPlacesHere(st: Jeu): ReturnType<typeof reposDeLaScene> | null {
   const sc = st.scene;
   if (!sc) return null;
   const pos = st.partyPos;
   const zone = pos ? [...(sc.restZones ?? [])].reverse().find((z) =>
     pos.x >= z.rect.x && pos.x < z.rect.x + z.rect.w && pos.y >= z.rect.y && pos.y < z.rect.y + z.rect.h
     && (z.rect.z ?? 0) === (pos.z ?? 0)) : undefined;
-  const places = zone?.places ?? reposDeScene(sc);
-  if (!places.auberge && !places.maison && !places.camp) return null; // repos interdit ici
-  return { places, quality: zone?.quality ?? sc.rest?.quality ?? 'normale' };
+  const repos = reposDeLaScene(sc, zone);
+  const { places } = repos;
+  return places.auberge || places.maison || places.camp ? repos : null;
 }
 
 /** Options d'`ouvrirLeRepos` : l'APPELANT dit où le groupe dort (`places` = l'offre, `lieu` = où). */
@@ -707,8 +706,8 @@ export interface OpenRestOpts {
   lieu: LieuDuRepos;
   places?: RestPlaces;
   quality?: QualiteDeRepos;
-  /** Les offres d'auberge de la nuit, celles de l'établissement résolues par `placeServices` ; absentes : celles d'une
-   *  auberge de scène (`offresDeLAubergeDeScene`). */
+  /** Les offres d'auberge de la nuit : celles de l'établissement résolues par `placeServices`, ou celles que la scène
+   *  déclare (`Scene.rest.offres`, `restPlacesHere`) ; absentes : celles d'une auberge de scène (`offresDeLAubergeDeScene`). */
   offres?: readonly OffreDuRepos[];
   days?: number;
   travelHalt?: boolean;
@@ -730,13 +729,36 @@ export function reposDuLieu(get: Get, hebergementId?: string): OpenRestOpts | nu
     return { ...etablissement.rest, lieu: { nom } };
   }
   const scene = restPlacesHere(s);
-  return scene && { places: scene.places, lieu: sceneLieu(get), quality: scene.quality };
+  return scene && { ...scene, lieu: sceneLieu(get) };
+}
+
+/** Le repos ne s'ouvre ni en combat ni sur une nuit qui attend encore son règlement : la garde de toute ouverture
+ *  (`ouvrirLeRepos`), et le premier motif du refus du verbe (`refusDuRepos`). PUR. */
+export const motifDuReposClos = (s: Pick<Jeu, 'battle' | 'pendingRest'>): MsgKey | null =>
+  (s.battle ? 'repos.refus.enCombat' : s.pendingRest ? 'repos.refus.nuitARegler' : null);
+
+/** Refus du verbe `ouvrirLeRepos` : le repos clos (`motifDuReposClos`), l'hébergement `hebergementId` fermé
+ *  (`refusDuServiceFerme`) ou inconnu au lieu de la carte, ou, hors lieu, aucun repos là où se tient le groupe
+ *  (`restPlacesHere`) ; `null` : il s'ouvre. Verdict UNIQUE du verbe et de son offre (`gesteDuRepos`). PUR. */
+function refusDuRepos(s: Jeu, hebergementId?: string): string | null {
+  const clos = motifDuReposClos(s);
+  if (clos) return t(clos);
+  const ferme = refusDuServiceFerme(s, hebergementId);
+  if (ferme) return ferme;
+  if (lieuDuGroupe(s)) return hebergementsDuLieu(s).some((svc) => svc.id === hebergementId) ? null : t('lieu.hebergementInconnu', { service: hebergementId ?? '' });
+  return restPlacesHere(s) ? null : t('repos.refus.aucunIci');
+}
+
+/** L'offre de dormir là où se tient le groupe, à l'hébergement `hebergementId` d'un lieu de la carte (`ouvrirLeRepos`) :
+ *  son refus, `refusDuRepos`. PUR. */
+export function gesteDuRepos(s: Jeu, hebergementId?: string): GesteFermable {
+  return { geste: { verbe: 'ouvrirLeRepos', args: hebergementId === undefined ? [] : [hebergementId] }, refus: refusDuRepos(s, hebergementId) };
 }
 
 /** Ouvre la modale de Repos avec une OFFRE de lieux (effet, halte de voyage, bouton de Repos). */
 export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
   const st = get();
-  if (st.battle || st.pendingRest) return;
+  if (motifDuReposClos(st)) return;
   const places = { ...(opts.places ?? { maison: true, camp: true }) }; // #2097
   const nuit = { places, offres: places.auberge ? structuredClone(opts.offres ?? offresDeLAubergeDeScene()) : [] };
   // Le couchage par défaut : la chambre de troupe si la nuit en offre une, sinon le premier couchage hors chambre.
@@ -857,8 +879,16 @@ export const TITRE_DE_LA_NUIT = { auberge: 'rf.nightInn', maison: 'rf.nightHome'
  *  la nuit suivante. `extraContagion` (repas de la qualité à risque) ne s'applique qu'à la nuit d'ARRIVÉE (repas
  *  du soir posé une fois en amont par `dormir`).
  */
-export function openRestNight(get: Get, set: Set, p: PendingRest, nightsLeft: number, extraContagion: ContagionSpec[] = []): void {
-  const { steps, log } = buildNightCascade(get, set, p, { extraContagion });
+export function openRestNight(get: Get, set: Set, p: PendingRest, nightsLeft: number, extraContagion: ContagionSpec[] = [], apresLesRounds?: true): void {
+  // Les Rounds de la nuit, joués avant elle : LDB 16 l.105.
+  if (!apresLesRounds) {
+    const minutes = aubeApresNuits(get().gameTime, 1) - get().gameTime;
+    if (jouerLEntretienDesRoundsEcoules(get, set, minutes) === MAIN_RENDUE) {
+      confierLaSuite(set, [{ verbe: 'reprendreLaNuit', p, nightsLeft, extraContagion }]);
+      return;
+    }
+  }
+  const { steps } = buildNightCascade(get, set, p, { extraContagion });
   const remaining = nightsLeft - 1;
   // La halte de voyage (travelHalt) reprend la route à la clôture — SEULEMENT sur la DERNIÈRE nuit du
   // séjour (`remaining === 0`) : une nuit intermédiaire d'un repos multi-jours ne doit PAS re-déclencher
@@ -867,8 +897,10 @@ export function openRestNight(get: Get, set: Set, p: PendingRest, nightsLeft: nu
   if (steps.length) {
     startCascade(get, set, {
       title: t(TITRE_DE_LA_NUIT[toitDeLaNuit(p, get().party)]), icon: 'temps/nuit', purpose: isLast && p.travelHalt ? 'travel' : 'night',
-      travelHalt: isLast ? p.travelHalt : undefined, steps, log, restNights: { p, nightsLeft: remaining },
+      travelHalt: isLast ? p.travelHalt : undefined, steps, restNights: { p, nightsLeft: remaining },
     });
+  } else if (checkPartyWiped(get, set)) {
+    return;
   } else if (remaining > 0) {
     // `buildNightCascade` a DÉJÀ journalisé le titre + tout ce qui suit l'entretien (#216) — rien à
     // influencer cette nuit-ci (PB pleins, pas de campement) → enchaîne directement la suivante.
@@ -898,10 +930,9 @@ export function validationsDuRepos(get: Get, set: Set) {
 export function creerActionsDuRepos(get: Get, set: Set) {
   return {
     ouvrirLeRepos: (hebergementId) => {
-      if (refuserLeServiceFerme(get, set, hebergementId)) return;
-      const repos = reposDuLieu(get, hebergementId);
-      if (repos) ouvrirLeRepos(get, set, repos);
-      else if (lieuDuGroupe(get())) refuserGeste(get, set, t('lieu.hebergementInconnu', { service: hebergementId ?? '' }));
+      const refus = refusDuRepos(get(), hebergementId);
+      if (refus) return void refuserGeste(get, set, refus);
+      ouvrirLeRepos(get, set, garanti(reposDuLieu(get, hebergementId), hebergementId, 'repos du lieu'));
     },
     offrirLeRepos: (opts) => ouvrirLeRepos(get, set, opts),
     // « Dormir » : sommeil de `days` journée(s) (défaut 1) — récup. (Exténué/Blessures) + cauchemars (LDB 16/18/21).
@@ -918,22 +949,27 @@ export const GENRES_D_ETAPE = [
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
+  clotures: {
+    reprendreLaNuit: (get, set, { p, nightsLeft, extraContagion }) => openRestNight(get, set, p, nightsLeft, extraContagion, true),
+  },
   appliers: {
     ...tableTotale(EXPOSURE_BAND_KINDS, () => appliquerLExposition),
     recuperation: bandeDeNuit((_get, _set, _band, row, hero) => {
       const before = hero.wounds.current;
-      const { wokeUp } = applyRecoveryDay(hero, { sl: row.result!.sl, success: row.result!.success });
-      const j: string[] = [];
+      const sortie: Applique = { lignes: [], faits: [] };
+      const { wokeUp } = applyRecoveryDay(hero, { sl: row.result!.sl, success: row.result!.success }, sortie);
+      const j: EntreeDuJournal[] = [];
       const healed = hero.wounds.current - before;
-      if (healed > 0) j.push(t('rf.recovered', { name: nomDe(hero), n: healed }));
-      else j.push(t('rf.noRecovery', { name: nomDe(hero) }));
-      if (wokeUp) j.push(t('heal.awake', { name: nomDe(hero) }));
-      return { consequences: freeCons(j) };
+      if (healed > 0) j.push(ligneDeTexte(t('rf.recovered', { name: nomDe(hero), n: healed })));
+      else j.push(ligneDeTexte(t('rf.noRecovery', { name: nomDe(hero) })));
+      if (wokeUp) j.push(ligneDeTexte(t('heal.awake', { name: nomDe(hero) })));
+      j.push(...sortie.lignes);
+      return { applique: { lignes: j, faits: [] } };
     }),
     cauchemar: bandeDeNuit((_get, _set, _band, row, hero) => {
-      if (row.result!.success) return { consequences: freeCons([t('rf.dreamless', { name: nomDe(hero) })]) };
+      if (row.result!.success) return { applique: { lignes: [ligneDeTexte(t('rf.dreamless', { name: nomDe(hero) }))], faits: [] } };
       addCondition(hero, 'extenue'); // LDB 21 l.95 : Calme +40 raté → Exténué
-      return { consequences: freeCons([t('rf.nightmareFail', { name: nomDe(hero) })]) };
+      return { applique: { lignes: [ligneDeTexte(t('rf.nightmareFail', { name: nomDe(hero) }))], faits: [] } };
     }),
     'abri-de-fortune': bandeDeNuit((get, _set, _band, row, hero) => {
       const sheltered = row.result!.success; // Survie en extérieur réussie → abri qui tient (ch.09 l.559)
@@ -941,7 +977,7 @@ export const TABLES = {
       const camperIds = String(row.meta?.campers ?? '').split(',').filter(Boolean);
       const count = exposureTestCount(severity, sheltered);
       return {
-        consequences: freeCons([sheltered ? t('rf.shelterOk', { name: nomDe(hero) }) : t('rf.shelterKo')]),
+        applique: { lignes: [ligneDeTexte(sheltered ? t('rf.shelterOk', { name: nomDe(hero) }) : t('rf.shelterKo'))], faits: [] },
         insert: count > 0 ? buildExposureBand(get().party, camperIds, count) : [],
       };
     }),
@@ -952,22 +988,24 @@ export const TABLES = {
       if (step.chosen === 'jeter') {
         const name = dropHeaviestPossession(hero);
         // LDB 18 l.332
-        return { consequences: freeCons([t('rf.dropped', { name: nomDe(hero), what: name ?? t('rf.fragHeaviest') })]), insert };
+        return { applique: { lignes: [ligneDeTexte(t('rf.dropped', { name: nomDe(hero), what: name ?? t('rf.fragHeaviest') }))], faits: [] }, insert };
       }
-      return { consequences: freeCons(applyExposureFailure(hero, Number(step.meta?.failNumber ?? 1), battleRng(), 'chaleur').log), insert };
+      return { applique: { lignes: applyExposureFailure(hero, Number(step.meta?.failNumber ?? 1), battleRng(), 'chaleur').log, faits: [] }, insert };
     },
     'marche-forcee': bandeDeNuit((_get, _set, _band, row, hero) => {
-      return { consequences: freeCons([applyForcedMarch(hero, row.result!.success).line]) }; // LDB 51 l.195 : échec → +Exténué
+      return { applique: { lignes: [ligneDeTexte(applyForcedMarch(hero, row.result!.success).line)], faits: [] } }; // LDB 51 l.195 : échec → +Exténué
     }),
     faim: bandeDeNuit((_get, _set, _band, row, hero) => {
       const r = applyFaimTest(hero, row.result!.success, bonus(effectiveChar(hero, 'endurance')), battleRng());
-      if (r.damage > 0) loseWounds(hero, r.damage); // 1d10 ignore les PA (LDB 18 l.342)
-      return { consequences: freeCons(r.log) };
+      const consequences: Applique = { lignes: [], faits: [] };
+      loseWounds(hero, r.damage, consequences); // LDB 18 l.342
+      return { applique: { lignes: [...r.log, ...consequences.lignes], faits: [] } };
     }),
     soif: bandeDeNuit((_get, _set, _band, row, hero) => {
       const r = applySoifTest(hero, row.result!.success, bonus(effectiveChar(hero, 'endurance')), battleRng());
-      if (r.damage > 0) loseWounds(hero, r.damage); // 1d10 ignore les PA (LDB 18 l.340)
-      return { consequences: freeCons(r.log) };
+      const consequences: Applique = { lignes: [], faits: [] };
+      loseWounds(hero, r.damage, consequences); // LDB 18 l.340
+      return { applique: { lignes: [...r.log, ...consequences.lignes], faits: [] } };
     }),
     dessoulage: bandeDeNuit((_get, _set, band, row, hero) => {
       // Dessoûlage (LDB 09 l.485) : le 1ᵉʳ Test INFLUENÇABLE fixe la dissipation (10−DR h). Le 2ᵉ Test — « Une
@@ -983,36 +1021,36 @@ export const TABLES = {
         ligne: { test: alcool },
         ...(band.meta?.day !== undefined ? { meta: { day: band.meta.day } } : {}),
       });
-      return { consequences: freeCons(d.log), insert: hangover ? [hangover] : [] };
+      return { applique: { lignes: d.log.map((x) => ligneDeTexte(x)), faits: [] }, insert: hangover ? [hangover] : [] };
     }),
     'dessoulage-gueule-de-bois': bandeDeNuit((get, _set, _band, row, hero) => {
       // 2ᵉ Test du dessoûlage (l.485), désormais influençable : le DR fixe la durée de la gueule de bois.
-      return { consequences: freeCons(soberUpHangover(hero, get().gameTime, row.result!.sl).log) };
+      return { applique: { lignes: soberUpHangover(hero, get().gameTime, row.result!.sl).log.map((x) => ligneDeTexte(x)), faits: [] } };
     }),
     'convalescence-fracture': bandeDeNuit((_get, _set, _band, row, hero) => {
-      return { consequences: freeCons(applyFractureEnd(hero, row.result!.success, String(row.meta?.severity ?? 'mineur'), String(row.meta?.location ?? ''), String(row.meta?.traumaLabel ?? t('rf.fractureFallback')))) };
+      return { applique: { lignes: applyFractureEnd(hero, row.result!.success, String(row.meta?.severity ?? 'mineur'), String(row.meta?.location ?? ''), String(row.meta?.traumaLabel ?? t('rf.fractureFallback'))).map((x) => ligneDeTexte(x)), faits: [] } };
     }),
     'maladie-test-quotidien': bandeDeNuit((get, _set, _band, row, hero) => {
       // Échec d'un Test de cycle quotidien → applique ses ops d'échec (`meta.opsEchec`), via applyOps. Couvre
       // les DEUX porteurs de ce canal : le Test d'un SYMPTÔME (`onTick` — Blessé → contractDisease
       // 'blessure-purulente', Toxine, Vers) ET le Test porté par la MALADIE (`DiseaseDef.dailyTest` —
       // pneumonie, EDOC 08 l.104-108). Donnée-driven : aucun id n'est nommé ici.
-      if (row.result!.success) return { consequences: [] };
+      if (row.result!.success) return {};
       const opsEchec = row.meta?.opsEchec ?? [];
       // `sl` (DR négatif de l'échec) → alimente `rollTable{addNegativeSL}` (Vers de carie : « ajoutez le
       // nombre de DR négatifs », MSRC 16 l.90) et les échelles `perSL` de ces ops.
       // La MALADIE est l'entité SOURCE de ce qu'elle inflige : tout effet actif posé par ces ops (Trait
       // octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.
       const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName ?? '') };
-      return { consequences: freeCons(applyOps(hero, opsEchec, { idNeuf: get().forgerUnId, rng: battleRng(), sl: row.result!.sl, source }).lignes) };
+      return { applique: { lignes: applyOps(hero, opsEchec, { idNeuf: get().forgerUnId, rng: battleRng(), sl: row.result!.sl, source }).lignes, faits: [] } };
     }),
     'maladie-gangrene': bandeDeNuit((_get, _set, _band, row, hero) => {
-      return { consequences: freeCons(applyDiseaseGangrene(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, Number(row.meta?.be ?? 0))) };
+      return { applique: { lignes: applyDiseaseGangrene(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, Number(row.meta?.be ?? 0)), faits: [] } };
     }),
     'maladie-persistance': bandeDeNuit((_get, _set, _band, row, hero) => {
       // Fin de Durée : résolution ET réconciliation des États portés par un passif (LDB 20 l.188) en UN geste —
       // `applyDiseaseEnd` (engine/rest) est le foyer unique, ici comme dans toute autre voie.
-      return { consequences: freeCons(applyDiseaseEnd(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, row.result!.sl, battleRng())) };
+      return { applique: { lignes: applyDiseaseEnd(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, row.result!.sl, battleRng()), faits: [] } };
     }),
     contagion: appliquerContagion,
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

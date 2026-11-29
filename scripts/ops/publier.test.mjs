@@ -410,7 +410,7 @@ describe('estMiroir', () => {
   })
 
   test('estMiroir : une cible documentaire ou de code reste hors des miroirs', () => {
-    for (const pure of ['docs/systemes.md', 'docs/raw/coverage.md', 'docs/raw/4e/catalogue-sorts.md', 'docs/.sources-lues.json', 'src/data/icones.generated.ts'])
+    for (const pure of ['docs/systemes.md', 'docs/raw/coverage.md', 'docs/raw/4e/catalogue-sorts.md', 'docs/.sources-lues.json', 'src/data/schemas/icones.generated.ts'])
       assert.equal(estMiroir(pure), false, pure)
   })
 
@@ -772,7 +772,8 @@ test('la SOURCE du train : REST et deux documents GraphQL fixes, aucun geste de 
     for (const nom of ['-X', '--method']) {
       const i = argv.indexOf(nom)
       if (i === -1) continue
-      const permise = argv[i + 1] === 'POST'
+      const ccr = argv.length === 4 && argv[1] === '-X' && argv[2] === 'PUT' && argv[3] === 'repos/${depot}/pulls/${numero}/ccr/auto_merge'
+      const permise = argv[i + 1] === 'POST' || ccr
       assert.ok(permise, `méthode interdite au train : ${dit}`)
     }
     assert.equal(argv.some((a) => /state=closed/.test(a)), false, `geste de fermeture : ${dit}`)
@@ -822,7 +823,7 @@ test('#2626 contexte du train : refus auto puis repli conserve la tête', () => 
   })
   syncBuiltinESMExports()
   try {
-    const ctx = contexteDe({ racine: RACINE, branche: 'chantier/2437', options: {}, journaliser: () => {}, fdLog: 'ignore', maintenant: () => JEUNE_2495 })
+    const ctx = contexteDe({ racine: RACINE, branche: 'chantier/2437', options: {}, journaliser: () => {}, fdLog: 'ignore', maintenant: () => JEUNE_2495, env: {} })
     const vu = ctx.demanderFusion({ numero: 7, sha })
     assert.deepEqual(vu, { ok: true, statut: 'enqueued', deja: true, compte: 'cgauche', entree })
     const mutation = appels.find((a) => a.args.includes('graphql') && JSON.parse(a.options.input).query.startsWith('mutation'))
@@ -1429,32 +1430,27 @@ test('titreDePr : aucun mot fermant — la fermeture appartient à `fermetures.y
 
 const etapePr = ETAPES.find((e) => e.nom === 'pr')
 
-test('#2626 pr absente créée puis armée avant toute lecture CI', () => {
+test('#5103 pr absente : créée, jamais armée — ni demande de fusion, ni lecture de file ou de CI', () => {
   const gestes = []
   let lectures = 0
   const ctx = {
     branche: 'chantier/2178',
     lirePr: () => ({ ok: true, prs: lectures++ === 0 ? [] : [prDeRest(REST())] }),
     ouvrirPr: (p) => { gestes.push(['ouvrir', p.titre]); return { ok: true } },
-    demanderFusion: (p) => { gestes.push(['armer', p]); return { ok: true, statut: 'armed' } },
-    coursesCi: () => assert.fail('pr arme avant toute attente de CI'),
+    demanderFusion: () => assert.fail('pr arme avant le vert de la course de branche'),
+    etatFileDePr: () => assert.fail('pr lit la file'),
+    coursesCi: () => assert.fail('pr lit la CI'),
   }
   const vu = etapePr.jouer(ctx, journalPush())
-  assert.deepEqual(gestes, [['ouvrir', 'publication chantier/2178'], ['armer', { numero: 7, sha: journalPush().tete }]])
-  assert.deepEqual(vu.detail, { pr: 7, armement: 'armed' })
+  assert.deepEqual(gestes, [['ouvrir', 'publication chantier/2178']])
+  assert.deepEqual(vu.detail, { pr: 7 })
 })
-test('#2626 pr existante non armée : reprise ; armée/en file/fusionnée même SHA : étape acquise', () => {
-  const avec = (plus = {}, statut) => ({
-    lirePr: () => ({ ok: true, prs: [prDeRest(REST(plus))] }),
-    etatFileDePr: () => ({ ok: true, statut }),
-  })
-  assert.equal(etapePr.dejaFaite(avec(), journalPush()), false)
-  for (const statut of ['armed', 'enqueued']) assert.equal(etapePr.dejaFaite(avec({}, statut), journalPush()), true)
+test('#5103 pr acquise dès que la PR de la tête est ouverte ou fusionnée, armée ou non', () => {
+  const avec = (plus = {}) => ({ lirePr: () => ({ ok: true, prs: [prDeRest(REST(plus))] }), etatFileDePr: () => assert.fail('pr lit la file') })
+  assert.equal(etapePr.dejaFaite(avec(), journalPush()), true)
   assert.equal(etapePr.dejaFaite(avec({ state: 'closed', merged_at: 'x', merge_commit_sha: 'f'.repeat(40) }), journalPush()), true)
-  assert.equal(etapePr.dejaFaite(avec({ head: { sha: 'autre' } }, 'armed'), journalPush()), false)
+  assert.equal(etapePr.dejaFaite(avec({ head: { sha: 'autre' } }), journalPush()), false)
   assert.equal(etapePr.dejaFaite({ lirePr: () => ({ ok: false, raison: 'x' }) }, journalPush()), false)
-  const refusee = { lirePr: () => ({ ok: true, prs: [prDeRest(REST())] }), demanderFusion: () => ({ ok: false, raison: 'refus serveur' }) }
-  assert.match(etapePr.jouer(refusee, journalPush()).raison, /armement.*REFUSÉ.*refus serveur/)
 })
 
 // ── étape `file` ─────────────────────────────────────────────────────────────────────────────
@@ -1510,14 +1506,14 @@ const ctxFile = ({ pr, prs = [pr], branche = [courseDeBrancheVerte], branches = 
   return { ctx, gestes, lignes, sommeils }
 }
 
-for (const differe of [false, true]) test(`#2626 pr conflit ${differe ? 'après refus calcul différé' : 'visible avant armement'} : fusion canonique puis relance`, () => {
+for (const differe of [false, true]) test(`#2626 file conflit ${differe ? 'jugé après un calcul différé, sans demande' : 'visible avant armement'} : fusion canonique puis relance`, () => {
   const sale = REST({ mergeable_state: 'dirty' })
   const { ctx, gestes } = ctxFile({ prs: differe ? [REST({ mergeable_state: 'unknown' }), sale] : [sale], demande: { ok: false, raison: 'conflit calculé' } })
   const journal = journalPush()
-  const vu = etapePr.jouer(ctx, journal)
+  const vu = etapeFile.jouer(ctx, journal)
   assert.equal(vu.ok, true, vu.raison)
   assert.deepEqual(vu.relancer, ['push-branche', 'pr', 'file'])
-  assert.deepEqual(gestes.map((g) => g[0]), differe ? ['demander', 'tronc', 'fusionner'] : ['tronc', 'fusionner'])
+  assert.deepEqual(gestes.map((g) => g[0]), ['tronc', 'fusionner'])
   assert.equal(journal.ejections, 1)
   assert.equal(journal.tete, ctx.tete)
 })
@@ -1607,7 +1603,7 @@ test('#2499 train composé : entrée jeune puis absence de groupe nommée sans n
   })
   syncBuiltinESMExports()
   try {
-    const reel = contexteDe({ racine: RACINE, branche: 'chantier/2499', options: {}, journaliser: () => {}, fdLog: 'ignore', maintenant: () => horloge })
+    const reel = contexteDe({ racine: RACINE, branche: 'chantier/2499', options: {}, journaliser: () => {}, fdLog: 'ignore', maintenant: () => horloge, env: {} })
     const { ctx } = ctxFile({ pr: REST({ head: { sha } }), branche: [{ ...courseDeBrancheVerte, headSha: sha }], fileTimeoutMin: 30 })
     ctx.demanderFusion = (p) => { demandes++; return reel.demanderFusion(p) }
     ctx.etatFileDePr = reel.etatFileDePr
@@ -1620,6 +1616,121 @@ test('#2499 train composé : entrée jeune puis absence de groupe nommée sans n
     assert.ok(lectures >= 4)
   } finally { api.mock.restore(); syncBuiltinESMExports() }
 })
+
+for (const cas of [
+  'fusion', 'déjà armée', 'reprise en vol', 'courses illisibles', 'parents illisibles', 'refus du PUT',
+  'tête changée avant le PUT', 'tête changée après le PUT', 'course rouge immédiate', 'course annulée',
+]) {
+  test(`#5234 file distante : ${cas} via REST avec le proxy qui refuse GraphQL`, () => {
+    const sha = PR_2495.headRefOid
+    const commitDeFusion = 'f'.repeat(40)
+    const pr = REST({ head: { sha }, merged: false, auto_merge: null })
+    const fusionnee = { ...pr, state: 'closed', merged: true, merge_commit_sha: commitDeFusion }
+    const dejaArmee = { ...pr, auto_merge: { enabled_at: '2026-11-28T16:00:00Z', enabled_by: { login: 'cgauche' } } }
+    const divergente = { ...pr, head: { sha: 'b'.repeat(40) } }
+    const lu = (stdout) => ({ status: 0, stdout: JSON.stringify(stdout), stderr: '' })
+    const refus = (stderr) => ({ status: 1, stdout: '', stderr })
+    const lectures = {
+      fusion: [pr, pr, pr, pr, fusionnee],
+      'déjà armée': [dejaArmee, pr, fusionnee],
+      'reprise en vol': [pr, pr, fusionnee],
+      'courses illisibles': [pr, pr, fusionnee],
+      'parents illisibles': [pr, pr],
+      'refus du PUT': [pr, pr],
+      'tête changée avant le PUT': [pr, divergente],
+      'tête changée après le PUT': [pr, pr, divergente],
+      'course rouge immédiate': [pr, pr, pr],
+      'course annulée': [pr, pr, pr, pr, pr, pr, fusionnee],
+    }[cas]
+    const gestes = []
+    const route = `repos/${DEPOT}/pulls/7`
+    const api = mock.method(childProcess, 'spawnSync', (executable, args) => {
+      assert.equal(executable, 'gh')
+      if (args.includes('graphql') || args[0] === 'pr') return refus('gh: GitHub GraphQL is not available from Claude Code sessions')
+      if (args.includes('PUT')) {
+        assert.deepEqual(args, ['api', '-X', 'PUT', `${route}/ccr/auto_merge`])
+        gestes.push('PUT')
+        return ['refus du PUT', 'reprise en vol', 'courses illisibles', 'parents illisibles'].includes(cas)
+          ? refus('gh: auto-merge indisponible') : lu({ enabled: true, merge_method: 'merge' })
+      }
+      assert.deepEqual(args, ['api', route])
+      assert.ok(lectures.length, 'lecture REST supplémentaire')
+      gestes.push('GET')
+      return lu(lectures.shift())
+    })
+    syncBuiltinESMExports()
+    try {
+      const reel = contexteDe({
+        racine: RACINE, branche: 'chantier/5234', options: {}, journaliser: () => {}, fdLog: 'ignore',
+        env: { CLAUDE_CODE_REMOTE: 'true' },
+      })
+      const course = {
+        headBranch: 'gh-readonly-queue/main/pr-7-abc', headSha: 'c'.repeat(40), status: 'completed',
+        conclusion: cas === 'course annulée' ? 'cancelled' : 'failure', databaseId: 99, workflowName: 'CI',
+      }
+      const ancienne = { ...course, databaseId: 98 }
+      const enVol = { ...course, status: 'in_progress', conclusion: null }
+      const files = {
+        fusion: [[ancienne]],
+        'reprise en vol': [[enVol, ancienne]],
+        'parents illisibles': [[enVol]],
+        'course annulée': [[], [], [course]],
+      }[cas] ?? [[]]
+      const { ctx, lignes } = ctxFile({
+        pr, branche: [{ ...courseDeBrancheVerte, headSha: sha }],
+        files, parents: ['m'.repeat(40), sha], jobs: cas === 'course rouge immédiate' ? ['suite'] : [],
+        fileTimeoutMin: ['course rouge immédiate', 'parents illisibles'].includes(cas) ? 0.002 : 30,
+      })
+      if (cas === 'course rouge immédiate')
+        ctx.coursesDeFile = () => ({ disponible: true, valeur: gestes.includes('PUT') ? [course, ancienne] : [ancienne] })
+      if (cas === 'courses illisibles')
+        ctx.coursesDeFile = () => ({ disponible: false, raison: 'lecture des courses refusée' })
+      if (cas === 'parents illisibles')
+        ctx.parentsDe = () => ({ ok: false, raison: 'lecture des parents refusée' })
+      ctx.demanderFusion = reel.demanderFusion
+      ctx.etatFileDePr = reel.etatFileDePr
+      const journal = { ...journalPush(), tete: sha }
+      const vu = etapeFile.jouer(ctx, journal)
+      assert.equal(journal.ejections ?? 0, cas === 'course annulée' ? 1 : 0)
+      if (cas === 'parents illisibles') {
+        assert.deepEqual(gestes, ['GET'])
+        assert.equal(vu.indetermine, true)
+        assert.ok(lignes.some((ligne) => ligne.includes('parents du groupe illisibles avant la demande : lecture des parents refusée')), lignes.join(''))
+        return
+      }
+      if (['fusion', 'déjà armée', 'reprise en vol', 'courses illisibles', 'course annulée'].includes(cas)) {
+        assert.equal(vu.ok, true, vu.raison)
+        assert.equal(vu.detail.fusion, commitDeFusion)
+        const observation = {
+          'reprise en vol': 'course de file en-vol',
+          'courses illisibles': 'courses de file illisibles avant la demande : lecture des courses refusée',
+        }[cas] ?? 'course de file absente'
+        assert.ok(lignes.some((ligne) => ligne.includes(observation)), lignes.join(''))
+      } else {
+        assert.equal(vu.ok, false)
+        const motif = {
+          'refus du PUT': /auto-merge indisponible/,
+          'tête changée avant le PUT': /tête de PR changée/,
+          'tête changée après le PUT': /tête de PR changée/,
+          'course rouge immédiate': /éjectée par la course .*\/runs\/99.*jobs rouges : suite/,
+        }[cas]
+        assert.match(vu.raison, motif)
+      }
+      const attendus = {
+        fusion: ['GET', 'GET', 'PUT', 'GET', 'GET', 'GET'],
+        'déjà armée': ['GET', 'GET', 'GET'],
+        'reprise en vol': ['GET', 'GET', 'GET'],
+        'courses illisibles': ['GET', 'GET', 'GET'],
+        'refus du PUT': ['GET', 'GET', 'PUT'],
+        'tête changée avant le PUT': ['GET', 'GET'],
+        'tête changée après le PUT': ['GET', 'GET', 'PUT', 'GET'],
+        'course rouge immédiate': ['GET', 'GET', 'PUT', 'GET'],
+        'course annulée': ['GET', 'GET', 'PUT', 'GET', 'GET', 'GET', 'GET', 'PUT', 'GET'],
+      }[cas]
+      assert.deepEqual(gestes, attendus)
+    } finally { api.mock.restore(); syncBuiltinESMExports() }
+  })
+}
 
 test('file : une PR FUSIONNÉE rend vert, avec le commit de fusion et le temps d’ATTENTE', () => {
   const { ctx } = ctxFile({ pr: REST({ state: 'closed', merged_at: 'x', merge_commit_sha: 'f'.repeat(40) }) })
@@ -1637,7 +1748,30 @@ test('file : une course de BRANCHE rouge — aucune demande de fusion, et le tra
   assert.deepEqual(gestes, [['jobs', 41]], 'aucune demande de fusion')
 })
 
-const courseDeBrancheAnnulee = (attempt) => ({ headSha: 'ttttttttt', status: 'completed', conclusion: 'failure', databaseId: 41, attempt, workflowName: 'CI' })
+for (const issue of ['verte', 'rouge']) test(`#5103 file : course de BRANCHE en vol puis ${issue} — ${issue === 'verte' ? 'une seule demande, après le vert, sur la tête' : 'aucune demande'}`, () => {
+  const enVol = { headSha: 'ttttttttt', status: 'in_progress', conclusion: null, databaseId: 41, workflowName: 'CI' }
+  const fin = { ...enVol, status: 'completed', conclusion: issue === 'verte' ? 'success' : 'failure' }
+  const { ctx, gestes } = ctxFile({ pr: REST(), branches: [[enVol], [enVol], [fin]], demande: { ok: true, statut: 'merged', fusion: 'f'.repeat(40) } })
+  const lire = ctx.coursesCi
+  ctx.coursesCi = (sha) => { const vu = lire(sha); gestes.push(['branche', vu.valeur[0].status]); return vu }
+  const vu = etapeFile.jouer(ctx, journalPush())
+  assert.equal(vu.ok, issue === 'verte', vu.raison)
+  const lus = gestes.filter((g) => g[0] !== 'jobs').map((g) => (g[0] === 'demander' ? ['demander', g[1].sha] : g))
+  assert.deepEqual(lus, [['branche', 'in_progress'], ['branche', 'in_progress'], ['branche', 'completed'], ...(issue === 'verte' ? [['demander', journalPush().tete]] : [])])
+  if (issue === 'rouge') assert.match(vu.raison, /course CI rouge de la branche sur ttttttttt.*n’entre pas dans la file/)
+})
+
+test('#5037 file : fusionnabilité pas encore jugée par GitHub — aucune demande avant le jugement', () => {
+  const { ctx, gestes, lignes } = ctxFile({ prs: [REST({ mergeable_state: 'unknown' }), REST({ mergeable_state: undefined }), REST()], demande: { ok: true, statut: 'merged', fusion: 'f'.repeat(40) } })
+  const lire = ctx.lirePr
+  ctx.lirePr = () => { const vu = lire(); gestes.push(['pr', vu.prs[0].conflit]); return vu }
+  const vu = etapeFile.jouer(ctx, journalPush())
+  assert.equal(vu.ok, true, vu.raison)
+  assert.deepEqual(gestes.filter((g) => g[0] !== 'jobs').map((g) => g[0] === 'demander' ? ['demander'] : g), [['pr', null], ['pr', null], ['pr', false], ['demander']])
+  assert.equal(lignes.filter((l) => l.includes('fusionnabilité pas encore jugée')).length, 2)
+})
+
+const courseDeBrancheAnnulee = (attempt) =>({ headSha: 'ttttttttt', status: 'completed', conclusion: 'failure', databaseId: 41, attempt, workflowName: 'CI' })
 const MOTIF_RUNNER = 'The job was not acquired by Runner of type hosted even after multiple attempts'
 
 test('#2392 file : une course de BRANCHE ANNULÉE (aucun job rouge) sous le plafond VEILLE, la dit, puis sa relance VERTE se demande', () => {
@@ -1691,7 +1825,7 @@ test('file : tête non armée → armement sur la tête jugée ; fusion confirm�
   assert.deepEqual(gestes, [['demander', { numero: 7, sha: 'ttttttttt' }]])
 })
 
-test('#2626 file : auto-merge armé avant CI est seulement observé jusqu’à fusion', () => {
+test('#2626 file : une PR déjà armée est seulement observée jusqu’à fusion', () => {
   const { ctx, gestes, lignes, sommeils } = ctxFile({ pr: REST() })
   let lectures = 0
   ctx.etatFileDePr = () => ++lectures === 1 ? { ok: true, statut: 'armed' } : { ok: true, statut: 'merged', fusion: 'f'.repeat(40) }
@@ -1972,7 +2106,7 @@ test('file : une fusion en CONFLIT résiduel, un STOCK sous pilote compris, est 
 // #2203
 test('file : une fusion dont TOUS les conflits sont des cibles PURES se CONCLUT en les retirant de l’index, puis reprend au push', () => {
   const refus = { disponible: true, valeur: { status: 1, stdout: 'CONFLICT (content)', stderr: '' } }
-  const conflits = ['docs/systemes.md', 'src/data/icones.generated.ts']
+  const conflits = ['docs/systemes.md', 'src/data/schemas/icones.generated.ts']
   const { ctx, gestes } = ctxFile({ pr: REST({ mergeable_state: 'dirty' }), fusion: refus, conflits })
   const journal = journalPush()
   const vu = etapeFile.jouer(ctx, journal)

@@ -6,7 +6,7 @@
  * celui d'un sort, celui de son Domaine ; une Prière a le sien ; celui d'une manœuvre de zone, le sien, celui d'un Souffle
  * celui de son Type. L'hôte ne décide rien : il dessine la phase et joue le son qu'il reçoit. Aucune conséquence de règle.
  */
-import { allMusicDefs } from '../data/sons/musique';
+import { allMusicDefs } from '../data/schemas/sons/musique';
 import { sceneWeatherSchema } from '../data/schemas/defs-scenes/scene';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import {
@@ -32,14 +32,14 @@ import {
   type RenduDef,
   type VisuelDEffet,
 } from '../data';
-import { sonDEffet, sonsDEffet, type SonDEffet } from '../data/sons/registre';
+import { sonDEffet, sonsDEffet, type SonDEffet } from '../data/schemas/sons/registre';
 import { castInfoIsPrayer } from '../engine/magic';
 import type { Weapon } from '../engine/types';
 import { t as tr } from '../i18n';
 import type { ChargeDAttaque, ChargeDeZone, ChargesDuBus } from './bus';
 import { sourceDuTon, type SourceDeLumiere } from './lumiereDeLaScene';
 import type { Jeu } from './etat';
-import { porteurParId } from './monde/combatants';
+import { inBattleId, porteurParId } from './monde/combatants';
 import { musiqueDeLaSelection, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
 import { marquesDesEtats, type MarqueDEtat } from './marquesDesEtats';
 import { hauteurDe, sceneMetresPerTile } from './monde/scene';
@@ -47,7 +47,6 @@ import { meteoSurLesBandes, type MeteoDuRegard } from './monde/meteo';
 import { FLAME_LIFT_M } from './monde/vision';
 import { discTiles, type BattleZone } from './monde/zones';
 import { campOf } from '../engine/relations';
-import { inBattleId } from './monde/combatants';
 import { caseDeZoneEnVue, caseEnVue, corpsEnVue, porteurEnVue } from './visionDuGroupe';
 import type { Evenement } from './partie';
 
@@ -177,7 +176,7 @@ export interface Flottant {
   critique: boolean;
 }
 
-/** Le son de chaque retour de la partie, par son id au registre (`src/data/sons/defs/`) : un pas, le heurt d'un pas
+/** Le son de chaque retour de la partie, par son id au registre (`src/data/schemas/sons/defs/`) : un pas, le heurt d'un pas
  *  refusé, la victoire, les dés que le joueur lance. */
 export const SONS_DE_LA_PARTIE = { pas: 'pas', heurt: 'heurt', victoire: 'gong-victoire', des: 'des' } as const;
 
@@ -380,11 +379,14 @@ function effetDeLAttaque(a: Exclude<ChargeDAttaque, { kind: 'creature' }>, dista
   return coup(rendu, rendu.couleur, issue, a.from, a.to, distanceM, pare ? renduDeLArme(a.parryWeapon!) : null, flottants);
 }
 
+/** La case du porteur `id` sur le plateau : sa copie de la file de combat, après le report compris (#4860). */
+const caseDuPorteur = (etat: Jeu, id: string) => (inBattleId(etat.battle, id) ?? porteurParId(etat, id))?.pos;
+
 /** Les mètres qui séparent les combattants `de` et `vers` de `etat` sur le plateau de sa scène, `null` quand l'un n'y est
  *  pas posé. */
 function distanceDesCombattants(etat: Jeu, de: string, vers: string): number | null {
-  const a = porteurParId(etat, de)?.pos;
-  const b = porteurParId(etat, vers)?.pos;
+  const a = caseDuPorteur(etat, de);
+  const b = caseDuPorteur(etat, vers);
   return a && b ? Math.hypot(b.x - a.x, b.y - a.y) * sceneMetresPerTile(etat.scene) : null;
 }
 
@@ -420,7 +422,7 @@ function effetsEmis(etat: Jeu, evenements: readonly Evenement[]): EffetEmis[] {
       return distanceM === null ? [] : [effetDeLAttaque(e.payload, distanceM)];
     }
     if (e.evt === 'anim_aoe') {
-      const auteur = porteurParId(etat, e.payload.de)?.pos;
+      const auteur = caseDuPorteur(etat, e.payload.de);
       if (!auteur) return [];
       const { rendu, couleur } = renduDeLaZone(e.payload);
       const distanceM = Math.hypot(e.payload.centre.x - auteur.x, e.payload.centre.y - auteur.y) * sceneMetresPerTile(etat.scene);

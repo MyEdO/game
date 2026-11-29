@@ -182,7 +182,7 @@ describe('après-coup — le cas suspendu rejoint le témoin (#1508 T3b-4)', () 
     monte('maladresseEnnemiMJ', null);
     const trace = jouer();
     expect(trace.filter((t) => t.startsWith('jetDeMaladresse:')), trace.join(' | ')).toEqual(['jetDeMaladresse:e(Dague)']);
-    const log = g().battle!.log.map((l) => l.text);
+    const log = g().battle!.log.map((l) => l.entree.texte);
     expect(log.filter((l) => l.startsWith('e — Maladresse !')), log.join(' | ')).toHaveLength(1);
   });
 
@@ -199,9 +199,9 @@ describe('après-coup — le cas suspendu rejoint le témoin (#1508 T3b-4)', () 
     const h2 = g().battle!.combatants.find((c) => c.id === 'h2')!;
     h2.traits = [{ id: 'demoniaque', value: 9 }] as never;
     const trace = jouer();
-    // Puis la gratuite de créature du tour, une fois la chaîne close : le Piétinement (LDB 85 l.387), dont la
-    // réussite relance le balayage sur h2 (LDB 85 l.360).
-    expect(trace.filter((t) => t.startsWith('defense(')), trace.join(' | ')).toEqual(['defense(Griffe→h)', 'defense(Griffe→h2)', 'defense(Piétinement→h)', 'defense(Griffe→h2)']);
+    // Puis la gratuite de créature du tour, une fois la chaîne close : le Piétinement (LDB 85 l.387), qui n'en
+    // rouvre pas (arbitrage #5031).
+    expect(trace.filter((t) => t.startsWith('defense(')), trace.join(' | ')).toEqual(['defense(Griffe→h)', 'defense(Griffe→h2)', 'defense(Piétinement→h)']);
     expect(g().battle!.combatants.find((c) => c.id === 'h2')!.wounds.current, 'le maillon suspendu a porté sur h2').toBeLessThan(200);
     expect(g().pendingCascade).toBeNull();
   });
@@ -239,7 +239,7 @@ describe('Maladresse de l’ATTAQUANT : une écriture, au temps `oupsAttaquant` 
     g().jetLancer('maladresse');
     g().jetValider('maladresse');
     expect(g().battle!.acted, 'la suite (Action de la manœuvre gratuite rendue) joue après la Maladresse').toBe(false);
-    const log = g().battle!.log.map((l) => l.text);
+    const log = g().battle!.log.map((l) => l.entree.texte);
     expect(log.filter((l) => l.startsWith('h — Maladresse !')), log.join(' | ')).toHaveLength(1);
   });
 });
@@ -418,6 +418,6 @@ describe('deux Maladresses du même porteur dans une séquence', () => {
       avanceEtapeCascade(g);
       expect(g().pendingCascade?.participants.find((s) => s.id === attendu)?.committed ?? true, `${attendu} résolue`).toBe(true);
     }
-    expect(g().battle!.log.filter((l) => l.text.startsWith('e — Maladresse !'))).toHaveLength(2);
+    expect(g().battle!.log.filter((l) => l.entree.texte.startsWith('e — Maladresse !'))).toHaveLength(2);
   });
 });

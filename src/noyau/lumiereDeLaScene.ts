@@ -7,15 +7,14 @@
  * règle ne les chiffre. Repère des builders : X = est, Y = haut, Z = sud, en cases.
  */
 import { ambiance, DEFAULT_LIGHT_TONE_ID, findLightToneById, type LightToneDef, type VisuelDeLumiere } from '../data';
-import type { EntreeVivante } from '../data/datasets';
-import { sonDEffet, type SonDEffet } from '../data/sons/registre';
+import type { EntreeVivante } from '../data/schemas/datasets';
+import { sonDEffet, type SonDEffet } from '../data/schemas/sons/registre';
 import { parseHex } from '../lib/couleurHex';
 import type { Regard } from './monde/aretes';
 import { sceneBrume, sceneWeatherFx } from './monde/meteo';
 import { heightAt, isIndoor, tileAt, type Scene } from './monde/scene';
 import { terrainOpaque, terrainWalkable } from './monde/terrain';
-import { couleurDeMatiere } from './monde/volume/matieres';
-import { nomDeMatiere } from './monde/volume/volume';
+import { couleurDeMatiere, nomDeMatiere } from './monde/volume/matieres';
 import { catalogEntry, MISSING_ID, MISSING_LABEL, MISSING_TONE } from './monde/volume/missing';
 import { shelterField, shelterSectionAt } from './monde/volume/toits';
 import { ambientScalar, FLAME_LIFT_M } from './monde/vision';

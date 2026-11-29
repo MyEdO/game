@@ -21,9 +21,10 @@ import type { CascadeStep } from './pendings';
 import { cleDeFixture } from './noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { CLES_DES_FENETRES, ETAT, fenetresDuJeu, MODALES, type Fenetre } from './fenetres.testkit';
+import { TESTE_DE_TEST } from './cascade.testkit';
 
 /** Une étape témoin à rangées : de quoi lire le `pid` de chaque interaction. */
-const ETAPE_TEMOIN: CascadeStep = { id: 'etape', kind: cleDeFixture('note'), label: fixtureText('etape'), participants: [{ id: 'rangee', interactive: true, base: 0, target: 0, difficulty: 'intermediaire', result: null }] };
+const ETAPE_TEMOIN: CascadeStep = { id: 'etape', kind: cleDeFixture('note'), label: fixtureText('etape'), participants: [{ teste: TESTE_DE_TEST, id: 'rangee', interactive: true, base: 0, target: 0, difficulty: 'intermediaire', result: null }] };
 const FENETRES = fenetresDuJeu(ETAPE_TEMOIN);
 
 /** Ce qui manque à la fenêtre : un geste, une action de la partie derrière chacun, son libellé (`libelleDuGeste`). */
@@ -88,7 +89,7 @@ describe('chaque fenêtre que `fenetreDuJeu` peut rendre nomme ses verbes', () =
     const chute = fenetreDuJeu({ ...ETAT, pendingFall: { initiateurId: 't1', participants: tombants } } as unknown as Jeu);
     expect(chute).toMatchObject({ cle: 'chute', pid: 't2' });
     expect(chute!.gestes.map(cleDuGeste)).toEqual(expect.arrayContaining(['jetLancer@chute', 'jetRegler@chute#tenter', 'jetValider@chute']));
-    const bande = fenetreDuJeu({ ...ETAT, pendingCascade: { title: 'Témoin', purpose: 'test', cursor: 0, log: [], seq: 1, participants: [ETAPE_TEMOIN] } });
+    const bande = fenetreDuJeu({ ...ETAT, pendingCascade: { title: 'Témoin', purpose: 'test', cursor: 0, seq: 1, participants: [ETAPE_TEMOIN] } });
     expect(bande).toMatchObject({ cle: 'cascade', pid: 'rangee' });
     expect(bande!.gestes.map(cleDuGeste)).toEqual(expect.arrayContaining(['jetLancer@cascadeEnBande', 'jetValider@cascade']));
   });

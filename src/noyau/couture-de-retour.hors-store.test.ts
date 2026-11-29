@@ -177,9 +177,10 @@ describe('coutures du héros en combat (#2312)', () => {
   it('l’entrée en rencontre pose les valeurs d’entrée et ne garde que les États persistants', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     h.advantage = 3; h.tookCriticalThisFight = true; h.woundDressed = true; h.roundsAtZero = 2; h.soinRencontreUtilise = true;
+    h.dosesDeRencontre = ['potion-de-guerison']; h.marquesDeDose = { 'racine-de-terre': 3 };
     h.engagedWith = ['x']; h.conditions = [{ id: 'au-sol', value: 1 }, { id: 'extenue', value: 1 }] as never;
-    const c = entreeEnRencontre(h);
-    expect(c).toMatchObject({ advantage: 0, tookCriticalThisFight: false, woundDressed: false, roundsAtZero: 0, soinRencontreUtilise: false, engagedWith: [] });
+    const c = entreeEnRencontre(h, { lignes: [], faits: [] });
+    expect(c).toMatchObject({ advantage: 0, tookCriticalThisFight: false, woundDressed: false, roundsAtZero: 0, soinRencontreUtilise: false, dosesDeRencontre: [], marquesDeDose: { 'racine-de-terre': 3 }, engagedWith: [] });
     expect([isPersistentCondition('au-sol'), isPersistentCondition('extenue')]).toEqual([false, true]);
     expect(c.conditions.map((x) => x.id)).toEqual(['extenue']);
     expect(partages(h, c)).toEqual([]);
@@ -188,8 +189,8 @@ describe('coutures du héros en combat (#2312)', () => {
   it('le retour ne reporte que les champs classés comme sortant du combat', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     const sortants = Object.entries(REPORT_DE_COMBATTANT).filter(([, r]) => r.sort !== false).map(([k]) => k);
-    expect(Object.keys(carryOverState(h)).every((k) => sortants.includes(k))).toBe(true);
-    expect(carryOverState({ ...h, pos: { x: 9, y: 9 } })).not.toHaveProperty('pos');
+    expect(Object.keys(carryOverState(h, { lignes: [], faits: [] })).every((k) => sortants.includes(k))).toBe(true);
+    expect(carryOverState({ ...h, pos: { x: 9, y: 9 } }, { lignes: [], faits: [] })).not.toHaveProperty('pos');
   });
 
   it('touchActors est la seule couture qui recopie la file de combat pour la re-rendre', () => {
@@ -276,7 +277,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - v.cost;': 'moteur',
     'src/noyau/combatEffects.ts | env.set((s: Jeu) => ecrireActeur(s, idsDuGroupe(s), (h) => ({ ...h, xp: (h.xp ?? 0) + e.amount })));': 'gain',
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) + amount;': 'gain',
-    "src/noyau/partyFlow.ts | if (xp) { clone.xp = (clone.xp ?? 0) + xp; siennes.push(t('pf.ambitionXp', { name: nomDe(clone), xp })); }": 'gain',
+    "src/noyau/partyFlow.ts | if (xp) { clone.xp = (clone.xp ?? 0) + xp; siennes.push(ligneDeTexte(t('pf.ambitionXp', { name: nomDe(clone), xp }))); }": 'gain',
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) - cost;': 'depense',
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) - tier.px;': 'depense',
     'src/noyau/interludeFlow.ts | depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) }));': 'depense',

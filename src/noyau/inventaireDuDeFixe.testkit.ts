@@ -4,11 +4,12 @@
  * (`fixed-die-inventaire.hors-store.test.ts`). Un flux dont la fixture manque échoue la garde.
  */
 import { FLOW_VERBS } from './flowVerbs';
+import { ligneDeTexte } from '../engine/journal';
 import type { FlowKey } from './flowVerbs';
 import type { Combatant } from '../engine/types';
 import type { ShipManeuverParticipant } from './pendings';
 import { propulsionDuNavire } from '../engine/shipBuild';
-import { cascadeDeTest } from './cascade.testkit';
+import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -19,7 +20,7 @@ export const HERO: Combatant = blessuresSurLeProfil({
   wounds: blessuresDeBase(10), advantage: 0, conditions: [], traumas: [],
   resilience: 3, fortune: 2, weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-  skills: [], talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
+  skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 5 }], talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
 }) as unknown as Combatant;
 export const FOE = { ...HERO, id: 'E', label: 'Ennemi', kind: 'ennemi', pos: { x: 1, y: 0 } } as unknown as Combatant;
 
@@ -29,10 +30,10 @@ const rate = { roll: 88, target: T, sl: -4, success: false }; // jet RATÉ gén�
 const rateTR = { ...rate, isDouble: true };
 const atkDetail = { label: 'Corps à corps', base: T, modifier: 0, target: T, roll: 88, success: false, sl: -4 };
 /** Incantation ENNEMIE figée (l'« attaquant » des Tests opposés Contre-sort / Opposition). */
-const ENEMY_CAST = { cast: true, roll: 20, target: 50, sl: 3, isCritical: false, isFumble: false, log: '' };
+const ENEMY_CAST = { cast: true, roll: 20, target: 50, sl: 3, isCritical: false, isFumble: false, log: ligneDeTexte('') };
 const atkResult = {
   hit: false, attackerRoll: 88, netSL: -4, critical: false, advantageTo: null,
-  defenderDefeated: false, log: 'raté', attackerDetail: atkDetail,
+  defenderDefeated: false, log: ligneDeTexte('raté'), attackerDetail: atkDetail,
 };
 
 /** Fixture d'un flux : le pending à poser, l'id de slot visé (multi), et la lecture du jet obtenu. */
@@ -75,7 +76,7 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     read: (s) => ({ roll: P<{ def: { roll: number } }>(s, 'pendingDefense').def.roll, success: P<{ def: { success: boolean } }>(s, 'pendingDefense').def.success }),
   },
   incantation: {
-    state: { pendingCast: { casterId: 'H', targetId: 'H', spellId: 'drain', missile: false, result: { cast: false, roll: 88, target: T, sl: -4, isCritical: false, isFumble: false, log: '' } } },
+    state: { pendingCast: { casterId: 'H', targetId: 'H', spellId: 'drain', missile: false, result: { cast: false, roll: 88, target: T, sl: -4, isCritical: false, isFumble: false, log: ligneDeTexte('') } } },
     read: (s) => ({ roll: P<{ result: { roll: number } }>(s, 'pendingCast').result.roll, success: P<{ result: { cast: boolean } }>(s, 'pendingCast').result.cast }),
   },
   // Contre-sort / Opposition : le jet d'incantation ENNEMI est FIGÉ dans `pendingCast` — les deux
@@ -83,7 +84,7 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
   contreSort: {
     state: {
       pendingCast: { casterId: 'E', targetId: 'H', spellId: 'drain', missile: false, result: ENEMY_CAST },
-      pendingCounterspell: { participants: [{ id: 'H', interactive: true, declared: 'solo', result: { dispelled: false, counter: rateTR, casterNetSL: 7, log: '' } }] },
+      pendingCounterspell: { participants: [{ id: 'H', interactive: true, declared: 'solo', result: { dispelled: false, counter: rateTR, casterNetSL: 7, log: ligneDeTexte('') } }] },
     },
     pid: 'H',
     read: (s) => ({
@@ -103,7 +104,7 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     }),
   },
   cascade: {
-    state: { pendingCascade: cascadeDeTest([{ id: 's1', kind: cleDeFixture('test'), actorId: 'H', target: T, rollLabel: 'Test', result: { roll: 88, target: T, sl: -4, success: false } }]) },
+    state: { pendingCascade: cascadeDeTest([{ teste: TESTE_DE_TEST, id: 's1', kind: cleDeFixture('test'), actorId: 'H', target: T, rollLabel: 'Test', result: { roll: 88, target: T, sl: -4, success: false } }]) },
     pid: 's1',
     read: (s) => ({ roll: P<{ participants: { result: { roll: number } }[] }>(s, 'pendingCascade').participants[0].result.roll, success: P<{ participants: { result: { success: boolean } }[] }>(s, 'pendingCascade').participants[0].result.success }),
   },
@@ -111,7 +112,7 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
   // d100 (`roll ≤ cible`, cf. `partRead`) reviendrait à se fournir la valeur qu'on prétend mesurer :
   // la garde resterait verte alors même que l'accesseur de dé n'écrirait aucune issue.
   cascadeEnBande: {
-    state: { pendingCascade: cascadeDeTest([{ id: 'b1', kind: cleDeFixture('batch'), aggregate: 'none', participants: [{ id: 'H', interactive: true, base: T, target: T, result: { roll: 88, target: T, sl: -4, success: false } }] }]) },
+    state: { pendingCascade: cascadeDeTest([{ id: 'b1', kind: cleDeFixture('batch'), aggregate: 'none', participants: [{ teste: TESTE_DE_TEST, id: 'H', interactive: true, base: T, target: T, result: { roll: 88, target: T, sl: -4, success: false } }] }]) },
     pid: 'H',
     read: (s) => {
       const r = P<{ participants: { participants: { result: { roll: number; success: boolean } }[] }[] }>(s, 'pendingCascade').participants[0].participants[0].result;
@@ -133,11 +134,11 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     },
   },
   test: {
-    state: { pendingTest: { actorId: 'H', label: 'T', skillValue: T, difficulty: 'intermediaire', requireSL: 0, ...rate, onSuccess: [], onFailure: [] } },
+    state: { pendingTest: { sujet: TESTE_DE_TEST, actorId: 'H', label: 'T', skillValue: T, difficulty: 'intermediaire', requireSL: 0, ...rate, onSuccess: [], onFailure: [] } },
     read: flatRead('pendingTest'),
   },
   activite: {
-    state: { pendingActivity: { heroId: 'H', activityId: 'a', skillValue: T, difficulty: 'intermediaire', ...rate } },
+    state: { pendingActivity: { teste: TESTE_DE_TEST, heroId: 'H', activityId: 'a', skillValue: T, difficulty: 'intermediaire', ligne: { base: T, mods: [], target: T, difficulty: 'intermediaire' }, ...rate } },
     read: flatRead('pendingActivity'),
   },
   rechargement: {
@@ -164,7 +165,7 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     state: { pendingCorruption: { heroId: 'H', kind: 'exposition', level: 'mineure', nature: 'physique', test: testDeRegle('influences-corruptrices', 'physique'), natureFixee: true, menace: 'corruption', ...rate } },
     read: flatRead('pendingCorruption'),
   },
-  recuperation: { state: { pendingStateRecovery: { actorId: 'H', state: 'sonne', skillValue: T, difficulty: 'intermediaire', roll: rateTR } }, read: trRead('pendingStateRecovery') },
+  recuperation: { state: { pendingStateRecovery: { teste: TESTE_DE_TEST, actorId: 'H', state: 'sonne', skillValue: T, difficulty: 'intermediaire', roll: rateTR } }, read: trRead('pendingStateRecovery') },
   marchandage: {
     state: { pendingBargain: { playerId: 'H', merchantId: 'm', playerSkill: T, merchantRoll: { roll: 20, target: 50, success: true, sl: 3, isDouble: false }, roll: rateTR } },
     read: trRead('pendingBargain'),
@@ -176,7 +177,7 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
   chansonDeMarin: { state: { pendingShanty: { singerId: 'H', shantyId: 'x', result: rate } }, read: resultRead('pendingShanty') },
   battement: { state: { pendingBattement: { attackerId: 'H', targetId: 'E', result: rateTR } }, read: resultRead('pendingBattement') },
   focalisation: {
-    state: { pendingFocus: { casterId: 'H', spellId: 'drain', result: { dr: 0, isCritical: false, isFumble: false, roll: 88, target: T, sl: -4, log: '' } } },
+    state: { pendingFocus: { casterId: 'H', spellId: 'drain', result: { dr: 0, isCritical: false, isFumble: false, roll: 88, target: T, sl: -4, log: ligneDeTexte('') } } },
     read: (s) => ({ roll: P<{ result: { roll: number } }>(s, 'pendingFocus').result.roll, success: P<{ result: { dr: number } }>(s, 'pendingFocus').result.dr > 0 }),
   },
   course: {
@@ -189,7 +190,7 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     read: (s) => { const r = P<{ participants: { result: { roll: number; success: boolean } }[] }>(s, 'pendingFall').participants[0].result; return { roll: r.roll, success: r.success }; },
   },
   testEtendu: {
-    state: { pendingExtendedTest: { actorId: 'H', label: 'X', skillLabel: 'Force', target: T, drCible: 6, total: 0, rounds: [{ id: 'r1', interactive: true, result: { roll: 88, sl: -4, success: false } }] } },
+    state: { pendingExtendedTest: { actorId: 'H', label: 'X', skillLabel: 'Force', characteristic: 'force', target: T, drCible: 6, total: 0, rounds: [{ id: 'r1', interactive: true, result: { roll: 88, sl: -4, success: false } }] } },
     pid: 'r1',
     read: (s) => {
       const r = P<{ rounds: { result: { roll: number; success: boolean } }[] }>(s, 'pendingExtendedTest').rounds[0].result;

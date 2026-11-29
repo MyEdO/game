@@ -18,6 +18,7 @@
  * spectaculaire NON opposé est un jet d'ARMÉE (sans Chance/Résilience personnelles) résolu directement.
  * Une Scène `combat`/`threat` réutilise le combat tactique existant (`lancerLeCombat`).
  */
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -40,8 +41,8 @@ import { isStructure } from '../engine/structures';
 import { inanimateCombatant } from '../engine/inanimate';
 import { applyOps } from '../engine/ops';
 import { bonus, effectiveChar, blessuresPosees } from '../engine/characteristics';
-import { dataLabel, massBattleHazardsDie, testSkillLabel } from '../data';
-import { clampTarget } from '../engine/tests';
+import { massBattleHazardsDie, testSkillLabel } from '../data';
+import { jeterLeDe } from '../engine/tests';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import {
   activityById, activitiesFor, activityModLines, testsDeLActivite, matchBattleOutcomes, battleOutcomeAmount,
@@ -51,13 +52,13 @@ import {
 import type { PendingActivity, PendingActivityFields, ActivityOppositionOn } from './interludeFlow';
 import {
   gapDifficulty, resolveClash, rallyHealAmount, battleOutcome, isDestroyed,
-  BATTLE_HAZARDS, battleHazard, clampMight, initHoldState, resolveHoldRound, holdEnemyBonus,
+  BATTLE_HAZARDS, battleHazard, clampMight, initHoldState, resolveHoldRound, holdEnemyBonus, jetDePuissance,
   type ClashResult, type HazardRow, type BattleOutcome, type HoldState, type BattleHold, type MassBattleSpec,
 } from '../engine/massBattle';
 import { t } from '../i18n';
 import { rule } from '../engine/policy';
 import { refusDActivite, type EtatDInterlude } from './verdictsDInterlude';
-import { refuseSi } from './verrousDeFiche';
+import { refusEnCombat, refuseSi } from './verrousDeFiche';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -201,8 +202,6 @@ export interface MassBattleState {
   /** État PERSISTANT par Scène entre Rounds (générique) — ex. Point de rupture d'une « Tenez votre
    *  position » (`HoldState`, l.161). Clé = id de Scène. */
   sceneState: Record<string, HoldState>;
-  /** Journal de bataille (une ligne par événement marquant). */
-  log: string[];
 }
 
 // ── Catalogues data-driven des Activités/Scènes de bataille (`activities.json`) ────────────────────
@@ -280,9 +279,14 @@ export function nomDArmee(spec: MassBattleSpec, camp: 'allie' | 'ennemi'): strin
   return camp === 'allie' ? spec.nomDesAllies || t('mbf.allyDefault') : spec.nomDesEnnemis || t('mbf.enemyDefault');
 }
 
+/** Pourquoi la bataille de masse ne s'amorce pas : en plein combat tactique ; `null` sinon. Verdict
+ *  d'`amorcerLaBataille` et de l'effet `startMassBattle`. PUR. */
+export const refusDAmorcerLaBataille = (s: Pick<Jeu, 'battle'>): string | null => refusEnCombat('mbf.inCombat')(s);
+
 /** Ouvre une bataille de masse et bascule sur sa vue. */
 export function amorcerLaBataille(get: Get, set: Set, spec: MassBattleSpec): void {
-  if (get().battle) { get().ecrireAuJournal(t('mbf.inCombat')); return; }
+  const refus = refusDAmorcerLaBataille(get());
+  if (refus) return void get().ecrireAuJournal(ligneDeTexte(refus));
   const allyMight = clampMight(spec.puissanceAlliee);
   const enemyMight = clampMight(spec.puissanceEnnemie);
   // Le Rassemblement (sceneKind 'rally', l.122) n'est PAS une Scène cinématique de la pioche : il s'ouvre
@@ -314,10 +318,6 @@ export function amorcerLaBataille(get: Get, set: Set, spec: MassBattleSpec): voi
     sceneDeltas: [],
     sceneEncounters: spec.sceneEncounters,
     sceneState: {},
-    log: [t('mbf.opened', {
-      ally: spec.nomDesAllies ? dataLabel(spec.nomDesAllies) : t('mbf.allyShortDefault'), allyMight,
-      enemy: spec.nomDesEnnemis ? dataLabel(spec.nomDesEnnemis) : t('mbf.enemyShortDefault'), enemyMight,
-    })],
   };
   set({ massBattle: mb });
   // « Interlude c'est interlude » : la PRÉPARATION (Activités 'bataille') se joue DANS le menu d'interlude,
@@ -337,8 +337,8 @@ export function engagerLaBataille(get: Get, set: Set): void {
   if (!mb || mb.phase !== 'prep') return;
   const { situation, activeThreats, imposed } = composeSituation(mb, battleRng());
   const threatLine = describeThreats(activeThreats);
-  set({ massBattle: { ...mb, phase: 'round', situation, activeThreats, imposed, log: threatLine ? [...mb.log, threatLine] : mb.log } });
-  if (threatLine) get().ecrireAuJournal(threatLine);
+  set({ massBattle: { ...mb, phase: 'round', situation, activeThreats, imposed } });
+  if (threatLine) get().ecrireAuJournal(ligneDeTexte(threatLine));
 }
 
 function describeThreats(threats: string[]): string | null {
@@ -352,7 +352,7 @@ function describeThreats(threats: string[]): string | null {
 /** Ouverture d'un Test de bataille (préparation ou Scène) : le meneur, sa valeur et ce qui pèse sur la cible. */
 interface OuvertureDeBataille {
   actor: Combatant; battle: 'prep' | 'round'; def: ActivityDef;
-  skillValue: number; test?: TestDesigne; difficulty: Difficulty;
+  skillValue: number; test: TestDesigne; difficulty: Difficulty;
   label?: string; mod?: number; modLabel?: string;
   combined?: { test: TestDesigne; value: number };
   opposition?: ActivityOppositionOn;
@@ -366,13 +366,13 @@ export interface TestDeBataille { pending: PendingActivity; ligne2?: RollLinePar
 
 /** Monte le Test de bataille de `o`. PUR. */
 function pendingDeBataille(o: OuvertureDeBataille): TestDeBataille {
-  const skillLabel = (o.test && testSkillLabel(o.test)) ?? t('mbf.testFallback');
+  const skillLabel = testSkillLabel(o.test) ?? t('mbf.testFallback');
   // Cibles montées par le monteur canonique (`rollLine`, #1153) : le modificateur de SITUATION (Menace
   // ADE II 8 l.219 / Planification l.75) pèse SUR LA CIBLE (il n'est pas dans la valeur) et se nomme.
   const surLaCible = activityModLines(o.mod, o.modLabel);
   const ligne = rollLine({
     actor: o.actor,
-    ...(o.test ? { test: o.test } : {}),
+    test: o.test,
     valeur: o.skillValue, soutien: o.support, difficulty: o.difficulty, surLaCible,
   });
   const ligne2 = o.combined
@@ -380,7 +380,7 @@ function pendingDeBataille(o: OuvertureDeBataille): TestDeBataille {
     : undefined;
   const target = ligne.target;
   const combined = o.combined && ligne2
-    ? { skill2: testSkillLabel(o.combined.test), skillValue2: o.combined.value, target2: ligne2.target }
+    ? { skill2: testSkillLabel(o.combined.test), teste2: structuredClone(o.combined.test), skillValue2: o.combined.value, target2: ligne2.target }
     : {};
   const pa: PendingActivityFields = {
     heroId: o.actor.id, kind: 'catalog', activityId: o.def.id, battle: o.battle,
@@ -389,7 +389,7 @@ function pendingDeBataille(o: OuvertureDeBataille): TestDeBataille {
     ...(o.mod ? { mod: o.mod, modLabel: o.modLabel } : {}),
     ...(o.support ? { support: o.support } : {}),
     ...(o.heroIds ? { heroIds: o.heroIds } : {}),
-    ...(o.test?.skill ? { chosenSkill: structuredClone(o.test.skill) } : {}), // #2097
+    teste: structuredClone(o.test), // #2097
     ...combined,
   };
   return { pending: o.opposition ? { ...pa, ...o.opposition } : pa, ...(ligne2 ? { ligne2 } : {}) };
@@ -547,7 +547,7 @@ function resolveAssistedTeam(
   const solo = bestForTests(party, tests)?.actor;
   const team = crew.length ? crew : (solo ? [solo] : []);
   const picked = bestAssistedOption(team, tests);
-  if (!picked) { get().ecrireAuJournal(refusTenterAction(crew, def)); return null; }
+  if (!picked) { get().ecrireAuJournal(ligneDeTexte(refusTenterAction(crew, def))); return null; }
   return { team, picked, difficulty: difficulteDeLOption(def, tests, picked.test) };
 }
 
@@ -651,10 +651,11 @@ function openHoldScene(get: Get, set: Set, scene: ActivityDef): void {
   // Niveau de Compétence NU du PJ retenu (`LDB 09 l.17`) — Compétence si le Test retenu en nomme une,
   // Caractéristique effective sinon.
   const skillBase = 'skill' in picked.test ? skillBaseValue(picked.actor, { skill: picked.test.skill }) : effectiveChar(picked.actor, picked.test.characteristic);
+  // Seuil de l'opposition (aucune Difficulté : Puissance + tenue), écrêté par l'évaluation PARTAGÉE.
+  const tenue = jeterLeDe(jetDePuissance(mb.ennemi.combatant.id), d100(battleRng()), armyMight(mb.ennemi) + enemyBonus, armyMight(mb.ennemi));
   const opposition: ActivityOppositionOn = {
-    // Seuil de l'opposition (aucune Difficulté : Puissance + tenue) — écrêté par la primitive PARTAGÉE.
-    enemyValue: clampTarget(armyMight(mb.ennemi) + enemyBonus).target,
-    enemyRoll: d100(battleRng()),
+    enemyValue: tenue.target,
+    enemyRoll: tenue.roll,
     enemyBase: armyMight(mb.ennemi),
     skillBase,
   };
@@ -738,7 +739,7 @@ function testResolution(success: boolean, sl: number, def?: Pick<ActivityDef, 'g
  *  met à jour situation/menaces/agissants pour une Scène. */
 function applyBattleBands(
   mb: MassBattleState, def: ActivityDef, res: BattleResolution, heroes: string[], isScene: boolean, idNeuf: FabriqueDId,
-): { mb: MassBattleState; lines: string[] } {
+): { mb: MassBattleState; lines: EntreeDuJournal[] } {
   let next = mb;
   const bands = matchBattleOutcomes(def, res);
   const shown: SceneDelta[] = [];
@@ -755,13 +756,13 @@ function applyBattleBands(
     }
     chains.push(...(b.chains ?? []));
   }
-  const lines: string[] = [];
+  const lines: EntreeDuJournal[] = [];
   const noun = isScene ? t('mbf.nounScene') : t('mbf.nounActivity');
-  if (deltaLabels.length) lines.push(t('mbf.resolved', { noun, label: def.label, deltas: deltaLabels.join(' ; ') }));
-  else if (res.success) lines.push(t('mbf.succeededNoEffect', { noun, label: def.label }));
-  else lines.push(t('mbf.failedNoEffect', { noun, label: def.label }));
+  if (deltaLabels.length) lines.push(ligneDeTexte(t('mbf.resolved', { noun, label: def.label, deltas: deltaLabels.join(' ; ') })));
+  else if (res.success) lines.push(ligneDeTexte(t('mbf.succeededNoEffect', { noun, label: def.label })));
+  else lines.push(ligneDeTexte(t('mbf.failedNoEffect', { noun, label: def.label })));
   for (const cid of uniq(chains)) {
-    lines.push(t('mbf.chain', { scene: battleSceneById(cid)?.label ?? cid }));
+    lines.push(ligneDeTexte(t('mbf.chain', { scene: battleSceneById(cid)?.label ?? cid })));
   }
   next = {
     ...next,
@@ -794,11 +795,11 @@ function outcomeLabel(o: BattleOutcomeDelta, amount: number): string {
  *  ennemie) et RÉIMPOSE la Scène au Round suivant. Rupture → déroute. */
 function applyHoldResolution(
   mb: MassBattleState, scene: ActivityDef, pa: PendingActivity, heroes: string[], idNeuf: FabriqueDId,
-): { mb: MassBattleState; lines: string[] } {
+): { mb: MassBattleState; lines: EntreeDuJournal[] } {
   const hold = scene.hold as BattleHold;
   const prev = mb.sceneState[scene.id] ?? initHoldState();
   const r = resolveHoldRound(prev, hold, pa.enemySL ?? 0);
-  const lines: string[] = [];
+  const lines: EntreeDuJournal[] = [];
   let next: MassBattleState = { ...mb, sceneState: { ...mb.sceneState, [scene.id]: r.next } };
   const shown: SceneDelta[] = [];
   if (r.held) {
@@ -812,13 +813,13 @@ function applyHoldResolution(
         if (ap.shown) shown.push(ap.shown);
       }
     }
-    lines.push(t('mbf.holdHeld', { bp: r.next.breakpoint, max: hold.breakpoint, bonus: holdEnemyBonus(hold, r.next.held) }));
+    lines.push(ligneDeTexte(t('mbf.holdHeld', { bp: r.next.breakpoint, max: hold.breakpoint, bonus: holdEnemyBonus(hold, r.next.held) })));
   }
   if (r.next.broken) {
-    lines.push(t('mbf.holdBreak', { bp: r.next.breakpoint, max: hold.breakpoint }));
+    lines.push(ligneDeTexte(t('mbf.holdBreak', { bp: r.next.breakpoint, max: hold.breakpoint })));
   } else {
     next = { ...next, imposed: uniq([...next.imposed, scene.id]) };
-    if (!r.held) lines.push(t('mbf.holdLose', { bp: r.next.breakpoint, max: hold.breakpoint }));
+    if (!r.held) lines.push(ligneDeTexte(t('mbf.holdLose', { bp: r.next.breakpoint, max: hold.breakpoint })));
   }
   next = {
     ...next,
@@ -835,7 +836,7 @@ function applyHoldResolution(
 export function confirmBattleActivity(get: Get, set: Set, pa: PendingActivity): void {
   const mb = get().massBattle;
   if (!mb || pa.roll == null || !pa.activityId) return;
-  const lines: string[] = [];
+  const lines: EntreeDuJournal[] = [];
   let next = mb;
 
   const prepDef = pa.battle === 'prep' ? battleActivityById(pa.activityId) : undefined;
@@ -861,9 +862,9 @@ export function confirmBattleActivity(get: Get, set: Set, pa: PendingActivity): 
         const healed = { ...hero, wounds: { ...hero.wounds } };
         applyOps(healed, [{ op: 'heal', amount: heal }], { idNeuf: get().forgerUnId, rng: battleRng() });
         set((s) => ecrireActeur(s, hero.id, (h) => ({ ...h, wounds: { ...healed.wounds } })));
-        lines.push(t('mbf.rallyHeal', { name: nomDe(hero), heal, dr: pa.sl, be }));
+        lines.push(ligneDeTexte(t('mbf.rallyHeal', { name: nomDe(hero), heal, dr: pa.sl, be })));
       } else {
-        lines.push(t('mbf.rallyFail', { name: nomDe(hero) }));
+        lines.push(ligneDeTexte(t('mbf.rallyFail', { name: nomDe(hero) })));
       }
       next = { ...next, ralliedHeroes: uniq([...next.ralliedHeroes, hero.id]) };
     }
@@ -880,7 +881,7 @@ export function confirmBattleActivity(get: Get, set: Set, pa: PendingActivity): 
     lines.push(...applied.lines);
   }
 
-  set({ massBattle: { ...next, log: [...next.log, ...lines] } });
+  set({ massBattle: next });
   for (const l of lines) get().ecrireAuJournal(l);
 }
 
@@ -895,11 +896,11 @@ function startBattleCombat(get: Get, set: Set, scene: ActivityDef): void {
   const encId = rencontres[scene.id]?.id;
   const enc = encId && get().scene?.encounters.find((e) => e.id === encId);
   if (!enc) {
-    get().ecrireAuJournal(t('mbf.noEncounter', { scene: scene.label, enc: encId ?? '?' }));
+    get().ecrireAuJournal(ligneDeTexte(t('mbf.noEncounter', { scene: scene.label, enc: encId ?? '?' })));
     return;
   }
   set({ massBattle: { ...mb, combatScene: { sceneId: scene.id, hits: 0, hitters: [] } }, screen: 'campaign' });
-  get().ecrireAuJournal(t('mbf.engage', { scene: scene.label }));
+  get().ecrireAuJournal(ligneDeTexte(t('mbf.engage', { scene: scene.label })));
   get().lancerLeCombat(encId);
 }
 
@@ -921,7 +922,7 @@ export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcom
   const scene = battleSceneById(mb.combatScene.sceneId);
   const cs = mb.combatScene;
   let next: MassBattleState = { ...mb, combatScene: undefined };
-  const lines: string[] = [];
+  const lines: EntreeDuJournal[] = [];
   if (scene) {
     const res: BattleResolution = outcome === 'victoire'
       // Victoire : le général (la rencontre) est neutralisé ; intervention si > 1 frappeur (Duel l.225).
@@ -929,10 +930,10 @@ export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcom
       : { success: false, sl: 0, hits: cs.hits, kills: 0, generalDown: false, intervention: cs.hitters.length > 1, combat: true };
     const applied = applyBattleBands(next, scene, res, cs.hitters, true, get().forgerUnId);
     next = applied.mb;
-    lines.push(t(outcome === 'victoire' ? 'mbf.combatWon' : 'mbf.combatLost', { scene: scene.label, hits: cs.hits, kills }));
+    lines.push(ligneDeTexte(t(outcome === 'victoire' ? 'mbf.combatWon' : 'mbf.combatLost', { scene: scene.label, hits: cs.hits, kills })));
     lines.push(...applied.lines);
   }
-  set({ massBattle: { ...next, log: [...next.log, ...lines] }, screen: 'massBattle' });
+  set({ massBattle: next, screen: 'massBattle' });
   for (const l of lines) get().ecrireAuJournal(l);
 }
 
@@ -949,8 +950,8 @@ export function refusDAlea(s: Pick<Jeu, 'massBattle'>): string | null {
 /** Pose le facteur environnemental `h` du Round, que `refusDAlea` admet. */
 function poserLAlea(get: Get, set: Set, h: HazardRow): void {
   const mb = get().massBattle!;
-  set({ massBattle: { ...mb, hazard: { label: h.label, text: h.desc }, log: [...mb.log, t('mbf.hazardLog', { label: h.label })] } });
-  get().ecrireAuJournal(t('mbf.hazard', { label: h.label }));
+  set({ massBattle: { ...mb, hazard: { label: h.label, text: h.desc } } });
+  get().ecrireAuJournal(ligneDeTexte(t('mbf.hazard', { label: h.label })));
 }
 
 /** Tire le facteur environnemental du Round au RNG de la partie (ADE II 08 l.309-311). */
@@ -985,23 +986,23 @@ export function choixDeLaBataille(get: Get, set: Set) {
 function jouerLeTestSpectaculaire(get: Get, set: Set): void {
   const mb = get().massBattle!;
   const allyMod = mb.modificateurAllie + (mb.round === 1 ? mb.firstRoundBonus : 0);
-  const clash = resolveClash(armyMight(mb.allie), armyMight(mb.ennemi), { modificateurAllie: allyMod, modificateurEnnemi: 0, rng: battleRng() });
+  const clash = resolveClash({ allie: mb.allie.combatant.id, ennemi: mb.ennemi.combatant.id }, armyMight(mb.allie), armyMight(mb.ennemi), { modificateurAllie: allyMod, modificateurEnnemi: 0, rng: battleRng() });
   const ally = armyWithMightDelta(mb.allie, -clash.allyLoss, get().forgerUnId);
   const enemy = armyWithMightDelta(mb.ennemi, -clash.enemyLoss, get().forgerUnId);
-  const lines: string[] = [
-    t('mbf.clash', { n: mb.round, total: mb.plannedRounds, enemyLoss: clash.enemyLoss, allyLoss: clash.allyLoss }),
-    t('mbf.mightLine', { ally: ally.label, allyMight: armyMight(ally), enemy: enemy.label, enemyMight: armyMight(enemy) }),
+  const lines: EntreeDuJournal[] = [
+    ligneDeTexte(t('mbf.clash', { n: mb.round, total: mb.plannedRounds, enemyLoss: clash.enemyLoss, allyLoss: clash.allyLoss })),
+    ligneDeTexte(t('mbf.mightLine', { ally: ally.label, allyMight: armyMight(ally), enemy: enemy.label, enemyMight: armyMight(enemy) })),
   ];
   let next: MassBattleState = { ...mb, allie: ally, ennemi: enemy, lastClash: clash };
   const destroyed = isDestroyed(armyMight(ally)) || isDestroyed(armyMight(enemy));
   if (destroyed || mb.round >= mb.plannedRounds) {
     const outcome = battleOutcome(armyMight(ally), armyMight(enemy));
     next = { ...next, phase: 'over', outcome };
-    lines.push(outcomeLine(next, outcome, destroyed));
+    lines.push(ligneDeTexte(outcomeLine(next, outcome, destroyed)));
   } else {
     next = { ...next, awaitingNext: true };
   }
-  set({ massBattle: { ...next, log: [...next.log, ...lines] } });
+  set({ massBattle: next });
   for (const l of lines) get().ecrireAuJournal(l);
 }
 
@@ -1026,8 +1027,8 @@ function passerAuRoundSuivant(get: Get, set: Set): void {
     resolvedScenes: [], actedHeroes: [], assignment: {}, ralliedHeroes: [], sceneDeltas: [],
     hazard: undefined, awaitingNext: false,
   };
-  set({ massBattle: { ...next, log: threatLine ? [...next.log, threatLine] : next.log } });
-  if (threatLine) get().ecrireAuJournal(threatLine);
+  set({ massBattle: next });
+  if (threatLine) get().ecrireAuJournal(ligneDeTexte(threatLine));
 }
 
 /** La validation de la bataille : le Round suivant (`fermetureDuRoundSuivant`). ADE II 08 l.124 */
@@ -1046,7 +1047,7 @@ function outcomeLine(mb: MassBattleState, outcome: BattleOutcome, destroyed: boo
  *  la bataille jusqu'à son issue (`confirmBattleActivity`) : la clôture est alors REFUSÉE, jamais purgée. */
 function cloreLaBataille(get: Get, set: Set): void {
   const enCours = get().pendingActivity;
-  if (enCours?.battle) { get().ecrireAuJournal(t('mbf.endTestEnCours', { test: enCours.label })); return; }
+  if (enCours?.battle) { get().ecrireAuJournal(ligneDeTexte(t('mbf.endTestEnCours', { test: enCours.label }))); return; }
   set({ massBattle: null, screen: get().scene ? 'campaign' : 'menu' });
 }
 

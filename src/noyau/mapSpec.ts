@@ -1,8 +1,8 @@
 /**
  * `MapSpec` — format DÉCLARATIF d'une carte, compilé en `Scene` par `buildScene` (headless-editor).
  *
- * PUR et Node-safe (aucun import d'hôte) : le générateur d'arène (`scripts/arene`, `tsx` en Node)
- * l'exécute sans tirer le rendu. `buildScene` ne fait que REJOUER les primitives pures de l'éditeur
+ * PUR et Node-safe (aucun import d'hôte) : un générateur de projet (`tsx` en Node) l'exécute sans
+ * tirer le rendu. `buildScene` ne fait que REJOUER les primitives pures de l'éditeur
  * (`noyau/sceneEdit`) dans un ORDRE FIXE — aucune logique ad hoc, chaque section = un appel de primitive.
  *
  * ORDRE DE COMPILATION (verrouillé par `mapSpec.test.ts`) :
@@ -56,6 +56,8 @@ import { defautsDeCompilation } from '../data';
 // silence de la porte qui refuse une scène authorée.
 import { PENTE_TOIT_DEG, sceneSchema, wallSegSchema, type Terrain } from '../data/schemas/defs-scenes/scene';
 import { rapportDeFautes, validerFormeVivante } from '../data/schemas/validate';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 // SOLS NUS : la primitive PARTAGÉE de l'audit de plan (`terrains.json › built`, complément) — la CLI
 // `map:check` (famille `etage-sans-appui`) et cette porte jugent le même appui sur le même ensemble.
 import { groundTerrains } from './planDefects';
@@ -622,8 +624,9 @@ function validateFloorSupport(scene: Scene, tolerated: ReadonlySet<string>): voi
   }
 }
 
-/** Compile un `MapSpec` en `Scene` — PUR, rejoue les primitives de `sceneEdit` dans l'ordre figé (cf. header). */
-export function buildScene(spec: MapSpec): Scene {
+/** Compile un `MapSpec` en `Scene`, ses ids jugés sous `cat` — PUR, rejoue les primitives de `sceneEdit` dans l'ordre
+ *  figé (cf. header). */
+export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus()): Scene {
   const [w, h] = spec.size;
 
   // 1. base + scalaires
@@ -993,7 +996,7 @@ export function buildScene(spec: MapSpec): Scene {
   validateFloorSupport(s, new Set((spec.knownUnsupportedFloor ?? []).map((c) => `${c.x},${c.y},${c.z}`)));
   assertAuthoredIds(spec, s);
   // La scène compilée passe la porte de TOUT document de scène (unicité des ids à clé comprise).
-  const refus = validerFormeVivante(sceneSchema, s);
+  const refus = validerFormeVivante(sceneSchema, s, cat);
   if (refus) throw new Error(rapportDeFautes(`buildScene « ${spec.id} »`, refus.fautes));
 
   return s;
@@ -1047,4 +1050,27 @@ function assertAuthoredIds(spec: MapSpec, scene: Scene): void {
       `buildScene « ${spec.id} » : id(s) de catalogue inconnu(s) —\n  ` +
         inconnus.map((e) => `${e.source} : ${e.quoi} « ${e.id} » absent(e) de ${e.catalogue}`).join('\n  '),
     );
+}
+
+/** Arène dégagée + point de départ des héros. Preset MINCE
+ *  au-dessus de `buildScene` (headless-editor) : 16×10, départ à gauche-milieu, terrain par défaut de `buildScene`. */
+export function arena(opts: {
+  id: string;
+  label: string;
+  w?: number;
+  h?: number;
+  terrain?: Terrain;
+  heroStart?: { x: number; y: number };
+}): Scene {
+  const w = opts.w ?? 16;
+  const h = opts.h ?? 10;
+  const hs = opts.heroStart ?? { x: 2, y: Math.floor(h / 2) };
+  return buildScene({
+    id: opts.id,
+    label: opts.label,
+    desc: 'Arène de test.',
+    size: [w, h],
+    terrain: opts.terrain,
+    heroStart: [hs.x, hs.y],
+  });
 }

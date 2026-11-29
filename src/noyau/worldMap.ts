@@ -10,7 +10,7 @@
  * par jour + Effects), cible d'embuscade du « Attaqués ! », heures de voyage/jour et plafond de
  * marche forcée au niveau carte.
  */
-import type { IconId } from '../data/icons';
+import type { IconId } from '../data/schemas/icons';
 import type { Scene } from './monde/scene';
 import type { CampaignVessel } from './etat';
 import { milieuDeLaCoque } from '../engine/coque';
@@ -33,7 +33,7 @@ import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { normalizeScene } from './monde/scene';
+import { normalizeScene, reposDeLaScene } from './monde/scene';
 import { isEchangeable, type PortProfile } from '../engine/seaVoyage';
 import { findCargoEntryById } from '../engine/cargo';
 import { type LandMarketProfile } from '../engine/landCargo';
@@ -67,7 +67,7 @@ export interface MapPlace extends ChampsDAmarrage {
   scene: { id: string };
   /** Point d'arrivée nommé dans la scène (sinon heroStart). */
   entry?: string;
-  /** Icône du médaillon (id du registre src/data/icons), défaut `navigation/point-d-entree`. */
+  /** Icône du médaillon (id du registre src/data/schemas/icons), défaut `navigation/point-d-entree`. */
   icon?: IconId;
   /** Profil COMMERCIAL de port (Index des ports, MDG 15 l.439-506) — présent = ce lieu est un port
    *  maritime (commerce, événements d'escale, chantier). `ref` (#217) : id de
@@ -370,7 +370,7 @@ export type ServiceDHebergement = ServiceResolu & { category: 'auberge'; rest: R
  *  l'auberge : un établissement d'hébergement, ou un service sans repos. */
 export type ResolvedPlaceService = ServiceDHebergement | (ServiceResolu & { category: Exclude<PlaceServiceCategory, 'auberge'>; rest?: never });
 
-/** Icône (id du registre `src/data/icons`) d'un service résolu : le catalogue (`lieux-services.json`) fournit
+/** Icône (id du registre `src/data/schemas/icons`) d'un service résolu : le catalogue (`lieux-services.json`) fournit
  *  la sienne via `placeServices`, sinon un défaut générique. PUR (id → id), source unique partagée par le
  *  hub, le plan et l'aperçu d'éditeur. */
 export function serviceIcon(s: ResolvedPlaceService): IconId {
@@ -392,13 +392,13 @@ export function placeServiceMerchantId(placeId: string, serviceId: string): stri
   return `lieu:${placeId}:${serviceId}`;
 }
 
-/** Offre de couchage en AUBERGE portée par une scène (`rest.auberge`, ou une `restZone` qui l'offre) —
- *  la scène reste la SOURCE de vérité, référencée jamais copiée sur le nœud. */
-export function sceneAubergeOffer(scene?: Scene): RestPlaces | undefined {
+/** Le repos en AUBERGE porté par une scène (`rest.auberge`, ou la première `restZone` qui l'offre), résolu par
+ *  `reposDeLaScene` — la scène reste la SOURCE de vérité, référencée jamais copiée sur le nœud. */
+export function sceneAubergeOffer(scene?: Scene): ReturnType<typeof reposDeLaScene> | undefined {
   if (!scene) return undefined;
-  if (scene.rest?.auberge) return { auberge: true, maison: scene.rest.maison, camp: scene.rest.camp };
+  if (scene.rest?.auberge) return reposDeLaScene(scene);
   const zone = (scene.restZones ?? []).find((z) => z.places.auberge);
-  return zone ? { auberge: true, maison: zone.places.maison, camp: zone.places.camp } : undefined;
+  return zone && reposDeLaScene(scene, zone);
 }
 
 /** Les services de lieu que le CODE cite par id (`placeServices`), typés par l'espace
@@ -447,9 +447,9 @@ export function placeServices(place: MapPlace, scene?: Scene): ResolvedPlaceServ
   // Auberge DÉRIVÉE de la scène si le lieu ne déclare aucun service d'hébergement mais que la scène offre
   // le couchage en auberge — source unique = la scène.
   if (!out.some((sv) => sv.category === 'auberge')) {
-    const places = sceneAubergeOffer(scene);
-    if (places) {
-      const rest: ReposDeLEtablissement = { places, quality: scene?.rest?.quality ?? 'normale', offres: offresDeLAubergeDeScene() };
+    const repos = sceneAubergeOffer(scene);
+    if (repos) {
+      const rest: ReposDeLEtablissement = { ...repos, offres: repos.offres ?? offresDeLAubergeDeScene() };
       const def = garanti(findLieuServiceById(SERVICE_CITE.auberge), SERVICE_CITE.auberge, 'service de lieu');
       out.push({ id: 'auberge', kind: SERVICE_CITE.auberge, category: 'auberge', label: def.label, icon: def.icon, desc: def.desc, rest, hostLine: def.hostLine, backdrop: def.backdrop?.id });
     }
@@ -611,6 +611,8 @@ import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
 import type { SourceRef } from '../data/schemas/grammaire/valeurs';
 import { versDisque } from '../data/schemas/grammaire/prose';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Identité de campagne pour la bibliothèque (#766) — PLATE à la racine du document depuis #1467
  *  L1b, posée par l'enveloppe de `document()` depuis #1552. Le trio `id`/`label`/`versionContenu`
@@ -649,12 +651,12 @@ export interface ProjectDoc extends ProjectIdentite {
  * bibliothèque, export d'une entrée. Il vit ICI, avec `ProjectDoc` et la porte `parseProject` : ce
  * qu'on écrit et ce qu'on relit ont un seul propriétaire.
  *
- * Les générateurs de campagne y DÉLÈGUENT aussi (`projectDoc`, `scripts/campagne/lib.mjs`) : une
+ * Les générateurs de campagne des projets y DÉLÈGUENT aussi (`projectDoc`) : une
  * seule fabrique de la forme (credo.md:3-4).
  *
  * ORDRE D'ÉCRITURE : `id`, `type`, `label`, le reste de l'identité, `narratif`, `scenes`,
  * puis `worldMap` et `activeAxes` — l'ordre des paquets GÉNÉRÉS, figé à l'octet par
- * `src/scenes/generateurs-byte-stables.test.ts`. Les clés optionnelles ne s'écrivent que FOURNIES :
+ * la suite des générateurs de chaque projet (#1601). Les clés optionnelles ne s'écrivent que FOURNIES :
  * un `worldMap: undefined` posé se lirait « carte effacée » au diff du document, là où son absence
  * dit « aucune carte ».
  */
@@ -677,7 +679,7 @@ export function documentDeProjet(
 }
 
 /** Vue TS du document PROUVÉ par `projetSchema`. Le type se dérive par `DatasetDe`/`EntreeDe`
- *  (`data/datasets.ts`) ; la vue `ProjectDoc` reste parce qu'aucun sens d'assignation ne tient entre
+ *  (`data/schemas/datasets.ts`) ; la vue `ProjectDoc` reste parce qu'aucun sens d'assignation ne tient entre
  *  elle et le dérivé (`layers` optionnel au schéma, requis dans `Scene` ; `effectZones` divergent). */
 type CarteDuDocument = Omit<WorldMap, 'places'> & {
   places: (Omit<MapPlace, 'port'> & { port?: PortDuDocument })[];
@@ -711,47 +713,10 @@ export class ProjetRefuse extends Error {
   }
 }
 
-/** Toute erreur qui n'est pas un refus de la porte remonte telle quelle : SOURCE UNIQUE des
- *  traducteurs de `ProjetRefuse` (`refusJoueur`, `refusDeLaPorteDuProjet`). */
+/** Toute erreur qui n'est pas un refus de la porte remonte telle quelle : SOURCE UNIQUE du
+ *  traducteur de `ProjetRefuse` (`refusDeLaPorteDuProjet`). */
 export function exigerUnRefus(err: unknown): asserts err is ProjetRefuse {
   if (!(err instanceof ProjetRefuse)) throw err;
-}
-
-/**
- * Les gestes du JOUEUR sur une campagne de sa bibliothèque, chacun avec ce que son refus ÉNONCE : le
- * geste qui a échoué, rien de plus — le départ d'une entrée peut manquer sans que son export échoue.
- */
-const GESTES_DU_JOUEUR = {
-  jouer: 'cette campagne ne peut pas être jouée',
-  exporter: 'cette campagne ne peut pas être exportée',
-} as const;
-
-/** Geste du joueur sur une entrée de sa bibliothèque — union FERMÉE. */
-export type GesteDuJoueur = keyof typeof GESTES_DU_JOUEUR;
-
-/** Ce que dit au JOUEUR le refus du `geste` sur une campagne que la porte refuse. */
-export function messageDeRefusJoueur(geste: GesteDuJoueur): string {
-  return `${PROJET_AUTRE_FORMAT} : ${GESTES_DU_JOUEUR[geste]}.`;
-}
-
-/** Message à afficher au JOUEUR quand une campagne de SA bibliothèque ne passe plus la porte
- *  `parseProject` au moment du `geste` — même frontière que `playerImportError`. SOURCE UNIQUE des écrans qui la jouent ou l'exportent. */
-export function playerEntryError(err: unknown, geste: GesteDuJoueur): string {
-  return refusJoueur(
-    err,
-    'Campagne de bibliothèque refusée :',
-    messageDeRefusJoueur(geste),
-  );
-}
-
-/** Le refus de la porte (`ProjetRefuse`) JOURNALISÉ (`console.error`, diagnostic) puis remplacé par un
- *  message générique : le langage de schéma n'atteint jamais l'écran du joueur. Toute autre erreur
- *  n'est pas un refus de la porte : elle remonte telle quelle (même règle que
- *  `refusDeLaPorteDuProjet`, `noyau/persistance/refusDeLaPorte.ts`). */
-export function refusJoueur(err: unknown, diagnostic: string, generique: string): string {
-  exigerUnRefus(err);
-  console.error(diagnostic, err.message);
-  return generique;
 }
 
 /** Refus hors schéma : une seule faute, rapportée `Projet invalide : <faute>.` */
@@ -764,8 +729,8 @@ export function refusDeForme(cause: CauseDeRefus, chemin: readonly (string | num
  *  FK intra-document de `projetSchema` (`entity.presetId` → `narratif.presetsPnj`, références narratives
  *  des Effects) restent à la porte du projet : une scène seule n'a pas de narratif. Ce qui suit la porte
  *  est une faute du jeu, et se propage. */
-export function parseSceneDeProjet(scene: unknown): Scene {
-  const refus = validerFormeVivante(sceneSchema, scene);
+export function parseSceneDeProjet(scene: unknown, cat: Catalogue = catalogueDuProcessus()): Scene {
+  const refus = validerFormeVivante(sceneSchema, scene, cat);
   if (refus) throw refusDeFormeVivante('Scène', refus);
   return normalizeScene(scene as Scene);
 }
@@ -784,10 +749,10 @@ function refusDeFormeVivante(sujet: 'Projet' | 'Scène', { cause, fautes }: Refu
  *  `naval-ports.json`, invariants du bloc narratif, FK intra-document `entity.presetId` →
  *  `narratif.presetsPnj`, invariant d'identité —, validé AVANT `resolvePortRef` et `normalizeScene`.
  *  Chaque scène ressort passée par `normalizeScene` (`scene.ts`), au SEUL point d'entrée. La porte
- *  n'altère JAMAIS ce qu'on lui passe. Ce qui suit la porte travaille sur un document PROUVÉ : une
+ *  juge chaque id sous `cat`. Elle n'altère JAMAIS ce qu'on lui passe. Ce qui suit la porte travaille sur un document PROUVÉ : une
  *  exception y est une faute du jeu, pas de l'auteur, et se propage. Inverse : `projetVersDepot`. */
-export function parseProject(data: unknown): ProjectDoc {
-  const refus = validerFormeVivante(projetSchema, data);
+export function parseProject(data: unknown, cat: Catalogue = catalogueDuProcessus()): ProjectDoc {
+  const refus = validerFormeVivante(projetSchema, data, cat);
   if (refus) throw refusDeFormeVivante('Projet', refus);
   // La porte VIENT de prouver la forme : le document se relit donc sous sa VUE TS, en une conversion
   // (`ProjetProuve`, ci-dessus) plutôt que par un aller-retour `unknown`. Les champs d'identité sortent

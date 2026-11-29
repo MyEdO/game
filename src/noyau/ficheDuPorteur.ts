@@ -25,9 +25,10 @@ import { isVehicle } from '../engine/coque';
 import { isEngin } from '../engine/structures';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
 import { effectiveSkillCharKey, testValue } from '../engine/skills';
-import { effectiveTalents } from '../engine/talentEffects';
+import { effectiveTalents, reservesPropres } from '../engine/talentEffects';
 import { effectiveEntry } from '../engine/variants';
-import { isWeaponActive, itemLabel } from '../engine/items';
+import { isWearable, itemLabel } from '../engine/items';
+import { isHeld, isWeaponActive } from '../engine/weaponLoad';
 import { attackTestOf } from '../engine/combat';
 import { profilDArme, type ProfilDArme } from '../engine/weaponStats';
 import { resolveQualities } from '../engine/qualities/dispatch';
@@ -83,10 +84,10 @@ export interface ArmureDeLaFiche { localisation: { id: HitLocation; nom: PlayerT
 export interface EntreeDeLaFiche extends Renvoyable { desc: string | null }
 
 /** Une possession : l'objet qui la désigne (`uid`, le premier de celles comptées ensemble), son nom (`itemLabel`), si
- *  elle est équipée (une arme : tenue dans le set actif, `isWeaponActive`), combien en sont portées, l'argent qu'elle
- *  tient (`null` sans argent), le contenant où elle est rangée, son `uid` et son nom (`null` : en vrac), et l'objet du
- *  catalogue qu'elle instancie (`trappingId`). Des instances égales hors `uid` et `qty`, équipées de même, qui ne
- *  tiennent ni argent ni objet (`container`), se comptent ensemble. */
+ *  elle est équipée (une arme : tenue dans le set actif, `isWeaponActive` ; ce qui se porte : portée ou tenue, `isHeld`),
+ *  combien en sont portées, l'argent qu'elle tient (`null` sans argent), le contenant où elle est rangée, son `uid` et
+ *  son nom (`null` : en vrac), et l'objet du catalogue qu'elle instancie (`trappingId`). Des instances égales hors `uid`
+ *  et `qty`, équipées de même, qui ne tiennent ni argent ni objet (`container`), se comptent ensemble. */
 export interface PossessionDeLaFiche extends Renvoyable {
   uid: string;
   equipee: boolean;
@@ -107,7 +108,7 @@ export interface FicheDuPorteur {
   carriere: Renvoyable | null;
   blessures: [courant: number, max: number];
   /** Ses Points de Destin, de Chance, de Résilience et de Détermination, `null` pour un porteur qui n'en a pas (une
-   *  créature). */
+   *  créature ; la Résilience et la Détermination d'un héros 5e, `reservesPropres`). */
   destin: number | null;
   chance: number | null;
   resilience: number | null;
@@ -198,7 +199,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu): FicheDuPorte
   const possessions: PossessionDeLaFiche[] = [];
   const empilables = new Map<string, PossessionDeLaFiche>();
   for (const it of items) {
-    const equipee = it.kind === 'melee' || it.kind === 'distance' ? isWeaponActive(c, it.uid) : it.equipped;
+    const equipee = (it.kind === 'melee' || it.kind === 'distance') && !isWearable(it) ? isWeaponActive(c, it.uid) : isHeld(c, it);
     const cle = it.money || it.container ? null : `${equipee}|${jsonCanonique({ ...it, uid: undefined, qty: undefined })}`;
     const meme = cle === null ? undefined : empilables.get(cle);
     if (meme) {
@@ -222,8 +223,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu): FicheDuPorte
     espece: espece ? renvoyable('races', espece.id, espece.label) : null,
     destin: c.fate ?? null,
     chance: c.fortune ?? null,
-    resilience: c.resilience ?? null,
-    determination: c.resolve ?? null,
+    ...reservesPropres(c),
     bourse: bourseOf(c),
     mouvement: effectiveMovement(c),
     caracteristiques: CHAR_KEYS.map((cle) => ({ cle, abrege: charAbr(cle), libelle: CHAR_LABELS[cle], valeur: effectiveChar(c, cle) })),

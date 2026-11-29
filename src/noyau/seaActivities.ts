@@ -5,7 +5,7 @@ import { pushStep } from './cascade';
 import { peutTenter, refusNePeutTenter } from '../engine/skills';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { PlayerText } from '../i18n/playerText';
-import { contexteDeNaissanceDObjet, itemFromTrappingById, recomputeLoadout, autoStowNewItem } from '../engine/items';
+import { contexteDeNaissanceDObjet, itemFromTrappingById, recevoirLObjet } from '../engine/items';
 import { toBrass, fromBrass, formatMoney, PA_PER_CO } from '../engine/money';
 import { payFromGroup, payWithAllocation, soloPayer, distributeCredit, refusDeGesteSurLeGroupe, totalDesBourses } from './bourseFlow';
 import { currentPort, encLibreNominale, refusAQuai } from './portFlow';
@@ -22,17 +22,15 @@ import { activityStakeRef, refLabel, dataLabel, findNavalPortById, findVehicleBy
 import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { TravelRecapDay } from './travelFlow';
-import { toRecapLines } from './recapLine';
 import type { Get, Set } from './flowTypes';
 import type { CampaignVessel, Jeu } from './etat';
 import type { CascadeStep } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
-import {
-  choiceStep, composeRollLabel, effectiveTarget, freeCons, idDansLaSequence, monoStep, openSequence, pousseSi, quantityStep, resultLines, type RollRequest,
-} from './rollSeam';
+import { choiceStep, composeRollLabel, effectiveTarget, idDansLaSequence, monoStep, openSequence, pousseSi, quantityStep, type RollRequest } from './rollSeam';
 import {
   blessuresDeCoqueARestaurer, coqueDuNavireDeCampagne, debiterPiecesDetachees, encDePiecesDetachees,
-  noteSeaLine, openSeaHalt, patchSea, poserLesActivitesDuNavire, setVesselHull,
+  etapeDEquipage, fixerLesCritiquesDuNavire, noteSeaLine, openSeaHalt, patchSea,
+  poserLesActivitesDuNavire, reprendreLaProgressionApresLaVoile, setVesselHull,
 } from './seaVoyageFlow';
 import { actorIn } from './monde/combatants';
 import { garanti } from '../lib/garanti';
@@ -40,6 +38,11 @@ import type { CorpsDesChoix } from './choixDesFenetres';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
+import { extendedTestStep } from '../engine/tests';
+import { TIME_COST } from '../engine/timeCost';
+import { marquerLaVoileImprovisee, noteDuCritiqueDeNavire, reparationDeVoile, voileImproviseeDuNavire } from '../engine/shipCritical';
+import { ligneDeTexte } from '../engine/journal';
+import { recapDe } from './recapLine';
 
 /** Choix d'un héros pour la semaine : une Activité du catalogue 'mer' (+ mise du Commerce d'opportunité). */
 export interface SeaActivityPick {
@@ -152,9 +155,9 @@ function buildSeaChartStep(hero: Combatant, def: ActivityDef, pick: SeaActivityP
 export function buildSeaGenericStep(get: Get, set: Set, hero: Combatant, def: ActivityDef): BuiltCascadeStep | undefined {
   const spec = travelActivitySpec(hero, def)!;
   if (spec.target == null) {
-    const { consequences } = appliquerIssueActivite(get, hero, def, spec, null);
+    const { applique } = appliquerIssueActivite(get, hero, def, spec, null);
     set({ party: [...get().party] });
-    noteSeaLine(get, set, resultLines(consequences).map((l) => l.text));
+    noteSeaLine(get, set, recapDe(applique.lignes).map((l) => l.entree));
     return undefined;
   }
   const difficulty = spec.difficulty;
@@ -196,7 +199,7 @@ function validerLaSemaine(get: Get, set: Set): void {
 function openNextOpportunityTrade(get: Get, set: Set, hero: Combatant, pick: SeaActivityPick, def: ActivityDef): void {
   const invest = pick.investGold ?? 0;
   if (invest <= 0) {
-    noteSeaLine(get, set, [t('sact.tradeNoStake', { name: nomDe(hero) })]);
+    noteSeaLine(get, set, [ligneDeTexte(t('sact.tradeNoStake', { name: nomDe(hero) }))]);
     continueSeaActivitiesAfterCascade(get, set);
     return;
   }
@@ -231,7 +234,7 @@ export function continueSeaActivitiesAfterCascade(get: Get, set: Set): void {
   if (!pending.day) return;
   const plan = get().travelPlan;
   const activityLines = plan?.sea?.lines ?? [];
-  const day: TravelRecapDay = { ...pending.day, lines: [...pending.day.lines, ...toRecapLines(activityLines)] };
+  const day: TravelRecapDay = { ...pending.day, lines: [...pending.day.lines, ...recapDe(activityLines)] };
   if (plan?.sea) patchSea(get, set, { lines: [] });
   openSeaHalt(get, set, day);
 }
@@ -373,6 +376,8 @@ function choixDEntretien(get: Get, hero: Combatant, def: ActivityDef, suite: Sui
   const refusDesBlessures = etat.manquantes <= 0 ? t('sv.aucuneBlessureARestaurer')
     : plafondDesBlessures(etat) <= 0 ? t('sact.entretienSansPieces', { enc: piecesDeLaReparation(1, etat.lissage) }) : undefined;
   const critiques = etat.vessel.criticals ?? [];
+  const enMer = get().pendingSeaActivities?.escale === undefined;
+  const premierMat = enMer ? critiques.findIndex((cle) => reparationDeVoile(cle) !== undefined) : -1;
   return choiceStep({
     id: idDansLaSequence(get, 'merEntretienChoix', 'seaActivities'), kind: 'merEntretienChoix',
     label: dataLabel(def.label), icon: ICONE_ENTRETIEN, actorId: hero.id,
@@ -386,10 +391,19 @@ function choixDEntretien(get: Get, hero: Combatant, def: ActivityDef, suite: Sui
         detail: t('sact.entretienBareme', { enc: piecesDeLaReparation(1, etat.lissage), n: REPARATION.piecesBlessuresParTranche }),
         refus: refusDesBlessures,
       }] : []),
-      ...critiques.flatMap((note, index) => suite.critiquesTentes?.includes(String(index)) ? [] : [{
-        key: String(index), label: t('sact.entretienCritique', { note }), detail: t('sact.entretienCoutMateriaux', { enc: etat.taille }),
-        refus: refusDuCritique(etat) ?? refusMetier,
-      }]),
+      ...critiques.flatMap((cle, index) => {
+        if (suite.critiquesTentes?.includes(String(index))) return [];
+        const voilure = enMer ? reparationDeVoile(cle) : undefined;
+        if (voilure) return index === premierMat ? [{
+          key: String(index), label: t('sact.entretienVoileImprovisee'),
+          detail: t('sact.entretienVoileProgression', { courant: 0, cible: voilure.dr }),
+          refus: voileImproviseeDuNavire(critiques) ? t('sact.entretienMatATerre') : undefined,
+        }] : [];
+        return [{
+          key: String(index), label: t('sact.entretienCritique', { note: noteDuCritiqueDeNavire(cle) }),
+          detail: t('sact.entretienCoutMateriaux', { enc: etat.taille }), refus: refusDuCritique(etat) ?? refusMetier,
+        }];
+      }),
       { key: 'terminer', label: t('sact.entretienTerminer') },
     ],
     defaultChoice: 'terminer',
@@ -409,11 +423,16 @@ function ouvrirChoixEntretien(get: Get, set: Set, hero: Combatant, def: Activity
   }
 }
 
+function lignesDEntretien(message?: string) {
+  return message ? [ligneDeTexte(message)] : [];
+}
+
 function repriseDEntretien(get: Get, set: Set, hero: Combatant, def: ActivityDef, suite: SuiteDEntretien, message?: string) {
   const choix = choixDEntretien(get, hero, def, suite);
   const raison = message ?? (typeof choix === 'string' ? choix : undefined);
   if (choix && typeof choix !== 'string') pushStep(set, () => choix, 'seaActivities');
-  return raison ? { consequences: freeCons([raison]) } : undefined;
+  const lignes = lignesDEntretien(raison);
+  return lignes.length ? { applique: { lignes, faits: [] } } : undefined;
 }
 
 function testDEntretien(
@@ -423,7 +442,7 @@ function testDEntretien(
   const spec = travelActivitySpec(hero, def, { mods: etat.mod });
   if (!spec || spec.target == null || spec.refus) return undefined;
   const label = kind === 'merEntretienUsure'
-    ? t('sact.entretienUsure') : t('sact.entretienCritique', { note: String(meta?.cibleCritique) });
+    ? t('sact.entretienUsure') : t('sact.entretienCritique', { note: noteDuCritiqueDeNavire(String(meta?.cibleCritique)) });
   return monoStep({
     id: idDansLaSequence(get, kind, 'seaActivities'), kind, actor: hero, icon: ICONE_ENTRETIEN,
     label: composeRollLabel(hero, label, spec.test),
@@ -434,7 +453,7 @@ function testDEntretien(
   });
 }
 
-function critiqueVise(step: CascadeStep, etat: EtatDEntretien, index: number): string | undefined {
+function critiqueVise(step: CascadeStep, etat: Pick<EtatDEntretien, 'vessel'>, index: number): string | undefined {
   const snapshot = step.meta?.critiques;
   const critiques = etat.vessel.criticals ?? [];
   return Array.isArray(snapshot) && snapshot.length === critiques.length && critiques.every((note, i) => note === snapshot[i])
@@ -445,7 +464,7 @@ function preparerTravaux(get: Get, set: Set, step: CascadeStep, hero: Combatant,
   const choix = step.chosen;
   if (!choix || choix === 'terminer') return;
   const etat = etatDEntretien(get);
-  if (typeof etat === 'string') return { consequences: freeCons([etat]) };
+  if (typeof etat === 'string') return { applique: { lignes: [ligneDeTexte(etat)], faits: [] } };
   const refusMetier = refusDesTestsDEntretien(hero, def);
   let suivant: BuiltCascadeStep | undefined;
   let refus: string | undefined;
@@ -463,14 +482,25 @@ function preparerTravaux(get: Get, set: Set, step: CascadeStep, hero: Combatant,
     });
   } else {
     const index = Number(choix);
-    const note = critiqueVise(step, etat, index);
-    refus = note === undefined ? t('sact.entretienTravauxCaducs') : refusDuCritique(etat) ?? refusMetier;
+    const cle = critiqueVise(step, etat, index);
+    const voilure = cle !== undefined && get().pendingSeaActivities?.escale === undefined ? reparationDeVoile(cle) : undefined;
+    if (voilure) {
+      if (voileImproviseeDuNavire(etat.vessel.criticals)) return repriseDEntretien(get, set, hero, def, suite, t('sact.entretienMatATerre'));
+      const enCours = { ...suite, critiquesTentes: [...(suite.critiquesTentes ?? []), choix] };
+      const test = testDeLaVoileImprovisee(get, def, {
+        ...enCours, equipageVoileImprovisee: true, ouvrageDR: 0, herosEntretien: hero.id,
+        indexCritique: index, critiques: [...(etat.vessel.criticals ?? [])],
+      }, voilure);
+      if (test) { pushStep(set, () => test, 'seaActivities'); return; }
+      return repriseDEntretien(get, set, hero, def, enCours, t('sact.entretienVoileSansEquipage'));
+    }
+    refus = cle === undefined ? t('sact.entretienTravauxCaducs') : refusDuCritique(etat) ?? refusMetier;
     if (!refus) suivant = quantityStep({
       id: idDansLaSequence(get, 'merEntretienMateriaux', 'seaActivities'), kind: 'merEntretienMateriaux',
       actorId: hero.id, icon: ICONE_ENTRETIEN, label: t('sact.entretienVentilation', { enc: etat.taille }),
       ...ventilationDuCritique(etat), unit: t('sact.entretienUnitePieces'),
       meta: {
-        ...suite, cibleCritique: note, indexCritique: index, critiques: [...(etat.vessel.criticals ?? [])],
+        ...suite, cibleCritique: cle, indexCritique: index, critiques: [...(etat.vessel.criticals ?? [])],
         critiquesTentes: [...(suite.critiquesTentes ?? []), choix],
       },
     });
@@ -523,20 +553,79 @@ function soinDuCritique(
   if (cale.removed !== bois) return t('sact.entretienSansMateriaux', { enc: etat.taille });
   // MDG 15 l.306
   const critiques = (etat.vessel.criticals ?? []).filter((_, i) => i !== index);
-  set({ party: debit.party, vessel: { ...debit.vessel, criticals: critiques, cargo: cale.lots } });
+  set({ party: debit.party });
+  fixerLesCritiquesDuNavire(get, set, { ...debit.vessel, cargo: cale.lots }, critiques);
   suite.critiquesTentes = (suite.critiquesTentes ?? []).map(Number).filter((i) => i !== index)
     .map((i) => String(i > index ? i - 1 : i));
-  return t('sact.entretienCritiqueRepare', { note, pieces, bois });
+  return t('sact.entretienCritiqueRepare', { note: noteDuCritiqueDeNavire(note), pieces, bois });
+}
+
+/** MDG 13 l.718 ; MDG 14 l.116-124 ; LDB 12 l.170-174 */
+function testDeLaVoileImprovisee(
+  get: Get, def: ActivityDef, meta: NonNullable<CascadeStep['meta']>, voilure: NonNullable<ReturnType<typeof reparationDeVoile>>,
+): BuiltCascadeStep | undefined {
+  const step = etapeDEquipage(get, voilure.testType.id, 'merEntretienCritique', activityStakeRef(def.id), { difficulty: voilure.difficulty, icon: ICONE_ENTRETIEN });
+  if (!step?.participants?.some((part) => !part.refus)) return undefined;
+  return { ...step, meta: { ...step.meta, ...meta } };
+}
+
+function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: ActivityDef, suite: SuiteDEntretien) {
+  const hero = actorIn(get(), String(step.meta?.herosEntretien));
+  if (!hero) return;
+  const reprendLeJour = step.meta?.repriseProgression === true;
+  const reprendre = (message?: string) => {
+    if (!reprendLeJour) return repriseDEntretien(get, set, hero, def, suite, message);
+    const lignes = lignesDEntretien(message);
+    noteSeaLine(get, set, lignes);
+    return { applique: { lignes, faits: [] }, insert: reprendreLaProgressionApresLaVoile(get, set) };
+  };
+  const vessel = get().vessel;
+  const index = Number(step.meta?.indexCritique);
+  const cle = vessel ? critiqueVise(step, { vessel }, index) : undefined;
+  const voilure = cle === undefined ? undefined : reparationDeVoile(cle);
+  if (!voilure || cle === undefined) return reprendre(t('sact.entretienTravauxCaducs'));
+  if (step.options && step.chosen !== 'poursuivre') return reprendre();
+  if (voileImproviseeDuNavire(vessel?.criticals)) return reprendre(t('sact.entretienMatATerre'));
+  if (step.options) {
+    if (!step.meta) return reprendre();
+    const prochain = testDeLaVoileImprovisee(get, def, step.meta, voilure);
+    return prochain ? { insert: [prochain] } : reprendre(t('sact.entretienVoileSansEquipage'));
+  }
+  if (!step.result) return;
+  const resultat = extendedTestStep(Number(step.meta?.ouvrageDR ?? 0), step.result, voilure.dr);
+  get().avancerLeTemps(TIME_COST.combatRound);
+  if (resultat.done) {
+    const actuel = get().vessel;
+    const cleActuelle = actuel && critiqueVise(step, { vessel: actuel }, index);
+    if (!actuel || cleActuelle !== cle) return reprendre(t('sact.entretienTravauxCaducs'));
+    const critiques = (actuel.criticals ?? []).map((c) => reparationDeVoile(c) ? marquerLaVoileImprovisee(c) : c);
+    fixerLesCritiquesDuNavire(get, set, actuel, critiques);
+    return reprendre(t('sact.entretienVoileInstallee'));
+  }
+  const prochain = choiceStep({
+    id: idDansLaSequence(get, 'merEntretienCritique', reprendLeJour ? 'travelDay' : 'seaActivities'), kind: 'merEntretienCritique',
+    label: t('sact.entretienVoileProgression', { courant: resultat.total, cible: voilure.dr }),
+    icon: ICONE_ENTRETIEN, actorId: hero.id,
+    options: [
+      { key: 'poursuivre', label: t('sact.entretienVoileContinuer') },
+      { key: 'terminer', label: t('sact.entretienTerminer') },
+    ],
+    meta: { ...step.meta, ouvrageDR: resultat.total },
+  });
+  return prochain ? { insert: [prochain] } : undefined;
 }
 
 function appliquerEntretien(get: Get, set: Set, step: CascadeStep, hero: Combatant | undefined) {
   const suite = suiteDEntretien(step);
   const def = suite && activityById(suite.activityId);
+  if (step.meta?.equipageVoileImprovisee === true && suite && def?.resolver === 'shipMaintenance') {
+    return appliquerVoileImprovisee(get, set, step, def, suite);
+  }
   if (!hero || hero.dead || hero.outOfRencontre || !suite) return;
-  if (def?.resolver !== 'shipMaintenance') return { consequences: freeCons([t('sact.entretienIndisponible')]) };
+  if (def?.resolver !== 'shipMaintenance') return { applique: { lignes: [ligneDeTexte(t('sact.entretienIndisponible'))], faits: [] } };
   if (step.kind === 'merEntretienChoix') return preparerTravaux(get, set, step, hero, def, suite);
   const etat = etatDEntretien(get);
-  if (typeof etat === 'string') return { consequences: freeCons([etat]) };
+  if (typeof etat === 'string') return { applique: { lignes: [ligneDeTexte(etat)], faits: [] } };
 
   if (step.kind === 'merEntretienBlessures') {
     return repriseDEntretien(get, set, hero, def, suite, soinDesBlessures(get, set, etat, step.amount ?? 0));
@@ -554,8 +643,9 @@ function appliquerEntretien(get: Get, set: Set, step: CascadeStep, hero: Combata
     return repriseDEntretien(get, set, hero, def, suite);
   }
   if (!step.result?.success) return repriseDEntretien(get, set, hero, def, suite, t('sact.entretienEchec'));
-  if (step.skill && !peutTenter(hero, { skill: step.skill })) {
-    return repriseDEntretien(get, set, hero, def, suite, refusNePeutTenter(hero, { skill: step.skill }));
+  const skill = step.teste?.skill;
+  if (skill && !peutTenter(hero, { skill })) {
+    return repriseDEntretien(get, set, hero, def, suite, refusNePeutTenter(hero, { skill }));
   }
   if (step.kind === 'merEntretienUsure') {
     return repriseDEntretien(get, set, hero, def, suite, soinDUsure(get, set, etat));
@@ -590,9 +680,7 @@ export const TABLES = {
         const it = itemFromTrappingById('carte-marine', get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero));
         if (it) {
           it.price = { gold: Math.max(0, step.result.sl), silver: 0, brass: 0 };
-          hero.items = [...(hero.items ?? []), it];
-          autoStowNewItem(hero, it); // #204 : rangement par défaut
-          recomputeLoadout(hero);
+          recevoirLObjet(hero, it);
         }
         // MDG 15
         j.push(t('sact.chartOk', { name: nomDe(hero), gold: Math.max(0, step.result.sl) }));
@@ -607,7 +695,7 @@ export const TABLES = {
         j.push(t('sact.chartKo', { name: nomDe(hero) }));
       }
       set({ party: [...get().party] });
-      return { consequences: freeCons(j) };
+      return { applique: { lignes: j.map((x) => ligneDeTexte(x)), faits: [] } };
     },
     /** Chemin GÉNÉRIQUE data-driven (`merActiviteGenerique`) : recompose `travelActivitySpec` (déterministe,
      *  pas de RNG) depuis `meta.activityId` et applique l'issue de l'Activité au jet DÉJÀ résolu
@@ -617,9 +705,9 @@ export const TABLES = {
       const def = typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId) : undefined;
       const spec = def ? travelActivitySpec(hero, def) : null;
       if (!def || !spec) return;
-      const { consequences } = appliquerIssueActivite(get, hero, def, spec, step.result);
+      const { applique } = appliquerIssueActivite(get, hero, def, spec, step.result);
       set({ party: [...get().party] });
-      return { consequences };
+      return { applique };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   issuesDeTestEtendu: {
@@ -633,10 +721,10 @@ export const TABLES = {
       const pct = opportunityTradePct(total);
       const back = Math.floor((investBrass * pct) / 100);
       distributeCredit(get, set, fromBrass(back));
-      const line = t('sact.tradeDone', { name: nomDe(hero), stake: formatMoney(fromBrass(investBrass)), back: formatMoney(fromBrass(back)), pct });
+      const line = ligneDeTexte(t('sact.tradeDone', { name: nomDe(hero), stake: formatMoney(fromBrass(investBrass)), back: formatMoney(fromBrass(back)), pct }));
       noteSeaLine(get, set, [line]);
       continueSeaActivitiesAfterCascade(get, set);
-      return { consequences: freeCons([line]) };
+      return { applique: { lignes: [line], faits: [] } };
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,
 } satisfies FragmentDeTables;

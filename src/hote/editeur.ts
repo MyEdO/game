@@ -16,10 +16,10 @@ import {
   coinsDuCalque,
   planDuCalque,
   type CalquesStockes,
-  capDeLEntite,
-  capsOfferts,
+  capsDeLaPose,
   entiteDeLaSelection,
   ficheEditee,
+  ficheDePersonnage,
   fichesDePersonnage,
   nomDEntite,
   presetDuNarratif,
@@ -87,7 +87,6 @@ import {
   refusDOuvrage,
   selRect,
   effectZoneRect,
-  ENTREES_DE_DOSSIER,
   isRoomZone,
   poigneeDeLaSelection,
   sameSel,
@@ -158,8 +157,6 @@ import {
   listesDeSorts,
   sortsImprimes,
   aLEchelleDesPonts,
-  rectangleDesPonts,
-  refusDePoseDesPonts,
   CAPS_DES_PONTS,
   TYPES_DE_NAVIRE,
   vueDeLaScene,
@@ -172,7 +169,10 @@ import {
   type FormeDEtatKind,
   planDuLieuOuvert,
   nomDuPoi,
+  offresAuChoix,
+  offresDeLaScene,
   offresDeLEtablissement,
+  type ChangementDOffre,
   placeServices,
   typesDEtablissement,
   type OutilDeLaCarte,
@@ -201,7 +201,7 @@ import { tableTotale } from '../lib/tableTotale';
  * le dépôt (`GET depot/<id>`, ci-dessus), passé par la porte (`projetDuDepot`), qui s'y enregistre ; avec `calques`, le
  * texte des calques que l'hôte gardait pour cette campagne (`CalquesStockes`, `src/noyau/edition/calque.ts`), retirés
  * s'ils ne sont pas du format courant (`FORMAT_CALQUES`) ou pas du JSON ; avec `manifeste`, le texte de l'index des
- * chapitres du `Source/` que sert le poste (`GET source/manifest.json`, `Manifeste`, `src/data/source/chapitres.ts`).
+ * chapitres du `Source/` que sert le poste (`GET source/manifest.json`, `Manifeste`, `src/data/schemas/source/chapitres.ts`).
  *
  * Un geste d'édition est soit un geste du pointeur, `{ geste: 'appui' | 'glisse' | 'relache', point: { case: { x, y },
  * f: { x, y } } }` (la case touchée en entiers, le point de la carte touché en cases continues, une case centrée sur
@@ -301,7 +301,8 @@ export interface ZonesDeLEditeur {
   /**
    * un choix des outils : sélection, terrain, hauteur, murs, volée, crénelage, décor, personnage, navire, emplacement
    * de siège, départ des héros, entrée, architecture, zone, gomme ; l'actif pressé ; le navire refusé, la raison dite,
-   * dans une scène qui n'est pas à l'échelle des ponts (`aLEchelleDesPonts`). Sur la carte du monde ouverte, ceux de
+   * dans une scène qui n'est pas à l'échelle des ponts (`aLEchelleDesPonts`), et le personnage sous un catalogue sans
+   * fiche (`refusDuPersonnage`), sa référence `null` faute d'outil personnage en main. Sur la carte du monde ouverte, ceux de
    * son plan (`OUTILS_DE_LA_CARTE`) : `outil/select`, l'appui sur un lieu le sélectionne et son glissé le déplace
    * (`majLieu`, borné, un cran pour le glissé), sur une route la sélectionne ; `outil/lieu`, l'appui sur le fond pose
    * un lieu neuf au point (`ajouterLieu`), sélectionné ; `outil/chemin`, l'appui sur un lieu tire une route que le
@@ -405,14 +406,19 @@ export interface ZonesDeLEditeur {
    * départ (`startMessage`), son texte en `saisieMultiligne`, vidé le retirant avec sa provenance, la matière de
    * chaque partie de relief (`PARTS_RELIEF`) en liste parmi `matieresDe('relief')`,
    * sa toiture par défaut, couverture en liste, pente et comble à la réglette, son repos sur place, ses lieux et sa
-   * qualité (`QUALITES_DE_REPOS`), ses drapeaux de départ, chacun pressé s'il est vrai, que sa pression bascule, puis en liste, à
+   * qualité (`QUALITES_DE_REPOS`), et, quand la scène offre l'auberge (`offresDeLaScene`),
+   * `scene/repos/offre/<offre>/retirer` par offre qu'elle vend puis `scene/repos/offre/ajouter`, en liste,
+   * `scene/repos/offre/ajouter/<offre>` par offre qu'elle ne vend pas (`boutonsDesOffres`), et, dès qu'elle déclare ses
+   * offres, auberge ou non, `scene/repos/offres/retirer`, qui les retire, celles du catalogue revenant,
+   * ses drapeaux de départ, chacun pressé s'il est vrai, que sa pression bascule, puis en liste, à
    * retirer, et le formulaire qui en ajoute un, vrai, puis ses ancres de bataille : de chacune sa Scène de Round en
    * liste (`ciblesDAncreDeBataille`), sa case, la poser à la case pointée, refusé sans case pointée, la retirer, puis
    * en liste chaque Scène de Round à ancrer.
    *
    * Chaque bouton joue `{ geste: 'scene', patch }` (`PatchDeScene`), `patch` portant `scalaires` (`desc`, `ambiance`,
    * `weather`, `couvre`, `groups`, `metresPerTile`, `ambientLight`, `environment`, `null` retirant le champ),
-   * `dimensions` (`{ w, h, decalage? }`), `nord` (`null` : vers le haut du plan), `relief`, `toiture`, `repos` (`lieux`, `qualite`), `drapeaux`
+   * `dimensions` (`{ w, h, decalage? }`), `nord` (`null` : vers le haut du plan), `relief`, `toiture`,
+   * `repos` (`lieux`, `qualite`, `offre` : `{ ajouter }` ou `{ retirer }`, `offres: null`), `drapeaux`
    * (`null` retirant le drapeau), `musique` (`{ piste, id }`, `id` `null` : silence, absent : automatique) ou `stations` (`{ ajouter }`, `{ rang, sceneId?, pos? }`
    * ou `{ retirer }`, refusé à un rang absent). `zoneJouable: null` (option de l'outil zone jouable) retire la zone jouable.
    *
@@ -474,7 +480,7 @@ export interface ZonesDeLEditeur {
    * rôle au combat (`combat`) ses options, ses Compétences, le tirage de ses Caractéristiques, son embuscade et, s'il en
    * porte ou si sa fiche ouvre une liste de sorts sans imprimer les siens, ses sorts choisis (`combat.spells`) ; son
    * profil personnalisé (`statblock`), champ par champ ; puis sa contrepartie d'amateur des arts (`amateur`), son
-   * marchand (`merchant`), son jeu de taverne (`tavernGame`), son
+   * marchand (`merchant`), son jeu de taverne (`tavernGame`), sa veille des malades (`veilleLesMalades`), son
    * apparence (`appearance`), sans tenue pour un PNJ de carrière, ses couleurs par emplacement de palette, son
    * animation (`anim`) et, d'une coque, son véhicule (`vehicule`), ses Améliorations (`upgrades`) et ses postes (`postes`),
    * au contexte de sa fiche (`choixDuChamp`) : un preset, chacun de ceux que le narratif déclare, par son nom (toute référence narrative
@@ -572,7 +578,7 @@ export interface ZonesDeLEditeur {
    * coupe la ligne de vue, si elle barre le passage à tous ; sa couche ; d'un déclencheur, s'il ne joue qu'une fois ;
    * d'un déclencheur ou d'une zone d'effet, les entrées de fiche qu'il couvre (`couvre`), chacune sur sa ligne, son
    * texte coupé au mot, puis en liste, à retirer, ou une ligne qui dit qu'il n'en couvre aucune, puis, en liste, chaque
-   * entrée des fiches commitées qu'il ne couvre pas (`ENTREES_DE_DOSSIER`), à couvrir ;
+   * entrée des fiches que l'hôte sert qu'il ne couvre pas (`SessionDEdition.entreesDeFiche`), à couvrir ;
    *
    * d'une zone d'effet encore, le formulaire tiré du schéma de son Test de traversée (`crossTest`), de ses effets à
    * la traversée (`onCross`) et à chaque Round (`perRound`), et, quand elle barre le passage, des groupes qu'elle bloque
@@ -804,7 +810,7 @@ function options(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
   }
   if (outil.mode === 'entite') {
     const kind = outil.kind;
-    const offerts = kind === 'prop' ? props : fichesDePersonnage();
+    const offerts = kind === 'prop' ? props : fichesDePersonnage(s.catalogue);
     return [choix(kind === 'prop' ? 'decors' : 'fiches', t(kind === 'prop' ? 'ecran.editeur.decors' : 'ecran.editeur.fiches'),
       offerts.map((o) => boutonDEdition(`${kind}/${o.id}`, o.label, { geste: 'outil', outil: { mode: 'entite', kind, ref: o.id } }, outil.ref === o.id)), 'liste')];
   }
@@ -928,8 +934,9 @@ const identifiantsDesElements = (famille: 'action' | 'noeud' | 'choix' | 'stade'
 const identifiantsDesActions = (ent: Scene['entities'][number]): Formulaire[] =>
   identifiantsDesElements('action', (ent.usable?.actions ?? []).map((a) => a.id), (id) => t('ecran.editeur.action.identifier', { id }));
 
-/** Par entrée des fiches commitées, son texte coupé au mot. */
-const COURT_DE_L_ENTREE = new Map(ENTREES_DE_DOSSIER.map((e) => [e.id, coupeAuMot(e.libelle, 70)]));
+/** Par entrée des fiches que l'hôte sert à la session `s`, son texte coupé au mot. */
+const courtDesEntrees = (s: SessionDEdition): ReadonlyMap<string, string> =>
+  new Map(s.entreesDeFiche.map((e) => [e.id, coupeAuMot(e.libelle, 70)]));
 
 /** La liste d'ids `poses` à l'id `id`, tirés du catalogue `catalogue` (le texte de chaque id), dite par les textes
  *  `ecran.editeur.<famille>.*` : une ligne par id posé, son texte, ou la ligne qui dit qu'il n'y en a aucun ; la liste
@@ -949,14 +956,20 @@ function listeDIds(id: string, famille: 'zone.couvre' | 'scene.groupes', poses: 
   ];
 }
 
-/** Les entrées de fiche couvertes (`couvre`), à l'id `id` (`listeDIds`), parmi les entrées des fiches commitées. */
-const couverture = (id: string, couvre: readonly string[] | undefined, jeu: (couvre: string[] | null) => GesteDEdition): (Choix | Ligne)[] =>
-  listeDIds(id, 'zone.couvre', couvre, COURT_DE_L_ENTREE, jeu);
+/** Les entrées de fiche couvertes (`couvre`), à l'id `id` (`listeDIds`), parmi les entrées des fiches que l'hôte sert
+ *  à la session `s`. */
+const couverture = (s: SessionDEdition, id: string, couvre: readonly string[] | undefined, jeu: (couvre: string[] | null) => GesteDEdition): (Choix | Ligne)[] =>
+  listeDIds(id, 'zone.couvre', couvre, courtDesEntrees(s), jeu);
 
 /** Pourquoi l'outil ne pose pas de navire dans `scene` : elle n'est pas à l'échelle des ponts
  *  (`aLEchelleDesPonts`) ; `null` s'il s'y pose. */
 const refusDuNavire = (scene: Scene): string | null =>
   aLEchelleDesPonts(scene) ? null : t('ecran.editeur.navire.echelle', { m: sceneMetresPerTile(scene) });
+
+/** Pourquoi l'outil ne pose pas de personnage sous le catalogue de la session `s` : il ne porte aucune fiche
+ *  (`fichesDePersonnage`) ; `null` s'il en porte. */
+const refusDuPersonnage = (s: SessionDEdition): string | null =>
+  fichesDePersonnage(s.catalogue).length ? null : t('ecran.editeur.personnage.sansFiche');
 
 /** Les couches de la vue de la scène éditée de `s` (`vueDeLaScene`), dans l'ordre. */
 const couchesDeLaVue = (s: SessionDEdition): number[] => vueDeLaScene(s).layers.map((l) => l.z).sort((a, b) => a - b);
@@ -967,19 +980,18 @@ const choixDeLaCouche = (s: SessionDEdition, id: string, z: number, jeu: (z: num
     .map((c) => boutonDEdition(`${id}/${c}`, t('ecran.editeur.couche', { z: c }), jeu(c), c === z)));
 
 /** L'inspecteur de l'entité sélectionnée de la session `s` : son nom ; le type d'un décor, la fiche d'un personnage du
- *  bestiaire ; son cap parmi ceux que son type admet (`capsOfferts`) ; sa couche ; la lumière, les places et l'identifiant
+ *  bestiaire ; son cap parmi ceux que son type admet (`capsDeLaPose`) ; sa couche ; la lumière, les places et l'identifiant
  *  de chaque action d'un décor ;
  *  le poste d'un emplacement de siège et l'équipage exposé d'une coque ; l'inventaire d'un personnage, son parcours de carrière, son
  *  profil porté, ses sorts, ses rencontres, et le formulaire qui en pose une troupe ; les entrées de fiche qu'elle
  *  couvre ; le formulaire tiré du schéma de son type (`formulaireDe`) ; la supprimer. */
 function inspecteurDEntite(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Ligne | Bouton | Formulaire)[] {
-  const fiches = fichesDePersonnage();
+  const fiches = fichesDePersonnage(s.catalogue);
   const types = ent.kind === 'prop' ? props : fiches.some((f) => f.id === ent.creature?.id) ? fiches : [];
   const scene = sceneEditee(s);
-  const cap = rectangleDesPonts(scene, ent)?.cap ?? capDeLEntite(ent);
-  const caps = capsOfferts(ent).map((c) => boutonDEdition(
-    `entite/cap/${c}`, t(`ecran.editeur.cap.${c}`), { geste: 'entite', patch: { facing: c } },
-    c === cap, refusDePoseDesPonts(scene, { ...ent, facing: c }) ?? null,
+  const pose = capsDeLaPose(scene, ent, s.catalogue);
+  const caps = pose.caps.map(({ cap: c, refus }) => boutonDEdition(
+    `entite/cap/${c}`, t(`ecran.editeur.cap.${c}`), { geste: 'entite', patch: { facing: c } }, c === pose.tenu, refus,
   ));
   return [
     formulaireDuNom(ent.label, true),
@@ -992,8 +1004,8 @@ function inspecteurDEntite(s: SessionDEdition, ent: Scene['entities'][number]): 
     ...(ent.postes?.length || ent.vehicule
       ? equipe(s, ent, 'equipage', ent.crewIds ?? [], (crewIds) => ({ geste: 'entite', patch: { crewIds } }))
       : []),
-    ...(ent.kind === 'personnage' ? [...inventaire(s, ent), ...carrieres(ent), ...profilDeLEntite(s, ent), ...sorts(s, ent), ...rencontres(s, ent), formulaireDeLaTroupe()] : []),
-    ...couverture('entite/couvre', ent.couvre, (couvre) => ({ geste: 'entite', patch: { couvre } })),
+    ...(ent.kind === 'personnage' ? [...inventaire(s, ent), ...carrieres(s, ent), ...profilDeLEntite(s, ent), ...sorts(s, ent), ...rencontres(s, ent), formulaireDeLaTroupe()] : []),
+    ...couverture(s, 'entite/couvre', ent.couvre, (couvre) => ({ geste: 'entite', patch: { couvre } })),
     ...formulaireDuPorteur(s, { sorte: 'entite', id: ent.id }, ent),
     boutonDEdition('entite/supprimer', t('ecran.editeur.inspecteur.supprimer'), { geste: 'supprimer' }),
   ];
@@ -1118,14 +1130,14 @@ function inventaire(s: SessionDEdition, ent: Scene['entities'][number]): (Choix 
   ];
 }
 
-/** Le parcours de carrière du personnage `ent`, s'il part d'une fiche du bestiaire (EDO 11 l.19) :
- *  chaque carrière, la dernière actuelle, à son Niveau ou à retirer ; les Talents choisis de chacun de ses Niveaux
- *  atteints ; la Compétence de chacun de ses emplacements à choix ; une carrière à ajouter, qui devient l'actuelle ;
- *  chaque emplacement de dotation de l'actuelle, l'emplacement de la branche choisie dessous. Ce que l'auteur ne choisit
- *  pas se tire au spawn (« Tiré »).
+/** Le parcours de carrière du personnage `ent`, s'il part d'une fiche du catalogue de la session `s`
+ *  (`ficheDePersonnage`, EDO 11 l.19), au porteur de son profil : chaque carrière, la dernière actuelle, à son Niveau
+ *  ou à retirer ; les Talents choisis de chacun de ses Niveaux atteints ; la Compétence de chacun de ses emplacements à
+ *  choix ; une carrière à ajouter, qui devient l'actuelle ; chaque emplacement de dotation de l'actuelle, l'emplacement
+ *  de la branche choisie dessous. Ce que l'auteur ne choisit pas se tire au spawn (« Tiré »).
  *  Chaque bouton écrit le parcours entier, retouché (`parcoursRetouche`). */
-function carrieres(ent: Scene['entities'][number]): (Choix | Ligne | Bouton)[] {
-  const fiche = fichesDePersonnage().find((f) => f.id === ent.creature?.id);
+function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Ligne | Bouton)[] {
+  const fiche = ficheDePersonnage(ent.creature?.id, s.catalogue);
   if (ent.statblock || ent.presetId || !fiche) return [];
   const p: ParcoursDeCarriere = parcoursDe(ent) ?? { carrieres: {} };
   const porteur = porteurDuProfil(fiche);
@@ -1193,7 +1205,7 @@ function carrieres(ent: Scene['entities'][number]): (Choix | Ligne | Bouton)[] {
  *  Compétences à la valeur de leur Test, ses Talents, ses possessions et ses mentions, une ligne par nature. */
 function profilDeLEntite(s: SessionDEdition, ent: Scene['entities'][number]): Ligne[] {
   const scene = sceneEditee(s);
-  const porte = ficheEditee(ent, projetEdite(s).narratif);
+  const porte = ficheEditee(ent, projetEdite(s).narratif, s.catalogue);
   const fiche = porte && ficheDuCombattant(porte, (id) => {
     const e = scene.entities.find((x) => x.id === id);
     return e && nomALEcran(s, e);
@@ -1216,7 +1228,7 @@ function profilDeLEntite(s: SessionDEdition, ent: Scene['entities'][number]): Li
  *  imprime ; sinon, s'il a une liste de sorts (`listesDeSorts`), ses sorts au combat, choisis et tirés (`sortsDuPnj`).
  *  Les sorts choisis s'écrivent au formulaire tiré du schéma (`formulaireDe`). */
 function sorts(s: SessionDEdition, ent: Scene['entities'][number]): Ligne[] {
-  const fiche = ficheEditee(ent, projetEdite(s).narratif);
+  const fiche = ficheEditee(ent, projetEdite(s).narratif, s.catalogue);
   if (!fiche) return [];
   const liste = (ids: readonly string[]) => ids.map((id) => findSpellById(id)?.label ?? id).join(', ') || t('ecran.editeur.profil.aucun');
   const imprimes = sortsImprimes(fiche.porteurDeFiche);
@@ -1513,7 +1525,7 @@ function inspecteurDeZone(s: SessionDEdition, zone: ZoneLue): (Choix | Ligne | B
       boutonDEdition('zone/pleine', t('ecran.editeur.zone.emprise.pleine'), sur({ pleine: true }), false, ez.tiles ? null : t('ecran.editeur.zone.emprise.dejaPleine')),
       boutonDEdition('zone/blocksLoS', t('ecran.editeur.zone.blocksLoS'), sur({ blocksLoS: !ez.blocksLoS }), !!ez.blocksLoS),
       boutonDEdition('zone/barrier', t('ecran.editeur.zone.barrier'), sur({ barrier: !ez.barrier }), !!ez.barrier),
-      ...couverture('zone/couvre', ez.couvre, (couvre) => sur({ couvre })),
+      ...couverture(s, 'zone/couvre', ez.couvre, (couvre) => sur({ couvre })),
       ...formulaireDuPorteur(s, { sorte: 'zone', id: ez.id }, ez),
     );
   }
@@ -1523,7 +1535,7 @@ function inspecteurDeZone(s: SessionDEdition, zone: ZoneLue): (Choix | Ligne | B
     return [ligne('zone/poignee', t('ecran.editeur.zone.poignee')), ...inspecteurDuPorteur(s, 'zone', { sorte: 'declencheur', id: declencheur.id }, [
       ...propre,
       boutonDEdition('zone/uneFois', t('ecran.editeur.zone.uneFois'), sur({ once: !declencheur.once }), !!declencheur.once),
-      ...couverture('zone/couvre', declencheur.couvre, (couvre) => sur({ couvre })),
+      ...couverture(s, 'zone/couvre', declencheur.couvre, (couvre) => sur({ couvre })),
     ])];
   }
   if (sel?.type === 'restZone') {
@@ -1759,6 +1771,18 @@ function sensDeLaRoute(s: SessionDEdition, route: DonneeDuPorteur['route']): Cho
   return [choix('route/sens', t('ecran.editeur.route.sens'), sens)];
 }
 
+/** Les boutons des offres d'auberge `offres` d'un hébergement sous l'id `prefixe` (`offresAuChoix`) : `<prefixe>/offre/<offre>/retirer`
+ *  par offre qu'il vend, puis `<prefixe>/offre/ajouter`, en liste, `<prefixe>/offre/ajouter/<offre>` par offre qu'il ne vend
+ *  pas, chacun jouant `geste(changement)` : ceux d'un établissement de lieu (`propresDuLieu`) et ceux de la scène
+ *  (`inspecteurDeScene`). #4277 #5149 */
+function boutonsDesOffres(prefixe: string, offres: ReturnType<typeof offresAuChoix>, geste: (c: ChangementDOffre) => GesteDEdition): (Choix | Bouton)[] {
+  const aAjouter = offres.filter((o) => !o.vendue);
+  return [
+    ...offres.filter((o) => o.vendue).map((o) => boutonDEdition(`${prefixe}/offre/${o.id}/retirer`, t('ecran.editeur.offre.retirer', { offre: o.libelle }), geste({ retirer: o.id }))),
+    ...(aAjouter.length ? [choix(`${prefixe}/offre/ajouter`, t('ecran.editeur.offre.ajouter'), aAjouter.map((o) => boutonDEdition(`${prefixe}/offre/ajouter/${o.id}`, o.libelle, geste({ ajouter: o.id }))), 'liste')] : []),
+  ];
+}
+
 /** Les éléments propres du lieu `lieu` de la session `s` : « Plan du lieu », pressé quand son plan est ouvert, qui
  *  l'ouvre ou le ferme (`{ geste: 'planDuLieu', lieu }`) ; son plan ouvert, « Retirer le point d'intérêt » désigné,
  *  refusé sans lui (`{ geste: 'retirerPoi' }`), et la cible de ce point, chaque scène du projet et chaque service résolu
@@ -1768,13 +1792,6 @@ function sensDeLaRoute(s: SessionDEdition, route: DonneeDuPorteur['route']): Cho
  *  (`offresDeLEtablissement`), puis un bouton par type d'établissement (`typesDEtablissement`, `{ geste: 'ajouterEtablissement',
  *  kind }`). #3606 #4277 */
 function propresDuLieu(s: SessionDEdition, lieu: DonneeDuPorteur['lieu']): (Choix | Ligne | Bouton)[] {
-  const offresDuLieu = (etablissement: string, offres: NonNullable<ReturnType<typeof offresDeLEtablissement>>): (Choix | Bouton)[] => {
-    const aAjouter = offres.filter((o) => !o.vendue);
-    return [
-      ...offres.filter((o) => o.vendue).map((o) => boutonDEdition(`lieu/etablissement/${etablissement}/offre/${o.id}/retirer`, t('ecran.editeur.lieu.offre.retirer', { offre: o.libelle }), { geste: 'retirerOffre', etablissement, offre: o.id })),
-      ...(aAjouter.length ? [choix(`lieu/etablissement/${etablissement}/offre/ajouter`, t('ecran.editeur.lieu.offre.ajouter'), aAjouter.map((o) => boutonDEdition(`lieu/etablissement/${etablissement}/offre/ajouter/${o.id}`, o.libelle, { geste: 'ajouterOffre', etablissement, offre: o.id })), 'liste')] : []),
-    ];
-  };
   const plan = planDuLieuOuvert(s);
   const ouvert = plan?.lieu.id === lieu.id;
   const services = placeServices(lieu);
@@ -1794,7 +1811,7 @@ function propresDuLieu(s: SessionDEdition, lieu: DonneeDuPorteur['lieu']): (Choi
       return [
         ligne(`lieu/etablissement/${e.id}`, t('ecran.editeur.lieu.etablissement', { nom, type: nomDuType(e.kind.id) })),
         boutonDEdition(`lieu/etablissement/${e.id}/retirer`, t('ecran.editeur.lieu.etablissement.retirer', { nom }), { geste: 'supprimer', element: e.id }, false, refusDeRetrait(s, e.id)),
-        ...offresDuLieu(e.id, offresDeLEtablissement(lieu, e.id) ?? []),
+        ...boutonsDesOffres(`lieu/etablissement/${e.id}`, offresDeLEtablissement(lieu, e.id) ?? [], (c) => ('ajouter' in c ? { geste: 'ajouterOffre', etablissement: e.id, offre: c.ajouter } : { geste: 'retirerOffre', etablissement: e.id, offre: c.retirer })),
       ];
     }),
     choix('lieu/etablissement/ajouter', t('ecran.editeur.lieu.etablissement.ajouter'), typesDEtablissement().map((sv) => boutonDEdition(`lieu/etablissement/ajouter/${sv.id}`, sv.label, { geste: 'ajouterEtablissement', kind: sv.id })), 'liste'),
@@ -1950,7 +1967,9 @@ function ancresDeBataille(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
  *  sa grille, largeur et hauteur à la réglette ; les entrées de fiche qu'elle couvre ; les groupes du lieu
  *  (`groupesDuLieu`) ; son ambiance, son échelle, sa lumière ambiante, son nord, son environnement et sa météo ; sa
  *  musique ; le formulaire tiré du schéma de son porteur singulier (`formulaireDe`), son message de départ ; la matière de chaque partie de son relief ; sa toiture par
- *  défaut ; son repos sur place ; ses drapeaux de départ, et le formulaire qui en ajoute un ; ses ancres de bataille. */
+ *  défaut ; son repos sur place, et, s'il offre l'auberge, ses offres (`boutonsDesOffres`), ses offres déclarées à retirer ;
+ *  ses drapeaux de départ, et le
+ *  formulaire qui en ajoute un ; ses ancres de bataille. */
 function inspecteurDeScene(s: SessionDEdition): (Choix | Ligne | Bouton | Formulaire)[] {
   const scene = sceneEditee(s);
   const sur = (patch: PatchDeScene): GesteDEdition => ({ geste: 'scene', patch });
@@ -1959,6 +1978,7 @@ function inspecteurDeScene(s: SessionDEdition): (Choix | Ligne | Bouton | Formul
   const echelle = sceneMetresPerTile(scene);
   const toit = scene.roofDefaults;
   const repos = reposDeScene(scene);
+  const aubergeDeScene = offresDeLaScene(scene);
   const nonDit = t('ecran.editeur.scene.nonDit');
   return [
     formulaireDuNom(scene.label, false),
@@ -1968,7 +1988,7 @@ function inspecteurDeScene(s: SessionDEdition): (Choix | Ligne | Bouton | Formul
     ...reglette('scene/bord/est', t('ecran.editeur.scene.bord.est', { v: w }), w, PAS_DE_GRILLE, (v) => sur({ dimensions: { w: v, h } })),
     ...reglette('scene/bord/nord', t('ecran.editeur.scene.bord.nord', { v: h }), h, PAS_DE_GRILLE, (v) => sur({ dimensions: { w, h: v, decalage: { x: 0, y: v - h } } })),
     ...reglette('scene/bord/sud', t('ecran.editeur.scene.bord.sud', { v: h }), h, PAS_DE_GRILLE, (v) => sur({ dimensions: { w, h: v } })),
-    ...couverture('scene/couvre', scene.couvre, (couvre) => scalaire({ couvre })),
+    ...couverture(s, 'scene/couvre', scene.couvre, (couvre) => scalaire({ couvre })),
     ...listeDIds('scene/groupes', 'scene.groupes', scene.groups, new Map(groupesDuLieu().map((g) => [String(g.valeur), g.libelle])), (groups) => scalaire({ groups })),
     choix('scene/ambiance', t('ecran.editeur.scene.ambiance'), AMBIANCES.map((a) => boutonDEdition(`scene/ambiance/${a}`, t(`ecran.editeur.scene.ambiance.${a}`), scalaire({ ambiance: a }), (scene.ambiance ?? 'exterieur') === a))),
     ...reglette('scene/echelle', t('ecran.editeur.scene.echelle', { v: echelle }), echelle, PAS_D_ECHELLE, (v) => scalaire({ metresPerTile: v })),
@@ -1996,6 +2016,8 @@ function inspecteurDeScene(s: SessionDEdition): (Choix | Ligne | Bouton | Formul
     ...reglette('scene/toiture/comble', t('ecran.editeur.toiture.comble', { v: toit.riseMaxStoreys }), toit.riseMaxStoreys, PAS_D_ETAGE, (v) => sur({ toiture: { riseMaxStoreys: v } })),
     choix('scene/repos', t('ecran.editeur.scene.repos'), LIEUX.map((l) => boutonDEdition(`scene/repos/${l}`, t(`ecran.editeur.zone.lieu.${l}`), sur({ repos: { lieux: { [l]: !repos[l] } } }), !!repos[l]))),
     choix('scene/repos/qualite', t('ecran.editeur.zone.qualite'), QUALITES_DE_REPOS.map(([q, libelle]) => boutonDEdition(`scene/repos/qualite/${q}`, libelle, sur({ repos: { qualite: q } }), (repos.quality ?? 'normale') === q))),
+    ...(aubergeDeScene ? boutonsDesOffres('scene/repos', offresAuChoix(aubergeDeScene), (offre) => sur({ repos: { offre } })) : []),
+    ...(scene.rest?.offres === undefined ? [] : [boutonDEdition('scene/repos/offres/retirer', t('ecran.editeur.offre.retirerDeclarees'), sur({ repos: { offres: null } }))]),
     ...(Object.keys(scene.flags).length ? [
       choix('scene/drapeau', t('ecran.editeur.scene.drapeaux'), Object.entries(scene.flags).map(([cle, valeur]) => boutonDEdition(`scene/drapeau/${cle}`, cle, sur({ drapeaux: { [cle]: !valeur } }), valeur))),
       choix('scene/drapeau/retirer', t('ecran.editeur.scene.drapeau.retirer'), Object.keys(scene.flags).map((cle) => boutonDEdition(`scene/drapeau/retirer/${cle}`, cle, sur({ drapeaux: { [cle]: null } }))), 'liste'),
@@ -2155,6 +2177,7 @@ function zonesDeLaScene(s: SessionDEdition): Partial<ZonesDeLEditeur> {
   const kindDeLOutil = (kind: 'prop' | 'personnage') => (outil.mode === 'entite' && outil.kind === kind ? outil.ref : undefined);
   const etages = couchesDeLaVue(s);
   const navire = outil.mode === 'navire' ? outil : { ref: TYPES_DE_NAVIRE[0].id, cap: CAPS_DES_PONTS[0] };
+  const fiche = kindDeLOutil('personnage') ?? fichesDePersonnage(s.catalogue)[0]?.id ?? null;
   const outils = [
     boutonDEdition('outil/select', t('ecran.editeur.outil.select'), { geste: 'outil', outil: { mode: 'selection' } }, s.outil.mode === 'selection'),
     boutonDEdition('outil/tile', t('ecran.editeur.outil.tile'), { geste: 'outil', outil: { mode: 'terrain', terrain } }, s.outil.mode === 'terrain'),
@@ -2163,7 +2186,7 @@ function zonesDeLaScene(s: SessionDEdition): Partial<ZonesDeLEditeur> {
     boutonDEdition('outil/stair', t('ecran.editeur.outil.stair'), { geste: 'outil', outil: { mode: 'escalier', toZ: etages.find((z) => z > s.z) ?? s.z } }, s.outil.mode === 'escalier'),
     boutonDEdition('outil/crenellated', t('ecran.editeur.outil.crenellated'), { geste: 'outil', outil: { mode: 'crenelage', structure: apparencesCrenelables()[0]?.id ?? null } }, s.outil.mode === 'crenelage'),
     boutonDEdition('outil/prop', t('ecran.editeur.outil.prop'), { geste: 'outil', outil: { mode: 'entite', kind: 'prop', ref: kindDeLOutil('prop') ?? props[0].id } }, kindDeLOutil('prop') !== undefined),
-    boutonDEdition('outil/personnage', t('ecran.editeur.outil.personnage'), { geste: 'outil', outil: { mode: 'entite', kind: 'personnage', ref: kindDeLOutil('personnage') ?? fichesDePersonnage()[0].id } }, kindDeLOutil('personnage') !== undefined),
+    boutonDEdition('outil/personnage', t('ecran.editeur.outil.personnage'), { geste: 'outil', outil: { mode: 'entite', kind: 'personnage', ref: fiche } }, kindDeLOutil('personnage') !== undefined, refusDuPersonnage(s)),
     boutonDEdition('outil/navire', t('ecran.editeur.outil.navire'), { geste: 'outil', outil: { mode: 'navire', ref: navire.ref, cap: navire.cap } }, outil.mode === 'navire', refusDuNavire(scene)),
     boutonDEdition('outil/emplacement', t('ecran.editeur.outil.emplacement'), { geste: 'outil', outil: { mode: 'emplacement', trappingId: outil.mode === 'emplacement' ? outil.trappingId : siegeEngines()[0].id } }, outil.mode === 'emplacement'),
     boutonDEdition('outil/heroStart', t('ecran.editeur.outil.heroStart'), { geste: 'outil', outil: { mode: 'entite', kind: 'heroStart' } }, s.outil.mode === 'entite' && s.outil.kind === 'heroStart'),

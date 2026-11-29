@@ -1,4 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import {
@@ -219,7 +220,7 @@ describe('Structures de siège — à 0 Blessure, la Structure reste debout (AA 
 describe('Structures de siège — Critique de Structure (AA 10 l.112-127)', () => {
   it("Effondrement (forcedRoll 98) → `destroyed`, Blessures restantes CONSERVÉES (AA 10 l.127), puis BRÈCHE", () => {
     const { S, H } = start('mur-en-pierre');
-    const log: string[] = [];
+    const log: EntreeDuJournal[] = [];
     const before = S!.wounds.current;
     expect(applyStructureCriticalToTarget(idsDeTest, banc.setState, S!, { attackerId: H.id, attackerKind: 'heros' }, log, { forcedRoll: 98 }).destroyed).toBe(true);
     expect(S!.wounds.current).toBe(before);
@@ -419,9 +420,9 @@ describe('Structures de siège — retrait à UNE couture, filet compris (AA 10 
 });
 
 describe('Structures de siège — Projectile magique (AA 10 l.114 ; LDB 18 l.17 ; AA 07 l.36)', () => {
-  const cr: CastResult = { cast: true, roll: 44, target: 60, sl: 2, isCritical: false, isFumble: false, log: '' };
+  const cr: CastResult = { cast: true, roll: 44, target: 60, sl: 2, isCritical: false, isFumble: false, log: ligneDeTexte('') };
   const critiquesAuJournal = (): number =>
-    (banc.getState().battle?.log ?? []).filter((e) => (typeof e === 'string' ? e : (e as { text?: string }).text ?? '').includes('Critique de Structure')).length;
+    (banc.getState().battle?.log ?? []).filter((e) => e.entree.texte.includes('Critique de Structure')).length;
   const lancer = (H: Combatant, S: Combatant, lost: number): void => {
     const spell = findSpellById('flechette')!;
     applyCast(banc.getState, banc.setState, H, [S], spell, { ...evaluateMissile(H, S, spell, cr), hit: true, woundsLost: lost }, true);

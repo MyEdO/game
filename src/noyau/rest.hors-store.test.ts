@@ -72,7 +72,7 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
   it('un héros Hémorragique ne trouve pas le repos (LDB 16 l.105) — pas de récup, pas de mort', () => {
     const c = hero({ conditions: [{ id: 'hemorragique', value: 1 }, { id: 'extenue', value: 1 }], fate: 0 });
     const log = restRecovery(c, deFixe(1));
-    expect(log.join(' ')).toMatch(/ne trouve pas le repos/);
+    expect(log.map((e) => e.texte).join(' ')).toMatch(/ne trouve pas le repos/);
     expect(hasCondition(c, 'extenue')).toBe(true); // pas dissipé (repos refusé)
     expect(c.dead).not.toBe(true); // restRecovery ne tue pas
   });
@@ -103,12 +103,19 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
     expect(stacks(c, 'extenue')).toBe(1);
   });
 
-  it('maladie : les soins d’un soignant raccourcissent la durée (−1 j/jour en plus, LDB 09-Compétences)', () => {
+  it('maladie : les soins d’un soignant raccourcissent la durée (LDB 09 l.265)', () => {
     const cared = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', deFixe(1), { incubation: 0, duration: 6 })!] });
     const alone = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', deFixe(1), { incubation: 0, duration: 6 })!] });
     dailyDiseaseUpkeep(cared, deFixe(10), () => {}, true);  // soigné : tick naturel −1 + soins −1
     dailyDiseaseUpkeep(alone, deFixe(10), () => {}, false); // seul : tick naturel −1
     expect(cared.diseases![0].minutesLeft).toBe(alone.diseases![0].minutesLeft - MINUTES_PER_DAY);
+  });
+
+  it('maladie : le jour où elle se déclare, sa Durée n’a pas couru et les soins ne l’abrègent pas (LDB 09 l.265)', () => {
+    const c = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', deFixe(1), { incubation: 1, duration: 6 })!] });
+    dailyDiseaseUpkeep(c, deFixe(10), () => {}, true);
+    expect(c.diseases![0].phase).toBe('active');
+    expect(c.diseases![0].minutesLeft).toBe(6 * MINUTES_PER_DAY);
   });
 
   it('munition Empaleuse logée bloque la récupération naturelle (LDB 62 l.250, plafonné SOURCE UNIQUE `applyHealWounds`)', () => {
@@ -136,7 +143,7 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     const after = banc.getState();
     expect(dayPhase(after.gameTime).id).toBe('aube'); // réveil à l’aube
     expect(hasCondition(after.party[0], 'extenue')).toBe(false);
-    expect(after.journal.some((l) => /dort jusqu|aube/i.test(l))).toBe(true);
+    expect(after.journal.map((e) => e.texte).some((l) => /dort jusqu|aube/i.test(l))).toBe(true);
   });
 
   it.each(['Anne', 'Anne-Marie'])('attribue la pitance au héros « %s » par son id', (label) => {
@@ -151,9 +158,9 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     const bilan = sleepParty(banc.getState, banc.setState);
     const text = `${label} mange enfin à sa faim — les effets de la faim se dissipent.`;
 
-    expect(bilan.filter((ligne) => ligne.text === text)).toMatchObject([{ actorId: 'b' }]);
-    expect(bilan.filter((ligne) => ligne.text === `${label} : Pensez à vos actes se dissipe.`)).toMatchObject([{ actorId: 'b' }]);
-    expect(banc.getState().journal.filter((ligne) => ligne === text)).toHaveLength(1);
+    expect(bilan.filter((ligne) => (ligne.issue ?? []).map((x) => x.texte).join(' ') === text)).toMatchObject([{ actorId: 'b' }]);
+    expect(bilan.filter((ligne) => (ligne.issue ?? []).map((x) => x.texte).join(' ') === `${label} : Pensez à vos actes se dissipe.`)).toMatchObject([{ actorId: 'b' }]);
+    expect(banc.getState().journal.map((e) => e.texte).filter((ligne) => ligne === text)).toHaveLength(1);
   });
 
   it('la consommation collective ne désigne aucun héros, même si le texte commence par son nom', () => {
@@ -162,7 +169,7 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
 
     const bilan = sleepParty(banc.getState, banc.setState);
 
-    expect(bilan.filter((ligne) => ligne.text === 'Le groupe entame ses provisions (1 ration).').map((ligne) => ligne.actorId))
+    expect(bilan.filter((ligne) => (ligne.issue ?? []).map((x) => x.texte).join(' ') === 'Le groupe entame ses provisions (1 ration).').map((ligne) => ligne.actorId))
       .toEqual([undefined]);
   });
 
@@ -173,8 +180,8 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     try {
       const bilan = sleepParty(banc.getState, banc.setState, 1, { fedDaily: true });
       const note = 'se réveille reposé (Exténué dissipé).';
-      expect(bilan.filter((ligne) => ligne.text === note)).toMatchObject([{ actorId: 'a' }]);
-      expect(banc.getState().journal).toContain(`Autre ${note}`);
+      expect(bilan.filter((ligne) => (ligne.issue ?? []).map((x) => x.texte).join(' ') === note)).toMatchObject([{ actorId: 'a' }]);
+      expect(banc.getState().journal.map((e) => e.texte)).toContain(`Autre ${note}`);
     } finally {
       poserLeNommeur(ancien);
     }
@@ -197,7 +204,7 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     const after = banc.getState();
     expect(after.gameTime - t0).toBeGreaterThanOrEqual(2 * 24 * 60); // au moins 2 jours pleins + la 1re nuit
     expect(after.party[0].wounds.current).toBeGreaterThan(2 + 4); // bien plus qu’un seul +BE
-    expect(after.journal.some((l) => /se repose 3 jours/i.test(l))).toBe(true);
+    expect(after.journal.map((e) => e.texte).some((l) => /se repose 3 jours/i.test(l))).toBe(true);
   });
 
   it('le repos fait avancer la convalescence des traumas (cascade #T3 — via l’entretien quotidien)', () => {
@@ -220,7 +227,7 @@ describe('sleepParty — la ligne de nuit retire le nom que le texte compose (#4
     banc.setState({ party: [hero({ id: 'a' })], gameTime: 12 * 60, lastUpkeepDay: 0 }); // sans ration : la nuit dit la Faim
     const pose = poserLeNommeur((id) => (id === 'a' ? fixtureText('Autre') : null));
     try {
-      const lignes = sleepParty(banc.getState, banc.setState as never, 1).filter((e) => e.actorId === 'a').map((e) => e.text);
+      const lignes = sleepParty(banc.getState, banc.setState as never, 1).filter((e) => e.actorId === 'a').map((e) => (e.issue ?? []).map((x) => x.texte).join(' '));
       expect(lignes).toContain('est affamé — pas de récupération naturelle (Faim & Soif).');
     } finally {
       poserLeNommeur(pose);

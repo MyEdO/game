@@ -23,11 +23,14 @@ import { bornerLesRegistresDuBord } from '../shipCrew';
 import { opsDeRetourDEquipage } from '../navireOps';
 import { pruneSeatAssignments } from '../monde/seating';
 import { rencontreEngagee } from '../monde/combatants';
-import { reposerPaquetDeCampagne } from '../monde/registreDesScenes';
+import { narratifDuPaquet } from '../monde/registreDesScenes';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
 import { FORMAT_SAVE } from './formats.generated';
 import { exigerUnRefus, parseSceneDeProjet } from '../worldMap';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { EVT } from '../bus';
 import type { Evenement } from '../partie';
 
@@ -54,7 +57,7 @@ export interface SaveGame extends SaveMeta {
 const HORS_SAVE = {
   cadenceHote: 'cadence de table reçue dans la session coop',
   // #767 · #766
-  campaignNarratif: 'couche runtime de projet, re-dérivée de `campaignDoc` (`reposerPaquetDeCampagne`, registreDesScenes.ts)',
+  campaignNarratif: 'couche runtime de projet, re-dérivée de `campaignDoc` (`narratifDuPaquet`, registreDesScenes.ts)',
 } as const satisfies Partial<Record<keyof EtatDeJeu, string>>;
 
 /** Le `data` d'une save : `EtatDeJeu` moins `HORS_SAVE`. */
@@ -128,9 +131,9 @@ export function metaDeSave(save: SaveGame): SaveMeta {
 export const CAUSES_DE_REFUS_DE_SAVE = ['autreFormat', 'illisible', 'sceneInvalide'] as const;
 export type ObsoleteCause = (typeof CAUSES_DE_REFUS_DE_SAVE)[number];
 
-/** Un texte de save : la save au `FORMAT_SAVE`, ou la CAUSE de son refus. Source unique de la lecture d'un
- *  emplacement et de l'import. */
-export function lireSave(brut: string): SaveGame | ObsoleteCause {
+/** Un texte de save : la save au `FORMAT_SAVE`, ou la CAUSE de son refus, ses ids jugés sous `cat`. Source unique de la
+ *  lecture d'un emplacement et de l'import. */
+export function lireSave(brut: string, cat: Catalogue = catalogueDuProcessus()): SaveGame | ObsoleteCause {
   let parsed: unknown;
   try {
     parsed = JSON.parse(brut);
@@ -138,19 +141,19 @@ export function lireSave(brut: string): SaveGame | ObsoleteCause {
     return 'illisible';
   }
   if (!isValidSave(parsed)) return 'autreFormat';
-  if (scenesRefusees(parsed.data)) return 'sceneInvalide';
+  if (scenesRefusees(parsed.data, cat)) return 'sceneInvalide';
   return parsed;
 }
 
 /** Une scène de `data` (la courante, celles du paquet de campagne) est-elle refusée par la porte des scènes
  *  (`parseSceneDeProjet`), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte
  *  des entités (`sceneEntitySchema`) ? */
-function scenesRefusees(data: DonneesDeSave): boolean {
+function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const scenes = [...(data.scene ? [data.scene] : []), ...(data.campaignDoc?.scenes ?? [])];
   const entites = Object.values(data.sceneInstances ?? {}).flatMap((m) => m.entitesChangees ?? []);
-  if (!entites.every((e) => sceneEntitySchema.safeParse(e).success)) return true;
+  if (!entites.every((e) => parserSousCatalogue(sceneEntitySchema, e, cat).success)) return true;
   try {
-    for (const s of scenes) parseSceneDeProjet(s);
+    for (const s of scenes) parseSceneDeProjet(s, cat);
     return false;
   } catch (e) {
     exigerUnRefus(e);
@@ -183,8 +186,8 @@ export interface SaveChargee {
  * Charge `lue` (au `FORMAT_SAVE`, `lireSave`) : élaguée (#1463 LD.1), posée sur l'état initial du jeu, écran
  * campagne. La session réseau est celle de l'hôte qui charge, jamais celle figée dans la save : `initialNet()`.
  * L'assise de la scène est élaguée de ce que CE groupe ne porte plus (`pruneSeatAssignments`) ; une scène sans assise
- * n'en gagne pas le champ. Le paquet de campagne ré-enregistre ses scènes et re-dérive `HORS_SAVE`
- * (`reposerPaquetDeCampagne`).
+ * n'en gagne pas le champ. Le paquet de campagne re-dérive `HORS_SAVE` (`narratifDuPaquet`) ; ses scènes s'enregistrent
+ * à l'ouverture de la partie sur l'état chargé (`ouvrirLeProprietaire`).
  */
 export function chargerLaSave(lue: SaveGame): SaveChargee {
   const { save, retraits } = elaguerSave(lue);
@@ -206,7 +209,7 @@ export function chargerLaSave(lue: SaveGame): SaveChargee {
     pendingCouncil: conseil,
     screen: 'campaign',
     net: initialNet(),
-    ...reposerPaquetDeCampagne(data.campaignDoc),
+    ...narratifDuPaquet(data.campaignDoc),
   };
   return { etat, regles: save.rules, retraits: rienDElague(retraits) ? null : retraits };
 }

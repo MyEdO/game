@@ -462,7 +462,7 @@
       "page": 110,
       "note": "LDB 08 l.3514"
     },
-    "maison": "Groupe composite (Q13 A, #3045) : il vise les bêtes, animaux sauvages compris, et les animaux domestiques. Lecture révisable."
+    "maison": "Groupe composite (Q13 A, #3045) : il vise les bêtes, animaux sauvages compris, et les animaux domestiques. Il tranche aussi LDB 09 l.535 (créatures que Soin aux animaux soigne, #4804). Lecture révisable."
   },
   {
     "id": "hors-la-loi",
@@ -622,7 +622,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 36,
-      "note": "ADE II 02 l.927"
+      "note": "ADE II 02 l.974"
     }
   },
   {
@@ -811,6 +811,16 @@
     "source": {
       "book": "guide-frenchy",
       "page": 92
+    }
+  },
+  {
+    "id": "marchands",
+    "type": "groups",
+    "label": "Marchands",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 98,
+      "note": "CRB 018 l.3363"
     }
   }
 ]

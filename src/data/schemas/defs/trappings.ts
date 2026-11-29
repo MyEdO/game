@@ -15,6 +15,7 @@ import {
   ammoRangeModSchema,
   availabilitySchema,
   consumableDurationSchema,
+  periodeDeDoseSchema,
   contenantSchema,
   entrainementDeProtheseSchema,
   enumNomme,
@@ -147,7 +148,7 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   minRangeBand: z.enum(RANGEES_DE_REGLE['portee-d-une-arme']).optional(),
   perteSansEquipe: perteSansEquipeSchema.optional(),
   onHitEffects: z.array(triggeredEffectSchema).optional(),
-  /** AA 08 l.482, l.517 ; AA 10 l.150, l.198-221 ; MDG 12 l.410-424 ; ADE II 02 l.665 */
+  /** AA 08 l.482, l.517 ; AA 10 l.150, l.198-221 ; MDG 12 l.410-424 ; ADE II 02 l.712 */
   munitions: refs('trapping', { sousListe: 'ammunition' }).optional(),
   reach: reachSchema.nullable().optional(),
   range: weaponRangeSpecSchema.nullable().optional(),
@@ -188,6 +189,8 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   categorie: Categorie;
   subType: { id: string } | null;
   shape?: { id: string };
+  gatedByRule?: { id: string };
+  remplace?: readonly string[];
   variants?: readonly Partial<QualitesDuProfil>[];
 };
 
@@ -241,7 +244,7 @@ const doc = document(
     unarmed: z.literal(true).optional(),
     /** LDB 62 l.31 ; LDB 62 l.135 */
     improvised: z.literal(true).optional(),
-    /** LDB 62 l.33-35 ; AA 08 l.156 ; ZI 13 l.911 ; AA 08 l.290 ; ADE II 02 l.613 */
+    /** LDB 62 l.33-35 ; AA 08 l.156 ; ZI 13 l.911 ; AA 08 l.290 ; ADE II 02 l.660 */
     shield: z.literal(true).optional(),
     /** LDB 62 l.278 */
     bladed: z.boolean().optional(),
@@ -261,7 +264,7 @@ const doc = document(
     prosthesisTraining: z.array(entrainementDeProtheseSchema).optional(),
     /** LDB 61 l.5 */
     enc: z.union([z.number(), z.literal('ND'), z.literal('Variable')]).nullable().optional(),
-    /** ADE II 2 l.706-710 */
+    /** ADE II 2 l.753-757 */
     sizeFor: sizeCategorySchema.optional(),
     /** Arbitrage #4110 (2026-11-16) */
     reserveeA: ref('groupe', undefined, DECLARABLE_PAR_UN_PORTEUR).optional(),
@@ -274,6 +277,8 @@ const doc = document(
     pa: z.number().nullable().optional(),
     consumable: effetDeConsommation.optional(),
     consumableDuration: consumableDurationSchema.optional(),
+    /** LDB 72 l.22-30 ; #4839 */
+    dose: periodeDeDoseSchema.optional(),
     container: contenantSchema.optional(),
     /** VDM 02 l.165 */
     niPerGram: z.number().optional(),
@@ -288,6 +293,10 @@ const doc = document(
     service: z.boolean().optional(),
     /** LDB 68 l.25, l.48 */
     licenceDeGuilde: z.literal(true).optional(),
+    /** LDB 63 l.95-103 ; #4208 */
+    gatedByRule: ref('regleOptionnelle').optional(),
+    /** LDB 63 l.97 ; #4208 */
+    remplace: refs('weaponGroup', { sousListe: 'armour' }).optional(),
   },
   {
     ...metaDesChamps(profilDArmeDeCatalogueSchema, { exigees: true }),
@@ -351,6 +360,7 @@ const doc = document(
       label: 'Durée de l’effet consommé',
       hint: 'Durée (minutes/heures/jours) de l’effet une fois l’objet consommé',
     },
+    dose: { label: 'Dose', hint: 'Période au cours de laquelle un même buveur ne prend qu’une dose de l’objet' },
     container: { label: 'Capacité de contenant', hint: 'Quantité que l’objet peut ranger' },
     niPerGram: {
       label: 'NI par gramme',
@@ -374,6 +384,11 @@ const doc = document(
     licenceDeGuilde: {
       label: 'Licence de Guilde identifiée',
       hint: 'Licence dont la Guilde émettrice est identifiée',
+    },
+    gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’objet n’est en vente que si cette règle optionnelle est active' },
+    remplace: {
+      label: 'Types d’armure remplacés',
+      hint: 'Quand sa règle est active, cette armure remplace en vente les pièces de ces types',
     },
   },
   {
@@ -406,6 +421,8 @@ const doc = document(
             qualities: variante.qualities ?? e.qualities,
             qualitesAuChoix: variante.qualitesAuChoix ?? e.qualitesAuChoix,
           }, ctx, ['variants', i]));
+          if (e.remplace !== undefined && (e.gatedByRule === undefined || e.categorie !== 'armor'))
+            ctx.addIssue({ code: 'custom', path: ['remplace'], message: `${e.id} : seule une armure gardée par une règle optionnelle (\`gatedByRule\`) remplace des types d'armure` });
           if (e.categorie !== 'armor') return;
           const refus = e.subType === null ? 'aucun type d’armure' : refusDeLEntree('armour', e.subType);
           if (refus !== null) ctx.addIssue({ code: 'custom', path: ['subType'], message: `${e.id} : une armure porte un type d'armure — ${refus}` });

@@ -7,19 +7,27 @@ import { poserCapDuGroupe } from './monde/combatants';
 import { etatInitialDuJeu } from './etat';
 import * as possessionsFlow from './possessionsFlow';
 import { bus, EVT } from './bus';
+import { ligneDeTexte } from '../engine/journal';
 import { openEncounterPsych } from './encounterPsychFlow';
 import { pushReveal } from './combatEffects';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { t } from '../i18n';
+import { garanti } from '../lib/garanti';
 import { refuserGeste } from './refusVisible';
 import { suspendActiveCascade, dropSceneEntrySteps } from './cascade';
 import * as partyFlow from './partyFlow';
 import { captureMutation, applyMutation as applySceneMutation } from './monde/sceneInstance';
 import { resetFields } from './stateFields';
 import { TIME_COST } from '../engine/timeCost';
+import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { placeOfScene } from './worldMap';
 import type { Get, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+
+/** Pourquoi le groupe ne quitte pas la scène pour `sceneId` : elle n'est pas au registre ; `null` sinon. Verdict de
+ *  `quitterLaScene` et de l'effet `transition`. PUR. */
+export const refusDeQuitterLaScene = (sceneId: string): string | null =>
+  (sceneDuRegistre(sceneId) ? null : t('store.sceneMissing', { scene: sceneId }));
 
 export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
   return {
@@ -33,10 +41,12 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // PUIS la lancer ne doit pas dissoudre le salon — Jalon 7). L'interface se remet chez son hôte, à
       // l'entrée en scène (`EVT.ARRIVEE_EN_SCENE`).
       const { screen, party, net, prochainId, lignesAuJournal, combatsOuverts } = get();
-      const journal = scene.startMessage ? [scene.startMessage.texte] : [];
+      const journal = scene.startMessage ? [ligneDeTexte(scene.startMessage.texte)] : [];
       const capEntrant = start?.facing ?? spawnFacing(pos, rectJouable(scene));
+      const neuf = etatInitialDuJeu();
       set({
-        ...etatInitialDuJeu(),
+        ...neuf,
+        enSceneDepuis: dayIndex(neuf.gameTime) * MINUTES_PER_DAY,
         screen, party, net, prochainId, combatsOuverts,
         lignesAuJournal: lignesAuJournal + journal.length,
         scene: JSON.parse(JSON.stringify(scene)),
@@ -50,7 +60,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         journal,
         campaignNarratif: narratif ?? null,
       });
-      if (scene.startMessage) bus.emit(EVT.LIGNE_AU_JOURNAL, { texte: scene.startMessage.texte });
+      for (const entree of journal) bus.emit(EVT.LIGNE_AU_JOURNAL, { entree });
       bus.emit(EVT.ARRIVEE_EN_SCENE, { sceneId: scene.id, neuve: true });
       // Semis des Possessions de dotation (#617/#618) — ICI, jamais `loadGame` (qui restaure
       // `data.possessions` de la save) : `lancerLaScene` est le SEUL seam qui repart d'un registre
@@ -64,7 +74,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // skippable ; le Journal garde l'archive consultable. Poussée APRÈS `openEncounterPsych` et en
       // séquence PROPRE (`own`) : la carte passe DEVANT les Tests de Sang-froid de la rencontre, qui
       // sont parqués par la doctrine du slot et repris à la clôture de la carte — jamais perdus.
-      if (scene.startMessage) pushReveal(set, { kind: 'entreeEnScene', title: scene.label, lines: [scene.startMessage.texte], sceneId: scene.id }, { own: true });
+      if (scene.startMessage) pushReveal(set, { kind: 'entreeEnScene', title: scene.label, lines: [ligneDeTexte(scene.startMessage.texte)], sceneId: scene.id }, { own: true });
     },
     chargerLeProjet: ({ scenes, entryId, worldMap, narratif, projet }) => {
       // Enregistre toutes les scènes du projet (pour que les portes reveal:'door'
@@ -87,8 +97,9 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     /** Transition vers une autre scène (conserve groupe, flags, inventaire, argent).
      *  `pos` force la case d'arrivée (utilisé par `transitionBack`). */
     quitterLaScene: (sceneId, entry, pos) => {
-      const target = sceneDuRegistre(sceneId);
-      if (!target) return void refuserGeste(get, set, t('store.sceneMissing', { scene: sceneId }));
+      const refus = refusDeQuitterLaScene(sceneId);
+      if (refus) return void refuserGeste(get, set, refus);
+      const target = garanti(sceneDuRegistre(sceneId), sceneId, 'scène d’arrivée');
       const heroStart = target.entities.find((e) => e.kind === 'heroStart');
       const start = pos || (entry && target.entryPoints?.[entry]) || startOf(target) || findFreeTile(target);
       // Orientation d'ENTRÉE : authorée SEULEMENT si on spawne réellement au heroStart (ni `pos` forcé
@@ -140,8 +151,9 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         dialogue: null,
         battle: null,
         campaignSceneId: target.id,
+        enSceneDepuis: s.travelPlan ? null : s.gameTime,
       }));
-      if (target.startMessage) get().ecrireAuJournal(target.startMessage.texte);
+      if (target.startMessage) get().ecrireAuJournal(ligneDeTexte(target.startMessage.texte));
       get().avancerLeTemps(TIME_COST.sceneTransition); // seam « tout est horodaté » : 0 en intérieur (paramétrable, #T2 extérieur/voyage)
       bus.emit(EVT.SCENE_DIRTY);
       // Point de reprise de l'hôte AVANT qu'une rencontre ne démarre le combat.
@@ -150,7 +162,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // N1 : entrée de zone (transition) en MODALE — étape d'AFFICHAGE skippable (Journal = archive),
       // poussée APRÈS `openEncounterPsych` et en séquence PROPRE (`own`), pour la même raison qu'à
       // `lancerLaScene` : la carte passe devant, les Tests de rencontre sont parqués puis repris.
-      if (target.startMessage) pushReveal(set, { kind: 'entreeEnScene', title: target.label, lines: [target.startMessage.texte], sceneId: target.id }, { own: true });
+      if (target.startMessage) pushReveal(set, { kind: 'entreeEnScene', title: target.label, lines: [ligneDeTexte(target.startMessage.texte)], sceneId: target.id }, { own: true });
     },
   } satisfies FabriqueDuNoyau;
 }

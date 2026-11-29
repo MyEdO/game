@@ -71,11 +71,12 @@ export interface TemporalCondition {
  *  Corruption/buffs… — vocabulaire PARTAGÉ avec les sorts, `engine/ops`) à une cible. C'est le DÉFAUT de
  *  la feuille générique `Flow<E>` ; la couche `state` élargit `E` à son union `Effect` (transition/
  *  dialogue/combat…). `on` = qui : `party`/`hero`/`navire` (scène, défaut `party` ; `navire` = le navire de
- *  campagne, `noyau/navireOps.ts`) ou `caster`/`target` (contexte d'incantation, résolu par le flux de sort). */
+ *  campagne, `noyau/navireOps.ts`), `testeur` (scène, branche d'un Test : cuit par `avecLeTesteur`) ou
+ *  `caster`/`target` (contexte d'incantation, résolu par le flux de sort). */
 export interface EffectOp {
   type: 'ops';
   ops: GameOp[];
-  on?: 'groupe' | 'heros' | 'navire' | 'membreAuHasard' | 'caster' | 'target' | CibleDeRole | CibleDeVolontaires;
+  on?: 'groupe' | 'heros' | 'navire' | 'membreAuHasard' | 'testeur' | 'caster' | 'target' | CibleDeRole | CibleDeVolontaires;
   heroId?: string;
   /** Échéance d'HORLOGE (minute `gameTime`) des effets DURABLES posés par ces ops — BAKÉE sur la feuille
    *  (durée d'un consommable résolue AU BOIRE, `bakeConsumableFlow`) pour SURVIVRE aux suspensions (une
@@ -223,6 +224,9 @@ export interface ConditionCtx {
   engaged?: boolean;
   /** Distance (cases) à l'adversaire vivant le plus proche — lue par `nearestFoe`. +∞ si aucun. */
   nearestFoeDist?: number;
+  /** Les alliés au contact du porteur — lus par `allieAuContact`, dont `tel` s'évalue avec l'allié pour `target`.
+   *  Précalculés sur la `battle` par l'appelant. */
+  alliesAuContact?: ActorView[];
   /** Le Test courant est-il un TEST D'ÉQUIPAGE à bord (MDG 14) — lu par la Condition `crewTest`
    *  (Commandant émérite : « à bord de votre bateau ou impliquant votre équipage », MDG 09 l.54). */
   crewTest?: boolean;
@@ -321,6 +325,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
     case 'cibleEnVue': return !!(cond.hostiles ? ctx.cibleEnVue?.hostile : ctx.cibleEnVue?.present);
     case 'hiddenFromFoes': return !!ctx.hiddenFromFoes;
     case 'engaged': return !!ctx.engaged;
+    case 'allieAuContact': {
+      if (!ctx.alliesAuContact) throw new Error('Condition « allieAuContact » : aucun relevé des alliés au contact dans le contexte — seul le dispatcher de combat (`applyTriggeredEffects`) la résout.');
+      return ctx.alliesAuContact.some((allie) => evalCondition(cond.tel, { ...ctx, target: allie }));
+    }
     case 'crewTest': return !!ctx.crewTest;
     case 'roundDeCombat': return !!ctx.roundDeCombat;
     case 'nearestFoe': return applyCompareOp(ctx.nearestFoeDist ?? Infinity, cond.op, cond.value);
@@ -495,35 +503,18 @@ export function spellEffectOps<E = EffectOp>(flow: Flow<E> | undefined): GameOp[
 }
 
 /**
- * OPS CERTAINES d'une branche de Flow (#1117, régime `calcule`) — la liste des `GameOp` que CETTE
- * branche appliquera À COUP SÛR, pour que l'encadré « Réussite / Échec » d'un jet se CALCULE des ops
- * au lieu d'être écrit à la main : une phrase stockée ment dès qu'une règle optionnelle change les
- * ops appliquées, une dérivation ne le peut pas.
+ * OPS CERTAINES d'un Flow (#1117) — la liste des `GameOp` qu'il appliquera À COUP SÛR, lue par le lancer d'un sort
+ * pour dire un effet certain sans objet sur sa cible (`reussiteSansObjet`).
  *
- * FAIL-CLOSED : rend `undefined` dès qu'un nœud rend l'issue INCERTAINE — un `si` non résolu (la
- * branche dépend d'une Condition), un `test` imbriqué (un second jet), un `choix` (une décision à
- * venir), ou une feuille qui n'est pas une liste d'ops (transition, dialogue). Aplatir
- * ces cas produirait un encadré qui PROMET ce qui ne se produira peut-être pas. Une branche vide rend
- * `[]` (« rien ne se produit »), qui est une réponse, pas une absence. PURE.
+ * FAIL-CLOSED : rend `undefined` dès qu'un nœud rend l'issue INCERTAINE — un `si` (la branche dépend d'une
+ * Condition), un `test` imbriqué (un second jet), un `choix` (une décision à venir), ou une feuille qui n'est pas une
+ * liste d'ops (transition, dialogue). Un Flow vide rend `[]` (« rien ne se produit »), qui est une réponse. PURE.
  *
- * `evalCond` (optionnel) — ORACLE PARTIEL de Condition : il rend `true`/`false` UNIQUEMENT pour ce
- * qu'il sait trancher hors exécution, et `undefined` pour tout le reste. Ce troisième cas est le
- * cœur du contrat : un évaluateur TOTAL (qui répondrait `false` faute de contexte) ferait promettre
- * la branche `sinon` d'une Condition qu'il n'a pas su lire — l'encadré enseignerait une règle
- * AMPUTÉE. Ici, `undefined` ⇒ le `si` reste incertain ⇒ la branche entière se tait. Sans `evalCond`,
- * tout `si` est incertain (comportement d'origine). Un `si` sans `sinon` dont la Condition est
- * FAUSSE de façon tranchée rend `[]` : rien ne s'applique, c'est une réponse.
- *
- * PORTÉE de la certitude : elle est STRUCTURELLE — elle porte sur la FORME du Flow (`effet`+ops sans
- * `test`/`choix`/`si` non résolu en amont), jamais sur le contenu d'une op. Une op dont l'effet est
- * conditionné EN INTERNE (garde dans son propre payload) est rendue comme certaine : sa certitude relève
- * de son exécuteur, `applyOps`. Une op qui doit annoncer une issue conditionnelle expose sa condition
- * dans la STRUCTURE du Flow (`si`), où cette fonction la lit.
+ * PORTÉE de la certitude : elle est STRUCTURELLE — elle porte sur la FORME du Flow, jamais sur le contenu d'une op.
+ * Une op dont l'effet est conditionné EN INTERNE (garde dans son propre payload) est rendue comme certaine : sa
+ * certitude relève de son exécuteur, `applyOps`.
  */
-export function certainFlowOps<E = EffectOp>(
-  flow: Flow<E> | undefined,
-  evalCond?: (cond: Condition) => boolean | undefined,
-): GameOp[] | undefined {
+export function certainFlowOps<E = EffectOp>(flow: Flow<E> | undefined): GameOp[] | undefined {
   if (!flow) return undefined;
   const out: GameOp[] = [];
   const complet = walkFlow(flow, (noeud) => {
@@ -533,11 +524,7 @@ export function certainFlowOps<E = EffectOp>(
         if (!isEffectOp(noeud.effet)) return 'stop';
         out.push(...noeud.effet.ops);
         return;
-      case 'si': {
-        const verdict = evalCond?.(noeud.condition);
-        if (verdict === undefined) return 'stop';
-        return verdict ? 'alors' : 'sinon';
-      }
+      case 'si':
       case 'test':
       case 'choix':
         return 'stop';
@@ -773,6 +760,39 @@ export function racinesDeFlow(scene: unknown): RacineDeFlow[] {
   listeDe(sc.encounters).forEach((e, i) => pousse(objetDe(e).onVictory, ['encounters', i, 'onVictory'], 'encounter', idDe(objetDe(e))));
   return out;
 }
+/** La branche `flow` d'un Test jeté par `heroId`, chaque feuille `on:'testeur'` cuite sur lui (`on:'heros'`, `heroId`) ;
+ *  les branches d'un `test` imbriqué cuisent à leur propre résolution, sur leur testeur. Immuable. #4834 */
+export function avecLeTesteur<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, heroId: string): ArbreDeFlow<E, T, C, D> {
+  switch (flow.kind) {
+    case 'sequence': return { ...flow, etapes: flow.etapes.map((s) => avecLeTesteur(s, heroId)) };
+    case 'si': return { ...flow, alors: avecLeTesteur(flow.alors, heroId), ...(flow.sinon ? { sinon: avecLeTesteur(flow.sinon, heroId) } : {}) };
+    case 'choix': return { ...flow, oui: avecLeTesteur(flow.oui, heroId), ...(flow.non ? { non: avecLeTesteur(flow.non, heroId) } : {}) };
+    case 'test': return flow;
+    case 'effet': return isEffectOp(flow.effet) && flow.effet.on === 'testeur' ? { ...flow, effet: { ...flow.effet, on: 'heros', heroId } } : flow;
+  }
+}
+
+/** Les chemins des feuilles `on:'testeur'` de `flow` qu'aucun Test à testeur unique ne porte : le nœud `test` le plus
+ *  proche au-dessus d'elles manque, ou c'est un Test d'équipage (`crewTestType`, N marins). #4834 */
+export function testeursHorsDeLeurTest<E, T extends { crewTestType?: unknown }, C, D>(
+  flow: ArbreDeFlow<E, T, C, D>,
+  chemin: CheminDeFlow = [],
+  sousSonTest = false,
+): CheminDeFlow[] {
+  const dans = (f: ArbreDeFlow<E, T, C, D> | undefined, cle: string, sous = sousSonTest): CheminDeFlow[] =>
+    f ? testeursHorsDeLeurTest(f, [...chemin, cle], sous) : [];
+  switch (flow.kind) {
+    case 'sequence': return flow.etapes.flatMap((s, i) => testeursHorsDeLeurTest(s, [...chemin, 'etapes', i], sousSonTest));
+    case 'si': return [...dans(flow.alors, 'alors'), ...dans(flow.sinon, 'sinon')];
+    case 'choix': return [...dans(flow.oui, 'oui'), ...dans(flow.non, 'non')];
+    case 'test': {
+      const unique = flow.test.crewTestType === undefined;
+      return [...dans(flow.reussite, 'reussite', unique), ...dans(flow.echec, 'echec', unique)];
+    }
+    case 'effet': return !sousSonTest && isEffectOp(flow.effet) && flow.effet.on === 'testeur' ? [chemin] : [];
+  }
+}
+
 /** RÉÉCRITURE d'un Flow, des feuilles vers la racine : `f` reçoit chaque nœud, ses branches déjà réécrites.
  *  Immuable (copie). */
 export function reecrireFlow<E, T, C, D>(
@@ -840,9 +860,9 @@ export function lierLesTirages<E>(flow: Flow<E>, valeurDe: (de: Formula) => numb
  *  `visit` reçoit aussi le CHEMIN du nœud depuis `flow`, pour qui doit nommer un nœud fautif.
  *  Le visiteur peut ignorer les enfants, arrêter tout le parcours, ou retenir une branche d'un `si`.
  *  Le résultat dit si le parcours est allé au bout. */
-export function walkFlow<E = EffectOp>(
-  flow: Flow<E>,
-  visit: (node: Flow<E>, chemin: CheminDeFlow) => void | 'ignorer' | 'stop' | 'alors' | 'sinon',
+export function walkFlow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition>(
+  flow: ArbreDeFlow<E, T, C, D>,
+  visit: (node: ArbreDeFlow<E, T, C, D>, chemin: CheminDeFlow) => void | 'ignorer' | 'stop' | 'alors' | 'sinon',
   chemin: CheminDeFlow = [],
 ): boolean {
   const suite = visit(flow, chemin);

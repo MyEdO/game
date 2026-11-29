@@ -1,0 +1,57 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { addCondition, COND } from '../../../../src/engine/conditions';
+import { epreuveTentable, jouerLEpreuve, poserLesReglesDuRoguelite, probabiliteDeReussite } from '../noyau';
+import { ecranDeLExpedition } from '../ui/lieux';
+import { ACTIONS_A_JET, agirDansLaSalle, herosDuGroupe, refusDAction, refusDuPatient, SOIN_EN_ROUTE, viseeDuSoigneur } from './index';
+import { devant, recit } from './salles.testkit';
+
+beforeAll(() => poserLesReglesDuRoguelite());
+
+/** La carte du héros `id` au socle de l'écran `html`. */
+const carte = (html: string, id: string): string => {
+  const m = new RegExp(`<button type="button" class="carte-heros[^"]*" data-a="tenter" data-id="${id}"[\\s\\S]*?</button>`).exec(html);
+  if (!m) throw new Error(`carte de ${id} absente du socle`);
+  return m[0];
+};
+
+describe('le socle dit les chances de chaque héros avant de choisir', () => {
+  it('« Qui intimide ? » : chaque carte dit la cible et les chances du Test que le noyau joue pour ce héros', () => {
+    const e = devant('rencontre', 7);
+    const groupe = herosDuGroupe(e);
+    addCondition(groupe[1].c, COND.extenue, 2);
+    const { epreuves } = ACTIONS_A_JET.intimider;
+    const html = ecranDeLExpedition(e, '', null, '', { action: 'intimider' });
+    expect(html).toContain('Qui intimide ?');
+    let tentables = 0;
+    for (const h of groupe) {
+      const c = carte(html, h.c.id);
+      const refus = refusDAction(h, 'intimider');
+      if (refus) { expect(c).toContain(' disabled'); expect(c).toContain(refus); continue; }
+      tentables++;
+      const issue = jouerLEpreuve([h.c], epreuveTentable(h.c, epreuves)!, 1);
+      if ('refus' in issue) throw new Error(issue.refus);
+      const chances = Math.round(100 * probabiliteDeReussite(issue.cible));
+      expect(c).toContain(`Intimidation ${issue.cible} · <b class="chiffres">${chances}\u00a0%</b>`);
+    }
+    expect(tentables).toBeGreaterThan(0);
+  });
+
+  it('« Qui est soigné ? » : la case de Guérison du soigneur dit ses meilleures chances ; au socle, chaque blessé refusé dit son refus', () => {
+    const e = devant('camp', 2, ['medecin']);
+    recit(agirDansLaSalle(e, 'reposer'));
+    const groupe = herosDuGroupe(e);
+    const medecin = groupe.find((h) => h.carriere === 'medecin')!;
+    groupe[0].c.wounds.current = 2;
+    const v = viseeDuSoigneur(e, medecin)!;
+    expect(ecranDeLExpedition(e, '', null, '', null)).toContain(`${v.chances} % au mieux`);
+    const html = ecranDeLExpedition(e, '', null, '', { action: 'soigner', soigneur: medecin.c.id });
+    expect(html).toContain(SOIN_EN_ROUTE.patient);
+    let soignables = 0;
+    for (const h of groupe) {
+      const refus = refusDuPatient(medecin, h);
+      if (refus) { expect(carte(html, h.c.id)).toContain(refus); continue; }
+      soignables++;
+    }
+    expect(soignables).toBeGreaterThan(0);
+  });
+});

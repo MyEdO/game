@@ -27,7 +27,7 @@ import type { Possession } from './possession';
 import { possessionLabel, possessionRideable, profilDeLaBete } from './possession';
 import { accepteUnCavalier } from './traits/dispatch';
 import { rollDice, type RNG } from './dice';
-import { rollTest, testDetail } from './tests';
+import { rollTest, testDetail, type JetDeTest } from './tests';
 import { testValue } from './skills';
 import { rollMountIncident, mountIncidentEffects, mountIncidentDie, type TravelTableEntry } from './travelTables';
 import { t, type MsgKey } from '../i18n';
@@ -35,7 +35,7 @@ import { refLabel, dataLabel, testSkillLabel } from '../data';
 import { indexParId, memoParVersion } from '../data/versionDataset';
 import monturesJson from '../data/montures.json';
 import type * as monturesDef from '../data/schemas/defs/montures';
-import { datasetDe, type EntreeDe } from '../data/datasets';
+import { datasetDe, type EntreeDe } from '../data/schemas/datasets';
 import { nomDe } from './nom';
 
 export type Allure = 'pas' | 'trot' | 'galop';
@@ -82,11 +82,14 @@ export function betesQuiPeuventLePorter(h: Combatant, possessions: Possession[])
     p.ownerId === h.id && p.nature === 'bete' && accepteUnCavalier(profilDeLaBete(p), h));
 }
 
-/** Bêtes qui peuvent porter `h` (`betesQuiPeuventLePorter`), `avec-le-groupe`, montables (`possessionRideable`) et
- *  qu'il n'a pas laissées sans cavalier (`sansCavalier`, #4804). */
+/** Bêtes qui peuvent porter `h` (`betesQuiPeuventLePorter`), `avec-le-groupe` et montables (`possessionRideable`). */
+function betesEnSelle(h: Combatant, possessions: Possession[]): (Possession & { nature: 'bete' })[] {
+  return betesQuiPeuventLePorter(h, possessions).filter((p) => p.location.kind === 'avec-le-groupe' && possessionRideable(p));
+}
+
+/** Bêtes en selle de `h` (`betesEnSelle`) qu'il n'a pas laissées sans cavalier (`sansCavalier`, #4804). */
 function betesQuiLePortent(h: Combatant, possessions: Possession[]): (Possession & { nature: 'bete' })[] {
-  return betesQuiPeuventLePorter(h, possessions).filter((p) =>
-    p.location.kind === 'avec-le-groupe' && !p.sansCavalier && possessionRideable(p));
+  return betesEnSelle(h, possessions).filter((p) => !p.sansCavalier);
 }
 
 /** Monture UTILISABLE d'un héros : première bête qui le porte (`betesQuiLePortent`) au profil EDOC. */
@@ -102,6 +105,18 @@ export function heroMount(h: Combatant, possessions: Possession[]): PartyMount |
  *  requis (le `cheval` LDB n'en a pas). */
 export function heroCombatMount(h: Combatant, possessions: Possession[]): (Possession & { nature: 'bete' }) | undefined {
   return betesQuiLePortent(h, possessions)[0];
+}
+
+/** Les bêtes-compagnons de `h` : ses bêtes `avec-le-groupe` et non détruites, hors sa monture de combat
+ *  (`heroCombatMount`), dans l'ordre du registre ; `montable` quand elle pourrait le porter (`betesEnSelle`).
+ *  LDB 75 l.11 ; LDB 13 l.14 ; #4804 */
+export function compagnonsDuHeros(h: Combatant, possessions: Possession[]): { bete: Possession & { nature: 'bete' }; montable: boolean }[] {
+  const monture = heroCombatMount(h, possessions);
+  const enSelle = new Set(betesEnSelle(h, possessions).map((p) => p.uid));
+  return possessions
+    .filter((p): p is Possession & { nature: 'bete' } =>
+      p.ownerId === h.id && p.nature === 'bete' && p.location.kind === 'avec-le-groupe' && !p.destroyed && p.uid !== monture?.uid)
+    .map((bete) => ({ bete, montable: enSelle.has(bete.uid) }));
 }
 
 /** Les montures des héros VIVANTS du groupe (un héros = au plus une monture). */
@@ -190,7 +205,7 @@ export function resolveMountIncident(entry: TravelTableEntry, mount: PartyMount,
     const carried = mountIncidentEffects(mount.possession.mountInjury)?.ridingPenalty ?? 0;
     const { skill, characteristic, difficulty = DIFFICULTE_PAR_DEFAUT } = eff.riderTest.test;
     const base = Math.max(0, testValue(mount.hero, { skill, characteristic }) + carried);
-    const tst = rollTest(base, difficulty, rng);
+    const tst = rollTest({ porteur: mount.hero.id, teste: { skill } }, base, difficulty, rng);
     out.riderTest = testDetail(testSkillLabel({ skill, characteristic }) ?? 'Test', base, tst);
     if (!tst.success) {
       out.riderFallM = eff.riderTest.fallM;
@@ -235,6 +250,10 @@ export interface MountDayOutcome {
   lines: string[];
 }
 
+const RESISTANCE = { id: 'resistance' } as const;
+/** Le jet de Résistance d'une monture : une bête de la Possession, sans fiche de combattant. EDOC 07 l.146 */
+const RESISTANCE_DE_LA_BETE: JetDeTest = { porteur: null, teste: { skill: RESISTANCE } };
+
 /**
  * Résout la fatigue d'UNE journée en selle (EDOC 07 l.142-146) pour chaque monture : par heure au-delà
  * de l'endurance de l'allure, +1 Exténué + Test de Résistance Intermédiaire (+0), avec le malus d'États
@@ -257,8 +276,8 @@ export function resolveMountedDay(mounts: PartyMount[], hours: number, allure: A
     for (let h = 0; h < Math.ceil(overHours - 1e-9); h++) {
       o.extenue += 1; // « il gagne un État Exténué » (l.146)
       const base = Math.max(0, p.e - 10 * o.extenue); // -10 par État Exténué (LDB 16)
-      const tst = rollTest(base, 'intermediaire', rng);
-      o.tests.push(testDetail(t('mt.testOf', { skill: refLabel('skills', { id: 'resistance' }), mount: possessionLabel(mount.possession) }), base, tst));
+      const tst = rollTest(RESISTANCE_DE_LA_BETE, base, 'intermediaire', rng);
+      o.tests.push(testDetail(t('mt.testOf', { skill: refLabel('skills', RESISTANCE), mount: possessionLabel(mount.possession) }), base, tst));
       if (!tst.success) {
         o.extenue += 1; // « l'animal prend un nouvel État Exténué » (l.146)
         const inc = resolveMountIncident(rollMountIncident(rollDice(mountIncidentDie(), rng)), mount, rng);
@@ -269,8 +288,8 @@ export function resolveMountedDay(mounts: PartyMount[], hours: number, allure: A
       }
       if (o.extenue > be) {
         o.collapsed = true; // Sonné + À Terre (l.146)
-        const t2 = rollTest(p.e, 'intermediaire', rng); // « sans aucun modificateur »
-        o.tests.push(testDetail(t('mt.testCollapseOf', { skill: refLabel('skills', { id: 'resistance' }), mount: possessionLabel(mount.possession) }), p.e, t2));
+        const t2 = rollTest(RESISTANCE_DE_LA_BETE, p.e, 'intermediaire', rng); // « sans aucun modificateur »
+        o.tests.push(testDetail(t('mt.testCollapseOf', { skill: refLabel('skills', RESISTANCE), mount: possessionLabel(mount.possession) }), p.e, t2));
         o.dead = !t2.success;
         o.lines.push(o.dead
           ? t('mt.collapseDead', { mount: possessionLabel(mount.possession) })

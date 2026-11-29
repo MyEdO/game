@@ -3,9 +3,10 @@
  * monnaie — types PURS, sans logique, tenus hors du store.
  * Le store les ré-exporte (les imports existants `from './store'` restent valides).
  */
-import type { IconId } from '../data/icons';
+import type { IconId } from '../data/schemas/icons';
 import type { Availability, CharKey, Difficulty, HitLocation, Weapon, FireArc, Combatant, EffectSource, ContexteDeTest, Main } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
+import type { EntreeDuJournal } from '../engine/journal';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { ConjureForm } from '../engine/conjuredWeapons';
 import type { Pt } from './monde/path';
@@ -127,7 +128,7 @@ export interface PendingTest {
   /** Réf STRUCTURÉE du Test (≠ `skill` libellé d'affichage) : sa Compétence (Spécialisation comprise) ou
    *  sa Caractéristique — lue par `talentTestSLBonus` (LDB 10 : +DR de Talent par id, jamais un match par
    *  libellé). Celle du `FlowTest`, posée au build du pending. */
-  sujet?: SujetDuJet;
+  sujet: SujetDuJet;
   /** RÔLE tenu (id stable de `crew-roles`) — PROVENANCE de la rangée, jamais son libellé de ligne :
    *  la ligne NOMME la Compétence lancée (Z5), le rôle dit d'où vient le jet (#1117). */
   roleId?: string;
@@ -158,9 +159,13 @@ export interface PendingTest {
   /** Delta de DR de la table Capricieux (`tirerLeCapricieux`, MSRC 15 l.149-159) : appliqué au DR du Test
    *  RÉSOLU (`FLOWS.test.resolve`), jamais à `skillValue`/`target`. */
   capriciousDR?: number;
-  /** Outil utilisé (uid résolu sur l'acteur) : sa qualité d'artisanat module l'issue / casse l'objet (Phase C2a). */
+  /** Outil utilisé (uid résolu sur l'acteur) : ses qualités d'artisanat entrent au DR du Test (`modsDR`) et sa casse
+   *  Bâclé (LDB 60 l.22, l.50, l.58). */
   itemUid?: string;
-  /** Jet double (Maladresse si en plus c'est un échec) — pour casser un outil Bâclé hors combat. */
+  /** Lignes de DR de l'outil `itemUid` entrées dans `sl` (`lignesDuTestRateALObjet`), absentes si elles ne valent rien :
+   *  la Chance repart du DR d'avant elles. LDB 60 l.22, l.58 */
+  modsDR?: ModLine[];
+  /** Jet double du dé écrit (Maladresse si en plus c'est un échec) — pour casser un outil Bâclé hors combat. */
   isDouble?: boolean;
   /** Membres du GROUPE pouvant tenter ce Test (le défaut `actorId` = le meilleur) — le joueur CHOISIT
    *  qui lance via réglage `test.testeur` (au lieu d'une désignation automatique). Chaque entrée porte sa
@@ -209,8 +214,6 @@ export interface PendingTest {
   /** Branches du Test : des FLOWS (le nœud `test` du Flow ; `Effect.test` y est normalisé). */
   onSuccess?: Flow;
   onFailure?: Flow;
-  /** Continuation : le Flow à reprendre APRÈS la branche (suite du `seq` parent d'un nœud `test`). */
-  after?: Flow;
   /** Action de COMBAT « cumuler l'Avantage » (LDB 09 l.305-308 : Intuition/Savoir/Survie/Prière) : sur
    *  RÉUSSITE, octroie +1 Avantage au combattant `combatantId`, plafonné à `cap` (= Bonus de la
    *  Caractéristique — Int pour Intuition/Savoir/Survie, Soc pour Prière). Appliqué par `jetValider('test')`
@@ -218,10 +221,6 @@ export interface PendingTest {
    *  ou non (« Chaque Round que vous passez à… »). Absent = Test ordinaire. */
   combatAdvantage?: { combatantId: string; cap: number };
   escalade?: EscaladeEnAttente;
-  /** Avancée de DIALOGUE différée : quand le choix `dialogue.reponse` lance un `choice.flow` qui SUSPEND sur ce
-   *  Test, l'avancée (`choice.next` → nœud, ou clôture) est portée ici et appliquée par `jetValider('test')`
-   *  APRÈS la branche + continuation — sinon le nœud suivant coexiste sous la modale de jet. */
-  dialogueNext?: DialogueTransition;
   /** Test initié en COMBAT (Cumuler l'Avantage…) : annulable pré-jet (« Annuler » referme la cascade ;
    *  l'Action n'est pas encore dépensée, rien à rembourser). Absent = test de dialogue/scène → NON
    *  annulable (la branche onSuccess/onFailure doit se résoudre). */
@@ -254,6 +253,8 @@ export interface PendingReload {
   reload: number; // Indice DR cible
   progressBefore: number; // DR déjà cumulés (Test étendu)
   skillValue: number; // combatValue(active, 'distance')
+  /** Ce que teste le jet (#4848) : la Compétence de tir de l'arme chargée (`attackTestOf`). LDB 62 l.335 */
+  teste: TestDesigne;
   difficulty: Difficulty; // 'intermediaire' (le canon ne spécifie pas → défaut)
   /** Ligne du jet montée à l'ouverture (`rollLine`, arme bakée et Soutien compris) — lue par la fenêtre. */
   ligne: RollLineParts;
@@ -278,6 +279,8 @@ export interface PendingStateRecovery {
    *  qui dit s'il se récupère par une Action, jamais une union gravée ici. */
   state: string;
   skillLabel: string; // 'Force' | 'Athlétisme'
+  /** Ce que teste le jet de l'acteur (`RecoverResolution.teste`). */
+  teste: TestDesigne;
   skillValue: number;
   /** Valeur NUE de l'acteur (`LDB 09 l.17`) — grandeur du départage à DR égal (`LDB 12 l.160`). */
   skillBase: number;
@@ -423,7 +426,7 @@ export interface PendingAttack {
    *  en bougeant » (LDB 14 l.70) MAIS consomme son Mouvement (cf. jetValider('attaque')). Proposé seulement s'il
    *  n'a pas déjà bougé. */
   tirImmobile?: boolean;
-  /** Mode de tir « corde séparée » (Lance-harpon, ADE II 02 l.677) : le joueur choisit de tirer sans la
+  /** Mode de tir « corde séparée » (Lance-harpon, ADE II 02 l.724) : le joueur choisit de tirer sans la
    *  corde AVANT le jet — `weaponContextOf` en dérive `WeaponContext.harpoonRopeCut` (Portée 60, perte de
    *  l'Atout Immobilisante, cf. `effectiveWeapon`). Proposé seulement si l'arme tirée porte la capacité
    *  `ItemCapabilities.ropeMode` (arbitrage user « mode de tir choisi », #476). */
@@ -525,10 +528,9 @@ export interface PendingCleave {
    *  l.33) : versée dans la suite de chaque maillon, jouée à la fermeture de la chaîne. */
   restitution?: SuiteDeCoup['restitution'];
 }
-/** Sélection de la 2ᵉ cible du Maniement de deux armes (LDB 10 l.767-773), après une 1ʳᵉ frappe RÉUSSIE.
- *  Calqué sur PendingCleave : le joueur clique une cible (ou renonce via `fenetreFermer('secondeFrappe')`). `jet` = le jet
- *  d'attaquant de la 2ᵉ frappe, tranché à l'ouverture (LDB 10 l.773).
- *  Avantage : +1 UNIQUE accordé si les DEUX frappes touchent (l.638) — son existence prouve que la 1ʳᵉ a touché. */
+/** Sélection de la 2ᵉ cible du Maniement de deux armes, calquée sur PendingCleave (renoncer :
+ *  `fenetreFermer('secondeFrappe')`) ; `jet` = le jet d'attaquant de la 2ᵉ frappe, tranché à l'ouverture.
+ *  LDB 10 l.767-773 */
 export interface PendingDualStrike {
   attackerId: string;
   offWeaponUid: string;
@@ -764,12 +766,12 @@ export interface PendingFrenzy {
 }
 /** CHARGE d'une étape d'AFFICHAGE de cascade (`CascadeStep.reveal`) : un jet SUBI / sur table /
  *  d'entretien dont le résultat (graine fixe) est montré au joueur après coup — il MONTRE le dé puis
- *  acquitte (pas de Chance). Le `kind` route le RENDU (`ui/RevealBody.tsx`). */
+ *  acquitte (pas de Chance). Le `kind` route le RENDU. */
 export interface RevealEntry {
   kind: 'incantationImparfaite' | 'critique' | 'round' | 'mutation' | 'effet' | 'entreeEnScene';
   title: string;
   dice?: number; // d100/d10 à afficher (le jet), si pertinent
-  lines: string[]; // détail (résultat, effets)
+  lines: EntreeDuJournal[]; // détail (résultat, effets)
   /** Entrée de zone : la scène dont `lines` porte le `startMessage` (#2206). */
   sceneId?: string;
   /** Combattant CONCERNÉ par la révélation (victime du critique, lanceur de la Colère…) → portrait
@@ -1048,7 +1050,7 @@ export interface ChaineDeBalayage { hitIds: string[]; n: number; bcc: number; fm
  * Les champs sont ceux que la reprise lit déjà : deux DRAPEAUX DU COUP (l'Avantage différé du
  * Maniement de deux armes LDB 10 l.767-773, l'Empoignade LDB 14 l.159 — un coup repris sans eux ne
  * serait plus le même coup), la RESTITUTION de l'Action d'une gratuite, les EFFETS de sa manœuvre,
- * les gratuites « à la touche » du héros, l'ouverture de la 2ᵉ frappe du HÉROS, et l'ENCHAÎNEMENT
+ * les gratuites « à la touche » du héros, la 2ᵉ frappe du Maniement de deux armes, et l'ENCHAÎNEMENT
  * (ci-dessous). Tous JSON-sérialisables : la suite voyage sur l'étape.
  */
 export interface SuiteDeCoup {
@@ -1065,11 +1067,13 @@ export interface SuiteDeCoup {
   gratuitesALaTouche?: boolean;
   /** L'enchaînement d'après CE coup — DÉCLARÉ par le site d'origine, jamais déduit à la reprise. */
   enchainement?: EnchainementDuCoup;
-  /** Ouverture de la 2ᵉ frappe du Maniement de deux armes (LDB 10 l.767-773) : posée seulement pour la
-   *  main directrice d'un héros dont l'off-hand existe. `mainRoll` = le jet de la main directrice, que la
-   *  2ᵉ frappe reprend. La valeur de Critique, elle, se lit sur l'ÉTAPE de Critique que l'application
-   *  appende — elle n'existe donc qu'APRÈS le coup, jamais à l'ouverture. */
-  dualMain?: { offWeaponUid: string; mainRoll: number };
+  /** 2ᵉ frappe du Maniement de deux armes, DÉCLARÉE par le site d'origine de la frappe de la main
+   *  principale : `par` dit qui la joue, la fenêtre `pendingDualStrike` d'un siège humain ou la machine.
+   *  Son jet se tire du jet de la 1ʳᵉ frappe (`attackerDetail.roll` du coup appliqué). LDB 10 l.767-773 */
+  dualMain?: { offWeaponUid: string; par: 'fenetre' | 'machine' };
+  /** Ce coup est la 2ᵉ frappe du Maniement de deux armes, qui n'existe que si la 1ʳᵉ a touché : sa touche
+   *  donne l'Avantage des deux frappes (`applyAttackResult`). LDB 10 l.773 */
+  secondeFrappe?: true;
   /** Réaction de Porte-Bouclier DÉCLARÉE par le défenseur qui a paré (variante `AA 13 l.84`) : jouée
    *  au temps `reaction` de l'après-coup, APRÈS l'application — suspendue ou non. */
   reaction?: ReactionDeBouclier;
@@ -1502,17 +1506,15 @@ export interface PendingForceDoor extends MultiPending<ForceDoorParticipant> {
   doorBmax: number; // Blessures initiales (jauge)
   /** Flag de scène posé quand la porte cède (ouverture en jeu) — optionnel. */
   flag?: string;
-  /** SUITE du Flow qui a ouvert l'enfoncement (Effet `forceDoor`, geste `suspensif`) — rejouée à sa clôture. */
-  suite?: Flow;
 }
 
 /** DÉSIGNATION d'un héros pour l'état de campagne `etat` (Effet `designerHeros`, EDO 02 l.91) : décision
- *  de GROUPE, refermée par son choix (`designationHeros.heros`) ou, sans héros vivant, par sa sortie, qui rejouent `suite`. `invite` = la prose
- *  de l'Effet affichée par la modale. */
+ *  de GROUPE, refermée par son choix (`designationHeros.heros`) ou, sans héros vivant, par sa sortie, qui rejouent `suite`, ce
+ *  qu'on lui a confié (`confierLaSuite`, #2689). `invite` = la prose de l'Effet affichée par la modale. */
 export interface PendingDesignationHeros {
   etat: string;
   invite?: string;
-  suite?: Flow;
+  suite?: Suite;
 }
 
 /** UN dé du lot d'étal : une rangée POSABLE, sans acteur — c'est le MONDE qui le lance. `value` est
@@ -1573,8 +1575,6 @@ export interface PendingExtendedTest extends PendingBase {
    *  qu'il ait ATTEINT sa cible ou buté sur `tentativesMax`. `meta` = paramètres sérialisables (jamais de
    *  closure — coop). Absent ⇒ comportement historique (`flag`/`dispel`, réussite seule). */
   outcome?: { kind: IssueDeTestEtendu; meta?: CascadeStepMeta };
-  /** SUITE du Flow qui a ouvert le Test (Effet `extendedTest`, geste `suspensif`) — rejouée à sa clôture. */
-  suite?: Flow;
 }
 
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
@@ -1588,8 +1588,8 @@ export interface PendingExtendedTest extends PendingBase {
 export interface OpposedFreeze {
   /** Jet COMPLET de l'attaquant (porteur), figé. */
   aT: TestResult;
-  /** Id de l'attaquant, quand c'est un COMBATTANT réel (`actorIn`) — porte l'en-tête A→B (`VsHeader`).
-   *  Absent pour un adversaire ABSTRAIT (table sans Combatant, ex. jeux de taverne contre la maison). */
+  /** Id de l'attaquant, porteur du jet figé (`JetDeTest.porteur`), quand il a une fiche — porte l'en-tête A→B
+   *  (`VsHeader`). Absent pour un adversaire ABSTRAIT (table sans Combatant, ex. jeux de taverne contre la maison). */
   attackerId?: string;
   /** Nom de l'attaquant (affichage de la ligne d'opposition) — tout producteur a un adversaire nommé. */
   attackerName: PlayerText;
@@ -1659,10 +1659,9 @@ export interface BladeTrapFreeze {
  * CLÔTURE d'un verbe, différée AVEC sa continuation (#1508) — ce que le site allait faire APRÈS son
  * Flow, écrit en DONNÉE plutôt qu'en instruction.
  *
- * Le socle portait déjà le patron sur un Test : `PendingTest.dialogueNext` est une clôture NOMMÉE,
- * rejouée après le jet. Elle est ici GÉNÉRALISÉE, parce que la même chose vaut d'un dé : l'horloge
- * d'une fouille tire les effets PROGRAMMÉS et les ticks (Hémorragique, Poison, agonie) — jouée devant
- * un dé de chute, elle les tire sur des Blessures qui n'ont pas encaissé.
+ * Elle vaut de tout porteur qui tient la main, dé comme geste : l'horloge d'une fouille tire les effets PROGRAMMÉS et
+ * les ticks (Hémorragique, Poison, agonie) — jouée devant un dé de chute ou un Test, elle les tire sur des Blessures
+ * qui n'ont pas encaissé.
  *
  * UNION FERMÉE de verbes SÉRIALISABLES, résolus par une TABLE (`clotures`, patron de la table `appliers`) : jamais
  * une fermeture JS. `pendingCascade` est SAUVEGARDÉ (`persistance/save.ts`) et voyage sur le réseau — une
@@ -1685,8 +1684,12 @@ export type Cloture =
   | { verbe: 'effetsProgrammes'; restants: ScheduledEffect[] }
   | { verbe: 'reprendreEntretienDesRounds'; reprise: import('./outOfCombatUpkeep').RepriseEntretienDesRounds }
   | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLesRounds?: true }
+  /** Suite d'une nuit de repos dont les Rounds sont joués (`openRestNight`). */
+  | { verbe: 'reprendreLaNuit'; p: import('./restFlow').PendingRest; nightsLeft: number; extraContagion: import('./contagion').ContagionSpec[] }
   /** Suite du pas maritime déjà écoulé. */
   | { verbe: 'reprendreLeTempsEnMer'; borneDuPas: number; minutes: number; apresLesRounds?: true }
+  /** Accostage d'une séquence close par la sortie d'hôte de son Test (`seaVoyageFlow.finalizePortArrival`). */
+  | { verbe: 'finaliserLAccostage'; arrival: NonNullable<PendingCascade['portArrival']> }
   /** Écran de victoire (`finalizeBattle`), POSÉ après le dé : il ne doit pas s'ouvrir devant lui, et
    *  ses deltas de PX/bourse se LISENT après l'encaissement — d'où les deux bornes AVANT, pas un total. */
   | { verbe: 'ouvrirEcranDeVictoire'; ecran: Omit<PendingVictory, 'xp' | 'gold'>; xpAvant: number; laitonAvant: number }
@@ -1736,7 +1739,7 @@ export interface CascadeStepMeta {
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
    *  `choixDeclenche`, `personneChoisie`, `piegeALame`) ; lu par les walkers de Flow, `combatFlow.applyAttackResult`
-   *  et `cascade.commitStep` (`combatEffects.comptePasDifferes`), qui n'ont ainsi aucune liste de `kind` à tenir —
+   *  et `cascade.commitStep` (`combatEffects.comptePorteursDeSuite`), qui n'ont ainsi aucune liste de `kind` à tenir —
    *  un kind de plus déclare le même champ et il est servi. */
   differeLaSuite?: boolean;
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combatFlow.ouvrirLeNombreDAttaquesSubies`),
@@ -1856,8 +1859,7 @@ export interface CascadeRoll {
  * détermine la CONSÉQUENCE (appliée à la validation par `applierDe(kind)`, cf. noyau/cascade.ts) ;
  * le jet lui-même est kind-agnostique (Test de `base`+difficulté sur `target`). `meta` porte les
  * paramètres sérialisables de la conséquence (ex. `days`, `count`) — PAS de closure (coop : le pending
- * est snapshoté/transmis). Une étape SANS `target` est un simple passage (rare) ; les notes en clair
- * vont dans `PendingCascade.log`, pas en étapes.
+ * est snapshoté/transmis). Une étape SANS `target` est un simple passage (rare).
  */
 /** Sentinel d'owner d'une étape `worldOwner` (seam de jet #275 Décision 3 — désertion, Moral) : aucun
  *  `actorId` à router — `sieges.seatOwns` le reconnaît pour router au siège MJ (`gmSeat`) quand
@@ -1912,10 +1914,10 @@ export interface BatchParticipant extends RollParticipant {
   /** ÉCRÊTAGE réellement subi par `target` aux bornes de `TestPolicy` (`engine/tests.clampTarget`),
    *  mesuré à la construction — la rangée le NOMME (« plafond 99 ») au lieu de l'avouer « autres ». */
   clamped?: number;
-  /** COMPÉTENCE réellement lancée par ce contributeur (résolue à la construction par le flux
-   *  propriétaire — naval : `crewRoleValue().used`) : la ligne de jet NOMME la Compétence (Z5), le
-   *  rôle tenu n'étant que la PROVENANCE. */
-  skill?: RefDesignee;
+  /** CE QUE TESTE ce contributeur, Compétence ou Caractéristique (résolu à la construction par le flux
+   *  propriétaire — naval : `crewRoleValue().used`) : son jet le nomme (#4848), la ligne de jet NOMME la
+   *  Compétence (Z5), le rôle tenu n'étant que la PROVENANCE. */
+  teste: TestDesigne;
   /** RÔLE tenu (id stable de `crew-roles`) — PROVENANCE de la rangée, jamais son libellé de ligne. */
   roleId?: string;
   /** Contribue DOUBLE à l'agrégat sommé (rôle essentiel MDG 14 l.19 — « compte double », générique). */
@@ -2075,7 +2077,7 @@ export type CascadeTableDone = CascadeTableDecl & { result: CascadeTableResult }
  * définition DÉRIVÉE, non déclarable : un slot est passif quand son jet est POSÉ et que son porteur
  * n'est pas SURFACÉ (`rollSeam.surfaceOf`) — plus de booléen qu'un producteur pourrait oublier, ni
  * contredire. Le reste des lectures visait déjà des RANGÉES (`stepReady` batch, `interactiveOf` des
- * modales, `CascadeModal.rollAllRows`), la surface d'une étape se décidant par sa POSSESSION
+ * fenêtres, « Tout lancer »), la surface d'une étape se décidant par sa POSSESSION
  * (`modalArbiter`) et son INTERACTION (`stepInteraction`). Plus personne ne le lit ni ne l'écrit :
  * une sauvegarde de la version courante n'en porte plus.
  * Les RANGÉES gardent le leur (`BatchParticipant`, homonyme mais autre champ : il dit qui JOUE, et
@@ -2121,9 +2123,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   actorId?: string;
   icon?: IconId;
   /** Étape-JET : le jet d'attaque/défense/magie/Test/désengagement/porte EST l'étape 0 de
-   *  la séquence, rendu par `CascadeModal` via le hook ou la modale correspondante (`useAttackJetProps`/
-   *  `useDefenseJetProps`/`useTestJetProps`/`useExtendedTestJetProps`/`CastModal`/
-   *  `DisengageModal`/`ForceDoorModal`) → une seule fenêtre. Les données vivent dans `pendingAttack`/
+   *  la séquence, rendu dans la fenêtre de la cascade → une seule fenêtre. Les données vivent dans `pendingAttack`/
    *  `pendingDefense`/`pendingCast`/`pendingTest`/`pendingExtendedTest`/`pendingDisengage`/
    *  `pendingForceDoor` (coexistants — comme l'attaque), résolus par leur `jetValider(flux)` qui ferme la cascade. */
   jet?: 'attaque' | 'defense' | 'maladresse' | 'incantation' | 'test' | 'testEtendu' | 'desengagement' | 'enfoncerLaPorte';
@@ -2139,10 +2139,6 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  lancée, pas la situation. LIÉ À `target` par le TYPE (cf. `CascadeStep` en fin d'interface) : une
    *  étape qui lance en porte un, une étape sans jet n'en porte pas. */
   rollLabel?: string;
-  /** COMPÉTENCE réellement lancée (id + Spécialisation), posée par le mint depuis le Test de la ligne —
-   *  lue par l'inversion (Talent, jeton), comme `BatchParticipant.skill`. Absente : Test de
-   *  Caractéristique, ou étape sans jet. */
-  skill?: RefDesignee;
   /** CONTEXTE du Test de l'étape (LDB 12 l.42), déclaré par son producteur (Psychologie, péril des eaux)
    *  — lu par l'inversion, qui n'offre une source qu'au Test que son passage vise. */
   contexte?: ContexteDeTest;
@@ -2200,12 +2196,12 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Étape déjà validée (conséquence appliquée). */
   committed?: boolean;
   /** Conséquence appliquée à la validation (journal) — gardée pour rester lisible dans la pile.
-   *  Ligne STRUCTURÉE (#349) : `RecapLine[]`, rendue par le renderer partagé `ui/RecapLine.tsx`. */
+   *  Ligne STRUCTURÉE (#349) : `RecapLine[]`. */
   outcome?: RecapLine[];
   /** Les faits appliqués dont `outcome` est la lecture (#4574), posés avec lui à la validation. */
   faits?: FaitApplique[];
   /** Charge RICHE d'une étape d'affichage (Coup Critique, entretien de Round, mutation, effet
-   *  d'auteur, entrée de zone) — rendue par le panneau partagé `ui/RevealBody.tsx`, routé par `kind`. */
+   *  d'auteur, entrée de zone) — rendue par un panneau partagé, routé par `kind`. */
   reveal?: RevealEntry;
   /** Étape de CHOIX « déviation » (folding P3a) : porte le Critique pré-tiré + le contexte d'attaque
    *  (JSON-sérialisable) ; l'applier appelle `resolveDeviation(step.deviation, chosen)`. */
@@ -2305,7 +2301,11 @@ export type CascadeStepBase = CascadeStepCore & LectureDuDe;
 
 /** Étape qui LANCE un dé : `target` (cible effective) et `rollLabel` (compétence lancée) vont
  *  ENSEMBLE — la ligne de jet a besoin des deux (`RollLine`, contrat d'affichage `docs/ajouter-un-flux-de-jet.md`). */
-export type CascadeRollStep = CascadeStepBase & { target: number; rollLabel: string };
+export type CascadeRollStep = CascadeStepCore & { target: number; rollLabel: string } & (
+  /** CE QUE TESTE l'étape, Compétence ou Caractéristique (#4848) : son jet le nomme, l'inversion (Talent,
+   *  jeton) le lit, comme `BatchParticipant.teste`. Un pourcentage pur (`'seuil'`) n'est pas un Test. */
+  | (Extract<LectureDuDe, { evaluation?: 'test' }> & { teste: TestDesigne })
+  | (Extract<LectureDuDe, { evaluation: 'seuil' }> & { teste?: undefined }));
 
 /** Étape qui lance un dé LU EN TEST (`LectureDuDe` `'test'`, LDB 12 l.28). */
 export type CascadeTestStep = Extract<CascadeRollStep, { evaluation?: 'test' }>;
@@ -2313,10 +2313,10 @@ export type CascadeTestStep = Extract<CascadeRollStep, { evaluation?: 'test' }>;
 /**
  * UNE étape de cascade : elle LANCE (cible + libellé de ligne) ou elle ne lance pas (affichage, choix,
  * table, batch — ni l'un ni l'autre). Le lien est porté par le TYPE, pas par un repli d'affichage :
- * `CascadeModal` n'a plus de « Jet » de secours à écrire quand un constructeur oublie le libellé —
+ * l'hôte n'a pas de « Jet » de secours à écrire quand un constructeur oublie le libellé —
  * l'oubli ne compile pas (#1078 LOT C1).
  */
-export type CascadeStep = CascadeRollStep | (CascadeStepBase & { target?: undefined; rollLabel?: undefined });
+export type CascadeStep = CascadeRollStep | (CascadeStepBase & { target?: undefined; rollLabel?: undefined; teste?: undefined });
 
 /** SURFACE des rangées d'une bande résolue par un pilote sans fenêtre, DÉCLARÉE par ce pilote : le
  *  procès-verbal structuré d'une traversée (`TravelPlan.procesVerbal`, écrit au commit de la bande par
@@ -2326,15 +2326,16 @@ export type RowSurface = 'pv';
 
 /** Contexte de lancement d'un pilote immédiat PARQUÉ, rejoué tel quel à sa reprise : `sansContexte` = lancé
  *  sans `ctx` (un combat ouvert en plein vol arrête la boucle sans rien empiler) ; `rowSurface` = la
- *  surface de rangées qu'il avait déclarée, que chaque commit de bande de la suite honore ; `auxVraisChoix` = il
- *  s'arrête à chaque vrai choix d'un siège (`cascade.jouerLaJournee`, #3534). */
-export type ReprisePilote = { sansContexte?: true; rowSurface?: RowSurface; auxVraisChoix?: true };
+ *  surface de rangées qu'il avait déclarée, que chaque commit de bande de la suite honore ; `arret` = l'étape où il
+ *  rend la main à la fenêtre : `'vraisChoix'`, chaque vrai choix d'un siège (`cascade.jouerLaJournee`, #3534) ;
+ *  `'tenues'`, chaque étape qu'un siège humain tient (`rollSeam.openSequence`, #5042). */
+export type ReprisePilote = { sansContexte?: true; rowSurface?: RowSurface; arret?: 'vraisChoix' | 'tenues' };
 
 /**
  * CASCADE séquentielle influençable (régime choisi par l'utilisateur pour les jets de NUIT et de
  * VOYAGE — cf. docs/superpowers/specs/2026-06-14-multi-roll-modal-design.md, Étape 3) : on présente
  * UNE étape à la fois, chacune avec son cycle Chance/+1 DR/Pacte/Résilience, on valide, on enchaîne.
- * `participants` = les seules étapes INFLUENÇABLES (les notes en clair vont dans `log`). `cursor` =
+ * `participants` = les étapes de la séquence. `cursor` =
  * l'étape courante. À la validation d'une étape, sa conséquence est appliquée (`applierDe`) et
  * elle peut INSÉRER des étapes suivantes (dépendance : abri → nombre de jets d'Exposition). `purpose`
  * pilote la FINALISATION (reprise de voyage…). Même fabrique que le Test Étendu — seule la sémantique
@@ -2358,8 +2359,6 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    * écrit — c'est ce qui le garde monotone sur les trois pilotes.
    */
   seq: number;
-  /** Journal de la cascade (entretien, conséquences validées) — affiché sous l'étape courante. */
-  log: string[];
   /** Finalisation : 'night' (bilan de repos), 'travel' (halte → reprise), 'travelDay' (jets du JOUR de
    *  voyage — fluvial/… : à la clôture, le store recalcule la progression du jour puis enchaîne halte/
    *  arrivée via le handler du domaine), 'test' (autonome), 'combat' (conséquences d'un jet de combat —
@@ -2372,10 +2371,10 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  journée (`continueSeaDayAfterScorbut`/`continueSeaDayAfterExhaustion`) ;
    *  'seaActivities' (MDG 15 l.268) — `continueSeaActivitiesAfterCascade` enchaîne les Activités.
    *  En mer, la halte de nuit reprend après la dernière. Au port, la fenêtre se ferme.
-   *  'riverExposure' (MSRC 16 : Exposition hydrique de
-   *  la descente fluviale surfacée APRÈS le jour, avant la halte — la clôture enchaîne
-   *  `continueRiverDayAfterExposure`, `riverVoyageFlow.ts`, pour DIFFÉRER la halte de nuit le temps du
-   *  Test de Résistance, cf. #344). 'upkeep' (entretien quotidien d'une AVANCE D'HORLOGE hors repos/voyage
+   *  'riverExposure' (MSRC 16 : le dé d'Exposition hydrique de
+   *  la descente fluviale et ses Tests, puis les Tests de Contraction, joués APRÈS le jour, avant la halte — la
+   *  clôture enchaîne `continueRiverDayAfterExposure`, `riverVoyageFlow.ts`, pour DIFFÉRER la halte de nuit le
+   *  temps de ces Tests, cf. #344). 'upkeep' (entretien quotidien d'une AVANCE D'HORLOGE hors repos/voyage
    *  — Faim/Soif/maladie/convalescence/dessoûlage différés ; clôture sans suite propre, `dispatchCascadeDone`
    *  n'a qu'à vérifier l'anéantissement). 'interlude' (#942 L7 : les d100 d'Événement « Entre deux
    *  aventures » restés à poser, un par héros, puis le dénouement de GROUPE des bourses en étape

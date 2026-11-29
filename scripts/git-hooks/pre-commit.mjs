@@ -29,6 +29,7 @@ import { codeDePanne, paquetsDArgv } from '../guards/lib/porteSpawn.mjs';
 import { cheminsMalNormalises, raisonDeRefusEol } from '../guards/lib/eolStage.mjs';
 import { defautsDeForme, familleDe, raisonDeRefusDeForme } from '../guards/memoire-forme.mjs';
 import { INDEX, ceQuApporteLeCommit, depotDe, eolsDe, lireEnLot, racineDe, raisonCourte } from '../guards/lib/gitPorte.mjs';
+import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs';
 import { ecrireAvertissements, produireLesMiroirs } from './miroirs-d-agents.mjs';
 import { estFichierVitest } from '../guards/lib/fichierVitest.mjs';
 import { journaliserLeHook } from './journal.mjs';
@@ -54,10 +55,10 @@ const FORMES = Object.freeze({
 // git chdir dans la racine de la copie de travail avant d'invoquer un hook (githooks(5)) : `cwd` porte
 // l'arbre QUI COMMITTE, worktree compris (`core.hooksPath` relatif, #1679 L1c).
 const ROOT = resolve(racineDe(depotDe(process.cwd())) ?? process.cwd());
-const depot = depotDe(ROOT);
+const depot = depotDe(ROOT, { porte: porteDeTousLesProjets });
 // Périmètre de `scanHardcode` : celui de `combat-hardcode-guard.test.ts` (`SCAN_DIRS`).
 const hardcodeRe = /^src\/(?:engine|state)\//;
-const estJsonDeDonnee = (rel) => /^src\/scenes\/.*\.json$/.test(rel) || /^src\/data\/[^/]+\.json$/.test(rel);
+const estJsonDeDonnee = (rel) => /^(src\/scenes|projets)\/.*\.json$/.test(rel) || /^src\/data\/[^/]+\.json$/.test(rel);
 /** La baseline nominative, relative à la racine du dépôt qui porte ce hook : lue dans l'INDEX de ROOT
  *  comme le contenu jugé. */
 const BASELINE = relative(fileURLToPath(new URL('../..', import.meta.url)), DECISIONS_BASELINE_PATH).split(sep).join('/');
@@ -146,7 +147,7 @@ for (const rel of staged) {
     for (const x of scanRollSeamExclusivity(rel, text)) avertir('seam de jet contourné', `${rel}:${x.line} ${x.detail}`);
 }
 
-// #290 — emoji dans la DONNÉE (`src/scenes/**/*.json` + `src/data/*.json`).
+// #290 — emoji dans la DONNÉE (`src/scenes/**/*.json`, `projets/**/*.json` + `src/data/*.json`).
 for (const rel of staged.filter(estJsonDeDonnee)) {
   const text = texteAJuger(rel);
   if (text === null) continue;

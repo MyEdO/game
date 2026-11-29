@@ -111,13 +111,30 @@ déclare les seules zones du dépôt.
 | Zone | Rôle | Importe |
 |---|---|---|
 | `lib`, `geometry`, `i18n` | feuilles | rien d'autre sous `src/` |
-| `engine` | règles WFRP pures | `data`, feuilles |
-| `data` | base app-owned et son chargement | `engine`, feuilles |
-| `noyau` | orchestration pure : (état, intention) → (état, journal, événements) ; modèle du monde (`noyau/monde/`) ; outils d'auteur purs que lisent le contenu et l'éditeur ; modèles-vues que tout hôte dessine | `engine`, `data`, feuilles |
-| `scenes` | contenu de campagne | `noyau`, `data`, `engine`, feuilles |
+| `engine` | règles WFRP pures | `data`, `schemas`, feuilles |
+| `data` | base app-owned et son chargement | `engine`, `schemas`, feuilles |
+| `schemas` (`src/data/schemas/`) | contrat de la donnée : grammaire, defs, types d'ids, catalogue, et les modules purs de `src/data` (dessins, sons, source, sérialisation, types de dataset) | `engine`, `data` (#5069), feuilles |
+| `noyau` | orchestration pure : (état, intention) → (état, journal, événements) ; modèle du monde (`noyau/monde/`) ; outils d'auteur purs que lisent le contenu et l'éditeur ; modèles-vues que tout hôte dessine | `engine`, `data`, `schemas`, feuilles |
+| `scenes` | contenu de campagne | `noyau`, `data`, `schemas`, `engine`, feuilles |
 | `hote` | module commun aux hôtes du noyau, et leurs services d'hôte : entropie, stockage web | la porte du noyau, `scenes`, feuilles |
-| `hoteTexte`, `hotes` (`hotes/`) | hôte texte (MCP), hôte Godot | les droits de `hote`, et `hote` |
-| racine de `src/` | tests transverses et leur préparation | toutes les zones |
+| `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichages : hôte texte (MCP), hôte Godot | les droits de `hote`, et `hote` |
+| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), et les ouvertures déclarées dans `COUCHES` |
+| `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
+| racine de `src/` | tests transverses et leur préparation | toutes les zones, hors des projets |
+
+- **Un projet est fermé** (#4903 H3) : aucune autre zone ne l'importe, ni en exécution ni en type, ni par
+  `importe: '*'`, ni en production (`fermeture`, `ouvertes`) ni dans une suite (`murs/tests-survivants`), ni par
+  un motif joker d'`import.meta.glob` qui peut l'atteindre (`dossierJoker`, `couchesLint.mjs`), ni en transit par
+  un module hors des zones (`scripts/corpus/guards/clotureDesZonesQuiSurvivent.test.mjs`), par la nature de la zone
+  (`fermeParLeProjet` : son dossier est sous `projets/`). Sa ligne se construit
+  avec `ligneDeProjet(dossier, { affichages, outillage })`. Le constructeur applique les droits communs d'un
+  projet (ceux des affichages, sans `scenes`) et ajoute les affichages déclarés sous `hotes/`. L’outillage désigne
+  les modules hors des zones qu'il lit. Les ouvertures historiques se lisent dans `COUCHES`.
+  Chacune donne le droit d'importer la zone et retire sa porte. En CI, `scripts/guards/ouvertures-des-projets.mjs` vérifie
+  que ces ouvertures ne font que décroître et que chacune renvoie à un ticket ouvert (#5198).
+- **Un hôte du noyau ne nomme aucun verbe** (`src/hote/derive-du-noyau.hors-store.test.ts`) : la garde juge
+  chaque zone de `HOTES_DU_NOYAU`, projets compris, sauf celle dont la ligne ouvre le noyau hors de sa porte
+  (`COUCHES[zone].ouvertures.noyau`). Une zone entre dans le périmètre de la garde au retrait de cette ouverture.
 
 - **Le noyau ne lit de l'hôte que ce que l'hôte lui fournit** (mur `murs/sans-hote`) : la graine du RNG de
   bataille, la cadence, les règles maison, l'appel différé (`programmer`, `src/noyau/plateforme.ts`), le héros
@@ -140,7 +157,9 @@ déclare les seules zones du dépôt.
 ## Arborescence
 
 Zones du dépôt (#2882, #2928, § Couches) : une zone est un dossier,
-`src/<zone>` sauf déclaration (`dossier`), et les fichiers posés à même `src/` forment la zone `racine`. La
+`src/<zone>` sauf déclaration (`dossier`), et les fichiers posés à même `src/` forment la zone `racine`. Hors de
+`src/`, chaque dossier de `hotes/` est un affichage et chaque dossier de `projets/` un projet, chacun sa zone
+(#4903). La
 table `COUCHES` (`scripts/guards/lib/couches.mjs`) est la seule source des zones, de leurs dossiers
 (`dossierDe`, `zoneDe`) et de leurs sens d'import : par zone, ce qu'elle importe librement, ce qu'elle ne lit
 qu'en type (`import type`), ses portes : pour une zone importée, le seul module qu'elle en lit (`portes`), et
@@ -152,8 +171,12 @@ sa ligne déclare (`outillage`), et, pour un outillage, les paquets de l'hôte w
 construction, sans dépendre de l'hôte web, et aucun module de la zone hors de lui ne l'importe, même pour un type
 (`outillageAtteint`) ; une clé d'outillage finie par `/` vaut un dossier, sinon un fichier (`couvre`).
 Les murs de couche la lisent (`scripts/guards/lib/couchesLint.mjs`), sous chaque racine des zones
-(`RACINES_DES_ZONES`) : `murs/zone` refuse un fichier de `src/` dont le dossier n'est celui d'aucune zone (un
-sous-dossier `hotes` ou `racine` de `src/` compris) ; `murs/purete-imports` refuse, à tout fichier d'une zone qui
+(`RACINES_DES_ZONES` : `src`, `hotes`, `projets`) : `murs/zone` refuse un fichier dont le dossier n'est celui
+d'aucune zone (un sous-dossier `godot` ou `racine` de `src/`, un dossier de `hotes/` ou de `projets/` sans ligne, un
+fichier posé à même `hotes/` ou `projets/` compris), et, à tout fichier de code que le lint voit hors de ces racines,
+celui qui n'est pas de l'outillage hors des zones (`scripts/guards/lib/horsDesZones.mjs` : `scripts/`, `server/`,
+`.claude/workflows/`, les configurations de la racine, et le code d'un mod sous `.claude/skills/<mod>/` dans
+`DOSSIERS_DE_CODE_DE_MOD`, #4903 L3) ; `murs/purete-imports` refuse, à tout fichier d'une zone qui
 n'est ni suite ni banc (`estFichierVitest`), un arc d'import qu'elle n'ouvre pas ou qui manque une porte, sur toutes
 les formes d'arc de `scripts/guards/lib/arcsDImport.mjs`, un paquet de l'hôte web, du JSX ou un module de code hors
 des zones et hors de son `outillage` dans une zone qui survit, et un motif d'`import.meta.glob` dont le dossier de
@@ -174,18 +197,19 @@ dossier listé (`listerEntrees`) entrent dans la clôture jusqu'au point fixe ; 
 un chargeur que la lecture ne suit pas (renommé, déstructuré, atteint par un espace, ou qui fuit) sont rouges. Ces murs lisent le
 code. La configuration unique de Vitest prépare le noyau par `src/test-setup-noyau.ts`.
 `murs/suite-jouee` refuse une suite absente de cette configuration (`racinesDeLaSuite.mjs`).
-`murs/reexportation` refuse, en production de `src/noyau/` et `src/scenes/` (`ZONES_SANS_REEXPORTATION`), toute réexportation hors de la surface
-du noyau ; `murs/quarantaine` refuse, aux fichiers que la config nomme, tout arc vers une cible de ses `cibles`
+`murs/reexportation` refuse, en production de `src/noyau/` et `src/scenes/` (`ZONES_SANS_REEXPORTATION`), toute réexportation hors des surfaces
+du noyau (`SURFACES_DU_NOYAU`) ; `murs/quarantaine` refuse, aux fichiers que la config nomme, tout arc vers une cible de ses `cibles`
 (le batch générique de cascade et le domaine naval, #328). Banc : `src/eslint-ordre-total-et-purete.test.ts`. Les outils qui lisent le code des zones en dérivent :
 les murs d'oxlint, le périmètre des gardes et les lectures des gates (`RACINES_PRESENTES`, les racines que l'arbre
 porte) ; `tsconfig.json` et `knip.json`, du JSON, ont pour témoin `src/racines-des-zones-json-guard.test.ts`.
 
-Hôtes du noyau (#2898, #2928) : une zone qui ne lit le noyau que par sa porte `src/noyau/index.ts`
-(`HOTES_DU_NOYAU`). Le module commun `hote` (`src/hote/`) importe la porte du noyau, `scenes` et les
-feuilles ; un hôte (`hoteTexte`, `hotes`) a ces mêmes droits plus `hote`, lus d'une seule constante de
-`COUCHES` (`DROITS_DES_HOTES`). Les hôtes externes (le pont de Godot, #2928) forment la zone `hotes`, de
-dossier propre à la racine du dépôt : leur règle est sa ligne de la table, rien d'autre. `hote` (le
-commun, au singulier) et `hotes` (les hôtes externes, au pluriel) sont deux zones distinctes. Vitest joue les suites TypeScript des hôtes. La garde
+Hôtes du noyau (#2898, #2928, #4903 H3) : une zone bâtie sur les droits d'un hôte ou d'un projet, dont la ligne
+importe chaque zone des droits d'un projet (`HOTES_DU_NOYAU`) ; un hôte lit le noyau par ses portes (`SURFACES_DU_NOYAU`) : `src/noyau/index.ts`, et le vocabulaire des modèles 3D `src/noyau/vocabulaireDesModeles.ts` qu'elle réexporte (#5187). Le module commun `hote` (`src/hote/`) importe la porte du noyau, `scenes` et les
+feuilles ; un affichage (`texte`, `godot`) a ces mêmes droits plus `hote`, lus d'une seule constante de
+`COUCHES` (`DROITS_DES_HOTES`). Les affichages vivent sous `hotes/` (#4903), un dossier et une zone chacun :
+leur règle est leur ligne de la table, rien d'autre, et aucun n'importe un autre affichage. Un projet (un jeu ou un
+outil) vit sous `projets/`, un dossier et une zone chacun ; un dossier de `projets/` naît avec sa ligne. Aucune
+zone qui survit ne lit un module de `projets/` sans ligne (« hors zone »). Vitest joue les suites TypeScript des hôtes. La garde
 `src/hote/derive-du-noyau.hors-store.test.ts` refuse, dans leur code, un verbe ou une fenêtre nommé en dur.
 
 Convention `X/interne/` (#2724) : un fichier sous `X/interne/` n'est importable que depuis `X/`, et ne
@@ -217,9 +241,6 @@ src/data/                   NOTRE base APP-OWNED (JSON commité, éditable au Co
                             mutations.ts (Tableaux de Corruption LDB 19). Les métadonnées de résolution
                             des sorts vivent dans SpellData (spells.json) — l'ancien registre spellspecs/
                             et le repli regex sont SUPPRIMÉS (Migration #5)
-                            UNION d'ids GÉNÉRÉE (`icones.generated.ts`, `IconIdGenerated`) : écrite par
-                            `npm run gen` à part du registre `src/data/icons/defs/`, par l'option
-                            `idUnion.out` (`scripts/docs/lib/cibles-registres.mjs`), jamais éditée
                             VOCABULAIRES D'ART GÉNÉRÉS (`_vocabulaires-d-art.generated.ts`) :
                             l'option `vocabulaire` d'un registre TS d'art (même fichier) projette ses
                             defs en table `id → libellé`, espace `vocabulaire:<nom>` de l'index des ids
@@ -235,12 +256,6 @@ src/data/                   NOTRE base APP-OWNED (JSON commité, éditable au Co
                             (#1692) ; deux gardes structurelles le tiennent : `index-vivant-guard.test.ts`
                             (aucun index figé à l'import sur un dataset du seam) et
                             `seam-ecriture-guard.test.ts` (aucun `push`/`splice` hors `overrides.ts`)
-                            VUES TS de dataset (`<dataset>.types.ts`) : elles portent aussi les types
-                            que la donnée compose sans dépendre du rendu
-                            (#2884) — `materials.types.ts` (`DetailRecipe`, `MaterialRef` lus par le
-                            rendu ; `Grade`, lien vertical lu par le noyau pour le déplacement),
-                            `structureAppearance.types.ts` (`WALL_PARTS`),
-                            `ambiance.types.ts` (`Visibility`)
                             VALEURS NEUVES de l'atelier qui ne lisent que schémas et donnée
                             (`valeursNeuves.ts`) : le défaut d'une union fermée est son premier membre, lu au schéma
   schemas/                    CONTRAT de la donnée. Chaque dataset a UN def (`defs/<nom>.ts`,
@@ -257,24 +272,33 @@ src/data/                   NOTRE base APP-OWNED (JSON commité, éditable au Co
                               consommateurs — jamais un Record de libellés côté UI (cliquet
                               `grammaire/records-de-libelles.test.ts`).
                               Détail : `docs/donnees.md` §E-bis
-  source/                     Parseur de DÉCOUPE des chapitres de `Source/` (`decoupe.ts` : sections,
-                              blocs, folios, empreinte `sumOf`, résolution d'une adresse `DescRef`) +
-                              `normalize.ts` (normalisation de citation, source unique partagée avec
-                              `scripts/raw/_lib.mjs`). Module PUR : chargé tel quel par Node nu
-                              (`scripts/source/*.mjs`) et par vitest — d'où les imports internes à
-                              extension explicite ; sans entrée/sortie, donc chargeable par le navigateur.
-                              Le chemin JOUEUR ne résout RIEN : la prose adressée est MATÉRIALISÉE au
-                              build par le plugin Vite `scripts/source/prose-source-plugin.mjs`, qui
-                              l'injecte sous `desc` dans le module JSON servi. Invariant « hors Vite =
-                              forme disque » : un script Node lit une entrée adressée SANS `desc` — les
-                              consommateurs Node de prose sont inventoriés par
-                              `scripts/source/inventaire-consommateurs-prose.mjs` et câblés sur
-                              `materialiser` (`scripts/source/resoudre.mjs`) à la migration de leur famille.
-                              Godot sert les chapitres à son éditeur d’adresses.
+                              UNION d'ids GÉNÉRÉE (`icones.generated.ts`, `IconIdGenerated`) : écrite par
+                              `npm run gen` à part du registre `src/data/schemas/icons/defs/`, par l'option
+                              `idUnion.out` (`scripts/docs/lib/cibles-registres.mjs`), jamais éditée
+                              VUES TS de dataset (`<dataset>.types.ts`) : elles portent aussi les types
+                              que la donnée compose sans dépendre du rendu
+                              (#2884) — `materials.types.ts` (`DetailRecipe`, `MaterialRef` lus par le
+                              rendu ; `Grade`, lien vertical lu par le noyau pour le déplacement),
+                              `structureAppearance.types.ts` (`WALL_PARTS`),
+                              `ambiance.types.ts` (`Visibility`)
+    source/                     Parseur de DÉCOUPE des chapitres de `Source/` (`decoupe.ts` : sections,
+                                blocs, folios, empreinte `sumOf`, résolution d'une adresse `DescRef`) +
+                                `normalize.ts` (normalisation de citation, source unique partagée avec
+                                `scripts/raw/_lib.mjs`). Module PUR : chargé tel quel par Node nu
+                                (`scripts/source/*.mjs`) et par vitest — d'où les imports internes à
+                                extension explicite ; sans entrée/sortie, donc chargeable par le navigateur.
+                                Le chemin JOUEUR ne résout RIEN : la prose adressée est MATÉRIALISÉE au
+                                build par le plugin Vite `scripts/source/prose-source-plugin.mjs`, qui
+                                l'injecte sous `desc` dans le module JSON servi. Invariant « hors Vite =
+                                forme disque » : un script Node lit une entrée adressée SANS `desc` — les
+                                consommateurs Node de prose sont inventoriés par
+                                `scripts/source/inventaire-consommateurs-prose.mjs` et câblés sur
+                                `materialiser` (`scripts/source/resoudre.mjs`) à la migration de leur famille.
+                                Godot sert les chapitres à son éditeur d’adresses.
   hash.ts                     Hachage déterministe partagé (`hash32` FNV-1a, `seedStream`) : empreinte
                               de découpe et flux de graines.
 scripts/source/             Le côté NODE de la chaîne d'adressage de prose — entrées/sorties seulement,
-                            le parsing vit dans `src/data/source/decoupe.ts` (PUR). `lecteur-fs.mjs` rend
+                            le parsing vit dans `src/data/schemas/source/decoupe.ts` (PUR). `lecteur-fs.mjs` rend
                             le chemin d'un chapitre (`cheminChapitre`), le lit et le mémorise, résolu à la
                             racine du dépôt d'où que le processus soit lancé ; `resoudre.mjs` porte les deux
                             portes FAIL-CLOSED (`resoudreProse` pour UNE entrée, `materialiser` pour une
@@ -432,7 +456,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             rend `{ issue, evenements, journal }` (`recevoir` y joint `neuve` et `autreScene`),
                             et `abonner` suit chaque écriture. `lancementDeScenario.ts` (#2898) : le lancement d'un
                             scénario de test et sa séquence unique, jouée par la partie.
-                            `index.ts` : la SURFACE du noyau pour un hôte et sa seule réexportation admise
+                            `index.ts` : la SURFACE du noyau pour un hôte ; elle et `vocabulaireDesModeles.ts` sont ses seules réexportations admises
                             (`murs/reexportation`). Ailleurs, chaque importeur nomme le module qui déclare.
                             `npm test` joue les suites du noyau, des scénarios et des hôtes. Les imports
                             des suites et bancs suivent les murs décrits dans la section Couches.
@@ -639,23 +663,25 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             `src/engine` et `src/noyau` n'en tirent jamais). `ouvrirLaPartie` (`partieDeTest.ts`) reçoit le `persisterLeHeros` de l'hôte. Entrée d'un hôte
                             servi ou bâti par
                             Vite : `scripts/entree-d-hote.mjs`.
-src/hoteTexte/              HÔTE TEXTE du noyau (#2898) : une partie pilotable par un serveur MCP, sans store
-                            ni écran (`docs/hote-texte.md`). N'importe du noyau que sa porte `src/noyau/index.ts`
+hotes/texte/                HÔTE TEXTE du noyau (#2898, zone `texte`) : une partie pilotable par un serveur MCP, sans store
+                            ni écran (`docs/hote-texte.md`). N'importe du noyau que ses portes (`SURFACES_DU_NOYAU`)
                             (`portes` de `COUCHES`), plus `scenes`, le module commun `src/hote/` et les feuilles.
                             `partieTexte.ts` (fichier de partie, rejeu, reprise des jetons sur une horloge
                             virtuelle), `vue.ts` (projection à ses bornes et rendus bornés), `outils.ts` (les trois
                             outils et leur schéma), `serveur.ts` (ce qu'ils font) ; servi par
                             `scripts/hote-texte.mjs` (SDK MCP, stdio), déclaré par `.mcp.json`.
-hotes/godot/                HÔTE GODOT du noyau (#2928, zone `hotes`) : le pont JSON que Godot appelle, dans la page de
+hotes/godot/                HÔTE GODOT du noyau (#2928, zone `godot`) : le pont JSON que Godot appelle, dans la page de
                             l'export web ou, hors d'une page, par un processus Node (`processus.mjs` : `vivant.mjs`
                             sous l'éditeur, #3945, que `npm run godot:ouvrir` ouvre sur le projet ; `embarque.mjs`,
                             empaqueté à côté de l'exécutable de bureau, #3951).
                             `pont/pont.ts` (une méthode = une chaîne JSON en entrée, une en sortie, jamais une levée ;
                             gestes par le module commun, vue faite des lecteurs du noyau, jetons tenus par numéro ; la
                             porte `appelerEnOctets` des transports de Godot passe les tableaux de `morceaux` en un
-                            tampon de `Float32`, `pont/octets.ts`, #3948), `pont/entree.ts` (`globalThis.wfrpPont`),
+                            tampon de `Float32`, `pont/octets.ts`, #3948), `pont/entree.ts` (`demarrerLePont` :
+                            `globalThis.wfrpPont` sur le contenu que l'entrée d'un jeu lui remet, #4936),
                             contrat `pont/CONTRAT.md` ; `construire.mjs
-                            --pont-seul` bâtit le bundle iife par Vite (`npm run pont:godot`, étape de la CI).
+                            --pont-seul` bâtit le bundle iife par Vite (`npm run pont:godot`, étape de la CI) depuis
+                            l'entrée que nomme `--entree`, l'entrée commune `pont/entree-commune.ts` sans elle.
   asset/                    le contrat d'asset d'un personnage 3D (lecteur GLB, manifeste, import par `importer.mjs`) ;
                             le manifeste d'élément du schéma 3 et sa validation contre la base et la donnée du jeu (`asset/element.ts`) ;
                             les GLB vivent dans les Releases `modeles-3d-<c>`, nommés par leur SHA-256 dont `<c>` est le premier caractère (#4823), que la provenance
@@ -687,7 +713,7 @@ hotes/godot/                HÔTE GODOT du noyau (#2928, zone `hotes`) : le pont
                             ports, son stockage et ses sorties. La file joue `combat`, `editeur` et `compendium`
                             (`npm run godot:recette`). Le canari joue le lot natif entier (`lot-de-recettes.mjs --natif`).
                             `--bureau --sortie <dossier>`
-                            (`npm run godot:bureau`, #3951) produit l'exécutable de bureau de la plateforme, son noyau
+                            (`npm run jeu-de-role:bureau`, #3951) produit l'exécutable de bureau de la plateforme, son noyau
                             embarqué (`noyau/` : Node, le bundle, le point d'entrée), ses modèles en scène et ses avis
                             de licence, Node compris, puis lui
                             fait jouer une partie ; le workflow `bureau.yml`, lancé à la main, le fait sous Linux et
@@ -702,15 +728,18 @@ hotes/godot/                HÔTE GODOT du noyau (#2928, zone `hotes`) : le pont
                             `?planche=<nom>`) est un dérivé de l'export, jamais commitée : `construire.mjs --export`
                             la dépose sous `<export>/planches/` (`planches.mjs`). `npm run godot:etalons` exporte le
                             jeu et refuse tout pixel d'écart entre une planche et son étalon, dans le seul Chromium
-                            épinglé (`EPINGLE`, `planches.mjs`) sous Linux x86-64 ; le canari le joue (#3935,
+                            épinglé (`EPINGLE`, `scripts/recette/navigateur.mjs`) sous Linux x86-64 ; le canari le joue (#3935,
                             `.claude/rules/ecrans-godot.md`).
-src/scenes/                 Documents de scène + campaign.ts (campagne = l'Arène, `arene/arene-projet.json`,
-                            projet {scenes, worldMap}, scènes listées par `build()` de `scripts/arene/generate.mjs`).
-                            Ce GÉNÉRATEUR (cartes ASCII → JSON) est le propriétaire EXCLUSIF du paquet : le JSON
-                            committé est l'octet de son `build()` (`src/scenes/generateurs-byte-stables.test.ts`),
+src/scenes/                 Scénarios de test et fixtures du commun (`fixtures/` : le paquet de test, `contenuDuCommun.ts`).
+                            + test-fixture.ts (fabrique de scène neutre `testScene()` + rencontre `enc-mutants` des tests de combat)
+projets/jeu-de-role/        Le jeu de rôle (`.claude/rules/jeu-de-role.md`, #4936) : `contenu.ts` (son `ContenuDUnJeu`),
+                            `godot.ts` (son entrée du pont), `campagnes/<x>/<x>-projet.json` (les paquets, et le
+                            `generate.mjs` voisin de ceux qui en ont un), `scenarios/`, `dossiers/<ABBR>/<NN>.json`
+                            (fiches de dossier de chapitre), `cadrages/`, `recettes/lot.mjs` (ses jeux de recette Godot,
+                            joués par `jouerLeLot` de `lot-de-recettes.mjs`), `suites/`. L'Arène est l'octet du `build()` de
+                            `campagnes/arene/generate.mjs` (`projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`),
                             une édition à l'éditeur est écrasée au prochain `generate`, ou refusée par cette garde.
                             L'Arène déroge ainsi à `user-doctrine-campagne-jamais-generee-par-script` : #1601.
-                            + test-fixture.ts (fabrique de scène neutre `testScene()` + rencontre `enc-mutants` des tests de combat)
 src/noyau/intentionsDeSiege.ts  Allowlist coop : la classe de chaque action du noyau (invité, hôte,
                             local), `GUEST_INTENTS` que `reseau.ts` enrobe chez l'invité, `refusChezLInvite`
                             que `Partie.envoyer` lit chez l'invité, et `appliquerLIntentionDUnSiege`, seul point
@@ -823,7 +852,7 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
   (scène+entry), startDialogue, **test** (compétence + difficulté + `onSuccess`/`onFailure`),
   endDialogue. Tout est appliqué par `applyEffects` dans le store. Les sites de Condition et d'Effet d'un paquet
   s'énumèrent par UN module (`defs-scenes/sites-de-paquet.ts`), que lisent les références narratives et la
-  garde « lu ⇒ produit » (`src/scenes/drapeau-lu-produit.test.ts`).
+  garde « lu ⇒ produit » (`projets/jeu-de-role/suites/drapeau-lu-produit.test.ts`).
 - **Moteur de campagne** : transitions de scènes (registre depuis `campaign`), tests de
   compétence interactifs (modal + branches), inventaire/argent/handouts (state party-level).
 - **Inventaire et équipement.** `recomputeLoadout` compose les armes actives et les PA des objets et mutations du

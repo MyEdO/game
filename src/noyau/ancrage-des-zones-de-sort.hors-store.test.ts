@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { findSpellById, spells, type SpellData } from '../data';
 import { setDataset } from '../data/overrides';
-import type { EntreeVivante } from '../data/datasets';
+import type { EntreeVivante } from '../data/schemas/datasets';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { t } from '../i18n';
@@ -186,7 +186,7 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
 
     expect(jeu().pendingCast).toBeNull();
     expect(jeu().battle).toBeNull();
-    expect(jeu().journal).toContain(t('cf.zonePersiste', { spell: point.label }));
+    expect(jeu().journal.map((e) => e.texte)).toContain(t('cf.zonePersiste', { spell: point.label }));
   });
 
   it('un jet d’Incantation raté clôt le lancement sans rendre de pose', () => {

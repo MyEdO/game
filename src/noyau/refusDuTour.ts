@@ -22,6 +22,11 @@ export function refusActionDepensee(battle: Pick<BattleState, 'acted'>): string 
   return battle.acted ? t('agate.actionSpent') : null;
 }
 
+/** Le set d'armes a déjà changé ce Tour (plafond MAISON de 1×/tour, `panoplie`, `actions.json`). */
+export function refusSetDejaChange(battle: Pick<BattleState, 'loadoutSwapped'>): string | null {
+  return battle.loadoutSwapped ? t('agate.loadoutSwapped') : null;
+}
+
 /** Le porteur ne peut pas effectuer d'Action (`canTakeAction`, LDB 16 l.125). */
 export function refusHorsDEtatDAgir(c: Combatant): string | null {
   return canTakeAction(c) ? null : t('agate.unableToAct');
@@ -40,8 +45,8 @@ export function refusCoque(c: Combatant): string | null {
 }
 
 /** Le porteur est déjà Engagé (LDB 15 l.43-49). */
-export function refusEngage(c: Combatant): string | null {
-  return isEngaged(c) ? t('agate.alreadyEngaged') : null;
+export function refusEngage(roster: readonly Combatant[], c: Combatant): string | null {
+  return isEngaged(c, roster) ? t('agate.alreadyEngaged') : null;
 }
 
 /** Aucun Mouvement à dépenser ce Tour (`mountMovement`, celui de la monture si cavalier). */
@@ -72,18 +77,23 @@ export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'co
   return t(c.weapons.includes(bouclier) ? 'agate.binomeTientLeBouclier' : 'agate.binomeCouvert', { bouclier: bouclier.label });
 }
 
-/** Ce que la Course exige du PORTEUR (LDB 15 l.41 ; Brisé : LDB 16 l.52), hors de l'économie du Tour : lu tel quel
- *  par le plan d'approche de l'IA (`aiApproachPlan`), qui décide avant d'avoir agi. */
-export function refusDeCourseDuPorteur(c: Combatant): string | null {
-  return refusCoque(c) ?? refusHorsDEtatDAgir(c) ?? refusPriereImposee(c) ?? refusEngage(c) ?? refusRampe(c) ?? refusSansCourse(c);
+/** Ce que la Course exige du PORTEUR (LDB 15 l.41 ; Brisé : LDB 16 l.52), hors de l'économie du Tour. */
+function refusDeCourseDuPorteur(roster: readonly Combatant[], c: Combatant): string | null {
+  return refusCoque(c) ?? refusHorsDEtatDAgir(c) ?? refusPriereImposee(c) ?? refusEngage(roster, c) ?? refusRampe(c) ?? refusSansCourse(c);
 }
 
 /** Verdict de la Course (LDB 15 l.41), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
 export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Combatant): string | null {
-  return refusActionDepensee(battle) ?? refusDeCourseDuPorteur(c) ?? refusDuBinome(scene, battle, c) ?? refusSansMouvement(battle, c);
+  return refusActionDepensee(battle) ?? refusDeCourseDuPorteur(battle.combatants, c) ?? refusDuBinome(scene, battle, c) ?? refusSansMouvement(battle, c);
 }
 
 /** Verdict de la Charge (LDB 15 l.35-37), lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
 export function refusDeCharge(battle: BattleState, c: Combatant): string | null {
-  return refusEngage(c) ?? refusRampe(c) ?? refusHorsDEtatDAgir(c) ?? refusPriereImposee(c) ?? refusSansMouvement(battle, c) ?? refusMouvementEntame(battle);
+  return refusEngage(battle.combatants, c) ?? refusRampe(c) ?? refusHorsDEtatDAgir(c) ?? refusPriereImposee(c) ?? refusSansMouvement(battle, c) ?? refusMouvementEntame(battle);
+}
+
+/** Les budgets d'allure `budgets` que la porte du joueur laisse à `c` : la Charge et la Course, `null` quand elle les
+ *  refuse (`refusDeCharge`, `refusDeCourse`). LDB 15 l.35-41 */
+export function budgetsDAllure(scene: Scene | null, battle: BattleState, c: Combatant, budgets: { charge: number; course: number }): { charge: number | null; course: number | null } {
+  return { charge: refusDeCharge(battle, c) ? null : budgets.charge, course: refusDeCourse(scene, battle, c) ? null : budgets.course };
 }

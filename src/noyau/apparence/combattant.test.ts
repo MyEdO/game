@@ -1,251 +1,244 @@
-/**
- * #3253, #3456 — ce que porte un combattant (`porteeDuCombattant`) : sa race de rendu, sa tête, ses armes tenues puis
- * rangées, les objets équipés qui revêtent des pièces, son armure (équipée, sinon de statbloc déclarée portée), la teinte
- * de ses objets, la tenue de sa carrière, son emblème et ses couleurs, par le même assembleur d'objet qu'une composition. Les attendus
- * se lisent au catalogue, jamais recopiés.
- */
-import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { RACINE_D_APPARENCE } from '../../data/schemas/grammaire/sousListes';
+import type { Id } from '../../data/schemas/grammaire/ref';
+import type { EspeceDApparence } from '../../engine/authoringAppearance';
+import { combattantDeTest, profilDeTest } from '../../engine/combattantDeTest.testkit';
+import { buildWeapon } from '../../engine/items';
+import type { Combatant, FireArc, ItemInstance, ShipPoste } from '../../engine/types';
 import { porteeDuCombattant, vehiculeDuCombattant } from './combattant';
-import { facteursDeComposition, porteesDeLaTenue } from './composition';
-import { piecesDEnsemble } from './gardeRobe';
-import { LOCALISATIONS_DE_COUP } from '../../engine/types';
-import { sourceDuTraitA } from '../../engine/armourBypass';
-import { createHero } from '../../engine/character';
-import { hydratePoste, itemFromGive, loadoutCreate, loadoutSetActive, loadoutSetSlot, recomputeLoadout } from '../../engine/items';
-import {
-  creatures,
-  findCreatureById,
-  findGroupeDArmureById,
-  findMutationById,
-  findPlanDEspeceById,
-  findSpeciesById,
-  findTenueDeCarriere,
-  findTrappingById,
-  piecesCouvrant,
-  piecesDeLObjet,
-  raceAppearance,
-  weaponGroups,
-  type GroupeDArmure,
-} from '../../data';
-import { findTierEntry } from '../../engine/tables';
-import { attachMutation, type Mutation } from '../../engine/corruption';
-import { makeRNG } from '../../engine/dice';
-import { resetData, setDataset } from '../../data/overrides';
-import { localisationsDeLoc } from '../../engine/classementDeTrait';
-import { spawnEnemy } from '../monde/spawn';
-import { ficheDEntite } from '../monde/sceneNpc';
-import type { Combatant, FireArc, ItemInstance } from '../../engine/types';
-import { couleursSchema } from '../../data/schemas/grammaire/valeurs';
-import { ref } from '../../data/schemas/grammaire/ref';
 
-const REIKLANDER = 'humains-reiklander';
+const ESPECE_JOUABLE = 'combattant-espece-jouable';
+const ESPECE_ANIMALE = 'combattant-espece-animale';
+const ESPECE_DE_RENDU = 'combattant-espece-de-rendu' as Id<'planDeBestiaire'>;
+const RACE = 'combattant-race-de-rendu' as Id<'raceAppearance'>;
+const GABARIT = 'combattant-gabarit' as Id<'gabarit'>;
+const CREATURE = 'combattant-creature';
+const TENUE = 'combattant-tenue' as Id<'gardeRobe', 'tenue'>;
+const CARRIERE = 'combattant-carriere' as Id<'career'>;
+const PIECE_VESTE = 'combattant-cuirasse' as Id<'gardeRobe', 'piece'>;
+const PIECE_MANCHE = 'combattant-manche' as Id<'gardeRobe', 'piece'>;
+const PIECE_GANTS = 'combattant-piece-gants' as Id<'gardeRobe', 'piece'>;
+const PIECE_CHEMISE = 'combattant-chemise' as Id<'gardeRobe', 'piece'>;
+const FORME = 'combattant-forme' as Id<'apparence', typeof RACINE_D_APPARENCE>;
+const OBJET_GANTS = 'combattant-objet-gants' as Id<'trapping'>;
+const ARME = 'combattant-arme' as Id<'trapping'>;
+const ARME_RANGEE = 'combattant-arme-rangee' as Id<'trapping'>;
+const RANGEMENT = 'combattant-rangement' as Id<'gardeRobe', 'emplacement'>;
+const GROUPE_CUIR = 'combattant-groupe-cuir';
+const GROUPE_METAL = 'combattant-groupe-metal';
+const TEINTE_CUIR = 'combattant-teinte-cuir' as Id<'material', 'objet'>;
+const TEINTE_METAL = 'combattant-teinte-metal' as Id<'material', 'objet'>;
+const COQUE = 'combattant-coque';
+const ENGIN = 'combattant-engin';
+const ENGINS = 'combattant-groupe-engins' as Id<'weaponGroup'>;
+const BILLET = 'combattant-passage';
+const AMELIORATION = 'combattant-amelioration';
+const AUTRE_AMELIORATION = 'combattant-autre-amelioration';
+const TRAIT = 'combattant-trait-naval';
+const SOURCE = { book: 'combattant-livre', page: 1 };
 
-/** Des couleurs du nuancier, lues au schéma (`couleursSchema`) : emplacement → id de couleur. */
-const couleurs = (ids: Record<string, string>) => couleursSchema.parse(Object.fromEntries(Object.entries(ids).map(([slot, id]) => [slot, { id }])));
+const gardeRobe = { type: 'garde-robe' } as const;
+const trappings = { type: 'trappings', categorie: 'melee', subType: null, availability: null, qualities: [], price: null, source: SOURCE } satisfies Omit<NonNullable<LivreDeTest['trappings.json']>[number], 'id' | 'label'>;
+const groupes = { type: 'weaponGroups', kind: 'armour', source: SOURCE } as const;
+const traitNaval = { type: 'naval-traits', desc: 'Trait de fixture.' } as const;
+const mutation = { id: 'combattant-mutation', type: 'mutations', label: 'Mutation de test', kind: 'physique', desc: 'Mutation de fixture.' } as const;
 
-const heros = (opts: Partial<Parameters<typeof createHero>[0]> = {}): Combatant =>
-  createHero({ idNeuf: idsDeTest, speciesId: REIKLANDER, careerId: 'soldat', label: 'Porteur', seed: 3, ...opts });
+const cat = catalogueDeTest({
+  'species.json': [{
+    id: ESPECE_JOUABLE, type: 'species', label: 'Espèce de test', family: 'Famille de test',
+    refChar: 'humain', refCareer: 'humain' as Id<'carrieresAleatoires', 'colonne'>,
+    movement: 4, fate: { fate: 1, resilience: 1, extra: 1 },
+    baseChar: profilDeTest(), skills: [], talents: [], grantGroups: [], source: SOURCE,
+  }],
+  'planDeBestiaire.json': [
+    { id: 'humain', type: 'planDeBestiaire', label: 'Plan jouable de test', race: { id: RACE }, echelle: 1 },
+    { id: ESPECE_DE_RENDU, type: 'planDeBestiaire', label: 'Plan de créature de test', race: { id: RACE }, echelle: 1 },
+    { id: ESPECE_ANIMALE, type: 'planDeBestiaire', label: 'Plan animal de test', omis: 'Fixture sans base humanoïde.' },
+  ],
+  'raceAppearance.json': [{ id: RACE, type: 'raceAppearance', label: 'Race de rendu de test', gabarit: { id: GABARIT } }],
+  'gabarits.json': [{ id: GABARIT, type: 'gabarits', label: 'Gabarit de test', sl: 1.21, st: 1.17, legs: 0.93 }],
+  'creatures.json': [{
+    id: CREATURE, type: 'creatures', label: 'Créature de test', title: null, folder: null,
+    char: profilDeTest(), traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [],
+    appearance: { species: ESPECE_DE_RENDU, armurePortee: true }, source: SOURCE,
+  }],
+  'garde-robe.json': [
+    { ...gardeRobe, id: RACE, kind: 'tete', label: 'Tête de test' },
+    { ...gardeRobe, id: TENUE, kind: 'tenue', label: 'Tenue de test', carrieres: [CARRIERE] },
+    { ...gardeRobe, id: PIECE_VESTE, kind: 'piece', label: 'Plastron de test', categorie: 'armure', localisations: ['corps'] },
+    { ...gardeRobe, id: PIECE_MANCHE, kind: 'piece', label: 'Manche de test', categorie: 'armure', localisations: ['brasG'] },
+    { ...gardeRobe, id: PIECE_GANTS, kind: 'piece', label: 'Gants de test', categorie: 'vetement' },
+    { ...gardeRobe, id: PIECE_CHEMISE, kind: 'piece', label: 'Chemise de test', categorie: 'vetement' },
+    { ...gardeRobe, id: 'combattant-ensemble-tenue', kind: 'ensemble', label: 'Uniforme de test', habille: { type: 'tenue', id: TENUE }, pieces: [PIECE_CHEMISE, PIECE_GANTS] },
+    { ...gardeRobe, id: 'combattant-ensemble-gants', kind: 'ensemble', label: 'Ensemble de gants de test', habille: { type: 'trapping', id: OBJET_GANTS }, pieces: [PIECE_GANTS] },
+    { ...gardeRobe, id: RANGEMENT, kind: 'emplacement', label: 'Rangement de test' },
+  ],
+  'trappings.json': [
+    { ...trappings, id: ARME, label: 'Arme tenue de test', shape: { id: FORME } },
+    { ...trappings, id: ARME_RANGEE, label: 'Arme rangée de test', shape: { id: FORME }, rangement: { id: RANGEMENT } },
+  ],
+  'apparences.json': [{ id: FORME, type: 'apparences', label: 'Forme de test' }],
+  'weaponGroups.json': [
+    { ...groupes, id: GROUPE_CUIR, label: 'Cuir de test', material: 'leather', couche: 0, seuil: 0, teinte: { id: TEINTE_CUIR } },
+    { ...groupes, id: GROUPE_METAL, label: 'Métal de test', material: 'metal', couche: 1, seuil: 3, teinte: { id: TEINTE_METAL } },
+  ],
+  'mutations.json': [{ ...mutation, formesDeTete: { visage_inverse: 0.8 } }],
+  'vehicles.json': [
+    {
+      id: COQUE, type: 'vehicles', label: 'Coque de test', source: SOURCE,
+      hull: { char: { endurance: 40, B: 40 }, bodyShape: 'vehicule', propulsion: 'maritime', footprint: 4 },
+    },
+    { id: BILLET, type: 'vehicles', label: 'Passage de test', travel: { movement: 3, classes: [] }, source: SOURCE },
+  ],
+  'siege-engines.json': [{
+    id: ENGIN, type: 'siege-engines', label: 'Engin de test', categorie: 'distance', subType: { id: ENGINS },
+    qualities: [], siegeFootprint: 2, availability: 'rare', price: { gold: 1, silver: 0, brass: 0 }, source: SOURCE,
+  }],
+  'naval-traits.json': [
+    { ...traitNaval, id: AMELIORATION, label: 'Première amélioration de test', kind: 'amelioration' },
+    { ...traitNaval, id: TRAIT, label: 'Trait de test', kind: 'trait' },
+    { ...traitNaval, id: AUTRE_AMELIORATION, label: 'Autre amélioration de test', kind: 'amelioration' },
+  ],
+});
 
-const objet = (trappingId: string): ItemInstance => ({ ...itemFromGive({ trappingId }, idsDeTest), uid: trappingId });
+const heros = (surcharge: Partial<Combatant> = {}) => combattantDeTest({ kind: 'heros', species: ESPECE_JOUABLE, ...surcharge });
+const objet = (id: string, etat: Partial<ItemInstance> = {}): ItemInstance => ({
+  uid: id, label: id, trappingId: id, kind: 'misc', enc: 0, qualities: [], equipped: true, ...etat,
+});
+const armureDeCuir = objet('combattant-armure-cuir', { kind: 'armor', subType: GROUPE_CUIR, locs: ['corps', 'brasG'] });
+const armureDeMetal = objet('combattant-armure-metal', { kind: 'armor', subType: GROUPE_METAL, locs: ['corps'] });
+const gants = objet(OBJET_GANTS);
 
-/** Un héros qui tient `tenue` en main directrice, et range `rangee` dans un second set. */
-function herosArme(tenue: string, rangee: string): Combatant {
-  const c = heros();
-  c.items = [objet(tenue), objet(rangee)];
-  c.loadouts = [];
-  const second = loadoutCreate(c);
-  loadoutSetSlot(c, second, 'main', rangee);
-  const premier = loadoutCreate(c);
-  loadoutSetSlot(c, premier, 'main', tenue);
-  loadoutSetActive(c, premier);
-  recomputeLoadout(c);
-  return c;
-}
-
-const creature = (id: string): Combatant => spawnEnemy({ presetCreature: findCreatureById(id)!, presetId: id }, `${id}-1`, { x: 0, y: 0 });
-
-/** Un héros d'une carrière sans tenue, qui porte `items`. */
-const herosVetu = (...items: ItemInstance[]): Combatant => ({ ...heros({ careerId: 'agitateur' }), items });
-
-const equipe = (trappingId: string): ItemInstance => ({ ...objet(trappingId), equipped: true });
-
-/** Les pièces portées de `c`, chacune par l'id de l'objet qui l'apporte et sa teinte. */
-const pieces = (c: Combatant) =>
-  porteeDuCombattant(c)!.portees.flatMap((p) => (p.cle.champ === 'piece' ? [{ piece: p.cle.id, par: p.par?.id, ...(p.teinte ? { teinte: p.teinte } : {}) }] : []));
-
-/** La référence à la teinte d'objet `id`, frappée au schéma de la référence. */
-const teinteDObjet = ref('material', undefined, 'objet');
-
-/** `weaponGroups.json` où chaque Groupe d'armure a pour teinte `teintes[id]`. */
-const teindreLesGroupes = (teintes: Record<string, string>) =>
-  setDataset('weaponGroups', weaponGroups.map((g) => (g.kind === 'armour' && teintes[g.id] ? { ...g, teinte: teinteDObjet.parse({ id: teintes[g.id] }) } : g)));
-
-afterEach(() => resetData());
+const pieces = (c: Combatant, catalogue: Catalogue) =>
+  porteeDuCombattant(c, catalogue)!.portees.flatMap((p) => p.cle.champ === 'piece'
+    ? [{ piece: p.cle.id, par: p.par?.id, teinte: p.teinte }]
+    : []);
 
 describe('porteeDuCombattant', () => {
-  it('un héros d’espèce jouable : la race de rendu de son espèce (`refChar`), la tête de cette race et ses facteurs', () => {
-    const race = raceAppearance.find((r) => r.id === findSpeciesById(REIKLANDER)!.refChar)!;
-    const portee = porteeDuCombattant(heros())!;
-    expect(portee.portees[0].cle).toEqual({ champ: 'tete', id: race.id });
-    expect(portee.facteurs).toEqual(facteursDeComposition(undefined, race));
+  it('prend la tête et le gabarit de la race que le plan du catalogue associe à l’espèce jouable ou de rendu', () => {
+    const tete = { cle: { champ: 'tete', id: RACE }, label: 'Tête de test' };
+    const facteurs = { sl: 1.21, st: 1.17, legs: 0.93, arms: 1, head: 1 };
+    const c = combattantDeTest({ creatureId: CREATURE, species: ESPECE_DE_RENDU });
+    expect(porteeDuCombattant(heros(), cat)).toMatchObject({ portees: [tete], facteurs });
+    expect(porteeDuCombattant(c, cat)).toMatchObject({ portees: [tete], facteurs });
+    expect(porteeDuCombattant(heros(), catalogueDeTest({}))).toBeNull();
+    expect(porteeDuCombattant(combattantDeTest({ species: ESPECE_ANIMALE }), cat)).toBeNull();
   });
 
-  it('les formes de la tête sont celles de ses Mutations, lues au catalogue par leur id (#4413)', () => {
-    expect(porteeDuCombattant(heros())!.formesDeTete).toBeUndefined();
-    const { formesDeTete, ...avantLeChamp } = findMutationById('visage-inverse')!;
-    expect(formesDeTete).toBeDefined();
-    const mute = heros();
-    attachMutation(mute, { ...findMutationById('visage-inverse')!, roll: 53 } as Mutation, makeRNG(3));
-    expect(porteeDuCombattant(mute)!.formesDeTete).toEqual(formesDeTete);
-    const sauveAvantLeChamp = heros();
-    attachMutation(sauveAvantLeChamp, { ...avantLeChamp, roll: 53 } as Mutation, makeRNG(3));
-    expect(porteeDuCombattant(sauveAvantLeChamp)!.formesDeTete).toEqual(formesDeTete);
+  it('relit les formes des mutations par leur id, même si la sauvegarde ne portait aucun poids (#4413)', () => {
+    const c = heros({ mutations: [{ ...mutation, roll: 53 }] });
+    const autre = catalogueDeTest({ ...cat, 'mutations.json': [{ ...mutation, formesDeTete: { visage_inverse: 0.2 } }] });
+    expect(porteeDuCombattant(heros(), cat)!.formesDeTete).toBeUndefined();
+    expect(porteeDuCombattant(c, cat)!.formesDeTete).toEqual({ visage_inverse: 0.8 });
+    expect(porteeDuCombattant(c, autre)!.formesDeTete).toEqual({ visage_inverse: 0.2 });
+    expect(porteeDuCombattant(c, cat)!.formesDeTete).toEqual({ visage_inverse: 0.8 });
   });
 
-  it('une créature de race porte la tête de sa race', () => {
-    expect(porteeDuCombattant(creature('squelette'))!.portees[0].cle).toEqual({ champ: 'tete', id: 'squelette' });
-  });
-
-  it('une créature sans base humanoïde ne porte rien', () => {
-    expect(porteeDuCombattant(creature('cheval'))).toBeNull();
-  });
-
-  it('une créature prend la base humanoïde à la race que le plan de bestiaire donne à son espèce (#2993)', () => {
-    const race = findPlanDEspeceById(findCreatureById('gor')!.appearance.species)!.race!.id;
-    expect(race).not.toBe('gor');
-    expect(porteeDuCombattant(creature('gor'))!.portees[0].cle).toEqual({ champ: 'tete', id: race });
-    expect(porteeDuCombattant(creature('gor'))!.facteurs).toEqual(facteursDeComposition(undefined, raceAppearance.find((r) => r.id === race)!));
-  });
-
-  it('l’arme tenue porte sa forme à sa main, l’arme rangée au rangement de son trapping', () => {
-    const { portees } = porteeDuCombattant(herosArme('arme-simple', 'dague'))!;
-    expect(portees.filter((p) => p.cle.champ === 'apparence').map(({ cle, point }) => [cle.id, point])).toEqual([
-      [findTrappingById('arme-simple')!.shape!.id, 'main'],
-      [findTrappingById('dague')!.shape!.id, findTrappingById('dague')!.rangement!.id],
+  it('porte la forme de l’arme tenue à sa main et celle de l’arme rangée au point du trapping', () => {
+    const tenue = buildWeapon({ label: 'Arme tenue', uid: ARME, trappingId: ARME, type: 'melee', hand: 'main', damage: { aucun: true }, shape: { id: FORME } });
+    const rangee = objet(ARME_RANGEE, { kind: 'melee', equipped: false, shape: { id: FORME } });
+    const c = heros({ weapons: [tenue], items: [rangee], loadouts: [{ id: 'tenue', main: ARME }, { id: 'rangee', main: ARME_RANGEE }] });
+    const { portees } = porteeDuCombattant(c, cat)!;
+    expect(portees.filter((p) => p.cle.champ === 'apparence').map((p) => [p.cle.id, p.label, p.point])).toEqual([
+      [FORME, 'Forme de test', 'main'],
+      [FORME, 'Forme de test', RANGEMENT],
     ]);
   });
 
-  it('un objet équipé qu’un ensemble habille apporte les pièces de l’ensemble', () => {
-    expect(pieces(herosVetu(equipe('gants')))).toEqual(piecesDEnsemble({ type: 'trapping', id: 'gants' }).map((piece) => ({ piece, par: 'gants' })));
-  });
-
-  it('une armure équipée revêt les pièces qui couvrent ses localisations, à la teinte de son Groupe d’armure', () => {
-    const veste = findTrappingById('veste-de-cuir')!;
-    teindreLesGroupes({ [veste.subType!.id]: 'shyish' });
-    const attendues = piecesCouvrant(localisationsDeLoc(veste.loc));
-    expect(attendues.length).toBeGreaterThan(1);
-    expect(pieces(herosVetu(equipe('veste-de-cuir')))).toEqual(attendues.map((piece) => ({ piece, par: 'veste-de-cuir', teinte: 'shyish' })));
-  });
-
-  it('la teinte de l’objet passe avant celle de son Groupe d’armure', () => {
-    teindreLesGroupes({ [findTrappingById('veste-de-cuir')!.subType!.id]: 'shyish' });
-    expect(pieces(herosVetu({ ...equipe('veste-de-cuir'), teinte: 'aethyrique' })).map((p) => p.teinte)).toEqual(piecesDeLObjet('veste-de-cuir').map(() => 'aethyrique'));
-  });
-
-  it('une pièce que revêtent deux armures est celle de la couche du dessus', () => {
-    const [dessous, dessus] = ['veste-de-cuir', 'chemise-de-mailles'].sort((a, b) => findGroupeDArmureById(findTrappingById(a)!.subType?.id)!.couche - findGroupeDArmureById(findTrappingById(b)!.subType?.id)!.couche);
-    const communes = piecesDeLObjet(dessus).filter((p) => piecesDeLObjet(dessous).includes(p));
-    expect(communes.length).toBeGreaterThan(0);
-    const portees = pieces(herosVetu(equipe(dessous), equipe(dessus)));
-    for (const piece of communes) expect(portees.filter((p) => p.piece === piece)).toEqual([{ piece, par: dessus }]);
-  });
-
-  it('l’arme teintée porte sa teinte', () => {
-    const { portees } = porteeDuCombattant(herosArme('arme-simple', 'dague'))!;
-    expect(portees.every((p) => p.teinte === undefined)).toBe(true);
-    const c = herosArme('arme-simple', 'dague');
-    c.items = c.items!.map((i) => (i.uid === 'arme-simple' ? { ...i, teinte: 'aethyrique' } : i));
-    recomputeLoadout(c);
-    expect(porteeDuCombattant(c)!.portees.find((p) => p.point === 'main')?.teinte).toBe('aethyrique');
-  });
-
-  it('une armure de statbloc déclarée portée revêt les pièces des localisations à PA, à la teinte du Groupe de leur palier', () => {
-    const c = creature('helmut-beckenbauer');
-    expect(c.items?.some((i) => i.equipped && i.kind === 'armor')).toBeFalsy();
-    const locs = LOCALISATIONS_DE_COUP.filter((loc) => (sourceDuTraitA(c, loc)?.pa ?? 0) > 0);
-    expect(locs.length).toBeGreaterThan(0);
-    const palier = findTierEntry(weaponGroups.filter((g): g is GroupeDArmure & { seuil: number } => g.kind === 'armour' && g.seuil !== undefined), sourceDuTraitA(c, 'corps')!.pa)!;
-    teindreLesGroupes({ [palier.id]: 'ardente-de-rhuin' });
-    expect(pieces(c)).toEqual(piecesCouvrant(locs).map((piece) => ({ piece, par: undefined, teinte: 'ardente-de-rhuin' })));
-  });
-
-  it('sans `armurePortee`, ni PA ni armure ne revêtent de pièce ; une armure équipée passe avant celle du statbloc', () => {
-    const c = creature('helmut-beckenbauer');
-    expect(pieces({ ...c, appearanceOverride: { ...c.appearanceOverride, armurePortee: false } })).toEqual([]);
-    expect(pieces({ ...c, items: [equipe('heaume')] })).toEqual(piecesDeLObjet('heaume').map((piece) => ({ piece, par: 'heaume' })));
-  });
-
-  it('la tenue de sa carrière, après ce qu’il porte : une pièce déjà revêtue ne l’est pas deux fois', () => {
-    const tenue = findTenueDeCarriere('soldat')!;
-    const uniforme = porteesDeLaTenue(tenue.id).map((p) => p.cle.id);
-    expect(pieces({ ...heros(), items: [] }).map((p) => p.piece)).toEqual(uniforme);
-    const gants: readonly string[] = piecesDEnsemble({ type: 'trapping', id: 'gants' });
-    expect(pieces({ ...heros(), items: [equipe('gants')] })).toEqual([
-      ...gants.map((piece) => ({ piece, par: 'gants' })),
-      ...uniforme.filter((p) => !gants.includes(p)).map((piece) => ({ piece, par: tenue.id })),
+  it('porte les pièces de l’objet équipé puis de la tenue de sa carrière, une seule fois par pièce', () => {
+    expect(pieces(heros({ items: [gants] }), cat)).toEqual([{ piece: PIECE_GANTS, par: OBJET_GANTS, teinte: undefined }]);
+    expect(pieces(heros({ career: CARRIERE, items: [gants] }), cat)).toEqual([
+      { piece: PIECE_GANTS, par: OBJET_GANTS, teinte: undefined },
+      { piece: PIECE_CHEMISE, par: TENUE, teinte: undefined },
     ]);
-    expect(pieces(herosVetu())).toEqual([]);
   });
 
-  it('l’emblème est celui de l’apparence d’auteur', () => {
-    const ne = ficheDEntite({ id: 'garde', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, appearance: { embleme: { id: 'taureau-rouge' } } }, () => undefined);
-    expect(porteeDuCombattant(ne)!.embleme).toEqual({ id: 'taureau-rouge' });
+  it('dessine les pièces couvrant les localisations de l’armure équipée, avec sa teinte ou celle de son groupe', () => {
+    const attendues = [PIECE_VESTE, PIECE_MANCHE].map((piece) => ({ piece, par: armureDeCuir.trappingId, teinte: TEINTE_CUIR }));
+    expect(pieces(heros({ items: [armureDeCuir] }), cat)).toEqual(attendues);
+    expect(pieces(heros({ items: [{ ...armureDeCuir, teinte: 'teinte-personnelle' }] }), cat))
+      .toEqual(attendues.map((p) => ({ ...p, teinte: 'teinte-personnelle' })));
   });
 
-  it('ses couleurs : celles de l’apparence de sa créature, chacune remplacée par celle de son apparence d’auteur', () => {
-    const squelette = findCreatureById('squelette')!;
-    setDataset('creatures', creatures.map((e) => (e.id === 'squelette' ? { ...e, appearance: { ...e.appearance, couleurs: couleurs({ corps: 'peau-pale', accent: 'peau-mate' }) } } : e)));
-    const c = creature('squelette');
-    expect(porteeDuCombattant(c)!.couleurs).toEqual({ corps: { id: 'peau-pale' }, accent: { id: 'peau-mate' } });
-    expect(porteeDuCombattant({ ...c, appearanceOverride: { ...c.appearanceOverride, couleurs: couleurs({ accent: 'peau-brune' }) } })!.couleurs)
-      .toEqual({ corps: { id: 'peau-pale' }, accent: { id: 'peau-brune' } });
-    expect(squelette.appearance.couleurs).toBeUndefined();
-    expect(porteeDuCombattant(heros())).not.toHaveProperty('couleurs');
+  it('place la couche supérieure en premier et garde cette couche lorsqu’elles dessinent la même pièce', () => {
+    expect(pieces(heros({ items: [armureDeCuir, armureDeMetal] }), cat)).toEqual([
+      { piece: PIECE_VESTE, par: armureDeMetal.trappingId, teinte: TEINTE_METAL },
+      { piece: PIECE_MANCHE, par: armureDeCuir.trappingId, teinte: TEINTE_CUIR },
+    ]);
   });
 
-  it('ses couleurs partent de celles de sa race de rendu, que sa créature puis son apparence d’auteur remplacent (#4379)', () => {
-    setDataset('raceAppearance', raceAppearance.map((r) => (r.id === 'orc' ? { ...r, couleurs: couleurs({ peau: 'peau-pale', yeux: 'yeux-gris' }) } : r)));
-    setDataset('creatures', creatures.map((e) => (e.id === 'orc' ? { ...e, appearance: { ...e.appearance, couleurs: couleurs({ yeux: 'yeux-verts' }) } } : e)));
-    const orc = creature('orc');
-    expect(porteeDuCombattant(orc)!.couleurs).toEqual({ peau: { id: 'peau-pale' }, yeux: { id: 'yeux-verts' } });
-    expect(porteeDuCombattant({ ...orc, appearanceOverride: { ...orc.appearanceOverride, couleurs: couleurs({ peau: 'peau-ebene' }) } })!.couleurs)
-      .toEqual({ peau: { id: 'peau-ebene' }, yeux: { id: 'yeux-verts' } });
+  it('montre l’armure de statbloc déclarée portée au palier atteint, à défaut d’armure équipée', () => {
+    const nu = combattantDeTest({ creatureId: CREATURE, species: ESPECE_DE_RENDU });
+    const c = { ...nu, armour: { ...nu.armour, corps: 3 } };
+    expect(pieces(c, cat)).toEqual([{ piece: PIECE_VESTE, par: undefined, teinte: TEINTE_METAL }]);
+    expect(pieces({ ...c, appearanceOverride: { armurePortee: false } }, cat)).toEqual([]);
+    expect(pieces({ ...c, items: [armureDeCuir] }, cat).map((p) => p.teinte)).toEqual([TEINTE_CUIR, TEINTE_CUIR]);
   });
 
-  it('le sexe est celui de l’apparence ; sans apparence, le corps neutre de la base', () => {
-    expect(porteeDuCombattant(heros({ apparence: { sex: 'F' } }))!.sex).toBe('F');
-    expect(porteeDuCombattant(heros())!.sex).toBe('M');
+  it('empile les couleurs de la race, de la créature puis de l’auteur et suit la priorité des sexes', () => {
+    const couleursDeRace = { peau: { id: 'peau-race' as Id<'material', 'couleur'> }, yeux: { id: 'yeux-race' as Id<'material', 'couleur'> } };
+    const yeuxDeCreature = { id: 'yeux-creature' as Id<'material', 'couleur'> };
+    const autre = catalogueDeTest({
+      ...cat,
+      'raceAppearance.json': [{ ...entreeDe('raceAppearance', RACE, cat)!, couleurs: couleursDeRace }],
+      'creatures.json': [{ ...entreeDe('creatures', CREATURE, cat)!, appearance: { species: ESPECE_DE_RENDU, couleurs: { yeux: yeuxDeCreature }, sex: 'F' } }],
+    });
+    const c = combattantDeTest({ creatureId: CREATURE, species: ESPECE_DE_RENDU });
+    expect(porteeDuCombattant(c, cat)).toMatchObject({ sex: 'M' });
+    expect(porteeDuCombattant(c, cat)).not.toHaveProperty('couleurs');
+    expect(porteeDuCombattant(c, autre)).toMatchObject({ couleurs: { peau: couleursDeRace.peau, yeux: yeuxDeCreature }, sex: 'F' });
+    const peauDAuteur = { id: 'peau-auteur' };
+    const personnalise = { ...c, appearanceOverride: { couleurs: { peau: peauDAuteur }, sex: 'M' as const } };
+    expect(porteeDuCombattant(personnalise, autre)).toMatchObject({ couleurs: { peau: peauDAuteur, yeux: yeuxDeCreature }, sex: 'M' });
+    expect(porteeDuCombattant({ ...personnalise, appearance: { species: ESPECE_DE_RENDU as EspeceDApparence, sex: 'F' } }, autre)).toMatchObject({ sex: 'F' });
   });
 });
 
-describe('vehiculeDuCombattant (#2987)', () => {
-  const coque = (id: string): Combatant => spawnEnemy({ vehicule: id }, `${id}-1`, { x: 0, y: 0 });
-  const engin = (id: string): Combatant => spawnEnemy({ engin: id }, `${id}-1`, { x: 0, y: 0 });
-  const poste = (trappingId: string, side?: FireArc) => hydratePoste({ engin: { id: trappingId }, ...(side ? { side } : {}) }, 'poste-de-test');
-  it.each([['caraque', coque, 4, 'empreinte'], ['barque-fluviale', coque, 1, 'empreinte'], ['diligence', coque, 2, 'empreinte'], ['canon-petit', engin, 2, 'reelle'], ['belier-ade2', engin, 2, 'reelle']] as const)('%s, coque ou engin de siège : sa fiche, le côté de son empreinte et sa taille, sans portée', (ref, fiche, empreinte, taille) => {
-    const c = fiche(ref);
-    expect([vehiculeDuCombattant(c, undefined), porteeDuCombattant(c)]).toEqual([{ definition: ref, empreinte, taille, cap: 'N', postes: [], ameliorations: [] }, null]);
+describe('vehiculeDuCombattant', () => {
+  it('ne rend que les coques ou engins définis dans le catalogue et respecte leur taille', () => {
+    const c = combattantDeTest({ creatureId: COQUE, footprint: 4 });
+    const engin = combattantDeTest({ creatureId: ENGIN, footprint: 2 });
+    expect(vehiculeDuCombattant(c, undefined, cat)).toEqual({
+      definition: COQUE, empreinte: 4, taille: 'empreinte', cap: 'N', postes: [], ameliorations: [],
+    });
+    expect(vehiculeDuCombattant(engin, 'SE', cat)).toEqual({
+      definition: ENGIN, empreinte: 2, taille: 'reelle', cap: 'SE', postes: [], ameliorations: [],
+    });
+    expect(vehiculeDuCombattant(combattantDeTest({ creatureId: BILLET }), 'N', cat)).toBeNull();
+    expect(vehiculeDuCombattant(combattantDeTest({ creatureId: CREATURE }), 'N', cat)).toBeNull();
+    expect(vehiculeDuCombattant(c, 'N', catalogueDeTest({}))).toBeNull();
+    expect(porteeDuCombattant(c, cat)).toBeNull();
   });
-  it('son cap, et les pièces de ses seuls postes à un bord, dans leur ordre', () => {
-    const c = { ...coque('caraque'), postes: [poste('canon-moyen', 'tribord'), poste('canon-petit'), poste('canon-grand', 'proue'), poste('canon-moyen', 'tribord')] };
-    expect(vehiculeDuCombattant(c, 'SE')).toEqual({ definition: 'caraque', empreinte: 4, taille: 'empreinte', cap: 'SE', postes: [{ definition: 'canon-moyen', bord: 'tribord' }, { definition: 'canon-grand', bord: 'proue' }, { definition: 'canon-moyen', bord: 'tribord' }], ameliorations: [] });
-  });
-  it('ses couleurs, celles de son apparence d’auteur, et la teinte de chaque pièce', () => {
-    const teinte = { ...poste('canon-moyen', 'tribord'), item: { ...poste('canon-moyen', 'tribord').item, teinte: 'aethyrique' } };
-    const c = { ...coque('caraque'), appearanceOverride: { couleurs: couleurs({ bois: 'peau-brune' }) }, postes: [teinte, poste('canon-grand', 'proue')] };
-    expect(vehiculeDuCombattant(c, 'N')).toEqual({
-      definition: 'caraque', empreinte: 4, taille: 'empreinte', cap: 'N', couleurs: { bois: { id: 'peau-brune' } },
-      postes: [{ definition: 'canon-moyen', bord: 'tribord', teinte: 'aethyrique' }, { definition: 'canon-grand', bord: 'proue' }], ameliorations: [],
+
+  it('dessine les postes qui ont un bord et une définition, dans leur ordre, avec leur teinte et les couleurs d’auteur', () => {
+    const poste = (id: string, side?: FireArc): ShipPoste => ({ item: objet(id, { kind: 'distance' }), ...(side && { side }) });
+    const teint = poste(ENGIN, 'tribord');
+    teint.item.teinte = 'teinte-de-poste';
+    const anonyme = { ...poste(ENGIN, 'proue'), item: objet(ENGIN, { trappingId: undefined }) };
+    const c = combattantDeTest({
+      creatureId: COQUE,
+      postes: [teint, poste(ENGIN), anonyme, poste(ENGIN, 'proue'), poste(ENGIN, 'tribord')],
+      appearanceOverride: { couleurs: { bois: { id: 'bois-auteur' } } },
+    });
+    expect(vehiculeDuCombattant(c, 'SE', cat)).toMatchObject({
+      cap: 'SE', couleurs: { bois: { id: 'bois-auteur' } },
+      postes: [
+        { definition: ENGIN, bord: 'tribord', teinte: 'teinte-de-poste' },
+        { definition: ENGIN, bord: 'proue' },
+        { definition: ENGIN, bord: 'tribord' },
+      ],
     });
   });
-  it('les Améliorations de sa coque, de sa fiche puis installées, sans ses Traits (MDG 12)', () => {
-    const c = { ...coque('loup-imperial'), upgrades: [{ id: 'sabord' }, { id: 'robuste' }, { id: 'nid-de-pie' }] };
-    expect(vehiculeDuCombattant(c, 'N')!.ameliorations).toEqual(['belier', 'sabord', 'nid-de-pie']);
+
+  it('ne dessine que les améliorations installées reconnues dans le catalogue, dans leur ordre', () => {
+    const c = combattantDeTest({
+      creatureId: COQUE,
+      upgrades: [{ id: AMELIORATION }, { id: TRAIT }, { id: 'combattant-trait-absent' }, { id: AUTRE_AMELIORATION }],
+    });
+    expect(vehiculeDuCombattant(c, 'N', cat)!.ameliorations).toEqual([AMELIORATION, AUTRE_AMELIORATION]);
+    const autre = catalogueDeTest({ ...cat, 'naval-traits.json': [] });
+    expect(vehiculeDuCombattant(c, 'N', autre)!.ameliorations).toEqual([]);
   });
-  it('son emblème, celui de son apparence d’auteur, qu’en portent ses voiles et son pavillon', () => {
-    expect(vehiculeDuCombattant({ ...coque('caraque'), appearanceOverride: { embleme: { id: 'taureau-rouge' } } }, 'N')!.embleme).toEqual({ id: 'taureau-rouge' });
-    expect(vehiculeDuCombattant(coque('caraque'), 'N')).not.toHaveProperty('embleme');
-  });
-  it('une créature n’est pas un véhicule', () => expect(vehiculeDuCombattant(creature('loup'), 'N')).toBeNull());
 });

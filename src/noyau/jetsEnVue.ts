@@ -18,7 +18,20 @@ import { attackTestOf, defenseTestOf, sommeDesModificateursDR, type AttackResult
 import type { CharKey, Combatant, ConditionId, Difficulty, HitLocation, ModLine, Weapon } from '../engine/types';
 import { CHAR_LABELS } from '../engine/types';
 import type { TestNomme } from '../engine/reglesChiffrees';
-import { cibleDuTest, clampTarget, estJete, evaluateTest, hydrateTR, resolveOpposed, type EchecSansJet, type OpposedResult } from '../engine/tests';
+import {
+  cibleDuTest,
+  clampTarget,
+  estJete,
+  evaluateTest,
+  hydrateTR,
+  resolveOpposed,
+  type EchecSansJet,
+  type JetDeTest,
+  type OpposedResult,
+  type OrigineDuJet,
+  type TestResult,
+} from '../engine/tests';
+import type { TestJete } from './bus';
 import { castInfo, castInfoIsPrayer, castTestOf } from '../engine/magic';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { formatDice } from '../engine/dice';
@@ -35,7 +48,8 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { APPRAISE_SKILL } from './merchantFlow';
 import { ligneDeFrenesie, ligneDuTestNomme, parryWeaponOf } from './rollFlowSpecs';
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
-import { tonDuFait, type RecapTone } from './recapLine';
+import { tonDuFait } from './recapLine';
+import type { RecapTone } from '../engine/journal';
 import { faitDePrix, type DureeDEtat, type FaitApplique, type IssueDObjet, type MitigationDesBlessures } from '../engine/faits';
 import { issueDuMarchandage, variationDuMarchandage, type SensDuPrix } from '../engine/bargain';
 import { faitDuGainDeCorruption, gainDeLExposition } from './corruptionFlow';
@@ -111,7 +125,7 @@ export interface DetailDAvantage {
 export interface DetailDEtat {
   /** Id de l'État. */
   id: ConditionId;
-  /** Durée de la pose : `rounds`, `minutes`, ou annonce `parRound` (pions par Round, Rounds de la cause). */
+  /** Durée de la pose : `rounds`, `minutes`, ou annonce `parRound` (pions par Round) ; d'un État porté, celle de son porteur. */
   duree?: DureeDEtat;
   /** État porté par un effet ; `src` : ce qui le porte. */
   porte?: { src?: CodexTarget };
@@ -119,10 +133,6 @@ export interface DetailDEtat {
   verrouLeve?: true;
   /** Tout l'État retiré. */
   tous?: true;
-  /** Re-pose d'une cause persistante. */
-  regagne?: true;
-  /** Annonce d'une cause persistante. */
-  sauf?: true;
 }
 
 /**
@@ -210,7 +220,9 @@ export type LigneDeJet = DonneesDeLigne & {
    *  résolveur les donne. Absentes s'il n'en publie aucune. */
   consequences?: ConsequenceEnVue[];
 };
-type LigneLue = DonneesDeLigne & { id?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[] };
+/** Une ligne telle que son lecteur la pose, avant ce que le groupe en voit : une ligne masquée garde son Test jeté
+ *  (`jete`), que le groupe ne voit pas encore. */
+type LigneLue = DonneesDeLigne & { id?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[]; jete?: TestJete };
 
 /** Test opposé tranché : l'index de la ligne gagnante (null pour une égalité) et le DR net du vainqueur. */
 export interface OppositionEnVue { gagnante: number | null; drNet: number }
@@ -249,6 +261,7 @@ const TESTS_FIXES = {
   focalisation: testFixeDeCompetence({ id: 'focalisation' }),
   'langue-magick': testFixeDeCompetence({ id: 'langue', spec: 'magick' }),
   guerison: testFixeDeCompetence({ id: 'guerison' }),
+  'soin-aux-animaux': testFixeDeCompetence({ id: 'soin-aux-animaux' }),
   projectiles: testFixeDeCompetence({ id: 'projectiles' }),
   marchandage: testFixeDeCompetence({ id: 'marchandage' }),
   bagarre: testFixeDeCompetence({ id: 'corps-a-corps', spec: 'bagarre' }, () => 'Bagarre'),
@@ -360,6 +373,7 @@ type ReglagesDeLigne = {
   critique?: boolean;
   maladresse?: boolean;
   forcee?: boolean;
+  puissance?: true;
 };
 
 const referenceDeCompetence = (ref: RefDesignee): ReferenceDeJet => ({ genre: 'competence', ...ref });
@@ -371,7 +385,8 @@ export function referenceDuSujet(sujet: { skill?: RefDesignee; characteristic?: 
 }
 
 function ligne(qui: string | null | undefined, test: string, r: JetLu, cible?: number | null, options: ReglagesDeLigne = {}): LigneLue {
-  const { id, reference, sort, masque, cacherDR, composition, seuil, mods, modsDR, critique, maladresse, forcee } = options;
+  const { id, reference, sort, masque, cacherDR, composition, seuil, mods, modsDR, critique, maladresse, forcee, puissance } = options;
+  const teste: TestJete['reference'] | null | undefined = puissance ? { genre: 'puissance' } : reference;
   const c = r?.target ?? cible ?? null;
   const reussi = r?.success ?? (r != null && c != null && evaluateTest(r.roll, c).success);
   return {
@@ -383,7 +398,7 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, cible?: n
       ...(maladresse ? { maladresse: true } : {}),
       ...(forcee ? { forcee: true } : {}),
     } : null,
-    ...(r && masque === 'roll' ? { masque: true } : {}),
+    ...(r && masque === 'roll' ? { masque: true, ...(teste ? { jete: { porteur: qui ?? null, reference: teste, issue: { roll: r.roll, cible: c, dr: r.sl ?? 0, reussi }, ...(forcee ? { forcee: true as const } : {}) } } : {}) } : {}),
     ...(!masque && composition ? { composition } : {}),
     ...(!masque && seuil ? { seuil } : {}),
     ...(!masque && mods?.length ? { mods } : {}),
@@ -440,12 +455,10 @@ function opposeBinaire(
   return vue(flux, lignes, oppose, undefined, 'oppose');
 }
 
-const pool = (s: Jeu): readonly Combatant[] => s.battle?.combatants ?? s.party;
-
 /** La cible qu'annonce, avant le jet, le lecteur de ligne que le résolveur jette (`ligneDuTestNomme`, `ligneDeFrenesie`)
  *  sur l'acteur `id` ; `null` sans lui. */
 function cibleDuLecteur(s: Jeu, id: string, lire: (c: Combatant) => { target: number }): number | null {
-  const c = pool(s).find((x) => x.id === id);
+  const c = actorIn(s, id);
   return c ? lire(c).target : null;
 }
 
@@ -477,8 +490,8 @@ const LECTEURS: Record<FlowKey, (s: Jeu) => JetLuEnVue | null> = {
   attaque: (s) => {
     const pa = s.pendingAttack;
     if (!pa) return null;
-    const attaquant = pool(s).find((c) => c.id === pa.attackerId);
-    const cible = pool(s).find((c) => c.id === pa.targetId);
+    const attaquant = actorIn(s, pa.attackerId);
+    const cible = actorIn(s, pa.targetId);
     const arme = s.battle && attaquant && cible ? attackWeaponOf(objetDuNarratif(s.campaignNarratif), s.scene, s.battle, attaquant, cible, pa) : pa.weapon;
     const referenceAttaque = referenceDeLAttaque(attaquant, arme);
     if (pa.result) {
@@ -502,8 +515,8 @@ const LECTEURS: Record<FlowKey, (s: Jeu) => JetLuEnVue | null> = {
   defense: (s) => {
     const pd = s.pendingDefense;
     if (!pd) return null;
-    const attaquant = pool(s).find((c) => c.id === pd.attackerId);
-    const defenseur = pool(s).find((c) => c.id === pd.defenderId);
+    const attaquant = actorIn(s, pd.attackerId);
+    const defenseur = actorIn(s, pd.defenderId);
     const referenceAttaque = referenceDeLAttaque(attaquant, pd.weapon);
     const test = defenseur && defenseTestOf(defenseur, pd.result?.defenderDetail?.mode ?? pd.mode,
       pd.result?.parryWeapon ?? parryWeaponOf(defenseur, pd), pd.substituteSkillId);
@@ -630,7 +643,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu) => JetLuEnVue | null> = {
   battement: (s) => s.pendingBattement && vue('battement', [ligneFixe(s.pendingBattement.attackerId, 'corps-a-corps', s.pendingBattement.result)]),
   manoeuvre: (s) => {
     const pm = s.pendingManeuver;
-    const a = pm && pool(s).find((c) => c.id === pm.attackerId);
+    const a = pm && actorIn(s, pm.attackerId);
     return pm && a ? vue('manoeuvre', [ligne(pm.attackerId, libelleDeManoeuvre(a, pm.attaque), pm.result)]) : null;
   },
   course: (s) => {
@@ -690,7 +703,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu) => JetLuEnVue | null> = {
   },
   test: (s) => {
     const p = s.pendingTest;
-    return p && vue('test', [ligne(p.actorId, libelleDuTestDeScene(p), p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: evaluateTest(p.roll, p.target).success } : null, p.target, { reference: referenceDuSujet(p.sujet), mods: p.mods })]);
+    return p && vue('test', [ligne(p.actorId, libelleDuTestDeScene(p), p.roll != null ? { roll: p.roll, target: p.target, sl: p.sl, success: p.success } : null, p.target, { reference: referenceDuSujet(p.sujet), mods: p.mods, modsDR: p.modsDR })]);
   },
   fuiteDeVapeur: (s) => {
     const p = s.pendingSteamSave;
@@ -702,10 +715,10 @@ const LECTEURS: Record<FlowKey, (s: Jeu) => JetLuEnVue | null> = {
     const r = pa.roll != null ? { roll: pa.roll, target: pa.target, sl: pa.sl, success: pa.success } : null;
     const lignes = [ligne(pa.heroId, pa.skillLabel, r, pa.target)];
     if (pa.target2 != null && pa.skill2) lignes.push(ligne(pa.heroId, pa.skill2, pa.roll != null ? { roll: pa.roll, target: pa.target2, sl: pa.sl2 ?? 0, success: pa.success2 } : null, pa.target2));
-    const ennemi = r && pa.enemyValue != null && pa.enemyRoll != null && s.massBattle ? evaluateTest(pa.enemyRoll, pa.enemyValue) : null;
-    if (!ennemi) return vue('activite', lignes);
-    lignes.push(ligne(null, libelleDePuissance(s.massBattle!.ennemi.label), ennemi));
-    return vue('activite', lignes, { gagnante: pa.success ? 0 : lignes.length - 1, drNet: Math.abs(pa.enemySL ?? 0) });
+    const armee = s.massBattle?.ennemi;
+    if (!armee || pa.enemyValue == null || pa.enemyRoll == null) return vue('activite', lignes);
+    lignes.push(ligne(armee.combatant.id, libelleDePuissance(armee.label), evaluateTest(pa.enemyRoll, pa.enemyValue), null, { masque: r ? undefined : 'roll', puissance: true }));
+    return vue('activite', lignes, r && { gagnante: pa.success ? 0 : lignes.length - 1, drNet: Math.abs(pa.enemySL ?? 0) }, undefined, 'oppose');
   },
   marchandage: (s) => {
     const pb = s.pendingBargain;
@@ -778,9 +791,9 @@ function faitsPublies(s: Jeu, step: CascadeStep, faits: FaitApplique[] | undefin
  *  que sa bande attend sa validation, prévus (`faitsPrevusDeLaRangee`). */
 function ligneDeBande(s: Jeu, step: CascadeStep, part: BatchParticipant): LigneLue {
   const r = jete(part.result);
-  const libelle = libelleDeRangee(part) ?? (porteurEnVue(s, part.id) ? part.label : undefined) ?? nomEnVue(s, part.id);
+  const libelle = libelleDeRangee(part.teste) ?? (porteurEnVue(s, part.id) ? part.label : undefined) ?? nomEnVue(s, part.id);
   const faits = part.faits ?? (step.committed ? undefined : faitsPrevusDeLaRangee(s, step, part));
-  return { ...ligne(part.id, libelle ?? '', r, part.target, { reference: referenceDuSujet(part), mods: part.mods, forcee: part.forcee }), ...faitsPublies(s, step, faits) };
+  return { ...ligne(part.id, libelle ?? '', r, part.target, { reference: referenceDuSujet(part.teste), mods: part.mods, forcee: part.forcee }), ...faitsPublies(s, step, faits) };
 }
 
 /** Le jet FIGÉ d'une étape opposée (`meta.opposed`) face à une réponse, révélé selon le calendrier (`jetFigeRevele`). */
@@ -827,7 +840,7 @@ function lireEtape(s: Jeu, step: CascadeStep, courante: boolean): JetLuEnVue[] {
   if (step.target != null) {
     const r = jete(step.result);
     const reponse = { ...ligne(step.actorId, step.rollLabel, jetPropre(r, !!step.meta?.opposed, step.forcee), step.target,
-      { reference: referenceDuSujet(step), mods: step.mods, forcee: step.forcee }), ...faitsPublies(s, step, faitsDeLEtape(s, step)) };
+      { reference: referenceDuSujet(step.teste), mods: step.mods, forcee: step.forcee }), ...faitsPublies(s, step, faitsDeLEtape(s, step)) };
     return [courante || step.meta?.opposed ? opposeDEtape(s, step, reponse, r, step.base) : vue('cascade', [reponse])];
   }
   if (step.table) {
@@ -883,15 +896,9 @@ function consequenceEnVue(s: Jeu, f: FaitApplique): ConsequenceEnVue {
 /** LES JETS EN VUE de la fenêtre qui tient la main (`fenetreDuJeu`), dans l'ordre où elle les range, chacun avec au
  *  moins une ligne. Vide : aucune fenêtre, ou une fenêtre sans jet. */
 export function jetsEnVue(s: Jeu): JetEnVue[] {
-  const fenetre = fenetreDuJeu(s);
-  if (!fenetre) return [];
-  const jets = fenetre.cle === 'cascade' ? jetsDeLaCascade(s) : fluxDeLaFenetre(fenetre.cle).flatMap((f) => {
-    const v = LECTEURS[f](s);
-    return v ? [v] : [];
-  });
-  return jets.filter((j) => j.lignes.length).map((j) => ({
+  return jetsLus(s).filter((j) => j.lignes.length).map((j) => ({
     ...j,
-    lignes: j.lignes.map(({ id, masque, reference, faits, ...l }, i): LigneDeJet => {
+    lignes: j.lignes.map(({ id, masque, reference, faits, jete: _jete, ...l }, i): LigneDeJet => {
       const porteurHorsDeVue = l.qui !== null && !porteurEnVue(s, l.qui);
       const qui = porteurHorsDeVue ? null : l.qui;
       const quiUnique = qui && j.lignes.filter((r) => r.qui === qui).length === 1 ? qui : null;
@@ -902,4 +909,39 @@ export function jetsEnVue(s: Jeu): JetEnVue[] {
       };
     }),
   }));
+}
+
+function jetsLus(s: Jeu): JetLuEnVue[] {
+  const fenetre = fenetreDuJeu(s);
+  if (!fenetre) return [];
+  return fenetre.cle === 'cascade' ? jetsDeLaCascade(s) : fluxDeLaFenetre(fenetre.cle).flatMap((f) => {
+    const v = LECTEURS[f](s);
+    return v ? [v] : [];
+  });
+}
+
+/** La charge du Test jeté `jet`, d'issue `r` (#4848), avant ce que le groupe en voit (`testJeteEnVue`). */
+export function chargeDuJet(jet: JetDeTest, r: TestResult, origine: OrigineDuJet): TestJete {
+  return {
+    porteur: jet.porteur,
+    reference: 'puissance' in jet.teste ? { genre: 'puissance' } : referenceDuSujet(jet.teste)!,
+    issue: { roll: r.roll, cible: r.target, dr: r.sl, reussi: r.success },
+    ...origine,
+  };
+}
+
+/** Les Tests jetés que `s` masque au groupe (jets figés), dans l'ordre de leurs lignes : une partie ouverte sur `s` les
+ *  retient jusqu'à l'appel qui les révèle (`creerPartie`). */
+export function testsJetesMasques(s: Jeu): TestJete[] {
+  return jetsLus(s).flatMap((j) => j.lignes.flatMap((l) => (l.jete ? [l.jete] : [])));
+}
+
+/** Le Test jeté `jet` tel que le groupe le voit en `s` (#4848), `null` tant qu'une ligne ouverte de son porteur en masque
+ *  le dé (jet figé). Un porteur hors de vue sort `null` ; une valeur que la ligne masque (marchand) sort masquée. */
+export function testJeteEnVue(s: Jeu, jet: TestJete): TestJete | null {
+  const masquante = jetsLus(s).flatMap((j) => j.lignes)
+    .find((l) => l.genre === 'test' && l.qui === jet.porteur && (l.masque || l.jet?.dr === null));
+  if (masquante?.masque) return null;
+  const porteur = jet.porteur !== null && !porteurEnVue(s, jet.porteur) ? null : jet.porteur;
+  return { ...jet, porteur, ...(masquante ? { issue: { ...jet.issue, cible: null, dr: null } } : {}) };
 }

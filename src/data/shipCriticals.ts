@@ -5,7 +5,7 @@ import type * as shipCriticalsDef from './schemas/defs/ship-criticals';
 import type * as riverCriticalsDef from './schemas/defs/river-criticals';
 import type { ShipLocation } from '../engine/combat';
 import type { GameOp } from '../engine/ops';
-import { datasetDe } from './datasets';
+import { datasetDe } from './schemas/datasets';
 
 const SHIP = datasetDe<typeof shipCriticalsDef>(shipCriticalsJson);
 const RIVER = datasetDe<typeof riverCriticalsDef>(riverCriticalsJson);
@@ -18,14 +18,8 @@ const RIVER = datasetDe<typeof riverCriticalsDef>(riverCriticalsJson);
  *
  * Un Critique de navire est tiré sur un d10 dans la table de la Localisation touchée (MDG 13 :
  * double sur un coup réussi, ou tout coup une fois le score de Blessures tombé à 0). Champs
- * MÉCANISABLES (réutilisent les briques existantes — pas de mécanique parallèle) :
- *  - `shrapnel` : Éclats (Indice) → un nb de membres d'équipage = Indice subissent 9 Dégâts ;
- *  - `leak`     : Voie d'eau (Indice) → cumul qui coule le navire à Endurance ;
- *  - `fire`     : nb d'États En flammes infligés à la Localisation ;
- *  - `hullCrits`: Critiques SUPPLÉMENTAIRES sur la Coque (tirage).
- * `note` = effets LONG TERME / narratifs verbatim (réductions de Man/Mouvement, réparations, chutes
- * du gréement…), journalisés mais arbitrés/câblés au combat naval. L'Équipage touché suit les
- * Critiques de personnage EXISTANTS (LDB/AA) — aucune table dupliquée.
+ * mécaniques : `ops` immédiates, `passive` jusqu'à réparation, `reparationDeVoile`, `crewHit`, `shrapnel`
+ * et `hullCrits`. `note` porte la prose verbatim.
  */
 export type ShipCritTable = (typeof SHIP)['tables']['coque'];
 export type ShipCritEntry = ShipCritTable[number];

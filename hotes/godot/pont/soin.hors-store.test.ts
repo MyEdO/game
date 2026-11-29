@@ -39,9 +39,11 @@ describe('le soin par le pont', () => {
 
     ({ suite } = drainer(appel, appel('jouer', offre(suite, 'soins').jeu)));
     const [patient] = suite.vue.projection.combat!.cibles.liste;
+    const nomDuPatient = suite.vue.projection.combat!.voisins.liste.find((c) => c.id === patient)?.nom;
+    expect(nomDuPatient, 'témoin : le patient cliqué est en vue, nommé').toBeTruthy();
     ({ suite } = drainer(appel, appel('jouer', clicDuCombattant(suite.vue, patient)!)));
     const corps = () => Object.fromEntries(suite.vue.zones['fenetre.corps'].map((e) => [e.id, e]));
-    expect(corps().soin, 'le patient ; le soigneur tient la fenêtre et jette').toMatchObject({ texte: 'Patient : Aelindra, Haute Sorcière' });
+    expect(corps().soin, 'le patient ; le soigneur tient la fenêtre et jette').toMatchObject({ texte: `Patient : ${nomDuPatient}` });
 
     const reglages = () => Object.fromEntries(suite.vue.zones['fenetre.reglages'].map((r) => [r.libelle, r as Choix]));
     const acte = reglages().Soin;
@@ -49,7 +51,7 @@ describe('le soin par le pont', () => {
     expect(acte.valeurs.find((b) => b.libelle === 'Arrêter l’Hémorragie')!.refus, 'un acte sans objet est fermé avec sa raison').toBe('Aucune Hémorragie');
     expect(acte.valeurs.find((b) => b.libelle === 'Opérer')!.refus, 'un acte d’infirmerie est fermé en combat').toBeTruthy();
     expect(reglages().Test.valeurs.map((b) => [b.libelle, b.presse, b.refus]), 'le Test, Guérison déclarée').toEqual([
-      ['Guérison', true, null], ['Dextérité', false, 'La Dextérité n’arrête que l’Hémorragie'],
+      ['Guérison', true, null], ['Soin aux animaux', false, 'Soin aux animaux ne soigne que les animaux'], ['Dextérité', false, 'La Dextérité n’arrête que l’Hémorragie'],
     ]);
 
     ({ suite } = drainer(appel, appel('jouer', enFocus(suite.vue)!.jeu)));

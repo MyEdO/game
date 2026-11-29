@@ -61,7 +61,7 @@ interface Frappe {
 
 /** La 1ʳᵉ frappe d'un Maniement de deux armes, confirmée par `jetValider('attaque')`. */
 function premiereFrappe({ roll, cible: over = {}, pieces = [], arme = epee, retenu = false, tenu = false, resoudre, opsDuHeros = [] }: Frappe) {
-  const heros = mk('heros', 'bretteur', { weapons: [arme, dague] } as never);
+  const heros = mk('heros', 'bretteur', { weapons: [arme, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never); // LDB 10 l.767-773
   applyOps(heros, opsDuHeros, { idNeuf: idsDeTest, rng: desDuTest });
   const cible = mk('ennemi', 'cible', { pos: { x: 1, y: 0 }, ...over } as never);
   const voisin = mk('ennemi', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.773
@@ -180,7 +180,7 @@ describe('la valeur de la 2ᵉ frappe hors table de Personnage et sous Sauvageri
     for (let i = 0; i < 20 && !banc.getState().pendingDualStrike; i++) avanceEtapeCascade(banc.getState);
     expect(res.critical).toBe(true);
     expect(vivant('cible').criticalWounds).toBe(1);
-    const journal = banc.getState().battle!.log.map((l) => l.text);
+    const journal = banc.getState().battle!.log.map((l) => l.entree.texte);
     expect(journal, 'la table de coque a tiré ce d10').toContain(rollShipCritical('coque', makeRNG(0), D10_DE_COQUE).log);
     expect(jet()).toBe(D100_NAVIRE);
     expect(jet()).not.toBe(D10_DE_COQUE);

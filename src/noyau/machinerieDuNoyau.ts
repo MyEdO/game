@@ -3,8 +3,10 @@
  * (`ActionsDuNoyau`) : ni `Intention`, ni `VERBES`, ni `GesteDuNoyau` ne les nomment. Seul un `Get<JeuDuNoyau>` les
  * atteint, celui des fabriques (`creerActionsDuNoyau`) et des flux qui les appellent.
  */
+import type { DocumentRemis } from './campagne';
 import type { Combatant, CharKey } from '../engine/types';
 import type { FabriqueDId } from '../engine/fabriqueDId';
+import type { EntreeDuJournal } from '../engine/journal';
 import type { SupportDetail } from '../engine/skills';
 import type { StakeRef } from '../data';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -18,7 +20,8 @@ import type { IdDeCombattant, IdDeHeros, IdDePossession, IdDEntiteDeScene, IdDeT
 import type { OpenRestOpts } from './restFlow';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { BattleClickOpts, OptionsDuClic } from './targetingModes';
-import type { EtatDeJeu, Jeu, NetState, PaquetALancer, PendingInteract } from './etat';
+import type { Jeu, NetState, PaquetALancer, PendingInteract } from './etat';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 export interface MachinerieDuNoyau {
   // ── Ids du monde ──
@@ -116,7 +119,7 @@ export interface MachinerieDuNoyau {
   // ── Effets de scène ──
   ouvrirLeMarchand: (entityId: IdDEntiteDeScene) => void;
   /** Remet un document : l'estampille d'une remise neuve (`remise`). */
-  remettreLeDocument: (doc: Omit<NonNullable<EtatDeJeu['document']>, 'remise'>) => void;
+  remettreLeDocument: (doc: DocumentRemis) => void;
   /** Ouvre la DÉSIGNATION d'un héros (Effet `designerHeros`, EDO 02 l.91) : `false` sans héros vivant — rien
    *  à désigner, la suite se joue sans suspension. */
   ouvrirLaDesignation: (p: PendingDesignationHeros) => boolean;
@@ -138,9 +141,9 @@ export interface MachinerieDuNoyau {
   /** Réensemence le RNG de combat (déterminisme des tests + future coop réseau). */
   ensemencerLeTirage: (seed: number) => void;
   // ── Journal ──
-  /** Action canonique UNIQUE composant `journal` (pousse `msg`, ou toutes les `msg[]` dans l'ordre,
-   *  et plafonne à 40 lignes) — ticket #319 : tout site de `journal: [...journal.slice(-40), …]` route ICI. */
-  ecrireAuJournal: (msg: string | string[]) => void;
+  /** Action canonique UNIQUE composant `journal` (pousse `msg`, ou toutes les `msg[]` dans l'ordre, un texte en
+   *  entrée `ligne`, et plafonne à 40 lignes) — ticket #319 : tout site de `journal: [...journal.slice(-40), …]` route ICI. */
+  ecrireAuJournal: (msg: EntreeDuJournal | EntreeDuJournal[]) => void;
   // ── Réseau (`reseau.ts`) ──
   /** Pose la session coop `net` ; rien si c'est déjà elle. */
   poserLeReseau: (net: NetState) => void;
@@ -160,9 +163,14 @@ export interface MachinerieDuNoyau {
   poserLInteraction: (pending: PendingInteract | null) => void;
 }
 
-/** L'état, les verbes et la machinerie du noyau : ce que lit le `get` des fabriques et des flux qui appellent la
- *  machinerie. */
-export type JeuDuNoyau = Jeu & MachinerieDuNoyau;
+/** Le catalogue que la partie possède (#5063), posé par son propriétaire (`ouvrirLeProprietaire`). */
+export interface CatalogueDeLaPartie {
+  readonly catalogue: Catalogue;
+}
+
+/** L'état, les verbes, la machinerie et le catalogue du noyau : ce que lit le `get` des fabriques et des flux qui
+ *  appellent la machinerie. */
+export type JeuDuNoyau = Jeu & MachinerieDuNoyau & CatalogueDeLaPartie;
 
 /** Ce qu'une fabrique du noyau rend : une part des verbes et de la machinerie. */
 export type FabriqueDuNoyau = Partial<ActionsDuNoyau & MachinerieDuNoyau>;

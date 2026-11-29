@@ -34,13 +34,15 @@
  */
 import type { Combatant } from './types';
 import { hasActiveFlag } from './activeFlags';
-import { addCondition, hasCondition, loseWounds } from './conditions';
+import { addCondition, faitsDesPoses, loseWounds } from './conditions';
+import { emettreDans, type Applique } from './faits';
 import { bonus, effectiveChar } from './characteristics';
 import { rule } from './policy';
 import { offTerrainSuffocates } from './ops';
 import { itemCapability } from './capabilities';
 import { t } from '../i18n';
 import { nomDe } from './nom';
+import { ligneDeTexte, type EntreeDuJournal } from './journal';
 
 /** Une main porte-t-elle un contenant d'eau (Outre à eau, LDB 64 l.35 / Seau, LDB 67 l.59) ? Capacité par-OBJET
  *  `waterContainer`, NON gatée sur le port — on le sort du sac pour asperger, comme `isRation`
@@ -79,8 +81,13 @@ export function prepareBreathHold(c: Combatant): void {
   c.breathHoldSeconds = breathHoldSeconds(c);
 }
 
+/** L'Inconscient de la suffocation, émis avec sa ligne dans `a` : LDB 18 l.346. */
+function perdreConnaissance(c: Combatant, a: Applique): void {
+  for (const f of faitsDesPoses(c, ['inconscient'], () => addCondition(c, 'inconscient'))) emettreDans(a, c, f);
+}
+
 /** Tick de fin de Round d'un combattant qui suffoque. Mute `c`, retourne le journal. */
-export function suffocationTick(c: Combatant): string[] {
+export function suffocationTick(c: Combatant): EntreeDuJournal[] {
   if (c.dead || c.outOfRencontre) return [];
   // Contre-mesure MAISON « aspergée d'eau » (MDG 16 l.19) : immunise CE Round, puis se consomme —
   // à reposer chaque Round pour rester immunisé (« régulièrement »).
@@ -97,32 +104,33 @@ export function suffocationTick(c: Combatant): string[] {
   // Rétention de souffle (l.346) : tant que le crédit dure, aucune Blessure perdue — on l'entame.
   if ((c.breathHoldSeconds ?? 0) > 0) {
     c.breathHoldSeconds = Math.max(0, c.breathHoldSeconds! - secondsPerRound());
-    return [c.breathHoldSeconds > 0
+    return [ligneDeTexte(c.breathHoldSeconds > 0
       ? t('suff.holding', { name: nomDe(c), s: c.breathHoldSeconds })
-      : t('suff.noAir', { name: nomDe(c) })];
+      : t('suff.noAir', { name: nomDe(c) }))];
   }
-  const lines: string[] = [];
+  const lines: EntreeDuJournal[] = [];
   const be = bonus(effectiveChar(c, 'endurance'));
+  const consequences: Applique = { lignes: [], faits: [] };
   if (c.wounds.current > 0) {
-    loseWounds(c, 1);
-    lines.push(t('suff.lose', { name: nomDe(c) }));
+    loseWounds(c, 1, consequences);
+    lines.push(ligneDeTexte(t('suff.lose', { name: nomDe(c) })));
     if (c.wounds.current <= 0) {
-      if (!hasCondition(c, 'inconscient')) addCondition(c, 'inconscient');
+      perdreConnaissance(c, consequences);
       c.suffocationCountdown = be;
-      lines.push(t('suff.faints', { name: nomDe(c), n: be }));
+      lines.push(...consequences.lignes, ligneDeTexte(t('suff.faints', { name: nomDe(c), n: be })));
     }
     return lines;
   }
   // Déjà à 0 PB : décompte vers la mort (BE Rounds après l'Inconscient, LDB 18 l.346).
   if (c.suffocationCountdown == null) {
-    if (!hasCondition(c, 'inconscient')) addCondition(c, 'inconscient');
+    perdreConnaissance(c, consequences);
     c.suffocationCountdown = be;
-    lines.push(t('suff.unconscious', { name: nomDe(c), n: be }));
+    lines.push(...consequences.lignes, ligneDeTexte(t('suff.unconscious', { name: nomDe(c), n: be })));
     return lines;
   }
   c.suffocationCountdown -= 1;
-  lines.push(c.suffocationCountdown <= 0
+  lines.push(ligneDeTexte(c.suffocationCountdown <= 0
     ? t('suff.dies', { name: nomDe(c) })
-    : t('suff.countdown', { name: nomDe(c), n: c.suffocationCountdown }));
+    : t('suff.countdown', { name: nomDe(c), n: c.suffocationCountdown })));
   return lines;
 }

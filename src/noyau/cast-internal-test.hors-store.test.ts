@@ -1,4 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openCastCascade } from './combatFlow'; // effet de bord : installe l'applier `testDeclenche` + le routeur de Test
@@ -49,7 +50,7 @@ describe('Lot 4b — Sort à Test interne (Chute) cadence-aware en contexte d’
     banc.setState({
       pendingCast: {
         casterId: W.id, targetId: target.id, spellId: 'chute', missile: false,
-        result: { cast: true, roll: 22, target: 60, sl: 2, isCritical: false, isFumble: false, log: 'ok' },
+        result: { cast: true, roll: 22, target: 60, sl: 2, isCritical: false, isFumble: false, log: ligneDeTexte('ok') },
       },
     });
     openCastCascade(banc.getState, banc.setState, W);
@@ -97,7 +98,7 @@ describe('Lot 4b — Sort à Test interne (Chute) cadence-aware en contexte d’
     banc.getState().jetValider('incantation');
 
     expect(banc.getState().pendingCascade).toBeNull();     // ennemi → jamais d'étape influençable
-    const log = banc.getState().battle!.log.map((e) => e.text).join('\n');
+    const log = banc.getState().battle!.log.map((e) => e.entree.texte).join('\n');
     expect(log).toMatch(/Dextérité/);                         // ligne de parité du Test (traceLineOf) — aucun jet silencieux
     expect(log).toMatch(/l’objet tenu tombe/);                // la branche ÉCHEC (narration) a bien été jouée inline
   });

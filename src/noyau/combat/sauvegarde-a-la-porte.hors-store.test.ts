@@ -19,6 +19,7 @@
  *    est parqué sur SON étape, par IDENTITÉ, et rendu à la reprise.
  */
 import { tableTotale } from '../../lib/tableTotale';
+import { ligneDeTexte } from '../../engine/journal';
 import { t as tr } from '../../i18n';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -32,7 +33,7 @@ import { stepInteraction } from '../cascade';
 import type { CascadeStep } from '../pendings';
 import { CHAR_KEYS, type Combatant, type Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
-import { OPS_DIFFEREES } from '../combatEffects';
+import { MAIN_RENDUE } from '../combatEffects';
 import { avanceEtapeCascade, cascadeDeTest } from '../cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 
@@ -85,7 +86,7 @@ const sauvegardesOuvertes = (): CascadeStep[] =>
 let lues: string[] = [];
 function capter(): void {
   for (const s of banc.getState().pendingCascade?.participants ?? []) {
-    for (const l of s.outcome ?? []) if (!lues.includes(l.text)) lues.push(l.text);
+    for (const l of s.outcome ?? []) if (!lues.includes(l.entree.texte)) lues.push(l.entree.texte);
   }
 }
 
@@ -115,7 +116,7 @@ function suitLAction(porteurId: string): { vu: { marquages: number; restitutions
 /** Les lignes que le joueur a lues sur les étapes de la séquence (captes + état courant + journal). */
 const lignesLues = (): string[] => {
   capter();
-  return [...lues, ...banc.getState().journal, ...(banc.getState().battle?.log ?? []).map((l) => l.text)];
+  return [...lues, ...banc.getState().journal.map((e) => e.texte), ...(banc.getState().battle?.log ?? []).map((l) => l.entree.texte)];
 };
 
 beforeEach(() => { lues = []; });
@@ -132,7 +133,7 @@ describe('coup physique — le dé naît à la porte, AVANT toute mutation', () 
   it('un TIR du dehors SUSPEND le coup : étape de dé NON résolue, portant son seuil, et rien n’a bougé', () => {
     const { cible, archer } = monteDome();
     const suspendu = applyAttackResult(banc.getState, banc.setState, archer, cible, arc, touche());
-    expect(suspendu, 'la résolution est suspendue tant que le dé n’est pas tombé').toBe(OPS_DIFFEREES);
+    expect(suspendu, 'la résolution est suspendue tant que le dé n’est pas tombé').toBe(MAIN_RENDUE);
     const st = etapeCourante()!;
     expect(st.kind).toBe('sauvegarde');
     expect(stepInteraction(st), 'le dé reste à jeter').toBe('de');
@@ -196,7 +197,7 @@ describe('aucune scission par KIND de porteur (canon : la porte pousse pour tous
     setBattle([hero, demon]);
     const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
     const suspendu = applyAttackResult(banc.getState, banc.setState, hero, demon, epee, touche());
-    expect(suspendu, 'le coup est suspendu pour un porteur ENNEMI aussi').toBe(OPS_DIFFEREES);
+    expect(suspendu, 'le coup est suspendu pour un porteur ENNEMI aussi').toBe(MAIN_RENDUE);
     const st = etapeCourante()!;
     expect(st.kind).toBe('sauvegarde');
     expect(st.actorId, 'le dé appartient au démon').toBe(demon.id);
@@ -271,7 +272,7 @@ describe('Projectile magique — une étape PAR CIBLE, rien roulé en silence', 
     const mage = mk('ennemi', 'mage', { pos: { x: 20, y: 5 } });
     setBattle([gardien, cible, mage]);
     const spell = missileSpell();
-    const cast: CastResult = { cast: true, roll: 44, target: 60, sl: 4, isCritical: false, isFumble: false, log: '' };
+    const cast: CastResult = { cast: true, roll: 44, target: 60, sl: 4, isCritical: false, isFumble: false, log: ligneDeTexte('') };
     applyCast(banc.getState, banc.setState, mage, [cible], spell, evaluateMissile(mage, cible, spell, cast), true, undefined, undefined);
     const st = etapeCourante()!;
     expect(st.kind, 'la touche magique EST un coup reçu (LDB 85 l.98)').toBe('sauvegarde');
@@ -447,7 +448,7 @@ describe('une fenêtre DE PLUS sur le même coup ne perd pas la suite (sauvegard
     // 1) La SAUVEGARDE s'ouvre la première, avant toute mutation.
     const suspendu = applyAttackResult(banc.getState, banc.setState, brute, porteur, gourdin, depassement,
       { suite: { deferAttackerAdvantage: true } });
-    expect(suspendu, 'la sauvegarde suspend AVANT toute mutation').toBe(OPS_DIFFEREES);
+    expect(suspendu, 'la sauvegarde suspend AVANT toute mutation').toBe(MAIN_RENDUE);
     expect(etapeCourante()!.kind).toBe('sauvegarde');
     expect(etapesDeviation(), 'aucune fenêtre de Critique avant le dé').toHaveLength(0);
 
@@ -483,12 +484,11 @@ describe('une fenêtre DE PLUS sur le même coup ne perd pas la suite (sauvegard
     setBattle([ogre, h1, h2, h3, h4, temoin]);
     autoCleave(banc.getState, banc.setState, ogre, h1, { ...touche(), cleave: true } as AttackResult);
     derouler();
-    const coups = (banc.getState().battle?.log ?? []).map((l) => l.text).filter((t) => /^ogre touche/.test(t));
+    const coups = (banc.getState().battle?.log ?? []).map((l) => l.entree.texte).filter((t) => /^ogre touche/.test(t));
     const vu = coups.join(' | ');
     // TROIS enchaînements (h2, h3, h4), aucun rejoué, puis la gratuite de créature du tour sur h1 : le
-    // Piétinement (LDB 85 l.387), une fois la chaîne close, dont la réussite relance le balayage sur h2
-    // (LDB 85 l.360). Pas un coup de plus.
-    expect(coups.map((t) => /^ogre touche (h\d)/.exec(t)?.[1]), `un coup par maillon, aucun rejoué — ${vu}`).toEqual(['h2', 'h3', 'h4', 'h1', 'h2']);
+    // Piétinement (LDB 85 l.387), une fois la chaîne close, qui n'en rouvre pas (arbitrage #5031). Pas un coup de plus.
+    expect(coups.map((t) => /^ogre touche (h\d)/.exec(t)?.[1]), `un coup par maillon, aucun rejoué — ${vu}`).toEqual(['h2', 'h3', 'h4', 'h1']);
     expect(coups.filter((t) => /h4/.test(t)).length, `h4 est frappé UNE fois, à travers la Déviation de h3 — ${vu}`).toBe(1);
   });
 });
@@ -559,7 +559,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
   });
 
   it('(iii) MANIEMENT DE DEUX ARMES : la 2ᵉ frappe s’ouvre à la reprise, avec la valeur du Critique', () => {
-    const heros = mk('heros', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague] } as never);
+    const heros = mk('heros', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never);
     const demon = mk('ennemi', 'demon', { pos: { x: 1, y: 0 }, characteristics: nul(), traits: demoniaque, important: true /* LDB 18 l.44 : hors Mort subite */ } as never);
     setBattle([heros, demon]);
     const critique = { ...touche(), critical: true, critLocation: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 3 } } as AttackResult;
@@ -578,7 +578,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
   });
 
   it('(iii bis) MANIEMENT DE DEUX ARMES : la valeur est celle du Coup Critique, pas du Critique de dépassement (LDB 10 l.767-773 ; #1595 C7)', () => {
-    const heros = mk('heros', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague] } as never);
+    const heros = mk('heros', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never);
     const demon = mk('ennemi', 'demon', blessuresSurLeProfil({ pos: { x: 1, y: 0 }, characteristics: nul(), traits: demoniaque, important: true /* LDB 18 l.44 : hors Mort subite */, wounds: blessuresDeBase(30, 2) }) as never);
     const voisin = mk('ennemi', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.773 : un adversaire reste disponible
     setBattle([heros, demon, voisin]);
@@ -597,7 +597,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
   /** La 1ʳᵉ frappe d'un Maniement de deux armes, en `aa`, sur une cible à `current` Blessures, jusqu'à l'ouverture de la 2ᵉ. */
   function secondeMainEnAA(critique: boolean, current: number, cibleOver: Partial<Combatant> = {}) {
     setRule('combat-aa-blessures', 'aa');
-    const heros = mk('heros', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague] } as never);
+    const heros = mk('heros', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never);
     const cible = mk('ennemi', 'cible', blessuresSurLeProfil({ pos: { x: 1, y: 0 }, characteristics: nul(), talents: [{ talentId: 'chanceux', times: 1 }] /* AA 07 l.67 : hors Mort subite */, wounds: blessuresDeBase(30, current), ...cibleOver }) as never);
     const voisin = mk('ennemi', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.773
     setBattle([heros, cible, voisin]);
@@ -650,7 +650,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     expect(h2.wounds.current, 'le maillon suivant attend le dé du maillon courant').toBe(30);
     poser(5); // < 6 : le coup porte sur h1, puis la chaîne PARQUÉE reprend
     expect(h1.wounds.current, 'la sauvegarde a manqué : h1 encaisse').toBeLessThan(30);
-    const coups = (banc.getState().battle?.log ?? []).map((l) => l.text).filter((x) => /^ogre touche/.test(x));
+    const coups = (banc.getState().battle?.log ?? []).map((l) => l.entree.texte).filter((x) => /^ogre touche/.test(x));
     expect(coups.filter((x) => /h2/.test(x)).length, `la chaîne parquée reprend sur h2 — ${coups.join(' | ')}`).toBe(1);
   });
 
@@ -658,7 +658,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     // Un héros conduit par l'IA (`aiControlled`) passe la garde `aiDriven` d'`autoCleave` ; sa frappe de
     // main directrice pose `res.cleave` (plus grand, LDB 85 l.362). C'est le SITE D'ORIGINE qui tranche :
     // `jetValider('attaque')` n'a jamais balayé sur cette branche — la queue partagée ne doit pas le faire à sa place.
-    const heros = mk('heros', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], size: 'enorme', aiControlled: true } as never);
+    const heros = mk('heros', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }], size: 'enorme', aiControlled: true } as never);
     const e1 = mk('ennemi', 'e1', { pos: { x: 1, y: 0 }, characteristics: nul() } as never);
     const e2 = mk('ennemi', 'e2', { pos: { x: 0, y: 1 }, characteristics: nul() } as never);
     // L'œil du groupe (`visibleFrom`, `src/noyau/visionState.ts`) : un héros non piloté par l'IA, hors de portée du coup.
@@ -667,9 +667,10 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     const coup = { ...touche(), cleave: true, attackerDetail: { roll: 30, target: 50, success: true, sl: 3 } } as AttackResult;
     banc.setState({ pendingAttack: { attackerId: heros.id, targetId: e1.id, location: 'corps', dualMode: true, result: coup } as never });
     banc.getState().jetValider('attaque');
-    expect(banc.getState().pendingDualStrike, 'la 2ᵉ frappe s’ouvre bien (la suite est jouée)').not.toBeNull();
+    expect(banc.getState().pendingDualStrike, 'la 2ᵉ frappe est celle de la machine (`aiDriven`) : aucune fenêtre').toBeNull();
+    expect((banc.getState().battle?.log ?? []).filter((l) => l.actorId === heros.id && l.targetId === e1.id && l.kind === 'attaque').length, 'la suite est jouée : deux frappes sur e1').toBe(2);
     expect(banc.getState().pendingCleave, 'aucun balayage interactif n’est armé').toBeNull();
-    const vu = (banc.getState().battle?.log ?? []).map((l) => l.text);
+    const vu = (banc.getState().battle?.log ?? []).map((l) => l.entree.texte);
     expect(vu.filter((x) => /e2/.test(x)), `e2 n’est pas touchée : ce coup ne déclare AUCUN enchaînement — ${vu.join(' | ')}`).toHaveLength(0);
     expect(e2.wounds.current, 'la 2ᵉ cible adjacente est intacte').toBe(30);
   });
@@ -677,7 +678,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
   it('(vi) MANŒUVRE GRATUITE d’une créature de Taille (IA, non suspendue) : effets posés, Action rendue, et le balayage de la machine suit', () => {
     // LDB 85 l.362 : « Toutes les frappes réussies activent la règle optionnelle Frappe Mortelle » — la
     // queue non suspendue d'une manœuvre gratuite est la MÊME écriture que celle de la reprise,
-    // enchaînement compris (la queue inline de `applyFreeAttack` n'en jouait, elle, que la moitié).
+    // enchaînement compris.
     const monte = (voisine: boolean): { ogre: Combatant; h1: Combatant; h2: Combatant } => {
       const ogre = mk('ennemi', 'ogre', {
         pos: { x: 5, y: 5 }, size: 'enorme', characteristics: { ...CHARS, 'capacite-de-combat': 90 },
@@ -693,14 +694,14 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
 
     // (a) SEULE cible : rien à balayer — l'Action gratuite est rendue et les effets de la manœuvre posés.
     const seul = monte(false);
-    const vuA = (banc.getState().battle?.log ?? []).map((l) => l.text).join(' | ');
+    const vuA = (banc.getState().battle?.log ?? []).map((l) => l.entree.texte).join(' | ');
     expect(banc.getState().battle!.acted, 'une manœuvre GRATUITE ne consomme pas l’Action').toBe(false);
     expect(seul.h1.wounds.current, `la manœuvre a porté — ${vuA}`).toBeLessThan(30);
     expect(seul.h1.conditions.find((c) => c.id === 'a-terre'), 'Attaque caudale (LDB 85 l.47) : À Terre sur une cible plus petite').toBeDefined();
 
     // (b) Une 2ᵉ cible adjacente : le balayage de la machine suit le coup, comme après tout coup de l'IA.
     const avecVoisine = monte(true);
-    const vuB = (banc.getState().battle?.log ?? []).map((l) => l.text).join(' | ');
+    const vuB = (banc.getState().battle?.log ?? []).map((l) => l.entree.texte).join(' | ');
     expect(avecVoisine.h2.wounds.current, `le balayage de la machine suit la manœuvre — ${vuB}`).toBeLessThan(30);
   });
 
@@ -726,7 +727,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     // La chaîne est la SUITE du coup : elle vient APRÈS la Maladresse du défenseur (`APRES_COUP`).
     banc.getState().jetLancer('maladresse');
     banc.getState().jetValider('maladresse');
-    const coups = (banc.getState().battle?.log ?? []).map((l) => l.text).filter((x) => /^ogre touche/.test(x));
+    const coups = (banc.getState().battle?.log ?? []).map((l) => l.entree.texte).filter((x) => /^ogre touche/.test(x));
     expect(coups.filter((x) => /h2/.test(x)).length, `la chaîne reprend tout de même sur h2 — ${coups.join(' | ')}`).toBe(1);
   });
 

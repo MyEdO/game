@@ -20,7 +20,9 @@ on:
 #
 # DEUX COURSES (#3412, arbitrage du 2026-11-05 au ticket) : la course de FILE (`merge_group`) joue TOUTES
 # les gates, celle de BRANCHE (`push`) n'en joue qu'un sous-ensemble — le job `branche` : `typecheck`,
-# puis `test:perimetre` : lint des fichiers touchés et tests dérivés du diff sous son budget. Le
+# puis `test:perimetre` : lint des fichiers touchés et tests dérivés du diff sous son budget, puis les
+# gardes raw qui balaient le TEXTE de l'arbre, sans lien d'import au diff : `raw:check-code-refs` et
+# `raw:reconcile`, que `docs:build` joue en file (#5125). Le
 # partage se fait au niveau du STEP : le checkout et le prologue de chaque job portent la condition
 # d'événement de sa course (`SI_DE_COURSE`, scripts/gates/gatesDeCi.mjs), et chaque gate attend
 # `steps.prologue.outcome == 'success'` ; hors de sa course, un job saute tous ses steps et rend
@@ -56,11 +58,15 @@ concurrency:
 # par défaut (depth 1), `git log --since` est vide et les shas anciens sont absents.
 #
 # Le PROLOGUE de chaque job vérifiant est l'action composite `.github/actions/prologue` : Node, le
-# CLASSEMENT du push (#1738, scripts/gates/classerPush.mjs) puis `npm ci`. POLARITÉ FAIL-CLOSED :
-# chaque step conditionné teste `steps.prologue.outputs.produit != 'false'`, donc un output vide,
-# absent ou en erreur fait JOUER. Un step joue toujours dès que ce qu'il LIT (`ECRIT_LU`,
-# scripts/gates/toutes.mjs) chevauche un chemin documentaire ; `scripts/gates/classerPush.test.mjs`
-# confronte cette DÉCISION à cette MESURE, dans les deux sens.
+# CLASSEMENT du push (#1738, scripts/gates/classerPush.mjs), `npm ci`, puis les GATES SAUTÉES du push
+# (#4903 L4, scripts/gates/sauteesDuPush.mjs). POLARITÉ FAIL-CLOSED : un step de gate, ou au service d'une
+# gate (`CI_SEULEMENT_DE_GATE`, `actions/setup-python`), teste
+# `!contains(steps.prologue.outputs.sautees, ' <gate> ')` ; les autres steps conditionnés testent
+# `steps.prologue.outputs.produit != 'false'` ; un output vide, absent ou en erreur fait JOUER. Une gate
+# saute quand chaque fichier du push est hors de ce qu'elle LIT (`ECRIT_LU`, scripts/gates/toutes.mjs) :
+# documentaire quand son `lit` ne chevauche aucun chemin documentaire, dans un dossier de zone hors de
+# `src/` quand elle déclare ses `zones` et ne le lit pas ; `scripts/gates/classerPush.test.mjs` confronte
+# cette DÉCISION à cette MESURE, dans les deux sens.
 #
 # Chaque gate se joue même si une précédente de son job est ROUGE : sans `!cancelled()`, le premier
 # rouge SKIPPE les suivants et un run ne rend qu'un verdict (runs 33717131460 et 33719038837). Le job
@@ -77,6 +83,7 @@ jobs:
     permissions:
       actions: read
       contents: read
+      issues: read
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -87,12 +94,18 @@ jobs:
       - id: prologue
         if: ${{ github.event_name == 'push' }}
         uses: ./.github/actions/prologue
+      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+        run: node scripts/guards/ouvertures-des-projets.mjs
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/caches-3d
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run typecheck
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:perimetre
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' raw:check-code-refs ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run raw:check-code-refs
+      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run raw:reconcile
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
@@ -120,23 +133,23 @@ jobs:
         run: npm run agents:check
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:raw
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' raw:check-refs ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:check-refs
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' raw:check-code-refs ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:check-code-refs
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' raw:check-ancres ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:check-ancres
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' raw:check-folio-continuity ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:check-folio-continuity
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' raw:check-source-tables ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:check-source-tables
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' raw:check-source-format ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:check-source-format
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' raw:check-source-puces ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:check-source-puces
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' raw:check-renvois ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:check-renvois
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' comptes:plage ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run comptes:plage
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
@@ -144,7 +157,7 @@ jobs:
 
   # `test:docs` hors du chemin critique de `docs` (#2178), sur l'arbre du COMMIT, sans `docs:build` :
   # un test qui lit une cible PURE la rend (`renduDe`, `rendreCible` de scripts/docs/build-all.mjs).
-  # `noyau:chargement`, `test:corpus-isole`, `test:ops` et `test:runner` n'écrivent pas dans l'arbre : ils se jouent
+  # `test:corpus-isole`, `test:ops` et `test:runner` n'écrivent pas dans l'arbre : ils se jouent
   # ici pour répartir la durée de la course de file entre les jobs (#3412), et le rejeu local les porte dans la lane
   # `docs` (`LANE_LOCALE_DE_JOB`).
   docs-tests:
@@ -160,11 +173,6 @@ jobs:
         uses: ./.github/actions/prologue
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:docs
-      # `noyau:chargement` (#3058, scripts/guards/chargement-en-premier.mjs) : chaque module du noyau, du moteur, de la
-      # donnée, des feuilles, des hôtes (hotes/ compris) et des scénarios chargé EN PREMIER dans un graphe neuf de
-      # Vite.
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run noyau:chargement
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:corpus-isole
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
@@ -175,10 +183,14 @@ jobs:
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
 
-  # Lectures du graphe TypeScript : typecheck, pont Godot et lint.
+  # Lectures du graphe TypeScript : typecheck, chargement des modules en premier, pont Godot et lint ;
+  # `noyau:chargement` se joue ici pour répartir la durée de la course de file entre les jobs (#3412, #5037).
   types:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: read
     steps:
       - if: ${{ github.event_name == 'merge_group' }}
         uses: actions/checkout@v4
@@ -188,20 +200,29 @@ jobs:
         if: ${{ github.event_name == 'merge_group' }}
         uses: ./.github/actions/prologue
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+        run: node scripts/guards/ouvertures-des-projets.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:agents
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run deps:unused
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' test:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:recette
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' typecheck ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run typecheck
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      # `noyau:chargement` (#3058, scripts/guards/chargement-en-premier.mjs) : chaque module du noyau, du moteur, de la
+      # donnée, des feuilles, des hôtes (hotes/ compris) et des scénarios chargé EN PREMIER dans un graphe neuf de
+      # Vite.
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' noyau:chargement ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run noyau:chargement
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' pont:godot ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run pont:godot
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run lint
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' server:typecheck ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm --prefix server ci
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' server:typecheck ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run server:typecheck
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
@@ -210,10 +231,6 @@ jobs:
   # L'hôte Godot et la chaîne 3D en trois jobs menés de front, hors du chemin critique de `types` (#3412), dans la lane
   # locale `types` (`LANE_LOCALE_DE_JOB`). Chacun dépose les modèles, les textures et l'éditeur qu'il lit
   # (`deposerLesAssets`, hotes/godot/construire.mjs), depuis les caches de la chaîne 3D qui le précèdent.
-  # `personnage-3d:tests` (#3145) : `scripts/personnage-3d/tests.py` dans le venv épinglé de
-  # `scripts/personnage-3d/environnement.mjs`, sous le CPython de son `PYTHON` (marqueur `python_version` de
-  # requirements.txt), après `godot:sonde`, qui tire dans `CACHE_DES_MODELES` les GLB épinglés que `test_element.py` lit.
-  # Le cache de pip est keyé par requirements.txt ; le venv, lié à l'interpréteur du runner, ne se cache pas.
   # `godot:coop` (#3009) : le relay local (`server/` installé pour lui seul) et la coop jouée par deux processus Godot.
   godot:
     runs-on: ubuntu-latest
@@ -229,33 +246,22 @@ jobs:
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/caches-3d
       - name: Godot — scripts et recettes autonomes
-        if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' godot:sonde ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run godot:sonde
       - name: Export Web Godot
-        if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' godot:web ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run godot:web
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' godot:coop ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm --prefix server ci
       - name: Godot — coop à deux processus
-        if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' godot:coop ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run godot:coop
-      - id: python-3d
-        if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: node --input-type=module -e "import { PYTHON } from './scripts/personnage-3d/environnement.mjs'; console.log('version=' + PYTHON)" >> "$GITHUB_OUTPUT"
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
-        uses: actions/setup-python@v6
-        with:
-          python-version: ${{ steps.python-3d.outputs.version }}
-          cache: pip
-          cache-dependency-path: scripts/personnage-3d/requirements.txt
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run personnage-3d:tests
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
 
-  # `godot:rendus` (#3951) : les recettes rendues, en rendu réel sous chacun des deux rendus (Forward+ et
-  # compatibilité), sur un écran virtuel et le rendu logiciel de Mesa.
+  # `godot:rendus` (#3951) : les recettes rendues, en rendu réel sous le rendu de compatibilité, celui du Web, sur un
+  # écran virtuel et le rendu logiciel de Mesa ; Forward+ se joue au canari (`godot-rendus-forward`, #5037).
   godot-rendus:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -272,11 +278,38 @@ jobs:
         uses: ./.github/actions/prologue
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/caches-3d
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' godot:rendus ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri mesa-vulkan-drivers libxcursor1 libxinerama1 libxrandr2 libxi6
-      - name: Godot — recettes rendues sous les deux rendus
-        if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      - name: Godot — recettes rendues sous le rendu de compatibilité
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' godot:rendus ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run godot:rendus
+      - name: Arbre inchangé
+        if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+        run: git status --porcelain && test -z "$(git status --porcelain)"
+
+  # Les recettes de l'hôte Godot et des projets, un job par famille (#5037) : chacun sur son runner, son arbre et ses
+  # caches ; aucun ne lit ce qu'un autre écrit.
+  # `jeu-de-role:construire` puis `jeu-de-role:recette` (#4936) : le pont du jeu de rôle sur son entrée
+  # (`projets/jeu-de-role/godot.ts`), puis les jeux de son lot (`projets/jeu-de-role/recettes/lot.mjs`), en natif.
+  jeu-de-role-recette:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - if: ${{ github.event_name == 'merge_group' }}
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: prologue
+        if: ${{ github.event_name == 'merge_group' }}
+        uses: ./.github/actions/prologue
+      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+        uses: ./.github/actions/caches-3d
+      - name: Jeu de rôle — construction
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' jeu-de-role:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run jeu-de-role:construire
+      - name: Jeu de rôle — recettes
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' jeu-de-role:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run jeu-de-role:recette
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
@@ -297,8 +330,40 @@ jobs:
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/caches-3d
       - name: Godot — recettes natives
-        if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' godot:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run godot:recette
+      - name: Arbre inchangé
+        if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+        run: git status --porcelain && test -z "$(git status --porcelain)"
+
+  # `roguelite:construire` puis `roguelite:recette` (#4929) : le roguelite construit sous `dist/roguelite/`, et son lot de
+  # recettes (`projets/roguelite/recette/lot.mjs`) dans le Chromium épinglé (scripts/recette/navigateur.mjs), la page
+  # servie par interception, sans serveur ; ni Godot ni modèles, donc sans `caches-3d`.
+  roguelite-recette:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - if: ${{ github.event_name == 'merge_group' }}
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: prologue
+        if: ${{ github.event_name == 'merge_group' }}
+        uses: ./.github/actions/prologue
+      - name: Roguelite — construction
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' roguelite:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run roguelite:construire
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' roguelite:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npx playwright install chromium
+      - name: Roguelite — recettes
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' roguelite:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run roguelite:recette
+      # Les captures d'une recette rouge, dont les images comparées à la référence (`dist/roguelite-recette/images/`).
+      - if: ${{ failure() && steps.prologue.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: roguelite-recette
+          path: dist/roguelite-recette
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
@@ -326,8 +391,8 @@ jobs:
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
 
-  # `test:corpus`, hors du chemin critique de `types` et de `types-hooks` (#3412) : ces jobs et ceux de Godot se
-  # partagent la lane locale `types` (`LANE_LOCALE_DE_JOB`).
+  # `test:corpus`, hors du chemin critique de `types` et de `types-hooks` (#3412) : ces jobs, ceux de Godot et ceux des
+  # recettes se partagent la lane locale `types` (`LANE_LOCALE_DE_JOB`).
   # `mods:check` (#2278, scripts/mods/verifier.mjs) : la garde des mods Claude Code de .claude/skills/,
   # jouée sur des copies sous os.tmpdir() ; son `lit` chevauche `.claude/`, elle n'est jamais sautée.
   corpus:
@@ -372,7 +437,11 @@ jobs:
         uses: ./.github/actions/prologue
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/caches-3d
-      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+      # La zone du push (#5037 L2) : sous elle, la tranche ne joue que les tests qui lisent ce projet
+      # (`selectionDeLaZone`, scripts/test/selectionDeZone.mjs) ; une tranche vide rend vert.
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' test ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: echo "WFRP_TEST_ZONE=${{ steps.prologue.outputs.zone }}" >> "$GITHUB_ENV"
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' test ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm test
       # Pas de step `test:map` : `scripts/map/**/*.test.ts` est dans le `test.include` de
       # `vitest.config.ts`, donc `npm test` joue déjà `scripts/map/check.test.ts`. Les gardes qui
@@ -385,7 +454,13 @@ jobs:
         run: git status --porcelain && test -z "$(git status --porcelain)"
 
   # Les migrations de donnée sont REJOUABLES : rejouées sur l'arbre courant, elles ne réécrivent
-  # RIEN. Job DÉDIÉ : il écrit dans l'arbre de SON runner, jamais dans celui d'un job de gates.
+  # RIEN. Elles se jouent dans l'arbre de CE runner, hors du rejeu local (`STEPS_HORS_REJEU_LOCAL`).
+  # `personnage-3d:tests` (#3145) les suit, dans la lane locale `types` (`LANE_LOCALE_DE_JOB`), hors du chemin
+  # critique du job `godot` (#5037) : `scripts/personnage-3d/tests.py` dans le venv épinglé de
+  # `scripts/personnage-3d/environnement.mjs`, sous le CPython de son `PYTHON` (marqueur `python_version` de
+  # requirements.txt), après `recuperer-modeles.mjs`, qui dépose dans `CACHE_DES_MODELES` les GLB épinglés que
+  # `test_element.py` lit, et sous `hotes/godot/projet/textures/` les textures épinglées que lit `test_rendu.py`. Le cache de pip est keyé par requirements.txt ; le venv, lié à l'interpréteur du runner,
+  # ne se cache pas.
   migrations:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -397,6 +472,8 @@ jobs:
       - id: prologue
         if: ${{ github.event_name == 'merge_group' }}
         uses: ./.github/actions/prologue
+      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+        uses: ./.github/actions/caches-3d
       - name: Rejeu des migrations (idempotence de la donnée)
         if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run migrations:replay
@@ -406,3 +483,19 @@ jobs:
       - name: Rejeu en CROISSANCE (+1 entrée ne coûte rien)
         if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run migrations:replay:croissance
+      - id: python-3d
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' personnage-3d:tests ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: node --input-type=module -e "import { PYTHON } from './scripts/personnage-3d/environnement.mjs'; console.log('version=' + PYTHON)" >> "$GITHUB_OUTPUT"
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' personnage-3d:tests ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ steps.python-3d.outputs.version }}
+          cache: pip
+          cache-dependency-path: scripts/personnage-3d/requirements.txt
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' personnage-3d:tests ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: node hotes/godot/asset/recuperer-modeles.mjs
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' personnage-3d:tests ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run personnage-3d:tests
+      - name: Arbre inchangé
+        if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+        run: git status --porcelain && test -z "$(git status --porcelain)"

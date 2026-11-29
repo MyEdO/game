@@ -4,6 +4,7 @@
  * ≤ Statut du groupe coûte 0 au débit ET au devis. La réparation débite `coutDeReparation`, le Troc
  * refusé dit le refus de `devisDeTroc`. LDB 59 l.9-11 ; LDB 59 l.43 ; LDB 59 l.64-76 ; LDB 62 l.135.
  */
+import { degatsSubis } from '../engine/repair';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -31,6 +32,7 @@ function ouvrir(tenirComptes: boolean, objets: ItemInstance[] = [], mode: 'local
   const entrees: EntreesDeLaPartie = { graine: 4, reglesMaison: { 'marche-tenir-comptes': tenirComptes }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
   const partie = creerPartie({
     ...etatInitialDuJeu(),
+    screen: 'campaign',
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 1).map((h) => withBourseMoney({ ...h, career, careerLevel, items: [...(h.items ?? []), ...objets] }, { gold: 50, silver: 0, brass: 0 }, idsDeTest)),
     scene,
   }, entrees);
@@ -111,7 +113,7 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
       const avant = bourseDuGroupe(partie);
       partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'reparer', 'abimee'] });
       expect(avant - bourseDuGroupe(partie)).toBe(cout);
-      expect(partie.etat().party[0].items!.find((i) => i.uid === 'abimee')!.damageTaken).toBe(0);
+      expect(degatsSubis(partie.etat().party[0].items!.find((i) => i.uid === 'abimee')!)).toBe(0);
     } finally {
       partie.fermer();
     }
@@ -127,7 +129,7 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
       const cout = toBrass(coutDeReparation(ligne().item, findTrappingById));
       expect(cout).toBeGreaterThan(0);
 
-      reglerUneRegleMaison(null, partie.etat(), 'combat-aa-armement', true, partie.reprojeterLArmement);
+      reglerUneRegleMaison(null, partie.etat(), 'combat-aa-armement', true, partie.reprojeterLEquipement);
       expect(ligne().refus).toBe(t('mf.irreparable', { label: briseEpee.label }));
       expect(toBrass(coutDeReparation(ligne().item, findTrappingById))).toBe(0);
       const avant = bourseDuGroupe(partie);
@@ -135,11 +137,11 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
       expect(bourseDuGroupe(partie)).toBe(avant);
       expect(ligne().item.damageTaken).toBe(1);
 
-      remettreUneRegleMaison(null, partie.etat(), 'combat-aa-armement', partie.reprojeterLArmement);
+      remettreUneRegleMaison(null, partie.etat(), 'combat-aa-armement', partie.reprojeterLEquipement);
       expect(ligne().refus).toBeNull();
       partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'reparer', briseEpee.uid] });
       expect(avant - bourseDuGroupe(partie)).toBe(cout);
-      expect(partie.etat().party[0].items?.find((i) => i.uid === briseEpee.uid)?.damageTaken).toBe(0);
+      expect(degatsSubis(partie.etat().party[0].items!.find((i) => i.uid === briseEpee.uid)!)).toBe(0);
     } finally {
       partie.fermer();
     }
@@ -161,7 +163,7 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
       expect(devisDeTroc(etat.merchant, etat.party, demande, findTrappingById).refus).toBe(texte);
       for (const args of choixDuTroc(etat, demande)) partie.envoyer({ type: 'fenetreChoisir', args });
       expect(partie.etat().merchant!.stock).toEqual([{ id: 'hallebarde', qty: 3 }]);
-      expect(partie.etat().journal.some((l) => l.includes(texte))).toBe(true);
+      expect(partie.etat().journal.some((l) => l.texte.includes(texte))).toBe(true);
     } finally {
       partie.fermer();
     }
@@ -217,7 +219,7 @@ describe('#3059 — siège invité : l’invité compose le panier, l’encaisse
       expect(apres.party[0].items!.find((i) => i.uid === 'abimee')!.damageTaken).toBe(2);
       expect(apres.party[0].items!.some((i) => i.uid === 'avendre')).toBe(true);
       expect(apres.merchant!.stock.find((l) => l.id === ligne.id)!.qty).toBe(ligne.qty);
-      expect(apres.journal.filter((l) => l.includes(t('choix.refus.hoteSeul'))).length).toBe(4);
+      expect(apres.journal.filter((l) => l.texte.includes(t('choix.refus.hoteSeul'))).length).toBe(4);
     } finally {
       partie.fermer();
     }

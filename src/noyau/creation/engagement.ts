@@ -19,7 +19,7 @@ import { careerLabelFor, findSpeciesById, pregens } from '../../data';
 import { idDuPretire, possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../data/pregens';
 import type { RNG } from '../../engine/dice';
 import { carriereActuelle } from '../../engine/pnjDeCarriere';
-import { recomputeLoadout } from '../../engine/items';
+import { armuresRapides, recomputeLoadout } from '../../engine/items';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
 
@@ -31,7 +31,7 @@ export type HerosEngage =
   | { pretire: IdDePretire };
 
 /** La première étape invalide du brouillon `d` (`validateStep`) ; `null` s'il est complet. */
-const refusDuBrouillon = (d: CreatorDraft): string | null => stepIds().map((id) => validateStep(d, id)).find((e) => e !== null) ?? null;
+const refusDuBrouillon = (d: CreatorDraft): string | null => stepIds(d).map((id) => validateStep(d, id)).find((e) => e !== null) ?? null;
 
 /** Le verdict de `h` AVANT tout id forgé : l'id du héros qu'il bâtira quand il se connaît (pré-tiré, id de roster posé),
  *  absent pour un brouillon sans id ; sinon la raison qui le refuse (pré-tiré inconnu, étape invalide). */
@@ -45,12 +45,12 @@ export function verdictDEngagement(h: HerosEngage): { id: string | undefined } |
 }
 
 /** Le héros que le noyau bâtit de `h`, que `verdictDEngagement` admet : le pré-tiré de la donnée (`pretire`), augmenté de
- *  ses possessions imprimées à quantité aux dés, tirées à `rng` (`possessionsTireesDuPretire`), ou le brouillon, aux ids de
- *  `idNeuf`. */
+ *  ses possessions imprimées à quantité aux dés, tirées à `rng` (`possessionsTireesDuPretire`), ses armures fondues
+ *  (`armuresRapides`), ou le brouillon, aux ids de `idNeuf`. #4208 */
 export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG): Combatant {
   if ('pretire' in h) {
     const hero = pretire(idNeuf, h.pretire);
-    (hero.items ??= []).push(...possessionsTireesDuPretire(garanti(pregens.find((p) => p.id === h.pretire), String(h.pretire), 'pré-tiré'), rng, idNeuf));
+    hero.items = armuresRapides([...(hero.items ?? []), ...possessionsTireesDuPretire(garanti(pregens.find((p) => p.id === h.pretire), String(h.pretire), 'pré-tiré'), rng, idNeuf)]);
     recomputeLoadout(hero);
     return hero;
   }
@@ -122,7 +122,7 @@ export const refusDUnNouveauHeros = (s: Pick<Jeu, 'battle' | 'party' | 'net'>): 
 /** Le refus d'engager `d` pour le siège qui décide : en édition du héros `heroId`, le refus de le composer
  *  (`refusDeComposerLeHeros`), sinon le refus d'un héros nouveau (`refusDUnNouveauHeros`) ; puis la première étape
  *  invalide (`refusDuBrouillon`). `null` s'il s'engage. */
-export function refusDEngagement(s: Pick<Jeu, 'battle' | 'party' | 'net'>, d: CreatorDraft, heroId?: string): string | null {
+export function refusDEngagement(s: Pick<Jeu, 'battle' | 'party' | 'net' | 'possessions'>, d: CreatorDraft, heroId?: string): string | null {
   return (heroId ? refusDeComposerLeHeros(s, heroId, decidingSeat(s)) : refusDUnNouveauHeros(s)) ?? refusDuBrouillon(d);
 }
 

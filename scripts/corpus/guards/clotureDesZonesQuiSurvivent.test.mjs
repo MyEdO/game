@@ -2,9 +2,9 @@
 // type, `import()`, `require` et ses liaisons `createRequire(…)`, `tsImport` de `tsx/esm/api`, chargeurs de Vitest,
 // motifs d'`import.meta.glob`, spécificateurs relatifs, alias et `/…`) de chaque module, production, suites et bancs,
 // d'une zone qui survit (`survit`, `couches.mjs`) ne compte aucun module d'une zone qui n'y survit pas
-// (`fermeParLaSurvie`), par un module hors des zones compris : celui qu'ouvre `murs/tests-survivants` à un instrument,
+// (`fermeParLaSurvie`) ni le projet d'une autre zone (`fermeParLeProjet`, #4903 H3), par un module hors des zones compris : celui qu'ouvre `murs/tests-survivants` à un instrument,
 // ou l'`outillage` déclaré (`horsZoneOuvert`) à la production, qui ouvre un module hors des zones, jamais une zone qui
-// ne survit pas ; et aucun de ses membres ne charge un paquet de l'hôte web que la zone ferme (`paquetFerme`).
+// ne survit pas ni un projet ; et aucun de ses membres ne charge un paquet de l'hôte web que la zone ferme (`paquetFerme`).
 // ACQUISITIONS CALCULÉES (#3058 B2) : chaque acquisition calculée d'un membre se lit en forme fermée
 // (`valeursDAcquisition`, `racinesBalayees.mjs`) ; ses fichiers et les modules des dossiers qu'elle descend entrent
 // dans la clôture, jusqu'au point fixe ; une valeur hors de la liste, vide ou introuvable, et un chargeur que la lecture
@@ -15,7 +15,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { COUCHES, PAQUETS_DE_L_HOTE_WEB, estZone, fermeParLaSurvie, paquetFerme, zoneDe } from '../../guards/lib/couches.mjs'
+import { COUCHES, PAQUETS_DE_L_HOTE_WEB, estZone, fermeParLaSurvie, fermeParLeProjet, paquetFerme, zoneDe } from '../../guards/lib/couches.mjs'
 import { paquetDe } from '../../guards/lib/couchesLint.mjs'
 import { cibleLexicale } from '../../guards/lib/interneLint.mjs'
 import { EXTENSIONS_DE_SCRIPT, analyserTexte, typescript } from '../../guards/lib/dialecte.mjs'
@@ -25,6 +25,7 @@ import { evaluer, lecteurDExpressions, valeursDAcquisition } from '../../guards/
 import { tableTotale } from '../../../src/lib/tableTotale.ts'
 import { TRAVAIL, depotDe, fichiersIgnoresDe, listerImage } from '../../guards/lib/gitPorte.mjs'
 import { CHEMIN_TSCONFIG, aliasDe, arbreDuDisque, clotureDImports, estModule, grapheInverse, resolveImport } from '../../guards/lib/importGraph.mjs'
+import { porteDeTousLesProjets } from '../../guards/lib/porteDesProjets.mjs'
 
 const RACINE = fileURLToPath(new URL('../../../', import.meta.url)).replace(/[\\/]$/, '')
 
@@ -207,7 +208,7 @@ function transitsDesZonesQuiSurvivent(racine, fichiers, ignores = []) {
     const rouges = []
     let membres
     for (let racinesDuTour = racines; ;) {
-      membres = clotureDImports(racinesDuTour, { racine, cache, arbre, surSites })
+      membres = clotureDImports(racinesDuTour, { racine, cache, arbre, surSites, porte: porteDeTousLesProjets })
       calculesVers.clear()
       paquetsCalcules.length = 0
       rouges.length = 0
@@ -244,7 +245,7 @@ function transitsDesZonesQuiSurvivent(racine, fichiers, ignores = []) {
     suivis += calculesVers.size
     for (const rel of membres) cloture.add(rel)
     const inverse = grapheInverse(cache)
-    for (const rel of [...membres].filter((m) => fermeParLaSurvie(de, zoneDe(m))).sort()) {
+    for (const rel of [...membres].filter((m) => fermeParLaSurvie(de, zoneDe(m)) || fermeParLeProjet(de, zoneDe(m))).sort()) {
       const importeurs = (inverse.get(abs(rel)) ?? []).map((a) => relDe(a.importeur)).filter((i) => membres.has(i))
       transits.push(`${de} : ${rel} ← ${[...new Set([...importeurs, ...(calculesVers.get(rel) ?? [])])].sort().join(', ')}`)
     }
@@ -290,9 +291,9 @@ function transitsDuTravail(depot) {
   return transitsDesZonesQuiSurvivent(depot.cwd, fichiers, ignores)
 }
 
-test('CLÔTURE : aucun module d’une zone qui survit, production comprise, n’atteint, de proche en proche, une zone qui n’y survit pas', () => {
-  const { cloture, transits, suivis, enfants } = transitsDuTravail(depotDe(RACINE))
-  assert.deepEqual(transits, [], 'transit vers une zone qui ne survit pas (`fermeParLaSurvie`), ou acquisition calculée non résolue : chaque ligne nomme la zone du module racine, le module atteint et ses importeurs, ou le site')
+test('CLÔTURE : aucun module d’une zone qui survit, production comprise, n’atteint, de proche en proche, une zone qui n’y survit pas ni le projet d’une autre zone', () => {
+  const { cloture, transits, suivis, enfants } = transitsDuTravail(depotDe(RACINE, { porte: porteDeTousLesProjets }))
+  assert.deepEqual(transits, [], 'transit vers une zone qui ne survit pas (`fermeParLaSurvie`) ou vers le projet d’une autre zone (`fermeParLeProjet`), ou acquisition calculée non résolue : chaque ligne nomme la zone du module racine, le module atteint et ses importeurs, ou le site')
   // Témoins de MESURE : la marche traverse un module hors des zones, ce que `murs/tests-survivants` et `murs/purete-imports`
   // ne suivent pas, et suit au moins une acquisition calculée.
   assert.ok([...cloture].some((rel) => zoneDe(rel) === null), 'la clôture ne traverse aucun module hors des zones : le mur ne mesure plus le transit')
@@ -345,7 +346,7 @@ test('CLÔTURE : un paquet fermé atteint par un module hors des zones est rouge
   const paquet = forger({ ...commun, 'scripts/pont.mts': "import type { Mesh } from 'three';\nexport type x = Mesh;\nexport { z } from 'zod';\n" })
   assert.deepEqual(paquet, ['noyau : paquet three ← scripts/pont.mts'], 'un paquet fermé atteint en transit, même pour un type ; zod passe')
   assert.deepEqual(forger({
-    'hotes/c.bench.ts': "import { y } from '../scripts/neutre.mjs';\nexport const c = y;\n",
+    'hotes/godot/c.bench.ts': "import { y } from '../../scripts/neutre.mjs';\nexport const c = y;\n",
     'scripts/neutre.mjs': "export { z as y } from '../src/noyau/z.ts';\n",
     'src/noyau/z.ts': 'export const z = 1;\n',
   }), [])
@@ -388,10 +389,19 @@ test('CLÔTURE : un enfant Node, son préchargeur ou le script de tsx suivent le
   assert.deepEqual(precharger('three'), [])
 })
 
+test('CLÔTURE : une suite racine ou un affichage qui atteint un projet par un module hors des zones est rouge ; le projet qui s’atteint lui-même par ce module passe', () => {
+  const pont = { 'scripts/pont.mjs': "export { p as y } from '../projets/roguelite/p.ts';\n", 'projets/roguelite/p.ts': 'export const p = 1;\n' }
+  assert.deepEqual(forger({ ...pont, 'src/zz.test.ts': "import { y } from '../scripts/pont.mjs';\nexport const a = y;\n" }),
+    ['racine : projets/roguelite/p.ts ← scripts/pont.mjs'])
+  assert.deepEqual(forger({ ...pont, 'hotes/godot/x.mjs': "import { y } from '../../scripts/pont.mjs';\nexport const x = y;\n" }),
+    ['godot : projets/roguelite/p.ts ← scripts/pont.mjs'])
+  assert.deepEqual(forger({ ...pont, 'projets/roguelite/q.ts': "import { y } from '../../scripts/pont.mjs';\nexport const q = y;\n" }), [])
+})
+
 test('CLÔTURE : un module de production atteint Three par un pont hors des zones ; l’évaluateur d’assets de Godot peut l’utiliser', () => {
-  const hote = { 'hotes/x.mjs': "import { y } from '../scripts/pont.mjs';\nexport const x = y;\n" }
+  const hote = { 'hotes/godot/x.mjs': "import { y } from '../../scripts/pont.mjs';\nexport const x = y;\n" }
   const pont = { 'scripts/pont.mjs': "export { Mesh as y } from 'three';\n" }
-  assert.deepEqual(forger({ ...hote, ...pont }), ['hotes : paquet three ← scripts/pont.mjs'])
+  assert.deepEqual(forger({ ...hote, ...pont }), ['godot : paquet three ← scripts/pont.mjs'])
   assert.deepEqual(forger({
     'hotes/godot/asset/evaluateur/x.mjs': "export { y as x } from '../../../../scripts/pont.mjs';\n",
     ...pont,
@@ -469,12 +479,12 @@ test('CLÔTURE : les acquisitions calculées résolues étendent la clôture jus
 })
 
 test('CLÔTURE : une acquisition calculée partagée par deux groupes, ou atteinte d’un module de production, est rouge dans chacun', () => {
-  const hote = { 'hotes/h.mjs': "import { x } from '../scripts/pont.mjs';\nexport const h = x;\n" }
+  const hote = { 'hotes/godot/h.mjs': "import { x } from '../../scripts/pont.mjs';\nexport const h = x;\n" }
   const relais = 'export const x = (p) => import(p);\n'
   const deux = forger({ ...SOCLE_CALCULE, ...hote, 'scripts/pont.mjs': relais })
-  assert.deepEqual(['noyau', 'hotes'].map((zone) => rougeAuSite(deux, zone, 'scripts/pont.mjs:1')), ['rouge au site', 'rouge au site'], 'F9 : chaque groupe juge le module calculé relevé une fois')
+  assert.deepEqual(['noyau', 'godot'].map((zone) => rougeAuSite(deux, zone, 'scripts/pont.mjs:1')), ['rouge au site', 'rouge au site'], 'F9 : chaque groupe juge le module calculé relevé une fois')
   const { 'src/noyau/a.test.ts': _, ...sansSuite } = SOCLE_CALCULE
-  assert.equal(rougeAuSite(forger({ ...sansSuite, ...hote, 'scripts/pont.mjs': relais }), 'hotes', 'scripts/pont.mjs:1'), 'rouge au site', 'racine de production')
+  assert.equal(rougeAuSite(forger({ ...sansSuite, ...hote, 'scripts/pont.mjs': relais }), 'godot', 'scripts/pont.mjs:1'), 'rouge au site', 'racine de production')
 })
 
 test('CLÔTURE : une acquisition calculée que la forme fermée lit vers une zone qui survit passe : littéral (F6), registre gelé, descente', () => {

@@ -14,7 +14,7 @@
  *    la nuit : l'abri insère les jets d'Exposition). RAW : « chaque Personnage bénéficie d'une Activité
  *    par Étape » (l.131) ; un échec octroie un Exténué (l.133).
  */
-import type { IconId } from '../data/icons';
+import type { IconId } from '../data/schemas/icons';
 import { battleRng } from './battleRng';
 import {
   travelActivitySpec, aggregateActivityOutcomes, activityById,
@@ -28,23 +28,13 @@ import { applyOps, type GameOp } from '../engine/ops';
 import { applyHealWounds, cappedHealAmount } from '../engine/healing';
 import { bonusDe } from '../engine/characteristics';
 import { pionsRetirables, removeCondition, stacks } from '../engine/conditions';
+import type { Applique } from '../engine/faits';
 import { extendedTestSteps, type EchecSansJet } from '../engine/tests';
 import { appliquerIssueActivite } from './activityIssue';
-import {
-  faitsDesConsequences,
-  freeCons,
-  resultLines,
-  rollStep,
-  monoStep,
-  displayStep,
-  bandStep,
-  choiceStep,
-  pousseSi,
-  tableStep,
-  type Consequence,
-} from './rollSeam';
+import { rollStep, monoStep, displayStep, bandStep, choiceStep, pousseSi, tableStep } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
-import { toRecapLines, type RecapTone } from './recapLine';
+import { recapDe, tonnerLApplication } from './recapLine';
+import { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 import { noteEvent } from './evenementDuJour';
 import { t, type MsgKey } from '../i18n';
 import { rule } from '../engine/policy';
@@ -52,11 +42,12 @@ import {
   stageCount, forageYield, stageExposureDifficulty, weatherResistanceTest,
   isColdSeason, weatherCondition, type Weather, type Season,
 } from '../engine/travelStages';
-import { weatherTestMods } from '../engine/weatherTestMod'; // #341
+import { weatherTestMods } from '../engine/weatherTestMod';
+ // #341
 import { hasCoat, partyHasTent, applyExposureFailure, exposureFailureRank, isWeatherWarded, exposureFirstFailChars } from '../engine/exposure';
 import { rationCount } from '../engine/provisions';
 import { contractDiseaseOnce } from '../engine/disease';
-import { contexteDeNaissanceDObjet, itemFromGive, autoStowNewItem } from '../engine/items';
+import { contexteDeNaissanceDObjet, itemFromGive, recevoirLObjet } from '../engine/items';
 import { effectiveSkillCharKey } from '../engine/skills';
 import type { Difficulty, Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
@@ -67,7 +58,7 @@ import type { Possession } from '../engine/possession';
 import type { CascadeStepMeta, BatchParticipant } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import type { TableStepDef } from './cascade';
+import { type TableStepDef, denouerLaRangee } from './cascade';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data';
 import {
@@ -181,7 +172,7 @@ export function buildStageSteps(get: Get, set: Set, weather: Weather, season: Se
     // poste n'a plus d'objet → un pas d'AFFICHAGE « achevée », aucun jet ni accumulation (F1).
     if (spec.drTarget != null && (plan.extendedProgress ?? 0) >= spec.drTarget) {
       steps.push(displayStep({ id: `poste-${hero.id}`, kind: 'etapePosteFini', actorId: hero.id, icon: POSTE_ICON[def.id] ?? 'voyage/boussole',
-        label: dataLabel(def.label), outcome: toRecapLines([t('tp.activityDone', { label: def.label, dr: spec.drTarget })]) }));
+        label: dataLabel(def.label), outcome: recapDe([ligneDeTexte(t('tp.activityDone', { label: def.label, dr: spec.drTarget }))]) }));
       continue;
     }
     if (spec.target == null) {
@@ -206,6 +197,7 @@ export function buildStageSteps(get: Get, set: Set, weather: Weather, season: Se
       batchParts.push({
         id: hero.id,
         label: testSkillLabel(spec.test),
+        teste: structuredClone(spec.test), // #2097
         interactive: true,
         difficulty,
         result: null,
@@ -233,14 +225,17 @@ export function buildStageSteps(get: Get, set: Set, weather: Weather, season: Se
 /** UN poste RÉSOLU : son issue (`appliquerIssueActivite`, source unique terre et mer) enregistrée dans le
  *  contexte d'Étape (l'agrégation `etapeBilan` la relira). Partagé par le pas d'affichage
  *  (`etapePoste`, sans Test) et le pas BATCH (`etapePosteEnBande`, avec Test). */
-function applyPoste(get: Get, set: Set, hero: Combatant, def: ActivityDef, freeSkill: RefDesignee | undefined, roll: { roll: number; target: number; sl: number; success: boolean } | EchecSansJet | null): Consequence[] {
+function applyPoste(get: Get, set: Set, hero: Combatant, def: ActivityDef, freeSkill: RefDesignee | undefined, roll: { roll: number; target: number; sl: number; success: boolean } | EchecSansJet | null): Applique {
   const spec = travelActivitySpec(hero, def, { freeSkill });
-  if (!spec) return [];
-  const { result, consequences } = appliquerIssueActivite(get, hero, def, spec, roll);
+  if (!spec) return { lignes: [], faits: [] };
+  const { result, applique } = appliquerIssueActivite(get, hero, def, spec, roll);
   const plan = get().travelPlan;
   if (plan?.stage) set({ travelPlan: { ...plan, stage: { ...plan.stage, results: [...plan.stage.results, result] } } });
-  return consequences;
+  return applique;
 }
+
+/** Le Test de Résistance de traversée. EDOC 8 l.86, l.127 */
+const SUJET_RESISTANCE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
 
 /** Test de RÉSISTANCE de traversée (Neige l.86 / Blizzard l.127) au DÉMARRAGE du jour de voyage : UNE
  *  BANDE (une rangée par héros voyageant, jets INDÉPENDANTS influençables) — DISTINCTE de l'Exposition
@@ -255,9 +250,9 @@ export function buildWeatherResistanceSteps(get: Get, weather: Weather): BuiltCa
   for (const hero of get().party) {
     if (hero.dead || hero.outOfRencontre) continue;
     parts.push({
-      id: hero.id, label: refLabel('skills', { id: 'resistance' }), interactive: true,
+      id: hero.id, label: refLabel('skills', SUJET_RESISTANCE.skill), teste: { skill: structuredClone(SUJET_RESISTANCE.skill) }, interactive: true, // #2097
       difficulty: rt.difficulty,
-      ...rollStep({ actor: hero, test: { skill: { id: 'resistance' }, characteristic: 'endurance' }, difficulty: rt.difficulty }),
+      ...rollStep({ actor: hero, test: SUJET_RESISTANCE, difficulty: rt.difficulty }),
       result: null,
     });
   }
@@ -411,7 +406,7 @@ export const TABLES = {
       if (!def || !hero) return;
       const cons = applyPoste(get, set, hero, def, freeSkillFromMeta(step.meta), step.result ?? null);
       set({ party: [...get().party] });
-      return { consequences: cons };
+      return { applique: cons };
     },
     /** Postes AVEC Test = UN pas BATCH (arbitrage user 2026-07-11 : jets INDÉPENDANTS, un par héros posté).
      *  Chaque rangée porte son propre jet influençable (déjà résolu ici) ; sa CONSÉQUENCE est rendue SUR SA
@@ -425,15 +420,12 @@ export const TABLES = {
         const hero = get().party.find((h) => h.id === part.id);
         const def = posting ? activityById(posting.activityId) : undefined;
         if (!hero || !def || !posting) { part.outcome = []; continue; }
-        const cons = applyPoste(get, set, hero, def, posting.freeSkill, part.result ?? null);
-        const lines = resultLines(cons); // #349 : ligne STRUCTURÉE (tone dérivé de la Consequence)
-        part.outcome = lines; // conséquence SUR SA rangée (le portrait attribue)
-        const faits = faitsDesConsequences(cons);
-        if (faits.length) part.faits = faits;
-        for (const l of lines) get().ecrireAuJournal(l.text); // + journal/recap (une ligne par héros, pas d'agrégat)
+        const applique = applyPoste(get, set, hero, def, posting.freeSkill, part.result ?? null);
+        // Conséquence SUR SA rangée (le portrait attribue), puis au journal : une ligne par héros, pas d'agrégat.
+        for (const l of denouerLaRangee(part, applique)) get().ecrireAuJournal(l.entree);
       }
       set({ party: [...get().party] });
-      return { consequences: [] };
+      return {};
     },
     /** Test de RÉSISTANCE de traversée (l.86/127) : échec → Exténué (op `condition`, patron #338/#340), son fait
      *  et sa ligne SUR SA rangée (le portrait attribue). Succès → aucune note (la rangée ✓ ±DR porte le verdict). */
@@ -445,13 +437,10 @@ export const TABLES = {
         if (!hero || !res || res.success) { part.outcome = []; continue; }
         const op: GameOp = { op: 'condition', id: { id: 'extenue' }, value: 1 }; // EDOC 8 l.86/127
         const applique = applyOps(hero, [op], { idNeuf: get().forgerUnId, rng: battleRng() });
-        const lines = resultLines([applique]);
-        part.outcome = lines;
-        part.faits = applique.faits;
-        for (const l of lines) get().ecrireAuJournal(l.text);
+        for (const l of denouerLaRangee(part, tonnerLApplication(applique))) get().ecrireAuJournal(l.entree);
       }
       set({ party: [...get().party] });
-      return { consequences: [] };
+      return {};
     },
     /** Le BILAN de fin d'Étape (`bilanDeLEtape`), appliqué ; puis la Rencontre due, tirée à sa table, et
      *  les jets d'Exposition (option « Attraper froid », l.73), sautés si un « Plein air » a réussi (l.141). */
@@ -463,8 +452,7 @@ export const TABLES = {
       for (const heroId of bilan.rations) {
         const h = party.find((x) => x.id === heroId)!;
         const ration = itemFromGive({ trappingId: 'ration' }, get().forgerUnId, undefined, undefined, contexteDeNaissanceDObjet(h));
-        h.items = [...(h.items ?? []), ration];
-        autoStowNewItem(h, ration); // #204 : rangement par défaut
+        recevoirLObjet(h, ration);
       }
       // ACHEVÉ : progression FIGÉE à la cible, `buildStageSteps` n'ouvre plus de jet (F1).
       if (bilan.carte) set({ travelPlan: { ...get().travelPlan!, extendedProgress: bilan.carte.done ? bilan.carte.cible : bilan.carte.total } });
@@ -480,7 +468,7 @@ export const TABLES = {
       pousseSi(insert, choixDuCamp(get(), bilan.camps));
       pousseSi(insert, rencontre);
       if (!bilan.pleinAir) insert.push(...buildExposureSteps(get(), plan.stage));
-      return { consequences: freeCons(lignesDuBilan(get(), bilan)), insert };
+      return { applique: { lignes: lignesDuBilan(get(), bilan).map((x) => ligneDeTexte(x)), faits: [] }, insert };
     },
     etapePosteCamp: (get, set, step, campeur) => {
       if (!campeur || !step.chosen) return;
@@ -491,16 +479,17 @@ export const TABLES = {
       const insert: BuiltCascadeStep[] = [];
       if (step.chosen === 'renoncer') {
         pousseSi(insert, choixDuCamp(get(), camps, index + 1));
-        return { consequences: freeCons([t('tp.campForfeit', { name: nomDe(campeur), n: dr })]), insert };
+        return { applique: { lignes: [ligneDeTexte(t('tp.campForfeit', { name: nomDe(campeur), n: dr }))], faits: [] }, insert };
       }
       const separateur = step.chosen.indexOf(':');
       const usage = step.chosen.slice(0, separateur);
       const patientId = step.chosen.slice(separateur + 1);
       const patient = garanti(get().party.find((h) => h.id === patientId), patientId, 'patient du camp');
-      let lignes: string[];
+      let lignes: EntreeDuJournal[];
       if (usage === 'extenue') {
-        removeCondition(patient, 'extenue', 1);
-        lignes = [t('tp.campCare', { name: nomDe(patient), n: 1 })];
+        const sortie: Applique = { lignes: [ligneDeTexte(t('tp.campCare', { name: nomDe(patient), n: 1 }))], faits: [] };
+        removeCondition(patient, 'extenue', 1, sortie);
+        lignes = sortie.lignes;
       } else {
         lignes = applyHealWounds(patient, soinDuCamp(campeur, patient, soignes));
       }
@@ -510,7 +499,7 @@ export const TABLES = {
         ? choixDuCamp(get(), camps, index, dr - 1, patientsSoignes)
         : choixDuCamp(get(), camps, index + 1);
       pousseSi(insert, prochainChoix);
-      return { consequences: freeCons(lignes), insert };
+      return { applique: { lignes, faits: [] }, insert };
     },
     /** La Rencontre tirée (EDOC 8 l.182-233) : l'événement du jour (`noteEvent`), dont la ligne est la
      *  conséquence de l'étape, et le repos complet d'un voyage tranquille. */
@@ -519,18 +508,20 @@ export const TABLES = {
       const categorie = CATEGORIES_DE_RENCONTRE.find((c) => tableDeRencontre(c) === step.table?.tableId);
       const entree = tiree && categorie && encounterTable(categorie).find((e) => e.id === tiree.id);
       if (!tiree || !categorie || !entree) return;
-      const j = [noteEvent(get, set, { source: { table: tableDeRencontre(categorie), id: entree.id }, title: entree.label, text: entree.desc, jet: { naturel: tiree.roll, effectif: tiree.die }, tone: TON_DE_RENCONTRE[categorie] })];
+      const j: EntreeDuJournal[] = [ligneDeTexte(noteEvent(get, set, { source: { table: tableDeRencontre(categorie), id: entree.id }, title: entree.label, text: entree.desc, jet: { naturel: tiree.roll, effectif: tiree.die }, tone: TON_DE_RENCONTRE[categorie] }))];
       if (entree.stageOutcome === 'fullRecovery') {
         for (const h of get().party.filter((x) => !x.dead)) {
           // SOURCE UNIQUE `applyHealWounds` — plafond munition logée (LDB 62 l.250) même chemin que Guérison/repos.
           if (h.wounds.current < h.wounds.max) applyHealWounds(h, h.wounds.max - h.wounds.current, { wake: false, log: () => [] });
           const ex = stacks(h, 'extenue');
-          if (ex > 0) removeCondition(h, 'extenue', ex);
+          const sortie: Applique = { lignes: [], faits: [] };
+          if (ex > 0) removeCondition(h, 'extenue', ex, sortie);
+          j.push(...sortie.lignes);
         }
         set({ party: [...get().party] });
-        j.push(t('tp.calmTravel'));
+        j.push(ligneDeTexte(t('tp.calmTravel')));
       }
-      return { consequences: freeCons(j) };
+      return { applique: { lignes: j, faits: [] } };
     },
     /** Un Test d'EXPOSITION de fin d'Étape (l.73) : échec → escalade cumulative de froid (l.415), rhume
      *  CONTRACTÉ en saison froide ou PROLONGÉ (`coldExposureChill`). Protection magique = ignorée d'office.
@@ -539,15 +530,15 @@ export const TABLES = {
     etapeExposition: (_get, _set, step, hero) => {
       if (!hero || !step.result) return;
       const weatherLabel = String(step.meta?.weatherLabel ?? '');
-      if (step.meta?.warded) return { consequences: freeCons([t('eff.meteoConjuree', { name: nomDe(hero), what: t('eff.protectionDuFroid') })]) };
+      if (step.meta?.warded) return { applique: { lignes: [ligneDeTexte(t('eff.meteoConjuree', { name: nomDe(hero), what: t('eff.protectionDuFroid') }))], faits: [] } };
       // Le jet est DÉJÀ affiché par la rangée de l'étape (CascadeModal) — pas de re-print (#295 Lot 5) ;
       // succès sans effet (rien à ajouter) → aucune conséquence.
-      if (step.result.success) return { consequences: freeCons([]) };
-      const j: string[] = [t('tp.exposureLine', { name: nomDe(hero), weather: weatherLabel })];
+      if (step.result.success) return { applique: { lignes: [], faits: [] } };
+      const j: EntreeDuJournal[] = [ligneDeTexte(t('tp.exposureLine', { name: nomDe(hero), weather: weatherLabel }))];
       const prior = (hero.activeEffects ?? []).filter((e) => e.effectId === 'exposition-froid').length;
       j.push(...applyExposureFailure(hero, exposureFailureRank(prior), battleRng()).log);
-      j.push(...coldExposureChill(hero, !!step.meta?.coldSeason));
-      return { consequences: freeCons(j) };
+      j.push(...coldExposureChill(hero, !!step.meta?.coldSeason).map((l) => ligneDeTexte(l)));
+      return { applique: { lignes: j, faits: [] } };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   tablesTirables: Object.fromEntries(CATEGORIES_DE_RENCONTRE.map((c) => [tableDeRencontre(c), {

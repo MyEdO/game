@@ -1,8 +1,9 @@
+import type { DocumentRemis } from './campagne';
 import type { PlayerText } from '../i18n/playerText';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { Cadence } from '../engine/cadence';
 import type { Formula } from '../engine/ops';
-import type { SourceRef, RaceKey, Sexe } from '../data/schemas/grammaire/valeurs';
+import type { RaceKey, Sexe } from '../data/schemas/grammaire/valeurs';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
 import type { ShipMoraleState } from '../engine/crewMorale';
 import type { Dir8 } from '../geometry/dir8';
@@ -19,6 +20,7 @@ import type { MassBattleState } from './massBattleFlow';
 import type { SceneMutation } from './monde/sceneInstance';
 import type { ClueState } from './monde/clues';
 import type { CombatEvent, ActorAim } from './combatLog';
+import type { EntreeDuJournal } from '../engine/journal';
 import { campaignStart, dayIndex } from '../engine/clock';
 import type { NavalPossessionState, Possession } from '../engine/possession';
 import type { MerchantState, MerchantStocks } from './merchantFlow';
@@ -78,6 +80,8 @@ import type { PendingCouncil, PosteDuBord } from './shipCrew';
 import type { Scene, VictoryCondition } from './monde/scene';
 import type { DialogueTurn } from './monde/dialogueHistory';
 import type { Pt } from './monde/path';
+import type { HostJet } from './slotsDeJet';
+import type { ArgumentsDuReglage } from './reglagesDuJet';
 import { initialFields } from './stateFields';
 import type { NarratifBlock, OuvertureBlock } from '../data/schemas/defs-scenes/narratif';
 import type { ChapitreDepuis, ChapterRecap } from './chapitreRecap';
@@ -103,11 +107,15 @@ export type ShootingStanceKey = keyof ShootingStance;
  *  (`frappePilotee`), qui porte en `reprise` le geste de l'IA qu'elle a devancé dans un tour décidé. */
 export type GesteDeSuite =
   | { kind: 'frappePilotee'; pa: PendingAttack; reprise?: GesteDeSuite }
-  | { kind: 'frappe'; cibleId: string; weaponUid?: string }
+  | { kind: 'frappe'; cibleId: string; weaponUid?: string; deuxArmes?: true; charge?: true }
   | { kind: 'avancer' }
   | { kind: 'sort'; spellId: string; cibleId: string }
   | { kind: 'zone'; spellId: string; centre: Pt }
-  | { kind: 'deplacer'; vers: Pt; chemin: Pt[] | null; thenTargetId: string; couru: boolean; charge: boolean; distAvant: number; depuis: Pt; mouvementAvant: number };
+  | { kind: 'deplacer'; vers: Pt; thenTargetId: string; allure: Exclude<AllureDeLIA, 'charge'>; mouvementAvant: number };
+
+/** L'allure que la décision de l'IA porte à son approche (`aiApproachPlan`) : la Marche ou la Course, jouées par le
+ *  geste de déplacement du joueur, ou la Charge, jouée par son geste d'attaque (`frappe.charge`). LDB 15 l.35-41 */
+export type AllureDeLIA = 'marche' | 'course' | 'charge';
 
 /** Le tour en cours d'une clé : `decide` dit que l'IA l'a décidé (`runEnemyAI` seul le pose), `armements` compte ses
  *  armements, `suite.n` nomme celui qui est en attente, `parquee` dit qu'il a échu sur une main tenue. */
@@ -117,6 +125,27 @@ export interface TourEnCours {
   armements: number;
   suite?: { geste: GesteDeSuite; n: number };
   parquee?: true;
+  /** Les cases (`tileKey`) que le geste de déplacement a refusées à l'IA ce tour : sa re-décision les écarte (#5042). */
+  casesRefusees?: string[];
+  /** Les cibles que le geste d'attaque a refusées à l'IA ce tour : sa re-décision ne les frappe plus (#5042). */
+  ciblesRefusees?: string[];
+  /** Les re-décisions de ce tour (`redeciderLeTour`), bornées. */
+  redecisions?: number;
+  /** Les réglages que la décision de l'IA pose, par étape-jet, sur celle que son geste ouvre à l'acteur du tour (arme,
+   *  deux armes, voie du Désengagement), joués avant sa paire par le jeu d'office (`cascade.jouerLHoteDOffice`) ou
+   *  l'Auto-combat (`combatAuto.autoResolveCascade`), puis consommés. */
+  reglages?: Partial<Record<HostJet, readonly ArgumentsDuReglage[]>>;
+}
+
+/** CLÉ d'un tour : CE combattant, à CE tour de CE Round — l'unité de `battle.tourEnCours`, que l'IA décide une fois. */
+export function cleDeTour(battle: Pick<BattleState, 'round' | 'turn'>, id: string): string {
+  return `${battle.round}:${battle.turn}:${id}`;
+}
+
+/** Le tour en cours de `id` s'il est celui du tour courant, sinon `undefined` (enregistrement périmé ou absent). */
+export function tourEnCoursDe(battle: BattleState, id: string): TourEnCours | undefined {
+  const tour = battle.tourEnCours;
+  return tour?.cle === cleDeTour(battle, id) ? tour : undefined;
 }
 
 /** La série d'attaques subies hors bataille (`EtatDeJeu.serieSubie`). `apresSuite` : la suite que le dé `nombre` faisait
@@ -167,12 +196,18 @@ export interface BattleState {
    *  Mouvement (pas de « Mouvement → Action → Mouvement », règle maison). Cf. `canMove`. */
   movedPreAction: boolean;
   acted: boolean;
+  /** Les attaquants dont une chaîne de Frappe Mortelle s'est ouverte ce Tour : il ne leur en naît pas d'autre avant
+   *  le Tour suivant. LDB 14 l.9 ; LDB 85 l.362 ; arbitrage #5031 du 2026-11-25. */
+  balayagesDuTour?: string[];
   /** Le TOUR EN COURS de la clé `round:turn:id` (#1852, #3058, #3059) : la décision de l'IA s'il l'a décidé
    *  (`decide`, posé par `runEnemyAI` seul) et le geste différé de ce tour, de l'IA ou du joueur. Une clé différente de
    *  celle du tour courant = un enregistrement périmé. `armerLaSuite` est le seul armeur de sa suite, `jouerLaSuite`
    *  sa seule garde, `maybeRunEnemyTurn` son seul point de reprise (`combatFlow.ts`). Porté par `battle` : il naît
    *  et meurt avec le combat. */
   tourEnCours?: TourEnCours;
+  /** Les tireurs déjà passés de la boucle des Tirs rapides de l'IA (`runPreemptShots`) que le Destin suspend, repris par
+   *  `reprendreLesTirsRapides`. LDB 11 l.97-103 ; LDB 17 l.29-32 */
+  tirsRapidesSuspendus?: string[];
   /** Le set d'armes a-t-il déjà été changé ce Tour ? Plafond MAISON 1×/tour (dégainer = Action gratuite,
    *  cadence laissée au MJ, LDB 13 l.106). Reset au tour. */
   loadoutSwapped?: boolean;
@@ -212,9 +247,9 @@ export interface BattleState {
   advantagePools?: import('../engine/advantagePool').AdvantagePools;
   /** Mort par Hémorragique (LDB 16 l.105) — combattants pour qui le jet de fin de Round (10 %/pion) a
    *  donné la MORT ce Round : marqués par le hook `bleed-death` (jet RNG, une fois), FINALISÉS par
-   *  `resolveRoundBoundary` (qui peut SUSPENDRE pour un héros à Destin). `deathLine` = la ligne de
-   *  journal pré-formée, annoncée APRÈS la décision de Destin. Purgé une fois tous finalisés. */
-  bleedDoomed?: { id: string; deathLine: string }[];
+   *  `resolveRoundBoundary` (qui peut SUSPENDRE pour un héros à Destin). `annonce` = l'entrée de
+   *  journal de la mort, annoncée APRÈS la décision de Destin. Purgé une fois tous finalisés. */
+  bleedDoomed?: { id: string; annonce: EntreeDuJournal }[];
   /** Instantané positionnel pris au PREMIER segment de Mouvement du Tour (R6) : permet
    *  d'ANNULER tout le déplacement tant qu'aucune Action n'a été prise (`annulerLeDeplacement`). Restaure
    *  positions de TOUS les combattants (un grand a pu en déplacer d'autres), orientation et
@@ -319,7 +354,7 @@ export interface CampaignVessel {
   saboteurDR?: number;
   /** Cargaison en cale (commerce maritime, MDG 15) — perdue avec le navire (abandon/capture). */
   cargo?: import('../engine/seaVoyage').CargoLot[];
-  /** Critiques de navire subis EN VOYAGE (notes verbatim, MDG 13) — à purger à la remise en état. */
+  /** MDG 13 l.692, l.710-718 */
   criticals?: string[];
   /** Modificateurs de M et de Manœuvre posés par un événement (op `navireMod`). MDG 15 l.184-185, l.187-188 */
   modificateurs?: import('../engine/seaVoyage').ModificateurDuNavire[];
@@ -494,7 +529,7 @@ export interface EtatDeJeu {
   /** Journal d'événements RÉCENTS (fenêtre glissante de 40, `ecrireAuJournal`) — CAMPAGNE-scopé : survit aux
    *  transitions de scène (comme `clues`/`explored`), vidé en nouvelle partie (`lancerLaScene`). Verbatim
    *  des dialogues (non borné à 40) : `dialogueHistory`, slot séparé (ne pas greffer ici). */
-  journal: string[];
+  journal: EntreeDuJournal[];
   /** Lignes écrites au `journal` depuis l'ouverture de la partie : clé réservée, augmentée par `ecrireAuJournal`
    *  (`journal.ts`) et par `lancerLaScene` (`entreeEnScene.ts`), jamais remise. Un invité compte par elle ce qu'un
    *  instantané lui apporte (`Partie.recevoir`). #3009 */
@@ -637,11 +672,11 @@ export interface EtatDeJeu {
   pendingCleave: PendingCleave | null;
   /** Maniement de deux armes : sélection de la 2ᵉ cible (après une 1ʳᵉ frappe réussie). */
   pendingDualStrike: PendingDualStrike | null;
-  /** File de LIGNES de journal de combat différées (hors `battle.log`) : un hook profond (ex.
+  /** File d'ENTRÉES de journal de combat différées (hors `battle.log`) : un hook profond (ex.
    *  `onGainCondition` ennemi/auto, déclenché AVANT le `set` final qui remplace `battle.log`) y pousse
-   *  ses lignes ; `drainPendingLog` les déverse dans le MÊME `set` atomique qui réécrit `battle.log`
+   *  ses entrées ; `drainPendingLog` les déverse dans le MÊME `set` atomique qui réécrit `battle.log`
    *  (bon ordre, zéro clobber). `cid` = combattant concerné (couleur/portrait du feed). */
-  pendingLogQueue: { line: string; cid?: string }[];
+  pendingLogQueue: { entree: EntreeDuJournal; cid?: string }[];
   /** File d'effets PROGRAMMÉS (minuteries `delayedEffect`) — déclenchés au franchissement de
    *  leur échéance dans `avancerLeTemps`. */
   scheduledEffects: ScheduledEffect[];
@@ -692,10 +727,9 @@ export interface EtatDeJeu {
   cargoRaid: boolean;
   /** Butin HORS combat (fouille/Test/dialogue/trigger) — fenêtre « qui l'emporte ? » (même brique). */
   pendingLoot: PendingLoot | null;
-  /** `text` = Markdown (rendu par `Prose`, `src/ui/DocumentModal.tsx`) : un paragraphe par bloc séparé d'une ligne vide.
-   *  `documentId` = l'entrée de `narratif.documents` remise (Effet `document`) : le texte est une prose de paquet ;
-   *  `suite` = la SUITE du Flow qui l'a remise (geste `suspensif`), rejouée par sa sortie (`fenetreFermer('document')`). */
-  document: { title: string; text: string; source?: SourceRef; documentId?: string; suite?: Flow; remise: number } | null;
+  /** Le document remis (`DocumentRemis`) ; `suite` = ce qu'on lui a confié (`confierLaSuite`, #2689), rejoué par sa
+   *  sortie (`fenetreFermer('document')`). */
+  document: (DocumentRemis & { suite?: Suite; remise: number }) | null;
   /** Compteur des remises de `document` : chaque pose l'estampille (`remise`), le masque de l'invité s'y keye. */
   remisesDeDocument: number;
   /** Scène d'où l'on vient (pour `transitionBack` : sortie d'intérieur). */
@@ -742,6 +776,9 @@ export interface EtatDeJeu {
   lieu: string | null;
   /** L'écran du lieu tient la main (`lieuEnVue`) ; « Explorer » le ferme sur la scène du lieu. */
   lieuOuvert: boolean;
+  /** Minute de jeu (`gameTime`) depuis laquelle le groupe se tient dans la scène courante ; `null` en route ou entré
+   *  en scène en plein voyage. Lue par `runDailyUpkeep` (`veilleursDeLaScene`). LDB 09 l.265 */
+  enSceneDepuis: number | null;
   /** Voyage en cours/interrompu (progression km — « Reprendre le voyage » après une embuscade). */
   travelPlan: import('./travelFlow').TravelPlan | null;
   /** Billet payé dont il reste des tronçons (EDO 01 l.142) — consommé au départ de chacun, sans débit. */
@@ -819,6 +856,7 @@ export function etatInitialDuJeu(): EtatDeJeu {
     worldMapOpen: false,
     lieu: null,
     lieuOuvert: false,
+    enSceneDepuis: null,
     travelPlan: null,
     billetEnMain: null,
     marchandagesDeBillet: {},

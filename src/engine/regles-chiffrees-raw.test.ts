@@ -39,7 +39,7 @@ const LIVRE: { [R in RegleChiffree]: Record<(typeof RANGEES_DE_REGLE)[R][number]
     'cibler-le-cavalier': { mod: -10, ref: 'LDB 14 l.181' },
     'esquive-a-cheval': { mod: -20, ref: 'LDB 14 l.184' },
   },
-  'possession-pas-a-sa-taille': { 'possession-pas-a-sa-taille': { mod: -20, ref: 'ADE II 2 l.710' } },
+  'possession-pas-a-sa-taille': { 'possession-pas-a-sa-taille': { mod: -20, ref: 'ADE II 2 l.757' } },
   'climat-extreme': { 'climat-extreme': { mod: -20, ref: 'LDB 14 l.76' } },
   'neige-eau-terrain-difficile': { 'neige-eau-terrain-difficile': { mod: -30, ref: 'LDB 14 l.82' } },
   empoignade: {
@@ -54,6 +54,7 @@ const LIVRE: { [R in RegleChiffree]: Record<(typeof RANGEES_DE_REGLE)[R][number]
     extreme: { mod: -30, plafond: 3, ref: 'LDB 62 l.200-206' },
   },
   'main-secondaire': { 'main-secondaire': { mod: -20, ref: 'LDB 14 l.78' } },
+  'retenue-du-gantelet-verrouille': { retenue: { mod: -20, ref: 'AA 08 l.236' } },
   'taille-modificateurs-en-combat': { 'plus-petit': { mod: 10, ref: 'LDB 85 l.366' } },
   'allonge-longueur-d-arme': { 'arme-plus-longue': { mod: -10, ref: 'LDB 62 l.172' } },
   'equipe-incomplete-machine-de-guerre': { 'equipe-incomplete': { mod: -20, ref: 'ADE II 8 l.233' } },

@@ -4,10 +4,11 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
+import { ligneDeTexte } from '../engine/journal';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects, ctxRepris, porterOpsCtx } from './combatEffects';
 import { gainCorruption, corruptionTarget, releaseCorruptionSlot } from './corruptionFlow';
-import { draineCascade, avanceEtapeCascade } from './cascade.testkit';
+import { draineCascade, avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
 import type { RevealEntry } from './pendings';
 import type { Jeu } from './etat';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -17,7 +18,7 @@ import type { Combatant } from '../engine/types';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { creatures, mutationNature, regles, type CreatureData } from '../data';
-import type { EntreeVivante } from '../data/datasets';
+import type { EntreeVivante } from '../data/schemas/datasets';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { setDesFixes } from '../engine/fixedDie';
 import { tableStepDef } from './cascade';
@@ -62,7 +63,7 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
     banc.getState().jetValider('corruption');
     expect(banc.getState().pendingCorruption).toBeNull();
     expect(banc.getState().party.find((h) => h.id === a.id)!.corruption).toBe(1);
-    expect(banc.getState().journal.join('\n')).toMatch(/Corruption/);
+    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/Corruption/);
   });
 
   it('nature IMPOSÉE par la source → figée, réglage corruption.nature sans effet', () => {
@@ -145,7 +146,7 @@ describe('gainCorruption rend son fait de Corruption (#4574)', () => {
     const { a, party } = party2();
     banc.setState({ party });
     expect(gainCorruption(banc.getState, banc.setState, a, 1))
-      .toEqual({ lignes: ['Sigmund : +1 Point de Corruption (total 1).'], faits: [{ genre: 'corruption', cible: a.id, camp: 'groupe', valeur: 1, total: 1 }] });
+      .toEqual({ lignes: [ligneDeTexte('Sigmund : +1 Point de Corruption (total 1).')], faits: [{ genre: 'corruption', cible: a.id, camp: 'groupe', valeur: 1, total: 1 }] });
   });
 
   // LDB 48 l.393
@@ -154,7 +155,7 @@ describe('gainCorruption rend son fait de Corruption (#4574)', () => {
     a.pos = { x: 5, y: 5 };
     banc.setState({ party, battle: { combatants: party, zones: [{ label: 'Protection de Phâ', tiles: [{ x: 5, y: 5 }], rounds: 3, noCorruption: true }] } as unknown as Jeu['battle'] });
     expect(gainCorruption(banc.getState, banc.setState, a, 2)).toEqual({
-      lignes: ['Sigmund : la lumière sacrée de Phâ écarte la Corruption (aucun gain).'],
+      lignes: [ligneDeTexte('Sigmund : la lumière sacrée de Phâ écarte la Corruption (aucun gain).')],
       faits: [{ genre: 'corruption', cible: a.id, camp: 'groupe', valeur: 0, contre: 'protection' }],
     });
     expect(a.corruption ?? 0).toBe(0);
@@ -168,7 +169,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     const lines = gainCorruption(banc.getState, banc.setState, a, 1).lignes;
     expect(a.corruption).toBe(1);
     expect(a.mutations ?? []).toHaveLength(0);
-    expect(lines[0]).toMatch(/\+1 Point de Corruption/);
+    expect(lines[0].texte).toMatch(/\+1 Point de Corruption/);
   });
 
   it('au-delà du seuil → MODALE de Test de Résistance (kind seuil) ; échec acquitté → mutation + révélation 🧬', () => {
@@ -240,7 +241,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 3, target: 30, sl: 2, success: true } });
     banc.getState().jetValider('corruption');
     expect(banc.getState().party.find((h) => h.id === a.id)!.mutations ?? []).toHaveLength(0);
-    expect(banc.getState().journal.join('\n')).toMatch(/contient sa Corruption/);
+    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/contient sa Corruption/);
   });
 
   it('limites dépassées → damné + hors-jeu (dead)', () => {
@@ -281,7 +282,7 @@ describe('Sombre Pacte (LDB 19 l.17)', () => {
     banc.setState({
       party,
       pendingTest: {
-        actorId: a.id, label: 'Test important', skillValue: 40,
+        sujet: TESTE_DE_TEST, actorId: a.id, label: 'Test important', skillValue: 40,
         difficulty: 'intermediaire', requireSL: 0, target: 40,
         roll: 95, sl: -6, success: false, isDouble: false, rerolled: true, onSuccess: [], onFailure: [],
       } as never,
@@ -299,7 +300,7 @@ describe('Sombre Pacte (LDB 19 l.17)', () => {
     banc.setState({
       party,
       pendingTest: {
-        actorId: a.id, label: 'Test', skillValue: 40,
+        sujet: TESTE_DE_TEST, actorId: a.id, label: 'Test', skillValue: 40,
         difficulty: 'intermediaire', requireSL: 0, target: 40,
         roll: 12, sl: 2, success: true, isDouble: false, onSuccess: [], onFailure: [],
       } as never,
@@ -316,7 +317,7 @@ describe('Sombre Pacte (LDB 19 l.17)', () => {
     banc.setState({
       party,
       pendingTest: {
-        actorId: a.id, label: 'Test', skillValue: 40,
+        sujet: TESTE_DE_TEST, actorId: a.id, label: 'Test', skillValue: 40,
         difficulty: 'intermediaire', requireSL: 0, target: 40,
         roll: 95, sl: -6, success: false, isDouble: false, rerolled: true, onSuccess: [], onFailure: [],
       } as never,
@@ -455,8 +456,8 @@ describe('Corruption personnelle au combat (#4096)', () => {
     expect(followsCharacterRules(membre)).toBe(true);
     expect(membre.traits?.map((t) => t.id)).toContain('corruption');
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', heroId: membre.id }]);
-    expect(reprendreLaCorruption(membre)).toEqual([]);
-    expect(applyOps(membre, [{ op: 'corruption', amount: 1 }], { idNeuf: idsDeTest, rng: battleRng() }).lignes).toEqual([]);
+    expect(reprendreLaCorruption(membre).map((e) => e.texte)).toEqual([]);
+    expect(applyOps(membre, [{ op: 'corruption', amount: 1 }], { idNeuf: idsDeTest, rng: battleRng() }).lignes.map((e) => e.texte)).toEqual([]);
     expect(banc.getState().pendingCorruption).toBeNull();
     expect(banc.getState().corruptionQueue).toEqual([]);
     expect(banc.getState().pendingCascade?.participants.some((p) => p.kind === 'mutationNature') ?? false).toBe(false);
@@ -477,7 +478,7 @@ describe('Corruption personnelle au combat (#4096)', () => {
       appearance: { species: 'cheval' }, pos: { x: 7, y: 11 }, side: 'allie',
     });
     expect(membre).toMatchObject({ kind: 'heros', species: 'cheval' });
-    expect(reprendreLaCorruption(membre)).toEqual([]);
+    expect(reprendreLaCorruption(membre).map((e) => e.texte)).toEqual([]);
     expect(banc.getState().pendingCorruption).toBeNull();
     expect(membre.corruption ?? 0).toBe(0);
   });

@@ -9,8 +9,7 @@
  * POURQUOI ELLE EXISTE : le contrat de donnée (`schema-contract.test.ts`) ne voit que les documents
  * COMMITTÉS. Un générateur resté à l'ancienne graphie est invisible pour lui — jusqu'au jour où un
  * auteur le relance et produit un document que `parseProject` REFUSE. C'est exactement le trou par
- * lequel `scripts/loup-et-saumure/generate.mjs` et `scripts/barge-du-sel/generate.mjs` sont passés :
- * migrés au geste du même lot, ils n'étaient gardés par rien.
+ * lequel deux générateurs de campagne sont passés : migrés au geste du même lot, ils n'étaient gardés par rien.
  *
  * PÉRIMÈTRE : `src/**` et `scripts/**`, tests COMPRIS (une fixture de test est un producteur comme
  * un autre — trois d'entre elles ont été trouvées à l'ancienne graphie par ce même lot). Les blocs
@@ -43,14 +42,14 @@ const RACINES = ['src', 'scripts'];
  *  - `scripts/ops/board.mjs` et son test — `description` y est le champ OBLIGATOIRE de
  *    `ProjectV2SingleSelectFieldOptionInput` (API GraphQL GitHub, forme introspectée le 2026-09-15) :
  *    l'outil projette l'état des chantiers sur un Project, il ne produit aucun document de scène ;
- *  - `src/hoteTexte/outils.ts` — `description` y est le champ de l'outil MCP que le SDK
+ *  - `hotes/texte/outils.ts` — `description` y est le champ de l'outil MCP que le SDK
  *    (`@modelcontextprotocol/sdk`, `registerTool`) inscrit : l'hôte texte ne produit aucun document de scène.
  */
 const NOMS_EXEMPTS = new Set([
   'src/data/scene-prose-graphie-guard.test.ts',
   'scripts/ops/board.mjs',
   'scripts/ops/board.test.mjs',
-  'src/hoteTexte/outils.ts',
+  'hotes/texte/outils.ts',
 ]);
 const estExempt = (rel: string): boolean => NOMS_EXEMPTS.has(rel);
 

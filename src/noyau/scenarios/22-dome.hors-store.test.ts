@@ -1,4 +1,5 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { ligneDeTexte } from '../../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/22-dome';
@@ -9,7 +10,7 @@ import { seedBattleRng } from '../../noyau/battleRng';
 import { draineEtLit } from '../../noyau/cascade.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
-import { OPS_DIFFEREES } from '../../noyau/combatEffects';
+import { MAIN_RENDUE } from '../../noyau/combatEffects';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -43,7 +44,7 @@ function startDome(): { sorciere: Combatant; protegee: Combatant; archer: Combat
   // Le Dôme est lancé par le VRAI chemin (`applyCast`) : c'est lui qui résout la ZdE de la ligne
   // « Cible » et la confie aux ops. Rien n'est recopié ici, ni zone ni Indice.
   const dome = findSpellById('dome')!;
-  const ok: CastResult = { cast: true, roll: 30, target: 70, sl: 0, isCritical: false, isFumble: false, log: 'ok' };
+  const ok: CastResult = { cast: true, roll: 30, target: 70, sl: 0, isCritical: false, isFumble: false, log: ligneDeTexte('ok') };
   applyCast(banc.getState, banc.setState, sorciere, [sorciere], dome as never, ok, false);
   return { sorciere, protegee, archer: enemies[0], orc: enemies[1] };
 }
@@ -69,7 +70,7 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.410)', () => {
     runEnemyAI(banc.getState, banc.setState, archer.id);
     banc.reprendreLesEnAttente();
     const lignes = banc.getState().battle!.log.slice(avant);
-    expect(lignes.some((l) => l.kind === 'tir'), `premier acte du tireur : ${lignes.map((l) => l.text).join(' | ')}`).toBe(true);
+    expect(lignes.some((l) => l.kind === 'tir'), `premier acte du tireur : ${lignes.map((l) => l.entree.texte).join(' | ')}`).toBe(true);
   });
 
   it('TIR de l’extérieur sur la protégée : la sauvegarde s’ouvre À LA PORTE et nomme le Trait', () => {
@@ -81,7 +82,7 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.410)', () => {
       protegee.wounds.current = avant;
       // Depuis #1508 le coup est SUSPENDU sur l'étape de dé : c'est la fenêtre qui jette le 1d10.
       const suspendu = applyAttackResult(banc.getState, banc.setState, archer, protegee, arc, tir());
-      expect(suspendu, 'le coup doit être suspendu sur sa sauvegarde, jamais résolu en silence').toBe(OPS_DIFFEREES);
+      expect(suspendu, 'le coup doit être suspendu sur sa sauvegarde, jamais résolu en silence').toBe(MAIN_RENDUE);
       sauve = draineEtLit(banc.getState).some((x) => /sauvegarde 1d10 : \d+ ≥ Protection \(6\+\) du Dôme\./.test(x));
     }
     expect(sauve, 'aucune sauvegarde du Dôme en 40 tirs : elle ne s’ouvre pas').toBe(true);
@@ -117,7 +118,7 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.410)', () => {
       lues.push(...draineEtLit(banc.getState));
     }
     expect(
-      [...banc.getState().battle!.log.map((l) => l.text), ...lues].some((x) => x.includes('du Dôme')),
+      [...banc.getState().battle!.log.map((l) => l.entree.texte), ...lues].some((x) => x.includes('du Dôme')),
       'le dôme ne couvre pas le corps à corps',
     ).toBe(false);
   });

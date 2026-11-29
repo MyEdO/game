@@ -1,10 +1,11 @@
+import { arena } from '../../noyau/mapSpec';
+import { avecRencontres } from '../../noyau/monde/encounterAuthoring';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { createHero } from '../../engine/character';
 import { itemFromTrappingById, recomputeLoadout } from '../../engine/items';
 import { especeDApparence } from '../../data';
 import { herosDeScenario } from './_heros';
 import type { Combatant } from '../../engine/types';
-import { arena, setEncounters } from './_shared';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 
@@ -24,11 +25,7 @@ export const EMBLEME = 'taureau-rouge';
 /** Le Porte-écu : épée et bouclier tenus, l'emblème de sa donnée. */
 function porteEcu(idNeuf: FabriqueDId): Combatant {
   const h = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Porte-écu', motivation: 'Test', seed: 3253, id: 'porte-ecu' });
-  const tenu = (id: string) => {
-    const it = itemFromTrappingById(id, idNeuf)!;
-    it.equipped = true;
-    return it;
-  };
+  const tenu = (id: string) => itemFromTrappingById(id, idNeuf)!;
   h.items = [tenu('arme-simple'), tenu('bouclier')];
   h.loadouts = undefined;
   h.activeLoadoutId = undefined;
@@ -39,8 +36,8 @@ function porteEcu(idNeuf: FabriqueDId): Combatant {
 }
 
 function construireScene(): Scene {
-  const scene = arena({ id: 'test-embleme-au-combat', label: 'Emblème au combat', w: 12, h: 8, heroStart: HERO_START });
-  setEncounters(scene, [{ id: 'enc-embleme', enemies: [{ creature: { id: 'orc' }, pos: { x: 7, y: 4 }, facing: 'O' }] }]);
+  let scene = arena({ id: 'test-embleme-au-combat', label: 'Emblème au combat', w: 12, h: 8, heroStart: HERO_START });
+  scene = avecRencontres(scene, [{ id: 'enc-embleme', enemies: [{ creature: { id: 'orc' }, pos: { x: 7, y: 4 }, facing: 'O' }] }]);
   return scene;
 }
 

@@ -13,7 +13,7 @@ import { z } from 'zod';
 import { ECHELONS_DE_STATUT, libelleDEchelon, type Money, type Status } from '../../../engine/money';
 import { formatDice, totalDuDe, type DiceSpec } from '../../../engine/dice';
 import { deDeLaTableTiree, facesDuDe, type DeDeTable, type PorteurDeDe } from '../../../engine/tables';
-import { messageDApparenceDObjet, findTrappingById, type TrappingResolver } from '../../apparencesObjets';
+import { messageDApparenceDObjet, type TrappingResolver } from '../../apparencesObjets';
 import { estObjet } from '../../../lib/objet.mjs';
 import type { TrappingData } from '../../index';
 
@@ -35,7 +35,21 @@ import {
 import type { Slot } from '../../../lib/palette';
 import type { Sexe as SexeDApparence } from '../../../lib/sexe';
 import { ARCADES_MARQUEES, JOUES_CREUSES, NEZ_FORT, VISAGE_INVERSE, VISAGE_LONG, type FormeDeTete } from '../../../lib/formesDeTete';
-import { ref, refOuSpec, idDe, recordDIds, refs, specDe, refTypee, type PorteeLocale, type RefTypee } from './ref';
+import {
+  affinerAvecCatalogues,
+  ref,
+  refOuSpec,
+  idDe,
+  recordDIds,
+  refs,
+  specDe,
+  refTypee,
+  type LecturesDuRaffinement,
+  type PorteeLocale,
+  type RefTypee,
+  type TypeEntite,
+} from './ref';
+import { entreeDe } from '../catalogue/catalogue';
 import { TESTS_DE_REGLE } from '../../../engine/ruleRefs';
 import { COMPETENCE_DU_MODE } from '../../../engine/propulsion';
 import { controlerSousPortee, listeCle } from './collection-cle';
@@ -44,8 +58,8 @@ import { libelleDeValeur } from './meta';
 import { descendre } from './descente';
 import { marquerProduit, produitDe } from './interne/produits';
 import { saisonParId } from '../../saisons';
-import { LIBELLES_DES_ICONES } from '../../icons';
-import { MAX_FRAGMENTS, estGraphieDeChapitre } from '../../source/decoupe';
+import { LIBELLES_DES_ICONES } from '../icons';
+import { MAX_FRAGMENTS, estGraphieDeChapitre } from '../source/decoupe';
 
 export const blocageDeLivraison = nommerChamps(z.strictObject({ ticket: z.string(), raison: z.string() }), {
   ticket: { label: 'ticket' }, raison: { label: 'raison' },
@@ -90,7 +104,7 @@ export function enumNomme<const V extends Readonly<Record<string, string>>>(
   return noeud;
 }
 
-/** Id d'icône du registre `src/data/icons/` (`npm run gen`) : un id hors registre se refuse au parse. */
+/** Id d'icône du registre `src/data/schemas/icons/` (`npm run gen`) : un id hors registre se refuse au parse. */
 export const idDIconeSchema = enumNomme(LIBELLES_DES_ICONES);
 
 /** Équipe d'un combattant ou d'une armée (`Equipe`, `engine/relations.ts`). */
@@ -371,7 +385,7 @@ export type SecondaryRef = z.infer<typeof secondarySourceRefSchema>;
  * FRAGMENT DE BLOCS d'une adresse de prose : l'INTERVALLE du fil d'un chapitre qui va du bloc `b0` de
  * la section `sec#secOcc` au bloc `b1` de la section `finSec#finSecOcc` — par défaut la section de
  * départ, et alors ABSENTE —, plus l'empreinte du texte normalisé qu'il rend. Forme et sémantique du
- * parseur `src/data/source/decoupe.ts` (`FragmentBlocs`) — les deux définitions coïncident, et
+ * parseur `src/data/schemas/source/decoupe.ts` (`FragmentBlocs`) — les deux définitions coïncident, et
  * `grammaire.test.ts` le vérifie AU TYPE.
  */
 export const fragmentBlocsSchema = nommerChamps(z.strictObject({
@@ -442,7 +456,7 @@ export function descRefSchemaDe(fragmentsAdmis: readonly GenreDeFragment[] = GEN
     .strictObject({
       book: idDe('book', undefined, { nue: true }),
       /** Numéro de chapitre dans la GRAPHIE de son fichier d'extraction (`07`, `21`, `105`), jugée par
-       *  le prédicat de sa maison (`estGraphieDeChapitre`, `src/data/source/decoupe.ts`) : des
+       *  le prédicat de sa maison (`estGraphieDeChapitre`, `src/data/schemas/source/decoupe.ts`) : des
        *  chiffres, deux au minimum, et un numéro de chapitre — `00` désigne l'index. La largeur JUSTE
        *  pour le livre se juge contre le disque, là où le livre est connu
        *  (`src/data/prose-resolution.test.ts`, volet F). */
@@ -487,7 +501,7 @@ export function descRefSchemaDe(fragmentsAdmis: readonly GenreDeFragment[] = GEN
 /** L'adresse de prose qui admet tous les genres de fragment (`descRefSchemaDe`). */
 export const descRefSchema = descRefSchemaDe();
 
-/** Vue TS de `descRefSchema` — la MÊME forme que `DescRef` du parseur (`src/data/source/decoupe.ts`). */
+/** Vue TS de `descRefSchema` — la MÊME forme que `DescRef` du parseur (`src/data/schemas/source/decoupe.ts`). */
 export type DescRef = z.infer<typeof descRefSchema>;
 
 /** Le nœud `noeud` est-il une adresse de prose (`descRefSchemaDe`), quels que soient les genres de fragment qu'il admet ? */
@@ -724,7 +738,7 @@ export function variantOf<T extends z.ZodRawShape, K extends Extract<keyof T, st
 }
 
 /**
- * Recette de détail de surface (`DetailRecipe`, `src/data/materials.types.ts`) — portée par le champ
+ * Recette de détail de surface (`DetailRecipe`, `src/data/schemas/materials.types.ts`) — portée par le champ
  * optionnel `detail` de 2 datasets d'apparence (`terrains.json` et `structureAppearance.json`). Reflet
  * STRICT de l'interface TS (mêmes sous-objets/champs requis).
  */
@@ -1163,8 +1177,14 @@ function fautesDApparence(trappingId: string | undefined, apparence: string, res
   return message ? [{ path, message }] : [];
 }
 
-/** L'objet de la campagne `entree(id)`, en résolveur d'objet. */
-const objetDeLaCampagne = (entree: (id: string) => unknown): TrappingResolver => (id) => entree(id) as TrappingData | undefined;
+/** L'objet `entree(id)` (de la campagne ou du catalogue), en résolveur d'objet. */
+const resolveurDObjet = (entree: (id: string) => unknown): TrappingResolver => (id) => entree(id) as TrappingData | undefined;
+
+/** Le résolveur des objets du catalogue jugé (`catalogueLu('trapping')`), lu à l'appel. */
+const objetsDuCatalogue = (lire: LecturesDuRaffinement): TrappingResolver => {
+  const cat = lire.catalogueLu('trapping');
+  return (id) => entreeDe('trappings', id, cat());
+};
 
 const signaler = (ctx: z.RefinementCtx, fautes: readonly FauteDApparence[]): void => {
   for (const f of fautes) ctx.addIssue({ code: 'custom', path: [...f.path], message: f.message });
@@ -1173,14 +1193,17 @@ const signaler = (ctx: z.RefinementCtx, fautes: readonly FauteDApparence[]): voi
 /** OBJET DONNÉ (Effet et GameOp `giveTrapping`) : l'apparence d'un objet du catalogue ou `custom` se juge au catalogue ;
  *  celle d'un objet de la campagne, sous `OBJETS_DU_PROJET` (`controlerSousPortee`). */
 export function avecApparenceDObjetDonne<N extends z.ZodType<{ objet?: { id: string }; apparence?: { id: string } }>>(noeud: N): N {
-  const jugee = noeud.superRefine((v, ctx) => {
-    const id = v.objet?.id;
-    if (v.apparence && (id === undefined || findTrappingById(id))) signaler(ctx, fautesDApparence(id, v.apparence.id, findTrappingById, ['apparence', 'id']));
+  const jugee = affinerAvecCatalogues(noeud, (lire) => {
+    const objet = objetsDuCatalogue(lire);
+    return (v, ctx) => {
+      const id = v.objet?.id;
+      if (v.apparence && (id === undefined || objet(id))) signaler(ctx, fautesDApparence(id, v.apparence.id, objet, ['apparence', 'id']));
+    };
   });
   return controlerSousPortee(jugee, OBJETS_DU_PROJET, (valeur, entree) => {
     if (!estObjet(valeur) || !estObjet(valeur.objet) || typeof valeur.objet.id !== 'string' || entree(valeur.objet.id) === undefined) return [];
     const apparence = idDApparence(valeur.apparence);
-    return apparence === undefined ? [] : fautesDApparence(valeur.objet.id, apparence, objetDeLaCampagne(entree), ['apparence', 'id']);
+    return apparence === undefined ? [] : fautesDApparence(valeur.objet.id, apparence, resolveurDObjet(entree), ['apparence', 'id']);
   });
 }
 
@@ -1191,15 +1214,18 @@ const idDApparence = (apparence: unknown): string | undefined => (estObjet(appar
  *  `EntityAppearance.apparencesObjets`, presets de personnage (#3086). Ses clés sont celles d'un `recordDIds`, qui laisse
  *  la référence d'apparence jugée au parse de mesure. */
 export const apparencesDObjetsSchema: z.ZodType<Partial<Record<string, { id: string }>>, Partial<Record<string, { id: string }>>> = controlerSousPortee(
-  recordDIds('trapping', ref('apparence'), undefined, { portee: OBJETS_DU_PROJET }).superRefine((v, ctx) => {
-    for (const [trappingId, apparence] of Object.entries(v)) if (apparence && findTrappingById(trappingId)) signaler(ctx, fautesDApparence(trappingId, apparence.id, findTrappingById, [trappingId, 'id']));
+  affinerAvecCatalogues(recordDIds('trapping', ref('apparence'), undefined, { portee: OBJETS_DU_PROJET }), (lire) => {
+    const objet = objetsDuCatalogue(lire);
+    return (v, ctx) => {
+      for (const [trappingId, apparence] of Object.entries(v)) if (apparence && objet(trappingId)) signaler(ctx, fautesDApparence(trappingId, apparence.id, objet, [trappingId, 'id']));
+    };
   }),
   OBJETS_DU_PROJET,
   (valeur, entree) =>
     estObjet(valeur)
       ? Object.entries(valeur).flatMap(([trappingId, apparence]) => {
           const id = idDApparence(apparence);
-          return id !== undefined && entree(trappingId) !== undefined ? fautesDApparence(trappingId, id, objetDeLaCampagne(entree), [trappingId, 'id']) : [];
+          return id !== undefined && entree(trappingId) !== undefined ? fautesDApparence(trappingId, id, resolveurDObjet(entree), [trappingId, 'id']) : [];
         })
       : [],
 );
@@ -1372,6 +1398,13 @@ export const consumableDurationSchema = nommerChamps(z.strictObject({
   days: formulaSchema.optional(),
 }), { minutes: { label: 'Minutes' }, hours: { label: 'Heures' }, days: { label: 'Jours' } });
 
+/** `PeriodeDeDose` (`src/engine/consumables.ts`). LDB 72 l.22-30 ; #4839 */
+export const periodeDeDoseSchema = enumNomme({
+  rencontre: 'Une par rencontre',
+  jour: 'Une par jour',
+  blessureCritique: 'Une par Blessure Critique',
+});
+
 /** `FormuleSansTirage` (`src/engine/ops.ts`, #2817) — quantité LUE AVANT tout jet (portée, cibles, zone
  *  d'un Sort, bonus de DR, modificateur de Test affiché) : la grammaire de `formulaSchema` sans ses
  *  termes de jet, refusés nominativement. */
@@ -1462,6 +1495,14 @@ export const natureDInfluenceSchema = enumNomme(tableTotale(NATURES_D_INFLUENCE,
  * se vérifie, elle, par `ecartsDeCouverture` ci-dessous.
  */
 export const plageSchema = nommerChamps(z.strictObject({ min: z.number(), max: z.number() }), { min: { label: "Minimum" }, max: { label: "Maximum" } });
+
+/** Le nom affiché d'une borne de `plageSchema`. */
+const nomDeBorne = (borne: 'min' | 'max'): string => metaDesChamps(plageSchema, { exigees: true })[borne].label;
+
+/** Rangée d'une table tirée qui désigne une entrée du catalogue `type`, sa spécialisation si la table la fixe, à sa
+ *  fourchette `plageSchema`. */
+export const rangeeDeTable = <T extends TypeEntite>(type: T) =>
+  refOuSpec(type, { min: nommerNoeud(z.number(), { nom: nomDeBorne('min') }), max: nommerNoeud(z.number(), { nom: nomDeBorne('max') }) });
 
 /** Fourchette de résultats entiers. */
 export const plageEntiereSchema = nommerChamps(z.strictObject({

@@ -260,8 +260,8 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
     interromptPuisVainc();
     const nJournal = get().journal.length;
     get().reprendreLeVoyage();
-    const roulesHorsPorte = get().journal.slice(nJournal).filter((l) => /attelage/i.test(l));
-    expect(roulesHorsPorte).toEqual([]);
+    const roulesHorsPorte = get().journal.slice(nJournal).filter((l) => /attelage/i.test(l.texte));
+    expect(roulesHorsPorte.map((e) => e.texte)).toEqual([]);
     expect(get().pendingCascade?.participants[0].kind, 'la journée neuve rouvre le jet du conducteur').toBe(premierPas);
     expect(get().travelPlan!.log).toHaveLength(1);
   });
@@ -337,7 +337,7 @@ describe('#2533 (5) — péripéties : le dé de seuil passe par la porte des je
     expect(tire.lines).toEqual([t('tf.sansPeril')]);
     draineCascade(get);
     expect(get().pendingRest?.travelHalt).toBe(true);
-    expect(get().travelPlan!.log![0].lines.some((l) => l.text === t('tf.sansPeril'))).toBe(true);
+    expect(get().travelPlan!.log![0].lines.some((l) => l.entree.texte === t('tf.sansPeril'))).toBe(true);
   });
 
   it('dé posé sur le seuil : la table des péripéties s’insère, son dé passe aussi par la porte', () => {
@@ -355,6 +355,6 @@ describe('#2533 (5) — péripéties : le dé de seuil passe par la porte des je
     get().jetImposerLeResultat('cascadeTirage', narratif.roll, table.id);
     expect(get().pendingCascade!.participants.find((s) => s.id === table.id)!.table!.result!.id).toBe(narratif.id);
     draineCascade(get);
-    expect(get().journal.join('\n')).toContain(narratif.label);
+    expect(get().journal.map((e) => e.texte).join('\n')).toContain(narratif.label);
   });
 });

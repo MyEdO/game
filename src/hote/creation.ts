@@ -13,10 +13,12 @@ import {
   formatDice,
   formatMoney,
   pagesDeCreation,
+  PARTS_DU_GAIN,
   refusDeLaPage,
   refusDEngagement,
   refusDUnNouveauHeros,
   rubriquesDeLaPage,
+  type Gain,
   type GesteDuBrouillon,
   type Jeu as Partie,
   type RubriqueDeCreation,
@@ -59,21 +61,44 @@ const LIBELLE_DU_GESTE: Partial<Record<GesteDuBrouillon['geste'], MsgKey>> = {
   tirerLePhysique: 'crea.vue.tirerPhysique',
 };
 
-/** Le libellé d'un tirage et de ses PX, par son verbe. */
+/** La part d'un gain en mots, par sa part. */
+const PART_DU_GAIN: Readonly<Record<keyof Gain, MsgKey>> = {
+  px: 'crea.vue.gainDePx',
+  fortune: 'crea.vue.gainDeFortune',
+  dotations: 'crea.vue.gainDeDotations',
+  bonusDeCarriere: 'crea.vue.gainDeBonusDeCarriere',
+};
+const partDuGain = (part: keyof Gain, n: number): string => t(PART_DU_GAIN[part], { n });
+
+/** Le libellé de la valeur d'une part d'un gain. */
+const LIBELLE_DE_LA_PART: Readonly<Record<keyof Gain, MsgKey>> = {
+  px: 'crea.vue.px',
+  fortune: 'crea.vue.fortune',
+  dotations: 'crea.vue.dotations',
+  bonusDeCarriere: 'crea.vue.bonusDeCarriere',
+};
+
+/** Le gain `g` dit en mots, chaque part non nulle dans l'ordre de `PARTS_DU_GAIN` ; vide sans aucune. */
+const libelleDuGain = (g: Gain): string => listeEt(PARTS_DU_GAIN.flatMap((part) => (g[part] ? [partDuGain(part, g[part])] : [])));
+
+/** Le libellé d'un tirage et de son gain, par son verbe. */
 const LIBELLE_DU_TIRAGE: Partial<Record<GesteDuBrouillon['geste'], MsgKey>> = {
   tirerLEspece: 'crea.vue.tirerEspece',
   tirerLeSigne: 'crea.vue.tirerSigne',
   tirerLaCarriere: 'crea.vue.tirerCarriere',
 };
 
-/** Le libellé d'un geste : ce qu'il tire, au dé de sa table et pour ses PX, la relance de carrière (sans PX,
- *  « Relancer »), la carrière de son second lancer, les Talents et leurs dés, le Talent relancé, l'origine du nom ;
+/** Le libellé d'un geste : ce qu'il tire, au dé de sa table et pour son gain, la relance de
+ *  carrière (sans gain, « Relancer »), la carrière de son second lancer, les Talents et leurs dés, le Talent relancé, l'origine du nom ;
  *  sinon son verbe (`LIBELLE_DU_GESTE`). */
 function libelleDuGeste(r: Rubrique<'geste'>): string {
   const d = r.donnees;
   switch (d?.genre) {
-    case 'tirage': return t(LIBELLE_DU_TIRAGE[r.geste.geste]!, { die: formatDice(d.de), px: d.px });
-    case 'relance': return d.px ? t('crea.vue.deuxJetsDePlus', { px: d.px }) : t('crea.vue.relancerCarriere');
+    case 'tirage': return t(LIBELLE_DU_TIRAGE[r.geste.geste]!, { die: formatDice(d.de), gain: libelleDuGain(d.gain) });
+    case 'relance': {
+      const gain = libelleDuGain(d.gain);
+      return gain ? t('crea.vue.deuxJetsDePlus', { gain }) : t('crea.vue.relancerCarriere');
+    }
     case 'variante': return t('crea.vue.secondLancer', { carriere: d.carriere.nom });
     case 'talents': return t('crea.vue.tirerTalents', { n: d.n, die: listeEt([...new Set(d.des.map(formatDice))]) });
     case 'relanceDeTalent': return t('crea.vue.relancerTalent', { nom: d.talent.nom });
@@ -131,34 +156,40 @@ function libelleDuChoix(r: Rubrique<'choix'>): string {
     case 'specialite': return t('crea.vue.specialite', { nom: s.competence.nom });
     case 'utilisation': return t('crea.vue.utilisation', { nom: s.talent.nom });
     case 'sorts': return t('crea.vue.sortsMineurs', { n: s.quota });
+    case 'dotationsDuNiveauSuivant': return t('crea.vue.dotationsDuNiveauSuivant', { n: s.quota });
     case 'branche': return t('crea.vue.auChoix');
   }
 }
 
-/** Le libellé d'une option : son nom ; son nombre ; un palier de Compétence de race, signé ; une méthode et son gain
- *  de PX ; la couleur unique des yeux. */
+/** Le libellé d'une option : son nom ; ses Atouts, joints par une virgule ; son nombre ; un palier de Compétence de
+ *  race, signé ; une méthode et son gain ; la couleur unique des yeux. */
 function libelleDOption(o: Rubrique<'choix'>['options'][number]): string {
   switch (o.genre) {
     case 'nom': return o.nom;
+    case 'atouts': return o.atouts.map((a) => a.nom).join(', ');
     case 'nombre': return String(o.n);
     case 'palier': return o.n ? avecSigne(o.n) : '0';
     case 'methode': {
       const methode = t(`crea.vue.methode.${o.methode}`);
-      return o.px ? t('crea.vue.methodeEtPx', { methode, px: o.px }) : methode;
+      const gain = libelleDuGain(o.gain);
+      return gain ? t('crea.vue.methodeEtPx', { methode, gain }) : methode;
     }
     case 'uneSeuleCouleur': return t('crea.vue.uneSeuleCouleurDesYeux');
   }
 }
 
-/** Une valeur en puce : son libellé, sa valeur, son détail (la Caractéristique en toutes lettres, la description). Le
- *  gain de PX d'une page est signé, le total de la présentation un nombre ; une entité, un Talent ou le nom du héros
- *  (`nom`) se nomment au libellé, le nom tiré (`nomTire`) à la valeur. */
+/** Une valeur en puce : son libellé, sa valeur, son détail (la Caractéristique en toutes lettres, la description). Une
+ *  part du gain d'une page se dit par sa part (`partDuGain`), le total de la présentation un nombre, les premiers tirages
+ *  gardés leur Destin, une langue courante ses points ; une entité, un Talent ou le nom du héros (`nom`) se nomment au
+ *  libellé, le nom tiré (`nomTire`) à la valeur. */
 function puceDeValeur(r: Rubrique<'valeur'>): Puce {
   const v = r.donnee;
   const [libelle, valeur, detail] = ((): [string, string | null, string | null] => {
     switch (v.genre) {
-      case 'gainDePx': return [t('crea.vue.px'), t('crea.vue.gainDePx', { px: v.px }), null];
+      case 'gain': return [t(LIBELLE_DE_LA_PART[v.part]), partDuGain(v.part, v.n), null];
       case 'pxTotal': return [t('crea.vue.px'), String(v.px), null];
+      case 'ohFickleFate': return [t('crea.vue.ohFickleFate'), t('crea.vue.gainDeDestin', { n: v.destin }), null];
+      case 'langue': return [v.nom, t('crea.vue.langueCourante', { n: v.points }), null];
       case 'carac': return [charAbr(v.cle), v.valeur === null ? null : String(v.valeur), CHAR_LABELS[v.cle]];
       case 'entite': return [v.nom, null, null];
       case 'talent': return [v.nom, v.etat && t(`crea.vue.${v.etat}`), null];
@@ -216,10 +247,10 @@ export interface ZonesDeLaCreation {
  *  héros nouveau (`refusDUnNouveauHeros`), ou qui la ferme, pressé ; puis sa page ouverte, son titre et son rang, ses
  *  rubriques, ses gestes : la précédente, la suivante, refusée par `refusDeLaPage`, et à la dernière l'engagement,
  *  refusé par `refusDEngagement`, en focus. Sans création, ses zones sont vides. */
-export function zonesDeLaCreation(etat: Pick<Partie, 'battle' | 'party' | 'net'>, c: CreationOuverte | null): ZonesDeLaCreation {
+export function zonesDeLaCreation(etat: Pick<Partie, 'battle' | 'party' | 'net' | 'possessions'>, c: CreationOuverte | null): ZonesDeLaCreation {
   const creer = bouton('creation', t('ecran.creation.creer'), c ? null : { geste: 'ouvrir', args: [] }, c ? null : refusDUnNouveauHeros(etat), c !== null);
   if (!c) return { 'groupe.gestes': [creer], 'creation.titre': [], 'creation.corps': [], 'creation.gestes': [] };
-  const pages = pagesDeCreation();
+  const pages = pagesDeCreation(c.brouillon);
   const rang = pages.indexOf(c.page);
   const precedente = pages[rang - 1];
   const suivante = pages[rang + 1];

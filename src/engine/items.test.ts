@@ -45,6 +45,7 @@ import {
   reachRankOf,
   isUnarmed,
   weaponFromItem,
+  profilDArmeDuGabarit,
   lacherLArme,
   tientUneArme,
   porteeDeTir,
@@ -119,6 +120,12 @@ describe('itemFromTrappingById — Allonge (mêlée) ⊥ Portée (distance), LDB
     expect(hall.reach).toBe('Longue');
     expect(hall.range).toBeNull();
   });
+});
+
+it('l’aperçu d’une arme ignore l’UID de l’objet du catalogue fourni', () => {
+  const objet = itemFromTrappingById('epee-batarde', idsDeTest)!;
+  expect(profilDArmeDuGabarit(objet)).not.toHaveProperty('uid');
+  expect(weaponFromItem(objet).uid).toBe(objet.uid);
 });
 
 describe('mutateurs de loadout (purs)', () => {
@@ -392,6 +399,20 @@ describe('ensureDefaultLoadout', () => {
     const soloMelee = hero([w('e', 'Epee', { subType: 'Base', hands: 1 })]);
     ensureDefaultLoadout(soloMelee);
     expect(soloMelee.loadouts!.map((l) => l.main)).toEqual(['e', undefined]);
+  });
+
+  it('le 2nd set tient une 2e arme à distance éligible en secondaire sous une principale éligible à 1 main (LDB 14 l.138)', () => {
+    const pistolet = (uid: string) => ({ ...itemFromTrappingById('pistolet', idsDeTest)!, uid, equipped: true });
+    const arc = w('arc', 'Arc', { kind: 'distance', subType: 'Arc', hands: 2, equipped: true, damage: { plusBF: false, flat: 9 } });
+    const deux = hero([pistolet('p1'), pistolet('p2')]);
+    ensureDefaultLoadout(deux);
+    expect(deux.loadouts![1]).toMatchObject({ main: 'p1', secondaire: 'p2' });
+    const sousLArc = hero([arc, pistolet('p2')]);
+    ensureDefaultLoadout(sousLArc);
+    expect([sousLArc.loadouts![1].main, sousLArc.loadouts![1].secondaire], 'l’arc tient les deux mains').toEqual(['arc', undefined]);
+    const sousLaFronde = hero([{ ...itemFromTrappingById('fronde', idsDeTest)!, uid: 'f1', equipped: true }, pistolet('p2')]);
+    ensureDefaultLoadout(sousLaFronde);
+    expect(sousLaFronde.loadouts![1].secondaire, 'la fronde n’est pas de la paire').toBeUndefined();
   });
 
   it('héros sans arme distance équipée : actif = Set I ; sans mêlée : actif = Set II', () => {
@@ -706,7 +727,7 @@ describe('items — recomputeLoadout / encombrement', () => {
     const c = { characteristics: { force: 30, endurance: 30 }, talents: [{ talentId: 'costaud', times: 1 }] } as unknown as Combatant;
     expect(maxEncumbrance(c)).toBe(3 + 3 + 2); // BF+BE + Costaud×2
   });
-  it("totalEncumbrance : `sizeFor` ne double JAMAIS l'Enc à l'exécution — le catalogue ogre est déjà saisi à son Enc final (ADE II 2 l.604/l.708, valeurs vérifiées contre les tables l.609-654)", () => {
+  it("totalEncumbrance : `sizeFor` ne double JAMAIS l'Enc à l'exécution — le catalogue ogre est déjà saisi à son Enc final (ADE II 2 l.651/l.755, valeurs vérifiées contre les tables l.656-701)", () => {
     const native = { items: [item({ label: 'Massue ogre', enc: 2, sizeFor: 'grande' })] } as unknown as Combatant;
     expect(totalEncumbrance(native)).toBe(2);
     const noSizeFor = { items: [item({ label: 'Épée', enc: 1 })] } as unknown as Combatant;
@@ -785,15 +806,22 @@ describe('Dégâts d’armure (LDB 63 l.19-21)', () => {
   const heroWith = (items: ItemInstance[]): Combatant =>
     ({ characteristics: { force: 30, endurance: 30 }, items, armour: emptyArmour() }) as unknown as Combatant;
 
-  it('recomputeLoadout dérive la PA NETTE des dégâts (pa − damageTaken, plancher 0)', () => {
-    const c = heroWith([item({ kind: 'armor', pa: 3, locs: ['corps'], equipped: true, damageTaken: 1 })]);
+  it('recomputeLoadout dérive la PA NETTE des dégâts de l’Emplacement (plancher 0)', () => {
+    const c = heroWith([item({ kind: 'armor', pa: 3, locs: ['corps'], equipped: true, usure: { corps: 1 } })]);
     recomputeLoadout(c);
     expect(c.armour.corps).toBe(2);
   });
-  it('pièce réduite à 0 (damageTaken ≥ pa) → n’apporte plus de PA', () => {
-    const c = heroWith([item({ kind: 'armor', pa: 2, locs: ['corps'], equipped: true, damageTaken: 5 })]);
+  it('Emplacement inutilisable (Dégâts > PA) → n’apporte plus de PA à cet Emplacement, la pièce protège les autres', () => {
+    const c = heroWith([item({ kind: 'armor', pa: 2, locs: ['brasG', 'brasD', 'corps'], equipped: true, usure: { corps: 3 } })]);
     recomputeLoadout(c);
-    expect(c.armour.corps).toBe(0);
+    expect(c.armour).toMatchObject({ corps: 0, brasG: 2, brasD: 2 });
+  });
+  it('damageArmour : une cotte de mailles touchée au Corps ne perd ses PA qu’au Corps (LDB 63 l.19)', () => {
+    const c = heroWith([item({ kind: 'armor', pa: 2, locs: ['brasG', 'brasD', 'corps'], equipped: true })]);
+    recomputeLoadout(c);
+    damageArmour(c, 'corps');
+    expect(c.armour).toMatchObject({ corps: 1, brasG: 2, brasD: 2 });
+    expect(c.items![0].usure).toEqual({ corps: 1 });
   });
   it('damageArmour (héros) : endommage la pièce la plus solide + re-dérive', () => {
     const c = heroWith([item({ kind: 'armor', pa: 3, locs: ['corps'], equipped: true })]);
@@ -1031,7 +1059,7 @@ describe('Munitions & rechargement', () => {
     const munitions = trappings.filter((t) => t.categorie === 'ammunition');
     const charge = (armeId: string, munitionId: string) => chargeLArme(findTrappingById, objet(munitionId), objet(armeId));
     const armesQuiChargent = (munitionId: string) => distances.filter((a) => charge(a.id, munitionId)).map((a) => a.id).sort();
-    it('Pistolet : balle et poudre seule parmi les munitions à poudre que le livre réserve (LDB 62 l.131 ; AA 08 l.517, l.521, l.534 ; ADE II 02 l.665)', () => {
+    it('Pistolet : balle et poudre seule parmi les munitions à poudre que le livre réserve (LDB 62 l.131 ; AA 08 l.517, l.521, l.534 ; ADE II 02 l.712)', () => {
       expect(charge('pistolet', 'balle-et-poudre')).toBe(true);
       for (const m of ['petites-munitions-et-poudre', 'munitions-improvisees-et-poudre', 'ferraille-et-poudre', 'balle-crache-plomb', 'boulet-crache-plomb', 'grappin-munition', 'bombe-explosive'])
         expect(charge('pistolet', m), m).toBe(false);
@@ -1043,15 +1071,15 @@ describe('Munitions & rechargement', () => {
       ['grappin-munition', ['mortier-a-main']], // AA 08 l.534
       ['bombe-explosive', ['mortier-a-main']], // AA 08 l.521-523
       ['balle-de-gros-calibre-et-poudre', ['haquebute', 'mortier-a-main']], // AA 08 l.517
-      ['balle-crache-plomb', ['canon-crache-plomb']], // ADE II 02 l.665
-      ['boulet-crache-plomb', ['canon-crache-plomb']], // ADE II 02 l.665
+      ['balle-crache-plomb', ['canon-crache-plomb']], // ADE II 02 l.712
+      ['boulet-crache-plomb', ['canon-crache-plomb']], // ADE II 02 l.712
     ])('les armes à distance qui chargent %s : exactement %j', (munitionId, attendues) => {
       expect(armesQuiChargent(munitionId)).toEqual(attendues);
     });
     it.each([
       ['tromblon', 'petites-munitions-et-poudre'], // AA 08 l.482
       ['mortier-a-main', 'bombe-explosive'], // AA 08 l.509
-      ['canon-crache-plomb', 'balle-crache-plomb'], // ADE II 02 l.665
+      ['canon-crache-plomb', 'balle-crache-plomb'], // ADE II 02 l.712
     ])('%s : sa munition représentative est %s', (armeId, munitionId) => {
       expect(objet(armeId).defaultAmmo).toBe(munitionId);
     });

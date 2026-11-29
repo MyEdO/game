@@ -141,7 +141,7 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
     get().partirEnVoyage('r1', 'mer', { cadence: 'commande' });
     const day = get().travelPlan!.log!.slice(-1)[0]!;
     // Un RÉSUMÉ DR par Test (ligne « … : DR … → succès/échec ») au journal du jour, + les entrées.
-    const drLines = day.lines.filter((l) => /DR .* → (succès|échec)/.test(l.text)).length;
+    const drLines = day.lines.filter((l) => /DR .* → (succès|échec)/.test(l.entree.texte)).length;
     const kinds = new Set(day.entries!.map((e) => (e.id ?? '').split('-')[1]));
     expect(drLines).toBeGreaterThanOrEqual(kinds.size); // au moins une trace par nature de Test joué
   });
@@ -159,7 +159,7 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
     banc.setState({ party: get().party.map((h, i) => (i === 0 ? { ...h, skills: [...h.skills, { id: 'voile', characteristic: 'agilite' as const, advances: 10 }] } : h)) });
     get().partirEnVoyage('r1', 'mer', { cadence: 'commande', seaPace: 1 });
     const day = get().travelPlan!.log!.slice(-1)[0]!;
-    const journal = get().journal;
+    const journal = get().journal.map((e) => e.texte);
     const rows = (day.entries ?? []).filter((e) => e.d);
     expect(rows.length).toBeGreaterThan(0);
     for (const e of rows) {
@@ -167,7 +167,7 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
       expect(journal.filter((l) => l.includes(de)), `dé de bande RE-dit au journal (${e.id} — ${de}) :\n${journal.join('\n')}`).toEqual([]);
     }
     // Forcer le rythme (MDG 13 l.95-107) : étape MONO du tableau auto-résolu — le journal EST sa seule surface.
-    const monos = journal.filter((l) => /^.+ — (Voile|Ramer) \([^()]+\) : \d+\/\d+ → (réussi|échec) \(DR [+-]\d+\)\.$/.test(l));
+    const monos = journal.filter((l) => /^.+ — (Voile|Ramer) \([^()]+\) : \d+\/\d+, (réussi|échec) \(DR [+-]\d+\)\.$/.test(l));
     expect(monos.length, `ligne de dé du MONO attendue au journal :\n${journal.join('\n')}`).toBe(1);
   });
 });
@@ -243,7 +243,7 @@ describe('descente FLUVIALE COMMANDÉE (#91) — routine sans modale par jet', (
     runRiverDays(get, set);
     expect(get().pendingCascade).toBeNull(); // #91 : plus de modale par jet en route commandée
     expect(get().pendingRest).toBeTruthy(); // la journée s’est jouée puis la halte de nuit s’ouvre
-    expect(get().journal.some((l) => /Progression du jour/.test(l))).toBe(true); // trace du jour au PV
+    expect(get().journal.map((e) => e.texte).some((l) => /Progression du jour/.test(l))).toBe(true); // trace du jour au PV
   });
 
   it('en JOUR-PAR-JOUR la même journée ouvre la cascade influençable (comportement historique)', () => {
@@ -309,10 +309,10 @@ describe('rangées d’équipage — le libellé de ligne est DÉRIVÉ de la Com
       const cur = p.participants[p.cursor];
       if (cur?.participants?.length) {
         for (const part of cur.participants) {
-          expect(part.skill, 'la Compétence lancée est une DONNÉE (id), pas un texte').toBeTruthy();
+          expect(part.teste.skill, 'la Compétence lancée est une DONNÉE (id), pas un texte').toBeTruthy();
           expect(part.roleId, 'le rôle tenu voyage en id — provenance').toBeTruthy();
           // Le libellé RENDU vient du catalogue, spécialisation comprise.
-          const attendu = refLabel('skills', part.skill!);
+          const attendu = refLabel('skills', part.teste.skill!);
           expect(attendu.length).toBeGreaterThan(0);
           expect(CREW_ROLES.some((r) => r.label === attendu), 'jamais un libellé de RÔLE').toBe(false);
         }

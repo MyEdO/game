@@ -1,3 +1,4 @@
+import { setEngaged } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -64,7 +65,7 @@ describe('Course (Courir) — modale du Test `course` (LDB 15 l.41)', () => {
   });
 
   // Journal : la fenêtre de Course a MONTRÉ le dé ; le journal ne porte que la CONSÉQUENCE, la distance
-  // parcourue (Décision 1b, `noyau/rollSeam.ts` `Consequence`).
+  // parcourue (Décision 1b, `engine/faits.ts` `Applique`).
   it('jetValider@course journalise la seule conséquence : les cases parcourues', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H } = setup();
@@ -74,7 +75,7 @@ describe('Course (Courir) — modale du Test `course` (LDB 15 l.41)', () => {
     const parcouru = banc.getState().battle!.movementUsed ?? 0;
     banc.getState().jetValider('course');
     const b = banc.getState().battle!;
-    const lignes = b.log.slice(avant).map((e) => e.text);
+    const lignes = b.log.slice(avant).map((e) => e.entree.texte);
     const arrivee = b.combatants.find((c) => c.id === H.id)!.pos!;
     const court = arrivee.x !== 16 || arrivee.y !== 10;
     expect(lignes).toEqual([t('cs.run', { name: nomDe(H), cost: (b.movementUsed ?? 0) - parcouru, short: court ? t('cs.fragRunShort') : '' })]);
@@ -82,7 +83,7 @@ describe('Course (Courir) — modale du Test `course` (LDB 15 l.41)', () => {
 
   it('Engagé → ouvrirLaCourse n’ouvre rien (il faut se désengager d’abord)', () => {
     const { H } = setup();
-    H.engagedWith = ['x'];
+    setEngaged(H, banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi')!);
     banc.setState({ battle: { ...banc.getState().battle! } });
     banc.getState().ouvrirLaCourse({ x: 16, y: 10 });
     expect(banc.getState().pendingRun).toBeNull();

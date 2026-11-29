@@ -22,7 +22,7 @@ import {
 } from '../engine/combat';
 import { reverseRoll } from '../engine/tests';
 import { makeRNG } from '../engine/dice';
-import { recomputeLoadout } from '../engine/items';
+import { armureUtilisable, recomputeLoadout } from '../engine/items';
 import { setRule } from '../engine/policy';
 import { testScene } from '../scenes/test-fixture';
 import { locationLabel, type Combatant, type HitLocation, type ItemInstance, type Weapon } from '../engine/types';
@@ -122,7 +122,7 @@ describe('aperçu au jet = application, par `compteDuCoup`', () => {
     expect(attendu, 'LDB 60 l.50 : la pièce cassée ne protège plus').toBe(woundsAtCritLocation(res, epee, intacte, lieu) + 2);
     expect(apercu.blessures).toBe(attendu);
     expect(apercu.critiques).toBe(1);
-    expect((apres.items!.find((i) => i.uid === 'p1')!.damageTaken ?? 0)).toBeGreaterThan(2);
+    expect(armureUtilisable(apres.items!.find((i) => i.uid === 'p1')!)).toBe(false);
     expect(applique).toEqual({ critiques: apercu.critiques, blessures: apercu.blessures, lieu: apercu.lieu });
   });
 
@@ -189,7 +189,7 @@ describe('le verdict de relance naît sur la cible au compte', () => {
       resolveCastChain(banc.getState, banc.setState);
       draineCascade(banc.getState, 200, () => 1);
       return {
-        journal: banc.getState().battle!.log.map((l) => l.text).join('\n'),
+        journal: banc.getState().battle!.log.map((l) => l.entree.texte).join('\n'),
         touche: locationLabel(hitLocationByShape(reverseRoll(jet.roll), cible.bodyShape), cible.bodyShape),
       };
     }
@@ -242,7 +242,7 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
   const viseeApres = inBattleId(bataille, cible.id)!;
   const ligneAppliquee = bataille.log.slice(debutDuJournal).find((evenement) =>
     evenement.kind === 'tir' && evenement.actorId === H.id && evenement.targetId === victime.id
-  )?.text;
+  )?.entree.texte;
   const applique = {
     critiques: (victimeApres.criticalWounds ?? 0) - (avant.criticalWounds ?? 0),
     blessures: res.woundsLost ?? 0,

@@ -112,7 +112,7 @@
     "type": "primitives.manifest",
     "label": "DeDeTable/deDeLaTableTiree/deDeTirageDe/facesDuDe/bandeAuDe",
     "fichier": "src/engine/tables.ts",
-    "concept": "dé d'une table tirée (#1667) : une marque de type (`DeDeTable`) que seul `deDeLaTableTiree` forge, depuis le `die` du nœud qui le porte (la table, ou le sous-tirage qui départage ses rangées), un `DiceSpec` NdM (`deDeTirageSchema`, `src/data/schemas/grammaire/valeurs.ts`) et jamais une expression ; `deDeTirageDe` (`src/data/rangees.ts`) le lit sur un document à rangées ; `facesDuDe` (plus grand total) et `bandeAuDe` (bande précédée de son dé) ne prennent que lui, un dé écrit en littéral ne compile pas ; une étape de cascade à table le lit sur `TableStepDef.die` (`src/noyau/cascade.ts`, `tableSpec`), son seul porteur : une `CascadeTableDecl` n'en porte aucun",
+    "concept": "dé d'une table tirée (#1667) : une marque de type (`DeDeTable`) que seul `deDeLaTableTiree` forge, depuis le `die` du nœud qui le porte (la table, ou le sous-tirage qui départage ses rangées), un `DiceSpec` NdM (`deDeTirageSchema`, `src/data/schemas/grammaire/valeurs.ts`) et jamais une expression ; `deDeTirageDe` (`src/data/schemas/rangees.ts`) le lit sur un document à rangées ; `facesDuDe` (plus grand total) et `bandeAuDe` (bande précédée de son dé) ne prennent que lui, un dé écrit en littéral ne compile pas ; une étape de cascade à table le lit sur `TableStepDef.die` (`src/noyau/cascade.ts`, `tableSpec`), son seul porteur : une `CascadeTableDecl` n'en porte aucun",
     "perimetre": "tout tirage, toute faces et toute bande d'une table qui porte son dé en donnée (moteur, flux, Codex, atelier)",
     "verrou": "tsc (src/engine/tables.test.ts, `@ts-expect-error`) ; murs/marques (src/noyau/built-brand-lint.test.ts)"
   },
@@ -120,7 +120,7 @@
     "id": "rangeesDe",
     "type": "primitives.manifest",
     "label": "rangeesDe/RangeeDe",
-    "fichier": "src/data/rangees.ts",
+    "fichier": "src/data/schemas/rangees.ts",
     "concept": "rangées VIVANTES d'un document à rangées (`options.rangee`), lues dans le module JSON de son fichier (racine que le seam mute en place) et, dans un fichier à plusieurs documents, par id de document — typées par le schéma de rangée que le def exporte",
     "perimetre": "tout lecteur d'une table de donnée (moteur, seam, Codex)",
     "verrou": "tsc : la rangée a le type dérivé du schéma du def (`z.output`), l'id de document est exigé pour la famille `entite` ; fail-fast à l'exécution sur un document absent"
@@ -129,7 +129,7 @@
     "id": "datasetDe",
     "type": "primitives.manifest",
     "label": "datasetDe/DatasetDe/EntreeDe",
-    "fichier": "src/data/datasets.ts",
+    "fichier": "src/data/schemas/datasets.ts",
     "concept": "dataset VIVANT d'un document entier, lu dans le module JSON de son fichier (racine que le seam mute en place) — typé par la sortie du schéma que le def exporte (`DatasetDuDocument`, `grammaire/document.ts`) ; `EntreeDe` en est l'entrée",
     "perimetre": "tout lecteur d'un dataset (registre `src/data/index.ts`, moteur, noyau) qui ne relit pas une table à rangées (`rangeesDe`)",
     "verrou": "tsc : un champ renommé au schéma du def rougit ses lecteurs"
@@ -164,10 +164,10 @@
   {
     "id": "actorIn",
     "type": "primitives.manifest",
-    "label": "actorIn/inBattleId/ecrireActeur/combattantsDeLaSerie",
+    "label": "actorIn/acteursEnJeu/apresLeReport/inBattleId/ecrireActeur/combattantsDeLaSerie",
     "fichier": "src/noyau/monde/combatants.ts",
-    "concept": "combattant par id — combat, ou groupe et combattants de la série d'attaques subies, vs en-combat-seulement ; écriture par id dans le groupe ET la file de combat",
-    "perimetre": "toute résolution d'acteur ; toute écriture d'un héros ou d'un combattant par id (#2312)",
+    "concept": "combattant par id dans les acteurs en jeu — la file de combat, après le report le groupe et la file hors du groupe, hors combat le groupe et les combattants de la série d'attaques subies —, vs en-combat-seulement ; écriture par id dans le groupe ET la file de combat",
+    "perimetre": "toute résolution d'acteur ; toute écriture d'un héros ou d'un combattant par id (#2312, #4860)",
     "verrou": "in-battle-find-guard.test.ts"
   },
   {
@@ -175,7 +175,7 @@
     "type": "primitives.manifest",
     "label": "touchActors",
     "fichier": "src/noyau/combatOrParty.ts",
-    "concept": "re-rendu après mutation EN PLACE d'un acteur : notifie la file de combat en combat, sinon le groupe et la série d'attaques subies",
+    "concept": "re-rendu après mutation EN PLACE d'un acteur : notifie la file de combat en combat, et le groupe après le report, sinon le groupe et la série d'attaques subies",
     "perimetre": "toute mutation en place d'un combattant ou d'un héros (#2312)",
     "verrou": "couture-de-retour.hors-store.test.ts"
   },
@@ -303,7 +303,7 @@
     "fichier": "src/data/schemas/grammaire/prose.ts",
     "concept": "composition d'une prose nommée et de sa provenance locale depuis le registre PROSES_NOMMEES, avec exclusivité automatique pour la narration et source seule pour un document ; lecture de la déclaration pendant la co-descente",
     "perimetre": "ouverture, stade d'indice, document narratif, terrain de bataille, introduction, refus de route, sous-titres d'ouverture et clôture, objectif, faveur, enjeu, narration d'op, invite de choix, réplique et journal ; porteurs folio ou adresse ; gardes des projets livrés et classifications locales des schémas",
-    "verrou": "src/data/schemas/grammaire/prose-nommee.test.ts, src/scenes/bundled-projects.test.ts"
+    "verrou": "src/data/schemas/grammaire/prose-nommee.test.ts, src/noyau/provenance-du-paquet.test.ts"
   },
   {
     "id": "identites",
@@ -509,26 +509,35 @@
     "label": "trappingsInstanciables/trappingDesObjetsPuisDuCatalogue",
     "fichier": "src/data/index.ts",
     "concept": "vue des trappings instanciables par id (`INSTANCIABLE_PAR_ID`) que lit tout producteur d'ids d'objet ; chaîne de résolution « objets d'abord, puis catalogue », paramétrée par la liste d'objets (campagne jouée, projet édité)",
-    "perimetre": "fabrication, commande, stock marchand, conjuration, armes choisissables, galeries, `objetDuNarratif` (jeu), Effet `giveTrapping` (éditeur)",
+    "perimetre": "conjuration, armes choisissables, galeries, `objetDuNarratif` (jeu), Effet `giveTrapping` (éditeur)",
     "verrou": "src/data/trappings-vue-guard.test.ts (construction `lectureBruteDeCollection`)"
+  },
+  {
+    "id": "trappingsEnVente",
+    "type": "primitives.manifest",
+    "label": "trappingsEnVente/bandeDe",
+    "fichier": "src/data/index.ts",
+    "concept": "vue des trappings OFFERTS au joueur : les instanciables ouverts par leur règle optionnelle (`gatedByRule`), moins les pièces d'armure qu'une armure d'une pièce remplace (`bandeDe`, sa règle active, armures de monture exclues)",
+    "perimetre": "fabrication (`craftCatalog`), commande (`orderCatalog`), stock marchand (`computeFreshStockLines`) ; `bandeDe` : cases de carrière (`casesDeCarriere.ts`), conversion des possessions (`armuresRapides`, `src/engine/items.ts`)",
+    "verrou": "src/data/armure-regles-rapides.test.ts"
   },
   {
     "id": "texteDUneAdresse",
     "type": "primitives.manifest",
     "label": "aligner/estDeContenu/unitesDe/unitesDeLAdresse/unitesDuBloc/unitesDuTexte/memeTexte/filDuChapitre/positionDuBloc/couvertureDe",
-    "fichier": "src/data/source/decoupe.ts",
+    "fichier": "src/data/schemas/source/decoupe.ts",
     "concept": "décideur de texte d'une adresse de prose : filDuChapitre est le fil d'un chapitre (le titre de chaque section en gras à son ouverture, puis ses blocs) et positionDuBloc la position d'un bloc sur ce fil ; unitesDe, unitesDeLAdresse et unitesDuBloc produisent les unités que le rendu d'un fragment (un intervalle du fil, titres intermédiaires compris), d'une adresse (la tête d'un fragment qui en suit un autre précédée d'une ligne vide) ou d'un bloc assemble (celles d'un bloc mémoïsées et gelées, la bannière absorbée et la légende d'une table marquées habillage) ; couvertureDe dit les positions qu'un fragment cite (et la case d'une cellule), que lisent le verrou de chevauchement et l'éditeur ; unitesDuTexte prépare un texte libre (un paragraphe découpé comme un bloc, une ligne de titre markdown traduite en titre du fil), aligner décide texte libre contre rendu sur le CONTENU des deux côtés (estDeContenu : la séparatrice de table est de la syntaxe), un habillage consommé entier ou sauté (égalité = ajoute vide, partie stricte sinon, témoin nommé, localisation jamais bornée par un habillage), memeTexte compare une clé ou un rendu à un rendu",
     "perimetre": "toute comparaison de deux textes au sens de normText : judge et verifier (scripts/source/derive-decoupes.mjs), résolution de cellule, éditeur d'adresse",
-    "verrou": "src/texte-normalise-guard.test.ts ; src/data/source/texte-d-adresse.test.ts ; src/data/source/aligner-oracle.test.ts"
+    "verrou": "src/texte-normalise-guard.test.ts ; src/data/schemas/source/texte-d-adresse.test.ts ; src/data/schemas/source/aligner-oracle.test.ts"
   },
   {
     "id": "constructeursDAdresse",
     "type": "primitives.manifest",
     "label": "fragmentBlocs/intervalleDe/fragmentCellule/scelle/adresseDe/ouDe/ouDeLAdresse/MIN_FRAGMENT/MAX_FRAGMENTS",
-    "fichier": "src/data/source/decoupe.ts",
+    "fichier": "src/data/schemas/source/decoupe.ts",
     "concept": "constructeurs d'une adresse de prose : fragmentBlocs et fragmentCellule bâtissent un fragment depuis un choix (section, bornes et section de fin d'un intervalle ; section, clé de ligne, colonne, table), intervalleDe l'intervalle du fil d'un bloc de départ à un bloc de fin, tous deux sous la forme canonique (une fin dans la section de départ ne s'écrit pas), scelle pose son empreinte au texte résolu (vide s'il ne résout pas), adresseDe adresse une section entière ou la légende et le bloc d'une table — le tableau entier —, et, sa fin posée, l'intervalle qu'elles ouvrent (erreur de résolution nommée sur une section sans bloc) ; ouDe et ouDeLAdresse désignent un fragment et une adresse ; MIN_FRAGMENT et MAX_FRAGMENTS sont les bornes uniques d'un fragment discriminant et d'un montage",
     "perimetre": "toute construction d'un fragment ou d'une adresse : éditeur d'adresse, renvois, chercheurs de judge, CLI de découpe, relocaliseur, migrations",
-    "verrou": "src/construction-de-fragment-guard.test.ts ; src/data/source/decoupe.test.ts"
+    "verrou": "src/construction-de-fragment-guard.test.ts ; src/data/schemas/source/decoupe.test.ts"
   },
   {
     "id": "lieuxDUnTexte",
@@ -537,7 +546,7 @@
     "fichier": "scripts/source/lieux.mjs",
     "concept": "lieux d'un texte dans son livre par la relation de texte (aligner) : les suites minimales de blocs contigus au fil qui le contiennent, un bloc seul compris ; plusPetiteUnite est l'adresse la plus petite qui contient un lieu (le tableau entier par adresseDe quand une table l'ouvre) ; prouver établit une adresse figée (résolution, contenance et ajoute consigné, unicité du lieu, plus petite unité)",
     "perimetre": "raison d'un ECHEC de judge (scripts/source/derive-decoupes.mjs) et migrations qui adressent une prose par table figée (scripts/migrations/lib/adressesFigees.mjs)",
-    "verrou": "src/data/regles-adresses-prouvees.test.ts ; src/data/source/aligner-oracle.test.ts"
+    "verrou": "src/data/regles-adresses-prouvees.test.ts ; src/data/schemas/source/aligner-oracle.test.ts"
   },
   {
     "id": "freeAttackWeapon",
@@ -580,9 +589,9 @@
     "type": "primitives.manifest",
     "label": "confierLaSuite/cloturer/Suite (pendings.ts)",
     "fichier": "src/noyau/combatEffects.ts",
-    "concept": "suite d'un appelant qui rend la main : liste ordonnée de clôtures sérialisables, confiée en APPEND au porteur qui tient la main et rejouée à sa clôture dans l'ordre de la confidence",
-    "perimetre": "hôtes d'`executerFlow` de scène et de combat, lots d'Effets, déclencheurs, effets programmés, clôtures de verbe (dialogue, horloge, victoire)",
-    "verrou": "src/noyau/chute-a-la-porte.hors-store.test.ts, src/noyau/roll-seam-exclusivity-guard.test.ts"
+    "concept": "suite d'un appelant qui rend la main (`MAIN_RENDUE`) : liste ordonnée de clôtures sérialisables, confiée en APPEND au porteur qui tient la main — dé à la porte, étape-hôte d'un geste (`differeLaSuite`) ou geste hors cascade (`PORTEURS_DE_GESTE`), lus à l'état par `comptePorteursDeSuite` — et rejouée à sa clôture dans l'ordre de la confidence",
+    "perimetre": "hôtes d'`executerFlow` de scène et de combat, lots d'Effets, décisions de Flow (`ouvrirEtConfier`), déclencheurs, effets programmés, sorties d'hôte, clôtures de verbe (dialogue, horloge, victoire)",
+    "verrou": "src/noyau/chute-a-la-porte.hors-store.test.ts, src/noyau/appelants-sous-le-geste.hors-store.test.ts, src/noyau/roll-seam-exclusivity-guard.test.ts"
   },
   {
     "id": "suiteDuCoup",
@@ -614,11 +623,38 @@
   {
     "id": "memoByRef",
     "type": "primitives.manifest",
-    "label": "memoByRef/memoByRefDeps/memoByDeps",
+    "label": "memoByRef/memoByRefDeps",
     "fichier": "src/noyau/monde/sceneMemo.ts",
-    "concept": "mémoïsation par IDENTITÉ, sans invalidation manuelle : `memoByRef` par référence de la clé (gelée en développement), `memoByDeps` d'une variante par jeu de dépendances comparées par `===` position par position, dont le constructeur reçoit la variante précédente, `memoByRefDeps` un `memoByDeps` par clé ; `memoByRef` et `memoByRefDeps` oublient toute valeur retenue à une écriture au catalogue (`versionDesDatasets`), un `memoByDeps` nu qui lit un catalogue reçoit cette version en dépendance",
-    "perimetre": "tout cache dérivé de la `Scene` ou d'un objet de donnée (volume du monde, toits, arêtes, opacité, cuisson du rendu web), et tout calcul qui reprend sa variante précédente",
+    "concept": "mémoïsation par IDENTITÉ datée par la version des datasets : `memoByRef` par référence de la clé (gelée en développement), `memoByRefDeps` un `memoByDeps` par clé ; tous deux oublient toute valeur retenue à une écriture au catalogue (`versionDesDatasets`), et composent le cœur sans version `memoParIdentite`/`memoParIdentiteEtDeps` (`src/lib/memoParIdentite.ts`)",
+    "perimetre": "tout cache dérivé de la `Scene` ou d'un objet de donnée (volume du monde, toits, arêtes, opacité, cuisson du rendu web)",
     "verrou": "src/noyau/monde/sceneMemo.test.ts ; mémo nourri d'un corpus refusé (`MEMOS`, `scripts/guards/lib/analyseRetenue.mjs`, `src/analyse-retention-guard.test.ts`)"
+  },
+  {
+    "id": "memoParIdentite",
+    "type": "primitives.manifest",
+    "label": "memoParIdentite/memoParIdentiteEtDeps/memoByDeps",
+    "fichier": "src/lib/memoParIdentite.ts",
+    "concept": "cœur de la mémoïsation par IDENTITÉ, sans version ni gel : `memoParIdentite` une valeur par référence de la clé, `memoByDeps` d'une variante par jeu de dépendances comparées par `===` position par position, dont le constructeur reçoit la variante précédente, `memoParIdentiteEtDeps` un `memoByDeps` par clé ; un `memoByDeps` nu qui lit un catalogue reçoit sa version en dépendance",
+    "perimetre": "tout calcul qui reprend sa variante précédente ; les lectures du catalogue passé en valeur (`src/data/schemas/catalogue/catalogue.ts`, `src/data/catalogueDuProcessus.ts`)",
+    "verrou": "src/noyau/monde/sceneMemo.test.ts ; mémo nourri d'un corpus refusé (`MEMOS`, `scripts/guards/lib/analyseRetenue.mjs`, `src/analyse-retention-guard.test.ts`)"
+  },
+  {
+    "id": "catalogue",
+    "type": "primitives.manifest",
+    "label": "composer/entreeDe/collectionDuCatalogue/regle/ouvertParSaRegle/catalogueDeTest",
+    "fichier": "src/data/schemas/catalogue/catalogue.ts",
+    "concept": "le CATALOGUE passé en valeur (#5069) : `composer(bibliotheque, { regles })` rend une valeur neuve, entrées à variantes effectives sous les règles de la composition, sans retrait ; `entreeDe(cle, id, cat)` lit une entrée par id sur une clé de dataset-liste, au type généré de sa collection (`CollectionDuDataset`), que rend entière `collectionDuCatalogue(cle, cat)`, seul lecteur d'une collection, vide quand `cat` ne porte pas son document ; `regle(id, cat)` le choix de la composition, sinon le défaut du registre de `cat` ; `ouvertParSaRegle(entree, cat)` le filtre d'offre ; `catalogueDeTest(livre)` (`catalogueDeTest.testkit.ts`) compose les seuls documents qu'une suite déclare, un document absent se lisant vide",
+    "perimetre": "toute règle qui lit la base en argument, et ses suites ; le pont vers la base vivante est `catalogueDuProcessus()` (`src/data/catalogueDuProcessus.ts`)",
+    "verrou": "src/data/schemas/catalogue/catalogue.test.ts ; src/data/catalogueDuProcessus.test.ts"
+  },
+  {
+    "id": "parserSousCatalogue",
+    "type": "primitives.manifest",
+    "label": "parserSousCatalogue/sousLeCatalogue",
+    "fichier": "src/data/schemas/catalogue/references.ts",
+    "concept": "le parse d'une donnée sous un catalogue passé (#5070) : le même `safeParse`, sous la fenêtre `{ ids, cat }` (`sousLeCatalogue`, `grammaire/ref.ts`, bornée à l'appel, levée et imbrication comprises) : le lecteur d'ids de `cat`, qui lit les documents de `cat` et les vocabulaires du moteur, et `cat`, que lit un raffinement croisé par `catalogueLu(...lus)` (`LecturesDuRaffinement`, accès paresseux, espaces déclarés : un type d'entité, ou la clé de fichier d'un document du `Catalogue` qu'aucun type ne désigne) ; une faute croisée est une fonction pure à `cat` requis (`refusDeLEntite`, `refusDePoseDesPonts`, `schemas/catalogue/poseDesPonts.ts`) que le parse et l'éditeur appellent ; hors fenêtre, `catalogueLu` lit le catalogue du processus (`catalogueDuProcessus`) ; le jugement d'un id, de sa sous-liste marquée ou discriminée, garde ses messages, ses paths et la sémantique des unions ; un document que `cat` ne porte pas se lit vide",
+    "perimetre": "toute porte qui juge les ids d'une donnée (feuilles `idDe`, `ref`, `refs`, clés de `recordDIds`) contre une bibliothèque candidate ou le catalogue d'une partie, sans `npm run gen` : `validateDocument`, `validateDataset` et `validerFormeVivante` (`schemas/validate.ts`) prennent `cat` requis, et leurs appelants hors de `schemas` le passent ; les portes du noyau (`parseProject`, `parseSceneDeProjet`, `lireSave`, `buildScene`, `validateScene`, `exigerUnProjetJouable`, `campagneDuPaquet`, lectures de composition) le reçoivent en dernier paramètre, `catalogueDuProcessus()` par défaut (fossile 2), qu'un appelant muni d'un vrai catalogue remplace (`get().catalogue`) ; la session d'édition porte le catalogue que l'hôte lui sert (`SessionDEdition.catalogue`, `ouvrirLEdition`), que le pont repose avant chaque geste (`sessionSousLeCatalogue`, fossile 9), et le passe à sa validation, à sa porte du projet, à sa table d'écriture, à son cadre de porteur et à l'inspecteur de l'hôte ; le Compendium juge une mutation sous la bibliothèque candidate (`validerMutation`, `src/data/atelierDuCodex.ts`) ; une suite juge une porte sous la base livrée augmentée de ses entrées (`catalogueAvec`, `src/data/catalogueAvec.testkit.ts`)",
+    "verrou": "src/data/schemas/catalogue/references.test.ts ; src/noyau/fautes-de-scene-sous-catalogue.test.ts ; src/data/parserSousCatalogue-equivalence.test.ts ; src/data/portes-sous-catalogue.test.ts ; src/noyau/portes-sous-catalogue.hors-store.test.ts ; src/data/atelierDuCodex-bibliotheque-candidate.test.ts ; src/noyau/edition/session-sous-catalogue.test.ts ; hotes/godot/pont/editeur-sous-catalogue.hors-store.test.ts"
   },
   {
     "id": "echapperRegex",
@@ -681,7 +717,7 @@
     "fichier": "scripts/guards/lib/corpusDesComptes.mts",
     "concept": "porte des comptes : volet STRUCTURES_REDECLARATIONS mesuré sur l’AST des defs, volet de un par site mesuré au schéma seul (DETTE_OPS : `OPS_NON_TYPEES` et refs à plat de `OP_DEFS`), volet STRUCTURES_LOCALES, volet SOURCE_FORMAT et plancher FEUILLES_D_ID (un chemin de schéma de document `idDe` à la base qui ne l’est plus à la tête, valeurs closes comprises, ou dont une alternative admet une valeur libre, refusé sans ligne de message qui l’admette), images de commits ou de l’index mesurées sous les détecteurs des deux bornes ; hausse et naissance refusées, un site né apparié à un disparu par le volet (`renommages`) n’est pas une naissance ; baisses dues au détecteur couvertes exactement par des trailers FAUX-POSITIF nommant collection, site canonique, ordinal et preuve",
     "perimetre": "évolution des redéclarations dans les defs, des structures locales, des feuilles idDe, des ops et du format du Source entre deux images Git",
-    "verrou": "scripts/guards/comptes-plage.test.mjs, src/comptes-plage.test.ts, scripts/hooks/stocks-nominatifs.test.mjs"
+    "verrou": "scripts/hooks/stocks-nominatifs.test.mjs"
   },
   {
     "id": "inventaireDeDette",
@@ -699,7 +735,7 @@
     "fichier": "scripts/guards/lib/structuresLocales.mts",
     "concept": "La mesure de dette de structure classe les nœuds objets, records ou non validants en D5, G, C, G1 et L. Le nom du schéma de document (`‹racine›#‹type›`, `nomDuDocument`) et le plus court chemin forment la clé, indépendamment du nombre de documents. Les branches sont nommées (`|<lazy>` en particulier) et la clé est injective. Une intersection ou un pipe et les enfants de même clé de leurs côtés forment des points conjoints (`pointsConjoints`). Chaque point se classe par ses objets et ses nœuds non validants ou, en leur absence, par ses records. G et C sont hors stock. La porte de `STRUCTURES_LOCALES` apparie les renommages par empreinte (`renommagesDeStructure` et `empreinteDeChamps` dans `occurrencesStock.mjs`).",
     "perimetre": "toute mesure de dette qui doit rester stable à l’ajout d’une donnée conforme (#2995) : elle ne lit que les defs",
-    "verrou": "src/data/structures-locales.test.ts, src/comptes-plage.test.ts"
+    "verrou": "src/data/structures-locales.test.ts"
   },
   {
     "id": "stockDeSites",
@@ -790,6 +826,15 @@
     "concept": "périmètre d'une déclaration gardée (hors de son foyer, dans son domaine) ; fichier retenu par un corpus",
     "perimetre": "toute construction réservée, recopie d'un canon, famille d'un garde-fou ; readCorpus",
     "verrou": "sourceCorpus.test.mjs"
+  },
+  {
+    "id": "porteDesProjets",
+    "type": "primitives.manifest",
+    "label": "porteDeTousLesProjets/porteDuProjet",
+    "fichier": "scripts/guards/lib/porteDesProjets.mjs",
+    "concept": "porte des projets (#5037) : la passe, frappée par le seul sceau que la serrure remet à la porte (`serrureDesProjets.mjs`), qu'exigent `listerDossier`, `listerEntrees`, `listerArbre`, `cheminsDuCorpus`, `readCorpus` et `entreeDe` (avant leur mémo), `clotureDImports`, `repoProgram`, et `listerImage` et `lireEnLot` par la passe du dépôt (`depotDe(cwd, { porte })`), pour lire sous `projets/` de ce dépôt ou une racine qui le contient ; sous les tests, une lecture `node:fs` brute que rien de sa pile n'admet est refusée (`intercepterLecturesDesProjets.mjs`) ; chaque passe dit ce qu'elle lit : tous les projets, ou un projet ; les lecteurs d'un projet sont la clôture d'imports qui atteint la porte",
+    "perimetre": "tout lecteur hors d'un projet qui balaie `projets/` par une passerelle de `scripts/guards/lib/` : corpus des gardes, projets livrés, citants, mesure des docs dérivés",
+    "verrou": "porteDesProjets.test.mjs"
   },
   {
     "id": "grapheDImports",
@@ -929,9 +974,9 @@
   {
     "id": "tsProgram",
     "type": "primitives.manifest",
-    "label": "repoProgram/virtualProgram/syntaxProgram/libererSessions/VIRTUAL_ROOT",
+    "label": "repoProgram/virtualProgram/syntaxProgram/libererSessions/membresDe/VIRTUAL_ROOT",
     "fichier": "scripts/guards/lib/tsProgram.mjs",
-    "concept": "sessions natives avec libération explicite et collective conservant toutes les erreurs : dépôt recouvert, vérification de types de sources virtuelles isolées ou analyse syntaxique d'un corpus fermé aux noms originaux",
+    "concept": "sessions natives avec libération explicite et collective conservant toutes les erreurs : dépôt recouvert, vérification de types de sources virtuelles isolées ou analyse syntaxique d'un corpus fermé aux noms originaux ; membres d'une union ou d'une intersection lus une fois par type (`membresDe`)",
     "perimetre": "toute garde ou tout générateur qui a besoin d'un vérificateur de types ; syntaxProgram pour les AST et diagnostics syntaxiques, avec deux chemins réservés et des références aux chemins originaux sans encodage, refus nommé des chemins contenant les deux guillemets ou un séparateur de ligne",
     "verrou": "ts-program-fabrique-guard.test.ts, analyse-retention-guard.test.ts, scripts/guards/lib/tsProgram.test.mjs, scripts/guards/lib/dialecte.test.mjs"
   },
@@ -1057,7 +1102,7 @@
     "type": "primitives.manifest",
     "label": "PorteeDeComposition/porteeDeComposition/porteeDuCombattant/porteesDesObjets/porteesDeLaTenue/teinteDeLObjet/piecesDeLObjet",
     "fichier": "src/noyau/apparence/composition.ts",
-    "concept": "ce que porte un corps, sans élément 3D : têtes, pièces et objets en `Portee` (clé de garde-robe ou d'apparence, une apparence variante avec sa `racine`, point, ce qui l'apporte, la teinte de l'objet qui l'apporte), le rapport des objets ni tenus ni rangés, l'emblème, les facteurs du gabarit et le corps habillé (`sex`, `build`, `couleurs`, `formesDeTete`) ; deux producteurs, une composition de preset (`porteeDeComposition`) et un combattant (`porteeDuCombattant`, `src/noyau/apparence/combattant.ts` : armes, objets, armure équipée ou de statbloc déclarée portée triée par couche, tenue de sa carrière, formes de la tête de ses Mutations lues au catalogue par id), un seul assembleur d'objet (`porteesDesObjets`), une seule réponse aux pièces d'un objet (`piecesDeLObjet`, `src/data/index.ts` : l'ensemble de son trapping, sinon les pièces d'armure qui couvrent ses localisations), lue aussi par le refus de doublon des presets, une seule teinte d'objet (`teinteDeLObjet`) et un seul chemin de tenue (`porteesDeLaTenue`) ; l'hôte la résout en éléments de sa base",
+    "concept": "ce que porte un corps, sans élément 3D : têtes, pièces et objets en `Portee` (clé de garde-robe ou d'apparence, une apparence variante avec sa `racine`, point, ce qui l'apporte, la teinte de l'objet qui l'apporte), le rapport des objets ni tenus ni rangés, l'emblème, les facteurs du gabarit et le corps habillé (`sex`, `build`, `couleurs`, `formesDeTete`) ; deux producteurs, une composition de preset (`porteeDeComposition`) et un combattant (`porteeDuCombattant`, `src/noyau/apparence/combattant.ts` : armes, objets, armure équipée ou de statbloc déclarée portée triée par couche, tenue de sa carrière, formes de la tête de ses Mutations lues au catalogue par id), un seul assembleur d'objet (`porteesDesObjets`), une seule réponse aux pièces d'un objet (`piecesDeLObjet`, `src/data/schemas/catalogue/garde-robe.ts` sous un `Catalogue`, que `src/data/index.ts` lit sous `catalogueDuProcessus()` : l'ensemble de son trapping, sinon les pièces d'armure qui couvrent ses localisations), lue aussi par le refus de doublon des presets, une seule teinte d'objet (`teinteDeLObjet`) et un seul chemin de tenue (`porteesDeLaTenue`) ; l'hôte la résout en éléments de sa base",
     "perimetre": "toute chose portée par un personnage dessiné sur une base modulaire (atelier, combat, projection)",
     "verrou": "src/noyau/apparence/composition.test.ts, src/noyau/apparence/combattant.test.ts, src/hote/projection.hors-store.test.ts"
   },
@@ -1161,6 +1206,15 @@
     "verrou": "scripts/guards/lib/perimetreSansEcriture.test.mjs"
   },
   {
+    "id": "ganteletRetient",
+    "type": "primitives.manifest",
+    "label": "ganteletRetient",
+    "fichier": "src/engine/items.ts",
+    "concept": "lâcher forcé d'un objet tenu face au gantelet verrouillé (AA 08 l.236) : mains couvertes (`ganteletsAuxMains` : tenu et porté exclusifs, au plus un gantelet par main ; tenu : sa main ; portés : main d'arme puis secondaire), retenue posée en effet actif à `testModHand` pour le Round entamé et le suivant au moins, prolongée par `lierLaRetenue` tant que dure sa cause (`tantQue` : séquelle du Critique jusqu'à l'Aide Médicale, main gatée de Main ensanglantée) ; au second évènement, l'objet tombe et la retenue part, valeur lue en donnée (`regles.json` `retenue-du-gantelet-verrouille`), second évènement pendant la retenue : l'objet tombe",
+    "perimetre": "tout site qui fait lâcher l'objet tenu : op `disarm` (Critiques, Main ensanglantée par `glisseDeLaMain`, dont l'Action se poursuit si rien n'a glissé), Piège-lame (`applyBladeTrap`)",
+    "verrou": "src/noyau/locked-gauntlet.hors-store.test.ts"
+  },
+  {
     "id": "naissanceDObjet",
     "type": "primitives.manifest",
     "label": "ContexteDeNaissanceDObjet/contexteDeNaissanceDObjet/itemFromTrappingById/itemFromTrappingRef/itemFromGive",
@@ -1192,7 +1246,7 @@
     "type": "primitives.manifest",
     "label": "CiblePsy/ciblePsy/selonCible/ciblePsyLue/cibleDeLArg/individuDe/individusNommes/MOTIF_D_ID_DE_GROUPE/identiteDeCiblage/libelleDeCible/libelleDePsy/NomDIndividu/estCibleType/RefDeCible/cibleDeRef/refDeCible/varianteDe/varianteAdmise",
     "fichier": "src/engine/psych/ciblage.ts",
-    "concept": "Cible d’un Trait psy (#1463, #3045) : un Groupe par son id, ou un individu par son id de combattant (`@id`), chaîne marquée (`string & NonAffichable`) frappée par la seule fabrique `ciblePsy` (`groupe` au motif des ids de Groupe `MOTIF_D_ID_DE_GROUPE`, partagé avec le schéma des Groupes ; `individu` sur un id non vide sans `@`), lue par le seul `selonCible`, lue d’une chaîne de donnée (spécialisation, Cible persistée) par `ciblePsyLue`, de l’`arg` d’un Trait posé par le seul `cibleDeLArg` (source `ciblesPsy`), comparée par `identiteDeCiblage` (type et Cible), affichée par `libelleDeCible` (l’individu par le `NomDIndividu` de l’appelant, dans l’UI `useNomDIndividu`) et, avec son type, par `libelleDePsy` (« Haine (Nains) ») ; un Trait posé s’affiche par `traitLisible` (`engine/traits/dispatch.ts`), `formatTrait` restant la forme d’aller-retour de l’éditeur ; `individuDe` rend l’id d’un individu visé, `individusNommes` les individus qu’une donnée nomme à toute profondeur, que refuse une péripétie de route (`refuserLesIndividus`) et que `validateScene` juge dans une scène (l’individu ne se pose en donnée que par l’`arg` d’un Trait de statbloc de scène) ; `estCibleType` dit si un type de psychologie porte une Cible, `varianteAdmise` si une variante (`varianteDe` d’une Cible) est de celles que déclare `psychology.json` (`cibles`) ; `cibleDeRef` est la seule couture de la référence d’op (`RefDeCible` : `{ id }` d’un Groupe, seule forme de la donnée, ou `{ personnage }`, l’individu d’une op que pose le moteur) vers la Cible, `refDeCible` sa réciproque",
+    "concept": "Cible d’un Trait psy (#1463, #3045) : un Groupe par son id, ou un individu par son id de combattant (`@id`), chaîne marquée (`string & NonAffichable`) frappée par la seule fabrique `ciblePsy` (`groupe` au motif des ids de Groupe `MOTIF_D_ID_DE_GROUPE`, partagé avec le schéma des Groupes ; `individu` sur un id non vide sans `@`), lue par le seul `selonCible`, lue d’une chaîne de donnée (spécialisation, Cible persistée) par `ciblePsyLue`, de l’`arg` d’un Trait posé par le seul `cibleDeLArg` (Trait à source `ciblesPsy`) ; le Trait, le Groupe et l’état psy se lisent sous le catalogue `cat` du dernier paramètre (`entreeDe`), le catalogue du processus par défaut, que la grammaire remplace par le catalogue jugé ; les libellés (`libelleDeCible`, `libelleDePsy`) lisent encore la base (`groupLabel`, `psychologyLabel`), famille #5078 ; comparée par `identiteDeCiblage` (type et Cible), affichée par `libelleDeCible` (l’individu par le `NomDIndividu` de l’appelant, dans l’UI `useNomDIndividu`) et, avec son type, par `libelleDePsy` (« Haine (Nains) ») ; un Trait posé s’affiche par `traitLisible` (`engine/traits/dispatch.ts`), `formatTrait` restant la forme d’aller-retour de l’éditeur ; `individuDe` rend l’id d’un individu visé, `individusNommes` les individus qu’une donnée nomme à toute profondeur, que refuse une péripétie de route (`refuserLesIndividus`) et que `validateScene` juge dans une scène (l’individu ne se pose en donnée que par l’`arg` d’un Trait de statbloc de scène) ; `estCibleType` dit si un type de psychologie porte une Cible, `varianteAdmise` si une variante (`varianteDe` d’une Cible) est de celles que déclare `psychology.json` (`cibles`) ; `cibleDeRef` est la seule couture de la référence d’op (`RefDeCible` : `{ id }` d’un Groupe, seule forme de la donnée, ou `{ personnage }`, l’individu d’une op que pose le moteur) vers la Cible, `refDeCible` sa réciproque",
     "perimetre": "psychologie (état, ops, bandes, IA, affichage), Cible des ops psy, éditeurs des ops psy",
     "verrou": "src/engine/psych/ciblage.test.ts, src/noyau/psych-individu.test.ts ; murs/marques (src/noyau/built-brand-lint.test.ts)"
   },

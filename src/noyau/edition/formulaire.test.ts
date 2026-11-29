@@ -11,7 +11,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { cleDuChapitre, type SourceDeLEdition } from './adresseDeProse';
-import { empreinteDe, parseChapitre, type DescRef, type Fragment } from '../../data/source/decoupe';
+import { empreinteDe, parseChapitre, type DescRef, type Fragment } from '../../data/schemas/source/decoupe';
 import type { PresetPnj } from '../../data/schemas/defs-scenes/narratif';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { objetDeCampagne } from '../../scenes/fixtures/objetDeCampagne.testkit';
@@ -89,6 +89,7 @@ import { optionalEntrySchema } from '../../data/schemas/defs/creatures';
 import { trappingRefSchema } from '../../data/schemas/grammaire/reference';
 import { dialogueNodeSchema, dialogueSchema, encounterDefSchema, victoryConditionSchema } from '../../data/schemas/defs-scenes/scene';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** Un narratif vide : aucun preset de PNJ, aucune entrée à référencer. */
 const NARRATIF_VIDE = emptyNarratif();
@@ -97,7 +98,7 @@ const NARRATIF_VIDE = emptyNarratif();
 const SANS_SOURCE: SourceDeLEdition = { manifeste: null, chapitres: {} };
 
 /** Le cadre d'un porteur d'une scène vide, au narratif vide. */
-const CADRE_VIDE: CadreDuPorteur = { scene: emptyScene('s', 4, 4), projet: { scenes: [], narratif: NARRATIF_VIDE }, source: SANS_SOURCE };
+const CADRE_VIDE: CadreDuPorteur = { scene: emptyScene('s', 4, 4), projet: { scenes: [], narratif: NARRATIF_VIDE }, source: SANS_SOURCE, catalogue: catalogueDuProcessus() };
 
 type Zone = NonNullable<Scene['effectZones']>[number];
 type Declencheur = Scene['triggers'][number];
@@ -343,7 +344,7 @@ describe('le geste `valeur` de la session', () => {
   const ouverte = (): { s: SessionDEdition; id: string; trig: string } => {
     const { scene } = addEffectZone(emptyScene('s', 4, 4), { x: 0, y: 0, w: 2, h: 2 });
     const avecTrig = addTrigger(scene, { x: 3, y: 3, w: 1, h: 1 });
-    return { s: ouvrirLEdition({ scenes: [avecTrig.scene], narratif: NARRATIF_VIDE } as unknown as Parameters<typeof ouvrirLEdition>[0], false), id: scene.effectZones![0].id, trig: avecTrig.id };
+    return { s: ouvrirLEdition({ scenes: [avecTrig.scene], narratif: NARRATIF_VIDE } as ProjetDEdition, { duDepot: false }), id: scene.effectZones![0].id, trig: avecTrig.id };
   };
   const { s: depart, id, trig } = ouverte();
   const porteur = { sorte: 'zone' as const, id };
@@ -598,7 +599,7 @@ describe('le formulaire d’un dialogue (#3606 M3b1a)', () => {
   });
 
   describe('le geste `valeur` sur un dialogue', () => {
-    const depart = ouvrirLEdition({ scenes: [SCENE_DU_DIALOGUE], narratif: NARRATIF_VIDE } as unknown as Parameters<typeof ouvrirLEdition>[0], false);
+    const depart = ouvrirLEdition({ scenes: [SCENE_DU_DIALOGUE], narratif: NARRATIF_VIDE } as ProjetDEdition, { duDepot: false });
     const jouer = (s: SessionDEdition, chemin: Segment[], ...valeur: unknown[]): SessionDEdition =>
       editer(s, { geste: 'valeur', porteur: { sorte: 'dialogue', id: 'd' }, chemin, ...(valeur.length ? { valeur: valeur[0] } : {}) });
     const leDialogue = (s: SessionDEdition) => sceneEditee(s).dialogues[0];
@@ -935,7 +936,7 @@ describe('l’accès d’un porteur à son document du projet (#3606)', () => {
   const MURS = [{ x: 1, y: 2, side: 'N' as const }, { x: 3, y: 0, side: 'E' as const, z: 1 }];
   const SCENE: Scene = { ...emptyScene('salle', 4, 4), walls: MURS };
   const CARTE: WorldMap = { ...emptyWorldMap('carte'), routes: [{ id: 'route', a: { id: 'x' }, b: { id: 'y' }, km: 1, modes: ['pied'] }] };
-  const projet = (worldMap?: WorldMap) => ({ scenes: [SCENE], narratif: NARRATIF_VIDE, ...(worldMap ? { worldMap } : {}) }) as unknown as ProjetDEdition;
+  const projet = (worldMap?: WorldMap) => ({ scenes: [SCENE], narratif: NARRATIF_VIDE, ...(worldMap ? { worldMap } : {}) }) as ProjetDEdition;
   type Route = WorldMap['routes'][number];
   type Mur = NonNullable<Scene['walls']>[number];
   const ROUTES: AccesDuPorteur<Route> = { document: 'carte', collection: 'routes' };
@@ -975,8 +976,8 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     places: [{ id: 'x', label: 'X', pos: { x: 20, y: 20 }, scene: { id: 'salle' }, poi: [POI] }, { id: 'y', label: 'Y', pos: { x: 60, y: 20 }, scene: { id: 'salle' } }],
     routes: [{ id: 'r', a: { id: 'x' }, b: { id: 'y' }, km: 1, modes: ['pied'] }],
   };
-  const projet = { scenes: [SALLE], narratif: NARRATIF_VIDE, worldMap: CARTE } as unknown as ProjetDEdition;
-  const cadre: CadreDuPorteur = { scene: SALLE, projet, source: { manifeste: null, chapitres: {} } };
+  const projet = { scenes: [SALLE], narratif: NARRATIF_VIDE, worldMap: CARTE } as ProjetDEdition;
+  const cadre: CadreDuPorteur = { ...CADRE_VIDE, scene: SALLE, projet, source: { manifeste: null, chapitres: {} } };
   const cles = (fs: FieldDesc[]) => fs.map((f) => f.key);
 
   it('une sélection d’un lieu ou d’une route désigne son porteur ; sans sélection, la carte ouverte désigne la carte', () => {
@@ -1029,7 +1030,7 @@ describe('les porteurs du narratif : une entrée de chaque registre créable, un
     etats: [{ id: 'humeur', label: 'Humeur', maison: 'fixture', forme: { kind: 'enum', valeurs: [{ id: 'calme', label: 'Calme' }] } }],
     ecartes: [{ entree: 'EDO-01#x', motif: 'm' }],
   } as typeof NARRATIF_VIDE;
-  const cadre: CadreDuPorteur = { scene: emptyScene('s', 4, 4), projet: { scenes: [], narratif: NARRATIF }, source: SANS_SOURCE };
+  const cadre: CadreDuPorteur = { ...CADRE_VIDE, projet: { scenes: [], narratif: NARRATIF } };
   const cles = (fs: FieldDesc[]) => fs.map((f) => f.key);
   const [lettre, sceau] = NARRATIF.indices;
   const valeurs = (sorte: Parameters<typeof choixDuChamp>[0], donnee: unknown, chemin: Segment[]) => choixDuChamp(sorte, donnee as never, chemin, cadre)?.map((c) => c.valeur);
@@ -1107,7 +1108,7 @@ describe('l’adresse de prose d’un porteur hors scène : le profil d’un PNJ
   };
   const ARMURES: Fragment = { kind: 'blocs', sec: 'les-armures', secOcc: 1, b0: 0, b1: 0, sum: '' };
   const preset = { id: 'pnj-1', base: { id: creatureSemee() } };
-  const cadre = (source: SourceDeLEdition): CadreDuPorteur => ({ scene: emptyScene('s', 4, 4), projet: { scenes: [], narratif: { ...NARRATIF_VIDE, presetsPnj: [preset] } }, source });
+  const cadre = (source: SourceDeLEdition): CadreDuPorteur => ({ ...CADRE_VIDE, projet: { scenes: [], narratif: { ...NARRATIF_VIDE, presetsPnj: [preset] } }, source });
 
   it('l’adresse écrite au profil d’un PNJ se scelle sur le chapitre chargé, comme sous un porteur de la scène ; sans lui, elle n’est pas offerte', () => {
     const vide = { ...preset, profil: { descRef: { book: LIVRE, ch: '01', parts: [] } } } as unknown as PresetPnj;

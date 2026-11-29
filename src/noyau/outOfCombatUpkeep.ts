@@ -8,12 +8,14 @@ import { t } from '../i18n';
 import { battleRng } from './battleRng';
 import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
-import { comptePasDifferes, confierLaSuite, drainPendingLog, OPS_DIFFEREES, type Applique } from './combatEffects';
+import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { applyTriggeredEffects, sourcesDEtats } from './triggeredEffects';
 import { actorIn } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Get, Set } from './flowTypes';
 import { nomDe } from '../engine/nom';
+import { TIME_COST } from '../engine/timeCost';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 interface EffetDEtatEnFinDeRound {
   effet: TriggeredEffect;
@@ -48,24 +50,27 @@ function faitPasserUnRound(c: Combatant): boolean {
     || (c.castPenalties ?? []).some((p) => p.roundsLeft != null);
 }
 
-function direLEntretien(get: Get, set: Set, c: Combatant, lignes: string[]): void {
-  journaliser(get, set, [...lignes, ...drainPendingLog(get, set).map((event) => event.text)], 'etat', { actorId: c.id });
+function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly EntreeDuJournal[]): void {
+  journaliser(get, set, [...lignes, ...drainPendingLog(get, set).map((event) => event.entree)], 'etat', { actorId: c.id });
 }
 
 /** LDB 16 l.105 ; LDB 18 l.15 */
-function traiterLAgonie(c: Combatant): string[] {
+function traiterLAgonie(c: Combatant): EntreeDuJournal[] {
   const { died, log } = bleedDeathRoll(c, battleRng());
   if (!died) return [...log, ...tickDeath(c)];
   const nom = fateSaveOrDie(c) ? 'upkeep.fateSaved' : 'upkeep.succumb';
-  return [...log, t(nom, { name: nomDe(c) })];
+  return [...log, ligneDeTexte(t(nom, { name: nomDe(c) }))];
 }
 
-export function outOfCombatUpkeep(get: Get, set: Set, rounds: number): Applique {
+/** Les Rounds que `minutes` font passer hors combat, joués par l'entretien du groupe. */
+export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: number): SignalDeSuite {
+  const rounds = Math.floor(minutes / TIME_COST.combatRound);
+  if (get().battle || rounds <= 0) return undefined;
   return reprendreEntretienDesRounds(get, set, { rounds, porteurs: get().party.map((c) => c.id), index: 0, roundActif: false });
 }
 
 /** Les étapes reprennent après la dernière conséquence jouée, avec le lot d'effets du porteur déjà entamé. */
-export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: RepriseEntretienDesRounds): Applique {
+export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: RepriseEntretienDesRounds): SignalDeSuite {
   const { porteurs } = reprise;
   let { rounds, index, roundActif, entretien } = reprise;
   while (rounds > 0) {
@@ -79,13 +84,13 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         if (!avecAgonie && !aUnTest && !faitPasserUnRound(c)) continue;
         entretien = { avecAgonie };
         roundActif = true;
-        const avant = comptePasDifferes(get());
+        const avant = comptePorteursDeSuite(get());
         const { forgerUnId, campaignNarratif } = get();
         direLEntretien(get, set, c, endOfRound(c, battleRng(), forgerUnId, objetDuNarratif(campaignNarratif)));
-        if (comptePasDifferes(get()) > avant) {
+        if (comptePorteursDeSuite(get()) > avant) {
           set(touchActors(get()));
           confierLaSuite(set, [{ verbe: 'reprendreEntretienDesRounds', reprise: { rounds, porteurs, index, roundActif, entretien } }]);
-          return OPS_DIFFEREES;
+          return MAIN_RENDUE;
         }
       }
 
@@ -93,14 +98,14 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       const effets = entretien.effetsRestants ?? effetsDEtatEnFinDeRound(get, c)
         .filter(({ effet }) => avecAgonie || flowHasTest(effet.flow));
       for (const [position, { effet, stacks }] of effets.entries()) {
-        const avant = comptePasDifferes(get());
+        const avant = comptePorteursDeSuite(get());
         const lignes = applyTriggeredEffects(get, c, [effet], 'onRoundEnd', { set, rng: battleRng(), stacks });
         direLEntretien(get, set, c, lignes);
-        if (comptePasDifferes(get()) > avant) {
+        if (comptePorteursDeSuite(get()) > avant) {
           set(touchActors(get()));
           const enCours = { avecAgonie, effetsRestants: effets.slice(position + 1) };
           confierLaSuite(set, [{ verbe: 'reprendreEntretienDesRounds', reprise: { rounds, porteurs, index, roundActif, entretien: enCours } }]);
-          return OPS_DIFFEREES;
+          return MAIN_RENDUE;
         }
       }
       if (avecAgonie) direLEntretien(get, set, c, traiterLAgonie(c));

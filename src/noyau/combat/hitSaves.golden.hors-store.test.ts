@@ -7,7 +7,7 @@ import { draineEtLit } from '../cascade.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { emptyScene } from '../monde/scene';
-import { OPS_DIFFEREES } from '../combatEffects';
+import { MAIN_RENDUE } from '../combatEffects';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
 
 let banc: Banc;
@@ -77,18 +77,18 @@ describe('GOLDEN — sauvegardes post-touche (applyAttackResult)', () => {
     const lues = draineEtLit(banc.getState); // la fenêtre est jouée : c'est LÀ que le 1d10 tombe
     const after = banc.getState().battle!;
     const e = after.combatants.find((c) => c.id === 'e1')!;
-    const lines = after.log.map((l) => `${l.kind}:${l.text}`);
+    const lines = after.log.map((l) => `${l.kind}:${l.entree.texte}`);
     const rngProbe = battleRng().int(1, 100);
-    expect({ suspended: suspended === OPS_DIFFEREES, before, woundsAfter: e.wounds.current, lines, lues, rngProbe }).toMatchInlineSnapshot(`
+    expect({ suspended: suspended === MAIN_RENDUE, before, woundsAfter: e.wounds.current, lines, lues, rngProbe }).toMatchInlineSnapshot(`
       {
         "before": 20,
         "lines": [
-          "information:Démon — Sauvegarde : dé 8 → 8.",
+          "information:Démon — Sauvegarde : dé 8, soit 8.",
           "attaque:Hardi touche le Démon.",
           "information:Démon ignore le coup — sauvegarde 1d10 : 8 ≥ Démoniaque (8+).",
         ],
         "lues": [
-          "Démon — Sauvegarde : dé 8 → 8.",
+          "Démon — Sauvegarde : dé 8, soit 8.",
           "Hardi touche le Démon.",
           "Démon ignore le coup — sauvegarde 1d10 : 8 ≥ Démoniaque (8+).",
         ],
@@ -112,9 +112,9 @@ describe('GOLDEN — sauvegardes post-touche (applyAttackResult)', () => {
     const lues = draineEtLit(banc.getState); // la fenêtre est jouée : c'est LÀ que le 1d10 tombe
     const after = banc.getState().battle!;
     const t = after.combatants.find((c) => c.id === 'h1')!;
-    const lines = after.log.map((l) => `${l.kind}:${l.text}`);
+    const lines = after.log.map((l) => `${l.kind}:${l.entree.texte}`);
     const rngProbe = battleRng().int(1, 100);
-    expect({ suspended: suspended === OPS_DIFFEREES, before, woundsAfter: t.wounds.current, lines, lues, rngProbe }).toMatchInlineSnapshot(`
+    expect({ suspended: suspended === MAIN_RENDUE, before, woundsAfter: t.wounds.current, lines, lues, rngProbe }).toMatchInlineSnapshot(`
       {
         "before": 15,
         "lines": [

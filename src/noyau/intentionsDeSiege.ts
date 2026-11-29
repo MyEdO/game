@@ -30,6 +30,7 @@ import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
 import { intentAllowedFor, withActingSeat } from './netOwnership';
 import { t } from '../i18n';
+import { ligneDeTexte } from '../engine/journal';
 
 export type ClasseCoop = 'invité' | 'hôte' | 'local';
 
@@ -119,7 +120,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   marchanderLeBillet: 'hôte', reprendreLeVoyage: 'hôte',
   fixerLaCadence: 'hôte', fouillerLaPiece: 'hôte',
   // Le groupe en exploration : offre d'une entité (pastille), porte, pas et pivot du regard.
-  jouerAction: 'hôte', actionnerLaPorte: 'hôte', avancerDUnPas: 'hôte', pivoterLeGroupe: 'hôte',
+  jouerAction: 'hôte', tenterLeTest: 'hôte', actionnerLaPorte: 'hôte', avancerDUnPas: 'hôte', pivoterLeGroupe: 'hôte',
   // ── Fiche de personnage : progression (PX), équipement, sorts hors combat ─────────────────────
   acheterLaCaracteristique: 'hôte', acheterLaCompetence: 'hôte', acheterLeTalent: 'hôte', acheterLeSort: 'hôte',
   changerDeCarriere: 'hôte', designerLeCreneau: 'hôte', entrainerLaProthese: 'hôte', acheterLaComposante: 'hôte',
@@ -142,7 +143,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // ── Décisions de GROUPE (taverne, poursuite) ──────────────────────────────────────────────────
   jouerALaTaverne: 'hôte', ouvrirLesJeux: 'hôte',
   // ── Repos / butin / victoire / défaite ────────────────────────────────────────────────────────
-  ouvrirLeRepos: 'hôte',
+  ouvrirLeRepos: 'hôte', laisserPasserLeTemps: 'hôte',
   // ── La Chance regagnée (règle optionnelle), la fin de séance ──
   restaurerLaFortune: 'hôte', ouvrirLaFinDeSeance: 'hôte',
   // L'armement d'une intention, verbe de la barre : n'écrit que `localIntent`, l'état local de l'émetteur.
@@ -223,7 +224,7 @@ const OUVERTURE_DES_FLUX = {
   soins: { parInvite: ['cliquerLaCase', 'fenetreChoisir'], parHote: ['ouvrirLeMedecin'] },
   chirurgie: { interne: 'acteDeSoin.lancerLActeDeSoin (jetLancer d’un acte d’opération) et medicFlow.appliquerLaPasse (passe suivante)' },
   corruption: { interne: 'exposition/seuil : combatEffects (Effect) et corruptionFlow.gainCorruption' },
-  test: { interne: 'combatEffects.openSkillTest (Effet de scène, dialogue, consommable)' },
+  test: { parHote: ['tenterLeTest'], interne: 'combatEffects.openSkillTest (Effet de scène, dialogue, consommable)' },
   fuiteDeVapeur: { interne: 'panne de vapeur : seaVoyageFlow.openSteamSave' },
   // Interlude : le choix `interlude.pratiquer`, au siège du héros (`CHOIX_DES_FENETRES`).
   activite: { parInvite: ['fenetreChoisir'] },
@@ -256,7 +257,7 @@ export function appliquerLIntentionDUnSiege(
   const etat = get();
   if (!intentAllowedFor(etat, siege, action, [...args])) {
     const texte = t('coop.intentRefused');
-    if (siege === etat.net.mySeat) etat.ecrireAuJournal(texte);
+    if (siege === etat.net.mySeat) etat.ecrireAuJournal(ligneDeTexte(texte));
     else rendreLeRefus?.(texte);
     return 'refusee';
   }

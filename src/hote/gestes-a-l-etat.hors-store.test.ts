@@ -26,17 +26,19 @@ import { fenetreADessiner, type ArgumentDuGeste } from './gestes';
 import { proprietaireDeLaFenetre } from './projection';
 import { t } from '../i18n';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
-import { projeter, rendreLaVue } from '../hoteTexte/vue';
+import { projeter, rendreLaVue } from '../../hotes/texte/vue';
 import { choixDePaieOuverts } from '../noyau/shipCrew';
-import { gameDay } from '../noyau/merchantFlow';
-import { joursParSemaine } from '../engine/clock';
+import { dayIndex, joursParSemaine } from '../engine/clock';
 import { findMoraleFactor, payChoices } from '../engine/crewMorale';
 import { locationLabel, type Trauma } from '../engine/types';
 import { flowStakeRef } from '../data';
+import { catalogueDeLaPartie } from './contenu';
+
+const CATALOGUE = catalogueDeLaPartie([]);
 
 /** L'état de la partie `dome` (graine 7) à son lancement, la pause de début de Round ouverte. */
 function auDebutDuRound<T>(faire: (etat: Jeu) => T): T {
-  const { partie } = ouvrirLaPartie(nouvelEntete('dome', { graine: 7 }), () => {});
+  const { partie } = ouvrirLaPartie(CATALOGUE, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
   try {
     return faire(partie.etat());
   } finally {
@@ -131,7 +133,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
 
   it('Butin : evaluerLObjet offre chaque ligne, fermée par le refus de l’Évaluation quand aucun mode ne l’évalue', { timeout: 120_000 }, () => {
     auDebutDuRound((etat) => {
-      const jour = gameDay(etat);
+      const jour = dayIndex(etat.gameTime);
       const manquee = [{ uid: 'L0', label: 'Épée', magic: false, effect: { type: 'giveTrapping', objet: { id: 'epee' }, identified: false, appraiseTriedDay: jour } }, { uid: 'L1', label: 'Bouclier', magic: false, effect: { type: 'giveTrapping', objet: { id: 'bouclier' }, identified: false } }] as never;
       const butin: Jeu = { ...etat, pendingRoundStart: null, battle: null, pendingLoot: { title: 'Coffre', gear: manquee } };
       expect(butin.party.some((h) => (h.talents ?? []).some((x) => x.talentId === 'detection-d-artefact')), 'témoin : aucun détecteur').toBe(false);
@@ -144,7 +146,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
       const [h1, h2] = etat.party;
       const sansPoint = { ...etat, battle: { ...etat.battle!, combatants: etat.battle!.combatants.map((c) => (c.id === h2.id ? { ...c, resolve: 0 } : c)) } };
       const rangee = (id: string, result: unknown = null) => ({ id, interactive: true, base: 50, target: 50, result });
-      const bande = (rangees: unknown[]): Jeu => ({ ...sansPoint, pendingRoundStart: null, pendingCascade: { title: 'Peur', cursor: 0, seq: 1, log: [], purpose: 'test', participants: [{
+      const bande = (rangees: unknown[]): Jeu => ({ ...sansPoint, pendingRoundStart: null, pendingCascade: { title: 'Peur', cursor: 0, seq: 1, purpose: 'test', participants: [{
         id: 'bande-peur', kind: 'psychologieDeCombat', label: 'Peur', aggregate: 'none', groupOwner: true, result: null, participants: rangees,
         psychologieDeCombat: { kind: 'peur', sourceId: 'e1', sourceName: fixtureText('Bête'), indice: 2, round: 1 },
       }] } } as never);

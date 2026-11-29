@@ -3,7 +3,7 @@ import type { IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
 import type { AttackKind } from './creatureAttacks';
 import type { HitLocation } from './localisations';
 import { t } from '../i18n';
-import type { EntreeDe } from '../data/datasets';
+import type { EntreeDe } from '../data/schemas/datasets';
 import type * as structuresDef from '../data/schemas/defs/structures';
 import type * as vehiclesDef from '../data/schemas/defs/vehicles';
 import type { NonAffichable, PlayerText } from '../i18n/playerText';
@@ -289,8 +289,11 @@ export const FIRE_ARCS = ['proue', 'tribord', 'poupe', 'babord'] as const;
  *  vit ici pour que `Weapon`/`ItemInstance` le portent sans dépendance engine→state. */
 export type FireArc = (typeof FIRE_ARCS)[number];
 
+/** Les deux mains du porteur, directrice d'abord. */
+export const MAINS = ['main', 'secondaire'] as const;
+
 /** Une main du porteur : la directrice ou la secondaire. */
-export type Main = 'main' | 'secondaire';
+export type Main = (typeof MAINS)[number];
 
 export interface Weapon extends ProprietesIntrinsequesDArme {
   label: string;
@@ -380,7 +383,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   /** Attaque NATURELLE de corps (morsure/griffes/cornes…) : aucune arme tenue : ce que porte
    *  un combattant l'écarte (`porteeDuCombattant`). Stampé au spawn depuis `TraitInstance.natural` / la capacité `naturalWeapon`. */
   natural?: boolean;
-  /** Taille PRÉVUE pour l'arme (ADE II 2 l.706-710) — propagée depuis `ItemInstance.sizeFor`. Différente
+  /** Taille PRÉVUE pour l'arme (ADE II 2 l.753-757) — propagée depuis `ItemInstance.sizeFor`. Différente
    *  de la Taille du porteur → −20 à tous les Tests avec cette arme (`attackModifiers`). */
   sizeFor?: import('./size').SizeCategory;
   /** Trait « Arme +N » générique SANS objet de catalogue identifié (`creatureEquip.weaponFromTrait`) :
@@ -418,10 +421,6 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
    *  était DÉJÀ porté (MDG 12 l.460), lue sur la qualité `crewedTeam`. Posée par `crewedFireWeapon`, ajoutée
    *  aux modificateurs de touche par `attackModifiers` (comme Précise, mais négative). Absent = aucune. */
   crewedTohitPenalty?: number;
-  /** Gantelet verrouillé (AA folio 94) : Round où le porteur a évité de LÂCHER cette arme (anti-lâcher).
-   *  Tant que `round ≤ gauntletSavedRound + 1` (période de « 1 Round min »), un SECOND lâcher forcé fait
-   *  tomber l'arme ; au-delà, la protection se réarme. Marqueur transitoire posé/lu par `applyBladeTrap`. */
-  gauntletSavedRound?: number;
   /** Caractéristique de résolution ALTERNATIVE du Test d'attaque, à la place de CC (mêlée)/CT (distance)
    *  par défaut (ADE II 8 l.233 : « Toutes les machines de guerre... utilisent... Projectiles [Machine
    *  de guerre], à l'exception du bélier, qui utilise Force »). DÉRIVÉ (jamais un id en dur) de la SEULE arme
@@ -532,6 +531,10 @@ export interface ConditionInstance {
    *  « 1d10 + 4 heures », LDB 72 l.18) — posée par `addClockCondition` (op `condition.durationHours`),
    *  purgée par `purgeClockEffects` (upkeep, à chaque avance d'horloge). Exclusif de `roundsLeft`. */
   untilTime?: number;
+  /** Durée de RENCONTRE : l'État tombe à la clôture du combat (`carryOverState`) ou à l'Aide médicale
+   *  (`releaseConditionLocks`), et ne se retire pas autrement ; une pose sans durée l'efface. Exclusif de `roundsLeft`
+   *  et `untilTime`. LDB 18 l.53 ; arbitrage #4948 */
+  finDeRencontre?: true;
   /** VERROU conditionnel (LDB 18 : Blessures critiques) : un État posé par un Critique ne peut être RETIRÉ
    *  que lorsque cette Condition (algèbre flowCore) est VRAIE. Ex. « Aveuglé qui ne peut pas être retiré
    *  tant que tous les États Hémorragique n'ont pas été éliminés » (Tête 46-50) ⇒ `compare {condition:
@@ -679,6 +682,9 @@ export interface ActiveEffect {
   /** id STABLE de l'effet (langue-indépendant) pour les effets que le moteur reconnaît par identité
    *  (« Exposition (froid) » → 'exposition-froid') plutôt que par libellé. Le `label` reste l'affichage. */
   effectId?: string;
+  /** L'effet échu en Rounds reste porté, Round après Round, tant que dure l'une de ces causes (`causeDure`) : une séquelle
+   *  encore à soigner (`Trauma.uid`), ou le Test de Main ensanglantée de la main `mainGatee` (`handGates`). AA 08 l.236 */
+  tantQue?: { sequelles: readonly string[] } | { mainGatee: Main };
   /** Caractéristique modifiée, le cas échéant. */
   characteristic?: CharKey;
   /** Posé par un `charMod` dont la liste d'ops porte un `attrMod` de Blessures `auTotal` (#3060) : `characteristic`
@@ -1068,7 +1074,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
    *  objet non-bourse. Compte de pièces (pas la valeur en sous) : `totalEncumbrance` en dérive l'Enc
    *  (1 Enc / 200 pièces, LDB 61 l.29). Manipulé par les primitives `noyau/bourseFlow.ts`. */
   money?: import('./money').Money;
-  /** Taille PRÉVUE pour l'objet (ADE II 2 l.706-710 : « la version ogre de la plupart des possessions
+  /** Taille PRÉVUE pour l'objet (ADE II 2 l.753-757 : « la version ogre de la plupart des possessions
    *  vaut deux fois l'Encombrement classique ») — copiée du catalogue (`TrappingData.sizeFor`), propagée
    *  à `Weapon.sizeFor`. Absent = taille Moyenne (le standard implicite, `effectiveSize`). Plus grande que
    *  Moyenne → Enc effectif ×2 (`totalEncumbrance`) ; manié/porté par un combattant d'une AUTRE taille →
@@ -1118,6 +1124,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   requiresMastery?: boolean;
   /** Dégâts subis par l'arme (LDB 62 l.135), persistés sur le trapping ; propagé au Weapon actif. */
   damageTaken?: number;
+  /** PA perdus par une pièce d'ARMURE, par Emplacement endommagé. LDB 63 l.19, l.21 */
+  usure?: Partial<Record<HitLocation, number>>;
   /** Arme détruite (Incident de Tir) : non équipable. */
   destroyed?: boolean;
   /** Réserve de NI d'énergie magique RESTANTE sur CET objet (`VDM 02 l.165` : « garder une trace du
@@ -1275,6 +1283,10 @@ export interface MentionDuPorteur {
   label: string;
   nombre: number;
 }
+
+/** Cases d'un niveau de carrière : Augmentations et Talents de carrière achetés, ids des dotations du niveau suivant
+ *  acquises. CRB 018 l.21-25 */
+export interface CasesDuNiveau { achats: number; dotations: string[] }
 
 export interface Combatant {
   id: string;
@@ -1534,6 +1546,8 @@ export interface Combatant {
   fortune?: number;
   resilience?: number;
   resolve?: number;
+  /** Base de la Fortune maximale d'un héros 5e (CRB 116 l.36), lue par `fortuneMax`. */
+  fortuneDeBase?: number;
   /** Talent Résistance (Menace), LDB 10 l.1016-1020 : specs (normalisées) dont l'auto-succès « premier
    *  Test pour résister à la menace » a DÉJÀ servi cette séance de jeu. Remis à zéro par la couture de
    *  début de séance (`restoreFortune`, LDB 17 l.41). Persisté (party + writeback de combat). */
@@ -1552,10 +1566,8 @@ export interface Combatant {
   /** A subi ≥1 Blessure critique DANS le combat courant (transitoire) — déclenche en fin de combat le Test
    *  de Résistance Très Facile (+60) « ou Infection Mineure » (LDB 20 l.90). Remis à zéro au prochain combat. */
   tookCriticalThisFight?: boolean;
-  /** Historique des ENTRÉES de Blessure critique subies (ids STABLES de `criticals.json`),
-   *  appendé à chaque résolution (`applyCriticalToTarget`). PERSISTE à vie (jamais réinitialisé au combat) :
-   *  sert les escalades conditionnées à l'occurrence (« Si vous tombez une seconde fois sur cette blessure… »,
-   *  Blessure majeure à l'oreille, LDB 18 l.71) — lu par `resolveCritique` (`escalation.onRepeat`). */
+  /** Références aux entrées de Blessure critique subies : registre des Traumatismes pour un personnage
+   *  (LDB 18 l.71) et des avaries actives pour une coque maritime (MDG 13 l.664, l.692). */
   critEntriesSuffered?: string[];
   /** La blessure a été PANSÉE DANS le combat courant — soin de Blessures réussi sous Bandages
    *  (`resolveWoundsHeal`), ou op `preventInfection` (cataplasme de guérison, Cautériser) : LDB 09 l.260,
@@ -1632,6 +1644,15 @@ export interface Combatant {
    *  `aspergerDEau`) sur une cible adjacente, immunise le Round courant, puis consommé par
    *  `suffocationTick` (`engine/suffocation.ts`) : à reposer chaque Round pour rester immunisé. */
   wateredThisRound?: boolean;
+  /** Objets (id de catalogue) à Dose de période `rencontre` déjà pris (`prendreLaDose`), vidé à l'entrée en combat
+   *  comme `soinRencontreUtilise`. LDB 72 l.24, l.30 */
+  dosesDeRencontre?: string[];
+  /** Par objet (id de catalogue) à Dose datée, la marque de la période où sa dernière dose fut prise : jour de jeu,
+   *  ou compte des Blessures Critiques subies (`prendreLaDose`). LDB 72 l.22, l.28 */
+  marquesDeDose?: Record<string, number>;
+  /** Par Prière (id de sort) réussie cette rencontre, les ids des cibles qu'elle a visées (`consignerLaPriere`), vidé à
+   *  l'entrée en combat comme `soinRencontreUtilise`. LDB 41 l.17 ; #5056 */
+  prieresDeRencontre?: Record<string, string[]>;
   /** A déjà bénéficié d'un soin de Blessures (Guérison) cette rencontre (LDB 09 l.260).
    *  Réinitialisé au début de chaque combat (lancerLeCombat). N'affecte PAS l'arrêt d'Hémorragie. */
   soinRencontreUtilise?: boolean;
@@ -1675,9 +1696,14 @@ export interface Combatant {
   // Avancement par Points d'Expérience (héros uniquement, LDB Carrières)
   /** PX disponibles à dépenser. */
   xp?: number;
-  /** Augmentations de Caractéristique DÉJÀ achetées par caractéristique (≠ valeur courante :
-   *  sert au coût de la prochaine Augmentation, qui dépend du nombre déjà acheté, l.69). */
+  /** POINTS d'Augmentation de Caractéristique déjà ajoutés à la valeur, par caractéristique (≠ valeur courante) ; le
+   *  nombre d'Augmentations achetées s'en dérive par le pas du modèle (`modeleDe`), qui chiffre la prochaine. LDB 07
+   *  l.45 ; CRB 045 l.15 */
   charAdvances?: Partial<Record<CharKey, number>>;
+  /** Modèle de progression (`MODELES_DE_PROGRESSION`, `engine/modeleDeProgression.ts`) ; absent = `'4e'`. */
+  progression?: '5e';
+  /** Cases de carrière cochées, par carrière puis niveau ; jamais remises à zéro. CRB 018 l.19-27 */
+  casesDeCarriere?: Record<string, Record<number, CasesDuNiveau>>;
   /** Niveau de Carrière courant (défaut 1) — détermine le schéma in-carrière pour le coût. */
   careerLevel?: number;
   /** Désignations des emplacements « (Au choix) » des carrières (LDB 09 l.38 : la Spécialisation

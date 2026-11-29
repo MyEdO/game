@@ -3,17 +3,25 @@
   "entry": [
     "src/**/*.test.ts",
     "hotes/**/*.test.ts",
+    "projets/**/*.test.ts",
     "scripts/**/*.{mjs,mts,ts}",
     "!scripts/test/lib/**",
     "src/**/*.generated.ts",
-    "src/hoteTexte/serveur.ts",
-    "hotes/godot/pont/entree.ts",
+    "hotes/texte/serveur.ts",
+    "hotes/godot/pont/entree-*.ts",
     "hotes/godot/recettes/*.ts",
-    "hotes/godot/cibles/propositions/sources/rendre.mjs"
+    "hotes/godot/cibles/propositions/sources/rendre.mjs",
+    "projets/roguelite/src/main.ts",
+    "projets/roguelite/recette/*.{mjs,ts}",
+    "projets/roguelite/{balayage,equilibrage,catalogue}.ts",
+    "projets/jeu-de-role/{godot,contenu}.ts",
+    "projets/jeu-de-role/recettes/*.mjs",
+    "projets/jeu-de-role/campagnes/*/generate.mjs"
   ],
   "project": [
     "src/**/*.{ts,tsx}",
     "hotes/**/*.{ts,tsx,mjs}",
+    "projets/**/*.{ts,tsx,mjs}",
     "scripts/**/*.{mjs,mts,ts}"
   ],
   "ignore": [

@@ -24,6 +24,7 @@ import { immuneToSpellDomain } from '../../engine/traits/dispatch';
 import { findSpellById } from '../../data';
 import { t } from '../../i18n';
 import { nomDe } from '../../engine/nom';
+import { ligneDeTexte, type EntreeDuJournal } from '../../engine/journal';
 
 export interface BattleZone {
   /** id STABLE de la zone authoree (`SceneEffectZone.id`), propage par `sceneZonesToBattle` — identite
@@ -206,21 +207,21 @@ export function crossZones(
   rng: RNG,
   idNeuf: FabriqueDId,
   resolveTrapping?: TrappingResolver,
-): string[] {
-  const lines: string[] = [];
+): EntreeDuJournal[] {
+  const lines: EntreeDuJournal[] = [];
   if (mover.dead || isOutOfAction(mover)) return lines;
   for (const z of zones ?? []) {
     if (!z.onCross?.length || z.crossTest) continue;
     if (!path.some((p) => zoneCovers(z, p))) continue;
-    if (zoneSansEffetSur(z, mover)) { lines.push(t('cf.immuniteAuDomaine', { name: nomDe(mover), spell: z.label })); continue; }
-    lines.push(t('cf.traverseeDeZone', { name: nomDe(mover), zone: z.label }));
+    if (zoneSansEffetSur(z, mover)) { lines.push(ligneDeTexte(t('cf.immuniteAuDomaine', { name: nomDe(mover), spell: z.label }))); continue; }
+    lines.push(ligneDeTexte(t('cf.traverseeDeZone', { name: nomDe(mover), zone: z.label })));
     lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), rng, label: z.label, resolveTrapping }).lignes);
   }
   return lines;
 }
 
 /** Franchissement de Round : applique le `perRound` de chaque zone à chaque combattant DANS la
- *  zone (« Quiconque se trouve dans la Zone d'Effet au début d'un Round »). Chaque ligne porte
+ *  zone (« Quiconque se trouve dans la Zone d'Effet au début d'un Round »). Chaque entrée porte
  *  son COMBATTANT — l'entretien de Round partitionne héros (modale) / ennemis (journal seul). */
 export function zonesRoundTick(
   zones: BattleZone[] | undefined,
@@ -228,15 +229,15 @@ export function zonesRoundTick(
   rng: RNG,
   idNeuf: FabriqueDId,
   resolveTrapping?: TrappingResolver,
-): { line: string; combatant: Combatant }[] {
-  const out: { line: string; combatant: Combatant }[] = [];
+): { entree: EntreeDuJournal; combatant: Combatant }[] {
+  const out: { entree: EntreeDuJournal; combatant: Combatant }[] = [];
   for (const z of zones ?? []) {
     if (!z.perRound?.length) continue;
     const caster = z.casterId ? combatants.find((c) => c.id === z.casterId) : undefined;
     for (const c of combatants) {
       if (!c.pos || c.dead || isOutOfAction(c)) continue;
       if (!zoneCovers(z, c.pos) || !zoneTargets(z, c) || zoneSansEffetSur(z, c)) continue; // `gate:'profane'` → seuls les profanes subissent
-      for (const line of applyOps(c, z.perRound, { idNeuf, caster, rng, label: z.label, resolveTrapping }).lignes) out.push({ line, combatant: c });
+      for (const entree of applyOps(c, z.perRound, { idNeuf, caster, rng, label: z.label, resolveTrapping }).lignes) out.push({ entree, combatant: c });
     }
   }
   return out;

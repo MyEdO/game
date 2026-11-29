@@ -49,7 +49,7 @@ import {
   type LecturesDuRaffinement,
   type Parmi,
 } from './ref';
-import { findTraitById, psychologies, psychologyLabel } from '../../index';
+import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { cibleDeLArg, estCibleType, individusNommes, varianteAdmise, varianteDe } from '../../../engine/psych/ciblage';
 
 /**
@@ -132,35 +132,35 @@ export function refusDArgHorsRegistre(
  *  Groupes, une scène a aussi ses personnages. #3045 */
 type RegimeDeCible = 'catalogue' | 'scene';
 
-/** Refus de toute Cible d'individu (`individusNommes`) de `valeur`, dans un `document` sans personnages de scène.
- *  EDOC 11 l.648 ; #3045 */
-export function refuserLesIndividus(valeur: unknown, ctx: z.RefinementCtx, document: string): void {
-  for (const id of new Set(individusNommes(valeur)))
+/** Refus de toute Cible d'individu (`individusNommes` sous `cat`) de `valeur`, dans un `document` sans personnages
+ *  de scène. EDOC 11 l.648 ; #3045 */
+export function refuserLesIndividus(valeur: unknown, ctx: z.RefinementCtx, document: string, cat: Catalogue): void {
+  for (const id of new Set(individusNommes(valeur, cat)))
     ctx.addIssue({ code: 'custom', message: `Cible psy « ${id} » : ${document} n'a pas de personnages de scène, sa Cible est un Groupe.` });
 }
 
 /** L'`arg` du Trait `id` désigne-t-il un individu (`@id`) à la place d'une Cible psy (`specsSource: ciblesPsy`) ? */
-function argDIndividu(id: string, arg: string): boolean {
-  const cible = cibleDeLArg(id, arg);
+function argDIndividu(id: string, arg: string, cat: Catalogue): boolean {
+  const cible = cibleDeLArg(id, arg, cat);
   return cible !== undefined && varianteDe(cible) === 'individu';
 }
 
 export function lireLesCiblesPsy(lire: LecturesDuRaffinement) {
-  const racine = lire.racine('psychology', () => psychologies);
-  const cibles = (id: string) => racine().find((entree) => entree.id === id)?.cibles;
+  const cat = lire.catalogueLu('psychology');
   return {
-    estCibleType: (id: string) => estCibleType(id, cibles),
-    varianteAdmise: (id: string, variante: z.infer<typeof varianteDeCibleSchema>) => varianteAdmise(id, variante, cibles),
+    estCibleType: (id: string) => estCibleType(id, cat()),
+    varianteAdmise: (id: string, variante: z.infer<typeof varianteDeCibleSchema>) => varianteAdmise(id, variante, cat()),
   };
 }
 
 /** Refus de l'`arg` du Trait psy `id` dont le type (`capabilities.psychType`) n'admet pas la variante de Cible
  *  (`psychology.json`, `cibles`) — message nommé, sinon `null`. */
-function refusDeVarianteDeCible(id: string, arg: string, admetVariante: typeof varianteAdmise): string | null {
-  const type = findTraitById(id)?.capabilities?.psychType;
-  const cible = cibleDeLArg(id, arg);
-  if (!type || cible === undefined || admetVariante(type, varianteDe(cible))) return null;
-  return `Trait « ${id} » : ${psychologyLabel(type)} ne vise pas ${libelleDeValeur(varianteDeCibleSchema, varianteDe(cible))} (« ${arg} »).`;
+function refusDeVarianteDeCible(id: string, arg: string, cat: Catalogue): string | null {
+  const trait = entreeDe('traits', id, cat);
+  const type = trait?.capabilities?.psychType;
+  const cible = cibleDeLArg(id, arg, cat);
+  if (!type || cible === undefined || varianteAdmise(type, varianteDe(cible), cat)) return null;
+  return `Trait « ${id} » : ${entreeDe('psychologies', type, cat)?.label ?? type} ne vise pas ${libelleDeValeur(varianteDeCibleSchema, varianteDe(cible))} (« ${arg} »).`;
 }
 
 /** L'id d'un Trait posé : le moteur porte des ids nus (`TraitInstance.id`, `engine/statEntry.ts`). */
@@ -179,7 +179,7 @@ const refIndicee = <T extends 'quality' | 'navalTrait'>(type: T) => ref(type, { 
 export const qualityRefSchema = refIndicee('quality');
 export type QualityRef = z.infer<typeof qualityRefSchema>;
 
-/** ADE II 02 l.710 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
+/** ADE II 02 l.757 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
 const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   qualites: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
   retire: refs('quality', { min: 1 }).optional(),
@@ -206,7 +206,7 @@ const CHAMPS_DU_TRAIT_POSE = { id: { label: "identifiant" }, value: { label: "va
 function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
   const admet = declareLaCapacite(lire.catalogue('trait').porteLeMarqueur);
   const specialisations = lire.specialisations('trait');
-  const { varianteAdmise } = lireLesCiblesPsy(lire);
+  const cat = lire.catalogueLu('trait', 'psychology', 'groupe');
   return (t: TraitPose, ctx: z.RefinementCtx): void => {
     const valeurs = (['value', 'plage', 'parLocalisation'] as const).filter((k) => t[k] !== undefined);
     if (valeurs.length > 1) ctx.addIssue({ code: 'custom', path: [valeurs[1]], message: `Trait « ${t.id} » : « ${valeurs.join(' » et « ')} » disent tous deux sa valeur — une seule de ces clés.` });
@@ -217,7 +217,7 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
       if (refus) ctx.addIssue({ code: 'custom', path: [champ], message: refus });
     }
     if (t.profilDArme !== undefined) {
-      const source = findTraitById(t.id)?.specsSource;
+      const source = entreeDe('traits', t.id, cat())?.specsSource;
       if (source !== 'weaponsMelee' && source !== 'weaponsRanged')
         ctx.addIssue({ code: 'custom', path: ['profilDArme'], message: 'Ce Trait ne définit pas de profil d’arme.' });
       else if (source === 'weaponsRanged') {
@@ -229,8 +229,8 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
     }
     if (t.arg === undefined) return;
     const refusDIndividu = regime === 'scene' ? null : `Trait « ${t.id} » : « ${t.arg} » désigne une personne de la scène ; hors d'une scène, sa Cible est un Groupe.`;
-    const refusDeRegistre = argDIndividu(t.id, t.arg) ? refusDIndividu : refusDArgHorsRegistre(t.id, t.arg, specialisations.refus);
-    for (const refus of [refusDArgDeTrait(t.id, t.arg, specialisations.marqueurDeLaForme), refusDeRegistre, refusDeVarianteDeCible(t.id, t.arg, varianteAdmise)]) {
+    const refusDeRegistre = argDIndividu(t.id, t.arg, cat()) ? refusDIndividu : refusDArgHorsRegistre(t.id, t.arg, specialisations.refus);
+    for (const refus of [refusDArgDeTrait(t.id, t.arg, specialisations.marqueurDeLaForme), refusDeRegistre, refusDeVarianteDeCible(t.id, t.arg, cat())]) {
       if (refus) ctx.addIssue({ code: 'custom', path: ['arg'], message: refus });
     }
   };

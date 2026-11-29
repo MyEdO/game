@@ -4,7 +4,7 @@
  * P1 = Peur (Indice) / Terreur (Indice). Cf. spec :
  * docs/superpowers/specs/2026-06-07-psychologie-design.md
  */
-import type { IconId } from '../data/icons';
+import type { IconId } from '../data/schemas/icons';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type EffectSource, type TerreurSubie } from './types';
 import { idsDeLaSousListe, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
@@ -13,7 +13,7 @@ import { RNG } from './dice';
 import { rollTest, extendedTestStep, jetPose, type JetPose } from './tests';
 import { rule } from './policy';
 import { bonus, effectiveChar } from './characteristics';
-import { testValue } from './skills';
+import { testValue, type TestDesigne } from './skills';
 import { dataLabel, findGroupById, findPsychologyById, psychologyLabel, refLabel, talents } from '../data';
 import { nomDe } from './nom';
 import type { Relatif } from '../data/schemas/defs/groups';
@@ -28,7 +28,7 @@ import { campOf, relationBetween } from './relations';
 import { bellicosePsychImmune, traitCapability } from './traits/dispatch';
 import { featuresOf } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
-import { traitsConferes } from './talentEffects';
+import { determinationDe, poserLaDetermination, traitsConferes } from './talentEffects';
 import { parsePsychTraits, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
@@ -122,7 +122,7 @@ const lieAuPorteur = (s: SourcePsy, porteur: Combatant, lecture: Lecture): boole
 /** La lecture de chaque Groupe relatif (`GroupData.relatif`), rapportée au porteur. #3045 */
 const RELATIFS: Record<Relatif, (s: SourcePsy, porteur: Combatant, lecture: Lecture) => boolean> = {
   // LDB 85 l.282 ; Q12 B, #3045
-  engagesAvecPorteur: (s, porteur) => s.genre === 'combattant' && isEngagedWith(porteur, s.c.id),
+  engagesAvecPorteur: (s, porteur) => s.genre === 'combattant' && isEngagedWith(porteur, s.c),
   // Q15 A, #3045
   etrangersAuPorteur: (s, porteur, lecture) =>
     !lieAuPorteur(s, porteur, lecture) &&
@@ -457,8 +457,8 @@ const EFFET_IMMUNITE_PSY = 'determination-psych';
 /** Détermination (LDB 17 l.59) : immunité à la Psychologie jusqu'à la fin du prochain Round. Portée par un
  *  `ActiveEffect` à durée 2 Rounds (système de Durée unifié : décrémenté/expiré au passage de Round). */
 export function spendResolveForPsychImmunity(c: Combatant): string | null {
-  if ((c.resolve ?? 0) <= 0) return null;
-  c.resolve = (c.resolve ?? 0) - 1;
+  if (determinationDe(c) <= 0) return null;
+  poserLaDetermination(c, determinationDe(c) - 1);
   removeActiveEffects(c, (e) => e.effectId === EFFET_IMMUNITE_PSY);
   applyActiveEffect(c, { label: 'Détermination (immunité psy)', effectId: EFFET_IMMUNITE_PSY, bonus: 0, duration: { scale: 'rounds', left: 2 }, psychImmune: true });
   return t('psy.determinationImmune', { name: nomDe(c) });
@@ -516,14 +516,11 @@ export function difficulteDEntreeEnFrenesie(): Difficulty {
   return rule('frenesie-difficulte');
 }
 
-/** LDB 21 l.31 */
-export function resolveFrenzyEntry(fm: number, rng: RNG): JetPose {
-  return jetPose(rollTest(fm, difficulteDEntreeEnFrenesie(), rng));
-}
+const CALME: TestDesigne = { skill: { id: 'calme' } };
 
 /** Valeur de Test de Calme (`testValue`, États compris, LDB 16 l.125). */
 export function calmeValue(c: Combatant): number {
-  return testValue(c, { skill: { id: 'calme' } });
+  return testValue(c, CALME);
 }
 
 /** Un pas du Test ÉTENDU de Calme contre la Peur, depuis le DR cumulé `prevDR`. LDB 21 l.25 ;
@@ -657,8 +654,7 @@ export interface PsychStake {
 
 /**
  * CONSÉQUENCES d'un Test de Psychologie, en `GameOp[]` — SOURCE UNIQUE des deux appliers (rencontre
- * et combat) ET de l'annonce d'issues (#1117 : `meta.onSuccess`/`onFail` → `branchCertainOps` → chips
- * codex-liées). DÉRIVÉE de l'entrée `psychology.json` (`resolution`/`failCondition`/`failAmount`/
+ * et combat). DÉRIVÉE de l'entrée `psychology.json` (`resolution`/`failCondition`/`failAmount`/
  * `becomes`) : aucune conséquence n'est rédigée par entrée.
  *
  * · résolution `'terreur'` (LDB 21 l.54-56) — échec : `failCondition` à la quantité déclarée (part
@@ -715,10 +711,7 @@ export function psychBranchOps(
 }
 
 /** Les MÊMES conséquences, en branche de Flow — ce que l'étape SÉRIALISE dans son `meta`
- *  (`onSuccess`/`onFail`) pour que la surface de jet dérive ses issues des ops effectives
- *  (`branchCertainOps` → chips codex-liées, #1117), avant comme après le jet. Ce que seule la
- *  résolution connaît (DR cumulé du Test étendu, n° de Round) en est absent : l'annonce ne porte
- *  que ce qui est certain. */
+ *  (`onSuccess`/`onFail`). */
 export function psychBranchFlow(stake: PsychStake, success: boolean): Flow {
   return { kind: 'effet', effet: { type: 'ops', on: 'target', ops: psychBranchOps(stake, { success }) } };
 }
@@ -772,10 +765,13 @@ export function ciblesDePhobieDuNoir(c: Combatant, terreurs: readonly TerreurSub
   return recente[0] === undefined ? ciblesDeGroupes(frequentes) : ciblesOrdonnees([...recente, ...frequentes], recente[0]);
 }
 
+/** La règle optionnelle de l'acquisition psychologique est-elle active ? ADE II 09 */
+export const acquisitionPsychoActive = (): boolean => !!rule('psycho-acquisition-optionnelle');
+
 /** Le Test de Calme seedé, à la difficulté `difficulte`, d'une acquisition de Trait psy ; `null` règle éteinte.
  *  PUR. ADE II 09 l.15, l.21 */
 export function calmeDAcquisition(c: Combatant, difficulte: Difficulty, rng: RNG): JetPose | null {
-  return rule('psycho-acquisition-optionnelle') ? jetPose(rollTest(calmeValue(c), difficulte, rng)) : null;
+  return acquisitionPsychoActive() ? jetPose(rollTest({ porteur: c.id, teste: CALME }, calmeValue(c), difficulte, rng)) : null;
 }
 
 /** Les Traits psy qu'une acquisition pose. ADE II 09 l.9, l.15 ; LDB 21 l.93 */

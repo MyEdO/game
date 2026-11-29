@@ -36,11 +36,10 @@ import { decorEnVolume, facesDuDecor } from './propVolumes';
 import type { Dir4, Dir8 } from '../../../geometry/dir8';
 import { ancreDuDecor } from '../footprint';
 import { piedDuDecor } from '../poseDuDecor';
-import { matieresDe } from '../../../data';
 import { hash32, hash32AuMillieme } from '../../../lib/hash';
 import { jsonCanonique } from '../../../lib/jsonCanonique.mjs';
 import { enBase64 } from '../../../lib/base64';
-import { couleurDeMatiere, recetteDeMatiere, tintVarFactor } from './matieres';
+import { couleurDeMatiere, nomDeMatiere, recetteDeMatiere, tintVarFactor } from './matieres';
 import { faceDepthM } from './profondeur';
 import { crownFaces, cretesDePerimetre } from './creneaux';
 import { edgeAppearance } from './structures';
@@ -51,10 +50,10 @@ import { buildRoofs, nappeKey } from './toits';
 import { ornementsDuBati, type OrnementDuBati } from './ornements';
 import { spaceCellKey } from './architectureVisibility';
 import { aretesHorsDesNavires, provenanceDesNavires } from '../../planDeNavire';
-import { memoByDeps, memoByRef, memoByRefDeps } from '../sceneMemo';
+import { memoByRef, memoByRefDeps } from '../sceneMemo';
+import { memoByDeps } from '../../../lib/memoParIdentite';
 import { mapLights } from '../vision';
 import type { Face } from './types';
-import type { MaterialRef } from '../../../data/materials.types';
 
 /**
  * @contrat Monde
@@ -244,12 +243,6 @@ export interface NappeDuMonde extends GeometrieDuMonde {
   empreinte: string;
 }
 
-/** Le nom d'une matière dans le volume : son domaine et son id. */
-export const nomDeMatiere = ({ domain, id }: MaterialRef): string => `${domain}--${id}`;
-
-/** Les noms des matières de décor du monde (domaine `prop` de `materials.json`), dont un modèle 3D habille ses surfaces. */
-export const matieresDeDecor = (): string[] => matieresDe('prop').map(({ id }) => nomDeMatiere({ domain: 'prop', id }));
-
 /** Trois décimales : le millimètre, et le millième d'un canal de couleur. */
 const arrondi = (v: number): number => Math.round(v * 1000) / 1000 + 0;
 
@@ -404,7 +397,7 @@ export interface PoseDeDecor {
   /**
    * son cap cardinal résolu (`capVolumique` du `facing` d'une entité `prop`, `S` sans lui ; celui de `decorDuTerrain` pour
    * le décor du terrain, `OrnementDuBati.cap` pour un ornement du bâti), dans le repère de `rotatePropLocal`
-   * (`src/data/props.types.ts`) : `S` laisse la recette telle qu'authorée, chaque cran la tourne de 45° horaires.
+   * (`src/data/schemas/props.types.ts`) : `S` laisse la recette telle qu'authorée, chaque cran la tourne de 45° horaires.
    */
   cap: Dir4;
   /**

@@ -1,9 +1,12 @@
 /**
  * LE PROPRIÉTAIRE DE L'ÉTAT DU JEU hors du web (#2817 D7, D8, #3058) : l'état et les actions du noyau
- * (`creerActionsDuNoyau`), l'écriture de zustand suivie de la transition du jeu (`transitionDuJeu`) et du tick
+ * (`creerActionsDuNoyau`), le catalogue de la partie (`CatalogueDeLaPartie`), l'écriture de zustand suivie de la transition du jeu (`transitionDuJeu`) et du tick
  * automatique (`planifierLeTickAuto`), l'abonnement, le branchement (`brancherLeJeu`), les entrées de D8 et une
  * plateforme dont l'appel différé rend un jeton, signalé à `surProgramme` et rejoué par `reprendre`. La partie
- * (`partie.ts`) et le banc de test (`banc.testkit.ts`) le composent ; un seul par contexte JS (`branchement.ts`).
+ * (`partie.ts`) et le banc de test (`banc.testkit.ts`) le composent. Plusieurs peuvent être ouverts dans un contexte
+ * JS, un seul branché (`branchement.ts`, #4862) : l'ouverture et `brancher` suspendent celui qui l'est, qui garde ses
+ * singletons de module (RNG de combat, cadence, dés fixés, règles maison, registre des scènes, plateforme, écoutes) et
+ * les repose à son propre `brancher`.
  */
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { JeuDuNoyau, MachinerieDuNoyau } from './machinerieDuNoyau';
@@ -11,18 +14,24 @@ import type { EtatDeJeu, Jeu } from './etat';
 import type { Get, SetDesClesReservees } from './flowTypes';
 import type { EntreesDeLaPartie } from './partie';
 import { creerActionsDuNoyau } from './fabriquesDuNoyau';
-import { brancherLeJeu, debrancherLeJeu } from './branchement';
+import { brancherLeJeu, debrancherLeJeu, jeuBranche, suspendreLeJeuBranche, type Branchement } from './branchement';
 import { tablesDuJeu } from './tablesDuJeu';
-import { poserLaPlateforme, retirerLaPlateforme, type Jeton } from './plateforme';
+import { poserLaPlateforme, retirerLaPlateforme, type Jeton, type Plateforme } from './plateforme';
 import { transitionDuJeu } from './transitionDuJeu';
 import { stabiliserLesPlaiesDuPatient } from './acteDeSoin';
 import { patchAvecIdsNeufs } from './idsDuMonde';
 import { planifierLeTickAuto } from './combatAuto';
-import { seedBattleRng } from './battleRng';
-import { loadRuleOverrides } from '../engine/policy';
-import { setCadence } from '../engine/cadence';
-import { setDesFixes } from '../engine/fixedDie';
-import { patchDeLArmement } from './monde/carrier';
+import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
+import { loadRuleOverrides, memesRegles, ruleOverrides } from '../engine/policy';
+import { cadence, setCadence, type Cadence } from '../engine/cadence';
+import { desFixes, setDesFixes } from '../engine/fixedDie';
+import type { RNG } from '../engine/dice';
+import { patchDeLEquipement } from './monde/carrier';
+import { poserLeRegistre, reposerPaquetDeCampagne, retirerLeRegistre } from './monde/registreDesScenes';
+import type { Scene } from './monde/scene';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { abonnerAuxDatasets, versionDeLaBibliotheque } from '../data/versionDataset';
 
 /** Un écrit de zustand : un objet, ou une fonction de l'état, fusionné au premier niveau. */
 export type Ecrit = Partial<JeuDuNoyau> | ((s: JeuDuNoyau) => Partial<JeuDuNoyau>);
@@ -38,7 +47,22 @@ export interface ProprietaireDuJeu {
   reprendre: (jeton: Jeton) => boolean;
   /** Abandonne tous les jetons en attente, sans les rejouer. */
   abandonner: () => void;
+  /** Remplace le catalogue de la partie par `catalogue` (`CatalogueDeLaPartie`). */
+  recomposer: (catalogue: Catalogue) => void;
+  /** Branche ce propriétaire, s'il ne l'est pas : suspend le branché, puis repose ce que celui-ci avait gardé. */
+  brancher: () => void;
+  /** Pose les écoutes que `poser` ouvre tant que ce propriétaire est branché ; `poser` rend leur coupure. */
+  ecouterBranche: (poser: () => () => void) => void;
   fermer: () => void;
+}
+
+/** Ce qu'un propriétaire suspendu garde des singletons de module qu'il pose hors du branchement. */
+interface Garde {
+  rng: RNG;
+  cadence: Cadence;
+  desFixes: boolean;
+  regles: Readonly<Record<string, unknown>>;
+  scenes: Record<string, Scene>;
 }
 
 /** Ouvre le propriétaire sur `etatInitial` et les entrées `entrees` ; chaque jeton programmé est signalé à
@@ -48,6 +72,7 @@ export function ouvrirLeProprietaire(
   entrees: EntreesDeLaPartie,
   surProgramme: (jeton: Jeton, delai: number, apresDeplacement?: readonly string[]) => void,
 ): ProprietaireDuJeu {
+  suspendreLeJeuBranche();
   const enVol = new Map<Jeton, () => void>();
   const abonnes = new Set<(etat: Jeu, prev: Jeu) => void>();
   const get: Get = () => etat;
@@ -69,13 +94,11 @@ export function ouvrirLeProprietaire(
   const set = ecrire as SetDesClesReservees;
   const actions = creerActionsDuNoyau(get, set);
   loadRuleOverrides(entrees.reglesMaison);
-  let etat = preparerLaPublication({ ...etatInitial, ...patchDeLArmement(etatInitial), ...actions });
+  let etat = preparerLaPublication({ ...etatInitial, ...patchDeLEquipement(etatInitial), ...actions, catalogue: catalogueDuProcessus() });
+  /** Ce dont le catalogue de la partie est composé : la version des documents et les règles maison. */
+  let composeSur = { bibliotheque: versionDeLaBibliotheque(), regles: ruleOverrides() };
 
-  brancherLeJeu(get, set, tablesDuJeu());
-  seedBattleRng(entrees.graine);
-  setCadence(entrees.cadence);
-  setDesFixes(entrees.desFixes);
-  poserLaPlateforme({
+  const plateforme: Plateforme = {
     programmer: (suite, delai, apresDeplacement) => {
       const jeton = Object.freeze({}) as Jeton;
       enVol.set(jeton, suite);
@@ -84,7 +107,47 @@ export function ouvrirLeProprietaire(
     },
     enAttente: (jeton) => enVol.has(jeton),
     persisterLeHeros: entrees.persisterLeHeros,
-  });
+  };
+  /** Les écoutes posées tant que le propriétaire est branché, et leurs coupures quand elles le sont. */
+  const ecoutes: (() => () => void)[] = [];
+  let coupures: (() => void)[] = [];
+  /** Le fossile 5 (#5069) : le catalogue du processus, reposé au branchement et à chaque écriture au seam tant que le
+   *  propriétaire est branché, si la version des documents ou les règles maison diffèrent de `composeSur`. */
+  const reposerLeCatalogue = (): void => {
+    const bibliotheque = versionDeLaBibliotheque();
+    const regles = ruleOverrides();
+    if (bibliotheque === composeSur.bibliotheque && memesRegles(regles, composeSur.regles)) return;
+    composeSur = { bibliotheque, regles };
+    const catalogue = catalogueDuProcessus();
+    if (catalogue !== etat.catalogue) ecrire({ catalogue });
+  };
+  ecoutes.push(() => abonnerAuxDatasets(reposerLeCatalogue));
+  const couper = (): void => {
+    for (const c of coupures) c();
+    coupures = [];
+  };
+  /** Ce que le propriétaire a gardé à sa suspension ; `null` tant qu'il est branché. */
+  let garde: Garde | null = null;
+  const branchement: Branchement = {
+    get,
+    set,
+    suspendre: () => {
+      garde = { rng: battleRng(), cadence: cadence(), desFixes: desFixes(), regles: ruleOverrides(), scenes: retirerLeRegistre() };
+      retirerLaPlateforme();
+      couper();
+    },
+  };
+  const poser = (): void => {
+    poserLaPlateforme(plateforme);
+    coupures = ecoutes.map((e) => e());
+    brancherLeJeu(branchement, tablesDuJeu());
+    reposerLeCatalogue();
+  };
+  seedBattleRng(entrees.graine);
+  setCadence(entrees.cadence);
+  setDesFixes(entrees.desFixes);
+  poser();
+  reposerPaquetDeCampagne(etatInitial.campaignDoc);
 
   return {
     get,
@@ -102,9 +165,32 @@ export function ouvrirLeProprietaire(
       return true;
     },
     abandonner: () => enVol.clear(),
+    recomposer: (catalogue) => ecrire({ catalogue }),
+    brancher: () => {
+      if (jeuBranche() === branchement) return;
+      if (!garde) throw new Error('[noyau] propriétaire débranché sans suspension : il ne se rebranche pas');
+      const g = garde;
+      suspendreLeJeuBranche();
+      garde = null;
+      loadRuleOverrides(g.regles);
+      poserBattleRng(g.rng);
+      setCadence(g.cadence);
+      setDesFixes(g.desFixes);
+      poserLeRegistre(g.scenes);
+      poser();
+    },
+    ecouterBranche: (poserLEcoute) => {
+      ecoutes.push(poserLEcoute);
+      if (jeuBranche() === branchement) coupures.push(poserLEcoute());
+    },
     fermer: () => {
-      retirerLaPlateforme();
-      debrancherLeJeu();
+      if (jeuBranche() === branchement) {
+        retirerLaPlateforme();
+        debrancherLeJeu();
+        couper();
+      }
+      garde = null;
+      ecoutes.length = 0;
       enVol.clear();
       abonnes.clear();
     },

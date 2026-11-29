@@ -17,7 +17,7 @@ import {
   qualities, trappingsEffectifs, siegeEngines, groupeDeSiege, weaponGroups, etats, maladies, creatures, traits, spells, maneuvers, domains, mutations, mutationTables, gods,
   stars, locations, findLocationById, books, bookAbr, careerLevels, raceAppearance, levelsForCareer, skillRefLabel, talentRefLabel, refLabel, trappingRefLabel, estMention, mentionsParNature, qualityRefLabel, advancementLabel, weaponGroupLabel, qualitySubtypeLabel, qualityTypeLabel,
   skillInstanceLabel, careersForSpecies, findCareerById, careerLabelFor, entryKey, libelleDeClasse, findSpeciesById, eyes, hairs, tableDesYeux, tableDesCheveux, eyesDie, hairsDie, details, semencesDeScene, defautsDeCompilation, names,
-  pregens, oups, interludeEvents, peripeties, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, porteurDuDeDeCarrieres, mutationNature, psychologyLabel,
+  pregens, oups, interludeEvents, peripeties, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, porteurDuDeDeCarrieres, mutationNature, especesCrb, psychologyLabel,
   allAxes,
   calendarMonths, calendarIntercalary, calendarWeekdays, calendarPhases, weather, weatherConditions, symptoms, symptomLabel,
   isNamed, specCatalogOf, specLabel, seasonLabel,
@@ -60,7 +60,7 @@ import { tableDesCritiquesDeStructure } from '../../engine/structureCritical';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette, type DeDeTable, type PorteurDeDe } from '../../engine/tables';
 import { ARTILLERY_MISFIRE, artilleryMisfireDie } from '../../data/artilleryMisfire';
 import { structureCriticalsDie } from '../../data/structureCriticals';
-import { deDeTirageDe } from '../../data/rangees';
+import { deDeTirageDe } from '../../data/schemas/rangees';
 import drivingMishapJson from '../../data/driving-mishap.json';
 import dispersionJson from '../../data/dispersion.json';
 import capricieuxJson from '../../data/tableau-capricieux.json';
@@ -83,7 +83,6 @@ import { interludeEventDie } from '../../data/interludeEvents';
 import { peripetieDie } from '../../data/peripeties';
 import { traumaLabelOf } from '../../engine/trauma';
 import { spellOps, walkFlow, type Flow, type FlowTest, type FlowTestNode } from '../../engine/flowCore';
-import { estCausePersistante } from '../../engine/ops';
 import { critiqueDie, type CritTableKey, type JeuDeCritique } from '../../data/criticals';
 import { SHIP_CRIT_SET, RIVER_CRIT_SET, type CrewTarget, type ShipCritEntry, type ShipCritSet } from '../../data/shipCriticals';
 import { datasetArray, datasetObject } from '../../data/overrides';
@@ -133,7 +132,7 @@ import { costPerEnc } from '../../engine/harvest';
 import { formatMoney, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
 import { passiveSection, effectsSection, careerGrantSection, spellFlowSection } from './describe';
 import { opRows, tableRows } from './opRows';
-import { humanizeCastBonus, humanizeCondition, causePersistante, replieCausesPersistantes, effetDeContrecoup } from './humanize';
+import { humanizeCastBonus, humanizeCondition, effetDeContrecoup } from './humanize';
 import { libelleDUnEnginAuCodex, reverseGroups, bookContents } from './relations';
 import { formatManeuverMeasure } from './maneuverMeasure';
 import { metaPourFichier, chargeDiscriminee, noeudDuChamp } from '../../data/schemas/validate';
@@ -141,7 +140,7 @@ import { libelleDuChamp } from './editFields';
 // Ordre des arrêts d'une rampe de terrain : SOURCE UNIQUE partagée avec les émetteurs SVG — la fiche
 // Codex lit la rampe dans l'ordre où le rendu la peint, jamais dans l'ordre des clés du Record.
 import { terrainStopsOrdonnes } from '../monde/terrain';
-import { slugId } from '../../data/slug';
+import { slugId } from '../../data/schemas/slug';
 import { t as tr, type MsgKey } from '../../i18n'; // alias : `t` est un identifiant local très fréquent ici (traits, talents, tables)
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 
@@ -528,7 +527,7 @@ export function caracteristiqueDEspece(s: Pick<(typeof species)[number], 'baseCh
 }
 
 /** Section « Caractéristiques de base » d'une race — chaque carac affiche son écart racial (±). */
-export function raceCharSection(s: (typeof species)[number]): CodexSection {
+export function raceCharSection(s: Pick<(typeof species)[number], 'baseChar'>): CodexSection {
   const rows: CodexRow[] = CHAR_KEYS.map((k) => {
     const { base, ecart } = caracteristiqueDEspece(s, k);
     return {
@@ -542,7 +541,7 @@ export function raceCharSection(s: (typeof species)[number]): CodexSection {
 }
 
 /** Section « Compétences de race » — chips cliquables, « A ou B » éclaté en choix. */
-export function raceSkillSection(s: (typeof species)[number]): CodexSection | null {
+export function raceSkillSection(s: Pick<(typeof species)[number], 'skills'>): CodexSection | null {
   const rows = s.skills.map((a) => advancementRow('skills', a));
   return rows.length ? { title: tr('codex.fiche.competencesDeRace'), layout: 'chips', rows } : null;
 }
@@ -550,7 +549,7 @@ export function raceSkillSection(s: (typeof species)[number]): CodexSection | nu
 /** Section « Talents de race » — chips cliquables, « A ou B » éclaté en choix. Note d'atelier finale
  *  (#393 P2, verdict juge vision P1 item 8) : les choix/tirages (« au d100 ») ne se tranchent pas ici,
  *  mais à l'étape 5 (Compétences & Talents) du créateur. */
-export function raceTalentSection(s: (typeof species)[number]): CodexSection | null {
+export function raceTalentSection(s: Pick<(typeof species)[number], 'talents'>): CodexSection | null {
   const rows = s.talents.map((a) => advancementRow('talents', a));
   if (!rows.length) return null;
   return { title: tr('codex.fiche.talentsDeRace'), layout: 'chips', rows: [...rows, { t: 'nb', text: tr('codex.fiche.seTranchentALEtape5') }] };
@@ -825,6 +824,7 @@ function shipCritEntryItem(e: ShipCritEntry, jeu: ShipCritSet): CodexItem {
       e.hullCrits ? fact(tr('codex.fiche.critiquesCoqueSuppl'), formatDice(e.hullCrits.dice)) : null,
     ),
     sections: sections(
+      passiveSection(e.passive),
       passiveSection(e.ops, tr('codex.fiche.effetImmediat')),
       ch
         ? {
@@ -990,11 +990,8 @@ function miscastOpRow(o: Record<string, unknown>): CodexRow {
       const label = conditionLabel(id);
       const value = o.value != null ? miscastAmountLabel(o.value) : null;
       const dur = o.durationRounds != null ? tr('codex.fiche.roundS', { v: miscastAmountLabel(o.durationRounds) }) : undefined;
-      // CAUSE PERSISTANTE (`LDB 16 l.117`) : la rangée pose UN État et le MAINTIENT — la persistance se
-      // dit au BADGE de SA chip, du mot du journal et de la même forme que l'autre lecteur (`opRows`).
-      const badge = [estCausePersistante(o) ? causePersistante() : undefined, dur].filter((s): s is string => !!s).join(' · ') || undefined;
       const show = value && value !== '1' ? `${value} × ${label}` : label;
-      return { t: 'ref', category: 'etats', id, label, show, badge };
+      return { t: 'ref', category: 'etats', id, label, show, ...(dur ? { badge: dur } : {}) };
     }
     case 'wounds': {
       // Mitigation DITE par la donnée (`ignoreTB`/`ignoreAP`), aux trois régimes du RAW — LDB 46
@@ -1041,9 +1038,9 @@ function miscastTestSection(t: NonNullable<MiscastRowEntry['test']>): CodexSecti
   const rows: CodexRow[] = [
     { t: 'kv', k: tr('codex.fiche.test'), v: `${who} ${DIFFICULTY_LABELS[t.test.difficulty!]}` },
     { t: 'sub', label: tr('codex.fiche.echec') },
-    ...replieCausesPersistantes(t.onFail).map(miscastOpRow),
+    ...t.onFail.map(miscastOpRow),
   ];
-  if (t.onFailHard) rows.push({ t: 'sub', label: tr('codex.fiche.echecDr', { dr: t.onFailHard.dr }) }, ...replieCausesPersistantes(t.onFailHard.ops).map(miscastOpRow));
+  if (t.onFailHard) rows.push({ t: 'sub', label: tr('codex.fiche.echecDr', { dr: t.onFailHard.dr }) }, ...t.onFailHard.ops.map(miscastOpRow));
   return { title: tr('codex.fiche.testImbrique'), layout: 'list', rows };
 }
 
@@ -1054,8 +1051,8 @@ function miscastRowItem(e: MiscastRowEntry, de: DeDeTable): CodexItem {
     sub: bandeAuDe(de, e.min, e.max),
     meta: facts(e.reroll ? fact(tr('codex.fiche.relance'), e.reroll === 'majeure' ? tr('codex.fiche.cascadeTableauMajeur') : tr('codex.fiche.multiplication2TiragesMineurs')) : null),
     sections: sections(
-      e.ops?.length ? { title: tr('codex.fiche.effetImmediat'), layout: 'list', rows: replieCausesPersistantes(e.ops).map(miscastOpRow) } : null,
-      e.targetOps?.length ? { title: tr('codex.fiche.effetSurLesCibles'), layout: 'list', rows: replieCausesPersistantes(e.targetOps).map(miscastOpRow) } : null,
+      e.ops?.length ? { title: tr('codex.fiche.effetImmediat'), layout: 'list', rows: e.ops.map(miscastOpRow) } : null,
+      e.targetOps?.length ? { title: tr('codex.fiche.effetSurLesCibles'), layout: 'list', rows: e.targetOps.map(miscastOpRow) } : null,
       e.test ? miscastTestSection(e.test) : null,
     ),
   });
@@ -1215,7 +1212,7 @@ const CODEX_SPECS = {
     },
   },
   advancementCosts: {
-    label: 'codex.fiche.coutDesAugmentations', group: 'tables', cluster: 'codex.fiche.creationDePersonnage', sourceRef: 'LDB 07',
+    label: 'codex.fiche.coutDesAugmentations', group: 'tables', cluster: 'codex.fiche.creationDePersonnage', sourceRef: 'LDB 07, CRB 045',
     build: () => datasetArray('advancementCosts').map((b) => depuisEnveloppe(b, {
       sub: tr('codex.fiche.augmentationsDejaAchetees'),
       meta: facts(fact(tr('codex.fiche.coutCaracteristique'), b.coutCarac), fact(tr('codex.fiche.coutCompetence'), b.coutCompetence)),
@@ -1420,6 +1417,18 @@ const CODEX_SPECS = {
       meta: facts(fact(tr('codex.fiche.mouvement'), s.movement), fact(tr('codex.fiche.destin'), s.fate?.fate), fact(tr('codex.fiche.resilience'), s.fate?.resilience)),
       // Contenu = SOURCE UNIQUE partagée avec le créateur (plus de ré-implémentation divergente).
       tabs: raceFicheTabs(s),
+    })),
+  },
+  especesCrb: {
+    label: 'codex.fiche.especesCrb', group: 'personnage',
+    build: () => especesCrb.map((e) => depuisEnveloppe(e, {
+      meta: facts(fact(tr('codex.fiche.mouvement'), e.movement), fact(tr('codex.fiche.destin'), e.fate), fact(tr('codex.fiche.fortune'), e.fortune)),
+      sections: sections(
+        raceCharSection(e),
+        { title: tr('codex.fiche.languesCourantes'), layout: 'chips', rows: e.langues.map((a) => advancementRow('skills', a)) },
+        raceSkillSection(e),
+        raceTalentSection(e),
+      ),
     })),
   },
   careers: {
@@ -1858,7 +1867,7 @@ const CODEX_SPECS = {
   calendarPhases: {
     label: 'codex.fiche.calendrierPhasesDuJour', group: 'tables', cluster: 'codex.fiche.calendrier',
     build: () => calendarPhases.map((p) => ({
-      id: p.id, label: p.label, // `p.icon` = id d'icône (time/*, registre src/data/icons), plus un glyphe affichable en préfixe
+      id: p.id, label: p.label, // `p.icon` = id d'icône (time/*, registre src/data/schemas/icons), plus un glyphe affichable en préfixe
 
       sub: tr('codex.fiche.des', { v: String(Math.floor(p.seuil / 60)).padStart(2, '0'), v2: String(p.seuil % 60).padStart(2, '0') }),
     })),

@@ -81,7 +81,7 @@ describe('onDayStart — une émission PAR JOUR franchi (rattrapage compris)', (
 
     const lines = runDailyUpkeep(get, set, { onDeferTest: () => {} });
 
-    const gains = lines.filter(({ text }) => text.includes('gagne le Trait'));
+    const gains = lines.filter(({ entree }) => entree.texte.includes('gagne le Trait'));
     expect(gains).toHaveLength(3); // un par jour franchi — jamais « un seul pour tout le saut »
   });
 
@@ -201,9 +201,9 @@ describe('n nuits DORMÍES = n réveils (`sleepParty`)', () => {
     const entries = sleepParty(get, set, 3);
 
     // La récupération de la nuit retire l'État (LDB 16) : ce qui se compte est l'ÉMISSION, ligne à ligne.
-    const matins = entries.filter((e) => e.actorId === victime.id && (e.text ?? '').includes('Exténué'));
+    const matins = entries.filter((e) => e.actorId === victime.id && (e.issue ?? []).map((x) => x.texte).join(' ').includes('Exténué'));
     expect(matins, 'trois nuits dormies n’ont pas produit trois réveils.').toHaveLength(3);
-    expect(entries.filter((e) => e.actorId === get().party[1].id && (e.text ?? '').includes('Exténué'))).toHaveLength(0);
+    expect(entries.filter((e) => e.actorId === get().party[1].id && (e.issue ?? []).map((x) => x.texte).join(' ').includes('Exténué'))).toHaveLength(0);
   });
 });
 
@@ -215,7 +215,7 @@ describe('Effets de mutation lus AU REGISTRE (jamais sur l’instance)', () => {
 
     const lines = fireClockTriggers(get, 'onDayStart', { rng: desDuTest });
 
-    expect(lines.some(({ text, actorId }) => actorId === h.id && text.includes('gagne le Trait'))).toBe(true);
+    expect(lines.some(({ entree, actorId }) => actorId === h.id && entree.texte.includes('gagne le Trait'))).toBe(true);
     expect(findMutationById(HAINE_SPORADIQUE)?.effects?.[0].trigger).toBe('onDayStart');
   });
 

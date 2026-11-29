@@ -1,0 +1,178 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import {
+  acheter,
+  acheterUneArmure,
+  ameliorer,
+  candidatsAuPalier,
+  dieuDe,
+  nouvellePartie,
+  offresDeCarriere,
+  panoplie,
+  recrue,
+  roleDe,
+  voieDe,
+  PROFILS,
+  ROLES,
+  SORTS_DES_VOIES,
+  TAILLE_DU_GROUPE,
+  type Etat,
+  type Heros,
+} from './index';
+import { porterAuNiveau, poserLesReglesDuRoguelite, progression } from '../noyau';
+
+beforeAll(() => poserLesReglesDuRoguelite());
+
+const profilDe = (id: string) => PROFILS.find((p) => p.id === id)!;
+/** Une partie au relais `palier`, bâti par le jeu (`ameliorer`). */
+function auRelais(graine: number, palier: number): Etat {
+  const e = nouvellePartie(graine);
+  e.or = 10_000; e.trophees = 10;
+  for (let i = 0; i < palier; i++) expect(ameliorer(e, 'relais')).toBeNull();
+  return e;
+}
+
+describe('recrues du relais', () => {
+  it('une recrue de niveau 2 sort du noyau au niveau 2, son niveau 1 complété, sans PX restant', () => {
+    const h = recrue(nouvellePartie(3), profilDe('repurgateur'));
+    const o = offresDeCarriere(h);
+    expect(h.c.careerLevel).toBe(2);
+    expect(h.c.xp ?? 0).toBe(0);
+    expect(o.niveau).toBe(2);
+    expect(o.suivant?.niveau).toBe(3);
+    expect(progression({ ...h.c, careerLevel: 1 }).complet).toBe(true);
+    for (const k of ['capacite-de-combat', 'endurance', 'force-mentale'] as const) expect(h.c.charAdvances?.[k] ?? 0).toBeGreaterThanOrEqual(5);
+  });
+
+  it('un tirage propose de quoi monter un groupe entier, un de plus par palier, chaque rôle avant qu’un rôle revienne', () => {
+    for (let graine = 1; graine <= 10; graine++) {
+      for (const palier of [0, 1, 2]) {
+        const e = auRelais(graine, palier);
+        const roles = e.candidats.map((c) => roleDe(c.carriere));
+        expect(roles).toHaveLength(candidatsAuPalier(palier));
+        expect(roles.length).toBeGreaterThanOrEqual(TAILLE_DU_GROUPE);
+        expect(new Set(roles).size).toBe(Math.min(roles.length, Object.keys(ROLES).length));
+      }
+    }
+  });
+
+  it('la recrue tire une espèce que sa carrière admet', () => {
+    const e = nouvellePartie(5);
+    for (let i = 0; i < 6; i++) {
+      expect(recrue(e, profilDe('tueur')).espece).toBe('nains');
+      expect(recrue(e, profilDe('nonne')).espece).toBe('humains-reiklander');
+    }
+  });
+
+  it('l’Ingénieur s’engage au niveau 2, Artilleur, un pistolet et ses balles au set de tir', () => {
+    const h = recrue(nouvellePartie(4), profilDe('ingenieur'));
+    expect(h.c.careerLevel).toBe(2);
+    expect(h.c.talents.some((t) => t.talentId === 'artilleur')).toBe(true);
+    const tir = panoplie(h).tir;
+    expect(tir?.id).toBe('pistolet');
+    expect(tir?.munitions?.nombre).toBeGreaterThan(0);
+  });
+
+  it('le profil du Répurgateur lui remet une seule arme à feu ou de poing tirée', () => {
+    const e = nouvellePartie(6);
+    const profil = profilDe('repurgateur');
+    for (let i = 0; i < 6; i++) {
+      const h = recrue(e, profil);
+      const tirs = (h.c.items ?? []).filter((x) => x.trappingId === 'pistolet' || x.trappingId === 'arbalete-de-poing');
+      expect(tirs).toHaveLength(1);
+      expect(panoplie(h).tir?.id).toBe(tirs[0].trappingId);
+      expect(h.c.items?.find((i) => i.trappingId === 'chapeau' && i.spec === 'en cuir')?.equipped).toBe(true);
+    }
+  });
+
+  it('le même Répurgateur atteint le niveau 2 sans arme de tir si son profil ne la prévoit pas', () => {
+    const e = nouvellePartie(6);
+    const h = recrue(e, { ...profilDe('repurgateur'), possessionsDeCarriere: undefined });
+    expect(h.c.careerLevel).toBe(2);
+    expect(h.c.items?.some((i) => i.trappingId === 'pistolet' || i.trappingId === 'arbalete-de-poing')).toBe(false);
+    expect(panoplie(h).tir).toBeUndefined();
+  });
+
+  it('le Tueur tient sa hache de carrière ; Maniement de deux armes acquis, sa meilleure autre arme à une main va en main secondaire', () => {
+    const e = auRelais(8, 1);
+    expect(ameliorer(e, 'salle')).toBeNull();
+    const h = recrue(e, profilDe('tueur'));
+    e.roster.push(h);
+    const tenue = (uid?: string) => h.c.items?.find((i) => i.uid === uid);
+    const melee = () => h.c.loadouts!.find((l) => tenue(l.main)?.kind === 'melee')!;
+    expect(tenue(melee().main)?.spec).toBe('Hache');
+    expect(tenue(melee().secondaire)?.trappingId).toBe('dague');
+    h.c.xp = 1000;
+    expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: 'maniement-de-deux-armes' } })).toBeNull();
+    expect(tenue(melee().main)?.spec).toBe('Hache');
+    expect(tenue(melee().secondaire)?.trappingId).toBe('arme-simple');
+  });
+
+  it('le lanceur est une carrière de Collège, sa voie la Magie des Arcanes de son domaine', () => {
+    const colleges = PROFILS.filter((p) => p.role === 'lanceur');
+    expect(colleges.map((p) => p.id).sort()).toEqual(['alchimiste', 'chamane', 'druide', 'hierophante', 'pyromancien', 'spirite']);
+    for (const palier of [0, 1, 2]) expect(colleges.some((p) => p.relais === palier)).toBe(true);
+    const feu = voieDe('pyromancien', { talents: [] })!;
+    expect(feu).toMatchObject({ talent: 'magie-des-arcanes', spec: 'feu' });
+    expect(feu.sorts).toEqual(SORTS_DES_VOIES.feu[2].map((id) => ({ id, niveau: 2 })));
+  });
+
+  it('la compagnie de départ : le Soldat et la Nonne, puis deux autres carrières du relais 0 tirées sans doublon', () => {
+    const compositions = new Set<string>();
+    for (let graine = 1; graine <= 40; graine++) {
+      const carrieres = nouvellePartie(graine).roster.map((h) => h.carriere);
+      expect(carrieres).toHaveLength(4);
+      expect(carrieres.slice(0, 2)).toEqual(['soldat', 'nonne']);
+      expect(new Set(carrieres).size).toBe(4);
+      for (const id of carrieres) expect(profilDe(id).relais).toBe(0);
+      compositions.add([...carrieres].sort().join(','));
+    }
+    expect(compositions.size).toBeGreaterThanOrEqual(3);
+  });
+
+  it('le bouclier du Soldat de la partie fixe coche une case de son niveau 1', () => {
+    const soldat = nouvellePartie(42).roster.find((h) => h.carriere === 'soldat')!;
+    expect(soldat.c.careerLevel).toBe(1);
+    expect(soldat.c.items?.some((objet) => objet.trappingId === 'bouclier')).toBe(true);
+    expect(soldat.c.casesDeCarriere?.soldat?.[1]?.dotations).toHaveLength(1);
+  });
+
+  it('le Prêtre-guerrier tire son dieu parmi Sigmar, Ulric et Myrmidia ; son Béni et sa voie le suivent', () => {
+    const e = nouvellePartie(9);
+    const dieux = new Set<string>();
+    for (let i = 0; i < 20; i++) {
+      const h = recrue(e, profilDe('pretre-guerrier'));
+      const dieu = dieuDe(h.c)!;
+      dieux.add(dieu);
+      expect(voieDe(h.carriere, h.c)).toMatchObject({ talent: 'invocation', spec: dieu });
+      expect(voieDe(h.carriere, h.c)!.sorts.length).toBeGreaterThan(0);
+    }
+    expect([...dieux].sort()).toEqual(['myrmidia', 'sigmar', 'ulric']);
+  });
+});
+
+describe('forge : l’armure qui gêne l’Incantation', () => {
+  /** Un mage du Collège `id` au niveau 2, sa Magie des Arcanes achetée à la salle d'armes, la forge au palier 1. */
+  function mage(id: string): { e: Etat; h: Heros } {
+    const e = auRelais(11, 0);
+    expect(ameliorer(e, 'salle')).toBeNull();
+    expect(ameliorer(e, 'forge')).toBeNull();
+    const h = recrue(e, profilDe(id));
+    h.c = porterAuNiveau(h.c, 2, 99);
+    h.c.xp = 1000;
+    e.roster.push(h);
+    const voie = voieDe(id, h.c)!;
+    expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: voie.talent, spec: voie.spec } })).toBeNull();
+    return { e, h };
+  }
+
+  it('l’armure se refuse sur ce que le héros porterait : l’Alchimiste porte la moyenne, le Chamane la légère', () => {
+    const alchimiste = mage('alchimiste');
+    expect(acheterUneArmure(alchimiste.e, alchimiste.h.c.id, 'armure-moyenne')).toBeNull();
+    expect(acheterUneArmure(alchimiste.e, alchimiste.h.c.id, 'armure-legere')).toMatch(/^Armure légère : −1 DR/);
+    const chamane = mage('chamane');
+    expect(acheterUneArmure(chamane.e, chamane.h.c.id, 'armure-legere')).toBeNull();
+    const or = chamane.e.or;
+    expect(acheterUneArmure(chamane.e, chamane.h.c.id, 'armure-moyenne')).toMatch(/^Armure moyenne : −2 DR/);
+    expect(chamane.e.or).toBe(or);
+  });
+});

@@ -1,47 +1,64 @@
-/**
- * #3116 — les pièces de l'ensemble qui habille une chose se résolvent par égalité de `habille` (`{ id, type }`), quel
- * que soit l'id de l'ensemble ; une chose qu'aucun ensemble n'habille n'en porte aucune. Les attendus se lisent au
- * catalogue (`gardeRobe`), jamais recopiés.
- */
 import { describe, expect, it } from 'vitest';
-import { emplacementDePiece, pieceOuVariante, pieceRacine, piecesDEnsemble } from './gardeRobe';
-import { findPieceById, gardeRobe, type LigneDeGardeRobe } from '../../data';
+import { emblemeDuPorteur, emplacementDePiece, estEmplacement, pieceOuVariante, pieceRacine, piecesDEnsemble } from './gardeRobe';
+import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { EmplacementId, HabilleDEnsemble, PieceId, TenueId } from '../../data/schemas/defs/garde-robe';
 
-const ensembles = gardeRobe.filter((e): e is LigneDeGardeRobe<'ensemble'> => e.kind === 'ensemble');
-const variantes = gardeRobe.filter((e): e is LigneDeGardeRobe<'variante'> => e.kind === 'variante');
+const PIECE = 'garde-robe-temoin-piece' as PieceId;
+const AUTRE_PIECE = 'garde-robe-temoin-autre-piece' as PieceId;
+const VARIANTE = 'garde-robe-temoin-variante';
+const TENUE = 'garde-robe-temoin-tenue' as TenueId;
+const EMPLACEMENT = 'garde-robe-temoin-emplacement' as EmplacementId;
+const EMBLEME = 'garde-robe-temoin-embleme';
 
-describe('piecesDEnsemble (#3116)', () => {
-  it('chaque ensemble de la garde-robe rend ses pièces par son `habille`', () => {
-    expect(ensembles.length).toBeGreaterThan(0);
-    for (const e of ensembles) expect(piecesDEnsemble(e.habille), e.id).toEqual(e.pieces);
-  });
+const habilleObjet = { id: TENUE, type: 'trapping' } as const satisfies HabilleDEnsemble;
+const habilleTenue = { id: TENUE, type: 'tenue' } as const satisfies HabilleDEnsemble;
 
-  it('la tenue habillée par un ensemble rend les pièces de cet ensemble', () => {
-    const tenue = ensembles.find((e) => e.habille.type === 'tenue');
-    expect(tenue, 'fixture : aucun ensemble de garde-robe.json n’habille une tenue').toBeDefined();
-    expect(piecesDEnsemble(tenue!.habille)).toEqual(tenue!.pieces);
-  });
+const lignes: NonNullable<LivreDeTest['garde-robe.json']> = [
+  { type: 'garde-robe', id: TENUE, kind: 'tenue', label: 'Tenue témoin' },
+  { type: 'garde-robe', id: EMPLACEMENT, kind: 'emplacement', label: 'Emplacement témoin' },
+  { type: 'garde-robe', id: PIECE, kind: 'piece', label: 'Pièce témoin', categorie: 'accessoire', emplacement: { id: EMPLACEMENT } },
+  { type: 'garde-robe', id: AUTRE_PIECE, kind: 'piece', label: 'Autre pièce', categorie: 'vetement' },
+  { type: 'garde-robe', id: VARIANTE, kind: 'variante', label: 'Variante témoin', piece: { id: PIECE } },
+  { type: 'garde-robe', id: 'garde-robe-ensemble-objet', kind: 'ensemble', label: 'Ensemble de l’objet', habille: habilleObjet, pieces: [PIECE] },
+  { type: 'garde-robe', id: 'garde-robe-ensemble-tenue', kind: 'ensemble', label: 'Ensemble de la tenue', habille: habilleTenue, pieces: [AUTRE_PIECE, PIECE] },
+  { type: 'garde-robe', id: EMBLEME, kind: 'embleme', label: 'Emblème témoin', svg: '<svg viewBox="0 0 1 1"></svg>' },
+];
 
-  it('une chose qu’aucun ensemble n’habille ne porte aucune pièce', () => {
-    expect(piecesDEnsemble({ id: 'dague', type: 'trapping' })).toEqual([]);
+const cat = catalogueDeTest({ 'garde-robe.json': lignes });
+const vide = catalogueDeTest({});
+
+describe('piecesDEnsemble', () => {
+  it('résout les ensembles par type et id de ce qu’ils habillent', () => {
+    expect(piecesDEnsemble(habilleObjet, cat)).toEqual([PIECE]);
+    expect(piecesDEnsemble(habilleTenue, cat)).toEqual([AUTRE_PIECE, PIECE]);
+    expect(piecesDEnsemble(habilleObjet, vide)).toEqual([]);
+    expect(piecesDEnsemble(habilleObjet, cat)).toEqual([PIECE]);
+    expect(piecesDEnsemble({ id: 'objet-sans-ensemble', type: 'trapping' }, cat)).toEqual([]);
   });
 });
 
-describe('pieceRacine, pieceOuVariante (#3446)', () => {
-  it('une variante se résout à sa pièce : son libellé, la catégorie et l’emplacement de la pièce', () => {
-    expect(variantes.length, 'fixture : aucune variante dans garde-robe.json').toBeGreaterThan(0);
-    for (const v of variantes) {
-      const piece = findPieceById(v.piece.id)!;
-      expect(pieceRacine(v.id), v.id).toBe(piece);
-      expect(pieceOuVariante(v.id), v.id).toEqual({ label: v.label, categorie: piece.categorie });
-      expect(emplacementDePiece(v.id), v.id).toBe(piece.emplacement?.id);
-    }
+describe('les pièces et leurs variantes', () => {
+  it('résout une variante à sa pièce, au libellé de la variante et à l’emplacement de la pièce', () => {
+    expect(pieceRacine(VARIANTE, cat)?.id).toBe(PIECE);
+    expect(pieceOuVariante(VARIANTE, cat)).toEqual({ label: 'Variante témoin', categorie: 'accessoire' });
+    expect(emplacementDePiece(VARIANTE, cat)).toBe(EMPLACEMENT);
   });
 
-  it('une pièce est sa propre racine, un id inconnu n’en a aucune', () => {
-    const piece = gardeRobe.find((e) => e.kind === 'piece')!;
-    expect(pieceRacine(piece.id)).toBe(piece);
-    expect(pieceRacine('robe-de-bure')).toBeUndefined();
-    expect(pieceOuVariante('robe-de-bure')).toBeUndefined();
+  it('rend la pièce elle-même et écarte les entrées d’une autre nature', () => {
+    expect(pieceRacine(PIECE, cat)?.id).toBe(PIECE);
+    expect(pieceRacine(EMPLACEMENT, cat)).toBeUndefined();
+    expect(pieceOuVariante('piece-inconnue', cat)).toBeUndefined();
+    expect(emplacementDePiece(AUTRE_PIECE, cat)).toBeUndefined();
+  });
+});
+
+describe('les emplacements et emblèmes', () => {
+  it('distingue leur nature et le catalogue qui les porte', () => {
+    expect(estEmplacement(EMPLACEMENT, cat)).toBe(true);
+    expect(estEmplacement(EMPLACEMENT, vide)).toBe(false);
+    expect(estEmplacement(PIECE, cat)).toBe(false);
+    expect(emblemeDuPorteur({ id: EMBLEME }, cat)).toEqual({ id: EMBLEME });
+    expect(emblemeDuPorteur({ id: EMBLEME }, vide)).toBeUndefined();
+    expect(emblemeDuPorteur({ id: PIECE }, cat)).toBeUndefined();
   });
 });

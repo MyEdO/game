@@ -46,7 +46,7 @@ import { traitOctroye } from './psych/opsPsy';
 import { t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { fateSaveOrDie } from './fortune';
-import { addCondition } from './conditions';
+import { addCondition, faitsDesPoses } from './conditions';
 import { emettreDans, type Applique } from './faits';
 import { campOf } from './relations';
 import { suspendSource } from './suspension';
@@ -54,6 +54,7 @@ import { diseasePassiveOps, maladieDeclaree, severiteEffective, srcSymptome, sym
 import type { DiseaseSymptom, DiseaseTime } from '../data/schemas/defs/maladies';
 import type { SujetContextualise } from './skills';
 import { nomDe } from './nom';
+import { ligneDeTexte, type EntreeDuJournal } from './journal';
 
 export {
   attenuationEchelons,
@@ -311,19 +312,18 @@ function applyOnFailInline(c: Combatant, onFail: GameOp[], contractOnce: (name: 
   for (const op of onFail) {
     if (op.op === 'aggravateSymptom') {
       const r = aggravateDiseaseSymptom(c, op.disease.id, op.symptom.id, op.severity);
-      log.push(...r.log);
+      log.push(...r.log.map((x) => ligneDeTexte(x)));
       if (r.etat === 'deja' && op.otherwise?.length) applyOnFailInline(c, op.otherwise, contractOnce, sortie);
-    } else if (op.op === 'grantSymptom') log.push(...grantDiseaseSymptom(c, op.disease.id, op.symptom.id, op.severity));
+    } else if (op.op === 'grantSymptom') log.push(...grantDiseaseSymptom(c, op.disease.id, op.symptom.id, op.severity).map((x) => ligneDeTexte(x)));
     else if (op.op === 'contractDisease') contractOnce(op.disease.id);
-    else if (op.op === 'kill') log.push(fateSaveOrDie(c) ? t('op.mort.sauveParLeDestin', { name: nomDe(c) }) : t('op.mort', { name: nomDe(c) }));
+    else if (op.op === 'kill') log.push(ligneDeTexte(fateSaveOrDie(c) ? t('op.mort.sauveParLeDestin', { name: nomDe(c) }) : t('op.mort', { name: nomDe(c) })));
     else if (op.op === 'wounds') {
       const n = typeof op.amount === 'number' ? op.amount : 0; // burst = 1 Blessure directe (littéral) ; formules → voie différée
       if (n > 0) { c.wounds.current = Math.max(0, c.wounds.current - n); emettreDans(sortie, c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -n }); }
     } else if (op.op === 'condition') {
       // Pose par la SOURCE UNIQUE (LDB 16 l.115 non-cumul, l.7 perte d'Avantage, déclencheur de gain).
       const valeur = typeof op.value === 'number' ? op.value : 1;
-      addCondition(c, op.id.id, valeur);
-      emettreDans(sortie, c, { genre: 'etat', cible: c.id, camp: campOf(c), id: op.id.id, valeur });
+      for (const f of faitsDesPoses(c, [op.id.id], () => addCondition(c, op.id.id, valeur))) emettreDans(sortie, c, f);
     }
   }
 }
@@ -480,12 +480,12 @@ export function contractDiseaseOnce(
  *  d'incubation et la Localisation de lésion (MSRC 16 l.140) est tirée si un symptôme la gate.
  *  SOURCE UNIQUE de cette bascule — `tickDisease` (incubation épuisée) et la Phase d'arrivée d'un
  *  voyage (EDOC 09 l.21) passent par ici. No-op sur une maladie déjà active. */
-export function declareDisease(c: PorteurDeMaladies, dz: Disease, rng: RNG): string[] {
+export function declareDisease(c: PorteurDeMaladies, dz: Disease, rng: RNG): EntreeDuJournal[] {
   if (dz.phase !== 'incubation') return [];
   dz.phase = 'active';
   dz.minutesLeft = dz.durationMinutes;
   if (dz.symptoms.some((s) => findSymptomById(s.symptomId)?.visiblePassive?.length)) dz.blisterLocation = rollBlisterLocation(rng);
-  return [t('dz.symptomsOnset', { name: nomDuPorteurDeMaladies(c), disease: diseaseLabel(dz.id) })];
+  return [ligneDeTexte(t('dz.symptomsOnset', { name: nomDuPorteurDeMaladies(c), disease: diseaseLabel(dz.id) }))];
 }
 
 /** Prolonge la DURÉE d'une maladie EN COURS de `days` jours. La durée active porte l'allonge ; si la
@@ -501,16 +501,16 @@ export function prolongDisease(c: PorteurDeMaladies, name: string, days: number)
 }
 
 /** Conséquence d'un Test de Gangrène DIFFÉRÉ (l.135+) : échec → +1 échec ; au-delà du BE → Localisation perdue. */
-export function applyDiseaseGangrene(c: Combatant, diseaseName: string, success: boolean, be: number): string[] {
+export function applyDiseaseGangrene(c: Combatant, diseaseName: string, success: boolean, be: number): EntreeDuJournal[] {
   if (success) return [];
   const dz = (c.diseases ?? []).find((d) => d.id === diseaseName && maladieDeclaree(d));
   if (!dz) return [];
   dz.gangreneFails = (dz.gangreneFails ?? 0) + 1;
   if (dz.gangreneFails > be) {
     dz.gangreneLost = true;
-    return [t('dz.gangreneLost', { name: nomDe(c) })];
+    return [ligneDeTexte(t('dz.gangreneLost', { name: nomDe(c) }))];
   }
-  return [t('dz.gangreneProgress', { name: nomDe(c), fails: dz.gangreneFails })];
+  return [ligneDeTexte(t('dz.gangreneProgress', { name: nomDe(c), fails: dz.gangreneFails }))];
 }
 
 /** LDB 20 l.127-129 */
@@ -524,17 +524,17 @@ function guerison(p: PorteurDeMaladies, dz: Disease): string {
 /** Conséquence du Test « persistant » de fin de durée DIFFÉRÉ (l.162) : réussite → guérison ;
  *  DR ≤ −6 → Infection du Sang ; ≤ −2 → Blessure Purulente ; sinon → +1d10 jours. La maladie en
  *  attente (`endTestPending`) est retirée (ou prolongée). Mute `c.diseases`. */
-export function applyDiseasePersist(c: Combatant, diseaseName: string, success: boolean, sl: number, rng: RNG): string[] {
+export function applyDiseasePersist(c: Combatant, diseaseName: string, success: boolean, sl: number, rng: RNG): EntreeDuJournal[] {
   const dz = (c.diseases ?? []).find((d) => d.id === diseaseName && d.endTestPending);
   if (!dz) return [];
   dz.endTestPending = undefined;
-  const log: string[] = [];
+  const log: EntreeDuJournal[] = [];
   const remove = () => { c.diseases = (c.diseases ?? []).filter((d) => d !== dz); };
-  const cure = () => { remove(); log.push(guerison(c, dz)); };
+  const cure = () => { remove(); log.push(ligneDeTexte(guerison(c, dz))); };
   if (success) cure();
-  else if (sl <= -6) { remove(); log.push(t('dz.degenerate', { name: nomDe(c), disease: diseaseLabel(dz.id) })); log.push(...contractDiseaseOnce(c, 'infection-du-sang', rng)); }
-  else if (sl <= -2) { remove(); log.push(t('dz.infects', { name: nomDe(c), disease: diseaseLabel(dz.id) })); log.push(...contractDiseaseOnce(c, 'blessure-purulente', rng)); }
-  else { const extra = roll(1, 10, rng); dz.minutesLeft = extra * MINUTES_PER_DAY; log.push(t('dz.persists', { name: nomDe(c), disease: diseaseLabel(dz.id), days: extra })); }
+  else if (sl <= -6) { remove(); log.push(ligneDeTexte(t('dz.degenerate', { name: nomDe(c), disease: diseaseLabel(dz.id) }))); log.push(...contractDiseaseOnce(c, 'infection-du-sang', rng).map((l) => ligneDeTexte(l))); }
+  else if (sl <= -2) { remove(); log.push(ligneDeTexte(t('dz.infects', { name: nomDe(c), disease: diseaseLabel(dz.id) }))); log.push(...contractDiseaseOnce(c, 'blessure-purulente', rng).map((l) => ligneDeTexte(l))); }
+  else { const extra = roll(1, 10, rng); dz.minutesLeft = extra * MINUTES_PER_DAY; log.push(ligneDeTexte(t('dz.persists', { name: nomDe(c), disease: diseaseLabel(dz.id), days: extra }))); }
   return log;
 }
 
@@ -544,7 +544,7 @@ export interface CycleDeFiche {
   peutDeclarer?(maladieId: string): boolean;
   /** Journée pleine de phase active, après l'incrément de `activeDaysElapsed` : Tests de cycle de la fiche.
    *  `contractOnce` contracte une maladie à la fin du pas (incubation instantanée, LDB 20 l.27). */
-  journeeActive(dz: Disease, contractOnce: (name: string) => boolean, log: string[]): void;
+  journeeActive(dz: Disease, contractOnce: (name: string) => boolean, log: EntreeDuJournal[]): void;
   /** Fin de Durée : `true` = la maladie reste portée (Test de fin différé) ; sinon elle guérit. */
   finDeDuree(dz: Disease): boolean;
 }
@@ -570,9 +570,9 @@ function decompterLeFrais(p: PorteurDeMaladies, pas: number): number {
  * jour »). Une maladie à `dureeAuFrais` ne décompte de sa Durée que les minutes de vivre frais que le pas consomme
  * au régime de bord (`decompterLeFrais`), MDG 14 l.232.
  */
-export function avancerLesMaladies(p: PorteurDeMaladies, minutes: number, rng: RNG, fiche?: CycleDeFiche): string[] {
+export function avancerLesMaladies(p: PorteurDeMaladies, minutes: number, rng: RNG, fiche?: CycleDeFiche): EntreeDuJournal[] {
   if (minutes <= 0 || !p.diseases?.length) return [];
-  const log: string[] = [];
+  const log: EntreeDuJournal[] = [];
   // Les maladies contractées en cours de pas (mue, Blessure Purulente…) n'évoluent qu'aux pas suivants.
   const contracted: Disease[] = [];
   const contractOnce = (name: string) => {
@@ -580,7 +580,7 @@ export function avancerLesMaladies(p: PorteurDeMaladies, minutes: number, rng: R
     const dz = contractDisease(name, rng, { incubation: 0 }); // LDB 20 l.27
     if (dz) {
       contracted.push(dz);
-      log.push(t('dz.develop', { name: nomDuPorteurDeMaladies(p), disease: diseaseLabel(name) }));
+      log.push(ligneDeTexte(t('dz.develop', { name: nomDuPorteurDeMaladies(p), disease: diseaseLabel(name) })));
     }
     return true;
   };
@@ -614,9 +614,9 @@ export function avancerLesMaladies(p: PorteurDeMaladies, minutes: number, rng: R
         // EDOC 08 l.122 : la maladie muée quitte la liste, que `into` soit neuve ou déjà portée.
         const mut = diseaseDefs()[dz.id]?.mutation;
         if (mut && dz.activeDaysElapsed > mut.afterDays) {
-          log.push(contractOnce(mut.into)
+          log.push(ligneDeTexte(contractOnce(mut.into)
             ? t('dz.mutates', { name: nomDuPorteurDeMaladies(p), from: diseaseLabel(dz.id), to: diseaseLabel(mut.into) })
-            : t('dz.mutatesAbsorbed', { name: nomDuPorteurDeMaladies(p), from: diseaseLabel(dz.id), to: diseaseLabel(mut.into) }));
+            : t('dz.mutatesAbsorbed', { name: nomDuPorteurDeMaladies(p), from: diseaseLabel(dz.id), to: diseaseLabel(mut.into) })));
           continue;
         }
       }
@@ -640,7 +640,7 @@ export function avancerLesMaladies(p: PorteurDeMaladies, minutes: number, rng: R
         survivors.push(dz);
         continue;
       }
-      log.push(guerison(p, dz));
+      log.push(ligneDeTexte(guerison(p, dz)));
     }
     p.diseases = survivors;
   }
@@ -672,7 +672,7 @@ export function avancerLesMaladies(p: PorteurDeMaladies, minutes: number, rng: R
 export function tickDisease(
   c: Combatant, minutes: number, rng: RNG, defer: UpkeepDeferTest, beForGangrene = 0,
   peutDeclarer?: CycleDeFiche['peutDeclarer'],
-): string[] {
+): EntreeDuJournal[] {
   if (minutes <= 0) return [];
   // Décroissance du RÉSIDU post-infection : −1 par jour plein (MSRC 16 l.138), indépendante de toute maladie en cours.
   const fullDaysAll = Math.floor(minutes / MINUTES_PER_DAY);
@@ -695,7 +695,9 @@ export function tickDisease(
         if (tick.once && activeDay !== tick.afterDays) continue;
         if (tick.difficulty == null) {
           // Conséquence INCONDITIONNELLE (pas de jet, MSRC 16 l.142) : appliquée DIRECTEMENT ici, via l'interprète inline restreint.
-          applyOnFailInline(c, tick.onFail, contractOnce, { lignes: log, faits: [] });
+          const sortie: Applique = { lignes: [], faits: [] };
+          applyOnFailInline(c, tick.onFail, contractOnce, sortie);
+          log.push(...sortie.lignes);
         } else {
           defer({ kind: 'maladie-test-quotidien', label: t('step.sujetPrecision', { sujet: symptomLabel(inst.symptomId), precision: diseaseLabel(dz.id) }), test: tick.test, difficulty: tick.difficulty, ...(mods.length ? { mods } : {}), meta: { diseaseName: dz.id, symptomId: inst.symptomId, opsEchec: tick.onFail } });
         }

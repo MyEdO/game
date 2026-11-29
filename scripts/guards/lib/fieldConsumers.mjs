@@ -53,7 +53,7 @@ import { estModule } from './importGraph.mjs'
 import { englobanteDe } from './canonUnique.mjs'
 import { listerArbre, parUnitesDeCode } from './lister.mjs'
 import { estFichierVitest, estKitDeTest } from './fichierVitest.mjs'
-import { repoProgram, libererSessions } from './tsProgram.mjs'
+import { repoProgram, libererSessions, membresDe } from './tsProgram.mjs'
 
 /** Scripts de PRODUCTION sous `dir`, hors instruments et kits de test (`fichierVitest.mjs`), en ORDRE TOTAL (`listerArbre`).
  *  L'ordre des RACINES décide de celui de `program.getSourceFileNames().map((file) => program.getSourceFile(file))`, donc de l'index des accès,
@@ -64,9 +64,10 @@ export function listProdFiles(dir) {
     .map((rel) => join(dir, rel))
 }
 
-/** Ouvre le vérificateur sur les scripts listés, y compris les lecteurs JavaScript typés par JSDoc ou import. */
-export function programmeDesChamps(root, fichiers) {
-  return repoProgram(root, () => fichiers.map((f) => resolve(f)), {}, { allowJs: true, checkJs: false })
+/** Ouvre le vérificateur sur les scripts listés, y compris les lecteurs JavaScript typés par JSDoc ou import. `porte` : la
+ *  passe de la porte des projets qu'exigent des scripts sous `projets/` (`repoProgram`). */
+export function programmeDesChamps(root, fichiers, { porte } = {}) {
+  return repoProgram(root, () => fichiers.map((f) => resolve(f)), {}, { allowJs: true, checkJs: false }, { porte })
 }
 
 /** Chemin en séparateurs `/`. La CASSE n'est pas repliée : les deux côtés de toute comparaison
@@ -79,7 +80,7 @@ const norm = (p) => p.replace(/\\/g, '/')
 function constituants(type, out = new Set()) {
   if (!type || out.has(type)) return out
   out.add(type)
-  if (type.isUnionType() || type.isIntersectionType()) for (const t of type.getTypes()) constituants(t, out)
+  if (type.isUnionType() || type.isIntersectionType()) for (const t of membresDe(type)) constituants(t, out)
   for (const a of type.getAliasTypeArguments()) constituants(a, out)
   return out
 }
@@ -138,7 +139,7 @@ function schemasInferes(checker, decl) {
 
 /** Fichiers des MODULES de def dont la déclaration de la cible DÉRIVE son entrée : les `typeof d` d'un
  *  import d'espace de noms que porte le nœud de type d'un alias (`type StakeEntry = EntreeDe<typeof
- *  stakesDef>`, `src/data/datasets.ts`). Vide pour une `interface`/`class`. */
+ *  stakesDef>`, `src/data/schemas/datasets.ts`). Vide pour une `interface`/`class`. */
 function modulesDerives(checker, decl) {
   const out = new Set()
   if (!ts.isTypeAliasDeclaration(decl) || !decl.type) return out
@@ -367,7 +368,7 @@ function champsDuPorteur(ctx, site, fields, toutes) {
   const expr = ts.isBindingElement(site.node) ? site.node.parent : site.node.expression
   const type = checker.getNonNullableType(checker.getTypeAtLocation(expr))
   // Membres d'union seuls : les arguments d'un alias (`Pick<T, 'a'>` → `T`) ne sont pas portés.
-  const membres = type.isUnionType() ? type.getTypes() : [type]
+  const membres = type.isUnionType() ? membresDe(type) : [type]
   site.champs = fields.filter((f) => {
     const attendues = toutes.get(f) ?? new Set()
     return membres.some((m) => (checker.getPropertyOfType(m, f)?.declarations ?? []).some((d) => attendues.has(d.resolve())))

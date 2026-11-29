@@ -211,7 +211,7 @@ describe('#1117 L4 — RAFALE de seuils de Corruption (LDB 19 l.70) : une file, 
     expect(g().pendingCorruption?.heroId, 'le premier seuil ouvre SA fenêtre').toBe(H[0].id);
     expect(g().pendingCorruption?.kind).toBe('seuil');
     expect(g().corruptionQueue.map((q) => q.heroId), 'le second ATTEND — il n’est pas résolu en silence').toEqual([H[1].id]);
-    expect(porteurs[1].mutations ?? [], 'aucune mutation posée sans que son Test soit joué').toHaveLength(0);
+    expect(g().party.find((h) => h.id === H[1].id)!.mutations ?? [], 'aucune mutation posée sans que son Test soit joué').toHaveLength(0);
 
     // Le premier acquitte (réussite : Corruption contenue) → la fenêtre passe au second.
     banc.setState({ pendingCorruption: { ...g().pendingCorruption!, roll: 1, target: 40, sl: 4, success: true } } as never);
@@ -246,9 +246,11 @@ describe('#1117 L4 — RAFALE de seuils de Corruption (LDB 19 l.70) : une file, 
     expect(g().pendingCorruption?.heroId, 'la décision rendue, le seuil en file reçoit SA fenêtre').toBe(H[1].id);
     expect(g().pendingCorruption?.kind).toBe('seuil');
     expect(g().corruptionQueue).toEqual([]);
-    expect(porteurs[0].resilience, '1 Point de Résilience dépensé').toBe(1);
-    expect(porteurs[0].mutations ?? [], 'refusée').toHaveLength(0);
-    expect(porteurs[1].mutations ?? [], 'et le second n’a toujours rien subi sans son Test').toHaveLength(0);
+    // Après le report (`battle.over`), la décision s'écrit sur `party` (#4860).
+    const [premier, second] = H.map((h) => g().party.find((x) => x.id === h.id)!);
+    expect(premier.resilience, '1 Point de Résilience dépensé').toBe(1);
+    expect(premier.mutations ?? [], 'refusée').toHaveLength(0);
+    expect(second.mutations ?? [], 'et le second n’a toujours rien subi sans son Test').toHaveLength(0);
   });
 });
 
@@ -267,17 +269,17 @@ describe('#4574 — la rangée d’Exposition prévoit le fait que son gain appl
     g().jetValider('cascade');
     expect(bande.participants!.find((r) => r.id === H[0].id)!.faits, 'le fait appliqué est le fait prévu').toEqual([fait]);
     expect(porteur.corruption).toBe(1);
-    expect([...g().battle!.log.map((e) => e.text), ...g().journal]).toContain(texteDuFait(fait, nomDe(porteur)));
+    expect([...g().battle!.log.map((e) => e.entree.texte), ...g().journal.map((e) => e.texte)]).toContain(texteDuFait(fait, nomDe(porteur)));
   });
 });
 
 describe('#1281 — une rangée RÉSOLUE D’OFFICE laisse SA ligne de dé (zéro jet silencieux)', () => {
-  /** Ligne de trace du socle : « porteur — libellé : dé/cible → issue (DR ±n). » */
-  const TRACE = /^(.+) — (.+) : (\d+)\/(\d+) → (réussi|échec) \(DR [+-]\d+\)\.$/;
+  /** Ligne de trace du socle : « porteur — libellé : dé/cible, issue (DR ±n). » */
+  const TRACE = /^(.+) — (.+) : (\d+)\/(\d+), (réussi|échec) \(DR [+-]\d+\)\.$/;
   /** CE QUE LE JOUEUR LIT : la bande de fin de combat se joue COMBAT OUVERT — ses lignes vont donc au
    *  journal de COMBAT (`combatLog.journaliser`), la seule surface ouverte alors ; `state.journal`
    *  reste lu pour le cas où le combat serait déjà refermé. */
-  const lu = (): string[] => [...(g().battle?.log ?? []).map((e) => e.text), ...g().journal];
+  const lu = (): string[] => [...(g().battle?.log ?? []).map((e) => e.entree.texte), ...g().journal.map((e) => e.texte)];
   const traces = () => lu().filter((l) => TRACE.test(l));
 
   it('cadence RAPIDE, fin de combat : chaque rangée auto-résolue porte SA ligne de dé au journal', () => {

@@ -12,6 +12,7 @@
  * que seuls des appels de fonction traversent, jamais une valeur lue au chargement. Consommé par
  * targeting.ts, combatSlice.ts, combatCursor.ts, combatOrParty.ts.
  */
+import { ligneDeTexte } from '../engine/journal';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { IdDeModeDeCiblage } from '../data/schemas/defs/actions';
 import type { Get, Set } from './flowTypes';
@@ -28,7 +29,7 @@ import { refusActionDepensee, refusHorsDEtatDAgir, refusPriereImposee } from './
 import { isEngaged, reachTiles } from '../engine/engagement';
 import { avantageApresDepense, campSpend } from './combat/advantagePool';
 import { hasActiveFlag } from '../engine/activeFlags';
-import { isFrenzied } from '../engine/psychology';
+import { ciblesDePulsion, isFrenzied } from '../engine/psychology';
 import { healableTargets, modesDOuverture, soinDOuverture } from '../engine/healing';
 import { libelleDeTest } from './jetsEnVue';
 import { garanti } from '../lib/garanti';
@@ -55,7 +56,7 @@ import { chargeArmee, intentionLocale } from './localIntent';
 import { t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { bus, EVT } from './bus';
-import type { Jeu } from './etat';
+import type { BattleState, Jeu } from './etat';
 import {
   attackPlan,
   previewAttack,
@@ -71,7 +72,7 @@ import {
   commitPlacedZone,
   overcastTargetCandidates,
   ciblesDuBalayage,
-  dualStrikeTargets,
+  ciblesDeLaDoubleFrappe,
   castZoneSpell,
   castSpell,
   spellSightOf,
@@ -83,6 +84,7 @@ import {
   armerLaSuite,
   declarerLaCharge,
   emettreLApproche,
+  journaliserLEscalade,
   frappePiloteeEnAttente,
   type AttackPreview,
   type AttackPlan,
@@ -396,7 +398,7 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   }
   if (plan.kind === 'bloque') {
     const p = previewAttack(get, active, target, undefined, { weaponUid: option.weaponUid });
-    return { reason: p.blocked ? 'los' : p.kind === 'melee' && isEngaged(active) ? 'engaged' : 'range', texte: plan.reason };
+    return { reason: p.blocked ? 'los' : p.kind === 'melee' && isEngaged(active, battle.combatants) ? 'engaged' : 'range', texte: plan.reason };
   }
   if (plan.kind === 'attaque' && !option.freeKind) {
     const block = firedAttackBlock(get, active, target, option.weaponUid);
@@ -412,6 +414,12 @@ function planDuGeste(get: Get, active: Combatant, target: Combatant, option: Att
     : null;
 }
 
+/** `target` est-il une cible d'attaque de `active` : le camp ADVERSE (camp relatif ; soin et sort ont leurs modes), ou un
+ *  combattant que vise sa pulsion d'attaque (`ciblesDePulsion`). LDB 21 l.21 ; #3045 */
+function cibleDAttaque(battle: Pick<BattleState, 'combatants'>, active: Combatant, target: Combatant): boolean {
+  return target.kind !== active.kind || ciblesDePulsion(active, battle.combatants).some((c) => c.id === target.id);
+}
+
 function attackAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
   const battle = get().battle!;
   // Pièce de siège SERVABLE (poste, MDG 12 / AA 10 l.232) : un poste-porteur qu'on peut REJOINDRE (chef si non
@@ -425,7 +433,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   }
   const option = selectedAttackOption(get().scene, active, battle);
   if (!option) return { kind: 'none' }; // mode non-attaque (cast/heal/…) ou aucune attaque abordable
-  if (target.kind === active.kind || isOutOfAction(target)) return { kind: 'none' };
+  if (!cibleDAttaque(battle, active, target) || isOutOfAction(target)) return { kind: 'none' };
   // Structure (mur/porte) : le réticule tombe (none) quand AUCUNE arme du porteur ne peut l'abîmer
   // (`structureImmune` — Impénétrable / Résistant, `ADE II 08 l.296-300` ; même filtre que l'IA, `ai.ts`) :
   // le survol retombe alors sur le déplacement (monter au rempart) au lieu d'un « hors de portée » absurde.
@@ -488,7 +496,7 @@ function healAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   if (!soignablesAPortee(get, active).some((c) => c.id === target.id)) return { kind: 'none' };
   const mode = modesDOuverture(target, active)[0];
   if (!mode) return { kind: 'invalid', reason: 'sans-soin-de-combat' };
-  const test = garanti(soinDOuverture(active, mode), mode, 'soin ouvert').test;
+  const test = garanti(soinDOuverture(active, mode, target), mode, 'soin ouvert').test;
   return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDeTest(test), base: 0, mod: 0, dmg: null };
 }
 
@@ -516,7 +524,7 @@ function overcastAffordance(get: Get, _active: Combatant, target: Combatant): Ho
   const pool = s.battle?.combatants ?? s.party;
   const caster = pool.find((c) => c.id === pc.casterId);
   const spell = findSpellById(pc.spellId);
-  if (!caster || !spell || !overcastTargetCandidates(get().scene, pool, caster, pc.targetId, spell, !!pc.missile, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get)).some((c) => c.id === target.id)) return { kind: 'none' };
+  if (!caster || !spell || !overcastTargetCandidates(get().scene, pool, caster, pc.targetId, spell, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get)).some((c) => c.id === target.id)) return { kind: 'none' };
   return { kind: 'ok', line: 'dashed', title: spell.label, skill: testSkillLabel(incantationArcane()), base: 0, mod: 0, dmg: null };
 }
 
@@ -541,11 +549,11 @@ function dualAffordance(get: Get, _active: Combatant, target: Combatant): HoverT
   const ds = s.pendingDualStrike!;
   const atk = inBattleId(battle, ds.attackerId);
   const off = atk?.weapons.find((w) => w.uid === ds.offWeaponUid);
-  if (!atk || !off || !dualStrikeTargets(s.scene, battle, atk, off).some((c) => c.id === target.id)) return { kind: 'none' };
+  if (!atk || !off || !ciblesDeLaDoubleFrappe(s).some((c) => c.id === target.id)) return { kind: 'none' };
   // 2ᵉ frappe = une frappe : le réticule porte la valeur et la Difficulté de SON jet — celui de la main
   // SECONDAIRE (`LDB 14 l.181`, pénalité comprise), pas celui de l'arme principale déjà résolue.
   const p = previewAttack(get, atk, target, undefined, { weaponUid: off.uid });
-  return { kind: 'ok', line: 'solid', title: 'Deux armes', skill: attackTestLabel(atk, off, 'melee'), base: p.base, mod: p.target - p.base, dmg: p.dmg, ...(difficultyOf(p) ? { difficulty: difficultyOf(p)! } : {}) };
+  return { kind: 'ok', line: 'solid', title: 'Deux armes', skill: attackTestLabel(atk, off, p.kind), base: p.base, mod: p.target - p.base, dmg: p.dmg, ...(difficultyOf(p) ? { difficulty: difficultyOf(p)! } : {}) };
 }
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -570,7 +578,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   // maneuver/tentacle mappent sur leur option).
   const option = selectedAttackOption(get().scene, active, battle);
   if (!option || !scene) return;
-  if (target.kind === active.kind) return; // camp RELATIF : on ne frappe que le camp ADVERSE (soin/sort via leurs modes)
+  if (!cibleDAttaque(battle, active, target)) return;
   const plan = planDuGeste(get, active, target, option);
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(opts?.intentionId ?? null) });
   if (refus) {
@@ -653,6 +661,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     if (geom !== active) get().orienterSelonLeChemin(geom.id, approachPath);
     apresDeplacement = emettreLApproche(active, geom, approachPath);
     applyZoneCrossings(get, set, active, approachPath); // Mur de feu & co (L11) : charger À TRAVERS coûte
+    journaliserLEscalade(get, active, approachPath);
     noteApproachMove(active, chargeFrom); // LDB 21 l.27 — événement EN ATTENTE : purgé si la charge est annulée avant le jet
     set({ battle: { ...get().battle!, movementUsed: mountMovement(battle, active), action: null, preview: null } });
     const repondu = declarerLaCharge(get, set, active, target, plan.adv); // LDB 10 l.500
@@ -673,6 +682,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       if (geom !== active) get().orienterSelonLeChemin(geom.id, approachPath);
       apresDeplacement = emettreLApproche(active, geom, approachPath);
       applyZoneCrossings(get, set, active, approachPath); // Mur de feu & co (L11)
+      journaliserLEscalade(get, active, approachPath);
       noteApproachMove(active, moveFrom); // LDB 21 l.27 — événement EN ATTENTE, scellé par l'attaque qui suit
       set({ battle: { ...b, moveSnapshot: snapshot, movementUsed: (b.movementUsed ?? 0) + plan.cost, movedPreAction: b.movedPreAction || !b.acted, action: null, reachable: new Map(), preview: null } });
       bus.emit(EVT.SCENE_DIRTY);
@@ -697,8 +707,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   }
   // Cible Inconsciente (LDB 16 l.113) : l'attaquant gagne « Je ne faillirai pas ! » SANS dépenser de
   // Résilience → réutilise le MÊME picker de Localisation (`pa.forcee`/CritLocationPicker, LDB 17 l.68)
-  // que le Critique forcé par Résilience. Réservé au joueur qui PILOTE ; l'IA (doAttack) résout hors de
-  // ce chemin (pendingAttack), donc ne voit jamais ce choix.
+  // que le Critique forcé par Résilience. Réservé au joueur humain qui PILOTE (`pilotedByHuman`).
   if (isHelplessTarget(target) && pilotedByHuman(get(), active)) pa = { ...pa, forcee: true };
   if (coutPaye) pa = { ...pa, coutPaye };
   if (active.chargedThisTurn) pa = { ...pa, fromCharge: true }; // LDB 15 l.35
@@ -745,7 +754,7 @@ function teleportCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void
   get().orienterSelonLeChemin(active.id, [from, pt]);
   bus.emit(EVT.ANIM_MOVE, { id: active.id, path: [{ ...pt }] });
   if (mount) bus.emit(EVT.ANIM_MOVE, { id: mount.id, path: [{ ...pt }] });
-  set({ battle: { ...battle, action: null, reachable: new Map(), preview: null, log: [...battle.log, ev('deplacement', t('cs.teleport', { name: nomDe(active) }), active.id)] } });
+  set({ battle: { ...battle, action: null, reachable: new Map(), preview: null, log: [...battle.log, ev('deplacement', ligneDeTexte(t('cs.teleport', { name: nomDe(active) })), active.id)] } });
   bus.emit(EVT.SCENE_DIRTY);
 }
 
@@ -827,7 +836,7 @@ const OVERCAST_MODE = {
     const caster = pc && pool.find((c) => c.id === pc.casterId);
     const spell = pc && findSpellById(pc.spellId);
     if (!pc || !caster || !spell) return [];
-    return overcastTargetCandidates(get().scene, pool, caster, pc.targetId, spell, !!pc.missile, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get));
+    return overcastTargetCandidates(get().scene, pool, caster, pc.targetId, spell, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get));
   },
   commitCombatant: (get, _set, _active, id) => { get().jetRegler('incantation', 'ciblesSupplementaires', ciblesBasculees(get().pendingCast?.extraTargetIds, id)); },
 } satisfies TargetingMode;
@@ -838,14 +847,7 @@ const CLEAVE_MODE = {
 } satisfies TargetingMode;
 const DUAL_MODE = {
   id: 'deuxArmes', label: 'Des deux armes', consigne: 'consigne.deuxArmes', affordance: dualAffordance, anneauCandidats: 'hostile',
-  candidates: (get) => {
-    const s = get();
-    const battle = s.battle;
-    const ds = s.pendingDualStrike;
-    const atk = battle && ds && inBattleId(battle, ds.attackerId);
-    const off = atk && ds && atk.weapons.find((w) => w.uid === ds.offWeaponUid);
-    return battle && atk && off ? dualStrikeTargets(s.scene, battle, atk, off) : [];
-  },
+  candidates: (get) => ciblesDeLaDoubleFrappe(get()),
   commitCombatant: (get, _set, _active, id) => { get().frapperDeLaSecondeArme(id); },
 } satisfies TargetingMode;
 const TELEPORT_MODE = {

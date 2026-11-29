@@ -318,7 +318,7 @@
     "group": "Combat",
     "kind": "flag",
     "default": false,
-    "reprojetteArmement": true,
+    "reprojetteEquipement": true,
     "hint": "Applique les profils réimprimés dans Aux Armes. Désactivé, utilise les profils du Livre de base."
   },
   {
@@ -741,6 +741,20 @@
     "hint": "Ouvre la Carrière Chevaucheur de blaireau (Archives de l’Empire I) au halfling : il la prend à la place de Soldat tiré au Tableau des Carrières aléatoires. Désactivé par défaut."
   },
   {
+    "id": "carrieres-crb",
+    "type": "reglesOptionnelles",
+    "label": "Carrières du livre de base 5e",
+    "ref": "CRB 018 l.17",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 43
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Ajoute les 64 Carrières du livre de base 5e aux Carrières du Livre de base et des suppléments, ouvertes à tout héros ; leurs Compétences, Talents et Possessions se jouent par leurs équivalents 4e. Désactivé par défaut."
+  },
+  {
     "id": "creation-signes-astraux",
     "type": "reglesOptionnelles",
     "label": "Signes astraux à la création",
@@ -753,6 +767,20 @@
     "kind": "flag",
     "default": true,
     "hint": "Étape optionnelle ADE II : un signe astral (1d100, +25 PX si le tirage est gardé) qui modifie les attributs de départ ou octroie un Talent, plus l’ascendant et les demeures célestes (flavor). Désactiver retire l’étape du créateur."
+  },
+  {
+    "id": "creation-5e",
+    "type": "reglesOptionnelles",
+    "label": "Création de personnage du livre de base 5e",
+    "ref": "CRB 005 l.13",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 22
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Le créateur suit la procédure du livre de base 5e : espèces et listes du CRB, Augmentations de +5, cases de carrière. Le héros créé progresse selon le barème 5e, même si la règle est désactivée ensuite. Désactivé par défaut."
   },
   {
     "id": "marche-mode",
@@ -1054,6 +1082,19 @@
     "max": 10,
     "modificateur": "bonus",
     "hint": "Augmentation du seuil d’exaucement, en points de pourcentage par Avance de Prière."
+  },
+  {
+    "id": "priere-repetee-peche",
+    "type": "reglesOptionnelles",
+    "label": "Petits soucis : Péché d’une Prière répétée",
+    "ref": "LDB 41 l.17",
+    "maison": "Arbitrage utilisateur du 25 novembre 2026 (#5056) : « 1 Péché dès la 2e sur la cible ». Dès la 2e fois dans la rencontre, la même Prière sur la même cible donne 1 Point de Péché ; la Colère suit la règle du Péché (LDB 40 l.36).",
+    "group": "Prières",
+    "kind": "param",
+    "default": 1,
+    "min": 0,
+    "max": 3,
+    "hint": "Points de Péché du lanceur pour chaque cible qu’une même Prière réussie a déjà visée dans la rencontre. À 0, la répétition est sans conséquence."
   },
   {
     "id": "magie-sorcellerie",
@@ -1697,6 +1738,21 @@
     "kind": "flag",
     "default": true,
     "hint": "À l’acquisition d’une bête ou d’un serviteur (achat, dotation, don), les Caractéristiques sont tirées avec 2d10 − 10, ou 1d10 si la Caractéristique vaut 5. Le résultat est conservé pour cette bête ou ce serviteur. Si l’option est désactivée, le profil reste celui du catalogue."
+  },
+  {
+    "id": "armure-regles-rapides",
+    "type": "reglesOptionnelles",
+    "label": "Armure, règles rapides",
+    "ref": "LDB 63 l.95-103",
+    "source": {
+      "book": "livre-de-base",
+      "page": 300
+    },
+    "group": "Possessions",
+    "kind": "flag",
+    "default": false,
+    "reprojetteEquipement": true,
+    "hint": "Les armures légère, moyenne et lourde, d’une pièce, remplacent en vente les armures par pièces. Les armures de monture restent en vente. Les pièces déjà possédées se fondent dans leur armure d’une pièce, et désactiver l’option ne rend pas les pièces. Désactivé par défaut."
   },
   {
     "id": "mer-carte-orientation-dr",

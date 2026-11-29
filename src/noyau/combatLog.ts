@@ -2,11 +2,12 @@
  * Événements de combat STRUCTURÉS — le journal ne porte JAMAIS de chaîne libre.
  *
  * Source unique de vérité pour le journal, le bandeau d'événements, et (à venir) le feedback
- * flottant et le cadrage caméra : `kind` (type d'événement) + `actorId`/`targetId` + texte FR
- * déjà composé. L'icône et l'importance se déduisent du `kind` (plus aucun devinage par mots-clés).
+ * flottant et le cadrage caméra : `kind` (type d'événement) + `actorId`/`targetId` + `entree`
+ * (`EntreeDuJournal`, rédigée par l'hôte). L'icône et l'importance se déduisent du `kind` (plus aucun devinage par mots-clés).
  */
 import { conditionIdInText, conditionSeverity } from '../engine/conditions';
-import { fixedJetOpen, markFixedDie } from './fixedDieMark';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { fixedJetOpen } from './fixedDieMark';
 // Alias LOCAL du `set` de Zustand : ce fichier déclare déjà un `Set<CombatEventKind>` (le Set global),
 // que le nom importé masquerait.
 import type { Get, Set as SetFn } from './flowTypes';
@@ -19,7 +20,7 @@ export type CombatEventKind =
 
 export interface CombatEvent {
   kind: CombatEventKind;
-  text: string;
+  entree: EntreeDuJournal;
   actorId?: string;
   targetId?: string;
   /** L'État que nomme un évènement `condition`, par son id. #1330 */
@@ -36,32 +37,27 @@ export interface ActorAim {
   kind: ActorAimKind;
 }
 
-/** Construit un événement. */
-export function ev(kind: CombatEventKind, text: string, actorId?: string, targetId?: string): CombatEvent {
-  return { kind, text, actorId, targetId };
+/** Construit un événement d'une entrée du journal. */
+export function ev(kind: CombatEventKind, entree: EntreeDuJournal, actorId?: string, targetId?: string): CombatEvent {
+  return { kind, entree, actorId, targetId };
 }
 
 /** L'évènement `condition` de la ligne `text`, qui nomme l'État `etat`. */
 export function evDEtat(etat: string, text: string, actorId?: string): CombatEvent {
-  return { kind: 'etat', text, actorId, etat };
+  return { kind: 'etat', entree: ligneDeTexte(text), actorId, etat };
 }
 
 /**
- * Enveloppe une liste de lignes (souvent renvoyées par le moteur en `string[]`) en événements.
- * Les sous-lignes indentées « ↳ … » deviennent des `detail` ; les autres prennent `mainKind`.
+ * Enveloppe une liste d'entrées du journal en événements.
+ * Une entrée rattachée à la précédente (`rattache`) devient un `detail` ; les autres prennent `mainKind`.
  */
 export function evLines(
-  lines: string[],
+  lines: EntreeDuJournal[],
   mainKind: CombatEventKind,
   actorId?: string,
   targetId?: string,
 ): CombatEvent[] {
-  return lines.map((t) => ({
-    kind: /^\s*↳/.test(t) ? 'detail' : mainKind,
-    text: t,
-    actorId,
-    targetId,
-  }));
+  return lines.map((entree) => ({ kind: entree.rattache ? 'detail' : mainKind, entree, actorId, targetId }));
 }
 
 /**
@@ -75,27 +71,28 @@ export function evLines(
  * sorties de `noyau/combatFlow.ts` — `finishPlayerAction` (qui garde `markActed` / `action:null` au
  * site et passe le drain de `pendingLogQueue` en `extra`) et `castRefused`.
  *
- * MARQUE « dé fixé » sur les DEUX branches : `store.log` la pose pour le journal, `markFixedDie` la
+ * PROVENANCE `deFixe` sur les DEUX branches : `ecrireAuJournal` la pose pour le journal, ce puits la
  * pose ici pour le `battle.log` — une conséquence de dé POSÉ garde sa provenance, combat ouvert ou
  * non. Le DRAIN de `pendingLogQueue` n'est PAS fait ici (il vit dans `noyau/combatEffects.ts`,
- * module lourd) : le site qui en a besoin le passe en `extra`.
+ * module lourd) : le site qui en a besoin le passe en `extra`, écrit après `lines` sous le genre de chaque
+ * évènement, ou en texte au journal d'exploration.
  */
 export function journaliser(
   get: Get,
   set: SetFn,
-  lines: string[],
+  lines: EntreeDuJournal[],
   kind: CombatEventKind = 'information',
   opts?: { actorId?: string; targetId?: string; extra?: CombatEvent[] },
 ): void {
-  const extra = opts?.extra ?? [];
-  if (!lines.length && !extra.length) return;
+  const evenements = [...evLines(lines, kind, opts?.actorId, opts?.targetId), ...(opts?.extra ?? [])];
+  if (!evenements.length) return;
   const b = get().battle;
   if (!b) {
-    get().ecrireAuJournal(lines);
+    get().ecrireAuJournal(evenements.map((e) => e.entree));
     return;
   }
-  const dites = fixedJetOpen(get()) ? lines.map(markFixedDie) : lines;
-  set({ battle: { ...b, log: [...b.log, ...evLines(dites, kind, opts?.actorId, opts?.targetId), ...extra] } });
+  const dits = fixedJetOpen(get()) ? evenements.map((e) => ({ ...e, entree: { ...e.entree, deFixe: true as const } })) : evenements;
+  set({ battle: { ...b, log: [...b.log, ...dits] } });
 }
 
 /**
@@ -123,7 +120,7 @@ const IMPORTANT: Set<CombatEventKind> = new Set([
  *  retrouve dans son texte (`conditionIdInText`, scan partagé avec la bannière, stock de
  *  `condition-event-counter.test.ts`, #1330). */
 function isImportantCondition(e: CombatEvent): boolean {
-  const id = e.etat ?? conditionIdInText(e.text);
+  const id = e.etat ?? conditionIdInText(e.entree.texte);
   return id !== undefined && conditionSeverity(id) >= 50;
 }
 

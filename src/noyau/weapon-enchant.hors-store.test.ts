@@ -1,6 +1,6 @@
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { apparences, spells, talents, type SpellData } from '../data';
-import type { EntreeVivante } from '../data/datasets';
+import type { EntreeVivante } from '../data/schemas/datasets';
 import { setDataset } from '../data/overrides';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -97,7 +97,7 @@ describe('Invocation et forme d’arme fixée à la naissance', () => {
       expect(instance().enchants).toEqual(enchantements);
       expect(armeTenue()?.shape?.id).toBe(forme);
       expect(armeTenue()?.qualities.map((q) => q.id)).toEqual(qualites);
-      expect(getState().journal.slice(debut)).toEqual([t('pf.apparenceNonAdmise', { item: ARME.label })]);
+      expect(getState().journal.map((e) => e.texte).slice(debut)).toEqual([t('pf.apparenceNonAdmise', { item: ARME.label })]);
     }
     if (forme === 'pertuisane_lance') {
       getState().poserLApparence(uid, 'pertuisane_lance_test');
