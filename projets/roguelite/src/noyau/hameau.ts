@@ -4,7 +4,7 @@
  */
 import {
   arena, gestesDExploration, gestesDeLObjet, gesteDeLaPanoplie, gesteDIncantation, gesteDuRepos, gesteDeLaisserPasserLeTemps, MINUTES_PER_DAY,
-  fenetreDuJeu, fermeturesDeLaFenetre, cleDuGeste, libelleDeLaFermeture, marchandEnVue,
+  fenetreDuJeu, fermeturesDeLaFenetre, cleDuGeste, libelleDeLaFermeture, marchandEnVue, VERBE_DE_SORTIE,
   type GesteDuJeu, type GesteFermable, type Jeu, type Combatant, type Main, type Scene,
 } from '../../../../src/noyau';
 import { lignesDuJournal, ouvrirEnAuto } from './partie';
@@ -76,11 +76,11 @@ const gesteDeLEchoppe = (choisi: (v: NonNullable<ReturnType<typeof marchandEnVue
   const v = marchandEnVue(s);
   return v ? choisi(v) : null;
 };
-/** Le geste qui ferme la fenêtre `fenetre` (`fenetreFermer`), et ce qui la tient ouverte (`fermeturesDeLaFenetre`). */
+/** Le geste qui ferme la fenêtre `fenetre` (`VERBE_DE_SORTIE`), et ce qui la tient ouverte (`fermeturesDeLaFenetre`). */
 const gesteDeSortie = (fenetre: GesteDuJeu['fenetre']): Geste => (s) => {
-  const g = fenetreDuJeu(s as never)?.gestes.find((x) => x.verbe === 'fenetreFermer' && x.fenetre === fenetre);
+  const g = fenetreDuJeu(s as never)?.gestes.find((x) => x.verbe === VERBE_DE_SORTIE && x.fenetre === fenetre);
   const ferme = g && fermeturesDeLaFenetre(s, fenetreDuJeu(s as never)).get(cleDuGeste(g));
-  return g && { geste: { verbe: 'fenetreFermer', args: [fenetre] }, refus: ferme ? libelleDeLaFermeture(ferme) : null };
+  return g && { geste: { verbe: VERBE_DE_SORTIE, args: [fenetre] }, refus: ferme ? libelleDeLaFermeture(ferme) : null };
 };
 /** L'achat de l'objet `id` à l'échoppe `echoppe` posée dans le lieu, sans marchandage ni disponibilité : l'ouvrir
  *  (`commercer`), mettre l'objet au panier, le payer par la cotisation du groupe, puis la quitter, ce qui range l'achat

@@ -6,6 +6,7 @@ import { bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { t } from '../i18n';
+import { tableTotale } from '../lib/tableTotale';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { MAJORATION_DU_COLPORTEUR, RAYON_DU_COLPORTEUR, groupeDuColporteur, sceneDuColporteur } from './marchand.testkit';
 import { marchandEnVue } from './marchandEnVue';
@@ -33,7 +34,7 @@ describe('l’échoppe à rayon (#5219)', () => {
     const vue = marchandEnVue(banc.getState())!;
     const etal = vue.etal.flatMap((f) => f.articles.map((a) => [a.id, a.prix]));
     expect(etal.map(([id]) => id).sort(), 'exactement le rayon').toEqual([...RAYON_DU_COLPORTEUR].sort());
-    expect(Object.fromEntries(etal)).toEqual(Object.fromEntries(RAYON_DU_COLPORTEUR.map((id) => [id, prixDAchat(id, MAJORATION_DU_COLPORTEUR)])));
+    expect(Object.fromEntries(etal)).toEqual(tableTotale(RAYON_DU_COLPORTEUR, (id) => prixDAchat(id, MAJORATION_DU_COLPORTEUR)));
     expect(lanterne(), 'la lanterne, 12 pistoles listées, au double').toBe(288);
   });
 

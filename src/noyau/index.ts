@@ -435,6 +435,7 @@ export { gesteDeSoins } from './medicFlow';
 export { gesteDeDetermination, gesteDIncantation } from './combatSlice';
 export { buildAdvancementView, type TalentDesigne } from './monde/advancement';
 export { VERBE_DE_VALIDATION } from './validationDeFenetre';
+export { VERBE_DE_SORTIE } from './sortieDeFenetre';
 export { carteEnVue, trajetsDepuis, type CarteEnVue, type LieuDuPlan, type PlanDeLaCarte, type TrajetEnVue } from './carteEnVue';
 export { lieuEnVue } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
