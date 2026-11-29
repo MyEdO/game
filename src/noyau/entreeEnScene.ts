@@ -1,4 +1,5 @@
-/** Entrée en scène : partie neuve (`lancerLaScene`, `chargerLeProjet`) et changement de scène (`quitterLaScene`). */
+/** Entrée en scène : partie neuve (`lancerLaScene`, `chargerLeProjet`), changement de scène (`quitterLaScene`) et entrée
+ *  dans une scène construite en gardant le monde (`entrerDansLaScene`). */
 import { registerScene, sceneDuRegistre } from './monde/registreDesScenes';
 import { rectJouable, startOf } from './monde/scene';
 import { findFreeTile } from './monde/combatGeometry';
@@ -163,6 +164,11 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // poussée APRÈS `openEncounterPsych` et en séquence PROPRE (`own`), pour la même raison qu'à
       // `lancerLaScene` : la carte passe devant, les Tests de rencontre sont parqués puis repris.
       if (target.startMessage) pushReveal(set, { kind: 'entreeEnScene', title: target.label, lines: [ligneDeTexte(target.startMessage.texte)], sceneId: target.id }, { own: true });
+    },
+    entrerDansLaScene: (scene, combat) => {
+      registerScene(scene);
+      get().quitterLaScene(scene.id);
+      if (combat) get().lancerLeCombat(...combat);
     },
   } satisfies FabriqueDuNoyau;
 }

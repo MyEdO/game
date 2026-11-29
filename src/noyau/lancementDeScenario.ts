@@ -2,7 +2,8 @@
  * LE LANCEMENT D'UN SCÉNARIO (#2898) : ce qu'un hôte lance (`LancementDeScenario`, le contenu construit d'un
  * scénario de test et ses réglages de lancement) et l'UNIQUE séquence qui le joue, en deux temps, sur les actions
  * du noyau : la pose (`poserLeLancement`), puis le démarrage (`demarrerLeLancement`). La partie la joue par
- * `Partie.lancer` (`partie.ts`). Le noyau ne lit ni le registre des scénarios, ni leur fiche, ni le catalogue des
+ * `Partie.lancer` (`partie.ts`) ; l'entrée d'une scène construite dans la partie lancée, par `Partie.entrer`
+ * (`entrerDansLaSceneConstruite`). Le noyau ne lit ni le registre des scénarios, ni leur fiche, ni le catalogue des
  * campagnes : l'hôte construit le lancement (`lancementDuScenario`, `scenes/test-scenarios/_shared.ts` ;
  * celui d'une campagne ou d'un projet par `lancementDuProjet`).
  */
@@ -13,11 +14,13 @@ import type { Money } from '../engine/money';
 import type { Scene } from './monde/scene';
 import { quaiDuGroupe, type WorldMap } from './worldMap';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { CampaignDoc, CampaignVessel } from './etat';
 import type { Get, Set } from './flowTypes';
 import { creditBourse } from './bourseFlow';
 import { dayIndex, semainesCompletes } from '../engine/clock';
 import { exigerUnProjetJouable } from './validateScene';
+import { refusDeLancerLeCombat } from './combatEffects';
 
 /** Ce qu'un scénario CONSTRUIT, à chaque appel de sa fabrique, sur les datasets VIVANTS (#1692). */
 export interface ContenuDeScenario {
@@ -63,10 +66,18 @@ export function lancementDuProjet(projet: { scenes: Scene[]; worldMap?: WorldMap
   };
 }
 
-/** POSE du lancement : la porte du projet joué (`exigerUnProjetJouable`), avant toute écriture, puis règles, groupe,
- *  projet ou scène. */
+/** Lève le refus du combat direct `rencontre` dans la scène `scene` qui l'ouvre (`refusDeLancerLeCombat`) : la porte du
+ *  combat direct d'un lancement et d'une entrée. */
+function exigerLeCombatDirect(scene: Scene, rencontre: string | undefined): void {
+  const refus = rencontre === undefined ? null : refusDeLancerLeCombat({ scene }, rencontre);
+  if (refus) throw new Error(refus);
+}
+
+/** POSE du lancement : la porte du projet joué (`exigerUnProjetJouable`) et celle de son combat direct
+ *  (`exigerLeCombatDirect`), avant toute écriture, puis règles, groupe, projet ou scène. */
 export function poserLeLancement(get: Get, l: LancementDeScenario): void {
   exigerUnProjetJouable([l.scene, ...(l.extraScenes ?? [])], l.worldMap, l.narratif, get().catalogue);
+  exigerLeCombatDirect(l.scene, l.combatDirect);
   if (l.regles) poserLesRegles(l.regles);
   get().fixerLeGroupe(l.party);
   if (l.projet || l.extraScenes?.length || l.worldMap || l.narratif) get().chargerLeProjet({ scenes: [l.scene, ...(l.extraScenes ?? [])], entryId: l.scene.id, worldMap: l.worldMap ?? null, narratif: l.narratif, projet: l.projet });
@@ -92,6 +103,22 @@ export function demarrerLeLancement(get: Get, set: Set, l: LancementDeScenario):
   if (l.semainesDInterlude) get().ouvrirLInterlude(l.semainesDInterlude);
   if (l.massBattle) get().amorcerLaBataille(l.massBattle);
   else if (!l.semainesDInterlude) set({ screen: 'campaign' });
+}
+
+/** Ce qu'un hôte fait entrer dans une partie lancée : une scène qu'il a construite, et le combat direct qu'il y ouvre,
+ *  sa rencontre et la suite jouée sur sa victoire. Le groupe et le monde sont ceux de la partie. */
+export interface EntreeEnScene {
+  scene: Scene;
+  combat?: { rencontre: string; onVictory?: Flow };
+}
+
+/** ENTRÉE dans la scène construite de `e`, le monde gardé (`entrerDansLaScene`) : la porte de la scène jouée
+ *  (`exigerUnProjetJouable`, sous la couche narrative de la partie) et celle de son combat direct
+ *  (`exigerLeCombatDirect`) avant toute écriture. */
+export function entrerDansLaSceneConstruite(get: Get, e: EntreeEnScene): void {
+  exigerUnProjetJouable([e.scene], null, get().campaignNarratif ?? undefined, get().catalogue);
+  exigerLeCombatDirect(e.scene, e.combat?.rencontre);
+  get().entrerDansLaScene(e.scene, e.combat && [e.combat.rencontre, e.combat.onVictory]);
 }
 
 /** Lancement complet : `poserLeLancement` puis `demarrerLeLancement`. */
