@@ -10,7 +10,7 @@ import { creerPartie, type EntreesDeLaPartie, type EtatDeJeu, type Intention, ty
 import { initialNet, type Jeu, type NetState } from './etat';
 import { ACTIONS_INVITEES, type ActionDeClasse } from './classesDesActions';
 import { refusDeLIntention } from './intentionsDeSiege';
-import { intentAllowedFor, ROUTES } from './netOwnership';
+import { intentAllowedFor, refusDeDecisionDeGroupe, ROUTES } from './netOwnership';
 import { siegeDe } from './sieges';
 import { resoutLaRangeeIci } from './cascade';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -100,6 +100,17 @@ describe('#5287 — chaque verbe de ce que possède un héros, au siège de son 
         const aldo = surAldo(verbe);
         if (aldo) expect(refusDeLIntention(partie.etat(), { type: verbe, args: [aldo] }), `${verbe} sur Aldo`).toBeNull();
       }
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('MJ invité : le geste que la route donne au siège du monde, refusé chez l’hôte, dit le refus de la décision de groupe', () => {
+    const partie = creerPartie(etatDuGroupe({ mode: 'hote', mySeat: 0, gmSeat: 1 }), ENTREES);
+    try {
+      const refus = refusDeDecisionDeGroupe(partie.etat());
+      expect(refus, 'l’hôte ne tient pas le monde').not.toBeNull();
+      expect(refusDeLIntention(partie.etat(), { type: 'cliquerLaCase', args: [{ x: 1, y: 1 }] })).toBe(refus);
     } finally {
       partie.fermer();
     }

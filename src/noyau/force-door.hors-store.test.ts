@@ -52,7 +52,7 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
    * #1262 V2 L4 — l'enfoncement était le DERNIER `groupOwner` monté à la main (une étape littérale
    * hors de la porte). Il passe par `hostStep` en forme de GROUPE : jet de groupe SANS porteur nommé.
    * La possession `'*'` est ce qui donne la fenêtre à TOUS les sièges (chacun n'influençant que SA
-   * rangée) — sans elle, l'arbitre la rendrait à l'hôte seul.
+   * rangée) — sans elle, l'arbitre la rendrait au siège du monde.
    */
   it('l’étape est MINTÉE en forme de GROUPE : `groupOwner`, aucun porteur nommé, fenêtre à tous les sièges', () => {
     const [a, b] = heroes();

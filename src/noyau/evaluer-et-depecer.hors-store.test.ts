@@ -1,6 +1,6 @@
 /**
  * #3612 L2 — UN VERBE GÉNÉRAL PAR GESTE D'OBJET : `evaluerLObjet` évalue un objet porté comme une ligne d'un butin encore
- * en fenêtre (`butin`, `victoire`), et chaque refus se dit ; le dépeçage est le choix `victoire.depecer`, à l'hôte, parmi
+ * en fenêtre (`butin`, `victoire`), et chaque refus se dit ; le dépeçage est le choix `victoire.depecer`, au siège du monde, parmi
  * les créatures que la victoire ouvre ; `approvisionnerLArme` refuse, et dit, une munition que le porteur de l'arme ne
  * porte pas, sans rien écrire. LDB 59 l.41, LDB 10 l.336, ZI 13.
  */
@@ -162,10 +162,10 @@ describe.each(['inventaire', 'butin', 'victoire'] as const)('relance d’une Év
   });
 });
 
-describe('victory.depecer : le dépeçage est un choix de la victoire, à l’hôte (ZI 13)', () => {
+describe('victory.depecer : le dépeçage est un choix de la victoire, au siège du monde (ZI 13)', () => {
   const ecran = () => victoire({ defeated: [{ nom: fixtureText('Griffon'), count: 1, creatureId: 'griffon', enVue: true }, { nom: fixtureText('Humain'), count: 1, creatureId: 'humain', enVue: true }] });
 
-  it('l’hôte dépèce une créature que la victoire ouvre', () => {
+  it('le siège du monde dépèce une créature que la victoire ouvre', () => {
     banc.setState({ party: [heros('a')], pendingVictory: ecran() } as never);
     g().fenetreChoisir('victoire', 'depecer', 'griffon');
     expect(g().pendingVictory?.harvested).toEqual(['griffon']);

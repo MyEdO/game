@@ -364,8 +364,7 @@ export function humanControlled(s: Jeu, c: Combatant): boolean {
  *  - ennemi → le siège porte le rôle MJ (bac-à-sable) ; sans siège MJ, l'ennemi est à l'IA (qui roule
  *    sans ces verbes) et personne — hôte compris — ne dépense ses ressources ;
  *  - PNJ neutre → jamais ;
- *  - étape MONDE (`WORLD_STEP_OWNER`) ou jet sans acteur → `seatOwns` (le siège MJ s'il existe, l'hôte
- *    sinon).
+ *  - étape MONDE (`WORLD_STEP_OWNER`) ou jet sans acteur → `seatOwns` (le siège du monde, `worldSeat`).
  * Un `ownerId` qui ne désigne aucun combattant connu → faux (jamais d'affordance sur un jet inconnu).
  * Solo (`mode:'local'`) : un seul siège, il tient tout ce qu'un humain pilote.
  */

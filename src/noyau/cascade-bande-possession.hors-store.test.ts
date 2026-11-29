@@ -3,7 +3,7 @@
  *
  * Toutes les fabriques passent par `bandStep`, qui la POSE (plusieurs porteurs → `groupOwner`, un seul
  * → SON `actorId`). La garde ferme la FORME à la frontière : une bande sans possession rendrait la
- * fenêtre à l'hôte seul (`modalArbiter` → `undefined`), et le siège du porteur ne verrait jamais sa
+ * fenêtre au siège du monde (`modalArbiter` → `undefined`), et le siège du porteur ne verrait jamais sa
  * rangée. Elle lit l'ÉTAPE, jamais un call-site (leçon #1271 : pas de regex de site).
  *
  * CE QUI A DISPARU AVEC #1262 V4 M2 : la garde jumelle « `options` ET `groupOwner` » et son registre
@@ -32,7 +32,7 @@ describe('#1262 V2 L4 — une bande DÉCLARE sa possession', () => {
   const rangee = (id: string) => ({ teste: TESTE_DE_TEST, id, interactive: true, label: 'Résistance', base: 40, target: 40, result: null });
   const ouvrir = (st: CascadeStep) => () => startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [st] });
 
-  it('DEUX porteurs sans `groupOwner` → REFUSÉE (la fenêtre échoirait à l’hôte seul)', () => {
+  it('DEUX porteurs sans `groupOwner` → REFUSÉE (la fenêtre échoirait au siège du monde)', () => {
     expect(ouvrir(bande({ participants: [rangee('h1'), rangee('h2')] }))).toThrow(/possession/);
   });
 

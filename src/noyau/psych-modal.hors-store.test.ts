@@ -317,8 +317,8 @@ describe('Psychologie de combat — regroupement en BANDES', () => {
   });
 
   // POSSESSION de la bande (#1262 V2 lot 3) : le mint la pose — plusieurs porteurs → fenêtre PARTAGÉE,
-  // un seul → SON `actorId`. Un owner `undefined` rendrait la fenêtre à l'HÔTE SEUL (`modalArbiter`,
-  // entrée `cascade`) : l'hôte roulerait le Test de Calme du héros d'un invité (classe #1268).
+  // un seul → SON `actorId`. Un owner `undefined` rendrait la fenêtre au siège du monde (`modalArbiter`,
+  // entrée `cascade`) : il roulerait le Test de Calme du héros d'un invité (classe #1268).
   it('POSSESSION : deux héros appelés → fenêtre PARTAGÉE ; un seul → la bande EST la sienne', () => {
     banc.getState().ensemencerLeTirage(7);
     const { A, B, E1 } = duo();

@@ -1193,7 +1193,7 @@ export function pushStep(set: Set, step: CascadeStep | ((index: number) => Casca
  * INVARIANT DE POSSESSION D'UNE BANDE (#1262 V2 L4, verdict de palier) : une étape À RANGÉES DÉCLARE
  * à qui elle appartient — plus d'UN porteur ⇒ `groupOwner` (owner `'*'` : chaque siège voit la fenêtre
  * où se tient SA rangée) ; un SEUL porteur ⇒ `actorId` = ce porteur. Sans l'un des deux, l'arbitre
- * (`modalArbiter`, entrée `cascade`) rend `undefined`, donc la fenêtre à l'HÔTE SEUL — et le siège du
+ * (`modalArbiter`, entrée `cascade`) rend `undefined`, donc la fenêtre au siège du monde (`siegeDe`) — et le siège du
  * porteur ne voit jamais sa rangée (`netOwnership.ownsLocal`).
  *
  * Les mints (`rollSeam.bandStep`, `buildBatchStep`) POSENT cette possession : la garde ne corrige
@@ -1219,7 +1219,7 @@ function assertBandeDeclarePossession(steps: readonly CascadeStep[]): void {
     if (st.groupOwner) continue;               // possession de GROUPE : toute forme
     if (porteurs <= 1 && st.actorId) continue; // porteur UNIQUE : nommé
     const msg = `[cascade] bande « ${st.id} » (${st.kind}) : ${porteurs} porteur(s) et AUCUNE possession déclarée `
-      + '(`groupOwner` au-delà d\'un porteur, `actorId` pour un seul) — la fenêtre échoirait à l\'hôte seul, '
+      + '(`groupOwner` au-delà d\'un porteur, `actorId` pour un seul) — la fenêtre échoirait au siège du monde, '
       + 'et le siège du porteur ne verrait jamais sa rangée.';
     console.error(msg);
     if (import.meta.env?.DEV) throw new Error(msg);
