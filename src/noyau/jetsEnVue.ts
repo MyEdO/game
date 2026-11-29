@@ -50,7 +50,7 @@ import { ligneDeFrenesie, ligneDuTestNomme, parryWeaponOf } from './rollFlowSpec
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import { tonDuFait } from './recapLine';
 import type { RecapTone } from '../engine/journal';
-import { faitDePrix, type DureeDEtat, type FaitApplique, type IssueDObjet, type MitigationDesBlessures } from '../engine/faits';
+import { faitDePrix, type DureeDEtat, type FaitApplique, type IssueDObjet, type MitigationDesBlessures, type PrixDuNegoce } from '../engine/faits';
 import { issueDuMarchandage, variationDuMarchandage, type SensDuPrix } from '../engine/bargain';
 import { faitDuGainDeCorruption, gainDeLExposition } from './corruptionFlow';
 import { actorIn } from './monde/combatants';
@@ -153,6 +153,8 @@ export interface DetailDeCorruption {
 export interface DetailDePrix {
   /** Le prix d'un `achat` ou d'une `vente`. */
   sens: SensDuPrix;
+  /** Le prix avant Marchandage et le prix conclu ; absent d'un Marchandage sans prix unique (le marchand). */
+  prix?: PrixDuNegoce;
 }
 
 /**

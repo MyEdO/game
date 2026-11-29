@@ -95,13 +95,18 @@ export const porteurDuChoix = (s: Jeu, step: CascadeStep): Combatant =>
 /** L'issue sans Marchandage du marchandeur `negociateur`, qui ne marchande pas : le prix tel quel, dit par `ligne`. */
 export const sansMarchander = (negociateur: Combatant, ligne: PlayerText): IssueDuNegoce => ({ pct: 0, negociateur, ligne });
 
-/** Le prix qu'un négoce conclu a fait dans le sens `sens` : aucun sans marchandeur, ni pour une variation nulle. */
-export const faitsDuNegoce = (issue: IssueDuNegoce, sens: SensDuPrix): FaitDePrix[] =>
-  (issue.negociateur && issue.pct ? [faitDePrix(issue.negociateur, issue.pct, sens)] : []);
+/** Le résolveur de prix d'un négoce : le prix du lot à la variation `pct` du Marchandage. */
+export type PrixAu = (pct: number) => Money;
 
-/** Ce que l'étape de Marchandage de vente jetée annonce et applique : le prix qu'elle fait, sa ligne étant celle de la
- *  vente conclue (`etapeDeConclusion`). */
-export const appliqueDuMarchandageDeVente = (issue: IssueDuNegoce): Applique => ({ lignes: [], faits: faitsDuNegoce(issue, 'vente') });
+/** Le prix qu'un négoce conclu a fait dans le sens `sens`, du prix sans Marchandage au prix conclu, tous deux lus du
+ *  résolveur `prixAu` que la décision applique : aucun sans marchandeur, ni pour une variation nulle. */
+export const faitsDuNegoce = (issue: IssueDuNegoce, sens: SensDuPrix, prixAu: PrixAu): FaitDePrix[] =>
+  (issue.negociateur && issue.pct ? [faitDePrix(issue.negociateur, issue.pct, sens, { de: prixAu(0), vers: prixAu(issue.pct) })] : []);
+
+/** Ce que l'étape de Marchandage de vente jetée annonce et applique : le prix qu'elle fait au lot, que `prixAu` résout,
+ *  sa ligne étant celle de la vente conclue (`etapeDeConclusion`). */
+export const appliqueDuMarchandageDeVente = (issue: IssueDuNegoce, prixAu: PrixAu): Applique =>
+  ({ lignes: [], faits: faitsDuNegoce(issue, 'vente', prixAu) });
 
 /** Le dénouement d'un négoce, que son étape montre (annonce de l'achat, `outcome` de la conclusion de vente) et que son
  *  application écrit : son `applique`, et hors refus ce que l'application écrit. */
