@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { tableTotale } from '../lib/tableTotale';
 import { makeRNG } from './dice';
 import { deFixe } from './dice.testkit';
 import { AVAILABILITIES } from './types';
@@ -12,6 +13,9 @@ import {
 const sourceDesSeuils = { book: 'livre-de-base', page: 290 };
 const sourceDesRatios = { book: 'livre-de-base', page: 291 };
 const ratio = (give: number, get: number) => ({ give, get });
+type RatioDeTroc = ReturnType<typeof ratio>;
+const ratiosDe = (...ratios: [RatioDeTroc, RatioDeTroc, RatioDeTroc, RatioDeTroc]) =>
+  tableTotale(AVAILABILITIES, (_palier, index) => ratios[index]);
 const marche: NonNullable<LivreDeTest['disponibilite.json']> = {
   id: 'disponibilite',
   type: 'disponibilite',
@@ -21,10 +25,10 @@ const marche: NonNullable<LivreDeTest['disponibilite.json']> = {
     { availability: 'rare', pct: { village: 15, ville: 30, cite: 45 }, source: sourceDesSeuils },
   ],
   barterRatios: [
-    { give: 'commune', ratios: { commune: ratio(1, 1), limitee: ratio(2, 1), rare: ratio(4, 1), exotique: ratio(8, 1) }, source: sourceDesRatios },
-    { give: 'limitee', ratios: { commune: ratio(1, 2), limitee: ratio(1, 1), rare: ratio(2, 1), exotique: ratio(4, 1) }, source: sourceDesRatios },
-    { give: 'rare', ratios: { commune: ratio(1, 4), limitee: ratio(1, 2), rare: ratio(1, 1), exotique: ratio(2, 1) }, source: sourceDesRatios },
-    { give: 'exotique', ratios: { commune: ratio(1, 8), limitee: ratio(1, 4), rare: ratio(1, 2), exotique: ratio(1, 1) }, source: sourceDesRatios },
+    { give: 'commune', ratios: ratiosDe(ratio(1, 1), ratio(2, 1), ratio(4, 1), ratio(8, 1)), source: sourceDesRatios },
+    { give: 'limitee', ratios: ratiosDe(ratio(1, 2), ratio(1, 1), ratio(2, 1), ratio(4, 1)), source: sourceDesRatios },
+    { give: 'rare', ratios: ratiosDe(ratio(1, 4), ratio(1, 2), ratio(1, 1), ratio(2, 1)), source: sourceDesRatios },
+    { give: 'exotique', ratios: ratiosDe(ratio(1, 8), ratio(1, 4), ratio(1, 2), ratio(1, 1)), source: sourceDesRatios },
   ],
   colonneParTaille: { 1: 'village', 2: 'village', 3: 'ville', 4: 'cite' },
   provenanceDeColonneParTaille: { maison: 'Configuration des colonnes de la fixture.' },
