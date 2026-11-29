@@ -102,8 +102,8 @@ test('ARBRE RÉEL : aucun lien mort dans `.claude/memory/`', () => {
 })
 
 test("ARBRE RÉEL : l'index de routage ne cite aucune fiche", () => {
-  // Les `user-*` sont PORTÉES par `docs/doctrines.md` (`scripts/docs/build-doctrines.mjs`) : les
-  // redoubler dans `MEMORY.md` ferait deux sources.
+  // Une fiche `user-*` est nommée par ses porteurs (`defautsDeLien`, scripts/guards/memoire-forme.mjs) :
+  // la redoubler dans `MEMORY.md` ferait deux sources.
   const index = readFileSync(join(ROOT, MEMORY_DIR, 'MEMORY.md'), 'utf8')
   assert.deepEqual([...index.matchAll(/\]\(([a-z0-9][a-z0-9-]*\.md)(?:#[^)\s]*)?\)/g)].map((m) => m[1]), [])
 })
