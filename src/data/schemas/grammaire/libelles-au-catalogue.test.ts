@@ -8,6 +8,7 @@ import { libellesDesCles, nommerChamps, nommerNoeud, valeursDe, valeursSous } fr
 import { settlementSchema } from './valeurs';
 import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { weatherIdSchema } from '../defs/weather';
+import { tableTotale } from '../../../lib/tableTotale';
 
 const NOMS_DE_TEST = { printemps: 'Germinal de test', ete: 'Messidor de test', automne: 'Brumaire de test', hiver: 'Nivôse de test' };
 type IdDeTest = keyof typeof NOMS_DE_TEST;
@@ -28,7 +29,7 @@ const CAT = catalogueDeTest({ 'weather.json': meteoDeTest });
 const SANS_METEO = catalogueDeTest({});
 const IDS = { printemps: 'printemps', ete: 'ete', automne: 'automne', hiver: 'hiver' };
 const ENUM = nommerNoeud(z.enum(IDS_DE_TEST), { libellesAuCatalogue: 'weather' });
-const OBJET = nommerNoeud(z.strictObject(Object.fromEntries(IDS_DE_TEST.map((id) => [id, z.number()]))), { libellesAuCatalogue: 'weather' });
+const OBJET = nommerNoeud(z.strictObject(tableTotale(IDS_DE_TEST, () => z.number())), { libellesAuCatalogue: 'weather' });
 
 describe('libellés au catalogue — un nœud se nomme par sa collection, sous le catalogue reçu', () => {
   it('`valeursSous` nomme chaque valeur de l’enum par le libellé de son entrée, dans l’ordre des options', () => {
