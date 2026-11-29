@@ -8,8 +8,10 @@ runbook rejoué pour **La Mer des Griffes** (MDG, 15e livre, 2026-06-22 — comm
 
 **Préalable non négociable** (règle 1 d'`AGENTS.md`) : un livre n'entre dans le pipeline que s'il est
 déjà listé au § *Sources VF* d'`AGENTS.md`, à la racine du dépôt, en **VF**. Un livre **VO**
-n'entre que s'il y est **NOMMÉMENT** autorisé ; à ce jour il y en a UN, le *Core Rulebook 5e*
-(arbitrage utilisateur du 2026-09-18, épique #1816). La Boîte d'Initiation
+n'entre que s'il y est autorisé : le *Core Rulebook 5e* (épique #1816), ou le livre VO qui décrit un
+système de règles qu'aucun livre autorisé ne couvre ; il s'intègre par ce pipeline, puis ses passages se
+citent comme ceux d'un livre FR, et un livre VF autorisé qui couvre le système fait foi
+(`user-doctrine-vo-autorisee-pour-tout-systeme-manquant`). La Boîte d'Initiation
 WFRP 4e est explicitement **exclue** (`docs/raw/sources.md` § *Exclu des règles* — ruleset simplifié
 divergent, jamais une source de règles ni de stats).
 
@@ -21,9 +23,10 @@ worktree. Les chemins relatifs donnés en argument partent du répertoire de lan
 Toutes les extractions de `Source/` ont **UN** format, décrit ici et mesuré par
 `scripts/raw/check-source-format.mjs`. **Le geste, un seul** : rejouer la chaîne canonique sur le
 livre — re-découpe depuis la sortie Marker conservée sous `Source/_marker/`, ou ré-extraction quand
-cette sortie manque. Jamais un rafistolage chapitre par chapitre (fiche `user-doctrine-format-unifie-reextraction-permise`). La clause de l'épique #1388
-« un livre en service ne se ré-extrait plus » est levée par cet arbitrage ; « FORME jamais SENS »
-reste.
+cette sortie manque. Jamais un rafistolage chapitre par chapitre : la correction manuelle au PDF ne
+porte que sur le résidu que la chaîne canonique ne sait pas produire, et un défaut de format trouvé
+depuis un autre chantier se dépose en faits sur #1739, qui tranche (`user-doctrine-format-unifie-reextraction-permise`).
+Un livre en service se ré-extrait ; « FORME jamais SENS » reste.
 
 **La chaîne JOUABLE aujourd'hui** — c'est exactement celle des §1 et §2, et rien d'autre n'est
 committé :
@@ -435,7 +438,8 @@ Trois points d'enregistrement, dans cet ordre :
    **Livre SANS EXTRACTION** — un bestiaire d'auteur dont le dépôt n'a que des fiches déjà converties
    (*Guide fan v4.5*, `guide-frenchy` ; *Bestiaire non officiel*, `bestiaire-non-officiel`) entre au registre
    SANS `dir` ni `pdf`, au rayon `Contenu fan`, après accord de l'utilisateur consigné dans une fiche
-   `user-arbitrage-*`. Les §§ 1, 2 et 4 ne le concernent pas : aucun chapitre sous `Source/`, aucune fiche
+   `user-arbitrage-*` (`user-arbitrage-bestiaire-frenchy`, `user-arbitrage-bestiaire-non-officiel`) ; ce
+   qui en entre, et sous quels ids, suit `.claude/rules/donnees-catalogue.md`. Les §§ 1, 2 et 4 ne le concernent pas : aucun chapitre sous `Source/`, aucune fiche
    d'Atlas, et `BOOKS` ne le voit pas. Ses entrées viennent par une migration datée depuis les fiches
    converties (skill `integrer-des-pnj`), chacune citée `{ book, page }` ; un mot imprimé qui ne résout
    aucune entrée du catalogue se relève dans la table de la migration. Son paragraphe de périmètre
@@ -702,7 +706,8 @@ Pour un SYSTÈME de règles (ses termes), trois outils enchaînés, sans agent j
 > chapitre** (patron `vdm-completude-entites`, cf. run 2026-07-22) : recenser EXHAUSTIVEMENT, **par
 > TYPE** (sort · carrière · compétence · **talent** · trait · qualité · objet/équipement · état ·
 > créature/PNJ · règle · activité · rituel · table · race), tout ce que le livre **ajoute / MODIFIE
-> (variante gatée par le module, cf. [`user-doctrine-une-entite-n-livres-n-variantes`]) / republie**,
+> (une entité déjà présente reste UNE entrée : un emplacement `(livre, folio)` de plus, et une variante
+> gatée par SA règle optionnelle, jamais par son livre, `user-doctrine-une-entite-n-livres-n-variantes`) / republie**,
 > avec réf `<ABRÉV> NN l.X`. Sortie = un artefact DATÉ `docs/plans/AAAA-MM-JJ-<livre>-inventaire-entites.md`.
 > Puis **RÉCONCILIER** : chaque entité est soit déjà dans `src/data`, soit portée par un ticket. Rien
 > qui flotte. Le livre n'est « fait » que quand l'inventaire est soldé (précédent VDM :

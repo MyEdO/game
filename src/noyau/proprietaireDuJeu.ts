@@ -25,7 +25,7 @@ import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
 import { loadRuleOverrides, memesRegles, ruleOverrides } from '../engine/policy';
 import { cadence, setCadence, type Cadence } from '../engine/cadence';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
-import type { RNG } from '../engine/dice';
+import type { RNGAGraine } from '../engine/dice';
 import { patchDeLEquipement } from './monde/carrier';
 import { poserLeRegistre, reposerPaquetDeCampagne, retirerLeRegistre } from './monde/registreDesScenes';
 import type { Scene } from './monde/scene';
@@ -58,7 +58,7 @@ export interface ProprietaireDuJeu {
 
 /** Ce qu'un propriétaire suspendu garde des singletons de module qu'il pose hors du branchement. */
 interface Garde {
-  rng: RNG;
+  rng: RNGAGraine;
   cadence: Cadence;
   desFixes: boolean;
   regles: Readonly<Record<string, unknown>>;

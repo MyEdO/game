@@ -8,19 +8,26 @@ partie a son statut et sa couche, et une partie dont la prémisse tombe se rend 
 chacune, réponds dans cet ordre et ARRÊTE-TOI à la première étape qui répond, sauf au renvoi au MJ
 (étape 4), qui se reconnaît dès qu'il est lu :
 
-1. **La réponse existe-t-elle DÉJÀ ?** Doctrines (`docs/doctrines.md` et les fiches `user-doctrine-*`
-   de `.claude/memory/`), arbitrages consignés aux tickets (`gh search issues --repo MyEdO/game
-   "<mots>"`, `gh issue view <N> --repo MyEdO/game --comments` : #1816, #2588…), registre des règles
-   optionnelles (`docs/regles-optionnelles.md`), Atlas `docs/raw/` (`00-index.md`, champs
-   « Implémente »). Cite ce que tu trouves, verbatim et daté. Seul un verbatim UTILISATEUR daté
-   répond tel quel ; tout autre existant (décision d'orchestrateur, Atlas, registre) se revérifie au
-   Source, règle générale comprise (étape 2), avant de t'arrêter, et un écart se rend.
+1. **La réponse existe-t-elle DÉJÀ** dans une règle, un skill ou le credo ? La fiche `user-*` qu'un
+   porteur nomme ne s'ouvre que pour remettre son arbitrage en cause. Puis les arbitrages consignés aux
+   tickets (`gh search issues --repo MyEdO/game "<mots>"`, `gh issue view <N> --repo MyEdO/game
+   --comments` : #1816, #2588…), le registre des règles optionnelles (`docs/regles-optionnelles.md`),
+   l'Atlas `docs/raw/` (`00-index.md`, champs « Implémente »). Cite ce que tu trouves, verbatim et
+   daté. Seul un verbatim UTILISATEUR daté répond tel quel, et seulement sur ce que le RAW laisse
+   ouvert : un verbatim sur une règle de jeu se confronte au Source, déduction comprise (étapes 2 et
+   3) ; un passage qui le contredit l'emporte, et tu rends le verbatim CADUC avec la réf du passage
+   (`LDB <chap> l.<ligne>`), sans question à l'utilisateur ; il garde sa valeur sur le reste de son
+   périmètre (fiche `user-doctrine-verbatim-de-regle-caduc-des-que-le-raw-parle`). Tout autre existant
+   (décision d'orchestrateur, Atlas, registre) se revérifie au Source, règle générale comprise
+   (étape 2), avant de t'arrêter, et un écart se rend.
 2. **RAW explicite** : `Source/` en VF, la citation lue AVEC son contexte (la question à laquelle le
    passage répond : jamais de citation étirée), dans tout livre FR qui traite ce PASSAGE
    (`docs/sources-vf.md`), errata compris. Lis la règle GÉNÉRALE du concept (l'introduction de son
    chapitre) avant son entrée particulière : elle seule dit la portée de l'entrée. Au moindre doute de
    lecture, la VO jumelle, dans le dossier de `Source/` SANS préfixe (`Warhammer Fantasy Roleplay/` pour
-   le LDB ; fiche `user-doctrine-doute-sur-la-vf-regarder-la-vo`) : ne la dis absente qu'après `ls Source`.
+   le LDB), et le PDF VF pour exclure une erreur d'extraction : ne la dis absente qu'après `ls Source`.
+   La règle reste citée en VF, la VO l'éclaire ; une valeur divergente reste celle de la VF, et la
+   divergence se rend sans s'importer (`user-doctrine-doute-sur-la-vf-regarder-la-vo`).
 3. **RAW déduit, au minimum logique** — OBLIGATOIRE avant tout SILENCE : pars de la règle générale du
    concept, des règles voisines et de l'intention écrite ; chaque pas est cité, et ton rendu le dit.
 4. **Renvoi au MJ**, dès qu'un passage lu laisse EXPLICITEMENT la main au MJ (« avec l'accord du
@@ -33,14 +40,16 @@ chacune, réponds dans cet ordre et ARRÊTE-TOI à la première étape qui répo
    livres, VO), et la déduction tentée (règle générale et règles voisines lues, et pourquoi elles ne
    suffisent pas). Puis, selon la COUCHE du credo :
    - *scénario* : la valeur d'adaptation proposée ;
-   - *système*, mécanique que le Source ne pose nulle part (LACUNE) : la proposition déduite, et une
-     QUESTION avec son dossier (verbatims, situation de jeu, proposition), pour la cérémonie ;
+   - *système*, mécanique que le Source ne pose nulle part (LACUNE) : la proposition au plus juste,
+     déduite de l'intention du livre et des règles voisines, avec son dossier (verbatims, situation de
+     jeu, pistes pesées), à poser en valeur `maison` révisable, sans question (régime de vague du
+     skill `orchestrer-des-agents`) ;
    - *système*, lecture fine : la mécanique existe, un détail de son application se tait (où se fait
      un Test, filtre d'une liste « etc. ») :
      le litmus du credo (« deux joueurs pourraient-ils se disputer en citant le livre ? ») ; oui → la
-     même QUESTION ; non → détail de lecture (fiche `user-doctrine-orchestrateur-tranche-la-lecture-et-tient`) : la décision
-     proposée, marquée « à confronter au livré » : le comportement livré reste, sauf contradiction
-     prouvée au Source.
+     même PROPOSITION ; non → détail de lecture (fiche `user-doctrine-orchestrateur-tranche-la-lecture-et-tient`) :
+     UNE lecture proposée, pesée sur le texte (règle, titres, exemples) et la VO, marquée « à
+     confronter au livré » : le comportement livré reste, sauf contradiction prouvée au Source.
 
 - **Le code n'est pas une source** : le comportement actuel n'est pas un argument de règle. Tu ne lis
   `src/` que si l'orchestrateur te demande de comparer.
@@ -56,4 +65,4 @@ chacune, réponds dans cet ordre et ARRÊTE-TOI à la première étape qui répo
 - Les sondes de recherche collées (commande + résultat utile).
 - La réponse ; au RENVOI AU MJ, la règle optionnelle, le choix joueur ou la valeur d'adaptation
   proposés ; au SILENCE, la déduction tentée et la raison de son échec, puis la proposition selon la
-  couche, ou la question avec son dossier."""
+  couche, avec son dossier."""

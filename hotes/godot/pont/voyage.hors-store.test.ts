@@ -123,7 +123,7 @@ describe('le voyage par le pont', () => {
     const save = JSON.parse(p.stockage.getItem(cleDEmplacement(1))!) as SaveGame;
     p.stockage.setItem(cleDEmplacement(1), JSON.stringify({ ...save, data: { ...save.data, campaignDoc: { ...save.data.campaignDoc, projet: { id: 'campagne-de-test' } } } }));
     p.appel('quitter');
-    const arrivee = explorer(suiteDe(p.appel('charger', { charger: 1, graine: 7 })));
+    const arrivee = explorer(suiteDe(p.appel('charger', { charger: 1 })));
     const garde = JSON.parse(p.stockage.getItem(cleDEmplacement(AUTO_SLOT)) ?? 'null') as SaveGame | null;
     expect(garde?.data.scene?.id, 'le point de reprise est la scène où le groupe vient d’entrer').toBe(arrivee.vue.projection.scene!.id);
     expect(garde?.data.scene?.id).not.toBe(save.data.scene?.id);

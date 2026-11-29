@@ -17,9 +17,21 @@ que le blocage n'existe pas », étage `verif-mecanique`) et MES PROPRES COMMITS
 - **C'est le TRAVAIL qui se ferme.** Une clause de DoD portée par un ticket ouvert n'est pas soldée
   (« FERMABLE SOUS DÉCISION » = « NON FERMABLE » ; #925) ; l'objectif suivant ne raccourcit jamais le DoD. Un
   reste que le chantier peut solder lui-même (« limite », « à vérifier », « suite » de son objectif) se solde
-  avant l'annonce : le lot GROSSIT ou le ticket RESTE OUVERT, aucun ticket de reste ne naît (fiche
-  `user-doctrine-fini-sans-reste`). Ne naît en ticket que ce qui attend l'utilisateur ou un autre fil nommé,
-  rattaché à une VAGUE NOMMÉE ; « LIVRÉ » exige des restes soldés ou GELÉS par arbitrage utilisateur daté. Une vague
-  ferme au moins autant qu'elle ouvre.
+  avant l'annonce : le lot GROSSIT ou le ticket RESTE OUVERT, aucun ticket de reste ne naît. Ne reste
+  ouvert que ce qui attend l'utilisateur (irréversible, choix d'objectif, son poste) ou un autre fil que
+  le ticket nomme (`Tenu par`), rattaché à une VAGUE NOMMÉE, et l'annonce le dit en tête avec ce qui
+  bloque ; « LIVRÉ » exige des restes soldés ou GELÉS par arbitrage utilisateur daté. Le poison hors
+  périmètre relevé en route garde sa voie (credo) : ce n'est pas un reste
+  (`user-doctrine-fini-sans-reste`).
+- **Le stock se pilote au solde.** Une vague ferme au moins autant qu'elle ouvre, et un commit fait
+  naître au plus un ticket. Une petite dette relevée en route se corrige dans le lot ; hors sujet, elle
+  devient une ligne d'inventaire ou une sous-issue d'un sujet global existant, jamais un ticket isolé.
+  Un sujet global refait son inventaire contre le code à son démarrage. Des lots de solde s'intercalent
+  pour fermer plusieurs petits tickets d'un coup, chacun cité `corrige #N`, et chaque point d'étape
+  montre le solde ouverts/fermés du chantier. #2561 porte le bilan du ménage et le label de réouverture
+  (`user-doctrine-fermer-plus-qu-ouvrir`, `user-regime-une-session-par-chantier-2026-09-01`).
+- **Un ticket qui porte un arbitrage utilisateur** ne reçoit aucune action GitHub sans son accord ; un
+  ticket ne se ferme pas sans sa preuve, preuve d'écran comprise quand il change un écran
+  (`user-mandat-chef-de-produit`).
 - Un ticket que J'ÉCRIS sur un socle porte son `## Invariant` ; une question qu'il pose se confronte
   D'ABORD aux invariants (tickets-programmes, doctrines) : si une doctrine répond, le ticket ÉNONCE.
