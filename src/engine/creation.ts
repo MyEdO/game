@@ -37,7 +37,7 @@ import {
   starSubDie,
   ouvertParSaRegle,
 } from '../data';
-import { idsDeLaSousListe, type RefASpecialisation } from '../data/schemas/grammaire/ref';
+import { lecturesDuProcessus, type RefASpecialisation } from '../data/schemas/grammaire/ref';
 import { plageDeCouleur, type RaceKey } from '../data/schemas/grammaire/valeurs';
 import { garanti } from '../lib/garanti';
 import { bonus } from './characteristics';
@@ -206,7 +206,7 @@ export function pettySpellQuotaFor(hero: Combatant): number {
  *  inchangé (aucun Talent de Magie mineure). */
 export function fillPettySpellsToQuota(authoredIds: string[], quota: number): string[] {
   if (!quota || authoredIds.length >= quota) return authoredIds;
-  const minorIds = idsDeLaSousListe('spell', 'mineure');
+  const minorIds = lecturesDuProcessus().idsDeLaSousListe('spell', 'mineure');
   const topUp = minorIds.filter((id) => !authoredIds.includes(id)).slice(0, quota - authoredIds.length);
   return [...authoredIds, ...topUp];
 }

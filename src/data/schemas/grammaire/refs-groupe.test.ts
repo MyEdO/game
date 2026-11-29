@@ -6,7 +6,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import { catalogueSpecs, declarationDeFeuilleDId, entreeOuverte, estSpecialisable, idsDe, idsDeLaSousListe, type FeuilleDId, type TypeEntite } from './ref';
+import { declarationDeFeuilleDId, type FeuilleDId, type TypeEntite } from './ref';
+import { catalogueSpecs, estSpecialisable, idsDe, idsDeLaSousListe } from '../catalogue/ids';
+import { entreeOuverte } from '../catalogue/marqueurs';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from './sousListes';
 import { conditionSchema, famillesConstruites, gameOpSchema, hasConditionSchema, hasWhatSchema, tablesDeCiblesSchema } from './mecanique';
 import { descendre, ouverts, pasDeDonnee } from './descente';
@@ -29,7 +32,7 @@ const FEUILLES: readonly { path: string; noeud: z.ZodType; decl: FeuilleDId }[] 
 const PORTEUSES = FEUILLES.filter((f) => f.decl.sousListe === DECLARABLE_PAR_UN_PORTEUR);
 const APPARTENANCE = FEUILLES.filter((f) => f.decl.sousListe === CIBLE_D_APPARTENANCE);
 const CIBLES = FEUILLES.filter((f) => f.decl.sousListe === undefined);
-const DECLARABLES = new Set(idsDeLaSousListe('groupe', DECLARABLE_PAR_UN_PORTEUR));
+const DECLARABLES = new Set(idsDeLaSousListe('groupe', DECLARABLE_PAR_UN_PORTEUR, catalogueDuProcessus()));
 /** Par la FORME de la donnée, jamais par la sous-liste qu'on éprouve. */
 const RELATIFS = groups.filter((g) => g.relatif).map((g) => g.id);
 const JOKERS = groups.filter((g) => g.matchesAll).map((g) => g.id);
@@ -87,7 +90,7 @@ describe('Sans Peur (Ennemi) — sa source est la sous-liste d’appartenance (L
   it('le pool de la source du Talent qui vise un ennemi est exactement `CIBLE_D_APPARTENANCE`, dans l’ordre du registre', () => {
     const sansPeur = talents.find((t) => t.combat?.fearImmune && t.specsSource);
     expect(sansPeur).toBeDefined();
-    expect(SPEC_SOURCES[sansPeur!.specsSource!].pool()).toEqual([...idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE)]);
+    expect(SPEC_SOURCES[sansPeur!.specsSource!].pool()).toEqual([...idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus())]);
   });
 });
 
@@ -107,9 +110,9 @@ describe('Condition `has` — `ref.id` résout dans le registre de son `what`', 
 
   it('un id d’un autre registre, absent du sien, est refusé ; un id du sien est admis', () => {
     for (const what of WHATS) {
-      const siens = idsDe(REGISTRE[what]);
+      const siens = idsDe(REGISTRE[what], catalogueDuProcessus());
       const [sien] = siens;
-      const etranger = WHATS.filter((w) => w !== what).flatMap((w) => [...idsDe(REGISTRE[w])]).find((id) => !siens.has(id));
+      const etranger = WHATS.filter((w) => w !== what).flatMap((w) => [...idsDe(REGISTRE[w], catalogueDuProcessus())]).find((id) => !siens.has(id));
       expect(etranger, what).toBeDefined();
       expect(conditionSchema.safeParse({ kind: 'has', who: 'target', what, ref: { id: sien } }).success, `${what} ← ${sien}`).toBe(true);
       expect(conditionSchema.safeParse({ kind: 'has', who: 'target', what, ref: { id: etranger } }).success, `${what} ← ${etranger}`).toBe(false);
@@ -118,19 +121,19 @@ describe('Condition `has` — `ref.id` résout dans le registre de son `what`', 
 
   it('la spécialisation n’appartient qu’au Talent', () => {
     for (const what of WHATS.filter((w) => w !== 'talent')) {
-      const [sien] = idsDe(REGISTRE[what]);
+      const [sien] = idsDe(REGISTRE[what], catalogueDuProcessus());
       expect(conditionSchema.safeParse({ kind: 'has', who: 'target', what, ref: { id: sien, spec: 'x' } }).success, what).toBe(false);
     }
   });
 
   it('la spécialisation d’un Talent est une des siennes ; un Talent sans spécialisation n’en admet aucune', () => {
-    const talents = [...idsDe('talent')];
-    const specialise = talents.find((id) => !entreeOuverte('talent', id) && catalogueSpecs('talent', id).length > 0);
-    const nu = talents.find((id) => !estSpecialisable('talent', id));
+    const talents = [...idsDe('talent', catalogueDuProcessus())];
+    const specialise = talents.find((id) => !entreeOuverte('talent', id, catalogueDuProcessus()) && catalogueSpecs('talent', id, catalogueDuProcessus()).length > 0);
+    const nu = talents.find((id) => !estSpecialisable('talent', id, catalogueDuProcessus()));
     expect(specialise).toBeDefined();
     expect(nu).toBeDefined();
     const has = (id: string, spec?: string) => conditionSchema.safeParse({ kind: 'has', who: 'target', what: 'talent', ref: { id, ...(spec === undefined ? {} : { spec }) } }).success;
-    const [sienne] = catalogueSpecs('talent', specialise!);
+    const [sienne] = catalogueSpecs('talent', specialise!, catalogueDuProcessus());
     expect(has(specialise!), specialise).toBe(true);
     expect(has(specialise!, sienne), `${specialise} (${sienne})`).toBe(true);
     expect(has(specialise!, FANTOME), `${specialise} (${FANTOME})`).toBe(false);
@@ -141,13 +144,13 @@ describe('Condition `has` — `ref.id` résout dans le registre de son `what`', 
 
 describe('Condition `skill` — la spécialisation est une de celles de la Compétence', () => {
   it('Compétence fermée à catalogue : la sienne admise, une fantôme refusée ; sans catalogue : aucune', () => {
-    const competences = [...idsDe('skill')];
-    const specialisee = competences.find((id) => !entreeOuverte('skill', id) && catalogueSpecs('skill', id).length > 0);
-    const nue = competences.find((id) => !estSpecialisable('skill', id));
+    const competences = [...idsDe('skill', catalogueDuProcessus())];
+    const specialisee = competences.find((id) => !entreeOuverte('skill', id, catalogueDuProcessus()) && catalogueSpecs('skill', id, catalogueDuProcessus()).length > 0);
+    const nue = competences.find((id) => !estSpecialisable('skill', id, catalogueDuProcessus()));
     expect(specialisee).toBeDefined();
     expect(nue).toBeDefined();
     const skill = (id: string, spec?: string) => conditionSchema.safeParse({ kind: 'skill', id, ...(spec === undefined ? {} : { spec }) }).success;
-    const [sienne] = catalogueSpecs('skill', specialisee!);
+    const [sienne] = catalogueSpecs('skill', specialisee!, catalogueDuProcessus());
     expect(skill(specialisee!, sienne), `${specialisee} (${sienne})`).toBe(true);
     expect(skill(specialisee!, FANTOME), `${specialisee} (${FANTOME})`).toBe(false);
     expect(skill(nue!), nue).toBe(true);
@@ -157,7 +160,7 @@ describe('Condition `skill` — la spécialisation est une de celles de la Comp�
 
 describe('Catalogue de spécialisations d’un id qui n’est aucune entrée (#4020)', () => {
   it('un id vide a le catalogue d’un id inconnu, sans lever ; le parse d’un Trait conféré d’id vide se juge', () => {
-    for (const type of ['trait', 'talent', 'skill'] as const) expect(catalogueSpecs(type, ''), type).toEqual(catalogueSpecs(type, FANTOME));
+    for (const type of ['trait', 'talent', 'skill'] as const) expect(catalogueSpecs(type, '', catalogueDuProcessus()), type).toEqual(catalogueSpecs(type, FANTOME, catalogueDuProcessus()));
     const [table] = tablesDeCiblesSchema.options;
     expect(gameOpSchema.safeParse({ op: 'grantTrait', trait: { id: '' }, cible: { table: { id: table } } }).success).toBe(false);
   });

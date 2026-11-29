@@ -12,8 +12,10 @@ import { narratifSchema } from './narratif';
 import { customStatblockSchema } from './communs';
 import { entreePartielle } from '../defs/creatures';
 import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
-import { refOuSpec, refusDeSpec } from '../grammaire/ref';
-import { avecLesEntreesDeSpecs as avecLaFixture, CREEE, FERMEE, LIBELLE, OUVERTE, SANS, SPEC } from '../grammaire/specs.testkit';
+import { refOuSpec } from '../grammaire/ref';
+import { refusDeSpec as refusSousCat } from '../catalogue/ids';
+import { parserSousCatalogue } from '../catalogue/references';
+import { CATALOGUE_DES_SPECS as CAT, CREEE, FERMEE, LIBELLE, OUVERTE, SANS, SPEC } from '../grammaire/specs.testkit';
 
 const SENTINELLE = 'Au choix';
 
@@ -21,12 +23,18 @@ const SENTINELLE = 'Au choix';
 const fautesSous = (r: z.ZodSafeParseResult<unknown>, chemin: readonly PropertyKey[]) =>
   (r.error?.issues ?? []).filter((i) => chemin.every((k, n) => i.path[n] === k));
 
+/** Le parse de `valeur` par `schema` sous le catalogue de la fixture. */
+const parse = <S extends z.ZodType>(schema: S, valeur: unknown) => parserSousCatalogue(schema, valeur, CAT);
+
+/** Le verdict de `refusDeSpec` sous le catalogue de la fixture. */
+const refusDeSpec = (type: 'skill' | 'talent', id: string, spec: string) => refusSousCat(type, id, spec, CAT);
+
 /** Les trois sites qui portent une Compétence ou un Talent de statbloc, chacun par son document. */
 const SITES = {
-  'statbloc de créature': (champ: 'skills' | 'talents', ref: object) => fautesSous(entreePartielle.safeParse({ [champ]: [ref] }), [champ, 0]),
-  'statbloc de scène': (champ: 'skills' | 'talents', ref: object) => fautesSous(customStatblockSchema.safeParse({ type: 'statblock', label: 'Profil', char: {}, [champ]: [ref] }), [champ, 0]),
+  'statbloc de créature': (champ: 'skills' | 'talents', ref: object) => fautesSous(parse(entreePartielle, { [champ]: [ref] }), [champ, 0]),
+  'statbloc de scène': (champ: 'skills' | 'talents', ref: object) => fautesSous(parse(customStatblockSchema, { type: 'statblock', label: 'Profil', char: {}, [champ]: [ref] }), [champ, 0]),
   'profil de PNJ': (champ: 'skills' | 'talents', ref: object) =>
-    fautesSous(narratifSchema.safeParse({ ...emptyNarratif(), presetsPnj: [{ id: 'pnj-fixture', profil: { [champ]: [ref] } }] }), ['presetsPnj', 0, 'profil', champ, 0]),
+    fautesSous(parse(narratifSchema, { ...emptyNarratif(), presetsPnj: [{ id: 'pnj-fixture', profil: { [champ]: [ref] } }] }), ['presetsPnj', 0, 'profil', champ, 0]),
 };
 
 const CAS = [
@@ -41,27 +49,24 @@ const CAS = [
 
 describe('#3081 — une seule porte juge la spécialisation, ouverte, fermée ou sans catalogue', () => {
   for (const { entree, spec } of CAS) {
-    it(`Compétence « ${entree} » (${spec}) : le verdict de \`refusDeSpec\` à chaque site, une faute au plus`, () =>
-      avecLaFixture(() => {
-        const attendu = refusDeSpec('skill', entree, spec) === null ? 0 : 1;
-        for (const [site, fautes] of Object.entries(SITES)) expect(fautes('skills', { id: entree, spec, value: 40 }), site).toHaveLength(attendu);
-      }));
+    it(`Compétence « ${entree} » (${spec}) : le verdict de \`refusDeSpec\` à chaque site, une faute au plus`, () => {
+      const attendu = refusDeSpec('skill', entree, spec) === null ? 0 : 1;
+      for (const [site, fautes] of Object.entries(SITES)) expect(fautes('skills', { id: entree, spec, value: 40 }), site).toHaveLength(attendu);
+    });
 
-    it(`Talent « ${entree} » (${spec}) : le verdict de \`refusDeSpec\` à la grammaire, et aux statblocs avec le texte d’instance`, () =>
-      avecLaFixture(() => {
-        const refus = refusDeSpec('talent', entree, spec);
-        const ref = { id: entree, spec };
-        expect(fautesSous(refOuSpec('talent').safeParse(ref), []), 'grammaire').toHaveLength(refus === null ? 0 : 1);
-        const auStatbloc = refus === null || refus === 'nonSpecialisable' ? 0 : 1;
-        for (const [site, fautes] of Object.entries(SITES)) expect(fautes('talents', ref), site).toHaveLength(auStatbloc);
-      }));
+    it(`Talent « ${entree} » (${spec}) : le verdict de \`refusDeSpec\` à la grammaire, et aux statblocs avec le texte d’instance`, () => {
+      const refus = refusDeSpec('talent', entree, spec);
+      const ref = { id: entree, spec };
+      expect(fautesSous(parse(refOuSpec('talent'), ref), []), 'grammaire').toHaveLength(refus === null ? 0 : 1);
+      const auStatbloc = refus === null || refus === 'nonSpecialisable' ? 0 : 1;
+      for (const [site, fautes] of Object.entries(SITES)) expect(fautes('talents', ref), site).toHaveLength(auStatbloc);
+    });
   }
 
-  it('les cas couvrent chaque verdict : admise, libellé, hors catalogue, non spécialisable et sentinelle', () =>
-    avecLaFixture(() => {
-      const verdicts = CAS.map(({ entree, spec }) => String(refusDeSpec('talent', entree, spec)));
-      expect([...new Set(verdicts)].sort()).toEqual(['horsCatalogue', 'libelle', 'nonSpecialisable', 'null', 'sentinelle']);
-    }));
+  it('les cas couvrent chaque verdict : admise, libellé, hors catalogue, non spécialisable et sentinelle', () => {
+    const verdicts = CAS.map(({ entree, spec }) => String(refusDeSpec('talent', entree, spec)));
+    expect([...new Set(verdicts)].sort()).toEqual(['horsCatalogue', 'libelle', 'nonSpecialisable', 'null', 'sentinelle']);
+  });
 
   it.each([
     { id: 'magie-des-arcanes', spec: 'feu' },
@@ -77,8 +82,7 @@ describe('#3081 — une seule porte juge la spécialisation, ouverte, fermée ou
     }
   });
 
-  it('un Talent inconnu porteur d’une spécialisation est refusé à chaque statbloc', () =>
-    avecLaFixture(() => {
-      for (const [site, fautes] of Object.entries(SITES)) expect(fautes('talents', { id: 'fixture-3081-inconnu', spec: CREEE }), site).toHaveLength(1);
-    }));
+  it('un Talent inconnu porteur d’une spécialisation est refusé à chaque statbloc', () => {
+    for (const [site, fautes] of Object.entries(SITES)) expect(fautes('talents', { id: 'fixture-3081-inconnu', spec: CREEE }), site).toHaveLength(1);
+  });
 });

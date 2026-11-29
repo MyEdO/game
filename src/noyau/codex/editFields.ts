@@ -14,9 +14,7 @@ import {
   declarationDeFeuilleDeSpec,
   declarationDeFeuilleDId,
   declarationDeRefASpecialisation,
-  entreeOuverte,
   estRefEmboitee,
-  estSpecialisable,
   porteeDeLaFeuille,
   specDe,
   type TypeEntite,
@@ -24,6 +22,10 @@ import {
 import { declarationProseNommee } from '../../data/schemas/grammaire/prose';
 import { declarationDeTestFixe } from '../../data/schemas/grammaire/mecanique';
 import { choixDeLaFeuilleDId, choixDeLaSpec } from '../../data';
+import { estSpecialisable } from '../../data/schemas/catalogue/ids';
+import { entreeOuverte } from '../../data/schemas/catalogue/marqueurs';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { libelleDuLitteral } from '../libelles';
 import { estObjet } from '../../lib/objet.mjs';
 import { memoByRef } from '../monde/sceneMemo';
@@ -207,7 +209,7 @@ export const choixDuNoeud = (noeud: unknown): readonly ValeurDuChoix[] | undefin
 const choixRetenus = memoByRef((noeud: object): readonly ValeurDuChoix[] | undefined => {
   const formes = ouverts([noeud]);
   const feuilles = formes.map(declarationDeFeuilleDId).filter((d) => d !== undefined && !d.portee);
-  const specs = formes.map(declarationDeFeuilleDeSpec).filter((d) => d !== undefined && !entreeOuverte(d.type, d.id));
+  const specs = formes.map(declarationDeFeuilleDeSpec).filter((d) => d !== undefined && !entreeOuverte(d.type, d.id, catalogueDuProcessus()));
   if (feuilles.length || specs.length) {
     const vus = new Set<unknown>();
     const membres = formes.filter((n) => !estTransparent(n) && ['enum', 'literal'].includes(defDe(n)?.type ?? '')).flatMap((n) => choixDuNoeud(n) ?? []);
@@ -628,12 +630,12 @@ const FEUILLES_DE_SPEC_AU_POINT = new Map<string, unknown>();
 
 /** Le nœud du champ `cle`, déclaré `declare`, de l'objet `point` de nœud `noeud` : le `spec` d'une référence à
  *  spécialisation (`declarationDeRefASpecialisation`) est la feuille `specDe` de l'entrée que désigne son `id`, quand
- *  elle est spécialisable (`estSpecialisable`) ; sinon `declare`. */
-export function noeudDuChampAuPoint(noeud: unknown, point: unknown, cle: string | number, declare: unknown): unknown {
+ *  elle est spécialisable sous `cat` (`estSpecialisable`) ; sinon `declare`. */
+export function noeudDuChampAuPoint(noeud: unknown, point: unknown, cle: string | number, declare: unknown, cat: Catalogue = catalogueDuProcessus()): unknown {
   const id = estObjet(point) ? point.id : undefined;
   if (cle !== 'spec' || typeof id !== 'string') return declare;
   const type = ouverts([noeud]).map(declarationDeRefASpecialisation).find((d) => d !== undefined)?.type;
-  return type && estSpecialisable(type, id) ? feuilleDeSpecAuPoint(type, id) : declare;
+  return type && estSpecialisable(type, id, cat) ? feuilleDeSpecAuPoint(type, id) : declare;
 }
 
 /** La feuille `specDe(type, id)`, facultative comme le `spec` qu'elle lit, retenue (`FEUILLES_DE_SPEC_AU_POINT`). */

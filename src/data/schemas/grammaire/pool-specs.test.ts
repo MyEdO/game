@@ -12,7 +12,10 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { listerDossier } from '../../../../scripts/guards/lib/lister.mjs';
 import { IDS_PAR_ESPACE } from '../../_ids.generated';
-import { entreeOuverte, lireLEspace, specRef, type TypeEntite } from './ref';
+import { specRef, type TypeEntite } from './ref';
+import { idsDeLEspaceSous } from '../catalogue/ids';
+import { entreeOuverte } from '../catalogue/marqueurs';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { SOURCES_DE_SPECS } from './sourcesDeSpecs';
 import { skills, talents, traits, creatures, specCatalogOf, type SpecsSource } from '../../index';
 
@@ -32,7 +35,7 @@ describe('catalogue de spécialisations — le registre généré et le catalogu
         const genere = IDS_PAR_ESPACE[`${fichier}#[${e.id}].specs`] ?? [];
         expect(genere.length, `${fichier} « ${e.id} »`).toBeGreaterThan(0);
         expect(specCatalogOf(e as never).filter((id) => !genere.includes(id)), `${fichier} « ${e.id} » : pool hors univers`).toEqual([]);
-        const univers = lireLEspace(SOURCES_DE_SPECS[e.specsSource].univers) ?? new Set<string>();
+        const univers = idsDeLEspaceSous(SOURCES_DE_SPECS[e.specsSource].univers, catalogueDuProcessus()) ?? new Set<string>();
         expect(genere.filter((id) => !univers.has(id)), `${fichier} « ${e.id} » : hors de l’univers de la source`).toEqual([]);
       }
     }
@@ -97,7 +100,7 @@ describe('pool DÉRIVÉ — la donnée authorée passe la porte `specRef`', () =
     let verifiees = 0;
     for (const { fichier, type, entrees } of DATASETS) {
       for (const e of entrees) {
-        if (!e.specsSource || homonymes.has(e.id) || entreeOuverte(type, e.id)) continue;
+        if (!e.specsSource || homonymes.has(e.id) || entreeOuverte(type, e.id, catalogueDuProcessus())) continue;
         const pool = IDS_PAR_ESPACE[`${fichier}#[${e.id}].specs`] ?? [];
         for (const spec of authorees.get(e.id) ?? []) {
           verifiees++;

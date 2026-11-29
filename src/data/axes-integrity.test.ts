@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { allAxes, byId, findTalentById } from './index';
-import { refusDeSpec } from './schemas/grammaire/ref';
+import { refusDeSpec } from './schemas/catalogue/ids';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 /**
  * Garde d'INTÉGRITÉ de `axes.json` (#409) — patron `book-source-integrity.test.ts` : chaque
@@ -17,7 +18,7 @@ describe('#409 — intégrité de axes.json', () => {
           const skill = byId('skill', ref.id);
           expect(skill, `id « ${ref.id} » introuvable dans skills.json`).toBeDefined();
           if (ref.spec && skill) {
-            expect(refusDeSpec('skill', ref.id, ref.spec), `spec « ${ref.spec} » refusée pour « ${ref.id} »`).toBeNull();
+            expect(refusDeSpec('skill', ref.id, ref.spec, catalogueDuProcessus()), `spec « ${ref.spec} » refusée pour « ${ref.id} »`).toBeNull();
           }
         });
       }
@@ -26,7 +27,7 @@ describe('#409 — intégrité de axes.json', () => {
           const talent = findTalentById(ref.id);
           expect(talent, `id « ${ref.id} » introuvable dans talents.json`).toBeDefined();
           if (ref.spec && talent) {
-            expect(refusDeSpec('talent', ref.id, ref.spec), `spec « ${ref.spec} » refusée pour « ${ref.id} »`).toBeNull();
+            expect(refusDeSpec('talent', ref.id, ref.spec, catalogueDuProcessus()), `spec « ${ref.spec} » refusée pour « ${ref.id} »`).toBeNull();
           }
         });
       }

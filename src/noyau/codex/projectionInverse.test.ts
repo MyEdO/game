@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { schema as mutationsSchema } from '../../data/schemas/defs/mutations';
-import { cleFiltree } from '../../data/schemas/grammaire/cle-d-espace';
 import { listeCle, ouvrirPortees } from '../../data/schemas/grammaire/collection-cle';
 import { ouverts, pasDeDonnee } from '../../data/schemas/grammaire/descente';
 import { poserRegimeVivant } from '../../data/schemas/grammaire/idsVivants';
 import { nommerChamps } from '../../data/schemas/grammaire/meta';
-import { espaceDe, recordDIds, ref, refTypee } from '../../data/schemas/grammaire/ref';
+import { espaceDe, recordDIds, ref, refTypee, sousLeCatalogue } from '../../data/schemas/grammaire/ref';
+import { lecteurDe, parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { catalogueAvec } from '../../data/catalogueAvec.testkit';
+import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { enumNomme } from '../../data/schemas/grammaire/valeurs';
 import { projeterInversesCodex } from './projectionInverse';
 
@@ -19,8 +21,6 @@ const espaces = new Map<string, ReadonlySet<string>>([
   [espaceDe('trapping'), new Set([OBJET, HOMONYME])],
   [espaceDe('skill'), new Set([HOMONYME])],
   [espaceDe('talent'), new Set([HOMONYME])],
-  [espaceDe('trait'), new Set([MORSURE, VENIN])],
-  [cleFiltree(espaceDe('trait'), { champ: 'attaque' }), new Set([MORSURE])],
 ]);
 const espaceVide = new Set<string>();
 
@@ -142,9 +142,14 @@ describe('projection des inverses du Codex depuis le schéma', () => {
       passive: [{ op: 'grantTrait', trait: { id: MORSURE, confere: [{ id: VENIN }] } }],
     };
 
+    const source = { book: idDeFixture('book', 'livre-de-la-fixture-du-codex'), page: 1 };
+    const cat = catalogueAvec({ 'traits.json': [
+      { id: MORSURE, type: 'traits', label: 'Morsure de fixture', attaque: true, source },
+      { id: VENIN, type: 'traits', label: 'Venin de fixture', source },
+    ] });
     const [schema] = pasDeDonnee(ouverts([mutationsSchema]), 0) as z.ZodType[];
-    expect(schema.safeParse(mutation).success).toBe(true);
-    expect(projeterInversesCodex(schema, [mutation])).toEqual([[
+    expect(parserSousCatalogue(schema, mutation, cat).success).toBe(true);
+    expect(sousLeCatalogue(lecteurDe(cat), cat, () => projeterInversesCodex(schema, [mutation]))).toEqual([[
       { type: 'trait', id: MORSURE },
     ]]);
   });

@@ -6,7 +6,8 @@ import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { idDe, idsDe, reperesDuParse, type RepereDeMesure } from './schemas/grammaire/ref';
+import { idDe, reperesDuParse, type RepereDeMesure } from './schemas/grammaire/ref';
+import { idsDe } from './schemas/catalogue/ids';
 import { especeDApparenceSchema } from './schemas/grammaire/valeurs';
 import { SCHEMA_DEFS } from './schemas/_registry.generated';
 import { projetSchema } from './schemas/defs-scenes/projet';
@@ -83,7 +84,7 @@ describe('UNION d’ids — la branche qui vaut est celle du parse à l’index'
 
   it('une union de deux espaces admet l’id du second, et refuse l’id mort aux mêmes fautes', () => {
     const union = z.union([z.strictObject({ x: idDe('trait') }), z.strictObject({ x: idDe('skill') })]);
-    const competence = [...idsDe('skill')][0];
+    const competence = [...idsDe('skill', catalogueDuProcessus())][0];
     expect(union.safeParse({ x: competence }).success).toBe(true);
     expect(parserSousCatalogue(union, { x: competence }, catalogueDuProcessus()).success).toBe(true);
     expect(issuesDe(parserSousCatalogue(union, { x: ID_MORT }, catalogueDuProcessus()))).toEqual(issuesDe(union.safeParse({ x: ID_MORT })));

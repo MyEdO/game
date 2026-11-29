@@ -3,7 +3,7 @@ import { enregistrerEntree } from './atelierDuCodex';
 import { datasetArray, setDataset, type DatasetKey } from './overrides';
 import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import { versDisque } from './schemas/grammaire/prose';
-import { specAuCatalogue } from './schemas/grammaire/ref';
+import { specAuCatalogue } from './schemas/catalogue/ids';
 import { validateDataset } from './schemas/validate';
 import { abonnerAuxDatasets } from './versionDataset';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -180,18 +180,18 @@ describe('les qualifications entre catalogues à la frontière d’écriture du 
 
   it('refuse qu’un Groupe sorte de l’univers d’une Spécialisation utilisée', () => {
     const { arc, competence } = specialisationDeTest();
-    expect(specAuCatalogue('skill', competence.id, arc.id)).toBe(true);
+    expect(specAuCatalogue('skill', competence.id, arc.id, catalogueDuProcessus())).toBe(true);
 
     verifierRefusPuisEdition('weaponGroups', arc, { ...arc, combat: 'melee' }, 'careerLevels.json', arc.id, { ...arc, label: 'Arc renommé' });
-    expect(specAuCatalogue('skill', competence.id, arc.id)).toBe(true);
+    expect(specAuCatalogue('skill', competence.id, arc.id, catalogueDuProcessus())).toBe(true);
   });
 
   it('relit la source de l’univers et accepte une nouvelle Spécialisation du Niveau après édition', () => {
     const { arc, club, competence, niveau } = specialisationDeTest();
     const nouvelle = 'qualification-test-autre-specialisation';
-    expect(specAuCatalogue('skill', competence.id, arc.id)).toBe(true);
-    expect(specAuCatalogue('skill', competence.id, club.id)).toBe(false);
-    expect(specAuCatalogue('skill', competence.id, nouvelle)).toBe(false);
+    expect(specAuCatalogue('skill', competence.id, arc.id, catalogueDuProcessus())).toBe(true);
+    expect(specAuCatalogue('skill', competence.id, club.id, catalogueDuProcessus())).toBe(false);
+    expect(specAuCatalogue('skill', competence.id, nouvelle, catalogueDuProcessus())).toBe(false);
     const compatible = {
       ...competence, specs: [{ id: arc.id, label: 'Arc' }, { id: nouvelle, label: 'Autre spécialisation' }],
     };
@@ -200,7 +200,7 @@ describe('les qualifications entre catalogues à la frontière d’écriture du 
       'careerLevels.json', arc.id, compatible,
       {
         verifierEdition: () => {
-          expect(specAuCatalogue('skill', competence.id, nouvelle)).toBe(true);
+          expect(specAuCatalogue('skill', competence.id, nouvelle, catalogueDuProcessus())).toBe(true);
           const rang = datasetArray('careerLevels').findIndex((e) => e.id === niveau.id);
           const transforme = { ...niveau, skills: [{ id: competence.id, spec: nouvelle }] };
           const porteur = enregistrerEntree('careerLevels', transforme, rang);
@@ -214,6 +214,6 @@ describe('les qualifications entre catalogues à la frontière d’écriture du 
         },
       },
     );
-    expect(specAuCatalogue('skill', competence.id, nouvelle)).toBe(false);
+    expect(specAuCatalogue('skill', competence.id, nouvelle, catalogueDuProcessus())).toBe(false);
   });
 });

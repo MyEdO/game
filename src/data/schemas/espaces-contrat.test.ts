@@ -3,7 +3,7 @@
  * `scripts/gen-espaces.mts`), keyé par CLÉ D'ESPACE (`grammaire/cle-d-espace.ts`).
  *
  * La construction d'un schéma ne lit plus la table (`grammaire/ref.ts`, `idsVivants.ts`, en-tête) : ce qui
- * s'y attrapait s'attrape ici — chaque espace DÉSIGNÉ (`idDe`, `porteLeMarqueur`) a sa cible, chaque
+ * s'y attrapait s'attrape ici — chaque espace DÉSIGNÉ (`idDe`, `lire.catalogue(…).porteLeMarqueur`) a sa cible, chaque
  * document `entite`/`record` a son espace de racine, chaque source de spécialisations ses espaces, chaque
  * référence LOCALE l'objet qui ouvre sa portée.
  */
@@ -79,11 +79,10 @@ describe('INDEX DES IDS — chaque cible a son espace', () => {
     expect([...new Set(fautes)]).toEqual([]);
   });
 
-  it('chaque espace DÉSIGNÉ par une feuille `idDe` ou un `porteLeMarqueur` construit est une clé de l’index', () => {
+  it('chaque espace DÉSIGNÉ par une feuille `idDe` ou un `lire.catalogue(…).porteLeMarqueur` construit est une clé de l’index', () => {
     const designes = espacesDesignes();
     expect(designes.length, 'aucune désignation construite : la preuve serait vacante').toBeGreaterThan(20);
     expect(designes).toContain('materials.json?domain=roof');
-    expect(designes).toContain('props.json?volume');
     expect(designes).toContain('trappings.json?service');
     expect(designes.filter((c) => !(c in IDS_PAR_ESPACE))).toEqual([]);
   });

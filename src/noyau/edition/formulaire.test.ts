@@ -77,7 +77,9 @@ import {
   porteurDeTestFixe,
   testFixeSchema,
 } from '../../data/schemas/grammaire/mecanique';
-import { entreeOuverte, idDe, idsDe, idsDeLaSousListe, refOuSpec, specDe, TYPES, type TypeEntite } from '../../data/schemas/grammaire/ref';
+import { idDe, refOuSpec, specDe, TYPES, type TypeEntite } from '../../data/schemas/grammaire/ref';
+import { idsDe, idsDeLaSousListe } from '../../data/schemas/catalogue/ids';
+import { entreeOuverte } from '../../data/schemas/catalogue/marqueurs';
 import { CIBLE_D_APPARTENANCE } from '../../data/schemas/grammaire/sousListes';
 import { VOCABULAIRES } from '../../data/schemas/grammaire/vocabulaires';
 import { CONDITION_TOUJOURS, recast, statblockDeLaCreature } from '../../data/valeursNeuves';
@@ -137,7 +139,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
     const champs = formulaireDe('zone', z, CADRE_VIDE);
     expect(champs.map((c) => c.key)).toEqual(['crossTest', 'onCross', 'perRound', 'rendu', 'barrier']);
     const groupes = champ(champs, z, 'barrier', 'blockGroups');
-    expect(choixDuNoeud(elementDuNoeud(groupes.noeud))?.map((o) => o.valeur)).toEqual(idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE));
+    expect(choixDuNoeud(elementDuNoeud(groupes.noeud))?.map((o) => o.valeur)).toEqual(idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus()));
   });
 
   it('décrit le Test présent : la référence de Compétence au catalogue, la caractéristique et la difficulté au choix, les nombres bornés, sa garde en Condition, ses listes, son enjeu authoré (#4056)', () => {
@@ -162,8 +164,8 @@ describe('la description du formulaire d’une zone d’effet', () => {
 
   it('une référence se choisit dans la sous-liste que sa feuille déclare', () => {
     const schema = z.strictObject({ groupe: idDe('groupe', CIBLE_D_APPARTENANCE) });
-    const hors = [...idsDe('groupe')].find((id) => !idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE).includes(id))!;
-    expect(valeurNeuveDe(schema)).toEqual({ groupe: idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE)[0] });
+    const hors = [...idsDe('groupe', catalogueDuProcessus())].find((id) => !idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus()).includes(id))!;
+    expect(valeurNeuveDe(schema)).toEqual({ groupe: idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus())[0] });
     expect(avecLaValeur(schema, { groupe: 'x' }, ['groupe'], hors), 'hors de la sous-liste, refusée par le message de sa feuille').toEqual({ ok: false, refus: { regle: schema.shape.groupe.safeParse(hors).error?.issues[0].message } });
   });
 
@@ -172,7 +174,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
     expect(choix('talent', 'resistance').length, 'la Menace a un catalogue').toBeGreaterThan(0);
     expect(choixDuNoeud(menaceSchema.optional()), 'la Menace, `specFermeeDe`').toEqual(choix('talent', 'resistance'));
     expect(choixDuNoeud(specDe('skill', 'voile')), 'la Spécialisation de Voile, `specDe`').toEqual(choix('skill', 'voile'));
-    expect([entreeOuverte('skill', 'metier'), choixDuNoeud(specDe('skill', 'metier'))], 'Métier, entrée ouverte').toEqual([true, undefined]);
+    expect([entreeOuverte('skill', 'metier', catalogueDuProcessus()), choixDuNoeud(specDe('skill', 'metier'))], 'Métier, entrée ouverte').toEqual([true, undefined]);
   });
 
   it('les 135 opérations se choisissent au schéma, chacune nommée et décrite champ par champ', () => {
@@ -215,7 +217,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
 
 describe('la référence au catalogue d’un type', () => {
   it('s’offre en choix pour tout type : les ids qu’admet sa validation, chacun au libellé de son entrée', () => {
-    for (const type of Object.keys(TYPES) as TypeEntite[]) expect(choixDuNoeud(idDe(type))?.map((o) => o.valeur).sort(), type).toEqual([...idsDe(type)].sort());
+    for (const type of Object.keys(TYPES) as TypeEntite[]) expect(choixDuNoeud(idDe(type))?.map((o) => o.valeur).sort(), type).toEqual([...idsDe(type, catalogueDuProcessus())].sort());
     expect(choixDuNoeud(idDe('seaHazard'))).toEqual(seaPerils.hazards.map((h) => ({ valeur: h.id, libelle: h.label })));
   });
 });
@@ -916,7 +918,7 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
   });
 
   it('la carrière et l’espèce d’une Condition, le son d’un effet refusent au parse un id hors de leur catalogue (#4234)', () => {
-    const [son] = idsDe('son');
+    const [son] = idsDe('son', catalogueDuProcessus());
     expect([
       conditionSchema.safeParse({ kind: 'career', id: 'soldat' }).success,
       conditionSchema.safeParse({ kind: 'career', id: 'inconnue' }).success,

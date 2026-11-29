@@ -9,16 +9,18 @@ import { SCHEMA_DEFS } from '../_registry.generated';
 import { idsDeLEspace, lectureDeLEspace, type AccesAuxDocuments, type LectureDEspace } from '../grammaire/collection-cle';
 import { lireCleDEspace, vocabulaireDuFichier } from '../grammaire/cle-d-espace';
 import { lectureDuVocabulaire } from '../grammaire/vocabulaires';
-import { sousLeCatalogue, type LecteurDIds } from '../grammaire/ref';
+import { sousLeCatalogue, type LectureDIds } from '../grammaire/ref';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 
-/** Schéma de chaque document de la bibliothèque : ses marques de collection guident la lecture d'un espace. */
-const SCHEMA_DU_FICHIER = new Map(SCHEMA_DEFS.map((d) => [d.file, d.schema] as const));
+/** Schéma de chaque document de la bibliothèque : ses marques de collection guident la lecture d'un espace. Construit au
+ *  premier appel : ce module s'évalue parfois pendant le chargement du registre généré (`ids.ts`). */
+let schemaDuFichier: ReadonlyMap<string, unknown> | undefined;
+const schemaDe = (fichier: string): unknown => (schemaDuFichier ??= new Map(SCHEMA_DEFS.map((d) => [d.file, d.schema] as const))).get(fichier);
 
 /** Les documents de `cat`, tels qu'un lecteur d'espace les reçoit ; `undefined` : `cat` ne porte pas ce document. */
 const accesAuxDocumentsDe = (cat: Catalogue): AccesAuxDocuments => (fichier) => {
   const racine: unknown = Reflect.get(cat, fichier);
-  return racine === undefined ? undefined : { schema: SCHEMA_DU_FICHIER.get(fichier), racine };
+  return racine === undefined ? undefined : { schema: schemaDe(fichier), racine };
 };
 
 const AUCUN: ReadonlySet<string> = new Set();
@@ -26,8 +28,9 @@ const AUCUN: ReadonlySet<string> = new Set();
 type LectureEnEnsemble = { readonly ids: ReadonlySet<string> } | Exclude<LectureDEspace, { readonly ids: unknown }> | undefined;
 
 /** La lecture des ids de chaque espace de `cat`, mémoïsée par son identité : un vocabulaire du moteur, sinon le document
- *  de `cat`, l'univers d'une `specsSource` suivi (`idsDeLEspace`). Un document que `cat` ne porte pas se lit vide. */
-const lecteurDe = memoParIdentite((cat: Catalogue): LecteurDIds => {
+ *  de `cat`, l'univers d'une `specsSource` suivi (`idsDeLEspace`). Un document que `cat` ne porte pas se lit vide ; une
+ *  clé qu'aucun espace ne porte se lit `undefined`. */
+export const lecteurDe = memoParIdentite((cat: Catalogue): LectureDIds => {
   const acces = accesAuxDocumentsDe(cat);
   const lues = new Map<string, LectureEnEnsemble>();
   const lire = (cle: string): LectureEnEnsemble => {
@@ -37,12 +40,11 @@ const lecteurDe = memoParIdentite((cat: Catalogue): LecteurDIds => {
     }
     return lues.get(cle);
   };
-  return (cle, site) => {
+  return (cle) => {
     const ids = idsDeLEspace(cle, lire);
     if (ids) return ids;
     const { fichier } = lireCleDEspace(cle);
-    if (vocabulaireDuFichier(fichier) === undefined && acces(fichier) === undefined) return AUCUN;
-    throw new Error(`${site} : « ${cle} » n'est aucun espace du catalogue.`);
+    return vocabulaireDuFichier(fichier) === undefined && acces(fichier) === undefined ? AUCUN : undefined;
   };
 });
 

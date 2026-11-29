@@ -40,7 +40,8 @@ import {
 } from './brouillon';
 import { procedureDe } from './procedure';
 import { levelsForCareer } from '../../data';
-import { idsDeLaSousListe } from '../../data/schemas/grammaire/ref';
+import { idsDeLaSousListe } from '../../data/schemas/catalogue/ids';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CharKey } from '../../engine/types';
 import { talentMaxReached } from '../../engine/careerSlots';
 import { designer, libreDEspece } from '../../engine/character';
@@ -127,7 +128,7 @@ function fillSkills(d: CreatorDraft): CreatorDraft {
   // Sorts de Magie mineure inclus au Talent : les N premiers.
   const quota = pettySpellQuota(cur);
   if (quota && cur.pettySpells.length !== quota) {
-    const minors = idsDeLaSousListe('spell', 'mineure');
+    const minors = idsDeLaSousListe('spell', 'mineure', catalogueDuProcessus());
     cur = { ...cur, pettySpells: minors.slice(0, quota) };
   }
   return cur;

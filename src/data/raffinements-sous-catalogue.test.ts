@@ -18,6 +18,7 @@ import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogStakeSchema, gameOpSchema, mecaniqueDe } from './schemas/grammaire/mecanique';
 import { fichiersLisantLeCatalogue, validateDataset } from './schemas/validate';
 import { renvoiDeLEspaceVivant } from './overrides';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { refMorte } from './schemas/grammaire/ref';
 import { traitInstanceSchema } from './schemas/grammaire/reference';
 import { mapRouteSchema, routePerilSchema } from './schemas/defs-scenes/worldmap';
@@ -105,7 +106,7 @@ describe('la Cible tirée d’un trait octroyé (`grantTrait.cible`) se lit dans
   });
 
   it('les documents qui octroient un Trait à Cible tirée lisent le Tableau des Obsessions (`catalogueLu`)', () => {
-    expect(fichiersLisantLeCatalogue('obsessions.json', renvoiDeLEspaceVivant)).toContain('mutations.json');
+    expect(fichiersLisantLeCatalogue('obsessions.json', renvoiDeLEspaceVivant, catalogueDuProcessus())).toContain('mutations.json');
   });
 });
 
