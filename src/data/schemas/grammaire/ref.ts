@@ -18,14 +18,14 @@ import { z } from 'zod';
 import '../../../lib/zodEnFrancais';
 import { IDS_PAR_ESPACE } from '../../_ids.generated';
 import type { IdsParEspace } from '../_ids.generated';
-import type { CategorieCodexDuFichier } from '../_cles-de-dataset.generated';
+import { ESPACES_DU_FICHIER, type CategorieCodexDuFichier } from '../_cles-de-dataset.generated';
 import {
-  baseDe,
   cleDesLibelles,
   cleDesSpecs,
   cleFiltree,
   lireCleDEspace,
   marqueurPorte,
+  pasDeLaSuite,
   vocabulaireDuFichier,
   type FiltreDEspace,
   type SousListeMarquee,
@@ -232,9 +232,6 @@ function lireLEspace(cle: string): ReadonlySet<string> | undefined {
   return idsVivants(cle) ?? fige(cle);
 }
 
-/** SEULE lecture des CLÉS de l'INDEX DES IDS (quels espaces existent). */
-const clesDeLIndex = (): readonly string[] => Object.keys(IDS_PAR_ESPACE);
-
 /** Lecture des ids d'un espace par sa clé : `undefined`, aucun espace. #5070 */
 export type LectureDIds = (cle: string) => ReadonlySet<string> | undefined;
 
@@ -246,13 +243,24 @@ function idsDesignes(lire: LectureDIds, cle: string, site: string): ReadonlySet<
   return ids;
 }
 
-/** La FENÊTRE d'un parse sous un catalogue : la lecture des ids de `cat`, et `cat`, que lit `catalogueLu`. */
+/** La FENÊTRE d'un jugement : la lecture des ids, et le catalogue `cat` que lit `catalogueLu` ; sans `cat`, la fenêtre
+ *  de FORME (`aLaFormeDe`), où aucun raffinement de catalogue ne juge. */
 interface Fenetre {
   readonly ids: LectureDIds;
-  readonly cat: Catalogue;
+  readonly cat?: Catalogue;
 }
 
-/** La fenêtre posée, le temps d'un `sousLeCatalogue` ; `undefined` hors de lui. */
+/** Les ids de tout espace, sous la fenêtre de forme : chacun admis. */
+const TOUS_LES_IDS: ReadonlySet<string> = new (class extends Set<string> {
+  override has(): boolean {
+    return true;
+  }
+})();
+
+/** La fenêtre de FORME : chaque id admis, aucun catalogue. */
+const FENETRE_DE_FORME: Fenetre = { ids: () => TOUS_LES_IDS };
+
+/** La fenêtre posée, le temps d'un `sousLaFenetre` ; `undefined` hors de lui. */
 let fenetre: Fenetre | undefined;
 
 /** La lecture des ids que lit un jugement : celle de la fenêtre, sinon `lireLEspace`. */
@@ -264,8 +272,13 @@ const lecteurCourant = (cle: string, site: string): ReadonlySet<string> => idsDe
 /** `juger()` sous la fenêtre `{ ids, cat }`, rendue à la précédente en sortie, levée comprise : la porte d'un parse sous
  *  un catalogue (`schemas/catalogue/references.ts`). */
 export function sousLeCatalogue<T>(ids: LectureDIds, cat: Catalogue, juger: () => T): T {
+  return sousLaFenetre({ ids, cat }, juger);
+}
+
+/** `juger()` sous la fenêtre `f`, rendue à la précédente en sortie, levée comprise. */
+function sousLaFenetre<T>(f: Fenetre, juger: () => T): T {
   const precedente = fenetre;
-  fenetre = { ids, cat };
+  fenetre = f;
   try {
     return juger();
   } finally {
@@ -274,35 +287,38 @@ export function sousLeCatalogue<T>(ids: LectureDIds, cat: Catalogue, juger: () =
 }
 
 /** Le catalogue que juge un raffinement : celui de la fenêtre ; hors d'elle, FOSSILE de la fenêtre (#5070), celui du
- *  processus (`catalogueDuProcessus`). */
-const catalogueDeLaFenetre = (): Catalogue => fenetre?.cat ?? catalogueDuProcessus();
+ *  processus (`catalogueDuProcessus`) ; la fenêtre de forme n'en porte aucun. */
+const catalogueDeLaFenetre = (): Catalogue => {
+  if (!fenetre) return catalogueDuProcessus();
+  if (!fenetre.cat) throw new Error('La fenêtre de forme ne porte aucun catalogue.');
+  return fenetre.cat;
+};
+
+/** Un raffinement de catalogue juge-t-il ? Pas sous la fenêtre de forme. */
+const jugeLeCatalogue = (): boolean => fenetre === undefined || fenetre.cat !== undefined;
+
+/** Les champs DISCRIMINANTS que le plan généré (`ESPACES_DU_FICHIER`) déclare à l'espace `espace` (paramètre
+ *  `espace.discriminant` de son def). */
+function discriminantsDuPlan(espace: string): readonly string[] {
+  const lue = lireCleDEspace(espace);
+  const pas = JSON.stringify(pasDeLaSuite(lue.niche ?? ''));
+  const site = (ESPACES_DU_FICHIER[lue.fichier] ?? []).find((e) => JSON.stringify(e.pas) === pas);
+  return site?.forme === 'liste' ? (site.discriminant ?? []) : [];
+}
 
 /**
- * Clé d'espace de la sous-liste `valeur` d'un type discriminé : le CHAMP discriminant qui porte cette
- * valeur se lit aux clés de l'INDEX DES IDS (`<espace>?<champ>=<valeur>`), où la phase 2 l'écrit depuis le
- * paramètre `espace.discriminant` du def — une seule déclaration, au nœud. Un espace à plusieurs champs
- * discriminants (`weaponGroups.json` : `combat`, `kind`) désigne une sous-liste par une valeur qu'UN SEUL
- * de ses champs porte.
+ * Clé d'espace de la sous-liste `valeur` d'un type discriminé (`<espace>?<champ>=<valeur>`) : le champ discriminant du
+ * plan dont la sous-liste `valeur`, lue par `lire`, porte un id ; aucun, le premier (sous-liste vide). Un espace à
+ * plusieurs champs discriminants (`weaponGroups.json` : `combat`, `kind`) désigne une sous-liste par une valeur qu'UN
+ * SEUL de ses champs porte.
  */
-const champDeLaValeur = new Map<string, string>();
-function cleDeSousListe(type: TypeEntite, valeur: string, site: string): string {
+function cleDeSousListe(lire: LectureDIds, type: TypeEntite, valeur: string, site: string): string {
   const espace = espaceDe(type);
-  const memo = `${espace}\u0000${valeur}`;
-  const connu = champDeLaValeur.get(memo);
-  if (connu !== undefined) return cleFiltree(espace, { champ: connu, vaut: valeur });
-  const champs = new Set(
-    clesDeLIndex().flatMap((cle) => {
-      const lue = lireCleDEspace(cle);
-      return baseDe(lue) === espace && lue.filtre?.vaut === valeur ? [lue.filtre.champ] : [];
-    }),
-  );
-  if (champs.size !== 1)
-    throw new Error(
-      `${site} : ${espace} ${champs.size ? `porte la valeur « ${valeur} » sous ${champs.size} champs discriminants (${[...champs].join(', ')})` : `n'a aucune sous-liste discriminée « ${valeur} » (paramètre \`espace.discriminant\` de son def)`}.`,
-    );
-  const [champ] = champs;
-  champDeLaValeur.set(memo, champ);
-  return cleFiltree(espace, { champ, vaut: valeur });
+  const cles = discriminantsDuPlan(espace).map((champ) => cleFiltree(espace, { champ, vaut: valeur }));
+  if (!cles.length) throw new Error(`${site} : ${espace} n'a aucun champ discriminant (paramètre \`espace.discriminant\` de son def).`);
+  const portees = cles.filter((cle) => (lire(cle)?.size ?? 0) > 0);
+  if (portees.length > 1) throw new Error(`${site} : ${espace} porte la valeur « ${valeur} » sous ${portees.length} champs discriminants (${portees.join(', ')}).`);
+  return portees[0] ?? cles[0];
 }
 
 /**
@@ -328,7 +344,7 @@ function refusDuMarqueur(lire: LectureDIds, type: TypeEntite, sousListe: SousLis
 
 /** Le refus d'un id par une sous-liste DISCRIMINÉE, lu par `lire` — `null` s'il est ADMIS. */
 const refusDeLaDiscriminee = (lire: LectureDIds, type: TypeEntite, sousListe: string, site: string, id: string): string | null =>
-  idsDesignes(lire, cleDeSousListe(type, sousListe, site), site).has(id)
+  idsDesignes(lire, cleDeSousListe(lire, type, sousListe, site), site).has(id)
     ? null
     : `« ${id} » est hors de la sous-liste « ${sousListe} » du catalogue des ${TYPES[type].catalogue} (${espaceDe(type)}).`;
 
@@ -362,7 +378,7 @@ export function dansLaSousListe(sousListe: SousListeMarquee, entree: object): bo
  *  et les producteurs qui énumèrent la sous-liste. */
 function idsDeLaSousListe(lire: LectureDIds, type: TypeEntite, sousListe: SousListe): readonly string[] {
   const site = `idsDeLaSousListe('${type}')`;
-  if (typeof sousListe === 'string') return [...idsDesignes(lire, cleDeSousListe(type, sousListe, site), site)];
+  if (typeof sousListe === 'string') return [...idsDesignes(lire, cleDeSousListe(lire, type, sousListe, site), site)];
   return [...idsDesignes(lire, espaceDe(type), site)].filter((id) => refusDuMarqueur(lire, type, sousListe, site, id) === null);
 }
 
@@ -427,7 +443,7 @@ export function raffinementDeCatalogue<V = unknown>(
 ): z.core.$ZodCheck<V> {
   const espaces = new Set<string>();
   const specialisations: SpecialisationsLues[] = [];
-  const controle = z.superRefine<V>(construire({
+  const juger = construire({
     catalogue: (type, site = `raffinementDeCatalogue('${type}')`) => {
       espaces.add(espaceDe(type));
       return {
@@ -468,7 +484,8 @@ export function raffinementDeCatalogue<V = unknown>(
         entreeOuverte: () => entreeOuverte(type, id, catalogueDeLaFenetre()),
       };
     },
-  }));
+  });
+  const controle = z.superRefine<V>((valeur, ctx) => (jugeLeCatalogue() ? juger(valeur, ctx) : undefined));
   DEPENDANCES_PAR_RAFFINEMENT.set(controle, { espaces: [...espaces], specialisations });
   return controle;
 }
@@ -609,12 +626,12 @@ export const estFeuilleDId = (noeud: unknown): boolean => feuilleLue(noeud);
 const DESIGNATIONS = new Set<string>();
 
 /** Chaque désignation construite, en clé d'espace (la valeur discriminée résolue par `cleDeSousListe`). */
-export function espacesDesignes(): string[] {
+export function espacesDesignes(lire: LectureDIds): string[] {
   return [...DESIGNATIONS].map((d) => {
     const [espace, valeur] = d.split('\u0000');
     if (valeur === undefined) return espace;
     const type = (Object.keys(TYPES) as TypeEntite[]).find((t) => espaceDe(t) === espace)!;
-    return cleDeSousListe(type, valeur, `idDe('${type}', '${valeur}')`);
+    return cleDeSousListe(lire, type, valeur, `idDe('${type}', '${valeur}')`);
   });
 }
 
@@ -1266,10 +1283,10 @@ interface IssueDeParse { readonly code: string; readonly message: string; readon
 const estDeForme = (issue: IssueDeParse): boolean =>
   ['invalid_type', 'unrecognized_keys', 'invalid_value'].includes(issue.code) || (issue.code === 'invalid_union' && (issue.errors ?? []).every((b) => b.some(estDeForme)));
 
-/** La valeur `valeur` a-t-elle la forme du nœud `noeud` : son parse n'y lève aucune issue de forme (`estDeForme`),
- *  seulement, au plus, celles de son contenu. */
+/** La valeur `valeur` a-t-elle la forme du nœud `noeud` : son parse, sous la fenêtre de forme (chaque id admis, aucun
+ *  raffinement de catalogue), n'y lève aucune issue de forme (`estDeForme`). */
 export const aLaFormeDe = (noeud: unknown, valeur: unknown): boolean =>
-  !((noeud as z.ZodType).safeParse(valeur).error?.issues as readonly IssueDeParse[] | undefined)?.some(estDeForme);
+  sousLaFenetre(FENETRE_DE_FORME, () => !((noeud as z.ZodType).safeParse(valeur).error?.issues as readonly IssueDeParse[] | undefined)?.some(estDeForme));
 
 /**
  * UNION DE FORMES — union dont les branches se distinguent par leur silhouette (`{ id }`, `{ id, spec }`,
