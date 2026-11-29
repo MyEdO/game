@@ -146,7 +146,7 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
 
   /**
    * EFFETS DE CAMPAGNE, relus par glob — chacun est une RÉFÉRENCE, jamais une valeur devinée :
-   * l'op `manann` porte un facteur du catalogue (`MANANN_FACTORS`, jamais un delta brut),
+   * l'op `manann` référence une entrée de `seaManannFactors`,
    * `setVessel` un véhicule du catalogue et un roster de rôles réels en effectif non nul,
    * `setObjective` un id d'objectif non vide (la pile est keyée par id STABLE).
    */

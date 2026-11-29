@@ -335,8 +335,9 @@ hôte compose un catalogue, et il le remet à sa partie.
   rend `fenetre?.cat ?? catalogueDuProcessus()` (`ref.ts:278`). C'est le fossile 8, le catalogue hors fenêtre ; les ids
   hors fenêtre en sont la sœur : le régime vivant (`poserRegimeVivant`, `src/data/overrides.ts`) lu par `lireLEspace`
   (`ref.ts:231`), que lisent `lectureCourante` et `lecturesDuProcessus` (`ref.ts:547`, la façade `src/data/index.ts` et
-  les modules du moteur que charge le registre généré). À l'étape E, ils disparaissent ensemble, et `catalogueLu` lève
-  hors fenêtre. Le préalable de l'étape E : les 9 sites de production qui parsent sans
+  les modules du moteur que charge le registre généré). À l'étape E (#5344), le jugement hors fenêtre lève, et
+  `catalogueLu` avec lui ; `lecturesDuProcessus` et le régime vivant quittent le contrat pour
+  `src/data/lecturesDuProcessus.ts`, où ils servent les appelants sans `cat` jusqu'à la bascule (#5068). Le préalable de l'étape E : les 9 sites de production qui parsent sans
   `parserSousCatalogue` passent par la porte (`miscast.ts`, `sceneEditLecture.ts`, `formulaire.ts` trois fois,
   `navireOps.ts`, `mapSpec.ts`, `data/index.ts` et `campagnes/lib.mjs`), et les 4 sites de `structures-scan.mts`.
   Aucun mémo d'un parse ou d'une faute ne se clé sans `cat`. `refusDuParcours` (`levelsForCareer`, `careerSlots`) et
@@ -393,7 +394,8 @@ hôte compose un catalogue, et il le remet à sa partie.
     porte toute entrée de document.
   - Le Compendium juge la bibliothèque *candidate* : une entrée créée, puis référencée par une autre, est acceptée sans
     `npm run gen`.
-  - `lireLEspace`, `idsVivants`, `fige` et `poserRegimeVivant` meurent.
+  - `lireLEspace`, `idsVivants`, `fige` et `poserRegimeVivant` quittent `schemas` pour `src/data/lecturesDuProcessus.ts`,
+    qui meurt à la bascule (#5068).
   - Le lecteur de `cat` juge la sous-liste et le marqueur. Il remplace `idsDesignes` (`ref.ts:240`), que lisent par
     défaut `refusDuMarqueur` et `refusDeLaDiscriminee` (`ref.ts:323-328`), et l'index de `ref.ts:216`.
     Il couvre les 13 références à sous-liste (`idDe(type, sousListe)`, par exemple `defs/props.ts:35` et
@@ -521,8 +523,9 @@ compilateur.
 - **Fossile 8 : le catalogue hors fenêtre.** Un raffinement croisé jugé hors de `parserSousCatalogue` lit
   `catalogueDuProcessus()` (`catalogueDeLaFenetre`, `src/data/schemas/grammaire/ref.ts:278`, #5070), et ses ids au
   régime vivant, sinon à l'index généré (`lireLEspace`, `ref.ts:231`) ; `lecturesDuProcessus` (`ref.ts:547`) sert les
-  mêmes lectures aux modules qui ne peuvent pas lire sous un catalogue sans cycle de chargement. Il meurt à l'étape E,
-  avec le régime vivant, où `catalogueLu` lève hors fenêtre. Son préalable est celui du § 5.1 : les sites de production qui parsent
+  mêmes lectures aux modules qui ne peuvent pas lire sous un catalogue sans cycle de chargement. À l'étape E (#5344),
+  le jugement et `catalogueLu` lèvent hors fenêtre ; `lecturesDuProcessus` et le régime vivant survivent sous
+  `src/data/lecturesDuProcessus.ts` jusqu'à la bascule (#5068). Son préalable est celui du § 5.1 : les sites de production qui parsent
   sans `parserSousCatalogue`, et ceux de `structures-scan.mts`, passent par la porte.
 - **Fossile 9 : la repose de la session d'édition.** La session porte le catalogue que l'hôte lui sert
   (`SessionDEdition`). Une écriture du Compendium change le catalogue du processus pendant qu'une édition est ouverte :
