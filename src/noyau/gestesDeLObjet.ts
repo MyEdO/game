@@ -23,6 +23,7 @@ import { dayIndex } from '../engine/clock';
 import { refusDePoser } from './objetsAuSol';
 import { nomDe } from '../engine/nom';
 import { actorIn } from './monde/combatants';
+import { herosHorsScene } from './compagnies';
 import { refusDePrendreLaPanoplie } from './combatSlice';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
 
@@ -43,7 +44,7 @@ export interface GestesDeLObjet {
   ranger: GesteAChoix<ItemInstance> | null;
   /** Un objet rangé dans un contenant. */
   sortir: GesteFermable | null;
-  /** Chacun des autres porteurs à ses côtés (`carriersColocated`) : héros du groupe, possessions intactes. */
+  /** Chacun des autres porteurs à ses côtés (`carriersColocated`) : héros hors scène (`herosHorsScene`), possessions intactes. */
   donner: GesteAChoix<Carrier> | null;
   /** Tout objet : le poser au sol, à la case du groupe. */
   poser: GesteFermable;
@@ -58,10 +59,10 @@ export interface GestesDeLObjet {
 /** L'id d'un porteur et son nom. */
 const porteurDit = (c: Carrier): [id: string, libelle: string] => (c.kind === 'heros' ? [c.hero.id, nomDe(c.hero)] : [c.possession.uid, possessionLabel(c.possession)]);
 
-/** Les gestes de l'objet `uid` du porteur `porteurId` (`resolveCarrier` : un héros du groupe ou une possession),
+/** Les gestes de l'objet `uid` du porteur `porteurId` (`resolveCarrier` : un membre de la compagnie du groupe ou une possession),
  *  `null` sans lui ou sans l'objet ; `mains` vise le set `setId`, à défaut le set actif. PUR. */
 export function gestesDeLObjet(
-  s: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'gameTime' | 'scene' | 'campaignNarratif' | 'flags' | 'etats'>, porteurId: string, uid: string, setId?: string,
+  s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions' | 'gameTime' | 'scene' | 'campaignNarratif' | 'flags' | 'etats'>, porteurId: string, uid: string, setId?: string,
 ): GestesDeLObjet | null {
   const porteur = resolveCarrier(s, porteurId);
   const items = !porteur ? [] : porteur.kind === 'heros' ? (porteur.hero.items ?? []) : porteur.possession.items;
@@ -74,7 +75,7 @@ export function gestesDeLObjet(
   const contenants = it.container || it.inside ? [] : items.filter((i) => i.container && canStow({ items }, it, i.uid));
   const ici = porteurLocalise(porteur);
   const porteurs: Carrier[] = [
-    ...s.party.filter((h) => h.id !== porteurId).map((h): Carrier => ({ kind: 'heros', hero: h })),
+    ...herosHorsScene(s).filter((h) => h.id !== porteurId).map((h): Carrier => ({ kind: 'heros', hero: h })),
     ...s.possessions.filter((p) => p.uid !== porteurId && !p.destroyed).map((p): Carrier => ({ kind: 'possession', possession: p })),
   ].filter((c) => carriersColocated(ici, porteurLocalise(c)));
   const loadouts = hero?.loadouts ?? [];
