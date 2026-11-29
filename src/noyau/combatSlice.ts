@@ -207,7 +207,7 @@ import { canPushback } from '../engine/qualities/dispatch';
 import { talentFearIndice, hasCommandTeam, hasFocusHarmony } from '../engine/combatFeatures/dispatch';
 import { teamCommandTargets } from './monde/commandTeam';
 import { consommableDe } from '../engine/consumables';
-import { consignerLaDose, refusDeConsommer, runConsumable } from './consumableFlow';
+import { consignerLaDose, refusDeConsommer, refusHorsDuJeu, runConsumable } from './consumableFlow';
 import { effectiveMovement } from '../engine/encumbrance';
 import {
   isOutOfAction,
@@ -2048,11 +2048,9 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!porteurId) return void refuserGesteDuSiege(get, set, t('pf.objetSansPorteur'));
       const s = get();
       const battle = s.battle;
-      const porteur = actorIn(s, porteurId);
-      if (!porteur) {
-        const heros = s.party.find((h) => h.id === porteurId);
-        return void refuserGesteDuSiege(get, set, heros ? t('cs.consommableHorsRencontre', { name: nomDe(heros) }) : t('pf.objetHorsDesHeros'));
-      }
+      const porteur = membreParId(s, porteurId);
+      if (!porteur) return void refuserGesteDuSiege(get, set, t('pf.objetHorsDesHeros'));
+      if (refuseSi(get, set, (s) => refusHorsDuJeu(s, porteur))) return;
       if (battle) {
         const refus = refusDuTourDe(s, porteurId, t('cs.consommableHorsDuTour', { name: nomDe(porteur) }));
         if (refus) return void refuserGesteDuSiege(get, set, refus);

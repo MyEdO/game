@@ -1,6 +1,6 @@
 /**
- * Les compagnies jouées à l'hôte texte (MyEdO/game#5251) : deux compagnies de 15, 12 héros engagés, la partie sauvée
- * puis rechargée retrouve les deux effectifs.
+ * Les compagnies jouées à l'hôte texte (MyEdO/game#5251) : un héros de la réserve d'une compagnie hors du groupe se
+ * renvoie ; deux compagnies de 15, 12 héros engagés, la partie sauvée puis rechargée retrouve les deux effectifs.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { fermerLaTable, table, verbe } from './hote.testkit';
@@ -16,23 +16,38 @@ const ids = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => 
 
 afterEach(fermerLaTable);
 
+/** Une partie de l'hôte texte à `TAILLE` engagés : `jouer` lève sur un geste refusé, `etat` rejoue son fichier. */
+function partie() {
+  const t = table(undefined, [], TAILLE);
+  expect(t.nouvelle('porte-close', { graine: 7 }).erreur).toBeFalsy();
+  const jouer = (...gestes: Parameters<typeof t.jouer>) => {
+    const r = t.jouer(...gestes);
+    if (r.erreur) throw new Error(r.texte);
+  };
+  const etat = () => {
+    const { entete, gestes } = lireLeFichier(CATALOGUE, t.fichier());
+    const r = rejouer(CATALOGUE, TAILLE, entete, gestes);
+    try {
+      return r.partie.etat();
+    } finally {
+      r.partie.fermer();
+    }
+  };
+  return { jouer, etat };
+}
+
 describe('les compagnies à l’hôte texte', () => {
+  it('renvoyer retire un héros de la réserve d’une compagnie hors du groupe', () => {
+    const { jouer, etat } = partie();
+    jouer(verbe('creerLaCompagnie', 'Bande'), verbe('creerLaCompagnie', 'Candidats'));
+    const candidats = etat().compagnies[1].id;
+    jouer(verbe('recruterLeHeros', engage('c1'), candidats), verbe('recruterLeHeros', engage('c2'), candidats));
+    jouer(verbe('renvoyerLeHeros', 'c1'));
+    expect(effectifDeLaCompagnie(etat(), candidats).map((h) => h.id)).toEqual(['c2']);
+  });
+
   it('deux compagnies de 15, 12 engagés, sauvées puis rechargées', () => {
-    const t = table(undefined, [], TAILLE);
-    expect(t.nouvelle('porte-close', { graine: 7 }).erreur).toBeFalsy();
-    const jouer = (...gestes: Parameters<typeof t.jouer>) => {
-      const r = t.jouer(...gestes);
-      if (r.erreur) throw new Error(r.texte);
-    };
-    const etat = () => {
-      const { entete, gestes } = lireLeFichier(CATALOGUE, t.fichier());
-      const r = rejouer(CATALOGUE, TAILLE, entete, gestes);
-      try {
-        return r.partie.etat();
-      } finally {
-        r.partie.fermer();
-      }
-    };
+    const { jouer, etat } = partie();
     jouer(verbe('creerLaCompagnie', 'Bande'), verbe('creerLaCompagnie', 'Candidats'));
     const avant = etat();
     const [bande, candidats] = avant.compagnies.map((c) => c.id);

@@ -1,6 +1,7 @@
 /**
  * Les verbes hors scène d'un membre en réserve (MyEdO/game#5251) : un héros de la réserve de la compagnie du groupe
- * s'équipe, dépense ses PX, écrit son historique et se fait soigner ; un verbe de scène le refuse.
+ * s'équipe, dépense ses PX, écrit son historique, reçoit un objet et se fait soigner ; un verbe de scène et un geste
+ * du groupe engagé (utiliser un objet, le poser au sol) le refusent.
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -9,7 +10,14 @@ import { placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { availableChars } from '../engine/careerSlots';
 import { levelsForCareer } from '../data/index';
-import { isWearable } from '../engine/items';
+import { isWearable, itemFromTrappingById, itemLabel } from '../engine/items';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { garanti } from '../lib/garanti';
+import { BOURSE_TRAPPING_ID } from '../engine/bourse';
+import { nomDe } from '../engine/nom';
+import { emptyScene } from './monde/scene';
+import { gestesDeLObjet } from './gestesDeLObjet';
+import { t } from '../i18n';
 import { seedBattleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
 import { DESIGNATIONS } from './designations';
@@ -39,16 +47,27 @@ describe('les verbes hors scène d’un membre en réserve', () => {
     expect(enReserve().items!.find((i) => i.uid === objet.uid)!.equipped).toBe(!objet.equipped);
   });
 
-  it('il crée une panoplie ; prendre une panoplie, verbe de scène, le refuse', () => {
+  it('il crée une panoplie ; prendre une panoplie, verbe de scène, le refuse quand un engagé prend la sienne', () => {
     const { banc, enReserve } = unMembreEnReserve();
-    const avant = enReserve().loadouts ?? [];
-    banc.getState().creerLaPanoplie('r');
-    const neuve = enReserve().loadouts!.find((l) => !avant.some((a) => a.id === l.id))!;
-    const garnie = (enReserve().items ?? []).find((i) => i.kind === 'melee')!;
-    banc.getState().garnirLaPanoplie('r', neuve.id, 'main', garnie.uid);
-    expect(enReserve().loadouts!.find((l) => l.id === neuve.id)!.main).toBe(garnie.uid);
+    /** Deux panoplies neuves du héros `id`, la première garnie de son arme de mêlée : son id, l'active restant une autre. */
+    const panoplieNeuve = (heros: () => Combatant, id: string) => {
+      const avant = heros().loadouts ?? [];
+      banc.getState().creerLaPanoplie(id);
+      const neuve = heros().loadouts!.find((l) => !avant.some((a) => a.id === l.id))!;
+      const garnie = (heros().items ?? []).find((i) => i.kind === 'melee')!;
+      banc.getState().garnirLaPanoplie(id, neuve.id, 'main', garnie.uid);
+      expect(heros().loadouts!.find((l) => l.id === neuve.id)!.main).toBe(garnie.uid);
+      banc.getState().creerLaPanoplie(id);
+      expect(heros().activeLoadoutId).not.toBe(neuve.id);
+      return neuve.id;
+    };
+    const engage = () => banc.getState().party.find((h) => h.id === 'g')!;
+    const deLEngage = panoplieNeuve(engage, 'g');
+    banc.getState().prendreLaPanoplie('g', deLEngage);
+    expect(engage().activeLoadoutId, 'l’engagé prend sa panoplie').toBe(deLEngage);
+    const deLaReserve = panoplieNeuve(enReserve, 'r');
     const active = enReserve().activeLoadoutId;
-    banc.getState().prendreLaPanoplie('r', neuve.id);
+    banc.getState().prendreLaPanoplie('r', deLaReserve);
     expect(enReserve().activeLoadoutId).toBe(active);
   });
 
@@ -85,6 +104,31 @@ describe('les verbes hors scène d’un membre en réserve', () => {
     banc.getState().jetValider('soins');
     expect(enReserve().wounds.current).toBeGreaterThan(1);
     expect(banc.getState().compagnies, 'le soin en place se notifie (`touchActors`)').not.toBe(reserves);
+  });
+
+  it('utiliser son consommable, geste du groupe engagé, lui est refusé par l’offre et par le verbe', () => {
+    const { banc, enReserve } = unMembreEnReserve();
+    const potion = (id: string) => ({ ...garanti(itemFromTrappingById('potion-de-guerison', idsDeTest), 'potion-de-guerison', 'objet'), uid: `potion-${id}` });
+    banc.setState((s) => ecrireActeur(s, ['g', 'r'], (h) => ({ ...h, wounds: { ...h.wounds, current: 1 }, items: [...(h.items ?? []), potion(h.id)] })));
+    expect(gestesDeLObjet(banc.getState(), 'g', 'potion-g')?.utiliser?.refus, 'l’engagé blessé boit sa potion').toBeNull();
+    expect(gestesDeLObjet(banc.getState(), 'r', 'potion-r')?.utiliser?.refus).toBe(t('pf.objetHorsDesHeros'));
+    banc.getState().utiliserLObjet('potion-r');
+    expect(enReserve().items!.some((i) => i.uid === 'potion-r')).toBe(true);
+  });
+
+  it('hors combat, un engagé lui donne un objet ; poser au sol, qui exige d’être en scène, lui est refusé', () => {
+    const { banc, enReserve } = unMembreEnReserve();
+    const scene = emptyScene('scene-test', 6, 6);
+    scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 2, y: 2 } });
+    banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'scene-test', projet: null });
+    const engage = banc.getState().party.find((h) => h.id === 'g')!;
+    const donne = (engage.items ?? []).find((i) => !i.inside && !i.container && !i.equipped && i.trappingId !== BOURSE_TRAPPING_ID)!;
+    expect(gestesDeLObjet(banc.getState(), 'g', donne.uid)?.poser.refus, 'l’engagé, en scène, pose son objet').toBeNull();
+    banc.getState().transmettreLObjet(donne.uid, 'r');
+    expect(enReserve().items!.some((i) => i.uid === donne.uid), 'l’objet passe à la réserve').toBe(true);
+    expect(gestesDeLObjet(banc.getState(), 'r', donne.uid)?.poser.refus).toBe(t('pf.poserHorsDuGroupe', { from: nomDe(enReserve()), item: itemLabel(donne) }));
+    banc.getState().poserLObjet(donne.uid);
+    expect(enReserve().items!.some((i) => i.uid === donne.uid), 'il le garde').toBe(true);
   });
 
   it('ses objets, ses panoplies et lui-même comme porteur se désignent hors combat', () => {

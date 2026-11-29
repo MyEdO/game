@@ -7,7 +7,7 @@
  */
 import type { Jeu } from './etat';
 import type { Combatant } from '../engine/types';
-import { herosHorsScene, membresDeLaCompagnieDuGroupe } from './compagnies';
+import { herosHorsScene, herosPlaces, membresDeLaCompagnieDuGroupe } from './compagnies';
 import { portesDuMobile } from './marcheDuGroupe';
 import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu } from './lieuFlow';
 import { couchagesDeLaNuit } from './restFlow';
@@ -58,6 +58,8 @@ export type IdDeHeros = string;
 /** Un membre de la compagnie du groupe : un héros engagé ou de sa réserve (`membresDeLaCompagnieDuGroupe`), l'argument
  *  des verbes hors scène. MyEdO/game#5251 */
 export type IdDeMembre = string;
+/** Un héros placé : engagé au groupe ou dans la réserve de n'importe quelle compagnie (`herosPlaces`). MyEdO/game#5251 */
+export type IdDeHerosPlace = string;
 /** Une compagnie de la partie (`EtatDeJeu.compagnies`). MyEdO/game#5251 */
 export type IdDeCompagnie = string;
 /** Un porteur d'objets : un membre de la compagnie du groupe ou une possession (`resolveCarrier`, `monde/carrier.ts`). */
@@ -285,6 +287,7 @@ export const DESIGNATIONS = {
   IdDeCombattant: { mot: 'id de combattant', lire: combattants, nom: nomDeCombattant },
   IdDeHeros: { mot: 'id de héros', lire: (s) => ids(s.party), nom: (s) => parLabel(s.party) },
   IdDeMembre: { mot: 'id de membre', lire: (s) => ids(membresDeLaCompagnieDuGroupe(s)), nom: (s) => parLabel(membresDeLaCompagnieDuGroupe(s)) },
+  IdDeHerosPlace: { mot: 'id de héros placé', lire: (s) => ids(herosPlaces(s)), nom: (s) => parLabel(herosPlaces(s)) },
   IdDeCompagnie: { mot: 'id de compagnie', lire: (s) => ids(s.compagnies), nom: (s) => parLabel(s.compagnies) },
   IdDePorteur: {
     mot: 'id de porteur',

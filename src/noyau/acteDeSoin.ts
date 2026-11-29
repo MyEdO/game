@@ -144,8 +144,8 @@ function soigneurDeLActe(s: Pick<Jeu, 'medic' | 'party'>, act: HealMode): Soigne
 const plaiesDeLActe = (patient: Combatant, act: ActeOperatoire): Trauma[] =>
   (act === 'reeducation' ? recoverableTraumas(patient) : surgeryTraumas(patient));
 
-/** Le patient `id` de l'infirmerie : un membre, à sa place (`placeDuHeros`, MyEdO/game#5251). */
-const patientDe = (s: Pick<Jeu, 'party' | 'compagnies'>, id: string | null): Combatant | undefined =>
+/** Le patient `id` de l'infirmerie, fermée en combat : un membre, à sa place (`placeDuHeros`, MyEdO/game#5251). */
+export const patientDe = (s: Pick<Jeu, 'party' | 'compagnies'>, id: string | null): Combatant | undefined =>
   (id === null ? undefined : placeDuHeros(s, id)?.heros);
 
 const plaiesDeLInfirmerieFermees = (s: Pick<Jeu, 'battle'>): boolean => refusEnCombat('medic.inCombat')(s) !== null;

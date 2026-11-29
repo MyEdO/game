@@ -58,7 +58,7 @@ describe('les gestes d’un objet', () => {
 
   it('en combat, chacun se refuse par le verdict de l’inventaire', () => {
     const { s, rosa, uid } = partie();
-    const enCombat = { ...s, battle: {} as NonNullable<Jeu['battle']> };
+    const enCombat = { ...s, battle: { combatants: s.party } as NonNullable<Jeu['battle']> };
     const g = gestesDeLObjet(enCombat, rosa.id, uid('Potion de guérison'))!;
     expect([g.utiliser?.refus, g.ranger?.refus, g.donner?.refus, g.poser.refus]).toEqual(Array(4).fill(t('pf.inventoryLocked')));
   });

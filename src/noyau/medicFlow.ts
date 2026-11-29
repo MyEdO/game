@@ -32,7 +32,6 @@ import { toMoney } from '../engine/money';
 import { t } from '../i18n';
 import { distributeCredit, payFromGroup } from './bourseFlow';
 import { touchActors } from './combatOrParty';
-import { membreParId } from './compagnies';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { refusEnCombat } from './verrousDeFiche';
 import { finishPlayerAction, openContractionCascade } from './combatFlow';
@@ -41,6 +40,7 @@ import {
   estOperation,
   HEAL_STAKE,
   passeDeLOperation,
+  patientDe,
   plaiesDeLOperation,
   refusDeLActeALInfirmerie,
   refusDuPatient,
@@ -93,7 +93,7 @@ export function ouvrirLeMedecin(get: Get, set: Set, patientId?: string, npc?: Me
  *  Localisation. PUR. */
 export function plaiesNommees(s: Jeu): { uid: IdDePlaieDeLOperation; libelle: string }[] {
   const patientId = s.medic?.patientId;
-  const patient = patientId ? membreParId(s, patientId) : undefined;
+  const patient = patientDe(s, patientId ?? null);
   return patient ? plaiesDeLOperation(s).map((p) => ({ uid: p.uid, libelle: t('medic.plaie', { plaie: p.label, localisation: locationLabel(p.location, patient.bodyShape) }) })) : [];
 }
 
@@ -111,7 +111,7 @@ function appliquerLaPasse(get: Get, set: Set): void {
   const m = get().medic;
   const sg = m?.surgery;
   if (!ps || !m || !sg) return;
-  const patient = m.patientId === null ? undefined : membreParId(get(), m.patientId);
+  const patient = patientDe(get(), m.patientId);
   if (!patient) { set({ pendingSurgery: null, medic: { ...m, surgery: undefined } }); return; }
   const { total: cum } = extendedTestStep(sg.cumDR, { success: ps.success, sl: ps.sl }, sg.drCible); // Test étendu mutualisé (LDB 12)
   const recovery = sg.kind === 'reeducation';

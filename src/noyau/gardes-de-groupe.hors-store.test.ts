@@ -42,7 +42,7 @@ describe('composition du groupe — `refusDAjoutAuGroupe`', () => {
   it('hôte coop au quota épuisé, groupe 1/4 : le verdict et le geste disent le quota', () => {
     const [a] = heros(1);
     banc.setState({ party: [a], net: { ...initialNet(), mode: 'hote', slots: [0, 1, 1, 1], ownership: { [a.id]: 0 } } });
-    expect(refusDAjoutAuGroupe(get(), undefined, 0)).toBe('Tous vos emplacements du groupe sont remplis.');
+    expect(refusDAjoutAuGroupe(get(), 0)).toBe('Tous vos emplacements du groupe sont remplis.');
     get().recruterLeHeros(engagement);
     expect(get().party.map((h) => h.id)).toEqual([a.id]);
     expect(dernier()).toBe('Tous vos emplacements du groupe sont remplis.');

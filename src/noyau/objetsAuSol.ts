@@ -38,8 +38,8 @@ const objetsDe = (c: Carrier): ItemInstance[] => (c.kind === 'heros' ? (c.hero.i
 export const nomDuPorteur = (c: Carrier): string => (c.kind === 'heros' ? nomDe(c.hero) : possessionLabel(c.possession));
 
 /** Pourquoi l'objet `uid` ne se pose pas au sol hors combat, `null` s'il se pose : en combat, l'inventaire de la fiche
- *  est fermé (`refusDInventaire`) ; personne ne le porte ; aucune scène ; son porteur n'est pas avec le groupe, ou en réserve
- *  (`placeDuHeros`, MyEdO/game#5251) ; une arme
+ *  est fermé (`refusDInventaire`) ; personne ne le porte ; aucune scène ; son porteur n'est pas avec le groupe, ou c'est un héros
+ *  en réserve, qui n'est pas en scène (`placeDuHeros`, MyEdO/game#5251) ; une arme
  *  conjurée, qui ne vit que le temps de son Sort, ne quitte pas son lanceur. */
 export function refusDePoser(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'possessions' | 'scene'>, uid: string): string | null {
   const verrou = refusDInventaire(s);

@@ -31,6 +31,10 @@ export const membresDeLaCompagnieDuGroupe = (s: EtatDesCompagnies): Combatant[] 
 export const herosHorsScene = (s: EtatDesCompagnies & Pick<Jeu, 'battle'>): Combatant[] =>
   (s.battle ? s.party : membresDeLaCompagnieDuGroupe(s));
 
+/** Les héros placés : le groupe engagé, puis la réserve de chaque compagnie. Ce que désigne `IdDeHerosPlace`.
+ *  MyEdO/game#5251 */
+export const herosPlaces = (s: Pick<Jeu, 'party' | 'compagnies'>): Combatant[] => [...s.party, ...s.compagnies.flatMap((c) => c.reserve)];
+
 /** La place d'un héros : engagé au groupe, ou dans la réserve d'une compagnie. */
 export type PlaceDuHeros = { heros: Combatant } & ({ ou: 'groupe' } | { ou: 'reserve'; compagnie: IdDeCompagnie });
 

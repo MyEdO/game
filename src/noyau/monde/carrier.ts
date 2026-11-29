@@ -48,8 +48,8 @@ export function refusDuHerosPorteur(s: EtatDesPorteurs, uid: string): string | n
   return !id ? t('pf.objetSansPorteur') : placeDuHeros(s, id) ? null : t('pf.objetHorsDesHeros');
 }
 
-/** Ce qui SITUE un porteur (`carriersColocated`, `engine/cargo.ts`) : un héros suit toujours le groupe ;
- *  une possession porte sa localisation. */
+/** Ce qui SITUE un porteur (`carriersColocated`, `engine/cargo.ts`) : un héros, engagé ou en réserve, suit le groupe
+ *  pour les transferts (MyEdO/game#5251) ; une possession porte sa localisation. */
 export function porteurLocalise(c: Carrier): PorteurLocalise {
   return c.kind === 'heros'
     ? { id: c.hero.id, location: { kind: 'avec-le-groupe' } }

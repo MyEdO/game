@@ -1,11 +1,14 @@
 /**
  * Les compagnies (MyEdO/game#5251) : un héros a une seule place, le groupe engagé ou la réserve d'une compagnie ; la
- * création, l'engagement, la mise en réserve et le renvoi le déplacent sans le copier, et la sauvegarde les garde.
+ * création, l'engagement et la mise en réserve le déplacent sans le copier, le remplacement refuse un héros déjà placé, et
+ * la sauvegarde les garde et les élague.
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
-import { effectifDeLaCompagnie, placeDuHeros } from './compagnies';
+import { effectifDeLaCompagnie, herosPlaces, placeDuHeros } from './compagnies';
+import { ecrireActeur } from './monde/combatants';
+import { nomDe } from '../engine/nom';
 import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
 import { t } from '../i18n';
 import { bourseDeLaCompagnie, totalDesBourses } from './bourseFlow';
@@ -53,12 +56,28 @@ describe('les compagnies', () => {
     expect(effectifDeLaCompagnie(s, bande).map((h) => h.id).sort()).toEqual(ids(13, 'b').sort());
   });
 
-  it('renvoyer retire un héros de la réserve ; mettre en réserve est refusé sans compagnie', () => {
-    const { banc, candidats } = deuxCompagnies(4);
-    banc.getState().recruterLeHeros(engage('c1'), candidats);
-    banc.getState().renvoyerLeHeros('c1');
-    expect(effectifDeLaCompagnie(banc.getState(), candidats)).toEqual([]);
+  it('remplacer un engagé par un héros déjà en réserve est refusé et dit', () => {
+    const { banc } = deuxCompagnies(1);
+    banc.getState().recruterLeHeros(engage('a'));
+    banc.getState().recruterLeHeros(engage('x'));
+    banc.getState().remplacerLeHeros('a', engage('x'));
+    const s = banc.getState();
+    expect(s.party.map((h) => h.id)).toEqual(['a']);
+    expect(herosPlaces(s).filter((h) => h.id === 'x')).toHaveLength(1);
+    expect(dernier(s.journal)).toBe(t('pf.partyDuplicate', { name: nomDe(placeDuHeros(s, 'x')!.heros) }));
+  });
 
+  it('mettre en réserve le meneur choisi le rend à l’élection', () => {
+    const { banc } = deuxCompagnies(2);
+    banc.getState().recruterLeHeros(engage('a'));
+    banc.getState().recruterLeHeros(engage('b'));
+    banc.getState().designerLeMeneur('b');
+    expect(banc.getState().meneurChoisi).toBe('b');
+    banc.getState().mettreEnReserve('b');
+    expect(banc.getState().meneurChoisi).toBeNull();
+  });
+
+  it('mettre en réserve est refusé sans compagnie', () => {
     const seul = ouvrirLeBanc({ etat: { tailleDuGroupe: 4 } });
     seul.getState().recruterLeHeros(engage('h1'));
     seul.getState().mettreEnReserve('h1');
@@ -75,6 +94,20 @@ describe('les compagnies', () => {
     expect(enReserve.every((b) => b > 0)).toBe(true);
     expect(bourseDeLaCompagnie(s, bande)).toEqual(totalDesBourses(effectifDeLaCompagnie(s, bande)));
     expect(toBrass(bourseDeLaCompagnie(s, bande))).toBe(toBrass(totalDesBourses(s.party)) + enReserve[0]);
+  });
+
+  it('au chargement, un État inconnu d’un héros en réserve seul est retiré et dit', () => {
+    const { banc, candidats } = deuxCompagnies(1);
+    banc.getState().recruterLeHeros(engage('a'));
+    banc.getState().recruterLeHeros(engage('r'), candidats);
+    const portes = (placeDuHeros(banc.getState(), 'r')!.heros.conditions ?? []).map((c) => c.id);
+    banc.setState((s) => ecrireActeur(s, 'r', (h) => ({ ...h, conditions: [...(h.conditions ?? []), { id: 'etat-inconnu', value: 1 }] })));
+    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-11-29T00:00:00Z')));
+    if (typeof lue === 'string') throw new Error(lue);
+    const { etat, retraits } = chargerLaSave(lue);
+    expect(retraits?.etats).toEqual(['etat-inconnu']);
+    expect((placeDuHeros(etat, 'r')!.heros.conditions ?? []).map((c) => c.id)).toEqual(portes);
+    expect(etat.party.map((h) => h.id)).toEqual(['a']);
   });
 
   it('la sauvegarde garde les compagnies et leurs réserves', () => {
