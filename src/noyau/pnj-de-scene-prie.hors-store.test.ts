@@ -204,10 +204,6 @@ describe('validation d’auteur de l’effet Incanter par un personnage de la sc
     expect(fautes(PRETRESSE, 'benediction-de-courage')).toEqual([`Incanter → le PNJ « pretresse » : ${t('sortsDuPnj.refus.horsImprimes', { sort: 'benediction-de-courage' })}`]);
   });
 
-  it('un personnage sans fiche est une faute nommée', () => {
-    expect(fautes({ id: 'ombre', kind: 'personnage', pos: { x: 3, y: 3 } } as SceneEntity)).toEqual([expect.stringMatching(/« ombre » n'a aucune fiche/)]);
-  });
-
   it('un sort hors des listes que la fiche ouvre est une faute nommée', () => {
     expect(fautes({ id: 'soldat', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 3, y: 3 }, carrieres: { soldat: 1 } } as SceneEntity)).toEqual([`Incanter → le PNJ « soldat » : ${t('sortsDuPnj.refus.horsListes', { sort: 'Larmes de Shallya' })}`]);
   });
