@@ -5,22 +5,18 @@
  */
 import type { z } from 'zod';
 import type { Catalogue } from './catalogue';
-import { SCHEMA_DEFS } from '../_registry.generated';
+import { ESPACES_DU_FICHIER } from '../_cles-de-dataset.generated';
 import { idsDeLEspace, lectureDeLEspace, type AccesAuxDocuments, type LectureDEspace } from '../grammaire/collection-cle';
 import { lireCleDEspace, vocabulaireDuFichier } from '../grammaire/cle-d-espace';
 import { lectureDuVocabulaire } from '../grammaire/vocabulaires';
 import { sousLeCatalogue, type LectureDIds } from '../grammaire/ref';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 
-/** Schéma de chaque document de la bibliothèque : ses marques de collection guident la lecture d'un espace. Construit au
- *  premier appel : ce module s'évalue parfois pendant le chargement du registre généré (`ids.ts`). */
-let schemaDuFichier: ReadonlyMap<string, unknown> | undefined;
-const schemaDe = (fichier: string): unknown => (schemaDuFichier ??= new Map(SCHEMA_DEFS.map((d) => [d.file, d.schema] as const))).get(fichier);
-
-/** Les documents de `cat`, tels qu'un lecteur d'espace les reçoit ; `undefined` : `cat` ne porte pas ce document. */
+/** Les documents de `cat`, tels qu'un lecteur d'espace les reçoit, leurs espaces de noms lus au plan généré
+ *  (`ESPACES_DU_FICHIER`) ; `undefined` : `cat` ne porte pas ce document. */
 const accesAuxDocumentsDe = (cat: Catalogue): AccesAuxDocuments => (fichier) => {
   const racine: unknown = Reflect.get(cat, fichier);
-  return racine === undefined ? undefined : { schema: schemaDe(fichier), racine };
+  return racine === undefined ? undefined : { espaces: ESPACES_DU_FICHIER[fichier] ?? [], racine };
 };
 
 const AUCUN: ReadonlySet<string> = new Set();

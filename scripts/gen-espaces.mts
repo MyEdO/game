@@ -32,7 +32,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import type { SchemaDef } from '../src/data/schemas/types';
-import type { AccesAuxDocuments, CollectionDeFichier, MarqueDeCollection } from '../src/data/schemas/grammaire/collection-cle';
+import type { AccesAuxDocuments, CollectionDeFichier, EspaceDuDocument, MarqueDeCollection } from '../src/data/schemas/grammaire/collection-cle';
 import {
   baseDe,
   champsDiscriminants,
@@ -157,7 +157,8 @@ interface CollectionDeCategorie {
 /** Tête du module des clés : le type d'une rangée de `DATASET_DE_LA_CATEGORIE` et de `DATASET_DE_L_ESPACE`
  *  (import de type seul, le module reste sans import exécutable). */
 const TYPE_DATASET_DE_CATEGORIE =
-  `import type { PasResolu } from './grammaire/cle-d-espace';\n\n` +
+  `import type { PasResolu } from './grammaire/cle-d-espace';\n` +
+  `import type { EspaceDuDocument } from './grammaire/collection-cle';\n\n` +
   `/** Une rangée de \`DATASET_DE_LA_CATEGORIE\` et de \`DATASET_DE_L_ESPACE\` : un dataset et le chemin de sa collection. */\n` +
   `export interface DatasetDeCategorie {\n  readonly cle: CleDeDataset;\n  readonly fichier: string;\n  readonly chemin: readonly PasResolu[];\n}\n\n`;
 
@@ -212,15 +213,16 @@ function cheminResolu(
 /** L'INDEX DES IDS (clé d'espace → ids, dans l'ordre de la donnée), les CLÉS DE DATASET et les documents
  *  de leur image. Les modules qui importent l'index se chargent ICI, par `import()` : l'appelant a déjà
  *  rendu l'index chargeable. */
-export async function indexDesIds(): Promise<{ table: Map<string, readonly string[]>; clesDeDataset: string[]; categories: [string, string][]; clesCodex: string[]; collections: CollectionDeCategorie[]; datasetsDeLEspace: [string, { readonly cle: string; readonly fichier: string; readonly chemin: readonly PasResolu[] }][]; racines: DocumentDeDataset[]; documents: DocumentDeLaBibliotheque[]; fichiersDeLAtelier: [string, string][]; valeursDeRegle: [string, string][] }> {
+export async function indexDesIds(): Promise<{ table: Map<string, readonly string[]>; clesDeDataset: string[]; categories: [string, string][]; clesCodex: string[]; collections: CollectionDeCategorie[]; datasetsDeLEspace: [string, { readonly cle: string; readonly fichier: string; readonly chemin: readonly PasResolu[] }][]; racines: DocumentDeDataset[]; documents: DocumentDeLaBibliotheque[]; fichiersDeLAtelier: [string, string][]; valeursDeRegle: [string, string][]; espacesDuFichier: [string, readonly EspaceDuDocument[]][] }> {
   const { SCHEMA_DEFS } = (await import('../src/data/schemas/_registry.generated')) as { SCHEMA_DEFS: SchemaDef[] };
-  const { atteindre, cleDesLibellesDeLaSource, collectionsDesDocuments, idsDeLEspace, lectureDeLEspace } = await import('../src/data/schemas/grammaire/collection-cle');
+  const { atteindre, cleDesLibellesDeLaSource, collectionsDesDocuments, espacesDuSchema, idsDeLEspace, lectureDeLEspace } = await import('../src/data/schemas/grammaire/collection-cle');
   const { lectureDuVocabulaire } = await import('../src/data/schemas/grammaire/vocabulaires');
   const { TYPES } = await import('../src/data/schemas/grammaire/ref');
   const { CATEGORY_DATASET_DERIVE, DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE, OBJECT_CATEGORY_DERIVE } = await import('../src/data/schemas/exposition-derivee');
   const brutParNom = new Map(SCHEMA_DEFS.map((d) => [d.file, JSON.parse(readFileSync(join(RACINE_DES_CATALOGUES, d.file), 'utf8')) as unknown]));
   const schemaParNom = new Map(SCHEMA_DEFS.map((d) => [d.file, d.schema]));
-  const acces: AccesAuxDocuments = (fichier) => (brutParNom.has(fichier) ? { schema: schemaParNom.get(fichier), racine: brutParNom.get(fichier) } : undefined);
+  const espacesParNom = new Map(SCHEMA_DEFS.map((d) => [d.file, espacesDuSchema(d.schema, d.file)]));
+  const acces: AccesAuxDocuments = (fichier) => (brutParNom.has(fichier) ? { espaces: espacesParNom.get(fichier)!, racine: brutParNom.get(fichier) } : undefined);
   const lire = (c: string) => lectureDuVocabulaire(c) ?? lectureDeLEspace(c, acces);
   const table = new Map<string, readonly string[]>();
   const poser = (cle: string): void => {
@@ -328,6 +330,7 @@ export async function indexDesIds(): Promise<{ table: Map<string, readonly strin
     fichiersDeLAtelier: [...new Set([...Object.values(CATEGORY_DATASET_DERIVE), ...Object.values(OBJECT_CATEGORY_DERIVE).map((r) => r.ds)].map((ds) => DATASET_FICHIER_DERIVE[ds]))]
       .sort(parUnitesDeCode).map((fichier): [string, string] => { const def = defParNom.get(fichier)!; return [fichier, join(def.root, def.file).split('\\').join('/')]; }),
     valeursDeRegle: regles.map((r) => [r.id, typeDeValeur(r)]),
+    espacesDuFichier: [...espacesParNom].filter(([, espaces]) => espaces.length).sort(([a], [b]) => parUnitesDeCode(a, b)),
   };
 }
 
@@ -339,7 +342,7 @@ function specificateur(sortie: string, chemin: string): string {
 
 /** Les sorties de la phase 2, rendues sans écrire, et ce dont leurs statistiques sont faites. */
 async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string, readonly string[]>; clesDeDataset: string[]; racines: DocumentDeDataset[]; documents: DocumentDeLaBibliotheque[] }> {
-  const { table, clesDeDataset, categories, clesCodex, collections, datasetsDeLEspace, racines, documents, fichiersDeLAtelier, valeursDeRegle } = await indexDesIds();
+  const { table, clesDeDataset, categories, clesCodex, collections, datasetsDeLEspace, racines, documents, fichiersDeLAtelier, valeursDeRegle, espacesDuFichier } = await indexDesIds();
   const GENERE = `// GÉNÉRÉ par scripts/gen-espaces.mts (phase 2 de \`npm run gen\`) — NE PAS ÉDITER À LA MAIN.\n`;
   const banniere =
     GENERE +
@@ -407,6 +410,11 @@ async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string
     ` *  d'un type (\`datasetDeLEspaceDuType\`, \`src/data/index.ts\`). */\n` +
     `export const DATASET_DE_L_ESPACE: Readonly<Record<string, DatasetDeCategorie>> = {\n` +
     datasetsDeLEspace.map(([e, { cle, fichier, chemin }]) => `  ${litteralJs(e)}: { cle: ${litteralJs(cle)}, fichier: ${litteralJs(fichier)}, chemin: [${chemin.map(litteralDePas).join(', ')}] },\n`).join('') +
+    `};\n\n` +
+    `/** ESPACES DE NOMS de chaque document qui en porte (\`espacesDuSchema\`, \`grammaire/collection-cle.ts\`) : où\n` +
+    ` *  \`lectureDeLEspace\` lit les ids d'une clé d'espace sans le schéma du document (#5256). */\n` +
+    `export const ESPACES_DU_FICHIER: Readonly<Record<string, readonly EspaceDuDocument[]>> = {\n` +
+    espacesDuFichier.map(([f, espaces]) => `  ${litteralJs(f)}: ${JSON.stringify(espaces)},\n`).join('') +
     `};\n`;
   const rang = new Map(documents.map((d, i) => [d.fichier, i]));
   const modRacines =
@@ -465,7 +473,7 @@ export const AMORCAGE_EN_DEUX_TEMPS = 'amorçage en deux temps de la phase 2 (TA
  *  `src/data/versionDataset.ts` et `src/data/index.ts` que la phase 2 charge : posés VIDES quand ils
  *  manquent (clone neuf, #2203 A2) ou ne se chargent pas (`moduleChargeable`, #4161), puis rendus. */
 const AMORCES_DES_MODULES = [
-  { chemin: SORTIE_CLES, amorce: TYPE_DATASET_DE_CATEGORIE + 'export const CLES_DE_DATASET = [] as const;\nexport type CleDeDataset = (typeof CLES_DE_DATASET)[number];\nconst CATEGORIES = {} as const;\nexport const CATEGORIE_CODEX_DU_FICHIER: Readonly<Record<string, string>> = CATEGORIES;\nexport type CategorieCodexDuFichier = typeof CATEGORIES;\nexport const CLES_CODEX = [] as const;\nexport type CleCodex = (typeof CLES_CODEX)[number];\nexport const DATASET_DE_LA_CATEGORIE: Readonly<Record<string, DatasetDeCategorie>> = {};\nexport const DATASET_DE_L_ESPACE: Readonly<Record<string, DatasetDeCategorie>> = {};\n' },
+  { chemin: SORTIE_CLES, amorce: TYPE_DATASET_DE_CATEGORIE + 'export const CLES_DE_DATASET = [] as const;\nexport type CleDeDataset = (typeof CLES_DE_DATASET)[number];\nconst CATEGORIES = {} as const;\nexport const CATEGORIE_CODEX_DU_FICHIER: Readonly<Record<string, string>> = CATEGORIES;\nexport type CategorieCodexDuFichier = typeof CATEGORIES;\nexport const CLES_CODEX = [] as const;\nexport type CleCodex = (typeof CLES_CODEX)[number];\nexport const DATASET_DE_LA_CATEGORIE: Readonly<Record<string, DatasetDeCategorie>> = {};\nexport const DATASET_DE_L_ESPACE: Readonly<Record<string, DatasetDeCategorie>> = {};\nexport const ESPACES_DU_FICHIER: Readonly<Record<string, readonly EspaceDuDocument[]>> = {};\n' },
   { chemin: SORTIE_RACINES, amorce: 'export const BIBLIOTHEQUE: Readonly<Record<string, unknown>> = {};\nexport const RACINES_VIVANTES: Readonly<Record<string, unknown>> = {};\n' },
 ];
 

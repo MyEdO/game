@@ -541,9 +541,8 @@ const lecturesParLecture = memoParIdentite((lire: LectureDIds) =>
  *  `cat` (`schemas/catalogue/marqueurs.ts`) : la porte de `schemas/catalogue/ids.ts`. */
 export const lecturesDesIds = (lire: LectureDIds, cat: Catalogue): LecturesDesIds => lecturesParLecture(lire)(cat);
 
-/** Les lectures HORS FENÊTRE (`lireLEspace`, fossile 8) sous le catalogue du processus : celles d'un module que le
- *  lecteur d'un catalogue (`schemas/catalogue/references.ts`, qui charge le registre généré) ne peut pas atteindre sans
- *  cycle — la façade `src/data/index.ts` et les modules du moteur que charge le registre. */
+/** Les lectures HORS FENÊTRE (`lireLEspace`, fossile 8, #5070) sous le catalogue du processus : celles d'un appelant
+ *  sans `cat`, que remplacent les lectures de `schemas/catalogue/ids.ts` sous le `cat` reçu. */
 export const lecturesDuProcessus = (): LecturesDesIds => lecturesDesIds(lireLEspace, catalogueDuProcessus());
 
 /** Refus d'un id qu'aucune entrée du catalogue de `type` ne porte : l'espace, et le registre d'un

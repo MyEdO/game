@@ -1,11 +1,14 @@
 /**
  * LECTURES d'ids et de spécialisations sous un CATALOGUE passé (#5070, `docs/plans/2026-11-25-composition-d-un-jeu.md`
  * § 5.1, point 2) : les lectures de `lecturesDesIds` (`grammaire/ref.ts`) sous la lecture des ids de `cat`
- * (`lecteurDe`, `references.ts`). Un module de `schemas/{grammaire,defs,defs-scenes}` lit par `lire.*` ou `marqueurs.ts`.
+ * (`lecteurDe`, `references.ts`), au `cat` reçu en dernier paramètre ; dans un raffinement, ce `cat` est celui de
+ * `lire.catalogueLu(…)`. #5256
  */
 import type { Catalogue } from './catalogue';
 import { lecteurDe } from './references';
 import { lecturesDesIds, type RefusDeSpec, type SousListe, type TypeEntite } from '../grammaire/ref';
+import { SOURCES_DE_SPECS } from '../grammaire/sourcesDeSpecs';
+import type { SpecsSource } from '../grammaire/valeurs';
 
 /** Les lectures liées à `cat`. */
 const sous = (cat: Catalogue) => lecturesDesIds(lecteurDe(cat), cat);
@@ -34,3 +37,11 @@ export const estSpecialisable = (type: TypeEntite, id: string, cat: Catalogue): 
 
 /** Le refus de la spécialisation `spec` de l'entrée `id` de `type` sous `cat`, `null` si elle est admise. */
 export const refusDeSpec = (type: TypeEntite, id: string, spec: string, cat: Catalogue): RefusDeSpec | null => sous(cat).refusDeSpec(type, id, spec);
+
+/** Le POOL de spécialisations d'une Compétence ou d'un Talent sous `cat` : celui de sa `specsSource` (`LDB 09 l.40`),
+ *  sinon ses entrées `specs[]` sans `pool: false`. */
+export function poolDeSpecs(def: { readonly specsSource?: SpecsSource; readonly specs?: readonly { readonly id: string; readonly pool?: boolean }[] }, cat: Catalogue): string[] {
+  if (!def.specsSource) return (def.specs ?? []).filter((e) => e.pool !== false).map((e) => e.id);
+  const source: { readonly univers: string; readonly pool?: string } = SOURCES_DE_SPECS[def.specsSource];
+  return [...(idsDeLEspaceSous(source.pool ?? source.univers, cat) ?? [])];
+}

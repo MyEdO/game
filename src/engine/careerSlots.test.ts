@@ -21,6 +21,9 @@ import {
 } from './careerSlots';
 import { levelsForCareer, specLabel, type CareerLevelData } from '../data';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 
 
 const hero = (over: Partial<Combatant> = {}): Combatant =>
@@ -372,5 +375,49 @@ describe('un emplacement « (Toutes) » couvre chaque spécialisation de son poo
   });
   it('l’entrée nue, sans spécialisation, ne le couvre pas', () => {
     expect(inCareerStatus([savoir], {}, 'savoir', undefined)).toBeNull();
+  });
+});
+
+describe('`slotCovers` et `wildcardSpecs` lisent le catalogue passé (#5256)', () => {
+  const source = { book: idDeFixture('book', 'livre-de-la-fixture-5256'), page: 1 };
+  const competence = { type: 'skills' as const, characteristic: 'dexterite' as const, acces: 'base' as const, source };
+  const CAT = catalogueDeTest({
+    'skills.json': [
+      { ...competence, id: 'cs-fermee', label: 'Fermée', specs: [{ id: 'cs-neuve', label: 'Neuve' }, { id: 'cs-hors-pool', label: 'Hors pool', pool: false }] },
+      { ...competence, id: 'cs-ouverte', label: 'Ouverte', specsOpen: true, specs: [{ id: 'cs-libellee', label: 'Libellée' }] },
+      { ...competence, id: 'cs-source', label: 'À source', specsSource: 'weaponGroupsMelee' },
+    ],
+    'talents.json': [{ id: 'cs-talent', type: 'talents', label: 'Talent', source, max: 1, test: null, specs: [{ id: 'cs-talent-neuve', label: 'Neuve' }] }],
+    'weaponGroups.json': [
+      { id: 'cs-groupe-neuf', type: 'weaponGroups', label: 'Mêlée neuve', kind: 'weapon', combat: 'melee', maniement: 'hampe', rendu: { id: idDeFixture('rendu', 'arme-blanche') }, source },
+      { id: 'cs-groupe-tir', type: 'weaponGroups', label: 'Tir', kind: 'weapon', combat: 'distance', maniement: 'hampe', rendu: { id: idDeFixture('rendu', 'arme-blanche') }, source },
+    ],
+  });
+  const joker = (kind: 'skill' | 'talent', optionId: string, specOptions?: string[]) =>
+    ({ key: 'k', level: 1, kind, entry: optionId, needsChoice: true, options: [{ label: optionId, optionId, wildcard: true, ...(specOptions ? { specOptions } : {}) }] });
+
+  it.each([
+    ['joker fermé, spécialisation du pool', joker('skill', 'cs-fermee'), 'cs-fermee', 'cs-neuve', true],
+    ['joker fermé, spécialisation hors pool (`pool: false`)', joker('skill', 'cs-fermee'), 'cs-fermee', 'cs-hors-pool', false],
+    ['joker fermé, spécialisation inconnue', joker('skill', 'cs-fermee'), 'cs-fermee', 'cs-inconnue', false],
+    ['joker fermé, sans spécialisation', joker('skill', 'cs-fermee'), 'cs-fermee', undefined, false],
+    ['joker restreint, spécialisation des options', joker('skill', 'cs-fermee', ['cs-neuve']), 'cs-fermee', 'cs-neuve', true],
+    ['joker restreint, spécialisation du catalogue hors des options', joker('skill', 'cs-fermee', ['cs-autre']), 'cs-fermee', 'cs-neuve', false],
+    ['entrée ouverte, texte libre', joker('skill', 'cs-ouverte'), 'cs-ouverte', 'Texte libre', true],
+    ['entrée ouverte, libellé d’une spécialisation du catalogue', joker('skill', 'cs-ouverte'), 'cs-ouverte', 'Libellée', false],
+    ['joker à `specsSource`, id de l’univers du catalogue', joker('skill', 'cs-source'), 'cs-source', 'cs-groupe-neuf', true],
+    ['joker à `specsSource`, id hors du filtre de l’univers', joker('skill', 'cs-source'), 'cs-source', 'cs-groupe-tir', false],
+    ['Talent joker fermé', joker('talent', 'cs-talent'), 'cs-talent', 'cs-talent-neuve', true],
+  ] as const)('%s', (_, slot, optionId, spec, couvert) => {
+    expect(slotCovers(slot, optionId, spec, CAT)).toBe(couvert);
+  });
+
+  it('une spécialisation présente seulement au catalogue passé n’est pas couverte sous le catalogue du processus', () => {
+    expect(slotCovers(joker('skill', 'cs-source'), 'cs-source', 'cs-groupe-neuf', catalogueDuProcessus())).toBe(false);
+  });
+
+  it('`wildcardSpecs` lit le pool d’une `specsSource` sous le catalogue passé', () => {
+    expect(wildcardSpecs({ optionId: 'cs-source' }, 'skill', CAT)).toEqual(['cs-groupe-neuf']);
+    expect(wildcardSpecs({ optionId: 'cs-fermee' }, 'skill', CAT)).toEqual(['cs-neuve']);
   });
 });
