@@ -43,7 +43,7 @@ import { MANANN_FACTORS, BOARD_EVENTS, PORT_EVENTS, FAST_VOYAGE_PALIERS } from '
 import { RIVER_PERILS } from '../engine/riverNavigation';
 import { MORALE_FACTORS, MORALE_BANDS } from '../engine/crewMorale';
 import { DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE, DATASETS_EDITABLES_DERIVE } from './schemas/exposition-derivee';
-import { poserRegimeVivant } from './schemas/grammaire/idsVivants';
+import { poserRegimeVivant } from './lecturesDuProcessus';
 import { atteindre, elementDeLaListe, idsDeLEspace, lectureDeLEspace, renvoiDeLEspace, type AccesAuxDocuments } from './schemas/grammaire/collection-cle';
 import { estPrefixeDeSuite, lireCleDEspace, pasDeLaSuite, suiteAvecPas } from './schemas/grammaire/cle-d-espace';
 import { lectureDuVocabulaire } from './schemas/grammaire/vocabulaires';

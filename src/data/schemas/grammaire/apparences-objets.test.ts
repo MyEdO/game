@@ -60,7 +60,7 @@ describe('apparences d’objets d’auteur : références validées au parse de 
 
   it('un custom sans identité de catalogue n’admet aucune apparence', () => {
     for (const [schema, discriminant] of [[giveTrappingSchema, { type: 'giveTrapping' }], [gameOpSchema, { op: 'giveTrapping' }]] as const) {
-      expect(schema.safeParse({ ...discriminant, custom: 'Souvenir' }).success).toBe(true);
+      expect(parserSousCatalogue(schema, { ...discriminant, custom: 'Souvenir' }, catalogueDuProcessus()).success).toBe(true);
       const refus = parserSousCatalogue(schema, { ...discriminant, custom: 'Souvenir', apparence: { id: 'cape' } }, catalogueDuProcessus());
       expect(refus.success).toBe(false);
       if (!refus.success) expect(refus.error.message).toContain('custom');

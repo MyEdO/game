@@ -2,11 +2,11 @@ import { nommerChamps, nommerNoeud, metasExtra, valeursDe, type MetaChamp, type 
 /**
  * FABRIQUE DE RÉFÉRENCE (#1466) — la seule façon de désigner une entité par son id.
  *
- * `ref(type)` construit ET ENREGISTRE le nœud FINAL : l'id est refiné AU PARSE contre l'INDEX DES
- * IDS `IDS_PAR_ESPACE` (`npm run gen`), si bien qu'une référence morte casse au chargement, en
- * test et à la sauvegarde du Compendium — sans qu'aucune garde nominative n'ait à l'énumérer. La
- * fabrique n'expose aucun nœud extensible : zod 4.4.3 perd le registre et la `.meta()` au `.extend`,
- * la composition se fait donc ICI via `extra`.
+ * `ref(type)` construit ET ENREGISTRE le nœud FINAL : l'id est refiné AU PARSE contre le catalogue de la
+ * FENÊTRE du jugement (`parserSousCatalogue`, `jugerSousCatalogue`, `schemas/catalogue/references.ts`), si bien
+ * qu'une référence morte casse au chargement, en test et à la sauvegarde du Compendium — sans qu'aucune garde
+ * nominative n'ait à l'énumérer ; hors fenêtre, le jugement LÈVE. La fabrique n'expose aucun nœud extensible :
+ * zod 4.4.3 perd le registre et la `.meta()` au `.extend`, la composition se fait donc ICI via `extra`.
  *
  * PORTÉE LOCALE (#2968 P-local) : `ref(portee)` désigne une entrée d'une collection du MÊME document, même
  * graphie `{ id }`, et `refs(portee)` une liste de ses ids. L'objet qui porte cette collection OUVRE la
@@ -16,7 +16,6 @@ import { nommerChamps, nommerNoeud, metasExtra, valeursDe, type MetaChamp, type 
  */
 import { z } from 'zod';
 import '../../../lib/zodEnFrancais';
-import { IDS_PAR_ESPACE } from '../../_ids.generated';
 import type { IdsParEspace } from '../_ids.generated';
 import { ESPACES_DU_FICHIER, type CategorieCodexDuFichier } from '../_cles-de-dataset.generated';
 import {
@@ -32,14 +31,12 @@ import {
 } from './cle-d-espace';
 import { REGISTRE_DU_VOCABULAIRE_D_ART } from '../_vocabulaires-d-art.generated';
 import { norm } from '../../../lib/normalize';
-import { idsVivants } from './idsVivants';
 import { marquerProduit, produitDe } from './interne/produits';
 import { declarationDeFeuilleDId as declarationLue, declarerFeuilleDId, estFeuilleDId as feuilleLue, typeDeFeuilleDId as typeLu } from './interne/feuilles';
 import { declarationDeFeuilleDeSpec as declarationDeSpecLue, declarerFeuilleDeSpec } from './interne/feuillesDeSpec';
 import { enfantsDe } from './descente';
 import { listeSansCle } from './liste-sans-cle';
 import type { Catalogue } from '../catalogue/catalogue';
-import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { entreeOuverte, marqueurDeLaForme, porteLeMarqueur, type FormeDeMarqueur, type MarqueurDe } from '../catalogue/marqueurs';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 
@@ -214,24 +211,6 @@ export function espaceDe(type: TypeEntite): string {
   return TYPES[type].espace;
 }
 
-/** Espace FIGÉ du registre généré, en `Set` construit une fois par clé d'espace. */
-const figes = new Map<string, ReadonlySet<string>>();
-function fige(cle: string): ReadonlySet<string> | undefined {
-  const liste = IDS_PAR_ESPACE[cle];
-  if (!liste) return undefined;
-  let ids = figes.get(cle);
-  if (!ids) figes.set(cle, (ids = new Set(liste)));
-  return ids;
-}
-
-/**
- * Lecture des ids d'un espace HORS FENÊTRE, par sa clé, FOSSILE 8 (#5070) : la MÉMOIRE d'abord (`idsVivants`, second
- * régime déclaré par `_ids.generated.ts`), sinon l'INDEX DES IDS généré. `undefined` : l'espace n'existe pas.
- */
-function lireLEspace(cle: string): ReadonlySet<string> | undefined {
-  return idsVivants(cle) ?? fige(cle);
-}
-
 /** Lecture des ids d'un espace par sa clé : `undefined`, aucun espace. #5070 */
 export type LectureDIds = (cle: string) => ReadonlySet<string> | undefined;
 
@@ -263,8 +242,15 @@ const FENETRE_DE_FORME: Fenetre = { ids: () => TOUS_LES_IDS };
 /** La fenêtre posée, le temps d'un `sousLaFenetre` ; `undefined` hors de lui. */
 let fenetre: Fenetre | undefined;
 
-/** La lecture des ids que lit un jugement : celle de la fenêtre, sinon `lireLEspace`. */
-const lectureCourante = (): LectureDIds => fenetre?.ids ?? lireLEspace;
+/** La fenêtre posée ; hors d'elle, une lecture d'ids ou de catalogue LÈVE : un jugement se fait sous un catalogue
+ *  (`parserSousCatalogue`, `jugerSousCatalogue`, `schemas/catalogue/references.ts`). */
+function fenetreCourante(): Fenetre {
+  if (!fenetre) throw new Error('Lecture d’ids hors de la fenêtre d’un catalogue : jugez sous `parserSousCatalogue` ou `jugerSousCatalogue` (`schemas/catalogue/references.ts`).');
+  return fenetre;
+}
+
+/** La lecture des ids que lit un jugement : celle de la fenêtre. */
+const lectureCourante = (): LectureDIds => fenetreCourante().ids;
 
 /** Ids d'un espace DÉSIGNÉ, à la lecture courante. */
 const lecteurCourant = (cle: string, site: string): ReadonlySet<string> => idsDesignes(lectureCourante(), cle, site);
@@ -286,16 +272,15 @@ function sousLaFenetre<T>(f: Fenetre, juger: () => T): T {
   }
 }
 
-/** Le catalogue que juge un raffinement : celui de la fenêtre ; hors d'elle, FOSSILE de la fenêtre (#5070), celui du
- *  processus (`catalogueDuProcessus`) ; la fenêtre de forme n'en porte aucun. */
+/** Le catalogue que juge un raffinement : celui de la fenêtre ; la fenêtre de forme n'en porte aucun. */
 const catalogueDeLaFenetre = (): Catalogue => {
-  if (!fenetre) return catalogueDuProcessus();
-  if (!fenetre.cat) throw new Error('La fenêtre de forme ne porte aucun catalogue.');
-  return fenetre.cat;
+  const { cat } = fenetreCourante();
+  if (!cat) throw new Error('La fenêtre de forme ne porte aucun catalogue.');
+  return cat;
 };
 
 /** Un raffinement de catalogue juge-t-il ? Pas sous la fenêtre de forme. */
-const jugeLeCatalogue = (): boolean => fenetre === undefined || fenetre.cat !== undefined;
+const jugeLeCatalogue = (): boolean => fenetreCourante().cat !== undefined;
 
 /** Les champs DISCRIMINANTS que le plan généré (`ESPACES_DU_FICHIER`) déclare à l'espace `espace` (paramètre
  *  `espace.discriminant` de son def). */
@@ -558,10 +543,6 @@ const lecturesParLecture = memoParIdentite((lire: LectureDIds) =>
  *  `cat` (`schemas/catalogue/marqueurs.ts`) : la porte de `schemas/catalogue/ids.ts`. */
 export const lecturesDesIds = (lire: LectureDIds, cat: Catalogue): LecturesDesIds => lecturesParLecture(lire)(cat);
 
-/** Les lectures HORS FENÊTRE (`lireLEspace`, fossile 8, #5070) sous le catalogue du processus : celles d'un appelant
- *  sans `cat`, que remplacent les lectures de `schemas/catalogue/ids.ts` sous le `cat` reçu. */
-export const lecturesDuProcessus = (): LecturesDesIds => lecturesDesIds(lireLEspace, catalogueDuProcessus());
-
 /** Refus d'un id qu'aucune entrée du catalogue de `type` ne porte : l'espace, et le registre d'un
  *  vocabulaire d'art (`REGISTRE_DU_VOCABULAIRE_D_ART`). */
 export function refMorte(type: TypeEntite, id: string): string {
@@ -636,18 +617,16 @@ export function espacesDesignes(lire: LectureDIds): string[] {
 }
 
 /**
- * Schéma d'un id NU de `type` : refiné contre le registre, typé `Id<type, sousListe>` à la sortie, l'union générée de son espace. C'est la
- * FEUILLE porteuse de la référence, et la SEULE vérification d'un id contre le registre sous
+ * Schéma d'un id NU de `type` : refiné contre le catalogue jugé, typé `Id<type, sousListe>` à la sortie, l'union générée de son espace. C'est la
+ * FEUILLE porteuse de la référence, et la SEULE vérification d'un id contre le catalogue sous
  * `src/data/schemas` : au parse de mesure (`mesureDuParse`), chaque validation réussie y émet un
  * REPÈRE, que le volet SLOTS de `docs/structures-donnees.md` lit comme le côté DÉCLARÉ.
  *
- * La liste admise se LIT À CHAQUE VALIDATION, parce que le registre a deux régimes déclarés
- * (`_ids.generated.ts`) : le fichier généré figé au commit, et le RECALCUL sur les racines vivantes,
- * refait par version du dataset à toute écriture du seam (`src/data/overrides.ts`). Les schémas, eux, se
- * construisent UNE fois au chargement du module : une lecture faite à la construction rendrait une
- * entité créée au Compendium invalide pour toute donnée qui la référence. La construction ne lit pas
- * la table (`idsVivants.ts`, en-tête) : un espace désigné et absent LÈVE au parse, et
- * `espaces-contrat.test.ts` exige la cible de chaque désignation (`espacesDesignes`).
+ * La liste admise se LIT À CHAQUE VALIDATION, sur le catalogue de la fenêtre du jugement (`sousLeCatalogue`) : les
+ * schémas, eux, se construisent UNE fois au chargement du module, et une lecture faite à la construction rendrait une
+ * entité créée au Compendium invalide pour toute donnée qui la référence. La construction ne lit aucun catalogue : un
+ * espace désigné et absent LÈVE au parse, et `espaces-contrat.test.ts` exige la cible de chaque désignation
+ * (`espacesDesignes`).
  *
  * `portee` : un id ABSENT de l'espace désigne une entrée de la collection de la PORTÉE LOCALE `portee`
  * (objets de la campagne, `OBJETS_DU_PROJET`) : l'objet qui l'ouvre (`ouvrirPortees`) le juge et en émet le

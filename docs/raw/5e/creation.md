@@ -451,6 +451,10 @@ La somme de départ dépend du *Status* (`CRB 016 l.13`). Table (`CRB 016 l.15-2
 
 L'argent achète d'autres *Trappings* ou s'épargne ; prix et valeur des pièces sont au chapitre 11 (`CRB 016 l.27`).
 
+### Jeu sans MJ (règle 7) — entrée d'un héros au niveau N
+
+Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 2026-11-29, verbatim au ticket #5303 : créé au niveau 1, le héros reçoit les PX qu'il faut et les dépense selon le plan conseillé du noyau, en 4e comme en 5e, comme les prétirés du Zoo impérial. Sa Richesse de départ se tire au Statut du niveau atteint (`CRB 016 l.15-21` ; prétirés de niveau 2, `ZI 14 l.57-62`, voir les prétirés officiels de l'Atlas 4e) ; ses possessions sont celles de la création au niveau 1 seulement, dont les dotations du niveau 2 que la création accorde (`CRB 013 l.11-13`), aucune dotation des niveaux suivants (« You will have to acquire the Trappings of higher Career Levels by yourself. » — `CRB 018 l.77`). Code : `porterAuNiveau` et `planDuNiveau` (`src/noyau/monde/planDuNiveau.ts`), `richesseDeLEngagement` (`src/noyau/creation/engagement.ts`).
+
 ## Blessures (Wounds)
 
 > « Wounds = Strength Bonus (SB) + Willpower Bonus (WPB) + 2 × Toughness Bonus (TB) » — `CRB 016 l.33`

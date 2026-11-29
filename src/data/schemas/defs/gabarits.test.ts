@@ -29,7 +29,7 @@ const refus = (s: z.ZodType, doc: unknown): string => {
 
 describe('gabarits.json — facteurs de carrure (#2972)', () => {
   it('le document réel parse', () => {
-    expect(schema.safeParse(gabaritsJson).success).toBe(true);
+    expect(parserSousCatalogue(schema, gabaritsJson, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('un facteur requis absent ou non positif est refusé', () => {
