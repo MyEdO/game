@@ -126,6 +126,8 @@ const STATE_FIELDS = {
   // transitions (`resetOn: []`), embarqué au snapshot par ce manifeste (patron `campaignDoc`) ;
   // vidé en nouvelle partie (`lancerLaScene` → reset à l'init).
   sceneInstances: { init: {}, resetOn: [] },
+  // Fiches des PNJ de scène (#2333) : même portée que `sceneInstances`, à la même clé de scène.
+  fichesDesPnj: { init: [], resetOn: [] },
   // Commandes d'interlude (LDB 22-23) : purgées explicitement à l'ouverture du prochain interlude
   // (`ouvrirLInterlude`), jamais par `resetFields` (elles doivent SURVIVRE au combat/aux scènes entre-temps).
   pendingOrders: { init: [], resetOn: [] },

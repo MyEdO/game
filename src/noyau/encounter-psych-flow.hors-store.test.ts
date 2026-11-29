@@ -11,7 +11,7 @@ import { createHero } from '../engine/character';
 import { DEFAULT_RELIEF_DEFAULTS, DEFAULT_ROOF_DEFAULTS, type Scene, type SceneEntity } from './monde/scene';
 import { type CustomStatblock } from '../engine/statblock';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { initialNet } from './etat';
 import { ligneDe } from '../engine/modLine.testkit';
 import { ciblesDePulsion, psychTest, sansPeurLabel } from '../engine/psychology';
@@ -40,7 +40,6 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /** Le résolveur de preset du narratif chargé sur le banc. */
-const presetPnjById = (id: string) => presetDuNarratif(banc.getState().campaignNarratif)(id);
 
 const TERREUR2: CustomStatblock = { type: 'statblock', label: 'Spectre', char: { force: 30, endurance: 30, 'force-mentale': 30 }, traits: [{ id: 'terreur', value: 2 }] };
 const ELFE: CustomStatblock = { type: 'statblock', label: 'Elfe', char: { B: 10 }, groups: ['elfe'] };
@@ -77,21 +76,21 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
   });
 
   it('sceneFearSources ne dérive QUE les entités « personnage » (ignore props/heroStart)', () => {
-    const sources = sceneFearSources(
-      scene([
+    const sources = sceneFearSources({
+      ...banc.getState(),
+      scene: scene([
         ent({ id: 'pnj', statblock: TERREUR2 }),
         ent({ id: 'porte', kind: 'prop', decor: { id: 'Tonneau' } }),
         ent({ id: 'depart', kind: 'heroStart' }),
       ]),
-      presetPnjById,
-    );
+    });
     expect(sources.map((s) => s.id)).toEqual(['pnj']);
     expect(sources[0].causesTerreur).toBe(2);
   });
 
   it('sceneFearSources honore le `presetId` : le PNJ nommé garde SA fiche (même résolution que combatSlice/tavernFlow)', () => {
     banc.setState({ campaignNarratif: { ...emptyNarratif(), presetsPnj: [{ id: 'pnj-nomme', base: { id: 'humain' }, profil: { label: 'Nommé Test', traits: [{ id: 'terreur', value: 2 }] } }] } });
-    const src = sceneFearSources(scene([ent({ id: 'pnj', presetId: 'pnj-nomme' })]), presetPnjById)[0];
+    const src = sceneFearSources({ ...banc.getState(), scene: scene([ent({ id: 'pnj', presetId: 'pnj-nomme' })]) })[0];
     expect(src.label).toBe('Nommé Test');
     expect(src.causesTerreur).toBe(2);
   });
@@ -499,7 +498,7 @@ describe('encounterPsychFlow — l’objet porté comme source de rencontre (#30
     expect(bande?.psychologieDeRencontre?.sourceId).not.toBe('voyageur');
     expect(bande?.participants?.map((p) => p.id)).toEqual([h.id]);
 
-    const porteurs = sceneFearSources(s, presetPnjById, objetDuNarratif(narratif));
+    const porteurs = sceneFearSources({ ...banc.getState(), scene: s });
     expect(groupesDe(porteurs[0])).not.toContain(groupe);
     expect(groupesPercus(porteurs[0])).not.toContain(groupe);
     banc.getState().jetLancer('cascadeEnBande', h.id);

@@ -356,7 +356,7 @@ import {
 import { ecrireLesBlessuresDeLaBete } from '../engine/possession';
 import { checkPartyWiped } from './partyWipe';
 import { choixDeCiblesDuSort, filtreDeCiblesDuSort } from './reglagesDIncantation';
-import { nomDIndividu } from './monde/sceneNpc';
+import { ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
 import { progresDeRecharge } from './progresEtendu';
 import { touchActors, windsMagicModOf, seaMagicContext, ventsAnnonces } from './combatOrParty';
@@ -623,7 +623,7 @@ import {
   occupied, moveEnv, inRect,
   isFlankOrRear, seesInDark, smokeOf, porteeEnCases,
 } from './monde/combatGeometry';
-import { displaceSmaller, removeEntities, applyZoneCrossings } from './combatPlacement';
+import { displaceSmaller, garderLesFichesDesPnj, removeEntities, applyZoneCrossings } from './combatPlacement';
 import { releaseSeat, releaseUnavailableSeats } from './monde/seating';
 import { resolveWeaponArea, areaTargets, blastRadiusTiles, type AreaTargets } from './combatArea';
 import { combatAdvanceBlocked } from './combatGate';
@@ -7981,7 +7981,16 @@ export function finalizeBattle(get: Get, set: SetFn): void {
     const c = battle.combatants.find((x) => x.id === h.id && x.kind === 'heros');
     return c ? sortieDeRencontre(h, c, sortieDuReport) : h;
   });
+  // Les PNJ de la scène qui tiennent encore sortent de même, sur leur fiche d'avant (`ficheDuPnjDeScene`) dont ils
+  // gardent le camp et la monture, que la déclaration du membre posait pour cette rencontre. #2333
+  const scene = get().scene;
+  const entIds = new Set(scene?.entities.map((e) => e.id));
+  const fichesDesPnj = battle.combatants.flatMap((c) => {
+    const avant = entIds.has(c.id) && !isOutOfAction(c) && !party.some((h) => h.id === c.id) ? ficheDuPnjDeScene(get(), c.id) : undefined;
+    return avant ? [{ ...sortieDeRencontre(avant, c, sortieDuReport), kind: avant.kind, mountable: avant.mountable }] : [];
+  });
   set({ party: newParty });
+  garderLesFichesDesPnj(get, set, fichesDesPnj);
   endLines.push(...sortieDuReport.lignes);
   if (endLines.length) get().ecrireAuJournal(endLines);
   // #30/#296 — Blessures de COQUE persistantes : si une coque du combat EST le navire de campagne
@@ -7999,12 +8008,8 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // Combatant.id === SceneEntity.id) et hors d'action quitte la scène. Victoire → les ennemis sont tous
   // hors d'action = retirés ; défaite → ennemis vivants = conservés ; les héros du groupe ne sont jamais
   // des entités de scène (jamais touchés).
-  const scene = get().scene;
-  if (scene) {
-    const entIds = new Set(scene.entities.map((e) => e.id));
-    const fallen = battle.combatants.filter((c) => entIds.has(c.id) && isOutOfAction(c)).map((c) => c.id);
-    if (fallen.length) removeEntities(get, set, fallen);
-  }
+  const fallen = battle.combatants.filter((c) => entIds.has(c.id) && isOutOfAction(c)).map((c) => c.id);
+  if (fallen.length) removeEntities(get, set, fallen);
   // Possession en pièce (#618 SOCLE POSSESSIONS) — convention `Combatant.id === Possession.uid` (`pos-N`).
   // Morte → `destroyed:true` (items/cargo restent CO-LOCALISÉS sur la Possession, comme la bête abandonnée en
   // voyage, `travelFlow.ts`) ; une bête vivante garde ses Blessures courantes (`ecrireLesBlessuresDeLaBete`) ;

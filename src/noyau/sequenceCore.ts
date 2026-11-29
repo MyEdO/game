@@ -54,6 +54,8 @@ import type {
   SequenceThrowOutcome,
 } from '../engine/sequenceVocab';
 import { actorIn } from './monde/combatants';
+import { acteurOuPnjDeScene } from './monde/sceneNpc';
+import { garderLesFichesDesPnj } from './combatPlacement';
 import { battleRng } from './battleRng';
 import { t } from '../i18n';
 
@@ -279,6 +281,7 @@ export const DECROISSANCE_DU_TOUR: readonly GameOp[] = [{ op: 'spendAdvantage', 
  */
 export function sequenceRoundOps<P>(
   get: Get,
+  set: Set,
   seq: SequenceState<P>,
   round: number,
   targets: SequenceRoundActors,
@@ -299,11 +302,15 @@ export function sequenceRoundOps<P>(
     appliquer(PERTE_DU_TOUR, targets.perdants);
     appliquer(DECROISSANCE_DU_TOUR, (targets.tous ?? []).filter((id) => !targets.vainqueurs?.includes(id) && !targets.perdants?.includes(id)));
   }
+  // L'attrition frappe aussi le PNJ de scène (`acteurOuPnjDeScene`), dont la fiche se garde ; l'Avantage d'un camp sans
+  // fiche reste à la charge utile du domaine (`TavernPayload.advantage`). #2333
   if (decl.attrition?.length && !conclut) {
     for (const id of targets.tous ?? []) {
-      const c = porteur(id);
+      const c = acteurOuPnjDeScene(get(), id);
       const every = c ? sequenceAttritionEvery(seq.parametres, c) : 0;
-      if (c && every > 0 && round % every === 0) lines.push(...applyOps(c, [...decl.attrition], { idNeuf: get().forgerUnId, rng: battleRng(), caster: c }).lignes);
+      if (!c || every <= 0 || round % every !== 0) continue;
+      lines.push(...applyOps(c, [...decl.attrition], { idNeuf: get().forgerUnId, rng: battleRng(), caster: c }).lignes);
+      if (!actorIn(get(), id)) garderLesFichesDesPnj(get, set, [c]);
     }
   }
   return lines;
@@ -462,7 +469,7 @@ export function closeSequenceRound(get: Get, set: Set, mancheClose: MancheClose)
   // le verdict NOMME — le réducteur du domaine, lui, ne mute rien. La manche qui CONCLUT (verdict de
   // fin, ou borne atteinte) est dite comme telle : l'attrition ne frappe que les manches qui passent.
   const effets = verdict.porteurs
-    ? sequenceRoundOps(get, apres, apres.manche, verdict.porteurs, verdict.suite === 'fin' || borne)
+    ? sequenceRoundOps(get, set, apres, apres.manche, verdict.porteurs, verdict.suite === 'fin' || borne)
     : [];
   for (const l of [...(verdict.log ?? []), ...effets]) get().ecrireAuJournal(l);
   // Fin de la séquence : son issue, sinon l'abandon demandé (`SequenceState.abandon`), sinon la borne.

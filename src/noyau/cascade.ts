@@ -24,6 +24,9 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { Applique, FaitApplique } from '../engine/faits';
+import { sortieDeRencontre } from '../engine/persistence';
+import { ficheDuPnjDeScene } from './monde/sceneNpc';
+import { garderLesFichesDesPnj } from './combatPlacement';
 import type { Combatant, Difficulty } from '../engine/types';
 import { sommeDesModificateursDR } from '../engine/combat';
 import { roll, d100, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
@@ -1578,13 +1581,19 @@ export function reprendreLaPile(get: Get, set: Set): void {
 
 /** LA SORTIE UNIQUE du PNJ hébergé (`pnjHeberge`) : il quitte les acteurs en jeu quand plus rien ne le porte — ni
  *  l'incantation (`pendingCast`), ni une étape de la séquence au slot ou en pile (`porteursDeLEtape`), Colère des dieux
- *  et Test qui la suit compris. #5166 */
+ *  et Test qui la suit compris —, et sa fiche se garde (`garderLesFichesDesPnj`) au sortir de cette rencontre
+ *  (`sortieDeRencontre`), comme la cible d'une série d'attaques subies (`fermerLaSerieSubie`). #5166 #2333 */
 export function libererLePnjHeberge(get: Get, set: Set): void {
   const s = get();
-  const id = s.pnjHeberge?.combattant.id;
-  if (id === undefined || s.pendingCast?.casterId === id) return;
-  if ([s.pendingCascade, ...s.suspendedCascades].some((c) => c?.participants.some((st) => porteursDeLEtape(st).includes(id)))) return;
+  const heberge = s.pnjHeberge?.combattant;
+  if (heberge === undefined || s.pendingCast?.casterId === heberge.id) return;
+  if ([s.pendingCascade, ...s.suspendedCascades].some((c) => c?.participants.some((st) => porteursDeLEtape(st).includes(heberge.id)))) return;
   set({ pnjHeberge: null });
+  const avant = ficheDuPnjDeScene(get(), heberge.id);
+  if (!avant) return;
+  const sortie: Applique = { lignes: [], faits: [] };
+  garderLesFichesDesPnj(get, set, [sortieDeRencontre(avant, heberge, sortie)]);
+  if (sortie.lignes.length) get().ecrireAuJournal(sortie.lignes);
 }
 
 /** La séquence du slot est celle d'un pilote À CONTEXTE, hors combat (#4075) : la condition sous laquelle

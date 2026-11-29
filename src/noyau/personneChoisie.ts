@@ -16,8 +16,7 @@ import { chebyshev, type GridPt } from '../engine/grid';
 import { isOutOfAction } from '../engine/conditions';
 import { ciblePsy, refDeCible } from '../engine/psych/ciblage';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
-import { sceneNpc } from './monde/sceneNpc';
+import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { inBattleId } from './monde/combatants';
 import type { EtatDeJeu } from './etat';
 import type { SceneEntity } from './monde/scene';
@@ -35,7 +34,7 @@ export interface Personne {
 const personneDe = (c: Combatant, label: PlayerText, pos?: GridPt): Personne =>
   ({ id: c.id, label, camp: campOf(c), ...(pos ? { pos } : {}) });
 
-type EtatDesPersonnes = EntreesDeLaConnaissance & Pick<EtatDeJeu, 'battle' | 'party' | 'campaignNarratif' | 'personnesVues'>;
+type EtatDesPersonnes = EntreesDeLaConnaissance & Pick<EtatDeJeu, 'battle' | 'party' | 'campaignNarratif' | 'personnesVues' | 'pnjHeberge' | 'fichesDesPnj'>;
 type Perception = (c: Combatant, enVue: boolean) => Personne | undefined;
 
 function personnesRetenues(s: EtatDesPersonnes, cible: Combatant, percevoir: Perception, retenirEntite: (e: SceneEntity, enVue: boolean) => boolean): Personne[] {
@@ -50,13 +49,11 @@ function personnesRetenues(s: EtatDesPersonnes, cible: Combatant, percevoir: Per
     return retenues;
   }
   for (const c of s.party) if (!c.dead) retenir(c, true);
-  const presetDe = presetDuNarratif(s.campaignNarratif);
-  const resolveTrapping = objetDuNarratif(s.campaignNarratif);
   for (const e of s.scene?.entities ?? []) {
     if (e.kind !== 'personnage') continue;
     const enVue = entiteConnue(s, e);
     if (!retenirEntite(e, enVue)) continue;
-    const c = sceneNpc(s.scene, e.id, presetDe, resolveTrapping);
+    const c = ficheDuPnjDeScene(s, e.id);
     if (c) retenir(c, enVue);
   }
   return retenues;

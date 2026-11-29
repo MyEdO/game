@@ -42,7 +42,7 @@ import { verdictApprentissage } from '../engine/grimoire';
 import { isMagicMissile } from '../engine/magic';
 import { applyFall } from '../engine/movement';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { acteurOuPnjDeScene, sceneNpc } from './monde/sceneNpc';
+import { acteurOuPnjDeScene, ficheDuPnjDeScene, type EtatDesFichesDePnj } from './monde/sceneNpc';
 import {
   refusDesSortsChoisis,
   sortsImprimes,
@@ -1752,8 +1752,8 @@ function priantDeLaPetitePriere(s: Pick<Jeu, 'party'>, e: Extract<Effect, { type
 
 /** Le soigneur de l'effet `medicalAid` : sa fiche, sa Guérison, son Bonus d'Intelligence et les actes qu'il pratique
  *  (`pratiqueLActe`), ou la raison qu'il ne soigne pas. LDB 09 l.30 ; LDB 10 l.184 ; LDB 75 ; PUR. */
-function soigneurDuSoinPayant(s: Pick<Jeu, 'scene' | 'campaignNarratif'>, e: Extract<Effect, { type: 'medicalAid' }>): MedicNpc | { refus: string } {
-  const npc = sceneNpc(s.scene, e.entityId.id, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif));
+function soigneurDuSoinPayant(s: EtatDesFichesDePnj, e: Extract<Effect, { type: 'medicalAid' }>): MedicNpc | { refus: string } {
+  const npc = ficheDuPnjDeScene(s, e.entityId.id);
   if (!npc) return { refus: t('eff.medecinSansPnj', { id: e.entityId.id || '(aucun)' }) };
   if (!possesses(npc, { id: HEAL_SKILL })) return { refus: t('eff.medecinSansCompetenceDeSoin', { name: nomDe(npc) }) };
   const acts = (e.acts ?? []).filter((a) => pratiqueLActe(npc, a.act));

@@ -27,6 +27,7 @@ import { testerLaTraverseeDeZone } from './combat/triggeredTest';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
 import { placeCombatant } from './monde/spawn';
 import { nomDe } from '../engine/nom';
+import { registreAvecLesFiches } from './monde/sceneNpc';
 
 /** Perturbante (LDB 62 l.272-274) : le recul de `target` d'au plus `tiles` cases dans la direction opposée à
  *  l'attaquant (cases praticables et libres seulement), sans le poser : sa case d'arrivée et les cases reculées. PUR. */
@@ -93,7 +94,8 @@ function nearestFreeOutside(scene: Scene, battle: BattleState, c: Combatant, mov
  *  FUNNEL PARTAGÉ de toute suppression d'entité : l'assise (`Scene.seatAssignments`) et les appuis
  *  (`normaliserLesAppuis`) y sont renormalisés DANS LA MÊME écriture de scène — un meuble ou un PNJ qui disparaît ne
  *  laisse pas sa place derrière lui, ce qui était posé dessus retombe au sol, et aucun appelant n'a à s'en souvenir.
- *  L'entrée des objets au sol (`objetsAuSol`) d'un décor retiré part dans la même écriture. */
+ *  L'entrée des objets au sol (`objetsAuSol`) d'un décor retiré et la fiche gardée d'un PNJ retiré (`fichesDesPnj`) partent
+ *  dans la même écriture. */
 export function removeEntities(get: Get, set: SetFn, ids: string[]) {
   const scene = get().scene;
   if (!scene || !ids.length) return;
@@ -103,8 +105,23 @@ export function removeEntities(get: Get, set: SetFn, ids: string[]) {
   const elague: Scene = normaliserLesAppuis({ ...scene, entities: next });
   const seatAssignments = pruneSeatAssignments(elague, get().party.length);
   const objetsAuSol = Object.fromEntries(Object.entries(get().objetsAuSol).filter(([id]) => !drop.has(id)));
-  set({ scene: scene.seatAssignments === undefined && !Object.keys(seatAssignments).length ? elague : { ...elague, seatAssignments }, objetsAuSol });
+  const fichesDesPnj = get().fichesDesPnj.filter((g) => g.sceneId !== scene.id || !drop.has(g.fiche.id));
+  set({
+    scene: scene.seatAssignments === undefined && !Object.keys(seatAssignments).length ? elague : { ...elague, seatAssignments },
+    objetsAuSol,
+    fichesDesPnj,
+  });
   bus.emit(EVT.SCENE_DIRTY);
+}
+
+/** L'ÉCRITURE UNIQUE de la fiche d'un PNJ de la scène courante (`fichesDesPnj`, #2333) : chaque fiche de `fiches` se garde
+ *  au registre, sauf celle d'un PNJ hors d'action, qui quitte la scène comme les tombés d'un combat (`finalizeBattle`,
+ *  `removeEntities`). */
+export function garderLesFichesDesPnj(get: Get, set: SetFn, fiches: readonly Combatant[]): void {
+  const scene = get().scene;
+  const debout = fiches.filter((c) => !isOutOfAction(c));
+  if (scene && debout.length) set({ fichesDesPnj: registreAvecLesFiches(get().fichesDesPnj, scene.id, debout) });
+  removeEntities(get, set, fiches.filter(isOutOfAction).map((c) => c.id));
 }
 
 export function removeEntity(get: Get, set: SetFn, id: string) {

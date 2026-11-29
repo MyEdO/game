@@ -455,6 +455,12 @@ export interface Compagnie {
   reserve: Combatant[];
 }
 
+/** La fiche gardée d'un PNJ de scène (`EtatDeJeu.fichesDesPnj`) : la scène où il vit et sa fiche, à l'id de son entité. */
+export interface FicheDePnjGardee {
+  sceneId: string;
+  fiche: Combatant;
+}
+
 /** Les champs de JEU de l'état (#2817 D5) : tout hôte les porte ; aucun champ d'interface. */
 export interface EtatDeJeu {
   screen: Ecran;
@@ -593,6 +599,12 @@ export interface EtatDeJeu {
    *  transitions (hors manifeste de reset `stateFields`, `resetOn: []`) ; vidé en nouvelle partie
    *  (`lancerLaScene`). Snapshotté via `stateFields` comme `campaignDoc`. */
   sceneInstances: Record<string, SceneMutation>;
+  /** LES FICHES DES PNJ DE SCÈNE sur lesquels la partie a écrit, chacune sous son `scene.id`, à l'id de son entité (#2333) : lues
+   *  par `ficheDuPnjDeScene`, écrites par `garderLesFichesDesPnj`, élaguées au retrait de l'entité (`removeEntities`).
+   *  Un PNJ absent du registre garde sa fiche dérivée de l'entité. Une scène reconstruite sous le même `scene.id` dans
+   *  une même partie (roguelite `hameau`) partage ses fiches par id d'entité. Survit aux transitions, part en save,
+   *  vidé en nouvelle partie (`lancerLaScene`). */
+  fichesDesPnj: FicheDePnjGardee[];
   pendingTest: PendingTest | null;
   /** Sauvegarde d'Initiative d'une « Fuite de vapeur » (MDG 12 l.326-328) — Test perso différé par modale. */
   pendingSteamSave: PendingSteamSave | null;

@@ -43,10 +43,11 @@ import { effectiveChar, bonus } from '../engine/characteristics';
 import { loseWounds, purgerEtats, removeActiveEffects, syncDerivedConditions } from '../engine/conditions';
 import { nomDe } from '../engine/nom';
 import { type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
+import type { Jeu } from './etat';
 import type { NightStakeId } from '../data/index';
 import { rollStep } from './rollSeam';
 import type { ModLine } from '../engine/combat';
-import { dailyDiseaseUpkeep } from '../engine/rest';
+import { applyRecoveryDay, dailyDiseaseUpkeep } from '../engine/rest';
 import { incubationPendantLeVoyage } from './expositionAMaladie';
 import { conditionLabel, refLabel } from '../data';
 import { t } from '../i18n';
@@ -55,7 +56,6 @@ import { tickTraumaRecovery } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
 import { fireClockTriggers } from './clockHooks';
 import { veilleursDeLaScene } from './monde/sceneNpc';
-import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { bus, EVT } from './bus';
 
 import type { Get, Set } from './flowTypes';
@@ -79,7 +79,8 @@ function lignesDEntretien(entrees: readonly EntreeDuJournal[], actorId?: string)
 export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
   const now = get().gameTime;
   const expiredLog: LigneDEntretien[] = [];
-  const pool = [...get().party, ...(get().battle?.combatants ?? [])];
+  const fichesDesPnj = fichesDuRegistre(get());
+  const pool = [...get().party, ...(get().battle?.combatants ?? []), ...fichesDesPnj.map((g) => g.fiche)];
   for (const h of pool) {
     const lignes: EntreeDuJournal[] = [];
     const exp = (h.castPenalties ?? []).filter((p) => p.untilTime != null && p.untilTime <= now);
@@ -103,9 +104,15 @@ export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
     lignes.push(...syncDerivedConditions(h).lignes);
     expiredLog.push(...lignesDEntretien(lignes, h.id));
   }
-  if (expiredLog.length) { set({ party: [...get().party] }); get().ecrireAuJournal(expiredLog.map(({ entree }) => entree)); }
+  if (expiredLog.length) {
+    set({ party: [...get().party], fichesDesPnj });
+    get().ecrireAuJournal(expiredLog.map(({ entree }) => entree));
+  }
   return expiredLog;
 }
+
+/** Le registre des fiches gardées des PNJ de scène (`fichesDesPnj`), en copies à muter : une NOUVELLE référence. #2333 */
+const fichesDuRegistre = (s: Pick<Jeu, 'fichesDesPnj'>): Jeu['fichesDesPnj'] => s.fichesDesPnj.map((g) => ({ ...g, fiche: structuredClone(g.fiche) }));
 
 /** Dissipations d'horloge PRODUITES par la couture du temps (`avancerLHorloge`) et pas encore
  *  reprises dans un bilan d'entretien, par état (`Get`, #4862) — drainées par `runDailyUpkeep`. */
@@ -216,8 +223,8 @@ export function runDailyUpkeep(get: Get, set: Set, opts: { fedDaily?: boolean; o
   const last = get().lastUpkeepDay;
   if (today <= last) return [];
   const party = get().party;
-  const { scene, campaignNarratif, enSceneDepuis } = get();
-  const veilleurs = veilleursDeLaScene(scene, presetDuNarratif(campaignNarratif), objetDuNarratif(campaignNarratif));
+  const { enSceneDepuis } = get();
+  const veilleurs = veilleursDeLaScene(get());
   // LDB 09 l.265
   const soigne = (patient: Combatant, d: number) => {
     const present = enSceneDepuis !== null && enSceneDepuis <= (d - 1) * MINUTES_PER_DAY;
@@ -320,9 +327,15 @@ export function runDailyUpkeep(get: Get, set: Set, opts: { fedDaily?: boolean; o
     const left = rationsDeCale(cale.lots);
     lines.unshift({ entree: ligneDeTexte(t('upkeep.holdUsed', { n: prises, left, s: left > 1 ? 's' : '' })) });
   }
+  // Le PNJ de scène gardé au registre dort chaque nuit franchie (valeur d'adaptation, #2333), sans Test de récupération.
+  // LDB 18 l.296 ; LDB 16 l.92
+  const fichesDesPnj = fichesDuRegistre(get());
+  const reposDesPnj: Applique = { lignes: [], faits: [] };
+  for (const { fiche } of fichesDesPnj) for (let d = last + 1; d <= today; d++) applyRecoveryDay(fiche, null, reposDesPnj);
   // Navire de campagne (MDG 14) : PAIE hebdomadaire de l'équipage salarié puis recalcul du Moral, pour
   // CHAQUE semaine franchie depuis `lastMoraleWeek` (`tickCampaignVesselWeek`). #216, #1652.
-  set({ lastUpkeepDay: today, party: [...party] }); // persiste faim/eau/maladies/convalescence AVANT le débit des gages
+  set({ lastUpkeepDay: today, party: [...party], fichesDesPnj }); // persiste faim/eau/maladies/convalescence AVANT le débit des gages
+  if (reposDesPnj.lignes.length) get().ecrireAuJournal(reposDesPnj.lignes);
   lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, battleRng()))); // débite les bourses PAR-DESSUS (lit get().party à jour)
   get().ecrireAuJournal(lines.map(({ entree }) => entree));
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
