@@ -83,15 +83,18 @@ export function motifDeGlob(motif) {
     // `**` MÉDIAN consomme son propre `/` (d'où zéro dossier possible) ; FINAL, il prend tout le
     // reste du chemin, dossiers compris.
     if (seg === '**') { corps += suivi ? '(?:[^/]+/)*' : '.*'; return }
-    corps += seg.split(/(\{[^{}/]*\})/).map((morceau) => /^\{.*\}$/.test(morceau)
+    corps += seg.split(/(\\.|\{(?:\\.|[^{}\\])*\})/).map((morceau) => /^\{.*\}$/.test(morceau)
       ? `(?:${morceau.slice(1, -1).split(',').map(litteralDeMotif).join('|')})`
       : litteralDeMotif(morceau)).join('') + (suivi ? '/' : '')
   })
   return new RegExp(`^${corps}$`)
 }
 
-/** Un morceau de segment sans alternative : `*` ne franchit pas `/`, le reste est littéral. */
-const litteralDeMotif = (morceau) => morceau.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*')
+/** #4981 */
+export const litteralPourGlob = (chemin) => chemin.replace(/[*?[\]{}\\]/g, '\\$&')
+
+const litteralDeMotif = (morceau) => morceau.replace(/\\([*?[\]{}\\])|[*.+?^${}()|[\]\\]/g,
+  (jeton, echappe) => jeton === '*' ? '[^/]*' : '\\' + (echappe ?? jeton))
 
 const motifsCompiles = new Map()
 /** Ce chemin est-il visé par ce motif ? Séparateurs POSIX, quelle que soit la plateforme. */

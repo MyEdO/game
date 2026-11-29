@@ -12,9 +12,9 @@ export const DOSSIERS_DE_CODE_DE_MOD = Object.freeze(['hooks', 'types', 'tests']
 
 /** Le chemin POSIX `rel` (relatif à la racine) est-il de l'outillage hors des zones (`OUTILLAGE_HORS_DES_ZONES`, ou le
  *  code d'un mod sous l'un de ses `DOSSIERS_DE_CODE_DE_MOD`) ? PURE. */
-export function estOutillageHorsDesZones(rel) {
+export function estOutillageHorsDesZones(rel, racinesDeMods) {
   const chemin = cheminPosix.normalize(rel);
   if (OUTILLAGE_HORS_DES_ZONES.some((cle) => couvre(cle, chemin))) return true;
-  const [racine, skills, , dossier, ...reste] = chemin.split('/');
-  return racine === '.claude' && skills === 'skills' && DOSSIERS_DE_CODE_DE_MOD.includes(dossier) && reste.length > 0;
+  return racinesDeMods.some((racine) =>
+    DOSSIERS_DE_CODE_DE_MOD.some((dossier) => couvre(`${racine}${dossier}/`, chemin)));
 }

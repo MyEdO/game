@@ -626,7 +626,9 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
       ['zz-dossier/a.ts', 'murs/zone'],
       ['zz-dossier/sous/b.test.ts', 'murs/zone'],
       ['.claude/zz.mjs', 'murs/zone'],
+      ['.claude/skills/zz-mod/.claude-plugin/plugin.json', 'passe'],
       ['.claude/skills/zz-mod/c.ts', 'murs/zone'],
+      ['.claude/skills/zz-skill/hooks/i.ts', 'murs/zone'],
       ['.claude/agents/d.js', 'murs/zone'],
       ['public/zz/e.js', 'murs/zone'],
       ['docs/f.mjs', 'murs/zone'],
@@ -638,7 +640,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
       ['.claude/skills/zz-mod/types/j.ts', 'passe'],
       ['vitest.config.ts', 'passe'],
     ];
-    const obtenus = verdicts(cas.map(([filePath]) => ({ filePath, code })), ['murs/zone']);
+    const obtenus = verdicts(cas.map(([filePath]) => ({ filePath, code: filePath.endsWith('.json') ? '{}' : code })), ['murs/zone']);
     expect(Object.fromEntries(cas.map(([f], i) => [f, obtenus[i]]))).toEqual(Object.fromEntries(cas));
   });
 

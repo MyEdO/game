@@ -2,9 +2,8 @@
 // porte `.claude-plugin/plugin.json`. Lue sur le disque (garde `mods:check`, classement du push) ou sur
 // une liste de chemins (miroir Codex, scripts/agents/compat-core.mjs). N'importe que `node:*` et des
 // fichiers du dépôt : le classement du push la charge avant `npm ci` (scripts/gates/classerPush.mjs).
-import { existsSync } from 'node:fs'
-import { join } from 'node:path'
-import { listerDossier } from '../guards/lib/lister.mjs'
+import { basename, dirname, join, resolve } from 'node:path'
+import { listerEntrees } from '../guards/lib/lister.mjs'
 
 /** Le manifeste qui fait d'une racine de `.claude/skills/` un mod, en chemin POSIX relatif à cette racine. */
 export const MANIFESTE = '.claude-plugin/plugin.json'
@@ -12,15 +11,42 @@ export const MANIFESTE = '.claude-plugin/plugin.json'
 /** Le dossier des skills, en chemin POSIX relatif à la racine du dépôt. */
 export const SKILLS = '.claude/skills/'
 
+const [DOSSIER_DU_MANIFESTE, FICHIER_DU_MANIFESTE] = MANIFESTE.split('/')
+const [CLAUDE] = SKILLS.split('/')
+const entrees = (dossier) => listerEntrees(dossier, { absent: 'vide' }).entrees
+const contient = (dossier, nom, nature) => entrees(dossier).some((e) => e.nom === nom && e.nature === nature)
+const estDossier = (chemin) => contient(dirname(chemin), basename(chemin), 'directory')
+const porteManifeste = (racine) =>
+  contient(racine, DOSSIER_DU_MANIFESTE, 'directory')
+  && contient(join(racine, DOSSIER_DU_MANIFESTE), FICHIER_DU_MANIFESTE, 'file')
+
+/** Le dossier nommé explicitement à `mods:check` porte-t-il le manifeste ? @param {string} dossier */
+export function aUnManifesteDeMod(dossier) {
+  return porteManifeste(resolve(dossier))
+}
+
 /**
  * Les racines de mod d'un dossier `.claude/skills` sur le disque : ses enfants qui portent `MANIFESTE`.
  * @param {string} dossierSkills
  * @returns {string[]} chemins absolus, triés
  */
 export function racinesDeMods(dossierSkills) {
-  return listerDossier(dossierSkills, { absent: 'vide' })
-    .map((nom) => join(dossierSkills, nom))
-    .filter((racine) => existsSync(join(racine, MANIFESTE)))
+  const skills = resolve(dossierSkills)
+  const parent = dirname(skills)
+  if ((basename(parent) === CLAUDE && !estDossier(parent)) || !estDossier(skills)) return []
+  return entrees(skills)
+    .filter(({ nom, nature }) => nature === 'directory' && racineDuManifeste(`${SKILLS}${nom}/${MANIFESTE}`))
+    .map(({ nom }) => join(skills, nom))
+    .filter(porteManifeste)
+}
+
+/** La racine POSIX du mod que nomme un chemin de manifeste, ou `null`. @param {string} chemin */
+export function racineDuManifeste(chemin) {
+  if (!chemin.startsWith(SKILLS) || !chemin.endsWith(`/${MANIFESTE}`)) return null
+  const racine = chemin.slice(0, -MANIFESTE.length)
+  const enfant = racine.slice(SKILLS.length, -1)
+  if (!enfant || enfant === '.' || enfant === '..' || enfant.includes('/') || enfant.includes('\\')) return null
+  return racine
 }
 
 /**
@@ -30,12 +56,10 @@ export function racinesDeMods(dossierSkills) {
  * @returns {string[]} dans l'ordre de première apparition
  */
 export function racinesDeModsParmi(chemins) {
-  const racines = []
+  const racines = new Set()
   for (const chemin of chemins) {
-    if (!chemin.startsWith(SKILLS) || !chemin.endsWith(`/${MANIFESTE}`)) continue
-    const racine = chemin.slice(0, -MANIFESTE.length)
-    if (racine.slice(SKILLS.length, -1).includes('/') || racines.includes(racine)) continue
-    racines.push(racine)
+    const racine = racineDuManifeste(chemin)
+    if (racine !== null) racines.add(racine)
   }
-  return racines
+  return [...racines]
 }

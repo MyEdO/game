@@ -1,11 +1,15 @@
 import js from '@eslint/js';
 import globals from 'globals';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectLabelEntityResolvers } from './scripts/guards/lib/labelLogic.mjs';
 import { RACINES_DES_ZONES, SURFACES_DU_NOYAU, ZONES_SANS_REEXPORTATION, dossierDe } from './scripts/guards/lib/couches.mjs';
 import { DOSSIERS_DE_CODE_DE_MOD } from './scripts/guards/lib/horsDesZones.mjs';
+import { litteralPourGlob } from './scripts/guards/lib/lister.mjs';
+import { SKILLS, racinesDeMods } from './scripts/mods/racines.mjs';
+
+const RACINE = fileURLToPath(new URL('.', import.meta.url));
 
 const MARQUES = '/^(Built(CascadeStep|RollRow)|PlayerText|AdresseDeCreation|CiblePsy|MaximumDesBlessures|DeDeTable)$/';
 const MSG_FORGE = 'Marque d’origine (#1262/#1318/#3045/#1463/#1667) : forger un `Built*`/`PlayerText`/`AdresseDeCreation`/`CiblePsy`/`MaximumDesBlessures`/`DeDeTable` par cast rend la marque décorative. Passer par un constructeur de la porte (rollSeam), par `revealToStep`, par un minteur de texte (`t`, `refLabel`, `composeRollLabel`, `nomDe`), par une fabrique d’adresse (`adresseDeCreation`, `adresseLue`), par la fabrique de Cible (`ciblePsy`), par celles des Blessures (`blessuresPosees`, `blessuresReconciliees`), ou par le constructeur du dé de table (`deDeLaTableTiree`).';
@@ -243,7 +247,7 @@ const DEFINITION_ECHAP = 'Program > ExportNamedDeclaration > VariableDeclaration
 const ECHAP_GABARIT = { selector: 'TemplateElement[value.cooked="Escape"]', message: MSG_ECHAP };
 /** Les fichiers que cette config LIT au chargement, hors imports : ils entrent dans sa fermeture (`fermetureDeConfig`). */
 export const LECTURES_DE_CONFIG = Object.freeze(['src/data/index.ts']);
-const RESOLVEURS_PAR_LIBELLE = [...collectLabelEntityResolvers(readFileSync(join(fileURLToPath(new URL('.', import.meta.url)), LECTURES_DE_CONFIG[0]), 'utf8'))];
+const RESOLVEURS_PAR_LIBELLE = [...collectLabelEntityResolvers(readFileSync(join(RACINE, LECTURES_DE_CONFIG[0]), 'utf8'))];
 const MSG_RESOLVEUR_PAR_LIBELLE = `Libellé en logique (#1463, #2995) : ${RESOLVEURS_PAR_LIBELLE.map((n) => `\`${n}\``).join(', ')} résolvent une entrée par son LIBELLÉ, couture de SAISIE de \`src/data/index.ts\`. Un test ou un script nomme l’entrée par son id (\`findSpellById\`, \`findTalentById\`, \`find((x) => x.id === …)\`) ; une saisie « format livre » s’éprouve par son parseur (\`refFormatLivre\`, \`parseQualityInstance\`).`;
 const NOMS_RESOLVEURS_PAR_LIBELLE = `/^(${RESOLVEURS_PAR_LIBELLE.join('|')})$/`;
 const VERROU_RESOLVEUR_PAR_LIBELLE = [
@@ -263,11 +267,7 @@ const VERROU_POSITIONS = [
 ].map((selector) => ({ selector, message: MSG_POSITIONS }));
 
 // #2278, #2280
-const GLOBS_DE_MOD = DOSSIERS_DE_CODE_DE_MOD.flatMap((d) => [`.claude/skills/*/${d}/**/*.ts`, `.claude/skills/*/${d}/**/*.mts`]);
 const EXTENSIONS_HORS_TS = ['js', 'mjs', 'cjs', 'cts', 'jsx', 'tsx'];
-const GLOBS_DE_MOD_HORS_TS = DOSSIERS_DE_CODE_DE_MOD.flatMap((d) => EXTENSIONS_HORS_TS.map((ext) => `.claude/skills/*/${d}/**/*.${ext}`));
-const BANCS_DE_MOD = ['.claude/skills/**/*.test.ts'];
-const COUTURE_DE_MOD = ['.claude/skills/*/hooks/ops.ts'];
 const REMEDE_MOD = 'le calcul va à un script de `scripts/`, le mod rend (#2278)';
 const ACCES = (nom) => `[computed=false][optional=false][property.name=${nom}]`;
 const DOLLAR_DE = (objet, membre) => `MemberExpression${ACCES(membre)} > MemberExpression.object${ACCES(objet)} > Identifier.object`;
@@ -408,7 +408,7 @@ const VERROU_MOD_HORS_TS = [{
 
 export const IGNORE_LINT = ['dist/**', 'node_modules/**', '**/*.json', '/.lint-*.config.mjs', 'server/.wrangler/**', '.playwright-mcp/**', '.wt-*/**'];
 const coeur = Object.fromEntries(Object.entries(js.configs.recommended.rules).map(([k,v])=>[k==='no-dupe-args'||k==='no-octal'?'core/'+k:k,v]));
-export const BLOCS_LINT = [
+const BLOCS_LINT = [
 {files:['**/*'],rules:coeur},
 {files:['**/*.ts','**/*.tsx','**/*.mts','**/*.cts'],rules:{
   "constructor-super": [
@@ -803,31 +803,49 @@ export const BLOCS_LINT = [
     excludeFiles: ['src/ui/clavier/couches/**', 'src/**/*.test.*', 'src/**/*.bench.*'],
     rules: { 'murs/clavier-positions': ['error', ...VERROU_POSITIONS] },
   },
-  {
-    files: GLOBS_DE_MOD,
-    excludeFiles: [...BANCS_DE_MOD, ...COUTURE_DE_MOD],
-    rules: { 'murs/mod-sans-regle': ['error', ...VERROU_MOD] },
-  },
-  {
-    files: COUTURE_DE_MOD,
-    rules: { 'murs/mod-sans-regle': ['error', ...VERROU_MOD_COUTURE] },
-  },
-  {
-    files: GLOBS_DE_MOD_HORS_TS,
-    rules: { 'murs/mod-sans-regle': ['error', ...VERROU_MOD_HORS_TS] },
-  },
-  {
-    // #3821
-    files: [...CODE_DES_ZONES, 'scripts/**', 'server/**', '.claude/**'],
-    excludeFiles: BANCS_DE_MOD,
-    rules: { 'murs/noms-par-ligne': 'error' },
-  },
 ];
-export default {
+
+const BASE = {
  plugins:['typescript'], categories:{correctness:'off'},
  jsPlugins:[{name:'murs',specifier:fileURLToPath(new URL('./scripts/guards/lib/mursLint.mjs',import.meta.url))},{name:'core',specifier:fileURLToPath(new URL('./scripts/guards/lib/reglesCoeurLint.mjs',import.meta.url))}],
  globals:{...globals.browser,...globals.node},
  ignorePatterns:IGNORE_LINT,
- overrides:BLOCS_LINT.map(b=>({files:['**/*'],...b})),
  options:{reportUnusedDisableDirectives:'warn'},
+};
+
+/** Configuration de lint de l'image située sous `racine`. @param {string} racine */
+export function configurationPourRacine(racine) {
+  const mods = racinesDeMods(join(racine, SKILLS)).map((abs) => `${SKILLS}${basename(abs)}/`);
+  const racinesGlob = mods.map(litteralPourGlob);
+  const bancs = racinesGlob.map((rel) => `${rel}**/*.test.ts`);
+  const coutures = racinesGlob.map((rel) => `${rel}hooks/ops.ts`);
+  const globsDeCode = (extensions) => racinesGlob.flatMap((rel) => DOSSIERS_DE_CODE_DE_MOD
+    .flatMap((dossier) => extensions.map((ext) => `${rel}${dossier}/**/*.${ext}`)));
+  const blocsDeMods = [
+    { files: globsDeCode(['ts', 'mts']), excludeFiles: [...bancs, ...coutures], rules: { 'murs/mod-sans-regle': ['error', ...VERROU_MOD] } },
+    { files: coutures, rules: { 'murs/mod-sans-regle': ['error', ...VERROU_MOD_COUTURE] } },
+    { files: globsDeCode(EXTENSIONS_HORS_TS), rules: { 'murs/mod-sans-regle': ['error', ...VERROU_MOD_HORS_TS] } },
+  ].filter((bloc) => bloc.files.length > 0);
+  return {
+    ...BASE,
+    settings: { racinesDeMods: mods },
+    overrides: [
+      ...BLOCS_LINT.map((bloc) => ({ files: ['**/*'], ...bloc })),
+      ...blocsDeMods,
+      {
+        // #3821
+        files: [...CODE_DES_ZONES, 'scripts/**', 'server/**', '.claude/**'],
+        excludeFiles: bancs,
+        rules: { 'murs/noms-par-ligne': 'error' },
+      },
+    ],
+  };
+}
+
+let configuration;
+const lireConfiguration = () => configuration ??= configurationPourRacine(RACINE);
+export default {
+  ...BASE,
+  get settings() { return lireConfiguration().settings; },
+  get overrides() { return lireConfiguration().overrides; },
 };

@@ -17,7 +17,9 @@ import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { EXTENSIONS_DE_SCRIPT } from './dialecte.mjs'
-import { INDEX, lireEnLot } from './gitPorte.mjs'
+import { INDEX, lireEnLot, listerImage } from './gitPorte.mjs'
+import { SKILLS, racinesDeModsParmi } from '../../mods/racines.mjs'
+import { manifestesReguliersDeLIndex } from '../../mods/manifestesIndex.mjs'
 import { clotureDImports } from './importGraph.mjs'
 
 /** La racine de CET arbre, dont `fermetureDeConfig` charge la config. */
@@ -76,7 +78,7 @@ export function lancerLint(racine, fichiers, { cwd, budget = BUDGET_DE_LIGNE, co
   try { appel = appelDuLint(racine) }
   catch (e) { return { defauts: [defautOutillage(`script lint illisible — ${String(e?.message ?? e).trim().split('\n')[0]}`)], brut: '', stdout: '', codeSortie: 1 } }
   const config = join(cwd, `.lint-${process.pid}-${Math.random().toString(36).slice(2)}.config.mjs`)
-  writeFileSync(config, `import config from ${JSON.stringify(pathToFileURL(join(racine, CONFIG_LINT)).href)};\nexport default {...config,...${JSON.stringify(configuration ?? {})}};\n`)
+  writeFileSync(config, `import { configurationPourRacine } from ${JSON.stringify(pathToFileURL(join(racine, CONFIG_LINT)).href)};\nexport default {...configurationPourRacine(${JSON.stringify(cwd)}),...${JSON.stringify(configuration ?? {})}};\n`)
   try {
     const lancements = lotsDeLigne(fichiers, budget).map(lot => lancerUnLot(racine, appel, lot, cwd, config))
     const rapports = lancements.map(l => { try { return JSON.parse(l.stdout) } catch { return {} } })
@@ -125,8 +127,11 @@ export async function fermetureDeConfig(racine) {
  * @returns {Promise<{ defauts: ReturnType<typeof defautsDeRapport>, saut: string | null }>}
  */
 export async function lintDeLIndex(racine, depot, chemins) {
-  const aJuger = chemins.map((c) => String(c).replace(/\\/g, '/')).filter((rel) => EXTENSIONS_DE_SCRIPT.some((e) => rel.endsWith(e)))
-  if (!aJuger.length) return { defauts: [], saut: null }
+  const relatifs = chemins.map((c) => String(c).replace(/\\/g, '/'))
+  const estScript = (rel) => EXTENSIONS_DE_SCRIPT.some((ext) => rel.endsWith(ext))
+  const aJuger = new Set(relatifs.filter(estScript))
+  const modsTouches = racinesDeModsParmi(relatifs)
+  if (!aJuger.size && !modsTouches.length) return { defauts: [], saut: null }
   let fermeture
   try {
     fermeture = await fermetureDeConfig(racine)
@@ -134,19 +139,27 @@ export async function lintDeLIndex(racine, depot, chemins) {
     return { defauts: [defautOutillage(`config illisible — ${String(e?.message ?? e).trim().split('\n')[0]}`)], saut: null }
   }
   let textes
+  let manifestes = []
   try {
-    textes = lireEnLot(depot, INDEX, [...aJuger, ...fermeture])
+    if (modsTouches.length || [...aJuger].some((rel) => rel.startsWith(SKILLS))) {
+      const skills = listerImage(depot, INDEX, SKILLS)
+      for (const rel of skills) {
+        if (modsTouches.some((racineMod) => rel.startsWith(racineMod)) && estScript(rel)) aJuger.add(rel)
+      }
+      manifestes = manifestesReguliersDeLIndex(depot, skills)
+    }
+    textes = lireEnLot(depot, INDEX, [...new Set([...aJuger, ...fermeture, ...manifestes])])
   } catch (e) {
     return { defauts: [defautOutillage(`index illisible — ${String(e?.message ?? e).trim().split('\n')[0]}`)], saut: null }
   }
   const ecart = fermeture.find((rel) => textes.get(rel) !== texteDuDisque(join(racine, rel)))
   if (ecart !== undefined)
     return { defauts: [], saut: `${ecart} de l'index diffère du disque : aucun verdict sous une autre config que celle du commit` }
-  const presents = aJuger.filter((rel) => textes.get(rel) != null)
+  const presents = [...aJuger].filter((rel) => textes.get(rel) != null)
   if (!presents.length) return { defauts: [], saut: null }
   const dossier = mkdtempSync(join(tmpdir(), 'lint-index-'))
   try {
-    for (const rel of presents) {
+    for (const rel of [...presents, ...manifestes]) {
       mkdirSync(dirname(join(dossier, rel)), { recursive: true })
       writeFileSync(join(dossier, rel), textes.get(rel))
     }

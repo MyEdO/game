@@ -5,25 +5,25 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { creerBancLint } from '../guards/lib/lint.testkit.mjs'
+import { lintFixtures } from '../guards/lib/lint.testkit.mjs'
+import { MANIFESTE, SKILLS } from './racines.mjs'
 import { lancerLint } from '../guards/lib/lintStage.mjs'
 
 const RACINE = fileURLToPath(new URL('../../', import.meta.url))
 
 const MUR = 'murs/mod-sans-regle'
 
-const lint = creerBancLint()
-
-const HORS_COUTURE = join(RACINE, '.claude', 'skills', 'banc', 'hooks', 'module.ts')
-
-const COUTURE = join(RACINE, '.claude', 'skills', 'banc', 'hooks', 'ops.ts')
+const RACINE_BANC = `${SKILLS}banc/`
+const HORS_COUTURE = `${RACINE_BANC}hooks/module.ts`
+const COUTURE = `${RACINE_BANC}hooks/ops.ts`
+const manifeste = (racine) => ({ filePath: `${racine}${MANIFESTE}`, code: '{}' })
 
 // #2278
 const module = (corps) => `import type { EngineInterface } from 'claude-code'\nimport { appel } from './ops'\nexport async function f($: EngineInterface, n: number, m: number, t: string, re: RegExp, q: unknown, lignes: string[], ids: string[], id: string, ms: number, i: number, nom: string, e: { at: string, test: string }) {\n${corps}\n}\n`
 
 // #2278
 async function messagesDuMur(source, chemin) {
-  const [r] = await lint.lintText(source, { filePath: chemin })
+  const [r] = lintFixtures([{ filePath: chemin, code: source }, manifeste(RACINE_BANC)])
   const fatals = r.messages.filter((m) => m.fatal)
   assert.deepEqual(fatals, [], `analyse impossible : ${JSON.stringify(fatals)}`)
   return r.messages.filter((m) => m.ruleId === MUR)
@@ -205,12 +205,32 @@ for (const ext of ['js', 'mjs', 'cjs', 'cts', 'jsx', 'tsx'])
   test(`ROUGE — un module \`.${ext}\` sous un mod est refusé, banc compris, et LU (non ignoré)`, async () => {
     for (const rel of [`hooks/vue.${ext}`, `hooks/vue.test.${ext}`, `types/vue.${ext}`, `tests/vue.${ext}`]) {
       const source = ext === 'cjs' ? 'module.exports = 1\n' : 'export const a = 1\n'
-      const msgs = await messagesDuMur(source, join(RACINE, '.claude', 'skills', 'banc', ...rel.split('/')))
+      const msgs = await messagesDuMur(source, RACINE_BANC + rel)
       assert.equal(msgs.length, 1, rel)
       assert.match(msgs[0].message, /#2278/)
       assert.match(msgs[0].message, /un mod s'écrit en `\.ts`/)
     }
   })
+
+test('MANIFESTE : un nom de mod à crochets est littéral ; un skill et ses bancs restent soumis aux murs généraux', () => {
+  const mod = `${SKILLS}m[1]/`
+  const skill = `${SKILLS}m1/`
+  const noms = Array.from({ length: 5 }, (_, i) => `nom${i}${'x'.repeat(30)}`)
+  const source = `export const a = parseInt("1", 10);\nexport { ${noms.join(', ')} } from './x';\n`
+  const [moduleMod, moduleSkill, bancMod, bancSkill, racineMod] = lintFixtures([
+    { filePath: `${mod}hooks/a.ts`, code: source },
+    { filePath: `${skill}hooks/a.ts`, code: source },
+    { filePath: `${mod}hooks/a.test.ts`, code: source },
+    { filePath: `${skill}hooks/a.test.ts`, code: source },
+    { filePath: `${mod}a.ts`, code: source },
+    manifeste(mod),
+    manifeste(`${skill}sous/`),
+  ])
+  const murs = (r) => r.messages.map((m) => m.ruleId).filter((nom) => [MUR, 'murs/zone', 'murs/noms-par-ligne'].includes(nom)).sort()
+  assert.deepEqual([moduleMod, moduleSkill, bancMod, bancSkill, racineMod].map(murs), [
+    [MUR, 'murs/noms-par-ligne'], ['murs/noms-par-ligne', 'murs/zone'], [], ['murs/noms-par-ligne', 'murs/zone'], ['murs/noms-par-ligne', 'murs/zone'],
+  ])
+})
 
 test('PÉRIMÈTRE natif : tout module de `.claude/` est lu, en chemins explicites et découverte ; hors du code d’un mod et des workflows, `murs/zone` le refuse', () => {
   const lus = ['hooks/a.ts', 'hooks/sous/a.mts', 'types/index.d.ts', 'tests/a.ts', 'hooks/ops.ts']
@@ -221,7 +241,7 @@ test('PÉRIMÈTRE natif : tout module de `.claude/` est lu, en chemins explicite
   const bancs = ['hooks/a.test.ts', 'hooks/sous/a.test.ts', 'types/a.test.ts', 'tests/a.test.ts'].map((rel) => `.claude/skills/m/${rel}`)
   const workflows = ['.claude/workflows/a.mjs', '.claude/workflows/sous/a.js']
   const horsMod = ['.claude/skills/m/a.ts', '.claude/skills/m/scripts/a.ts', '.claude/hooks/a.ts', '.claude/memory/a.mjs', '.claude/agents/a.ts', '.claude/a.ts']
-  const nonCode = ['.claude/skills/m/hooks/hooks.json', '.claude/skills/m/SKILL.md']
+  const nonCode = ['.claude/skills/m/hooks/hooks.json', '.claude/skills/m/SKILL.md', manifeste(`${SKILLS}m/`).filePath]
   const cwd = mkdtempSync(join(tmpdir(), 'lint-mod-perimetre-'))
   try {
     const selectionnes = [...modules, ...bancs, ...workflows, ...horsMod]
@@ -229,7 +249,7 @@ test('PÉRIMÈTRE natif : tout module de `.claude/` est lu, en chemins explicite
     for (const fichier of fichiers) {
       const chemin = join(cwd, fichier)
       mkdirSync(dirname(chemin), { recursive: true })
-      const source = fichier.endsWith('.d.ts') ? 'declare var a: number;' :
+      const source = fichier.endsWith('.json') ? '{}' : fichier.endsWith('.d.ts') ? 'declare var a: number;' :
         fichier.endsWith('.cjs') ? 'module.exports = 1; debugger;' : 'export const a = 1; debugger;'
       writeFileSync(chemin, source)
     }
