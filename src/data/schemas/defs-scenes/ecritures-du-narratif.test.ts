@@ -6,6 +6,8 @@ import { describe, it, expect } from 'vitest';
 import { ajouteEntree, idFrais, recoupementsSans, recoupementsVers } from './ecritures-du-narratif';
 import { narratifSchema, type NarratifBlock } from './narratif';
 import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 const narratif = (): NarratifBlock => ({
   ...emptyNarratif(),
@@ -22,7 +24,7 @@ describe('ajouteEntree', () => {
     const out = ajouteEntree(narratif(), 'affaires', { titre: 'Neuve' });
     expect(out.id).toBe('affaire-3');
     expect(out.narratif.affaires.map((a) => a.id)).toEqual(['affaire-1', 'affaire-3']);
-    expect(narratifSchema.safeParse(out.narratif).success).toBe(true);
+    expect(parserSousCatalogue(narratifSchema, out.narratif, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('idFrais part de la taille de la liste + 1', () => {
