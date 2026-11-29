@@ -7,7 +7,7 @@ import { draineEtLit } from '../cascade.testkit';
 import { applyOps, cleDeDe } from '../../engine/ops';
 import { suffocationTick } from '../../engine/suffocation';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { desDuTest, deSelonLaPlage } from '../../engine/dice.testkit';
+import { deDeLaPartie, desDuTest, deSelonLaPlage } from '../../engine/dice.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { emptyScene } from '../monde/scene';
@@ -125,7 +125,7 @@ describe('#4911 — les États posés à 0 Blessure ont leur ligne', () => {
 describe('#4911 — la passe de Chirurgie dit son Hémorragique par sa prose, une fois (LDB 10 l.184)', () => {
   afterEach(() => seedBattleRng(1));
   it('patient à 1 PB porteur d’1 Hémorragique : la passe manquée le met à 0, Hémorragique nommé une fois, À Terre et Inconscient une fois chacun, puis la Blessure critique de l’excédent', () => {
-    poserBattleRng(deSelonLaPlage((min, max) => (max === 10 ? 6 : max === 100 ? 50 : min)));
+    poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 10 ? 6 : max === 100 ? 50 : min))));
     const docteur = combattant({ id: 'doc', label: 'Doc', kind: 'heros', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] } as Partial<Combatant>);
     const patient = combattant({ id: 'p', label: 'Patient', kind: 'heros', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(12, 1), conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] } as Partial<Combatant>);
     banc.setState({ mode: 'exploration', battle: null, party: [docteur, patient], pendingHeal: null, pendingSurgery: null, medic: null, journal: [] });

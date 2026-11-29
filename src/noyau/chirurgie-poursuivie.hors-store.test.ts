@@ -3,7 +3,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { t } from '../i18n';
-import { deSelonLaPlage } from '../engine/dice.testkit';
+import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { avecSequelles, dechirureFractureFicheId, traumaById } from '../engine/trauma';
 import { hasCondition, inDeathCondition } from '../engine/conditions';
@@ -39,7 +39,7 @@ beforeEach(() => {
   banc = ouvrirLeBanc();
   des.d10 = 5;
   des.d100 = 50;
-  poserBattleRng(deSelonLaPlage((min, max) => (max === 10 ? des.d10 : max === 100 ? des.d100 : min)));
+  poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 10 ? des.d10 : max === 100 ? des.d100 : min))));
 });
 afterEach(() => { seedBattleRng(1); resetRule('chirurgie-dr-cible'); });
 
