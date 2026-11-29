@@ -19,7 +19,7 @@ import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scene, hero, NPC, P, flowOf, flagWhen, testNode, poste, resetIds, projectDoc, remetLeDocument } from '../lib.mjs';
-import { emptyNarratif } from '../../../../src/noyau/monde/campaignNarratif.ts';
+import { emptyNarratif } from '../../../../src/noyau/index.ts';
 import { dailyWaterLitres } from '../../../../src/engine/seaWeather.ts';
 
 /** Construction PURE du document de projet : la SOURCE possède 100 % de la donnée de l'artefact
