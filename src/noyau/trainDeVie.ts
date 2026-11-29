@@ -7,9 +7,11 @@ import type { ActiveEffect, Combatant } from '../engine/types';
 import { avancerLeCompte, compteOuvert, coutDUnJour, effetsApresLaSemaine, trainDeVieCompte, type SemaineJugee, type TrainDeVie } from '../engine/trainDeVie';
 import { garanti } from '../lib/garanti';
 import { actorStatus } from '../engine/social';
-import { formatMoney, fromBrass, libelleDuStatut } from '../engine/money';
+import { formatMoney, fromBrass } from '../engine/money';
 import { nomDe } from '../engine/nom';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campOf } from '../engine/relations';
+import { emettreDans, type Applique } from '../engine/faits';
+import type { EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 import { choiceStep } from './rollSeam';
 import { startCascade } from './cascade';
@@ -22,26 +24,23 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 const REGLEMENT = 'reglementDuTrainDeVie';
 
-/** Les effets actifs de `h` après une semaine tenue ou manquée, et la ligne qui dit son Standing perçu ; `null` sans
- *  changement. LDB 08 l.97-101 */
-function apresLaSemaine(h: Combatant, tenue: boolean): { activeEffects: ActiveEffect[]; ligne: EntreeDuJournal } | null {
+/** Les effets actifs de `h` après une semaine tenue ou manquée, dont le fait de Standing perçu s'émet dans `a` ;
+ *  `null` sans changement. LDB 08 l.97-101 */
+function apresLaSemaine(h: Combatant, tenue: boolean, a: Applique): ActiveEffect[] | null {
   const activeEffects = effetsApresLaSemaine(h, tenue);
   if (!activeEffects) return null;
-  const statut = libelleDuStatut(actorStatus({ ...h, activeEffects }));
-  return { activeEffects, ligne: ligneDeTexte(t(tenue ? 'trainDeVie.regagne' : 'trainDeVie.perdu', { name: nomDe(h), statut })) };
+  emettreDans(a, h, { genre: 'standing', cible: h.id, camp: campOf(h), valeur: tenue ? 1 : -1, statut: actorStatus({ ...h, activeEffects }) });
+  return activeEffects;
 }
 
 /** Applique au Standing de `h` la tête de ses semaines jugées tant qu'elle est tenue (un Point rendu, dans la limite
  *  des Points perdus), dans l'ordre ; une semaine à régler arrête la file jusqu'à son règlement. Rend les effets et la
- *  file restante, et pousse les lignes dans `lignes`. LDB 08 l.97-99 */
-function appliquerLesTenues(h: Combatant, jugees: readonly SemaineJugee[], lignes: EntreeDuJournal[]): { activeEffects?: ActiveEffect[]; jugees: SemaineJugee[] } {
+ *  file restante, et émet les faits dans `a`. LDB 08 l.97-99 */
+function appliquerLesTenues(h: Combatant, jugees: readonly SemaineJugee[], a: Applique): { activeEffects?: ActiveEffect[]; jugees: SemaineJugee[] } {
   let activeEffects = h.activeEffects;
   let i = 0;
   for (; i < jugees.length && jugees[i]!.manque === undefined; i++) {
-    const apres = apresLaSemaine({ ...h, activeEffects }, true);
-    if (!apres) continue;
-    activeEffects = apres.activeEffects;
-    lignes.push(apres.ligne);
+    activeEffects = apresLaSemaine({ ...h, activeEffects }, true, a) ?? activeEffects;
   }
   return { ...(activeEffects ? { activeEffects } : {}), jugees: jugees.slice(i) };
 }
@@ -60,12 +59,12 @@ export function jugerLesTrainsDeVie(get: Get, set: Set, dernierJour: number, jou
     if (h.dead || !trainDeVieCompte(h)) continue;
     const avant = compteOuvert(h, dernierJour);
     const compte = avancerLeCompte(avant, dernierJour, jour, nourri, coutDUnJour(h));
-    const du: EntreeDuJournal[] = [];
+    const a: Applique = { lignes: [], faits: [] };
     for (const jugee of compte.jugees?.slice(avant.jugees?.length ?? 0) ?? []) {
-      if (jugee.manque !== undefined) du.push(ligneDeTexte(t('trainDeVie.manque', { name: nomDe(h), cost: formatMoney(fromBrass(jugee.manque)) })));
+      if (jugee.manque !== undefined) emettreDans(a, h, { genre: 'trainDeVie', cible: h.id, camp: campOf(h), valeur: -jugee.manque });
     }
-    const { activeEffects, jugees } = appliquerLesTenues(h, compte.jugees ?? [], du);
-    lignes.push(...du.map((entree) => ({ entree, actorId: h.id })));
+    const { activeEffects, jugees } = appliquerLesTenues(h, compte.jugees ?? [], a);
+    lignes.push(...a.lignes.map((entree) => ({ entree, actorId: h.id })));
     ecrits[h.id] = { trainDeVie: avecLesJugees(compte, jugees), ...(activeEffects ? { activeEffects } : {}) };
   }
   const ids = Object.keys(ecrits);
@@ -125,14 +124,13 @@ export const TABLES = {
       const tenue = step.chosen === 'completer' && debitBourse(get, set, heroId, fromBrass(tete.manque), { motif: 'trainDeVie' });
       const h = garanti(membreParId(get(), heroId), heroId, 'héros du règlement');
       const compte = garanti(h.trainDeVie, heroId, 'train de vie du règlement');
-      const lignes: EntreeDuJournal[] = [];
-      const apres = apresLaSemaine(h, tenue);
-      if (apres) lignes.push(apres.ligne);
-      const suite = appliquerLesTenues({ ...h, ...(apres ? { activeEffects: apres.activeEffects } : {}) }, compte.jugees?.slice(1) ?? [], lignes);
+      const applique: Applique = { lignes: [], faits: [] };
+      const apres = apresLaSemaine(h, tenue, applique);
+      const suite = appliquerLesTenues({ ...h, ...(apres ? { activeEffects: apres } : {}) }, compte.jugees?.slice(1) ?? [], applique);
       const ecrit = { trainDeVie: avecLesJugees(compte, suite.jugees), ...(suite.activeEffects ? { activeEffects: suite.activeEffects } : {}) };
       set((s) => ecrireActeur(s, heroId, (c) => ({ ...c, ...structuredClone(ecrit) })));
       const prochaine = etapeDuTrainDeVie(garanti(membreParId(get(), heroId), heroId, 'héros du règlement'));
-      return { applique: { lignes, faits: [] }, ...(prochaine ? { insert: [prochaine] } : {}) };
+      return { applique, ...(prochaine ? { insert: [prochaine] } : {}) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

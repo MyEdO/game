@@ -541,6 +541,8 @@ export const fr = {
   'ecran.avantage': 'Avantage',
   'ecran.corruption': 'Corruption',
   'ecran.argent': 'Argent',
+  'ecran.standing': 'Statut perçu',
+  'ecran.trainDeVie': 'Train de vie',
   'ecran.prix.achat': 'Prix d’achat',
   'ecran.prix.vente': 'Prix de vente',
   'ecran.prix.pourcent': '{variation} %',
