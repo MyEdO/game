@@ -132,6 +132,52 @@ describe('buildAdvancementView — coûts & in-carrière depuis careerLevels.jso
     expect(open).toBeTruthy();
     expect(open!.options.length).toBeGreaterThan(0);
   });
+
+  it('Perception apparaît au Sergent 4e et reste offerte après le Soldat 5e. LDB 08 l.1370 ; CRB 018 l.3219 ; CRB 045 l.25', () => {
+    const etat = { battle: null, flags: {} };
+    const perception = (career: string, careerLevel: number, progression?: '5e') =>
+      buildAdvancementView(etat, hero({ career, careerLevel, progression, skills: [] }))
+        .skills.find((s) => s.skill.id === 'perception');
+    expect(perception('soldat', 2)).toBeUndefined();
+    expect(perception('soldat', 3)).toMatchObject({ known: false, dansUnEmplacement: true, nextCost: 10 });
+    expect(perception('soldat-5e', 1, '5e')).toBeUndefined();
+    expect(perception('soldat-5e', 2, '5e')).toMatchObject({ known: false, dansUnEmplacement: true, nextCost: 50 });
+    expect(perception('soldat-5e', 3, '5e')).toMatchObject({ known: false, dansUnEmplacement: true, nextCost: 50 });
+  });
+
+  it('les rangées « Toutes » offrent des spécialités concrètes. CRB 018 l.107, l.1041', () => {
+    const etat = { battle: null, flags: {} };
+    const conseiller = buildAdvancementView(etat, hero({ career: 'conseiller-5e', progression: '5e', skills: [] }));
+    const savoirVivre = conseiller.talents.flatMap((r) => r.options ?? [])
+      .filter((r) => r.geste.args[1].id === 'savoir-vivre');
+    expect(savoirVivre).toEqual(expect.arrayContaining([
+      expect.objectContaining({ geste: { verbe: 'acheterLeTalent', args: ['h', { id: 'savoir-vivre', spec: 'soldats' }] }, refus: null }),
+    ]));
+    expect(savoirVivre.every((r) => r.geste.args[1].spec)).toBe(true);
+    const ambassadeur = buildAdvancementView(etat, hero({ career: 'emissaire-5e', careerLevel: 4, progression: '5e', skills: [] }));
+    expect(ambassadeur.skills.find((r) => r.skill.id === 'savoir' && r.skill.spec === 'guerre'))
+      .toMatchObject({ known: false, dansUnEmplacement: true, refus: null });
+    expect(ambassadeur.skills.filter((r) => r.skill.id === 'savoir').every((r) => r.skill.spec)).toBe(true);
+  });
+
+  it('la complétion compte les emplacements validés de la carrière, y compris le choix désigné. LDB 07 l.124', () => {
+    const etat = { battle: null, flags: {} };
+    const soldat = hero({
+      career: 'soldat',
+      skills: [
+        { id: 'athletisme', characteristic: 'agilite', advances: 5 },
+        { id: 'musicien', spec: 'tambour', characteristic: 'dexterite', advances: 5 },
+        { id: 'musicien', spec: 'fifre', characteristic: 'dexterite', advances: 5 },
+      ],
+      talents: [{ talentId: 'infatigable', times: 1 }],
+    });
+    const avant = buildAdvancementView(etat, soldat);
+    const musique = avant.skillSlotsOpen.find((r) => r.options.some((o) => o.skill.id === 'musicien'))!;
+    expect(avant.competencesDeCompletionValidees).toBe(1);
+    expect(avant.talentDuNiveauAcquis).toBe(true);
+    const designe = { ...soldat, careerSlotChoices: { soldat: { [musique.slotKey]: refKey('musicien', 'tambour') } } };
+    expect(buildAdvancementView(etat, designe).competencesDeCompletionValidees).toBe(2);
+  });
 });
 
 // Issue #10 : les entités POSSÉDÉES (talents/compétences) sont appariées contre les emplacements

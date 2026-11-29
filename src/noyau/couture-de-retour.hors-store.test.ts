@@ -25,7 +25,8 @@ import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import { readFileSync } from 'node:fs';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
-import { analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
+import { analyserCorpus, ast, typescript, type FichierSource } from '../../scripts/guards/lib/dialecte.mjs';
+import type * as TS from 'typescript/unstable/ast';
 import { sansDeclarationsDeMetadonnees } from '../../scripts/guards/lib/canonUnique.mjs';
 import { join, posix } from 'node:path';
 import { buildAdvancementView } from './monde/advancement';
@@ -213,13 +214,77 @@ describe('coutures du héros en combat (#2312)', () => {
 });
 
 describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
-  /** Les dépenses de PX : chaque export de `partyFlow.ts` qui passe par la couture `depenserPx`. */
+  const PARTY_FLOW = 'src/noyau/partyFlow.ts';
+  const PREVISION = 'simulerAchatsDeProgression';
+  const RESOLVEUR = 'resoudreAchatDeProgression';
+
+  interface Appel {
+    nom: string;
+    ligne: number;
+    porteur?: string;
+    differe: boolean;
+    dansRappelDeDepense: boolean;
+  }
+
+  function graphe({ rel, text }: FichierSource) {
+    const ts = typescript();
+    const arbre = ast({ rel, text })!;
+    const fonctions = new Map(arbre.statements
+      .filter((n): n is TS.FunctionDeclaration => ts.isFunctionDeclaration(n) && !!n.name && !!n.body)
+      .map((n) => [n.name!.text, {
+        declaration: n.name!,
+        corps: n.body!.getText(arbre),
+        exportee: n.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword) ?? false,
+      }]));
+    const appels: Appel[] = [];
+    const referencesIndirectes = new Set<string>();
+    function visiter(n: TS.Node, porteur?: string, dansRappelDeDepense = false, differe = false): void {
+      if (ts.isFunctionDeclaration(n) && n.parent === arbre) porteur = n.name?.text;
+      if (ts.isArrowFunction(n) || ts.isFunctionExpression(n) || ts.isMethodDeclaration(n)) differe = true;
+      if (ts.isCallExpression(n) && ts.isIdentifier(n.expression)) {
+        const nom = n.expression.text;
+        appels.push({ nom, porteur, differe, dansRappelDeDepense, ligne: arbre.getLineAndCharacterOfPosition(n.getStart(arbre)).line + 1 });
+        n.forEachChild((enfant) => visiter(enfant, porteur, dansRappelDeDepense || (
+          nom === 'depenserPx' && enfant === n.arguments[3] && (ts.isArrowFunction(enfant) || ts.isFunctionExpression(enfant))
+        ), differe));
+        return;
+      }
+      if (ts.isIdentifier(n) && fonctions.has(n.text) && n !== fonctions.get(n.text)!.declaration
+        && !(ts.isCallExpression(n.parent) && n.parent.expression === n)) referencesIndirectes.add(n.text);
+      n.forEachChild((enfant) => visiter(enfant, porteur, dansRappelDeDepense, differe));
+    }
+    visiter(arbre);
+    return { fonctions, appels, referencesIndirectes };
+  }
+
+  function appelantsTransitifs(appels: readonly Appel[], cibles: readonly string[]): Set<string> {
+    const atteints = new Set(cibles);
+    let taille: number;
+    do {
+      taille = atteints.size;
+      for (const { nom, porteur, differe } of appels) if (porteur && !differe && atteints.has(nom)) atteints.add(porteur);
+    } while (atteints.size > taille);
+    return atteints;
+  }
+
+  /** Exige que toute remontée d'un appel moteur mène à un rappel de dépense ou au sélecteur de prévision. */
+  function proteges(rel: string, g: ReturnType<typeof graphe>, nomsMoteur: readonly string[]): string[] {
+    function couvert(appel: Appel, visites: readonly string[]): boolean {
+      if (appel.dansRappelDeDepense) return true;
+      const { porteur } = appel;
+      if (!porteur || visites.includes(porteur)) return false;
+      if (rel === PARTY_FLOW && porteur === PREVISION) return appel.nom === RESOLVEUR;
+      if (g.fonctions.get(porteur)?.exportee !== false || g.referencesIndirectes.has(porteur)) return false;
+      const appelants = g.appels.filter((a) => a.nom === porteur);
+      return appelants.length > 0 && appelants.every((a) => couvert(a, [...visites, porteur]));
+    }
+    return g.appels.filter((a) => nomsMoteur.includes(a.nom) && !couvert(a, [])).map((a) => `${rel}:${a.ligne}`);
+  }
+
+  /** Les exports de `partyFlow.ts` qui passent par la couture d'écriture de PX. */
   const derivees = (): string[] => {
-    const src = readFileSync(join(__dirname, 'partyFlow.ts'), 'utf-8');
-    return src.split(/\nexport function /).slice(1)
-      .filter((corps) => corps.includes('depenserPx(get'))
-      .map((corps) => corps.slice(0, corps.indexOf('(')))
-      .filter((nom) => nom !== 'depenserPx');
+    const { appels, fonctions } = graphe({ rel: PARTY_FLOW, text: readFileSync(join(__dirname, 'partyFlow.ts'), 'utf-8') });
+    return [...appelantsTransitifs(appels, ['depenserPx'])].filter((nom) => nom !== 'depenserPx' && fonctions.get(nom)?.exportee);
   };
 
   /** Une dépense valide pour `c` (lu là où le jeu lit), hors du refus. */
@@ -303,14 +368,12 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     expect(Object.keys(ECRITURES_XP).filter((cle) => !sites.some((x) => x.cle === cle))).toEqual([]);
   });
 
-  it('les dépenses du moteur ne s’importent, sous tout alias, que pour être appelées dans un appel depenserPx', () => {
+  it('les dépenses du moteur passent par la couture d’écriture ou le sélecteur de prévision', () => {
     const MOTEUR = 'src/engine/advancement.ts';
     const corpus = readCorpus(['src']);
-    // Les dépenses du moteur : ses exports dont le corps écrit `xp`.
-    const texte = corpus.find((f) => f.rel === MOTEUR)!.text;
-    const depenses = texte.split(/\nexport function /).slice(1)
-      .filter((corps) => /\.xp\s*[-+]?=(?!=)/.test(corps.slice(0, corps.search(/\n}\n/))))
-      .map((corps) => corps.slice(0, corps.indexOf('(')));
+    const moteur = graphe(corpus.find((f) => f.rel === MOTEUR)!);
+    const ecritures = [...moteur.fonctions].filter(([, f]) => /\.xp\s*[-+]?=(?!=)/.test(f.corps)).map(([nom]) => nom);
+    const depenses = [...appelantsTransitifs(moteur.appels, ecritures)].filter((nom) => moteur.fonctions.get(nom)?.exportee);
     expect(depenses.length).toBeGreaterThan(0);
     const fautes: string[] = [];
     const importeurs = new Set<string>();
@@ -328,10 +391,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
           else { locaux.push(alias ?? nom); importeurs.add(rel); }
         }
       }
-      const lignes = text.split('\n');
-      lignes.forEach((l, i) => {
-        if (locaux.some((x) => new RegExp(`(?<![\\w.])${x}\\(`).test(l)) && !dansLaCouture(lignes, i)) fautes.push(`${rel}:${i + 1}`);
-      });
+      if (locaux.length) fautes.push(...proteges(rel, graphe({ rel, text }), locaux));
     }
     expect(importeurs.size).toBeGreaterThan(0);
     expect(fautes).toEqual([]);
@@ -339,6 +399,12 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
 
   it('la table couvre exactement les dépenses qui passent par la couture', () => {
     expect(Object.keys(DEPENSES).sort()).toEqual(derivees().sort());
+  });
+
+  it('une voie publique de plus vers un résolveur privé est repérée', () => {
+    const texte = readFileSync(join(__dirname, 'partyFlow.ts'), 'utf-8');
+    const text = `${texte}\nexport function achatSansCouture(s, heros, geste) { return resoudreAchatDeProgression(s, heros, geste); }\n`;
+    expect(proteges(PARTY_FLOW, graphe({ rel: PARTY_FLOW, text }), ['engineBuyCharAdvance', 'engineBuySkillAdvance', 'engineBuyTalent'])).toHaveLength(3);
   });
 
   for (const [nom, depense] of Object.entries(DEPENSES)) {

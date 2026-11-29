@@ -5,15 +5,14 @@ import {
   probabiliteDeReussite,
   libelleDeCarac,
   maniement,
-  memeSpecialisation,
-  porterAuNiveau,
   progression,
   poserLesReglesDuRoguelite,
 } from '../noyau';
-import { byId, casesDuNiveau, testValue } from '../../../../src/noyau';
+import { casesDuNiveau, testValue } from '../../../../src/noyau';
 import { ecranDuHeros, progressionDuHeros } from './fiche';
 import { panneauDeService } from './services';
-import { heros4e, recrue5e } from '../jeu/recrue5e.testkit';
+import { esc } from './pieces';
+import { alchimiste4eAvecMetiers, heros4e, recrue5e } from '../jeu/recrue5e.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -92,6 +91,26 @@ describe('un seul écran de progression', () => {
     expect(bouton).not.toContain('data-apercu');
   });
 
+  it('ferme le Talent Métal si l’Alchimiste humain possède déjà le Domaine du Feu. LDB 46 l.177', () => {
+    const { e, h } = salle4e('alchimiste', 2, 900);
+    h.c.careerLevel = 2;
+    h.c.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 });
+    const offres = J.offresDeCarriere(h).talents;
+    const i = offres.findIndex((t) => t.ref.id === 'magie-des-arcanes' && t.ref.spec === 'metal');
+    const talent = offres[i];
+    if (!talent?.refus) throw new Error('Le noyau doit offrir Métal avec un refus.');
+    expect(talent.auMaxi).toBe(false);
+    expect(h.c.xp).toBeGreaterThanOrEqual(talent.cout);
+    const boutonDuTalent = () => progressionDuHeros(e, h).match(new RegExp(`<button[^>]*data-a="talent"[^>]*data-i="${i}"[^>]*>`))![0];
+
+    for (const xp of [900, 0]) {
+      h.c.xp = xp;
+      const bouton = boutonDuTalent();
+      expect(bouton).toContain(' disabled');
+      expect(bouton).toContain(`data-bulle="${esc(talent.refus)}"`);
+    }
+  });
+
   it('4e : le bouton du pas et les étapes du plan disent le gain réel du pas, au prix de `pasDe`', () => {
     const { e, h } = salle4e('soldat', 1, 900);
     const cible = J.offresDeCarriere(h).caracs[0].id;
@@ -120,25 +139,15 @@ describe('le panneau d’exigences suit le modèle de progression du héros', ()
     expect(html).toContain('<span>Un Talent de ce niveau</span>');
   });
 
-  it('4e : « Passer » reste fermé tant que le noyau ne valide pas le niveau, même quand les comptes de la fiche sont pleins (LDB 07 l.124-131)', () => {
-    const { e, h } = salle4e('alchimiste', 2, 0);
-    h.c = porterAuNiveau(h.c, 2, 5);
-    const c = h.c;
-    const p = progression(c);
-    for (const k of p.caracs) c.charAdvances = { ...c.charAdvances, [k.id]: 10 };
-    const metiers = p.competences.filter((k) => k.ref.id === 'metier');
-    for (const k of [...metiers, ...p.competences.filter((x) => x.ref.id !== 'metier').slice(0, 6)]) {
-      const s = c.skills.find((x) => x.id === k.ref.id && memeSpecialisation(x.spec, k.ref.spec));
-      if (s) s.advances = 10;
-      else c.skills.push({ id: k.ref.id, spec: k.ref.spec, characteristic: byId('skill', k.ref.id)!.characteristic, advances: 10 });
-    }
-    c.xp = 10000;
-    const talent = p.talents.find((t) => !t.aSpecifier && !t.auMaxi)!;
-    expect(J.acheter(e, c.id, { genre: 'talent', ref: talent.ref })).toBeNull();
-    expect(metiers.length).toBeGreaterThan(1);
-    expect(J.offresDeCarriere(h).complet).toBe(false);
-    const passer = progressionDuHeros(e, h).match(/<button[^>]*data-a="niveau"[^>]*>/)![0];
-    expect(passer).toContain(' disabled');
+  it('4e : le panneau compte six emplacements tenus malgré deux options de Métier à +10. VDM 05 l.84', () => {
+    const e = J.nouvellePartie(3);
+    e.batiments.salle = 2;
+    const h = alchimiste4eAvecMetiers(10);
+    e.roster.push(h);
+    const html = progressionDuHeros(e, h);
+    expect(progression(h.c).competencesDeCompletionValidees).toBe(6);
+    expect(html).toContain('8 Compétences à +10</span><span class="cpt chiffres">6 / 8</span>');
+    expect(html.match(/<button[^>]*data-a="niveau"[^>]*>/)![0]).toContain(' disabled');
   });
 
   it('5e : les cases cochées au niveau sur leur seuil, les points de chaque valeur, un pas de +5 (CRB 048 l.45)', () => {

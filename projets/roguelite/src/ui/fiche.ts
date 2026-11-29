@@ -89,10 +89,10 @@ function exigencesDuNiveau(o: Offres): string {
   if (!x) return '';
   if (x.type === 'cases') return exige(o.complet, 'Cases de carrière cochées à ce niveau', `${x.cases} / ${x.seuil}`);
   const caracsFaites = o.caracs.filter((k) => tient(k.points, x)).length;
-  const compsFaites = Math.min(x.competences, o.competences.filter((k) => tient(k.points, x)).length);
+  const compsFaites = Math.min(x.competences, o.competencesDeCompletionValidees);
   return `${exige(caracsFaites >= o.caracs.length, `${o.caracs.map((k) => esc(libelleDeCarac(k.id).abr)).join(', ')} : +${x.points} chacune`, `${caracsFaites} / ${o.caracs.length}`)}
       ${exige(compsFaites >= x.competences, `${x.competences} Compétences à +${x.points}`, `${compsFaites} / ${x.competences}`)}
-      ${exige(o.talentAcquis, 'Un Talent de ce niveau')}`;
+      ${exige(o.talentDuNiveauAcquis, 'Un Talent de ce niveau')}`;
 }
 
 /** Le niveau suivant : ce qu'il exige (`exigencesDuNiveau`), où le héros en est, et son geste, ouvert par `complet` ;
@@ -148,7 +148,11 @@ const competences = (h: J.Heros, o: Offres, achats: boolean) => J.competencesMon
 function achatDuTalent(h: J.Heros, t: Offres['talents'][number], i: number): string {
   const lignes = lignesDeLEffet(h, { genre: 'talent', ref: t.ref });
   const apercu = lignes?.length ? apercuDe({ nom: t.label, nature: `Talent · ${t.cout} PX`, texte: lignes.join('\n') }) : '';
-  return achat({ verbe: t.possede ? 'Renforcer' : 'Apprendre', prix: t.cout, monnaie: 'PX', avoir: h.c.xp ?? 0, attrs: `data-a="talent" data-id="${h.c.id}" data-i="${i}"${apercu}`, taille: 'petite' });
+  const avoir = h.c.xp ?? 0;
+  return achat({
+    verbe: t.possede ? 'Renforcer' : 'Apprendre', prix: t.cout, monnaie: 'PX', avoir,
+    refus: t.refus, attrs: `data-a="talent" data-id="${h.c.id}" data-i="${i}"${apercu}`, taille: 'petite',
+  });
 }
 
 /** Les Talents du niveau qui agissent en combat : acquis, ou à apprendre. */

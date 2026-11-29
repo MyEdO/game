@@ -9,10 +9,12 @@ import { Combatant, CharKey, CHAR_KEYS, CHAR_LABELS } from '../../engine/types';
 import {
   coutDeLAugmentation,
   coutDuTalent,
+  competencesDeCompletionValidees,
   niveauValide,
   coutDuChangement,
   inCareerChar,
   talentSlotsAchetables,
+  tientUnTalentDuNiveau,
   validateCareerChange,
   type CibleDAugmentation,
 } from '../../engine/advancement';
@@ -25,11 +27,11 @@ import {
   parseRefKey,
   candidatsDuSlot,
   talentMaxReached,
-  wildcardSpecs,
 } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
-import { competenceEnCarriere, talentsAjoutesALaCarriere, baseWithTalents } from '../../engine/talentEffects';
-import { levelsForCareer, byId, findCareerById, refLabel, displayLabelForSex } from '../../data';
+import { skillCharacteristicById } from '../../engine/character';
+import { competenceEnCarriere, competencesAjouteesALaCarriere, talentsAjoutesALaCarriere, baseWithTalents } from '../../engine/talentEffects';
+import { levelsForCareer, findCareerById, refLabel, displayLabelForSex, sexeDuPorteur } from '../../data';
 import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import {
   refusDAcquerirLeTalent, refusDePx, refusDeChangerDeCarriere, contexteDeChangement, refusDAugmentation,
@@ -37,10 +39,12 @@ import {
 } from '../depenseDePx';
 import { refusDepensePx } from '../verrousDeFiche';
 import type { Jeu } from '../etat';
-import type { GesteDuNoyau, GesteFermable } from '../actionsDuNoyau';
+import type { GesteFermable } from '../actionsDuNoyau';
+import type { GesteDAchatDeProgression } from '../partyFlow';
 
 /** Chaque rangée achetable est le geste de son achat (`geste`) et son refus (`refus`), celui que rend le verbe. */
 export interface CharAdvanceRow extends GesteFermable {
+  geste: GesteDAchatDeProgression<'acheterLaCaracteristique'>;
   key: CharKey;
   label: string;
   value: number;
@@ -52,6 +56,7 @@ export interface CharAdvanceRow extends GesteFermable {
   refus: string | null;
 }
 export interface SkillAdvanceRow extends GesteFermable {
+  geste: GesteDAchatDeProgression<'acheterLaCompetence'>;
   /** Référence STABLE de la Compétence — câblage (achat/désignation). */
   skill: RefDesignee;
   /** Libellé D'AFFICHAGE seulement. */
@@ -61,6 +66,8 @@ export interface SkillAdvanceRow extends GesteFermable {
   /** Le héros possède-t-il déjà la Compétence (sinon : acquérable à 0 si in-carrière). */
   known: boolean;
   inCareer: boolean;
+  /** La Compétence relève d'un emplacement de carrière, désigné ou encore disponible. */
+  dansUnEmplacement: boolean;
   /** Coût de la prochaine Augmentation ; `null` au-delà de la table du modèle. */
   nextCost: number | null;
   /** Refus de l'achat (`refusDAugmentation`) — le même que rend `acheterLaCompetence`. */
@@ -70,8 +77,10 @@ export interface SkillAdvanceRow extends GesteFermable {
  *  (résolu via `refLabel`, jamais l'id brut), `geste` son achat (`acheterLaCompetence`), qui désigne un emplacement
  *  libre qui la couvre (`freeSlotFor`), et `refus` celui du verbe (`refusDAugmentation`). */
 export interface OptionDeCompetence extends GesteFermable {
+  geste: GesteDAchatDeProgression<'acheterLaCompetence'>;
   skill: RefDesignee;
   display: string;
+  characteristic: CharKey;
   ownedAdvances: number;
   /** Coût de la prochaine Augmentation ; `null` au-delà de la table du modèle. */
   nextCost: number | null;
@@ -90,6 +99,8 @@ export interface SkillSlotRow {
 interface RangeeDeTalent {
   slotKey: string;
   entry: string;
+  /** La rangée est un emplacement du niveau courant. */
+  duNiveau: boolean;
   /** Acquisitions de CETTE utilisation (affichage « ×N »). */
   times: number;
   /** Coût de la prochaine acquisition (`talentAcquisitions`) ; slot à choix non désigné : le moindre de ses options. */
@@ -97,13 +108,20 @@ interface RangeeDeTalent {
   /** Slot à choix non désigné : au Maxi quand TOUTES ses options le sont. */
   maxReached: boolean;
 }
-/** Une option d'un slot à choix non désigné : `refKey` = clé de câblage OPAQUE id+spec (produite par
- *  `careerSlots.refKey`, jamais un libellé), `display` = texte montré (résolu via `refLabel`), `geste` son achat
- *  (`acheterLeTalent`), qui désigne le slot. */
-export interface OptionDeTalent extends GesteFermable { refKey: string; display: string; owned: boolean; nextCost: number; maxReached: boolean }
+/** `refKey` est la clé de câblage, `display` son libellé, `geste` son achat. */
+export interface OptionDeTalent extends GesteFermable {
+  geste: GesteDAchatDeProgression<'acheterLeTalent'>;
+  refKey: string;
+  display: string;
+  owned: boolean;
+  times: number;
+  nextCost: number;
+  maxReached: boolean;
+}
 /** Un Talent désigné (entrée explicite, slot désigné, ajout de carrière) : son achat (`geste`, `acheterLeTalent`), et son
  *  refus (combat, Maxi, Domaine arcanique, PX), celui que rend le verbe. */
 export interface TalentDesigne extends RangeeDeTalent, GesteFermable {
+  geste: GesteDAchatDeProgression<'acheterLeTalent'>;
   /** `id` STABLE du Talent — câblage. */
   talentId: string;
   spec?: string;
@@ -111,7 +129,7 @@ export interface TalentDesigne extends RangeeDeTalent, GesteFermable {
   label: string;
   options?: never;
 }
-/** Un slot à choix non désigné : sans geste, ce sont ses `options` qui le portent ; `refus`, celui de toute dépense. */
+/** Un emplacement dont les gestes d'achat sont portés par ses options. */
 export interface TalentAChoisir extends RangeeDeTalent {
   talentId?: never;
   spec?: never;
@@ -138,6 +156,8 @@ export interface AdvancementView {
   levelLabel: string;
   status: string;
   completed: boolean;
+  talentDuNiveauAcquis: boolean;
+  competencesDeCompletionValidees: number;
   changeCost: number;
   chars: CharAdvanceRow[];
   skills: SkillAdvanceRow[];
@@ -166,7 +186,8 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     const c = coutDeLAugmentation(hero, cible, inCareer, discount);
     return { nextCost: c.ok ? c.cout : null, refus: refusDAugmentation(s, hero, cible, inCareer, what, discount) };
   };
-  const talentRef = (id: string, spec: string | undefined): GesteDuNoyau => ({ verbe: 'acheterLeTalent', args: [hero.id, { id, ...(spec != null ? { spec } : {}) }] });
+  const talentRef = (id: string, spec: string | undefined): GesteDAchatDeProgression<'acheterLeTalent'> =>
+    ({ verbe: 'acheterLeTalent', args: [hero.id, { id, ...(spec != null ? { spec } : {}) }] });
   /** Refus d'acquérir un Talent : combat, puis Maxi et Domaine (`refusDAcquerirLeTalent`), puis PX. */
   const refusDeTalent = (id: string, spec: string | undefined, cost: number): string | null =>
     refus ?? refusDAcquerirLeTalent(hero, id, spec) ?? refusPx(cost);
@@ -178,6 +199,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
   const tSlots = talentSlotsAchetables(hero, levels, careerLevel);
   const careerChars = availableChars(levels, careerLevel); // cumul (l.43)
   const designations = designationsFor(hero, career);
+  const sex = sexeDuPorteur(hero);
 
   const chars: CharAdvanceRow[] = CHAR_KEYS.map((key) => {
     const advances = hero.charAdvances?.[key] ?? 0;
@@ -189,44 +211,32 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     };
   });
 
-  // Compétences connues — identité : la référence, chaque Spécialisation étant une Compétence
-  // distincte (LDB 09 l.44). In-carrière = slot explicite / désigné / joker libre, OU
-  // compétence ajoutée par un talent (« à n'importe quelle Carrière », LDB 10).
-  const skills: SkillAdvanceRow[] = hero.skills.map((s) => {
-    const { statut, remise: discount } = competenceEnCarriere(hero, sSlots, designations, s.id, s.spec);
+  const rangDeCompetence = (skill: RefDesignee, characteristic: CharKey, advances: number, known: boolean): SkillAdvanceRow => {
+    const { statut, remise } = competenceEnCarriere(hero, sSlots, designations, skill.id, skill.spec);
     const inCareer = statut != null;
-    const skill = { id: s.id, ...(s.spec ? { spec: s.spec } : {}) };
-    const label = refLabel('skills', skill); // AFFICHAGE seulement
-    return {
-      skill,
-      label,
-      characteristic: s.characteristic,
-      advances: s.advances,
-      known: true,
-      inCareer,
-      geste: { verbe: 'acheterLaCompetence', args: [hero.id, skill] },
-      ...augmentation({ kind: 'competence', competence: skill }, inCareer, label, discount),
-    };
-  });
-  // Entrées de carrière EXPLICITES ou DÉSIGNÉES pas encore connues → acquérables à advances 0.
-  const knows = (skillId: string, spec?: string) => hero.skills.some((s) => s.id === skillId && memeSpecialisation(s.spec, spec));
-  for (const slot of sSlots) {
-    const o = slot.options[0];
-    const designee = slot.needsChoice ? designations[slot.key] : undefined;
-    if (slot.needsChoice && !designee) continue;
-    const ref = designee ? parseRefKey(designee) : o.optionId ? { id: o.optionId, spec: o.spec } : null;
-    if (!ref) continue; // tirage aléatoire sans identité réelle : jamais acquérable ainsi
-    if (knows(ref.id, ref.spec)) continue;
-    if (skills.some((r) => !r.known && r.skill.id === ref.id && memeSpecialisation(r.skill.spec, ref.spec))) continue;
-    const characteristic = byId('skill', ref.id)?.characteristic ?? 'intelligence';
-    const skill = { id: ref.id, ...(ref.spec ? { spec: ref.spec } : {}) };
     const label = refLabel('skills', skill);
-    const { remise } = competenceEnCarriere(hero, sSlots, designations, ref.id, ref.spec);
-    skills.push({
-      skill, label, characteristic, advances: 0, known: false, inCareer: true,
+    return {
+      skill, label, characteristic, advances, known, inCareer,
+      dansUnEmplacement: inCareer && statut !== 'ajout',
       geste: { verbe: 'acheterLaCompetence', args: [hero.id, skill] },
-      ...augmentation({ kind: 'competence', competence: skill }, true, label, remise),
-    });
+      ...augmentation({ kind: 'competence', competence: skill }, inCareer, label, remise),
+    };
+  };
+  const skills = hero.skills.map((s) => {
+    const skill = { id: s.id, ...(s.spec ? { spec: s.spec } : {}) };
+    return rangDeCompetence(skill, s.characteristic, s.advances, true);
+  });
+  const competencesDeCarriere = sSlots.flatMap((slot) => {
+    const designee = slot.needsChoice ? designations[slot.key] : undefined;
+    if (designee) return [parseRefKey(designee)];
+    return slot.needsChoice ? [] : candidatsDuSlot(slot).map(parseRefKey);
+  });
+  const refsProjetees = new Set(skills.map(({ skill }) => refKey(skill.id, skill.spec)));
+  for (const skill of [...competencesDeCarriere, ...competencesAjouteesALaCarriere(hero)]) {
+    const cle = refKey(skill.id, skill.spec);
+    if (refsProjetees.has(cle)) continue;
+    refsProjetees.add(cle);
+    skills.push(rangDeCompetence(skill, skillCharacteristicById(skill.id), 0, false));
   }
   // Emplacements de Compétence à désigner, non désignés → leurs Compétences (`candidatsDuSlot`), chacune achetable.
   const skillSlotsOpen: SkillSlotRow[] = [];
@@ -242,6 +252,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
         return {
           skill,
           display,
+          characteristic: skillCharacteristicById(skill.id),
           ownedAdvances: hero.skills.find((s) => s.id === skill.id && memeSpecialisation(s.spec, skill.spec))?.advances ?? 0,
           geste: { verbe: 'acheterLaCompetence', args: [hero.id, skill] },
           ...augmentation({ kind: 'competence', competence: skill }, true, display, remise),
@@ -250,45 +261,41 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     skillSlotsOpen.push({ slotKey: slot.key, entry: slot.entry, options });
   }
 
-  // Talents : un rang par EMPLACEMENT achetable (`talentSlotsAchetables`).
   const talents: TalentSlotRow[] = tSlots.map((slot) => {
+    const duNiveau = slot.level === careerLevel;
     let ref: { id: string; spec?: string } | null;
     if (slot.needsChoice) {
       const key = designations[slot.key];
       ref = key ? parseRefKey(key) : null;
     } else {
       const o = slot.options[0];
-      ref = o.optionId ? { id: o.optionId, spec: o.spec } : null;
+      ref = o.optionId && !o.wildcard ? { id: o.optionId, spec: o.spec } : null;
     }
     if (ref) {
       // Match de l'entité possédée par id+spec — le libellé (`refLabel`) reste l'AFFICHAGE seul.
       const label = refLabel('talents', ref);
       const times = hero.talents.find((t) => t.talentId === ref!.id && memeSpecialisation(t.spec, ref!.spec))?.times ?? 0;
       const nextCost = coutDuTalent(hero, ref.id, ref.spec);
-      return { slotKey: slot.key, entry: slot.entry, talentId: ref.id, spec: ref.spec, label, times, nextCost, maxReached: talentMaxReached(hero, ref.id, ref.spec), geste: talentRef(ref.id, ref.spec), refus: refusDeTalent(ref.id, ref.spec, nextCost) };
+      return { slotKey: slot.key, entry: slot.entry, duNiveau, talentId: ref.id, spec: ref.spec, label, times, nextCost, maxReached: talentMaxReached(hero, ref.id, ref.spec), geste: talentRef(ref.id, ref.spec), refus: refusDeTalent(ref.id, ref.spec, nextCost) };
     }
-    // Slot à choix non désigné : proposer les options concrètes que son niveau ne tient pas.
-    const options: OptionDeTalent[] = [];
-    for (const o of slot.options) {
-      if (!o.optionId) continue;
-      const pool: (string | undefined)[] = o.wildcard ? wildcardSpecs(o, 'talent') : [o.spec];
-      for (const spec of pool) {
-        const rk = refKey(o.optionId, spec);
-        if (prisParLesAutres(slot, [...sSlots, ...tSlots], designations).has(rk)) continue;
-        const nextCost = coutDuTalent(hero, o.optionId, spec);
-        options.push({
-          refKey: rk,
-          display: refLabel('talents', { id: o.optionId, spec }),
-          owned: (hero.talents.find((t) => t.talentId === o.optionId && memeSpecialisation(t.spec, spec))?.times ?? 0) > 0,
-          nextCost,
-          maxReached: talentMaxReached(hero, o.optionId, spec),
-          geste: talentRef(o.optionId, spec),
-          refus: refusDeTalent(o.optionId, spec, nextCost),
-        });
-      }
-    }
+    const pris = slot.needsChoice ? prisParLesAutres(slot, [...sSlots, ...tSlots], designations) : undefined;
+    const options = candidatsDuSlot(slot).filter((rk) => !pris?.has(rk)).map((rk): OptionDeTalent => {
+      const { id, spec } = parseRefKey(rk);
+      const nextCost = coutDuTalent(hero, id, spec);
+      const times = hero.talents.find((t) => t.talentId === id && memeSpecialisation(t.spec, spec))?.times ?? 0;
+      return {
+        refKey: rk,
+        display: refLabel('talents', { id, spec }),
+        owned: times > 0,
+        times,
+        nextCost,
+        maxReached: talentMaxReached(hero, id, spec),
+        geste: talentRef(id, spec),
+        refus: refusDeTalent(id, spec, nextCost),
+      };
+    });
     return {
-      slotKey: slot.key, entry: slot.entry, times: 0, options,
+      slotKey: slot.key, entry: slot.entry, duNiveau, times: 0, options,
       nextCost: options.length ? Math.min(...options.map((o) => o.nextCost)) : modeleDe(hero).coutDuTalent.base,
       maxReached: options.length > 0 && options.every((o) => o.maxReached),
       refus,
@@ -302,7 +309,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     const label = refLabel('talents', add);
     const times = hero.talents.find((t) => t.talentId === add.id && memeSpecialisation(t.spec, add.spec))?.times ?? 0;
     const nextCost = coutDuTalent(hero, add.id, add.spec);
-    talents.push({ slotKey: `add:${rk}`, entry: label, talentId: add.id, spec: add.spec, label, times, nextCost, maxReached: talentMaxReached(hero, add.id, add.spec), geste: talentRef(add.id, add.spec), refus: refusDeTalent(add.id, add.spec, nextCost) });
+    talents.push({ slotKey: `add:${rk}`, entry: label, duNiveau: false, talentId: add.id, spec: add.spec, label, times, nextCost, maxReached: talentMaxReached(hero, add.id, add.spec), geste: talentRef(add.id, add.spec), refus: refusDeTalent(add.id, add.spec, nextCost) });
   }
 
   const completed = cur
@@ -318,7 +325,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     if (!gmJump && l.level > careerLevel + 1) continue; // pas de saut de niveau sans l'accord du MJ
     const v = validateCareerChange(hero, career, l.level, contexteDeChangement(hero, career, l.level, completed));
     targets.push({
-      career, level: l.level, label: l.label, cost: v.cost, ok: v.ok, reason: v.reason,
+      career, level: l.level, label: displayLabelForSex(sex, l.label, l.labelF), cost: v.cost, ok: v.ok, reason: v.reason,
       geste: { verbe: 'changerDeCarriere', args: [hero.id, career, l.level] },
       refus: refusDeChangerDeCarriere(s, hero, career, l.level, completed),
     });
@@ -331,9 +338,11 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     xp,
     career,
     careerLevel,
-    levelLabel: cur ? displayLabelForSex(hero.appearance?.sex, cur.label, cur.labelF) : career,
+    levelLabel: cur ? displayLabelForSex(sex, cur.label, cur.labelF) : career,
     status: cur ? libelleDuStatut(cur.status) : '',
     completed,
+    talentDuNiveauAcquis: tientUnTalentDuNiveau(hero, tSlots.filter((slot) => slot.level === careerLevel), designations),
+    competencesDeCompletionValidees: competencesDeCompletionValidees(hero, careerLevel, { skillSlots: sSlots, designations }),
     changeCost,
     chars,
     skills,

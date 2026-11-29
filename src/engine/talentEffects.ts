@@ -211,6 +211,11 @@ function ajoutCouvre(ajouts: RefDesignee[], id: string, spec: string | undefined
   return ajouts.some((a) => a.id === id && memeSpecialisation(a.spec, spec));
 }
 
+/** LDB 10 l.70, l.745, l.891 */
+export function competencesAjouteesALaCarriere(hero: Combatant): RefDesignee[] {
+  return deplierAjouts(careerSkillAdditions(hero), 'skill');
+}
+
 /** Statut « en carrière » d'une Compétence (LDB 07 l.76 ; LDB 10 l.745) : un emplacement cumulé la couvre
  *  (`inCareerStatus`), sinon un ajout de carrière déplié (`deplierAjouts`) → `'ajout'`. `remise` : LDB 10 l.745. */
 export function competenceEnCarriere(
@@ -221,7 +226,7 @@ export function competenceEnCarriere(
   spec: string | undefined,
 ): { statut: InCareerStatus | 'ajout'; remise: number } {
   const statut = inCareerStatus(slots, designations, skillId, spec);
-  const ajoutee = ajoutCouvre(deplierAjouts(careerSkillAdditions(hero), 'skill'), skillId, spec);
+  const ajoutee = ajoutCouvre(competencesAjouteesALaCarriere(hero), skillId, spec);
   return { statut: statut ?? (ajoutee ? 'ajout' : null), remise: ajoutee && statut != null ? 5 : 0 };
 }
 

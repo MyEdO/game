@@ -2,7 +2,6 @@
  * Les carrières : avancements et voies des lanceurs, joués par le noyau.
  */
 import {
-  butDuPas,
   effetEnCombat,
   memeSpecialisation,
   offreDAchat,
@@ -12,12 +11,12 @@ import {
   prochainPas,
   talentDeCombat,
   progression,
-  refCouvre,
   type AchatAuNoyau,
   type CibleDuPas,
   type EtapeDuPlan,
   type OffreDeCompetence,
   type Progression,
+  type OffreDeTalent,
 } from '../noyau';
 
 import { estUtile, TALENTS_HORS_DU_COMBAT, voieDe } from './valeurs';
@@ -29,16 +28,18 @@ import { panoplie, prendreSesArmes } from './boutiques';
 export const niveauMaximal = (e: Etat): number => (e.batiments.salle ? e.batiments.salle + 1 : 0);
 
 
-/** Les offres de la carrière du héros : chaque Compétence marquée `utile` (`COMPETENCES_UTILES`), la voie du lanceur
- *  réduite à sa spécialisation, et les seuls Talents qui agissent dans un combat automatique (`talentDeCombat`). */
-export function offresDeCarriere(h: Heros): Omit<Progression, 'competences'> & { competences: (OffreDeCompetence & { utile: boolean })[]; talentAcquis: boolean } {
-  const p = progression(h.c);
+function talentsDeCombatOfferts(h: Heros, offres: readonly OffreDeTalent[]): OffreDeTalent[] {
   const voie = voieDe(h.carriere, h.c);
-  const talents = p.talents.flatMap((t) => {
-    if (voie && t.ref.id === voie.talent) return refCouvre(t.ref, { id: voie.talent, spec: voie.spec }) ? [{ ...t, ref: { id: voie.talent, spec: voie.spec }, label: voie.nom, aSpecifier: false }] : [];
-    return t.aSpecifier || !talentDeCombat(t.ref.id) || TALENTS_HORS_DU_COMBAT.has(t.ref.id) ? [] : [t];
+  return offres.flatMap((t) => {
+    if (voie && t.ref.id === voie.talent) return memeSpecialisation(t.ref.spec, voie.spec) ? [{ ...t, label: voie.nom }] : [];
+    return !talentDeCombat(t.ref.id) || TALENTS_HORS_DU_COMBAT.has(t.ref.id) ? [] : [t];
   });
-  return { ...p, competences: p.competences.map((k) => ({ ...k, utile: estUtile(k.ref) })), talentAcquis: p.talents.some((t) => t.possede > 0), talents: talents.filter((t, i, l) => l.findIndex((u) => u.ref.id === t.ref.id && u.ref.spec === t.ref.spec) === i) };
+}
+
+/** Les offres de carrière avec leurs usages dans le roguelite. */
+export function offresDeCarriere(h: Heros): Omit<Progression, 'competences'> & { competences: (OffreDeCompetence & { utile: boolean })[] } {
+  const p = progression(h.c);
+  return { ...p, competences: p.competences.map((k) => ({ ...k, utile: estUtile(k.ref) })), talents: talentsDeCombatOfferts(h, p.talents) };
 }
 
 /** Les sorts de sa voie que la Salle d'armes propose au héros : ceux de son niveau de carrière ou en dessous
@@ -95,14 +96,10 @@ function repeter(e: Etat, h: Heros, a: Achat, fois: number): Achete {
   return { fois: n, cout: xp - (h.c.xp ?? 0), refus };
 }
 
-/** Le pas de `cible` qu'offre la carrière du héros (`prochainPas`) : ses Augmentations, les points qu'il gagne, le but
- *  en points qu'il atteint (`butDuPas`) et son prix ; `null` si sa carrière ne l'offre pas ou si le noyau le refuse. */
+/** Le pas de `cible` et le prix de ses Augmentations. */
 export function pasDe(h: Heros, cible: CibleDuPas): { fois: number; points: number; but: number; prix: number } | null {
-  const p = progression(h.c);
-  const k = cible.genre === 'carac' ? p.caracs.find((x) => x.id === cible.id) : p.competences.find((x) => x.ref.id === cible.ref.id && memeSpecialisation(x.ref.spec, cible.ref.spec));
-  if (!k) return null;
-  const pas = prochainPas(h.c, cible, 'remise' in k ? k.remise : 0);
-  return pas && { fois: pas.fois, points: pas.points, but: butDuPas(k.points), prix: pas.cout };
+  const pas = prochainPas(h.c, cible);
+  return pas && { fois: pas.fois, points: pas.points, but: pas.but, prix: pas.cout };
 }
 
 /** Ce que coûte un pas de `cible` au héros (`pasDe`), `null` sans pas (`pasDe`). */
@@ -122,13 +119,11 @@ export type Avancement = CibleDuPas | { genre: 'talent'; ref: { id: string; spec
 
 /** Ce qu'un avancement change au héros en combat, lu par le noyau (`effetEnCombat`) : le Test d'attaque de son arme
  *  principale et de son arme à distance (`panoplie`), ses Compétences de combat, son Bonus et ses Blessures ; un pas
- *  va jusqu'à son but (`pasDe`). `null` si sa carrière ne l'offre pas ou si le noyau le refuse. */
+ *  va jusqu’au prochain palier. `null` si sa carrière ne l’offre pas ou si le noyau le refuse. */
 export function effetDeLAvancement(h: Heros, a: Avancement) {
   const { main, tir } = panoplie(h);
   const armes = [main?.id, tir?.id].filter((id) => id !== undefined);
-  if (a.genre === 'talent') return effetEnCombat(h.c, a, armes);
-  const pas = pasDe(h, a);
-  return pas && effetEnCombat(h.c, { ...a, but: pas.but }, armes);
+  return effetEnCombat(h.c, a, armes);
 }
 
 /** Les Compétences que la Salle d'armes montre : les utiles de la carrière, puis les autres que le plan conseillé
@@ -139,11 +134,10 @@ export function competencesMontrees(h: Heros): (ReturnType<typeof offresDeCarrie
   return offresDeCarriere(h).competences.filter((k) => k.utile || prise(k.ref)).map((k) => ({ ...k, pourLeNiveau: !k.utile }));
 }
 
-/** Le plan conseillé du niveau courant (`planDuNiveau`) : les Compétences utiles d'abord, un Talent de combat
- *  (`offresDeCarriere`) avant les autres ; chaque étape et son coût, et le total. */
+/** Le plan conseillé, avec priorité aux Compétences utiles et aux Talents de combat. */
 export function planVersLeNiveau(h: Heros): { etapes: EtapeDuPlan[]; total: number } {
   const p = progression(h.c);
-  const etapes = planDuNiveau(h.c, { ...p, talents: [...offresDeCarriere(h).talents, ...p.talents] }, estUtile);
+  const etapes = planDuNiveau(h.c, { ...p, talents: [...talentsDeCombatOfferts(h, p.talents), ...p.talents] }, estUtile);
   return { etapes, total: etapes.reduce((s, x) => s + x.cout, 0) };
 }
 
@@ -159,5 +153,7 @@ export function suivreLePlan(e: Etat, heroId: string): { achats: EtapeDuPlan[]; 
     if (r.fois) achats.push({ ...etape, fois: r.fois, cout: r.cout, ...(etape.genre === 'carac' || etape.genre === 'competence' ? { points: pointsDe(h.c, etape) - avant } : {}) });
     if (r.refus) return { achats, cout: achats.reduce((s, x) => s + x.cout, 0), refus: r.refus };
   }
-  return { achats, cout: achats.reduce((s, x) => s + x.cout, 0), refus: null };
+  const estPasse = achats.some((a) => a.genre === 'niveau');
+  const refus = estPasse ? null : progression(h.c).suivant?.refus ?? null;
+  return { achats, cout: achats.reduce((s, x) => s + x.cout, 0), refus };
 }

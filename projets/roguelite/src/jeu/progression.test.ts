@@ -15,9 +15,9 @@ import {
   type Etat,
   type Heros,
 } from './index';
-import { porterAuNiveau, progression, poserLesReglesDuRoguelite } from '../noyau';
-import { casesDuNiveau, coutDeLAugmentation, type Combatant } from '../../../../src/noyau';
-import { heros4e, prixDuPlanAuNoyau, recrue5e } from './recrue5e.testkit';
+import { planDuNiveau, porterAuNiveau, progression, poserLesReglesDuRoguelite } from '../noyau';
+import { buildAdvancementView, casesDuNiveau, type Combatant } from '../../../../src/noyau';
+import { alchimiste4eAvecMetiers, heros4e, jouerLesAchatsAuNoyau, recrue5e, verifierLePrixDuPlan } from './recrue5e.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -47,26 +47,22 @@ function soldat4e(xp: number): { e: Etat; h: Heros } {
 
 const CC: CibleDuPas = { genre: 'carac', id: 'capacite-de-combat' };
 const augsCC = (h: Heros) => h.c.charAdvances?.['capacite-de-combat'] ?? 0;
-/** Le prix de la prochaine Augmentation de CC de `c` au noyau (`coutDeLAugmentation`). */
-const prixCC = (c: Combatant): number => { const x = coutDeLAugmentation(c, { kind: 'caracteristique', char: 'capacite-de-combat' }, true); if (!x.ok) throw new Error(x.raison); return x.cout; };
-/** Ce que le noyau fait payer `n` Augmentations de CC à la suite, chacune à son prix (`prixCC`) sur une copie de `h`. */
-const prixNoyau = (h: Heros, n: number) => {
-  const c = structuredClone(h.c);
-  let total = 0;
-  for (let i = 0; i < n; i++) { total += prixCC(c); c.charAdvances = { ...c.charAdvances, 'capacite-de-combat': (c.charAdvances?.['capacite-de-combat'] ?? 0) + 1 }; }
-  return total;
-};
+function prixCC(c: Combatant, fois = 1): number {
+  const joue = jouerLesAchatsAuNoyau({ ...c, xp: 100_000 }, [{ ...CC, fois }]);
+  expect(joue.refus).toBeNull();
+  return joue.couts[0];
+}
 
 describe('progression 4e : pas de +5', () => {
   it('de +3 à +5, un pas achète 2 Augmentations au prix du noyau ; de +5 à +10, il en achète 5', () => {
     const { e, h } = soldat4e(5000);
     while (augsCC(h) % 5 !== 3) expect(acheter(e, h.c.id, CC)).toBeNull();
     const trois = augsCC(h);
-    const deux = prixNoyau(h, 2);
+    const deux = prixCC(h.c, 2);
     expect(prixDuPas(h, CC)).toBe(deux);
     expect(acheterUnPas(e, h.c.id, CC)).toEqual({ fois: 2, cout: deux, refus: null });
     expect(augsCC(h)).toBe(trois + 2);
-    const cinq = prixNoyau(h, 5);
+    const cinq = prixCC(h.c, 5);
     expect(prixDuPas(h, CC)).toBe(cinq);
     expect(acheterUnPas(e, h.c.id, CC)).toEqual({ fois: 5, cout: cinq, refus: null });
     expect(augsCC(h)).toBe(trois + 7);
@@ -86,6 +82,72 @@ describe('progression 4e : pas de +5', () => {
 });
 
 describe('progression : plan conseillé', () => {
+  it('en 4e le plan apprend le Talent du niveau et paie les achats annoncés. LDB 07 l.124 ; LDB 10 l.891', () => {
+    const { e, h } = soldat4e(20_000);
+    h.c.talents = [{ talentId: 'oreille-absolue', times: 1 }];
+    h.c.skills.push({ id: 'divertissement', spec: 'chant', characteristic: 'sociabilite', advances: 5 });
+    const affichee = progression(h.c);
+    const plan = planVersLeNiveau(h);
+    expect(affichee.competences).toContainEqual(expect.objectContaining({ ref: { id: 'divertissement', spec: 'chant' }, points: 5 }));
+    expect(affichee.talentDuNiveauAcquis).toBe(false);
+    expect(plan.etapes[0]?.genre).toBe('talent');
+    const joue = verifierLePrixDuPlan(h.c, plan.etapes);
+    expect(joue.careerLevel).toBe(2);
+    const r = suivreLePlan(e, h.c.id);
+    expect(r.refus).toBeNull();
+    expect(r.cout).toBe(plan.total);
+  });
+
+  it('en 4e le plan achète une seule des deux options d’un emplacement ouvert. VDM 05 l.84', () => {
+    const { c } = alchimiste4eAvecMetiers(9);
+    const p = progression(c);
+    const optionDuMetier = (r: { id: string; spec?: string }) => r.id === 'metier' && (r.spec === 'forgeron' || r.spec === 'orfevre');
+    const metiers = (hero: Combatant) => progression(hero).competences
+      .filter((k) => optionDuMetier(k.ref))
+      .map((k) => ({ spec: k.ref.spec, points: k.points }));
+    expect(p.competencesDeCompletionValidees).toBe(6);
+    expect(metiers(c)).toEqual([{ spec: 'forgeron', points: 9 }, { spec: 'orfevre', points: 9 }]);
+
+    const plan = planDuNiveau(c, p, optionDuMetier);
+    const achatsMetier = plan.filter((x) => x.genre === 'competence' && optionDuMetier(x.ref));
+    expect(achatsMetier).toHaveLength(1);
+    const premier = plan[0];
+    if (premier?.genre !== 'competence' || !optionDuMetier(premier.ref)) throw new Error('Métier doit ouvrir le plan.');
+    const apres = jouerLesAchatsAuNoyau(c, [premier]);
+    expect(apres.refus).toBeNull();
+    expect(apres.couts).toEqual([premier.cout]);
+    expect(metiers(apres.heros)).toEqual([{ spec: premier.ref.spec, points: 10 }]);
+    expect(progression(apres.heros).competencesDeCompletionValidees).toBe(7);
+
+    const joue = verifierLePrixDuPlan(c, plan);
+    expect(joue.careerLevel).toBe(3);
+    expect(progression({ ...joue, careerLevel: 2 }).competencesDeCompletionValidees).toBe(8);
+  });
+
+  it.each([5, 4])('signale le refus de passage quand Musicien est au seuil sans désignation (CC +%i). LDB 08 l.1354', (cc) => {
+    const { e, h } = soldat4e(20_000);
+    const c = h.c;
+    c.careerSlotChoices = {};
+    const vue = buildAdvancementView({ battle: null, flags: {} }, c);
+    c.charAdvances = Object.fromEntries(vue.chars.filter((r) => r.inCareer).map((r) => [r.key, r.key === CC.id ? cc : 5]));
+    const musiciens = vue.skillSlotsOpen.flatMap((r) => r.options).filter((r) => r.skill.id === 'musicien');
+    expect(musiciens).toHaveLength(2);
+    c.skills = vue.skills.filter((r) => r.inCareer && r.dansUnEmplacement && r.skill.id !== 'musicien')
+      .map((r) => ({ ...r.skill, characteristic: r.characteristic, advances: 5 }));
+    c.skills.push(...musiciens.map((r) => ({ ...r.skill, characteristic: r.characteristic, advances: 5 })));
+    expect(progression(c).competencesDeCompletionValidees).toBe(7);
+
+    const plan = planVersLeNiveau(h);
+    expect(plan.etapes).toHaveLength(5 - cc);
+    const joue = jouerLesAchatsAuNoyau(c, [...plan.etapes, { genre: 'niveau', fois: 1 }]);
+    expect(joue.refus).toBeTruthy();
+    const r = suivreLePlan(e, c.id);
+    expect(r).toEqual({ achats: plan.etapes, cout: plan.total, refus: joue.refus });
+    expect(h.c.careerLevel).toBe(1);
+    expect(h.c.skills.filter((s) => s.id === 'musicien').map((s) => s.advances)).toEqual([5, 5]);
+    expect(progression(h.c).competencesDeCompletionValidees).toBe(7);
+  });
+
   it('chaque étape de Caractéristique ou de Compétence est un pas, qui finit sur un multiple de cinq', () => {
     for (const p of PROFILS) {
       const { h } = recrueDe(p.id, 1, 0);
@@ -120,8 +182,11 @@ describe('progression : plan conseillé', () => {
     const plan = planVersLeNiveau(h);
     const premiere = plan.etapes[0];
     h.c.xp = premiere.cout + 1;
+    const joue = jouerLesAchatsAuNoyau(h.c, plan.etapes);
     const r = suivreLePlan(e, h.c.id);
-    expect(r.refus).toBeTruthy();
+    expect(joue.refus).toBeTruthy();
+    expect(r.refus).toBe(joue.refus);
+    expect(r.achats.map((x) => x.cout)).toEqual(joue.couts);
     expect(r.achats[0]).toEqual(premiere);
     expect(r.achats.length).toBeLessThanOrEqual(2);
     expect(h.c.careerLevel).toBe(1);
@@ -166,13 +231,16 @@ describe('progression 5e : le même code, au barème du héros', () => {
     expect(augsCC(h)).toBe(avant + 5);
   });
 
-  it('le plan en un clic s’arrête à la validation du noyau : 10 cases au niveau 1, aux prix de `coutDeLAugmentation`', () => {
+  it('le plan avec un Talent paie chaque étape au prix du geste réel et s’arrête à dix cases', () => {
     const { e, h } = recrue5e(100_000);
+    h.c.talents = [];
     expect(progression(h.c).complet).toBe(false);
     const plan = planVersLeNiveau(h);
-    const remises = new Map(offresDeCarriere(h).competences.map((k) => [`${k.ref.id}:${k.ref.spec ?? ''}`, k.remise]));
-    const attendu = prixDuPlanAuNoyau(h.c, plan.etapes, remises);
-    expect(plan.total).toBe(attendu);
+    const premiere = plan.etapes[0];
+    if (premiere?.genre !== 'talent') throw new Error('Le premier achat doit être un Talent.');
+    const joue = verifierLePrixDuPlan(h.c, plan.etapes);
+    expect(joue.careerLevel).toBe(2);
+    expect(joue.talents).toEqual(expect.arrayContaining([expect.objectContaining({ talentId: premiere.ref.id })]));
     const r = suivreLePlan(e, h.c.id);
     expect(r.refus).toBeNull();
     expect(r.cout).toBe(plan.total);

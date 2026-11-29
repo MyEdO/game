@@ -189,6 +189,15 @@
     "verrou": "couture-de-retour.hors-store.test.ts"
   },
   {
+    "id": "simulerAchatsDeProgression",
+    "type": "primitives.manifest",
+    "label": "simulerAchatsDeProgression",
+    "fichier": "src/noyau/partyFlow.ts",
+    "concept": "prévision des achats de Caractéristiques, Compétences et Talents par les résolveurs de leurs verbes : héros après les achats réussis, coûts unitaires et premier refus",
+    "perimetre": "devis et aperçu des effets d'un achat de progression",
+    "verrou": "src/noyau/gestes-hors-combat.hors-store.test.ts"
+  },
+  {
     "id": "meneurDuMonde",
     "type": "primitives.manifest",
     "label": "estDebout/meneurDuMonde/meneurDeboutDuMonde/poserCapDuGroupe",
