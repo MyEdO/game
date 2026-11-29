@@ -89,6 +89,7 @@ import { deDeTirageDe, rangeesDe, type RangeeDe } from './schemas/rangees';
 import { deDeLaTableTiree, type DeDeTable } from '../engine/tables';
 import { ouvertParSaRegle as ouvertSousLeCatalogue, type Catalogue } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { poolDeSpecs } from './schemas/catalogue/ids';
 import { porteLeMarqueur } from './schemas/catalogue/marqueurs';
 import {
   ensembleDe,
@@ -1995,7 +1996,7 @@ export const SPEC_SOURCES = tableTotale(
     const { fichier, filtre } = lireCleDEspace(decl.univers);
     const entree = resoutEnEntree(src) ? (id: string) => entreeDeRacine(fichier, id) : () => undefined;
     return {
-      pool: () => [...(lecturesDuProcessus().idsDeLEspace(decl.pool ?? decl.univers) ?? [])],
+      pool: () => poolDeSpecs({ specsSource: src }, catalogueDuProcessus()),
       label: libelleDeSource(decl, entree),
       entree,
       admetEntree: (entree) => filtre ? retenuParFiltre(filtre, entree as Readonly<Record<string, unknown>>) : (lecturesDuProcessus().idsDeLEspace(decl.univers)?.has(entree.id) ?? false),
@@ -2009,13 +2010,10 @@ export function specIdByLabel(label: string, source: SpecsSource): string | unde
   return [...(lecturesDuProcessus().idsDeLEspace(SOURCES_DE_SPECS[source].univers) ?? [])].find((id) => norm(SPEC_SOURCES[source].label(id)) === cle);
 }
 /** POOL d'une def (Compétence/Talent) — ce qu'un choix joueur PROPOSE d'office (`LDB 09 l.40`) :
- *  pool DÉRIVÉ du registre partagé si `specsSource` (SSOT `SPEC_SOURCES`), sinon les entrées `specs[]`
- *  inline SANS `pool: false`. Consommé par `wildcardSpecs` (créateur), l'avancement et l'Entraînement.
+ *  `poolDeSpecs` (`schemas/catalogue/ids.ts`) sous `catalogueDuProcessus()` (#5070, fossile 3).
  *  Ne JAMAIS l'utiliser pour juger de la VALIDITÉ d'une spec (`refusDeSpec`, `grammaire/ref.ts`). */
 export function specPoolOf(def: { specsSource?: SpecsSource; specs?: SpecEntry[] }): string[] {
-  return def.specsSource
-    ? SPEC_SOURCES[def.specsSource].pool()
-    : (def.specs ?? []).filter((e) => e.pool !== false).map(specEntryId);
+  return poolDeSpecs(def, catalogueDuProcessus());
 }
 /** CATALOGUE ÉNUMÉRABLE d'une def : toutes les entrées `specs[]` (y compris `pool: false`), sinon le
  *  pool du registre partagé. C'est la liste qu'un écran de RÉFÉRENCE imprime (Codex/éditeur) et la

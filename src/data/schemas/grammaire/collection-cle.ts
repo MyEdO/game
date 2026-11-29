@@ -10,10 +10,10 @@
  * `grammaire/descente.ts`) : la résolution des fautes (`schemas/validate.ts`, `lieuDe`) nomme un élément
  * par sa clé plutôt que par son rang ; `collectionsDuDocument` rend chaque collection présente à sa
  * SUITE NICHÉE (`suiteAvecPas`, `grammaire/cle-d-espace.ts`), lue par la phase 2 de `npm run gen` ;
- * `atteindre` lit celle d'une suite (`collectionALaCle` pour les gardes), et `lectureDeLEspace` y lit les
- * ids d'une clé d'espace (phase 2 de `npm run gen` sur le JSON disque, régime vivant sur les racines
- * vivantes). La descente du schéma
- * seul (`descendre`) la retrouve.
+ * `atteindre` lit celle d'une suite (`collectionALaCle` pour les gardes). La descente du schéma seul
+ * (`descendre`) la retrouve ; `espacesDuSchema` en tire les ESPACES DE NOMS d'un document, lisibles sans
+ * son schéma (`ESPACES_DU_FICHIER`, phase 2 de `npm run gen`), où `lectureDeLEspace` lit les ids d'une
+ * clé d'espace (JSON disque, racines vivantes, documents d'un `Catalogue`).
  * Un `.min`/`.refine` posé APRÈS clone le nœud : le clone garde le CONTRÔLE de la marque sans la
  * marque, et `collectionsPerdues` le nomme.
  *
@@ -42,8 +42,10 @@ import {
   pasDeLaSuite,
   retenuParFiltre,
   suiteAvecPas,
+  suivreLeChemin,
   type CleLue,
   type FiltreDEspace,
+  type PasResolu,
 } from './cle-d-espace';
 import { declarationDeFeuilleDId, estFeuilleDId, estUneFaute, jugerRefLocale, porteeDuJugementLocal, refusDeLaRefLocale, type PorteeLocale } from './ref';
 import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, type SourceDeSpecs } from './sourcesDeSpecs';
@@ -102,6 +104,8 @@ const texteDeCle = (v: unknown): string | undefined =>
 export function marqueDeListe<T>(cle: CleDElement<T>, espace?: EspaceDeNoms): MarqueDeCollection {
   if (espace && typeof cle === 'object' && 'scalaire' in cle)
     throw new Error('marqueDeListe : `espace` refusé — une liste de scalaires est une liste de RÉFÉRENCES.');
+  if (espace && typeof cle === 'object')
+    throw new Error(`marqueDeListe : \`espace\` refusé sur la clé composée « ${cle.nom} » — un espace de noms se lit au CHAMP nommé de ses éléments.`);
   const lecture =
     typeof cle === 'string'
       ? { nom: cle, de: (el: unknown) => (estObjet(el) ? texteDeCle(el[cle]) : undefined) }
@@ -507,6 +511,65 @@ export function collectionsRetrouvees(schema: unknown): Set<object> {
   return trouvees;
 }
 
+/** Un pas du chemin d'un espace : un champ, ou l'élément d'une liste-espace dont la clé se lit au champ `par`. */
+export type PasDEspace = { readonly champ: string } | { readonly par: string };
+
+/** Un ESPACE DE NOMS d'un document, lisible sans son schéma : où est sa collection, et ce que sa marque déclare. */
+export type EspaceDuDocument =
+  | { readonly pas: readonly PasDEspace[]; readonly forme: 'liste'; readonly par: string; readonly discriminant?: readonly string[]; readonly marqueurs?: readonly string[] }
+  | { readonly pas: readonly PasDEspace[]; readonly forme: 'record'; readonly sous?: string };
+
+/**
+ * Les ESPACES DE NOMS du schéma `schema` du document `fichier`, lus sur le schéma seul : la descente de la région
+ * qu'une suite nichée adresse (enveloppes et branches `''`, `|N`, `&N`, champs d'objet, élément d'une liste marquée
+ * `espace`). LÈVE sur deux espaces différents au même chemin, et sur un espace que la descente complète retrouve
+ * (`collectionsRetrouvees`) hors de cette région : sous la valeur d'un record, l'élément d'une liste sans espace, une
+ * clé hors shape.
+ */
+export function espacesDuSchema(schema: unknown, fichier: string): EspaceDuDocument[] {
+  const sites = new Map<string, EspaceDuDocument>();
+  const atteints = new Set<unknown>();
+  const vus = new Set<unknown>();
+  const file: { noeud: unknown; pas: readonly PasDEspace[] }[] = [{ noeud: schema, pas: [] }];
+  for (let i = 0; i < file.length; i++) {
+    const { noeud, pas } = file[i];
+    if (!noeud || typeof noeud !== 'object' || vus.has(noeud) || !defDe(noeud)) continue;
+    vus.add(noeud);
+    const marque = collectionDe(noeud);
+    const espace = marque?.espace;
+    if (marque && espace) {
+      const discriminant = champsDiscriminants(espace);
+      const site: EspaceDuDocument = marque.forme === 'liste'
+        ? { pas, forme: 'liste', par: marque.nom, ...(discriminant.length ? { discriminant } : {}), ...(espace.marqueurs?.length ? { marqueurs: espace.marqueurs } : {}) }
+        : { pas, forme: 'record', ...(marque.sous === undefined ? {} : { sous: marque.sous }) };
+      const ou = JSON.stringify(pas);
+      const deja = sites.get(ou);
+      if (deja && JSON.stringify(deja) !== JSON.stringify(site)) throw new Error(`${fichier} : deux espaces de noms différents au chemin ${ou}.`);
+      sites.set(ou, site);
+      atteints.add(noeud);
+    }
+    for (const e of enfantsDe(noeud)) {
+      if (e.segment === '' || e.segment.startsWith('|') || e.segment.startsWith('&')) file.push({ noeud: e.noeud, pas });
+      else if (e.cle !== undefined) file.push({ noeud: e.noeud, pas: [...pas, { champ: e.cle }] });
+      else if (e.segment === '[]' && marque?.forme === 'liste' && espace) file.push({ noeud: e.noeud, pas: [...pas, { par: marque.nom }] });
+    }
+  }
+  const horsDeLaRegion = [...collectionsRetrouvees(schema)].find((n) => collectionDe(n)?.espace && !atteints.has(n));
+  if (horsDeLaRegion) {
+    let path = '';
+    descendre([schema], (v) => {
+      if (v.noeud !== horsDeLaRegion) return;
+      path = v.path;
+      return 'arreter';
+    });
+    throw new Error(
+      `${fichier} : l'espace de noms au chemin de schéma « ${path || '(racine)'} » n'est adressable par aucune suite nichée — ` +
+        `un espace se pose à la racine, sous un champ, ou sous l'élément d'une liste marquée \`espace\`.`,
+    );
+  }
+  return [...sites.values()];
+}
+
 /** Collections à clé PERDUES dans un schéma : les nœuds qui portent le contrôle d'une marque sans la
  *  marque — le clone d'une collection marquée, par un `.min`/`.refine` posé APRÈS `marquerCollection`. */
 export function collectionsPerdues(schema: unknown): MarqueDeCollection[] {
@@ -700,9 +763,37 @@ export function elementDeLaListe(schema: unknown, racine: unknown, prefixe: stri
   return { element: liste.valeur.find((e) => marque.de(e) === cle), par: marque.nom };
 }
 
-/** Le document d'un FICHIER, tel qu'un lecteur d'espace le reçoit : son schéma et sa racine (le JSON
- *  disque en phase 2 de `npm run gen`, la racine vivante au régime vivant) ; `undefined` : aucun. */
-export type AccesAuxDocuments = (fichier: string) => { readonly schema: unknown; readonly racine: unknown } | undefined;
+/** Le document d'un FICHIER, tel qu'un lecteur d'espace le reçoit : ses espaces de noms (`espacesDuSchema`) et sa
+ *  racine (le JSON disque en phase 2 de `npm run gen`, la racine vivante au régime vivant, le document d'un
+ *  `Catalogue`) ; `undefined` : aucun. */
+export type AccesAuxDocuments = (fichier: string) => { readonly espaces: readonly EspaceDuDocument[]; readonly racine: unknown } | undefined;
+
+type DocumentLu = NonNullable<ReturnType<AccesAuxDocuments>>;
+
+/** La marque de collection d'un espace de noms. */
+const marqueDeLEspace = (e: EspaceDuDocument): MarqueDeCollection =>
+  e.forme === 'liste'
+    ? marqueDeListe<Record<string, unknown>>(e.par, { ...(e.discriminant ? { discriminant: e.discriminant } : {}), ...(e.marqueurs ? { marqueurs: e.marqueurs } : {}) })
+    : marqueDeRecord({ ...(e.sous === undefined ? {} : { sous: e.sous }), espace: {} });
+
+/** La collection de l'espace de `doc` au bout de `suite` : sa marque et sa valeur (`undefined` : absente de la
+ *  donnée) ; `undefined` si la suite ne mène à aucun espace du document. LÈVE sur un pas `[]`. */
+function collectionDeLEspace(doc: DocumentLu, suite: string): { readonly marque: MarqueDeCollection; readonly valeur: unknown } | undefined {
+  const pas = pasDeLaSuite(suite);
+  if (pas.some((p) => 'rang' in p)) throw new Error(`Suite ${suiteDite(suite)} porte un pas « [] », qui ne désigne pas UN point.`);
+  for (const e of doc.espaces) {
+    if (e.pas.length !== pas.length) continue;
+    const chemin: PasResolu[] = [];
+    for (const [i, p] of e.pas.entries()) {
+      const lu = pas[i];
+      if ('champ' in p && 'champ' in lu && lu.champ === p.champ) chemin.push(p);
+      else if ('par' in p && 'cle' in lu) chemin.push({ cle: lu.cle, par: p.par });
+      else break;
+    }
+    if (chemin.length === pas.length) return { marque: marqueDeLEspace(e), valeur: suivreLeChemin(doc.racine, chemin) ?? undefined };
+  }
+  return undefined;
+}
 
 /** Lecture d'un espace : ses ids, dans l'ordre de la donnée, ou l'espace UNIVERS qui en tient lieu. */
 export type LectureDEspace = { readonly ids: readonly string[] } | { readonly univers: string };
@@ -715,12 +806,14 @@ const filtreDeclare = (espace: EspaceDeNoms, filtre: FiltreDEspace): boolean =>
 
 /** La SOURCE de spécialisations (`grammaire/sourcesDeSpecs.ts`) dont l'espace lu `lue` est l'espace des
  *  `specs` d'une entrée, `undefined` s'il ne l'est pas. */
-function sourceDesSpecs(lue: CleLue, doc: { readonly schema: unknown; readonly racine: unknown }, cle: string): SourceDeSpecs | undefined {
+function sourceDesSpecs(lue: CleLue, doc: DocumentLu, cle: string): SourceDeSpecs | undefined {
   const pas = pasDeLaSuite(lue.niche ?? '');
   const [element] = pas.slice(-2);
   const prefixe = pas.slice(0, -2).reduce(suiteAvecPas, '');
   if (pas.length < 2 || !('cle' in element) || baseDe(lue) !== cleDesSpecs(cleNichee(lue.fichier, prefixe), element.cle)) return undefined;
-  const el = elementDeLaListe(doc.schema, doc.racine, prefixe, element.cle)?.element;
+  const liste = collectionDeLEspace(doc, prefixe);
+  const marque = liste?.marque;
+  const el = marque?.forme === 'liste' && Array.isArray(liste?.valeur) ? liste.valeur.find((e: unknown) => marque.de(e) === element.cle) : undefined;
   const source = estObjet(el) ? el.specsSource : undefined;
   if (typeof source !== 'string') return undefined;
   const declaration: SourceDeSpecs | undefined = (SOURCES_DE_SPECS as Record<string, SourceDeSpecs>)[source];
@@ -735,7 +828,7 @@ export const cleDesLibellesDeLaSource = (source: SourceDeSpecs): string =>
   'vocabulaire' in source.libelle ? cleDesLibelles(cleDuVocabulaire(source.libelle.vocabulaire)) : cleDesLibelles(source.univers, source.libelle.champs);
 
 
-function renvoiDesSpecs(lue: CleLue, doc: { readonly schema: unknown; readonly racine: unknown }, cle: string): string | undefined {
+function renvoiDesSpecs(lue: CleLue, doc: DocumentLu, cle: string): string | undefined {
   const source = sourceDesSpecs(lue, doc, cle);
   if (!source) return undefined;
   if (lue.libelles?.length) throw new Error(`${cle} : les libellés des \`specs\` d'une entrée à specsSource sont ceux que sa source déclare.`);
@@ -763,7 +856,7 @@ export function lectureDeLEspace(cle: string, acces: AccesAuxDocuments): Lecture
   if (!doc) return undefined;
   const univers = renvoiDesSpecs(lue, doc, cle);
   if (univers !== undefined) return { univers };
-  const collection = atteindre(doc.schema, doc.racine, lue.niche ?? '');
+  const collection = collectionDeLEspace(doc, lue.niche ?? '');
   const espace = collection?.marque.espace;
   if (!collection || !espace || (lue.filtre && !filtreDeclare(espace, lue.filtre))) return undefined;
   if (!lue.libelles) return { ids: idsDeCollection(collection.marque, collection.valeur, lue.filtre) };

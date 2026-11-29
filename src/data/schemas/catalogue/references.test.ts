@@ -14,7 +14,7 @@ import {
   sousLeCatalogue,
   type PorteeLocale,
 } from '../grammaire/ref';
-import { idsDe, refusDeLEntree } from './ids';
+import { catalogueSpecs, idsDe, idsDeLEspaceSous, refusDeLEntree, refusDeSpec } from './ids';
 import { traitInstanceSchema } from '../grammaire/reference';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
@@ -171,5 +171,18 @@ describe('parserSousCatalogue — les lectures d’ids des defs et les décision
   it('`recordDIds(…, { portee })` pose le repère d’une clé absente de l’index, présente au lecteur', () => {
     const record = recordDIds('groupe', z.number(), undefined, { portee: ELEMENTS });
     expect(sousLeCatalogue(() => new Set([GROUPE]), CAT, () => reperesDuParse(record, { [GROUPE]: 1 }))).toEqual([{ path: [GROUPE], type: 'groupe', parCle: true }]);
+  });
+});
+
+describe('lecteurDe — une suite nichée d’un vocabulaire n’est aucun espace (#5256)', () => {
+  const SON = idDeFixture('son', 'son-de-la-fixture-5256');
+  it('les `specs` d’un id d’un vocabulaire se lisent `undefined`, sans lever', () => {
+    expect(idsDeLEspaceSous(`vocabulaire:sons#[${SON}].specs`, CAT)).toBeUndefined();
+  });
+  it('chaque id d’un type à espace-vocabulaire n’a aucune spécialisation, et refuse toute spécialisation', () => {
+    for (const son of idsDe('son', CAT)) {
+      expect(catalogueSpecs('son', son, CAT), son).toEqual([]);
+      expect(refusDeSpec('son', son, 'spec-de-la-fixture-5256', CAT), son).toBe('nonSpecialisable');
+    }
   });
 });

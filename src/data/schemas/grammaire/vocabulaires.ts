@@ -37,14 +37,16 @@ export const VOCABULAIRES = {
 export type NomDeVocabulaire = keyof typeof VOCABULAIRES;
 
 /** Lecture de l'espace `cle` quand c'est un vocabulaire : ses ids, ou ses libellés (sans doublon), dans
- *  l'ordre de la table ; `undefined` pour une clé de document. LÈVE sur un vocabulaire inconnu, une
- *  suite nichée, un filtre ou des champs de libellé : un vocabulaire n'a que ses ids et leurs libellés. */
+ *  l'ordre de la table ; `undefined` pour une clé de document, et pour une suite nichée d'un vocabulaire,
+ *  qui n'est aucun espace (les `specs` d'un de ses ids). LÈVE sur un vocabulaire inconnu, un filtre ou des
+ *  champs de libellé : un vocabulaire n'a que ses ids et leurs libellés. */
 export function lectureDuVocabulaire(cle: string): { readonly ids: readonly string[] } | undefined {
   const lue = lireCleDEspace(cle);
   const nom = vocabulaireDuFichier(lue.fichier);
   if (nom === undefined) return undefined;
   if (!Object.prototype.hasOwnProperty.call(VOCABULAIRES, nom)) throw new Error(`« ${cle} » : aucun vocabulaire « ${nom} » (\`VOCABULAIRES\`).`);
-  if (lue.niche !== undefined || lue.filtre || lue.libelles?.length) throw new Error(`« ${cle} » : un vocabulaire n'a ni suite nichée, ni filtre, ni champs de libellé.`);
+  if (lue.niche !== undefined) return undefined;
+  if (lue.filtre || lue.libelles?.length) throw new Error(`« ${cle} » : un vocabulaire n'a ni filtre, ni champs de libellé.`);
   const table: Readonly<Record<string, string>> = VOCABULAIRES[nom as NomDeVocabulaire];
   return { ids: lue.libelles ? [...new Set(Object.values(table))] : Object.keys(table) };
 }
