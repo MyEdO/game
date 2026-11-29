@@ -216,6 +216,18 @@ describe('le lieu de la réserve', () => {
     expect(membre(banc, 'membre').lieu?.depuis).toBe(0);
   });
 
+  it('passé à une autre compagnie, le membre quitte son lieu et n’en retrouve aucun à son retour', () => {
+    relais();
+    const banc = bancALaReserve([hero('temoin')], [hero('membre')]);
+    banc.getState().installerLeMembre('membre', 'relais');
+    banc.getState().creerLaCompagnie('Candidats');
+    const [bande, candidats] = banc.getState().compagnies.map((c) => c.id);
+    banc.getState().changerDeCompagnie('membre', candidats);
+    expect(banc.getState().compagnies.find((c) => c.id === candidats)?.reserve).toEqual([{ heros: expect.objectContaining({ id: 'membre' }), lieu: null }]);
+    banc.getState().changerDeCompagnie('membre', bande);
+    expect(membre(banc, 'membre').lieu).toBeNull();
+  });
+
   it('la salle commune expose aux risques de son offre le membre qui y dort, même sans repas, et la bande de Contagion le résout (ACE 02 l.99)', () => {
     lieu('asile', { auberge: true, offres: [{ id: 'commune', prix: { brass: 0 }, risque: { maladie: { id: 'courante-galopante' }, pourcent: 100 }, source: SOURCE }] });
     const banc = bancALaReserve([hero('temoin')], [hero('dormeur')]);

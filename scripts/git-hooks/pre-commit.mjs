@@ -28,8 +28,9 @@ import { lintDeLIndex } from '../guards/lib/lintStage.mjs';
 import { SKILLS, racineDuManifeste } from '../mods/racines.mjs';
 import { codeDePanne, paquetsDArgv } from '../guards/lib/porteSpawn.mjs';
 import { cheminsMalNormalises, raisonDeRefusEol } from '../guards/lib/eolStage.mjs';
-import { defautsDeForme, familleDe, raisonDeRefusDeForme } from '../guards/memoire-forme.mjs';
-import { INDEX, ceQuApporteLeCommit, depotDe, eolsDe, lireEnLot, racineDe, raisonCourte } from '../guards/lib/gitPorte.mjs';
+import { defautsDeForme, defautsDeLien, familleDe, porteursDe, raisonDeRefusDeForme } from '../guards/memoire-forme.mjs';
+import { estCheminGenere } from '../guards/lib/cheminGenere.mjs';
+import { INDEX, ceQuApporteLeCommit, depotDe, eolsDe, lireEnLot, listerImage, racineDe, raisonCourte } from '../guards/lib/gitPorte.mjs';
 import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs';
 import { ecrireAvertissements, produireLesMiroirs } from './miroirs-d-agents.mjs';
 import { estFichierVitest } from '../guards/lib/fichierVitest.mjs';
@@ -162,6 +163,19 @@ for (const rel of staged.filter(familleDe)) {
   if (texte === null) continue;
   const defauts = defautsDeForme(rel, texte);
   if (defauts.length) parFichier.push({ chemin: rel, defauts });
+}
+// LIEN fiche ↔ porteur (`defautsDeLien`), dans l'INDEX : les fiches stagées, et celles dont un porteur l'est.
+try {
+  const suivis = listerImage(depot, INDEX);
+  const suivi = new Set(suivis);
+  const fiches = [...lireEnLot(depot, INDEX, suivis.filter((c) => familleDe(c) === 'fiche'))]
+    .filter(([, texte]) => texte !== null)
+    .map(([chemin, texte]) => ({ chemin, texte }));
+  const touchees = fiches.filter(({ chemin, texte }) => staged.includes(chemin) || porteursDe(texte)?.chemins.some((p) => staged.includes(p)));
+  const porteurs = lireEnLot(depot, INDEX, [...new Set(touchees.flatMap(({ texte }) => porteursDe(texte)?.chemins ?? []))].filter((p) => suivi.has(p)));
+  parFichier.push(...defautsDeLien(touchees, { suivis, estGenere: estCheminGenere, lire: (p) => porteurs.get(p) ?? null }));
+} catch (e) {
+  avertir('forme du stock permanent', `lien fiche ↔ porteur NON jugé : ${raisonCourte(e?.message ?? e)}`);
 }
 const raisonDeForme = raisonDeRefusDeForme(parFichier);
 if (raisonDeForme) avertir('forme du stock permanent', raisonDeForme);

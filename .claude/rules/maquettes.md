@@ -1,0 +1,12 @@
+---
+paths:
+  - "hotes/godot/cibles/**"
+---
+
+# Maquettes et cibles d'écran (`hotes/godot/cibles/`)
+
+- **Les maquettes validées font foi, Godot s'adapte** (fiche `user-doctrine-maquettes-font-foi-godot-s-adapte`). Une maquette se valide avant son branchement visuel dans Godot ; le contrat générique du noyau avance sans l'attendre. Après validation, la trame que le jeu produit s'oppose à la trame cible pour guider la migration.
+- **Une maquette est autonome** : aucun import du jeu, même de type, aucune capture de ses planches. Son JSON porte les données (valeurs, ids, états, mots), jamais la disposition, qui vit au rendu. Elle montre la cible des livres, même quand le moteur ne la joue pas ; une information importante que le jeu montre et qu'elle ne sait pas exprimer est un manque de la maquette.
+- **Un arbitrage de design qui s'écarte d'une maquette jugée se suit sans redemander** (fiche `user-doctrine-maquettes-jugees-cedent-aux-arbitrages-de-design`) : les arbitrages de `propositions/kit.md` et `propositions/dispositions.md` l'emportent sur les maquettes de `maquettes/`, qui ont servi à éprouver le portage. L'écart se signale à l'utilisateur, il ne bloque pas.
+- **Le défaut de toute décision d'interface est ce que font Rogue Trader et le genre** (fiche `user-doctrine-reference-rt-par-defaut-deviation-validee`) : rendu, geste, libellé, état vide, désactivé ou refusé. Le brief demande ce que fait Rogue Trader ici et ce que fait le genre, et prend leur réponse. Une déviation ne se justifie que par une contrainte propre (règle WFRP, accessibilité, coop) et passe par une validation de l'utilisateur à l'écran avant commit. Un principe abstrait ne s'implémente jamais en inventant une forme, et une annotation de maquette n'est pas une spec de rendu. Une question d'interface dont la cible ou le genre ont la réponse ne se pose jamais à l'utilisateur en arbitrage : seule la déviation lui revient, à l'écran.
+- **Une information récurrente s'identifie par son icône et se détaille au survol** (fiche `user-doctrine-icone-identifie-survol-detaille`) : réserves, compteurs et jetons portent une icône dans une case de largeur fixe, leur nom et leur détail dans la bulle ; les influences d'un jet (modificateurs, talents, états) se lisent au survol du seuil, jamais en badge permanent. Un coût, une valeur qui décide d'un choix, reste écrit. Les autres éléments verbeux se relèvent dans l'interface d'autres jeux, puis se jugent à la page des maquettes.

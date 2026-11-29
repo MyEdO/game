@@ -30,7 +30,7 @@ function recrueDe(carriere: string, niveau: number, xp: number): { e: Etat; h: H
   expect(ameliorer(e, 'salle')).toBeNull();
   expect(ameliorer(e, 'salle')).toBeNull();
   const h = recrue(e, PROFILS.find((p) => p.id === carriere)!);
-  h.c = porterAuNiveau(h.c, niveau, 99);
+  h.c = porterAuNiveau(h.c, niveau);
   h.c.xp = xp;
   e.roster.push(h);
   return { e, h };
@@ -109,7 +109,7 @@ describe('progression : plan conseillé', () => {
     expect(p.competencesDeCompletionValidees).toBe(6);
     expect(metiers(c)).toEqual([{ spec: 'forgeron', points: 9 }, { spec: 'orfevre', points: 9 }]);
 
-    const plan = planDuNiveau(c, p, optionDuMetier);
+    const plan = planDuNiveau(c, p.talents, optionDuMetier);
     const achatsMetier = plan.filter((x) => x.genre === 'competence' && optionDuMetier(x.ref));
     expect(achatsMetier).toHaveLength(1);
     const premier = plan[0];
@@ -263,7 +263,7 @@ describe('progression 5e : le même code, au barème du héros', () => {
 
   it('porté au niveau 3 par `porterAuNiveau` : 10 puis 12 cases, chaque valeur sur un multiple de 5 points', () => {
     const { h } = recrue5e(0);
-    const c = porterAuNiveau(h.c, 3, 11);
+    const c = porterAuNiveau(h.c, 3);
     expect(c.careerLevel).toBe(3);
     expect([casesDuNiveau(c, 'soldat', 1), casesDuNiveau(c, 'soldat', 2)]).toEqual([10, 12]);
     expect(progression({ ...c, careerLevel: 2 }).complet).toBe(true);
@@ -276,6 +276,6 @@ describe('progression 5e : le même code, au barème du héros', () => {
     const cle = (t: { ref: { id: string; spec?: string } }) => `${t.ref.id}:${t.ref.spec ?? ''}`;
     const niveau1 = progression(h.c).talents.map(cle);
     expect(niveau1.length).toBeGreaterThan(0);
-    expect(progression(porterAuNiveau(h.c, 2, 11)).talents.map(cle)).toEqual(expect.arrayContaining(niveau1));
+    expect(progression(porterAuNiveau(h.c, 2)).talents.map(cle)).toEqual(expect.arrayContaining(niveau1));
   });
 });

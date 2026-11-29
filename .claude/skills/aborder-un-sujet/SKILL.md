@@ -19,7 +19,7 @@ restent en vigueur : cette méthode dit comment aborder la demande, pas quoi cod
   pour quel usage, quel climat, quel budget ?
 - **Livrable** : sa forme, où il atterrit, qui le lit.
 - **Critère de fini** : la preuve qui dira que c'est réussi.
-- **Contraintes déjà tranchées** : ce que la demande, la mémoire, les doctrines et les tickets
+- **Contraintes déjà tranchées** : ce que la demande, les règles, les skills, le credo et les tickets
   imposent. Relis-les avant de décider quoi que ce soit.
 - **Irréversible** : ce qui ne pourra pas être défait (déploiement en production, push direct ou
   forcé sur la branche principale, suppression, message envoyé hors du projet). La publication par
@@ -42,8 +42,13 @@ direction. La complexité visible dans l'énoncé se cadre tout de suite, sans a
 1. **Explorer sans rien modifier.** L'exploration bavarde part dans un sous-agent en lecture seule
    (Explore, ou l'agent de lecture du dépôt) qui ne rend qu'un résumé ; ton contexte reste propre.
 2. **Lever l'ambiguïté toi-même**, dans cet ordre, et arrête-toi à la première source qui tranche :
-   - ce que la demande, la mémoire, les doctrines et l'historique des tickets disent déjà ;
+   - ce que la demande, les règles, les skills, le credo et l'historique des tickets disent déjà ;
    - ce que le code, les données ou les sources prouvent, mesuré plutôt que supposé ;
+   - une question que le genre a déjà résolue (rendu, moteur, interaction : occlusion, caméra, LOD,
+     picking, décor utilisable, éclairage tactique, échelle) s'instruit d'abord par l'état de l'art :
+     jeux comparables, technique précise, cas limites, coût sur nos acquis. Le design se juge depuis
+     ces solutions, et les options soumises à l'utilisateur sont des modèles d'interaction existants,
+     jamais deux inventions maison (fiche `user-doctrine-etat-de-lart-avant-invention`) ;
    - sinon, l'option la plus réversible et la plus fidèle au but réel, écrite comme **hypothèse**
      dans le plan et dans le livrable.
 3. **Écrire un plan court** : étapes, livrable, critère de fini, hypothèses, hors périmètre.
@@ -57,7 +62,8 @@ direction. La complexité visible dans l'énoncé se cadre tout de suite, sans a
 - **Un geste irréversible** : déploiement en production, push direct ou forcé sur la branche
   principale, suppression, envoi hors du projet. Il attend son accord explicite.
 - **Un choix d'objectif que rien ne tranche** et qui change le livrable : goût, budget, priorité
-  produit, règle de jeu sans réponse dans les sources.
+  produit. Une règle de jeu sans réponse dans les sources n'en fait pas partie : elle se tranche au
+  plus juste (régime de vague du skill `orchestrer-des-agents`).
 
 Même alors : une décision par question, posée avec l'outil de la surface (`AskUserQuestion` dans
 Claude Code, carte de décision dans un fil de Projet), des options d'une ligne et ta recommandation

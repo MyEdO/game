@@ -20,7 +20,7 @@ const ouverture = { titre: 'L’Ennemi Intérieur', pitch: 'Nos héros forment u
 
 describe('narratifSchema — cadre de campagne (#717)', () => {
   it('un narratif SANS ouverture ni clôture parse (les 4 registres suffisent)', () => {
-    expect(narratifSchema.safeParse(vide).success).toBe(true);
+    expect(parserSousCatalogue(narratifSchema, vide, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('une ouverture COMPLÈTE parse (surtitre/sousTitre/chapitre/source/ambiance optionnels)', () => {
@@ -39,43 +39,43 @@ describe('narratifSchema — cadre de campagne (#717)', () => {
   });
 
   it('une ouverture SANS titre est refusée, et le message NOMME le champ', () => {
-    const r = narratifSchema.safeParse({ ...vide, ouverture: { pitch: 'x' } });
+    const r = parserSousCatalogue(narratifSchema, { ...vide, ouverture: { pitch: 'x' } }, catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(JSON.stringify(r.error?.issues)).toContain('titre');
   });
 
   it('une ouverture SANS pitch (ou à pitch vide) est refusée, et le message NOMME le champ', () => {
-    const sans = narratifSchema.safeParse({ ...vide, ouverture: { titre: 'x' } });
+    const sans = parserSousCatalogue(narratifSchema, { ...vide, ouverture: { titre: 'x' } }, catalogueDuProcessus());
     expect(sans.success).toBe(false);
     expect(JSON.stringify(sans.error?.issues)).toContain('pitch');
-    const vide2 = narratifSchema.safeParse({ ...vide, ouverture: { titre: 'x', pitch: '' } });
+    const vide2 = parserSousCatalogue(narratifSchema, { ...vide, ouverture: { titre: 'x', pitch: '' } }, catalogueDuProcessus());
     expect(vide2.success).toBe(false);
     expect(JSON.stringify(vide2.error?.issues)).toContain('pitch');
   });
 
   it('une ambiance hors des deux strates connues est refusée', () => {
-    expect(narratifSchema.safeParse({ ...vide, ouverture: { ...ouverture, ambiance: 'aurore' } }).success).toBe(false);
+    expect(parserSousCatalogue(narratifSchema, { ...vide, ouverture: { ...ouverture, ambiance: 'aurore' } }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('une clôture `flag` parse ; un kind INCONNU et un kind non évaluable hors combat sont refusés', () => {
-    expect(narratifSchema.safeParse({
+    expect(parserSousCatalogue(narratifSchema, {
       ...vide,
       cloture: { when: { kind: 'flag', expr: 'chapitre-accompli' }, titre: 'Chapitre 1 — accompli' },
-    }).success).toBe(true);
-    expect(narratifSchema.safeParse({
+    }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(narratifSchema, {
       ...vide,
       cloture: { when: { kind: 'jamais-vu' }, titre: 'x' },
-    }).success).toBe(false);
-    const horsContexte = narratifSchema.safeParse({
+    }, catalogueDuProcessus()).success).toBe(false);
+    const horsContexte = parserSousCatalogue(narratifSchema, {
       ...vide,
       cloture: { when: { kind: 'slThreshold', op: '>=', value: 2 }, titre: 'x' },
-    });
+    }, catalogueDuProcessus());
     expect(horsContexte.success).toBe(false);
     expect(JSON.stringify(horsContexte.error?.issues)).toContain('slThreshold');
   });
 
   it('une clôture SANS titre est refusée', () => {
-    const r = narratifSchema.safeParse({ ...vide, cloture: { when: { kind: 'always' } } });
+    const r = parserSousCatalogue(narratifSchema, { ...vide, cloture: { when: { kind: 'always' } } }, catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(JSON.stringify(r.error?.issues)).toContain('titre');
   });
@@ -87,7 +87,7 @@ describe('narratifSchema — cadre de campagne (#717)', () => {
    * lot d'effets de la partie fermait le chapitre.
    */
   it('la clôture NEUVE de l’éditeur ne se sauvegarde pas telle quelle : le drapeau vide est NOMMÉ', () => {
-    const r = narratifSchema.safeParse({ ...vide, cloture: { when: { kind: 'flag', expr: '' }, titre: 'Chapitre 1' } });
+    const r = parserSousCatalogue(narratifSchema, { ...vide, cloture: { when: { kind: 'flag', expr: '' }, titre: 'Chapitre 1' } }, catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(JSON.stringify(r.error?.issues)).toContain('expr');
   });
@@ -115,17 +115,17 @@ describe('narratifSchema — `couvre` et `ecartes` (#2290)', () => {
   });
 
   it('`ecartes` : une entrée et son motif passent ; le registre est optionnel', () => {
-    expect(narratifSchema.safeParse({ ...vide, ecartes: [{ entree: 'EDO-01#b7', motif: 'Scène coupée : la diligence ne s’arrête pas au relais.' }] }).success).toBe(true);
-    expect(narratifSchema.safeParse({ ...vide, ecartes: [] }).success).toBe(true);
+    expect(parserSousCatalogue(narratifSchema, { ...vide, ecartes: [{ entree: 'EDO-01#b7', motif: 'Scène coupée : la diligence ne s’arrête pas au relais.' }] }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(narratifSchema, { ...vide, ecartes: [] }, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('`ecartes` : entrée hors format, entrée en double, motif vide ou blanc, refusés au chemin', () => {
-    expect(issues(narratifSchema.safeParse({ ...vide, ecartes: [{ entree: 'EDO-01', motif: 'x' }] })))
+    expect(issues(parserSousCatalogue(narratifSchema, { ...vide, ecartes: [{ entree: 'EDO-01', motif: 'x' }] }, catalogueDuProcessus())))
       .toEqual(['ecartes.0.entree :: entrée de fiche : « <ABBR>-<NN>#<id> » attendu.']);
-    expect(issues(narratifSchema.safeParse({ ...vide, ecartes: [{ entree: 'EDO-01#b7', motif: 'x' }, { entree: 'EDO-01#b7', motif: 'y' }] })))
+    expect(issues(parserSousCatalogue(narratifSchema, { ...vide, ecartes: [{ entree: 'EDO-01#b7', motif: 'x' }, { entree: 'EDO-01#b7', motif: 'y' }] }, catalogueDuProcessus())))
       .toEqual(['ecartes.1 :: « EDO-01#b7 » dupliqué : « entree » identifie l’élément dans sa liste, il y est unique.']);
-    expect(issues(narratifSchema.safeParse({ ...vide, ecartes: [{ entree: 'EDO-01#b7', motif: '' }] }))).toEqual(['ecartes.0.motif :: motif vide.']);
-    expect(issues(narratifSchema.safeParse({ ...vide, ecartes: [{ entree: 'EDO-01#b7', motif: '   ' }] }))).toEqual(['ecartes.0.motif :: motif vide.']);
+    expect(issues(parserSousCatalogue(narratifSchema, { ...vide, ecartes: [{ entree: 'EDO-01#b7', motif: '' }] }, catalogueDuProcessus()))).toEqual(['ecartes.0.motif :: motif vide.']);
+    expect(issues(parserSousCatalogue(narratifSchema, { ...vide, ecartes: [{ entree: 'EDO-01#b7', motif: '   ' }] }, catalogueDuProcessus()))).toEqual(['ecartes.0.motif :: motif vide.']);
   });
 });
 

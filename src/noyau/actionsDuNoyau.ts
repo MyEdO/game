@@ -180,10 +180,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Renvoie un héros du groupe ou de la réserve d'une compagnie (propriétaire seul). */
   renvoyerLeHeros: (herosPlaceId: IdDeHerosPlace) => void;
   /** Compagnies (#5251) : crée une compagnie, la première tenant le groupe ; engage au groupe un héros de la réserve
-   *  de la compagnie du groupe ; passe un héros engagé à cette réserve. */
+   *  de la compagnie du groupe ; passe un héros engagé à cette réserve ; passe un héros d'une réserve à celle d'une autre
+   *  compagnie (#5303). */
   creerLaCompagnie: (label: TexteLibre) => void;
   engagerLeHeros: (membreId: IdDeMembre) => void;
   mettreEnReserve: (heroId: IdDeHeros) => void;
+  changerDeCompagnie: (herosPlaceId: IdDeHerosPlace, compagnie: IdDeCompagnie) => void;
   /** Installe un membre de la réserve de la compagnie du groupe au lieu de la scène `sceneId` du registre, où le temps
    *  lui joue entretien, repas, veille et nuit ; sans scène, à aucun lieu (#5302). */
   installerLeMembre: (membreId: IdDeMembre, sceneId?: IdDeScene) => void;

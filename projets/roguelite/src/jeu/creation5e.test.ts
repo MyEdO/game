@@ -80,10 +80,10 @@ describe('recrues : la création 5e du noyau', () => {
         }
         ecarts.push(...horsDuPas(c).map((x) => `${cle} : ${x}`));
         const prog = progression(c);
-        const plan = planDuNiveau(c, prog);
+        const plan = planDuNiveau(c, prog.talents);
         const joue = verifierLePrixDuPlan(c, plan);
         if (joue.careerLevel !== p.niveau + 1) ecarts.push(`${cle} : plan joué au niveau ${joue.careerLevel}`);
-        const porte = porterAuNiveau({ ...c, xp: 0 }, p.niveau + 1, 5);
+        const porte = porterAuNiveau({ ...c, xp: 0 }, p.niveau + 1);
         if (porte.careerLevel !== p.niveau + 1 || (porte.xp ?? 0) !== 0) ecarts.push(`${cle} : porté au niveau ${porte.careerLevel}, ${porte.xp} PX restants`);
         const cases = casesDuNiveau(porte, p.id, p.niveau);
         if (cases !== passage.seuils[p.niveau - 1]) ecarts.push(`${cle} : ${cases} cases au niveau ${p.niveau} pour un seuil de ${passage.seuils[p.niveau - 1]}`);
