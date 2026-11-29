@@ -354,6 +354,11 @@ const ATTENDU = {
     'scripts/git-hooks/journal.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/guards/lib/renommageResilient.mjs',
     'scripts/migrations/replay-head.mjs', 'scripts/test/verrou.mjs'],
   'test:ops': [
+    // +2 le 2026-11-29 (#5233) : `poserLeProjet` écrit le projet, `COUCHES` et `docs/architecture.md` sous la racine
+    // qu'on lui passe ; le banc lui passe une copie de travail sous un `mkdtempSync` d'os.tmpdir(), y écrit la config
+    // Vitest de la recette et la retire par `t.after` ; l'arbre n'est écrit que par le CLI, sous `import.meta.main`.
+    'scripts/ops/projet.mjs',
+    'scripts/ops/projet.test.mjs',
     // +1 le 2026-11-16 (#4339) : `lierNodeModules` crée le `node_modules` de la cible (`mkdirSync`) et y lie en dur
     // les entrées du principal (`cp -al`) ; le banc ne lui passe que le dépôt jetable de `depotGabarit.mjs` et son
     // worktree, sous os.tmpdir() ; l'arbre n'est jamais écrit.

@@ -7,8 +7,8 @@
  * `partieDeTest.ts`, que ce module n'importe pas (#4836).
  */
 import {
-  creerPartie, etatInitialDuJeu, preferenceDef, refusDesSurcharges, ruleOverrides, valeurDEntree,
-  type Cadence, type EntreesDeLaPartie, type EtatDeJeu, type FabriqueDId, type LancementDeScenario, type IdDePreference, type PrefValue, type Jeton, type Partie, type Programme, type ResultatDeLAppel,
+  chargerLaSave, creerPartie, etatInitialDuJeu, preferenceDef, refusDesSurcharges, ruleOverrides, valeurDEntree,
+  type Cadence, type EntreesDeLaPartie, type EtatDeJeu, type FabriqueDId, type LancementDeScenario, type IdDePreference, type PrefValue, type Jeton, type Partie, type Programme, type ResultatDeLAppel, type SaveGame,
 } from '../noyau/index';
 
 /** Les trois catégories d'erreur d'un geste (plan v3 de #2898, « L'issue d'un geste »). */
@@ -122,6 +122,14 @@ export function ouvrirAuGroupe(entrees: EntreesDeLEntete, tailleDuGroupe: number
     persisterLeHeros,
   });
   return { partie, jetons: tenueDesJetons(partie, premierJeton) };
+}
+
+/** Rouvre au groupe de `tailleDuGroupe` héros (`ouvrirAuGroupe`) la partie de la sauvegarde `save` (`chargerLaSave`), sur
+ *  ses règles maison, aux dés de la graine `graine` ; `retraits` : ce que cette version du jeu ne connaît plus et que le
+ *  chargement a retiré. */
+export function rouvrirLaSauvegarde(save: SaveGame, graine: number, tailleDuGroupe: number, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'retraits'> {
+  const { etat, regles, retraits } = chargerLaSave(save);
+  return { ...ouvrirAuGroupe(entreesDuJeu(graine, regles), tailleDuGroupe, persisterLeHeros, premierJeton, etat), retraits };
 }
 
 /** Ouvre la partie des entrées `entrees` au groupe de `tailleDuGroupe` héros (`ouvrirAuGroupe`), puis lance ce que
