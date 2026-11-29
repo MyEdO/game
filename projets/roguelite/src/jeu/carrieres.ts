@@ -137,7 +137,7 @@ export function competencesMontrees(h: Heros): (ReturnType<typeof offresDeCarrie
 /** Le plan conseillé, avec priorité aux Compétences utiles et aux Talents de combat. */
 export function planVersLeNiveau(h: Heros): { etapes: EtapeDuPlan[]; total: number } {
   const p = progression(h.c);
-  const etapes = planDuNiveau(h.c, { ...p, talents: [...talentsDeCombatOfferts(h, p.talents), ...p.talents] }, estUtile);
+  const etapes = planDuNiveau(h.c, [...talentsDeCombatOfferts(h, p.talents), ...p.talents], estUtile);
   return { etapes, total: etapes.reduce((s, x) => s + x.cout, 0) };
 }
 

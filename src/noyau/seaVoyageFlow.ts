@@ -2584,7 +2584,7 @@ function openPirateHail(get: Get, set: Set, b: SeaBoarding, fouille: boolean): v
 
 /** MDG 13 l.664-688 ; MDG 15 l.49-51, l.152-153 */
 export function applyVesselCritical(
-  get: Get, set: Set, crit: ShipCriticalResolved, equipageEpargne?: true, coqueVisee?: Combatant, rng = battleRng(),
+  get: Get, set: Set, crit: ShipCriticalResolved, equipageEpargne?: true, coqueVisee?: Combatant, rng: RNG = battleRng(),
 ): void {
   const { vessel, travelPlan, party, forgerUnId } = get();
   if (!vessel) return;

@@ -10,10 +10,10 @@ import type { TrappingData } from './schemas/trappings.types';
 import type { CreatureData } from './schemas/creatures.types';
 import { listeEt, t, type MsgKey } from '../i18n';
 import type { Sexe, SourceRef, RaceKey, MatiereDArmure, SpecsSource } from './schemas/grammaire/valeurs';
+import { lecturesDuProcessus } from './lecturesDuProcessus';
 import {
   espaceDe,
   idDe,
-  lecturesDuProcessus,
   type FeuilleDeSpec,
   type FeuilleDId,
   type Id,

@@ -113,7 +113,7 @@ déclare les seules zones du dépôt.
 | `lib`, `geometry`, `i18n` | feuilles | rien d'autre sous `src/` |
 | `engine` | règles WFRP pures | `data`, `schemas`, feuilles |
 | `data` | base app-owned et son chargement | `engine`, `schemas`, feuilles |
-| `schemas` (`src/data/schemas/`) | contrat de la donnée : grammaire, defs, types d'ids, catalogue, et les modules purs de `src/data` (dessins, sons, source, sérialisation, types de dataset) | `engine`, `data` (#5069), feuilles |
+| `schemas` (`src/data/schemas/`) | contrat de la donnée : grammaire, defs, types d'ids, catalogue, et les modules purs de `src/data` (dessins, sons, source, sérialisation, types de dataset) | `engine`, feuilles |
 | `noyau` | orchestration pure : (état, intention) → (état, journal, événements) ; modèle du monde (`noyau/monde/`) ; outils d'auteur purs que lisent le contenu et l'éditeur ; modèles-vues que tout hôte dessine | `engine`, `data`, `schemas`, feuilles |
 | `scenes` | contenu de campagne | `noyau`, `data`, `schemas`, `engine`, feuilles |
 | `hote` | module commun aux hôtes du noyau, et leurs services d'hôte : entropie, stockage web | la porte du noyau, `scenes`, feuilles |
@@ -604,7 +604,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             `metaDeSave`, la forme texte `lireSave` (la save ou la cause de son refus,
                             `ObsoleteCause`, lecture d'un emplacement comme import) avec `exporterLaSauvegarde`,
                             `chargerLaSave` qui rend l'état de jeu à ouvrir élagué, ses règles
-                            maison et ses retraits, `refusDeSauvegarde` ; règles maison du snapshot coop) et
+                            maison, la graine qui reprend ses dés (`SaveGame.tirage`) et ses retraits, `refusDeSauvegarde` ; règles maison du snapshot coop) et
                             `formats.generated.ts` (FORMATS PERSISTÉS, gitignoré) : la sauvegarde, le roster et
                             l'export ne se lisent qu'à leur format courant.
   coop.ts                   LA COOP sans hôte (#3041) : `buildDeLaCoop` (le `build` comparé au `hello`),
@@ -666,7 +666,7 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             pas `wfrp4.prefs.v1`), `entropie.ts` (le seul site de `Math.random` des zones, mur
                             `murs/entropie`, #2817 : entier de présentation `entierDEntropie`, graine
                             `graineDEntropie` — RNG de bataille posé par `seedBattleRng` au branchement du store,
-                            dés d'une partie que le pont Godot ouvre ou charge, brouillon de création, générateur de
+                            dés d'une partie que le pont Godot ouvre, brouillon de création, générateur de
                             nom —, id d'entité unique d'un projet à l'autre `idDEntropie` : scène, carte, projet, lieu,
                             trajet, héros de roster, que `emptyScene(id)`/`emptyWorldMap(id)` reçoivent de l'hôte ;
                             `src/engine` et `src/noyau` n'en tirent jamais). `ouvrirLaPartie` (`partieDeTest.ts`) reçoit le `persisterLeHeros` de l'hôte. Entrée d'un hôte
@@ -683,6 +683,11 @@ hotes/godot/                HÔTE GODOT du noyau (#2928, zone `godot`) : le pont
                             l'export web ou, hors d'une page, par un processus Node (`processus.mjs` : `vivant.mjs`
                             sous l'éditeur, #3945, que `npm run godot:ouvrir` ouvre sur le projet ; `embarque.mjs`,
                             empaqueté à côté de l'exécutable de bureau, #3951).
+                            Le web est la première cible : ce qui se livre se joue dans l'export Web et rien ne s'y
+                            dégrade au profit du bureau. Le bureau s'ajoute par le même hôte et le même noyau, un seul
+                            pont et un transport par lieu du noyau (#3945), jamais un second jeu ; un rendu plus riche au
+                            bureau est permis, une règle ou une fonctionnalité de jeu propre à une cible ne l'est pas
+                            (#3944, fiche `user-doctrine-web-d-abord-bureau-en-plus`).
                             `pont/pont.ts` (une méthode = une chaîne JSON en entrée, une en sortie, jamais une levée ;
                             gestes par le module commun, vue faite des lecteurs du noyau, jetons tenus par numéro ; la
                             porte `appelerEnOctets` des transports de Godot passe les tableaux de `morceaux` en un
@@ -748,7 +753,7 @@ projets/jeu-de-role/        Le jeu de rôle (`.claude/rules/jeu-de-role.md`, #49
                             joués par `jouerLeLot` de `lot-de-recettes.mjs`), `suites/`. L'Arène est l'octet du `build()` de
                             `campagnes/arene/generate.mjs` (`projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`),
                             une édition à l'éditeur est écrasée au prochain `generate`, ou refusée par cette garde.
-                            L'Arène déroge ainsi à `user-doctrine-campagne-jamais-generee-par-script` : #1601.
+                            L'Arène déroge ainsi à `user-doctrine-campagne-jamais-generee-par-script` : dette, épique #665.
 src/noyau/classesDesActions.ts  La classe coop de chaque action manuscrite du noyau (invité, monde, hôte,
                             local), module feuille dont `netOwnership` dérive la route de la classe `monde`.
 src/noyau/intentionsDeSiege.ts  Allowlist coop : `GUEST_INTENTS` que `reseau.ts` enrobe chez l'invité,

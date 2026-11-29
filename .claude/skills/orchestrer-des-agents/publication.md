@@ -30,12 +30,16 @@ Commits intermédiaires `refs #N`, seul le solde clôt.
   `se-coordonner-entre-comptes`).
 - **Un lot = un chantier** (`npm run ops:chantier -- <N>`), même urgent pendant un train : jamais deux
   lots dans un worktree (fiche `user-doctrine-chantier-outille-sans-reinventer`). Une sonde non suivie sort de l'arbre avant `ops:publier`.
+- **L'arbre principal ne sert qu'à l'intégration** : il ne s'avance que par `npm run ops:synchroniser`
+  et aucun commit n'en part, mémoire comprise. Tout train se code, se vérifie et se commet dans son
+  worktree, qui reçoit une copie de `.claude/settings.local.json` (jamais committée) et se pilote par
+  le `cwd` de l'outil, jamais par un `cd` (`user-regime-une-session-par-chantier-2026-09-01`).
 - **Fusionner main seulement en CONFLIT, ou pour amener un fichier qu'une porte exige** (le train fusionne
   seul sur conflit) : index STAGÉ → `git restore --staged` d'abord ; `git fetch`, `git merge --no-commit
   origin/main`, jamais un rebase (#2178) ; aucune reconstruction des dérivés sous `MERGE_HEAD` ; `git rm`
   d'une cible pure → `npm run gen` ; gardes du périmètre rejouées sur l'arbre fusionné. Fusion propre ou
   non substantielle : SANS trailers ; `CLIQUET:` pour le seul apport de la résolution ; 10 lignes ou plus
-  sous `src/` → `JUGE:`/`REFUTATION:` (+ `JUGE-VISION:` si un écran change) au message, ou dans un commit
+  sous `src/` → `JUGE:`/`REFUTATION:` au message, ou dans un commit
   DESCENDANT ou le solde `.claude/soldes/ref-<N>.md` ou `<N>.md` d'un ticket cité qui NOMME son sha
   (`npm run livraison:plage`).
 - **Un conflit sur un import ou un export nommé** que le pilote de fusion `imports` (#4178) laisse se résout

@@ -60,7 +60,9 @@ tour ennemi de Rogue Trader n'est pas établi. Quand il attaque un héros, le ba
 deux pions du coup gardent leur case cernée **[dévie]**. Rogue Trader ne montre aucun dé et n'arrête pas le coup.
 Chez nous le défenseur lance aussi, et le joueur décide avant le dé (la localisation, retenir ses coups) et après
 (« Appliquer », « Relancer », « Chance : +1 DR », « Pacte », « Résilience ») : il faut voir les deux dés et
-s'arrêter. Le bandeau a toujours la même place, quel que soit le jet.
+s'arrêter. Le bandeau a toujours la même place, quel que soit le jet. Tout ce qui arrête le combat s'y affiche,
+jamais dans une fenêtre à part : un jet, comme l'annonce du début du round quand elle s'affiche (fiche
+`user-doctrine-la-cible-prime-sur-l-ancien-ecran`).
 
 - **Attaque et défense** : parchemin dans un cadre de chêne ferré, le titre sur un ruban de toile. Le camp du
   joueur à gauche, l'autre à droite, chacun avec son portrait, sa compétence, son seuil, ses deux dés à dix faces
