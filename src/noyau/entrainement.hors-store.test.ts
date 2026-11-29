@@ -135,7 +135,7 @@ describe('Entraînement (LDB 23 l.130-136)', () => {
     const heroId = setup();
     hero().xp = 2000;
     const opt = pickSkill(false);
-    debitBourse(banc.getState, banc.setState, heroId, bourseOf(hero())); // vide la bourse : ne couvre même pas 1 sc
+    debitBourse(banc.getState, banc.setState, heroId, bourseOf(hero()), { motif: 'perte' }); // vide la bourse : ne couvre même pas 1 sc
     const leftBefore = st(heroId).left;
     pratiquer(banc.getState, heroId, 'entrainement', { entrainement: cleDEntrainement(opt) });
     expect(hero().skills.find((s) => s.id === opt.id && memeSpecialisation(s.spec, opt.spec))).toBeUndefined();

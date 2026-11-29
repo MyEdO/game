@@ -621,7 +621,7 @@ export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId:
   const sp = findSpellById(spellId)!;
   const cost = coutDuComposant(sp);
   const objet = garanti(itemFromTrappingById(COMPOSANT_D_INCANTATION, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero!)), COMPOSANT_D_INCANTATION, 'composant d’incantation');
-  payWithAllocation(get, set, { debits: soloPayer(heroId, cost), recipient: heroId, purpose: 'Composant d’incantation' });
+  payWithAllocation(get, set, { debits: soloPayer(heroId, cost), motif: 'composant' });
   set((s) => ecrireActeur(s, heroId, (h) => avecObjet(h, { ...objet, sortLie: spellId })));
   get().ecrireAuJournal(ligneDeTexte(t('pf.componentBought', { name: nomDe(hero!), spell: sp.label, money: formatMoney(cost) })));
 }

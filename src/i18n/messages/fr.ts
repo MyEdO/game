@@ -3971,6 +3971,14 @@ export const fr = {
   'upkeep.sobering': 'Dessoûlage',
   'upkeep.sleepDeprived': '{name} — privation de sommeil ({n} nuit{s} sans dormir) :',
   'upkeep.rationsUsed': 'Le groupe entame ses provisions ({n} ration{s}).',
+  'trainDeVie.titre': 'Conserver les apparences',
+  'trainDeVie.effet': 'Apparences négligées',
+  'trainDeVie.manque': '{name} n’a pas tenu son rang cette semaine : il manque {cost}.',
+  'trainDeVie.perdu': '{name} est perçu d’un Statut inférieur : {statut}.',
+  'trainDeVie.regagne': '{name} retrouve un Point de Standing : {statut}.',
+  'trainDeVie.refusBourse': '{name} n’a pas {cost} en bourse.',
+  'step.reglementDuTrainDeVie': '{name} : tenir son rang cette semaine',
+  'opt.completerLeTrainDeVie': 'Compléter ({cost})',
   'upkeep.holdUsed': "Le groupe mange à la cale : −{n} (reste {left} jour{s}-homme).",
 
   // ── #1318 V8c₄ — SOINS & CHIRURGIE (`noyau/medicFlow.ts`, `medic.*`, LDB 10 l.184, LDB 18 l.120/179).

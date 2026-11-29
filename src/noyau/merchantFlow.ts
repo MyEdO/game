@@ -712,8 +712,8 @@ function payerLesAchats(get: Get, set: Set): void {
   const devis = devisDuPanier(m, contexteDAchat(get(), m));
   const total = devis.total;
   const paye = !devis.refus && (m.payeur === undefined
-    ? payFromGroup(get, set, total, { purpose: 'panier marchand' })
-    : payWithAllocation(get, set, { debits: soloPayer(m.payeur, total), purpose: 'panier marchand' }));
+    ? payFromGroup(get, set, total, { motif: 'achat' })
+    : payWithAllocation(get, set, { debits: soloPayer(m.payeur, total), motif: 'achat' }));
   if (!paye) { refuserGeste(get, set, devis.refus ?? t('mf.bourseInsuffisantePourLePanier')); return; }
   // Crée les objets achetés (par UNITÉ) en attente de répartition + déplète le stock. Une ligne
   // UNITÉ (véhicule/créature-monture, #760) rejoint elle aussi `pendingDistribution` — le joueur
@@ -1012,7 +1012,7 @@ export function objetsAReparer(s: Jeu, resolveTrapping: TrappingResolver): { her
 function reparerLObjet(get: Get, set: Set, uid: string): void {
   const { heros: { id: heroId }, item } = garanti(objetDUnMembre(get(), uid), uid, 'objet réparé');
   const cost = coutDeReparation(item, objetDuNarratif(get().campaignNarratif));
-  payWithAllocation(get, set, { debits: soloPayer(heroId, cost), recipient: heroId, purpose: 'réparation' });
+  payWithAllocation(get, set, { debits: soloPayer(heroId, cost), motif: 'reparation' });
   set((s) => ecrireActeur(s, heroId, (h) => {
     const clone: Combatant = structuredClone(h);
     const it = clone.items?.find((i) => i.uid === uid); if (it) remettreEnEtat(it);

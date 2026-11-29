@@ -27,7 +27,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** Remet la Bourse d'un héros à un montant EXACT (test) — vide puis crédite (SOCLE POSSESSIONS #531). */
 function fund(id: string, m: { gold: number; silver: number; brass: number }): void {
   const h = get().party.find((x) => x.id === id)!;
-  debitBourse(get, set, id, bourseOf(h));
+  debitBourse(get, set, id, bourseOf(h), { motif: 'perte' });
   creditBourse(get, set, id, m);
 }
 

@@ -613,6 +613,17 @@
     "hint": "La mendicité est plus efficace juste au-dessus de soi : un personnage Bronze qui mendie auprès d’un Échelon Argent obtient +10 au lieu de −10 (Bronze → Argent uniquement)."
   },
   {
+    "id": "conserver-les-apparences",
+    "type": "reglesOptionnelles",
+    "label": "Conserver les apparences",
+    "ref": "LDB 08 l.93-101",
+    "maison": "LDB 57 l.30 laisse le coût de la vie à l’appréciation du MJ ; LDB 57 l.36 en donne la moitié du Standing par jour. Arbitrage utilisateur du 29 novembre 2026 (#5225) : « L'argent qui part dans le néant n'a pas de sens je trouve. Quaud on joue notre personnage on fait des achats, on loue des chambres, on achete de la biere » ; « il faudrait donner les moyens de se maintenir, donc au moins donner l'option en fin de semaine de dépenser ce qui manque » ; « Ca doit rester une régle a activer ». Les achats, réparations, Composants, auberges, soins et passages comptent ; la semaine compte 8 jours, l’interlude est neutre et « Tenir les comptes » tient chaque jour.",
+    "group": "Social",
+    "kind": "flag",
+    "default": false,
+    "hint": "Chaque semaine, les dépenses d’un héros doivent atteindre la moitié de son Standing par jour compté, arrondie au sou supérieur. En fin de semaine, il peut compléter ce qui manque ; sinon il est perçu d’un Point de Standing de moins, jusqu’à Bronze 0, et regagne un Point par semaine tenue. Sans effet en 5e édition."
+  },
+  {
     "id": "social-statut-meme-echelon",
     "type": "reglesOptionnelles",
     "label": "Statut au sein d’un même Échelon",
