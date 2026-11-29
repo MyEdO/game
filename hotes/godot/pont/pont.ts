@@ -808,6 +808,7 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   reprendreLaCadence: () => verser(partie.reprendreLaCadence()),
   envoyer: (intention) => verser(partie.envoyer(intention)),
   lancer: (lancement) => verser(partie.lancer(lancement)),
+  entrer: (entree) => verser(partie.entrer(entree)),
   reprendre: (jeton) => verser(partie.reprendre(jeton)),
   abonner: partie.abonner,
   relever: () => verser(partie.relever()),
