@@ -2,10 +2,6 @@
  * La carrière : ce que le niveau offre, les Talents qui agissent en combat, les sorts et miracles.
  */
 import {
-  CAREER_SKILLS_ADVANCED,
-  careerCompletionAdvances,
-  modeleDe,
-  casesDuNiveau,
   spellCost,
   talentOuvre,
   spellSupportOf,
@@ -17,7 +13,6 @@ import {
   type ChoixDeDotation,
   fabriqueLocale,
   makeRNG,
-  refKey,
   bonusDe,
   effectiveMaxWounds,
   peutTenter,
@@ -37,30 +32,43 @@ import {
   buildAdvancementView,
   gesteDAchatDuSort,
   simulerAchatsDeProgression,
-  type GesteDAchatDeProgression,
+  budgetDeDevis,
+  butDuPas,
+  exigenceDuNiveau,
+  HORS_COMBAT,
+  niveauSuivant,
+  offresDeCarac,
+  offresDeCompetence,
+  offresDeTalent,
+  pointsDe,
+  simulerUnPas,
+  type CibleDuPas,
+  type Exigence,
+  type OffreDAchat,
+  type OffreDeCarac,
+  type OffreDeTalent,
   type RefDesignee,
   type GesteFermable,
   type Jeu,
 } from '../../../../src/noyau';
-import { auHameau, type Geste } from './hameau';
 import { articleDuCatalogue, maniement } from './equipement';
+
+export {
+  PAS,
+  planDuNiveau,
+  pointsDe,
+  porterAuNiveau,
+  type CibleDuPas,
+  type EtapeDuPlan,
+  type Exigence,
+  type OffreDeTalent,
+} from '../../../../src/noyau';
 
 
 /** Abréviation et libellé d'une Caractéristique, tels que la donnée les porte (`characteristics.json`). */
 export function libelleDeCarac(k: CharKey): { abr: string; label: string } {
   const d = characteristics.find((x) => x.id === k);
   return { abr: d?.abr ?? k, label: d?.label ?? k };
-}
-
-interface OffreDAchat<Achat extends GesteDAchatDeProgression> {
-  label: string;
-  geste: Achat;
-}
-
-interface OffreDeCarac extends OffreDAchat<VueDAvancement['chars'][number]['geste']> {
-  id: CharKey;
-  points: number;
-  cout: number | null;
 }
 
 export interface OffreDeCompetence extends OffreDAchat<VueDAvancement['skills'][number]['geste']> {
@@ -71,17 +79,6 @@ export interface OffreDeCompetence extends OffreDAchat<VueDAvancement['skills'][
   valeur: number;
 }
 
-export interface OffreDeTalent extends OffreDAchat<NonNullable<VueDAvancement['talents'][number]['geste']>> {
-  ref: RefDesignee;
-  possede: number;
-  cout: number;
-  auMaxi: boolean;
-  duNiveau: boolean;
-  refus: string | null;
-}
-
-/** LDB 07 l.124-131 ; CRB 048 l.45 */
-export type Exigence = { type: 'completion'; points: number; competences: number } | { type: 'cases'; cases: number; seuil: number };
 export interface Progression {
   niveau: number; titre: string; exigence: Exigence | null; complet: boolean; suivant: { niveau: number; titre: string; cout: number; refus: string | null } | null;
   competencesDeCompletionValidees: number;
@@ -89,66 +86,10 @@ export interface Progression {
   caracs: OffreDeCarac[]; competences: OffreDeCompetence[]; talents: OffreDeTalent[];
 }
 
-/** L'exigence du niveau courant de `c`, lue du moteur (`modeleDe(c).passage`, `careerCompletionAdvances`,
- *  `casesDuNiveau`) ; `null` au-delà du dernier seuil d'un passage par cases. LDB 07 l.124-131 ; CRB 048 l.45 */
-export function exigenceDuNiveau(c: Combatant): Exigence | null {
-  const niveau = c.careerLevel ?? 1;
-  const passage = modeleDe(c).passage;
-  switch (passage.type) {
-    case 'completion': return { type: 'completion', points: careerCompletionAdvances(niveau), competences: CAREER_SKILLS_ADVANCED };
-    case 'cases': {
-      const seuil = passage.seuils[niveau - 1];
-      return seuil === undefined ? null : { type: 'cases', cases: casesDuNiveau(c, c.career ?? '', niveau), seuil };
-    }
-  }
-}
-
 type VueDAvancement = ReturnType<typeof buildAdvancementView>;
 
-const HORS_COMBAT = { battle: null, flags: {} };
-
-function distinctesParRef<T>(rangees: readonly T[], refDe: (rangee: T) => RefDesignee): T[] {
-  const vues = new Set<string>();
-  return rangees.filter((r) => {
-    const ref = refDe(r);
-    const cle = refKey(ref.id, ref.spec);
-    if (vues.has(cle)) return false;
-    vues.add(cle);
-    return true;
-  });
-}
-
-function competencesDeCarriere(vue: VueDAvancement) {
-  return distinctesParRef([
-    ...vue.skills.filter((r) => r.inCareer).map((r) => ({
-      ref: r.skill, label: r.label, points: r.advances, cout: r.nextCost, caracteristique: r.characteristic,
-      geste: r.geste, dansUnEmplacement: r.dansUnEmplacement,
-    })),
-    ...vue.skillSlotsOpen.flatMap((r) => r.options.map((o) => ({
-      ref: o.skill, label: o.display, points: o.ownedAdvances, cout: o.nextCost, caracteristique: o.characteristic,
-      geste: o.geste, dansUnEmplacement: true,
-    }))),
-  ], (r) => r.ref);
-}
-
-function talentsDeCarriere(vue: VueDAvancement): OffreDeTalent[] {
-  return distinctesParRef(vue.talents.flatMap((r): OffreDeTalent[] => r.options
-    ? r.options.map((o) => ({
-      ref: o.geste.args[1], label: o.display, possede: o.times, cout: o.nextCost, auMaxi: o.maxReached, geste: o.geste, duNiveau: r.duNiveau, refus: o.refus,
-    }))
-    : [{
-      ref: r.geste.args[1], label: r.label, possede: r.times, cout: r.nextCost, auMaxi: r.maxReached, geste: r.geste, duNiveau: r.duNiveau, refus: r.refus,
-    }]), (r) => r.ref);
-}
-
 const talentDeLaVue = (vue: VueDAvancement, ref: RefDesignee) =>
-  talentsDeCarriere(vue).find((r) => r.ref.id === ref.id && memeSpecialisation(r.ref.spec, ref.spec));
-
-const caracsDeCarriere = (vue: VueDAvancement): OffreDeCarac[] => vue.chars.filter((r) => r.inCareer).map((r) => ({
-  id: r.key, label: r.label, points: r.advances, cout: r.nextCost, geste: r.geste,
-}));
-
-const niveauSuivant = (vue: VueDAvancement) => vue.targets.find((r) => r.level === vue.careerLevel + 1);
+  offresDeTalent(vue).find((r) => r.ref.id === ref.id && memeSpecialisation(r.ref.spec, ref.spec));
 
 /** Les offres de progression du noyau avec les valeurs affichées par le roguelite. */
 export function progression(c: Combatant): Progression {
@@ -159,39 +100,17 @@ export function progression(c: Combatant): Progression {
     suivant: prochain ? { niveau: prochain.level, titre: prochain.label, cout: prochain.cost, refus: prochain.refus } : null,
     competencesDeCompletionValidees: vue.competencesDeCompletionValidees,
     talentDuNiveauAcquis: vue.talentDuNiveauAcquis,
-    caracs: caracsDeCarriere(vue),
-    competences: competencesDeCarriere(vue).map(({ ref, label, points, cout, caracteristique, geste }) => ({
+    caracs: offresDeCarac(vue),
+    competences: offresDeCompetence(vue).map(({ ref, label, points, cout, caracteristique, geste }) => ({
       ref, label, points, cout, carac: libelleDeCarac(caracteristique).abr, valeur: testValue(c, { skill: ref }), geste,
     })),
-    talents: talentsDeCarriere(vue),
+    talents: offresDeTalent(vue),
   };
-}
-
-/** Une Caractéristique ou une Compétence de carrière, cible d'Augmentations. */
-export type CibleDuPas = { genre: 'carac'; id: CharKey } | { genre: 'competence'; ref: { id: string; spec?: string } };
-
-/** Les points que les Augmentations de `cible` ont ajoutés à sa valeur chez `c` (0 pour une Compétence inconnue). */
-export function pointsDe(c: Combatant, cible: CibleDuPas): number {
-  if (cible.genre === 'carac') return c.charAdvances?.[cible.id] ?? 0;
-  return c.skills.find((s) => s.id === cible.ref.id && memeSpecialisation(s.spec, cible.ref.spec))?.advances ?? 0;
-}
-
-/** Un pas de progression : jusqu'au prochain multiple de cinq points. */
-export const PAS = 5;
-/** Le but en points d'un pas depuis `points` : le prochain multiple de `PAS`. */
-const butDuPas = (points: number): number => points + PAS - (points % PAS);
-
-const budgetDeDevis = (c: Combatant): Combatant => ({ ...c, xp: Number.MAX_SAFE_INTEGER });
-
-function simulerUnPas(c: Combatant, geste: GesteDAchatDeProgression, points: number, but: number) {
-  const fois = Math.ceil((but - points) / modeleDe(c).pas);
-  const r = simulerAchatsDeProgression(HORS_COMBAT, c, Array.from({ length: fois }, () => geste));
-  return { ...r, fois: r.couts.length, cout: r.couts.reduce((s, x) => s + x, 0) };
 }
 
 function offreDuPas(vue: VueDAvancement, cible: CibleDuPas) {
   if (cible.genre === 'carac') return vue.chars.find((r) => r.inCareer && r.key === cible.id);
-  return competencesDeCarriere(vue).find((r) => r.ref.id === cible.ref.id && memeSpecialisation(r.ref.spec, cible.ref.spec));
+  return offresDeCompetence(vue).find((r) => r.ref.id === cible.ref.id && memeSpecialisation(r.ref.spec, cible.ref.spec));
 }
 
 function simulerLePas(c: Combatant, vue: VueDAvancement, cible: CibleDuPas) {
@@ -207,73 +126,6 @@ export function prochainPas(c: Combatant, cible: CibleDuPas): { fois: number; po
   const devis = budgetDeDevis(c);
   const r = simulerLePas(devis, buildAdvancementView(HORS_COMBAT, devis), cible);
   return r?.refus === null ? { fois: r.fois, points: r.points, but: r.but, cout: r.cout } : null;
-}
-
-/** Une étape d'un plan de niveau : l'achat, combien de fois, son libellé et ce qu'il coûte en tout ; `points` : ce
- *  qu'une étape d'Augmentations ajoute à la valeur. */
-export type EtapeDuPlan = ({ genre: 'carac'; id: CharKey; points: number } | { genre: 'competence'; ref: { id: string; spec?: string }; points: number } | { genre: 'talent'; ref: { id: string; spec?: string } } | { genre: 'niveau' })
-  & { label: string; fois: number; cout: number };
-
-/** Le plan conseillé, dans l'ordre où ses achats sont simulés. LDB 07 l.118-131 ; CRB 048 l.45 */
-export function planDuNiveau(c: Combatant, p: Progression, preferee: (ref: RefDesignee) => boolean = () => true): EtapeDuPlan[] {
-  const exigence = p.exigence;
-  if (!exigence) return [];
-  let heros = budgetDeDevis(c);
-  let vue = buildAdvancementView(HORS_COMBAT, heros);
-  const etapes: EtapeDuPlan[] = [];
-  const completion = exigence.type === 'completion' ? exigence : null;
-  const talentAcquis = completion ? vue.talentDuNiveauAcquis : p.talents.some((t) => t.possede > 0);
-  if (!vue.completed && !talentAcquis) {
-    for (const talent of p.talents) {
-      if (talent.auMaxi || (completion && !talent.duNiveau)) continue;
-      const r = simulerAchatsDeProgression(HORS_COMBAT, heros, [talent.geste]);
-      if (r.refus !== null) continue;
-      heros = r.heros;
-      vue = buildAdvancementView(HORS_COMBAT, heros);
-      etapes.push({ genre: 'talent', ref: talent.ref, label: talent.label, fois: 1, cout: r.couts[0] });
-      break;
-    }
-  }
-
-  type Cible = {
-    cible: CibleDuPas;
-    label: string;
-    points: number;
-    palier: number;
-    geste: GesteDAchatDeProgression;
-  };
-  const cleDe = ({ cible }: Cible) => cible.genre === 'carac' ? `carac:${cible.id}` : `competence:${refKey(cible.ref.id, cible.ref.spec)}`;
-  const avant = (x: Cible, m: Cible) => completion
-    ? Number(x.cible.genre === 'carac') - Number(m.cible.genre === 'carac') || x.palier - m.palier || x.points - m.points
-    : x.palier - m.palier || m.points - x.points;
-  const plafond = completion?.points ?? Infinity;
-  const refusees = new Set<string>();
-  while (!vue.completed) {
-    const competences: Cible[] = completion && vue.competencesDeCompletionValidees >= completion.competences
-      ? []
-      : competencesDeCarriere(vue).filter((k) => !completion || k.dansUnEmplacement).map((k) => ({
-        cible: { genre: 'competence', ref: k.ref }, label: k.label, points: k.points, geste: k.geste, palier: Number(preferee(k.ref)),
-      }));
-    const caracs: Cible[] = caracsDeCarriere(vue).map((k) => ({
-      cible: { genre: 'carac', id: k.id }, label: k.label, points: k.points, geste: k.geste, palier: 1,
-    }));
-    const choisie = [...competences, ...caracs].reduce<Cible | undefined>((m, x) => (
-      x.points < plafond && !refusees.has(cleDe(x)) && (!m || avant(x, m) > 0) ? x : m
-    ), undefined);
-    if (!choisie) break;
-    const r = simulerUnPas(heros, choisie.geste, choisie.points, Math.min(butDuPas(choisie.points), plafond));
-    if (r.refus !== null) refusees.add(cleDe(choisie));
-    if (!r.fois) continue;
-
-    const points = pointsDe(r.heros, choisie.cible) - choisie.points;
-    etapes.push({ ...choisie.cible, label: choisie.label, fois: r.fois, points, cout: r.cout });
-    heros = r.heros;
-    vue = buildAdvancementView(HORS_COMBAT, heros);
-  }
-
-  const prochain = niveauSuivant(vue);
-  if (prochain?.refus === null) etapes.push({ genre: 'niveau', label: prochain.label, fois: 1, cout: prochain.cost });
-  return etapes;
 }
 
 /** Une valeur avant et après un achat. */
@@ -382,25 +234,6 @@ export function offreDAchat(s: Jeu, heroId: string, a: AchatAuNoyau): GesteFerma
     case 'talent': return talentDeLaVue(vue, a.ref) ?? null;
     case 'niveau': return vue.targets.find((t) => t.level === a.niveau) ?? null;
   }
-}
-
-/** La recrue `c` portée au niveau `niveau` de sa carrière par les achats du noyau (`auHameau`) : à chaque niveau, ce
- *  qu'il exige pour être complété (`planDuNiveau`), puis le niveau suivant, payés des seuls PX que ces achats coûtent. LDB 07 l.118-131 */
-export function porterAuNiveau(c: Combatant, niveau: number, graine: number): Combatant {
-  let porte = c;
-  while ((porte.careerLevel ?? 1) < niveau) {
-    const p = progression(porte);
-    const cible = p.niveau + 1;
-    const plan = planDuNiveau(porte, p);
-    const gestes: Geste[] = plan.flatMap((x) => Array.from({ length: x.fois }, (): Geste =>
-      (s) => offreDAchat(s, porte.id, x.genre === 'niveau' ? { genre: 'niveau', niveau: cible } : x)));
-    const cout = plan.reduce((s, x) => s + x.cout, 0);
-    const xp = porte.xp ?? 0;
-    const [rendu] = auHameau([{ ...porte, xp: xp + cout }], gestes, graine++).groupe;
-    if ((rendu.careerLevel ?? 1) !== cible || (rendu.xp ?? 0) !== xp) throw new Error(`porterAuNiveau : ${porte.career} ${cible} rendu au niveau ${rendu.careerLevel}, ${(rendu.xp ?? 0) - xp} PX d'écart`);
-    porte = rendu;
-  }
-  return porte;
 }
 
 /** Les sorts ou miracles que le Talent `talent` spécialisé en `spec` ouvre (`talentOuvre`), du domaine ou culte `spec`

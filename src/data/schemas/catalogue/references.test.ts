@@ -43,6 +43,9 @@ const GROUPES_D_ARMES: LivreDeTest['weaponGroups.json'] = [
 
 const CAT = catalogueDeTest({ 'groups.json': GROUPES, 'weaponGroups.json': GROUPES_D_ARMES });
 
+/** La levée d'une lecture d'ids hors de la fenêtre d'un catalogue (`grammaire/ref.ts`). */
+const HORS_FENETRE = /Lecture d’ids hors de la fenêtre d’un catalogue/;
+
 /** Les fautes d'un parse refusé, en `{ path, message }`. */
 function fautes(r: z.ZodSafeParseResult<unknown>) {
   expect(r.success).toBe(false);
@@ -92,15 +95,15 @@ describe('parserSousCatalogue — le parse, chaque id jugé contre le catalogue 
     expect(parserSousCatalogue(union, { x: ID_MORT }, CAT).success).toBe(false);
   });
 
-  it('le lecteur est BORNÉ à l’appel : le parse ordinaire juge encore à l’index, après un parse, une imbrication et une levée', () => {
+  it('le lecteur est BORNÉ à l’appel : hors de lui le parse ordinaire LÈVE, après un parse, une imbrication et une levée', () => {
     const feuille = idDe('groupe');
     expect(parserSousCatalogue(feuille, GROUPE, CAT).success).toBe(true);
-    expect(feuille.safeParse(GROUPE).success).toBe(false);
+    expect(() => feuille.safeParse(GROUPE)).toThrow(HORS_FENETRE);
     const vide = catalogueDeTest({ 'groups.json': [] });
     expect(sousLeCatalogue(() => new Set([GROUPE]), CAT, () => [parserSousCatalogue(feuille, GROUPE, vide).success, feuille.safeParse(GROUPE).success])).toEqual([false, true]);
-    const indexe = [...idsDe('groupe', catalogueDuProcessus())][0];
+    expect(() => feuille.safeParse(GROUPE)).toThrow(HORS_FENETRE);
     expect(() => sousLeCatalogue(() => new Set(), CAT, () => { throw new Error('levée du livre de test'); })).toThrow('levée du livre de test');
-    expect(feuille.safeParse(indexe).success, 'l’id de l’index est admis après la levée').toBe(true);
+    expect(() => feuille.safeParse(GROUPE), 'hors fenêtre après la levée').toThrow(HORS_FENETRE);
   });
 
   it('une faute de FORME reste refusée, à son path', () => {
@@ -109,7 +112,7 @@ describe('parserSousCatalogue — le parse, chaque id jugé contre le catalogue 
 
   it('une entrée et une seconde qui la référence, créées sur une bibliothèque candidate, sont acceptées sans `npm run gen`', () => {
     const candidate: LivreDeTest['groups.json'] = [...GROUPES, { id: 'groupe-composite-du-livre-de-test', type: 'groups', label: 'Composite', inclut: [idDeFixture('groupe', GROUPE)] }];
-    expect(schemaDesGroupes.safeParse(candidate).success, 'l’index des ids généré ne connaît pas l’entrée neuve').toBe(false);
+    expect(parserSousCatalogue(schemaDesGroupes, candidate, catalogueDuProcessus()).success, 'le catalogue du processus ne connaît pas l’entrée neuve').toBe(false);
     expect(parserSousCatalogue(schemaDesGroupes, candidate, catalogueDeTest({ 'groups.json': candidate })).success).toBe(true);
   });
 });
@@ -128,7 +131,7 @@ describe('parserSousCatalogue — les lectures d’ids des defs et les décision
     const cat = catalogueDeTest({ 'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Carrière du livre de test', class: { id: idDeFixture('classe', 'classe-du-livre-de-test') }, source: { book: LIVRE, page: 1 } }] });
     const fautesDeLaCarriere = (r: z.ZodSafeParseResult<unknown>) => (r.success ? [] : r.error.issues.filter((i) => i.message.includes(`« ${CARRIERE} »`)));
     expect(fautesDeLaCarriere(parserSousCatalogue(schemaDesNiveaux, [], cat))).toHaveLength(1);
-    expect(fautesDeLaCarriere(schemaDesNiveaux.safeParse([])), 'hors fenêtre, l’index ignore la carrière').toEqual([]);
+    expect(fautesDeLaCarriere(parserSousCatalogue(schemaDesNiveaux, [], catalogueDuProcessus())), 'le catalogue du processus ignore la carrière').toEqual([]);
   });
 
   it('`lire.catalogue(…).ids()` d’un marchand voit un objet présent SEULEMENT au catalogue', () => {

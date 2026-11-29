@@ -260,8 +260,8 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
   });
 
   it('SCHÉMA : le drapeau est BOOLÉEN et se nomme `siege` (zod strict refuse le reste)', () => {
-    expect(() => encounterDefSchema.parse({ id: 'e', members: [], siege: 'oui' } as never)).toThrow();
-    expect(() => encounterDefSchema.parse({ id: 'e', members: [], sieges: true } as never)).toThrow();
+    expect(() => encounterDefSchema.parse({ id: 'e', members: [], siege: 'oui' } as never)).toThrow(/invalid_type[\s\S]*"siege"/);
+    expect(() => encounterDefSchema.parse({ id: 'e', members: [], sieges: true } as never)).toThrow(/unrecognized_keys[\s\S]*"sieges"/);
   });
 
   it('BATTERIE assaillante : le canonnier tire sa PIÈCE SERVIE sur la herse (décision, télégraphe, coup) (#4187)', () => {
