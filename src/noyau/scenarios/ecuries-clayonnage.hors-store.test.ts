@@ -3,7 +3,7 @@ import { describe, it, beforeEach, expect } from 'vitest';
 import { couvertDuTir, lineOfSightCover, makeLosMemo, type LosMemo } from '../../noyau/monde/lineOfSight';
 import { wallBetween, areteOcculteEntre, structureAt, emptyScene, type Scene } from '../../noyau/monde/scene';
 import { parseWalledAscii, scanMarkers } from '../../noyau/monde/asciiMap';
-import { buildEncounter } from '../../noyau/monde/encounterAuthoring';
+import { avecRencontres } from '../../noyau/monde/encounterAuthoring';
 import type { Pt } from '../../noyau/monde/path';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { buildAiInput } from '../../noyau/combatFlow';
@@ -67,7 +67,13 @@ const ENC = 'enc-fixture-clayonnage';
 /** La carte-fixture, neuve à chaque appel (le store pose des flags sur la scène qu'il charge). */
 function carte(): Scene {
   const { w, h, tiles, walls } = parseWalledAscii(cleaned, 'plancher', {}, { wallLegend: { c: { structure: CLAYONNAGE }, M: { structure: OSSATURE } } });
-  const enc = buildEncounter({
+  return avecRencontres({
+    ...emptyScene('scene-test', w, h),
+    id: 'fixture-clayonnage',
+    layers: [{ z: 0, tiles }],
+    walls,
+    entities: [{ id: 'depart', kind: 'heroStart', pos: { ...DEPART } }],
+  }, [{
     id: ENC,
     victoryCondition: { type: 'surviveRounds', rounds: 3 },
     enemies: [
@@ -75,15 +81,7 @@ function carte(): Scene {
       { creature: { id: 'gobelin' }, pos: ARCHER, facing: 'E', inventaire: { arc: false } },
       { creature: { id: 'gobelin' }, pos: GOBELIN_DERRIERE_MUR, facing: 'O' },
     ],
-  });
-  return {
-    ...emptyScene('scene-test', w, h),
-    id: 'fixture-clayonnage',
-    layers: [{ z: 0, tiles }],
-    walls,
-    entities: [{ id: 'depart', kind: 'heroStart', pos: { ...DEPART } }, ...enc.entities],
-    encounters: [enc.encounter],
-  } as Scene;
+  }]);
 }
 
 const groupe = () => [herosDeScenario(idsDeTest, 'chasseur'), herosDeScenario(idsDeTest, 'soldat')];

@@ -8,7 +8,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { emptyScene, Scene } from './monde/scene';
-import { buildEncounter } from './monde/encounterAuthoring';
+import { avecRencontres } from './monde/encounterAuthoring';
 import type { MapRouteTrace, WorldMap } from './worldMap';
 import { campaignStart, dayIndex } from '../engine/clock';
 import { toBrass } from '../engine/money';
@@ -49,13 +49,10 @@ function sceneA(): Scene {
   s.id = 'lieu-a-scene';
   s.label = 'Village A';
   // Rencontre pour la péripétie d'auteur « brigands » (statblock → pas de dépendance bestiaire).
-  const enc = buildEncounter({
+  return avecRencontres(s, [{
     id: 'enc-test',
     enemies: [{ statblock: { type: 'statblock', label: 'Brigand', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, B: 8 } }, pos: { x: 5, y: 5 } }],
-  });
-  s.entities.push(...enc.entities);
-  s.encounters = [enc.encounter];
-  return s;
+  }]);
 }
 function sceneB(): Scene {
   const s = emptyScene('scene-test', 10, 10);
