@@ -838,7 +838,7 @@ function choixDuDialogue(dlg: Dialogue, chemin: readonly Segment[]): readonly Ch
 }
 
 /** Les champs d'une rencontre que son formulaire offre entiers. */
-const CHAMPS_DE_LA_RENCONTRE: CheminsOfferts = [['victoryCondition'], ['onVictory'], ['surprise'], ['maneuverability'], ['threat'], ['terrain'], ['banRanged'], ['siege'], ['couvre']];
+const CHAMPS_DE_LA_RENCONTRE: CheminsOfferts = [['victoryCondition'], ['onVictory'], ['surprise'], ['maneuverability'], ['threat'], ['terrain'], ['banRanged'], ['siege'], ['couvre'], ['adversaire']];
 
 /** #3606, #4227 */
 function champsDeLaRencontre(enc: EncounterDef, { scene }: CadreDuPorteur): CheminsOfferts {

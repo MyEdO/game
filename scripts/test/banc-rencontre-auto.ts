@@ -67,7 +67,7 @@ function mesurerLaBataille(graine: number): void {
     let total = 0;
     let maximum = 0;
     const debut = performance.now();
-    const resultat = jouerLaRencontre(o, o.lancement, (reprises) => {
+    const resultat = jouerLaRencontre(o, [o.lancement], (reprises) => {
       total += reprises;
       maximum = Math.max(maximum, reprises);
     });

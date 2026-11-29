@@ -311,7 +311,7 @@ import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
 import { seaMagicContext, touchActors } from './combatOrParty';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
-import { membreParId } from './compagnies';
+import { compagnieParId, membreParId } from './compagnies';
 import { refusDImmunite } from './determinationDuJet';
 import { porteurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
@@ -1709,7 +1709,7 @@ export function createCombatSlice(get: Get, set: Set) {
 
     lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: Parameters<MachinerieDuNoyau['lancerLeCombat']>[2]) => {
       const { scene, party, partyPos } = get();
-      if (!scene || refusDeLancerLeCombat(get(), encounterId)) return;
+      if (!scene || refusDeLancerLeCombat(get(), encounterId, opts?.adversaire)) return;
       const rencontre = garanti(rencontreDeLaScene(get(), encounterId), encounterId, 'rencontre de la scène');
       const { enc, victoire } = structuredClone({ enc: rencontre, victoire: onVictory }); // #2097
       // Couture UNIVERSELLE de suspension (noyau/cascade.ts) : un combat qui s'ouvre PENDANT une
@@ -1728,8 +1728,9 @@ export function createCombatSlice(get: Get, set: Set) {
       const { campaignNarratif } = get();
       const resolveTrapping = objetDuNarratif(campaignNarratif);
       const sortieALEntree: Applique = { lignes: [], faits: [] };
-      const heroes = livingParty.map((h, i) => {
-        const c: Combatant = { ...entreeEnRencontre(h, sortieALEntree), pos: formation[i] };
+      // Le combattant d'un héros placé, à la position et au camp `pose` que pose l'appelant : le groupe et l'adversaire (#5252).
+      const entree = (h: Combatant, pose: Pick<Combatant, 'pos'> & Partial<Pick<Combatant, 'kind'>>): Combatant => {
+        const c: Combatant = { ...entreeEnRencontre(h, sortieALEntree), ...pose };
         // Re-dérive les armes ACTIVES depuis les items persistés : une arme usée/détruite au combat
         // précédent (damageTaken/destroyed sur l'ItemInstance) reste usée/détruite (LDB 62 l.135).
         if (c.items?.length) recomputeLoadout(c);
@@ -1742,7 +1743,17 @@ export function createCombatSlice(get: Get, set: Set) {
         // `selectedAmmo` retombe sur la 1re compatible quand il n'y en a aucun.
         for (const rw of c.weapons.filter((w) => w.type === 'distance')) loadWeapon(resolveTrapping, c, rw);
         return c;
-      });
+      };
+      const heroes = livingParty.map((h, i) => entree(h, { pos: formation[i] }));
+      // La compagnie adverse (#5252, D3 de #5199) : ses membres en camp ennemi, formés à l'ancre de la rencontre.
+      const adverse = opts?.adversaire;
+      const reserveAdverse = adverse ? garanti(compagnieParId(get(), adverse.compagnie), adverse.compagnie, 'compagnie adverse').reserve : [];
+      const casesAdverses = adverse
+        ? formationDeCombat(scene, garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], encounterId, 'ancre de l’adversaire'), adverse.membres.length,
+          new Set([...prises, ...formation.map((p) => tileKey(p.x, p.y, p.z ?? 0))]))
+        : [];
+      const adverses = (adverse?.membres ?? []).map((id, i) =>
+        entree(garanti(reserveAdverse.find((h) => h.id === id), id, 'membre adverse'), { kind: 'ennemi', pos: casesAdverses[i] }));
       // Chaque membre RÉFÉRENCE une entité de la scène. L'entité PORTE le profil/apparence/arme/traits
       // — on résout (membre + entité appariés), puis on spawne en CONSERVANT l'id de l'entité :
       // identité UNIFIÉE explo↔combat (Combatant.id === SceneEntity.id),
@@ -1817,14 +1828,14 @@ export function createCombatSlice(get: Get, set: Set) {
         if (!hero.pos) continue;
         for (const { bete, montable } of compagnonsDuHeros(hero, get().possessions)) {
           const compagnon = projeterLaBete(bete, undefined);
-          const pos = freeTilesNear(scene, { combatants: [...heroes, ...enemies, ...structures, ...mountCombatants, ...compagnons], zones }, hero.pos, 1, compagnon)[0];
+          const pos = freeTilesNear(scene, { combatants: [...heroes, ...adverses, ...enemies, ...structures, ...mountCombatants, ...compagnons], zones }, hero.pos, 1, compagnon)[0];
           if (!pos) continue;
           compagnon.pos = pos;
           if (montable) compagnon.mountable = true;
           compagnons.push(compagnon);
         }
       }
-      const all = [...heroes, ...enemies, ...structures, ...mountCombatants, ...compagnons];
+      const all = [...heroes, ...adverses, ...enemies, ...structures, ...mountCombatants, ...compagnons];
       // COUCHE MER (navire-unité, MDG 14) : le groupe EMBARQUE — les PJ tiennent les rôles de leur navire
       // (l.39 « la performance des Personnages représente celle de tout l'équipage »). On les rattache à la coque
       // ALLIÉE (celle de campagne si connue, sinon la 1re coque alliée) → PASSAGERS (hors ordre ET hors rendu),

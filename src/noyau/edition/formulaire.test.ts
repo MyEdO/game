@@ -664,7 +664,7 @@ const CADRE_DE_LA_RENCONTRE: CadreDuPorteur = {
 describe('le formulaire d’une rencontre (#3606 M4b)', () => {
   it('offre ses circonstances, sa fin, les entrées qu’elle couvre, et de chaque membre seulement sa monture (#3606)', () => {
     const champs = formulaireDe('rencontre', RENCONTRE, CADRE_DE_LA_RENCONTRE);
-    expect(champs.map((c) => c.key)).toEqual(['victoryCondition', 'onVictory', 'surprise', 'maneuverability', 'threat', 'terrain', 'banRanged', 'siege', 'couvre', 'members']);
+    expect(champs.map((c) => c.key)).toEqual(['victoryCondition', 'onVictory', 'surprise', 'maneuverability', 'threat', 'terrain', 'banRanged', 'siege', 'couvre', 'adversaire', 'members']);
     const offert = champs.find((c) => c.key === 'members')!.contexte!.offert;
     const sousLeMembre = (rang: number) => ['entityId', 'side', 'ai', 'mount', 'ridesEntityId'].filter((cle) => offert(['members', rang, cle]));
     expect([sousLeMembre(0), sousLeMembre(2)]).toEqual([['mount', 'ridesEntityId'], ['mount', 'ridesEntityId']]);
@@ -680,6 +680,11 @@ describe('le formulaire d’une rencontre (#3606 M4b)', () => {
     expect(fautes({ ...RENCONTRE, members: [RENCONTRE.members![0], { entityId: 'cheval' }, RENCONTRE.members![2]] }))
       .toEqual([expect.stringContaining('« cheval » est absent du catalogue des montures de la rencontre')]);
     expect(fautes(RENCONTRE)).toEqual([]);
+  });
+
+  it('l’ancre de l’adversaire se choisit parmi les points d’entrée de la scène, posée `{ id }` (#5252)', () => {
+    const cadre = { ...CADRE_DE_LA_RENCONTRE, scene: { ...CADRE_DE_LA_RENCONTRE.scene, entryPoints: { adverse: { x: 3, y: 0 }, porte: { x: 0, y: 3 } } } };
+    expect(choixDuChamp('rencontre', RENCONTRE, ['adversaire'], cadre)?.map((c) => c.valeur)).toEqual([{ id: 'adverse' }, { id: 'porte' }]);
   });
 
   it('une écriture sur le chemin d’un champ offert descend une liste élément par élément : la liste des membres et un membre entiers ne sont pas offerts, sa monture l’est (#3606)', () => {

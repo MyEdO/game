@@ -7949,11 +7949,12 @@ export function releaseSeatsOfCombatants<S extends Scene | null>(
 }
 
 /** Fin de combat : réécrit l'état persistant de chaque héros (Blessures, critiques, mort, États
- *  persistants) vers `party`. Idempotent ; les champs non persistants du membre party sont conservés.
- *  Après ce report (`battle.over`, `apresLeReport`), `party` fait seul foi : toute recherche d'un héros rend sa copie
- *  du groupe et toute écriture la touche (`acteursEnJeu`), fenêtres de fin encore ouvertes comprises. #4860 */
+ *  persistants) vers sa copie de place, `party` ou la réserve de sa compagnie (`herosPlaces`, #5251, #5252). Idempotent ;
+ *  les champs non persistants de la copie de place sont conservés. Après ce report (`battle.over`, `apresLeReport`), la
+ *  copie de place fait seul foi : toute recherche d'un héros la rend et toute écriture la touche (`acteursEnJeu`),
+ *  fenêtres de fin encore ouvertes comprises. #4860 */
 export function finalizeBattle(get: Get, set: SetFn): void {
-  const { battle, party } = get();
+  const { battle, party, compagnies } = get();
   if (!battle) return;
   // Effets « fin de combat » authorés de chaque combattant survivant (inerte tant qu'aucune donnée ne
   // porte un effet `onCombatEnd`) → collectés dans le journal de fin de combat.
@@ -7966,11 +7967,11 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // Couture de RETOUR complète (`REPORT_DE_COMBATTANT`, #2312) : ce qui est propre à la rencontre
   // (`outOfRencontre`, LDB 17 l.31) n'en sort pas.
   const sortieDuReport: Applique = { lignes: [], faits: [] };
-  const newParty = party.map((h) => {
-    const c = battle.combatants.find((x) => x.id === h.id && x.kind === 'heros');
+  const reporte = (h: Combatant): Combatant => {
+    const c = inBattleId(battle, h.id);
     return c ? sortieDeRencontre(h, c, sortieDuReport) : h;
-  });
-  set({ party: newParty });
+  };
+  set({ party: party.map(reporte), compagnies: compagnies.map((c) => ({ ...c, reserve: c.reserve.map(reporte) })) });
   endLines.push(...sortieDuReport.lignes);
   if (endLines.length) get().ecrireAuJournal(endLines);
   // #30/#296 — Blessures de COQUE persistantes : si une coque du combat EST le navire de campagne

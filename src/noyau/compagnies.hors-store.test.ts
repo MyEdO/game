@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
+import { deuxCompagnies } from './compagnies.testkit';
 import { effectifDeLaCompagnie, herosPlaces, placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { nomDe } from '../engine/nom';
@@ -19,18 +20,15 @@ import { toBrass } from '../engine/money';
 const dernier = (journal: readonly { texte: string }[]) => journal[journal.length - 1]?.texte;
 const ids = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i + 1}`);
 
-/** Un banc à `taille` héros engagés, ses deux compagnies créées : la première tient le groupe. */
-function deuxCompagnies(taille: number) {
+/** Un banc à `taille` héros engagés, ses deux compagnies créées (`deuxCompagnies`) : la première tient le groupe. */
+function bancADeuxCompagnies(taille: number) {
   const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: taille } });
-  banc.getState().creerLaCompagnie('Bande');
-  banc.getState().creerLaCompagnie('Candidats');
-  const [bande, candidats] = banc.getState().compagnies.map((c) => c.id);
-  return { banc, bande, candidats };
+  return { banc, ...deuxCompagnies(banc.getState) };
 }
 
 describe('les compagnies', () => {
   it('la première compagnie créée tient le groupe ; un recruté entre au groupe, puis à la réserve quand il est plein', () => {
-    const { banc, bande, candidats } = deuxCompagnies(12);
+    const { banc, bande, candidats } = bancADeuxCompagnies(12);
     expect(banc.getState().compagnieDuGroupe).toBe(bande);
     for (const id of ids(15, 'b')) banc.getState().recruterLeHeros(engage(id));
     for (const id of ids(15, 'c')) banc.getState().recruterLeHeros(engage(id), candidats);
@@ -44,7 +42,7 @@ describe('les compagnies', () => {
   });
 
   it('mettre en réserve libère une place que l’engagement reprend ; un héros n’a jamais deux places', () => {
-    const { banc, bande } = deuxCompagnies(12);
+    const { banc, bande } = bancADeuxCompagnies(12);
     for (const id of ids(13, 'b')) banc.getState().recruterLeHeros(engage(id));
     banc.getState().engagerLeHeros('b13');
     expect(dernier(banc.getState().journal)).toBe(t('pf.partyFull', { max: 12 }));
@@ -57,7 +55,7 @@ describe('les compagnies', () => {
   });
 
   it('remplacer un engagé par un héros déjà en réserve est refusé et dit', () => {
-    const { banc } = deuxCompagnies(1);
+    const { banc } = bancADeuxCompagnies(1);
     banc.getState().recruterLeHeros(engage('a'));
     banc.getState().recruterLeHeros(engage('x'));
     banc.getState().remplacerLeHeros('a', engage('x'));
@@ -68,7 +66,7 @@ describe('les compagnies', () => {
   });
 
   it('mettre en réserve le meneur choisi le rend à l’élection', () => {
-    const { banc } = deuxCompagnies(2);
+    const { banc } = bancADeuxCompagnies(2);
     banc.getState().recruterLeHeros(engage('a'));
     banc.getState().recruterLeHeros(engage('b'));
     banc.getState().designerLeMeneur('b');
@@ -86,7 +84,7 @@ describe('les compagnies', () => {
   });
 
   it('un héros recruté en réserve reçoit sa Richesse de départ ; la bourse de la compagnie est la somme de son effectif', () => {
-    const { banc, bande, candidats } = deuxCompagnies(2);
+    const { banc, bande, candidats } = bancADeuxCompagnies(2);
     for (const id of ids(3, 'b')) banc.getState().recruterLeHeros(engage(id));
     banc.getState().recruterLeHeros(engage('c1'), candidats);
     const s = banc.getState();
@@ -97,7 +95,7 @@ describe('les compagnies', () => {
   });
 
   it('renvoyer un héros d’une compagnie lègue sa bourse à un vivant de cette compagnie, jamais au groupe engagé', () => {
-    const { banc, bande, candidats } = deuxCompagnies(4);
+    const { banc, bande, candidats } = bancADeuxCompagnies(4);
     banc.getState().recruterLeHeros(engage('b1'));
     banc.getState().recruterLeHeros(engage('c1'), candidats);
     banc.getState().recruterLeHeros(engage('c2'), candidats);
@@ -111,7 +109,7 @@ describe('les compagnies', () => {
   });
 
   it('au chargement, un État inconnu d’un héros en réserve seul est retiré et dit', () => {
-    const { banc, candidats } = deuxCompagnies(1);
+    const { banc, candidats } = bancADeuxCompagnies(1);
     banc.getState().recruterLeHeros(engage('a'));
     banc.getState().recruterLeHeros(engage('r'), candidats);
     const portes = (placeDuHeros(banc.getState(), 'r')!.heros.conditions ?? []).map((c) => c.id);
@@ -125,7 +123,7 @@ describe('les compagnies', () => {
   });
 
   it('la sauvegarde garde les compagnies et leurs réserves', () => {
-    const { banc, bande, candidats } = deuxCompagnies(12);
+    const { banc, bande, candidats } = bancADeuxCompagnies(12);
     for (const id of ids(15, 'b')) banc.getState().recruterLeHeros(engage(id));
     for (const id of ids(15, 'c')) banc.getState().recruterLeHeros(engage(id), candidats);
     const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-11-29T00:00:00Z'))) as SaveGame;

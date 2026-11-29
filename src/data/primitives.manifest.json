@@ -166,16 +166,25 @@
     "type": "primitives.manifest",
     "label": "actorIn/acteursEnJeu/apresLeReport/inBattleId/ecrireActeur/combattantsDeLaSerie",
     "fichier": "src/noyau/monde/combatants.ts",
-    "concept": "combattant par id dans les acteurs en jeu — la file de combat, après le report le groupe et la file hors du groupe, hors combat le groupe et les combattants de la série d'attaques subies —, vs en-combat-seulement ; écriture par id dans le groupe ET la file de combat",
-    "perimetre": "toute résolution d'acteur ; toute écriture d'un héros ou d'un combattant par id (#2312, #4860)",
+    "concept": "combattant par id dans les acteurs en jeu — la file de combat, après le report les héros placés (groupe et réserves des compagnies) et la file hors d'eux, hors combat le groupe et les combattants de la série d'attaques subies —, vs en-combat-seulement ; écriture par id dans le groupe, les réserves des compagnies ET la file de combat",
+    "perimetre": "toute résolution d'acteur ; toute écriture d'un héros ou d'un combattant par id (#2312, #4860, #5251, #5252)",
     "verrou": "in-battle-find-guard.test.ts"
+  },
+  {
+    "id": "herosPlaces",
+    "type": "primitives.manifest",
+    "label": "herosPlaces/placeDuHeros/compagnieParId/effectifDeLaCompagnie/membresDeLaCompagnieDuGroupe/herosHorsScene/membreParId",
+    "fichier": "src/noyau/compagnies.ts",
+    "concept": "héros à sa place unique, le groupe engagé ou la réserve d'une compagnie ; effectif d'une compagnie ; héros qu'un verbe hors scène désigne",
+    "perimetre": "toute lecture d'un héros hors de la file de combat, d'une compagnie ou de sa réserve (#5251, #5252)",
+    "verrou": "compagnies.hors-store.test.ts"
   },
   {
     "id": "touchActors",
     "type": "primitives.manifest",
     "label": "touchActors",
     "fichier": "src/noyau/combatOrParty.ts",
-    "concept": "re-rendu après mutation EN PLACE d'un acteur : notifie la file de combat en combat, et le groupe après le report, sinon le groupe et la série d'attaques subies",
+    "concept": "re-rendu après mutation EN PLACE d'un acteur : notifie la file de combat en combat, et le groupe et les réserves des compagnies après le report, sinon le groupe, les réserves et la série d'attaques subies",
     "perimetre": "toute mutation en place d'un combattant ou d'un héros (#2312)",
     "verrou": "couture-de-retour.hors-store.test.ts"
   },

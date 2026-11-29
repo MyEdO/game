@@ -12,21 +12,13 @@ import { jouerLaRencontre, type IssueDeRencontre, type RencontreClose } from './
 import { buildScene, type EncounterSpec } from '../noyau/mapSpec';
 import type { CustomStatblock } from '../engine/statblock';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
-import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { recomputeLoadout } from '../engine/items';
+import { heros } from '../noyau/herosDeRencontre.testkit';
 import { chebyshev } from '../engine/grid';
 import { REPORT_DE_COMBATTANT } from '../engine/persistence';
 import { EVT, fenetreDuJeu, footprintN, type Cadence, type Combatant } from '../noyau/index';
 import { cadence } from '../engine/cadence';
 import { ruleOverrides } from '../engine/policy';
-
-/** Un héros du groupe au profil `cc` en Capacité de Combat et de Tir, qui porte les objets `trappings`. */
-function heros(id: string, cc: number, trappings: readonly string[], over: Partial<Combatant> = {}): Combatant {
-  const h = combattantDeTest({ id, label: id, kind: 'heros', characteristics: { 'capacite-de-combat': cc, 'capacite-de-tir': cc, endurance: 40, force: 40 }, fate: 2, ...over });
-  h.items = trappings.map((t) => itemFromTrappingById(t, idsDeTest)!);
-  recomputeLoadout(h);
-  return h;
-}
 
 /** La rencontre `id` des créatures `ennemis`, à l'est de l'arène. */
 const rencontre = (id: string, ennemis: readonly string[]): EncounterSpec => ({ id, enemies: ennemis.map((creature, i) => ({ creature: { id: creature }, pos: { x: 11, y: 2 + 2 * i } })) });
@@ -45,7 +37,7 @@ function ouvrir(graine: number, groupe: Combatant[], ennemis: readonly string[],
 function jouer(o: ReturnType<typeof ouvrir>) {
   try {
     const avant = structuredClone(o.partie.etat().party);
-    const issue = jouerLaRencontre(o, o.lancement);
+    const issue = jouerLaRencontre(o, [o.lancement]);
     return { issue, avant, apres: o.partie.etat() };
   } finally {
     o.partie.fermer();
@@ -105,7 +97,7 @@ describe('jouerLaRencontre (#4829)', () => {
       rencontre('r2', ['jeune-gobelin']),
     ]);
     try {
-      expect(close(jouerLaRencontre(o, o.lancement)).issue).toBe('victoire');
+      expect(close(jouerLaRencontre(o, [o.lancement])).issue).toBe('victoire');
       expect(o.partie.etat().battle?.over, 'la rencontre suivante n’est pas ouverte').toBeNull();
       expect(close(jouerLaRencontre(o)).issue).toBe('victoire');
       expect(o.partie.etat().battle).toBeNull();
@@ -123,7 +115,7 @@ describe('jouerLaRencontre (#4829)', () => {
   it('sans rencontre ouverte, l’appel se refuse en `validation`', () => {
     const o = ouvrirLeLancement({ graine: 1, regles: {}, cadence: 'auto', desFixes: false }, TAILLE_DU_GROUPE_DE_TEST, () => ({ party: [heros('h1', 30, [])], projet: null, scene: buildScene({ id: 'arene', label: 'Arène', size: [6, 6], heroStart: [2, 2] }) }), () => {});
     try {
-      expect(() => jouerLaRencontre(o, o.lancement)).toThrow(expect.objectContaining({ categorie: 'validation', message: 'aucune rencontre ouverte' }));
+      expect(() => jouerLaRencontre(o, [o.lancement])).toThrow(expect.objectContaining({ categorie: 'validation', message: 'aucune rencontre ouverte' }));
     } finally {
       o.partie.fermer();
     }
@@ -187,7 +179,6 @@ it('rejoue la graine 1028 du roguelite : les cavaliers fuient par un trajet cont
     });
     o.partie.etat().lancerLeCombat('rencontre');
     const debut = o.partie.relever();
-    const lancement = { ...debut, evenements: [...o.lancement.evenements, ...debut.evenements] };
     const combattants = o.partie.etat().battle!.combatants;
     expect(combattants.filter((c) => c.riderId).map((c) => footprintN(c))).toEqual([2, 2, 2]);
     const ids = new Set(cavaliers.map((c) => c.id));
@@ -214,7 +205,7 @@ it('rejoue la graine 1028 du roguelite : les cavaliers fuient par un trajet cont
         },
       },
     };
-    close(jouerLaRencontre(oEcoute, lancement));
+    close(jouerLaRencontre(oEcoute, [o.lancement, debut]));
     expect(trajets).toBeGreaterThan(0);
     expect(o.partie.etat().battle).toBeNull();
   } finally {
@@ -230,7 +221,7 @@ function jouerEtRelever(o: PartieOuverte): { issue: IssueDeRencontre; combat: un
   let combat: unknown[] = [];
   const desabonner = o.partie.abonner((e) => { if (e.battle) combat = [...e.battle.log]; });
   try {
-    return { issue: jouerLaRencontre(o, o.lancement), combat };
+    return { issue: jouerLaRencontre(o, [o.lancement]), combat };
   } finally {
     desabonner();
   }

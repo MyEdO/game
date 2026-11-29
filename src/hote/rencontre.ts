@@ -54,16 +54,17 @@ function lotsAuSol(avant: Jeu['objetsAuSol'], apres: Jeu['objetsAuSol'], groupe:
 }
 
 /**
- * Joue la rencontre ouverte de `o` jusqu'à son issue : reprend les jetons de `dernier`, le dernier résultat reçu dont les
- * jetons ne sont pas repris (celui du lancement d'un combat direct ; aucun à la reprise d'une rencontre qui en suit une
- * autre), puis, tant que la rencontre dure, ceux de chaque reprise et de chaque geste joué. La rencontre est close quand
+ * Joue la rencontre ouverte de `o` jusqu'à son issue : reprend les jetons de `recus`, les résultats reçus dont les jetons
+ * ne sont pas repris, dans l'ordre de leur réception (le lancement, puis l'entrée en scène qui ouvre le combat ; aucun à
+ * la reprise d'une rencontre qui en suit une autre), puis, tant que la rencontre dure, ceux de chaque reprise et de
+ * chaque geste joué. La rencontre est close quand
  * l'écran de fin est sorti : le combat levé, ou celui d'une rencontre qui la suit (`onVictory`), qu'un nouvel appel joue.
  * `surVidage` reçoit le nombre de reprises de chaque vidage de l’horloge.
  * Lève une erreur de validation sans rencontre ouverte.
  */
 export function jouerLaRencontre(
   o: PartieAuGroupe,
-  dernier?: ResultatDeLAppel,
+  recus: readonly ResultatDeLAppel[] = [],
   surVidage?: (reprises: number) => void,
 ): IssueDeRencontre {
   const { partie, jetons } = o;
@@ -71,7 +72,7 @@ export function jouerLaRencontre(
   valider(avant.battle, 'aucune rencontre ouverte');
   const groupe = structuredClone(avant.party);
   const solAvant = { ...avant.objetsAuSol };
-  const horloge = horlogeVirtuelle((id) => jetons.programmes(jetons.reprendre(id)), dernier ? jetons.programmes(dernier) : []);
+  const horloge = horlogeVirtuelle((id) => jetons.programmes(jetons.reprendre(id)), recus.flatMap((r) => jetons.programmes(r)));
   let issue: RencontreClose['issue'] | null = null;
   for (let n = 0; ; n++) {
     const reprises = horloge.vider();

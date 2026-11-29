@@ -88,7 +88,7 @@ describe('#2968 P-local — les tables arcaniques désignées par `ref(portee)`'
 describe('`ouvrirPortees` — FAIL-FAST à la construction', () => {
   const element = z.strictObject({ id: z.string() });
 
-  it('une collection qui n’est pas une liste à clé', () => {
+  it('une collection qui n’est ni une liste à clé ni un record marqué', () => {
     const portee: PorteeLocale = { collection: 'liste', catalogue: 'éléments' };
     expect(() => ouvrirPortees(z.strictObject({ liste: z.array(element), cible: ref(portee) }), [portee])).toThrow(/n’est aucune liste à clé/);
   });
