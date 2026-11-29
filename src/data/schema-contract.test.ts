@@ -19,6 +19,7 @@ import { schema as characteristicsSchema } from './schemas/defs/characteristics'
 import { DEFS_DE_DOCUMENT, validateDataset } from './schemas/validate';
 import type { RacineDocument } from './schemas/types';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { parserSousCatalogue } from './schemas/catalogue/references';
 
 const DATA_DIR = __dirname;
 const SCENES_DIR = fileURLToPath(new URL('../scenes/', import.meta.url));
@@ -64,7 +65,7 @@ describe('contrat de donnée — les documents des deux racines valident leur sc
     const planted = [
       { abr: 'CC', label: 'Capacité de Combat', type: 'roll', desc: 'x', base: { Humain: 20 }, source: { book: 'livre-de-base', page: 33 }, inventedField: 'poison' },
     ];
-    const result = characteristicsSchema.safeParse(planted);
+    const result = parserSousCatalogue(characteristicsSchema, planted, catalogueDuProcessus());
     expect(result.success).toBe(false);
   });
 });

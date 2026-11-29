@@ -6,6 +6,8 @@ import { z } from 'zod';
 import { scannerDonnees } from '../../scripts/docs/lib/structures-scan.mjs';
 import { sceneFlowSchema } from './schemas/defs-scenes/effets';
 import { projetSchema } from './schemas/defs-scenes/projet';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const GRAMMAIRE = resolve(__dirname, 'schemas/grammaire/mecanique.ts');
 const PROJET = 'sonde-prose-projet.json';
@@ -73,7 +75,7 @@ describe('le scan suit les déclarations de prose du schéma des projets', () =>
         ],
       },
     };
-    const valide = projetSchema.safeParse(projet);
+    const valide = parserSousCatalogue(projetSchema, projet, catalogueDuProcessus());
     expect(valide.success, valide.error?.message).toBe(true);
 
     const dossier = mkdtempSync(join(tmpdir(), 'structures-prose-nommee-'));
