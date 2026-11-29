@@ -36,6 +36,7 @@ import {
   refusDuNegoce,
   sansMarchander,
   sansMarchandeur,
+  type PrixAu,
   type DecisionDuNegoce,
   type IssueConclue,
   type IssueDuNegoce,
@@ -313,20 +314,20 @@ const achatDeLEtape = (step: CascadeStep): AchatALaHalle => ({
 /** Le dénouement de l'ACHAT au Marchandage `issue`, lu sur l'état : l'offre, le porteur désigné (plafond DUR #327) et
  *  la bourse relus, le prix `prixDuLotDeCargaison`. SOURCE UNIQUE de l'annonce, de l'applier `LAND_BUY_BARGAIN_KIND`
  *  et du chemin sans marchandeur. MSRC 13 l.127-131. PUR. */
-function decisionDAchatALaHalle(s: CarrierStateSlice & Pick<Jeu, 'landMarket' | 'party'>, a: AchatALaHalle, issue: IssueDuNegoce): DecisionDuNegoce<{ st: LandMarketState; offre: LandOffer; porteur: CargoCarrier; prix: number }> {
+function decisionDAchatALaHalle(s: CarrierStateSlice & Pick<Jeu, 'landMarket' | 'party'>, a: AchatALaHalle, issue: IssueDuNegoce): DecisionDuNegoce<{ st: LandMarketState; offre: LandOffer; porteur: CargoCarrier; prix: Money }> {
   const st = s.landMarket;
   const offre = st?.offers.find((o) => o.cargoId === a.cargoId);
   const porteur = bulkCarriers(s).find((c) => c.id === a.porteurId);
   if (!st || !offre || !porteur) return refusDuNegoce([]);
   const partiel = a.want < offre.enc;
-  const prix = prixDuLotDeCargaison(a.want, offre.basePrice, partiel, issue.pct);
-  const cost = fromBrass(prix * PA_PER_CO);
+  const prixAu: PrixAu = (pct) => fromBrass(prixDuLotDeCargaison(a.want, offre.basePrice, partiel, pct) * PA_PER_CO);
+  const prix = prixAu(issue.pct);
   const refus = a.want > offre.enc ? t('lm.offreAbsente')
     : !carrierCanLoad(porteur, a.want) ? t('lm.contenance', { porteur: porteur.label, libre: carrierFreeEnc(porteur), capacite: porteur.capacity })
-      : !canAfford(totalDesBourses(s.party), cost) ? t('cargo.purseShort', { price: formatMoney(cost), label: offre.label, bargain: issue.ligne })
+      : !canAfford(totalDesBourses(s.party), prix) ? t('cargo.purseShort', { price: formatMoney(prix), label: offre.label, bargain: issue.ligne })
         : null;
-  const lignes = [ligneDeTexte(refus ?? t('lm.charge', { enc: a.want, label: offre.label, porteur: porteur.label, marchandage: issue.ligne, partiel: partiel ? t('lm.fragPartiel') : '', prix: formatMoney(cost) }))];
-  return refus ? refusDuNegoce(lignes) : { refus: false, st, offre, porteur, prix, applique: { lignes, faits: faitsDuNegoce(issue, 'achat') } };
+  const lignes = [ligneDeTexte(refus ?? t('lm.charge', { enc: a.want, label: offre.label, porteur: porteur.label, marchandage: issue.ligne, partiel: partiel ? t('lm.fragPartiel') : '', prix: formatMoney(prix) }))];
+  return refus ? refusDuNegoce(lignes) : { refus: false, st, offre, porteur, prix, applique: { lignes, faits: faitsDuNegoce(issue, 'achat', prixAu) } };
 }
 
 /** Conclut l'ACHAT décidé par `decisionDAchatALaHalle` : débité au groupe, CHARGÉ sur le porteur désigné, offre
@@ -336,7 +337,7 @@ function conclureLAchatALaHalle(get: Get, set: Set, a: AchatALaHalle, issue: Iss
   if (d.refus) return d.applique;
   const { st, offre, porteur } = d;
   const { carrier: loaded } = loadCargo(porteur, { uid: get().forgerUnId('it'), cargoId: a.cargoId, enc: a.want, basePriceGold: offre.basePrice });
-  payFromGroup(get, set, fromBrass(d.prix * PA_PER_CO), { purpose: 'cargaison terrestre' });
+  payFromGroup(get, set, d.prix, { purpose: 'cargaison terrestre' });
   set({
     ...persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: loaded.cargo }]),
     landMarket: { ...st, offers: st.offers.map((o) => o.cargoId === a.cargoId ? { ...o, enc: o.enc - a.want } : o).filter((o) => o.enc > 0) },
@@ -366,7 +367,7 @@ export function acheterALaHalle(get: Get, set: Set, porteurId: IdDePorteurDeCarg
   const meta = { ...achat, opposed: oppositionDuMarchand(rollMerchantOpposition(merchant, rng), 'achat') };
   const plein = decisionDAchatALaHalle(get(), achat, sansMarchander(best.actor, t('cargo.sansMarchanderPrixPlein')));
   ouvrirLEtape(get, set, plein.refus ? marchandageDAchatALaHalle(get(), best.actor, meta)
-    : etapeDAchat(LAND_BUY_CHOICE_KIND, best.actor, meta, { prix: fromBrass(plein.prix * PA_PER_CO), applique: plein.applique }), t('port.actionBuy'));
+    : etapeDAchat(LAND_BUY_CHOICE_KIND, best.actor, meta, plein), t('port.actionBuy'));
 }
 
 const LAND_BUY_CHOICE_KIND = 'halle-achat-choix';
@@ -410,19 +411,33 @@ interface VenteALaHalle { lotId: IdDeCargaison; sellEnc: number }
 
 const venteDeLEtape = (step: CascadeStep): VenteALaHalle => ({ lotId: String(step.meta?.lotId ?? ''), sellEnc: Number(step.meta?.sellEnc ?? 0) });
 
-/** Le dénouement de la VENTE au Marchandage `issue`, lu sur l'état : le lot relu, la Mise à prix (MSRC 13 l.148-156),
- *  le Marchandage (l.158), la rumeur du board qui vise ce Lieu et ce bien (l.180). SOURCE UNIQUE de l'étape de
- *  conclusion, qui l'affiche, et de son application. Le prix fait par le Marchandage est un fait de son étape
- *  (`appliqueDuMarchandageDeVente`). PUR. */
+/** Les termes de la vente `v` du lot `lot` à la halle `st` : la Mise à prix (MSRC 13 l.148-156), la rumeur du board
+ *  qui vise ce Lieu et ce bien (l.180), et le prix à la variation `pct` du Marchandage (l.158). PUR. */
+function termesDeVenteALaHalle(s: Pick<Jeu, 'tradeRumours'>, st: LandMarketState, v: VenteALaHalle, lot: CargoLot) {
+  const offerPct = sellOfferPct(st.market);
+  const rumourMult = tradeRumourMult(s.tradeRumours ?? [], st.placeId, lot.cargoId);
+  const prixAu: PrixAu = (pct) => fromBrass(Math.max(0, Math.round(v.sellEnc * lot.basePriceGold * (offerPct / 100) * (1 + pct / 100) * rumourMult * PA_PER_CO)));
+  return { offerPct, rumourMult, prixAu };
+}
+
+/** Le prix de la vente que l'étape de Marchandage `step` porte, sa halle ouverte et son lot tenu. */
+function prixDuMarchandageDeVenteALaHalle(s: CarrierStateSlice & Pick<Jeu, 'landMarket' | 'tradeRumours'>, step: CascadeStep): PrixAu {
+  const v = venteDeLEtape(step);
+  const st = garanti(s.landMarket, v.lotId, 'halle de la vente marchandée');
+  return termesDeVenteALaHalle(s, st, v, garanti(lotDeCargaison(s, v.lotId), v.lotId, 'lot de la vente marchandée').lot).prixAu;
+}
+
+/** Le dénouement de la VENTE au Marchandage `issue`, lu sur l'état : le lot relu, ses termes (`termesDeVenteALaHalle`).
+ *  SOURCE UNIQUE de l'étape de conclusion, qui l'affiche, et de son application. Le prix fait par le Marchandage est un
+ *  fait de son étape (`appliqueDuMarchandageDeVente`). PUR. */
 function decisionDeVenteALaHalle(s: CarrierStateSlice & Pick<Jeu, 'landMarket' | 'tradeRumours'>, v: VenteALaHalle, issue: IssueConclue): DecisionDuNegoce<{ porteur: CargoCarrier; lot: CargoLot; prix: Money }> {
   const st = s.landMarket;
   const tenu = lotDeCargaison(s, v.lotId);
   if (!st || !tenu) return refusDuNegoce([]);
   const { porteur, lot } = tenu;
   const label = findCargoById(lot.cargoId)?.label ?? lot.cargoId;
-  const offerPct = sellOfferPct(st.market);
-  const rumourMult = tradeRumourMult(s.tradeRumours ?? [], st.placeId, lot.cargoId);
-  const prix = fromBrass(Math.max(0, Math.round(v.sellEnc * lot.basePriceGold * (offerPct / 100) * (1 + issue.pct / 100) * rumourMult * PA_PER_CO)));
+  const { offerPct, rumourMult, prixAu } = termesDeVenteALaHalle(s, st, v, lot);
+  const prix = prixAu(issue.pct);
   const lignes = [ligneDeTexte(t('lm.vendu', { enc: v.sellEnc, label, pct: offerPct, marchandage: issue.ligne, rumeur: rumourMult > 1 ? t('lm.fragRumeur') : '', prix: formatMoney(prix) }))];
   return { refus: false, porteur, lot, prix, applique: { lignes, faits: [] } };
 }
@@ -565,7 +580,7 @@ export const TABLES = {
     [LAND_SELL_BARGAIN_KIND]: (get, _set, step) => {
       if (!estJete(step.result)) return {};
       const issue = issueDuNegoce(get(), step, 'vente', false);
-      return { applique: appliqueDuMarchandageDeVente(issue), insert: [conclusionDeVenteALaHalle(get(), venteDeLEtape(step), issue)] };
+      return { applique: appliqueDuMarchandageDeVente(issue, prixDuMarchandageDeVenteALaHalle(get(), step)), insert: [conclusionDeVenteALaHalle(get(), venteDeLEtape(step), issue)] };
     },
     [LAND_SELL_CONCLUSION_KIND]: (get, set, step) => appliqueDuChoixDeNegoce(step, 'conclure',
       () => conclureLaVenteALaHalle(get, set, venteDeLEtape(step), issueFigee(step)),
@@ -573,7 +588,7 @@ export const TABLES = {
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
     [LAND_BUY_BARGAIN_KIND]: (s, step) => decisionDAchatALaHalle(s, achatDeLEtape(step), issueDuNegoce(s, step, 'achat', false)).applique,
-    [LAND_SELL_BARGAIN_KIND]: (s, step) => appliqueDuMarchandageDeVente(issueDuNegoce(s, step, 'vente', false)),
+    [LAND_SELL_BARGAIN_KIND]: (s, step) => appliqueDuMarchandageDeVente(issueDuNegoce(s, step, 'vente', false), prixDuMarchandageDeVenteALaHalle(s, step)),
   } satisfies PartDeTable<'annonces', readonly [typeof LAND_BUY_BARGAIN_KIND, typeof LAND_SELL_BARGAIN_KIND]>,
   generateursDEtal: {
     land: { gen: genererHalle, apres: apresHalle },
