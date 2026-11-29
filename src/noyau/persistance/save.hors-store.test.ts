@@ -27,7 +27,7 @@ import {
 } from '../index';
 import { initialNet, type BattleState } from '../etat';
 import { ouvrirLeBanc } from '../banc.testkit';
-import { buildEncounter } from '../monde/encounterAuthoring';
+import { avecRencontres } from '../monde/encounterAuthoring';
 import { emptyScene } from '../monde/scene';
 import { OPTIONAL_RULES, rule, loadRuleOverrides } from '../../engine/policy';
 import { conditionIds, findVehicleById, type TrappingData } from '../../data/index';
@@ -73,18 +73,18 @@ describe('lireSave — format courant', () => {
   it('relit l’usure d’un Trait Armure temporisé et la perte d’une arme de Trait dans une rencontre', () => {
     const fiche = combattantDeTest({ id: 'heros-usure', kind: 'heros' });
     const banc = ouvrirLeBanc({ etat: { party: [fiche] } });
-    const scene = testScene();
-    const { entities, encounter } = buildEncounter({
+    const decor = testScene();
+    const scene = avecRencontres(decor, [{
       id: 'enc-ours',
       enemies: [{ creature: { id: 'ours' }, pos: { x: 12, y: 10 } }],
-    });
-    banc.getState().lancerLaScene({
-      ...scene, entities: [...scene.entities, ...entities], encounters: [...scene.encounters, encounter],
-    });
+    }]);
+    const [encounter] = scene.encounters;
+    scene.encounters.unshift(...decor.encounters);
+    banc.getState().lancerLaScene(scene);
     banc.getState().lancerLeCombat(encounter.id);
     const etat = banc.getState();
     const bataille = garanti(etat.battle, encounter.id, 'rencontre ouverte');
-    const oursId = entities[0].id;
+    const oursId = encounter.members![0].entityId;
     const porteur = garanti(bataille.combatants.find((c) => c.id === fiche.id), fiche.id, 'combattant');
     const ours = garanti(bataille.combatants.find((c) => c.id === oursId), oursId, 'adversaire');
     const arme = garanti(ours.weapons.find(estUneVraieArme), oursId, 'arme de Trait');

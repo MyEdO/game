@@ -17,7 +17,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { createHero } from '../engine/character';
 import { dotationsDuPnj } from '../engine/trappingChoices';
 import { testScene } from '../scenes/test-fixture';
-import { buildEncounter } from './monde/encounterAuthoring';
+import { avecRencontres } from './monde/encounterAuthoring';
 import { inBattleId } from './monde/combatants';
 import { validateScene } from './validateScene';
 import { emptyScene } from './monde/scene';
@@ -287,20 +287,20 @@ describe('#4804 — la bête-compagnon entre en rencontre comme membre du groupe
 const ENC_CAVALERIE = 'enc-cavalerie';
 
 function cavalerieScene(preMonte: boolean): { scene: Scene; montureId: string; cavalierId: string } {
-  const enc = buildEncounter({
+  const decor = testScene();
+  const scene = avecRencontres({
+    ...decor,
+    id: 'test-cavalerie',
+    entities: decor.entities.filter((e) => e.kind === 'heroStart'),
+  }, [{
     id: ENC_CAVALERIE,
     enemies: [
       { creature: { id: 'cheval' }, pos: { x: 16, y: 11 }, mount: true, optionals: [{ id: 'dresse-monture' }] },
       { creature: { id: 'mutant' }, pos: { x: 19, y: 11 }, ...(preMonte ? { rides: 0 } : {}) },
     ],
-  });
-  const scene: Scene = {
-    ...testScene(),
-    id: 'test-cavalerie',
-    entities: [...testScene().entities.filter((e) => e.kind === 'heroStart'), ...enc.entities],
-    encounters: [enc.encounter],
-  };
-  return { scene, montureId: enc.entities[0].id, cavalierId: enc.entities[1].id };
+  }]);
+  const [monture, cavalier] = scene.encounters[0].members!;
+  return { scene, montureId: monture.entityId, cavalierId: cavalier.entityId };
 }
 
 function startCavalerie(scene: Scene) {
@@ -354,22 +354,22 @@ describe('Combat monté AUTHORÉ — `mount` / `ridesEntityId` au spawn (LDB 14 
   });
 
   it('`ridesEntityId` vers une monture qui refuse le cavalier (`accepteUnCavalier`, LDB 85 l.112) : pas d’appairage', () => {
-    const enc = buildEncounter({
+    const decor = testScene();
+    const scene = avecRencontres({
+      ...decor,
+      id: 'test-cavalerie',
+      entities: decor.entities.filter((e) => e.kind === 'heroStart'),
+    }, [{
       id: ENC_CAVALERIE,
       enemies: [
         { creature: { id: 'chien' }, pos: { x: 16, y: 11 }, mount: true },
         { creature: { id: 'mutant' }, pos: { x: 19, y: 11 }, rides: 0 },
       ],
-    });
-    const scene: Scene = {
-      ...testScene(),
-      id: 'test-cavalerie',
-      entities: [...testScene().entities.filter((e) => e.kind === 'heroStart'), ...enc.entities],
-      encounters: [enc.encounter],
-    };
+    }]);
+    const [monture, cavalier] = scene.encounters[0].members!;
     const battle = startCavalerie(scene);
-    const chien = battle.combatants.find((c) => c.id === enc.entities[0].id)!;
-    const mutant = battle.combatants.find((c) => c.id === enc.entities[1].id)!;
+    const chien = battle.combatants.find((c) => c.id === monture.entityId)!;
+    const mutant = battle.combatants.find((c) => c.id === cavalier.entityId)!;
     expect(chien.riderId).toBeUndefined();
     expect(mutant.mountId).toBeUndefined();
   });
@@ -377,18 +377,23 @@ describe('Combat monté AUTHORÉ — `mount` / `ridesEntityId` au spawn (LDB 14 
 
 describe('Barde authorée au cavalier : le couple pré-monté la passe à sa monture (AA 09 l.184 ; #4135)', () => {
   it('la barde du cavalier, portée par le demigriffon, s’ajoute à son Trait Armure', () => {
-    const enc = buildEncounter({
+    const decor = testScene();
+    const scene = avecRencontres({
+      ...decor,
+      id: 'test-barde',
+      entities: decor.entities.filter((e) => e.kind === 'heroStart'),
+    }, [{
       id: ENC_CAVALERIE,
       enemies: [
         { creature: { id: 'demigriffon' }, pos: { x: 16, y: 11 }, mount: true, optionals: [{ id: 'dresse-monture' }] },
         { creature: { id: 'mutant' }, pos: { x: 19, y: 11 }, rides: 0, inventaire: { barde: false } },
       ],
-    });
-    const scene: Scene = { ...testScene(), id: 'test-barde', entities: [...testScene().entities.filter((e) => e.kind === 'heroStart'), ...enc.entities], encounters: [enc.encounter] };
+    }]);
+    const [montureAuteur, cavalierAuteur] = scene.encounters[0].members!;
     const battle = startCavalerie(scene);
 
-    const monture = battle.combatants.find((c) => c.id === enc.entities[0].id)!;
-    const cavalier = battle.combatants.find((c) => c.id === enc.entities[1].id)!;
+    const monture = battle.combatants.find((c) => c.id === montureAuteur.entityId)!;
+    const cavalier = battle.combatants.find((c) => c.id === cavalierAuteur.entityId)!;
     expect(tableTotale(LOCALISATIONS_DE_COUP, (loc) => armourPhysiqueAt(monture, loc))).toEqual({ tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 1, jambeD: 1 });
     expect(monture.items?.map((i) => [i.trappingId, i.equipped])).toEqual([['barde', true]]);
     expect(cavalier.items).toEqual([]);
@@ -411,34 +416,31 @@ describe('Montures du Chevalier commandeur (LDB 08 l.1130, l.1140, l.1148 ; #773
     { situation: 'avec un destrier à côté', monturePosee: true, preMonte: false },
     { situation: 'avec un destrier apparié', monturePosee: true, preMonte: true },
   ])('fait apparaître le Chevalier $situation', ({ monturePosee, preMonte }) => {
-    const enc = buildEncounter({
+    const decor = testScene();
+    const departs = decor.entities.filter((entite) => entite.kind === 'heroStart');
+    const scene = avecRencontres({ ...decor, entities: departs }, [{
       id: ENC_CAVALERIE,
       enemies: [
         ...(monturePosee ? [{ creature: { id: destrier }, pos: { x: 16, y: 11 }, mount: true }] : []),
         { creature: { id: 'mutant' }, pos: { x: 19, y: 11 }, ...(preMonte ? { rides: 0 } : {}) },
       ],
-    });
-    const cavalierAuteur = enc.entities[enc.entities.length - 1]!;
+    }]);
+    const participants = scene.entities.slice(departs.length);
+    const cavalierAuteur = participants[participants.length - 1]!;
     cavalierAuteur.carrieres = { chevalier: 3 };
-    const decor = testScene();
-    const scene: Scene = {
-      ...decor,
-      entities: [...decor.entities.filter((entite) => entite.kind === 'heroStart'), ...enc.entities],
-      encounters: [enc.encounter],
-    };
 
     const battle = startCavalerie(scene);
     expect(battle.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.id).sort()).toEqual(
-      enc.entities.map((entite) => entite.id).sort(),
+      participants.map((entite) => entite.id).sort(),
     );
     const cavalier = inBattleId(battle, cavalierAuteur.id)!;
-    const monture = inBattleId(battle, monturePosee ? enc.entities[0].id : undefined);
+    const monture = inBattleId(battle, monturePosee ? participants[0].id : undefined);
     expect(cavalier).toMatchObject({ career: 'chevalier', careerLevel: 3 });
     expect(banc.getState().possessions.filter((possession) => possession.ownerId === cavalier.id)).toEqual([]);
     expect(cavalier.mountId).toBe(preMonte ? monture?.id : undefined);
     expect(monture?.riderId).toBe(preMonte ? cavalier.id : undefined);
     expect(monture?.mountable).toBe(monturePosee ? true : undefined);
-    expect(cavalier.pos).toMatchObject(preMonte ? enc.entities[0].pos : cavalierAuteur.pos);
+    expect(cavalier.pos).toMatchObject(preMonte ? participants[0].pos : cavalierAuteur.pos);
     expect(cavalier.items?.filter((item) => item.trappingId === 'barde')).toEqual(
       preMonte ? [] : [expect.objectContaining({ equipped: false })],
     );

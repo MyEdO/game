@@ -15,7 +15,7 @@ import { lancerLeScenario } from './lancementDeScenario';
 import { combattantEnVue, connaissanceDuGroupe, entiteConnue, nomDejaVu } from './visionDuGroupe';
 import { personneDuDecideurAuto, personnesCandidates, personnesConnues } from './personneChoisie';
 import { runCombatFlow } from './combat/triggeredTest';
-import { buildEncounter } from './monde/encounterAuthoring';
+import { avecRencontres } from './monde/encounterAuthoring';
 import { emptyScene } from './monde/scene';
 import { castSpell } from './combatFlow';
 import { resolveFormula } from '../engine/ops';
@@ -202,18 +202,17 @@ describe('Colérique — la personne désignée par le groupe (#4017)', () => {
     const [lanceur, cible] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
     lanceur.spells = [...(lanceur.spells ?? []), 'colerique'];
     const banc = ouvrirLeBanc({ etat: { party: [lanceur, cible] } });
-    const scene = emptyScene('ancienne-embuscade-colerique', 60, 16);
-    const rencontre = buildEncounter({
+    const decor = { ...emptyScene('ancienne-embuscade-colerique', 60, 16), entities: [testScene().entities[0]] };
+    const scene = avecRencontres(decor, [{
       id: 'ancienne-embuscade', hidden: true,
       enemies: [{ creature: { id: 'humain' }, pos: { x: 7, y: 10 }, label: 'Ancienne embusquée' }],
-    });
-    const [autre] = rencontre.entities;
+    }]);
+    const [, autre] = scene.entities;
     const sentinelle = { ...autre, id: 'sentinelle-jamais-vue', label: 'Sentinelle jamais vue', pos: { x: 7, y: 11 } };
-    scene.entities = [testScene().entities[0], autre, sentinelle];
-    scene.encounters = [rencontre.encounter];
+    scene.entities.push(sentinelle);
     banc.getState().lancerLaScene(scene);
     expect(nomDejaVu(banc.getState(), autre.id)).toBeUndefined();
-    banc.getState().lancerLeCombat(rencontre.encounter.id);
+    banc.getState().lancerLeCombat(scene.encounters[0].id);
     expect(nomDejaVu(banc.getState(), autre.id)).toBe(autre.label);
     expect(nomDejaVu(banc.getState(), sentinelle.id)).toBeUndefined();
     banc.abandonner();
