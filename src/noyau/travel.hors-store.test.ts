@@ -383,16 +383,6 @@ describe('refus de départ (#3059) — `partirEnVoyage` refuse en le disant', ()
     expect(st.journal[st.journal.length - 1].texte).toBe('Le groupe est trop chargé pour avancer — allégez les sacs.');
   });
 
-  it('siège invité : le départ est refusé, « L’hôte décide des départs. »', () => {
-    setup(map());
-    banc.setState({ net: { ...banc.getState().net, mode: 'invite' } });
-    banc.getState().partirEnVoyage('r1', 'pied');
-    const st = banc.getState();
-    expect(st.travelPlan).toBeNull();
-    expect(st.scene?.id).toBe('lieu-a-scene');
-    expect(st.journal[st.journal.length - 1].texte).toBe('L’hôte décide des départs.');
-  });
-
   it('bourse insuffisante : rien débité, le refus nomme le passage et son prix', () => {
     setup(map({ km: 600, modes: ['diligence'] }));
     banc.getState().partirEnVoyage('r1', 'diligence', { classeId: 'interieur' });

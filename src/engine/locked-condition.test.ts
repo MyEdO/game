@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import type { Combatant, ConditionUnlock } from './types';
@@ -165,7 +166,7 @@ describe('Données — verrous & escapeStrength câblés (RAW)', () => {
     // Adressée PAR ID stable (le libellé est de l'affichage — et il est HOMONYME entre les jeux LDB et VDM).
     const ligne = miscastTableRows('miscast-mineure').find((e) => e.id === 'mineure-tenue-indisciplinee');
     if (!ligne) throw new Error('ligne « mineure-tenue-indisciplinee » absente de miscast-mineure');
-    const { ops } = rollMiscast('mineure', desDuTest, 0, undefined, ligne.min);
+    const { ops } = rollMiscast('mineure', desDuTest, 0, undefined, ligne.min, catalogueDuProcessus());
     expect(ops.find((o) => o.op === 'condition')).toMatchObject({ id: { id: 'empetre' } });
     // Résolution du 1d10×5 (multiple de 5, borné 5..50) via applyOps.
     for (let i = 0; i < 20; i++) {

@@ -75,7 +75,7 @@ function rendre(nom) {
 process.on('exit', () => [...tenues].forEach(rendre))
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(0))
 
-/** Les scénarios de test que le jeu remet à l'hôte (`ContenuDUnJeu`, `src/hote/contenu.ts`). */
+/** Les scénarios de test du contenu que le jeu remet à l'hôte (`ContenuDUnJeu`, `src/hote/contenu.ts`). */
 const { scenarios } = module.contenu
 const hote = module.creerHote({
   lire: (nom) => (existsSync(fichier(nom)) ? readFileSync(fichier(nom), 'utf8') : null),
@@ -83,7 +83,7 @@ const hote = module.creerHote({
   ajouter: (nom, texte) => appendFileSync(fichier(nom), texte),
   prendre,
   rendre,
-}, scenarios)
+}, module.contenu)
 
 const serveur = new McpServer({ name: 'hote-texte', version: '1.0.0' }, { instructions: INSTRUCTIONS })
 const definitions = outils({ scenarios: module.catalogueDeLaPartie(scenarios).map((sc) => sc.id), cadences: [...module.preferenceDef('combat-cadence').options] })

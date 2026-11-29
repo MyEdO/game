@@ -193,15 +193,12 @@ export const fr = {
   // Ce qui refuse la sortie d'une fenêtre (`refusDeLaSortie`, `noyau/sortieDeFenetre.ts`).
   'sortie.refus.inconnue': 'Cette fenêtre ne se ferme pas.',
   'sortie.refus.fermee': 'Cette fenêtre n’est pas ouverte.',
-  'sortie.refus.hoteSeul': 'L’hôte ferme cette fenêtre.',
   // Ce qui refuse la validation d'une fenêtre (`refusDeLaValidation`, `noyau/validationDeFenetre.ts`).
   'validation.refus.inconnue': 'Cette fenêtre ne se valide pas.',
   'validation.refus.fermee': 'Cette fenêtre n’est pas ouverte.',
-  'validation.refus.hoteSeul': 'L’hôte valide cette fenêtre.',
   // Ce qui refuse le choix d'une fenêtre (`refusDuChoix`, `noyau/choixDeFenetre.ts`).
   'choix.refus.inconnu': 'Cette fenêtre n’a pas ce choix.',
   'choix.refus.fermee': 'Cette fenêtre n’est pas ouverte.',
-  'choix.refus.hoteSeul': 'L’hôte fait ce choix.',
   'choix.refus.valeur': 'Ce choix n’est pas ouvert.',
   'choix.refus.bornes': 'Cette valeur sort des bornes du choix.',
   // Ce qui refuse le parcours d'un PNJ de carrière (`refusDuParcours`, `engine/pnjDeCarriere.ts`).
@@ -222,7 +219,6 @@ export const fr = {
   'jet.refus.gesteAbsent': 'Ce jet n’a pas ce geste.',
   'jet.refus.rangee': 'Ce geste ne vise pas la bonne rangée du jet.',
   'jet.refus.reglageAbsent': 'Ce jet n’a pas ce réglage.',
-  'jet.refus.hoteSeul': 'L’hôte fait ce réglage.',
   // Le libellé d'un réglage de jet (`libelleDuReglage`, `noyau/libelles.ts`) : `reglage.<flux>.<reglage>`, sinon
   // `reglage.<reglage>`. Lu par les fenêtres de jet et par tout hôte.
   'reglage.adversaire': 'Adversaire',
@@ -1303,7 +1299,6 @@ export const fr = {
   'gameMenu.saveLoad': 'Sauvegarder / Charger',
   'gameMenu.finDeSeance': 'Fin de séance',
   'gameMenu.finDeSeance.horsExploration': 'Indisponible hors exploration',
-  'gameMenu.finDeSeance.invite': 'Seul l’hôte clôt la séance',
   'gameMenu.options': 'Options',
   'gameMenu.options.tab.keys': 'Clavier',
   'gameMenu.options.tab.audio': 'Audio',
@@ -2618,7 +2613,6 @@ export const fr = {
   'mf.bourseDuPayeurInsuffisante': 'La bourse de {name} ne couvre pas le panier ({cost}).',
   'mf.rienAVendre': 'Rien à vendre : aucun objet du panier ne trouve preneur ici.',
   'mf.panierVide': 'Le panier est vide.',
-  'groupe.hoteSeul': 'L’hôte seul engage la bourse et la cale du groupe.',
   'lm.evaluationDuVin': '{name} — Évaluation du {offre} ({roll}) : qualité jugée « {qualite} ».',
   'lm.evaluationDuVinIncertaine': '{name} — Évaluation du {offre} ({roll}) : qualité jugée « {qualite} » — jugement peu sûr…',
   'lm.offreAbsente': 'Cette cargaison n’est plus proposée.',
@@ -2776,7 +2770,6 @@ export const fr = {
   'tavern.potInsolvable': '{who} n’a pas de quoi miser : il quitte la table.',
   'tavern.potPlusDeJoueurs': 'Il ne reste personne pour miser : la partie s’arrête.',
   'tavern.potRendu': 'Partie interrompue : {montant} de mises reprises sur la table.',
-  'tavern.hoteSeul': 'L’hôte seul ouvre la table de jeu.',
   'tavern.optionEteinte': 'Les jeux de taverne ne sont pas activés dans les options de la partie.',
   'tavern.dejaEnCours': 'Une partie est déjà en cours : terminez-la avant d’en ouvrir une autre.',
   'tavern.potSansMise': '{who} ne pose aucune mise : aucune partie ne s’ouvre.',
@@ -3658,7 +3651,6 @@ export const fr = {
   'wm.restants': '{distance} restants.',
   'wm.auxPortes': 'le groupe est aux portes de {lieu}.',
   'wm.reprendre': 'Reprendre le voyage',
-  'wm.hoteDecide': 'L’hôte décide des départs.',
   'wm.marcheForceeTitre': '{max} h de route par jour au lieu de {base} — Test de Résistance en fin de journée, ou État Exténué',
   'wm.heuresParJour': '({h} h/jour)',
   'wm.longueJourneeTitre': "Une monture voyage au pas jusqu'à 12 h sans repos ; au-delà de l'endurance de son allure (trot : Bonus d'Endurance en heures, galop : la moitié), la bête s'épuise — Incidents de monte.",
@@ -4649,10 +4641,8 @@ export const fr = {
   'ouv.retour': 'Retour au groupe',
   'ouv.compagnie': 'La compagnie',
   'ouv.prendreLaRoute': 'Prendre la route',
-  'ouv.refusHote': 'L’hôte tourne la page.',
   'chap.ajourner': 'Plus tard',
   'chap.masquer': 'Masquer',
-  'chap.refusHote': 'L’hôte clôt le chapitre.',
   'chap.chronique': 'Ce que la route retiendra',
   'chap.chroniqueVide': 'Le chapitre se ferme sans qu’aucun objectif n’ait été soldé.',
   'chap.lieux': 'Lieux révélés',

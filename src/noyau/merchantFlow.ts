@@ -44,7 +44,7 @@ import type { Availability } from '../engine/types';
 import { t, t as msg } from '../i18n';
  // `msg` : alias local — `t` est aussi le nom d'un trapping résolu dans ce flux
 import { priceToMoney, add as moneyAdd, canAfford, fromBrass, toBrass, formatMoney, statusBudgetBrass, type Money } from '../engine/money';
-import { payWithAllocation, payFromGroup, soloPayer, creditBourse, totalDesBourses, refusDeBourse, refusDeGesteSurLeGroupe } from './bourseFlow';
+import { payWithAllocation, payFromGroup, soloPayer, creditBourse, totalDesBourses, refusDeBourse } from './bourseFlow';
 import { actorStatus } from '../engine/social';
 import { bourseOf } from '../engine/bourse';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
@@ -253,14 +253,14 @@ function entiteDuMarchand(s: Jeu, m: MerchantState): SceneEntity | undefined {
   return s.scene?.entities.find((e) => e.id === m.entityId);
 }
 
-/** Ce que juge un verdict d'achat : l'entité du marchand, le groupe, le héros payeur (`null` : la cotisation), la bourse
- *  qui paie (celle du payeur, sinon le total du groupe) et le refus de dépense du siège (`refusDeGesteSurLeGroupe`). Le
- *  geste le dresse sur l'état (`contexteDAchat`), l'écran sur ses props. */
-export interface ContexteDAchat { ent: SceneEntity | undefined; party: Combatant[]; payeur: Combatant | null; bourse: Money; refusHote: string | null }
+/** Ce que juge un verdict d'achat : l'entité du marchand, le groupe, le héros payeur (`null` : la cotisation) et la
+ *  bourse qui paie (celle du payeur, sinon le total du groupe). Le geste le dresse sur l'état (`contexteDAchat`), l'écran
+ *  sur ses props. */
+export interface ContexteDAchat { ent: SceneEntity | undefined; party: Combatant[]; payeur: Combatant | null; bourse: Money }
 
 export function contexteDAchat(s: Jeu, m: MerchantState): ContexteDAchat {
   const payeur = m.payeur === undefined ? null : garanti(s.party.find((h) => h.id === m.payeur), m.payeur, 'payeur du panier');
-  return { ent: entiteDuMarchand(s, m), party: s.party, payeur, bourse: payeur ? bourseOf(payeur) : totalDesBourses(s.party), refusHote: refusDeGesteSurLeGroupe(s) };
+  return { ent: entiteDuMarchand(s, m), party: s.party, payeur, bourse: payeur ? bourseOf(payeur) : totalDesBourses(s.party) };
 }
 
 /** Refus du héros `hero` de payer seul le total `total` du panier : la raison affichée, ou `null`. Verdict UNIQUE du
@@ -300,14 +300,14 @@ export interface DevisDuPanier { lignes: LigneDuPanier[]; total: Money; refus: s
 
 /** Devis du panier d'achat contre la bourse qui paie (`ContexteDAchat`) — SOURCE UNIQUE du total payé par
  *  `payerLesAchats` et affiché par l'écran. */
-export function devisDuPanier(m: MerchantState, { ent, party, payeur, bourse, refusHote }: ContexteDAchat): DevisDuPanier {
+export function devisDuPanier(m: MerchantState, { ent, party, payeur, bourse }: ContexteDAchat): DevisDuPanier {
   const lignes = (m.cart ?? []).map((c): LigneDuPanier => {
     const unitaire = prixDeLigne(m, c.id, ent, party);
     return { id: c.id, qty: c.qty, unitaire, sousTotal: unitaire ? fromBrass(toBrass(unitaire) * c.qty) : null };
   });
   const total = fromBrass(lignes.reduce((s, l) => s + (l.sousTotal ? toBrass(l.sousTotal) : 0), 0));
   const refusDeLaBourse = payeur ? refusDuPayeur(payeur, total) : canAfford(bourse, total) ? null : t('mf.bourseInsuffisantePourLePanier');
-  return { lignes, total, refus: refusHote ?? (!lignes.length ? t('mf.panierVide') : refusDeLaBourse) };
+  return { lignes, total, refus: !lignes.length ? t('mf.panierVide') : refusDeLaBourse };
 }
 
 const MERCHANT_GUILD_CHOICE = 'marchand-contact-choix';
@@ -360,7 +360,7 @@ export function lignesDAchat(s: Jeu, m: MerchantState): LigneDAchat[] {
   const totalDuPanier = devisDuPanier(m, contexte).total;
   const lignes = m.stock.map((ligne) => ligneDAchat(m, contexte, totalDuPanier, ligne));
   const persiste = s.merchantStocks[m.entityId];
-  if (!persiste?.echecs?.length || s.pendingCascade || contexte.refusHote) return lignes;
+  if (!persiste?.echecs?.length || s.pendingCascade) return lignes;
   const hero = partyBest(titulairesPourLeMarche(s, m), RAGOT_DE_GUILDE)?.actor;
   if (!hero) return lignes;
   const dejaEnStock = new Set(m.stock.map(({ id }) => id));
@@ -984,15 +984,15 @@ export function coutDeReparation(item: ItemInstance, resolveTrapping: TrappingRe
 
 /** Refus de réparer `item` aux frais de son porteur `hero` : la raison affichée, ou `null`. Tombe dans
  *  `reparerLObjet`, lu par l'écran. */
-export function refusDeReparation(hero: Combatant, item: ItemInstance, refusHote: string | null, resolveTrapping: TrappingResolver): string | null {
-  return refusHote ?? refusDeBourse(hero, coutDeReparation(item, resolveTrapping), 'mf.bourseInsuffisantePourLaReparation', { label: item.label });
+export function refusDeReparation(hero: Combatant, item: ItemInstance, resolveTrapping: TrappingResolver): string | null {
+  return refusDeBourse(hero, coutDeReparation(item, resolveTrapping), 'mf.bourseInsuffisantePourLaReparation', { label: item.label });
 }
 
 /** Chaque objet abîmé d'un héros du groupe, avec ce qui refuse de le réparer : une arme réduite à l'état improvisé
  *  (`isRepairable`), puis la bourse de son porteur (`refusDeReparation`). */
 export function objetsAReparer(party: readonly Combatant[], resolveTrapping: TrappingResolver): { hero: Combatant; item: ItemInstance; refus: string | null }[] {
   return party.flatMap((hero) => (hero.items ?? []).filter((item) => degatsSubis(item) > 0).map((item) => ({
-    hero, item, refus: isRepairable(item) ? refusDeReparation(hero, item, null, resolveTrapping) : t('mf.irreparable', { label: item.label }),
+    hero, item, refus: isRepairable(item) ? refusDeReparation(hero, item, resolveTrapping) : t('mf.irreparable', { label: item.label }),
   })));
 }
 

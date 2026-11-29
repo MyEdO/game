@@ -33,4 +33,4 @@ export * from './soins';
 export * from './equipement';
 export * from './carriere';
 export * from './epreuve';
-export { poserLesReglesDuRoguelite } from './partie';
+export { poserLesReglesDuRoguelite, TAILLE_DU_GROUPE } from './partie';

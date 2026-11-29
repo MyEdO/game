@@ -30,6 +30,8 @@ import {
 import { currentSeason } from '../engine/travelStages';
 import { embarquerDesVivres, isRation, LITRES_PAR_TONNEAU, rationsDeCale, rationsDuVivre, retirerDuVivre } from '../engine/provisions';
 import { idDe, type Id } from '../data/schemas/grammaire/ref';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 import { rollShipCritical } from '../engine/shipCritical';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -279,12 +281,13 @@ export function lierLeRetourDesMarins(get: Get, set: Set, flow: Flow, cle: strin
   if (lignes.length) get().ecrireAuJournal(lignes);
   const apres = get().vessel;
   const pertes = Math.max(0, (apres?.crewLost ?? 0) - (avant?.crewLost ?? 0));
-  const retours = opsDeRetourDEquipage(avant, apres, pertes);
+  const retours = opsDeRetourDEquipage(avant, apres, pertes, get().catalogue);
   return reecrireLesOps(suite, (o) => estRetourLie(o, cle) ? retours : o);
 }
 
-/** Les rôles débités entre les deux registres, puis les marins génériques, à hauteur du retour. MDG 15 l.245 */
-export function opsDeRetourDEquipage(avant: CampaignVessel | null, apres: CampaignVessel | null, nombre: number): GameOp[] {
+/** Les rôles débités entre les deux registres, puis les marins génériques, à hauteur du retour, chaque rôle jugé sous
+ *  `cat`. MDG 15 l.245 */
+export function opsDeRetourDEquipage(avant: CampaignVessel | null, apres: CampaignVessel | null, nombre: number, cat: Catalogue): GameOp[] {
   const retours: GameOp[] = [];
   let restants = nombre;
   for (const registre of REGISTRES_DU_BORD) {
@@ -296,7 +299,7 @@ export function opsDeRetourDEquipage(avant: CampaignVessel | null, apres: Campai
       pertes.set(roleId, (pertes.get(roleId) ?? 0) - count);
     }
     for (const [roleId, perdus] of pertes) {
-      const id = idDeRoleABord.safeParse(roleId);
+      const id = parserSousCatalogue(idDeRoleABord, roleId, cat);
       if (!id.success) continue;
       const delta = Math.min(restants, perdus);
       if (delta <= 0) continue;

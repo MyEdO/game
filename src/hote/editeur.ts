@@ -30,7 +30,6 @@ import {
   libelleDAuteur,
   lightTones,
   lumiereAllumee,
-  PARTY_MAX,
   seatSlotsOf,
   siegeEngines,
   type SeatOccupant,
@@ -1057,8 +1056,14 @@ function equipe(s: SessionDEdition, ent: Scene['entities'][number], id: keyof ty
 /** Les clés d'un occupant de place, sa nature en tête. */
 const cleDeLOccupant = (o: SeatOccupant): string => (o.kind === 'groupe' ? `heros-${o.rang}` : o.entityId);
 
+/** Le rang le plus haut qu'assied une place de `scene`, 0 sans emplacement du groupe assis. */
+const rangLePlusHaut = (scene: Scene): number =>
+  Math.max(0, ...Object.values(scene.seatAssignments ?? {}).flatMap((tenues) => Object.values(tenues).map((o) => (o?.kind === 'groupe' ? o.rang : 0))));
+
 /** L'assise du décor `ent` de la session `s` : l'ouvrir au jeu ; chacune des places que son type porte, tenue par
- *  personne, par un personnage de la scène ou par un emplacement du groupe, chaque occupant refusé avec sa raison. */
+ *  personne, par un personnage de la scène ou par un emplacement du groupe, chaque occupant refusé avec sa raison. Les
+ *  emplacements offerts vont de « Héros 1 » au rang qui suit le plus haut que la scène assied : le document ne connaît
+ *  pas le jeu qui le jouera (#5250). */
 function places(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Bouton)[] {
   const scene = sceneEditee(s);
   const slots = seatSlotsOf(scene, ent.id);
@@ -1066,7 +1071,7 @@ function places(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Bo
   const tenues = scene.seatAssignments?.[ent.id] ?? {};
   const occupants: { occupant: SeatOccupant; nom: string }[] = [
     ...scene.entities.filter((e) => e.kind === 'personnage').map((e) => ({ occupant: { kind: 'entite' as const, entityId: e.id }, nom: nomALEcran(s, e) })),
-    ...Array.from({ length: PARTY_MAX }, (_, i) => ({ occupant: { kind: 'groupe' as const, rang: i + 1 }, nom: labelEmplacement(i + 1) })),
+    ...Array.from({ length: rangLePlusHaut(scene) + 1 }, (_, i) => ({ occupant: { kind: 'groupe' as const, rang: i + 1 }, nom: labelEmplacement(i + 1) })),
   ];
   return [
     boutonDEdition('assise', t('ecran.editeur.assise'), { geste: 'entite', patch: { assise: !ent.usable?.assise } }, !!ent.usable?.assise),
@@ -1841,7 +1846,7 @@ function sousEntreesDuRegistre<R extends keyof typeof SOUS_ENTREES>(registre: R)
  *  courante pressée, chacune refusée avec la raison qui refuse de la changer (`refusDeForme`), qui joue `{ geste:
  *  'forme', kind }` ; puis ses sous-entrées (`sousEntreesDuRegistre`). #3606 */
 function propresDeLEtat(s: SessionDEdition, etat: DonneeDuPorteur['etats']): (Choix | Ligne | Bouton | Formulaire)[] {
-  const refus = refusDeForme(projetEdite(s), etat.id) ?? null;
+  const refus = refusDeForme(projetEdite(s), etat.id, s.catalogue) ?? null;
   const formes = (Object.keys(FORMES_D_ETAT) as FormeDEtatKind[]).map((kind) => {
     const courante = etat.forme.kind === kind;
     return boutonDEdition(`etat/forme/${kind}`, FORMES_D_ETAT[kind].label, { geste: 'forme', kind }, courante, courante ? null : refus);

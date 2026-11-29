@@ -11,6 +11,7 @@ import { prixDAchat, totalDesBourses } from '../../src/noyau/index';
 import { bourseOf } from '../../src/engine/bourse';
 import { toBrass } from '../../src/engine/money';
 import type { Jeu } from '../../src/noyau/etat';
+import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
 
 const SCENARIO: TestScenario = {
   id: 'echoppe-a-rayon', order: 0, category: 'marche', icon: 'scenario/marche',
@@ -24,7 +25,7 @@ afterEach(fermerLaTable);
 /** Ce que `lire` lit de l'état que rejoue le fichier `texte`. */
 function lireLeTexte<T>(texte: string, lire: (etat: Jeu) => T): T {
   const { entete, gestes } = lireLeFichier(CATALOGUE, texte);
-  const r = rejouer(CATALOGUE, entete, gestes);
+  const r = rejouer(CATALOGUE, contenuDuCommun.tailleDuGroupe, entete, gestes);
   try {
     return lire(r.partie.etat());
   } finally {

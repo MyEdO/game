@@ -5,6 +5,7 @@
  * (`FermetureDuJet`). Le duel est celui de `combatDeTest.testkit.ts`, ses pendings posés comme `jetsEnVue`.
  */
 import { describe, it, expect } from 'vitest';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ligneDeTexte } from '../engine/journal';
 import {
   VERBE_DE_REGLAGE,
@@ -25,7 +26,6 @@ import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { evaluateTest, type TestResult } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
-import { resetRule, setRule } from '../engine/policy';
 import type { AttackResult, RollBreakdown } from '../engine/combat';
 import type {
   CascadeStep,
@@ -39,6 +39,7 @@ import type {
 } from './pendings';
 import type { HostJet } from './slotsDeJet';
 import type { FermetureDuJet } from './rollFlowFactory';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { fixtureText } from '../i18n/fixtureText';
 import { tableTotale } from '../lib/tableTotale';
 import { TESTE_DE_TEST } from './cascade.testkit';
@@ -91,10 +92,12 @@ function reserves(r: { resilience?: number; resolve?: number }): Partial<Jeu> {
   return { battle: { ...BASE.battle!, combatants: BASE.battle!.combatants.map((c) => (c.id === H.id ? { ...c, ...r } : c)) } };
 }
 
+type PatchDePartie = Partial<Jeu & CatalogueDeLaPartie>;
+
 /** Les gestes de la fenêtre qui tient la main, ouverts puis fermés avec ce qui les ferme : ses verbes de jet, ou ses
  *  réglages (`jetRegler`). */
-function verbes(patch: Partial<Jeu>, reglages = false): { ouverts: string[]; fermes: Record<string, FermetureDuJet> } {
-  const s = { ...BASE, ...patch } as Jeu;
+function verbes(patch: PatchDePartie, reglages = false): { ouverts: string[]; fermes: Record<string, FermetureDuJet> } {
+  const s = { ...BASE, ...patch };
   const f = fenetreDuJeu(s);
   expect(f, 'aucune fenêtre ne tient la main').not.toBeNull();
   const juges = [...fermeturesDeLaFenetre(s, f)].filter(([v]) => v.startsWith(`${VERBE_DE_REGLAGE}@`) === reglages);
@@ -108,7 +111,7 @@ function verbes(patch: Partial<Jeu>, reglages = false): { ouverts: string[]; fer
 const immunite = (patch: Partial<Jeu>) => fenetreDeDetermination({ ...BASE, ...patch } as Jeu)?.porteur.options;
 
 /** L'étape-jet `jet` de la cascade, son pending posé. */
-const enEtape = (jet: HostJet, pending: Partial<Jeu>): Partial<Jeu> => ({ pendingCascade: cascade(etape(jet)), ...pending });
+const enEtape = (jet: HostJet, pending: PatchDePartie): PatchDePartie => ({ pendingCascade: cascade(etape(jet)), ...pending });
 
 describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce que les ops de son flux laissent passer', () => {
   it('attaque : avant le jet, lancer, annuler ou choisir le dé par Résilience ; après, la clôture et les influences que le jet réussi admet', () => {
@@ -233,14 +236,22 @@ describe('fermeturesDeLaFenetre — un geste de jet se juge sur SON flux (#3311)
     expect(['effetCritique', 'formeConjuree', 'discret', 'jetsDeTable'].map((r) => fermes[`jetRegler@incantation#${r}`]), 'un Sort jeté sans Critique, sans arme invoquée ni Durée surincantée')
       .toEqual(['nonOffert', 'nonOffert', 'jetLance', 'nonOffert']);
     expect(verbes(enEtape('incantation', { pendingCast: incantation(true, true) }), true).ouverts, 'LDB 46 l.26-32').toContain('jetRegler@incantation#effetCritique');
-    setRule('priere-conviction', true);
-    try {
-      const priere = verbes(enEtape('incantation', { pendingCast: { ...incantation(false), spellId: 'benediction-de-guerison' } }), true);
-      expect(priere.ouverts, 'LDB 40 l.42').toContain('jetRegler@incantation#discret');
-      expect(priere.fermes['jetRegler@incantation#effetCritique'], 'une Prière n’a pas de Critique').toBe('jetNonLance');
-    } finally {
-      resetRule('priere-conviction');
-    }
+    const spellId = 'benediction-du-temoin-des-verbes';
+    const catalogue = catalogueDeTest({
+      regles: { 'priere-conviction': true },
+      'spells.json': [{
+        id: spellId, label: 'Bénédiction du témoin', type: 'spells', ecole: 'Béni', family: 'beni', subType: null, cn: null,
+        range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
+        desc: '', source: { book: 'livre-de-base', page: 221 },
+      }],
+      'reglesOptionnelles.json': [{
+        id: 'priere-conviction', type: 'reglesOptionnelles', label: 'Voix du témoin', group: 'Prières',
+        ref: 'LDB 40 l.42', kind: 'flag', default: false,
+      }],
+    });
+    const priere = verbes(enEtape('incantation', { catalogue, pendingCast: { ...incantation(false), spellId } }), true);
+    expect(priere.ouverts, 'LDB 40 l.42').toContain('jetRegler@incantation#discret');
+    expect(priere.fermes['jetRegler@incantation#effetCritique'], 'une Prière n’a pas de Critique').toBe('jetNonLance');
   });
 });
 

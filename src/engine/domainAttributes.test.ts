@@ -21,7 +21,9 @@ import {
   domainWindDR,
 } from './domainAttributes';
 import { resolveFocus, resolveCasting, castLandProbability } from './magic';
-import { findDomainById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { evaluateMissile } from './magic';
 import { hasCondition, stacks, addCondition } from './conditions';
 import { runPureFlowLines } from '../noyau/combat/flowEval';
@@ -30,11 +32,95 @@ import type { Get } from '../noyau/flowTypes';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
+type DomaineDeTest = NonNullable<LivreDeTest['domains.json']>[number];
+type Rider = NonNullable<DomaineDeTest['effects']>[number];
+type ConditionDeDomaine = Extract<Rider['flow'], { kind: 'si' }>['condition'];
+type EffetDirect = Extract<Rider['flow'], { kind: 'effet' }>['effet'];
+type OpsDuDomaine = Extract<EffetDirect, { type: 'ops' }>['ops'];
+
+const adverse: ConditionDeDomaine = { kind: 'relation', who: 'target', is: 'adversaire' };
+const mortVivant: ConditionDeDomaine = { kind: 'has', who: 'target', what: 'trait', ref: { id: 'mort-vivant' } };
+const sansTalent = (spec: string): ConditionDeDomaine => ({
+  kind: 'not', of: { kind: 'has', who: 'target', what: 'talent', ref: { id: 'magie-des-arcanes', spec } },
+});
+
+function aLaTouche(condition: ConditionDeDomaine, ops: OpsDuDomaine, on: Rider['on'] = 'victime'): Rider {
+  return { trigger: 'onHit', on, flow: { kind: 'si', condition, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops } } } };
+}
+
+const sourceHysh = { book: 'vents-de-la-magie', page: 55 } as const;
+const chant = {
+  circumstance: 'assistance-chantee',
+  requiresSkill: { id: 'focalisation', spec: 'lumiere' },
+  test: { skill: { id: 'langue', spec: 'magick' }, difficulty: 'facile' },
+  sustained: true,
+  source: sourceHysh,
+  desc: 'Annulation du malus par le chant témoin.',
+} as const;
+
+const CATALOGUE = catalogueDeTest({
+  ...LIVRE_D_INCANTATION,
+  'domains.json': [
+    {
+      id: 'feu', type: 'domains', label: 'Domaine du Feu',
+      seaModifier: { focalisationDR: -1 },
+      effects: [aLaTouche(
+        { kind: 'all', of: [adverse, sansTalent('feu')] },
+        [{ op: 'condition', id: { id: 'en-flammes' } }],
+      )],
+    },
+    {
+      id: 'lumiere', type: 'domains', label: 'Domaine de la Lumière',
+      effects: [
+        aLaTouche({ kind: 'all', of: [adverse, sansTalent('lumiere')] }, [{ op: 'condition', id: { id: 'aveugle' } }]),
+        aLaTouche(mortVivant, [{ op: 'wounds', amount: { bonusOf: 'intelligence' }, ignoreTB: true, ignoreAP: true }]),
+      ],
+      windModifiers: [
+        { tests: ['incantation', 'focalisation'], dr: -1, cancelledBy: chant, source: sourceHysh, desc: 'Malus témoin.' },
+        { tests: ['seconde-vue'], dr: -2, cancelledBy: chant, source: sourceHysh, desc: 'Malus témoin de Seconde vue.' },
+      ],
+    },
+    {
+      id: 'mort', type: 'domains', label: 'Domaine de la Mort',
+      effects: [aLaTouche(
+        { kind: 'all', of: [adverse, { kind: 'not', of: mortVivant }, { kind: 'not', of: { kind: 'compare', subject: { who: 'target', condition: 'extenue' }, op: '>=', value: 1 } }] },
+        [{ op: 'condition', id: { id: 'extenue' } }],
+      )],
+    },
+    {
+      id: 'vie', type: 'domains', label: 'Domaine de la Vie',
+      seaModifier: { focalisationDrDoubled: true, focusCritMiscastMajeure: true },
+      effects: [
+        aLaTouche({ kind: 'not', of: mortVivant }, [
+          { op: 'removeCondition', id: { id: 'hemorragique' }, value: 99 },
+          { op: 'removeCondition', id: { id: 'extenue' }, value: 99 },
+        ]),
+        aLaTouche(mortVivant, [{ op: 'wounds', amount: { bonusOf: 'force-mentale' }, ignoreTB: true, ignoreAP: true }]),
+      ],
+    },
+    {
+      id: 'cieux', type: 'domains', label: 'Domaine des Cieux',
+      missile: { bypass: 'metal' },
+      seaModifier: { incantationStormDR: 1, incantationCalmDR: -1 },
+      effects: [aLaTouche(sansTalent('cieux'), [
+        { op: 'wounds', amount: { bonusOf: 'force-mentale' }, ignoreTB: false, ignoreAP: false, bypassArmour: 'metal' },
+      ], { near: 'victime', radiusMeters: 2 })],
+    },
+    { id: 'metal', type: 'domains', label: 'Domaine du Métal', missile: { bypass: 'metal', bonusFromBypass: true } },
+    { id: 'ombres', type: 'domains', label: 'Domaine des Ombres', missile: { bypass: 'nonMagic' } },
+    {
+      id: 'bete', type: 'domains', label: 'Domaine de la Bête',
+      casterOps: [{ op: 'grantTrait', trait: { id: 'peur', value: 1 }, durationRounds: { dice: { n: 1, sides: 10 } } }],
+      seaModifier: { critFumbleOnTens: true },
+    },
+  ],
+});
+
 /** Applique les riders onHit AUTHORÉS d'un Domaine à `target` (gating par les Conditions Flow, contre
  *  les vues d'acteur du lanceur/cible). `caster` adverse = camp ≠ (hero vs enemy). `domainId` = id STABLE. */
 const applyDomain = (caster: Combatant, target: Combatant, domainId: string, rng: RNG = seq([])): string[] => {
   const lines: string[] = [];
-  for (const eff of domainOnHitEffects({ domainId: { id: domainId } })) lines.push(...runPureFlowLines(target, caster, eff.flow, { idNeuf: idsDeTest, rng, caster }).map((e) => e.texte));
+  for (const eff of domainOnHitEffects({ domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { idNeuf: idsDeTest, rng, caster, catalogue: CATALOGUE }).map((e) => e.texte));
   return lines;
 };
 
@@ -63,8 +149,15 @@ const leather = (pa: number): ItemInstance => ({
 describe('hasArcaneTalent', () => {
   it('talent Magie des Arcanes (X) détecté', () => {
     const c = mk({ talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] as Combatant['talents'] });
-    expect(hasArcaneTalent(c, 'feu')).toBe(true);
-    expect(hasArcaneTalent(c, 'cieux')).toBe(false);
+    const catalogue = catalogueDeTest({
+      ...LIVRE_D_INCANTATION,
+      'talents.json': [{
+        id: 'magie-des-arcanes', label: 'Magie des Arcanes du banc', type: 'talents',
+        source: { book: 'livre-de-base', page: 140 }, max: 1, test: null, combat: { castingKind: 'arcane' },
+      }],
+    });
+    expect(hasArcaneTalent(c, 'feu', catalogue)).toBe(true);
+    expect(hasArcaneTalent(c, 'cieux', catalogue)).toBe(false);
   });
 });
 
@@ -72,12 +165,12 @@ describe('Métal / Cieux / Ombres — mitigation des Projectiles (LDB 48 l.399/1
   it('Métal : ignore les PA métalliques ET les ajoute en Dégâts', () => {
     const t = mk({ items: [mail(3), leather(1)], armour: { tete: 0, brasG: 0, brasD: 0, corps: 4, jambeG: 0, jambeD: 0 } as Combatant['armour'] });
     expect(metalAPAt(t, 'corps')).toBe(3);
-    const mods = domainMissileMods(t, { domainId: { id: 'metal' } }, 'corps', 4);
+    const mods = domainMissileMods(t, { domainId: { id: 'metal' } }, 'corps', 4, CATALOGUE);
     expect(mods).toEqual({ apIgnored: 3, bonusDamage: 3 });
   });
   it('Cieux : ignore les PA métalliques, sans bonus', () => {
     const t = mk({ items: [mail(3)], armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 } as Combatant['armour'] });
-    expect(domainMissileMods(t, { domainId: { id: 'cieux' } }, 'corps', 3)).toEqual({ apIgnored: 3, bonusDamage: 0 });
+    expect(domainMissileMods(t, { domainId: { id: 'cieux' } }, 'corps', 3, CATALOGUE)).toEqual({ apIgnored: 3, bonusDamage: 0 });
   });
   it('Ombres : ignore tous les PA non magiques — seuls les PA d’un effet actif (apAll) tiennent', () => {
     const t = mk({
@@ -85,14 +178,14 @@ describe('Métal / Cieux / Ombres — mitigation des Projectiles (LDB 48 l.399/1
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 } as Combatant['armour'],
       activeEffects: [{ label: 'Armure Aethyrique', bonus: 0, duration: { scale: 'rounds', left: 5 }, apAll: 1 }],
     });
-    expect(domainMissileMods(t, { domainId: { id: 'ombres' } }, 'corps', 3)).toEqual({ apIgnored: 2, bonusDamage: 0 });
+    expect(domainMissileMods(t, { domainId: { id: 'ombres' } }, 'corps', 3, CATALOGUE)).toEqual({ apIgnored: 2, bonusDamage: 0 });
   });
   it('evaluateMissile intègre l’attribut (Métal : +PA métal en Dégâts, PA métal ignorées)', () => {
     const caster = mk({ id: 'w', label: 'Doré' }); // BFM 4
     const t = mk({ id: 't', items: [mail(3)], armour: { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 } as Combatant['armour'] });
     const spell = { label: 'Test Métal', ecole: 'Magie des Arcanes', subType: 'Métal', domainId: { id: 'metal' }, missile: true, damage: 4, cn: 0, range: null, target: 1, duration: null, desc: 'Il s’agit d’un Projectile magique avec Dégâts +4.' };
     const cr = { cast: true, roll: 54, target: 60, sl: 2, isCritical: false, isFumble: false, log: ligneDeTexte('ok') }; // jet inversé 45 → corps
-    const r = evaluateMissile(caster, t, spell as never, cr as never);
+    const r = evaluateMissile(caster, t, spell as never, cr as never, undefined, undefined, CATALOGUE);
     // Dégâts = 4 (sort) + 2 (DR) + 4 (BFM) + 3 (PA métal) = 13 ; mitigation = BE 3 + (PA 3 − 3 ignorées) = 3.
     expect(r.damage).toBe(13);
     expect(r.woundsLost).toBe(10);
@@ -170,8 +263,8 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
     const farFoe = at({ id: 'f', kind: 'ennemi' }, 9, 5); // >2 m → hors arc
 
     const all = [caster, victim, nearMail, nearLeather, nearTalent, farFoe];
-    const get = (() => ({ battle: { combatants: all } })) as unknown as Get;
-    applyTriggeredEffects(get, caster, domainOnHitEffects({ domainId: { id: 'cieux' } }), 'onHit', { rng: desDuTest, victim });
+    const get = (() => ({ battle: { combatants: all }, catalogue: CATALOGUE })) as unknown as Get;
+    applyTriggeredEffects(get, caster, domainOnHitEffects({ domainId: { id: 'cieux' } }, CATALOGUE), 'onHit', { rng: desDuTest, victim });
 
     expect(nearMail.wounds.current).toBe(10);   // 12 − 2 : métal percé
     expect(nearLeather.wounds.current).toBe(12); // armure non-métal intacte
@@ -197,58 +290,58 @@ describe('Magie des mers (MDG 02 l.178-186) — 4 Domaines, seaModifier (DomainD
   });
 
   it('domainSea* : atSea=false → aucun modificateur, quel que soit le Domaine', () => {
-    expect(domainSeaFocalisationDR(feuSpell, false)).toBe(0);
-    expect(domainSeaFocalisationDoubled(vieSpell, false)).toBe(false);
-    expect(domainSeaFocusCritMiscastMajeure(vieSpell, false)).toBe(false);
-    expect(domainSeaIncantationDR(cieuxSpell, false, 'violente-tempete')).toBe(0);
-    expect(domainSeaWidensCritFumble(beteSpell, false)).toBe(false);
+    expect(domainSeaFocalisationDR(feuSpell, false, CATALOGUE)).toBe(0);
+    expect(domainSeaFocalisationDoubled(vieSpell, false, CATALOGUE)).toBe(false);
+    expect(domainSeaFocusCritMiscastMajeure(vieSpell, false, CATALOGUE)).toBe(false);
+    expect(domainSeaIncantationDR(cieuxSpell, false, 'violente-tempete', CATALOGUE)).toBe(0);
+    expect(domainSeaWidensCritFumble(beteSpell, false, CATALOGUE)).toBe(false);
   });
 
   it('domainSea* : Domaine sans seaModifier → 0/false même en mer', () => {
-    expect(domainSeaFocalisationDR(otherSpell, true)).toBe(0);
-    expect(domainSeaWidensCritFumble(otherSpell, true)).toBe(false);
+    expect(domainSeaFocalisationDR(otherSpell, true, CATALOGUE)).toBe(0);
+    expect(domainSeaWidensCritFumble(otherSpell, true, CATALOGUE)).toBe(false);
   });
 
   it('Feu (Aqshy, l.182) : « Les Tests de Focalisation pour ce Domaine subissent -1 DR »', () => {
-    expect(domainSeaFocalisationDR(feuSpell, true)).toBe(-1);
+    expect(domainSeaFocalisationDR(feuSpell, true, CATALOGUE)).toBe(-1);
     const w = caster('feu');
-    const off = resolveFocus(w, feuSpell, seq([21]), 'intermediaire', false); // 21 : succès non-double, DR 2
-    const sea = resolveFocus(w, feuSpell, seq([21]), 'intermediaire', true);
+    const off = resolveFocus(w, feuSpell, seq([21]), 'intermediaire', false, undefined, undefined, undefined, CATALOGUE); // 21 : succès non-double, DR 2
+    const sea = resolveFocus(w, feuSpell, seq([21]), 'intermediaire', true, undefined, undefined, undefined, CATALOGUE);
     expect(sea.dr).toBe(Math.max(0, off.dr - 1));
   });
 
   it("Vie (Ghyran, l.186) : « Les DR des Tests de Focalisation sont doublés sur les mers »", () => {
-    expect(domainSeaFocalisationDoubled(vieSpell, true)).toBe(true);
+    expect(domainSeaFocalisationDoubled(vieSpell, true, CATALOGUE)).toBe(true);
     const w = caster('vie');
-    const off = resolveFocus(w, vieSpell, seq([21]), 'intermediaire', false);
-    const sea = resolveFocus(w, vieSpell, seq([21]), 'intermediaire', true);
+    const off = resolveFocus(w, vieSpell, seq([21]), 'intermediaire', false, undefined, undefined, undefined, CATALOGUE);
+    const sea = resolveFocus(w, vieSpell, seq([21]), 'intermediaire', true, undefined, undefined, undefined, CATALOGUE);
     expect(sea.dr).toBe(off.dr * 2);
   });
 
   it("Vie (Ghyran, l.186) : « une Focalisation Critique donne une Incantation Imparfaite Majeure au lieu de Mineure »", () => {
-    expect(domainSeaFocusCritMiscastMajeure(vieSpell, true)).toBe(true);
-    expect(domainSeaFocusCritMiscastMajeure(feuSpell, true)).toBe(false); // seul Vie porte ce marqueur
+    expect(domainSeaFocusCritMiscastMajeure(vieSpell, true, CATALOGUE)).toBe(true);
+    expect(domainSeaFocusCritMiscastMajeure(feuSpell, true, CATALOGUE)).toBe(false); // seul Vie porte ce marqueur
   });
 
   it("Cieux (Azyr, l.184) : « +1 DR » en Violente tempête, « -1 DR » en Calme plat sur l'Incantation", () => {
-    expect(domainSeaIncantationDR(cieuxSpell, true, 'violente-tempete')).toBe(1);
-    expect(domainSeaIncantationDR(cieuxSpell, true, 'calme-plat')).toBe(-1);
-    expect(domainSeaIncantationDR(cieuxSpell, true, 'legere-brise')).toBe(0); // vent neutre : silence RAW
+    expect(domainSeaIncantationDR(cieuxSpell, true, 'violente-tempete', CATALOGUE)).toBe(1);
+    expect(domainSeaIncantationDR(cieuxSpell, true, 'calme-plat', CATALOGUE)).toBe(-1);
+    expect(domainSeaIncantationDR(cieuxSpell, true, 'legere-brise', CATALOGUE)).toBe(0); // vent neutre : silence RAW
     const w = caster('cieux');
-    const off = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, {});
-    const storm = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, { atSea: true, wind: 'violente-tempete' });
+    const off = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, {}, undefined, undefined, undefined, CATALOGUE);
+    const storm = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, { atSea: true, wind: 'violente-tempete' }, undefined, undefined, undefined, CATALOGUE);
     expect(storm.sl).toBe(off.sl + 1);
-    const calm = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, { atSea: true, wind: 'calme-plat' });
+    const calm = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, { atSea: true, wind: 'calme-plat' }, undefined, undefined, undefined, CATALOGUE);
     expect(calm.sl).toBe(off.sl - 1);
   });
 
   it("Bête (Ghur, l.180) : Critique/Maladresse d'Incantation déclenchés aussi sur un résultat finissant par 0, en mer", () => {
-    expect(domainSeaWidensCritFumble(beteSpell, true)).toBe(true);
+    expect(domainSeaWidensCritFumble(beteSpell, true, CATALOGUE)).toBe(true);
     const w = caster('bete');
     // 40 (succès, pas un double) : Critique seulement si widen (Bête + mer).
-    const off = resolveCasting(w, beteSpell, seq([40]), 'intermediaire', 0, {});
+    const off = resolveCasting(w, beteSpell, seq([40]), 'intermediaire', 0, {}, undefined, undefined, undefined, CATALOGUE);
     expect(off.isCritical).toBe(false);
-    const sea = resolveCasting(w, beteSpell, seq([40]), 'intermediaire', 0, { atSea: true });
+    const sea = resolveCasting(w, beteSpell, seq([40]), 'intermediaire', 0, { atSea: true }, undefined, undefined, undefined, CATALOGUE);
     expect(sea.isCritical).toBe(true);
   });
 });
@@ -256,7 +349,7 @@ describe('Magie des mers (MDG 02 l.178-186) — 4 Domaines, seaModifier (DomainD
 describe('Bete — Peur 1 pour 1d10 Rounds apres un Sort de la Bete reussi (LDB 48 l.9)', () => {
   it('pose le Trait peur (value 1) + activeEffect (scale rounds, left = de tire) via applyOps', () => {
     const w = mk({ id: 'w', traits: [] });
-    const lines = domainCasterOps(w, { domainId: { id: 'bete' } }, seq([7]), idsDeTest);
+    const lines = domainCasterOps(w, { domainId: { id: 'bete' } }, seq([7]), idsDeTest, CATALOGUE);
     expect(w.traits).toContainEqual({ id: 'peur', value: 1 });
     expect(w.activeEffects?.[0]).toMatchObject({
       grantedTrait: { id: 'peur', value: 1 },
@@ -266,7 +359,7 @@ describe('Bete — Peur 1 pour 1d10 Rounds apres un Sort de la Bete reussi (LDB 
   });
   it('aucun effet pour un Domaine sans casterOps', () => {
     const w = mk({ id: 'w' });
-    expect(domainCasterOps(w, { domainId: { id: 'feu' } }, seq([7]), idsDeTest)).toEqual([]);
+    expect(domainCasterOps(w, { domainId: { id: 'feu' } }, seq([7]), idsDeTest, CATALOGUE)).toEqual([]);
   });
 });
 
@@ -283,61 +376,61 @@ describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifie
   });
 
   it("« Les Tests d'Incantation et de Focalisation qui se servent du Domaine de la Lumière subissent un malus de −1 DR »", () => {
-    expect(domainWindDR(hyshSpell, 'incantation')).toBe(-1);
-    expect(domainWindDR(hyshSpell, 'focalisation')).toBe(-1);
+    expect(domainWindDR(hyshSpell, 'incantation', undefined, CATALOGUE)).toBe(-1);
+    expect(domainWindDR(hyshSpell, 'focalisation', undefined, CATALOGUE)).toBe(-1);
   });
 
   it('« Les Tests effectués pour percevoir Hysh avec le Talent Seconde vue […] subissent un malus de −2 DR »', () => {
-    expect(domainWindDR(hyshSpell, 'seconde-vue')).toBe(-2);
+    expect(domainWindDR(hyshSpell, 'seconde-vue', undefined, CATALOGUE)).toBe(-2);
   });
 
   it('un Domaine sans rubrique de Vent ne subit rien (Métal)', () => {
-    expect(domainWindDR(metalSpell, 'incantation')).toBe(0);
-    expect(domainWindDR(metalSpell, 'focalisation')).toBe(0);
+    expect(domainWindDR(metalSpell, 'incantation', undefined, CATALOGUE)).toBe(0);
+    expect(domainWindDR(metalSpell, 'focalisation', undefined, CATALOGUE)).toBe(0);
   });
 
   it("l'assistant qui chante annule les DEUX pénalités (l.52) — circonstance signalée par l'appelant", () => {
     const chante = { circumstances: ['assistance-chantee'] };
-    expect(domainWindDR(hyshSpell, 'incantation', chante)).toBe(0);
-    expect(domainWindDR(hyshSpell, 'focalisation', chante)).toBe(0);
-    expect(domainWindDR(hyshSpell, 'seconde-vue', chante)).toBe(0);
+    expect(domainWindDR(hyshSpell, 'incantation', chante, CATALOGUE)).toBe(0);
+    expect(domainWindDR(hyshSpell, 'focalisation', chante, CATALOGUE)).toBe(0);
+    expect(domainWindDR(hyshSpell, 'seconde-vue', chante, CATALOGUE)).toBe(0);
   });
 
   it("une circonstance ÉTRANGÈRE n'annule rien", () => {
-    expect(domainWindDR(hyshSpell, 'incantation', { circumstances: ['brouillard'] })).toBe(-1);
+    expect(domainWindDR(hyshSpell, 'incantation', { circumstances: ['brouillard'] }, CATALOGUE)).toBe(-1);
   });
 
   it("CÂBLAGE — resolveCasting : le lanceur de Hysh perd 1 DR par rapport au MÊME jet d'un autre Domaine, et le récupère quand l'assistant chante", () => {
     const w = wizard('lumiere');
-    const temoin = resolveCasting(w, metalSpell, seq([21]), 'intermediaire', 0, {});
-    const hysh = resolveCasting(w, hyshSpell, seq([21]), 'intermediaire', 0, {});
+    const temoin = resolveCasting(w, metalSpell, seq([21]), 'intermediaire', 0, {}, undefined, undefined, undefined, CATALOGUE);
+    const hysh = resolveCasting(w, hyshSpell, seq([21]), 'intermediaire', 0, {}, undefined, undefined, undefined, CATALOGUE);
     expect(hysh.sl).toBe(temoin.sl - 1);
-    const assiste = resolveCasting(w, hyshSpell, seq([21]), 'intermediaire', 0, {}, { circumstances: ['assistance-chantee'] });
+    const assiste = resolveCasting(w, hyshSpell, seq([21]), 'intermediaire', 0, {}, { circumstances: ['assistance-chantee'] }, undefined, undefined, CATALOGUE);
     expect(assiste.sl).toBe(temoin.sl);
   });
 
   it("CÂBLAGE — resolveFocus : même morsure sur le DR de Focalisation", () => {
     const hyshW = wizard('lumiere');
     const metalW = wizard('metal');
-    const temoin = resolveFocus(metalW, metalSpell, seq([21]), 'intermediaire', false);
-    const hysh = resolveFocus(hyshW, hyshSpell, seq([21]), 'intermediaire', false);
+    const temoin = resolveFocus(metalW, metalSpell, seq([21]), 'intermediaire', false, undefined, undefined, undefined, CATALOGUE);
+    const hysh = resolveFocus(hyshW, hyshSpell, seq([21]), 'intermediaire', false, undefined, undefined, undefined, CATALOGUE);
     expect(temoin.dr).toBeGreaterThan(0);
     expect(hysh.dr).toBe(temoin.dr - 1);
-    const assiste = resolveFocus(hyshW, hyshSpell, seq([21]), 'intermediaire', false, 0, { circumstances: ['assistance-chantee'] });
+    const assiste = resolveFocus(hyshW, hyshSpell, seq([21]), 'intermediaire', false, 0, { circumstances: ['assistance-chantee'] }, undefined, CATALOGUE);
     expect(assiste.dr).toBe(temoin.dr);
   });
 
   it("CÂBLAGE — castLandProbability suit le même DR (un Sort de NI 2 ne passe plus au jet qui le passait)", () => {
     const w = wizard('lumiere');
     const ni2 = { ...hyshSpell, cn: 2 };
-    const temoin = castLandProbability(w, { ...metalSpell, cn: 2 });
-    const hysh = castLandProbability(w, ni2);
+    const temoin = castLandProbability(w, { ...metalSpell, cn: 2 }, undefined, undefined, undefined, CATALOGUE);
+    const hysh = castLandProbability(w, ni2, undefined, undefined, undefined, CATALOGUE);
     expect(hysh).toBeLessThan(temoin);
-    expect(castLandProbability(w, ni2, { circumstances: ['assistance-chantee'] })).toBe(temoin);
+    expect(castLandProbability(w, ni2, { circumstances: ['assistance-chantee'] }, undefined, undefined, CATALOGUE)).toBe(temoin);
   });
 
   it("l'annulation est de la DONNÉE : la rubrique déclare la Compétence exigée et le Test de l'assistant", () => {
-    const mods = findDomainById('lumiere')?.windModifiers ?? [];
+    const mods = entreeDe('domains', 'lumiere', CATALOGUE)?.windModifiers ?? [];
     expect(mods).toHaveLength(2);
     for (const m of mods) {
       expect(m.cancelledBy).toMatchObject({

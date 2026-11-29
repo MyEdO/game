@@ -2,7 +2,8 @@
  * Évaluation d'une formule contre son référent et calcul de l'échelle `PerSL`.
  */
 import { bonus, bonusDe, effectiveChar } from './characteristics';
-import { rule } from './policy';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rollDice, type RNG } from './dice';
 import type { CharKey, Combatant } from './types';
 import type { Formula, FormuleDe, FormuleSansTirage, PerSL, TermeDeJet, TermeLie } from './ops';
@@ -17,20 +18,31 @@ export interface Referent { carac: LectureDeCarac; bonusDe: LectureDeCarac; bles
 
 /** Le référent d'un combattant : ses Caractéristiques effectives, leurs Bonus par `bonusDe`, ses Blessures
  *  maximales. LDB 21 l.33 */
-export const caracDuCombattant = (ref: Combatant): Referent => ({ carac: (k) => effectiveChar(ref, k), bonusDe: (k) => bonusDe(ref, k), blessuresMax: () => ref.wounds.max });
+export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuProcessus()): Referent => ({
+  carac: (k) => effectiveChar(ref, k, cat),
+  bonusDe: (k) => bonusDe(ref, k, undefined, cat),
+  blessuresMax: () => ref.wounds.max,
+});
 
 /** Le référent d'un profil lu par `lire` : Bonus nus. */
 export const lectureDuProfil = (lire: LectureDeCarac): Referent => ({ carac: lire, bonusDe: (k) => bonus(lire(k)) });
 
 /** Le référent d'une entrée publique : un combattant, un profil, ou un référent déjà formé. */
-const referentDe = (ref: Combatant | LectureDeCarac | Referent): Referent =>
-  typeof ref === 'function' ? lectureDuProfil(ref) : 'bonusDe' in ref ? ref : caracDuCombattant(ref);
+const referentDe = (ref: Combatant | LectureDeCarac | Referent, cat: Catalogue): Referent =>
+  typeof ref === 'function' ? lectureDuProfil(ref) : 'bonusDe' in ref ? ref : caracDuCombattant(ref, cat);
 
 /** Évaluation commune des deux grammaires : `jet` résout le terme de jet que `J` admet. */
-export function evaluer<J>(f: FormuleDe<J>, ref: Referent, jet: (t: J) => number, indice?: number, stacks?: number, gap?: number, woundsDealt?: number): number {
+export function evaluer<J>(
+  f: FormuleDe<J>, ref: Referent, jet: (t: J) => number,
+  indice: number | undefined = undefined,
+  stacks: number | undefined = undefined,
+  gap: number | undefined = undefined,
+  woundsDealt: number | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): number {
   if (typeof f === 'number') return f;
   if (typeof f !== 'object' || f === null) return 0; // formule malformée (donnée invalide) → 0, jamais un crash en plein combat
-  const sous = (g: FormuleDe<J>): number => evaluer(g, ref, jet, indice, stacks, gap, woundsDealt);
+  const sous = (g: FormuleDe<J>): number => evaluer(g, ref, jet, indice, stacks, gap, woundsDealt, cat);
   if ('bonusOf' in f) return ref.bonusDe(f.bonusOf);
   if ('charOf' in f) return ref.carac(f.charOf);
   if ('indiceOf' in f) return indice ?? 0;
@@ -40,7 +52,7 @@ export function evaluer<J>(f: FormuleDe<J>, ref: Referent, jet: (t: J) => number
   if ('blessuresMax' in f) return ref.blessuresMax?.() ?? 0;
   if ('tailleDuNavire' in f) return ref.tailleDuNavire?.() ?? 0;
   if ('valeurCargaison' in f) return ref.valeurCargaison?.() ?? 0;
-  if ('rule' in f) { const v = rule(f.rule); return typeof v === 'number' && Number.isFinite(v) ? v : 0; }
+  if ('rule' in f) { const v = regle(f.rule, cat); return typeof v === 'number' && Number.isFinite(v) ? v : 0; }
   if ('minimum' in f) return Math.max(f.minimum, sous(f.of));
   if ('parTranche' in f) return Math.floor(sous(f.of) / f.parTranche);
   if ('sum' in f) return f.sum.reduce<number>((acc, term) => acc + sous(term), 0);
@@ -51,8 +63,21 @@ export function evaluer<J>(f: FormuleDe<J>, ref: Referent, jet: (t: J) => number
 /** Résout une formule contre son référent (`ref`) — RNG seedable pour les dés. `rolled` = valeur du
  *  jet courant d'un `rollThreshold` (injectée par l'op ; 0 hors de ce contexte) ; `indice` = Indice
  *  de l'attaque naturelle d'une manœuvre (`{indiceOf}`, 0 hors contexte). */
-export function resolveFormula(f: Formula, ref: Combatant | Referent, rng: RNG, rolled?: number, indice?: number, stacks?: number, gap?: number, woundsDealt?: number, sl?: number): number {
-  return evaluer<TermeDeJet>(f, 'bonusDe' in ref ? ref : caracDuCombattant(ref), (t) => ('rolled' in t ? rolled ?? 0 : 'sl' in t ? sl ?? 0 : 'tire' in t ? valeurNonLiee(t) : rollDice(t.dice, rng)), indice, stacks, gap, woundsDealt);
+export function resolveFormula(
+  f: Formula, ref: Combatant | Referent, rng: RNG,
+  rolled: number | undefined = undefined,
+  indice: number | undefined = undefined,
+  stacks: number | undefined = undefined,
+  gap: number | undefined = undefined,
+  woundsDealt: number | undefined = undefined,
+  sl: number | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): number {
+  return evaluer<TermeDeJet>(
+    f, referentDe(ref, cat),
+    (t) => ('rolled' in t ? rolled ?? 0 : 'sl' in t ? sl ?? 0 : 'tire' in t ? valeurNonLiee(t) : rollDice(t.dice, rng)),
+    indice, stacks, gap, woundsDealt, cat,
+  );
 }
 
 /** Une valeur liée atteint l'évaluation sans avoir été tirée : anomalie de portée, jamais un 0 muet. */
@@ -61,14 +86,14 @@ export function valeurNonLiee(t: TermeLie): never {
 }
 
 /** Valeur d'une quantité lue avant tout jet, contre son référent : aucun RNG, aucun terme de jet. */
-export function valeurSansTirage(f: FormuleSansTirage, ref: Combatant | LectureDeCarac | Referent): number {
-  return evaluer<never>(f, referentDe(ref), (t) => t);
+export function valeurSansTirage(f: FormuleSansTirage, ref: Combatant | LectureDeCarac | Referent, cat: Catalogue = catalogueDuProcessus()): number {
+  return evaluer<never>(f, referentDe(ref, cat), (t) => t, undefined, undefined, undefined, undefined, cat);
 }
 
 /** La lecture des Indices formulés d'un porteur de Traits (`PorteurDeTraits`, `engine/statEntry.ts`) sur
  *  son profil (statbloc, ou Caractéristiques effectives d'un combattant), Bonus nus : l'Indice est figé. */
-export const indiceSurLeProfil = (ref: Combatant | LectureDeCarac) => (f: FormuleSansTirage): number =>
-  valeurSansTirage(f, lectureDuProfil(typeof ref === 'function' ? ref : (k) => effectiveChar(ref, k)));
+export const indiceSurLeProfil = (ref: Combatant | LectureDeCarac, cat: Catalogue = catalogueDuProcessus()) => (f: FormuleSansTirage): number =>
+  valeurSansTirage(f, lectureDuProfil(typeof ref === 'function' ? ref : (k) => effectiveChar(ref, k, cat)), cat);
 
 /** Bonus de l'échelle « par +N DR » au DR `sl` (`PerSL`). */
 export function slBonus(sl: number | undefined, p?: PerSL): number {

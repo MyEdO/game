@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeLaPartie } from './contenu';
+import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { nouvelEntete, ouvrirLaPartie, scenarioDeTest } from './partieDeTest';
 import { zonesDesScenarios } from './scenarios';
 import { ErreurDeGeste } from './partie';
@@ -24,7 +25,7 @@ describe('le catalogue d’une partie', () => {
   it('un scénario remis se joue par `ouvrirLaPartie`, absent du seul catalogue commun', () => {
     const catalogue = catalogueDeLaPartie([REMIS]);
     expect(() => nouvelEntete(COMMUN, REMIS.id, {})).toThrow(ErreurDeGeste);
-    const { partie } = ouvrirLaPartie(catalogue, nouvelEntete(catalogue, REMIS.id, { graine: 7 }), () => {});
+    const { partie } = ouvrirLaPartie(catalogue, contenuDuCommun.tailleDuGroupe, nouvelEntete(catalogue, REMIS.id, { graine: 7 }), () => {});
     try {
       expect(partie.etat().scene?.id, 'la scène du scénario remis').toBe(REMIS.construire(idsDeTest).scene.id);
       expect(partie.etat().battle, 'son combat d’entrée').toBeTruthy();

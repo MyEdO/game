@@ -8,7 +8,8 @@ import {
   refusDAttribuerLEmplacement, refusDAttribuerLeHeros, refusDuSiegeMJ, siegeDuHeros, siegesDeLaTable, siegesOfferts,
 } from './sieges';
 import { creerPartie, type EntreesDeLaPartie } from './partie';
-import { CLASSE_DES_ACTIONS_DU_NOYAU } from './intentionsDeSiege';
+import { CLASSE_DES_ACTIONS_DU_NOYAU } from './classesDesActions';
+import { TAILLE_DU_GROUPE_DE_TEST } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ligneDeTexte } from '../engine/journal';
@@ -23,6 +24,8 @@ const inviteAnna = (): NetState => ({ ...initialNet(), mode: 'invite', mySeat: 1
 const solo = (): NetState => initialNet();
 /** Le groupe des tests : un seul héros. */
 const groupe = [{ id: 'soldat-de-test' }];
+/** Le groupe `party` de quatre emplacements, assis sur `net`. */
+const assis = <N extends Pick<NetState, 'rangs' | 'slots' | 'ownership'>, P extends { id: string } = { id: string }>(net: N, party: P[] = []) => ({ net, party, tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST });
 
 const SIEGE_INCONNU = t('coop.assign.seatUnknown');
 
@@ -74,23 +77,24 @@ describe('poserLeSiegeMJ', () => {
 
 describe('attribuerLEmplacement', () => {
   it("l'hôte attribue un emplacement vide à un siège de la table", () => {
-    expect(attribuerLEmplacement(hoteADeuxInvites(), [], 1, 2).slots).toEqual([0, 2, 0, 0]);
+    const net = attribuerLEmplacement(assis(hoteADeuxInvites()), 1, 2);
+    expect(emplacementsDuGroupe(assis(net)).map((e) => e.siege)).toEqual([0, 2, 0, 0]);
   });
 
   it('hors des emplacements, chez un invité ou en solo : le réseau est rendu inchangé', () => {
     const hote = hoteADeuxInvites();
-    expect(refusDAttribuerLEmplacement(hote, [], 4, 1)).toBe(t('coop.assign.slotUnknown'));
-    expect(attribuerLEmplacement(hote, [], 4, 1)).toBe(hote);
-    expect(attribuerLEmplacement(hote, [], -1, 1)).toBe(hote);
-    for (const net of [inviteAnna(), solo()]) expect(attribuerLEmplacement(net, [], 1, 1)).toBe(net);
+    expect(refusDAttribuerLEmplacement(assis(hote), 4, 1)).toBe(t('coop.assign.slotUnknown'));
+    expect(attribuerLEmplacement(assis(hote), 4, 1)).toBe(hote);
+    expect(attribuerLEmplacement(assis(hote), -1, 1)).toBe(hote);
+    for (const net of [inviteAnna(), solo()]) expect(attribuerLEmplacement(assis(net), 1, 1)).toBe(net);
   });
 
   it('refusé sur un emplacement occupé ou vers un siège hors de la table : le réseau est rendu inchangé', () => {
     const hote = { ...hoteADeuxInvites(), rangs: { 'soldat-de-test': 1 } };
-    expect(refusDAttribuerLEmplacement(hote, groupe, 1, 2)).toBe(t('coop.assign.slotTaken'));
-    expect(attribuerLEmplacement(hote, groupe, 1, 2)).toBe(hote);
-    expect(refusDAttribuerLEmplacement(hote, groupe, 0, 7)).toBe(SIEGE_INCONNU);
-    expect(attribuerLEmplacement(hote, groupe, 0, 7)).toBe(hote);
+    expect(refusDAttribuerLEmplacement(assis(hote, groupe), 1, 2)).toBe(t('coop.assign.slotTaken'));
+    expect(attribuerLEmplacement(assis(hote, groupe), 1, 2)).toBe(hote);
+    expect(refusDAttribuerLEmplacement(assis(hote, groupe), 0, 7)).toBe(SIEGE_INCONNU);
+    expect(attribuerLEmplacement(assis(hote, groupe), 0, 7)).toBe(hote);
   });
 });
 
@@ -112,32 +116,32 @@ describe('emplacementsDuGroupe', () => {
 
   it('chaque héros à son rang ; un rang sans héros reste vide en place', () => {
     const net = { ...solo(), rangs: { a: 0, c: 2 } };
-    expect(emplacementsDuGroupe({ net, party: party('a', 'c') }).map((e) => e.heroId)).toEqual(['a', null, 'c', null]);
+    expect(emplacementsDuGroupe(assis(net, party('a', 'c'))).map((e) => e.heroId)).toEqual(['a', null, 'c', null]);
   });
 
   it('un héros sans rang va au premier rang vide, dans l’ordre du groupe', () => {
     const net = { ...solo(), rangs: { b: 0 } };
-    expect(emplacementsDuGroupe({ net, party: party('a', 'b', 'c') }).map((e) => e.heroId)).toEqual(['b', 'a', 'c', null]);
+    expect(emplacementsDuGroupe(assis(net, party('a', 'b', 'c'))).map((e) => e.heroId)).toEqual(['b', 'a', 'c', null]);
   });
 
   it('coop : le siège de l’emplacement et le siège du héros, qui diffèrent après une réattribution', () => {
     const net = { ...hoteADeuxInvites(), slots: [0, 1, 1, 0], ownership: { a: 1, b: 0 }, rangs: { a: 1, b: 0 } };
-    expect(emplacementsDuGroupe({ net, party: party('a', 'b') })).toEqual([
+    expect(emplacementsDuGroupe(assis(net, party('a', 'b')))).toEqual([
       { rang: 0, siege: 0, heroId: 'b', proprietaire: 0 },
       { rang: 1, siege: 1, heroId: 'a', proprietaire: 1 },
       { rang: 2, siege: 1, heroId: null, proprietaire: null },
       { rang: 3, siege: 0, heroId: null, proprietaire: null },
     ]);
     const reattribue = { ...net, ownership: { a: 2, b: 0 } };
-    expect(emplacementsDuGroupe({ net: reattribue, party: party('a', 'b') })[1]).toEqual({ rang: 1, siege: 1, heroId: 'a', proprietaire: 2 });
+    expect(emplacementsDuGroupe(assis(reattribue, party('a', 'b')))[1]).toEqual({ rang: 1, siege: 1, heroId: 'a', proprietaire: 2 });
   });
 
   it('le rang d’ajout : le premier emplacement vide du siège, sinon le premier vide, null groupe complet', () => {
     const net = { ...hoteADeuxInvites(), slots: [0, 1, 1, 0], rangs: { a: 1 } };
-    expect(rangDAjout({ net, party: party('a') }, 1)).toBe(2);
-    expect(rangDAjout({ net, party: party('a') }, 0)).toBe(0);
-    expect(rangDAjout({ net, party: party('a') }, 2)).toBe(0);
-    expect(rangDAjout({ net: solo(), party: party('a', 'b', 'c', 'd') }, 0)).toBeNull();
+    expect(rangDAjout(assis(net, party('a')), 1)).toBe(2);
+    expect(rangDAjout(assis(net, party('a')), 0)).toBe(0);
+    expect(rangDAjout(assis(net, party('a')), 2)).toBe(0);
+    expect(rangDAjout(assis(solo(), party('a', 'b', 'c', 'd')), 0)).toBeNull();
   });
 });
 
@@ -148,13 +152,13 @@ describe('siegesOfferts (#3009)', () => {
     h.id = id;
     return h;
   });
-  const etatHote = (net: Partial<NetState>, party: Combatant[]): EtatDeJeu => ({ ...etatInitialDuJeu(), party, net: { ...initialNet(), mode: 'hote', roomCode: 'ABC234', ...net } });
+  const etatHote = (net: Partial<NetState>, party: Combatant[]): EtatDeJeu => ({ ...etatInitialDuJeu(), party, tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, net: { ...initialNet(), mode: 'hote', roomCode: 'ABC234', ...net } });
 
   /** Ce que le choix `siege` de l'offre `id` annonce, lu dans `net`. */
   const annonce = (net: NetState, id: string, siege: number | null): boolean => {
     const [genre, cle] = id.split('/');
     if (genre === 'heros') return siegeDuHeros(net, cle) === siege;
-    if (genre === 'emplacement') return net.slots[Number(cle)] === siege;
+    if (genre === 'emplacement') return (net.slots[Number(cle)] ?? 0) === siege;
     return (net.gmSeat ?? null) === siege;
   };
 
@@ -184,8 +188,8 @@ describe('siegesOfferts (#3009)', () => {
   };
 
   it('Z1 : aucune offre en mode `local` ni en mode `invite`', () => {
-    expect(siegesOfferts({ net: solo(), party: HEROS.slice(0, 2) })).toEqual([]);
-    expect(siegesOfferts({ net: inviteAnna(), party: HEROS.slice(0, 2) })).toEqual([]);
+    expect(siegesOfferts(assis(solo(), HEROS.slice(0, 2)))).toEqual([]);
+    expect(siegesOfferts(assis(inviteAnna(), HEROS.slice(0, 2)))).toEqual([]);
   });
 
   it('Z2 : à deux sièges, un héros et trois emplacements vides, une offre par héros, par emplacement vide, et le rôle MJ, chacune jouée', () => {

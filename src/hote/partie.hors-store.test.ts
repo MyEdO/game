@@ -10,6 +10,7 @@ import { PREFERENCES } from '../noyau/preferences';
 import { t } from '../i18n';
 import type { Combatant, Jeton, ResultatDeLAppel } from '../noyau/index';
 import { catalogueDeLaPartie } from './contenu';
+import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -88,7 +89,7 @@ describe('l’ouverture d’une partie', () => {
   it('le héros que le noyau persiste passe par le service `persisterLeHeros` que l’hôte fournit (#3041)', () => {
     const persistes: Combatant[] = [];
     // Hors combat : en combat, le background ne s'édite pas (`refusDuBackground`, `noyau/verrousDeFiche.ts`).
-    const { partie } = ouvrirLaPartie(CATALOGUE, nouvelEntete(CATALOGUE, 'entrainement', { graine: 7 }), (heros) => void persistes.push(heros));
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'entrainement', { graine: 7 }), (heros) => void persistes.push(heros));
     try {
       expect(partie.etat().battle, 'témoin : la partie s’ouvre hors combat').toBeFalsy();
       const id = partie.etat().party[0].id;

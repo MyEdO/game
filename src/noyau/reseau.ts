@@ -78,8 +78,8 @@ export function creerActionsDuReseau(get: Get, set: Set) {
       affecter(refusDAttribuerLeHeros(net, party, heroId, siege), (n) => attribuerLeHeros(n, party, heroId, siege));
     },
     affecterLEmplacementAuSiege: (emplacement, siege) => {
-      const { net, party } = get();
-      affecter(refusDAttribuerLEmplacement(net, party, emplacement, siege), (n) => attribuerLEmplacement(n, party, emplacement, siege));
+      const s = get();
+      affecter(refusDAttribuerLEmplacement(s, emplacement, siege), (net) => attribuerLEmplacement({ ...s, net }, emplacement, siege));
     },
     affecterLeSiegeMJ: (siege) => affecter(refusDuSiegeMJ(get().net, siege), (n) => poserLeSiegeMJ(n, siege)),
     transmettreLesIntentions: (envoyer) => {

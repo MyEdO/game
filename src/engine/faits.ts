@@ -9,7 +9,7 @@ import { conditionLabel, refLabel } from '../data';
 import { t, pluriel } from '../i18n';
 import type { SensDuPrix } from './bargain';
 import { ligneDeTexte, type EntreeDuJournal } from './journal';
-import { formatMoney, fromBrass } from './money';
+import { formatMoney, fromBrass, type Money } from './money';
 import { nomDe } from './nom';
 import { campOf, type Camp } from './relations';
 import type { CodexTarget } from './ruleRefs';
@@ -90,6 +90,14 @@ export interface FaitDeLocalisation extends FaitSurUneCible {
   valeur: HitLocation;
 }
 
+/** Le prix d'un négoce marchandé. */
+export interface PrixDuNegoce {
+  /** Le prix avant Marchandage. */
+  de: Money;
+  /** Le prix conclu. */
+  vers: Money;
+}
+
 /** Un prix marchandé. */
 export interface FaitDePrix extends FaitSurUneCible {
   genre: 'prix';
@@ -97,6 +105,9 @@ export interface FaitDePrix extends FaitSurUneCible {
   valeur: number;
   /** Le prix d'un achat ou d'une vente. */
   sens: SensDuPrix;
+  /** Le prix avant Marchandage et le prix conclu ; absent quand le Marchandage ne porte sur aucun prix unique (le
+   *  marchand). */
+  prix?: PrixDuNegoce;
 }
 
 /** Ce qu'un fait a fait d'un objet : `usee` (un point perdu), `brisee` (inutilisable), `lachee` (tombée des mains),
@@ -130,9 +141,10 @@ const aUneLigne = (f: FaitApplique): f is FaitAvecLigne => GENRE_AVEC_LIGNE[f.ge
 export const faitDObjet = (cible: Pick<Combatant, 'id' | 'kind'>, objet: FaitDObjet['objet'], issue: IssueDObjet): FaitDObjet =>
   ({ genre: 'objet', cible: cible.id, camp: campOf(cible), objet, valeur: issue === 'usee' || issue === 'brisee' ? -1 : 0, issue });
 
-/** Le fait de prix de `valeur` points de pourcentage (signée) dans le sens `sens`, marchandé par `cible`. */
-export const faitDePrix = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, sens: SensDuPrix): FaitDePrix =>
-  ({ genre: 'prix', cible: cible.id, camp: campOf(cible), valeur, sens });
+/** Le fait de prix de `valeur` points de pourcentage (signée) dans le sens `sens`, marchandé par `cible`, du `prix`
+ *  avant Marchandage au prix conclu s'il en porte un. */
+export const faitDePrix = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, sens: SensDuPrix, prix?: FaitDePrix['prix']): FaitDePrix =>
+  ({ genre: 'prix', cible: cible.id, camp: campOf(cible), valeur, sens, ...(prix ? { prix } : {}) });
 
 /** Le fait d'argent de `valeur` sous de cuivre (signée) sur `cible`. */
 export const faitDArgent = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number): FaitDArgent =>

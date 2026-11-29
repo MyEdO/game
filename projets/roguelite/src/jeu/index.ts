@@ -3,7 +3,7 @@
  * celles du noyau (`../noyau`) ; la boucle ne tient que le jeu et ses valeurs d'adaptation. Tout l'aléa passe par le
  * RNG à graine du moteur, jamais par `Math.random`. Seule entrée de la boucle pour l'interface.
  */
-export type { QualiteDeRepos } from '../noyau';
+export { TAILLE_DU_GROUPE, type QualiteDeRepos } from '../noyau';
 export * from './valeurs';
 export * from './etat';
 export * from './village';

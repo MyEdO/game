@@ -23,6 +23,7 @@ import {
   type MerchantState,
 } from './merchantFlow';
 import { totalDesBourses } from './bourseFlow';
+import { refusDeDecisionDeGroupe } from './netOwnership';
 import { fenetreDuJeu } from './combatAuto';
 import { VERBE_DE_CHOIX, type AxeDe, type ChoixDesFenetres } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
@@ -106,6 +107,7 @@ function etalDe(s: Jeu, m: MerchantState): FamilleEnVue[] {
 export function marchandEnVue(s: Jeu): MarchandEnVue | null {
   const m = fenetreDuJeu(s)?.cle === 'marchand' ? s.merchant : null;
   if (!m) return null;
+  const duMonde = refusDeDecisionDeGroupe(s);
   const devis = devisDuPanier(m, contexteDAchat(s, m));
   const resolveTrapping = objetDuNarratif(s.campaignNarratif);
   const vente = devisDeVente(m, s.party, resolveTrapping);
@@ -117,7 +119,7 @@ export function marchandEnVue(s: Jeu): MarchandEnVue | null {
     panier: {
       lignes: devis.lignes.map((l) => ({ id: l.id, nom: catalogEntryOf(l.id)?.label ?? l.id, qty: l.qty, unitaire: l.unitaire, sousTotal: l.sousTotal, oter: choix('oterDuPanier', l.id) })),
       total: devis.total,
-      payer: { geste: choix('payer', true), refus: devis.refus },
+      payer: { geste: choix('payer', true), refus: duMonde ?? devis.refus },
     },
     vente: {
       heros: s.party.map((h) => ({
@@ -128,7 +130,7 @@ export function marchandEnVue(s: Jeu): MarchandEnVue | null {
         })),
       })),
       total: vente.total,
-      vendre: { geste: choix('vendre', true), refus: vente.refus },
+      vendre: { geste: choix('vendre', true), refus: duMonde ?? vente.refus },
     },
   };
 }

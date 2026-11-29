@@ -8,6 +8,7 @@
  *
  * Restauration `afterEach` par le seam lui-même : aucun test ne touche un dataset autrement.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import {
@@ -181,12 +182,12 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
     const premiere = rangees[0];
     const de = premiere.min;
     if (de === null) throw new Error('miscast-mineure : la première rangée a une borne basse ouverte');
-    expect(rollMiscast('mineure', makeRNG(1), 0, undefined, de).label).toBe(premiere.label);
+    expect(rollMiscast('mineure', makeRNG(1), 0, undefined, de, catalogueDuProcessus()).label).toBe(premiere.label);
 
     setDataset('imparfaiteMineure', rangees.map((r) => (r.id === premiere.id ? { ...r, label: 'Contrecoup révisé QC' } : r)));
 
     expect(miscastRowAt('miscast-mineure', de).label).toBe('Contrecoup révisé QC');
-    expect(rollMiscast('mineure', makeRNG(1), 0, undefined, de).label).toBe('Contrecoup révisé QC');
+    expect(rollMiscast('mineure', makeRNG(1), 0, undefined, de, catalogueDuProcessus()).label).toBe('Contrecoup révisé QC');
   });
 
   it('un véhicule de voyage ÉDITÉ ou NEUF : `travelVehicles` et les libellés de mode le servent', () => {

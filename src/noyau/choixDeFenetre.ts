@@ -43,7 +43,7 @@ import {
 import {
   activitesDuNavireEnResolution, plafondDeMiseDOpportunite, plafondDePlanque, seaActivitiesCatalog, seaActivityBlocked, seaActivityRefus,
 } from './seaActivities';
-import { decidingSeat } from './netOwnership';
+import { decidingSeat, refusDeDecisionDeGroupe } from './netOwnership';
 import { seatOwns } from './sieges';
 import type { IdDeHeros, IdDeRangee } from './designations';
 import { herosDeLaSeance, type AxeDuGroupe, type AxeDuHerosDeLaSeance } from './partyFlow';
@@ -441,7 +441,7 @@ export const OUVERTS_DU_CHOIX = {
   port: choixDuMarche('port'),
   marcheDeTerre: choixDuMarche('marcheDeTerre'),
   ecranDuLieu: { entrer: reglage('ecranDuLieu', 'entrer', (s) => entreesDuLieu(s).map((p) => ouverte(p.id, p.label, refusDEntrerAuPoint(s, p)))) },
-  // LDB 05 l.793-841, LDB 17 l.81 : chaque case se coche ou se décoche jusqu'à la fin de la séance, par l'hôte.
+  // LDB 05 l.793-841, LDB 17 l.81 : chaque case se coche ou se décoche jusqu'à la fin de la séance, par le siège du monde.
   finDeSeance: {
     ambitionCourte: caseDuGroupe('ambitionCourte'),
     ambitionLongue: caseDuGroupe('ambitionLongue'),
@@ -505,7 +505,7 @@ export function semaineAReprendre(s: Jeu): boolean {
 
 /** Ce qui refuse le choix venu d'une frontière (JSON d'un hôte, intention d'un siège) : un choix que la fenêtre ne
  *  déclare pas, une fenêtre fermée, une rangée absente d'un choix de rangée, ou posée sur un choix de la fenêtre, le choix
- *  de l'hôte dans l'état d'un invité, le choix du héros d'un autre siège, une valeur que l'état n'ouvre pas ou hors de
+ *  du monde au siège qui ne le tient pas (`refusDeDecisionDeGroupe`), le choix du héros d'un autre siège, une valeur que l'état n'ouvre pas ou hors de
  *  ses bornes, ou la raison qui la ferme ; `null` : il se joue. */
 export function refusDuChoix(s: Jeu, fenetre: unknown, axe: unknown, valeur: unknown, pid?: unknown): string | null {
   return estFenetreAChoix(fenetre) && estAxeDe(fenetre, axe)
@@ -519,7 +519,8 @@ export function refusDuChoixNomme(s: Jeu, fenetre: FenetreAChoix, axe: AxeDuChoi
   const declaration = garanti(declarationDuChoixNomme(fenetre, axe), `${fenetre}.${axe}`, 'choix déclaré');
   if (!garanti(fenetreDuRegistre(fenetre), fenetre, 'fenêtre à choix').ouverte(s)) return t('choix.refus.fermee');
   if ((pid !== undefined) !== (declaration.portee === 'rangee')) return t('choix.refus.rangee');
-  if (declaration.qui === 'hote' && s.net.mode === 'invite') return t('choix.refus.hoteSeul');
+  const duMonde = declaration.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
+  if (duMonde) return duMonde;
   if (declaration.portee === 'rangee' && declaration.qui === 'proprietaire' && !seatOwns(s, decidingSeat(s), pid as IdDeHeros)) return t('choix.refus.autreSiege');
   const lu = reglageDuChoixDeFenetre(s, fenetre, axe, pid);
   if (lu.bornes) return dansLesBornes(valeur, lu.bornes) ? null : t('choix.refus.bornes');

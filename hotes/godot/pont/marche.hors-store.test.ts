@@ -8,6 +8,9 @@ import { afterEach, describe, it, expect } from 'vitest';
 import { drainer, table, gestesDessines } from './pont.testkit';
 import type { Bouton, Choix, Element, Entite, Formulaire, Saisie } from '../../../src/hote/elements';
 import type { Pont, Suite } from './pont';
+import type { DetailDePrix } from '../../../src/noyau/jetsEnVue';
+import { formatMoney } from '../../../src/engine/money';
+import { t } from '../../../src/i18n';
 
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; });
@@ -72,7 +75,9 @@ describe('le marché de cargaison par le pont', () => {
     const jete = jouer({ type: 'jetLancer', args: ['cascade'] });
     const prixDe = (x: Suite) => x.vue.projection.jets.flatMap((j) => j.lignes.flatMap((l) => l.consequences ?? [])).filter((f) => f.genre === 'prix');
     const prevu = prixDe(jete);
-    expect(prevu, 'le prix que la validation appliquera, projeté avant elle').toEqual([expect.objectContaining({ genre: 'prix', detail: { sens: 'achat' } })]);
+    expect(prevu, 'le prix que la validation appliquera, projeté avant elle, du prix plein au prix conclu').toEqual([expect.objectContaining({ genre: 'prix', detail: { sens: 'achat', prix: { de: expect.any(Object), vers: expect.any(Object) } } })]);
+    const { de } = (prevu[0].detail as DetailDePrix).prix!;
+    expect(choix.valeurs[1].libelle, 'le prix de départ est le prix plein du choix « Acheter »').toBe(t('cargo.acheterA', { prix: formatMoney(de) }));
     expect(prixDe(jouer({ type: 'jetValider', args: ['cascade'] })), 'le prix appliqué, au bilan de la fenêtre, est le prix prévu').toEqual(prevu);
     const achete = jouer({ type: 'fenetreFermer', args: ['cascade'] });
     expect(achete.vue.projection.fenetre?.cle, 'la halle reprend la main').toBe('marcheDeTerre');

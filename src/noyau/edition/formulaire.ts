@@ -94,7 +94,7 @@ function cleExigeeParSonRecord(lire: (chemin: readonly Segment[]) => PointDuChem
  *  (`ecritureOfferte`), ce qu'un porteur exige (`exigeParSonPorteur`) ou la clé que son record exige
  *  (`cleExigeeParSonRecord`, sous le catalogue `cat`), ses choix `choix` et le `Source/` `source` de ses adresses. */
 export function champsDuFormulaire({ noeud, champs }: FormeDuFormulaire, donnee: unknown, choix: ChoixDuFormulaire, source: SourceDeLEdition, cat: Catalogue): FieldDesc[] {
-  const decrits = inferFields([donnee as Record<string, unknown>], { noeud, niveau: 'profondeur' });
+  const decrits = inferFields([donnee as Record<string, unknown>], { noeud, niveau: 'profondeur' }, cat);
   const lire = lecteurDesPoints(noeud, donnee);
   const contexte: ContexteDuChamp = {
     offert: (chemin) => cheminOffert(champs, chemin) && !estCheminDerive(noeud, donnee, chemin),

@@ -11,15 +11,13 @@ import { HostSession, GuestSession } from './session';
 import { ouvrirLeBanc, type Banc } from '../../noyau/banc.testkit';
 import { draineCascade } from '../../noyau/cascade.testkit';
 import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';
+import { intentAllowedFor } from '../../noyau/netOwnership';
 import { battleActivityById, peutTenterAction } from '../../noyau/massBattleFlow';
 import { createHero } from '../../engine/character';
 import { withBourseMoney } from '../../engine/bourse';
 import type { Combatant } from '../../engine/types';
 import type { NetState } from '../../noyau/etat';
 import { t } from '../../i18n';
-
-/** Texte FIGÉ du refus d'un geste de groupe chez l'invité. */
-const HOTE_SEUL = 'L’hôte seul ouvre la table de jeu.';
 
 /** Un héros riche, à PX, qui doit une Faveur Mineure. */
 function heros(label: string, seed: number): Combatant {
@@ -113,15 +111,16 @@ describe('Interlude en coop : l’invité est refusé sur le héros d’un autre
   });
 });
 
-describe('Interlude en coop : la table de taverne est celle de l’hôte', () => {
-  it('dans le store de l’invité, ouvrir la table et jouer une partie sont refusés, et le refus se dit', () => {
+describe('Interlude en coop : le siège du monde ouvre la table de taverne, chaque joueur y mise son héros (#4813)', () => {
+  it('l’ouverture est au siège du monde ; la partie, au siège du héros qui défie', () => {
     const [a, b] = [heros('Hôtelier', 1601), heros('Invitée', 1602)];
-    const banc = ouvrirLeBanc({ reglesMaison: { 'jeux-de-taverne': true }, etat: { party: [a, b], net: { ...NET_DE_L_HOTE(b.id), mode: 'invite', mySeat: 1 } } });
-    const journal = banc.getState().journal.length;
-    banc.actions.ouvrirLesJeux();
-    banc.actions.jouerALaTaverne(b.id, { gameId: 'dominos', opponent: { kind: 'heros', id: a.id } });
+    const banc = ouvrirLeBanc({ reglesMaison: { 'jeux-de-taverne': true }, etat: { party: [a, b], net: NET_DE_L_HOTE(b.id) } });
+    const partie = { gameId: 'dominos', opponent: { kind: 'heros', id: a.id } };
+    expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'jouerALaTaverne', [b.id, partie])), 'le héros de l’invité').toEqual([1]);
+    expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'jouerALaTaverne', [a.id, partie])), 'le héros de l’hôte').toEqual([0]);
+    expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'ouvrirLesJeux', []), 'l’invité n’est pas le siège du monde').toBe('refusee');
     expect(banc.getState().tavernGames).toBeNull();
-    expect(banc.getState().sequence ?? null).toBeNull();
-    expect(banc.getState().journal.map((e) => e.texte).slice(journal)).toEqual([HOTE_SEUL, HOTE_SEUL]);
+    expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'ouvrirLesJeux', [])).toBe('appliquee');
+    expect(banc.getState().tavernGames, 'le siège du monde ouvre la table').not.toBeNull();
   });
 });

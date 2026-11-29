@@ -21,6 +21,7 @@
  */
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { libelleDeLaFermeture } from './libelles';
 import type { Combatant, Difficulty, ReverseQuery } from '../engine/types';
@@ -249,7 +250,7 @@ export interface RollFlowLens<P extends PendingBase, Slot extends PendingBase = 
   applyRoll: (s: Jeu, slot: Slot, actor: Combatant, get: Get, tr: TestResult, p: P) => Partial<Slot> | null;
   /** Cible du dé de l'acteur (valeur ≤ = réussite) → source de `maxForcedRoll`/`evaluateTest`. ABSENT ⇒ le
    *  flux ne construit jamais de dé forcé (opposé binaire → `forceWin` ; pas de picker → pas de setForcedRoll). */
-  dieTarget?: (slot: Slot, actor: Combatant) => number | null;
+  dieTarget?: (slot: Slot, actor: Combatant, s?: Jeu & Partial<CatalogueDeLaPartie>) => number | null;
   /** Plancher de DR d'une réussite forcée (défaut 1 ; opposé attaque/défense : DR de l'opposant + 1). */
   floorSL?: (slot: Slot, actor: Combatant) => number;
   /** forceSuccess « sans re-dériver le dé » : opposé BINAIRE (→ issue « success ») ou flip-success simple.
@@ -726,18 +727,18 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   // forcer ? » et renvoie `null` sur une réussite — le joueur pourrait alors CHOISIR son dé de Résilience
   // (LDB 17 l.68) sur un Test qu'il vient de forcer, et le sélecteur disparaîtrait sous ses doigts.
   // Avant le jet, repli sur `dieTarget` (la cible n'existe encore nulle part ailleurs).
-  const lensDieTarget = (slot: Slot, actor: Combatant | undefined): number | null =>
-    (L?.actorTR(slot) ? cibleBrute(L.actorTR(slot)!) : null) ?? (actor && L?.dieTarget ? L.dieTarget(slot, actor) : null);
+  const lensDieTarget = (slot: Slot, actor: Combatant | undefined, s?: Jeu): number | null =>
+    (L?.actorTR(slot) ? cibleBrute(L.actorTR(slot)!) : null) ?? (actor && L?.dieTarget ? L.dieTarget(slot, actor, s) : null);
   // ACCESSEUR DE DÉ, dérivé UNE fois : déclaré par la spec, sinon obtenu de la lentille (le jet POSÉ fait
   // foi — sa cible reste vraie une fois le Test réussi, là où `dieTarget` encode « reste-t-il à forcer ? »
   // et s'éteint).
-  const dieRead: ((slot: Slot, actor: Combatant | undefined, p?: P) => ForcedPick | null) | undefined =
+  const dieRead: ((slot: Slot, actor: Combatant | undefined, p?: P, s?: Jeu) => ForcedPick | null) | undefined =
     spec.die?.read
     ?? (L
-      ? (slot: Slot, actor: Combatant | undefined) => {
+      ? (slot: Slot, actor: Combatant | undefined, _p?: P, s?: Jeu) => {
           const tr = L.actorTR(slot);
           if (tr) return deDuJet(tr);
-          const tgt = lensDieTarget(slot, actor);
+          const tgt = lensDieTarget(slot, actor, s);
           return tgt == null ? null : { roll: bestForcedRoll(tgt), target: tgt, critable: false };
         }
       : undefined);
@@ -794,11 +795,11 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   };
   /** Le dé CHOISI (Résilience, slot `forcee`) ou FIXÉ (option « Dés fixés ») : un accesseur qui lit le dé du slot et
    *  sait réécrire son issue. Fenêtre de `opSetForcedRoll` ; l'option, elle, se juge au siège (`canFixDie`). */
-  const fermetureDuDeChoisi = (slot: Slot, actor: Combatant | undefined, p: P): FermetureDuJet | null => {
+  const fermetureDuDeChoisi = (slot: Slot, actor: Combatant | undefined, p: P, s: Jeu): FermetureDuJet | null => {
     if (!spec.caps?.forcer) return 'nonOffert';
     if (slot.forcee && !actor) return 'sansActeur';
     if (!fixable) return 'deNonFixable';
-    return dieRead?.(slot, actor, p) ? null : 'jetNonLance';
+    return dieRead?.(slot, actor, p, s) ? null : 'jetNonLance';
   };
   /** Résilience (LDB 17 l.68) : fenêtre UNIQUE de `forcerLaReussite`, lue par l'op et par `fermetures`. Avant le jet, le
    *  geste force sans dé quand le flux le sait, sinon il lance puis force. */
@@ -822,7 +823,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       ? () => {
           const cur = L.actorTR(loc.slot);
           if (L.forceWin) return L.forceWin(loc.slot, actor!, cur);
-          const tgt = L.dieTarget?.(loc.slot, actor!); if (tgt == null) return null;
+          const tgt = L.dieTarget?.(loc.slot, actor!, s); if (tgt == null) return null;
           const floor = L.floorSL?.(loc.slot, actor!) ?? 1;
           // « Vous choisissez le résultat » = LE MEILLEUR (LDB 17 l.68) : `bestForcedRoll` donne le dé DR-max
           // SELON la policy (01 en standard, le plus haut en Fast DR). Opposé : `floorSL` garantit d'emporter
@@ -861,7 +862,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         pactiser: impose ? 'jetImpose' : parActeur(() => fermetureDuPacte(vue, faits)),
         forcerLaReussite: fermetureDuForcage(s, get, p, slot, actor),
         // Le dé FIXÉ se juge au siège qui le pose (`canFixDie`) ; l'op ne le rejuge pas (`VerbesDeJet.jetImposerLeResultat`).
-        imposerLeResultat: fermetureDuDeChoisi(slot, actor, p) ?? (!slot.forcee && !canFixDie(s, actor?.id) ? 'desFixesInactifs' : null),
+        imposerLeResultat: fermetureDuDeChoisi(slot, actor, p, s) ?? (!slot.forcee && !canFixDie(s, actor?.id) ? 'desFixesInactifs' : null),
         resister: !spec.caps?.resister ? 'nonOffert' : temoin ? 'rangeeTemoin' : parActeur((a) => fermetureDeLaResistance(a, menace, rolled, spec.outcome(slot))),
         annuler: fermetureDeLAnnulation(s, p),
         inverser: typeof voie === 'string' ? voie : null,
@@ -914,7 +915,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     },
     // OÙ vit le dé de ce slot (LDB 17 l.68 : « vous choisissez le résultat ») : l'ACCESSEUR, point.
     picker: ((slot: Slot, actor: Combatant | undefined, st?: Jeu) =>
-      dieRead?.(slot, actor, st ? pendingOf(st) ?? undefined : undefined) ?? null) as RollFlowHandlers['picker'],
+      dieRead?.(slot, actor, st ? pendingOf(st) ?? undefined : undefined, st) ?? null) as RollFlowHandlers['picker'],
     fixable,
     lancer(get, set, pid) {
       const s = get(); const p = pendingOf(s); if (!p) return;
@@ -957,7 +958,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const s = get(); const p = pendingOf(s); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
       const actor = spec.actor(s, loc.slot, p);
-      const fermee = fermetureDuDeChoisi(loc.slot, actor, p);
+      const fermee = fermetureDuDeChoisi(loc.slot, actor, p, s);
       if (fermee) { refuserGesteDuSiege(get, set, libelleDeLaFermeture(fermee)); return; }
       // PROVENANCE du dé : slot `forcee` ⇒ Résilience (le point est déjà dépensé, le dé doit rester une
       // réussite) ; sinon ⇒ « dé fixé » (option de confort).
@@ -978,7 +979,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       // Un dé qui n'est pas un Test (`jetDuDe` nul : pourcentage, dé de table) se lit sans jet (`evaluateTest`) : rien
       // n'y est jeté, et la Résilience n'y achète que la réussite du dé choisi.
       const resolveChosen = (r: number) => {
-        const cur = dieRead?.(loc.slot, actor, p);
+        const cur = dieRead?.(loc.slot, actor, p, s);
         if (!cur || !dieWrite) return null;
         const jet = jetDuDe(s, loc.slot, actor, p);
         if (fixed) return dieWrite(s, loc.slot, actor, get, jet ? jeterLeDe(jet, r, cur.target, cur.base) : evaluateTest(r, cur.target, cur.base), p);
@@ -1008,7 +1009,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       // CIBLE : `lensDieTarget` (le jet POSÉ fait foi) — `dieTarget` seul s'éteint sur un Test déjà réussi,
       // et l'auto-succès du talent, offert APRÈS une réussite, se serait forcé contre une cible 0.
       const resolveResist = L
-        ? (sl: number) => { const cur = L.actorTR(loc.slot); const tgt = lensDieTarget(loc.slot, actor) ?? 0; return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(actor, L.teste(s, loc.slot, actor!, p)), 1, tgt, sl, cur?.base), p); }
+        ? (sl: number) => { const cur = L.actorTR(loc.slot); const tgt = lensDieTarget(loc.slot, actor, s) ?? 0; return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(actor, L.teste(s, loc.slot, actor!, p)), 1, tgt, sl, cur?.base), p); }
         : (sl: number) => spec.resolve(s, loc.slot, actor, get, { sl }, p);
       opResist(slot, actor, spec.rolled(loc.slot), spec.outcome(loc.slot), resolveResist, loc.commit);
     },

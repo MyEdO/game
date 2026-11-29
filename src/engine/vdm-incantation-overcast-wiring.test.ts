@@ -5,16 +5,24 @@
  * garde de non-régression du Livre de base, le volet ON rougit si le point de lecture est
  * débranché.
  */
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { ligneDeTexte } from './journal';
-import { setRule, resetRule } from './policy';
 import { evaluateMissile, missileDamageSL, type CastResult } from './magic';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 
-const RULE = 'magie-vdm-incantation';
-
-afterEach(() => resetRule(RULE));
+const OFF = catalogueDeTest(LIVRE_D_INCANTATION);
+const ON = catalogueDeTest({
+  ...LIVRE_D_INCANTATION,
+  regles: { 'magie-vdm-incantation': true },
+  'surincantation.json': {
+    id: 'surincantation', type: 'surincantation', label: 'Surincantation témoin',
+    source: { book: 'vents-de-la-magie', page: 23 },
+    entries: [{ id: 'palier-temoin', label: 'Palier témoin', seuil: 3, targets: 1, damage: 7, range: 2, zone: 2, duration: 2 }],
+  },
+});
 
 function mk(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -34,23 +42,20 @@ const crit = (sl: number): CastResult => ({ cast: true, roll: 44, target: 60, sl
 
 describe('missileDamageSL — axe Dégâts (`VDM 02 l.198,207-215`)', () => {
   it('CÂBLAGE : le même appel ne rend pas le même DR ajouté selon l’option', () => {
-    expect(missileDamageSL(3, 0)).toBe(3);
-    setRule(RULE, true);
-    expect(missileDamageSL(3, 0)).toBe(0);
+    expect(missileDamageSL(3, 0, 'arcane', OFF)).toBe(3);
+    expect(missileDamageSL(3, 0, 'arcane', ON)).toBe(0);
   });
 
   it('option ON, 0 DR alloué à l’axe Dégâts : le nerf reste sec (aucune contrepartie)', () => {
-    setRule(RULE, true);
-    expect(missileDamageSL(3, 0)).toBe(0);
+    expect(missileDamageSL(3, 0, 'arcane', ON)).toBe(0);
   });
 
-  it('option ON, 3 DR alloués à l’axe Dégâts : +3 Dégâts (palier 3 du Tableau)', () => {
-    setRule(RULE, true);
-    expect(missileDamageSL(3, 3)).toBe(3);
+  it('option ON, 3 DR alloués à l’axe Dégâts : +7 Dégâts selon le palier du catalogue', () => {
+    expect(missileDamageSL(3, 3, 'arcane', ON)).toBe(7);
   });
 
   it('option OFF : les DR alloués à l’axe Dégâts sont ignorés (aucun axe au Livre de base)', () => {
-    expect(missileDamageSL(3, 3)).toBe(3); // = Math.max(0, sl), pas de 2e composante
+    expect(missileDamageSL(3, 3, 'arcane', OFF)).toBe(3); // = Math.max(0, sl), pas de 2e composante
   });
 });
 
@@ -59,14 +64,12 @@ describe('evaluateMissile — le Projectile magique regagne ses Dégâts (`VDM 0
   const target = mk({ id: 't', kind: 'ennemi' }); // BE 3, aucune PA
 
   it('option ON SANS allocation à l’axe Dégâts : le nerf de `missileDamageSL` reste sec', () => {
-    setRule(RULE, true);
-    const r = evaluateMissile(caster, target, projectile as never, crit(3));
+    const r = evaluateMissile(caster, target, projectile as never, crit(3), undefined, 0, ON);
     expect(r.damage).toBe(4 + 4); // Dégâts du Sort + BFM, DR non ajouté
   });
 
   it('option ON AVEC 3 DR alloués à l’axe Dégâts : les Dégâts sont réparés', () => {
-    setRule(RULE, true);
-    const r = evaluateMissile(caster, target, projectile as never, crit(3), undefined, 3);
-    expect(r.damage).toBe(4 + 4 + 3); // Dégâts du Sort + BFM + bonus de Surincantation (palier 3)
+    const r = evaluateMissile(caster, target, projectile as never, crit(3), undefined, 3, ON);
+    expect(r.damage).toBe(4 + 4 + 7); // Dégâts du Sort + BFM + bonus du palier témoin
   });
 });

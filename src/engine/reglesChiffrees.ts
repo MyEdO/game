@@ -13,6 +13,8 @@
  */
 import { findRegleById, type RangeeDeRegleData, type RegleData, type TestDeRegleData } from '../data';
 import { memoParVersion } from '../data/versionDataset';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { DIFFICULTY_MODIFIERS, type ModLine } from './types';
 import { findTierEntry } from './tables';
 import {
@@ -20,35 +22,48 @@ import {
   type CodexTarget, type RegleChiffree, type RangeeDe, type RegleATest, type TestDe,
 } from './ruleRefs';
 
-/** L'index vivant d'un champ à clé des fiches (`rangees`, `tests`), contrôlé contre son vocabulaire. */
+/** Index des entrées d'une fiche, contrôlé contre les clés déclarées dans le vocabulaire. */
+function champDeLaFiche<C extends 'rangees' | 'tests'>(
+  id: string, fiche: RegleData | undefined, champ: C, attendues: readonly string[], nom: string,
+): Map<string, NonNullable<RegleData[C]>[number]> {
+  if (!fiche) throw new Error(`Règle « ${id} » : aucune fiche dans regles.json.`);
+  type Entree = NonNullable<RegleData[C]>[number];
+  const lues = new Map(((fiche[champ] ?? []) as Entree[]).map((r) => [r.id, r]));
+  const manquantes = attendues.filter((cle) => !lues.has(cle));
+  const inconnues = [...lues.keys()].filter((cle) => !attendues.includes(cle));
+  if (manquantes.length || inconnues.length)
+    throw new Error(`Règle « ${id} » : ${champ} manquantes [${manquantes.join(', ')}], inconnues [${inconnues.join(', ')}] (${nom}, ruleRefs.ts).`);
+  return lues;
+}
+
+/** Index vivant du processus pour les lecteurs historiques. */
 function indexDuChamp<R extends string, C extends 'rangees' | 'tests'>(
   vocabulaire: Readonly<Record<R, readonly string[]>>, champ: C, nom: string,
 ): (id: R) => Map<string, NonNullable<RegleData[C]>[number]> {
-  type Entree = NonNullable<RegleData[C]>[number];
-  const lire = (id: R): Map<string, Entree> => {
-    const fiche = findRegleById(id);
-    if (!fiche) throw new Error(`Règle « ${id} » : aucune fiche dans regles.json.`);
-    const lues = new Map(((fiche[champ] ?? []) as Entree[]).map((r) => [r.id, r]));
-    const attendues: readonly string[] = vocabulaire[id];
-    const manquantes = attendues.filter((cle) => !lues.has(cle));
-    const inconnues = [...lues.keys()].filter((cle) => !attendues.includes(cle));
-    if (manquantes.length || inconnues.length)
-      throw new Error(`Règle « ${id} » : ${champ} manquantes [${manquantes.join(', ')}], inconnues [${inconnues.join(', ')}] (${nom}, ruleRefs.ts).`);
-    return lues;
-  };
-  const index = memoParVersion('regles', () => new Map((Object.keys(vocabulaire) as R[]).map((r) => [r, lire(r)])));
+  const index = memoParVersion('regles', () => new Map((Object.keys(vocabulaire) as R[]).map((id) =>
+    [id, champDeLaFiche(id, findRegleById(id), champ, vocabulaire[id], nom)])));
   return (id) => index().get(id)!;
 }
 
 const rangees = indexDuChamp(RANGEES_DE_REGLE, 'rangees', 'RANGEES_DE_REGLE');
 const tests = indexDuChamp(TESTS_DE_REGLE, 'tests', 'TESTS_DE_REGLE');
+const testsDesFiches = memoParIdentite((_cat: Catalogue) => new Map<RegleATest, Map<string, TestDeRegleData>>());
+
+function testsSousCatalogue(id: RegleATest, cat: Catalogue): Map<string, TestDeRegleData> {
+  const index = testsDesFiches(cat);
+  const connus = index.get(id);
+  if (connus) return connus;
+  const lus = champDeLaFiche(id, entreeDe('regles', id, cat), 'tests', TESTS_DE_REGLE[id], 'TESTS_DE_REGLE');
+  index.set(id, lus);
+  return lus;
+}
 
 /** Un Test que nomme une règle, tel que son ouvreur le pose : compétence, Difficulté et libellé de l'entrée. */
 export type TestNomme = Readonly<TestDeRegleData['test'] & { label: string }>;
 
 /** Le Test `cle` que nomme la règle `id` : une copie neuve à chaque lecture, jamais l'objet de la fiche. */
-export function testDeRegle<R extends RegleATest>(id: R, cle: TestDe<R>): TestNomme {
-  const entree = tests(id).get(cle)!;
+export function testDeRegle<R extends RegleATest>(id: R, cle: TestDe<R>, cat?: Catalogue): TestNomme {
+  const entree = (cat ? testsSousCatalogue(id, cat) : tests(id)).get(cle)!;
   return { ...structuredClone(entree.test), label: entree.label };
 }
 

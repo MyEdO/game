@@ -1,8 +1,8 @@
 /**
  * LE MENEUR COMMUN DÉSIGNÉ PAR LE SIÈGE DU MONDE (#4530). Question tenue ici : le siège du monde désigne un héros
  * debout (`designerLeMeneur`) ; qui marche, qui porte la lampe, qui la projection met en tête, et qui mène quand ce héros
- * tombe, se relève, quitte le groupe ou y revient ? Et quel siège peut le désigner, par l'intention routée comme par le
- * geste local de l'hôte ?
+ * tombe, se relève, quitte le groupe ou y revient ? Et quel siège peut le désigner, par l'intention routée comme par
+ * l'intention locale de la partie (`refusDeLIntention`, #4813) ?
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -158,10 +158,11 @@ describe('le siège du monde désigne le meneur — intention routée', () => {
     expect(banc.getState().meneurChoisi).toBe(B);
   });
 
-  it('en combat : refusé', () => {
+  it('en combat : la route dit qui (le siège du monde), le geste refuse quand', () => {
     poser([hero(A), hero(B)], HOTE);
     banc.setState({ battle: { combatants: banc.getState().party } as never });
-    expect(intention(0, B)).toBe('refusee');
+    expect(intention(0, B)).toBe('appliquee');
+    expect(banc.getState().refus?.texte).toBe(t('meneur.refus.enCombat'));
     expect(banc.getState().meneurChoisi).toBeNull();
   });
 

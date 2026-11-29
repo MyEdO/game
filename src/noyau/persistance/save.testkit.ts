@@ -3,6 +3,7 @@
  * relecture (`lireSave`) et son chargement (`chargerLaSave`, règles maison posées), sans stockage d'hôte.
  */
 import { loadRuleOverrides, ruleOverrides } from '../../engine/policy';
+import { catalogueDu } from '../../engine/catalogueDu';
 import type { Banc } from '../banc.testkit';
 import { reposerPaquetDeCampagne } from '../monde/registreDesScenes';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './save';
@@ -15,9 +16,10 @@ export function sauverLeBanc(banc: Banc): string {
 /** Charge la save `texte` sur le banc ouvert, qui en enregistre le paquet de campagne (`reposerPaquetDeCampagne`) ;
  *  lève si elle est refusée. */
 export function chargerSurLeBanc(banc: Banc, texte: string): void {
-  const lue = lireSave(texte);
+  const cat = catalogueDu(banc.getState());
+  const lue = lireSave(texte, cat);
   if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
-  const { etat, regles } = chargerLaSave(lue);
+  const { etat, regles } = chargerLaSave(lue, cat);
   banc.setState(etat);
   reposerPaquetDeCampagne(etat.campaignDoc);
   loadRuleOverrides(regles);

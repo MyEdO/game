@@ -236,16 +236,10 @@ function tavernTestSpec(game: TavernGame): TestDesigne {
   return { skill: { id: 'pari' } };
 }
 
-/** La table de taverne est PARTAGÉE (une seule séquence) : seul l'hôte l'ouvre et y fait jouer ; un siège
- *  invité est refusé. */
-export function refusDeTableDHote(s: Pick<Jeu, 'net'>): string | null {
-  return s.net.mode === 'invite' ? t('tavern.hoteSeul') : null;
-}
-
-/** Refus d'ouvrir la table : table d'hôte (`refusDeTableDHote`), puis option `jeux-de-taverne`
- *  éteinte. Verdict UNIQUE du geste, de l'Effet qui l'ouvre et de l'écran ; `null` s'il ouvre. */
-export function refusDOuvrirLaTaverne(s: Pick<Jeu, 'net'>): string | null {
-  return refusDeTableDHote(s) ?? (rule('jeux-de-taverne') ? null : t('tavern.optionEteinte'));
+/** Refus d'ouvrir la table : option `jeux-de-taverne` éteinte. Verdict UNIQUE du geste, de l'Effet qui l'ouvre et de
+ *  l'écran ; `null` s'il ouvre. */
+export function refusDOuvrirLaTaverne(): string | null {
+  return rule('jeux-de-taverne') ? null : t('tavern.optionEteinte');
 }
 
 /** OUVRE la table. `entityId` = le PNJ qui PROPOSE la partie (son dialogue vient de l'ouvrir) : la
@@ -439,14 +433,11 @@ export function refusDAdversaire(s: Jeu, gameId: string, challengerId: string, k
 }
 
 /**
- * Résout le réglage de la partie que le héros `heroId` défie, ou dit pourquoi elle ne s'ouvre pas : table d'hôte
- * (`refusDeTableDHote`), séquence déjà active, jeu inconnu, challenger absent, coéquipier d'un jeu
+ * Résout le réglage de la partie que le héros `heroId` défie, ou dit pourquoi elle ne s'ouvre pas : séquence déjà active, jeu inconnu, challenger absent, coéquipier d'un jeu
  * d'équipe, genre de vis-à-vis non offert (`refusDAdversaire`), vis-à-vis absent, profil de coéquipier inconnu, mise absente d'un jeu de pot. SOURCE
  * UNIQUE de `refusDeJouer` et de `jouerALaTaverne`.
  */
 function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie): PartiePrete | { refus: string } {
-  const refusHote = refusDeTableDHote(s);
-  if (refusHote) return { refus: refusHote };
   // RÉ-ENTRÉE REFUSÉE : `startSequence` ÉCRASE `state.sequence` — une partie en cours disparaîtrait
   // sans verdict, sa mise engagée perdue.
   if (s.sequence) return { refus: t('tavern.dejaEnCours') };

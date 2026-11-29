@@ -6,7 +6,8 @@
 // La forme d'un nœud se lit par `defDe`, ses enfants par `enfantsDe` (`src/data/schemas/grammaire/descente.ts`).
 import type { SchemaDef } from '../../../src/data/schemas/types';
 import { defDe, descendre, enfantsDe, declarationDEnfants } from '../../../src/data/schemas/grammaire/descente';
-import { valeursDe } from '../../../src/data/schemas/grammaire/meta';
+import { valeursSous } from '../../../src/data/schemas/grammaire/meta';
+import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { parUnitesDeCode } from '../../guards/lib/lister.mjs';
 
 /**
@@ -54,10 +55,10 @@ function classeZod(s: unknown, chemin: Chemin = RACINE): string {
     case 'literal':
       return `literal ${JSON.stringify(def.values)}`;
     case 'enum':
-      // Un enum NOMMÉ (`enumNomme`, `grammaire/valeurs.ts`) porte le libellé FR de chacune de ses
-      // options SUR SON NŒUD (#1694) : le relevé le dit, c'est ce qui distingue un vocabulaire dont
-      // l'atelier sait écrire les valeurs à l'écran d'un vocabulaire encore muet.
-      return `enum${valeursDe(s) ? ' nommé' : ''}(${Object.values(def.entries ?? {}).length})`;
+      // Un enum NOMMÉ (`valeursSous`, `grammaire/meta.ts`) porte le libellé FR de chacune de ses
+      // options, sur son nœud ou dans sa collection (#1694) : le relevé le dit, c'est ce qui distingue un
+      // vocabulaire dont l'atelier sait écrire les valeurs à l'écran d'un vocabulaire encore muet.
+      return `enum${valeursSous(s, catalogueDuProcessus()) ? ' nommé' : ''}(${Object.values(def.entries ?? {}).length})`;
     case 'array':
       return `array<${classeZod(d.element, c)}>`;
     case 'object':

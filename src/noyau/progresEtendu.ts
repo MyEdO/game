@@ -8,7 +8,8 @@ import { estJete, extendedTestStep, extendedTestSteps } from '../engine/tests';
 import { reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import { pasDePeur } from '../engine/psychology';
 import { dispelOwnSpellDR, focalisationPour } from '../engine/magic';
-import { findSpellById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, Weapon } from '../engine/types';
 
 /** L'arme que recharge `pr` aux mains de son `tireur` (`weaponUid` vide : l'arme sans objet, LDB 62 l.335). */
@@ -26,10 +27,10 @@ export function progresDeRecharge(pr: PendingReload, tireur: Combatant | undefin
 
 /** Progrès d'une Dissipation après son jet, depuis le cumul du lanceur sur CE Sort. Lu par
  *  `jetValider('dissipation')` et par la fenêtre. LDB 46 l.160 ; VDM 02 l.182-186 ; LDB 12 l.170-185 */
-export function progresDeDissipation(pd: PendingDispel, lanceur: Combatant): { prev: number; sl: number; step: ReturnType<typeof extendedTestStep> | null } {
+export function progresDeDissipation(pd: PendingDispel, lanceur: Combatant, cat: Catalogue = catalogueDuProcessus()): { prev: number; sl: number; step: ReturnType<typeof extendedTestStep> | null } {
   const prev = lanceur.dispel?.spellId === pd.spellId && lanceur.dispel.spellCasterId === pd.spellCasterId ? lanceur.dispel.total : 0;
   if (!pd.result) return { prev, sl: 0, step: null };
-  const sl = pd.result.sl + dispelOwnSpellDR(pd.spellCasterId === pd.casterId);
+  const sl = pd.result.sl + dispelOwnSpellDR(pd.spellCasterId === pd.casterId, cat);
   return { prev, sl, step: extendedTestStep(prev, { success: pd.result.success, sl }, pd.ni) };
 }
 
@@ -60,9 +61,9 @@ export function progresDActivite(pa: PendingActivity): (ReturnType<typeof extend
 /** Progrès d'une Focalisation après son jet, depuis la réserve du lanceur qui sert CE Sort (`focalisationPour`),
  *  vers son NI : une réussite cumule son `dr`, un échec son DR brut. Lu par `jetValider('focalisation')`.
  *  LDB 46 l.130 ; VDM 02 l.131 ; LDB 12 l.170-185 */
-export function progresDeFocalisation(pf: PendingFocus, lanceur: Combatant, ni: number): { prev: number; step: ReturnType<typeof extendedTestStep> | null } {
-  const sort = findSpellById(pf.spellId);
-  const prev = lanceur.focus && sort && focalisationPour(lanceur, sort) ? lanceur.focus.dr : 0;
+export function progresDeFocalisation(pf: PendingFocus, lanceur: Combatant, ni: number, cat: Catalogue = catalogueDuProcessus()): { prev: number; step: ReturnType<typeof extendedTestStep> | null } {
+  const sort = entreeDe('spells', pf.spellId, cat);
+  const prev = lanceur.focus && sort && focalisationPour(lanceur, sort, cat) ? lanceur.focus.dr : 0;
   const r = pf.result;
   if (!r) return { prev, step: null };
   return { prev, step: extendedTestStep(prev, { success: r.success, sl: r.success ? r.dr : r.sl ?? 0 }, ni) };

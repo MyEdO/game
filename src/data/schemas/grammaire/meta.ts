@@ -6,6 +6,10 @@
 import { defDe, enfantsDe } from './descente';
 import { z } from 'zod';
 import type { TypeEntite } from './ref';
+import { entreeDe, type Catalogue, type CleDeListe } from '../catalogue/catalogue';
+import { libelleDeLElement } from './cle-d-espace';
+import { LIBELLE_AU_LABEL } from './sourcesDeSpecs';
+import { tableTotale } from '../../../lib/tableTotale';
 import '../../../lib/zodEnFrancais';
 
 type InverseCodex =
@@ -44,6 +48,9 @@ export interface NomDeNoeud {
   /** Type de la forme canonique, lu par le rapport des consommateurs de la grammaire. */
   readonly typeNomme?: string;
   readonly opacite?: { nature: 'dispatch-op'; raison: string };
+  /** La collection du catalogue dont l'entrée de même id nomme chaque valeur (enum) ou chaque clé (objet) du nœud,
+   *  lue sous `cat` par `valeursSous` et `libellesDesCles`. */
+  readonly libellesAuCatalogue?: CleDeListe;
 }
 
 function verifierChamps(noeud: unknown, champs: Readonly<Record<string, MetaChamp>> | undefined): asserts champs is Readonly<Record<string, MetaChamp>> {
@@ -143,4 +150,27 @@ export function optionsDuNoeud(noeud: unknown): [string, string][] {
  */
 export function libelleDeValeur(noeud: unknown, valeur: string): string {
   return valeursDe(noeud)?.[valeur] ?? valeur;
+}
+
+/** Les valeurs (enum) ou les clés (objet) d'un nœud qui déclare `libellesAuCatalogue`, chacune nommée par le libellé de
+ *  l'entrée de même id de cette collection sous `cat`, sinon par son id ; `undefined` sans la déclaration. */
+function libellesAuCatalogue(noeud: unknown, cat: Catalogue): Readonly<Record<string, string>> | undefined {
+  const n = noyauEnum(noeud) ?? noeud;
+  const cle = nomDeNoeud(n)?.libellesAuCatalogue;
+  if (cle === undefined) return undefined;
+  const def = defDe(n);
+  const ids = def?.type === 'enum' ? Object.values(def.entries as Record<string, string>) : enfantsDe(n).flatMap((e) => (e.cle === undefined ? [] : [e.cle]));
+  return tableTotale(ids, (id) => libelleDeLElement(entreeDe(cle, id, cat) ?? {}, LIBELLE_AU_LABEL.champs) ?? id);
+}
+
+/** Valeurs NOMMÉES d'un nœud énuméré sous `cat` : celles écrites sur le nœud (`valeursDe`), sinon celles de sa
+ *  collection (`libellesAuCatalogue`). */
+export const valeursSous = (noeud: unknown, cat: Catalogue): Readonly<Record<string, string>> | undefined =>
+  valeursDe(noeud) ?? libellesAuCatalogue(noeud, cat);
+
+/** Libellé de chaque clé d'un nœud objet sous `cat` : sa méta écrite (`metaDesChamps`), sinon sa collection
+ *  (`libellesAuCatalogue`). */
+export function libellesDesCles(noeud: unknown, cat: Catalogue): Readonly<Record<string, string>> | undefined {
+  const champs = metaDesChamps(noeud);
+  return champs ? tableTotale(Object.keys(champs), (cle) => champs[cle].label) : libellesAuCatalogue(noeud, cat);
 }

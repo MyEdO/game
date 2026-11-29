@@ -13,6 +13,7 @@ import { nouvelEntete } from '../../src/hote/partieDeTest';
 import { fermerLaTable, table, verbe } from './hote.testkit';
 import { gestesDExploration } from '../../src/noyau/index';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
+import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
 import type { Jeu } from '../../src/noyau/etat';
 import { t as message } from '../../src/i18n';
 
@@ -27,7 +28,7 @@ const fixture = (nom: string): string => readFileSync(join(DOSSIER, nom), 'utf8'
 /** L'état de la partie que ce texte rejoue, lu par `lire`. */
 function lireLeTexte<T>(texte: string, lire: (etat: Jeu) => T): T {
   const { entete, gestes } = lireLeFichier(CATALOGUE, texte);
-  const r = rejouer(CATALOGUE, entete, gestes);
+  const r = rejouer(CATALOGUE, contenuDuCommun.tailleDuGroupe, entete, gestes);
   try {
     return lire(r.partie.etat());
   } finally {

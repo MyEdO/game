@@ -1,0 +1,13 @@
+import { describe, it, expect } from 'vitest';
+import { totalDuDe } from '../engine/dice';
+import { facesDuDe } from '../engine/tables';
+import { OBSESSIONS, obsessionsDie } from './obsessions';
+
+describe('Tableau livré des Obsessions (EDOC 12 l.170)', () => {
+  it('couvre son dé sans trou ni chevauchement', () => {
+    const de = obsessionsDie();
+    for (let jet = totalDuDe(de, de.n); jet <= facesDuDe(de); jet++) {
+      expect(OBSESSIONS.filter((e) => e.min <= jet && jet <= e.max)).toHaveLength(1);
+    }
+  });
+});

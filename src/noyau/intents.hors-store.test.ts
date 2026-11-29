@@ -1,15 +1,13 @@
 /**
  * Garde-fou de l'allowlist coop : chaque intent DOIT exister comme action du noyau (un
- * renommage d'action casse ici, pas en prod chez un invité) — et l'allowlist reste
- * combat-only (aucune action de persistance/économie n'y traîne).
+ * renommage d'action casse ici, pas en prod chez un invité) — et aucune action de persistance ni
+ * d'administration de la partie n'y traîne.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
-import {
-  GUEST_INTENTS, PARTY_INTENTS, INTERLUDE_INTENTS,
-  type ActionManuscrite, type ClasseCoop, type Ouverture, type TableDesClasses,
-} from './intentionsDeSiege';
+import { GUEST_INTENTS, PARTY_INTENTS, INTERLUDE_INTENTS, type Ouverture } from './intentionsDeSiege';
+import type { ActionManuscrite, ClasseCoop, TableDesClasses } from './classesDesActions';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -33,18 +31,20 @@ describe('#2724 — table TOTALE des classes coop : une action non classée ne c
     const champ: ActionManuscrite<EtatAvecActionNeuve> = 'champNeuf';
     // @ts-expect-error — un verbe de jet a sa classe DÉRIVÉE de `FLOW_VERBS`
     const delegue: ActionManuscrite = 'jetRelancer';
-    // @ts-expect-error — trois classes, aucune autre
+    // @ts-expect-error — quatre classes, aucune autre
     const classe: ClasseCoop = 'miroir';
     expect([neuve, champ, delegue, classe]).toHaveLength(4);
   });
 
-  it('un ouvreur `parHote` reste `hôte`, une élection locale reste `local`', () => {
+  it('un ouvreur `parHote` reste `hôte`, un ouvreur `parMonde` reste `monde`, une élection locale reste `local`', () => {
     const t = { terminerLeTour: 'invité' } as TableDesClasses;
     // @ts-expect-error — `evaluerLObjet` ouvre le flux `evaluation` depuis un écran d'hôte
     const ouvreur: TableDesClasses = { ...t, evaluerLObjet: 'invité' };
+    // @ts-expect-error — `tenterLeTest` ouvre le flux `test` au siège du monde
+    const duMonde: TableDesClasses = { ...t, tenterLeTest: 'hôte' };
     // @ts-expect-error — `designerLeSupport` n'écrit qu'un champ hors snapshot
     const election: TableDesClasses = { ...t, designerLeSupport: 'invité' };
-    expect([ouvreur.evaluerLObjet, election.designerLeSupport]).toEqual(['invité', 'invité']);
+    expect([ouvreur.evaluerLObjet, duMonde.tenterLeTest, election.designerLeSupport]).toEqual(['invité', 'hôte', 'invité']);
   });
 
   it('une ouverture `interne` nomme son site `<module>.<fonction>`', () => {
@@ -71,9 +71,9 @@ describe('allowlist coop', () => {
     }
   });
 
-  it('aucune action de persistance/économie/exploration dans l’allowlist (périmètre combat + groupe)', () => {
+  it('aucune action de persistance ni d’administration de la partie dans l’allowlist', () => {
     for (const forbidden of ['saveGame', 'loadGame', 'importGame',
-      'partirEnVoyage', 'deplacerLeGroupe', 'ouvrirLInterlude', 'chargerLeProjet',
+      'deplacerLeGroupe', 'ouvrirLInterlude', 'chargerLeProjet',
       'lancerLaScene', 'fixerLeGroupe', 'accorderLesPx', 'ensemencerLeTirage', 'affecterLEmplacementAuSiege', 'affecterLeHerosAuSiege', 'affecterLeSiegeMJ']) {
       expect(GUEST_INTENTS.has(forbidden), forbidden).toBe(false);
     }

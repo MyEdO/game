@@ -7,8 +7,8 @@
  * hors dialogue (`designerLeMeneur`), la carte du monde quand le groupe est à l'un de ses lieux ou en voyage (`ouvrirLaCarte`), l'écran du lieu où il se tient
  * (`ouvrirLeLieu`), puis les dénivelés qu'il borderait ailleurs à son étage (`gesteDeDenivele`), le plus proche de chaque libellé, du
  * plus proche au plus lointain. Ce qui ne se joue pas depuis sa case se rejoint par le chemin du groupe (`exploreMovePlan`), joué par
- * le clic de sa case (`cliquerLaCase`), comme un saut. La marche et la désignation du meneur sont refusées hors du siège du
- * monde (`DECISIONS_DE_GROUPE`, `refusDeDecisionDeGroupe`).
+ * le clic de sa case (`cliquerLaCase`), comme un saut. La marche et les verbes de la classe `monde` sont refusés hors du
+ * siège du monde (`DECISIONS_DE_GROUPE`, `refusDeDecisionDeGroupe`).
  */
 import { aretesUtilisables, casesADenivele } from './aretes';
 import { aretesOffertes, GESTES_DEPLACANTS, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
@@ -17,6 +17,7 @@ import { triggersEnJeu } from './monde/decouvertePorteSecrete';
 import { offresDExploration } from './interactionsDExploration';
 import { estDebout, meneurDuMonde } from './monde/combatants';
 import { refusDeDecisionDeGroupe } from './netOwnership';
+import { ACTIONS_DU_MONDE } from './classesDesActions';
 import { cheminsDuGroupe, exploreMovePlan, optionsDeCheminDuGroupe } from './monde/exploreNav';
 import { memeCase } from './monde/seating';
 import { atterrissagesDeSaut, type CheminsDepuis, type Pt } from './monde/path';
@@ -45,18 +46,34 @@ function marcheVers(s: Jeu, chemins: CheminsDepuis, vers: Pt): { gestes: GesteDu
 
 const estTransition = (e: Effect): e is Extract<Effect, { type: 'transition' }> => e.type === 'transition';
 
-/** Les verbes d'une décision de groupe hors combat, au siège du monde (`ownsGroupDecision`, #4530) : la marche du groupe
- *  et la désignation du meneur. */
-const DECISIONS_DE_GROUPE: ReadonlySet<GesteDuNoyau['verbe']> = new Set(['cliquerLaCase', 'designerLeMeneur']);
+/** Les verbes d'une décision de groupe hors combat, au siège du monde (`ownsGroupDecision`, #4530, #4813) : la marche du
+ *  groupe (`cliquerLaCase`) et la classe `monde`. */
+const DECISIONS_DE_GROUPE: ReadonlySet<GesteDuNoyau['verbe']> = new Set<GesteDuNoyau['verbe']>(['cliquerLaCase', ...ACTIONS_DU_MONDE]);
 
-/** Les gestes d'exploration du groupe ; aucun hors exploration. */
+/** Les gestes d'exploration qui ne lisent pas la scène (#5292) : la carte du monde, l'écran du lieu et la désignation
+ *  du meneur. */
+function gestesSansScene(s: Jeu): GesteDExploration[] {
+  const out: GesteDExploration[] = [];
+  if (s.worldMap && (s.lieu || s.travelPlan)) out.push({ libelle: t('exploration.carte'), gestes: [{ verbe: 'ouvrirLaCarte', args: [] }] });
+  if (s.lieu && !s.travelPlan) out.push({ libelle: t('exploration.lieu'), gestes: [{ verbe: 'ouvrirLeLieu', args: [] }] });
+  const meneur = meneurDuMonde(s);
+  for (const h of marcheOuverte(s) ? s.party : []) {
+    if (h === meneur || !estDebout(h)) continue;
+    out.push({ libelle: t('exploration.meneur', { heros: nomDe(h) }), gestes: [{ verbe: 'designerLeMeneur', args: [h.id] }] });
+  }
+  return out;
+}
+
+/** Les gestes d'exploration du groupe ; aucun hors exploration ; sans scène, ceux qui ne la lisent pas
+ *  (`gestesSansScene`). */
 export function gestesDExploration(s: Jeu): GesteDExploration[] {
-  const { scene, partyPos } = s;
-  if (!scene || s.mode !== 'exploration') return [];
+  if (s.mode !== 'exploration') return [];
   const refusDuGroupe = refusDeDecisionDeGroupe(s);
   /** Le geste, refusé par `refusDuGroupe` s'il joue une décision de groupe que ce siège ne tient pas. */
   const deGroupe = (g: GesteDExploration): GesteDExploration =>
     refusDuGroupe && g.gestes.some((x) => DECISIONS_DE_GROUPE.has(x.verbe)) ? { ...g, refus: refusDuGroupe } : g;
+  const { scene, partyPos } = s;
+  if (!scene) return gestesSansScene(s).map(deGroupe);
   const visible = computeStateVisible(s);
   const chemins = cheminsDuGroupe(scene, partyPos, s.party);
   const out: GesteDExploration[] = [];
@@ -87,13 +104,7 @@ export function gestesDExploration(s: Jeu): GesteDExploration[] {
       });
     }
   }
-  if (s.worldMap && (s.lieu || s.travelPlan)) out.push({ libelle: t('exploration.carte'), gestes: [{ verbe: 'ouvrirLaCarte', args: [] }] });
-  if (s.lieu && !s.travelPlan) out.push({ libelle: t('exploration.lieu'), gestes: [{ verbe: 'ouvrirLeLieu', args: [] }] });
-  const meneur = meneurDuMonde(s);
-  for (const h of marcheOuverte(s) ? s.party : []) {
-    if (h === meneur || !estDebout(h)) continue;
-    out.push({ libelle: t('exploration.meneur', { heros: nomDe(h) }), gestes: [{ verbe: 'designerLeMeneur', args: [h.id] }] });
-  }
+  out.push(...gestesSansScene(s));
   if (!gestesDeplacantsOuverts(s)) return out.map(deGroupe);
   const bordees = new Set(duGroupe.map((a) => a.cle));
   const ailleurs: (GesteDExploration & { pas: number; arete: string })[] = [];

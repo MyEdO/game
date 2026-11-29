@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { makeRNG } from './dice';
@@ -856,7 +857,7 @@ describe('Magie — Incantations Imparfaites & Colère des dieux', () => {
   it('chaque jet d’une table tombe sur une entrée nommée', () => {
     for (const sev of ['mineure', 'majeure', 'colere'] as const) {
       for (let seed = 0; seed < 30; seed++) {
-        const r = rollMiscast(sev, makeRNG(seed));
+        const r = rollMiscast(sev, makeRNG(seed), 0, undefined, undefined, catalogueDuProcessus());
         expect(r.label.length).toBeGreaterThan(0);
         expect(r.log.texte).toContain(sev === 'colere' ? 'Colère des dieux' : 'Incantation Imparfaite');
       }
@@ -867,7 +868,7 @@ describe('Magie — Incantations Imparfaites & Colère des dieux', () => {
     let sawCondition = false;
     let sawWounds = false;
     for (let seed = 0; seed < 200 && !(sawCondition && sawWounds); seed++) {
-      const r = rollMiscast('majeure', makeRNG(seed));
+      const r = rollMiscast('majeure', makeRNG(seed), 0, undefined, undefined, catalogueDuProcessus());
       for (const op of r.ops) {
         if (op.op === 'condition') sawCondition = true;
         if (op.op === 'wounds') sawWounds = true;
@@ -880,7 +881,7 @@ describe('Magie — Incantations Imparfaites & Colère des dieux', () => {
     // Avec assez de Péché, on peut atteindre les entrées >100 (Châtiment → reduceToZero).
     let sawReduce = false;
     for (let seed = 0; seed < 50 && !sawReduce; seed++) {
-      const r = rollMiscast('colere', makeRNG(seed), 10); // +100 → jet 101-200
+      const r = rollMiscast('colere', makeRNG(seed), 10, undefined, undefined, catalogueDuProcessus()); // +100 → jet 101-200
       if (r.ops.some((o) => o.op === 'reduceToZero')) sawReduce = true;
     }
     expect(sawReduce).toBe(true);

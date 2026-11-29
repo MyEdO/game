@@ -41,12 +41,19 @@ export function collectionDuCatalogue<K extends CleDeListe>(cle: K, cat: Catalog
  *  (`src/data/catalogueDuProcessus.ts`) compose sur la base que `src/data/overrides.ts` mute en place. */
 const indexDe = memoParIdentiteEtDeps<readonly { readonly id: string }[], ReadonlyMap<string, unknown>>();
 
+/** Entrée d'une collection déjà résolue par un lecteur de catalogue. */
+export function entreeDeLaCollection<E extends { readonly id: string }>(
+  collection: readonly E[], id: string | null | undefined, cat: Catalogue,
+): E | undefined {
+  if (id == null) return undefined;
+  const index = indexDe(collection, [cat], () => new Map(collection.map((e) => [e.id, e])));
+  return index.get(id) as E | undefined;
+}
+
 /** L'entrée `id` du dataset `cle` de `cat`, `undefined` si aucune. */
 export function entreeDe<K extends CleDeListe>(cle: K, id: string | null | undefined, cat: Catalogue): EntreeDuDataset<K> | undefined {
-  if (id == null) return undefined;
   const collection: readonly EntreeDuDataset<K>[] = collectionDuCatalogue(cle, cat);
-  const index = indexDe(collection, [cat], () => new Map(collection.map((e) => [e.id, e])));
-  return index.get(id) as EntreeDuDataset<K> | undefined;
+  return entreeDeLaCollection(collection, id, cat);
 }
 
 /** Valeur EFFECTIVE de la règle optionnelle `id` sous `cat` : le choix de sa composition, sinon le défaut du registre

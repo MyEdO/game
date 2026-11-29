@@ -19,6 +19,8 @@ import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import type { IconId } from '../data/schemas/icons';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { Applique, FaitApplique } from '../engine/faits';
@@ -269,25 +271,25 @@ export interface TableStepDef {
  * La famille EST son mémo : un accesseur qui rend la table des defs à cet instant. Une famille de
  * plus coûte donc UNE entrée de `famillesTirables`, pas une paire `ids`/`def` recopiée.
  */
-export type TableStepFamily = () => ReadonlyMap<string, TableStepDef>;
+export type TableStepFamily = (cat: Catalogue) => ReadonlyMap<string, TableStepDef>;
 
 /** LECTURE UNIQUE des tables tirables posées — celles écrites au code d'abord (Critiques par
  *  Localisation, Incantations imparfaites, Incidents de Tir par Salve…), les familles ensuite. */
-export function tableStepDef(tableId: string): TableStepDef | undefined {
+export function tableStepDef(tableId: string, cat: Catalogue = catalogueDuProcessus()): TableStepDef | undefined {
   const { tablesTirables, famillesTirables } = tablesPosees();
   const statique = tablesTirables[tableId];
   if (statique) return statique;
   for (const famille of famillesTirables) {
-    const def = famille().get(tableId);
+    const def = famille(cat).get(tableId);
     if (def) return def;
   }
   return undefined;
 }
 
 /** TOUS les ids tirables à cet instant — écrits au code + familles, sans doublon. */
-export function tableStepIds(): string[] {
+export function tableStepIds(cat: Catalogue = catalogueDuProcessus()): string[] {
   const { tablesTirables, famillesTirables } = tablesPosees();
-  return [...new Set([...Object.keys(tablesTirables), ...famillesTirables.flatMap((f) => [...f().keys()])])];
+  return [...new Set([...Object.keys(tablesTirables), ...famillesTirables.flatMap((f) => [...f(cat).keys()])])];
 }
 
 /**
@@ -321,8 +323,8 @@ function declVivante<T extends CascadeDeTirage>(s: Jeu, decl: T, actorId: string
 /** LA TABLE d'un tirage déclaré — refus NOMMÉ quand elle manque, jamais un repli sur une autre table ni
  *  un dé deviné. Une table RETIRÉE de la donnée rend IRRÉSOLUBLE toute cascade persistée sur son id ;
  *  aucune migration de sauvegarde (`.claude/memory/user-arbitrage-saves-reset-pas-migration.md`). */
-function tableDuTirage(decl: CascadeTableDecl): TableStepDef {
-  const def = tableStepDef(decl.tableId);
+function tableDuTirage(decl: CascadeTableDecl, cat: Catalogue): TableStepDef {
+  const def = tableStepDef(decl.tableId, cat);
   if (!def) {
     throw new Error(
       `table d'étape « ${decl.tableId} » introuvable — jamais déclarée (tablesTirables) ou table retirée de la donnée.`,
@@ -333,8 +335,8 @@ function tableDuTirage(decl: CascadeTableDecl): TableStepDef {
 
 /** LES DÉS d'un tirage sur TABLE : ceux de la table (#1667), lus par le résolveur comme par les bornes
  *  de saisie. */
-export function tableSpec(decl: CascadeTableDecl): DeDeTable {
-  return tableDuTirage(decl).die;
+export function tableSpec(decl: CascadeTableDecl, cat: Catalogue = catalogueDuProcessus()): DeDeTable {
+  return tableDuTirage(decl, cat).die;
 }
 
 /** PLAGE des dés NATURELS que ce `DiceSpec` peut sortir : `n` dés de `sides` faces, totalisés — de `n`
@@ -379,8 +381,8 @@ export function clampNaturel(spec: DiceSpec, roll: number): number {
  * propre à la table ne subsiste dans le tirage lui-même. PUR (RNG injecté), aucun concept de domaine.
  */
 export function rollTableStep(decl: CascadeTableDecl, rng: RNG, ctx?: TableStepCtx): CascadeTableResult {
-  const de = roulerDe(decl, tableSpec(decl), rng);
-  return lireEnTable(decl, de, ctx);
+  const def = tableDuTirage(decl, ctx?.get().catalogue ?? catalogueDuProcessus());
+  return lireLaTable(def, decl, roulerDe(decl, def.die, rng), ctx);
 }
 
 /**
@@ -393,7 +395,11 @@ export function rollTableStep(decl: CascadeTableDecl, rng: RNG, ctx?: TableStepC
  * À l'intérieur des bornes, `findTableEntry` signale un jet qui n'a aucune rangée.
  */
 export function lireEnTable(decl: CascadeTableDecl, de: CascadeDeResult, ctx?: TableStepCtx): CascadeTableResult {
-  const def = tableDuTirage(decl);
+  const def = tableDuTirage(decl, ctx?.get().catalogue ?? catalogueDuProcessus());
+  return lireLaTable(def, decl, de, ctx);
+}
+
+function lireLaTable(def: TableStepDef, decl: CascadeTableDecl, de: CascadeDeResult, ctx: TableStepCtx | undefined): CascadeTableResult {
   const lo = def.rows[0].min;
   const hi = def.rows[def.rows.length - 1].max;
   const die = decl.clamp ? Math.max(de.total, lo) : de.total;
@@ -441,8 +447,10 @@ export function lireEnSeuil(seuil: SeuilDeSauvegarde, de: CascadeDeResult, nom: 
  * descendre) : la référence est rendue TELLE QUELLE (repli déclaré sur le foyer du `kind`, jamais un
  * renvoi fabriqué). PURE.
  */
-export function stakeAtTableRow(stake: StakeRef | undefined, decl: CascadeTableDecl, result: CascadeTableResult): StakeRef | undefined {
-  const category = tableStepDef(decl.tableId)?.entryCategory;
+export function stakeAtTableRow(
+  stake: StakeRef | undefined, decl: CascadeTableDecl, result: CascadeTableResult, cat: Catalogue = catalogueDuProcessus(),
+): StakeRef | undefined {
+  const category = tableStepDef(decl.tableId, cat)?.entryCategory;
   if (!stake || !category || !('key' in stake)) return stake;
   return { ...stake, key: { ...stake.key, entryId: result.id, entryCategory: category } };
 }
@@ -467,7 +475,7 @@ export function stakeAtTableRow(stake: StakeRef | undefined, decl: CascadeTableD
  */
 export function tableStepResolved(step: CascadeStep, decl: CascadeTableDecl, result: CascadeTableResult, get: Get): CascadeStep {
   const fold = tablesPosees().plis[step.kind];
-  const posee = tableStepPosee(step, decl, result);
+  const posee = tableStepPosee(step, decl, result, get().catalogue);
   if (!fold) return posee;
   const memo = step.foldMemo;
   const cle = String(result.roll);
@@ -482,8 +490,10 @@ export function tableStepResolved(step: CascadeStep, decl: CascadeTableDecl, res
  *  lieu chez son PRODUCTEUR : ce qui se dérive du dé y est déjà calculé, et il n'y a aucune fenêtre où
  *  poser un pli. `tableStepDone` REFUSE d'ailleurs un `kind` qui en déclare un — un pli sauté rendrait
  *  une étape tirée sans sa dérivée. */
-export function tableStepPosee(step: CascadeStep, decl: CascadeTableDecl, result: CascadeTableResult): CascadeStep {
-  const stake = stakeAtTableRow(step.stake, decl, result);
+export function tableStepPosee(
+  step: CascadeStep, decl: CascadeTableDecl, result: CascadeTableResult, cat: Catalogue = catalogueDuProcessus(),
+): CascadeStep {
+  const stake = stakeAtTableRow(step.stake, decl, result, cat);
   return { ...step, table: { ...decl, result }, ...(stake ? { stake } : {}) };
 }
 
@@ -936,9 +946,9 @@ export function tirerLeDeDEtape(s: Jeu, get: Get, cur: CascadeStep): CascadeStep
 }
 
 /** Les faces du dé de l'étape `cur` et son dé NATUREL tombé (`null` avant le tirage) ; `null` sans dé. */
-export function deDEtape(cur: CascadeStep): { roll: number | null; max: number } | null {
+export function deDEtape(cur: CascadeStep, cat: Catalogue = catalogueDuProcessus()): { roll: number | null; max: number } | null {
   if (cur.de) return { roll: cur.de.result?.roll ?? null, max: plageNaturelle(cur.de.spec).max };
-  return cur.table ? { roll: cur.table.result?.roll ?? null, max: tableStepNaturalRange(cur.table).max } : null;
+  return cur.table ? { roll: cur.table.result?.roll ?? null, max: tableStepNaturalRange(cur.table, cat).max } : null;
 }
 
 /** Étape à dé NU RÉSOLUE : la déclaration qui a tiré + son résultat. Jumeau PUR de `tableStepPosee`
@@ -950,8 +960,8 @@ export function deStepResolved(step: CascadeStep, decl: CascadeDeDecl, result: C
 
 /** PLAGE des dés NATURELS que CE tirage sur table peut sortir — `plageNaturelle` appliquée aux dés
  *  résolus de la déclaration (`tableSpec`). */
-export function tableStepNaturalRange(decl: CascadeTableDecl): { min: number; max: number } {
-  return plageNaturelle(tableSpec(decl));
+export function tableStepNaturalRange(decl: CascadeTableDecl, cat: Catalogue = catalogueDuProcessus()): { min: number; max: number } {
+  return plageNaturelle(tableSpec(decl, cat));
 }
 
 /**
@@ -960,9 +970,9 @@ export function tableStepNaturalRange(decl: CascadeTableDecl): { min: number; ma
  * faces du dé. `null` = ligne HORS D'ATTEINTE (aucune face n'y atterrit avec ce `mod`) — l'affordance
  * est alors désactivée, jamais un dé qui glisse en silence sur la ligne voisine. PUR.
  */
-export function naturalRollForTableRow(decl: CascadeTableDecl, row: TableStepRow): number | null {
+export function naturalRollForTableRow(decl: CascadeTableDecl, row: TableStepRow, cat: Catalogue = catalogueDuProcessus()): number | null {
   const mod = decl.mod ?? 0;
-  const plage = tableStepNaturalRange(decl);
+  const plage = tableStepNaturalRange(decl, cat);
   const lo = Math.max(plage.min, row.min - mod);
   const hi = Math.min(plage.max, row.max - mod);
   return lo <= hi ? lo : null;
@@ -971,8 +981,8 @@ export function naturalRollForTableRow(decl: CascadeTableDecl, row: TableStepRow
 /** Ramène une SAISIE libre aux naturels que CETTE table peut résoudre (faces du dé ∩ plage couverte,
  *  `mod` compris) — sans quoi une saisie extrême sous `mod` sortirait de la plage et ferait lever
  *  `rollTableStep` en pleine modale. */
-function clampTableNatural(decl: CascadeTableDecl, roll: number): number {
-  const def = tableDuTirage(decl);
+function clampTableNatural(decl: CascadeTableDecl, roll: number, cat: Catalogue): number {
+  const def = tableDuTirage(decl, cat);
   const mod = decl.mod ?? 0;
   const plage = plageNaturelle(def.die);
   const lo = Math.max(plage.min, def.rows[0].min - mod);
@@ -996,7 +1006,7 @@ export function poserLeDeDEtape(s: Jeu, get: Get, cur: CascadeStep, roll: number
   }
   if (!cur.table) return null;
   const live = liveTableDecl(s, cur);
-  const table: CascadeTableDecl = { ...live, forcedRoll: clampTableNatural(live, roll) };
+  const table: CascadeTableDecl = { ...live, forcedRoll: clampTableNatural(live, roll, get().catalogue) };
   return tableStepResolved(cur, table, rollTableStep(table, battleRng(), { get }), get);
 }
 

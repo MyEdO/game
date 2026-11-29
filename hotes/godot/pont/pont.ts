@@ -498,10 +498,10 @@ export interface VueDuPont {
    * la rangée que ses gestes désignent), `jets` (`jetsEnVue`), et `combat`, avec `barre` (`etatDeLaBarre` :
    * `{ forme, raison }`), `offres` (`offresDeLActif`), `cibles` (`validTargets`), `apercu` (`battle.preview` :
    * `{ genre, cible, case, cout }`) et `voisins` (les combattants en vue, chacun avec ses États `{ id, valeur }`) ; hors
-   * combat, `exploration`, avec `groupe` (la case du groupe) et `etage` (sa couche, `null` sur une scène d'une seule
-   * couche), `heros` (chaque héros projeté comme un combattant, à la case et la couche du groupe), `entites` (celles que
-   * le groupe connaît, `entiteConnue`, hors des coques qui se montrent par le monde, `seMontreParLeMonde`) et `gestes`
-   * (`gestesDExploration`). Une position projetée (`pos` d'un combattant ou d'une entité, `case` de l'aperçu) est
+   * combat, `gestes` (`gestesDExploration`, avec ou sans scène) et, sur une scène, `exploration`, avec `groupe` (la case
+   * du groupe) et `etage` (sa couche, `null` sur une scène d'une seule couche), `heros` (chaque héros projeté comme un
+   * combattant, à la case et la couche du groupe) et `entites` (celles que le groupe connaît, `entiteConnue`, hors des
+   * coques qui se montrent par le monde, `seMontreParLeMonde`). Une position projetée (`pos` d'un combattant ou d'une entité, `case` de l'aperçu) est
    * `[x, y, z]`, la case et sa couche ; le plateau pose chacun, sa surbrillance comprise, sur le sol de sa couche
    * (`hauteurs`).
    */
@@ -906,7 +906,7 @@ export function creerPontFige(contenu: ContenuDUnJeu) {
  *  méthodes, chacune appelée par `appeler`. */
 export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null, contenu: ContenuDUnJeu, secoursDesDecors = true) {
   const catalogue = catalogueDeLaPartie(contenu.scenarios);
-  const { campagnes } = contenu;
+  const { campagnes, tailleDuGroupe } = contenu;
   /** Les entrées des fiches de dossier que le jeu remet, servies à la session d'édition que le pont ouvre. */
   const entreesServies = entreesDesFiches(contenu.dossiers);
   /** Les réglages du joueur reposés : ses préférences et ses règles maison persistées, que le scénario de test d'un
@@ -998,7 +998,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   /** La reprise de la dernière transaction du Compendium jouée en mémoire, dont l'hôte n'a pas rendu l'issue. */
   let reprise: (() => void) | null = null;
   /** Ce qui construit le lancement de la dernière scène mise à l'essai par l'éditeur, que `demarrer { essai }` ouvre. */
-  let essai: Parameters<typeof ouvrirLeLancement>[1] | null = null;
+  let essai: Parameters<typeof ouvrirLeLancement>[2] | null = null;
 
   const demarree = () => {
     if (!ouverte) throw new ErreurDeGeste('validation', 'aucune partie : demarrer ou ouvrir d’abord');
@@ -1309,12 +1309,12 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       if ('essai' in e) {
         valider(e.essai === true && essai, 'demarrer : essai, aucune scène mise à l’essai par editer');
         const entrees = nouvellesEntrees({ graine: e.graine as number | undefined });
-        const o = ouvrirLeLancement(entrees, essai!, persisterLeHeros, premierJeton);
+        const o = ouvrirLeLancement(entrees, tailleDuGroupe, essai!, persisterLeHeros, premierJeton);
         return suite((ouverte = tenir(o, entrees.graine)));
       }
       valider(typeof e.scenario === 'string', 'demarrer : scenario, l’id d’un scénario de test');
       const entete = nouvelEntete(catalogue, e.scenario as string, { graine: e.graine as number | undefined });
-      const o = ouvrirLaPartie(catalogue, entete, persisterLeHeros, premierJeton);
+      const o = ouvrirLaPartie(catalogue, tailleDuGroupe, entete, persisterLeHeros, premierJeton);
       return suite((ouverte = tenir(o, entete.graine)));
     },
     /**
@@ -1330,7 +1330,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       sansPartie('ouvrir');
       reposerLesReglages();
       const entrees = entreesDuJeu(graineDUnePartieDuJeu(e));
-      return suite((ouverte = tenir(ouvrirAuGroupe(entrees, persisterLeHeros, premierJeton), entrees.graine)));
+      return suite((ouverte = tenir(ouvrirAuGroupe(entrees, tailleDuGroupe, persisterLeHeros, premierJeton), entrees.graine)));
     },
     /**
      * `{ lancer }` : l'id d'une campagne que le jeu remet à `creerPont`, le `jeu` d'un bouton de la zone
@@ -1429,7 +1429,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const { etat, regles, retraits } = chargerLaSave(save!);
       reposerLesReglages();
       const entrees = entreesDuJeu(graineDUnePartieDuJeu(e), regles);
-      const o = (ouverte = tenir(ouvrirAuGroupe(entrees, persisterLeHeros, premierJeton, etat), entrees.graine));
+      const o = (ouverte = tenir(ouvrirAuGroupe(entrees, tailleDuGroupe, persisterLeHeros, premierJeton, etat), entrees.graine));
       if (retraits) o.file.push({ issue: 'appliquee', evenements: [], journal: [{ de: 'journal', entree: ligneDeTexte(t('saveload.elague', { liste: nommerLesRetraits(retraits) })), heure: etat.gameTime }] });
       return suite(o);
     },
@@ -1947,7 +1947,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       if (geste.sorte === 'rejoindre') {
         reposerLesReglages();
         const entrees = entreesDuJeu(graineDEntropie());
-        const j = (jonction = tenir(ouvrirAuGroupe(entrees, persisterLeHeros, premierJeton), entrees.graine));
+        const j = (jonction = tenir(ouvrirAuGroupe(entrees, tailleDuGroupe, persisterLeHeros, premierJeton), entrees.graine));
         const enCours: OuvertureDuSalon = { enCours: 'rejoindre' };
         poserLOuverture(enCours);
         void leSalon.rejoindre(
@@ -2346,8 +2346,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    *   refuse) ; verbe de la barre refusé par le refus de son geste (`refusDuGeste`, sa raison) : barre non ouverte,
    *   aucune entrée pertinente qui déclare ce geste, argument qui ne désigne aucun candidat de l'entrée, entrée fermée
    *   par ses gates ; valeur d'un formulaire tiré du schéma que la session d'édition n'écrit pas (sa raison, section
-   *   « Éditeur ») ; en combat, chez un invité, verbe de classe `hôte` ou intention qui porte un siège
-   *   (`refusChezLInvite`, sa raison ; hors combat, la raison est une ligne du journal de la `Suite`)
+   *   « Éditeur ») ; en combat, verbe de classe `monde` hors du siège du monde, et chez un invité verbe de classe
+   *   `hôte` ou intention qui porte un siège (`refusDeLIntention`, sa raison ; hors combat, la raison est une ligne du
+   *   journal de la `Suite`)
    * - `interne` : levée qu'aucun contrôle n'attendait
    *
    * Les trois premières catégories sont celles du module commun (`CategorieDErreur`, `src/hote/partie.ts`) ; le texte

@@ -21,7 +21,8 @@ import { isOutOfAction } from '../../engine/conditions';
 import { isProfane } from '../../engine/corruption';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { immuneToSpellDomain } from '../../engine/traits/dispatch';
-import { findSpellById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { t } from '../../i18n';
 import { nomDe } from '../../engine/nom';
 import { ligneDeTexte, type EntreeDuJournal } from '../../engine/journal';
@@ -69,13 +70,13 @@ export interface BattleZone {
 
 /** Le combattant `mover` est-il GATÉ par la zone `z` (ciblé par sa barrière / son `perRound`) ? `gate:
  *  'profane'` → seulement les profanes (LDB 48). Sans gate → tout le monde. */
-const zoneTargets = (z: BattleZone, mover: Combatant): boolean => z.gate !== 'profane' || isProfane(mover);
+const zoneTargets = (z: BattleZone, mover: Combatant, cat: Catalogue): boolean => z.gate !== 'profane' || isProfane(mover, cat);
 
 /** La zone est-elle sans effet sur `c` : posée par un Sort d'un Domaine auquel il est immunisé
  *  (`immuneToSpellDomain`) ? SEUL prédicat de la traversée, du Test de traversée et du Round.
  *  VDM 13 l.24, l.61 ; ZI 08 l.28 */
-export const zoneSansEffetSur = (z: BattleZone, c: Combatant): boolean =>
-  z.source?.kind === 'sort' && immuneToSpellDomain(c.traits, findSpellById(z.source.id)?.domainId?.id);
+export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  z.source?.kind === 'sort' && immuneToSpellDomain(c.traits, entreeDe('spells', z.source.id, cat)?.domainId?.id);
 
 export const zoneCovers = (z: BattleZone, p: Pt): boolean =>
   z.tiles.some((t) => t.x === p.x && t.y === p.y && (t.z ?? 0) === (p.z ?? 0));
@@ -157,11 +158,11 @@ export function sceneZonesToBattle(zones: SceneEffectZone[] | undefined, dims?: 
  *  une barrière sans `blockGroups` bloque tout le monde ; sinon seulement les Groupes correspondants
  *  (groupMatch), lus en direct par `groupesDe` ; un mover inconnu est bloqué par prudence quand un
  *  filtre existe. Injecté dans `occupied()` → respecté par TOUT déplacement. */
-export function barrierTilesFor(zones: BattleZone[] | undefined, mover: Combatant | undefined): Pt[] {
+export function barrierTilesFor(zones: BattleZone[] | undefined, mover: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): Pt[] {
   const out: Pt[] = [];
   for (const z of zones ?? []) {
     if (!z.barrier) continue;
-    if (z.gate && (!mover || !zoneTargets(z, mover))) continue; // barrière sacrée : ne bloque que les profanes
+    if (z.gate && (!mover || !zoneTargets(z, mover, cat))) continue;
     const filter = z.barrier.blockGroups;
     const blocks = !filter?.length || !mover || filter.some((g) => groupMatch(g, groupesDe(mover)));
     if (blocks) out.push(...z.tiles);
@@ -206,16 +207,17 @@ export function crossZones(
   resolveCaster: (id?: string) => Combatant | undefined,
   rng: RNG,
   idNeuf: FabriqueDId,
-  resolveTrapping?: TrappingResolver,
+  resolveTrapping: TrappingResolver | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
   if (mover.dead || isOutOfAction(mover)) return lines;
   for (const z of zones ?? []) {
     if (!z.onCross?.length || z.crossTest) continue;
     if (!path.some((p) => zoneCovers(z, p))) continue;
-    if (zoneSansEffetSur(z, mover)) { lines.push(ligneDeTexte(t('cf.immuniteAuDomaine', { name: nomDe(mover), spell: z.label }))); continue; }
+    if (zoneSansEffetSur(z, mover, cat)) { lines.push(ligneDeTexte(t('cf.immuniteAuDomaine', { name: nomDe(mover), spell: z.label }))); continue; }
     lines.push(ligneDeTexte(t('cf.traverseeDeZone', { name: nomDe(mover), zone: z.label })));
-    lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), rng, label: z.label, resolveTrapping }).lignes);
+    lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), rng, label: z.label, resolveTrapping, catalogue: cat }).lignes);
   }
   return lines;
 }
@@ -228,7 +230,8 @@ export function zonesRoundTick(
   combatants: Combatant[],
   rng: RNG,
   idNeuf: FabriqueDId,
-  resolveTrapping?: TrappingResolver,
+  resolveTrapping: TrappingResolver | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { entree: EntreeDuJournal; combatant: Combatant }[] {
   const out: { entree: EntreeDuJournal; combatant: Combatant }[] = [];
   for (const z of zones ?? []) {
@@ -236,8 +239,8 @@ export function zonesRoundTick(
     const caster = z.casterId ? combatants.find((c) => c.id === z.casterId) : undefined;
     for (const c of combatants) {
       if (!c.pos || c.dead || isOutOfAction(c)) continue;
-      if (!zoneCovers(z, c.pos) || !zoneTargets(z, c) || zoneSansEffetSur(z, c)) continue; // `gate:'profane'` → seuls les profanes subissent
-      for (const entree of applyOps(c, z.perRound, { idNeuf, caster, rng, label: z.label, resolveTrapping }).lignes) out.push({ entree, combatant: c });
+      if (!zoneCovers(z, c.pos) || !zoneTargets(z, c, cat) || zoneSansEffetSur(z, c, cat)) continue;
+      for (const entree of applyOps(c, z.perRound, { idNeuf, caster, rng, label: z.label, resolveTrapping, catalogue: cat }).lignes) out.push({ entree, combatant: c });
     }
   }
   return out;
@@ -250,8 +253,12 @@ export function resolveZoneMeters(
   ref: Combatant,
   sl: number,
   rng: RNG,
+  cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  let m = Math.max(0, resolveFormula(base, ref, rng));
-  if (perSL) m += Math.floor(Math.max(0, sl) / Math.max(1, perSL.every)) * Math.max(0, resolveFormula(perSL.metersFormula, ref, rng));
+  let m = Math.max(0, resolveFormula(base, ref, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat));
+  if (perSL) {
+    const supplement = resolveFormula(perSL.metersFormula, ref, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+    m += Math.floor(Math.max(0, sl) / Math.max(1, perSL.every)) * Math.max(0, supplement);
+  }
   return m;
 }

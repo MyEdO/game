@@ -163,6 +163,18 @@ describe('les fiches qu’un personnage nomme se lisent sous le catalogue de la 
     expect(profils(undefined)).toEqual([t('ecran.editeur.profil.neuf')]);
   });
 
+  it('la copie de la fiche en profil personnalisé se juge sous le catalogue de la session : son talent admis sous le catalogue qui le porte, refusé sous un catalogue sans lui', () => {
+    const TALENT = 'talent-de-la-suite';
+    const talent: NonNullable<LivreDeTest['talents.json']>[number] = { id: TALENT, type: 'talents', label: TALENT, max: null, test: null, specs: [], source: { book: 'LDB', page: 1 } };
+    const aTalent = { ...fiche(FICHE), talents: [{ id: TALENT }] };
+    const refusDeLaCopie = (cat: Catalogue) => {
+      const s = ouverteSous(cat, bassin(posee), 'f');
+      return choixDuChamp('entite', entite(s), ['statblock'], cadreDeLaSession(s))!.find((c) => c.libelle === t('ecran.editeur.profil.copie', { fiche: FICHE }))!.refus;
+    };
+    expect(refusDeLaCopie(catalogueAvec({ 'creatures.json': [aTalent], 'talents.json': [talent] }))).toBeNull();
+    expect(refusDeLaCopie(catalogueAvec({ 'creatures.json': [aTalent] }))).toContain(TALENT);
+  });
+
   it('une option offre les notes de la fiche du seul catalogue de la session ; sous le processus, la courante seule', () => {
     const note = { note: 'swap' as const, label: 'Note de la fiche de la suite', remove: [], grant: [{ characteristic: 'sociabilite' as const, value: 20 }] };
     const SOUS_LA_FICHE_A_NOTE = catalogueAvec({ 'creatures.json': [{ ...fiche(FICHE), optionals: [note] }] });

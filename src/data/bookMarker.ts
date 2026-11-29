@@ -11,18 +11,12 @@
  * forme n'est PAS une référence : « Lustria » et « Salzemund » sont des `abbr` qui sont aussi des noms
  * du décor, qu'un libellé joueur a le droit de porter en clair.
  */
-import { books } from './index';
-import { memoParVersion } from './versionDataset';
-
-const escapeRx = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-export const bookMarkerRx = memoParVersion('books', () => new RegExp(
-  `\\s*\\((?:${books.map((b) => escapeRx(b.abbr)).join('|')})\\)\\s*$`,
-));
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { stripBookMarker as retirerLaMarque } from './schemas/catalogue/bookMarker';
 
 /** Le libellé PRIVÉ de sa marque de provenance (inchangé s'il n'en porte pas). */
 export function stripBookMarker(label: string): string {
-  return label.replace(bookMarkerRx(), '');
+  return retirerLaMarque(label, catalogueDuProcessus());
 }
 
 /** Le libellé porte-t-il une marque de provenance ? (= la projection le change) */

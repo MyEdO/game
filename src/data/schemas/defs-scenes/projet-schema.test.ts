@@ -347,13 +347,13 @@ describe('références de campagne dans la scène, les dotations et les objets e
   it('les quatre références sont suivies au renommage et refusent un retrait, y compris la clé d’inventaire', () => {
     const edite = parseProject(document(objet.id));
     expect(lire(edite)).toEqual(sites(objet.id));
-    expect(retireDuProjet(edite, { registre: 'objets', id: objet.id })).toBe(edite);
+    expect(retireDuProjet(edite, { registre: 'objets', id: objet.id }, catalogueDuProcessus())).toBe(edite);
     const nouveau = 'possession-renommee';
     const renomme = renommeAuProjet(edite, { registre: 'objets', id: objet.id }, nouveau, catalogueDuProcessus());
     expect(renomme.narratif.objets[0].id).toBe(nouveau);
     expect(renomme.scenes[0].entities[0].inventaire).toEqual({ [nouveau]: true });
     expect(lire(renomme)).toEqual(sites(nouveau));
-    expect(retireDuProjet(renomme, { registre: 'objets', id: nouveau })).toBe(renomme);
+    expect(retireDuProjet(renomme, { registre: 'objets', id: nouveau }, catalogueDuProcessus())).toBe(renomme);
     expect(() => parseProject(renomme)).not.toThrow();
   });
 
@@ -424,7 +424,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
       { chemin: 'narratif.objets.1.effects.0.flow.effet.ops.0.objet.id', id },
     ];
     expect(positions(edite)).toEqual(sites(objet.id));
-    expect(retireDuProjet(edite, { registre: 'objets', id: objet.id })).toBe(edite);
+    expect(retireDuProjet(edite, { registre: 'objets', id: objet.id }, catalogueDuProcessus())).toBe(edite);
     const nouveau = 'possession-renommee';
     const renomme = renommeAuProjet(edite, { registre: 'objets', id: objet.id }, nouveau, catalogueDuProcessus());
     expect(positions(renomme)).toEqual(sites(nouveau));

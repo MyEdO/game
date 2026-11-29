@@ -5,9 +5,10 @@
  */
 import type { Combatant, RangeBandId, ReverseQuery, Weapon } from '../types';
 import { isShieldItem } from '../items';
-import { findTalentById, findTraitById } from '../../data';
+import { findTraitById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { canStrikeFirst } from '../qualities/dispatch';
-import { effectiveEntry } from '../variants';
 import { weaponLoaded } from '../weaponLoad';
 import { groupeAPoudre, weaponGroup } from '../weaponGroup';
 import type { CombatFeature, CastingKind } from './types';
@@ -18,25 +19,24 @@ import { featuresOf, levelSum } from './talents';
 export { featuresOf } from './talents';
 
 /** Famille d'incantation d'un Talent par son `id` STABLE (« magie-mineure », « beni ») via sa DONNÉE
- *  EFFECTIVE (`effectiveEntry`, #563/#564 — `combat` est republiable par variante réglée, comme pour
- *  `featuresOf`), ou undefined. Pour les consommateurs qui ont un id, pas un Combattant. */
-export function castingKindOf(talentId: string): CastingKind | undefined {
-  return effectiveEntry(findTalentById(talentId))?.combat?.castingKind;
+ *  composée par le catalogue, ou undefined. */
+export function castingKindOf(talentId: string, cat: Catalogue = catalogueDuProcessus()): CastingKind | undefined {
+  return entreeDe('talents', talentId, cat)?.combat?.castingKind;
 }
 
 /** Domaine d'Arcane du lanceur (LDB 46) : la spécialisation du talent à `castingKind:'arcane'` (Magie des
  *  Arcanes — Métal, Bêtes…), ou undefined. Source DONNÉE (`combat.castingKind`), consommée pour les
  *  exemptions d'armure, le domaine d'incantation, le Souffle de breathType. */
-export function arcaneDomainOf(c: Combatant): string | undefined {
-  for (const t of effectiveTalents(c)) if (castingKindOf(t.talentId) === 'arcane') return t.spec;
+export function arcaneDomainOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  for (const t of effectiveTalents(c, cat)) if (castingKindOf(t.talentId, cat) === 'arcane') return t.spec;
   return undefined;
 }
 
 /** `id` STABLE du Domaine d'Arcane du lanceur : la spec du Talent Magie des Arcanes EST un id de
  *  `domains.json`. Le RUNTIME en aval
  *  (breathType, attributs de Domaine) lit par `findDomainById`. undefined si pas de Domaine / non spécialisé. */
-export function arcaneDomainIdOf(c: Combatant): string | undefined {
-  return arcaneDomainOf(c);
+export function arcaneDomainIdOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  return arcaneDomainOf(c, cat);
 }
 
 /** Domaine du Chaos du lanceur (EDOC 13) : la spécialisation du talent à `castingKind:'chaos'` (Magie du
@@ -44,8 +44,8 @@ export function arcaneDomainIdOf(c: Combatant): string | undefined {
  *  (`combat.castingKind`), consommée par tout Sort d'Arcanes du Chaos « se manifestant selon le Domaine »
  *  (Allure démoniaque : sélection de la colonne du Tableau des aspects démoniaques). Sans Talent Magie du
  *  Chaos → undefined (un Sort d'Arcanes du Chaos est réservé aux porteurs du Talent, EDOC 13 l.264-266). */
-export function chaosDomainOf(c: Combatant): string | undefined {
-  for (const t of effectiveTalents(c)) if (castingKindOf(t.talentId) === 'chaos') return t.spec;
+export function chaosDomainOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  for (const t of effectiveTalents(c, cat)) if (castingKindOf(t.talentId, cat) === 'chaos') return t.spec;
   return undefined;
 }
 

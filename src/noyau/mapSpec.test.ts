@@ -11,6 +11,9 @@ import { perimeterEdges } from './sceneEdit.testkit';
 import { PENTE_TOIT_DEG, type Terrain } from '../data/schemas/defs-scenes/scene';
 import { builtTerrains, groundTerrains } from './planDefects';
 import { tousLesTerrains } from './monde/terrain';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 const zonesPiecesConstruit = zonesPieces.construire(idsDeTest);
 
 /** GOLDEN = spécification exécutable du format `MapSpec`. Chaque bloc verrouille une section de la
@@ -1391,5 +1394,19 @@ describe('vitrine des bâtiments — chaque corps porte SON toit (#1158)', () =>
     expect(taverne.masses).toHaveLength(1);
     expect(taverne.masses[0].derived).toBeUndefined();
     expect(taverne.masses[0].footprint).toEqual([{ x: 3, y: 3, w: 15, h: 10 }]);
+  });
+});
+
+describe('buildScene juge les arêtes sous le catalogue passé (#5070)', () => {
+  const STRUCTURE = 'structure-du-livre-de-test';
+  /** La structure que seule la suite déclare. */
+  const structure: NonNullable<LivreDeTest['structures.json']>[number] = {
+    id: STRUCTURE, type: 'structures', label: STRUCTURE, kind: 'porte', char: { BE: 2, B: 8 }, traits: [], taille: 'grande', source: { book: 'LDB', page: 1 },
+  };
+  const spec: MapSpec = { id: 'arete', label: 'Arête', size: [3, 3], walls: [{ x: 1, y: 1, side: 'E', door: true, structure: STRUCTURE }] };
+
+  it('la structure d’une arête s’admet sous le catalogue qui la porte, et se refuse sous un catalogue sans elle', () => {
+    expect(buildScene(spec, catalogueAvec({ 'structures.json': [structure] })).walls?.map((w) => w.structure)).toEqual([STRUCTURE]);
+    expect(() => buildScene(spec, catalogueDuProcessus())).toThrow(STRUCTURE);
   });
 });

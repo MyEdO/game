@@ -101,14 +101,14 @@ export function jouerUnGeste(r: PartieRejouee, lu: Geste): LigneNumerotee[] {
  *  (en-tête et gestes), sans roster. */
 const ignorerLeHeros = (): void => {};
 
-/** Rejoue un fichier : la partie ouverte sur l'en-tête, le scénario lancé, pris au catalogue `catalogue`, chaque
- *  geste rejoué. Une ligne qui ne se
+/** Rejoue un fichier : la partie ouverte sur l'en-tête au groupe de `tailleDuGroupe` héros que le jeu déclare, le
+ *  scénario lancé, pris au catalogue `catalogue`, chaque geste rejoué. Une ligne qui ne se
  *  rejoue plus ferme la partie et lève, avec son rang (1 : l'en-tête, le lancement). */
-export function rejouer(catalogue: readonly TestScenario[], entete: Entete, gestes: readonly Geste[]): PartieRejouee {
+export function rejouer(catalogue: readonly TestScenario[], tailleDuGroupe: number, entete: Entete, gestes: readonly Geste[]): PartieRejouee {
   let r: PartieRejouee | null = null;
   let ligne = 1;
   try {
-    const { partie, jetons, lancement } = ouvrirLaPartie(catalogue, entete, ignorerLeHeros);
+    const { partie, jetons, lancement } = ouvrirLaPartie(catalogue, tailleDuGroupe, entete, ignorerLeHeros);
     r = { partie, jetons, entete, gestes: [], journal: [], reprises: [] };
     absorber(r, lancement, 0);
     for (const geste of gestes) {

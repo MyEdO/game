@@ -12,13 +12,27 @@ import {
   type OupsResolved,
   type DemandeDeCasse,
 } from './oups';
-import { oupsTable, oupsMisfire } from '../data/oups';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { oupsTable, oupsMisfire } from '../data/schemas/catalogue/oups';
 import type { Combatant, Weapon } from './types';
 import { t } from '../i18n';
 import { armeDePosteDeTest, armeDeTest } from './objetsDeTest.testkit';
 
 const sword: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 const pistol: Weapon = { label: 'Pistolet', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [{ id: 'pistolet' }], subType: 'poudre-noire', range: 20 };
+const source = { book: 'livre-de-base', page: 1 } as const;
+const CAT = catalogueDeTest({
+  'oups.json': {
+    id: 'oups-de-test', type: 'oups', label: 'Oups de test', die: { n: 1, sides: 8 }, source,
+    entries: [
+      { id: 'blessure-de-test', min: 1, max: 2, kind: 'selfWound', label: 'Blessure de test', source },
+      { id: 'arme-de-test', min: 3, max: 4, kind: 'weaponDamageActLast', label: 'Arme de test', source },
+      { id: 'malus-de-test', min: 5, max: 6, kind: 'actionPenalty', mod: -7, label: 'Malus de test', source },
+      { id: 'mouvement-de-test', min: 7, max: 8, kind: 'loseMovement', label: 'Mouvement de test', source },
+      { id: 'incident-de-test', kind: 'misfire', label: 'Incident de test', source },
+    ],
+  },
+});
 
 describe('isFumble (LDB 14 l.19)', () => {
   it('échec + double = Maladresse', () => {
@@ -48,23 +62,25 @@ describe('isFumble — escalade Doigts amputés (LDB 18 l.251, #144)', () => {
 });
 
 describe('rollOups (Tableau des Oups !, LDB 14 l.21-30)', () => {
-  it('le kind correspond toujours à la bande du d100 tiré', () => {
+  it('tire le dé du catalogue et rend la bande obtenue', () => {
     for (let s = 1; s <= 300; s++) {
-      const r = rollOups(makeRNG(s));
+      const r = rollOups(makeRNG(s), CAT);
       expect(r.roll).toBeGreaterThanOrEqual(1);
-      expect(r.roll).toBeLessThanOrEqual(100);
-      const band = oupsTable().find((e) => r.roll >= e.min && r.roll <= e.max)!;
+      expect(r.roll).toBeLessThanOrEqual(8);
+      const band = oupsTable(CAT).find((e) => r.roll >= e.min && r.roll <= e.max)!;
       expect(r.kind).toBe(band.kind);
+      expect(r.label).toBe(band.label);
+      expect(r.mod).toBe(band.mod);
     }
   });
   it('couvre plusieurs bandes du tableau', () => {
     const kinds = new Set<string>();
-    for (let s = 1; s <= 300; s++) kinds.add(rollOups(makeRNG(s)).kind);
+    for (let s = 1; s <= 300; s++) kinds.add(rollOups(makeRNG(s), CAT).kind);
     expect(kinds.size).toBeGreaterThanOrEqual(4);
   });
-  it("l'Incident de Tir vit dans oups.json, hors de la table d100 (son libellé : src/data/oups-verbatim.test.ts)", () => {
-    expect(oupsMisfire().kind).toBe('misfire');
-    expect(oupsTable().map((e) => e.kind)).not.toContain('misfire');
+  it('l’Incident de Tir reste hors des bandes tirées', () => {
+    expect(oupsMisfire(CAT).kind).toBe('misfire');
+    expect(oupsTable(CAT).map((e) => e.kind)).not.toContain('misfire');
   });
 });
 
@@ -77,28 +93,28 @@ describe('rollOups (Tableau des Oups !, LDB 14 l.21-30)', () => {
 describe('incidentDeTir (LDB 14 l.19, l.34)', () => {
   it('arme à poudre, Maladresse paire (00, 22, 44, 66, 88) → raté d’allumage, porté par CE jet', () => {
     for (const jet of [100, 22, 44, 66, 88]) {
-      expect(incidentDeTir(pistol, jet), `jet ${jet}`).toEqual({ roll: jet, kind: 'misfire', label: oupsMisfire().label });
+      expect(incidentDeTir(pistol, jet, CAT), `jet ${jet}`).toEqual({ roll: jet, kind: 'misfire', label: 'Incident de test' });
     }
   });
   it('arme à poudre, Maladresse impaire (11, 33, 55, 77, 99) → jamais d’Incident : le Tableau des Oups !', () => {
-    for (const jet of [11, 33, 55, 77, 99]) expect(incidentDeTir(pistol, jet), `jet ${jet}`).toBeNull();
+    for (const jet of [11, 33, 55, 77, 99]) expect(incidentDeTir(pistol, jet, CAT), `jet ${jet}`).toBeNull();
   });
   it('arme Dangereuse, Maladresse sur un 9 (98, LDB 62 l.315) : pair → raté', () => {
-    expect(incidentDeTir({ ...pistol, qualities: [{ id: 'dangereuse' }] }, 98)?.kind).toBe('misfire');
+    expect(incidentDeTir({ ...pistol, qualities: [{ id: 'dangereuse' }] }, 98, CAT)?.kind).toBe('misfire');
   });
   it('Doigts amputés (LDB 18 l.251) : Maladresse sur 32 (deux doigts perdus) → pair, raté', () => {
     expect(isFumble(32, false, 2)).toBe(true);
-    expect(incidentDeTir(pistol, 32)?.roll).toBe(32);
+    expect(incidentDeTir(pistol, 32, CAT)?.roll).toBe(32);
   });
   it('le dé des unités du jet de Maladresse porte le DR : jet 44 → 4', () => {
-    expect(incidentDeTir(pistol, 44)!.roll % 10).toBe(4);
+    expect(incidentDeTir(pistol, 44, CAT)!.roll % 10).toBe(4);
   });
   it('arme hors Poudre noire, mécanique ou explosive : jamais d’Incident, même sur un jet pair', () => {
-    for (const jet of [100, 22, 44, 66, 88]) expect(incidentDeTir(sword, jet)).toBeNull();
+    for (const jet of [100, 22, 44, 66, 88]) expect(incidentDeTir(sword, jet, CAT)).toBeNull();
   });
 
   it('mangonneau (À Explosion, sans poudre) : jamais d’Incident, même sur un jet pair (#4345)', () => {
-    for (const jet of [100, 22, 44, 66, 88]) expect(incidentDeTir(armeDePosteDeTest('mangonneau-ade2'), jet)).toBeNull();
+    for (const jet of [100, 22, 44, 66, 88]) expect(incidentDeTir(armeDePosteDeTest('mangonneau-ade2'), jet, CAT)).toBeNull();
   });
 });
 

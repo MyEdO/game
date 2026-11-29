@@ -7,7 +7,9 @@ import { isDoubleRoll } from './tests';
 import { Combatant, Weapon } from './types';
 import { groupeDeLArme } from '../data';
 import { groupeAPoudre } from './weaponGroup';
-import { oupsTable, oupsMisfire, oupsDie, OupsKind } from '../data/oups';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { oupsTable, oupsMisfire, oupsDie, type OupsKind } from '../data/schemas/catalogue/oups';
 import { resolveQualities, hasQuality, isUnbreakable } from './qualities/dispatch';
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
 import { TABLE_SALVE_MISFIRE } from './artilleryMisfire';
@@ -45,15 +47,15 @@ export function armeAPoudre(w: Weapon): boolean {
 
 /** L'Incident de Tir de cette Maladresse, lu sur le jet du Test de combat qui l'a produite (sa parité,
  *  son dé des unités), ou `null` : la Maladresse va au Tableau des Oups !. LDB 14 l.19, l.34 */
-export function incidentDeTir(arme: Weapon, jetDeMaladresse: number): OupsResolved | null {
+export function incidentDeTir(arme: Weapon, jetDeMaladresse: number, cat: Catalogue = catalogueDuProcessus()): OupsResolved | null {
   if (!armeAPoudre(arme) || jetDeMaladresse % 2 !== 0) return null;
-  return { roll: jetDeMaladresse, kind: 'misfire', label: oupsMisfire().label };
+  return { roll: jetDeMaladresse, kind: 'misfire', label: oupsMisfire(cat).label };
 }
 
 /** Tire sur le Tableau des Oups !. LDB 14 l.21-30 */
-export function rollOups(rng: RNG): OupsResolved {
-  const roll = rollDice(oupsDie(), rng);
-  const entry = findTableEntry(oupsTable(), roll);
+export function rollOups(rng: RNG, cat: Catalogue = catalogueDuProcessus()): OupsResolved {
+  const roll = rollDice(oupsDie(cat), rng);
+  const entry = findTableEntry(oupsTable(cat), roll);
   return { roll, kind: entry.kind, label: entry.label, ...(entry.mod !== undefined ? { mod: entry.mod } : {}) };
 }
 

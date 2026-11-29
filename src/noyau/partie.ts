@@ -16,7 +16,7 @@ import type { Get } from './flowTypes';
 import type { Jeton } from './plateforme';
 import { ouvrirLeProprietaire, type ProprietaireDuJeu } from './proprietaireDuJeu';
 import { appliquerLInstantane, type InstantaneApplique } from './coop';
-import { appliquerLIntentionDUnSiege, refusChezLInvite, type IssueDIntention } from './intentionsDeSiege';
+import { appliquerLIntentionDUnSiege, refusDeLIntention, type IssueDIntention } from './intentionsDeSiege';
 import { refuserGeste } from './refusVisible';
 import { lancerLeScenario, type LancementDeScenario } from './lancementDeScenario';
 import { bus, EVT, type ChargesDuBus, type TestJete } from './bus';
@@ -81,8 +81,8 @@ export interface Partie {
   reprendreLaCadence: () => ResultatDeLAppel;
   /** Joue l'intention : au nom de son `siege` s'il est posé (`appliquerLIntentionDUnSiege`), sinon par l'action de
    *  l'état (`get()[type]`), celle qu'un invité a enrobée pour la demander à l'hôte (`transmettreLesIntentions`).
-   *  Chez un invité, une intention qui porte un siège ou dont le verbe est de classe `hôte` ne se joue pas : elle se
-   *  refuse (`refusChezLInvite`, `refuserGeste`), l'issue reste `'appliquee'`. */
+   *  Une intention que son siège ne joue pas (`refusDeLIntention` : un verbe `monde` hors du siège du monde, et chez un
+   *  invité une intention qui porte un siège ou un verbe `hôte`) se refuse (`refuserGeste`), l'issue reste `'appliquee'`. */
   envoyer: (intention: Intention) => ResultatDeLAppel;
   /** Lance un scénario construit par l'hôte (`lancerLeScenario`), comme tout appel : ce que le lancement émet
    *  et écrit revient dans SON résultat. */
@@ -254,7 +254,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     envoyer: (intention) => {
       let refusDuSiege: string | undefined;
       const resultat = appeler('envoyer', () => {
-        const refus = refusChezLInvite(get(), intention);
+        const refus = refusDeLIntention(get(), intention);
         if (refus) {
           refuserGeste(get, set, refus);
           return 'appliquee';

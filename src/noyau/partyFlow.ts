@@ -88,7 +88,7 @@ import { levelsForCareer, careerLabelFor, findApparenceById, findSpellById, refL
 import { t } from '../i18n';
 import { decidingSeat, seatSlotsRemaining } from './netOwnership';
 import { rangDAjout, rangsDuGroupe, seatOwns } from './sieges';
-import { PARTY_MAX, actorIn, ecrireActeur } from './monde/combatants';
+import { actorIn, ecrireActeur } from './monde/combatants';
 import { releaseSeat } from './monde/seating';
 import type { Scene } from './monde/scene';
 import { persisterLeHeros } from './plateforme';
@@ -713,12 +713,6 @@ export function ouvrirLaFinDeSeance(set: Set): void {
   set({ finDeSeance: { heros: {}, groupe: {} } });
 }
 
-/** Pourquoi le menu de jeu ne clôt pas la séance : hors exploration, ou chez l'invité ; `null` = elle s'ouvre. */
-export function refusDeFinDeSeance(s: Pick<Jeu, 'mode' | 'net'>): string | null {
-  if (s.mode !== 'exploration') return t('gameMenu.finDeSeance.horsExploration');
-  return s.net.mode === 'invite' ? t('gameMenu.finDeSeance.invite') : null;
-}
-
 /**
  * Fin de séance de jeu (LDB 05 Ambitions l.793-841 + LDB 17 Détermination l.81) : octroie les PX
  * d'Ambition accomplie (personnelle +50/+500, de groupe +50/+500 à chaque héros), regagne 1 Point de
@@ -813,13 +807,13 @@ export function refusComposition(s: Pick<Jeu, 'battle'>): string | null {
 }
 
 /** Raison du refus d'AJOUTER un héros au groupe pour `seat` : composition close (`refusComposition`),
- *  groupe plein (`PARTY_MAX`), héros déjà présent, quota d'emplacements du siège épuisé
+ *  groupe plein (`tailleDuGroupe`), héros déjà présent, quota d'emplacements du siège épuisé
  *  (`seatSlotsRemaining`) ; `null` s'il entre. Verdict UNIQUE de `recruterLeHeros` et des écrans qui
  *  l'offrent (`heroId` absent : l'offre d'un héros encore à choisir). */
-export function refusDAjoutAuGroupe(s: Pick<Jeu, 'battle' | 'party' | 'net'>, heroId: string | undefined, seat: number): string | null {
+export function refusDAjoutAuGroupe(s: Pick<Jeu, 'battle' | 'party' | 'net' | 'tailleDuGroupe'>, heroId: string | undefined, seat: number): string | null {
   const present = heroId === undefined ? undefined : s.party.find((h) => h.id === heroId);
   return refusComposition(s)
-    ?? (s.party.length >= PARTY_MAX ? t('pf.partyFull', { max: PARTY_MAX }) : null)
+    ?? (s.party.length >= s.tailleDuGroupe ? t('pf.partyFull', { max: s.tailleDuGroupe }) : null)
     ?? (present ? t('pf.partyDuplicate', { name: nomDe(present) }) : null)
     ?? (seatSlotsRemaining(s, seat) <= 0 ? t('pf.seatSlotsSpent') : null);
 }
@@ -834,7 +828,7 @@ export function refusDeComposerLeHeros(s: Pick<Jeu, 'battle' | 'net' | 'party' |
 /** Raison du refus de RECRUTER `heros` pour le siège qui décide (`decidingSeat`) : le refus d'ajout au groupe
  *  (`refusDAjoutAuGroupe`) du héros qu'il bâtira, puis la raison qui refuse l'engagement lui-même
  *  (`verdictDEngagement`) ; `null` s'il se recrute. Verdict UNIQUE de `recruterLeHeros` et des écrans qui l'offrent. */
-export function refusDeRecruter(s: Pick<Jeu, 'battle' | 'party' | 'net'>, heros: HerosEngage): string | null {
+export function refusDeRecruter(s: Pick<Jeu, 'battle' | 'party' | 'net' | 'tailleDuGroupe'>, heros: HerosEngage): string | null {
   const verdict = verdictDEngagement(heros);
   const seat = decidingSeat(s);
   return 'refus' in verdict ? refusDAjoutAuGroupe(s, undefined, seat) ?? verdict.refus : refusDAjoutAuGroupe(s, verdict.id, seat);
@@ -849,7 +843,7 @@ export function refusDeRenvoyer(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'posse
 /** Raison du refus de LANCER la partie avec ce groupe : un invité (l'hôte lance), un groupe vide, ou un siège invité
  *  qui a encore des emplacements à remplir (`seatSlotsRemaining`) ; `null` si elle se lance. Verdict UNIQUE
  *  du pont d'un hôte (`lancer`) et de l'écran d'équipe. */
-export function refusDeLancer(s: Pick<Jeu, 'net' | 'party'>): string | null {
+export function refusDeLancer(s: Pick<Jeu, 'net' | 'party' | 'tailleDuGroupe'>): string | null {
   if (s.net.mode === 'invite') return t('party.guest.waiting');
   if (s.party.length === 0) return t('party.action.start.empty');
   const invites = new Set(s.net.slots.filter((seat) => seat !== 0));
@@ -895,7 +889,9 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage): void {
 export function releaseHeroSeats<S extends Scene | null>(scene: S): S {
   if (!scene?.seatAssignments) return scene;
   let next: Scene = scene;
-  for (let rang = 1; rang <= PARTY_MAX; rang++) next = releaseSeat(next, { kind: 'groupe', rang });
+  for (const parMeuble of Object.values(scene.seatAssignments)) {
+    for (const assis of Object.values(parMeuble)) if (assis.kind === 'groupe') next = releaseSeat(next, assis);
+  }
   return next as S;
 }
 
@@ -956,7 +952,7 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
 }
 
 
-/** Les cases de la fin de séance (`CorpsDesChoix`), cochées ou décochées par l'hôte, parmi celles que l'état ouvre
+/** Les cases de la fin de séance (`CorpsDesChoix`), cochées ou décochées par le siège du monde, parmi celles que l'état ouvre
  *  (`OUVERTS_DU_CHOIX`). */
 export function choixDeLaFinDeSeance(get: Get, set: Set) {
   const ouverte = () => garanti(get().finDeSeance, 'finDeSeance', 'fin de séance ouverte');
@@ -1019,13 +1015,12 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     designerLeComposant: (uid, spellId) => designerLeComposant(get, set, uid, spellId),
     ecrireLHistorique: (heroId, patch) => ecrireLHistorique(get, set, heroId, patch),
     ouvrirLaFinDeSeance: () => {
-      const refus = refusDeFinDeSeance(get());
-      if (refus) refuserGeste(get, set, refus);
+      if (get().mode !== 'exploration') refuserGeste(get, set, t('gameMenu.finDeSeance.horsExploration'));
       else ouvrirLaFinDeSeance(set);
     },
     entrainerLaProthese: (uid) => entrainerLaProthese(get, set, uid),
     changerDeCarriere: (heroId, newCareer, newLevel) => changerDeCarriere(get, set, heroId, newCareer, newLevel),
-    fixerLeGroupe: (p) => { get().marquerLesIdsPortes(p); set({ party: p.map(porteurALEquipementEffectif) }); },
+    fixerLeGroupe: (p) => { get().marquerLesIdsPortes(p); set({ party: p.map(porteurALEquipementEffectif), tailleDuGroupe: Math.max(get().tailleDuGroupe, p.length) }); },
     // Longues Séances de Jeu (LDB 17 l.47) : réutilise l'Effet `restoreFortune` (NE DUPLIQUE PAS la
     // logique — même case que le début de session, qui appelle `engine/fortune.restoreFortune`).
     // Corps de BLOC, retour CONSOMMÉ (#1508) : une flèche à corps expression typée `() => void` avale le

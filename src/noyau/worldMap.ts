@@ -720,8 +720,8 @@ export function exigerUnRefus(err: unknown): asserts err is ProjetRefuse {
 }
 
 /** Refus hors schéma : une seule faute, rapportée `Projet invalide : <faute>.` */
-export function refusDeForme(cause: CauseDeRefus, chemin: readonly (string | number)[], faute: string): ProjetRefuse {
-  return new ProjetRefuse(cause, [{ chemin, lieu: lieuDe(projetSchema, undefined, chemin), message: faute, code: cause }], `Projet invalide : ${faute}.`);
+export function refusDeForme(cause: CauseDeRefus, chemin: readonly (string | number)[], faute: string, cat: Catalogue = catalogueDuProcessus()): ProjetRefuse {
+  return new ProjetRefuse(cause, [{ chemin, lieu: lieuDe(projetSchema, undefined, chemin, cat), message: faute, code: cause }], `Projet invalide : ${faute}.`);
 }
 
 /** Une scène persistée HORS de son projet (filet de crash de l'éditeur, `editorAutosave.ts`), PROUVÉE

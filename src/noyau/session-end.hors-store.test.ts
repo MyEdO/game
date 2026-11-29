@@ -7,7 +7,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { libelleDeLaFermeture } from './libelles';
@@ -58,15 +58,11 @@ describe('fenetreValider(\'finDeSeance\') (LDB 05 / LDB 17)', () => {
     if (h.fate != null) expect(h.fortune).toBe(h.fate);
   });
 
-  it('le menu de jeu n’ouvre la fin de séance qu’en exploration et chez l’hôte : sinon refusée et dite', () => {
+  it('le menu de jeu n’ouvre la fin de séance qu’en exploration : sinon refusée et dite', () => {
     banc.setState({ party: [herosDeScenario(idsDeTest, 'soldat')], mode: 'battle' });
     banc.getState().ouvrirLaFinDeSeance();
     expect(banc.getState().finDeSeance).toBeNull();
     expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('gameMenu.finDeSeance.horsExploration'));
-    banc.setState({ mode: 'exploration', net: { ...initialNet(), mode: 'invite', mySeat: 1 } });
-    banc.getState().ouvrirLaFinDeSeance();
-    expect(banc.getState().finDeSeance).toBeNull();
-    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('gameMenu.finDeSeance.invite'));
   });
 });
 
@@ -88,7 +84,7 @@ describe('les cases de la fin de séance : celles du groupe sans héros, celles 
     expect(banc.getState().finDeSeance).toEqual({ heros: {}, groupe: {} });
   });
 
-  it('l’hôte coche pour chaque héros, celui de l’invité compris ; l’invité ne coche rien', () => {
+  it('le siège du monde coche pour chaque héros, celui de l’invité compris ; l’invité ne coche rien', () => {
     const { b } = seance();
     expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'fenetreChoisir', ['finDeSeance', 'motivation', true, b])), 'le héros de l’invité').toEqual([0]);
     expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'fenetreChoisir', ['finDeSeance', 'ambitionCourte', true])), 'le groupe').toEqual([0]);
@@ -96,7 +92,7 @@ describe('les cases de la fin de séance : celles du groupe sans héros, celles 
     expect(banc.getState().finDeSeance?.heros[b]).toEqual({ motivation: true });
     banc.setState({ net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } });
     banc.getState().fenetreChoisir('finDeSeance', 'motivation', false, b);
-    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('choix.refus.hoteSeul'));
+    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(refusAuSiegeDuMonde(banc.getState()));
     expect(banc.getState().finDeSeance?.heros[b]).toEqual({ motivation: true });
   });
 

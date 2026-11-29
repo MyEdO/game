@@ -6,7 +6,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
@@ -17,7 +17,6 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { hasCondition } from '../engine/conditions';
 import { devisDeCloture } from './verdictsDInterlude';
 import { refusDeLaValidationNommee } from './validationDeFenetre';
-import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
@@ -92,13 +91,13 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     expect(hasCondition(s.party[2], 'extenue'), 'l’issue différée est posée après le repos').toBe(true);
   });
 
-  it('un invité ne clôt pas : refusé et dit, rien de changé', () => {
+  it('un invité qui ne tient pas le monde ne clôt pas : refusé et dit, rien de changé', () => {
     const banc = groupeDeTrois();
-    banc.setState((s) => ({ net: { ...s.net, mode: 'invite' } }));
+    banc.setState((s) => ({ net: { ...s.net, mode: 'invite', mySeat: 1 } }));
     const avant = JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime]);
     const journal = banc.getState().journal.length;
     banc.actions.fenetreValider('interlude');
-    expect(banc.getState().journal.map((e) => e.texte).slice(journal)).toEqual([t('validation.refus.hoteSeul')]);
+    expect(banc.getState().journal.map((e) => e.texte).slice(journal)).toEqual([refusAuSiegeDuMonde(banc.getState())]);
     expect(JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime])).toBe(avant);
   });
 
