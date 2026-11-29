@@ -5,6 +5,8 @@ import { defDe, descendre, enfantsDe, ouverts } from '../../data/schemas/grammai
 import { metaDesChamps, type MetaChamp } from '../../data/schemas/grammaire/meta';
 import { versDisque } from '../../data/schemas/grammaire/prose';
 import { declarationDeFeuilleDId, espaceDe, reperesDuParse, type TypeEntite } from '../../data/schemas/grammaire/ref';
+import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 type ChampInverse = NonNullable<MetaChamp['inverseCodex']>;
 type Cible = { type: TypeEntite; id: string; detail?: string };
@@ -107,8 +109,9 @@ function compacterListes(donnees: Record<string, unknown>[], listes: readonly st
   return compactees;
 }
 
-/** Slots globaux publiés par la méta de l'entrée, dans l'ordre des champs du schéma. */
-export function projeterInversesCodex(schema: z.ZodType, entrees: readonly unknown[]): Cible[][] {
+/** Slots globaux publiés par la méta de l'entrée, dans l'ordre des champs du schéma, mesurés sous le catalogue `cat`
+ *  (`jugerSousCatalogue`). */
+export function projeterInversesCodex(schema: z.ZodType, entrees: readonly unknown[], cat: Catalogue): Cible[][] {
   const projection = projectionDe(schema);
   if (!projection) return entrees.map(() => []);
   const { champs } = projection;
@@ -118,7 +121,7 @@ export function projeterInversesCodex(schema: z.ZodType, entrees: readonly unkno
   ));
   const listes = compacterListes(donnees, projection.listes);
   const ciblesParEntree = donnees.map(() => new Map<string, Cible[]>());
-  for (const { path, type, parCle } of reperesDuParse(projection.schema, donnees)) {
+  for (const { path, type, parCle } of jugerSousCatalogue(cat, () => reperesDuParse(projection.schema, donnees))) {
     if (type.startsWith('local:')) continue;
     const [rang, champ, element, charge, cle] = path;
     if (typeof rang !== 'number' || typeof champ !== 'string') continue;

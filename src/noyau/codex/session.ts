@@ -248,7 +248,7 @@ const refusee = (s: SessionDuCompendium, refus: RefusDuCompendium): SessionDuCom
 
 /** Les désignations de l'entrée d'origine de l'atelier `a`, dites en une ligne ; `undefined` si rien ne la désigne. */
 function designee(s: SessionDuCompendium, a: AtelierDuCompendium): string | undefined {
-  const par = a.idDOrigine === null ? [] : designations(a.categorie, a.idDOrigine, s.paquets);
+  const par = a.idDOrigine === null ? [] : designations(a.categorie, a.idDOrigine, s.paquets, catalogueDuProcessus());
   return par.length ? par.join(' ; ') : undefined;
 }
 
@@ -331,7 +331,7 @@ function identifierLElement(s: SessionDuCompendium, a: AtelierDuCompendium, chem
   if (identiteFigee(noeudDeLaListe, element)) return refusee(s, tr('ecran.compendium.refus.idFige', { id: actuel }));
   const soeurs = elements as readonly Entree[];
   const pris = (id: string) => soeurs.some((e, i) => i !== rang && e[cle] === id) && tr('ecran.compendium.refus.idPrisDansLaListe', { id });
-  const par = () => designationsDeLElement(a.categorie, a.index, liste, cle, actuel, s.paquets).join(' ; ') || undefined;
+  const par = () => designationsDeLElement(a.categorie, a.index, liste, cle, actuel, s.paquets, catalogueDuProcessus()).join(' ; ') || undefined;
   return renommee(s, brut, actuel, pris, par, (id) => {
     const entree = structuredClone(a.entree);
     (auChemin(entree, liste) as Entree[])[rang as number][cle] = id;
