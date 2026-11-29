@@ -104,7 +104,7 @@ describe('sauvegarder et reprendre par le pont', () => {
     expect(erreurDe(appel('sauvegarder', { sauvegarder: 1 }))).toEqual({ categorie: 'regle', message: t('store.saveKo') });
   });
 
-  it('un héros du groupe qui porte un État que le jeu ne connaît plus : son retrait est dit au journal de la `Suite` de `charger`', () => {
+  it('un héros du groupe qui porte un État que le jeu ne connaît plus : son retrait est dit au journal de la `Suite` de `charger`, à l’heure de la partie chargée', () => {
     const { pont, appel, stockage } = table();
     ouvert = pont;
     const s = suiteDe(appel('ouvrir', { graine: 7 }));
@@ -113,9 +113,11 @@ describe('sauvegarder et reprendre par le pont', () => {
     appel('quitter');
     const save = JSON.parse(stockage.getItem(cleDEmplacement(1))!);
     save.data.party[0].conditions = [...(save.data.party[0].conditions ?? []), { id: 'etat-inconnu', value: 1 }];
+    save.data.gameTime = 4321;
     stockage.setItem(cleDEmplacement(1), JSON.stringify(save));
     const charge = suiteDe(appel('charger', { charger: 1, graine: 7 }));
     expect(charge.journal.map((l) => ('entree' in l ? l.entree.texte : null))).toEqual([t('saveload.elague', { liste: t('elagage.etats', { ids: 'etat-inconnu' }) })]);
+    expect(charge.journal.map((l) => l.heure)).toEqual([4321]);
   });
 
   it('une sauvegarde d’un autre format est retirée du stockage à la lecture, et dite une fois', () => {

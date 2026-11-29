@@ -208,7 +208,10 @@ importe chaque zone des droits d'un projet (`HOTES_DU_NOYAU`) ; un hôte lit le 
 feuilles ; un affichage (`texte`, `godot`) a ces mêmes droits plus `hote`, lus d'une seule constante de
 `COUCHES` (`DROITS_DES_HOTES`). Les affichages vivent sous `hotes/` (#4903), un dossier et une zone chacun :
 leur règle est leur ligne de la table, rien d'autre, et aucun n'importe un autre affichage. Un projet (un jeu ou un
-outil) vit sous `projets/`, un dossier et une zone chacun ; un dossier de `projets/` naît avec sa ligne. Aucune
+outil) vit sous `projets/`, un dossier et une zone chacun ; un dossier de `projets/` naît avec sa ligne, par le geste
+`npm run ops:projet -- <nom>` (#5233), après l'inventaire de ses besoins confronté à `docs/primitives.md` et
+`docs/vocabulaire-mecanique.md` : son point d'entrée `partie.ts`, une partie du noyau dont la sauvegarde est le seul état
+durable, et sa recette `suites/recette.test.ts`. Aucune
 zone qui survit ne lit un module de `projets/` sans ligne (« hors zone »). Vitest joue les suites TypeScript des hôtes. La garde
 `src/hote/derive-du-noyau.hors-store.test.ts` refuse, dans leur code, un verbe ou une fenêtre nommé en dur.
 

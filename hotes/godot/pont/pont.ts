@@ -20,7 +20,6 @@
  */
 import {
   CLIC_DU_CHAMP,
-  chargerLaSave,
   estUnPointDeReprise,
   nommerLesRetraits,
   pointDeRepriseAGarder,
@@ -153,6 +152,7 @@ import {
   nouvellesEntrees,
   ouvrirAuGroupe,
   ouvrirLeLancement,
+  rouvrirLaSauvegarde,
   valider,
   type CategorieDErreur,
   type PartieAuGroupe,
@@ -1426,11 +1426,11 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       valider(slot !== undefined, `charger : charger, un emplacement (${[AUTO_SLOT, ...SAVE_SLOTS].join(', ')})`);
       const save = lireLaSauvegarde(stockage, slot!);
       valider(save, `charger : ${nomDEmplacement(slot!)}, ${t('saveload.error.load')}`);
-      const { etat, regles, retraits } = chargerLaSave(save!);
       reposerLesReglages();
-      const entrees = entreesDuJeu(graineDUnePartieDuJeu(e), regles);
-      const o = (ouverte = tenir(ouvrirAuGroupe(entrees, tailleDuGroupe, persisterLeHeros, premierJeton, etat), entrees.graine));
-      if (retraits) o.file.push({ issue: 'appliquee', evenements: [], journal: [{ de: 'journal', entree: ligneDeTexte(t('saveload.elague', { liste: nommerLesRetraits(retraits) })), heure: etat.gameTime }] });
+      const graine = graineDUnePartieDuJeu(e);
+      const { retraits, ...rouverte } = rouvrirLaSauvegarde(save!, graine, tailleDuGroupe, persisterLeHeros, premierJeton);
+      const o = (ouverte = tenir(rouverte, graine));
+      if (retraits) o.file.push({ issue: 'appliquee', evenements: [], journal: [{ de: 'journal', entree: ligneDeTexte(t('saveload.elague', { liste: nommerLesRetraits(retraits) })), heure: o.partie.etat().gameTime }] });
       return suite(o);
     },
     /**
