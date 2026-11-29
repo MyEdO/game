@@ -180,7 +180,7 @@ import { composerSurLaBase, paletteDesCouleurs, type CompositionSurLaBase } from
 import { estListeDeChaines } from '../asset/attache';
 import { SAISONS, type Saison } from '../asset/element';
 import type { TableDeClips } from '../asset/clips';
-import { type CreationOuverte, type GesteDeLaCreation, type GesteDuRoster, type PanneauDeLHote } from '../../../src/hote/elements';
+import { type CreationOuverte, type GesteDuRoster, type PanneauDeLHote } from '../../../src/hote/elements';
 import { apresLaCreation, boutonDeLaCreation } from '../../../src/hote/creation';
 import {
   boutonDeLEdition,
@@ -1715,7 +1715,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const b = boutonDeLaCreation(vueDe(o).zones, e.creation);
       valider(b, 'creation : creation, un geste de la création que l’écran offre (`{ creation }` d’un bouton des zones groupe.gestes et creation.*)');
       if (b!.refus) throw new ErreurDeGeste('regle', b!.refus);
-      const g = e.creation as GesteDeLaCreation | null;
+      const g = b!.jeu.creation;
       if (g === null) fermerLePanneau(o, 'creation');
       else if (g.geste === 'ouvrir') ouvrirLaCreation(o);
       else if (g.geste === 'engager') {
