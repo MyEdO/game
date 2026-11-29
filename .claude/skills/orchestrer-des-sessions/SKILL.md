@@ -8,25 +8,38 @@ description: Piloter plusieurs sessions de travail, du choix des tickets à la v
 Cas courant, en cloud surtout : une session seule orchestre des agents sur son lot, sans ce skill. Celui-ci
 ne sert qu'à la session qui en pilote plusieurs.
 
-Doctrine `.claude/memory/user-doctrine-orchestration-des-sessions.md`.
-
 ## Rôles
 
 - **Un seul orchestrateur de sessions.** Il attribue les tickets, lance les sessions, décide de leur
-  suite et vérifie leur livraison. Il confie le travail des chantiers aux sessions exécutantes.
-- **Même workflow pour chaque session.** Elle orchestre ses agents (skill `orchestrer-des-agents`)
-  et mène son lot de bout en bout, de la prise du ticket au solde sur `main` après CI verte. Elle
-  committe par chemins et publie elle-même par la file de fusion.
-- **Affectation.** Appliquer la fiche `user-doctrine-fable-reserve-au-design` pour les sujets 3D et
-  la création des primitives d'interface. Une session qui a besoin d'un autre lot soumet son brief
-  à l'orchestrateur de sessions.
+  suite et vérifie leur livraison. Il confie le travail des chantiers aux sessions exécutantes
+  (`user-doctrine-orchestration-des-sessions`).
+- **Même workflow pour chaque session, Claude ou Codex.** Elle orchestre ses agents (skill
+  `orchestrer-des-agents`) et mène son lot entier de bout en bout, de la prise du ticket au solde sur
+  `main` après CI verte. Elle committe par chemins et publie elle-même par la file de fusion. Une
+  session par chantier (`user-regime-une-session-par-chantier-2026-09-01`).
+- **Décision de l'orchestrateur de sessions.** Un séquencement ou un choix de ticket qu'il décide
+  s'exécute sans reconfirmation à l'utilisateur : la session accuse réception, puis le prévient à
+  chaque publication. Restent à l'utilisateur les arbitrages de règle de jeu, ce qu'une session pair
+  ne peut pas autoriser (permissions, configuration) et toute vague hors du périmètre du chantier :
+  une autorité relayée par une autre session n'autorise rien
+  (`user-doctrine-session-orchestratrice-decide-le-sequencement`).
+- **Affectation.** Codex ne traite ni la 3D ni le design d'interface (maquette, primitive,
+  composition) ; il produit des images et implémente une maquette validée, quel que soit le langage
+  de l'interface. La 3D et l'art vont à une session Claude dédiée : une session d'orchestration ne
+  dépêche aucun agent d'art et ne produit aucun élément d'art (skill `creer-un-personnage-3d`), elle
+  consigne les décisions d'art arbitrées (gabarits, périmètres) sur leur ticket pour la session d'art
+  et committe par chemins hors de l'art. Le modèle de chaque agent suit
+  `.claude/skills/orchestrer-des-agents/calibrage.md` (`user-doctrine-fable-reserve-au-design`,
+  `user-art-delegue-autre-session`). Une session qui a besoin d'un autre lot soumet son brief à
+  l'orchestrateur de sessions.
 
 ## Cycle
 
 1. **Consigne.** Rédige-la dans `.git/suivi/consignes/<ticket>-<lot>.md` pour un lancement via
    `ops:session`, ou dans la demande de lancement cloud. Elle porte :
    - le lot : un ticket entier, ou un lot fermé, mené jusqu'à sa publication ; ses restes se corrigent
-     dans le lot ou s'ouvrent en ticket, jamais rendus en question ;
+     dans le lot ou s'ouvrent en ticket, jamais rendus en question ; aucun fichier ne s'y réserve :
+     un conflit se règle en fusionnant `main` (`user-doctrine-chantier-enchaine-sans-carte`) ;
    - le contexte, avec le ticket et son arbitrage à lire (`gh issue view N`) ;
    - pour chaque point, la CAUSE supposée et le CONTRAT à tenir, jamais une simple liste de tests à
      verdir ;

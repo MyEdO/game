@@ -63,7 +63,6 @@ export const GENERATORS = Object.freeze([
   { runner: 'node', script: 'scripts/docs/build-sort.mjs', targets: ['docs/ajouter-un-sort.md'] },
   { runner: 'node', script: 'scripts/docs/build-ajouter-donnee.mjs', targets: ['docs/ajouter-une-donnee.md'] },
   { runner: 'node', script: 'scripts/docs/build-regles-optionnelles.mjs', targets: ['docs/regles-optionnelles.md'] },
-  { runner: 'node', script: 'scripts/docs/build-doctrines.mjs', targets: ['docs/doctrines.md'] },
   { runner: 'node', script: 'scripts/docs/build-dossiers-de-chapitre.mjs', targets: ['docs/projets/*/dossiers-de-chapitre.md'] },
   { runner: 'node', script: 'scripts/docs/build-hote-texte.mjs', targets: ['docs/hote-texte.md'] },
   { runner: 'node', script: 'scripts/docs/build-contrat-du-pont.mjs', targets: ['hotes/godot/pont/CONTRAT.md'] },
