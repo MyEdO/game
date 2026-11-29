@@ -11,6 +11,7 @@
  * redevient normal. 76-80 : toute Action autre qu'une Prière est refusée avec sa raison (offre, incantation de
  * Sort, IA), le Mouvement reste libre, et la contrainte tombe après N Rounds.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -125,7 +126,7 @@ describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40
     banc.abandonner();
     const { H, E, patch } = auContact(banc.getState());
     banc.setState(patch);
-    const m = rollMiscast('colere', desEnSuite([de]), 2, undefined, 56); // 56 + 2 × 10 = 76
+    const m = rollMiscast('colere', desEnSuite([de]), 2, undefined, 56, catalogueDuProcessus()); // 56 + 2 × 10 = 76
     expect(m.rowId).toBe('colere-vous-avez-peche-contre-moi');
     applyOps(H, m.ops, { idNeuf: idsDeTest, rng: desEnSuite([de]), label: m.label, now: MAINTENANT, source: miscastRowSource(miscastTableId('colere'), m.rowId) });
     return { H, E };
@@ -181,10 +182,10 @@ describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40
 
 describe('les rangées portent leurs ops (LDB 40 l.64, l.74)', () => {
   it('41-45 n\'agit que sur les cibles, 76-80 que sur le prêtre', () => {
-    const indigne = rollMiscast('colere', aucunDe, 0, undefined, 41);
+    const indigne = rollMiscast('colere', aucunDe, 0, undefined, 41, catalogueDuProcessus());
     expect(indigne.ops).toEqual([]);
     expect(indigne.targetOps.map((o) => o.op)).toEqual(['condition', 'deityBan']);
-    const peche = rollMiscast('colere', aucunDe, 0, undefined, 76);
+    const peche = rollMiscast('colere', aucunDe, 0, undefined, 76, catalogueDuProcessus());
     expect(peche.ops.map((o) => o.op)).toEqual(['prayerForAction']);
     expect(peche.targetOps).toEqual([]);
   });

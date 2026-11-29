@@ -3,6 +3,7 @@
  * ops émises par les tables, pénalités/blocages d'incantation temporisés, plafond
  * de DR de Prière, Tests imbriqués à palier (« Purifier la chair »).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
@@ -90,7 +91,7 @@ describe('Tests imbriqués des tables → nœud Flow `test`', () => {
   /** Premier `rollMiscast(sev, ...)` qui tire la rangée `rowId` (échantillonne les graines). */
   function rowParId(sev: Parameters<typeof rollMiscast>[0], rowId: string, sin = 0) {
     for (let seed = 0; seed < 600; seed++) {
-      const r = rollMiscast(sev, makeRNG(seed), sin);
+      const r = rollMiscast(sev, makeRNG(seed), sin, undefined, undefined, catalogueDuProcessus());
       if (r.rowId === rowId) return r;
     }
     throw new Error(`rangée « ${rowId} » introuvable`);
@@ -150,7 +151,7 @@ describe('tables migrées — sweep d\'application', () => {
     for (const sev of ['mineure', 'majeure', 'colere'] as const) {
       for (let seed = 0; seed < 120; seed++) {
         const c = hero();
-        const r = rollMiscast(sev, makeRNG(seed), sev === 'colere' ? seed % 6 : 0);
+        const r = rollMiscast(sev, makeRNG(seed), sev === 'colere' ? seed % 6 : 0, undefined, undefined, catalogueDuProcessus());
         const lines = applyOps(c, r.ops, { idNeuf: idsDeTest, rng: makeRNG(seed + 1), label: r.label, now: 0 }).lignes;
         expect(Array.isArray(lines)).toBe(true);
       }
@@ -162,7 +163,7 @@ describe('tables migrées — sweep d\'application', () => {
     // résolution (silencieusement, un Test opposé simple au lieu du 1d10×5 RAW).
     let found = false;
     for (let seed = 0; seed < 400 && !found; seed++) {
-      const r = rollMiscast('mineure', makeRNG(seed), 0);
+      const r = rollMiscast('mineure', makeRNG(seed), 0, undefined, undefined, catalogueDuProcessus());
       if (r.rowId !== 'mineure-tenue-indisciplinee') continue;
       found = true;
       const op = r.ops.find((o) => o.op === 'condition' && o.id.id === 'empetre')!;
@@ -182,7 +183,7 @@ describe('tables migrées — sweep d\'application', () => {
     // Force l'entrée 11-15 : on échantillonne jusqu'à la trouver.
     let found = false;
     for (let seed = 0; seed < 400 && !found; seed++) {
-      const r = rollMiscast('colere', makeRNG(seed), 0);
+      const r = rollMiscast('colere', makeRNG(seed), 0, undefined, undefined, catalogueDuProcessus());
       if (r.rowId !== 'colere-tenez-compte-de-mes-enseignements') continue;
       found = true;
       const c = hero();
@@ -208,7 +209,7 @@ describe('tables migrées — sweep d\'application', () => {
     const dureesPour = (sin: number, deNaturel: number) => {
       const out: number[] = [];
       for (let seed = 0; seed < 60; seed++) {
-        const r = rollMiscast('colere', makeRNG(seed), sin, undefined, deNaturel);
+        const r = rollMiscast('colere', makeRNG(seed), sin, undefined, deNaturel, catalogueDuProcessus());
         expect(r.rowId, 'la rangée visée n’est pas celle tirée').toBe('colere-je-trouve-inquietant-votre-manque-de-foi');
         const c = hero();
         applyOps(c, r.ops, { idNeuf: idsDeTest, rng: makeRNG(seed + 1), label: r.label });
@@ -232,7 +233,7 @@ describe('tables migrées — sweep d\'application', () => {
     // perte de Blessures est EXACTE (la mitigation déclarée ignore BE et PA, LDB 40 l.63). Dé naturel
     // injecté pour la même raison qu'au-dessus : le Péché décale le jet de +10 par point.
     const perdues = (sin: number, deNaturel: number) => {
-      const r = rollMiscast('colere', makeRNG(7), sin, undefined, deNaturel);
+      const r = rollMiscast('colere', makeRNG(7), sin, undefined, deNaturel, catalogueDuProcessus());
       expect(r.rowId).toBe('colere-partagez-ma-douleur');
       const c = hero();
       const avant = c.wounds.current;
@@ -250,7 +251,7 @@ describe('tables migrées — sweep d\'application', () => {
 describe('mitigation déclarée des Blessures — donnée → lierLesOps → applyOps', () => {
   function woundsOf(sev: Parameters<typeof rollMiscast>[0], rowId: string) {
     for (let seed = 0; seed < 600; seed++) {
-      const r = rollMiscast(sev, makeRNG(seed), 3);
+      const r = rollMiscast(sev, makeRNG(seed), 3, undefined, undefined, catalogueDuProcessus());
       if (r.rowId !== rowId) continue;
       const w = r.ops.find((o) => o.op === 'wounds');
       if (!w) throw new Error(`« ${rowId} » n'émet pas de \`wounds\``);
@@ -292,7 +293,7 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
   /** Les ops du palier `onFailHard` (« −4 DR ou moins ») de la rangée, telles que la donnée les déplie. */
   function opsDuPalier(): ReturnType<typeof rollMiscast>['ops'] {
     for (let seed = 0; seed < 600; seed++) {
-      const r = rollMiscast('colere', makeRNG(seed), 0);
+      const r = rollMiscast('colere', makeRNG(seed), 0, undefined, undefined, catalogueDuProcessus());
       if (r.rowId !== 'colere-purifier-la-chair') continue;
       const node: Flow = r.testFlow!;
       if (node.kind !== 'test' || node.echec.kind !== 'sequence') throw new Error('structure de la rangée inattendue');
@@ -358,7 +359,7 @@ describe('castPenalty.days — durée en jours FORMULAIRE (`GameOp[\'castPenalty
   it('LDB 40 l.57 — « Pensez à vos actes » dure la semaine suivante', () => {
     let ops: ReturnType<typeof rollMiscast>['ops'] | null = null;
     for (let seed = 0; seed < 600 && !ops; seed++) {
-      const r = rollMiscast('colere', makeRNG(seed), 0);
+      const r = rollMiscast('colere', makeRNG(seed), 0, undefined, undefined, catalogueDuProcessus());
       if (r.rowId === 'colere-pensez-a-vos-actes') ops = r.ops;
     }
     expect(ops, 'rangée « Pensez à vos actes » introuvable').toBeTruthy();
@@ -379,7 +380,7 @@ describe('enjeu du Test imbriqué d’une rangée tirée (#1667)', () => {
   it('sous le jeu VDM, l’enjeu vise la catégorie que déclare la table tirée', () => {
     setRule('magie-vdm-incantation', true);
     try {
-      const r = rollMiscast('mineure', makeRNG(1), 0, undefined, 53);
+      const r = rollMiscast('mineure', makeRNG(1), 0, undefined, 53, catalogueDuProcessus());
       expect(r.rowId).toBe('mineure-vdm-visions-impies');
       const test = r.testFlow as Extract<Flow, { kind: 'test' }>;
       expect(test.test.stake).toMatchObject({ key: { entryId: 'mineure-vdm-visions-impies', entryCategory: 'imparfaiteMineureVdm' } });
