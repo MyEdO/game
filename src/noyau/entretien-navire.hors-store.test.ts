@@ -19,6 +19,8 @@ import { emptyScene } from './monde/scene';
 import { applyVesselCritical, buildSeaPlan, mDeCroisiere } from './seaVoyageFlow';
 import { jouerLaSemaine } from './semaineEnMer.testkit';
 import { resolvePortRef, type WorldMap } from './worldMap';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const ACTIVITE = 'entretien-de-test';
 const REGLE_DU_LIEU = 'lieu-de-l-entretien-du-navire';
@@ -393,9 +395,9 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     ['contexts', { contexts: ['voyage'] }],
     ['stake', { stake: undefined, stakeForm: undefined }],
   ] as const)('le catalogue d’Entretien exige %s', (champ, remplacement) => {
-    const reference = schemaActivites.safeParse([ACTIVITE_D_ESSAI]);
+    const reference = parserSousCatalogue(schemaActivites, [ACTIVITE_D_ESSAI], catalogueDuProcessus());
     expect(reference.error?.issues).toBeUndefined();
-    const resultat = schemaActivites.safeParse([{ ...ACTIVITE_D_ESSAI, ...remplacement }]);
+    const resultat = parserSousCatalogue(schemaActivites, [{ ...ACTIVITE_D_ESSAI, ...remplacement }], catalogueDuProcessus());
     expect(resultat.success).toBe(false);
     if (!resultat.success) expect(resultat.error.issues.map((issue) => issue.path)).toContainEqual([0, champ]);
   });

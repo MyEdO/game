@@ -18,6 +18,8 @@ import { IDS_PAR_ESPACE } from '../../data/_ids.generated';
 import { schema } from '../../data/schemas/defs/buildings';
 import type buildingsJson from '../../data/buildings.json';
 import { buildingsMeta, buildingFeatures } from './buildings';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** Le fichier tel qu'il se lit sur disque, AVANT le parse : la forme d'entrée du schéma. */
 type FichierDesBatiments = typeof buildingsJson;
@@ -28,7 +30,7 @@ const charger = (): FichierDesBatiments =>
 function refus(saboter: (dataset: FichierDesBatiments) => void): string[] {
   const dataset = charger();
   saboter(dataset);
-  const r = schema.safeParse(dataset);
+  const r = parserSousCatalogue(schema, dataset, catalogueDuProcessus());
   return r.success ? [] : r.error.issues.map((i) => `${i.code} @${i.path.join('.')} : ${i.message}`);
 }
 

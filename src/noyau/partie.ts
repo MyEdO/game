@@ -18,7 +18,7 @@ import { ouvrirLeProprietaire, type ProprietaireDuJeu } from './proprietaireDuJe
 import { appliquerLInstantane, type InstantaneApplique } from './coop';
 import { appliquerLIntentionDUnSiege, refusDeLIntention, type IssueDIntention } from './intentionsDeSiege';
 import { refuserGeste } from './refusVisible';
-import { lancerLeScenario, type LancementDeScenario } from './lancementDeScenario';
+import { entrerDansLaSceneConstruite, lancerLeScenario, type EntreeEnScene, type LancementDeScenario } from './lancementDeScenario';
 import { bus, EVT, type ChargesDuBus, type TestJete } from './bus';
 import { verbeDeJetDe, type RollVerb } from './flowVerbs';
 import type { Cadence } from '../engine/cadence';
@@ -88,6 +88,9 @@ export interface Partie {
   /** Lance un scénario construit par l'hôte (`lancerLeScenario`), comme tout appel : ce que le lancement émet
    *  et écrit revient dans SON résultat. */
   lancer: (lancement: LancementDeScenario) => ResultatDeLAppel;
+  /** Fait entrer le groupe dans la scène construite par l'hôte, le monde gardé (`entrerDansLaSceneConstruite`), comme
+   *  tout appel. */
+  entrer: (entree: EntreeEnScene) => ResultatDeLAppel;
   reprendre: (jeton: Jeton) => ResultatDeLAppel;
   /** L'abonnement du propriétaire (`ProprietaireDuJeu.abonner`) : `fn` après chaque écriture, appel ou réseau ;
    *  rend le désabonnement. `fn` ne rappelle pas la partie. */
@@ -271,6 +274,10 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     },
     lancer: (lancement) => appeler('lancer', () => {
       lancerLeScenario(get, set, lancement);
+      return 'appliquee';
+    }),
+    entrer: (entree) => appeler('entrer', () => {
+      entrerDansLaSceneConstruite(get, entree);
       return 'appliquee';
     }),
     reprendre: (jeton) => appeler('reprendre', () => (proprietaire.reprendre(jeton) ? 'appliquee' : 'jeton-inconnu')),

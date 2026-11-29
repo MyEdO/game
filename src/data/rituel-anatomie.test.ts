@@ -16,6 +16,8 @@ import { versDisque } from './schemas/grammaire/prose';
 import { arcaneDomainsOf, eligibleTalent, learnableSpells, spellCost } from '../engine/grimoire';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const RITUELS = spells.filter((s) => s.isRitual);
 
@@ -36,7 +38,7 @@ const rituel = (id: string) => spells.find((s) => s.id === id)!;
 describe('donnée — les Rituels de VDM portent leur anatomie', () => {
   it('les Rituels curés valident le schéma et portent les rubriques imprimées', () => {
     expect(RITUELS.length).toBeGreaterThan(0);
-    expect(spellsSchema.safeParse(versDisque(spells)).success).toBe(true);
+    expect(parserSousCatalogue(spellsSchema, versDisque(spells), catalogueDuProcessus()).success).toBe(true);
     for (const r of RITUELS) {
       expect(r.ritual, r.id).toBeTruthy();
       expect(r.ritual!.type.length, r.id).toBeGreaterThan(0);
@@ -51,9 +53,9 @@ describe('donnée — les Rituels de VDM portent leur anatomie', () => {
 
   it('`ritual` est STRICT : une rubrique inventée est refusée', () => {
     const base = JSON.parse(JSON.stringify(spells.find((s) => s.id === 'art-de-la-malediction')));
-    expect(spellsSchema.safeParse([base]).success).toBe(true);
+    expect(parserSousCatalogue(spellsSchema, [base], catalogueDuProcessus()).success).toBe(true);
     const inconnue = { ...base, ritual: { ...base.ritual, sacrificeOps: [] } };
-    expect(spellsSchema.safeParse([inconnue]).success).toBe(false);
+    expect(parserSousCatalogue(spellsSchema, [inconnue], catalogueDuProcessus()).success).toBe(false);
   });
 });
 

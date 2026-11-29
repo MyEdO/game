@@ -34,6 +34,8 @@ import * as valeurs from './schemas/grammaire/valeurs';
 import * as reference from './schemas/grammaire/reference';
 import { ref, specRef, pick, refTypee } from './schemas/grammaire/ref';
 import { qualityRefSchema } from './schemas/grammaire/reference';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const GARDE = {
   question:
@@ -281,24 +283,24 @@ describe('rejeu des migrations — le verdict VOIT le fichier NEUF (#1466 T3bis-
  */
 describe('`qualityRefSchema` — `{id, value?}` : la MAGNITUDE est une valeur, jamais une `spec`', () => {
   it('`spec` est REFUSÉE au parse, et le refus NOMME la clé', () => {
-    const r = qualityRefSchema.safeParse({ id: 'taillade', spec: '1A' });
+    const r = parserSousCatalogue(qualityRefSchema, { id: 'taillade', spec: '1A' }, catalogueDuProcessus());
     expect(r.success, 'une réf de qualité à `spec` passe encore : la graphie parallèle peut revenir en donnée.').toBe(false);
     expect(
       r.success ? '' : JSON.stringify(r.error.issues),
       'le refus ne nomme pas `spec` — un auteur ne saurait pas quoi corriger.',
     ).toContain('spec');
-    expect(qualityRefSchema.safeParse({ id: 'taillade', spec: '1A', value: 1 }).success, '`spec` reste refusée même accompagnée de `value`.').toBe(false);
+    expect(parserSousCatalogue(qualityRefSchema, { id: 'taillade', spec: '1A', value: 1 }, catalogueDuProcessus()).success, '`spec` reste refusée même accompagnée de `value`.').toBe(false);
   });
 
   it('les formes LÉGITIMES passent — id seul, id + Indice', () => {
-    expect(qualityRefSchema.safeParse({ id: 'assommante' }).success, 'une qualité sans Indice doit passer.').toBe(true);
-    expect(qualityRefSchema.safeParse({ id: 'taillade', value: 2 }).success, 'la forme PLEINE `{id, value}` doit passer.').toBe(true);
+    expect(parserSousCatalogue(qualityRefSchema, { id: 'assommante' }, catalogueDuProcessus()).success, 'une qualité sans Indice doit passer.').toBe(true);
+    expect(parserSousCatalogue(qualityRefSchema, { id: 'taillade', value: 2 }, catalogueDuProcessus()).success, 'la forme PLEINE `{id, value}` doit passer.').toBe(true);
   });
 
   it('les 3 refus STRUCTURELS tiennent — `strictObject` n’est pas perdu', () => {
-    expect(qualityRefSchema.safeParse({ id: 'a', extra: 1 }).success, 'clé EN TROP acceptée : le `strict` est tombé.').toBe(false);
+    expect(parserSousCatalogue(qualityRefSchema, { id: 'a', extra: 1 }, catalogueDuProcessus()).success, 'clé EN TROP acceptée : le `strict` est tombé.').toBe(false);
     expect(qualityRefSchema.safeParse({ value: 3 }).success, '`id` MANQUANT accepté.').toBe(false);
-    expect(qualityRefSchema.safeParse({ id: 'a', value: 'x' }).success, '`value` NON NUMÉRIQUE accepté.').toBe(false);
+    expect(parserSousCatalogue(qualityRefSchema, { id: 'a', value: 'x' }, catalogueDuProcessus()).success, '`value` NON NUMÉRIQUE accepté.').toBe(false);
   });
 });
 

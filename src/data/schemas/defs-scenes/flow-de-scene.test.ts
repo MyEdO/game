@@ -13,6 +13,8 @@ import { flowSchema, effectOpSchema, conditionSchema } from '../grammaire/mecani
 import { effectSchema, sceneFlowSchema } from './effets';
 import { feuillesDo } from './feuillesDo.testkit';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 const projets: unknown[] = [structuredClone(paquetDeTest)];
 const croissance = structuredClone(projets) as (typeof paquetDeTest)[];
@@ -37,7 +39,7 @@ describe.each([
 
   it('POSITIF — les feuilles `do` authorées passent TOUTES `effectSchema` (le vocabulaire de scène)', () => {
     const refusees = feuilles
-      .map((e, i) => ({ i, e, r: effectSchema.safeParse(e) }))
+      .map((e, i) => ({ i, e, r: parserSousCatalogue(effectSchema, e, catalogueDuProcessus()) }))
       .filter((x) => !x.r.success)
       .map((x) => `#${x.i} ${JSON.stringify(x.e).slice(0, 120)}`);
     expect(refusees, 'une feuille authorée refusée par `effectSchema` : la donnée ou le schéma ment.').toEqual([]);
@@ -52,7 +54,7 @@ describe.each([
   it('seule la feuille `ops` (l’`EffectOp`, membre de l’union `Effect`) est commune : toute autre feuille `do` de scène est refusée par `effectOpSchema`', () => {
     const ops = feuilles.filter((e) => (e as { type?: unknown }).type === 'ops');
     expect(ops.length, 'témoin : le paquet de test porte des feuilles `ops` (cible `navire`)').toBeGreaterThan(0);
-    expect(ops.filter((e) => !effectOpSchema.safeParse(e).success), 'une feuille `ops` de scène refusée par la feuille MOTEUR').toEqual([]);
+    expect(ops.filter((e) => !parserSousCatalogue(effectOpSchema, e, catalogueDuProcessus()).success), 'une feuille `ops` de scène refusée par la feuille MOTEUR').toEqual([]);
     const acceptees = feuilles.filter((e) => (e as { type?: unknown }).type !== 'ops' && effectOpSchema.safeParse(e).success);
     expect(acceptees, 'une feuille de scène hors `ops` acceptée par la feuille MOTEUR : vérifier le vocabulaire').toEqual([]);
   });
@@ -90,9 +92,9 @@ describe('grammaire — le nœud `test` des DEUX instances du Flow vient de la m
   };
 
   it('POSITIF — le nœud `test` passe `flowSchema` (branche mécanique) ET `sceneFlowSchema` (branche de scène)', () => {
-    const m = flowSchema.safeParse(noeudMecanique);
+    const m = parserSousCatalogue(flowSchema, noeudMecanique, catalogueDuProcessus());
     expect(m.success, m.success ? '' : JSON.stringify(m.error.issues)).toBe(true);
-    const sc = sceneFlowSchema.safeParse(noeudScene);
+    const sc = parserSousCatalogue(sceneFlowSchema, noeudScene, catalogueDuProcessus());
     expect(sc.success, sc.success ? '' : JSON.stringify(sc.error.issues)).toBe(true);
   });
 
@@ -105,12 +107,12 @@ describe('grammaire — le nœud `test` des DEUX instances du Flow vient de la m
       for (const branche of ['reussite', 'echec'] as const) {
         const ampute: Record<string, unknown> = { ...noeud };
         delete ampute[branche];
-        expect(schema.safeParse(ampute).success, `${nom} : la branche \`${branche}\` n'est plus exigée.`).toBe(false);
+        expect(parserSousCatalogue(schema, ampute, catalogueDuProcessus()).success, `${nom} : la branche \`${branche}\` n'est plus exigée.`).toBe(false);
       }
   });
 
   it('une clé INCONNUE est refusée des deux côtés (le nœud reste STRICT)', () => {
-    expect(flowSchema.safeParse({ ...noeudMecanique, success: noeudMecanique.reussite }).success).toBe(false);
-    expect(sceneFlowSchema.safeParse({ ...noeudScene, success: noeudScene.reussite }).success).toBe(false);
+    expect(parserSousCatalogue(flowSchema, { ...noeudMecanique, success: noeudMecanique.reussite }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(sceneFlowSchema, { ...noeudScene, success: noeudScene.reussite }, catalogueDuProcessus()).success).toBe(false);
   });
 });

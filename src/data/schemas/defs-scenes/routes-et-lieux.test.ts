@@ -12,6 +12,8 @@ import { idsDeLaPortee } from '../grammaire/collection-cle';
 import { mesureDuParse } from '../grammaire/ref';
 import { IDS_PAR_ESPACE } from '../../_ids.generated';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
+import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Route = Omit<(typeof paquetDeTest.worldMap.routes)[number], 'billets'> & { billets?: (typeof paquetDeTest.worldMap.routes)[number]['billets'] };
 type Carte = Omit<typeof paquetDeTest.worldMap, 'routes'> & { routes: Route[] };
@@ -20,7 +22,7 @@ type Carte = Omit<typeof paquetDeTest.worldMap, 'routes'> & { routes: Route[] };
 const BILLETTEE = 0;
 
 const messages = (carte: unknown): string[] => {
-  const r = worldMapSchema.safeParse(carte);
+  const r = parserSousCatalogue(worldMapSchema, carte, catalogueDuProcessus());
   expect(r.success, 'la carte a parsé alors qu’elle devait être REFUSÉE').toBe(false);
   return r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`);
 };
@@ -66,7 +68,7 @@ const PORTEURS = [
 
 describe('#2968 L13 — routes et lieux de la carte désignés par `ref(portee)`', () => {
   it('les cartes livrées parsent', () => {
-    for (const projet of [paquetDeTest]) expect(worldMapSchema.safeParse(projet.worldMap).success).toBe(true);
+    for (const projet of [paquetDeTest]) expect(parserSousCatalogue(worldMapSchema, projet.worldMap, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('chaque référence est un slot `local:places` / `local:routes` au parse de mesure, à son path', () => {
@@ -74,8 +76,8 @@ describe('#2968 L13 — routes et lieux de la carte désignés par `ref(portee)`
       Object.assign(c.routes[LIBRE], { from: { id: 'lieu-de-boucle' } });
       Object.assign(billet(c), { suite: ['route-b-boucle', 'route-boucle-a'] });
     });
-    expect(worldMapSchema.safeParse(complete).success).toBe(true);
-    const reperes = mesureDuParse(worldMapSchema, complete).reperes;
+    expect(parserSousCatalogue(worldMapSchema, complete, catalogueDuProcessus()).success).toBe(true);
+    const reperes = jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(worldMapSchema, complete)).reperes;
     const paths = (type: string) => reperes.filter((r) => r.type === type).map((r) => r.path.join('.')).sort();
     expect(paths('local:places'), 'les extrémités de chaque route, le départ du billet et le sens de la route libre').toEqual([
       ...complete.routes.flatMap((_, i) => [`routes.${i}.a.id`, `routes.${i}.b.id`]),
@@ -85,7 +87,7 @@ describe('#2968 L13 — routes et lieux de la carte désignés par `ref(portee)`
   });
 
   it.each(PORTEURS)('$porteur : une référence connue parse', ({ avec, connue }) => {
-    expect(worldMapSchema.safeParse(avec({ id: connue })).success).toBe(true);
+    expect(parserSousCatalogue(worldMapSchema, avec({ id: connue }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each(PORTEURS)('$porteur : une référence inconnue est refusée à son path, sa collection et son id nommés', ({ avec, chemin }) => {
@@ -95,7 +97,7 @@ describe('#2968 L13 — routes et lieux de la carte désignés par `ref(portee)`
   });
 
   it.each(PORTEURS)('$porteur : une référence écrite en id nu est refusée', ({ avec, connue }) => {
-    expect(worldMapSchema.safeParse(avec(connue)).success).toBe(false);
+    expect(parserSousCatalogue(worldMapSchema, avec(connue), catalogueDuProcessus()).success).toBe(false);
   });
 
   it.each(PORTEURS)('$porteur : le lieu d’un AUTRE projet est refusé', ({ avec }) => {
@@ -106,7 +108,7 @@ describe('#2968 L13 — routes et lieux de la carte désignés par `ref(portee)`
     const avecSuite = (suite: unknown) => carte((c) => Object.assign(billet(c), { suite }));
 
     it('une suite de routes connues parse', () => {
-      expect(worldMapSchema.safeParse(avecSuite(['route-b-boucle', 'route-boucle-a'])).success).toBe(true);
+      expect(parserSousCatalogue(worldMapSchema, avecSuite(['route-b-boucle', 'route-boucle-a']), catalogueDuProcessus()).success).toBe(true);
     });
 
     it('une route inconnue ou d’un autre projet est refusée à son rang, seule faute', () => {
@@ -116,7 +118,7 @@ describe('#2968 L13 — routes et lieux de la carte désignés par `ref(portee)`
     });
 
     it('une route écrite en `{ id }` est refusée', () => {
-      expect(worldMapSchema.safeParse(avecSuite([{ id: 'route-b-boucle' }])).success).toBe(false);
+      expect(parserSousCatalogue(worldMapSchema, avecSuite([{ id: 'route-b-boucle' }]), catalogueDuProcessus()).success).toBe(false);
     });
   });
 
@@ -125,7 +127,7 @@ describe('#2968 L13 — routes et lieux de la carte désignés par `ref(portee)`
       c.places.push({ ...structuredClone(c.places[0]), id: 'lieu-neuf', label: 'Lieu neuf' });
       Object.assign(c.routes[LIBRE], { b: { id: 'lieu-neuf' } });
     });
-    expect(worldMapSchema.safeParse(ajoute).success).toBe(true);
+    expect(parserSousCatalogue(worldMapSchema, ajoute, catalogueDuProcessus()).success).toBe(true);
     const sansLieuA = carte((c) => {
       c.places = c.places.filter((p) => p.id !== 'lieu-a');
     });
@@ -153,8 +155,8 @@ describe('`routePerilSchema` — un péril de route n’a pas de scène : il en 
   });
 
   it('un effet sans référence locale parse, au premier niveau comme sous un `delayedEffect`', () => {
-    expect(worldMapSchema.safeParse(avecPeril(journal)).success).toBe(true);
-    expect(worldMapSchema.safeParse(avecPeril(differe(journal))).success).toBe(true);
+    expect(parserSousCatalogue(worldMapSchema, avecPeril(journal), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(worldMapSchema, avecPeril(differe(journal)), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('l’offre d’une référence locale dans un péril est vide, par la lecture du parse (`idsDeLaPortee`)', () => {

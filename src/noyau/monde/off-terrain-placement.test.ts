@@ -4,6 +4,8 @@ import type { Scene } from './scene';
 import type { Combatant } from '../../engine/types';
 import { gameOpSchema, OPS_NON_TYPEES } from '../../data/schemas/grammaire/mecanique';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** Scène minimale 3×1 : eau | sol | eau. */
 const scene = {
@@ -43,10 +45,10 @@ describe('placeCombatant — drapeau positionnel offTerrain (op offTerrainMod, M
  */
 describe('offTerrainMod — le terrain d’élection est un id du registre, tenu au parse (#1789)', () => {
   it('accepte un id de `terrains.json` et refuse un id inconnu, en le NOMMANT', () => {
-    const ok = gameOpSchema.safeParse({ op: 'offTerrainMod', terrain: { id: 'eau' }, mSet: 1, testDR: -2, suffocates: true });
+    const ok = parserSousCatalogue(gameOpSchema, { op: 'offTerrainMod', terrain: { id: 'eau' }, mSet: 1, testDR: -2, suffocates: true }, catalogueDuProcessus());
     expect(ok.success, JSON.stringify(ok.error?.issues)).toBe(true);
 
-    const ko = gameOpSchema.safeParse({ op: 'offTerrainMod', terrain: { id: 'lac-de-biere' }, mSet: 1 });
+    const ko = parserSousCatalogue(gameOpSchema, { op: 'offTerrainMod', terrain: { id: 'lac-de-biere' }, mSet: 1 }, catalogueDuProcessus());
     expect(ko.success).toBe(false);
     expect(JSON.stringify(ko.error?.issues)).toContain('lac-de-biere');
   });

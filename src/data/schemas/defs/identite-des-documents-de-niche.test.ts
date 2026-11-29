@@ -7,20 +7,22 @@ import { schema as schemaCritiques } from './criticals';
 import { schema as schemaMiscast } from './miscast';
 import { CRITIQUE_DOCS } from '../../criticals';
 import { MISCAST_TABLES } from '../../../engine/miscast';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 const messages = (r: { success: boolean; error?: { issues: { message: string }[] } }): string =>
   r.success ? '' : r.error!.issues.map((i) => i.message).join(' ');
 
 describe('identité des documents de niche (#1667 B3a)', () => {
   it('les documents réels parsent', () => {
-    expect(messages(schemaMiscast.safeParse(MISCAST_TABLES))).toBe('');
-    expect(messages(schemaCritiques.safeParse(CRITIQUE_DOCS))).toBe('');
+    expect(messages(parserSousCatalogue(schemaMiscast, MISCAST_TABLES, catalogueDuProcessus()))).toBe('');
+    expect(messages(parserSousCatalogue(schemaCritiques, CRITIQUE_DOCS, catalogueDuProcessus()))).toBe('');
   });
 
   it('criticals.json : deux documents au même (`jeu`, `localisation`) sont refusés, les deux ids nommés', () => {
     const docs = structuredClone(CRITIQUE_DOCS);
     const [premier, second] = docs;
     second.localisation = premier.localisation;
-    const r = schemaCritiques.safeParse(docs);
+    const r = parserSousCatalogue(schemaCritiques, docs, catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(messages(r)).toContain(`« ${premier.id} » et « ${second.id} »`);
   });

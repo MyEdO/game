@@ -3,10 +3,12 @@
  * groupe (`Jeu.money`) disparaît : chaque héros porte SA bourse (instance `ItemInstance` du
  * trapping `bourse`, id `trappings.json:2747`, champ `money`, LDB 61 l.29). Toute somme entrée/sortie est
  * une ALLOCATION sur une ou plusieurs bourses — la bande peut se cotiser (`payWithAllocation`), le
- * bénéficiaire d'un achat est INDÉPENDANT des payeurs. Miroir de `creditPartyMoney`/`merchantFlow`.
+ * bénéficiaire d'un achat est INDÉPENDANT des payeurs. Miroir de `creditPartyMoney`/`merchantFlow`. Un paiement
+ * en objets (`payerEnObjets`) se prélève de même sur les inventaires des héros, tout ou rien.
  */
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { giveTrappingLabel, prisesDuTrapping, retirerLesUnites, unitesDuTrapping } from '../engine/items';
 import { add as moneyAdd, subtract as moneySub, canAfford, toBrass, fromBrass, formatMoney, type Money } from '../engine/money';
 import { bourseInstanceOf, bourseOf, withBourseMoney } from '../engine/bourse';
 import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
@@ -15,6 +17,7 @@ import type { Jeu } from './etat';
 import { actorIn, ecrireActeur } from './monde/combatants';
 import { t, type MsgKey } from '../i18n';
 import { nomDe } from '../engine/nom';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
 const ZERO_MONEY: Money = Object.freeze({ gold: 0, silver: 0, brass: 0 }); // #2097
 
@@ -126,6 +129,24 @@ export function payFromGroup(get: Get, set: Set, cost: Money, opts?: { purpose?:
     }
   }
   return payWithAllocation(get, set, { debits, purpose: opts?.purpose });
+}
+
+/** PAIEMENT EN OBJETS du groupe, miroir objet de `payFromGroup` : `nombre` unités du trapping `objet` prises dans les
+ *  inventaires des héros, dans l'ORDRE du groupe, chacun jusqu'à son stock, TOUT ou RIEN : un stock court refuse, sans
+ *  AUCUNE mutation. Rend la ligne que le journal en dit, le refus ou le paiement, l'objet nommé par la campagne
+ *  (`objetDuNarratif`). */
+export function payerEnObjets(get: Get, set: Set, objet: string, nombre: number): string {
+  const s = get();
+  const item = giveTrappingLabel({ objet: { id: objet } }, objetDuNarratif(s.campaignNarratif));
+  const stock = unitesDuTrapping(s.party, objet);
+  if (stock < nombre) return t('eff.paiementEnObjetsRefuse', { item, n: nombre, stock });
+  const prises = prisesDuTrapping(s.party, objet, nombre);
+  set((etat) => ecrireActeur(etat, Object.keys(prises), (h) => {
+    const porteur = structuredClone(h);
+    retirerLesUnites(porteur, prises[h.id]!);
+    return porteur;
+  }));
+  return t('eff.paiementEnObjets', { item, n: nombre });
 }
 
 /** DRAINE le groupe pour une PERTE SCRIPTÉE (`giveMoney` négatif) — GLOUTON PLAFONNÉ, miroir de

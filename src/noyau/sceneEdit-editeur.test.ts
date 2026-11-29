@@ -60,6 +60,8 @@ import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
 import { sceneZoneTiles } from './monde/zones';
 import { nomDEntite } from './monde/sceneNpc';
+import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 function sceneWith(): Scene {
   const s = emptyScene('scene-test', 10, 10);
@@ -246,7 +248,7 @@ describe('édition de scène — #841 FU-C : corps/étage sélectionnables et su
     expect(choix).toBeDefined();
     const scene = emptyScene('scene-test', 6, 6);
     const peinte = paintCrenellated(scene, { x: 2, y: 3 }, choix!.id, 1, 0);
-    const relue = sceneSchema.parse(JSON.parse(JSON.stringify(peinte)));
+    const relue = jugerSousCatalogue(catalogueDuProcessus(), () => sceneSchema.parse(JSON.parse(JSON.stringify(peinte))));
     expect(relue.layers?.[0].crenellated?.[3 * 6 + 2]).toBe(id);
   });
 });

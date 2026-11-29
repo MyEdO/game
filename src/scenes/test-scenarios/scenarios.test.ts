@@ -5,6 +5,8 @@ import { validateScene } from '../../noyau/validateScene';
 import { ficheDEntite } from '../../noyau/monde/sceneNpc';
 import { refs } from '../../data/schemas/grammaire/ref';
 import { presetDuNarratif } from '../../noyau/monde/resolveursDuNarratif';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** Aucun narratif chargé : aucun preset ne se résout. */
 const presetPnjById = presetDuNarratif(null);
@@ -29,7 +31,7 @@ describe('Batterie de scénarios de test', () => {
    * scène ne les voit — la porte est celle de la grammaire (`refs('spell')`). DÉRIVÉE.
    */
   it.each(testScenarios.map((s) => [s.id, s] as const))('les sorts des héros du scénario %s existent dans `spells.json`', (_id, s) => {
-    const verdict = refs('spell').safeParse(s.construire(idsDeTest).party.flatMap((h) => h.spells ?? []));
+    const verdict = parserSousCatalogue(refs('spell'), s.construire(idsDeTest).party.flatMap((h) => h.spells ?? []), catalogueDuProcessus());
     expect(verdict.success ? [] : verdict.error.issues.map((i) => i.message)).toEqual([]);
   });
 

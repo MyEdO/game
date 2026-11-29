@@ -25,7 +25,7 @@ import { byId, maladies, species, symptoms } from '../data';
 import { setDataset, resetData } from '../data/overrides';
 import { sousLeDe } from '../data/deDeLaTable.testkit';
 import type { Combatant } from '../engine/types';
-import { buildEncounter, type AuthoredEnemy } from './monde/encounterAuthoring';
+import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 import { emptyScene, type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { formatDice, type RNG } from '../engine/dice';
@@ -115,9 +115,10 @@ const seaMap: WorldMap = {
 
 function sceneDuKraken(): Scene {
   const s = emptyScene('scene-test', 10, 10); s.id = 'kraken'; s.label = 'Mer';
-  const enc = buildEncounter({ id: 'enc-kraken', enemies: [{ statblock: { type: 'statblock', label: 'Kraken', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, B: 8 } }, pos: { x: 5, y: 5 } }] });
-  s.entities.push(...enc.entities); s.encounters = [enc.encounter];
-  return s;
+  return avecRencontres(s, [{
+    id: 'enc-kraken',
+    enemies: [{ statblock: { type: 'statblock', label: 'Kraken', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, B: 8 } }, pos: { x: 5, y: 5 } }],
+  }]);
 }
 const combatPeril: WorldMap = {
   ...seaMap,
@@ -1285,9 +1286,10 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
   }
   function abordageScene(): Scene {
     const s = emptyScene('scene-test', 10, 10); s.id = 'ls-abordage'; s.label = 'Abordage';
-    const enc = buildEncounter({ id: 'enc-abordage', enemies: [{ statblock: { type: 'statblock', label: 'Écumeur', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, B: 8 } }, pos: { x: 5, y: 5 } }] });
-    s.entities.push(...enc.entities); s.encounters = [enc.encounter];
-    return s;
+    return avecRencontres(s, [{
+      id: 'enc-abordage',
+      enemies: [{ statblock: { type: 'statblock', label: 'Écumeur', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, B: 8 } }, pos: { x: 5, y: 5 } }],
+    }]);
   }
   function freshAmbush(worldMap: WorldMap = abordageMap, scene = abordageScene()) {
     seedBattleRng(1); // RNG semé : le jour joué directement à l'étape 'equipage-embuscade' ne tire AUCUN événement de bord
@@ -1305,13 +1307,10 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
   ]) {
     const scene = emptyScene('ls-abordage', ecartEnCases + 10, 10);
     scene.metresPerTile = metresPerTile;
-    const enc = buildEncounter({
+    return avecRencontres(scene, [{
       id: 'enc-abordage',
       enemies: [...alliees, { vehicule: { id: 'cogue' }, pos: { x: 1 + ecartEnCases, y: 5 } }],
-    });
-    scene.entities = enc.entities;
-    scene.encounters = [enc.encounter];
-    return scene;
+    }]);
   }
 
   function jourDAbordageAvecVisibilite(visibilite: NonNullable<MeteoImposee['visibilite']>['id'], scene = abordageScene()) {
@@ -2189,9 +2188,10 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
   function portScene(id: string, nom: string): Scene { const s = emptyScene('scene-test', 2, 2); s.id = id; s.label = nom; return s; }
   function abordageScene(): Scene {
     const s = emptyScene('scene-test', 10, 10); s.id = 'ls-abordage'; s.label = 'Abordage';
-    const enc = buildEncounter({ id: 'enc-abordage', enemies: [{ statblock: { type: 'statblock', label: 'Écumeur', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, B: 8 } }, pos: { x: 5, y: 5 } }] });
-    s.entities.push(...enc.entities); s.encounters = [enc.encounter];
-    return s;
+    return avecRencontres(s, [{
+      id: 'enc-abordage',
+      enemies: [{ statblock: { type: 'statblock', label: 'Écumeur', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, B: 8 } }, pos: { x: 5, y: 5 } }],
+    }]);
   }
   beforeEach(() => {
     seedBattleRng(1);

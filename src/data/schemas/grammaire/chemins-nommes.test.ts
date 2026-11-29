@@ -18,6 +18,7 @@ import { fragmentBlocsSchema, fragmentCelluleSchema, descRefSchema, castingNumbe
 import { effectSchema, libelleEffet } from '../defs-scenes/effets';
 import { placeServiceSchema } from '../defs-scenes/worldmap';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { parserSousCatalogue } from '../catalogue/references';
 
 const cat = catalogueDuProcessus();
 
@@ -173,8 +174,8 @@ describe('chemins nommés par leur schéma', () => {
       expect(mesurerCheminsNommes([schema], cat).fautes).toEqual([]);
     }
     const base = { type: 'jouet', id: 'jouet', label: 'Jouet', maison: 'fixture', contenu: 'texte', autre: 1 };
-    expect(doc.entree.safeParse({ ...base, variants: [{ when: { rule: 'combat-aa-avantage-groupe' } }] }).success).toBe(true);
-    expect(doc.entree.safeParse({ ...base, variants: [{ when: { rule: 'combat-aa-avantage-groupe' }, autre: 2 }] }).success).toBe(false);
+    expect(parserSousCatalogue(doc.entree, { ...base, variants: [{ when: { rule: 'combat-aa-avantage-groupe' } }] }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(doc.entree, { ...base, variants: [{ when: { rule: 'combat-aa-avantage-groupe' }, autre: 2 }] }, catalogueDuProcessus()).success).toBe(false);
     expect(doc.entree.safeParse({ ...base, variants: [{ contenu: 'texte' }] }).success).toBe(false);
   });
   it.each(['journal', 'réplique', 'stade'] as const)('refus canonique %s', cas => {

@@ -6,7 +6,7 @@ import { casterTalents, learnableSpells } from './grimoire';
 import { blessingsOf, talentConcrete } from '../data';
 import { featuresOf } from './combatFeatures/dispatch';
 import { rationCount, dailyFoodUpkeep, rationsDuSac } from './provisions';
-import { itemLabel } from './items';
+import { itemLabel, unitesDuTrapping } from './items';
 import { bonus } from './characteristics';
 import { dotationsDuHeros, emplacementsDeDotation } from './trappingChoices';
 import { adresseDeCreation } from './adresseDeCreation';
@@ -126,7 +126,7 @@ describe('création ↔ lot et jokers d’arme', () => {
   it('le lot choisi donne chacun de ses membres, son compte compris', () => {
     const items = creer({ [dot([5])]: 1 }).items ?? [];
     expect(items.filter((i) => i.trappingId === 'arc')).toHaveLength(1);
-    expect(items.filter((i) => i.trappingId === 'fleche').reduce((n, i) => n + (i.qty ?? 1), 0)).toBe(10);
+    expect(unitesDuTrapping([{ items }], 'fleche')).toBe(10);
   });
 
   it('l’arme choisie d’un joker de Groupe entre au sac ; celle d’un joker à Atout porte l’Atout choisi', () => {

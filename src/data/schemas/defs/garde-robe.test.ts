@@ -11,6 +11,8 @@ import { cleDHabille, schema, type HabilleDEnsemble } from './garde-robe';
 import gardeRobeJson from '../../garde-robe.json';
 import speciesJson from '../../species.json';
 import { findCoiffureById, findEnsembleParHabille, findPieceById, findTeteById, gardeRobe } from '../../index';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Entree = { id: string; [k: string]: unknown };
 const avec = (id: string, champs: Record<string, unknown>): Entree[] => {
@@ -19,14 +21,14 @@ const avec = (id: string, champs: Record<string, unknown>): Entree[] => {
   return doc;
 };
 const refus = (doc: unknown): string => {
-  const r = schema.safeParse(doc);
+  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
 };
 
 describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensembles, emblèmes (#3114, #3113, #3111)', () => {
   it('le document réel parse', () => {
-    const r = schema.safeParse(gardeRobeJson);
+    const r = parserSousCatalogue(schema, gardeRobeJson, catalogueDuProcessus());
     expect(r.success, r.success ? '' : r.error.issues.map((i) => `${i.path.join('.')} : ${i.message}`).join('\n')).toBe(true);
   });
 
@@ -62,14 +64,14 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
 
   it('deux ensembles qui habillent la même chose sont refusés, quels que soient leurs ids', () => {
     expect(refus(avec('trapping-bottes', { habille: { id: 'gants', type: 'trapping' } }))).toMatch(/les ensembles « trapping-bottes » et « trapping-gants » habillent tous deux \{ id: « gants », type: « trapping » \}/);
-    const r = schema.safeParse(avec('trapping-bottes', { id: 'cuirasse' }));
+    const r = parserSousCatalogue(schema, avec('trapping-bottes', { id: 'cuirasse' }), catalogueDuProcessus());
     expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
   });
 
   it('le doublon de `habille` se localise sur le `habille` du second ensemble', () => {
     const doc = avec('trapping-bottes', { habille: { id: 'gants', type: 'trapping' } });
     const second = Math.max(...['trapping-bottes', 'trapping-gants'].map((id) => doc.findIndex((e) => e.id === id)));
-    const r = schema.safeParse(doc);
+    const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
     const issue = r.success ? undefined : r.error.issues.find((i) => i.message.includes('habillent tous deux'));
     expect(issue?.path).toEqual([second, 'habille']);
   });
@@ -122,7 +124,7 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
       { id: 'humain', type: 'garde-robe', label: 'Tête de test', kind: 'tete' },
       { id: 'coiffure-test', type: 'garde-robe', label: 'Coiffure de test', kind: 'coiffure' },
     ];
-    const r = schema.safeParse(doc);
+    const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
     expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join('\n')).toBe(true);
   });
 
@@ -176,7 +178,7 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
       "<svg viewBox='0 0 8 8'></svg>",
       '<svg viewBox = "0,0,8,8"></svg>',
     ]) {
-      const r = schema.safeParse(avec('taureau-rouge', { svg }));
+      const r = parserSousCatalogue(schema, avec('taureau-rouge', { svg }), catalogueDuProcessus());
       expect(r.success, `${svg} : ${r.success ? '' : r.error.issues.map((i) => i.message).join(' ')}`).toBe(true);
     }
   });
@@ -198,7 +200,7 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
   it('un dessin d’emblème à width et height carrés, unités comprises, est accepté', () => {
     for (const attributs of ['width="64" height="64"', 'width="512px" height="512"', "width='10cm' height=' 10cm '", 'width="256"', 'height="256px"']) {
       const svg = `<svg viewBox="0 0 256 256" ${attributs}></svg>`;
-      const r = schema.safeParse(avec('taureau-rouge', { svg }));
+      const r = parserSousCatalogue(schema, avec('taureau-rouge', { svg }), catalogueDuProcessus());
       expect(r.success, `${svg} : ${r.success ? '' : r.error.issues.map((i) => i.message).join(' ')}`).toBe(true);
     }
   });
