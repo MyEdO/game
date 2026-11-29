@@ -1137,10 +1137,10 @@
     "id": "admissionApparenceDObjet",
     "type": "primitives.manifest",
     "label": "candidatsDApparenceDObjet/apparencesAdmissiblesDObjet/apparencesChoisissablesDObjet/objetsAApparenceChoisie/referenceDApparenceDObjet/messageDApparenceDObjet",
-    "fichier": "src/data/apparencesObjets.ts",
-    "concept": "résolution canonique des candidats d’un trapping par résolveur injecté (catalogue par défaut) : shape et formChoices admettent la racine de l’apparence ; lecteurs versionnés partagés avec la façade data/index ; apparences choisissables d’un objet (admises hors sa forme par défaut), seules à recevoir une référence d’auteur ; objets d’armes dont l’apparence se choisit ; refus commun aux références d’auteur",
+    "fichier": "src/data/schemas/catalogue/apparences.ts",
+    "concept": "résolution canonique des candidats d’un trapping par résolveur injecté sous le catalogue cat requis : shape et formChoices admettent la racine de l’apparence de cat ; façade src/data/apparencesObjets.ts sous catalogueDuProcessus() ; apparences choisissables d’un objet (admises hors sa forme par défaut), seules à recevoir une référence d’auteur ; objets d’armes dont l’apparence se choisit ; refus commun aux références d’auteur",
     "perimetre": "décision de naissance et choix explicite par choisirApparenceDObjet, sélecteurs d’apparence de la fiche et des éditeurs, parse de giveTrapping effet et op, EntityAppearance.apparencesObjets (éditeur web et formulaire de l’éditeur Godot), contrôles d’auteur d’objets non nés",
-    "verrou": "src/data/schemas/grammaire/apparences-objets.test.ts, src/engine/apparences-candidates.test.ts"
+    "verrou": "src/data/schemas/grammaire/apparences-objets.test.ts, src/engine/apparences-candidates.test.ts, src/data/raffinements-sous-catalogue.test.ts"
   },
   {
     "id": "processusBorne",

@@ -13,9 +13,9 @@ import { z } from 'zod';
 import { ECHELONS_DE_STATUT, libelleDEchelon, type Money, type Status } from '../../../engine/money';
 import { formatDice, totalDuDe, type DiceSpec } from '../../../engine/dice';
 import { deDeLaTableTiree, facesDuDe, type DeDeTable, type PorteurDeDe } from '../../../engine/tables';
-import { messageDApparenceDObjet, type TrappingResolver } from '../../apparencesObjets';
+import { messageDApparenceDObjet } from '../catalogue/apparences';
 import { estObjet } from '../../../lib/objet.mjs';
-import type { TrappingData } from '../trappings.types';
+import type { TrappingData, TrappingResolver } from '../trappings.types';
 
 import {
   type Amateur,
@@ -44,12 +44,11 @@ import {
   refs,
   specDe,
   refTypee,
-  type LecturesDuRaffinement,
   type PorteeLocale,
   type RefTypee,
   type TypeEntite,
 } from './ref';
-import { entreeDe } from '../catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { TESTS_DE_REGLE } from '../../../engine/ruleRefs';
 import { COMPETENCE_DU_MODE } from '../../../engine/propulsion';
 import { controlerSousPortee, listeCle } from './collection-cle';
@@ -1190,20 +1189,14 @@ export const objetDonneSchema = ref(idDe('trapping', INSTANCIABLE_PAR_ID, { port
 
 type FauteDApparence = { readonly path: readonly (string | number)[]; readonly message: string };
 
-/** #2948 — l'apparence `apparence` de l'objet (absent : objet `custom`), résolu par `resoudre`, au `path`. */
-function fautesDApparence(trappingId: string | undefined, apparence: string, resoudre: TrappingResolver, path: readonly (string | number)[]): FauteDApparence[] {
-  const message = messageDApparenceDObjet(trappingId, apparence, resoudre);
+/** #2948 — l'apparence `apparence` de l'objet (absent : objet `custom`), résolu par `resoudre`, sous `cat`, au `path`. */
+function fautesDApparence(trappingId: string | undefined, apparence: string, resoudre: TrappingResolver, cat: Catalogue, path: readonly (string | number)[]): FauteDApparence[] {
+  const message = messageDApparenceDObjet(trappingId, apparence, resoudre, cat);
   return message ? [{ path, message }] : [];
 }
 
 /** L'objet `entree(id)` (de la campagne ou du catalogue), en résolveur d'objet. */
 const resolveurDObjet = (entree: (id: string) => unknown): TrappingResolver => (id) => entree(id) as TrappingData | undefined;
-
-/** Le résolveur des objets du catalogue jugé (`catalogueLu('trapping')`), lu à l'appel. */
-const objetsDuCatalogue = (lire: LecturesDuRaffinement): TrappingResolver => {
-  const cat = lire.catalogueLu('trapping');
-  return (id) => entreeDe('trappings', id, cat());
-};
 
 const signaler = (ctx: z.RefinementCtx, fautes: readonly FauteDApparence[]): void => {
   for (const f of fautes) ctx.addIssue({ code: 'custom', path: [...f.path], message: f.message });
@@ -1212,17 +1205,19 @@ const signaler = (ctx: z.RefinementCtx, fautes: readonly FauteDApparence[]): voi
 /** OBJET DONNÉ (Effet et GameOp `giveTrapping`) : l'apparence d'un objet du catalogue ou `custom` se juge au catalogue ;
  *  celle d'un objet de la campagne, sous `OBJETS_DU_PROJET` (`controlerSousPortee`). */
 export function avecApparenceDObjetDonne<N extends z.ZodType<{ objet?: { id: string }; apparence?: { id: string } }>>(noeud: N): N {
+  let cat!: () => Catalogue;
   const jugee = affinerAvecCatalogues(noeud, (lire) => {
-    const objet = objetsDuCatalogue(lire);
+    cat = lire.catalogueLu('trapping', 'apparence');
+    const objet: TrappingResolver = (id) => entreeDe('trappings', id, cat());
     return (v, ctx) => {
       const id = v.objet?.id;
-      if (v.apparence && (id === undefined || objet(id))) signaler(ctx, fautesDApparence(id, v.apparence.id, objet, ['apparence', 'id']));
+      if (v.apparence && (id === undefined || objet(id))) signaler(ctx, fautesDApparence(id, v.apparence.id, objet, cat(), ['apparence', 'id']));
     };
   });
   return controlerSousPortee(jugee, OBJETS_DU_PROJET, (valeur, entree) => {
     if (!estObjet(valeur) || !estObjet(valeur.objet) || typeof valeur.objet.id !== 'string' || entree(valeur.objet.id) === undefined) return [];
     const apparence = idDApparence(valeur.apparence);
-    return apparence === undefined ? [] : fautesDApparence(valeur.objet.id, apparence, resolveurDObjet(entree), ['apparence', 'id']);
+    return apparence === undefined ? [] : fautesDApparence(valeur.objet.id, apparence, resolveurDObjet(entree), cat(), ['apparence', 'id']);
   });
 }
 
@@ -1232,22 +1227,23 @@ const idDApparence = (apparence: unknown): string | undefined => (estObjet(appar
 /** Apparence par objet porté, clé = id de trapping du catalogue ou objet de la campagne (`OBJETS_DU_PROJET`) :
  *  `EntityAppearance.apparencesObjets`, presets de personnage (#3086). Ses clés sont celles d'un `recordDIds`, qui laisse
  *  la référence d'apparence jugée au parse de mesure. */
-export const apparencesDObjetsSchema: z.ZodType<Partial<Record<string, { id: string }>>, Partial<Record<string, { id: string }>>> = controlerSousPortee(
-  affinerAvecCatalogues(recordDIds('trapping', ref('apparence'), undefined, { portee: OBJETS_DU_PROJET }), (lire) => {
-    const objet = objetsDuCatalogue(lire);
+export const apparencesDObjetsSchema: z.ZodType<Partial<Record<string, { id: string }>>, Partial<Record<string, { id: string }>>> = (() => {
+  let cat!: () => Catalogue;
+  const jugee = affinerAvecCatalogues(recordDIds('trapping', ref('apparence'), undefined, { portee: OBJETS_DU_PROJET }), (lire) => {
+    cat = lire.catalogueLu('trapping', 'apparence');
+    const objet: TrappingResolver = (id) => entreeDe('trappings', id, cat());
     return (v, ctx) => {
-      for (const [trappingId, apparence] of Object.entries(v)) if (apparence && objet(trappingId)) signaler(ctx, fautesDApparence(trappingId, apparence.id, objet, [trappingId, 'id']));
+      for (const [trappingId, apparence] of Object.entries(v)) if (apparence && objet(trappingId)) signaler(ctx, fautesDApparence(trappingId, apparence.id, objet, cat(), [trappingId, 'id']));
     };
-  }),
-  OBJETS_DU_PROJET,
-  (valeur, entree) =>
+  });
+  return controlerSousPortee(jugee, OBJETS_DU_PROJET, (valeur, entree) =>
     estObjet(valeur)
       ? Object.entries(valeur).flatMap(([trappingId, apparence]) => {
           const id = idDApparence(apparence);
-          return id !== undefined && entree(trappingId) !== undefined ? fautesDApparence(trappingId, id, resolveurDObjet(entree), [trappingId, 'id']) : [];
+          return id !== undefined && entree(trappingId) !== undefined ? fautesDApparence(trappingId, id, resolveurDObjet(entree), cat(), [trappingId, 'id']) : [];
         })
-      : [],
-);
+      : []);
+})();
 
 /** Refus d'une espèce d'apparence hors de `especeDApparenceSchema`. */
 export function messageDEspeceInconnue(id: string): string {
