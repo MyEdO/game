@@ -73,7 +73,7 @@ export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 export { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export { parseTable } from '../data/schemas/source/decoupe';
-export { arena } from './mapSpec';
+export { arena, buildScene } from './mapSpec';
 export { avecRencontres } from './monde/encounterAuthoring';
 export {
   advancementLabel,
@@ -229,7 +229,7 @@ export { endTurnArmed } from './endTurnGuard';
 export { quiTientLaMain, withActingSeat } from './netOwnership';
 export { fermerLeSiege, siegeDe, siegesDeLaTable, siegesOfferts } from './sieges';
 export { buildDeLaCoop, instantaneDeLaCoop } from './coop';
-export { GUEST_INTENTS } from './intentionsDeSiege';
+export { GUEST_INTENTS, refusDuSiege } from './intentionsDeSiege';
 export { DESIGNATIONS, type Designation, type IdDEntiteDeScene, type IdDeHeros } from './designations';
 export { gestesDExploration, type GesteDExploration } from './gestesDExploration';
 export { CLIC_DU_CHAMP, type GesteDuNoyau, type GesteFermable } from './actionsDuNoyau';
@@ -253,7 +253,9 @@ export {
 } from './monde/aretes';
 export { cotesDeMarchesDeLaCouche, cotesDeMarchesDeLaScene, type CoteDeMarches } from './monde/cotesDeMarches';
 export { piecesDeToitDeLaScene, type PieceDeToitPosee } from './monde/piecesDeToit';
-export type { Scene } from './monde/scene';
+export type { Dialogue, DialogueChoice, DialogueNode, Scene, SceneEntity } from './monde/scene';
+export { emptyNarratif } from './monde/campaignNarratif';
+export { flowFromEffects } from './monde/flow';
 export type { RectDeCases } from '../data/schemas/grammaire/valeurs';
 export { planDeLaCouche, type OeilDuPlan } from './monde/sceneToAscii';
 export {
@@ -547,7 +549,7 @@ export {
   type EntreeListee,
   type SavedProject,
 } from './persistance/bibliotheque';
-export { ProjetRefuse, lieuDuGroupe, nomDuPoi, placeServices, type ProjectDoc } from './worldMap';
+export { ProjetRefuse, documentDeProjet, lieuDuGroupe, nomDuPoi, placeServices, type ProjectDoc } from './worldMap';
 export { refusDeConsommer } from './consumableFlow';
 export { estOperation } from './acteDeSoin';
 export type { DoctrineId } from './monde/ai';

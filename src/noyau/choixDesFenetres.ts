@@ -247,11 +247,11 @@ export const CHOIX_DES_FENETRES = {
   conseil: { paie: clotParLeMonde },
   relacheATerre: { accorder: clotParLeMonde },
   infirmerie: { patient: reprenable, abandon: clot, plaie: reprenable },
-  dialogue: { reponse: clot },
+  dialogue: { reponse: clotParLeMonde },
   designationHeros: { heros: clot },
   activitesEnMer: { activite: duHeros, investir: duHeros, cacher: duHeros },
-  // Le panier, son payeur, la vente et le troc se composent au siège du propriétaire de l'échoppe (le siège du monde), et dans l'état d'un
-  // invité (#3059) ; ce qui touche la bourse, le stock ou les possessions est au siège du monde.
+  // Le panier, son payeur, la vente et le troc se composent au siège du propriétaire de l'échoppe, le siège du monde (#3059) ;
+  // ce qui touche la bourse, le stock ou les possessions est au siège du monde.
   marchand: {
     ajouterAuPanier: reprenable, oterDuPanier: reprenable, retirerDuPanier: reprenable, viderLePanier: reprenable,
     ajouterALaVente: reprenable, retirerDeLaVente: reprenable, viderLaVente: reprenable,

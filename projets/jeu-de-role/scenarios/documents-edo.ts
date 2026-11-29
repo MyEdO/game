@@ -1,12 +1,8 @@
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
-import { buildScene } from '../../../src/noyau/mapSpec';
-import { flowFromEffects } from '../../../src/noyau/monde/flow';
-import { emptyNarratif } from '../../../src/noyau/monde/campaignNarratif';
+import { buildScene, emptyNarratif, flowFromEffects, paquetDuJeu, type DialogueChoice, type DialogueNode, type Scene } from '../../../src/noyau';
 import type { DocumentNarratif, NarratifBlock } from '../../../src/data/schemas/defs-scenes/narratif';
 import { diligenceCampaign } from '../campagnes';
-import { paquetDuJeu } from '../../../src/noyau/index';
 import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
-import type { DialogueChoice, DialogueNode, Scene } from '../../../src/noyau/monde/scene';
 
 /**
  * Recette des documents joueur de L'Ennemi dans l'Ombre (#679) : une liasse, dans un cabinet dédié,

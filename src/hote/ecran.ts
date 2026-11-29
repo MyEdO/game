@@ -58,6 +58,7 @@ import {
   toneOf,
   nomEnVue,
   porteurEnVue,
+  refusDuSiege,
   type CombatEvent,
   type FaitApplique,
   type Equipe,
@@ -144,7 +145,9 @@ import {
  * `saisieMultiligne` (un texte sur plusieurs lignes), `saisieJson`, `saisieObjet` et ses champs), dont Godot lit les
  * valeurs à l'instant où il se joue ; une saisie optionnelle laissée vide clôt les arguments, une saisie requise
  * laissée vide part `null`. Seuls les gestes `ouvert` de la fenêtre (`fenetreADessiner`, `src/hote/gestes.ts`) se
- * dessinent.
+ * dessinent. Un geste du noyau (bouton, valeur d'un choix, formulaire) que la route de son verbe refuse au siège local
+ * porte d'abord ce refus, celui que son clic dit (`refusDuSiege`), et un choix dont le siège refuse toutes les valeurs
+ * le porte aussi.
  */
 export interface ZonesDeLEcran extends ZonesDeLaCreation, ZonesDeLaPartie {
   /** le titre de la fenêtre qui tient la main. */
@@ -519,7 +522,7 @@ function trajetsDeLaCarte(p: Projection): Element[] {
   if (!c) return [];
   return [
     planDeLaCarte('carte/plan', c.plan, (l) => l.trajets.map(departDuTrajet)),
-    ...(c.reprendre ? [boutonDeGeste('carte/reprendre', t('ecran.carte.reprendre'), c.reprendre.geste, c.reprendre.refus)] : []),
+    ...(c.reprendre ? [boutonDeGeste('carte/reprendre', t('ecran.carte.reprendre'), c.reprendre, null)] : []),
   ];
 }
 
@@ -918,7 +921,7 @@ function marche(p: Projection): Element[] {
         ...(o.qualite ? [{ ...puce('qualite', t('ecran.marche.qualite'), o.qualite.fiable ? o.qualite.nom : t('ecran.marche.incertaine', { qualite: o.qualite.nom })), ton: o.qualite.fiable ? 'neutre' : 'alerte' } satisfies Puce] : []),
         ...(o.evaluer ? [boutonDuNoyau('evaluer', { ...o.evaluer, libelle: t('ecran.marche.evaluer') })] : []),
         puce('estimation', t('ecran.marche.estimation'), formatMoney(o.acheter.estimation)),
-        boutonDeGeste('acheter', t('ecran.marche.acheter'), o.acheter.geste, o.acheter.refus, o.acheter.compose),
+        boutonDeGeste('acheter', t('ecran.marche.acheter'), o.acheter.geste, null, o.acheter.compose),
       ],
     })),
     ...m.cargaison.flatMap((c) => c.lots.map((l): Entite => ({
@@ -937,18 +940,49 @@ function marche(p: Projection): Element[] {
   ];
 }
 
-/** Les clés des choix de fenêtre (`fenetreChoisir`) que jouent les boutons de `elements`, à toute profondeur : un choix
- *  que le corps porte ne se redessine ni en réglage ni en geste. */
+/** L'élément `e` refait par `f`, ses enfants d'abord (les éléments d'une entité, les valeurs d'un choix, les éléments
+ *  des points d'un plan), à toute profondeur. */
+export function refaire(e: Element, f: (x: Element) => Element): Element {
+  const parEnfant = (x: Element) => refaire(x, f);
+  if (e.type === 'entite') return f({ ...e, elements: e.elements.map(parEnfant) });
+  if (e.type === 'choix' || e.type === 'liste') return f({ ...e, valeurs: e.valeurs.map(parEnfant).filter((x): x is Bouton => x.type === 'bouton') });
+  if (e.type === 'plan') return f({ ...e, points: e.points.map((p) => ({ ...p, elements: p.elements.map(parEnfant) })) });
+  return f(e);
+}
+
+/** Les clés des choix de fenêtre (`fenetreChoisir`) que jouent les boutons de `elements`, à toute profondeur
+ *  (`refaire`) : un choix que le corps porte ne se redessine ni en réglage ni en geste. */
 function choixPortes(elements: readonly Element[]): Set<string> {
   const cles = new Set<string>();
-  const parcourir = (e: Element | Bouton): void => {
-    if (e.type === 'bouton' && 'type' in e.jeu && e.jeu.type === VERBE_DE_CHOIX) cles.add(cleDuGeste({ verbe: VERBE_DE_CHOIX, fenetre: e.jeu.args[0] as FenetreAChoix, axe: e.jeu.args[1] as AxeDuChoix }));
-    if (e.type === 'entite') e.elements.forEach(parcourir);
-    if (e.type === 'choix' || e.type === 'liste') e.valeurs.forEach(parcourir);
-    if (e.type === 'plan') e.points.forEach((p) => p.elements.forEach(parcourir));
-  };
-  elements.forEach(parcourir);
+  elements.forEach((e) => refaire(e, (x) => {
+    if (x.type === 'bouton' && 'type' in x.jeu && x.jeu.type === VERBE_DE_CHOIX) cles.add(cleDuGeste({ verbe: VERBE_DE_CHOIX, fenetre: x.jeu.args[0] as FenetreAChoix, axe: x.jeu.args[1] as AxeDuChoix }));
+    return x;
+  }));
   return cles;
+}
+
+/** Le refus du siège local pour le jeu `jeu` (`refusDuSiege`) : celui de son verbe, le premier d'une suite ; `null`
+ *  pour un jeu de l'hôte. */
+function refusDuSiegeAuJeu(etat: Jeu, jeu: JeuDeLHote): string | null {
+  if ('type' in jeu) return refusDuSiege(etat, jeu);
+  return 'suite' in jeu ? jeu.suite.reduce<string | null>((r, a) => r ?? refusDuSiege(etat, a), null) : null;
+}
+
+/** L'élément `e` refusé d'abord au siège local qui ne joue pas son geste (`refusDuSiege`, #5298), comme son clic : un
+ *  bouton, par son jeu ; un formulaire, par son verbe et ses saisies fixes à leur position ; un choix dont le siège
+ *  refuse toutes les valeurs, par ce refus. */
+function auSiege(etat: Jeu, e: Element): Element {
+  switch (e.type) {
+    case 'bouton': return { ...e, refus: refusDuSiegeAuJeu(etat, e.jeu) ?? e.refus };
+    case 'formulaire': return { ...e, refus: refusDuSiege(etat, { type: e.verbe, args: e.champs.map((c) => (c.type === 'fixe' ? c.valeur : undefined)) }) ?? e.refus };
+    case 'choix':
+    case 'liste': {
+      const refus = e.valeurs.map((v) => refusDuSiegeAuJeu(etat, v.jeu));
+      const commun = refus.length && refus.every((r) => r !== null) ? refus[0] : null;
+      return { ...e, refus: commun ?? e.refus };
+    }
+    default: return e;
+  }
 }
 
 /** Le patient du soin en attente (`fenetreDuSoin`) ; le soigneur est celui qui tient la fenêtre et jette. */
@@ -1435,8 +1469,19 @@ function zonesDeLaFiche(etat: Jeu, ouverte: FicheOuverte | null): Pick<ZonesDeLE
 
 /** Les zones de l'écran de la partie `etat`, de sa projection `p`, de la fenêtre qui tient la main `fenetre`, du
  *  panneau que l'hôte tient ouvert `panneau` : la fiche ou la création (`zonesDeLaCreation`), du roster `roster` que
- *  l'hôte montre au groupe à composer et des campagnes `campagnes` que le jeu remet (`zonesDeLaPartie`). */
+ *  l'hôte montre au groupe à composer et des campagnes `campagnes` que le jeu remet (`zonesDeLaPartie`), chaque geste
+ *  refusé d'abord au siège local qui ne le joue pas (`auSiege`). */
 export function zonesDeLEcran(etat: Jeu, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLEcran {
+  return auSiegeDesZones(etat, zonesSansLeSiege(etat, p, fenetre, panneau, roster, campagnes));
+}
+
+/** Chaque élément des zones `zones` refusé d'abord au siège local (`auSiege`), à toute profondeur (`refaire`). */
+function auSiegeDesZones<Z extends { [K in keyof Z]: Element[] }>(etat: Jeu, zones: Z): Z {
+  return Object.fromEntries(Object.entries<Element[]>(zones).map(([zone, elements]) => [zone, elements.map((e) => refaire(e, (x) => auSiege(etat, x)))])) as Z;
+}
+
+/** Les zones de l'écran (`zonesDeLEcran`) avant le refus du siège local. */
+function zonesSansLeSiege(etat: Jeu, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLEcran {
   const fiche = panneau && 'fiche' in panneau ? panneau.fiche : null;
   const c = p.combat;
   const clesDesGestes = new Set(p.fenetre?.gestes.map(cleDuGeste));
