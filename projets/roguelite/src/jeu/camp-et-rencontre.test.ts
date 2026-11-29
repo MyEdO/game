@@ -14,6 +14,7 @@ import {
   type Etat,
 } from './index';
 import { devant, enRoute, recit } from './salles.testkit';
+import { gagnerEnRoute, gainEnCouronnes } from './bourse.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -54,13 +55,14 @@ describe('la rencontre, salle à choix', () => {
     const issues = new Set<boolean>();
     for (let g = 1; g <= 30 && issues.size < 2; g++) {
       const e = devant('rencontre', g);
-      e.expedition!.or = 100;
+      gagnerEnRoute(e, 100);
       const choisi = e.expedition!.groupe[1];
       const r = recit(agirDansLaSalle(e, 'parlementer', choisi)).epreuve!;
       issues.add(r.reussite);
       expect([r.testeur, r.competence]).toEqual([choisi, 'Charme']);
-      expect(r.or).toBe(r.reussite ? e.expedition!.or - 100 : -Math.round(0.5 * reikwald.or));
-      expect(e.expedition!.or).toBe(100 + r.or);
+      if (r.reussite) expect(r.or).toBeGreaterThan(0);
+      else expect(r.or).toBe(-Math.round(0.5 * reikwald.or));
+      expect(gainEnCouronnes(e)).toBe(100 + r.or);
       expect(r.dit).toBe(r.reussite ? EPREUVES.rencontre.actions.parlementer.reussite : EPREUVES.rencontre.actions.parlementer.echec);
       expect(e.expedition!.index).toBe(1);
     }
@@ -93,7 +95,7 @@ describe('la rencontre, salle à choix', () => {
   it('ignorer : ni Test, ni or, la salle franchie', () => {
     const e = devant('rencontre', 5);
     expect(recit(agirDansLaSalle(e, 'passer'))).toEqual({ titre: EPREUVES.rencontre.titre, lignes: [EPREUVES.rencontre.passer.recit] });
-    expect(e.expedition!.or).toBe(0);
+    expect(gainEnCouronnes(e)).toBe(0);
     expect(e.expedition!.index).toBe(1);
   });
 

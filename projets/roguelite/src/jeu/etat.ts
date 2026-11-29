@@ -1,7 +1,7 @@
 /**
  * L'état d'une partie et sa création : la compagnie, les candidats, le hameau.
  */
-import { nouvelleRecrue, porterAuNiveau, preparerLesPossessionsDeCarriere, tirerUneEspece, type Combatant } from '../noyau';
+import { nouvelleRecrue, porterAuNiveau, preparerLesPossessionsDeCarriere, tirerUneEspece, type Combatant, type Money } from '../noyau';
 
 import {
   candidatsAuPalier,
@@ -15,7 +15,7 @@ import {
   Profil,
   TypeDeSalle,
 } from './valeurs';
-import { choisir, noter, tirer } from './outils';
+import { choisir, enCouronnes, mouvoirLaBourse, noter, tirer } from './outils';
 import { prendreSesArmes, remettreLesObjets, tenirLesObjets } from './boutiques';
 import type { Tutoriel } from './quete';
 
@@ -29,14 +29,16 @@ export interface Salle { type: TypeDeSalle; ennemis: string[]; faite: boolean; o
 /** `prieres` : les Bénis qui ont déjà prié pour soigner pendant l'expédition. */
 /** `munitions` : les munitions de chaque héros au départ, par objet du catalogue ; elles sont ramassées au retour. */
 /** `jourAPasser` : la journée de la dernière salle franchie, que le groupe passe en repartant ou en rentrant. */
-export interface Expedition { destination: string; salles: Salle[]; index: number; groupe: string[]; or: number; trophees: number; px: number; prieres: string[]; munitions?: Record<string, Record<string, number>>; jourAPasser?: true }
+/** `bourseAuDepart` : ce que portaient ensemble les bourses du groupe au départ ; le gain de l'expédition se lit au-delà
+ *  (`gainDeLExpedition`). */
+export interface Expedition { destination: string; salles: Salle[]; index: number; groupe: string[]; bourseAuDepart: Money; trophees: number; px: number; prieres: string[]; munitions?: Record<string, Record<string, number>>; jourAPasser?: true }
 
-/** `tutoriel` : les quêtes d'une partie neuve (`./quete`), `null` une fois soldées ou passées. */
+/** `tutoriel` : les quêtes d'une partie neuve (`./quete`), `null` une fois soldées ou passées. La monnaie vit dans la
+ *  bourse de chaque héros. */
 export interface Etat {
-  version: 5;
+  version: 6;
   graine: number;
   jour: number;
-  or: number;
   trophees: number;
   batiments: Record<IdBatiment, number>;
   roster: Heros[];
@@ -50,12 +52,13 @@ export interface Etat {
 
 export function nouvellePartie(graine: number): Etat {
   const e: Etat = {
-    version: 5, graine, jour: 1, or: OR_INITIAL, trophees: 0,
+    version: 6, graine, jour: 1, trophees: 0,
     batiments: { relais: 0, temple: 0, salle: 0, forge: 0, cartographe: 0 },
     roster: [], candidats: [], expedition: null, bossVaincus: [], journal: [], tutoriel: { vus: [] },
   };
   for (const p of compagnieDeDepart(e)) e.roster.push(recrue(e, p));
   renouvelerLesCandidats(e);
+  mouvoirLaBourse(e, e.roster, enCouronnes(OR_INITIAL), 1);
   noter(e, 'Quatre aventuriers descendent de la diligence à Grisefosse. Le hameau est en ruines ; tout reste à bâtir.');
   return e;
 }

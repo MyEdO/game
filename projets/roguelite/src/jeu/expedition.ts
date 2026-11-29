@@ -33,7 +33,12 @@ import {
   deElide,
   maladies,
   souillure,
+  formatMoney,
+  fromBrass,
+  toBrass,
+  PA_PER_CO,
   type Combatant,
+  type Money,
 } from '../noyau';
 
 import {
@@ -62,7 +67,7 @@ import {
   roleDe,
 } from './valeurs';
 import { Etat, Heros, Salle, renouvelerLesCandidats } from './etat';
-import { auNoyau, choisir, heros, noter, tirer } from './outils';
+import { auNoyau, auNoyauSur, bourseDe, choisir, enCouronnes, heros, mouvoirLaBourse, noter, remplacer, tirer } from './outils';
 import { voir } from './quete';
 import { qualiteDeLaChambre } from './village';
 import { redigerLEntree } from '../../../../src/hote/journal';
@@ -117,7 +122,10 @@ export function partir(e: Etat, destinationId: string, groupe: string[]): string
     salles.push({ type, ennemis: type === 'combat' ? choisir(rng, d.meutes) : type === 'elite' ? choisir(rng, d.elites) : [], faite: false });
   }
   salles.push({ type: 'boss', ennemis: d.boss, faite: false });
-  e.expedition = { destination: d.id, salles, index: 0, groupe: choisis.map((h) => h.c.id), or: 0, trophees: 0, px: 0, prieres: [], munitions: Object.fromEntries(choisis.map((h) => [h.c.id, munitionsDe(h)])) };
+  e.expedition = {
+    destination: d.id, salles, index: 0, groupe: choisis.map((h) => h.c.id), bourseAuDepart: bourseDe(choisis), trophees: 0, px: 0, prieres: [],
+    munitions: Object.fromEntries(choisis.map((h) => [h.c.id, munitionsDe(h)])),
+  };
   return null;
 }
 
@@ -145,6 +153,12 @@ function ramasserLesMunitions(e: Etat): void {
 
 export const herosDuGroupe = (e: Etat): Heros[] => (e.expedition?.groupe ?? []).map((id) => heros(e, id)).filter((h): h is Heros => !!h);
 export const destinationCourante = (e: Etat) => DESTINATIONS.find((d) => d.id === e.expedition?.destination);
+/** Le gain de l'expédition : ce que les bourses du groupe portent au-delà de leur somme au départ, rien hors
+ *  expédition. */
+export const gainDeLExpedition = (e: Etat): Money =>
+  fromBrass(e.expedition ? Math.max(0, toBrass(bourseDe(herosDuGroupe(e))) - toBrass(e.expedition.bourseAuDepart)) : 0);
+/** Fait passer `somme` par la bourse du groupe de l'expédition, là où il se tient (`mouvoirLaBourse`). */
+const mouvoirLaBourseDuGroupe = (e: Etat, somme: Money, signe: 1 | -1): void => mouvoirLaBourse(e, herosDuGroupe(e), somme, signe, destinationCourante(e)!.nom);
 
 /** Utilise, entre deux salles, la provision `uid` du héros `id` : le noyau applique l'objet ou dit pourquoi il le garde. */
 export function utiliserUneProvision(e: Etat, id: string, uid: string): string {
@@ -173,9 +187,7 @@ export function prier(e: Etat, id: string, cibleId: string): string {
   const pretre = groupe.find((h) => h.c.id === id);
   if (!pretre || !peutPrier(e, pretre)) return 'Pas de prière possible.';
   e.expedition!.prieres.push(id);
-  const r = auHameau(groupe.map((h) => h.c), [gesteDIncanter(id, PRIERE_DE_SOIN, cibleId)], e.graine++);
-  for (const c of r.groupe) { const h = groupe.find((x) => x.c.id === c.id); if (h) h.c = c; }
-  return r.journal.slice(-2).join(' ');
+  return auNoyauSur(e, groupe, [gesteDIncanter(id, PRIERE_DE_SOIN, cibleId)]).journal.slice(-2).join(' ');
 }
 
 /** Ce qu'une épreuve laisse sur un héros : ses Blessures avant et après s'il en a perdu, sa Corruption avant et après
@@ -186,7 +198,7 @@ export interface Victime {
   corruption?: { avant: number; apres: number; seuil: number }; maladies: string[]; mutations: string[];
 }
 /** Une épreuve jouée (`jouerLEpreuve`) : qui a jeté (id et nom), le Test, son issue et ses DR, chaque héros qu'elle
- *  marque (`Victime`), l'or pris (perdu, s'il est négatif) et le nom de la bourse, et ce que dit l'issue. */
+ *  marque (`Victime`), les CO prises (perdues, si elles sont négatives) et le nom de la bourse, et ce que dit l'issue. */
 export interface EpreuveDuRecit {
   testeur: string; nom: string; competence: string; difficulte: string; reussite: boolean; dr: number;
   victimes: Victime[]; or: number; bourse: string; dit: string;
@@ -282,7 +294,7 @@ export function soignerEnRoute(e: Etat, soigneurId: string, patientId: string): 
   const refus = refusDuPatient(soigneur, patient);
   if (refus) return refus;
   const r = soignerUnCompagnon(soigneur.c, patient.c, e.graine++);
-  for (const c of r.groupe) { const h = groupe.find((g) => g.c.id === c.id); if (h) h.c = c; }
+  remplacer(groupe, r.groupe);
   if ('refus' in r) return r.refus;
   return { titre: SOIN_EN_ROUTE.titre, lignes: r.journal.length ? r.journal : [`${patient.c.label} : le soin n’apporte rien.`] };
 }
@@ -321,9 +333,9 @@ export function agirDansLaSalle(e: Etat, action: ActionDeSalle, herosId?: string
   const nom = h.c.label;
   const victimes = [marques(avant, h.c)].filter((v): v is Victime => !!v);
   const d = destinationCourante(e)!;
-  const perte = !r.reussite && a.consequence?.type === 'bourse' ? Math.min(x.or, Math.round(a.consequence.part * d.or)) : 0;
+  const perte = !r.reussite && a.consequence?.type === 'bourse' ? Math.min(Math.floor(toBrass(gainDeLExpedition(e)) / PA_PER_CO), Math.round(a.consequence.part * d.or)) : 0;
   const or = r.reussite ? Math.round(s.gain.part * (d.or + tirer(e).int(0, d.or))) : perte ? -perte : 0;
-  x.or += or;
+  if (or) mouvoirLaBourseDuGroupe(e, enCouronnes(Math.abs(or)), or > 0 ? 1 : -1);
   const ligneDuTest = `${nom} — Test ${deElide([competence, difficulte].filter(Boolean).join(' '))} : ${r.reussite ? 'réussi' : 'raté'}, DR ${r.dr >= 0 ? '+' : '−'}${Math.abs(r.dr)}.`;
   const dit = r.reussite ? a.reussite : a.echec;
   const lignes = [ligneDuTest, dit, ...victimes.flatMap(lignesDeVictime),
@@ -351,7 +363,7 @@ function combattre(e: Etat, ennemis: string[]): { issue: IssueDuCombat; lignes: 
   }
   if (issue.issue === 'defaite') return { issue, lignes: [], fin: { titre: 'Déroute', combat: issue, fin: 'defaite', lignes: terminerEnDeroute(e, issue.destinDepense) } };
   const morts = groupe.filter((h) => h.c.dead);
-  for (const h of morts) enterrer(e, h);
+  enterrer(e, morts);
   return { issue, lignes: morts.map((h) => `${h.c.label} est tombé·e. Son corps est ramené au hameau.`) };
 }
 
@@ -380,7 +392,7 @@ export function avancer(e: Etat): RecitDeSalle | null {
   if (c.fin) return c.fin;
   const { facteur, ecart } = BUTIN_DES_SALLES;
   const or = Math.round((d.or * facteur[salle.type as keyof typeof facteur] * rng.int(ecart.min, ecart.max)) / 100);
-  x.or += or;
+  mouvoirLaBourseDuGroupe(e, enCouronnes(or), 1);
   if (salle.type === 'elite') x.trophees += rng.int(1, 100) <= TROPHEES.elite ? 1 : 0;
   const lignes = [`Butin : ${or} CO · ${PX_PAR_SALLE[salle.type]} PX chacun.`, ...c.lignes];
   return franchir(e, { titre: salle.type === 'boss' ? 'Le cœur du mal' : salle.type === 'elite' ? 'Un adversaire redoutable' : 'Embuscade', lignes, combat: c.issue });
@@ -428,30 +440,42 @@ function passerLaJournee(e: Etat): void {
 
 /** Chaque héros du `groupe` revient tel que le noyau le `rendu` ; ceux qui n'ont pas survécu sont enterrés, et dits. */
 function rendreAuGroupe(e: Etat, groupe: readonly Heros[], rendu: readonly Combatant[]): string[] {
-  for (const c of rendu) { const h = groupe.find((g) => g.c.id === c.id); if (h) h.c = c; }
+  remplacer(groupe, rendu);
   const morts = groupe.filter((h) => h.c.dead);
-  for (const h of morts) enterrer(e, h);
+  enterrer(e, morts);
   return morts.map((h) => `${h.c.label} succombe.`);
 }
 
-function enterrer(e: Etat, h: Heros): void {
-  e.roster = e.roster.filter((x) => x !== h);
-  if (e.expedition) e.expedition.groupe = e.expedition.groupe.filter((id) => id !== h.c.id);
+/** Retire les `morts` de la compagnie. Leurs bourses vont par tête au reste du groupe de l'expédition, ou, hors
+ *  expédition, au reste de la compagnie ; quand aucun héros du groupe ne survit, le gain de l'expédition
+ *  (`gainDeLExpedition`) est perdu avec eux et le reste va à la compagnie. */
+function enterrer(e: Etat, morts: readonly Heros[]): void {
+  if (!morts.length) return;
+  const x = e.expedition;
+  const survivants = herosDuGroupe(e).filter((h) => !morts.includes(h));
+  const perdu = x && !survivants.length ? toBrass(gainDeLExpedition(e)) : 0;
+  const lieu = x ? destinationCourante(e)!.nom : undefined;
+  e.roster = e.roster.filter((h) => !morts.includes(h));
+  if (x) x.groupe = x.groupe.filter((id) => !morts.some((h) => h.c.id === id));
+  mouvoirLaBourse(e, survivants.length ? survivants : e.roster, fromBrass(toBrass(bourseDe(morts)) - perdu), 1, lieu);
 }
 
 /** Déroute : le butin est perdu. Chaque héros laissé pour mort brûle un point de Destin pour en réchapper ; sans
  *  Destin, il ne revient pas. Qui en a déjà brûlé un pendant la rencontre (« Meurs un autre jour ») ne paie pas deux
- *  fois. LDB 17 l.31. */
+ *  fois. Les perdus enterrés (`enterrer`), le groupe rend le gain de l'expédition (`gainDeLExpedition`). LDB 17 l.31. */
 function terminerEnDeroute(e: Etat, destinDepense: Readonly<Record<string, number>>): string[] {
   const lignes = ['Le groupe est submergé. Le butin de l’expédition est perdu.'];
+  const perdus: Heros[] = [];
   for (const h of herosDuGroupe(e)) {
-    if (h.c.dead) { lignes.push(`${h.c.label} ne revient pas.`); enterrer(e, h); continue; }
+    if (h.c.dead) { lignes.push(`${h.c.label} ne revient pas.`); perdus.push(h); continue; }
     if ((destinDepense[h.c.id] ?? 0) > 0) { lignes.push(`${h.c.label} a échappé à la mort pendant le combat (Destin −1, reste ${h.c.fate}).`); continue; }
-    if ((h.c.fate ?? 0) <= 0) { lignes.push(`${h.c.label}, sans plus de Destin, ne revient pas.`); enterrer(e, h); continue; }
+    if ((h.c.fate ?? 0) <= 0) { lignes.push(`${h.c.label}, sans plus de Destin, ne revient pas.`); perdus.push(h); continue; }
     h.c.fate = (h.c.fate ?? 0) - 1;
     lignes.push(`${h.c.label} échappe de peu à la mort et rampe jusqu’au hameau (Destin −1, reste ${h.c.fate}).`);
   }
-  e.expedition!.or = 0; e.expedition!.trophees = 0;
+  enterrer(e, perdus);
+  mouvoirLaBourseDuGroupe(e, gainDeLExpedition(e), -1);
+  e.expedition!.trophees = 0;
   lignes.push(...rentrer(e, false));
   return lignes;
 }
@@ -463,12 +487,13 @@ export function rentrer(e: Etat, reussie: boolean): string[] {
   passerLaJournee(e);
   const x = e.expedition!;
   const d = destinationCourante(e)!;
-  e.or += x.or; e.trophees += x.trophees;
+  const gain = gainDeLExpedition(e);
+  e.trophees += x.trophees;
   for (const h of herosDuGroupe(e)) { h.expeditions++; if (reussie) h.victoires++; }
   ramasserLesMunitions(e);
   const jours = x.index;
-  const lignes = [`Retour à Grisefosse${jours ? ` après ${jours} jour${jours > 1 ? 's' : ''}` : ', sans avoir franchi une salle'} : ${x.or} CO${x.trophees ? `, ${x.trophees} trophée${x.trophees > 1 ? 's' : ''}` : ''}${x.px ? ` ; ${x.px} PX chacun` : ''}.`];
-  noter(e, `${d.nom} : ${reussie ? 'expédition réussie' : x.or ? 'retour prudent' : 'déroute'}. ${lignes[0]}`);
+  const lignes = [`Retour à Grisefosse${jours ? ` après ${jours} jour${jours > 1 ? 's' : ''}` : ', sans avoir franchi une salle'} : ${formatMoney(gain)}${x.trophees ? `, ${x.trophees} trophée${x.trophees > 1 ? 's' : ''}` : ''}${x.px ? ` ; ${x.px} PX chacun` : ''}.`];
+  noter(e, `${d.nom} : ${reussie ? 'expédition réussie' : toBrass(gain) ? 'retour prudent' : 'déroute'}. ${lignes[0]}`);
   const partis = new Set(x.groupe);
   const sortie: Applique = { lignes: [], faits: [] };
   for (const h of herosDuGroupe(e)) purgerEtats(h.c, (c) => !DURABLES.has(c.id) && !isConditionLocked(c, h.c), sortie);
@@ -530,16 +555,11 @@ function passerDesJours(e: Etat, jours: number, absents: Set<string>): void {
     if (sortie.lignes.length) noter(e, sortie.lignes.map((l) => redigerLEntree(l)).join(' '));
     const nuits = Math.min(jours, h.sejour?.reste ?? 0);
     const lignes: string[] = [];
-    const auNoyauSur = (gestes: Geste[], place: Place) => {
-      if (!gestes.length) return;
-      const r = auHameau([h.c], gestes, e.graine++, place);
-      h.c = r.groupe[0];
-      lignes.push(...r.journal);
-    };
-    if (h.sejour) auNoyauSur(Array.from({ length: nuits }, () => gesteDeDormir), placeDuSejour(e, h.sejour.ou));
-    auNoyauSur(Array.from({ length: jours - nuits }, () => JOURNEE_AU_VILLAGE).flat(), VILLAGE);
+    const auNoyauAu = (gestes: Geste[], place: Place) => { if (gestes.length) lignes.push(...auNoyauSur(e, [h], gestes, place).journal); };
+    if (h.sejour) auNoyauAu(Array.from({ length: nuits }, () => gesteDeDormir), placeDuSejour(e, h.sejour.ou));
+    auNoyauAu(Array.from({ length: jours - nuits }, () => JOURNEE_AU_VILLAGE).flat(), VILLAGE);
     if (lignes.length) noter(e, lignes.join(' '));
-    if (h.c.dead) { noter(e, `${h.c.label} succombe.`); enterrer(e, h); continue; }
+    if (h.c.dead) { noter(e, `${h.c.label} succombe.`); enterrer(e, [h]); continue; }
     if (!h.sejour) continue;
     h.sejour.reste -= jours;
     if (h.sejour.reste <= 0) delete h.sejour;

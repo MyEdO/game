@@ -4,7 +4,8 @@
  */
 import {
   arena, gestesDExploration, gestesDeLObjet, gesteDeLaPanoplie, gesteDIncantation, gesteDuRepos, gesteDeLaisserPasserLeTemps, MINUTES_PER_DAY,
-  fenetreDuJeu, type GesteDuJeu, type GesteFermable, type Jeu, type Combatant, type Main, type Scene,
+  fenetreDuJeu, fermeturesDeLaFenetre, cleDuGeste, libelleDeLaFermeture, marchandEnVue,
+  type GesteDuJeu, type GesteFermable, type Jeu, type Combatant, type Main, type Scene,
 } from '../../../../src/noyau';
 import { lignesDuJournal, ouvrirEnAuto } from './partie';
 
@@ -37,19 +38,78 @@ const TABLE_COMMUNE = {
   usable: { actions: [{ id: 'manger', label: 'Manger', flow: { kind: 'effet', effet: { type: 'mealParty' } }, minutes: 60 }] },
 } satisfies Scene['entities'][number];
 const REPAS = TABLE_COMMUNE.usable.actions[0];
-/** Le geste qui fait manger le groupe à la table commune, lu des gestes d'exploration du noyau (`gestesDExploration`). */
-export const gesteDuRepas: Geste = (s) => {
-  const g = gestesDExploration(s).find((x) => x.gestes.length === 1 && x.gestes[0].args[0] === TABLE_COMMUNE.id && x.gestes[0].args[1] === REPAS.id);
+/** Le geste d'exploration du noyau (`gestesDExploration`) que l'entité `entite` offre seul : son action `action`, ou
+ *  sans `action` sa capacité (`commercer` d'un marchand). */
+const gesteSur = (entite: string, action?: string): Geste => (s) => {
+  const g = gestesDExploration(s).find((x) => x.gestes.length === 1 && x.gestes[0].args[0] === entite && (action === undefined || x.gestes[0].args[1] === action));
   return g && { geste: g.gestes[0], refus: g.refus ?? null };
 };
+/** Le geste qui fait manger le groupe à la table commune. */
+export const gesteDuRepas: Geste = gesteSur(TABLE_COMMUNE.id, REPAS.id);
 /** Une journée au village : le repas à la table commune, puis le reste du jour sans nuit de repos. LDB 18 l.337-343 */
 export const JOURNEE_AU_VILLAGE: readonly Geste[] = [gesteDuRepas, (s) => gesteDeLaisserPasserLeTemps(s, MINUTES_PER_DAY - REPAS.minutes)];
+
+/** Le Flow d'une action d'entité de lieu. */
+type FlowDAction = NonNullable<NonNullable<Scene['entities'][number]['usable']>['actions']>[number]['flow'];
+/** Ce que le lieu pose pour un geste de la bourse : ses entités, au contact du groupe, et les gestes qui s'y jouent. */
+export interface AuComptoir { entites: Scene['entities']; gestes: Geste[] }
+
+/** Le comptoir du lieu : son action fait passer `brass` sous de cuivre par la bourse du groupe (op `money` au groupe),
+ *  un gain réparti par tête, un paiement tiré des bourses seulement si le groupe le couvre (`si` `money atLeast`), tout
+ *  ou rien. Valeur d'adaptation, MyEdO/game#5219. */
+export function mouvementDeBourse(brass: number): AuComptoir {
+  const effet: FlowDAction = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'money', montant: { brass }, groupe: true }] } };
+  const flow: FlowDAction = brass < 0 ? { kind: 'si', condition: { kind: 'money', atLeast: { brass: -brass } }, alors: effet } : effet;
+  const comptoir = {
+    id: 'comptoir', kind: 'prop', decor: { id: 'table' }, pos: { x: DEPART.x - 1, y: DEPART.y },
+    usable: { actions: [{ id: 'regler', label: 'Régler', flow }] },
+  } satisfies Scene['entities'][number];
+  return { entites: [comptoir], gestes: [gesteSur(comptoir.id, 'regler')] };
+}
+
+/** L'échoppe du lieu, ce qu'elle vend : l'archétype du marchand (`merchants.json`), les seuls objets qu'il vend,
+ *  toujours en stock (`rayon`), et la majoration de leur prix (`prixDAchat`). */
+export interface Echoppe { archetype: string; rayon: readonly string[]; majoration: number }
+const ECHOPPE = 'echoppe';
+/** Le geste de l'échoppe ouverte que `choisi` lit de sa vue (`marchandEnVue`). */
+const gesteDeLEchoppe = (choisi: (v: NonNullable<ReturnType<typeof marchandEnVue>>) => GesteFermable | undefined): Geste => (s) => {
+  const v = marchandEnVue(s);
+  return v ? choisi(v) : null;
+};
+/** Le geste qui ferme la fenêtre `fenetre` (`fenetreFermer`), et ce qui la tient ouverte (`fermeturesDeLaFenetre`). */
+const gesteDeSortie = (fenetre: GesteDuJeu['fenetre']): Geste => (s) => {
+  const g = fenetreDuJeu(s as never)?.gestes.find((x) => x.verbe === 'fenetreFermer' && x.fenetre === fenetre);
+  const ferme = g && fermeturesDeLaFenetre(s, fenetreDuJeu(s as never)).get(cleDuGeste(g));
+  return g && { geste: { verbe: 'fenetreFermer', args: [fenetre] }, refus: ferme ? libelleDeLaFermeture(ferme) : null };
+};
+/** L'achat de l'objet `id` à l'échoppe `echoppe` posée dans le lieu, sans marchandage ni disponibilité : l'ouvrir
+ *  (`commercer`), mettre l'objet au panier, le payer par la cotisation du groupe, puis la quitter, ce qui range l'achat
+ *  chez le premier héros du groupe. Valeur d'adaptation, MyEdO/game#5219. */
+export function achatALEchoppe(echoppe: Echoppe, id: string): AuComptoir {
+  const marchand = {
+    id: ECHOPPE, kind: 'prop', decor: { id: 'table' }, pos: { x: DEPART.x, y: DEPART.y + 1 },
+    merchant: {
+      archetype: { id: echoppe.archetype }, settlement: 'village', rayon: [...echoppe.rayon], buyMarkup: echoppe.majoration,
+      marketMode: 'sans-disponibilite', tenirComptes: false,
+    },
+  } satisfies Scene['entities'][number];
+  return {
+    entites: [marchand],
+    gestes: [
+      gesteSur(ECHOPPE),
+      gesteDeLEchoppe((v) => v.etal.flatMap((f) => f.articles).find((a) => a.id === id)?.ajouter),
+      gesteDeLEchoppe((v) => v.panier.payer),
+      gesteDeSortie('marchand'),
+    ],
+  };
+}
 
 export interface IssueAuHameau { groupe: Combatant[]; journal: string[] }
 /** Où la partie se tient : le nom de la place, le repos qu'elle offre (`Scene.rest`, le camp s'il est absent), et les
  *  entités qui s'y tiennent avec le groupe (`Scene.entities`). */
 export interface Place { label: string; rest?: Scene['rest']; entites?: Scene['entities'] }
-const HAMEAU: Place = { label: 'Grisefosse' };
+/** Le hameau, la place dégagée. */
+export const HAMEAU: Place = { label: 'Grisefosse' };
 /** Le hameau, la table commune mise : où le héros passe ses jours hors séjour (`JOURNEE_AU_VILLAGE`). */
 export const VILLAGE: Place = { ...HAMEAU, entites: [TABLE_COMMUNE] };
 

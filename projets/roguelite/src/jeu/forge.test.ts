@@ -1,9 +1,22 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   acheter, acheterUneArme, acheterUneArmure, acheterUneProvision, ameliorer, armesEnVente, armuresEnVente, nouvellePartie,
-  allure, panoplie, prixDe, voieDe, provisionsEnVente, provisionsPortees, recrue, ARMES_DE_LA_FORGE, MUNITIONS, PROFILS, type Etat,
+  allure, panoplie, voieDe, provisionsEnVente, provisionsPortees, recrue, ARMES_DE_LA_FORGE, ECHELLE_DES_PRIX, MUNITIONS, PROFILS, type Etat,
 } from './index';
-import { articleDuCatalogue, DISPONIBILITES, gabaritDObjet, objetsEnRayon, porterAuNiveau, protection, poserLesReglesDuRoguelite } from '../noyau';
+import {
+  articleDuCatalogue,
+  DISPONIBILITES,
+  gabaritDObjet,
+  objetsEnRayon,
+  porterAuNiveau,
+  prixDAchat,
+  protection,
+  poserLesReglesDuRoguelite,
+  toBrass,
+  PA_PER_CO,
+} from '../noyau';
+import { couronnes, poserLaBourse } from './bourse.testkit';
+import { t } from '../../../../src/i18n';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -14,7 +27,7 @@ const profilDe = (id: string) => PROFILS.find((p) => p.id === id)!;
 /** Une partie riche, la forge et l'hospice bâtis par le jeu (`ameliorer`) jusqu'aux paliers donnés. */
 function auHameau(graine: number, forge: number, temple = 0): Etat {
   const e = nouvellePartie(graine);
-  e.or = 10_000; e.trophees = 10;
+  poserLaBourse(e, 10_000); e.trophees = 10;
   for (let i = 0; i < forge; i++) expect(ameliorer(e, 'forge')).toBeNull();
   for (let i = 0; i < temple; i++) expect(ameliorer(e, 'temple')).toBeNull();
   return e;
@@ -32,7 +45,7 @@ describe('la sélection de la forge', () => {
 
   it('chaque palier ouvre une Disponibilité de plus de la sélection, dans les Groupes du héros', () => {
     const vendues = [0, 1, 2, 3].map((palier) => {
-      const e = auHameau(2, palier);
+      const e = auHameau(5, palier);
       return armesEnVente(e, recrue(e, profilDe('ingenieur'))).map((a) => a.id).sort();
     });
     expect(vendues).toEqual([
@@ -48,7 +61,7 @@ describe('la forge filtre par les Compétences du héros', () => {
   const groupesVendus = (e: Etat, carriere: string) => [...new Set(armesEnVente(e, recrue(e, profilDe(carriere))).map((a) => a.groupe))].sort();
 
   it('un Soldat humain voit les armes de Base, l’arbalète et l’arc de ses Projectiles (Arc) d’espèce, rien d’autre', () => {
-    const e = auHameau(1, 3);
+    const e = auHameau(2, 3);
     const h = recrue(e, profilDe('soldat'));
     expect([h.espece, h.c.skills.filter((s) => s.id === 'projectiles').map((s) => s.spec)]).toEqual(['humains-reiklander', ['arc']]);
     expect([...new Set(armesEnVente(e, h).map((a) => a.groupe))].sort()).toEqual(['arbalete', 'arc', 'base']);
@@ -64,7 +77,7 @@ describe('la forge filtre par les Compétences du héros', () => {
   });
 
   it('un Chasseur de primes voit les Entraves et l’arbalète de sa carrière, l’arc de ses Compétences d’espèce', () => {
-    expect(groupesVendus(auHameau(1, 3), 'chasseur-de-primes')).toEqual(['arbalete', 'arc', 'base', 'entraves']);
+    expect(groupesVendus(auHameau(2, 3), 'chasseur-de-primes')).toEqual(['arbalete', 'arc', 'base', 'entraves']);
   });
 });
 
@@ -110,6 +123,43 @@ describe('les achats de la forge', () => {
   });
 });
 
+describe('l’achat paie par les bourses des héros', () => {
+  it('l’arme se paie par la cotisation de la compagnie quand la bourse de l’acheteur n’y suffit pas, et va à l’acheteur', () => {
+    const e = auHameau(7, 0);
+    const h = recrue(e, profilDe('soldat'));
+    e.roster.push(h);
+    const prix = toBrass(prixDAchat('arbalete', ECHELLE_DES_PRIX)!) / PA_PER_CO;
+    poserLaBourse(e, 0);
+    poserLaBourse(e, prix, e.roster.filter((x) => x !== h));
+    expect(acheterUneArme(e, h.c.id, 'arbalete')).toBeNull();
+    expect(couronnes(e.roster)).toBe(0);
+    expect(panoplie(h).tir?.id).toBe('arbalete');
+    expect(e.roster.filter((x) => x !== h).every((x) => !x.c.items?.some((i) => i.trappingId === 'arbalete'))).toBe(true);
+  });
+
+  it('une arme que le héros ne peut pas tenir n’est pas achetée : rien n’est débité ni remis', () => {
+    const e = auHameau(7, 0);
+    const h = recrue(e, profilDe('pyromancien'));
+    e.roster.push(h);
+    expect(panoplie(h).main?.mains).toBe(2);
+    const bourses = e.roster.map((x) => couronnes([x]));
+    const objets = h.c.items!.map((i) => i.uid);
+    expect(acheterUneArme(e, h.c.id, 'bouclier')).toBe(t('pf.offHandTwoHanded'));
+    expect(e.roster.map((x) => couronnes([x]))).toEqual(bourses);
+    expect(h.c.items!.map((i) => i.uid)).toEqual(objets);
+  });
+
+  it('un achat que les bourses de la compagnie ne couvrent pas est refusé sans débit', () => {
+    const e = auHameau(5, 0);
+    poserLaBourse(e, 0);
+    const h = e.roster[0];
+    const rations = () => provisionsPortees(h).find((p) => p.id === 'ration')?.nombre ?? 0;
+    const avant = rations();
+    expect(acheterUneProvision(e, h.c.id, 'ration')).toMatch(/^Il faut /);
+    expect([rations(), couronnes(e.roster)]).toEqual([avant, 0]);
+  });
+});
+
 describe('armures de la forge', () => {
   const soldat = (e: Etat) => { const h = recrue(e, profilDe('soldat')); e.roster.push(h); return h; };
   /** Un soldat sans armure : sa dotation laissée au sac des autres. */
@@ -139,10 +189,10 @@ describe('armures de la forge', () => {
     const e = auHameau(4, 1);
     const h = soldat(e);
     expect(armuresDe(h)).toEqual(['armure-legere']);
-    const or = e.or;
+    const or = couronnes(e.roster);
     const moyenne = armuresEnVente(e, h).find((a) => a.id === 'armure-moyenne')!;
     expect(acheterUneArmure(e, h.c.id, 'armure-moyenne')).toBeNull();
-    expect(e.or).toBe(or - moyenne.prix);
+    expect(couronnes(e.roster)).toBe(or - toBrass(moyenne.prix) / PA_PER_CO);
     expect(armuresDe(h)).toEqual(['armure-moyenne']);
     expect(h.c.items!.find((i) => i.kind === 'armor')!.equipped).toBe(true);
     expect(protection(h.c)).toEqual(partout(2));
@@ -168,7 +218,7 @@ describe('armures de la forge', () => {
     const e = auHameau(1, 2), h = soldat(e);
     expect(acheterUneArmure(e, h.c.id, 'armure-moyenne')).toBeNull();
     const lourde = armuresEnVente(e, h).find((a) => a.id === 'armure-lourde')!;
-    expect(lourde.prix).toBe(prixDe('armure-lourde'));
+    expect(lourde.prix).toEqual(prixDAchat('armure-lourde', ECHELLE_DES_PRIX));
     expect(lourde.pa).toEqual(partout(5));
     expect(lourde.enc).toBeGreaterThan(panoplie(h).armure!.enc);
     expect(lourde.qualites.filter((q) => q.defaut).map((q) => q.nom)).toContain('Points faibles');

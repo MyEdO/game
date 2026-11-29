@@ -27,6 +27,9 @@ export interface MachinerieDuNoyau {
   // ── Ids du monde ──
   /** Forge un id du monde au compteur de l'état (`idsDuMonde.ts`, #2907). */
   forgerUnId: FabriqueDId;
+  /** Avance le compteur au-delà de tout id du monde que `valeur` porte, sans jamais le reculer (`idsDuMonde.ts`, #5219) :
+   *  appelée sur ce qui entre dans l'état venu d'ailleurs (`fixerLeGroupe`). */
+  marquerLesIdsPortes: (valeur: unknown) => void;
   /** Compte un combat qui s'ouvre (`combatsOuverts`, `idsDuMonde.ts`, #3009) : appelée par la seule naissance d'un
    *  `battle` (`combatSlice.ts`), avant sa pose. */
   marquerUnCombatOuvert: () => void;

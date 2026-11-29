@@ -15,7 +15,15 @@ export {
   etatInitialDuJeu,
   previsualiserLeTest,
   probabiliteDeReussite,
+  formatMoney,
+  fromBrass,
+  prixDAchat,
+  toBrass,
+  totalDesBourses,
+  PA_PER_CO,
+  type Money,
 } from '../../../../src/noyau';
+export { canAfford } from '../../../../src/engine/money';
 export { purgerEtats } from '../../../../src/engine/conditions';
 export { deElide } from '../../../../src/i18n';
 export * from './heros';

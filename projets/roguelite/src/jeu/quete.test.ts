@@ -17,6 +17,7 @@ import {
   voir,
   type Etat,
 } from './index';
+import { poserLaBourse } from './bourse.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -49,7 +50,7 @@ describe('la quête d’une partie neuve : le tutoriel, puis les routes jusqu’
       rentrer(e, false);
     }
     expect(quete(e)).toBe('batir');
-    e.or = 1000;
+    poserLaBourse(e, 1000);
     expect(ameliorer(e, 'temple')).toBeNull();
     expect(quete(e)).toBe('maitre-reikwald');
     solderLeTutoriel(e);
@@ -67,7 +68,7 @@ describe('la quête d’une partie neuve : le tutoriel, puis les routes jusqu’
   it('« Emporter des vivres » se solde par l’achat d’une ration, pas par celui d’un remède', () => {
     const e = nouvellePartie(7);
     voir(e, 'relais'); voir(e, 'forge'); voir(e, 'depart');
-    e.or = 1000;
+    poserLaBourse(e, 1000);
     expect(ameliorer(e, 'temple')).toBeNull();
     const [id] = groupe(e);
     expect(acheterUneProvision(e, id, provisionsEnVente(e)[0].id)).toBeNull();

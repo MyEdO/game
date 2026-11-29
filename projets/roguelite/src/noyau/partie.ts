@@ -5,7 +5,9 @@
 import { redigerLEntree } from '../../../../src/hote/journal';
 import { ouvrirLeLancement, type PartieOuverte as PartieDuLancement } from '../../../../src/hote/partie';
 import {
+  cleDuGeste,
   fenetreDuJeu,
+  fermeturesDeLaFenetre,
   type Intention,
   poserLesReglesMaisonPersistees,
   ruleOverrides,
@@ -94,12 +96,14 @@ export function ouvrirEnAuto(graine: number, lancement: Lancement, ecouter: (r: 
 /** L'intention qui joue le geste `g` d'une fenêtre : son verbe, sur le flux ou la fenêtre qu'il vise. */
 const intentionDuGeste = (g: GesteDuJeu): Intention => ({ type: g.verbe, args: g.flux ? [g.flux] : g.fenetre ? [g.fenetre] : [] }) as unknown as Intention;
 
-/** Joue la fenêtre qui tient la main : son drive, à défaut sa validation. Faux s'il n'y a rien à jouer (aucune
- *  fenêtre, ou une fenêtre qui attend un choix sans défaut). */
+/** Joue la fenêtre qui tient la main : son drive, à défaut sa validation, si rien ne la ferme
+ *  (`fermeturesDeLaFenetre`). Faux s'il n'y a rien à jouer (aucune fenêtre, ou une fenêtre qui attend un choix sans
+ *  défaut). */
 function jouerLaFenetre(partie: PartieOuverte, recevoir: (r: Resultat) => void): boolean {
-  const f = fenetreDuJeu(partie.etat() as never);
+  const s = partie.etat() as never;
+  const f = fenetreDuJeu(s);
   if (!f) return false;
-  const suite = f.drive?.length ? f.drive : f.gestes.filter((g) => g.verbe === VERBE_DE_VALIDATION);
+  const suite = f.drive?.length ? f.drive : f.gestes.filter((g) => g.verbe === VERBE_DE_VALIDATION && !fermeturesDeLaFenetre(s, f).get(cleDuGeste(g)));
   if (!suite.length) return false;
   for (const g of suite) recevoir(partie.envoyer(intentionDuGeste(g)));
   return true;

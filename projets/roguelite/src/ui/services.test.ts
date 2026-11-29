@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { poserLesReglesDuRoguelite } from '../noyau';
+import { poserLesReglesDuRoguelite, toBrass } from '../noyau';
 import * as J from '../jeu';
+import { poserLaBourse } from '../jeu/bourse.testkit';
 import { panneauDeService } from './services';
 
 beforeAll(() => poserLesReglesDuRoguelite());
@@ -8,7 +9,7 @@ beforeAll(() => poserLesReglesDuRoguelite());
 /** L'hospice au palier 1 pour un héros à la déchirure mineure, la bourse à `or` CO. */
 function hospice(or: number) {
   const e = J.nouvellePartie(3);
-  e.or = or;
+  poserLaBourse(e, or);
   e.batiments.temple = 1;
   const h = e.roster[0];
   h.c.traumas = [{ uid: 't1', label: 'Déchirure musculaire (Mineure)', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 23, recoveryTotal: 25 }];
@@ -36,7 +37,7 @@ describe('le départ vend les vivres de la route et les potions de l’hospice �
   /** L'hospice au palier `temple` ; l'interface sert le premier héros, le départ emmène le deuxième. */
   function depart(temple: number) {
     const e = J.nouvellePartie(3);
-    e.or = 500;
+    poserLaBourse(e, 500);
     e.batiments.temple = temple;
     const [servi, emmene] = e.roster;
     const { cadre } = panneauDeService({ e, client: servi.c.id, emplacement: 'main', dest: J.DESTINATIONS[0].id, choix: new Set([emmene.c.id]), congediement: null }, 'depart');
@@ -50,12 +51,11 @@ describe('le départ vend les vivres de la route et les potions de l’hospice �
     expect(J.provisionsEnVente(e).length).toBeGreaterThan(0);
     expect(achats).toEqual(vente.map((a) => `${emmene.c.id}:${a.id}`));
     const [a] = vente;
-    const sacDuServi = structuredClone(servi.c.items);
-    const or = e.or;
+    const bourse = toBrass(J.bourseDe(e.roster));
     expect(J.acheterUneProvision(e, emmene.c.id, a.id)).toBeNull();
     expect(J.provisionsPortees(emmene).map((x) => x.id)).toEqual([a.id]);
-    expect(servi.c.items).toEqual(sacDuServi);
-    expect(e.or).toBe(or - a.prix);
+    expect(J.provisionsPortees(servi)).toEqual([]);
+    expect(toBrass(J.bourseDe(e.roster))).toBe(bourse - toBrass(a.prix));
   });
 
   it('l’hospice en ruine ne vend rien au départ : restent les vivres de la route', () => {

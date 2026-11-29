@@ -362,6 +362,7 @@ export const BUTIN_DES_SALLES = { facteur: { combat: 1, elite: 2, boss: 4 }, eca
 export const TROPHEES = { elite: 60, boss: 1, premiereVictoire: 1 } as const;
 /** PX gagnés par salle franchie, par type. */
 export const PX_PAR_SALLE: Record<TypeDeSalle, number> = { combat: 80, elite: 140, boss: 240, camp: 0, tresor: 20, rencontre: 20, autel: 20, puits: 20, blesse: 20 };
+/** Les CO de la compagnie de départ, réparties par tête entre les bourses de ses héros. */
 export const OR_INITIAL = 100;
 /** Le prix d'un objet au hameau : son prix au catalogue (CO) multiplié, à l'échelle du butin des expéditions. */
 export const ECHELLE_DES_PRIX = 10;

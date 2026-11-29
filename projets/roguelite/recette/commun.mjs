@@ -35,6 +35,17 @@ async function stockage(p) {
 /** La sauvegarde de la partie de la page `p`, lue. */
 const sauvegarde = async (p) => JSON.parse((await stockage(p))[SAUVEGARDE]);
 
+/** Sur la sauvegarde `e`, la compagnie porte `co` CO : la bourse du premier héros les tient, les autres sont vides. */
+function poserLaBourse(e, co) {
+  for (const [i, h] of e.roster.entries()) h.c.items.find((o) => o.trappingId === 'bourse').money = { gold: i ? 0 : co, silver: 0, brass: 0 };
+}
+
+/** Une somme écrite comme le jeu l'écrit (`formatMoney` : « 38 CO 10/– », « 6/8 », « 240 sc »), en sous de cuivre. */
+function enSous(texte) {
+  const co = /(\d+) CO/.exec(texte), pistoles = /(\d+)\/(\d+|–)/.exec(texte), sous = /(\d+) sc/.exec(texte);
+  return (co ? Number(co[1]) * 240 : 0) + (pistoles ? Number(pistoles[1]) * 12 + (Number(pistoles[2]) || 0) : 0) + (sous ? Number(sous[1]) : 0);
+}
+
 /** Le stockage d'une page sur la partie fixe (`partie-fixe.ts`, fichier du second argument), que `regler` modifie en
  *  place ou remplace. */
 function surLaPartieFixe(regler = () => {}) {
@@ -77,4 +88,4 @@ async function recharger(p, regler, attendre = '.enseigne', argument) {
 /** Clique un bouton par son geste (`data-a`) et son id, sans viser une enseigne du panorama ni un groupe SVG. */
 const geste = (p, a, id) => p.evaluate(([x, i]) => document.querySelector(`button[data-a="${x}"]${i ? `[data-id="${i}"]` : ''}`).click(), [a, id]);
 
-export { CAPTURES, erreurs, geste, lancer, page, recharger, sauvegarde, surLaPartieFixe };
+export { CAPTURES, enSous, erreurs, geste, lancer, page, poserLaBourse, recharger, sauvegarde, surLaPartieFixe };

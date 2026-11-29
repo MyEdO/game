@@ -13,4 +13,4 @@ export * from './boutiques';
 export * from './expedition';
 export * from './sauvegarde';
 export * from './quete';
-export { refusDuPrix } from './outils';
+export { bourseDe, enCouronnes, refusDeLaBourse, refusDuPrix } from './outils';
