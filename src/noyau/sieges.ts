@@ -226,16 +226,18 @@ export function conduitParLeSiegeDuMonde(s: Pick<Jeu, 'battle' | 'net'>, combata
   return !!c && c.kind === 'ennemi' && s.net.gmSeat != null;
 }
 
-/** Le siège qui possède ce combattant (héros non attribué → hôte, siège 0) ; une possession en jeu (`possessionEnJeu`) est
- *  au siège de son propriétaire. LDB 75 l.11 */
-export function siegeDe(s: Pick<Jeu, 'battle' | 'net' | 'possessions'>, combatantId: string | undefined): number {
-  if (conduitParLeSiegeDuMonde(s, combatantId)) return worldSeat(s);
-  if (!combatantId) return 0;
-  return siegeDuHeros(s.net, possessionEnJeu(s, combatantId)?.ownerId ?? combatantId);
+/** Le siège qui possède ce combattant : une possession en jeu (`possessionEnJeu`) est au siège de son propriétaire
+ *  (LDB 75 l.11), un héros du groupe au sien (`siegeDuHeros`) ; personne, ou ce que personne ne possède (PNJ, équipage),
+ *  au siège du monde (#5287). */
+export function siegeDe(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'possessions'>, combatantId: string | undefined): number {
+  if (!combatantId || conduitParLeSiegeDuMonde(s, combatantId)) return worldSeat(s);
+  const proprietaire = possessionEnJeu(s, combatantId)?.ownerId ?? combatantId;
+  return s.net.ownership[proprietaire] !== undefined || s.party.some((h) => h.id === proprietaire)
+    ? siegeDuHeros(s.net, proprietaire) : worldSeat(s);
 }
 
 /** Le siège possède-t-il ce combattant ? */
-export function seatOwns(s: Pick<Jeu, 'battle' | 'net' | 'possessions'>, seat: number, combatantId: string | undefined): boolean {
+export function seatOwns(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'possessions'>, seat: number, combatantId: string | undefined): boolean {
   return siegeDe(s, combatantId) === seat;
 }
 

@@ -972,7 +972,7 @@ export function choixDeLaFinDeSeance(get: Get, set: Set) {
   } satisfies Partial<CorpsDesChoix>;
 }
 
-/** « Terminer la séance » (`ValidationsDeFenetre`, l'hôte) : `terminerLaSeance`. */
+/** « Terminer la séance » (`ValidationsDeFenetre`, le siège du monde) : `terminerLaSeance`. */
 export function validationsDuGroupe(get: Get, set: Set) {
   return { finDeSeance: () => terminerLaSeance(get, set) } satisfies Partial<ValidationsDeFenetre>;
 }

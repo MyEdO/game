@@ -6,7 +6,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
-import { GUEST_INTENTS, PARTY_INTENTS, INTERLUDE_INTENTS, type Ouverture } from './intentionsDeSiege';
+import { GUEST_INTENTS, type Ouverture } from './intentionsDeSiege';
 import type { ActionManuscrite, ClasseCoop, TableDesClasses } from './classesDesActions';
 
 let banc: Banc;
@@ -36,15 +36,13 @@ describe('#2724 — table TOTALE des classes coop : une action non classée ne c
     expect([neuve, champ, delegue, classe]).toHaveLength(4);
   });
 
-  it('un ouvreur `parHote` reste `hôte`, un ouvreur `parMonde` reste `monde`, une élection locale reste `local`', () => {
+  it('un ouvreur `parMonde` reste `monde`, une élection locale reste `local`', () => {
     const t = { terminerLeTour: 'invité' } as TableDesClasses;
-    // @ts-expect-error — `evaluerLObjet` ouvre le flux `evaluation` depuis un écran d'hôte
-    const ouvreur: TableDesClasses = { ...t, evaluerLObjet: 'invité' };
     // @ts-expect-error — `tenterLeTest` ouvre le flux `test` au siège du monde
     const duMonde: TableDesClasses = { ...t, tenterLeTest: 'hôte' };
     // @ts-expect-error — `designerLeSupport` n'écrit qu'un champ hors snapshot
     const election: TableDesClasses = { ...t, designerLeSupport: 'invité' };
-    expect([ouvreur.evaluerLObjet, duMonde.tenterLeTest, election.designerLeSupport]).toEqual(['invité', 'hôte', 'invité']);
+    expect([duMonde.tenterLeTest, election.designerLeSupport]).toEqual(['hôte', 'invité']);
   });
 
   it('une ouverture `interne` nomme son site `<module>.<fonction>`', () => {
@@ -66,7 +64,6 @@ describe('allowlist coop', () => {
 
   it('la composition du groupe est allowlistée (chaque joueur remplit SES emplacements)', () => {
     for (const name of ['recruterLeHeros', 'renvoyerLeHeros', 'remplacerLeHeros']) {
-      expect(PARTY_INTENTS.has(name), name).toBe(true);
       expect(GUEST_INTENTS.has(name), name).toBe(true);
     }
   });
@@ -80,9 +77,11 @@ describe('allowlist coop', () => {
   });
 });
 
-describe('Activités d’interlude allowlistées (audit M7) — l’ouverture/clôture reste à l’hôte', () => {
+describe('Activités d’interlude allowlistées (audit M7) — la clôture au siège du monde', () => {
   it('les activités par héros et le flux de jet sont permis à l’invité', () => {
-    for (const name of INTERLUDE_INTENTS) expect(GUEST_INTENTS.has(name), name).toBe(true);
+    for (const name of ['commanderLObjet', 'deposerALaBanque', 'retirerDeLaBanque', 'solderLaFaveur', 'menerLActionDeBataille']) {
+      expect(GUEST_INTENTS.has(name), name).toBe(true);
+    }
     expect(GUEST_INTENTS.has('fenetreChoisir'), 'composer et pratiquer une Activité').toBe(true);
     expect(GUEST_INTENTS.has('jetValider'), 'la clôture du jet d’Activité').toBe(true);
   });

@@ -4,7 +4,7 @@
  *  - `when`  : le pending qui l'active ;
  *  - `owner` : le combattant CONCERNÉ (gating coop « chacun voit SES modales » + validation des
  *              intents côté hôte) — `'*'` = tout le monde (sort ennemi : Contre-sort multi),
- *              `undefined` = aucun acteur joueur → l'HÔTE seul.
+ *              `undefined` = aucun acteur joueur → le SIÈGE DU MONDE seul (`sieges.siegeDe`).
  *  - `auto`  : POLITIQUE d'automatisation « Cadence de combat » (cf. `combatAuto.ts`) — REQUISE :
  *              ajouter une modale FORCE à déclarer comment elle s'auto-résout (le commit ne compile
  *              pas sinon → exhaustivité garantie). `self` = jet propre (drive = actions à enchaîner),
@@ -32,7 +32,7 @@ export type ArbiterState = Partial<Jeu>;
 /** Verbes qu'un joueur JOUE dans une fenêtre (jet, choix, confirmation, refus) : des actions de la partie. */
 export type VerbesDeFenetre = readonly (keyof ActionsDuNoyau)[];
 
-/** La déclaration EXPLICITE d'une fenêtre sans verbe de joueur à elle (pur affichage, ou geste de l'hôte seul) :
+/** La déclaration EXPLICITE d'une fenêtre sans verbe de joueur à elle (pur affichage, ou geste du siège du monde seul) :
  *  une liste vide anonyme ne la vaut pas (`fenetres-nomment-leurs-verbes.hors-store.test.ts`). */
 export const AUCUN_VERBE_DE_JOUEUR: readonly never[] = Object.freeze([]);
 
@@ -101,7 +101,7 @@ export interface ModalDef<K extends string = string> {
    *  les gestes qui ENGAGENT ou QUITTENT le tour restent fermés (#1852) — la situation, elle, dure.
    *  Lu par `modalHolds` (gardes clavier/manette), jamais par le rendu. */
   tientLaMain?: (s: ArbiterState) => boolean;
-  /** Combattant concerné ('*' = tous ; undefined = hôte seul). */
+  /** Combattant concerné ('*' = tous ; undefined = le siège du monde seul). */
   owner: (s: ArbiterState) => string | undefined | '*';
   /** Politique d'automatisation (Cadence de combat) — REQUISE. */
   auto: AutoPolicy;
@@ -307,7 +307,7 @@ export function voyageHubActive(s: ArbiterState): boolean {
  * Registre des pendings HORS-modale (#284) : pas d'entrée `MODAL_DEFS`, rendus par un ÉCRAN dédié
  * (`ScreenShell`/panneau de jeu) plutôt qu'une modale de combat — marché/butin/victoire/campagne/
  * ciblage carte… Chaque entrée déclare son OWNER coop, MÊME VOCABULAIRE que `ModalDef.owner`
- * ('*' = tous les sièges voient/agissent, `undefined` = hôte seul).
+ * ('*' = tous les sièges voient/agissent, `undefined` = le siège du monde seul).
  */
 export interface HorsModalDef<K extends string = string> {
   key: K;
@@ -340,12 +340,12 @@ export const HORS_MODAL = [
   { key: 'butin', pendingKey: 'pendingLoot', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'monde' }, // Butin hors victoire : chacun voit qui l'emporte
   { key: 'victoire', pendingKey: 'pendingVictory', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'quorum', drive: 'sortie' }, // Écran de victoire : chaque siège se dit prêt, le quorum le ferme
   { key: 'viseeDeSiege', pendingKey: 'pendingSiegeAim', tientLaMain: true, owner: (s) => s.pendingSiegeAim?.gunnerId, verbes: ['cliquerLaCase'], sortie: 'proprietaire' }, // Placeur de case (ciblage carte, pas de modale) : le clic de case dépose l'impact
-  { key: 'interaction', pendingKey: 'pendingInteract', tientLaMain: false, owner: () => undefined }, // Interaction de décor : hôte (pas de héros structuré porté par le pending)
+  { key: 'interaction', pendingKey: 'pendingInteract', tientLaMain: false, owner: () => undefined }, // Interaction de décor : le siège du monde (pas de héros structuré porté par le pending)
   { key: 'debutDuRound', pendingKey: 'pendingRoundStart', tientLaMain: true, owner: () => '*', verbes: ['cliquerLaCase'], validation: 'quorum', drive: 'validation' }, // Pause de début de Round (fenêtre Chance) : chaque siège se dit prêt, le quorum lance le Round ; le clic du combattant tire la visée armée (Tir rapide)
   { key: 'activitesEnMer', pendingKey: 'pendingSeaActivities', tientLaMain: true, owner: () => '*', validation: 'monde' }, // Activités hebdomadaires en mer : chaque siège choisit pour ses héros, le siège du monde valide la semaine
   { key: 'relacheATerre', pendingKey: 'pendingShoreLeave', tientLaMain: true, owner: () => '*' }, // Relâche à terre (MDG 15) : décision de groupe
-  { key: 'campagne', pendingKey: 'pendingCampaign', tientLaMain: false, owner: () => undefined }, // Campagne choisie au menu : un écran de l'hôte avant tout siège, que « Lancer » charge
-  { key: 'commandes', pendingKey: 'pendingOrders', tientLaMain: false, owner: () => undefined }, // Commandes d'interlude : dépense de bourse de groupe, hôte
+  { key: 'campagne', pendingKey: 'pendingCampaign', tientLaMain: false, owner: () => undefined }, // Campagne choisie au menu, avant tout siège : son lancement passe par `Partie.lancer`
+  { key: 'commandes', pendingKey: 'pendingOrders', tientLaMain: false, owner: () => undefined }, // Commandes d'interlude : chaque commande se passe au siège de son héros (`commanderLObjet`)
   // Balayage / 2ᵉ frappe : ciblage carte (TargetPrompt), pas de modale — leurs gestes (enchaîner par le clic du
   // combattant, terminer, renoncer) sont ceux de l'ATTAQUANT qui les tient (#1016).
   { key: 'frappeMortelle', pendingKey: 'pendingCleave', tientLaMain: true, owner: (s) => s.pendingCleave?.attackerId, verbes: ['cliquerLaCase'], sortie: 'proprietaire' },

@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROUTES, buildRoutes, type Route } from './netOwnership';
 import { NOM_DU_VERBE_DE_JET } from './flowVerbs';
-import { GUEST_INTENTS, INTERLUDE_INTENTS, PARTY_INTENTS } from './intentionsDeSiege';
+import { GUEST_INTENTS } from './intentionsDeSiege';
 import { ACTIONS_DU_MONDE } from './classesDesActions';
 
 const JET = Object.values(NOM_DU_VERBE_DE_JET);
@@ -82,11 +82,11 @@ describe('#1051 — les familles de routes sont DISJOINTES (invariant verrouill�
 describe('#1051 — frontière table ⇄ REPLI universel', () => {
   it('le repli n’est PAS une entrée de la table : il porte les gestes routés au propriétaire de ce qu’ils touchent', () => {
     const repli = [...GUEST_INTENTS].filter((a) => !ROUTES.has(a)).sort();
-    expect(repli, 'population du repli universel : chacun se route au propriétaire du tour actif (`effacerLApercu`, `desarmerLeMode`, les verbes de la barre de l’actif), de son porteur (`prendreLaPanoplie`), ou du mobile (`franchirLArete`), sauf la Détermination, routée au siège qui influence son porteur ; un geste qui entre au repli ou en sort se nomme ici').toEqual([
-      'aiderLEquipe', 'annulerLeDeplacement', 'approvisionnerLArme', 'armerLAttaque', 'armerLeMode', 'aspergerDEau', 'basculerLaPosture',
+    expect(repli, 'population du repli universel : chacun se route au propriétaire du tour actif (`effacerLApercu`, `desarmerLeMode`, les verbes de la barre de l’actif, l’approvisionnement d’une pièce), ou du mobile (`franchirLArete`) ; un geste qui entre au repli ou en sort se nomme ici').toEqual([
+      'aiderLEquipe', 'annulerLeDeplacement', 'approvisionnerLArme', 'approvisionnerLaPiece', 'armerLAttaque', 'armerLeMode', 'aspergerDEau', 'basculerLaPosture',
       'basculerLaRepousse', 'chanterLaChanson', 'desarmerLeMode', 'effacerLApercu', 'entrerEnFrenesie',
       'faireUnBattement', 'franchirLArete', 'gagnerLAvantage', 'lancerLAttaqueDeZone', 'manoeuvrerLeNavire', 'manoeuvrerSurSoi', 'mettrePiedATerre',
-      'monterEnSelle', 'pousserLEngin', 'prendreLaDefensive', 'prendreLaPanoplie', 'prendreLaVisee', 'quitterLePoste',
+      'monterEnSelle', 'pousserLEngin', 'prendreLaDefensive', 'prendreLaVisee', 'quitterLePoste',
       'ramasserLObjet', 'rechargerLArme', 'rompreLEngagement', 'seRelever', 'seRemettreDeLEtat', 'servirLePoste',
       'tenterDeDistraire', 'terminerLeTour',
     ]);
@@ -102,11 +102,6 @@ describe('#1051 — frontière table ⇄ REPLI universel', () => {
     expect(ROUTES.has('depenserLaDetermination'), 'la Détermination est routée (#1117, #3612 L5)').toBe(true);
   });
 
-  it('GARDE DE CLASSE (#2415) : tout intent de GROUPE a sa route — hors combat, le repli le refuserait à tout invité', () => {
-    const sansRoute = [...PARTY_INTENTS].filter((a) => !ROUTES.has(a));
-    expect(sansRoute, 'intent de PARTY_INTENTS sans entrée dans ROUTES : le repli (`seatOwns(…, undefined)` hors combat) le réserve à l’hôte, surface morte pour l’invité').toEqual([]);
-  });
-
   it('un intent INCONNU n’a pas de route (il tombe sur le repli, jamais sur une route voisine)', () => {
     expect(ROUTES.has('intentQuiNExistePas')).toBe(false);
   });
@@ -117,10 +112,10 @@ describe('#1051 — frontière table ⇄ REPLI universel', () => {
 });
 
 describe('#1051 — les Activités d’interlude sont routées par une clé explicite chacune', () => {
-  it('chaque verbe d’Activité a sa route et son intent d’interlude', () => {
+  it('chaque verbe d’Activité a sa route et part du siège invité', () => {
     for (const a of ['deposerALaBanque', 'commanderLObjet', 'solderLaFaveur'] as const) {
       expect(ROUTES.has(a), `${a} : la table ne le route pas`).toBe(true);
-      expect(INTERLUDE_INTENTS.has(a)).toBe(true);
+      expect(GUEST_INTENTS.has(a)).toBe(true);
     }
   });
 });

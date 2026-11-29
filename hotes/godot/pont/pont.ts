@@ -2346,9 +2346,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    *   refuse) ; verbe de la barre refusé par le refus de son geste (`refusDuGeste`, sa raison) : barre non ouverte,
    *   aucune entrée pertinente qui déclare ce geste, argument qui ne désigne aucun candidat de l'entrée, entrée fermée
    *   par ses gates ; valeur d'un formulaire tiré du schéma que la session d'édition n'écrit pas (sa raison, section
-   *   « Éditeur ») ; en combat, verbe de classe `monde` hors du siège du monde, et chez un invité verbe de classe
-   *   `hôte` ou intention qui porte un siège (`refusDeLIntention`, sa raison ; hors combat, la raison est une ligne du
-   *   journal de la `Suite`)
+   *   « Éditeur ») ; en combat, verbe de classe `monde` hors du siège du monde, chez l'hôte verbe de classe `invité` ou de
+   *   jet que sa route refuse au siège local, et chez un invité verbe de classe `hôte` ou intention qui porte un siège
+   *   (`refusDeLIntention`, sa raison ; hors combat, la raison est une ligne du journal de la `Suite`)
    * - `interne` : levée qu'aucun contrôle n'attendait
    *
    * Les trois premières catégories sont celles du module commun (`CategorieDErreur`, `src/hote/partie.ts`) ; le texte

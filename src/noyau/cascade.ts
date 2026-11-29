@@ -83,7 +83,7 @@ import { traceLineOf, traceDieLineOf } from '../engine/traceLine';
 import { journaliser } from './combatLog';
 import { tablesPosees } from './tablesPosees';
 import { cloturer, comptePorteursDeSuite, MAIN_RENDUE } from './combatEffects';
-import { seatOwns, tenuParUnHumain } from './sieges';
+import { tenuParUnHumain } from './sieges';
 import { jouerLaPaireDuJet, jouerLeDrive, prendreLesReglagesDeLaDecision, TOUT_RESOUDRE } from './combatAuto';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
 import { noterAuProcesVerbal } from './voyageCadence';
@@ -1899,10 +1899,10 @@ function piloterDepuisLeCurseur(get: Get, set: Set, p: PendingCascade, reprise: 
   return { ...p, ...fusionnerLesBornes(p, r.collectees), participants: r.steps, seq: r.seq, cursor: r.steps.length };
 }
 
-/** « Tout résoudre » roule-t-il au siège qui décide (`decidingSeat`) ? L'hôte, tous les tirages ; un autre
- *  siège, ceux qu'il influence (`influencesLocally`). #1273 */
+/** « Tout résoudre » roule-t-il au siège qui décide (`decidingSeat`) ? La rangée qu'aucun humain ne tient
+ *  (`tenuParUnHumain`), à tout siège ; une rangée tenue, au seul siège qui l'influence (`influencesLocally`). #1273 #5287 */
 export function resoutLaRangeeIci(s: Jeu, id: string): boolean {
-  return seatOwns(s, decidingSeat(s), undefined) || influencesLocally(s, id);
+  return !tenuParUnHumain(s, id) || influencesLocally(s, id);
 }
 
 /** « Tout lancer » : RÉSOUT d'office les étapes restantes (RNG, sans influence ; d'une bande, les rangées du siège qui
