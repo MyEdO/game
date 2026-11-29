@@ -75,6 +75,17 @@ describe('#5298 — le dépôt d’un héros à la banque (formulaire) : refusé
     expect([depot?.refus, refusDeLIntention(hote, { type: 'deposerALaBanque', args: [id, 'planque', 120] })]).toEqual([REFUSEE, REFUSEE]);
     expect(choixOuFormulaire(avec({ mode: 'invite', mySeat: 2 }), `depot/${id}`)?.refus).toBeNull();
   });
+
+  it('le héros sans Activité restante : au siège 2, le dépôt et la Commande disent ce refus ; chez l’hôte, le refus du siège passe avant', () => {
+    const { banc, id } = bancDeLInterlude();
+    const s = banc.getState();
+    const interlude = { ...s.interlude!, perHero: { ...s.interlude!.perHero, [id]: { ...s.interlude!.perHero[id], left: 0 } } };
+    const avec = (net: Partial<NetState>): Jeu => ({ ...s, interlude, net: { ...s.net, seatNames: { 0: 'Hôte', 2: 'Joueuse' }, ownership: { [id]: 2 }, ...net } });
+    const refusDuCorps = (j: Jeu) => [choixOuFormulaire(j, `depot/${id}`)?.refus, choixOuFormulaire(j, 'order')?.refus];
+    const sansActivite = t('if.noActivityLeft', { name: 'Forgeron' });
+    expect(refusDuCorps(avec({ mode: 'invite', mySeat: 2 })), 'au siège 2 : le refus du corps').toEqual([sansActivite, sansActivite]);
+    expect(refusDuCorps(avec({ mode: 'hote', mySeat: 0 })), 'chez l’hôte : le refus du siège').toEqual([REFUSEE, REFUSEE]);
+  });
 });
 
 /** Le lieu « Dietershafen » : son port et son auberge. */

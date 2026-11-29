@@ -90,8 +90,6 @@ export interface ReponseDeDialogue {
   icon?: IconId;
   /** Coût normalisé de la réponse payante (affiché, et payé par le choix `dialogue.reponse`). */
   cost?: ReturnType<typeof toMoney>;
-  /** La réponse est-elle OFFERTE ? Verdict du choix `dialogue.reponse`. */
-  enabled: boolean;
   /** TEXTE du refus d'une réponse non offerte — réponse payante que la bourse du groupe ne couvre pas : la fenêtre
    *  l'affiche, le choix `dialogue.reponse` le dit. */
   refus?: string;
@@ -125,7 +123,6 @@ export function reponsesDuNoeud(s: Jeu): ReponseDeDialogue[] {
       label: c.label,
       ...(c.icon ? { icon: c.icon } : {}),
       ...(cost ? { cost } : {}),
-      enabled: solvable,
       ...(solvable ? {} : { refus: t('store.dialogueNoMoney') }),
       ...(test ? { test } : {}),
     });

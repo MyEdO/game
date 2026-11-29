@@ -225,5 +225,7 @@ describe('dialogue — le refus d’une réponse est un TEXTE, dit par le choix 
     const clic = { type: 'fenetreChoisir', args: ['dialogue', 'reponse', 'payer'] };
     expect(boutonsDuVerbe(get(), 'fenetreChoisir').map((b) => b.refus)).toEqual([refusDeLIntention(get(), clic)]);
     expect(refusDeLIntention(get(), clic)).toBe('Greta décide pour le groupe.');
+    get().fenetreChoisir('dialogue', 'reponse', 'payer');
+    expect(dernier(), 'le corps dit le même refus que l’écran').toBe(refusDeLIntention(get(), clic));
   });
 });
