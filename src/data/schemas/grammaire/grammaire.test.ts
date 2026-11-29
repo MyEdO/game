@@ -89,35 +89,35 @@ describe('document() — enveloppe posée par la fabrique', () => {
 
   it('refuse un champ inconnu (strictObject) et un document sans `source`', () => {
     expect(parserSousCatalogue(fiche.entree, { id: 'a', type: 'talent', label: 'A', source: SOURCE_REELLE, inconnu: 1 }, catalogueDuProcessus()).success).toBe(false);
-    expect(fiche.entree.safeParse({ id: 'a', type: 'talent', label: 'A', max: 2 }).success).toBe(false);
+    expect(parserSousCatalogue(fiche.entree, { id: 'a', type: 'talent', label: 'A', max: 2 }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('rend `source` optionnelle pour un type de la liste SANS LIVRE, et pour lui seul', () => {
     const [typeSansLivre] = Object.keys(SANS_LIVRE_DEFINITIF);
     const rendu = document(typeSansLivre, 'config', { valeur: z.number() }, { valeur: { label: 'Valeur' } }, EXPOSITION);
-    expect(rendu.schema.safeParse({ id: 'x', type: typeSansLivre, label: 'X', valeur: 1 }).success).toBe(true);
+    expect(parserSousCatalogue(rendu.schema, { id: 'x', type: typeSansLivre, label: 'X', valeur: 1 }, catalogueDuProcessus()).success).toBe(true);
     const typeHorsListe = 'type-jouet-hors-liste';
     expect(SANS_LIVRE_DEFINITIF[typeHorsListe]).toBeUndefined();
     const exige = document(typeHorsListe, 'config', { valeur: z.number() }, { valeur: { label: 'Valeur' } }, EXPOSITION);
-    expect(exige.schema.safeParse({ id: 'x', type: typeHorsListe, label: 'X', valeur: 1 }).success).toBe(false);
+    expect(parserSousCatalogue(exige.schema, { id: 'x', type: typeHorsListe, label: 'X', valeur: 1 }, catalogueDuProcessus()).success).toBe(false);
     expect(parserSousCatalogue(exige.schema, { id: 'x', type: typeHorsListe, label: 'X', valeur: 1, source: SOURCE_REELLE }, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('exige une PROVENANCE : `source` OU `maison`, jamais NI L’UN NI L’AUTRE (#1467 L1b)', () => {
     const nu = { id: 'a', type: 'talent', label: 'A', max: 2 };
     // Sans provenance : refusé, au chemin du champ attendu, la faute dite en français.
-    const ko = fiche.entree.safeParse(nu);
+    const ko = parserSousCatalogue(fiche.entree, nu, catalogueDuProcessus());
     expect(ko.success).toBe(false);
     expect(ko.error!.issues.map((i) => ({ path: i.path, message: i.message }))).toEqual([
       { path: ['source'], message: 'provenance manquante : cite le livre et la page, ou dis la raison maison de l’entrée.' },
     ]);
     // `maison` SEULE suffit : un arbitrage hors canon est une provenance, pas un trou.
-    expect(fiche.entree.safeParse({ ...nu, maison: 'le canon ne chiffre pas ce point' }).success).toBe(true);
+    expect(parserSousCatalogue(fiche.entree, { ...nu, maison: 'le canon ne chiffre pas ce point' }, catalogueDuProcessus()).success).toBe(true);
     // `source` seule suffit ; les DEUX ensemble restent légitimes (mesuré : 28 entrées, 9 fichiers).
     expect(parserSousCatalogue(fiche.entree, { ...nu, source: SOURCE_REELLE }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(fiche.entree, { ...nu, source: SOURCE_REELLE, maison: 'précision maison' }, catalogueDuProcessus()).success).toBe(true);
     // `maison` VIDE ne prouve rien : `.min(1)` STRUCTUREL, jamais une garde dans le refine.
-    expect(fiche.entree.safeParse({ ...nu, maison: '' }).success).toBe(false);
+    expect(parserSousCatalogue(fiche.entree, { ...nu, maison: '' }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('REFUSE `maison` BOOLÉEN — un DRAPEAU ne dit aucune raison, l’enveloppe en exige une', () => {
@@ -452,15 +452,15 @@ describe('document() — emballage du DATASET par famille (#1467 L1b)', () => {
 
   it('`entreePartielle` accepte le PATCH que le nœud scellé rend impossible, et `cles` liste les clés top-level', () => {
     const { entreePartielle, cles } = REPLIQUES.entite;
-    expect(entreePartielle.safeParse({ max: 2 }).success).toBe(true);
-    expect(entreePartielle.safeParse({}).success).toBe(true);
-    expect(entreePartielle.safeParse({ inconnu: 1 }).success).toBe(false);
+    expect(parserSousCatalogue(entreePartielle, { max: 2 }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(entreePartielle, {}, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(entreePartielle, { inconnu: 1 }, catalogueDuProcessus()).success).toBe(false);
     // Une surcharge n'a pas d'identité : l'`id` de l'entrée n'est pas un champ du patch.
-    expect(entreePartielle.safeParse({ id: 'autre' }).success).toBe(false);
-    expect(REPLIQUES.record.entreePartielle.safeParse({ id: 'autre' }).success).toBe(false);
+    expect(parserSousCatalogue(entreePartielle, { id: 'autre' }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(REPLIQUES.record.entreePartielle, { id: 'autre' }, catalogueDuProcessus()).success).toBe(false);
     // Consommateur mesuré `defs-scenes/narratif.ts:49` : `.partial().optional()` — le sceau le sert.
-    expect(entreePartielle.optional().safeParse(undefined).success).toBe(true);
-    expect(entreePartielle.optional().safeParse({ max: 2 }).success).toBe(true);
+    expect(parserSousCatalogue(entreePartielle.optional(), undefined, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(entreePartielle.optional(), { max: 2 }, catalogueDuProcessus()).success).toBe(true);
     expect(cles).toEqual(['id', 'type', 'label', 'labelF', 'desc', 'descRef', 'source', 'alsoIn', 'maison', 'icon', 'max']);
     // Sur un document à `rangee` comme en famille `record`, la charge EST un champ de l'entrée.
     expect(REPLIQUES.rangees.cles).toContain('die');
@@ -867,14 +867,14 @@ describe('document() — verrous d’ENVELOPPE paramétrés (#1467 L1b V-P0c)', 
       exiges: ['source'],
     });
     const avecMaison = { id: 'x', type: 'fiche-jouet', label: 'X', maison: 'arbitrage maison', max: 2 };
-    const ko = strict.entree.safeParse(avecMaison);
+    const ko = parserSousCatalogue(strict.entree, avecMaison, catalogueDuProcessus());
     expect(ko.success).toBe(false);
     // `source` exigée est REQUISE au schéma : le refus vient du type manquant, pas du refine de
     // provenance — lequel ne s'exécute que sur un objet dont `source` est déjà validée (inatteignable).
     expect(ko.error!.issues.map((i) => `${i.code}@${i.path.join('.')}`)).toContain('invalid_type@source');
     // Le MÊME document sans `exiges` accepte `maison` seule (contrat du refine, plus faible).
     const refine = document('fiche-jouet', 'entite', { max: z.number() }, { max: { label: 'Max' } }, EXPOSITION);
-    expect(refine.entree.safeParse(avecMaison).success).toBe(true);
+    expect(parserSousCatalogue(refine.entree, avecMaison, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('`source` exigée rend le refine de provenance INATTEIGNABLE : son message n’apparaît sur AUCUNE entrée', () => {
@@ -1383,7 +1383,7 @@ describe('prose adressée — forme et verrous (#1389 Lot A, épique #1388)', ()
     const livreKo = parserSousCatalogue(partielle, { descRef: ADRESSE_IRRESOLUBLE }, catalogueDuProcessus());
     expect(livreKo.success, 'V2 : livre non extrait').toBe(false);
     expect(livreKo.error!.issues.map((i) => i.path.join('.'))).toContain('descRef.book');
-    expect(partielle.safeParse({ label: 'X' }).success, 'sans prose : rien n’est exigé').toBe(true);
+    expect(parserSousCatalogue(partielle, { label: 'X' }, catalogueDuProcessus()).success, 'sans prose : rien n’est exigé').toBe(true);
   });
 
   it('les profils de preset du contenu du commun passent les verrous de la partielle de créature (#2206)', () => {
@@ -1391,7 +1391,7 @@ describe('prose adressée — forme et verrous (#1389 Lot A, épique #1388)', ()
       .flatMap((rel) => (JSON.parse(readFileSync(rel, 'utf8')) as { narratif?: { presetsPnj?: { id: string; profil?: unknown }[] } }).narratif?.presetsPnj ?? [])
       .filter((p) => p.profil !== undefined);
     expect(profils.length).toBeGreaterThan(0);
-    expect(profils.filter((p) => !creaturePartielle.safeParse(p.profil).success).map((p) => p.id)).toEqual([]);
+    expect(profils.filter((p) => !parserSousCatalogue(creaturePartielle, p.profil, catalogueDuProcessus()).success).map((p) => p.id)).toEqual([]);
     expect(parserSousCatalogue(creaturePartielle, { desc: 'Une prose.', descRef: ADRESSE }, catalogueDuProcessus()).success, 'V1 sur la partielle de créature').toBe(false);
   });
 
@@ -1460,7 +1460,7 @@ describe('prose adressée — forme et verrous (#1389 Lot A, épique #1388)', ()
       exigeProse: true,
     });
     expect(parserSousCatalogue(rangee, { roll: 1, descRef: ADRESSE }, catalogueDuProcessus()).success).toBe(true);
-    expect(rangee.safeParse({ roll: 1 }).success).toBe(false);
+    expect(parserSousCatalogue(rangee, { roll: 1 }, catalogueDuProcessus()).success).toBe(false);
     const ko = parserSousCatalogue(rangee, { roll: 1, source: SOURCE_REELLE, desc: 'Une prose du livre.' }, catalogueDuProcessus());
     expect(ko.success).toBe(false);
     expect(ko.error!.issues.map((i) => ({ path: i.path, message: i.message }))).toEqual([

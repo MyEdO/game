@@ -11,6 +11,8 @@
 import { describe, expect, it } from 'vitest';
 import { schema } from './raw-manifest';
 import manifestJson from '../../raw.manifest.json';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Entree = { id: string; label: string; type: string; ticket?: string; bloque?: string };
 const clone = (): Entree[] => structuredClone(manifestJson) as unknown as Entree[];
@@ -21,14 +23,14 @@ const gabarit = (): Entree => {
   return e!;
 };
 const messages = (doc: unknown): string[] => {
-  const r = schema.safeParse(doc);
+  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? [] : r.error.issues.map((i) => i.message);
 };
 
 describe('raw.manifest.json — une entrée de FICHE porte un ticket, dit par la FORME de son id', () => {
   it('témoin : le document RÉEL parse', () => {
-    expect(schema.safeParse(manifestJson).success).toBe(true);
+    expect(parserSousCatalogue(schema, manifestJson, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('entrée de FICHE (id sans #) avec `bloque` seul → REFUSÉE, en nommant la règle', () => {
@@ -40,13 +42,13 @@ describe('raw.manifest.json — une entrée de FICHE porte un ticket, dit par la
   it('entrée de FICHE avec `ticket` → ADMISE', () => {
     const doc = clone();
     doc.push({ ...gabarit(), id: 'magie', label: 'Atlas RAW — Magie (règles)', ticket: '#1900', bloque: undefined });
-    expect(schema.safeParse(doc).success).toBe(true);
+    expect(parserSousCatalogue(schema, doc, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('entrée de TOPIC avec `bloque` seul → ADMISE : elle nomme un blocage sur UN topic, pas une couverture', () => {
     const doc = clone();
     doc.push({ ...gabarit(), id: 'magie#seconde-vue-fixture', label: 'Fixture', bloque: 'attente VF', ticket: undefined });
-    expect(schema.safeParse(doc).success).toBe(true);
+    expect(parserSousCatalogue(schema, doc, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('une entrée sans ticket NI bloque reste refusée, quelle que soit la forme de l’id', () => {

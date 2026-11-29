@@ -2,7 +2,7 @@
  * CONTRAT DE L'INDEX DES IDS (#1463) — `IDS_PAR_ESPACE` (`src/data/_ids.generated.ts`, phase 2 de `npm run gen`,
  * `scripts/gen-espaces.mts`), keyé par CLÉ D'ESPACE (`grammaire/cle-d-espace.ts`).
  *
- * La construction d'un schéma ne lit plus la table (`grammaire/ref.ts`, `idsVivants.ts`, en-tête) : ce qui
+ * La construction d'un schéma ne lit aucun catalogue (`grammaire/ref.ts`, doc d'`idDe`) : ce qui
  * s'y attrapait s'attrape ici — chaque espace DÉSIGNÉ (`idDe`, `lire.catalogue(…).porteLeMarqueur`) a sa cible, chaque
  * document `entite`/`record` a son espace de racine, chaque source de spécialisations ses espaces, chaque
  * référence LOCALE l'objet qui ouvre sa portée.
