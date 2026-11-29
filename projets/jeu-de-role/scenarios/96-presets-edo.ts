@@ -1,11 +1,7 @@
 import { groupeDeScenario } from '../../../src/scenes/test-scenarios/_heros';
-import { buildScene } from '../../../src/noyau/mapSpec';
-import { flowFromEffects } from '../../../src/noyau/monde/flow';
-import type { Dialogue, Scene } from '../../../src/noyau/monde/scene';
-import { emptyNarratif } from '../../../src/noyau/monde/campaignNarratif';
+import { buildScene, emptyNarratif, flowFromEffects, paquetDuJeu, type Dialogue, type Scene } from '../../../src/noyau';
 import type { NarratifBlock, PresetPnj } from '../../../src/data/schemas/defs-scenes/narratif';
 import { diligenceCampaign } from '../campagnes';
-import { paquetDuJeu } from '../../../src/noyau/index';
 import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
 
 /**

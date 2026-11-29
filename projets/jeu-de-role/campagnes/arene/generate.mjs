@@ -10,7 +10,7 @@ import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { projectDoc } from '../lib.mjs';
-import { emptyNarratif } from '../../../../src/noyau/monde/campaignNarratif.ts';
+import { emptyNarratif } from '../../../../src/noyau/index.ts';
 import { makeHub, DOC_TITRE_DE_CHAMPION } from './hub.mjs';
 import { makeZone1, makeZone2, makeZone3, makeZone4, makeZone5, makeZone6, makeZone7, DOC_STELE_DES_RUINES } from './zones1-7.mjs';
 import { makeZone8, makeZone9, makeZone10, makeZone11, makeZone12, makeZone13 } from './zones8-13.mjs';
