@@ -15,7 +15,7 @@ import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
 import { refOuSpec } from '../grammaire/ref';
 import { refusDeSpec as refusSousCat } from '../catalogue/ids';
 import { parserSousCatalogue } from '../catalogue/references';
-import { CATALOGUE_DES_SPECS as CAT, CREEE, FERMEE, LIBELLE, OUVERTE, SANS, SPEC } from '../grammaire/specs.testkit';
+import { CATALOGUE_DES_SPECS as CAT, CREEE, FERMEE, LIBELLE, OUVERTE, SANS, SPEC } from '../../specs.testkit';
 
 const SENTINELLE = 'Au choix';
 

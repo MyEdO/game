@@ -26,8 +26,9 @@ import {
   type SaveGame,
 } from '../index';
 import { initialNet, type BattleState } from '../etat';
+import { battleRng } from '../battleRng';
 import { ouvrirLeBanc } from '../banc.testkit';
-import { buildEncounter } from '../monde/encounterAuthoring';
+import { avecRencontres } from '../monde/encounterAuthoring';
 import { emptyScene } from '../monde/scene';
 import { OPTIONAL_RULES, rule, loadRuleOverrides } from '../../engine/policy';
 import { conditionIds, findVehicleById, type TrappingData } from '../../data/index';
@@ -73,18 +74,18 @@ describe('lireSave — format courant', () => {
   it('relit l’usure d’un Trait Armure temporisé et la perte d’une arme de Trait dans une rencontre', () => {
     const fiche = combattantDeTest({ id: 'heros-usure', kind: 'heros' });
     const banc = ouvrirLeBanc({ etat: { party: [fiche] } });
-    const scene = testScene();
-    const { entities, encounter } = buildEncounter({
+    const decor = testScene();
+    const scene = avecRencontres(decor, [{
       id: 'enc-ours',
       enemies: [{ creature: { id: 'ours' }, pos: { x: 12, y: 10 } }],
-    });
-    banc.getState().lancerLaScene({
-      ...scene, entities: [...scene.entities, ...entities], encounters: [...scene.encounters, encounter],
-    });
+    }]);
+    const [encounter] = scene.encounters;
+    scene.encounters.unshift(...decor.encounters);
+    banc.getState().lancerLaScene(scene);
     banc.getState().lancerLeCombat(encounter.id);
     const etat = banc.getState();
     const bataille = garanti(etat.battle, encounter.id, 'rencontre ouverte');
-    const oursId = entities[0].id;
+    const oursId = encounter.members![0].entityId;
     const porteur = garanti(bataille.combatants.find((c) => c.id === fiche.id), fiche.id, 'combattant');
     const ours = garanti(bataille.combatants.find((c) => c.id === oursId), oursId, 'adversaire');
     const arme = garanti(ours.weapons.find(estUneVraieArme), oursId, 'arme de Trait');
@@ -261,6 +262,37 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
       partie.fermer();
       loadRuleOverrides({});
     }
+  });
+
+  it('la partie rechargée reprend la suite de ses tirages : la même qu’une partie jouée d’un trait (#5304)', () => {
+    const entrees = { ...ENTREES, reglesMaison: {} };
+    const tirer = (partie: ReturnType<typeof creerPartie>, n: number): number[] => {
+      partie.etat();
+      return Array.from({ length: n }, () => battleRng().int(1, 100));
+    };
+    const dUnTrait = creerPartie(etatInitialDuJeu(), entrees);
+    const attendue = tirer(dUnTrait, 20);
+    dUnTrait.fermer();
+
+    const interrompue = creerPartie(etatInitialDuJeu(), entrees);
+    const avant = tirer(interrompue, 8);
+    const texte = exporterLaSauvegarde(snapshotSave(interrompue.etat(), 'x'));
+    interrompue.fermer();
+    const lue = lireSave(texte);
+    if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+    const { etat, regles, graine } = chargerLaSave(lue);
+    const reprise = creerPartie(etat, { ...entrees, graine, reglesMaison: regles });
+    try {
+      expect([...avant, ...tirer(reprise, 12)]).toEqual(attendue);
+    } finally {
+      reprise.fermer();
+    }
+  });
+
+  it('une save dont l’état du tirage n’est pas une graine (entier de 0 à 2³²−1) est refusée', () => {
+    const save = snapshotSave(etatInitialDuJeu(), 'x');
+    expect(typeof lireSave(JSON.stringify(save)), 'témoin : la save telle qu’écrite se lit').toBe('object');
+    for (const tirage of [1.5, -1, 2 ** 32, '7', null]) expect(lireSave(JSON.stringify({ ...save, tirage })), String(tirage)).toBe('autreFormat');
   });
 
   it('élague les règles et les États hors du registre, et les nomme', () => {

@@ -16,6 +16,7 @@ import { refOuSpec } from './schemas/grammaire/ref';
 import { estSpecialisable, specAuCatalogue } from './schemas/catalogue/ids';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { nommerNoeud } from './schemas/grammaire/meta';
+import { jugerSousCatalogue, parserSousCatalogue } from './schemas/catalogue/references';
 
 /**
  * CONTRAT DE DONNÉE #1342 L3 — deux axes ORTHOGONAUX sur une entrée `specs[]` : `source` dit d'où
@@ -111,7 +112,7 @@ describe('#1342 L3 — contrat `pool` des spécialisations', () => {
 
 describe('#1600 — spécialisations de Compétence au parse des Talents et des Activités', () => {
   it('Concocter désigne Savoir (Apothicaire) dans le LDB et Métier (Apothicaire ou Alchimiste) dans VDM', () => {
-    const [concocter] = talentsSchema.parse([talentsJson.find((t) => t.id === 'concocter')]);
+    const [concocter] = jugerSousCatalogue(catalogueDuProcessus(), () => talentsSchema.parse([talentsJson.find((t) => t.id === 'concocter')]));
     expect(concocter.test?.matches.map((m) => m.skill)).toEqual([{ id: 'savoir', spec: 'apothicaire' }]);
     const vdm = concocter.variants?.find((v) => v.source?.book === 'vents-de-la-magie');
     expect(vdm?.test?.matches.map((m) => m.skill)).toEqual([
@@ -121,7 +122,7 @@ describe('#1600 — spécialisations de Compétence au parse des Talents et des 
 
     const talent = structuredClone(concocter);
     talent.test!.matches[0].skill!.spec = 'Apothicaire';
-    expect(talentsSchema.safeParse([talent]).error?.issues).toEqual([
+    expect(parserSousCatalogue(talentsSchema, [talent], catalogueDuProcessus()).error?.issues).toEqual([
       expect.objectContaining({
         path: [0, 'test', 'matches', 0, 'skill', 'spec'],
         message: expect.stringMatching(/LIBELLÉ d'une spécialisation de « savoir »/),
@@ -130,13 +131,13 @@ describe('#1600 — spécialisations de Compétence au parse des Talents et des 
   });
 
   it('Établir des cartes désigne Art (Dessin) par son id de catalogue', () => {
-    const [cartes] = activitiesSchema.parse([activitiesJson.find((a) => a.id === 'etablir-cartes')]);
+    const [cartes] = jugerSousCatalogue(catalogueDuProcessus(), () => activitiesSchema.parse([activitiesJson.find((a) => a.id === 'etablir-cartes')]));
     const index = cartes.tests!.findIndex((t) => t.skill?.id === 'art');
     expect(cartes.tests![index]?.skill).toEqual({ id: 'art', spec: 'dessin' });
 
     const activite = structuredClone(cartes);
     activite.tests![index].skill!.spec = 'Dessin';
-    expect(activitiesSchema.safeParse([activite]).error?.issues).toEqual([
+    expect(parserSousCatalogue(activitiesSchema, [activite], catalogueDuProcessus()).error?.issues).toEqual([
       expect.objectContaining({
         path: [0, 'tests', index, 'skill', 'spec'],
         message: expect.stringMatching(/absente des spécialisations de « art » au catalogue/),
@@ -166,31 +167,31 @@ describe('L2 #1548 — `refOuSpec` refuse la sentinelle AU PARSE (`ref.ts#SENTIN
   const skillRef = refOuSpec('skill', { value: nommerNoeud(z.number().optional(), { nom: 'valeur' }) }, 'specOuChoixFacultatifs');
 
   it('refuse le littéral « au choix » posé en `spec` d’une Compétence spécialisable', () => {
-    const r = skillRef.safeParse({ id: 'savoir', spec: 'au choix', value: 65 });
+    const r = parserSousCatalogue(skillRef, { id: 'savoir', spec: 'au choix', value: 65 }, catalogueDuProcessus());
     expect(r.success).toBe(false);
   });
 
   it('refuse la sentinelle quelle que soit sa CASSE et son séparateur', () => {
     for (const graphie of ['Au choix', 'AU CHOIX', 'au-choix', 'Au  choix']) {
-      expect(skillRef.safeParse({ id: 'savoir', spec: graphie, value: 65 }).success, graphie).toBe(false);
+      expect(parserSousCatalogue(skillRef, { id: 'savoir', spec: graphie, value: 65 }, catalogueDuProcessus()).success, graphie).toBe(false);
     }
   });
 
   it('refuse la sentinelle glissée dans un `choix` BORNÉ', () => {
-    expect(skillRef.safeParse({ id: 'savoir', choix: ['loi', 'au choix'] }).success).toBe(false);
+    expect(parserSousCatalogue(skillRef, { id: 'savoir', choix: ['loi', 'au choix'] }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('accepte les deux formes LÉGITIMES : une spéc du catalogue, et l’emplacement non désigné `choix`', () => {
-    expect(skillRef.safeParse({ id: 'savoir', spec: 'loi', value: 65 }).success).toBe(true);
-    expect(skillRef.safeParse({ id: 'savoir', choix: true, value: 65 }).success).toBe(true);
+    expect(parserSousCatalogue(skillRef, { id: 'savoir', spec: 'loi', value: 65 }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(skillRef, { id: 'savoir', choix: true, value: 65 }, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('refuse `spec` ET `choix` ensemble (XOR des deux régimes)', () => {
-    expect(skillRef.safeParse({ id: 'savoir', spec: 'loi', choix: true }).success).toBe(false);
+    expect(parserSousCatalogue(skillRef, { id: 'savoir', spec: 'loi', choix: true }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('refuse un `choix` sur une Compétence qui ne déclare AUCUNE spécialisation', () => {
-    expect(skillRef.safeParse({ id: 'esquive', choix: true }).success).toBe(false);
+    expect(parserSousCatalogue(skillRef, { id: 'esquive', choix: true }, catalogueDuProcessus()).success).toBe(false);
   });
 });
 

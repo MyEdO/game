@@ -13,6 +13,7 @@ import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { RACINE_D_APPARENCE } from '../grammaire/sousListes';
 import { objetDeCampagne } from '../../../scenes/fixtures/objetDeCampagne.testkit';
 import { findTrappingById } from '../../index';
+import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
 
 const vide = emptyNarratif();
 const ouverture = { titre: 'L’Ennemi Intérieur', pitch: 'Nos héros forment un groupe hétéroclite.' };
@@ -23,7 +24,7 @@ describe('narratifSchema — cadre de campagne (#717)', () => {
   });
 
   it('une ouverture COMPLÈTE parse (surtitre/sousTitre/chapitre/source/ambiance optionnels)', () => {
-    const r = narratifSchema.safeParse({
+    const r = parserSousCatalogue(narratifSchema, {
       ...vide,
       ouverture: {
         ...ouverture,
@@ -33,7 +34,7 @@ describe('narratifSchema — cadre de campagne (#717)', () => {
         source: { book: 'ennemi-dans-l-ombre', page: 12, note: 'EDO 01 l.5' },
         ambiance: 'veillee',
       },
-    });
+    }, catalogueDuProcessus());
     expect(r.success).toBe(true);
   });
 
@@ -105,11 +106,11 @@ describe('narratifSchema — `couvre` et `ecartes` (#2290)', () => {
     (r.error?.issues ?? []).map((i) => `${i.path.join('.')} :: ${i.message}`);
 
   it('`couvre` passe sur un preset PNJ et sur un indice ; hors format ou en double, refusé au chemin', () => {
-    expect(narratifSchema.safeParse({ ...vide, presetsPnj: [{ id: 'le-borgne', base: { id: 'gobelin' }, couvre: ['EDO-01#pnj2'] }] }).success).toBe(true);
-    expect(narratifSchema.safeParse({ ...vide, affaires: [affaire], indices: [indice({ couvre: ['EDO-01#ind1', 'EDO-01#sec1'] })] }).success).toBe(true);
-    expect(issues(narratifSchema.safeParse({ ...vide, presetsPnj: [{ id: 'le-borgne', base: { id: 'gobelin' }, couvre: ['pnj2'] }] })))
+    expect(parserSousCatalogue(narratifSchema, { ...vide, presetsPnj: [{ id: 'le-borgne', base: { id: 'gobelin' }, couvre: ['EDO-01#pnj2'] }] }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(narratifSchema, { ...vide, affaires: [affaire], indices: [indice({ couvre: ['EDO-01#ind1', 'EDO-01#sec1'] })] }, catalogueDuProcessus()).success).toBe(true);
+    expect(issues(parserSousCatalogue(narratifSchema, { ...vide, presetsPnj: [{ id: 'le-borgne', base: { id: 'gobelin' }, couvre: ['pnj2'] }] }, catalogueDuProcessus())))
       .toEqual(['presetsPnj.0.couvre.0 :: entrée de fiche : « <ABBR>-<NN>#<id> » attendu.']);
-    expect(issues(narratifSchema.safeParse({ ...vide, affaires: [affaire], indices: [indice({ couvre: ['EDO-01#ind1', 'EDO-01#ind1'] })] })))
+    expect(issues(parserSousCatalogue(narratifSchema, { ...vide, affaires: [affaire], indices: [indice({ couvre: ['EDO-01#ind1', 'EDO-01#ind1'] })] }, catalogueDuProcessus())))
       .toEqual(['indices.0.couvre.1 :: « EDO-01#ind1 » dupliqué : « entrée de fiche » identifie l’élément dans sa liste, il y est unique.']);
   });
 
@@ -133,14 +134,14 @@ describe('narratifSchema — apparence d’un objet embarqué (#2972)', () => {
   const objet = objetDeCampagne({ id: 'objet-de-sonde', label: 'Objet de sonde', shape: { id: forme }, formChoices: [forme, autre] });
 
   it('le parse de mesure d’un objet à forme ne lève pas et rend ses références `apparence`, au chemin de la donnée', () => {
-    const { reperes } = mesureDuParse(narratifSchema, { ...vide, objets: [objet] });
+    const { reperes } = jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(narratifSchema, { ...vide, objets: [objet] }));
     expect(reperes.filter((r) => r.type === 'apparence').map((r) => r.path.join('.')).sort()).toEqual(
       ['objets.0.formChoices.0', 'objets.0.formChoices.1', 'objets.0.shape.id'],
     );
   });
 
   it('une forme hors du catalogue des apparences est refusée au chemin de son id', () => {
-    const r = narratifSchema.safeParse({ ...vide, objets: [{ ...objet, shape: { id: 'forme-inconnue-de-sonde' } }] });
+    const r = parserSousCatalogue(narratifSchema, { ...vide, objets: [{ ...objet, shape: { id: 'forme-inconnue-de-sonde' } }] }, catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.error?.issues.map((i) => i.path.join('.'))).toContain('objets.0.shape.id');
   });
@@ -149,7 +150,7 @@ describe('narratifSchema — apparence d’un objet embarqué (#2972)', () => {
 /** #4171 — l'objet de campagne reprend l'entrée du catalogue des possessions avec un profil fixe. */
 describe('narratifSchema — objet de campagne au schéma du catalogue (#4171)', () => {
   const chemins = (objet: Record<string, unknown>) => {
-    const r = narratifSchema.safeParse({ ...vide, objets: [objet] });
+    const r = parserSousCatalogue(narratifSchema, { ...vide, objets: [objet] }, catalogueDuProcessus());
     return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
   };
   const sans = (cles: readonly string[], objet: Record<string, unknown> = objetDeCampagne()) =>
@@ -178,7 +179,7 @@ describe('narratifSchema — objet de campagne au schéma du catalogue (#4171)',
   });
 
   it('une clé inconnue est refusée', () => {
-    const r = narratifSchema.safeParse({ ...vide, objets: [{ ...objetDeCampagne(), cleInconnue: 1 }] });
+    const r = parserSousCatalogue(narratifSchema, { ...vide, objets: [{ ...objetDeCampagne(), cleInconnue: 1 }] }, catalogueDuProcessus());
     expect(r.error?.issues.map((i) => [i.path.join('.'), i.code, (i as { keys?: string[] }).keys])).toEqual([['objets.0', 'unrecognized_keys', ['cleInconnue']]]);
   });
 
@@ -202,7 +203,7 @@ describe('narratifSchema — id de preset contre les catalogues lus par `creatur
     ['barge-fluviale', 'véhicule seul'],
     ['porte', 'structure seule'],
   ])('« %s » (%s) : refusé au chemin de son id', (id) => {
-    const r = narratifSchema.safeParse({ ...vide, presetsPnj: [{ id, base: { id: 'gobelin' } }] });
+    const r = parserSousCatalogue(narratifSchema, { ...vide, presetsPnj: [{ id, base: { id: 'gobelin' } }] }, catalogueDuProcessus());
     expect((r.error?.issues ?? []).map((i) => `${i.path.join('.')} :: ${i.message}`)).toEqual([
       `presetsPnj.0.id :: l'id de preset PNJ « ${id} » collisionne avec un id de la règle globale (créature, possession, véhicule ou structure).`,
     ]);

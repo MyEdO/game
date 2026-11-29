@@ -15,6 +15,8 @@ import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
 import type { Combatant } from '../engine/types';
 import type { Mutation } from '../engine/corruption';
 import { desDuTest } from '../engine/dice.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -273,8 +275,8 @@ describe('CADENCE — aucun jet authoré sous un déclencheur d’horloge tant q
 
 describe('Grammaire — les deux sites de l’énumération acceptent les déclencheurs d’horloge', () => {
   it('le schéma de donnée valide les `effects` RÉELS de Haine sporadique et de Désespoir', () => {
-    expect(triggeredEffectSchema.safeParse(findMutationById(HAINE_SPORADIQUE)!.effects![0]).success).toBe(true);
-    expect(triggeredEffectSchema.safeParse(findTraitById('desespoir')!.effects![0]).success).toBe(true);
+    expect(parserSousCatalogue(triggeredEffectSchema, findMutationById(HAINE_SPORADIQUE)!.effects![0], catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(triggeredEffectSchema, findTraitById('desespoir')!.effects![0], catalogueDuProcessus()).success).toBe(true);
     expect(findTraitById('desespoir')!.effects![0].trigger).toBe('onWake');
   });
 });

@@ -19,6 +19,8 @@ import { applyEffects } from '../../../src/noyau/combatEffects';
 import { catalogEntryOf } from '../../../src/noyau/merchantFlow';
 import { emptyScene } from '../../../src/noyau/monde/scene';
 import { snapshotSave } from '../../../src/noyau/persistance/save';
+import { jugerSousCatalogue } from '../../../src/data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; vi.restoreAllMocks(); });
@@ -138,9 +140,9 @@ describe('les contacts de Guilde par le pont (LDB 68 l.46–48)', () => {
       });
       const heros = withBourseMoney(combattantDeTest({ id: 'heros', kind: 'heros' }), { gold: 100, silver: 0, brass: 0 }, idsDeTest);
       banc.setState({ party: [heros], scene, gameTime: 8 * 60 });
-      applyEffects(g, banc.setState, [giveTrappingSchema.parse({
+      applyEffects(g, banc.setState, [jugerSousCatalogue(catalogueDuProcessus(), () => giveTrappingSchema.parse({
         type: 'giveTrapping', objet: { id: 'licence-guilde-des-medecins' }, heroId: heros.id,
-      })]);
+      }))]);
       g().ouvrirLeMarchand('medecin-du-bourg');
       const ratage = g().merchantStocks['medecin-du-bourg'].echecs?.find((e) => e.availability === 'rare' && catalogEntryOf(e.id)?.price);
       expect(ratage, 'un échec véritable du marchand').toBeDefined();
@@ -153,7 +155,7 @@ describe('les contacts de Guilde par le pont (LDB 68 l.46–48)', () => {
     const { pont, appel, stockage } = table();
     ouvert = pont;
     expect(ecrireLaSauvegarde(stockage, 1, sauvegarde)).toBe(true);
-    let s = drainer(appel, appel('charger', { charger: 1, graine: 7 })).suite;
+    let s = drainer(appel, appel('charger', { charger: 1 })).suite;
     const article = () => Object.values(corps(s)).filter((e) => e.id.startsWith('etal/'))
       .flatMap(boutons).find((b) => b.id === echec.id);
     const jouer = (b?: Bouton) => {

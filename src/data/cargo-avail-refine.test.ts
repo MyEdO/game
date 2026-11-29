@@ -9,6 +9,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { schema } from './schemas/defs/cargaisons-aleatoires';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 type Document = { id: string; voie: string; saison: string; die: string; entries: { id: string; min: number; max: number }[] };
 
@@ -18,7 +20,7 @@ const charger = (): Document[] => JSON.parse(readFileSync(fileURLToPath(new URL(
 function refus(saboter: (docs: Document[]) => void): string[] {
   const docs = charger();
   saboter(docs);
-  const r = schema.safeParse(docs);
+  const r = parserSousCatalogue(schema, docs, catalogueDuProcessus());
   return r.success ? [] : r.error.issues.map((i) => i.message);
 }
 

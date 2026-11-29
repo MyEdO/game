@@ -12,6 +12,8 @@ import trappingsJson from '../../trappings.json';
 import enginsJson from '../../siege-engines.json';
 import merchantsJson from '../../merchants.json';
 import { versDisque } from '../grammaire/prose';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Entree = Record<string, unknown>;
 
@@ -19,7 +21,7 @@ type Entree = Record<string, unknown>;
 const avec = (entree: Entree, cle: string, valeur: unknown): Entree[] => [{ ...structuredClone(entree), [cle]: valeur }];
 
 const messages = (schema: z.ZodType, doc: unknown): string => {
-  const r = schema.safeParse(doc);
+  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
 };
@@ -46,13 +48,13 @@ const PORTEURS = [
 
 describe('#2968 L07 — Groupe d’objet et munition désignés par `ref(type)`', () => {
   it('les documents réels parsent', () => {
-    expect(schemaObjets.safeParse(versDisque(trappingsJson)).success).toBe(true);
-    expect(schemaEngins.safeParse(versDisque(enginsJson)).success).toBe(true);
-    expect(schemaMarchands.safeParse(merchantsJson).success).toBe(true);
+    expect(parserSousCatalogue(schemaObjets, versDisque(trappingsJson), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schemaEngins, versDisque(enginsJson), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schemaMarchands, merchantsJson, catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each(PORTEURS)('$porteur : une référence connue parse', ({ schema, doc, connue }) => {
-    expect(schema.safeParse(doc({ id: connue })).success).toBe(true);
+    expect(parserSousCatalogue(schema, doc({ id: connue }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each(PORTEURS)('$porteur : une référence inconnue est refusée, son catalogue nommé', ({ schema, doc, refus }) => {
@@ -60,11 +62,11 @@ describe('#2968 L07 — Groupe d’objet et munition désignés par `ref(type)`'
   });
 
   it.each(PORTEURS)('$porteur : une référence écrite en id nu est refusée', ({ schema, doc, connue }) => {
-    expect(schema.safeParse(doc(connue)).success).toBe(false);
+    expect(parserSousCatalogue(schema, doc(connue), catalogueDuProcessus()).success).toBe(false);
   });
 
   it('siege-engines.json › munitions : un objet hors des munitions est refusé, sa sous-liste nommée', () => {
-    expect(schemaEngins.safeParse(avec(baliste, 'munitions', ['carreau-de-baliste'])).success).toBe(true);
+    expect(parserSousCatalogue(schemaEngins, avec(baliste, 'munitions', ['carreau-de-baliste']), catalogueDuProcessus()).success).toBe(true);
     expect(messages(schemaEngins, avec(baliste, 'munitions', ['dague']))).toContain('« dague » est hors de la sous-liste « ammunition » du catalogue des objets');
   });
 
@@ -79,7 +81,7 @@ describe('#2968 L07 — Groupe d’objet et munition désignés par `ref(type)`'
 
     it('une liste de Groupes connus parse', () => {
       expect(porteuse).toBeGreaterThanOrEqual(0);
-      expect(schemaMarchands.safeParse(avecGroupes(['herbes-et-potions', 'protheses'])).success).toBe(true);
+      expect(parserSousCatalogue(schemaMarchands, avecGroupes(['herbes-et-potions', 'protheses']), catalogueDuProcessus()).success).toBe(true);
     });
 
     it('un Groupe inconnu dans la liste est refusé, son catalogue nommé', () => {

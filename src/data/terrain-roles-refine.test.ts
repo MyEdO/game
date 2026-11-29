@@ -21,6 +21,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { schema } from './schemas/defs/terrains';
 import { GLYPHES_RESERVES } from './schemas/grammaire/carte-ascii';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 type Entree = { id: string; absence?: boolean; bordDuMonde?: boolean; ascii?: string };
 type Role = 'absence' | 'bordDuMonde';
@@ -31,7 +33,7 @@ const charger = (): Entree[] => JSON.parse(readFileSync(fileURLToPath(new URL('.
 function refus(saboter: (dataset: Entree[]) => void): string[] {
   const dataset = charger();
   saboter(dataset);
-  const r = schema.safeParse(dataset);
+  const r = parserSousCatalogue(schema, dataset, catalogueDuProcessus());
   return r.success ? [] : r.error.issues.map((i) => `${i.code} @${i.path.join('.')} : ${i.message}`);
 }
 

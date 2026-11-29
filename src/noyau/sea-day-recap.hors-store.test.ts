@@ -8,7 +8,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { checkBattleOver } from './combatFlow';
-import { buildEncounter } from './monde/encounterAuthoring';
+import { avecRencontres } from './monde/encounterAuthoring';
 import { emptyScene } from './monde/scene';
 import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
 import type { WorldMap } from './worldMap';
@@ -36,16 +36,13 @@ it.each([
   const banc = ouvrirLeBanc();
   const get = banc.getState;
   const set = banc.setState;
-  const abordage = emptyScene('abordage', 10, 10);
-  const rencontre = buildEncounter({
+  const abordage = avecRencontres(emptyScene('abordage', 10, 10), [{
     id: 'ecumeurs',
     enemies: [{
       statblock: { type: 'statblock', label: 'Écumeur', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, B: 8 } },
       pos: { x: 5, y: 5 },
     }],
-  });
-  abordage.entities.push(...rencontre.entities);
-  abordage.encounters = [rencontre.encounter];
+  }]);
 
   const [heros] = tousLesHerosDeScenario(idsDeTest);
   set({ party: [heros] });

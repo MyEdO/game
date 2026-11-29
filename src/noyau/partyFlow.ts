@@ -711,7 +711,7 @@ export interface FinDeSeance {
 /** Les héros dont la fin de séance coche les cases. */
 export const herosDeLaSeance = (s: Pick<Jeu, 'party'>): Combatant[] => s.party.filter((h) => h.kind === 'heros');
 
-/** Ouvre la fin de séance, aucune case cochée : l'Effet `sessionEnd` (#83), le menu de jeu, le récap de chapitre. */
+/** Ouvre la fin de séance, aucune case cochée : l'Effet `sessionEnd` (#83), le récap de chapitre (#5295). */
 export function ouvrirLaFinDeSeance(set: Set): void {
   set({ finDeSeance: { heros: {}, groupe: {} } });
 }
@@ -1131,10 +1131,6 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     acheterLaComposante: (heroId, spellId) => acheterLaComposante(get, set, heroId, spellId),
     designerLeComposant: (uid, spellId) => designerLeComposant(get, set, uid, spellId),
     ecrireLHistorique: (heroId, patch) => ecrireLHistorique(get, set, heroId, patch),
-    ouvrirLaFinDeSeance: () => {
-      if (get().mode !== 'exploration') refuserGeste(get, set, t('gameMenu.finDeSeance.horsExploration'));
-      else ouvrirLaFinDeSeance(set);
-    },
     entrainerLaProthese: (uid) => entrainerLaProthese(get, set, uid),
     changerDeCarriere: (heroId, newCareer, newLevel) => changerDeCarriere(get, set, heroId, newCareer, newLevel),
     fixerLeGroupe: (p) => { get().marquerLesIdsPortes(p); set({ party: p.map(porteurALEquipementEffectif), tailleDuGroupe: Math.max(get().tailleDuGroupe, p.length) }); },

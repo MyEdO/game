@@ -51,6 +51,10 @@ export interface MachinerieDuNoyau {
   /** Change de scène vers `sceneId` du registre, au point d'entrée `entry` ou à la case `pos` (`transitionBack`) ;
    *  appelé par les Effets de scène, l'arrivée d'un trajet, la mer et l'entrée à un point d'intérêt du lieu. */
   quitterLaScene: (sceneId: string, entry?: string, pos?: Pt) => void;
+  /** Enregistre la scène construite `scene` et y fait entrer le groupe en gardant le monde (`quitterLaScene`), puis
+   *  lance le combat direct `combat` s'il est donné (`lancerLeCombat`) : le pont d'un combat en mer et l'entrée de la
+   *  porte de l'hôte (`entrerDansLaSceneConstruite`). */
+  entrerDansLaScene: (scene: Scene, combat?: Parameters<MachinerieDuNoyau['lancerLeCombat']>) => void;
   /** Ouvre un interlude de N semaines (Effet d'éditeur `interlude` ou appel direct). */
   ouvrirLInterlude: (weeks?: number) => void;
   /** « Dormir / Se reposer N jours » (hors combat) : repos de `days` journée(s) — retire l'Exténué,

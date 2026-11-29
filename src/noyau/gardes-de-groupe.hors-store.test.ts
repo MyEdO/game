@@ -19,7 +19,8 @@ import { refusDeJouer, type ReglageDePartie } from './tavernFlow';
 import { refusDeRecuperation, needsRecoveryRoll, applyRecoveryDay } from '../engine/rest';
 import { restCost } from './restFlow';
 import { refusDeLaValidationNommee } from './validationDeFenetre';
-import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
+import { appliquerLIntentionDUnSiege, refusDeLIntention } from './intentionsDeSiege';
+import { boutonsDuVerbe } from '../hote/ecran.testkit';
 import { toBrass } from '../engine/money';
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
@@ -217,12 +218,14 @@ describe('dialogue — le refus d’une réponse est un TEXTE, dit par le choix 
     expect(dernier()).toBe('Pas assez d’argent pour cette option.');
   });
 
-  it('siège qui ne décide pas pour le groupe : le refus nomme le siège qui répond, et le geste le dit', () => {
+  it('siège qui ne décide pas pour le groupe : l’écran et le clic nomment le siège qui répond (#5298)', () => {
     const [a] = heros(1);
     banc.setState({ party: [a], net: { ...initialNet(), mode: 'hote', gmSeat: 1, seatNames: { 1: 'Greta' } } });
     banc.setState({ screen: 'campaign', dialogue: ouvrirDialogue(get(), dlg) });
-    expect(reponsesDuNoeud(get())[0].refus).toBe('Greta décide pour le groupe.');
+    const clic = { type: 'fenetreChoisir', args: ['dialogue', 'reponse', 'payer'] };
+    expect(boutonsDuVerbe(get(), 'fenetreChoisir').map((b) => b.refus)).toEqual([refusDeLIntention(get(), clic)]);
+    expect(refusDeLIntention(get(), clic)).toBe('Greta décide pour le groupe.');
     get().fenetreChoisir('dialogue', 'reponse', 'payer');
-    expect(dernier()).toBe('Greta décide pour le groupe.');
+    expect(dernier(), 'le corps dit le même refus que l’écran').toBe(refusDeLIntention(get(), clic));
   });
 });

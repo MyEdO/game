@@ -27,6 +27,8 @@ import { maladies, symptoms } from '../data';
 import * as defSymptoms from '../data/schemas/defs/symptoms';
 import * as defMaladies from '../data/schemas/defs/maladies';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const DATA = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'data');
 /** Le JSON d'un dataset, LU une fois par run : les sondes le relisent à chaque cas, et la boucle de
@@ -61,10 +63,10 @@ describe('cycle de maladie — le JET vit dans le nœud `test` du Flow (#1657 B2
     expect(quotidiens().map((m) => m.id)).toEqual(expect.arrayContaining(['pneumonie']));
 
     for (const { id, tick } of parJet) {
-      expect(noeudDuCycle.safeParse(tick.test).success, `symptoms/${id} : nœud refusé par la grammaire`).toBe(true);
+      expect(parserSousCatalogue(noeudDuCycle, tick.test, catalogueDuProcessus()).success, `symptoms/${id} : nœud refusé par la grammaire`).toBe(true);
     }
     for (const { id, daily } of quotidiens()) {
-      expect(noeudDuCycle.safeParse(daily.test).success, `maladies/${id} : nœud refusé par la grammaire`).toBe(true);
+      expect(parserSousCatalogue(noeudDuCycle, daily.test, catalogueDuProcessus()).success, `maladies/${id} : nœud refusé par la grammaire`).toBe(true);
       expect(daily.symptomId, `maladies/${id} : le symptôme MIS EN JEU reste sur le porteur`).toBe('fievre');
     }
   });
@@ -87,8 +89,8 @@ describe('cycle de maladie — le JET vit dans le nœud `test` du Flow (#1657 B2
       })],
     ] as const) {
       const base = lire(nom);
-      expect(sch.safeParse(base).success, `${nom} : la donnée réelle doit passer`).toBe(true);
-      const refus = sch.safeParse(mute(base));
+      expect(parserSousCatalogue(sch, base, catalogueDuProcessus()).success, `${nom} : la donnée réelle doit passer`).toBe(true);
+      const refus = parserSousCatalogue(sch, mute(base), catalogueDuProcessus());
       expect(refus.success, `${nom} : nœud sans Difficulté accepté`).toBe(false);
       expect(refus.error!.issues.map((i) => i.message).join(' '), nom).toContain('`difficulty` exigée');
       expect(refus.error!.issues.some((i) => i.path.join('.').endsWith('test.difficulty')), `${nom} : le refus ne NOMME pas la clé`).toBe(true);
@@ -100,9 +102,9 @@ describe('cycle de maladie — le JET vit dans le nœud `test` du Flow (#1657 B2
     const base = lire('symptoms.json');
     const avec = (onTick: unknown) => base.map((s) => (s.id === 'blesse' ? { ...s, onTick } : s));
     const blesse = base.find((s) => s.id === 'blesse')!;
-    expect(defSymptoms.schema.safeParse(base).success, 'la donnée réelle doit passer').toBe(true);
+    expect(parserSousCatalogue(defSymptoms.schema, base, catalogueDuProcessus()).success, 'la donnée réelle doit passer').toBe(true);
     const refuse = (onTick: unknown, pourquoi: string) =>
-      expect(defSymptoms.schema.safeParse(avec(onTick)).success, pourquoi).toBe(false);
+      expect(parserSousCatalogue(defSymptoms.schema, avec(onTick), catalogueDuProcessus()).success, pourquoi).toBe(false);
     refuse({ ...(blesse.onTick as object), ops: [{ op: 'kill' }] }, '`test` ET `ops` : le cycle ne dit plus ce qu’il est');
     refuse({ afterDays: 3 }, 'ni `test` ni `ops` : un cycle sans conséquence');
     refuse({ ops: [{ op: 'kill' }], difficultyBySeverity: { grave: 'facile' } }, '`difficultyBySeverity` sans jet à indexer');
@@ -139,7 +141,7 @@ describe('cycle de maladie — le JET vit dans le nœud `test` du Flow (#1657 B2
       return { ...s, onTick: tick };
     });
     const refus = (mute: (n: Record<string, unknown>) => void, chemin: string, extrait: string) => {
-      const r = defSymptoms.schema.safeParse(avecNoeud(mute));
+      const r = parserSousCatalogue(defSymptoms.schema, avecNoeud(mute), catalogueDuProcessus());
       expect(r.success, `${chemin} : accepté`).toBe(false);
       const issue = r.error!.issues.find((i) => i.path.join('.').endsWith(chemin));
       expect(issue, `${chemin} : le refus ne NOMME pas la branche`).toBeTruthy();
@@ -152,8 +154,8 @@ describe('cycle de maladie — le JET vit dans le nœud `test` du Flow (#1657 B2
     // Le MÊME nœud passe le contrat NON resserré : c'est bien `echecSeulServi` qui mord.
     const nu = structuredClone((base.find((s) => s.id === 'blesse')!.onTick as { test: unknown }).test) as Record<string, unknown>;
     nu.reussite = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'kill' }], on: 'target' } };
-    expect(noeudTestFixe(flowSchema).safeParse(nu).success).toBe(true);
-    expect(noeudDuCycle.safeParse(nu).success).toBe(false);
+    expect(parserSousCatalogue(noeudTestFixe(flowSchema), nu, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(noeudDuCycle, nu, catalogueDuProcessus()).success).toBe(false);
   });
   it('la branche `reussite` de chaque nœud est VIDE : le canal différé n’applique que l’échec', () => {
     const peuplees: string[] = [];

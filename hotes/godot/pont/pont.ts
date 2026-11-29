@@ -20,7 +20,6 @@
  */
 import {
   CLIC_DU_CHAMP,
-  chargerLaSave,
   estUnPointDeReprise,
   nommerLesRetraits,
   pointDeRepriseAGarder,
@@ -153,6 +152,7 @@ import {
   nouvellesEntrees,
   ouvrirAuGroupe,
   ouvrirLeLancement,
+  rouvrirLaSauvegarde,
   valider,
   type CategorieDErreur,
   type PartieAuGroupe,
@@ -808,6 +808,7 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   reprendreLaCadence: () => verser(partie.reprendreLaCadence()),
   envoyer: (intention) => verser(partie.envoyer(intention)),
   lancer: (lancement) => verser(partie.lancer(lancement)),
+  entrer: (entree) => verser(partie.entrer(entree)),
   reprendre: (jeton) => verser(partie.reprendre(jeton)),
   abonner: partie.abonner,
   relever: () => verser(partie.relever()),
@@ -1411,26 +1412,24 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       return { zones: zonesDesSauvegardes(stockage, etat) };
     },
     /**
-     * `{ charger, graine? }` : un emplacement (`auto`, 1, 2 ou 3), le `jeu` d'un bouton de la zone
-     * `sauvegardes.emplacements`, et la graine des dés (entier ; sans elle, tirée de l'entropie de l'hôte)
+     * `{ charger }` : un emplacement (`auto`, 1, 2 ou 3), le `jeu` d'un bouton de la zone `sauvegardes.emplacements`
      *
      * @returns une `Suite`, la partie ouverte sur la sauvegarde de l'emplacement (`chargerLaSave`, surface du noyau),
-     * ses règles maison posées ; son `journal` dit ce que cette version du jeu ne connaît plus et que le chargement a
+     * ses règles maison posées, ses dés repris où la sauvegarde les a laissés ; son `journal` dit ce que cette version du jeu ne connaît plus et que le chargement a
      * retiré. Refusé (`validation`) quand une partie est ouverte, sur un emplacement inconnu, vide, ou
      * dont la sauvegarde est d'un autre format ou illisible (retirée du stockage).
      */
     charger(json) {
-      const e = entreeDe('charger', json, ['charger', 'graine']);
+      const e = entreeDe('charger', json, ['charger']);
       sansPartie('charger');
       const slot = [AUTO_SLOT, ...SAVE_SLOTS].find((s) => s === e.charger);
       valider(slot !== undefined, `charger : charger, un emplacement (${[AUTO_SLOT, ...SAVE_SLOTS].join(', ')})`);
       const save = lireLaSauvegarde(stockage, slot!);
       valider(save, `charger : ${nomDEmplacement(slot!)}, ${t('saveload.error.load')}`);
-      const { etat, regles, retraits } = chargerLaSave(save!);
       reposerLesReglages();
-      const entrees = entreesDuJeu(graineDUnePartieDuJeu(e), regles);
-      const o = (ouverte = tenir(ouvrirAuGroupe(entrees, tailleDuGroupe, persisterLeHeros, premierJeton, etat), entrees.graine));
-      if (retraits) o.file.push({ issue: 'appliquee', evenements: [], journal: [{ de: 'journal', entree: ligneDeTexte(t('saveload.elague', { liste: nommerLesRetraits(retraits) })), heure: etat.gameTime }] });
+      const { retraits, graine, ...rouverte } = rouvrirLaSauvegarde(save!, tailleDuGroupe, persisterLeHeros, premierJeton);
+      const o = (ouverte = tenir(rouverte, graine));
+      if (retraits) o.file.push({ issue: 'appliquee', evenements: [], journal: [{ de: 'journal', entree: ligneDeTexte(t('saveload.elague', { liste: nommerLesRetraits(retraits) })), heure: o.partie.etat().gameTime }] });
       return suite(o);
     },
     /**

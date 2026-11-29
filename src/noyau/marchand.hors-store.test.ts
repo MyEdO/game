@@ -8,7 +8,7 @@ import { degatsSubis } from '../engine/repair';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type Partie } from './index';
+import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type Jeu, type Partie } from './index';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { statutLePlusHaut } from '../engine/statut.testkit';
 import { emptyScene } from './monde/scene';
@@ -18,7 +18,6 @@ import type { ItemInstance } from '../engine/types';
 import { itemFromTrappingById } from '../engine/items';
 import { t } from '../i18n';
 import { choixDuTroc } from './marchand.testkit';
-import { refusAuSiegeDuMonde } from './banc.testkit';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
 import {
   catalogEntryOf, contexteDAchat, devisDuPanier, prixDeLigne, coutDeReparation, objetsAReparer, devisDeTroc, devisDeVente, sellGain,
@@ -27,8 +26,8 @@ import {
 const bourseDuGroupe = (p: Partie) => toBrass(p.etat().party.reduce((s, h) => moneyAdd(s, bourseOf(h)), fromBrass(0)));
 
 /** Ouvre l'armurier pour un groupe au Statut le plus haut, bourse de 50 CO, règle `marche-tenir-comptes` posée. L'échoppe
- *  s'ouvre par le geste d'une partie locale (`jouerAction` est `hôte`) ; en `mode` invité, la partie reprend cet état. */
-function ouvrir(tenirComptes: boolean, objets: ItemInstance[] = [], mode: 'local' | 'invite' = 'local'): { partie: Partie; budget: number } {
+ *  s'ouvre par le geste d'une partie locale (`jouerAction` est `hôte`) ; sous un réseau `net`, la partie reprend cet état. */
+function ouvrir(tenirComptes: boolean, objets: ItemInstance[] = [], net?: (heros: string) => Partial<Jeu['net']>): { partie: Partie; budget: number } {
   const { career, careerLevel, budget } = statutLePlusHaut();
   const scene = { ...emptyScene('marche', 4, 4), id: 'marche' };
   scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville', buyMarkup: MAJORATION } } as never);
@@ -40,10 +39,10 @@ function ouvrir(tenirComptes: boolean, objets: ItemInstance[] = [], mode: 'local
     scene,
   }, entrees);
   partie.envoyer({ type: 'jouerAction', args: ['pnj', 'commercer'] });
-  if (mode === 'local') return { partie, budget };
+  if (!net) return { partie, budget };
   const ouverte = partie.etat();
   partie.fermer();
-  return { partie: creerPartie({ ...ouverte, net: { ...ouverte.net, mode, mySeat: 1 } }, entrees), budget };
+  return { partie: creerPartie({ ...ouverte, net: { ...ouverte.net, ...net(ouverte.party[0].id) } }, entrees), budget };
 }
 
 /** Majoration d'achat posée sur le marchand de la fixture (`SceneEntity.merchant.buyMarkup`). */
@@ -197,32 +196,49 @@ describe('#3059 — vente au panier : le crédit est le total du devis de l’é
 });
 
 
-describe('#3059 — siège invité : l’invité compose le panier, l’encaissement est au siège du monde', () => {
-  it('ajout au panier ouvert ; paiement, réparation, vente et Troc refusés, sans écriture', () => {
+/** Chez l'hôte, le héros du groupe au siège invité 1 ; `gmSeat` : le siège du MJ. */
+const chezLHote = (gmSeat?: number) => (heros: string): Partial<Jeu['net']> =>
+  ({ mode: 'hote', mySeat: 0, gmSeat, seatNames: { 0: 'Hôte', 1: 'Invité' }, ownership: { [heros]: 1 } });
+
+/** Une ligne de stock que la bourse de 50 CO couvre, majoration 1,5 comprise. */
+const ligneAbordable = (partie: Partie) => partie.etat().merchant!.stock.find((l) => {
+  const prix = toBrass(priceToMoney(catalogEntryOf(l.id)?.price ?? null));
+  return l.qty > 0 && prix > 0 && prix * MAJORATION <= 50 * 240 && !(catalogEntryOf(l.id)?.qualities ?? []).length;
+})!;
+
+describe('#3059 — l’échoppe au siège du monde : chez l’hôte, l’intention d’un siège invité suit la route du verbe', () => {
+  it('du siège qui ne tient pas le monde : panier, paiement, réparation, vente et Troc refusés, sans écriture', () => {
     const abimee = { ...itemFromTrappingById('hallebarde', idsDeTest)!, uid: 'abimee', damageTaken: 2, equipped: false };
     const avendre = { ...itemFromTrappingById('hallebarde', idsDeTest)!, uid: 'avendre', equipped: false };
-    const { partie } = ouvrir(false, [abimee, avendre], 'invite');
+    const { partie } = ouvrir(false, [abimee, avendre], chezLHote());
     try {
-      const s = partie.etat();
-      // Ligne que la bourse de 50 CO couvre, majoration 1,5 comprise.
-      const ligne = s.merchant!.stock.find((l) => {
-        const prix = toBrass(priceToMoney(catalogEntryOf(l.id)?.price ?? null));
-        return l.qty > 0 && prix > 0 && prix * MAJORATION <= 50 * 240 && !(catalogEntryOf(l.id)?.qualities ?? []).length;
-      })!;
-      partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterAuPanier', ligne.id] });
-      expect(partie.etat().merchant!.cart).toEqual([{ id: ligne.id, qty: 1 }]);
-      partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'payer', true] });
-      partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'reparer', 'abimee'] });
-      partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterALaVente', 'avendre'] });
-      partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'vendre', true] });
-      partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'troquer', true] });
+      const ligne = ligneAbordable(partie);
+      const refus = [
+        partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterAuPanier', ligne.id], siege: 1 }),
+        partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'payer', true], siege: 1 }),
+        partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'reparer', 'abimee'], siege: 1 }),
+        partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterALaVente', 'avendre'], siege: 1 }),
+        partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'vendre', true], siege: 1 }),
+        partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'troquer', true], siege: 1 }),
+      ].map((r) => r.refus);
+      expect(refus).toEqual(Array(6).fill(t('coop.intentRefused')));
       const apres = partie.etat();
-      expect(apres.merchant!.cart).toEqual([{ id: ligne.id, qty: 1 }]);
-      expect(apres.merchant!.pendingDistribution ?? null).toBeNull();
+      expect(apres.merchant!.cart).toEqual([]);
+      expect(apres.merchant!.sellCart ?? []).toEqual([]);
       expect(apres.party[0].items!.find((i) => i.uid === 'abimee')!.damageTaken).toBe(2);
       expect(apres.party[0].items!.some((i) => i.uid === 'avendre')).toBe(true);
       expect(apres.merchant!.stock.find((l) => l.id === ligne.id)!.qty).toBe(ligne.qty);
-      expect(apres.journal.filter((l) => l.texte.includes(refusAuSiegeDuMonde(apres))).length).toBe(4);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('du MJ invité, qui tient le monde : il compose le panier', () => {
+    const { partie } = ouvrir(false, [], chezLHote(1));
+    try {
+      const ligne = ligneAbordable(partie);
+      expect(partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterAuPanier', ligne.id], siege: 1 }).refus).toBeUndefined();
+      expect(partie.etat().merchant!.cart).toEqual([{ id: ligne.id, qty: 1 }]);
     } finally {
       partie.fermer();
     }

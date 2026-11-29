@@ -46,6 +46,7 @@ export {
 export { libelleDeDistance } from '../engine/travel';
 export { clockLabel } from '../engine/duration';
 export { currentSeason } from '../engine/travelStages';
+export { dailyWaterLitres } from '../engine/seaWeather';
 export { isEngagedWith } from '../engine/engagement';
 export { makeRNG, type RNG } from '../engine/dice';
 export { isConditionLocked, isOutOfAction, raisonVerrouEtat, refusDeDetermination } from '../engine/conditions';
@@ -117,18 +118,25 @@ export {
 export {
   ammoFamily,
   chargeLArme,
+  contexteDeNaissanceDObjet,
   equipConflicts,
   gabaritDObjet,
   isOffHandEligible,
   isShieldTrapping,
   isWearable,
+  itemFromTrappingById,
   itemsEncumbrance,
+  loadoutCreate,
+  loadoutSetSlot,
   maxEncumbrance,
   objetsDeLInventaire,
   preparerLesObjetsDuCatalogue,
   profilDArmeDuGabarit,
   reachRankOf,
+  recomputeLoadout,
   totalEncumbrance,
+  unitesDeLObjet,
+  unitesDuTrapping,
   wornArmourPoints,
   type GabaritDObjet,
 } from '../engine/items';
@@ -227,7 +235,7 @@ export { endTurnArmed } from './endTurnGuard';
 export { quiTientLaMain, withActingSeat } from './netOwnership';
 export { fermerLeSiege, siegeDe, siegesDeLaTable, siegesOfferts } from './sieges';
 export { buildDeLaCoop, instantaneDeLaCoop } from './coop';
-export { GUEST_INTENTS } from './intentionsDeSiege';
+export { GUEST_INTENTS, refusDuSiege } from './intentionsDeSiege';
 export { DESIGNATIONS, type Designation, type IdDEntiteDeScene, type IdDeHeros } from './designations';
 export { gestesDExploration, type GesteDExploration } from './gestesDExploration';
 export { CLIC_DU_CHAMP, type GesteDuNoyau, type GesteFermable } from './actionsDuNoyau';

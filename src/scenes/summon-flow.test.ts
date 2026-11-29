@@ -7,6 +7,8 @@ import { spells } from '../data';
 import { atteignables, cheminsVersLeCatalogue } from './partage.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /**
  * Moteur d'invocation (SpellSpec.summon) : la créature entre en combat dans le camp du lanceur,
@@ -127,10 +129,10 @@ describe('purgeExpiredSummons', () => {
  *  une op `summon` sans créature n'atteint jamais le spawn. */
 describe('summon — la créature est un id du bestiaire, tenu au parse (#1882)', () => {
   it('accepte un id de `creatures.json`, refuse la créature vide ou inconnue en la NOMMANT', () => {
-    const ok = gameOpSchema.safeParse({ op: 'summon', creature: { id: 'squelette' }, count: 1, countPerSL: { every: 1, amount: 1 }, allyOfCaster: true });
+    const ok = parserSousCatalogue(gameOpSchema, { op: 'summon', creature: { id: 'squelette' }, count: 1, countPerSL: { every: 1, amount: 1 }, allyOfCaster: true }, catalogueDuProcessus());
     expect(ok.success, JSON.stringify(ok.error?.issues)).toBe(true);
     for (const id of ['', 'goule-imaginaire']) {
-      const ko = gameOpSchema.safeParse({ op: 'summon', creature: { id }, count: 1 });
+      const ko = parserSousCatalogue(gameOpSchema, { op: 'summon', creature: { id }, count: 1 }, catalogueDuProcessus());
       expect(ko.success, id).toBe(false);
       expect(JSON.stringify(ko.error?.issues)).toContain(`« ${id} »`);
     }

@@ -208,7 +208,10 @@ importe chaque zone des droits d'un projet (`HOTES_DU_NOYAU`) ; un hôte lit le 
 feuilles ; un affichage (`texte`, `godot`) a ces mêmes droits plus `hote`, lus d'une seule constante de
 `COUCHES` (`DROITS_DES_HOTES`). Les affichages vivent sous `hotes/` (#4903), un dossier et une zone chacun :
 leur règle est leur ligne de la table, rien d'autre, et aucun n'importe un autre affichage. Un projet (un jeu ou un
-outil) vit sous `projets/`, un dossier et une zone chacun ; un dossier de `projets/` naît avec sa ligne. Aucune
+outil) vit sous `projets/`, un dossier et une zone chacun ; un dossier de `projets/` naît avec sa ligne, par le geste
+`npm run ops:projet -- <nom>` (#5233), après l'inventaire de ses besoins confronté à `docs/primitives.md` et
+`docs/vocabulaire-mecanique.md` : son point d'entrée `partie.ts`, une partie du noyau dont la sauvegarde est le seul état
+durable, et sa recette `suites/recette.test.ts`. Aucune
 zone qui survit ne lit un module de `projets/` sans ligne (« hors zone »). Vitest joue les suites TypeScript des hôtes. La garde
 `src/hote/derive-du-noyau.hors-store.test.ts` refuse, dans leur code, un verbe ou une fenêtre nommé en dur.
 
@@ -601,7 +604,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             `metaDeSave`, la forme texte `lireSave` (la save ou la cause de son refus,
                             `ObsoleteCause`, lecture d'un emplacement comme import) avec `exporterLaSauvegarde`,
                             `chargerLaSave` qui rend l'état de jeu à ouvrir élagué, ses règles
-                            maison et ses retraits, `refusDeSauvegarde` ; règles maison du snapshot coop) et
+                            maison, la graine qui reprend ses dés (`SaveGame.tirage`) et ses retraits, `refusDeSauvegarde` ; règles maison du snapshot coop) et
                             `formats.generated.ts` (FORMATS PERSISTÉS, gitignoré) : la sauvegarde, le roster et
                             l'export ne se lisent qu'à leur format courant.
   coop.ts                   LA COOP sans hôte (#3041) : `buildDeLaCoop` (le `build` comparé au `hello`),
@@ -663,7 +666,7 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             pas `wfrp4.prefs.v1`), `entropie.ts` (le seul site de `Math.random` des zones, mur
                             `murs/entropie`, #2817 : entier de présentation `entierDEntropie`, graine
                             `graineDEntropie` — RNG de bataille posé par `seedBattleRng` au branchement du store,
-                            dés d'une partie que le pont Godot ouvre ou charge, brouillon de création, générateur de
+                            dés d'une partie que le pont Godot ouvre, brouillon de création, générateur de
                             nom —, id d'entité unique d'un projet à l'autre `idDEntropie` : scène, carte, projet, lieu,
                             trajet, héros de roster, que `emptyScene(id)`/`emptyWorldMap(id)` reçoivent de l'hôte ;
                             `src/engine` et `src/noyau` n'en tirent jamais). `ouvrirLaPartie` (`partieDeTest.ts`) reçoit le `persisterLeHeros` de l'hôte. Entrée d'un hôte
@@ -749,10 +752,12 @@ projets/jeu-de-role/        Le jeu de rôle (`.claude/rules/jeu-de-role.md`, #49
 src/noyau/classesDesActions.ts  La classe coop de chaque action manuscrite du noyau (invité, monde, hôte,
                             local), module feuille dont `netOwnership` dérive la route de la classe `monde`.
 src/noyau/intentionsDeSiege.ts  Allowlist coop : `GUEST_INTENTS` que `reseau.ts` enrobe chez l'invité,
-                            `refusDeLIntention` que `Partie.envoyer` lit avant tout effet ou envoi (un verbe
-                            `monde` hors du siège du monde ; chez l'hôte, un verbe `invité` ou de jet que sa route
-                            refuse au siège local ; chez l'invité, un verbe `hôte` ou une intention à siège), et
-                            `appliquerLIntentionDUnSiege`, seul point d'entrée d'une intention chez l'hôte.
+                            `refusDuSiege`, le refus du siège local par la route du verbe, que l'écran
+                            (`hote/ecran.ts`) pose sur chaque geste du noyau, `refusDeLIntention` que
+                            `Partie.envoyer` lit avant tout effet ou envoi (ce refus, pour un verbe `monde`, et
+                            chez l'hôte pour un verbe `invité` ou de jet ; chez l'invité, un verbe `hôte` ou une
+                            intention à siège), et `appliquerLIntentionDUnSiege`, seul point d'entrée d'une
+                            intention chez l'hôte.
 src/noyau/monde/asciiMap.ts       AUTHORING de map en ASCII pour les scénarios de TEST et les GÉNÉRATEURS (un
                             paquet de campagne MANUSCRIT pose sa carte à l'éditeur, skill `creer-une-map`)
                             plutôt que poser les tuiles une à une. `parseAsciiRows(rows,

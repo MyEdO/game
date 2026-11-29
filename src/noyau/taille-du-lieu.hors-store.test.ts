@@ -5,6 +5,8 @@ import { resolvePortRef, type MapPlace, type MarcheDAuteur } from './worldMap';
 import { availabilityPct } from '../engine/landCargo';
 import { mapPlaceSchema } from '../data/schemas/defs-scenes/worldmap';
 import { navalPorts } from '../data';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** La Taille d'un lieu a un porteur : son port, sinon le lieu ; le marché la lit. MSRC 13 l.44-50 */
 
@@ -19,7 +21,7 @@ function marcheAuLieu(place: MapPlace) {
 }
 
 /** Les chemins des refus que le schéma du lieu oppose à `place`. */
-const refus = (place: unknown) => (mapPlaceSchema.safeParse(place).error?.issues ?? []).map((i) => i.path.join('.'));
+const refus = (place: unknown) => (parserSousCatalogue(mapPlaceSchema, place, catalogueDuProcessus()).error?.issues ?? []).map((i) => i.path.join('.'));
 
 describe('Taille du lieu (MSRC 13 l.44-50)', () => {
   it('un lieu sans port à Taille 3 : son marché la reçoit (MSRC 13 l.24-26)', () => {

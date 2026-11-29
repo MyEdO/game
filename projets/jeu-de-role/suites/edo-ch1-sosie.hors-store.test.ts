@@ -3,12 +3,10 @@
  * c.6068818868. Puis les Documents 3 et 4 remis l'un après l'autre (EDO 02 l.93-95), et l'indice qui les garde
  * relisibles. Chemin RÉEL : l'action `fouiller` du paquet `la-diligence`, jouée sur le banc du noyau.
  */
-import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
+import { createHero, evalCondition, idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc, documentDAuteur } from '../../../src/noyau/banc.testkit';
-import { createHero } from '../../../src/engine/character';
 import { pickActiveModalKey } from '../../../src/noyau/modalArbiter';
-import { evalCondition } from '../../../src/engine/flowCore';
 import { condCtx } from '../../../src/noyau/bourseFlow';
 import { chargerSurLeBanc, sauverLeBanc } from '../../../src/noyau/persistance/save.testkit';
 import { diligenceCampaign } from '../campagnes';

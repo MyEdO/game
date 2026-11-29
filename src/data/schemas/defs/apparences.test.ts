@@ -9,6 +9,7 @@ import { schema as schemaObjets } from './trappings';
 import apparencesJson from '../../apparences.json';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Entree = { id: string; type: string; label: string; [k: string]: unknown };
 const VARIANTE: Entree = { id: 'variante-de-fixture', type: 'apparences', label: 'Variante de fixture', forme: { id: 'epee' }, especes: ['humains-reiklander'], classes: ['courtisans'], qualites: ['raffine'] };
@@ -17,7 +18,7 @@ const refusDuParse = (r: { success: boolean; error?: { issues: readonly { messag
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.error?.issues.map((i) => i.message).join(' ') ?? '';
 };
-const refus = (doc: unknown): string => refusDuParse(schema.safeParse(doc));
+const refus = (doc: unknown): string => refusDuParse(parserSousCatalogue(schema, doc, catalogueDuProcessus()));
 
 describe('apparences.json — racines et variantes (#2948)', () => {
   const RACINE_EPEE: Entree = { id: 'epee', type: 'apparences', label: 'Épée de fixture' };
@@ -29,21 +30,21 @@ describe('apparences.json — racines et variantes (#2948)', () => {
   };
 
   it('les références nommées de forme passent les deux catalogues et refusent les scalaires et les ids inconnus', () => {
-    expect(schema.safeParse([RACINE_EPEE, VARIANTE]).success).toBe(true);
-    expect(schemaObjets.safeParse([OBJET_DE_FIXTURE]).success).toBe(true);
+    expect(parserSousCatalogue(schema, [RACINE_EPEE, VARIANTE], catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schemaObjets, [OBJET_DE_FIXTURE], catalogueDuProcessus()).success).toBe(true);
     for (const forme of ['epee', { id: 'forme-inconnue' }])
-      expect(schema.safeParse([RACINE_EPEE, { ...VARIANTE, forme }]).success).toBe(false);
+      expect(parserSousCatalogue(schema, [RACINE_EPEE, { ...VARIANTE, forme }], catalogueDuProcessus()).success).toBe(false);
     for (const shape of ['hache', { id: 'forme-inconnue' }])
-      expect(schemaObjets.safeParse([{ ...OBJET_DE_FIXTURE, shape }]).success).toBe(false);
-    expect(schemaObjets.safeParse([{ ...OBJET_DE_FIXTURE, formChoices: ['forme-inconnue'] }]).success).toBe(false);
+      expect(parserSousCatalogue(schemaObjets, [{ ...OBJET_DE_FIXTURE, shape }], catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(schemaObjets, [{ ...OBJET_DE_FIXTURE, formChoices: ['forme-inconnue'] }], catalogueDuProcessus()).success).toBe(false);
   });
 
   it('le document réel parse', () => {
-    expect(schema.safeParse(apparencesJson).success).toBe(true);
+    expect(parserSousCatalogue(schema, apparencesJson, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('une variante d’une racine, à étiquettes existantes, parse', () => {
-    expect(schema.safeParse(avec(VARIANTE)).success).toBe(true);
+    expect(parserSousCatalogue(schema, avec(VARIANTE), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('une variante d’une forme inconnue est refusée, nommément', () => {

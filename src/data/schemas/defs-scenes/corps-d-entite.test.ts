@@ -10,6 +10,8 @@ import { projetSchema } from './projet';
 import { mesureDuParse } from '../grammaire/ref';
 import { versDisque } from '../grammaire/prose';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
+import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 const PROJETS = { 'paquet-de-test': paquetDeTest };
 
@@ -24,13 +26,13 @@ const PORTEURS = [
 ];
 
 const entite = (kind: string, corps: Record<string, unknown>) => ({ id: 'e', kind, pos: { x: 0, y: 0 }, ...corps });
-const messages = (v: unknown): string[] => sceneEntitySchema.safeParse(v).error?.issues.map((i) => `${i.path.join('.')} ${i.message}`) ?? [];
+const messages = (v: unknown): string[] => parserSousCatalogue(sceneEntitySchema, v, catalogueDuProcessus()).error?.issues.map((i) => `${i.path.join('.')} ${i.message}`) ?? [];
 
 describe('#2968 L16b — le corps d’une entité de scène désigné par `ref(type)`', () => {
   it.each(Object.entries(PROJETS))('%s : le projet parse, et chaque corps est un slot de son type au parse de mesure', (_, projet) => {
     const doc = versDisque(projet);
-    expect(projetSchema.safeParse(doc).error).toBeUndefined();
-    const corps = mesureDuParse(projetSchema, doc).reperes.filter((r) => r.path[0] === 'scenes' && r.path[2] === 'entities' && String(r.path[4]) in TYPE_DU_CORPS && r.path[5] === 'id');
+    expect(parserSousCatalogue(projetSchema, doc, catalogueDuProcessus()).error).toBeUndefined();
+    const corps = jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(projetSchema, doc)).reperes.filter((r) => r.path[0] === 'scenes' && r.path[2] === 'entities' && String(r.path[4]) in TYPE_DU_CORPS && r.path[5] === 'id');
     const attendus = projet.scenes.flatMap((s) => (s.entities ?? []).flatMap((e) => Object.keys(e).filter((k) => k in TYPE_DU_CORPS)));
     expect(corps.map((r) => r.type)).toEqual(attendus.map((k) => TYPE_DU_CORPS[k]));
     expect(corps.length).toBeGreaterThan(0);
@@ -49,7 +51,7 @@ describe('#2968 L16b — le corps d’une entité de scène désigné par `ref(t
   });
 
   it.each(PORTEURS)('$cle : l’ancienne clé `ref` est refusée', ({ kind, connue }) => {
-    expect(sceneEntitySchema.safeParse(entite(kind, { ref: connue })).success).toBe(false);
+    expect(parserSousCatalogue(sceneEntitySchema, entite(kind, { ref: connue }), catalogueDuProcessus()).success).toBe(false);
   });
 
   it('un personnage porte un corps au plus', () => {
@@ -63,7 +65,7 @@ describe('#2968 L16b — le corps d’une entité de scène désigné par `ref(t
   });
 
   it('un décor ne porte pas le corps d’un personnage, ni un personnage celui d’un décor', () => {
-    expect(sceneEntitySchema.safeParse(entite('prop', { creature: { id: 'humain' } })).success).toBe(false);
-    expect(sceneEntitySchema.safeParse(entite('personnage', { decor: { id: 'tonneau' } })).success).toBe(false);
+    expect(parserSousCatalogue(sceneEntitySchema, entite('prop', { creature: { id: 'humain' } }), catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(sceneEntitySchema, entite('personnage', { decor: { id: 'tonneau' } }), catalogueDuProcessus()).success).toBe(false);
   });
 });

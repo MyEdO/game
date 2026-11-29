@@ -49,6 +49,7 @@ import { WATER_EXPOSURE, type CareerLevelData } from '../../index';
 import { CRITIQUE_DOCS } from '../../criticals';
 import { auChemin } from '../../../lib/objet.mjs';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { parserSousCatalogue } from '../catalogue/references';
 
 
 /** Les paths de DONNÉE des fautes de `valeur` au schéma de `fichier` — le LIEU rendu nomme un élément
@@ -59,15 +60,15 @@ const pathsRefuses = (fichier: string, valeur: unknown): string[] =>
 describe('trappingRefSchema — branches de TrappingRef', () => {
   it('une pièce décrite par le Trait Armure est une possession directe de créature', () => {
     const piece = { id: 'plastron', spec: 'du Chaos', decritLeTraitArmure: true };
-    expect(possessionDeCreatureSchema.safeParse(piece).success).toBe(true);
-    expect(possessionDeCreatureSchema.safeParse({ ...piece, id: 'dague' }).success).toBe(false);
-    expect(possessionDeCreatureSchema.safeParse({ pick: 1, of: [piece, { id: 'dague' }] }).success).toBe(false);
-    expect(trappingRefSchema.safeParse(piece).success).toBe(false);
+    expect(parserSousCatalogue(possessionDeCreatureSchema, piece, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(possessionDeCreatureSchema, { ...piece, id: 'dague' }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(possessionDeCreatureSchema, { pick: 1, of: [piece, { id: 'dague' }] }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(trappingRefSchema, piece, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('accepte {id} de catalogue (+ count optionnel)', () => {
-    expect(trappingRefSchema.safeParse({ id: 'epee-de-cour' }).success).toBe(true);
-    expect(trappingRefSchema.safeParse({ id: 'epee-de-cour', count: { fixed: 2 } }).success).toBe(true);
+    expect(parserSousCatalogue(trappingRefSchema, { id: 'epee-de-cour' }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(trappingRefSchema, { id: 'epee-de-cour', count: { fixed: 2 } }, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('accepte {text} narratif hors catalogue', () => {
@@ -75,74 +76,74 @@ describe('trappingRefSchema — branches de TrappingRef', () => {
   });
 
   it('accepte {id, type: vehicle} — dotation véhicule', () => {
-    expect(trappingRefSchema.safeParse({ id: 'chariot-leger', type: 'vehicle' }).success).toBe(true);
-    expect(trappingRefSchema.safeParse({ id: 'chariot-leger', type: 'vehicle', label: 'La Grise' }).success).toBe(true);
+    expect(parserSousCatalogue(trappingRefSchema, { id: 'chariot-leger', type: 'vehicle' }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(trappingRefSchema, { id: 'chariot-leger', type: 'vehicle', label: 'La Grise' }, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('accepte {id, type: creature} — dotation bête (#615/#617 §9)', () => {
-    expect(trappingRefSchema.safeParse({ id: 'mule', type: 'creature' }).success).toBe(true);
-    expect(trappingRefSchema.safeParse({ id: 'mule', type: 'creature', count: { fixed: 1 } }).success).toBe(true);
+    expect(parserSousCatalogue(trappingRefSchema, { id: 'mule', type: 'creature' }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(trappingRefSchema, { id: 'mule', type: 'creature', count: { fixed: 1 } }, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('refuse l’ancienne graphie, un id hors du catalogue de son `type`, un mélange de branches', () => {
     expect(trappingRefSchema.safeParse({ creatureId: 'mule' }).success).toBe(false);
     expect(trappingRefSchema.safeParse({ vehicleId: 'chariot-leger' }).success).toBe(false);
-    expect(trappingRefSchema.safeParse({ id: 'mule', type: 'vehicle' }).success).toBe(false);
-    expect(trappingRefSchema.safeParse({ id: 'mule', type: 'monture' }).success).toBe(false);
-    expect(trappingRefSchema.safeParse({ id: 'epee-de-cour', type: 'vehicle', qualityChoice: 'qualite' }).success).toBe(false);
+    expect(parserSousCatalogue(trappingRefSchema, { id: 'mule', type: 'vehicle' }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(trappingRefSchema, { id: 'mule', type: 'monture' }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(trappingRefSchema, { id: 'epee-de-cour', type: 'vehicle', qualityChoice: 'qualite' }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('accepte une somme, un objet à sa valeur, une mention de nature connue ; refuse une nature inconnue (#4053)', () => {
     expect(trappingRefSchema.safeParse({ monnaie: 'silver', count: { roll: { n: 3, sides: 10 } } }).success).toBe(true);
-    expect(trappingRefSchema.safeParse({ id: 'bijoux', valeur: { monnaie: 'gold', count: { fixed: 50 } } }).success).toBe(true);
+    expect(parserSousCatalogue(trappingRefSchema, { id: 'bijoux', valeur: { monnaie: 'gold', count: { fixed: 50 } } }, catalogueDuProcessus()).success).toBe(true);
     expect(trappingRefSchema.safeParse({ label: 'Pamphlétaires', nature: 'personne', count: { fixed: 3 } }).success).toBe(true);
     expect(trappingRefSchema.safeParse({ label: 'Apprenti', nature: 'objet' }).success).toBe(false);
     expect(trappingRefSchema.safeParse({ monnaie: 'florin', count: { fixed: 1 } }).success).toBe(false);
   });
 
   it('accepte le « 1 parmi » `{ pick: 1, of }`, imbriqué compris', () => {
-    expect(trappingRefSchema.safeParse({ pick: 1, of: [{ id: 'arbalete-de-poing' }, { id: 'pistolet' }] }).success).toBe(true);
-    expect(trappingRefSchema.safeParse({ pick: 1, of: [{ pick: 1, of: [{ id: 'dague' }, { wildcard: 'arme' }] }, { id: 'grande-hache' }] }).success).toBe(true);
+    expect(parserSousCatalogue(trappingRefSchema, { pick: 1, of: [{ id: 'arbalete-de-poing' }, { id: 'pistolet' }] }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(trappingRefSchema, { pick: 1, of: [{ pick: 1, of: [{ id: 'dague' }, { wildcard: 'arme' }] }, { id: 'grande-hache' }] }, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('accepte un « 1 parmi » d’engins de siège `{id, type: engin}` (#4143)', () => {
-    expect(trappingRefSchema.safeParse({ pick: 1, of: [{ id: 'baliste', type: 'engin' }, { id: 'pierrier', type: 'engin' }] }).success).toBe(true);
-    expect(trappingRefSchema.safeParse({ pick: 1, of: [{ id: 'baliste', type: 'engin' }, { id: 'dague', type: 'engin' }] }).success).toBe(false);
+    expect(parserSousCatalogue(trappingRefSchema, { pick: 1, of: [{ id: 'baliste', type: 'engin' }, { id: 'pierrier', type: 'engin' }] }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(trappingRefSchema, { pick: 1, of: [{ id: 'baliste', type: 'engin' }, { id: 'dague', type: 'engin' }] }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('accepte un lot d’objets ou de possessions comme option d’un « 1 parmi »', () => {
-    expect(trappingRefSchema.safeParse({ pick: 1, of: [{ id: 'arme-simple' }, { lot: [{ id: 'arc' }, { id: 'fleche', count: { fixed: 10 } }] }] }).success).toBe(true);
-    expect(trappingRefSchema.safeParse({ pick: 1, of: [{ lot: [{ id: 'cheval-de-monte', type: 'creature' }, { id: 'selle-et-harnais' }] }, { id: 'diligence', type: 'vehicle' }] }).success).toBe(true);
+    expect(parserSousCatalogue(trappingRefSchema, { pick: 1, of: [{ id: 'arme-simple' }, { lot: [{ id: 'arc' }, { id: 'fleche', count: { fixed: 10 } }] }] }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(trappingRefSchema, { pick: 1, of: [{ lot: [{ id: 'cheval-de-monte', type: 'creature' }, { id: 'selle-et-harnais' }] }, { id: 'diligence', type: 'vehicle' }] }, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('refuse un lot hors d’un « 1 parmi », un lot d’un seul membre, un membre de lot à Atout au choix', () => {
     expect(trappingRefSchema.safeParse({ lot: [{ id: 'arc' }, { id: 'fleche' }] }).success).toBe(false);
-    expect(trappingRefSchema.safeParse({ pick: 1, of: [{ id: 'dague' }, { lot: [{ id: 'arc' }] }] }).success).toBe(false);
-    expect(trappingRefSchema.safeParse({ pick: 1, of: [{ id: 'dague' }, { lot: [{ id: 'arc', qualityChoice: 'qualite' }, { id: 'fleche' }] }] }).success).toBe(false);
+    expect(parserSousCatalogue(trappingRefSchema, { pick: 1, of: [{ id: 'dague' }, { lot: [{ id: 'arc' }] }] }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(trappingRefSchema, { pick: 1, of: [{ id: 'dague' }, { lot: [{ id: 'arc', qualityChoice: 'qualite' }, { id: 'fleche' }] }] }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('accepte un joker d’arme restreint à un Groupe d’armes, et un joker à Atout au choix ; refuse un Groupe d’armure', () => {
-    expect(trappingRefSchema.safeParse({ wildcard: 'arme', groupe: { id: 'deux-mains' } }).success).toBe(true);
+    expect(parserSousCatalogue(trappingRefSchema, { wildcard: 'arme', groupe: { id: 'deux-mains' } }, catalogueDuProcessus()).success).toBe(true);
     expect(trappingRefSchema.safeParse({ wildcard: 'arme', qualityChoice: 'qualite' }).success).toBe(true);
-    expect(trappingRefSchema.safeParse({ wildcard: 'arme', groupe: { id: 'plate' } }).success).toBe(false);
+    expect(parserSousCatalogue(trappingRefSchema, { wildcard: 'arme', groupe: { id: 'plate' } }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('l’Atout au choix porte sa classe de qualité (LDB 60 l.7 ; LDB 60 l.11) : `qualite` ou `haute` sur un objet, `qualite` seule sur un joker', () => {
-    expect(trappingRefSchema.safeParse({ id: 'costume-de-cour', qualityChoice: 'qualite' }).success).toBe(true);
-    expect(trappingRefSchema.safeParse({ id: 'costume-de-cour', count: { fixed: 4 }, qualityChoice: 'haute' }).success).toBe(true);
-    expect(trappingRefSchema.safeParse({ id: 'costume-de-cour', qualityChoice: true }).success).toBe(false);
-    expect(trappingRefSchema.safeParse({ id: 'costume-de-cour', qualityChoice: 'superieure' }).success).toBe(false);
+    expect(parserSousCatalogue(trappingRefSchema, { id: 'costume-de-cour', qualityChoice: 'qualite' }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(trappingRefSchema, { id: 'costume-de-cour', count: { fixed: 4 }, qualityChoice: 'haute' }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(trappingRefSchema, { id: 'costume-de-cour', qualityChoice: true }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(trappingRefSchema, { id: 'costume-de-cour', qualityChoice: 'superieure' }, catalogueDuProcessus()).success).toBe(false);
     expect(trappingRefSchema.safeParse({ wildcard: 'arme', qualityChoice: 'haute' }).success).toBe(false);
     expect(trappingRefSchema.safeParse({ wildcard: 'arme', qualityChoice: true }).success).toBe(false);
   });
 
   it('refuse un « 2 parmi » : `brancheChoisie` ne retient qu’une branche', () => {
-    expect(trappingRefSchema.safeParse({ pick: 2, of: [{ id: 'arbalete-de-poing' }, { id: 'pistolet' }] }).success).toBe(false);
+    expect(parserSousCatalogue(trappingRefSchema, { pick: 2, of: [{ id: 'arbalete-de-poing' }, { id: 'pistolet' }] }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('refuse une branche `{ id, choix }` ou `{ id, spec, choix }` : `of` n’admet que les formes de dotation', () => {
-    expect(trappingRefSchema.safeParse({ pick: 1, of: [{ id: 'dague', choix: true }] }).success).toBe(false);
-    expect(trappingRefSchema.safeParse({ pick: 1, of: [{ id: 'dague', spec: 'x', choix: ['a'] }] }).success).toBe(false);
+    expect(parserSousCatalogue(trappingRefSchema, { pick: 1, of: [{ id: 'dague', choix: true }] }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(trappingRefSchema, { pick: 1, of: [{ id: 'dague', spec: 'x', choix: ['a'] }] }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('refuse la graphie `{ choice }`', () => {
@@ -313,7 +314,7 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
  * résolue au catalogue (`talents.json`) à la VALIDATION.
  */
 describe('flowTestSchema.menace — FK vers les specs du talent Résistance', () => {
-  const parse = (menace?: string) => flowTestSchema.safeParse({ skill: { id: 'resistance' }, ...(menace != null ? { menace } : {}) });
+  const parse = (menace?: string) => parserSousCatalogue(flowTestSchema, { skill: { id: 'resistance' }, ...(menace != null ? { menace } : {}) }, catalogueDuProcessus());
 
   it('accepte un id de spec EXISTANT, et l’absence de tag', () => {
     for (const id of menaceIds()) expect(parse(id).success, `spec authorée « ${id} » refusée`).toBe(true);
