@@ -378,7 +378,7 @@ function sceneRenommee(s: SessionDEdition, id: string): SessionDEdition {
   const sceneRenommeeDans = (sceneId: string): string => sceneId === ancien ? nouveau : sceneId;
   const renommer = (c: CranDEdition): CranDEdition => ({
     ...(c.decalage ? { decalage: { ...c.decalage, sceneId: sceneRenommeeDans(c.decalage.sceneId) } } : {}),
-    projet: renommeSceneDuProjet(c.projet, ancien, nouveau),
+    projet: renommeSceneDuProjet(c.projet, ancien, nouveau, s.catalogue),
     sceneId: sceneRenommeeDans(c.sceneId),
   });
   const { [ancien]: siens, ...autres } = s.calques;
@@ -1272,7 +1272,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       if (g.nom === undefined) return s;
       if (s.sel.type === 'entry') {
         const projet = projetEdite(s);
-        const renomme = renommeEntreeDuProjet(projet, scene.id, s.sel.id, g.nom);
+        const renomme = renommeEntreeDuProjet(projet, scene.id, s.sel.id, g.nom, s.catalogue);
         return renomme === projet ? s : ecrireLeProjet(s, renomme, { type: 'entry', id: g.nom.trim() });
       }
       const porteur = porteurDeLaSel(s.sel, s.document, idDeLaSceneEditee(s));
@@ -1327,7 +1327,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     }
     case 'forme': {
       const etat = s.sel && 'id' in s.sel && s.sel.type === FORMULAIRES.etats.sel ? s.sel.id : undefined;
-      const changee = etat === undefined ? projetEdite(s) : formeChangee(projetEdite(s), etat, g.kind);
+      const changee = etat === undefined ? projetEdite(s) : formeChangee(projetEdite(s), etat, g.kind, s.catalogue);
       return changee === projetEdite(s) ? s : ecrireLeProjet(s, changee, s.sel);
     }
     case 'corps': {
@@ -1369,7 +1369,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       }
       if (s.sel === null) return gestesDuSingulier(s)?.identifier(g.id) ?? s;
       if (s.sel?.type !== 'effectZone') return s;
-      const renommee = renameEffectZone(scene, s.sel.id, g.id);
+      const renommee = renameEffectZone(scene, s.sel.id, g.id, s.catalogue);
       return renommee === scene ? s : ecrire(s, renommee, { type: 'effectZone', id: g.id.trim() });
     }
     case 'entree': {

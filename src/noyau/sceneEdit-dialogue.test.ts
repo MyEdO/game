@@ -7,6 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { emptyScene, type Dialogue, type Scene, type SceneEntity } from './monde/scene';
 import { addDialogueNode, removeDialogueNode, renameDialogue, renameDialogueNode } from './sceneEdit';
 import { validateScene } from './validateScene';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const dialogue = (): Dialogue => ({
   id: 'd1', start: { id: 'n1' },
@@ -28,7 +29,7 @@ const avec = (d: Dialogue): Scene => ({ ...scene(), dialogues: [d, scene().dialo
 
 describe('renameDialogue', () => {
   it('suit le `dialogueId` des entités et chaque effet « Ouvrir un dialogue », un choix d’un autre dialogue compris', () => {
-    const s = renameDialogue(scene(), 'd1', ' d-auberge ');
+    const s = renameDialogue(scene(), 'd1', ' d-auberge ', catalogueDuProcessus());
     expect(s.dialogues.map((d) => d.id)).toEqual(['d-auberge', 'd2']);
     expect(s.entities[0].dialogueId).toEqual({ id: 'd-auberge' });
     expect(s.triggers[0].flow).toEqual({ kind: 'sequence', etapes: [ouvrir('d-auberge')] });
@@ -38,7 +39,7 @@ describe('renameDialogue', () => {
 
   it('refuse un id vide, un id porté par un autre dialogue et un dialogue absent : scène inchangée', () => {
     const s = scene();
-    for (const [from, to] of [['d1', '  '], ['d1', 'd2'], ['absent', 'neuf']]) expect(renameDialogue(s, from, to)).toBe(s);
+    for (const [from, to] of [['d1', '  '], ['d1', 'd2'], ['absent', 'neuf']]) expect(renameDialogue(s, from, to, catalogueDuProcessus())).toBe(s);
   });
 });
 

@@ -675,6 +675,15 @@
     "verrou": "src/data/schemas/catalogue/references.test.ts ; src/noyau/fautes-de-scene-sous-catalogue.test.ts ; src/data/parserSousCatalogue-equivalence.test.ts ; src/data/portes-sous-catalogue.test.ts ; src/noyau/portes-sous-catalogue.hors-store.test.ts ; src/data/atelierDuCodex-bibliotheque-candidate.test.ts ; src/noyau/edition/session-sous-catalogue.test.ts ; hotes/godot/pont/editeur-sous-catalogue.hors-store.test.ts"
   },
   {
+    "id": "jugerSousCatalogue",
+    "type": "primitives.manifest",
+    "label": "jugerSousCatalogue",
+    "fichier": "src/data/schemas/catalogue/references.ts",
+    "concept": "un jugement qui n'est pas un parse, sous un catalogue passé (#5070) : la co-descente d'une valeur telle quelle, fautive ou non (`sitesDeLaPortee`, `reperesDuParse`), sous la même fenêtre `{ ids, cat }` que le parse (`sousLeCatalogue`, `grammaire/ref.ts`), dont `parserSousCatalogue` est l'instance qui juge un `safeParse` ; chaque id et chaque faute croisée qu'il lit se jugent contre `cat`",
+    "perimetre": "toute lecture hors parse qui descend un schéma à raffinements d'ids : les sites d'une portée locale que lisent les écrivains de l'éditeur (`sitesLocaux`, `src/noyau/narratifEdit.ts` ; `renameEncounter`, `renameDialogue`, `renameEffectZone`, `sitesVisantLaScene`, `src/noyau/sceneEdit.ts`), sous le `cat` reçu en dernier paramètre, celui de la session d'édition (`SessionDEdition.catalogue`)",
+    "verrou": "src/noyau/narratifEdit.test.ts"
+  },
+  {
     "id": "lecturesDesIds",
     "type": "primitives.manifest",
     "label": "lecturesDesIds/idsDe/idsDeLaSousListe/refusDeLEntree/catalogueSpecs/specAuCatalogue/estSpecialisable/refusDeSpec/idsDeLEspaceSous/poolDeSpecs",
