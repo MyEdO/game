@@ -768,7 +768,7 @@ Spécialisations imprimées par ces fiches : Bon marcheur (Rural) `EDOC 16 l.493
 
 ### Jeu sans MJ (règle 7) — entrée d'un héros au niveau N
 
-Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 2026-11-29, verbatim au ticket #5303 : créé au niveau 1, le héros reçoit les PX qu'il faut et les dépense selon le plan conseillé du noyau, en 4e comme en 5e, comme les prétirés du Zoo impérial. Sa Richesse de départ se tire au Statut du niveau atteint, comme celle des prétirés ci-dessus ; ses possessions sont celles de la création au niveau 1 seulement, aucune dotation des niveaux suivants (`CRB 018 l.77`). Code : `porterAuNiveau` et `planDuNiveau` (`src/noyau/monde/planDuNiveau.ts`), `richesseDeLEngagement` (`src/noyau/creation/engagement.ts`).
+Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 2026-11-29, verbatim au ticket #5303 : créé au niveau 1, le héros reçoit les PX qu'il faut et les dépense selon le plan conseillé du noyau, en 4e comme en 5e, comme les prétirés du Zoo impérial. Sa Richesse de départ se tire au Statut du niveau atteint, comme celle des prétirés ci-dessus ; ses possessions sont celles de la création au niveau 1 seulement, sans dotation des niveaux suivants (même arbitrage). Code : `porterAuNiveau` et `planDuNiveau` (`src/noyau/monde/planDuNiveau.ts`), `richesseDeLEngagement` (`src/noyau/creation/engagement.ts`).
 
 ---
 
