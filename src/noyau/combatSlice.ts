@@ -464,8 +464,8 @@ function acquireAnimositeOnFate(get: Get, set: Set, hero: Combatant, foeId: stri
  *  LDB 17 l.29-32 ; MDG 15 l.163-164 */
 function reprendreHorsBatailleApresLeDestin(get: Get, set: Set, heroId: string, issue: ChoixDesFenetres['destin']['issue']): void {
   set(touchActors(get()));
-  if (get().serieSubie) return void jouerFlowEntier(poursuivreLaSerie(get, set));
-  reprendreLOperationApresLeDestin(get, set, heroId, issue);
+  if (get().serieSubie) jouerFlowEntier(poursuivreLaSerie(get, set));
+  else reprendreLOperationApresLeDestin(get, set, heroId, issue);
 }
 
 /** La bataille reprend après le Destin : la limite de Round pour une mort lente ; sinon l'issue, que le Destin différait
