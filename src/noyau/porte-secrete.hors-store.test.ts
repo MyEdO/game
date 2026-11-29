@@ -12,6 +12,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -55,7 +57,7 @@ describe('porte secrète — schéma (refus au parse)', () => {
   });
 
   it('cloison oblique : `door`, `secret`, `crossable`, `allege`, `climb`, `structure` refusés au parse ; `window` admis', () => {
-    const chemins = (v: unknown) => (wallSegSchema.safeParse(v).error?.issues ?? []).map((i) => i.path.join('.'));
+    const chemins = (v: unknown) => (parserSousCatalogue(wallSegSchema, v, catalogueDuProcessus()).error?.issues ?? []).map((i) => i.path.join('.'));
     expect(chemins({ x: 1, y: 1, side: '/', door: true, closed: true, secret: SECRET })).toEqual(['door', 'secret']);
     expect(chemins({ x: 1, y: 1, side: '/', window: true, crossable: true, allege: 1 })).toEqual(['crossable', 'allege']);
     expect(chemins({ x: 1, y: 1, side: '/', climb: { kind: 'ladder' } })).toEqual(['climb']);

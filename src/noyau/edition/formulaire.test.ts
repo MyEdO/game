@@ -92,6 +92,7 @@ import { trappingRefSchema } from '../../data/schemas/grammaire/reference';
 import { dialogueNodeSchema, dialogueSchema, encounterDefSchema, victoryConditionSchema } from '../../data/schemas/defs-scenes/scene';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 
 /** Le catalogue sous lequel le formulaire juge chaque parse. */
 const CAT = catalogueDuProcessus();
@@ -169,7 +170,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
     const schema = z.strictObject({ groupe: idDe('groupe', CIBLE_D_APPARTENANCE) });
     const hors = [...idsDe('groupe', catalogueDuProcessus())].find((id) => !idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus()).includes(id))!;
     expect(valeurNeuveDe(schema)).toEqual({ groupe: idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus())[0] });
-    expect(avecLaValeur(schema, { groupe: 'x' }, ['groupe'], hors, () => undefined, CAT), 'hors de la sous-liste, refusée par le message de sa feuille').toEqual({ ok: false, refus: { regle: schema.shape.groupe.safeParse(hors).error?.issues[0].message } });
+    expect(avecLaValeur(schema, { groupe: 'x' }, ['groupe'], hors, () => undefined, CAT), 'hors de la sous-liste, refusée par le message de sa feuille').toEqual({ ok: false, refus: { regle: parserSousCatalogue(schema.shape.groupe, hors, catalogueDuProcessus()).error?.issues[0].message } });
   });
 
   it('une spécialisation nue d’une entrée fermée se choisit au catalogue de son entrée, celle d’une entrée ouverte se saisit (LDB 10 l.1014-1020)', () => {
@@ -332,15 +333,15 @@ describe('l’écriture bornée par le formulaire', () => {
   it('un retrait refuse la faute qu’il fait naître au parse de l’objet, dite ; un retrait sans faute neuve et un ajout incomplet s’écrivent (#3606, décision 3)', () => {
     const noeud = (id: string, next?: string) => ({ ...(valeurNeuveDe(dialogueNodeSchema) as object), id, desc: `Réplique ${id}.`, choices: next ? [{ id: `${id}-suite`, label: 'suite', next: { id: next } }] : [] });
     const dialogue = { id: 'd', start: { id: 'a' }, nodes: [noeud('a', 'c'), noeud('b'), noeud('c', 'mort')] };
-    const deja = dialogueSchema.safeParse(dialogue).error?.issues.map((i) => i.path.slice(0, 5));
+    const deja = parserSousCatalogue(dialogueSchema, dialogue, catalogueDuProcessus()).error?.issues.map((i) => i.path.slice(0, 5));
     expect(deja, 'la référence morte du nœud `c` est une faute préexistante').toEqual([['nodes', 2, 'choices', 0, 'next']]);
     const [sansA, sansB, sansC] = dialogue.nodes.map((_, rang) => dialogue.nodes.filter((_, i) => i !== rang));
-    const fauteAu = (nodes: unknown[], chemin: Segment[]) => dialogueSchema.safeParse({ ...dialogue, nodes }).error!.issues.find((i) => jsonCanonique(i.path.slice(0, chemin.length)) === jsonCanonique(chemin))!.message;
+    const fauteAu = (nodes: unknown[], chemin: Segment[]) => parserSousCatalogue(dialogueSchema, { ...dialogue, nodes }, catalogueDuProcessus()).error!.issues.find((i) => jsonCanonique(i.path.slice(0, chemin.length)) === jsonCanonique(chemin))!.message;
     expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', 0], undefined, () => undefined, CAT), 'le nœud de départ').toEqual({ ok: false, refus: { regle: fauteAu(sansA, ['start']) } });
     expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', 2], undefined, () => undefined, CAT), 'le nœud suivant d’une réponse').toEqual({ ok: false, refus: { regle: fauteAu(sansC, ['nodes', 0, 'choices', 0, 'next']) } });
     expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', 1], undefined, () => undefined, CAT), 'non référencé : la faute de `c` passe du rang 2 au rang 1, déjà là').toEqual({ ok: true, valeur: { ...dialogue, nodes: sansB } });
     const ajoutes = [...dialogue.nodes, valeurNeuveDe(dialogueNodeSchema)];
-    expect(dialogueSchema.safeParse({ ...dialogue, nodes: ajoutes }).error?.issues.length, 'le nœud neuf porte une faute neuve').toBeGreaterThan(deja!.length);
+    expect(parserSousCatalogue(dialogueSchema, { ...dialogue, nodes: ajoutes }, catalogueDuProcessus()).error?.issues.length, 'le nœud neuf porte une faute neuve').toBeGreaterThan(deja!.length);
     expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', dialogue.nodes.length], valeurNeuveDe(dialogueNodeSchema), () => undefined, CAT)).toEqual({ ok: true, valeur: { ...dialogue, nodes: ajoutes } });
   });
 });
@@ -547,12 +548,12 @@ describe('une union sans discriminant se lit à la forme de ses branches : la Bo
     expect(u.variantes.map((v) => [v.cle, v.libelle])).toEqual([['0', 'Créature ou véhicule'], ['1', 'profil personnalisé']]);
     expect(unionDuNoeud(u.variantes[0].noeud)?.discriminant, 'la référence se choisit encore par son type').toBe('type');
     expect([effet.ref, statbloc].map((r) => varianteCourante(u, r)?.cle)).toEqual(['0', '1']);
-    expect(givePossessionSchema.safeParse(parStatbloc).success, 'le statbloc réel parse').toBe(true);
+    expect(parserSousCatalogue(givePossessionSchema, parStatbloc, catalogueDuProcessus()).success, 'le statbloc réel parse').toBe(true);
     for (const [actuelle, vers] of [[effet, '1'], [parStatbloc, '0']] as const) {
       const choisie = variantesAChoisir(noeud(actuelle), actuelle.ref)!.find((v) => v.cle === vers)!;
       const ecrite = avecLaValeur(givePossessionSchema, actuelle, ['ref'], choisie.valeur, () => undefined, CAT);
       if (!ecrite.ok) throw new Error(`${vers} : ${ecrite.refus}`);
-      expect([varianteCourante(u, ecrite.valeur.ref)?.cle, givePossessionSchema.safeParse(ecrite.valeur).success], `${vers} : courante et admise par le parse`).toEqual([vers, true]);
+      expect([varianteCourante(u, ecrite.valeur.ref)?.cle, parserSousCatalogue(givePossessionSchema, ecrite.valeur, catalogueDuProcessus()).success], `${vers} : courante et admise par le parse`).toEqual([vers, true]);
     }
   });
 });
@@ -923,12 +924,12 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
   it('la carrière et l’espèce d’une Condition, le son d’un effet refusent au parse un id hors de leur catalogue (#4234)', () => {
     const [son] = idsDe('son', catalogueDuProcessus());
     expect([
-      conditionSchema.safeParse({ kind: 'career', id: 'soldat' }).success,
-      conditionSchema.safeParse({ kind: 'career', id: 'inconnue' }).success,
-      conditionSchema.safeParse({ kind: 'species', id: 'halflings' }).success,
-      conditionSchema.safeParse({ kind: 'species', id: 'inconnue' }).success,
-      playSfxSchema.safeParse({ type: 'playSfx', id: son }).success,
-      playSfxSchema.safeParse({ type: 'playSfx', id: 'inconnu' }).success,
+      parserSousCatalogue(conditionSchema, { kind: 'career', id: 'soldat' }, catalogueDuProcessus()).success,
+      parserSousCatalogue(conditionSchema, { kind: 'career', id: 'inconnue' }, catalogueDuProcessus()).success,
+      parserSousCatalogue(conditionSchema, { kind: 'species', id: 'halflings' }, catalogueDuProcessus()).success,
+      parserSousCatalogue(conditionSchema, { kind: 'species', id: 'inconnue' }, catalogueDuProcessus()).success,
+      parserSousCatalogue(playSfxSchema, { type: 'playSfx', id: son }, catalogueDuProcessus()).success,
+      parserSousCatalogue(playSfxSchema, { type: 'playSfx', id: 'inconnu' }, catalogueDuProcessus()).success,
     ]).toEqual([true, false, true, false, true, false]);
   });
 

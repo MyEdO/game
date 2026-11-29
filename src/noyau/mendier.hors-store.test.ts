@@ -38,6 +38,8 @@ import type { Combatant } from '../engine/types';
 import type { WorldMap } from './worldMap';
 import { pratiquer } from './interlude.testkit';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -431,11 +433,11 @@ describe('`testMods.mod` est DÉTERMINISTE — garde de DONNÉE (#1612)', () => 
 
   it('la donnée RÉELLE passe, et la cible des mutations existe', () => {
     expect(CIBLE).toBeGreaterThanOrEqual(0);
-    expect(activitiesSchema.safeParse(REELLES).success).toBe(true);
+    expect(parserSousCatalogue(activitiesSchema, REELLES, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('un `mod` à `{dice}` est REFUSÉ, et le message NOMME le terme et l’Activité', () => {
-    const r = activitiesSchema.safeParse(dope({ dice: { n: 1, sides: 10 } }));
+    const r = parserSousCatalogue(activitiesSchema, dope({ dice: { n: 1, sides: 10 } }), catalogueDuProcessus());
     expect(r.success).toBe(false);
     if (!r.success) {
       expect(r.error.issues.map((i) => i.message).join('\n')).toContain('{dice}');
@@ -444,13 +446,13 @@ describe('`testMods.mod` est DÉTERMINISTE — garde de DONNÉE (#1612)', () => 
   });
 
   it('un `mod` à `{rolled}` NICHÉ sous un `times` est REFUSÉ aussi — la garde descend la formule', () => {
-    const r = activitiesSchema.safeParse(dope({ times: { of: { rolled: true }, factor: 2 } }));
+    const r = parserSousCatalogue(activitiesSchema, dope({ times: { of: { rolled: true }, factor: 2 } }), catalogueDuProcessus());
     expect(r.success).toBe(false);
     if (!r.success) expect(r.error.issues.map((i) => i.message).join('\n')).toContain('{rolled}');
   });
 
   it('un `mod` à `{rule}` (la forme authorée) reste ACCEPTÉ', () => {
-    expect(activitiesSchema.safeParse(dope({ rule: 'mendier-discours' })).success).toBe(true);
+    expect(parserSousCatalogue(activitiesSchema, dope({ rule: 'mendier-discours' }), catalogueDuProcessus()).success).toBe(true);
   });
 });
 

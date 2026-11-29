@@ -24,6 +24,8 @@ import { poserUneTroupe } from '../sceneEdit';
 import { bourseOf } from '../../engine/bourse';
 import { toBrass } from '../../engine/money';
 import { tableTotale } from '../../lib/tableTotale';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 const paDuCombattant = (c: Combatant) => tableTotale(LOCALISATIONS_DE_COUP, (loc) => armourPhysiqueAt(c, loc));
 
@@ -663,8 +665,8 @@ describe('PNJ de carrière : la fiche d’une entité portée à son parcours (E
   });
 
   it('le schéma refuse un parcours sans profil du Bestiaire, avec une tenue d’auteur, ou à un Niveau absent', () => {
-    expect(sceneEntitySchema.safeParse(langstrasse).success).toBe(true);
-    const faute = (ent: object) => sceneEntitySchema.safeParse({ ...langstrasse, ...ent }).error?.issues.map((i) => i.message);
+    expect(parserSousCatalogue(sceneEntitySchema, langstrasse, catalogueDuProcessus()).success).toBe(true);
+    const faute = (ent: object) => parserSousCatalogue(sceneEntitySchema, { ...langstrasse, ...ent }, catalogueDuProcessus()).error?.issues.map((i) => i.message);
     expect(faute({ creature: undefined, statblock: { type: 'statblock', label: 'X', char: {} } })).toEqual([expect.stringMatching(/Bestiaire/)]);
     expect(faute({ appearance: { tenue: 'medecin' } })).toEqual([expect.stringMatching(/tenue/)]);
     expect(faute({ carrieres: { medecin: 5 } })).toEqual([expect.stringMatching(/Niveau 5/)]);
