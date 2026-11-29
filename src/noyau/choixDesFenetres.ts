@@ -216,49 +216,49 @@ const _domainesDisjoints: [_ClesDeRegistre, _HorsDesFlux] = [true, true];
 void _domainesDisjoints;
 
 /** La déclaration d'un choix : son effet, sa portée (`fenetre`, ou `rangee` : le choix d'un héros de la fenêtre, que
- *  désigne `pid`), et le siège qui le joue (`hote` : l'hôte seul ; `proprietaire` : le siège du propriétaire de la
+ *  désigne `pid`), et le siège qui le joue (`monde` : le siège du monde, `worldSeat` ; `proprietaire` : le siège du propriétaire de la
  *  fenêtre, `'*'` : tout siège, ou, sur une rangée, celui de son héros ; `porteurDeLaValeur` : le siège du combattant
  *  lu sur la valeur, `netOwnership`). */
 export interface DeclarationDuChoix {
   effet: EffetDuChoix;
   portee: PorteeDuReglage;
-  qui: 'hote' | 'proprietaire';
+  qui: 'monde' | 'proprietaire';
   porteurDeLaValeur?: (s: Pick<Jeu, 'preemptAiming'>, valeur: unknown) => string | undefined;
 }
 
 const clot = { effet: 'clot', portee: 'fenetre', qui: 'proprietaire' } as const;
-const clotParLHote = { effet: 'clot', portee: 'fenetre', qui: 'hote' } as const;
+const clotParLeMonde = { effet: 'clot', portee: 'fenetre', qui: 'monde' } as const;
 const reprenable = { effet: 'reprenable', portee: 'fenetre', qui: 'proprietaire' } as const;
 const duHeros = { effet: 'reprenable', portee: 'rangee', qui: 'proprietaire' } as const;
-const reprenableParLHote = { effet: 'reprenable', portee: 'fenetre', qui: 'hote' } as const;
+const reprenableParLeMonde = { effet: 'reprenable', portee: 'fenetre', qui: 'monde' } as const;
 const fige = { effet: 'fige', portee: 'fenetre', qui: 'proprietaire' } as const;
-const figeParLHote = { effet: 'fige', portee: 'fenetre', qui: 'hote' } as const;
-const duHerosParLHote = { effet: 'reprenable', portee: 'rangee', qui: 'hote' } as const;
+const figeParLeMonde = { effet: 'fige', portee: 'fenetre', qui: 'monde' } as const;
+const duHerosParLeMonde = { effet: 'reprenable', portee: 'rangee', qui: 'monde' } as const;
 const figeDuHeros = { effet: 'fige', portee: 'rangee', qui: 'proprietaire' } as const;
-const marche = { offre: reprenableParLHote, porteur: reprenableParLHote, encombrement: reprenableParLHote, acheter: figeParLHote, vendre: figeParLHote, jeter: figeParLHote } as const;
+const marche = { offre: reprenableParLeMonde, porteur: reprenableParLeMonde, encombrement: reprenableParLeMonde, acheter: figeParLeMonde, vendre: figeParLeMonde, jeter: figeParLeMonde } as const;
 
 /** La déclaration de chaque choix, table TOTALE sur `ChoixDesFenetres`. */
 export const CHOIX_DES_FENETRES = {
   destin: { issue: clot },
   renier: { renier: clot },
   cibleDeMonture: { cible: clot },
-  conseil: { paie: clotParLHote },
-  relacheATerre: { accorder: clotParLHote },
+  conseil: { paie: clotParLeMonde },
+  relacheATerre: { accorder: clotParLeMonde },
   infirmerie: { patient: reprenable, abandon: clot, plaie: reprenable },
   dialogue: { reponse: clot },
   designationHeros: { heros: clot },
   activitesEnMer: { activite: duHeros, investir: duHeros, cacher: duHeros },
   // Le panier, la vente et le troc se composent au siège du propriétaire de l'échoppe (l'hôte), et dans l'état d'un
-  // invité (#3059) ; ce qui touche la bourse, le stock ou les possessions est à l'hôte.
+  // invité (#3059) ; ce qui touche la bourse, le stock ou les possessions est au siège du monde.
   marchand: {
     ajouterAuPanier: reprenable, oterDuPanier: reprenable, retirerDuPanier: reprenable, viderLePanier: reprenable,
     ajouterALaVente: reprenable, retirerDeLaVente: reprenable, viderLaVente: reprenable,
-    baisserLePrix: reprenable, releverLePrix: reprenable, repartition: duHerosParLHote,
-    payer: figeParLHote, vendre: figeParLHote, refuser: figeParLHote, marchander: figeParLHote, chercher: figeParLHote, reparer: figeParLHote,
-    trocCeder: reprenable, trocRecevoir: reprenable, trocQuantite: reprenable, troquer: figeParLHote,
+    baisserLePrix: reprenable, releverLePrix: reprenable, repartition: duHerosParLeMonde,
+    payer: figeParLeMonde, vendre: figeParLeMonde, refuser: figeParLeMonde, marchander: figeParLeMonde, chercher: figeParLeMonde, reparer: figeParLeMonde,
+    trocCeder: reprenable, trocRecevoir: reprenable, trocQuantite: reprenable, troquer: figeParLeMonde,
   },
-  butin: { ligne: duHerosParLHote },
-  victoire: { ligne: duHeros, depecer: figeParLHote },
+  butin: { ligne: duHerosParLeMonde },
+  victoire: { ligne: duHeros, depecer: figeParLeMonde },
   repos: { couchage: duHeros, pitance: duHeros },
   // La Chance dépensée et la visée armée sont celles du combattant que la valeur nomme ; désarmer, celles du tireur armé.
   debutDuRound: {
@@ -270,12 +270,12 @@ export const CHOIX_DES_FENETRES = {
     activite: duHeros, talent: duHeros, entrainement: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
     objet: duHeros, sort: duHeros, traitPsychologique: duHeros, pratiquer: figeDuHeros,
   },
-  batailleDeMasse: { scene: figeParLHote, engager: figeParLHote, rallier: figeParLHote, ajouterAuPoste: duHerosParLHote, retirerDuPoste: duHerosParLHote, alea: figeParLHote },
-  // La bourse, la cale et les porteurs du groupe sont à l'hôte.
+  batailleDeMasse: { scene: figeParLeMonde, engager: figeParLeMonde, rallier: figeParLeMonde, ajouterAuPoste: duHerosParLeMonde, retirerDuPoste: duHerosParLeMonde, alea: figeParLeMonde },
+  // La bourse, la cale et les porteurs du groupe sont au siège du monde.
   port: marche,
   marcheDeTerre: marche,
-  ecranDuLieu: { entrer: clotParLHote },
-  finDeSeance: { ambitionCourte: reprenableParLHote, ambitionLongue: reprenableParLHote, ambitionPersonnelleCourte: duHerosParLHote, ambitionPersonnelleLongue: duHerosParLHote, motivation: duHerosParLHote },
+  ecranDuLieu: { entrer: clotParLeMonde },
+  finDeSeance: { ambitionCourte: reprenableParLeMonde, ambitionLongue: reprenableParLeMonde, ambitionPersonnelleCourte: duHerosParLeMonde, ambitionPersonnelleLongue: duHerosParLeMonde, motivation: duHerosParLeMonde },
 } as const satisfies { [F in FenetreAChoix]: { [A in AxeDe<F>]: DeclarationDuChoix } };
 
 /** La fenêtre `fenetre` (une donnée de frontière) a-t-elle des choix ? */

@@ -19,7 +19,7 @@ import { computeChargeReach, computeRunReach, displayedReach } from './combatFlo
 import { ACTIONS, findActionById } from '../data/index';
 import { unSiegeAgit } from './netOwnership';
 import type { Jeu } from './etat';
-import type { ActionDeClasse } from './intentionsDeSiege';
+import type { ActionDeClasse } from './classesDesActions';
 import { armerLOffre, refusDuGeste } from './actionRegistry';
 import type { VerbesDeLaBarre } from './actionsDuNoyau';
 import type { IdDIntention } from './designations';

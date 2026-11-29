@@ -23,6 +23,8 @@ import type { Jeton } from './plateforme';
 import { gesteDeLOffre, offreDeId, type ContexteDOffre } from './actionRegistry';
 import { garanti } from '../lib/garanti';
 import type { DocumentDAuteur } from './campagne';
+import { nomDuSiege, worldSeat } from './sieges';
+import { t } from '../i18n';
 
 /** Les entrées d'un banc : l'état de départ fusionné à `etatInitialDuJeu()` sur l'écran de la campagne, où se joue la
  *  partie (la barre de l'actif n'est ouverte que là, `etatDeLaBarre`), et les entrées de D8 (`EntreesDeLaPartie`), par
@@ -143,3 +145,6 @@ function poserLeBanc({ etat, ...entrees }: EntreesDuBanc): BancPose {
 
 /** Le document d'auteur remis (`DocumentDAuteur`) ; `null` sans document, ou pour un document de naufrage. */
 export const documentDAuteur = (s: Pick<Jeu, 'document'>): DocumentDAuteur | null => (s.document?.genre === 'auteur' ? s.document : null);
+
+/** Le refus d'une décision de groupe au siège qui ne la tient pas : il nomme le siège du monde (`worldSeat`), #4813. */
+export const refusAuSiegeDuMonde = (s: Pick<Jeu, 'net'>): string => t('groupe.refus.siege', { siege: nomDuSiege(s.net, worldSeat(s)) });

@@ -52,14 +52,14 @@ export const cleDuGeste = (g: GesteDuJeu): string => {
   return `${g.verbe}${cible ? `@${cible}` : ''}${g.toutes ? '*' : ''}${axe ? `#${axe}` : ''}`;
 };
 
-/** Qui ferme une fenêtre (`fenetreFermer`) : le siège de son propriétaire (`owner`), l'hôte seul, ou le quorum
- *  (`quorum` : l'appel d'un siège le marque prêt dans le `readyBySeat` de son pending, et la fenêtre se ferme quand les
- *  sièges requis le sont, `quorumAtteint`). */
-export type QuiFermeLaFenetre = 'hote' | 'proprietaire' | 'quorum';
+/** Qui ferme une fenêtre (`fenetreFermer`) : le siège de son propriétaire (`owner`), le siège du monde (`monde` : la
+ *  décision de groupe, `worldSeat`, #4813), ou le quorum (`quorum` : l'appel d'un siège le marque prêt dans le
+ *  `readyBySeat` de son pending, et la fenêtre se ferme quand les sièges requis le sont, `quorumAtteint`). */
+export type QuiFermeLaFenetre = 'monde' | 'proprietaire' | 'quorum';
 
-/** Qui valide une fenêtre (`fenetreValider`) : comme qui la ferme, ou l'hôte au quorum (`hoteAuQuorum` : l'appel d'un
- *  siège le marque prêt, l'appel de l'hôte valide la fenêtre une fois le quorum atteint). */
-export type QuiValideLaFenetre = QuiFermeLaFenetre | 'hoteAuQuorum';
+/** Qui valide une fenêtre (`fenetreValider`) : comme qui la ferme, ou le monde au quorum (`mondeAuQuorum` : l'appel d'un
+ *  siège le marque prêt, l'appel du siège du monde valide la fenêtre une fois le quorum atteint). */
+export type QuiValideLaFenetre = QuiFermeLaFenetre | 'mondeAuQuorum';
 
 /** Une rangée d'une fenêtre à plusieurs jets : l'id que ses verbes désignent (`pid`). */
 export interface RangeeDeFenetre { id: string; interactive?: boolean; result?: unknown }
@@ -188,12 +188,12 @@ export const MODAL_DEFS = [
   // post-opératoire (LDB 10 l.184) est un jet INFLUENÇABLE qui doit passer AU-DESSUS du panneau ; à sa
   // clôture l'infirmerie RÉAPPARAÎT (même patron que `soins` cédant à `infirmerie`).
   { key: 'infirmerie', when: (s) => !!s.medic && !s.pendingCascade, owner: decideurDuSoin, auto: { mode: 'hostOnly' }, covers: ['pendingSurgery'], flux: ['soins', 'chirurgie'], sortie: 'proprietaire', sortieFermee: (s) => (soinEnCours(s) ? 'soinEnCours' : null) }, // pendingHeal COUVERT par 'heal' ci-dessous (l'infirmerie le lit aussi, mais n'en est pas l'unique propriétaire)
-  // Repos (nuit) : chacun règle SES héros et se dit prêt, l'hôte dort au quorum — modale chez tous.
-  { key: 'repos', when: (s) => !!s.pendingRest, owner: () => '*', auto: { mode: 'hostOnly' }, covers: ['pendingRest'], validation: 'hoteAuQuorum', sortie: 'hote', sortieFermee: (s) => (s.pendingRest?.travelHalt ? 'halteDeVoyage' : null) },
-  // Conseil de bord (paie hebdomadaire + Moral, #229) : décision de bourse PARTAGÉE → l'hôte seul (comme
+  // Repos (nuit) : chacun règle SES héros et se dit prêt, le siège du monde dort au quorum — modale chez tous.
+  { key: 'repos', when: (s) => !!s.pendingRest, owner: () => '*', auto: { mode: 'hostOnly' }, covers: ['pendingRest'], validation: 'mondeAuQuorum', sortie: 'monde', sortieFermee: (s) => (s.pendingRest?.travelHalt ? 'halteDeVoyage' : null) },
+  // Conseil de bord (paie hebdomadaire + Moral, #229) : décision de bourse PARTAGÉE → le siège du monde (comme
   // les autres actions à l'argent du groupe, `CHOIX_DES_FENETRES.conseil`) ; hors-combat, jamais auto (la cadence
   // auto ne l'ouvre pas).
-  { key: 'conseil', when: (s) => !!s.pendingCouncil, owner: () => undefined, auto: { mode: 'hostOnly' }, covers: ['pendingCouncil'], sortie: 'hote', sortieFermee: (s) => (s.pendingCouncil?.phase === 'bilan' ? null : 'paieDue') },
+  { key: 'conseil', when: (s) => !!s.pendingCouncil, owner: () => WORLD_STEP_OWNER, auto: { mode: 'hostOnly' }, covers: ['pendingCouncil'], sortie: 'monde', sortieFermee: (s) => (s.pendingCouncil?.phase === 'bilan' ? null : 'paieDue') },
   { key: 'soins', when: (s) => !!s.pendingHeal && !s.medic, owner: (s) => s.pendingHeal?.healerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'soins' }, { verbe: 'jetValider', flux: 'soins' }] }, covers: ['pendingHeal'], flux: ['soins'] },
   // (Le Contre-sort (Dissipation) est une RÉACTION au Sort figé dans `pendingCast`, rendue DANS la
   //  modale `cast` ci-dessous : une rangée `RollRow` par contre-lanceur (`pendingCounterspell
@@ -337,12 +337,12 @@ export type IssueDeFenetre = 'validation' | 'sortie';
 export const HORS_MODAL = [
   { key: 'marchandage', pendingKey: 'pendingBargain', tientLaMain: true, owner: (s) => s.pendingBargain?.playerId, flux: ['marchandage'] }, // Marchandage (écran Marché, billet de la carte du monde)
   { key: 'evaluation', pendingKey: 'pendingAppraise', tientLaMain: true, owner: (s) => s.pendingAppraise?.actorId, flux: ['evaluation'] }, // Évaluation/Détection (écran Marché/Compendium)
-  { key: 'butin', pendingKey: 'pendingLoot', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'hote' }, // Butin hors victoire : chacun voit qui l'emporte
+  { key: 'butin', pendingKey: 'pendingLoot', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'monde' }, // Butin hors victoire : chacun voit qui l'emporte
   { key: 'victoire', pendingKey: 'pendingVictory', tientLaMain: true, owner: () => '*', verbes: ['evaluerLObjet'], sortie: 'quorum', drive: 'sortie' }, // Écran de victoire : chaque siège se dit prêt, le quorum le ferme
   { key: 'viseeDeSiege', pendingKey: 'pendingSiegeAim', tientLaMain: true, owner: (s) => s.pendingSiegeAim?.gunnerId, verbes: ['cliquerLaCase'], sortie: 'proprietaire' }, // Placeur de case (ciblage carte, pas de modale) : le clic de case dépose l'impact
   { key: 'interaction', pendingKey: 'pendingInteract', tientLaMain: false, owner: () => undefined }, // Interaction de décor : hôte (pas de héros structuré porté par le pending)
   { key: 'debutDuRound', pendingKey: 'pendingRoundStart', tientLaMain: true, owner: () => '*', verbes: ['cliquerLaCase'], validation: 'quorum', drive: 'validation' }, // Pause de début de Round (fenêtre Chance) : chaque siège se dit prêt, le quorum lance le Round ; le clic du combattant tire la visée armée (Tir rapide)
-  { key: 'activitesEnMer', pendingKey: 'pendingSeaActivities', tientLaMain: true, owner: () => '*', validation: 'hote' }, // Activités hebdomadaires en mer : chaque siège choisit pour ses héros, l'hôte valide la semaine
+  { key: 'activitesEnMer', pendingKey: 'pendingSeaActivities', tientLaMain: true, owner: () => '*', validation: 'monde' }, // Activités hebdomadaires en mer : chaque siège choisit pour ses héros, le siège du monde valide la semaine
   { key: 'relacheATerre', pendingKey: 'pendingShoreLeave', tientLaMain: true, owner: () => '*' }, // Relâche à terre (MDG 15) : décision de groupe
   { key: 'campagne', pendingKey: 'pendingCampaign', tientLaMain: false, owner: () => undefined }, // Campagne choisie au menu : un écran de l'hôte avant tout siège, que « Lancer » charge
   { key: 'commandes', pendingKey: 'pendingOrders', tientLaMain: false, owner: () => undefined }, // Commandes d'interlude : dépense de bourse de groupe, hôte
@@ -352,11 +352,11 @@ export const HORS_MODAL = [
   { key: 'secondeFrappe', pendingKey: 'pendingDualStrike', tientLaMain: true, owner: (s) => s.pendingDualStrike?.attackerId, verbes: ['cliquerLaCase'], sortie: 'proprietaire' },
   { key: 'fileDuJournal', pendingKey: 'pendingLogQueue', tientLaMain: false, owner: () => undefined }, // File de journal DIFFÉRÉE : système, drainée automatiquement (pas d'acteur)
   // Cadre de campagne (#717) : rideau d'ouverture et récap de fin de chapitre — des ÉCRANS
-  // (`ScreenShell`), pas des modales de combat, et des gestes d'HÔTE (l'ouverture est un rideau, la
-  // clôture de séance vit déjà chez l'hôte) : aucun ready-check, l'hôte les valide.
-  { key: 'ouverture', pendingKey: 'pendingOuverture', tientLaMain: true, owner: () => undefined, validation: 'hote' },
-  { key: 'finDeChapitre', pendingKey: 'pendingChapterRecap', tientLaMain: true, owner: () => undefined, validation: 'hote', sortie: 'hote' },
-  { key: 'depart', pendingKey: 'pendingDeparture', tientLaMain: true, owner: () => undefined, validation: 'hote', sortie: 'hote' }, // Porte de départ de nuit (carte du monde) : l'hôte attend l'aube, ou reste (#340)
+  // (`ScreenShell`), pas des modales de combat, et des décisions de groupe : aucun ready-check, le siège du monde les
+  // valide.
+  { key: 'ouverture', pendingKey: 'pendingOuverture', tientLaMain: true, owner: () => WORLD_STEP_OWNER, validation: 'monde' },
+  { key: 'finDeChapitre', pendingKey: 'pendingChapterRecap', tientLaMain: true, owner: () => WORLD_STEP_OWNER, validation: 'monde', sortie: 'monde' },
+  { key: 'depart', pendingKey: 'pendingDeparture', tientLaMain: true, owner: () => WORLD_STEP_OWNER, validation: 'monde', sortie: 'monde' }, // Porte de départ de nuit (carte du monde) : le siège du monde attend l'aube, ou reste (#340)
 ] as const satisfies readonly HorsModalDef[];
 
 /** Les mêmes fenêtres indexées par leur `pending*` (#1016) — `netOwnership` y prend l'owner du CLIC
@@ -382,12 +382,12 @@ export interface SurfaceHorsPendingDef<K extends string = string> {
   ouverte?: (s: ArbiterState) => boolean;
   /** Qui la possède, pour un choix de son propriétaire ; sans lui : aucun siège. */
   owner?: (s: ArbiterState) => string | undefined;
-  /** La surface se ferme (`fenetreFermer`), par l'hôte : aucun siège ne la possède. */
-  sortie?: 'hote';
+  /** La surface se ferme (`fenetreFermer`), par le siège du monde : aucun combattant ne la possède. */
+  sortie?: 'monde';
   /** Ce qui ferme sa sortie maintenant, comme `ModalDef.sortieFermee`. */
   sortieFermee?: (s: ArbiterState) => FermetureDuJet | null;
-  /** La surface se valide (`fenetreValider`), par l'hôte. */
-  validation?: 'hote';
+  /** La surface se valide (`fenetreValider`), par le siège du monde. */
+  validation?: 'monde';
   /** L'issue que son drive joue, comme `HorsModalDef.drive`. */
   drive?: IssueDeFenetre;
 }
@@ -400,37 +400,37 @@ const defaiteDuCombat = (s: ArbiterState): boolean => s.mode === 'battle' && s.b
 
 export const SURFACES_HORS_PENDING = [
   // L'échoppe se valide par la répartition des achats entre les héros.
-  { key: 'marchand', tientLaMain: (s) => !!s.merchant, validation: 'hote', sortie: 'hote' },
-  { key: 'jeuxDeTaverne', tientLaMain: (s) => !!s.tavernGames, sortie: 'hote' },
-  { key: 'document', tientLaMain: (s) => !!s.document, sortie: 'hote' },
+  { key: 'marchand', tientLaMain: (s) => !!s.merchant, validation: 'monde', sortie: 'monde' },
+  { key: 'jeuxDeTaverne', tientLaMain: (s) => !!s.tavernGames, sortie: 'monde' },
+  { key: 'document', tientLaMain: (s) => !!s.document, sortie: 'monde' },
   // Montées en EXPLORATION seulement (`ui/CampaignView`) : hors de ce mode, le slot n'a pas d'écran.
-  { key: 'carteDuMonde', tientLaMain: (s) => !!s.worldMapOpen && s.mode === 'exploration', sortie: 'hote' },
-  { key: 'port', tientLaMain: (s) => !!s.port && s.mode === 'exploration', sortie: 'hote' },
-  { key: 'marcheDeTerre', tientLaMain: (s) => !!s.landMarket && s.mode === 'exploration', sortie: 'hote' },
+  { key: 'carteDuMonde', tientLaMain: (s) => !!s.worldMapOpen && s.mode === 'exploration', sortie: 'monde' },
+  { key: 'port', tientLaMain: (s) => !!s.port && s.mode === 'exploration', sortie: 'monde' },
+  { key: 'marcheDeTerre', tientLaMain: (s) => !!s.landMarket && s.mode === 'exploration', sortie: 'monde' },
   // Le récit de voyage attend la conversation et la carte (`ui/CampaignView`) ; la fin de séance, la conversation, et
   // celle du récap de chapitre se termine avec lui (`seanceDuChapitre`).
-  { key: 'recitDeVoyage', tientLaMain: (s) => !!s.travelRecap && s.mode === 'exploration' && !s.dialogue && !s.worldMapOpen, sortie: 'hote' },
-  { key: 'finDeSeance', tientLaMain: (s) => !!s.finDeSeance && !s.dialogue, validation: 'hote', sortie: 'hote', sortieFermee: seanceDuChapitre },
+  { key: 'recitDeVoyage', tientLaMain: (s) => !!s.travelRecap && s.mode === 'exploration' && !s.dialogue && !s.worldMapOpen, sortie: 'monde' },
+  { key: 'finDeSeance', tientLaMain: (s) => !!s.finDeSeance && !s.dialogue, validation: 'monde', sortie: 'monde', sortieFermee: seanceDuChapitre },
   // L'écran du lieu où se tient le groupe, sous les écrans de ses services, la carte et le récit de l'arrivée ; sa
   // sortie, « Explorer », entre dans la scène du lieu.
-  { key: 'ecranDuLieu', tientLaMain: (s) => !!s.lieuOuvert && s.mode === 'exploration' && !s.travelPlan && !s.dialogue, sortie: 'hote' },
+  { key: 'ecranDuLieu', tientLaMain: (s) => !!s.lieuOuvert && s.mode === 'exploration' && !s.travelPlan && !s.dialogue, sortie: 'monde' },
   // La conversation (#1262) : la scène la porte, elle ne tient pas la main ; sa réponse est une décision de groupe, au
   // siège du MONDE (`ownsGroupDecision`).
   { key: 'dialogue', tientLaMain: () => false, ouverte: (s) => !!s.dialogue, owner: () => WORLD_STEP_OWNER },
   // L'anéantissement du groupe hors combat (`partyWiped`) ; la défaite d'un combat, repli dans le combat d'une
   // bataille de masse (ADE II 08), sinon défaite.
-  { key: 'aneantissement', tientLaMain: (s) => !!s.partyWiped, sortie: 'hote' },
-  { key: 'repli', tientLaMain: (s) => defaiteDuCombat(s) && !!s.massBattle?.combatScene, sortie: 'hote', drive: 'sortie' },
-  { key: 'defaite', tientLaMain: (s) => defaiteDuCombat(s) && !s.massBattle?.combatScene, sortie: 'hote', drive: 'sortie' },
+  { key: 'aneantissement', tientLaMain: (s) => !!s.partyWiped, sortie: 'monde' },
+  { key: 'repli', tientLaMain: (s) => defaiteDuCombat(s) && !!s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
+  { key: 'defaite', tientLaMain: (s) => defaiteDuCombat(s) && !s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
   // La bataille de masse tient la main sur son écran ; elle est ouverte aussi pendant sa préparation, que joue l'interlude
   // (ADE II 08 l.65), et ne s'y termine pas.
   {
     key: 'batailleDeMasse', tientLaMain: (s) => !!s.massBattle && s.screen === 'massBattle',
     ouverte: (s) => !!s.massBattle && (s.screen === 'massBattle' || s.massBattle.phase === 'prep'),
-    validation: 'hote', sortie: 'hote', sortieFermee: (s) => (s.screen === 'massBattle' ? null : 'preparationDeBataille'),
+    validation: 'monde', sortie: 'monde', sortieFermee: (s) => (s.screen === 'massBattle' ? null : 'preparationDeBataille'),
   },
-  // L'interlude (LDB 22-23) : l'hôte le clôt.
-  { key: 'interlude', tientLaMain: (s) => !!s.interlude, validation: 'hote' },
+  // L'interlude (LDB 22-23) : le siège du monde le clôt.
+  { key: 'interlude', tientLaMain: (s) => !!s.interlude, validation: 'monde' },
   // Un ÉCRAN plein autre que celui du jeu (groupe, interlude, `compendium`…) : la scène n'est pas à l'écran.
   { key: 'ecranPlein', tientLaMain: (s) => s.screen !== 'campaign' },
 ] as const satisfies readonly SurfaceHorsPendingDef[];

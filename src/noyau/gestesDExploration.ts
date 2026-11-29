@@ -7,8 +7,8 @@
  * hors dialogue (`designerLeMeneur`), la carte du monde quand le groupe est à l'un de ses lieux ou en voyage (`ouvrirLaCarte`), l'écran du lieu où il se tient
  * (`ouvrirLeLieu`), puis les dénivelés qu'il borderait ailleurs à son étage (`gesteDeDenivele`), le plus proche de chaque libellé, du
  * plus proche au plus lointain. Ce qui ne se joue pas depuis sa case se rejoint par le chemin du groupe (`exploreMovePlan`), joué par
- * le clic de sa case (`cliquerLaCase`), comme un saut. La marche et la désignation du meneur sont refusées hors du siège du
- * monde (`DECISIONS_DE_GROUPE`, `refusDeDecisionDeGroupe`).
+ * le clic de sa case (`cliquerLaCase`), comme un saut. La marche et les verbes de la classe `monde` sont refusés hors du
+ * siège du monde (`DECISIONS_DE_GROUPE`, `refusDeDecisionDeGroupe`).
  */
 import { aretesUtilisables, casesADenivele } from './aretes';
 import { aretesOffertes, GESTES_DEPLACANTS, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
@@ -17,6 +17,7 @@ import { triggersEnJeu } from './monde/decouvertePorteSecrete';
 import { offresDExploration } from './interactionsDExploration';
 import { estDebout, meneurDuMonde } from './monde/combatants';
 import { refusDeDecisionDeGroupe } from './netOwnership';
+import { ACTIONS_DU_MONDE } from './classesDesActions';
 import { cheminsDuGroupe, exploreMovePlan, optionsDeCheminDuGroupe } from './monde/exploreNav';
 import { memeCase } from './monde/seating';
 import { atterrissagesDeSaut, type CheminsDepuis, type Pt } from './monde/path';
@@ -45,9 +46,9 @@ function marcheVers(s: Jeu, chemins: CheminsDepuis, vers: Pt): { gestes: GesteDu
 
 const estTransition = (e: Effect): e is Extract<Effect, { type: 'transition' }> => e.type === 'transition';
 
-/** Les verbes d'une décision de groupe hors combat, au siège du monde (`ownsGroupDecision`, #4530) : la marche du groupe
- *  et la désignation du meneur. */
-const DECISIONS_DE_GROUPE: ReadonlySet<GesteDuNoyau['verbe']> = new Set(['cliquerLaCase', 'designerLeMeneur']);
+/** Les verbes d'une décision de groupe hors combat, au siège du monde (`ownsGroupDecision`, #4530, #4813) : la marche du
+ *  groupe (`cliquerLaCase`) et la classe `monde`. */
+const DECISIONS_DE_GROUPE: ReadonlySet<GesteDuNoyau['verbe']> = new Set<GesteDuNoyau['verbe']>(['cliquerLaCase', ...ACTIONS_DU_MONDE]);
 
 /** Les gestes d'exploration du groupe ; aucun hors exploration. */
 export function gestesDExploration(s: Jeu): GesteDExploration[] {

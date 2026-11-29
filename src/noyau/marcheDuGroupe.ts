@@ -2,7 +2,6 @@
 import { groupePosable, toggleDoorIn, type Scene } from './monde/scene';
 import { releaseSeat, RANG_MENEUR, memeCase } from './monde/seating';
 import { poserCapDuGroupe, meneurDuMonde, capDuGroupe, estDebout } from './monde/combatants';
-import { refusDeDecisionDeGroupe } from './netOwnership';
 import { facingToward, rotateDir8 } from '../geometry/dir8';
 import { bus, EVT } from './bus';
 import { checkTriggers, jouerFlowEntier, runFlow } from './combatEffects';
@@ -149,8 +148,6 @@ export function creerActionsDeMarche(get: Get, set: Set) {
     designerLeMeneur: (heroId) => {
       const etat = get();
       if (etat.battle) return void refuserGeste(get, set, t('meneur.refus.enCombat'));
-      const refus = refusDeDecisionDeGroupe(etat);
-      if (refus) return void refuserGeste(get, set, refus);
       const heros = etat.party.find((h) => h.id === heroId);
       if (!heros) return void refuserGeste(get, set, t('meneur.refus.horsDuGroupe', { id: heroId }));
       if (!estDebout(heros)) return void refuserGeste(get, set, t('meneur.refus.aTerre', { heros: nomDe(heros) }));

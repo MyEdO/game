@@ -6,7 +6,7 @@
  * Trois verrous :
  *  - FAIL-FAST de construction : deux groupes qui fournissent la même clé lèvent un litige NOMINATIF
  *    (l'écrasement silencieux ferait changer un verbe de route sans qu'aucun test ne le voie) ;
- *  - DISJONCTION des familles (jet / nominatives) — l'ordre des groupes
+ *  - DISJONCTION des familles (jet / monde / nominatives) — l'ordre des groupes
  *    ne décide de RIEN tant qu'elles ne se recoupent pas, et le fail-fast l'exige ;
  *  - FRONTIÈRE table ⇄ repli : ce qui n'est pas routé tombe sur `repliUniversel`, dont la population
  *    est COMPTÉE ici (une route trop large déplacerait ce compte).
@@ -17,9 +17,11 @@ import { join } from 'node:path';
 import { ROUTES, buildRoutes, type Route } from './netOwnership';
 import { NOM_DU_VERBE_DE_JET } from './flowVerbs';
 import { GUEST_INTENTS, INTERLUDE_INTENTS, PARTY_INTENTS } from './intentionsDeSiege';
+import { ACTIONS_DU_MONDE } from './classesDesActions';
 
 const JET = Object.values(NOM_DU_VERBE_DE_JET);
-const DERIVEES = new Set<string>(JET);
+const MONDE: string[] = [...ACTIONS_DU_MONDE];
+const DERIVEES = new Set<string>([...JET, ...MONDE]);
 /** Routes NOMINATIVES : celles que la table pose à la main (le reste vient des registres feuilles). */
 const NOM = [...ROUTES.keys()].filter((a) => !DERIVEES.has(a));
 
@@ -40,18 +42,18 @@ describe('#1051 — construction de la table : fail-fast sur clé dupliquée', (
     expect(t.get('fenetreValider')!.rule({} as never, 0, [])).toBe(false);
   });
 
-  it('une clé se nomme par un verbe invité ou de jet (#3371 §3.5)', () => {
+  it('une clé se nomme par un verbe invité, du monde ou de jet (#3371 §3.5)', () => {
     // @ts-expect-error aucun verbe ne porte ce nom
     const inconnue = buildRoutes([['intentQuiNExistePas', R]]);
     // @ts-expect-error verbe de l’hôte
-    const deLHote = buildRoutes([['ouvrirLeRepos', R]]);
+    const deLHote = buildRoutes([['affecterLeSiegeMJ', R]]);
     expect([inconnue, deLHote].map((t) => t.size)).toEqual([1, 1]);
   });
 });
 
 describe('#1051 — les familles de routes sont DISJOINTES (invariant verrouillé par le fail-fast)', () => {
   const inter = (a: string[], b: string[]) => a.filter((x) => b.includes(x));
-  const fams: Record<string, string[]> = { JET, NOM };
+  const fams: Record<string, string[]> = { JET, MONDE, NOM };
 
   it('aucune intersection entre les familles', () => {
     const collisions: string[] = [];
@@ -72,8 +74,8 @@ describe('#1051 — les familles de routes sont DISJOINTES (invariant verrouill�
   });
 
   it('la table est exactement l’union des familles', () => {
-    expect(ROUTES.size).toBe(JET.length + NOM.length);
-    expect([...ROUTES.keys()].sort()).toEqual([...JET, ...NOM].sort());
+    expect(ROUTES.size).toBe(JET.length + MONDE.length + NOM.length);
+    expect([...ROUTES.keys()].sort()).toEqual([...JET, ...MONDE, ...NOM].sort());
   });
 });
 

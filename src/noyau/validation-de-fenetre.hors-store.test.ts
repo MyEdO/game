@@ -6,7 +6,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
@@ -19,8 +19,8 @@ const RECAP = { titre: 'C', px: 0, chronique: [], tombes: [], lieux: [] };
 /** La fin de séance qu'ouvre le récap de chapitre avec lui (`armChapterRecap`). */
 const SEANCE = { heros: {}, groupe: {} };
 
-/** Chaque fenêtre que l'hôte seul valide, et l'état qui l'ouvre. */
-const FENETRES_DE_L_HOTE: readonly (readonly [FenetreAValider, Record<string, unknown>])[] = [
+/** Chaque fenêtre que le siège du monde valide, et l'état qui l'ouvre. */
+const FENETRES_DU_MONDE: readonly (readonly [FenetreAValider, Record<string, unknown>])[] = [
   ['ouverture', { pendingOuverture: { titre: 'O' } }],
   ['finDeChapitre', { pendingChapterRecap: RECAP, finDeSeance: SEANCE }],
   ['finDeSeance', { finDeSeance: SEANCE }],
@@ -47,15 +47,15 @@ describe('fenetreValider', () => {
     expect(intentAllowedFor({ ...banc.getState(), net: { ...banc.getState().net, mode: 'hote' } }, 0, 'fenetreValider', ['finDeChapitre']), 'fenêtre fermée : aucun siège').toBe(false);
   });
 
-  it.each(FENETRES_DE_L_HOTE)('la validation de l’hôte reste à l’hôte (%s) : refusée dans l’état d’un invité, et au siège d’un invité', (fenetre, ouverte) => {
+  it.each(FENETRES_DU_MONDE)('la validation du monde suit le siège du monde (%s) : refusée dans l’état d’un invité qui ne le tient pas, et à son siège', (fenetre, ouverte) => {
     const banc = ouvrirLeBanc();
-    banc.setState({ ...ouverte, net: { ...banc.getState().net, mode: 'invite' } } as never);
+    banc.setState({ ...ouverte, net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } } as never);
     const avant = banc.getState();
     banc.getState().fenetreValider(fenetre);
-    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('validation.refus.hoteSeul'));
+    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(refusAuSiegeDuMonde(banc.getState()));
     for (const cle of Object.keys(ouverte)) expect((banc.getState() as unknown as Record<string, unknown>)[cle], 'la fenêtre reste ouverte').toBe((avant as unknown as Record<string, unknown>)[cle]);
 
-    banc.setState({ net: { ...banc.getState().net, mode: 'hote' } });
+    banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 0 } });
     expect(intentAllowedFor(banc.getState(), 1, 'fenetreValider', [fenetre])).toBe(false);
     expect(intentAllowedFor(banc.getState(), 0, 'fenetreValider', [fenetre])).toBe(true);
   });

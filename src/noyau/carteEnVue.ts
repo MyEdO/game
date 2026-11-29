@@ -9,6 +9,7 @@ import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { CADRE, lieuDuGroupe, otherEnd, placeById, positionsDeRendu, routesCliquables, visiblePlaces, type MapPlace, type WorldMap } from './worldMap';
 import { devisDeTrajet, refusDeDepart } from './travelFlow';
+import { refusDeDecisionDeGroupe } from './netOwnership';
 import { condCtx } from './bourseFlow';
 import { partyFullyMounted } from '../engine/mountTravel';
 import { distanceDeRoute, travelModeLabels, type Distance, type TravelMode } from '../engine/travel';
@@ -54,8 +55,10 @@ export function modesDuTrajet(modes: readonly TravelMode[], groupeMonte: boolean
   return montureImplicite ? [...modes, 'monture'] : modes;
 }
 
-/** Chaque trajet que la carte trace depuis le lieu `ici` (`routesCliquables`) et ses modes. PUR. */
+/** Chaque trajet que la carte trace depuis le lieu `ici` (`routesCliquables`) et ses modes, le départ refusé au siège qui
+ *  ne tient pas la décision de groupe (`refusDeDecisionDeGroupe`). PUR. */
 export function trajetsDepuis(s: Jeu, map: WorldMap, ici: MapPlace): TrajetEnVue[] {
+  const duMonde = refusDeDecisionDeGroupe(s);
   const groupeMonte = !!rule('voyage-allures') && partyFullyMounted(s.party, s.possessions);
   return routesCliquables(map, ici.id, condCtx(() => s)).map(({ route }): TrajetEnVue => ({
     route: route.id,
@@ -65,7 +68,7 @@ export function trajetsDepuis(s: Jeu, map: WorldMap, ici: MapPlace): TrajetEnVue
     modes: modesDuTrajet(route.modes, groupeMonte).map((mode) => ({
       mode: modeEnVue(mode),
       geste: { verbe: 'partirEnVoyage', args: [route.id, mode] },
-      refus: refusDeDepart(s, route.id, mode),
+      refus: duMonde ?? refusDeDepart(s, route.id, mode),
       jours: devisDeTrajet(s, route, ici.id, mode).plan?.days ?? null,
     })),
   }));

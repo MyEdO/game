@@ -83,9 +83,9 @@ describe('Effect `document` — chaque document se lit avant la suite', () => {
     expect(get().flags['reste-du-lot']).toBe(true);
   });
 
-  it('chez l’invité, fermer ne rejoue rien : l’hôte tient le Flow', () => {
+  it('chez un invité hors du siège du monde, fermer ne rejoue rien : le siège du monde tient le Flow', () => {
     runFlow(get, banc.setState, { kind: 'sequence', etapes: [remettre('doc-heritage'), { kind: 'effet', effet: { type: 'setFlag', flag: 'suite' } }] });
-    banc.setState({ net: { ...get().net, mode: 'invite' } });
+    banc.setState({ net: { ...get().net, mode: 'invite', mySeat: 1 } });
     get().fenetreFermer('document');
     expect(documentDAuteur(get())?.title).toBe('Document 3 : L’héritage');
     expect(get().flags.suite).toBeUndefined();
