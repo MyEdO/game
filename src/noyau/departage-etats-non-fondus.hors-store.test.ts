@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { acheterAuMarche, deDuMarchandeur, etapeCourante, poserLeDeDuMarchandeur } from './cargaison.testkit';
+import { acheterAuMarche, deDuMarchandeur, marchander, poserLeDeDuMarchandeur } from './cargaison.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -12,7 +12,6 @@ import { acheterALaHalle } from './landMarketFlow';
 import { testValue, skillBaseValue } from '../engine/skills';
 import { addCondition, COND } from '../engine/conditions';
 import type { Possession } from '../engine/possession';
-import type { CascadeStep } from './pendings';
 import type { Combatant, SkillInstance } from '../engine/types';
 
 let banc: Banc;
@@ -68,7 +67,7 @@ function setupPort(party: Combatant[]): void {
  *  (`NUE + ETAT`) et la Compétence NUE — la seule fenêtre où le critère de départage se voit —, joué au dé qui égalise
  *  les DR (le héros RÉUSSIT), puis validé ; rend la ligne qui le dit. */
 function departageEtLit(): string {
-  const etape = etapeCourante(get);
+  const etape = marchander(get);
   const marchand = etape.meta!.opposed!.aT.base!;
   expect(marchand).toBeGreaterThan(NUE + ETAT); // la valeur de Test EMPOISONNÉE perdrait (le piège)
   expect(marchand).toBeLessThan(NUE); // …la Compétence NUE, elle, l'emporte (l.160)
@@ -88,7 +87,7 @@ describe('#1153 L2 — PORT : l’État ne se fond plus dans la grandeur du dép
     setupPort([leader]);
     seedBattleRng(1);
     acheterAuMarche(get, 'port', 'vessel', 'bois-mer', LOT_ENC);
-    const step = get().pendingCascade!.participants[0] as CascadeStep;
+    const step = marchander(get);
     expect(testValue(leader, { skill: { id: 'marchandage' } })).toBe(NUE + ETAT); // l'État pèse sur la valeur de Test…
     expect(step.base).toBe(NUE); // …mais PAS sur la Compétence (LDB 09 l.17)
     expect(step.target).toBe(NUE + ETAT); // CIBLE INVARIANTE : elle reste la valeur de Test fondue

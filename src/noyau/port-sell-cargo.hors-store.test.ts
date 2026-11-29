@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { acheterAuMarche, deDuMarchandeur, etapeCourante, marchanderEtLire, ouvrirLeMarchandageDeVente } from './cargaison.testkit';
+import { acheterAuMarche, deDuMarchandeur, marchander, marchanderEtLire, ouvrirLeMarchandageDeVente } from './cargaison.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { t } from '../i18n';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -93,7 +93,7 @@ describe('la vente de cargaison au port — cascade Ragot → acheteur → March
   });
 
   it('port SANS relation au bien, cible d’acheteur NULLE (Taille 0) → aucun marchand intéressé, cargaison intacte', async () => {
-    setup({ taille: 0, richesse: 1, production: [] }, [], 40);
+    setup({ taille: 0, richesse: 1, production: [] }, [tousLesHerosDeScenario(idsDeTest)[0]], 40);
     seedBattleRng(2);
     get().fenetreChoisir('port', 'vendre', 'lot-1');
     await drain();
@@ -230,7 +230,7 @@ describe('Marchandage portuaire et Négociateur (MDG 15 l.335/385 → LDB 59 l.4
     setSkill(hero, 'marchandage', 90);
     setupBuy([hero]);
     lesDesA(1, 95, () => acheterAuMarche(get, 'port', 'vessel', 'bois-mer', 20));
-    expect(marchandeEtLit(deDuMarchandeur(etapeCourante(get), 6))).toMatch(/remise de 30 %/);
+    expect(marchandeEtLit(deDuMarchandeur(marchander(get), 6))).toMatch(/remise de 30 %/);
   });
 
   it('vente : l’acheteur Négociateur l’emporte de moins de 6 DR → le prix d’offre baisse de 20 %', () => {

@@ -40,15 +40,35 @@ export const etapeCourante = (get: () => Jeu): CascadeStep => {
   return garanti(p.participants[p.cursor], p.cursor, 'étape courante');
 };
 
-/** Joue la recherche d'acheteur courante, son dé de monde posé à 1 (l'acheteur est trouvé), puis ouvre le Marchandage
- *  de vente qu'elle enchaîne, les dés du marchand tombant à `d10` et `d100` (`lesDesA`) ; `reprendre` rejoue ce que
- *  l'enchaînement a différé. */
-export function ouvrirLeMarchandageDeVente(get: () => Jeu, reprendre: () => void, d10: number, d100: number): CascadeStep {
+/** Tranche l'étape de choix courante par l'option `cle`, puis la valide. */
+export function trancher(get: () => Jeu, cle: string): void {
+  get().jetRegler('cascade', 'choix', cle, etapeCourante(get).id);
+  get().jetValider('cascade');
+}
+
+/** Tranche par « Marchander » l'étape de choix de négoce courante qui le propose (achat, vente) ; rend l'étape courante
+ *  qui suit : le Marchandage inséré, ou l'étape telle quelle sans l'option (aucun marchandeur). */
+export function marchander(get: () => Jeu): CascadeStep {
+  if (etapeCourante(get).options?.some((o) => o.key === 'marchander')) trancher(get, 'marchander');
+  return etapeCourante(get);
+}
+
+/** Joue la recherche d'acheteur courante, son dé de monde posé à `de`, les dés du marchand tombant à `d10` et `d100`
+ *  (`lesDesA`) ; `reprendre` rejoue ce que l'enchaînement a différé. Rend l'étape qui s'ouvre ensuite. */
+export function trouverLAcheteur(get: () => Jeu, reprendre: () => void, de: number, d10: number, d100: number): CascadeStep | undefined {
   const id = etapeCourante(get).id;
   get().jetLancer('cascade', id);
-  get().jetImposerLeResultat('cascade', 1, id);
+  get().jetImposerLeResultat('cascade', de, id);
   lesDesA(d10, d100, () => { get().jetValider('cascade'); reprendre(); });
-  return etapeCourante(get);
+  const p = get().pendingCascade;
+  return p?.participants[p.cursor];
+}
+
+/** `trouverLAcheteur` au dé 1 (l'acheteur est trouvé), puis « Marchander » (`marchander`) : rend le Marchandage de
+ *  vente, ou sans marchandeur la conclusion. */
+export function ouvrirLeMarchandageDeVente(get: () => Jeu, reprendre: () => void, d10: number, d100: number): CascadeStep {
+  trouverLAcheteur(get, reprendre, 1, d10, d100);
+  return marchander(get);
 }
 
 /** Pose le d100 `d100` du marchandeur sur l'étape de Marchandage courante, par le geste « Dés fixés », sans la valider :
@@ -109,9 +129,7 @@ export function aLaHalleDeTest(get: Get, set: Set, party: Combatant[]): void {
 
 /** Tranche l'étape de conclusion de vente courante par `cle` (« Conclure » ou « Refuser le marché »), puis la valide. */
 export function trancherLaConclusion(get: () => Jeu, cle: 'conclure' | 'renoncer'): void {
-  const id = etapeCourante(get).id;
-  get().jetRegler('cascade', 'choix', cle, id);
-  get().jetValider('cascade');
+  trancher(get, cle);
 }
 
 /** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur et validé, la vente qui suit conclue (« Conclure »,

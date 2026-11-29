@@ -6,14 +6,16 @@
  *  - COMMERCE MARITIME (l.309-436) : achat (Type/Taille/Marchandage) et vente (Trouver un
  *    acheteur/Prix d'offre/Marchandage) + bradage (l.399), résolus ICI contre le moteur.
  *
- * Marchandage : MDG 15 l.335, l.385 ; LDB 59 l.43 — étape de cascade opposée au jet figé du commerçant
- * (`negoceDeCargaison`). L'achat est annoncé puis appliqué par sa décision (`decisionDAchatAuPort`) ; la vente insère
- * son étape de conclusion (`etapeDeConclusion`), qui se conclut par `decisionDeVenteAuPort` ou se refuse.
+ * Marchandage : MDG 15 l.335, l.385 ; LDB 59 l.43 — étape de cascade facultative, opposée au jet figé du commerçant
+ * (`negoceDeCargaison`). L'achat se marchande ou se paie au prix plein (`etapeDAchat`), puis est annoncé et appliqué par
+ * sa décision (`decisionDAchatAuPort`) ; la vente s'ouvre sur son étape de conclusion (`etapeDeConclusion`), qui
+ * marchande, se conclut par `decisionDeVenteAuPort` ou se refuse.
  *
- * VENTE (`vendreAuPort`) : Ragot (jet de héros), recherche d'acheteur (dé de MONDE, `openWorldTest`), Marchandage,
- * conclusion : chacun une étape de cascade, que l'applier de la précédente enchaîne (`chainStep`). Le BRADAGE (`jeterAuPort`) est
- * synchrone : MDG 15 l.399.
+ * VENTE (`vendreAuPort`) : Ragot (jet de héros), recherche d'acheteur (dé de MONDE, `openWorldTest`), moitié du lot,
+ * Marchandage, conclusion : chacun une étape de cascade, que l'applier de la précédente enchaîne (`chainStep`) ou
+ * insère. Le BRADAGE (`jeterAuPort`) est synchrone : MDG 15 l.399.
  */
+import { MARCHANDAGE } from '../engine/bargain';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import type { RNG } from '../engine/dice';
@@ -23,14 +25,19 @@ import { partyAssisted } from '../engine/skills';
 import { bumpSL, estJete } from '../engine/tests';
 import type { Applique } from '../engine/faits';
 import {
-  appliqueDeLaConclusion,
+  appliqueDuChoixDeNegoce,
   appliqueDuMarchandageDeVente,
+  etapeDAchat,
   etapeDeConclusion,
+  etapeDeLaMoitie,
+  etapeDeMarchandage,
   faitsDuNegoce,
   issueDuNegoce,
   issueFigee,
   oppositionDuMarchand,
+  porteurDuChoix,
   refusDuNegoce,
+  sansMarchander,
   sansMarchandeur,
   type DecisionDuNegoce,
   type IssueConclue,
@@ -58,12 +65,13 @@ import { findCargoById, isTradeHubColumn } from '../engine/cargo';
 import { currentSeason } from '../engine/travelStages';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { chainStep } from './enchainerEtape';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep, CascadeStepMeta } from './pendings';
 import { openPartyTest, openWorldTest, ouvrirLEtape } from './rollSeam';
 import { actorIn } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { traceLineOf } from '../engine/traceLine';
 import type { Get, Set } from './flowTypes';
+import type { Combatant } from '../engine/types';
 import type { CampaignVessel, Jeu } from './etat';
 import { vivrePerissable, type QuantitesDeVivres } from '../engine/provisions';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -321,9 +329,14 @@ function issueDAchatAuPort(s: Jeu, step: CascadeStep): IssueDuNegoce {
   return issueDuNegoce(s, step, 'achat', !!step.meta?.merchantNegotiator, sellerDR ? t('port.fragSellerDR', { dr: sellerDR }) : '');
 }
 
+/** L'étape de Marchandage d'achat sur la transaction et l'opposition `meta`. MDG 15 l.335-341 */
+const marchandageDAchatAuPort = (s: Jeu, porteur: Combatant, meta: CascadeStepMeta) => etapeDeMarchandage(s, porteur, PORT_BUY_BARGAIN_KIND, t('port.actionBuy'),
+  combatStakeRef(PORT_BUY_BARGAIN_KIND, { values: { drDuVendeur: signedDR(Number(meta.drDuVendeur ?? 0)) } }), meta);
+
 /** ACHAT d'une cargaison : refus du devis, puis Marchandage opposé contre le commerçant (MDG 15 l.319-349), son jet
- *  et son DR de camp figés à l'ouverture (MDG 15 l.335-341). Sans marchandeur dans le groupe, l'achat se conclut au
- *  prix de l'offre. */
+ *  et son DR de camp figés à l'ouverture (MDG 15 l.335-341). Le marchandeur marchande ou achète au prix plein
+ *  (`etapeDAchat`) ; une bourse qui ne couvre pas le prix plein marchande d'office. Sans marchandeur dans le groupe,
+ *  l'achat se conclut au prix de l'offre. */
 export function acheterAuPort(get: Get, set: Set, porteurId: IdDePorteurDeCargaison, cargoId: string, enc: number): void {
   const st = garanti(get().port, cargoId, 'port ouvert à l’achat');
   const devis = devisDAchatEnPort(get(), porteurId, cargoId, enc);
@@ -331,24 +344,23 @@ export function acheterAuPort(get: Get, set: Set, porteurId: IdDePorteurDeCargai
   const { offre: offer, enc: want } = devis;
   const partial = want < offer.enc;
   const achat: AchatAuPort = { cargoId, want, basePrice: offer.basePrice };
-  const best = partyAssisted(get().party, { skill: { id: 'marchandage' } });
+  const best = partyAssisted(get().party, MARCHANDAGE);
   // Tiré même sans marchandeur : l'ordre des tirages du RNG à graine ne dépend pas du groupe.
   const merchant = rollMerchantSkill(!!st.port.cosmopolite, battleRng());
   if (!best) {
-    log(get, set, conclureLAchatAuPort(get, set, achat, sansMarchandeur(t('port.noBargainerBuy'))).lignes);
+    log(get, set, conclureLAchatAuPort(get, set, achat, sansMarchandeur(t('cargo.sansMarchandeurPrixPlein'))).lignes);
     return;
   }
   // MDG 15 l.339-341 ; #3002
   const sellerDR = buySellerDR(partial, offer.surplus);
   const aT = bumpSL(rollMerchantOpposition(merchant.value, battleRng()), sellerDR);
-  openPartyTest(get, set, {
-    skill: { id: 'marchandage' },
-    actionLabel: t('port.actionBuy'),
-    difficulty: 'intermediaire',
-    stake: combatStakeRef(PORT_BUY_BARGAIN_KIND, { values: { drDuVendeur: signedDR(sellerDR) } }),
-  }, PORT_BUY_BARGAIN_KIND, { ...achat, merchantNegotiator: merchant.negotiator, drDuVendeur: sellerDR, opposed: oppositionDuMarchand(aT, 'achat') });
+  const meta = { ...achat, merchantNegotiator: merchant.negotiator, drDuVendeur: sellerDR, opposed: oppositionDuMarchand(aT, 'achat') };
+  const plein = decisionDAchatAuPort(get(), achat, sansMarchander(best.actor, t('cargo.sansMarchanderPrixPlein')));
+  ouvrirLEtape(get, set, plein.refus ? marchandageDAchatAuPort(get(), best.actor, meta)
+    : etapeDAchat(PORT_BUY_CHOICE_KIND, best.actor, meta, { prix: toMoney({ gold: plein.prix }), applique: plein.applique }), t('port.actionBuy'));
 }
 
+const PORT_BUY_CHOICE_KIND = 'port-achat-choix';
 const PORT_BUY_BARGAIN_KIND = 'port-achat-marchandage';
 
 
@@ -398,18 +410,24 @@ function issueDeVenteAuPort(s: Jeu, step: CascadeStep): IssueDuNegoce {
   return issueDuNegoce(s, step, 'vente', !!step.meta?.merchantNegotiator, sellerDR ? t('port.fragSellerDRSigned', { dr: signedDR(sellerDR) }) : '');
 }
 
-/** L'étape de conclusion de la vente `v` à l'issue `issue`, lue sur l'état. MDG 15 l.385 */
-const conclusionDeVenteAuPort = (s: Jeu, v: VenteAuPort, issue: IssueDuNegoce) =>
-  etapeDeConclusion(s, PORT_SELL_CONCLUSION_KIND, { ...v }, issue, decisionDeVenteAuPort(s, v, issue));
+/** L'étape de conclusion de la vente `v` à l'issue `issue`, lue sur l'état ; avec l'`opposition` du Marchandage pas
+ *  encore joué, elle le propose. MDG 15 l.385 */
+const conclusionDeVenteAuPort = (s: Jeu, v: VenteAuPort, issue: IssueDuNegoce, opposition?: CascadeStepMeta) =>
+  etapeDeConclusion(s, PORT_SELL_CONCLUSION_KIND, { ...v }, issue, decisionDeVenteAuPort(s, v, issue), opposition);
 
-/** 3. Marchandage opposé contre l'acheteur, son jet figé à l'ouverture, le DR de relation du port au bien porté par le
- *  groupe (MDG 15 l.385-397). Sans marchandeur dans le groupe, la conclusion s'ouvre au prix d'offre. */
+/** L'étape de Marchandage de vente sur la transaction et l'opposition `meta`. MDG 15 l.385-397 */
+const marchandageDeVenteAuPort = (s: Jeu, porteur: Combatant, meta: CascadeStepMeta) => etapeDeMarchandage(s, porteur, PORT_SELL_BARGAIN_KIND, t('port.actionSell'),
+  combatStakeRef(PORT_SELL_BARGAIN_KIND, { values: { drDuVendeur: signedDR(Number(meta.drDuVendeur ?? 0)) } }), meta);
+
+/** 3. La conclusion au prix d'offre, qui propose le Marchandage opposé contre l'acheteur, son jet figé à l'ouverture,
+ *  le DR de relation du port au bien porté par le groupe (MDG 15 l.385-397). Sans marchandeur dans le groupe, la
+ *  conclusion s'ouvre au prix d'offre, sans Marchandage. */
 function openPortSellBargainStep(get: Get, set: Set, lotId: IdDeCargaison, sellEnc: number): void {
   const cale = lotALaCale(get(), lotId);
   if (!cale) return;
   const { st, vessel, lot } = cale;
   const vente: VenteAuPort = { lotId, sellEnc, offerPct: offerPricePct(st.port, lot.cargoId) };
-  const best = partyAssisted(get().party, { skill: { id: 'marchandage' } });
+  const best = partyAssisted(get().party, MARCHANDAGE);
   // Tiré même sans marchandeur : l'ordre des tirages du RNG à graine ne dépend pas du groupe.
   const merchant = rollMerchantSkill(!!st.port.cosmopolite, battleRng());
   if (!best) {
@@ -418,19 +436,17 @@ function openPortSellBargainStep(get: Get, set: Set, lotId: IdDeCargaison, sellE
   }
   const sellerDR = sellChance(st.port, lot.cargoId, vessel.lastVoyageMilles ?? 0).drDuVendeur;
   const aT = rollMerchantOpposition(merchant.value, battleRng());
-  openPartyTest(get, set, {
-    skill: { id: 'marchandage' },
-    actionLabel: t('port.actionSell'),
-    difficulty: 'intermediaire',
-    stake: combatStakeRef(PORT_SELL_BARGAIN_KIND, { values: { drDuVendeur: signedDR(sellerDR) } }),
-  }, PORT_SELL_BARGAIN_KIND, { ...vente, merchantNegotiator: merchant.negotiator, drDuVendeur: sellerDR, opposed: oppositionDuMarchand(aT, 'vente', sellerDR) });
+  const opposition = { merchantNegotiator: merchant.negotiator, drDuVendeur: sellerDR, opposed: oppositionDuMarchand(aT, 'vente', sellerDR) };
+  ouvrirLEtape(get, set, conclusionDeVenteAuPort(get(), vente, sansMarchander(best.actor, t('cargo.sansMarchanderPrixDOffre')), opposition), t('cargo.conclusionDeVente'));
 }
 
 const PORT_SELL_BARGAIN_KIND = 'port-vente-marchandage';
 const PORT_SELL_CONCLUSION_KIND = 'port-vente-conclusion';
+const PORT_SELL_HALF_KIND = 'port-vente-moitie';
 
 /** 2. Trouver un acheteur (dé de MONDE par `openWorldTest`, MDG 15 l.362) : cible = `chance.cible`.
- *  Échec sur la 1ʳᵉ tentative SANS Ragot préalable → 2ᵉ tentative sur la moitié du lot (`attempt:2`). */
+ *  Échec sur la 1ʳᵉ tentative SANS Ragot préalable → le meneur propose la moitié du lot (`etapeDeLaMoitie`), 2ᵉ
+ *  tentative (`attempt:2`), ou renonce. */
 function openPortSellBuyerStep(get: Get, set: Set, lotId: IdDeCargaison, sellEnc: number, allowHalfRetry: boolean, attempt: 1 | 2): void {
   const cale = lotALaCale(get(), lotId);
   if (!cale) return;
@@ -647,12 +663,16 @@ export function creerActionsDuPort(get: Get, set: Set) {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  PORT_BUY_BARGAIN_KIND, PORT_SELL_BARGAIN_KIND, PORT_SELL_CONCLUSION_KIND, PORT_SELL_BUYER_KIND, PORT_SELL_GOSSIP_KIND,
+  PORT_BUY_CHOICE_KIND, PORT_BUY_BARGAIN_KIND, PORT_SELL_BARGAIN_KIND, PORT_SELL_CONCLUSION_KIND, PORT_SELL_HALF_KIND,
+  PORT_SELL_BUYER_KIND, PORT_SELL_GOSSIP_KIND,
 ] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
+    [PORT_BUY_CHOICE_KIND]: (get, set, step) => appliqueDuChoixDeNegoce(step, 'acheter',
+      () => conclureLAchatAuPort(get, set, achatDeLEtape(step), sansMarchander(porteurDuChoix(get(), step), t('cargo.sansMarchanderPrixPlein'))),
+      (meta) => marchandageDAchatAuPort(get(), porteurDuChoix(get(), step), meta)),
     [PORT_BUY_BARGAIN_KIND]: (get, set, step) =>
       (estJete(step.result) ? { applique: conclureLAchatAuPort(get, set, achatDeLEtape(step), issueDAchatAuPort(get(), step)) } : {}),
     [PORT_SELL_BARGAIN_KIND]: (get, _set, step) => {
@@ -660,8 +680,13 @@ export const TABLES = {
       const issue = issueDeVenteAuPort(get(), step);
       return { applique: appliqueDuMarchandageDeVente(issue), insert: [conclusionDeVenteAuPort(get(), venteDeLEtape(step), issue)] };
     },
-    [PORT_SELL_CONCLUSION_KIND]: (get, set, step) =>
-      appliqueDeLaConclusion(step, () => conclureLaVenteAuPort(get, set, venteDeLEtape(step), issueFigee(step))),
+    [PORT_SELL_CONCLUSION_KIND]: (get, set, step) => appliqueDuChoixDeNegoce(step, 'conclure',
+      () => conclureLaVenteAuPort(get, set, venteDeLEtape(step), issueFigee(step)),
+      (meta) => marchandageDeVenteAuPort(get(), porteurDuChoix(get(), step), meta)),
+    [PORT_SELL_HALF_KIND]: (get, set, step) => {
+      if (step.chosen === 'moitie') chainStep(get, () => openPortSellBuyerStep(get, set, String(step.meta?.lotId ?? ''), Number(step.meta?.sellEnc ?? 0), false, 2));
+      return {};
+    },
     [PORT_SELL_BUYER_KIND]: (get, set, step) => {
       if (!estJete(step.result)) return {};
       const lotId = String(step.meta?.lotId ?? '');
@@ -678,7 +703,7 @@ export const TABLES = {
       }
       if (attempt === 1 && retryHalf) {
         const half = Math.max(1, Math.floor(lot.enc / 2));
-        chainStep(get, () => openPortSellBuyerStep(get, set, lotId, half, false, 2));
+        chainStep(get, () => ouvrirLEtape(get, set, etapeDeLaMoitie(get(), PORT_SELL_HALF_KIND, lotId, half), t('port.buyerSearch')));
         return {};
       }
       return { applique: { lignes: [ligneDeTexte(t('port.noBuyer', { label, port: st.label, target: step.result.target }))], faits: [] } };
