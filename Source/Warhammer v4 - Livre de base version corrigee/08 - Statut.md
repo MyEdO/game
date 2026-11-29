@@ -713,9 +713,9 @@ Savoir (Région)
 
 Langue (au choix), Savoir (au choix)
 
-**Possessions :** vêtements de qualité, assistant
-
 **Talents :** Ergoteur, Menteur, Noctambule, Suborneur
+
+**Possessions :** vêtements de qualité, assistant
 
 #### **Chancelier – Or 3**
 
