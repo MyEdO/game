@@ -2,6 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { poserLaDetermination } from '../../../../src/engine/talentEffects';
 import * as J from '../jeu';
+import { poserLaBourse } from '../jeu/bourse.testkit';
 import { tombeDeTest } from '../../../../src/engine/combattantDeTest.testkit';
 import { poserLesReglesDuRoguelite } from '../noyau';
 import { installerLesSurvols } from './bulles';
@@ -17,7 +18,7 @@ beforeAll(installerLesSurvols);
  *  en ruine selon `ruines`, un héros à l'hospice, un autre hors de combat, sans PX. */
 function partieFermee(ruines: boolean): J.Etat {
   const e = J.nouvellePartie(3);
-  e.or = 0;
+  poserLaBourse(e, 0);
   e.trophees = 0;
   for (const k of Object.keys(e.batiments) as J.IdBatiment[]) e.batiments[k] = ruines ? 0 : 1;
   e.roster[1].sejour = { ou: 'temple', reste: 3, total: 7 };
@@ -53,7 +54,7 @@ function ficheDuDernier(): [string, string] {
  *  fiche de chaque héros en route. */
 function ecransDeLExpedition(type: J.TypeDeSalle | null): [string, string][] {
   const e = J.nouvellePartie(3);
-  e.or = 1000;
+  poserLaBourse(e, 1000);
   e.batiments.temple = 1;
   for (const h of e.roster) for (const a of J.provisionsEnVente(e)) expect(J.acheterUneProvision(e, h.c.id, a.id)).toBeNull();
   expect(J.partir(e, J.DESTINATIONS[0].id, e.roster.map((h) => h.c.id))).toBeNull();

@@ -3,6 +3,7 @@ import { poserLesReglesDuRoguelite } from '../noyau';
 import { addCondition, COND, hasCondition } from '../../../../src/engine/conditions';
 import { agirDansLaSalle, EPREUVES, herosDuGroupe, nouvellePartie, recrue, refusDAction, salleAChoisir, PROFILS } from './index';
 import { blessures, devant, recit } from './salles.testkit';
+import { gainEnCouronnes } from './bourse.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -14,7 +15,7 @@ describe('la cache piégée, salle à choix', () => {
     const e = devant('tresor', 1);
     expect(salleAChoisir(e)).toBe(true);
     expect(e.expedition!.index).toBe(0);
-    expect(e.expedition!.or).toBe(0);
+    expect(gainEnCouronnes(e)).toBe(0);
   });
 
   it('fouiller : le héros choisi jette et lui seul reçoit la lame ; réussi, la bourse est prise', () => {
@@ -29,7 +30,7 @@ describe('la cache piégée, salle à choix', () => {
       expect(r.victimes.map((v) => v.id)).toEqual(r.reussite ? [] : [choisi]);
       for (const [id, w] of blessures(e)) if (id !== choisi) expect(w).toBe(avant.get(id));
       expect(r.or > 0).toBe(r.reussite);
-      expect(e.expedition!.or).toBe(r.or);
+      expect(gainEnCouronnes(e)).toBe(r.or);
       expect(r.dit).toBe(r.reussite ? EPREUVES.tresor.actions.fouiller.reussite : EPREUVES.tresor.actions.fouiller.echec);
     }
     expect(issues).toEqual(new Set([true, false]));
@@ -50,7 +51,7 @@ describe('la cache piégée, salle à choix', () => {
     const avant = blessures(e);
     const r = recit(agirDansLaSalle(e, 'passer'));
     expect(r).toEqual({ titre: EPREUVES.tresor.titre, lignes: [EPREUVES.tresor.passer.recit] });
-    expect(e.expedition!.or).toBe(0);
+    expect(gainEnCouronnes(e)).toBe(0);
     expect(blessures(e)).toEqual(avant);
     expect(e.expedition!.index).toBe(1);
   });

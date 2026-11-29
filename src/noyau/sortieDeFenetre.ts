@@ -16,6 +16,9 @@ import { worldSeat } from './sieges';
 import { refuserGesteDuSiege } from './refusVisible';
 import type { FermetureDuJet } from './rollFlowFactory';
 
+/** Le verbe qui ferme une fenêtre (`ActionsDuNoyau.fenetreFermer`). */
+export const VERBE_DE_SORTIE = 'fenetreFermer' as const satisfies keyof Pick<ActionsDuNoyau, 'fenetreFermer'>;
+
 /** Le corps de la sortie de chaque fenêtre qui se ferme, que seul `fenetreFermer` appelle : une fenêtre qui déclare sa
  *  `sortie` sans corps ne compile pas. */
 export type SortiesDeFenetre = { readonly [F in FenetreQuiSeFerme]: () => void };

@@ -20,7 +20,9 @@ import { t } from '../i18n';
 import { choixDuTroc } from './marchand.testkit';
 import { refusAuSiegeDuMonde } from './banc.testkit';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
-import { catalogEntryOf, devisDuPanier, prixDeLigne, coutDeReparation, objetsAReparer, devisDeTroc, devisDeVente, sellGain } from './merchantFlow';
+import {
+  catalogEntryOf, contexteDAchat, devisDuPanier, prixDeLigne, coutDeReparation, objetsAReparer, devisDeTroc, devisDeVente, sellGain,
+} from './merchantFlow';
 
 const bourseDuGroupe = (p: Partie) => toBrass(p.etat().party.reduce((s, h) => moneyAdd(s, bourseOf(h)), fromBrass(0)));
 
@@ -64,7 +66,7 @@ function acheter(partie: Partie, id: string): { devis: ReturnType<typeof devisDu
   partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterAuPanier', id] });
   const s = partie.etat();
   const ent = s.scene!.entities.find((e) => e.id === 'pnj');
-  const devis = devisDuPanier(s.merchant!, { ent, party: s.party, bourse: s.party.reduce((acc, h) => moneyAdd(acc, bourseOf(h)), fromBrass(0)) });
+  const devis = devisDuPanier(s.merchant!, contexteDAchat(s, s.merchant!));
   const unitaire = prixDeLigne(s.merchant!, id, ent, s.party);
   const avant = bourseDuGroupe(partie);
   partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'payer', true] });

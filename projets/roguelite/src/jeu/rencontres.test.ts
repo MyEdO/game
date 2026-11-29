@@ -15,6 +15,7 @@ import {
   type Victime,
 } from './index';
 import { devant, recit } from './salles.testkit';
+import { gainEnCouronnes } from './bourse.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -70,7 +71,7 @@ describe.each(CAS)('$salle · $action, tenté par le $carriere', (cas) => {
     expect([x.testeur, x.reussite]).toEqual([h.c.id, true]);
     expect(x.victimes).toEqual([]);
     expect(x.or).toBeGreaterThan(0);
-    expect(e.expedition!.or).toBe(x.or);
+    expect(gainEnCouronnes(e)).toBe(x.or);
     expect(r.lignes).toContain(a.reussite);
     expect(r.lignes).toContain(`${s.gain.libelle} : ${x.or} CO.`);
     expect(e.expedition!.index).toBe(1);

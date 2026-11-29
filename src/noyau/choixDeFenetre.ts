@@ -49,7 +49,7 @@ import type { IdDeHeros, IdDeRangee } from './designations';
 import { herosDeLaSeance, type AxeDuGroupe, type AxeDuHerosDeLaSeance } from './partyFlow';
 import {
   BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, barterRefusal, catalogEntryOf, contexteDAchat, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer,
-  lignesDAchat, optionsDeTroc, refusDeMarchandage, refusDeRecherche, refusDeRefusDuMarche, sellRefusal, type MerchantState, type ModeDeMarche,
+  lignesDAchat, optionsDeTroc, refusDeMarchandage, refusDuPayeur, refusDeRecherche, refusDeRefusDuMarche, sellRefusal, type MerchantState, type ModeDeMarche,
 } from './merchantFlow';
 import { findTrappingById } from '../data/index';
 import { couchagesDeLaNuit, dormeurDuRepos, foodOptions, nourrituresDeTroupe } from './restFlow';
@@ -339,6 +339,10 @@ export const OUVERTS_DU_CHOIX = {
     baisserLePrix: objetsALEchoppe('baisserLePrix', (it, m, resolveTrapping) => sellRefusal(it, resolveTrapping) === null && baissesDe(m, it) < BAISSES_DE_PRIX_MAX),
     releverLePrix: objetsALEchoppe('releverLePrix', (it, m) => baissesDe(m, it) > 0),
     repartition: reglage('marchand', 'repartition', (s, pid) => (duGroupe(s, pid) ? (s.merchant?.pendingDistribution ?? []).map((d) => ouverte(d.uid, libelleDeLaRepartition(d))) : [])),
+    payeur: aLEchoppe('payeur', (s, m) => {
+      const { total } = devisDuPanier(m, contexteDAchat(s, m));
+      return [ouverte(null, t('valeur.payeur.groupe')), ...s.party.map((h) => ouverte(h.id, nomDuPorteur(s, h.id), refusDuPayeur(h, total)))];
+    }, (s) => s.merchant?.payeur ?? null),
     payer: aLEchoppe('payer', (s, m) => [ouverte(true, libelleDuChoix('marchand', 'payer'), devisDuPanier(m, contexteDAchat(s, m)).refus)]),
     vendre: aLEchoppe('vendre', (s, m) => [ouverte(true, libelleDuChoix('marchand', 'vendre'), devisDeVente(m, s.party, objetDuNarratif(s.campaignNarratif)).refus)]),
     refuser: aLEchoppe('refuser', (_s, m) => MODES_DE_MARCHE.map((mode) => duMarche(mode, refusDeRefusDuMarche(m, mode)))),

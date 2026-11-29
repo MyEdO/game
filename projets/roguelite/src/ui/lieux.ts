@@ -6,7 +6,7 @@
  * lieu ; un carton (récit d'une salle, Recommencer) n'y laisse que le cartouche et le socle.
  */
 import * as J from '../jeu';
-import { deElide, ficheDuSort, nomDeCreature, nomDeMaladie, partiesDuTest, saitSoigner, type Epreuve } from '../noyau';
+import { deElide, ficheDuSort, formatMoney, nomDeCreature, nomDeMaladie, partiesDuTest, saitSoigner, type Epreuve } from '../noyau';
 import { dessinerLaCour } from '../cour';
 import { figurine } from '../figures';
 import { ANCRES, HAUTEUR, LARGEUR, sceneDuHameau } from '../hameau';
@@ -62,7 +62,7 @@ const ressources = (...e: string[]) => `<div class="ressources">${e.map((x) => `
 function enseigne(e: J.Etat, b: J.Batiment) {
   const [x, y] = ANCRES[b.id];
   const suivant = b.paliers[e.batiments[b.id] + 1];
-  const peutBatir = !!suivant && e.or >= suivant.cout && e.trophees >= suivant.trophees;
+  const peutBatir = !!suivant && !J.refusDeLaBourse(J.bourseDe(e.roster), J.enCouronnes(suivant.cout)) && e.trophees >= suivant.trophees;
   const ruine = J.enRuine(e.batiments, b.id);
   const etape = batimentDeQuete(e) === b.id ? J.etapeEnCours(e)! : null;
   return `<button type="button" class="enseigne${ruine ? ' ruine' : ''}${etape ? ' quete' : ''}"${etape ? ` data-bulle="${esc(etape.titre)}"` : ''} style="left:${(100 * x) / LARGEUR}%;top:${(100 * y) / HAUTEUR}%" data-a="batiment" data-id="${b.id}">
@@ -105,7 +105,7 @@ export function ecranDuHameau(e: J.Etat, fiche: string, service: PanneauDeServic
   const scene = (!carte && fiche) || ecran({
     nom: 'Grisefosse', classe: 'lieu',
     cadres: carte ? titre + carte : service ? service.cadre : `${titre}
-      <div class="recit-lieu" ${place(CADRES_DE_L_HOTE['carnet-du-hameau'])}>${ressources(`${e.or} CO`, `${e.trophees} trophée${e.trophees > 1 ? 's' : ''}`)}${maitres(e)}<p>${esc(e.journal[0]?.replace(/^Jour \d+ — /, '') ?? '')}</p></div>
+      <div class="recit-lieu" ${place(CADRES_DE_L_HOTE['carnet-du-hameau'])}>${ressources(formatMoney(J.bourseDe(e.roster)), `${e.trophees} trophée${e.trophees > 1 ? 's' : ''}`)}${maitres(e)}<p>${esc(e.journal[0]?.replace(/^Jour \d+ — /, '') ?? '')}</p></div>
       <div class="coins haut" ${place(CADRES_DE_L_HOTE['coins-du-hameau'])}>${rondMuet('livre', 'Chronique', 'data-a="chronique"')}${rondMuet('systeme', 'Réglages', 'data-a="reglages"')}</div>
       ${noteDeQuete(e)}
       ${actionDuHameau(e)}`,
@@ -199,7 +199,7 @@ function offresDeLaSalle(e: J.Etat): { titre: string; annonce: string; offres: O
     const a = J.ACTIONS_A_JET[id];
     const parties = a.epreuves.map((ep) => partiesDuTest(ep.flux));
     const c = a.consequence;
-    const risque = c?.type === 'combat' ? 'Raté : un combat' : c?.type === 'bourse' ? `Raté −${Math.round(c.part * d.or)} CO au plus` : risqueDeLEchec(a.epreuves[0]);
+    const risque = c?.type === 'combat' ? 'Raté : un combat' : c?.type === 'bourse' ? `Raté −${formatMoney(J.enCouronnes(Math.round(c.part * d.or)))} au plus` : risqueDeLEchec(a.epreuves[0]);
     return { id, libelle: a.libelle, rub: `Test ${deElide(parties.map((p) => p.competence).join(' ou '))}`, difficulte: parties[0].difficulte, gain: s.gain.libelle, picto: 'pieces', risque, savent: groupe.filter((h) => !J.refusDAction(h, id)).length };
   };
   return { titre: s.titre, annonce: s.annonce, offres: [
@@ -262,7 +262,7 @@ export function ecranDeLExpedition(e: J.Etat, fiche: string, service: PanneauDeS
     nom: d.nom, classe: 'lieu',
     cadres: carte ? titre + carte : service ? service.cadre : `${titre}
       ${cadreA(CADRES['colonne-gauche'], sacsDuGroupe(e, groupe, choix), { ruban: 'Sacs', classe: 'colonne-sacs' })}
-      ${cadreA(CADRES['colonne-droite'], `${ressources(`${x.or} CO`, `${x.trophees} trophée${x.trophees > 1 ? 's' : ''}`, `${x.px} PX chacun`)}<div class="nom-propre grand gothique">${NOM_DE_SALLE[salle.type]}</div><p class="glose consigne">${esc(annonce)}</p>
+      ${cadreA(CADRES['colonne-droite'], `${ressources(formatMoney(J.gainDeLExpedition(e)), `${x.trophees} trophée${x.trophees > 1 ? 's' : ''}`, `${x.px} PX chacun`)}<div class="nom-propre grand gothique">${NOM_DE_SALLE[salle.type]}</div><p class="glose consigne">${esc(annonce)}</p>
         ${valides && valides < groupe.length ? glose(`${groupe.length - valides} héros hors de combat ne se battront pas tant qu’ils n’auront pas récupéré.`, 'avertissement') : ''}
         <div class="gestes colonne pied-salle">${plaque(appel, 'data-a="avancer"', { icone: PICTO_DE_SALLE[salle.type], armee: !!valides, fermee: !valides, taille: 'appel', titre: valides ? '' : 'Tout le groupe est hors de combat.' })}${plaque('Rentrer au hameau', 'data-a="rentrer"', { icone: 'route' })}${relire ? plaque('Relire la dernière salle', 'data-a="relire"', { icone: 'livre' }) : ''}</div>`, { classe: 'carte-salle' })}
       ${noteDeQuete(e)}
@@ -292,7 +292,7 @@ function epreuveEnPieces(x: J.EpreuveDuRecit, heros: readonly J.Heros[]): string
     ].join('');
     pieces += pieceDEpreuve('touche', h ? portrait(busteDuHeros(h), 'heros', 'moyen') : '', b ? 'Touché·e' : 'Marqué·e', `<span class="nom-propre moyen gothique">${esc(v.nom)}</span>${marques}`);
   }
-  if (x.or) pieces += pieceDEpreuve('bourse', '', esc(x.or > 0 ? x.bourse : 'Perdu'), `<span class="somme">${picto('pieces', 26, 1.7)}<b class="chiffres">${x.or > 0 ? '+' : '−'}${Math.abs(x.or)}</b> CO</span>`);
+  if (x.or) pieces += pieceDEpreuve('bourse', '', esc(x.or > 0 ? x.bourse : 'Perdu'), `<span class="somme">${picto('pieces', 26, 1.7)}<b class="chiffres">${x.or > 0 ? '+' : '−'}${formatMoney(J.enCouronnes(Math.abs(x.or)))}</b></span>`);
   return `<div class="recit epreuve"><div class="pieces-epreuve">${pieces}</div><p>${esc(x.dit)}</p></div>`;
 }
 

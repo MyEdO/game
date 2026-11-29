@@ -194,11 +194,13 @@ const marketModeSchema = enumNomme({
 });
 
 /** Marchand d'une entité de scène : son archétype, la colonne de Disponibilité d'un marchand hors de tout lieu
- *  (`colonneDeDisponibiliteDuMarchand`, `noyau/worldMap.ts`), et les surcharges de ses prix (`defs/merchants.ts`) et des 3 règles
- *  maison Marché (LDB 59/60). */
+ *  (`colonneDeDisponibiliteDuMarchand`, `noyau/worldMap.ts`), son rayon (le catalogue qu'il vend à la place de celui de
+ *  l'archétype, toujours en stock), et les surcharges de ses prix (`defs/merchants.ts`) et des 3 règles maison Marché
+ *  (LDB 59/60). #5219 */
 export const marchandDeSceneSchema = nommerChamps(z.strictObject({
   archetype: ref('merchant'),
   settlement: settlementSchema.optional(),
+  rayon: refs('trapping', { sousListe: INSTANCIABLE_PAR_ID }).optional(),
   resaleRate: tauxDeRachatSchema.optional(),
   buyMarkup: majorationDAchatSchema.optional(),
   restockDays: joursDeReassortSchema.optional(),
@@ -206,7 +208,7 @@ export const marchandDeSceneSchema = nommerChamps(z.strictObject({
   guild: z.boolean().optional(),
   marketMode: marketModeSchema.optional(),
   tenirComptes: z.boolean().optional(),
-}), { archetype: { label: "archétype" , texte: { regime: "technique"} }, settlement: { label: "colonne de Disponibilité hors lieu" }, resaleRate: { label: "taux de revente" }, buyMarkup: { label: "majoration d’achat" }, restockDays: { label: "jours de réapprovisionnement" }, licencesDeGuilde: { label: 'Licences de Guilde appropriées', hint: 'Remplace les licences appropriées de l’archétype pour ce négoce' }, guild: { label: "guilde" }, marketMode: { label: "régime de marché"  }, tenirComptes: { label: "tenir les comptes" } });
+}), { archetype: { label: "archétype" , texte: { regime: "technique"} }, settlement: { label: "colonne de Disponibilité hors lieu" }, rayon: { label: 'rayon', hint: 'Les seuls objets vendus, toujours en stock, à la place du catalogue de l’archétype', texte: { regime: 'technique' } }, resaleRate: { label: "taux de revente" }, buyMarkup: { label: "majoration d’achat" }, restockDays: { label: "jours de réapprovisionnement" }, licencesDeGuilde: { label: 'Licences de Guilde appropriées', hint: 'Remplace les licences appropriées de l’archétype pour ce négoce' }, guild: { label: "guilde" }, marketMode: { label: "régime de marché"  }, tenirComptes: { label: "tenir les comptes" } });
 
 /** L'inventaire d'auteur d'un personnage : chaque objet par son id, vrai s'il le porte (`isWearable` ;
  *  une arme se tient par les sets d'armes). Il devient les objets du combattant au spawn. LDB 77 l.7, #3684 */

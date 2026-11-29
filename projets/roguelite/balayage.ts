@@ -33,6 +33,7 @@ import {
   type Heros,
   type Profil,
 } from './src/jeu';
+import { poserLaBourse } from './src/jeu/bourse.testkit';
 import { jouerLeCombat, nomDeCreature, porterAuNiveau, poserLesReglesDuRoguelite, type Combatant } from './src/noyau';
 /** Le héros `h` apprend à la Salle d'armes le Talent de sa voie et les sorts qu'elle lui propose, s'il en a une. */
 export function apprendreLaVoie(e: Etat, h: Heros): void {
@@ -62,7 +63,7 @@ const ROLES_DU_GROUPE: readonly Role[] = ['front', 'tireur', 'soigneur', 'lanceu
 function groupeAttendu(d: Destination, i: number): Combatant[] {
   const e = nouvellePartie(7000 + i * 10);
   const { niveau, forge } = attendu(d.palier);
-  e.or = 1e6; e.trophees = 99;
+  poserLaBourse(e, 1e6); e.trophees = 99;
   const cibles: Partial<Record<IdBatiment, number>> = { relais: Math.min(d.palier, 2), salle: niveau - 1, forge };
   for (const [b, palier] of Object.entries(cibles) as [IdBatiment, number][]) while (e.batiments[b] < palier) ameliorer(e, b);
   return ROLES_DU_GROUPE.map((role) => {
@@ -149,7 +150,7 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
         const par = new Map<string, Lancers>();
         for (let i = 0; i < N; i++) {
           const e = nouvellePartie(7000 + i * 10);
-          e.or = 1e6; e.trophees = 99; while (!ameliorer(e, 'salle'));
+          poserLaBourse(e, 1e6); e.trophees = 99; while (!ameliorer(e, 'salle'));
           const h = lanceur(e, p, niveau, dieu, essais);
           const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, niveau, e.graine++))];
           const { ennemis, lumiere } = rencontres[i % rencontres.length];

@@ -14,6 +14,8 @@ import {
   testSkillLabel,
   trappingsEnVente,
   trappingsInstanciables,
+  prixDAchat,
+  toBrass,
   weaponGroups,
   fabriqueLocale,
   itemsEncumbrance,
@@ -69,11 +71,12 @@ export function drPerdusSousLesPieces(c: Combatant, pieces: readonly GabaritDObj
 
 /** Un objet que le catalogue vend : sa catégorie, sa Disponibilité, et s'il se consomme (`isConsumable`). */
 export interface ObjetEnRayon { id: string; categorie: string; disponibilite: Availability; consommable: boolean }
-/** Les objets que le noyau offre au joueur (`trappingsEnVente`) qui ont une Disponibilité du livre et un prix. */
+/** Les objets que le noyau offre au joueur (`trappingsEnVente`) qui ont une Disponibilité du livre et un prix
+ *  (`prixDAchat`). */
 export function objetsEnRayon(): ObjetEnRayon[] {
   return trappingsEnVente().flatMap((t) => {
-    const p = t.price && t.price !== 'ND' ? t.price : undefined;
-    if (!t.availability || t.availability === 'ND' || !p || !((p.gold ?? 0) || (p.silver ?? 0) || (p.brass ?? 0))) return [];
+    const prix = prixDAchat(t.id);
+    if (!t.availability || t.availability === 'ND' || !prix || !toBrass(prix)) return [];
     return [{ id: t.id, categorie: t.categorie, disponibilite: t.availability, consommable: isConsumable({ trappingId: t.id }, findTrappingById) }];
   });
 }
@@ -106,16 +109,15 @@ export function recevoirDesObjets(heros: Combatant, refs: readonly { id: string;
 /** Libellé d'un Groupe d'armes (`weaponGroups.json`). */
 export const nomDeGroupe = (id: string): string => weaponGroups.find((g) => g.id === id)?.label ?? id;
 
-/** Ce que le catalogue dit d'un objet : libellé, catégorie, Groupe, Encombrement, prix en couronnes d'or (CO), et pour une arme
- *  ses Dégâts, ses mains, son allonge ou sa portée et si c'est un Bouclier (LDB 62 l.33-35), pour une armure ses PA et
- *  les zones qu'elle couvre, et ses qualités. */
-export interface ArticleDuCatalogue { label: string; categorie?: string; groupe?: string; enc: number; prixCO: number; desc?: string; degats?: string; mains?: number; allonge?: string; portee?: number; bouclier?: true; pa?: number; zones?: string; qualites: Qualite[] }
+/** Ce que le catalogue dit d'un objet : libellé, catégorie, Groupe, Encombrement, et pour une arme ses Dégâts, ses
+ *  mains, son allonge ou sa portée et si c'est un Bouclier (LDB 62 l.33-35), pour une armure ses PA et les zones qu'elle
+ *  couvre, et ses qualités. Son prix se lit au marchand (`prixDAchat`). */
+export interface ArticleDuCatalogue { label: string; categorie?: string; groupe?: string; enc: number; desc?: string; degats?: string; mains?: number; allonge?: string; portee?: number; bouclier?: true; pa?: number; zones?: string; qualites: Qualite[] }
 export function articleDuCatalogue(id: string): ArticleDuCatalogue {
   const t = findTrappingById(id);
-  const p = t?.price && t.price !== 'ND' ? t.price : { gold: 0, silver: 0, brass: 0 };
   const d = t?.damage as { plusBF?: boolean; flat?: number } | undefined;
   return {
-    label: t?.label ?? id, ...(t ? { categorie: t.categorie } : {}), ...(t?.subType ? { groupe: t.subType.id } : {}), enc: Number(t?.enc ?? 0), prixCO: (p.gold ?? 0) + (p.silver ?? 0) / 20 + (p.brass ?? 0) / 240, desc: t?.desc,
+    label: t?.label ?? id, ...(t ? { categorie: t.categorie } : {}), ...(t?.subType ? { groupe: t.subType.id } : {}), enc: Number(t?.enc ?? 0), desc: t?.desc,
     ...(d ? { degats: d.plusBF ? `BF+${d.flat ?? 0}` : String(d.flat ?? 0) } : {}),
     ...(t?.hands ? { mains: Number(t.hands) } : {}), ...(t?.reach ? { allonge: String(t.reach) } : {}), ...(typeof t?.range === 'number' ? { portee: t.range } : {}),
     ...(isShieldTrapping(id) ? { bouclier: true as const } : {}), ...(t?.pa ? { pa: Number(t.pa) } : {}), ...(t?.loc ? { zones: String(t.loc) } : {}),

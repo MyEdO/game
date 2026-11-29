@@ -8,11 +8,12 @@ import { ameliorer, nouvellePartie, recrue, PROFILS, type Etat, type Heros } fro
 import { offreDAchat, progression, type CibleDuPas, type EtapeDuPlan } from '../noyau';
 import { createHero } from '../../../../src/engine/character';
 import { byId, creerPartie, etatInitialDuJeu, fabriqueLocale, ruleOverrides, type Combatant, type Intention } from '../../../../src/noyau';
+import { poserLaBourse } from './bourse.testkit';
 
 /** La partie et sa recrue 5e, `xp` PX à dépenser. */
 export function recrue5e(xp: number): { e: Etat; h: Heros } {
   const e = nouvellePartie(7);
-  e.or = 10_000; e.trophees = 10;
+  poserLaBourse(e, 10_000); e.trophees = 10;
   expect(ameliorer(e, 'salle')).toBeNull();
   expect(ameliorer(e, 'salle')).toBeNull();
   const h = recrue(e, PROFILS.find((p) => p.id === 'soldat')!);

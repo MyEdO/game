@@ -15,6 +15,7 @@ import {
   SORTS_MINEURS,
 } from './index';
 import { sortsDeLaVoie, nomDeSort, porterAuNiveau, poserLesReglesDuRoguelite } from '../noyau';
+import { poserLaBourse } from './bourse.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -41,7 +42,7 @@ describe('le catalogue', () => {
 describe('la Salle d’armes et les sorts de la voie', () => {
   it('propose à un Pyromancien de niveau 2 les seuls sorts de niveau 2, et refuse un sort de sa voie hors de la sélection', () => {
     const e = nouvellePartie(3);
-    e.or = 1e5; e.trophees = 10; ameliorer(e, 'salle');
+    poserLaBourse(e, 1e5); e.trophees = 10; ameliorer(e, 'salle');
     const h = recrue(e, profilDe('pyromancien'));
     h.c = porterAuNiveau(h.c, 2, 7); h.c.xp = 5000; e.roster.push(h);
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: 'magie-des-arcanes', spec: 'feu' } })).toBeNull();
@@ -55,7 +56,7 @@ describe('la Salle d’armes et les sorts de la voie', () => {
 
   it('ne propose à une Nonne de niveau 1, sans le Talent Invocation, aucun miracle de sa voie ; le Talent pris au niveau 2 les ouvre', () => {
     const e = nouvellePartie(3);
-    e.or = 1e5; e.trophees = 10; ameliorer(e, 'salle');
+    poserLaBourse(e, 1e5); e.trophees = 10; ameliorer(e, 'salle');
     const h = recrue(e, profilDe('nonne'));
     e.roster.push(h);
     expect(h.c.careerLevel).toBe(1);
@@ -81,7 +82,7 @@ describe('les emplacements « (Au choix) » désignés à la recrue', () => {
 
   it('le Répurgateur de niveau 2 a Projectiles (Poudre noire) à sa carrière et achète un second pistolet', () => {
     const e = nouvellePartie(6);
-    e.or = 10_000; e.trophees = 10;
+    poserLaBourse(e, 10_000); e.trophees = 10;
     expect(ameliorer(e, 'salle')).toBeNull();
     for (let i = 0; i < 2; i++) expect(ameliorer(e, 'forge')).toBeNull();
     const h = recrue(e, profilDe('repurgateur'));
