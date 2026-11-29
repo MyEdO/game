@@ -54,6 +54,8 @@ import { documentDeLEntreePartielle } from '../../../src/data/schemas/grammaire/
 import { declarationProseNommee, sourceHeritee } from '../../../src/data/schemas/grammaire/prose';
 import type { RacineDocument, SchemaDef } from '../../../src/data/schemas/types';
 import { TYPES, declarationDeRefTypee, espaceDe, type TypeEntite } from '../../../src/data/schemas/grammaire/ref';
+import { parserSousCatalogue } from '../../../src/data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import * as ts from 'typescript/unstable/ast';
 import {
   CLES_DE_SPECIALISATION,
@@ -526,7 +528,7 @@ export function entreesPartiellesEmbarquees(
       if (!estObjet(p.valeur)) return;
       for (const n of p.noeuds) {
         const schemaCible = documentDeLEntreePartielle(n);
-        if (!schemaCible || !(n as { safeParse(v: unknown): { success: boolean } }).safeParse(p.valeur).success) continue;
+        if (!schemaCible || !parserSousCatalogue(n as z.ZodType, p.valeur, catalogueDuProcessus()).success) continue;
         const cible = fichierDuSchema.get(schemaCible);
         const lieu = `${d.file} › ${p.chemin.join('.')}`;
         if (cible === undefined) throw new Error(`${lieu} — entrée partielle d'un document absent des defs.`);
@@ -628,14 +630,14 @@ function mecaniquesDesObjets(defs: readonly SchemaDef[], brutParNom: ReadonlyMap
         if (!(noeud instanceof z.ZodType)) continue;
         const declaration = declarationDEnfants(noeud);
         if (declaration?.nature === 'payloads-op') {
-          if (noeud.safeParse(valeur).success) {
+          if (parserSousCatalogue(noeud, valeur, catalogueDuProcessus()).success) {
             mecaniques.set(valeur, 'op');
             return;
           }
           if (typeof valeur.op !== 'string' || declaration.choisir(valeur).length) refus = 'charge refusée';
           else refus ??= 'op inconnue';
         } else if (defDe(noeud)?.type === 'lazy' && enfantsDe(noeud).some((enfant) => corpsDesConditions.has(enfant.noeud))) {
-          if (noeud.safeParse(valeur).success) condition = 'condition';
+          if (parserSousCatalogue(noeud, valeur, catalogueDuProcessus()).success) condition = 'condition';
           else condition ??= 'condition refusée';
         }
       }
@@ -688,7 +690,7 @@ export function scannerDonnees(
           const declaration = declarationProseNommee(noeud);
           if (!declaration || !(noeud instanceof z.ZodType)) continue;
           if (declaration.presence === 'optionnel' && !Object.prototype.hasOwnProperty.call(valeur, declaration.champ)) continue;
-          if (!noeud.safeParse(valeur).success) continue;
+          if (!parserSousCatalogue(noeud, valeur, catalogueDuProcessus()).success) continue;
           prosesNommees.add(valeur);
           break;
         }

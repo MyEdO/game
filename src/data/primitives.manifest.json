@@ -680,7 +680,7 @@
     "label": "jugerSousCatalogue",
     "fichier": "src/data/schemas/catalogue/references.ts",
     "concept": "un jugement qui n'est pas un parse, sous un catalogue passé (#5070) : la co-descente d'une valeur telle quelle, fautive ou non (`sitesDeLaPortee`, `reperesDuParse`), sous la même fenêtre `{ ids, cat }` que le parse (`sousLeCatalogue`, `grammaire/ref.ts`), dont `parserSousCatalogue` est l'instance qui juge un `safeParse` ; chaque id et chaque faute croisée qu'il lit se jugent contre `cat`",
-    "perimetre": "toute lecture hors parse qui descend un schéma à raffinements d'ids : les sites d'une portée locale que lisent les écrivains de l'éditeur (`sitesLocaux`, `src/noyau/narratifEdit.ts` ; `renameEncounter`, `renameDialogue`, `renameEffectZone`, `sitesVisantLaScene`, `src/noyau/sceneEdit.ts`), sous le `cat` reçu en dernier paramètre, celui de la session d'édition (`SessionDEdition.catalogue`)",
+    "perimetre": "toute lecture hors parse qui descend un schéma à raffinements d'ids : les sites d'une portée locale que lisent les écrivains de l'éditeur (`sitesLocaux`, `src/noyau/narratifEdit.ts` ; `renameEncounter`, `renameDialogue`, `renameEffectZone`, `sitesVisantLaScene`, `src/noyau/sceneEdit.ts`), sous le `cat` reçu en dernier paramètre, celui de la session d'édition (`SessionDEdition.catalogue`) ; les mesures de références (`reperesDuParse`, `mesureDuParse`) du Compendium (`indexDesReferences`, `src/data/atelierDuCodex.ts`), de la projection inverse (`projeterInversesCodex`, `src/noyau/codex/projectionInverse.ts`), des relations (`src/noyau/codex/relations.ts`) et des scripts de structures (`scripts/docs/lib/structures-scan.mts`, `slots-registre.mts`)",
     "verrou": "src/noyau/narratifEdit.test.ts"
   },
   {

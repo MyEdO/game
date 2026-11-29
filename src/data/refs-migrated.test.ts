@@ -30,7 +30,8 @@ import { SCENARIOS } from '../scenes/test-scenarios/_registry.generated';
 import { CHAR_KEYS } from '../engine/types';
 import { fileURLToPath } from 'node:url';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
-import { fauteDEspece } from './schemas/grammaire/valeurs';
+import { especeDApparenceSchema } from './schemas/grammaire/valeurs';
+import { parserSousCatalogue } from './schemas/catalogue/references';
 import { opsDuParse } from '../../scripts/docs/lib/slots-registre.mjs';
 import { scanDuCorpus, listerDocuments } from '../../scripts/docs/lib/structures-scan.mjs';
 import { extractedBooks, frenchSourceDirs } from '../../scripts/data/lib/skillSpecWalk.mjs';
@@ -472,14 +473,14 @@ describe('careerLevels.trappings — dotations textuelles nommées', () => {
   });
 });
 
-// ── GARDE DE CLASSE — `appearance.species` = espèce d'apparence (`fauteDEspece`, `grammaire/valeurs.ts`),
+// ── GARDE DE CLASSE — `appearance.species` = espèce d'apparence (`especeDApparenceSchema`, `grammaire/valeurs.ts`),
 // jamais un LIBELLÉ. `species` absent = OK. Cf. `AGENTS.md` § Pour TOUT agent.
-describe('appearance.species — espèce d’apparence (fauteDEspece), jamais un libellé', () => {
+describe('appearance.species — espèce d’apparence (especeDApparenceSchema), jamais un libellé', () => {
   function collect(node: unknown, where: string, out: string[]): void {
     if (Array.isArray(node)) { node.forEach((x, i) => collect(x, `${where}[${i}]`, out)); return; }
     if (!isObj(node)) return;
     const app = node.appearance;
-    if (isObj(app) && typeof app.species === 'string' && fauteDEspece(app.species) !== null)
+    if (isObj(app) && typeof app.species === 'string' && !parserSousCatalogue(especeDApparenceSchema, app.species, catalogueDuProcessus()).success)
       out.push(`${where}.appearance.species = ${JSON.stringify(app.species)}`);
     for (const [k, v] of Object.entries(node)) collect(v, `${where}.${k}`, out);
   }

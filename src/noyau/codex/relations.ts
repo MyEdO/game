@@ -35,6 +35,8 @@ import { rangee as rangeeDeCorruption } from '../../data/schemas/defs/mutationTa
 import { baseDe, lireCleDEspace } from '../../data/schemas/grammaire/cle-d-espace';
 import { ouverts, pasDeDonnee } from '../../data/schemas/grammaire/descente';
 import { espaceDe, reperesDuParse, TYPES, type TypeEntite } from '../../data/schemas/grammaire/ref';
+import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { auChemin } from '../../lib/objet.mjs';
 import { espacesMixtesDeProjectionInverse, projeterInversesCodex } from './projectionInverse';
 import { replier } from '../../lib/ordre.mjs';
@@ -95,7 +97,7 @@ const sourcesDesReferences = SCHEMA_DEFS.flatMap(({ file, famille, schema, meta 
   const lireEntrees = vuesDEquipement.get(categorie) ?? (() => RACINES_VIVANTES[file] as readonly EntreeNommee[]);
   const projeter = () => {
     const entrees = lireEntrees();
-    return { entrees, cibles: projeterInversesCodex(entree, entrees) };
+    return { entrees, cibles: projeterInversesCodex(entree, entrees, catalogueDuProcessus()) };
   };
   let cache: (() => ReturnType<typeof projeter>) | undefined;
   const lire = () => {
@@ -184,7 +186,7 @@ const graph = versionCached(() => {
     const by = { category: 'mutationTables', id: t.id, label: t.label };
     const faces = facesDuDe(deDeLaTableTiree(t));
     for (const r of t.entries) {
-      for (const repere of reperesDuParse(rangeeDeCorruption, r)) {
+      for (const repere of jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(rangeeDeCorruption, r))) {
         const id = auChemin(r, repere.path);
         if (repere.type === 'mutation' && typeof id === 'string') inverser(repere.type, id, by, fourchette(r.min, r.max, faces));
       }

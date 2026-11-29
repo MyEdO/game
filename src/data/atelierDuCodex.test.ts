@@ -460,7 +460,7 @@ describe('mutationTables — références et couverture dans la transaction de l
   });
 
   it('désigne la mutation par son catalogue et protège son retrait', () => {
-    const designe = designations('mutations', premierId, []);
+    const designe = designations('mutations', premierId, [], catalogueDuProcessus());
     expect(designe).toEqual([expect.stringContaining(`${fichier} › élément « ${table.id} »`)]);
     const mutations = datasetArray('mutations').slice();
     const index = mutations.findIndex((m: { id: string }) => m.id === premierId);
@@ -475,27 +475,27 @@ describe('designations et supprimerEntree — ce qui désigne une entrée, et so
 
   it('un talent qu’un niveau de carrière accorde est désigné par lui, dit « fichier › chemin » ; une entrée neuve, par personne', () => {
     const cite = niveau().talents.flatMap((r) => ('id' in r ? [r.id] : []))[0];
-    expect(designations('talents', cite, [])).toContain(`careerLevels.json › élément « ${niveau().id} » › Talents du Niveau 1 › identifiant`);
+    expect(designations('talents', cite, [], catalogueDuProcessus())).toContain(`careerLevels.json › élément « ${niveau().id} » › Talents du Niveau 1 › identifiant`);
     expect(enregistrerEntree('talents', { ...datasetArray('talents')[0], id: 'talent-sans-renvoi', label: 'Talent sans renvoi' }, -1).ok).toBe(true);
-    expect(designations('talents', 'talent-sans-renvoi', [])).toEqual([]);
+    expect(designations('talents', 'talent-sans-renvoi', [], catalogueDuProcessus())).toEqual([]);
   });
 
   it('une entrée qui se désigne elle-même ne compte pas', () => {
     const entree = { ...datasetArray('talents')[0], id: 'talent-reflexif', label: 'Talent réflexif', passive: [{ op: 'grantTalent', talent: { id: 'talent-reflexif' } }] };
     expect(enregistrerEntree('talents', entree, -1).ok).toBe(true);
-    expect(designations('talents', 'talent-reflexif', [])).toEqual([]);
+    expect(designations('talents', 'talent-reflexif', [], catalogueDuProcessus())).toEqual([]);
   });
 
   it('une op posée dans une autre entrée désigne sa cible', () => {
     const base = datasetArray('talents')[0];
     expect(enregistrerEntree('talents', { ...base, id: 'talent-accorde', label: 'Talent accordé' }, -1).ok).toBe(true);
     expect(enregistrerEntree('talents', { ...base, id: 'talent-qui-accorde', label: 'Talent qui accorde', passive: [{ op: 'grantTalent', talent: { id: 'talent-accorde' } }] }, -1).ok).toBe(true);
-    expect(designations('talents', 'talent-accorde', []).filter((d) => d.startsWith('talents.json › élément « talent-qui-accorde » › '))).toHaveLength(1);
+    expect(designations('talents', 'talent-accorde', [], catalogueDuProcessus()).filter((d) => d.startsWith('talents.json › élément « talent-qui-accorde » › '))).toHaveLength(1);
   });
 
   it('une référence typée vers un autre espace qui porte le même id ne désigne pas', () => {
     const competence = niveau().skills.flatMap((c) => ('id' in c ? [c.id] : []))[0];
-    const parLaCompetence = designations('skills', competence, []).filter((d) => d.startsWith(`careerLevels.json › élément « ${niveau().id} » › `));
+    const parLaCompetence = designations('skills', competence, [], catalogueDuProcessus()).filter((d) => d.startsWith(`careerLevels.json › élément « ${niveau().id} » › `));
     expect(parLaCompetence.length).toBeGreaterThan(0);
     expect(enregistrerEntree('talents', { ...datasetArray('talents')[0], id: competence, label: 'Talent homonyme' }, -1).ok).toBe(true);
     const datasetsDeLId = new Map<string, Set<string>>();
@@ -507,16 +507,16 @@ describe('designations et supprimerEntree — ce qui désigne une entrée, et so
     }
     const collisions = [...datasetsDeLId].filter(([, cles]) => cles.size > 1);
     const diagnostic = `${collisions.length} id(s) portés par plusieurs datasets, qu'une chaîne non typée désigne tous : ${collisions.slice(0, 20).map(([id, cles]) => `${id} (${[...cles].join(', ')})`).join(' ; ')}`;
-    expect(designations('talents', competence, []).filter((d) => parLaCompetence.includes(d)), diagnostic).toEqual([]);
-    expect(designations('talents', competence, []).filter((d) => d.startsWith(`skills.json › élément « ${competence} »`)), 'la clé d’identité de la compétence homonyme ne désigne pas').toEqual([]);
+    expect(designations('talents', competence, [], catalogueDuProcessus()).filter((d) => parLaCompetence.includes(d)), diagnostic).toEqual([]);
+    expect(designations('talents', competence, [], catalogueDuProcessus()).filter((d) => d.startsWith(`skills.json › élément « ${competence} »`)), 'la clé d’identité de la compétence homonyme ne désigne pas').toEqual([]);
   });
 
   it('un paquet passé compte : sa référence le désigne, dite sous son fichier', () => {
     const repere = reperesDuParse(projetSchema, versDisque(paquetDeTest)).find((r) => r.type === 'creature' && !r.parCle)!;
     const id = auChemin(paquetDeTest, repere.path) as string;
     const paquet = { fichier: 'paquet-de-test.json', projet: paquetDeTest };
-    expect(designations('creatures', id, [paquet]).filter((d) => d.startsWith('paquet-de-test.json › ')).length).toBeGreaterThan(0);
-    expect(designations('creatures', id, []).filter((d) => d.startsWith('paquet-de-test.json › '))).toEqual([]);
+    expect(designations('creatures', id, [paquet], catalogueDuProcessus()).filter((d) => d.startsWith('paquet-de-test.json › ')).length).toBeGreaterThan(0);
+    expect(designations('creatures', id, [], catalogueDuProcessus()).filter((d) => d.startsWith('paquet-de-test.json › '))).toEqual([]);
   });
 
   it('supprimer une entrée désignée est refusé sans rien retirer', () => {

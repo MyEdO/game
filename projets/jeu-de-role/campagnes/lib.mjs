@@ -26,7 +26,9 @@ import {
   findVehicleById,
   species as SPECIES_CATALOG,
 } from '../../../src/data/index.ts';
-import { fauteDEspece, messageDeTenueInconnue, tenueFermeeSchema } from '../../../src/data/schemas/grammaire/valeurs.ts';
+import { especeDApparenceSchema, messageDEspeceInconnue, messageDeTenueInconnue, tenueFermeeSchema } from '../../../src/data/schemas/grammaire/valeurs.ts';
+import { parserSousCatalogue } from '../../../src/data/schemas/catalogue/references.ts';
+import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus.ts';
 import { estObjet } from '../../../src/lib/objet.mjs';
 
 // ── VALIDATION id-only, à l'AUTHORING ───────────────────────────────────────────────────────
@@ -56,16 +58,16 @@ function spellId(id) {
   if (findSpellById(id)) return id;
   throw new Error(`campagne : sort introuvable « ${id} » — attendu un id de spells.json (Compendium → Sorts).`);
 }
-/** `appearance.species` : espèce d'apparence (`especeDApparenceSchema`). Valide → passe ; tout le reste → throw. */
+/** `appearance.species` : espèce d'apparence (`especeDApparenceSchema`), jugée sous le catalogue du processus. Valide →
+ *  passe ; tout le reste → throw. */
 function speciesId(id) {
-  const faute = fauteDEspece(id);
-  if (faute === null) return id;
-  throw new Error(`campagne : appearance.species — ${faute}`);
+  if (parserSousCatalogue(especeDApparenceSchema, id, catalogueDuProcessus()).success) return id;
+  throw new Error(`campagne : appearance.species — ${messageDEspeceInconnue(id)}`);
 }
-/** `appearance.tenue` : tenue qui se ferme sur la donnée (`tenueFermeeSchema`). Valide → passe ; tout le
- *  reste → throw (Compendium → Carrières). */
+/** `appearance.tenue` : tenue qui se ferme sur la donnée (`tenueFermeeSchema`), jugée sous le catalogue du processus.
+ *  Valide → passe ; tout le reste → throw (Compendium → Carrières). */
 function tenueId(id) {
-  if (tenueFermeeSchema.safeParse(id).success) return id;
+  if (parserSousCatalogue(tenueFermeeSchema, id, catalogueDuProcessus()).success) return id;
   throw new Error(`campagne : appearance.tenue — ${messageDeTenueInconnue(id)}`);
 }
 /** `inventaire` d'entité de scène : chaque clé est un `trappingId` STABLE du catalogue. Valide → passe ; tout le
