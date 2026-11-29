@@ -29,6 +29,10 @@ import { psychBranchOps } from '../../engine/psychology';
 import { spellOps } from '../../engine/flowCore';
 import { opPsy } from '../../engine/psych/opsPsy';
 import { ciblePsy } from '../../engine/psych/ciblage';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+
+/** Le catalogue sous lequel le formulaire juge chaque parse. */
+const CAT = catalogueDuProcessus();
 
 const ALL_KINDS = Object.keys(OP_DEFS);
 
@@ -50,7 +54,7 @@ function sample(kind: string): GameOp {
     if (!feuille) return;
     const choix = choixDuNoeud(feuille)?.[0];
     if (!choix) throw new Error(`${kind} : aucun choix offert sur ${chemin.join('.')}`);
-    const ecrit = avecLaValeur(schema, brouillon, chemin, choix.valeur);
+    const ecrit = avecLaValeur(schema, brouillon, chemin, choix.valeur, () => undefined, CAT);
     if (!ecrit.ok) throw new Error(`${kind} : ${chemin.join('.')} refuse son choix ${String(choix.valeur)}`);
     brouillon = ecrit.valeur;
   });

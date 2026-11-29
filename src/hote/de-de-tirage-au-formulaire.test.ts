@@ -8,6 +8,10 @@ import { champsOfferts } from '../noyau/codex/editFields';
 import { avecLaValeur } from '../noyau/edition/formulaire';
 import { elementsDuFormulaireTire, type EcrivainDuFormulaire } from './formulaire';
 import type { GesteDuCompendium } from '../noyau/index';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+
+/** Le catalogue sous lequel le formulaire juge chaque parse. */
+const CAT = catalogueDuProcessus();
 
 const op = { op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [] }] };
 
@@ -31,9 +35,9 @@ describe('dé de tirage au formulaire (`rollTable.die`)', () => {
   });
 
   it('écrit un nombre de dés ou des faces ; refuse zéro et le fractionnaire', () => {
-    expect(avecLaValeur(gameOpSchema, op, ['die', 'n'], 2)).toMatchObject({ ok: true, valeur: { die: { n: 2, sides: 10 } } });
-    expect(avecLaValeur(gameOpSchema, op, ['die', 'sides'], 100)).toMatchObject({ ok: true, valeur: { die: { n: 1, sides: 100 } } });
-    expect(avecLaValeur(gameOpSchema, op, ['die', 'n'], 0)).toMatchObject({ ok: false });
-    expect(avecLaValeur(gameOpSchema, op, ['die', 'sides'], 2.5)).toMatchObject({ ok: false });
+    expect(avecLaValeur(gameOpSchema, op, ['die', 'n'], 2, () => undefined, CAT)).toMatchObject({ ok: true, valeur: { die: { n: 2, sides: 10 } } });
+    expect(avecLaValeur(gameOpSchema, op, ['die', 'sides'], 100, () => undefined, CAT)).toMatchObject({ ok: true, valeur: { die: { n: 1, sides: 100 } } });
+    expect(avecLaValeur(gameOpSchema, op, ['die', 'n'], 0, () => undefined, CAT)).toMatchObject({ ok: false });
+    expect(avecLaValeur(gameOpSchema, op, ['die', 'sides'], 2.5, () => undefined, CAT)).toMatchObject({ ok: false });
   });
 });

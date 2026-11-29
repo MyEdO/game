@@ -1156,7 +1156,7 @@ export function refusDeLaValeur(s: SessionDEdition, g: Extract<GesteDEdition, { 
  *  la table de sa sorte (`projetSansLePorteur`), dit à l'auteur ; `null` si elle le supprime. #3606 */
 export function refusDeRetrait(s: SessionDEdition, element?: string): string | null {
   const porteur = porteurDeLaSel(s.sel, s.document, idDeLaSceneEditee(s));
-  const retrait = porteur && projetSansLePorteur(projetEdite(s), idDeLaSceneEditee(s), porteur, element);
+  const retrait = porteur && projetSansLePorteur(projetEdite(s), idDeLaSceneEditee(s), porteur, element, s.catalogue);
   return retrait && !retrait.ok ? retrait.regle : null;
 }
 
@@ -1398,7 +1398,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     }
     case 'supprimer': {
       const porteur = porteurDeLaSel(s.sel, s.document, idDeLaSceneEditee(s));
-      const retrait = porteur && projetSansLePorteur(projetEdite(s), idDeLaSceneEditee(s), porteur, g.element);
+      const retrait = porteur && projetSansLePorteur(projetEdite(s), idDeLaSceneEditee(s), porteur, g.element, s.catalogue);
       if (retrait) return retrait.ok ? avecSonDocument(ecrireLeProjet(s, retrait.valeur, g.element === undefined ? null : s.sel)) : s;
       return s.sel && g.element === undefined ? ecrire(s, deleteSel(scene, s.sel)) : s;
     }
