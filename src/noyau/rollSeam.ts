@@ -683,8 +683,9 @@ export function openRoll(get: Get, set: Set, req: RollRequest, kind: GenreDEtape
 
 /** LA QUEUE UNIQUE d'une étape ouverte SEULE : sa surface se dérive des porteurs de l'ÉTAPE
  *  (`porteursDeLEtape`) — I : pilote immédiat, dont le retour est rendu tel quel (contrat de
- *  `runCascadeImmediate`) ; M/V : la fenêtre, `undefined`. */
-function ouvrirLEtape(get: Get, set: Set, step: CascadeStep, title: string): CascadeStep[] | undefined {
+ *  `runCascadeImmediate`) ; M/V : la fenêtre, `undefined`. Une étape de CHOIX ouverte seule sous la surface de son
+ *  porteur y passe aussi (`negoceDeCargaison.etapeDeConclusion`), là où `openChoice` ouvre toujours sa fenêtre. */
+export function ouvrirLEtape(get: Get, set: Set, step: CascadeStep, title: string): CascadeStep[] | undefined {
   if (surfaceDeLEtape(get, step) === 'I') return runCascadeImmediate(get, set, [step]);
   startCascade(get, set, { title, purpose: 'test', steps: [step] });
   return undefined;

@@ -289,6 +289,7 @@ describe('#1426 — le flux RNG de la vente terrestre ne dépend pas de l’opti
     lancer(); // 1ʳᵉ tentative : le dé se LANCE (aucune pose), c'est le geste sans option
     lancer(); // 2ᵉ tentative (moitié du lot), la 1ʳᵉ ayant raté sous cette graine
     lancer(); // le Marchandage, son jet de marchandeur lancé contre celui du marchand, figé à l'ouverture
+    lancer(); // la conclusion, « Conclure » (MSRC 13 l.158) : aucun dé
     expect(get().pendingCascade).toBeNull();
     const vente = get().journal.find((l) => l.texte.includes('vendus'))?.texte;
     expect(vente, 'la vente a bien eu lieu').toBeTruthy();
@@ -324,6 +325,7 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
     vendreALaHalle(get, set, lot.uid);
     poser(1); // ≤ 70 → acheteur trouvé
     lancer(); // le Marchandage
+    lancer(); // la conclusion, « Conclure »
     const j = get().journal.map((e) => e.texte).join('\n');
     expect(j).not.toContain('la moitié');
     expect(j).toContain('40 Enc de Vin/Eau-de-vie vendus'); // le lot ENTIER part
@@ -347,6 +349,7 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
     poser(99);
     poser(1);
     lancer(); // le Marchandage
+    lancer(); // la conclusion, « Conclure »
     const j = get().journal;
     const demi = j.findIndex((l) => l.texte.includes('la moitié (20 Enc) trouve preneur'));
     const vente = j.findIndex((l) => l.texte.includes('20 Enc de Vin/Eau-de-vie vendus'));

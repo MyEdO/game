@@ -379,6 +379,8 @@ La colonne « Description » est décalée d’un rang dans la table de Mise à 
 
 Puis Test opposé de **Marchandage** pour ajuster (comme à l'achat : ±10 %, +10 % au Succès Stupéfiant, +10 % avec Négociateur).
 
+**Renoncer à la vente** : au prix proposé, avec ou sans Marchandage, les Personnages concluent ou renoncent (MSRC 13 l.158).
+
 **Vente d'urgence** (cargaison invendable, lieu Commerce) : toujours possible pour **½ prix de base**.
 
 ### Rumeurs commerciales

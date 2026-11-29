@@ -1,6 +1,6 @@
 /**
- * L'achat d'une cargaison joué comme un hôte le joue (`cargaison.ts`) : l'offre, le porteur et l'Enc se composent, puis
- * l'achat se conclut, par les choix du marché ; le premier choix refusé se dit et arrête l'achat.
+ * Le négoce d'une cargaison joué comme un hôte le joue (`cargaison.ts`) : l'achat composé par les choix du marché, la
+ * vente jusqu'à son étape de conclusion, et les fixtures d'un port et d'une halle.
  */
 import type { Jeu } from './etat';
 import { refusDuChoix } from './choixDeFenetre';
@@ -11,6 +11,13 @@ import { evaluateTest } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import { jetsEnVue, type ConsequenceEnVue } from './jetsEnVue';
 import { lesDesA } from './battleRng.testkit';
+import { draineCascadeDifferee } from './cascade.testkit';
+import { seedBattleRng } from './battleRng';
+import { creditBourse } from './bourseFlow';
+import { persistCarriersCargo } from './carriers';
+import type { Get, Set } from './flowTypes';
+import type { Combatant } from '../engine/types';
+import type { PortProfile } from '../engine/seaVoyage';
 
 /** Achète `enc` de l'offre `offre` sur le porteur `porteur` au marché `fenetre`, chaque choix joué par `jouer` (défaut :
  *  le verbe du noyau) ; rend le refus qui l'a arrêté, `null` s'il s'est conclu. */
@@ -67,3 +74,52 @@ export function deDuMarchandeur(etape: CascadeStep, ecart = 0, dr: { marchand?: 
 /** Les faits de prix que publient les jets en vue. */
 export const prixEnVue = (get: () => Jeu): ConsequenceEnVue[] =>
   jetsEnVue(get()).flatMap((j) => j.lignes.flatMap((l) => l.consequences ?? [])).filter((c) => c.genre === 'prix');
+
+/** Le port de test : Taille 10, Richesse 4, sans production. */
+export const PORT_DE_TEST: PortProfile = { taille: 10, richesse: 4, production: [] } as PortProfile;
+/** Le convoi qui porte la cargaison de la halle de test. */
+export const CONVOI_DE_TEST = 'convoi-test';
+const SCENE_DU_MARCHE = { id: 'scene-P', label: 'Port', dimensions: { w: 2, h: 2 }, layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }], entities: [], dialogues: [], triggers: [] };
+
+/** Le groupe `party` à quai au port de test : le lot `lot-1` (20 Enc de bois à 10 CO) en cale, une offre de bois, 5000 CO
+ *  à son premier héros. */
+export function auPortDeTest(get: Get, set: Set, party: Combatant[]): void {
+  seedBattleRng(1);
+  set({
+    party, battle: null, journal: [], pendingCascade: null, scene: SCENE_DU_MARCHE,
+    worldMap: { id: 'm', nom: 'x', places: [{ id: 'P', label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'scene-P' }, port: PORT_DE_TEST }], routes: [] },
+    vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 20, basePriceGold: 10 }], lastVoyageMilles: 0 },
+    port: { placeId: 'P', label: 'Port', port: structuredClone(PORT_DE_TEST), offers: [{ cargoId: 'bois-mer', label: 'Bois', enc: 40, basePrice: 10, surplus: false }] },
+  } as never);
+  creditBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
+}
+
+/** Le groupe `party` à la halle de test : le lot `lot-2` (20 Enc de vin à 10 CO) sur le convoi, une offre de vin, 5000
+ *  CO à son premier héros. */
+export function aLaHalleDeTest(get: Get, set: Set, party: Combatant[]): void {
+  seedBattleRng(1);
+  set({
+    party, battle: null, vessel: null, worldMap: null, journal: [], pendingCascade: null, scene: SCENE_DU_MARCHE, tradeRumours: [],
+    possessions: [{ uid: CONVOI_DE_TEST, ownerId: party[0].id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-le-groupe' }, items: [] }],
+    landMarket: { placeId: 'L', label: 'Halle', market: { taille: 10, richesse: 4, produits: [] }, offers: [{ cargoId: 'vin-eau-de-vie', label: 'Vin', enc: 20, basePrice: 10, wine: false }] },
+  } as never);
+  set(persistCarriersCargo(get(), [{ carrierId: CONVOI_DE_TEST, cargo: [{ uid: 'lot-2', cargoId: 'vin-eau-de-vie', enc: 20, basePriceGold: 10 }] }]));
+  creditBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
+}
+
+/** Tranche l'étape de conclusion de vente courante par `cle` (« Conclure » ou « Refuser le marché »), puis la valide. */
+export function trancherLaConclusion(get: () => Jeu, cle: 'conclure' | 'renoncer'): void {
+  const id = etapeCourante(get).id;
+  get().jetRegler('cascade', 'choix', cle, id);
+  get().jetValider('cascade');
+}
+
+/** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur et validé, la vente qui suit conclue (« Conclure »,
+ *  le défaut de son étape) ; rend la ligne du journal qui dit le Marchandage. `reprendre` rejoue l'enchaînement différé. */
+export function marchanderEtLire(get: () => Jeu, reprendre: () => void, d100: number): string {
+  poserLeDeDuMarchandeur(get, d100);
+  get().jetValider('cascade');
+  reprendre();
+  draineCascadeDifferee(get, reprendre);
+  return get().journal.map((e) => e.texte).find((l) => /Marchandage \(/.test(l)) ?? '';
+}

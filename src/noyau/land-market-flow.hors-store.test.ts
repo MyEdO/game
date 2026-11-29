@@ -1,6 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineCascade, draineCascadeDifferee } from './cascade.testkit';
 import { ouvrirLeMarche, vendreALaHalle } from './landMarketFlow';
 import { persistCarriersCargo } from './carriers';
 import { seedBattleRng } from './battleRng';
@@ -25,18 +26,6 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  */
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
-
-/** Draine une cascade influençable (héros piloté-humain → modale, #274) — même patron que les autres
- *  suites (`jetLancer('cascade', id)`+`jetValider('cascade')`, ex. `river-voyage-flow.hors-store.test.ts`). */
-function drainCascade(): void {
-  let g = 0;
-  while (get().pendingCascade && g++ < 50) {
-    const p = get().pendingCascade!;
-    const cur = p.participants[p.cursor];
-    if (cur && cur.target != null && !cur.result) get().jetLancer('cascade', cur.id);
-    else get().jetValider('cascade');
-  }
-}
 
 function skill(c: Combatant, skillId: string, advances: number, spec?: string): void {
   const ex = c.skills.find((s) => s.id === skillId && (s.spec ?? null) === (spec ?? null));
@@ -106,14 +95,8 @@ function sellAtB(board: TradeRumour[]): number {
   seedBattleRng(3);
   vendreALaHalle(get, set, lot.uid);
   // Le dé d'acheteur est un dé de MONDE : le siège qui possède le monde le LANCE dans sa fenêtre
-  // (#1426). La vente se conclut donc au geste, jamais à l'appel.
-  let g = 0;
-  while (get().pendingCascade && g++ < 5) {
-    const p = get().pendingCascade!;
-    get().jetLancer('cascade', p.participants[p.cursor].id);
-    get().jetValider('cascade');
-    banc.reprendreLesEnAttente();
-  }
+  // (#1426). La vente se conclut donc au geste, « Conclure » compris (MSRC 13 l.158), jamais à l'appel.
+  draineCascadeDifferee(get, () => banc.reprendreLesEnAttente(), 6);
   return toBrass(partyMoneyTotal(get)) - avant;
 }
 
@@ -147,7 +130,7 @@ describe('#99 — génération au marché : la rumeur vise un AUTRE Lieu de la c
     get().jetValider('etalLot');
     // #274 : le Test de Ragot est surfacé par la porte (`openRoll`, jet de héros, héros piloté-humain →
     // modale) — drainer comme un jet joueur normal.
-    drainCascade();
+    draineCascade(get);
     const board = get().tradeRumours;
     expect(board.length).toBe(1);
     expect(board[0].placeId).toBe('B'); // AUTRE Lieu à market (jamais le Lieu courant)

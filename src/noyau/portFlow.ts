@@ -7,11 +7,11 @@
  *    acheteur/Prix d'offre/Marchandage) + bradage (l.399), résolus ICI contre le moteur.
  *
  * Marchandage : MDG 15 l.335, l.385 ; LDB 59 l.43 — étape de cascade opposée au jet figé du commerçant
- * (`negoceDeCargaison`), annoncée puis appliquée par la même décision (`decisionDAchatAuPort`,
- * `decisionDeVenteAuPort`).
+ * (`negoceDeCargaison`). L'achat est annoncé puis appliqué par sa décision (`decisionDAchatAuPort`) ; la vente insère
+ * son étape de conclusion (`etapeDeConclusion`), qui se conclut par `decisionDeVenteAuPort` ou se refuse.
  *
- * VENTE (`vendreAuPort`) : Ragot (jet de héros), recherche d'acheteur (dé de MONDE, `openWorldTest`), Marchandage :
- * chacun une étape de cascade, que l'applier de la précédente enchaîne (`chainStep`). Le BRADAGE (`jeterAuPort`) est
+ * VENTE (`vendreAuPort`) : Ragot (jet de héros), recherche d'acheteur (dé de MONDE, `openWorldTest`), Marchandage,
+ * conclusion : chacun une étape de cascade, que l'applier de la précédente enchaîne (`chainStep`). Le BRADAGE (`jeterAuPort`) est
  * synchrone : MDG 15 l.399.
  */
 import { nomDe } from '../engine/nom';
@@ -23,12 +23,17 @@ import { partyAssisted } from '../engine/skills';
 import { bumpSL, estJete } from '../engine/tests';
 import type { Applique } from '../engine/faits';
 import {
+  appliqueDeLaConclusion,
+  appliqueDuMarchandageDeVente,
+  etapeDeConclusion,
   faitsDuNegoce,
   issueDuNegoce,
+  issueFigee,
   oppositionDuMarchand,
   refusDuNegoce,
   sansMarchandeur,
   type DecisionDuNegoce,
+  type IssueConclue,
   type IssueDuNegoce,
 } from './negoceDeCargaison';
 import { toBrass, fromBrass, formatMoney, PA_PER_CO, canAfford, toMoney, priceToMoney, type Money } from '../engine/money';
@@ -54,7 +59,7 @@ import { currentSeason } from '../engine/travelStages';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { chainStep } from './enchainerEtape';
 import type { CascadeStep } from './pendings';
-import { openPartyTest, openWorldTest } from './rollSeam';
+import { openPartyTest, openWorldTest, ouvrirLEtape } from './rollSeam';
 import { actorIn } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { traceLineOf } from '../engine/traceLine';
@@ -355,34 +360,34 @@ function lotALaCale(s: Pick<Jeu, 'port' | 'vessel'>, lotId: IdDeCargaison) {
   return st && vessel && lot ? { st, vessel, lot } : null;
 }
 
-/** La vente qu'une étape de Marchandage de vente porte (`meta`), ou que le chemin sans marchandeur conclut. */
+/** La vente qu'une étape de Marchandage de vente ou de conclusion porte (`meta`). */
 interface VenteAuPort { lotId: IdDeCargaison; sellEnc: number; offerPct: number }
 
 const venteDeLEtape = (step: CascadeStep): VenteAuPort => ({
   lotId: String(step.meta?.lotId ?? ''), sellEnc: Number(step.meta?.sellEnc ?? 0), offerPct: Number(step.meta?.offerPct ?? 100),
 });
 
-/** Le dénouement de la VENTE au Marchandage `issue`, lu sur l'état : le lot relu, gross = Enc × prix de base × Prix
- *  d'offre % × (1 + Marchandage %) (MDG 15 l.383-397). SOURCE UNIQUE de l'annonce, de l'applier
- *  `PORT_SELL_BARGAIN_KIND` et du chemin sans marchandeur. PUR. */
-function decisionDeVenteAuPort(s: Pick<Jeu, 'port' | 'vessel'>, v: VenteAuPort, issue: IssueDuNegoce): DecisionDuNegoce<{ vessel: CampaignVessel; lot: CargoLot; gross: number }> {
+/** Le dénouement de la VENTE au Marchandage `issue`, lu sur l'état : le lot relu, prix = Enc × prix de base × Prix
+ *  d'offre % × (1 + Marchandage %) (MDG 15 l.383-397). SOURCE UNIQUE de l'étape de conclusion, qui l'affiche, et de
+ *  son application. Le prix fait par le Marchandage est un fait de son étape (`appliqueDuMarchandageDeVente`). PUR. */
+function decisionDeVenteAuPort(s: Pick<Jeu, 'port' | 'vessel'>, v: VenteAuPort, issue: IssueConclue): DecisionDuNegoce<{ vessel: CampaignVessel; lot: CargoLot; prix: Money }> {
   const cale = lotALaCale(s, v.lotId);
   if (!cale) return refusDuNegoce([]);
   const { vessel, lot } = cale;
   const label = findCargoById(lot.cargoId)?.label ?? lot.cargoId;
-  const gross = Math.max(0, Math.round(v.sellEnc * lot.basePriceGold * (v.offerPct / 100) * (1 + issue.pct / 100)));
-  const lignes = [ligneDeTexte(t('port.sold', { enc: v.sellEnc, label, pct: v.offerPct, bargain: issue.ligne, money: formatMoney(fromBrass(gross * PA_PER_CO)) }))];
-  return { refus: false, vessel, lot, gross, applique: { lignes, faits: faitsDuNegoce(issue, 'vente') } };
+  const prix = fromBrass(Math.max(0, Math.round(v.sellEnc * lot.basePriceGold * (v.offerPct / 100) * (1 + issue.pct / 100))) * PA_PER_CO);
+  const lignes = [ligneDeTexte(t('port.sold', { enc: v.sellEnc, label, pct: v.offerPct, bargain: issue.ligne, money: formatMoney(prix) }))];
+  return { refus: false, vessel, lot, prix, applique: { lignes, faits: [] } };
 }
 
 /** Conclut la VENTE décidée par `decisionDeVenteAuPort` : retire le lot (ou la fraction vendue) de la cale, crédite
  *  la bourse. */
-function conclureLaVenteAuPort(get: Get, set: Set, v: VenteAuPort, issue: IssueDuNegoce): Applique {
+function conclureLaVenteAuPort(get: Get, set: Set, v: VenteAuPort, issue: IssueConclue): Applique {
   const d = decisionDeVenteAuPort(get(), v, issue);
   if (d.refus) return d.applique;
   const { vessel, lot } = d;
   const nextCargo = v.sellEnc >= lot.enc ? (vessel.cargo ?? []).filter((l) => l.uid !== v.lotId) : (vessel.cargo ?? []).map((l) => l.uid === v.lotId ? { ...l, enc: l.enc - v.sellEnc } : l);
-  distributeCredit(get, set, fromBrass(d.gross * PA_PER_CO));
+  distributeCredit(get, set, d.prix);
   set({ vessel: { ...vessel, cargo: nextCargo } });
   return d.applique;
 }
@@ -393,8 +398,12 @@ function issueDeVenteAuPort(s: Jeu, step: CascadeStep): IssueDuNegoce {
   return issueDuNegoce(s, step, 'vente', !!step.meta?.merchantNegotiator, sellerDR ? t('port.fragSellerDRSigned', { dr: signedDR(sellerDR) }) : '');
 }
 
+/** L'étape de conclusion de la vente `v` à l'issue `issue`, lue sur l'état. MDG 15 l.385 */
+const conclusionDeVenteAuPort = (s: Jeu, v: VenteAuPort, issue: IssueDuNegoce) =>
+  etapeDeConclusion(s, PORT_SELL_CONCLUSION_KIND, { ...v }, issue, decisionDeVenteAuPort(s, v, issue));
+
 /** 3. Marchandage opposé contre l'acheteur, son jet figé à l'ouverture, le DR de relation du port au bien porté par le
- *  groupe (MDG 15 l.385-397). Sans marchandeur dans le groupe, la vente se conclut au prix d'offre. */
+ *  groupe (MDG 15 l.385-397). Sans marchandeur dans le groupe, la conclusion s'ouvre au prix d'offre. */
 function openPortSellBargainStep(get: Get, set: Set, lotId: IdDeCargaison, sellEnc: number): void {
   const cale = lotALaCale(get(), lotId);
   if (!cale) return;
@@ -404,7 +413,7 @@ function openPortSellBargainStep(get: Get, set: Set, lotId: IdDeCargaison, sellE
   // Tiré même sans marchandeur : l'ordre des tirages du RNG à graine ne dépend pas du groupe.
   const merchant = rollMerchantSkill(!!st.port.cosmopolite, battleRng());
   if (!best) {
-    log(get, set, conclureLaVenteAuPort(get, set, vente, sansMarchandeur(t('port.noBargainerSell'))).lignes);
+    ouvrirLEtape(get, set, conclusionDeVenteAuPort(get(), vente, sansMarchandeur(t('port.noBargainerSell'))), t('cargo.conclusionDeVente'));
     return;
   }
   const sellerDR = sellChance(st.port, lot.cargoId, vessel.lastVoyageMilles ?? 0).drDuVendeur;
@@ -418,6 +427,7 @@ function openPortSellBargainStep(get: Get, set: Set, lotId: IdDeCargaison, sellE
 }
 
 const PORT_SELL_BARGAIN_KIND = 'port-vente-marchandage';
+const PORT_SELL_CONCLUSION_KIND = 'port-vente-conclusion';
 
 /** 2. Trouver un acheteur (dé de MONDE par `openWorldTest`, MDG 15 l.362) : cible = `chance.cible`.
  *  Échec sur la 1ʳᵉ tentative SANS Ragot préalable → 2ᵉ tentative sur la moitié du lot (`attempt:2`). */
@@ -442,7 +452,7 @@ const PORT_SELL_GOSSIP_KIND = 'port-vente-ragot';
 
 /** VENTE d'un lot de cargaison (l.351-397) : trouver un acheteur (relation du port au bien),
  *  Prix d'offre (% du prix de base par Richesse+Taille+Demande), Marchandage opposé (vendeur PJ +DR).
- *  Retire le lot vendu de la cale, crédite la bourse. CASCADE (Ragot → acheteur → Marchandage) —
+ *  Retire le lot vendu de la cale, crédite la bourse. CASCADE (Ragot → acheteur → Marchandage → conclusion) —
  *  chaque étape routée par la policy M/V/I (cf. docstring d'en-tête). */
 export function vendreAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   if (refuseSi(get, set, refusDeGesteSurLeGroupe)) return;
@@ -637,7 +647,7 @@ export function creerActionsDuPort(get: Get, set: Set) {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  PORT_BUY_BARGAIN_KIND, PORT_SELL_BARGAIN_KIND, PORT_SELL_BUYER_KIND, PORT_SELL_GOSSIP_KIND,
+  PORT_BUY_BARGAIN_KIND, PORT_SELL_BARGAIN_KIND, PORT_SELL_CONCLUSION_KIND, PORT_SELL_BUYER_KIND, PORT_SELL_GOSSIP_KIND,
 ] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
@@ -645,8 +655,13 @@ export const TABLES = {
   appliers: {
     [PORT_BUY_BARGAIN_KIND]: (get, set, step) =>
       (estJete(step.result) ? { applique: conclureLAchatAuPort(get, set, achatDeLEtape(step), issueDAchatAuPort(get(), step)) } : {}),
-    [PORT_SELL_BARGAIN_KIND]: (get, set, step) =>
-      (estJete(step.result) ? { applique: conclureLaVenteAuPort(get, set, venteDeLEtape(step), issueDeVenteAuPort(get(), step)) } : {}),
+    [PORT_SELL_BARGAIN_KIND]: (get, _set, step) => {
+      if (!estJete(step.result)) return {};
+      const issue = issueDeVenteAuPort(get(), step);
+      return { applique: appliqueDuMarchandageDeVente(issue), insert: [conclusionDeVenteAuPort(get(), venteDeLEtape(step), issue)] };
+    },
+    [PORT_SELL_CONCLUSION_KIND]: (get, set, step) =>
+      appliqueDeLaConclusion(step, () => conclureLaVenteAuPort(get, set, venteDeLEtape(step), issueFigee(step))),
     [PORT_SELL_BUYER_KIND]: (get, set, step) => {
       if (!estJete(step.result)) return {};
       const lotId = String(step.meta?.lotId ?? '');
@@ -692,7 +707,7 @@ export const TABLES = {
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
     [PORT_BUY_BARGAIN_KIND]: (s, step) => decisionDAchatAuPort(s, achatDeLEtape(step), issueDAchatAuPort(s, step)).applique,
-    [PORT_SELL_BARGAIN_KIND]: (s, step) => decisionDeVenteAuPort(s, venteDeLEtape(step), issueDeVenteAuPort(s, step)).applique,
+    [PORT_SELL_BARGAIN_KIND]: (s, step) => appliqueDuMarchandageDeVente(issueDeVenteAuPort(s, step)),
   } satisfies PartDeTable<'annonces', readonly [typeof PORT_BUY_BARGAIN_KIND, typeof PORT_SELL_BARGAIN_KIND]>,
   generateursDEtal: {
     port: { gen: genererEtalPort },

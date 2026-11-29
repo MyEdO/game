@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { acheterAuMarche, deDuMarchandeur, etapeCourante, ouvrirLeMarchandageDeVente, poserLeDeDuMarchandeur } from './cargaison.testkit';
+import { acheterAuMarche, deDuMarchandeur, etapeCourante, marchanderEtLire, ouvrirLeMarchandageDeVente, poserLeDeDuMarchandeur } from './cargaison.testkit';
 import { t } from '../i18n';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { emptyScene } from './monde/scene';
@@ -190,8 +190,8 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     setCarrierCargo([{ uid: 'lot-2', cargoId: 'vivres', enc: 20, basePriceGold: 2 }]);
     seedBattleRng(2);
     get().fenetreChoisir('marcheDeTerre', 'vendre', 'lot-2');
-    marchander(deDuMarchandeur(ouvrirLeMarchandageDeVente(get, () => banc.reprendreLesEnAttente(), 1, 40), 1));
-    expect(get().journal.some((l) => /Marchandage \(.*\) : \+20 %/.test(l.texte)), get().journal.map((e) => e.texte).join('\n')).toBe(true);
+    const ligne = marchanderEtLire(get, () => banc.reprendreLesEnAttente(), deDuMarchandeur(ouvrirLeMarchandageDeVente(get, () => banc.reprendreLesEnAttente(), 1, 40), 1));
+    expect(ligne, get().journal.map((e) => e.texte).join('\n')).toMatch(/Marchandage \(.*\) : \+20 %/);
   });
 
   it('le bradage de cargaison brade à la moitié du prix de base (Lieu de Commerce, l.160)', () => {
