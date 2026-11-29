@@ -193,13 +193,12 @@ describe('#5287 — « Tout résoudre » au siège qui tient la rangée (`resout
     expect(resout({}, [ALDO.id, BRUNA.id], true)).toEqual([true, true]);
   });
 
-  it.each(REGIMES.slice(0, 2))('%s : l’hôte, siège du monde, résout toute rangée', (_regime, net) => {
-    expect(resout(net, [ALDO.id, BRUNA.id, 'pnj-inconnu'])).toEqual([true, true, true]);
+  it.each(REGIMES)('%s : l’hôte résout la rangée d’Aldo et celle que personne ne tient, pas celle de Bruna', (_regime, net) => {
+    expect(resout(net, [ALDO.id, BRUNA.id, 'pnj-inconnu'])).toEqual([true, false, true]);
   });
 
-  it('MJ invité : l’hôte résout la rangée d’Aldo et celle que personne ne tient, pas celle de Bruna ; le MJ et Bruna la résolvent', () => {
-    expect(resout({ mode: 'hote', mySeat: 0, gmSeat: 1 }, [ALDO.id, BRUNA.id, 'pnj-inconnu'])).toEqual([true, false, true]);
-    expect(resout({ mode: 'invite', mySeat: 1, gmSeat: 1 }, [ALDO.id, BRUNA.id])).toEqual([true, true]);
+  it('MJ invité : le MJ ne résout pas la rangée de Bruna, Bruna la résout', () => {
+    expect(resout({ mode: 'invite', mySeat: 1, gmSeat: 1 }, [ALDO.id, BRUNA.id])).toEqual([false, false]);
     expect(resout({ mode: 'invite', mySeat: 2, gmSeat: 1 }, [ALDO.id, BRUNA.id])).toEqual([false, true]);
   });
 });
