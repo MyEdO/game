@@ -3,29 +3,21 @@
  * (`id` + `label` + `maniement` éventuel, aucune étiquette), une entrée avec `forme` est une variante d'une
  * RACINE, et ses étiquettes de naissance sont des ids existants — ses qualités, des Qualités d'aspect (#3076).
  */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { schema } from './apparences';
 import { schema as schemaObjets } from './trappings';
 import apparencesJson from '../../apparences.json';
-import { poserRegimeVivant } from '../grammaire/idsVivants';
-import { IDS_PAR_ESPACE } from '../../_ids.generated';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueAvec } from '../../catalogueAvec.testkit';
 
 type Entree = { id: string; type: string; label: string; [k: string]: unknown };
 const VARIANTE: Entree = { id: 'variante-de-fixture', type: 'apparences', label: 'Variante de fixture', forme: { id: 'epee' }, especes: ['humains-reiklander'], classes: ['courtisans'], qualites: ['raffine'] };
 const avec = (...entrees: Entree[]): Entree[] => [...structuredClone(apparencesJson), ...entrees];
-const refus = (doc: unknown): string => {
-  const r = schema.safeParse(doc);
+const refusDuParse = (r: { success: boolean; error?: { issues: readonly { message: string }[] } }): string => {
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
-  return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
+  return r.error?.issues.map((i) => i.message).join(' ') ?? '';
 };
-
-let regimeAvant: ReturnType<typeof poserRegimeVivant>;
-beforeEach(() => {
-  regimeAvant = poserRegimeVivant(undefined);
-});
-afterEach(() => {
-  poserRegimeVivant(regimeAvant);
-});
+const refus = (doc: unknown): string => refusDuParse(schema.safeParse(doc));
 
 describe('apparences.json — racines et variantes (#2948)', () => {
   const RACINE_EPEE: Entree = { id: 'epee', type: 'apparences', label: 'Épée de fixture' };
@@ -59,16 +51,9 @@ describe('apparences.json — racines et variantes (#2948)', () => {
   });
 
   it('une variante d’une VARIANTE est refusée : `forme` vise une racine', () => {
-    // Régime vivant : la variante de fixture existe et porte le marqueur `forme`.
-    poserRegimeVivant((cle) =>
-      cle === 'apparences.json'
-        ? new Set([...IDS_PAR_ESPACE['apparences.json'], VARIANTE.id])
-        : cle === 'apparences.json?forme'
-          ? new Set([VARIANTE.id])
-          : undefined,
-    );
+    const cat = catalogueAvec({ 'apparences.json': [VARIANTE as never] });
     const petite = { id: 'variante-de-variante-de-fixture', type: 'apparences', label: 'Variante de variante de fixture', forme: { id: VARIANTE.id } };
-    expect(refus(avec(VARIANTE, petite))).toMatch(/« variante-de-fixture » porte le marqueur « forme »/);
+    expect(refusDuParse(parserSousCatalogue(schema, avec(VARIANTE, petite), cat))).toMatch(/« variante-de-fixture » porte le marqueur « forme »/);
   });
 
   it('une racine qui porte une étiquette de naissance est refusée, nommément', () => {
@@ -90,13 +75,8 @@ describe('apparences.json — racines et variantes (#2948)', () => {
   });
 
   it('une Qualité AJOUTÉE à la donnée avec le marqueur `aspect` fait naître une variante (#3076)', () => {
-    poserRegimeVivant((cle) =>
-      cle === 'qualities.json'
-        ? new Set([...IDS_PAR_ESPACE['qualities.json'], 'qualite-d-aspect-de-fixture'])
-        : cle === 'qualities.json?aspect'
-          ? new Set([...IDS_PAR_ESPACE['qualities.json?aspect'], 'qualite-d-aspect-de-fixture'])
-          : undefined,
-    );
-    expect(schema.safeParse(avec({ ...VARIANTE, qualites: ['qualite-d-aspect-de-fixture'] })).success).toBe(true);
+    const QUALITE = { id: 'qualite-d-aspect-de-fixture', type: 'qualities', label: 'Qualité d’aspect de fixture', polarite: 'atout', subType: 'objet', desc: 'Qualité de fixture.', aspect: true, source: { book: 'livre-de-base', page: 292 } };
+    const cat = catalogueAvec({ 'qualities.json': [QUALITE as never] });
+    expect(parserSousCatalogue(schema, avec({ ...VARIANTE, qualites: [QUALITE.id] }), cat).success).toBe(true);
   });
 });

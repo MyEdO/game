@@ -5,10 +5,11 @@
  */
 import { describe, it, expect } from 'vitest';
 import { spells } from '../data';
-import { idsDeLaSousListe } from '../data/schemas/grammaire/ref';
+import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { fillPettySpellsToQuota } from './creation';
 
-const MINEURS = idsDeLaSousListe('spell', 'mineure');
+const MINEURS = idsDeLaSousListe('spell', 'mineure', catalogueDuProcessus());
 
 describe('sous-liste `mineure` des sorts', () => {
   it('rend, dans l’ordre de la donnée, les sorts dont la famille est `mineure` (0 écart)', () => {

@@ -24,7 +24,8 @@ import { isMagicWeapon } from '../engine/qualities/dispatch';
 import { dotationsDuHeros, dotationsDuPnj, emplacementsDeDotation, porteurDeLEspece, porteurDuProfil, valeursDeLEmplacement } from '../engine/trappingChoices';
 import { craftCatalog, orderCatalog } from '../engine/activities';
 import { INSTANCIABLE_PAR_ID } from './schemas/grammaire/sousListes';
-import { idsDeLaSousListe } from './schemas/grammaire/ref';
+import { idsDeLaSousListe } from './schemas/catalogue/ids';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { giveTrappingSchema } from './schemas/defs-scenes/effets';
 import { gameOpSchema } from './schemas/grammaire/mecanique';
 
@@ -49,7 +50,7 @@ describe('vue `trappingsInstanciables`', () => {
   });
 
   it('la vue (jugée sur l’entrée) et les ids admis du registre (jugés sur l’id) ne font qu’un', () => {
-    expect(idsDeLaVue()).toEqual([...idsDeLaSousListe('trapping', INSTANCIABLE_PAR_ID)]);
+    expect(idsDeLaVue()).toEqual([...idsDeLaSousListe('trapping', INSTANCIABLE_PAR_ID, catalogueDuProcessus())]);
   });
 });
 

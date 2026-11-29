@@ -332,8 +332,11 @@ hôte compose un catalogue, et il le remet à sa partie.
     fluviale (#5077).
 
   Hors fenêtre, un `safeParse` nu lit, pendant les étapes C et D, le catalogue du processus : `catalogueDeLaFenetre`
-  rend `fenetre?.cat ?? catalogueDuProcessus()` (`ref.ts:276`). C'est le fossile 8, le catalogue hors fenêtre. À
-  l'étape E, il disparaît, et `catalogueLu` lève hors fenêtre. Le préalable de l'étape E : les 9 sites de production qui parsent sans
+  rend `fenetre?.cat ?? catalogueDuProcessus()` (`ref.ts:278`). C'est le fossile 8, le catalogue hors fenêtre ; les ids
+  hors fenêtre en sont la sœur : le régime vivant (`poserRegimeVivant`, `src/data/overrides.ts`) lu par `lireLEspace`
+  (`ref.ts:231`), que lisent `lectureCourante` et `lecturesDuProcessus` (`ref.ts:547`, la façade `src/data/index.ts` et
+  les modules du moteur que charge le registre généré). À l'étape E, ils disparaissent ensemble, et `catalogueLu` lève
+  hors fenêtre. Le préalable de l'étape E : les 9 sites de production qui parsent sans
   `parserSousCatalogue` passent par la porte (`miscast.ts`, `sceneEditLecture.ts`, `formulaire.ts` trois fois,
   `navireOps.ts`, `mapSpec.ts`, `data/index.ts` et `campagnes/lib.mjs`), et les 4 sites de `structures-scan.mts`.
   Aucun mémo d'un parse ou d'une faute ne se clé sans `cat`. `refusDuParcours` (`levelsForCareer`, `careerSlots`) et
@@ -516,8 +519,10 @@ compilateur.
   que lit un seul accesseur, `catalogueDu(ctx) = ctx.catalogue ?? catalogueDuProcessus()`. Le champ devient requis à
   la bascule. Ainsi, aucun littéral de contexte d'une autre famille ne casse dans un lot.
 - **Fossile 8 : le catalogue hors fenêtre.** Un raffinement croisé jugé hors de `parserSousCatalogue` lit
-  `catalogueDuProcessus()` (`catalogueDeLaFenetre`, `src/data/schemas/grammaire/ref.ts:276`, #5070). Il meurt à
-  l'étape E, où `catalogueLu` lève hors fenêtre. Son préalable est celui du § 5.1 : les sites de production qui parsent
+  `catalogueDuProcessus()` (`catalogueDeLaFenetre`, `src/data/schemas/grammaire/ref.ts:278`, #5070), et ses ids au
+  régime vivant, sinon à l'index généré (`lireLEspace`, `ref.ts:231`) ; `lecturesDuProcessus` (`ref.ts:547`) sert les
+  mêmes lectures aux modules qui ne peuvent pas lire sous un catalogue sans cycle de chargement. Il meurt à l'étape E,
+  avec le régime vivant, où `catalogueLu` lève hors fenêtre. Son préalable est celui du § 5.1 : les sites de production qui parsent
   sans `parserSousCatalogue`, et ceux de `structures-scan.mts`, passent par la porte.
 - **Fossile 9 : la repose de la session d'édition.** La session porte le catalogue que l'hôte lui sert
   (`SessionDEdition`). Une écriture du Compendium change le catalogue du processus pendant qu'une édition est ouverte :

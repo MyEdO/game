@@ -6,7 +6,9 @@
  */
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
-import { declarationDeRefTypee, idsDeLaSousListe, refTypee } from './ref';
+import { declarationDeRefTypee, refTypee } from './ref';
+import { idsDeLaSousListe } from '../catalogue/ids';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { countSpecSchema, enumNomme, foyerDeRegleSchema } from './valeurs';
 import { nommerNoeud } from './meta';
 import { classeDeProduit } from './produits';
@@ -50,8 +52,8 @@ describe('refTypee — l’id résout dans l’espace que son type nomme', () =>
 
 describe('refTypee — une valeur hors des types nomme la sous-liste d’un espace (#3116)', () => {
   const habille = refTypee(enumNomme({ trapping: 'Objet', tenue: 'Tenue' }), { tenue: { type: 'gardeRobe', sousListe: 'tenue' } });
-  const [tenue] = idsDeLaSousListe('gardeRobe', 'tenue');
-  const [piece] = idsDeLaSousListe('gardeRobe', 'piece');
+  const [tenue] = idsDeLaSousListe('gardeRobe', 'tenue', catalogueDuProcessus());
+  const [piece] = idsDeLaSousListe('gardeRobe', 'piece', catalogueDuProcessus());
 
   it('l’id d’une branche de sous-liste résout dans cette sous-liste, et elle seule', () => {
     expect(habille.safeParse({ id: tenue, type: 'tenue' }).success).toBe(true);

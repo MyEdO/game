@@ -31,7 +31,9 @@ import {
   type TraitData,
 } from './index';
 import { ARG_JOKER, traitAdmet } from './schemas/grammaire/reference';
-import { specAuCatalogue } from './schemas/grammaire/ref';
+import { specAuCatalogue } from './schemas/catalogue/ids';
+import type { Catalogue } from './schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { slugId } from './schemas/slug';
 import { parseStatEntry } from '../engine/statEntry';
 import { classerParenthese, lireMatiere } from '../engine/classementDeTrait';
@@ -61,19 +63,19 @@ function branchesOu(arg: string): string[] {
  * « Magie des mers de Triton »). Verbatim en dernier ressort : domaine OUVERT, spéc libre saisie par
  * l'auteur (`LDB 09 l.40`).
  */
-function specIdOf(ds: 'skills' | 'talents', refId: string, label: string): string {
+function specIdOf(ds: 'skills' | 'talents', refId: string, label: string, cat: Catalogue): string {
   const def = ds === 'skills' ? byId('skill', refId) : findTalentById(refId);
   if (!def) return label;
   const auCatalogue = specCatalogOf(def).find((id) => specLabel(ds, refId, id) === label);
   if (auCatalogue) return auCatalogue;
   const candidat = slugId(label);
-  return specAuCatalogue(ds === 'skills' ? 'skill' : 'talent', refId, candidat) ? candidat : label;
+  return specAuCatalogue(ds === 'skills' ? 'skill' : 'talent', refId, candidat, cat) ? candidat : label;
 }
 
 /** Parse une saisie « Compétence (Spéc) Valeur » → `SkillRef` (forme unique `{id, spec?|choix?, value}`).
  *  « (Au choix) » rend `choix: true`, « (A ou B) » rend `choix: [ids]` — jamais le littéral en `spec` ;
  *  une spéc concrète revient à son `id` (le round-trip d'édition passe par le libellé d'affichage). */
-export function parseSkillRef(text: string): SkillRef {
+export function parseSkillRef(text: string, cat: Catalogue = catalogueDuProcessus()): SkillRef {
   const p = parseStatEntry(text);
   const id = findSkill(p.name)?.id ?? slugId(p.name);
   const value = p.indice ?? 0;
@@ -81,20 +83,20 @@ export function parseSkillRef(text: string): SkillRef {
   if (!arg) return { id, value };
   if (saisieAuChoix(arg)) return { id, choix: true, value };
   const branches = branchesOu(arg);
-  if (branches.length > 1) return { id, choix: branches.map((x) => specIdOf('skills', id, x)), value };
-  return { id, spec: specIdOf('skills', id, arg), value };
+  if (branches.length > 1) return { id, choix: branches.map((x) => specIdOf('skills', id, x, cat)), value };
+  return { id, spec: specIdOf('skills', id, arg, cat), value };
 }
 
 /** Parse une saisie « Talent (Spéc) Niveau » → `TalentRef` (id stable + spec en id + `times` ≥2).
  *  Inverse EXACT de `talentRefLabel` : le niveau (« Maîtrise du combat 3 ») et la spécialisation
  *  survivent à l'aller-retour d'édition — un niveau absent vaut 1 (jamais écrit). */
-export function parseTalentRef(text: string): TalentRef {
+export function parseTalentRef(text: string, cat: Catalogue = catalogueDuProcessus()): TalentRef {
   const p = parseStatEntry(text);
   const id = findTalent(p.name)?.id ?? slugId(p.name);
   const arg = p.arg?.trim();
   return {
     id,
-    ...(arg ? { spec: specIdOf('talents', id, arg) } : {}),
+    ...(arg ? { spec: specIdOf('talents', id, arg, cat) } : {}),
     ...(p.indice != null && p.indice > 1 ? { times: p.indice } : {}),
   };
 }
@@ -131,17 +133,17 @@ function aspectEtDifficulte(texte: string): { aspect?: string; difficulte?: Diff
 /** Parse une saisie « Trait (Argument) Indice » → Trait posé (`TraitPose` : id stable, argument en ids,
  *  Indice/bonus ou Indice relatif ou fourchette ou Indice par Localisation, Difficulté, Traits conférés,
  *  compte, portée). Inverse de `formatTrait`. */
-export function parseTraitInstance(text: string): TraitPose {
+export function parseTraitInstance(text: string, cat: Catalogue = catalogueDuProcessus()): TraitPose {
   const p = parseStatEntry(text);
   const trait: TraitPose = { id: idDeTraitSaisi(p.name) };
   const def = findTraitById(trait.id);
   const value = p.bonus ?? p.indice;
   // Sur un Trait d'attaque, une parenthèse qui nomme un Trait en est un Trait conféré (ZI 03 l.75, l.77).
   const groupes = [p.arg, ...(p.suites ?? [])].filter((g): g is string => g != null);
-  const conferes = traitAdmet(trait.id, 'confere') ? groupes.filter(nommeUnTrait) : [];
+  const conferes = traitAdmet(trait.id, 'confere', cat) ? groupes.filter(nommeUnTrait) : [];
   // La parenthèse d'un Trait à Indice imprimé se classe (`classerParenthese`) ; celle d'un Trait qui admet
   // l'Indice par Localisation peut désigner des Localisations ou des pièces du catalogue.
-  const pieces = traitAdmet(trait.id, 'parLocalisation') ? emplacementsDesPiecesDuCatalogue() : undefined;
+  const pieces = traitAdmet(trait.id, 'parLocalisation', cat) ? emplacementsDesPiecesDuCatalogue() : undefined;
   let aspect: string | undefined;
   if (value != null) trait.value = value;
   if (p.plage) trait.plage = p.plage;
@@ -159,12 +161,12 @@ export function parseTraitInstance(text: string): TraitPose {
     }
   }
   // La matière de l'Armure se lit à ses pièces (leur Groupe) ou à son Aspect. LDB 63 l.41-58 ; LDB 85 l.39
-  const matiere = traitAdmet(trait.id, 'matiere') ? groupes.filter((x) => !conferes.includes(x)).map((g) => lireMatiere(g, { indice: value, pieces })).find((m) => m !== undefined) : undefined;
+  const matiere = traitAdmet(trait.id, 'matiere', cat) ? groupes.filter((x) => !conferes.includes(x)).map((g) => lireMatiere(g, { indice: value, pieces })).find((m) => m !== undefined) : undefined;
   if (matiere) trait.matiere = matiere;
-  const lu = aspect != null && traitAdmet(trait.id, 'difficulte') ? aspectEtDifficulte(aspect) : { aspect };
+  const lu = aspect != null && traitAdmet(trait.id, 'difficulte', cat) ? aspectEtDifficulte(aspect) : { aspect };
   if (lu.aspect != null) trait.arg = argDeTraitSaisi(def, lu.aspect);
   if (lu.difficulte) trait.difficulte = lu.difficulte;
-  if (conferes.length) trait.confere = conferes.map(parseTraitInstance);
+  if (conferes.length) trait.confere = conferes.map((c) => parseTraitInstance(c, cat));
   if (p.count != null) trait.count = p.count;
   if (p.range != null) trait.range = p.range;
   return trait;

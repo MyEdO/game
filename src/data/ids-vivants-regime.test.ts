@@ -1,7 +1,12 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { props, skills, domains, traits, refEstVolumique, type PropData, type SkillData, type DomainData } from './index';
+import { props, skills, domains, traits, refEstVolumique, type PropData, type SkillData, type DomainData, type TraitData } from './index';
 import { datasetObject, setDataset, setObjectDataset } from './overrides';
-import { idDe, entreeOuverte, lireLEspace, refusDeSpec, specAuCatalogue } from './schemas/grammaire/ref';
+import { idDe, lecturesDesIds, refOuSpec } from './schemas/grammaire/ref';
+import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
+import { idDeFixture } from './idDeFixture.testkit';
+import { idsDeLEspaceSous, refusDeSpec, specAuCatalogue } from './schemas/catalogue/ids';
+import { entreeOuverte } from './schemas/catalogue/marqueurs';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { poserRegimeVivant } from './schemas/grammaire/idsVivants';
 import { sceneEntitySchema } from './schemas/defs-scenes/scene';
 
@@ -16,11 +21,13 @@ import { sceneEntitySchema } from './schemas/defs-scenes/scene';
 const DECORS_LIVRES: PropData[] = [...props];
 const COMPETENCES_LIVREES: SkillData[] = [...skills];
 const DOMAINES_LIVRES: DomainData[] = [...domains];
+const TRAITS_LIVRES: TraitData[] = [...traits];
 const TAILLES_LIVREES = structuredClone(datasetObject('sizes'));
 afterEach(() => {
   setDataset('props', DECORS_LIVRES);
   setDataset('skills', COMPETENCES_LIVREES);
   setDataset('domains', DOMAINES_LIVRES);
+  setDataset('traits', TRAITS_LIVRES);
   setObjectDataset('sizes', structuredClone(TAILLES_LIVREES));
 });
 
@@ -53,51 +60,73 @@ describe('régime vivant — l’admission d’une spécialisation suit l’ENTR
   const fermee = skills.find((s) => !s.specsOpen && !s.specsSource && !!s.specs?.length)!;
 
   it('décocher « Spécialisation ouverte » (la case générique écrit `specsOpen: false`) FERME l’entrée', () => {
-    expect(entreeOuverte('skill', ouverte.id)).toBe(true);
-    expect(refusDeSpec('skill', ouverte.id, 'texte-libre')).toBeNull();
+    expect(entreeOuverte('skill', ouverte.id, catalogueDuProcessus())).toBe(true);
+    expect(refusDeSpec('skill', ouverte.id, 'texte-libre', catalogueDuProcessus())).toBeNull();
     setDataset('skills', COMPETENCES_LIVREES.map((s) => (s.id === ouverte.id ? { ...s, specsOpen: false } : s)));
-    expect(entreeOuverte('skill', ouverte.id)).toBe(false);
-    expect(refusDeSpec('skill', ouverte.id, 'texte-libre')).toBe('horsCatalogue');
+    expect(entreeOuverte('skill', ouverte.id, catalogueDuProcessus())).toBe(false);
+    expect(refusDeSpec('skill', ouverte.id, 'texte-libre', catalogueDuProcessus())).toBe('horsCatalogue');
   });
 
   it('cocher « Spécialisation ouverte » OUVRE une entrée fermée', () => {
-    expect(refusDeSpec('skill', fermee.id, 'texte-libre')).toBe('horsCatalogue');
+    expect(refusDeSpec('skill', fermee.id, 'texte-libre', catalogueDuProcessus())).toBe('horsCatalogue');
     setDataset('skills', COMPETENCES_LIVREES.map((s) => (s.id === fermee.id ? { ...s, specsOpen: true } : s)));
-    expect(refusDeSpec('skill', fermee.id, 'texte-libre')).toBeNull();
+    expect(refusDeSpec('skill', fermee.id, 'texte-libre', catalogueDuProcessus())).toBeNull();
   });
 
   it('une spécialisation ajoutée à `specs[]` d’une entrée fermée est admise aussitôt', () => {
-    expect(refusDeSpec('skill', fermee.id, 'spec-neuve')).toBe('horsCatalogue');
+    expect(refusDeSpec('skill', fermee.id, 'spec-neuve', catalogueDuProcessus())).toBe('horsCatalogue');
     setDataset('skills', COMPETENCES_LIVREES.map((s) => (s.id === fermee.id ? { ...s, specs: [...s.specs!, { id: 'spec-neuve', label: 'Spec neuve' }] } : s)));
-    expect(refusDeSpec('skill', fermee.id, 'spec-neuve')).toBeNull();
+    expect(refusDeSpec('skill', fermee.id, 'spec-neuve', catalogueDuProcessus())).toBeNull();
   });
 
   it('un domaine créé est admis aussitôt dans l’univers d’une entrée à `specsSource` (Focalisation)', () => {
-    expect(refusDeSpec('skill', 'focalisation', 'domaine-neuf')).toBe('horsCatalogue');
+    expect(refusDeSpec('skill', 'focalisation', 'domaine-neuf', catalogueDuProcessus())).toBe('horsCatalogue');
     setDataset('domains', [...DOMAINES_LIVRES, { ...DOMAINES_LIVRES[0], id: 'domaine-neuf', label: 'Domaine neuf' }]);
-    expect(refusDeSpec('skill', 'focalisation', 'domaine-neuf')).toBeNull();
+    expect(refusDeSpec('skill', 'focalisation', 'domaine-neuf', catalogueDuProcessus())).toBeNull();
+  });
+});
+
+describe('catalogue du processus — un Trait édité au seam se juge aussitôt sous `catalogueDuProcessus()` (#5070, G1)', () => {
+  const ouvert = traits.find((t) => t.specsOpen === true && !!t.specsSource)!;
+
+  it('décocher « Spécialisation ouverte » d’un Trait FERME l’entrée : `entreeOuverte`, `refusDeSpec` et le parse hors fenêtre changent aussitôt', () => {
+    const libre = { id: ouvert.id, spec: 'texte-libre' };
+    expect(entreeOuverte('trait', ouvert.id, catalogueDuProcessus())).toBe(true);
+    expect(refusDeSpec('trait', ouvert.id, 'texte-libre', catalogueDuProcessus())).toBeNull();
+    expect(refOuSpec('trait').safeParse(libre).success).toBe(true);
+    setDataset('traits', TRAITS_LIVRES.map((t) => (t.id === ouvert.id ? { ...t, specsOpen: false } : t)));
+    expect(entreeOuverte('trait', ouvert.id, catalogueDuProcessus())).toBe(false);
+    expect(refusDeSpec('trait', ouvert.id, 'texte-libre', catalogueDuProcessus())).toBe('horsCatalogue');
+    expect(refOuSpec('trait').safeParse(libre).success, 'hors fenêtre, sous le catalogue du processus recomposé').toBe(false);
+  });
+
+  it('les lectures liées à une même lecture d’ids suivent chacune leur catalogue : le mémo se clé par la lecture ET le catalogue', () => {
+    const lire = () => undefined;
+    const trait = (specsOpen: boolean) => catalogueDeTest({ 'traits.json': [{ id: 'trait-de-la-fixture-g1', type: 'traits', label: 'Trait de la fixture G1', ...(specsOpen ? { specsOpen } : {}), source: { book: idDeFixture('book', 'livre-de-la-fixture-g1'), page: 1 } }] });
+    expect(lecturesDesIds(lire, trait(true)).estSpecialisable('trait', 'trait-de-la-fixture-g1')).toBe(true);
+    expect(lecturesDesIds(lire, trait(false)).estSpecialisable('trait', 'trait-de-la-fixture-g1')).toBe(false);
   });
 });
 
 describe('régime vivant — un arbre posé à deux éléments de même clé se lit au premier, sans lever', () => {
   it('`[art].specs` d’une compétence en double : l’espace et l’admission lisent la première', () => {
     const art = skills.find((s) => s.id === 'art')!;
-    const specs = [...lireLEspace('skills.json#[art].specs')!];
+    const specs = [...idsDeLEspaceSous('skills.json#[art].specs', catalogueDuProcessus())!];
     setDataset('skills', [...COMPETENCES_LIVREES, { ...art, specs: [{ id: 'spec-du-double', label: 'Spec du double' }] }]);
-    expect([...lireLEspace('skills.json#[art].specs')!]).toEqual(specs);
-    expect(refusDeSpec('skill', 'art', specs[0])).toBeNull();
-    expect(refusDeSpec('skill', 'art', 'spec-du-double')).toBe('horsCatalogue');
+    expect([...idsDeLEspaceSous('skills.json#[art].specs', catalogueDuProcessus())!]).toEqual(specs);
+    expect(refusDeSpec('skill', 'art', specs[0], catalogueDuProcessus())).toBeNull();
+    expect(refusDeSpec('skill', 'art', 'spec-du-double', catalogueDuProcessus())).toBe('horsCatalogue');
   });
 });
 
 describe('régime vivant — un espace NICHÉ se lit sur la racine vivante de son fichier (#1463)', () => {
   it('une clé posée dans `sizes.json#rangedMod` par `setObjectDataset` entre aussitôt dans l’espace et au catalogue d’une entrée à `specsSource: sizes`', () => {
     const porteur = traits.find((t) => t.specsSource === 'sizes')!.id;
-    expect(lireLEspace('sizes.json#rangedMod')?.has('colossale')).toBe(false);
-    expect(specAuCatalogue('trait', porteur, 'colossale')).toBe(false);
+    expect(idsDeLEspaceSous('sizes.json#rangedMod', catalogueDuProcessus())?.has('colossale')).toBe(false);
+    expect(specAuCatalogue('trait', porteur, 'colossale', catalogueDuProcessus())).toBe(false);
     setObjectDataset('sizes', { ...structuredClone(TAILLES_LIVREES), rangedMod: Object.assign(structuredClone(TAILLES_LIVREES.rangedMod), { colossale: 80 }) });
-    expect(lireLEspace('sizes.json#rangedMod')?.has('colossale')).toBe(true);
-    expect(specAuCatalogue('trait', porteur, 'colossale')).toBe(true);
+    expect(idsDeLEspaceSous('sizes.json#rangedMod', catalogueDuProcessus())?.has('colossale')).toBe(true);
+    expect(specAuCatalogue('trait', porteur, 'colossale', catalogueDuProcessus())).toBe(true);
   });
 });
 

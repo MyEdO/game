@@ -9,14 +9,10 @@ import type { ConsumableDuration, PeriodeDeDose } from '../engine/consumables';
 import { listeEt, t, type MsgKey } from '../i18n';
 import type { Sexe, SourceRef, SecondaryRef, RaceKey, MatiereDArmure } from './schemas/grammaire/valeurs';
 import {
-  catalogueSpecs,
   dansLaSousListe,
   espaceDe,
   idDe,
-  idsDe,
-  idsDeLaSousListe,
-  lireLEspace,
-  porteLeMarqueur,
+  lecturesDuProcessus,
   type FeuilleDeSpec,
   type FeuilleDId,
   type Id,
@@ -91,8 +87,9 @@ import mutationTablesJson from './mutationTables.json';
 import structureCriticalsJson from './structure-criticals.json';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from './schemas/rangees';
 import { deDeLaTableTiree, type DeDeTable } from '../engine/tables';
-import { ouvertParSaRegle as ouvertSousLeCatalogue } from './schemas/catalogue/catalogue';
+import { ouvertParSaRegle as ouvertSousLeCatalogue, type Catalogue } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { porteLeMarqueur } from './schemas/catalogue/marqueurs';
 import {
   ensembleDe,
   piecesDeLObjet as piecesDeLObjetSousLeCatalogue,
@@ -1102,9 +1099,8 @@ const mutationParId = indexParId('mutations', mutations);
 export function findMutationById(id: string | null | undefined): MutationData | undefined {
   return mutationParId(id);
 }
-const marqueDeSiege = porteLeMarqueur('weaponGroup', 'siege');
-/** Groupe d'engins de siège : marqueur `siege` de `weaponGroups.json`. AA 10 l.136 */
-export const groupeDeSiege = (id: string | null | undefined): boolean => !!id && marqueDeSiege(id);
+/** Groupe d'engins de siège sous `cat` : marqueur `siege` de `weaponGroups.json`. AA 10 l.136 */
+export const groupeDeSiege = (id: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean => !!id && porteLeMarqueur('weaponGroup', 'siege', id, cat);
 /** AA 10 l.175-193 ; ADE II 08 l.235-247. */
 export const siegeEngines = () => catalogueDesEngins;
 
@@ -1419,12 +1415,11 @@ export const props = datasetDe<typeof propsDef>(propsJson);
 /** Type de décor par id — `undefined` en entrée rend `undefined` : une entité qui ne NOMME aucun type
  *  n'en résout aucun, exactement comme une ref hors registre (#877). */
 export const findPropById = indexParId('props', props);
-/** Un type de décor rend-il en VOLUME (recette authorée) plutôt qu'en billboard ? La sous-liste du
- *  marqueur `volume` (`defs/props.ts`), la MÊME que lit le schéma de scène (`defs-scenes/scene.ts`) :
- *  l'émetteur de décor et l'inspecteur la lisent ici. `ref` absente =
- *  aucun type résolu, donc aucun volume : la même absence qu'une ref hors registre (#877). */
-const decorVolumique = porteLeMarqueur('prop', 'volume');
-export const refEstVolumique = (ref: string | undefined): boolean => ref !== undefined && decorVolumique(ref);
+/** Un type de décor rend-il en VOLUME (recette authorée) plutôt qu'en billboard sous `cat` ? Le marqueur `volume`
+ *  (`defs/props.ts`), le MÊME que lit le schéma de scène (`defs-scenes/scene.ts`) : l'émetteur de décor et
+ *  l'inspecteur le lisent ici. `ref` absente = aucun type résolu, donc aucun volume : la même absence qu'une ref hors
+ *  registre (#877). */
+export const refEstVolumique = (ref: string | undefined, cat: Catalogue = catalogueDuProcessus()): boolean => ref !== undefined && porteLeMarqueur('prop', 'volume', ref, cat);
 /** Matière de rendu d'une recette volumique de décor, par id — lecture VIVANTE du document (`matieresDe`),
  *  jamais un index cuit au chargement. Unicité des ids sur tout le périmètre des matières (#1686). */
 export const findPropMaterialById = (id: string): PropMaterialData | undefined => matieresDe('prop').find((m) => m.id === id);
@@ -2223,7 +2218,7 @@ function entreesDuType(type: TypeEntite): readonly { id: string; label: string }
   const pas = pasDeLaSuite(niche ?? '');
   const lues = pas.every((p): p is { champ: string } => 'champ' in p) ? suivreLeChemin(RACINES_VIVANTES[fichier], pas) : undefined;
   const entrees = Array.isArray(lues) ? lues.filter(estObjet) : [];
-  return [...idsDe(type)].map((id) => ({ id, label: libelleDeLElement(entrees.find((e) => e.id === id) ?? {}, LIBELLE_AU_LABEL.champs) ?? id }));
+  return [...lecturesDuProcessus().idsDe(type)].map((id) => ({ id, label: libelleDeLElement(entrees.find((e) => e.id === id) ?? {}, LIBELLE_AU_LABEL.champs) ?? id }));
 }
 /** Les choix `{ id, label }` d'une feuille `idDe(type, sousListe)` : les entrées de l'espace de son type
  *  (`entreesDuType`) qu'admet sa sous-liste (`idsDe`, `idsDeLaSousListe`), dans l'ordre de leur source. */
@@ -2231,14 +2226,15 @@ export function choixDeLaFeuilleDId({ type, sousListe }: Pick<FeuilleDId, 'type'
   const entrees = type === 'engin'
     ? siegeEngines().map((engin) => ({ id: engin.id, label: libelleDAuteur(engin) }))
     : entreesDuType(type);
-  const admis = new Set(sousListe === undefined ? idsDe(type) : idsDeLaSousListe(type, sousListe));
+  const lectures = lecturesDuProcessus();
+  const admis = new Set(sousListe === undefined ? lectures.idsDe(type) : lectures.idsDeLaSousListe(type, sousListe));
   return entrees.filter((e) => admis.has(e.id)).map(({ id, label }) => ({ id, label }));
 }
 /** Les choix `{ id, label }` d'une feuille `specDe(type, id)` : le catalogue de spécialisations de l'entrée
  *  (`catalogueSpecs`), chacune à son libellé (`specLabel`). */
 export function choixDeLaSpec({ type, id }: FeuilleDeSpec): { id: string; label: string }[] {
   const categorie = datasetDeLEspaceDuType(type) ?? '';
-  return catalogueSpecs(type, id).map((s) => ({ id: s, label: specLabel(categorie, id, s) }));
+  return lecturesDuProcessus().catalogueSpecs(type, id).map((s) => ({ id: s, label: specLabel(categorie, id, s) }));
 }
 /** Libellé d'affichage d'un id, par source de spéc, tel que sa déclaration le dit (`SourceDeSpecs.libelle`) :
  *  table d'un vocabulaire du moteur, ou champs de l'entrée de l'univers (`entree`) ; sinon l'id. */
@@ -2266,10 +2262,10 @@ export const SPEC_SOURCES = tableTotale(
     const { fichier, filtre } = lireCleDEspace(decl.univers);
     const entree = resoutEnEntree(src) ? (id: string) => entreeDeRacine(fichier, id) : () => undefined;
     return {
-      pool: () => [...(lireLEspace(decl.pool ?? decl.univers) ?? [])],
+      pool: () => [...(lecturesDuProcessus().idsDeLEspace(decl.pool ?? decl.univers) ?? [])],
       label: libelleDeSource(decl, entree),
       entree,
-      admetEntree: (entree) => filtre ? retenuParFiltre(filtre, entree as Readonly<Record<string, unknown>>) : (lireLEspace(decl.univers)?.has(entree.id) ?? false),
+      admetEntree: (entree) => filtre ? retenuParFiltre(filtre, entree as Readonly<Record<string, unknown>>) : (lecturesDuProcessus().idsDeLEspace(decl.univers)?.has(entree.id) ?? false),
     };
   },
 );
@@ -2277,7 +2273,7 @@ export const SPEC_SOURCES = tableTotale(
  *  d'affichage (`SPEC_SOURCES[source].label`) est le texte `label`, à l'égalité de libellé (`norm`, `src/lib/normalize.ts`). */
 export function specIdByLabel(label: string, source: SpecsSource): string | undefined {
   const cle = norm(label);
-  return [...(lireLEspace(SOURCES_DE_SPECS[source].univers) ?? [])].find((id) => norm(SPEC_SOURCES[source].label(id)) === cle);
+  return [...(lecturesDuProcessus().idsDeLEspace(SOURCES_DE_SPECS[source].univers) ?? [])].find((id) => norm(SPEC_SOURCES[source].label(id)) === cle);
 }
 /** POOL d'une def (Compétence/Talent) — ce qu'un choix joueur PROPOSE d'office (`LDB 09 l.40`) :
  *  pool DÉRIVÉ du registre partagé si `specsSource` (SSOT `SPEC_SOURCES`), sinon les entrées `specs[]`

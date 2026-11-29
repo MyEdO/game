@@ -10,7 +10,9 @@
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { z } from 'zod';
-import { familleDuRepere, idDe, idsDe, mesureDuParse, recordDIds, reperesDuParse, declarationDeFeuilleDId, type FeuilleDId } from './ref';
+import { familleDuRepere, idDe, mesureDuParse, recordDIds, reperesDuParse, declarationDeFeuilleDId, type FeuilleDId } from './ref';
+import { idsDe } from '../catalogue/ids';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { INSTANCIABLE_PAR_ID } from './sousListes';
 import { famillesConstruites, gameOpSchema, refDEtatSchema } from './mecanique';
 import { OBJETS_DU_PROJET, ouReserve } from './valeurs';
@@ -150,7 +152,7 @@ interface Sonde {
 }
 
 /** La valeur validée par la feuille est-elle une RÉFÉRENCE du type ? Non pour un id absent de l'espace d'une feuille à portée. */
-const estUneReference = (feuille: FeuilleDId, valeur: unknown): boolean => !feuille.portee || idsDe(feuille.type).has(String(valeur));
+const estUneReference = (feuille: FeuilleDId, valeur: unknown): boolean => !feuille.portee || idsDe(feuille.type, catalogueDuProcessus()).has(String(valeur));
 
 /** Instrumente les nœuds atteints depuis les racines ; rend la sonde et la remise à l'identique. */
 function instrumenter(racines: readonly (readonly [string, unknown])[]): { sonde: Sonde; restaurer: () => void } {
