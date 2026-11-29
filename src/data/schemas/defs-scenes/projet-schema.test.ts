@@ -349,7 +349,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
     expect(lire(edite)).toEqual(sites(objet.id));
     expect(retireDuProjet(edite, { registre: 'objets', id: objet.id })).toBe(edite);
     const nouveau = 'possession-renommee';
-    const renomme = renommeAuProjet(edite, { registre: 'objets', id: objet.id }, nouveau);
+    const renomme = renommeAuProjet(edite, { registre: 'objets', id: objet.id }, nouveau, catalogueDuProcessus());
     expect(renomme.narratif.objets[0].id).toBe(nouveau);
     expect(renomme.scenes[0].entities[0].inventaire).toEqual({ [nouveau]: true });
     expect(lire(renomme)).toEqual(sites(nouveau));
@@ -426,7 +426,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
     expect(positions(edite)).toEqual(sites(objet.id));
     expect(retireDuProjet(edite, { registre: 'objets', id: objet.id })).toBe(edite);
     const nouveau = 'possession-renommee';
-    const renomme = renommeAuProjet(edite, { registre: 'objets', id: objet.id }, nouveau);
+    const renomme = renommeAuProjet(edite, { registre: 'objets', id: objet.id }, nouveau, catalogueDuProcessus());
     expect(positions(renomme)).toEqual(sites(nouveau));
     expect(() => parseProject(renomme)).not.toThrow();
 

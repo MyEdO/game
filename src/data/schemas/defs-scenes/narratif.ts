@@ -15,13 +15,13 @@ import { maisonSchema, sourceRefSchema, entityAppearanceSchema } from '../gramma
 import { clotureSchema, identiteSchema, ouvertureSchema } from '../grammaire/campagne';
 import { couvreSchema, entreeDeFicheSchema } from './communs';
 import { listeCle } from '../grammaire/collection-cle';
-import { ref } from '../grammaire/ref';
+import { affinerAvecCatalogues, ref, type LecturesDuRaffinement } from '../grammaire/ref';
 import { champAdapteDe, proseNommee, META_ADAPTE_DE } from '../grammaire/prose';
 import { entreePartielle as creatureEntreePartielle } from '../defs/creatures';
 import { entreeEmbarquee as trappingEntree } from '../defs/trappings';
-import { findCreatureById, findStructureById, findTrappingById, findVehicleById } from '../../index';
 import { flowSchema } from '../grammaire/mecanique';
 import { enjeuParle } from '../catalogue/enjeux';
+import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { carriedFlows, walkFlow } from '../../../engine/flowCore';
 import type { CreatureData } from '../../index';
 import { REGISTRES_NARRATIFS } from './registres-narratifs';
@@ -128,73 +128,76 @@ export const ecartSchema = nommerChamps(z.strictObject({
   motif: z.string().regex(/\S/, 'motif vide.'),
 }), { entree: { label: "entrée" , texte: { regime: "technique"} }, motif: { label: "motif" , texte: { regime: "atelier",usage: "motif d’écart du dossier de chapitre"} } });
 
-/** Un id narratif COLLISIONNE avec la règle globale s'il résout déjà dans un catalogue que `creatureId` désigne :
- *  créature, possession, véhicule ou structure (#4234). */
-export const collisionneAvecLeGlobal = (id: string): boolean =>
-  !!findCreatureById(id) || !!findTrappingById(id) || !!findVehicleById(id) || !!findStructureById(id);
+/** Un id narratif COLLISIONNE avec la règle globale s'il résout déjà, sous `cat`, dans un catalogue que `creatureId`
+ *  désigne : créature, possession, véhicule ou structure (#4234). */
+export const collisionneAvecLeGlobal = (id: string, cat: Catalogue): boolean =>
+  (['creatures', 'trappings', 'vehicles', 'structures'] as const).some((cle) => entreeDe(cle, id, cat) !== undefined);
 
 /**
  * Sémantique du bloc narratif — unicité des ids INTER-registres (l'unicité DANS un registre est la
  * clé de sa liste, `listeCle`) et anti-collision avec la règle globale, pour chaque registre de
- * `REGISTRES_NARRATIFS` ; `indice.affaireId` croisé, stades non vides, stade à prose OU document
+ * `REGISTRES_NARRATIFS`, sous le catalogue jugé (`catalogueLu`) ; `indice.affaireId` croisé, stades non vides, stade à prose OU document
  * (`documentId` croisé) et preset à `base` OU `profil` complet ; les spécialisations du profil sont
  * jugées par les fabriques de `profil.skills` et `profil.talents` (`refusDeSpec`). Attachée à `narratifSchema`, elle porte donc le chemin complet (`narratif.indices.3.affaireId`) quand le projet la compose.
  */
-function raffineNarratif(nb: z.infer<typeof formeNarratif>, ctx: z.RefinementCtx): void {
-  const faute = (path: (string | number)[], message: string): void => ctx.addIssue({ code: 'custom', path, message });
+const raffineNarratif = (lire: LecturesDuRaffinement) => {
+  const cat = lire.catalogueLu('creature', 'trapping', 'vehicle', 'structure');
+  return (nb: z.infer<typeof formeNarratif>, ctx: z.RefinementCtx): void => {
+    const faute = (path: (string | number)[], message: string): void => ctx.addIssue({ code: 'custom', path, message });
 
-  /** Registre qui a déclaré chaque id, dans l'ordre de la table. */
-  const registreDe = new Map<string, (typeof REGISTRES_NARRATIFS)[number]>();
-  for (const reg of REGISTRES_NARRATIFS) {
-    (nb[reg.cle] as readonly { id: string }[]).forEach(({ id }, i) => {
-      const autre = registreDe.get(id);
-      if (autre && autre !== reg) faute([reg.cle, i, 'id'], `l'id ${reg.de} « ${id} » collisionne avec un id ${autre.de}.`);
-      if (collisionneAvecLeGlobal(id)) faute([reg.cle, i, 'id'], `l'id ${reg.de} « ${id} » collisionne avec un id de la règle globale (créature, possession, véhicule ou structure).`);
-      if (!autre) registreDe.set(id, reg);
-    });
-  }
-
-  /** `affaireId` d'indice, `documentId` de stade : visiteur unique des références (`./refs-narratives.ts`). */
-  for (const f of fautesDeSites(sitesDuNarratif(nb), nb)) faute([...f.chemin], f.message);
-
-  const indiceIds = new Set(nb.indices.map((ind) => ind.id));
-  nb.indices.forEach((ind, i) => {
-    if (!ind.stades.length) faute(['indices', i, 'stades'], 'aucun stade : un indice en porte au moins un.');
-    ind.stades.forEach((st, j) => {
-      if (st.prose === undefined && st.documentId === undefined) faute(['indices', i, 'stades', j], 'ni prose ni document : un stade en porte au moins un.');
-    });
-    (ind.refs ?? []).forEach((r, j) => {
-      if (!indiceIds.has(r)) faute(['indices', i, 'refs', j], `indice inconnu « ${r} ».`);
-    });
-  });
-
-  nb.presetsPnj.forEach((p, i) => {
-    if (p.base === undefined && p.profil === undefined) faute(['presetsPnj', i], "ni base ni profil (au moins l'un des deux est requis).");
-    if (p.base === undefined && p.profil !== undefined) {
-      if (!p.profil.char || typeof p.profil.char !== 'object') faute(['presetsPnj', i, 'profil', 'char'], '« char » absent d’un profil sans base.');
-      if (!Array.isArray(p.profil.traits)) faute(['presetsPnj', i, 'profil', 'traits'], '« traits » absent d’un profil sans base.');
+    /** Registre qui a déclaré chaque id, dans l'ordre de la table. */
+    const registreDe = new Map<string, (typeof REGISTRES_NARRATIFS)[number]>();
+    for (const reg of REGISTRES_NARRATIFS) {
+      (nb[reg.cle] as readonly { id: string }[]).forEach(({ id }, i) => {
+        const autre = registreDe.get(id);
+        if (autre && autre !== reg) faute([reg.cle, i, 'id'], `l'id ${reg.de} « ${id} » collisionne avec un id ${autre.de}.`);
+        if (collisionneAvecLeGlobal(id, cat())) faute([reg.cle, i, 'id'], `l'id ${reg.de} « ${id} » collisionne avec un id de la règle globale (créature, possession, véhicule ou structure).`);
+        if (!autre) registreDe.set(id, reg);
+      });
     }
-  });
 
-  const verifierEnjeux = (flow: z.output<typeof flowSchema>, chemin: (string | number)[]): void => {
-    walkFlow(flow, (noeud, relatif) => {
-      if (noeud.kind === 'test' && !enjeuParle(noeud.test.stake))
-        faute([...chemin, ...relatif, 'test', 'stake'], 'Le Test d’un objet de campagne doit déclarer son enjeu.');
-      if (noeud.kind === 'effet') {
-        for (const porte of carriedFlows(noeud.effet))
-          verifierEnjeux(porte.flow as z.output<typeof flowSchema>, [...chemin, ...relatif, 'effet', ...porte.chemin]); // mecanique.ts:1215, mecanique.ts:1240
+    /** `affaireId` d'indice, `documentId` de stade : visiteur unique des références (`./refs-narratives.ts`). */
+    for (const f of fautesDeSites(sitesDuNarratif(nb), nb)) faute([...f.chemin], f.message);
+
+    const indiceIds = new Set(nb.indices.map((ind) => ind.id));
+    nb.indices.forEach((ind, i) => {
+      if (!ind.stades.length) faute(['indices', i, 'stades'], 'aucun stade : un indice en porte au moins un.');
+      ind.stades.forEach((st, j) => {
+        if (st.prose === undefined && st.documentId === undefined) faute(['indices', i, 'stades', j], 'ni prose ni document : un stade en porte au moins un.');
+      });
+      (ind.refs ?? []).forEach((r, j) => {
+        if (!indiceIds.has(r)) faute(['indices', i, 'refs', j], `indice inconnu « ${r} ».`);
+      });
+    });
+
+    nb.presetsPnj.forEach((p, i) => {
+      if (p.base === undefined && p.profil === undefined) faute(['presetsPnj', i], "ni base ni profil (au moins l'un des deux est requis).");
+      if (p.base === undefined && p.profil !== undefined) {
+        if (!p.profil.char || typeof p.profil.char !== 'object') faute(['presetsPnj', i, 'profil', 'char'], '« char » absent d’un profil sans base.');
+        if (!Array.isArray(p.profil.traits)) faute(['presetsPnj', i, 'profil', 'traits'], '« traits » absent d’un profil sans base.');
       }
     });
-  };
 
-  nb.objets.forEach((objet, i) => {
-    for (const champ of CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE) {
-      if (objet[champ] !== undefined) faute(['objets', i, champ], 'Ce champ est réservé aux possessions du catalogue global.');
-    }
-    if (objet.consumable) verifierEnjeux(objet.consumable, ['objets', i, 'consumable']);
-    objet.effects?.forEach((effet, rang) => verifierEnjeux(effet.flow, ['objets', i, 'effects', rang, 'flow']));
-  });
-}
+    const verifierEnjeux = (flow: z.output<typeof flowSchema>, chemin: (string | number)[]): void => {
+      walkFlow(flow, (noeud, relatif) => {
+        if (noeud.kind === 'test' && !enjeuParle(noeud.test.stake))
+          faute([...chemin, ...relatif, 'test', 'stake'], 'Le Test d’un objet de campagne doit déclarer son enjeu.');
+        if (noeud.kind === 'effet') {
+          for (const porte of carriedFlows(noeud.effet))
+            verifierEnjeux(porte.flow as z.output<typeof flowSchema>, [...chemin, ...relatif, 'effet', ...porte.chemin]); // mecanique.ts:1215, mecanique.ts:1240
+        }
+      });
+    };
+
+    nb.objets.forEach((objet, i) => {
+      for (const champ of CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE) {
+        if (objet[champ] !== undefined) faute(['objets', i, champ], 'Ce champ est réservé aux possessions du catalogue global.');
+      }
+      if (objet.consumable) verifierEnjeux(objet.consumable, ['objets', i, 'consumable']);
+      objet.effects?.forEach((effet, rang) => verifierEnjeux(effet.flow, ['objets', i, 'effects', rang, 'flow']));
+    });
+  };
+};
 
 /** FORME du bloc narratif. #4171 */
 const formeNarratif = nommerChamps(z.strictObject({
@@ -219,7 +222,7 @@ export type NarratifBlock = Omit<FormeNarrative, 'objets'> & {
 
 /** L'entrée de possession reste partagée. La sortie reflète le profil fixe vérifié par `raffineNarratif`. */
 export const narratifSchema: z.ZodType<NarratifBlock> & Pick<typeof formeNarratif, 'shape'> =
-  formeNarratif.superRefine(raffineNarratif);
+  affinerAvecCatalogues(formeNarratif, raffineNarratif);
 
 nommerNoeud(indiceSchema, { element: 'indice' });
 nommerNoeud(indiceStadeSchema, { element: 'stade' });
