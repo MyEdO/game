@@ -7,7 +7,6 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
 import { idDeFixture } from './idDeFixture.testkit';
 import { validateDataset, validateDocument, validerFormeVivante } from './schemas/validate';
-import { lireBlocsAvances } from './schemas/blocsAvances';
 import { refs } from './schemas/grammaire/ref';
 
 const GROUPE = 'groupe-du-catalogue-des-portes';
@@ -24,11 +23,6 @@ const dieux = (groupe: string) => [
   { id: 'dieu-du-catalogue-des-portes', type: 'gods', label: 'Dieu du catalogue des portes', blessings: [], miracles: [], grantGroups: [groupe], source: { book: LIVRE, page: 1 } },
 ];
 
-/** Les blocs « Avancé » d'un déclencheur dont la condition lit le groupe `groupe`. */
-const blocs = (groupe: string) => ({
-  triggers: [{ id: 'tr', rect: { x: 0, y: 0, w: 1, h: 1 }, when: { kind: 'has', who: 'target', what: 'group', ref: { id: groupe } }, flow: { kind: 'sequence', etapes: [] } }],
-});
-
 describe('portes de la donnée — chaque id jugé sous le catalogue passé', () => {
   it('validateDocument', () => {
     expect(validateDocument(refs('groupe'), [GROUPE], CAT)).toBeNull();
@@ -43,11 +37,5 @@ describe('portes de la donnée — chaque id jugé sous le catalogue passé', ()
   it('validateDataset', () => {
     expect(validateDataset('gods.json', dieux(GROUPE), CAT)).toBeNull();
     expect(validateDataset('gods.json', dieux(MORT), CAT)).toContain(MORT);
-  });
-
-  it('lireBlocsAvances', () => {
-    expect(lireBlocsAvances(blocs(GROUPE), CAT)).toMatchObject({ ok: true });
-    const refus = lireBlocsAvances(blocs(MORT), CAT);
-    expect(refus.ok ? '' : refus.rapport).toContain(MORT);
   });
 });

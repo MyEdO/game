@@ -933,11 +933,10 @@ export const sceneStationAnchorSchema = nommerChamps(z.strictObject({
   pos: ptSchema,
 }), { sceneId: { label: "scène" , texte: { regime: "technique"} }, pos: { label: "position" } });
 
-/** Les trois BLOCS DE LOGIQUE d'une scène, listes à clé : la scène les compose, et la modale « Avancé »
- *  de l'éditeur (`SCHEMA_BLOCS_AVANCES`) les reprend TELS QUELS — une seule déclaration de leur clé. */
-export const dialoguesSchema = listeCle(dialogueSchema, 'id');
-export const triggersSchema = listeCle(triggerSchema, 'id');
-export const encountersSchema = listeCle(encounterDefSchema, 'id');
+/** Les trois BLOCS DE LOGIQUE d'une scène, listes à clé, que la scène compose. */
+const dialoguesSchema = listeCle(dialogueSchema, 'id');
+const triggersSchema = listeCle(triggerSchema, 'id');
+const encountersSchema = listeCle(encounterDefSchema, 'id');
 
 // ── La scène ────────────────────────────────────────────────────────────────────────────────────
 
