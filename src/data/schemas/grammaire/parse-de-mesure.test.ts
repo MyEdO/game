@@ -21,6 +21,7 @@ import { IDS_PAR_ESPACE } from '../../_ids.generated';
 import { DEFS_DE_DOCUMENT } from '../validate';
 import { conditionIds } from '../../index';
 import { lireDocuments } from '../../../../scripts/docs/lib/structures-scan.mjs';
+import { jugerSousCatalogue, parserSousCatalogue } from '../catalogue/references';
 
 const COMPETENCE = IDS_PAR_ESPACE['skills.json'][0];
 const TALENT = IDS_PAR_ESPACE['talents.json'][0];
@@ -33,14 +34,14 @@ const flux: z.ZodType<Flux> = z.lazy(() => z.strictObject({ skill: idDe('skill')
 describe('reperesDuParse — le path de DONNÉE de chaque référence validée par `idDe`', () => {
   it('RÉCURSION : un flux imbriqué sur deux niveaux rend chaque `skill` à son path', () => {
     const donnee = { skill: COMPETENCE, steps: [{ steps: [{ skill: COMPETENCE }] }] };
-    expect(reperesDuParse(flux, donnee)).toEqual([
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(flux, donnee))).toEqual([
       { path: ['skill'], type: 'skill', parCle: false },
       { path: ['steps', 0, 'steps', 0, 'skill'], type: 'skill', parCle: false },
     ]);
   });
 
   it('PAYLOAD D’OP : le repère traverse le re-parse de `gameOpSchema`, à son path dans l’op', () => {
-    expect(reperesDuParse(z.array(gameOpSchema), [{ op: 'domeWard', trait: { id: TRAIT, value: 1 } }])).toEqual([
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(z.array(gameOpSchema), [{ op: 'domeWard', trait: { id: TRAIT, value: 1 } }]))).toEqual([
       { path: [0, 'trait', 'id'], type: 'trait', parCle: false },
     ]);
   });
@@ -50,41 +51,41 @@ describe('reperesDuParse — le path de DONNÉE de chaque référence validée p
     expect(r.success).toBe(false);
     expect(r.error?.issues.map((i) => ({ code: i.code, path: i.path }))).toEqual([{ code: 'invalid_type', path: ['trait', 'id'] }]);
     // Les `params` sont ceux du repère : sans eux, le type du slot se perdrait au report.
-    expect(reperesDuParse(gameOpSchema, { op: 'domeWard', trait: { id: TRAIT, value: 1 } }).map((r) => r.type)).toEqual(['trait']);
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(gameOpSchema, { op: 'domeWard', trait: { id: TRAIT, value: 1 } })).map((r) => r.type)).toEqual(['trait']);
   });
 
   it('UNION : seule la PREMIÈRE branche propre compte — celle que le parse normal choisit', () => {
     // Les deux branches sont propres, et la seconde rend un repère de plus : le parse normal prend la
     // branche 0 (objet ouvert), où `b` n'est validé contre aucun registre.
     const u = z.union([z.looseObject({ a: idDe('skill') }), z.strictObject({ a: idDe('skill'), b: idDe('talent') })]);
-    expect(u.safeParse({ a: COMPETENCE, b: 'zzz-inconnu' }).success).toBe(true);
-    expect(reperesDuParse(u, { a: COMPETENCE, b: TALENT })).toEqual([{ path: ['a'], type: 'skill', parCle: false }]);
+    expect(parserSousCatalogue(u, { a: COMPETENCE, b: 'zzz-inconnu' }, catalogueDuProcessus()).success).toBe(true);
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(u, { a: COMPETENCE, b: TALENT }))).toEqual([{ path: ['a'], type: 'skill', parCle: false }]);
     // Une branche en FAUTE qui précède n'est pas propre : la première branche PROPRE est la seconde.
     const v = z.union([z.strictObject({ k: z.number() }), z.strictObject({ k: idDe('skill') })]);
-    expect(reperesDuParse(z.array(v), [{ k: 1 }, { k: COMPETENCE }])).toEqual([{ path: [1, 'k'], type: 'skill', parCle: false }]);
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(z.array(v), [{ k: 1 }, { k: COMPETENCE }]))).toEqual([{ path: [1, 'k'], type: 'skill', parCle: false }]);
   });
 
   it('VALEUR RÉSERVÉE : la branche réservée d’`ouReserve`, littéral comme `enumNomme`, ne pose aucun repère', () => {
-    expect(reperesDuParse(refDEtatSchema, { id: 'sonne' })).toEqual([{ path: ['id'], type: 'etat', parCle: false }]);
-    expect(reperesDuParse(refDEtatSchema, { id: 'petrifie' })).toEqual([]);
-    expect(reperesDuParse(ouReserve(idDe('skill'), '*'), '*')).toEqual([]);
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(refDEtatSchema, { id: 'sonne' }))).toEqual([{ path: ['id'], type: 'etat', parCle: false }]);
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(refDEtatSchema, { id: 'petrifie' }))).toEqual([]);
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(ouReserve(idDe('skill'), '*'), '*'))).toEqual([]);
   });
 
   it('CLÉ DE RECORD : la référence portée par une clé est rendue `parCle`', () => {
-    expect(reperesDuParse(z.record(idDe('shipStation'), z.number()), { [POSTE]: 3 })).toEqual([{ path: [POSTE], type: 'shipStation', parCle: true }]);
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(z.record(idDe('shipStation'), z.number()), { [POSTE]: 3 }))).toEqual([{ path: [POSTE], type: 'shipStation', parCle: true }]);
   });
 
   it('`recordDIds` : la clé est rendue `parCle`, la référence de sa valeur à son path', () => {
     const s = recordDIds('shipStation', z.strictObject({ s: idDe('skill') }));
-    expect(reperesDuParse(s, { [POSTE]: { s: COMPETENCE } })).toEqual([
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(s, { [POSTE]: { s: COMPETENCE } }))).toEqual([
       { path: [POSTE, 's'], type: 'skill', parCle: false },
       { path: [POSTE], type: 'shipStation', parCle: true },
     ]);
-    expect(s.safeParse({ [POSTE]: { s: COMPETENCE } }).success, 'hors mesure, le record valide sans issue').toBe(true);
+    expect(parserSousCatalogue(s, { [POSTE]: { s: COMPETENCE } }, catalogueDuProcessus()).success, 'hors mesure, le record valide sans issue').toBe(true);
   });
 
   it('une donnée INVALIDE au parse normal LÈVE en nommant le path — jamais un slot en moins en silence', () => {
-    expect(() => reperesDuParse(flux, { steps: [{ skill: 'zzz-inconnue' }] })).toThrow(/« custom » à « steps\.0\.skill »/);
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(flux, { steps: [{ skill: 'zzz-inconnue' }] }))).toThrow(/« custom » à « steps\.0\.skill »/);
   });
 
   it('un RAFFINEMENT posé en SORTIE de la feuille est jugé au parse normal : hors borne LÈVE, dans la borne rend son slot', () => {
@@ -96,20 +97,20 @@ describe('reperesDuParse — le path de DONNÉE de chaque référence validée p
       }),
     });
     const autre = IDS_PAR_ESPACE['skills.json'].find((x) => x !== COMPETENCE)!;
-    expect(() => reperesDuParse(borne, { id: autre })).toThrow(new RegExp(`« custom » à « id » \\(borne : « ${autre} »`));
-    expect(reperesDuParse(borne, { id: COMPETENCE })).toEqual([{ path: ['id'], type: 'skill', parCle: false }]);
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(borne, { id: autre }))).toThrow(new RegExp(`« custom » à « id » \\(borne : « ${autre} »`));
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(borne, { id: COMPETENCE }))).toEqual([{ path: ['id'], type: 'skill', parCle: false }]);
   });
 });
 
 describe('le mode de mesure est BORNÉ à l’appel de `reperesDuParse`', () => {
   it('aucun parse ordinaire n’émet de repère, avant comme après une mesure — y compris une mesure qui lève', () => {
     const feuille = idDe('skill');
-    expect(feuille.safeParse(COMPETENCE).success).toBe(true);
-    expect(reperesDuParse(feuille, COMPETENCE)).toHaveLength(1);
-    expect(feuille.safeParse(COMPETENCE).success).toBe(true);
-    expect(() => reperesDuParse(feuille, 'zzz-inconnue')).toThrow();
-    expect(feuille.safeParse(COMPETENCE).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'domeWard', trait: { id: TRAIT, value: 1 } }).success).toBe(true);
+    expect(parserSousCatalogue(feuille, COMPETENCE, catalogueDuProcessus()).success).toBe(true);
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(feuille, COMPETENCE))).toHaveLength(1);
+    expect(parserSousCatalogue(feuille, COMPETENCE, catalogueDuProcessus()).success).toBe(true);
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(feuille, 'zzz-inconnue'))).toThrow(/« custom » à « \(racine\) » \(« zzz-inconnue » est absent/);
+    expect(parserSousCatalogue(feuille, COMPETENCE, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'domeWard', trait: { id: TRAIT, value: 1 } }, catalogueDuProcessus()).success).toBe(true);
   });
 });
 
@@ -224,11 +225,11 @@ function instrumenter(racines: readonly (readonly [string, unknown])[]): { sonde
 /** Les fautes de masquage d'un document, sous des schémas instrumentés par `instrumenter`. */
 function masquagesDe(sonde: Sonde, nom: string, schema: z.ZodType, donnee: unknown): string[] {
   Object.assign(sonde, { mesure: false, pile: [], validees: { normal: new Map(), mesure: new Map() }, nbEmis: 0, nbOpsEmis: 0, avalements: [] });
-  if (!schema.safeParse(donnee).success) return [`${nom} : invalide au parse normal`];
+  if (!parserSousCatalogue(schema, donnee, catalogueDuProcessus()).success) return [`${nom} : invalide au parse normal`];
   sonde.mesure = true;
   let rendus: ReturnType<typeof mesureDuParse>;
   try {
-    rendus = mesureDuParse(schema, donnee);
+    rendus = jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(schema, donnee));
   } catch (e) {
     return [`${nom} : ${(e as Error).message}`];
   } finally {
@@ -298,17 +299,17 @@ describe('GARDE DU MASQUAGE — aucun nœud ne perd au parse de mesure une réf�
     const OBJET = IDS_PAR_ESPACE['trappings.json'].find((id) => !IDS_PAR_ESPACE['trappings.json?service'].includes(id))!;
 
     it('un id PRÉSENT rend 1 repère, sans faute', () => {
-      expect(reperesDuParse(ouverte, { k: OBJET })).toEqual([{ path: ['k'], type: 'trapping', parCle: false }]);
+      expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(ouverte, { k: OBJET }))).toEqual([{ path: ['k'], type: 'trapping', parCle: false }]);
       expect(masquagesDuTemoin(ouverte, { k: OBJET })).toEqual([]);
     });
 
     it('un id ABSENT de l’espace rend 0 repère et 0 faute', () => {
-      expect(reperesDuParse(ouverte, { k: 'objet-de-campagne' })).toEqual([]);
+      expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(ouverte, { k: 'objet-de-campagne' }))).toEqual([]);
       expect(masquagesDuTemoin(ouverte, { k: 'objet-de-campagne' })).toEqual([]);
     });
 
     it('un id PRÉSENT hors de la sous-liste est refusé', () => {
-      expect(ouverte.safeParse({ k: IDS_PAR_ESPACE['trappings.json?service'][0] }).success).toBe(false);
+      expect(parserSousCatalogue(ouverte, { k: IDS_PAR_ESPACE['trappings.json?service'][0] }, catalogueDuProcessus()).success).toBe(false);
     });
   });
 

@@ -9,7 +9,6 @@ import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { CADRE, lieuDuGroupe, otherEnd, placeById, positionsDeRendu, routesCliquables, visiblePlaces, type MapPlace, type WorldMap } from './worldMap';
 import { devisDeTrajet, refusDeDepart } from './travelFlow';
-import { refusDeDecisionDeGroupe } from './netOwnership';
 import { condCtx } from './bourseFlow';
 import { partyFullyMounted } from '../engine/mountTravel';
 import { distanceDeRoute, travelModeLabels, type Distance, type TravelMode } from '../engine/travel';
@@ -45,9 +44,8 @@ export interface RouteDuPlan { route: string; de: string; vers: string; depuisIc
  *  chaque route qui en relie deux. */
 export interface PlanDeLaCarte { lieux: LieuDuPlan[]; routes: RouteDuPlan[] }
 
-/** La carte ouverte : son plan, et la reprise d'un voyage interrompu, refusée au siège qui ne tient pas la décision de
- *  groupe (`refus`, `refusDeDecisionDeGroupe`). */
-export interface CarteEnVue { plan: PlanDeLaCarte; reprendre: { geste: GesteDuNoyau; refus: string | null } | null }
+/** La carte ouverte : son plan, et le geste qui reprend un voyage interrompu. */
+export interface CarteEnVue { plan: PlanDeLaCarte; reprendre: GesteDuNoyau | null }
 
 /** Les modes qu'un trajet offre : les siens, et en selle quand il se fait à pied et que tout le groupe est monté
  *  (EDOC 07 l.140). */
@@ -56,10 +54,9 @@ export function modesDuTrajet(modes: readonly TravelMode[], groupeMonte: boolean
   return montureImplicite ? [...modes, 'monture'] : modes;
 }
 
-/** Chaque trajet que la carte trace depuis le lieu `ici` (`routesCliquables`) et ses modes, le départ refusé au siège qui
- *  ne tient pas la décision de groupe (`refusDeDecisionDeGroupe`). PUR. */
+/** Chaque trajet que la carte trace depuis le lieu `ici` (`routesCliquables`) et ses modes, chacun refusé par la raison
+ *  de son départ (`refusDeDepart`). PUR. */
 export function trajetsDepuis(s: Jeu, map: WorldMap, ici: MapPlace): TrajetEnVue[] {
-  const duMonde = refusDeDecisionDeGroupe(s);
   const groupeMonte = !!rule('voyage-allures') && partyFullyMounted(s.party, s.possessions);
   return routesCliquables(map, ici.id, condCtx(() => s)).map(({ route }): TrajetEnVue => ({
     route: route.id,
@@ -69,7 +66,7 @@ export function trajetsDepuis(s: Jeu, map: WorldMap, ici: MapPlace): TrajetEnVue
     modes: modesDuTrajet(route.modes, groupeMonte).map((mode) => ({
       mode: modeEnVue(mode),
       geste: { verbe: 'partirEnVoyage', args: [route.id, mode] },
-      refus: duMonde ?? refusDeDepart(s, route.id, mode),
+      refus: refusDeDepart(s, route.id, mode),
       jours: devisDeTrajet(s, route, ici.id, mode).plan?.days ?? null,
     })),
   }));
@@ -96,5 +93,5 @@ export function planDepuis(s: Jeu, map: WorldMap, ici: MapPlace, trajets: Trajet
 export function carteEnVue(s: Jeu): CarteEnVue | null {
   const ici = fenetreDuJeu(s)?.cle === 'carteDuMonde' ? lieuDuGroupe(s) : undefined;
   if (!s.worldMap || !ici) return null;
-  return { plan: planDepuis(s, s.worldMap, ici, trajetsDepuis(s, s.worldMap, ici)), reprendre: s.travelPlan?.interrupted ? { geste: { verbe: 'reprendreLeVoyage', args: [] }, refus: refusDeDecisionDeGroupe(s) } : null };
+  return { plan: planDepuis(s, s.worldMap, ici, trajetsDepuis(s, s.worldMap, ici)), reprendre: s.travelPlan?.interrupted ? { verbe: 'reprendreLeVoyage', args: [] } : null };
 }

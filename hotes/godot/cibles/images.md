@@ -81,7 +81,7 @@ Aucune cible écrite. Le contenu vient de `src/hote/accueil.ts`, `groupe.ts`, `s
 | `nouvelle-partie-coop` | état : le siège de la « Place libre » | noms des sièges |
 | `sauvegardes` | quatre feuillets sur la table, l'automatique d'abord, chacun ce que la sauvegarde porte | état sans partie non dessiné |
 | `sauvegardes-combat` | état : « Sauvegarder » fermé en combat, raison au survol | aucun |
-| `menu-de-la-partie` | le jeu assombri, la colonne de l'accueil | geste « Reprendre » ; refus de « Terminer la séance » non dessiné ; colonne à gauche |
+| `menu-de-la-partie` | le jeu assombri, la colonne de l'accueil | geste « Reprendre » ; colonne à gauche |
 | `options` | préférences sur un volet, règles maison dans un registre à quinze signets | douze règles par feuillet ; libellés lisibles des options |
 | `options-verrou` | état : règles fermées pendant un combat, raison au survol | aucun |
 | `options-chance` | état : signet « Destin & Résistance », « Regagner la Chance maintenant » | l'action de règle à servir par `zonesDesReglages` ; libellés `off / manual / auto` |

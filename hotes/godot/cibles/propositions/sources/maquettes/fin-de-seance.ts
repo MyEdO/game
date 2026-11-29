@@ -1,5 +1,5 @@
 /**
- * La fin de séance (#4411), ouverte du menu de la partie par-dessus le jeu assombri : un feuillet par héros, les deux
+ * La fin de séance (#4411), ouverte par le scénario (#5295) par-dessus le jeu assombri : un feuillet par héros, les deux
  * cases du groupe, « Terminer la séance » (`src/noyau/partyFlow.ts:661-716`) (`../../accueil-et-systeme.md`, section
  * `fin-de-seance`).
  */

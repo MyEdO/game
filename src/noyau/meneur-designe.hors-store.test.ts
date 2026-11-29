@@ -15,6 +15,7 @@ import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type EtatDeJeu }
 import { initialNet, type NetState } from './etat';
 import { bus, EVT } from './bus';
 import { projeter } from '../hote/projection';
+import { refusDesGestesDExploration } from '../hote/ecran.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { idDuPretire } from '../data/pregens';
 import { engage } from './creation/engagement.testkit';
@@ -55,7 +56,6 @@ function poser(party: Combatant[], net: Partial<NetState> = {}, scene: Scene = s
 
 const journal = () => banc.getState().journal.map((e) => e.texte);
 const BORNES = { autres: 9, offres: 9, cibles: 9, gestes: 99, entites: 9 };
-const gestesDeMarche = () => gestesDExploration(banc.getState()).filter((g) => g.gestes.some((x) => x.verbe === 'cliquerLaCase'));
 const gestesDuMeneur = () => gestesDExploration(banc.getState()).filter((g) => g.gestes.some((x) => x.verbe === 'designerLeMeneur'));
 
 describe('le meneur désigné mène le groupe', () => {
@@ -173,13 +173,13 @@ describe('le siège du monde désigne le meneur — intention routée', () => {
     expect(journal()).toContain(t('meneur.refus.aTerre', { heros: B.toUpperCase() }));
   });
 
-  it('l’offre porte le refus quand ce siège ne tient pas la décision : la désignation et la marche', () => {
+  it('l’écran porte le refus quand ce siège ne tient pas la décision : la désignation et la marche (#5298)', () => {
     poser([hero(A), hero(B)], { ...HOTE, gmSeat: 1 }, salleASortie());
     const refus = t('groupe.refus.siege', { siege: 'Invité' });
-    expect(gestesDuMeneur().map((g) => g.refus)).toEqual([refus]);
-    expect(gestesDeMarche().map((g) => g.refus), 'la marche vers la sortie').toEqual([refus]);
+    expect(refusDesGestesDExploration(banc.getState(), 'designerLeMeneur')).toEqual([refus]);
+    expect(refusDesGestesDExploration(banc.getState(), 'cliquerLaCase'), 'la marche vers la sortie').toEqual([refus]);
     banc.setState({ net: { ...banc.getState().net, gmSeat: undefined } });
-    expect(gestesDeMarche().map((g) => g.refus), 'au siège du monde, la marche s’offre').toEqual([undefined]);
+    expect(refusDesGestesDExploration(banc.getState(), 'cliquerLaCase'), 'au siège du monde, la marche s’offre').toEqual([null]);
   });
 });
 

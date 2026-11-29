@@ -6,7 +6,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { seedBattleRng } from './battleRng';
 import { emptyScene, type Scene } from './monde/scene';
-import { buildEncounter } from './monde/encounterAuthoring';
+import { avecRencontres } from './monde/encounterAuthoring';
 import type { MapRouteTrace, WorldMap } from './worldMap';
 import { campaignStart } from '../engine/clock';
 import { setRule, resetRule, rule } from '../engine/policy';
@@ -48,13 +48,10 @@ function scene(id: string, label: string, weather?: Scene['weather']): Scene {
   s.id = id;
   s.label = label;
   if (weather) s.weather = weather;
-  const enc = buildEncounter({
+  return avecRencontres(s, [{
     id: 'enc-brigands',
     enemies: [{ statblock: { type: 'statblock', label: 'Brigand', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, B: 8 } }, pos: { x: 5, y: 5 } }],
-  });
-  s.entities.push(...enc.entities);
-  s.encounters = [enc.encounter];
-  return s;
+  }]);
 }
 function map(route: Partial<MapRouteTrace> = {}): WorldMap {
   return {

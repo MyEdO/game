@@ -15,7 +15,7 @@ import { applyEffects, ctxRepris, porterOpsCtx } from './combatEffects';
 import { releaseCorruptionSlot } from './corruptionFlow';
 import { tableStepDef } from './cascade';
 import { battleRng } from './battleRng';
-import { buildEncounter, type AuthoredEnemy } from './monde/encounterAuthoring';
+import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { testScene } from '../scenes/test-fixture';
 
@@ -28,18 +28,17 @@ beforeEach(() => {
 describe('Corruption personnelle au combat (#4096)', () => {
   function commencerUneRencontre(membre: AuthoredEnemy, campaignNarratif: NarratifBlock | null = null) {
     const a = combattantDeTest({ id: 'joueur', label: 'Héros du groupe', kind: 'heros', species: 'humains-reiklander' });
-    const scene = testScene();
-    const { entities, encounter } = buildEncounter({
+    const decor = testScene();
+    const scene = avecRencontres({ ...decor, entities: [decor.entities[0]] }, [{
       id: 'corruption-personnelle',
       enemies: [membre, { statblock: { type: 'statblock', char: {}, label: 'Adversaire' }, pos: { x: 7, y: 10 } }],
-    });
-    scene.entities = [scene.entities[0], ...entities];
-    scene.encounters = [encounter];
+    }]);
+    const [encounter] = scene.encounters;
     banc.setState({ party: [a] });
     banc.getState().lancerLaScene(scene, campaignNarratif ?? undefined);
     banc.getState().lancerLeCombat(encounter.id, undefined, { noSurprise: true });
     const acteurs = banc.getState().battle!.combatants;
-    return { membre: acteurs.find((c) => c.id === entities[0].id)!, heros: acteurs.find((c) => c.id === a.id)! };
+    return { membre: acteurs.find((c) => c.id === encounter.members![0].entityId)!, heros: acteurs.find((c) => c.id === a.id)! };
   }
 
   function reprendreLaCorruption(c: Combatant) {
