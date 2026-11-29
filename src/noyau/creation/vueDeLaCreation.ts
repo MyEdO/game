@@ -471,7 +471,7 @@ function pageDesPossessions(d: CreatorDraft): RubriqueDeCreation[] {
 /** La couleur `c` du tableau `table` en vue : sa cellule quand elle en a une, son nom ; `null` sans nom. */
 function couleurEnVue(table: 'eyes' | 'hairs', c: CouleurDePersonnage | undefined): CouleurEnVue | null {
   const nom = libelleDeCouleur(table, c);
-  return c && nom !== null ? { ref: 'id' in c ? c : null, nom } : null;
+  return c && nom ? { ref: 'id' in c ? c : null, nom } : null;
 }
 
 function choixDeCouleurDesYeux(d: CreatorDraft): RubriqueDeCreation[] {
