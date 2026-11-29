@@ -77,7 +77,7 @@ describe('#1015 — sonde 1 : `corruption` sous une fenêtre PRIORITAIRE d’un 
     const a = mk('a', 'heros', { x: 0, y: 0 }, { characteristics: { ...chars, 'force-mentale': 10, endurance: 10 } });
     const b = mk('b', 'heros', { x: 2, y: 0 });
     const e = mk('e', 'ennemi', { x: 3, y: 0 });
-    banc.setState({ battle: arena([a, b, e]), mode: 'battle', scene: testScene(), net: NET_COOP, party: [] });
+    banc.setState({ battle: arena([a, b, e]), mode: 'battle', scene: testScene(), net: NET_COOP, party: [a, b] });
     // Flux RÉEL : le seuil de Corruption est franchi → `gainCorruption` POSE `pendingCorruption`.
     gainCorruption(g, banc.setState, a, 12);
     expect(g().pendingCorruption?.heroId, 'précondition : le Test de seuil du héros `a` est ouvert').toBe('a');
@@ -119,7 +119,7 @@ describe('#1015 — sonde 3 : `run` en cadence NON manuelle', () => {
     expect(cadenceAuto(), 'précondition : cadence non manuelle').toBe(true);
     const a = mk('a', 'heros', { x: 0, y: 0 });
     const e = mk('e', 'ennemi', { x: 6, y: 0 });
-    banc.setState({ battle: arena([a, e]), mode: 'battle', scene: testScene(), net: NET_COOP, party: [] });
+    banc.setState({ battle: arena([a, e]), mode: 'battle', scene: testScene(), net: NET_COOP, party: [a] });
     g().ouvrirLaCourse({ x: 3, y: 0 });
     expect(g().pendingRun?.combatantId, 'précondition : la Course du héros `a` est ouverte').toBe('a');
     for (const i of RUN_VERBS) expect(seats(i), `${i} (Rapide)`).toEqual([true, false, false]);
@@ -135,7 +135,7 @@ describe('#1015 — sonde 4 : `disengage`, Test OPPOSÉ — le porteur est le MO
     // est l'ennemi conduit par le siège MJ — deux sièges DIFFÉRENTS, ce qui rend la sonde discriminante.
     const a = mk('a', 'heros', { x: 0, y: 0 }, { engagedWith: ['e'] });
     const e = mk('e', 'ennemi', { x: 1, y: 0 }, { engagedWith: ['a'], advantage: 0 });
-    banc.setState({ battle: arena([a, e]), mode: 'battle', scene: testScene(), net: NET_COOP, party: [] });
+    banc.setState({ battle: arena([a, e]), mode: 'battle', scene: testScene(), net: NET_COOP, party: [a] });
     g().rompreLEngagement();
     const pd = g().pendingDisengage!;
     expect([pd.moverId, pd.foeId], 'précondition : mover et foe sont deux sièges DIFFÉRENTS').toEqual(['a', 'e']);

@@ -159,7 +159,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
   const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined });
 
   it('chez un invité, hors combat, chaque verbe `hôte` se refuse au journal sans rien jouer ni envoyer', () => {
-    expect(VERBES_D_HOTE.length, 'la table ne compte aucun verbe `hôte`').toBeGreaterThan(0);
+    expect(VERBES_D_HOTE, 'la classe `hôte` est l’administration des sièges, rien d’autre (#5287)').toEqual(['affecterLeHerosAuSiege', 'affecterLEmplacementAuSiege', 'affecterLeSiegeMJ']);
     const partie = creerPartie(chezLInvite(etatAttable()), ENTREES);
     try {
       const envoi = vi.fn();

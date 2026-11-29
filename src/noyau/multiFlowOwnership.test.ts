@@ -1,7 +1,7 @@
 /**
  * Garde STRUCTURELLE de la possession par PARTICIPANT (#942, ferme #949) : pour CHAQUE flux
  * `kind:'multi'` de `FLOW_VERBS` — énumération de la table, jamais une liste locale —
- *  (a) les verbes de jet (`jet<Verbe>(flux, …)`) sont exposés dans `COMBAT_INTENTS` et ROUTÉS, jamais laissés au
+ *  (a) les verbes de jet (`jet<Verbe>(flux, …)`) sont exposés dans `GUEST_INTENTS` et ROUTÉS, jamais laissés au
  *      repli universel ;
  *  (b) un flux `pidIsActor:true` route le JET sur le PROPRIÉTAIRE du participant : le siège qui
  *      possède le héros est ACCEPTÉ, tout autre siège (hôte compris) est REFUSÉ — même quand la
@@ -14,7 +14,7 @@
 import { describe, it, expect } from 'vitest';
 import { estVerbeDeFenetre, FLOW_VERBS, NOM_DU_VERBE_DE_JET, type RollVerb } from './flowVerbs';
 import { intentAllowedFor, ROUTES } from './netOwnership';
-import { COMBAT_INTENTS } from './intentionsDeSiege';
+import { GUEST_INTENTS } from './intentionsDeSiege';
 import type { Jeu } from './etat';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
@@ -96,11 +96,11 @@ describe('flux MULTI — possession par participant (dérivée de FLOW_VERBS)', 
     expect(fuites, 'geste d’un flux à pid NON-acteur routé sur le propriétaire du héros posé en rangée').toEqual([]);
   });
 
-  it('(a) chaque verbe de jet est exposé dans COMBAT_INTENTS et ROUTÉ (jamais laissé au repli universel)', () => {
+  it('(a) chaque verbe de jet est exposé dans GUEST_INTENTS et ROUTÉ (jamais laissé au repli universel)', () => {
     // `transmettreLesIntentions` (`reseau.ts`) n'enrobe que `GUEST_INTENTS` : un geste sans intent s'exécuterait EN LOCAL
     // chez l'invité (défaut #949) ; un geste au repli rendrait le owner de la MODALE — `'*'` sur une étape partagée,
     // donc TOUS les sièges brûleraient la Résistance ou la Résilience d'autrui (#1050, angle mort #965).
-    const nus = Object.values(NOM_DU_VERBE_DE_JET).filter((n) => !COMBAT_INTENTS.has(n) || !ROUTES.has(n));
+    const nus = Object.values(NOM_DU_VERBE_DE_JET).filter((n) => !GUEST_INTENTS.has(n) || !ROUTES.has(n));
     expect(nus, 'verbe de jet sans intent ou sans route').toEqual([]);
   });
 

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { creerVerbesDeJet, type CloturesDuJet } from './rollFlowSpecs';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET } from './flowVerbs';
-import { COMBAT_INTENTS, MANUAL_COMBAT_INTENTS } from './intentionsDeSiege';
+import { GUEST_INTENTS } from './intentionsDeSiege';
 import type { Get, Set as SetFn } from './flowTypes';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { sitesDeDelegueManuscrit } from '../../scripts/guards/lib/delegueDeVerbeManuscrit.mjs';
@@ -10,8 +10,8 @@ import { sitesDeDelegueManuscrit } from '../../scripts/guards/lib/delegueDeVerbe
  * Garde de la SOURCE UNIQUE `FLOW_VERBS` : prouve que les miroirs d'un flux de jet — le TYPE (`VerbesDeJet`, vérifié
  * par `tsc` via `ActionsDuNoyau extends`), le RUNTIME (`creerVerbesDeJet`) et les INTENTS coop
  * (`noyau/intentionsDeSiege.ts`) — restent alignés sur la table, dans les DEUX sens : les verbes de jet, clôture
- * comprise, sont des intents (#1017 — surface dérivée de la possession, sans marqueur à poser), et aucun
- * nom DÉRIVABLE ne dort dans la part manuelle `MANUAL_COMBAT_INTENTS` (une entrée recopiée = une 2ᵉ source).
+ * comprise, sont des intents (#1017 — surface dérivée de la possession, sans marqueur à poser) ; la part manuelle
+ * (`ACTIONS_INVITEES`) ne peut nommer un verbe de jet (`ActionManuscrite`).
  */
 const noopGet = (() => ({})) as unknown as Get;
 const noopSet = (() => {}) as unknown as SetFn;
@@ -24,19 +24,7 @@ describe('câblage des flux de jet — source unique FLOW_VERBS', () => {
   });
 
   it('intents : chaque verbe de jet est exposé (surface DÉRIVÉE, #1017, #1050)', () => {
-    expect(NOMS_DE_JET.filter((n) => !COMBAT_INTENTS.has(n)), 'hors COMBAT_INTENTS — la dérivation `coopFlowIntents` a été rompue').toEqual([]);
-  });
-
-  it('intents : la part MANUELLE ne recopie aucun nom dérivable de FLOW_VERBS (source unique)', () => {
-    const derivable = new Set<string>(NOMS_DE_JET);
-    const recopies = MANUAL_COMBAT_INTENTS.filter((n) => derivable.has(n));
-    expect(recopies, 'intent dérivable recopié à la main — le retirer de MANUAL_COMBAT_INTENTS').toEqual([]);
-  });
-
-  it('intents : la part MANUELLE ne porte aucun doublon (une entrée = un choix, une fois)', () => {
-    const vus = new Set<string>();
-    const doublons = MANUAL_COMBAT_INTENTS.filter((n) => (vus.has(n) ? true : (vus.add(n), false)));
-    expect(doublons).toEqual([]);
+    expect(NOMS_DE_JET.filter((n) => !GUEST_INTENTS.has(n)), 'hors GUEST_INTENTS — la dérivation `coopFlowIntents` a été rompue').toEqual([]);
   });
 
   /**

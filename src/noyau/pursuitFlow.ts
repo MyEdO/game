@@ -331,7 +331,7 @@ function monoPursuitRound(step: CascadeStep): string | null {
  *
  * DÉCLARATION au socle (`makeBandFactory`, #1262 V2) : la manche restaurée sort MINTÉE comme la manche
  * vive (`pursuitRoundBand`) — même clé de regroupement, même possession posée par `bandStep`. Avant ce
- * mint, une manche venue d'une save n'en portait AUCUNE : l'arbitre rendait la fenêtre à l'hôte seul
+ * mint, une manche venue d'une save n'en portait AUCUNE : l'arbitre rendait la fenêtre au siège du monde
  * et l'invité ne voyait pas la manche où se tient son Test (classe #1268).
  */
 export const pursuitBands = makeBandFactory<BuiltCascadeStep>({

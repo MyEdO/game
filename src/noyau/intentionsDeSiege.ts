@@ -1,20 +1,20 @@
 /**
- * Allowlist des actions du noyau qu'un siège peut demander (intents) : LE COMBAT, la COMPOSITION DU GROUPE (chaque joueur
- * remplit les emplacements que l'hôte lui a attribués) et le CARNET D'ENQUÊTE (#670), les ACTIVITÉS D'INTERLUDE de SES
- * héros (audit POC→produit M7), TOUT FLUX DE JET MONO à porteur (#1017) — c'est la POSSESSION qui tranche
- * (`netOwnership.intentAllowedFor`), jamais la liste — et les décisions de groupe de la classe `monde`, que joue le siège
- * du monde (#4813). La classe de chaque action vit à `classesDesActions.ts`.
+ * Allowlist des actions du noyau qu'un siège peut demander (intents) : la classe `invité` (le geste sur ce que possède un
+ * combattant, un héros, un objet ou une possession, que la route du verbe donne au siège de son propriétaire,
+ * `netOwnership.intentAllowedFor`, #5287), les verbes de jet (`coopFlowIntents`, au siège du porteur du jet) et la classe
+ * `monde`, que joue le siège du monde (#4813). La classe de chaque action vit à `classesDesActions.ts`.
  *
  * Chez l'invité, `transmettreLesIntentions` n'enrobe que l'allowlist. Par une `Partie` (`Partie.envoyer`), une intention
- * se juge d'abord au siège qui l'envoie (`refusDeLIntention`) : un verbe `monde` hors du siège du monde, et chez l'invité un
- * verbe `hôte` ou une intention à siège, se refusent ; l'action de l'état appelée sans elle se joue dans sa copie. Chez
- * l'hôte, toute intention d'un siège passe par `appliquerLIntentionDUnSiege`.
+ * se juge d'abord au siège qui l'envoie (`refusDeLIntention`) : un verbe `monde` hors du siège du monde, chez l'hôte un
+ * verbe `invité` ou de jet que sa route refuse au siège local, et chez l'invité un verbe `hôte` ou une intention à siège,
+ * se refusent avant tout effet ou envoi. Chez l'hôte, toute intention d'un siège passe par `appliquerLIntentionDUnSiege`.
  */
 import { coopFlowIntents, type FLOW_VERBS } from './flowVerbs';
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
 import { intentAllowedFor, refusDeDecisionDeGroupe, withActingSeat } from './netOwnership';
 import { ACTIONS_DU_MONDE, ACTIONS_INVITEES, CLASSE_DES_ACTIONS_DU_NOYAU, type ActionDeClasse, type ClasseCoop } from './classesDesActions';
+import { worldSeat } from './sieges';
 import { t } from '../i18n';
 import { ligneDeTexte } from '../engine/journal';
 
@@ -26,55 +26,52 @@ type Minuscule = Lowercase<Majuscule>;
 /** Site qui pose un flux sans action de store : `<module>.<fonction>`. */
 export type SiteInterne = `${string}${Minuscule}.${Minuscule}${string}`;
 
+/** Les verbes de jet (`coopFlowIntents`). */
+const VERBES_DE_JET_COOP: ReadonlySet<string> = new Set(coopFlowIntents());
+/** La classe coop d'une action : sa ligne de `CLASSE_DES_ACTIONS_DU_NOYAU`, `invité` pour un verbe de jet
+ *  (`coopFlowIntents`). */
+function classeDe(action: string): ClasseCoop | undefined {
+  return (CLASSE_DES_ACTIONS_DU_NOYAU as Readonly<Record<string, ClasseCoop>>)[action] ?? (VERBES_DE_JET_COOP.has(action) ? 'invité' : undefined);
+}
+
 /** Le refus de l'intention au siège qui l'envoie, avant tout effet ou envoi ; `null` : elle se joue ou part.
  *  - un verbe `monde` sans siège : le refus du siège qui ne tient pas la décision de groupe (`refusDeDecisionDeGroupe`) ;
  *    porté d'un siège, la route du monde le juge chez l'hôte (`appliquerLIntentionDUnSiege`) ;
+ *  - chez l'hôte, un verbe `invité` ou de jet sans siège : la route du verbe au siège local (`intentAllowedFor`), la
+ *    même qui y juge l'intention d'un siège (#5287) ; le geste qu'elle donne au siège du monde dit le refus de la
+ *    décision de groupe, comme la fenêtre qui l'offre. Chez un invité, l'intention part : l'hôte la juge ;
  *  - chez un invité, une intention qui porte un siège (#3009), ou dont le verbe est de classe `hôte` (#2895). */
-export function refusDeLIntention(s: Jeu, intention: { type: string; siege?: number }): string | null {
-  const classe: ClasseCoop | undefined = (CLASSE_DES_ACTIONS_DU_NOYAU as Readonly<Record<string, ClasseCoop>>)[intention.type];
+export function refusDeLIntention(s: Jeu, intention: { type: string; args?: readonly unknown[]; siege?: number }): string | null {
+  const classe = classeDe(intention.type);
   if (classe === 'monde' && intention.siege === undefined) return refusDeDecisionDeGroupe(s);
+  const args = [...(intention.args ?? [])];
+  if (classe === 'invité' && intention.siege === undefined && s.net.mode === 'hote' && !intentAllowedFor(s, s.net.mySeat, intention.type, args)) {
+    return (intentAllowedFor(s, worldSeat(s), intention.type, args) ? refusDeDecisionDeGroupe(s) : null) ?? t('coop.intentRefused');
+  }
   if (s.net.mode !== 'invite') return null;
   if (intention.siege !== undefined) return t('coop.siegeHoteSeul');
   if (classe !== 'hôte') return null;
   return t('coop.hoteSeul');
 }
 
-/** Groupe : composition, carnet d'enquête, et le geste d'un héros du groupe hors combat (Activité de marche, mise à la
- *  table de jeu). */
-export const PARTY_INTENTS: ReadonlySet<string> = new Set<ActionDeClasse<'invité'>>([
-  'recruterLeHeros', 'renvoyerLeHeros', 'remplacerLeHeros', 'epinglerLIndice', 'marquerLesIndices', 'affecterAuRoleDeMarche',
-  'jouerALaTaverne', 'engagerLeHeros', 'mettreEnReserve',
-]);
-
-/** Activités d'interlude. La clôture se valide au siège du monde (`fenetreValider('interlude')`). */
-export const INTERLUDE_INTENTS: ReadonlySet<string> = new Set<ActionDeClasse<'invité'>>([
-  'commanderLObjet', 'deposerALaBanque', 'retirerDeLaBanque', 'solderLaFaveur', 'menerLActionDeBataille',
-]);
-
-/** Intents manuscrits du COMBAT : la classe `invité` hors groupe et interlude. */
-export const MANUAL_COMBAT_INTENTS: readonly string[] = ACTIONS_INVITEES.filter((a) => !PARTY_INTENTS.has(a) && !INTERLUDE_INTENTS.has(a));
-
-export const COMBAT_INTENTS: ReadonlySet<string> = new Set([...MANUAL_COMBAT_INTENTS, ...coopFlowIntents()]);
-
-/** Allowlist complète côté hôte / interception côté invité : la classe `invité`, les verbes de jet, et la classe `monde`,
- *  que le siège du monde invité envoie. */
-export const GUEST_INTENTS: ReadonlySet<string> = new Set([...COMBAT_INTENTS, ...PARTY_INTENTS, ...INTERLUDE_INTENTS, ...ACTIONS_DU_MONDE]);
+/** Allowlist côté hôte / interception côté invité : la classe `invité`, les verbes de jet, et la classe `monde`, que le
+ *  siège du monde invité envoie. */
+export const GUEST_INTENTS: ReadonlySet<string> = new Set([...ACTIONS_INVITEES, ...VERBES_DE_JET_COOP, ...ACTIONS_DU_MONDE]);
 
 type FluxMono = { [K in keyof Table]: Table[K] extends { kind: 'mono' } ? K : never }[keyof Table];
 type Ouvreurs<C extends ClasseCoop> = readonly [ActionDeClasse<C>, ...ActionDeClasse<C>[]];
 /**
  * OUVERTURE de chaque flux mono — total sur `FluxMono` : sans ouvreur atteignable, ses verbes exposés
- * sont une surface MORTE. Au moins un des quatre champs, cumulables :
+ * sont une surface MORTE. Au moins un des trois champs, cumulables :
  *  - `parInvite` : ouvreurs qu'un invité doit pouvoir demander (classe `invité`) ;
  *  - `parMonde` : ouvreurs d'une décision de groupe, au siège du monde (classe `monde`) ;
- *  - `parHote` : ouvreurs d'un ÉCRAN piloté par l'hôte (classe `hôte`) ;
  *  - `interne` : aucune action de store n'ouvre ce flux — la valeur NOMME le site qui le pose.
  * Le jet, une fois ouvert, est joué ENTIER par le siège de son porteur (verbes de jet, clôture comprise, routes de
- * `netOwnership`). Ses ouvreurs `parMonde` et `parHote` fixent leur classe dans `TableDesClasses` : la table n'est donc
+ * `netOwnership`). Ses ouvreurs `parMonde` fixent leur classe dans `TableDesClasses` : la table n'est donc
  * vérifiée qu'après sa déclaration (`_ouvertureTotale`).
  */
-export type Ouverture = { parInvite?: Ouvreurs<'invité'>; parMonde?: Ouvreurs<'monde'>; parHote?: Ouvreurs<'hôte'>; interne?: SiteInterne }
-  & ({ parInvite: unknown } | { parMonde: unknown } | { parHote: unknown } | { interne: unknown });
+export type Ouverture = { parInvite?: Ouvreurs<'invité'>; parMonde?: Ouvreurs<'monde'>; interne?: SiteInterne }
+  & ({ parInvite: unknown } | { parMonde: unknown } | { interne: unknown });
 const OUVERTURE_DES_FLUX = {
   attaque: { parInvite: ['cliquerLaCase'] },
   defense: { interne: 'réaction : combatFlow.maybeOpenDefense / openSurfacedDefense' },
@@ -106,17 +103,15 @@ const OUVERTURE_DES_FLUX = {
   activite: { parInvite: ['fenetreChoisir'] },
   // Échoppe : le choix `marchand.marchander`, au siège du monde (`CHOIX_DES_FENETRES`).
   marchandage: { parInvite: ['fenetreChoisir'] },
-  evaluation: { parHote: ['evaluerLObjet'] },
+  evaluation: { parInvite: ['evaluerLObjet'] },
   chansonDeMarin: { parInvite: ['chanterLaChanson'] },
 } as const;
 type FluxOuverts = keyof typeof OUVERTURE_DES_FLUX;
 const _ouvertureTotale: Record<FluxMono, Ouverture> & Record<Exclude<FluxOuverts, FluxMono>, never> = OUVERTURE_DES_FLUX;
 void _ouvertureTotale;
-/** Les ouvreurs que leur flux déclare au champ `C` de son ouverture. */
-type OuvreurPar<C extends 'parHote' | 'parMonde'> =
-  { [K in FluxOuverts]: (typeof OUVERTURE_DES_FLUX)[K] extends { [_ in C]: readonly (infer A)[] } ? A : never }[FluxOuverts];
-export type OuvreurParHote = OuvreurPar<'parHote'>;
-export type OuvreurParMonde = OuvreurPar<'parMonde'>;
+/** Les ouvreurs que leur flux déclare au champ `parMonde` de son ouverture. */
+export type OuvreurParMonde =
+  { [K in FluxOuverts]: (typeof OUVERTURE_DES_FLUX)[K] extends { parMonde: readonly (infer A)[] } ? A : never }[FluxOuverts];
 
 /** Issue du routage d'une intention de siège : ignorée hors allowlist, refusée hors possession, ou jouée par son action. */
 export type IssueDIntention = 'hors-allowlist' | 'refusee' | 'appliquee';

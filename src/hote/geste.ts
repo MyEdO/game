@@ -136,7 +136,8 @@ function laMain(etat: Jeu): string {
   const main = quiTientLaMain(etat);
   if (main === '*') return 'la fenêtre est à tous les sièges';
   const nom = main && porteurParId(etat, main) ? nomEnVue(etat, main) : undefined;
-  return `la main est à ${nom ?? main ?? 'l’hôte'}, siège ${siegeDe(etat, main)}`;
+  const qui = nom ?? main;
+  return `la main est ${qui ? `à ${qui}` : 'au siège du monde'}, siège ${siegeDe(etat, main)}`;
 }
 
 /** Envoie l'intention à la partie. L'issue de la partie fait foi : `hors-allowlist` est une erreur de validation,

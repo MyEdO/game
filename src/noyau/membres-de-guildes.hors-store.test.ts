@@ -68,7 +68,7 @@ function monterMarche({ licence = LICENCE, actif = true, coop = false, gmSeat, s
   g().ouvrirLeMarchand(MEDECIN);
   if (gmSeat !== undefined) {
     expect(etape(g)?.kind).toBe('stockDuMarchand');
-    expect(appliquerLIntentionDUnSiege(g, 0, 'jetValider', ['cascade'])).toBe('appliquee');
+    expect(appliquerLIntentionDUnSiege(g, gmSeat, 'jetValider', ['cascade']), 'le réassort se valide au siège du monde (#5287)').toBe('appliquee');
     fermerBilan(g);
   }
   expect(fenetreDuJeu(g())?.cle).toBe('marchand');

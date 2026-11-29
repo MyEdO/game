@@ -1,6 +1,6 @@
 /**
  * #3612 L2 — UN VERBE GÉNÉRAL PAR GESTE D'OBJET : `evaluerLObjet` évalue un objet porté comme une ligne d'un butin encore
- * en fenêtre (`butin`, `victoire`), et chaque refus se dit ; le dépeçage est le choix `victoire.depecer`, à l'hôte, parmi
+ * en fenêtre (`butin`, `victoire`), et chaque refus se dit ; le dépeçage est le choix `victoire.depecer`, au siège du monde, parmi
  * les créatures que la victoire ouvre ; `approvisionnerLArme` refuse, et dit, une munition que le porteur de l'arme ne
  * porte pas, sans rien écrire. LDB 59 l.41, LDB 10 l.336, ZI 13.
  */
@@ -162,10 +162,10 @@ describe.each(['inventaire', 'butin', 'victoire'] as const)('relance d’une Év
   });
 });
 
-describe('victory.depecer : le dépeçage est un choix de la victoire, à l’hôte (ZI 13)', () => {
+describe('victory.depecer : le dépeçage est un choix de la victoire, au siège du monde (ZI 13)', () => {
   const ecran = () => victoire({ defeated: [{ nom: fixtureText('Griffon'), count: 1, creatureId: 'griffon', enVue: true }, { nom: fixtureText('Humain'), count: 1, creatureId: 'humain', enVue: true }] });
 
-  it('l’hôte dépèce une créature que la victoire ouvre', () => {
+  it('le siège du monde dépèce une créature que la victoire ouvre', () => {
     banc.setState({ party: [heros('a')], pendingVictory: ecran() } as never);
     g().fenetreChoisir('victoire', 'depecer', 'griffon');
     expect(g().pendingVictory?.harvested).toEqual(['griffon']);
@@ -225,7 +225,7 @@ describe('victory.depecer : la récolte suit le DR du jet, et le récolteur sa m
   });
 });
 
-describe('coop à 3 sièges : évaluer et dépecer restent à l’hôte, refusés à l’invité par la route (`intentAllowedFor`)', () => {
+describe('coop à 3 sièges : évaluer une ligne en fenêtre à tout siège, dépecer au siège du monde (`intentAllowedFor`)', () => {
   /** L'hôte au siège 0, un héros par siège. */
   const enCoop = (over: Record<string, unknown>) => {
     banc.setState({ party: [heros('a'), heros('b'), heros('c')], ...over } as never);
@@ -237,12 +237,12 @@ describe('coop à 3 sièges : évaluer et dépecer restent à l’hôte, refusé
     ['une ligne du butin', () => enCoop({ pendingLoot: { title: 'Coffre', gear: [ligne('L0')] } }), ['L0']],
     ['sa Détection', () => enCoop({ party: [heros('a', DETECTEUR), heros('b'), heros('c')], pendingLoot: { title: 'Coffre', gear: [ligne('L0')] } }), ['L0', 'detection']],
     ['une ligne de la victoire', () => enCoop({ pendingVictory: victoire({ gear: [ligne('V0')] }) }), ['V0']],
-  ] as const)('evaluerLObjet sur %s : l’invité hors de la liste, rien ne s’ouvre', (_cas, poser, args) => {
+  ] as const)('evaluerLObjet sur %s : la fenêtre est à tous, chaque siège ouvre l’Évaluation (#5287)', (_cas, poser, args) => {
     const issues = PAR_SIEGE.map((siege) => {
       poser();
-      return [intentAllowedFor(g(), siege, 'evaluerLObjet', [...args]), appliquerLIntentionDUnSiege(g, siege, 'evaluerLObjet', args), g().pendingAppraise];
+      return [intentAllowedFor(g(), siege, 'evaluerLObjet', [...args]), appliquerLIntentionDUnSiege(g, siege, 'evaluerLObjet', args), !!g().pendingAppraise];
     });
-    expect(issues).toEqual([[true, 'hors-allowlist', null], [false, 'hors-allowlist', null], [false, 'hors-allowlist', null]]);
+    expect(issues).toEqual(PAR_SIEGE.map(() => [true, 'appliquee', true]));
   });
 
   it('victory.depecer : l’hôte dépèce, chaque invité est refusé par la route', () => {
