@@ -9,6 +9,8 @@ import { listerProjetsLivres } from '../../../../scripts/guards/lib/projetsLivre
 import { lireProjetLivre } from '../../../../scripts/source/projetLivre.mjs';
 import { testScenarios } from '../../../../src/scenes/test-scenarios';
 import type { Scene } from '../../../../src/noyau/monde/scene';
+import { parserSousCatalogue } from '../../../../src/data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
 
 it('les ambiances de toutes les scènes livrées appartiennent aux rôles ambiants', () => {
   const cles = new Set<string>(roleAmbiantSchema.options);
@@ -26,8 +28,8 @@ it('les ambiances de toutes les scènes livrées appartiennent aux rôles ambian
 
 it('le schéma admet chaque rôle ambiant et refuse une animation étrangère', () => {
   const entite = { id: 'fixture', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 } };
-  for (const anim of roleAmbiantSchema.options) expect(sceneEntitySchema.safeParse({ ...entite, anim }).success).toBe(true);
-  expect(sceneEntitySchema.safeParse({ ...entite, anim: 'animation-etrangere' }).success).toBe(false);
+  for (const anim of roleAmbiantSchema.options) expect(parserSousCatalogue(sceneEntitySchema, { ...entite, anim }, catalogueDuProcessus()).success).toBe(true);
+  expect(parserSousCatalogue(sceneEntitySchema, { ...entite, anim: 'animation-etrangere' }, catalogueDuProcessus()).success).toBe(false);
 });
 
 /** Scène MER minimale (eau, 6×6) portant une rencontre terse d'un seul ennemi de corps `corps` — sert à exercer
