@@ -106,7 +106,7 @@ it.each(entites)('le réglage de $id s’écrit au même contrôle, se duplique 
   expect(appel('sauvegarder', { sauvegarder: 1 }).ok).toBe(true);
   expect(appel('quitter').ok).toBe(true);
   ({ appel } = table(kit.stockage));
-  expect(appel('charger', { charger: 1, graine: 17 }).ok).toBe(true);
+  expect(appel('charger', { charger: 1 }).ok).toBe(true);
   expect(profilDansLaPartie()).toEqual(avant);
   expect(appel('quitter').ok).toBe(true);
 

@@ -4,7 +4,8 @@
  * élagage, son chargement en état de jeu et le refus de l'écrire. La procédure sur les emplacements d'un stockage : `hote/sauvegardes.ts`.
  *
  * Snapshot ZÉRO-MAINTENANCE : toute clé de `etatInitialDuJeu()` entre dans la save, hors `HORS_SAVE` ; aucune liste
- * de champs tenue à la main. Les règles maison (`engine/policy`, hors état) voyagent à part dans `rules`.
+ * de champs tenue à la main. Les règles maison (`engine/policy`, hors état) voyagent à part dans `rules`, l'état du
+ * tirage de la partie (`battleRng`, hors état) dans `tirage` (#5304).
  *
  * FORMAT (#2404, `.claude/memory/user-arbitrage-saves-reset-pas-migration.md`, #3041) : l'écriture prend
  * `FORMAT_SAVE`, dérivé du type `SaveGame` (`scripts/gen-formats.mjs`) ; la lecture n'admet que lui. Une save
@@ -32,6 +33,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { EVT } from '../bus';
+import { battleRng } from '../battleRng';
 import type { Evenement } from '../partie';
 
 export interface SaveMeta {
@@ -48,6 +50,9 @@ export interface SaveGame extends SaveMeta {
   data: DonneesDeSave;
   /** Surcharges de règles maison (`policy.ts`) actives à la sauvegarde. */
   rules: Record<string, RuleValue>;
+  /** L'état du tirage de la partie à la sauvegarde : la graine qui, posée à son chargement, reprend la suite de ses
+   *  tirages (`RNGAGraine.graine`). */
+  tirage: number;
 }
 
 /**
@@ -64,7 +69,8 @@ const HORS_SAVE = {
 /** Le `data` d'une save : `EtatDeJeu` moins `HORS_SAVE`. */
 export type DonneesDeSave = Omit<EtatDeJeu, keyof typeof HORS_SAVE>;
 
-/** L'instantané de `etat` : ses clés de jeu (`etatInitialDuJeu`) hors `HORS_SAVE`, en copie JSON. */
+/** L'instantané de `etat`, l'état de la partie branchée : ses clés de jeu (`etatInitialDuJeu`) hors `HORS_SAVE`, en copie
+ *  JSON, et l'état de son tirage (`battleRng`). */
 export function snapshotSave(etat: EtatDeJeu, savedAt: string, rules: Readonly<Record<string, RuleValue>> = {}): SaveGame {
   const data: Record<string, unknown> = {};
   for (const k of Object.keys(etatInitialDuJeu()) as (keyof EtatDeJeu)[]) {
@@ -82,6 +88,7 @@ export function snapshotSave(etat: EtatDeJeu, savedAt: string, rules: Readonly<R
     gameTime: etat.gameTime,
     data: copie,
     rules: { ...rules },
+    tirage: battleRng().graine(),
   };
 }
 
@@ -116,10 +123,11 @@ export function unpackHouseRules(data: Record<string, unknown>): { game: Record<
 /** Validation de l'enveloppe de sauvegarde à la lecture. */
 function isValidSave(s: unknown): s is SaveGame {
   if (!s || typeof s !== 'object') return false;
-  const { version, savedAt, data } = s as SaveGame;
+  const { version, savedAt, data, tirage } = s as SaveGame;
   return version === FORMAT_SAVE
     && typeof savedAt === 'string'
-    && !!data && typeof data === 'object';
+    && !!data && typeof data === 'object'
+    && Number.isInteger(tirage) && tirage >>> 0 === tirage;
 }
 
 /** Les métadonnées d'affichage de `save`. */
@@ -175,11 +183,13 @@ function elaguerSave(save: SaveGame): { save: SaveGame; retraits: RetraitsDElaga
   return { save: { ...save, rules: regles, data: party ? { ...save.data, party: porteurs } : save.data }, retraits };
 }
 
-/** Une save chargée : l'état de jeu à ouvrir (`creerPartie`), ses règles maison, et ce que l'élagage a retiré
- *  (`null` : rien). */
+/** Une save chargée : l'état de jeu à ouvrir (`creerPartie`), ses règles maison, la graine de la partie qui l'ouvre
+ *  (`EntreesDeLaPartie.graine`), et ce que l'élagage a retiré (`null` : rien). */
 export interface SaveChargee {
   etat: EtatDeJeu;
   regles: Record<string, RuleValue>;
+  /** L'état du tirage à la sauvegarde (`SaveGame.tirage`) : la partie ouverte sur cette graine reprend sa suite. */
+  graine: number;
   retraits: RetraitsDElagage | null;
 }
 
@@ -212,7 +222,7 @@ export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcess
     net: initialNet(),
     ...narratifDuPaquet(data.campaignDoc),
   };
-  return { etat, regles: save.rules, retraits: rienDElague(retraits) ? null : retraits };
+  return { etat, regles: save.rules, graine: save.tirage, retraits: rienDElague(retraits) ? null : retraits };
 }
 
 function enjeuDeRetourDEquipage(enjeu: StakeRef | undefined): boolean {

@@ -153,7 +153,7 @@ describe('les contacts de Guilde par le pont (LDB 68 l.46–48)', () => {
     const { pont, appel, stockage } = table();
     ouvert = pont;
     expect(ecrireLaSauvegarde(stockage, 1, sauvegarde)).toBe(true);
-    let s = drainer(appel, appel('charger', { charger: 1, graine: 7 })).suite;
+    let s = drainer(appel, appel('charger', { charger: 1 })).suite;
     const article = () => Object.values(corps(s)).filter((e) => e.id.startsWith('etal/'))
       .flatMap(boutons).find((b) => b.id === echec.id);
     const jouer = (b?: Bouton) => {

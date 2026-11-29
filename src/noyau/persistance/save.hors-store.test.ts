@@ -26,6 +26,7 @@ import {
   type SaveGame,
 } from '../index';
 import { initialNet, type BattleState } from '../etat';
+import { battleRng } from '../battleRng';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { buildEncounter } from '../monde/encounterAuthoring';
 import { emptyScene } from '../monde/scene';
@@ -261,6 +262,37 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
       partie.fermer();
       loadRuleOverrides({});
     }
+  });
+
+  it('la partie rechargée reprend la suite de ses tirages : la même qu’une partie jouée d’un trait (#5304)', () => {
+    const entrees = { ...ENTREES, reglesMaison: {} };
+    const tirer = (partie: ReturnType<typeof creerPartie>, n: number): number[] => {
+      partie.etat();
+      return Array.from({ length: n }, () => battleRng().int(1, 100));
+    };
+    const dUnTrait = creerPartie(etatInitialDuJeu(), entrees);
+    const attendue = tirer(dUnTrait, 20);
+    dUnTrait.fermer();
+
+    const interrompue = creerPartie(etatInitialDuJeu(), entrees);
+    const avant = tirer(interrompue, 8);
+    const texte = exporterLaSauvegarde(snapshotSave(interrompue.etat(), 'x'));
+    interrompue.fermer();
+    const lue = lireSave(texte);
+    if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+    const { etat, regles, graine } = chargerLaSave(lue);
+    const reprise = creerPartie(etat, { ...entrees, graine, reglesMaison: regles });
+    try {
+      expect([...avant, ...tirer(reprise, 12)]).toEqual(attendue);
+    } finally {
+      reprise.fermer();
+    }
+  });
+
+  it('une save dont l’état du tirage n’est pas une graine (entier de 0 à 2³²−1) est refusée', () => {
+    const save = snapshotSave(etatInitialDuJeu(), 'x');
+    expect(typeof lireSave(JSON.stringify(save)), 'témoin : la save telle qu’écrite se lit').toBe('object');
+    for (const tirage of [1.5, -1, 2 ** 32, '7', null]) expect(lireSave(JSON.stringify({ ...save, tirage })), String(tirage)).toBe('autreFormat');
   });
 
   it('élague les règles et les États hors du registre, et les nomme', () => {

@@ -601,7 +601,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             `metaDeSave`, la forme texte `lireSave` (la save ou la cause de son refus,
                             `ObsoleteCause`, lecture d'un emplacement comme import) avec `exporterLaSauvegarde`,
                             `chargerLaSave` qui rend l'état de jeu à ouvrir élagué, ses règles
-                            maison et ses retraits, `refusDeSauvegarde` ; règles maison du snapshot coop) et
+                            maison, la graine qui reprend ses dés (`SaveGame.tirage`) et ses retraits, `refusDeSauvegarde` ; règles maison du snapshot coop) et
                             `formats.generated.ts` (FORMATS PERSISTÉS, gitignoré) : la sauvegarde, le roster et
                             l'export ne se lisent qu'à leur format courant.
   coop.ts                   LA COOP sans hôte (#3041) : `buildDeLaCoop` (le `build` comparé au `hello`),
@@ -663,7 +663,7 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             pas `wfrp4.prefs.v1`), `entropie.ts` (le seul site de `Math.random` des zones, mur
                             `murs/entropie`, #2817 : entier de présentation `entierDEntropie`, graine
                             `graineDEntropie` — RNG de bataille posé par `seedBattleRng` au branchement du store,
-                            dés d'une partie que le pont Godot ouvre ou charge, brouillon de création, générateur de
+                            dés d'une partie que le pont Godot ouvre, brouillon de création, générateur de
                             nom —, id d'entité unique d'un projet à l'autre `idDEntropie` : scène, carte, projet, lieu,
                             trajet, héros de roster, que `emptyScene(id)`/`emptyWorldMap(id)` reçoivent de l'hôte ;
                             `src/engine` et `src/noyau` n'en tirent jamais). `ouvrirLaPartie` (`partieDeTest.ts`) reçoit le `persisterLeHeros` de l'hôte. Entrée d'un hôte
