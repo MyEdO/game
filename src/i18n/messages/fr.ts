@@ -4528,6 +4528,7 @@ export const fr = {
   'ref.valant': '{base} valant {somme}',
   // Réf de source d'une entrée (`data/index.ts#sourceRefLabel`) : titre du livre, puis la page.
   'ref.sourcePage': '{livre} p. {page}',
+  'ref.libelleAvecSigle': '{label} ({sigle})',
   'slot.notCovered': "ce choix n'est pas couvert par cet emplacement",
   'slot.alreadyDesignated': 'emplacement déjà désigné',
   'slot.takenByOther': 'déjà pris par un autre emplacement de ce Niveau de Carrière',

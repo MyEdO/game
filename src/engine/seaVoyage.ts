@@ -80,7 +80,6 @@ type OverloadPalier = SeaCargoData['surcharge']['paliers'][number];
 
 const CARGO = seaCargo;
 
-export const MANANN_FACTORS = seaEvents.manann.factors;
 export const BOARD_EVENTS = seaEvents.boardEvents.entries;
 export const PORT_EVENTS = seaEvents.portEvents.entries;
 export const FAST_VOYAGE_PALIERS = seaEvents.fastVoyage.entries;
