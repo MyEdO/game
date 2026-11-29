@@ -37,6 +37,8 @@ import { garanti } from '../lib/garanti';
 import { WORLD_STEP_OWNER } from './pendings';
 import type { CampaignVessel } from './etat';
 import { nomDe } from '../engine/nom';
+import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -45,7 +47,7 @@ afterEach(() => {
 });
 
 const rats = { type: 'statblock', label: 'Rats géants', char: { 'capacite-de-combat': 35 }, traits: [{ id: 'arme', value: 5 }] };
-const op = gameOpSchema.parse({ op: 'attaquesSubies', assaillant: { statblock: rats }, nombre: { dice: { n: 1, sides: 10 } } });
+const op = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({ op: 'attaquesSubies', assaillant: { statblock: rats }, nombre: { dice: { n: 1, sides: 10 } } }));
 const attaques = (on: 'heros' | 'groupe', heroId?: string): Effect => ({ type: 'ops', on, ...(heroId ? { heroId } : {}), ops: [op] });
 
 /** Trois Blessures au héros `heroId` : l'Effet authoré qui SUIT l'op dans la liste. */
@@ -367,8 +369,8 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     g().jetValider('cascade');
     applyEffects(g, banc.setState, [{
       type: 'ops', on: 'heros', heroId: H.id, ops: [
-        gameOpSchema.parse({ op: 'condition', id: { id: 'sonne' } }),
-        gameOpSchema.parse({ op: 'grantTalent', talent: { id: 'machoires-d-acier' } }),
+        jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({ op: 'condition', id: { id: 'sonne' } })),
+        jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({ op: 'grantTalent', talent: { id: 'machoires-d-acier' } })),
       ],
     }]);
 
@@ -511,7 +513,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const briseEpee = { label: 'Brise-épée', type: 'melee' as const, damage: { plusBF: true, flat: 3 }, qualities: [{ id: 'piege-lame' }], bladed: true, uid: 'brise-epee' };
     banc.setState({ party: [{ ...H, weapons: [briseEpee, ...H.weapons] }] });
     const coupeJarret = { type: 'statblock', label: 'Coupe-jarret', char: { 'capacite-de-combat': 35 }, traits: [{ id: 'arme', value: 5, arg: 'dague' }] };
-    const opDague = gameOpSchema.parse({ op: 'attaquesSubies', assaillant: { statblock: coupeJarret }, nombre: { dice: { n: 1, sides: 10 } } });
+    const opDague = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({ op: 'attaquesSubies', assaillant: { statblock: coupeJarret }, nombre: { dice: { n: 1, sides: 10 } } }));
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: H.id, ops: [opDague] }]);
     imposerLesD100(65, 23);
     banc.getState().jetImposerLeResultat('cascadeTirage', 2, banc.getState().pendingCascade!.participants[0].id);
@@ -569,7 +571,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   function assommanteALaTete() {
     const { banc, H } = horsBataille(testScene());
     const brute = { type: 'statblock', label: 'Brute', char: { 'capacite-de-combat': 35, force: 60 }, traits: [{ id: 'arme', value: 5, arg: 'marteau-a-bec-de-corbin' }] };
-    const opBrute = gameOpSchema.parse({ op: 'attaquesSubies', assaillant: { statblock: brute }, nombre: { dice: { n: 1, sides: 10 } } });
+    const opBrute = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({ op: 'attaquesSubies', assaillant: { statblock: brute }, nombre: { dice: { n: 1, sides: 10 } } }));
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: H.id, ops: [opBrute] }]);
     imposerLesD100(20, 23, 20, 23, 20);
     banc.getState().jetImposerLeResultat('cascadeTirage', 2, banc.getState().pendingCascade!.participants[0].id);
@@ -600,7 +602,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   it('héros Inconscient, régime « critique » : le Critique du coup se tranche et s’applique, puis la série se ferme : LDB 16 l.113', () => {
     const { banc, H } = horsBataille(testScene());
     setRule('combat-cible-inconsciente', 'critique');
-    const inconscient = gameOpSchema.parse({ op: 'condition', id: { id: 'inconscient' }, value: 1 });
+    const inconscient = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({ op: 'condition', id: { id: 'inconscient' }, value: 1 }));
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: H.id, ops: [inconscient] }, attaques('heros', H.id)]);
     imposerLesD100(20);
     banc.getState().jetImposerLeResultat('cascadeTirage', 2, banc.getState().pendingCascade!.participants[0].id);
@@ -708,7 +710,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
   it('la cible hors d’action avant la fin : la série se ferme au terme du coup en cours', () => {
     const { banc, H } = serieOuverte([20, 20]);
-    const inconscient = gameOpSchema.parse({ op: 'condition', id: { id: 'inconscient' }, value: 1 });
+    const inconscient = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({ op: 'condition', id: { id: 'inconscient' }, value: 1 }));
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: H.id, ops: [inconscient] }]);
     expect(banc.getState().serieSubie).toMatchObject({ restantes: 7 });
     defendre(banc, 5);
@@ -726,7 +728,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   it('héros qui ne peut pas se défendre (Inconscient, mort-auto) : aucune fenêtre, le coup résolu hors bataille : LDB 16 l.113', () => {
     const { banc, H } = horsBataille(testScene());
     setRule('combat-cible-inconsciente', 'mort-auto');
-    const inconscient = gameOpSchema.parse({ op: 'condition', id: { id: 'inconscient' }, value: 1 });
+    const inconscient = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({ op: 'condition', id: { id: 'inconscient' }, value: 1 }));
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: H.id, ops: [inconscient] }, attaques('heros', H.id)]);
     imposerLesD100(20);
     banc.getState().jetImposerLeResultat('cascadeTirage', 7, banc.getState().pendingCascade!.participants[0].id);
@@ -742,10 +744,10 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 });
 
 describe('série d’attaques subies sur un membre de l’équipage tiré au hasard (#4458)', () => {
-  const ratsGeants = gameOpSchema.parse({
+  const ratsGeants = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({
     op: 'attaquesSubies', nombre: { dice: { n: 1, sides: 10 } },
     assaillant: { statblock: { ...rats, traits: [...rats.traits, { id: 'maladie', arg: 'fievre-du-rongeur' }] } },
-  });
+  }));
   const auHasard = (o: typeof op): Effect => ({ type: 'ops', on: 'membreAuHasard', ops: [o] });
   /** L'attaque qui touche (5) contre la Défense d'office perdue (99), autant de fois que la série en joue. */
   const touches = Array.from({ length: 20 }, (_, i) => [5, 99][i % 2]);

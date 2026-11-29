@@ -13,7 +13,7 @@ import type { RosterEntry } from '../persistance/roster';
 import type { IdDePretire } from '../designations';
 import type { HorsDesignation } from '../actionsDuNoyau';
 import { decidingSeat } from '../netOwnership';
-import { refusDAjoutAuGroupe, refusDeComposerLeHeros, refusDeRecruter } from '../partyFlow';
+import { refusDEntree, refusDeComposerLeHeros, refusDeRecruter, type EtatDeLEntree } from '../partyFlow';
 import { buildHero, draftWealth, stepIds, validateStep, type CreatorDraft } from './brouillon';
 import { careerLabelFor, findSpeciesById, pregens } from '../../data';
 import { idDuPretire, possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../data/pregens';
@@ -77,7 +77,7 @@ export interface PretireOffert {
 }
 
 /** Chaque pré-tiré de la donnée (`pregens`, dans son ordre) tel que le groupe de `s` le recrute. */
-export function pretiresOfferts(s: Pick<Jeu, 'battle' | 'party' | 'net' | 'tailleDuGroupe'>): PretireOffert[] {
+export function pretiresOfferts(s: EtatDeLEntree): PretireOffert[] {
   return pregens.map((d) => ({
     id: d.id,
     nom: d.label,
@@ -101,7 +101,7 @@ export interface HerosDuRosterOffert {
 
 /** Chaque entrée de `roster`, dans son ordre, telle que le groupe de `s` la recrute : son brouillon engagé sous l'id
  *  de son héros, que le roster garde. */
-export function herosDuRosterOfferts(s: Pick<Jeu, 'battle' | 'party' | 'net' | 'tailleDuGroupe'>, roster: readonly RosterEntry[]): HerosDuRosterOffert[] {
+export function herosDuRosterOfferts(s: EtatDeLEntree, roster: readonly RosterEntry[]): HerosDuRosterOffert[] {
   return roster.map((e) => {
     const engage: HerosEngage = { brouillon: e.draft, id: e.hero.id };
     return {
@@ -115,14 +115,14 @@ export function herosDuRosterOfferts(s: Pick<Jeu, 'battle' | 'party' | 'net' | '
   });
 }
 
-/** Le refus d'un héros nouveau au groupe : le refus d'ajout du siège qui décide (`refusDAjoutAuGroupe`) ; `null` s'il
- *  y entre. */
-export const refusDUnNouveauHeros = (s: Pick<Jeu, 'battle' | 'party' | 'net' | 'tailleDuGroupe'>): string | null => refusDAjoutAuGroupe(s, undefined, decidingSeat(s));
+/** Le refus d'un héros nouveau : le refus de son entrée dans la compagnie du groupe pour le siège qui décide
+ *  (`refusDEntree`) ; `null` s'il y entre. */
+export const refusDUnNouveauHeros = (s: EtatDeLEntree): string | null => refusDEntree(s, undefined);
 
 /** Le refus d'engager `d` pour le siège qui décide : en édition du héros `heroId`, le refus de le composer
  *  (`refusDeComposerLeHeros`), sinon le refus d'un héros nouveau (`refusDUnNouveauHeros`) ; puis la première étape
  *  invalide (`refusDuBrouillon`). `null` s'il s'engage. */
-export function refusDEngagement(s: Pick<Jeu, 'battle' | 'party' | 'net' | 'tailleDuGroupe' | 'possessions'>, d: CreatorDraft, heroId?: string): string | null {
+export function refusDEngagement(s: EtatDeLEntree & Pick<Jeu, 'possessions'>, d: CreatorDraft, heroId?: string): string | null {
   return (heroId ? refusDeComposerLeHeros(s, heroId, decidingSeat(s)) : refusDUnNouveauHeros(s)) ?? refusDuBrouillon(d);
 }
 

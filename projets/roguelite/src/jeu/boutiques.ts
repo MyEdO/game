@@ -25,6 +25,8 @@ import {
   auHameau,
   prixDAchat,
   toBrass,
+  unitesDeLObjet,
+  unitesDuTrapping,
   HAMEAU,
   type ArticleDuCatalogue,
   type Combatant,
@@ -146,10 +148,9 @@ export function panoplie(h: Heros): { main?: PieceDecrite; secondaire?: PieceDec
     if (!it) return undefined;
     const a = it.trappingId ? articleDuCatalogue(it.trappingId) : undefined;
     const munition = MUNITIONS[it.trappingId ?? ''];
-    const reste = (h.c.items ?? []).filter((i) => i.trappingId === munition);
     return {
       label: it.label, enc: Number(it.enc ?? 0), qualites: a?.qualites ?? [], ...(it.trappingId ? { id: it.trappingId } : {}), ...(a?.degats ? { degats: a.degats } : {}), ...(a?.mains ? { mains: a.mains } : {}), ...(a?.allonge ? { allonge: a.allonge } : {}), ...(a?.portee ? { portee: a.portee } : {}),
-      ...(munition ? { munitions: { label: articleDuCatalogue(munition).label, nombre: reste.reduce((n, i) => n + (i.qty ?? 1), 0) } } : {}),
+      ...(munition ? { munitions: { label: articleDuCatalogue(munition).label, nombre: unitesDuTrapping([h.c], munition) } } : {}),
     };
   };
   const portees = (h.c.items ?? []).filter((i) => i.kind === 'armor' && i.equipped);
@@ -360,8 +361,8 @@ export function provisionsPortees(h: Heros): { id: string; label: string; nombre
   for (const i of h.c.items ?? []) {
     if (!i.trappingId || !(REMEDES.has(i.trappingId) || VIVRES_DU_DEPART.includes(i.trappingId))) continue;
     const prev = out.get(i.trappingId);
-    if (prev) prev.nombre += i.qty ?? 1;
-    else out.set(i.trappingId, { id: i.trappingId, label: i.label, nombre: i.qty ?? 1, uid: i.uid, refus: refusDUsage(h.c, i.uid) });
+    if (prev) prev.nombre += unitesDeLObjet(i);
+    else out.set(i.trappingId, { id: i.trappingId, label: i.label, nombre: unitesDeLObjet(i), uid: i.uid, refus: refusDUsage(h.c, i.uid) });
   }
   return [...out.values()];
 }

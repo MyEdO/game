@@ -35,6 +35,8 @@ import { totalDesBourses } from './bourseFlow';
 import type { Jeu } from './etat';
 import type { PendingHeal, PendingSurgery } from './pendings';
 import { refusEnCombat } from './verrousDeFiche';
+import { placeDuHeros } from './compagnies';
+import { ecrireActeur } from './monde/combatants';
 
 export interface MedicCost { gold?: number; silver?: number; brass?: number }
 
@@ -142,14 +144,18 @@ function soigneurDeLActe(s: Pick<Jeu, 'medic' | 'party'>, act: HealMode): Soigne
 const plaiesDeLActe = (patient: Combatant, act: ActeOperatoire): Trauma[] =>
   (act === 'reeducation' ? recoverableTraumas(patient) : surgeryTraumas(patient));
 
+/** Le patient `id` de l'infirmerie, fermée en combat : un membre, à sa place (`placeDuHeros`, MyEdO/game#5251). */
+export const patientDe = (s: Pick<Jeu, 'party' | 'compagnies'>, id: string | null): Combatant | undefined =>
+  (id === null ? undefined : placeDuHeros(s, id)?.heros);
+
 const plaiesDeLInfirmerieFermees = (s: Pick<Jeu, 'battle'>): boolean => refusEnCombat('medic.inCombat')(s) !== null;
 
 /** Les Blessures Critiques que le choix `infirmerie.plaie` ouvre, par l'`uid` que `jetValider('chirurgie')` lit : celles de
  *  l'opération armée avant sa première passe, sinon celles du brouillon d'une opération ; vide sinon. */
-export function plaiesDeLOperation(s: Pick<Jeu, 'battle' | 'medic' | 'party' | 'pendingHeal'>): Trauma[] {
+export function plaiesDeLOperation(s: Pick<Jeu, 'battle' | 'medic' | 'party' | 'compagnies' | 'pendingHeal'>): Trauma[] {
   if (plaiesDeLInfirmerieFermees(s)) return [];
   const m = s.medic;
-  const patient = m && s.party.find((h) => h.id === m.patientId);
+  const patient = m && patientDe(s, m.patientId);
   if (!m || !patient) return [];
   if (m.surgery) return m.surgery.last ? [] : plaiesDeLActe(patient, m.surgery.kind);
   const ph = s.pendingHeal;
@@ -159,12 +165,12 @@ export function plaiesDeLOperation(s: Pick<Jeu, 'battle' | 'medic' | 'party' | '
 const ID_DE_PLAIE_DU_MONDE = /^plaie-[1-9]\d*$/;
 
 export function stabiliserLesPlaiesDuPatient(
-  s: Pick<Jeu, 'battle' | 'medic' | 'party' | 'pendingHeal'>,
+  s: Pick<Jeu, 'battle' | 'medic' | 'party' | 'compagnies' | 'pendingHeal'>,
   idNeuf: FabriqueDId,
-): Partial<Pick<Jeu, 'medic' | 'party' | 'pendingHeal'>> {
+): Partial<Pick<Jeu, 'medic' | 'party' | 'compagnies' | 'battle' | 'pendingHeal'>> {
   if (plaiesDeLInfirmerieFermees(s)) return {};
   const medic = s.medic;
-  const patient = medic && s.party.find((h) => h.id === medic.patientId);
+  const patient = medic && patientDe(s, medic.patientId);
   if (!medic || !patient) return {};
 
   const nouvellesPlaies = new Map<string, string>();
@@ -184,7 +190,7 @@ export function stabiliserLesPlaiesDuPatient(
   const plaie = soin?.targetId === patient.id && soin.plaie !== undefined ? nouvellesPlaies.get(soin.plaie) : undefined;
   const traumaUid = operation?.traumaUid !== undefined ? nouvellesPlaies.get(operation.traumaUid) : undefined;
   return {
-    party: s.party.map((h) => (h === patient ? { ...h, traumas } : h)),
+    ...ecrireActeur(s, patient.id, (h) => ({ ...h, traumas })),
     ...(soin && plaie ? { pendingHeal: { ...soin, plaie } } : {}),
     ...(operation && traumaUid ? { medic: { ...medic, surgery: { ...operation, traumaUid } } } : {}),
   };
@@ -193,13 +199,13 @@ export function stabiliserLesPlaiesDuPatient(
 /** Pourquoi l'acte `act` est refusé sur le patient courant de l'infirmerie, `null` s'il s'offre. Pendant une opération
  *  armée, seuls les actes immédiats et la reprise de l'opération s'offrent ; la reprise garde son chirurgien et son
  *  tarif. Lu par `refusDuModeDuSoin` hors combat, par le brouillon et par le lancer. */
-export function refusDeLActeALInfirmerie(s: Pick<Jeu, 'medic' | 'party' | 'pendingSurgery'>, act: HealMode): string | null {
+export function refusDeLActeALInfirmerie(s: Pick<Jeu, 'medic' | 'party' | 'compagnies' | 'pendingSurgery'>, act: HealMode): string | null {
   const m = s.medic;
   if (!m) return t('medic.fermee');
   if (s.pendingSurgery) return t('medic.jetEnCours');
   const reprise = m.surgery?.kind === act;
   if (m.surgery && !reprise && !estActeImmediat(act)) return t('medic.operationEnCours');
-  const patient = s.party.find((h) => h.id === m.patientId);
+  const patient = patientDe(s, m.patientId);
   if (!patient) return t('medic.patientIntrouvable');
   const duPatient = raisonDeModeDeSoin(patient, act);
   if (duPatient || reprise) return duPatient;
@@ -217,20 +223,20 @@ export function refusDeLActeALInfirmerie(s: Pick<Jeu, 'medic' | 'party' | 'pendi
 /** Pourquoi l'infirmerie, tenue par `tenue` (le PNJ, le soigneur choisi), ne soigne pas le héros `heroId`, `null` si un acte
  *  s'offre sur lui : rien à soigner (`isHealable`), sinon le refus du premier acte qui traite ce qu'il porte
  *  (`besoinDuMode`, `refusDeLActeALInfirmerie`). Verdict UNIQUE de l'ouverture (`refusDeSoins`) et du choix du patient. */
-export function refusDuPatient(s: Pick<Jeu, 'party'>, heroId: string, tenue: Pick<MedicState, 'npc' | 'soigneurId'> = {}): string | null {
-  const patient = s.party.find((h) => h.id === heroId);
+export function refusDuPatient(s: Pick<Jeu, 'party' | 'compagnies'>, heroId: string, tenue: Pick<MedicState, 'npc' | 'soigneurId'> = {}): string | null {
+  const patient = patientDe(s, heroId);
   if (!patient) return t('medic.patientIntrouvable');
   if (!isHealable(patient)) return t('medic.rienASoigner', { name: nomDe(patient) });
-  const infirmerie = { party: s.party, medic: { ...tenue, patientId: heroId }, pendingSurgery: null };
+  const infirmerie = { party: s.party, compagnies: s.compagnies, medic: { ...tenue, patientId: heroId }, pendingSurgery: null };
   const refus = HEAL_MODES.filter((act) => besoinDuMode(patient, act)).map((act) => refusDeLActeALInfirmerie(infirmerie, act));
   return refus.includes(null) ? null : refus[0];
 }
 
 /** Le soin de l'acte `act` sur le patient courant, sans jet ni débit : son soigneur, sa ligne, sa Difficulté et, pour
  *  une opération, la Blessure Critique visée par défaut. PUR. */
-export function soinDeLActe(s: Pick<Jeu, 'medic' | 'party'>, act: HealMode): PendingHeal {
+export function soinDeLActe(s: Pick<Jeu, 'medic' | 'party' | 'compagnies'>, act: HealMode): PendingHeal {
   const m = garanti(s.medic, act, 'infirmerie de l’acte');
-  const patient = garanti(s.party.find((h) => h.id === m.patientId), m.patientId ?? undefined, 'patient de l’acte');
+  const patient = garanti(patientDe(s, m.patientId), m.patientId ?? undefined, 'patient de l’acte');
   const soigneur = garanti(soigneurDeLActe(s, act), act, 'soigneur de l’acte');
   const reprise = m.surgery?.kind === act ? m.surgery : undefined;
   // Chirurgie : Intermédiaire +0 (LDB 10). Récupération d'usage : Accessible +20 (LDB 18 l.120/179).
@@ -251,7 +257,7 @@ export function soinDeLActe(s: Pick<Jeu, 'medic' | 'party'>, act: HealMode): Pen
  * il est en trop, reposé quand le patient change ou que son acte se ferme. Un soin lancé et le combat n'y sont jamais
  * touchés.
  */
-export function brouillonTenu(s: Pick<Jeu, 'medic' | 'battle' | 'party' | 'pendingHeal' | 'pendingSurgery'>): Partial<Pick<Jeu, 'pendingHeal'>> {
+export function brouillonTenu(s: Pick<Jeu, 'medic' | 'battle' | 'party' | 'compagnies' | 'pendingHeal' | 'pendingSurgery'>): Partial<Pick<Jeu, 'pendingHeal'>> {
   const ph = s.pendingHeal;
   if (s.battle || ph?.roll != null) return {};
   const m = s.medic;
@@ -264,10 +270,10 @@ export function brouillonTenu(s: Pick<Jeu, 'medic' | 'battle' | 'party' | 'pendi
 
 /** La passe d'opération que pose l'opération armée (`medic.surgery`), sur la valeur FIGÉE à l'armement : la ligne se
  *  monte sans fiche vivante. */
-export function passeDeLOperation(s: Pick<Jeu, 'medic' | 'party'>): PendingSurgery {
+export function passeDeLOperation(s: Pick<Jeu, 'medic' | 'party' | 'compagnies'>): PendingSurgery {
   const m = garanti(s.medic, 'medic', 'infirmerie de la passe');
   const sg = garanti(m.surgery, m.patientId ?? undefined, 'opération armée');
-  const patient = garanti(s.party.find((h) => h.id === m.patientId), m.patientId ?? undefined, 'patient opéré');
+  const patient = garanti(patientDe(s, m.patientId), m.patientId ?? undefined, 'patient opéré');
   const ligne = ligneDuSoigneur({ skill: sg.skill, support: sg.support }, sg.difficulty);
   return {
     healerId: sg.healerId ?? 'pnj-soigneur', targetId: patient.id,
@@ -276,9 +282,9 @@ export function passeDeLOperation(s: Pick<Jeu, 'medic' | 'party'>): PendingSurge
 }
 
 /** LDB 10 l.184 ; LDB 18 l.120/179 */
-export function cibleDeLOperation(s: Pick<Jeu, 'party'>, p: Pick<PendingHeal, 'targetId' | 'plaie'>, kind: ActeOperatoire): number {
+export function cibleDeLOperation(s: Pick<Jeu, 'party' | 'compagnies'>, p: Pick<PendingHeal, 'targetId' | 'plaie'>, kind: ActeOperatoire): number {
   if (kind === 'chirurgie') return rule('chirurgie-dr-cible');
-  const patient = garanti(s.party.find((h) => h.id === p.targetId), p.targetId, 'patient de l’opération');
+  const patient = garanti(patientDe(s, p.targetId), p.targetId, 'patient de l’opération');
   const aReeduquer = recoverableTraumas(patient);
   return garanti(aReeduquer.find((x) => x.uid === p.plaie) ?? aReeduquer[0], patient.id, 'membre à rééduquer').drCible;
 }

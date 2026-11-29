@@ -6,6 +6,8 @@ import {
   activityById, activitiesFor, matchBattleOutcomes, battleOutcomeAmount, battleCondMet, testsDeLActivite,
   type ActivityDef, type BattleResolution,
 } from './activities';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Résolution de Test (Scène de Test / Activité de préparation). `generalDown` est EXPLICITE ici (la
  *  condition — Succès simple vs Stupéfiant — est déclarée par Scène côté flux, `def.generalDownOn`). */
@@ -98,9 +100,9 @@ describe('références des enchaînements de bataille', () => {
     : a);
 
   it('un enchaînement désigne une Scène de Round au parse', () => {
-    expect(activitesSchema.safeParse(enchainement('motivation')).success).toBe(true);
+    expect(parserSousCatalogue(activitesSchema, enchainement('motivation'), catalogueDuProcessus()).success).toBe(true);
     for (const id of ['activite-inconnue-1615', 'planification']) {
-      const r = activitesSchema.safeParse(enchainement(id));
+      const r = parserSousCatalogue(activitesSchema, enchainement(id), catalogueDuProcessus());
       expect(r.error?.issues).toEqual([
         expect.objectContaining({ path: [expect.any(Number), 'outcomes', 0, 'chains', 0], message: expect.stringContaining(id) }),
       ]);
@@ -109,7 +111,7 @@ describe('références des enchaînements de bataille', () => {
 
   it('le contexte de Round et la nature de Scène déclarent le même domaine', () => {
     const sansNature = doc.map((a) => a.id === 'compte-a-rebours' ? { ...a, sceneKind: undefined } : a);
-    const r = activitesSchema.safeParse(sansNature);
+    const r = parserSousCatalogue(activitesSchema, sansNature, catalogueDuProcessus());
     expect(r.error?.issues).toEqual([
       expect.objectContaining({ path: [expect.any(Number), 'sceneKind'], message: expect.stringContaining('compte-a-rebours') }),
     ]);

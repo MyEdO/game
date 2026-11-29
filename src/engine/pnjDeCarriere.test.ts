@@ -28,7 +28,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import type { Combatant } from './types';
 import { bourseOf, bourseInstanceOf, setBourseBrass } from './bourse';
 import { toBrass } from './money';
-import { itemFromTrappingById, wornArmourPoints } from './items';
+import { itemFromTrappingById, unitesDeLObjet, wornArmourPoints } from './items';
 
 const porte = (p: ParcoursDeCarriere, id = 'pnj'): Combatant => {
   const c = combattantDeTest({ id });
@@ -197,7 +197,7 @@ describe('armes au choix du PNJ : joker d’un Groupe d’armes, joker à Atout 
 describe('Atouts au choix d’une dotation de Haute Qualité : le Noble 4 (LDB 08 l.987, arbitrage #4053)', () => {
   const habits = () => emplacementsDeDotation(dotationsDuPnj('noble', 4)).find((e) => e.sorte === 'atout' && 'id' in e.ref && e.ref.id === 'costume-de-cour' && e.ref.qualityChoice === 'haute')!;
   const habitsDeHauteQualite = (c: Combatant) => c.items!.filter((i) => i.trappingId === 'costume-de-cour' && craftAtoutCount(i) === 2);
-  const quantite = (c: Combatant) => habitsDeHauteQualite(c).reduce((n, i) => n + (i.qty ?? 1), 0);
+  const quantite = (c: Combatant) => habitsDeHauteQualite(c).reduce((n, i) => n + unitesDeLObjet(i), 0);
   it('les quatre Habits de cour portent les deux Atouts choisis par l’auteur', () => {
     const noble = porte({ carrieres: { noble: 4 }, dotationsDeCarriere: { [habits().adresse]: 'leger+solide' } });
     expect(quantite(noble)).toBe(4);

@@ -19,6 +19,8 @@ import { sceneSchema } from './scene';
 import { refsNarrativesPendantes } from './refs-narratives';
 import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
 import { worldMapSchema } from './worldmap';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 /** Toutes les scènes qu'un scénario apporte au projet : la scène d'entrée + ses destinations. */
 function scenesDe(s: (typeof SCENARIOS)[number]): { chemin: string; scene: unknown }[] {
@@ -39,7 +41,7 @@ describe('sceneSchema — les scènes CONSTRUITES par les scénarios de test', (
 
   it('CHAQUE scène construite parse — le refus NOMME le scénario et le chemin', () => {
     const ko = scenes
-      .map(({ chemin, scene }) => ({ chemin, r: sceneSchema.safeParse(scene) }))
+      .map(({ chemin, scene }) => ({ chemin, r: parserSousCatalogue(sceneSchema, scene, catalogueDuProcessus()) }))
       .filter((x) => !x.r.success)
       .map((x) => `${x.chemin} — ${x.r.success ? '' : x.r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join(' ; ')}`);
     expect(ko, `Scène(s) de scénario que le schéma refuse :\n${ko.join('\n')}`).toEqual([]);
@@ -75,7 +77,7 @@ describe('worldMapSchema — les cartes CONSTRUITES par les scénarios de test',
 
   it('CHAQUE carte construite parse — le refus NOMME le scénario et le chemin', () => {
     const ko = cartes
-      .map(({ chemin, carte }) => ({ chemin, r: worldMapSchema.safeParse(carte) }))
+      .map(({ chemin, carte }) => ({ chemin, r: parserSousCatalogue(worldMapSchema, carte, catalogueDuProcessus()) }))
       .filter((x) => !x.r.success)
       .map((x) => `${x.chemin} — ${x.r.success ? '' : x.r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join(' ; ')}`);
     expect(ko, `Carte(s) de scénario que le schéma refuse :\n${ko.join('\n')}`).toEqual([]);

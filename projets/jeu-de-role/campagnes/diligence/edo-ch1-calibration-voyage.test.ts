@@ -1,11 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { diligenceCampaign } from '../index';
-import { paquetDisqueDuJeu, paquetDuJeu } from '../../../../src/noyau/index';
-import type { Characteristics, Combatant } from '../../../../src/engine/types';
-import { travelSpeed, travelPlanCalc } from '../../../../src/engine/travel';
+import { paquetDisqueDuJeu, paquetDuJeu, type Combatant } from '../../../../src/noyau/index';
+import {
+  blessuresDeBase,
+  blessuresSurLeProfil,
+  travelSpeed,
+  travelPlanCalc,
+  type Characteristics,
+} from '../../../../src/noyau/moteur.testkit';
 import { baseHoursPerDay } from '../../../../src/noyau/travelFlow';
 import { parseProject, ProjetRefuse, type ProjectDoc } from '../../../../src/noyau/worldMap';
-import { blessuresDeBase, blessuresSurLeProfil } from '../../../../src/engine/combattantDeTest.testkit';
 
 /**
  * CALIBRATION DE DONNÉE de la route du chapitre 1 de jeu : le paquet de campagne RÉEL est chargé, et la
@@ -13,12 +17,10 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../../../../src/engine/co
  * tronçon par tronçon par le chemin du moteur que consomme l'écran de carte (`travelSpeed` +
  * `travelPlanCalc` + `baseHoursPerDay`).
  *
- * Promesse : `EDO 01 l.13`, `EDO 01 l.17`. Primauté des temps de trajet d'une aventure publiée :
- * `LDB 51 l.208`.
+ * EDO 01 l.13, EDO 01 l.17, LDB 51 l.193, LDB 51 l.208
  *
  * La provenance du kilométrage, de la vitesse et du dé de péril de chaque tronçon vit dans la donnée
- * (`MapRoute.provenances`), éditable au studio. La marche du groupe (`LDB 51 l.193`) ne porte AUCUNE
- * surcharge de donnée.
+ * (`MapRoute.provenances`), éditable au studio.
  *
  * Si un auteur retouche `km` ou `speed` au studio, ce test dit si la promesse tient encore.
  */

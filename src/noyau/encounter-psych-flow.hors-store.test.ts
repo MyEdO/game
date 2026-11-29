@@ -25,6 +25,8 @@ import { ciblePsy } from '../engine/psych/ciblage';
 import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
 import { idDEtiquetteDObjet } from '../lib/entityId';
 import { nomDe } from '../engine/nom';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /**
  * Flux de Psychologie À LA RENCONTRE, hors combat (couture C). Depuis 2026-06-10 : la Peur/Terreur de
@@ -512,8 +514,8 @@ describe('encounterPsychFlow — l’objet porté comme source de rencontre (#30
     const voyageur = ent({ id: 'p', creature: { id: 'humain' }, inventaire: { [symbole.id]: true } });
     const uid = `p-objet-${symbole.id}`;
     const autre = ent({ id: `objet:p:${uid}`, label: 'Un autre voyageur', creature: { id: 'humain' } });
-    expect(sceneEntitySchema.safeParse(autre).success).toBe(true);
-    expect(sceneEntitySchema.safeParse({ ...autre, id: idDEtiquetteDObjet(voyageur.id, uid) }).success).toBe(false);
+    expect(parserSousCatalogue(sceneEntitySchema, autre, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(sceneEntitySchema, { ...autre, id: idDEtiquetteDObjet(voyageur.id, uid) }, catalogueDuProcessus()).success).toBe(false);
     expect(idDEtiquetteDObjet('p:q', 'r')).not.toBe(idDEtiquetteDObjet('p', 'q:r'));
 
     banc.setState({ party: [h] });

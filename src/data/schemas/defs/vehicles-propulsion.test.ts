@@ -6,12 +6,14 @@ import { describe, expect, it } from 'vitest';
 import { schema } from './vehicles';
 import vehiclesJson from '../../vehicles.json';
 import { vehicles } from '../../index';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 const clone = () => structuredClone(vehicles);
 
 describe('vehicles.json — un navire porte Voiles ou Avirons', () => {
   it('m0 TÉMOIN : le document RÉEL parse', () => {
-    expect(schema.safeParse(vehiclesJson).success).toBe(true);
+    expect(parserSousCatalogue(schema, vehiclesJson, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('un navire sans Voiles ni Avirons est refusé, en nommant le véhicule', () => {
@@ -20,7 +22,7 @@ describe('vehicles.json — un navire porte Voiles ou Avirons', () => {
     expect(navire, 'aucun navire mixte — la fixture ne mesure rien').toBeDefined();
     delete navire!.ship!.sail;
     delete navire!.ship!.oars;
-    const r = schema.safeParse(doc);
+    const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toContain(`${navire!.id} : navire sans propulsion`);
   });
@@ -29,6 +31,6 @@ describe('vehicles.json — un navire porte Voiles ou Avirons', () => {
     const doc = clone();
     const navire = doc.find((v) => v.ship?.sail && v.ship?.oars)!;
     delete navire.ship!.sail;
-    expect(schema.safeParse(doc).success).toBe(true);
+    expect(parserSousCatalogue(schema, doc, catalogueDuProcessus()).success).toBe(true);
   });
 });

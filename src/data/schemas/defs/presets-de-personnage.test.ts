@@ -7,6 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { schema } from './presets-de-personnage';
 import presetsJson from '../../presets-de-personnage.json';
 import { findEnsembleParHabille, findPresetDePersonnageById, piecesDeLObjet, trappings, trappingsInstanciables } from '../../index';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Entree = { id: string; [k: string]: unknown };
 const avec = (champs: Record<string, unknown>): Entree[] => {
@@ -15,12 +17,12 @@ const avec = (champs: Record<string, unknown>): Entree[] => {
   return doc;
 };
 const issues = (doc: unknown): { path: string; message: string }[] => {
-  const r = schema.safeParse(doc);
+  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? [] : r.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message }));
 };
 const accepte = (doc: unknown) => {
-  const r = schema.safeParse(doc);
+  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
   expect(r.success, r.success ? '' : r.error.issues.map((i) => `${i.path.join('.')} : ${i.message}`).join('\n')).toBe(true);
 };
 

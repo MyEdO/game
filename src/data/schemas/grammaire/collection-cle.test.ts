@@ -37,6 +37,7 @@ import { idDe } from './ref';
 import { conditionSchema } from './mecanique';
 import { estListeSansCle, listeSansCle } from './liste-sans-cle';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { jugerSousCatalogue, parserSousCatalogue } from '../catalogue/references';
 
 const nomDeMarque = (m: MarqueDeCollection | undefined): string | undefined => (m?.forme === 'liste' ? m.nom : m?.sous);
 const nomDe = (n: unknown): string | undefined => nomDeMarque(collectionDe(n));
@@ -116,14 +117,14 @@ describe('complétude — toute liste d’objets à `id` du schéma de projet d�
     ]);
 
     const lignes = [{ id: 'corps-a-corps', poids: 1 }, { id: 'corps-a-corps', poids: 2 }];
-    expect(sequence.parse(lignes)).toEqual(lignes);
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => sequence.parse(lignes))).toEqual(lignes);
     expect(sequence.safeParse([]).success).toBe(false);
-    expect(tirage.safeParse(lignes).error?.issues).toEqual([expect.objectContaining({ path: [1] })]);
+    expect(parserSousCatalogue(tirage, lignes, catalogueDuProcessus()).error?.issues).toEqual([expect.objectContaining({ path: [1] })]);
   });
 
   it.each(['all', 'any'])('les conditions %s admettent plusieurs usages de la même référence', (kind) => {
     const of = [{ kind: 'career', id: 'soldat', who: 'any' }, { kind: 'career', id: 'soldat', who: 'all' }];
-    expect(conditionSchema.parse({ kind, of })).toEqual({ kind, of });
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => conditionSchema.parse({ kind, of }))).toEqual({ kind, of });
   });
 
   it('une péripétie garde les effets qui posent puis retirent le même objectif', () => {
@@ -132,7 +133,7 @@ describe('complétude — toute liste d’objets à `id` du schéma de projet d�
       { type: 'setObjective', id: 'objectif', desc: 'Nouvelle consigne.' },
       { type: 'clearObjective', id: 'objectif' },
     ];
-    expect(routePerilSchema.parse({ label: 'Épreuve', chancePct: 5, effects }).effects).toEqual(effects);
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => routePerilSchema.parse({ label: 'Épreuve', chancePct: 5, effects })).effects).toEqual(effects);
   });
 });
 

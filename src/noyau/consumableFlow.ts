@@ -33,6 +33,7 @@ import { reussiteSansObjet, type GameOp } from '../engine/ops';
 import { nomDe } from '../engine/nom';
 import { dayIndex } from '../engine/clock';
 import type { Jeu } from './etat';
+import { acteursEnJeu } from './monde/combatants';
 
 /** ConditionCtx de SCÈNE augmenté du BUVEUR comme acteur (`target` ET `caster`) — les Conditions
  *  d'acteur (`has group elfe` de la Fleur de lune, `compare woundsCurrent` de la Potion de guérison)
@@ -114,8 +115,9 @@ function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes'):
   }
 }
 
-/** État que lit le verdict de consommation : les conditions du monde, l'horloge et la fiche courante de l'objet. */
-type EtatDeConsommation = EtatDesConditions & Pick<Jeu, 'campaignNarratif'>;
+/** État que lit le verdict de consommation : les conditions du monde, l'horloge, la fiche courante de l'objet et les
+ *  héros en jeu (`acteursEnJeu`). */
+type EtatDeConsommation = EtatDesConditions & Pick<Jeu, 'campaignNarratif' | 'battle'>;
 
 /** Période de la Dose de `item` et jour de jeu qui la date, lus de sa fiche courante ; `null` sans Dose. */
 function doseDe(s: EtatDeConsommation, item: ItemInstance): { trappingId: string; periode: PeriodeDeDose; jour: number } | null {
@@ -123,11 +125,21 @@ function doseDe(s: EtatDeConsommation, item: ItemInstance): { trappingId: string
   return periode && item.trappingId ? { trappingId: item.trappingId, periode, jour: dayIndex(s.gameTime) } : null;
 }
 
-/** Refus de consommer `item` quand `hero` en a déjà pris sa dose dans la période en cours (LDB 72 l.22-30), quand son
- *  Flow ne lui poserait rien (ses conditions jugées sur lui), ou quand son effet réussi n'aurait rien à lui changer
- *  (`reussiteSansObjet`, jugée avant le Test au boire) : l'objet n'est pas perdu pour rien. Verdict UNIQUE
- *  d'`utiliserLObjet`, avant toute consommation. LDB 72 l.24 */
+/** Refus d'utiliser un objet, geste du groupe engagé, par `hero` hors des héros en jeu (`acteursEnJeu`) : hors de la
+ *  rencontre, ou en réserve d'une compagnie ; `null` s'il est en jeu. MyEdO/game#5251 */
+export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant): string | null {
+  if (acteursEnJeu(s).some((c) => c.id === hero.id)) return null;
+  return s.party.some((h) => h.id === hero.id) ? t('cs.consommableHorsRencontre', { name: nomDe(hero) }) : t('pf.objetHorsDesHeros');
+}
+
+/** Refus de consommer `item` quand `hero` n'est pas en jeu (`refusHorsDuJeu`), quand il en a déjà pris sa dose dans
+ *  la période en cours (LDB 72 l.22-30), quand son Flow ne lui poserait rien (ses conditions jugées sur lui), ou quand
+ *  son effet réussi n'aurait rien à lui changer (`reussiteSansObjet`, jugée avant le Test au boire) : l'objet n'est pas
+ *  perdu pour rien. Verdict UNIQUE d'`utiliserLObjet` et de son offre (`gestesDeLObjet`), avant toute consommation.
+ *  LDB 72 l.24 */
 export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, flow: Flow): string | null {
+  const horsDuJeu = refusHorsDuJeu(s, hero);
+  if (horsDuJeu) return horsDuJeu;
   const dose = doseDe(s, item);
   if (dose && doseDejaPrise(hero, dose.trappingId, dose.periode, dose.jour)) return t(`cs.doseDejaPrise.${dose.periode}`, { name: nomDe(hero), item: item.label });
   const cc = drinkerCtx(s, hero);

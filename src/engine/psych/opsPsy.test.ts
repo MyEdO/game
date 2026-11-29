@@ -7,6 +7,8 @@ import { opPsy, traitOctroye } from './opsPsy';
 import { ciblePsy } from './ciblage';
 import { groups, psychologies } from '../../data';
 import { gameOpSchema } from '../../data/schemas/grammaire/mecanique';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 const ciblee = psychologies.find((p) => p.cibles);
 const nonCiblee = psychologies.find((p) => !p.cibles && !p.becomes);
@@ -28,7 +30,7 @@ describe('opPsy — références emboîtées', () => {
       opPsy.octroi(ciblee!.id, cible),
       opPsy.retrait(nonCiblee!.id),
       opPsy.retrait(),
-    ]) expect(gameOpSchema.safeParse(op).success, JSON.stringify(op)).toBe(true);
+    ]) expect(parserSousCatalogue(gameOpSchema, op, catalogueDuProcessus()).success, JSON.stringify(op)).toBe(true);
   });
 
   it('le type et la Cible sont des `{ id }`, sans clé absente posée à `undefined`', () => {

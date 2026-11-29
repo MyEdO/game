@@ -14,6 +14,8 @@ import careersJson from '../../careers.json';
 import pregensJson from '../../pregens.json';
 import activitiesJson from '../../activities.json';
 import { versDisque } from '../grammaire/prose';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Entree = Record<string, unknown>;
 
@@ -21,7 +23,7 @@ type Entree = Record<string, unknown>;
 const avec = (doc: readonly Entree[], cle: string, valeur: unknown): Entree[] => [{ ...structuredClone(doc[0]), [cle]: valeur }, ...doc.slice(1)];
 
 const messages = (schema: z.ZodType, doc: unknown): string => {
-  const r = schema.safeParse(doc);
+  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
 };
@@ -34,8 +36,8 @@ const PORTEURS = [
 
 describe('#2968 L03 — Carrière, Classe et espèce désignées par `ref(type)`', () => {
   it.each(PORTEURS)('$porteur : le document réel et une référence connue parsent', ({ schema, doc, cle, connue }) => {
-    expect(schema.safeParse(doc).success).toBe(true);
-    expect(schema.safeParse(avec(doc, cle, { id: connue })).success).toBe(true);
+    expect(parserSousCatalogue(schema, doc, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, avec(doc, cle, { id: connue }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each(PORTEURS)('$porteur : une référence inconnue est refusée, son catalogue nommé', ({ schema, doc, cle, catalogue }) => {
@@ -43,7 +45,7 @@ describe('#2968 L03 — Carrière, Classe et espèce désignées par `ref(type)`
   });
 
   it.each(PORTEURS)('$porteur : une référence écrite en id nu est refusée', ({ schema, doc, cle, connue }) => {
-    expect(schema.safeParse(avec(doc, cle, connue)).success).toBe(false);
+    expect(parserSousCatalogue(schema, avec(doc, cle, connue), catalogueDuProcessus()).success).toBe(false);
   });
 
   describe('activities.json › classGate.classes : liste de Classes (`refs`)', () => {
@@ -56,7 +58,7 @@ describe('#2968 L03 — Carrière, Classe et espèce désignées par `ref(type)`
 
     it('une liste de Classes connues parse', () => {
       expect(porteuse).toBeGreaterThanOrEqual(0);
-      expect(schemaActivites.safeParse(avecClasses(['roublards', 'courtisans'])).success).toBe(true);
+      expect(parserSousCatalogue(schemaActivites, avecClasses(['roublards', 'courtisans']), catalogueDuProcessus()).success).toBe(true);
     });
 
     it('une Classe inconnue dans la liste est refusée, son catalogue nommé', () => {

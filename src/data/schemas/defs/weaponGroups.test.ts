@@ -7,11 +7,13 @@ import { describe, expect, it } from 'vitest';
 import { schema } from './weaponGroups';
 import weaponGroupsJson from '../../weaponGroups.json';
 import { weaponGroups } from '../../index';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Entree = { id: string; kind: string; [k: string]: unknown };
 const avec = (...entrees: Entree[]): Entree[] => [...structuredClone(weaponGroupsJson), ...entrees];
 const refus = (doc: unknown): string => {
-  const r = schema.safeParse(doc);
+  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
 };
@@ -21,14 +23,14 @@ const ARME: Entree = { id: 'armes-de-fixture', type: 'weaponGroups', label: 'Arm
 
 describe('weaponGroups.json — présentation portée par la donnée (#3076)', () => {
   it('le document réel parse', () => {
-    expect(schema.safeParse(weaponGroupsJson).success).toBe(true);
+    expect(parserSousCatalogue(schema, weaponGroupsJson, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('un Groupe AJOUTÉ avec sa charge parse', () => {
-    expect(schema.safeParse(avec(ARMURE, ARME)).success).toBe(true);
-    expect(schema.safeParse(avec({ ...ARME, id: 'mains-nues-de-fixture', maniement: 'poings', poudre: true })).success).toBe(true);
-    expect(schema.safeParse(avec({ ...ARMURE, seuil: 90 })).success).toBe(true);
-    expect(schema.safeParse(avec({ ...ARMURE, teinte: { id: 'aethyrique' } })).success).toBe(true);
+    expect(parserSousCatalogue(schema, avec(ARMURE, ARME), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, avec({ ...ARME, id: 'mains-nues-de-fixture', maniement: 'poings', poudre: true }), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, avec({ ...ARMURE, seuil: 90 }), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, avec({ ...ARMURE, teinte: { id: 'aethyrique' } }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('la teinte d’un Groupe d’armure est une teinte d’objet de `materials.json` (#3456)', () => {

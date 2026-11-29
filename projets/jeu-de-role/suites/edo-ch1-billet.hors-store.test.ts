@@ -1,28 +1,31 @@
 /**
  * #2534 — le billet de la diligence du chapitre 1, sur le paquet RÉEL committé.
  *
- * EDO 01 l.142 : un billet La Diligence → Sept Rayons (deux routes de la carte, 40 + 35 km), payé une
- * fois, d'avance, par place (toit = `exterieur`, intérieur au double), marchandable par un Test opposé
- * contre Gunnar et Hultz. LDB 51 l.178 : le tronçon Sept Rayons → Altdorf, sans billet d'auteur, se
- * paie au km. LDB 10 l.818, arbitrage #2547 (2026-10-09) : Négociateur au prix du palier.
+ * EDO 01 l.142, LDB 51 l.178, LDB 10 l.818
+ * Arbitrage #2547 (2026-10-09).
  */
-import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
+import {
+  idsDeTest,
+  prixParPassager,
+  resetRule,
+  setRule,
+  skillBaseValue,
+  transportCost,
+  type BargainOutcome,
+  type TarifDePassage,
+} from '../../../src/noyau/moteur.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { imposerLesD100 } from '../../../src/noyau/battleRng.testkit';
-import { setRule, resetRule } from '../../../src/engine/policy';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { diligenceCampaign } from '../campagnes';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu, paquetDisqueDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { creditBourse, partyMoneyTotal } from '../../../src/noyau/bourseFlow';
-import { toBrass } from '../../../src/engine/money';
-import { prixParPassager, transportCost, type TarifDePassage } from '../../../src/engine/travel';
-import type { BargainOutcome } from '../../../src/engine/bargain';
+import { toBrass } from '../../../src/noyau/index';
 import { t } from '../../../src/i18n';
 import { billetApresDepart, offreDePassage } from '../../../src/noyau/billetFlow';
 import { cleDeBillet, parseProject, ProjetRefuse, type ProjectDoc } from '../../../src/noyau/worldMap';
-import { skillBaseValue } from '../../../src/engine/skills';
 import { pnjAuPreset } from '../../../src/noyau/monde/sceneNpc';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { presetDuNarratif } from '../../../src/noyau/monde/resolveursDuNarratif';

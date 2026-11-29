@@ -3,18 +3,23 @@
  * groupe (`Jeu.money`) disparaît : chaque héros porte SA bourse (instance `ItemInstance` du
  * trapping `bourse`, id `trappings.json:2747`, champ `money`, LDB 61 l.29). Toute somme entrée/sortie est
  * une ALLOCATION sur une ou plusieurs bourses — la bande peut se cotiser (`payWithAllocation`), le
- * bénéficiaire d'un achat est INDÉPENDANT des payeurs. Miroir de `creditPartyMoney`/`merchantFlow`.
+ * bénéficiaire d'un achat est INDÉPENDANT des payeurs. Miroir de `creditPartyMoney`/`merchantFlow`. Un paiement
+ * en objets (`payerEnObjets`) se prélève de même sur les inventaires des héros, tout ou rien.
  */
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { giveTrappingLabel, prisesDuTrapping, retirerLesUnites, unitesDuTrapping } from '../engine/items';
 import { add as moneyAdd, subtract as moneySub, canAfford, toBrass, fromBrass, formatMoney, type Money } from '../engine/money';
 import { bourseInstanceOf, bourseOf, withBourseMoney } from '../engine/bourse';
 import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { actorIn, ecrireActeur } from './monde/combatants';
+import { ecrireActeur } from './monde/combatants';
+import { effectifDeLaCompagnie, membreParId, type EtatDesCompagnies } from './compagnies';
+import type { IdDeCompagnie } from './designations';
 import { t, type MsgKey } from '../i18n';
 import { nomDe } from '../engine/nom';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
 const ZERO_MONEY: Money = Object.freeze({ gold: 0, silver: 0, brass: 0 }); // #2097
 
@@ -36,6 +41,10 @@ export function totalDesBourses(party: Combatant[]): Money {
   return party.reduce((sum, h) => moneyAdd(sum, bourseOf(h)), ZERO_MONEY);
 }
 
+/** La bourse de la compagnie `id` : la somme des bourses de son effectif (`effectifDeLaCompagnie`), une vue, jamais une
+ *  monnaie de la compagnie. MyEdO/game#5251 */
+export const bourseDeLaCompagnie = (s: EtatDesCompagnies, id: IdDeCompagnie): Money => totalDesBourses(effectifDeLaCompagnie(s, id));
+
 /** `ConditionCtx` de SCÈNE depuis l'état vivant — SOURCE UNIQUE (remplace le `Jeu.money`
  *  disparu) : injecte le total des bourses du groupe (`totalDesBourses`) dans la Condition `money`,
  *  au lieu du `s.money` inexistant que `conditionCtx` attend en toute généralité. Tout appelant lisant
@@ -52,12 +61,12 @@ export function conditionCtxDe(s: EtatDesConditions): ConditionCtx {
   return conditionCtx({ flags: s.flags, gameTime: s.gameTime, party: s.party, money: totalDesBourses(s.party), etats: s.etats });
 }
 
-/** Pose les Bourses : le montant se calcule UNE fois sur l'acteur lu (`actorIn`), l'instance Bourse
+/** Pose les Bourses : le montant se calcule UNE fois sur le héros lu (`membreParId`), l'instance Bourse
  *  se garantit UNE fois, puis la même s'écrit sur chaque copie (contrat d'`ecrireActeur`, #2312). */
 function ecrireBourses(s: Jeu, idNeuf: FabriqueDId, montants: Record<string, (actuel: Money) => Money>): ReturnType<typeof ecrireActeur> {
   const bourses: Record<string, ItemInstance> = {};
   for (const [id, montant] of Object.entries(montants)) {
-    const lu = actorIn(s, id);
+    const lu = membreParId(s, id);
     const bourse = lu && bourseInstanceOf(withBourseMoney(lu, montant(bourseOf(lu)), idNeuf));
     if (bourse) bourses[id] = bourse;
   }
@@ -76,7 +85,7 @@ export function creditBourse(get: Get, set: Set, heroId: string, m: Money): void
 
 /** Débite la Bourse d'UN héros — refusé (aucune mutation) si insolvable. Renvoie le succès. */
 export function debitBourse(get: Get, set: Set, heroId: string, m: Money): boolean {
-  const hero = actorIn(get(), heroId);
+  const hero = membreParId(get(), heroId);
   if (!hero || !canAfford(bourseOf(hero), m)) return false;
   set((s) => ecrireBourses(s, get().forgerUnId, { [heroId]: (actuel) => moneySub(actuel, m)! }));
   return true;
@@ -101,7 +110,7 @@ export function payWithAllocation(
 ): boolean {
   const consent = opts.consent ?? canDebitBourse;
   for (const [heroId, m] of Object.entries(opts.debits)) {
-    const hero = actorIn(get(), heroId);
+    const hero = membreParId(get(), heroId);
     if (!hero || !consent(heroId) || !canAfford(bourseOf(hero), m)) return false;
   }
   set((s) => ecrireBourses(s, get().forgerUnId, Object.fromEntries(Object.entries(opts.debits).map(([id, m]) => [id, (actuel: Money) => moneySub(actuel, m)!]))));
@@ -126,6 +135,24 @@ export function payFromGroup(get: Get, set: Set, cost: Money, opts?: { purpose?:
     }
   }
   return payWithAllocation(get, set, { debits, purpose: opts?.purpose });
+}
+
+/** PAIEMENT EN OBJETS du groupe, miroir objet de `payFromGroup` : `nombre` unités du trapping `objet` prises dans les
+ *  inventaires des héros, dans l'ORDRE du groupe, chacun jusqu'à son stock, TOUT ou RIEN : un stock court refuse, sans
+ *  AUCUNE mutation. Rend la ligne que le journal en dit, le refus ou le paiement, l'objet nommé par la campagne
+ *  (`objetDuNarratif`). */
+export function payerEnObjets(get: Get, set: Set, objet: string, nombre: number): string {
+  const s = get();
+  const item = giveTrappingLabel({ objet: { id: objet } }, objetDuNarratif(s.campaignNarratif));
+  const stock = unitesDuTrapping(s.party, objet);
+  if (stock < nombre) return t('eff.paiementEnObjetsRefuse', { item, n: nombre, stock });
+  const prises = prisesDuTrapping(s.party, objet, nombre);
+  set((etat) => ecrireActeur(etat, Object.keys(prises), (h) => {
+    const porteur = structuredClone(h);
+    retirerLesUnites(porteur, prises[h.id]!);
+    return porteur;
+  }));
+  return t('eff.paiementEnObjets', { item, n: nombre });
 }
 
 /** DRAINE le groupe pour une PERTE SCRIPTÉE (`giveMoney` négatif) — GLOUTON PLAFONNÉ, miroir de
