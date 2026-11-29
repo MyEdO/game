@@ -34,7 +34,7 @@ import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { EVT } from '../bus';
 import type { Evenement } from '../partie';
 
-export interface SaveMeta {
+export interface SaveGame {
   version: string;
   /** ISO — horodatage réel de la sauvegarde (méta d'affichage). */
   savedAt: string;
@@ -42,9 +42,6 @@ export interface SaveMeta {
   sceneLabel: string;
   /** Horloge de jeu (minutes) au moment de la sauvegarde. */
   gameTime: number;
-}
-
-export interface SaveGame extends SaveMeta {
   data: DonneesDeSave;
   /** Surcharges de règles maison (`policy.ts`) actives à la sauvegarde. */
   rules: Record<string, RuleValue>;
@@ -57,6 +54,7 @@ export interface SaveGame extends SaveMeta {
 const HORS_SAVE = {
   cadenceHote: 'cadence de table reçue dans la session coop',
   tailleDuGroupe: 'déclarée par le jeu, posée par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
+  formatDuContenu: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   // #767 · #766
   campaignNarratif: 'couche runtime de projet, re-dérivée de `campaignDoc` (`narratifDuPaquet`, registreDesScenes.ts)',
 } as const satisfies Partial<Record<keyof EtatDeJeu, string>>;
@@ -120,11 +118,6 @@ function isValidSave(s: unknown): s is SaveGame {
   return version === FORMAT_SAVE
     && typeof savedAt === 'string'
     && !!data && typeof data === 'object';
-}
-
-/** Les métadonnées d'affichage de `save`. */
-export function metaDeSave(save: SaveGame): SaveMeta {
-  return { version: save.version, savedAt: save.savedAt, sceneLabel: save.sceneLabel, gameTime: save.gameTime };
 }
 
 /** CAUSE du rejet d'une sauvegarde — l'écran de chargement en fait un message DISTINCT : une save d'un

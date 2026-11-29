@@ -465,8 +465,11 @@ export interface EtatDeJeu {
   /** Le nombre de héros que le groupe engage, que le jeu déclare et que l'hôte pose à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; 0 tant qu'aucun jeu ne l'a posé. MyEdO/game#5250 */
   tailleDuGroupe: number;
-  /** L'état propre du projet (`poserLeContenuDuProjet`), que la save garde et que la lecture d'une save juge à son
-   *  format (`lireSave`) ; `null` tant que le projet n'en a posé aucun. MyEdO/game#5300 */
+  /** Le format du contenu de projet que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
+   *  (`ouvrirAuGroupe`) ; `null` : un jeu sans contenu de projet. MyEdO/game#5300 */
+  formatDuContenu: string | null;
+  /** L'état propre du projet (`poserLeContenuDuProjet`), au `formatDuContenu` du jeu, que la save garde et que la
+   *  lecture d'une save juge à son format (`lireSave`) ; `null` tant que le projet n'en a posé aucun. MyEdO/game#5300 */
   contenuDuProjet: ContenuDuProjet | null;
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
   meneurChoisi: IdDeHeros | null;
@@ -879,6 +882,7 @@ export function etatInitialDuJeu(): EtatDeJeu {
     travelRecap: null,
     party: [],
     tailleDuGroupe: 0,
+    formatDuContenu: null,
     contenuDuProjet: null,
     meneurChoisi: null,
     scene: null,

@@ -35,7 +35,7 @@ export function table(texte?: string, scenarios: ContenuDUnJeu['scenarios'] = []
     prendre: (nom) => (tenues.add(nom), null),
     rendre: (nom) => void tenues.delete(nom),
   };
-  const hote = creerHote(disque, { scenarios, tailleDuGroupe: contenuDuCommun.tailleDuGroupe });
+  const hote = creerHote(disque, { ...contenuDuCommun, scenarios });
   derniere = hote;
   return {
     hote,

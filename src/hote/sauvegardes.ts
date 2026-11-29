@@ -1,13 +1,12 @@
 /**
- * LES EMPLACEMENTS DE SAUVEGARDE d'un hôte (#3041), sur le `Stockage` qu'il fournit : écrire, lire, retirer, lister,
- * sous les clés du jeu qui les écrit (`JeuQuiSauvegarde`).
+ * LES EMPLACEMENTS DE SAUVEGARDE d'un hôte (#3041), sur le `Stockage` qu'il fournit : écrire, lire, retirer, sous
+ * les clés du jeu qui les écrit (`JeuQuiSauvegarde`).
  * La forme de la save, sa validation, son export et son import, et ses décisions sont au noyau
  * (`noyau/persistance/save.ts`).
  *
  * FORMAT (#2404, `.claude/memory/user-arbitrage-saves-reset-pas-migration.md`) : une save d'un autre format, ou
  * illisible, est REJETÉE et RETIRÉE du stockage à la lecture ; son retrait CUMULE son TÉMOIN dans le même `Stockage`
- * (`hote/temoin.ts`), que `prendreLesRetraitsDeSauvegardes` consomme. `lireSave` convertit la forme
- * précédant les références de création (#3917). Un stockage absent (`null`) ou qui lève : aucune save,
+ * (`hote/temoin.ts`), que `prendreLesRetraitsDeSauvegardes` consomme. Un stockage absent (`null`) ou qui lève : aucune save,
  * l'écriture rend `false`.
  *
  * LES ZONES (#3009, `zonesDesSauvegardes`) : chaque emplacement en entité, avec le bouton qui le charge
@@ -17,15 +16,14 @@ import {
   CAUSES_DE_REFUS_DE_SAVE,
   formatImperial,
   lireSave,
-  metaDeSave,
   refusDeSauvegarde,
   type Jeu as Partie,
   type ObsoleteCause,
   type RefusDeSauvegarde,
   type SaveGame,
-  type SaveMeta,
 } from '../noyau/index';
 import { t, type MsgKey } from '../i18n';
+import type { JeuOuvert } from './partie';
 import { lireLeTexte, retirerLaCle, type Stockage } from '../lib/stockage';
 import { ligne, type Bouton, type Entite, type Ligne } from './elements';
 import { prendreLeTemoin, temoigner, type FormeDeTemoin } from './temoin';
@@ -39,9 +37,8 @@ export type AnySlot = SaveSlot | typeof AUTO_SLOT;
 /** Le jeu qui écrit et lit ses sauvegardes, que pose l'hôte de son projet : son `id`, que portent ses clés de stockage,
  *  et le format du contenu de son projet (`lireSave`). Un jeu ne lit ni ne retire jamais les sauvegardes d'un autre.
  *  MyEdO/game#5306 */
-export interface JeuQuiSauvegarde {
+export interface JeuQuiSauvegarde extends Pick<JeuOuvert, 'formatDuContenu'> {
   readonly id: string;
-  readonly formatDuContenu: string | null;
 }
 
 /** La clé de stockage de l'emplacement `slot` du jeu `jeu` (#898). */
@@ -99,14 +96,6 @@ export function lireLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiSauvegard
 /** Vide l'emplacement `slot` du jeu `jeu` dans `stockage`. */
 export function retirerLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiSauvegarde, slot: AnySlot): void {
   retirerLaCle(stockage, cleDEmplacement(jeu, slot));
-}
-
-/** Les métadonnées des emplacements manuels du jeu `jeu` dans `stockage` (`null` = vide), dans l'ordre de `SAVE_SLOTS`. */
-export function listerLesSauvegardes(stockage: Stockage | null, jeu: JeuQuiSauvegarde): ({ slot: SaveSlot } & SaveMeta | null)[] {
-  return SAVE_SLOTS.map((slot) => {
-    const s = lireLaSauvegarde(stockage, jeu, slot);
-    return s ? { slot, ...metaDeSave(s) } : null;
-  });
 }
 
 /** Le nom, dans un message, d'un emplacement de sauvegarde. */

@@ -1,12 +1,12 @@
 /**
- * LES EMPLACEMENTS DE SAUVEGARDE sur le `Stockage` d'un hôte (#3041) : écrire, lire, lister, retirer ; une save
+ * LES EMPLACEMENTS DE SAUVEGARDE sur le `Stockage` d'un hôte (#3041) : écrire, lire, retirer ; une save
  * d'un autre format ou illisible est retirée à la lecture et son retrait CUMULÉ dans le témoin du même stockage
  * (#2404), pris une fois. Un stockage absent ou qui lève ne casse aucun geste. Deux jeux sur un même stockage ne lisent
  * ni ne retirent que leurs sauvegardes (MyEdO/game#5306).
  */
 import { describe, it, expect } from 'vitest';
 import {
-  AUTO_SLOT, cleDEmplacement, ecrireLaSauvegarde, lireLaSauvegarde, listerLesSauvegardes, prendreLesRetraitsDeSauvegardes,
+  AUTO_SLOT, cleDEmplacement, ecrireLaSauvegarde, lireLaSauvegarde, prendreLesRetraitsDeSauvegardes,
   retirerLaSauvegarde, type JeuQuiSauvegarde,
 } from './sauvegardes';
 import { etatInitialDuJeu, snapshotSave, type SaveGame } from '../noyau/index';
@@ -23,11 +23,10 @@ const save = (): SaveGame => snapshotSave(etatInitialDuJeu(), '2026-10-27T00:00:
 const autreFormat = (): string => JSON.stringify({ ...save(), version: 'autre-format' });
 
 describe('les emplacements de sauvegarde sur un stockage', () => {
-  it('écrire puis lire rend la save ; lister la voit ; retirer vide l’emplacement', () => {
+  it('écrire puis lire rend la save ; retirer vide l’emplacement', () => {
     const s = stockageEnMemoire();
     expect(ecrireLaSauvegarde(s, JEU, 2, save())).toBe(true);
     expect(lireLaSauvegarde(s, JEU, 2)).toEqual(save());
-    expect(listerLesSauvegardes(s, JEU).map((m) => m?.slot ?? null)).toEqual([null, 2, null]);
     retirerLaSauvegarde(s, JEU, 2);
     expect(lireLaSauvegarde(s, JEU, 2)).toBeNull();
     expect(prendreLesRetraitsDeSauvegardes(s, JEU)).toEqual([]);
@@ -38,7 +37,7 @@ describe('les emplacements de sauvegarde sur un stockage', () => {
     expect(ecrireLaSauvegarde(stockageQuiLeve, JEU, 1, save())).toBe(false);
     expect(ecrireLaSauvegarde(null, JEU, 1, save())).toBe(false);
     expect(lireLaSauvegarde(stockageQuiLeve, JEU, 1)).toBeNull();
-    expect(listerLesSauvegardes(null, JEU)).toEqual([null, null, null]);
+    expect(lireLaSauvegarde(null, JEU, 1)).toBeNull();
     expect(() => retirerLaSauvegarde(stockageQuiLeve, JEU, 1)).not.toThrow();
     expect(prendreLesRetraitsDeSauvegardes(stockageQuiLeve, JEU)).toEqual([]);
   });

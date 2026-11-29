@@ -18,7 +18,6 @@ import {
   etatInitialDuJeu,
   exporterLaSauvegarde,
   lireSave,
-  metaDeSave,
   pointDeRepriseAGarder,
   refusDeSauvegarde,
   snapshotSave,
@@ -52,8 +51,8 @@ describe('snapshotSave — l’état du JEU, jamais l’interface d’un hôte',
     const jeu = Object.keys(etatInitialDuJeu());
     const cles = Object.keys(save.data);
     expect(cles.filter((k) => !jeu.includes(k)), 'une clé de la save hors `EtatDeJeu`').toEqual([]);
-    expect(jeu.filter((k) => !cles.includes(k))).toEqual(['tailleDuGroupe', 'campaignNarratif']);
-    expect(metaDeSave(save)).toEqual({ version: FORMAT_SAVE, savedAt: '2026-10-27T00:00:00.000Z', sceneLabel: 'Sans scène', gameTime: etatInitialDuJeu().gameTime });
+    expect(jeu.filter((k) => !cles.includes(k))).toEqual(['tailleDuGroupe', 'formatDuContenu', 'campaignNarratif']);
+    expect(save).toMatchObject({ version: FORMAT_SAVE, savedAt: '2026-10-27T00:00:00.000Z', sceneLabel: 'Sans scène', gameTime: etatInitialDuJeu().gameTime });
     expect(save.rules).toEqual({ 'regle-x': true });
   });
 

@@ -1,60 +1,69 @@
 /**
- * Le contenu du projet (`EtatDeJeu.contenuDuProjet`, MyEdO/game#5300) : un seul écrivain, réservé à l'hôte, qui garde le
- * format posé ; la save le garde, l'instantané coop le diffuse, et la lecture d'une save refuse un contenu d'un autre
- * format que celui du jeu qui lit.
+ * Le contenu du projet (`EtatDeJeu.contenuDuProjet`, MyEdO/game#5300) : un seul écrivain, réservé à l'hôte, au format
+ * que le jeu déclare à l'ouverture (`formatDuContenu`) ; la save le garde, l'instantané coop le diffuse, et la lecture
+ * d'une save refuse un contenu d'un autre format que celui du jeu qui lit.
  */
 import { describe, expect, it } from 'vitest';
 import { capterLeJournal, ouvrirLeBanc } from './banc.testkit';
-import type { ContenuDuProjet } from './etat';
-import { initialNet } from './etat';
+import { initialNet, type ValeurJson } from './etat';
 import { instantaneDeLaCoop } from './coop';
 import { refusDeLIntention } from './intentionsDeSiege';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave, type SaveGame } from './persistance/save';
+import { ouvrirAuGroupe } from '../hote/partie';
 import { t } from '../i18n';
 
 const FORMAT = 'format-du-projet';
-const CONTENU: ContenuDuProjet = { format: FORMAT, donnees: { jour: 3, batiments: ['forge'], tutoriel: { vus: [] } } };
+const DONNEES: ValeurJson = { jour: 3, batiments: ['forge'], tutoriel: { vus: [] } };
+const ENTREES = { graine: 1, regles: {}, cadence: 'manuel' as const, desFixes: false };
+/** Un banc dans un jeu qui déclare `FORMAT`. */
+const bancDuProjet = () => ouvrirLeBanc({ etat: { formatDuContenu: FORMAT } });
+const texteDeSave = (banc: ReturnType<typeof ouvrirLeBanc>) => exporterLaSauvegarde(snapshotSave(banc.getState(), '2026-11-29T00:00:00Z'));
 
 describe('le contenu du projet', () => {
-  it('posé, sauvé et rechargé au format du jeu, il se retrouve entier', () => {
-    const banc = ouvrirLeBanc();
+  it('posé au format du jeu, sauvé, puis rechargé par l’hôte qui rouvre le même jeu, il se retrouve entier', () => {
+    const banc = bancDuProjet();
     expect(banc.getState().contenuDuProjet).toBeNull();
-    banc.getState().poserLeContenuDuProjet(CONTENU);
-    const lue = lireSave(exporterLaSauvegarde(snapshotSave(banc.getState(), '2026-11-29T00:00:00Z')), FORMAT) as SaveGame;
-    expect(chargerLaSave(lue).etat.contenuDuProjet).toEqual(CONTENU);
+    banc.getState().poserLeContenuDuProjet(DONNEES);
+    expect(banc.getState().contenuDuProjet).toEqual({ format: FORMAT, donnees: DONNEES });
+    const lue = lireSave(texteDeSave(banc), FORMAT) as SaveGame;
+    expect('formatDuContenu' in lue.data, 'le format se déclare à l’ouverture, jamais par la save').toBe(false);
+    const { partie } = ouvrirAuGroupe(ENTREES, { tailleDuGroupe: 4, formatDuContenu: FORMAT }, () => {}, 0, chargerLaSave(lue).etat);
+    try {
+      expect(partie.etat().contenuDuProjet).toEqual({ format: FORMAT, donnees: DONNEES });
+      expect(partie.etat().formatDuContenu).toBe(FORMAT);
+    } finally {
+      partie.fermer();
+    }
   });
 
-  it('une save dont le contenu est d’un autre format est refusée, par sa cause', () => {
-    const banc = ouvrirLeBanc();
-    banc.getState().poserLeContenuDuProjet(CONTENU);
-    const texte = exporterLaSauvegarde(snapshotSave(banc.getState(), '2026-11-29T00:00:00Z'));
-    expect(lireSave(texte, 'format-suivant')).toBe('autreContenu');
-    expect(lireSave(texte, null), 'un jeu sans contenu de projet').toBe('autreContenu');
+  it('une save dont le contenu est d’un autre format que celui du jeu qui lit est refusée, par sa cause', () => {
+    const banc = bancDuProjet();
+    banc.getState().poserLeContenuDuProjet(DONNEES);
+    expect(lireSave(texteDeSave(banc), 'format-suivant')).toBe('autreContenu');
+    expect(lireSave(texteDeSave(banc), null), 'un jeu sans contenu de projet').toBe('autreContenu');
   });
 
   it('une save sans contenu se lit sous tout format', () => {
-    const texte = exporterLaSauvegarde(snapshotSave(ouvrirLeBanc().getState(), '2026-11-29T00:00:00Z'));
+    const texte = texteDeSave(ouvrirLeBanc());
     expect(typeof lireSave(texte, FORMAT)).toBe('object');
     expect(typeof lireSave(texte, null)).toBe('object');
   });
 
-  it('le verbe garde le format posé : un autre format se refuse, et se dit', () => {
+  it('un jeu sans contenu de projet refuse le verbe, et le dit', () => {
     const banc = ouvrirLeBanc();
     const journal = capterLeJournal(banc);
-    banc.getState().poserLeContenuDuProjet(CONTENU);
-    const suivant: ContenuDuProjet = { format: FORMAT, donnees: { jour: 4 } };
-    banc.getState().poserLeContenuDuProjet(suivant);
-    expect(banc.getState().contenuDuProjet).toEqual(suivant);
-    banc.getState().poserLeContenuDuProjet({ format: 'autre', donnees: null });
-    expect(banc.getState().contenuDuProjet).toEqual(suivant);
-    expect(journal).toContain(t('contenuDuProjet.autreFormat', { format: FORMAT }));
+    banc.getState().poserLeContenuDuProjet(DONNEES);
+    expect(banc.getState().contenuDuProjet).toBeNull();
+    expect(journal).toContain(t('contenuDuProjet.sansFormat'));
   });
 
-  it('l’instantané coop le diffuse ; un invité ne le pose pas', () => {
-    const banc = ouvrirLeBanc();
-    banc.getState().poserLeContenuDuProjet(CONTENU);
-    expect(instantaneDeLaCoop(banc.getState()).contenuDuProjet).toEqual(CONTENU);
+  it('l’instantané coop le diffuse, sans le format que chaque client tient de son jeu ; un invité ne le pose pas', () => {
+    const banc = bancDuProjet();
+    banc.getState().poserLeContenuDuProjet(DONNEES);
+    const instantane = instantaneDeLaCoop(banc.getState());
+    expect(instantane.contenuDuProjet).toEqual({ format: FORMAT, donnees: DONNEES });
+    expect('formatDuContenu' in instantane).toBe(false);
     const invite = { ...banc.getState(), net: { ...initialNet(), mode: 'invite' as const, mySeat: 1 } };
-    expect(refusDeLIntention(invite, { type: 'poserLeContenuDuProjet', args: [CONTENU] })).toBe(t('coop.hoteSeul'));
+    expect(refusDeLIntention(invite, { type: 'poserLeContenuDuProjet', args: [DONNEES] })).toBe(t('coop.hoteSeul'));
   });
 });

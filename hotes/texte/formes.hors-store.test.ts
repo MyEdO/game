@@ -58,7 +58,7 @@ describe('un brouillon malformé se refuse à la frontière, au chemin de son ch
 describe('la frontière lit le brouillon entier, à la forme du type du verbe', () => {
   let partie: ReturnType<typeof ouvrirLaPartie>['partie'];
   beforeAll(() => {
-    ({ partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'fenetre-ecuries', { graine: 7 }), () => {}));
+    ({ partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'fenetre-ecuries', { graine: 7 }), () => {}));
   });
   afterAll(() => partie.fermer());
   /** Les arguments lus par la frontière (`gesteDuVerbe`), ou le message de son refus `validation`. */

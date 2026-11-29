@@ -597,9 +597,9 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             export/import d'un héros), `bibliotheque.ts` (l'entrée de la bibliothèque de campagnes
                             `savedProjectSchema` : relecture prouvée, refusée ou indésignable, ce qu'une écriture en
                             garde, nom d'affichage, campagne lancée d'une entrée), `save.ts` (la sauvegarde : `SaveGame`, dont le `data` est
-                            `EtatDeJeu` moins `HORS_SAVE`, jamais l'état d'affichage d'un hôte ; `snapshotSave`,
-                            `metaDeSave`, la forme texte `lireSave` (la save ou la cause de son refus,
-                            `ObsoleteCause`, lecture d'un emplacement comme import) avec `exporterLaSauvegarde`,
+                            `EtatDeJeu` moins `HORS_SAVE`, jamais l'état d'affichage d'un hôte ; `snapshotSave`, la
+                            forme texte `lireSave` (la save, au format du contenu de projet du jeu qui lit, ou la
+                            cause de son refus, `ObsoleteCause`) avec `exporterLaSauvegarde`,
                             `chargerLaSave` qui rend l'état de jeu à ouvrir élagué, ses règles
                             maison et ses retraits, `refusDeSauvegarde` ; règles maison du snapshot coop) et
                             `formats.generated.ts` (FORMATS PERSISTÉS, gitignoré) : la sauvegarde, le roster et

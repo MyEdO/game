@@ -4003,7 +4003,7 @@ export const fr = {
   // ── #1318 V8c₄ — COOP EN LIGNE (`state/netFlow.ts`, `coop.*` — le namespace du salon, déjà posé).
   'coop.intentRefused': 'Action refusée : elle ne revient pas au joueur qui l’a demandée.',
   'coop.hoteSeul': 'L’hôte seul fait ce geste.',
-  'contenuDuProjet.autreFormat': 'Le contenu du jeu garde son format, {format}.',
+  'contenuDuProjet.sansFormat': 'Ce jeu ne déclare aucun contenu de projet.',
   'coop.siegeHoteSeul': 'L’hôte seul joue au nom d’un siège.',
   'coop.hote.lienPerdu': 'Connexion au service coop perdue — session terminée.',
   'coop.alreadyInSession': 'Déjà en session.',

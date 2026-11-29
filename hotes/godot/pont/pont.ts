@@ -906,7 +906,7 @@ export function creerPontFige(contenu: ContenuDUnJeu) {
  *  méthodes, chacune appelée par `appeler`. */
 export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null, contenu: ContenuDUnJeu, secoursDesDecors = true) {
   const catalogue = catalogueDeLaPartie(contenu.scenarios);
-  const { campagnes, tailleDuGroupe } = contenu;
+  const { campagnes } = contenu;
   /** Les entrées des fiches de dossier que le jeu remet, servies à la session d'édition que le pont ouvre. */
   const entreesServies = entreesDesFiches(contenu.dossiers);
   /** Les réglages du joueur reposés : ses préférences et ses règles maison persistées, que le scénario de test d'un
@@ -1309,12 +1309,12 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       if ('essai' in e) {
         valider(e.essai === true && essai, 'demarrer : essai, aucune scène mise à l’essai par editer');
         const entrees = nouvellesEntrees({ graine: e.graine as number | undefined });
-        const o = ouvrirLeLancement(entrees, tailleDuGroupe, essai!, persisterLeHeros, premierJeton);
+        const o = ouvrirLeLancement(entrees, contenu, essai!, persisterLeHeros, premierJeton);
         return suite((ouverte = tenir(o, entrees.graine)));
       }
       valider(typeof e.scenario === 'string', 'demarrer : scenario, l’id d’un scénario de test');
       const entete = nouvelEntete(catalogue, e.scenario as string, { graine: e.graine as number | undefined });
-      const o = ouvrirLaPartie(catalogue, tailleDuGroupe, entete, persisterLeHeros, premierJeton);
+      const o = ouvrirLaPartie(catalogue, contenu, entete, persisterLeHeros, premierJeton);
       return suite((ouverte = tenir(o, entete.graine)));
     },
     /**
@@ -1330,7 +1330,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       sansPartie('ouvrir');
       reposerLesReglages();
       const entrees = entreesDuJeu(graineDUnePartieDuJeu(e));
-      return suite((ouverte = tenir(ouvrirAuGroupe(entrees, tailleDuGroupe, persisterLeHeros, premierJeton), entrees.graine)));
+      return suite((ouverte = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton), entrees.graine)));
     },
     /**
      * `{ lancer }` : l'id d'une campagne que le jeu remet à `creerPont`, le `jeu` d'un bouton de la zone
@@ -1429,7 +1429,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const { etat, regles, retraits } = chargerLaSave(save!);
       reposerLesReglages();
       const entrees = entreesDuJeu(graineDUnePartieDuJeu(e), regles);
-      const o = (ouverte = tenir(ouvrirAuGroupe(entrees, tailleDuGroupe, persisterLeHeros, premierJeton, etat), entrees.graine));
+      const o = (ouverte = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton, etat), entrees.graine));
       if (retraits) o.file.push({ issue: 'appliquee', evenements: [], journal: [{ de: 'journal', entree: ligneDeTexte(t('saveload.elague', { liste: nommerLesRetraits(retraits) })), heure: etat.gameTime }] });
       return suite(o);
     },
@@ -1947,7 +1947,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       if (geste.sorte === 'rejoindre') {
         reposerLesReglages();
         const entrees = entreesDuJeu(graineDEntropie());
-        const j = (jonction = tenir(ouvrirAuGroupe(entrees, tailleDuGroupe, persisterLeHeros, premierJeton), entrees.graine));
+        const j = (jonction = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton), entrees.graine));
         const enCours: OuvertureDuSalon = { enCours: 'rejoindre' };
         poserLOuverture(enCours);
         void leSalon.rejoindre(

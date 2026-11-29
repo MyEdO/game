@@ -92,6 +92,10 @@ interface BancPose { banc: Banc; fermer: () => void }
  *  donne à l'ouverture d'une partie par l'hôte (`ouvrirAuGroupe`). */
 export const TAILLE_DU_GROUPE_DE_TEST = 4;
 
+/** Ce que déclare le jeu des tests à l'ouverture d'une partie par l'hôte (`ouvrirAuGroupe`) : sa taille du groupe, et
+ *  aucun contenu de projet. */
+export const JEU_DE_TEST = Object.freeze({ tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, formatDuContenu: null });
+
 /** Les entrées de D8 d'un banc sans entrée : la graine 1, aucune règle maison, la cadence et les dés fixés par
  *  défaut, le héros persisté nulle part. */
 export const ENTREES_DU_BANC: EntreesDeLaPartie = Object.freeze({
