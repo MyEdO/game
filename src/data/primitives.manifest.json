@@ -311,7 +311,7 @@
     "label": "valeursSous/libellesDesCles",
     "fichier": "src/data/schemas/grammaire/meta.ts",
     "concept": "libellés des valeurs d'un enum ou des clés d'un objet sous un catalogue reçu : ceux écrits sur le nœud, sinon ceux de l'entrée de même id de la collection que le nœud déclare (`libellesAuCatalogue`), repli sur l'id",
-    "perimetre": "libellés d'un nœud dont les noms sont ceux d'une collection du catalogue",
+    "perimetre": "lieu d'une faute, champs et `select` de l'atelier, garde des chemins nommés, relevé des structures ; saisons (`weather.json › seasons[]`)",
     "verrou": "src/data/schemas/grammaire/libelles-au-catalogue.test.ts"
   },
   {
@@ -409,7 +409,7 @@
     "type": "primitives.manifest",
     "label": "lieuDe/cheminLisible",
     "fichier": "src/data/schemas/validate.ts",
-    "concept": "lieu d'auteur depuis un chemin technique, les métadonnées du schéma et la valeur, même absente ; champs nommés, éléments à clé, rangs ordinaux et enveloppes transparentes",
+    "concept": "lieu d'auteur depuis un chemin technique, les métadonnées du schéma et la valeur, même absente, sous un catalogue reçu ; champs nommés (`libellesDesCles`), éléments à clé, rangs ordinaux et enveloppes transparentes",
     "perimetre": "portes de projet, panneau Validation et validation du Codex",
     "verrou": "src/data/schemas/grammaire/chemins-nommes.test.ts"
   },

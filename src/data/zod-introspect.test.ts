@@ -8,6 +8,7 @@ import { choixDeclares, choixDesPayloadsDOp, introspecterDefs } from '../../scri
 import { scannerDonnees } from '../../scripts/docs/lib/structures-scan.mjs';
 import type { SchemaDef } from './schemas/types';
 import { declarerEnfants } from './schemas/grammaire/descente';
+import { DEFS_DE_DOCUMENT } from './schemas/validate';
 
 /** Schéma récursif par les SEULS nœuds que traversent les relevés par valeur (`array`, `union`,
  *  `lazy`), sans `object` sur la boucle. */
@@ -81,5 +82,12 @@ describe('choix des payloads d’op : un enum se ferme À SA POSITION (op, champ
   it('un enum qui RECOPIE un espace d’ids reste une référence', () => {
     for (const id of ['un', 'deux', 'trois'])
       expect(cles(id), '`characteristic: "force"` recopie `caracs.json` : la valeur reste une référence comptée.').toEqual(['characteristic']);
+  });
+});
+
+describe('zod-introspect — un enum nommé au catalogue se relève nommé (#5070)', () => {
+  it('la saison d’une cargaison aléatoire est un enum nommé', () => {
+    const [def] = introspecterDefs(DEFS_DE_DOCUMENT.filter((d) => d.file === 'cargaisons-aleatoires.json'));
+    expect(def.cles.saison).toBe('enum nommé(4)');
   });
 });
