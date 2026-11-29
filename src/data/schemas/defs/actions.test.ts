@@ -47,7 +47,7 @@ describe('actions.json — un geste secondaire mène TOUJOURS à une alvéole', 
     });
 
   it('le message DIT quoi corriger (un auteur ne devine pas)', () => {
-    const m1 = schema.safeParse([HOTE, sans(GESTE, 'hote')]);
+    const m1 = parserSousCatalogue(schema, [HOTE, sans(GESTE, 'hote')], catalogueDuProcessus());
     expect(m1.success).toBe(false);
     if (!m1.success) expect(m1.error.issues.map((i) => i.message).join('\n')).toContain('sans entrée hôte');
     const m2 = parserSousCatalogue(schema, [HOTE, { ...GESTE, hote: { id: 'alveole-inexistante' } }], catalogueDuProcessus());

@@ -16,7 +16,7 @@ import { CLES_DE_DATASET } from './schemas/_cles-de-dataset.generated';
 import { DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE } from './schemas/exposition-derivee';
 import { IDS_PAR_ESPACE } from './_ids.generated';
 import { SCHEMA_DEFS } from './schemas/_registry.generated';
-import { idsVivants } from './schemas/grammaire/idsVivants';
+import { idsVivants } from './lecturesDuProcessus';
 import { collectionALaCle } from './schemas/grammaire/collection-cle';
 import { lireCleDEspace } from './schemas/grammaire/cle-d-espace';
 
