@@ -176,8 +176,8 @@ Les murs de couche la lisent (`scripts/guards/lib/couchesLint.mjs`), sous chaque
 d'aucune zone (un sous-dossier `godot` ou `racine` de `src/`, un dossier de `hotes/` ou de `projets/` sans ligne, un
 fichier posé à même `hotes/` ou `projets/` compris), et, à tout fichier de code que le lint voit hors de ces racines,
 celui qui n'est pas de l'outillage hors des zones (`scripts/guards/lib/horsDesZones.mjs` : `scripts/`, `server/`,
-`.claude/workflows/`, les configurations de la racine, et le code d'un mod sous `.claude/skills/<mod>/` dans
-`DOSSIERS_DE_CODE_DE_MOD`, #4903 L3) ; `murs/purete-imports` refuse, à tout fichier d'une zone qui
+`.claude/workflows/`, les configurations de la racine et, dans `DOSSIERS_DE_CODE_DE_MOD`, le code des mods
+que `settings.racinesDeMods` reçoit d'`oxlint.config.mjs`, #4903 L3 et #4981) ; `murs/purete-imports` refuse, à tout fichier d'une zone qui
 n'est ni suite ni banc (`estFichierVitest`), un arc d'import qu'elle n'ouvre pas ou qui manque une porte, sur toutes
 les formes d'arc de `scripts/guards/lib/arcsDImport.mjs`, un paquet de l'hôte web, du JSX ou un module de code hors
 des zones et hors de son `outillage` dans une zone qui survit, et un motif d'`import.meta.glob` dont le dossier de
@@ -232,8 +232,11 @@ qu'arme un mur ; son banc confronte chaque forme à oxlint. Le test IGNORES de
 `scripts/corpus/guards/lister.test.mjs` lance la commande de la gate `npm run lint` en découverte, une fois,
 sur une copie des fichiers SUIVIS armés et de leurs fichiers d’ignore (`.gitignore`, `.eslintignore`) : chaque fichier de script suivi armé est lu
 (ni `.gitignore`, ni `.eslintignore`, ni ignore de la config, ni ignore implicite d'oxlint, tel `*-min.ts`), aucun autre dialecte
-ne l'est (`.vue`, `.svelte`, `.astro`). Les fichiers générés non suivis (`/src/**/*.generated.ts`) sortent de
-cette mesure.
+ne l'est (`.vue`, `.svelte`, `.astro`). Une assertion Git directe du corpus refuse le code suivi que couvrent
+les ignores de Git, exclusions locales comprises. Elle couvre les dialectes d'Oxlint (JS/TS compris),
+les sources Godot et d'outillage du dépôt et les exécutables sans extension. Les métadonnées d'import
+`.glb.import` sont hors de cette assertion. La mesure Oxlint porte sur les fichiers suivis, tandis que les fichiers générés non
+suivis (`/src/**/*.generated.ts`) restent hors de son périmètre.
 
 ```
 Source/                     Livres en .md (vérité citable : FR + Core Rulebook 5e, AGENTS.md § Sources VF)
@@ -772,8 +775,10 @@ art-ref/                    Illustrations extraites des PDFs + mapping.json (GIT
 
 ## Mods Claude Code (#2278)
 
-- **Chargement** : un mod vit sous `.claude/skills/<mod>/` avec `.claude-plugin/plugin.json` ; le
-  moteur Claude Code le charge seul, pour chaque session et chaque worktree (voie skills-dir, sonde S1 :
+- **Chargement** : un mod est un enfant direct de `.claude/skills/` qui contient le fichier
+  régulier `.claude-plugin/plugin.json` (#4981, `scripts/mods/racines.mjs`). Son nom est un segment
+  POSIX non vide, sans antislash, distinct de `.` et `..`. Le moteur Claude Code le charge
+  pour chaque session et chaque worktree (voie skills-dir, sonde S1 :
   https://github.com/MyEdO/game/issues/2278#issuecomment-5983827521). Il n'a ni Node ni DOM : il voit le
   dépôt par `$.process.run(argv, init)` et rien d'autre.
 - **Un mod REND, les scripts MESURENT.** La couture `hooks/ops.ts` est PURE : `appel(racinePlugin,
@@ -786,9 +791,16 @@ art-ref/                    Illustrations extraites des PDFs + mapping.json (GIT
   `suivi.mjs --outil --json`, son schéma dérivé de la donnée (`scripts/ops/suiviDonnee.mjs`).
 - **Mur** `murs/mod-sans-regle` (`VERROU_MOD` d'`oxlint.config.mjs`, joué par la garde `lint`, banc
   `scripts/mods/murDeMod.test.mjs` sur la config résolue) : son périmètre est l'`include` du tsconfig
-  que pose le moteur (`hooks`, `types`, `tests` de chaque `.claude/skills/<x>/`, en `.ts`/`.mts`),
-  hors bancs `*.test.ts` ; le reste de `.claude/` reste ignoré, et tout module hors `.ts` (`.js`, `.mjs`,
-  `.cjs`, `.cts`, `.jsx`, `.tsx`, bancs compris) y est refusé.
+  que pose le moteur (`hooks`, `types`, `tests` de chaque mod en `.ts`/`.mts`), hors bancs `*.test.ts`.
+  Tout module hors `.ts` (`.js`, `.mjs`, `.cjs`, `.cts`, `.jsx`, `.tsx`, bancs compris) y est refusé.
+  Le lint découvre le code sous `.claude/` que laissent passer ses ignores. La config dérive les trois
+  blocs du mur, les exemptions des bancs de `murs/noms-par-ligne` et `settings.racinesDeMods` de la même
+  liste de racines.
+  La config par défaut lit l’arbre où elle vit. Le wrapper du pre-commit lit le miroir de l'index,
+  qui réunit les scripts jugés et les manifestes réguliers que l’index emporte dans le commit. Le miroir
+  Codex utilise le même critère sur l’index. Un ajout, une modification, une suppression ou un changement
+  de type du manifeste étend la sélection aux scripts de sa racine dans l'index.
+  La fermeture de la configuration reste comparée au disque avant tout verdict.
   Un import relatif n'en sort pas (`claude-code`, `./x`, `../types` et `../hooks` restent permis).
   Hors couture, `$` n'a que ses places : objet d'un accès ni calculé ni optionnel à liste blanche
   (`ui.resolve`, `ui.log`, `ui.invalidate`, `ui.status`, `ui.toast`, `state.*`, `session.id`,

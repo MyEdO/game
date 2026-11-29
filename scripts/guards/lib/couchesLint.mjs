@@ -94,10 +94,11 @@ const zone = {
   create(context) {
     const rel = posix(relative(context.cwd, context.filename));
     const z = zoneDe(rel);
+    const racinesDeMods = context.settings.racinesDeMods ?? [];
     return {
       Program: (node) => {
         if (z === null) {
-          if (!estOutillageHorsDesZones(rel)) context.report({ node, message: `Zone (#2882, #4903 L3) : \`${rel}\` n’est ni dans une zone de ${TABLE} ni dans l’outillage hors des zones (\`scripts/guards/lib/horsDesZones.mjs\`) — le poser dans une zone ou sous \`scripts/\`, ou déclarer son outillage.` });
+          if (!estOutillageHorsDesZones(rel, racinesDeMods)) context.report({ node, message: `Zone (#2882, #4903 L3) : \`${rel}\` n’est ni dans une zone de ${TABLE} ni dans l’outillage hors des zones (\`scripts/guards/lib/horsDesZones.mjs\`) — le poser dans une zone ou sous \`scripts/\`, ou déclarer son outillage.` });
           return;
         }
         if (estZone(z)) return;

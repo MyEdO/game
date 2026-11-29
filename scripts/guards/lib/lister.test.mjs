@@ -23,7 +23,8 @@ import { dirname, join } from 'node:path'
 import { cheminAbsent, listerDossier, listerEntrees, listerArbre, parUnitesDeCode, parLibelle, correspondGlob, motifDeGlob } from './lister.mjs'
 import { norm } from '../../../src/lib/normalize.ts'
 import { ciblesSurDisque } from '../../docs/build-all.mjs'
-import { BLOCS_LINT as configEslint, REGLES_ORDRE_TOTAL } from '../../../oxlint.config.mjs'
+import configEslint, { configurationPourRacine, REGLES_ORDRE_TOTAL } from '../../../oxlint.config.mjs'
+import { MANIFESTE, SKILLS } from '../../mods/racines.mjs'
 import { blocDe, blocsDuMur, couvre, exempte, racinesDuRegistre } from '../../test/lib/bancLister.mjs'
 
 test('cache glob : compilation réutilisée, FIFO borné et expressions publiques isolées', () => {
@@ -223,7 +224,7 @@ test('MUR — toute racine du registre des générateurs est sous les globs de c
 
 test('UNICITÉ — chaque règle du mur est déclarée par UN SEUL bloc d’oxlint.config.mjs, en `error`, avec ses options', () => {
   for (const [regle, valeur] of Object.entries(REGLES_ORDRE_TOTAL)) {
-    const blocs = configEslint.flatMap((c, i) => (c?.rules && regle in c.rules
+    const blocs = configEslint.overrides.flatMap((c, i) => (c?.rules && regle in c.rules
       ? [`bloc ${i} [${(c.files ?? ['(tous les fichiers)']).join(', ')}] → ${JSON.stringify(c.rules[regle]).slice(0, 60)}`]
       : []))
     assert.equal(blocs.length, 1, `\`${regle}\` déclarée par ${blocs.length} blocs — un bloc postérieur qui la redéclare (\`off\`, \`warn\`, d’autres options) éteint le mur :\n  ${blocs.join('\n  ')}`)
@@ -266,6 +267,34 @@ test('correspondGlob : `{a,b}` vaut l’une de ses alternatives, dans son segmen
 
 test('correspondGlob : un chemin rendu par Windows se lit en POSIX', () => {
   assert.equal(correspondGlob('pages\\raw\\un-coeur\\catalogue-divers.md', 'pages/raw/**/catalogue-*.md'), true)
+})
+
+test('correspondGlob : les métacaractères échappés restent littéraux', () => {
+  assert.equal(correspondGlob('pages/fichier*.md', String.raw`pages/fichier\*.md`), true)
+  assert.equal(correspondGlob('pages/fichier-1.md', String.raw`pages/fichier\*.md`), false)
+  assert.equal(correspondGlob('pages/fichier?.md', 'pages/fichier?.md'), true)
+  assert.equal(correspondGlob('pages/fichier1.md', 'pages/fichier?.md'), false)
+})
+
+test('globs de mod : les crochets et accolades du dossier restent littéraux', () => {
+  const racine = mkdtempSync(join(tmpdir(), 'lister-globs-4981-'))
+  try {
+    for (const nom of ['m[1]', 'm{a,b}']) {
+      const manifeste = join(racine, SKILLS, nom, MANIFESTE)
+      mkdirSync(dirname(manifeste), { recursive: true })
+      writeFileSync(manifeste, '{}')
+    }
+    const blocs = configurationPourRacine(racine).overrides.filter(({ rules }) => 'murs/mod-sans-regle' in rules)
+    const arme = (nom) => blocs.some((bloc) => {
+      const fichier = `${SKILLS}${nom}/hooks/logique.ts`
+      return couvre(bloc, fichier) && !exempte(bloc, fichier)
+    })
+    assert.equal(arme('m[1]'), true)
+    assert.equal(arme('m{a,b}'), true)
+    for (const voisin of ['m1', 'ma', 'mb']) assert.equal(arme(voisin), false, voisin)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
 })
 
 /** L'arbre FORGÉ du volet (d) : deux niveaux de dossier, la page posée à la racine du motif comme

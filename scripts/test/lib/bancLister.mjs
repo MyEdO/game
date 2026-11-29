@@ -7,10 +7,10 @@ import { depotDe, listerImage, TRAVAIL } from '../../guards/lib/gitPorte.mjs'
 import { porteDeTousLesProjets } from '../../guards/lib/porteDesProjets.mjs'
 import { lancerLint } from '../../guards/lib/lintStage.mjs'
 import { GENERATORS, NON_GENERATOR_CHECKS } from '../../docs/build-all.mjs'
-import { BLOCS_LINT as configEslint, REGLES_ORDRE_TOTAL } from '../../../oxlint.config.mjs'
+import configEslint, { REGLES_ORDRE_TOTAL } from '../../../oxlint.config.mjs'
 /** Le bloc de la config réelle qui déclare cette règle du mur — UN seul (volet UNICITÉ). */
 function blocDe(regle) {
-  const bloc = configEslint.find((c) => c?.rules && regle in c.rules)
+  const bloc = configEslint.overrides.find((c) => c?.rules && regle in c.rules)
   assert.ok(bloc, `\`${regle}\` n’est déclarée par aucun bloc d’oxlint.config.mjs`)
   return bloc
 }
@@ -25,7 +25,7 @@ const RESTRICTION_NATIVE = /^(?:[\w-]+\/)?no-restricted-(?:syntax|imports|proper
 const estMur = (nom) => nom.startsWith('murs/') || RESTRICTION_NATIVE.test(nom)
 
 /** Ce fichier est-il armé par au moins un mur de la config réelle ? @param {string} rel */
-const armeParUnMur = (rel) => configEslint.some((b) => Object.keys(b.rules ?? {}).some(estMur) && couvre(b, rel) && !exempte(b, rel))
+const armeParUnMur = (rel) => configEslint.overrides.some((b) => Object.keys(b.rules ?? {}).some(estMur) && couvre(b, rel) && !exempte(b, rel))
 
 /** Les fichiers de l'image de travail (`TRAVAIL` : suivis et non suivis non ignorés, ce que la gate lint découvre),
  *  toutes extensions, qu'arme au moins un mur. */

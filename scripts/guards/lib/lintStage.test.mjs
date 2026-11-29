@@ -3,17 +3,20 @@
 // réelle qui décide si un fichier est jugé ou ignoré.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CONFIG_LINT, appelDuLint, defautsDeRapport, fermetureDeConfig, lancerLint, lintDeLIndex, lotsDeLigne } from './lintStage.mjs'
 import { depotReel, envDeDepotForge, instanceDeDepot } from './depotGabarit.mjs'
+import { ceQuApporteLeCommit } from './gitPorte.mjs'
+import { MANIFESTE, SKILLS, racineDuManifeste } from '../../mods/racines.mjs'
 import { clotureDImports } from './importGraph.mjs'
 import { installer } from '../../docs/lib/enregistreur-lectures.mjs'
 import configurationLint from '../../../oxlint.config.mjs'
 import { gitDeLArbreReel, lancerGit } from '../../test/gitDeBanc.mjs'
 import { tableTotale } from '../../../src/lib/tableTotale.ts'
+import { dependancesDeLIndex, runCompat } from '../../agents/compat-cli.mjs'
 
 const RACINE = fileURLToPath(new URL('../../..', import.meta.url))
 const NBSP = String.fromCharCode(0x00a0)
@@ -192,13 +195,18 @@ const FERMETURE = tableTotale(await fermetureDeConfig(RACINE), (rel) => readFile
 
 /** Dépôt forgé : `index` (chemin → texte) posé dans l'INDEX seul — la fermeture de la config de CET
  *  arbre y est posée aussi, sauf `config: false` —, `disque` (chemin → texte) sur le disque seul. */
-function forge({ index = {}, disque = {}, config = true }) {
+function forge({ index = {}, disque = {}, config = true, socle = {}, liens = [] }) {
   const env = envDeDepotForge()
-  const { racine } = instanceDeDepot({ message: 'socle' })
+  const { racine } = instanceDeDepot({ message: 'socle', fichiers: socle })
   const blobs = new Map()
-  const lignes = Object.entries(config ? { ...FERMETURE, ...index } : index).map(([rel, texte]) => {
+  const lignes = Object.entries(config ? { ...FERMETURE, ...index } : index).flatMap(([rel, texte]) => {
+    if (texte === null) {
+      lancerGit(['update-index', '--force-remove', '--', rel], { cwd: racine, env })
+      return []
+    }
     if (!blobs.has(texte)) blobs.set(texte, lancerGit(['hash-object', '-w', '--stdin'], { cwd: racine, env, input: texte, net: true }))
-    return `100644 ${blobs.get(texte)}\t${rel}\n`
+    const mode = liens.includes(rel) ? '120000' : '100644'
+    return [`${mode} ${blobs.get(texte)}\t${rel}\n`]
   })
   if (lignes.length) lancerGit(['update-index', '--add', '--index-info'], { cwd: racine, env, input: lignes.join('') })
   for (const [rel, texte] of Object.entries(disque)) {
@@ -279,6 +287,101 @@ test('`oxlint.config.mjs` NON stagé dont le disque diffère de l’index : SAUT
   const vu = await lintForge({ index: { [FIXTURE]: CASSE, [CONFIG_LINT]: `${CONFIG}\n` } }, [FIXTURE])
   assert.deepEqual(vu.defauts, [])
   assert.match(vu.saut ?? '', /oxlint\.config\.mjs de l'index diffère du disque/)
+})
+
+test('MANIFESTE seul : l’index étend son apport au script inchangé et décide du mur, même si le disque diverge', async () => {
+  const racineMod = `${SKILLS}mod-index/`
+  const manifeste = racineMod + MANIFESTE
+  const script = `${racineMod}hooks/module.ts`
+  const source = 'export const a = parseInt("1", 10)\n'
+  for (const [etat, socle, index, liens, attendu] of [
+    ['A', { [script]: source }, { [manifeste]: 'pas du JSON\n' }, [], 'murs/mod-sans-regle'],
+    ['M', { [script]: source, [manifeste]: '{}' }, { [manifeste]: '{"version":"2.0.0"}' }, [], 'murs/mod-sans-regle'],
+    ['D', { [script]: source, [manifeste]: '{}' }, { [manifeste]: null }, [], 'murs/zone'],
+    ['T', { [script]: source, [manifeste]: '{}' }, { [manifeste]: 'ailleurs.json' }, [manifeste], 'murs/zone'],
+  ]) {
+    const { racine, depot } = forge({ socle: { ...FERMETURE, ...socle }, index, liens })
+    try {
+      assert.equal(existsSync(join(racine, manifeste)), etat !== 'A', etat)
+      const apport = ceQuApporteLeCommit(depot)
+      assert.deepEqual(apport.chemins(etat, [SKILLS]), [manifeste], etat)
+      const chemins = [...apport.chemins('ACMR'), ...apport.chemins('DT', [SKILLS]).filter(racineDuManifeste)]
+      assert.deepEqual(chemins, [manifeste], etat)
+      const { defauts, saut } = await lintDeLIndex(RACINE, depot, chemins)
+      assert.equal(saut, null, etat)
+      assert.deepEqual(defauts.map((d) => [d.site.split(':')[0], d.regle]), [[script, attendu]], etat)
+    } finally {
+      rmSync(racine, { recursive: true, force: true })
+    }
+  }
+})
+
+test('MANIFESTE vide : une intention Git ne suffit pas, un fichier réellement stagé arme le mod', async () => {
+  const racineMod = `${SKILLS}mod-index/`
+  const manifeste = racineMod + MANIFESTE
+  const script = `${racineMod}hooks/module.ts`
+  const source = 'export const a = parseInt("1", 10)\n'
+  const { racine, depot } = forge({
+    socle: FERMETURE,
+    index: { [script]: source },
+    disque: { [manifeste]: '' },
+  })
+  try {
+    const env = envDeDepotForge()
+    for (const [action, cheminsAttendus, regle] of [
+      [['add', '-N', '--', manifeste], [script], 'murs/zone'],
+      [['add', '--', manifeste], [script, manifeste].sort(), 'murs/mod-sans-regle'],
+    ]) {
+      lancerGit(action, { cwd: racine, env })
+      const apport = ceQuApporteLeCommit(depot)
+      const chemins = [...apport.chemins('ACMR'), ...apport.chemins('DT', [SKILLS]).filter(racineDuManifeste)]
+      assert.deepEqual([...chemins].sort(), cheminsAttendus)
+      const { defauts, saut } = await lintDeLIndex(RACINE, depot, chemins)
+      assert.equal(saut, null)
+      assert.deepEqual(defauts.map((d) => [d.site.split(':')[0], d.regle]), [[script, regle]])
+    }
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
+const SKILL_DEMO = `${SKILLS}demo/SKILL.md`
+const MANIFESTE_DEMO = `${SKILLS}demo/${MANIFESTE}`
+const CIBLE_DEMO = '.agents/skills/demo/SKILL.md'
+const TEXTE_DEMO = '---\nname: demo\ndescription: Démo\n---\nCorps\n'
+const voirLeMiroir = async (root, dependances) => {
+  const diagnostics = await runCompat({ root, mode: 'check' }, dependances)
+  return diagnostics.filter((d) => d.destination === CIBLE_DEMO).map((d) => d.type)
+}
+
+test('SNAPSHOT DISQUE : un lien plugin.json laisse le skill se refléter', { skip: process.platform === 'win32' }, async (t) => {
+  const root = dossierDeFixtures()
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const manifeste = join(root, MANIFESTE_DEMO)
+  mkdirSync(dirname(manifeste), { recursive: true })
+  writeFileSync(join(root, SKILL_DEMO), TEXTE_DEMO)
+  writeFileSync(join(root, 'cible.json'), '{}')
+  symlinkSync(join(root, 'cible.json'), manifeste, 'file')
+  assert.deepEqual(await voirLeMiroir(root), ['missing'])
+  rmSync(manifeste)
+  writeFileSync(manifeste, '{}')
+  assert.deepEqual(await voirLeMiroir(root), [])
+})
+
+test('SNAPSHOT INDEX : un lien plugin.json laisse le skill se refléter malgré un manifeste régulier sur disque', async (t) => {
+  const { racine } = instanceDeDepot({ fichiers: {
+    [SKILL_DEMO]: TEXTE_DEMO,
+    [MANIFESTE_DEMO]: '{}',
+    'texte-du-lien': 'cible.json',
+  } })
+  t.after(() => rmSync(racine, { recursive: true, force: true }))
+  const env = envDeDepotForge()
+  const git = (...args) => lancerGit(args, { cwd: racine, env, net: true })
+  const dependances = dependancesDeLIndex({ cwd: racine, env })
+  assert.deepEqual(await voirLeMiroir(racine, dependances), [])
+  const cible = git('rev-parse', 'HEAD:texte-du-lien')
+  git('update-index', '--cacheinfo', `120000,${cible},${MANIFESTE_DEMO}`)
+  assert.deepEqual(await voirLeMiroir(racine, dependances), ['missing'])
 })
 
 test('aucun chemin à extension jugée : rien n’est lu ni lancé', async () => {

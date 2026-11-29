@@ -4,7 +4,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 import { parseSync } from 'rolldown/utils'
-import { BLOCS_LINT } from '../../../oxlint.config.mjs'
+import configLint from '../../../oxlint.config.mjs'
 import { correspondGlob } from './lister.mjs'
 import { lancerLint, nomDeRegle, positionDeRapport } from './lintStage.mjs'
 
@@ -44,11 +44,11 @@ export function directivesLint(texte, fichier, regles) {
 export function configPourFichier(fichier) {
   const rel = relative(RACINE, resolve(RACINE,fichier)).replaceAll('\\','/')
   const rules = {}
-  for (const b of BLOCS_LINT) if ((b.files ?? ['**/*']).some(g=>correspondGlob(rel,g)) && !(b.excludeFiles??[]).some(g=>correspondGlob(rel,g))) Object.assign(rules,b.rules)
+  for (const b of configLint.overrides) if ((b.files ?? ['**/*']).some(g=>correspondGlob(rel,g)) && !(b.excludeFiles??[]).some(g=>correspondGlob(rel,g))) Object.assign(rules,b.rules)
   return {rules}
 }
 /** Les blocs de la config qui activent `regle` : leurs `files` et les options de la règle. @param {string} regle */
-export const blocsDeRegle = (regle) => BLOCS_LINT.filter((b) => b.rules && regle in b.rules).map((b) => ({ files: b.files ?? [], options: [].concat(b.rules[regle]).slice(1) }))
+export const blocsDeRegle = (regle) => configLint.overrides.filter((b) => b.rules && regle in b.rules).map((b) => ({ files: b.files ?? [], options: [].concat(b.rules[regle]).slice(1) }))
 /** Les `fixtures` jugées en une passe d'oxlint sur leur dossier, un chemin chacune. @param {{filePath:string,code:string}[]} fixtures @param {object} [configuration] */
 export function lintFixtures(fixtures, configuration) {
   const chemins = fixtures.map(f=>relative(RACINE,resolve(RACINE,f.filePath)).replaceAll('\\','/'))
