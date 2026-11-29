@@ -171,7 +171,7 @@ describe('armures de la forge', () => {
     const e = auHameau(11, 2);
     expect(ameliorer(e, 'salle')).toBeNull();
     const h = recrue(e, profilDe(id));
-    h.c = porterAuNiveau(h.c, 2, 99);
+    h.c = porterAuNiveau(h.c, 2);
     h.c.xp = 1000;
     e.roster.push(h);
     const voie = voieDe(id, h.c)!;

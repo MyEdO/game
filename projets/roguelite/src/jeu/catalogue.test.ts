@@ -44,7 +44,7 @@ describe('la Salle d’armes et les sorts de la voie', () => {
     const e = nouvellePartie(3);
     poserLaBourse(e, 1e5); e.trophees = 10; ameliorer(e, 'salle');
     const h = recrue(e, profilDe('pyromancien'));
-    h.c = porterAuNiveau(h.c, 2, 7); h.c.xp = 5000; e.roster.push(h);
+    h.c = porterAuNiveau(h.c, 2); h.c.xp = 5000; e.roster.push(h);
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: 'magie-des-arcanes', spec: 'feu' } })).toBeNull();
     const niveau2 = SORTS_DES_VOIES.feu[2];
     expect(sortsProposes(h)).toEqual(niveau2);
@@ -63,7 +63,7 @@ describe('la Salle d’armes et les sorts de la voie', () => {
     expect(SORTS_DES_VOIES.shallya[1]).toContain('larmes-de-shallya');
     expect(sortsProposes(h)).toEqual([]);
     expect(acheter(e, h.c.id, { genre: 'sort', id: 'larmes-de-shallya' })).toBe('La salle d’armes n’enseigne pas ce sort à ce héros.');
-    h.c = porterAuNiveau(h.c, 2, 7); h.c.xp = 5000;
+    h.c = porterAuNiveau(h.c, 2); h.c.xp = 5000;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: 'invocation', spec: 'shallya' } })).toBeNull();
     expect(sortsProposes(h)).toEqual(['larmes-de-shallya']);
   });
