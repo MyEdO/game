@@ -7,7 +7,7 @@
  */
 import { EMPTY_FLOW, type Condition } from '../engine/flowCore';
 import type { CustomStatblock } from '../engine/statblock';
-import { semencesDeScene, type CreatureData } from './index';
+import { objetSeme, semencesDeScene, type CreatureData } from './index';
 import type { FlowDeScene } from './schemas/defs-scenes/effets';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema } from './schemas/grammaire/mecanique';
 import { hitLocationSchema } from './schemas/grammaire/valeurs';
@@ -26,7 +26,7 @@ export function recast(cond: Condition, kind: Condition['kind']): Condition {
     case 'always': return CONDITION_TOUJOURS;
     case 'flag': return { kind: 'flag', expr: cond.kind === 'flag' ? cond.expr : '' };
     case 'time': return { kind: 'time', window: cond.kind === 'time' ? cond.window : {} };
-    case 'hasItem': return cond.kind === 'hasItem' ? cond : { kind: 'hasItem', objet: { id: 'corde' } };
+    case 'hasItem': return cond.kind === 'hasItem' ? cond : { kind: 'hasItem', objet: { id: objetSeme() } };
     case 'money': return { kind: 'money', atLeast: cond.kind === 'money' ? cond.atLeast : { gold: 1 } };
     case 'partyDead': return { kind: 'partyDead', who: cond.kind === 'partyDead' ? cond.who : HEROS };
     case 'etat': return cond.kind === 'etat' ? cond : { kind: 'etat', etat: '' };

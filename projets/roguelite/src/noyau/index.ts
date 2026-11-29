@@ -20,6 +20,8 @@ export {
   prixDAchat,
   toBrass,
   totalDesBourses,
+  unitesDeLObjet,
+  unitesDuTrapping,
   PA_PER_CO,
   type Money,
 } from '../../../../src/noyau';

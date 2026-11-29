@@ -5,6 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { schema } from './locations';
 import locationsJson from '../../locations.json';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 /** Le document réel, son premier lieu portant `parent` à `valeur`. */
 const avecParent = (valeur: unknown): unknown[] => {
@@ -15,18 +17,18 @@ const avecParent = (valeur: unknown): unknown[] => {
 
 describe('#2968 L08 — hiérarchie des lieux par `ref(\'location\')`', () => {
   it('locations.json › parent : le document réel, une référence connue et une racine parsent', () => {
-    expect(schema.safeParse(locationsJson).success).toBe(true);
-    expect(schema.safeParse(avecParent({ id: 'hagercrybs' })).success).toBe(true);
-    expect(schema.safeParse(avecParent(null)).success).toBe(true);
+    expect(parserSousCatalogue(schema, locationsJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, avecParent({ id: 'hagercrybs' }), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, avecParent(null), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('locations.json › parent : une référence inconnue est refusée, son catalogue nommé', () => {
-    const r = schema.safeParse(avecParent({ id: 'cible-inexistante' }));
+    const r = parserSousCatalogue(schema, avecParent({ id: 'cible-inexistante' }), catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toContain('« cible-inexistante » est absent du catalogue des lieux');
   });
 
   it('locations.json › parent : une référence écrite en id nu est refusée', () => {
-    expect(schema.safeParse(avecParent('hagercrybs')).success).toBe(false);
+    expect(parserSousCatalogue(schema, avecParent('hagercrybs'), catalogueDuProcessus()).success).toBe(false);
   });
 });

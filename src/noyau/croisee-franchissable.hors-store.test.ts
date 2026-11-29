@@ -9,7 +9,7 @@ import { draineCascade } from './cascade.testkit';
 import { phaseDeChute } from './fallMove';
 import { aretesUtilisables } from './aretes';
 import { GUEST_INTENTS } from './intentionsDeSiege';
-import { buildEncounter } from './monde/encounterAuthoring';
+import { avecRencontres } from './monde/encounterAuthoring';
 import { flowFromEffects } from './monde/flow';
 import { finalizeBattle } from './combatFlow';
 import { t } from '../i18n';
@@ -262,10 +262,7 @@ describe('enjamber la croisée — combat', () => {
 
 describe('sauter par la croisée : la rue lance une rencontre', () => {
   it('la rencontre s’ouvre AVANT le dé de chute : la perte frappe le combattant, reportée au groupe en fin de combat', () => {
-    const sc = etage();
-    const enc = buildEncounter({ id: 'enc-rue', enemies: [{ creature: { id: 'mutant' }, pos: { x: 3, y: 0 } }] });
-    sc.entities = [...sc.entities, ...enc.entities];
-    sc.encounters = [enc.encounter];
+    const sc = avecRencontres(etage(), [{ id: 'enc-rue', enemies: [{ creature: { id: 'mutant' }, pos: { x: 3, y: 0 } }] }]);
     sc.triggers = [{ ...piege(2, 1), flow: flowFromEffects([{ type: 'startCombat', encounter: { id: 'enc-rue' } }]) }];
     explorer(sc, { ...dedans, z: 1 });
     const hero = banc.getState().party[0];
@@ -283,10 +280,7 @@ describe('sauter par la croisée : la rue lance une rencontre', () => {
   });
 
   it('à DEUX tombants : la rencontre s’ouvre AVANT les dés, et CHAQUE combattant subit SA chute', () => {
-    const sc = etage();
-    const enc = buildEncounter({ id: 'enc-rue', enemies: [{ creature: { id: 'mutant' }, pos: { x: 3, y: 0 } }] });
-    sc.entities = [...sc.entities, ...enc.entities];
-    sc.encounters = [enc.encounter];
+    const sc = avecRencontres(etage(), [{ id: 'enc-rue', enemies: [{ creature: { id: 'mutant' }, pos: { x: 3, y: 0 } }] }]);
     sc.triggers = [{ ...piege(2, 1), flow: flowFromEffects([{ type: 'startCombat', encounter: { id: 'enc-rue' } }]) }];
     explorer(sc, { ...dedans, z: 1 });
     const second = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'K', seed: 2 });

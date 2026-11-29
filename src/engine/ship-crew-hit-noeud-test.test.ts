@@ -27,6 +27,8 @@ import type { Combatant, ShipPoste } from './types';
 import { SHIP_CRIT_SET, RIVER_CRIT_SET, type ShipCritKey, type ShipCritSet } from '../data/shipCriticals';
 import { shipCrewHitSchema, flowSchema, noeudTest } from '../data/schemas/grammaire/mecanique';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const JEUX: [ShipCritSet, string][] = [[RIVER_CRIT_SET, 'river-criticals.json'], [SHIP_CRIT_SET, 'ship-criticals.json']];
 
@@ -115,7 +117,7 @@ describe('coup à l’équipage — le JET vit dans le nœud `test` du Flow (#16
     for (const { fichier, id, hit } of tous) {
       expect(Boolean(hit.test) !== Boolean(hit.ops), `${fichier}/${id} : XOR test ⊕ ops rompu`).toBe(true);
       if (!hit.test) continue;
-      expect(schemaDuCoup.safeParse(hit).success, `${fichier}/${id} : porteur refusé par la grammaire`).toBe(true);
+      expect(parserSousCatalogue(schemaDuCoup, hit, catalogueDuProcessus()).success, `${fichier}/${id} : porteur refusé par la grammaire`).toBe(true);
       // Le PORTEUR ne redit rien du jet : ni sujet, ni Difficulté, ni conséquence.
       expect(Object.keys(hit).filter((k) => k !== 'test' && k !== 'crewTarget'), `${fichier}/${id}`).toEqual([]);
       // La branche de RÉUSSITE est vide : seul l'échec est servi.
@@ -134,21 +136,21 @@ describe('coup à l’équipage — le JET vit dans le nœud `test` du Flow (#16
     const sansEchecSeul = noeudTest(flowSchema, { difficulteRequise: true });
     const reussitePeuplee = { ...noeud, reussite: noeud.echec };
     const echecEmbranche = { ...noeud, echec: { kind: 'si', condition: { kind: 'flag', expr: 'x' }, alors: noeud.echec } };
-    expect(sansEchecSeul.safeParse(reussitePeuplee).success, 'la charge « réussite peuplée » est INVALIDE en soi — l’assertion serait vacue').toBe(true);
-    expect(sansEchecSeul.safeParse(echecEmbranche).success, 'la charge « échec embranché » est INVALIDE en soi — l’assertion serait vacue').toBe(true);
+    expect(parserSousCatalogue(sansEchecSeul, reussitePeuplee, catalogueDuProcessus()).success, 'la charge « réussite peuplée » est INVALIDE en soi — l’assertion serait vacue').toBe(true);
+    expect(parserSousCatalogue(sansEchecSeul, echecEmbranche, catalogueDuProcessus()).success, 'la charge « échec embranché » est INVALIDE en soi — l’assertion serait vacue').toBe(true);
 
-    expect(schemaDuCoup.safeParse(avec({ ...noeud, test: { ...noeud.test, difficulty: undefined } })).success, 'un nœud sans Difficulté passe').toBe(false);
-    expect(schemaDuCoup.safeParse(avec(reussitePeuplee)).success, 'une branche de réussite peuplée passe').toBe(false);
-    expect(schemaDuCoup.safeParse(avec(echecEmbranche)).success, 'un échec embranché passe').toBe(false);
-    expect(schemaDuCoup.safeParse({ ...porteur, ops: [] }).success, 'un porteur à la fois épreuve ET certain passe').toBe(false);
-    expect(schemaDuCoup.safeParse({ crewTarget: { stations: ['pont'] } }).success, 'un porteur sans aucune issue passe').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, avec({ ...noeud, test: { ...noeud.test, difficulty: undefined } }), catalogueDuProcessus()).success, 'un nœud sans Difficulté passe').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, avec(reussitePeuplee), catalogueDuProcessus()).success, 'une branche de réussite peuplée passe').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, avec(echecEmbranche), catalogueDuProcessus()).success, 'un échec embranché passe').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, { ...porteur, ops: [] }, catalogueDuProcessus()).success, 'un porteur à la fois épreuve ET certain passe').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, { crewTarget: { stations: ['pont'] } }, catalogueDuProcessus()).success, 'un porteur sans aucune issue passe').toBe(false);
     // La CIBLE est REQUISE et FERMÉE : elle se déclare, elle se choisit dans les catalogues, et une
     // liste de stations en porte au moins une.
-    expect(schemaDuCoup.safeParse({ test: noeud }).success, 'un porteur SANS cible passe').toBe(false);
-    expect(schemaDuCoup.safeParse(avec(noeud) as object && { ...porteur, crewTarget: 'deck' }).success, 'le mot-valise « deck » passe encore').toBe(false);
-    expect(schemaDuCoup.safeParse({ ...porteur, crewTarget: { stations: [] } }).success, 'une liste de stations VIDE passe').toBe(false);
-    expect(schemaDuCoup.safeParse({ ...porteur, crewTarget: { stations: ['gaillard-d-arriere'] } }).success, 'une station hors catalogue passe').toBe(false);
-    expect(schemaDuCoup.safeParse({ ...porteur, crewTarget: { role: 'grand-amiral' } }).success, 'un rôle hors catalogue passe').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, { test: noeud }, catalogueDuProcessus()).success, 'un porteur SANS cible passe').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, avec(noeud) as object && { ...porteur, crewTarget: 'deck' }, catalogueDuProcessus()).success, 'le mot-valise « deck » passe encore').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, { ...porteur, crewTarget: { stations: [] } }, catalogueDuProcessus()).success, 'une liste de stations VIDE passe').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, { ...porteur, crewTarget: { stations: ['gaillard-d-arriere'] } }, catalogueDuProcessus()).success, 'une station hors catalogue passe').toBe(false);
+    expect(parserSousCatalogue(schemaDuCoup, { ...porteur, crewTarget: { role: 'grand-amiral' } }, catalogueDuProcessus()).success, 'un rôle hors catalogue passe').toBe(false);
   });
 });
 

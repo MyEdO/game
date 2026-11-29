@@ -5,6 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { schema } from './stakes';
 import stakesJson from '../../stakes.json';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Entree = { id: string; cascade: string; [k: string]: unknown };
 const clone = (): Entree[] => structuredClone(stakesJson) as unknown as Entree[];
@@ -15,14 +17,14 @@ const uneDe = (doc: Entree[], cascade: string, filtre: (e: Entree) => boolean = 
 };
 /** Message(s) d'erreur du parse, à plat. */
 const refus = (doc: unknown): string => {
-  const r = schema.safeParse(doc);
+  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
 };
 
 describe('stakes.json — une collection, quatre cascades, leurs invariants gardés au parse', () => {
   it('TÉMOIN : le document RÉEL parse', () => {
-    expect(schema.safeParse(stakesJson).success).toBe(true);
+    expect(parserSousCatalogue(schema, stakesJson, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('`form` et `template` vont ensemble', () => {
@@ -37,7 +39,7 @@ describe('stakes.json — une collection, quatre cascades, leurs invariants gard
     expect(refus(nuit)).toMatch(/ni foyer \(rule\) ni catégorie d’entrée/);
     const voyage = clone();
     delete uneDe(voyage, 'voyage', (e) => !!e.rule).rule;
-    expect(schema.safeParse(voyage).success).toBe(true);
+    expect(parserSousCatalogue(schema, voyage, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('une clé de CHARGE d’une autre cascade est refusée, en nommant la cascade', () => {

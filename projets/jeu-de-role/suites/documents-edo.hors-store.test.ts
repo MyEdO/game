@@ -4,11 +4,10 @@
  * revient à la liasse, et les deux stades croisés de l'indice de fixture résolvent leur document et se
  * révèlent au Carnet. La liasse s'ouvre par l'exécuteur unique des gestes (`jouerAction`), portée comprise.
  */
-import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
+import { idsDeTest, walkFlow } from '../../../src/noyau/moteur.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc, documentDAuteur } from '../../../src/noyau/banc.testkit';
 import { documentDuNarratif } from '../../../src/noyau/monde/resolveursDuNarratif';
-import { walkFlow } from '../../../src/engine/flowCore';
 import { diligenceCampaign } from '../campagnes';
 import { paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { scenario } from '../scenarios/documents-edo';

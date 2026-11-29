@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { cheminsDesProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
-import { activityById, activityAvailableAt } from '../../../src/engine/activities';
+import { activityById, activityAvailableAt } from '../../../src/noyau/moteur.testkit';
 
 describe('Lieu — Mendier — campagnes livrées (LDB 09 l.97)', () => {
   it('proposable sur CHAQUE lieu des campagnes livrées (population DÉRIVÉE des projets)', () => {

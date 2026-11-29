@@ -26,7 +26,7 @@ function applyDialogueTransition(get: Get, set: Set, tr: DialogueTransition): vo
 
 /** La réponse de la conversation (`CorpsDesChoix`) : `fenetreChoisir` n'admet qu'une réponse VISIBLE du nœud
  *  (`reponsesDuNoeud`) quand la conversation répond (`conversationRepond`), et dit le refus des autres
- *  (`OUVERTS_DU_CHOIX` : siège, bourse, surface qui tient la main). */
+ *  (`OUVERTS_DU_CHOIX` : bourse, surface qui tient la main ; le siège, par sa déclaration au monde, `CHOIX_DES_FENETRES`). */
 export function choixDeConversation(get: Get, set: Set) {
   return {
     dialogue: { reponse: (choix) => repondre(get, set, choix) },

@@ -9,7 +9,7 @@ import { describe, it, expect } from 'vitest';
 import { creerPartie, type EntreesDeLaPartie, type EtatDeJeu, type Intention, type Partie } from './index';
 import { initialNet, type Jeu, type NetState } from './etat';
 import { ACTIONS_INVITEES, type ActionDeClasse } from './classesDesActions';
-import { refusDeLIntention } from './intentionsDeSiege';
+import { refusDeLIntention, refusDuSiege } from './intentionsDeSiege';
 import { intentAllowedFor, refusDeDecisionDeGroupe, ROUTES } from './netOwnership';
 import { siegeDe } from './sieges';
 import { resoutLaRangeeIci } from './cascade';
@@ -123,6 +123,22 @@ describe('#5287 — chaque verbe de ce que possède un héros, au siège de son 
     } finally {
       partie.fermer();
     }
+  });
+
+  it('le refus du siège local (`refusDuSiege`, #5298), chez l’invité comme chez l’hôte : la route du verbe, celle du clic chez l’hôte', () => {
+    const vue = (net: Partial<NetState>) => etatDuGroupe(net) as Jeu;
+    for (const verbe of VERBES) {
+      const appel = { type: verbe, args: [CIBLE_DE_BRUNA[verbe]] };
+      expect(refusDuSiege(vue({ mode: 'invite', mySeat: 2 }), appel), `${verbe} au siège de Bruna`).toBeNull();
+      expect(refusDuSiege(vue({ mode: 'invite', mySeat: 1, gmSeat: 1 }), appel), `${verbe} au MJ invité`).toBe(t('coop.intentRefused'));
+      const hote = vue({ mode: 'hote', mySeat: 0 });
+      expect([refusDuSiege(hote, appel), refusDeLIntention(hote, appel)], `${verbe} chez l’hôte`).toEqual([t('coop.intentRefused'), t('coop.intentRefused')]);
+      expect(refusDuSiege(vue({}), appel), `${verbe} en solo`).toBeNull();
+    }
+    const auMJ = vue({ mode: 'invite', mySeat: 2, gmSeat: 1 });
+    expect(refusDuSiege(auMJ, { type: 'ouvrirLaCarte' }), 'un verbe du monde, chez l’invité qui ne le tient pas').toBe(refusDeDecisionDeGroupe(auMJ));
+    expect(refusDuSiege(vue({ mode: 'invite', mySeat: 1, gmSeat: 1 }), { type: 'ouvrirLaCarte' }), 'au MJ invité, qui le tient').toBeNull();
+    expect(refusDuSiege(auMJ, { type: 'affecterLeSiegeMJ', args: [2] }), 'un verbe de l’hôte : la table ne le route pas au siège').toBeNull();
   });
 
   it('câblage : chez l’hôte, l’intention du siège de Bruna s’applique ; celle du MJ invité est refusée', () => {

@@ -6,6 +6,8 @@ import { describe, it, expect } from 'vitest';
 import { navalPorts, findNavalPortById } from './index';
 import { CARGO_ENTRIES, marchandisesDe } from '../engine/cargo';
 import { schema as navalPortsSchema } from './schemas/defs/naval-ports';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 describe('naval-ports.json — catalogue de l’Index des ports (#217)', () => {
   it('charge et porte au moins les entrées connues', () => {
@@ -96,7 +98,7 @@ describe('naval-ports.json — catalogue de l’Index des ports (#217)', () => {
 describe('naval-ports.json — chantier naval spécialisé (#4052, MDG 12 l.230)', () => {
   it('le champ exige une citation : un simple booléen est refusé', () => {
     const salzenmund = findNavalPortById('salzenmund')!;
-    expect(navalPortsSchema.safeParse([{ ...salzenmund, chantierNavalSpecialise: { book: 'mer-des-griffes', page: 24, note: 'MDG 03 l.196' } }]).error).toBeUndefined();
-    expect(navalPortsSchema.safeParse([{ ...salzenmund, chantierNavalSpecialise: true }]).error?.issues.map((i) => i.path)).toEqual([[0, 'chantierNavalSpecialise']]);
+    expect(parserSousCatalogue(navalPortsSchema, [{ ...salzenmund, chantierNavalSpecialise: { book: 'mer-des-griffes', page: 24, note: 'MDG 03 l.196' } }], catalogueDuProcessus()).error).toBeUndefined();
+    expect(parserSousCatalogue(navalPortsSchema, [{ ...salzenmund, chantierNavalSpecialise: true }], catalogueDuProcessus()).error?.issues.map((i) => i.path)).toEqual([[0, 'chantierNavalSpecialise']]);
   });
 });

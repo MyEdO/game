@@ -57,6 +57,8 @@ import { conditionSchema, extendedTestSchema, flowTestSchema, gameOpSchema, suje
 import { coDescendre } from './schemas/grammaire/descente';
 import { estObjet } from '../lib/objet.mjs';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
+import { jugerSousCatalogue, parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 /**
  * EN-TÊTE STRUCTURÉ de la garde (#1475).
@@ -174,7 +176,7 @@ describe('structures de la donnée — stock nominatif décroissant (#1463 L0)',
         .map(([cle, occurrence]) => `${occurrence.champ}.${cle}`),
     );
     expect(lignes(references)).toEqual(['copies.op', 'refusees.op']);
-    expect(reperesDuParse(gameOpSchema, expose)).toContainEqual(
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(gameOpSchema, expose))).toContainEqual(
       expect.objectContaining({ path: ['disease', 'id'], type: 'maladie' }),
     );
   });
@@ -754,12 +756,12 @@ describe('le lexique reconnaît un concept à sa POSE de grammaire (#3012)', () 
 
     const classement = (effet: Record<string, unknown>, poses?: ReadonlySet<IdConceptPose>) =>
       classerValeur(signature(Object.keys(effet)), Object.keys(effet), { dataset, champ, poses });
-    expect(extendedTestSchema.safeParse(o).success).toBe(true);
+    expect(parserSousCatalogue(extendedTestSchema, o, catalogueDuProcessus()).success).toBe(true);
     expect(classement(o, poses.get(o))).toMatchObject({ concept: 'test', statut: 'cible' });
     expect(classement(o)).toMatchObject({ concept: 'test', statut: 'divergente' });
 
     const contrePoses = posesDesObjets([def], new Map([[dataset, projet]]));
-    expect(extendedTestSchema.safeParse(effetAvecCleEtrangere).error?.issues).toContainEqual(
+    expect(parserSousCatalogue(extendedTestSchema, effetAvecCleEtrangere, catalogueDuProcessus()).error?.issues).toContainEqual(
       expect.objectContaining({ code: 'unrecognized_keys', keys: ['argDifficulty'] }),
     );
     expect(contrePoses.get(effetAvecCleEtrangere)?.has('test-etendu')).toBe(false);
@@ -783,14 +785,14 @@ describe('le lexique reconnaît un concept à sa POSE de grammaire (#3012)', () 
     if (!test) throw new Error('Test d’équipage d’Ouragan introuvable');
     const cles = Object.keys(test);
     const pose = posesDesObjets([def], new Map([[dataset, evenements]])).get(test);
-    expect(flowTestSchema.safeParse(test).success).toBe(true);
+    expect(parserSousCatalogue(flowTestSchema, test, catalogueDuProcessus()).success).toBe(true);
     expect(pose?.has('test')).toBe(true);
     expect(classerValeur(signature(cles), cles, { dataset, champ: 'test', poses: pose })).toMatchObject({
       concept: 'test', signature: 'crewTestType+…', statut: 'cible',
     });
     const sansEnjeu = { ...test };
     delete sansEnjeu.stake;
-    expect(flowTestSchema.safeParse(sansEnjeu).error?.issues).toContainEqual(
+    expect(parserSousCatalogue(flowTestSchema, sansEnjeu, catalogueDuProcessus()).error?.issues).toContainEqual(
       expect.objectContaining({ code: 'custom', path: ['stake'] }),
     );
   });

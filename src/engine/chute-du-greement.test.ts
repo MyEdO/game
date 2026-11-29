@@ -16,6 +16,8 @@ import shipCriticalsJson from '../data/ship-criticals.json';
 import { datasetDe } from '../data/schemas/datasets';
 import { setEnTete } from '../data/overrides';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /**
  * #1657 B3-2b-c — TOMBER DU GRÉEMENT (MDG 13 l.678-688).
@@ -188,13 +190,13 @@ describe('la table de chute est FERMÉE au parse (stations et Tailles du catalog
   const bande0 = (d: ReturnType<typeof doc>) => d.tablesDeChute[0].bandes[0];
 
   it('le JSON RÉEL passe (sinon les refus ci-dessous ne prouveraient rien)', () => {
-    expect(shipCriticalsSchema.safeParse(doc()).success).toBe(true);
+    expect(parserSousCatalogue(shipCriticalsSchema, doc(), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('clé de station INCONNUE (« nid-de-pi ») → refus NOMINATIF, jamais une colonne muette', () => {
     const d = doc();
     Object.assign(bande0(d), { hauteurs: { greement: { dice: { n: 1, sides: 10 } }, 'nid-de-pi': 12 } });
-    const r = shipCriticalsSchema.safeParse(d);
+    const r = parserSousCatalogue(shipCriticalsSchema, d, catalogueDuProcessus());
     expect(r.success).toBe(false);
     const dit = JSON.stringify(r.success ? [] : r.error.issues);
     expect(dit).toContain('nid-de-pi');
@@ -204,7 +206,7 @@ describe('la table de chute est FERMÉE au parse (stations et Tailles du catalog
   it('Taille de bateau INCONNUE (« gigantesque ») → refus, le tableau standard est fermé (MDG 12 l.122-129)', () => {
     const d = doc();
     Object.assign(bande0(d), { tailles: ['gigantesque'] });
-    expect(shipCriticalsSchema.safeParse(d).success).toBe(false);
+    expect(parserSousCatalogue(shipCriticalsSchema, d, catalogueDuProcessus()).success).toBe(false);
   });
 });
 

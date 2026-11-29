@@ -32,6 +32,8 @@ import type { Combatant, Weapon } from '../engine/types';
 import { SCHEMA_DEFS } from '../data/schemas/_registry.generated';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { blessuresDeBase, blessuresSurLeProfil, profilDeTest } from '../engine/combattantDeTest.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Le texte brut des documents du catalogue, par chemin relatif (`../data/<file>`). */
 const TEXTES_DU_CATALOGUE = import.meta.glob<string>('../data/*.json', { eager: true, query: '?raw', import: 'default' });
@@ -116,16 +118,16 @@ describe('le statbloc de scène à `@id` (EDOC 11 l.648), jusqu’à la rencontr
   const pose = (arg: string) => ({ id: traitMixte!.id, arg });
 
   it('le catalogue refuse `@id` ; le statbloc de scène l’admet', () => {
-    expect(traitInstanceSchema.safeParse(pose('@p')).success).toBe(false);
-    expect(traitPoseDeSceneSchema.safeParse(pose('@p')).success).toBe(true);
-    expect(traitPoseDeSceneSchema.safeParse(pose(groupe.id)).success).toBe(true);
+    expect(parserSousCatalogue(traitInstanceSchema, pose('@p'), catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(traitPoseDeSceneSchema, pose('@p'), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(traitPoseDeSceneSchema, pose(groupe.id), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('un type qui n’admet que l’individu refuse un Groupe, dans les deux régimes', () => {
     const groupeSeul = { id: traitIndividuSeul!.id, arg: groupe.id };
-    expect(traitInstanceSchema.safeParse(groupeSeul).success).toBe(false);
-    expect(traitPoseDeSceneSchema.safeParse(groupeSeul).success).toBe(false);
-    expect(traitPoseDeSceneSchema.safeParse({ id: traitIndividuSeul!.id, arg: '@p' }).success).toBe(true);
+    expect(parserSousCatalogue(traitInstanceSchema, groupeSeul, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(traitPoseDeSceneSchema, groupeSeul, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(traitPoseDeSceneSchema, { id: traitIndividuSeul!.id, arg: '@p' }, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('la fiche du PNJ porte la Cible d’individu, qui déclenche à la rencontre du personnage nommé', () => {
@@ -166,14 +168,14 @@ describe('le statbloc de scène à `@id` (EDOC 11 l.648), jusqu’à la rencontr
 
 describe('l’op psy de donnée : sa Cible est un Groupe, dans tout document', () => {
   it('admet un Groupe, refuse un personnage, un `@id`, et un Groupe à un type d’individus seuls', () => {
-    expect(gameOpSchema.safeParse({ op: 'grantPsychTrait', psychType: { id: mixte!.id }, cible: { id: groupe.id } }).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'grantPsychTrait', psychType: { id: mixte!.id }, cible: { id: groupe.id } }, catalogueDuProcessus()).success).toBe(true);
     for (const op of [
       { op: 'grantPsychTrait', psychType: { id: mixte!.id }, cible: { personnage: 'p' } },
       { op: 'beginPsych', type: { id: mixte!.id }, cible: { personnage: 'p' } },
       { op: 'grantPsychTrait', psychType: { id: mixte!.id }, cible: { id: '@p' } },
       { op: 'grantPsychTrait', psychType: { id: individuSeul!.id }, cible: { id: groupe.id } },
     ]) {
-      const refus = gameOpSchema.safeParse(op);
+      const refus = parserSousCatalogue(gameOpSchema, op, catalogueDuProcessus());
       expect(refus.success).toBe(false);
       expect(refus.error?.issues.map((i) => i.path[0])).toContain('cible');
     }
@@ -197,9 +199,9 @@ describe('l’op psy de donnée : sa Cible est un Groupe, dans tout document', (
     }).sort((a, b) => a.taille - b.taille);
     expect(lus.length, 'aucun document du catalogue ne porte d’op psy à Cible').toBeGreaterThan(0);
     const { d, donnee } = lus[0];
-    expect(d.schema.safeParse(donnee).success).toBe(true);
+    expect(parserSousCatalogue(d.schema, donnee, catalogueDuProcessus()).success).toBe(true);
     opPsyACible(donnee)!.cible = { personnage: 'p' };
-    const refus = d.schema.safeParse(donnee);
+    const refus = parserSousCatalogue(d.schema, donnee, catalogueDuProcessus());
     expect(refus.success).toBe(false);
     expect(refus.error?.issues.map((i) => i.path[i.path.length - 1])).toContain('cible');
   });
@@ -211,19 +213,19 @@ describe('l’op psy de donnée : sa Cible est un Groupe, dans tout document', (
     const [scene] = projet.scenes;
     const personnage = scene.entities[0].id;
     scene.entities.push({ id: 'pnj-cible', kind: 'personnage', pos: { x: 1, y: 1 }, statblock: statblocAvec(`@${personnage}`) });
-    expect(projetDoc.schema.safeParse(projet).success).toBe(true);
+    expect(parserSousCatalogue(projetDoc.schema, projet, catalogueDuProcessus()).success).toBe(true);
     scene.triggers.push({ id: 'pose-cible', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'grantPsychTrait', psychType: { id: mixte!.id }, cible: { personnage } }] } } });
-    expect(projetDoc.schema.safeParse(projet).success).toBe(false);
+    expect(parserSousCatalogue(projetDoc.schema, projet, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('une péripétie de route refuse la Cible d’individu, à l’op comme au statbloc', () => {
     const peril = (effect: unknown) => ({ label: 'Péril', chancePct: 10, effects: [effect] });
     const op = (cible: object) => ({ type: 'ops', ops: [{ op: 'grantPsychTrait', psychType: { id: mixte!.id }, cible }] });
     const possession = (arg: string) => ({ type: 'givePossession', nature: 'bete', ref: { custom: statblocAvec(arg) } });
-    expect(routePerilSchema.safeParse(peril(op({ id: groupe.id }))).success).toBe(true);
-    expect(routePerilSchema.safeParse(peril(op({ personnage: 'p' }))).success).toBe(false);
-    expect(routePerilSchema.safeParse(peril(possession(groupe.id))).success).toBe(true);
-    expect(routePerilSchema.safeParse(peril(possession('@p'))).success).toBe(false);
+    expect(parserSousCatalogue(routePerilSchema, peril(op({ id: groupe.id })), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(routePerilSchema, peril(op({ personnage: 'p' })), catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(routePerilSchema, peril(possession(groupe.id)), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(routePerilSchema, peril(possession('@p')), catalogueDuProcessus()).success).toBe(false);
   });
 });
 

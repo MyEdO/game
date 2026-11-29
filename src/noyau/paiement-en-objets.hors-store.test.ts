@@ -1,0 +1,77 @@
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { ouvrirLeBanc, capterLeJournal, type Banc } from './banc.testkit';
+import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
+import { emptyScene } from './monde/scene';
+import { applyEffects } from './combatEffects';
+import { condCtx } from './bourseFlow';
+import { evalCondition } from '../engine/flowCore';
+import { avecObjet, itemFromTrappingById, unitesDuTrapping } from '../engine/items';
+import { applyOps } from '../engine/ops';
+import { makeRNG } from '../engine/dice';
+import type { Effect } from '../data/schemas/defs-scenes/effets';
+import type { Combatant } from '../engine/types';
+import { t } from '../i18n';
+import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
+import { emptyNarratif } from './monde/campaignNarratif';
+
+const TROPHEE = 'trophee';
+
+let banc: Banc;
+const get = () => banc.getState();
+const set: Banc['setState'] = (e) => banc.setState(e);
+
+/** Le héros `h` portant `n` Trophées, un objet par unité ; `paquet` en ajoute un seul de cette quantité. */
+function porteur(h: Combatant, n: number, paquet?: number): Combatant {
+  let c = h;
+  for (let i = 0; i < n; i++) c = avecObjet(c, itemFromTrappingById(TROPHEE, idsDeTest)!);
+  if (paquet) c = avecObjet(c, { ...itemFromTrappingById(TROPHEE, idsDeTest)!, qty: paquet });
+  return c;
+}
+
+const payer = (count: number, objet = TROPHEE): Effect => ({ type: 'ops', on: 'groupe', ops: [{ op: 'payerEnObjets', objet: { id: objet }, count }] });
+const stocks = () => get().party.map((h) => unitesDuTrapping([h], TROPHEE));
+
+beforeEach(() => {
+  banc = ouvrirLeBanc();
+  const [a, b, c] = tousLesHerosDeScenario(idsDeTest);
+  set({
+    party: [porteur(a, 2), porteur(b, 1), porteur(c, 0, 3)],
+    scene: { ...emptyScene('hameau', 2, 2), label: 'Hameau', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
+    battle: null, flags: {}, journal: [],
+  });
+});
+
+describe('payer en objets : un coût en trapping prélevé sur les inventaires du groupe, tout ou rien (#5305)', () => {
+  it('prélève 5 Trophées répartis sur trois héros, dans l’ordre du groupe, puis refuse ce qui dépasse le stock', () => {
+    expect(stocks(), 'prémisse : 2 + 1 + un paquet de 3').toEqual([2, 1, 3]);
+    const journal = capterLeJournal(banc);
+
+    applyEffects(get, set, [payer(5)]);
+    expect(stocks()).toEqual([0, 0, 1]);
+    expect(get().party[2].items!.filter((i) => i.trappingId === TROPHEE).map((i) => i.qty)).toEqual([1]);
+    expect(journal).toContain(t('eff.paiementEnObjets', { n: 5, item: 'Trophée' }));
+
+    applyEffects(get, set, [payer(2)]);
+    expect(stocks()).toEqual([0, 0, 1]);
+    expect(journal).toContain(t('eff.paiementEnObjetsRefuse', { n: 2, item: 'Trophée', stock: 1 }));
+  });
+
+  it('un objet de campagne se nomme par la campagne dans la ligne du journal', () => {
+    set({ campaignNarratif: { ...emptyNarratif(), objets: [objetDeCampagne({ id: 'cle-du-hameau', label: 'Clé du hameau' })] } });
+    const journal = capterLeJournal(banc);
+    applyEffects(get, set, [payer(1, 'cle-du-hameau')]);
+    expect(journal).toContain(t('eff.paiementEnObjetsRefuse', { n: 1, item: 'Clé du hameau', stock: 0 }));
+  });
+
+  it('la Condition `hasItem` compte les unités qu’un paiement prélève, paquet compris', () => {
+    expect(evalCondition({ kind: 'hasItem', objet: { id: TROPHEE }, count: 6 }, condCtx(get))).toBe(true);
+    expect(evalCondition({ kind: 'hasItem', objet: { id: TROPHEE }, count: 7 }, condCtx(get))).toBe(false);
+  });
+
+  it('l’op est inerte dans `applyOps` : le paiement se résout à la feuille d’Effet', () => {
+    const h = get().party[0];
+    expect(applyOps(h, [{ op: 'payerEnObjets', objet: { id: TROPHEE }, count: 1 }], { idNeuf: idsDeTest, rng: makeRNG(1) } as never).lignes).toEqual([]);
+    expect(unitesDuTrapping([h], TROPHEE)).toBe(2);
+  });
+});

@@ -5,6 +5,8 @@ import { vehicleCombatant } from '../engine/vehicle';
 import { shipHitLocation } from '../engine/combat';
 import { rigDuNavire } from '../engine/shipBuild';
 import { shipCritSet, shipCritSetIds } from './shipCriticals';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 /** MDG 12 l.86-103 */
 const EXEMPLES_DE_BATEAUX = [
@@ -47,11 +49,11 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
 
   it.each([undefined, null, 0])('le schéma refuse un Mouvement fluvial de %s dans un gabarit déclaré', (fluvialMovement) => {
     const barque = findVehicleById('barque-fluviale')!;
-    expect(schemaDesVehicules.safeParse([{ ...barque, ship: { ...barque.ship!, fluvialMovement } }]).success).toBe(false);
+    expect(parserSousCatalogue(schemaDesVehicules, [{ ...barque, ship: { ...barque.ship!, fluvialMovement } }], catalogueDuProcessus()).success).toBe(false);
   });
 
   it('le schéma accepte une coque maritime sans gabarit fluvial', () => {
-    expect(schemaDesVehicules.safeParse([findVehicleById('cogue')]).success).toBe(true);
+    expect(parserSousCatalogue(schemaDesVehicules, [findVehicleById('cogue')], catalogueDuProcessus()).success).toBe(true);
   });
 
   it('les bateaux de la table n’occupent qu’une fiche par type', () => {

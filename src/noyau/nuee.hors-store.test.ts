@@ -6,7 +6,7 @@ import { attackModifiers } from '../engine/combat';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { engage } from '../engine/engagement';
-import { buildEncounter } from './monde/encounterAuthoring';
+import { avecRencontres } from './monde/encounterAuthoring';
 import { testScene } from '../scenes/test-fixture';
 import type { Scene } from './monde/scene';
 import { initialNet } from './etat';
@@ -69,20 +69,20 @@ function nueeStatblock(avecTrait: boolean): CustomStatblock {
 /** Scène : départ du groupe + la Nuée (statbloc d'auteur) + un mutant TÉMOIN, Engagé avec le héros
  *  mais jamais avec la Nuée. */
 function nueeScene(avecTrait = true): { scene: Scene; nueeId: string; temoinId: string } {
-  const enc = buildEncounter({
+  const decor = testScene();
+  const scene = avecRencontres({
+    ...decor,
+    id: 'test-nuee',
+    entities: decor.entities.filter((e) => e.kind === 'heroStart'),
+  }, [{
     id: ENC_NUEE,
     enemies: [
       { statblock: nueeStatblock(avecTrait), pos: { x: 16, y: 11 } },
       { creature: { id: 'mutant' }, pos: { x: 19, y: 13 } },
     ],
-  });
-  const scene: Scene = {
-    ...testScene(),
-    id: 'test-nuee',
-    entities: [...testScene().entities.filter((e) => e.kind === 'heroStart'), ...enc.entities],
-    encounters: [enc.encounter],
-  };
-  return { scene, nueeId: enc.entities[0].id, temoinId: enc.entities[1].id };
+  }]);
+  const [nuee, temoin] = scene.encounters[0].members!;
+  return { scene, nueeId: nuee.entityId, temoinId: temoin.entityId };
 }
 
 function startNuee(scene: Scene) {

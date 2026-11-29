@@ -34,19 +34,31 @@ function classeDe(action: string): ClasseCoop | undefined {
   return (CLASSE_DES_ACTIONS_DU_NOYAU as Readonly<Record<string, ClasseCoop>>)[action] ?? (VERBES_DE_JET_COOP.has(action) ? 'invité' : undefined);
 }
 
+/** Le refus du siège LOCAL (`net.mySeat`) pour l'appel `appel`, par la route de son verbe (`intentAllowedFor`), celle qui
+ *  juge son intention chez l'hôte : afficher et agir ne répondent pas différemment (#5298). `null` en solo, pour un verbe
+ *  que la table ne route pas au siège (ni `invité`, ni de jet, ni `monde`), ou que la route donne à ce siège ; le geste
+ *  qu'elle donne au siège du monde dit le refus de la décision de groupe (`refusDeDecisionDeGroupe`), tout autre
+ *  `coop.intentRefused`. */
+export function refusDuSiege(s: Jeu, appel: { type: string; args?: readonly unknown[] }): string | null {
+  if (s.net.mode === 'local') return null;
+  const classe = classeDe(appel.type);
+  if (classe !== 'invité' && classe !== 'monde') return null;
+  const args = [...(appel.args ?? [])];
+  if (intentAllowedFor(s, s.net.mySeat, appel.type, args)) return null;
+  return (intentAllowedFor(s, worldSeat(s), appel.type, args) ? refusDeDecisionDeGroupe(s) : null) ?? t('coop.intentRefused');
+}
+
 /** Le refus de l'intention au siège qui l'envoie, avant tout effet ou envoi ; `null` : elle se joue ou part.
- *  - un verbe `monde` sans siège : le refus du siège qui ne tient pas la décision de groupe (`refusDeDecisionDeGroupe`) ;
- *    porté d'un siège, la route du monde le juge chez l'hôte (`appliquerLIntentionDUnSiege`) ;
- *  - chez l'hôte, un verbe `invité` ou de jet sans siège : la route du verbe au siège local (`intentAllowedFor`), la
- *    même qui y juge l'intention d'un siège (#5287) ; le geste qu'elle donne au siège du monde dit le refus de la
- *    décision de groupe, comme la fenêtre qui l'offre. Chez un invité, l'intention part : l'hôte la juge ;
+ *  - sans siège, un verbe `monde`, et chez l'hôte un verbe `invité` ou de jet : le refus du siège local
+ *    (`refusDuSiege`), la même route qui juge l'intention d'un siège chez l'hôte (#5287). Chez un invité, l'intention
+ *    d'un verbe `invité` part : l'hôte la juge ; portée d'un siège, la route la juge chez l'hôte
+ *    (`appliquerLIntentionDUnSiege`) ;
  *  - chez un invité, une intention qui porte un siège (#3009), ou dont le verbe est de classe `hôte` (#2895). */
 export function refusDeLIntention(s: Jeu, intention: { type: string; args?: readonly unknown[]; siege?: number }): string | null {
   const classe = classeDe(intention.type);
-  if (classe === 'monde' && intention.siege === undefined) return refusDeDecisionDeGroupe(s);
-  const args = [...(intention.args ?? [])];
-  if (classe === 'invité' && intention.siege === undefined && s.net.mode === 'hote' && !intentAllowedFor(s, s.net.mySeat, intention.type, args)) {
-    return (intentAllowedFor(s, worldSeat(s), intention.type, args) ? refusDeDecisionDeGroupe(s) : null) ?? t('coop.intentRefused');
+  if (intention.siege === undefined && (classe === 'monde' || s.net.mode === 'hote')) {
+    const refus = refusDuSiege(s, intention);
+    if (refus) return refus;
   }
   if (s.net.mode !== 'invite') return null;
   if (intention.siege !== undefined) return t('coop.siegeHoteSeul');

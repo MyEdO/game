@@ -13,6 +13,8 @@ import { mesureDuParse } from '../grammaire/ref';
 import { versDisque } from '../grammaire/prose';
 import lieuxServicesJson from '../../lieux-services.json';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
+import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Entite = Record<string, unknown>;
 type Projet = Omit<typeof paquetDeTest, 'scenes'> & { scenes: (Omit<(typeof paquetDeTest.scenes)[number], 'entities'> & { entities: Entite[] })[] };
@@ -22,7 +24,7 @@ const RANG_MARCHAND = paquetDeTest.scenes[RANG_SCENE].entities.length;
 const RANG_FORGERON = lieuxServicesJson.findIndex((s) => s.id === 'forgeron');
 
 const messages = (schema: z.ZodType, doc: unknown): string => {
-  const r = schema.safeParse(doc);
+  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? '' : r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`).join('\n');
 };
@@ -57,20 +59,20 @@ const PORTEURS = [
 
 describe('#2968 L17 — archétype de marchand et service de lieu désignés par `ref(type)`', () => {
   it('les documents livrés parsent', () => {
-    expect(schemaServices.safeParse(lieuxServicesJson).success).toBe(true);
-    for (const lu of [paquetDeTest]) expect(projetSchema.safeParse(versDisque(lu)).success).toBe(true);
+    expect(parserSousCatalogue(schemaServices, lieuxServicesJson, catalogueDuProcessus()).success).toBe(true);
+    for (const lu of [paquetDeTest]) expect(parserSousCatalogue(projetSchema, versDisque(lu), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('chaque référence est un slot au parse de mesure, à son path', () => {
     const doc = versDisque(projet(() => {}));
-    expect(projetSchema.safeParse(doc).success).toBe(true);
-    const paths = (type: string) => mesureDuParse(projetSchema, doc).reperes.filter((r) => r.type === type).map((r) => r.path.join('.'));
+    expect(parserSousCatalogue(projetSchema, doc, catalogueDuProcessus()).success).toBe(true);
+    const paths = (type: string) => jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(projetSchema, doc)).reperes.filter((r) => r.type === type).map((r) => r.path.join('.'));
     expect(paths('merchant')).toEqual([`scenes.${RANG_SCENE}.entities.${RANG_MARCHAND}.merchant.archetype.id`]);
     expect(paths('serviceDeLieu')).toEqual(['worldMap.places.0.services.0.kind.id', 'worldMap.places.0.services.1.kind.id']);
   });
 
   it.each(PORTEURS)('$porteur : une référence connue parse', ({ schema, avec, connue }) => {
-    expect(schema.safeParse(versDisque(avec({ id: connue }))).success).toBe(true);
+    expect(parserSousCatalogue(schema, versDisque(avec({ id: connue })), catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each(PORTEURS)('$porteur : une référence inconnue est refusée à son path, son catalogue nommé', ({ schema, avec, chemin, catalogue }) => {
@@ -82,12 +84,12 @@ describe('#2968 L17 — archétype de marchand et service de lieu désignés par
   });
 
   it.each(PORTEURS)('$porteur : une référence écrite en id nu est refusée', ({ schema, avec, connue }) => {
-    expect(schema.safeParse(versDisque(avec(connue))).success).toBe(false);
+    expect(parserSousCatalogue(schema, versDisque(avec(connue)), catalogueDuProcessus()).success).toBe(false);
   });
 
   it('les services d’un lieu forment une liste : chaque service se juge au catalogue', () => {
     const avecServices = (kinds: readonly string[]) => projet((c) => Object.assign(c.worldMap.places[1], { services: kinds.map((id) => ({ id, kind: { id } })) }));
-    expect(projetSchema.safeParse(versDisque(avecServices(['auberge', 'guilde', 'temple']))).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, versDisque(avecServices(['auberge', 'guilde', 'temple'])), catalogueDuProcessus()).success).toBe(true);
     expect(messages(projetSchema, versDisque(avecServices(['auberge', 'service-inexistant'])))).toContain(
       'worldMap.places.1.services.1.kind.id « service-inexistant » est absent du catalogue des services de lieu',
     );

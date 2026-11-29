@@ -5,6 +5,8 @@ import { OPTIONAL_RULES, rule, ruleDef, resetRule, type OptionalRule } from './p
 import { books, ouvertParSaRegle, findCareerById } from '../data';
 import { ecartsDeLaRegle, schema } from '../data/schemas/defs/reglesOptionnelles';
 import { ref } from '../data/schemas/grammaire/ref';
+import { jugerSousCatalogue, parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /**
  * Le registre des RÈGLES OPTIONNELLES est une DONNÉE (V9 #1318) : `src/engine/policy.ts` n'en garde
@@ -53,7 +55,7 @@ describe('registre des règles optionnelles — LU de src/data/reglesOptionnelle
     const carriere = findCareerById('chevaucheur-de-blaireau')!;
     expect(ouvertParSaRegle(carriere)).toBe(Boolean(rule(carriere.gatedByRule!.id)));
 
-    const competence = ref('skill').parse({ id: 'athletisme' });
+    const competence = jugerSousCatalogue(catalogueDuProcessus(), () => ref('skill').parse({ id: 'athletisme' }));
     expect(() => {
       // @ts-expect-error — l’identifiant vient du catalogue des compétences.
       rule(competence.id);
@@ -101,8 +103,8 @@ describe('registre des règles optionnelles — LU de src/data/reglesOptionnelle
     expect(ecartsDeLaRegle({ kind: 'mode', options: ['a', 'b'], default: 'a', libelles: { c: 'C' } })).toEqual(['libelles : « c » n\'est pas un choix de la règle']);
     expect(ecartsDeLaRegle({ kind: 'param', min: 0, max: 100, default: 30, modificateur: 'malus' })).toEqual([]);
     const drapeau = { id: 'sonde', type: 'reglesOptionnelles', label: 'Sonde', ref: 'LDB 12', group: 'Tests', source: { book: 'livre-de-base', page: 150 }, kind: 'flag', default: true };
-    expect(schema.safeParse([drapeau]).error?.issues).toBeUndefined();
-    const refus = schema.safeParse([{ ...drapeau, modificateur: 'bonus' }]).error?.issues.map((i) => i.message) ?? [];
+    expect(parserSousCatalogue(schema, [drapeau], catalogueDuProcessus()).error?.issues).toBeUndefined();
+    const refus = parserSousCatalogue(schema, [{ ...drapeau, modificateur: 'bonus' }], catalogueDuProcessus()).error?.issues.map((i) => i.message) ?? [];
     expect(refus, 'un `modificateur` hors d’un `param`').toEqual([expect.stringMatching(/« modificateur » n’appartient qu’au\(x\) cas kind « param »/)]);
   });
 

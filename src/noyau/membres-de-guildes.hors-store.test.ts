@@ -21,6 +21,8 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { catalogEntryOf } from './merchantFlow';
 import { emptyScene } from './monde/scene';
 import { intentAllowedFor } from './netOwnership';
+import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const MEDECIN = 'medecin-du-bourg';
 const LICENCE = 'licence-guilde-des-medecins';
@@ -59,9 +61,9 @@ function monterMarche({ licence = LICENCE, actif = true, coop = false, gmSeat, s
   banc.setState({ party: [hote, porteur], scene, gameTime: JOUR, net });
   setRule('marche-membres-de-guildes', actif);
   if (licence !== null) {
-    applyEffects(g, banc.setState, [giveTrappingSchema.parse({
+    applyEffects(g, banc.setState, [jugerSousCatalogue(catalogueDuProcessus(), () => giveTrappingSchema.parse({
       type: 'giveTrapping', objet: { id: licence }, heroId: PORTEUR,
-    })]);
+    }))]);
     expect(g().party.find((h) => h.id === PORTEUR)?.items?.map((i) => i.trappingId)).toContain(licence);
   }
 

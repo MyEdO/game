@@ -16,6 +16,8 @@ import { runFlow } from '../combatEffects';
 import { newDraft, withSpecies } from '../creation/brouillon';
 import { fillDraftDefaults } from '../creation/defauts';
 import type { HerosEngage } from '../creation/engagement';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -67,7 +69,7 @@ const LETTRE = '*Cher Herr Lieberung,*\n\nKastor Lieberung, dernier des Lieberun
 
 describe('identitesResolues + nommer — le paquet suit le héros désigné', () => {
   it('le narratif de ce test PARSE', () => {
-    expect(narratifSchema.safeParse(narratif()).success).toBe(true);
+    expect(parserSousCatalogue(narratifSchema, narratif(), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('naine désignée : « Kastor Lieberung » devient « Kallar Linkassniz », le reste de la lettre suit', () => {

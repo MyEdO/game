@@ -23,6 +23,7 @@ import { choixDuChamp } from '../sceneEditLecture';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { avecLaValeur } from '../edition/formulaire';
 import { champsOfferts, choixDuNoeud, bornesDuNoeud, formeAuPoint } from './editFields';
+import { parserSousCatalogue, jugerSousCatalogue } from '../../data/schemas/catalogue/references';
 
 /** Le catalogue sous lequel le formulaire juge chaque parse. */
 const CAT = catalogueDuProcessus();
@@ -76,8 +77,8 @@ describe('les Conditions et le Test de Talent offrent les choix de leur schéma'
     expect(choix).not.toContain(inconnue);
     expect(avecLaValeur(conditionSchema, condition, [champ], valeur, () => undefined, CAT)).toMatchObject({ ok: true });
     expect(avecLaValeur(conditionSchema, condition, [champ], inconnue, () => undefined, CAT)).toMatchObject({ ok: false });
-    expect(conditionSchema.safeParse(condition).success).toBe(true);
-    expect(conditionSchema.safeParse({ ...condition, [champ]: inconnue }).success).toBe(false);
+    expect(parserSousCatalogue(conditionSchema, condition, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(conditionSchema, { ...condition, [champ]: inconnue }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('ne présente pas un champ de CombatFeature qui ne peut valoir vrai', () => {
@@ -110,14 +111,14 @@ describe('Condition de possession d’un objet', () => {
 
   it('dans le Compendium, une référence désigne un objet instanciable du catalogue', () => {
     const linguistique = talents.find((talent) => talent.id === 'linguistique')!;
-    const essai = (id: string) => talentsSchema.safeParse([{
+    const essai = (id: string) => parserSousCatalogue(talentsSchema, [{
       ...linguistique,
       test: { ...linguistique.test, matches: [{ skill: { id: 'langue' }, when: condition(id) }] },
-    }]);
+    }], catalogueDuProcessus());
     expect(essai('corde').success).toBe(true);
     expect(essai('chambre-commune-nuit').error?.issues[0].message).toMatch(/service/);
     expect(essai('objet-inconnu').error?.issues[0].message).toMatch(/absent du catalogue des objets/);
-    expect(conditionSchema.safeParse(recast({ kind: 'always' }, 'hasItem')).success).toBe(true);
+    expect(parserSousCatalogue(conditionSchema, recast({ kind: 'always' }, 'hasItem'), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('le projet valide les deux porteurs, et l’éditeur offre le catalogue et les objets de la campagne', () => {
@@ -129,12 +130,12 @@ describe('Condition de possession d’un objet', () => {
     const projet = { type: 'projet', id: 'sonde', label: 'Projet de sonde', maison: 'Sonde', versionContenu: 1, scenes: [{ ...scene, triggers: [declencheur] }], narratif };
     const cadre = { scene, projet, source: { manifeste: null, chapitres: {} }, catalogue: catalogueDuProcessus() };
 
-    expect(projetSchema.safeParse(projet).success).toBe(true);
-    expect(mesureDuParse(projetSchema, projet).reperes.filter((r) => r.type === 'local:narratif.objets').map((r) => r.path)).toEqual([
+    expect(parserSousCatalogue(projetSchema, projet, catalogueDuProcessus()).success).toBe(true);
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(projetSchema, projet)).reperes.filter((r) => r.type === 'local:narratif.objets').map((r) => r.path)).toEqual([
       ['scenes', 0, 'triggers', 0, 'when', 'objet', 'id'],
       ['narratif', 'cloture', 'when', 'objet', 'id'],
     ]);
-    expect(projetSchema.safeParse({ ...projet, narratif: { ...narratif, objets: [] } }).error?.issues).toEqual([
+    expect(parserSousCatalogue(projetSchema, { ...projet, narratif: { ...narratif, objets: [] } }, catalogueDuProcessus()).error?.issues).toEqual([
       expect.objectContaining({ path: ['scenes', 0, 'triggers', 0, 'when', 'objet', 'id'] }),
       expect.objectContaining({ path: ['narratif', 'cloture', 'when', 'objet', 'id'] }),
     ]);
@@ -183,7 +184,7 @@ describe('Statut d’interlocuteur décomposé (`vsStatus`)', () => {
       { valeur: 'favorable', libelle: 'Favorable' },
       { valeur: 'hostile', libelle: 'Hostile' },
     ]);
-    expect(testDeSceneSchema.parse(avecStatut)).toEqual(avecStatut);
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => testDeSceneSchema.parse(avecStatut))).toEqual(avecStatut);
     expect(avecLaValeur(testDeSceneSchema, avecStatut, ['avisSurLeStatut'], 'hostile', () => undefined, CAT)).toEqual({
       ok: true,
       valeur: { ...avecStatut, avisSurLeStatut: 'hostile' },

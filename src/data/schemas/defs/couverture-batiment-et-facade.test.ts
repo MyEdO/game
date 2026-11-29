@@ -11,11 +11,13 @@ import { sceneSchema } from '../defs-scenes/scene';
 import buildingsJson from '../../buildings.json';
 import semencesJson from '../../semences-de-scene.json';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Entree = Record<string, unknown>;
 
 const messages = (schema: z.ZodType, doc: unknown): string => {
-  const r = schema.safeParse(doc);
+  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
 };
@@ -46,13 +48,13 @@ const PORTEURS = [
 
 describe('#2968 L12 — couverture, type de bâtiment et façade désignés par `ref(type)`', () => {
   it('le paquet de test parse', () => {
-    expect(schemaBuildings.safeParse(buildingsJson).success).toBe(true);
-    expect(schemaSemences.safeParse(semencesJson).success).toBe(true);
-    for (const scene of paquetDeTest.scenes) expect(sceneSchema.safeParse(scene).success, scene.id).toBe(true);
+    expect(parserSousCatalogue(schemaBuildings, buildingsJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schemaSemences, semencesJson, catalogueDuProcessus()).success).toBe(true);
+    for (const scene of paquetDeTest.scenes) expect(parserSousCatalogue(sceneSchema, scene, catalogueDuProcessus()).success, scene.id).toBe(true);
   });
 
   it.each(PORTEURS)('$porteur : une référence connue parse', ({ schema, doc, connue }) => {
-    expect(schema.safeParse(doc({ id: connue })).success).toBe(true);
+    expect(parserSousCatalogue(schema, doc({ id: connue }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each(PORTEURS)('$porteur : une référence inconnue est refusée, son catalogue nommé', ({ schema, doc, refus }) => {
@@ -60,7 +62,7 @@ describe('#2968 L12 — couverture, type de bâtiment et façade désignés par 
   });
 
   it.each(PORTEURS)('$porteur : une référence écrite en id nu est refusée', ({ schema, doc, connue }) => {
-    expect(schema.safeParse(doc(connue)).success).toBe(false);
+    expect(parserSousCatalogue(schema, doc(connue), catalogueDuProcessus()).success).toBe(false);
   });
 
   it.each(PORTEURS.filter((p) => p.refus === COUVERTURE))('$porteur : une matière hors de la toiture est refusée, sa sous-liste nommée', ({ schema, doc }) => {
@@ -71,6 +73,6 @@ describe('#2968 L12 — couverture, type de bâtiment et façade désignés par 
     const scene = sceneAuCorps((c) => masses(c, (m, i) => ({ ...m, material: { id: i === 1 ? 'cible-inexistante' : 'tuile' } })));
     expect(((scene.architecture as Entree[])[0].masses as Entree[]).length, 'un corps à une seule masse ne fait pas une liste').toBeGreaterThan(1);
     expect(messages(sceneSchema, scene)).toContain(`« cible-inexistante » ${COUVERTURE}`);
-    expect(sceneSchema.safeParse(sceneAuCorps((c) => masses(c, (m) => ({ ...m, material: { id: 'tuile' } })))).success).toBe(true);
+    expect(parserSousCatalogue(sceneSchema, sceneAuCorps((c) => masses(c, (m) => ({ ...m, material: { id: 'tuile' } }))), catalogueDuProcessus()).success).toBe(true);
   });
 });

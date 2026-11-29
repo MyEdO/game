@@ -12,7 +12,7 @@ import { applyCast, applyFocusInterruption, applyMiscast, useSpellComponent } fr
 import { refusDeDesignation } from './partyFlow';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { buildEncounter } from './monde/encounterAuthoring';
+import { avecRencontres } from './monde/encounterAuthoring';
 import { creatureToCombatant, spawnEnemy } from './monde/spawn';
 import { findCreatureById, findSpellById } from '../data';
 import { pretire } from '../data/pregens';
@@ -173,14 +173,15 @@ describe('liaison d’un PNJ au spawn : ses Sorts connus dans l’ordre, en cycl
   });
 
   it('Middenheim 02 l.2566-70 : Kanker Flett apparaît avec ses composants et son équipement de fiche', () => {
-    const { entities, encounter } = buildEncounter({
+    const decor = testScene();
+    const scene = avecRencontres({ ...decor, entities: decor.entities.filter((e) => e.kind === 'heroStart') }, [{
       id: 'kanker', enemies: [{ creature: { id: 'kanker-flett' }, pos: { x: 16, y: 11 } }],
-    });
-    const scene = testScene();
+    }]);
+    const [encounter] = scene.encounters;
     banc.setState({ party: [mage()] });
-    banc.getState().lancerLaScene({ ...scene, entities: [...scene.entities.filter((e) => e.kind === 'heroStart'), ...entities], encounters: [encounter] });
+    banc.getState().lancerLaScene(scene);
     banc.getState().lancerLeCombat(encounter.id);
-    const c = banc.getState().battle!.combatants.find((personnage) => personnage.id === entities[0].id)!;
+    const c = banc.getState().battle!.combatants.find((personnage) => personnage.id === encounter.members![0].entityId)!;
     expect(composants(c).map((it) => it.sortLie)).toEqual([
       'flot-de-corruption', 'malediction-de-douleur-paralysante', 'menace-rampante', 'infecte-benediction',
     ]);

@@ -117,10 +117,12 @@ const activiteChoisie = (s: Jeu, pid: IdDeHeros) => {
 
 /** La fin de séance ouverte, sur le héros `pid` d'une case de héros (hors de toute rangée : tout héros). */
 const seanceOuverte = (s: Jeu, pid: IdDeHeros | undefined): boolean => !!s.finDeSeance && (pid === undefined || herosDeLaSeance(s).some((h) => h.id === pid));
+/** Une case de la fin de séance, fermée sans siège MJ (#5295). */
+const caseDeLaSeance = ouiNon(seanceOuverte, (s) => (s.net.gmSeat === undefined ? t('finDeSeance.refus.sansMJ') : null));
 /** La case `axe` du groupe de la fin de séance. */
-const caseDuGroupe = (axe: AxeDuGroupe) => reglage('finDeSeance', axe, ouiNon(seanceOuverte), (s) => s.finDeSeance?.groupe[axe] ?? false);
+const caseDuGroupe = (axe: AxeDuGroupe) => reglage('finDeSeance', axe, caseDeLaSeance, (s) => s.finDeSeance?.groupe[axe] ?? false);
 /** La case `axe` du héros `pid` de la fin de séance. */
-const caseDuHeros = (axe: AxeDuHerosDeLaSeance) => reglage('finDeSeance', axe, ouiNon(seanceOuverte), (s, pid) => (pid === undefined ? null : s.finDeSeance?.heros[pid]?.[axe] ?? false));
+const caseDuHeros = (axe: AxeDuHerosDeLaSeance) => reglage('finDeSeance', axe, caseDeLaSeance, (s, pid) => (pid === undefined ? null : s.finDeSeance?.heros[pid]?.[axe] ?? false));
 
 /** L'article `id` du stock du marchand, nommé par son catalogue. */
 const article = (id: string): ValeurDuReglage => ouverte(id, garanti(catalogEntryOf(id), id, 'article du marchand').label);
@@ -442,7 +444,7 @@ export const OUVERTS_DU_CHOIX = {
   port: choixDuMarche('port'),
   marcheDeTerre: choixDuMarche('marcheDeTerre'),
   ecranDuLieu: { entrer: reglage('ecranDuLieu', 'entrer', (s) => entreesDuLieu(s).map((p) => ouverte(p.id, p.label, refusDEntrerAuPoint(s, p)))) },
-  // LDB 05 l.793-841, LDB 17 l.81 : chaque case se coche ou se décoche jusqu'à la fin de la séance, par le siège du monde.
+  // LDB 05 l.793-841, LDB 17 l.81 : chaque case se coche ou se décoche jusqu'à la fin de la séance, par le siège du MJ (#5295).
   finDeSeance: {
     ambitionCourte: caseDuGroupe('ambitionCourte'),
     ambitionLongue: caseDuGroupe('ambitionLongue'),

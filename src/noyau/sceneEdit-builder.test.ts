@@ -37,6 +37,7 @@ import { buildingRoofMaterial } from './monde/buildings';
 import { encloseRect } from './sceneEdit.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { ActionAuthoree, SceneEntity } from './monde/scene';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 
 /** Primitives pures consommées par le headless-editor `buildScene`. */
 
@@ -216,7 +217,7 @@ describe('renameActionAuthoree — l’unicité d’un id d’action se garde au
   it('vers un id LIBRE : renommé', () => {
     const suivant = renameActionAuthoree(deux(), 'crocheter', 'forcer');
     expect(suivant.map((a) => a.id)).toEqual(['fouiller', 'forcer']);
-    expect(sceneEntitySchema.safeParse(decor(suivant)).success, 'et le document reste lisible').toBe(true);
+    expect(parserSousCatalogue(sceneEntitySchema, decor(suivant), catalogueDuProcessus()).success, 'et le document reste lisible').toBe(true);
   });
 
   it('vers un id DÉJÀ PORTÉ : liste INCHANGÉE (même référence — c’est là que l’appelant lit le refus)', () => {
@@ -226,7 +227,7 @@ describe('renameActionAuthoree — l’unicité d’un id d’action se garde au
     expect(suivant.map((a) => a.id)).toEqual(['fouiller', 'crocheter']);
     // CE QUE LA GARDE ÉVITE — le document que l'écriture naïve aurait posé est refusé au parse.
     const double = avant.map((a) => (a.id === 'crocheter' ? { ...a, id: 'fouiller' } : a));
-    const verdict = sceneEntitySchema.safeParse(decor(double));
+    const verdict = parserSousCatalogue(sceneEntitySchema, decor(double), catalogueDuProcessus());
     expect(verdict.success, 'deux actions homonymes : un document que le schéma refuse').toBe(false);
     expect(JSON.stringify(verdict.error?.issues)).toContain('« fouiller » dupliqué');
   });

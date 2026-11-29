@@ -6,6 +6,8 @@ import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
 import { withBourseMoney } from '../engine/bourse';
 import type { MerchantState } from './merchantFlow';
 import { herosDeNaissance, poserVariantesDeNaissance, restaurerApparencesDeNaissance, varianteDeNaissance } from '../engine/apparenceNaissance.testkit';
+import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -22,7 +24,7 @@ const marchand = (): MerchantState => ({
   pendingDistribution: null, bargainBuy: null, bargainSell: null, bargainLocked: false,
 });
 const donner = (heroId: string, apparence?: { id: string }) =>
-  applyEffects(() => banc.getState(), banc.setState, [giveTrappingSchema.parse({ type: 'giveTrapping', objet: { id: 'arme-simple' }, heroId, ...(apparence ? { apparence } : {}) })]);
+  applyEffects(() => banc.getState(), banc.setState, [jugerSousCatalogue(catalogueDuProcessus(), () => giveTrappingSchema.parse({ type: 'giveTrapping', objet: { id: 'arme-simple' }, heroId, ...(apparence ? { apparence } : {}) }))]);
 
 beforeEach(() => {
   poserVariantesDeNaissance(varianteDeNaissance(), varianteDeNaissance({ id: 'naissance-humaine', especes: ['humains-reiklander'] }));

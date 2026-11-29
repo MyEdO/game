@@ -20,11 +20,13 @@ import speciesJson from '../../species.json';
 import skillsJson from '../../skills.json';
 import speciesRaceJson from '../../speciesRace.json';
 import actionsJson from '../../actions.json';
+import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Entree = Record<string, unknown>;
 
 const messages = (schema: z.ZodType, doc: unknown): string => {
-  const r = schema.safeParse(doc);
+  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? '' : r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`).join('\n');
 };
@@ -63,8 +65,8 @@ const PORTEURS = [
 describe('#2968 L18 — Type de Souffle, règle optionnelle requise et espèce d’apparence par défaut désignés par `ref(type)`', () => {
   it('les documents réels parsent, et leurs références sont des repères au parse de mesure', () => {
     const compte = (schema: z.ZodType, doc: unknown, type: string) => {
-      expect(schema.safeParse(doc).success).toBe(true);
-      return mesureDuParse(schema, doc).reperes.filter((r) => r.type === type).length;
+      expect(parserSousCatalogue(schema, doc, catalogueDuProcessus()).success).toBe(true);
+      return jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(schema, doc)).reperes.filter((r) => r.type === type).length;
     };
     expect(compte(schemaDomaines, domainsJson, 'breathType')).toBe(domainsJson.filter((d) => 'arcane' in d).length);
     expect(compte(schemaEspeces, speciesJson, 'regleOptionnelle')).toBe(speciesJson.filter((s) => 'gatedByRule' in s).length);
@@ -73,7 +75,7 @@ describe('#2968 L18 — Type de Souffle, règle optionnelle requise et espèce d
   });
 
   it.each(PORTEURS)('$porteur : une référence connue parse', ({ schema, avec, connue }) => {
-    expect(schema.safeParse(avec({ id: connue })).success).toBe(true);
+    expect(parserSousCatalogue(schema, avec({ id: connue }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each(PORTEURS)('$porteur : une référence inconnue est refusée à son path, son catalogue nommé', ({ schema, avec, chemin, catalogue }) => {
@@ -85,7 +87,7 @@ describe('#2968 L18 — Type de Souffle, règle optionnelle requise et espèce d
   });
 
   it.each(PORTEURS)('$porteur : une référence écrite en id nu est refusée', ({ schema, avec, connue }) => {
-    expect(schema.safeParse(avec(connue)).success).toBe(false);
+    expect(parserSousCatalogue(schema, avec(connue), catalogueDuProcessus()).success).toBe(false);
   });
 });
 
@@ -93,8 +95,8 @@ describe('#2968 L18 — action armée', () => {
   const RANG_SOIN = actionsJson.findIndex((a) => a.id === 'soins');
 
   it('`actions.json › armed` : `true` sur une action à mode parse, une chaîne ou une action sans mode est refusée', () => {
-    expect(schemaActions.safeParse(actionsJson).success).toBe(true);
-    expect(schemaActions.safeParse(retouche(actionsJson, RANG_SOIN, (e) => ({ ...e, armed: 'heal' }))).success).toBe(false);
+    expect(parserSousCatalogue(schemaActions, actionsJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schemaActions, retouche(actionsJson, RANG_SOIN, (e) => ({ ...e, armed: 'heal' })), catalogueDuProcessus()).success).toBe(false);
     expect(messages(schemaActions, retouche(actionsJson, RANG_SOIN, ({ mode: _mode, ...e }) => e))).toContain('action armée sans mode de ciblage');
   });
 });

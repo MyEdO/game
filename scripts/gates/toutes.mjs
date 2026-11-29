@@ -312,6 +312,8 @@ export const ECRIT_LU = {
       '`import.meta.main`. Les cas qui demandent une explication : `knip-exports-ratchet.mjs` (seul ' +
       '`--sync`, sous la porte de `main()`, écrirait la baseline ; scripts/ops/knip-exports-ratchet.test.mjs écrit et retire uniquement ses fixtures de configuration et de bibliothèque sous os.tmpdir()), `ruleset-main.mjs` (le corps du ruleset ' +
       'part par un fichier de os.tmpdir(), depuis `executer`, que les tests n’appellent jamais), ' +
+      '`projet.mjs` (#5233 : `poserLeProjet` écrit `projets/<nom>/`, `COUCHES` et `docs/architecture.md` dans le dépôt réel sous la porte `import.meta.main` seule ; ' +
+      'projet.test.mjs lui passe une copie de travail sous un mkdtempSync d’os.tmpdir(), où `src/` et `node_modules/` sont des liens symboliques en lecture, y écrit la config Vitest, chargée en natif sans temporaire (`--configLoader native`), et y lance Vitest sur la recette du projet posé, le cache de Vite sous cette copie, retirée par t.after), ' +
       '`suivi.mjs` et `suiviFichiers.mjs` (#2460) (ils écrivent `.git/suivi/<N>.json` et `<N>.mesure.json`, dans le répertoire git COMMUN et ' +
       'non dans l’arbre, sous sa porte ; ses tests lui passent un dossier de `mkdtempSync`), et `test/verrou.mjs` ' +
       'qu’il atteint (+1 écrivain le 2026-10-05, #2279 : le verrou `.<nom>.verrou` voisin du fichier écrit, le verrou de mesure `.<N>.mesure.verrou` (#2460), leur temporaire et leur reprise, dans ce même ' +
