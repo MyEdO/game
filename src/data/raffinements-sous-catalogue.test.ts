@@ -3,10 +3,10 @@
  * trait octroyé (`grantTrait`) et sa Cible tirée, la Cible d'un état psy posé (`beginPsych`), le Trait posé, la Cible
  * d'individu d'une péripétie de route (`refuserLesIndividus`), la prose
  * d'un livre extrait, l'apparence d'un objet, les jeux de races (`especes-aleatoires.json`), l'enjeu d'un dataset
- * (`catalogStakeSchema`), le billet d'une route (`mapRouteSchema`) et les règles d'un preset de personnage
- * (`compositionSchema`).
+ * (`catalogStakeSchema`), le billet d'une route (`mapRouteSchema`), les règles d'un preset de personnage
+ * (`compositionSchema`) et la collision d'un id narratif (`collisionneAvecLeGlobal`).
  * Fixtures : des traits, des états psy, un Groupe, un livre, un objet et son apparence, un Tableau des Obsessions, des
- * espèces, des enjeux, une manœuvre, une Activité, une météo, des véhicules, une garde-robe et une règle optionnelle DÉCLARÉS par la suite, seuls au catalogue (`catalogueDeTest`).
+ * espèces, des enjeux, une manœuvre, une Activité, une météo, des véhicules, une garde-robe, une règle optionnelle et une créature DÉCLARÉS par la suite, seuls au catalogue (`catalogueDeTest`).
  */
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
@@ -22,6 +22,8 @@ import { refMorte } from './schemas/grammaire/ref';
 import { traitInstanceSchema } from './schemas/grammaire/reference';
 import { mapRouteSchema, routePerilSchema } from './schemas/defs-scenes/worldmap';
 import { compositionSchema } from './schemas/defs/presets-de-personnage';
+import { narratifSchema } from './schemas/defs-scenes/narratif';
+import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { proseAdressable, refineProse } from './schemas/grammaire/prose';
 import { apparencesDObjetsSchema } from './schemas/grammaire/valeurs';
 import { tableTotale } from '../lib/tableTotale';
@@ -328,5 +330,21 @@ describe('les règles d’un preset (`compositionSchema`) se lisent dans la gard
 
   it('un objet du seul catalogue sans ensemble revêt les pièces qui couvrent ses localisations (`piecesCouvrant`)', () => {
     expect(fautes({ pieces: [PIECE_DE_TETE], objets: [OBJET_DE_TETE] })).toEqual([`objets.0 : « ${PIECE_DE_TETE} » est porté deux fois : déjà par pieces[0].`]);
+  });
+});
+
+describe('la collision d’un id narratif (`collisionneAvecLeGlobal`) se lit dans le catalogue passé', () => {
+  const CREATURE = 'creature-du-livre-de-test';
+  const SOUS_LA_CREATURE = catalogueDeTest({
+    'creatures.json': [{
+      id: CREATURE, type: 'creatures', label: 'Créature du livre de test', source: SOURCE, title: null, folder: null,
+      char: { B: 10 }, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' },
+    }],
+  });
+  const narratif = { ...emptyNarratif(), affaires: [{ id: CREATURE, titre: 'Affaire du livre de test' }] };
+
+  it('une affaire à l’id d’une créature du seul catalogue est refusée sous lui, admise sous un catalogue sans elle', () => {
+    expect(messages(narratifSchema, narratif, SOUS_LA_CREATURE)).toEqual([`l'id d'affaire « ${CREATURE} » collisionne avec un id de la règle globale (créature, possession, véhicule ou structure).`]);
+    expect(messages(narratifSchema, narratif)).toEqual([]);
   });
 });

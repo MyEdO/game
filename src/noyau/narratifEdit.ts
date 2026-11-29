@@ -11,6 +11,7 @@ import type { WorldMap } from './worldMap';
 import { LIBELLE_NARRATIF } from './codex/libellesNarratifs';
 import { t } from '../i18n';
 import { collisionneAvecLeGlobal, metaNarratif, type NarratifBlock } from '../data/schemas/defs-scenes/narratif';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { porteesOuvertes, sitesDeLaPortee } from '../data/schemas/grammaire/collection-cle';
 import { ouverts } from '../data/schemas/grammaire/descente';
@@ -70,9 +71,9 @@ function sousEntrees(narratif: NarratifBlock, cible: CibleNarrative): { famille:
 }
 
 /** Ce qui porte déjà l'id `candidat`, hors `cible` elle-même, nommé pour l'auteur ; `null` s'il est
- *  libre. Une entrée : toute entrée d'un registre (unicité inter-registres), puis la règle globale ; une
+ *  libre. Une entrée : toute entrée d'un registre (unicité inter-registres), puis la règle globale sous `cat` ; une
  *  sous-entrée : une autre sous-entrée de la même entrée. */
-export function porteurDeLId(narratif: NarratifBlock, cible: CibleNarrative, candidat: string): string | null {
+export function porteurDeLId(narratif: NarratifBlock, cible: CibleNarrative, candidat: string, cat: Catalogue): string | null {
   if (cible.sous !== undefined) {
     const soeurs = sousEntrees(narratif, { registre: cible.registre, id: cible.id });
     const j = soeurs ? soeurs.elements.findIndex((s) => s.id !== cible.sous && s.id === candidat) : -1;
@@ -82,7 +83,7 @@ export function porteurDeLId(narratif: NarratifBlock, cible: CibleNarrative, can
     const e = (narratif[r.cle] as readonly { id: string }[]).find((x) => x.id === candidat && !(r.cle === cible.registre && x.id === cible.id));
     if (e) return t('narratifEdit.porteur.entree', { nom: r.nom, libelle: (LIBELLE_NARRATIF[r.cle] as (x: { id: string }) => string)(e) });
   }
-  return collisionneAvecLeGlobal(candidat) ? t('narratifEdit.porteur.regleGlobale') : null;
+  return collisionneAvecLeGlobal(candidat, cat) ? t('narratifEdit.porteur.regleGlobale') : null;
 }
 
 /** Le refus de renommer l'id `actuel` en `candidat` (déjà rogné) : vide, ou déjà porté (`porteurDe`) ;
@@ -94,9 +95,9 @@ export function refusDId(actuel: string, candidat: string, porteurDe: (candidat:
   return porteur && t('narratifEdit.idPorte', { candidat, porteur });
 }
 
-/** Le refus de renommer `cible` en `candidat` (`refusDId`, `porteurDeLId`). */
-export const refusDeRenommage = (narratif: NarratifBlock, cible: CibleNarrative, candidat: string): string | null =>
-  refusDId(cible.sous ?? cible.id, candidat.trim(), (c) => porteurDeLId(narratif, cible, c));
+/** Le refus de renommer `cible` en `candidat` sous `cat` (`refusDId`, `porteurDeLId`). */
+export const refusDeRenommage = (narratif: NarratifBlock, cible: CibleNarrative, candidat: string, cat: Catalogue): string | null =>
+  refusDId(cible.sous ?? cible.id, candidat.trim(), (c) => porteurDeLId(narratif, cible, c, cat));
 
 /** Le narratif où l'entrée (ou la sous-entrée) `cible` porte l'id `nouveau`. */
 function renommeDansLeNarratif(n: NarratifBlock, cible: CibleNarrative, nouveau: string): NarratifBlock {
@@ -119,10 +120,10 @@ function sousEntreesEcrites(etat: EtatNarratif, valeurs: (vs: readonly { id: str
 }
 
 /** Renomme `cible` en `nouveau` (rogné) et propage à toute référence du projet (`renommeRef`), les
- *  recoupements d'indices compris. Refusé (projet inchangé) : `refusDeRenommage`. */
-export function renommeAuProjet<P extends ProjetDesEcrivains>(projet: P, cible: CibleNarrative, nouveau: string): P {
+ *  recoupements d'indices compris. Refusé sous `cat` (projet inchangé) : `refusDeRenommage`. */
+export function renommeAuProjet<P extends ProjetDesEcrivains>(projet: P, cible: CibleNarrative, nouveau: string, cat: Catalogue): P {
   const next = nouveau.trim();
-  if (next === (cible.sous ?? cible.id) || refusDeRenommage(projet.narratif, cible, next)) return projet;
+  if (next === (cible.sous ?? cible.id) || refusDeRenommage(projet.narratif, cible, next, cat)) return projet;
   const p = renommeRef(projet, cible, next, sitesLocaux(projet, cible.registre));
   return { ...p, narratif: renommeDansLeNarratif(p.narratif, cible, next) };
 }
