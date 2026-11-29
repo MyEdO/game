@@ -25,6 +25,8 @@ import { readCorpus } from '../../../../scripts/guards/lib/sourceCorpus.mjs';
 import { dossierDe } from '../../../../scripts/guards/lib/couches.mjs';
 import { detenteur } from '../../../lib/detenteur.testkit';
 import { IDS, METRES_PAR_CASE, centroide, corpsEtSieges, emprise, propEntity, propsAvecPlaces, sceneWith } from './decorVolumique.testkit';
+import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 
 /**
  * LE DÉCOR VOLUMIQUE — les refs de `props.json` dont le corps MONDE est leur recette : son identité (recette + places),
@@ -335,10 +337,10 @@ describe('décor volumique — le cap DIAGONAL est refusé de bout en bout', () 
     ({ id: 'e-1', kind: 'prop', pos: { x: 2, y: 2 }, decor: { id: ref }, facing });
 
   it('1. SCHÉMA : le parse refuse un décor volumique en diagonale, et l’accepte au cardinal', () => {
-    expect(sceneEntitySchema.safeParse(entiteBrute('table-ronde-4-tabourets', 'NE')).success).toBe(false);
-    expect(sceneEntitySchema.safeParse(entiteBrute('table-ronde-4-tabourets', 'E')).success).toBe(true);
+    expect(parserSousCatalogue(sceneEntitySchema, entiteBrute('table-ronde-4-tabourets', 'NE'), catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(sceneEntitySchema, entiteBrute('table-ronde-4-tabourets', 'E'), catalogueDuProcessus()).success).toBe(true);
     // Le message NOMME la recette et le cap — un refus muet n'apprendrait rien à l'auteur.
-    const echec = sceneEntitySchema.safeParse(entiteBrute('table-ronde-4-tabourets', 'NE'));
+    const echec = parserSousCatalogue(sceneEntitySchema, entiteBrute('table-ronde-4-tabourets', 'NE'), catalogueDuProcessus());
     expect(echec.success ? [] : echec.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`)).toEqual([
       "facing: décor volumique « table-ronde-4-tabourets » au cap NE — un décor volumique ne prend qu'un cap cardinal (N/E/S/O)",
     ]);

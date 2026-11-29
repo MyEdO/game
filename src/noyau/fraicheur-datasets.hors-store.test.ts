@@ -51,6 +51,7 @@ import { conditionIdInText, conditionSeverity } from '../engine/conditions';
 import { versionDuDataset } from '../data/versionDataset';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { deFixe } from '../engine/dice.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 
 const TRAITS_LIVRES = [...traits];
 const POSSESSIONS_LIVREES = [...trappings];
@@ -313,9 +314,9 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     const [calme, second] = fiche.vents;
     const neuve = { ...second, id: 'risee-qc', label: 'Risée' };
     const { face: _face, ...sansFace } = neuve.effet;
-    expect(seaWeatherSchema.safeParse({ ...fiche, vents: [calme, { ...neuve, effet: sansFace }, ...fiche.vents.slice(1)] }).success).toBe(false);
+    expect(parserSousCatalogue(seaWeatherSchema, { ...fiche, vents: [calme, { ...neuve, effet: sansFace }, ...fiche.vents.slice(1)] }, catalogueDuProcessus()).success).toBe(false);
     const vents = [calme, neuve, ...fiche.vents.slice(1)];
-    expect(seaWeatherSchema.safeParse({ ...fiche, vents }).success).toBe(true);
+    expect(parserSousCatalogue(seaWeatherSchema, { ...fiche, vents }, catalogueDuProcessus()).success).toBe(true);
     setObjectDataset('seaWeather', { ...fiche, vents });
     expect(tickWindForce(calme.id, deFixe(1))).toBe('risee-qc');
     expect(windEffect('risee-qc', 'face')).toEqual(second.effet.face);
