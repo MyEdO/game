@@ -1,18 +1,17 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import type { BattleState } from '../etat';
 import { applyAttackResult, applyOups } from '../combatFlow';
-import { seedBattleRng } from '../battleRng';
+import { poserBattleRng, seedBattleRng } from '../battleRng';
 import { draineEtLit } from '../cascade.testkit';
 import { applyOps, cleDeDe } from '../../engine/ops';
 import { suffocationTick } from '../../engine/suffocation';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { desDuTest } from '../../engine/dice.testkit';
+import { desDuTest, deSelonLaPlage } from '../../engine/dice.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { emptyScene } from '../monde/scene';
 import { hasCondition } from '../../engine/conditions';
-import { ligneDeTexte } from '../../engine/journal';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 let banc: Banc;
@@ -124,7 +123,9 @@ describe('#4911 — les États posés à 0 Blessure ont leur ligne', () => {
 });
 
 describe('#4911 — la passe de Chirurgie dit son Hémorragique par sa prose, une fois (LDB 10 l.184)', () => {
-  it('patient à 1 PB porteur d’1 Hémorragique : la passe manquée le met à 0, Hémorragique nommé une fois, À Terre et Inconscient une fois chacun', () => {
+  afterEach(() => seedBattleRng(1));
+  it('patient à 1 PB porteur d’1 Hémorragique : la passe manquée le met à 0, Hémorragique nommé une fois, À Terre et Inconscient une fois chacun, puis la Blessure critique de l’excédent', () => {
+    poserBattleRng(deSelonLaPlage((min, max) => (max === 10 ? 6 : max === 100 ? 50 : min)));
     const docteur = combattant({ id: 'doc', label: 'Doc', kind: 'heros', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] } as Partial<Combatant>);
     const patient = combattant({ id: 'p', label: 'Patient', kind: 'heros', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(12, 1), conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] } as Partial<Combatant>);
     banc.setState({ mode: 'exploration', battle: null, party: [docteur, patient], pendingHeal: null, pendingSurgery: null, medic: null, journal: [] });
@@ -134,12 +135,15 @@ describe('#4911 — la passe de Chirurgie dit son Hémorragique par sa prose, un
     banc.getState().jetLancer('chirurgie');
     banc.getState().jetImposerLeResultat('chirurgie', 85); // la cible manquée
     banc.getState().jetValider('chirurgie');
-    expect(banc.getState().party.find((c) => c.id === 'p')!.conditions.find((c) => c.id === 'hemorragique')?.value, 'la passe pose son Hémorragique').toBe(2);
-    expect(banc.getState().journal.slice(1), 'après la ligne du dé imposé').toEqual([
+    expect(banc.getState().party.find((c) => c.id === 'p')!.conditions.find((c) => c.id === 'hemorragique')?.value, '1 porté, 1 de la passe, 2 de la Blessure critique').toBe(4);
+    expect(banc.getState().journal.slice(1).map((e) => e.texte), 'après la ligne du dé imposé : la passe, ses États, la Critique de l’excédent (corps, 50), le Round').toEqual([
       'Doc opère Patient — passe : DR -2 (total 0/7), 6 PB + 1 Hémorragie.',
       'Patient reçoit 1 État À Terre.',
       'Patient reçoit 1 État Inconscient.',
-      'Patient sombre sur la table — l\'opération est interrompue (stabilisez-le d\'abord).',
-    ].map((x) => ligneDeTexte(x)));
+      'Blessure critique (Corps) — Chairs déchirées.',
+      'Patient reçoit 2 État Hémorragique.',
+      'Gagnez 2 États Hémorragique.',
+      'Patient survit à l\'hémorragie (50 > 40).',
+    ]);
   });
 });
