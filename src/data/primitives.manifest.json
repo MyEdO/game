@@ -297,6 +297,15 @@
     "verrou": "enums-nommes-grammaire.test.ts"
   },
   {
+    "id": "valeursSous",
+    "type": "primitives.manifest",
+    "label": "valeursSous/libellesDesCles",
+    "fichier": "src/data/schemas/grammaire/meta.ts",
+    "concept": "libellés des valeurs d'un enum ou des clés d'un objet sous un catalogue reçu : ceux écrits sur le nœud, sinon ceux de l'entrée de même id de la collection que le nœud déclare (`libellesAuCatalogue`), repli sur l'id",
+    "perimetre": "libellés d'un nœud dont les noms sont ceux d'une collection du catalogue",
+    "verrou": "src/data/schemas/grammaire/libelles-au-catalogue.test.ts"
+  },
+  {
     "id": "proseNommee",
     "type": "primitives.manifest",
     "label": "proseNommee/declarationProseNommee",
