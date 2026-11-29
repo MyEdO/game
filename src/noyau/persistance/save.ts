@@ -27,7 +27,8 @@ import { narratifDuPaquet } from '../monde/registreDesScenes';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
 import { FORMAT_SAVE } from './formats.generated';
 import { exigerUnRefus, parseSceneDeProjet } from '../worldMap';
-import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
+import { z } from 'zod';
+import { sceneEntitySchema, sceneSchema } from '../../data/schemas/defs-scenes/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
@@ -146,11 +147,20 @@ export function lireSave(brut: string, cat: Catalogue = catalogueDuProcessus()):
   return parsed;
 }
 
+/** Le lieu d'un membre de la réserve (`LieuDuMembre`) à la frontière de la save : la scène réduite que copie
+ *  `installerLeMembre`, ses entités par la porte des entités, son repos par celle du repos de scène. MyEdO/game#5302 */
+const lieuDuMembreSchema = z.strictObject({
+  scene: z.strictObject({ id: sceneSchema.shape.id, label: sceneSchema.shape.label, rest: sceneSchema.shape.rest, entities: z.array(sceneEntitySchema) }),
+  depuis: z.number(),
+});
+
 /** Une scène de `data` (la courante, celles du paquet de campagne) est-elle refusée par la porte des scènes
- *  (`parseSceneDeProjet`), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte
- *  des entités (`sceneEntitySchema`) ? */
+ *  (`parseSceneDeProjet`), le lieu d'un membre de réserve par la sienne (`lieuDuMembreSchema`), ou une entité qu'une
+ *  instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const scenes = [...(data.scene ? [data.scene] : []), ...(data.campaignDoc?.scenes ?? [])];
+  const lieux = (data.compagnies ?? []).flatMap((c) => c.reserve.flatMap((m) => (m.lieu ? [m.lieu] : [])));
+  if (!lieux.every((l) => parserSousCatalogue(lieuDuMembreSchema, l, cat).success)) return true;
   const entites = Object.values(data.sceneInstances ?? {}).flatMap((m) => m.entitesChangees ?? []);
   if (!entites.every((e) => parserSousCatalogue(sceneEntitySchema, e, cat).success)) return true;
   try {
@@ -173,10 +183,13 @@ export function exporterLaSauvegarde(save: SaveGame): string {
 function elaguerSave(save: SaveGame): { save: SaveGame; retraits: RetraitsDElagage } {
   const party = Array.isArray(save.data.party) ? save.data.party : undefined;
   const compagnies = Array.isArray(save.data.compagnies) ? save.data.compagnies : undefined;
-  const reserves = (compagnies ?? []).map((c) => c.reserve);
+  const reserves = (compagnies ?? []).map((c) => c.reserve.map((m) => m.heros));
   const { regles, porteurs, retraits } = elaguerLePersiste({ regles: save.rules ?? {}, porteurs: [...(party ?? []), ...reserves.flat()] });
   const restants = porteurs.slice((party ?? []).length);
-  const elaguees = compagnies?.map((c) => ({ ...c, reserve: restants.splice(0, c.reserve.length) }));
+  const elaguees = compagnies?.map((c) => {
+    const heros = restants.splice(0, c.reserve.length);
+    return { ...c, reserve: c.reserve.map((m, i) => ({ ...m, heros: heros[i] })) };
+  });
   return {
     save: {
       ...save,

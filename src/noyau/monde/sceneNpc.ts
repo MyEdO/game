@@ -157,7 +157,7 @@ export function sceneNpc(scene: Scene | null | undefined, id: string, presetDe: 
 
 /** Les fiches des personnages de la scène qui veillent les malades (`SceneEntity.veilleLesMalades`) ; un veilleur sans
  *  fiche n'en rend aucune (sa faute est dite par `validateScene`). LDB 09 l.265 */
-export function veilleursDeLaScene(scene: Scene | null | undefined, presetDe: ResolveurDePreset, resolveTrapping?: TrappingResolver): Combatant[] {
+export function veilleursDeLaScene(scene: Pick<Scene, 'entities'> | null | undefined, presetDe: ResolveurDePreset, resolveTrapping?: TrappingResolver): Combatant[] {
   return (scene?.entities ?? []).flatMap((e) => {
     const veilleur = e.kind === 'personnage' && e.veilleLesMalades ? ficheDuPersonnage(e, presetDe, resolveTrapping) : undefined;
     return veilleur ? [veilleur] : [];

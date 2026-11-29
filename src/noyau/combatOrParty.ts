@@ -35,7 +35,7 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 export function touchActors(state: Jeu): PatchDeFlux {
   if (state.battle) return { battle: { ...state.battle, combatants: [...state.battle.combatants] }, ...(apresLeReport(state) ? { party: [...state.party] } : {}) };
   const possessions = possessionsDesBetesTouchees(state);
-  const reserves = state.compagnies.flatMap((c) => c.reserve.map((h) => h.id));
+  const reserves = state.compagnies.flatMap((c) => c.reserve.map((m) => m.heros.id));
   return { ...ecrireActeur(state, reserves, (h) => h), ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(possessions !== state.possessions ? { possessions } : {}) };
 }
 

@@ -100,7 +100,7 @@ import { nomDuPorteur, poserLObjet } from './objetsAuSol';
 import type { Get, Set } from './flowTypes';
 import { battleRng } from './battleRng';
 import { herosDeLEngagement, richesseDeLEngagement, verdictDEngagement, type HerosEngage } from './creation/engagement';
-import type { Compagnie, Jeu } from './etat';
+import type { Compagnie, Jeu, MembreDeLaReserve } from './etat';
 import type { EtatDAvancement } from './monde/advancement';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { gainCorruption } from './corruptionFlow';
@@ -112,6 +112,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
 import { compagnieParId, membreParId, placeDuHeros } from './compagnies';
+import { installerLeMembre } from './lieuDeLaReserve';
 import { garanti } from '../lib/garanti';
 import { nomDe } from '../engine/nom';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
@@ -919,7 +920,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   const wealth = richesseDeLEngagement(heros, battleRng());
   const ownership = { ...s.net.ownership, [copy.id]: seat };
   if (entree.ou === 'groupe') set({ party: [...s.party, copy], net: { ...s.net, ownership, rangs: { ...rangsDuGroupe(s), [copy.id]: rangDAjout(s, seat)! } } });
-  else set({ compagnies: avecLaReserve(s.compagnies, entree.compagnie, (r) => [...r, copy]), net: { ...s.net, ownership } });
+  else set({ compagnies: avecLaReserve(s.compagnies, entree.compagnie, (r) => [...r, { heros: copy, lieu: null }]), net: { ...s.net, ownership } });
   creditBourse(get, set, copy.id, wealth);
   get().ecrireAuJournal(ligneDeTexte(t('pf.startingWealth', { name: nomDe(copy), money: formatMoney(wealth) })));
 }
@@ -971,13 +972,13 @@ export function renvoyerLeHeros(get: Get, set: Set, heroId: string): void {
   delete rangs[heroId];
   set((s2) => ({
     party: s2.party.filter((h) => h.id !== heroId),
-    ...(place.ou === 'reserve' ? { compagnies: avecLaReserve(s2.compagnies, place.compagnie, (r) => r.filter((h) => h.id !== heroId)) } : {}),
+    ...(place.ou === 'reserve' ? { compagnies: avecLaReserve(s2.compagnies, place.compagnie, (r) => r.filter((m) => m.heros.id !== heroId)) } : {}),
     net: { ...s2.net, ownership, rangs },
   }));
 }
 
 /** Les compagnies de `compagnies`, la réserve de `id` passée par `changer`. */
-const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: Combatant[]) => Combatant[]): Compagnie[] =>
+const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: MembreDeLaReserve[]) => MembreDeLaReserve[]): Compagnie[] =>
   compagnies.map((c) => (c.id === id ? { ...c, reserve: changer(c.reserve) } : c));
 
 /** Crée la compagnie `label`, réserve vide ; la première créée tient le groupe engagé (`compagnieDuGroupe`).
@@ -1007,7 +1008,7 @@ export function engagerLeHeros(get: Get, set: Set, heroId: string): void {
   const heros = garanti(placeDuHeros(s, heroId), heroId, 'héros en réserve').heros;
   set({
     party: [...s.party, heros],
-    compagnies: avecLaReserve(s.compagnies, compagnie, (r) => r.filter((h) => h.id !== heroId)),
+    compagnies: avecLaReserve(s.compagnies, compagnie, (r) => r.filter((m) => m.heros.id !== heroId)),
     net: { ...s.net, rangs: { ...rangsDuGroupe(s), [heroId]: rangDAjout(s, decidingSeat(s))! } },
   });
 }
@@ -1033,7 +1034,7 @@ export function mettreEnReserve(get: Get, set: Set, heroId: string): void {
   delete rangs[heroId];
   set({
     party: s.party.filter((h) => h.id !== heroId),
-    compagnies: avecLaReserve(s.compagnies, compagnie, (r) => [...r, heros]),
+    compagnies: avecLaReserve(s.compagnies, compagnie, (r) => [...r, { heros, lieu: null }]),
     net: { ...s.net, rangs },
   });
 }
@@ -1101,6 +1102,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     creerLaCompagnie: (label) => creerLaCompagnie(get, set, label),
     engagerLeHeros: (heroId) => engagerLeHeros(get, set, heroId),
     mettreEnReserve: (heroId) => mettreEnReserve(get, set, heroId),
+    installerLeMembre: (membreId, sceneId) => installerLeMembre(get, set, membreId, sceneId),
     remplacerLeHeros: (heroId, heros) => remplacerLeHeros(get, set, heroId, heros),
     equiperLObjet: (uid, porte) => equiperLObjet(get, set, uid, porte),
     rangerLObjet: (uid, containerUid) => rangerLObjet(get, set, uid, containerUid),

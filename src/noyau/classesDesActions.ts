@@ -124,8 +124,8 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   approvisionnerLaPiece: 'hôte',
   // ── Sièges de la coop : l'attribution des héros, des emplacements et du rôle MJ (`noyau/sieges.ts`) ──────────
   affecterLeHerosAuSiege: 'hôte', affecterLEmplacementAuSiege: 'hôte', affecterLeSiegeMJ: 'hôte',
-  // La création d'une compagnie (MyEdO/game#5251) : l'hôte seul.
-  creerLaCompagnie: 'hôte',
+  // La création d'une compagnie (MyEdO/game#5251) et le lieu de sa réserve (MyEdO/game#5302) : l'hôte seul.
+  creerLaCompagnie: 'hôte', installerLeMembre: 'hôte',
   // L'armement d'une intention, verbe de la barre : n'écrit que `localIntent`, l'état local de l'émetteur.
   armerLIntention: 'local',
 } as const satisfies TableDesClasses;

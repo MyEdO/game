@@ -17,6 +17,7 @@ import type { Dir8 } from '../../geometry/dir8';
 import type { Pt } from './path';
 import { tablesPosees } from '../tablesPosees';
 import { ecrireLesBlessuresDeLaBete } from '../../engine/possession';
+import { reserveDuGroupe } from '../compagnies';
 
 /** Le report de fin de rencontre est-il fait (`battle.over`, posé après `finalizeBattle`) ? #4860 */
 export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
@@ -64,7 +65,9 @@ export function ecrireActeur(
   const b = state.battle;
   return {
     party: state.party.map(patch),
-    compagnies: state.compagnies.some((c) => c.reserve.some((h) => ids.has(h.id))) ? state.compagnies.map((c) => ({ ...c, reserve: c.reserve.map(patch) })) : state.compagnies,
+    compagnies: state.compagnies.some((c) => c.reserve.some((m) => ids.has(m.heros.id)))
+      ? state.compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: patch(m.heros) })) }))
+      : state.compagnies,
     ...(b ? { battle: { ...b, combatants: b.combatants.map(patch) } } : {}),
   };
 }
@@ -83,8 +86,9 @@ export function inBattleId(battle: Pick<BattleState, 'combatants'> | null, id: s
 }
 
 /**
- * Le porteur d'un dé, résolu par ID dans TOUT l'univers de jeu : les acteurs en jeu (`acteursEnJeu`), le groupe et, hors
- * combat, les bêtes qui le suivent (`betesHorsRencontre`).
+ * Le porteur d'un dé, résolu par ID dans TOUT l'univers de jeu : les acteurs en jeu (`acteursEnJeu`), le groupe, la
+ * réserve de la compagnie du groupe, à qui le temps joue ses Tests (`reserveDuGroupe`, MyEdO/game#5302) et, hors combat,
+ * les bêtes qui le suivent (`betesHorsRencontre`).
  * DISTINCT d'`actorIn`, qui s'en tient aux acteurs en jeu : un héros du
  * groupe resté HORS de la file d'un combat ouvert (allié laissé hors de la file, héros non engagé) y est
  * introuvable, et un porteur introuvable ne se surface pas — son dé se résoudrait d'office alors
@@ -96,7 +100,8 @@ export function inBattleId(battle: Pick<BattleState, 'combatants'> | null, id: s
  * et valeur d'un dé ne peuvent pas répondre depuis deux univers différents.
  */
 export function porteurParId(s: Jeu, id: string): Combatant | undefined {
-  return actorIn(s, id) ?? s.party.find((c) => c.id === id) ?? betesHorsRencontre(s).find((c) => c.id === id);
+  return actorIn(s, id) ?? s.party.find((c) => c.id === id) ?? reserveDuGroupe(s).find((m) => m.heros.id === id)?.heros
+    ?? betesHorsRencontre(s).find((c) => c.id === id);
 }
 
 /** Hors combat, les bêtes possédées qui suivent le groupe (`avec-le-groupe`, non détruites), chacune par sa projection

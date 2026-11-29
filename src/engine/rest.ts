@@ -248,6 +248,28 @@ export function applyRecoveryDay(c: Combatant, recoveryRoll: { sl: number; succe
   return { wokeUp };
 }
 
+/** La nuit d'un dormeur vivant dont les Tests sont des étapes : la récupération (Résistance Accessible, LDB 18 l.296)
+ *  et les cauchemars (Calme Facile, LDB 21 l.95) partent par `jet` ; sans Test utile, la récupération s'applique ici, et
+ *  la nuit dit pourquoi le dormeur ne récupère pas (`constatSansRecuperation`). Rend les lignes de ce qu'elle applique.
+ *  Partagé par la nuit du groupe (`buildNightCascade`) et celle d'un membre de la réserve (`runDailyUpkeep`). */
+export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest): EntreeDuJournal[] {
+  const lignes: EntreeDuJournal[] = [];
+  if (needsRecoveryRoll(c)) {
+    jet({ kind: 'recuperation', label: t('step.recuperation'), test: RESISTANCE_DE_RECUPERATION, difficulty: 'accessible' });
+  } else {
+    const avant = c.wounds.current;
+    const sans = constatSansRecuperation(c);
+    const sortie: Applique = { lignes: [], faits: [] };
+    const { wokeUp } = applyRecoveryDay(c, null, sortie);
+    if (c.wounds.current > avant) lignes.push(ligneDeTexte(t('rf.recovered', { name: nomDe(c), n: c.wounds.current - avant })));
+    if (wokeUp) lignes.push(ligneDeTexte(t('heal.awake', { name: nomDe(c) })));
+    lignes.push(...sortie.lignes);
+    if (sans) lignes.push(ligneDeTexte(t(sans.cle, { ...sans.params, name: nomDe(c) })));
+  }
+  if (c.nightmares) jet({ kind: 'cauchemar', label: t('step.cauchemars'), test: TEST_DES_CAUCHEMARS, difficulty: 'facile' });
+  return lignes;
+}
+
 export function restRecovery(c: Combatant, rng: RNG, days = 1, bilan?: { jets: RestRoll[]; notes: string[] }): EntreeDuJournal[] {
   if (c.dead || c.outOfRencontre) return []; // un mort / éjecté ne se repose pas
   const journal: EntreeDuJournal[] = [];
