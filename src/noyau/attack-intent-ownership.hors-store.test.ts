@@ -18,7 +18,7 @@ import { openAttackCascade, maybeOpenDefense } from './combatFlow';
 import { intentAllowedFor, ROUTES } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET } from './flowVerbs';
-import { COMBAT_INTENTS } from './intentionsDeSiege';
+import { GUEST_INTENTS } from './intentionsDeSiege';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
@@ -86,7 +86,7 @@ describe('#1013 — la table DÉRIVE les intents d’attaque/défense', () => {
     // d'autrui.
     for (const i of Object.values(NOM_DU_VERBE_DE_JET)) {
       expect(ROUTES.has(i), `${i} routé`).toBe(true);
-      expect(COMBAT_INTENTS.has(i), `${i} exposé comme intent invité`).toBe(true);
+      expect(GUEST_INTENTS.has(i), `${i} exposé comme intent invité`).toBe(true);
     }
   });
 });

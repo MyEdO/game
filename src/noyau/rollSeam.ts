@@ -20,8 +20,8 @@
  * ÉCARTS documentés vs le doc de conception (justifiés, à réconcilier aux rondes suivantes) :
  *  1. **Porteur MONDE → propriétaire MJ.** FERMÉ Ronde 1 : `monoStep` (porteur `monde`) et `worldStep`
  *     marquent `worldOwner:true` sur une étape sans `actorId` ; `modalArbiter.ts` (entrée `cascade`) route ce marqueur vers
- *     le sentinel `WORLD_STEP_OWNER`, que `sieges.seatOwns` résout au siège `gmSeat` (existant) ou
- *     à l'hôte (sinon) — couture la PLUS PETITE (aucune extension d'`intentAllowedFor`, le repli
+ *     le sentinel `WORLD_STEP_OWNER`, que `sieges.seatOwns` résout au siège du monde (`worldSeat`)
+ *     — couture la PLUS PETITE (aucune extension d'`intentAllowedFor`, le repli
  *     générique `seatOwns(s, seat, owner)` suffit déjà). `batch` (agrégat, pas de `worldOwner`) reste
  *     hors de cet écart — cf. 2.
  *  2. **`batch` utilise `CascadeStep.participants`.** FERMÉ Ronde 2 cran 2, DÉ-NAVALISÉ Ronde batch
@@ -405,8 +405,8 @@ export interface BandSpec {
  * CONSTRUCTEUR DE BANDE (#1262) — UNE fenêtre, une RANGÉE par porteur, et la POSSESSION posée ICI.
  *
  * L'arbitre (`modalArbiter`, entrée `cascade`) prend l'owner de l'étape : `'*'` si `groupOwner`, sinon
- * son `actorId`, sinon `undefined` — et `undefined` rend la fenêtre à l'HÔTE SEUL
- * (`netOwnership.ownsLocal`). Une bande doit donc TOUJOURS dire à qui elle appartient :
+ * son `actorId`, sinon `undefined` — et `undefined` rend la fenêtre au SIÈGE DU MONDE SEUL
+ * (`sieges.siegeDe`). Une bande doit donc TOUJOURS dire à qui elle appartient :
  *  - plus d'UN porteur (seul cas où plus d'un siège peut être concerné) → `groupOwner` ;
  *  - un SEUL porteur → `actorId` = ce porteur (une bande d'un seul porteur EST son porteur) ; sans
  *    lui, le siège qui possède ce porteur ne voit jamais la fenêtre où se tient sa rangée.
@@ -646,7 +646,7 @@ function buildBatchStep(get: Get, req: RollRequest, kind: GenreDEtape, meta?: Ca
   void get;
   // POSSESSION dérivée des rangées, MÊME règle que `bandStep` (#1262 V2 L4) : plusieurs porteurs →
   // `groupOwner` (owner `'*'`, chaque siège tient SA rangée), un seul → SON `actorId`. Sans elle,
-  // l'arbitre rendait la fenêtre à l'HÔTE SEUL — le siège du contributeur ne voyait jamais son jet.
+  // l'arbitre rend la fenêtre au siège du monde — le siège du contributeur ne voit jamais son jet.
   const porteurs = new Set(participants.map((p) => p.id));
   return {
     id: kind,
@@ -912,7 +912,7 @@ export interface ChoiceSpec {
   label: PlayerText;
   icon?: IconId;
   /** PORTEUR de la décision, REQUIS : l'arbitre (`modalArbiter`) route la fenêtre à son siège. Sans
-   *  lui l'owner serait `undefined` — fenêtre à l'HÔTE SEUL, qui trancherait la voie d'autrui. Une
+   *  lui l'owner serait `undefined` — fenêtre au siège du monde (`siegeDe`), qui trancherait la voie d'autrui. Une
    *  étape de choix n'a donc QUE cette possession (cf. `groupOwner` ci-dessous). */
   actorId: string;
   /** POSSESSION DE GROUPE REFUSÉE AU TYPE (#1262 V4) : sous owner `'*'`, le choix se posant au niveau de
@@ -949,7 +949,7 @@ export interface ChoiceSpec {
  * `groupOwner`, pas de `test: {}` de convenance (un choix ne lance aucun dé).
  *
  * DEV : une déclaration fautive THROW. PROD : elle se journalise et la décision se DÉGRADE au lieu de
- * disparaître — un porteur manquant laisse la fenêtre échoir à l'hôte (visible, jouable), un
+ * disparaître — un porteur manquant laisse la fenêtre échoir au siège du monde (visible, jouable), un
  * `defaultChoice` étranger aux options est écarté (seule la résolution immédiate y perd son
  * raccourci). `undefined` dans le SEUL cas où il n'y a aucune décision à préserver : zéro option —
  * la fenêtre serait alors une impasse (`stepReady` attend un `chosen` qu'aucun bouton ne pose).
@@ -960,7 +960,7 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
     return undefined;
   }
   if (!spec.actorId) {
-    refusePorte(`choix « ${spec.id} » (${spec.kind}) sans PORTEUR — la fenêtre échoit à l'hôte, qui tranche pour autrui.`);
+    refusePorte(`choix « ${spec.id} » (${spec.kind}) sans PORTEUR — la fenêtre échoit au siège du monde, qui tranche pour autrui.`);
   }
   const defaut = spec.defaultChoice != null && spec.options.some((o) => o.key === spec.defaultChoice) ? spec.defaultChoice : undefined;
   if (spec.defaultChoice != null && defaut == null) {
@@ -1041,7 +1041,7 @@ export function quantityStep(spec: QuantitySpec): BuiltCascadeStep | undefined {
     return undefined;
   }
   if (!spec.actorId) {
-    refusePorte(`quantité « ${spec.id} » (${spec.kind}) sans PORTEUR — la fenêtre échoit à l'hôte, qui saisit pour autrui.`);
+    refusePorte(`quantité « ${spec.id} » (${spec.kind}) sans PORTEUR — la fenêtre échoit au siège du monde, qui saisit pour autrui.`);
   }
   const quantity = {
     min: spec.min, max: spec.max,
@@ -1352,7 +1352,7 @@ interface DisplayBase {
  *  - `actorId` : le CONCERNÉ (l'arbitre route la fenêtre à son siège — la conséquence est la SIENNE) ;
  *  - `worldOwner` : aucun personnage n'est concerné (la vérification d'un péril de la route, le d100
  *    du monde) — même sentinel que `worldStep` et `monoStep` (porteur `monde`) : l'arbitre
- *    route au siège MJ (`WORLD_STEP_OWNER`, `sieges.seatOwns`), à l'hôte à défaut. Sans cette
+ *    route au siège du monde (`WORLD_STEP_OWNER`, `sieges.seatOwns`). Sans cette
  *    entrée, une étape sans concerné devait mentir en nommant un porteur, ou rester hors de la porte.
  */
 export type DisplaySpec = DisplayBase & (
@@ -1556,7 +1556,7 @@ interface HostBase {
  *    dernier producteur de `groupOwner` devait monter son étape À LA MAIN, hors de la porte (#1262 V2 L4).
  *
  * Une étape hôte dit donc TOUJOURS à qui elle appartient : `{}` ne compile pas — et `undefined`
- * rendrait la fenêtre à l'HÔTE SEUL (`netOwnership.ownsLocal`), volant le jet des autres sièges.
+ * rendrait la fenêtre au SIÈGE DU MONDE SEUL (`sieges.siegeDe`), volant le jet des autres sièges.
  */
 type HostOwner =
   | { actorId: string; groupOwner?: boolean }

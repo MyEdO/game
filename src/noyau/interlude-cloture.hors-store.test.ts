@@ -113,7 +113,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     expect(JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime])).toBe(avant);
   });
 
-  it('le tirage dénoué : la clôture est offerte à l’hôte', () => {
+  it('le tirage dénoué : la clôture est offerte au siège du monde', () => {
     expect(refusDeLaValidationNommee(groupeDeTrois().getState(), 'interlude')).toBeNull();
   });
 });

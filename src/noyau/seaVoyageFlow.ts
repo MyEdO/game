@@ -2547,7 +2547,7 @@ function startSeaPursuit(get: Get, set: Set, b: SeaBoarding): void {
 
 /** PORTEUR d'une décision de BORD (interpellation pirate, tribut) : celui qui mènerait la manœuvre —
  *  le meilleur à la barre (`helmSkill` soutenu), à défaut le premier vivant. La porte de choix exige un
- *  porteur : sans lui, la fenêtre échoit à l'hôte, qui trancherait pour le siège d'un autre. */
+ *  porteur : sans lui, la fenêtre échoit au siège du monde, qui trancherait pour le siège d'un autre. */
 function seaDecider(get: Get): string {
   const party = get().party;
   const helm = helmSkill(get);

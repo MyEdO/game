@@ -332,7 +332,7 @@ export function frozenOpposedBatchStep(
  * écartés (même décision que `resolveFlowTest`) ; `undefined` s'il ne reste personne.
  *
  * La POSSESSION est celle du socle (`bandStep`) : plusieurs testeurs → `groupOwner` ; un seul → SON
- * `actorId`. Sans elle, la fenêtre échoyait à l'hôte seul, et le siège qui tient le testeur ne voyait
+ * `actorId`. Sans elle, la fenêtre échoit au siège du monde, et le siège qui tient le testeur ne voit
  * jamais la rangée où se joue son jet.
  */
 export function simpleBatchTestStep(

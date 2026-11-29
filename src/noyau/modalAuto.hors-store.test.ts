@@ -18,7 +18,7 @@ describe('Cadence — couverture & validité de la politique auto', () => {
   it('chaque entrée MODAL_DEFS a une politique auto valide', () => {
     for (const d of MODAL_DEFS) {
       expect(d.auto, d.key).toBeDefined();
-      expect(['self', 'choice', 'partial', 'hostOnly'], d.key).toContain(d.auto.mode);
+      expect(['self', 'choice', 'partial', 'never'], d.key).toContain(d.auto.mode);
     }
   });
 

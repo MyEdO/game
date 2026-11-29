@@ -7,16 +7,17 @@
  *    dérivée de `FLOW_VERBS` (`coopFlowIntents`) — un flux ajouté à la table n'a AUCUNE ligne à écrire ici ;
  *  - tout autre verbe : une entrée de `CLASSE_DES_ACTIONS_DU_NOYAU` (verbes de `ActionsDuNoyau`), table TOTALE sur
  *    `ActionManuscrite` — une action ajoutée sans classe ne compile pas.
- * `invité` = l'invité la DEMANDE à l'hôte, qui la route au siège qu'elle vise (`netOwnership.ROUTES`) ; `monde` = la
- * décision de groupe qui n'appartient à aucun combattant, que joue le siège du monde (`worldSeat`), hôte ou invité, et
- * que tout autre siège se voit refuser avant tout effet (`refusDeLIntention`, #4813) ; `hôte` = l'administration de la
- * partie (attribution des sièges) et les écrans de l'hôte ; `local` = état d'écran du client, jamais un intent. La
+ * `invité` = le geste du siège qui possède ce qu'il vise (le héros, l'objet, la possession), que l'hôte route à ce siège
+ * (`netOwnership.ROUTES`) et que tout autre siège se voit refuser avant tout effet (`refusDeLIntention`, #5287) ; `monde`
+ * = la décision de groupe qui n'appartient à aucun combattant, que joue le siège du monde (`worldSeat`), hôte ou invité,
+ * et que tout autre siège se voit refuser avant tout effet (`refusDeLIntention`, #4813) ; `hôte` = l'administration de la
+ * partie (attribution des sièges) ; `local` = état d'écran du client, jamais un intent. La
  * machinerie (`MachinerieDuNoyau`) n'est pas un verbe et n'a pas de classe (#3370).
  */
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { LOCALES_AU_CLIENT } from './coop';
 import type { NomDeVerbeDeJet } from './flowVerbs';
-import type { OuvreurParHote, OuvreurParMonde } from './intentionsDeSiege';
+import type { OuvreurParMonde } from './intentionsDeSiege';
 
 export type ClasseCoop = 'invité' | 'monde' | 'hôte' | 'local';
 
@@ -32,8 +33,8 @@ export type ActionManuscrite<S = ActionsDuNoyau> = Exclude<
  */
 const ELECTIONS_LOCALES = { designerLeSupport: 'dispelCarrierId' } as const satisfies { [A in ActionManuscrite]?: (typeof LOCALES_AU_CLIENT)[number] };
 
-/** Classe qu'une action manuscrite peut prendre : un ouvreur de flux prend celle de son champ (`Ouverture`). */
-type ClasseAdmise<A> = A extends OuvreurParHote ? 'hôte' : A extends OuvreurParMonde ? 'monde'
+/** Classe qu'une action manuscrite peut prendre : un ouvreur de flux `parMonde` prend la sienne (`Ouverture`). */
+type ClasseAdmise<A> = A extends OuvreurParMonde ? 'monde'
   : A extends keyof typeof ELECTIONS_LOCALES ? 'local' : ClasseCoop;
 
 /** Table TOTALE des classes coop d'un état de store `S`. */
@@ -85,9 +86,22 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // ═══ invité : INTERLUDE (LDB 23) — chaque Activité vise un héros (1er argument ou pending/dépôt),
   // possession validée par `intentAllowedFor`. Composer et pratiquer une Activité : `fenetreChoisir('interlude', …)`. ═══
   commanderLObjet: 'invité', deposerALaBanque: 'invité', retirerDeLaBanque: 'invité', solderLaFaveur: 'invité',
-  // Préparation de bataille : le héros MENEUR est le 2e argument ; les postes de l'armée, partagés, restent au siège du
+  // Préparation de bataille : le héros MENEUR est le 1ᵉʳ argument ; les postes de l'armée, partagés, restent au siège du
   // monde (`fenetreChoisir('batailleDeMasse', 'ajouterAuPoste', …)`).
   menerLActionDeBataille: 'invité',
+  // ═══ invité : ce que possède un héros — sa progression (PX), son historique, ses faveurs, ses panoplies (1ᵉʳ argument),
+  // ses objets (le porteur de l'objet, lu dans l'état) et ses possessions (leur propriétaire, `siegeDe`) : le siège de
+  // son propriétaire, `netOwnership.ROUTES` (#5287). ═══
+  acheterLaCaracteristique: 'invité', acheterLaCompetence: 'invité', acheterLeTalent: 'invité', acheterLeSort: 'invité',
+  changerDeCarriere: 'invité', designerLeCreneau: 'invité', acheterLaComposante: 'invité', ecrireLHistorique: 'invité',
+  rompreLaFaveur: 'invité', creerLaPanoplie: 'invité', supprimerLaPanoplie: 'invité', garnirLaPanoplie: 'invité',
+  equiperLObjet: 'invité', rangerLObjet: 'invité', transmettreLObjet: 'invité', poserLApparence: 'invité',
+  designerLeComposant: 'invité', entrainerLaProthese: 'invité', evaluerLObjet: 'invité',
+  cederLaPossession: 'invité', renommerLaPossession: 'invité', recupererLaPossession: 'invité',
+  remiserLaPossession: 'invité', embarquer: 'invité', debarquer: 'invité', monterLaBete: 'invité', quitterLaSelle: 'invité',
+  // L'approvisionnement d'une pièce, geste de combat comme `approvisionnerLArme` : la possession de l'actif (repli
+  // universel).
+  approvisionnerLaPiece: 'invité',
   // ═══ monde : la décision de GROUPE hors de tout combattant, au siège du monde (`worldSeat`, #4530, #4813) ═══
   // Exploration : la carte, le lieu, le voyage, la fouille, l'offre d'une entité (pastille), le Test que le monde fixe
   // (LDB 12 l.137), la porte, le pas, le pivot du regard et le meneur commun.
@@ -105,22 +119,12 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // La table de jeu, le repos, le temps, la Chance regagnée (règle optionnelle), la fin de séance.
   ouvrirLesJeux: 'monde', ouvrirLeRepos: 'monde', laisserPasserLeTemps: 'monde', restaurerLaFortune: 'monde',
   ouvrirLaFinDeSeance: 'monde',
-  // ═══ hôte / local : émis par un écran ═══
+  // ═══ hôte / local : l'administration de la partie, l'état d'écran du client ═══
   // Élection LOCALE d'écran, hors réseau PAR CONSTRUCTION (même famille que `localIntent`) : le clic
   // qui élit le porteur du mode Dissiper n'engage rien — il ouvre le choix du Sort CHEZ CE JOUEUR.
   // `emettreIntentInvite` (`reseau.ts`) le joue dans le store de l'émetteur et n'envoie aucun intent ; le
   // COMMIT, lui (`dissiperLeSort`), est exposé. Voyager le ferait naître chez l'HÔTE.
   designerLeSupport: 'local',
-  // ── Fiche de personnage : progression (PX), équipement, sorts hors combat ─────────────────────
-  acheterLaCaracteristique: 'hôte', acheterLaCompetence: 'hôte', acheterLeTalent: 'hôte', acheterLeSort: 'hôte',
-  changerDeCarriere: 'hôte', designerLeCreneau: 'hôte', entrainerLaProthese: 'hôte', acheterLaComposante: 'hôte',
-  designerLeComposant: 'hôte', ecrireLHistorique: 'hôte', rompreLaFaveur: 'hôte', evaluerLObjet: 'hôte',
-  // ── Possessions / inventaire / équipement ──────────────────────────────────────────────────────
-  equiperLObjet: 'hôte', rangerLObjet: 'hôte', transmettreLObjet: 'hôte', poserLApparence: 'hôte',
-  garnirLaPanoplie: 'hôte', creerLaPanoplie: 'hôte', supprimerLaPanoplie: 'hôte',
-  cederLaPossession: 'hôte', renommerLaPossession: 'hôte', recupererLaPossession: 'hôte',
-  remiserLaPossession: 'hôte', embarquer: 'hôte', debarquer: 'hôte', monterLaBete: 'hôte', quitterLaSelle: 'hôte',
-  approvisionnerLaPiece: 'hôte',
   // ── Sièges de la coop : l'attribution des héros, des emplacements et du rôle MJ (`noyau/sieges.ts`) ──────────
   affecterLeHerosAuSiege: 'hôte', affecterLEmplacementAuSiege: 'hôte', affecterLeSiegeMJ: 'hôte',
   // L'armement d'une intention, verbe de la barre : n'écrit que `localIntent`, l'état local de l'émetteur.

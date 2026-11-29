@@ -594,7 +594,7 @@ function rightingStep(get: Get, source: CascadeStep, round: number, be: number):
   // PORTEUR de l'étape : le barreur DU MOMENT quand il en reste un — le Test est le sien, donc la
   // fenêtre aussi. C'est un CHANGEMENT assumé : l'étape reprenait jusqu'ici l'`actorId` du chavirage,
   // qui pouvait n'être plus celui qui roule. À défaut de barreur, le porteur du chavirage garde
-  // l'étape (le bateau est le sien) : sans lui, la fenêtre échoirait à l'hôte.
+  // l'étape (le bateau est le sien) : sans lui, la fenêtre échoirait au siège du monde.
   const porteur = pilot?.actor ?? actorIn(get(), source.actorId ?? '');
   if (!porteur) {
     refusePorte(`redressement « ${source.id} » (Round ${round + 1}) : plus aucun porteur à bord — sans lui `
@@ -1043,7 +1043,7 @@ const APPLIERS = {
       const b = rollBarrage(peril.obstacle, rng);
       // PORTEUR de la décision : le barreur du pas de vérification, sinon celui qui la mettrait en œuvre
       // (Force soutenue — bélier comme déblaiement), sinon le premier vivant. La porte de choix exige un
-      // porteur : sans lui la fenêtre échoit à l'hôte, qui trancherait pour un autre siège.
+      // porteur : sans lui la fenêtre échoit au siège du monde, qui trancherait pour un autre siège.
       const decideur = step.actorId
         ?? partyAssisted(get().party, { characteristic: 'force' })?.actor.id
         ?? get().party.find((h) => !h.dead)?.id ?? '';

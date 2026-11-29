@@ -350,7 +350,7 @@ describe('Poursuite terrestre (#95)', () => {
 
 /**
  * MANCHE RESTAURÉE (#1262 V2 lot 3) — la fabrique de bandification (`pursuitBands`) rendait un
- * littéral SANS possession : `modalOwnerOf` `undefined`, fenêtre à l'HÔTE SEUL, alors que la manche
+ * littéral SANS possession : `modalOwnerOf` `undefined`, fenêtre au siège du monde, alors que la manche
  * VIVE, elle, était partagée. Depuis la déclaration au socle (`makeBandFactory`), les deux chemins
  * sortent par le MÊME mint.
  */
