@@ -5,14 +5,16 @@
 import { describe, expect, it } from 'vitest';
 import { schema } from './ambiance';
 import ambianceJson from '../../ambiance.json';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 const BON = { visible: 1, explored: 0.42, unknown: 0.15 };
 const avec = (fogTint: Record<string, number>) => ({ ...ambianceJson, fogTint });
 
 describe('ambiance.json — `fogTint` est borné et ORDONNÉ', () => {
   it('la donnée réelle passe (et le témoin de ce fichier EST la donnée réelle)', () => {
-    expect(schema.safeParse(ambianceJson).success).toBe(true);
-    expect(schema.safeParse(avec(BON)).success).toBe(true);
+    expect(parserSousCatalogue(schema, ambianceJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, avec(BON), catalogueDuProcessus()).success).toBe(true);
     expect(ambianceJson.fogTint).toEqual(BON);
   });
 
@@ -25,18 +27,18 @@ describe('ambiance.json — `fogTint` est borné et ORDONNÉ', () => {
   ];
   for (const [cas, fogTint] of refuses)
     it(`REFUSÉ : ${cas}`, () => {
-      expect(schema.safeParse(avec(fogTint)).success).toBe(false);
+      expect(parserSousCatalogue(schema, avec(fogTint), catalogueDuProcessus()).success).toBe(false);
     });
 
   it('un souvenir plus lumineux que le vu est refusé par le MÊME ordre', () => {
-    expect(schema.safeParse(avec({ visible: 0.3, explored: 0.42, unknown: 0.15 })).success).toBe(false);
+    expect(parserSousCatalogue(schema, avec({ visible: 0.3, explored: 0.42, unknown: 0.15 }), catalogueDuProcessus()).success).toBe(false);
   });
 
   it('le message d’erreur DIT la règle (un auteur doit savoir quoi corriger)', () => {
-    const inverse = schema.safeParse(avec({ visible: 1, explored: 0.42, unknown: 0.9 }));
+    const inverse = parserSousCatalogue(schema, avec({ visible: 1, explored: 0.42, unknown: 0.9 }), catalogueDuProcessus());
     expect(inverse.success).toBe(false);
     if (!inverse.success) expect(inverse.error.issues.map((i) => i.message).join('\n')).toContain('visible ≥ explored ≥ unknown');
-    const nul = schema.safeParse(avec({ visible: 1, explored: 0, unknown: 0.15 }));
+    const nul = parserSousCatalogue(schema, avec({ visible: 1, explored: 0, unknown: 0.15 }), catalogueDuProcessus());
     expect(nul.success).toBe(false);
     if (!nul.success) expect(nul.error.issues.map((i) => i.message).join('\n')).toContain('doit être > 0');
   });
@@ -61,14 +63,14 @@ const PRECIP_BON = {
 
 describe('ambiance.json — `weather[].precip` est borné (#1176 P2-6)', () => {
   it('la donnée réelle passe, et le témoin de ce fichier EST la donnée réelle', () => {
-    expect(schema.safeParse(ambianceJson).success).toBe(true);
-    expect(schema.safeParse(avecPrecip(PRECIP_BON)).success).toBe(true);
+    expect(parserSousCatalogue(schema, ambianceJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, avecPrecip(PRECIP_BON), catalogueDuProcessus()).success).toBe(true);
     expect(ambianceJson.iso.weather.pluie.precip)
       .toEqual(PRECIP_BON);
   });
 
   it('un type SANS précipitation reste valide — le brouillard ne tombe pas', () => {
-    expect(schema.safeParse(avecPrecip(undefined)).success).toBe(true);
+    expect(parserSousCatalogue(schema, avecPrecip(undefined), catalogueDuProcessus()).success).toBe(true);
   });
 
   const refuses: [string, Record<string, unknown>][] = [
@@ -86,14 +88,14 @@ describe('ambiance.json — `weather[].precip` est borné (#1176 P2-6)', () => {
   ];
   for (const [cas, precip] of refuses)
     it(`REFUSÉ : ${cas}`, () => {
-      expect(schema.safeParse(avecPrecip(precip)).success).toBe(false);
+      expect(parserSousCatalogue(schema, avecPrecip(precip), catalogueDuProcessus()).success).toBe(false);
     });
 
   it('le message d’erreur DIT la règle', () => {
-    const penche = schema.safeParse(avecPrecip({ ...PRECIP_BON, windMs: { x: 20, z: 0 } }));
+    const penche = parserSousCatalogue(schema, avecPrecip({ ...PRECIP_BON, windMs: { x: 20, z: 0 } }), catalogueDuProcessus());
     expect(penche.success).toBe(false);
     if (!penche.success) expect(penche.error.issues.map((i) => i.message).join('\n')).toContain('SOUS la vitesse de chute');
-    const large = schema.safeParse(avecPrecip({ ...PRECIP_BON, widthM: 0.9, lengthM: 0.4 }));
+    const large = parserSousCatalogue(schema, avecPrecip({ ...PRECIP_BON, widthM: 0.9, lengthM: 0.4 }), catalogueDuProcessus());
     expect(large.success).toBe(false);
     if (!large.success) expect(large.error.issues.map((i) => i.message).join('\n')).toContain('`lengthM` ≥ `widthM`');
   });
@@ -119,13 +121,13 @@ const BRUME_BONNE = {
 
 describe('ambiance.json — `weather[].brume` est bornée (#1247)', () => {
   it('la donnée réelle passe, et le témoin de ce fichier EST la donnée réelle', () => {
-    expect(schema.safeParse(ambianceJson).success).toBe(true);
+    expect(parserSousCatalogue(schema, ambianceJson, catalogueDuProcessus()).success).toBe(true);
     expect(ambianceJson.iso.weather.brouillard.brume)
       .toEqual(BRUME_BONNE);
   });
 
   it('un type SANS brume reste valide — la pluie n’en pose aucune', () => {
-    expect(schema.safeParse(avecBrume(undefined)).success).toBe(true);
+    expect(parserSousCatalogue(schema, avecBrume(undefined), catalogueDuProcessus()).success).toBe(true);
   });
 
   const refuses: [string, Record<string, unknown>][] = [
@@ -145,11 +147,11 @@ describe('ambiance.json — `weather[].brume` est bornée (#1247)', () => {
   ];
   for (const [cas, brume] of refuses)
     it(`REFUSÉ : ${cas}`, () => {
-      expect(schema.safeParse(avecBrume(brume)).success).toBe(false);
+      expect(parserSousCatalogue(schema, avecBrume(brume), catalogueDuProcessus()).success).toBe(false);
     });
 
   it('le message d’erreur DIT la règle', () => {
-    const desordre = schema.safeParse(avecBrume({ ...BRUME_BONNE, layers: [{ hM: 2, alpha: 0.2 }, { hM: 1, alpha: 0.2 }] }));
+    const desordre = parserSousCatalogue(schema, avecBrume({ ...BRUME_BONNE, layers: [{ hM: 2, alpha: 0.2 }, { hM: 1, alpha: 0.2 }] }), catalogueDuProcessus());
     expect(desordre.success).toBe(false);
     if (!desordre.success) expect(desordre.error.issues.map((i) => i.message).join('\n')).toContain('croître STRICTEMENT');
   });

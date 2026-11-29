@@ -7,6 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { schema } from './psychology';
 import { versDisque } from '../grammaire/prose';
 import psychologyJson from '../../psychology.json';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 /** Le document réel à sa forme disque (sans la prose matérialisée au chargement). */
 const disque = versDisque(psychologyJson);
@@ -22,17 +24,17 @@ const PORTEURS = [
 describe('#2968 L09 — conséquences de Psychologie désignées par `ref(type)`', () => {
   it.each(PORTEURS)('$porteur : le document réel et une référence connue parsent', ({ cle, connue }) => {
     expect(disque.some((p) => cle in p)).toBe(true);
-    expect(schema.safeParse(disque).success).toBe(true);
-    expect(schema.safeParse(avec(cle, { id: connue })).success).toBe(true);
+    expect(parserSousCatalogue(schema, disque, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, avec(cle, { id: connue }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each(PORTEURS)('$porteur : une référence inconnue est refusée, son catalogue nommé', ({ cle, catalogue }) => {
-    const r = schema.safeParse(avec(cle, { id: 'cible-inexistante' }));
+    const r = parserSousCatalogue(schema, avec(cle, { id: 'cible-inexistante' }), catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toContain(`« cible-inexistante » est absent du catalogue des ${catalogue}`);
   });
 
   it.each(PORTEURS)('$porteur : une référence écrite en id nu est refusée', ({ cle, connue }) => {
-    expect(schema.safeParse(avec(cle, connue)).success).toBe(false);
+    expect(parserSousCatalogue(schema, avec(cle, connue), catalogueDuProcessus()).success).toBe(false);
   });
 });

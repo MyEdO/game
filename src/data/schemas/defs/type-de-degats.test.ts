@@ -9,6 +9,8 @@ import { schema as schemaEtats } from './etats';
 import { versDisque } from '../grammaire/prose';
 import breathTypesJson from '../../breath-types.json';
 import etatsJson from '../../etats.json';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Entree = Record<string, unknown>;
 
@@ -16,7 +18,7 @@ type Entree = Record<string, unknown>;
 const avec = (doc: readonly Entree[], cle: string, valeur: unknown): Entree[] => doc.map((e) => (cle in e ? { ...e, [cle]: valeur } : e));
 
 const messages = (schema: z.ZodType, doc: unknown): string => {
-  const r = schema.safeParse(doc);
+  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
 };
@@ -29,8 +31,8 @@ const PORTEURS = [
 describe('#2968 — Type de Dégâts désigné par `ref(\'damageType\')`', () => {
   it.each(PORTEURS)('$porteur : le document réel et une référence connue parsent', ({ schema, doc, connue }) => {
     expect(doc.some((e) => 'typeDeDegats' in e)).toBe(true);
-    expect(schema.safeParse(doc).success).toBe(true);
-    expect(schema.safeParse(avec(doc, 'typeDeDegats', { id: connue })).success).toBe(true);
+    expect(parserSousCatalogue(schema, doc, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, avec(doc, 'typeDeDegats', { id: connue }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each(PORTEURS)('$porteur : une référence inconnue est refusée, son catalogue nommé', ({ schema, doc }) => {
@@ -38,6 +40,6 @@ describe('#2968 — Type de Dégâts désigné par `ref(\'damageType\')`', () =>
   });
 
   it.each(PORTEURS)('$porteur : une référence écrite en id nu est refusée', ({ schema, doc, connue }) => {
-    expect(schema.safeParse(avec(doc, 'typeDeDegats', connue)).success).toBe(false);
+    expect(parserSousCatalogue(schema, avec(doc, 'typeDeDegats', connue), catalogueDuProcessus()).success).toBe(false);
   });
 });

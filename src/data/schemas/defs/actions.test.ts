@@ -8,6 +8,8 @@
 import { describe, expect, it } from 'vitest';
 import { schema } from './actions';
 import actionsJson from '../../actions.json';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 /** Alvéole HÔTE minimale (une entrée de grille ordinaire) et son geste secondaire. */
 const HOTE = {
@@ -26,8 +28,8 @@ const sans = <T extends object, K extends keyof T>(o: T, k: K): Omit<T, K> => {
 
 describe('actions.json — un geste secondaire mène TOUJOURS à une alvéole', () => {
   it('m0 TÉMOIN : le registre RÉEL parse, et le couple hôte/geste minimal aussi', () => {
-    expect(schema.safeParse(actionsJson).success).toBe(true);
-    expect(schema.safeParse([HOTE, GESTE]).success).toBe(true);
+    expect(parserSousCatalogue(schema, actionsJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, [HOTE, GESTE], catalogueDuProcessus()).success).toBe(true);
   });
 
   const refuses: [string, unknown[]][] = [
@@ -41,14 +43,14 @@ describe('actions.json — un geste secondaire mène TOUJOURS à une alvéole', 
   ];
   for (const [cas, data] of refuses)
     it(`REFUSÉ : ${cas}`, () => {
-      expect(schema.safeParse(data).success).toBe(false);
+      expect(parserSousCatalogue(schema, data, catalogueDuProcessus()).success).toBe(false);
     });
 
   it('le message DIT quoi corriger (un auteur ne devine pas)', () => {
     const m1 = schema.safeParse([HOTE, sans(GESTE, 'hote')]);
     expect(m1.success).toBe(false);
     if (!m1.success) expect(m1.error.issues.map((i) => i.message).join('\n')).toContain('sans entrée hôte');
-    const m2 = schema.safeParse([HOTE, { ...GESTE, hote: { id: 'alveole-inexistante' } }]);
+    const m2 = parserSousCatalogue(schema, [HOTE, { ...GESTE, hote: { id: 'alveole-inexistante' } }], catalogueDuProcessus());
     expect(m2.success).toBe(false);
     if (!m2.success) expect(m2.error.issues.map((i) => i.message).join('\n')).toContain('absent du registre');
   });

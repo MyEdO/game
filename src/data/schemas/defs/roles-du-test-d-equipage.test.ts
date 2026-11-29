@@ -7,6 +7,8 @@ import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { schema } from './crew-test-types';
 import crewTestTypesJson from '../../crew-test-types.json';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 /** Le document réel, son premier type de Test portant `cle` à `valeur`. */
 const avec = (cle: string, valeur: unknown): unknown => {
@@ -15,15 +17,15 @@ const avec = (cle: string, valeur: unknown): unknown => {
 };
 
 const messages = (s: z.ZodType, doc: unknown): string => {
-  const r = s.safeParse(doc);
+  const r = parserSousCatalogue(s, doc, catalogueDuProcessus());
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
 };
 
 describe('#2968 L10 — rôles du Test d’équipage désignés par leur catalogue', () => {
   it('crew-test-types.json › types[].essential : le document réel et une référence connue parsent', () => {
-    expect(schema.safeParse(crewTestTypesJson).success).toBe(true);
-    expect(schema.safeParse(avec('essential', { id: 'vigie' })).success).toBe(true);
+    expect(parserSousCatalogue(schema, crewTestTypesJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, avec('essential', { id: 'vigie' }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('crew-test-types.json › types[].essential : une référence inconnue est refusée, son catalogue nommé', () => {
@@ -31,12 +33,12 @@ describe('#2968 L10 — rôles du Test d’équipage désignés par leur catalog
   });
 
   it('crew-test-types.json › types[].essential : une référence écrite en id nu est refusée', () => {
-    expect(schema.safeParse(avec('essential', 'capitaine')).success).toBe(false);
+    expect(parserSousCatalogue(schema, avec('essential', 'capitaine'), catalogueDuProcessus()).success).toBe(false);
   });
 
   describe('crew-test-types.json › types[].roles : liste de rôles (`refs`)', () => {
     it('une liste de rôles connus parse', () => {
-      expect(schema.safeParse(avec('roles', ['capitaine', 'vigie'])).success).toBe(true);
+      expect(parserSousCatalogue(schema, avec('roles', ['capitaine', 'vigie']), catalogueDuProcessus()).success).toBe(true);
     });
 
     it('un rôle inconnu dans la liste est refusé, son catalogue nommé', () => {
