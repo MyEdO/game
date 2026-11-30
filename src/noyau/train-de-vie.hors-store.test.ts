@@ -305,7 +305,7 @@ describe('conserver les apparences — sauvegarde', () => {
     achat(b, 'a', 3 * PISTOLE);
     const compte = heroDe(b, 'a').trainDeVie;
     expect(compte).toMatchObject({ semaine: 1, depense: 3 * PISTOLE, jugees: [{ semaine: 0 }] });
-    const lue = lireSave(exporterLaSauvegarde(snapshotSave(b.getState(), 'x')));
+    const lue = lireSave(exporterLaSauvegarde(snapshotSave(b.getState(), 'x')), null);
     if (typeof lue === 'string') throw new Error(lue);
     expect(chargerLaSave(lue).etat.party[0].trainDeVie).toEqual(compte);
   });
