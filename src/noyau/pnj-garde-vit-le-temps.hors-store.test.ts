@@ -2,7 +2,7 @@
  * LE PNJ GARDÉ VIT LE TEMPS COMME UN HÉROS (#5350) : la fiche gardée d'un PNJ de scène (`fichesDesPnj`) passe ses Tests
  * différés d'entretien (récupération de la nuit, fin de maladie) et ses Rounds écoulés hors combat (agonie, fin de
  * Round), joués d'office, où que soit sa scène ; hébergé le temps de ses étapes (`pnjsHeberges`), il revient au registre
- * sous SA scène. LDB 18 l.296 ; LDB 20 l.200 ; LDB 18 l.34 ; LDB 16 l.92. La sœur, la Fièvre et la Plaie sont celles que
+ * sous SA scène. LDB 18 l.296 ; LDB 20 l.200 ; LDB 18 l.15 ; LDB 16 l.92. La sœur, la Fièvre et la Plaie sont celles que
  * ce fichier déclare (`pnjPriant.testkit.ts`).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -134,7 +134,7 @@ describe('la maladie de la sœur gardée guérit par son Test de fin', () => {
 });
 
 describe('les Rounds écoulés de la sœur gardée', () => {
-  it('à 0 Blessure, deux pas de temps séparés : ses Rounds à 0 s’accumulent et elle tombe Inconsciente comme un héros (LDB 18 l.34)', () => {
+  it('à 0 Blessure, deux pas de temps séparés : ses Rounds à 0 s’accumulent et elle tombe Inconsciente comme un héros (LDB 18 l.15)', () => {
     monte();
     garder(blesser(99));
     const rounds = be(soeur()) - 1;

@@ -156,11 +156,10 @@ type FichesGardees = Pick<Jeu, 'pnjsHeberges' | 'fichesDesPnj'>;
 
 const memeFiche = (sceneId: string, id: string) => (g: FicheDePnjGardee): boolean => g.sceneId === sceneId && g.fiche.id === id;
 
-/** LA LECTURE UNIQUE de la fiche gardée du PNJ `id` de la scène `sceneId` : l'hébergé tel qu'il est en jeu, muté en place
- *  comme un acteur ; sinon une copie de la fiche du registre. `undefined` quand rien ne la garde. #5350 */
-export function ficheGardee(s: FichesGardees, sceneId: string, id: string): Combatant | undefined {
-  const gardee = s.pnjsHeberges.find(memeFiche(sceneId, id)) ?? s.fichesDesPnj.find(memeFiche(sceneId, id));
-  return gardee && (s.pnjsHeberges.includes(gardee) ? gardee.fiche : structuredClone(gardee.fiche));
+/** LA LECTURE UNIQUE de la fiche gardée du PNJ `id` de la scène `sceneId`, sans copie : l'hébergé tel qu'il est en jeu ;
+ *  sinon la fiche du registre, que l'appelant copie avant de l'écrire. `undefined` quand rien ne la garde. #5350 */
+export function ficheGardee(s: FichesGardees, sceneId: string, id: string): Readonly<Combatant> | undefined {
+  return (s.pnjsHeberges.find(memeFiche(sceneId, id)) ?? s.fichesDesPnj.find(memeFiche(sceneId, id)))?.fiche;
 }
 
 /** Toutes les fiches gardées, chacune sous sa scène, lues par `ficheGardee` : celles du registre, puis les hébergés que

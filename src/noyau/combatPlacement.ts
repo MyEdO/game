@@ -28,6 +28,7 @@ import { normaliserLesAppuis } from './monde/poseDuDecor';
 import { placeCombatant } from './monde/spawn';
 import { nomDe } from '../engine/nom';
 import { registreAvecLesFiches } from './monde/sceneNpc';
+import { garanti } from '../lib/garanti';
 
 /** Perturbante (LDB 62 l.272-274) : le recul de `target` d'au plus `tiles` cases dans la direction opposée à
  *  l'attaquant (cases praticables et libres seulement), sans le poser : sa case d'arrivée et les cases reculées. PUR. */
@@ -151,13 +152,15 @@ function retirerDeLaSceneQuittee(get: Get, set: SetFn, sceneId: string, ids: rea
   });
 }
 
-/** L'ENTRÉE UNIQUE d'un PNJ de scène parmi les acteurs en jeu : l'acteur `c.id` déjà en jeu (`actorIn`), sinon `c`, sa
- *  fiche gardée sous la scène `sceneId`, hébergé (`pnjsHeberges`) jusqu'à `libererLesPnjsHeberges`. #5166 #5350 */
-export function hebergerLePnjGarde(get: Get, set: SetFn, sceneId: string, c: Combatant): Combatant {
+/** L'ENTRÉE UNIQUE d'un PNJ de scène parmi les acteurs en jeu : l'acteur `c.id` déjà en jeu (`actorIn`), sinon une copie
+ *  de `c`, sa fiche gardée sous la scène `sceneId`, exigée pour l'héberger (`pnjsHeberges`) jusqu'à
+ *  `libererLesPnjsHeberges`. #5166 #5350 */
+export function hebergerLePnjGarde(get: Get, set: SetFn, sceneId: string | undefined, c: Readonly<Combatant>): Combatant {
   const enJeu = actorIn(get(), c.id);
   if (enJeu) return enJeu;
-  set({ pnjsHeberges: [...get().pnjsHeberges, { sceneId, fiche: c }] });
-  return c;
+  const fiche = structuredClone(c) as Combatant;
+  set({ pnjsHeberges: [...get().pnjsHeberges, { sceneId: garanti(sceneId, c.id, 'scène du PNJ hébergé'), fiche }] });
+  return fiche;
 }
 
 export function removeEntity(get: Get, set: SetFn, id: string) {

@@ -3,6 +3,7 @@
  * une architecture, décaler une sélection, poser une volée — sans écran ni rendu, avec les bornes
  * et refus de l'éditeur. `editEntity` refuse l'identité (`id`, `kind`) par un refus nommé.
  */
+import { HORS_PROJET } from './monde/idsDEntites';
 import { describe, expect, it } from 'vitest';
 import { emptyScene, heightAt, tileAt, type Scene } from './monde/scene';
 import {
@@ -14,7 +15,7 @@ import { semencesDeScene } from '../data';
 import { buildScene, type MapSpec } from './mapSpec';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
-const GESTE: GesteDOutil = { z: 0, brush: 1, encId: '', encRef: 'mutant' };
+const GESTE: GesteDOutil = { z: 0, brush: 1, encId: '', encRef: 'mutant', autres: HORS_PROJET };
 const vide = (): Scene => emptyScene('scene-geste', 6, 4);
 
 describe('appliquerOutil — un outil appliqué à une case', () => {

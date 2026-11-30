@@ -99,6 +99,7 @@ import {
   adoptableOpeningsAt,
 } from './sceneEdit';
 import { edgeWallState } from './sceneEditLecture';
+import { HORS_PROJET } from './monde/idsDEntites';
 
 /** Hauteur (m) par défaut d'une ENCEINTE `cells` sans `height` explicite — chemin de ronde à ~4 m (un
  *  « niveau » de relief, cf. `METRES_PER_LEVEL`). */
@@ -745,7 +746,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
     }
     if (rec.hero) {
       const pos = { x: c.x, y: c.y };
-      s = pasteEntity(s, { id: '', kind: 'heroStart', pos, ...(c.z ? { z: c.z } : {}) }, pos, c.z).scene;
+      s = pasteEntity(s, HORS_PROJET, { id: '', kind: 'heroStart', pos, ...(c.z ? { z: c.z } : {}) }, pos, c.z).scene;
     }
   }
 
@@ -820,7 +821,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   if (spec.heroStart) {
     const hs = Array.isArray(spec.heroStart) ? { x: spec.heroStart[0], y: spec.heroStart[1] } : spec.heroStart;
     const z = (Array.isArray(spec.heroStart) ? undefined : spec.heroStart.z) ?? 0;
-    s = pasteEntity(s, { id: '', kind: 'heroStart', pos: { x: hs.x, y: hs.y }, ...(z ? { z } : {}) }, { x: hs.x, y: hs.y }, z).scene;
+    s = pasteEntity(s, HORS_PROJET, { id: '', kind: 'heroStart', pos: { x: hs.x, y: hs.y }, ...(z ? { z } : {}) }, { x: hs.x, y: hs.y }, z).scene;
   }
   const boundMembers: { enc: string; member: EncounterMember }[] = [];
   const mkMember = (entityId: string, m: BindMember): EncounterMember => {
@@ -834,14 +835,14 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
     const bind = spec.bind?.[char];
     if (!bind) continue;
     if (bind === 'heroStart') {
-      s = pasteEntity(s, { id: '', kind: 'heroStart', pos }, pos).scene;
+      s = pasteEntity(s, HORS_PROJET, { id: '', kind: 'heroStart', pos }, pos).scene;
     } else if ('entry' in bind && typeof (bind as { entry: string }).entry === 'string') {
       const name = (bind as { entry: string }).entry;
       s = { ...s, entryPoints: { ...s.entryPoints, [name]: { x: pos.x, y: pos.y } } };
     } else if ('emplacement' in bind && typeof (bind as { emplacement: string }).emplacement === 'string') {
       const b = bind as { emplacement: string; crew?: string; side?: FireArc; facing?: Dir8; member?: BindMember };
       // z HÉRITÉ de l'étage du marqueur (grille z1 → affût sur le chemin de ronde) ; `facing` = orientation-monde.
-      const placed = placeEmplacement(s, b.emplacement, pos, markerZ, b.facing);
+      const placed = placeEmplacement(s, HORS_PROJET, b.emplacement, pos, markerZ, b.facing);
       if (placed) {
         s = placed.scene;
         if (b.crew) s = setPosteCrew(s, placed.id, [b.crew]);
@@ -851,13 +852,13 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
     } else if ('entity' in bind && (bind as { entity: Partial<SceneEntity> }).entity) {
       const b = bind as { entity: Partial<SceneEntity>; member?: BindMember };
       const z = b.entity.z ?? 0;
-      const placed = pasteEntity(s, { ...(b.entity as SceneEntity), id: '', kind: b.entity.kind ?? 'personnage', pos, ...(z ? { z } : {}) }, pos, z);
+      const placed = pasteEntity(s, HORS_PROJET, { ...(b.entity as SceneEntity), id: '', kind: b.entity.kind ?? 'personnage', pos, ...(z ? { z } : {}) }, pos, z);
       s = placed.scene;
       if (b.member) boundMembers.push({ enc: b.member.enc, member: mkMember(placed.id, b.member) });
     } else {
       const tmpl = bind as Partial<SceneEntity>;
       const z = tmpl.z ?? 0;
-      s = pasteEntity(s, { ...(tmpl as SceneEntity), id: '', kind: tmpl.kind ?? 'personnage', pos, ...(z ? { z } : {}) }, pos, z).scene;
+      s = pasteEntity(s, HORS_PROJET, { ...(tmpl as SceneEntity), id: '', kind: tmpl.kind ?? 'personnage', pos, ...(z ? { z } : {}) }, pos, z).scene;
     }
   }
 

@@ -1,3 +1,4 @@
+import { HORS_PROJET } from './idsDEntites';
 import { describe, it, expect } from 'vitest';
 import { creatureToCombatant, statblockToCombatant, skillsFromBook, spawnEnemy } from './spawn';
 import { entiteFootTiles, entitySize, footprintN, footprintTiles } from './footprint';
@@ -754,7 +755,7 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
   it('une troupe (#3704) donne des noms et des visages différents sans rien régler', () => {
     const scene = emptyScene('troupe', 8, 8);
     const garde = humain('garde', { pos: { x: 3, y: 3 } });
-    const { scene: posee, ids } = poserUneTroupe({ ...scene, entities: [garde] }, garde, 5);
+    const { scene: posee, ids } = poserUneTroupe({ ...scene, entities: [garde] }, garde, 5, { autres: HORS_PROJET });
     const copies = posee.entities.filter((e) => ids.includes(e.id));
     expect(new Set([garde, ...copies].map((e) => nomDEntite(e, sansPreset))).size).toBe(6);
     expect(new Set([garde, ...copies].map((e) => JSON.stringify(ficheDEntite(e, sansPreset).details))).size).toBeGreaterThan(1);

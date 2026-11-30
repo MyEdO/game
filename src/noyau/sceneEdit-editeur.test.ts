@@ -1,3 +1,4 @@
+import { HORS_PROJET } from './monde/idsDEntites';
 import { describe, it, expect } from 'vitest';
 import { emptyScene, isDescriptiveZone, Scene } from './monde/scene';
 import { propFootTiles } from './monde/footprint';
@@ -436,13 +437,13 @@ describe('édition de scène — hauteur métrique (paintHeight)', () => {
 
 describe('édition de scène — pose', () => {
   it('placeEntity : pose DIRECTE d’un décor précis avec ses défauts de catalogue', () => {
-    const { scene, id } = placeEntity(emptyScene('scene-test', 10, 10), { mode: 'entite', kind: 'prop', ref: 'tonneau' }, { x: 1, y: 1 });
+    const { scene, id } = placeEntity(emptyScene('scene-test', 10, 10), HORS_PROJET, { mode: 'entite', kind: 'prop', ref: 'tonneau' }, { x: 1, y: 1 });
     const ent = scene.entities.find((e) => e.id === id)!;
     expect(ent.decor?.id).toBe('tonneau');
     expect(ent.kind).toBe('prop');
   });
   it('placeEntity : le personnage posé NOMME la fiche élue — `ref`, aucun nom recopié (sa fiche le nomme), apparence dérivée (#1882)', () => {
-    const { scene, id } = placeEntity(emptyScene('scene-test', 10, 10), { mode: 'entite', kind: 'personnage', ref: 'humain' }, { x: 1, y: 1 });
+    const { scene, id } = placeEntity(emptyScene('scene-test', 10, 10), HORS_PROJET, { mode: 'entite', kind: 'personnage', ref: 'humain' }, { x: 1, y: 1 });
     const ent = scene.entities.find((e) => e.id === id)!;
     expect(ent).toMatchObject({ kind: 'personnage', creature: { id: 'humain' } });
     expect(ent).not.toHaveProperty('label');
@@ -451,13 +452,13 @@ describe('édition de scène — pose', () => {
     expect(validateScene([scene]).filter((w) => w.scope === 'entity' && w.level === 'error')).toEqual([]);
   });
   it('placeEntity : une fiche hors bestiaire est refusée en la nommant (un libellé n’est pas un id)', () => {
-    expect(() => placeEntity(emptyScene('scene-test', 10, 10), { mode: 'entite', kind: 'personnage', ref: 'Humain' }, { x: 1, y: 1 }))
+    expect(() => placeEntity(emptyScene('scene-test', 10, 10), HORS_PROJET, { mode: 'entite', kind: 'personnage', ref: 'Humain' }, { x: 1, y: 1 }))
       .toThrow(/« Humain » n'est pas une fiche du bestiaire/);
   });
   it('placeEntity : pose sur l’étage courant (z), absent au sol', () => {
-    const ground = placeEntity(emptyScene('scene-test', 10, 10), { mode: 'entite', kind: 'prop', ref: 'tonneau' }, { x: 1, y: 1 }, 0);
+    const ground = placeEntity(emptyScene('scene-test', 10, 10), HORS_PROJET, { mode: 'entite', kind: 'prop', ref: 'tonneau' }, { x: 1, y: 1 }, 0);
     expect(ground.scene.entities.find((e) => e.id === ground.id)!.z).toBeUndefined();
-    const upper = placeEntity(emptyScene('scene-test', 10, 10), { mode: 'entite', kind: 'prop', ref: 'tonneau' }, { x: 1, y: 1 }, 2);
+    const upper = placeEntity(emptyScene('scene-test', 10, 10), HORS_PROJET, { mode: 'entite', kind: 'prop', ref: 'tonneau' }, { x: 1, y: 1 }, 2);
     expect(upper.scene.entities.find((e) => e.id === upper.id)!.z).toBe(2);
   });
   it('addTrigger / addRestZone créent au bon endroit', () => {
@@ -467,22 +468,22 @@ describe('édition de scène — pose', () => {
     expect(z.scene.restZones![z.idx].places.camp).toBe(true);
   });
   it('addEnemyMember : pose une entité-personnage CACHÉE + l’enrôle (rencontre créée si absente)', () => {
-    const r = addEnemyMember(emptyScene('scene-test', 10, 10), '', 'mutant', { x: 3, y: 3 });
+    const r = addEnemyMember(emptyScene('scene-test', 10, 10), HORS_PROJET, '', 'mutant', { x: 3, y: 3 });
     const ent = r.scene.entities.find((e) => e.id === r.entityId)!;
     expect(ent).toMatchObject({ kind: 'personnage', creature: { id: 'mutant' }, pos: { x: 3, y: 3 }, combat: { hiddenUntilCombat: true } });
     expect(r.scene.encounters[0].members).toEqual([{ entityId: r.entityId }]);
     // un 2ᵉ ennemi rejoint la MÊME rencontre
-    const r2 = addEnemyMember(r.scene, r.encId, 'gobelin', { x: 4, y: 4 });
+    const r2 = addEnemyMember(r.scene, HORS_PROJET, r.encId, 'gobelin', { x: 4, y: 4 });
     expect(r2.scene.encounters[0].members).toHaveLength(2);
   });
   it('addEnemyMember : `ref` est un ID qui RÉSOUT, le libellé se DÉRIVE de la créature (jamais la clé)', () => {
-    const r = addEnemyMember(emptyScene('scene-test', 10, 10), '', 'humain', { x: 1, y: 1 });
+    const r = addEnemyMember(emptyScene('scene-test', 10, 10), HORS_PROJET, '', 'humain', { x: 1, y: 1 });
     const ent = r.scene.entities.find((e) => e.id === r.entityId)!;
     expect(findCreatureById(ent.creature?.id)).toBeDefined();
     expect(ent).not.toHaveProperty('label');
     expect(nomDEntite(ent, () => undefined), 'un humain anonyme reçoit un nom tiré sur son id (#3712)').not.toBe(creatureLabel('humain'));
     // Un LIBELLÉ passé à la place d'un id est refusé net — le résolveur valide, il ne normalise pas.
-    expect(() => addEnemyMember(emptyScene('scene-test', 10, 10), '', 'Villageois', { x: 2, y: 2 })).toThrow(/id de créature/);
+    expect(() => addEnemyMember(emptyScene('scene-test', 10, 10), HORS_PROJET, '', 'Villageois', { x: 2, y: 2 })).toThrow(/id de créature/);
   });
   it('addMember / removeMember : enrôle puis retire une entité existante (sans la supprimer)', () => {
     let s = emptyScene('scene-test', 10, 10);
@@ -511,7 +512,7 @@ describe('édition de scène — emplacement de siège (postes authorés à l’
   });
 
   it('placeEmplacement : pose un personnage avec référence et poste à équipage vide', () => {
-    const out = placeEmplacement(emptyScene('scene-test', 10, 10), 'baliste', { x: 3, y: 3 })!;
+    const out = placeEmplacement(emptyScene('scene-test', 10, 10), HORS_PROJET, 'baliste', { x: 3, y: 3 })!;
     const ent = out.scene.entities.find((e) => e.id === out.id)!;
     expect(ent.kind).toBe('personnage'); // seul kind enrôlable → spawn en Combattant
     expect(ent.label).toBe('Baliste');
@@ -525,18 +526,18 @@ describe('édition de scène — emplacement de siège (postes authorés à l’
   });
 
   it('placeEmplacement : trapping hors du sous-type armes-de-siege → null', () => {
-    expect(placeEmplacement(emptyScene('scene-test', 10, 10), 'dague', { x: 1, y: 1 })).toBeNull(); // arme normale, pas un engin
-    expect(placeEmplacement(emptyScene('scene-test', 10, 10), 'engin-inexistant', { x: 1, y: 1 })).toBeNull(); // id inconnu
+    expect(placeEmplacement(emptyScene('scene-test', 10, 10), HORS_PROJET, 'dague', { x: 1, y: 1 })).toBeNull(); // arme normale, pas un engin
+    expect(placeEmplacement(emptyScene('scene-test', 10, 10), HORS_PROJET, 'engin-inexistant', { x: 1, y: 1 })).toBeNull(); // id inconnu
   });
 
   it('placeEmplacement : pose sur l’étage courant (z), absent au sol', () => {
-    expect(placeEmplacement(emptyScene('scene-test', 10, 10), 'baliste', { x: 1, y: 1 }, 0)!.scene.entities[0].z).toBeUndefined();
-    const up = placeEmplacement(emptyScene('scene-test', 10, 10), 'baliste', { x: 1, y: 1 }, 2)!;
+    expect(placeEmplacement(emptyScene('scene-test', 10, 10), HORS_PROJET, 'baliste', { x: 1, y: 1 }, 0)!.scene.entities[0].z).toBeUndefined();
+    const up = placeEmplacement(emptyScene('scene-test', 10, 10), HORS_PROJET, 'baliste', { x: 1, y: 1 }, 2)!;
     expect(up.scene.entities.find((e) => e.id === up.id)!.z).toBe(2);
   });
 
   it('setPosteCrew : peuple crewIds DANS L’ORDRE (chef = crewIds[0]) ; réordonner change le chef', () => {
-    let s = placeEmplacement(emptyScene('scene-test', 10, 10), 'baliste', { x: 3, y: 3 })!.scene;
+    let s = placeEmplacement(emptyScene('scene-test', 10, 10), HORS_PROJET, 'baliste', { x: 3, y: 3 })!.scene;
     const id = s.entities[0].id;
     s = setPosteCrew(s, id, ['g1', 'g2']);
     expect(s.entities[0].postes![0].crewIds).toEqual(['g1', 'g2']);
@@ -545,7 +546,7 @@ describe('édition de scène — emplacement de siège (postes authorés à l’
   });
 
   it('setPosteSide : pose puis RETIRE `side` (directionnel ↔ omni — clé absente, pas juste undefined)', () => {
-    let s = placeEmplacement(emptyScene('scene-test', 10, 10), 'baliste', { x: 3, y: 3 })!.scene;
+    let s = placeEmplacement(emptyScene('scene-test', 10, 10), HORS_PROJET, 'baliste', { x: 3, y: 3 })!.scene;
     const id = s.entities[0].id;
     s = setPosteSide(s, id, 'tribord');
     expect(s.entities[0].postes![0].side).toBe('tribord');
@@ -555,7 +556,7 @@ describe('édition de scène — emplacement de siège (postes authorés à l’
   });
 
   it('setPosteEngine : change l’engin (trappingId + libellé + ref), équipage conservé', () => {
-    let s = placeEmplacement(emptyScene('scene-test', 10, 10), 'baliste', { x: 3, y: 3 })!.scene;
+    let s = placeEmplacement(emptyScene('scene-test', 10, 10), HORS_PROJET, 'baliste', { x: 3, y: 3 })!.scene;
     const id = s.entities[0].id;
     s = setPosteCrew(s, id, ['g1']);
     s = setPosteEngine(s, id, 'mortier');
@@ -571,7 +572,7 @@ describe('édition de scène — emplacement de siège (postes authorés à l’
   });
 
   it('les mutations de poste sont des no-op sur une entité SANS poste', () => {
-    const s = placeEntity(emptyScene('scene-test', 10, 10), { mode: 'entite', kind: 'personnage', ref: 'humain' }, { x: 1, y: 1 }).scene;
+    const s = placeEntity(emptyScene('scene-test', 10, 10), HORS_PROJET, { mode: 'entite', kind: 'personnage', ref: 'humain' }, { x: 1, y: 1 }).scene;
     const id = s.entities[0].id;
     expect(setPosteCrew(s, id, ['x']).entities[0].postes).toBeUndefined();
     expect(setPosteSide(s, id, 'proue').entities[0].postes).toBeUndefined();
@@ -867,7 +868,7 @@ describe('pasteEntity — coller plafonne à la carte comme moveSel (#3059)', ()
   it('une case visée hors carte se pose au bord, à la case même où moveSel la déplacerait', () => {
     const s = sceneWith();
     const source = s.entities.find((e) => e.id === 'perso-0')!;
-    const { scene, id } = pasteEntity(s, source, { x: 15, y: -3 });
+    const { scene, id } = pasteEntity(s, HORS_PROJET, source, { x: 15, y: -3 });
     expect(scene.entities.find((e) => e.id === id)?.pos).toEqual({ x: 9, y: 0 });
     expect(moveSel(s, { type: 'entity', id: 'perso-0' }, { x: 15, y: -3 }).entities.find((e) => e.id === 'perso-0')?.pos).toEqual({ x: 9, y: 0 });
   });

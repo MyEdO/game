@@ -2699,7 +2699,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const missile = forcer ? null : refusDuMissileHorsCombat(get(), spell);
       if (missile) return void refuserGeste(get, set, missile);
       // Le PNJ de scène incante hébergé : ses écritures et ses étapes le trouvent parmi les acteurs en jeu.
-      const caster = actorIn(get(), lancer.caster.id) ?? hebergerLePnjGarde(get, set, garanti(get().scene, lancer.caster.id, 'scène du lanceur').id, lancer.caster);
+      const caster = hebergerLePnjGarde(get, set, get().scene?.id, lancer.caster);
       if (forcer) {
         // Exécuteur déclaré par `combatFlow` (table `lancerLeSortGaranti`). #98
         for (const line of tablesPosees().lancerLeSortGaranti(get, set, caster, target, spell.id)) env.get().ecrireAuJournal(line);

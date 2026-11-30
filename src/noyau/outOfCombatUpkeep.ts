@@ -91,8 +91,8 @@ export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: num
   return reprendreEntretienDesRounds(get, set, { rounds, porteurs, index: 0, roundActif: false });
 }
 
-/** Le porteur `p` : le héros en jeu (`actorIn`), ou la fiche gardée du PNJ (`ficheGardee`). */
-function porteurDesRounds(get: Get, p: PorteurDesRounds): Combatant | undefined {
+/** Le porteur `p` : le héros en jeu (`actorIn`), ou la fiche gardée du PNJ (`ficheGardee`), lue sans copie. */
+function porteurDesRounds(get: Get, p: PorteurDesRounds): Readonly<Combatant> | undefined {
   return p.sceneId === undefined ? actorIn(get(), p.id) : ficheGardee(get(), p.sceneId, p.id);
 }
 
@@ -114,7 +114,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         entretien = { avecAgonie };
       }
       // Le PNJ qui vit ce Round entre parmi les acteurs en jeu, comme un héros. #5350
-      const c = p.sceneId === undefined ? lu : hebergerLePnjGarde(get, set, p.sceneId, lu);
+      const c = p.sceneId === undefined ? lu as Combatant : hebergerLePnjGarde(get, set, p.sceneId, lu);
       if (neuf) {
         roundActif = true;
         const avant = comptePorteursDeSuite(get());
