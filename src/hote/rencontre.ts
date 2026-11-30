@@ -2,11 +2,12 @@
  * LA RENCONTRE JOUÉE JUSQU'À SON ISSUE (#4829), pour un hôte qui la laisse au noyau (combat automatique, banc
  * d'équilibrage, simulation) : en cadence `auto`, le noyau pilote chaque combattant, héros compris, par ses jetons
  * programmés ; l'hôte les reprend sur l'horloge virtuelle (`horlogeVirtuelle`) et joue le geste attendu du drive de la
- * fenêtre qui tient alors la main (`fenetreADessiner`), jusqu'à la sortie de l'écran de fin.
+ * fenêtre qui tient alors la main (`fenetreADessiner`), ou, sans geste attendu, le choix que son écoute rend
+ * (`EcouteDeLaRencontre`), jusqu'à la sortie de l'écran de fin.
  */
 import {
   fenetreDuJeu, horlogeVirtuelle,
-  type Combatant, type IdDEntiteDeScene, type IdDeHeros, type Intention, type ItemInstance, type Jeu, type ResultatDeLAppel,
+  type Combatant, type FenetreDuJeu, type IdDEntiteDeScene, type IdDeHeros, type Intention, type ItemInstance, type Jeu, type ResultatDeLAppel,
 } from '../noyau/index';
 import { appelDuGeste } from './elements';
 import { envoyerLIntention } from './geste';
@@ -25,17 +26,19 @@ export interface LotAuSol {
 }
 
 /** L'issue d'une rencontre close : son vainqueur, le groupe qu'elle rend (`Jeu.party`, ce qui ne vit que le temps de la
- *  rencontre levé), les lots que ses héros ont laissés au sol, et le Destin que chacun a perdu pendant elle (son `fate`
- *  d'avant moins celui d'après). */
+ *  rencontre levé), les lots que ses héros ont laissés au sol, le Destin que chacun a perdu pendant elle (son `fate`
+ *  d'avant moins celui d'après), et les héros qu'elle a mis hors d'elle vivants, par leur raison (`exitReason`, que la
+ *  levée efface), relevés à sa fin. */
 export interface RencontreClose {
   issue: 'victoire' | 'defaite';
   groupe: Combatant[];
   auSol: LotAuSol[];
   destinDepense: Record<IdDeHeros, number>;
+  sorties: Record<IdDeHeros, NonNullable<Combatant['exitReason']>>;
 }
 
 /** Une rencontre arrêtée avant son issue : la fenêtre qui tient la main n'a pas de geste attendu (un choix sans défaut,
- *  le tour d'un héros hors de la cadence `auto`), le combat a cessé sans issue, ou le plafond est atteint. `fenetre` :
+ *  le tour d'un héros hors de la cadence `auto`) et l'écoute n'y répond pas, le combat a cessé sans issue, ou le plafond est atteint. `fenetre` :
  *  sa clé, `null` sans fenêtre. */
 export interface RencontreEnImpasse {
   issue: 'impasse';
@@ -53,27 +56,40 @@ function lotsAuSol(avant: Jeu['objetsAuSol'], apres: Jeu['objetsAuSol'], groupe:
   });
 }
 
+/** Ce que l'hôte apporte à une rencontre jouée jusqu'à son issue. `ecouter` reçoit chaque résultat que la couture
+ *  reçoit (les résultats reçus repris, chaque reprise de l'horloge, chaque geste joué), avant d'en reprendre les jetons.
+ *  `choisir` répond à la fenêtre qui tient la main sans geste attendu (un choix sans défaut, « Je te renie ! ») : son
+ *  intention se joue ; `null` arrête la rencontre en impasse sur cette fenêtre. `surVidage` reçoit le nombre de reprises
+ *  de chaque vidage de l'horloge. */
+export interface EcouteDeLaRencontre {
+  ecouter?: (r: ResultatDeLAppel) => void;
+  choisir?: (fenetre: FenetreDuJeu, etat: Jeu) => Intention | null;
+  surVidage?: (reprises: number) => void;
+}
+
 /**
  * Joue la rencontre ouverte de `o` jusqu'à son issue : reprend les jetons de `recus`, les résultats reçus dont les jetons
  * ne sont pas repris, dans l'ordre de leur réception (le lancement, puis l'entrée en scène qui ouvre le combat ; aucun à
  * la reprise d'une rencontre qui en suit une autre), puis, tant que la rencontre dure, ceux de chaque reprise et de
- * chaque geste joué. La rencontre est close quand
- * l'écran de fin est sorti : le combat levé, ou celui d'une rencontre qui la suit (`onVictory`), qu'un nouvel appel joue.
- * `surVidage` reçoit le nombre de reprises de chaque vidage de l’horloge.
+ * chaque geste joué, chaque résultat passé d'abord à l'écoute de l'hôte (`EcouteDeLaRencontre`). La rencontre est close
+ * quand l'écran de fin est sorti : le combat levé, ou celui d'une rencontre qui la suit (`onVictory`), qu'un nouvel
+ * appel joue.
  * Lève une erreur de validation sans rencontre ouverte.
  */
-export function jouerLaRencontre(
-  o: PartieAuGroupe,
-  recus: readonly ResultatDeLAppel[] = [],
-  surVidage?: (reprises: number) => void,
-): IssueDeRencontre {
+export function jouerLaRencontre(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[] = [], ecoute: EcouteDeLaRencontre = {}): IssueDeRencontre {
   const { partie, jetons } = o;
+  const { ecouter, choisir, surVidage } = ecoute;
   const avant = partie.etat();
   valider(avant.battle, 'aucune rencontre ouverte');
   const groupe = structuredClone(avant.party);
   const solAvant = { ...avant.objetsAuSol };
-  const horloge = horlogeVirtuelle((id) => jetons.programmes(jetons.reprendre(id)), recus.flatMap((r) => jetons.programmes(r)));
+  const recevoir = (r: ResultatDeLAppel) => {
+    ecouter?.(r);
+    return jetons.programmes(r);
+  };
+  const horloge = horlogeVirtuelle((id) => recevoir(jetons.reprendre(id)), recus.flatMap(recevoir));
   let issue: RencontreClose['issue'] | null = null;
+  let sorties: RencontreClose['sorties'] = {};
   for (let n = 0; ; n++) {
     const reprises = horloge.vider();
     surVidage?.(reprises);
@@ -87,12 +103,16 @@ export function jouerLaRencontre(
           const apres = e.party.find((x) => x.id === h.id);
           return apres ? [[h.id, (h.fate ?? 0) - (apres.fate ?? 0)]] : [];
         })),
+        sorties,
       };
     }
     const fenetre = fenetreADessiner(e);
     const attendu = fenetre?.gestes.find((g) => g.attendu);
-    if (!e.battle || !attendu || n === PLAFOND_DE_GESTES) return { issue: 'impasse', fenetre: e.battle ? (fenetreDuJeu(e)?.cle ?? null) : null };
+    const tenue = e.battle ? fenetreDuJeu(e) : null;
+    const choix = !attendu && tenue && choisir ? choisir(tenue, e) : null;
+    if (!e.battle || !(attendu || choix) || n === PLAFOND_DE_GESTES) return { issue: 'impasse', fenetre: tenue?.cle ?? null };
     issue = e.battle.over;
-    horloge.armer(jetons.programmes(envoyerLIntention(partie, appelDuGeste(attendu) as Intention)));
+    if (issue) sorties = Object.fromEntries(e.battle.combatants.flatMap((c) => (c.kind === 'heros' && c.exitReason ? [[c.id, c.exitReason]] : [])));
+    horloge.armer(recevoir(envoyerLIntention(partie, choix ?? (appelDuGeste(attendu!) as Intention))));
   }
 }

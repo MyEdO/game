@@ -3,7 +3,6 @@ import {
   achatALEchoppe,
   auHameau,
   mouvementDeBourse,
-  nouvelleRecrue,
   poserLesReglesDuRoguelite,
   prixDAchat,
   toBrass,
@@ -11,13 +10,12 @@ import {
   HAMEAU,
   type Combatant,
 } from './index';
-import { estUtile, PROFILS } from '../jeu';
+import { groupeDeTrois } from '../jeu/groupe.testkit';
 import { t } from '../../../../src/i18n';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
-const recrueDu = (graine: number, carriere: string) => nouvelleRecrue(graine, carriere, 'humains-reiklander', PROFILS.find((p) => p.id === carriere)!.identite, estUtile);
-const groupe = () => [recrueDu(41, 'soldat'), recrueDu(42, 'chasseur'), recrueDu(43, 'ratier')];
+const groupe = () => groupeDeTrois(41);
 /** Les sous de cuivre de la bourse du héros `c`. */
 const sous = (c: Combatant) => toBrass(totalDesBourses([c]));
 /** Le `groupe` tel que le comptoir du hameau le rend après un mouvement de `brass` sous de sa bourse. */

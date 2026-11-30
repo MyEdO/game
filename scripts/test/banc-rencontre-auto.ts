@@ -67,10 +67,10 @@ function mesurerLaBataille(graine: number): void {
     let total = 0;
     let maximum = 0;
     const debut = performance.now();
-    const resultat = jouerLaRencontre(o, [o.lancement], (reprises) => {
+    const resultat = jouerLaRencontre(o, [o.lancement], { surVidage: (reprises) => {
       total += reprises;
       maximum = Math.max(maximum, reprises);
-    });
+    } });
     const duree = performance.now() - debut;
     ok(resultat.issue !== 'impasse', `graine ${graine} en impasse sur ${resultat.issue === 'impasse' ? resultat.fenetre : ''}`);
     const apres = o.partie.etat();

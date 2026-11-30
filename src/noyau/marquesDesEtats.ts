@@ -3,7 +3,10 @@
  * marqueCouleur`, `marqueVisuel`, `marqueSon`). L’hôte dessine et joue ce qu’il reçoit, sans rien décider. Aucune
  * conséquence de règle.
  */
-import { conditionLabel, findConditionById, type VisuelDeLumiere } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import type { VisuelDeLumiere } from '../data/schemas/defs/lightTones';
 import { sonDEffet, type SonDEffet } from '../data/schemas/sons/registre';
 import { t as tr } from '../i18n';
 
@@ -26,13 +29,15 @@ export interface MarqueDEtat {
 }
 
 /** Le texte de l'État d'id `id` porté à la valeur `valeur`. */
-export const texteDeLEtat = (id: string, valeur: number): string =>
-  valeur > 1 ? tr('fx.etatCumule', { etat: conditionLabel(id), n: valeur }) : conditionLabel(id);
+export function texteDeLEtat(id: string, valeur: number, cat: Catalogue = catalogueDuProcessus()): string {
+  const etat = refLabel('etats', { id }, undefined, cat);
+  return valeur > 1 ? tr('fx.etatCumule', { etat, n: valeur }) : etat;
+}
 
 /** Les marques des États `etats` (`{ id, valeur }`, ceux d'un combattant projeté), dans leur ordre. */
-export function marquesDesEtats(etats: readonly { id: string; valeur: number }[]): MarqueDEtat[] {
+export function marquesDesEtats(etats: readonly { id: string; valeur: number }[], cat: Catalogue = catalogueDuProcessus()): MarqueDEtat[] {
   return etats.map(({ id, valeur }) => {
-    const { marqueCouleur, marqueVisuel, marqueSon } = findConditionById(id)!;
-    return { id, texte: texteDeLEtat(id, valeur), couleur: marqueCouleur, visuel: marqueVisuel ?? null, son: marqueSon ? sonDEffet(marqueSon.id) : null };
+    const { marqueCouleur, marqueVisuel, marqueSon } = entreeDe('etats', id, cat)!;
+    return { id, texte: texteDeLEtat(id, valeur, cat), couleur: marqueCouleur, visuel: marqueVisuel ?? null, son: marqueSon ? sonDEffet(marqueSon.id) : null };
   });
 }
