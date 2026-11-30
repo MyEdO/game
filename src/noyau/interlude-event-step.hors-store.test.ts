@@ -29,6 +29,7 @@ import { draineCascade, lignesDeLApplier } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
 import { pratiquer } from './interlude.testkit';
 import { faitsDeLEtape } from './jetsEnVue';
+import { texteDe } from '../engine/journal.testkit';
 
 
 /** Dés d'événements CHOISIS dans la donnée (fourchettes de `interludeEvents.json`). */
@@ -241,7 +242,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     banc.setState({ journal: [] });
     pratiquer(banc.getState, party[0].id, 'revenus');
     expect(banc.getState().pendingActivity, 'Activité ouverte pendant le tirage').toBeNull();
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/ne peut rien entreprendre tant que les Événements/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/ne peut rien entreprendre tant que les Événements/);
     // Les autres portes d'Activité tiennent le même garde (le budget se dépense partout ailleurs aussi).
     banc.getState().commanderLObjet(party[0].id, 'dague');
     banc.getState().deposerALaBanque(party[0].id, 'planque', 100);
@@ -258,7 +259,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     banc.setState({ journal: [] });
     pratiquer(banc.getState, party[0].id, 'revenus');
     expect(banc.getState().pendingActivity).toBeNull();
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/ne peut pas entreprendre Revenus/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/ne peut pas entreprendre Revenus/);
   });
 
   it('SAUVEGARDE en plein tirage : la séquence est restaurée à SON étape, et la reprise dénoue', () => {
@@ -296,7 +297,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     banc.getState().jetValider('cascade');
     const bourses = banc.getState().pendingCascade!.participants[2];
     expect(bourses.kind).toBe('bourseDInterlude');
-    const annonce = (bourses.outcome ?? []).map((l) => l.entree.texte);
+    const annonce = (bourses.outcome ?? []).map((l) => texteDe(l.entree));
     expect(annonce, 'le Prévôt frappe chaque bourse, dit avant d’appliquer').toEqual([expect.stringContaining('La bourse de A perd 30 %'), expect.stringContaining('La bourse de B perd 30 %')]);
     const prevus = faitsDeLEtape(banc.getState(), bourses);
     expect(bourses.faits, 'aucun fait stocké avant l’application').toBeUndefined();
@@ -319,7 +320,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     banc.getState().jetValider('cascade');
     banc.setState({ journal: [] });
     banc.getState().jetValider('cascade'); // étape des bourses : conséquence journalisée
-    const bourse = banc.getState().journal.map((e) => e.texte).join('\n');
+    const bourse = banc.getState().journal.map((e) => texteDe(e)).join('\n');
     expect(bourse).toContain('La bourse de A perd 30 %');
     expect(bourse).toContain('La bourse de B perd 30 %');
     expect(banc.getState().journal.some((e) => e.deFixe), 'la marque d’un dé posé a fui sur une ligne sans dé').toBe(false);

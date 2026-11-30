@@ -18,6 +18,7 @@ import { t } from '../i18n';
 import type { Jeu } from './etat';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
+import { texteDe } from '../engine/journal.testkit';
 
 const INCONNU = t('vision.horsDeVue');
 
@@ -48,7 +49,7 @@ function desDUneTouche(attaquant: Combatant, cible: Combatant): number[] {
 }
 
 /** Le texte du journal du combat du banc. */
-const journal = (banc: ReturnType<typeof siege>['banc']): string[] => banc.getState().battle!.log.map((l) => l.entree.texte);
+const journal = (banc: ReturnType<typeof siege>['banc']): string[] => banc.getState().battle!.log.map((l) => texteDe(l.entree));
 
 describe('siege-enceinte — la touche d’un assaillant', () => {
   it('hors de vue : « Inconnu touche … » dans la ligne d’issue et au journal', () => {

@@ -17,6 +17,7 @@ import { desEnSuite } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { applyCriticalToTarget } from './combatFlow';
+import { texteDe } from '../engine/journal.testkit';
 
 /** Un banc dont le Vétéran porte deux doses du produit `trappingId` (uids `dose-1`, `dose-2`), sa fiche ajustée par
  *  `fiche`. */
@@ -34,7 +35,7 @@ const porte = (banc: Banc, uid: string) => !!veteran(banc).items?.some((i) => i.
 function journalDe(banc: Banc, geste: () => void): string[] {
   const avant = banc.getState().journal.length;
   geste();
-  return banc.getState().journal.slice(avant).map((e) => e.texte);
+  return banc.getState().journal.slice(avant).map((e) => texteDe(e));
 }
 
 /** Retouche la fiche du Vétéran. */

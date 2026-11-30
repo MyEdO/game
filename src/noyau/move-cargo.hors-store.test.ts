@@ -8,6 +8,7 @@ import { t } from '../i18n';
 import type { WorldMap } from './worldMap';
 import type { CargoLot } from '../engine/cargo';
 import type { Possession } from '../engine/possession';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -62,7 +63,7 @@ describe('deplacerLaCargaison — transfert entre porteurs co-localisés', () =>
     const refus = t('cg.ciblePleine', { porteur: carrierById(get(), 'cart')!.label });
     get().deplacerLaCargaison('lot-1', 'cart', 6);
     expect(carrierById(get(), 'mule')!.cargo).toEqual([vin('lot-1', 10)]); // inchangé
-    expect(get().journal.some((l) => l.texte.includes(refus)), 'la cible pleine est nommée').toBe(true);
+    expect(get().journal.some((l) => texteDe(l).includes(refus)), 'la cible pleine est nommée').toBe(true);
   });
 
   it('porteur inconnu = no-op', () => {

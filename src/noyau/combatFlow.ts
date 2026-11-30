@@ -3267,6 +3267,23 @@ function encaisserLeCoup(e: EncaissementDuCoup): { lancerDuTableau?: number; inf
   return applique;
 }
 
+/** Une perte de `blessures` Blessures hors d'un coup, puis ses Blessures critiques à la Localisation `lieu`, sans
+ *  Déviation ni auteur : #5173 c.7261759180 Q1 ; LDB 18 l.17, l.53 ; LDB 63 l.30. `avantLeCoup` : le porteur avant
+ *  toute écriture de la source de la perte (`instantaneAvantLeCoup`, LDB 17 l.32). */
+export function perdreDesBlessures(
+  get: Get, set: SetFn, porteur: Combatant, blessures: number, lieu: HitLocation, log: EntreeDuJournal[], avantLeCoup: Combatant,
+): void {
+  const perte = { coupCritique: null, prise: true, current: porteur.wounds.current };
+  const compte = critiquesDuCoup(porteur, { ...perte, touche: false, relance: relanceLaLocalisation(porteur, perte), blessures });
+  const consequences: Applique = { lignes: [], faits: [] };
+  loseWounds(porteur, blessures, consequences);
+  log.push(...consequences.lignes);
+  appliquerLesCritiques({
+    get, set, target: porteur, compte: { compte, lieu, coupCritique: false }, plan: compte.critiques.map(() => ({})), log, ctx: {},
+    auteur: undefined, avantLeCoup, roll: 0, // `roll` : lu par la seule Déviation, qu'aucune décision ne porte
+  });
+}
+
 /** Coup finalisé : Premier sang (#471), 0 PB → À Terre (LDB 18 l.15), puis levée des liens d'une cible hors
  *  de combat (LDB 13). */
 function cloreLeCoup(get: Get, cible: Combatant, currentBefore: number, log: EntreeDuJournal[]): void {

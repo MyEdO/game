@@ -8,6 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -57,7 +58,7 @@ describe('acheterLeTalent — arcaneDomainGate câblé (VDM 02 l.190-192)', () =
     const after = banc.getState().party[0];
     expect(after.talents.some((t) => t.talentId === 'magie-des-arcanes' && t.spec === 'cieux')).toBe(false);
     expect(after.xp).toBe(500); // PX non débités
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/Domaine précédent/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Domaine précédent/);
   });
 
   it('ACCEPTE le 2e Domaine une fois le verrou franchi (20 Améliorations Focalisation + 8 Sorts)', () => {
@@ -90,6 +91,6 @@ describe('acheterLeTalent — Maxi de Magie des Arcanes compté par Domaine (LDB
     const after = banc.getState().party[0];
     expect(after.talents.find((t) => t.talentId === 'magie-des-arcanes' && t.spec === 'feu')?.times).toBe(1);
     expect(after.xp).toBe(500);
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/Maxi atteint/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Maxi atteint/);
   });
 });

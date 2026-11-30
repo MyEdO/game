@@ -12,6 +12,7 @@ import { flowFromEffects } from './monde/flow';
 import type { Combatant } from '../engine/types';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -46,8 +47,8 @@ function poser(pos: { x: number; y: number }, seatAssignments?: Scene['seatAssig
 }
 
 const poseDuMeneur = () => seatPoseOf(banc.getState().scene!, MENEUR);
-const dernierJournal = () => { const j = banc.getState().journal; return j[j.length - 1]?.texte ?? ''; };
-const journalEntier = () => banc.getState().journal.map((e) => e.texte).join(' | ');
+const dernierJournal = () => { const j = banc.getState().journal; return texteDe(j[j.length - 1]) ?? ''; };
+const journalEntier = () => banc.getState().journal.map((e) => texteDe(e)).join(' | ');
 const occupants = (sc: Scene) => Object.values(sc.seatAssignments ?? {}).flatMap((m) => Object.values(m));
 
 describe('interagirAvecLEntite sur un meuble à places — bascule s’asseoir / se relever', () => {

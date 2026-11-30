@@ -18,6 +18,7 @@ import { findSpellById } from '../data';
 import { makeRNG } from '../engine/dice';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -197,7 +198,7 @@ describe('Marin tenu d’un Critique d’Équipage : sa fenêtre suspend son seu
     const m = enJeu('marin');
     expect(m.criticalWounds ?? 0).toBe(1);
     expect(m.critEntriesSuffered).toHaveLength(1);
-    expect(banc.getState().battle!.log.map((l) => l.entree.texte)).toContain(`marin subit ${contre(att, marin).woundsLost} Blessure(s).`);
+    expect(banc.getState().battle!.log.map((l) => texteDe(l.entree))).toContain(`marin subit ${contre(att, marin).woundsLost} Blessure(s).`);
     expect(degatsSubis(m.items![0])).toBe(0);
     expect(enJeu('nav').criticalWounds ?? 0).toBe(critsCoque);
   });

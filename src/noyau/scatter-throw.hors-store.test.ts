@@ -9,6 +9,7 @@ import type { AttackResult } from '../engine/combat';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -53,7 +54,7 @@ function setBattle(combatants: Combatant[]) {
   banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test'), gameTime: 12 * 60, pendingCascade: null, pendingFateSave: null });
 }
 
-const logText = () => banc.getState().battle!.log.map((e) => e.entree.texte).join(' | ');
+const logText = () => banc.getState().battle!.log.map((e) => texteDe(e.entree)).join(' | ');
 
 describe('Dispersion — câblage d’un raté de Lancer (LDB 14 l.144-151)', () => {
   beforeEach(() => { seedBattleRng(20260627); });

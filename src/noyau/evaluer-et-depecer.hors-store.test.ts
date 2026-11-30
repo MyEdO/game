@@ -25,10 +25,11 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { t } from '../i18n';
 import { findCreatureById } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
-const dernier = () => g().journal[g().journal.length - 1]?.texte;
+const dernier = () => texteDe(g().journal[g().journal.length - 1]);
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 function heros(id: string, p: Partial<Combatant> = {}): Combatant {

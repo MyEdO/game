@@ -1559,7 +1559,7 @@ export const fr = {
   'cond.unconscious': '{name} perd connaissance (0 PB depuis {rounds} Rounds).',
   'cond.hemorragieInconscient': '{name} défaille à cause de la perte de sang (Résistance ratée) — Inconscient.',
   'cond.aaBleedHold': '{name} lutte contre la perte de sang et reste conscient.',
-  'upkeep.fateSaved': "{name} est sauvé in extremis (Point de Destin) — l'hémorragie est jugulée.",
+  'upkeep.fateSaved': '{name} est sauvé in extremis (Point de Destin).',
   'upkeep.succumb': '{name} succombe à ses blessures.',
   // ── Phase C : narration moteur (GameOp/applyOps). Patrons byte-identiques. ──
   'op.ligneDeCaracteristique': '{name} : {label} ({parts}, {dur}).',
@@ -3999,7 +3999,6 @@ export const fr = {
   'medic.pass': '{healer} {verb} {patient} — passe : DR {dr} (total {cum}/{target}){suite}',
   'medic.fragPassEnd': '.',
   'medic.fragPassHarm': ', {harm} PB + 1 Hémorragie.',
-  'medic.patientSinks': "{patient} sombre sur la table — l'opération est interrompue (stabilisez-le d'abord).",
   'medic.afterSurgery': 'Suites de l’opération',
   'medic.interrupted': "{healer} interrompt l'opération — le travail est à refaire.",
   'medic.plaie': '{plaie} · {localisation}',
