@@ -203,7 +203,7 @@ function attendreLeTestDe(entryId: string): CascadeStep {
 
 function relireLaSauvegarde(): void {
   const json = exporterLaSauvegarde(snapshotSave(banc.getState(), '2512-01-01'));
-  const lue = lireSave(json);
+  const lue = lireSave(json, null);
   if (typeof lue === 'string') throw new Error(lue);
   banc.setState(chargerLaSave(lue).etat);
 }

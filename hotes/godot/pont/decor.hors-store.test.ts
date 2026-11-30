@@ -21,6 +21,7 @@ import {
 import { currentSeason, famillesDEchantillons, posesDesDecors, sceneDEchantillon, type EchantillonDessine } from '../../../src/noyau/index';
 import { SAISONS, type Saison } from '../asset/element';
 import { cleDEmplacement } from '../../../src/hote/sauvegardes';
+import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import type { DecorServi, MondeDuPont, MorceauxDuPont, SaisonOfferte } from './pont';
 import { figerUnePartie } from '../recettes/atelier';
 import { facadeFeatureViz } from '../../../src/noyau/monde/facades';
@@ -239,7 +240,7 @@ describe('un décor qui change selon la saison (`selon`)', () => {
     expect(prop, 'la scène pose au moins un décor').toBeDefined();
     servirLesModeles(appel, COMMITES, avecLeSaisonnier(COMMITES, prop));
     appel('sauvegarder', { sauvegarder: 1 });
-    const cle = cleDEmplacement(1);
+    const cle = cleDEmplacement(contenuDeTest, 1);
     const sauvee = JSON.parse(stockage.getItem(cle)!);
     for (const saison of SAISONS) {
       let gameTime = sauvee.gameTime as number;
