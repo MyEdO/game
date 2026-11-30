@@ -5,11 +5,11 @@
  * (`porteesDesObjets`), la tenue de sa carrière, son emblème et ses couleurs ; ou, véhicule ou engin, sa fiche, son
  * empreinte, son cap, ses couleurs et les pièces de ses postes à un bord (`vehiculeDuCombattant`, #2987).
  */
-import type { Combatant, FireArc, HitLocation, ItemInstance } from '../../engine/types';
+import type { Combatant, FireArc, HitLocation, ItemInstance, Weapon } from '../../engine/types';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import type { Dir8 } from '../../geometry/dir8';
 import { LOCALISATIONS_DE_COUP } from '../../engine/types';
-import { apparencesCandidates } from '../../engine/items';
+import { apparencesCandidates, estUneVraieArme, formeResolue } from '../../engine/items';
 import { armourPhysiqueAt, sourceDuTraitA } from '../../engine/armourBypass';
 import { findTierEntry } from '../../engine/tables';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -18,6 +18,7 @@ import { piecesDeLObjet } from '../../data/schemas/catalogue/garde-robe';
 import { armesDuCombattant, emblemeDe } from '../equipementDessine';
 import { definitionDeVehicule } from './cleDElement';
 import {
+  emplacementsDeRangement,
   facteursDeComposition,
   groupeDArmureDe,
   porteesDeLaTenue,
@@ -72,6 +73,13 @@ const saTeinte = (o: { teinte?: string; subType?: string }, cat: Catalogue): Pic
   const teinte = teinteDeLObjet(o, cat);
   return teinte ? { teinte } : {};
 };
+
+/** Le rangement d'une arme rangée sans trapping : le premier de sa forme (`emplacementsDeRangement`). #5409 */
+function rangementDerive(w: Weapon, cat: Catalogue): Pick<ObjetPorte, 'rangement'> {
+  const forme = w.trappingId === undefined ? formeResolue(w) : undefined;
+  const rangement = forme === undefined ? undefined : emplacementsDeRangement(forme, cat)[0];
+  return rangement ? { rangement } : {};
+}
 
 /** Un objet de l'armure : l'objet porté et la couche de son Groupe, -1 sans Groupe d'armure. */
 type Armure = { objet: ObjetPorte; couche: number };
@@ -145,8 +153,8 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   const { tenues, rangees } = armesDuCombattant(c);
   const armes = new Set([...tenues.map((t) => t.arme), ...rangees].flatMap((w) => (w.uid ? [w.uid] : [])));
   const objets: ObjetPorte[] = [
-    ...tenues.filter(({ arme }) => !arme.natural).map(({ arme, hand }) => ({ nom: arme.trappingId ?? arme.label, trappingId: arme.trappingId, candidats: apparencesCandidates(arme), prise: hand, ...saTeinte(arme, cat) })),
-    ...rangees.filter((w) => !w.natural).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: apparencesCandidates(w), ...saTeinte(w, cat) })),
+    ...tenues.filter(({ arme }) => estUneVraieArme(arme)).map(({ arme, hand }) => ({ nom: arme.trappingId ?? arme.label, trappingId: arme.trappingId, candidats: apparencesCandidates(arme), prise: hand, ...saTeinte(arme, cat) })),
+    ...rangees.filter(estUneVraieArme).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: apparencesCandidates(w), ...rangementDerive(w, cat), ...saTeinte(w, cat) })),
     ...(c.items ?? [])
       .filter((i) => i.equipped && i.kind !== 'armor' && !armes.has(i.uid) && i.trappingId !== undefined && piecesDeLObjet(i.trappingId, undefined, cat).length > 0)
       .map((i) => ({ nom: i.trappingId!, trappingId: i.trappingId, candidats: [], ...saTeinte(i, cat) })),

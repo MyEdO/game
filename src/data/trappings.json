@@ -2246,6 +2246,9 @@
     },
     "shape": {
       "id": "rocher"
+    },
+    "rangement": {
+      "id": "dos"
     }
   },
   {
@@ -10180,6 +10183,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
+    },
+    "shape": {
+      "id": "gantelet_pointes"
     }
   },
   {
@@ -12126,6 +12132,9 @@
       "book": "aux-armes",
       "page": 94,
       "note": "AA 08 l.255"
+    },
+    "shape": {
+      "id": "massue"
     }
   },
   {
@@ -13646,6 +13655,12 @@
       "book": "zoo-imperial",
       "page": 15,
       "note": "ZI 01 l.153"
+    },
+    "shape": {
+      "id": "lance"
+    },
+    "rangement": {
+      "id": "dos"
     }
   },
   {
@@ -13665,6 +13680,9 @@
       "book": "zoo-imperial",
       "page": 15,
       "note": "ZI 01 l.167"
+    },
+    "shape": {
+      "id": "baton"
     }
   },
   {
@@ -13684,6 +13702,9 @@
       "book": "zoo-imperial",
       "page": 49,
       "note": "ZI 05 l.122"
+    },
+    "shape": {
+      "id": "marteau_guerre"
     }
   },
   {
@@ -13703,6 +13724,9 @@
       "book": "zoo-imperial",
       "page": 49,
       "note": "ZI 05 l.138"
+    },
+    "shape": {
+      "id": "baton"
     }
   },
   {
@@ -13750,6 +13774,9 @@
       "book": "zoo-imperial",
       "page": 35,
       "note": "ZI 04 l.46, l.48 ; LDB 62 l.32, l.127"
+    },
+    "shape": {
+      "id": "improvisee"
     }
   },
   {
@@ -14352,6 +14379,9 @@
       "book": "mer-des-griffes",
       "page": 149,
       "note": "MDG 16 l.321-327"
+    },
+    "shape": {
+      "id": "pertuisane"
     }
   },
   {
@@ -14576,7 +14606,13 @@
         "amount": 0,
         "bypass": "metal"
       }
-    ]
+    ],
+    "shape": {
+      "id": "hallebarde"
+    },
+    "rangement": {
+      "id": "dos"
+    }
   },
   {
     "id": "malelame-a-une-main",
@@ -14697,6 +14733,9 @@
       "page": 34,
       "note": "Nombres : VO Warpstone Star. Folio : début de section « Ranged Weapons » au sommaire du livre, l'extraction n'ayant aucune ancre de folio."
     },
+    "shape": {
+      "id": "couteau_lancer"
+    },
     "rangement": {
       "id": "ceinture_d"
     }
@@ -14815,6 +14854,9 @@
       "book": "rat-cornu-compagnon",
       "page": 32,
       "note": "The Horned Rat Companion 04 l.40, l.43, l.77"
+    },
+    "shape": {
+      "id": "griffe_tigre"
     }
   },
   {
