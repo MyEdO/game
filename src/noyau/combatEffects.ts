@@ -120,7 +120,7 @@ import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rations
 import { isWeatherWarded, exposureTarget, exposureCoatMods, type ExposureKind } from '../engine/exposure';
 import { findSpellById, type SpellData } from '../data/index';
 import { toBrass, fromBrass, toMoney } from '../engine/money';
-import { mouvementDeLaBourseDuGroupe, condCtx, conditionCtxDe } from './bourseFlow';
+import { mouvementDeLaBourseDuGroupe, condCtx, conditionCtxDe, totalDesBourses } from './bourseFlow';
 import { estOpDuMonde, jouerLesOpsDuMonde } from './opsDuMonde';
 import { groupePosable, setDoorOpen, setDoorRevealed, setDoorTentee } from './monde/scene';
 import { triggersEnJeu, type TriggerEnJeu } from './monde/decouvertePorteSecrete';
@@ -141,6 +141,7 @@ import {
   leafOpsCtx,
   lierLesTirages,
   EMPTY_FLOW,
+  avecLePorteur,
   testFlow,
   type ArretDeFlow,
   type ResteDuFlow,
@@ -1270,6 +1271,8 @@ export function openSkillTest(
     subi?: PendingTest['subi'];
     /** Les seuls héros qui peuvent jeter le Test (`FlowTest.gate`) ; le meilleur d'entre eux est proposé. */
     parmi?: readonly string[];
+    /** Le héros qui porte le Flow du Test (`runFlow`) : ses branches se jouent portées par lui. */
+    porteur?: string;
   },
 ): boolean {
   const reaction = reactionAuStatutActive(statutDuTest(spec)) ? tirerLaReactionAuStatut(battleRng()) : undefined;
@@ -1304,6 +1307,7 @@ export function openSkillTest(
       ...(opts?.escalade ? { escalade: structuredClone(opts.escalade) } : {}),
       ...(opts?.cancellable ? { cancellable: true } : {}),
       ...(opts?.subi ? { subi: opts.subi } : {}),
+      ...(opts?.porteur !== undefined ? { porteur: opts.porteur } : {}),
     },
   });
   // « Une situation = une modale » : le Test EST une cascade à une étape `jet:'test'`, rendue par
@@ -1327,12 +1331,12 @@ export function openSkillTest(
  * sa résolution immédiate (pilote automatique) a ouvert —, `reste` lui est confié et la fonction rend `true` ; sinon
  * rien ne tient la main et l'appelant continue par `reste`. La mesure, et non « ai-je ouvert ? », dit qui tient.
  */
-export function ouvrirEtConfier(get: Get, set: SetFn, ouvre: () => void, reste: Flow, label?: string, sl?: number): boolean {
+export function ouvrirEtConfier(get: Get, set: SetFn, ouvre: () => void, reste: Flow, label?: string, sl?: number, porteur?: string): boolean {
   const avant = comptePorteursDeSuite(get());
   ouvre();
   if (comptePorteursDeSuite(get()) <= avant) return false;
   if (reste.kind !== 'sequence' || reste.etapes.length) {
-    confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: reste, ...(label !== undefined ? { label } : {}), ...(sl !== undefined ? { sl } : {}) }]);
+    confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: reste, ...(label !== undefined ? { label } : {}), ...(sl !== undefined ? { sl } : {}), ...(porteur !== undefined ? { porteur } : {}) }]);
   }
   return true;
 }
@@ -1350,13 +1354,14 @@ export function ouvrirEtConfier(get: Get, set: SetFn, ouvre: () => void, reste: 
  * reste à consommer et repart en tête de la continuation (il branchera quand le porteur sera clos, sur
  * l'état que sa conséquence aura produit).
  */
-export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff.titreDeFlux'), sl?: number): SignalDeSuite {
+export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff.titreDeFlux'), sl?: number, porteur?: string): SignalDeSuite {
   const batch: Effect[] = [];
   const flush = (): SignalDeSuite => {
     return batch.length ? applyEffectsLoot(get, set, batch.splice(0), label, sl) : undefined;
   };
+  const suiteDuPorteur = porteur !== undefined ? { porteur } : {};
   const confier = (flow: Flow): ArretDeFlow<SignalDeSuite> => {
-    confierLaSuite(set, [{ verbe: 'reprendreFlow', flow, label, ...(sl !== undefined ? { sl } : {}) }]);
+    confierLaSuite(set, [{ verbe: 'reprendreFlow', flow, label, ...(sl !== undefined ? { sl } : {}), ...suiteDuPorteur }]);
     return { arret: MAIN_RENDUE };
   };
   /** Le lot vient de rendre la main : `node` (non consommé) et le reste de la pile deviennent la suite du porteur. */
@@ -1365,12 +1370,17 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
   /** `sinon` : la pile quand la décision n'a pas été ouverte (rien à décider), `after` quand elle s'est résolue aussitôt. */
   const ouvrir = (ouvre: () => boolean, after: Flow, sinon: Flow): ArretDeFlow<SignalDeSuite> | Flow => {
     let ouverte = false;
-    if (ouvrirEtConfier(get, set, () => { ouverte = ouvre(); }, after, label, sl)) return { arret: MAIN_RENDUE };
+    if (ouvrirEtConfier(get, set, () => { ouverte = ouvre(); }, after, label, sl, porteur)) return { arret: MAIN_RENDUE };
     return ouverte ? after : sinon;
   };
-  return executerFlow<Effect, SignalDeSuite>(lierLesTirages(structuredClone(flow), (de) => Math.round(resolveFormula(de, referentDeScene(get, set), battleRng()))), { // #2097
+  const porte = porteur !== undefined ? avecLePorteur(flow, porteur) : flow;
+  return executerFlow<Effect, SignalDeSuite>(lierLesTirages(structuredClone(porte), (de) => Math.round(resolveFormula(de, referentDeScene(get, set), battleRng()))), { // #2097
     // Le DR du Test dont ce Flow est la branche se lit aux Conditions (`slThreshold`).
-    conditions: () => ({ ...condCtx(get), ...(sl !== undefined ? { sl } : {}) }),
+    // Le Flow d'un porteur se juge sur lui seul (`ccDuTesteur`) : sa bourse, ses objets, ses compétences.
+    conditions: () => {
+      const h = porteur !== undefined ? get().party.find((m) => m.id === porteur) : undefined;
+      return { ...(h ? ccDuTesteur(condCtx(get), h) : condCtx(get)), ...(sl !== undefined ? { sl } : {}) };
+    },
     avantDecision: vidange,
     feuille: (node, reste) => {
       // Les VOLONTAIRES décident avant la feuille : même patron que le `choix` ci-dessous.
@@ -1393,11 +1403,13 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
       // Test non joué ou personne ne peut tenter → on reprend directement la continuation.
       const cc = condCtx(get);
       const parmi = testeursAdmis(get(), node.test, cc);
-      return ouvrir(() => openSkillTest(get, set, node.test, cc, node.reussite, node.echec, parmi ? { parmi } : undefined), after, after);
+      if (porteur !== undefined && parmi && !parmi.includes(porteur)) return after;
+      const qui = porteur !== undefined ? { actorId: porteur, porteur } : parmi ? { parmi } : undefined;
+      return ouvrir(() => openSkillTest(get, set, node.test, cc, node.reussite, node.echec, qui), after, after);
     },
     choix: (node, reste) => {
       const after = reste();
-      return ouvrir(() => ouvrirLeChoixDuFlow(get, set, node, label, sl), after, { kind: 'sequence', etapes: [node.non ?? EMPTY_FLOW, after] });
+      return ouvrir(() => ouvrirLeChoixDuFlow(get, set, node, label, sl, porteur), after, { kind: 'sequence', etapes: [node.non ?? EMPTY_FLOW, after] });
     },
     // Vidange FINALE : la pile est vide, il n'y a plus de suite à confier — le signal est rendu tel quel
     // à l'appelant, à qui de décider (c'est lui qui sait s'il enchaîne quelque chose).
@@ -1425,8 +1437,8 @@ function referentDeScene(get: Get, set: SetFn): Referent | Combatant {
  * `false` quand le nœud n'est pas offert : un coût d'Avantage hors combat (LDB 14 l.219), ou aucun
  * meneur pour décider — la branche « non » se joue alors.
  */
-function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: 'choix' }>, label: string, sl?: number): boolean {
-  const decideur = meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
+function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: 'choix' }>, label: string, sl?: number, porteur?: string): boolean {
+  const decideur = porteur !== undefined ? actorIn(get(), porteur) : meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
   if (node.coutEnAvantage != null || !decideur) return false;
   openChoice(get, set, {
     title: label, purpose: 'test', icon: node.icon ?? 'interface/reflexion',
@@ -1436,7 +1448,7 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
       { key: 'non', label: t('opt.renoncer'), ...detailDeBranche(node.non) },
     ],
     defaultChoice: 'oui',
-    meta: { differeLaSuite: true, choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowLabel: label, ...(sl !== undefined ? { flowSl: sl } : {}) },
+    meta: { differeLaSuite: true, choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowLabel: label, ...(sl !== undefined ? { flowSl: sl } : {}), ...(porteur !== undefined ? { flowPorteur: porteur } : {}) },
   });
   return true;
 }
@@ -1448,9 +1460,9 @@ function testeursAdmis(s: EtatDeJeu, test: FlowTest, cc: ConditionCtx): string[]
   return s.party.filter((h) => !h.dead && resoudreFlowTest(test, { cc: ccDuTesteur(cc, h) }).joue).map((h) => h.id);
 }
 
-/** Le contexte de Condition réduit à UN testeur : groupe et cible, lui seul. MDG 15 l.197 */
+/** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 15 l.197 */
 function ccDuTesteur(cc: ConditionCtx, h: Combatant): ConditionCtx {
-  return { ...cc, party: [h], target: buildActorView(h) };
+  return { ...cc, party: [h], money: totalDesBourses([h]), target: buildActorView(h) };
 }
 
 /**
@@ -2873,7 +2885,7 @@ export const TABLES = {
     choixDeFlux: (get, set, step) => {
       if (step.chosen !== 'oui' && step.chosen !== 'non') return;
       const branche = (step.chosen === 'oui' ? step.meta?.choiceYes : step.meta?.choiceNo) ?? EMPTY_FLOW;
-      jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl));
+      jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl, step.meta?.flowPorteur));
       return { applique: { lignes: [], faits: [] } };
     },
     /** Réponse d'un héros à la question des VOLONTAIRES (`demanderLesVolontaires`) : la dernière étape de la
@@ -2914,6 +2926,6 @@ export const TABLES = {
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     effetsProgrammes: (get, set, c) => jouerEffetsProgrammes(get, set, c.restants),
-    reprendreFlow: (get, set, c) => jouerFlowEntier(runFlow(get, set, c.flow, c.label, c.sl)),
+    reprendreFlow: (get, set, c) => jouerFlowEntier(runFlow(get, set, c.flow, c.label, c.sl, c.porteur)),
   },
 } satisfies FragmentDeTables;

@@ -3037,7 +3037,74 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "hasItem",
+            "objet": {
+              "id": "licence-guilde-de-droit"
+            }
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Défendre l’allié (une Activité, Test de Savoir (Loi))",
+            "oui": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "activitesDIntermede",
+                        "delta": -1
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "savoir",
+                      "spec": "loi"
+                    },
+                    "difficulty": "accessible"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Disculper l’allié (trois Activités du groupe)",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "activitesDuGroupe",
+                    "n": 3
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Allié inculpé : aucun allié n’est modélisé ; la rangée offre la défense (Licence de la Guilde de Droit et Test, sinon trois Activités du groupe), l’issue tient en une ligne de journal"
       },
       {
         "id": "encheres-esoteriques",
@@ -3058,7 +3125,46 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "money",
+            "atLeast": {
+              "brass": 2400
+            }
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Acheter le vieux livre (10 CO)",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": -2400
+                    }
+                  },
+                  {
+                    "op": "modificateurDActivite",
+                    "activites": [
+                      "recherche-de-savoir"
+                    ],
+                    "mod": 20,
+                    "classes": [
+                      "lettres"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Enchères ésotériques : le +20 à Recherche de Savoir profite à l’acheteur du livre s’il est de la Classe Lettrés ; les autres avantages du livre tiennent en une ligne de journal"
       },
       {
         "id": "trahison",
@@ -3145,6 +3251,16 @@
         "ops": [
           {
             "op": "revenusInterdits",
+            "classes": [
+              "roublards"
+            ],
+            "groupe": true
+          },
+          {
+            "op": "depotsRestreints",
+            "genres": [
+              "planque"
+            ],
             "classes": [
               "roublards"
             ],
@@ -3413,12 +3529,44 @@
             }
           ]
         },
-        "ops": [
-          {
-            "op": "revenusInterdits",
-            "groupe": true
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Sacrifier une Activité pour régler la menace",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "activitesDIntermede",
+                  "delta": -1
+                },
+                {
+                  "op": "activiteOfferte",
+                  "activites": [
+                    "revenus"
+                  ]
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "revenusInterdits",
+                  "groupe": true
+                }
+              ]
+            }
           }
-        ]
+        },
+        "maison": "Complications monstrueuses : la rencontre n’est pas jouée ; sacrifier une Activité règle la menace et ouvre une Activité Revenus gratuite, l’ignorer interdit les Revenus de tout le groupe"
       },
       {
         "id": "l-etreinte-de-morr",
@@ -3568,7 +3716,42 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "money",
+            "atLeast": {
+              "brass": 3
+            }
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Payer un pichet de bière (3 sc)",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": -3
+                    }
+                  },
+                  {
+                    "op": "modificateurDActivite",
+                    "activites": [
+                      "dernieres-nouvelles"
+                    ],
+                    "mod": 10
+                  }
+                ]
+              }
+            }
+          }
+        }
       },
       {
         "id": "animal-domestique-malade",
@@ -3612,7 +3795,8 @@
         },
         "ops": [
           {
-            "op": "planquePillee"
+            "op": "planquePillee",
+            "objetSousLeButin": 240
           }
         ]
       },
@@ -3645,6 +3829,15 @@
           },
           {
             "op": "failliteBancaire"
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "semer-dissension-reperage",
+              "semer-dissension-emeute"
+            ],
+            "mod": 10,
+            "groupe": true
           }
         ]
       },
@@ -3693,7 +3886,25 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "charme"
+            },
+            "difficulty": "tresDifficile"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "Soupçonné d’hérésie : la némésis gagnée à l’échec tient en une ligne de journal"
       },
       {
         "id": "suspect",
@@ -3769,7 +3980,16 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "argentParEchelon",
+            "bronze": 20,
+            "argent": 120,
+            "or": 480,
+            "aLaCloture": true
+          }
+        ],
+        "maison": "Considération inattendue : une bourse selon l’Échelon (20 sc, 10 pa, 2 CO), remise au début de la prochaine aventure ; aucune complication"
       },
       {
         "id": "mercenaires-particuliers",
@@ -3790,7 +4010,1475 @@
             }
           ]
         },
+        "ops": [
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "entrainement",
+              "learn"
+            ],
+            "pctDuTuteur": -20,
+            "competences": [
+              "corps-a-corps",
+              "projectiles",
+              "esquive"
+            ],
+            "talents": [
+              "acrobaties-equestres",
+              "assaut-feroce",
+              "battement",
+              "charge-berserk",
+              "combat-deloyal",
+              "combattant-au-contact",
+              "combattant-en-espace-clos",
+              "controle-de-la-frenesie",
+              "commandant-d-equipe",
+              "coude-a-coude",
+              "desarmer",
+              "effraction",
+              "feinte",
+              "frappe-assommante",
+              "mains-agiles",
+              "maniement-de-deux-armes",
+              "pas-de-cote",
+              "renversement",
+              "riposte",
+              "tir-rapide"
+            ],
+            "groupe": true
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "entrainement-au-combat"
+            ],
+            "mod": 20,
+            "groupe": true
+          }
+        ],
+        "maison": "Compétences et Talents martiaux : Corps à corps, Projectiles, Esquive, et les Talents dont le Test porte sur l’une d’elles (talents.json, test.matches)"
+      }
+    ]
+  },
+  {
+    "id": "evenements-regionaux",
+    "type": "tables",
+    "label": "Regional Events",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 192,
+      "note": "REGIONAL EVENTS, CRB 046 (pp.192-193)"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "id": "grand-procession",
+        "min": 1,
+        "max": 2,
+        "label": "Grand Procession",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "01-02-grand-procession",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "faf8ed3ab39905b5"
+            }
+          ]
+        },
         "ops": []
+      },
+      {
+        "id": "unusual-mercenaries",
+        "min": 3,
+        "max": 4,
+        "label": "Unusual Mercenaries",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "03-04-unusual-mercenaries",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "549195e4282e16ad"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "entrainement-5e",
+              "learn-5e"
+            ],
+            "pctDuTuteur": -20,
+            "competences": [
+              "corps-a-corps",
+              "projectiles",
+              "esquive"
+            ],
+            "talents": [
+              "acrobaties-equestres",
+              "assaut-feroce",
+              "battement",
+              "charge-berserk",
+              "combat-deloyal",
+              "combattant-au-contact",
+              "combattant-en-espace-clos",
+              "controle-de-la-frenesie",
+              "commandant-d-equipe",
+              "coude-a-coude",
+              "desarmer",
+              "effraction",
+              "feinte",
+              "frappe-assommante",
+              "mains-agiles",
+              "maniement-de-deux-armes",
+              "pas-de-cote",
+              "renversement",
+              "riposte",
+              "tir-rapide"
+            ]
+          }
+        ],
+        "maison": "Compétences et Talents martiaux : Corps à corps, Projectiles, Esquive, et les Talents dont le Test porte sur l’une d’elles (talents.json, test.matches)"
+      },
+      {
+        "id": "auguries-of-the-west-wind",
+        "min": 5,
+        "max": 7,
+        "label": "Auguries of the West Wind",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "05-07-auguries-of-the-west-wind",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d83f2875bdbec56c"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "teacher-teacher",
+        "min": 8,
+        "max": 12,
+        "label": "Teacher, Teacher!",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "08-12-teacher-teacher",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "dcf96b7ee0bcbe0d"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "the-doktor-is-in",
+        "min": 13,
+        "max": 16,
+        "label": "The Doktor is In",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "13-16-the-doktor-is-in",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bd7ce07490d11c7f"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "artisan-caravan",
+        "min": 17,
+        "max": 21,
+        "label": "Artisan Caravan",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "17-21-artisan-caravan",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e7f57c6ba3e57058"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "craft-5e"
+            ],
+            "dr": 2
+          }
+        ]
+      },
+      {
+        "id": "flowing-profit",
+        "min": 22,
+        "max": 26,
+        "label": "Flowing Profit",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "22-26-flowing-profit",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6f88be43e5cba406"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "classes": [
+              "riverains"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "opportunity-saunters-through",
+        "min": 27,
+        "max": 30,
+        "label": "Opportunity Saunters Through",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "27-30-opportunity-saunters-through",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2ed4beb29c21a311"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "classes": [
+              "citadins",
+              "ruraux"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "festivities",
+        "min": 31,
+        "max": 35,
+        "label": "Festivities",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "31-35-festivities",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3a3549e2ef4ee417"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 100,
+            "carrieres": [
+              "artiste",
+              "artiste-5e",
+              "saltimbanque",
+              "saltimbanque-5e"
+            ]
+          }
+        ],
+        "maison": "Festivities : Artists and Entertainers = carrières Artiste et Saltimbanque"
+      },
+      {
+        "id": "marvellous-miracle-cures",
+        "min": 36,
+        "max": 39,
+        "label": "Marvellous Miracle Cures",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "36-39-marvellous-miracle-cures",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8defb68e7dc23279"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "levy",
+        "min": 40,
+        "max": 42,
+        "label": "Levy",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "40-42-levy",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "139458553ee9af80"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "classes": [
+              "guerriers"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "travelling-players",
+        "min": 43,
+        "max": 45,
+        "label": "Travelling Players",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "43-45-travelling-players",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a176f169a0eafb2a"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "coutDActivite",
+            "activites": [
+              "semer-dissension-5e",
+              "dernieres-nouvelles-5e"
+            ],
+            "delta": 1
+          }
+        ]
+      },
+      {
+        "id": "inclement-weather",
+        "min": 46,
+        "max": 52,
+        "label": "Inclement Weather",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "46-52-inclement-weather",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a8cc78cd5fec1340"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "religious-mania",
+        "min": 53,
+        "max": 55,
+        "label": "Religious Mania",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "53-55-religious-mania",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b78c87afae945124"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "power-vacuum",
+        "min": 56,
+        "max": 59,
+        "label": "Power Vacuum",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "56-59-power-vacuum",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b0ad42948cee3941"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "coutDActivite",
+            "activites": [
+              "semer-dissension-5e"
+            ],
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "id": "new-moon",
+        "min": 60,
+        "max": 64,
+        "label": "New Moon",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "60-64-new-moon",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b5c686de69b86887"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "classes": [
+              "roublards"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "false-silver",
+        "min": 65,
+        "max": 68,
+        "label": "False Silver",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "65-68-false-silver",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d5759fa5f292812c"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": -20
+          },
+          {
+            "op": "depotsDIntermede",
+            "pct": -20
+          }
+        ]
+      },
+      {
+        "id": "tax-collector",
+        "min": 69,
+        "max": 73,
+        "label": "Tax Collector",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "69-73-tax-collector",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b758b2eb20a1145e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": -50,
+            "classes": [
+              "citadins",
+              "cotiers",
+              "courtisans",
+              "guerriers",
+              "itinerants",
+              "lettres",
+              "riverains",
+              "ruraux"
+            ]
+          },
+          {
+            "op": "revenusDIntermede",
+            "pct": 100,
+            "classes": [
+              "roublards"
+            ]
+          }
+        ],
+        "maison": "Tax Collector : legal employment = toute Classe sauf Roublards ; « others who operate outside the law » = Roublards"
+      },
+      {
+        "id": "crime-crackdown",
+        "min": 74,
+        "max": 81,
+        "label": "Crime Crackdown",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "74-81-crime-crackdown",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "fa991e2183b213ac"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "classes": [
+              "roublards"
+            ]
+          },
+          {
+            "op": "depotsRestreints",
+            "genres": [
+              "planque"
+            ],
+            "classes": [
+              "roublards"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "glorious-weather",
+        "min": 82,
+        "max": 88,
+        "label": "Glorious Weather",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "82-88-glorious-weather",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "587a85b51580e740"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "local-crop-failure",
+        "min": 89,
+        "max": 91,
+        "label": "Local Crop Failure",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "89-91-local-crop-failure",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6d12c3b6e7fae3f3"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "classes": [
+              "ruraux"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "malicious-malady",
+        "min": 92,
+        "max": 94,
+        "label": "Malicious Malady",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "92-94-malicious-malady",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "1c2b1691b8cab0f4"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "riots",
+        "min": 95,
+        "max": 97,
+        "label": "Riots",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "95-97-riots",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2d0a78a78153074a"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "classes": [
+              "courtisans"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "under-suspicion",
+        "min": 98,
+        "max": 100,
+        "label": "Under Suspicion",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "046",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "98-00-under-suspicion",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2cb4d6a7f89e02e0"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activitesDIntermede",
+            "delta": -1
+          },
+          {
+            "op": "revenusInterdits",
+            "classes": [
+              "roublards"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evenements-de-personnage",
+    "type": "tables",
+    "label": "Character Events",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 194,
+      "note": "CHARACTER EVENTS, CRB 047 (pp.194-195)"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "id": "inspiration-strikes",
+        "min": 1,
+        "max": 4,
+        "label": "Inspiration Strikes",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "01-04-inspiration-strikes",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4a3d946553614cba"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "px",
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "id": "unexpected-esteem",
+        "min": 5,
+        "max": 9,
+        "label": "Unexpected Esteem",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "05-09-unexpected-esteem",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "83618074342bf6ed"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "argentParEchelon",
+            "bronze": 20,
+            "argent": 120,
+            "or": 480,
+            "aLaCloture": true
+          }
+        ],
+        "maison": "Unexpected Esteem : la bourse de Morr’s Embrace selon l’Échelon (CRB 047 l.33), remise au début de la prochaine aventure ; aucune complication"
+      },
+      {
+        "id": "somebody-else-s-problem",
+        "min": 10,
+        "max": 14,
+        "label": "Somebody Else's Problem",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "10-14-somebody-else-s-problem",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6b7fe5d48b5af367"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activitesDIntermede",
+            "delta": 1
+          }
+        ]
+      },
+      {
+        "id": "a-quiet-week",
+        "min": 15,
+        "max": 19,
+        "label": "A Quiet Week",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "15-19-a-quiet-week",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "147b5623d055c238"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "a-good-day-s-work",
+        "min": 20,
+        "max": 24,
+        "label": "A Good Day's Work",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "20-24-a-good-day-s-work",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3a10248fb60aa102"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "standing": 3
+          }
+        ]
+      },
+      {
+        "id": "is-that-an-original-von-klapper",
+        "min": 25,
+        "max": 26,
+        "label": "Is that an Original von Klapper?",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "25-26-is-that-an-original-von-klapper",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a08a94f4d67bc14d"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "morr-s-embrace",
+        "min": 27,
+        "max": 29,
+        "label": "Morr's Embrace",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "27-29-morr-s-embrace",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f7aa158c7ca3c08f"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "argentParEchelon",
+            "bronze": 20,
+            "argent": 120,
+            "or": 480
+          }
+        ]
+      },
+      {
+        "id": "forewarned-is-forearmed",
+        "min": 30,
+        "max": 34,
+        "label": "Forewarned is Forearmed",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "30-34-forewarned-is-forearmed",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e3c33610b0ba8723"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "attrMod",
+            "attr": "fortune",
+            "mod": 1,
+            "pourLaProchaineAventure": true
+          }
+        ]
+      },
+      {
+        "id": "what-a-bargain",
+        "min": 35,
+        "max": 41,
+        "label": "What a Bargain!",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "35-41-what-a-bargain",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "05a8a550e2d21a41"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "pedlar",
+        "min": 42,
+        "max": 47,
+        "label": "Pedlar",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "42-47-pedlar",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "9022062f9a18346c"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "money",
+            "atLeast": {
+              "brass": 6
+            }
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Payer un flagon de bière (6 d)",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": -6
+                    }
+                  },
+                  {
+                    "op": "activiteOfferte",
+                    "activites": [
+                      "dernieres-nouvelles-5e"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "a-useful-connection",
+        "min": 48,
+        "max": 51,
+        "label": "A Useful Connection",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "48-51-a-useful-connection",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b3ff93855803d030"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activiteOfferte",
+            "activites": [
+              "recherche-de-savoir-5e"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "soothsayer",
+        "min": 52,
+        "max": 56,
+        "label": "Soothsayer",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "52-56-soothsayer",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8631eed7215cdc10"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "arcane-auction",
+        "min": 57,
+        "max": 59,
+        "label": "Arcane Auction",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "57-59-arcane-auction",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "194c6c13a4799d8a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "money",
+            "atLeast": {
+              "brass": 480
+            }
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Acheter le vieux livre (2 GC)",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": -480
+                    }
+                  },
+                  {
+                    "op": "activiteOfferte",
+                    "activites": [
+                      "recherche-de-savoir-5e"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Arcane Auction : Research Lore offert à l’acheteur ; les secrets du livre tiennent en une ligne de journal"
+      },
+      {
+        "id": "oi-you-spilled-my-pint",
+        "min": 60,
+        "max": 67,
+        "label": "Oi! You spilled my pint!",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "60-67-oi-you-spilled-my-pint",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "9d3a18c3fa0da5e6"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Oi! You spilled my pint! : aucun PNJ ne porte de faction en donnée, la rangée tient en une ligne de journal"
+      },
+      {
+        "id": "onerous-obligations",
+        "min": 68,
+        "max": 74,
+        "label": "Onerous Obligations",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "68-74-onerous-obligations",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "07e83b3836f27a51"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activitesDIntermede",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "id": "impounded",
+        "min": 75,
+        "max": 79,
+        "label": "Impounded",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "75-79-impounded",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4328468e54c91445"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Récupérer l’objet saisi (1 Endeavour)",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "activitesDIntermede",
+                  "delta": -1
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "objetPerdu",
+                  "tirage": "auHasard"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Impounded : l’objet saisi est tiré parmi les objets du héros qui ont un prix ; sans l’Endeavour, il est perdu"
+      },
+      {
+        "id": "ranald-s-wrath",
+        "min": 80,
+        "max": 84,
+        "label": "Ranald's Wrath",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "80-84-ranald-s-wrath",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c02fed385619c8a9"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "attrMod",
+            "attr": "fortune",
+            "mod": -1,
+            "pourLaProchaineAventure": true
+          }
+        ]
+      },
+      {
+        "id": "scandalous-rumours",
+        "min": 85,
+        "max": 90,
+        "label": "Scandalous Rumours",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "85-90-scandalous-rumours",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4728c9eabd67eded"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "betrayed",
+        "min": 91,
+        "max": 92,
+        "label": "Betrayed!",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "91-92-betrayed",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "02ceaf4fb6fecce4"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Betrayed! : le traître et ses manœuvres tiennent en une ligne de journal"
+      },
+      {
+        "id": "accused-ally",
+        "min": 93,
+        "max": 97,
+        "label": "Accused Ally",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "93-97-accused-ally",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0673046fa5c7d7de"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "hasItem",
+            "objet": {
+              "id": "licence-guilde-de-droit"
+            }
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Défendre l’allié (1 Endeavour, Test de Lore (Law))",
+            "oui": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "activitesDIntermede",
+                        "delta": -1
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "savoir",
+                      "spec": "loi"
+                    },
+                    "difficulty": "accessible"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Disculper l’allié (3 Endeavours du groupe)",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "activitesDuGroupe",
+                    "n": 3
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Accused Ally : aucun allié n’est modélisé ; la rangée offre la défense (Law Guild Licence et Test, sinon trois Endeavours du groupe), l’issue tient en une ligne de journal"
+      },
+      {
+        "id": "they-re-a-witch",
+        "min": 98,
+        "max": 100,
+        "label": "They're a Witch!",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "047",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "98-00-they-re-a-witch",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0477a854db5c5097"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Laver son nom (1 Endeavour, Test de Charme)",
+          "oui": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "activitesDIntermede",
+                      "delta": -1
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "charme"
+                  },
+                  "difficulty": "complexe"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            ]
+          }
+        }
       }
     ]
   }

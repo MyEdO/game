@@ -775,6 +775,18 @@ export function avecLeTesteur<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, heroId:
   }
 }
 
+/** `flow` porté par le héros `heroId` : chaque feuille `on:'heros'` qui ne désigne personne le vise, à toute profondeur
+ *  (branches de Test et de choix comprises). Immuable. CRB 047 l.5 ; LDB 22 l.5 */
+export function avecLePorteur<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, heroId: string): ArbreDeFlow<E, T, C, D> {
+  switch (flow.kind) {
+    case 'sequence': return { ...flow, etapes: flow.etapes.map((s) => avecLePorteur(s, heroId)) };
+    case 'si': return { ...flow, alors: avecLePorteur(flow.alors, heroId), ...(flow.sinon ? { sinon: avecLePorteur(flow.sinon, heroId) } : {}) };
+    case 'choix': return { ...flow, oui: avecLePorteur(flow.oui, heroId), ...(flow.non ? { non: avecLePorteur(flow.non, heroId) } : {}) };
+    case 'test': return { ...flow, reussite: avecLePorteur(flow.reussite, heroId), echec: avecLePorteur(flow.echec, heroId) };
+    case 'effet': return isEffectOp(flow.effet) && flow.effet.on === 'heros' && !flow.effet.heroId ? { ...flow, effet: { ...flow.effet, heroId } } : flow;
+  }
+}
+
 /** Les chemins des feuilles `on:'testeur'` de `flow` qu'aucun Test à testeur unique ne porte : le nœud `test` le plus
  *  proche au-dessus d'elles manque, ou c'est un Test d'équipage (`crewTestType`, N marins). #4834 */
 export function testeursHorsDeLeurTest<E, T extends { crewTestType?: unknown }, C, D>(

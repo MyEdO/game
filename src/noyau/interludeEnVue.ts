@@ -16,7 +16,7 @@ import { formatMoney, fromBrass, PA_PER_SC, toBrass, type Money } from '../engin
 import { interludeCatalog, type BankDeposit } from './interludeFlow';
 import { refusDePrepaDeBataille } from './massBattleFlow';
 import {
-  devisDeDepot, evenementDuJet, refusDAcquitterUneFaveur, refusDActivite, refusDeCommande, refusDeRetrait, TABLEAU_DES_EVENEMENTS,
+  devisDeDepot, evenementDuJet, refusDAcquitterUneFaveur, refusDActivite, refusDeCommande, refusDeRetrait, tableDuHeros,
 } from './verdictsDInterlude';
 import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre, type CoutDeLaValeur } from './choixDeFenetre';
 import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
@@ -61,8 +61,9 @@ export interface HerosDInterlude {
   composition: ChoixDInterlude[]; pratiquer: GesteDInterlude | null; activites: ActiviteEnVue[]; depot: DepotAFaire;
 }
 
-/** L'interlude ouvert : sa durée en semaines, ses héros, ses dépôts en banque. */
-export interface InterludeEnVue { semaines: number; heros: HerosDInterlude[]; depots: DepotEnVue[] }
+/** L'interlude ouvert : sa durée en semaines, l'événement régional (`null` sans table régionale ou tant que son dé n'est
+ *  pas tombé), ses héros, ses dépôts en banque. */
+export interface InterludeEnVue { semaines: number; regional: { id: string; nom: string } | null; heros: HerosDInterlude[]; depots: DepotEnVue[] }
 
 type Etat = Pick<Jeu, 'interlude' | 'party' | 'bank' | 'lieu' | 'massBattle' | 'favors'>;
 
@@ -142,10 +143,10 @@ export function libelleDuDepot(d: DepotEnVue): string {
     : t(`interlude.depot.${d.genre}`, { heros, montant });
 }
 
-/** L'Événement de la période que tire le dé `jet`. LDB 22 l.5 */
-const evenementDe = (jet: number): { id: string; nom: string } => {
-  const e = evenementDuJet(jet);
-  return { id: garanti(e.id, TABLEAU_DES_EVENEMENTS, 'id de rangée'), nom: e.label ?? '' };
+/** L'événement que tire le dé `jet` sur la table d'intermède `tableId`. LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
+const evenementDe = (tableId: string, jet: number): { id: string; nom: string } => {
+  const e = evenementDuJet(tableId, jet);
+  return { id: garanti(e.id, tableId, 'id de rangée'), nom: e.label ?? '' };
 };
 
 /** L'interlude qui tient la main (`fenetreDuJeu`) ; `null` hors interlude, ou quand une autre fenêtre tient la main (le
@@ -155,10 +156,11 @@ export function interludeEnVue(s: Jeu): InterludeEnVue | null {
   if (!itl || fenetreDuJeu(s)?.cle !== 'interlude') return null;
   return {
     semaines: itl.weeks,
+    regional: itl.regional?.roll == null ? null : evenementDe(itl.regional.tableId, itl.regional.roll),
     heros: s.party.filter((h) => !h.dead && itl.perHero[h.id]).map((h) => {
       const st = itl.perHero[h.id];
       return {
-        id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left, recues: st.granted, px: h.xp ?? 0, bourse: bourseOf(h), evenement: st.eventRoll == null ? null : evenementDe(st.eventRoll),
+        id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left, recues: st.granted, px: h.xp ?? 0, bourse: bourseOf(h), evenement: st.eventRoll == null ? null : evenementDe(tableDuHeros(h), st.eventRoll),
         ...compositionDuHeros(s, h), activites: activitesDuHeros(s, h), depot: depotDuHeros(s, h),
       };
     }),

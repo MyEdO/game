@@ -101,6 +101,10 @@ import {
   ganteletRetient,
   objetDeSlot,
   uidDArme,
+  objetAuHasard,
+  objetLePlusPrecieux,
+  retirerLesUnites,
+  unitesDeLObjet,
   type TrappingResolver,
 } from './items';
 import { bourseBrass, setBourseBrass } from './bourse';
@@ -1469,6 +1473,18 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         lines.push(ligneDeTexte(t('op.penaliteDIncantation', { name: nomDe(target), what: effetDePenaliteDIncantation(cp), duree: dureeTxt ? t('op.frag.pendant', { dureeTxt }) : '', label: cp.label })));
         break;
       }
+      case 'px': {
+        target.xp = (target.xp ?? 0) + o.amount;
+        lines.push(ligneDeTexte(t('op.px', { name: nomDe(target), n: o.amount })));
+        break;
+      }
+      case 'objetPerdu': {
+        const objet = o.tirage === 'plusPrecieux' ? objetLePlusPrecieux(target) : objetAuHasard(target, ctx.rng);
+        if (!objet) break;
+        retirerLesUnites(target, { [objet.uid]: unitesDeLObjet(objet) });
+        lines.push(ligneDeTexte(t('op.objetPerdu', { name: nomDe(target), objet: objet.label })));
+        break;
+      }
       case 'statusMod': {
         const n = formuleDuCtx(o.amount, ref, ctx);
         if (n === 0) break;
@@ -2119,6 +2135,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'activitesDIntermede':
       case 'planquePillee':
       case 'failliteBancaire':
+      case 'coutDActivite':
+      case 'activiteOfferte':
+      case 'modificateurDActivite':
+      case 'depotsRestreints':
+      case 'activitesDuGroupe':
+      case 'argentParEchelon':
         // Effets IMPURS (grille + initiative / reconstitution programmée / ouverture
         // d'une frappe / interruption de Focalisation / désarmement-bris de Piège-lame / poussée /
         // téléportation / rebond de Projectile / ops différées à échéance d'horloge) — résolus par la

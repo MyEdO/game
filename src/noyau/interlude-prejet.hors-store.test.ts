@@ -9,7 +9,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineCascade } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero, skillCharacteristicById, speciesSkillDefaults } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
@@ -22,7 +21,7 @@ import { preJetDActivite, type CiblesChoisies } from './verdictsDInterlude';
 import { battleActivityById, battlePrepEntries, preJetDePreparation, refusDePrepaDeBataille } from './massBattleFlow';
 import type { Combatant, Difficulty, ItemInstance } from '../engine/types';
 import type { ActivityDef } from '../engine/activities';
-import { pratiquer } from './interlude.testkit';
+import { pratiquer, tirerSansEffet } from './interlude.testkit';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -52,7 +51,7 @@ function vétéran(seed = 1601, instruit = false): Combatant {
 function banc(party: Combatant[]): Banc {
   const b = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party, scene: SCENE, lieu: 'altdorf' } });
   b.actions.ouvrirLInterlude(3);
-  draineCascade(b.getState);
+  tirerSansEffet(b.getState);
   expect(b.getState().interlude?.phase, 'témoin : le tirage est dénoué').toBe('activities');
   return b;
 }
@@ -236,7 +235,7 @@ describe('Pré-jet de préparation de bataille — la cible rendue par le volet 
     const second = instruit(CARRIERES[(i + 17) % CARRIERES.length], 9500 + i);
     const b = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [a, second], scene: SCENE } });
     b.actions.ouvrirLInterlude(4);
-    draineCascade(b.getState);
+    tirerSansEffet(b.getState);
     b.actions.amorcerLaBataille({ puissanceAlliee: 40 + (i % 30), puissanceEnnemie: 55, plannedRounds: 3 });
     // Réservoir de modificateur posé, comme un Repérage réussi le pose (ADE II 8 l.100).
     if (i % 2) b.setState((s) => ({ massBattle: { ...s.massBattle!, planningBonus: 20 } }));

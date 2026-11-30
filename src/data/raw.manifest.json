@@ -110,55 +110,31 @@
     "id": "4e/activites#tableau-des-evenements-d100",
     "type": "raw.manifest",
     "label": "Tableau des Événements (d100)",
-    "bloque": "Mercenaires particuliers (LDB 22 l.135) : −20 % des coûts d'Entraînement et d'Apprentissage particulier pour les Compétences et Talents martiaux, +20 % aux Tests adaptés d'Entraînement au Combat — aucune classification « martial » des Compétences et Talents dans la donnée"
+    "bloque": "Mauvaise récolte (LDB 22 l.64) : le prix des aliments doublé dans la région pour la prochaine aventure — aucun modificateur de prix ni de Disponibilité porté par une op d'intermède (lot L2c de #5277) ; l'interdiction des Revenus aux Ruraux est jouée"
   },
   {
     "id": "4e/activites#allie-inculpe",
     "type": "raw.manifest",
     "label": "Allié inculpé",
-    "bloque": "Allié inculpé (LDB 22 l.12) : ni le Test de Savoir (Loi) Accessible (+20) au prix d'une Activité, ni les trois Activités de groupe qui disculpent, ni la Faveur Majeure gagnée ou la pendaison de l'allié — une rangée du Tableau des Événements (`tableau-des-evenements`, `src/data/tables.json`) ne porte que des `GameOp` joués d'office, sans nœud de Test à branches réussite/échec, ni dépense d'Activité au choix du joueur, ni Faveur"
-  },
-  {
-    "id": "4e/activites#encheres-esoteriques",
-    "type": "raw.manifest",
-    "label": "Enchères ésotériques",
-    "bloque": "Enchères ésotériques (LDB 22 l.16) : ni l'achat du vieux livre à 10 CO, ni le +20 des Lettrés à l'Activité Recherche de Savoir — une rangée du Tableau des Événements (`tableau-des-evenements`, `src/data/tables.json`) ne porte que des `GameOp` joués d'office : aucun nœud de choix d'achat facultatif, ni op de bonus à une Activité de l'intermède"
+    "bloque": "Allié inculpé (LDB 22 l.12) : la Faveur Majeure gagnée quand l'allié est libéré — `favor.ts` ne modélise que les faveurs que le héros doit, aucune faveur à créditer ; la défense (Licence de la Guilde de Droit, Activité et Test de Savoir (Loi), sinon trois Activités du groupe) est jouée par la rangée"
   },
   {
     "id": "4e/activites#imprevu",
     "type": "raw.manifest",
     "label": "Imprévu",
-    "bloque": "Imprévu (LDB 22 l.24) : ni le Test de Dressage (Cheval) Accessible (+20) pour rattraper la monture, ni sa perte à l'échec — une rangée du Tableau des Événements (`tableau-des-evenements`, `src/data/tables.json`) ne porte que des `GameOp` joués d'office, sans nœud de Test à branches réussite/échec, ni perte de monture"
+    "bloque": "Imprévu (LDB 22 l.24) : ni le Test de Dressage (Cheval) Accessible (+20) pour rattraper la monture, ni sa perte à l'échec — aucune monture possédée par un héros en entité de jeu hors combat, donc ni porteur du Test ni objet à perdre ; la rangée sait porter le Test (`consequence`, grammaire `Flow`)"
   },
   {
     "id": "4e/activites#meteo-defavorable",
     "type": "raw.manifest",
     "label": "Météo défavorable",
-    "bloque": "Météo défavorable (LDB 22 l.56) : ni le −10 aux Tests de Compétences sociales, ni le +20 % au prix des aliments pour la prochaine aventure — aucun `GameOp` ne porte un modificateur de Test filtré par groupe de Compétences (sociales) ni un modificateur de prix des aliments, à l'échelle de la prochaine aventure"
-  },
-  {
-    "id": "4e/activites#colporteur",
-    "type": "raw.manifest",
-    "label": "Colporteur",
-    "bloque": "Colporteur (LDB 22 l.99) : ni la dépense de 3 sc, ni le +10 à toutes les Activités Dernières nouvelles — l'Activité existe (`dernieres-nouvelles`, `src/data/activities.json`) mais une rangée du Tableau des Événements (`tableau-des-evenements`, `src/data/tables.json`) ne porte que des `GameOp` joués d'office : aucun nœud de choix de dépense facultative, ni op de bonus à une Activité de l'intermède"
+    "bloque": "Météo défavorable (LDB 22 l.56) : ni le −10 aux Tests de Compétences sociales, ni le +20 % au prix des aliments pour la prochaine aventure — aucun `GameOp` ne porte un modificateur de Test filtré par groupe de Compétences (sociales) à l'échelle de la prochaine aventure, et le prix relève du lot L2c de #5277"
   },
   {
     "id": "4e/activites#animal-domestique-malade",
     "type": "raw.manifest",
     "label": "Animal domestique malade",
-    "bloque": "Animal domestique malade (LDB 22 l.103) : ni le Test de Soin aux animaux Intermédiaire (+0), ni la mort de l'animal à l'échec — une rangée du Tableau des Événements (`tableau-des-evenements`, `src/data/tables.json`) ne porte que des `GameOp` joués d'office, sans nœud de Test à branches réussite/échec, ni perte d'animal (aucun animal possédé par un héros en entité de jeu)"
-  },
-  {
-    "id": "4e/activites#soupconne-d-heresie",
-    "type": "raw.manifest",
-    "label": "Soupçonné d'hérésie",
-    "bloque": "Soupçonné d'hérésie (LDB 22 l.119) : ni le Test de Charme Très Difficile (−30), ni la némésis Répurgateur gagnée à l'échec — une rangée du Tableau des Événements (`tableau-des-evenements`, `src/data/tables.json`) ne porte que des `GameOp` joués d'office, sans nœud de Test à branches réussite/échec, ni némésis"
-  },
-  {
-    "id": "4e/activites#consideration-inattendue",
-    "type": "raw.manifest",
-    "label": "Considération inattendue",
-    "bloque": "Considération inattendue (LDB 22 l.131) : aucun don (objet de grande qualité ou bourse, disponible au début de la prochaine aventure) — aucun `GameOp` ne porte un don différé au début de la prochaine aventure, et la nature du dédommagement, laissée au MJ par le RAW, attend son arbitrage maison"
+    "bloque": "Animal domestique malade (LDB 22 l.103) : ni le Test de Soin aux animaux Intermédiaire (+0), ni la mort de l'animal à l'échec — aucun animal possédé par un héros en entité de jeu, donc ni porteur du Test ni créature à perdre ; la rangée sait porter le Test (`consequence`, grammaire `Flow`)"
   },
   {
     "id": "4e/activites#dressage",

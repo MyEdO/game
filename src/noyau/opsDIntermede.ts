@@ -4,12 +4,21 @@
  */
 import type { Get, Set } from './flowTypes';
 import type { OpDIntermede } from '../engine/ops';
+import type { ActivityDef } from '../engine/activities';
 import type { InterludeHeroState } from './interludeFlow';
-import { nomOuAbsence } from '../engine/nom';
+import { coutDeLActivite, offreDe } from './verdictsDInterlude';
+import { nomDe, nomOuAbsence } from '../engine/nom';
+import { objetLePlusPrecieux, retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { actorStatus } from '../engine/social';
+import { formatMoney, fromBrass } from '../engine/money';
+import { garanti } from '../lib/garanti';
+import { creditBourse } from './bourseFlow';
+import { ecrireActeur } from './monde/combatants';
 import { t } from '../i18n';
 
-/** Les ops d'intermède qui MODULENT la période (toutes, sauf la planque pillée, jouée sur-le-champ). */
-type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' }>;
+/** Les ops d'intermède qui MODULENT la période (toutes, sauf la planque pillée et les Activités du groupe, jouées
+ *  sur-le-champ). */
+type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' }>;
 
 /** Un modificateur de la période : l'op d'intermède qui l'a posé, sans sa portée (`groupe` dit où il s'écrit), et la
  *  rangée du Tableau des Événements qui l'a tirée (`source`, id stable). */
@@ -21,13 +30,9 @@ export type ModificateurDIntermede = (OpModulante extends infer O ? O extends un
 export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string): string[] {
   const itl = get().interlude;
   if (!itl) throw new Error(t('if.opHorsIntermede'));
-  if (o.op === 'planquePillee') {
-    const bank = get().bank ?? [];
-    const pilles = heroIds.filter((id) => bank.some((b) => b.heroId === id && b.kind === 'planque'));
-    if (!pilles.length) return [];
-    set({ bank: bank.filter((b) => !(b.kind === 'planque' && pilles.includes(b.heroId))) });
-    return pilles.map((id) => t('if.stashRaided', { name: nomOuAbsence(get().party.find((h) => h.id === id), 'heros', id) }));
-  }
+  if (o.op === 'planquePillee') return pillerLesPlanques(get, set, heroIds, o.objetSousLeButin);
+  if (o.op === 'argentParEchelon') return heroIds.flatMap((id) => verserSelonLEchelon(get, set, id, o));
+  if (o.op === 'activitesDuGroupe') return depenserParLeGroupe(get, set, o.n, heroIds);
   const { groupe, ...op } = { groupe: undefined, ...o };
   const m = structuredClone({ ...op, ...(source ? { source } : {}) }) as ModificateurDIntermede; // #2097
   if (groupe || o.op === 'failliteBancaire') {
@@ -41,12 +46,74 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   return [];
 }
 
-/** Dépense `n` Activités du héros `heroId`, `patch` fusionné dans la même écriture : POINT UNIQUE d'écriture du budget
- *  de downtime. Un budget insuffisant est refusé en amont par le verdict du geste (`refusDActivite`) ; arrivé ici, il
- *  crie. LDB 23 l.5 ; ADE II 8 l.65 */
-export function depenserDesActivites(get: Get, set: Set, heroId: string, n = 1, patch: Partial<InterludeHeroState> = {}): void {
+/** Vide les planques des héros `heroIds` ; sous `objetSousLeButin` sous de cuivre de butin (planque absente comprise),
+ *  leur objet le plus précieux est pris aussi. LDB 22 l.107 */
+function pillerLesPlanques(get: Get, set: Set, heroIds: readonly string[], objetSousLeButin: number | undefined): string[] {
+  const bank = get().bank ?? [];
+  const nom = (id: string) => nomOuAbsence(get().party.find((h) => h.id === id), 'heros', id);
+  const lignes: string[] = [];
+  for (const id of heroIds) {
+    const planques = bank.filter((b) => b.heroId === id && b.kind === 'planque');
+    if (planques.length) lignes.push(t('if.stashRaided', { name: nom(id) }));
+    const butin = planques.reduce((n, b) => n + b.brass, 0);
+    const h = get().party.find((x) => x.id === id);
+    const objet = objetSousLeButin !== undefined && butin < objetSousLeButin && h ? objetLePlusPrecieux(h) : undefined;
+    if (h && objet) {
+      set(ecrireActeur(get(), id, (c) => {
+        const vole = structuredClone(c);
+        retirerLesUnites(vole, { [objet.uid]: unitesDeLObjet(objet) });
+        return vole;
+      }));
+      lignes.push(t('if.objetVole', { name: nom(id), objet: objet.label }));
+    }
+  }
+  set({ bank: (get().bank ?? []).filter((b) => !(b.kind === 'planque' && heroIds.includes(b.heroId))) });
+  return lignes;
+}
+
+/** Verse au héros `heroId` la somme de son Échelon (`o`) : dans sa bourse sur-le-champ, ou, à `aLaCloture`, avec les
+ *  sommes remises après le gaspillage (`revenueBrass`). CRB 047 l.13, l.33 */
+function verserSelonLEchelon(get: Get, set: Set, heroId: string, o: Extract<OpDIntermede, { op: 'argentParEchelon' }>): string[] {
+  const h = get().party.find((x) => x.id === heroId);
+  const st = get().interlude?.perHero[heroId];
+  if (!h || !st) return [];
+  const brass = o[actorStatus(h).tier];
+  if (!brass) return [];
+  if (o.aLaCloture) {
+    const itl = garanti(get().interlude, heroId, 'interlude ouvert');
+    set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: { ...st, revenueBrass: st.revenueBrass + brass } } } });
+    return [t('if.argentALaCloture', { name: nomDe(h), money: formatMoney(fromBrass(brass)) })];
+  }
+  creditBourse(get, set, heroId, fromBrass(brass));
+  return [t('if.argentRecu', { name: nomDe(h), money: formatMoney(fromBrass(brass)) })];
+}
+
+/** Dépense `n` Activités du groupe, celles des héros `heroIds` d'abord, puis celles des autres participants dans leur
+ *  ordre ; refusée, et dite, quand le groupe n'en a pas autant. CRB 047 l.85 */
+function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly string[]): string[] {
+  const perHero = get().interlude?.perHero ?? {};
+  const ordre = [...heroIds.filter((id) => perHero[id]), ...Object.keys(perHero).filter((id) => !heroIds.includes(id))];
+  const total = ordre.reduce((k, id) => k + perHero[id].left, 0);
+  if (total < n) return [t('if.activitesDuGroupeManquent', { n, total })];
+  let reste = n;
+  for (const id of ordre) {
+    const k = Math.min(reste, get().interlude?.perHero[id]?.left ?? 0);
+    if (k) depenserDesActivites(get, set, id, k);
+    reste -= k;
+  }
+  return [t('if.activitesDuGroupe', { n })];
+}
+
+/** Dépense ce que coûte au héros `heroId` l'Activité `cout` (`coutDeLActivite`), ou `cout` Activités, `patch` fusionné dans
+ *  la même écriture : POINT UNIQUE d'écriture du budget de downtime. L'Activité que la période lui offre consomme
+ *  l'offre (`offreDe`) au lieu du budget. Un budget insuffisant est refusé en amont par le verdict du geste
+ *  (`refusDActivite`) ; arrivé ici, il crie. LDB 23 l.5 ; ADE II 8 l.65 ; CRB 047 l.45, l.49, l.57 */
+export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: number | Pick<ActivityDef, 'id' | 'endeavours'> = 1, patch: Partial<InterludeHeroState> = {}): void {
   const itl = get().interlude;
   const st = itl?.perHero[heroId];
+  const n = typeof cout === 'number' ? cout : coutDeLActivite(get(), heroId, cout);
   if (!itl || !st || st.left < n) throw new Error(`budget d'Activités insuffisant pour ${heroId} : ${st?.left ?? 0} < ${n}`);
-  set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: { ...st, ...patch, left: st.left - n } } } });
+  const offre = typeof cout === 'number' ? -1 : offreDe(get(), heroId, cout.id);
+  const modificateurs = offre >= 0 ? (st.modificateurs ?? []).filter((_, i) => i !== offre) : st.modificateurs;
+  set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: { ...st, ...patch, left: st.left - n, ...(modificateurs ? { modificateurs } : {}) } } } });
 }

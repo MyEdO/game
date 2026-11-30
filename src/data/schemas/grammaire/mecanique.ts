@@ -674,17 +674,48 @@ const DECLARATIONS_D_OPS = {
    *  étalée parmi les clés de l'op (garde `src/data/monnaie-forme-unique.test.ts`, sonde A). La seule
    *  dénomination chiffrable est `brass`, l'unité de compte de `engine/money.ts`. */
   money: nommerChamps(z.strictObject({ op: z.literal('money'), montant: nommerChamps(z.strictObject({ brass: formulaSchema }), { brass: { label: "sous de cuivre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }), groupe: z.literal(true).optional() }), { op: { label: "opération"  }, montant: { label: "montant" }, groupe: { label: "bourse du groupe" } }),
+  /** `px` — Points d'Expérience gagnés par la cible. CRB 047 l.9 */
+  px: nommerChamps(z.strictObject({ op: z.literal('px'), amount: z.number().int().min(1) }), { op: { label: "opération" }, amount: { label: "PX" } }),
+  /** `objetPerdu` — la cible perd un de ses objets qui ont un prix : le plus précieux, ou tiré au hasard. CRB 047 l.69 */
+  objetPerdu: nommerChamps(z.strictObject({ op: z.literal('objetPerdu'), tirage: enumNomme({ plusPrecieux: 'le plus précieux', auHasard: 'au hasard' }) }), { op: { label: "opération" }, tirage: { label: "objet perdu" } }),
   /** `payerEnObjets` — paiement en objets du groupe, tout ou rien : `count` unités du trapping `objet` prises dans les
    *  inventaires des héros (`payerEnObjets`, `noyau/bourseFlow.ts`). */
   payerEnObjets: nommerChamps(z.strictObject({ op: z.literal('payerEnObjets'), objet: objetDonneSchema, count: z.number().int().min(1) }), { op: { label: "opération"  }, objet: { label: "objet" }, count: { label: "nombre" } }),
   /** Ops d'INTERMÈDE (`OPS_D_INTERMEDE`, `engine/faitsDOp.ts`) : jouées sur l'état de l'intermède en cours
    *  (`noyau/opsDuMonde.ts`), pour le héros visé ou, à `groupe`, pour tous les participants. LDB 22 */
   perteDeBourse: nommerChamps(z.strictObject({ op: z.literal('perteDeBourse'), pct: z.number().int().min(1).max(100), groupe: z.literal(true).optional() }), { op: { label: "opération" }, pct: { label: "part de la bourse perdue (%)" }, groupe: { label: "tout le groupe" } }),
-  revenusDIntermede: nommerChamps(z.strictObject({ op: z.literal('revenusDIntermede'), pct: z.number().int(), classes: refs('classe', { min: 1 }).optional(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, pct: { label: "variation des Revenus (%)" }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
+  revenusDIntermede: nommerChamps(z.strictObject({ op: z.literal('revenusDIntermede'), pct: z.number().int().optional(), standing: z.number().int().optional(), classes: refs('classe', { min: 1 }).optional(), carrieres: refs('career', { min: 1 }).optional(), groupe: z.literal(true).optional() })
+    .refine((v) => v.pct !== undefined || v.standing !== undefined, { message: 'revenusDIntermede VIDE : nommer « pct » (variation du gain) ou « standing » (Standing compté au gain).' }), { op: { label: "opération" }, pct: { label: "variation des Revenus (%)" }, standing: { label: "Standing ajouté au calcul du gain" }, classes: { label: "Classes visées", texte: { regime: "technique" } }, carrieres: { label: "Carrières visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
   revenusInterdits: nommerChamps(z.strictObject({ op: z.literal('revenusInterdits'), classes: refs('classe', { min: 1 }).optional(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
   depotsDIntermede: nommerChamps(z.strictObject({ op: z.literal('depotsDIntermede'), pct: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, pct: { label: "variation des sommes déposées (%)" }, groupe: { label: "tout le groupe" } }),
   activitesDIntermede: nommerChamps(z.strictObject({ op: z.literal('activitesDIntermede'), delta: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, delta: { label: "variation des Activités" }, groupe: { label: "tout le groupe" } }),
-  planquePillee: nommerChamps(z.strictObject({ op: z.literal('planquePillee') }), { op: { label: "opération" } }),
+  /** `objetSousLeButin` : sous ce butin (sous de cuivre), l'objet le plus précieux du héros est pris aussi. LDB 22 l.107 */
+  planquePillee: nommerChamps(z.strictObject({ op: z.literal('planquePillee'), objetSousLeButin: z.number().int().min(1).optional() }), { op: { label: "opération" }, objetSousLeButin: { label: "objet le plus précieux pris sous ce butin (sous de cuivre)" } }),
+  /** Une somme selon l'Échelon du héros, en sous de cuivre, remise sur-le-champ ou, à `aLaCloture`, au début de la
+   *  prochaine aventure (après Money to Burn). CRB 047 l.13, l.33 */
+  argentParEchelon: nommerChamps(z.strictObject({ op: z.literal('argentParEchelon'), bronze: z.number().int().min(0), argent: z.number().int().min(0), or: z.number().int().min(0), aLaCloture: z.literal(true).optional() }), { op: { label: "opération" }, bronze: { label: "Échelon Bronze (sous de cuivre)" }, argent: { label: "Échelon Argent (sous de cuivre)" }, or: { label: "Échelon Or (sous de cuivre)" }, aLaCloture: { label: "remise au début de la prochaine aventure" } }),
+  /** CRB 046 l.53, l.65 */
+  coutDActivite: nommerChamps(z.strictObject({ op: z.literal('coutDActivite'), activites: refs('activity', { min: 1 }), delta: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, activites: { label: "Activités visées", texte: { regime: "technique" } }, delta: { label: "variation du coût en Activités" }, groupe: { label: "tout le groupe" } }),
+  /** CRB 047 l.45, l.49, l.57 */
+  activiteOfferte: nommerChamps(z.strictObject({ op: z.literal('activiteOfferte'), activites: refs('activity', { min: 1 }) }), { op: { label: "opération" }, activites: { label: "Activités au choix", texte: { regime: "technique" } } }),
+  /** CRB 046 l.13, l.29 ; LDB 22 l.16, l.99, l.111, l.135 */
+  modificateurDActivite: nommerChamps(z.strictObject({
+    op: z.literal('modificateurDActivite'),
+    activites: refs('activity', { min: 1 }),
+    mod: z.number().int().optional(),
+    dr: z.number().int().optional(),
+    pctDuTuteur: z.number().int().optional(),
+    competences: refs('skill', { min: 1 }).optional(),
+    talents: refs('talent', { min: 1 }).optional(),
+    classes: refs('classe', { min: 1 }).optional(),
+    groupe: z.literal(true).optional(),
+  }).refine((v) => v.mod !== undefined || v.dr !== undefined || v.pctDuTuteur !== undefined, { message: 'modificateurDActivite VIDE : nommer « mod » (au Test), « dr » (DR du Test) ou « pctDuTuteur » (prix du tuteur).' }),
+  { op: { label: "opération" }, activites: { label: "Activités visées", texte: { regime: "technique" } }, mod: { label: "modificateur des Tests" }, dr: { label: "DR ajoutés aux Tests" }, pctDuTuteur: { label: "variation du prix du tuteur (%)" }, competences: { label: "Compétences du tuteur", texte: { regime: "technique" } }, talents: { label: "Talents du tuteur", texte: { regime: "technique" } }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
+  /** CRB 046 l.81 ; LDB 22 l.32 */
+  depotsRestreints: nommerChamps(z.strictObject({ op: z.literal('depotsRestreints'), genres: z.array(enumNomme({ investir: 'investissement', planque: 'planque', mecenat: 'mécénat' })).min(1), classes: refs('classe', { min: 1 }).optional(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, genres: { label: "seuls dépôts permis" }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
+  /** CRB 047 l.85 */
+  activitesDuGroupe: nommerChamps(z.strictObject({ op: z.literal('activitesDuGroupe'), n: z.number().int().min(1) }), { op: { label: "opération" }, n: { label: "Activités dépensées par le groupe" } }),
+
   failliteBancaire: nommerChamps(z.strictObject({ op: z.literal('failliteBancaire') }), { op: { label: "opération" } }),
   /** Ops de NAVIRE (`OPS_DU_NAVIRE`, `engine/ops.ts`) : résolues sur la cible `navire` d'un EffectOp. */
   shipMorale: nommerChamps(z.strictObject({ op: z.literal('shipMorale'), delta: effetSigneSchema }), { op: { label: "opération"  }, delta: { label: "variation" } }),
@@ -2097,6 +2128,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   corruptionExposure: 'Exposition corruptrice (Test différé)',
   castPenalty: 'Contrecoup d’incantation',
   money: 'Bourse personnelle (sous de cuivre, ±)',
+  px: 'Points d’Expérience gagnés',
+  objetPerdu: 'Objet perdu',
   payerEnObjets: 'Payer en objets (groupe)',
   perteDeBourse: 'Perte d’une part de la bourse (intermède)',
   revenusDIntermede: 'Revenus de l’intermède (±%)',
@@ -2104,6 +2137,12 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   depotsDIntermede: 'Dépôts bancaires de l’intermède (±%)',
   activitesDIntermede: 'Activités de l’intermède (±)',
   planquePillee: 'Planque pillée',
+  coutDActivite: 'Coût d’une Activité de l’intermède (±)',
+  activiteOfferte: 'Activité offerte sans dépense (intermède)',
+  modificateurDActivite: 'Modificateur d’une Activité de l’intermède',
+  depotsRestreints: 'Dépôts bancaires restreints (intermède)',
+  activitesDuGroupe: 'Activités dépensées par le groupe (intermède)',
+  argentParEchelon: 'Somme selon l’Échelon (intermède)',
   failliteBancaire: 'Vérification de faillite bancaire',
   statusMod: 'Standing temporaire (prochaine aventure)',
   grantReverseToken: 'Jeton d’inversion (prochaine aventure)',

@@ -9,7 +9,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -19,12 +19,10 @@ import { activityById, type ActivityDef } from '../engine/activities';
 import { avecActivite } from '../engine/activiteMer.testkit';
 import { interludeCatalog, type BankDeposit } from './interludeFlow';
 import { devisDeCloture, refusDeLActivite } from './verdictsDInterlude';
-import { pratiquer } from './interlude.testkit';
+import { poseSansEffet, pratiquer } from './interlude.testkit';
 import type { Combatant } from '../engine/types';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
-/** « Allié inculpé » : aucun effet chiffré (Tableau des Événements, `tables.json`). */
-const SANS_EFFET = 1;
 const DIX_CO: Money = { gold: 10, silver: 0, brass: 0 };
 
 /** Un héros de `careerId` au Niveau `careerLevel` ; `progression` absente : le modèle 4e. */
@@ -39,8 +37,7 @@ function apresLeTirage(h: Combatant, bank: BankDeposit[] = [], semaines = 1): Ba
 }
 function tirer(banc: Banc, semaines = 1): void {
   banc.actions.ouvrirLInterlude(semaines);
-  avanceEtapeCascade(banc.getState, () => SANS_EFFET);
-  avanceEtapeCascade(banc.getState); // dénouement de groupe
+  draineEtapes(banc.getState, 20, poseSansEffet);
   expect(banc.getState().interlude?.phase, 'témoin : le tirage est dénoué').toBe('activities');
 }
 

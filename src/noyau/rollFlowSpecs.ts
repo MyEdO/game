@@ -2415,7 +2415,7 @@ export const FLOWS = paresseux({
       // Simple : d100 vs la cible EFFECTIVE (mod inclus) — renseigne `p.target` (interlude) sans jamais
       // l'écraser par une cible SANS mod (fin du « Menace relâchée » des Scènes simples).
       const t = jeterLeTest(jet, effTarget, battleRng());
-      return { roll: t.roll, target: effTarget, sl: t.sl, success: t.success };
+      return { roll: t.roll, target: effTarget, sl: t.sl + (p.dr ?? 0), success: t.success };
     },
     // Issue CANONIQUE = `activityWon` (la MÊME source que la narration/l'Appliquer) : combiné `full`
     // seulement (un `partial` = ÉCHEC GLOBAL RAW), tenue tenue (opposition), ou simple réussi. Le gating

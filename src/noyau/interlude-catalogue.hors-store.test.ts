@@ -9,7 +9,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineCascade } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
@@ -25,7 +24,7 @@ import type { PsychTrait } from '../engine/psychology';
 import { ciblePsy, identiteDeCiblage } from '../engine/psych/ciblage';
 import { applyOps } from '../engine/ops';
 import { makeRNG } from '../engine/dice';
-import { horsComposition, pratiquer } from './interlude.testkit';
+import { horsComposition, pratiquer, tirerSansEffet } from './interlude.testkit';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -48,7 +47,7 @@ function auLieu(fiche: Fiche = {}, favors: (heroId: string) => Favor[] = () => [
   }
   const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [h], scene: SCENE, lieu, favors: favors(h.id) } });
   banc.actions.ouvrirLInterlude(3);
-  draineCascade(banc.getState);
+  tirerSansEffet(banc.getState);
   expect(banc.getState().interlude?.phase, 'témoin : le tirage est dénoué').toBe('activities');
   expect(banc.getState().interlude?.perHero[h.id].left, 'témoin : une Activité reste').toBeGreaterThan(0);
   return { banc, heroId: h.id };

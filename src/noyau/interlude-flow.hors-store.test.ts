@@ -24,7 +24,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  *  — un `eventRoll` absent ici signifierait un tirage resté en attente, jamais un défaut de type. */
 function eventOf(st: { eventRoll?: number }) {
   expect(st.eventRoll, 'dé d’Événement non tiré à l’ouverture').toBeDefined();
-  return evenementDuJet(st.eventRoll!);
+  return evenementDuJet('tableau-des-evenements', st.eventRoll!);
 }
 
 /** Les Activités qu'ôtent les ops de la ligne tirée. LDB 22 l.52, l.87, l.123 */

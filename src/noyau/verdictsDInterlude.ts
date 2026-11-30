@@ -14,7 +14,7 @@ import {
   offertASonEdition,
   refLabel,
 } from '../data';
-import { cleDeProgression, modeleDe } from '../engine/modeleDeProgression';
+import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
 import { competenceDeGain, designationsFor, parseRefKey } from '../engine/careerSlots';
 import { effectTableDie, findEffectTableById } from '../data/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
@@ -79,8 +79,20 @@ export function refusDActivite(s: EtatDInterlude, heroId: string, n = 1): string
     ?? ((s.interlude?.perHero[heroId]?.left ?? 0) < n ? t('if.noActivityLeft', { name: nomDuHeros(s, heroId) }) : null);
 }
 
-/** Les Activités d'interlude que coûte `def` (`endeavours`, absent : une). LDB 23 l.5 ; CRB 048 l.131 */
-export const coutDeLActivite = (def: Pick<ActivityDef, 'endeavours'>): number => def.endeavours ?? 1;
+/** Les Activités d'interlude que coûte `def` au héros `heroId` : aucune quand la période la lui offre (`offreDe`), sinon
+ *  son coût (`endeavours`, absent : une) ajusté des modificateurs de la période qui la visent. LDB 23 l.5 ; CRB 048 l.131 ;
+ *  CRB 046 l.53, l.65 ; CRB 047 l.45, l.49, l.57 */
+export function coutDeLActivite(s: Pick<Jeu, 'interlude'>, heroId: string, def: Pick<ActivityDef, 'id' | 'endeavours'>): number {
+  if (offreDe(s, heroId, def.id) >= 0) return 0;
+  const delta = modificateursDuGenre(s, heroId, 'coutDActivite').filter((m) => m.activites.some((a) => a === def.id)).reduce((n, m) => n + m.delta, 0);
+  return Math.max(0, (def.endeavours ?? 1) + delta);
+}
+
+/** Le rang, dans les modificateurs propres au héros, de l'offre de la période qui lui ouvre `activiteId` sans dépenser
+ *  d'Activité ; −1 sans offre. CRB 047 l.45, l.49, l.57 */
+export function offreDe(s: Pick<Jeu, 'interlude'>, heroId: string, activiteId: string): number {
+  return (s.interlude?.perHero[heroId]?.modificateurs ?? []).findIndex((m) => m.op === 'activiteOfferte' && m.activites.some((a) => a === activiteId));
+}
 
 /** Refus de retirer le dépôt `depotId` : la planque n'attend que le tirage, l'investissement consomme une
  *  Activité de son dépositaire, le Mécénat s'ouvre comme son Activité (`refusDOuvertureDActivite` : lieu
@@ -102,24 +114,24 @@ export function heroClass(h: Combatant): string {
   return findCareerById(h.career ?? '')?.class.id ?? '';
 }
 
-/** Le Tableau des Événements (`tables.json`), tiré une fois par héros. LDB 22 l.5 */
-export const TABLEAU_DES_EVENEMENTS = 'tableau-des-evenements';
+/** La table d'événements d'intermède `tableId` (`tables.json`), lue à l'appel (une édition au Codex s'y voit). */
+export const tableDIntermede = (tableId: string) => garanti(findEffectTableById(tableId), tableId, 'table d’effets');
 
-/** Le Tableau des Événements, lu à l'appel (une édition au Codex s'y voit). */
-export const tableauDesEvenements = () => garanti(findEffectTableById(TABLEAU_DES_EVENEMENTS), TABLEAU_DES_EVENEMENTS, 'table d’effets');
-
-/** La rangée du Tableau des Événements atteinte par le jet `jet`, borné aux faces de son dé. LDB 22 l.5 */
-export function evenementDuJet(jet: number) {
-  return findTableEntry(tableauDesEvenements().entries, Math.max(1, Math.min(facesDuDe(effectTableDie(TABLEAU_DES_EVENEMENTS)), jet)));
+/** La rangée de la table d'intermède `tableId` atteinte par le jet `jet`, borné aux faces de son dé. LDB 22 l.5 ;
+ *  CRB 046 l.5 ; CRB 047 l.5 */
+export function evenementDuJet(tableId: string, jet: number) {
+  return findTableEntry(tableDIntermede(tableId).entries, Math.max(1, Math.min(facesDuDe(effectTableDie(tableId)), jet)));
 }
 
-/** Libellé de l'Événement d'un héros ; sans dé, il se tait au lieu de nommer la première ligne du tableau. */
-export const eventLabelOf = (st: { eventRoll?: number }): string =>
-  st.eventRoll == null ? t('if.eventGeneric') : evenementDuJet(st.eventRoll).label ?? t('if.eventGeneric');
+/** L'id de la table d'événements tirée pour `h` (`ModeleDeProgression.intermede`). LDB 22 l.5 ; CRB 047 l.5 */
+export const tableDuHeros = (h: Pick<Combatant, 'progression'>): string => modeleDe(h).intermede.tableDuPersonnage;
 
-/** Le libellé de la rangée qui a posé le modificateur `m`. */
+/** Les ids des tables d'intermède de tous les modèles de progression, sans doublon. */
+export const TABLES_D_INTERMEDE: readonly string[] = [...new Set(Object.values(MODELES_DE_PROGRESSION).flatMap((m) => [m.intermede.tableDuPersonnage, ...(m.intermede.tableRegionale ? [m.intermede.tableRegionale] : [])]))];
+
+/** Le libellé de la rangée qui a posé le modificateur `m`, cherchée dans les tables d'intermède. */
 export const libelleDuModificateur = (m: ModificateurDIntermede): string =>
-  (m.source && tableauDesEvenements().entries.find((r) => r.id === m.source)?.label) || t('if.eventGeneric');
+  (m.source && TABLES_D_INTERMEDE.map((id) => tableDIntermede(id).entries.find((r) => r.id === m.source)?.label).find(Boolean)) || t('if.eventGeneric');
 
 /** Les modificateurs de la période qui valent pour le héros : les siens, puis ceux du groupe. LECTEUR UNIQUE de l'état
  *  posé par les ops d'intermède. LDB 22 l.5 */
@@ -137,12 +149,40 @@ function modificateursDuGenre<K extends ModificateurDIntermede['op']>(s: Pick<Je
 /** Le modificateur vise-t-il la Classe du héros (sans `classes`, toutes) ? */
 const viseLaClasse = (m: { classes?: readonly string[] }, h: Combatant): boolean => !m.classes || m.classes.includes(heroClass(h));
 
-/** Les modificateurs de Revenus de la période pour la Classe du héros, et leur pourcentage cumulé : chacun vise le gain
- *  de base, ils s'additionnent. LDB 22 l.40, l.44, l.83, l.91 */
+/** Les modificateurs de Revenus de la période pour la Classe et la carrière du héros, et leur pourcentage cumulé : chacun
+ *  vise le gain de base, ils s'additionnent. LDB 22 l.40, l.44, l.83, l.91 ; CRB 046 l.41 */
 export function revenusDeLaPeriode(s: EtatDInterlude, heroId: string): { effets: Extract<ModificateurDIntermede, { op: 'revenusDIntermede' }>[]; pct: number } {
   const h = s.party.find((x) => x.id === heroId);
-  const effets = h ? modificateursDuGenre(s, heroId, 'revenusDIntermede').filter((m) => viseLaClasse(m, h)) : [];
-  return { effets, pct: effets.reduce((n, e) => n + e.pct, 0) };
+  const effets = h ? modificateursDuGenre(s, heroId, 'revenusDIntermede').filter((m) => viseLaClasse(m, h) && (!m.carrieres || m.carrieres.some((c) => c === h.career))) : [];
+  return { effets, pct: effets.reduce((n, e) => n + (e.pct ?? 0), 0) };
+}
+
+/** Le Standing que les modificateurs de la période ajoutent au calcul du gain des Revenus du héros. CRB 047 l.25 */
+export function standingDesRevenus(s: EtatDInterlude, heroId: string): number {
+  return revenusDeLaPeriode(s, heroId).effets.reduce((n, e) => n + (e.standing ?? 0), 0);
+}
+
+/** Les modificateurs de la période sur l'Activité `activiteId` du héros pour sa Classe. CRB 046 l.13, l.29 ; LDB 22 l.16,
+ *  l.99, l.111, l.135 */
+export function modificateursDeLActivite(s: EtatDInterlude, heroId: string, activiteId: string): Extract<ModificateurDIntermede, { op: 'modificateurDActivite' }>[] {
+  const h = s.party.find((x) => x.id === heroId);
+  return h ? modificateursDuGenre(s, heroId, 'modificateurDActivite').filter((m) => m.activites.some((a) => a === activiteId) && viseLaClasse(m, h)) : [];
+}
+
+/** Le pourcentage cumulé que la période ajoute au prix du tuteur de l'Activité `activiteId` pour la Compétence ou le
+ *  Talent `cible`. CRB 046 l.13 ; LDB 22 l.135 */
+export function pctDuTuteur(s: EtatDInterlude, heroId: string, activiteId: string, cible: { skill: string } | { talent: string }): number {
+  return modificateursDeLActivite(s, heroId, activiteId)
+    .filter((m) => ('skill' in cible ? m.competences?.some((x) => x === cible.skill) : m.talents?.some((x) => x === cible.talent)))
+    .reduce((n, m) => n + (m.pctDuTuteur ?? 0), 0);
+}
+
+/** Les seuls genres de dépôt que la période permet au héros pour sa Classe ; `undefined` sans restriction. CRB 046 l.81 ;
+ *  LDB 22 l.32 */
+function depotsPermis(s: EtatDInterlude, heroId: string): readonly GenreDeDepot[] | undefined {
+  const h = s.party.find((x) => x.id === heroId);
+  const restrictions = h ? modificateursDuGenre(s, heroId, 'depotsRestreints').filter((m) => viseLaClasse(m, h)) : [];
+  return restrictions.length ? restrictions.reduce<readonly GenreDeDepot[]>((g, m) => g.filter((x) => m.genres.includes(x)), ['investir', 'planque', 'mecenat']) : undefined;
 }
 
 /** Un modificateur de la période interdit-il les Revenus à la Classe du héros : la raison, ou `null`. Lu par la
@@ -258,6 +298,7 @@ function refusDeDepot(s: EtatDeDepot, heroId: string, kind: GenreDeDepot, montan
   const refus = refusDActivite(s, heroId);
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
+  if (depotsPermis(s, heroId)?.includes(kind) === false) return t('if.depotRestreint', { name: nomDe(h) });
   if (kind === 'investir' && actorStatus(h).tier === 'bronze') return t('if.bankTierKo', { name: nomDe(h) });
   if (kind === 'mecenat') {
     const def = activiteDeMecenat();
@@ -403,7 +444,7 @@ function ouvertureDe(def: ActivityDef): 'voie' | 'derivee' | 'horsCatalogue' {
  *  Activité fermée, d'un livre d'une autre édition que celle du héros, hors catalogue ou sans compétence, hors de ce lieu,
  *  préalable de la Dissension. LDB 09 l.30, LDB 23 l.5 ; CRB 116 l.3-36 */
 export function refusDeLActivite(s: EtatDeDepot, heroId: string, def: ActivityDef): string | null {
-  const refus = def.resolver === 'income' ? refusDeRevenus(s, heroId) : refusDActivite(s, heroId, coutDeLActivite(def));
+  const refus = def.resolver === 'income' ? refusDeRevenus(s, heroId) : refusDActivite(s, heroId, coutDeLActivite(s, heroId, def));
   const h = herosDe(s, heroId);
   if (refus) return refus;
   if (!h) return t('if.herosInconnu', { id: heroId });
@@ -509,7 +550,7 @@ export interface ConfirmationDActivite { heroId: string; activityId?: string; su
  *  `jetValider('activite')`, avant tout débit. LDB 23 l.66-72, l.228-234 */
 export function refusDeConfirmerLActivite(s: EtatDInterlude, pa: ConfirmationDActivite): string | null {
   const def = pa.activityId === undefined ? undefined : activityById(pa.activityId);
-  const refus = refusDActivite(s, pa.heroId, def ? coutDeLActivite(def) : 1);
+  const refus = refusDActivite(s, pa.heroId, def ? coutDeLActivite(s, pa.heroId, def) : 1);
   const h = herosDe(s, pa.heroId);
   if (refus || !h) return refus;
   const opt = pa.talent ? learnOptionOf(h, pa.talent) : undefined;
@@ -611,7 +652,9 @@ export function preJetDActivite(
   s: EtatDInterlude, heroId: string, def: ActivityDef, cibles: CiblesChoisies = {}, ctx: ContexteDePreJet = {},
 ): PreJetDActivite | undefined {
   const h = herosDe(s, heroId);
-  const derivees = h ? voiesDuTest(h, def, cibles, s.interlude?.perHero[heroId]?.learnFails ?? {}, ctx) : undefined;
+  const voies = h ? voiesDuTest(h, def, cibles, s.interlude?.perHero[heroId]?.learnFails ?? {}, ctx) : undefined;
+  const parLaPeriode = modificateursDeLActivite(s, heroId, def.id).filter((m) => m.mod !== undefined).map((m): ModLine => ({ label: libelleDuModificateur(m), value: m.mod ?? 0, famille: 'circonstance' }));
+  const derivees = voies && parLaPeriode.length ? { ...voies, mods: [...(voies.mods ?? []), ...parLaPeriode] } : voies;
   const spec = h && derivees ? travelActivitySpec(h, def, derivees) : null;
   if (!h || !spec || spec.target === null) return undefined;
   // Une valeur POSÉE par la voie (arme visée, Focalisation) ne se décompose pas en Niveau de Compétence.

@@ -13,8 +13,11 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { INTERLUDE_EVENT_TABLE } from './interludeFlow';
-import { evenementDuJet, tableauDesEvenements } from './verdictsDInterlude';
+import { evenementDuJet as evenementDe, tableDIntermede } from './verdictsDInterlude';
+
+/** La table d'événements des héros 4e de ce banc (LDB 22). */
+const TABLE = 'tableau-des-evenements';
+const evenementDuJet = (jet: number) => evenementDe(TABLE, jet);
 import { fortuneMax } from '../engine/talentEffects';
 import { applierDe, rollTableStep, stepInteraction, tableStepDef } from './cascade';
 import { seedBattleRng, battleRng } from './battleRng';
@@ -38,7 +41,7 @@ const PREVOT = 22; // « Le Prévôt arrive » — 30 % de chaque bourse
 const KLEPTO = 83; // « Kleptomane » — 50 % de la bourse du héros
 const AVERTI = 34; // « Un homme averti en vaut deux » — +1 au maximum de Chance pour la prochaine aventure
 const FESTIVITES = 37; // −1 Activité
-const MONSTRUEUX = 57; // « Complications monstrueuses » — Revenus interdits à TOUTES les Classes
+const MONSTRUEUX = 57; // « Complications monstrueuses » — ignorée, Revenus interdits à TOUTES les Classes
 
 let banc: Banc;
 
@@ -74,15 +77,15 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
   });
 
   it('registre : le Tableau des Événements est déclaré, fourchettes et ids lus dans la donnée', () => {
-    const def = tableStepDef(INTERLUDE_EVENT_TABLE)!;
+    const def = tableStepDef(TABLE)!;
     expect(def).toBeDefined();
-    expect(def.rows.map((r) => [r.min, r.max, r.id])).toEqual(tableauDesEvenements().entries.map((r) => [r.min, r.max, r.id]));
+    expect(def.rows.map((r) => [r.min, r.max, r.id])).toEqual(tableDIntermede(TABLE).entries.map((r) => [r.min, r.max, r.id]));
     expect(def.die).toEqual({ n: 1, sides: 100 });
-    // Ligne d'affichage = le libellé + le texte de l'entrée atteinte (lookup de la donnée).
-    expect(def.lines(PREVOT)).toEqual([evenementDuJet(PREVOT).label, evenementDuJet(PREVOT).desc]);
+    // Ligne d'affichage = le libellé de l'entrée atteinte (lookup de la donnée).
+    expect(def.lines(PREVOT)).toEqual([evenementDuJet(PREVOT).label]);
     // Sur TOUT le dé, l'id de ligne EST l'événement du lookup partagé — jamais un second chemin.
     for (let die = 1; die <= 100; die++) {
-      expect(rollTableStep({ tableId: INTERLUDE_EVENT_TABLE, forcedRoll: die }, makeRNG(1)).id, `dé ${die}`)
+      expect(rollTableStep({ tableId: TABLE, forcedRoll: die }, makeRNG(1)).id, `dé ${die}`)
         .toBe(evenementDuJet(die).id);
     }
     // Mode table joueur : chaque ligne porte son libellé (la grille de `CascadeModal` est data-driven).
@@ -105,12 +108,15 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
       // La séquence s'ouvre même sans l'option : elle se JOUE, dé par dé, au rang de chaque étape ; une ligne qui
       // expose à une maladie y insère son Test de Contraction, par la porte des jets (LDB 22 l.68).
       const contagion = (r: number) => evenementDuJet(r).ops.some((o) => o.op === 'exposeDisease');
-      const etapes = draineCascade(banc.getState);
+      // Une ligne à conséquence (Test, choix) insère ses étapes de flux après la sienne ; ses effets suivent la décision.
+      const aConsequence = (r: number) => evenementDuJet(r).consequence !== undefined;
+      const etapes = draineCascade(banc.getState).filter((k) => k !== 'choixDeFlux' && k !== 'jetDeTestDeScene');
       const apres = d100(battleRng());
       const tires = party.map((h) => perHeroOf(h.id).eventRoll!);
       expect(etapes, `seed ${seed} : étapes de la séquence`)
         .toEqual([...tires.flatMap((r) => ['evenementDInterlude', ...(contagion(r) ? ['maladieDeFinDeCombat'] : [])]), 'bourseDInterlude']);
       expect(banc.getState().pendingCascade, `seed ${seed} : la séquence ne s’est pas fermée`).toBeNull();
+      if (tires.some(aConsequence)) continue;
       // Sans Test de Contraction, le tirage ne consomme que les dés d'Événement, dans l'ordre du groupe.
       if (!tires.some(contagion)) {
         expect(tires, `seed ${seed} : événements différents`).toEqual(rolls);
@@ -163,7 +169,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
       expect(steps()[i].actorId).toBe(h.id); // chaque héros SON étape (en coop, chaque siège pose pour les siens)
       expect(steps()[i].label, 'l’étape se nomme ; son héros, l’acteur, ne s’y redit pas').toBe('Événement');
       expect(stepInteraction(steps()[i])).toBe('table'); // dé À POSER → les deux affordances de la modale
-      expect(steps()[i].table).toMatchObject({ tableId: INTERLUDE_EVENT_TABLE });
+      expect(steps()[i].table).toMatchObject({ tableId: TABLE });
       expect(steps()[i].table!.result).toBeUndefined();
       // Rien n'est appliqué tant que le dé n'est pas posé.
       expect(perHeroOf(h.id).eventRoll).toBeUndefined();
@@ -269,11 +275,14 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     expect(banc.getState().pendingOrders).toEqual([]);
     expect(banc.getState().bank).toEqual([]);
     expect(perHeroOf(party[0].id).left, 'une Activité a été consommée pendant le tirage').toBe(2);
-    // Le dé posé APPLIQUE l'interdiction que l'esquive contournait (Complications monstrueuses : Revenus
-    // interdits à toutes les Classes) — la même demande est alors refusée pour SA raison.
+    // Le dé posé APPLIQUE l'interdiction que l'esquive contournait (Complications monstrueuses ignorée : Revenus
+    // interdits à toutes les Classes, LDB 22 l.72) — la même demande est alors refusée pour SA raison.
     banc.getState().jetImposerLeResultat('cascadeTirage', MONSTRUEUX, steps()[0].id);
     banc.getState().jetValider('cascade');
-    banc.getState().jetImposerLeResultat('cascadeTirage', AVERTI, steps()[1].id);
+    const choix = steps().find((e) => e.kind === 'choixDeFlux')!;
+    banc.getState().jetRegler('cascade', 'choix', 'non', choix.id);
+    banc.getState().jetValider('cascade');
+    banc.getState().jetImposerLeResultat('cascadeTirage', AVERTI, `interlude-event-${party[1].id}`);
     banc.getState().jetValider('cascade');
     banc.getState().jetValider('cascade');
     banc.setState({ journal: [] });
