@@ -12,7 +12,7 @@
 // `FACTEURS_NEUTRES` ; `silhouettes` : celles de `--silhouettes`) et la sortie standard
 // `{ elements, palettes, sans, silhouettes, palette, glbs }` pour ce seul instant (`posesALInstant`), le repos sans `clip`,
 // `silhouettes` étant celles que l'instant pose (`silhouettesSousLePreset`), `palette` la couleur `#rrggbb` de chaque
-// emplacement que le preset colore (`paletteDesCouleurs` de sa portée), `palettes` celle de la teinte de chaque GLB posé
+// emplacement que le preset colore (la `palette` de sa portée), `palettes` celle de la teinte de chaque GLB posé
 // (`montageDesElements`), qui la complète pour lui comme dans le jeu, et `glbs` les GLB posés, dans l'ordre
 // d'`elements` ; sans élément, aucun mesh rangé ne se pose :
 //   node hotes/godot/asset/posesDesRanges.mjs < demande.json
@@ -30,7 +30,7 @@ export const manifesteVoisin = (glb) => [glb.replace(/\.glb$/, '.element.json'),
 let assetsCharges = null
 const assets = () => (assetsCharges ??= chargerAssets([
   "export { modelesDeLAtelier } from '/hotes/godot/pont/atelier.ts';",
-  "export { composerSurLaBase, paletteDesCouleurs } from '/hotes/godot/pont/composition.ts';",
+  "export { composerSurLaBase } from '/hotes/godot/pont/composition.ts';",
   "export { porteeDuPreset, tenueDeLaPortee } from '/hotes/godot/asset/tenue.ts';",
   "export { fichiersDuModele } from '/hotes/godot/asset/modeles.ts';",
   "export { osDesRigides } from '/hotes/godot/asset/release.ts';",
@@ -177,6 +177,6 @@ if (import.meta.main) {
   console.log = console.error
   const { tenue = false, locales, elements = [], ...demande } = JSON.parse(await text(process.stdin))
   const glbs = tenue ? [...await tenueDesGlb({ manifeste: demande.manifeste, portee: await porteeDuPreset(demande.preset), locales: lireLocales(locales) }), ...elements] : elements
-  const palette = (await assets()).paletteDesCouleurs((await porteeDuPreset(demande.preset)).couleurs)
+  const palette = (await porteeDuPreset(demande.preset)).palette ?? {}
   process.stdout.write(JSON.stringify({ ...await posesALInstant({ ...demande, elements: glbs }), palette, glbs }))
 }
