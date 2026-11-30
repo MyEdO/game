@@ -470,10 +470,17 @@ export function humanizeOp(o: GameOp): string {
       return `${t(debit ? 'codex.op.argent.perd' : 'codex.op.argent.gagne', { valeur })}${note}`;
     }
     case 'statusMod': return t(typeof o.amount === 'number' && o.amount < 0 ? 'codex.op.statut.perd' : 'codex.op.statut.gagne', { n: humanizeFormula(o.amount) });
-    case 'grantReverseToken': return t(o.illimite ? 'codex.op.jetonDInversion.illimite' : 'codex.op.jetonDInversion', {
-      quoi: o.skill ? refLabel('skills', o.skill) : o.characteristic ? t('codex.op.jetonDInversion.car', { car: deElide(CHAR_LABELS[o.characteristic]) }) : t('codex.op.jetonDInversion.cible'),
-      contexte: o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : '',
-    });
+    case 'grantReverseToken': {
+      const quoi = o.activite ? t('op.sensDeTest.activite', { activite: refLabel('activities', o.activite) })
+        : o.skill ? refLabel('skills', o.skill) : o.characteristic ? t('codex.op.jetonDInversion.car', { car: deElide(CHAR_LABELS[o.characteristic]) }) : t('codex.op.jetonDInversion.cible');
+      const contexte = o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : '';
+      if (o.sens) {
+        return t(o.sens === 'avantage' ? 'codex.op.avantageDeTest' : 'codex.op.desavantageDeTest', {
+          quoi, contexte, fois: t(o.illimite ? 'op.inversionIllimitee' : 'op.inversionUneFois'), periode: t(o.entreDeuxAventures ? 'op.periode.intermede' : 'op.periode.aventure'),
+        });
+      }
+      return t(o.illimite ? 'codex.op.jetonDInversion.illimite' : 'codex.op.jetonDInversion', { quoi, contexte });
+    }
     case 'grantTrait': return t('codex.op.octroiDeTrait', { trait: traitOctroyeLisible(o, humanizeFormula), duree: pendant(o) });
     case 'removeTrait': return t('codex.op.retraitDeTrait', { trait: traitLisible(o.trait) });
     case 'grantPsychTrait': return `${t('codex.op.octroiDeTraitPsychologique', { nom: libelleDuTraitOctroye(o), duree: pendant(o) })}${o.resistanceSiAmis ? t('codex.op.octroiDeTraitPsychologique.amis') : ''}`;

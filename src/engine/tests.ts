@@ -139,10 +139,27 @@ function observer(jet: JetDeTest, r: TestResult, forcee: boolean): TestResult {
   return r;
 }
 
-/** Le dé `roll` jeté pour `jet` contre `cible` (avant bornage) : l'issue d'un jet NEUF, que l'observateur reçoit. Un
- *  dé déjà posé se relit par `evaluateTest`, qui n'observe rien. */
+/** Ce que les sources d'Avantage et de Désavantage du porteur font d'un jet NEUF (CRB 024 l.46-50) : le dé retenu et les
+ *  DR ajoutés, `undefined` quand rien ne change. Le moteur ne connaît pas l'état (règle 3 d'AGENTS.md) : le noyau le pose
+ *  (`brancherLeJeu`). Absent ⇒ aucune modulation. */
+export type ModulateurDesJets = (jet: JetDeTest, roll: number, cible: number) => { roll: number; dr: number } | undefined;
+
+let modulateur: ModulateurDesJets | undefined;
+
+/** Pose le modulateur et REND le précédent, au patron de `poserLObservateurDesJets`. */
+export function poserLeModulateurDesJets(fn: ModulateurDesJets | undefined): ModulateurDesJets | undefined {
+  const precedent = modulateur;
+  modulateur = fn;
+  return precedent;
+}
+
+/** Le dé `roll` jeté pour `jet` contre `cible` (avant bornage) : l'issue d'un jet NEUF, modulée par l'Avantage et le
+ *  Désavantage du porteur (`ModulateurDesJets`), que l'observateur reçoit. Un dé déjà posé se relit par `evaluateTest`,
+ *  qui n'observe rien. CRB 024 l.46-50 */
 export function jeterLeDe(jet: JetDeTest, roll: number, cible: number, base?: number, policy: TestPolicy = getTestPolicy()): TestResult {
-  return observer(jet, evaluateTest(roll, cible, base, policy), false);
+  const m = modulateur?.(jet, roll, cible);
+  const r = evaluateTest(m?.roll ?? roll, cible, base, policy);
+  return observer(jet, m?.dr ? { ...r, sl: r.sl + m.dr } : r, false);
 }
 
 /** Le d100 jeté pour `jet` contre `cible` (avant bornage, LDB 12 l.7-13). */

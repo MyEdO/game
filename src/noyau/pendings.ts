@@ -117,11 +117,15 @@ export interface EtatDialogue {
  *  session CONSERVÉS — on avance DANS la conversation, on n'en ouvre pas une autre), ou clôture. */
 export type DialogueTransition = EtatDialogue | 'close';
 
+/** Le héros qui porte un Flow tiré d'une rangée de table (`runFlow`), et la rangée qui l'a tiré (`source`, id stable) :
+ *  les ops du monde de ses branches s'écrivent sous elle (`jouerLesOpsDuMonde`). LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
+export interface PorteurDuFlow { heroId: string; source?: string }
+
 /** Test de compétence interactif en attente d'acquittement par le joueur. */
 export interface PendingTest {
   actorId: string;
-  /** Le héros qui porte le Flow du Test (`runFlow`) : ses branches se jouent portées par lui. */
-  porteur?: string;
+  /** Le héros qui porte le Flow du Test (`runFlow`) et sa rangée : ses branches se jouent portées par lui. */
+  porteur?: PorteurDuFlow;
   /** Intitulé de la SITUATION (« Esquiver les piques de la dalle ») → titre de la modale. */
   label: string;
   /** Compétence/Caractéristique RÉELLE testée (« Athlétisme », « Dextérité ») → libellé du cadre de
@@ -1698,7 +1702,7 @@ export type Cloture =
   /** Teardown de fin de combat : reprise de la bataille de masse puis de la séquence parquée. */
   | { verbe: 'teardownDeVictoire'; kills: number; batailleDeMasse: boolean }
   /** Reste d'un lot d'Effets d'auteur, rejoué par le walker de SCÈNE (`runFlow`). */
-  | { verbe: 'reprendreFlow'; flow: Flow; label?: string; sl?: number; porteur?: string }
+  | { verbe: 'reprendreFlow'; flow: Flow; label?: string; sl?: number; porteur?: PorteurDuFlow }
   /** Reste d'une pile de Flow d'effet déclenché, rejoué par le walker de COMBAT (`runCombatFlow`) sur
    *  sa cible et avec le contexte porté de sa pile. */
   | { verbe: 'reprendreFlowDeCombat'; flow: Flow; cibleId: string; ctx: OpsCtxPorte; label: string }
@@ -1792,8 +1796,9 @@ export interface CascadeStepMeta {
   /** Libellé et DR du Flow de SCÈNE qu'une étape `choixDeFlux` reprend (`combatEffects.ouvrirLeChoixDuFlow`). */
   flowLabel?: string;
   flowSl?: number;
-  /** Le héros qui porte le Flow qu'une étape `choixDeFlux` reprend. */
+  /** Le héros qui porte le Flow qu'une étape `choixDeFlux` reprend, et sa rangée (`PorteurDuFlow`). */
   flowPorteur?: string;
+  flowSource?: string;
   /** Coût d'Avantage d'une étape `choixDeclenche` (dépensé sur OUI si payable) — absent = gratuit. */
   coutEnAvantage?: number;
   /** Trait psy qu'acquiert le porteur d'une étape `cibleAcquise` (ADE II 09 l.9, l.15), envers la Cible choisie

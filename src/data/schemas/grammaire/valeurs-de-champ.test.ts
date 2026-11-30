@@ -231,6 +231,12 @@ const NOMMES = [
   ...hasWhatSchema.options,
   'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate',
   'available|immediate',
+  // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.46-50).
+  'avantage|desavantage',
+  // `objetPerdu.tirage` (#5277) : l'objet perdu d'une rangée d'événement.
+  'plusPrecieux|auHasard',
+  // `depotsRestreints.genres` (#5277) : les dépôts bancaires qu'une rangée permet seuls.
+  'investir|planque|mecenat',
   'frenzied',
   'held|mainHand',
   'magic',

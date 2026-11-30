@@ -2953,5 +2953,53 @@
       "page": 196,
       "note": "CRB 048 l.17-25"
     }
+  },
+  {
+    "id": "evenements-regionaux-d-intermede",
+    "type": "regles",
+    "label": "Regional Events",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "046",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "regional-events",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "40fd818d8542d3fe"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 192,
+      "note": "CRB 046 l.5"
+    }
+  },
+  {
+    "id": "evenements-de-personnage-d-intermede",
+    "type": "regles",
+    "label": "Character Events",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "047",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "character-events",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "409e0ae81942dfdd"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 194,
+      "note": "CRB 047 l.5"
+    }
   }
 ]

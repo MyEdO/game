@@ -1495,13 +1495,18 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'grantReverseToken': {
         target.activeEffects = target.activeEffects ?? [];
-        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: { scale: 'adventure' }, reverseToken: { skill: o.skill ? structuredClone(o.skill) : undefined, ...(o.characteristic ? { characteristic: o.characteristic } : {}), ...(o.contexte ? { contexte: o.contexte } : {}), ...(o.illimite ? { illimite: true } : {}) } });
-        lines.push(ligneDeTexte(t('op.jetonDInversionAccorde', {
-          name: nomDe(target),
-          skill: o.skill ? refLabel('skills', o.skill) : o.characteristic ? t('op.inversionDeTestDeCaracteristique', { char: deElide(CHAR_LABELS[o.characteristic]) }) : t('op.inversionDeToutTest'),
-          contexte: o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : '',
-          fois: t(o.illimite ? 'op.inversionIllimitee' : 'op.inversionUneFois'),
-        })));
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: { scale: 'adventure' }, reverseToken: {
+          skill: o.skill ? structuredClone(o.skill) : undefined, ...(o.characteristic ? { characteristic: o.characteristic } : {}),
+          ...(o.contexte ? { contexte: o.contexte } : {}), ...(o.illimite ? { illimite: true } : {}), ...(o.sens ? { sens: o.sens } : {}),
+          ...(o.activite ? { activite: o.activite.id } : {}), ...(o.entreDeuxAventures ? { entreDeuxAventures: true } : {}),
+        } });
+        const quoi = o.activite ? t('op.sensDeTest.activite', { activite: refLabel('activities', o.activite) })
+          : o.skill ? refLabel('skills', o.skill) : o.characteristic ? t('op.inversionDeTestDeCaracteristique', { char: deElide(CHAR_LABELS[o.characteristic]) }) : t('op.inversionDeToutTest');
+        const contexte = o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : '';
+        const fois = t(o.illimite ? 'op.inversionIllimitee' : 'op.inversionUneFois');
+        lines.push(ligneDeTexte(o.sens
+          ? t(o.sens === 'avantage' ? 'op.avantageDeTestAccorde' : 'op.desavantageDeTestAccorde', { name: nomDe(target), quoi, contexte, fois, periode: t(o.entreDeuxAventures ? 'op.periode.intermede' : 'op.periode.aventure') })
+          : t('op.jetonDInversionAccorde', { name: nomDe(target), skill: quoi, contexte, fois })));
         break;
       }
       case 'grantTrait': {
@@ -2231,7 +2236,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'charDRBonus': {
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
-          label: nomDeSource(ctx), bonus: 0, duration: durationFromCtx(ctx),
+          label: nomDeSource(ctx), bonus: 0, duration: o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx),
           drBonus: [{ characteristic: o.characteristic, bonus: formuleDuCtx(o.bonus, ref, ctx) }],
         });
         lines.push(ligneDeTexte(t('op.bonusDeDr', { name: nomDe(target), what: CHAR_LABELS[o.characteristic], src: nomDeSource(ctx) })));

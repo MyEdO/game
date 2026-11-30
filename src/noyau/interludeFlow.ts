@@ -67,6 +67,7 @@ import {
   qualityRefLabel,
   qualities,
   combatStakeRef,
+  cibleCodex,
   testSkillLabel,
   offertASonEdition,
   ACTIVITIES,
@@ -191,7 +192,7 @@ function eventStep(hero: Combatant): CascadeStep {
     kind: 'evenementDInterlude', actorId: hero.id, icon: 'navigation/des',
     label: t('step.evenement'),
     table: { tableId: tableDuHeros(hero) },
-    stake: combatStakeRef('interlude-evenement'),
+    stake: enjeuDuTirage(tableDuHeros(hero)),
   };
 }
 
@@ -203,8 +204,16 @@ function regionalStep(tableId: string): CascadeStep {
     kind: 'evenementRegional', icon: 'navigation/des',
     label: t('step.evenementRegional'),
     table: { tableId },
-    stake: combatStakeRef('interlude-evenement'),
+    stake: enjeuDuTirage(tableId),
   };
+}
+
+/** L'enjeu du tirage sur la table d'intermède `tableId` : son renvoi descend à la règle dont la table est l'outil (`rule`).
+ *  LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
+function enjeuDuTirage(tableId: string) {
+  const regle = tableDIntermede(tableId).rule;
+  const fiche = regle && cibleCodex(regle);
+  return combatStakeRef('interlude-evenement', fiche ? { entryId: fiche.id, entryCategory: fiche.category } : undefined);
 }
 
 /** L'événement régional à tirer pour les héros vivants `party` : la table régionale du premier modèle qui en porte une,
@@ -287,8 +296,8 @@ function jouerLaRangee(get: Get, set: Set, ev: ReturnType<typeof evenementDuJet>
   if (!heros.length) return [];
   const { reste, lignes } = jouerLesOpsDuMonde(get, set, ev.ops, { label: ev.label, rng: battleRng(), referent: () => heros[0], heros: () => heros.map((h) => h.id), ...(ev.id ? { source: ev.id } : {}) });
   for (const h of heros) {
-    if (reste.length) applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: reste, ...(ev.label ? { label: ev.label } : {}) }]);
-    if (ev.consequence) jouerFlowEntier(runFlow(get, set, ev.consequence, ev.label, undefined, h.id));
+    if (reste.length) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: reste, ...(ev.label ? { label: ev.label } : {}) }]));
+    if (ev.consequence) jouerFlowEntier(runFlow(get, set, ev.consequence, ev.label, undefined, { heroId: h.id, ...(ev.id ? { source: ev.id } : {}) }));
   }
   return lignes;
 }

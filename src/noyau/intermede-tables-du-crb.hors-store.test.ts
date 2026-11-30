@@ -19,6 +19,7 @@ import { activityById } from '../engine/activities';
 import { estOpDIntermede } from '../engine/faitsDOp';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
+import { cibleCodex, resolveStake } from '../data';
 import { nomDe } from '../engine/nom';
 import { newDraft, withSpecies, withCareer, buildHero } from './creation/brouillon';
 import { fillDraftDefaults } from './creation/defauts';
@@ -124,6 +125,12 @@ describe('tirage de l’intermède 5e — régional unique, puis la table du mod
     expect(modificateursDe(s(), 'Q')).toEqual([]);
   });
 
+  it('l’enjeu de chaque tirage renvoie à la règle de la table tirée (LDB 22 l.5, CRB 046 l.5, CRB 047 l.5)', () => {
+    const { etapes } = intermede([heros('Q', '4e'), heros('A', '5e')], { [REG]: calme(REGIONAUX), [ev('Q')]: calme(LDB), [ev('A')]: calme(PERSONNAGE) });
+    const renvois = etapes.filter((e) => e.table).map((e) => [e.table!.tableId, resolveStake(e.stake!).rule]);
+    expect(renvois).toEqual([REGIONAUX, LDB, PERSONNAGE].map((id) => [id, cibleCodex(tableDIntermede(id).rule!)]));
+  });
+
   it('groupe tout 4e : aucune étape régionale', () => {
     const { etapes, s } = intermede([heros('Q', '4e')], { [ev('Q')]: calme(LDB) });
     expect(etapes.some((e) => e.kind === 'evenementRegional')).toBe(false);
@@ -143,10 +150,10 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
       vu = banc.getState().pendingTest ?? undefined;
       avanceEtapeCascade(banc.getState, (e) => (e.table && !e.table.result ? des[e.id] : undefined));
     }
-    expect(vu).toMatchObject({ actorId: 'R', porteur: 'R', difficulty: spec.difficulty, sujet: { skill: { id: spec.skill!.id } } });
+    expect(vu).toMatchObject({ actorId: 'R', porteur: { heroId: 'R', source: r.id }, difficulty: spec.difficulty, sujet: { skill: { id: spec.skill!.id } } });
   });
 
-  it('achat au choix : offert au seul porteur qui peut le payer, décidé par lui ; oui = bourse débitée et bonus d’Activité (LDB 22 l.99)', () => {
+  it('achat au choix : offert au seul porteur qui peut le payer, décidé par lui ; oui = bourse débitée et bonus d’Activité sous sa rangée (LDB 22 l.99)', () => {
     const r = rangee(LDB, (x) => x.consequence?.kind === 'si' && x.consequence.condition.kind === 'money' && opsDuFlux(x).some((o) => o.op === 'modificateurDActivite' && !o.classes));
     const cond = (r.consequence as Extract<Noeud, { kind: 'si' }>).condition as Extract<Noeud, { kind: 'si' }>['condition'] & { kind: 'money' };
     const prix = (cond.atLeast as { brass: number }).brass;
@@ -155,7 +162,8 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
     const { s, h } = intermede([heros('Q', '4e'), heros('P', '4e', 'soldat', 0)], { [ev('Q')]: jetDe(r), [ev('P')]: jetDe(r) }, (e) => { deciseurs.push(e.actorId); return 'oui'; });
     expect(deciseurs, 'seul le porteur solvable décide').toEqual(['Q']);
     expect(toBrass(bourseOf(h('Q')))).toBe(toBrass({ gold: 10, silver: 0, brass: 0 }) - prix);
-    expect(modificateursDeLActivite(s(), 'Q', bonus.activites[0])).toEqual([expect.objectContaining({ mod: bonus.mod })]);
+    // Le modificateur posé par la branche du choix porte SA rangée (dédoublonnage, origine affichée).
+    expect(modificateursDeLActivite(s(), 'Q', bonus.activites[0])).toEqual([expect.objectContaining({ mod: bonus.mod, source: r.id })]);
     expect(modificateursDeLActivite(s(), 'P', bonus.activites[0])).toEqual([]);
   });
 
@@ -246,6 +254,20 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     const r = rangee(PERSONNAGE, aLOp('px'));
     const xp0 = heros('A', '5e').xp ?? 0;
     expect((unHeros5e(r).h('A').xp ?? 0) - xp0).toBe(opDe(r, 'px')!.amount);
+  });
+
+  it('Avantage pendant l’intermède : la source de la rangée est posée sur le héros, à sa portée (CRB 046 l.41, l.61, l.97)', () => {
+    const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'grantReverseToken' && o.sens === 'avantage' && o.entreDeuxAventures === true));
+    const { op: _op, activite, ...porte } = opDe(r, 'grantReverseToken')!;
+    const jetons = (unHeros5e(r).h('A').activeEffects ?? []).filter((e) => e.reverseToken);
+    expect(jetons.map((e) => e.reverseToken)).toEqual([{ ...porte, ...(activite ? { activite: activite.id } : {}) }]);
+  });
+
+  it('−1 DR aux Tests de Sociabilité pendant la prochaine aventure (CRB 046 l.57, l.85)', () => {
+    const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'charDRBonus' && o.pourLaProchaineAventure === true));
+    const o = opDe(r, 'charDRBonus')!;
+    const effets = (unHeros5e(r).h('A').activeEffects ?? []).filter((e) => e.drBonus);
+    expect(effets.map((e) => [e.drBonus, e.duration])).toEqual([[[{ characteristic: o.characteristic, bonus: o.bonus }], { scale: 'adventure' }]]);
   });
 
   it('somme selon l’Échelon : versée en bourse, ou à la clôture (CRB 047 l.33, l.13)', () => {

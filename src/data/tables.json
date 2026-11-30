@@ -4058,7 +4058,11 @@
         ],
         "maison": "Compétences et Talents martiaux : Corps à corps, Projectiles, Esquive, et les Talents dont le Test porte sur l’une d’elles (talents.json, test.matches)"
       }
-    ]
+    ],
+    "rule": {
+      "id": "evenements-d-intermede",
+      "type": "regle"
+    }
   },
   {
     "id": "evenements-regionaux",
@@ -4333,6 +4337,15 @@
               "saltimbanque",
               "saltimbanque-5e"
             ]
+          },
+          {
+            "op": "grantReverseToken",
+            "skill": {
+              "id": "ragot"
+            },
+            "sens": "avantage",
+            "illimite": true,
+            "entreDeuxAventures": true
           }
         ],
         "maison": "Festivities : Artists and Entertainers = carrières Artiste et Saltimbanque"
@@ -4436,7 +4449,15 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "charDRBonus",
+            "characteristic": "sociabilite",
+            "bonus": -1,
+            "pourLaProchaineAventure": true
+          }
+        ],
+        "maison": "Inclement Weather : Tests sociaux = Tests de Sociabilité du moteur (`isSocialTest`)"
       },
       {
         "id": "religious-mania",
@@ -4457,7 +4478,17 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "grantReverseToken",
+            "skill": {
+              "id": "priere"
+            },
+            "sens": "avantage",
+            "illimite": true,
+            "entreDeuxAventures": true
+          }
+        ]
       },
       {
         "id": "power-vacuum",
@@ -4647,7 +4678,15 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "charDRBonus",
+            "characteristic": "sociabilite",
+            "bonus": -1,
+            "pourLaProchaineAventure": true
+          }
+        ],
+        "maison": "Glorious Weather : Tests sociaux = Tests de Sociabilité du moteur (`isSocialTest`)"
       },
       {
         "id": "local-crop-failure",
@@ -4723,6 +4762,24 @@
             "classes": [
               "courtisans"
             ]
+          },
+          {
+            "op": "grantReverseToken",
+            "activite": {
+              "id": "semer-dissension-5e"
+            },
+            "sens": "avantage",
+            "illimite": true,
+            "entreDeuxAventures": true
+          },
+          {
+            "op": "grantReverseToken",
+            "activite": {
+              "id": "semer-dissension-emeute-5e"
+            },
+            "sens": "avantage",
+            "illimite": true,
+            "entreDeuxAventures": true
           }
         ]
       },
@@ -4758,7 +4815,11 @@
           }
         ]
       }
-    ]
+    ],
+    "rule": {
+      "id": "evenements-regionaux-d-intermede",
+      "type": "regle"
+    }
   },
   {
     "id": "evenements-de-personnage",
@@ -5081,8 +5142,17 @@
             "activites": [
               "recherche-de-savoir-5e"
             ]
+          },
+          {
+            "op": "grantReverseToken",
+            "activite": {
+              "id": "recherche-de-savoir-5e"
+            },
+            "sens": "avantage",
+            "entreDeuxAventures": true
           }
-        ]
+        ],
+        "maison": "A Useful Connection : l’Avantage vaut sur le Test du Research Lore offert ; la Commission attend la Commission 5e"
       },
       {
         "id": "soothsayer",
@@ -5153,6 +5223,14 @@
                     "activites": [
                       "recherche-de-savoir-5e"
                     ]
+                  },
+                  {
+                    "op": "grantReverseToken",
+                    "activite": {
+                      "id": "recherche-de-savoir-5e"
+                    },
+                    "sens": "avantage",
+                    "entreDeuxAventures": true
                   }
                 ]
               }
@@ -5480,6 +5558,10 @@
           }
         }
       }
-    ]
+    ],
+    "rule": {
+      "id": "evenements-de-personnage-d-intermede",
+      "type": "regle"
+    }
   }
 ]

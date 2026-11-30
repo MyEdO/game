@@ -23,7 +23,7 @@ import type {
   Suite,
   RevealEntry,
 } from './pendings';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER, type PorteurDuFlow } from './pendings';
 import { ouvrirDialogue } from './dialogue';
 import { revealToStep } from './revealStep';
 import { Combatant, type Difficulty, type DiseaseExposure, type ModLine } from '../engine/types';
@@ -372,11 +372,11 @@ export function gearFromEffects(effects: Effect[], objetDe: TrappingResolver, id
  *  s'applique à la bourse ET s'affiche ; les textes `journal` du lot deviennent le texte
  *  d'ambiance de la fenêtre. Sans butin (ou en combat : Ramasser/victoire ont leurs flux),
  *  strictement équivalent à applyEffects. Fenêtre déjà ouverte → le butin s'y AJOUTE. */
-export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title: string, sl?: number): SignalDeSuite {
-  if (get().battle) return applyEffects(get, set, effects, sl);
+export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title: string, sl?: number, source?: string): SignalDeSuite {
+  if (get().battle) return applyEffects(get, set, effects, sl, undefined, source);
   const { gear, rest } = gearFromEffects(structuredClone(effects), objetDuNarratif(get().campaignNarratif), get().forgerUnId); // #2097
   // #2689
-  const differe = applyEffects(get, set, rest, sl, title);
+  const differe = applyEffects(get, set, rest, sl, title, source);
   if (differe) {
     if (gear.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: flowFromEffects(gear.map((g) => g.effect)), label: title, ...(sl !== undefined ? { sl } : {}) }]);
     return differe;
@@ -1017,6 +1017,7 @@ function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp 
     ? jouerLesOpsDuMonde(env.get, env.set, e.ops, {
       label: e.label ?? env.label, rng, referent: () => referentDeScene(env.get, env.set),
       heros: () => env.targets(e.on === 'heros' ? 'heros' : 'groupe', e.heroId).map((c) => c.id),
+      ...(env.source !== undefined ? { source: env.source } : {}),
     })
     : { reste: e.ops.filter((o) => !estOpDuMonde(o)), lignes: [] };
   lignes.forEach((l) => env.get().ecrireAuJournal(ligneDeTexte(l)));
@@ -1271,8 +1272,8 @@ export function openSkillTest(
     subi?: PendingTest['subi'];
     /** Les seuls héros qui peuvent jeter le Test (`FlowTest.gate`) ; le meilleur d'entre eux est proposé. */
     parmi?: readonly string[];
-    /** Le héros qui porte le Flow du Test (`runFlow`) : ses branches se jouent portées par lui. */
-    porteur?: string;
+    /** Le héros qui porte le Flow du Test (`runFlow`) et sa rangée : ses branches se jouent portées par lui. */
+    porteur?: PorteurDuFlow;
   },
 ): boolean {
   const reaction = reactionAuStatutActive(statutDuTest(spec)) ? tirerLaReactionAuStatut(battleRng()) : undefined;
@@ -1331,7 +1332,7 @@ export function openSkillTest(
  * sa résolution immédiate (pilote automatique) a ouvert —, `reste` lui est confié et la fonction rend `true` ; sinon
  * rien ne tient la main et l'appelant continue par `reste`. La mesure, et non « ai-je ouvert ? », dit qui tient.
  */
-export function ouvrirEtConfier(get: Get, set: SetFn, ouvre: () => void, reste: Flow, label?: string, sl?: number, porteur?: string): boolean {
+export function ouvrirEtConfier(get: Get, set: SetFn, ouvre: () => void, reste: Flow, label?: string, sl?: number, porteur?: PorteurDuFlow): boolean {
   const avant = comptePorteursDeSuite(get());
   ouvre();
   if (comptePorteursDeSuite(get()) <= avant) return false;
@@ -1354,10 +1355,10 @@ export function ouvrirEtConfier(get: Get, set: SetFn, ouvre: () => void, reste: 
  * reste à consommer et repart en tête de la continuation (il branchera quand le porteur sera clos, sur
  * l'état que sa conséquence aura produit).
  */
-export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff.titreDeFlux'), sl?: number, porteur?: string): SignalDeSuite {
+export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff.titreDeFlux'), sl?: number, porteur?: PorteurDuFlow): SignalDeSuite {
   const batch: Effect[] = [];
   const flush = (): SignalDeSuite => {
-    return batch.length ? applyEffectsLoot(get, set, batch.splice(0), label, sl) : undefined;
+    return batch.length ? applyEffectsLoot(get, set, batch.splice(0), label, sl, porteur?.source) : undefined;
   };
   const suiteDuPorteur = porteur !== undefined ? { porteur } : {};
   const confier = (flow: Flow): ArretDeFlow<SignalDeSuite> => {
@@ -1373,12 +1374,12 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
     if (ouvrirEtConfier(get, set, () => { ouverte = ouvre(); }, after, label, sl, porteur)) return { arret: MAIN_RENDUE };
     return ouverte ? after : sinon;
   };
-  const porte = porteur !== undefined ? avecLePorteur(flow, porteur) : flow;
+  const porte = porteur !== undefined ? avecLePorteur(flow, porteur.heroId) : flow;
   return executerFlow<Effect, SignalDeSuite>(lierLesTirages(structuredClone(porte), (de) => Math.round(resolveFormula(de, referentDeScene(get, set), battleRng()))), { // #2097
     // Le DR du Test dont ce Flow est la branche se lit aux Conditions (`slThreshold`).
     // Le Flow d'un porteur se juge sur lui seul (`ccDuTesteur`) : sa bourse, ses objets, ses compétences.
     conditions: () => {
-      const h = porteur !== undefined ? get().party.find((m) => m.id === porteur) : undefined;
+      const h = porteur !== undefined ? get().party.find((m) => m.id === porteur.heroId) : undefined;
       return { ...(h ? ccDuTesteur(condCtx(get), h) : condCtx(get)), ...(sl !== undefined ? { sl } : {}) };
     },
     avantDecision: vidange,
@@ -1403,8 +1404,8 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
       // Test non joué ou personne ne peut tenter → on reprend directement la continuation.
       const cc = condCtx(get);
       const parmi = testeursAdmis(get(), node.test, cc);
-      if (porteur !== undefined && parmi && !parmi.includes(porteur)) return after;
-      const qui = porteur !== undefined ? { actorId: porteur, porteur } : parmi ? { parmi } : undefined;
+      if (porteur !== undefined && parmi && !parmi.includes(porteur.heroId)) return after;
+      const qui = porteur !== undefined ? { actorId: porteur.heroId, porteur } : parmi ? { parmi } : undefined;
       return ouvrir(() => openSkillTest(get, set, node.test, cc, node.reussite, node.echec, qui), after, after);
     },
     choix: (node, reste) => {
@@ -1432,13 +1433,14 @@ function referentDeScene(get: Get, set: SetFn): Referent | Combatant {
 
 /**
  * Ouvre la DÉCISION d'un nœud `choix` d'un Flow de scène (`runFlow`) : une étape de choix `choixDeFlux`
- * au MENEUR du groupe, oui / renoncer, porteuse de la suite (`differeLaSuite`), dont l'applier joue la branche. L'auto-pilote prend
- * « oui » (`defaultChoice`), comme la décision automatique d'un choix de combat (`resolveFlowChoice`).
- * `false` quand le nœud n'est pas offert : un coût d'Avantage hors combat (LDB 14 l.219), ou aucun
- * meneur pour décider — la branche « non » se joue alors.
+ * au PORTEUR du Flow (le héros qui a tiré la rangée, donc le siège qui le tient), sinon au MENEUR du groupe, oui / renoncer,
+ * porteuse de la suite (`differeLaSuite`), dont l'applier joue la branche. Un porteur qu'aucun siège ne tient
+ * (`tenuParUnHumain`) se résout d'office et prend « oui » (`defaultChoice`), comme la décision automatique d'un choix de
+ * combat (`resolveFlowChoice`). `false` quand le nœud n'est pas offert : un coût d'Avantage hors combat (LDB 14 l.219), ou
+ * personne pour décider — la branche « non » se joue alors.
  */
-function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: 'choix' }>, label: string, sl?: number, porteur?: string): boolean {
-  const decideur = porteur !== undefined ? actorIn(get(), porteur) : meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
+function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: 'choix' }>, label: string, sl?: number, porteur?: PorteurDuFlow): boolean {
+  const decideur = porteur !== undefined ? actorIn(get(), porteur.heroId) : meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
   if (node.coutEnAvantage != null || !decideur) return false;
   openChoice(get, set, {
     title: label, purpose: 'test', icon: node.icon ?? 'interface/reflexion',
@@ -1448,7 +1450,7 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
       { key: 'non', label: t('opt.renoncer'), ...detailDeBranche(node.non) },
     ],
     defaultChoice: 'oui',
-    meta: { differeLaSuite: true, choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowLabel: label, ...(sl !== undefined ? { flowSl: sl } : {}), ...(porteur !== undefined ? { flowPorteur: porteur } : {}) },
+    meta: { differeLaSuite: true, choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowLabel: label, ...(sl !== undefined ? { flowSl: sl } : {}), ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}) },
   });
   return true;
 }
@@ -1501,6 +1503,8 @@ export interface EffectEnv {
   /** Libellé du Flow qui applique ce lot (`runFlow`) : la SOURCE d'un effet durable ou d'un état du navire
    *  qu'une feuille ne nomme pas (`EffectOp.label`). */
   label?: string;
+  /** La rangée de table qui a tiré ce lot (`PorteurDuFlow.source`, id stable) : les ops du monde s'écrivent sous elle. */
+  source?: string;
   /** Cibles d'un effet `party`/`hero` (héros vivants concernés, bon ensemble) — `effectTargets`. */
   targets(on: 'groupe' | 'heros', heroId?: string): Combatant[];
   /**
@@ -1521,12 +1525,13 @@ export interface EffectEnv {
   ): Combatant | null;
 }
 
-function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string): EffectEnv {
+function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string, source?: string): EffectEnv {
   return {
     get,
     set,
     sl,
     label,
+    ...(source !== undefined ? { source } : {}),
     pushReveal: (entry) => pushReveal(set, entry),
     targets: (on, heroId) => effectTargets(get(), on, heroId),
     hero: (heroId, pick) => choisirHeros(get(), heroId, pick),
@@ -2794,8 +2799,8 @@ ligneDeTexte(t('eff.tirageDeLEau', { roll: rollTxt, disease: diseaseLabel(draw.d
  * porteur de suite (dé à la porte, geste joueur) lui laisse le RESTE du lot : la boucle s'arrête là, aucun Effet
  * ne se perd ni ne passe devant.
  */
-export function applyEffects(get: Get, set: SetFn, effects: Effect[], sl?: number, label?: string): SignalDeSuite {
-  const env = makeEffectEnv(get, set, sl, label);
+export function applyEffects(get: Get, set: SetFn, effects: Effect[], sl?: number, label?: string, source?: string): SignalDeSuite {
+  const env = makeEffectEnv(get, set, sl, label, source);
   const file = structuredClone(effects); // #2097
   let differe: SignalDeSuite;
   while (file.length) {
@@ -2885,7 +2890,8 @@ export const TABLES = {
     choixDeFlux: (get, set, step) => {
       if (step.chosen !== 'oui' && step.chosen !== 'non') return;
       const branche = (step.chosen === 'oui' ? step.meta?.choiceYes : step.meta?.choiceNo) ?? EMPTY_FLOW;
-      jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl, step.meta?.flowPorteur));
+      const porteur = step.meta?.flowPorteur;
+      jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl, porteur !== undefined ? { heroId: porteur, ...(step.meta?.flowSource !== undefined ? { source: step.meta.flowSource } : {}) } : undefined));
       return { applique: { lignes: [], faits: [] } };
     },
     /** Réponse d'un héros à la question des VOLONTAIRES (`demanderLesVolontaires`) : la dernière étape de la

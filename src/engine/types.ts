@@ -1847,11 +1847,22 @@ export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | Amateur;
 /** Le Test qu'une inversion vise : Compétence (`skill` absent = Test de Caractéristique `characteristic`, ou
  *  jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux aventures, où aucun
  *  jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). */
-export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true }
+export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string }
 
-/** Jeton d'inversion : le Test qu'il couvre (`characteristic` : tout Test de cette Caractéristique) ; `illimite` :
- *  jamais consommé (ACE 12 l.60 « tout Test »). */
-export interface JetonDInversion extends SujetDuJet { contexte?: ContexteDeTest; illimite?: true }
+/** Polarité d'une source d'Avantage de Test : Avantage ou Désavantage. CRB 024 l.46-50 */
+export type SensDuJeton = 'avantage' | 'desavantage';
+
+/** Jeton d'inversion : le Test qu'il couvre (`characteristic` : tout Test de cette Caractéristique ; `activite` : les seuls
+ *  Tests de cette Activité) ; `illimite` : jamais consommé (ACE 12 l.60 « tout Test »). Sans `sens`, l'inversion est
+ *  offerte au joueur (LDB 23 l.209/218) ; avec `sens`, c'est une source d'Avantage ou de Désavantage que la porte des
+ *  jets applique d'office (CRB 024 l.46-50). `entreDeuxAventures` : il ne vaut qu'entre deux aventures (CRB 046 l.41). */
+export interface JetonDInversion extends SujetDuJet {
+  contexte?: ContexteDeTest;
+  illimite?: true;
+  sens?: SensDuJeton;
+  activite?: string;
+  entreDeuxAventures?: true;
+}
 
 export const STAKE_FORMS = ['verbatim', 'descripteur'] as const;
 /** Forme déclarée d'un enjeu — union FERMÉE dérivée de `STAKE_FORMS`. */

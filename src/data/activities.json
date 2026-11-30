@@ -2208,7 +2208,8 @@
         "on": "reussite",
         "ops": [
           {
-            "op": "grantReverseToken"
+            "op": "grantReverseToken",
+            "sens": "avantage"
           }
         ]
       }
