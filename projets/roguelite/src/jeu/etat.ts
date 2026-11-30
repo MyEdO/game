@@ -82,7 +82,7 @@ export function recrue(e: Etat, p: Profil): Heros {
   const espece = tirerUneEspece(rng, p.id, Object.keys(ESPECES));
   const identite = p.dieux ? { ...p.identite, talent: { ...p.identite.talent, spec: choisir(rng, p.dieux) } } : p.identite;
   const graine = e.graine++;
-  const h: Heros = { c: porterAuNiveau(nouvelleRecrue(graine, p.id, espece, identite, estUtile), p.niveau, graine), carriere: p.id, espece, expeditions: 0, victoires: 0 };
+  const h: Heros = { c: porterAuNiveau(nouvelleRecrue(graine, p.id, espece, identite, estUtile), p.niveau), carriere: p.id, espece, expeditions: 0, victoires: 0 };
   const possessions = preparerLesPossessionsDeCarriere(h.c, p.possessionsDeCarriere ?? [], e.graine++);
   h.c = possessions.heros;
   tenirLesObjets(e, h, possessions.objets);

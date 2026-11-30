@@ -227,8 +227,9 @@ NON VÉRIFIÉS tant que leurs gardes et le montage ne sont pas livrés.
 lisibles à taille de jeu ; éléments indépendants et dépendances ; interfaces risquées avec leur
 support, leur contact/dégagement, souplesse et poses ; grandes surfaces ; tri CONSERVER /
 SIMPLIFIER / OMETTRE. Distinguer volume, motif peint et ombre. Tracer les hypothèses du dos.
-Le modèle se compare à l'illustration directrice : il lui ressemble sans la copier, respecte la physique là où le
-dessin l'ignore, et trace en écart au contrat l'exagération d'artiste qu'il ramène à la 3D (fiche
+Le modèle se compare à l'illustration directrice : il lui ressemble sans la copier, et sa ressemblance se juge sur
+la planche. Il respecte la physique là où le dessin l'ignore (ce qui pend pend, ce qui est souple suit le corps), et
+trace en écart au contrat l'exagération d'artiste qu'il ramène à la 3D (fiche
 `user-doctrine-modele-3d-ressemble-a-l-illustration-sans-la-copier`). Un grand revers et un foulard sont des formes ;
 coutures et usure restent du détail. Chaque surface nomme sa matière (drap, laine, toile, cuir, acier, mailles,
 fourrure, bois : section 3), jamais un aplat ; ombrage flat/smooth intentionnel.
@@ -557,7 +558,8 @@ un emplacement (`OFFRANT`, son manifeste lu au `<id>.element.json` posé à côt
 Pour les autres catégories, appliquer la table et les champs de la section 2. Chaque nom de surface
 est le nom d'un matériau de l'export ; `blason`, s'il est présent, vaut `true` ; `matiere`, s'il est
 présent, nomme la matière de décor du monde dont la surface s'habille (`prop--<id>`, `matiere-inconnue`) : sa
-texture vient du catalogue unique `hotes/godot/projet/textures/`, jamais du GLB. Ne pas ajouter
+texture vient du catalogue unique `hotes/godot/projet/textures/`, jamais du GLB (fiche
+`user-doctrine-atelier-godot-unique-catalogue-de-textures-unique`). Ne pas ajouter
 provenance, captures, chemin du GLB ou décision utilisateur dans ce JSON fermé : fichier séparé.
 
 La CLI canonique appelle validerElement avec les octets du GLB pour vérifier forme, ids de clé
@@ -691,8 +693,9 @@ plans. Un rigide se rend seul par `rendu.py --input <rigide.glb> --preset <prese
 dressé, de face, de profil et de dos. Aucun rendu ne se montre à l'utilisateur sans l'illustration à côté. Recette au visionneur par contrôles réels, deux faces et transitions,
 retraits/remises de toutes les interfaces nommées. Une zone cachée reste NON VÉRIFIÉ.
 
-Présenter ensuite les preuves à l’utilisateur ; consigner sa réponse **verbatim et datée** au ticket
-ou dans une fiche `.claude/memory/user-*.md`, et son pointeur dans la provenance, avant d’entériner. Aucun des prototypes historiques n'est un précédent approuvé.
+Présenter ensuite les preuves à l’utilisateur ; consigner sa réponse **verbatim et datée** au ticket,
+et son pointeur dans la provenance, avant d’entériner ; une consigne qui en naît va à son porteur (cette procédure,
+une règle, un agent), et une fiche `.claude/memory/user-*.md` n'en garde que le verbatim, avec sa ligne `Porteur :`. Aucun des prototypes historiques n'est un précédent approuvé.
 Un rendu Blender ne prouve pas Godot ; garder ce dernier contrôle ouvert jusqu'à sa recette : la capture du preset
 dans l'atelier, en natif, `npm run godot:regarder -- preset:<id>` (face, trois-quarts, profil, dos, puis `gros-plan` : le visage de face, au zoom
 minimal de la molette, sous `dist/godot-regards/preset-<id>/`), ou posé au clip `<clip>` à l'instant `<s>` par `preset:<id>:<clip>:<s>`, montrées à
@@ -781,7 +784,9 @@ fixes (malles arrimées, lanternes) se modèlent dans son GLB, la docstring de s
 son attelage et son cocher restent hors du GLB (créatures, personnage). Elle se bâtit, se garde et se regarde comme un
 engin : `TRAINS`, `BUDGET_TRIANGLES`, `planche.py`.
 
-**Décomposer l'illustration** avant de construire : un véhicule s'assemble de parties comme un personnage d'un corps, d'une tête, de tenues et d'équipements (fiche `user-doctrine-vehicule-assemblage-de-parties`). La docstring de `donnees.py` range chaque chose dessinée dans sa partie : le bateau, modelé par `modele.py` (coque, ponts, superstructures, mâts et gréement, barre, garde-corps, ouvertures) ; les Améliorations, pièces à part sur ses `ancrages` ; l'armement, pièces de siège à ses `postes` ; le décor (lanternes, tonneaux, cargaison, mobilier), décors du catalogue `src/data/props.json` que pose le plan du navire au noyau (`src/noyau/planDe*.ts`), jamais modelés dans le GLB d'un navire à ponts ; le pavillon, surface `blason`. Une fenêtre ou un hublot dessinés sont une ouverture creusée dans le mur, jamais un cadre plaqué sur un mur plein.
+**Décomposer l'illustration** avant de construire : un véhicule s'assemble de parties comme un personnage d'un corps, d'une tête, de tenues et d'équipements (fiche `user-doctrine-vehicule-assemblage-de-parties`). La docstring de `donnees.py` range chaque chose dessinée dans sa partie : le bateau, modelé par `modele.py` (coque, ponts, superstructures, mâts et gréement, barre, garde-corps, ouvertures) ; les Améliorations, pièces à part sur ses `ancrages` ; l'armement, pièces de siège à ses `postes` ; le décor (lanternes, tonneaux, cargaison, mobilier), décors du catalogue `src/data/props.json` que pose le plan du navire au noyau (`src/noyau/planDe*.ts`), jamais modelés dans le GLB d'un navire à ponts ; le pavillon, surface `blason`. Une fenêtre ou un hublot dessinés sont une ouverture creusée dans le mur, jamais un cadre plaqué sur un mur plein. Les Améliorations se choisissent à l'atelier ; le mobilier, l'armement et l'équipage vivent dans les données du navire, et chaque scène en ajoute ou en retire par l'éditeur.
+
+**Le navire visité est celui vu en mer** (choix révisable retenu sur une carte de décision, fiche `user-doctrine-navire-visite-est-celui-vu-en-mer`) : l'éditeur pose un navire dans une scène par son type et ses Améliorations, et la scène le montre par son modèle 3D (`src/noyau/planDeNavire.ts`) ; le plan de ses ponts, dans le repère du modèle, porte les cases, portes, échelles et meubles sans redessiner la coque ni ses cloisons ; un nouveau type de navire sort de sa chaîne de fabrication avec son modèle et son plan, alignés.
 
 **Créer un type.** Le dossier `vehicule/<type>/` porte deux fichiers :
 

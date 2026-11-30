@@ -907,7 +907,7 @@ export function creerPontFige(contenu: ContenuDUnJeu) {
  *  méthodes, chacune appelée par `appeler`. */
 export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null, contenu: ContenuDUnJeu, secoursDesDecors = true) {
   const catalogue = catalogueDeLaPartie(contenu.scenarios);
-  const { campagnes, tailleDuGroupe } = contenu;
+  const { campagnes } = contenu;
   /** Les entrées des fiches de dossier que le jeu remet, servies à la session d'édition que le pont ouvre. */
   const entreesServies = entreesDesFiches(contenu.dossiers);
   /** Les réglages du joueur reposés : ses préférences et ses règles maison persistées, que le scénario de test d'un
@@ -1171,7 +1171,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
 
   /** La partie `o` écrite à l'emplacement `slot` du stockage, datée de l'heure réelle, ses règles maison en vigueur
    *  comprises ; si sa relecture la confirme. */
-  const sauver = (o: Tenue, slot: AnySlot): boolean => ecrireLaSauvegarde(stockage, slot, snapshotSave(o.partie.etat(), new Date().toISOString(), ruleOverrides()));
+  const sauver = (o: Tenue, slot: AnySlot): boolean => ecrireLaSauvegarde(stockage, contenu, slot, snapshotSave(o.partie.etat(), new Date().toISOString(), ruleOverrides()));
 
   /** Le point de reprise de `o` gardé à l'emplacement automatique, quand le noyau le dit à garder
    *  (`pointDeRepriseAGarder`). */
@@ -1294,7 +1294,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      */
     accueil(json) {
       entreeDe('accueil', json, []);
-      return { zones: zonesDeLAccueil(stockage) };
+      return { zones: zonesDeLAccueil(stockage, contenu) };
     },
     /**
      * `{ scenario, graine? }` : l'id d'un scénario de test du catalogue de la partie (le catalogue commun et les
@@ -1310,12 +1310,12 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       if ('essai' in e) {
         valider(e.essai === true && essai, 'demarrer : essai, aucune scène mise à l’essai par editer');
         const entrees = nouvellesEntrees({ graine: e.graine as number | undefined });
-        const o = ouvrirLeLancement(entrees, tailleDuGroupe, essai!, persisterLeHeros, premierJeton);
+        const o = ouvrirLeLancement(entrees, contenu, essai!, persisterLeHeros, premierJeton);
         return suite((ouverte = tenir(o, entrees.graine)));
       }
       valider(typeof e.scenario === 'string', 'demarrer : scenario, l’id d’un scénario de test');
       const entete = nouvelEntete(catalogue, e.scenario as string, { graine: e.graine as number | undefined });
-      const o = ouvrirLaPartie(catalogue, tailleDuGroupe, entete, persisterLeHeros, premierJeton);
+      const o = ouvrirLaPartie(catalogue, contenu, entete, persisterLeHeros, premierJeton);
       return suite((ouverte = tenir(o, entete.graine)));
     },
     /**
@@ -1331,7 +1331,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       sansPartie('ouvrir');
       reposerLesReglages();
       const entrees = entreesDuJeu(graineDUnePartieDuJeu(e));
-      return suite((ouverte = tenir(ouvrirAuGroupe(entrees, tailleDuGroupe, persisterLeHeros, premierJeton), entrees.graine)));
+      return suite((ouverte = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton), entrees.graine)));
     },
     /**
      * `{ lancer }` : l'id d'une campagne que le jeu remet à `creerPont`, le `jeu` d'un bouton de la zone
@@ -1391,7 +1391,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      */
     sauvegardes(json) {
       entreeDe('sauvegardes', json, []);
-      return { zones: zonesDesSauvegardes(stockage, ouverte?.partie.etat() ?? null) };
+      return { zones: zonesDesSauvegardes(stockage, contenu, ouverte?.partie.etat() ?? null) };
     },
     /**
      * `{ sauvegarder }` : un emplacement manuel (1, 2 ou 3), le `jeu` d'un bouton de la zone `sauvegardes.emplacements`
@@ -1409,27 +1409,25 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const refus = refusDeSauvegarde(etat, etat.net.mySeat);
       if (refus) throw new ErreurDeGeste('regle', t(MESSAGE_DU_REFUS[refus]));
       if (!sauver(o, e.sauvegarder as SaveSlot)) throw new ErreurDeGeste('regle', t('store.saveKo'));
-      return { zones: zonesDesSauvegardes(stockage, etat) };
+      return { zones: zonesDesSauvegardes(stockage, contenu, etat) };
     },
     /**
-     * `{ charger, graine? }` : un emplacement (`auto`, 1, 2 ou 3), le `jeu` d'un bouton de la zone
-     * `sauvegardes.emplacements`, et la graine des dés (entier ; sans elle, tirée de l'entropie de l'hôte)
+     * `{ charger }` : un emplacement (`auto`, 1, 2 ou 3), le `jeu` d'un bouton de la zone `sauvegardes.emplacements`
      *
      * @returns une `Suite`, la partie ouverte sur la sauvegarde de l'emplacement (`chargerLaSave`, surface du noyau),
-     * ses règles maison posées ; son `journal` dit ce que cette version du jeu ne connaît plus et que le chargement a
+     * ses règles maison posées, ses dés repris où la sauvegarde les a laissés ; son `journal` dit ce que cette version du jeu ne connaît plus et que le chargement a
      * retiré. Refusé (`validation`) quand une partie est ouverte, sur un emplacement inconnu, vide, ou
      * dont la sauvegarde est d'un autre format ou illisible (retirée du stockage).
      */
     charger(json) {
-      const e = entreeDe('charger', json, ['charger', 'graine']);
+      const e = entreeDe('charger', json, ['charger']);
       sansPartie('charger');
       const slot = [AUTO_SLOT, ...SAVE_SLOTS].find((s) => s === e.charger);
       valider(slot !== undefined, `charger : charger, un emplacement (${[AUTO_SLOT, ...SAVE_SLOTS].join(', ')})`);
-      const save = lireLaSauvegarde(stockage, slot!);
+      const save = lireLaSauvegarde(stockage, contenu, slot!);
       valider(save, `charger : ${nomDEmplacement(slot!)}, ${t('saveload.error.load')}`);
       reposerLesReglages();
-      const graine = graineDUnePartieDuJeu(e);
-      const { retraits, ...rouverte } = rouvrirLaSauvegarde(save!, graine, tailleDuGroupe, persisterLeHeros, premierJeton);
+      const { retraits, graine, ...rouverte } = rouvrirLaSauvegarde(save!, contenu, persisterLeHeros, premierJeton);
       const o = (ouverte = tenir(rouverte, graine));
       if (retraits) o.file.push({ issue: 'appliquee', evenements: [], journal: [{ de: 'journal', entree: ligneDeTexte(t('saveload.elague', { liste: nommerLesRetraits(retraits) })), heure: o.partie.etat().gameTime }] });
       return suite(o);
@@ -1948,7 +1946,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       if (geste.sorte === 'rejoindre') {
         reposerLesReglages();
         const entrees = entreesDuJeu(graineDEntropie());
-        const j = (jonction = tenir(ouvrirAuGroupe(entrees, tailleDuGroupe, persisterLeHeros, premierJeton), entrees.graine));
+        const j = (jonction = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton), entrees.graine));
         const enCours: OuvertureDuSalon = { enCours: 'rejoindre' };
         poserLOuverture(enCours);
         void leSalon.rejoindre(

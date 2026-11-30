@@ -13,7 +13,7 @@ import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../noyau/index';
 import { ouvrirLeLancement } from './partie';
-import { TAILLE_DU_GROUPE_DE_TEST } from '../noyau/banc.testkit';
+import { JEU_DE_TEST } from '../noyau/banc.testkit';
 import { jouerLaRencontre } from './rencontre';
 
 const LIVRE = 'bestiaire-non-officiel';
@@ -64,7 +64,7 @@ describe('Bestiaire non officiel, livre de la base commune (#4916)', () => {
   });
 
   it('une rencontre contre une de ses créatures se joue jusqu’à son issue', () => {
-    const o = ouvrirLeLancement({ graine: 1, regles: {}, cadence: 'auto', desFixes: false }, TAILLE_DU_GROUPE_DE_TEST, () => ({
+    const o = ouvrirLeLancement({ graine: 1, regles: {}, cadence: 'auto', desFixes: false }, JEU_DE_TEST, () => ({
       party: [heros('h1', 60), heros('h2', 60)], projet: null, combatDirect: 'rencontre',
       scene: buildScene({ id: 'arene', label: 'Arène', size: [14, 8], terrain: 'herbe', heroStart: [2, 4], ambientLight: 'jour', encounters: [rencontre('rencontre', ['jaguars'])] }),
     }), () => {});

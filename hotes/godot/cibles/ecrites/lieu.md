@@ -51,6 +51,10 @@ deux **[dévie]** : chez nous l'argent se dépense.
 Un service qui ne demande qu'un réglage (la nuit à l'auberge) s'ouvre sur l'image assombrie, dans le contenant de
 l'événement de route. Un service qui est un écran (l'échoppe, la halle) remplace l'image par son intérieur ; sa
 sortie est la même pastille en bas à gauche (« Quitter l'échoppe »). Un départ mène droit à l'écran de voyage.
+Un PNJ qui donne accès à un service ouvre la page des services de son lieu, jamais une fenêtre à lui (le médecin en
+ville, les jeux de taverne depuis l'auberge). Un choix parmi beaucoup (poste, tour de garde, interlude, bataille) se
+met en scène dans son lieu, avec ses PNJ, jamais en fenêtre de liste (fiche
+`user-doctrine-la-cible-prime-sur-l-ancien-ecran`).
 
 ## Ce que le joueur voit à l'échoppe
 

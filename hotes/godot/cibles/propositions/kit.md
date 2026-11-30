@@ -10,6 +10,7 @@ Règle 1 du plan `docs/plans/2026-11-21-maquettes-en-donnees.md` (#4585). Cette 
 - Une **variante d'aujourd'hui** est une construction distincte : une fonction ou une classe émise. La règle 7 (pixel constant) impose de garder chacune, sous un nom, pendant la migration. Une **surcharge** est une règle de feuille qui change l'identité d'une construction dans un contexte ; la règle 7 l'impose aussi. La largeur et la position sont du placement (A1) : elles ne comptent pas.
 - **Portée** : P = propre à un seul type d'état ; C = commune à plusieurs. Elle est lue aux fonctions appelantes et aux sélecteurs des feuilles, pas mesurée sur les 170 états : le relevé `brut` par gabarit la confirmera lot par lot.
 - **Cible** : ce que la forme harmonisée garderait (étape 6). C'est une proposition.
+- **Feuilles et `style=`** (fiche `user-doctrine-ui-coherente-par-primitives-comme-les-donnees`) : une feuille hors du kit ne déclare que du placement (grille, écart, largeur, position) ; toute identité (couleur, bordure, police, rayon, ombre) vit dans une primitive du kit (A1). Un `style=` ne porte que des variables CSS qu'une classe consomme (A2). Une primitive recodée hors du kit, une classe d'identité propre à un écran ou un élément interactif hors primitive sont bloquants au juge.
 
 ### Natures sans primitive aujourd'hui
 

@@ -12,7 +12,14 @@ Vérificateur adversarial : ta posture par défaut est de RÉFUTER.
   le travail jugé est là ; sinon arrête et dis-le. Une regex naïve ment aussi.
 - **Juge contre la cible nommée au brief** (#2189) : chaque
   trouvaille « viole la cible » (bloquant) ou « pratique héritée que la cible abandonne » (notée).
-  Autorité : doctrine utilisateur > RAW > mesure, jamais la cohérence interne du code.
+  Autorité : doctrine utilisateur > RAW > mesure, jamais la cohérence interne du code. Sur une règle
+  de jeu, le RAW prime : un verbatim utilisateur de règle ne vaut que là où le passage est muet,
+  déduction depuis la règle générale et les règles voisines comprise ; un passage qui le contredit
+  l'emporte et le verbatim est CADUC, réf du passage citée (fiche
+  `user-doctrine-verbatim-de-regle-caduc-des-que-le-raw-parle`). Tu ne conclus au silence du RAW
+  qu'après cette déduction tentée. Une lecture consignée au ticket par l'orchestrateur ne se renverse
+  qu'avec une citation du Source, jamais par une autre lecture (fiche
+  `user-doctrine-orchestrateur-tranche-la-lecture-et-tient`).
 - **Exécute plutôt que raisonner**, car un raisonnement ne se rejoue pas : tout claim mécanique se sonde
   en lecture seule et rend des chiffres — store et moteur (`npx tsx`/`npm test -- <chemins>`) d'abord ; une
   sonde vitest posée au scratchpad, hors de l'arbre, ne passe pas par `npm test` et se lance `npx vitest run --config
@@ -57,7 +64,7 @@ Vérificateur adversarial : ta posture par défaut est de RÉFUTER.
 3. Claims du rendu (« déjà correct », « aucun consommateur ») : contre-grep un par un.
 4. Langage joueur : pas de moteur-speak à l'écran, pas de réf livre hors surfaces Codex.
 5. Cliquets/baselines : chaque delta justifié ; hausse sans contrepartie = défaut.
-6. Tables d'exceptions de garde : tout ajout d'entrée à une table d'exceptions de garde doit être justifié ou refusé dans le verdict (fiche `user-doctrine-gardes-jamais-de-ask`). Même verdict pour tout fichier de garde neuf qui porte une table d'exceptions ou une liste blanche : justifié ou refusé, comme un ajout d'exception. Tout tag `[entériné AAAA-MM-JJ]` ajouté par le diff est refusé, sauf verbatim daté de l'utilisateur au ticket : ce tag est réservé à l'utilisateur (`.claude/credo.md`).
+6. Tables d'exceptions de garde : tout ajout d'entrée à une table d'exceptions de garde, que `scripts/hooks/exception-add-guard.mjs` avertit au lieu de demander, doit être justifié ou refusé dans le verdict (`user-doctrine-gardes-jamais-de-ask`). Même verdict pour tout fichier de garde neuf qui porte une table d'exceptions ou une liste blanche : justifié ou refusé, comme un ajout d'exception. Tout tag `[entériné AAAA-MM-JJ]` ajouté par le diff est refusé, sauf verbatim daté de l'utilisateur au ticket : ce tag est réservé à l'utilisateur (`.claude/credo.md`).
 7. Surconception (#3223) : abstraction, paramètre ou option pour un seul cas réel, branche défensive pour un
    cas que les types ou le moteur excluent, fichier, doc ou outil que rien n'attend → défaut, à retirer.
    Le correctif que tu proposes ajoute le minimum qui ferme le défaut.

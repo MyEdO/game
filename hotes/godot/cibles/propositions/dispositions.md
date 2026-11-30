@@ -8,8 +8,9 @@ Les pièces (tailles, teintes) sont celles de `kit.md`, en pixels logiques, sans
 
 ## Vue de référence et ancrages
 
-**Vue de référence : 1280 × 720 pixels logiques, rendue en 1920 × 1080 (× 1,5).** C'est la vue du jeu Godot, dont
-toutes les tailles sont réglées pour 720 de haut. Toutes les valeurs de ce document sont en pixels logiques. Pages et
+**Vue de référence : 1280 × 720 pixels logiques, rendue en 1920 × 1080 (× 1,5)** (fiche `user-doctrine-maquettes-en-16-9`). C'est la vue du jeu Godot, dont
+toutes les tailles sont réglées pour 720 de haut ; elle et la vue de base du projet changent dans le même geste
+(`hotes/godot/planches.hors-store.test.ts`). Toutes les valeurs de ce document sont en pixels logiques. Pages et
 planches du kit se dessinent à cette base, sans facteur. Les décors restent peints sur la toile d'origine, que
 `toile()` (`sources/lieux-et-nuit/commun.js`) rogne à la vue, centrée.
 

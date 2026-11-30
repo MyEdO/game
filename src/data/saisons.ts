@@ -1,10 +1,4 @@
-/**
- * Les SAISONS (`Season`, `src/engine/travelStages.ts`) telles que la donnée les déclare
- * (`weather.json › seasons[]`, éditable au Codex). Module FEUILLE, sans la façade `data/index` : la
- * façade l'importe, `src/engine/travelStages.ts` aussi.
- */
-import weatherJson from './weather.json';
-import { indexParId } from './versionDataset';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { entreeDe } from './schemas/catalogue/catalogue';
 
-/** La fiche d'une saison par son id STABLE, LIVE (le tableau est réécrit en place à l'édition). */
-export const saisonParId = indexParId('weather', weatherJson.seasons);
+export const saisonParId = (id: string) => entreeDe('weather', id, catalogueDuProcessus());

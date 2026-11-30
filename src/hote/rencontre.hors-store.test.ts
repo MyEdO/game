@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeLancement, type PartieOuverte } from './partie';
-import { TAILLE_DU_GROUPE_DE_TEST } from '../noyau/banc.testkit';
+import { JEU_DE_TEST } from '../noyau/banc.testkit';
 import { jouerLaRencontre, type IssueDeRencontre, type RencontreClose } from './rencontre';
 import { buildScene, type EncounterSpec } from '../noyau/mapSpec';
 import type { CustomStatblock } from '../engine/statblock';
@@ -26,7 +26,7 @@ const rencontre = (id: string, ennemis: readonly string[]): EncounterSpec => ({ 
 /** Ouvre en cadence `cadence` le combat direct du `groupe` contre la première des `rencontres` d'une arène en plein
  *  jour. */
 function ouvrir(graine: number, groupe: Combatant[], ennemis: readonly string[], cadence: Cadence = 'auto', rencontres: EncounterSpec[] = [rencontre('rencontre', ennemis)]) {
-  return ouvrirLeLancement({ graine, regles: {}, cadence, desFixes: false }, TAILLE_DU_GROUPE_DE_TEST, () => ({
+  return ouvrirLeLancement({ graine, regles: {}, cadence, desFixes: false }, JEU_DE_TEST, () => ({
     party: groupe, projet: null, combatDirect: rencontres[0].id,
     scene: buildScene({ id: 'arene', label: 'Arène', size: [14, 8], terrain: 'herbe', heroStart: [2, 4], ambientLight: 'jour', encounters: rencontres }),
   }), () => {});
@@ -113,7 +113,7 @@ describe('jouerLaRencontre (#4829)', () => {
   });
 
   it('sans rencontre ouverte, l’appel se refuse en `validation`', () => {
-    const o = ouvrirLeLancement({ graine: 1, regles: {}, cadence: 'auto', desFixes: false }, TAILLE_DU_GROUPE_DE_TEST, () => ({ party: [heros('h1', 30, [])], projet: null, scene: buildScene({ id: 'arene', label: 'Arène', size: [6, 6], heroStart: [2, 2] }) }), () => {});
+    const o = ouvrirLeLancement({ graine: 1, regles: {}, cadence: 'auto', desFixes: false }, JEU_DE_TEST, () => ({ party: [heros('h1', 30, [])], projet: null, scene: buildScene({ id: 'arene', label: 'Arène', size: [6, 6], heroStart: [2, 2] }) }), () => {});
     try {
       expect(() => jouerLaRencontre(o, [o.lancement])).toThrow(expect.objectContaining({ categorie: 'validation', message: 'aucune rencontre ouverte' }));
     } finally {
@@ -169,7 +169,7 @@ it('rejoue la graine 1028 du roguelite : les cavaliers fuient par un trajet cont
   });
   const o = ouvrirLeLancement(
     { graine: 1028, regles: { 'armure-regles-rapides': true }, cadence: 'auto', desFixes: false },
-    TAILLE_DU_GROUPE_DE_TEST,
+    JEU_DE_TEST,
     () => ({ party: cavaliers, projet: null, scene }),
     () => {},
   );
@@ -257,7 +257,7 @@ describe('deux parties ouvertes, une branchée (#4862)', () => {
     const a = ouvrir(1, groupe(), ['jeune-gobelin'], 'manuel');
     const etatDeA = a.partie.etat();
     const fenetreDeA = fenetreDuJeu(etatDeA)?.cle ?? null;
-    const b = ouvrirLeLancement({ graine: 2, regles: { 'magie-vdm-incantation': true }, cadence: 'auto', desFixes: false }, TAILLE_DU_GROUPE_DE_TEST, () => ({
+    const b = ouvrirLeLancement({ graine: 2, regles: { 'magie-vdm-incantation': true }, cadence: 'auto', desFixes: false }, JEU_DE_TEST, () => ({
       party: groupe(), projet: null, scene: buildScene({ id: 'arene', label: 'Arène', size: [6, 6], heroStart: [2, 2] }),
     }), () => {});
     try {

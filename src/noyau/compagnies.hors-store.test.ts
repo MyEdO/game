@@ -114,7 +114,7 @@ describe('les compagnies', () => {
     banc.getState().recruterLeHeros(engage('r'), candidats);
     const portes = (placeDuHeros(banc.getState(), 'r')!.heros.conditions ?? []).map((c) => c.id);
     banc.setState((s) => ecrireActeur(s, 'r', (h) => ({ ...h, conditions: [...(h.conditions ?? []), { id: 'etat-inconnu', value: 1 }] })));
-    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-11-29T00:00:00Z')));
+    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-11-29T00:00:00Z')), null);
     if (typeof lue === 'string') throw new Error(lue);
     const { etat, retraits } = chargerLaSave(lue);
     expect(retraits?.etats).toEqual(['etat-inconnu']);
@@ -126,7 +126,7 @@ describe('les compagnies', () => {
     const { banc, bande, candidats } = bancADeuxCompagnies(12);
     for (const id of ids(15, 'b')) banc.getState().recruterLeHeros(engage(id));
     for (const id of ids(15, 'c')) banc.getState().recruterLeHeros(engage(id), candidats);
-    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-11-29T00:00:00Z'))) as SaveGame;
+    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-11-29T00:00:00Z')), null) as SaveGame;
     const { etat } = chargerLaSave(lue);
     expect(etat.compagnieDuGroupe).toBe(bande);
     expect(effectifDeLaCompagnie(etat, bande).map((h) => h.id)).toEqual(ids(15, 'b'));

@@ -1,0 +1,85 @@
+/**
+ * L'entrée d'un héros au niveau N de sa carrière (MyEdO/game#5303) : créé au niveau 1, il reçoit les PX de son plan
+ * conseillé et les dépense, niveau après niveau ; sa Richesse de départ se tire au Statut du niveau atteint.
+ */
+import { beforeEach, describe, expect, it } from 'vitest';
+import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { buildHero, draftLevel, draftStatus, draftWealth, newDraft, withCareer, withSpecies, type CreatorDraft } from './brouillon';
+import { fillDraftDefaults } from './defauts';
+import { buildAdvancementView } from '../monde/advancement';
+import { HORS_COMBAT } from '../monde/planDuNiveau';
+import { bourseOf } from '../../engine/bourse';
+import { toBrass } from '../../engine/money';
+import type { CleDeProgression } from '../../engine/modeleDeProgression';
+import type { Combatant } from '../../engine/types';
+import { careerLabelFor } from '../../data';
+import { fabriqueLocale } from '../../engine/fabriqueDId';
+import { t } from '../../i18n';
+import { initialNet } from '../etat';
+import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
+import { refusDeDecisionDeGroupe, withActingSeat } from '../netOwnership';
+
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc(); });
+
+/** Un brouillon complet de la carrière `carriere`, humain du Reikland, selon la procédure `procedure`. */
+const brouillon = (procedure: CleDeProgression, carriere: string): CreatorDraft =>
+  fillDraftDefaults(withCareer(withSpecies({ ...newDraft(4242), procedure }, 'humains-reiklander'), carriere), 'presentation');
+
+/** Le héros recruté au niveau `niveau` du brouillon `d`, sous l'id `n3`. */
+function recruter(d: CreatorDraft, niveau: number): Combatant {
+  banc.getState().recruterLeHeros({ brouillon: d, id: 'n3', niveau });
+  const h = banc.getState().party.find((x) => x.id === 'n3');
+  if (!h) throw new Error(banc.getState().journal.slice(-1)[0]?.texte);
+  return h;
+}
+
+/** Les niveaux de 1 à `niveau` - 1 que le modèle du héros tient pour validés (`buildAdvancementView(…).completed`). */
+const niveauxValides = (h: Combatant, niveau: number): boolean[] =>
+  Array.from({ length: niveau - 1 }, (_, i) => buildAdvancementView(HORS_COMBAT, { ...h, careerLevel: i + 1 }).completed);
+
+describe('entrée d’un héros au niveau N', () => {
+  it.each(['4e', '5e'] as const)('un chasseur entre au niveau 3 en %s : niveaux 1 et 2 validés, PX inchangés, Richesse au Statut du niveau 3, Argent 1 (LDB 08 l.3512)', (procedure) => {
+    const d = brouillon(procedure, 'chasseur');
+    const h = recruter(d, 3);
+    expect(h.careerLevel).toBe(3);
+    expect(niveauxValides(h, 3)).toEqual([true, true]);
+    expect(h.xp).toBe(buildHero(d, fabriqueLocale('n1')).xp);
+    expect(draftStatus(d, 3)).toEqual({ tier: 'argent', standing: 1 });
+    expect(toBrass(bourseOf(h))).toBe(toBrass(draftWealth(d, 3).montant));
+  });
+
+  it('l’Alchimiste entre au niveau 3 (MyEdO/game#5119)', () => {
+    const h = recruter(brouillon('5e', 'alchimiste'), 3);
+    expect(h.careerLevel).toBe(3);
+    expect(niveauxValides(h, 3)).toEqual([true, true]);
+  });
+
+  it.each([5, 0])('un niveau %i, absent de la carrière, se refuse sans consommer d’id', (niveau) => {
+    const d = brouillon('4e', 'chasseur');
+    expect(draftLevel(d, niveau)).toBeUndefined();
+    const avant = banc.getState().prochainId;
+    banc.getState().recruterLeHeros({ brouillon: d, niveau });
+    const s = banc.getState();
+    expect(s.party).toEqual([]);
+    expect(s.prochainId).toBe(avant);
+    expect(s.journal[s.journal.length - 1]?.texte).toBe(t('party.niveauHorsCarriere', { carriere: careerLabelFor({ career: 'chasseur' }), niveau }));
+  });
+
+  it('un siège qui ne tient pas les décisions de groupe ne fait entrer qu’au niveau 1, sans consommer d’id', () => {
+    banc.setState({ net: { ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Invité' }, slots: [0, 0, 0, 1] } });
+    const d = brouillon('4e', 'chasseur');
+    const avant = banc.getState().prochainId;
+    const refus = withActingSeat(1, () => refusDeDecisionDeGroupe(banc.getState()));
+    expect(refus).not.toBeNull();
+    appliquerLIntentionDUnSiege(banc.getState, 1, 'recruterLeHeros', [{ brouillon: d, id: 'g4', niveau: 4 }]);
+    expect(banc.getState().party.some((h) => h.id === 'g4')).toBe(false);
+    expect(banc.getState().prochainId).toBe(avant);
+    appliquerLIntentionDUnSiege(banc.getState, 1, 'recruterLeHeros', [{ brouillon: d, id: 'g1', niveau: 1 }]);
+    expect(banc.getState().party.find((h) => h.id === 'g1')?.careerLevel).toBe(1);
+    let refusDuRemplacement: string | undefined;
+    appliquerLIntentionDUnSiege(banc.getState, 1, 'remplacerLeHeros', ['g1', { brouillon: d, id: 'g1', niveau: 4 }], (texte) => { refusDuRemplacement = texte; });
+    expect(refusDuRemplacement).toBe(refus);
+    expect(banc.getState().party.find((h) => h.id === 'g1')?.careerLevel).toBe(1);
+  });
+});

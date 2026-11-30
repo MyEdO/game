@@ -101,7 +101,7 @@ export const COUCHES = Object.freeze({
     survit: true,
     outillage: { 'src/noyau/noeudsDeTest.testkit.ts': ['scripts/guards/lib/lister.mjs'] },
   },
-  schemas: { dossier: 'src/data/schemas', importe: ['engine', 'data', ...FEUILLES], survit: true },
+  schemas: { dossier: 'src/data/schemas', importe: ['engine', ...FEUILLES], survit: true },
   hote: DROITS_D_HOTE,
   texte: { dossier: 'hotes/texte', ...DROITS_DES_HOTES },
   godot: {
@@ -134,6 +134,7 @@ export const COUCHES = Object.freeze({
     affichages: ['godot'],
     outillage: { 'projets/jeu-de-role/suites/projetsLivres.testkit.ts': ['scripts/guards/lib/projetsLivres.mjs'] },
   }),
+  malepierre: ligneDeProjet('projets/malepierre'),
   scenes: {
     importe: ['noyau', 'data', 'schemas', 'engine', ...FEUILLES],
     survit: true,

@@ -56,7 +56,7 @@ describe('#194 — persistance save/load de l\'historique de critiques', () => {
     banc.getState().party[0].critEntriesSuffered = ['blessure-majeure-a-l-oreille'];
     const save = sauverLeBanc(banc);
     // La save porte bien le champ (snapshot JSON).
-    const persisted = ((lireSave(save) as SaveGame).data.party as Combatant[])[0];
+    const persisted = ((lireSave(save, null) as SaveGame).data.party as Combatant[])[0];
     expect(persisted.critEntriesSuffered).toEqual(['blessure-majeure-a-l-oreille']);
     // « Nouvelle partie » puis chargement.
     banc.setState({ party: [], scene: null, screen: 'menu' });

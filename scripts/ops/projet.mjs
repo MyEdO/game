@@ -16,24 +16,24 @@ const RANGEE_DE_PROJET = /^\| `[^`]+` \(`projets\/[^`]+\/`\) \| projet : .*$/gm
 
 /** Le point d'entrée du projet `nom`. @param {string} nom */
 const partieDuProjet = (nom) => `/** Le point d'entrée du projet ${nom} : sa partie du noyau, dont la sauvegarde (\`SaveGame\`) est le seul état durable. */
-import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type PartieAuGroupe } from '../../src/hote/partie';
+import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../../src/hote/partie';
 import { snapshotSave, type SaveGame } from '../../src/noyau';
 
-/** Le nombre de héros qu'engage une partie du projet. */
-const TAILLE_DU_GROUPE = 4;
+/** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, et aucun contenu de projet. */
+const JEU: JeuOuvert = { tailleDuGroupe: 4, formatDuContenu: null };
 /** Les règles maison du projet. */
 const REGLES = {};
 /** Le projet ne garde aucun héros hors de sa sauvegarde. */
 const sansPersistance = (): void => {};
 
 /** Une partie neuve aux dés de la graine \`graine\`. */
-export const ouvrir = (graine: number): PartieAuGroupe => ouvrirAuGroupe(entreesDuJeu(graine, REGLES), TAILLE_DU_GROUPE, sansPersistance);
+export const ouvrir = (graine: number): PartieAuGroupe => ouvrirAuGroupe(entreesDuJeu(graine, REGLES), JEU, sansPersistance);
 
 /** La sauvegarde de la partie \`o\`, datée de \`date\`. */
 export const sauver = (o: PartieAuGroupe, date: string): SaveGame => snapshotSave(o.partie.etat(), date, REGLES);
 
-/** La partie de la sauvegarde \`save\`, rouverte aux dés de la graine \`graine\`. */
-export const recharger = (save: SaveGame, graine: number): PartieAuGroupe => rouvrirLaSauvegarde(save, graine, TAILLE_DU_GROUPE, sansPersistance);
+/** La partie de la sauvegarde \`save\`, rouverte aux dés que la sauvegarde a gardés. */
+export const recharger = (save: SaveGame): PartieAuGroupe => rouvrirLaSauvegarde(save, JEU, sansPersistance);
 `
 
 /** La recette du projet `nom`. @param {string} nom */
@@ -48,9 +48,11 @@ describe('recette du projet ${nom}', () => {
     const o = ouvrir(1);
     expect(o.partie.envoyer({ type: 'laisserPasserLeTemps', args: [60] }).issue).toBe('appliquee');
     const avant = sauver(o, DATE);
-    const lue = lireSave(exporterLaSauvegarde(avant));
+    const lue = lireSave(exporterLaSauvegarde(avant), null);
     if (typeof lue === 'string') throw new Error(\`sauvegarde refusée : \${lue}\`);
-    expect(sauver(recharger(lue, 1), DATE).data).toEqual({ ...avant.data, screen: 'campaign' });
+    const rechargee = recharger(lue);
+    expect(rechargee.partie.etat().tailleDuGroupe).toBe(o.partie.etat().tailleDuGroupe);
+    expect(sauver(rechargee, DATE).data).toEqual({ ...avant.data, screen: 'campaign' });
   });
 });
 `

@@ -13,6 +13,7 @@ import type { ZonesDeLAccueil } from '../../../src/hote/accueil';
 import type { ZonesDesReglages } from '../../../src/hote/reglages';
 import type { Pont } from './pont';
 import { cleDEmplacement } from '../../../src/hote/sauvegardes';
+import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../../../src/noyau/creation/pretireDeTest.testkit';
 
 let ouvert: Pont | null = null;
@@ -167,7 +168,7 @@ describe('les réglages par le pont', () => {
     };
     expect(degats()).toMatchObject({ libelle: expect.stringContaining('+BF+3') });
     expect(appel('sauvegarder', { sauvegarder: 1 }).ok).toBe(true);
-    const base = JSON.parse(stockage.getItem(cleDEmplacement(1))!);
+    const base = JSON.parse(stockage.getItem(cleDEmplacement(contenuDeTest, 1))!);
     expect(base.data.party[0].weapons[0].damage.flat).toBe(3);
 
     zones(appel, { type: 'regle', args: [id, true] });
@@ -176,8 +177,8 @@ describe('les réglages par le pont', () => {
     expect(degats()).toMatchObject({ libelle: expect.stringContaining('+BF+3') });
 
     appel('quitter');
-    stockage.setItem(cleDEmplacement(1), JSON.stringify({ ...base, rules: { ...base.rules, [id]: true } }));
-    expect(appel('charger', { charger: 1, graine: 7 }).ok).toBe(true);
+    stockage.setItem(cleDEmplacement(contenuDeTest, 1), JSON.stringify({ ...base, rules: { ...base.rules, [id]: true } }));
+    expect(appel('charger', { charger: 1 }).ok).toBe(true);
     expect(degats()).toMatchObject({ libelle: expect.stringContaining('+BF+1') });
   });
 

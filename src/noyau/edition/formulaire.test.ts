@@ -116,6 +116,25 @@ const zone = (champs: Partial<Zone> = {}): Zone => ({ ...addEffectZone(emptyScen
 /** Un déclencheur neuf, sa condition d'entrée `when` posée. */
 const declencheur = (when?: Condition): Declencheur => ({ ...addTrigger(emptyScene('s', 4, 4), { x: 0, y: 0, w: 1, h: 1 }).scene.triggers[0], ...(when ? { when } : {}) });
 
+it('une condition d’objet combine les choix de la campagne et du catalogue du processus', () => {
+  const objet = objetDeCampagne();
+  const condition = (id: string) => ({ kind: 'hasItem', objet: { id } } as const);
+  const local = declencheur(condition(objet.id));
+  const cadre = {
+    ...CADRE_VIDE,
+    projet: { ...CADRE_VIDE.projet, narratif: { ...NARRATIF_VIDE, objets: [objet] } },
+  };
+  const chemin = ['when', 'objet', 'id'];
+  const choix = choixDuChamp('declencheur', local, chemin, cadre)!;
+  expect(choix).toContainEqual({ valeur: objet.id, libelle: objet.label, refus: null });
+  expect(choix).toContainEqual({ valeur: 'corde', libelle: 'Corde', refus: null });
+  const catalogue = avecLaValeurDuPorteur('declencheur', local, chemin, 'corde', cadre);
+  expect(catalogue).toMatchObject({ ok: true, valeur: { when: condition('corde') } });
+  if (!catalogue.ok) throw new Error('Le formulaire doit permettre de choisir un objet du catalogue.');
+  expect(avecLaValeurDuPorteur('declencheur', catalogue.valeur, chemin, objet.id, cadre))
+    .toMatchObject({ ok: true, valeur: { when: condition(objet.id) } });
+});
+
 /** Le champ au chemin `[cle, ...reste]` de la donnée `donnee`, décrit comme l'hôte le descend : l'élément d'une liste à
  *  son rang (`champDeLElement`), les champs d'un objet ou de la variante courante d'une union (`formeAuPoint`,
  *  `champsOfferts`). */

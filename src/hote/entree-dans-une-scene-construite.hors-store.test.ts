@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeLancement, type PartieOuverte } from './partie';
 import { jouerLaRencontre } from './rencontre';
-import { TAILLE_DU_GROUPE_DE_TEST } from '../noyau/banc.testkit';
+import { JEU_DE_TEST } from '../noyau/banc.testkit';
 import { buildScene, type EncounterSpec } from '../noyau/mapSpec';
 import { creerPartie, ProjetRefuse, type Combatant, type Scene } from '../noyau/index';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from '../noyau/persistance/save';
@@ -28,7 +28,7 @@ const arene = (id: string, flags: Scene['flags'] = {}, rencontres: EncounterSpec
 
 /** La partie lancée dans l'arène `depart`, aux drapeaux `flags`, par deux héros. */
 const lancee = (flags: Scene['flags'] = {}): PartieOuverte =>
-  ouvrirLeLancement(ENTREES, TAILLE_DU_GROUPE_DE_TEST, () => ({ party: [herosDEpee('h1'), herosDEpee('h2')], scene: arene('depart', flags), projet: null }), () => {});
+  ouvrirLeLancement(ENTREES, JEU_DE_TEST, () => ({ party: [herosDEpee('h1'), herosDEpee('h2')], scene: arene('depart', flags), projet: null }), () => {});
 
 describe('Partie.entrer — le groupe entre dans une scène construite, le monde gardé (#5301)', () => {
   it('temps et drapeaux gardés d’une scène à l’autre, puis le drapeau de l’`onVictory` du combat direct', () => {
@@ -71,7 +71,7 @@ describe('Partie.entrer — le groupe entre dans une scène construite, le monde
     } finally {
       partie.fermer();
     }
-    const lue = lireSave(texte, cat);
+    const lue = lireSave(texte, null, cat);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
     const rechargee = creerPartie(chargerLaSave(lue, cat).etat, { graine: 1, reglesMaison: {}, cadence: 'auto', desFixes: false, persisterLeHeros: () => {} });
     try {

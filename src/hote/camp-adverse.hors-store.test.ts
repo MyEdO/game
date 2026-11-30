@@ -26,6 +26,8 @@ import { limiteDeCritiques } from '../engine/conditions';
 
 const ENTREES = { graine: 5252, regles: {}, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 12;
+/** Le jeu ouvert : douze héros au groupe, sans format de contenu. */
+const JEU = { tailleDuGroupe: TAILLE, formatDuContenu: null } as const;
 const ids = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i + 1}`);
 
 /** La lisière en plein jour : les rencontres `bataille` et `souillee`, dont l'adversaire s'ancre au point d'entrée
@@ -46,7 +48,7 @@ function lisiere(): Scene {
 /** La partie lancée au départ : la Bande, douze héros au groupe, et les Candidats, douze héros en réserve. */
 function composee(): PartieOuverte & { bande: string; candidats: string } {
   const depart = buildScene({ id: 'depart', label: 'Départ', size: [8, 8], terrain: 'herbe', heroStart: [2, 2], ambientLight: 'jour' });
-  const o = ouvrirLeLancement(ENTREES, TAILLE, () => ({ party: ids(TAILLE, 'b').map((id) => heros(id, 45, ['epee-batarde'])), scene: depart, projet: null }), () => {});
+  const o = ouvrirLeLancement(ENTREES, JEU, () => ({ party: ids(TAILLE, 'b').map((id) => heros(id, 45, ['epee-batarde'])), scene: depart, projet: null }), () => {});
   const { bande, candidats } = deuxCompagnies(o.partie.etat);
   for (const id of ids(TAILLE, 'c')) o.partie.etat().recruterLeHeros(engage(id), candidats);
   return { ...o, bande, candidats };
@@ -91,7 +93,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
     } finally {
       partie.fermer();
     }
-    const lue = lireSave(texte);
+    const lue = lireSave(texte, JEU.formatDuContenu);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
     const { etat } = chargerLaSave(lue);
     expect([etat.party.map((h) => h.id), effectifDeLaCompagnie(etat, o.bande).map((h) => h.id), effectifDeLaCompagnie(etat, o.candidats).map((h) => h.id)])
@@ -113,9 +115,9 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
     // LDB 18 l.34 : Inconscient, 0 Blessure, plus de Blessures critiques que son Bonus d'Endurance.
     const mourant = { ...save.data, compagnies: save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((h) => (h.id === 'c1'
       ? { ...h, wounds: { ...h.wounds, current: 0 }, criticalWounds: limiteDeCritiques(h) + 1, conditions: [...h.conditions, { id: 'inconscient', value: 1 }] } : h)) })) };
-    const lue = lireSave(JSON.stringify({ ...save, data: mourant }));
+    const lue = lireSave(JSON.stringify({ ...save, data: mourant }), JEU.formatDuContenu);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
-    const rouverte = ouvrirAuGroupe(ENTREES, TAILLE, () => {}, 0, chargerLaSave(lue).etat);
+    const rouverte = ouvrirAuGroupe(ENTREES, JEU, () => {}, 0, chargerLaSave(lue).etat);
     const { partie } = rouverte;
     try {
       const destinAvant = effectifDeLaCompagnie(partie.etat(), o.candidats).find((h) => h.id === 'c1')!.fate!;
@@ -169,9 +171,9 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       o.partie.fermer();
     }
     const mort = { ...save.data, compagnies: save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((h) => (h.id === 'c1' ? { ...h, dead: true } : h)) })) };
-    const lue = lireSave(JSON.stringify({ ...save, data: mort }));
+    const lue = lireSave(JSON.stringify({ ...save, data: mort }), JEU.formatDuContenu);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
-    const { partie } = ouvrirAuGroupe(ENTREES, TAILLE, () => {}, 0, chargerLaSave(lue).etat);
+    const { partie } = ouvrirAuGroupe(ENTREES, JEU, () => {}, 0, chargerLaSave(lue).etat);
     try {
       const avant = partie.etat();
       const message = t('combat.refus.membreMort', { name: nomDe(effectifDeLaCompagnie(avant, o.candidats).find((h) => h.id === 'c1')!) });

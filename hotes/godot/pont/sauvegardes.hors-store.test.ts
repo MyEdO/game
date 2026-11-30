@@ -6,11 +6,12 @@
 import { afterEach, describe, it, expect } from 'vitest';
 import { boursesDuGroupe, drainer, erreurDe, suiteDe, table } from './pont.testkit';
 import { t } from '../../../src/i18n';
-import { AUTO_SLOT, cleDEmplacement, nomDEmplacement, type AnySlot } from '../../../src/hote/sauvegardes';
+import { AUTO_SLOT, cleDEmplacement, lireLaSauvegarde, nomDEmplacement, type AnySlot } from '../../../src/hote/sauvegardes';
+import { battleRng } from '../../../src/noyau/battleRng';
 import type { Bouton, Entite, Ligne } from '../../../src/hote/elements';
 import type { ZonesDesSauvegardes } from '../../../src/hote/sauvegardes';
 import type { Pont, Suite } from './pont';
-import { campagneDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
+import { campagneDeTest, contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; });
@@ -54,13 +55,16 @@ describe('sauvegarder et reprendre par le pont', () => {
     expect(avant.vue.zones['partie.gestes'].map((b) => b.jeu), 'le panneau s’ouvre de la partie').toEqual([{ sauvegardes: true }, { reglages: true }, { salon: true }, { quitter: true }]);
 
     const ecrit = emplacement(zones(appel, 'sauvegarder', ecrire.jeu), 2);
+    const tirage = lireLaSauvegarde(stockage, contenuDeTest, 2)!.tirage;
+    expect(tirage, 'la save garde l’état des dés de la partie').toBe(battleRng().graine());
     expect(fiche(ecrit), 'l’emplacement dit la scène sauvegardée').toContain(avant.vue.projection.scene!.nom);
     expect(boutons(ecrit).map((b) => b.jeu), 'il se charge et se réécrit').toEqual([{ charger: 2 }, { sauvegarder: 2 }]);
     expect(erreurDe(appel('sauvegarder', { sauvegarder: AUTO_SLOT })).categorie, 'l’automatique refusé à la méthode aussi').toBe('validation');
     expect(erreurDe(appel('charger', { charger: 2 })).message, 'une partie à la fois').toMatch(/quitter d’abord/);
 
     appel('quitter');
-    const reprise = suiteDe(appel('charger', { charger: 2, graine: 7 }));
+    const reprise = suiteDe(appel('charger', { charger: 2 }));
+    expect(battleRng().graine(), 'les dés reprennent où la save les a laissés').toBe(tirage);
     expect(reprise.programmes, 'une suite sans jeton').toEqual([]);
     expect([reprise.vue.projection.scene?.id, reprise.vue.projection.fenetre?.cle], 'la scène et la fenêtre en main').toEqual([avant.vue.projection.scene?.id, avant.vue.projection.fenetre?.cle]);
     expect(boursesDuGroupe(appel, reprise.vue), 'le groupe, la bourse de chacun intacte').toEqual(groupe);
@@ -78,7 +82,7 @@ describe('sauvegarder et reprendre par le pont', () => {
     ouvert = pont;
     drainer(appel, appel('demarrer', { scenario: 'voyage', graine: 7 }));
     appel('quitter');
-    expect(stockage.getItem(cleDEmplacement(AUTO_SLOT)), 'un scénario de test quitté n’écrit rien').toBeNull();
+    expect(stockage.getItem(cleDEmplacement(contenuDeTest, AUTO_SLOT)), 'un scénario de test quitté n’écrit rien').toBeNull();
 
     const groupe = boursesDuGroupe(appel, lancee(appel).vue);
     appel('quitter');
@@ -94,7 +98,7 @@ describe('sauvegarder et reprendre par le pont', () => {
     const refus = t('store.saveInBattle');
     expect(boutons(emplacement(zones(appel), 1)).map((b) => b.refus)).toEqual([refus]);
     expect(erreurDe(appel('sauvegarder', { sauvegarder: 1 }))).toEqual({ categorie: 'regle', message: refus });
-    expect(stockage.getItem(cleDEmplacement(1))).toBeNull();
+    expect(stockage.getItem(cleDEmplacement(contenuDeTest, 1))).toBeNull();
   });
 
   it('un stockage qui refuse l’écriture : la sauvegarde est refusée, et dite', () => {
@@ -111,22 +115,22 @@ describe('sauvegarder et reprendre par le pont', () => {
     appel('jouer', s.vue.zones['groupe.pretires'][0].elements.find((x): x is Bouton => x.type === 'bouton')!.jeu);
     expect(appel('sauvegarder', { sauvegarder: 1 }).ok).toBe(true);
     appel('quitter');
-    const save = JSON.parse(stockage.getItem(cleDEmplacement(1))!);
+    const save = JSON.parse(stockage.getItem(cleDEmplacement(contenuDeTest, 1))!);
     save.data.party[0].conditions = [...(save.data.party[0].conditions ?? []), { id: 'etat-inconnu', value: 1 }];
     save.data.gameTime = 4321;
-    stockage.setItem(cleDEmplacement(1), JSON.stringify(save));
-    const charge = suiteDe(appel('charger', { charger: 1, graine: 7 }));
+    stockage.setItem(cleDEmplacement(contenuDeTest, 1), JSON.stringify(save));
+    const charge = suiteDe(appel('charger', { charger: 1 }));
     expect(charge.journal.map((l) => ('entree' in l ? l.entree.texte : null))).toEqual([t('saveload.elague', { liste: t('elagage.etats', { ids: 'etat-inconnu' }) })]);
     expect(charge.journal.map((l) => l.heure)).toEqual([4321]);
   });
 
   it('une sauvegarde d’un autre format est retirée du stockage à la lecture, et dite une fois', () => {
     const { appel, stockage } = table();
-    stockage.setItem(cleDEmplacement(3), JSON.stringify({ version: 'un-autre-format', savedAt: 'x', data: {} }));
+    stockage.setItem(cleDEmplacement(contenuDeTest, 3), JSON.stringify({ version: 'un-autre-format', savedAt: 'x', data: {} }));
     const z = zones(appel);
     expect(z['sauvegardes.avis'].map((l) => l.texte)).toEqual([t('saveload.error.autreFormat', { emplacement: nomDEmplacement(3) })]);
     expect([fiche(emplacement(z, 3)), boutons(emplacement(z, 3))]).toEqual([t('saveload.slot.empty'), []]);
-    expect(stockage.getItem(cleDEmplacement(3))).toBeNull();
+    expect(stockage.getItem(cleDEmplacement(contenuDeTest, 3))).toBeNull();
     expect(zones(appel)['sauvegardes.avis'], 'le retrait ne se redit pas').toEqual([]);
   });
 });

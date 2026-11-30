@@ -31,7 +31,6 @@ const SCRIPTS_PAR_CHEMIN = [
   'scripts/docs/check-doc-refs.mjs',
   'scripts/docs/check-plans-anchors.mjs',
   'scripts/raw/build-implemente.mjs',
-  'scripts/docs/build-doctrines.mjs',
   'scripts/guards/validate-data.mts',
 ]
 /** Un chemin stagé par déclencheur d'étape lourde (#2327 §0). */
