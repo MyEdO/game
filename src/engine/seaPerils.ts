@@ -8,10 +8,10 @@ import { t } from '../i18n';
 
 type ShipSize = (typeof shipSizeSchema.options)[number];
 
-/** MDG 13 l.475–499 */
+/** MDG 13 l.475-499 */
 export type SeaHazardDef = Catalogue['sea-perils.json']['hazards'][number];
 
-/** MDG 13 l.514–537 */
+/** MDG 13 l.514-537 */
 export type WhirlpoolDef = Catalogue['sea-perils.json']['tourbillons'][number];
 
 export function findSeaHazard(id: string, cat: Catalogue = catalogueDuProcessus()): SeaHazardDef | undefined {
@@ -24,7 +24,7 @@ export function findWhirlpool(id: string, cat: Catalogue = catalogueDuProcessus(
   return document && entreeDeLaCollection(document.tourbillons, id, cat);
 }
 
-/** MDG 13 l.429–438 */
+/** MDG 13 l.429-438 */
 export function perilManagement(distanceM: number, cat: Catalogue): { spot: Difficulty; avoid: Difficulty } {
   const rows = [...(cat['sea-perils.json']?.gestionDesPerils ?? [])].sort((a, b) => a.distanceM - b.distanceM);
   const row = rows.find((r) => distanceM <= r.distanceM) ?? rows[rows.length - 1];
@@ -50,7 +50,7 @@ export function strandingOccurs(hazard: SeaHazardDef, roll: number): boolean {
 
 export interface EntangleResult { entangled: boolean; manDR: number; mMod: number }
 
-/** MDG 12 l.122–129 ; MDG 13 l.485–491 */
+/** MDG 12 l.122-129 ; MDG 13 l.485-491 */
 export function debrisEntangleFor(hazard: SeaHazardDef, shipSize: ShipSize, roll: number): EntangleResult {
   if (hazard.entangleChancePct == null || roll > hazard.entangleChancePct) return { entangled: false, manDR: 0, mMod: 0 };
   const sizes = shipSizeSchema.options;
