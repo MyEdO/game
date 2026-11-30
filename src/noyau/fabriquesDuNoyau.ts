@@ -246,7 +246,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'psychologie' | 'psychologique' | 'puissance' | 'px' | 'qualite' | 'quantite' | 'quotidien' | 'r' | 'rabais' | 'raccourci' | 'ragot'
   | 'rallier' | 'ramassage' | 'rangees' | 'rapide' | 'rate' | 'ration' | 'rations' | 'reaction' | 'reapparition'
   | 'reassigne' | 'recentrer' | 'recevoir' | 'rechargement' | 'recit' | 'reconnexion' | 'recu' | 'recuperation'
-  | 'redressement' | 'reduction' | 'reduit' | 'reeducation' | 'refus' | 'refuser' | 'refute' | 'regard' | 'regional' | 'regle' | 'reglement' | 'relache'
+  | 'redressement' | 'reduction' | 'reduit' | 'reeducation' | 'refus' | 'refuser' | 'refute' | 'regard' | 'region' | 'regional' | 'regle' | 'reglement' | 'relache'
   | 'relance' | 'relevement' | 'remise' | 'rencontre' | 'renier' | 'renoncement' | 'reparation' | 'repartition'
   | 'repas' | 'repli' | 'reponse' | 'repos' | 'repousse' | 'repousser' | 'requise' | 'resistance' | 'resoudre'
   | 'ressource' | 'restreints' | 'resultat' | 'retablir' | 'retenir' | 'retour' | 'retrait' | 'reussie' | 'reussite' | 'revele' | 'reveler'

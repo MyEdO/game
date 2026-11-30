@@ -77,6 +77,7 @@ import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { cleDeBillet, colonneDeDisponibiliteDuMarchand, lieuDeLaScene, lieuDuGroupe, placeServiceMerchantId, type MapPlace } from './worldMap';
 import { echoppesDuLieu, refuserLeServiceFerme } from './lieuFlow';
+import { facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments } from './opsDIntermede';
 import { ajouterLaPossession } from './possessionsFlow';
 import { traceLineOf } from '../engine/traceLine';
 import { refuserGeste } from './refusVisible';
@@ -266,6 +267,7 @@ export interface ContexteDAchat {
   bourse: Money;
   /** Facteur de prix en vigueur pour cet article. */
   facteurRegional?: (articleId: string) => number;
+  refusAliments?: string;
   /** Bénéficiaire et article choisis pour le rabais. */
   rabaisDIntermede?: RabaisDIntermede;
 }
@@ -290,20 +292,17 @@ function beneficiaireDuRabais(s: Jeu, m: MerchantState): Combatant | undefined {
   return m.selectionRabais && titulairesDuRabaisDIntermede(s).find((h) => h.id === m.selectionRabais?.beneficiaireId);
 }
 
-function modificateursDuMarche(s: Jeu) {
-  const lieu = lieuDuGroupe(s) ?? lieuDeLaScene(s.worldMap, s.scene?.id);
-  return s.modificateursDuMarcheDIntermede.filter((effet) => effet.lieu === undefined || effet.lieu === lieu?.id);
-}
-
 export function contexteDAchat(s: Jeu, m: MerchantState): ContexteDAchat {
   const payeur = m.payeur === undefined ? null : garanti(membreParId(s, m.payeur), m.payeur, 'payeur du panier');
   const ent = entiteDuMarchand(s, m);
   const beneficiaire = beneficiaireDuRabais(s, m);
   const articleId = m.selectionRabais?.articleId;
-  const facteurAliments = modificateursDuMarche(s).reduce((facteur, effet) => facteur * (1 + (effet.prixDesAlimentsPct ?? 0) / 100), 1);
+  const facteurAliments = facteurDuPrixDesAliments(s);
+  const refusAliments = refusDuPrixDesAliments(s);
   return {
     ent, party: s.party, payeur, bourse: payeur ? bourseOf(payeur) : totalDesBourses(s.party),
     ...(facteurAliments === 1 ? {} : { facteurRegional: (id: string) => findTrappingById(id)?.aliment ? facteurAliments : 1 }),
+    ...(refusAliments ? { refusAliments } : {}),
     ...(beneficiaire && articleId ? { rabaisDIntermede: { beneficiaireId: beneficiaire.id, articleId } } : {}),
   };
 }
@@ -367,6 +366,10 @@ export function articlesAuRabaisDIntermede(s: Jeu, m: MerchantState): string[] {
 }
 
 /** Une ligne du panier d'achat chiffrée par `prixDeLigne`. */
+function alimentPayant(id: string, prix: Money | null): boolean {
+  return !!prix && toBrass(prix) > 0 && !!findTrappingById(id)?.aliment;
+}
+
 export interface LigneDuPanier { id: string; qty: number; unitaire: Money | null; sousTotal: Money | null; uniteEnRabais?: Money }
 /** `rabaisApplique` désigne le rabais retenu dans un devis payable. */
 export interface DevisDuPanier { lignes: LigneDuPanier[]; total: Money; refus: string | null; rabaisApplique?: RabaisDIntermede }
@@ -387,7 +390,9 @@ export function devisDuPanier(m: MerchantState, contexte: ContexteDAchat): Devis
   });
   const total = fromBrass(lignes.reduce((s, l) => s + (l.sousTotal ? toBrass(l.sousTotal) : 0), 0));
   const refusDeLaBourse = payeur ? refusDuPayeur(payeur, total) : canAfford(bourse, total) ? null : t('mf.bourseInsuffisantePourLePanier');
-  const refus = !lignes.length ? t('mf.panierVide') : refusDeLaBourse;
+  const refusDuPrix = contexte.refusAliments && lignes.some(({ id, qty, unitaire }) => qty > 0 && alimentPayant(id, unitaire))
+    ? contexte.refusAliments : null;
+  const refus = !lignes.length ? t('mf.panierVide') : refusDuPrix ?? refusDeLaBourse;
   const rabaisApplique = !refus && lignes.some((l) => l.uniteEnRabais) ? rabaisDIntermede : undefined;
   return { lignes, total, refus, ...(rabaisApplique ? { rabaisApplique } : {}) };
 }
@@ -429,11 +434,11 @@ function ligneDAchat(m: MerchantState, contexte: ContexteDAchat, totalDuPanier: 
   const { unitaire, uniteEnRabais } = tarifsDeLigne(m, id, contexte, auPanier === 0);
   const prix = uniteEnRabais ?? unitaire;
   const nom = catalogEntryOf(id)?.label ?? id;
+  const refusDuPrix = contexte.refusAliments && alimentPayant(id, prix) ? contexte.refusAliments : null;
   const refus = m.bargainBuy != null ? t('mf.panierFige')
     : !demandeALaGuilde && auPanier >= qty ? t('mf.stockEpuise', { label: nom })
     : !prix ? t('mf.sansPrix', { label: nom })
-    : !demandeALaGuilde && !canAfford(bourse, moneyAdd(totalDuPanier, prix)) ? t('mf.bourseInsuffisante', { label: nom })
-    : null;
+    : refusDuPrix ?? (!demandeALaGuilde && !canAfford(bourse, moneyAdd(totalDuPanier, prix)) ? t('mf.bourseInsuffisante', { label: nom }) : null);
   return { ...ligne, nom, prix, auPanier, refus, demandeALaGuilde };
 }
 

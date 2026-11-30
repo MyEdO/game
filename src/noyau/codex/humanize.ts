@@ -691,7 +691,7 @@ export function humanizeOp(o: GameOp): string {
     case 'failliteBancaire': return t('codex.op.failliteBancaire');
     case 'coutDActivite': return t('codex.op.coutDActivite', { activites: activitesVisees(o.activites), sign: o.delta > 0 ? '+' : '', n: o.delta }) + porteeDIntermede(o);
     case 'modificateurDuMarche': return [
-      ...(o.prixDesAlimentsPct === undefined ? [] : [t(o.auLieuDuTirage ? 'codex.op.prixDesAlimentsDuLieu' : 'codex.op.prixDesAliments', { pct: o.prixDesAlimentsPct })]),
+      ...(o.prixDesAlimentsPct === undefined ? [] : [t(o.aLaRegionDuTirage ? 'codex.op.prixDesAlimentsDeLaRegion' : 'codex.op.prixDesAliments', { pct: o.prixDesAlimentsPct })]),
       ...(o.disponibiliteNonExotique ? [t('codex.op.disponibiliteNonExotique')] : []),
     ].join(', ');
     case 'activiteOfferte': return t('codex.op.activiteOfferte', { activites: activitesVisees(o.activites) });

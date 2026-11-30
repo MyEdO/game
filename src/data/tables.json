@@ -3526,7 +3526,7 @@
           {
             "op": "modificateurDuMarche",
             "prixDesAlimentsPct": 100,
-            "auLieuDuTirage": true
+            "aLaRegionDuTirage": true
           },
           {
             "op": "revenusInterdits",
@@ -4883,7 +4883,7 @@
           {
             "op": "modificateurDuMarche",
             "prixDesAlimentsPct": 100,
-            "auLieuDuTirage": true
+            "aLaRegionDuTirage": true
           },
           {
             "op": "revenusInterdits",

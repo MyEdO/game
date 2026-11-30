@@ -87,7 +87,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // sont parqués par la doctrine du slot et repris à la clôture de la carte — jamais perdus.
       if (scene.startMessage) pushReveal(set, { kind: 'entreeEnScene', title: scene.label, lines: [ligneDeTexte(scene.startMessage.texte)], sceneId: scene.id }, { own: true });
     },
-    chargerLeProjet: ({ scenes, entryId, worldMap, narratif, projet }) => {
+    chargerLeProjet: ({ scenes, entryId, worldMap, regions, narratif, projet }) => {
       // Enregistre toutes les scènes du projet (pour que les portes reveal:'door'
       // résolvent leurs intérieurs), puis démarre la scène d'entrée.
       const entry = scenes.find((s) => s.id === entryId);
@@ -103,7 +103,10 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // Document SOURCE de la partie (#766) : snapshot AUTO-SUFFISANT du paquet, embarqué au save par
       // `stateFields` → au chargement, `applyLoadedSave` ré-enregistre ces scènes et re-dérive le narratif.
       // Posé APRÈS lancerLaScene (qui vide `campaignDoc` via le reset à l'init).
-      set({ campaignDoc: { scenes, worldMap: worldMap ?? null, narratif: narratif ?? emptyNarratif(), startSceneId: entry.id, projet } });
+      set({ campaignDoc: {
+        scenes, worldMap: worldMap ?? null, ...(regions ? { regions } : {}),
+        narratif: narratif ?? emptyNarratif(), startSceneId: entry.id, projet,
+      } });
     },
     /** Transition vers une autre scène (conserve groupe, flags, inventaire, argent).
      *  `pos` force la case d'arrivée (utilisé par `transitionBack`). */

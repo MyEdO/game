@@ -27357,5 +27357,29 @@
     }
    }
   ]
+ },
+ "regions": {
+  "terres-de-l-arene": [
+   "Les Terres de l’Arène",
+   [
+    "arene-hub",
+    "arene-exp-foret",
+    "arene-exp-marais",
+    "arene-exp-village",
+    "arene-zone1",
+    "arene-zone2",
+    "arene-zone3",
+    "arene-zone4",
+    "arene-zone5",
+    "arene-zone6",
+    "arene-zone7",
+    "arene-zone8",
+    "arene-zone9",
+    "arene-zone10",
+    "arene-zone11",
+    "arene-zone12",
+    "arene-zone13"
+   ]
+  ]
  }
 }

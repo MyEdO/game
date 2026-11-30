@@ -30,6 +30,7 @@ import { FORMAT_SAVE } from './formats.generated';
 import { exigerUnRefus, parseSceneDeProjet } from '../worldMap';
 import { z } from 'zod';
 import { sceneEntitySchema, sceneSchema } from '../../data/schemas/defs-scenes/scene';
+import { regionsDuPaquetSchema } from '../../data/schemas/defs-scenes/projet';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
@@ -164,7 +165,9 @@ const lieuDuMembreSchema = z.strictObject({
  *  (`parseSceneDeProjet`), le lieu d'un membre de réserve par la sienne (`lieuDuMembreSchema`), ou une entité qu'une
  *  instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
-  const scenes = [...(data.scene ? [data.scene] : []), ...(data.campaignDoc?.scenes ?? [])];
+  const paquet = data.campaignDoc;
+  const scenes = [...(data.scene ? [data.scene] : []), ...(paquet?.scenes ?? [])];
+  if (paquet?.regions !== undefined && !parserSousCatalogue(regionsDuPaquetSchema, paquet, cat).success) return true;
   const lieux = (data.compagnies ?? []).flatMap((c) => c.reserve.flatMap((m) => (m.lieu ? [m.lieu] : [])));
   if (!lieux.every((l) => parserSousCatalogue(lieuDuMembreSchema, l, cat).success)) return true;
   const entites = Object.values(data.sceneInstances ?? {}).flatMap((m) => m.entitesChangees ?? []);

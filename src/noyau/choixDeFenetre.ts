@@ -267,7 +267,7 @@ const choixDuMarche = (fenetre: FenetreDuMarche) => {
       const achat = brouillon(s);
       return achat ? [ouverte(true, libelleDuChoix(fenetre, 'acheter'), devisDeLAchat(s, formule(), achat).refus)] : [];
     }),
-    vendre: reglage(fenetre, 'vendre', (s) => lots(s, (porteur) => formule().refusDuPorteur(s, porteur))),
+    vendre: reglage(fenetre, 'vendre', (s) => lots(s, (porteur, cargoId) => formule().refusDuPorteur(s, porteur) ?? formule().refusDeVente(s, cargoId))),
     jeter: reglage(fenetre, 'jeter', (s) => lots(s, (porteur, cargoId) => formule().refusDuPorteur(s, porteur) ?? formule().refusDeBradage(s, cargoId))),
   };
 };

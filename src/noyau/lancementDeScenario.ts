@@ -11,8 +11,9 @@ import type { Combatant } from '../engine/types';
 import type { MassBattleSpec } from '../engine/massBattle';
 import type { Money } from '../engine/money';
 import type { Scene } from './monde/scene';
-import { quaiDuGroupe, type WorldMap } from './worldMap';
+import { exigerLesRegionsDuPaquet, quaiDuGroupe, type WorldMap } from './worldMap';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
+import type { RegionsDeProjet } from '../data/schemas/defs-scenes/projet';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { CampaignDoc, CampaignVessel } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -30,6 +31,7 @@ export interface ContenuDeScenario {
   extraScenes?: Scene[];
   /** Carte du monde du scénario (#T2 Voyage). */
   worldMap?: WorldMap;
+  regions?: RegionsDeProjet;
   /** Bloc narratif du scénario (presets de PNJ/affaires/indices) — posé au chargement (`chargerLeProjet`)
    *  pour que les `presetId` des entités de scène résolvent (#671). */
   narratif?: NarratifBlock;
@@ -55,12 +57,14 @@ export interface LancementDeScenario extends ContenuDeScenario {
  *  `identite` (`LancementDeScenario.projet`) : constructeur UNIQUE du lancement d'un paquet de scènes, celui d'une
  *  campagne lancée (`campagneDuJeu`, lancée par le pont d'un hôte) comme celui de l'essai d'une scène éditée
  *  (`essaiDeLaScene`, `edition/session.ts`). */
-export function lancementDuProjet(projet: { scenes: Scene[]; worldMap?: WorldMap | null; narratif?: NarratifBlock }, party: Combatant[], entree: string, identite: CampaignDoc['projet']): LancementDeScenario {
+export function lancementDuProjet(projet: Pick<CampaignDoc, 'scenes' | 'worldMap' | 'regions'> & { narratif?: NarratifBlock }, party: Combatant[], entree: string, identite: CampaignDoc['projet']): LancementDeScenario {
   const scene = projet.scenes.find((s) => s.id === entree);
   if (!scene) throw new Error(`lancementDuProjet : scène d’entrée « ${entree} » absente (${projet.scenes.map((s) => s.id).join(', ')})`);
   return {
     party, scene, extraScenes: projet.scenes.filter((s) => s !== scene),
-    ...(projet.worldMap ? { worldMap: projet.worldMap } : {}), narratif: projet.narratif, projet: identite,
+    ...(projet.worldMap ? { worldMap: projet.worldMap } : {}),
+    ...(projet.regions ? { regions: projet.regions } : {}),
+    narratif: projet.narratif, projet: identite,
   };
 }
 
@@ -75,10 +79,15 @@ function exigerLeCombatDirect(get: Get, scene: Scene, rencontre: string | undefi
 /** POSE du lancement : la porte du projet joué (`exigerUnProjetJouable`) et celle de son combat direct
  *  (`exigerLeCombatDirect`), avant toute écriture, puis groupe, projet ou scène. */
 export function poserLeLancement(get: Get, l: LancementDeScenario): void {
-  exigerUnProjetJouable([l.scene, ...(l.extraScenes ?? [])], l.worldMap, l.narratif, get().catalogue);
+  const scenes = [l.scene, ...(l.extraScenes ?? [])];
+  const { catalogue } = get();
+  exigerUnProjetJouable(scenes, l.worldMap, l.narratif, catalogue);
+  exigerLesRegionsDuPaquet(scenes, l.regions, catalogue);
   exigerLeCombatDirect(get, l.scene, l.combatDirect);
   get().fixerLeGroupe(l.party);
-  if (l.projet || l.extraScenes?.length || l.worldMap || l.narratif) get().chargerLeProjet({ scenes: [l.scene, ...(l.extraScenes ?? [])], entryId: l.scene.id, worldMap: l.worldMap ?? null, narratif: l.narratif, projet: l.projet });
+  if (l.projet || l.extraScenes?.length || l.worldMap || l.regions || l.narratif) {
+    get().chargerLeProjet({ scenes, entryId: l.scene.id, worldMap: l.worldMap ?? null, regions: l.regions, narratif: l.narratif, projet: l.projet });
+  }
   else get().lancerLaScene(l.scene);
 }
 

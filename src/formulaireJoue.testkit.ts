@@ -219,7 +219,7 @@ function unionDuChoix(ancre: { noeud: unknown; donnee: unknown } | undefined, ch
  *  (`poser`). Le geste d'un élément de liste à son rang (`rang` : « Ajouter », « Retirer », « Monter ») écrit la liste
  *  qui le porte, au chemin de celle-ci, sa valeur lue après lui ; l'ajout d'une clé à un record à clé ouverte (`cle`,
  *  la saisie de sa clé) écrit de même le record. */
-interface Offre { id: string; jeu: Jeu; saisie: string; chemin: Segment[]; valeur: unknown; emporte: boolean; rang?: true; cle?: true; repli?: Jeu; poser?: (valeur: unknown) => Jeu }
+interface Offre { id: string; jeu: Jeu; saisie: string; chemin: Segment[]; valeur: unknown; emporte: boolean; rang?: true; cle?: true; ajoutsDeCles?: Jeu[]; repli?: Jeu; poser?: (valeur: unknown) => Jeu }
 
 /** Au plus autant de gestes joués : la boucle se termine même si un formulaire en ouvrait sans fin. */
 const GESTES_AU_PLUS = 4000;
@@ -248,9 +248,13 @@ const ajoutAuRang = (id: string, chemin: readonly Segment[]): boolean => {
   return typeof chemin[chemin.length - 1] === 'number' && (id === ajout || id.startsWith(`${ajout}/`));
 };
 
+const ajoutDeCleDuRecord = (id: string, chemin: unknown, valeur: unknown): boolean =>
+  Array.isArray(chemin) && typeof chemin[chemin.length - 1] === 'string' && Array.isArray(valeur)
+  && id === `valeur/${chemin.slice(0, -1).join('/')}/ajouter`;
+
 /** Les offres du geste `valeur` des éléments `elements` d'un porteur au banc `banc` : un bouton qui pose une valeur
  *  (« Ajouter »), ou qui ajoute, retire ou monte un élément de liste à son rang (`Offre.rang`) ; la première valeur non pressée
- *  d'un choix, qui emporte des champs si elle choisit une variante (son id n'est pas celui de son chemin) ; un
+ *  d'un choix ou toutes les clés qu'un record de listes propose à l'ajout ; un
  *  formulaire, sa saisie remplie (`valeurSaisie`). Un retrait (« Retirer »,
  *  « Aucune ») hors d'un élément de liste ne pose aucune valeur et ne s'offre pas. */
 function offres<S, Z, G extends { geste: string }>(banc: BancDuFormulaire<S, Z, G>, elements: readonly Element[]): Offre[] {
@@ -269,7 +273,10 @@ function offres<S, Z, G extends { geste: string }>(banc: BancDuFormulaire<S, Z, 
       const [ecrit, pose] = (b && 'args' in b.jeu ? b.jeu.args.slice(1) : [[]]) as [Segment[], unknown];
       const rang = ajoutAuRang(e.id, ecrit);
       const [chemin, valeur] = rang ? [ecrit.slice(0, -1), []] : [ecrit, pose];
-      return b ? [{ id: e.id, jeu: b.jeu, saisie: 'saisieChoix', chemin, valeur, emporte: e.id !== `valeur/${chemin.join('/')}`, ...(rang ? { rang: true as const } : {}) }] : [];
+      const ajoutsDeCles = ajoutDeCleDuRecord(e.id, ecrit, pose) ? e.valeurs.flatMap((v) =>
+        !v.presse && v.refus === null && 'type' in v.jeu && v.jeu.type === 'valeur'
+          && ajoutDeCleDuRecord(e.id, v.jeu.args[1], v.jeu.args[2]) ? [v.jeu] : []) : undefined;
+      return b ? [{ id: e.id, jeu: b.jeu, saisie: 'saisieChoix', chemin, valeur, emporte: e.id !== `valeur/${chemin.join('/')}`, ...(rang ? { rang: true as const } : {}), ...(ajoutsDeCles ? { ajoutsDeCles } : {}) }] : [];
     }
     if (e.type !== 'formulaire' || e.verbe !== 'valeur') return [];
     const [porteur, chemin, neuve, cle] = e.champs;
@@ -496,6 +503,16 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
     return suite;
   }
 
+  function jouerLesClesDuRecord(s: S, zones: Z, offre: Offre, ajouts: readonly Jeu[], out: EcritureJouee[]): S {
+    let suite = s;
+    for (const jeu of ajouts) {
+      const geste = valeurDuJeu(zones, s, jeu, offre.id);
+      const posee = ecrire(s, geste, offre.saisie, out);
+      if (suite === s && isDeepStrictEqual(auChemin(banc.porteur(posee, geste)?.donnee, geste.chemin), geste.valeur)) suite = posee;
+    }
+    return suite;
+  }
+
   function jouerLInspecteur(depart: S, out: EcritureJouee[], branches: readonly string[] = [''], jouees = new Set<string>(), tronquee: { oui: boolean; avant?: number } = { oui: false }): S {
     let s = depart;
     const deja = deLaPartie(empreintesJouees, out);
@@ -518,6 +535,10 @@ export function jeuDuFormulaire<S, Z, G extends { geste: string }>(banc: BancDuF
           ?? libres.reduce((a, o) => (o.chemin.length > a.chemin.length ? o : a), libres[0]);
         if (!offre) return s;
         jouees.add(offre.id);
+        if (offre.ajoutsDeCles) {
+          s = jouerLesClesDuRecord(s, zones, offre, offre.ajoutsDeCles, out);
+          break;
+        }
         const champ = explore ? champDe(s, offre.jeu, offre.chemin) : undefined;
         const choixDeVariante = offre.emporte && offre.saisie === 'saisieChoix';
         // Sous un champ que dit le banc, une offre déjà jouée se lit à l'offre même : son geste ne s'en tire pas.

@@ -123,7 +123,7 @@
     "id": "4e/activites#tableau-des-evenements-d100",
     "type": "raw.manifest",
     "label": "Tableau des Événements (d100)",
-    "bloque": "Mauvaise récolte (LDB 22 l.64, CRB 046 l.89) : le prix des aliments double au lieu cartographié du tirage pour la prochaine aventure. La carte ne désigne pas les autres lieux de la région touchée, ni le lieu du tirage hors carte. L'interdiction des Revenus aux Ruraux est jouée."
+    "bloque": "Mauvaise récolte (LDB 22 l.64, CRB 046 l.89) : l’éditeur de projet permet de rattacher les scènes à une région. Dans la région du tirage, le prix des aliments double chez le marchand, à l’auberge, à l’avitaillement et pour les cargaisons alimentaires en halle ou au port. Avec une hausse régionale en cours, ces transactions payantes sont refusées lorsque leur région est inconnue. L’interdiction des Revenus aux Ruraux est jouée. Restent à renseigner les régions des projets publiés et à couvrir les transactions alimentaires hors de ces parcours."
   },
   {
     "id": "4e/activites#meteo-defavorable",

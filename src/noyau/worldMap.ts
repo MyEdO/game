@@ -12,10 +12,11 @@
  */
 import type { IconId } from '../data/schemas/icons';
 import type { Scene } from './monde/scene';
-import type { CampaignVessel } from './etat';
+import type { CampaignVessel, EtatDeJeu } from './etat';
 import { milieuDeLaCoque } from '../engine/coque';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
+import type { RegionsDeProjet } from '../data/schemas/defs-scenes/projet';
 import type { z } from 'zod';
 import type {
   landMarketProfileSchema,
@@ -295,6 +296,27 @@ export function marcheDuLieu(place: MapPlace): LandMarketProfile | undefined {
 /** Le lieu où se tient le groupe (`lieu`), `undefined` en route ou hors carte. */
 export function lieuDuGroupe(s: { lieu: string | null; worldMap: WorldMap | null }): MapPlace | undefined {
   return s.lieu && s.worldMap ? placeById(s.worldMap, s.lieu) : undefined;
+}
+
+function regionDeLaScene(regions: RegionsDeProjet | undefined, id: string | undefined): string | undefined {
+  return id === undefined ? undefined : Object.entries(regions ?? {}).find(([, [, scenes]]) => scenes.includes(id))?.[0];
+}
+
+/** CRB 046 l.5, l.89 ; LDB 22 l.64 */
+export function regionDuLieu(s: Pick<EtatDeJeu, 'campaignDoc' | 'worldMap'>, lieuId: string | undefined): string | undefined {
+  const lieu = lieuDuGroupe({ lieu: lieuId ?? null, worldMap: s.worldMap });
+  return regionDeLaScene(s.campaignDoc?.regions, lieu?.scene.id);
+}
+
+/** CRB 046 l.5, l.89 ; LDB 22 l.64 */
+export function regionDuGroupe(s: Pick<EtatDeJeu, 'campaignDoc' | 'enSceneDepuis' | 'lieu' | 'lieuOuvert' | 'scene' | 'travelPlan' | 'worldMap'>): string | undefined {
+  const regions = s.campaignDoc?.regions;
+  if (!regions) return undefined;
+  const lieu = s.lieuOuvert ? lieuDuGroupe(s) : undefined;
+  if (lieu) return regionDeLaScene(regions, lieu.scene.id);
+  if (s.travelPlan && s.enSceneDepuis === null) return undefined;
+  const sceneId = s.scene?.id;
+  return regionDeLaScene(regions, sceneId) ?? regionDeLaScene(regions, lieuDeLaScene(s.worldMap, sceneId)?.scene.id);
 }
 
 /** MSRC 7 l.109-111 */
@@ -611,7 +633,7 @@ export function declutterPositions(
 // auto-suffisant, #765 ; enveloppe PLATE depuis #1467 L1b, posée par la fabrique `document()` depuis
 // #1552). Aucun numéro de forme : `projetSchema` est le contrôle de format (#2404).
 import { validerFormeVivante, rapportDeFautes, lieuDe, cheminLisible, type Faute, type RefusDeFormeVivante } from '../data/schemas/validate';
-import { projetSchema } from '../data/schemas/defs-scenes/projet';
+import { projetSchema, regionsDuPaquetSchema } from '../data/schemas/defs-scenes/projet';
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
 import type { SourceRef } from '../data/schemas/grammaire/valeurs';
 import { versDisque } from '../data/schemas/grammaire/prose';
@@ -641,6 +663,7 @@ export interface ProjectIdentite {
 export interface ProjectDoc extends ProjectIdentite {
   scenes: Scene[];
   worldMap?: WorldMap;
+  regions?: RegionsDeProjet;
   /** Axes de forces et faiblesses déclarés par le projet (#409, ids de `src/data/axes.json`).
    *  La lecture de projets existants garde le champ facultatif. */
   activeAxes?: string[];
@@ -667,7 +690,7 @@ export interface ProjectDoc extends ProjectIdentite {
 export function documentDeProjet(
   identite: ProjectIdentite,
   scenes: Scene[],
-  { worldMap, activeAxes, narratif }: { worldMap?: WorldMap | null; activeAxes?: string[]; narratif: NarratifBlock },
+  { worldMap, regions, activeAxes, narratif }: { worldMap?: WorldMap | null } & Pick<ProjectDoc, 'regions' | 'activeAxes' | 'narratif'>,
 ): ProjectDoc {
   const { id, type, label, ...resteDeLIdentite } = identite;
   return {
@@ -679,6 +702,7 @@ export function documentDeProjet(
     scenes,
     ...(worldMap ? { worldMap } : {}),
     ...(activeAxes ? { activeAxes } : {}),
+    ...(regions ? { regions } : {}),
   };
 }
 
@@ -764,7 +788,7 @@ export function parseProject(data: unknown, cat: Catalogue = catalogueDuProcessu
   const doc = data as ProjetProuve;
 
   // Carte et lieux NEUFS : les ports se résolvent sur la copie, jamais sur le document reçu.
-  const { scenes, worldMap: carteRecue, activeAxes, narratif, ...identite } = doc;
+  const { scenes, worldMap: carteRecue, regions, activeAxes, narratif, ...identite } = doc;
   const worldMap = carteRecue && {
     ...carteRecue,
     places: carteRecue.places.map((p) => {
@@ -772,7 +796,13 @@ export function parseProject(data: unknown, cat: Catalogue = catalogueDuProcessu
       return port ? { ...p, port: resolvePortRef(port) } : lieu;
     }),
   };
-  return { ...identite, scenes: scenes.map(normalizeScene), worldMap, activeAxes, narratif };
+  return { ...identite, scenes: scenes.map(normalizeScene), worldMap, activeAxes, narratif, ...(regions ? { regions } : {}) };
+}
+
+export function exigerLesRegionsDuPaquet(scenes: readonly Scene[], regions: RegionsDeProjet | undefined, cat: Catalogue): void {
+  if (regions === undefined) return;
+  const refus = validerFormeVivante(regionsDuPaquetSchema, { scenes, regions }, cat);
+  if (refus) throw refusDeFormeVivante('Projet', refus);
 }
 
 /**

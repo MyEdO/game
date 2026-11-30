@@ -188,6 +188,7 @@ import { dataLabel } from '../data';
 import { listeEt, t, type MsgKey } from '../i18n';
 import { lieuDuGroupe, offresDeLAubergeDeScene, type OffreDuRepos } from './worldMap';
 import { hebergementsDuLieu, refusDuServiceFerme } from './lieuFlow';
+import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
 import { refuserGeste } from './refusVisible';
 import { garanti } from '../lib/garanti';
 import { libelleDuLitteral } from './libelles';
@@ -543,9 +544,9 @@ const PRIX_DU_LIVRE = {
 
 /** Le prix d'une nuit (ou d'un repas) de l'offre `offre` : son `prix` absolu, sinon le prix du livre × le facteur de
  *  la qualité `qualite`. Source UNIQUE du prix d'une offre : note du repos (`partsDuRepos`) et affichage. LDB 66 l.5 */
-export function prixDeLOffre(offre: OffreDuRepos, qualite: QualiteDeRepos): Money {
-  if (offre.prix) return fromBrass(toBrass(toMoney(offre.prix)));
-  return fromBrass(Math.ceil(PRIX_DU_LIVRE[offre.id] * QUALITE_DU_REPOS[qualite].prix));
+export function prixDeLOffre(offre: OffreDuRepos, qualite: QualiteDeRepos, facteur = 1): Money {
+  if (offre.prix) return fromBrass(toBrass(toMoney(offre.prix)) * facteur);
+  return fromBrass(Math.ceil(PRIX_DU_LIVRE[offre.id] * QUALITE_DU_REPOS[qualite].prix * facteur));
 }
 
 /** L'offre `id` de la nuit `p`, `undefined` si elle n'y est pas offerte. */
@@ -750,12 +751,24 @@ export function gesteDuRepos(s: Jeu, hebergementId?: string): GesteFermable {
   return { geste: { verbe: 'ouvrirLeRepos', args: hebergementId === undefined ? [] : [hebergementId] }, refus: refusDuRepos(s, hebergementId) };
 }
 
-/** Ouvre la modale de Repos avec une OFFRE de lieux (effet, halte de voyage, bouton de Repos). */
+/** Ouvre la modale de Repos avec une OFFRE de lieux (effet, halte de voyage, bouton de Repos).
+ *  LDB 22 l.64 ; CRB 046 l.89 ; LDB 66 l.12-16 */
 export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
   const st = get();
   if (motifDuReposClos(st)) return;
   const places = { ...(opts.places ?? { maison: true, camp: true }) }; // #2097
-  const nuit = { places, offres: places.auberge ? structuredClone(opts.offres ?? offresDeLAubergeDeScene()) : [] };
+  const quality = opts.quality ?? 'normale';
+  const offres = places.auberge ? structuredClone(opts.offres ?? offresDeLAubergeDeScene()) : [];
+  const refusAliments = places.auberge ? refusDuPrixDesAliments(st) : null;
+  const repasRefuse = refusAliments && offres.some((offre) => offre.id === 'repas' && toBrass(prixDeLOffre(offre, quality)) > 0)
+    ? refusAliments : null;
+  const facteurAliments = places.auberge ? facteurDuPrixDesAliments(st) : 1;
+  const nuit = {
+    places,
+    offres: repasRefuse ? offres.filter(({ id }) => id !== 'repas')
+      : facteurAliments === 1 ? offres
+      : offres.map((offre) => offre.id === 'repas' ? { ...offre, prix: prixDeLOffre(offre, quality, facteurAliments) } : offre),
+  };
   // Le couchage par défaut : la chambre de troupe si la nuit en offre une, sinon le premier couchage hors chambre.
   const offre = chambreDeTroupe(nuit);
   const chambres = offre ? appariementEnChambres(st.party, offre) : {};
@@ -769,7 +782,8 @@ export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
   const logPatch = opts.travelDay && st.travelPlan
     ? { travelPlan: { ...st.travelPlan, log: [...(st.travelPlan.log ?? []), opts.travelDay] } }
     : {};
-  set({ ...logPatch, pendingRest: { ...nuit, lieu: opts.lieu, quality: opts.quality ?? 'normale', days: Math.max(1, opts.days ?? 1), perHero, phase: 'setup', travelHalt: opts.travelHalt, travelMarch: opts.travelMarch } });
+  set({ ...logPatch, pendingRest: { ...nuit, lieu: opts.lieu, quality, days: Math.max(1, opts.days ?? 1), perHero, phase: 'setup', travelHalt: opts.travelHalt, travelMarch: opts.travelMarch } });
+  if (repasRefuse) get().ecrireAuJournal(ligneDeTexte(repasRefuse));
 }
 
 /** Le dormeur `pid` de la nuit à régler : un héros du groupe qui dort ici, tant que la nuit n'est pas réglée. */

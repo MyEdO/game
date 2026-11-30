@@ -3,20 +3,23 @@
  * `estOpDIntermede`), et le budget d'Activités, dépensé par un point unique. LDB 22 ; LDB 23 l.5 ; ADE II 8 l.65
  */
 import type { Get, Set } from './flowTypes';
+import type { Jeu } from './etat';
 import type { OpDIntermede } from '../engine/ops';
 import type { ActivityDef } from '../engine/activities';
 import type { InterludeHeroState } from './interludeFlow';
 import { activitesNettes, coutDeLActivite, offreDe } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { nomDeSource } from '../engine/faits';
+import { ligneDeTexte } from '../engine/journal';
 import { rangeesNommees } from '../data/effectTables';
 import { objetLePlusPrecieux, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { actorStatus } from '../engine/social';
 import { formatMoney, fromBrass, toBrass, toMoney } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { creditBourse } from './bourseFlow';
+import { pushReveal } from './combatEffects';
 import { ecrireActeur } from './monde/combatants';
-import { lieuDeLaScene, lieuDuGroupe } from './worldMap';
+import { regionDuGroupe } from './worldMap';
 import { t } from '../i18n';
 import { ouvrirLIncidentDeBete } from './incidentsDeBetesDInterlude';
 
@@ -26,10 +29,10 @@ type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGro
 
 type OpDuMarcheDIntermede = Extract<OpDIntermede, { op: 'modificateurDuMarche' }>;
 
-/** Une rangée influe sur l'échoppe commune, pour l'aventure. `lieu` ne désigne qu'un lieu cartographié. */
+/** CRB 046 l.5, l.89 ; LDB 22 l.64 */
 export type ModificateurDuMarcheDIntermede = Pick<OpDuMarcheDIntermede, 'prixDesAlimentsPct' | 'disponibiliteNonExotique'> & {
   source: string;
-  lieu?: string;
+  region?: string;
 };
 
 /** Un modificateur de la période : l'op d'intermède qui l'a posé, sans sa portée (`groupe` dit où il s'écrit), et la
@@ -45,8 +48,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   if (!itl) throw new Error(t('if.opHorsIntermede'));
   if (o.op === 'modificateurDuMarche') {
     const rangee = garanti(source, o.op, 'rangée du marché');
-    poserLeModificateurDuMarche(get, set, o, rangee);
-    return [];
+    return poserLeModificateurDuMarche(get, set, o, rangee);
   }
   if (o.op === 'incidentDeBete') {
     const rangee = garanti(source, o.op, 'rangée de l’incident');
@@ -74,16 +76,39 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   return [];
 }
 
-/** Une seule occurrence de cette rangée par marché de l'aventure, même si plusieurs héros la tirent. */
-function poserLeModificateurDuMarche(get: Get, set: Set, o: OpDuMarcheDIntermede, source: string): void {
+/** CRB 046 l.5, l.89 ; LDB 22 l.64 */
+function poserLeModificateurDuMarche(get: Get, set: Set, o: OpDuMarcheDIntermede, source: string): string[] {
   const s = get();
-  const lieu = o.auLieuDuTirage ? (lieuDuGroupe(s) ?? lieuDeLaScene(s.worldMap, s.scene?.id))?.id : undefined;
-  if (o.auLieuDuTirage && lieu === undefined) return;
-  if (s.modificateursDuMarcheDIntermede.some((m) => m.source === source && m.lieu === lieu)) return;
+  const region = o.aLaRegionDuTirage ? regionDuGroupe(s) : undefined;
+  if (o.aLaRegionDuTirage && region === undefined) {
+    const texte = t('if.marcheRegionInconnue');
+    pushReveal(set, { kind: 'effet', title: t('if.drawTitle'), lines: [ligneDeTexte(texte)] }, { purpose: 'interlude' });
+    return [texte];
+  }
   const { prixDesAlimentsPct, disponibiliteNonExotique } = o;
+  const dejaPose = s.modificateursDuMarcheDIntermede.some((m) => m.region === region && (region === undefined
+    ? m.source === source
+    : m.prixDesAlimentsPct === prixDesAlimentsPct && m.disponibiliteNonExotique === disponibiliteNonExotique));
+  if (dejaPose) return [];
   set({ modificateursDuMarcheDIntermede: [
-    ...s.modificateursDuMarcheDIntermede, { source, lieu, prixDesAlimentsPct, disponibiliteNonExotique },
+    ...s.modificateursDuMarcheDIntermede, { source, region, prixDesAlimentsPct, disponibiliteNonExotique },
   ] });
+  return [];
+}
+
+export function modificateursDuMarche(s: Jeu, position?: { region: string | undefined }): ModificateurDuMarcheDIntermede[] {
+  const region = position ? position.region : regionDuGroupe(s);
+  return s.modificateursDuMarcheDIntermede.filter((effet) => effet.region === undefined || effet.region === region);
+}
+
+export function refusDuPrixDesAliments(s: Jeu, position?: { region: string | undefined }): string | null {
+  const hausseRegionale = s.modificateursDuMarcheDIntermede.some((m) => m.region !== undefined && (m.prixDesAlimentsPct ?? 0) > 0);
+  const region = position ? position.region : regionDuGroupe(s);
+  return hausseRegionale && region === undefined ? t('if.prixDesAlimentsRegionInconnue') : null;
+}
+
+export function facteurDuPrixDesAliments(s: Jeu, position?: { region: string | undefined }): number {
+  return modificateursDuMarche(s, position).reduce((facteur, effet) => facteur * (1 + (effet.prixDesAlimentsPct ?? 0) / 100), 1);
 }
 
 /** Vide les planques des héros `heroIds` ; sous `objetSousLeButin` sous de cuivre de butin (planque absente comprise),

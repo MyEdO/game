@@ -4,6 +4,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../hote/catalogue';
+import { zonesDeLEcran } from '../hote/ecran';
+import { envoyerLIntention, intentionDuGeste, lireGeste } from '../hote/geste';
+import { fenetreADessiner } from '../hote/gestes';
+import { projeter } from '../hote/projection';
+import { SANS_ROSTER } from '../hote/roster';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { createHero } from '../engine/character';
 import { effetActif } from '../engine/conditions';
@@ -11,12 +16,14 @@ import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
+import { t } from '../i18n';
 import { draineCascade } from './cascade.testkit';
 import { etatInitialDuJeu } from './etat';
 import { poseSansEffet } from './interlude.testkit';
 import { interludeEnVue } from './interludeEnVue';
-import { contexteDAchat, devisDuPanier, prixDeLigne } from './merchantFlow';
+import { contexteDAchat, devisDuPanier, lignesDAchat, prixDeLigne } from './merchantFlow';
 import { marchandEnVue } from './marchandEnVue';
+import { emptyNarratif } from './monde/campaignNarratif';
 import { emptyScene } from './monde/scene';
 import { creerPartie, type EntreesDeLaPartie, type Partie } from './partie';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
@@ -28,15 +35,22 @@ const FORGE = { id: 'forge', kind: { id: 'forgeron' }, label: 'Forge du Bourg' }
 const TITULAIRE = 'titulaire-du-rabais';
 const PAYEUR = 'payeur-du-panier';
 
-function preparerLaPartie(services: PlaceService[] = [FORGE], progression: '4e' | '5e' = '5e') {
-  const entrees: EntreesDeLaPartie = {
-    graine: 7, catalogue: composerLeJeu({ 'marche-mode': 'sans-disponibilite' }),
+function entreesDuMarche(graine = 7): EntreesDeLaPartie {
+  return {
+    graine, catalogue: composerLeJeu({ 'marche-mode': 'sans-disponibilite' }),
     cadence: 'manuel', desFixes: true, persisterLeHeros: () => {},
   };
-  const party = [TITULAIRE, PAYEUR].map((id) => withBourseMoney(createHero({
-    idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: progression === '5e' ? 'soldat-5e' : 'soldat', label: id,
-    id, seed: 7, progression: progression === '5e' ? progression : undefined,
-  }), { gold: 100, silver: 0, brass: 0 }, idsDeTest));
+}
+
+function preparerLaPartie(services: PlaceService[] = [FORGE], progression: '4e' | '5e' | 'mixte' = '5e') {
+  const entrees = entreesDuMarche();
+  const party = [TITULAIRE, PAYEUR].map((id) => {
+    const cinquieme = progression === '5e' || (progression === 'mixte' && id === TITULAIRE);
+    return withBourseMoney(createHero({
+      idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: cinquieme ? 'soldat-5e' : 'soldat', label: id,
+      id, seed: 7, progression: cinquieme ? '5e' : undefined,
+    }), { gold: 100, silver: 0, brass: 0 }, idsDeTest);
+  });
   const partie = creerPartie({
     ...etatInitialDuJeu(), screen: 'campaign', party, lieu: LIEU, scene: emptyScene('place', 2, 2), lieuOuvert: true,
     worldMap: { id: 'carte', label: 'Carte', routes: [], places: [
@@ -135,7 +149,7 @@ describe('rabais personnel du marché d’intermède', () => {
   });
 });
 
-/** Les deux éditions déclarent leurs propres facteurs. La récolte ne sort pas du lieu cartographié. */
+/** LDB 22 l.62-64 ; CRB 046 l.5, l.89 */
 describe('conditions du marché pour la prochaine aventure', () => {
   const ALIMENT = 'nourriture-courses-journee';
   const BOISSON = 'biere-pinte';
@@ -143,8 +157,14 @@ describe('conditions du marché pour la prochaine aventure', () => {
   const EXOTIQUE = 'miroir-a-main';
   const PREMIER = 'marchand-du-bourg';
   const SECOND = 'autre-marchand-du-bourg';
+  const AUTRE_BOURG = 'autre-bourg';
+  const HORS_REGION = 'hors-region';
+  const ICI_INCONNU = 'lieu-sans-region';
+  const ANNEXE = 'annexe';
 
-  function monterLeMarche(edition: '4e' | '5e', services = [FORGE], argentDuPayeur?: number, mj = false) {
+  const commerceDe = (id: string) => `commerce-${id}`;
+
+  function monterLeMarche(edition: '4e' | '5e' | 'mixte', services = [FORGE], argentDuPayeur?: number, mj = false, lieu: string | null = LIEU) {
     const { partie, entrees } = preparerLaPartie(services, edition);
     const scene = structuredClone(partie.etat().scene!);
     scene.ambientLight = 'jour';
@@ -161,7 +181,25 @@ describe('conditions du marché pour la prochaine aventure', () => {
     const etat = chargerLaSave(copie).etat;
     const party = etat.party.map((h) => h.id === PAYEUR && argentDuPayeur !== undefined
       ? withBourseMoney(h, fromBrass(argentDuPayeur), idsDeTest) : h);
-    return creerPartie({ ...etat, party, scene, net: { ...etat.net, ...(mj ? { gmSeat: 0 } : {}) } }, entrees);
+    const carte = etat.worldMap!;
+    const bourg = carte.places[0];
+    const autresLieux = [AUTRE_BOURG, HORS_REGION, ICI_INCONNU];
+    const worldMap = lieu === null ? null : { ...carte, places: [
+      { ...bourg, poi: [{ id: ANNEXE, label: 'Annexe', pos: { x: 5, y: 5 }, sceneId: { id: ANNEXE } }] },
+      ...autresLieux.map((id) => ({ ...bourg, id, scene: { id } })),
+    ] };
+    return creerPartie({
+      ...etat, party, scene, lieu, lieuOuvert: lieu !== null, worldMap,
+      campaignDoc: {
+        scenes: [scene, ...[...autresLieux, ANNEXE].map((id) => ({
+          ...emptyScene(id, 2, 2), ambientLight: 'jour' as const,
+          entities: scene.entities.filter((e) => e.id === PREMIER).map((e) => ({ ...e, id: commerceDe(id) })),
+        }))],
+        regions: { reikland: ['Reikland', [scene.id, AUTRE_BOURG]], ostland: ['Ostland', [HORS_REGION]] },
+        startSceneId: scene.id, narratif: emptyNarratif(), projet: null, worldMap,
+      },
+      net: { ...etat.net, ...(mj ? { gmSeat: 0 } : {}) },
+    }, entrees);
   }
 
   function tirer(partie: Partie, source: string, cible: 'personnage' | 'region') {
@@ -177,40 +215,144 @@ describe('conditions du marché pour la prochaine aventure', () => {
   }
 
   it.each([
-    ['4e', 'meteo-defavorable', 'personnage', 12],
-    ['5e', 'inclement-weather', 'region', 15],
-    ['5e', 'local-crop-failure', 'region', 20],
-  ] as const)('%s, %s : pose un seul facteur pour les aliments puis le purge à l’intermède suivant', (edition, source, cible, prix) => {
-    const partie = monterLeMarche(edition);
+    ['4e', 'meteo-defavorable', 'personnage', 12, undefined],
+    ['5e', 'inclement-weather', 'region', 15, undefined],
+    ['4e', 'mauvaise-recolte', 'personnage', 20, 'reikland'],
+    ['5e', 'local-crop-failure', 'region', 20, 'reikland'],
+  ] as const)('%s, %s : tarifie les aliments selon sa portée jusque dans la sauvegarde', (edition, source, cible, prix, region) => {
+    let partie = monterLeMarche(edition);
     try {
       tirer(partie, source, cible);
-      const avant = partie.etat();
-      expect(avant.modificateursDuMarcheDIntermede).toHaveLength(1);
-      expect(avant.modificateursDuMarcheDIntermede[0]?.source).toBe(source);
-      const lue = lireSave(exporterLaSauvegarde(snapshotSave(avant, '2026-11-30T00:00:00Z')), null);
-      if (typeof lue === 'string') throw new Error(lue);
-      expect(chargerLaSave(lue).etat.modificateursDuMarcheDIntermede).toEqual(lue.data.modificateursDuMarcheDIntermede);
+      const effets = partie.etat().modificateursDuMarcheDIntermede;
+      expect(effets).toHaveLength(1);
+      expect(effets[0]?.source).toBe(source);
+      expect(effets[0]?.region).toBe(region);
       partie.envoyer({ type: 'jouerAction', args: [PREMIER, 'commercer'] });
       partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterAuPanier', ALIMENT] });
       partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterAuPanier', BOISSON] });
+      const lue = lireSave(exporterLaSauvegarde(snapshotSave(partie.etat(), '2026-11-30T00:00:00Z')), null);
+      if (typeof lue === 'string') throw new Error(lue);
+      const reprise = chargerLaSave(lue);
+      partie.fermer();
+      partie = creerPartie(reprise.etat, entreesDuMarche(reprise.graine));
       const s = partie.etat();
+      expect(s.modificateursDuMarcheDIntermede).toEqual(effets);
       expect(toBrass(marchandEnVue(s)!.panier.total)).toBe(prix + 3);
-      if (source === 'local-crop-failure') {
-        const commerceHorsLieu = { ...s.merchant!, entityId: 'hors-du-bourg' };
-        const hors = { ...s, lieu: null, scene: emptyScene('hors-du-bourg', 2, 2) };
-        expect(toBrass(devisDuPanier(commerceHorsLieu, contexteDAchat(hors, commerceHorsLieu)).total)).toBe(13);
-        const carte = s.worldMap!;
-        const memeScene = { ...s, lieu: 'autre-bourg', worldMap: {
-          ...carte, places: [...carte.places, { ...carte.places[0], id: 'autre-bourg' }],
-        } };
-        expect(toBrass(devisDuPanier(s.merchant!, contexteDAchat(memeScene, s.merchant!)).total)).toBe(13);
-      }
+
+      const m = s.merchant!;
+      const totalAvec = (etat: typeof s) => toBrass(devisDuPanier(m, contexteDAchat(etat, m)).total);
+      expect(totalAvec({ ...s, lieu: AUTRE_BOURG })).toBe(prix + 3);
+      expect(totalAvec({ ...s, lieu: HORS_REGION })).toBe(region ? 13 : prix + 3);
+      expect(totalAvec({ ...s, lieu: ICI_INCONNU })).toBe(region ? 13 : prix + 3);
+      expect(totalAvec({ ...s, lieu: null, worldMap: null })).toBe(prix + 3);
+      expect(totalAvec({ ...s, lieu: null, scene: emptyScene(ANNEXE, 2, 2) })).toBe(prix + 3);
       partie.envoyer({ type: 'fenetreFermer', args: ['marchand'] });
       partie.envoyer({ type: 'fenetreValider', args: ['interlude'] });
       partie.envoyer({ type: 'fenetreValider', args: ['interlude'] });
       expect(partie.etat().modificateursDuMarcheDIntermede).toHaveLength(1);
       partie.etat().ouvrirLInterlude(1);
       expect(partie.etat().modificateursDuMarcheDIntermede).toEqual([]);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it.each([
+    { lieu: null, region: 'reikland', toutResoudre: false },
+    { lieu: ICI_INCONNU, region: undefined, toutResoudre: false },
+    { lieu: ICI_INCONNU, region: undefined, toutResoudre: true },
+  ])('joue la récolte au lieu $lieu avec Tout résoudre : $toutResoudre', ({ lieu, region, toutResoudre }) => {
+    const partie = monterLeMarche('5e', [FORGE], undefined, false, lieu);
+    try {
+      partie.etat().ouvrirLInterlude(1);
+      const tirage = partie.etat().pendingCascade?.participants[0];
+      expect(tirage).toMatchObject({ kind: 'evenementRegional' });
+      const de = tableDIntermede(tirage!.table!.tableId).entries.find((r) => r.id === 'local-crop-failure')!.min;
+      partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascadeTirage', de, tirage!.id] });
+      if (toutResoudre) partie.envoyer({ type: 'jetLancer', args: ['cascade'] });
+      else partie.envoyer({ type: 'jetValider', args: ['cascade'] });
+
+      const s = partie.etat();
+      const vue = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
+      const zones = zonesDeLEcran(s, vue, fenetreADessiner(s), null, SANS_ROSTER, []);
+      const texte = t('if.marcheRegionInconnue');
+      const affichages = zones['fenetre.corps'].filter((e) => e.type === 'ligne' && e.texte === texte);
+      expect(affichages).toHaveLength(region || toutResoudre ? 0 : 1);
+      if (!region && !toutResoudre) {
+        expect(vue.fenetre).toMatchObject({ cle: 'cascade', etape: { genre: 'effet', interaction: 'affichage' } });
+        const continuer = zones['fenetre.gestes'].find((e) => e.type === 'bouton' && e.id === 'jetValider@cascade');
+        expect(continuer?.type).toBe('bouton');
+        if (continuer?.type !== 'bouton') throw new Error('Le bouton Continuer n’est pas offert');
+        envoyerLIntention(partie, intentionDuGeste(s, lireGeste(continuer.jeu)));
+        const cascade = partie.etat().pendingCascade;
+        expect(cascade?.participants[cascade.cursor]?.kind).toBe('evenementDInterlude');
+      }
+      draineCascade(partie.etat, 200, poseSansEffet);
+      expect(partie.etat().interlude?.phase).toBe('achats');
+      expect(partie.etat().modificateursDuMarcheDIntermede).toEqual(region ? [expect.objectContaining({ region })] : []);
+      expect(partie.etat().journal.filter((e) => e.sorte === 'ligne' && e.texte === texte)).toHaveLength(region ? 0 : 1);
+      partie.envoyer({ type: 'fenetreValider', args: ['interlude'] });
+      expect(partie.etat().interlude?.phase).toBe('activities');
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('un groupe mixte paie la hausse une fois quand les deux tables tirent la même récolte', () => {
+    const partie = monterLeMarche('mixte');
+    try {
+      partie.etat().ouvrirLInterlude(1);
+      draineCascade(partie.etat, 200, (etape) => {
+        const table = etape.table?.tableId;
+        if (table !== 'evenements-regionaux' && table !== 'tableau-des-evenements') return poseSansEffet(etape);
+        const source = table === 'evenements-regionaux' ? 'local-crop-failure' : 'mauvaise-recolte';
+        return tableDIntermede(table).entries.find((r) => r.id === source)!.min;
+      });
+      expect(partie.etat().modificateursDuMarcheDIntermede).toEqual([
+        expect.objectContaining({ source: 'local-crop-failure', region: 'reikland', prixDesAlimentsPct: 100 }),
+      ]);
+      partie.envoyer({ type: 'jouerAction', args: [PREMIER, 'commercer'] });
+      partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterAuPanier', ALIMENT] });
+      expect(toBrass(marchandEnVue(partie.etat())!.panier.total)).toBe(20);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('une transition ignore le lieu conservé et refuse seulement les aliments payants en région inconnue', () => {
+    let partie = monterLeMarche('5e');
+    try {
+      partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
+      tirer(partie, 'local-crop-failure', 'region');
+      partie.etat().quitterLaScene(ICI_INCONNU);
+      expect(partie.etat()).toMatchObject({ scene: { id: ICI_INCONNU }, lieu: LIEU, lieuOuvert: false });
+      partie.envoyer({ type: 'jouerAction', args: [commerceDe(ICI_INCONNU), 'commercer'] });
+      const s = partie.etat();
+      const devisIndeterminable = t('if.prixDesAlimentsRegionInconnue');
+      expect(lignesDAchat(s, s.merchant!).find((l) => l.id === ALIMENT)?.refus).toBe(devisIndeterminable);
+      const reprise = chargerLaSave(snapshotSave(s, '2026-11-30T00:00:00Z'));
+      partie.fermer();
+      partie = creerPartie({
+        ...reprise.etat, merchant: { ...reprise.etat.merchant!, cart: [{ id: ALIMENT, qty: 1 }] },
+      }, entreesDuMarche(reprise.graine));
+      const bourse = () => partie.etat().party.reduce((total, h) => total + toBrass(bourseOf(h)), 0);
+      const avant = bourse();
+      partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'payer', true] });
+      expect(bourse()).toBe(avant);
+      expect(marchandEnVue(partie.etat())!.panier.payer.refus).toBe(devisIndeterminable);
+      partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'retirerDuPanier', ALIMENT] });
+      partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterAuPanier', BOISSON] });
+      partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'payer', true] });
+      expect(bourse()).toBe(avant - 3);
+
+      partie.envoyer({ type: 'fenetreFermer', args: ['marchand'] });
+      partie.etat().quitterLaScene(AUTRE_BOURG);
+      expect(partie.etat().scene?.id).toBe(AUTRE_BOURG);
+      partie.envoyer({ type: 'jouerAction', args: [commerceDe(AUTRE_BOURG), 'commercer'] });
+      partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterAuPanier', ALIMENT] });
+      expect(toBrass(marchandEnVue(partie.etat())!.panier.total)).toBe(20);
+      partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'payer', true] });
+      expect(bourse()).toBe(avant - 3 - 20);
     } finally {
       partie.fermer();
     }
