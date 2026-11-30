@@ -1088,7 +1088,7 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
 }
 
 /** Raison du refus de lier le héros `heroId` au patron `patronId` (`null` : l'en délier) : composition close, héros ou
- *  patron qui n'est pas placé (`placeDuHeros`), le héros lui-même, un patron qui a lui-même un patron ou un héros qui a
+ *  patron qui n'est pas placé (`placeDuHeros`), le héros lui-même, un patron mort ou qui a lui-même un patron ou un héros qui a
  *  des Hommes de main (`hommesDeMainDe`), un patron d'une autre compagnie (`compagnieDeLaPlace`) ou d'un autre siège
  *  (`siegeDuHeros`), un héros mort qu'on lierait, un lien inchangé ; `null` s'il se lie. Verdict UNIQUE de
  *  `affecterAuPatron`. LDB 75 l.11, CRB 101 l.17 */
@@ -1102,6 +1102,7 @@ export function refusDAffecterAuPatron(s: Pick<Jeu, 'battle' | 'net' | 'party' |
     ?? (duPatron ? null : t('pf.hommeDeMain.horsDesPlaces'))
     ?? (patronId === heroId ? t('pf.hommeDeMain.soiMeme') : null)
     ?? (heros.patron === patronId ? t('pf.hommeDeMain.dejaCePatron') : null)
+    ?? (duPatron!.heros.dead ? t('pf.hommeDeMain.patronMort') : null)
     ?? (duPatron!.heros.patron !== undefined ? t('pf.hommeDeMain.patronLie') : null)
     ?? (hommesDeMainDe(s, heroId).length ? t('pf.hommeDeMain.aDesHommesDeMain') : null)
     ?? (compagnieDeLaPlace(s, duPatron!) !== compagnieDeLaPlace(s, place) ? t('pf.hommeDeMain.autreCompagnie') : null)

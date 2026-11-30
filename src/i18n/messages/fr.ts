@@ -4200,6 +4200,7 @@ export const fr = {
   'pf.hommeDeMain.sansPatron': 'Ce héros n’a pas de patron.',
   'pf.hommeDeMain.soiMeme': 'Un héros ne peut pas être son propre patron.',
   'pf.hommeDeMain.dejaCePatron': 'Ce héros a déjà ce patron.',
+  'pf.hommeDeMain.patronMort': 'Ce patron est mort.',
   'pf.hommeDeMain.patronLie': 'Ce patron est lui-même l’homme de main d’un autre héros.',
   'pf.hommeDeMain.aDesHommesDeMain': 'Ce héros a lui-même des hommes de main.',
   'pf.hommeDeMain.autreCompagnie': 'Ce patron est dans une autre compagnie.',
