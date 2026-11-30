@@ -6,7 +6,7 @@ import { battleRng } from './battleRng';
 import { type CascadeApplier, denouerLaRangee } from './cascade';
 import type { Get, Set } from './flowTypes';
 import { buildBand, stepPrecision } from './rollSeam';
-import { contracterABord, porteursABord, type PorteurABord } from './shipCrew';
+import { contracterABord, porteursDeMaladies, type PorteurABord } from './shipCrew';
 import type { BuiltCascadeStep } from './stepBrand';
 import { ligneDeTexte } from '../engine/journal';
 
@@ -62,7 +62,7 @@ export function bandesDeContagion(get: Get, set: Set, dues: readonly ContagionSp
     rangs.set(due.porteurId, precedent ? { ...precedent, nombre: precedent.nombre + due.nombre } : due);
   }
 
-  const porteurs = porteursABord(get, set);
+  const porteurs = porteursDeMaladies(get, set);
   return [...maladies].flatMap(([maladie, rangs]) =>
     bandeDeContagion(get, porteurs, `contagion-${maladie}-${get().gameTime}`, maladie, 0, rangs.values()) ?? []);
 }
@@ -81,6 +81,6 @@ export const appliquerContagion: CascadeApplier = (get, set, step) => {
   }
   if (!dues.length) return {};
   const vague = Number(step.meta?.vagueContagion ?? 0) + 1;
-  const suivante = bandeDeContagion(get, porteursABord(get, set), String(step.id).split('#w')[0], diseaseName, vague, dues);
+  const suivante = bandeDeContagion(get, porteursDeMaladies(get, set), String(step.id).split('#w')[0], diseaseName, vague, dues);
   return { insert: suivante ? [suivante] : [] };
 };

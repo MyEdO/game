@@ -1721,7 +1721,7 @@ export function refusDeLancerLeCombat(
   if (adversaire.membres.length > s.tailleDuGroupe) return t('combat.refus.adversaireTropNombreux', { n: adversaire.membres.length, max: s.tailleDuGroupe });
   const vus = new Set<string>();
   for (const id of adversaire.membres) {
-    const membre = compagnie.reserve.find((h) => h.id === id);
+    const membre = compagnie.reserve.find((m) => m.heros.id === id)?.heros;
     if (!membre) return t('combat.refus.membreHorsReserve', { id, compagnie: compagnie.id });
     if (vus.has(id)) return t('combat.refus.membreEnDouble', { name: nomDe(membre) });
     if (membre.dead) return t('combat.refus.membreMort', { name: nomDe(membre) });
