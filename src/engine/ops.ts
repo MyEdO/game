@@ -61,7 +61,7 @@ import { rollMutation } from '../data/mutations';
 import { attachMutation, easeExposure, corruptionEaseSteps, recoitLaCorruption } from './corruption';
 import { effectTableDie, findEffectTableById } from '../data/effectTables';
 import { deDeTirageDe } from '../data/schemas/rangees';
-import { entreeDeFait, faitDArgent, faitDObjet, nomDeSource, type Applique, type FaitAvecLigne } from './faits';
+import { entreeDeFait, faitDAcquisition, faitDArgent, faitDObjet, nomDeSource, type Applique, type FaitAvecLigne } from './faits';
 // cycle runtime (grapple→structures→…→conditions→ops) : appelés à l'application, jamais à l'init du module
 import {
   peutEtreEmpoigne,
@@ -106,6 +106,7 @@ import {
   type TrappingResolver,
 } from './items';
 import { bourseBrass, setBourseBrass } from './bourse';
+import { fromBrass } from './money';
 import { itemCapability } from './capabilities';
 import { isWeaponActive, objetSourceDeLArme } from './weaponLoad';
 import { retraitsDits } from './weaponDamage';
@@ -1893,11 +1894,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'giveTrapping': {
-        const n = Math.max(1, (o.count ?? 1) + slBonus(ctx.sl, o.perSL));
+        const n = Math.max(1, (o.count === undefined ? 1 : Math.round(formuleDuCtx(o.count, ref, ctx))) + slBonus(ctx.sl, o.perSL));
+        const price = o.price && fromBrass(Math.round(formuleDuCtx(o.price.brass, ref, ctx)));
         for (let i = 0; i < n; i++) {
-          recevoirLObjet(target, itemFromGive({ ...o, trappingId: o.objet?.id }, ctx.idNeuf, source, ctx.resolveTrapping, contexteDeNaissanceDObjet(target)));
+          recevoirLObjet(target, itemFromGive({ ...o, trappingId: o.objet?.id, price }, ctx.idNeuf, source, ctx.resolveTrapping, contexteDeNaissanceDObjet(target)));
         }
-        lines.push(ligneDeTexte(t('op.objetDonne', { name: nomDe(target), count: n > 1 ? `${n}× ` : '', item: giveTrappingLabel(o, ctx.resolveTrapping), src: nomDeSource(ctx) })));
+        emettre(target, faitDAcquisition(target, o.objet ? { trapping: o.objet.id, nom: giveTrappingLabel(o, ctx.resolveTrapping) } : { custom: giveTrappingLabel(o) }, n));
         break;
       }
       case 'money': {

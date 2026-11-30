@@ -139,8 +139,18 @@ export interface FaitDObjet extends FaitSurUneCible {
   issue: IssueDObjet;
 }
 
+/** Un objet reçu. */
+export interface FaitDAcquisition extends FaitSurUneCible {
+  genre: 'acquisition';
+  /** L'objet reçu par son id (catalogue ou campagne) et son nom tel que le résolveur du don le connaît à sa naissance,
+   *  comme le `nom` de l'entrée ; ou le profil personnalisé. */
+  objet: { trapping: string; nom: string } | { custom: string };
+  /** Le nombre d'objets reçus. */
+  valeur: number;
+}
+
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
-export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeTrainDeVie;
+export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeTrainDeVie | FaitDAcquisition;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix | FaitDObjet;
 
@@ -152,6 +162,10 @@ export const faitDObjet = (cible: Pick<Combatant, 'id' | 'kind'>, objet: FaitDOb
  *  avant Marchandage au prix conclu s'il en porte un. */
 export const faitDePrix = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, sens: SensDuPrix, prix?: FaitDePrix['prix']): FaitDePrix =>
   ({ genre: 'prix', cible: cible.id, camp: campOf(cible), valeur, sens, ...(prix ? { prix } : {}) });
+
+/** Le fait d'acquisition de `valeur` objets `objet` par `cible`. */
+export const faitDAcquisition = (cible: Pick<Combatant, 'id' | 'kind'>, objet: FaitDAcquisition['objet'], valeur: number): FaitDAcquisition =>
+  ({ genre: 'acquisition', cible: cible.id, camp: campOf(cible), objet, valeur });
 
 /** Le fait d'argent de `valeur` sous de cuivre (signée) sur `cible`. */
 export const faitDArgent = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number): FaitDArgent =>

@@ -12,7 +12,7 @@
  *    × Standing, Or 1 CO × Standing ; échec → moitié ; Échec Stupéfiant (−6) → rien.
  */
 import { idsDeTest } from './idsDeTest.testkit';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import type { RNG } from './dice';
 import { toBrass } from './money';
 import { AVAILABILITIES } from './types';
@@ -20,8 +20,14 @@ import { parseRefKey } from './careerSlots';
 import { ACTIVITIES } from '../data';
 import { craftTarget, apprenticeshipTutorCost, entrainementTutorCost, entrainementTutorRange, entrainementOptions, cleDEntrainement, libelleDEntrainement, bankWithdrawOutcome, seuilDePerteBancaire, statusIncome, activitiesFor, activityById,
   aggregateActivityOutcomes, STAGE_OUTCOME_AGG, type TravelActivityResult,
-  defaultTravelRole, stageAssignmentFromRoles, matchOutcomes, activityAvailableAt } from './activities';
+  defaultTravelRole, stageAssignmentFromRoles, matchOutcomes, activityAvailableAt, type ActivityDef } from './activities';
 import { byId } from '../data';
+import activitesDuCatalogue from '../data/activities.json';
+import { schema as activitesSchema } from '../data/schemas/defs/activities';
+import { versDisque } from '../data/schemas/grammaire/prose';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { resetRule, setRule } from './policy';
 
 function seq(values: number[]): RNG {
   return desEnSuite(values, { ensuite: 1 });
@@ -352,46 +358,83 @@ describe('matchOutcomes — bandes d’issue par DR (ACE Annexe I)', () => {
   const mec = activityById('mecenat')!;
 
   it('Pénitence : −1 Péché en succès, −2 dès +4 DR (« Succès Impressionnant ou mieux »)', () => {
-    expect(matchOutcomes(pen, { success: true, sl: 2 }).flatMap((b) => b.ops ?? [])).toEqual([{ op: 'sinMod', amount: -1 }]);
-    expect(matchOutcomes(pen, { success: true, sl: 4 }).flatMap((b) => b.ops ?? [])).toEqual([{ op: 'sinMod', amount: -2 }]);
+    expect(matchOutcomes(pen, { roll: 42, success: true, sl: 2 }).flatMap((b) => b.ops ?? [])).toEqual([{ op: 'sinMod', amount: -1 }]);
+    expect(matchOutcomes(pen, { roll: 42, success: true, sl: 4 }).flatMap((b) => b.ops ?? [])).toEqual([{ op: 'sinMod', amount: -2 }]);
   });
 
   it('Pénitence : échec → État Exténué ; Maladresse → Colère des dieux « à la place » (bande exclusive)', () => {
-    expect(matchOutcomes(pen, { success: false, sl: -1 }).flatMap((b) => b.ops ?? [])).toEqual([{ op: 'condition', id: { id: 'extenue' } }]);
-    const fumbled = matchOutcomes(pen, { success: false, sl: -1, fumble: true });
+    expect(matchOutcomes(pen, { roll: 42, success: false, sl: -1 }).flatMap((b) => b.ops ?? [])).toEqual([{ op: 'condition', id: { id: 'extenue' } }]);
+    const fumbled = matchOutcomes(pen, { roll: 42, success: false, sl: -1, fumble: true });
     expect(fumbled).toHaveLength(1);
     expect(fumbled[0].resolver).toBe('wrathOfTheGods');
     expect(fumbled[0].ops).toBeUndefined(); // « à la place » : l'Exténué d'échec ne tombe PAS
   });
 
   it('bandes ±0 : « +0 à +1 » réussit (fonction principale), « −0 à −1 » échoue (rien) — distinguées par `on`', () => {
-    const ok0 = matchOutcomes(tst, { success: true, sl: 0 });
+    const ok0 = matchOutcomes(tst, { roll: 42, success: true, sl: 0 });
     expect(ok0).toHaveLength(1);
     expect(ok0[0].resolver).toBe('identifyByResearch');
-    const ko0 = matchOutcomes(tst, { success: false, sl: 0 });
+    const ko0 = matchOutcomes(tst, { roll: 42, success: false, sl: 0 });
     expect(ko0).toHaveLength(1);
     expect(ko0[0].ops).toBeUndefined(); // « ne découvre aucune information utile »
   });
 
   it('Tester des objets : ≤ −4 DR → Test d’Exposition mineure à la Corruption (op GameOp)', () => {
-    const bad = matchOutcomes(tst, { success: false, sl: -5 });
+    const bad = matchOutcomes(tst, { roll: 42, success: false, sl: -5 });
     expect(bad.flatMap((b) => b.ops ?? [])).toEqual([{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }]);
   });
 
   it('Mécénat : 6 bandes — 120 % à +6, 100 % à +3..+5, 50 % à +0..+2, 0 en échec', () => {
-    expect(matchOutcomes(mec, { success: true, sl: 6 })[0].payoutPct).toBe(120);
-    expect(matchOutcomes(mec, { success: true, sl: 4 })[0].payoutPct).toBe(100);
-    expect(matchOutcomes(mec, { success: true, sl: 1 })[0].payoutPct).toBe(50);
-    expect(matchOutcomes(mec, { success: false, sl: -1 })[0].payoutPct).toBe(0);
-    expect(matchOutcomes(mec, { success: false, sl: -4 })[0].payoutPct).toBe(0);
-    expect(matchOutcomes(mec, { success: false, sl: -7 })[0].payoutPct).toBe(0);
-    for (const res of [{ success: true, sl: 6 }, { success: false, sl: -7 }]) {
+    expect(matchOutcomes(mec, { roll: 42, success: true, sl: 6 })[0].payoutPct).toBe(120);
+    expect(matchOutcomes(mec, { roll: 42, success: true, sl: 4 })[0].payoutPct).toBe(100);
+    expect(matchOutcomes(mec, { roll: 42, success: true, sl: 1 })[0].payoutPct).toBe(50);
+    expect(matchOutcomes(mec, { roll: 42, success: false, sl: -1 })[0].payoutPct).toBe(0);
+    expect(matchOutcomes(mec, { roll: 42, success: false, sl: -4 })[0].payoutPct).toBe(0);
+    expect(matchOutcomes(mec, { roll: 42, success: false, sl: -7 })[0].payoutPct).toBe(0);
+    for (const res of [{ roll: 42, success: true, sl: 6 }, { roll: 42, success: false, sl: -7 }]) {
       expect(matchOutcomes(mec, res)).toHaveLength(1); // bandes exclusives (jamais deux paiements)
     }
   });
 
   it('Maladresse SANS bande fumble déclarée = échec ordinaire (Mécénat)', () => {
-    expect(matchOutcomes(mec, { success: false, sl: -1, fumble: true })[0].payoutPct).toBe(0);
+    expect(matchOutcomes(mec, { roll: 42, success: false, sl: -1, fumble: true })[0].payoutPct).toBe(0);
+  });
+});
+
+describe('matchOutcomes — bandes `palier` et `jet`', () => {
+  afterEach(() => resetRule('test-critiques-doubles'));
+  const avec = (outcomes: NonNullable<ActivityDef['outcomes']>) => ({ outcomes }) as ActivityDef;
+  const notes = (def: ActivityDef, res: Parameters<typeof matchOutcomes>[1]) => matchOutcomes(def, res).map((b) => b.note);
+
+  it('une bande `palier: impressionnant` matche à DR +4 et +5, ni à +3 ni à +6', () => {
+    const def = avec([{ palier: 'impressionnant', note: 'impressionnant' }]);
+    expect([3, 4, 5, 6].map((sl) => notes(def, { roll: 42, success: true, sl }))).toEqual([[], ['impressionnant'], ['impressionnant'], []]);
+  });
+
+  it('une bande `palier: minime` d’échec matche à DR −0 et −1', () => {
+    const def = avec([{ on: 'echec', palier: 'minime', note: 'echec-minime' }]);
+    expect([0, -1, -2].map((sl) => notes(def, { roll: 42, success: false, sl }))).toEqual([['echec-minime'], ['echec-minime'], []]);
+    expect(notes(def, { roll: 42, success: true, sl: 0 })).toEqual([]);
+  });
+
+  it('une bande `jet: 1` ne matche qu’au d100 de 1', () => {
+    const def = avec([{ jet: 1, note: 'jet-1' }]);
+    expect([1, 2, 11, 100].map((roll) => notes(def, { roll, success: true, sl: 3 }))).toEqual([['jet-1'], [], [], []]);
+    expect(notes(def, { roll: null, success: true, sl: 3 })).toEqual([]);
+  });
+
+  it('sous `test-critiques-doubles`, un double réussi à DR +2 est Stupéfiant (LDB 12 l.127)', () => {
+    const def = avec([{ palier: 'stupefiant', note: 'stupefiant' }, { palier: 'normal', note: 'normal' }]);
+    expect(notes(def, { roll: 22, success: true, sl: 2 })).toEqual(['normal']);
+    setRule('test-critiques-doubles', true);
+    expect(notes(def, { roll: 22, success: true, sl: 2 })).toEqual(['stupefiant']);
+    expect(notes(def, { roll: 23, success: true, sl: 2 })).toEqual(['normal']);
+  });
+
+  it('le schéma refuse une bande à `palier` et `minSL`', () => {
+    const doc = versDisque(activitesDuCatalogue).map((a, i) => (i === 0 ? { ...a, outcomes: [{ palier: 'impressionnant', minSL: 4 }] } : a));
+    const r = parserSousCatalogue(activitesSchema, doc, catalogueDuProcessus());
+    expect(r.error?.issues).toEqual([expect.objectContaining({ path: [expect.any(Number), 'outcomes', 0, 'palier'] })]);
   });
 });
 
@@ -399,12 +442,12 @@ describe('Augure (VDM 03 l.466-514) — tire réellement le Tableau des Symboles
   const aug = activityById('augure')!;
 
   it('Succès Minime (+0 à +1 DR) : un lancer sur `vdm-symboles-augure`', () => {
-    const ops = matchOutcomes(aug, { success: true, sl: 0 }).flatMap((b) => b.ops ?? []);
+    const ops = matchOutcomes(aug, { roll: 42, success: true, sl: 0 }).flatMap((b) => b.ops ?? []);
     expect(ops).toEqual([{ op: 'rollTable', table: { id: 'vdm-symboles-augure' } }]);
   });
 
   it('Succès Impressionnant (+4 à +5 DR) : deux lancers', () => {
-    const ops = matchOutcomes(aug, { success: true, sl: 4 }).flatMap((b) => b.ops ?? []);
+    const ops = matchOutcomes(aug, { roll: 42, success: true, sl: 4 }).flatMap((b) => b.ops ?? []);
     expect(ops).toEqual([
       { op: 'rollTable', table: { id: 'vdm-symboles-augure' } },
       { op: 'rollTable', table: { id: 'vdm-symboles-augure' } },
@@ -412,12 +455,12 @@ describe('Augure (VDM 03 l.466-514) — tire réellement le Tableau des Symboles
   });
 
   it('Échec Stupéfiant (−6 DR ou moins) : trois lancers, symboles inversés', () => {
-    const ops = matchOutcomes(aug, { success: false, sl: -6 }).flatMap((b) => b.ops ?? []);
+    const ops = matchOutcomes(aug, { roll: 42, success: false, sl: -6 }).flatMap((b) => b.ops ?? []);
     expect(ops).toHaveLength(3);
   });
 
   it('Échec Minime (−0 à −1 DR) : aucun lancer (« Aucune information n’est reçue »)', () => {
-    const ops = matchOutcomes(aug, { success: false, sl: -1 }).flatMap((b) => b.ops ?? []);
+    const ops = matchOutcomes(aug, { roll: 42, success: false, sl: -1 }).flatMap((b) => b.ops ?? []);
     expect(ops).toEqual([]);
   });
 });

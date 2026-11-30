@@ -17,7 +17,7 @@ import { bestSkilledOption, peutTenter, refusNePeutTenter, testValue, type TestD
 import { maxBy } from './pick';
 import type { PlayerText } from '../i18n/playerText';
 import { refCouvre, type RefDesignee, memeSpecialisation } from '../data/schemas/grammaire/ref';
-import { easeDifficulty, estJete, clampTarget, cibleDuTest, ECHEC_SANS_JET, type EchecSansJet } from './tests';
+import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_SANS_JET, type EchecSansJet } from './tests';
 import {
   trappingsEnVente,
   talents,
@@ -165,16 +165,19 @@ export type BattleCond =
 /** Bandes d'issue applicables à un jet résolu. Maladresse : les bandes `on:'maladresse'` REMPLACENT toute
  *  autre issue (« réalisez un Test sur le Tableau de la Colère des Dieux […] à la place », ACE 12 l.15) ;
  *  sans bande de Maladresse déclarée, la Maladresse reste un échec ordinaire. Une bande sans `on`
- *  matche par DR seul. PUR. */
-export function matchOutcomes(def: ActivityDef, res: { success: boolean; sl: number; fumble?: boolean }): OutcomeBand[] {
+ *  matche par DR seul. Une bande `palier` matche le palier du jet (`palierDuJet`), une bande `jet` son d100 exact ;
+ *  `roll` `null` : une résolution sans dé (Scène de combat), qu'aucune bande `jet` ne matche. PUR. */
+export function matchOutcomes(def: ActivityDef, res: { success: boolean; sl: number; roll: number | null; fumble?: boolean }): OutcomeBand[] {
   const bands = def.outcomes ?? [];
   if (res.fumble) {
     const fb = bands.filter((b) => b.on === 'maladresse');
     if (fb.length) return fb;
   }
   const on = res.success ? 'reussite' : 'echec';
+  const palier = palierDuJet(res.sl, res.roll);
   return bands.filter((b) => b.on !== 'maladresse' && (b.on == null || b.on === on)
-    && (b.minSL == null || res.sl >= b.minSL) && (b.maxSL == null || res.sl <= b.maxSL));
+    && (b.minSL == null || res.sl >= b.minSL) && (b.maxSL == null || res.sl <= b.maxSL)
+    && (b.palier == null || b.palier === palier) && (b.jet == null || b.jet === res.roll));
 }
 
 /** Résolution d'une Scène/Activité de BATAILLE (ADE II 8) : issue du Test/Combat + compteurs qui
@@ -185,6 +188,8 @@ export function matchOutcomes(def: ActivityDef, res: { success: boolean; sl: num
 export interface BattleResolution {
   success: boolean;
   sl: number;
+  /** Le d100 du Test ; `null` pour une Scène de COMBAT. */
+  roll: number | null;
   hits: number;
   kills: number;
   generalDown: boolean;

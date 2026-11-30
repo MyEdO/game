@@ -1042,7 +1042,8 @@ function appliquerLActivite(get: Get, set: Set): void {
   const source: EffectSource = { kind: 'activite', id: def.id };
   // Maladresse d'Activité (LDB 12 : double raté) — porte les bandes `on:'maladresse'` (Pénitence :
   // Colère des dieux « à la place », ACE 12 l.15).
-  const fumble = isFumble(garanti(pa.roll, pa.heroId, 'jet de l’Activité'), pa.success);
+  const roll = garanti(pa.roll, pa.heroId, 'jet de l’Activité');
+  const fumble = isFumble(roll, pa.success);
   // Résolveur DIRECT (pas de table d'issues) : Revenus/Artisanat/Apprentissage/Identification —
   // ils agissent/consomment MÊME sur échec (RAW). Les résolveurs de BANDE restent dans la boucle.
   if (def.resolver && !def.outcomes?.length && !def.onSuccess?.length) {
@@ -1053,10 +1054,10 @@ function appliquerLActivite(get: Get, set: Set): void {
   } else {
     // Défs à TABLE d'issues (bandes de DR) ou binaires (`onSuccess`, ex. Convalescence) — même chemin.
     const bands = (def.outcomes?.length
-      ? matchOutcomes(def, { success: pa.success, sl: pa.sl, fumble })
+      ? matchOutcomes(def, { success: pa.success, sl: pa.sl, roll, fumble })
       : pa.success && def.onSuccess?.length ? [{ ops: def.onSuccess }] : [])
       .map((b) => (b.ops ? { ...b, ops: opsCiblees(b.ops, pa.traitPsy) } : b));
-    if (fumble && def.outcomes?.some((b) => b.on === 'maladresse')) lines.push(ligneDeTexte(msg('if.fumble', { name: nomDe(h), roll: String(pa.roll) })));
+    if (fumble && def.outcomes?.some((b) => b.on === 'maladresse')) lines.push(ligneDeTexte(msg('if.fumble', { name: nomDe(h), roll: String(roll) })));
     for (const band of bands) {
       if (band.note) lines.push(ligneDeTexte(band.note)); // résultat VERBATIM de la table source
       // L'Activité est un geste délibéré : une issue sans objet pour le héros se DIT, `applyOps` la tait.

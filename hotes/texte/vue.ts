@@ -191,11 +191,17 @@ function lignesDeFenetre(f: FenetreTexte): string[] {
 
 const signe = (n: number): string => (n > 0 ? `+${n}` : String(n));
 
-/** Une conséquence : qui la subit, son genre (et l'État ou l'objet qu'elle nomme, avec son issue), sa valeur signée ou
- *  l'id qu'elle désigne. */
+/** L'objet qu'une conséquence nomme : l'arme ou l'armure, avec son issue ; l'objet reçu. */
+function texteDeLObjet(d: Extract<NonNullable<ConsequenceEnVue['detail']>, { objet: unknown }>): string {
+  if ('issue' in d) return `${'arme' in d.objet ? d.objet.arme : `armure ${d.objet.armure}`} ${d.issue}`;
+  return 'trapping' in d.objet ? d.objet.trapping : d.objet.custom;
+}
+
+/** Une conséquence : qui la subit, son genre (et l'État ou l'objet qu'elle nomme), sa valeur signée ou l'id qu'elle
+ *  désigne. */
 function texteDeConsequence(c: ConsequenceEnVue): string {
   const d = c.detail;
-  const nomme = !d ? '' : 'id' in d ? ` ${d.id}` : 'objet' in d ? ` ${'arme' in d.objet ? d.objet.arme : `armure ${d.objet.armure}`} ${d.issue}` : '';
+  const nomme = !d ? '' : 'id' in d ? ` ${d.id}` : 'objet' in d ? ` ${texteDeLObjet(d)}` : '';
   return `${c.qui ?? 'hors de vue'} ${c.genre}${nomme} ${typeof c.valeur === 'number' ? signe(c.valeur) : c.valeur}`;
 }
 

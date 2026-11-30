@@ -190,11 +190,11 @@ describe('Modificateurs du Test (LDB 09 l.97 : discours + apparence)', () => {
 describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVOIE à la table MAISON', () => {
   it('−6 et pire renvoient au tirage de `mendier-ennuis` ; un échec ORDINAIRE ne renvoie à rien', () => {
     const def = activityById('mendier')!;
-    const bandes = matchOutcomes(def, { success: false, sl: -7 });
+    const bandes = matchOutcomes(def, { roll: 42, success: false, sl: -7 });
     expect(bandes).toHaveLength(1);
     expect(bandes[0].ops).toEqual([{ op: 'rollTable', table: { id: 'mendier-ennuis' } }]);
-    expect(matchOutcomes(def, { success: false, sl: -2 })).toEqual([]);
-    expect(matchOutcomes(def, { success: false, sl: -6 })).toHaveLength(1);
+    expect(matchOutcomes(def, { roll: 42, success: false, sl: -2 })).toEqual([]);
+    expect(matchOutcomes(def, { roll: 42, success: false, sl: -6 })).toHaveLength(1);
   });
 
   it('les trois volets NOMMÉS par le livre sont tirables, et seuls les deux premiers marquent le héros', () => {

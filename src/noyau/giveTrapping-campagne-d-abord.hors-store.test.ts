@@ -23,7 +23,7 @@ import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { donneeDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -116,13 +116,13 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
     loadoutSetSlot(porteur, set, 'main', item.uid);
     recomputeLoadout(porteur);
 
-    const journal: string[] = [];
+    const journal: ReturnType<typeof donneeDe>[] = [];
     expect(emitCombatEvent('onHit', {
       get: banc.getState, set: banc.setState, battle: banc.getState().battle,
-      self: porteur, sink: (e) => journal.push(texteDe(e)), triggerCtx: { weapon: porteur.weapons[0], rng: desDuTest },
+      self: porteur, sink: (e) => journal.push(donneeDe(e)), triggerCtx: { weapon: porteur.weapons[0], rng: desDuTest },
     })).toBe(1);
     attendreLame();
-    expect(journal.join(' ')).toContain('Lame maudite');
+    expect(journal).toContainEqual(expect.objectContaining({ genre: 'acquisition', cible: porteur.id, objet: { trapping: LAME_CAMPAGNE, nom: 'Lame maudite' }, valeur: 1 }));
   });
 
   it('reconstruit le résolveur de la feuille après un dé ouvert à la porte', () => {
