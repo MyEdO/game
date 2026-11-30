@@ -29,7 +29,7 @@ export {
   type Difficulty,
 } from '../engine/types';
 export { formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
-export { nomDeSource, type Applique, type DureeDEtat, type FaitApplique, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
+export { nomDeSource, type Applique, type DureeDEtat, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
 export { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
 export {
@@ -490,6 +490,7 @@ export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
 export { totalDesBourses } from './bourseFlow';
 export { marcheEnVue, type MarcheEnVue } from './marcheEnVue';
+export { siteEnVue, type SiteEnVue } from './sites';
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
 export { CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet } from './voyageCadence';
 export { recitEnVue, type RecitEnVue } from './recitEnVue';

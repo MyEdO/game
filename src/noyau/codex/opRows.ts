@@ -155,7 +155,7 @@ export function opRow(o: GameOp, ctx?: OpRowCtx): CodexRow {
     case 'giveTrapping': {
       if (!o.objet) return textRow(o);
       const label = findTrappingById(o.objet.id)?.label ?? o.objet.id;
-      return { t: 'ref', category: 'trappings', id: o.objet.id, label, show: giveTrappingLabel(o), badge: o.count && o.count > 1 ? `×${o.count}` : undefined };
+      return { t: 'ref', category: 'trappings', id: o.objet.id, label, show: giveTrappingLabel(o), badge: o.count === undefined || o.count === 1 ? undefined : `×${humanizeFormula(o.count)}` };
     }
     case 'contractDisease': {
       const label = diseaseLabel(o.disease.id);

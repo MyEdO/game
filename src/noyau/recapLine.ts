@@ -51,7 +51,7 @@ export interface RecapLine {
 /** Les lignes de récap des entrées `entrees` (#349, #4574) : une par entrée, l'entrée `ligne` vide écartée ; l'hôte
  *  rédige chacune et en lit le ton (`tonDeLEntree`). */
 export function recapDe(entrees: readonly EntreeDuJournal[]): RecapLine[] {
-  return entrees.filter((e) => e.sorte === 'fait' || e.texte.length > 0).map((entree) => ({ entree }));
+  return entrees.filter((e) => e.sorte !== 'ligne' || e.texte.length > 0).map((entree) => ({ entree }));
 }
 
 /** Un ÉVÉNEMENT RACONTÉ du jour (#371, #4574) : un récit (titre et texte verbatim de l'entrée tirée, règle 5

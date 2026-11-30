@@ -1,6 +1,7 @@
 import type { IconId } from '../data/schemas/icons';
 import type { PlayerText } from '../i18n/playerText';
 import type { FaitApplique } from './faits';
+import type { CodexTarget } from './ruleRefs';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -13,10 +14,11 @@ type HabitCommun = { deFixe?: true; rattache?: true };
 /** Une entrée du journal du noyau : une donnée que chaque hôte rédige (#4574). `ligne` : texte déjà rédigé par le
  *  noyau, stock à résorber (#4574), avec le ton et l'icône AUTHORÉS de sa ligne. `fait` : ce qu'une op a fait, sans
  *  phrase ; `nom`, le nom de sa cible tel que le groupe le connaît à sa naissance (`nomDe`) ; `source`, le libellé du lot
- *  qui l'applique. */
+ *  qui l'applique. `donnee` : une entrée de donnée désignée par son id, que l'hôte rédige depuis la donnée. */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: string }
+  | { sorte: 'donnee'; cible: CodexTarget }
 );
 
 /** Une entrée `ligne` : un texte que le noyau a rédigé. */
@@ -33,3 +35,6 @@ export const ligneDeTexte = (texte: string, habit: HabitDeLEntree = {}): EntreeL
   ...(habit.icone ? { icone: habit.icone } : {}),
   ...(habit.rattache ? { rattache: true } : {}),
 });
+
+/** L'entrée qui désigne la donnée `cible`. */
+export const entreeDeDonnee = (cible: CodexTarget): EntreeDuJournal => ({ sorte: 'donnee', cible });
