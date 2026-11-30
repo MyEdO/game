@@ -50,7 +50,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 ## creation-caracteristiques (3/10)
 - `creation-caracteristiques` : la méthode en trois plaques avec leur gain (`geste('methode', m)` : « Garder les
   jets +50 PX », « Réassigner les jets +25 PX », « Répartir 100 points » ; LDB 05 l.337-341), « Relancer les dix
-  2d10 » (`relancerLesCaracteristiques`, sans PX), les cinq Augmentations de carrière (LDB 05 l.460) et les points
+  2d10 » (`relancerLesCaracteristiques`, sans PX), les cinq Augmentations de carrière (LDB 05 l.459) et les points
   de Destin et de Résilience en clous réglés par − et + (`geste('compteur', c, v)`) ; au centre le profil, le dé au-dessus
   de chaque valeur, et la page de la Caractéristique pressée. Vue : `src/noyau/creation/vueDeLaCreation.ts:222-244`.
 - État `reassigner` : sous la Caractéristique pressée, les dix jets en sceaux avec celle qui porte chacun ; en

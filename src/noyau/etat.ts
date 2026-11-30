@@ -1,5 +1,6 @@
 import type { DocumentRemis } from './campagne';
 import type { PlayerText } from '../i18n/playerText';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { Cadence } from '../engine/cadence';
 import type { Formula } from '../engine/ops';
@@ -458,11 +459,29 @@ export interface ContenuDuProjet {
   donnees: ValeurJson;
 }
 
-/** Une compagnie : son nom et sa réserve, ses héros hors du groupe engagé. MyEdO/game#5251 */
+/** Ce qu'un lieu fournit à qui s'y tient : la scène désignée à l'installation, réduite à son nom, son repos (`rest`) et
+ *  ses veilleurs (`entities`, `SceneEntity.veilleLesMalades`). Valeur d'adaptation posée par le projet. MyEdO/game#5302 */
+export type SceneDuLieu = Pick<Scene, 'id' | 'label' | 'rest' | 'entities'>;
+
+/** Le lieu où se tient un membre de la réserve, et la minute de jeu depuis laquelle il s'y tient. LDB 09 l.265 ;
+ *  MyEdO/game#5302 */
+export interface LieuDuMembre {
+  scene: SceneDuLieu;
+  depuis: number;
+}
+
+/** Un membre de la réserve : le héros, et le lieu où il se tient (`null` : aucun lieu, le temps ne lui joue que
+ *  l'entretien de son sac). MyEdO/game#5302 */
+export interface MembreDeLaReserve {
+  heros: Combatant;
+  lieu: LieuDuMembre | null;
+}
+
+/** Une compagnie : son nom et sa réserve, ses membres hors du groupe engagé. MyEdO/game#5251 */
 export interface Compagnie {
   id: IdDeCompagnie;
   label: string;
-  reserve: Combatant[];
+  reserve: MembreDeLaReserve[];
 }
 
 /** La fiche gardée d'un PNJ de scène (`EtatDeJeu.fichesDesPnj`) : la scène où il vit et sa fiche, à l'id de son entité. */
@@ -481,6 +500,10 @@ export interface EtatDeJeu {
   /** Le format du contenu de projet que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; `null` : un jeu sans contenu de projet. MyEdO/game#5300 */
   formatDuContenu: string | null;
+  /** Le critère de succession d'un patron mort que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
+   *  (`ouvrirAuGroupe`) : son meilleur Homme de main vivant lui succède (`patronsTombes`, `transitionDuJeu.ts`) ;
+   *  `null` : le patron mort garde ses Hommes de main. LDB 75 l.11 ; MyEdO/game#5276 */
+  successionDuPatron: SujetDuJet | null;
   /** L'état propre du projet (`poserLeContenuDuProjet`), au `formatDuContenu` du jeu, que la save garde et que la
    *  lecture d'une save juge à son format (`lireSave`) ; `null` tant que le projet n'en a posé aucun. MyEdO/game#5300 */
   contenuDuProjet: ContenuDuProjet | null;
@@ -592,8 +615,8 @@ export interface EtatDeJeu {
   battle: BattleState | null;
   /** La SÉRIE D'ATTAQUES SUBIES hors bataille (op `attaquesSubies`) : l'assaillant, seul hôte hors du groupe, lu par
    *  `porteurParId` et `touchActors` ; `cibleId`, le héros attaqué, au contact de l'assaillant ; `avant`, ce héros tel
-   *  qu'il était avant d'entrer dans la rencontre ; `restantes`, les attaques encore dues. `null` hors série. MDG 15
-   *  l.163-164, l.177-178 */
+   *  qu'il était avant d'entrer dans la rencontre ; `restantes`, les attaques encore dues. `null` hors série.
+   *  MDG 15 l.163-164, l.177-178 */
   serieSubie: SerieSubie | null;
   /** Les PNJ DE SCÈNE hébergés hors combat, chacun sous sa scène (`hebergerLePnjGarde`) : celui qui incante (effet
    *  `castSpell`) et ceux qui doivent un Test d'entretien ou vivent des Rounds écoulés, le temps des étapes qu'ils
@@ -915,6 +938,7 @@ export function etatInitialDuJeu(): EtatDeJeu {
     party: [],
     tailleDuGroupe: 0,
     formatDuContenu: null,
+    successionDuPatron: null,
     contenuDuProjet: null,
     compagnies: [],
     compagnieDuGroupe: null,

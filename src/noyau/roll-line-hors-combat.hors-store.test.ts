@@ -131,7 +131,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     fresh([affame]);
     set({ lastUpkeepDay: -1 } as never);
     const deferred: DeferredUpkeepTest[] = [];
-    runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t) });
+    runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: () => {} });
     const faim = deferred.find((t) => t.kind === 'faim');
     expect(faim, 'un jour sans ration diffère bien le Test de Faim').toBeTruthy();
 
@@ -175,7 +175,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     set({ lastUpkeepDay: dayIndex(get().gameTime) - 1 });
     const deferred: DeferredUpkeepTest[] = [];
     setRule('penurie-d-eau', true);
-    try { runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t) }); } finally { resetRule('penurie-d-eau'); }
+    try { runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: () => {} }); } finally { resetRule('penurie-d-eau'); }
 
     const kinds = deferred.map((t) => t.kind).sort();
     expect(kinds, 'la journée doit bien produire les 4 familles visées').toEqual(['convalescence-fracture', 'dessoulage', 'faim', 'soif']);
@@ -204,7 +204,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     fresh([ivre]);
     set({ lastUpkeepDay: -1 } as never);
     const deferred: DeferredUpkeepTest[] = [];
-    runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t) });
+    runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: () => {} });
     const desso = deferred.find((t) => t.kind === 'dessoulage')!;
     const st = deferredUpkeepSteps(get(), [desso])[0];
     // RAW verbatim (LDB 09 l.485) : « effectuez un Test de Résistance à l'alcool Intermédiaire (+0) ».

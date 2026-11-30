@@ -40,7 +40,7 @@ function mesurerLaBataille(graine: number): void {
     id: 'bataille',
     enemies: Array.from({ length: EFFECTIF }, (_, i) => ({ statblock, pos: { x: 7, y: i + 1 } })),
   };
-  const o = ouvrirLeLancement({ graine, regles: {}, cadence: 'auto', desFixes: false }, { tailleDuGroupe: groupe.length, formatDuContenu: null }, () => ({
+  const o = ouvrirLeLancement({ graine, regles: {}, cadence: 'auto', desFixes: false }, { tailleDuGroupe: groupe.length, formatDuContenu: null, successionDuPatron: null }, () => ({
     party: groupe,
     projet: null,
     combatDirect: adversaires.id,
@@ -67,10 +67,10 @@ function mesurerLaBataille(graine: number): void {
     let total = 0;
     let maximum = 0;
     const debut = performance.now();
-    const resultat = jouerLaRencontre(o, o.lancement, (reprises) => {
+    const resultat = jouerLaRencontre(o, [o.lancement], { surVidage: (reprises) => {
       total += reprises;
       maximum = Math.max(maximum, reprises);
-    });
+    } });
     const duree = performance.now() - debut;
     ok(resultat.issue !== 'impasse', `graine ${graine} en impasse sur ${resultat.issue === 'impasse' ? resultat.fenetre : ''}`);
     const apres = o.partie.etat();

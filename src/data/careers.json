@@ -2002,7 +2002,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 85,
-      "note": "LDB 08 l.2001"
+      "note": "LDB 08 l.2003"
     },
     "alsoIn": [
       {
@@ -2146,7 +2146,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 109,
-      "note": "LDB 08 l.3423"
+      "note": "LDB 08 l.3425"
     },
     "alsoIn": [
       {
@@ -2247,7 +2247,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 93,
-      "note": "LDB 08 l.2491"
+      "note": "LDB 08 l.2493"
     },
     "alsoIn": [
       {
@@ -2390,7 +2390,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 101,
-      "note": "LDB 08 l.2961"
+      "note": "LDB 08 l.2963"
     },
     "alsoIn": [
       {
@@ -2535,7 +2535,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 87,
-      "note": "LDB 08 l.2153"
+      "note": "LDB 08 l.2155"
     },
     "alsoIn": [
       {
@@ -2590,7 +2590,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 84,
-      "note": "LDB 08 l.1948"
+      "note": "LDB 08 l.1950"
     },
     "alsoIn": [
       {
@@ -2687,7 +2687,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 106,
-      "note": "LDB 08 l.3262"
+      "note": "LDB 08 l.3264"
     },
     "alsoIn": [
       {
@@ -2780,7 +2780,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 104,
-      "note": "LDB 08 l.3150"
+      "note": "LDB 08 l.3152"
     },
     "alsoIn": [
       {
@@ -2867,10 +2867,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "evolution-de-carriere",
-          "secOcc": 62,
-          "b0": 19,
-          "b1": 24,
+          "sec": "prophete-bronze-4",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 10,
           "sum": "a2238c1125fd47d4"
         }
       ]
@@ -2878,7 +2878,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 115,
-      "note": "LDB 08 l.3739"
+      "note": "LDB 08 l.3743"
     },
     "alsoIn": [
       {
@@ -2925,7 +2925,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 112,
-      "note": "LDB 08 l.3580"
+      "note": "LDB 08 l.3584"
     },
     "alsoIn": [
       {
@@ -2973,7 +2973,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 110,
-      "note": "LDB 08 l.3488"
+      "note": "LDB 08 l.3490"
     },
     "alsoIn": [
       {
@@ -3066,7 +3066,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 102,
-      "note": "LDB 08 l.3022"
+      "note": "LDB 08 l.3024"
     },
     "alsoIn": [
       {
@@ -3105,10 +3105,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "evolution-de-carriere",
-          "secOcc": 17,
-          "b0": 15,
-          "b1": 21,
+          "sec": "officier-de-cavalerie-legere-or-2",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 8,
           "sum": "af622499deee7770"
         }
       ]
@@ -3166,7 +3166,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 88,
-      "note": "LDB 08 l.2190"
+      "note": "LDB 08 l.2192"
     },
     "alsoIn": [
       {
@@ -3307,7 +3307,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 113,
-      "note": "LDB 08 l.3633"
+      "note": "LDB 08 l.3637"
     },
     "alsoIn": [
       {
@@ -3352,7 +3352,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 114,
-      "note": "LDB 08 l.3680"
+      "note": "LDB 08 l.3684"
     },
     "alsoIn": [
       {
@@ -3450,7 +3450,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 90,
-      "note": "LDB 08 l.2308"
+      "note": "LDB 08 l.2310"
     },
     "alsoIn": [
       {
@@ -3500,7 +3500,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 103,
-      "note": "LDB 08 l.3087"
+      "note": "LDB 08 l.3089"
     },
     "alsoIn": [
       {
@@ -3592,7 +3592,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 89,
-      "note": "LDB 08 l.2251"
+      "note": "LDB 08 l.2253"
     },
     "alsoIn": [
       {
@@ -3639,7 +3639,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 99,
-      "note": "LDB 08 l.2847"
+      "note": "LDB 08 l.2849"
     },
     "alsoIn": [
       {
@@ -3735,7 +3735,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 91,
-      "note": "LDB 08 l.2377"
+      "note": "LDB 08 l.2379"
     },
     "alsoIn": [
       {
@@ -3830,7 +3830,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 105,
-      "note": "LDB 08 l.3209"
+      "note": "LDB 08 l.3211"
     },
     "alsoIn": [
       {
@@ -3865,10 +3865,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "evolution-de-carriere",
-          "secOcc": 7,
-          "b0": 15,
-          "b1": 22,
+          "sec": "capitaine-de-la-milice-or-1",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 10,
           "sum": "6c1cd2519c497e6a"
         }
       ]
@@ -3915,10 +3915,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "evolution-de-carriere",
-          "secOcc": 47,
-          "b0": 15,
-          "b1": 20,
+          "sec": "maitre-nocher-argent-5",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 7,
           "sum": "0b92a3a7f083e7b6"
         }
       ]
@@ -3926,7 +3926,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 100,
-      "note": "LDB 08 l.2898"
+      "note": "LDB 08 l.2900"
     },
     "alsoIn": [
       {
@@ -3971,7 +3971,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 96,
-      "note": "LDB 08 l.2662"
+      "note": "LDB 08 l.2664"
     },
     "alsoIn": [
       {
@@ -4066,7 +4066,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 97,
-      "note": "LDB 08 l.2729"
+      "note": "LDB 08 l.2731"
     },
     "alsoIn": [
       {
@@ -4114,7 +4114,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 86,
-      "note": "LDB 08 l.2070"
+      "note": "LDB 08 l.2072"
     },
     "alsoIn": [
       {
@@ -4162,7 +4162,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 111,
-      "note": "LDB 08 l.3535"
+      "note": "LDB 08 l.3539"
     },
     "alsoIn": [
       {
@@ -4299,7 +4299,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 94,
-      "note": "LDB 08 l.2554"
+      "note": "LDB 08 l.2556"
     },
     "alsoIn": [
       {
@@ -4445,7 +4445,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 95,
-      "note": "LDB 08 l.2611"
+      "note": "LDB 08 l.2613"
     },
     "alsoIn": [
       {
@@ -4492,7 +4492,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 108,
-      "note": "LDB 08 l.3364"
+      "note": "LDB 08 l.3366"
     },
     "alsoIn": [
       {
@@ -4585,7 +4585,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 116,
-      "note": "LDB 08 l.3800"
+      "note": "LDB 08 l.3804"
     },
     "alsoIn": [
       {
@@ -4783,7 +4783,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 107,
-      "note": "LDB 08 l.3315"
+      "note": "LDB 08 l.3317"
     },
     "alsoIn": [
       {
@@ -4830,7 +4830,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 83,
-      "note": "LDB 08 l.1881"
+      "note": "LDB 08 l.1883"
     },
     "alsoIn": [
       {
@@ -4876,7 +4876,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 92,
-      "note": "LDB 08 l.2438"
+      "note": "LDB 08 l.2440"
     },
     "alsoIn": [
       {
@@ -4926,7 +4926,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 98,
-      "note": "LDB 08 l.2796"
+      "note": "LDB 08 l.2798"
     },
     "alsoIn": [
       {

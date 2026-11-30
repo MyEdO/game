@@ -2,6 +2,24 @@
   "quoi": "Ancres sans contenu dont la page ne porte PAS de texte au PDF (pleine page d'illustration, page blanche) : rien ne manque au corpus. Une ENTRÉE par folio (`<ABBR NN> folio <F>`), sous le chapitre extrait qui le porte. Même contrat de mesure et même remise que empty-folios-perdues-stock.json, dont ce fichier est le pendant : un folio classé ici alors que son `pdfChars` dépasse le seuil est refusé par `malClassees`.",
   "entrees": [
     {
+      "fichier": "Source/Lustria/04 - Land of the Ancients.md",
+      "ref": "Lustria 4 folio 5",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Lustria/50 - The Old Ones.md",
+      "ref": "Lustria 50 folio 116",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Lustria/50 - The Old Ones.md",
+      "ref": "Lustria 50 folio 117",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
       "fichier": "Source/WH - V4 - Aux Armes/00 - Index.md",
       "ref": "AA 0 folio 1",
       "occurrence": 1,

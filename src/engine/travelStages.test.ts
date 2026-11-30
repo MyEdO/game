@@ -193,7 +193,7 @@ describe('stageExposureDifficulty (EDOC 8 l.90) — difficulté du Test selon é
   });
 });
 
-describe('forageYield (LDB 09 l.562–564)', () => {
+describe('forageYield (LDB 09 l.562-564)', () => {
   it('Recherche de nourriture : 1 + DR personnes nourries', () => {
     expect(forageYield(0, 'recherche')).toBe(1);
     expect(forageYield(2, 'recherche')).toBe(3);

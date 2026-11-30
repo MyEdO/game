@@ -23,6 +23,7 @@ import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { desEnSuite } from '../engine/dice.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { faitsDe } from '../engine/faits';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -233,10 +234,10 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     const revelation = steps().find((s) => s.kind === 'incantationImparfaite')!;
     expect(revelation, 'le lanceur héros voit la révélation').toBeDefined();
     const journal = banc.getState().journal.map((e) => texteDe(e));
-    const enFlammes = journal.filter((l) => /En flammes/.test(l));
-    expect(enFlammes, 'l’État posé par la rangée est au journal, une fois').toHaveLength(1);
+    const faits = faitsDe(banc.getState().journal);
+    expect(faits.filter((f) => f.genre === 'etat' && f.id === 'en-flammes'), 'l’État posé par la rangée est au journal, une fois').toHaveLength(1);
     expect(journal.filter((l) => l.includes(texteDe(revelation.reveal!.lines[0]))), 'la ligne de table du dénouement, une fois').toHaveLength(1);
-    expect(journal.filter((l) => /\+1 Point de Corruption/.test(l)), 'le Point de la relance ET celui du dénouement').toHaveLength(2);
+    expect(faits.filter((f) => f.genre === 'corruption' && f.valeur === 1), 'le Point de la relance ET celui du dénouement').toHaveLength(2);
     expect(hero.corruption).toBe(2);
   });
 
@@ -391,8 +392,8 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     const jets = joueEnRetenant().des.length;
     expect(jets, 'la relance n’a pas reçu SON étape').toBeGreaterThan(1);
     expect(inline.corruption, 'un Point par JET (LDB 49 l.5)').toBe(jets);
-    const rendus = banc.getState().journal.map((e) => texteDe(e)).filter((t) => /Points? de Corruption/.test(t));
-    for (const g of rendus) expect(g, 'un gain groupé « +2 » au lieu de gains « +1 »').toMatch(/\+1 Point de Corruption/);
+    const points = faitsDe(banc.getState().journal).filter((f) => f.genre === 'corruption' && f.cible === inline.id);
+    expect(points.map((f) => f.valeur), 'un gain groupé « +2 » au lieu de gains « +1 »').toEqual(Array.from({ length: jets }, () => 1));
 
     // (b) JUSTE sous le seuil : c'est le gain QUI FRANCHIT qui ouvre le Test `corrompu` — donc dès
     // le PREMIER jet. Un gain groupé de 2 ne l'aurait joué qu'une fois, après coup.

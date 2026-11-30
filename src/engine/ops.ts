@@ -61,6 +61,7 @@ import { rollMutation } from '../data/mutations';
 import { attachMutation, easeExposure, corruptionEaseSteps, recoitLaCorruption } from './corruption';
 import { effectTableDie, findEffectTableById } from '../data/effectTables';
 import { deDeTirageDe } from '../data/schemas/rangees';
+import { entreeDeFait, faitDArgent, faitDObjet, nomDeSource, type Applique, type FaitAvecLigne } from './faits';
 // cycle runtime (grapple→structures→…→conditions→ops) : appelés à l'application, jamais à l'init du module
 import {
   peutEtreEmpoigne,
@@ -134,7 +135,6 @@ import {
   Weapon,
   locationLabel,
 } from './types';
-import { absorberDans, constaterDans, emettreDans, faitDArgent, faitDObjet, nomDeSource, type Applique, type FaitAvecLigne } from './faits';
 import { ligneDeTexte, type EntreeDuJournal } from './journal';
 import { campOf } from './relations';
 import { formatWardSave, traitLisible } from './traits/dispatch';
@@ -204,8 +204,8 @@ export type FormuleDe<J> =
    *  Condition `woundsDealt`. Absorption « Toute attaque qui touche la créature inflige une quantité ÉGALE
    *  de Dégâts à la victime absorbée » (EDO 11 l.222) : `wounds { amount: { woundsDealt: true } }`. 0 hors contexte. */
   | { woundsDealt: true }
-  /** BLESSURES MAXIMALES du référent (`wounds.max`) — « Le vaisseau perd 75 % de ses Blessures » (MDG 15
-   *  l.33) s'écrit `{parTranche:4, of:{times:{of:{blessuresMax:true}, factor:3}}}`. 0 sans combattant. */
+  /** BLESSURES MAXIMALES du référent (`wounds.max`) — « Le vaisseau perd 75 % de ses Blessures »
+   *  (MDG 15 l.33) s'écrit `{parTranche:4, of:{times:{of:{blessuresMax:true}, factor:3}}}`. 0 sans combattant. */
   | { blessuresMax: true }
   /** TAILLE du navire référent, sa longueur en mètres (MDG 12 l.54) : « payer 1d10 CO plus la Taille du
    *  navire en pistoles » (MDG 15 l.246). 0 hors du référent du navire de campagne (`referentDuNavire`). */
@@ -536,8 +536,8 @@ export interface OpsCtx {
   /** Équipage d'une COQUE (`crewIds` résolus en Combattants) — pour les ops de navire : `removeShipPoste`
    *  démancipe le chef de pièce. Passé par `applyHullCritical`. */
   crew?: Combatant[];
-  /** COQUE dont le Critique est en cours de résolution — sa `ship.lengthM` donne la Taille (`MDG 12
-   *  l.122-129`, via `hullShipSize`) que lisent les tables indexées par bateau (op `fall` : hauteur de chute,
+  /** COQUE dont le Critique est en cours de résolution — sa `ship.lengthM` donne la Taille
+   *  (`MDG 12 l.122-129`, via `hullShipSize`) que lisent les tables indexées par bateau (op `fall` : hauteur de chute,
    *  `MDG 13 l.684`). Passée par la porte du coup à l'équipage (`applyCrewHit` en direct, `hullId` de
    *  l'étape pour la voie cascade). Absente = anomalie nommée par l'op, jamais une hauteur de 0. */
   hull?: Combatant;
@@ -1037,12 +1037,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   const rng = ctx.rng;
   const ref = ctx.caster ?? target;
   const lines: EntreeDuJournal[] = [];
-  const sortie: Applique = { lignes: lines, faits: [] };
+  const sortie: Applique = lines;
   // LA seule émission d'un fait de la classe (#4574) : le fait et sa ligne, ensemble.
-  const emettre = (cible: Combatant, f: FaitAvecLigne) => emettreDans(sortie, cible, f, ctx.label);
+  const emettre = (cible: Combatant, f: FaitAvecLigne) => sortie.push(entreeDeFait(cible, f, ctx.label));
   // Une perte de Blessures (`loseWounds`) : sa ligne, puis celles de ses États. LDB 16 l.105
   const perdre = (cible: Combatant, n: number, mitigation?: Extract<FaitAvecLigne, { genre: 'blessures' }>['mitigation']): number => {
-    const consequences: Applique = { lignes: [], faits: [] };
+    const consequences: Applique = [];
     const perdues = loseWounds(cible, n, consequences);
     if (perdues > 0) emettre(cible, { genre: 'blessures', ...sur(cible), valeur: -perdues, ...(mitigation ? { mitigation } : {}) });
     absorber(consequences);
@@ -1050,12 +1050,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   };
   const sur = (cible: Combatant) => ({ cible: cible.id, camp: campOf(cible) });
   // Ce qu'une application imbriquée ou un socle d'États a dit : ses lignes ET ses faits.
-  const absorber = (a: Applique) => absorberDans(sortie, a);
+  const absorber = (a: Applique) => sortie.push(...a);
   // Soin par la SOURCE UNIQUE `applyHealWounds` : le fait dit les Blessures RÉELLEMENT regagnées (post-plafond).
   // `magique` : Sort ou Prière ; l'Hémorragie part avant le réveil. LDB 16 l.107 ; LDB 18 l.15
   const soigner = (qui: Combatant, n: number, magique: boolean, vol?: true) => {
     const avant = qui.wounds.current;
-    const sortieDuSaignement: Applique = { lignes: [], faits: [] };
+    const sortieDuSaignement: Applique = [];
     const saignement = magique ? faitsDesPoses(qui, [COND.hemorragique], () => removeCondition(qui, COND.hemorragique, cappedHealAmount(qui, n), sortieDuSaignement)) : [];
     let reveil: Applique | undefined;
     const suite = applyHealWounds(qui, n, { log: (_, reveille) => { reveil = reveille; return []; } });
@@ -1263,7 +1263,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ? (target.conditions.find((x) => x.id === id)?.value ?? 1)
           : Math.max(1, formuleDuCtx(o.value ?? 1, ref, ctx) + slBonus(ctx.sl, o.valuePerSL));
         const avant = target.conditions.find((x) => x.id === id)?.value ?? 0;
-        const consequences: Applique = { lignes: [], faits: [] };
+        const consequences: Applique = [];
         removeCondition(target, id, v, consequences);
         const retires = avant - (target.conditions.find((x) => x.id === id)?.value ?? 0);
         emettre(target, { genre: 'etat', ...sur(target), id, valeur: -retires, ...(o.all ? { tous: true } : {}) });
@@ -1521,7 +1521,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'augmentWeapon': {
         const dmg = o.damageBonus != null ? Math.max(0, formuleDuCtx(o.damageBonus, ref, ctx)) : undefined;
-        // LDB 42 l.145 ; LDB 43 l.252,281
+        // LDB 42 l.145 ; LDB 43 l.252/281
         const lo = activeLoadout(target);
         const held = [lo?.main, lo?.secondaire]
           .map((u) => objetDeSlot(target, u))
@@ -1749,7 +1749,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'damageArmour': {
         const loc = damageLeatherArmour(target);
-        if (loc) constaterDans(sortie, faitDObjet(target, { armure: loc }, 'usee'));
+        if (loc) sortie.push(entreeDeFait(target, faitDObjet(target, { armure: loc }, 'usee')));
         lines.push(ligneDeTexte(loc
           ? t('op.cuirRetreci', { name: nomDe(target), loc: HIT_LOCATION_LABELS[loc] })
           : t('op.sansCuirAPourrir', { name: nomDe(target) })));
@@ -2070,7 +2070,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const d10Chute = de('degats');
         const avant = target.wounds.current;
         // La ligne de chute, puis celles des États que `applyFall` pose (LDB 15 l.84).
-        const chute: Applique = { lignes: [], faits: [] };
+        const chute: Applique = [];
         applyFall(target, metres, d10Chute, chute);
         lines.push(ligneDeTexte(t('op.chute', { name: nomDe(target), table, m: metres, n: avant - target.wounds.current })));
         absorber(chute);
@@ -2138,7 +2138,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'endTransform': {
-        const portes: Applique = { lignes: [], faits: [] };
+        const portes: Applique = [];
         removeActiveEffects(target, (e) => e.effectId === o.tag, portes);
         lines.push(ligneDeTexte(t('op.finDeMetamorphose', { name: nomDe(target), tag: o.tag })));
         absorber(portes);

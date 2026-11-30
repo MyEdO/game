@@ -1,10 +1,10 @@
 // Garde de cohérence des lignes citées par le CODE (suite #434/#487, prévention).
 // `check-refs.mjs` borne les réfs des DOCS (docs/raw) ; rien ne couvrait celles du CODE — vécu :
-// `LDB 60 l.92` cité dans un chapitre de 62 lignes. Ici : pour chaque réf `<ABRÉV> NN l.X[-Y|+n…]`
-// des CITANTS (`RACINES_CITANTES`, `lib/fichiersCitants.mjs`, hors node_modules), résout le
+// `<ABRÉV> NN l.X` dont X dépasse la dernière ligne du chapitre. Ici : pour chaque réf `<ABRÉV> NN l.X[-Y|+n…]`
+// des CITANTS (`RACINES_CITANTES`, `lib/fichiersCitants.mjs`, hors ignorés de git), résout le
 // fichier-chapitre (`chapterFile`, _lib.mjs)
 // et signale la réf dont la borne haute dépasse le nombre de lignes du chapitre, OU dont le chapitre
-// est introuvable. Regex de réfs RÉUTILISÉE (`refRe`/`span`/`bookOf`) — jamais réécrite.
+// est introuvable. Regex de réfs RÉUTILISÉE (`refRe`/`ancresDuSuffixe`/`borneHaute`/`bookOf`) — jamais réécrite.
 // Cliquet NOMINATIF (`scripts/raw/dead-code-refs-stock.json`, écart calculé par `ecartDuVolet` de
 // `scripts/guards/lib/stock.mjs`, forme de `reconciliation-stock.json`) : une ENTRÉE par site, et les deux
 // sens échouent — un site NEUF est une régression à corriger ou à déclarer, une entrée dont le site
@@ -23,7 +23,7 @@
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { refRe, span, chapterFile, bookOf, readText } from './_lib.mjs'
+import { refRe, ancresDuSuffixe, borneHaute, chapterFile, bookOf, readText } from './_lib.mjs'
 import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
 import { RACINES_CITANTES, fichiersCitants } from './lib/fichiersCitants.mjs'
@@ -32,8 +32,8 @@ import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 export const STOCK_PATH = join(dirname(fileURLToPath(import.meta.url)), 'dead-code-refs-stock.json')
 export const EMPTY_LINE_STOCK_PATH = join(dirname(fileURLToPath(import.meta.url)), 'empty-line-code-refs-stock.json')
 
-// Réfs `<ABRÉV> NN l.X…` d'une ligne, tous livres — `{ abbr, nn, lo, hi }` (plage dépliée par
-// `span`). Réfs de livre entier (sans numéro de chapitre) = hors sujet (aucun fichier à borner).
+// Réfs `<ABRÉV> NN l.X…` d'une ligne, tous livres — `{ abbr, nn, hi, ancres }` (`borneHaute`
+// pour la borne du chapitre, `ancresDuSuffixe` pour ce qui est cité). Réfs de livre entier (sans numéro de chapitre) = hors sujet (aucun fichier à borner).
 // Miroir de `refsInLine` de check-refs.mjs, même graphie unique `refRe` (_lib.mjs).
 function* refsInLine(ln) {
   const re = refRe()
@@ -43,8 +43,7 @@ function* refsInLine(ln) {
     if (nn == null) continue
     const abbr = bookOf(m[1].replace(/\s+/g, ' ').trim())
     if (!abbr) continue
-    const [lo, hi] = span(m[3], m[4])
-    yield { abbr, nn, lo, hi }
+    yield { abbr, nn, hi: borneHaute(m[3], m[4]), ancres: ancresDuSuffixe(m[3], m[4]) }
   }
 }
 
@@ -93,16 +92,16 @@ export function scanEmptyLineCodeRefs(racines = RACINES_CITANTES, chapitreDe = c
     const rel = f.split('\\').join('/')
     const lines = readFileSync(f, 'utf8').split('\n')
     lines.forEach((ln, i) => {
-      for (const { abbr, nn, lo, hi } of refsInLine(ln)) {
+      for (const { abbr, nn, hi: borne, ancres } of refsInLine(ln)) {
         const cf = chapitreDe(abbr, nn)
         if (!cf) continue
         const chap = chapterLinesOf(cf.path)
-        if (hi > chap.length) continue
-        let toutesVides = true
-        for (let n = lo; n <= hi && toutesVides; n++) if ((chap[n - 1] ?? '').trim() !== '') toutesVides = false
-        if (!toutesVides) continue
-        const ref = `${abbr} ${Number(nn)} l.${lo === hi ? lo : `${lo}-${hi}`}`
-        vides.push({ fichier: rel, row: i + 1, ref, abbr, nn, lo, hi, chapterFile: cf.file })
+        if (borne > chap.length) continue
+        for (const [lo, hi] of ancres) {
+          if (chap.slice(lo - 1, hi).some((l) => l.trim() !== '')) continue
+          const ref = `${abbr} ${Number(nn)} l.${lo === hi ? lo : `${lo}-${hi}`}`
+          vides.push({ fichier: rel, row: i + 1, ref, abbr, nn, lo, hi, chapterFile: cf.file })
+        }
       }
     })
   }

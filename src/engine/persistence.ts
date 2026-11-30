@@ -37,15 +37,17 @@ const COQUE = 'coque, poste ou équipage d’un combat naval, jamais porté par 
 const POSITION = 'placement sur la grille de la rencontre';
 const DERIVE = 'dérivé des `items`, re-dérivé à l’entrée (`recomputeLoadout`)';
 const RELATION = 'relation à un autre combattant de la rencontre';
+const CAMP = 'camp tenu dans la rencontre, posé par l’appelant après l’entrée, comme la position (#5252)';
 const REGLE = 'règle de jeu bornée à la rencontre';
 
 /** Table TOTALE des champs de `Combatant` (#2312) : un champ ajouté au type sans classement ne compile pas. */
 export const REPORT_DE_COMBATTANT = {
-  id: PERSISTE, idDeRoster: PERSISTE, label: PERSISTE, kind: PERSISTE, followsCharacterRules: PERSISTE, creatureId: PERSISTE, porteurDeFiche: PERSISTE,
+  id: PERSISTE, idDeRoster: PERSISTE, label: PERSISTE, kind: rencontre(CAMP), followsCharacterRules: PERSISTE, creatureId: PERSISTE, porteurDeFiche: PERSISTE,
   crewIds: rencontre(COQUE), reserveDAbordage: rencontre(COQUE), postes: rencontre(COQUE), saboteurDR: rencontre(COQUE), cargoEnc: rencontre(COQUE),
   lastShantyQuart: rencontre(COQUE), upgrades: rencontre(COQUE), mannedPoste: rencontre(COQUE),
   singingShanty: rencontre(REGLE), // MDG 09 l.38
   teamCommanderId: rencontre(REGLE), // AA 13 l.29-35
+  patron: PERSISTE, // LDB 75 l.11
   species: PERSISTE, career: PERSISTE, careerHistory: PERSISTE,
   offTerrain: rencontre(POSITION), surSesPonts: rencontre(POSITION), size: PERSISTE, footprint: PERSISTE, bodyShape: PERSISTE,
   structureEdge: rencontre(COQUE), inert: rencontre(COQUE), aiControlled: rencontre('pilotage d’un allié PNJ de la rencontre'),

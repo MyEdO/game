@@ -52,7 +52,7 @@ export const shipLocationLabel = (loc: ShipLocation): PlayerText => t(SHIP_LOC_K
  *  de Localisation) + `hull.criticalTable` (jeu de Critiques). Absentes → jeu naval MDG (comportement historique). */
 export interface HullCritOpts { locationTable?: string | null; criticalTable?: string | null }
 
-/** MSRC 07 l.48–58, l.72–94 ; MDG 13 l.571–582, l.656–664. */
+/** MSRC 07 l.48-58, l.72-94 ; MDG 13 l.571-582, l.656-664. */
 export function optsDeCritiqueDeCoque(
   coque: CoqueAvecContexteNaval,
   trajet?: ContexteDeTrajetNaval,
@@ -426,7 +426,7 @@ export function appliquerCritiqueDeNavire(
   lines.push(ligneDeTexte(crit.log));
   // Effets de coque en `GameOp` : États navals (Voie d'eau / En flammes) ET « Canon perdu » (op
   // `removeShipPoste`, qui démancipe le chef via `crew`). On capte leurs lignes de journal.
-  lines.push(...applyOps(hull, crit.ops, { rng, idNeuf, crew }).lignes);
+  lines.push(...applyOps(hull, crit.ops, { rng, idNeuf, crew }));
 
   // Coup à l'équipage consécutif au Critique (`crewHit` data-driven) : l'équipage d'un poste tiré au
   // sort (MDG 13 l.763), les PRÉSENCES nommées (MDG 13 l.680/l.714/l.730/l.751, MSRC 07 l.78/l.82/
@@ -451,7 +451,7 @@ export function appliquerCritiqueDeNavire(
   }
   for (let i = 0; i < crit.shrapnel && i < exposed.length; i++) {
     const sailor = exposed[i];
-    shrapnelLines.push(...applyOps(sailor, set.shrapnelHit!, { rng, idNeuf }).lignes);
+    shrapnelLines.push(...applyOps(sailor, set.shrapnelHit!, { rng, idNeuf }));
     shrapnel.push({ crewId: sailor.id });
   }
   if (shrapnel.length) {
@@ -464,7 +464,7 @@ export function appliquerCritiqueDeNavire(
   for (let i = 0; i < crit.extraHullCrits; i++) {
     const extra = rollShipCritical('coque', rng, undefined, set);
     memoriser(extra);
-    lines.push(...applyOps(hull, extra.ops, { rng, idNeuf }).lignes);
+    lines.push(...applyOps(hull, extra.ops, { rng, idNeuf }));
     extraHullCrits.push(extra);
   }
   if (extraHullCrits.length) lines.push(ligneDeTexte(t('shipCrit.extraHull', { n: extraHullCrits.length })));

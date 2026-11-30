@@ -59,7 +59,7 @@ function personnesRetenues(s: EtatDesPersonnes, cible: Combatant, percevoir: Per
   return retenues;
 }
 
-/** Les personnes que le décideur d'office peut désigner pour `cible` (VDM 10 l.324,327, #3045). */
+/** Les personnes que le décideur d'office peut désigner pour `cible` (VDM 10 l.324/327, #3045). */
 export function personnesCandidates(s: EtatDesPersonnes, cible: Combatant): Personne[] {
   return personnesRetenues(s, cible, (c, enVue) => personneDe(c, enVue ? nomDe(c) : t('vision.horsDeVue'), c.pos), () => true);
 }

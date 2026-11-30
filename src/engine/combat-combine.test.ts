@@ -207,8 +207,8 @@ describe('defenseModifiers — Avantage hors plafond, circonstances plafonnées 
 
 /**
  * PARTITION CIBLE/JETEUR (#1218) — Parasité (trait de la CIBLE) et l'Allonge de SON arme pèsent sur
- * la cible : `famille: 'circonstance'`, donc plafonnées avec les autres circonstances (`LDB 14
- * l.48`, `l.96`). La divergence n'est visible qu'en combat SATURÉ : sous −30 de circonstances, les
+ * la cible : `famille: 'circonstance'`, donc plafonnées avec les autres circonstances
+ * (`LDB 14 l.48`, `l.96`). La divergence n'est visible qu'en combat SATURÉ : sous −30 de circonstances, les
  * deux −10 classés `jet` s'ajoutaient hors plafond (−50) ; classés `circonstance`, le plafond les
  * absorbe (−30).
  */

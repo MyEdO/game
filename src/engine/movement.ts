@@ -4,7 +4,7 @@
 import { RNG } from './dice';
 import { effectiveChar } from './characteristics';
 import { loseWounds, addCondition, faitsDesPoses } from './conditions';
-import { emettreDans, type Applique } from './faits';
+import { type Applique, entreeDeFait } from './faits';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from './types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { rollTest, cibleMesuree, type CibleMesuree, type JetDeTest, type TestResult } from './tests';
@@ -175,8 +175,8 @@ export function resolveDeliberateFall(
 
 /** Issue rangée d'une chute volontaire : le jet (cible mesurée) et la hauteur effective. */
 export type IssueDeChute = { success: boolean; roll: number; dr: number; effectiveMetres: number } & CibleMesuree;
-/** PROJECTION PURE d'un `TestResult` sur l'issue d'une chute volontaire (−1 m par DR positif, LDB 15
- *  l.82). SÉPARE le jet de sa lecture : le socle des jets rejoue cette projection sur un dé SAISI sans
+/** PROJECTION PURE d'un `TestResult` sur l'issue d'une chute volontaire (−1 m par DR positif,
+ *  LDB 15 l.82). SÉPARE le jet de sa lecture : le socle des jets rejoue cette projection sur un dé SAISI sans
  *  relancer, et sans recopier la formule. */
 export function fallFromTest(t: TestResult, metres: number): IssueDeChute {
   const reduction = Math.max(0, t.sl); // −1 m par DR (positif) ; échec = aucune réduction
@@ -203,5 +203,5 @@ export function applyFall(c: Combatant, metres: number, d10Chute: number, a: App
   const be = Math.floor(effectiveChar(c, 'endurance') / 10);
   const lost = Math.max(0, 3 * m + d10Chute - be);
   loseWounds(c, lost, a);
-  if (lost > be) for (const f of faitsDesPoses(c, ['a-terre'], () => addCondition(c, 'a-terre'))) emettreDans(a, c, f);
+  if (lost > be) for (const f of faitsDesPoses(c, ['a-terre'], () => addCondition(c, 'a-terre'))) a.push(entreeDeFait(c, f));
 }

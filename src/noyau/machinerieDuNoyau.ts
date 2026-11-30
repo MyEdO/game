@@ -16,6 +16,7 @@ import type { PossessionInput } from '../engine/possession';
 import type { PendingDesignationHeros, PendingExtendedTest } from './pendings';
 import type { Scene } from './monde/scene';
 import type { Pt } from './monde/path';
+import type { AdversaireDuCombat } from './compagnies';
 import type { IdDeCombattant, IdDeHeros, IdDePossession, IdDEntiteDeScene, IdDeTireurRapide, IdDIntention } from './designations';
 import type { OpenRestOpts } from './restFlow';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -67,7 +68,8 @@ export interface MachinerieDuNoyau {
    *  ré-entre la boucle (auto-résolution de modale + tour de l'IA). No-op en manuel / hors combat. */
   reprendreLaCadence: () => void;
   // ── Combat ──
-  lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: { noSurprise?: boolean | 'groupe' }) => void;
+  /** Lance le combat de la rencontre `encounterId` ; `opts.adversaire`, la compagnie qui en tient le camp adverse (#5252). */
+  lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: { noSurprise?: boolean | 'groupe'; adversaire?: AdversaireDuCombat }) => void;
   /** Amorce une bataille de masse et bascule sur sa vue. */
   amorcerLaBataille: (spec: MassBattleSpec) => void;
   /** Passe de la phase pré-bataille (Discours/Planification) aux Rounds de bataille. */

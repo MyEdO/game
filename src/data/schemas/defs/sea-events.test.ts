@@ -25,7 +25,7 @@ describe('sea-events.json — les tables ouvertes couvrent leur jet d’un seul 
     expect(validateDataset('sea-events.json', trouee, catalogueDuProcessus())).toMatch(/fastVoyage\.entries : les bandes ne couvrent pas le 1d10 du Voyage rapide/);
   });
 
-  it('REFUSE un trou dans les Événements d’escale (2d10 ± 1, MDG 15 l.129, 1..21)', () => {
+  it('REFUSE un trou dans les Événements d’escale (2d10 ± 1, MDG 15 l.129 : 1..21)', () => {
     const trouee = clone();
     const bande = trouee.portEvents.entries[3];
     bande.max = (bande.max as number) - 1;

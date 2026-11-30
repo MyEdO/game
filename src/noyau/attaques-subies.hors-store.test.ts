@@ -2,8 +2,8 @@
  * La série d'attaques subies hors bataille (#3892) : l'op `attaquesSubies` appliquée par l'effet de scène `ops`, `battle`
  * nul, ouvre son dé `nombre` à la porte (`nombreDAttaquesSubies`) ; le dé tombé, la Défense du héros s'ouvre par la
  * chaîne d'une attaque d'ennemi (`doAttack` → `maybeOpenDefense`) et se ferme par `jetValider('defense')` ; refusée, le coup
- * se résout par `resolveAttack`. MDG 15
- * l.163-164, l.177-178 ; `.claude/rules/moteur-et-flux.md:13`.
+ * se résout par `resolveAttack`.
+ * MDG 15 l.163-164, l.177-178 ; `.claude/rules/moteur-et-flux.md:13`.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { horsBataille } from './coupHorsBataille.testkit';
@@ -40,6 +40,7 @@ import { nomDe } from '../engine/nom';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { texteDe } from '../engine/journal.testkit';
+import { faitsDe } from '../engine/faits';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -91,7 +92,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(s.serieSubie!.assaillant).toMatchObject({ label: 'Rats géants', kind: 'ennemi' });
     expect(s.serieSubie!.assaillant.pos).toBeUndefined();
     expect(s.party[0]).not.toBe(H);
-    expect(s.party[0]).toEqual(entreeEnRencontre(H, { lignes: [], faits: [] }));
+    expect(s.party[0]).toEqual(entreeEnRencontre(H, []));
   });
 
   it('un seul univers des combattants de la série : `porteurParId`, `actorIn` et `sansCorps` voient l’assaillant, lui seul hors du groupe, jusqu’à la fermeture', () => {
@@ -409,8 +410,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     g().jetValider('cascade');
 
     expect(stacks(g().party[0], 'sonne')).toBe(0);
-    const retrait = t('op.etatRetire', { name: nomDe(H), what: t('op.etatsCertains', { n: 2 }), cond: 'Sonné' });
-    expect(g().journal.map((e) => texteDe(e)).filter((ligne) => ligne === retrait)).toEqual([retrait]);
+    expect(faitsDe(g().journal).filter((f) => f.genre === 'etat' && f.id === 'sonne' && f.valeur < 0)).toEqual([{ genre: 'etat', cible: H.id, camp: 'groupe', id: 'sonne', valeur: -2 }]);
     expect(g().serieSubie).toMatchObject({ restantes: 1 });
     expect(g().pendingDefense).toMatchObject({ defenderId: H.id });
     expect(defendre(banc, 5).hit).toBe(false);

@@ -7,7 +7,7 @@ import { prixDeLigne, type MerchantState } from './merchantFlow';
 const REGLE = 'combat-aa-armement';
 const qualites = (id: string) => findTrappingById(id)?.qualities.map((q) => q.id);
 
-describe('Option commune des profils d’armement (AA 02 l.17–21 ; AA 08 l.63–77)', () => {
+describe('Option commune des profils d’armement (AA 02 l.17-21 ; AA 08 l.63-77)', () => {
   afterEach(() => resetRule(REGLE));
 
   it.each([

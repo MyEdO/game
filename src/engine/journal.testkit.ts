@@ -1,12 +1,23 @@
-/** Le lecteur de test du texte d'une entrée du journal (#4574). */
+/** Les lecteurs de test d'une entrée du journal (#4574). */
+import { expect } from 'vitest';
 import type { EntreeDuJournal } from './journal';
+import type { FaitApplique } from './faits';
 
-/** Le texte d'une entrée `ligne` ; `undefined` sans entrée. Une entrée `fait` n'a pas de texte : le lecteur échoue, et
- *  le test s'écrit sur sa donnée (`sorte`, `fait.genre`, valeurs). */
+/** La prose d'une entrée : le texte d'une `ligne`, la chaîne vide pour un `fait`, qui n'en a pas ; `undefined` sans
+ *  entrée. Un fait s'asserte sur sa donnée (`donneeDe`). */
 export function texteDe(e: EntreeDuJournal): string;
 export function texteDe(e: EntreeDuJournal | undefined): string | undefined;
 export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
   if (e === undefined) return undefined;
-  if (e.sorte === 'ligne') return e.texte;
-  throw new Error(`texteDe : une entrée « ${e.sorte} » n'a pas de texte — asserter sur sa donnée (fait.genre, valeurs).`);
+  return e.sorte === 'ligne' ? e.texte : '';
 }
+
+/** Ce qu'une entrée porte : le texte d'une `ligne`, le fait d'une entrée `fait`. */
+export const donneeDe = (e: EntreeDuJournal): string | FaitApplique => (e.sorte === 'ligne' ? e.texte : e.fait);
+
+/** Le motif d'un fait d'État `id` sur `cible`, de `valeur` pions (une pose, par défaut). */
+export const faitDEtat = (cible: string, id: string, valeur = 1) => expect.objectContaining({ genre: 'etat', cible, id, valeur });
+
+/** Ce qu'une entrée écrit en clair, pour une garde d'absence (un nom, un mot) : le texte d'une `ligne`, le nom que porte
+ *  un `fait` ; jamais vide sur un fait, la garde le voit. */
+export const texteOuNomDe = (e: EntreeDuJournal): string => (e.sorte === 'ligne' ? e.texte : e.nom);

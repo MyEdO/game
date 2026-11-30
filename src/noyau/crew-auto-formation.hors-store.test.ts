@@ -13,7 +13,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * Verrouillage #210 résidu — `autoFormCrews` (shipPostes.ts) câblé au spawn (`combatSlice.lancerLeCombat`) :
  * un servant de poste terrestre CREWÉ dont la SceneEntity n'a reçu AUCUNE position propre (pos == celle de
  * la coque, défaut de qui ne place pas la formation à la main) atterrit sur une case de `crewFormationSlots`
- * (ADE II 8 l.258 — jamais l'avant, jamais sous l'empreinte). Une position AUTHORÉE distincte de la
+ * (formation d'interface #210). Une position AUTHORÉE distincte de la
  * coque (comme les 5 servants de `42-belier-porte.ts`) reste INCHANGÉE — le placement d'auteur prime.
  */
 const ENC_ID = 'crew-auto-fx';

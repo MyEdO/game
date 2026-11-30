@@ -29,8 +29,8 @@ export {
   type Difficulty,
 } from '../engine/types';
 export { formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
-export type { Applique, FaitApplique } from '../engine/faits';
-export { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+export { nomDeSource, type Applique, type DureeDEtat, type FaitApplique, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
+export { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
 export {
   dayIndex,
@@ -72,9 +72,10 @@ export { surgeryTraumas } from '../engine/trauma';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 export { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
+export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 export { parseTable } from '../data/schemas/source/decoupe';
 export { arena, buildScene } from './mapSpec';
-export { avecRencontres } from './monde/encounterAuthoring';
+export { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 export {
   advancementLabel,
   bandeDe,
@@ -222,7 +223,7 @@ export { distanceDeCombat, footprintN } from './monde/footprint';
 export { bonusDe, effectiveArmourAt, effectiveMaxWounds, forceDuPorteur } from '../engine/characteristics';
 export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
-export { fenetreDuJeu, CLES_DE_FENETRE, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
+export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from './dialogue';
 export { documentEnVue, type DocumentEnVue } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';

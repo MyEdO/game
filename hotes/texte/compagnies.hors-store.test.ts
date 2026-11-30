@@ -35,7 +35,7 @@ function partie() {
   };
   const etat = () => {
     const { entete, gestes } = lireLeFichier(CATALOGUE, t.fichier());
-    const r = rejouer(CATALOGUE, { tailleDuGroupe: TAILLE, formatDuContenu: null }, entete, gestes);
+    const r = rejouer(CATALOGUE, { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null }, entete, gestes);
     try {
       return r.partie.etat();
     } finally {
@@ -99,7 +99,7 @@ describe('les compagnies à l’hôte texte', () => {
     const s = etat();
     placesUniques(s);
     expect(effectifDeLaCompagnie(s, candidats).map((h) => h.id)).toEqual(['c2']);
-    expect(s.compagnies.find((c) => c.id === bande)?.reserve.map((h) => h.id)).toEqual(['c1']);
+    expect(s.compagnies.find((c) => c.id === bande)?.reserve.map((m) => m.heros.id)).toEqual(['c1']);
 
     jouer(verbe('engagerLeHeros', 'c1'));
     placesUniques(etat());

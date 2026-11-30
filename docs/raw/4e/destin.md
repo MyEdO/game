@@ -307,6 +307,8 @@ La mort survient sans dépense de Destin dans ces cas :
 
 Les PNJ ordinaires n'ont pas de Points de Destin ni de Résilience. C'est une prérogative des PJ (et, sur décision du MJ, des PNJ narrativement importants).
 
+Jeu sans MJ (règle 7) : un héros qui combat dans le camp adverse, mené par l'IA, reste un Personnage et garde son Destin ; l'IA décide de le dépenser pour lui, comme elle le fait pour un héros en Auto-combat. Arbitrage au ticket #5252 (commentaire 7262284927, 2026-11-29).
+
 **Sources RAW** : `LDB 17 l.9`
 
 **Implémente :** [État calculé](../implemente.generated.md#4edestinpnj-et-points-de-destin-resilience)

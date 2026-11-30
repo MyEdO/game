@@ -325,7 +325,7 @@ Contrairement à leurs homologues de la Main Pourpre, les cultistes de la Couron
 
 ### **Évolution de Carrière**
 
-h **Initié des mystères – Bronze 1**
+#### h **Initié des mystères – Bronze 1**
 
 **Compétences :** Athlétisme, Charme, *Corps à corps (Base)*, Discrétion (Rurale), Langue (Magick), Perception, Ragot, Résistance à l'alcool
 

@@ -25,6 +25,7 @@ import type { Scene, SceneEntity } from './monde/scene';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { validateScene } from './validateScene';
 import { t } from '../i18n';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -85,7 +86,7 @@ describe('Le Miracle de fixture par un PNJ de scène, sans MJ : le Test part seu
     imposerLesD100(99, 63);
     prier();
     expect(critiques()).toBe(CRITIQUES);
-    expect(s().journal.map((l) => l.texte).join('\n')).toContain(COLERE.avertissement);
+    expect(s().journal.map((l) => texteDe(l)).join('\n')).toContain(COLERE.avertissement);
     expect(s().pendingCast).toBeNull();
     expect(s().pendingCascade).toBeNull();
     expect(s().pnjsHeberges).toEqual([]);
@@ -139,7 +140,7 @@ describe('Le Miracle de fixture par un PNJ de scène, avec MJ : le siège du mon
     expect(heberge()?.conditions.map((c) => c.id)).toContain('sonne');
     s().fenetreFermer('cascade');
     expect(s().pendingCascade).toBeNull();
-    expect(s().journal.map((l) => l.texte).join('\n')).toContain(COLERE.vision);
+    expect(s().journal.map((l) => texteDe(l)).join('\n')).toContain(COLERE.vision);
     expect(s().pnjsHeberges).toEqual([]);
     expect(refusDeSauvegarde(s(), 0)).toBeNull();
   });
@@ -160,7 +161,7 @@ describe('Surincantation d’une Bénédiction par un PNJ de scène, sans MJ', (
     banc.setState({ party: [soldat, chasseur], scene: { ...scene(), entities: [...scene().entities, PRETRESSE] }, battle: null, pendingCast: null, pendingCascade: null, journal: [], net: initialNet() });
     imposerLesD100(5);
     applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: PRETRESSE.id, sort: { id: BENEDICTION.id }, targetId: soldat.id }]);
-    expect(s().party.map((h) => h.wounds.current), s().journal.map((l) => l.texte).join(' | ')).toEqual([2, 2]);
+    expect(s().party.map((h) => h.wounds.current), s().journal.map((l) => texteDe(l)).join(' | ')).toEqual([2, 2]);
     expect(s().pnjsHeberges).toEqual([]);
   });
 });

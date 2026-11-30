@@ -48,7 +48,7 @@ function touche({ sl, critical, martyr = true, fenetre = false, arme = epee, end
   applyAttackResult(banc.getState, banc.setState, H, cible, arme, res, fenetre ? {} : { sousAttaque: true });
   draineCascade(banc.getState);
   const apres = banc.getState().battle!.combatants;
-  return { res, cible: apres.find((c) => c.id === cible.id)!, pretre: apres.find((c) => c.id === pretre.id)!, journal: banc.getState().battle!.log.map((l) => texteDe(l.entree)) };
+  return { res, cible: apres.find((c) => c.id === cible.id)!, pretre: apres.find((c) => c.id === pretre.id)!, journal: banc.getState().battle!.log.map((l) => texteDe(l.entree)), entrees: banc.getState().battle!.log.map((l) => l.entree) };
 }
 
 describe('Martyr : les Dégâts au prêtre, le Critique à la cible', () => {
@@ -92,13 +92,14 @@ describe('Martyr : les Dégâts au prêtre, le Critique à la cible', () => {
     expect(pretre.wounds.current).toBeLessThan(20);
   });
 
-  it('le prêtre tombé à 0 Blessure : la ligne de son État À Terre suit celle des Dégâts encaissés (LDB 18 l.15 ; #4911)', () => {
-    const { pretre, journal } = touche({ sl: 2, critical: false, pbPretre: 1 });
+  it('le prêtre tombé à 0 Blessure : le fait de son État À Terre suit la ligne des Dégâts encaissés (LDB 18 l.15 ; #4911)', () => {
+    const { pretre, journal, entrees } = touche({ sl: 2, critical: false, pbPretre: 1 });
     expect(pretre.wounds.current).toBe(0);
-    const ligne = journal.find((l) => l.includes('Martyr :')) ?? '';
-    const aTerre = `${pretre.label} reçoit 1 État À Terre.`;
-    expect(ligne.split(aTerre), 'la ligne d’À Terre, une fois').toHaveLength(2);
-    expect(ligne.indexOf(aTerre)).toBeGreaterThan(ligne.indexOf('Martyr :'));
+    const iMartyr = journal.findIndex((l) => l.includes('Martyr :'));
+    const aTerre = entrees.flatMap((e, i) => (e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'a-terre' && e.fait.cible === pretre.id ? [i] : []));
+    expect(aTerre, 'le fait d’À Terre, une fois').toHaveLength(1);
+    expect(aTerre[0]).toBeGreaterThan(iMartyr);
+    expect(iMartyr).toBeGreaterThanOrEqual(0);
   });
 
   it('témoin sans Martyr : la plus forte touche coûte des Blessures à la cible', () => {

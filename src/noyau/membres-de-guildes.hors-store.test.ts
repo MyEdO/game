@@ -122,7 +122,7 @@ function ouvrirChoix(g: Lire, id: string) {
 
 const jouerDe = (g: Lire) => g().jetLancer('cascade', etape(g)!.id);
 
-describe('Membres de Guildes — achat et Disponibilité (LDB 68 l.46–48)', () => {
+describe('Membres de Guildes — achat et Disponibilité (LDB 68 l.46-48)', () => {
   it.each([
     { actif: false, licence: LICENCE, motif: 'option désactivée' },
     { actif: true, licence: null, motif: 'sans licence' },

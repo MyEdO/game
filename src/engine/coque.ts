@@ -11,14 +11,14 @@ import { findTableEntryIndex, tableOuverte } from './tables';
 export type CoqueAvecContexteNaval = Pick<CombatantAvecMilieuNaval, 'creatureId' | 'milieuNaval'>;
 export type ContexteDeTrajetNaval = { river?: unknown; sea?: unknown } | null;
 
-/** MSRC 07 l.48–58, l.172–178 ; MDG 13 l.571–582. */
+/** MSRC 07 l.48-58, l.172-178 ; MDG 13 l.571-582. */
 export function milieuNavalDeclare(coque: CoqueAvecContexteNaval, trajet?: ContexteDeTrajetNaval): MilieuDeNavigation | undefined {
   if (trajet?.river) return 'fluvial';
   if (trajet?.sea) return 'maritime';
   return coque.milieuNaval;
 }
 
-/** MSRC 07 l.172–178 ; MDG 12 l.85–91. */
+/** MSRC 07 l.172-178 ; MDG 12 l.85-91. */
 export function milieuDeLaCoque(coque: CoqueAvecContexteNaval, trajet?: ContexteDeTrajetNaval): MilieuDeNavigation {
   const declare = milieuNavalDeclare(coque, trajet);
   if (declare) return declare;

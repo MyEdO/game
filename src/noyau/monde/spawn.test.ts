@@ -172,7 +172,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(effectiveArmourAt(c, 'corps')).toBe(6);
   });
 
-  it('LDB 62 l.270 et LDB 48 l.106,399 : Perforante ignore les 6 PA du Chaos', () => {
+  it('LDB 62 l.270 et LDB 48 l.106/399 : Perforante ignore les 6 PA du Chaos', () => {
     const c = spawnEnemy({ ref: 'guerrier-du-chaos-chef-de-guerre' }, 'chef', undefined);
     const loc = 'corps';
     const blessures = (perfore: boolean) => woundsFromHit(perfore ? armePerforante : undefined, c, loc, 30, 0, 1, undefined);
@@ -198,7 +198,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
   it.each([
     { loc: 'tete', pieces: ['heaume'], pa: 2 },
     { loc: 'corps', pieces: ['cotte-de-mailles', 'plastron'], pa: 4 },
-  ] as const)('MDG 16 l.497,499,506 : les pièces de Vrisk donnent $pa PA métalliques à la Localisation $loc', ({
+  ] as const)('MDG 16 l.497/499/506 : les pièces de Vrisk donnent $pa PA métalliques à la Localisation $loc', ({
     loc, pieces, pa,
   }) => {
     const vrisk = spawnEnemy({ ref: 'vrisk-gratte-le-fer' }, 'vrisk', undefined);
@@ -267,7 +267,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     ]);
   });
 
-  it('MDG 16 l.305-307,325 : le Triton a +16 avec son trident, le trident lâché garde la valeur catalogue', () => {
+  it('MDG 16 l.305-307/325 : le Triton a +16 avec son trident, le trident lâché garde la valeur catalogue', () => {
     const c = spawnEnemy({ ref: 'triton' }, 'triton', undefined);
     const trident = c.weapons.find((w) => w.trappingId === 'trident-de-triton')!;
     expect(trident.damage).toMatchObject({ plusBF: false, flat: 16 });

@@ -143,13 +143,13 @@ export function pnjAuPreset(presetId: string, id: string, presetDe: ResolveurDeP
 /** La fiche que le DOCUMENT de `scene` donne au personnage `id` (`ficheDuPersonnage`), sans ce que la partie a écrit
  *  sur lui : l'éditeur, la validation et les lectures de libellé. `undefined` quand l'id ne désigne aucun `personnage`, ou
  *  un personnage sans fiche. */
-export function sceneNpc(scene: Scene | null | undefined, id: string, presetDe: ResolveurDePreset, resolveTrapping?: TrappingResolver): Combatant | undefined {
+export function sceneNpc(scene: Pick<Scene, 'entities'> | null | undefined, id: string, presetDe: ResolveurDePreset, resolveTrapping?: TrappingResolver): Combatant | undefined {
   const ent = scene?.entities.find((e) => e.id === id);
   return ent && ficheDuPersonnage(ent, presetDe, resolveTrapping);
 }
 
 /** Ce que lit la fiche d'un PNJ de scène : la scène, son narratif, les PNJ hébergés et le registre des fiches. */
-export type EtatDesFichesDePnj = Pick<Jeu, 'scene' | 'campaignNarratif' | 'pnjsHeberges' | 'fichesDesPnj'>;
+export type EtatDesFichesDePnj = Pick<Jeu, 'campaignNarratif' | 'pnjsHeberges' | 'fichesDesPnj'> & { scene: Pick<Scene, 'id' | 'entities'> | null };
 
 /** Les fiches gardées où se lit un PNJ de scène : les hébergés (`pnjsHeberges`) et le registre (`fichesDesPnj`). */
 type FichesGardees = Pick<Jeu, 'pnjsHeberges' | 'fichesDesPnj'>;

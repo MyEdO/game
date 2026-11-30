@@ -28,7 +28,7 @@ import {
   etapeDeConclusion,
   etapeDeLaMoitie,
   etapeDeMarchandage,
-  faitsDuNegoce,
+  entreesDuNegoce,
   issueDuNegoce,
   issueFigee,
   oppositionDuMarchand,
@@ -318,7 +318,7 @@ function decisionDAchatALaHalle(s: CarrierStateSlice & Pick<Jeu, 'landMarket' | 
       : !canAfford(totalDesBourses(s.party), prix) ? t('cargo.purseShort', { price: formatMoney(prix), label: offre.label, bargain: issue.ligne })
         : null;
   const lignes = [ligneDeTexte(refus ?? t('lm.charge', { enc: a.want, label: offre.label, porteur: porteur.label, marchandage: issue.ligne, partiel: partiel ? t('lm.fragPartiel') : '', prix: formatMoney(prix) }))];
-  return refus ? refusDuNegoce(lignes) : { refus: false, st, offre, porteur, prix, applique: { lignes, faits: faitsDuNegoce(issue, 'achat', prixAu) } };
+  return refus ? refusDuNegoce(lignes) : { refus: false, st, offre, porteur, prix, applique: [...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)] };
 }
 
 /** Conclut l'ACHAT décidé par `decisionDAchatALaHalle` : débité au groupe, CHARGÉ sur le porteur désigné, offre
@@ -352,7 +352,7 @@ export function acheterALaHalle(get: Get, set: Set, porteurId: IdDePorteurDeCarg
   const best = partyAssisted(get().party, MARCHANDAGE);
   const merchant = rollMerchantSkill(rng); // MSRC 13 l.129
   if (!best) {
-    log(get, set, conclureLAchatALaHalle(get, set, achat, sansMarchandeur(t('cargo.sansMarchandeurPrixPlein'))).lignes);
+    log(get, set, conclureLAchatALaHalle(get, set, achat, sansMarchandeur(t('cargo.sansMarchandeurPrixPlein'))));
     return;
   }
   const meta = { ...achat, opposed: oppositionDuMarchand(rollMerchantOpposition(merchant, rng), 'achat') };
@@ -429,7 +429,7 @@ function decisionDeVenteALaHalle(s: CarrierStateSlice & Pick<Jeu, 'landMarket' |
   const { offerPct, rumourMult, prixAu } = termesDeVenteALaHalle(s, st, v, lot);
   const prix = prixAu(issue.pct);
   const lignes = [ligneDeTexte(t('lm.vendu', { enc: v.sellEnc, label, pct: offerPct, marchandage: issue.ligne, rumeur: rumourMult > 1 ? t('lm.fragRumeur') : '', prix: formatMoney(prix) }))];
-  return { refus: false, porteur, lot, prix, applique: { lignes, faits: [] } };
+  return { refus: false, porteur, lot, prix, applique: lignes };
 }
 
 /** Conclut la VENTE décidée par `decisionDeVenteALaHalle` : retire le lot (ou la fraction vendue) du porteur, crédite
@@ -535,7 +535,7 @@ export const TABLES = {
       const rang = wineEvalReveal(qualite, success, sl);
       set({ landMarket: { ...st, offers: st.offers.map((o) => o.cargoId === cargoId ? { ...o, vinEvalue: { rang, fiable: success } } : o) } });
       const actor = step.actorId ? actorIn(get(), step.actorId) : undefined;
-      return { applique: { lignes: [ligneDeTexte(t(success ? 'lm.evaluationDuVin' : 'lm.evaluationDuVinIncertaine', { name: nomDe(garanti(actor, step.actorId, 'évaluation du vin')), offre: offer.label, roll: garanti(roll, step.id, 'dé de l’évaluation du vin'), qualite: qualite.libelles[rang] }))], faits: [] } };
+      return { applique: [ligneDeTexte(t(success ? 'lm.evaluationDuVin' : 'lm.evaluationDuVinIncertaine', { name: nomDe(garanti(actor, step.actorId, 'évaluation du vin')), offre: offer.label, roll: garanti(roll, step.id, 'dé de l’évaluation du vin'), qualite: qualite.libelles[rang] }))] };
     },
     [LAND_SELL_BUYER_KIND]: (get, set, step) => {
       if (!step.result) return {};
@@ -549,13 +549,13 @@ export const TABLES = {
       const label = findCargoById(lot.cargoId)?.label ?? lot.cargoId;
       if (step.result.success) {
         chainStep(get, () => ouvrirLeMarchandageDeVente(get, set, lotId, sellEnc));
-        return attempt === 2 ? { applique: { lignes: [ligneDeTexte(t('lm.moitieTrouvePreneur', { label, enc: sellEnc }))], faits: [] } } : {};
+        return attempt === 2 ? { applique: [ligneDeTexte(t('lm.moitieTrouvePreneur', { label, enc: sellEnc }))] } : {};
       }
       if (attempt === 1 && retryHalf) {
         chainStep(get, () => ouvrirLEtape(get, set, etapeDeLaMoitie(get(), LAND_SELL_HALF_KIND, lotId, Math.max(1, Math.floor(lot.enc / 2))), t('port.buyerSearch')));
         return {};
       }
-      return { applique: { lignes: [ligneDeTexte(t('lm.aucunAcheteur', { label, lieu: st.label, demande: garanti(step.result.target, step.id, 'Demande du marché') }))], faits: [] } };
+      return { applique: [ligneDeTexte(t('lm.aucunAcheteur', { label, lieu: st.label, demande: garanti(step.result.target, step.id, 'Demande du marché') }))] };
     },
     [LAND_SELL_HALF_KIND]: (get, set, step) => {
       if (step.chosen === 'moitie') chainStep(get, () => openLandSellBuyerStep(get, set, String(step.meta?.lotId ?? ''), Number(step.meta?.sellEnc ?? 0), false, 2));

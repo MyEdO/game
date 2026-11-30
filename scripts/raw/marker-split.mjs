@@ -51,11 +51,11 @@ const chapters = listerDossier(bookDir)
   .sort((a, b) => a.start - b.start || Number(a.nn) - Number(b.nn))
 
 // 2. markdown Marker → pages par la lib partagée (parseur UNIQUE, aussi consommé par
-// `split-wfrp5.mjs`) : un `.md` d'un tenant OU un dossier de tranches `--page_range`.
+// `split-livre.mjs`) : un `.md` d'un tenant OU un dossier de tranches `--page_range`.
 let pageText, verif
 try {
   pageText = pagesDeMarker(mdsDeMarker(markerMd))
-  // MÊME vigilance que `split-wfrp5.mjs` (bloc partagé `verifierExtraction`) : restitutions ciblées
+  // MÊME vigilance que `split-livre.mjs` (bloc partagé `verifierExtraction`) : restitutions ciblées
   // fusionnées, pages manquantes averties, pages perdues refusées.
   const restitutions = pagesDeMarker(mdsDeRestitutions(markerMd))
   verif = verifierExtraction(pageText, { pdfPath, restitutions })

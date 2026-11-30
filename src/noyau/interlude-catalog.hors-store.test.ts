@@ -22,6 +22,7 @@ import { pratiquer } from './interlude.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
+import { faitsDe } from '../engine/faits';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -86,7 +87,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     const avant = banc.getState().journal.length;
     banc.getState().fenetreValider('interlude');
     expect(hasCondition(hero(), 'extenue')).toBe(true); // posé après les nuits de clôture
-    expect(banc.getState().journal.map((e) => texteDe(e)).slice(avant)).toContain('A reçoit 1 État Exténué.');
+    expect(faitsDe(banc.getState().journal.slice(avant))).toContainEqual(expect.objectContaining({ genre: 'etat', cible: hero().id, id: 'extenue', valeur: 1 }));
   });
 
   it('Pénitence — Maladresse : Colère des dieux « à la place » (table LDB 40, −1 Péché expié), pas d’Exténué', () => {

@@ -397,8 +397,8 @@ export function hasWeaponGroupSkill(c: Combatant, weapon: Weapon, kind: 'melee' 
   return weaponGroupSkillMode(c, weapon, kind) === 'complet';
 }
 
-/** Mode de défense STRUCTUREL. `social` = SUBSTITUTION d'une Compétence sociale à Corps à corps (LDB 09
- *  l.207 Dressage / l.287 Intimidation) « à la place de Corps à corps quand vous vous défendez face à
+/** Mode de défense STRUCTUREL. `social` = SUBSTITUTION d'une Compétence sociale à Corps à corps
+ *  (LDB 09 l.207 Dressage / l.287 Intimidation) « à la place de Corps à corps quand vous vous défendez face à
  *  ceux qui ont peur de vous » — data-driven (`SkillData.combatSubstitute`), MÊLÉE uniquement (le tir
  *  n'ouvre que Parade/Esquive). Sa valeur de base voyage dans `socialBase` (calculée par la couche
  *  état/UI via `combatSubstitute`), son libellé dans `DefenseSub.label`. */
@@ -587,8 +587,8 @@ export interface AttackResult {
    *  il voyage avec la touche : un coup qui ré-entre après une fenêtre ne les transfère pas deux fois. */
   degatsTransferes?: boolean;
   /** PA externe location-INDÉPENDANT appliqué aux Dégâts (PA d'opposition `extraAP` − Tir sûr) — permet de
-   *  recalculer les Blessures à la localisation RE-TIRÉE d'un Coup Critique (`woundsAtCritLocation`, LDB 18
-   *  l.55), où seule l'ignorance de PA (Partielle / Points faibles) dépend de la localisation. */
+   *  recalculer les Blessures à la localisation RE-TIRÉE d'un Coup Critique (`woundsAtCritLocation`,
+   *  LDB 18 l.55), où seule l'ignorance de PA (Partielle / Points faibles) dépend de la localisation. */
   apExternal?: number;
   /** Coup Critique (LDB 13 l.183 ; LDB 62 l.248) — jamais le dépassement, compté par `critiquesDuCoup`. */
   critical: boolean;
@@ -596,8 +596,8 @@ export interface AttackResult {
   retenu?: true;
   /** Charge montée de CE coup (`AttackOptions.dmgProxy`) : LDB 14 l.183. */
   dmgProxy?: AttackOptions['dmgProxy'];
-  /** Blessures critiques INFLIGÉES par CE coup, écrites à l'application (`appliquerLesCritiques`). LDB 18
-   *  l.17 ; AA 07 l.42 ; LDB 63 l.30. */
+  /** Blessures critiques INFLIGÉES par CE coup, écrites à l'application (`appliquerLesCritiques`).
+   *  LDB 18 l.17 ; AA 07 l.42 ; LDB 63 l.30. */
   critiques?: number;
   /** Dé nu du tableau des Critiques du Coup Critique de CE coup (`critiqueDie`), quand une table l'a tiré.
    *  LDB 10 l.773 ; LDB 18 l.53. */
@@ -1231,7 +1231,7 @@ export function freeAttackWeapon(gratuite: CreatureAttack): Weapon {
   return gratuite.confere?.length ? { ...w, traitsConferes: gratuite.confere } : w; // ZI 03 l.77
 }
 
-/** Attaque gratuite « dans le dos » lors d'une Fuite (LDB 15 l.63,66) : Test de Corps
+/** Attaque gratuite « dans le dos » lors d'une Fuite (LDB 15 l.63/66) : Test de Corps
  *  à corps NON opposé, +20 au toucher (dos tourné), DR = Dégâts comme d'habitude. */
 export function resolveBackstabAttack(foe: Combatant, target: Combatant, rng: RNG): AttackResult {
   const weapon = backstabWeapon(foe);
@@ -1450,8 +1450,8 @@ export function resolveMelee(
   return res;
 }
 
-/** Bande de portée applicable : la première rangée de `portee-d-une-arme` (`LDB 62 l.196-206`, `LDB 14
- *  l.50-86`) dont le plafond, en facteur de la Portée `rangeMeters`, contient la distance ; `undefined` au-delà.
+/** Bande de portée applicable : la première rangée de `portee-d-une-arme` (`LDB 62 l.196-206`,
+ *  `LDB 14 l.50-86`) dont le plafond, en facteur de la Portée `rangeMeters`, contient la distance ; `undefined` au-delà.
  *  `metresPerTile` = échelle de la Scène (`sceneMetresPerTile`), LDB 15 l.12. */
 function rangeBandAt(distanceTiles: number, rangeMeters: number, metresPerTile: number): RangeeDeRegleData | undefined {
   const m = distanceTiles * metresPerTile;

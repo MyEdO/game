@@ -34,7 +34,7 @@ import {
   type Profil,
 } from './src/jeu';
 import { poserLaBourse } from './src/jeu/bourse.testkit';
-import { jouerLeCombat, nomDeCreature, porterAuNiveau, poserLesReglesDuRoguelite, type Combatant } from './src/noyau';
+import { combattreEnAuto, nomDeCreature, nomDeSort, porterAuNiveau, poserLesReglesDuRoguelite, type Combatant } from './src/noyau';
 /** Le héros `h` apprend à la Salle d'armes le Talent de sa voie et les sorts qu'elle lui propose, s'il en a une. */
 export function apprendreLaVoie(e: Etat, h: Heros): void {
   const v = voieDe(h.carriere, h.c);
@@ -89,7 +89,7 @@ function balayer(N: number, destination: string | undefined, auPalier: boolean):
         let v = 0, imp = 0, courts = 0, morts = 0; const t0 = Date.now();
         for (let i = 0; i < N; i++) {
           const g = groupes[i];
-          const r = jouerLeCombat(g, ennemis, 9000 + i, d.lumiere);
+          const r = combattreEnAuto(g, ennemis, 9000 + i, d.lumiere);
           if (r.issue === 'victoire') v++; if (r.issue === 'impasse') imp++; if (r.pas.length < 5) courts++; morts += r.morts.length;
           if (r.groupe.length + r.morts.length < g.length) console.log('   groupe rendu incomplet', r.issue, r.groupe.length, r.morts.length);
         }
@@ -121,7 +121,7 @@ function lanceur(e: Etat, p: Profil, niveau: number, dieu: string | undefined, e
 /** Les lancers du lanceur `id` sur un combat, par sort : un sort réussi porte un effet s'il inflige des Blessures, si
  *  sa cible gagne un État au même pas, ou s'il vise un membre du groupe (un soutien, que le noyau applique). */
 function compter(id: string, groupe: readonly Combatant[], ennemis: readonly string[], graine: number, lumiere: string, par: Map<string, Lancers>): void {
-  for (const pas of jouerLeCombat(groupe, ennemis, graine, lumiere).pas) {
+  for (const pas of combattreEnAuto(groupe, ennemis, graine, lumiere).pas) {
     for (const c of pas.coups) {
       if (c.genre !== 'spell' || c.de !== id) continue;
       const l = { ...(par.get(c.sort!) ?? AUCUN) };
@@ -168,7 +168,7 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
   console.log('\n| Voie | Règle | Sort | Tentatives | Réussis | Avec effet |\n|---|---|---|---|---|---|');
   for (const [cle, par] of parSort) {
     const [spec, regle] = cle.split(' ');
-    for (const [s, l] of [...par].sort((a, b) => b[1].tentes - a[1].tentes)) console.log(`| ${spec} | ${regle} | ${s} | ${l.tentes} | ${l.reussis} | ${l.effet} |`);
+    for (const [s, l] of [...par].sort((a, b) => b[1].tentes - a[1].tentes)) console.log(`| ${spec} | ${regle} | ${nomDeSort(s)} | ${l.tentes} | ${l.reussis} | ${l.effet} |`);
   }
   poserLesReglesDuRoguelite();
 }

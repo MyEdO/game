@@ -100,7 +100,7 @@ export const cleDuPdf = (s) => normalize(String(s).replace(/[\ufffd‘]/g, "'"))
 const memeTypo = (s, t) => s.police === t.police && (t.taille == null || Math.abs(s.taille - t.taille) < 0.5)
 
 /** Les RÔLES d'une police d'ornement (`gabarit.glyphes[].role`), mesurés au PDF : `titre` (ouvre un
- *  intertitre, CRB p.43-108), `puce` (item de liste), `onglet` (chiffre d'onglet de chapitre). */
+ *  intertitre, CRB, pages 43-108), `puce` (item de liste), `onglet` (chiffre d'onglet de chapitre). */
 export const ROLES_DE_GLYPHE = ['titre', 'puce', 'onglet']
 
 /** Le GLYPHE d'ornement qui OUVRE la ligne (entrée de `gabarit.glyphes`, avec son `role`), ou null. PURE. */
@@ -126,8 +126,8 @@ export const surMot = (c, k) => {
  * `encadre` (encadré ou tableau), par `capitales` ou par `intertitre`, et dont aucun span n'est d'une typographie
  * `exclusions`. Un span d'une police GLYPHE (`gabarit.glyphes`) en TÊTE de ligne est un ornement : hors
  * du run et du texte ; en milieu de ligne, il reste ; de rôle `titre`, il ouvre un intertitre dans la
- * POLICE d'intertitre à toute taille (CRB p.76). Un span de la police de tête à taille MOINDRE, suivi
- * de la typographie de tête ou de la fin de ligne, appartient au run (CRB p.7). `texte` = la ligne quand
+ * POLICE d'intertitre à toute taille (CRB, page 76). Un span de la police de tête à taille MOINDRE, suivi
+ * de la typographie de tête ou de la fin de ligne, appartient au run (CRB, page 7). `texte` = la ligne quand
  * le run la couvre (espacement lu par pdfminer : `T`+`roll` = `Troll`), sinon les spans du run séparés
  * d'une espace. Un titre imprimé sur DEUX lignes (lignes de
  * titre consécutives, même gabarit, même colonne, interligne < 1,4 × la taille) est UN titre ; `fin` =
@@ -357,7 +357,7 @@ export function classer(pages, fichiers, gabarit) {
     const suivantes = morceaux.map((m) => m.sort((x, y) => x.x0 - y.x0).map((x) => sansGlyphe(x, gabarit)).filter(Boolean).join(' ')).filter(Boolean)
     t.corpsPdf = suivantes[0] ?? null
     t.cles = clesDeCorps(suivantes)
-    // Une table dont chaque colonne est lue en colonne de page (CRB p.175, p.366) : son corps se lit en
+    // Une table dont chaque colonne est lue en colonne de page (CRB, pages 175, 366) : son corps se lit en
     // RANGÉES, de haut en bas, sous le titre.
     if (!t.cles.length && t.gabarit === 'encadre') {
       const rangees = []
@@ -374,7 +374,7 @@ export function classer(pages, fichiers, gabarit) {
     t.corps = null
     // Une clé à PLUSIEURS candidats se départage par les clés suivantes que porte la section de chacun
     // (jusqu'au titre suivant) : le mieux corroboré l'emporte ; aucun corroboré, la clé suivante est
-    // essayée, puis le 1er choix revient (CRB p.176, p.335, p.367).
+    // essayée, puis le 1er choix revient (CRB, pages 176, 335, 367).
     let repli = null
     for (const [i, k] of t.cles.entries()) {
       const vus = fichiersDeLaPage(t.page).flatMap((fi) =>
@@ -454,7 +454,7 @@ export function classer(pages, fichiers, gabarit) {
   }
 
   // Titre SUIVI d'un titre (`sans-ligne`, rien entre eux qu'une ligne sans LETTRE : glyphe seul, chiffres
-  // d'appel d'un exemple légendé, CRB p.43) : résolu du
+  // d'appel d'un exemple légendé, CRB, page 43) : résolu du
   // DERNIER au premier, par le suivant. À sa place si la ligne du `.md` qui précède le titre du suivant
   // (ok, S, B, glyphe-fuite) est lui — les lignes sans LETTRE sautées, des DEUX côtés — ; sinon absent
   // devant le titre du suivant ; suivant absent (M, F, S′) : absent, cible = celle du suivant.
@@ -488,7 +488,7 @@ export function classer(pages, fichiers, gabarit) {
   // Le reste est MENTION.
   const jumeaux = (t) => titres.filter((u) => u !== t && u.page === t.page && Math.abs(u.y0 - t.y0) <= 2)
   // EN-TÊTE DE COLONNE, jamais légende : un titre d'encadré sur la ligne de base d'un autre du même
-  // gabarit, même page (CRB p.149, p.188 : Δy 0 ; encadrés voisins p.130 : Δy 1,88, tables voisines
+  // gabarit, même page (CRB, pages 149, 188 : Δy 0 ; encadrés voisins page 130 : Δy 1,88, tables voisines
   // p.189 : Δy 1,13).
   const memeLigneDeBase = (t, u) => u !== t && u.page === t.page && Math.abs(u.y0 - t.y0) < 0.5
   for (const t of titres) if (t.gabarit === 'encadre' && titres.some((u) => u.gabarit === 'encadre' && memeLigneDeBase(t, u))) t.forme = 'colonne'
@@ -697,7 +697,7 @@ export function classer(pages, fichiers, gabarit) {
  */
 // Mesure #1739 (CRB) : ouvertures de ligne des libellés que la preuve typographique de E porte — 1, 2, 3, 5 | 7, 10, 29, 257, 259.
 const OUVERTURES_PROBANTES = 6
-// Clé la plus courte qu'une ligne DÉPLACÉE (D) doit porter pour se juger : « for the world. » (CRB p.62) en porte 14.
+// Clé la plus courte qu'une ligne DÉPLACÉE (D) doit porter pour se juger : « for the world. » (CRB, page 62) en porte 14.
 const CLE_MIN = 8
 
 function formesDuTexte({ pages, flux, fichiers, cles, adresse, estTitre, titres }) {

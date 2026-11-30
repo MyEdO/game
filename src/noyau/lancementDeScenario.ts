@@ -21,6 +21,7 @@ import { creditBourse } from './bourseFlow';
 import { dayIndex, semainesCompletes } from '../engine/clock';
 import { exigerUnProjetJouable } from './validateScene';
 import { refusDeLancerLeCombat } from './combatEffects';
+import type { AdversaireDuCombat } from './compagnies';
 
 /** Ce qu'un scénario CONSTRUIT, à chaque appel de sa fabrique, sur les datasets VIVANTS (#1692). */
 export interface ContenuDeScenario {
@@ -66,10 +67,11 @@ export function lancementDuProjet(projet: { scenes: Scene[]; worldMap?: WorldMap
   };
 }
 
-/** Lève le refus du combat direct `rencontre` dans la scène `scene` qui l'ouvre (`refusDeLancerLeCombat`) : la porte du
- *  combat direct d'un lancement et d'une entrée. */
-function exigerLeCombatDirect(scene: Scene, rencontre: string | undefined): void {
-  const refus = rencontre === undefined ? null : refusDeLancerLeCombat({ scene }, rencontre);
+/** Lève le refus du combat direct `rencontre`, sous l'adversaire nommé `adversaire`, dans la scène `scene` qui l'ouvre et
+ *  les compagnies de la partie de `get` (`refusDeLancerLeCombat`) : la porte du combat direct d'un lancement et d'une
+ *  entrée. */
+function exigerLeCombatDirect(get: Get, scene: Scene, rencontre: string | undefined, adversaire?: AdversaireDuCombat): void {
+  const refus = rencontre === undefined ? null : refusDeLancerLeCombat({ ...get(), scene }, rencontre, adversaire);
   if (refus) throw new Error(refus);
 }
 
@@ -77,7 +79,7 @@ function exigerLeCombatDirect(scene: Scene, rencontre: string | undefined): void
  *  (`exigerLeCombatDirect`), avant toute écriture, puis règles, groupe, projet ou scène. */
 export function poserLeLancement(get: Get, l: LancementDeScenario): void {
   exigerUnProjetJouable([l.scene, ...(l.extraScenes ?? [])], l.worldMap, l.narratif, get().catalogue);
-  exigerLeCombatDirect(l.scene, l.combatDirect);
+  exigerLeCombatDirect(get, l.scene, l.combatDirect);
   if (l.regles) poserLesRegles(l.regles);
   get().fixerLeGroupe(l.party);
   if (l.projet || l.extraScenes?.length || l.worldMap || l.narratif) get().chargerLeProjet({ scenes: [l.scene, ...(l.extraScenes ?? [])], entryId: l.scene.id, worldMap: l.worldMap ?? null, narratif: l.narratif, projet: l.projet });
@@ -106,10 +108,11 @@ export function demarrerLeLancement(get: Get, set: Set, l: LancementDeScenario):
 }
 
 /** Ce qu'un hôte fait entrer dans une partie lancée : une scène qu'il a construite, et le combat direct qu'il y ouvre,
- *  sa rencontre et la suite jouée sur sa victoire. Le groupe et le monde sont ceux de la partie. */
+ *  sa rencontre, la suite jouée sur sa victoire et la compagnie qui en tient le camp adverse (#5252). Le groupe et le
+ *  monde sont ceux de la partie. */
 export interface EntreeEnScene {
   scene: Scene;
-  combat?: { rencontre: string; onVictory?: Flow };
+  combat?: { rencontre: string; onVictory?: Flow; adversaire?: AdversaireDuCombat };
 }
 
 /** ENTRÉE dans la scène construite de `e`, le monde gardé (`entrerDansLaScene`) : la porte de la scène jouée
@@ -117,8 +120,8 @@ export interface EntreeEnScene {
  *  (`exigerLeCombatDirect`) avant toute écriture. */
 export function entrerDansLaSceneConstruite(get: Get, e: EntreeEnScene): void {
   exigerUnProjetJouable([e.scene], null, get().campaignNarratif ?? undefined, get().catalogue);
-  exigerLeCombatDirect(e.scene, e.combat?.rencontre);
-  get().entrerDansLaScene(e.scene, e.combat && [e.combat.rencontre, e.combat.onVictory]);
+  exigerLeCombatDirect(get, e.scene, e.combat?.rencontre, e.combat?.adversaire);
+  get().entrerDansLaScene(e.scene, e.combat && [e.combat.rencontre, e.combat.onVictory, e.combat.adversaire && { adversaire: e.combat.adversaire }]);
 }
 
 /** Lancement complet : `poserLeLancement` puis `demarrerLeLancement`. */

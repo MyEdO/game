@@ -57,7 +57,8 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneAllureForcee } from '../engine/vehicle';
 import { DEFAULT_VOYAGE_ORDERS } from './voyageCadence';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { texteDe, faitDEtat } from '../engine/journal.testkit';
+import { faitsDe } from '../engine/faits';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -244,7 +245,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
     expect(st.party[0].conditions.some((c) => c.id === 'extenue')).toBe(true);
     // La conséquence est la lecture du fait que l'op `condition` a appliqué (#4574), jamais une chaîne
     // composée « Nom — Activité : Exténué. ».
-    expect(st.journal.map((e) => texteDe(e))).toContain(`${h.label} reçoit 1 État Exténué.`);
+    expect(faitsDe(st.journal)).toContainEqual(faitDEtat(h.id, 'extenue'));
   });
 
   it('Exposition seed 2 : transi → escalade de froid (3 effets exposition-froid, rang 1)', () => {
@@ -556,7 +557,7 @@ describe('#341 — Résistance de traversée Neige/Blizzard (pas BATCH au démar
     get().jetValider('cascade');
     const st = get();
     expect(st.party[0].conditions.some((c) => c.id === 'extenue')).toBe(true);
-    expect(st.journal.map((e) => texteDe(e))).toContain(`${h.label} reçoit 1 État Exténué.`); // #4574
+    expect(faitsDe(st.journal)).toContainEqual(faitDEtat(h.id, 'extenue')); // #4574
   });
 });
 

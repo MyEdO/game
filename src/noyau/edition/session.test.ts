@@ -81,7 +81,7 @@ import { projetSchema } from '../../data/schemas/defs-scenes/projet';
 import { objetDeCampagne } from '../../scenes/fixtures/objetDeCampagne.testkit';
 import { refusDeForme } from '../narratifEdit';
 import { clotureSchema, ouvertureSchema } from '../../data/schemas/grammaire/campagne';
-import { refusDeLEntite, sceneEntitySchema, type EntiteAJuger } from '../../data/schemas/defs-scenes/scene';
+import { refusDeLEntite, sceneEntitySchema, sceneSchema, type EntiteAJuger } from '../../data/schemas/defs-scenes/scene';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import {
   creatures,
@@ -306,6 +306,23 @@ describe('session d’édition', () => {
     expect(jouer(renommee, { geste: 'nommer' })).toBe(renommee);
     const etage = jouer(renommee, { geste: 'ajouterCouche' }, { geste: 'couche', z: 0 }, { geste: 'outil', outil: { mode: 'selection' } }, { geste: 'appui', point: point(2, 2) }, { geste: 'entree', z: 1 });
     expect(sceneEditee(etage).entryPoints?.cour).toEqual({ x: 2, y: 2, z: 1 });
+  });
+
+  it('une entrée ancre d’adversaire : renommée, l’ancre la suit ; supprimée, l’ancre pendante fait refuser la scène (#5252)', () => {
+    const jouer = (s: SessionDEdition, ...gestes: GesteDEdition[]) => gestes.reduce(editer, s);
+    const scene: Scene = { ...emptyScene('camp', 4, 4), entryPoints: { adverse: { x: 2, y: 2 } }, encounters: [{ id: 'rencontre', adversaire: { id: 'adverse' } }] };
+    const fautes = (s: SessionDEdition) => {
+      const r = parserSousCatalogue(sceneSchema, sceneEditee(s), catalogueDuProcessus());
+      return r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`);
+    };
+    const selection = jouer(ouverteSur(scene), { geste: 'appui', point: point(2, 2) });
+    expect(selection.sel).toEqual({ type: 'entry', id: 'adverse' });
+    const renommee = jouer(selection, { geste: 'nommer', nom: 'lisiere' });
+    expect(sceneEditee(renommee).encounters[0].adversaire).toEqual({ id: 'lisiere' });
+    expect(fautes(renommee)).toEqual([]);
+    expect(fautes(jouer(renommee, { geste: 'supprimer' }))).toEqual([
+      'encounters.0.adversaire.id « lisiere » est absent du catalogue des points d’entrée de la scène (collection « entryPoints » du document).',
+    ]);
   });
 
   it('un décor : sa lumière allumée, réglée, éteinte ; son assise ouverte ; ses places tenues, libérées, un corps à la fois', () => {

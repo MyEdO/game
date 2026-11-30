@@ -3,8 +3,8 @@
  * tirage (`roulerDe`), lu contre un INDICE déclaré SUR l'étape.
  *
  * Ce que ces contrats tiennent :
- *  - le sens de la comparaison est celui du RAW — « obtient le nombre de l'*Indice* ou PLUS » (LDB 85
- *    l.98, Démoniaque), « résultat SUPÉRIEUR OU ÉGAL à *Indice* » (LDB 85 l.278, Protection) : l'égalité
+ *  - le sens de la comparaison est celui du RAW — « obtient le nombre de l'*Indice* ou PLUS »
+ *    (LDB 85 l.98, Démoniaque), « résultat SUPÉRIEUR OU ÉGAL à *Indice* » (LDB 85 l.278, Protection) : l'égalité
  *    SAUVE ;
  *  - un dé JETÉ s'ÉCRIT, qu'il sauve ou non, à l'unique graphie du seuil (`formatWardSave`), et la
  *    PROVENANCE se dit quand une zone octroie le Trait (Dôme, LDB 47 l.410) ;
@@ -127,7 +127,7 @@ describe('F — le dénouement d’un dé joué EN COMBAT se montre dans le jour
     // L'applier de sauvegarde du combat vit dans `combatFlow` et RÉ-ENTRE dans le coup suspendu ; ce
     // qu'on mesure ici est le ROUTAGE d'une conséquence de cascade, avec la ligne réelle du socle.
     avecLesTables({ appliers: { seuilSpy: (_g, _s, step, porteur) =>
-      ({ applique: { lignes: [ligneDeTexte(lireEnSeuil(step.de!.seuil!, step.de!.result!, nomDe(porteur!)).ligne)], faits: [] } }) } });
+      ({ applique: [ligneDeTexte(lireEnSeuil(step.de!.seuil!, step.de!.result!, nomDe(porteur!)).ligne)] }) } });
     banc.setState({
       battle: null, party: [PORTEUR], journal: [], pendingCascade: null, suspendedCascades: [],
       net: { mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, presence: {}, ownership: {} } as never,

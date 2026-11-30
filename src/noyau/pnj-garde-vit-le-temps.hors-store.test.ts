@@ -33,6 +33,7 @@ import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import type { Disease } from '../engine/disease';
 import type { Scene } from './monde/scene';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -80,7 +81,7 @@ function garder(changer: (c: Combatant) => void): void {
 const blesser = (n: number) => (c: Combatant): void => { applyOps(c, [{ op: 'wounds', amount: n, ignoreTB: true, ignoreAP: true }], { idNeuf: s().forgerUnId, rng: battleRng() }); };
 /** La Fièvre en fin de Durée dans l'heure. */
 const fievreFinissante = (c: Combatant): void => { c.diseases = [{ id: FIEVRE.id, symptoms: [], phase: 'active', minutesLeft: 60, durationMinutes: MINUTES_PER_DAY, persistDifficulty: 'facile' } satisfies Disease]; };
-const journal = (): string => s().journal.map((l) => l.texte).join('\n');
+const journal = (): string => s().journal.map((l) => texteDe(l)).join('\n');
 /** La cible du Test de récupération de `c` : Résistance Accessible (+20). LDB 18 l.296 */
 const cibleDeRecuperation = (c: Combatant): number => clampTarget(testValue(c, { skill: { id: 'resistance' } }) + DIFFICULTY_MODIFIERS.accessible).target;
 const be = (c: Combatant): number => bonus(effectiveChar(c, 'endurance'));

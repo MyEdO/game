@@ -443,8 +443,8 @@ export interface ZonesDeLEditeur {
    * `equipConflicts`), et « Retirer », ou une ligne qui dit qu'il n'en a aucun, puis, en liste, chaque objet du
    * catalogue et du narratif (`objetsInstanciablesDuProjet`) qu'il n'a pas, à ajouter, non porté ;
    *
-   * d'un personnage d'une fiche du bestiaire sans profil d'auteur ni préréglage, son parcours de carrière (EDO 11
-   * l.17-21, `porterAuParcours`) : chaque carrière portée, la dernière l'actuelle, ses Niveaux en boutons
+   * d'un personnage d'une fiche du bestiaire sans profil d'auteur ni préréglage, son parcours de carrière
+   * (EDO 11 l.17-21, `porterAuParcours`) : chaque carrière portée, la dernière l'actuelle, ses Niveaux en boutons
    * `carriere/<carrière>/niveau/<n>`, l'atteint pressé, et « Retirer », la carrière actuelle retirée avec ses dotations
    * choisies ; pour chaque Niveau atteint, en liste, chaque Talent qu'il offre (`talentsDuParcours` : ses emplacements,
    * et ce qu'ajoute un Talent désigné à un Niveau antérieur), pressé s'il est désigné ; chaque emplacement de

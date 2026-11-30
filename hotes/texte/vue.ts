@@ -270,8 +270,8 @@ export function rendreLaVue(p: ProjectionTexte): string[] {
   return borner(lignes, 'vue');
 }
 
-/** Le texte d'une ligne de journal. */
-const texteDe = (l: LigneNumerotee): string => redigerLEntree(l.ligne.de === 'journal' ? l.ligne.entree : l.ligne.evenement.entree);
+/** Le texte d'une ligne de journal ; `null` pour une entrée muette. */
+const texteDe = (l: LigneNumerotee): string | null => redigerLEntree(l.ligne.de === 'journal' ? l.ligne.entree : l.ligne.evenement.entree);
 
 /** Une page d'une liste : `BORNES.page` éléments depuis `depuis` (par défaut la fin, ou le début), et la suite. */
 function page<T>(liste: readonly T[], depuis: number | undefined, defaut: 'debut' | 'fin', suite: (k: number) => string): { elements: T[]; suite: string[] } {
@@ -297,8 +297,11 @@ export function rendreLeJournal(journal: readonly LigneNumerotee[], depuis?: num
   // plus haute que la page se lit seule, page après page de ses lignes (`ligne`).
   const lignes: string[] = [];
   let hauteur = 0;
+  let lues = 0;
   for (const [i, l] of elements.entries()) {
-    const texte = `${l.n} [pas ${l.pas}] ${texteDe(l)}`.split('\n').slice(i === 0 ? ligne : 0);
+    const redige = texteDe(l);
+    if (redige === null) { lues++; continue; }
+    const texte = `${l.n} [pas ${l.pas}] ${redige}`.split('\n').slice(i === 0 ? ligne : 0);
     if (i === 0 && texte.length > place) {
       const vues = texte.slice(0, place - 1);
       const reste = texte.length - vues.length;
@@ -307,8 +310,9 @@ export function rendreLeJournal(journal: readonly LigneNumerotee[], depuis?: num
     if (hauteur + texte.length > place) break;
     lignes.push(texte.join('\n'));
     hauteur += texte.length;
+    lues++;
   }
-  const k = (elements[0]?.n ?? 0) + lignes.length;
+  const k = (elements[0]?.n ?? 0) + lues;
   const suite = k < journal.length ? [`+${journal.length - k} : ${appelEcrit('lire', { quoi: 'journal', depuis: k })}`] : [];
   return borner(lignes.length ? [...lignes, ...suite] : ['journal vide'], 'journal');
 }
@@ -319,10 +323,12 @@ function condenser(lignes: readonly LigneNumerotee[]): { n: number; texte: strin
   const sortie: { n: number; texte: string; acteur?: string; plus: number }[] = [];
   for (const l of lignes) {
     if (l.ligne.de === 'combat' && l.ligne.evenement.kind === 'detail') continue;
+    const texte = texteDe(l);
+    if (texte === null) continue;
     const acteur = l.differee && l.ligne.de === 'combat' ? l.ligne.evenement.actorId : undefined;
     const prec = sortie[sortie.length - 1];
     if (acteur && prec?.acteur === acteur) prec.plus++;
-    else sortie.push({ n: l.n, texte: texteDe(l), acteur, plus: 0 });
+    else sortie.push({ n: l.n, texte, acteur, plus: 0 });
   }
   return sortie.map((s) => ({ n: s.n, texte: s.plus ? `${s.texte} (+${s.plus})` : s.texte }));
 }

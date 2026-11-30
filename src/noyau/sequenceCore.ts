@@ -15,8 +15,8 @@
  *    étendu canonique `extendedTestStep`) — jamais un `cumPlayer`/`cumOpponent` recopié par jeu ;
  *  - la FORMULE DE SCORE par camp (`TablesDuJeu.scoresDeSequence`, paramétrée par la donnée : `min` pour les
  *    poursuivis, `max` pour les poursuivants, `sum` pour une équipe) ;
- *  - le DÉPARTAGE D'ÉGALITÉ (`TablesDuJeu.departages`, paramétré par la donnée : Dominos NADJ 16
- *    l.105, Boules l.57) — jamais un branchement par id de jeu ;
+ *  - le DÉPARTAGE D'ÉGALITÉ (`TablesDuJeu.departages`, paramétré par la donnée : Dominos
+ *    NADJ 16 l.105, Boules l.57) — jamais un branchement par id de jeu ;
  *  - la BORNE ANTI-BOUCLE (`SEQUENCE_MAX_ROUNDS`) : une séquence qui ne conclut pas S'ARRÊTE.
  *
  * DEUX PRIMITIVES RESTENT CHEZ ELLES tant qu'aucune manche ne les joue : la table par fourchette
@@ -202,8 +202,8 @@ export function sequenceVolleyRounds(rules: SequenceVolleyRules, lanceurs: numbe
 
 /* ── FAMILLE (1) : ACCUMULATEUR PAR CAMP ─────────────────────────────────────────────────────────*/
 
-/** Un pas de cumul POUR UN CAMP — délègue au Test étendu canonique (`extendedTestStep`, LDB 12
- *  l.170-179 : le DR du Round s'ajoute, le total est planché à 0, `done` à la cible). Le socle
+/** Un pas de cumul POUR UN CAMP — délègue au Test étendu canonique (`extendedTestStep`,
+ *  LDB 12 l.170-179 : le DR du Round s'ajoute, le total est planché à 0, `done` à la cible). Le socle
  *  l'appelle UNE FOIS PAR CAMP sur le MÊME état : plus aucun jeu ne tient deux compteurs jumeaux. */
 export function sequenceCumulDuCamp<P>(
   seq: SequenceState<P>,
@@ -295,7 +295,7 @@ export function sequenceRoundOps<P>(
     if (!ops?.length) return;
     for (const id of ids ?? []) {
       const c = porteur(id);
-      if (c) lines.push(...applyOps(c, [...ops], { idNeuf: get().forgerUnId, rng: battleRng(), caster: c, ...campAdvantageHooks(get) }).lignes);
+      if (c) lines.push(...applyOps(c, [...ops], { idNeuf: get().forgerUnId, rng: battleRng(), caster: c, ...campAdvantageHooks(get) }));
     }
   };
   appliquer(decl.winner, targets.vainqueurs);
@@ -310,7 +310,7 @@ export function sequenceRoundOps<P>(
       const c = acteurOuPnjDeScene(get(), id);
       const every = c ? sequenceAttritionEvery(seq.parametres, c) : 0;
       if (!c || every <= 0 || round % every !== 0) continue;
-      lines.push(...applyOps(c, [...decl.attrition], { idNeuf: get().forgerUnId, rng: battleRng(), caster: c }).lignes);
+      lines.push(...applyOps(c, [...decl.attrition], { idNeuf: get().forgerUnId, rng: battleRng(), caster: c }));
       if (!actorIn(get(), id)) garderLesFichesDesPnj(get, set, [c]);
     }
   }
@@ -505,8 +505,8 @@ function mancheEntamee(pc: PendingCascade): boolean {
 /** L'ABANDON de la séquence en cours (`SequenceDef.abandon`) et, s'il est FERMÉ, sa raison (`refus`) —
  *  `null` sans séquence, quand sa définition n'en déclare pas, ou quand la fenêtre ouverte n'est pas
  *  celle de la séquence (étape hébergée). Fermé : déjà DEMANDÉ (il attend la clôture de la manche),
- *  fermé par la déclaration du domaine (son `refus`), ou manche entamée sans être résolue (LDB 12
- *  l.176, NADJ 16 l.111) — la raison dit alors la nature de l'étape due (`stepInteraction`). UNE
+ *  fermé par la déclaration du domaine (son `refus`), ou manche entamée sans être résolue
+ *  (LDB 12 l.176, NADJ 16 l.111) — la raison dit alors la nature de l'étape due (`stepInteraction`). UNE
  *  lecture, pour la fenêtre ET pour l'action. */
 export function sequenceAbandonEtatOf(get: Get<Jeu>): SequenceAbandon | null {
   const seq = activeSequence(get);

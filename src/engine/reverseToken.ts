@@ -50,7 +50,7 @@ function caracDuTest(c: Combatant, q: ReverseQuery): CharKey | undefined {
 }
 
 /** Contexte PLUS LARGE qu'un contexte inclut : un amateur de théâtre est un amateur d'art (décision de
- *  règle ACE 12 l.60-62, 2026-11-03). */
+ *  règle ACE 12 l.60-62 ; 2026-11-03). */
 const CONTEXTE_INCLUS_DANS: Partial<Record<ContexteDeTest, ContexteDeTest>> = { amateurDeTheatre: 'amateurDArt' };
 
 /** Le contexte d'un jeton couvre-t-il celui du Test ? */

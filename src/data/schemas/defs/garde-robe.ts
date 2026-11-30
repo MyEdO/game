@@ -10,8 +10,8 @@
  *   la tenue (#3456), une carrière dans une tenue au plus.
  * - `emplacement` : un point d'accroche d'accessoire.
  * - `piece` : une pièce d'habit (`categorie`) ; une pièce d'`accessoire` nomme son `emplacement`,
- *   toute autre n'en porte aucun ; une pièce d'`armure` peut nommer les `localisations` qu'elle couvre (LDB 13
- *   l.140-145), qu'une armure portée qui les couvre revêt (#3456).
+ *   toute autre n'en porte aucun ; une pièce d'`armure` peut nommer les `localisations` qu'elle couvre
+ *   (LDB 13 l.140-145), qu'une armure portée qui les couvre revêt (#3456).
  * - `variante` (#3446) : une autre apparence de la `piece` qu'elle nomme, sans en recopier la catégorie ni
  *   l'emplacement ; un élément 3D de variante porte la clé `{ piece: <id de variante> }`.
  * - `ensemble` : ce qu'`habille` (référence typée `{ id, type }` : un objet ou une tenue de cette garde-robe) revêt, la liste ordonnée de ses `pieces` ; un même `habille` ne figure qu'une fois.

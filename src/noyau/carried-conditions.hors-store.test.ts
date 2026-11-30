@@ -44,6 +44,7 @@ import type { Applique } from '../engine/faits';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { texteDe } from '../engine/journal.testkit';
+import { faitsDe } from '../engine/faits';
 
 const CHAMON = 'transmutation-de-chamon';
 const ETATS = ['aveugle', 'assourdi', 'sonne'] as const;
@@ -91,9 +92,9 @@ function lancerChamon(caster: Combatant, cible: Combatant, steps = 0): void {
 
 /** Une fin de Round RÉELLE : les hooks de combat, dont `tick-durations` (order 15.5). Rend le journal
  *  que les hooks poussent à leur `sink` (c'est LUI que la boucle de combat déverse). */
-function finDeRound(): string[] {
-  const lignes: string[] = [];
-  runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: (e) => lignes.push(texteDe(e)) });
+function finDeRound(): Applique {
+  const lignes: Applique = [];
+  runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: (e) => lignes.push(e) });
   return lignes;
 }
 
@@ -128,7 +129,7 @@ describe('Transmutation de Chamon — 3 États PORTÉS par l’effet actif du So
       expect(e.duration).toEqual({ scale: 'rounds', left: 3 });
       expect(e.spell!.spellId).toBe(CHAMON);
     }
-    expect(banc.getState().battle!.log.map((l) => texteDe(l.entree)).join(' | ')).toContain('gagne l’État Aveuglé');
+    expect(faitsDe(banc.getState().battle!.log.map((l) => l.entree))).toContainEqual(expect.objectContaining({ genre: 'etat', id: 'aveugle', valeur: 1, porte: { src: SRC } }));
   });
 
   it('Mâchoires d’acier résolu automatiquement laisse le Sonné porté par Chamon', () => {
@@ -155,18 +156,17 @@ describe('Transmutation de Chamon — 3 États PORTÉS par l’effet actif du So
     const c = vue(cible.id);
     for (const id of ETATS) expect(stacks(c, id), `l’État ${id} a survécu à son Sort`).toBe(0);
     expect(porteurs(c)).toHaveLength(0);
-    expect(lignes.join(' | '), 'les trois États sont tombés sans une ligne').toContain('perd l’État Sonné');
+    expect(faitsDe(lignes), 'les trois États sont tombés sans un fait').toContainEqual(expect.objectContaining({ genre: 'etat', id: 'sonne', valeur: -1, porte: { src: SRC } }));
   });
 
-  it('la DISSIPATION (LDB 46 l.158-162) emporte les trois États, avec leur ligne et leur fait, et la sortie du Sonné (LDB 16 l.129)', () => {
+  it('la DISSIPATION (LDB 46 l.158-162) emporte les trois États, chacun par son fait, et la sortie du Sonné (LDB 16 l.129)', () => {
     lancerChamon(mage, cible);
-    const recueil: Applique = { lignes: [], faits: [] };
+    const recueil: Applique = [];
     expect(dissipateSpell([vue(cible.id)], CHAMON, mage.id, recueil)).toBe(1);
     const c = vue(cible.id);
     for (const id of ETATS) expect(stacks(c, id), `l’État ${id} a survécu à la Dissipation`).toBe(0);
-    expect(recueil.lignes.map((e) => texteDe(e)).join(' | ')).toContain('perd l’État Assourdi');
-    expect(recueil.lignes, 'la Dissipation retire trois États en silence').toHaveLength(4);
-    expect(recueil.faits.map((f) => (f.genre === 'etat' ? `${f.id}:${f.valeur}` : f.genre)).sort()).toEqual(['assourdi:-1', 'aveugle:-1', 'extenue:1', 'sonne:-1']);
+    expect(recueil, 'la Dissipation retire trois États en silence').toHaveLength(4);
+    expect(faitsDe(recueil).map((f) => (f.genre === 'etat' ? `${f.id}:${f.valeur}` : f.genre)).sort()).toEqual(['assourdi:-1', 'aveugle:-1', 'extenue:1', 'sonne:-1']);
   });
 
   it('la Surincantation de Durée (+2 pas) fait tenir les pions ×3 Rounds (×(1+n), LDB 47)', () => {
@@ -298,7 +298,7 @@ describe('Verrou d’État (LDB 18) et source d’un pion dérivé', () => {
   it('un retrait NATIF reste INERTE sur un pion verrouillé (LDB 18) — le verrou ne protège que de LUI', () => {
     const c = mk('heros', 'blesse');
     addCondition(c, 'aveugle', 1, undefined, undefined, undefined, undefined, { unlockBy: 'medicalAid' });
-    removeCondition(c, 'aveugle', 1, { lignes: [], faits: [] });
+    removeCondition(c, 'aveugle', 1, []);
     expect(stacks(c, 'aveugle'), 'le verrou d’acte de soin n’a pas tenu contre un retrait natif').toBe(1);
   });
 });
@@ -334,7 +334,7 @@ describe('op `condition { carried }` — refus NOMINATIFS (#1695)', () => {
 
   it('« carried » sans DURÉE de contexte ne pose RIEN, et le dit au journal', () => {
     const c = mk('heros', 'seul');
-    const lines = applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, carried: true }], { idNeuf: idsDeTest, rng: deFixe(1) }).lignes;
+    const lines = applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, carried: true }], { idNeuf: idsDeTest, rng: deFixe(1) });
     expect(stacks(c, 'sonne'), 'un État PORTÉ a été posé sans source à durée — il serait permanent').toBe(0);
     expect(c.activeEffects ?? [], 'un effet porteur PERMANENT a été posé').toHaveLength(0);
     expect(lines.map((e) => texteDe(e)).join(' | ')).toContain('« carried » exige une DURÉE');
@@ -358,6 +358,6 @@ describe('pose d’un État porté : la durée dite au journal (#4948)', () => {
     const c = mk('heros', 'deux');
     for (const n of [2, 7]) applyOps(c, [{ op: 'condition', id: { id: 'inconscient' }, value: 1, carried: true, durationRounds: n }], { idNeuf: idsDeTest, rng: deFixe(1), label: 'Purifier la chair' });
     c.conditions = c.conditions.filter((x) => x.id !== 'inconscient');
-    expect(syncDerivedConditions(c).lignes.map((e) => texteDe(e)).join(' | ')).toContain('(7 Rounds)');
+    expect(faitsDe(syncDerivedConditions(c))).toEqual([expect.objectContaining({ genre: 'etat', id: 'inconscient', valeur: 1, duree: { rounds: 7 } })]);
   });
 });

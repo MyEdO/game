@@ -470,7 +470,7 @@ Beggars live by their wits, the generosity of strangers, and anything they can s
 
 **Trappings:** Cup, Poor Quality Blanket
 
-## **Beggar — Brass 1**
+#### **Beggar — Brass 1**
 
 **Skills:** Athletics, Cool, Entertain (Acting), Entertain (Any One), Lore (Local), Sleight of Hand
 
@@ -486,7 +486,7 @@ Beggars live by their wits, the generosity of strangers, and anything they can s
 
 **Trappings:** Disguise Kit, Hiding Place, Pauper Follower
 
-### **Beggar King — Silver 2**
+#### **Beggar King — Silver 2**
 
 **Skills:** Bribery, Intimidate
 
@@ -1156,7 +1156,7 @@ Flagellants eagerly join any group they believe will earn their god's favour, gl
 
 **Trappings:** Religious Relic
 
-### **Prophet of Doom — Brass 0**
+#### **Prophet of Doom — Brass 0**
 
 **Skills:** Entertain (Speeches), Leadership
 
@@ -1316,7 +1316,7 @@ Hedge Witches wield ancient magics. Most live in rural communities, hiding away 
 
 **Trappings:** Amulet, Hand Weapon (Sickle), Quarterstaff
 
-## **Hedge Witch — Brass 4**
+#### **Hedge Witch — Brass 4**
 
 **Skills:** Heal, Lore (Local), Lore (Magic), Lore (Spirits), Pray, Secret Signs (Hedgefolk)
 
@@ -1672,7 +1672,7 @@ Lawyers navigate the tangled web of the Empire's laws, where feudal, ecclesiasti
 
 **Trappings:** Book (Law), Magnifying Glass
 
-### **Lawyer — Silver 3**
+#### **Lawyer — Silver 3**
 
 **Skills:** Cool, Haggle, Intimidate, Language (Guilder), Lore (Local), Secret Signs (Guilder)
 
@@ -2270,7 +2270,7 @@ As a Pilot, you are canny and perceptive, with a keen eye and deep local knowled
 
 ### **Career Path**
 
-### **Riverguide — Brass 4**
+#### **Riverguide — Brass 4**
 
 **Skills:** Consume Alcohol, Gossip, Intuition, Lore (Local), ***Lore (Riverways)***, Navigation, Outdoor Survival, Perception, Row, Swim
 
@@ -2286,7 +2286,7 @@ As a Pilot, you are canny and perceptive, with a keen eye and deep local knowled
 
 **Trappings:** Leather Jerkin, Rope, Rowboat
 
-### **Navigator — Silver 3**
+#### **Navigator — Silver 3**
 
 **Skills:** Endurance, Intimidate, Lore (Local), Lore (Wrecks)
 
@@ -2790,7 +2790,7 @@ Playing a Roadwarden lets you bring law and order to the wilderness between sett
 
 (Any One), Nose for Trouble
 
-### **Road Captain — Gold 1**
+#### **Road Captain — Gold 1**
 
 **Skills:** Lore (The Empire), Navigation
 
@@ -2908,7 +2908,7 @@ Playing a Scholar lets you bring learning and reason to your party. Whether deci
 
 **Trappings:** Access to a Library, Degree
 
-### **Fellow — Silver 5**
+#### **Fellow — Silver 5**
 
 **Skills:** Entertain (Lecture), Intimidate, Language (Any One), Lore (Any One)
 
@@ -3092,7 +3092,7 @@ Playing a Slayer is unlike any other Career. You seek power or riches, but a wor
 
 **Trappings:** Flask of Spirits, Hand Weapon (Dwarf Axe), Tattoos
 
-### **Giant Slayer — Brass 2**
+#### **Giant Slayer — Brass 2**
 
 **Skills:** Climb, Entertain (Storytelling), Intimidate, Lore (Giants), Melee (Two-handed), Outdoor Survival
 
@@ -3164,7 +3164,7 @@ Playing a Smuggler lets you stay one step ahead of the law. You are resourceful,
 
 **Trappings:** 2 Barrels, Hand Weapon, Rowboat
 
-### **Master Smuggler — Silver 5**
+#### **Master Smuggler — Silver 5**
 
 **Skills:** Intuition, Leadership, Lore (Riverways), Ranged (Blackpowder)
 
@@ -3172,7 +3172,7 @@ Playing a Smuggler lets you stay one step ahead of the law. You are resourceful,
 
 **Trappings:** Pistol with 10 Shots, River Runners, Speedy Barge
 
-### **Smuggler King — Gold 3**
+#### **Smuggler King — Gold 3**
 
 **Skills:** Language (Any One), Intimidate
 
@@ -3278,7 +3278,7 @@ Spies are brave (or foolhardy) individuals who gather information and uncover se
 
 **Trappings:** Disguise Kit, Informer, Telescope
 
-### **Agent — Gold 1**
+#### **Agent — Gold 1**
 
 **Skills:** Animal Care, Animal Training (Pigeon), Leadership, Research
 
@@ -3664,7 +3664,7 @@ Sturdy
 
 **Trappings:** Light Warhorse
 
-### **Priest Captain — Gold 1**
+#### **Priest Captain — Gold 1**
 
 **Skills:** Drive, Lore (Warfare)
 
@@ -3726,7 +3726,7 @@ Playing a Watchman lets you uphold the law on your own terms. You are observant,
 
 **Trappings:** Breastplate, Open Helm, Symbol of Rank
 
-### **Watch Captain — Gold 1**
+#### **Watch Captain — Gold 1**
 
 **Skills:** Lore (Politics), Ride (Horse)
 
@@ -3964,7 +3964,7 @@ Playing a Wrecker means you are adept at ambushes, stealth, and intimidation, wi
 
 **Trappings:** Crossbow with 10 Bolts *or* Javelin, Grappling Hook and Rope
 
-### **Wrecker Captain — Silver 5**
+#### **Wrecker Captain — Silver 5**
 
 **Skills:** Leadership, Lore (Riverways)
 

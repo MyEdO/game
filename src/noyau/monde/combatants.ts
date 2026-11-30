@@ -16,7 +16,12 @@ import type { BattleState, Jeu } from '../etat';
 import type { Dir8 } from '../../geometry/dir8';
 import type { Pt } from './path';
 import { tablesPosees } from '../tablesPosees';
+import { herosPlaces } from '../compagnies';
 import { ecrireLesBlessuresDeLaBete } from '../../engine/possession';
+import { entreeDeFait, type FaitApplique } from '../../engine/faits';
+import type { EntreeDuJournal } from '../../engine/journal';
+import { garanti } from '../../lib/garanti';
+import { reserveDuGroupe } from '../compagnies';
 
 /** Le report de fin de rencontre est-il fait (`battle.over`, posé après `finalizeBattle`) ? #4860 */
 export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
@@ -24,15 +29,17 @@ export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
 }
 
 /** Les combattants où se cherche un acteur, choisis par l'état : la file de combat ; après le report
- *  (`apresLeReport`), le groupe et les combattants de la file hors du groupe (par id) ; hors combat, le groupe, les
- *  combattants de la série d'attaques subies (`combattantsDeLaSerie`) et les PNJ de scène hébergés (`pnjsHeberges`). Le
- *  pool de tous les lecteurs de héros ; `porteurParId` y ajoute les héros hors de la file. #4860 */
-export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'serieSubie' | 'pnjsHeberges'>>): readonly Combatant[] {
+ *  (`apresLeReport`), les héros placés (`herosPlaces` : le groupe, puis les réserves, #5252) et les combattants de la
+ *  file hors d'eux (par id) ; hors combat, le groupe, les combattants de la série d'attaques subies
+ *  (`combattantsDeLaSerie`) et les PNJ de scène hébergés (`pnjsHeberges`). Le pool de tous les lecteurs de héros ;
+ *  `porteurParId` y ajoute les héros hors de la file. #4860 */
+export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'serieSubie' | 'pnjsHeberges'>>): readonly Combatant[] {
   const party = s.party ?? [];
   if (!s.battle) return [...party, ...combattantsDeLaSerie(s), ...(s.pnjsHeberges ?? []).map((h) => h.fiche)];
   if (!s.battle.over) return s.battle.combatants;
-  const groupe = new Set(party.map((h) => h.id));
-  return [...party, ...s.battle.combatants.filter((c) => !groupe.has(c.id))];
+  const places = herosPlaces({ party, compagnies: s.compagnies ?? [] });
+  const ids = new Set(places.map((h) => h.id));
+  return [...places, ...s.battle.combatants.filter((c) => !ids.has(c.id))];
 }
 
 /** Acteur d'une action joueur résolu dans le bon ensemble (`acteursEnJeu`). */
@@ -64,7 +71,9 @@ export function ecrireActeur(
   const b = state.battle;
   return {
     party: state.party.map(patch),
-    compagnies: state.compagnies.some((c) => c.reserve.some((h) => ids.has(h.id))) ? state.compagnies.map((c) => ({ ...c, reserve: c.reserve.map(patch) })) : state.compagnies,
+    compagnies: state.compagnies.some((c) => c.reserve.some((m) => ids.has(m.heros.id)))
+      ? state.compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: patch(m.heros) })) }))
+      : state.compagnies,
     ...(b ? { battle: { ...b, combatants: b.combatants.map(patch) } } : {}),
   };
 }
@@ -83,8 +92,9 @@ export function inBattleId(battle: Pick<BattleState, 'combatants'> | null, id: s
 }
 
 /**
- * Le porteur d'un dé, résolu par ID dans TOUT l'univers de jeu : les acteurs en jeu (`acteursEnJeu`), le groupe et, hors
- * combat, les bêtes qui le suivent (`betesHorsRencontre`).
+ * Le porteur d'un dé, résolu par ID dans TOUT l'univers de jeu : les acteurs en jeu (`acteursEnJeu`), le groupe, la
+ * réserve de la compagnie du groupe, à qui le temps joue ses Tests (`reserveDuGroupe`, MyEdO/game#5302) et, hors combat,
+ * les bêtes qui le suivent (`betesHorsRencontre`).
  * DISTINCT d'`actorIn`, qui s'en tient aux acteurs en jeu : un héros du
  * groupe resté HORS de la file d'un combat ouvert (allié laissé hors de la file, héros non engagé) y est
  * introuvable, et un porteur introuvable ne se surface pas — son dé se résoudrait d'office alors
@@ -96,8 +106,13 @@ export function inBattleId(battle: Pick<BattleState, 'combatants'> | null, id: s
  * et valeur d'un dé ne peuvent pas répondre depuis deux univers différents.
  */
 export function porteurParId(s: Jeu, id: string): Combatant | undefined {
-  return actorIn(s, id) ?? s.party.find((c) => c.id === id) ?? betesHorsRencontre(s).find((c) => c.id === id);
+  return actorIn(s, id) ?? s.party.find((c) => c.id === id) ?? reserveDuGroupe(s).find((m) => m.heros.id === id)?.heros
+    ?? betesHorsRencontre(s).find((c) => c.id === id);
 }
+
+/** Les entrées des faits `faits`, chacune nommée par le porteur de sa cible (`porteurParId`). */
+export const entreesDesFaits = (s: Jeu, faits: readonly FaitApplique[]): EntreeDuJournal[] =>
+  faits.map((f) => entreeDeFait(garanti(porteurParId(s, f.cible), f.cible, 'cible d’un fait appliqué'), f));
 
 /** Hors combat, les bêtes possédées qui suivent le groupe (`avec-le-groupe`, non détruites), chacune par sa projection
  *  (`laBeteHorsRencontre`) : le repos les compte avec les héros. LDB 18 l.296 ; #4804 */

@@ -157,7 +157,7 @@ export function buildSeaGenericStep(get: Get, set: Set, hero: Combatant, def: Ac
   if (spec.target == null) {
     const { applique } = appliquerIssueActivite(get, hero, def, spec, null);
     set({ party: [...get().party] });
-    noteSeaLine(get, set, recapDe(applique.lignes).map((l) => l.entree));
+    noteSeaLine(get, set, recapDe(applique).map((l) => l.entree));
     return undefined;
   }
   const difficulty = spec.difficulty;
@@ -432,7 +432,7 @@ function repriseDEntretien(get: Get, set: Set, hero: Combatant, def: ActivityDef
   const raison = message ?? (typeof choix === 'string' ? choix : undefined);
   if (choix && typeof choix !== 'string') pushStep(set, () => choix, 'seaActivities');
   const lignes = lignesDEntretien(raison);
-  return lignes.length ? { applique: { lignes, faits: [] } } : undefined;
+  return lignes.length ? { applique: lignes } : undefined;
 }
 
 function testDEntretien(
@@ -464,7 +464,7 @@ function preparerTravaux(get: Get, set: Set, step: CascadeStep, hero: Combatant,
   const choix = step.chosen;
   if (!choix || choix === 'terminer') return;
   const etat = etatDEntretien(get);
-  if (typeof etat === 'string') return { applique: { lignes: [ligneDeTexte(etat)], faits: [] } };
+  if (typeof etat === 'string') return { applique: [ligneDeTexte(etat)] };
   const refusMetier = refusDesTestsDEntretien(hero, def);
   let suivant: BuiltCascadeStep | undefined;
   let refus: string | undefined;
@@ -577,7 +577,7 @@ function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: Ac
     if (!reprendLeJour) return repriseDEntretien(get, set, hero, def, suite, message);
     const lignes = lignesDEntretien(message);
     noteSeaLine(get, set, lignes);
-    return { applique: { lignes, faits: [] }, insert: reprendreLaProgressionApresLaVoile(get, set) };
+    return { applique: lignes, insert: reprendreLaProgressionApresLaVoile(get, set) };
   };
   const vessel = get().vessel;
   const index = Number(step.meta?.indexCritique);
@@ -622,10 +622,10 @@ function appliquerEntretien(get: Get, set: Set, step: CascadeStep, hero: Combata
     return appliquerVoileImprovisee(get, set, step, def, suite);
   }
   if (!hero || hero.dead || hero.outOfRencontre || !suite) return;
-  if (def?.resolver !== 'shipMaintenance') return { applique: { lignes: [ligneDeTexte(t('sact.entretienIndisponible'))], faits: [] } };
+  if (def?.resolver !== 'shipMaintenance') return { applique: [ligneDeTexte(t('sact.entretienIndisponible'))] };
   if (step.kind === 'merEntretienChoix') return preparerTravaux(get, set, step, hero, def, suite);
   const etat = etatDEntretien(get);
-  if (typeof etat === 'string') return { applique: { lignes: [ligneDeTexte(etat)], faits: [] } };
+  if (typeof etat === 'string') return { applique: [ligneDeTexte(etat)] };
 
   if (step.kind === 'merEntretienBlessures') {
     return repriseDEntretien(get, set, hero, def, suite, soinDesBlessures(get, set, etat, step.amount ?? 0));
@@ -695,7 +695,7 @@ export const TABLES = {
         j.push(t('sact.chartKo', { name: nomDe(hero) }));
       }
       set({ party: [...get().party] });
-      return { applique: { lignes: j.map((x) => ligneDeTexte(x)), faits: [] } };
+      return { applique: j.map((x) => ligneDeTexte(x)) };
     },
     /** Chemin GÉNÉRIQUE data-driven (`merActiviteGenerique`) : recompose `travelActivitySpec` (déterministe,
      *  pas de RNG) depuis `meta.activityId` et applique l'issue de l'Activité au jet DÉJÀ résolu
@@ -724,7 +724,7 @@ export const TABLES = {
       const line = ligneDeTexte(t('sact.tradeDone', { name: nomDe(hero), stake: formatMoney(fromBrass(investBrass)), back: formatMoney(fromBrass(back)), pct }));
       noteSeaLine(get, set, [line]);
       continueSeaActivitiesAfterCascade(get, set);
-      return { applique: { lignes: [line], faits: [] } };
+      return { applique: [line] };
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,
 } satisfies FragmentDeTables;

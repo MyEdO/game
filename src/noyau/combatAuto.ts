@@ -46,7 +46,7 @@ import {
 import { fermetureHoteDeToutResoudre, maladresseCourante, stepInteraction } from './cascade';
 import type { HostJet } from './slotsDeJet';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type FlowKey, type FlowVerbs } from './flowVerbs';
-import { decidingSeat, detientLAutoriteDuJeu, ownsLocal, seatInfluences, withActingSeat } from './netOwnership';
+import { aiDriven, decidingSeat, detientLAutoriteDuJeu, ownsLocal, seatInfluences, withActingSeat } from './netOwnership';
 import { siegeDe } from './sieges';
 import { porteurParId } from './monde/combatants';
 import { cadence, cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
@@ -358,13 +358,26 @@ function stepWindowDrive(s: Jeu, siege: number): readonly GesteDuJeu[] | typeof 
  *  précédentes. */
 const sequenceCourante = new WeakMap<Get, object>();
 
-/** Siège au nom duquel l'autorité résout la fenêtre, y compris celle d'un héros distant en Auto. */
+/** Le Sauvetage par le Destin tient-il la main pour un combattant que l'IA conduit (`aiDriven`) ? L'IA le tranche
+ *  alors en toute cadence, par le choix de l'Auto-combat, sans le poser à un siège (#5252). */
+function destinDeLIA(s: Jeu): boolean {
+  const p = s.pendingFateSave;
+  const porteur = p && pickActiveModalKey(s) === 'destin' ? porteurParId(s, p.heroId) : undefined;
+  return !!porteur && aiDriven(s, porteur);
+}
+
+/** Le Sauvetage par le Destin se tranche-t-il seul : en Auto-combat, ou pour un combattant que l'IA conduit. */
+const destinTranche = (s: Jeu): boolean => cadenceAutoCombat() || destinDeLIA(s);
+
+/** Siège au nom duquel l'autorité résout la fenêtre, y compris celle d'un héros distant en Auto, et le Destin d'un
+ *  combattant que l'IA conduit (`destinDeLIA`), en toute cadence. */
 function siegeDeLaCadence(s: Jeu): number | null {
-  if (!detientLAutoriteDuJeu(s) || !cadenceAuto()) return null;
+  const ia = destinDeLIA(s);
+  if (!detientLAutoriteDuJeu(s) || !(cadenceAuto() || ia)) return null;
   const owner = modalOwnerOf(s);
   if (owner == null || owner === '*') return s.net.mySeat;
   const siege = siegeDe(s, owner);
-  if (siege === s.net.mySeat || (cadenceAutoCombat() && porteurParId(s, owner)?.kind === 'heros')) return siege;
+  if (siege === s.net.mySeat || ia || (cadenceAutoCombat() && porteurParId(s, owner)?.kind === 'heros')) return siege;
   return null;
 }
 
@@ -469,7 +482,7 @@ export function willAutoResolve(s: Jeu): boolean {
   switch (pol.mode) {
     case 'never': return false;
     case 'self': return true;
-    case 'choice': return cadenceAutoCombat() && (pickActiveModalKey(s) === 'destin' || !!pol.autoDrive);
+    case 'choice': return pickActiveModalKey(s) === 'destin' ? destinTranche(s) : cadenceAutoCombat() && !!pol.autoDrive;
     case 'partial': {
       const pc = s.pendingCascade;
       if (!pc) return false;
@@ -498,7 +511,8 @@ export function spectatorSeatOfModal(s: Jeu): number | null {
 
 /**
  * TICK du pilote d'auto-cadence. L'autorité joue en Rapide ou en Auto les fenêtres que
- * `siegeDeLaCadence` lui confie. Le Sauvetage par Destin fait partie des choix automatiques en Auto.
+ * `siegeDeLaCadence` lui confie. Le Sauvetage par Destin fait partie des choix automatiques en Auto, et celui d'un
+ * combattant que l'IA conduit en toute cadence (`destinDeLIA`).
  */
 export function tickCombatAuto(get: Get, set: Set): void {
   const s = get();
@@ -510,16 +524,16 @@ export function tickCombatAuto(get: Get, set: Set): void {
     case 'never':
       return;
     case 'choice':
-      // Auto-combat seul : le Sauvetage par Destin est dépensé automatiquement pour éviter la mort,
-      // `eviter` s'il est offert (`fateSaveOptions`), sinon `survivre`. En Rapide, on NE touche PAS (la
-      // modale reste — vrai choix du joueur).
-      if (cadenceAutoCombat() && pickActiveModalKey(s) === 'destin' && s.pendingFateSave) {
+      // Auto-combat, ou combattant que l'IA conduit (`destinTranche`) : le Sauvetage par Destin est dépensé
+      // automatiquement pour éviter la mort, `eviter` s'il est offert (`fateSaveOptions`), sinon `survivre`. En Rapide,
+      // le Destin d'un héros que mène son joueur NE se touche PAS (la modale reste — vrai choix du joueur).
+      if (destinTranche(s) && pickActiveModalKey(s) === 'destin' && s.pendingFateSave) {
         const destin = s.pendingFateSave;
         const eviter = fateSaveOptions(destin.source).includes('eviter');
         programmer(() => {
           const courant = get();
           if (courant.pendingFateSave !== destin || pickActiveModalKey(courant) !== 'destin'
-            || siegeDeLaCadence(courant) !== siege || !cadenceAutoCombat()) return;
+            || siegeDeLaCadence(courant) !== siege || !destinTranche(courant)) return;
           jouerPourLeSiege(courant, siege, () => courant.fenetreChoisir('destin', 'issue', eviter ? 'eviter' : 'survivre'));
         }, beatHold(get, 'autoResolve'));
       }
@@ -537,11 +551,12 @@ export function tickCombatAuto(get: Get, set: Set): void {
 const tickPlanifie = new WeakMap<Get, Jeton>();
 
 /**
- * Planifie un tick d'auto-cadence après une écriture de l'autorité en Rapide ou Auto. Le jeton
+ * Planifie un tick d'auto-cadence après une écriture de l'autorité en Rapide ou Auto, ou quand le Destin d'un combattant
+ * que l'IA conduit tient la main (`destinDeLIA`). Le jeton
  * coalesce les réveils hors du cycle de `set` tant que la plateforme le garde en attente.
  */
 export function planifierLeTickAuto(get: Get, set: Set): void {
   const planifie = tickPlanifie.get(get);
-  if (!detientLAutoriteDuJeu(get()) || !cadenceAuto() || (planifie !== undefined && enAttente(planifie))) return;
+  if (!detientLAutoriteDuJeu(get()) || !(cadenceAuto() || destinDeLIA(get())) || (planifie !== undefined && enAttente(planifie))) return;
   tickPlanifie.set(get, programmer(() => tickCombatAuto(get, set), 0));
 }

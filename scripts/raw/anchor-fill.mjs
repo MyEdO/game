@@ -49,7 +49,7 @@ import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
-import { livreDuSigle, pdfDuSigle, readText } from './_lib.mjs'
+import { livreDuSigle, pdfDuSigle, premiereLigneDeContenu, readText } from './_lib.mjs'
 import { estSeparateur, numeroDuFichier, plageDeLigne1, stripSpans } from '../../src/data/schemas/source/decoupe.ts'
 import { offsetToLine, headAnchor } from './reanchor.mjs'
 import { cle } from './sonde-titres.mjs'
@@ -416,7 +416,7 @@ export function planChapter(file, text, offset, pageOf) {
     const sequences = sequencesDeTete(page)
     if (!sequences.length) { sansTexte.push(folio); continue }
     if (folio === range.folioLo) {
-      const premiere = lines.findIndex((l, i) => i > 0 && l.trim())
+      const premiere = premiereLigneDeContenu(lines)
       if (premiere < 0) { plan.skipped.push({ folio, reason: 'chapitre sans ligne de contenu' }); continue }
       poser(folio, premiere + 1, 0)
       continue
