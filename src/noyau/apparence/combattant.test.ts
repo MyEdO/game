@@ -18,6 +18,18 @@ const GABARIT = 'combattant-gabarit' as Id<'gabarit'>;
 const CREATURE = 'combattant-creature';
 const TENUE = 'combattant-tenue' as Id<'gardeRobe', 'tenue'>;
 const CARRIERE = 'combattant-carriere' as Id<'career'>;
+const CARRIERE_DU_CULTE = 'combattant-carriere-du-culte' as Id<'career'>;
+const TENUE_DE_BASE = 'combattant-tenue-de-base' as Id<'gardeRobe', 'tenue'>;
+const TENUE_DU_CULTE = 'combattant-tenue-du-culte' as Id<'gardeRobe', 'tenue'>;
+const CULTE = 'combattant-dieu' as Id<'god'>;
+const TALENT_DE_PRIERE = 'combattant-beni';
+const COIFFURE_DU_CULTE = 'combattant-coiffure' as Id<'gardeRobe', 'coiffure'>;
+const PIECE_CAPUCHE = 'combattant-capuche' as Id<'gardeRobe', 'piece'>;
+const PIECE_CHAPEAU = 'combattant-chapeau' as Id<'gardeRobe', 'piece'>;
+const PIECE_PLUMET = 'combattant-plumet' as Id<'gardeRobe', 'piece'>;
+const PIECE_CASQUE = 'combattant-casque' as Id<'gardeRobe', 'piece'>;
+const OBJET_CHAPEAU = 'combattant-objet-chapeau' as Id<'trapping'>;
+const OBJET_CASQUE = 'combattant-objet-casque' as Id<'trapping'>;
 const PIECE_VESTE = 'combattant-cuirasse' as Id<'gardeRobe', 'piece'>;
 const PIECE_MANCHE = 'combattant-manche' as Id<'gardeRobe', 'piece'>;
 const PIECE_GANTS = 'combattant-piece-gants' as Id<'gardeRobe', 'piece'>;
@@ -72,17 +84,38 @@ const cat = catalogueDeTest({
   'garde-robe.json': [
     { ...gardeRobe, id: RACE, kind: 'tete', label: 'Tête de test' },
     { ...gardeRobe, id: TENUE, kind: 'tenue', label: 'Tenue de test', carrieres: [CARRIERE] },
+    { ...gardeRobe, id: TENUE_DE_BASE, kind: 'tenue', label: 'Tenue de base', carrieres: [CARRIERE_DU_CULTE] },
+    { ...gardeRobe, id: TENUE_DU_CULTE, kind: 'tenue', label: 'Tenue de culte', carrieres: [CARRIERE_DU_CULTE],
+      dieux: [CULTE], couleurs: { vet1: { id: AUTRE_TEINTE } }, coiffure: { id: COIFFURE_DU_CULTE } },
+    { ...gardeRobe, id: COIFFURE_DU_CULTE, kind: 'coiffure', label: 'Coiffure de culte' },
+    { ...gardeRobe, id: PIECE_CAPUCHE, kind: 'piece', label: 'Capuche de test', categorie: 'vetement', emplacement: { id: 'tete' } },
+    { ...gardeRobe, id: PIECE_CHAPEAU, kind: 'piece', label: 'Chapeau de test', categorie: 'accessoire', emplacement: { id: 'tete' } },
+    { ...gardeRobe, id: PIECE_PLUMET, kind: 'piece', label: 'Plumet de test', categorie: 'accessoire', emplacement: { id: 'cimier' } },
+    { ...gardeRobe, id: PIECE_CASQUE, kind: 'piece', label: 'Casque de test', categorie: 'armure', localisations: ['tete'] },
     { ...gardeRobe, id: PIECE_VESTE, kind: 'piece', label: 'Plastron de test', categorie: 'armure', localisations: ['corps'] },
     { ...gardeRobe, id: PIECE_MANCHE, kind: 'piece', label: 'Manche de test', categorie: 'armure', localisations: ['brasG'] },
     { ...gardeRobe, id: PIECE_GANTS, kind: 'piece', label: 'Gants de test', categorie: 'vetement' },
     { ...gardeRobe, id: PIECE_CHEMISE, kind: 'piece', label: 'Chemise de test', categorie: 'vetement' },
     { ...gardeRobe, id: 'combattant-ensemble-tenue', kind: 'ensemble', label: 'Uniforme de test', habille: { type: 'tenue', id: TENUE }, pieces: [PIECE_CHEMISE, PIECE_GANTS] },
+    { ...gardeRobe, id: 'combattant-ensemble-tenue-de-base', kind: 'ensemble', label: 'Ensemble de base',
+      habille: { type: 'tenue', id: TENUE_DE_BASE }, pieces: [PIECE_CHEMISE, PIECE_CAPUCHE, PIECE_PLUMET] },
+    { ...gardeRobe, id: 'combattant-ensemble-tenue-du-culte', kind: 'ensemble', label: 'Ensemble de culte',
+      habille: { type: 'tenue', id: TENUE_DU_CULTE }, pieces: [PIECE_CHEMISE] },
+    { ...gardeRobe, id: 'combattant-ensemble-chapeau', kind: 'ensemble', label: 'Ensemble du chapeau',
+      habille: { type: 'trapping', id: OBJET_CHAPEAU }, pieces: [PIECE_CHAPEAU] },
     { ...gardeRobe, id: 'combattant-ensemble-gants', kind: 'ensemble', label: 'Ensemble de gants de test', habille: { type: 'trapping', id: OBJET_GANTS }, pieces: [PIECE_GANTS] },
     { ...gardeRobe, id: RANGEMENT, kind: 'emplacement', label: 'Rangement de test' },
   ],
   'trappings.json': [
     { ...trappings, id: ARME, label: 'Arme tenue de test', shape: { id: FORME } },
     { ...trappings, id: ARME_RANGEE, label: 'Arme rangée de test', shape: { id: FORME }, rangement: { id: RANGEMENT } },
+    { ...trappings, id: OBJET_CASQUE, label: 'Casque de test', categorie: 'armor', loc: 'Tête' },
+  ],
+  'talents.json': [
+    { id: TALENT_DE_PRIERE, type: 'talents', label: 'Béni de test', combat: { castingKind: 'beni' }, source: SOURCE, test: null, max: 1 },
+  ],
+  'gods.json': [
+    { id: CULTE, type: 'gods', label: 'Dieu de test', desc: '', blessings: [], miracles: [], source: SOURCE },
   ],
   'apparences.json': [{ id: FORME, type: 'apparences', label: 'Forme de test' }],
   'weaponGroups.json': [
@@ -163,6 +196,38 @@ describe('porteeDuCombattant', () => {
       { piece: PIECE_GANTS, par: OBJET_GANTS, teinte: undefined },
       { piece: PIECE_CHEMISE, par: TENUE, teinte: undefined },
     ]);
+  });
+
+  it('projette la tenue, la coiffure et les couleurs du culte, puis la tenue de base faute de culte déclaré', () => {
+    const c = heros({ career: CARRIERE_DU_CULTE });
+    const vetu = (spec: string) => heros({ career: CARRIERE_DU_CULTE, talents: [{ talentId: TALENT_DE_PRIERE, spec, times: 1 }] });
+    for (const ordinaire of [c, vetu('un-autre-dieu')]) {
+      expect(porteeDuCombattant(ordinaire, cat)!.portees.find((p) => p.par?.type === 'tenue')?.par?.id).toBe(TENUE_DE_BASE);
+    }
+    const candidat = vetu(CULTE);
+    const tenue = porteeDuCombattant(candidat, cat)!;
+    expect(tenue.portees.find((p) => p.par?.type === 'tenue')?.par?.id).toBe(TENUE_DU_CULTE);
+    expect(tenue.portees.find((p) => p.cle.champ === 'coiffure')?.cle.id).toBe(COIFFURE_DU_CULTE);
+    expect(tenue.palette).toEqual({ vet1: '#20304a' });
+    const creature = { ...cat['creatures.json'][0], appearance: {
+      ...cat['creatures.json'][0].appearance, couleurs: { vet1: { id: PEAU } }, species: ESPECE_DE_RENDU,
+    } };
+    const avecCreature = catalogueDeTest({ ...cat, 'creatures.json': [creature] });
+    expect(porteeDuCombattant({ ...candidat, creatureId: CREATURE }, avecCreature)!.palette).toEqual({ vet1: '#c8a07a' });
+    expect(porteeDuCombattant({ ...candidat, creatureId: CREATURE, appearanceOverride: { couleurs: { vet1: { id: CHEVEUX } } } }, avecCreature)!.palette)
+      .toEqual({ vet1: '#5a3a24' });
+  });
+
+  it('projette le couvre-chef de tenue à sa ligne de vêtement et cède la tête à un objet porté', () => {
+    const c = heros({ career: CARRIERE_DU_CULTE });
+    const sansObjet = porteeDuCombattant(c, cat)!;
+    expect(sansObjet.portees.find((p) => p.cle.id === PIECE_CAPUCHE)).toMatchObject({ cle: { id: PIECE_CAPUCHE } });
+    expect(sansObjet.portees.find((p) => p.cle.id === PIECE_CAPUCHE)?.point).toBeUndefined();
+    expect(pieces(c, cat).map((p) => p.piece)).toEqual([PIECE_CHEMISE, PIECE_CAPUCHE, PIECE_PLUMET]);
+    expect(pieces({ ...c, items: [objet(OBJET_CHAPEAU)] }, cat).map((p) => [p.piece, p.par]))
+      .toEqual([[PIECE_CHAPEAU, OBJET_CHAPEAU], [PIECE_CHEMISE, TENUE_DE_BASE]]);
+    expect(pieces({ ...c, items: [objet(OBJET_CASQUE, { kind: 'armor' })] }, cat).map((p) => [p.piece, p.par]))
+      .toEqual([[PIECE_CASQUE, OBJET_CASQUE], [PIECE_CHEMISE, TENUE_DE_BASE]]);
   });
 
   it('dessine les pièces couvrant les localisations de l’armure équipée, avec sa teinte ou celle de son groupe', () => {
