@@ -1781,40 +1781,58 @@
      "id": "enc-cogue",
      "members": [
       {
-       "entityId": "grimm",
+       "entityId": {
+        "id": "grimm"
+       },
        "side": "allie",
        "navireDeCampagne": true
       },
       {
-       "entityId": "aldo-crew",
+       "entityId": {
+        "id": "aldo-crew"
+       },
        "side": "allie"
       },
       {
-       "entityId": "griet-crew",
+       "entityId": {
+        "id": "griet-crew"
+       },
        "side": "allie"
       },
       {
-       "entityId": "cogue",
+       "entityId": {
+        "id": "cogue"
+       },
        "side": "ennemi"
       },
       {
-       "entityId": "pirate-1",
+       "entityId": {
+        "id": "pirate-1"
+       },
        "side": "ennemi"
       },
       {
-       "entityId": "pirate-2",
+       "entityId": {
+        "id": "pirate-2"
+       },
        "side": "ennemi"
       },
       {
-       "entityId": "chef-cogue",
+       "entityId": {
+        "id": "chef-cogue"
+       },
        "side": "ennemi"
       },
       {
-       "entityId": "cogue-helm",
+       "entityId": {
+        "id": "cogue-helm"
+       },
        "side": "ennemi"
       },
       {
-       "entityId": "cogue-gun",
+       "entityId": {
+        "id": "cogue-gun"
+       },
        "side": "ennemi"
       }
      ],
@@ -3103,40 +3121,58 @@
      "id": "enc-olg",
      "members": [
       {
-       "entityId": "grimm2",
+       "entityId": {
+        "id": "grimm2"
+       },
        "side": "allie",
        "navireDeCampagne": true
       },
       {
-       "entityId": "aldo-crew-2",
+       "entityId": {
+        "id": "aldo-crew-2"
+       },
        "side": "allie"
       },
       {
-       "entityId": "griet-crew-2",
+       "entityId": {
+        "id": "griet-crew-2"
+       },
        "side": "allie"
       },
       {
-       "entityId": "serpent-de-sel",
+       "entityId": {
+        "id": "serpent-de-sel"
+       },
        "side": "ennemi"
       },
       {
-       "entityId": "norse-1",
+       "entityId": {
+        "id": "norse-1"
+       },
        "side": "ennemi"
       },
       {
-       "entityId": "norse-2",
+       "entityId": {
+        "id": "norse-2"
+       },
        "side": "ennemi"
       },
       {
-       "entityId": "olg",
+       "entityId": {
+        "id": "olg"
+       },
        "side": "ennemi"
       },
       {
-       "entityId": "serpent-helm",
+       "entityId": {
+        "id": "serpent-helm"
+       },
        "side": "ennemi"
       },
       {
-       "entityId": "serpent-gun",
+       "entityId": {
+        "id": "serpent-gun"
+       },
        "side": "ennemi"
       }
      ],

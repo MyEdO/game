@@ -87,8 +87,8 @@ function construireScene(cat: Catalogue): Scene {
         id: 'greement',
         victoryCondition: { type: 'woundsThreshold', targetId: { id: 'cogue-pirate' }, atOrBelowPercent: 50 },
         members: [
-          { entityId: 'cogue-test', side: 'allie' },
-          { entityId: 'cogue-pirate', side: 'ennemi' },
+          { entityId: { id: 'cogue-test' }, side: 'allie' },
+          { entityId: { id: 'cogue-pirate' }, side: 'ennemi' },
         ],
       },
     ],

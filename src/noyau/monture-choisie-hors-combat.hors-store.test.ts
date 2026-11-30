@@ -23,7 +23,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 function auContactDuCheval(rider: 'heros' | 'allie'): { cavalier: Combatant; cheval: Combatant } {
   const contenu = scenario.construire(idsDeTest, CAT);
   const enc = contenu.scene.encounters!.find((e) => e.id === 'enc-entrainement')!;
-  const gobelin = enc.members!.find((m) => contenu.scene.entities.find((x) => x.id === m.entityId)?.creature?.id === 'gobelin')!;
+  const gobelin = enc.members!.find((m) => contenu.scene.entities.find((x) => x.id === m.entityId.id)?.creature?.id === 'gobelin')!;
   if (rider === 'allie') Object.assign(gobelin, { side: 'allie', ai: true });
   banc.setState({ screen: 'campaign', party: contenu.party });
   banc.getState().lancerLaScene(contenu.scene);

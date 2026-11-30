@@ -618,10 +618,12 @@ export interface EtatDeJeu {
    *  qu'il était avant d'entrer dans la rencontre ; `restantes`, les attaques encore dues. `null` hors série.
    *  MDG 15 l.163-164, l.177-178 */
   serieSubie: SerieSubie | null;
-  /** L'hôte du PNJ DE SCÈNE qui incante hors combat (effet `castSpell`) : sa fiche, hors du groupe, le temps de son
-   *  incantation et des étapes qu'il porte. Lu par `acteursEnJeu`, renouvelé par `touchActors` (le conteneur, jamais
-   *  le combattant muté en place), retiré par `libererLePnjHeberge`. `null` sinon. #5166 */
-  pnjHeberge: { combattant: Combatant } | null;
+  /** Les PNJ DE SCÈNE hébergés hors combat, chacun sous sa scène (`hebergerLePnjGarde`) : celui qui incante (effet
+   *  `castSpell`) et ceux qui doivent un Test d'entretien ou vivent des Rounds écoulés, le temps des étapes qu'ils
+   *  portent. Lus par `acteursEnJeu` et par la lecture des fiches gardées (`ficheGardee`), renouvelés par
+   *  `touchActors` (le conteneur, jamais le combattant muté en place), rendus au registre par `libererLesPnjsHeberges`.
+   *  #5166 #5350 */
+  pnjsHeberges: FicheDePnjGardee[];
   /** Les Blessures critiques suspendues à une étape de la séquence, chacune avec son porteur d'avant le coup. */
   critiquesSuspendus: CritiqueSuspendu[];
   campaignSceneId: string | null;
@@ -972,7 +974,7 @@ export function etatInitialDuJeu(): EtatDeJeu {
     tavernGames: null,
     battle: null,
     serieSubie: null,
-    pnjHeberge: null,
+    pnjsHeberges: [],
     critiquesSuspendus: [],
     campaignSceneId: null,
     interlude: null,

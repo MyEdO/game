@@ -256,10 +256,10 @@ export function spec(cat: Catalogue): MapSpec {
         // AUCUNE structure et ne pilonnerait jamais la herse.
         siege: true,
         members: [
-          { entityId: 'crew-baliste', side: 'allie', ai: true },
-          { entityId: 'crew-canon', side: 'allie', ai: true },
-          { entityId: 'brg-canon', side: 'ennemi' },
-          { entityId: 'brg-cata', side: 'ennemi' },
+          { entityId: { id: 'crew-baliste' }, side: 'allie', ai: true },
+          { entityId: { id: 'crew-canon' }, side: 'allie', ai: true },
+          { entityId: { id: 'brg-canon' }, side: 'ennemi' },
+          { entityId: { id: 'brg-cata' }, side: 'ennemi' },
         ],
       },
     ],

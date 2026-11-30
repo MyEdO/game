@@ -44,7 +44,7 @@ function presetScene(id = 'sc-preset'): Scene {
   s.id = id;
   s.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
   s.entities.push({ id: 'pnj-1', kind: 'personnage', pos: { x: 3, y: 3 }, presetId: 'pnj-test' });
-  s.encounters.push({ id: 'enc-preset', members: [{ entityId: 'pnj-1' }] });
+  s.encounters.push({ id: 'enc-preset', members: [{ entityId: { id: 'pnj-1' } }] });
   return s;
 }
 

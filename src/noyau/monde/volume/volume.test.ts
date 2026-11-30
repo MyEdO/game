@@ -1,3 +1,4 @@
+import { HORS_PROJET } from '../idsDEntites';
 import { describe, it, expect } from 'vitest';
 import {
   CASES_PAR_MORCEAU,
@@ -374,7 +375,7 @@ describe('volumeDuMonde, les faces hors de la carte (#3948)', () => {
     const nu = bassin();
     for (const x of [0, 6, 14, 22]) {
       const pos = { x, y: 2 };
-      expect(poserUnNavire(nu, 'caraque', pos, 0, 'O')).toBeNull();
+      expect(poserUnNavire(nu, HORS_PROJET, 'caraque', pos, 0, 'O')).toBeNull();
       const saisie: Scene = { ...nu, entities: [{ id: 'c1', kind: 'personnage', vehicule: { id: 'caraque' }, pos, facing: 'O' }] };
       expect(poserLesNavires(saisie)).toBe(saisie);
       const { cases, aretes, flottaison } = provenanceDesNavires(saisie);
@@ -385,7 +386,7 @@ describe('volumeDuMonde, les faces hors de la carte (#3948)', () => {
 
   it('au bord exact, chaque case de flottaison a ses triangles, sa teinte et son texel de masque (#3994)', () => {
     for (const [x, bord] of [[7, 0], [13, 23]]) {
-      const s = poserLesNavires(poserUnNavire(bassin(), 'caraque', { x, y: 2 }, 0, 'O')!.scene);
+      const s = poserLesNavires(poserUnNavire(bassin(), HORS_PROJET, 'caraque', { x, y: 2 }, 0, 'O')!.scene);
       const { flottaison } = provenanceDesNavires(s);
       expect([...flottaison.keys()].filter((k) => !surLaCarte(s)(k.split(',').map(Number)))).toEqual([]);
       expect(flottaison.size).toBe(18 * 5);

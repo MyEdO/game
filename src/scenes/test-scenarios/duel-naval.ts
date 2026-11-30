@@ -57,12 +57,12 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
       // Reddition à mi-coque (woundsThreshold sur la COQUE ennemie) : la victoire = la reddition, pas le naufrage.
       victoryCondition: { type: 'woundsThreshold', targetId: { id: 'cogue-duel' }, atOrBelowPercent: 50 },
       members: [
-        { entityId: 'grimm-duel', side: 'allie' },
-        { entityId: 'grimm-helm', side: 'allie' },
-        { entityId: 'grimm-gun', side: 'allie' },
-        { entityId: 'cogue-duel', side: 'ennemi' },
-        { entityId: 'cogue-helm', side: 'ennemi' },
-        { entityId: 'cogue-gun', side: 'ennemi' },
+        { entityId: { id: 'grimm-duel' }, side: 'allie' },
+        { entityId: { id: 'grimm-helm' }, side: 'allie' },
+        { entityId: { id: 'grimm-gun' }, side: 'allie' },
+        { entityId: { id: 'cogue-duel' }, side: 'ennemi' },
+        { entityId: { id: 'cogue-helm' }, side: 'ennemi' },
+        { entityId: { id: 'cogue-gun' }, side: 'ennemi' },
       ],
     },
   ],

@@ -148,7 +148,7 @@ function construireScene(cat: Catalogue): Scene {
       { id: 'abreuvoir', kind: 'prop', decor: { id: 'abreuvoir' }, pos: { x: 9, y: 6 } },
     ],
     dialogues: DIALOGUES,
-    encounters: [{ id: 'enc-homme-de-main', members: [{ entityId: 'homme-de-main' }] }],
+    encounters: [{ id: 'enc-homme-de-main', members: [{ entityId: { id: 'homme-de-main' } }] }],
     startMessage: { texte: 'Le couloir de l’étage. Au nord, la croisée donne sur les écuries ; à l’ouest, la porte du bureau.' },
   }, cat);
 }

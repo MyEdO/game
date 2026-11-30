@@ -535,14 +535,19 @@ test('verdictJuge #4197 : une course EN VOL se juge sur ses jobs déjà conclus,
   }
 })
 
-test('verdictJuge : les jobs ne se lisent que sur une course ROUGE ou en vol, sur son ESSAI ; illisibles, une course rouge reste rouge et le dit', () => {
+test('verdictJuge : les jobs ne se lisent que sur une course ROUGE, en vol ou ANNULÉE, sur son ESSAI ; illisibles, une course rouge reste rouge et le dit', () => {
   const lus = []
   const lire = (valeur) => (id, attempt) => { lus.push([id, attempt]); return valeur }
-  for (const conclusion of ['success', 'cancelled']) {
-    assert.equal(verdictJuge([course({ conclusion })], 'aaa', lire(null)).etat, conclusion === 'success' ? 'verte' : 'annulee')
-  }
+  assert.equal(verdictJuge([course({ conclusion: 'success' })], 'aaa', lire(null)).etat, 'verte')
   assert.equal(verdictJuge([], 'aaa', lire(null)).etat, 'absente')
-  assert.deepEqual(lus, [], 'aucune lecture de jobs sur une course verte, annulée ou absente')
+  assert.deepEqual(lus, [], 'aucune lecture de jobs sur une course verte ou absente')
+  const ejectee = verdictJuge([course({ conclusion: 'cancelled', databaseId: 46382251740 })], 'aaa',
+    lire({ disponible: true, valeur: { rouges: ['types'], annules: ['docs', 'corpus'], motif: null } }))
+  assert.deepEqual([ejectee.etat, ejectee.rouges], ['rouge', ['types']], 'une course de file annulée à l’éjection, un job rouge : ROUGE')
+  const panne = verdictJuge([course({ conclusion: 'cancelled' })], 'aaa', lire({ disponible: true, valeur: { rouges: [], annules: ['docs'], motif: 'm' } }))
+  assert.deepEqual([panne.etat, panne.annules, panne.motif], ['annulee', ['docs'], 'm'])
+  assert.equal(verdictJuge([course({ conclusion: 'cancelled' })], 'aaa', lire({ disponible: false, raison: 'x' })).etat, 'annulee', 'illisible : annulée')
+  lus.length = 0
   const annulee = verdictJuge([course({ conclusion: 'failure', databaseId: 37365832262, attempt: 2 })], 'aaa',
     lire({ disponible: true, valeur: { rouges: [], annules: ['suite 2/3'], motif: 'm' } }))
   assert.deepEqual([annulee.etat, annulee.annules, annulee.motif], ['annulee', ['suite 2/3'], 'm'])

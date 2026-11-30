@@ -461,18 +461,18 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
   it('ROSTER « assaut » : servants alliés-IA au rempart, emplacements INERTES, mercenaires + gobelins ennemis', () => {
     const enc = scenarioConstruit.scene.encounters.find((e) => e.id === 'assaut')!;
     const members = enc.members!;
-    const by = (id: string) => members.find((m) => m.entityId === id);
+    const by = (id: string) => members.find((m) => m.entityId.id === id);
     // Servants DÉRIVÉS de la donnée : `crew` du bind → `crewIds` du poste de l'affût (setPosteCrew).
     const crewOf = (e: SceneEntity) => (e.postes ?? []).flatMap((p) => p.crewIds ?? []);
     const crewAt = (z: number) => scenarioConstruit.scene.entities.filter((e) => e.postes?.length && (e.z ?? 0) === z).flatMap(crewOf);
     // Servants de REMPART (affûts du chemin de ronde, z1) : alliés pilotés par l'IA.
     const crewRempart = crewAt(1);
     expect(crewRempart.length).toBeGreaterThan(0);
-    for (const id of crewRempart) expect(by(id)).toEqual({ entityId: id, side: 'allie', ai: true });
+    for (const id of crewRempart) expect(by(id)).toEqual({ entityId: { id: id }, side: 'allie', ai: true });
     // Servants de la BATTERIE assaillante (z0) : ennemis (pas d'IA-flag → agissent comme ennemis normaux).
     const crewBatterie = crewAt(0);
     expect(crewBatterie.length).toBeGreaterThan(0);
-    for (const id of crewBatterie) expect(by(id)).toEqual({ entityId: id, side: 'ennemi' });
+    for (const id of crewBatterie) expect(by(id)).toEqual({ entityId: { id: id }, side: 'ennemi' });
     // Emplacements (rempart alliés / batterie ennemis) : INERTES, enrôlés SANS `ai`.
     const empls = scenarioConstruit.scene.entities.filter((e) => e.postes?.length);
     expect(empls.length).toBe(4);
@@ -484,6 +484,6 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     // Gobelins fantassins : 6 ennemis (marqueurs 'o').
     const gobs = scenarioConstruit.scene.entities.filter((e) => e.creature?.id === 'gobelin');
     expect(gobs.length).toBe(6);
-    for (const g of gobs) expect(by(g.id)).toEqual({ entityId: g.id, side: 'ennemi' });
+    for (const g of gobs) expect(by(g.id)).toEqual({ entityId: { id: g.id }, side: 'ennemi' });
   });
 });

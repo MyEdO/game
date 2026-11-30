@@ -1054,7 +1054,7 @@ function equipe(s: SessionDEdition, ent: Scene['entities'][number], id: keyof ty
 }
 
 /** Les clés d'un occupant de place, sa nature en tête. */
-const cleDeLOccupant = (o: SeatOccupant): string => (o.kind === 'groupe' ? `heros-${o.rang}` : o.entityId);
+const cleDeLOccupant = (o: SeatOccupant): string => (o.kind === 'groupe' ? `heros-${o.rang}` : o.entityId.id);
 
 /** Le rang le plus haut qu'assied une place de `scene`, 0 sans emplacement du groupe assis. */
 const rangLePlusHaut = (scene: Scene): number =>
@@ -1070,7 +1070,7 @@ function places(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Bo
   if (!slots.length) return [];
   const tenues = scene.seatAssignments?.[ent.id] ?? {};
   const occupants: { occupant: SeatOccupant; nom: string }[] = [
-    ...scene.entities.filter((e) => e.kind === 'personnage').map((e) => ({ occupant: { kind: 'entite' as const, entityId: e.id }, nom: nomALEcran(s, e) })),
+    ...scene.entities.filter((e) => e.kind === 'personnage').map((e) => ({ occupant: { kind: 'entite' as const, entityId: { id: e.id } }, nom: nomALEcran(s, e) })),
     ...Array.from({ length: rangLePlusHaut(scene) + 1 }, (_, i) => ({ occupant: { kind: 'groupe' as const, rang: i + 1 }, nom: labelEmplacement(i + 1) })),
   ];
   return [
@@ -1246,7 +1246,7 @@ function sorts(s: SessionDEdition, ent: Scene['entities'][number]): Ligne[] {
 function rencontres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Bouton)[] {
   return [
     ...sceneEditee(s).encounters.map((enc) => {
-      const m = enc.members?.find((mm) => mm.entityId === ent.id);
+      const m = enc.members?.find((mm) => mm.entityId.id === ent.id);
       const membre = (patch: Omit<Extract<GesteDEdition, { geste: 'membre' }>['patch'], 'rencontre'>): GesteDEdition => ({ geste: 'membre', patch: { rencontre: enc.id, ...patch } });
       const id = `rencontre/${enc.id}`;
       return choix(id, t('ecran.editeur.rencontre', { id: enc.id }), [
@@ -1755,9 +1755,9 @@ function membresDeLaRencontre(s: SessionDEdition, enc: DonneeDuPorteur['rencontr
   return [
     ligne('rencontre/membres', t('ecran.editeur.rencontre.membres', { n: membres.length })),
     ...membres.map((m) => {
-      const ent = entites.find((e) => e.id === m.entityId);
-      const valeurs = { nom: ent ? nomALEcran(s, ent) : m.entityId, cote: t(`ecran.editeur.rencontre.${m.side === 'allie' ? 'allie' : 'ennemi'}`) };
-      return ligne(`rencontre/membre/${m.entityId}`, t(m.mount ? 'ecran.editeur.rencontre.membre.monture' : 'ecran.editeur.rencontre.membre', valeurs));
+      const ent = entites.find((e) => e.id === m.entityId.id);
+      const valeurs = { nom: ent ? nomALEcran(s, ent) : m.entityId.id, cote: t(`ecran.editeur.rencontre.${m.side === 'allie' ? 'allie' : 'ennemi'}`) };
+      return ligne(`rencontre/membre/${m.entityId.id}`, t(m.mount ? 'ecran.editeur.rencontre.membre.monture' : 'ecran.editeur.rencontre.membre', valeurs));
     }),
   ];
 }

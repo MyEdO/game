@@ -3,13 +3,14 @@
  * d'id STABLE (`paintEffectZone`) — une case ajoutée hors de l'aire l'étend, une case retirée la découpe ; une zone
  * inconnue laisse la scène inchangée. Scène FABRIQUÉE.
  */
+import { HORS_PROJET } from './monde/idsDEntites';
 import { describe, it, expect } from 'vitest';
 import { appliquerOutil } from './sceneEdit';
 import { emptyScene, type Scene } from './monde/scene';
 import { sceneZoneTiles } from './monde/zones';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
-const geste = { z: 0, brush: 1, encId: '', encRef: '' };
+const geste = { z: 0, brush: 1, encId: '', encRef: '', autres: HORS_PROJET };
 const scene = (): Scene => ({ ...emptyScene('zones', 8, 8), effectZones: [{ id: 'cour', label: 'Cour', area: { kind: 'rect', x: 1, y: 1, w: 2, h: 2 } }] });
 const cases = (s: Scene) => sceneZoneTiles(s.effectZones![0]).map((p) => `${p.x},${p.y}`).sort();
 

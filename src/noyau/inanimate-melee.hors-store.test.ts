@@ -28,7 +28,7 @@ function startWithVehicle() {
   banc.setState({ party: [hero] });
   const scene = structuredClone(testScene());
   scene.entities.push({ id: 'veh', kind: 'personnage', vehicule: { id: 'diligence' }, pos: { x: 7, y: 10 } } as never);
-  (scene.encounters[0].members ??= []).push({ entityId: 'veh' } as never);
+  (scene.encounters[0].members ??= []).push({ entityId: { id: 'veh' } } as never);
   banc.getState().lancerLaScene(scene);
   banc.getState().lancerLeCombat('enc-mutants');
   banc.getState().fenetreValider('debutDuRound');
