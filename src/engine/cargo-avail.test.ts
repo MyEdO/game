@@ -1,56 +1,84 @@
-/**
- * Le tirage d'une cargaison aléatoire (#3578 L5) : `rollSeasonalCargo(voie, saison, rng)` tire au dé du document
- * de la colonne (`cargaisons-aleatoires.json`) et rend la marchandise que désigne la rangée tirée.
- * MDG 15 l.404-418 ; MSRC 13 l.69-78
- */
+/** MDG 15 l.404-418 ; MSRC 13 l.69-78 */
 import { describe, it, expect } from 'vitest';
-import { cargaisonsAleatoires } from '../data';
-import { setDataset } from '../data/overrides';
-import { rollSeasonalCargo, tableDesCargaisons, type Voie } from './cargo';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { marchandisesDe, rollSeasonalCargo, tableDesCargaisons } from './cargo';
 import { deFixe, deSelonLaPlage } from './dice.testkit';
 import { facesDuDe, deDeLaTableTiree } from './tables';
-import type { Season } from './travelStages';
+
+const source = { book: 'livre-fixture', page: 1 } as const;
+const cargaisons: NonNullable<LivreDeTest['cargoes.json']> = [
+  { id: 'cereales', type: 'cargoes', voie: 'mer', label: 'Céréales', price: { printemps: 2, ete: 1, automne: 0.5, hiver: 1 }, source },
+  { id: 'armes', type: 'cargoes', voie: 'mer', label: 'Armes', price: { printemps: 6, ete: 5, automne: 4, hiver: 5 }, source },
+  { id: 'produits-de-luxe-mer', type: 'cargoes', voie: 'mer', label: 'Produits de luxe', price: { printemps: 25, ete: 25, automne: 25, hiver: 25 }, source },
+  { id: 'pieces-detachees-de-navire', type: 'cargoes', voie: 'mer', label: 'Pièces détachées de navire', price: { printemps: 8, ete: 7, automne: 6, hiver: 7 }, source },
+];
+
+const tableDeTest: NonNullable<LivreDeTest['cargaisons-aleatoires.json']>[number] = {
+  id: 'table-de-fret-du-test',
+  type: 'cargaisons-aleatoires',
+  label: 'Table de fret du test',
+  voie: 'mer',
+  saison: 'printemps',
+  die: { n: 1, sides: 100 },
+  source,
+  entries: [
+    { id: 'cereales', min: 1, max: 5 },
+    { id: 'armes', min: 6, max: 8 },
+    { id: 'produits-de-luxe-mer', min: 9, max: 90 },
+    { id: 'pieces-detachees-de-navire', min: 91, max: 100 },
+  ],
+};
+
+const cat = catalogueDeTest({ 'cargoes.json': cargaisons, 'cargaisons-aleatoires.json': [tableDeTest] });
 
 describe('rollSeasonalCargo — la colonne de la voie et de la saison, à son dé', () => {
-  it('voie mer, printemps : un jet de 3 rend les Céréales (MDG 15 l.408, « 01-05 »)', () => {
-    expect(rollSeasonalCargo('mer', 'printemps', deFixe(3)).id).toBe('cereales');
+  it('voie mer, printemps : un jet de 3 rend les Céréales du catalogue de test', () => {
+    expect(rollSeasonalCargo('mer', 'printemps', deFixe(3), cat).id).toBe('cereales');
   });
 
-  it('chaque borne de chaque rangée rend la cargaison de cette rangée, dans le document de SA colonne', () => {
-    for (const t of cargaisonsAleatoires) {
-      const voie = t.voie as Voie;
-      const saison = t.saison as Season;
-      expect(tableDesCargaisons(voie, saison).id).toBe(t.id);
-      for (const r of t.entries) {
-        expect(rollSeasonalCargo(voie, saison, deFixe(r.min)).id, `${t.id} › ${r.min}`).toBe(r.id);
-        expect(rollSeasonalCargo(voie, saison, deFixe(r.max)).id, `${t.id} › ${r.max}`).toBe(r.id);
-      }
+  it('chaque borne de rangée rend la marchandise de la colonne', () => {
+    const { voie, saison, entries } = tableDeTest;
+    expect(tableDesCargaisons(voie, saison, cat).id).toBe(tableDeTest.id);
+    for (const rangée of entries) {
+      expect(rollSeasonalCargo(voie, saison, deFixe(rangée.min), cat).id).toBe(rangée.id);
+      expect(rollSeasonalCargo(voie, saison, deFixe(rangée.max), cat).id).toBe(rangée.id);
     }
   });
 
   it('signale un jet dont la rangée a été retirée par une surcharge', () => {
-    const avant = cargaisonsAleatoires.slice();
-    const colonne = tableDesCargaisons('mer', 'printemps');
-    expect(rollSeasonalCargo('mer', 'printemps', deFixe(6)).id).toBe('armes');
-
-    try {
-      setDataset('cargaisonsAleatoires', avant.map((table) =>
-        table === colonne ? { ...table, entries: table.entries.filter((rangée) => rangée.id !== 'armes') } : table,
-      ));
-      expect(rollSeasonalCargo('mer', 'printemps', deFixe(5)).id).toBe('cereales');
-      expect(rollSeasonalCargo('mer', 'printemps', deFixe(9)).id).toBe('produits-de-luxe-mer');
-      expect(rollSeasonalCargo('mer', 'printemps', deFixe(100)).id).toBe('pieces-detachees-de-navire');
-      expect(() => rollSeasonalCargo('mer', 'printemps', deFixe(6))).toThrow('[rangée de table] « 6 » introuvable');
-    } finally {
-      setDataset('cargaisonsAleatoires', avant);
-    }
+    const avecTrou = catalogueDeTest({
+      'cargoes.json': cargaisons,
+      'cargaisons-aleatoires.json': [{ ...tableDeTest, entries: tableDeTest.entries.filter((rangée) => rangée.id !== 'armes') }],
+    });
+    expect(rollSeasonalCargo('mer', 'printemps', deFixe(6), cat).id).toBe('armes');
+    expect(rollSeasonalCargo('mer', 'printemps', deFixe(5), avecTrou).id).toBe('cereales');
+    expect(rollSeasonalCargo('mer', 'printemps', deFixe(9), avecTrou).id).toBe('produits-de-luxe-mer');
+    expect(rollSeasonalCargo('mer', 'printemps', deFixe(100), avecTrou).id).toBe('pieces-detachees-de-navire');
+    expect(() => rollSeasonalCargo('mer', 'printemps', deFixe(6), avecTrou)).toThrow('[rangée de table] « 6 » introuvable');
   });
 
   it('le dé lancé est celui du document : la plage tirée finit sur sa face la plus haute', () => {
-    for (const t of cargaisonsAleatoires) {
-      const hautes: number[] = [];
-      rollSeasonalCargo(t.voie as Voie, t.saison as Season, deSelonLaPlage((_min, max) => (hautes.push(max), max)));
-      expect(hautes, `${t.id} (${t.die})`).toEqual([facesDuDe(deDeLaTableTiree(t))]);
-    }
+    const hautes: number[] = [];
+    const rng = deSelonLaPlage((_min, max) => (hautes.push(max), max));
+    expect(rollSeasonalCargo('mer', 'printemps', rng, cat).id).toBe('pieces-detachees-de-navire');
+    expect(hautes).toEqual([facesDuDe(deDeLaTableTiree(tableDeTest))]);
+  });
+
+  it('lit la colonne et les marchandises sous le même catalogue à chaque tirage', () => {
+    const autre = catalogueDeTest({
+      'cargoes.json': cargaisons.map((c) => c.id === 'armes' ? { ...c, label: 'Armes du second livre' } : c),
+      'cargaisons-aleatoires.json': [{
+        ...tableDeTest,
+        entries: tableDeTest.entries.map((r) => r.min === 1 ? { ...r, id: 'armes' } : r),
+      }],
+    });
+    const tirer = (catalogue: typeof cat) => rollSeasonalCargo('mer', 'printemps', deFixe(3), catalogue);
+    expect(tirer(cat)).toMatchObject({ id: 'cereales', label: 'Céréales' });
+    expect(tirer(autre)).toMatchObject({ id: 'armes', label: 'Armes du second livre' });
+    expect(tirer(cat)).toMatchObject({ id: 'cereales', label: 'Céréales' });
+    const labels = (catalogue: typeof cat) => marchandisesDe('mer', catalogue).map(({ label }) => label);
+    expect(labels(cat)).toContain('Armes');
+    expect(labels(autre)).toContain('Armes du second livre');
+    expect(labels(cat)).toContain('Armes');
   });
 });

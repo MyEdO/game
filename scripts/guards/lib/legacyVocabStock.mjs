@@ -98,13 +98,6 @@ export const LEGACY_VOCAB_SITES = [
     date: "2026-09-26",
   },
   {
-    fichier: "src/data/champs-declares-parite.test.ts",
-    motif: "désormais",
-    ancre: "désormais DÉCLARÉ sur l'entrée marqueur, lu par `isTradeHubEntry` (`engine/cargo.ts`).",
-    lot: "L7 désormais",
-    date: "2026-09-26",
-  },
-  {
     fichier: "src/data/domains-wind-schema.test.ts",
     motif: "désormais",
     ancre: "exige désormais une provenance par entrée, et ces 7 fixtures rejouent des Domaines RÉELS. */",

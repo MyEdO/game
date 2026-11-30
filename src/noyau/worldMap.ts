@@ -459,11 +459,15 @@ export function placeServices(place: MapPlace, scene?: Scene): ResolvedPlaceServ
 
 /** Colonne Produits/Production d'un profil commercial, TERRESTRE ou MARITIME (MSRC 13 ; MDG 15 l.321) :
  *  la plaque tournante (entrée marqueur `tradeHub`) et les seules MARCHANDISES, en libellés. PUR. */
-export function produitsDuProfil(production: readonly string[] | undefined): { plaque: string | null; marchandises: string[] } {
-  const ids = production ?? [];
+export function produitsDuProfil(
+  production: readonly string[] | undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): { plaque: string | null; marchandises: string[] } {
+  const produits = (production ?? []).map((id) => ({ id, entree: findCargoEntryById(id, cat) }));
   return {
-    plaque: ids.map(findCargoEntryById).find(isTradeHubEntry)?.label ?? null,
-    marchandises: ids.filter((id) => { const e = findCargoEntryById(id); return !e || isEchangeable(e); }).map((id) => findCargoEntryById(id)?.label ?? id),
+    plaque: produits.find(({ entree }) => isTradeHubEntry(entree))?.entree?.label ?? null,
+    marchandises: produits.filter(({ entree }) => !entree || isEchangeable(entree))
+      .map(({ id, entree }) => entree?.label ?? id),
   };
 }
 
