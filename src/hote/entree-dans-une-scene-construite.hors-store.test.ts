@@ -13,9 +13,9 @@ import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from '../
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { ruleOverrides } from '../engine/policy';
 import { TIME_COST } from '../engine/timeCost';
 import { t } from '../i18n';
+import { composerLeJeu } from './catalogue';
 
 const ENTREES = { graine: 1, regles: {}, cadence: 'auto', desFixes: false } as const;
 
@@ -67,13 +67,13 @@ describe('Partie.entrer — le groupe entre dans une scène construite, le monde
     try {
       partie.entrer({ scene: arene('salle-1') });
       cat = partie.etat().catalogue;
-      texte = exporterLaSauvegarde(snapshotSave(partie.etat(), '2026-11-29T00:00:00.000Z', ruleOverrides()));
+      texte = exporterLaSauvegarde(snapshotSave(partie.etat(), '2026-11-29T00:00:00.000Z', partie.etat().catalogue.regles));
     } finally {
       partie.fermer();
     }
     const lue = lireSave(texte, null, cat);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
-    const rechargee = creerPartie(chargerLaSave(lue, cat).etat, { graine: 1, reglesMaison: {}, cadence: 'auto', desFixes: false, persisterLeHeros: () => {} });
+    const rechargee = creerPartie(chargerLaSave(lue, cat).etat, { graine: 1, catalogue: composerLeJeu({}), cadence: 'auto', desFixes: false, persisterLeHeros: () => {} });
     try {
       expect([rechargee.etat().scene?.id, rechargee.etat().campaignSceneId]).toEqual(['salle-1', 'salle-1']);
     } finally {

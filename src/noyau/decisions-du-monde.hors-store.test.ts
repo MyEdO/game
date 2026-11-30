@@ -19,8 +19,9 @@ import { portesDuMobile } from './marcheDuGroupe';
 import { emptyScene } from './monde/scene';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 const NOMS = { 0: 'Hôte', 1: 'Meneuse', 2: 'Joueur' };
 
 /** La session `net` posée sur l'état `etat`. */

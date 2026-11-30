@@ -1,7 +1,6 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { poserLesRegles, resetRule } from '../../engine/policy';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { distributeCredit } from '../../noyau/bourseFlow';
 import { interludeCatalog } from '../../noyau/interludeFlow';
@@ -11,6 +10,7 @@ import { poserLeGroupe } from '../../noyau/marcheDuGroupe';
 import { setDesFixes, resetDesFixes } from '../../engine/fixedDie';
 import { scenario } from '../../scenes/test-scenarios/voyage';
 import { texteDe } from '../../engine/journal.testkit';
+import { composerLeJeu } from '../../hote/catalogue';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -59,9 +59,8 @@ describe('16-voyage — Scenes produites par buildScene', () => {
 });
 
 describe('16-voyage — intégration Voyage par Étapes', () => {
-  afterEach(() => resetRule('voyage-etapes'));
   it('règle pré-activée → postes résolus, véhicule à coque bâti, météo d’Étape journalisée', () => {
-    poserLesRegles(scenario.rules ?? {});
+    banc.recomposer(composerLeJeu(scenario.rules ?? {}));
     seedBattleRng(7);
     banc.getState().fixerLeGroupe(scenario.construire(idsDeTest).party);
     // La LONGUE route part du hameau : on entre à p-hameau pour la prendre en diligence.

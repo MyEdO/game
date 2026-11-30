@@ -11,7 +11,7 @@
  * (`VDM 13 l.487-493`) n'a ni ligne « Tests » ni Soutien à +20 câblable.
  */
 import { describe, it, expect, afterEach } from 'vitest';
-import { setRule, resetRule } from './policy';
+import { resetRule, setRule } from './policy';
 import { effectiveEntry, activeVariant } from './variants';
 import { talentTestSLBonus } from './magic';
 import { findTalentById } from '../data';

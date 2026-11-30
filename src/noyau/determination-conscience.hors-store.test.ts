@@ -38,7 +38,8 @@ import {
 import { passiveMods } from '../engine/trauma';
 import { purgeClockEffects } from './upkeep';
 import { determinationWindowId } from './combatSlice';
-import { rule, setRule } from '../engine/policy';
+import { rule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { desDuTest, desEnSuite } from '../engine/dice.testkit';
@@ -281,7 +282,7 @@ describe('la fenêtre de Détermination est celle que l’op PORTEUSE déclare (
    *  toucher au code — c'est le sens du champ éditable (LDB 20 l.170 ne chiffre pas les minutes). */
   it('la règle maison PARAMÈTRE la fenêtre : à 7, la fenêtre dure 7 minutes', () => {
     const h = malade();
-    setRule('maladie-conscience-determination-minutes', 7);
+    reglerLaPartie('maladie-conscience-determination-minutes', 7);
     expect(fenetreDetermination(h, 'inconscient', 10_000, desDuTest)).toEqual({ scale: 'clock', until: 10_007 });
   });
 

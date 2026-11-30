@@ -13,7 +13,7 @@ import { armourCastDRPenalty, knowsCastingSkill, castingValue, incantationArcane
 import { armourPhysiqueAt, sourcesDArmureA } from '../../engine/armourBypass';
 import { effectiveArmourAt } from '../../engine/characteristics';
 import { domainMissileMods } from '../../engine/domainAttributes';
-import { resetRule, setRule } from '../../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from '../reglesDeLaPartie.testkit';
 import { woundsFromHit } from '../../engine/woundsCalc';
 import { ficheDEntite, nomDEntite } from './sceneNpc';
 import { actorStatus } from '../../engine/social';
@@ -184,13 +184,13 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
 
   it('VDM 02 l.169 : les 6 PA du Chaos pénalisent l’incantation sauf avec Magie du Chaos', () => {
     const c = spawnEnemy({ ref: 'guerrier-du-chaos-chef-de-guerre' }, 'chef', undefined);
-    setRule('magie-vdm-incantation', true);
+    reglerLaPartie('magie-vdm-incantation', true);
     try {
       expect(armourCastDRPenalty(c)).toBe(6);
       c.talents.push({ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 });
       expect(armourCastDRPenalty(c)).toBe(0);
     } finally {
-      resetRule('magie-vdm-incantation');
+      retablirLaPartie('magie-vdm-incantation');
     }
   });
 

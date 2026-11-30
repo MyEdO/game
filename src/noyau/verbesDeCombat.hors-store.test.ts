@@ -37,8 +37,9 @@ import { spells } from '../data/index';
 import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { Get } from './flowTypes';
+import { composerLeJeu } from '../hote/catalogue';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
 
 /** Un appel de la partie, puis chaque jeton programmé repris dans l'ordre d'arrivée. */
 function jouer(partie: Partie, r: ResultatDeLAppel): void {

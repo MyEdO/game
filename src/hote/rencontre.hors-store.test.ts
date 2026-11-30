@@ -18,7 +18,7 @@ import { chebyshev } from '../engine/grid';
 import { REPORT_DE_COMBATTANT } from '../engine/persistence';
 import { EVT, fenetreDuJeu, footprintN, type Cadence, type Combatant } from '../noyau/index';
 import { cadence } from '../engine/cadence';
-import { ruleOverrides } from '../engine/policy';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** La rencontre `id` des créatures `ennemis`, à l'est de l'arène. */
 const rencontre = (id: string, ennemis: readonly string[]): EncounterSpec => ({ id, enemies: ennemis.map((creature, i) => ({ creature: { id: creature }, pos: { x: 11, y: 2 + 2 * i } })) });
@@ -261,9 +261,9 @@ describe('deux parties ouvertes, une branchée (#4862)', () => {
       party: groupe(), projet: null, scene: buildScene({ id: 'arene', label: 'Arène', size: [6, 6], heroStart: [2, 2] }),
     }), () => {});
     try {
-      expect([cadence(), ruleOverrides()]).toEqual(['auto', { 'magie-vdm-incantation': true }]);
+      expect([cadence(), catalogueDuProcessus().regles]).toEqual(['auto', { 'magie-vdm-incantation': true }]);
       expect(a.partie.etat(), 'la partie suspendue a changé').toBe(etatDeA);
-      expect([cadence(), ruleOverrides(), fenetreDuJeu(a.partie.etat())?.cle ?? null]).toEqual(['manuel', {}, fenetreDeA]);
+      expect([cadence(), catalogueDuProcessus().regles, fenetreDuJeu(a.partie.etat())?.cle ?? null]).toEqual(['manuel', {}, fenetreDeA]);
       expect(a.partie.relever(), 'la partie suspendue a capté les événements de l’autre').toEqual({ issue: 'appliquee', evenements: [], journal: [] });
       b.partie.etat();
       a.partie.fermer();

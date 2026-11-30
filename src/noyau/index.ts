@@ -172,7 +172,17 @@ export { PARTS_RELIEF } from '../data/schemas/materials.types';
 export type { Cadence } from '../engine/cadence';
 export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engine/fabriqueDId';
 export type { Equipe } from '../engine/relations';
-export { OPTIONAL_RULES, refusDesSurcharges, ruleOverrides, type OptionalRule, type RegleOptionnelleId, type RuleValue } from '../engine/policy';
+export {
+  OPTIONAL_RULES,
+  effacerLesSurcharges,
+  memesRegles,
+  refusDesSurcharges,
+  surchargerUneSaisie,
+  surchargesHorsPartie,
+  type OptionalRule,
+  type RegleOptionnelleId,
+  type RuleValue,
+} from '../engine/policy';
 export { valeurConforme } from '../data/schemas/grammaire/formeDeControle';
 export { actionGate, offreArmee, offresDeLActif, offresParPorteur, etatDeLaBarre, type EtatDeLaBarre, type ActionCtx, type Offre } from './actionRegistry';
 export { emplacementsRapides } from './emplacementsRapides';
@@ -549,8 +559,8 @@ export {
 export { tirerUneEspeceOfferte } from './creation/brouillon';
 export { designationDeCompetence } from './partyFlow';
 export type { Gain } from './creation/procedure';
-export { lireLesRetraits, cumulerLesRetraits, nommerLesRetraits, type RetraitsDElagage } from './persistance/elagage';
-export { poserLesReglesMaisonPersistees, reglesMaisonMutables, surchargerUneRegleMaison, retablirUneRegleMaison } from './reglesMaison';
+export { elaguerLePersiste, lireLesRetraits, cumulerLesRetraits, nommerLesRetraits, rienDElague, type RetraitsDElagage } from './persistance/elagage';
+export { reglesMaisonMutables } from './reglesMaison';
 export {
   PREFERENCES,
   preferenceDef,
@@ -562,7 +572,7 @@ export {
   type PrefValue,
 } from './preferences';
 export {
-  snapshotSave, lireSave, exporterLaSauvegarde, chargerLaSave, refusDeSauvegarde, estUnPointDeReprise, pointDeRepriseAGarder,
+  snapshotSave, lireSave, exporterLaSauvegarde, chargerLaSave, refusDeSauvegarde, estUnPointDeReprise, pointDeRepriseAGarder, unpackHouseRules,
   type SaveGame, type ObsoleteCause, type RefusDeSauvegarde, CAUSES_DE_REFUS_DE_SAVE,
 } from './persistance/save';
 export {

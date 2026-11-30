@@ -15,3 +15,19 @@ export function catalogueDeTest(livre: LivreDeTest): Catalogue {
   const { regles = {}, ...documents } = livre;
   return composer(documents, { regles });
 }
+
+/** Les règles optionnelles que tout jet et tout dégât lisent (`rule`) : un livre dont la suite joue un flux les déclare. */
+export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']> = [
+  { type: 'reglesOptionnelles', id: 'test-bandes-auto', label: 'Réussite / échec automatiques', ref: 'LDB 12 l.28/32',
+    group: 'Tests', kind: 'mode', default: 'normal', options: ['normal', 'inverted', 'off'] },
+  { type: 'reglesOptionnelles', id: 'test-dr-rapide', label: 'Calculer rapidement un DR', ref: 'LDB 12 l.102',
+    group: 'Tests', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'test-plus-de-100', label: 'Tests supérieurs à 100 %', ref: 'LDB 12 l.75',
+    group: 'Tests', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'test-critiques-doubles', label: 'Succès / échec stupéfiants', ref: 'LDB 12 l.127',
+    group: 'Tests', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'test-largeur-bandes-auto', label: 'Largeur des bandes automatiques', ref: 'LDB 12 l.32',
+    group: 'Tests', kind: 'param', default: 5, min: 0, max: 10 },
+  { type: 'reglesOptionnelles', id: 'combat-aa-blessures', label: 'Blessures & Critiques (Aux Armes)', ref: 'AA 07 l.1-185',
+    group: 'Combat', kind: 'mode', default: 'ldb', options: ['ldb', 'aa'] },
+];

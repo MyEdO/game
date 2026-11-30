@@ -23,6 +23,7 @@ import {
   catalogEntryOf, contexteDAchat, devisDuPanier, prixDeLigne, coutDeReparation, objetsAReparer, devisDeTroc, devisDeVente, sellGain,
 } from './merchantFlow';
 import { texteDe } from '../engine/journal.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
 const bourseDuGroupe = (p: Partie) => toBrass(p.etat().party.reduce((s, h) => moneyAdd(s, bourseOf(h)), fromBrass(0)));
 
@@ -32,7 +33,7 @@ function ouvrir(tenirComptes: boolean, objets: ItemInstance[] = [], net?: (heros
   const { career, careerLevel, budget } = statutLePlusHaut();
   const scene = { ...emptyScene('marche', 4, 4), id: 'marche' };
   scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville', buyMarkup: MAJORATION } } as never);
-  const entrees: EntreesDeLaPartie = { graine: 4, reglesMaison: { 'marche-tenir-comptes': tenirComptes }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+  const entrees: EntreesDeLaPartie = { graine: 4, catalogue: composerLeJeu({ 'marche-tenir-comptes': tenirComptes }), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
   const partie = creerPartie({
     ...etatInitialDuJeu(),
     screen: 'campaign',
@@ -132,7 +133,7 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
       const cout = toBrass(coutDeReparation(ligne().item, findTrappingById));
       expect(cout).toBeGreaterThan(0);
 
-      reglerUneRegleMaison(null, partie.etat(), 'combat-aa-armement', true, partie.reprojeterLEquipement);
+      reglerUneRegleMaison(null, {}, partie, 'combat-aa-armement', true);
       expect(ligne().refus).toBe(t('mf.irreparable', { label: briseEpee.label }));
       expect(toBrass(coutDeReparation(ligne().item, findTrappingById))).toBe(0);
       const avant = bourseDuGroupe(partie);
@@ -140,7 +141,7 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
       expect(bourseDuGroupe(partie)).toBe(avant);
       expect(ligne().item.damageTaken).toBe(1);
 
-      remettreUneRegleMaison(null, partie.etat(), 'combat-aa-armement', partie.reprojeterLEquipement);
+      remettreUneRegleMaison(null, {}, partie, 'combat-aa-armement');
       expect(ligne().refus).toBeNull();
       partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'reparer', briseEpee.uid] });
       expect(avant - bourseDuGroupe(partie)).toBe(cout);
@@ -159,7 +160,7 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
     const party = base.party.map((h, i) => (i === 0 ? { ...h, items: [...(h.items ?? []), corde] } : h));
     const etat = { ...base, party, merchant: { ...base.merchant!, stock: [{ id: 'hallebarde', qty: 3 }], cart: [] } };
     ouverte.fermer();
-    const partie = creerPartie(etat, { graine: 4, reglesMaison: {}, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
+    const partie = creerPartie(etat, { graine: 4, catalogue: composerLeJeu({}), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
     try {
       const demande = { giveHeroId: etat.party[0].id, giveTrappingId: 'corde', getStockId: 'hallebarde', getCount: 1 };
       const texte = 'Troc : il faut 5 × Corde à céder (1 disponible(s)).';

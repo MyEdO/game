@@ -24,8 +24,9 @@ import {
   nommerLesRetraits,
   pointDeRepriseAGarder,
   refusDeSauvegarde,
-  ruleOverrides,
+  memesRegles,
   snapshotSave,
+  unpackHouseRules,
   partieEnCours,
   refusDeLancer,
   campagneDuJeu,
@@ -220,7 +221,8 @@ import { jouerUnReglage, zonesDesReglages } from '../../../src/hote/reglages';
 import { lireUnGesteDuSalon, zonesDuSalon, type OuvertureDuSalon } from '../../../src/hote/salon';
 import { creerLeSalon, type PortsDuSalon } from '../../../src/hote/coop/salon';
 import type { SocketLike } from '../../../src/hote/coop/relay';
-import { reposerLesReglesMaison } from '../../../src/hote/reglesMaison';
+import { reglesDuStockage } from '../../../src/hote/reglesMaison';
+import { composerLeJeu } from '../../../src/hote/catalogue';
 import {
   SANS_ROSTER,
   engagerLeHeros,
@@ -800,7 +802,8 @@ export function clicDuCombattant(vue: VueDuPont, id: string): { type: typeof CLI
 const demandeUnHeros = (e: ResultatDeLAppel['evenements'][number]): boolean => e.type === 'emis' && e.evt === 'heros_a_creer';
 
 /** La partie `partie` dont chaque résultat rendu passe d'abord à `verser` : tout résultat entre à la file au moment où
- *  il est rendu. */
+ *  il est rendu. Un instantané reçu recompose d'abord son catalogue sous les règles maison de l'hôte qu'il porte, si
+ *  elles diffèrent des siennes. */
 const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => ResultatDeLAppel): Partie => ({
   etat: partie.etat,
   reprojeterLEquipement: partie.reprojeterLEquipement,
@@ -813,6 +816,8 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   abonner: partie.abonner,
   relever: () => verser(partie.relever()),
   recevoir: (instantane) => {
+    const { rules = {} } = unpackHouseRules(instantane);
+    if (!memesRegles(rules, partie.etat().catalogue.regles)) partie.recomposer(composerLeJeu(rules));
     const { neuve, autreScene, ...resultat } = partie.recevoir(instantane);
     return { ...verser(resultat), neuve, autreScene };
   },
@@ -910,13 +915,14 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   const { campagnes } = contenu;
   /** Les entrées des fiches de dossier que le jeu remet, servies à la session d'édition que le pont ouvre. */
   const entreesServies = entreesDesFiches(contenu.dossiers);
-  /** Les réglages du joueur reposés : ses préférences et ses règles maison persistées, que le scénario de test d'un
-   *  `demarrer` ou la sauvegarde d'un `charger` remplacent en mémoire. */
+  /** Les préférences du joueur reposées depuis le stockage. */
   const reposerLesReglages = (): void => {
     chargerLesPreferences(stockage);
-    reposerLesReglesMaison(stockage);
   };
   reposerLesReglages();
+  /** Les règles maison du joueur, lues au stockage, écrites par les réglages : celles des parties qu'il ouvre ou
+   *  rejoint. Sans stockage, elles restent pour la session. */
+  let regles = reglesDuStockage(stockage);
   /** Une partie que le pont tient (`tenir`) ; `miroir` : celle d'un invité assis, reflet de la partie de l'hôte. */
   type Tenue = PartieAuGroupe & {
     file: ResultatDeLAppel[];
@@ -1169,9 +1175,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     o.panneau = { creation: { brouillon, page: pagesDeCreation(brouillon)[0] } };
   };
 
-  /** La partie `o` écrite à l'emplacement `slot` du stockage, datée de l'heure réelle, ses règles maison en vigueur
+  /** La partie `o` écrite à l'emplacement `slot` du stockage, datée de l'heure réelle, les règles maison de son catalogue
    *  comprises ; si sa relecture la confirme. */
-  const sauver = (o: Tenue, slot: AnySlot): boolean => ecrireLaSauvegarde(stockage, contenu, slot, snapshotSave(o.partie.etat(), new Date().toISOString(), ruleOverrides()));
+  const sauver = (o: Tenue, slot: AnySlot): boolean => ecrireLaSauvegarde(stockage, contenu, slot, snapshotSave(o.partie.etat(), new Date().toISOString(), o.partie.etat().catalogue.regles));
 
   /** Le point de reprise de `o` gardé à l'emplacement automatique, quand le noyau le dit à garder
    *  (`pointDeRepriseAGarder`). */
@@ -1330,7 +1336,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const e = entreeDe('ouvrir', json, ['graine']);
       sansPartie('ouvrir');
       reposerLesReglages();
-      const entrees = entreesDuJeu(graineDUnePartieDuJeu(e));
+      const entrees = entreesDuJeu(graineDUnePartieDuJeu(e), regles);
       return suite((ouverte = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton), entrees.graine)));
     },
     /**
@@ -1415,7 +1421,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      * `{ charger }` : un emplacement (`auto`, 1, 2 ou 3), le `jeu` d'un bouton de la zone `sauvegardes.emplacements`
      *
      * @returns une `Suite`, la partie ouverte sur la sauvegarde de l'emplacement (`chargerLaSave`, surface du noyau),
-     * ses règles maison posées, ses dés repris où la sauvegarde les a laissés ; son `journal` dit ce que cette version du jeu ne connaît plus et que le chargement a
+     * son catalogue composé sous ses règles maison, ses dés repris où la sauvegarde les a laissés ; son `journal` dit ce que cette version du jeu ne connaît plus et que le chargement a
      * retiré. Refusé (`validation`) quand une partie est ouverte, sur un emplacement inconnu, vide, ou
      * dont la sauvegarde est d'un autre format ou illisible (retirée du stockage).
      */
@@ -1908,15 +1914,16 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      *
      * @returns `{ zones }` : les zones des réglages (`ZonesDesReglages`, `src/hote/reglages.ts`), avec ou sans partie
      * ouverte, le geste joué et persisté au stockage de l'hôte d'abord. Les préférences et les règles maison du
-     * stockage sont posées à la création du pont, et reposées par `ouvrir` et `charger`. Refusé (`validation`) sur un geste, un id ou une valeur que la
+     * stockage sont lues à la création du pont, les préférences reposées par `ouvrir` et `charger`. Une règle maison
+     * réglée vaut pour les parties que le pont ouvre ensuite et se compose dans le catalogue de la partie ouverte ; la
+     * zone des règles montre celles de la partie ouverte, sinon celles du joueur. Refusé (`validation`) sur un geste, un id ou une valeur que la
      * table des préférences ou le registre des règles refuse ; refusé (`regle`) avec la raison du noyau quand un
      * combat verrouille les règles maison (`reglesMaisonMutables`).
      */
     reglages(json) {
       const e = entreeDe('reglages', json, (e) => ('type' in e ? ['type', 'args'] : []));
-      const etat = ouverte?.partie.etat() ?? null;
-      if ('type' in e) jouerUnReglage(stockage, etat, { type: e.type, args: e.args }, ouverte?.partie);
-      return { zones: zonesDesReglages(stockage, etat) };
+      if ('type' in e) regles = jouerUnReglage(stockage, regles, { type: e.type, args: e.args }, ouverte?.partie ?? null);
+      return { zones: zonesDesReglages(stockage, regles, ouverte?.partie.etat() ?? null) };
     },
     /**
      * aucune, ou un geste que les zones du salon offrent (`ZonesDuSalon`, `src/hote/salon.ts`) : le formulaire
@@ -1929,9 +1936,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      * son intention comme `jouer`. Rejoindre, sans partie, pose l'ouverture en cours et tient une partie neuve sans
      * l'ouvrir (la jonction : `jouer` et les autres méthodes de jeu répondent « aucune partie », `ouvrir`, `charger`
      * et `demarrer` se refusent) ; assis, elle devient la partie ouverte, le miroir de celle de l'hôte, que nourrit
-     * chaque instantané reçu. Toute fin d'un miroir ou d'une jonction (son échec, quitter le salon, la session finie
+     * chaque instantané reçu, qui compose son catalogue sous les règles maison de l'hôte. Toute fin d'un miroir ou d'une jonction (son échec, quitter le salon, la session finie
      * par le réseau, `quitter`) ferme sa partie sans rien sauvegarder ni garder de point de reprise, et repose les
-     * réglages du joueur. Ce que le réseau change ensuite se lit par `nouvelles` ; Godot relit `salon` après
+     * préférences du joueur. Ce que le réseau change ensuite se lit par `nouvelles` ; Godot relit `salon` après
      * chaque `Suite`. Un message illisible du réseau est ignoré sans être dit. Refusé (`validation`) sur un geste que
      * les zones n'offrent pas ou que la lecture ne connaît pas (`{ salon: <booléen> }`, qui ouvre ou ferme le panneau
      * de l'hôte), ou des arguments mal formés ; refusé (`regle`) avec le refus du formulaire offert (sans
@@ -1945,7 +1952,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const leSalon = garanti(salon, 'salon', 'salon du pont');
       if (geste.sorte === 'rejoindre') {
         reposerLesReglages();
-        const entrees = entreesDuJeu(graineDEntropie());
+        const entrees = entreesDuJeu(graineDEntropie(), regles);
         const j = (jonction = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton), entrees.graine));
         const enCours: OuvertureDuSalon = { enCours: 'rejoindre' };
         poserLOuverture(enCours);

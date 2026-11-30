@@ -1,9 +1,8 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { creditBourse } from '../../noyau/bourseFlow';
 import { runFlow } from '../../noyau/combatEffects';
-import { idsDuJeu, poserLesRegles, resetRule } from '../../engine/policy';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { hasTalent } from '../../engine/magic';
 import type { SkillInstance } from '../../engine/types';
@@ -12,9 +11,10 @@ import { draineCascade } from '../../noyau/cascade.testkit';
 import { PSY } from '../../engine/psychology';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { texteDe } from '../../engine/journal.testkit';
+import { composerLeJeu } from '../../hote/catalogue';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: composerLeJeu(scenario.rules ?? {}) }); });
 const scenarioConstruit = scenario.construire(idsDeTest);
 
 /**
@@ -27,9 +27,7 @@ describe('Scénario « Effets scriptés » : moteurs orphelins câblés à un d�
 
   beforeEach(() => {
     banc.setState({ battle: null, flags: {}, journal: [], mode: 'exploration', scene, party: scenario.construire(idsDeTest).party });
-    poserLesRegles(scenario.rules ?? {});
   });
-  afterEach(() => { for (const id of idsDuJeu(scenario.rules ?? {})) resetRule(id); });
 
   it('medicalAid : le dialogue du médecin ouvre l’infirmerie payante (entityId → PNJ, tarif à l’acte)', () => {
     const [blesse] = banc.getState().party;

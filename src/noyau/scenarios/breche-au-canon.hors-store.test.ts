@@ -1,17 +1,16 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/45-breche-au-canon';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { findSiegeEngineById, qualityInstance } from '../../data';
 import { crewedTeamIndice } from '../../engine/qualities/dispatch';
-import { idsDuJeu, resetRule } from '../../engine/policy';
 import { servingCrewPresent } from '../monde/shipPostes';
 import { areteDessinee } from '../monde/aretes';
 import { creerPartie, etatInitialDuJeu, activeCombatant, type Jeton, type Partie, type ResultatDeLAppel } from '../index';
 import type { WallSeg } from '../monde/scene';
+import { composerLeJeu } from '../../hote/catalogue';
 
-afterEach(() => { for (const id of idsDuJeu(scenario.rules ?? {})) resetRule(id); });
 const scenarioConstruit = scenario.construire(idsDeTest);
 
 /** Graine de la démonstration : la porte y passe en brèche au Round 1 (mesure des graines 2 à 13 au rendu de #4187). */
@@ -29,7 +28,7 @@ const herse = (walls: readonly WallSeg[] | undefined): WallSeg[] => (walls ?? []
  * du jeu (`creerPartie`, lancement du scénario, jetons repris dans l'ordre), jusqu'à `fini` ou la fin du combat.
  */
 function jouerPassif(graine: number, fini: (p: Partie) => boolean): Partie {
-  const partie = creerPartie(etatInitialDuJeu(), { graine, reglesMaison: {}, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
+  const partie = creerPartie(etatInitialDuJeu(), { graine, catalogue: composerLeJeu(scenario.rules ?? {}), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
   const file: Jeton[] = [];
   const suivre = (r: ResultatDeLAppel): void => { for (const e of r.evenements) if (e.type === 'programme') file.push(e.jeton); };
   suivre(partie.lancer(lancementDuScenario(scenario, partie.etat().forgerUnId)));

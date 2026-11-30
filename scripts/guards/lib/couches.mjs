@@ -28,8 +28,8 @@ import { posix as cheminPosix } from 'node:path';
  *  `couchesLint.mjs`). */
 export const SURFACES_DU_NOYAU = Object.freeze(['src/noyau/index.ts', 'src/noyau/vocabulaireDesModeles.ts']);
 
-/** Les zones dont la production ne réexporte rien hors de `SURFACES_DU_NOYAU` (#2817 D2, `murs/reexportation`). */
-export const ZONES_SANS_REEXPORTATION = Object.freeze(['noyau', 'scenes']);
+/** Les zones dont la production ne réexporte rien hors de `SURFACES_DU_NOYAU` (#2817 D2, #5081, `murs/reexportation`). */
+export const ZONES_SANS_REEXPORTATION = Object.freeze(['noyau', 'scenes', 'hote']);
 
 /** Les paquets de l'hôte web (#2817 D9) : aucune zone qui survit à la bascule (`survit`) ne les charge. */
 export const PAQUETS_DE_L_HOTE_WEB = Object.freeze(['react', 'react-dom', 'zustand', 'three']);
@@ -102,7 +102,7 @@ export const COUCHES = Object.freeze({
     outillage: { 'src/noyau/noeudsDeTest.testkit.ts': ['scripts/guards/lib/lister.mjs'] },
   },
   schemas: { dossier: 'src/data/schemas', importe: ['engine', ...FEUILLES], survit: true },
-  hote: DROITS_D_HOTE,
+  hote: { ...DROITS_D_HOTE, importe: [...DROITS_D_HOTE.importe, 'data', 'schemas'] },
   texte: { dossier: 'hotes/texte', ...DROITS_DES_HOTES },
   godot: {
     dossier: 'hotes/godot',

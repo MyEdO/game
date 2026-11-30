@@ -21,8 +21,9 @@ import {
 import type { CascadeStep } from './pendings';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { cleDeFixture } from './noyau.testkit';
+import { catalogueDuBanc } from './banc.testkit';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return catalogueDuBanc(); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
 /** L'état d'une partie neuve : ses actions. */
 export const ETAT = creerPartie(etatInitialDuJeu(), ENTREES).etat();
 

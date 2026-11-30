@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { setRule, resetRule } from '../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
 import type { PendingDispel } from './pendings';
@@ -71,13 +71,13 @@ describe('Dissipation permanente — hors combat (couture D, #461)', () => {
     });
     const roundDR = (rule: boolean) => {
       banc.setState({ party: [freshMage()], pendingDispel: null });
-      if (rule) setRule('magie-vdm-incantation', true);
+      if (rule) reglerLaPartie('magie-vdm-incantation', true);
       banc.getState().dissiperLeSort('mage', 'malefice', 'mage');
       const pd = banc.getState().pendingDispel!;
       banc.setState({ pendingDispel: { ...pd, result: { roll: 10, target: pd.value, sl: 1, success: true } } });
       banc.getState().jetValider('dissipation');
       const total = banc.getState().party.find((c) => c.id === 'mage')!.dispel!.total;
-      if (rule) resetRule('magie-vdm-incantation');
+      if (rule) retablirLaPartie('magie-vdm-incantation');
       return total;
     };
     expect(roundDR(false)).toBe(1); // OFF (LDB 46 l.154-162) : le DR du jet seul (sl:1), aucun bonus.

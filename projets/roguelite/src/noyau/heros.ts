@@ -50,7 +50,7 @@ type OffreDeCreation = Extract<RubriqueDeCreation, { genre: 'geste' }> | OptionD
 export function nouvelleRecrue(graine: number, carriere: string, espece: string, identite: Identite, utile: (ref: RefDesignee) => boolean): Combatant {
   const rng = makeRNG(graine);
   let d = brouillonDeLaPartie(graine, 0);
-  if (d.procedure !== '5e') throw new Error('Recrue hors de la règle `creation-5e` : `poserLesReglesDuRoguelite` se joue au démarrage.');
+  if (d.procedure !== '5e') throw new Error('Recrue hors de la règle `creation-5e` : les règles du roguelite se posent hors partie au démarrage (`poserLesReglesDuRoguelite`).');
   const rubriques = (page: PageDeCreation) => rubriquesDeLaPage(d, page, { choixComplets: true, graineDuNom: graine });
   const choix = (page: PageDeCreation) => rubriques(page).filter((r): r is ChoixDeCreation => r.genre === 'choix');
   const options = (page: PageDeCreation, id: string) => choix(page).find((r) => r.id === id)?.options ?? [];
