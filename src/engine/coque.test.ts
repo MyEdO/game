@@ -6,16 +6,16 @@ const source = { book: 'livre-de-test', page: 1 };
 const livre = {
   id: source.book, type: 'books', label: 'Livre témoin', abbr: 'TEST', language: 'VF', folder: null,
 } satisfies NonNullable<LivreDeTest['books.json']>[number];
-const coque = { creatureId: 'navire-temoin', bodyShape: 'vehicule' } as const;
-const voiture = { ...coque, creatureId: 'voiture-temoin' };
-const vehicule = { id: coque.creatureId, label: 'Navire témoin', type: 'vehicles', source } as const;
+const vehicule = { id: 'navire-temoin', label: 'Navire témoin', type: 'vehicles', source } as const;
+const routier = { ...vehicule, id: 'voiture-temoin', label: 'Voiture témoin' };
+const coque = { creatureId: vehicule.id, bodyShape: 'vehicule' } as const;
+const voiture = { ...coque, creatureId: routier.id };
 const hull = { char: { endurance: 30, B: 10 }, bodyShape: 'vehicule' } as const;
 const profilA = {
   crew: 2, manoeuvre: 0, lengthM: 8, fluvialLengthM: 3, fluvialMovement: 2, fluvialEnc: 20,
   capacity: 10, oars: { m: 2, crew: 1 }, traits: [],
 };
 const profilB = { ...profilA, crew: 4 };
-const routier = { ...vehicule, id: voiture.creatureId, label: 'Voiture témoin' };
 
 type Construction = NonNullable<LivreDeTest['ship-construction.json']>;
 const construction = (limite: number): Construction => {
