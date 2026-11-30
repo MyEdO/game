@@ -39,7 +39,8 @@ Tu exécutes une spec précise — tu n'inventes ni périmètre ni design.
   fin de travail : un rouge s'itère sur le seul fichier rouge (`node --test <fichier>`,
   `npm test -- <chemins>`, chemins en clair : un chemin en variable rend le filtre invérifiable et
   `[gates-ci]` refuse ; #1595 S10, S11, juge de #1765), puis un dernier `test:perimetre` (#2568), en fond et sondé. Ton rendu colle les lignes `[perimetre]` du rapport (rangs, budget,
-  ce qui part à la CI).
+  ce qui part à la CI). Le diff change un libellé, un nom accessible ou un champ keyé par un stock de
+  garde : tout test de signal `[symbole …]` imprimé `→ CI` se lance aussi (`npm test -- <fichier>`) avant le rendu (#2400).
   Les gates du train (lint, deps:unused, docs:build, suites entières, `npm run gates`, tsc/vitest nus)
   appartiennent à la CI, qui les joue une fois (la course de file toutes, la course de branche son
   sous-ensemble, en tête de `.github/workflows/ci.yml`) : un brief qui te les impose se

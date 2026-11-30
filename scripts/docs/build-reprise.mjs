@@ -425,7 +425,7 @@ branche poussée s'attend de même, en fond : \`npm run ops:ci -- --attendre [<s
 attend la course \`CI\` du sha poussé et sort sur son verdict, un code par verdict (verte 0, rouge 1, annulée,
 absente, borne dépassée), en nommant sur un rouge les tests en échec de chaque job rouge ; \`--echecs <run>\`
 rend cette extraction pour une course nommée. Le train POUSSE la branche
-de chantier et ouvre sa PR vers \`main\` à l’étape \`pr\`. L’étape \`file\` attend que la course de branche de la tête soit verte, donc chacun de ses jobs conclu \`success\`, et que GitHub ait jugé sa fusionnabilité (\`mergeable_state\` connu), avant d’ARMER l’auto-merge. Une PR entrée en file avant l’un ou l’autre en ressort en \`INVALID_MERGE_COMMIT\` sans course (#5103, #5037), et une course de branche rouge n’arme rien. \`ops:ruleset\` active \`allow_auto_merge: true\` sur le dépôt.
+de chantier et ouvre sa PR vers \`main\` à l’étape \`pr\`. L’étape \`file\` attend que la course de branche de la tête soit verte, donc conclue \`success\` (\`verdictJuge\`), et que GitHub ait jugé sa fusionnabilité (\`mergeable_state\` connu), avant d’ARMER l’auto-merge. Une PR entrée en file avant l’un ou l’autre en ressort en \`INVALID_MERGE_COMMIT\` sans course (#5103, #5037), et une course de branche rouge n’arme rien. \`ops:ruleset\` active \`allow_auto_merge: true\` sur le dépôt.
 
 Sur le poste, le train utilise \`gh pr merge --auto --match-head-commit <sha>\` et, après un refus explicite journalisé, \`enqueuePullRequest\`. En session distante Claude Code, il lit la PR par REST et arme l’auto-merge par \`PUT /repos/{owner}/{repo}/pulls/{n}/ccr/auto_merge\`, en vérifiant la tête juste avant et après la demande. Le suivi distant observe les courses \`merge_group\` de la PR lorsque l’API REST masque l’entrée de file. La FILE DE FUSION du serveur juge la PR sur son commit de file et la fusionne, et le train attend cette fusion (borné par \`--file-timeout-min\`). L'étape \`file\`
 journalise le compte fourni par l’API. Une course de branche ANNULÉE s'attend, sa relance appartenant à
@@ -482,8 +482,8 @@ la mémoire en porte, à l'empreinte d'un worker de son régime (\`EMPREINTES_WO
 (\`PARENT_MO\`) déduite par processus Vitest. Les variables
 d'environnement \`WFRP_TEST_COEURS\` et \`WFRP_TEST_MEMOIRE_MO\` forcent ces deux mesures pour éprouver les limites d’admission.
 
-Le périmètre Node utilise \`paquetsDeLancement\` : chemins triés, durées séquentielles estimées sous le budget
-local plafonné à ${PLAFOND_PAQUET_NODE_MS / 60_000} minutes, puis limite d'argv. Une durée inconnue, nulle ou trop longue reste seule.
+Le périmètre Node utilise \`paquetsDeLancement\` : chemins triés, durées séquentielles estimées sous le plafond
+de ${PLAFOND_PAQUET_NODE_MS / 60_000} minutes par paquet, hors du budget, puis limite d'argv. Une durée inconnue, nulle ou trop longue reste seule.
 Plan et exécution partagent ces paquets ; leurs parents s'enchaînent, chacun avec son surcoût. Les profils
 de \`profilsDuLancement\` identifient les acquisitions estimées sur un worker ; l'admission mémoire fraîche
 reste souveraine. \`lancerNodeMesure\` rend la concurrence réellement servie pour apprendre le surcoût.

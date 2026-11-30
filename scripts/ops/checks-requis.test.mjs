@@ -3,7 +3,8 @@
 //   node --test scripts/ops/checks-requis.test.mjs   (chaîné dans `npm run test:ops`)
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { refusDesChecks } from './checks-requis.mjs'
+import { contextesDeFile, refusDesChecks } from './checks-requis.mjs'
+import { SI_DE_COURSE } from '../gates/gatesDeCi.mjs'
 
 const SHA = 'f'.repeat(40)
 const vert = (name) => ({ name, status: 'completed', conclusion: 'success' })
@@ -32,4 +33,12 @@ test('un check requis EN VOL, ROUGE, ANNULÉ ou SAUTÉ refuse — seul `success`
     'check requis « suite » de conclusion « cancelled » sur fffffffff',
     'check requis « migrations » de conclusion « skipped » sur fffffffff',
   ])
+})
+
+test('les contextes attendus sur `main` sont ceux de la course de FILE : le job de la course de branche, sauté en file, n’en est pas', () => {
+  const texte = 'on:\n  push:\n  merge_group:\njobs:\n' +
+    `  branche:\n    if: ${SI_DE_COURSE.branche}\n    runs-on: x\n` +
+    `  docs:\n    if: ${SI_DE_COURSE.file}\n    runs-on: x\n` +
+    '  suite:\n    name: suite ${{ matrix.partie }}/${{ strategy.job-total }}\n    runs-on: x\n    strategy:\n      fail-fast: false\n      matrix:\n        partie: [1, 2]\n'
+  assert.deepEqual(contextesDeFile({ texte }), ['docs', 'suite 1/2', 'suite 2/2'])
 })

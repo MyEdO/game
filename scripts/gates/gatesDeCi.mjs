@@ -66,8 +66,8 @@ export const JOB_DE_BRANCHE = 'branche'
  *  autres que `JOB_DE_BRANCHE` jouent la course de FILE seule. */
 export const JOBS_DES_DEUX_COURSES = Object.freeze(['suite'])
 
-/** Condition d'événement EXACTE du checkout et du prologue d'un job de `ci.yml`, par course (#3412) : hors de
- *  sa course, le job saute tous ses steps et rend « Success » ; `null`, aucune condition. Garde :
+/** Condition d'événement EXACTE de niveau JOB (`if:`) d'un job de `ci.yml`, par course (#3412, #5041) : hors de
+ *  sa course, le job est sauté sans prendre de runner et rend « Success » ; `null`, aucune condition. Garde :
  *  `scripts/ops/ruleset-main.test.mjs`. */
 export const SI_DE_COURSE = Object.freeze({
   branche: "${{ github.event_name == 'push' }}",
@@ -377,10 +377,13 @@ export function contextesDuJob(bloc) {
   return matrice.valeurs.map(evaluer)
 }
 
-/** Blocs des jobs de `ci.yml` à check REQUIS : SANS `if:` ni `needs:` de niveau job (les citations
- *  GitHub vivent en tête de `jobs:` dans `ci.yml`) — de l'arbre (`cwd`/`fichier`) ou d'un `texte` lu
- *  ailleurs (`ciALaRef`, scripts/ops/ruleset-main.mjs). */
-export const jobsRequis = (source = {}) => blocsDeJobs(source).filter((b) => !('if' in b.cles) && !('needs' in b.cles))
+const SI_DES_COURSES = new Set(Object.values(SI_DE_COURSE))
+
+/** Blocs des jobs de `ci.yml` à check REQUIS : SANS `needs:` de niveau job, et sans `if:` de niveau job autre
+ *  qu'une condition de course (`SI_DE_COURSE` ; les citations GitHub vivent en tête de `jobs:` dans `ci.yml`)
+ *  — de l'arbre (`cwd`/`fichier`) ou d'un `texte` lu ailleurs (`ciALaRef`, scripts/ops/ruleset-main.mjs). */
+export const jobsRequis = (source = {}) =>
+  blocsDeJobs(source).filter((b) => !('needs' in b.cles) && SI_DES_COURSES.has(b.cles.if ?? null))
 
 /** Contextes de check requis = les checks des `jobsRequis`, matrices dépliées (`contextesDuJob`). */
 export const contextesRequis = (source = {}) => jobsRequis(source).flatMap(contextesDuJob)

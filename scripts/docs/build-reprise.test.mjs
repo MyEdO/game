@@ -15,7 +15,7 @@ test('build-reprise lit les déclencheurs par `declencheursDe`, et ne porte aucu
 
 test('le runbook rend le plafond de durée des paquets Node', () => {
   const texte = rendre().get('docs/reprise-apres-pause.md')
-  assert.match(texte, new RegExp(`local plafonné à ${PLAFOND_PAQUET_NODE_MS / 60_000} minutes, puis limite d'argv`))
+  assert.match(texte, new RegExp(`de ${PLAFOND_PAQUET_NODE_MS / 60_000} minutes par paquet, hors du budget, puis limite d'argv`))
 })
 
 test('#2499 runbook rendu : geste local, lecteur de groupe et relance conservée', () => {
@@ -35,8 +35,8 @@ test('#2499 runbook rendu : geste local, lecteur de groupe et relance conservée
   assert.doesNotMatch(texte, /\$\{DELAI|sondes espacées|reprise serveur.*enqueuePullRequest/)
 })
 
-test('#5103 runbook rendu : l’armement suit le vert de la course de branche, à l’étape `file`', () => {
+test('#5103 runbook rendu : l’armement suit la course de branche conclue `success`, à l’étape `file`', () => {
   const texte = rendre().get('docs/reprise-apres-pause.md')
-  assert.match(texte, /L’étape `file` attend que la course de branche de la tête soit verte, donc chacun de ses jobs conclu `success`, et que GitHub ait jugé sa fusionnabilité \(`mergeable_state` connu\), avant d’ARMER l’auto-merge/)
+  assert.match(texte, /L’étape `file` attend que la course de branche de la tête soit verte, donc conclue `success` \(`verdictJuge`\), et que GitHub ait jugé sa fusionnabilité \(`mergeable_state` connu\), avant d’ARMER l’auto-merge/)
   assert.doesNotMatch(texte, /ARME l’auto-merge à l’étape `pr`|avant l’attente de la CI/)
 })

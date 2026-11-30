@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PÉRIMÈTRE DE TESTS d'un diff (#2400) : `npm run test:perimetre [-- --base <ref> --tete <ref> --liste --budget <s> --docs]`.
+// PÉRIMÈTRE DE TESTS d'un diff (#2400) : `npm run test:perimetre [-- --base <ref> --tete <ref> --liste --budget <s> --famille vitest|node --docs]`.
 // Les tests retenus se DÉRIVENT des fichiers touchés : le test touché, le test dont la clôture d'imports
 // (`clotureDImports`, `typesEffaces`, `import.meta.glob` compris) atteint un fichier touché, le test dont
 // une RACINE BALAYÉE (`racinesBalayees.mjs`) est un ancêtre d'un fichier touché (`ancetresDe`,
@@ -158,19 +158,19 @@ const murSimule = (durees, workers) => {
 }
 
 /** Les paquets de lancement des tests `tests` d'une famille, un lancement par paquet : leurs chemins triés, groupés sous
- *  le budget séquentiel estimé `budgetMs`, puis sous `paquetsDArgv`. Lu par le plan (`murDesFichiers`, `planDExecution`),
+ *  le plafond séquentiel estimé `plafondMs`, puis sous `paquetsDArgv`. Lu par le plan (`murDesFichiers`, `planDExecution`),
  *  dont le lancement (`principal`) joue les paquets. PURE. */
-export function paquetsDeLancement(tests, { estimations, budgetMs = Infinity } = {}) {
+export function paquetsDeLancement(tests, { estimations, plafondMs = Infinity } = {}) {
   const ordonnes = [...new Set(tests)].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
   const groupes = []
   let courant = [], poids = 0
   const finir = () => { if (courant.length) groupes.push(courant); courant = []; poids = 0 }
   for (const test of ordonnes) {
     const ms = estimations?.get(test)?.ms
-    if (budgetMs !== Infinity && (!(ms > 0) || !Number.isFinite(ms) || ms > budgetMs || budgetMs <= 0)) {
+    if (plafondMs !== Infinity && (!(ms > 0) || !Number.isFinite(ms) || ms > plafondMs)) {
       finir(); groupes.push([test]); continue
     }
-    if (courant.length && poids + (ms ?? 0) > budgetMs) finir()
+    if (courant.length && poids + (ms ?? 0) > plafondMs) finir()
     courant.push(test)
     poids += ms ?? 0
   }
@@ -226,8 +226,7 @@ export function planDExecution(retenus, { budget = BUDGET_LOCAL_S, estimations =
   const force = (t) => SIGNAUX.indexOf(signaux.get(t)?.signal ?? 'reste')
   const specificite = (t) => retenus.get(t).specificite ?? 0
   const deLaCi = (t) => estimations.get(t)?.source === 'ci'
-  const paquets = (famille, tests) => paquetsDeLancement(tests, famille === 'node'
-    ? { estimations, budgetMs: Math.min(PLAFOND_PAQUET_NODE_MS, Math.max(0, budget * 1000)) } : {})
+  const paquets = (famille, tests) => paquetsDeLancement(tests, famille === 'node' ? { estimations, plafondMs: PLAFOND_PAQUET_NODE_MS } : {})
   const optionsDuMur = { workers, surcouts, paquets, workersNode, environnementDe }
   const mur = (fichiers) => murDesFichiers(fichiers, optionsDuMur)
   const partCi = (fichiers, tests) => Math.round(mur(fichiers) - mur(tableTotale(FAMILLES, (f) => fichiers[f].map(([t, ms]) => [t, tests.has(t) ? 0 : ms]))))
@@ -578,7 +577,8 @@ export async function principal(args, racine, { env = process.env, verrou, signa
 }
 async function executerPerimetre(options, racine, { env, signal, retenir, platform }) {
   const debut = performance.now()
-  const { base, tete, touches, post, retenus, toolchain, nonResolus, vitest, node, modules, signaux, lire } = await perimetreDuDepot(racine, options, { lectureSeule: options.liste, env, signal, retenir })
+  const { base, tete, touches, post, retenus: derives, toolchain, nonResolus, vitest, node, modules, signaux, lire } = await perimetreDuDepot(racine, options, { lectureSeule: options.liste, env, signal, retenir })
+  const retenus = options.famille ? new Map([...derives].filter(([t]) => familleDe(t) === options.famille)) : derives
   const duree = Math.round(performance.now() - debut)
   const docs = selectionDesGenerateurs({ lot: touches, mesure: sourcesMesurees(racine), cwd: racine })
   const cache = join(racine, CACHE)

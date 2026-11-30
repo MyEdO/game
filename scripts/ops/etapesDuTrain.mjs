@@ -575,7 +575,7 @@ export const ETAPES = [
           if (branche) ctx.journaliser(`[publier] file — ${branche.dit}\n`)
           // #2525
           if (pr.conflit === true) return attendu(reprendreEnConflit(ctx, journal, { raison: `PR #${pr.numero} en CONFLIT avec la base` }))
-          // #5103 : la file éjecte une PR entrée avant que le job `branche` de sa tête ait conclu.
+          // #5103 : la file éjecte une PR entrée avant que la course de branche de sa tête ait conclu.
           if (branche) {
             patienter()
             continue
