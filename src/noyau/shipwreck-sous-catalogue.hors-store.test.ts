@@ -1,0 +1,180 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
+import { DIFFICULTY_LABELS, type Combatant } from '../engine/types';
+import { t } from '../i18n';
+import { capterLeJournal, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { poserBattleRng } from './battleRng';
+import { advanceCascade } from './cascade';
+import { beginShipwreck } from './shipwreck';
+
+const regle = 'mer-naufrage-natation';
+const enjeu = 'mer-naufrage-nage';
+const source = { book: 'livre-du-banc', page: 1 };
+const a = { version: 'A', diff: 'intermediaire', mod: -8, cible: 44, issue: 'nage' } as const;
+const b = { version: 'B', diff: 'difficile', mod: -13, cible: 19, issue: 'noye' } as const;
+type Temoin = typeof a | typeof b;
+
+function catalogue({ version, diff, mod }: Temoin, avecEnjeu = true) {
+  return catalogueDeTest({
+    'books.json': [{ id: source.book, type: 'books', label: 'Livre du banc', abbr: 'BANC', language: 'fr', folder: null }],
+    'skills.json': [{
+      id: 'natation', type: 'skills', label: `Nage ${version}`, characteristic: 'intelligence',
+      desc: 'Compétence du banc', acces: 'base', tool: { capability: 'lockpicks', withoutMod: mod }, source,
+    }],
+    'reglesOptionnelles.json': [{
+      id: regle, type: 'reglesOptionnelles', label: 'Difficulté du banc', ref: 'MDG 13 l.522',
+      kind: 'mode', default: 'complexe', options: ['complexe', 'intermediaire', 'difficile'],
+      group: 'Voyage', maison: 'Difficulté du banc',
+    }],
+    'stakes.json': avecEnjeu ? [{
+      id: enjeu, type: 'stakes', label: `Enjeu ${version}`, template: `Atteindre la rive ${version}`,
+      cascade: 'voyage', form: 'descripteur', source,
+    }] : [],
+    regles: { [regle]: diff },
+  });
+}
+
+const catA = catalogue(a);
+const catB = catalogue(b);
+const allerRetour = [{ temoin: a, cat: catA }, { temoin: b, cat: catB }, { temoin: a, cat: catA }];
+
+function nageur(id: string, aiControlled = false) {
+  return combattantDeTest({ id, label: id, kind: 'heros', aiControlled, characteristics: { force: 52 } });
+}
+
+function inconscient() {
+  return combattantDeTest({ id: 'Marin', label: 'Marin', kind: 'heros', conditions: [{ id: 'inconscient', value: 1 }] });
+}
+
+let banc: Banc;
+let journal: string[];
+let catCourant: typeof catA;
+const get = () => ({ ...banc.getState(), catalogue: catCourant });
+beforeEach(() => {
+  banc = ouvrirLeBanc();
+  journal = capterLeJournal(banc);
+  poserBattleRng(deDeLaPartie(deFixe(27)));
+});
+
+function embarquer(cat: typeof catA, party: Combatant[]) {
+  catCourant = cat;
+  expect(banc.getState().catalogue).not.toBe(catCourant);
+  const morale = { score: 70, lastMoraleWeek: 0, factors: [] };
+  const vehicleId = 'coque-du-banc';
+  banc.setState({
+    party, vessel: { vehicleId, label: 'Alouette', morale },
+    possessions: [{
+      uid: 'coque', nature: 'navire', vehicleId, ownerId: party[0].id, location: { kind: 'avec-le-groupe' },
+      label: 'Cale du banc', items: [], naval: { morale },
+    }],
+    travelPlan: { routeId: 'route', fromPlaceId: 'port', toPlaceId: 'rive', mode: 'mer', km: 10, kmDone: 2, hoursPerDay: 8, interrupted: false },
+    battle: null, scene: null, worldMap: null, worldMapOpen: true, partyWiped: false,
+    pendingCascade: null, suspendedCascades: [], document: null, journal: [],
+  });
+  journal.length = 0;
+}
+
+function denouerLesTestsDeNatation() {
+  const { participants } = get().pendingCascade!;
+  banc.getState().jetLancer('cascade', participants[0].id);
+  for (let i = 0; i < participants.length && get().pendingCascade; i++) {
+    advanceCascade(get, banc.setState);
+  }
+  expect(get().pendingCascade).toBeNull();
+}
+
+function libelle({ version, diff }: Temoin) {
+  return t('step.sujetPrecision', { sujet: `Nage ${version}`, precision: DIFFICULTY_LABELS[diff] });
+}
+
+const coque = t('wreck.sinks', { ship: 'Alouette' });
+const cargaison = t('wreck.cargoSinks', { label: 'Cale du banc' });
+const perte = t('wreck.unconscious', { name: 'Marin' });
+
+describe('naufrage sous le catalogue de la partie', () => {
+  it('monte le Test du pilote et préroule celui du marin sous A/B/A', () => {
+    for (const { cat, temoin } of allerRetour) {
+      const { version, diff, mod, cible, issue } = temoin;
+      embarquer(cat, [nageur('Pilote'), nageur('Mousse', true), inconscient()]);
+      beginShipwreck(get, banc.setState);
+      expect(journal.slice(0, 4)).toEqual([t('wreck.banner'), coque, cargaison, perte]);
+      const [pilote, mousse] = banc.getState().pendingCascade!.participants;
+      for (const step of [pilote, mousse]) {
+        expect(step).toMatchObject({
+          kind: 'naufrageNatation', rollLabel: `Nage ${version}`, difficulty: diff, teste: { skill: { id: 'natation' } },
+          base: 52, mods: [{ label: 'Sans outil', value: mod }], target: cible, stake: { key: { dataset: 'voyage', kind: enjeu } },
+        });
+      }
+      expect(pilote).toMatchObject({ actorId: 'Pilote', result: null });
+      expect(mousse).toMatchObject({ actorId: 'Mousse', result: { roll: 27, target: cible, success: issue === 'nage' } });
+      denouerLesTestsDeNatation();
+      expect(banc.getState().document).toMatchObject({
+        genre: 'naufrage', navire: { nom: 'Alouette' }, cargaison: { nom: 'Cale du banc' }, rivage: null,
+        heros: [
+          { id: 'Pilote', nom: 'Pilote', issue, test: { difficulty: diff, target: cible, roll: 27 } },
+          { id: 'Mousse', nom: 'Mousse', issue, test: { difficulty: diff, target: cible, roll: 27 } },
+          { id: 'Marin', issue: 'inconscient' },
+        ],
+      });
+      for (const name of ['Pilote', 'Mousse']) {
+        expect(journal).toContain(t('wreck.applierLine', {
+          name, test: libelle(temoin), issue: t(issue === 'nage' ? 'wreck.issueSwims' : 'wreck.issueDrowns'),
+        }));
+      }
+    }
+  });
+
+  it('résout le groupe IA sans enjeu de cascade sous A/B/A', () => {
+    for (const temoin of [a, b, a]) {
+      embarquer(catalogue(temoin, false), [nageur('Mousse', true)]);
+      beginShipwreck(get, banc.setState);
+      expect(banc.getState().pendingCascade).toBeNull();
+      expect(banc.getState().document).toMatchObject({
+        genre: 'naufrage', navire: { nom: 'Alouette' }, cargaison: { nom: 'Cale du banc' },
+        heros: [{ id: 'Mousse', nom: 'Mousse', issue: temoin.issue, test: { roll: 27, target: temoin.cible, difficulty: temoin.diff } }],
+      });
+      expect(journal).toContain(t('casc.rowTraceNoDr', {
+        who: 'Mousse', label: libelle(temoin), roll: 27, target: temoin.cible,
+        issue: t(temoin.issue === 'nage' ? 'wreck.issueSwims' : 'wreck.issueDrowns'),
+      }));
+    }
+  });
+
+  it('relit la difficulté et le libellé lors de la résolution d’un Test ouvert sous A', () => {
+    embarquer(catA, [nageur('Pilote')]);
+    beginShipwreck(get, banc.setState);
+    catCourant = catB;
+    denouerLesTestsDeNatation();
+    expect(banc.getState().document).toMatchObject({
+      genre: 'naufrage', heros: [{ id: 'Pilote', issue: 'nage', test: { roll: 27, target: 44, difficulty: b.diff } }],
+    });
+    expect(journal).toContain(t('wreck.applierLine', { name: 'Pilote', test: libelle(b), issue: t('wreck.issueSwims') }));
+  });
+
+  it('refuse l’enjeu absent avant de perdre la coque, la cargaison ou le marin inconscient', () => {
+    embarquer(catalogue(a, false), [inconscient(), nageur('Pilote')]);
+    const avant = banc.getState();
+    const etat = () => {
+      const { vessel, possessions, party, travelPlan, worldMapOpen, partyWiped, pendingCascade, document, journal } = banc.getState();
+      return { vessel, possessions, party, travelPlan, worldMapOpen, partyWiped, pendingCascade, document, journal };
+    };
+    const copie = structuredClone(etat());
+    expect(() => beginShipwreck(get, banc.setState)).toThrow("stakeRef('voyage/mer-naufrage-nage')");
+    expect(banc.getState()).toBe(avant);
+    expect(etat()).toEqual(copie);
+    expect(journal).toEqual([]);
+  });
+
+  it('termine le naufrage sans enjeu ni jet quand aucun marin ne peut nager', () => {
+    embarquer(catalogue(a, false), [inconscient()]);
+    beginShipwreck(get, banc.setState);
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect(banc.getState().document).toMatchObject({
+      genre: 'naufrage', navire: { nom: 'Alouette' }, heros: [{ id: 'Marin', nom: 'Marin', issue: 'inconscient' }],
+    });
+    expect(journal.slice(0, 4)).toEqual([t('wreck.banner'), coque, cargaison, perte]);
+    expect(banc.getState().partyWiped).toBe(true);
+  });
+});
