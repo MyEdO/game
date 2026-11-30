@@ -812,8 +812,10 @@ export const ECRIT_LU = {
   },
   'raw:check-code-refs': {
     ecrit: [],
-    lit: ['docs/raw/', ...DOSSIERS_DES_ZONES, 'Source/', 'scripts/raw/', 'scripts/guards/lib/', 'scripts/port-dev.mjs'],
+    lit: ['docs/', ...DOSSIERS_DES_ZONES, 'Source/', 'scripts/', '.claude/', '.agents/', 'oxlint.config.mjs'],
     raison: RETRAIT_WORKTREE_FERME +
+      'LIT toutes les racines citantes (`RACINES_CITANTES`, scripts/raw/lib/fichiersCitants.mjs) : docs/, scripts/, .claude/, ' +
+      '.agents/ et oxlint.config.mjs en plus des zones (#4397) ; ' +
       'aucune écriture dans l’arbre : `ecritureJsonAtomique.mjs`, `renommageResilient.mjs` et `test/verrou.mjs`, ACQUIS (#2603) par ' +
       '`build-implemente.mjs` → `ecriture-derives.mjs` → `ecrivain-derives.mjs` (l’écrivain unique des dérivés), n’écrivent ' +
       'que sous la porte `import.meta.main` de scripts/raw/build-implemente.mjs, que la gate n’appelle pas ; ' +
