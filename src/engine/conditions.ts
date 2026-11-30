@@ -948,6 +948,11 @@ export function endOfRound(c: Combatant, rng: RNG, idNeuf: FabriqueDId, resolveT
   return log;
 }
 
+/** L'effet actif de `c` d'id `effectId`. */
+export function effetActif(c: Pick<Combatant, 'activeEffects'>, effectId: string): ActiveEffect | undefined {
+  return c.activeEffects?.find((e) => e.effectId === effectId);
+}
+
 /** Retire d'un combattant les ActiveEffect satisfaisant `pred`, en RÉVERSANT proprement leurs octrois
  *  (traits/ressources/armes accordés, Traits psy suspendus) — EXACTEMENT comme l'expiration naturelle.
  *  SOURCE UNIQUE du retrait d'effets actifs : expiration en Rounds (`tickDurations`), horloge, et

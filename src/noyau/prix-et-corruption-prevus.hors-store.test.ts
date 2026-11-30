@@ -274,7 +274,7 @@ describe('le négoce de cargaison prévoit le prix que sa validation applique (M
   /** La bourse ramenée entre le plancher et le prix affiché du devis `devis`, le marchand l'emporte (dés bas contre un
    *  dé 100) : la fenêtre ne prévoit rien, la validation ne tire aucun dé et n'applique rien. */
   function refusApresLeJet(devis: { plancherGold: number; estimationGold: number }, acheter: () => void, genre: string): void {
-    payFromGroup(get, set, fromBrass(toBrass(partyMoneyTotal(get)) - toBrass(toMoney({ gold: (devis.plancherGold + devis.estimationGold) / 2 }))), { purpose: 'test' });
+    payFromGroup(get, set, fromBrass(toBrass(partyMoneyTotal(get)) - toBrass(toMoney({ gold: (devis.plancherGold + devis.estimationGold) / 2 }))), { motif: 'perte' });
     lesDesA(1, 1, acheter);
     const r = validerLeNegoce(genre, 100);
     expect(r.prevus).toEqual([]);

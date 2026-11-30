@@ -465,8 +465,8 @@ export const learnSpellSchema = nommerChamps(z.strictObject({
 /** Incantation SCRIPTÉE (#98) : rituel scénique, piège magique, PNJ qui lance à un beat précis (dialogue,
  *  trigger, effet différé). `casterId`/`targetId` = id STABLE d'un combattant — un combattant EN COMBAT
  *  (`Combatant.id === SceneEntity.id`) ou un héros du GROUPE hors combat (`actorIn`, noyau/combatOrParty) ;
- *  un PNJ hors combat n'a pas de Combatant à faire incanter — pas de pseudo-combat inventé pour ce cas
- *  (le lanceur doit alors être en combat). `targetId` absent = le lanceur (soi/zone). `mode:'jet'`
+ *  `casterId` désigne aussi, hors rencontre, un personnage de la scène à fiche, hébergé le temps de son
+ *  incantation (`EtatDeJeu.pnjHeberge`), sans bataille ouverte. `targetId` absent = le lanceur (soi/zone). `mode:'jet'`
  *  (défaut) route par le flux d'incantation STANDARD (`castSpell`, cadence-aware ; modale influençable
  *  si le lanceur est piloté par un humain — jamais un jet silencieux). `mode:'forcerLaReussite'` = arbitrage
  *  D'AUTEUR explicite (rituel garanti, sans jet) : le sort réussit à DR = NI et son Flow se joue par le

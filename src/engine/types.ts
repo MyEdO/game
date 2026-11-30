@@ -738,9 +738,9 @@ export interface ActiveEffect {
   apAll?: number;
   /** PA temporisés à une Localisation précise (op `ap` avec `loc`) — lus par effectiveArmourAt. */
   apAt?: Partial<Record<HitLocation, number>>;
-  /** Modificateur TEMPORAIRE de Standing (op `statusMod` — LDB 23 l.228-234 « Réputation » : +1/+2/−1
-   *  « pour la prochaine aventure »). Composé par `actorStatus` (engine/social.ts). `duration` porte
-   *  presque toujours `{scale:'adventure'}` (purgé à l'interlude SUIVANT). */
+  /** Points de Standing ajoutés au Statut tenu, composés par `actorStatus` (engine/social.ts) : op `statusMod`,
+   *  `{scale:'adventure'}` (LDB 23 l.228-234) ; Standing perdu à conserver les apparences, `{scale:'permanent'}`
+   *  (`EFFET_DES_APPARENCES`, LDB 08 l.97-101). */
   statusMod?: number;
   /** Jeton d'INVERSION de Test CONSOMMABLE « pour votre prochaine aventure » (op `grantReverseToken` —
    *  LDB 23 l.209 « Entraînement au Combat »/l.218 « Observer une cible ») : une UTILISATION, retirée à
@@ -1607,6 +1607,8 @@ export interface Combatant {
   /** Ivresse (LDB 09 l.471-487) : échecs de Résistance à l'alcool (−10/échec aux CC/CT/Ag/Dex/Int, lus
    *  par `drunkCharPenalties`) + seuil d'Ivresse + résultat du Tableau. Absent = sobre. */
   drunk?: import('./drunkenness').DrunkState;
+  /** Compte de la semaine du train de vie (règle `conserver-les-apparences`). Absent = aucun compte ouvert. LDB 08 l.93-101 */
+  trainDeVie?: import('./trainDeVie').TrainDeVie;
   /** Immunités acquises (Vérole Urticante guérie — LDB 20 l.127-129) : maladies inattrapables à nouveau. */
   diseaseImmunities?: string[];
   /** Pénalité RÉSIDUELLE (magnitude ≥ 0) aux Tests de Résistance-aux-maladies APRÈS la fin d'une maladie

@@ -1398,8 +1398,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      *
      * @returns `{ zones }` : les zones des sauvegardes relues, la partie ouverte écrite à l'emplacement (son état de
      * jeu et ses règles maison, `snapshotSave`, surface du noyau). Refusé (`validation`) sans partie ouverte ou sur un
-     * autre emplacement ; refusé (`regle`) avec la raison du noyau (`refusDeSauvegarde` : en combat), ou quand le
-     * stockage ne garde pas l'écriture (absent, plein).
+     * autre emplacement ; refusé (`regle`) avec la raison du noyau (`refusDeSauvegarde` : en combat, pendant
+     * l'incantation d'un PNJ de scène), ou quand le stockage ne garde pas l'écriture (absent, plein).
      */
     sauvegarder(json) {
       const o = demarree();

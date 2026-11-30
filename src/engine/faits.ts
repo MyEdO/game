@@ -9,7 +9,7 @@ import { conditionLabel, refLabel } from '../data';
 import { t, pluriel } from '../i18n';
 import type { SensDuPrix } from './bargain';
 import { ligneDeTexte, type EntreeDuJournal } from './journal';
-import { formatMoney, fromBrass, type Money } from './money';
+import { formatMoney, fromBrass, libelleDuStatut, type Money, type Status } from './money';
 import { nomDe } from './nom';
 import { campOf, type Camp } from './relations';
 import type { CodexTarget } from './ruleRefs';
@@ -83,6 +83,22 @@ export interface FaitDArgent extends FaitSurUneCible {
   valeur: number;
 }
 
+/** Un point de Standing perçu gagné ou perdu au train de vie. LDB 08 l.97 */
+export interface FaitDeStanding extends FaitSurUneCible {
+  genre: 'standing';
+  /** +1 : semaine tenue, point regagné ; −1 : semaine manquée, point perdu. */
+  valeur: 1 | -1;
+  /** Le Statut perçu après le fait (`actorStatus`). */
+  statut: Status;
+}
+
+/** Une semaine de train de vie manquée. LDB 08 l.97 */
+export interface FaitDeTrainDeVie extends FaitSurUneCible {
+  genre: 'trainDeVie';
+  /** Le manque de la semaine, en sous de cuivre, négatif : ce qu'il a manqué à la dépense pour tenir son rang. */
+  valeur: number;
+}
+
 /** La Localisation qu'une Blessure critique frappe. */
 export interface FaitDeLocalisation extends FaitSurUneCible {
   genre: 'localisation';
@@ -125,13 +141,13 @@ export interface FaitDObjet extends FaitSurUneCible {
 }
 
 /** Un fait que le journal dit par sa ligne (`texteDuFait`). */
-export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent;
+export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeTrainDeVie;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix | FaitDObjet;
 
 /** Les genres que le journal dit par leur ligne (`texteDuFait`) : un genre neuf s'y déclare. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, localisation: false, prix: false, objet: false,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, localisation: false, prix: false, objet: false,
 };
 
 /** Le fait `f` a-t-il une ligne de journal (`texteDuFait`) ? */
@@ -212,6 +228,8 @@ export function texteDuFait(f: FaitAvecLigne, name: string, source?: string): st
         : t('op.corruptionAjoutee', { name, amount: f.valeur, s: f.valeur > 1 ? 's' : '', total: f.total });
     case 'argent':
       return t('op.argent', { name, sens: f.valeur > 0 ? t('op.argent.gagne') : t('op.argent.perd'), montant: formatMoney(fromBrass(Math.abs(f.valeur))), src: nomDeSource({ label: source }) });
+    case 'standing': return t(f.valeur > 0 ? 'trainDeVie.regagne' : 'trainDeVie.perdu', { name, statut: libelleDuStatut(f.statut) });
+    case 'trainDeVie': return t('trainDeVie.manque', { name, cost: formatMoney(fromBrass(-f.valeur)) });
   }
 }
 
