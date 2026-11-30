@@ -1,0 +1,39 @@
+import { describe, it, expect } from 'vitest';
+import type { Sexe } from '../grammaire/valeurs';
+import { catalogueDeTest, idDeFixtureSousCatalogue } from './catalogueDeTest.testkit';
+import { careerLabelFor, displayLabelForSex } from './libelles';
+
+const CAT_VIDE = catalogueDeTest({});
+
+describe('libellés de carrière', () => {
+  it('careerLabelFor accorde le libellé de la carrière du catalogue passé', () => {
+    const career = 'carriere-du-livre-de-test';
+    const classe = { id: idDeFixtureSousCatalogue('classe', 'classe-du-livre-de-test', undefined, CAT_VIDE) };
+    const source = { book: idDeFixtureSousCatalogue('book', 'livre-de-test', undefined, CAT_VIDE), page: 1 };
+    const creatureId = 'creature-du-livre-de-test';
+    const species = idDeFixtureSousCatalogue('species', 'espece-du-livre-de-test', undefined, CAT_VIDE);
+    const catalogueAvecCarriere = (label: string, labelF: string, sex: Sexe) => catalogueDeTest({
+      'careers.json': [{ id: career, type: 'careers', class: classe, label, labelF, desc: 'Carrière du livre de test.', source }],
+      'creatures.json': [{
+        id: creatureId, type: 'creatures', label: 'Créature du livre de test', source, title: null, folder: null,
+        char: {}, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species, sex },
+      }],
+    });
+    const a = catalogueAvecCarriere('Lecteur', 'Lectrice', 'F');
+    const b = catalogueAvecCarriere('Rédacteur', 'Rédactrice', 'M');
+    const porteur = { career, creatureId };
+    expect(careerLabelFor(porteur, a)).toBe('Lectrice');
+    expect(careerLabelFor(porteur, b)).toBe('Rédacteur');
+    expect(careerLabelFor(porteur, a)).toBe('Lectrice');
+    expect(careerLabelFor({ ...porteur, appearanceOverride: { sex: 'M' } }, a)).toBe('Lecteur');
+    expect(careerLabelFor({ ...porteur, appearanceOverride: { sex: 'M' }, appearance: { sex: 'F' } }, a)).toBe('Lectrice');
+    expect(careerLabelFor({ career }, a)).toBe('Lecteur');
+    expect(careerLabelFor({}, a)).toBe('');
+  });
+
+  it('displayLabelForSex : accord d’un niveau de carrière', () => {
+    expect(displayLabelForSex('F', 'Sergent', 'Sergente')).toBe('Sergente');
+    expect(displayLabelForSex('M', 'Sergent', 'Sergente')).toBe('Sergent');
+    expect(displayLabelForSex('F', 'Artiste', undefined)).toBe('Artiste');
+  });
+});
