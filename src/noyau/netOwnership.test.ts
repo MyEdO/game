@@ -242,6 +242,12 @@ describe('possession réseau (netOwnership)', () => {
     }
   });
 
+  it('fouillerLeSite (Lustria 84 l.44) : le siège qui tient le héros qui fouille, et lui seul', () => {
+    const s = base({ battle: null } as unknown as Partial<Jeu>);
+    expect([intentAllowedFor(s, 1, 'fouillerLeSite', ['h2', 'fouiller-la-cite']), intentAllowedFor(s, 1, 'fouillerLeSite', ['h1', 'fouiller-la-cite'])]).toEqual([true, false]);
+    expect([intentAllowedFor(s, 0, 'fouillerLeSite', ['h1', 'fouiller-la-cite']), intentAllowedFor(s, 0, 'fouillerLeSite', ['h2', 'fouiller-la-cite'])]).toEqual([true, false]);
+  });
+
   it('carnet d’enquête (#2415) : l’invité épingle et marque vu hors combat sans modale, en combat aussi', () => {
     const vu = [{ id: 'ind', étapes: 1, statut: 'revele', stadeCourant: 's1' }];
     const horsCombat = base({ battle: null } as unknown as Partial<Jeu>);

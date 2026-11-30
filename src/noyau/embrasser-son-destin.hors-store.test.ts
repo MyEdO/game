@@ -8,6 +8,7 @@ import { campGain } from './combat/advantagePool';
 import { withPreRollFixedDie } from './combatFlow';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
+import { composerLeJeu } from '../hote/catalogue';
 
 const SORT = 'embrasser-son-destin';
 const CHOIX = 'jetRegler@incantation#choixDeCibles';
@@ -42,7 +43,7 @@ function ouvrirLeCombat() {
     acted: false, log: [], over: null,
   };
   const banc = ouvrirLeBanc({
-    cadence: 'manuel', desFixes: true, reglesMaison: { 'magie-vdm-incantation': false, 'combat-aa-avantage-groupe': false },
+    cadence: 'manuel', desFixes: true, catalogue: composerLeJeu({ 'magie-vdm-incantation': false, 'combat-aa-avantage-groupe': false }),
   });
   banc.setState({ mode: 'battle', scene, battle, party: [lanceur, allie], net: { ...banc.getState().net, gmSeat: 0 } });
   return { banc, lanceur, rate, reussit, loin, enBas, allie, neutre };

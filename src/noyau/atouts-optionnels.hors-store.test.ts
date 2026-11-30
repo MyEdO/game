@@ -16,6 +16,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { attackWeaponOf, firedWeapon, openAttackCascade } from './combatFlow';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { fenetreDAttaque } from './fenetreDAttaque';
+import { composerLeJeu } from '../hote/catalogue';
 
 const hallebarde = (tailleAttachee = false) => weaponFromItem(itemFromTrappingRef({
   id: 'hallebarde', ...(tailleAttachee ? { qualities: [{ id: 'taille' }] } : {}),
@@ -23,7 +24,7 @@ const hallebarde = (tailleAttachee = false) => weaponFromItem(itemFromTrappingRe
 const profil = (arme: Weapon) => (['defensive', 'taille', 'empaleuse'] as const).filter((id) => hasQuality(arme, id));
 
 function ouvrirLattaque(aa: boolean, usee = false) {
-  const banc = ouvrirLeBanc({ reglesMaison: { 'combat-aa-armement': aa } });
+  const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ 'combat-aa-armement': aa }) });
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   const arme = hallebarde();
   if (usee) arme.damageTaken = 4;

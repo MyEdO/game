@@ -47,9 +47,9 @@ for (const rel of documents) {
     for (const enc of scene.encounters ?? []) {
       const membres = enc.members ?? [];
       const lieu = `${scene.id}/${enc.id}`;
-      if (enc.victoryCondition) emboiter(enc.victoryCondition, 'targetId', new Set(membres.map((m) => m.entityId)), 'membres de la rencontre', `${lieu}.victoryCondition`);
-      const montures = new Set(membres.filter((m) => m.mount).map((m) => m.entityId));
-      for (const m of membres) emboiter(m, 'ridesEntityId', montures, 'montures de la rencontre', `${lieu}.members[${m.entityId}]`);
+      if (enc.victoryCondition) emboiter(enc.victoryCondition, 'targetId', new Set(membres.map((m) => idDe(m.entityId))), 'membres de la rencontre', `${lieu}.victoryCondition`);
+      const montures = new Set(membres.filter((m) => m.mount).map((m) => idDe(m.entityId)));
+      for (const m of membres) emboiter(m, 'ridesEntityId', montures, 'montures de la rencontre', `${lieu}.members[${idDe(m.entityId)}]`);
     }
   if (ici === 0) continue;
   if (brut !== canonique(JSON.parse(brut))) arrets.push(`${rel} : forme non canonique`);

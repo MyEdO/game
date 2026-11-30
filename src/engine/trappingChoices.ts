@@ -6,27 +6,21 @@
  * choix du joueur (`ChoixDeCreation.trappingChoices`) ou de l'auteur d'un PNJ sont rangés par ces adresses. Seul ce
  * module LIT la valeur d'un choix (`brancheChoisie`, `idChoisi`, `atoutChoisi`).
  */
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { trappingRefLabel } from '../data/schemas/catalogue/libelles';
 import {
   armesChoisissables,
-  dataLabel,
-  fabricationAtouts,
-  findCareerById,
-  findClassById,
-  findQualityById,
-  findTrappingById,
-  levelsForCareer,
-  speciesSize,
-  tailleDuProfil,
-  trappingRefLabel,
-  idDObjet,
   DEFAULT_FABRICATION_ATOUT,
   fabricationAtoutQuality,
+  fabricationAtouts,
+  idDObjet,
   type BrancheDeDotation,
   type JokerDArme,
-  type QualityRef,
-  type SpeciesData,
-  type TrappingRef,
-} from '../data/index';
+} from '../data/schemas/catalogue/objets';
+import { levelsForCareer, speciesSize, tailleDuProfil } from '../data/schemas/catalogue/porteurs';
+import { dataLabel } from '../data/schemas/dataLabel';
+import type { QualityRef, TrappingRef } from '../data/schemas/grammaire/reference';
 import { adresseDeCreation, type AdresseDeCreation } from './adresseDeCreation';
 import { atoutsMinimaux } from './qualities/craftEconomy';
 import { groupsFor } from './groups';
@@ -52,16 +46,16 @@ type EmplacementABranches = Extract<EmplacementDeDotation, { sorte: 'branches' }
 type EmplacementJoker = Extract<EmplacementDeDotation, { sorte: 'joker' }>;
 type EmplacementAtout = Extract<EmplacementDeDotation, { sorte: 'atout' }>;
 
-/** Dotations d'un héros de Niveau `careerLevel` (défaut 1, la création) : celles de sa Classe, puis de ses Niveaux 1 à
- *  `careerLevel` (`dotationsDuPnj`), chacun reçu en le commençant. LDB 05 l.552, l.572 ; EDO 11 l.19 */
-export function dotationsDuHeros(careerId: string, careerLevel: number = 1): TrappingRef[] {
-  return [...(findClassById(findCareerById(careerId)?.class.id)?.trappings ?? []), ...dotationsDuPnj(careerId, careerLevel)];
+/** LDB 05 l.552, l.572 ; EDO 11 l.19 */
+export function dotationsDuHeros(careerId: string, careerLevel: number = 1, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
+  const career = entreeDe('careers', careerId, cat);
+  const classe = entreeDe('classes', career?.class.id, cat);
+  return [...(classe?.trappings ?? []), ...dotationsDuPnj(careerId, careerLevel, cat)];
 }
 
-/** Dotations d'un PNJ de carrière : celles des Niveaux 1 à `niveau` de sa carrière actuelle, sans celles de sa
- *  Classe. EDO 11 l.19 */
-export function dotationsDuPnj(careerId: string, niveau: number): TrappingRef[] {
-  return levelsForCareer(careerId).filter((l) => l.level <= niveau).flatMap((l) => l.trappings);
+/** EDO 11 l.19 */
+export function dotationsDuPnj(careerId: string, niveau: number, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
+  return levelsForCareer(careerId, cat).filter((l) => l.level <= niveau).flatMap((l) => l.trappings);
 }
 
 function emplacement(ref: BrancheDeDotation, chemin: readonly number[]): EmplacementPorte | undefined {
@@ -150,60 +144,59 @@ export function emplacementTranche(e: EmplacementDeDotation, choices: ChoixDeDot
 type CombinaisonDAtouts = { cle: string; ids: string[]; qualities: QualityRef[] };
 
 /** Le nombre d'Atouts de l'emplacement `atout` `e` (`atoutsMinimaux`), sur l'Encombrement de l'objet doté. */
-function nombreDAtouts(e: EmplacementAtout): number {
+function nombreDAtouts(e: EmplacementAtout, cat: Catalogue): number {
   if ('wildcard' in e.ref) return atoutsMinimaux(e.ref.qualityChoice!);
-  const enc = findTrappingById(e.ref.id)?.enc;
+  const enc = entreeDe('trappings', e.ref.id, cat)?.enc;
   return atoutsMinimaux(e.ref.qualityChoice!, typeof enc === 'number' ? enc : 0);
 }
 
-/** Les multi-ensembles de `n` Atouts de `atouts` pris à partir du rang `depuis`, dans leur ordre : un Atout qui n'est pas
- *  `repetable` y figure au plus une fois. LDB 60 l.26 ; LDB 60 l.30 */
-function multiEnsembles(atouts: readonly string[], n: number, depuis = 0): string[][] {
+/** Les multi-ensembles de `n` Atouts de `atouts` pris à partir du rang `depuis`, dans leur ordre.
+ *  LDB 60 l.26, l.30 */
+function multiEnsembles(atouts: readonly string[], n: number, depuis: number, cat: Catalogue): string[][] {
   if (n === 0) return [[]];
   return atouts.slice(depuis).flatMap((id, k) => {
-    const suivant = findQualityById(id)?.capabilities?.repetable ? depuis + k : depuis + k + 1;
-    return multiEnsembles(atouts, n - 1, suivant).map((suite) => [id, ...suite]);
+    const suivant = entreeDe('qualities', id, cat)?.capabilities?.repetable ? depuis + k : depuis + k + 1;
+    return multiEnsembles(atouts, n - 1, suivant, cat).map((suite) => [id, ...suite]);
   });
 }
 
 /** Les combinaisons d'Atouts de Fabrication (`fabricationAtouts`) qu'offre l'emplacement `atout` `e`. */
-function combinaisonsDAtouts(e: EmplacementAtout): CombinaisonDAtouts[] {
-  return multiEnsembles(fabricationAtouts(), nombreDAtouts(e)).map((ids) => ({
+function combinaisonsDAtouts(e: EmplacementAtout, cat: Catalogue): CombinaisonDAtouts[] {
+  return multiEnsembles(fabricationAtouts(cat), nombreDAtouts(e, cat), 0, cat).map((ids) => ({
     cle: [...ids].sort().join('+'),
     ids,
-    qualities: [...new Set(ids)].flatMap((id) => fabricationAtoutQuality(id, ids.filter((x) => x === id).length)),
+    qualities: [...new Set(ids)].flatMap((id) => fabricationAtoutQuality(id, ids.filter((x) => x === id).length, cat)),
   }));
 }
 
 /** La valeur de l'emplacement `atout` `e` sans choix : sa combinaison de `DEFAULT_FABRICATION_ATOUT` seul. */
-export function valeurParDefaut(e: EmplacementAtout): string {
-  return Array.from({ length: nombreDAtouts(e) }, () => DEFAULT_FABRICATION_ATOUT).join('+');
+export function valeurParDefaut(e: EmplacementAtout, cat: Catalogue = catalogueDuProcessus()): string {
+  return Array.from({ length: nombreDAtouts(e, cat) }, () => DEFAULT_FABRICATION_ATOUT).join('+');
 }
 
 /** La combinaison que `choices` pose sur l'emplacement `atout` `e` : celle dont la clé est la valeur choisie, sinon
  *  celle de `valeurParDefaut`. */
-function combinaisonChoisie(e: EmplacementAtout, choices: ChoixDeDotation): CombinaisonDAtouts {
-  const combinaisons = combinaisonsDAtouts(e);
+function combinaisonChoisie(e: EmplacementAtout, choices: ChoixDeDotation, cat: Catalogue): CombinaisonDAtouts {
+  const combinaisons = combinaisonsDAtouts(e, cat);
   const v = choices[e.adresse];
-  return combinaisons.find((c) => c.cle === v) ?? combinaisons.find((c) => c.cle === valeurParDefaut(e))!;
+  return combinaisons.find((c) => c.cle === v) ?? combinaisons.find((c) => c.cle === valeurParDefaut(e, cat))!;
 }
 
 /** La valeur que `choices` pose sur l'emplacement `atout` `e`, parmi `valeursDeLEmplacement(e)`. */
-export function atoutChoisi(e: EmplacementAtout, choices: ChoixDeDotation): string {
-  return combinaisonChoisie(e, choices).cle;
+export function atoutChoisi(e: EmplacementAtout, choices: ChoixDeDotation, cat: Catalogue = catalogueDuProcessus()): string {
+  return combinaisonChoisie(e, choices, cat).cle;
 }
 
 /** Ce qu'une arme au choix de carrière lit de son porteur : sa Taille et ses Groupes déclarés. */
 export type PorteurDArme = Pick<Combatant, 'size' | 'groups'>;
 
 /** Le porteur d'arme d'un personnage de l'espèce `sp` (`speciesSize`, `groupsFor`). */
-export const porteurDeLEspece = (sp: SpeciesData): PorteurDArme => ({ size: speciesSize(sp), groups: groupsFor({ speciesId: sp.id }) });
+export const porteurDeLEspece = (sp: EntreeDuDataset<'species'>, cat: Catalogue = catalogueDuProcessus()): PorteurDArme => ({ size: speciesSize(sp, cat), groups: groupsFor({ speciesId: sp.id }, cat) });
 
 /** Le porteur d'arme d'un profil du bestiaire `cr` (`tailleDuProfil`, `groupsFor`). */
-export const porteurDuProfil = (cr: Parameters<typeof tailleDuProfil>[0] & NonNullable<Parameters<typeof groupsFor>[0]['creature']>): PorteurDArme => ({ size: tailleDuProfil(cr), groups: groupsFor({ creature: cr }) });
+export const porteurDuProfil = (cr: Parameters<typeof tailleDuProfil>[0] & NonNullable<Parameters<typeof groupsFor>[0]['creature']>, cat: Catalogue = catalogueDuProcessus()): PorteurDArme => ({ size: tailleDuProfil(cr, cat), groups: groupsFor({ creature: cr }, cat) });
 
-/** L'arme choisissable `a` s'offre-t-elle au porteur `p` : à sa Taille, et réservée à aucun Groupe ou à l'un des siens.
- *  ADE II 2 l.651 ; ADE II 2 l.753 ; arbitrages #4110 (2026-11-15, 2026-11-16) */
+/** ADE II 2 l.651, l.753 ; #4110 (2026-11-15, 2026-11-16) */
 const offerteAuPorteur = (a: ReturnType<typeof armesChoisissables>[number], p: PorteurDArme): boolean =>
   possessionASaTaille(a.sizeFor, p.size) && (a.reserveeA === undefined || (p.groups ?? []).includes(a.reserveeA));
 
@@ -211,45 +204,45 @@ const offerteAuPorteur = (a: ReturnType<typeof armesChoisissables>[number], p: P
  *  d'un `{pick, of}`, chaque arme choisissable d'un `{wildcard}` (`armesChoisissables`) offerte au porteur
  *  (`offerteAuPorteur`), du seul Groupe `groupe` s'il en nomme un, la clé de chaque combinaison d'Atouts de
  *  Fabrication d'un `atout` (LDB 60 l.7-32). */
-export function valeursDeLEmplacement(e: EmplacementDeDotation, porteur: PorteurDArme): (number | string)[] {
+export function valeursDeLEmplacement(e: EmplacementDeDotation, porteur: PorteurDArme, cat: Catalogue = catalogueDuProcessus()): (number | string)[] {
   if (e.sorte === 'branches') return e.ref.of.map((_, j) => j);
-  if (e.sorte === 'atout') return combinaisonsDAtouts(e).map((c) => c.cle);
+  if (e.sorte === 'atout') return combinaisonsDAtouts(e, cat).map((c) => c.cle);
   const groupe = e.ref.groupe?.id;
-  return armesChoisissables().filter((a) => (groupe === undefined || a.groupe === groupe) && offerteAuPorteur(a, porteur)).map((a) => a.id);
+  return armesChoisissables(cat).filter((a) => (groupe === undefined || a.groupe === groupe) && offerteAuPorteur(a, porteur)).map((a) => a.id);
 }
 
 /** Le nom de la valeur `v` de l'emplacement à branches ou joker `e` (`valeursDeLEmplacement`) : sa branche ou son arme. */
-export function nomDeLaValeur(e: EmplacementABranches | EmplacementJoker, v: number | string): PlayerText {
-  return e.sorte === 'branches' ? trappingRefLabel(e.ref.of[Number(v)]) : dataLabel(findTrappingById(String(v))!.label);
+export function nomDeLaValeur(e: EmplacementABranches | EmplacementJoker, v: number | string, cat: Catalogue = catalogueDuProcessus()): PlayerText {
+  return e.sorte === 'branches' ? trappingRefLabel(e.ref.of[Number(v)], cat) : dataLabel(entreeDe('trappings', String(v), cat)!.label);
 }
 
 /** Les Atouts de la valeur `v` de l'emplacement `atout` `e` (`valeursDeLEmplacement`), dans l'ordre de leur combinaison. */
-export const atoutsDeLaValeur = (e: EmplacementAtout, v: number | string): readonly string[] => combinaisonsDAtouts(e).find((c) => c.cle === v)!.ids;
+export const atoutsDeLaValeur = (e: EmplacementAtout, v: number | string, cat: Catalogue = catalogueDuProcessus()): readonly string[] => combinaisonsDAtouts(e, cat).find((c) => c.cle === v)!.ids;
 
 /** Le libellé de la valeur `v` de l'emplacement `e` (`valeursDeLEmplacement`) : sa branche, son arme ou ses Atouts. */
-export function libelleDeLaValeur(e: EmplacementDeDotation, v: number | string): string {
-  return e.sorte === 'atout' ? atoutsDeLaValeur(e, v).map((id) => findQualityById(id)!.label).join(', ') : nomDeLaValeur(e, v);
+export function libelleDeLaValeur(e: EmplacementDeDotation, v: number | string, cat: Catalogue = catalogueDuProcessus()): string {
+  return e.sorte === 'atout' ? atoutsDeLaValeur(e, v, cat).map((id) => entreeDe('qualities', id, cat)!.label).join(', ') : nomDeLaValeur(e, v, cat);
 }
 
 /** La liste `dotations` aux emplacements résolus par `choices`. Un emplacement non tranché (`{pick, of}`
  *  sans branche, `{wildcard}` sans objet) reste tel quel, ignoré par le matérialiseur ; un emplacement `atout` reçoit
  *  les Atouts de sa combinaison choisie (`atoutChoisi`). Un lot choisi rend ses membres, à sa place. */
-export function resolveTrappingChoices(dotations: readonly TrappingRef[], choices: ChoixDeDotation): TrappingRef[] {
-  return dotations.flatMap((ref, i) => resoudre(ref, [i], choices));
+export function resolveTrappingChoices(dotations: readonly TrappingRef[], choices: ChoixDeDotation, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
+  return dotations.flatMap((ref, i) => resoudre(ref, [i], choices, cat));
 }
 
-function resoudre(ref: BrancheDeDotation, chemin: readonly number[], choices: ChoixDeDotation): TrappingRef[] {
+function resoudre(ref: BrancheDeDotation, chemin: readonly number[], choices: ChoixDeDotation, cat: Catalogue): TrappingRef[] {
   if ('lot' in ref) return ref.lot;
   const e = emplacement(ref, chemin);
   if (!e) return [ref];
   if (e.sorte === 'branches') {
     const j = brancheChoisie(e, choices);
-    return j === undefined ? [ref] : resoudre(e.ref.of[j], [...chemin, j], choices);
+    return j === undefined ? [ref] : resoudre(e.ref.of[j], [...chemin, j], choices, cat);
   }
   if (e.sorte === 'joker') {
-    const id = idDObjet(idChoisi(e, choices));
+    const id = idDObjet(idChoisi(e, choices), cat);
     const atout = sousEmplacementActif(e, choices);
-    return [id ? { id, ...(atout?.sorte === 'atout' ? { qualities: combinaisonChoisie(atout, choices).qualities } : {}) } : ref];
+    return [id ? { id, ...(atout?.sorte === 'atout' ? { qualities: combinaisonChoisie(atout, choices, cat).qualities } : {}) } : ref];
   }
-  return [{ id: e.ref.id, spec: e.ref.spec, count: e.ref.count, ...(e.ref.valeur ? { valeur: e.ref.valeur } : {}), qualities: combinaisonChoisie(e, choices).qualities }];
+  return [{ id: e.ref.id, spec: e.ref.spec, count: e.ref.count, ...(e.ref.valeur ? { valeur: e.ref.valeur } : {}), qualities: combinaisonChoisie(e, choices, cat).qualities }];
 }

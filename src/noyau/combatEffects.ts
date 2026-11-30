@@ -80,8 +80,6 @@ import {
   findCreatureById,
   findVehicleById,
   refLabel,
-  WATER_EXPOSURE,
-  diseaseLabel,
   nightStakeRef,
   combatStakeRef,
   flowStakeRef,
@@ -152,7 +150,7 @@ import {
 } from '../engine/flowCore';
 import { buildActorView } from '../engine/actorView';
 import { inRect, combatantsWithinRadius } from './monde/combatGeometry';
-import { removeEntity } from './combatPlacement';
+import { hebergerLePnjGarde, removeEntity } from './combatPlacement';
 import { bus, EVT } from './bus';
 import { distanceDeContact } from './monde/footprint';
 import {
@@ -163,13 +161,17 @@ import {
   idDeLaDernierePoussee,
   etapesDeLaFenetre,
   annoterEtapeDeLaFenetre,
-  libererLePnjHeberge,
+  libererLesPnjsHeberges,
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
 import { choiceStep, rollStep, hostStep, idDansLaSequence, monoStep, openBand, openChoice, openSequence, pousseSi, pushDie } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { refusDeLaPoursuite, startGroundPursuit } from './pursuitFlow';
-import { sourceExposureMod, autoExposureMods, drawWaterDisease, isWounded } from '../engine/waterExposure';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel as refLabelDuCatalogue } from '../data/schemas/catalogue/libelles';
+import { combatStakeRef as enjeuDuCombat } from '../data/schemas/catalogue/enjeuDeCascade';
+import { designeGaranti } from './ligneDeJet';
+import { waterExposureDe, sourceExposureMod, autoExposureMods, drawWaterDisease, isWounded } from '../engine/waterExposure';
 import { loseWounds, inDeathCondition } from '../engine/conditions';
 import { touchActors } from './combatOrParty';
 import {
@@ -1952,16 +1954,16 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   moveEntity: {
     group: 'Narration', label: libelleEffet('moveEntity'), icon: 'voyage/a-pied',
-    make: () => ({ type: 'moveEntity', id: '' }),
-    refusDOuverture: (e, s) => (s.scene?.entities.some((x) => x.id === e.id) ? null : t('eff.entiteAbsente', { id: e.id })),
+    make: () => ({ type: 'moveEntity', id: { id: '' } }),
+    refusDOuverture: (e, s) => (s.scene?.entities.some((x) => x.id === e.id.id) ? null : t('eff.entiteAbsente', { id: e.id.id })),
     apply: (e, env) => {
       const sc = env.get().scene;
       if (!sc) return;
-      const ent = sc.entities.find((x) => x.id === e.id);
+      const ent = sc.entities.find((x) => x.id === e.id.id);
       if (!ent) return; // entité introuvable → no-op
       // Ce que l'entité porte la suit, et ce qui ne tient plus sur elle (une autre couche) retombe au sol.
-      if (e.to) env.set({ scene: normaliserLesAppuis(emporterLesObjets(sc, { ...sc, entities: sc.entities.map((x) => (x.id === e.id ? { ...x, pos: { x: e.to!.x, y: e.to!.y }, z: e.to!.z ?? x.z } : x)) }, e.id)) });
-      if (e.remove) removeEntity(env.get, env.set, e.id); // APRÈS le repositionnement (fuite-puis-disparition)
+      if (e.to) env.set({ scene: normaliserLesAppuis(emporterLesObjets(sc, { ...sc, entities: sc.entities.map((x) => (x.id === e.id.id ? { ...x, pos: { x: e.to!.x, y: e.to!.y }, z: e.to!.z ?? x.z } : x)) }, e.id.id)) });
+      if (e.remove) removeEntity(env.get, env.set, e.id.id); // APRÈS le repositionnement (fuite-puis-disparition)
     },
   },
   playSfx: {
@@ -1981,14 +1983,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     apply: (e, env) => {
       // Résolveur campagne-D'ABORD (`objetDuNarratif`) : un objet de `narratif.objets` gagne (#767).
       const destinataire = env.hero(e.heroId);
-      const it = itemFromGive({ ...e, trappingId: e.objet?.id }, env.get().forgerUnId, undefined, objetDuNarratif(env.get().campaignNarratif), destinataire ? contexteDeNaissanceDObjet(destinataire) : undefined);
+      const price = e.price && { gold: e.price.gold ?? 0, silver: e.price.silver ?? 0, brass: e.price.brass ?? 0 };
+      const it = itemFromGive({ ...e, trappingId: e.objet?.id, price }, env.get().forgerUnId, undefined, objetDuNarratif(env.get().campaignNarratif), destinataire ? contexteDeNaissanceDObjet(destinataire) : undefined);
       // Butin MAGIQUE (optionnel) : qualités ajoutées, objet non identifié (qualités masquées jusqu'à
       // Évaluation, #2), teinte légendaire. Les qualités restent ACTIVES mécaniquement (registre).
       if (e.identified === false) it.identified = false;
       if (e.magicKnown) it.magicKnown = true; // aura détectée en fenêtre de loot → suit l'objet
       if (e.detectTriedBy) it.detectTriedBy = [...e.detectTriedBy];
       if (e.appraiseTriedDay != null) it.appraiseTriedDay = e.appraiseTriedDay;
-      if (e.price) it.price = { gold: e.price.gold ?? 0, silver: e.price.silver ?? 0, brass: e.price.brass ?? 0 };
       const who = env.mutateHero(e.heroId, (h) => avecObjet(h, it)); // arrive NON équipé
       env.get().ecrireAuJournal(ligneDeTexte(who ? t('eff.recuperation', { name: nomDe(who), item: it.label }) : t('eff.recuperationSansHeros', { item: it.label })));
     },
@@ -2716,18 +2718,18 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const { get, set } = env;
       const lancer = lancerDeLEffet(get(), e);
       if ('refus' in lancer) return void env.get().ecrireAuJournal(ligneDeTexte(lancer.refus));
-      const { caster, spell, target } = lancer;
+      const { spell, target } = lancer;
       const forcer = e.mode === 'forcerLaReussite';
       const missile = forcer ? null : refusDuMissileHorsCombat(get(), spell);
       if (missile) return void refuserGeste(get, set, missile);
-      // Le PNJ de scène incante hébergé (`pnjHeberge`) : ses écritures et ses étapes le trouvent parmi les acteurs en jeu.
-      if (!actorIn(get(), caster.id)) set({ pnjHeberge: { combattant: caster } });
+      // Le PNJ de scène incante hébergé : ses écritures et ses étapes le trouvent parmi les acteurs en jeu.
+      const caster = hebergerLePnjGarde(get, set, get().scene?.id, lancer.caster);
       if (forcer) {
         // Exécuteur déclaré par `combatFlow` (table `lancerLeSortGaranti`). #98
         for (const line of tablesPosees().lancerLeSortGaranti(get, set, caster, target, spell.id)) env.get().ecrireAuJournal(line);
         env.get().ecrireAuJournal(ligneDeTexte(t('eff.rituelGaranti', { name: nomDe(caster), sort: spell.label })));
       } else tablesPosees().lancerLeSort(get, set, caster, target, spell.id);
-      libererLePnjHeberge(get, set);
+      libererLesPnjsHeberges(get, set);
     },
     // Un PNJ de la scène incante de sa fiche : un sort que son profil imprime (`sortsImprimes`), sinon un sort des listes
     // qu'elle ouvre (`refusDesSortsChoisis`) ; son Talent se juge à l'incantation (`refusDuLancer`).
@@ -2780,62 +2782,52 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
 };
 
-/** Les `kind` de l'étape de Test d'Exposition HYDRIQUE (MSRC 16 l.13) — MÊME règle, MÊME applier, DEUX
- *  routes qui la posent : l'Effet de scène (`waterExposure`) et la descente (`fleuveExposition`, seule
- *  couverte par les ORDRES d'une traversée, cf. `voyageCadence.KINDS_SOUS_ORDRES`). */
+// MSRC 16 l.13
 export const WATER_EXPOSURE_KINDS = ['expositionHydrique', 'fleuveExposition'] as const;
 export type WaterExposureKind = (typeof WATER_EXPOSURE_KINDS)[number];
 
-/** Les étapes du Test d'Exposition HYDRIQUE (MSRC 16 l.5-13) des `heroes`, sous le `kind` de la route qui le pose. PUR. */
-export function etapesDExpositionHydrique(heroes: readonly Combatant[], e: { mode: WaterExposureMode; source?: string }, kind: WaterExposureKind): BuiltCascadeStep[] {
-  // MSRC 16 l.13 : une étape par héros exposé ; tableau 1 (`e.source`) et tableau 2 (`autoExposureMods`).
-  // Conséquence : l'applier de `WATER_EXPOSURE_KINDS`.
-  const src = sourceExposureMod(e.source);
-  return heroes.flatMap((h) => {
-    const auto = autoExposureMods(h, e.mode); // tableau 2 (gate `appliesTo` interne : immersion seule)
-    const parts = [...(src ? [src] : []), ...auto]; // tableau 1 : « à l'ingestion et à l'immersion »
+export function etapesDExpositionHydrique(heroes: readonly Combatant[], e: { mode: WaterExposureMode; source?: string }, kind: WaterExposureKind, cat: Catalogue): BuiltCascadeStep[] {
+  if (!heroes.length) return [];
+  const { test } = waterExposureDe(cat);
+  const sujet = { skill: test.skill };
+  const src = sourceExposureMod(e.source, cat);
+  return heroes.flatMap((actor) => {
+    const parts = [...(src ? [src] : []), ...autoExposureMods(actor, e.mode, cat)];
     const detail = parts.map((m) => `${m.label} ${m.mod > 0 ? '+' : ''}${m.mod}`).join(' · ');
-    // Ligne montée par le MONTEUR CANONIQUE (dans le mint) : la base est le Niveau de Résistance NU,
-    // et les deux tableaux d'exposition sont des lignes NOMMÉES sur la cible, chacune liée à la
-    // fiche qui les octroie (MSRC 16).
+    const surLaCible = parts.map((m): ModLine => ({
+      label: m.label, value: m.mod, famille: 'jet', ref: RULE_REF['exposition-hydrique'],
+    }));
     const step = monoStep({
-      id: `${kind}-${h.id}`, kind, actor: h, icon: 'voyage/vague',
-      rollLabel: refLabel('skills', WATER_EXPOSURE.test.skill),
+      id: `${kind}-${actor.id}`, kind, actor, icon: 'voyage/vague',
+      rollLabel: refLabelDuCatalogue('skills', test.skill, undefined, cat),
       label: t('eff.expositionHydrique', { mode: e.mode === 'immersion' ? 'immersion' : 'ingestion', detail: detail ? ` (${detail})` : '' }),
-      difficulty: WATER_EXPOSURE.test.difficulty,
-      ligne: {
-        test: { skill: WATER_EXPOSURE.test.skill },
-        surLaCible: parts.map((m): ModLine => ({
-          label: m.label, value: m.mod, famille: 'jet', ref: RULE_REF['exposition-hydrique'],
-        })),
-      },
-      stake: combatStakeRef('exposition-a-l-eau'),
+      difficulty: test.difficulty,
+      teste: designeGaranti(sujet, kind),
+      montee: rollStep({ actor, test: sujet, difficulty: test.difficulty, surLaCible }, cat),
+      stake: enjeuDuCombat('exposition-a-l-eau', undefined, cat),
     });
     return step ? [step] : [];
   });
 }
 
-/** Ouvre le Test d'Exposition HYDRIQUE de l'Effet de scène (MSRC 16 l.5-13) des `heroes`. */
 function openWaterExposure(get: Get, set: SetFn, heroes: readonly Combatant[], e: { mode: WaterExposureMode; source?: string }): void {
-  const steps = etapesDExpositionHydrique(heroes, e, 'expositionHydrique');
+  const steps = etapesDExpositionHydrique(heroes, e, 'expositionHydrique', get().catalogue);
   if (steps.length) openSequence(get, set, { title: t('eff.titreDeLEau'), icon: 'voyage/vague', purpose: 'test', steps });
 }
 
-/** Étape de cascade `waterExposure` (MSRC 16 l.49) : Test raté → d100 « avec un modificateur de +10
- *  pour chaque DR négatif » → maladie CONTRACTÉE directement (`applyContraction`, incubation normale —
- *  le Test d'exposition EST le test, jamais un second Test de Contraction). « Relancez si le Personnage
- *  n'est pas blessé » honoré par `drawWaterDisease`. Déjà porteur → rien de neuf (dédoublonnée). */
-const appliquerLExpositionHydrique: CascadeApplier = (_get, _set, step, hero) => {
+// MSRC 16 l.49/53-63
+const appliquerLExpositionHydrique: CascadeApplier = (get, _set, step, hero) => {
   if (!hero || !step.result) return;
   if (step.result.success) return { applique: [ligneDeTexte(t('eff.eauSansContagion', { name: nomDe(hero) }))] };
-  const draw = drawWaterDisease(Math.max(0, -step.result.sl), isWounded(hero), battleRng());
+  const cat = get().catalogue;
+  const draw = drawWaterDisease(Math.max(0, -step.result.sl), isWounded(hero), battleRng(), cat);
   const lines = applyContraction(hero, draw.disease, false, battleRng());
   const rollTxt = draw.modified !== draw.roll ? `${draw.roll} (+${draw.modified - draw.roll} → ${draw.modified})` : String(draw.roll);
   return {
     applique: [
-ligneDeTexte(t('eff.tirageDeLEau', { roll: rollTxt, disease: diseaseLabel(draw.disease) })),
-...(lines.length ? lines : [t('eff.eauDejaPorteur', { name: nomDe(hero) })]).map((x) => ligneDeTexte(x)),
-],
+      ligneDeTexte(t('eff.tirageDeLEau', { roll: rollTxt, disease: refLabelDuCatalogue('maladies', { id: draw.disease }, undefined, cat) })),
+      ...(lines.length ? lines : [t('eff.eauDejaPorteur', { name: nomDe(hero) })]).map((x) => ligneDeTexte(x)),
+    ],
   };
 };
 

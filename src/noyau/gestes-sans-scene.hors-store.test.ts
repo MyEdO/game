@@ -5,7 +5,7 @@
  * reste nul sans scène.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import { gestesDExploration } from './gestesDExploration';
 import { initialNet, type NetState } from './etat';
@@ -16,6 +16,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
 import type { Combatant } from '../engine/types';
+
+const CAT = catalogueDuBanc();
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -34,7 +36,7 @@ function salleASortie(): Scene {
 
 /** Le groupe A, B en exploration à un lieu de la carte fluviale, sur `scene` (`null` : sans scène), à la session `net`. */
 function poser(scene: Scene | null, net: Partial<NetState> = {}) {
-  const carte = fluvial.construire(idsDeTest).worldMap!;
+  const carte = fluvial.construire(idsDeTest, CAT).worldMap!;
   banc.setState({ party: [hero(A), hero(B)], scene: null, mode: 'exploration', battle: null, dialogue: null, travelPlan: null });
   if (scene) banc.getState().lancerLaScene(scene);
   banc.setState({ worldMap: carte, lieu: carte.routes[0].a.id, net: { ...initialNet(), seatNames: { 0: 'Hôte', 1: 'Meneuse' }, ...net } });

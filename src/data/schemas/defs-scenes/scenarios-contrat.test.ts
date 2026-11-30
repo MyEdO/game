@@ -21,10 +21,13 @@ import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
 import { worldMapSchema } from './worldmap';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { catalogueDuBanc } from '../../../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 /** Toutes les scènes qu'un scénario apporte au projet : la scène d'entrée + ses destinations. */
 function scenesDe(s: (typeof SCENARIOS)[number]): { chemin: string; scene: unknown }[] {
-  const c = s.construire(idsDeTest);
+  const c = s.construire(idsDeTest, CAT);
   const out = [{ chemin: `${s.id}.scene`, scene: c.scene as unknown }];
   (c.extraScenes ?? []).forEach((sc, i) => out.push({ chemin: `${s.id}.extraScenes[${i}] (${sc.id})`, scene: sc }));
   return out;
@@ -57,7 +60,7 @@ describe('sceneSchema — les scènes CONSTRUITES par les scénarios de test', (
 describe('références narratives des scénarios de test — résolues à LEUR narratif', () => {
   it('aucune référence pendante — le refus NOMME le scénario et le chemin', () => {
     const ko = SCENARIOS.flatMap((s) => {
-      const c = s.construire(idsDeTest);
+      const c = s.construire(idsDeTest, CAT);
       const doc = { scenes: [c.scene, ...(c.extraScenes ?? [])], worldMap: c.worldMap };
       return refsNarrativesPendantes(doc, c.narratif ?? emptyNarratif()).map((f) => `${s.id} — ${f.chemin.join('.')}: ${f.message}`);
     });
@@ -67,7 +70,7 @@ describe('références narratives des scénarios de test — résolues à LEUR n
 
 describe('worldMapSchema — les cartes CONSTRUITES par les scénarios de test', () => {
   const cartes = SCENARIOS.flatMap((s) => {
-    const carte = s.construire(idsDeTest).worldMap;
+    const carte = s.construire(idsDeTest, CAT).worldMap;
     return carte ? [{ chemin: `${s.id}.worldMap`, carte: carte as unknown }] : [];
   });
 

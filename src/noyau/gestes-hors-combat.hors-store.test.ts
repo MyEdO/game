@@ -48,8 +48,9 @@ import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { baseWithTalents, poserLaDetermination } from '../engine/talentEffects';
 import { texteDe } from '../engine/journal.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 const lignesDuJournal = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'journal' ? [texteDe(l.entree)] : []));
 

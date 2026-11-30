@@ -306,25 +306,12 @@ export function focalisationValue(c: Combatant, skill: { id: 'focalisation'; spe
   return castingBaseValue(c, { skill }, cat) + castPenaltyMod(c, skill.id, cat);
 }
 
-/**
- * « Repousser les Vents » (LDB 46 l.150) : −1 DR aux Tests d'Incantation et de
- * Focalisation par PA (net) sur la Localisation la mieux protégée par une ARMURE
- * PORTÉE (les PA naturels d'une mutation ne sont pas une armure). Exemptions
- * (LDB 46 l.150-152, inconditionnelles) : Magie des Arcanes (Métal) ignore les armures
- * métalliques, (Bêtes) ignore les armures de cuir. Troisième exemption, GATÉE par
- * `magie-vdm-incantation` (VDM 02 l.5, VDM 02 l.169) : le Sorcier du Chaos (Talent
- * Magie du Chaos, `castingKindOf(...) === 'chaos'`) ignore les armures du Chaos.
- */
+/** LDB 46 l.150-152 ; VDM 02 l.5 ; VDM 02 l.169 ; #1463 */
 export function armourCastDRPenalty(
   c: Combatant,
   items: readonly GabaritDObjet[] = c.items ?? [],
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  // Domaine d'Arcane par ID STABLE (`arcaneDomainIdOf`) + matière TYPÉE de la source (Groupe de la pièce,
-  // `matiere` du Trait) — aucune devinette par regex. Métal ignore le métal, Bête le cuir (LDB 46 l.150-152,
-  // inconditionnel). Sorcier du Chaos ignore le Chaos (VDM 02 l.169) — GATÉ par `magie-vdm-incantation`
-  // (VDM 02 l.5) : prédicat = PRÉSENCE du Talent Magie du Chaos (`castingKindOf === 'chaos'`), pas sa
-  // spécialisation (`chaosDomainOf` renverrait undefined pour un porteur non spécialisé).
   const domId = arcaneDomainIdOf(c, cat);
   const ignorees = new Set<MatiereDArmure>([
     ...(domId === 'metal' ? ['metal' as const] : []),
@@ -335,10 +322,9 @@ export function armourCastDRPenalty(
   const pieces = wornArmourPoints(items, (i) => {
     const groupe = entreeDe('weaponGroups', i.subType, cat);
     return groupe?.kind === 'armour' && exemptee(groupe.material);
-  });
-  // LDB 46 l.150 ; VDM 02 l.169 ; #1463
+  }, cat);
   return Math.max(0, ...LOCALISATIONS_DE_COUP.map((loc) => {
-    const trait = sourceDuTraitA(c, loc);
+    const trait = sourceDuTraitA(c, loc, cat);
     return pieces[loc] + (trait?.portee && !exemptee(trait.matiere) ? trait.pa : 0);
   }));
 }

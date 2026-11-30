@@ -17,7 +17,7 @@ import {
   catalogueDesEngins, characteristics, species, classes, careers, careerLevels, skills, talents, etats, maladies, traits,
   qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, eyes, hairs, stars, locations, books, raceAppearance, planDeBestiaire, gods, structures,
   materials, terrains, buildings, apparences, gabarits, gardeRobe, presetsDePersonnage,
-  pregens, oups, interludeEvents, peripeties, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, details, semencesDeScene, defautsDeCompilation, names, allAxes,
+  pregens, oups, interludeEvents, peripeties, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, rangeesDesSites, mutationNature, especesCrb, details, semencesDeScene, defautsDeCompilation, names, allAxes,
   calendarMonths, calendarIntercalary, calendarWeekdays, calendarPhases, weather, weatherConditions, symptoms,
   massBattleStructures, massBattleHazards, massBattleMightModifiers, massBattlePowerEstimate,
   vehicles, celestialHouses, groups, psychologies, seaShanties, crewRoles, crewTestTypes, shipStations, NAVAL_TRAITS,
@@ -46,7 +46,7 @@ import { SCHEMA_DEFS } from './schemas/_registry.generated';
 import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import { CLES_DE_DATASET, DATASET_DE_LA_CATEGORIE, ESPACES_DU_FICHIER, type CleDeDataset } from './schemas/_cles-de-dataset.generated';
 import type { CollectionDuDataset } from './schemas/_catalogue.generated';
-import { bumperDataset, memoParVersion } from './versionDataset';
+import { bumperDataset, memoParVersion, versionDuDataset } from './versionDataset';
 import type { EntreeVivante } from './schemas/datasets';
 import { critiqueEntries, type CritEntry } from './criticals';
 import { SHIP_CRITICAL_TABLES, RIVER_CRIT_SET } from './shipCriticals';
@@ -216,6 +216,7 @@ const ARRAYS = {
   imparfaiteMineureVdm: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-mineure-vdm'),
   imparfaiteMajeureVdm: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-majeure-vdm'),
   colereDesDieux: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-colere'),
+  citesTemples: rangeesDesSites,
   // Enjeux des cascades (`stakes.json`, tableau RACINE, #1681) : le fichier disque est DÉRIVÉ de
   // l'`exposition.edit` du def.
   stakes: STAKES,
@@ -594,7 +595,12 @@ export function repriseDuDatasetObjet(cle: ObjectDatasetKey): () => void {
   };
 }
 
-/** Réinitialise tous les datasets (tableaux ET objets) au seed d'origine (JSON app-owned). */
+/** La version de chaque dataset-tableau à sa dernière pose du seed : toute écriture de son contenu passe par le
+ *  seam, qui le versionne. #5416 */
+const versionAuSeed = new Map<DatasetKey, number>(DATASET_KEYS.map((k) => [k, versionDuDataset(k)]));
+
+/** Réinitialise tous les datasets (tableaux ET objets) au seed d'origine (JSON app-owned) ; un dataset-tableau
+ *  qu'aucune écriture n'a versionné depuis sa dernière pose du seed le porte déjà, et reste en place. */
 export function resetData(): void {
   for (const [fichier, graine] of GRAINE_EN_TETE)
     for (const [ancetre, champs] of graine) {
@@ -603,10 +609,12 @@ export function resetData(): void {
       for (const [c, v] of Object.entries(champs)) poserEnPlace(noeud, c, structuredClone(v));
     }
   for (const k of DATASET_KEYS) {
+    if (versionDuDataset(k) === versionAuSeed.get(k)) continue;
     const arr = ARRAYS[k] as unknown[];
     arr.splice(0, arr.length, ...structuredClone(SEED[k]));
     gelerLesEntrees(arr);
     bumperDataset(k);
+    versionAuSeed.set(k, versionDuDataset(k));
   }
   for (const k of OBJECT_DATASET_KEYS) setObjectDataset(k, structuredClone(OBJECT_SEED[k]) as never);
 }

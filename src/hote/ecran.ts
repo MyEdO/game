@@ -91,7 +91,7 @@ import { elision, estUneCle, pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { ordreEnVue, type Projection } from './projection';
 import { CHOIX_EN_BOUTONS, type FenetreADessiner } from './gestes';
-import { redigerLEntree, redigerSansRattache, tonDeLEntree } from './journal';
+import { libelleDeLObjetRecu, redigerLEntree, redigerSansRattache, tonDeLEntree } from './journal';
 import { redigerLeDocument } from './document';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
 import type { ContenuDUnJeu } from './contenu';
@@ -1034,6 +1034,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
     case 'standing': return puce(`${cle}/standing/${i}`, t('ecran.standing'), libelleDuStatut(f.statut), null, ton);
     case 'trainDeVie': return puce(`${cle}/trainDeVie/${i}`, t('ecran.trainDeVie'), `−${formatMoney(fromBrass(-f.valeur))}`, null, ton);
     case 'prix': return puce(`${cle}/prix/${i}`, t(`ecran.prix.${f.sens}`), t('ecran.prix.pourcent', { variation: avecSigne(f.valeur) }), null, ton);
+    case 'acquisition': return puce(`${cle}/acquisition/${i}`, libelleDeLObjetRecu(f.objet), avecSigne(f.valeur), null, ton);
     case 'objet': return puce(`${cle}/objet/${i}`, 'arme' in f.objet ? t('ecran.objet.arme') : t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, porteurParId(etat, f.cible)?.bodyShape) }), t(`ecran.objet.${f.issue}`), null, ton);
   }
 }

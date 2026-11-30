@@ -1,7 +1,10 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ajusterTraitsDuProfil, weaponFromTrait, renderWeaponsFromTraits, weaponsFromTraits } from './creatureEquip';
-import { emptyArmour, hydratePoste, itemFromTrappingById, mannedPosteWeapon, recomputeLoadout, formeResolue } from './items';
+import { apparencesCandidates, emptyArmour, hydratePoste, itemFromTrappingById, mannedPosteWeapon, recomputeLoadout, formeResolue } from './items';
+import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
+import { RACINE_D_APPARENCE } from '../data/schemas/grammaire/sousListes';
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { Combatant, ItemInstance, Weapon } from './types';
 import { armourPhysiqueAt } from './armourBypass';
 import { LOCALISATIONS_DE_COUP } from './types';
@@ -68,6 +71,15 @@ describe('creatureEquip — dérivation traits → armes (source unique de l’a
     expect(w).not.toBeNull();
     expect(w?.label).toBe('Griffes');
     expect(formeResolue(w!)).toBeUndefined();
+  });
+
+  it('l’arme générique d’un Trait d’arme porte la forme du Trait, sauf l’attaque naturelle (#5409)', () => {
+    const [forme] = idsDeLaSousListe('apparence', RACINE_D_APPARENCE, catalogueDuProcessus());
+    const shape = { id: forme as Id<'apparence', typeof RACINE_D_APPARENCE> };
+    expect(formeResolue(weaponFromTrait(t({ id: 'arme', value: 7, shape }))!)).toBe(forme);
+    expect(formeResolue(weaponFromTrait(t({ id: 'arme', arg: 'Arme de sonde', value: 7, shape }))!)).toBe(forme);
+    expect(formeResolue(weaponFromTrait(t({ id: 'a-distance', value: 8, range: 50, shape }))!)).toBe(forme);
+    expect(apparencesCandidates(weaponFromTrait(t({ id: 'arme', arg: 'Griffes de sonde', value: 5, natural: true, shape }))!)).toEqual([]);
   });
 
   it('trait non-armement (ex. Vol) → null', () => {

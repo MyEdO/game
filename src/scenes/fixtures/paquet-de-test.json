@@ -187,7 +187,9 @@
      "id": "rencontre-de-test",
      "members": [
       {
-       "entityId": "adversaire-de-test",
+       "entityId": {
+        "id": "adversaire-de-test"
+       },
        "side": "ennemi"
       }
      ]
@@ -1300,11 +1302,15 @@
      "id": "rencontre-de-l-editeur",
      "members": [
       {
-       "entityId": "membre-de-l-editeur-1",
+       "entityId": {
+        "id": "membre-de-l-editeur-1"
+       },
        "side": "ennemi"
       },
       {
-       "entityId": "membre-de-l-editeur-2",
+       "entityId": {
+        "id": "membre-de-l-editeur-2"
+       },
        "side": "ennemi"
       }
      ]

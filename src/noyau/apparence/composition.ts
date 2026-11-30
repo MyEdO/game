@@ -7,7 +7,8 @@
  * `presetDeComposition` rend son entrée JSON, l'enveloppe d'un preset reprise, et les fautes de son schéma.
  */
 import { z } from 'zod';
-import type { TrappingData } from '../../data';
+import { findCouleurById, type TrappingData } from '../../data/index';
+import type { Slot } from '../../lib/palette';
 import type { HitLocation } from '../../engine/types';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import { entityAppearanceSchema, type Couleurs, type FormesDeTete } from '../../data/schemas/grammaire/valeurs';
@@ -111,10 +112,21 @@ export interface Portee {
   teinte?: string;
 }
 
+/** La couleur `#rrggbb` de chaque emplacement de palette (`SLOTS`) qu'une palette colore. */
+export type Palette = Partial<Record<Slot, string>>;
+
+/** La palette de `couleurs`, chacune résolue au nuancier sous `cat` (`findCouleurById`), à étaler : absente sans couleur. */
+export function paletteDesCouleurs(couleurs: Couleurs, cat: Catalogue): Pick<PorteeDeComposition, 'palette'> {
+  const entrees = Object.entries(couleurs) as [Slot, { id: string } | undefined][];
+  const palette: Palette = Object.fromEntries(entrees.flatMap(([slot, c]) => (c ? [[slot, findCouleurById(c.id, cat)!.color]] : [])));
+  return Object.keys(palette).length ? { palette } : {};
+}
+
 /** Ce que porte un corps, et ce corps : son sexe, sa corpulence (absente, le corps neutre), sa palette et les formes de
  *  sa tête. */
 export interface PorteeDeComposition extends Pick<Composition, 'sex' | 'build'> {
-  couleurs?: Couleurs;
+  /** La couleur `#rrggbb` de chaque emplacement que colorent ses couleurs (`paletteDesCouleurs`) ; absente sans couleur. */
+  palette?: Palette;
   /** Par forme de la tête (`NOMS_DES_FORMES_DE_TETE`, #4413), son poids ; absente, 0. */
   formesDeTete?: FormesDeTete;
   portees: Portee[];
@@ -154,6 +166,14 @@ export function porteesDeLaTenue(tenue: TenueId, variantes: VariantesDePieces = 
   return portees(piecesDEnsemble(habille, cat), variantes, par(habille, cat), undefined, cat);
 }
 
+/** La coiffure portée sous le catalogue reçu. */
+export function porteeDeLaCoiffure(coiffure: Composition['coiffure'], cat: Catalogue): Portee | undefined {
+  return coiffure && {
+    cle: { champ: 'coiffure', id: coiffure.id },
+    label: ligneDeGardeRobe('coiffure', coiffure.id, cat)?.label ?? coiffure.id,
+  };
+}
+
 /** Le Groupe d'armure `id` sous `cat`, s'il en désigne un. */
 export function groupeDArmureDe(id: string | null | undefined, cat: Catalogue) {
   const groupe = entreeDe('weaponGroups', id, cat);
@@ -166,7 +186,7 @@ export const teinteDeLObjet = (o: { teinte?: string; subType?: string | null }, 
 
 /** Un objet porté : ce qui le nomme au rapport, son trapping, ses apparences candidates (`apparencesCandidates`, `candidatsDApparenceDObjet` :
  *  la racine en dernière entrée ; vide, aucune), sa prise s'il est tenu, le rangement que sa composition choisit
- *  (`rangementsObjets`), les localisations qu'il couvre, à défaut celles de son trapping, et sa teinte
+ *  (`rangementsObjets`) ou que sa forme donne (`emplacementsDeRangement`), les localisations qu'il couvre, à défaut celles de son trapping, et sa teinte
  *  (`teinteDeLObjet`). */
 export interface ObjetPorte {
   nom: string;
@@ -203,15 +223,17 @@ export function porteesDesObjets(objets: readonly ObjetPorte[], variantes: Varia
 /** Ce que porte `composition` : sa tête, sa coiffure, les pièces de l'ensemble de sa tenue puis ses `pieces` (D6(b)), puis
  *  chaque objet, tenu puis porté (`porteesDesObjets`), son apparence choisie (`apparencesObjets`), à défaut sa forme, à son
  *  rangement choisi (`rangementsObjets`) s'il n'est pas tenu ; les pièces sous leurs variantes (`variantesPieces`) ; les
- *  facteurs de son gabarit, le corps qu'elle habille, ses couleurs : celles de sa race de rendu, chacune remplacée par
- *  la sienne (#4379), et les formes de sa tête (#4413). */
+ *  facteurs de son gabarit et les formes de sa tête (#4413). Sa coiffure vient de la composition ou de sa tenue, sa
+ *  palette superpose la race de rendu, la tenue et la composition (`paletteDesCouleurs`). */
 export function porteeDeComposition(composition: Composition, cat: Catalogue = catalogueDuProcessus()): PorteeDeComposition {
   const race = entreeDe('raceAppearance', composition.race.id, cat);
   if (!race) throw new Error(`porteeDeComposition : « ${composition.race.id} » n'est aucune race de \`raceAppearance.json\`.`);
   const liste: Portee[] = [{ cle: { champ: 'tete', id: composition.tete.id }, label: ligneDeGardeRobe('tete', composition.tete.id, cat)?.label ?? composition.tete.id }];
-  if (composition.coiffure) liste.push({ cle: { champ: 'coiffure', id: composition.coiffure.id }, label: ligneDeGardeRobe('coiffure', composition.coiffure.id, cat)?.label ?? composition.coiffure.id });
+  const tenue = ligneDeGardeRobe('tenue', composition.tenue?.id, cat);
+  const coiffure = porteeDeLaCoiffure(composition.coiffure ?? tenue?.coiffure, cat);
+  if (coiffure) liste.push(coiffure);
   const { variantesPieces } = composition;
-  if (composition.tenue) liste.push(...porteesDeLaTenue(composition.tenue.id, variantesPieces, cat));
+  if (tenue) liste.push(...porteesDeLaTenue(tenue.id, variantesPieces, cat));
   liste.push(...portees(composition.pieces ?? [], variantesPieces, undefined, undefined, cat));
   const objet = (id: Id<'trapping'>, prise?: string): ObjetPorte => {
     const rangement = composition.rangementsObjets?.[id]?.id;
@@ -224,7 +246,6 @@ export function porteeDeComposition(composition: Composition, cat: Catalogue = c
     cat,
   );
   const { sex, build, formesDeTete } = composition;
-  const couleurs = { ...race.couleurs, ...composition.couleurs };
   return {
     portees: [...liste, ...objets.portees],
     rapport: objets.rapport,
@@ -232,7 +253,7 @@ export function porteeDeComposition(composition: Composition, cat: Catalogue = c
     facteurs: facteursDeComposition(composition.gabarit?.id as GabaritId | undefined, race, undefined, cat),
     sex,
     ...(build === undefined ? {} : { build }),
-    ...(Object.keys(couleurs).length ? { couleurs } : {}),
+    ...paletteDesCouleurs({ ...race.couleurs, ...tenue?.couleurs, ...composition.couleurs }, cat),
     ...(formesDeTete ? { formesDeTete } : {}),
   };
 }

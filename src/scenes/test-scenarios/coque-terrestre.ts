@@ -19,7 +19,7 @@ export const scenario: TestScenario = {
     'Une diligence posée dans un pré par référence à son type : son modèle au monde, au centre de son empreinte, à sa ' +
     'taille réelle, sans nom flottant ; au premier pas, le combat, où elle reste un seul modèle, immobile.',
   partyNote: 'Faites un pas vers l’est : le combat s’ouvre, la diligence et un brigand en face.',
-  construire: (idNeuf) => ({
+  construire: (idNeuf, cat) => ({
     party: tousLesHerosDeScenario(idNeuf),
     scene: buildScene({
       id: 'coque-terrestre',
@@ -41,10 +41,10 @@ export const scenario: TestScenario = {
         {
           id: 'enc-diligence',
           hidden: true,
-          members: [{ entityId: 'diligence', side: 'ennemi' }],
+          members: [{ entityId: { id: 'diligence' }, side: 'ennemi' }],
           enemies: [{ creature: { id: 'humain' }, pos: { x: 10, y: 4 }, label: 'Brigand' }],
         },
       ],
-    }),
+    }, cat),
   }),
 };

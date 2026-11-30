@@ -18,6 +18,9 @@ import { METRES_PER_LEVEL } from './monde/relief';
 import type { WorldMap, MapPlace, PlacePoi } from './worldMap';
 import type { SeatAssignments } from './monde/seating';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
+import { catalogueDuBanc } from './banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 function base() {
   const s = emptyScene('scene-test', 5, 5);
@@ -28,7 +31,7 @@ const msgs = (w: Warning[]) => w.map((x) => x.message);
 
 describe('validateScene', () => {
   it('le verdict de l’éditeur suit les objets de campagne, y compris quand seul le narratif change', () => {
-    const objet = objetDeCampagne({ id: 'hache-du-projet', shape: { id: 'hache' }, formChoices: ['hache'] });
+    const objet = objetDeCampagne({ id: 'hache-du-projet', shape: { id: 'hache' }, formChoices: ['hache'] }, CAT);
     const narratif = { ...emptyNarratif(), objets: [objet] };
     const s = base();
     s.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 },
@@ -39,7 +42,7 @@ describe('validateScene', () => {
     expect(change.some((w) => w.message.includes(objet.id) && w.message.includes('hache_naine'))).toBe(true);
   });
   it('avec un narratif, un objet donné ni au catalogue ni dans la campagne est refusé, à son lieu', () => {
-    const narratif = { ...emptyNarratif(), objets: [objetDeCampagne()] };
+    const narratif = { ...emptyNarratif(), objets: [objetDeCampagne({}, CAT)] };
     const s = base();
     s.entities.push({ id: 'coffre', kind: 'prop', decor: { id: 'coffre' }, pos: { x: 2, y: 2 },
       usable: { actions: [{ id: 'ouvrir', label: 'Ouvrir', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'giveTrapping', objet: { id: 'objet-fantome' } }] } } }] } });
@@ -709,34 +712,34 @@ describe('validateScene — assise authorée (`Scene.seatAssignments`)', () => {
   }
 
   it('assise saine (PNJ posé sur l’abord de sa place) = 0 avertissement', () => {
-    expect(validateScene([attable({ 'table-1': { 'place-1': { kind: 'entite', entityId: 'pnj-1' } } })])).toEqual([]);
-    expect(validateScene([attable({ 'table-1': { 'place-4': { kind: 'entite', entityId: 'pnj-1' } } }, ABORD.ouest)])).toEqual([]);
+    expect(validateScene([attable({ 'table-1': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-1' } } } })])).toEqual([]);
+    expect(validateScene([attable({ 'table-1': { 'place-4': { kind: 'entite', entityId: { id: 'pnj-1' } } } }, ABORD.ouest)])).toEqual([]);
   });
 
   it('meuble, place et personnage inexistants portent chacun leur erreur NOMMÉE', () => {
-    const absent = attable({ 'nulle-part': { 'place-1': { kind: 'entite', entityId: 'pnj-1' } } });
+    const absent = attable({ 'nulle-part': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-1' } } } });
     expect(msgs(validateScene([absent])).some((m) => /« nulle-part\/place-1 ».*« pnj-1 ».*aucun décor/.test(m))).toBe(true);
 
-    const place = attable({ 'table-1': { plafond: { kind: 'entite', entityId: 'pnj-1' } } });
+    const place = attable({ 'table-1': { plafond: { kind: 'entite', entityId: { id: 'pnj-1' } } } });
     expect(msgs(validateScene([place])).some((m) => /« table-1\/plafond ».*n'offre pas de place « plafond »/.test(m))).toBe(true);
 
-    const corps = attable({ 'table-1': { 'place-1': { kind: 'entite', entityId: 'fantome' } } });
+    const corps = attable({ 'table-1': { 'place-1': { kind: 'entite', entityId: { id: 'fantome' } } } });
     expect(msgs(validateScene([corps])).some((m) => /« table-1\/place-1 ».*aucun personnage « fantome »/.test(m))).toBe(true);
   });
 
   it('un PNJ assis POSÉ ailleurs que sur l’ABORD de sa place est une erreur qui dit les deux cases', () => {
-    const w = validateScene([attable({ 'table-1': { 'place-1': { kind: 'entite', entityId: 'pnj-1' } } }, { x: 4, y: 0 })]);
+    const w = validateScene([attable({ 'table-1': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-1' } } } }, { x: 4, y: 0 })]);
     expect(w.some((x) => x.refId === 'pnj-1' && /est posé en \(4,0\) alors que l’abord de sa place est en \(2,1\)/.test(x.message))).toBe(true);
   });
 
   it('un PNJ posé sur la case du MEUBLE est REFUSÉ (l’ancienne règle inversée ne doit pas revenir)', () => {
-    const w = validateScene([attable({ 'table-1': { 'place-1': { kind: 'entite', entityId: 'pnj-1' } } }, { x: 2, y: 2 })]);
+    const w = validateScene([attable({ 'table-1': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-1' } } } }, { x: 2, y: 2 })]);
     expect(w.some((x) => x.refId === 'pnj-1' && /est posé en \(2,2\) alors que l’abord de sa place est en \(2,1\)/.test(x.message))).toBe(true);
   });
 
   it('chaque place a SON abord : la même `pos` ne vaut pas pour deux places différentes', () => {
     // `pnj-1` posé sur l'abord NORD mais affecté à l'EST → refus nommant l'abord de l'est.
-    const w = validateScene([attable({ 'table-1': { 'place-2': { kind: 'entite', entityId: 'pnj-1' } } }, ABORD.nord)]);
+    const w = validateScene([attable({ 'table-1': { 'place-2': { kind: 'entite', entityId: { id: 'pnj-1' } } } }, ABORD.nord)]);
     expect(w.some((x) => x.refId === 'pnj-1' && /« table-1\/place-2 ».*\(2,1\).*l’abord de sa place est en \(3,2\)/.test(x.message))).toBe(true);
   });
 
@@ -788,12 +791,12 @@ describe('validateScene — une écriture rend les avertissements d’une valida
   /** Un projet de deux scènes bâties (relais à étage, fenêtre sur les écuries), reliées par sa carte du monde, et
    *  un narratif qui porte un objet de campagne. */
   const projetDeTest = () => {
-    const scenes = [relaisAEtage(), fenetreEcuries.construire(idsDeTest).scene];
+    const scenes = [relaisAEtage(CAT), fenetreEcuries.construire(idsDeTest, CAT).scene];
     const worldMap: WorldMap = {
       id: 'carte-de-test', label: 'Carte de test', routes: [],
       places: scenes.map((scene, i) => ({ id: `lieu-${i}`, label: scene.label, pos: { x: i, y: 0 }, scene: { id: scene.id } })),
     };
-    return { scenes, worldMap, narratif: { ...emptyNarratif(), objets: [objetDeCampagne()] } };
+    return { scenes, worldMap, narratif: { ...emptyNarratif(), objets: [objetDeCampagne({}, CAT)] } };
   };
 
   /** Les retouches de l'éditeur sur la première scène du projet, par ses écrivains réels, et une écriture au
@@ -896,7 +899,7 @@ describe('validateScene — l’empreinte d’un membre se juge hors de son prop
   const cour = (...decors: Scene['entities']): Scene => {
     const s = emptyScene('cour', 12, 10);
     s.entities = [{ id: 'dil', kind: 'personnage', vehicule: { id: 'diligence' }, pos: { x: 4, y: 4 } }, ...decors];
-    s.encounters = [{ id: 'enc', members: [{ entityId: 'dil' }] }];
+    s.encounters = [{ id: 'enc', members: [{ entityId: { id: 'dil' } }] }];
     return s;
   };
 

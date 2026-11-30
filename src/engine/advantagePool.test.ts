@@ -8,7 +8,7 @@ import {
   hasStealAdvantage, stealsOneAdvantage, advantageTransferWeight, reloadGrantsAssessAdvantage,
   fearSizeAsMount, shieldAdvantageLevel,
 } from './combatFeatures/dispatch';
-import { setRule, resetRule } from './policy';
+import { resetRule, setRule } from './policy';
 import type { Combatant } from './types';
 import { itemFromTrappingById, weaponFromItem } from './items';
 

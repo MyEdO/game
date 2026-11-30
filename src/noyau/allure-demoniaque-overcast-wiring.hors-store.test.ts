@@ -23,6 +23,7 @@ import { withPreRollFixedDie } from './combatFlow';
 import { battleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
+import { composerLeJeu } from '../hote/catalogue';
 
 let banc: Banc;
 describe('Câblage — pas de Surincantation Durée → rollTable.extraRollsPerStep (feuille on:target, non-missile)', () => {
@@ -119,7 +120,7 @@ describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
     h.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 5 }];
     const banc = ouvrirLeBanc({
       desFixes: true,
-      reglesMaison: { 'magie-vdm-incantation': false },
+      catalogue: composerLeJeu({ 'magie-vdm-incantation': false }),
       etat: { party: [h] },
     });
     const jeu = banc.getState;

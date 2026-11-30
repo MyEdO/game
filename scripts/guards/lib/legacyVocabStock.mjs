@@ -70,13 +70,6 @@ export const LEGACY_VOCAB_SITES = [
     date: "2026-08-23",
   },
   {
-    fichier: "src/noyau/shipwreck.ts",
-    motif: "legacy",
-    ancre: "MDG 13 l.674 « corps et biens ») ; sans correspondance, la purge legacy `vessel:null` ci-dessus reste",
-    lot: "L1b #1467 / L5",
-    date: "2026-08-23",
-  },
-  {
     fichier: "src/data/aa-base-weapons.test.ts",
     motif: "désormais",
     ancre: "Cimeterre/Dague ballock (#563 Lot 2) : l'ancre porte désormais le folio de la PROSE (90, règle 5),",
@@ -94,13 +87,6 @@ export const LEGACY_VOCAB_SITES = [
     fichier: "src/data/champs-declares-parite.test.ts",
     motif: "désormais",
     ancre: "(`t.id === 'arme'`, `t.id !== 'bestial'`, `builtinId === 'mains-nues'`…). Ils vivent désormais sur",
-    lot: "L7 désormais",
-    date: "2026-09-26",
-  },
-  {
-    fichier: "src/data/champs-declares-parite.test.ts",
-    motif: "désormais",
-    ancre: "désormais DÉCLARÉ sur l'entrée marqueur, lu par `isTradeHubEntry` (`engine/cargo.ts`).",
     lot: "L7 désormais",
     date: "2026-09-26",
   },

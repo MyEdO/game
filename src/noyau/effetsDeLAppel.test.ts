@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ligneDeTexte } from '../engine/journal';
 import { effetsDeLAppel, SONS_DE_LA_PARTIE, TEINTE_DU_CRITIQUE, TEINTE_DU_FLOTTANT, type Effet } from './effetsDeLAppel';
 import { sonDEffet } from '../data/schemas/sons/registre';
@@ -8,17 +9,76 @@ import type { AttackResult } from '../engine/combat';
 import type { CastResult, MissileResult } from '../engine/magic';
 import type { Weapon } from '../engine/types';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
 const arme = (w: Partial<Weapon>): Weapon => ({ label: 'arme', type: 'melee', damage: { flat: 0 }, qualities: [], ...w }) as Weapon;
 const coup = (r: Partial<AttackResult>): AttackResult => ({ hit: true, critical: false, ...r }) as AttackResult;
 const incantation = (r: Partial<MissileResult>): CastResult & Partial<MissileResult> => ({ cast: true, roll: 10, target: 50, sl: 4, isCritical: false, isFumble: false, log: ligneDeTexte(''), ...r }) as CastResult & Partial<MissileResult>;
 const emis = (payload: ChargeDAttaque): Evenement => ({ type: 'emis', evt: 'anim_attack', payload });
+const SOURCE = { book: 'livre-de-test', page: 1 };
+const CATALOGUE = catalogueDeTest({
+  'rendus.json': [
+    {
+      id: 'canon', type: 'rendus', label: 'Canon', couleur: '#a03923', departVisuel: 'eclair-de-bouche',
+      departSon: { id: 'canon' }, projectile: 'boulet', vitesseMs: 90, cloche: 0.04, impactVisuel: 'explosion',
+      impactSon: { id: 'explosion' },
+    },
+    {
+      id: 'arc', type: 'rendus', label: 'Arc', couleur: '#345678', departSon: { id: 'arc' },
+      projectile: 'fleche', vitesseMs: 45, cloche: 0.03,
+    },
+    {
+      id: 'arme-blanche', type: 'rendus', label: 'Lame', couleur: '#654321', impactSon: { id: 'tranche' },
+      paradeVisuel: 'etincelles', paradeSon: { id: 'parade' },
+    },
+    { id: 'attaque-naturelle', type: 'rendus', label: 'Morsure', couleur: '#b04030' },
+    { id: 'jet', type: 'rendus', label: 'Jet', couleur: '#ab8967' },
+    { id: 'sort-arcane', type: 'rendus', label: 'Vents', couleur: '#9b7bff' },
+    {
+      id: 'sort-de-feu', type: 'rendus', label: 'Sort de feu', couleur: '#ab1234',
+      impactVisuel: 'gerbe-de-flammes', impactSon: { id: 'sort-feu' },
+    },
+    { id: 'priere', type: 'rendus', label: 'Prière', couleur: '#efefef', departVisuel: 'canalisation', impactVisuel: 'halo' },
+  ],
+  'weaponGroups.json': [
+    { id: 'armes-de-siege', type: 'weaponGroups', label: 'Siège', kind: 'weapon', maniement: 'arme_feu', siege: true, rendu: { id: 'jet' } },
+    { id: 'arc', type: 'weaponGroups', label: 'Arcs', kind: 'weapon', combat: 'distance', maniement: 'arc', rendu: { id: 'arc' } },
+  ],
+  'siege-engines.json': [
+    {
+      id: 'canon-petit', type: 'siege-engines', label: 'Pièce de siège', categorie: 'distance', subType: { id: 'armes-de-siege' },
+      rendu: { id: 'canon' }, qualities: [], availability: 'commune', price: { gold: 0, silver: 0, brass: 0 }, source: SOURCE,
+    },
+  ],
+  'domains.json': [
+    { id: 'feu', type: 'domains', label: 'Feu', couleur: '#ff5a2a', rendu: { id: 'sort-de-feu' } },
+  ],
+  'spells.json': [
+    {
+      id: 'cauteriser', type: 'spells', label: 'Trait de feu', family: 'arcane', domainId: { id: 'feu' },
+      ecole: '', subType: null, cn: null, range: null, target: null, duration: null, desc: '', source: SOURCE,
+    },
+    {
+      id: 'drain', type: 'spells', label: 'Drain', family: 'mineure', missile: true,
+      ecole: 'Magie mineure', subType: null, cn: 0, range: { kind: 'touch' }, target: { kind: 'count', n: 1 },
+      duration: { kind: 'instant' }, desc: '', source: SOURCE,
+    },
+    {
+      id: 'benediction-de-bataille', type: 'spells', label: 'Bénédiction', family: 'beni',
+      ecole: '', subType: null, cn: null, range: null, target: null, duration: null, desc: '', source: SOURCE,
+    },
+  ],
+  'etats.json': [
+    { id: 'en-flammes', type: 'etats', label: 'En flammes', marqueCouleur: '#123456', source: SOURCE },
+  ],
+});
+
 /** Un combat du groupe, chacun en vue (`campOf`, `src/noyau/visionDuGroupe.ts`) : `a` à 5 cases de `b` (10 m sur une
  *  scène de 2 m par case), `loin` à 500 cases, `hors` hors du plateau ; sa scène de 3 × 1 cases, au sol à 0 m sur la
  *  couche 0, et sur la couche 1 un pont à 3 m au-dessus de sa dernière case. Ce que le groupe ne voit pas :
  *  `visionDuGroupe.hors-store.test.ts`. */
 const SCENE = { metresPerTile: 2, dimensions: { w: 3, h: 1 }, layers: [{ z: 0, height: [0, 0, 0] }, { z: 1, height: [0, 0, 3] }] };
-const ETAT = { party: [], scene: SCENE, battle: { combatants: [{ id: 'a', kind: 'heros', pos: { x: 0, y: 0 } }, { id: 'b', kind: 'heros', pos: { x: 3, y: 4 } }, { id: 'loin', kind: 'heros', pos: { x: 300, y: 400 } }, { id: 'hors', kind: 'heros', pos: undefined }] } } as unknown as Jeu;
+const ETAT = { catalogue: CATALOGUE, party: [], scene: SCENE, battle: { combatants: [{ id: 'a', kind: 'heros', pos: { x: 0, y: 0 } }, { id: 'b', kind: 'heros', pos: { x: 3, y: 4 } }, { id: 'loin', kind: 'heros', pos: { x: 300, y: 400 } }, { id: 'hors', kind: 'heros', pos: undefined }] } } as unknown as Jeu & CatalogueDeLaPartie;
 const unSeul = (e: Evenement): Effet => {
   const effets = effetsDeLAppel(ETAT, [e]);
   expect(effets).toHaveLength(1);
@@ -103,6 +163,25 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
 
   it('un État gagné flotte sur son porteur, à son nom', () => {
     expect(unSeul({ type: 'etatGagne', porteur: 'b', etat: 'en-flammes' })).toEqual({ quoi: 'flottant', sur: 'b', case: null, flottant: { genre: 'etat', texte: 'En flammes', couleur: TEINTE_DU_FLOTTANT.etat, critique: false } });
+  });
+
+  it('le même tir et le même État gagné suivent le catalogue de la partie à chaque appel', () => {
+    const autreCatalogue = catalogueDeTest({
+      'rendus.json': [{ id: 'arc', type: 'rendus', label: 'Arc', couleur: '#8246ac' }],
+      'weaponGroups.json': [{ id: 'arc', type: 'weaponGroups', label: 'Arcs', kind: 'weapon', combat: 'distance', maniement: 'arc', rendu: { id: 'arc' } }],
+      'etats.json': [{ id: 'en-flammes', type: 'etats', label: 'Braises', marqueCouleur: '#8246ac', source: SOURCE }],
+    });
+    const evenements: Evenement[] = [
+      emis({ kind: 'distance', from: 'a', to: 'b', defense: 'aucune', result: coup({}), weapon: arme({ type: 'distance', subType: 'arc' }) }),
+      { type: 'etatGagne', porteur: 'b', etat: 'en-flammes' },
+    ];
+    const rendu = (catalogue: typeof CATALOGUE) => effetsDeLAppel({ ...ETAT, catalogue }, evenements);
+    const premier = [{ quoi: 'coup', couleur: '#345678' }, { quoi: 'flottant', flottant: { texte: 'En flammes' } }];
+    expect(rendu(CATALOGUE)).toMatchObject(premier);
+    expect(rendu(autreCatalogue)).toMatchObject([
+      { quoi: 'coup', couleur: '#8246ac' }, { quoi: 'flottant', flottant: { texte: 'Braises' } },
+    ]);
+    expect(rendu(CATALOGUE)).toMatchObject(premier);
   });
 
   it('un déplacement rend son chemin, avant ses pas : chaque case à sa couche, les mètres qui la séparent de la précédente, pont et saut compris (#3822)', () => {

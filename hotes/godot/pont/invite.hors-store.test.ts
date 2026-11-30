@@ -15,8 +15,6 @@ import {
   horlogeVirtuelle,
   OPTIONAL_RULES,
   pointDeRepriseAGarder,
-  poserLesReglesMaisonPersistees,
-  ruleOverrides,
   type LigneDuJournal,
 } from '../../../src/noyau/index';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../../src/noyau/coop';
@@ -27,7 +25,8 @@ import { armerLeCarreau, lancerLeCarreau, repondantDuContreSort } from '../../..
 import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import type { ZonesDuSalon } from '../../../src/hote/salon';
-import type { Bouton, Element, Entite, Ligne } from '../../../src/hote/elements';
+import type { Bouton, Curseur, Element, Entite, Ligne } from '../../../src/hote/elements';
+import type { ZonesDesReglages } from '../../../src/hote/reglages';
 import { t } from '../../../src/i18n';
 import { testScene } from '../../../src/scenes/test-fixture';
 import { campagneDeTest, contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
@@ -62,7 +61,6 @@ afterEach(() => {
   if (courant) courant('salon', { salon: 'quitter' });
   courant = null;
   resetCadence();
-  poserLesReglesMaisonPersistees({});
   vi.useRealTimers();
 });
 
@@ -101,11 +99,18 @@ async function hebergerAnna(appel: Appel) {
   return ws;
 }
 
-/** L'hôte `appel` quitté, sans socket ni règle maison. */
+/** L'hôte `appel` quitté, sans socket. */
 function quitterLHote(appel: Appel) {
   expect(appel('quitter')).toEqual({ ok: true });
   FakeSocket.instances = [];
-  poserLesReglesMaisonPersistees({});
+}
+
+/** Le plafond d'Avantage que montrent les réglages de `appel` : celui du catalogue de la partie ouverte, sinon celui
+ *  des règles du joueur. */
+function plafondDe(appel: Appel): number {
+  const { zones } = appel('reglages') as unknown as { zones: ZonesDesReglages };
+  const aplatir = (es: readonly Element[]): Element[] => es.flatMap((e) => (e.type === 'entite' ? [e, ...aplatir(e.elements)] : [e]));
+  return (aplatir(zones['reglages.regles']).find((e) => e.id === `regle/${PLAFOND.id}`) as Curseur).valeur;
 }
 
 /** Un hôte (règle maison PLAFOND à 12) qui a ouvert une partie et recruté deux prétirés : son `appel` et sa
@@ -323,7 +328,7 @@ describe('le pont rejoint un salon', () => {
       parInstantane.push(textesDuJournal(suiteDe(appel('nouvelles')).journal).length);
     }
     expect(parInstantane, 'le journal de l’hôte n’est pas arrivé').toEqual([0, 0, 0, 1]);
-    expect(ruleOverrides()[PLAFOND.id], 'témoin : les règles de l’hôte reçues').toBe(12);
+    expect(plafondDe(appel), 'les règles de l’hôte reçues ne composent pas le catalogue de l’invité').toBe(12);
     const [x, y] = vues[vues.length - 1][1] as number[];
     suiteDe(appel('jouer', { type: 'cliquerLaCase', args: [{ x, y: y + 1 }] }));
     expect(await intentionsParties(ws), 'le geste de l’invité n’est pas parti').toEqual([['cliquerLaCase', [{ x, y: y + 1 }]]]);
@@ -389,7 +394,7 @@ describe('le pont rejoint un salon', () => {
     const avant = [...stockage.contenu];
     expect(erreurDe(appel('lancer', { lancer: campagneDeTest.id }))).toEqual({ categorie: 'regle', message: t('party.guest.waiting') });
     expect(erreurDe(appel('reglages', { type: 'regle', args: [PLAFOND.id, 3] }))).toEqual({ categorie: 'regle', message: t('houseRules.lockedForGuest') });
-    expect(ruleOverrides()[PLAFOND.id], 'les règles de l’hôte ont changé').toBe(12);
+    expect(plafondDe(appel), 'les règles de l’hôte ont changé').toBe(12);
     expect([...stockage.contenu], 'le stockage du joueur a changé').toEqual(avant);
   });
 
@@ -413,12 +418,12 @@ describe('le pont rejoint un salon', () => {
     const ws = await assis(appel);
     await recevoir(ws, instantanes[instantanes.length - 1]);
     suiteDe(appel('nouvelles'));
-    expect(ruleOverrides()[PLAFOND.id]).toBe(12);
+    expect(plafondDe(appel)).toBe(12);
     ws.dropFromServer(4404, 'room fermée');
     expect(erreurDe(appel('vue')).message).toMatch(/^aucune partie/);
     expect(quitteeDe(appel('nouvelles'))).toEqual([t('coop.reason', { reason: 'room fermée' })]);
     expect(appel('nouvelles')).toEqual(RIEN);
-    expect(ruleOverrides()[PLAFOND.id], 'les règles de l’hôte restent').toBe(8);
+    expect(plafondDe(appel), 'les règles du joueur ont changé').toBe(8);
     expect(stockage.getItem(cleDEmplacement(contenuDeTest, AUTO_SLOT)), 'l’emplacement automatique du joueur écrasé').toBe(OCTETS_DU_JOUEUR);
     expect(gestes(zonesDe(appel))).toEqual(['heberger', 'rejoindre', 'fermer']);
   });
@@ -433,7 +438,7 @@ describe('le pont rejoint un salon', () => {
       expect(appel(...fin), fin[0]).toMatchObject({ ok: true });
       await vi.advanceTimersByTimeAsync(0);
       expect(ws.closedWith, fin[0]).not.toBeNull();
-      expect(ruleOverrides()[PLAFOND.id], fin[0]).toBe(8);
+      expect(plafondDe(appel), fin[0]).toBe(8);
       expect(stockage.getItem(cleDEmplacement(contenuDeTest, AUTO_SLOT)), fin[0]).toBe(OCTETS_DU_JOUEUR);
       if (fin[0] === 'quitter') expect(appel('nouvelles'), '`quitter` laisse une `quittee`').toEqual(RIEN);
       else expect(quitteeDe(appel('nouvelles'))).toEqual([]);

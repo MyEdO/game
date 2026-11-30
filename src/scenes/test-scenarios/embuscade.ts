@@ -5,6 +5,7 @@ import { buildScene } from '../../noyau/mapSpec';
 import { flowFromEffects } from '../../noyau/monde/flow';
 import type { Dialogue, Scene } from '../../noyau/monde/scene';
 import type { TestScenario } from './_shared';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * Le combat « complet » de référence (exploration → dialogue → 5 mutants, ch.2). Son groupe absorbe les
@@ -41,7 +42,7 @@ function groupe(idNeuf: FabriqueDId): Combatant[] {
  * Terrain EXPLICITE case-à-case (légende {R:route, B:bois}) : grand-route est-ouest (rangées 6-7),
  * forêt dense qui enferme la route au nord (rangées 0-2) et au sud (rangées 11-13), plus des îlots de bois.
  */
-function construireScene(): Scene {
+function construireScene(cat: Catalogue): Scene {
   const dialogues: Dialogue[] = [
     {
       id: 'dlg-ambush',
@@ -200,7 +201,7 @@ function construireScene(): Scene {
         ]),
       },
     ],
-  });
+  }, cat);
   return scene;
 }
 
@@ -215,6 +216,6 @@ export const scenario: TestScenario = {
     '(le Voleur, Destin 0 → cascade À Terre/Inconscient/mort), sauvetage par le Destin & Résilience (le Soldat), ' +
     "Action Soigner & arrêt d'Hémorragie (Prêtre) sur un allié qui tombe.",
   partyNote: 'Soldat (Destin) · Tueur nain · Prêtre (soigneur) · le Voleur (fragile, Destin 0)',
-  construire: (idNeuf) => ({ party: groupe(idNeuf), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: groupe(idNeuf), scene: construireScene(cat) }),
   // pas d'autoCombat : on entre en exploration, le trigger lance le dialogue puis le combat.
 };

@@ -19,7 +19,7 @@ import {
   ACTIONS, NAVAL_TRAITS, apparences, careers, conditionIds, crewRoles, findConditionById, findCreatureById, findSeaShantyById,
   findTrappingById, maneuvers, pregens, profilsStandard, shipStations, skills, spells, talents, trappingsInstanciables, TAVERN_GAMES,
 } from '../data';
-import { ACTIVITIES } from '../data';
+import { ACTIVITIES, rangeesDesSites } from '../data';
 import { cleDEntrainement, entrainementOptions, libelleDEntrainement, qualitesDArtisanat } from '../engine/activities';
 import { parseRefKey } from '../engine/careerSlots';
 import { libelleDePsy } from '../engine/psych/ciblage';
@@ -137,6 +137,10 @@ export type IdDeCondition = string;
 export type IdDeFaveur = string;
 /** Une Activité du catalogue (`activities.json`) : d'interlude, de préparation ou Scène de bataille. */
 export type IdDActivite = string;
+/** Une rangée de la table des sites (`sites.json`), par son id. Lustria 84 l.21-32 */
+export type IdDeRangeeDeSite = string;
+/** Une fouille qu'une rangée de la table des sites offre, par l'id de son Activité (`sites.json`). Lustria 84 l.44-51 */
+export type IdDeFouille = string;
 /** Un objet du catalogue (`trappings.json`). */
 export type IdDObjetDuCatalogue = string;
 /** Un Atout ou un Défaut qu'un ouvrage d'Artisanat peut viser (`qualitesDArtisanat`). */
@@ -369,6 +373,8 @@ export const DESIGNATIONS = {
   IdDeCondition: { mot: 'id d’État', lire: conditionIds, nom: (_s) => (id) => findConditionById(id)?.label ?? null },
   IdDeFaveur: { mot: 'id de Faveur', lire: (s) => ids(s.favors), nom: (_s) => sansNom },
   IdDActivite: { mot: 'id d’Activité', lire: () => ids(ACTIVITIES), nom: (_s) => parLabel(ACTIVITIES) },
+  IdDeRangeeDeSite: { mot: 'id de rangée de site', lire: () => ids(rangeesDesSites), nom: (_s) => parLabel(rangeesDesSites) },
+  IdDeFouille: { mot: 'id de fouille', lire: () => sansDoublon(rangeesDesSites.flatMap((r) => r.fouilles)), nom: (_s) => parLabel(ACTIVITIES) },
   IdDObjetDuCatalogue: { mot: 'id d’objet du catalogue', lire: () => ids(trappingsInstanciables()), nom: (_s) => (id) => findTrappingById(id)?.label ?? null },
   IdDeQualiteDArtisanat: { mot: 'id de qualité d’Artisanat', lire: () => [...qualitesDArtisanat().atouts, ...qualitesDArtisanat().defauts], nom: (_s) => sansNom },
   IdDAtoutOptionnel: { mot: 'id d’Atout au choix', lire: (s) => ids(atoutsDeLattaque(s)), nom: (s) => parLabel(atoutsDeLattaque(s)) },

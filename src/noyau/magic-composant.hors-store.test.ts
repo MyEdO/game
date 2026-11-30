@@ -182,7 +182,7 @@ describe('liaison d’un PNJ au spawn : ses Sorts connus dans l’ordre, en cycl
     banc.setState({ party: [mage()] });
     banc.getState().lancerLaScene(scene);
     banc.getState().lancerLeCombat(encounter.id);
-    const c = banc.getState().battle!.combatants.find((personnage) => personnage.id === encounter.members![0].entityId)!;
+    const c = banc.getState().battle!.combatants.find((personnage) => personnage.id === encounter.members![0].entityId.id)!;
     expect(composants(c).map((it) => it.sortLie)).toEqual([
       'flot-de-corruption', 'malediction-de-douleur-paralysante', 'menace-rampante', 'infecte-benediction',
     ]);

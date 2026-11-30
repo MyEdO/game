@@ -17,6 +17,10 @@ const ASSIGNATION_DE_DEF = /=\s*defDe\s*\(/g;
 /** Une déstructuration depuis `defDe(` : `const { shape } = defDe(n)`. */
 const DESTRUCTURATION_DE_DEF = /\{([^{}]*)\}\s*(?::[^=;]*)?=\s*defDe\s*\(/g;
 
+/** Ce que porte tout source où l'un des motifs ci-dessus mord : `_zod`, `_def`, ou `def`/`defDe` en mot entier
+ *  (un alias naît d'un `= defDe(`). #5416 */
+const PORTE_UNE_LECTURE = /\b_def\b|_zod|(?<![\w$])def(?:De)?(?![\w$])/;
+
 const echapper = (mot) => mot.replace(/[$]/g, '\\$');
 
 /**
@@ -92,8 +96,7 @@ function apresDefDe(code) {
  * @returns {{ ligne: number, extrait: string }[]}
  */
 export function lecturesDefZod(contenu, champs) {
-  // Tout accès contient `def`, y compris une lecture d’alias dont l’assignation contient `defDe`.
-  if (!contenu.includes('def')) return [];
+  if (!PORTE_UNE_LECTURE.test(contenu)) return [];
   const code = codeSeul(contenu);
   const alias = [...new Set(aliasDeDef(code).filter((n) => n !== 'def'))];
   const champ = motifDeChampDEnfants(champs, alias);

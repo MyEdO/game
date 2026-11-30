@@ -38,6 +38,7 @@ export default defineConfig({
     pool: 'forks',
     execArgv: [`--max-old-space-size=${TAS_WORKER_MO}`],
     logHeapUsage: true,
+    reporters: ['default', fileURLToPath(new URL('./scripts/test/dureesVitest.mjs', import.meta.url))],
     testTimeout: DELAI_DE_TEST_MS,
     setupFiles: [
       fileURLToPath(new URL('./scripts/gates/vitestSansEcriture.mjs', import.meta.url)),

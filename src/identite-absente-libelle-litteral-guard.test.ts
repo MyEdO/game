@@ -43,7 +43,6 @@ const EXEMPTES = new Map<string, string>([
   ['src/noyau/combatFlow.ts|parryWeaponObj?.label ?? \'arme\'', SANS_ARME],
   ['src/noyau/triggeredEffects.ts|eff.flow.test.label ?? \'Réaction\'', AUTHORE],
   ['src/noyau/jetsEnVue.ts|s.label ?? \'\'', AUTHORE],
-  ['src/data/index.ts|e.label ?? \'\'', AUTHORE],
   ['src/noyau/creation/brouillon.ts|hero.label ?? \'\'', CHOIX_OUVERT],
   ['src/noyau/cascade.ts|ctx?.title ?? choix.label ?? \'Choix\'', AUTHORE],
 ]);

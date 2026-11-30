@@ -29,7 +29,7 @@ export {
   type Difficulty,
 } from '../engine/types';
 export { formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
-export { nomDeSource, type Applique, type DureeDEtat, type FaitApplique, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
+export { nomDeSource, type Applique, type DureeDEtat, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
 export { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
 export {
@@ -72,9 +72,10 @@ export { surgeryTraumas } from '../engine/trauma';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 export { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
+export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 export { parseTable } from '../data/schemas/source/decoupe';
 export { arena, buildScene } from './mapSpec';
-export { avecRencontres } from './monde/encounterAuthoring';
+export { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 export {
   advancementLabel,
   bandeDe,
@@ -171,7 +172,17 @@ export { PARTS_RELIEF } from '../data/schemas/materials.types';
 export type { Cadence } from '../engine/cadence';
 export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engine/fabriqueDId';
 export type { Equipe } from '../engine/relations';
-export { OPTIONAL_RULES, refusDesSurcharges, ruleOverrides, type OptionalRule, type RegleOptionnelleId, type RuleValue } from '../engine/policy';
+export {
+  OPTIONAL_RULES,
+  effacerLesSurcharges,
+  memesRegles,
+  refusDesSurcharges,
+  surchargerUneSaisie,
+  surchargesHorsPartie,
+  type OptionalRule,
+  type RegleOptionnelleId,
+  type RuleValue,
+} from '../engine/policy';
 export { valeurConforme } from '../data/schemas/grammaire/formeDeControle';
 export { actionGate, offreArmee, offresDeLActif, offresParPorteur, etatDeLaBarre, type EtatDeLaBarre, type ActionCtx, type Offre } from './actionRegistry';
 export { emplacementsRapides } from './emplacementsRapides';
@@ -183,7 +194,7 @@ export { CADRE_DES_FONDS, FONDS } from '../data/schemas/fonds';
 export { CADRE_DES_PAYSAGES, COUCHES_DE_PAYSAGE, type IdDeCouche } from '../data/schemas/paysages';
 export { entreesDesFiches } from '../data/schemas/dossiers';
 export type { FicheLue } from '../data/schemas/source/dossier';
-export { findCouleurById, findTeinteById, gardeRobe } from '../data/index';
+export { findTeinteById, gardeRobe } from '../data/index';
 export type { LigneDeGardeRobe } from '../data/index';
 export { libelleDeCleDElement } from './apparence/cleDElement';
 export { pieceRacine, emblemeDuPorteur, type EmblemeResolu } from './apparence/gardeRobe';
@@ -202,7 +213,14 @@ export {
   type PorteeDeComposition,
   type SurchargesDEmblemes,
 } from './apparence/composition';
-export { porteeDuCombattant, vehiculeDuCombattant, type PosteDuVehicule, type VehiculeDuCombattant } from './apparence/combattant';
+export {
+  formeDuCombattant,
+  porteeDuCombattant,
+  vehiculeDuCombattant,
+  type FormeDuCombattant,
+  type PosteDuVehicule,
+  type VehiculeDuCombattant,
+} from './apparence/combattant';
 export { aLEchelleDesPonts } from '../data/schemas/catalogue/poseDesPonts';
 export {
   capEnCombat,
@@ -222,7 +240,7 @@ export { distanceDeCombat, footprintN } from './monde/footprint';
 export { bonusDe, effectiveArmourAt, effectiveMaxWounds, forceDuPorteur } from '../engine/characteristics';
 export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
-export { fenetreDuJeu, CLES_DE_FENETRE, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
+export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from './dialogue';
 export { documentEnVue, type DocumentEnVue } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
@@ -275,7 +293,7 @@ export {
   type RetraitDuMonde,
   type VolumeDuMonde,
 } from './monde/volume/volume';
-export { nomDeMatiere } from './monde/volume/matieres';
+export { couleurDeMatiere, nomDeMatiere } from './monde/volume/matieres';
 export { echantillonDessine, famillesDEchantillons, sceneDEchantillon, type EchantillonDessine, type FamilleDEchantillons } from './monde/echantillons';
 export { PLAN_DEFECT_FAMILIES } from './planDefects';
 export {
@@ -472,6 +490,7 @@ export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
 export { totalDesBourses } from './bourseFlow';
 export { marcheEnVue, type MarcheEnVue } from './marcheEnVue';
+export { siteEnVue, type SiteEnVue } from './sites';
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
 export { CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet } from './voyageCadence';
 export { recitEnVue, type RecitEnVue } from './recitEnVue';
@@ -548,8 +567,8 @@ export {
 export { tirerUneEspeceOfferte } from './creation/brouillon';
 export { designationDeCompetence } from './partyFlow';
 export type { Gain } from './creation/procedure';
-export { lireLesRetraits, cumulerLesRetraits, nommerLesRetraits, type RetraitsDElagage } from './persistance/elagage';
-export { poserLesReglesMaisonPersistees, reglesMaisonMutables, surchargerUneRegleMaison, retablirUneRegleMaison } from './reglesMaison';
+export { elaguerLePersiste, lireLesRetraits, cumulerLesRetraits, nommerLesRetraits, rienDElague, type RetraitsDElagage } from './persistance/elagage';
+export { reglesMaisonMutables } from './reglesMaison';
 export {
   PREFERENCES,
   preferenceDef,
@@ -561,7 +580,7 @@ export {
   type PrefValue,
 } from './preferences';
 export {
-  snapshotSave, lireSave, exporterLaSauvegarde, chargerLaSave, refusDeSauvegarde, estUnPointDeReprise, pointDeRepriseAGarder,
+  snapshotSave, lireSave, exporterLaSauvegarde, chargerLaSave, refusDeSauvegarde, estUnPointDeReprise, pointDeRepriseAGarder, unpackHouseRules,
   type SaveGame, type ObsoleteCause, type RefusDeSauvegarde, CAUSES_DE_REFUS_DE_SAVE,
 } from './persistance/save';
 export {

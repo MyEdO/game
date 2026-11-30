@@ -7,7 +7,7 @@ import { creatureToCombatant } from './monde/spawn';
 import { emptyScene } from './monde/scene';
 import { chebyshev } from '../engine/grid';
 import { findCreatureById, type SpellData, findSpellById } from '../data';
-import { setRule, resetRule } from '../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { CastResult } from '../engine/magic';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -187,7 +187,7 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
 
   // LDB 41 l.17 ; #5056
   describe('cible principale d’une Prière : écarte celle qu’elle ferait pécher', () => {
-    afterEach(() => resetRule('priere-repetee-peche'));
+    afterEach(() => retablirLaPartie('priere-repetee-peche'));
     const guerison = castable({ id: 'benediction-de-guerison', range: 1, data: findSpellById('benediction-de-guerison')! });
     const choix = (consignees: string[]) => {
       const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [], prieresDeRencontre: { 'benediction-de-guerison': consignees } });
@@ -204,7 +204,7 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
     });
 
     it('règle à 0 : le blessé déjà prié reste retenu', () => {
-      setRule('priere-repetee-peche', 0);
+      reglerLaPartie('priere-repetee-peche', 0);
       expect(choix(['a1'])).toEqual({ kind: 'incantation', targetId: 'a1', spell: 'benediction-de-guerison' });
     });
   });
@@ -247,12 +247,12 @@ describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-3
 // aiOvercastPlan — axe Dégâts VDM (#885 : le nerf du Projectile sans jamais sa contrepartie)
 // ════════════════════════════════════════════════════════════════════════════════════════════════
 describe('aiOvercastPlan — axe Dégâts (VDM 02 l.198, option `magie-vdm-incantation`)', () => {
-  afterEach(() => resetRule('magie-vdm-incantation'));
+  afterEach(() => retablirLaPartie('magie-vdm-incantation'));
   const eusapia = () => creatureToCombatant(findCreatureById('eusapia-balacanon')!, 'e1', { x: 0, y: 0 });
   const carreau = findSpellById('carreau')!; // NI 4, Projectile magique
 
   it('option ON, aucune cible neuve à portée → le reliquat ENTIER rejoint l’axe Dégâts (jamais gaspillé)', () => {
-    setRule('magie-vdm-incantation', true);
+    reglerLaPartie('magie-vdm-incantation', true);
     const c = eusapia();
     const plan = aiOvercastPlan(null, c, { targetId: 'h1', missile: true }, carreau, jetDuCarreau(true, 8), [foeAt('h1', 1, 0)]); // 8 − NI 4 = +4 DR, budget VDM = 4
     expect(plan.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 0, damage: 4 });
@@ -265,7 +265,7 @@ describe('aiOvercastPlan — axe Dégâts (VDM 02 l.198, option `magie-vdm-incan
   });
 
   it('sort NON-missile (`missile=false`) : l’axe Dégâts n’est JAMAIS proposé, même option ON', () => {
-    setRule('magie-vdm-incantation', true);
+    reglerLaPartie('magie-vdm-incantation', true);
     const c = eusapia();
     const plan = aiOvercastPlan(null, c, { targetId: 'h1', missile: false }, carreau, jetDuCarreau(true, 8), [foeAt('h1', 1, 0)]);
     expect(plan).toEqual({}); // aucune cible neuve, et l'axe Dégâts fermé par `missile=false` → rien à allouer
@@ -276,7 +276,7 @@ describe('aiOvercastPlan — axe Dégâts (VDM 02 l.198, option `magie-vdm-incan
 // aiOvercastPlan — toute source, polarité du sort (LDB 41 l.21-27 ; LDB 42 l.9-13 ; LDB 47 l.13-17)
 // ════════════════════════════════════════════════════════════════════════════════════════════════
 describe('aiOvercastPlan — Bénédictions, Miracles et sorts non Projectile', () => {
-  afterEach(() => resetRule('priere-repetee-peche'));
+  afterEach(() => retablirLaPartie('priere-repetee-peche'));
   const guerison = findSpellById('benediction-de-guerison')!; // Contact, Cible 1, Instantanée
   const jet = (sl: number): CastResult => ({ cast: true, sl, niRequired: 0, roll: 10, target: 60, isCritical: false, isFumble: false, log: ligneDeTexte('') });
   const pose = (id: string, kind: 'heros' | 'ennemi', x: number, y = 0, manque = 3): Combatant => {
@@ -308,7 +308,7 @@ describe('aiOvercastPlan — Bénédictions, Miracles et sorts non Projectile', 
     const lanceur = { ...pretre(), prieresDeRencontre: { 'benediction-de-guerison': ['a2'] } };
     const pool = [pose('a1', 'heros', 1), pose('a2', 'heros', 1, 1), pose('a3', 'heros', 0, 1)];
     expect(planDe(guerison, 4, pool, lanceur).extraTargetIds).toEqual(['a3']);
-    setRule('priere-repetee-peche', 0);
+    reglerLaPartie('priere-repetee-peche', 0);
     expect(planDe(guerison, 4, pool, lanceur).extraTargetIds).toEqual(['a2', 'a3']);
   });
 

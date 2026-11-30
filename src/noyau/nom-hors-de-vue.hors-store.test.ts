@@ -25,7 +25,7 @@ const INCONNU = t('vision.horsDeVue');
 /** Le banc sur `siege-enceinte`, le premier héros, un assaillant armé au contact hors de vue et un en vue. */
 function siege() {
   const banc = ouvrirLeBanc();
-  lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((s) => s.id === 'siege-enceinte')!, idsDeTest));
+  lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((s) => s.id === 'siege-enceinte')!, idsDeTest, banc.getState().catalogue));
   const etat = banc.getState() as unknown as Jeu;
   const combattants = etat.battle!.combatants;
   const ennemis = combattants.filter((c) => c.kind === 'ennemi' && c.weapons[0]?.type === 'melee');

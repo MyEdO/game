@@ -14,7 +14,10 @@ import { effectiveArchitecture } from '../../noyau/sceneEdit';
 import { unreachableDescriptiveZones, reachedFloors } from '../../noyau/mapQC';
 import { scenePlanDefects } from '../../noyau/planDefects';
 import { METRES_PER_LEVEL } from '../../noyau/monde/relief';
-const operaPlanConstruit = operaPlan.construire(idsDeTest);
+import { catalogueDuBanc } from '../../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
+const operaPlanConstruit = operaPlan.construire(idsDeTest, CAT);
 
 /** Case TÉMOIN au cœur du PUITS (l'ovale du folio 39, qui court du MUR DE FOND DE SCÈNE — rangée 1, sous le
  *  mur nord, au NORD des coulisses — au bas de la salle)
@@ -34,7 +37,7 @@ const PUITS_TEMOIN = { x: 22, y: 28 };
  * AUCUN escalier explicite : la connectivité verticale s'auto-dérive du dénivelé (`surfaceLink`).
  */
 describe('plan de l’Opéra — géométrie (relief unifié)', () => {
-  const s = buildOperaFloorplan();
+  const s = buildOperaFloorplan(CAT);
   const W = s.dimensions.w, H = s.dimensions.h;
   const AX = Math.round((W - 1) / 2); // axe de symétrie (22)
   const tilesOf = (z: number) => s.layers.find((l) => l.z === z)!.tiles;
@@ -156,14 +159,14 @@ describe('plan de l’Opéra — géométrie (relief unifié)', () => {
  * couche d'étage qui le coiffe (#1771).
  */
 describe('plan de l’Opéra — corps architectural et loi de dégagement', () => {
-  const s = buildOperaFloorplan();
+  const s = buildOperaFloorplan(CAT);
   // La carte n'a pas de `heroStart` (`startOf` rend `null`) : les scénarios posent le groupe. Le départ
   // de QC est donc le seuil d'honneur, l'entrée par laquelle un joueur entre.
   const start = { ...s.entryPoints!['entree-principale'], z: 0 };
   const W = s.dimensions.w, H = s.dimensions.h;
 
   it('CONSTRUCTION : un corps unique NON BORNÉ ne déclenche aucun résiduel (`validateArchitectureResiduals`)', () => {
-    expect(() => buildOperaFloorplan()).not.toThrow();
+    expect(() => buildOperaFloorplan(CAT)).not.toThrow();
     expect(s.architecture?.map((b) => b.id)).toEqual(['opera-staatsoper']);
     expect(s.architecture?.[0].storeys.map((st) => st.z)).toEqual([0, 1]);
   });
@@ -250,7 +253,7 @@ describe('plan de l’Opéra — corps architectural et loi de dégagement', () 
 });
 
 describe('plan de l’Opéra — apparence des murs (#1180)', () => {
-  const s = buildOperaFloorplan();
+  const s = buildOperaFloorplan(CAT);
 
   /**
    * `OPERA_WALL_LEGEND` est PORTEUSE du cloisonnement, pas décorative : le char `w` ne vaut mur que pour
@@ -273,7 +276,7 @@ describe('plan de l’Opéra — apparence des murs (#1180)', () => {
  * contourner (`auditWallDeadEndsInside`, famille 11).
  */
 describe('plan de l’Opéra — l’ovale de l’étage est fermé (#1179)', () => {
-  const s = buildOperaFloorplan();
+  const s = buildOperaFloorplan(CAT);
   const W = s.dimensions.w, H = s.dimensions.h;
   const impasses = (z: number) => scenePlanDefects(s)
     .filter((d) => d.family === 'mur-en-impasse' && d.at.z === z)
@@ -336,7 +339,7 @@ describe('plan de l’Opéra — l’ovale de l’étage est fermé (#1179)', ()
  * RAMPE (dont la pente est le seul chemin vers l'étage) ni dans une cage d'escalier.
  */
 describe('plan de l’Opéra — mobilier posé sur le plan (#1780)', () => {
-  const s = buildOperaFloorplan();
+  const s = buildOperaFloorplan(CAT);
   const zonesAt = (x: number, y: number, z: number) => (s.effectZones ?? [])
     .filter((zone) => (zone.z ?? 0) === z && (zone.tiles ?? []).some((t) => t.x === x && t.y === y))
     .map((zone) => zone.id);

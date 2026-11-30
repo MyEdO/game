@@ -1,6 +1,6 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { draineCascade } from '../../noyau/cascade.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
@@ -16,6 +16,8 @@ import type { BattleState } from '../../noyau/etat';
 import type { Combatant } from '../../engine/types';
 import { presetDuNarratif } from '../monde/resolveursDuNarratif';
 
+const CAT = catalogueDuBanc();
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
@@ -27,7 +29,7 @@ const presetPnjById = (id: string) => presetDuNarratif(banc.getState().campaignN
 const GUNNER_IDS: readonly string[] = [idDuHerosDeScenario('soldat'), idDuHerosDeScenario('chasseur')];
 
 const scen = testScenarios.find((s) => s.id === 'combat-naval')!;
-const scenConstruit = scen.construire(idsDeTest);
+const scenConstruit = scen.construire(idsDeTest, CAT);
 
 /** Reconstruit le roster d'entités du scénario (ids déterministes `enemy-enc-naval-<i>` — cogue, pirates
  *  ET la barge AMIE), par la fiche que `combatSlice` spawne au démarrage (`ficheDEntite`). */
@@ -56,7 +58,7 @@ describe('Scène compilée par buildScene — équivalence de map', () => {
 
   it('roster de 5 ennemis aux ids déterministes, ordre d’index préservé (cogue 0, pirates 1-3, barge 4)', () => {
     const members = scene.encounters.find((e) => e.id === 'enc-naval')!.members ?? [];
-    expect(members.map((m) => m.entityId)).toEqual([
+    expect(members.map((m) => m.entityId.id)).toEqual([
       'enemy-enc-naval-0',
       'enemy-enc-naval-1',
       'enemy-enc-naval-2',
@@ -75,7 +77,7 @@ describe('Scène compilée par buildScene — équivalence de map', () => {
 
   it('la barge amie (index 4) est côté ally, cap Nord, avec ses 2 postes de pierrier servis par les canonniers', () => {
     const members = scene.encounters.find((e) => e.id === 'enc-naval')!.members ?? [];
-    expect(members[4]).toEqual({ entityId: 'enemy-enc-naval-4', side: 'allie' });
+    expect(members[4]).toEqual({ entityId: { id: 'enemy-enc-naval-4' }, side: 'allie' });
     const barge = scene.entities.find((e) => e.id === 'enemy-enc-naval-4')!;
     expect(barge.facing).toBe('N');
     expect(barge.postes).toHaveLength(2);
@@ -132,7 +134,7 @@ describe('Scénario Bataille navale — chaîne navale jouable', () => {
  */
 describe('Artillerie jouable — 2 héros SERVENT un poste de pierrier (pas d’inventaire)', () => {
   it('applyShipPostes pose le mannedPoste sur le Soldat + le Chasseur, et l’attaque « Servir » apparaît', () => {
-    const party = scen.construire(idsDeTest).party;
+    const party = scen.construire(idsDeTest, CAT).party;
     const all = [...party, ...spawnRoster()];
     applyShipPostes(all); // comme combatSlice au démarrage
     const gunners = party.filter((h) => h.mannedPoste);
@@ -149,13 +151,13 @@ describe('Artillerie jouable — 2 héros SERVENT un poste de pierrier (pas d’
   });
 
   it('les 2 autres héros (Tueur + Sorcier) ne servent AUCUN poste — ils aborderont', () => {
-    const party = scen.construire(idsDeTest).party;
+    const party = scen.construire(idsDeTest, CAT).party;
     applyShipPostes([...party, ...spawnRoster()]);
     expect(party.filter((h) => !h.mannedPoste).length).toBe(2);
   });
 
   it('la bordée tribord PEUT TIRER sur la cogue (cap Nord = octant tribord + munition de siège + chargé)', () => {
-    const party = scen.construire(idsDeTest).party;
+    const party = scen.construire(idsDeTest, CAT).party;
     const all = [...party, ...spawnRoster()];
     applyShipPostes(all);
     const gunner = party.find((h) => h.mannedPoste)!;
@@ -178,7 +180,7 @@ describe('Artillerie jouable — 2 héros SERVENT un poste de pierrier (pas d’
 describe('combat-naval — bordée de la barge sur un pirate, par la porte du joueur', () => {
   it('Test des Artilleurs puis Feu ! : chaque pierrier tire sur le pirate, rien ne lève, aucun État naval', () => {
     seedBattleRng(7);
-    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scen, idsDeTest));
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scen, idsDeTest, banc.getState().catalogue));
     if (banc.getState().pendingRoundStart) banc.getState().fenetreValider('debutDuRound');
     const BARGE = 'enemy-enc-naval-4';
     const PIRATE = 'enemy-enc-naval-1';

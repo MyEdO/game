@@ -35,6 +35,7 @@ import type { Combatant } from '../engine/types';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
 const COGUE = findVehicleById('cogue')!;
 const navire = (patch: Partial<CampaignVessel> = {}): CampaignVessel =>
@@ -42,7 +43,7 @@ const navire = (patch: Partial<CampaignVessel> = {}): CampaignVessel =>
 
 /** Partie à quai : un héros à la bourse `bourse` au lieu `A`, le navire `vessel` à quai à ce lieu (`escale`). */
 function aQuai(vessel: CampaignVessel, bourse: Money, mode: 'local' | 'invite' = 'local', etat: Partial<EtatDeJeu> = {}): Partie {
-  const entrees: EntreesDeLaPartie = { graine: 2, reglesMaison: {}, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+  const entrees: EntreesDeLaPartie = { graine: 2, catalogue: composerLeJeu({}), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
   return creerPartie(etatAQuai(vessel, bourse, mode, etat), entrees);
 }
 
@@ -161,7 +162,7 @@ describe('#3059 — Amélioration et entrée au port : le geste applique le verd
   });
 
   it('sans navire de campagne : entrer au port est refusé, et le geste le dit', () => {
-    const entrees: EntreesDeLaPartie = { graine: 2, reglesMaison: {}, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+    const entrees: EntreesDeLaPartie = { graine: 2, catalogue: composerLeJeu({}), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
     const partie = creerPartie({
       ...etatInitialDuJeu(),
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 1),
@@ -285,7 +286,7 @@ describe('#3059 — Activités en mer : valider la semaine est une décision du 
       vessel: navire(),
       net: { ...etatInitialDuJeu().net, mode: 'invite', mySeat: 1 },
       pendingSeaActivities: { picks: { [heros[0].id]: { activityId: 'commerce-opportunite', investGold: 10 }, [heros[1].id]: { activityId: 'cartographie', stashGold: 5 } }, day: { kmFrom: 0, kmTo: 0, hours: 0, lines: [] } } as never,
-    }, { graine: 5, reglesMaison: {}, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
+    }, { graine: 5, catalogue: composerLeJeu({}), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
     try {
       const fenetres = () => Object.entries(partie.etat()).filter(([k, v]) => k.startsWith('pending') && v).map(([k]) => k);
       const avant = fenetres();

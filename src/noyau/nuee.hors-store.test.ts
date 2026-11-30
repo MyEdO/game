@@ -82,7 +82,7 @@ function nueeScene(avecTrait = true): { scene: Scene; nueeId: string; temoinId: 
     ],
   }]);
   const [nuee, temoin] = scene.encounters[0].members!;
-  return { scene, nueeId: nuee.entityId, temoinId: temoin.entityId };
+  return { scene, nueeId: nuee.entityId.id, temoinId: temoin.entityId.id };
 }
 
 function startNuee(scene: Scene) {

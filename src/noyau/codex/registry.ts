@@ -17,7 +17,7 @@ import {
   qualities, trappingsEffectifs, siegeEngines, groupeDeSiege, weaponGroups, etats, maladies, creatures, traits, spells, maneuvers, domains, mutations, mutationTables, gods,
   stars, locations, findLocationById, books, bookAbr, careerLevels, raceAppearance, levelsForCareer, skillRefLabel, talentRefLabel, refLabel, trappingRefLabel, estMention, mentionsParNature, qualityRefLabel, advancementLabel, weaponGroupLabel, qualitySubtypeLabel, qualityTypeLabel,
   skillInstanceLabel, careersForSpecies, findCareerById, careerLabelFor, entryKey, libelleDeClasse, findSpeciesById, eyes, hairs, tableDesYeux, tableDesCheveux, eyesDie, hairsDie, details, semencesDeScene, defautsDeCompilation, names,
-  pregens, oups, interludeEvents, peripeties, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, porteurDuDeDeCarrieres, mutationNature, especesCrb, psychologyLabel,
+  pregens, oups, interludeEvents, peripeties, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, deDesSites, porteurDuDeDeCarrieres, mutationNature, especesCrb, psychologyLabel,
   allAxes,
   calendarMonths, calendarIntercalary, calendarWeekdays, calendarPhases, weather, weatherConditions, symptoms, symptomLabel,
   isNamed, specCatalogOf, specLabel, seasonLabel,
@@ -648,7 +648,7 @@ const traitItem = (t0: (typeof traits)[number]): CodexItem => {
 
 // ── Fraîcheur du Codex : projections paresseuses sur le témoin des datasets ─────────────────────
 // `setDataset`/`setObjectDataset` (persist d'une édition Codex) mutent `src/data` EN PLACE, et
-// `setRule`/`resetRule` basculent une règle optionnelle : tous bumpent `versionDesDatasets`
+// le signal des règles de la partie branchée (`signalerLesRegles`) : tous bumpent `versionDesDatasets`
 // (`data/versionDataset.ts`) : les projections et index ci-dessous se
 // re-matérialisent à la lecture qui suit (`memoParVersion`), et les composants abonnés
 // (`useVersionDesDatasets`) re-rendent.
@@ -1377,6 +1377,13 @@ const CODEX_SPECS = {
         ),
       }];
     },
+  },
+  citesTemples: {
+    label: 'codex.fiche.citesTemples', group: 'tables', sourceRef: 'Lustria 84',
+    build: () => datasetArray('citesTemples').map((r) => depuisEnveloppe(r, {
+      sub: bandeAuDe(deDesSites(), r.min, r.max),
+      sections: sections(chips(tr('codex.fiche.fouilles'), r.fouilles.map((id) => idRefRow('activities', id)))),
+    })),
   },
   imparfaiteMineure: {
     label: 'codex.fiche.incantationsImparfaitesMineures', group: 'magie', sourceRef: 'LDB 46',

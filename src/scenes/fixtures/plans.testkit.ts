@@ -4,6 +4,7 @@
  */
 import { buildScene, type WallSpec } from '../../noyau/mapSpec';
 import type { CellSide, SceneEffectZone } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 interface Rect { x: number; y: number; w: number; h: number }
 
@@ -111,7 +112,7 @@ export const ATRE_DU_RELAIS = 'relais-atre';
  * couverte non zonée ; une cour ouverte au sud et à l'ouest ; un potager clos à l'est, isolé de la cour, où
  * s'ouvre une remise. Un seul corps d'architecture, non borné : ses masses se dérivent du plancher.
  */
-export function relaisAEtage() {
+export function relaisAEtage(cat: Catalogue) {
   const volee = (v: (typeof VOLEES_DU_RELAIS)[number]): Rect =>
     ({ x: v.bas.x, y: v.haut.y, w: 1, h: v.bas.y - v.haut.y + 1 });
   return buildScene({
@@ -138,7 +139,7 @@ export function relaisAEtage() {
     effectZones: [...PIECES_DU_RELAIS],
     entities: [{ id: ATRE_DU_RELAIS, kind: 'prop', decor: { id: 'brasero' }, pos: { x: 4, y: 3 } }],
     heroStart: [1, 16],
-  });
+  }, cat);
 }
 
 const MURET = 'mur-en-pierres-seches';
@@ -182,7 +183,7 @@ export const COUR = {
  * `mur-a-ossature-en-bois`, percée à l'ouest d'une croisée ouverte ; un mur plein isolé contre le bord ouest ; une ligne
  * de muret de deux arêtes ; une clôture en `cloture-en-clayonnage`. Une rencontre `enc-cour` d'un gobelin.
  */
-export function courDeFerme() {
+export function courDeFerme(cat: Catalogue) {
   const muret = (x: number, y: number, side: 'N' | 'E'): WallSpec => ({ x, y, side, structure: MURET });
   const plein = (x: number, y: number, side: 'N' | 'E'): WallSpec => ({ x, y, side, structure: OSSATURE });
   const de = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -203,5 +204,5 @@ export function courDeFerme() {
     ],
     encounters: [{ id: COUR.rencontre, enemies: [{ creature: { id: 'gobelin' }, pos: { x: 22, y: 14 }, facing: 'O' }] }],
     heroStart: [1, 1],
-  });
+  }, cat);
 }

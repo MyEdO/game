@@ -2246,6 +2246,9 @@
     },
     "shape": {
       "id": "rocher"
+    },
+    "rangement": {
+      "id": "dos"
     }
   },
   {
@@ -10180,6 +10183,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
+    },
+    "shape": {
+      "id": "gantelet_pointes"
     }
   },
   {
@@ -12126,6 +12132,9 @@
       "book": "aux-armes",
       "page": 94,
       "note": "AA 08 l.255"
+    },
+    "shape": {
+      "id": "massue"
     }
   },
   {
@@ -13646,6 +13655,12 @@
       "book": "zoo-imperial",
       "page": 15,
       "note": "ZI 01 l.153"
+    },
+    "shape": {
+      "id": "lance"
+    },
+    "rangement": {
+      "id": "dos"
     }
   },
   {
@@ -13665,6 +13680,9 @@
       "book": "zoo-imperial",
       "page": 15,
       "note": "ZI 01 l.167"
+    },
+    "shape": {
+      "id": "baton"
     }
   },
   {
@@ -13684,6 +13702,9 @@
       "book": "zoo-imperial",
       "page": 49,
       "note": "ZI 05 l.122"
+    },
+    "shape": {
+      "id": "marteau_guerre"
     }
   },
   {
@@ -13703,6 +13724,9 @@
       "book": "zoo-imperial",
       "page": 49,
       "note": "ZI 05 l.138"
+    },
+    "shape": {
+      "id": "baton"
     }
   },
   {
@@ -13750,6 +13774,9 @@
       "book": "zoo-imperial",
       "page": 35,
       "note": "ZI 04 l.46, l.48 ; LDB 62 l.32, l.127"
+    },
+    "shape": {
+      "id": "improvisee"
     }
   },
   {
@@ -14352,6 +14379,9 @@
       "book": "mer-des-griffes",
       "page": 149,
       "note": "MDG 16 l.321-327"
+    },
+    "shape": {
+      "id": "pertuisane"
     }
   },
   {
@@ -14576,7 +14606,13 @@
         "amount": 0,
         "bypass": "metal"
       }
-    ]
+    ],
+    "shape": {
+      "id": "hallebarde"
+    },
+    "rangement": {
+      "id": "dos"
+    }
   },
   {
     "id": "malelame-a-une-main",
@@ -14697,6 +14733,9 @@
       "page": 34,
       "note": "Nombres : VO Warpstone Star. Folio : début de section « Ranged Weapons » au sommaire du livre, l'extraction n'ayant aucune ancre de folio."
     },
+    "shape": {
+      "id": "couteau_lancer"
+    },
     "rangement": {
       "id": "ceinture_d"
     }
@@ -14815,6 +14854,9 @@
       "book": "rat-cornu-compagnon",
       "page": 32,
       "note": "The Horned Rat Companion 04 l.40, l.43, l.77"
+    },
+    "shape": {
+      "id": "griffe_tigre"
     }
   },
   {
@@ -18846,5 +18888,390 @@
       "page": 99,
       "note": "CRB 018 l.3429"
     }
+  },
+  {
+    "id": "or-plat-decoratif",
+    "type": "trappings",
+    "label": "Or (plat décoratif)",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 25,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.15"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gold",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fe9c15ab86db5e62"
+        }
+      ]
+    },
+    "consequences": [
+      "consequences-de-l-or"
+    ]
+  },
+  {
+    "id": "ornements-d-or",
+    "type": "trappings",
+    "label": "Ornements d’or",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.25"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gold",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fe9c15ab86db5e62"
+        }
+      ]
+    },
+    "consequences": [
+      "consequences-de-l-or"
+    ]
+  },
+  {
+    "id": "gemmes-douze-joyaux",
+    "type": "trappings",
+    "label": "Gemmes (douze joyaux)",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 36,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.16"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gemstones",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "725f79f41a0a78c1"
+        }
+      ]
+    },
+    "consequences": [
+      "consequences-de-l-or",
+      "consequences-des-gemmes"
+    ]
+  },
+  {
+    "id": "joyau",
+    "type": "trappings",
+    "label": "Joyau",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.31"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gemstones",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "725f79f41a0a78c1"
+        }
+      ]
+    },
+    "consequences": [
+      "consequences-de-l-or",
+      "consequences-des-gemmes"
+    ]
+  },
+  {
+    "id": "obsinite-bloc",
+    "type": "trappings",
+    "label": "Obsinite (bloc)",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 4,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 40,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.17"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "obsinite",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ec38b600f6710fbb"
+        }
+      ]
+    },
+    "consequences": [
+      "consequences-de-l-obsinite"
+    ]
+  },
+  {
+    "id": "crane-de-stegadon",
+    "type": "trappings",
+    "label": "Crâne de Stégadon",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.18"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "monster-parts",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "277c8f577af59b4e"
+        }
+      ]
+    },
+    "consequences": [
+      "consequences-des-restes-de-monstres"
+    ]
+  },
+  {
+    "id": "oeuf-de-sang-froid",
+    "type": "trappings",
+    "label": "Œuf de Sang-froid",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 15,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.19"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "monster-parts",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "277c8f577af59b4e"
+        }
+      ]
+    },
+    "consequences": [
+      "consequences-des-restes-de-monstres"
+    ]
+  },
+  {
+    "id": "pierre-de-stele",
+    "type": "trappings",
+    "label": "Pierre de stèle",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.20"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "stone-tablets",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "765c09605017a241"
+        }
+      ]
+    },
+    "consequences": [
+      "consequences-des-tablettes-de-pierre"
+    ]
+  },
+  {
+    "id": "plaque-sacree",
+    "type": "trappings",
+    "label": "Plaque sacrée",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 20,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.21"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "stone-tablets",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "765c09605017a241"
+        }
+      ]
+    },
+    "consequences": [
+      "consequences-des-tablettes-de-pierre"
+    ]
   }
 ]

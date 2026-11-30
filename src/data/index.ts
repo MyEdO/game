@@ -3,23 +3,18 @@
  * écran 'dataEditor'). Les *.json de ce dossier sont la SOURCE CANONIQUE app-owned, curée à la main :
  * aucune migration ne les régénère.
  */
-import type { EspeceDApparence } from '../engine/authoringAppearance';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from './schemas/dataLabel';
 import type { TrappingData } from './schemas/trappings.types';
 import type { CreatureData } from './schemas/creatures.types';
-import { listeEt, t, type MsgKey } from '../i18n';
+import { t } from '../i18n';
 import type { Sexe, SourceRef, RaceKey, MatiereDArmure, SpecsSource } from './schemas/grammaire/valeurs';
 import { lecturesDuProcessus } from './lecturesDuProcessus';
 import {
-  espaceDe,
-  idDe,
   type FeuilleDeSpec,
   type FeuilleDId,
   type Id,
   type RefASpecialisation,
-  type RefDesignee,
-  type RefTypee,
   type TypeEntite,
 } from './schemas/grammaire/ref';
 import {
@@ -29,42 +24,41 @@ import {
   suivreLeChemin,
 } from './schemas/grammaire/cle-d-espace';
 import {
-  CATEGORIE_CODEX_DU_FICHIER,
   DATASET_DE_LA_CATEGORIE,
   DATASET_DE_L_ESPACE,
   type DatasetDeCategorie,
 } from './schemas/_cles-de-dataset.generated';
 import { RACINES_VIVANTES } from './_racines-vivantes.generated';
-import { filtrerTrappingsInstanciables } from './schemas/catalogue/trappingsInstanciables';
-import type { ClasseDeQualite, DotationDeMention, DotationDePossession, QualiteDObjetRef, QualityRef, Somme, TrappingRef } from './schemas/grammaire/reference';
+import { trappingsInstanciables as trappingsInstanciablesSousCatalogue } from './schemas/catalogue/trappingsInstanciables';
+import * as objetsSousCatalogue from './schemas/catalogue/objets';
+import { cibleCodex, traitProjectingManeuver as traitProjectingManeuverSousCatalogue } from './schemas/catalogue/references';
+import * as porteursSousCatalogue from './schemas/catalogue/porteurs';
+import type { SkillRef, TalentRef } from './schemas/catalogue/refFormatLivre';
+import type { BrancheDeDotation } from './schemas/catalogue/objets';
+import type { QualityRef, Somme, TrappingRef } from './schemas/grammaire/reference';
 import type { IdsParEspace } from './schemas/_ids.generated';
 import {
   charKeySchema,
-  natureDeMentionSchema,
-  type NatureDeMention,
   type harvestRaritySchema,
   type harvestDangerSchema,
   type CountSpec,
 } from './schemas/grammaire/valeurs';
 import { resoutEnEntree, SOURCES_DE_SPECS, type SourceDeSpecs } from './schemas/grammaire/sourcesDeSpecs';
-import { libelleDeValeur } from './schemas/grammaire/meta';
 // Types de la SCÈNE, en TYPE seul (aucun cycle runtime) : les semences d'une scène neuve portent
 // EXACTEMENT les types des champs qu'elles alimentent — les redéclarer ici en ferait une seconde vérité.
 import type { z } from 'zod';
 import type { traitCapabilitiesSchema } from './schemas/defs/traits';
 import type { authoredStakeSchema } from './schemas/grammaire/mecanique';
 import { slugId } from './schemas/slug';
-import { parLibelle } from '../lib/ordre.mjs';
-import { estObjet } from '../lib/objet.mjs';
 import { emplacementsDesPieces } from '../engine/classementDeTrait';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { norm } from '../lib/normalize';
 import { tableTotale } from '../lib/tableTotale';
 import { garanti } from '../lib/garanti';
 import { effectiveEntry } from '../engine/variants';
-import { CATEGORY_BY_SOURCE_KIND, CHAR_LABELS, type CouleurDePersonnage, type EffectSource } from '../engine/types';
+import { CATEGORY_BY_SOURCE_KIND, type CouleurDePersonnage, type EffectSource } from '../engine/types';
 import characteristicsJson from './characteristics.json';
 import speciesJson from './species.json';
-import speciesRaceJson from './speciesRace.json';
 import classesJson from './classes.json';
 import careersJson from './careers.json';
 import careerLevelsJson from './careerLevels.json';
@@ -81,24 +75,45 @@ import mutationTablesJson from './mutationTables.json';
 import structureCriticalsJson from './structure-criticals.json';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from './schemas/rangees';
 import { deDeLaTableTiree, type DeDeTable } from '../engine/tables';
-import { ouvertParSaRegle as ouvertSousLeCatalogue, type Catalogue } from './schemas/catalogue/catalogue';
+import {
+  collectionDuCatalogue,
+  entreeBruteDe,
+  entreeDe,
+  ouvertParSaRegle as ouvertSousLeCatalogue,
+  type Catalogue,
+} from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { parserSousCatalogue } from './schemas/catalogue/references';
 import { stakeRef as enjeuSousCatalogue, type CatalogStake } from './schemas/catalogue/enjeuDeCascade';
 import {
+  advancementLabel as advancementLabelSousCatalogue,
   bookAbr as bookAbrSousCatalogue,
+  careerLabelFor as careerLabelForSousCatalogue,
+  charAbr as charAbrSousCatalogue,
   choixLabel as choixLabelSousCatalogue,
+  entryKey as entryKeySousCatalogue,
   libelleDAuteur as libelleDAuteurSousCatalogue,
   libelleDeSource,
-  ouListe,
+  libelleDeSpecSource,
+  libelleOuAbsence,
+  qualityRefLabel as qualityRefLabelSousCatalogue,
   refLabel as refLabelSousCatalogue,
+  sexeDuPorteur as sexeDuPorteurSousCatalogue,
+  skillInstanceLabel as skillInstanceLabelSousCatalogue,
+  skillRefLabel as skillRefLabelSousCatalogue,
   specLabel as specLabelSousCatalogue,
+  talentRefLabel as talentRefLabelSousCatalogue,
+  testSkillLabel as testSkillLabelSousCatalogue,
+  trappingRefLabel as trappingRefLabelSousCatalogue,
+  weaponGroupLabel as weaponGroupLabelSousCatalogue,
+  type AdvancementRef,
+  type PorteurDeSexe,
+  type TestDeclare,
 } from './schemas/catalogue/libelles';
 import {
   choixDeLaFeuilleDId as choixDeLaFeuilleDIdSousCatalogue,
   choixDeLaSpec as choixDeLaSpecSousCatalogue,
 } from './schemas/catalogue/choix';
-import { poolDeSpecs } from './schemas/catalogue/ids';
+import { idsDeLEspaceSous, poolDeSpecs, specAuCatalogue, specCatalogOf as specCatalogOfSousCatalogue } from './schemas/catalogue/ids';
 import { porteLeMarqueur } from './schemas/catalogue/marqueurs';
 import {
   ensembleDe,
@@ -119,7 +134,7 @@ import type * as stakesDef from './schemas/defs/stakes';
 import type * as careersDef from './schemas/defs/careers';
 import type * as careerLevelsDef from './schemas/defs/careerLevels';
 import type * as speciesDef from './schemas/defs/species';
-import type { Avancement, TirageDeTalents } from './schemas/grammaire/avancement';
+import type { TirageDeTalents } from './schemas/grammaire/avancement';
 import type * as disponibiliteDef from './schemas/defs/disponibilite';
 import type * as navalPortsDef from './schemas/defs/naval-ports';
 import type * as navalTraitsDef from './schemas/defs/naval-traits';
@@ -151,7 +166,6 @@ import type * as calendarPhasesDef from './schemas/defs/calendarPhases';
 import type * as merchantsDef from './schemas/defs/merchants';
 import type * as buildingsDef from './schemas/defs/buildings';
 import type * as structuresDef from './schemas/defs/structures';
-import type * as speciesRaceDef from './schemas/defs/speciesRace';
 import type * as calendarWeekdaysDef from './schemas/defs/calendarWeekdays';
 import type * as qualitySubtypesDef from './schemas/defs/qualitySubtypes';
 import type * as qualityTypesDef from './schemas/defs/qualityTypes';
@@ -191,9 +205,10 @@ import type * as tableauDesRacesAleatoires from './schemas/defs/especes-aleatoir
 import type * as tableauDeLaNatureDeMutation from './schemas/defs/mutation-nature';
 import type * as especesCrbDef from './schemas/defs/especesCrb';
 import type * as tableauDesCargaisons from './schemas/defs/cargaisons-aleatoires';
+import type * as sitesDef from './schemas/defs/sites';
 import type * as tableauDesEvenements from './schemas/defs/interludeEvents';
 import type * as tableDesPeripeties from './schemas/defs/peripeties';
-import { catalogueDesEngins, trappings, findTrappingById as trappingBrutParId, findSiegeEngineById } from './apparencesObjets';
+import { catalogueDesEngins, findTrappingById as trappingBrutParId, findSiegeEngineById } from './apparencesObjets';
 export { catalogueDesEngins, trappings, apparences, findSiegeEngineById, findApparenceById } from './apparencesObjets';
 export { trappingBrutParId };
 import vehiclesJson from './vehicles.json';
@@ -267,6 +282,7 @@ import especesAleatoiresJson from './especes-aleatoires.json';
 import mutationNatureJson from './mutation-nature.json';
 import especesCrbJson from './especesCrb.json';
 import cargaisonsAleatoiresJson from './cargaisons-aleatoires.json';
+import sitesJson from './sites.json';
 import interludeEventsJson from './interludeEvents.json';
 import tavernGamesJson from './tavernGames.json';
 import peripetiesJson from './peripeties.json';
@@ -296,13 +312,6 @@ import riverNavigationJson from './river-navigation.json';
 import seaCargoJson from './sea-cargo.json';
 import landCargoJson from './land-cargo.json';
 import { CharKey, type HitLocation, VehicleData, StructureData } from '../engine/types';
-import { formatDice } from '../engine/dice';
-import { formuleDeMonnaie } from '../engine/money';
-// runtime : registre feuille (data/sizes.json + engine/qualities/ids), sans cycle vers data/index
-import {
-  sizeFromProfile,
-  sizeFromTalents,
-} from '../engine/size';
 import type * as seaNavigationDef from './schemas/defs/sea-navigation';
 import type * as seaCargoDef from './schemas/defs/sea-cargo';
 import type * as propsDef from './schemas/defs/props';
@@ -394,15 +403,7 @@ export interface ResolvedStake {
   rule?: { category: string; id: string };
 }
 
-/** FICHE Codex d'une référence typée : l'id, dans la catégorie que déclare le fichier de l'espace de son
- *  type (`CATEGORIE_CODEX_DU_FICHIER`). LÈVE, en le nommant, sur un type dont le fichier n'a pas de
- *  catégorie unique : seuls les types PROJETÉS l'exigent. */
-export function cibleCodex(r: RefTypee): { category: string; id: string } {
-  const espace = espaceDe(r.type);
-  const category = CATEGORIE_CODEX_DU_FICHIER[lireCleDEspace(espace).fichier];
-  if (category === undefined) throw new Error(`cibleCodex : « ${espace} » (type « ${r.type} ») ne déclare pas une catégorie Codex unique — la fiche de « ${r.id} » ne s'ouvre nulle part.`);
-  return { category, id: r.id };
-}
+export { cibleCodex } from './schemas/catalogue/references';
 
 /** Le prédicat d'appartenance d'un id au pool d'une catégorie. */
 type PoolDEntrees = (id: string) => boolean;
@@ -644,7 +645,7 @@ export type { SpecsSource } from './schemas/grammaire/valeurs';
 export type SkillData = EntreeDe<typeof skillsDef>;
 /** Talent (LDB 10), son id fermé sur l'union générée (`Id<'talent'>`). */
 export type TalentData = EntreeDe<typeof talentsDef>;
-export type { ArmeDerivee, ItemCapabilities, ManiementAlternatif, TrappingData, TrappingTypeId } from './schemas/trappings.types';
+export type { ArmeDerivee, ItemCapabilities, TrappingData, TrappingTypeId } from './schemas/trappings.types';
 /** Groupe d'objet (taxonomie `subType` id-ifiée) : Groupe d'ARME (Base, Escrime, Deux-mains, Armes
  *  d'hast…), famille de MUNITION (Arc, Arbalète, Poudre noire…), type d'ARMURE (Plate, Mailles, Cuir
  *  souple/bouilli) ou catégorie d'INVENTAIRE (Outils, Possessions diverses…). `id` = cible de
@@ -653,8 +654,6 @@ export type { ArmeDerivee, ItemCapabilities, ManiementAlternatif, TrappingData, 
 export type WeaponGroupData = EntreeDe<typeof weaponGroupsDef>;
 /** Un Groupe d'ARME. */
 export type GroupeDArme = Extract<WeaponGroupData, { kind: 'weapon' }>;
-/** Un Groupe d'ARMURE. */
-export type GroupeDArmure = Extract<WeaponGroupData, { kind: 'armour' }>;
 /** Groupe d'APPARTENANCE (WFRP4, Traits psy ciblés — LDB 21) : identité CANONIQUE i18n-safe.
  *  `id` STABLE (jamais traduit) ; `label` = rendu FR localisable. Registre SSOT (`groups.json`),
  *  référencé par les cibles de Traits psy et les filtres `onlyGroups`/`exceptGroups`/zones. */
@@ -723,12 +722,14 @@ export { memoParVersion } from './versionDataset';
 export const characteristics = datasetDe<typeof characteristicsDef>(characteristicsJson);
 /** Abréviation FR AFFICHÉE d'une caractéristique à jet (« CC », « Ag »…), dérivée de `characteristics.json`
  *  par `id` (jamais recopiée en dur dans l'UI — `CharKey` reste un id opaque, cf. engine/types.ts). */
-const charARoulerParId = indexParChamp('characteristics', characteristics, (c) => (c.nature === 'roll' ? c.id : undefined));
-export const charAbr = (k: CharKey): PlayerText => dataLabel(charARoulerParId(k)?.abr, k);
+export const charAbr = (k: CharKey): PlayerText => charAbrSousCatalogue(k, catalogueDuProcessus());
 /** La caractéristique à jet qu'abrège un sigle imprimé (« F », « FM »), casse ignorée — inverse de
  *  `charAbr`, lu par la saisie d'un Indice relatif (`lireIndiceRelatif`). */
-export const caracDuSigle = (sigle: string): CharKey | undefined =>
-  charKeySchema.safeParse(characteristics.find((c) => c.nature === 'roll' && c.abr != null && norm(c.abr) === norm(sigle))?.id).data;
+export function caracDuSigle(sigle: string, cat: Catalogue): CharKey | undefined {
+  const characteristics = collectionDuCatalogue('characteristics', cat);
+  return charKeySchema.safeParse(characteristics.find((c) => c.nature === 'roll' && c.abr != null && norm(c.abr) === norm(sigle))?.id).data;
+}
+
 export const species = datasetDe<typeof speciesDef>(speciesJson);
 export const classes = datasetDe<typeof classesDef>(classesJson);
 export const careers = datasetDe<typeof careersDef>(careersJson);
@@ -741,17 +742,9 @@ export const etats = datasetDe<typeof etatsDef>(etatsJson);
  *  `PROSE_INLINE_TOLEREE`), app-owned. Routées en tooltip
  *  `CodexRef` (catégorie `regles`). */
 export type RegleData = EntreeDe<typeof reglesDef>;
-/** Un Test que la règle nomme, lu par `engine/reglesChiffrees.ts` (`testDeRegle`). */
-export type TestDeRegleData = NonNullable<RegleData['tests']>[number];
 /** Une valeur que le livre chiffre, lue par `engine/reglesChiffrees.ts`. */
 export type RangeeDeRegleData = NonNullable<RegleData['rangees']>[number];
 export const regles = datasetDe<typeof reglesDef>(reglesJson);
-/** Index VIVANT par `id` STABLE : `regles` est routé par le seam `ARRAYS` d'`overrides.ts`. */
-const regleParId = indexParId('regles', regles);
-/** Résout une fiche de Règle par son `id` STABLE. */
-export function findRegleById(id: string): RegleData | undefined {
-  return regleParId(id);
-}
 /** Tables numériques de Disponibilité & de Troc (LDB 59 « Faire son marché » p.290-291) — app-owned
  *  éditable ; consommé par `engine/disponibilite` (mêmes références). */
 export const disponibilite = datasetDe<typeof disponibiliteDef>(disponibiliteJson);
@@ -769,12 +762,12 @@ export function diseaseLabel(id: string): PlayerText {
 }
 // Traits app-owned — TOUT dans `traits.json` ; chaque entrée garde sa vraie `source`.
 export const traits = datasetDe<typeof traitsDef>(traitsJson);
-const traitParLabelMinuscule = indexParChamp('traits', traits, (t) => t.label.toLowerCase());
-/** `id` STABLE d'un Trait depuis un LIBELLÉ d'AUTHORING (statbloc saisi, migration), casse ignorée —
- *  `undefined` si le texte ne nomme aucun trait du catalogue. La couture label→id vit ICI, au
- *  CHARGEMENT de la donnée (AGENTS.md § Pour TOUT agent) : `src/engine` délègue à ce résolveur d'ID
- *  et ne manipule que des ids ; le runtime résout par `findTraitById`. */
-export const traitIdByLabel = (label: string): string | undefined => traitParLabelMinuscule(label.toLowerCase())?.id;
+const traitParLabelMinuscule = memoParIdentite((cat: Catalogue) =>
+  new Map(collectionDuCatalogue('traits', cat).map((t) => [t.label.toLowerCase(), t])));
+
+export const traitIdByLabel = (label: string, cat: Catalogue): string =>
+  traitParLabelMinuscule(cat).get(label.toLowerCase())?.id ?? slugId(label);
+
 const traitParId = indexParId('traits', traits);
 /** Trait par `id` STABLE (slug) — lookup runtime indépendant de la langue. */
 export const findTraitById: (id: string) => TraitData | undefined = traitParId;
@@ -783,23 +776,7 @@ export const qualities = datasetDe<typeof qualitiesDef>(qualitiesJson);
 export const TAVERN_GAMES = datasetDe<typeof tavernGamesDef>(tavernGamesJson);
 /** Index des Atouts/Défauts par `id` STABLE (slug) — lookup runtime indépendant de la langue (dispatch). */
 const qualiteParId = indexParId('qualities', qualities);
-/** Qualité MAGIQUE : `capabilities.magic` (Magique, ADE II 04 l.214 ; Maudit, VDM 12 l.786-788). */
-const estQualiteMagique = (q: QualityData | undefined): boolean => q?.capabilities?.magic === true;
-/** Atouts de Fabrication (LDB 60 l.9-32) — DÉRIVÉS de la donnée : les qualités `atout` d'objet que la
- *  Compétence Métier produit, donc hors qualités MAGIQUES (`capabilities.magic` : Maudit,
- *  VDM 12 l.786-788, est un Atout d'objet qu'aucun artisan ne fabrique). */
-export const fabricationAtouts = memoParVersion('qualities', (): QualityData['id'][] =>
-  qualities.filter((q) => q.polarite === 'atout' && q.subType === 'objet' && !estQualiteMagique(q)).map((q) => q.id),
-);
-/** Atout de Fabrication d'un emplacement « Atouts au choix » que personne n'a choisi. LDB 60 l.11 ; LDB 60 l.26 */
-export const DEFAULT_FABRICATION_ATOUT = 'raffine';
-/** Les `QualityRef` de l'Atout de Fabrication `id` pris `prises` fois : une entrée d'Indice `prises` s'il est indicé,
- *  `prises` entrées sinon. LDB 60 l.30-32 */
-export function fabricationAtoutQuality(id: string, prises: number): QualityRef[] {
-  const q = qualiteParId(id);
-  if (!q) return [];
-  return q.indice ? [{ id: q.id, value: prises }] : Array.from({ length: prises }, () => ({ id: q.id }));
-}
+export const fabricationAtouts = (): QualityData['id'][] => objetsSousCatalogue.fabricationAtouts(catalogueDuProcessus());
 /** Symptômes de maladie (LDB 20) — entités de DONNÉE éditables au Codex (passive/onTick/capabilities). */
 export const symptoms = datasetDe<typeof symptomsDef>(symptomsJson);
 const symptomeParId = indexParId('symptoms', symptoms);
@@ -827,64 +804,34 @@ export function findMutationById(id: string | null | undefined): MutationData | 
   return mutationParId(id);
 }
 /** Groupe d'engins de siège sous `cat` : marqueur `siege` de `weaponGroups.json`. AA 10 l.136 */
-export const groupeDeSiege = (id: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean => !!id && porteLeMarqueur('weaponGroup', 'siege', id, cat);
+export const groupeDeSiege = (id: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean => objetsSousCatalogue.groupeDeSiege(id, cat);
 /** AA 10 l.175-193 ; ADE II 08 l.235-247. */
 export const siegeEngines = () => catalogueDesEngins;
 
-const profilsDePossession = memoParVersion(['trappings', 'reglesOptionnelles'], () => {
-  const fiches = trappings.map((t) => effectiveEntry(t));
-  return { fiches, parId: new Map(fiches.map((t) => [t.id, t])) };
-});
-
 /** AA 02 l.17, l.21 */
-export const trappingsEffectifs = () => profilsDePossession().fiches;
+export const trappingsEffectifs = (): TrappingData[] => collectionDuCatalogue('trappings', catalogueDuProcessus());
 
 export function findTrappingById(id: string | null | undefined): TrappingData | undefined {
-  return id == null ? undefined : profilsDePossession().parId.get(id);
+  return entreeDe('trappings', id, catalogueDuProcessus());
 }
-/** Trappings que le moteur INSTANCIE par leur id (`INSTANCIABLE_PAR_ID`, `dansLaSousListe`) : la vue que
- *  lit tout producteur d'ids d'objet (conjuration, armes choisissables, galeries, validation) ; l'offre au
- *  joueur en est la vue `trappingsEnVente`. Le catalogue brut ne se lit qu'aux sites que nomme `trappings-vue-guard.test.ts`. */
-export const trappingsInstanciables = memoParVersion(['trappings', 'reglesOptionnelles'], () =>
-  filtrerTrappingsInstanciables(trappingsEffectifs()));
+
+export const trappingsInstanciables = (): TrappingData[] => trappingsInstanciablesSousCatalogue(catalogueDuProcessus());
 /** `ouvertParSaRegle` du catalogue sur `catalogueDuProcessus()` (#5069, fossile 3). */
 export const ouvertParSaRegle = (e: CareerData | SpeciesData | TrappingData): boolean => ouvertSousLeCatalogue(e, catalogueDuProcessus());
-const bandesActives = memoParVersion(['trappings', 'reglesOptionnelles'], () =>
-  trappingsInstanciables().filter((t) => t.remplace && ouvertParSaRegle(t)));
-/** L'armure d'une pièce, sa règle active, qui remplace en vente la pièce d'armure `trappingId` (son type parmi
- *  `remplace`) ; `undefined` pour une armure de monture ou une armure qui en remplace elle-même. LDB 63 l.97 ;
- *  #4208 */
 export function bandeDe(trappingId: string): TrappingData | undefined {
-  const piece = findTrappingById(trappingId);
-  if (!piece || piece.categorie !== 'armor' || piece.remplace || piece.capabilities?.armureDeMonture) return undefined;
-  const type = piece.subType?.id;
-  return type === undefined ? undefined : bandesActives().find((b) => b.remplace!.some((r) => r === type));
+  return objetsSousCatalogue.bandeDe(trappingId, catalogueDuProcessus());
 }
-const qualitesDesPiecesParLivre = memoParVersion('trappings', () => {
-  const parLivreEtType = new Map<string, Set<string>>();
-  for (const t of trappings) {
-    if (t.categorie !== 'armor' || t.remplace || !t.subType) continue;
-    const cle = `${t.source.book}:${t.subType.id}`;
-    const qualites = parLivreEtType.get(cle) ?? new Set<string>();
-    for (const q of t.qualities ?? []) qualites.add(q.id);
-    parLivreEtType.set(cle, qualites);
-  }
-  return parLivreEtType;
-});
-/** Les qualités que porte une pièce d'armure du livre `livre` de type `type`. #4208 */
+
 export const qualitesDesPiecesDuLivre = (livre: string, type: string | undefined): ReadonlySet<string> =>
-  (type === undefined ? undefined : qualitesDesPiecesParLivre().get(`${livre}:${type}`)) ?? new Set();
-/** Les objets OFFERTS au joueur (fabrication, commande, stock marchand) : `trappingsInstanciables` ouverts par leur
- *  règle (`gatedByRule`) et non remplacés par une armure d'une pièce (`bandeDe`). #4208 */
-export const trappingsEnVente = memoParVersion(['trappings', 'reglesOptionnelles'], () =>
-  trappingsInstanciables().filter((t) => ouvertParSaRegle(t) && !bandeDe(t.id)));
-const enVenteParId = memoParVersion(['trappings', 'reglesOptionnelles'], () => new Map(trappingsEnVente().map((t) => [t.id, t])));
-/** L'objet d'id `id` s'il est offert au joueur (`trappingsEnVente`) : la lecture des verdicts d'achat, de commande et
- *  d'Artisanat. #4208 */
-export const findTrappingEnVente = (id: string): TrappingData | undefined => enVenteParId().get(id);
-/** Pièce d'armure nommée, lue au catalogue des armures, sa matière au Groupe : la parenthèse d'une Armure
- *  qui nomme des pièces (`classerParenthese`, `lireMatiere`). LDB 63 l.13 ; #1463. */
-export const emplacementsDesPiecesDuCatalogue = memoParVersion('trappings', () => emplacementsDesPieces(trappings, matiereDuGroupe));
+  objetsSousCatalogue.qualitesDesPiecesDuLivre(livre, type, catalogueDuProcessus());
+
+export const trappingsEnVente = (): TrappingData[] => objetsSousCatalogue.trappingsEnVente(catalogueDuProcessus());
+
+export const findTrappingEnVente = (id: string): TrappingData | undefined =>
+  objetsSousCatalogue.findTrappingEnVente(id, catalogueDuProcessus());
+/** LDB 63 l.39-58 */
+export const emplacementsDesPiecesDuCatalogue = memoParIdentite((cat: Catalogue) =>
+  emplacementsDesPieces(collectionDuCatalogue('trappings', cat), (id) => objetsSousCatalogue.matiereDuGroupe(id, cat)));
 /** Véhicules / embarcations à coque — FOYER UNIQUE app-owned (data-driven). Trois facettes par
  *  enregistrement (achat / voyage / coque) ; cf. `VehicleData`. La facette `travel` est lue par
  *  `engine/travel` ; les facettes `purchase`/`hull` par le marché et les incidents/combat. */
@@ -1026,11 +973,10 @@ export function findNavalPortById(id: string): NavalPortData | undefined {
 
 /** LOT 1 #422 : 4 datasets NAVAUX de contenu (tables MDG 12/13/15) exposés au Codex — mêmes garanties
  *  de référence LIVE (singleton ESM, même fichier physique relu par `engine/seaNavigation.ts`,
- *  `engine/seaPerils.ts`, `engine/seaWeather.ts`, `engine/shipBuild.ts`) que `WATER_EXPOSURE` ci-dessus. Types réutilisés DEPUIS le schéma zod (`schemas/defs/*`, porte
+ *  `engine/seaWeather.ts`, `engine/shipBuild.ts`) que `WATER_EXPOSURE` ci-dessus. Types réutilisés DEPUIS le schéma zod (`schemas/defs/*`, porte
  *  `datasetDe`) — pas de redéclaration divergente. */
 export const seaNavigation = datasetDe<typeof seaNavigationDef>(seaNavigationJson);
-/** Périls en mer (MDG 13 l.423-564), lus par `engine/seaPerils.ts`. */
-export type SeaPerilsData = DatasetDe<typeof seaPerilsDef>;
+/** MDG 13 l.423-564 */
 export const seaPerils = datasetDe<typeof seaPerilsDef>(seaPerilsJson);
 export type SeaWeatherData = DatasetDe<typeof seaWeatherDef>;
 export const seaWeather = datasetDe<typeof seaWeatherDef>(seaWeatherJson);
@@ -1128,15 +1074,12 @@ export const lightTones = datasetDe<typeof lightTonesDef>(lightTonesJson);
 export const findLightToneById = (id: string): LightToneDef | undefined => lightTones.find((t) => t.id === id);
 /** Ton SERVI à une source qui n'en nomme aucun — le feu, le cas du monde (brasero, feu de camp). */
 export const DEFAULT_LIGHT_TONE_ID = 'flamme';
+export type { VisuelDeLumiere } from './schemas/defs/lightTones';
 /** RENDU d'un coup, d'une incantation ou d'une zone d'effet (#3771, #3783) : couleur, et par phase (départ, impact,
  *  manque, parade, zone) le visuel que l'hôte dessine et le son du registre (`schemas/sons/defs`) ; le projectile, sa vitesse et
  *  sa cloche. Référencé par `rendu` (Groupe d'arme, objet, Domaine, Type de Souffle, manœuvre). Aucune conséquence de
  *  règle. Résolu par `effetsDeLAppel` (`src/noyau/effetsDeLAppel.ts`). */
-export type RenduDef = EntreeDe<typeof rendusDef>;
-export type { VisuelDEffet, Projectile } from './schemas/defs/rendus';
-export type { VisuelDeLumiere } from './schemas/defs/lightTones';
 export const rendus = datasetDe<typeof rendusDef>(rendusJson);
-export const findRenduById = indexParId('rendus', rendus);
 export type { PropData } from './schemas/props.types';
 export const props = datasetDe<typeof propsDef>(propsJson);
 /** Type de décor par id — `undefined` en entrée rend `undefined` : une entité qui ne NOMME aucun type
@@ -1152,8 +1095,9 @@ export const refEstVolumique = (ref: string | undefined, cat: Catalogue = catalo
 export const findPropMaterialById = (id: string): PropMaterialData | undefined => matieresDe('prop').find((m) => m.id === id);
 /** Teinte d’objet par id — lecture vivante du catalogue, absence si l’id est inconnu. */
 export const findTeinteById = (id: string | undefined): TeinteDObjet | undefined => matieresDe('objet').find((m) => m.id === id);
-/** Couleur nommée du nuancier, par id — lecture VIVANTE du document (`matieresDe`). */
-export const findCouleurById = (id: string): CouleurNommee | undefined => matieresDe('couleur').find((m) => m.id === id);
+/** Couleur nommée du nuancier, par id, sous `cat` ; absente si l'id n'en nomme aucune. */
+export const findCouleurById = (id: string, cat: Catalogue = catalogueDuProcessus()): CouleurNommee | undefined =>
+  collectionDuCatalogue('materials', cat).find((m): m is CouleurNommee => m.domain === 'couleur' && m.id === id);
 /** Domaines de magie app-owned (LDB 48) — ENTITÉ éditable au Codex (attributs en données : onHit,
  *  projectile, post-incantation). Le RUNTIME résout par `id` STABLE (= `SpellData.domainId.id`, cf.
  *  `findDomainById`). */
@@ -1221,14 +1165,6 @@ export function seasonLabel(id: string): PlayerText {
   return libelleOuAbsence(saisonParId(id), 'saison', id);
 }
 
-/** Nature d'une entité dont l'ABSENCE est atteignable en jeu (#1906) : héros sorti du groupe, combattant
- *  sorti du combat, lieu effacé de la carte, navire retiré du catalogue, saison sans fiche météo. */
-export type NatureAbsente = 'heros' | 'combattant' | 'objet' | 'lieu' | 'navire' | 'saison' | 'mois' | 'race' | 'carriere' | 'classe';
-/** Le libellé d'une entité résolue, ou son ABSENCE nommée en français de joueur par sa nature (#1906) —
- *  jamais un littéral qui la masque. Une absence IMPOSSIBLE ne passe pas ici : elle lève. */
-export function libelleOuAbsence(e: { label: string } | undefined, nature: NatureAbsente, id: string): PlayerText {
-  return e ? dataLabel(e.label) : t(`absent.${nature}`, { id });
-}
 /** Effets par météo (visibilité, mods de tir, poudre, Tests physiques, plafond de mouvement…). */
 export const weatherConditions = weatherData.conditions;
 /** Caractéristiques réputées « physiques » (liste MAISON, EDOC 8 l.82 non chiffrée), lues à l'appel. */
@@ -1388,6 +1324,12 @@ export const mutationNature = datasetDe<typeof tableauDeLaNatureDeMutation>(muta
 /** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 15 l.404-418 ;
  *  MSRC 13 l.69-78) — app-owned éditable au Codex (`setDataset`), même référence. */
 export const cargaisonsAleatoires = datasetDe<typeof tableauDesCargaisons>(cargaisonsAleatoiresJson);
+/** La table des sites à fouiller (`sites.json`, Lustria 84 l.21-51), document à rangées tiré à son dé. */
+export const tableDesSites = datasetDe<typeof sitesDef>(sitesJson);
+/** Les rangées VIVANTES de la table des sites, que le Codex édite (`data/overrides.ts`). */
+export const rangeesDesSites = rangeesDe<typeof sitesDef>(tableDesSites);
+/** Le dé de tirage VIVANT de la table des sites. Lustria 84 l.11 */
+export const deDesSites = (): DeDeTable => deDeTirageDe<typeof sitesDef>(tableDesSites);
 /** Événements « Entre deux aventures » (LDB d100) — app-owned éditable ; consommé par `interludeEvents.ts`. */
 export const interludeEvents = rangeesDe<typeof tableauDesEvenements>(interludeEventsJson);
 /** Péripéties de voyage (1d10) — app-owned éditable ; consommé par `peripeties.ts` (même référence). */
@@ -1474,36 +1416,24 @@ export const navireSeme = (): string => premierOffert(vehicles.filter((v) => v.s
 export const objetSeme = (): string => premierOffert(trappingsInstanciables(), 'Objet semé par un effet neuf');
 /** La Taille que porte un Talent du catalogue (`TalentData.size`) : la lecture que les primitives de Taille
  *  de `engine/size.ts` (`sizeFromTalents`, `sizeFromProfile`) reçoivent injectée. */
-export const tailleDuTalent = (talentId: string): import('../engine/size').SizeCategory | undefined => findTalentById(talentId)?.size;
+export const tailleDuTalent = (talentId: string): import('../engine/size').SizeCategory | undefined =>
+  porteursSousCatalogue.tailleDuTalent(talentId, catalogueDuProcessus());
 
 /** Taille d'un PROFIL (créature, statbloc) : son `size` explicite, sinon ses Traits puis ses Talents du
  *  catalogue (`sizeFromProfile`), sinon Moyenne — la lecture UNIQUE des sites qui dérivent la Taille d'un profil. */
-export function tailleDuProfil(p: {
-  readonly size?: import('../engine/size').SizeCategory;
-  readonly traits?: Parameters<typeof sizeFromProfile>[0];
-  readonly talents?: Parameters<typeof sizeFromProfile>[1];
-}): import('../engine/size').SizeCategory {
-  return p.size ?? sizeFromProfile(p.traits, p.talents, tailleDuTalent) ?? 'moyenne';
+export function tailleDuProfil(p: Parameters<typeof porteursSousCatalogue.tailleDuProfil>[0]): import('../engine/size').SizeCategory {
+  return porteursSousCatalogue.tailleDuProfil(p, catalogueDuProcessus());
 }
 
 /** Taille CONFÉRÉE par les talents d'espèce FIXES (une référence ARRÊTÉE, sans sélection, tirage ni choix résiduels — chip décoratif du créateur avant résolution complète, #572) :
  *  `sizeFromTalents` (engine/size.ts), sinon Moyenne. */
 export function speciesSize(sp: SpeciesData): import('../engine/size').SizeCategory {
-  const ids = sp.talents.filter((t): t is RefDesignee => 'id' in t && t.choix == null).map((t) => t.id);
-  return sizeFromTalents(ids, tailleDuTalent) ?? 'moyenne';
+  return porteursSousCatalogue.speciesSize(sp, catalogueDuProcessus());
 }
 /** Tailles DISTINCTES (`speciesSize`) des espèces d'une race d'apparence, jointes par `species.refChar`
  *  (`names-species-keyspaces.test.ts`) : une seule est la Taille de la race ; aucune ou plusieurs, elle est indéterminée. */
 export function taillesDeLaRace(race: string): import('../engine/size').SizeCategory[] {
   return [...new Set(species.filter((sp) => sp.refChar === race).map(speciesSize))];
-}
-/** Espèce d'apparence par DÉFAUT, entrée du plan de bestiaire déclarée en donnée (`speciesRace.json` `default`). */
-export const DEFAULT_RACE_ID: string = datasetDe<typeof speciesRaceDef>(speciesRaceJson).default.id;
-/** Espèce d'APPARENCE (clé `appearance.species`) d'un id d'espèce RULES : l'id passe tel quel ; sans
- *  argument, `DEFAULT_RACE_ID`.
- *  Pont UNIQUE règles→apparence (pregens/draft/creator/defaultAppearance). */
-export function especeDApparence(rulesId: string | undefined): EspeceDApparence {
-  return (rulesId ?? DEFAULT_RACE_ID) as EspeceDApparence;
 }
 
 /** Affichage SINGULIER de l'espèce d'un INDIVIDU (« Humain (Reiklander) ») : les `label` du catalogue
@@ -1540,39 +1470,15 @@ const carriereParId = indexParId('careers', careers);
 export function findCareerById(id: string | undefined): CareerData | undefined {
   return carriereParId(id);
 }
-/**
- * Libellé GÉNÉRIQUE d'une entrée de dataset : le `CodexItem.label` du registre du Codex, et le nom
- * courant de l'entrée éditée à l'atelier, qui la refuse vide (`validateEntry`). Précédence
- * `label → id`. Mesuré sur les 2 racines (`src/data`, `src/scenes`) : aucune entrée de premier niveau
- * ne porte `key` ni `name` (#1467 L1b V-P1).
- * EXCEPTION careerLevels : le libellé de niveau (« Recrue ») revient sur plusieurs carrières et
- * n'identifie rien seul → composite carrière + niveau.
- */
 export function entryKey(e: Record<string, unknown>): PlayerText {
-  const carriere = estObjet(e.career) ? e.career.id : undefined;
-  if (typeof carriere === 'string' && typeof e.level === 'number')
-    return dataLabel(`${findCareerById(carriere)?.label ?? carriere} · N${e.level} ${e.label ?? ''}`.trim());
-  return dataLabel(String(e.label ?? e.id ?? ''));
+  return entryKeySousCatalogue(e, catalogueDuProcessus());
 }
-/** Choix d'AFFICHAGE masculin/féminin (source unique) : `labelF` si sexe F et disponible, sinon
- *  `label`. Le sexe vit dans l'apparence cosmétique (`Combatant.appearance.sex`), jamais dans le moteur. */
-export function displayLabelForSex(sex: Sexe | undefined, label: string, labelF?: string): PlayerText {
-  return dataLabel(sex === 'F' && labelF ? labelF : label);
-}
-/** Ce qui porte le sexe d'un personnage : son apparence résolue (héros), celle que pose l'auteur (`appearanceOverride`),
- *  sa fiche du bestiaire. */
-export interface PorteurDeSexe { readonly appearance?: { readonly sex?: Sexe }; readonly appearanceOverride?: { readonly sex?: Sexe }; readonly creatureId?: string }
-/** LE sexe d'un personnage, source unique du nom, du corps et du libellé de Carrière (#3724) : celui de son apparence
- *  résolue, sinon celui que pose l'auteur, sinon celui de sa fiche du bestiaire. */
+export { displayLabelForSex, type PorteurDeSexe } from './schemas/catalogue/libelles';
 export function sexeDuPorteur(c: PorteurDeSexe): Sexe | undefined {
-  return c.appearance?.sex ?? c.appearanceOverride?.sex ?? findCreatureById(c.creatureId)?.appearance?.sex;
+  return sexeDuPorteurSousCatalogue(c, catalogueDuProcessus());
 }
-/** Libellé de Carrière à AFFICHER pour un personnage (forme féminine si sexe F). Bord UI — le
- *  retour est du texte d'affichage, JAMAIS une clé. */
 export function careerLabelFor(c: { career?: string } & PorteurDeSexe): PlayerText {
-  const career = findCareerById(c.career);
-  if (!career) return dataLabel(c.career);
-  return displayLabelForSex(sexeDuPorteur(c), career.label, career.labelF);
+  return careerLabelForSousCatalogue(c, catalogueDuProcessus());
 }
 const classeParId = indexParId('classes', classes);
 /** Résout une Classe par son `id` STABLE (= `CareerData.class`). */
@@ -1582,14 +1488,15 @@ export function findClassById(id: string | undefined): ClassData | undefined {
 /** Libellé de la Classe `id`, ou son absence nommée — SOURCE UNIQUE du libellé de Classe. */
 export const libelleDeClasse = (id: string): PlayerText => libelleOuAbsence(findClassById(id), 'classe', id);
 export function levelsForCareer(careerId: string): CareerLevelData[] {
-  return careerLevels.filter((c) => c.career.id === careerId).sort((a, b) => a.level - b.level);
+  return porteursSousCatalogue.levelsForCareer(careerId, catalogueDuProcessus());
 }
 export function firstLevel(careerId: string): CareerLevelData | undefined {
   return levelsForCareer(careerId)[0];
 }
-export function findSkill(label: string): SkillData | undefined {
-  // Exact d'abord, puis casse ignorée (les statblocs de campagne écrivent « Corps à Corps »).
-  return skills.find((s) => s.label === label) ?? skills.find((s) => s.label.toLowerCase() === label.toLowerCase());
+export function skillIdByLabel(label: string, cat: Catalogue): string {
+  const skills = collectionDuCatalogue('skills', cat);
+  const skill = skills.find((s) => s.label === label) ?? skills.find((s) => s.label.toLowerCase() === label.toLowerCase());
+  return skill?.id ?? slugId(label);
 }
 /** REGISTRE de la porte `byId` : type d'entité de la grammaire → index de son dataset par `id`
  *  STABLE. Un type y entre AVEC le lot qui migre son concept (patron `TYPES`,
@@ -1609,36 +1516,25 @@ type EntiteDe<T extends TypeResolu> = NonNullable<ReturnType<(typeof PAR_ID)[T]>
 export function byId<T extends TypeResolu>(type: T, id: string): EntiteDe<T> | undefined {
   return PAR_ID[type](id) as EntiteDe<T> | undefined;
 }
-/**
- * Référence STRUCTURÉE à une Compétence — la réf de la grammaire (`refOuSpec('skill')`, régimes
- * `spec` DÉSIGNÉE XOR `choix` à faire) + `value`, le nombre IMPRIMÉ au statbloc.
- *
- * `choix` ne survit PAS au spawn : `skillsFromBook` (`noyau/monde/spawn.ts`) DÉSIGNE une spécialisation, et
- * la `SkillInstance` runtime est toujours concrète.
- */
-export type SkillRef = RefASpecialisation & { value: number };
+export type { SkillRef, TalentRef } from './schemas/catalogue/refFormatLivre';
 export type { SkillRefDesignee } from './schemas/defs-scenes/communs';
 /** Libellé d'affichage d'une `SkillRef` : « Langue (Magick) 63 », « Savoir (Au choix) 65 »,
  *  « Métier (Armurier ou Forgeron) 50 ». */
 export function skillRefLabel(ref: SkillRef): PlayerText {
-  return dataLabel(`${refLabel('skills', ref)} ${ref.value}`);
+  return skillRefLabelSousCatalogue(ref, catalogueDuProcessus());
 }
-export function findTalent(label: string): TalentData | undefined {
-  return talents.find((t) => t.label === label);
+export function talentIdByLabel(label: string, cat: Catalogue): string {
+  return collectionDuCatalogue('talents', cat).find((t) => t.label === label)?.id ?? slugId(label);
 }
 const talentParId = indexParId('talents', talents);
 /** Résout un Talent par son `id` STABLE (référence structurée — fin du lookup par libellé parsé). */
 export function findTalentById(id: string): TalentData | undefined {
   return talentParId(id);
 }
-/** Référence STRUCTURÉE à un Talent (`RefDesignee` + niveau `times` ≥2) — fin des chaînes « Maîtrise du combat 2 ». */
-export interface TalentRef extends RefDesignee {
-  times?: number;
-}
 /** Libellé d'affichage d'une `TalentRef` : « Magie des Arcanes (Ghur) », « Maîtrise du combat 2 »
  *  (base+spec via `refLabel`, + niveau si ≥2). */
 export function talentRefLabel(ref: TalentRef): PlayerText {
-  return dataLabel(refLabel('talents', ref) + (ref.times && ref.times > 1 ? ` ${ref.times}` : ''));
+  return talentRefLabelSousCatalogue(ref, catalogueDuProcessus());
 }
 /** Sous-type d'une QUALITÉ (classification RAW : qualités d'Arme LDB 62, d'Armure LDB 63, d'Objet). */
 export type QualitySubtypeData = EntreeDe<typeof qualitySubtypesDef>;
@@ -1664,23 +1560,19 @@ export function findQualityTypeById(id: string | null | undefined): QualityTypeD
 export function qualityTypeLabel(id: string | null | undefined): PlayerText {
   return dataLabel(id ? typeQualiteParId(id)?.label : '', id ?? '');
 }
-export const weaponGroupBrutParId = indexParId('weaponGroups', weaponGroups);
+export const weaponGroupBrutParId = (id: string | null | undefined): WeaponGroupData | undefined =>
+  entreeBruteDe('weaponGroups', id, catalogueDuProcessus());
 /** Résout un Groupe d'objet par son `id` STABLE (`subType` d'un Weapon/ItemInstance, `subType.id` d'un trapping). */
 export function findWeaponGroupById(id: string | null | undefined): WeaponGroupData | undefined {
-  return effectiveEntry(weaponGroupBrutParId(id));
+  return entreeDe('weaponGroups', id, catalogueDuProcessus());
 }
 /** Matière du Groupe d'armure `id` (`material`), `undefined` hors d'un Groupe d'armure. LDB 63 l.41-58 */
 export function matiereDuGroupe(id: string | null | undefined): MatiereDArmure | undefined {
-  return findGroupeDArmureById(id)?.material;
-}
-/** Le Groupe d'armure `id`, `undefined` hors d'un Groupe d'armure. */
-export function findGroupeDArmureById(id: string | null | undefined): GroupeDArmure | undefined {
-  const groupe = findWeaponGroupById(id);
-  return groupe?.kind === 'armour' ? groupe : undefined;
+  return objetsSousCatalogue.matiereDuGroupe(id, catalogueDuProcessus());
 }
 /** Libellé d'affichage d'un Groupe d'objet par son id (repli sur l'id). SOURCE UNIQUE du nom de Groupe. */
 export function weaponGroupLabel(id: string | null | undefined): PlayerText {
-  return dataLabel(id ? weaponGroupBrutParId(id)?.label : '', id ?? '');
+  return weaponGroupLabelSousCatalogue(id, catalogueDuProcessus());
 }
 const groupeParId = indexParId('groups', groups);
 /** Résout un Groupe d'APPARTENANCE par son `id` STABLE (cible de Trait psy, filtre onlyGroups/exceptGroups). */
@@ -1737,45 +1629,28 @@ export function findStarById(id: string | null | undefined): StarData | undefine
   return signeAstralParId(id);
 }
 
-/** Possession résolue par id STABLE parmi des `objets` d'abord (objets d'une campagne, #767), puis au
- *  catalogue (`findTrappingById`) — SEULE définition de la chaîne, lue par le jeu (`objetDuNarratif`,
- *  `noyau/monde/resolveursDuNarratif.ts`) et par l'éditeur (objets du projet édité). */
+export { groupeDeLArme } from './schemas/catalogue/objets';
 export function trappingDesObjetsPuisDuCatalogue(objets: ReadonlyMap<string, TrappingData>, id: string): TrappingData | undefined {
-  return objets.get(id) ?? findTrappingById(id);
+  return objetsSousCatalogue.trappingDesObjetsPuisDuCatalogue(objets, id, catalogueDuProcessus);
 }
-/** Le Groupe d'armes d'une arme : `weaponGroup`, qui prime, sinon `subType`. AA 10 l.178-193 */
-export function groupeDeLArme<G>(arme: { weaponGroup?: G | null; subType?: G | null }): G | undefined {
-  return arme.weaponGroup ?? arme.subType ?? undefined;
-}
-/** ARMES choisissables `{ id, label, groupe, sizeFor, reserveeA }` : toute Possession `melee`/`distance` avec profil de Dégâts,
- *  hors « Mains nues » (`TrappingData.unarmed`) et hors des armes magiques (une qualité `estQualiteMagique` ; ZI 13 l.862, VDM 12 l.3),
- *  triée au libellé. `id` = `trappingId`
- *  STABLE ; `groupe`, son Groupe d'armes (`groupeDeLArme`) ; `sizeFor`, sa Taille prévue ; `reserveeA`, le seul Groupe
- *  de peuple à qui elle s'offre. */
-export const armesChoisissables = memoParVersion(['trappings', 'qualities', 'reglesOptionnelles'], () => trappingsInstanciables()
-  .filter((t) => (t.categorie === 'melee' || t.categorie === 'distance') && t.damage != null && !t.unarmed)
-  .filter((t) => !t.qualities.some((r) => estQualiteMagique(qualiteParId(r.id))))
-  .map((t) => ({ id: t.id, label: t.label, groupe: groupeDeLArme(t)?.id, sizeFor: t.sizeFor, reserveeA: t.reserveeA?.id }))
-  .sort((a, b) => parLibelle(a.label, b.label)));
+
+export const armesChoisissables = () => objetsSousCatalogue.armesChoisissables(catalogueDuProcessus());
 /** Résout une Qualité par son `id` STABLE. */
 export function findQualityById(id: string): QualityData | undefined {
   return qualiteParId(id);
 }
-const qualiteParLabelMinuscule = indexParChamp('qualities', qualities, (q) => q.label.toLowerCase());
-const qualiteParSlugDeLabel = indexParChamp('qualities', qualities, (q) => slugId(q.label));
-/** `id` STABLE d'une Qualité depuis un LIBELLÉ saisi à l'AUTHORING (« Solide », « solide »,
- *  « tir-de-zone ») — casse ignorée puis slug du libellé, `undefined` si hors catalogue. La couture
- *  label→id vit ICI, au chargement de la donnée, JAMAIS dans `src/engine`/`src/noyau`
- *  (AGENTS.md § Pour TOUT agent) : le moteur ne reçoit qu'un id, résolu par `findQualityById`. */
-export const qualityIdByLabel = (label: string): string | undefined => {
-  const q = qualiteParLabelMinuscule(label.toLowerCase()) ?? qualiteParSlugDeLabel(slugId(label));
+const qualiteParLabelMinuscule = memoParIdentite((cat: Catalogue) =>
+  new Map(collectionDuCatalogue('qualities', cat).map((q) => [q.label.toLowerCase(), q])));
+const qualiteParSlugDeLabel = memoParIdentite((cat: Catalogue) =>
+  new Map(collectionDuCatalogue('qualities', cat).map((q) => [slugId(q.label), q])));
+
+export const qualityIdByLabel = (label: string, cat: Catalogue): string | undefined => {
+  const q = qualiteParLabelMinuscule(cat).get(label.toLowerCase()) ?? qualiteParSlugDeLabel(cat).get(slugId(label));
   if (!q) return undefined;
-  // Doublon de LIBELLÉ imprimé du catalogue (« Immobilisante », `qualities.json:230` et `:271`) :
-  // l'authoring par libellé atteint l'entrée CANONIQUE — celle dont l'`id` EST le slug du libellé ;
-  // l'homonyme ne s'authore que par son `id` (`immobilisante-fixe`, `noyau/zi-filets.hors-store.test.ts`).
   const canonique = slugId(q.label);
-  return qualiteParId(canonique) ? canonique : q.id;
+  return entreeDe('qualities', canonique, cat) ? canonique : q.id;
 };
+
 const sortParId = indexParId('spells', spells);
 /** Résout un Sort par son `id` STABLE, sous la forme EFFECTIVE des règles optionnelles actives
  *  (`effectiveEntry`, `src/engine/variants.ts`) — POINT UNIQUE de lecture d'un sort par id : moteur,
@@ -1790,20 +1665,8 @@ const manoeuvreParId = indexParId('maneuvers', maneuvers);
 export function findManeuverById(id: string): ManeuverDef | undefined {
   return manoeuvreParId(id);
 }
-/** Index INVERSE manœuvre → Trait PROJETANT (#1226), DÉRIVÉ de l'unique déclaration du lien
- *  (`TraitData.grantsManeuvers`) : aucune seconde source de vérité côté manœuvre. Un trait en projette
- *  N (Souffle → un id par Type ; Métamorphose → entrée/sortie), d'où la table id-de-manœuvre → trait.
- *  La relation est de N vers UN : deux traits revendiquant la même manœuvre s'écraseraient ici — le
- *  contrat d'unicité est tenu par `maneuver-trait-projection.test.ts`. */
-const traitParManoeuvreOctroyee = memoParVersion('traits', () => new Map<string, TraitData>(
-  traits.flatMap((t) => (t.grantsManeuvers ?? []).map((r) => [r.id, t] as const)),
-));
-/** Le Trait de créature dont la manœuvre est la PROJECTION mécanique — porteur de la prose VERBATIM et
- *  de l'ancrage `source` (LDB 85 = « TRAITS DE CRÉATURE », folios 338-343). Une entité, une prose :
- *  l'affichage d'une manœuvre lit la `desc` du trait résolu ici, la manœuvre n'en porte aucune. La
- *  prose est repérée au FOLIO chez le trait, jamais à la ligne chez la manœuvre (#1228). */
 export function traitProjectingManeuver(id: string): TraitData | undefined {
-  return traitParManoeuvreOctroyee().get(id);
+  return traitProjectingManeuverSousCatalogue(id, catalogueDuProcessus());
 }
 const dieuParId = indexParId('gods', gods);
 /** Résout un Culte/Dieu par son id STABLE (« sigmar »). */
@@ -1848,29 +1711,9 @@ export function chaosSpellsOf(god: string): string[] {
  *  (`qualityChoice`, sa classe de qualité, LDB 60 l.7 ; LDB 60 l.11) — résolu par `resolveTrappingChoices` en `qualities`
  *  (#657 Lot 1, moteur fondation — matérialisé par `buildInventory`, `src/engine/items.ts`). Annotation de
  *  `trappingRefSchema` (`schemas/grammaire/reference.ts`). */
-export type { CountSpec, DotationDeMention, QualityRef, Somme, TrappingRef };
-/** Une option d'un « 1 parmi » de dotation : une dotation, ou un lot. */
-export type BrancheDeDotation = Extract<TrappingRef, { pick: 1 }>['of'][number];
-/** Une arme au choix, de tout le catalogue ou du seul Groupe d'armes `groupe` ; `qualityChoice`, son Atout au choix. */
-export type JokerDArme = Extract<TrappingRef, { wildcard: 'arme' }>;
-/** La dotation désigne-t-elle un OBJET du catalogue — ni possession, ni somme, ni mention, ni texte, ni emplacement ? */
-export const estDotationDObjet = (ref: TrappingRef): ref is Extract<TrappingRef, { id: string; type?: never }> => 'id' in ref && !('type' in ref);
-/** La dotation est-elle une somme d'argent ? */
-export const estDotationDArgent = (ref: TrappingRef): ref is Somme => 'monnaie' in ref;
-/** La dotation est-elle une mention ? */
-export const estMention = (ref: TrappingRef): ref is DotationDeMention => 'nature' in ref;
-/** Les mentions `xs` groupées par nature, dans l'ordre de `natureDeMentionSchema`, chaque groupe sous son libellé
- *  (« Personnes ») ; une nature sans mention n'a pas de groupe. */
-export function mentionsParNature<M extends { nature: NatureDeMention }>(xs: readonly M[]): { nature: NatureDeMention; titre: string; mentions: M[] }[] {
-  return natureDeMentionSchema.options.flatMap((nature) => {
-    const mentions = xs.filter((m) => m.nature === nature);
-    return mentions.length ? [{ nature, titre: libelleDeValeur(natureDeMentionSchema, nature), mentions }] : [];
-  });
-}
-/** EMPLACEMENT d'avancement (espèce/carrière) : un espace de CHOIX, pas une instance résolue — la
- *  composition de la grammaire (`schemas/grammaire/avancement.ts`), au type de sa sortie : Compétence ou Talent. */
-export type AdvancementRef = Avancement<'skill'> | Avancement<'talent'>;
-
+export type { CountSpec, QualityRef, Somme, TrappingRef };
+export { estDotationDArgent, estDotationDObjet, estMention, mentionsParNature } from './schemas/catalogue/objets';
+export type { BrancheDeDotation } from './schemas/catalogue/objets';
 /** ENTRÉE d'une catégorie Codex par `id`, lue sur la collection vivante de son dataset — au bout de son
  *  chemin dans la racine vivante de son fichier (`DATASET_DE_LA_CATEGORIE`, `RACINES_VIVANTES`) — par
  *  l'index vivant du dataset (`indexParId`) ; `undefined` hors de ces catégories (clés du prototype
@@ -1925,7 +1768,7 @@ export function choixDeLaSpec(feuille: FeuilleDeSpec): { id: string; label: stri
  *  vivante de son document (`entreeDeRacine`) ; aucune hors d'une source `resoutEnEntree` (vocabulaire, niche). `admetEntree()` juge
  *  une entrée résolue par le filtre déclaré de l'univers, campagne comprise. Le pool borne le CHOIX joueur ;
  *  l'univers (⊇ pool) est le catalogue de l'entrée qui la déclare (`catalogueSpecs`, `grammaire/ref.ts`), le
- *  Triton compris (MDG 16 l.283). */
+ *  Triton compris (MDG 16 l.301). */
 export const SPEC_SOURCES = tableTotale(
   Object.keys(SOURCES_DE_SPECS) as SpecsSource[],
   (src): { pool(): string[]; label(id: string): string; entree(id: string): Readonly<Record<string, unknown>> | undefined; admetEntree(entree: { readonly id: string }): boolean } => {
@@ -1940,12 +1783,22 @@ export const SPEC_SOURCES = tableTotale(
     };
   },
 );
-/** COUTURE libellé→id de SAISIE (#909) : l'id de l'univers de la source `source` dont le libellé
- *  d'affichage (`SPEC_SOURCES[source].label`) est le texte `label`, à l'égalité de libellé (`norm`, `src/lib/normalize.ts`). */
-export function specIdByLabel(label: string, source: SpecsSource): string | undefined {
+export function specIdByLabel(label: string, source: SpecsSource, cat: Catalogue): string | undefined {
   const cle = norm(label);
-  return [...(lecturesDuProcessus().idsDeLEspace(SOURCES_DE_SPECS[source].univers) ?? [])].find((id) => norm(SPEC_SOURCES[source].label(id)) === cle);
+  return [...(idsDeLEspaceSous(SOURCES_DE_SPECS[source].univers, cat) ?? [])]
+    .find((id) => norm(libelleDeSpecSource(source, id, cat)) === cle);
 }
+
+/** LDB 09 l.40 */
+export function specDeRefByLabel(label: string, ds: 'skills' | 'talents', refId: string, cat: Catalogue): string {
+  const def = entreeDe(ds, refId, cat);
+  if (!def) return label;
+  const auCatalogue = specCatalogOfSousCatalogue(def, cat).find((id) => specLabelSousCatalogue(ds, refId, id, cat) === label);
+  if (auCatalogue) return auCatalogue;
+  const candidat = slugId(label);
+  return specAuCatalogue(ds === 'skills' ? 'skill' : 'talent', refId, candidat, cat) ? candidat : label;
+}
+
 /** POOL d'une def (Compétence/Talent) — ce qu'un choix joueur PROPOSE d'office (`LDB 09 l.40`) :
  *  `poolDeSpecs` (`schemas/catalogue/ids.ts`) sous `catalogueDuProcessus()` (#5070, fossile 3).
  *  Ne JAMAIS l'utiliser pour juger de la VALIDITÉ d'une spec (`refusDeSpec`, `grammaire/ref.ts`). */
@@ -1957,7 +1810,7 @@ export function specPoolOf(def: { specsSource?: SpecsSource; specs?: SpecEntry[]
  *  base des round-trips libellé→id. Le catalogue d'une `specsSource` va AU-DELÀ de cet énumérable
  *  (univers entier, `specAuCatalogue`, `grammaire/ref.ts`) : ce qui est énumérable ⊆ ce qui est désigné. */
 export function specCatalogOf(def: { specsSource?: SpecsSource; specs?: SpecEntry[] }): string[] {
-  return def.specsSource ? SPEC_SOURCES[def.specsSource].pool() : (def.specs ?? []).map(specEntryId);
+  return specCatalogOfSousCatalogue(def, catalogueDuProcessus());
 }
 /** Libellé d'affichage d'une spéc (`RefDesignee.spec`) : si la def désigne une `specsSource`, résout via le
  *  catalogue `SPEC_SOURCES` (registre partagé d'ids : Groupe d'arme → libellé, Vent, Lore, dieu, chanson) ;
@@ -1968,56 +1821,30 @@ export function specLabel(category: string, refId: string, specId: string): Play
 }
 
 export { dataLabel } from './schemas/dataLabel';
-export { specEntryLabel } from './schemas/catalogue/libelles';
+export { libelleOuAbsence, specEntryLabel, type AdvancementRef, type NatureAbsente } from './schemas/catalogue/libelles';
 /** Libellé d'affichage d'une `RefDesignee` : « Magie des Arcanes (Ghur) » — base (repli sur l'id) + spec —,
  *  ou d'un emplacement `choix` par `choixLabel`. Aucun site ne s'en sert de clé : une identité de
  *  référence est `refKey(id, spec)`. */
 export function refLabel(category: string, ref: RefASpecialisation, repli = ref.id): PlayerText {
   return refLabelSousCatalogue(category, ref, repli, catalogueDuProcessus());
 }
-/** Copie une qualité de catalogue en `QualityInstance` RUNTIME FRAÎCHE (`{id, value?}` ou `{id, majoration}`) — objet
- *  neuf (le runtime mute `qualities` : enchantements, munitions). */
-export function qualityInstance(q: QualiteDObjetRef): import('../engine/types').QualityInstance {
-  if ('majoration' in q) return { id: q.id, majoration: q.majoration };
-  return {
-    id: q.id,
-    ...(q.value != null ? { value: q.value } : {}),
-  };
-}
-const idDObjetSchema = idDe('trapping');
-/** L'id d'objet de `cat` que désigne `v`, `undefined` hors de lui : la porte d'un id saisi (choix de dotation,
- *  Artisanat, atelier du Codex). */
+export { qualityInstance } from './schemas/catalogue/objets';
+
 export function idDObjet(v: string | undefined, cat: Catalogue = catalogueDuProcessus()): Id<'trapping'> | undefined {
-  const lu = parserSousCatalogue(idDObjetSchema, v, cat);
-  return lu.success ? lu.data : undefined;
+  return objetsSousCatalogue.idDObjet(v, cat);
 }
-/** Libellé d'affichage d'une `QualityRef` (ou `QualityInstance` runtime) : « Tranchante », « Solide 3 »,
- *  « Taillade (1A) ». La FORME de l'Indice est pilotée par la DONNÉE (`QualityData.indice.unite`) : sans
- *  unité, le livre accole la valeur nue (`LDB 62 l.33` « Protectrice 2 », l.66 « Recharge 1 ») ; avec unité,
- *  il la parenthèse (`AA 08 l.136` « Taillade (1A) », l.304 « Taillade (2A) »). Zéro branche par id. */
+
 export function qualityRefLabel(q: import('../engine/types').QualityInstance): PlayerText {
-  const base = refLabel('qualities', q);
-  if (q.majoration != null) return dataLabel(`${base} +${q.majoration}`);
-  if (q.value == null) return base;
-  const unite = qualiteParId(q.id)?.indice?.unite;
-  return dataLabel(unite ? `${base} (${q.value}${unite})` : `${base} ${q.value}`);
+  return qualityRefLabelSousCatalogue(q, catalogueDuProcessus());
 }
 /** Libellé d'affichage d'une `SkillInstance` (id+spec → « Langue (Magick) »). Repli sur l'id. */
 export function skillInstanceLabel(s: { id: string; spec?: string }): PlayerText {
-  return refLabel('skills', { id: s.id, spec: s.spec });
+  return skillInstanceLabelSousCatalogue(s, catalogueDuProcessus());
 }
-/** Ce que déclare un Test : sa Compétence par RÉFÉRENCE (la Spé vit DANS la référence, emplacement `choix`
- *  compris) ou sa Caractéristique. */
-type TestDeclare = { readonly skill?: RefASpecialisation; readonly characteristic?: CharKey; readonly crewTestType?: string };
-/** Libellé du Test DÉCLARÉ — Compétence (Spé), Caractéristique ou type de Test d'équipage : « Corps à corps
- *  (Bagarre) » (LDB 14 l.155), « Langue (Magick) » (LDB 46 l.24), « Affaler les voiles » (MDG 15 l.144-145).
- *  `undefined` sans aucun des trois : le repli est au site. */
 export function testSkillLabel(test: { readonly skill: RefASpecialisation } | { readonly characteristic: CharKey }): PlayerText;
 export function testSkillLabel(test: TestDeclare): PlayerText | undefined;
 export function testSkillLabel(test: TestDeclare): PlayerText | undefined {
-  if (test.skill) return refLabel('skills', test.skill);
-  if (test.crewTestType) return dataLabel(garanti(findCrewTestTypeById(test.crewTestType), test.crewTestType, 'type de Test d’équipage').label);
-  return test.characteristic ? dataLabel(CHAR_LABELS[test.characteristic]) : undefined;
+  return testSkillLabelSousCatalogue(test, catalogueDuProcessus());
 }
 /** Libellé d'affichage d'une `TalentInstance` (id+spec → « Magie des Arcanes (Bête) »). Repli sur l'id. */
 export function talentConcrete(t: { talentId: string; spec?: string }): PlayerText {
@@ -2033,16 +1860,10 @@ export function talentConcrete(t: { talentId: string; spec?: string }): PlayerTe
 export function choixLabel(category: string, id: string, choix: NonNullable<RefASpecialisation['choix']>): PlayerText {
   return choixLabelSousCatalogue(category, id, choix, catalogueDuProcessus());
 }
-/** Libellé d'un nœud `{ pick, of }` (`Parmi`) aux libellés d'options `options` : « 2 parmi : a, b », ou « a ou b ». */
-function libelleDuParmi(pick: number, options: PlayerText[]): PlayerText {
-  return pick > 1 ? dataLabel(`${t('ref.parmi', { n: pick })} ${options.join(', ')}`) : ouListe(options);
-}
 /** Libellé d'affichage d'un `AdvancementRef` : « Savoir (Au choix) », « A ou B », « 3 Talents
  *  aléatoires », « Magie des Arcanes (Bête) ». SOURCE UNIQUE (Codex + résolution création). */
 export function advancementLabel(category: string, a: AdvancementRef): PlayerText {
-  if ('id' in a) return refLabel(category, a);
-  if ('of' in a) return libelleDuParmi(a.pick, a.of.map((x) => advancementLabel(category, x)));
-  return a.pick === 1 ? t('ref.talentAleatoire') : t('ref.talentsAleatoires', { n: a.pick });
+  return advancementLabelSousCatalogue(category, a, catalogueDuProcessus());
 }
 /** id de base d'un `AdvancementRef` SIMPLE (référence, avec ou sans régime de spécialisation) — pour
  *  matcher par id une compétence/un talent POSSÉDÉ (ex. compétence de revenus). undefined pour un
@@ -2050,44 +1871,6 @@ export function advancementLabel(category: string, a: AdvancementRef): PlayerTex
 export function advancementBaseId(a: AdvancementRef): string | undefined {
   return 'id' in a ? a.id : undefined;
 }
-/** Clé du libellé d'un emplacement « Atouts au choix », par classe de qualité. */
-const CLE_DE_QUALITE_AU_CHOIX = { qualite: 'ref.qualiteAuChoix', haute: 'ref.hauteQualiteAuChoix' } as const satisfies Record<ClasseDeQualite, MsgKey>;
-/** Libellé d'affichage d'une dotation ou d'une option de « 1 parmi » (`BrancheDeDotation`) : « Marteau », « Pamphlétaire (3) »,
- *  « Chiffon (1d10) », « Outils professionnels (Maréchal-ferrant) » (`spec`, rendue par `refLabel` comme toute autre
- *  `RefDesignee` — `LDB 08 l.1130`), « Bijoux valant 3d10 couronnes d'or » (`valeur`), somme d'argent
- *  « 20 couronnes d'or », mention « Pamphlétaires (3) », texte narratif hors catalogue, « 1 parmi » (récursif), lot
- *  « Arc et Flèche (10) », ou joker « Arme (au choix) », « Arme du groupe Deux-mains (au choix) ». SOURCE UNIQUE
- *  (Codex, créateur, marchand, inventaire). */
-/** Le libellé de catalogue d'une dotation de possession, au catalogue que nomme son `type`. */
-function libelleDeLaPossession(ref: DotationDePossession): PlayerText {
-  switch (ref.type) {
-    case 'vehicle':
-      return dataLabel(findVehicleById(ref.id)?.label, ref.id);
-    case 'creature':
-      return dataLabel(findCreatureById(ref.id)?.label, ref.id);
-    case 'engin':
-      return refLabel('siegeEngines', ref);
-  }
-}
 export function trappingRefLabel(ref: BrancheDeDotation): PlayerText {
-  if ('pick' in ref) return libelleDuParmi(ref.pick, ref.of.map(trappingRefLabel));
-  if ('lot' in ref) return dataLabel(listeEt(ref.lot.map(trappingRefLabel)));
-  if (estDotationDArgent(ref)) return dataLabel(libelleDeLaSomme(ref));
-  const base = 'wildcard' in ref
-    ? (ref.groupe ? t('ref.armeDuGroupeAuChoix', { groupe: dataLabel(findWeaponGroupById(ref.groupe.id)?.label, ref.groupe.id) }) : t('ref.armeAuChoix'))
-    : 'text' in ref
-      ? ref.text
-      : estMention(ref)
-        ? ref.label
-        : !('type' in ref)
-          ? refLabel('trappings', ref)
-          : libelleDeLaPossession(ref);
-  const quantite: CountSpec | undefined = 'count' in ref ? ref.count : undefined;
-  const count = quantite ? ('fixed' in quantite ? ` (${quantite.fixed})` : ` (${formatDice(quantite.roll)})`) : '';
-  if ('qualityChoice' in ref && ref.qualityChoice) return t(CLE_DE_QUALITE_AU_CHOIX[ref.qualityChoice], { base: base + count });
-  const quality = 'qualities' in ref && ref.qualities?.length ? ` (${ref.qualities.map(qualityRefLabel).join(', ')})` : '';
-  const libelle = base + count + quality;
-  return 'valeur' in ref && ref.valeur ? t('ref.valant', { base: libelle, somme: libelleDeLaSomme(ref.valeur) }) : dataLabel(libelle);
+  return trappingRefLabelSousCatalogue(ref, catalogueDuProcessus());
 }
-/** La formule joueur d'une somme (« 3d10 pistoles d'argent », « 20 couronnes d'or »). */
-export const libelleDeLaSomme = (s: Somme): string => formuleDeMonnaie('fixed' in s.count ? { n: 0, sides: 0, plus: s.count.fixed } : s.count.roll, s.monnaie);

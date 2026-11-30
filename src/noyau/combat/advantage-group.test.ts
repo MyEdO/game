@@ -12,7 +12,7 @@ import {
   startAdvantagePools,
 } from './advantagePool';
 import { fireTurnStartTriggers } from './turnHooks';
-import { setRule, resetRule } from '../../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from '../reglesDeLaPartie.testkit';
 import { baseTestMods } from '../../engine/combat';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AdvantagePools } from '../../engine/advantagePool';
@@ -36,7 +36,7 @@ const makeGet = (combatants: Combatant[], advantagePools?: AdvantagePools) => {
   return { get: (() => ({ battle })) as never, set: (() => {}) as never, battle };
 };
 
-afterEach(() => resetRule('combat-aa-avantage-groupe'));
+afterEach(() => retablirLaPartie('combat-aa-avantage-groupe'));
 
 describe('campGain — mode Livre de base (défaut) : per-combattant, INCHANGÉ', () => {
   it('ne crédite QUE le combattant ciblé ; aucune réserve créée', () => {
@@ -52,7 +52,7 @@ describe('campGain — mode Livre de base (défaut) : per-combattant, INCHANGÉ'
 
 describe('campGain — mode « Avantage de groupe » : réserve du camp (AA 11 l.11-13)', () => {
   it('un gain d’un héros va dans la réserve des alliés et se projette sur tout le camp', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h1', 'heros');
     const b = mk('h2', 'heros');
     const e = mk('e1', 'ennemi');
@@ -66,7 +66,7 @@ describe('campGain — mode « Avantage de groupe » : réserve du camp (AA 11 l
   });
 
   it('les LECTEURS d’Avantage lisent la réserve du camp de l’acteur (baseTestMods)', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h1', 'heros');
     const e = mk('e1', 'ennemi');
     const { get } = makeGet([a, e]);
@@ -76,7 +76,7 @@ describe('campGain — mode « Avantage de groupe » : réserve du camp (AA 11 l
   });
 
   it('génération d’un PNJ hostile → réserve des adversaires (Redoutable via reconcile)', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h1', 'heros');
     const e = mk('e1', 'ennemi');
     const { get, battle } = makeGet([a, e], { allies: 0, adversaires: 0 });
@@ -98,7 +98,7 @@ describe('campSpend — dépense d’Avantage (symétrique de campGain)', () => 
   });
 
   it('mode groupe : débite la RÉSERVE du camp et re-projette (jamais sous 0)', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h1', 'heros');
     const b = mk('h2', 'heros');
     const e = mk('e1', 'ennemi');
@@ -117,7 +117,7 @@ describe('campSpend — dépense d’Avantage (symétrique de campGain)', () => 
     const e = mk('e1', 'ennemi');
     const noPools = makeGet([a, e]);
     expect(spendableAdvantage(noPools.battle, a)).toBe(4); // LDB : individuel
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const { battle } = makeGet([a, e], { allies: 2, adversaires: 5 });
     expect(spendableAdvantage(battle, a)).toBe(2); // réserve alliés
     expect(spendableAdvantage(battle, e)).toBe(5); // réserve adverses
@@ -133,7 +133,7 @@ describe('Distraire (LDB 10 l.364) — le distrait ne génère plus d’Avantage
   });
 
   it('mode groupe : un distrait ne crédite pas la réserve de son camp', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h1', 'heros', { distractedRounds: 1 });
     const b = mk('h2', 'heros');
     const { get, battle } = makeGet([a, b], { allies: 0, adversaires: 0 });
@@ -146,7 +146,7 @@ describe('Distraire (LDB 10 l.364) — le distrait ne génère plus d’Avantage
 
 describe('reconcileAdvantageToPool — bidirectionnel (octroi/dépense par op)', () => {
   it('une projection abaissée hors `campSpend` ABAISSE la réserve du camp', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h1', 'heros');
     const b = mk('h2', 'heros');
     const { get, battle } = makeGet([a, b], { allies: 0, adversaires: 0 });
@@ -166,7 +166,7 @@ describe('Renversement (variante AA 13 l.92-98) — vole 1 dans la réserve adve
   const gagne = { advantageTo: 'attaquant' as const, hit: true };
 
   it('déplace 1 Avantage de la réserve adverse vers la sienne, projeté', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const thief = renverseur();
     const victim = mk('e1', 'ennemi');
     const { get, battle } = makeGet([thief, victim], { allies: 1, adversaires: 2 });
@@ -179,7 +179,7 @@ describe('Renversement (variante AA 13 l.92-98) — vole 1 dans la réserve adve
   });
 
   it('réserve adverse vide → simple +1 (pas de vol)', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const thief = renverseur();
     const victim = mk('e1', 'ennemi');
     const { get, battle } = makeGet([thief, victim], { allies: 0, adversaires: 0 });
@@ -197,7 +197,7 @@ describe('Renversement d’un distrait (#4785, arbitrage 2026-11-23) — Distrai
   const gagne = { advantageTo: 'attaquant' as const, hit: true };
 
   it('mode groupe : la réserve adverse garde son Avantage, aucun fait', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const thief = renverseur({ distractedRounds: 1 });
     const victim = mk('e1', 'ennemi');
     const { get, battle } = makeGet([thief, victim], { allies: 1, adversaires: 2 });
@@ -232,7 +232,7 @@ describe('Renversement d’un distrait (#4785, arbitrage 2026-11-23) — Distrai
 
 describe('roundEndAdvantageTransfer — domination de fin de Round (AA 11 l.44)', () => {
   it('le camp majoritaire prend 1 Avantage à l’autre + reprojette', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const combatants = [mk('h1', 'heros'), mk('h2', 'heros'), mk('e1', 'ennemi')];
     const { get, battle } = makeGet(combatants, { allies: 1, adversaires: 2 });
     void get;
@@ -245,7 +245,7 @@ describe('roundEndAdvantageTransfer — domination de fin de Round (AA 11 l.44)'
 
 describe('creditOpposingAdvantage — fournisseur ctx.onOpposingAdvantage (Redoutable AA, MDG 16 l.13)', () => {
   it('mode groupe : crédite la réserve ADVERSE de `n` et re-projette', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h1', 'heros');
     const e = mk('e1', 'ennemi', { advantage: 3 }); // l'op appelante venait d'écrire cette projection AVANT de créditer l'adverse
     const { get, battle } = makeGet([a, e], { allies: 0, adversaires: 3 });
@@ -264,7 +264,7 @@ describe('creditOpposingAdvantage — fournisseur ctx.onOpposingAdvantage (Redou
   });
 
   it('n ≤ 0 : no-op', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const e = mk('e1', 'ennemi');
     const { get, battle } = makeGet([e], { allies: 0, adversaires: 0 });
     creditOpposingAdvantage(get, e, 0);
@@ -274,7 +274,7 @@ describe('creditOpposingAdvantage — fournisseur ctx.onOpposingAdvantage (Redou
 
 describe('Redoutable — clause AA bout-en-bout (op topUpAdvantage{feedOpposingPool} → ctx.onOpposingAdvantage, via fireTurnStartTriggers)', () => {
   it('début de tour : regain propre jusqu’à l’Indice + génération PLEINE pour la réserve adverse', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h1', 'heros');
     const e = mk('e1', 'ennemi', { traits: [{ id: 'redoutable', value: 3 }], advantage: 0 });
     const { get, set, battle } = makeGet([a, e], { allies: 0, adversaires: 0 });
@@ -285,7 +285,7 @@ describe('Redoutable — clause AA bout-en-bout (op topUpAdvantage{feedOpposingP
   });
 
   it('garde-fou Empêtré/Inconscient/Surpris (MDG 16 l.11) : op gatée par la donnée → RIEN ne part au camp adverse, MÊME avec Avantage déjà plein (le cas que le proxy `c.advantage >= indice` ratait)', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h1', 'heros');
     // Avantage déjà À l'Indice (le proxy `c.advantage >= indice` aurait crédité la réserve adverse ici).
     const e = mk('e1', 'ennemi', { traits: [{ id: 'redoutable', value: 3 }], advantage: 3, conditions: [{ id: 'surpris', value: 1 }] });
@@ -305,7 +305,7 @@ describe('Redoutable — clause AA bout-en-bout (op topUpAdvantage{feedOpposingP
   });
 
   it('créature sans Trait Redoutable : no-op', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h1', 'heros');
     const e = mk('e1', 'ennemi', { advantage: 3 });
     const { get, set, battle } = makeGet([a, e], { allies: 0, adversaires: 3 });
@@ -335,7 +335,7 @@ describe('Redoutable — la clause AA suit le MODULE de règles, pas le livre du
   it.each(LIVRES_PORTEURS)(
     'un porteur %s nourrit la réserve ADVERSE quand le module AA est actif',
     (book) => {
-      setRule('combat-aa-avantage-groupe', true);
+      reglerLaPartie('combat-aa-avantage-groupe', true);
       const carrier = carriersByBook(book)[0];
       const indice = traitsDuPorteur(carrier.traits ?? [], porteurDuProfil(carrier.id, carrier.char)).find((t) => t.id === 'redoutable')!.value ?? 1;
       const a = mk('h1', 'heros');

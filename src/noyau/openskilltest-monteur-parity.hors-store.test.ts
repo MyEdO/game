@@ -17,6 +17,7 @@ import { ligneDe, lignesDe } from '../engine/modLine.testkit';
 import type { TravelPlan } from './travelFlow';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
 /**
  * PARITÉ de la cible d'un Test de scène : le calcul HISTORIQUE d'`openSkillTest`
@@ -185,7 +186,7 @@ describe('openSkillTest × monteur canonique — la cible est BIT-IDENTIQUE (#11
     const jouer = (avecApercu: boolean) => {
       const partie = creerPartie({
         ...etatInitialDuJeu(), screen: 'campaign', party: [meneur, soutien], scene, travelPlan: seaPlan('abondantes'),
-      }, { graine, reglesMaison: {}, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
+      }, { graine, catalogue: composerLeJeu({}), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
       try {
         const etat = partie.etat();
         const apercu = avecApercu ? previsualiserLeTest(etat, meneur.id, noeud) : undefined;

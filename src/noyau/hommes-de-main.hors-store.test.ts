@@ -67,7 +67,7 @@ describe('les Hommes de main', () => {
     expect(intentAllowedFor(s, 1, 'affecterAuPatron', ['b', null])).toBe(false);
   });
 
-  it('le lien se refuse, et le dit : hors des places, soi-même, inchangé, profondeur, autre compagnie, autre siège, héros mort', () => {
+  it('le lien se refuse, et le dit : hors des places, soi-même, inchangé, profondeur, autre compagnie, autre siège, héros ou patron mort', () => {
     const banc = table();
     const journal = capterLeJournal(banc);
     banc.getState().affecterAuPatron('b', 'a');
@@ -82,16 +82,21 @@ describe('les Hommes de main', () => {
       ['r', 'a', t('pf.hommeDeMain.autreCompagnie')],
       ['c', 'a', t('pf.hommeDeMain.autreSiege')],
     ];
-    for (const [heros, patron, raison] of refus) {
-      const avant = banc.getState();
-      banc.getState().affecterAuPatron(heros, patron);
-      expect(journal[journal.length - 1], `${heros} → ${patron}`).toBe(raison);
-      expect([banc.getState().party, banc.getState().compagnies, banc.getState().net]).toEqual([avant.party, avant.compagnies, avant.net]);
-    }
+    const refuser = (cas: [string, string | null, string][]) => {
+      for (const [heros, patron, raison] of cas) {
+        const avant = banc.getState();
+        banc.getState().affecterAuPatron(heros, patron);
+        expect(journal[journal.length - 1], `${heros} → ${patron}`).toBe(raison);
+        expect([banc.getState().party, banc.getState().compagnies, banc.getState().net]).toEqual([avant.party, avant.compagnies, avant.net]);
+      }
+    };
+    refuser(refus);
+    banc.getState().affecterAuPatron('b', null);
     banc.setState((s) => ({ ...ecrireActeur(s, 'c', (h) => ({ ...h, dead: true })), net: { ...s.net, ownership: { ...s.net.ownership, c: 1 } } }));
-    banc.getState().affecterAuPatron('c', 'a');
-    expect(journal[journal.length - 1]).toBe(t('pf.hommeDeMain.mort'));
-    expect(patronDe(banc, 'c')).toBeUndefined();
+    refuser([
+      ['c', 'a', t('pf.hommeDeMain.mort')],
+      ['b', 'c', t('pf.hommeDeMain.patronMort')],
+    ]);
   });
 
   it('un Homme de main mort se délie ; un patron mort garde ses Hommes de main', () => {

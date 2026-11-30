@@ -3,6 +3,7 @@ import type { AuthoredShipPoste, FireArc } from '../../engine/types';
 import type { Scene, SceneEntity } from '../../noyau/monde/scene';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 // Banc de RENDU de la caraque (#2987) : une coque `caraque` de vehicles.json, ses postes armés de canons moyens
 // sur chaque bord, des Améliorations d'instance, ses sabords compris, et l'emblème de son apparence d'auteur, que
@@ -15,7 +16,7 @@ const POSTES: readonly [FireArc, number][] = [['tribord', 3], ['babord', 3], ['p
 /** Un canon moyen au bord `side`. */
 const canon = (side: FireArc): AuthoredShipPoste => ({ engin: { id: 'canon-moyen' }, side });
 
-const construireScene = (): Scene => buildScene({
+const construireScene = (cat: Catalogue): Scene => buildScene({
   id: 'test-caraque',
   label: 'Caraque',
   desc: 'Une caraque armée et améliorée en mer ouverte (échelle MER 10 m/case).',
@@ -31,9 +32,9 @@ const construireScene = (): Scene => buildScene({
     { id: 'cogue-rendu', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 20, y: 5 }, facing: 'O', label: 'La cogue pirate' } as SceneEntity,
   ],
   encounters: [
-    { id: 'caraque', members: [{ entityId: CARAQUE, side: 'allie' }, { entityId: 'cogue-rendu', side: 'ennemi' }] },
+    { id: 'caraque', members: [{ entityId: { id: CARAQUE }, side: 'allie' }, { entityId: { id: 'cogue-rendu' }, side: 'ennemi' }] },
   ],
-});
+}, cat);
 
 export const scenario: TestScenario = {
   id: 'caraque',
@@ -45,6 +46,6 @@ export const scenario: TestScenario = {
     'Le corps d’une caraque (#2987) : l’hôte pose son élément 3D sur son empreinte, un canon à chaque poste de ses bords, '
     + 'ses sabords compris, la pièce de chaque Amélioration montée, et l’emblème « Tête de taureau rouge » sur ses voiles.',
   partyNote: 'Groupe d’arène embarqué (passagers de la caraque)',
-  construire: (idNeuf) => ({ party: groupeVitrineDeScenario(idNeuf), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: groupeVitrineDeScenario(idNeuf), scene: construireScene(cat) }),
   autoCombat: 'caraque',
 };

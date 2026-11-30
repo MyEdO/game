@@ -19,7 +19,6 @@ import { effectifDeLaCompagnie, herosPlaces, placeDuHeros } from '../noyau/compa
 import { actorIn } from '../noyau/monde/combatants';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { nomDe } from '../engine/nom';
-import { ruleOverrides } from '../engine/policy';
 import { t } from '../i18n';
 import { SPEC_SOURCES } from '../data';
 import { limiteDeCritiques } from '../engine/conditions';
@@ -27,7 +26,7 @@ import { limiteDeCritiques } from '../engine/conditions';
 const ENTREES = { graine: 5252, regles: {}, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 12;
 /** Le jeu ouvert : douze héros au groupe, sans format de contenu. */
-const JEU = { tailleDuGroupe: TAILLE, formatDuContenu: null } as const;
+const JEU = { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null } as const;
 const ids = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i + 1}`);
 
 /** La lisière en plein jour : les rencontres `bataille` et `souillee`, dont l'adversaire s'ancre au point d'entrée
@@ -74,12 +73,12 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       const combattants = partie.etat().battle!.combatants;
       expect(membres.map((id) => combattants.find((c) => c.id === id)?.kind), 'un membre n’entre pas en camp ennemi').toEqual(membres.map(() => 'ennemi'));
       let acteursDeFin: (Combatant | undefined)[][] = [];
-      const issue = jouerLaRencontre(o, [o.lancement, entree], () => {
+      const issue = jouerLaRencontre(o, [o.lancement, entree], { ecouter: () => {
         const e = partie.etat();
         if (!e.battle?.over) return;
         fin = releves(e.battle.combatants.filter((c) => c.id in avant));
         acteursDeFin = membres.map((id) => [actorIn(e, id), placeDuHeros(e, id)?.heros]);
-      });
+      } });
       expect(issue.issue, 'la rencontre ne va pas à son issue').not.toBe('impasse');
       expect(acteursDeFin.length && acteursDeFin.every(([acteur, place]) => acteur !== undefined && acteur === place), 'après le report, un membre se lit ailleurs qu’à sa place (#4860)').toBe(true);
       const apres = partie.etat();
@@ -89,7 +88,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
         expect(ids(TAILLE, prefixe).some((id) => JSON.stringify(fin[id]) !== JSON.stringify(avant[id])), `aucun relevé ne change chez « ${prefixe} »`).toBe(true);
       attendus = { ...avant, ...fin };
       expect(releves(herosPlaces(apres)), 'un relevé de combat ne revient pas à la place du héros').toEqual(attendus);
-      texte = exporterLaSauvegarde(snapshotSave(apres, '2026-11-29T00:00:00.000Z', ruleOverrides()));
+      texte = exporterLaSauvegarde(snapshotSave(apres, '2026-11-29T00:00:00.000Z', apres.catalogue.regles));
     } finally {
       partie.fermer();
     }
@@ -108,7 +107,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
     const o = composee();
     let save: SaveGame;
     try {
-      save = snapshotSave(o.partie.etat(), '2026-11-29T00:00:00.000Z', ruleOverrides());
+      save = snapshotSave(o.partie.etat(), '2026-11-29T00:00:00.000Z', o.partie.etat().catalogue.regles);
     } finally {
       o.partie.fermer();
     }
@@ -166,7 +165,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
     const o = composee();
     let save: SaveGame;
     try {
-      save = snapshotSave(o.partie.etat(), '2026-11-29T00:00:00.000Z', ruleOverrides());
+      save = snapshotSave(o.partie.etat(), '2026-11-29T00:00:00.000Z', o.partie.etat().catalogue.regles);
     } finally {
       o.partie.fermer();
     }

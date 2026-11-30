@@ -43,11 +43,11 @@ export type Evenement =
   | { type: 'programme'; jeton: Jeton; delai: number; apresDeplacement?: readonly string[] }
   | { type: 'etatGagne'; porteur: string; etat: string };
 
-/** Les entrées que l'hôte fournit (D8) : la graine des dés, les règles maison, la cadence, les dés fixés,
- *  et la persistance d'un héros. */
+/** Les entrées que l'hôte fournit (D8) : la graine des dés, le catalogue de la partie que l'hôte compose (règles maison
+ *  comprises), la cadence, les dés fixés, et la persistance d'un héros. */
 export interface EntreesDeLaPartie {
   graine: number;
-  reglesMaison: Readonly<Record<string, unknown>>;
+  catalogue: Catalogue;
   cadence: Cadence;
   desFixes: boolean;
   persisterLeHeros: (heros: Combatant) => void;

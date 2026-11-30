@@ -4,7 +4,7 @@
  * direct, mené à son issue (`jouerLaRencontre`). La save d'une partie tenue dans une telle scène s'y recharge.
  */
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeLancement, type PartieOuverte } from './partie';
+import { ouvrirAuGroupe, ouvrirLeLancement, type PartieOuverte } from './partie';
 import { jouerLaRencontre } from './rencontre';
 import { JEU_DE_TEST } from '../noyau/banc.testkit';
 import { buildScene, type EncounterSpec } from '../noyau/mapSpec';
@@ -12,10 +12,11 @@ import { creerPartie, ProjetRefuse, type Combatant, type Scene } from '../noyau/
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from '../noyau/persistance/save';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
+import { brouillonComplet } from '../noyau/creation/engagement.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { ruleOverrides } from '../engine/policy';
 import { TIME_COST } from '../engine/timeCost';
 import { t } from '../i18n';
+import { composerLeJeu } from './catalogue';
 
 const ENTREES = { graine: 1, regles: {}, cadence: 'auto', desFixes: false } as const;
 
@@ -67,17 +68,35 @@ describe('Partie.entrer — le groupe entre dans une scène construite, le monde
     try {
       partie.entrer({ scene: arene('salle-1') });
       cat = partie.etat().catalogue;
-      texte = exporterLaSauvegarde(snapshotSave(partie.etat(), '2026-11-29T00:00:00.000Z', ruleOverrides()));
+      texte = exporterLaSauvegarde(snapshotSave(partie.etat(), '2026-11-29T00:00:00.000Z', partie.etat().catalogue.regles));
     } finally {
       partie.fermer();
     }
     const lue = lireSave(texte, null, cat);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
-    const rechargee = creerPartie(chargerLaSave(lue, cat).etat, { graine: 1, reglesMaison: {}, cadence: 'auto', desFixes: false, persisterLeHeros: () => {} });
+    const rechargee = creerPartie(chargerLaSave(lue, cat).etat, { graine: 1, catalogue: composerLeJeu({}), cadence: 'auto', desFixes: false, persisterLeHeros: () => {} });
     try {
       expect([rechargee.etat().scene?.id, rechargee.etat().campaignSceneId]).toEqual(['salle-1', 'salle-1']);
     } finally {
       rechargee.fermer();
+    }
+  });
+
+  it('le groupe d’une compagnie recrutée par les gestes du noyau entre en scène et mène son combat direct à l’issue (#5420)', () => {
+    const o = ouvrirAuGroupe(ENTREES, JEU_DE_TEST, () => {});
+    const { partie } = o;
+    try {
+      const gestes = [
+        partie.envoyer({ type: 'creerLaCompagnie', args: ['Bande'] }),
+        ...['Ada', 'Bert', 'Cuno'].map((nom) => partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonComplet(nom) }] })),
+      ];
+      expect(gestes.map((g) => g.issue)).toEqual(['appliquee', 'appliquee', 'appliquee', 'appliquee']);
+      const gobelin: EncounterSpec = { id: 'gobelin', enemies: [{ creature: { id: 'jeune-gobelin' }, pos: { x: 8, y: 6 } }] };
+      const entree = partie.entrer({ scene: arene('lisiere', {}, [gobelin]), combat: { rencontre: 'gobelin' } });
+      expect(partie.etat().screen, 'la scène entrée n’est pas à l’écran').toBe('campaign');
+      expect(jouerLaRencontre(o, [...gestes, entree]).issue).toBe('victoire');
+    } finally {
+      partie.fermer();
     }
   });
 

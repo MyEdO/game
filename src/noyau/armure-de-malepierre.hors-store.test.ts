@@ -28,7 +28,7 @@ function installerLeCombat(ref: string, inventaire?: Record<string, boolean>, ad
   banc.getState().lancerLaScene(scene);
   banc.getState().lancerLeCombat(encounter.id, undefined, { noSurprise: true });
   const battle = banc.getState().battle!;
-  const order = [...party.map((h) => h.id), ...encounter.members!.map((m) => m.entityId)];
+  const order = [...party.map((h) => h.id), ...encounter.members!.map((m) => m.entityId.id)];
   banc.setState({ battle: { ...battle, order, baseOrder: order } });
   const combattant = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
   return {

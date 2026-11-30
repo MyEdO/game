@@ -300,7 +300,7 @@ function cavalerieScene(preMonte: boolean): { scene: Scene; montureId: string; c
     ],
   }]);
   const [monture, cavalier] = scene.encounters[0].members!;
-  return { scene, montureId: monture.entityId, cavalierId: cavalier.entityId };
+  return { scene, montureId: monture.entityId.id, cavalierId: cavalier.entityId.id };
 }
 
 function startCavalerie(scene: Scene) {
@@ -368,8 +368,8 @@ describe('Combat monté AUTHORÉ — `mount` / `ridesEntityId` au spawn (LDB 14 
     }]);
     const [monture, cavalier] = scene.encounters[0].members!;
     const battle = startCavalerie(scene);
-    const chien = battle.combatants.find((c) => c.id === monture.entityId)!;
-    const mutant = battle.combatants.find((c) => c.id === cavalier.entityId)!;
+    const chien = battle.combatants.find((c) => c.id === monture.entityId.id)!;
+    const mutant = battle.combatants.find((c) => c.id === cavalier.entityId.id)!;
     expect(chien.riderId).toBeUndefined();
     expect(mutant.mountId).toBeUndefined();
   });
@@ -392,8 +392,8 @@ describe('Barde authorée au cavalier : le couple pré-monté la passe à sa mon
     const [montureAuteur, cavalierAuteur] = scene.encounters[0].members!;
     const battle = startCavalerie(scene);
 
-    const monture = battle.combatants.find((c) => c.id === montureAuteur.entityId)!;
-    const cavalier = battle.combatants.find((c) => c.id === cavalierAuteur.entityId)!;
+    const monture = battle.combatants.find((c) => c.id === montureAuteur.entityId.id)!;
+    const cavalier = battle.combatants.find((c) => c.id === cavalierAuteur.entityId.id)!;
     expect(tableTotale(LOCALISATIONS_DE_COUP, (loc) => armourPhysiqueAt(monture, loc))).toEqual({ tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 1, jambeD: 1 });
     expect(monture.items?.map((i) => [i.trappingId, i.equipped])).toEqual([['barde', true]]);
     expect(cavalier.items).toEqual([]);

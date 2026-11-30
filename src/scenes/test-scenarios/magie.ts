@@ -7,6 +7,7 @@ import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 import type { Combatant, CharKey } from '../../engine/types';
 import { sexeSchema } from '../../data/schemas/grammaire/valeurs';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « Magie en combat » : LA grande bataille magique, qui réunit le concile (toutes les familles curées),
@@ -15,7 +16,7 @@ import { sexeSchema } from '../../data/schemas/grammaire/valeurs';
  * la fiche d'Aelindra (PX), traverser l'Influence corruptrice (exposition → mutation possible), puis
  * franchir la ligne pour engager le combat.
  */
-const construireScene = (): Scene => buildScene({
+const construireScene = (cat: Catalogue): Scene => buildScene({
   id: 'test-magie',
   label: 'Magie en combat',
   desc: 'Arène de test.',
@@ -74,7 +75,7 @@ const construireScene = (): Scene => buildScene({
       ],
     },
   ],
-});
+}, cat);
 
 /** Un dieu à miracles de combat → un Prêtre COMPLET (toutes Bénédictions + Miracles, talents de culte). */
 const PRIESTS: { id: string; label: string; cult: string; chars: Partial<Record<CharKey, number>>; pos: { x: number; y: number } }[] = [
@@ -95,14 +96,14 @@ const PRIESTS: { id: string; label: string; cult: string; chars: Partial<Record<
  * combat + 1 flagellant + Grunni le Tueur. Tweaks Jalon 2 : Aelindra proche du seuil de Corruption et dotée
  * de PX (mémorisation) + d'Explosion (ZdE) ; le Grand Prêtre porte 3 Péchés (Colère des dieux).
  */
-function makeMagicParty(idNeuf: FabriqueDId): Combatant[] {
-  const sorc = makeSorceress(idNeuf, 'sc-elfe', 'Aelindra, Haute Sorcière', { x: 2, y: 11 });
+function makeMagicParty(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
+  const sorc = makeSorceress(idNeuf, 'sc-elfe', 'Aelindra, Haute Sorcière', { x: 2, y: 11 }, cat);
   if (!sorc.spells?.includes('explosion')) sorc.spells = ['explosion', ...(sorc.spells ?? [])]; // ZdE au clic-case
   sorc.xp = 300; // de quoi mémoriser un sort dans la fiche (Avancement)
   sorc.corruption = 5; // proche du seuil BFM+BE → l'Influence corruptrice peut faire MUTER
 
   const priests = PRIESTS.map((p) => {
-    const pr = makePriest(idNeuf, p.id, p.label, p.cult, p.chars);
+    const pr = makePriest(idNeuf, p.id, p.label, p.cult, p.chars, cat);
     pr.pos = { ...p.pos };
     return pr;
   });
@@ -113,7 +114,7 @@ function makeMagicParty(idNeuf: FabriqueDId): Combatant[] {
     pr.appearance.sex = sexeSchema.options[i % sexeSchema.options.length];
   });
 
-  const flagellant = makeFlagellant(idNeuf, 'pr-flagellant', 'Konrad le Flagellant', 'ulric', { sociabilite: 60, 'force-mentale': 56, 'capacite-de-combat': 60, force: 52, endurance: 50 }, { x: 6, y: 10 });
+  const flagellant = makeFlagellant(idNeuf, 'pr-flagellant', 'Konrad le Flagellant', 'ulric', { sociabilite: 60, 'force-mentale': 56, 'capacite-de-combat': 60, force: 52, endurance: 50 }, { x: 6, y: 10 }, cat);
 
   const grunni = herosDeScenario(idNeuf, 'tueur');
   grunni.pos = { x: 6, y: 12 };
@@ -133,6 +134,6 @@ export const scenario: TestScenario = {
     'clic-case + Surincantation, Péché → Colère (Prêtre, 3 Péchés), Corruption (zone de Malepierre → mutation, ' +
     'Aelindra proche du seuil), mémorisation aux PX.',
   partyNote: 'Aelindra (Haute Sorcière + Nécromancie) + 10 Prêtres (un par dieu de combat) + flagellant + Tueur',
-  construire: (idNeuf) => ({ party: makeMagicParty(idNeuf), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: makeMagicParty(idNeuf, cat), scene: construireScene(cat) }),
   // pas d'autoCombat : exploration (mémorisation, exposition à la Corruption) PUIS combat via le trigger.
 };

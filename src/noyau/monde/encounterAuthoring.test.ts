@@ -8,7 +8,7 @@ describe('buildEncounter — authoring terse → entités + members canoniques',
       id: 'enc-1',
       enemies: [{ creature: { id: 'mutant' }, pos: { x: 2, y: 3 }, inventaire: { 'hache-d-armes': false }, optionals: [{ id: 'peur', value: 1 }], spells: ['flechette'], randomChars: true }],
     });
-    expect(encounter.members![0].entityId).toBe('enemy-enc-1-0');
+    expect(encounter.members![0].entityId.id).toBe('enemy-enc-1-0');
     const ent = entities[0];
     expect(ent.kind).toBe('personnage');
     expect(ent.pos).toEqual({ x: 2, y: 3 });
@@ -38,8 +38,8 @@ describe('buildEncounter — authoring terse → entités + members canoniques',
       { creature: { id: 'humain' }, pos: { x: 0, y: 0 }, rides: 0 },
     ] });
     const [cheval, bandit] = encounter.members!;
-    expect(cheval).toEqual({ entityId: 'enemy-e-0', side: 'allie', mount: true });
-    expect(bandit).toEqual({ entityId: 'enemy-e-1', ridesEntityId: { id: 'enemy-e-0' } });
+    expect(cheval).toEqual({ entityId: { id: 'enemy-e-0' }, side: 'allie', mount: true });
+    expect(bandit).toEqual({ entityId: { id: 'enemy-e-1' }, ridesEntityId: { id: 'enemy-e-0' } });
   });
 
   it('surprise + onVictory (Flow) passent sur la rencontre', () => {

@@ -11,7 +11,7 @@ import { addCondition, syncDerivedConditions, COND } from './conditions';
 import { type Applique, type FaitApplique, faitsDe } from './faits';
 import { poserLeNommeur } from './nom';
 import { fixtureText } from '../i18n/fixtureText';
-import { desDuTest } from './dice.testkit';
+import { deFixe, desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 
 
@@ -117,6 +117,10 @@ const CORPUS: Cas[] = [
     appliquer([{ op: 'money', montant: { brass: 500 } }], c);
     return appliquer([{ op: 'money', montant: { brass: -30 } }], c, { label: 'Péage' });
   }, faits: [{ genre: 'argent', ...sur, valeur: -30 }], source: 'Péage' },
+  { nom: 'objets reçus en nombre tiré', jouer: () => appliquer([{ op: 'giveTrapping', objet: { id: 'ration' }, count: { dice: { n: 1, sides: 10 } } }], heros(), { rng: deFixe(7) }),
+    faits: [{ genre: 'acquisition', ...sur, objet: { trapping: 'ration', nom: 'Vivres, 1 jour' }, valeur: 7 }] },
+  { nom: 'profil personnalisé reçu', jouer: () => appliquer([{ op: 'giveTrapping', custom: 'Babiole' }]),
+    faits: [{ genre: 'acquisition', ...sur, objet: { custom: 'Babiole' }, valeur: 1 }] },
 ];
 
 describe('applyOps rend ses faits en entrées', () => {

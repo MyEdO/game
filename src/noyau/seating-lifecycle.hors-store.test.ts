@@ -140,7 +140,7 @@ describe('mort / indisponibilité d’un occupant', () => {
     const sc = banc.getState().scene!;
     const badaud: SceneEntity = { id: 'badaud', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 5, y: 4 } };
     const entities: SceneEntity[] = [...sc.entities, { id: PROP, kind: 'prop', pos: { x: 5, y: 5 }, decor: { id: TABLE }, facing: 'N', usable: { assise: true } }, badaud];
-    const occupant: SeatOccupant = { kind: 'entite', entityId: 'badaud' };
+    const occupant: SeatOccupant = { kind: 'entite', entityId: { id: 'badaud' } };
     banc.setState({ scene: { ...sc, entities, seatAssignments: { [PROP]: { 'place-1': occupant } } } });
     expect(seatPoseOf(banc.getState().scene!, occupant)).not.toBeNull();
 

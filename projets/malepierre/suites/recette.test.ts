@@ -12,7 +12,13 @@ import {
   type PageDeCreation,
   type SaveGame,
 } from '../../../src/noyau';
+import { buildScene } from '../../../src/noyau/mapSpec';
+import type { Scene } from '../../../src/noyau/monde/scene';
+import type { Combatant } from '../../../src/engine/types';
+import { maxBy } from '../../../src/engine/pick';
+import { testValue } from '../../../src/engine/skills';
 import { ouvrir, recharger, sauver } from '../partie';
+import { FOUILLES, RANGEES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -50,6 +56,7 @@ function brouillonMene(d: CreatorDraft): CreatorDraft {
 }
 
 describe('recette du projet malepierre', () => {
+  poserLaTableDesSites();
   it('la partie jouée, sauvée puis rechargée par son point d’entrée garde son état par sa seule sauvegarde', () => {
     const o = ouvrir(1);
     expect(o.partie.envoyer({ type: 'laisserPasserLeTemps', args: [60] }).issue).toBe('appliquee');
@@ -91,16 +98,56 @@ describe('recette du projet malepierre', () => {
     expect([rechargee.party, rechargee.compagnies, rechargee.compagnieDuGroupe]).toEqual([s.party, s.compagnies, s.compagnieDuGroupe]);
   });
 
-  it('les membres d’une bande se lient à son chef, dont ils deviennent les Hommes de main, et le lien revient de la sauvegarde', () => {
+  it('les membres d’une bande se lient à son patron ; mort, son meilleur Homme de main en Commandement lui succède, et la succession revient de la sauvegarde', () => {
     const o = ouvrir(12);
     expect(o.partie.envoyer({ type: 'creerLaCompagnie', args: ['Bande du joueur'] }).issue).toBe('appliquee');
     for (let i = 0; i < 5; i++) {
       expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(12, i)) }] }).issue, `recrue ${i}`).toBe('appliquee');
     }
-    const [chef, ...membres] = o.partie.etat().party.map((h) => h.id);
-    for (const id of membres) expect(o.partie.envoyer({ type: 'affecterAuPatron', args: [id, chef] }).issue, id).toBe('appliquee');
-    const patrons = (party: readonly { patron?: string }[]) => party.map((h) => h.patron);
-    expect(patrons(o.partie.etat().party)).toEqual([undefined, chef, chef, chef, chef]);
-    expect(patrons(recharger(relue(sauver(o, DATE))).partie.etat().party)).toEqual([undefined, chef, chef, chef, chef]);
+    const [patron, ...membres] = o.partie.etat().party.map((h) => h.id);
+    for (const id of membres) expect(o.partie.envoyer({ type: 'affecterAuPatron', args: [id, patron] }).issue, id).toBe('appliquee');
+    const patrons = (party: readonly Pick<Combatant, 'id' | 'patron'>[]) => party.map((h) => h.patron);
+    expect(patrons(o.partie.etat().party)).toEqual([undefined, patron, patron, patron, patron]);
+
+    const scene = buildScene({ id: 'fosse', label: 'Fosse', size: [8, 8], terrain: 'herbe', heroStart: [2, 4], ambientLight: 'jour', encounters: [] });
+    const kill = { op: 'kill' } as const;
+    const autel = {
+      id: 'autel', kind: 'prop', decor: { id: 'table' }, pos: { x: 3, y: 4 },
+      usable: { actions: [{ id: 'frapper', label: 'Frapper', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [kill, kill, kill, kill, kill, kill] } } }] },
+    } satisfies Scene['entities'][number];
+    scene.entities.push(autel);
+    expect(o.partie.lancer({ party: o.partie.etat().party, scene, projet: null }).issue).toBe('appliquee');
+    const vivants = o.partie.etat().party.filter((h) => h.id !== patron);
+    const successeur = maxBy(vivants, (h) => testValue(h, { skill: { id: 'commandement' } }))!.item.id;
+    expect(o.partie.envoyer({ type: 'jouerAction', args: [autel.id, 'frapper'] }).issue).toBe('appliquee');
+
+    const s = o.partie.etat();
+    expect(s.party.find((h) => h.id === patron)?.dead).toBe(true);
+    const attendus = s.party.map((h) => (h.id === patron || h.id === successeur ? undefined : successeur));
+    expect(patrons(s.party)).toEqual(attendus);
+    expect(patrons(s.party).filter((p) => p === successeur)).toHaveLength(3);
+    expect(patrons(recharger(relue(sauver(o, DATE))).partie.etat().party)).toEqual(attendus);
+  });
+
+  it('la bande entre au site par le dé à graine fixe puis par sa rangée, fouille, reçoit le butin, et le site revient de la sauvegarde avec ses fouilles closes', () => {
+    const o = ouvrir(13);
+    expect(o.partie.envoyer({ type: 'creerLaCompagnie', args: ['Bande du joueur'] }).issue).toBe('appliquee');
+    for (let i = 0; i < 3; i++) {
+      expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(13, i)) }] }).issue, `recrue ${i}`).toBe('appliquee');
+    }
+    expect(o.partie.envoyer({ type: 'entrerAuSite', args: [] }).issue).toBe('appliquee');
+    const etape = o.partie.etat().pendingCascade!.participants[0];
+    expect(o.partie.envoyer({ type: 'jetLancer', args: ['cascadeTirage', etape.id] }).issue).toBe('appliquee');
+    expect(o.partie.envoyer({ type: 'jetValider', args: ['cascade'] }).issue).toBe('appliquee');
+    expect(o.partie.etat().site).toMatchObject({ surPiste: false, closes: [] });
+
+    expect(o.partie.envoyer({ type: 'entrerAuSite', args: [RANGEES.profanee] }).issue).toBe('appliquee');
+    const [heros] = o.partie.etat().party;
+    expect(o.partie.envoyer({ type: 'fouillerLeSite', args: [heros.id, FOUILLES.sansTest] }).issue).toBe('appliquee');
+    const recus = o.partie.etat().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'acquisition' && e.fait.cible === heros.id);
+    expect(recus.length, 'la fouille ne rapporte aucun objet').toBeGreaterThan(0);
+    const site = o.partie.etat().site;
+    expect(site?.closes).toEqual([FOUILLES.sansTest]);
+    expect(recharger(relue(sauver(o, DATE))).partie.etat().site).toEqual(site);
   });
 });

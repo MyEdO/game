@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { objetDeCampagne } from './objetDeCampagne.testkit';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { catalogueDuBanc } from '../../noyau/banc.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 
 const LIVRE = idDeFixture('book', 'livre-de-la-fixture-objet-de-campagne');
@@ -17,6 +17,6 @@ describe('objetDeCampagne — sous le catalogue passé', () => {
   });
 
   it('sous un catalogue sans lui, l’objet est refusé', () => {
-    expect(() => objetDeCampagne({ source }, catalogueDuProcessus())).toThrow(new RegExp(LIVRE));
+    expect(() => objetDeCampagne({ source }, catalogueDuBanc())).toThrow(new RegExp(LIVRE));
   });
 });

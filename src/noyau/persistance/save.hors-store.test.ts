@@ -26,10 +26,10 @@ import {
 } from '../index';
 import { initialNet, type BattleState } from '../etat';
 import { battleRng } from '../battleRng';
-import { ouvrirLeBanc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';
 import { avecRencontres } from '../monde/encounterAuthoring';
 import { emptyScene } from '../monde/scene';
-import { OPTIONAL_RULES, rule, loadRuleOverrides } from '../../engine/policy';
+import { OPTIONAL_RULES, rule } from '../../engine/policy';
 import { conditionIds, findVehicleById, type TrappingData } from '../../data/index';
 import { vehicleCombatant } from '../../engine/vehicle';
 import { FORMAT_SAVE } from './formats.generated';
@@ -37,6 +37,9 @@ import { ciblePsy } from '../../engine/psych/ciblage';
 import { garanti } from '../../lib/garanti';
 import { testScene } from '../../scenes/test-fixture';
 import { scenario as conditionsEtendues } from '../../scenes/test-scenarios/98-conditions-etendues';
+import { composerLeJeu } from '../../hote/catalogue';
+
+const CAT = catalogueDuBanc();
 
 /** L'état d'un hôte web : l'état du jeu, plus des clés de son interface. */
 const etatDUnHote = (): EtatDeJeu & Record<string, unknown> => ({ ...etatInitialDuJeu(), camRot: 2, zoom: 1.8, reveler: true, sheetId: 'h', keyOverrides: { a: 'KeyA' } });
@@ -52,7 +55,7 @@ describe('snapshotSave — l’état du JEU, jamais l’interface d’un hôte',
     const jeu = Object.keys(etatInitialDuJeu());
     const cles = Object.keys(save.data);
     expect(cles.filter((k) => !jeu.includes(k)), 'une clé de la save hors `EtatDeJeu`').toEqual([]);
-    expect(jeu.filter((k) => !cles.includes(k))).toEqual(['tailleDuGroupe', 'formatDuContenu', 'campaignNarratif']);
+    expect(jeu.filter((k) => !cles.includes(k))).toEqual(['tailleDuGroupe', 'formatDuContenu', 'successionDuPatron', 'campaignNarratif']);
     expect(save).toMatchObject({ version: FORMAT_SAVE, savedAt: '2026-10-27T00:00:00.000Z', sceneLabel: 'Sans scène', gameTime: etatInitialDuJeu().gameTime });
     expect(save.rules).toEqual({ 'regle-x': true });
   });
@@ -84,7 +87,7 @@ describe('lireSave — format courant', () => {
     banc.getState().lancerLeCombat(encounter.id);
     const etat = banc.getState();
     const bataille = garanti(etat.battle, encounter.id, 'rencontre ouverte');
-    const oursId = encounter.members![0].entityId;
+    const oursId = encounter.members![0].entityId.id;
     const porteur = garanti(bataille.combatants.find((c) => c.id === fiche.id), fiche.id, 'combattant');
     const ours = garanti(bataille.combatants.find((c) => c.id === oursId), oursId, 'adversaire');
     const arme = garanti(ours.weapons.find(estUneVraieArme), oursId, 'arme de Trait');
@@ -228,7 +231,7 @@ describe('lireSave — la porte des scènes (`parseSceneDeProjet`)', () => {
   /** Le texte d'une save dont la scène courante ET le paquet portent la scène du scénario « Conditions étendues »,
    *  dont un choix de dialogue est gardé par `{ kind: 'status', atLeast: { tier: 'argent', standing: 1 } }`. */
   const texteDeSave = (): string => {
-    const scene = conditionsEtendues.construire(idsDeTest).scene;
+    const scene = conditionsEtendues.construire(idsDeTest, CAT).scene;
     const campaignDoc = { scenes: [scene], narratif: { presetsPnj: [] }, startSceneId: scene.id, projet: null };
     return exporterLaSauvegarde(snapshotSave({ ...etatInitialDuJeu(), scene, campaignDoc } as unknown as EtatDeJeu, 'x'));
   };
@@ -253,18 +256,17 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
     expect(retraits).toBeNull();
     expect([etat.screen, etat.flags, etat.gameTime]).toEqual(['campaign', { 'quete-x': true }, 12345]);
     expect(etat.net, 'la session est celle de l’hôte qui charge').toEqual(initialNet());
-    const partie = creerPartie(etat, { ...ENTREES, reglesMaison: regles });
+    const partie = creerPartie(etat, { ...ENTREES, catalogue: composerLeJeu(regles) });
     try {
       expect(partie.etat().flags).toEqual({ 'quete-x': true });
       expect(rule(r.id)).toBe(!r.default);
     } finally {
       partie.fermer();
-      loadRuleOverrides({});
     }
   });
 
   it('la partie rechargée reprend la suite de ses tirages : la même qu’une partie jouée d’un trait (#5304)', () => {
-    const entrees = { ...ENTREES, reglesMaison: {} };
+    const entrees = { ...ENTREES, catalogue: composerLeJeu({}) };
     const tirer = (partie: ReturnType<typeof creerPartie>, n: number): number[] => {
       partie.etat();
       return Array.from({ length: n }, () => battleRng().int(1, 100));
@@ -280,7 +282,7 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
     const lue = lireSave(texte, null);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
     const { etat, regles, graine } = chargerLaSave(lue);
-    const reprise = creerPartie(etat, { ...entrees, graine, reglesMaison: regles });
+    const reprise = creerPartie(etat, { ...entrees, graine, catalogue: composerLeJeu(regles) });
     try {
       expect([...avant, ...tirer(reprise, 12)]).toEqual(attendue);
     } finally {
@@ -343,11 +345,11 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
 
 describe('refusDeSauvegarde — l’hôte hors combat seul écrit la save', () => {
   it('en combat : `combat` ; d’un autre siège que l’hôte : `invite` ; sinon rien', () => {
-    const enCombat = { battle: {} as BattleState, serieSubie: null, pnjHeberge: null };
+    const enCombat = { battle: {} as BattleState, serieSubie: null };
     expect(refusDeSauvegarde(enCombat, 0)).toBe('combat');
     expect(refusDeSauvegarde(enCombat, 2)).toBe('combat');
-    expect(refusDeSauvegarde({ battle: null, serieSubie: null, pnjHeberge: null }, 2)).toBe('invite');
-    expect(refusDeSauvegarde({ battle: null, serieSubie: null, pnjHeberge: null }, 0)).toBeNull();
+    expect(refusDeSauvegarde({ battle: null, serieSubie: null }, 2)).toBe('invite');
+    expect(refusDeSauvegarde({ battle: null, serieSubie: null }, 0)).toBeNull();
   });
 });
 
@@ -361,10 +363,10 @@ describe('le point de reprise — l’arrivée dans une autre scène d’une cam
 
   it('il se garde pour une campagne lancée, hors combat et au siège de l’hôte ; jamais pour un scénario de test', () => {
     const campagne = { scenes: [], narratif: { chapitres: [] } as unknown as NonNullable<EtatDeJeu['campaignNarratif']>, startSceneId: 's', projet: { id: 'campagne' } };
-    const calme = { battle: null, serieSubie: null, pnjHeberge: null };
+    const calme = { battle: null, serieSubie: null };
     expect(pointDeRepriseAGarder({ ...calme, campaignDoc: campagne }, 0)).toBe(true);
     expect(pointDeRepriseAGarder({ ...calme, campaignDoc: campagne }, 1), 'un invité').toBe(false);
-    expect(pointDeRepriseAGarder({ battle: {} as BattleState, serieSubie: null, pnjHeberge: null, campaignDoc: campagne }, 0), 'en combat').toBe(false);
+    expect(pointDeRepriseAGarder({ battle: {} as BattleState, serieSubie: null, campaignDoc: campagne }, 0), 'en combat').toBe(false);
     expect(pointDeRepriseAGarder({ ...calme, campaignDoc: { ...campagne, projet: null } }, 0), 'un scénario de test').toBe(false);
     expect(pointDeRepriseAGarder({ ...calme, campaignDoc: null }, 0), 'aucun paquet').toBe(false);
   });

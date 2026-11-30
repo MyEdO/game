@@ -1,4 +1,3 @@
-import { findTrappingById } from '../../data';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { groupeVitrineDeScenario, idDuHerosDeScenario } from './_heros';
 import { loadWeapon } from '../../engine/items';
@@ -6,6 +5,7 @@ import type { AuthoredShipPoste, Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 // Ids STABLES des 2 canonniers (le Soldat + le Chasseur du groupe d'arène) qui SERVENT les pierriers.
 const GUNNERS = [idDuHerosDeScenario('soldat'), idDuHerosDeScenario('chasseur')] as const;
@@ -26,12 +26,12 @@ function pierrierPoste(chefId: string): AuthoredShipPoste {
  * vivent dans le COFFRE du poste (cf. `pierrierPoste`), le canon reste un poste de la barge (servi au
  * combat par `applyShipPostes`). Les 2 autres (Tueur + Sorcier) gardent leur arme de mêlée pour l'abordage.
  */
-function makeNavalParty(idNeuf: FabriqueDId): Combatant[] {
+function makeNavalParty(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const party = groupeVitrineDeScenario(idNeuf);
   for (const id of GUNNERS) {
     const g = party.find((h) => h.id === id);
     // Chargé d'emblée → tir dès le 1er Round. L'état de charge vit sur CHAQUE arme (arbitrage 2026-08-16).
-    if (g) for (const w of g.weapons.filter((x) => x.type === 'distance')) loadWeapon(findTrappingById, g, w);
+    if (g) for (const w of g.weapons.filter((x) => x.type === 'distance')) loadWeapon((id) => entreeDe('trappings', id, cat), g, w);
   }
   return party;
 }
@@ -43,7 +43,7 @@ function makeNavalParty(idNeuf: FabriqueDId): Combatant[] {
 //  - le NAVIRE ennemi (cogue, coque E45/B50) est un Combattant à PV : on le bombarde comme un ennemi ; un
 //    Coup Critique se résout sur les tables de NAVIRE (localisation par gréement → États Voie d'eau / En
 //    flammes) et son ÉQUIPAGE exposé (pirates, `crewIds`) encaisse les Éclats / un Critique « Équipage ».
-const construireScene = (): Scene => buildScene({
+const construireScene = (cat: Catalogue): Scene => buildScene({
   id: 'test-bataille-navale',
   label: 'Bataille navale',
   size: [18, 12],
@@ -75,7 +75,7 @@ const construireScene = (): Scene => buildScene({
       ],
     },
   ],
-});
+}, cat);
 
 export const scenario: TestScenario = {
   id: 'combat-naval',
@@ -91,6 +91,6 @@ export const scenario: TestScenario = {
     'équipage lié (crewIds) → Éclats / critique « Équipage » sur de vrais marins ; le Tueur + le Sorcier abordent. ' +
     'L’échelle de la scène (metresPerTile) est éditable : à 10 m/case, vue « mer ouverte » où chaque navire occupe sa Taille.',
   partyNote: 'Groupe d’arène ; le Soldat + le Chasseur servent les pierriers, le Tueur + le Sorcier abordent',
-  construire: (idNeuf) => ({ party: makeNavalParty(idNeuf), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: makeNavalParty(idNeuf, cat), scene: construireScene(cat) }),
   autoCombat: 'enc-naval',
 };

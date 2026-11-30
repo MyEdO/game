@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { fr } from '../i18n/messages/fr';
-import { advancementLabel, choixLabel, skillRefLabel, trappingRefLabel, type TrappingRef } from './index';
+import { advancementLabel, choixLabel, findTrappingById, qualityInstance, qualityRefLabel, skillRefLabel, trappingRefLabel, type TrappingRef } from './index';
 import { parseSkillRef } from './refFormatLivre';
 
 const catalogue = fr as Record<string, string>;
@@ -24,6 +24,13 @@ describe('faces d’affichage : le texte FR de la donnée', () => {
     expect(advancementLabel('talents', { pick: 1, table: { id: 'talents-aleatoires' } })).toBe('Talent aléatoire');
     expect(advancementLabel('talents', { pick: 3, table: { id: 'talents-aleatoires' } })).toBe('3 Talents aléatoires');
     expect(advancementLabel('talents', { pick: 2, of: [{ id: 'guide-fluvial' }, { id: 'bonnes-jambes' }] })).toBe('2 parmi : Guide fluvial, Bonnes jambes');
+  });
+
+  it('se rend « +N » depuis le catalogue (LDB 62 l.123 ; #4346 ; AA 08 l.496-497)', () => {
+    const libelles = (id: string) => findTrappingById(id)!.qualities.map((q) => qualityRefLabel(qualityInstance(q)));
+    expect(libelles('petites-munitions-et-poudre')).toEqual(['À Explosion +1']);
+    expect(libelles('ferraille-et-poudre')).toContain('Tir de zone +3');
+    expect(libelles('grappin-munition')).toContain('Recharge +2');
   });
 
   it('dotation : branches, joker d’arme, Atout au choix', () => {

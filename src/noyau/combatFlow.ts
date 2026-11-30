@@ -6233,7 +6233,7 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
  *  ENNEMI en combat → `groupOwner:true` (l'arbitre `cascade` met l'owner à '*' : moment partagé + Contre-sort
  *  multi en coop, `routeCounterspell`) ; sinon owner dérivé de `actorId` (le lanceur). Hôte aussi l'incantation HORS
  *  COMBAT (couture D) : la fenêtre lit les acteurs en jeu (`actorIn`), l'owner = le lanceur — héros, ou PNJ de scène
- *  hébergé (`pnjHeberge`) qu'aucun humain ne tient, dont l'étape se joue d'office (`jouerLHoteDOffice`) —, et les
+ *  hébergé (`pnjsHeberges`) qu'aucun humain ne tient, dont l'étape se joue d'office (`jouerLHoteDOffice`) —, et les
  *  résolveurs de cast ferment le pending directement (jamais la sortie du bilan → pas de reprise IA).
  *
  *  RENVOIE si la fenêtre s'est ouverte : le mint refuse l'étape sans `pendingCast`, et l'appelant reste
@@ -7932,7 +7932,7 @@ export function releaseSeatsOfDowned(get: Get, set: SetFn): void {
       const hero = party[o.rang - 1];
       return !!hero && !hero.dead && !isOutOfAction(hero);
     }
-    const c = combattants?.find((x) => x.id === o.entityId);
+    const c = combattants?.find((x) => x.id === o.entityId.id);
     return !c || !isOutOfAction(c);
   });
   if (next !== scene) set({ scene: next });
@@ -7956,7 +7956,7 @@ export function releaseSeatsOfCombatants<S extends Scene | null>(
   if (!scene?.seatAssignments) return scene;
   let next: Scene = scene;
   for (const c of combatants) {
-    next = releaseSeat(next, { kind: 'entite', entityId: c.id });
+    next = releaseSeat(next, { kind: 'entite', entityId: { id: c.id } });
     const rang = party.findIndex((h) => h.id === c.id) + 1;
     if (rang) next = releaseSeat(next, { kind: 'groupe', rang });
   }
@@ -10317,7 +10317,7 @@ export const TABLES = {
         const rows = critTableRows('ldb', key);
         return [CRIT_TABLE_IDS[key], {
           label: stepDetail(tr('step.blessuresCritiques'), dataLabel(libelleDeValeur(critTableSchema, key))),
-          die: critiqueDie('ldb', key),
+          get die() { return critiqueDie('ldb', key); },
           rows,
           lines: (die) => [findTableEntry(rows, die).label],
           entryCategory: CRIT_TABLE_CATEGORIES[key],

@@ -6,13 +6,15 @@
  */
 import { idsDeTest, walkFlow } from '../../../src/noyau/moteur.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc, documentDAuteur } from '../../../src/noyau/banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc, documentDAuteur } from '../../../src/noyau/banc.testkit';
 import { documentDuNarratif } from '../../../src/noyau/monde/resolveursDuNarratif';
 import { diligenceCampaign } from '../campagnes';
 import { paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { scenario } from '../scenarios/documents-edo';
 import type { Dialogue } from '../../../src/noyau/monde/scene';
 import type { Flow } from '../../../src/data/schemas/defs-scenes/effets';
+
+const CAT = catalogueDuBanc();
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -39,7 +41,7 @@ const A_COTE = { x: 2, y: 2 };
 
 /** Scène et narratif construits, chargés par la chaîne réelle, à l'écran de jeu, carte d'entrée refermée. */
 function charger(): void {
-  const { party, scene, narratif } = scenario.construire(idsDeTest);
+  const { party, scene, narratif } = scenario.construire(idsDeTest, CAT);
   banc.setState({ party, scene: null, dialogue: null, document: null, clues: {}, dialogueHistory: [] });
   banc.getState().chargerLeProjet({ scenes: [scene], entryId: scene.id, narratif, projet: null });
   banc.setState({ screen: 'campaign', pendingCascade: null });
@@ -80,7 +82,7 @@ beforeEach(() => {
 describe('documents-edo — la liasse sert le registre du paquet EDO', () => {
   it('les 11 documents du livre sont au registre du paquet, et le narratif du scénario PREND ce registre', () => {
     expect(paquet.map((d) => d.id)).toEqual(expect.arrayContaining([...DOCUMENTS_EDO]));
-    const { narratif } = scenario.construire(idsDeTest);
+    const { narratif } = scenario.construire(idsDeTest, CAT);
     expect(narratif?.documents).toEqual(paquet);
   });
 

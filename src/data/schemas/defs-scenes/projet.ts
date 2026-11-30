@@ -32,6 +32,7 @@ import { sceneSchema } from './scene';
 import { worldMapSchema } from './worldmap';
 import { narratifSchema, type NarratifBlock } from './narratif';
 import { refsNarrativesPendantes, type NarratifAReferences } from './refs-narratives';
+import { PREFIXES_D_ID_DE_HEROS } from '../../../lib/idDeHerosDuRoster';
 
 /** Provenance d'une campagne AUTHORÉE À L'ÉDITEUR : aucun livre ne la publie, et un folio ne se
  *  devine pas. SOURCE UNIQUE — posée par l'éditeur sur un projet qu'il nomme pour la première fois
@@ -87,11 +88,23 @@ export const projetDoc = document(
         maison: { label: 'Maison', texte: { regime: 'technique', usage: 'diagnostic de provenance documentaire du projet' } },
         icon: { label: 'Icône', texte: { regime: 'technique', usage: 'id de l’icône du projet' } },
       }).superRefine((valeur, ctx) => {
-        const doc = valeur as { scenes: unknown[]; worldMap?: unknown; narratif: NarratifAReferences & NarratifBlock };
+        const doc = valeur as { scenes: { id: string; entities?: { id: string; kind: string }[] }[]; worldMap?: unknown; narratif: NarratifAReferences & NarratifBlock };
         /** FK INTRA-document (#671, #679) : toute référence narrative des scènes (`presetId` d'entité,
          *  `documentId`/`indiceId`/`stade` d'Effect, Flows portés compris) et de la carte du monde résout
          *  au narratif du document — visiteur unique `./refs-narratives.ts`. */
         for (const f of refsNarrativesPendantes(doc, doc.narratif)) ctx.addIssue({ code: 'custom', path: [...f.chemin], message: f.message });
+        /** Un personnage s'identifie par son id dans toute la campagne, parmi les héros compris : sa fiche gardée et
+         *  l'acteur en jeu qu'il devient hors de sa scène se lisent par cet id. Le doublon DANS une scène reste celui de sa
+         *  liste (`listeCle`). #5350 */
+        const sceneDuPersonnage = new Map<string, string>();
+        doc.scenes.forEach((scene, i) => (scene.entities ?? []).forEach((ent, j) => {
+          if (ent.kind !== 'personnage') return;
+          const deHeros = PREFIXES_D_ID_DE_HEROS.find((p) => ent.id.startsWith(p));
+          if (deHeros) ctx.addIssue({ code: 'custom', path: ['scenes', i, 'entities', j], message: `« ${ent.id} » refusé : « ${deHeros} » préfixe l’id d’un héros, un personnage ne le prend pas.` });
+          const premiere = sceneDuPersonnage.get(ent.id);
+          if (premiere === undefined) sceneDuPersonnage.set(ent.id, scene.id);
+          else if (premiere !== scene.id) ctx.addIssue({ code: 'custom', path: ['scenes', i, 'entities', j], message: `« ${ent.id} » dupliqué : « id » identifie le personnage dans toute la campagne, la scène « ${premiere} » le porte déjà.` });
+        }));
       }), [SCENES_DU_PROJET, OBJETS_DU_PROJET]),
   },
 );

@@ -1,7 +1,7 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { ligneDeTexte } from '../../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/22-dome';
 import { applyAttackResult, runEnemyAI, applyCast } from '../../noyau/combatFlow';
 import { findSpellById } from '../../data';
@@ -13,9 +13,11 @@ import type { AttackResult } from '../../engine/combat';
 import { MAIN_RENDUE } from '../../noyau/combatEffects';
 import { texteDe } from '../../engine/journal.testkit';
 
+const CAT = catalogueDuBanc();
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-const scenarioConstruit = scenario.construire(idsDeTest);
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
  * DÔME (`LDB 47 l.410`) : preuve LIVE sur la scène RÉELLE du scénario — le sort du CATALOGUE (ses ops,
@@ -33,7 +35,7 @@ const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }
 
 /** Ouvre le combat du scénario et POSE le Dôme par les ops du sort CURÉ (jamais une aura à la main). */
 function startDome(): { sorciere: Combatant; protegee: Combatant; archer: Combatant; orc: Combatant } {
-  banc.setState({ battle: null, party: scenario.construire(idsDeTest).party });
+  banc.setState({ battle: null, party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
   banc.getState().lancerLaScene(scenarioConstruit.scene);
   banc.getState().lancerLeCombat('enc-dome');
   banc.getState().fenetreValider('debutDuRound');

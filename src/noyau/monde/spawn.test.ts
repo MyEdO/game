@@ -1,3 +1,4 @@
+import { HORS_PROJET } from './idsDEntites';
 import { describe, it, expect } from 'vitest';
 import { creatureToCombatant, statblockToCombatant, skillsFromBook, spawnEnemy } from './spawn';
 import { entiteFootTiles, entitySize, footprintN, footprintTiles } from './footprint';
@@ -13,7 +14,7 @@ import { armourCastDRPenalty, knowsCastingSkill, castingValue, incantationArcane
 import { armourPhysiqueAt, sourcesDArmureA } from '../../engine/armourBypass';
 import { effectiveArmourAt } from '../../engine/characteristics';
 import { domainMissileMods } from '../../engine/domainAttributes';
-import { resetRule, setRule } from '../../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from '../reglesDeLaPartie.testkit';
 import { woundsFromHit } from '../../engine/woundsCalc';
 import { ficheDEntite, nomDEntite } from './sceneNpc';
 import { actorStatus } from '../../engine/social';
@@ -184,13 +185,13 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
 
   it('VDM 02 l.169 : les 6 PA du Chaos pénalisent l’incantation sauf avec Magie du Chaos', () => {
     const c = spawnEnemy({ ref: 'guerrier-du-chaos-chef-de-guerre' }, 'chef', undefined);
-    setRule('magie-vdm-incantation', true);
+    reglerLaPartie('magie-vdm-incantation', true);
     try {
       expect(armourCastDRPenalty(c)).toBe(6);
       c.talents.push({ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 });
       expect(armourCastDRPenalty(c)).toBe(0);
     } finally {
-      resetRule('magie-vdm-incantation');
+      retablirLaPartie('magie-vdm-incantation');
     }
   });
 
@@ -754,7 +755,7 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
   it('une troupe (#3704) donne des noms et des visages différents sans rien régler', () => {
     const scene = emptyScene('troupe', 8, 8);
     const garde = humain('garde', { pos: { x: 3, y: 3 } });
-    const { scene: posee, ids } = poserUneTroupe({ ...scene, entities: [garde] }, garde, 5);
+    const { scene: posee, ids } = poserUneTroupe({ ...scene, entities: [garde] }, garde, 5, { autres: HORS_PROJET });
     const copies = posee.entities.filter((e) => ids.includes(e.id));
     expect(new Set([garde, ...copies].map((e) => nomDEntite(e, sansPreset))).size).toBe(6);
     expect(new Set([garde, ...copies].map((e) => JSON.stringify(ficheDEntite(e, sansPreset).details))).size).toBeGreaterThan(1);
