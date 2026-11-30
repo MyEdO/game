@@ -178,7 +178,7 @@ export const teinteDeLObjet = (o: { teinte?: string; subType?: string | null }, 
 
 /** Un objet porté : ce qui le nomme au rapport, son trapping, ses apparences candidates (`apparencesCandidates`, `candidatsDApparenceDObjet` :
  *  la racine en dernière entrée ; vide, aucune), sa prise s'il est tenu, le rangement que sa composition choisit
- *  (`rangementsObjets`), les localisations qu'il couvre, à défaut celles de son trapping, et sa teinte
+ *  (`rangementsObjets`) ou que sa forme donne (`emplacementsDeRangement`), les localisations qu'il couvre, à défaut celles de son trapping, et sa teinte
  *  (`teinteDeLObjet`). */
 export interface ObjetPorte {
   nom: string;

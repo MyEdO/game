@@ -149,6 +149,12 @@ describe('porteeDeComposition', () => {
     expect(porteeDeComposition({ ...composition, rangementsObjets: {} }, cat).portees.find((p) => p.par?.id === DAGUE)?.point).toBe(FLANC);
   });
 
+  it('un objet porté sans ensemble, ni prise, ni rangement va au rapport sous son id, sans portée', () => {
+    const lue = porteeDeComposition({ ...composition, prises: {}, objets: [LAME] }, cat);
+    expect(lue.rapport).toEqual([`objet « ${LAME} » : ni prise, ni ensemble, ni rangement`]);
+    expect(lue.portees.filter((p) => p.par?.id === LAME)).toEqual([]);
+  });
+
   it('garde la catégorie et le point de la pièce dont la variante apporte son libellé (#3446)', () => {
     const lue = porteeDeComposition({ ...composition, variantesPieces: { [CEINTURE]: { id: VARIANTE } } }, cat);
     expect(lue.portees).toContainEqual({ cle: { champ: 'piece', id: VARIANTE }, label: 'Ceinture brodée', point: FLANC });

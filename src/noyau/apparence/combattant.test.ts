@@ -157,6 +157,28 @@ describe('porteeDuCombattant', () => {
     ]);
   });
 
+  describe('l’arme générique d’un statbloc et les mains nues (#5409)', () => {
+    const mainsNues = buildWeapon({ label: 'Mains nues', uid: 'mains-nues', unarmed: true, hand: 'main', damage: { aucun: true } });
+    const generique = (uid: string, hand?: 'main' | 'secondaire') => buildWeapon({ label: 'Arme', uid, sizeless: true, ...(hand ? { hand } : {}), damage: { aucun: true }, shape: { id: FORME } });
+    const apparences = (c: Combatant) => {
+      const { portees, rapport } = porteeDuCombattant(c, cat)!;
+      return { apparences: portees.filter((p) => p.cle.champ === 'apparence').map((p) => [p.cle.id, p.point]), rapport };
+    };
+
+    it('les mains nues ne réservent aucune main : l’arme générique tient la main par sa forme', () => {
+      expect(apparences(heros({ weapons: [mainsNues, generique('generique')] }))).toEqual({ apparences: [[FORME, 'main']], rapport: [] });
+    });
+
+    it('les mains nues seules ne portent rien et ne disent rien', () => {
+      expect(apparences(heros({ weapons: [mainsNues] }))).toEqual({ apparences: [], rapport: [] });
+    });
+
+    it('l’arme générique en surplus se range au rangement de sa forme', () => {
+      const c = heros({ weapons: [generique('tenue', 'main'), generique('secondaire', 'secondaire'), generique('surplus')] });
+      expect(apparences(c)).toEqual({ apparences: [[FORME, 'main'], [FORME, 'secondaire'], [FORME, RANGEMENT]], rapport: [] });
+    });
+  });
+
   it('porte les pièces de l’objet équipé puis de la tenue de sa carrière, une seule fois par pièce', () => {
     expect(pieces(heros({ items: [gants] }), cat)).toEqual([{ piece: PIECE_GANTS, par: OBJET_GANTS, teinte: undefined }]);
     expect(pieces(heros({ career: CARRIERE, items: [gants] }), cat)).toEqual([
