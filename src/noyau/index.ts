@@ -213,7 +213,14 @@ export {
   type PorteeDeComposition,
   type SurchargesDEmblemes,
 } from './apparence/composition';
-export { porteeDuCombattant, vehiculeDuCombattant, type PosteDuVehicule, type VehiculeDuCombattant } from './apparence/combattant';
+export {
+  formeDuCombattant,
+  porteeDuCombattant,
+  vehiculeDuCombattant,
+  type FormeDuCombattant,
+  type PosteDuVehicule,
+  type VehiculeDuCombattant,
+} from './apparence/combattant';
 export { aLEchelleDesPonts } from '../data/schemas/catalogue/poseDesPonts';
 export {
   capEnCombat,

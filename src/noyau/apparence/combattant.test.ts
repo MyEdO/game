@@ -7,10 +7,11 @@ import type { EspeceDApparence } from '../../engine/authoringAppearance';
 import { combattantDeTest, profilDeTest } from '../../engine/combattantDeTest.testkit';
 import { buildWeapon } from '../../engine/items';
 import type { Combatant, FireArc, ItemInstance, ShipPoste } from '../../engine/types';
-import { porteeDuCombattant, vehiculeDuCombattant } from './combattant';
+import { formeDuCombattant, porteeDuCombattant, vehiculeDuCombattant } from './combattant';
 
 const ESPECE_JOUABLE = 'combattant-espece-jouable';
 const ESPECE_ANIMALE = 'combattant-espece-animale';
+const ESPECE_BETE = 'combattant-espece-bete';
 const ESPECE_DE_RENDU = 'combattant-espece-de-rendu' as Id<'planDeBestiaire'>;
 const RACE = 'combattant-race-de-rendu' as Id<'raceAppearance'>;
 const GABARIT = 'combattant-gabarit' as Id<'gabarit'>;
@@ -53,9 +54,10 @@ const cat = catalogueDeTest({
     baseChar: profilDeTest(), skills: [], talents: [], grantGroups: [], source: SOURCE,
   }],
   'planDeBestiaire.json': [
-    { id: 'humain', type: 'planDeBestiaire', label: 'Plan jouable de test', race: { id: RACE }, echelle: 1 },
+    { id: 'humain', type: 'planDeBestiaire', label: 'Plan jouable de test', race: { id: RACE }, echelle: 1.1 },
     { id: ESPECE_DE_RENDU, type: 'planDeBestiaire', label: 'Plan de créature de test', race: { id: RACE }, echelle: 1 },
     { id: ESPECE_ANIMALE, type: 'planDeBestiaire', label: 'Plan animal de test', omis: 'Fixture sans base humanoïde.' },
+    { id: ESPECE_BETE, type: 'planDeBestiaire', label: 'Plan de bête de test', corps: 'combattant-corps-de-bete', famille: 'quadrupede', echelle: 0.8 },
   ],
   'raceAppearance.json': [{ id: RACE, type: 'raceAppearance', label: 'Race de rendu de test', gabarit: { id: GABARIT } }],
   'gabarits.json': [{ id: GABARIT, type: 'gabarits', label: 'Gabarit de test', sl: 1.21, st: 1.17, legs: 0.93 }],
@@ -193,6 +195,20 @@ describe('porteeDuCombattant', () => {
     const personnalise = { ...c, appearanceOverride: { couleurs: { peau: peauDAuteur }, sex: 'M' as const } };
     expect(porteeDuCombattant(personnalise, autre)).toMatchObject({ couleurs: { peau: peauDAuteur, yeux: yeuxDeCreature }, sex: 'M' });
     expect(porteeDuCombattant({ ...personnalise, appearance: { species: ESPECE_DE_RENDU as EspeceDApparence, sex: 'F' } }, autre)).toMatchObject({ sex: 'F' });
+  });
+});
+
+describe('formeDuCombattant', () => {
+  it('porte l’échelle du plan de l’espèce, et le corps de générateur d’une espèce sans base humanoïde (#5410)', () => {
+    const bete = combattantDeTest({ species: ESPECE_BETE });
+    expect(formeDuCombattant(bete, cat)).toEqual({ echelle: 0.8, corps: { id: 'combattant-corps-de-bete', famille: 'quadrupede' } });
+    expect(porteeDuCombattant(bete, cat)).toBeNull();
+    expect(formeDuCombattant(heros(), cat)).toEqual({ echelle: 1.1 });
+    expect(porteeDuCombattant(heros(), cat)).not.toBeNull();
+    const omise = combattantDeTest({ species: ESPECE_ANIMALE });
+    expect(formeDuCombattant(omise, cat)).toBeNull();
+    expect(porteeDuCombattant(omise, cat)).toBeNull();
+    expect(formeDuCombattant(combattantDeTest({ species: 'combattant-espece-sans-plan' }), cat)).toBeNull();
   });
 });
 
