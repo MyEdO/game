@@ -199,7 +199,7 @@ import type * as couleurDesYeux from './schemas/defs/eyes';
 import type * as couleurDesCheveux from './schemas/defs/hairs';
 import type * as tableauDesOups from './schemas/defs/oups';
 import type * as tableDesTalentsAleatoires from './schemas/defs/talents-aleatoires';
-import { tableDeCarrieres as tableAvecPortion } from './schemas/defs/carrieres-aleatoires';
+import * as carrieresSousCatalogue from './schemas/catalogue/carrieresAleatoires';
 import type * as tableDesCarrieresAleatoires from './schemas/defs/carrieres-aleatoires';
 import type * as tableauDesRacesAleatoires from './schemas/defs/especes-aleatoires';
 import type * as tableauDeLaNatureDeMutation from './schemas/defs/mutation-nature';
@@ -1265,41 +1265,33 @@ export const tableDeTalents = ({ id }: TirageDeTalents['table']) => {
  *  par colonne imprimée, les portions (MDG 09 l.9) et les variantes (AA 02 l.109-128) — app-owned éditable au
  *  Codex (`setDataset`), même référence. */
 export const carrieresAleatoires = datasetDe<typeof tableDesCarrieresAleatoires>(carrieresAleatoiresJson);
-/** La colonne de base `id`, lue à l'appel. */
-type DocumentDeCarrieres<K extends (typeof carrieresAleatoires)[number]['kind']> = Extract<(typeof carrieresAleatoires)[number], { kind: K }>;
+/** LDB 05 l.214-299 */
 export const colonneDeCarrieres = (id: string) =>
-  garanti(carrieresAleatoires.find((d): d is DocumentDeCarrieres<'colonne'> => d.id === id && d.kind === 'colonne'), id, 'colonne du Tableau des Classes et Carrières aléatoires');
-/** La portion qui remplace une étendue de la colonne `colonne` (MDG 09 l.9), lue à l'appel. */
-export const portionDeLaColonne = (colonne: string) => carrieresAleatoires.find((d) => d.kind === 'portion' && d.colonne === colonne);
-/** Le document dont le tirage de `d` lit le dé : `d` lui-même, ou la colonne dont la portion `d` est une tranche (MDG 09 l.9). */
-export const porteurDuDeDeCarrieres = (d: (typeof carrieresAleatoires)[number]) => (d.colonne !== undefined ? colonneDeCarrieres(d.colonne) : d);
-/** La table effective de la colonne `colonne`, avec ou sans sa portion, et son dé : lue par `rollCareer`. */
+  carrieresSousCatalogue.colonneDeCarrieres(id, catalogueDuProcessus());
+/** MDG 09 l.9 */
+export const portionDeLaColonne = (colonne: string) =>
+  carrieresSousCatalogue.portionDeLaColonne(colonne, catalogueDuProcessus());
+/** MDG 09 l.9 */
+export const porteurDuDeDeCarrieres = (d: (typeof carrieresAleatoires)[number]) =>
+  carrieresSousCatalogue.porteurDuDeDeCarrieres(d, catalogueDuProcessus());
+/** LDB 05 l.210-214 ; MDG 09 l.9 */
 export function tableDeCarrieres(colonne: string, avecPortion: boolean): { die: DeDeTable; entries: RangeeDe<typeof tableDesCarrieresAleatoires>[] } {
-  const base = colonneDeCarrieres(colonne);
-  return { die: deDeLaTableTiree(base), entries: tableAvecPortion(base.entries, avecPortion ? portionDeLaColonne(colonne)?.entries : undefined) };
+  return carrieresSousCatalogue.tableDeCarrieres(colonne, avecPortion, catalogueDuProcessus());
 }
-/** Carrière admise au tirage de `sp` : ouverte, et sa race dans `races`. */
-const admiseAuTirage = (c: CareerData | undefined, sp: SpeciesData) => c !== undefined && ouvertParSaRegle(c) && c.races?.includes(sp.refChar) === true;
-/** Les carrières que l'espèce `sp` peut choisir à la place de `tiree` (`aLaPlaceDe`, bornée à `especesALaPlaceDe`), admises
- *  au tirage. ADE I 07 l.9-23 ; Middenheim 09 l.57 ; AA 05 l.135-140 ; VDM 03 l.11 */
+/** ADE I 07 l.9-23 ; Middenheim 09 l.57 ; AA 05 l.135-140 ; VDM 03 l.11 */
 export function substitutionsDe(tiree: string, sp: SpeciesData): string[] {
-  return careers.filter((c) => c.aLaPlaceDe?.id === tiree && (c.especesALaPlaceDe?.some((e) => e === sp.id) ?? true) && admiseAuTirage(c, sp)).map((c) => c.id);
+  return carrieresSousCatalogue.substitutionsDe(tiree, sp, catalogueDuProcessus());
 }
-/** La table de variante de la carrière `tiree` pour l'espèce `sp` : celle qui porte `tiree`, quand la colonne de `sp`
- *  est un tableau du Livre de base (`tableauDuLdb`). AA 02 l.109-128 ; VDM 03 l.17-31 */
-export function varianteDe(tiree: string, sp: SpeciesData): DocumentDeCarrieres<'variante'> | undefined {
-  if (!colonneDeCarrieres(sp.refCareer).tableauDuLdb) return undefined;
-  return carrieresAleatoires.find((d): d is DocumentDeCarrieres<'variante'> => d.kind === 'variante' && d.carriere === tiree);
+/** AA 02 l.109-128 ; VDM 03 l.17-31 */
+export function varianteDe(tiree: string, sp: SpeciesData) {
+  return carrieresSousCatalogue.varianteDe(tiree, sp, catalogueDuProcessus());
 }
 /** Un jet de carrière : son d100 et la carrière tirée, puis le second lancer sur sa variante (`varianteDe`) s'il a été
  *  fait. AA 02 l.109-113 ; VDM 03 l.17-19 */
 export interface JetDeCarriere { roll: number; id: string; second?: { roll: number; id: string } }
-/** Ce que le jet `jet` offre à l'espèce `sp` : la carrière qu'il désigne, puis ses substitutions (`substitutionsDe`).
- *  Le second lancer désigne la carrière qu'il atteint si elle est admise au tirage de `sp`, sinon la tirée.
- *  AA 02 l.109-113 ; VDM 03 l.17-19 ; ADE I 07 l.9-23 */
+/** AA 02 l.109-113 ; VDM 03 l.17-19 ; ADE I 07 l.9-23 */
 export function offreDuJet(sp: SpeciesData, jet: { id: string; second?: { id: string } }): string[] {
-  const finale = jet.second && admiseAuTirage(findCareerById(jet.second.id), sp) ? jet.second.id : jet.id;
-  return [finale, ...substitutionsDe(finale, sp)];
+  return carrieresSousCatalogue.offreDuJet(sp, jet, catalogueDuProcessus());
 }
 /** Les documents du Tableau des Races aléatoires, un par table imprimée (LDB 04 l.93-101 ; NADJ 14 l.66-75 ;
  *  ADE II 02 l.112-121), chaque rangée l'espèce nominale de sa race — app-owned éditable au Codex (`setDataset`),
@@ -1437,24 +1429,13 @@ export function speciesSingular(speciesId: string | undefined): PlayerText {
   const race = t(`espece.individu.${sp.refChar}`);
   return sp.variant ? dataLabel(`${race} (${sp.variant})`) : race;
 }
-/** Les carrières que le tirage de `sp` peut offrir sur sa table effective (`tableDeCarrieres`), avec ou sans sa
- *  portion : l'offre de chaque rangée (`offreDuJet`), sans second lancer ou avec chaque rangée de sa variante (`varianteDe`). */
+/** LDB 05 l.208-214 ; MDG 09 l.9 ; AA 02 l.109-128 ; VDM 03 l.17-31 */
 export function carrieresTirables(sp: SpeciesData, avecPortion: boolean): CareerData[] {
-  const ids = new Set(tableDeCarrieres(sp.refCareer, avecPortion).entries.flatMap(({ id }) => [
-    ...offreDuJet(sp, { id }),
-    ...(varianteDe(id, sp)?.entries ?? []).flatMap((second) => offreDuJet(sp, { id, second })),
-  ]));
-  return careers.filter((c) => ids.has(c.id));
+  return carrieresSousCatalogue.carrieresTirables(sp, avecPortion, catalogueDuProcessus());
 }
-/**
- * Carrières accessibles à une espèce (Tableau des Classes et Carrières aléatoires,
- * LDB 05 l.214/266) : celles que son tirage offre, avec ou sans le remplacement (`carrieresTirables`).
- * `ignoreRestrictions` = LDB 05 l.314-316 : toutes les carrières ouvertes (`ouvertParSaRegle`).
- */
+/** LDB 05 l.208-214, l.314-316 ; MDG 09 l.9 */
 export function careersForSpecies(sp: SpeciesData, ignoreRestrictions = false): CareerData[] {
-  if (ignoreRestrictions) return careers.filter(ouvertParSaRegle);
-  const ids = new Set([false, true].flatMap((avecPortion) => carrieresTirables(sp, avecPortion).map((c) => c.id)));
-  return careers.filter((c) => ids.has(c.id));
+  return carrieresSousCatalogue.careersForSpecies(sp, ignoreRestrictions, catalogueDuProcessus());
 }
 const carriereParId = indexParId('careers', careers);
 /** Résout une Carrière par son `id` STABLE. Le libellé ne sert qu'à l'affichage. */
@@ -1606,10 +1587,7 @@ export function findCreatureById(id: string | undefined): CreatureData | undefin
 export function creatureLabel(id: string): PlayerText {
   return dataLabel(creatureParId(id)?.label, id);
 }
-/** Seul lecteur autorisé de la nommé-ité (jamais via `title`) : `true` si la créature est un individu nommé. */
-export function isNamed(c: CreatureData): boolean {
-  return c.named === true;
-}
+export { isNamed } from './schemas/catalogue/porteurs';
 /** Sort par LIBELLÉ — bord AUTHORING/affichage ; rend l'entrée EFFECTIVE, comme `findSpellById`. */
 export function findSpell(label: string): SpellData | undefined {
   return effectiveEntry(spells.find((s) => s.label === label));
