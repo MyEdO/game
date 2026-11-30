@@ -700,7 +700,7 @@ export interface TableParse {
  * `| 01-05 | Signe de Sorcière… |`) n'est pas absorbable : la sauter promeut une FOURCHETTE en
  * en-tête et fait perdre à la table sa première rangée. `estCleDePlage` le reconnaît.
  * Seuil « ≥ 2 lettres » : le plancher mesuré du corpus est épinglé par le test
- * « tout titre absorbé du corpus a au moins 4 lettres » (`decoupe.test.ts`).
+ * « tout titre absorbé du corpus a au moins 3 lettres (bandeaux de statbloc CAT, FOX, OWL : ADE3 67) » (`decoupe.test.ts`).
  */
 export function parseTable(md: string): TableParse | null {
   const lignes = md.split('\n').filter((l) => TABLE_LINE.test(l));

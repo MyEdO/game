@@ -146,7 +146,7 @@ const empreinteDesFaits = (etat: Jeu): string => empreinte({ ...etat, ...tableTo
  *  informatifs émis (`move_blocked`). */
 function ceQueDitLeJeu(refusAvant: Jeu['refus'], apres: Jeu, resultat: ResultatDeLAppel): string {
   if (apres.refus && apres.refus !== refusAvant) return ` : ${apres.refus.texte}`;
-  const dites = resultat.journal.flatMap((l) => (l.de === 'journal' ? [redigerLEntree(l.entree)] : []));
+  const dites = resultat.journal.flatMap((l) => { const texte = l.de === 'journal' ? redigerLEntree(l.entree) : null; return texte === null ? [] : [texte]; });
   if (dites.length) return ` : ${dites.join(' ')}`;
   const emis = resultat.evenements.flatMap((e) => (e.type === 'emis' ? [e.evt] : []));
   return emis.length ? ` : ${[...new Set(emis)].join(', ')}` : '';

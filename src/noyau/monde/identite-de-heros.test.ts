@@ -15,7 +15,7 @@ import { heros } from '../herosDeRencontre.testkit';
 import type { BodyShape, Combatant } from '../../engine/types';
 
 /** Un héros entré dans la rencontre en camp ennemi, comme l'entrée d'un membre adverse (`lancerLeCombat`). */
-const herosAdverse = (): Combatant => ({ ...entreeEnRencontre(heros('c1', 40, []), { lignes: [], faits: [] }), kind: 'ennemi' });
+const herosAdverse = (): Combatant => ({ ...entreeEnRencontre(heros('c1', 40, []), []), kind: 'ennemi' });
 
 /** Ce que l'identité gouverne : héros, Personnage, Mort Subite. */
 const identite = (c: Combatant) => ({ heros: estUnHeros(c), personnage: followsCharacterRules(c), mortSubite: usesSuddenDeath(c) });

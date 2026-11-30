@@ -38,6 +38,7 @@ import type { TavernGame } from '../engine/tavernGame';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { EncounterMember, Scene } from './monde/scene';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -89,7 +90,7 @@ function monte(): void {
 const soeur = (): Combatant => ficheDuPnjDeScene(s(), 'soeur')!;
 const priere = () => ({ type: 'castSpell', casterId: 'soeur', sort: { id: PRIERE.id }, targetId: s().party[0].id }) as const;
 const prier = (): void => { applyEffects(banc.getState, banc.setState, [priere()]); };
-const journal = (): string => s().journal.map((l) => l.texte).join('\n');
+const journal = (): string => s().journal.map((l) => texteDe(l)).join('\n');
 const etats = (c: Combatant): string[] => c.conditions.map((x) => x.id);
 
 describe('la prière de la sœur se garde sur sa fiche', () => {

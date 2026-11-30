@@ -199,7 +199,7 @@ import { domainSeaFocusCritMiscastMajeure } from '../engine/domainAttributes';
 import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
 import { resolveOpposed, ligneSansJet, cibleMesuree } from '../engine/tests';
 import { dispellableSpellsOn, dissipateSpell } from '../engine/dispel';
-import { lignesHorsDesFaits, type Applique, type FaitApplique } from '../engine/faits';
+import { type Applique, type FaitApplique, faitsDe } from '../engine/faits';
 import { effectiveChar, bonus } from '../engine/characteristics';
 import { spendResolveForPsychImmunity, calmeDAcquisition, ciblesDAnimositeAcquise, PSY } from '../engine/psychology';
 import { recomputeLoadout, loadWeapon, unloadWeapon, choisirLaMunition, loadoutSetActive, loadoutLabel } from '../engine/items';
@@ -724,9 +724,8 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
     suspendSource(c, src, fenetre, 'Détermination (conscience)', determinationWindowId(conditionName), conditionName);
     // Le retrait du pion porté est dit par `cs.determinationRemove` : la réconciliation n'en verse que le fait.
     const r = syncDerivedConditions(c);
-    const dit = r.faits.find((f): f is Extract<FaitApplique, { genre: 'etat' }> => f.genre === 'etat' && f.id === conditionName && f.valeur < 0);
-    a.faits.push(...r.faits);
-    a.lignes.push(...(dit ? lignesHorsDesFaits({ lignes: r.lignes, faits: [dit] }, () => nomDe(c)) : r.lignes));
+    const dit = faitsDe(r).find((f): f is Extract<FaitApplique, { genre: 'etat' }> => f.genre === 'etat' && f.id === conditionName && f.valeur < 0);
+    a.push(...r.filter((e) => e.sorte !== 'fait' || e.fait !== dit));
   }
   if (stacks(c, conditionName) >= avant) removeCondition(c, conditionName, 1, a); // « Retirez un État » (un pion), LDB 17 l.61
   const retire = stacks(c, conditionName) < avant;
@@ -755,11 +754,11 @@ function depenseDeDetermination(c: Combatant, option: OptionDeDetermination, eta
       poseDeterminationCanceller(c, { scale: 'rounds', left: 1 }, 'Détermination (Critique)');
       return [ligneDeTexte(t('cs.determinationCrit', { name: nomDe(c) }))];
     case 'retirerUnEtat': {
-      const sortie: Applique = { lignes: [], faits: [] };
+      const sortie: Applique = [];
       const { retire, soigne } = retireEtatParDetermination(c, garanti(etat, c.id, 'État retiré par Détermination'), now, sortie);
       if (!retire) return null;
       poserLaDetermination(c, determinationDe(c) - 1);
-      return [ligneDeTexte(t('cs.determinationRemove', { name: nomDe(c), cond: conditionLabel(etat!), extra: soigne > 0 ? t('cs.fragGettingUp') : '' })), ...sortie.lignes];
+      return [ligneDeTexte(t('cs.determinationRemove', { name: nomDe(c), cond: conditionLabel(etat!), extra: soigne > 0 ? t('cs.fragGettingUp') : '' })), ...sortie];
     }
     default: return option satisfies never;
   }
@@ -1332,9 +1331,9 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!active || isOutOfAction(active)) return;
       const inst = active.conditions.find((c) => c.id === COND.aTerre);
       if (!inst || isConditionLocked(inst, active)) return;
-      const sortie: Applique = { lignes: [], faits: [] };
+      const sortie: Applique = [];
       removeCondition(active, COND.aTerre, 1, sortie);
-      set({ battle: { ...battle, movementUsed: mountMovement(battle, active), action: null, log: [...battle.log, ev('deplacement', ligneDeTexte(t('cs.standUp', { name: nomDe(active) })), active.id), ...evLines(sortie.lignes, 'etat', active.id)] } });
+      set({ battle: { ...battle, movementUsed: mountMovement(battle, active), action: null, log: [...battle.log, ev('deplacement', ligneDeTexte(t('cs.standUp', { name: nomDe(active) })), active.id), ...evLines(sortie, 'etat', active.id)] } });
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -1730,7 +1729,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const formation = formationDeCombat(scene, partyPos, livingParty.length, prises);
       const { campaignNarratif } = get();
       const resolveTrapping = objetDuNarratif(campaignNarratif);
-      const sortieALEntree: Applique = { lignes: [], faits: [] };
+      const sortieALEntree: Applique = [];
       // Le combattant d'un héros placé, à la position et au camp `pose` que pose l'appelant : le groupe et l'adversaire (#5252).
       const entree = (h: Combatant, pose: Pick<Combatant, 'pos'> & Partial<Pick<Combatant, 'kind'>>): Combatant => {
         const c: Combatant = { ...entreeEnRencontre(h, sortieALEntree), ...pose };
@@ -1895,7 +1894,7 @@ export function createCombatSlice(get: Get, set: Set) {
         movementUsed: 0,
         movedPreAction: false,
         acted: false,
-        log: [ev('round', ligneDeTexte(t('cs.combatStart'))), ...evLines(sortieALEntree.lignes, 'etat')],
+        log: [ev('round', ligneDeTexte(t('cs.combatStart'))), ...evLines(sortieALEntree, 'etat')],
         over: null,
         onVictory: victoire ?? enc.onVictory,
         victoryCondition: enc.victoryCondition,
@@ -2668,9 +2667,9 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const foe = inBattleId(battle, pd.foeId);
         if (!actor || !foe) return set({ pendingGrapple: null });
         clearGrapple(actor, foe);
-        const sortie: Applique = { lignes: [], faits: [] };
+        const sortie: Applique = [];
         removeCondition(actor, COND.empetre, stacks(actor, COND.empetre), sortie); // l'acteur se libère de l'*Empêtré* de l'Empoignade
-        const log = [...battle.log, ev('esquive', ligneDeTexte(t('cs.grappleBreak', { name: nomDe(actor), foe: nomDe(foe) })), actor.id, foe.id), ...evLines(sortie.lignes, 'etat', actor.id)];
+        const log = [...battle.log, ev('esquive', ligneDeTexte(t('cs.grappleBreak', { name: nomDe(actor), foe: nomDe(foe) })), actor.id, foe.id), ...evLines(sortie, 'etat', actor.id)];
         set({ pendingGrapple: null, battle: { ...battle, log } }); // gratuit : pas d'`acted`
         bus.emit(EVT.SCENE_DIRTY);
       },
@@ -3150,17 +3149,17 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!a) return;
       // Filets barbelés (Zoo Impérial p.29) : Dégâts ignorant l'armure à CHAQUE tentative, réussie ou ratée.
       const struggleLines = sr.struggleDamage != null
-        ? applyOps(a, [{ op: 'wounds', amount: sr.struggleDamage, ignoreTB: false }], { idNeuf: get().forgerUnId, rng: battleRng(), caster: a }).lignes
+        ? applyOps(a, [{ op: 'wounds', amount: sr.struggleDamage, ignoreTB: false }], { idNeuf: get().forgerUnId, rng: battleRng(), caster: a })
         : [];
       const removed = recoveredStacks(sr.netSL, stacks(a, sr.state), sr.success); // 1 + DR, borné
-      const sortie: Applique = { lignes: [], faits: [] };
+      const sortie: Applique = [];
       if (removed > 0) removeCondition(a, sr.state, removed, sortie);
       // Filets (Zoo Impérial p.29) : un échec de libération AGGRAVE l'Empêtré (≠ Immobilisante générique).
       if (!sr.success && sr.entangleOnFail) addCondition(a, sr.state, 1);
       // ISSUE dérivée par le goulot (`FLOWS.recuperation.apply`, canal COMBAT) : le pending est FOURNI (fermé
       // juste avant), les Dégâts de débattement restent la conséquence propre du site.
       const recoverIssue = FLOWS.recuperation.apply(get, { p: sr });
-      finishPlayerAction(get, set, [...struggleLines, ...recoverIssue, ...sortie.lignes], 'etat'); // consomme l'Action
+      finishPlayerAction(get, set, [...struggleLines, ...recoverIssue, ...sortie], 'etat'); // consomme l'Action
     },
     fuiteDeVapeur: () => {
       const p = get().pendingSteamSave;
@@ -3390,7 +3389,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
         log.push(...treatTrauma(target, ph.sl, ph.success).map((l) => ligneDeTexte(l))); // mode 'traumatisme' — l'échec consomme aussi le jet (LDB 18 l.222)
       }
       // Aide Médicale (LDB 18 l.308-311) : le soin réussi, ou le bandage appliqué, réussi ou non.
-      if (ph.success || panse) log.push(...receiveMedicalAid(target).map((l) => ligneDeTexte(l)), ...releaseConditionLocks(target, 'medicalAid').lignes);
+      if (ph.success || panse) log.push(...receiveMedicalAid(target).map((l) => ligneDeTexte(l)), ...releaseConditionLocks(target, 'medicalAid'));
       finishPlayerAction(get, set, log, 'soin'); // sortie commune combat / hors combat
     },
     // Cycle Chance/Pacte UNIFIÉ (spec `cast`) — Résilience (forceSuccess/setForcedRoll) plus bas.
@@ -3521,7 +3520,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // (`TrappingData.consumable`) — MÊME chemin d'exécution qu'un consommable bu (`runConsumable`),
       // jamais un second chemin ad hoc.
       if (malepierreItem) runConsumable(get, set, caster, malepierreItem);
-      const logLines = [res.log];
+      const logLines: EntreeDuJournal[] = [res.log];
       // Composant d'incantation (LDB 46 l.107-113) : la Focalisation est une incantation en cours —
       // un composant adapté au Sort est consumé (si un contrecoup survient) et dégrade l'Imparfaite.
       const compUsed = (res.isCritical || res.isFumble) && useSpellComponent(caster, pf.spellId, logLines);
@@ -3572,9 +3571,9 @@ export function cloturesDuCombat(get: Get, set: Set) {
         const b = get().battle;
         // Les États PORTÉS par le Sort partent à ce geste (#1695) : leurs lignes rejoignent CELLES de
         // l'Action (`finishPlayerAction` ci-dessous).
-        const portes: Applique = { lignes: [], faits: [] };
+        const portes: Applique = [];
         const n = dissipateSpell(b ? b.combatants : get().party, pd.spellId, pd.spellCasterId, portes);
-        logLines.push(...portes.lignes);
+        logLines.push(...portes);
         set(touchActors(get()));
         logLines.push(ligneDeTexte(t('cs.dispelDone', { spell: pd.label, extra: n > 1 ? t('cs.fragTargetsFreed', { n }) : '' })));
       } else {

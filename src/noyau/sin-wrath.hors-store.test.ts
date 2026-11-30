@@ -184,7 +184,7 @@ describe('Petits soucis : la même Prière réussie sur la même cible dans la r
     banc.setState({ party });
     confirmPrayerWithRoll(priest.id, ally.id, 45);
     const pretre = banc.getState().party.find((h) => h.id === priest.id)!;
-    banc.setState({ party: [entreeEnRencontre(pretre, { lignes: [], faits: [] }), ally] });
+    banc.setState({ party: [entreeEnRencontre(pretre, []), ally] });
     confirmPrayerWithRoll(priest.id, ally.id, 45);
     expect(peche(priest.id)).toBe(0);
   });

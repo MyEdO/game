@@ -184,9 +184,9 @@ export function applyExposureFailure(c: Combatant, failures: number, rng: RNG, k
     return { log, wounds: 0 };
   }
   const dmg = Math.max(1, rng.int(1, 10));
-  const consequences: Applique = { lignes: [], faits: [] };
+  const consequences: Applique = [];
   loseWounds(c, dmg, consequences);
-  log.push(ligneDeTexte(t('exp.wounds', { name: nomDe(c), what: kind === 'froid' ? t('exp.fromCold') : t('exp.fromHeat'), dmg })), ...consequences.lignes);
+  log.push(ligneDeTexte(t('exp.wounds', { name: nomDe(c), what: kind === 'froid' ? t('exp.fromCold') : t('exp.fromHeat'), dmg })), ...consequences);
   if (kind === 'froid' && c.wounds.current <= 0) {
     const deja = hasCondition(c, 'inconscient');
     addCondition(c, 'inconscient');

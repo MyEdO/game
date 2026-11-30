@@ -4,7 +4,7 @@
 import { RNG } from './dice';
 import { effectiveChar } from './characteristics';
 import { loseWounds, addCondition, faitsDesPoses } from './conditions';
-import { emettreDans, type Applique } from './faits';
+import { type Applique, entreeDeFait } from './faits';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from './types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { rollTest, cibleMesuree, type CibleMesuree, type JetDeTest, type TestResult } from './tests';
@@ -203,5 +203,5 @@ export function applyFall(c: Combatant, metres: number, d10Chute: number, a: App
   const be = Math.floor(effectiveChar(c, 'endurance') / 10);
   const lost = Math.max(0, 3 * m + d10Chute - be);
   loseWounds(c, lost, a);
-  if (lost > be) for (const f of faitsDesPoses(c, ['a-terre'], () => addCondition(c, 'a-terre'))) emettreDans(a, c, f);
+  if (lost > be) for (const f of faitsDesPoses(c, ['a-terre'], () => addCondition(c, 'a-terre'))) a.push(entreeDeFait(c, f));
 }

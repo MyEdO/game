@@ -3,12 +3,9 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { type CascadeApplier } from './cascade';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { openRoll, openSequence, monoStep, rollTitle, composeRollLabel, type RollRequest } from './rollSeam';
-import { applyOps } from '../engine/ops';
 import type { Applique } from '../engine/faits';
 import { ligneDeTexte } from '../engine/journal';
-import { recapDe, tonnerLApplication } from './recapLine';
-import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { desDuTest } from '../engine/dice.testkit';
+import { recapDe } from './recapLine';
 import { fixtureText } from '../i18n/fixtureText';
 import { testSkillLabel } from '../data';
 import { modalOwnerOf } from './modalArbiter';
@@ -18,6 +15,7 @@ import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { tableTotale } from '../lib/tableTotale';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import type { EntreeDuJournal } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -43,7 +41,7 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
     banc.setState({ battle: null, party: [], pendingCascade: null, journal: [], travelPlan: null } as never);
     poserLeMJ(null);
     const sonde = spyApplier(applied, (step) => ({ kind: step.kind, success: !!step.result?.success, sl: step.result?.sl ?? 0 }),
-      (step) => ({ applique: { lignes: [ligneDeTexte(`${step.label} → ${step.result?.success ? 'réussi' : 'raté'}`)], faits: [] } }));
+      (step) => ({ applique: [ligneDeTexte(`${step.label} → ${step.result?.success ? 'réussi' : 'raté'}`)] }));
     avecLesTables({ appliers: {
       ...tablesDuJeu().appliers,
       ...tableTotale(['seam-hero', 'seam-enemy', 'seam-subi', 'seam-batch'], () => sonde),
@@ -231,32 +229,15 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
   });
 });
 
-describe('le ton d’une conséquence appliquée (`tonnerLApplication`) et ses lignes (`recapDe`) — #295 Lot 0, Décision 1b ; #4574', () => {
+describe('les lignes d’une conséquence appliquée (`recapDe`) — #295 Lot 0, Décision 1b ; #4574', () => {
   it('aucune entrée ⇒ aucune ligne (le verdict reste porté par la rangée de jet)', () => {
     expect(recapDe([])).toEqual([]);
   });
 
-  it('une conséquence appliquée rend la ligne de son fait, au ton du camp de sa cible (#4574)', () => {
-    const blesser = (c: Combatant): Applique => tonnerLApplication(applyOps(c, [{ op: 'wounds', amount: 3 }], { idNeuf: idsDeTest, rng: desDuTest }));
-    expect(blesser(combattantDeTest({ id: 'h', label: fixtureText('Hilda'), kind: 'heros', wounds: blessuresDeBase(10) })).lignes)
-      .toEqual([{ sorte: 'ligne', texte: 'Hilda subit 3 Blessure(s) (ignorant BE et PA).', ton: 'echec' }]);
-    expect(blesser(combattantDeTest({ id: 'e', label: fixtureText('Orque'), kind: 'ennemi', wounds: blessuresDeBase(10) })).lignes)
-      .toEqual([{ sorte: 'ligne', texte: 'Orque subit 3 Blessure(s) (ignorant BE et PA).', ton: 'reussite' }]);
-    expect(blesser(combattantDeTest({ id: 'p', label: fixtureText('Passant'), kind: 'pnj', wounds: blessuresDeBase(10) })).lignes)
-      .toEqual([{ sorte: 'ligne', texte: 'Passant subit 3 Blessure(s) (ignorant BE et PA).', ton: 'neutre' }]);
-  });
-
-  it('une conséquence sans fait ou sans variation est neutre, une Corruption écartée reste un gain (#4574)', () => {
-    const hilda = () => combattantDeTest({ id: 'h', label: fixtureText('Hilda'), kind: 'heros', wounds: blessuresDeBase(10, 6) });
-    const soinNul = applyOps(hilda(), [{ op: 'heal', amount: 0 }], { idNeuf: idsDeTest, rng: desDuTest });
-    const ecartee: Applique = { lignes: [ligneDeTexte('Hilda : protection.')], faits: [{ genre: 'corruption', cible: 'h', camp: 'groupe', valeur: 0, contre: 'protection' }] };
-    const sansFait: Applique = { lignes: [ligneDeTexte('Rien ne bouge.')], faits: [] };
-    expect([soinNul, ecartee, sansFait].flatMap((a) => tonnerLApplication(a).lignes.map((e) => e.ton))).toEqual(['neutre', 'reussite', 'neutre']);
-  });
-
-  it('le ton AUTHORÉ d’une entrée voyage avec elle ; une entrée vide ne fait pas de ligne', () => {
-    const gain: Applique = { lignes: [ligneDeTexte('Hilda — Chasse (effectué).', { ton: 'echec', icone: 'voyage/a-pied' }), ligneDeTexte('')], faits: [{ genre: 'corruption', cible: 'h', camp: 'groupe', valeur: 0, contre: 'protection' }] };
-    expect(recapDe(tonnerLApplication(gain).lignes)).toEqual([{ entree: { sorte: 'ligne', texte: 'Hilda — Chasse (effectué).', ton: 'echec', icone: 'voyage/a-pied' } }]);
+  it('une entrée vide ne fait pas de ligne ; le ton authoré voyage avec son entrée, un fait garde sa donnée', () => {
+    const fait: EntreeDuJournal = { sorte: 'fait', fait: { genre: 'corruption', cible: 'h', camp: 'groupe', valeur: 0, contre: 'protection' }, nom: fixtureText('Hilda') };
+    const gain: Applique = [ligneDeTexte('Hilda — Chasse (effectué).', { ton: 'echec', icone: 'voyage/a-pied' }), ligneDeTexte(''), fait];
+    expect(recapDe(gain)).toEqual([{ entree: { sorte: 'ligne', texte: 'Hilda — Chasse (effectué).', ton: 'echec', icone: 'voyage/a-pied' } }, { entree: fait }]);
   });
 
   it('type : une Applique ne prend PAS roll/target/sl/won — la duplication d\'outcome est INEXPRIMABLE', () => {

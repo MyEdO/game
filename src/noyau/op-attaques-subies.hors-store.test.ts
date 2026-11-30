@@ -29,7 +29,7 @@ describe('op `attaquesSubies`', () => {
 
   it('est inerte dans `applyOps` et rangée parmi les ops impures', () => {
     const op = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse(attaques));
-    expect(applyOps(combattantDeTest(), [op], { idNeuf: idsDeTest, rng: makeRNG(1) }).lignes.map((e) => texteDe(e))).toEqual([]);
+    expect(applyOps(combattantDeTest(), [op], { idNeuf: idsDeTest, rng: makeRNG(1) }).map((e) => texteDe(e))).toEqual([]);
     expect(flowHasImpureOp({ kind: 'effet', effet: { type: 'ops', ops: [op] } })).toBe(true);
   });
 

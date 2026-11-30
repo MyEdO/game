@@ -90,4 +90,17 @@ describe('recette du projet malepierre', () => {
     const rechargee = recharger(relue(sauver(o, DATE))).partie.etat();
     expect([rechargee.party, rechargee.compagnies, rechargee.compagnieDuGroupe]).toEqual([s.party, s.compagnies, s.compagnieDuGroupe]);
   });
+
+  it('les membres d’une bande se lient à son chef, dont ils deviennent les Hommes de main, et le lien revient de la sauvegarde', () => {
+    const o = ouvrir(12);
+    expect(o.partie.envoyer({ type: 'creerLaCompagnie', args: ['Bande du joueur'] }).issue).toBe('appliquee');
+    for (let i = 0; i < 5; i++) {
+      expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(12, i)) }] }).issue, `recrue ${i}`).toBe('appliquee');
+    }
+    const [chef, ...membres] = o.partie.etat().party.map((h) => h.id);
+    for (const id of membres) expect(o.partie.envoyer({ type: 'affecterAuPatron', args: [id, chef] }).issue, id).toBe('appliquee');
+    const patrons = (party: readonly { patron?: string }[]) => party.map((h) => h.patron);
+    expect(patrons(o.partie.etat().party)).toEqual([undefined, chef, chef, chef, chef]);
+    expect(patrons(recharger(relue(sauver(o, DATE))).partie.etat().party)).toEqual([undefined, chef, chef, chef, chef]);
+  });
 });

@@ -220,7 +220,7 @@ export function draineCascadeDifferee(get: () => Jeu, avancerTimers: () => void,
 
 /** Les textes des lignes que rend l'application d'un applier (`out.applique`, lue par `recapDe`), dans leur ordre (#4574). */
 export function lignesDeLApplier(out: { applique?: Applique } | void | undefined): string[] {
-  return (out?.applique ? recapDe(out.applique.lignes) : []).map((l) => texteDe(l.entree));
+  return (out?.applique ? recapDe(out.applique) : []).map((l) => texteDe(l.entree));
 }
 
 /** Un applier-espion : `mapper(step)` alimente `applied`, `out(step)` (défaut : rien) fournit la

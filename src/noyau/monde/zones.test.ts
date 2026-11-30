@@ -23,6 +23,7 @@ import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.te
 import { deFixe } from '../../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { texteDe } from '../../engine/journal.testkit';
+import { faitsDe } from '../../engine/faits';
 
 const rng: RNG = deFixe(5) as RNG;
 const SORT_DE_ZONE = 'sort-de-zone-du-catalogue-de-test';
@@ -114,7 +115,7 @@ describe('zonesRoundTick — « Quiconque se trouve dans la ZdE au début d’un
     expect(inZone.wounds.current).toBe(4);
     expect(inZone.conditions.some((c) => c.id === 'en-flammes')).toBe(true);
     expect(outZone.wounds.current).toBe(12);
-    expect(ticks.map((t) => texteDe(t.entree)).join(' ')).toMatch(/PA ignorés/);
+    expect(faitsDe(ticks.map((t) => t.entree))).toContainEqual(expect.objectContaining({ genre: 'blessures', cible: 'a', valeur: -8, mitigation: { pa: 'ignores', be: 'deduit' } }));
     expect(ticks.every((t) => t.combatant.id === 'a')).toBe(true); // chaque ligne porte son combattant
   });
 });

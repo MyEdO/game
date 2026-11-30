@@ -18,6 +18,9 @@ import type { Pt } from './path';
 import { tablesPosees } from '../tablesPosees';
 import { herosPlaces } from '../compagnies';
 import { ecrireLesBlessuresDeLaBete } from '../../engine/possession';
+import { entreeDeFait, type FaitApplique } from '../../engine/faits';
+import type { EntreeDuJournal } from '../../engine/journal';
+import { garanti } from '../../lib/garanti';
 import { reserveDuGroupe } from '../compagnies';
 
 /** Le report de fin de rencontre est-il fait (`battle.over`, posé après `finalizeBattle`) ? #4860 */
@@ -106,6 +109,10 @@ export function porteurParId(s: Jeu, id: string): Combatant | undefined {
   return actorIn(s, id) ?? s.party.find((c) => c.id === id) ?? reserveDuGroupe(s).find((m) => m.heros.id === id)?.heros
     ?? betesHorsRencontre(s).find((c) => c.id === id);
 }
+
+/** Les entrées des faits `faits`, chacune nommée par le porteur de sa cible (`porteurParId`). */
+export const entreesDesFaits = (s: Jeu, faits: readonly FaitApplique[]): EntreeDuJournal[] =>
+  faits.map((f) => entreeDeFait(garanti(porteurParId(s, f.cible), f.cible, 'cible d’un fait appliqué'), f));
 
 /** Hors combat, les bêtes possédées qui suivent le groupe (`avec-le-groupe`, non détruites), chacune par sa projection
  *  (`laBeteHorsRencontre`) : le repos les compte avec les héros. LDB 18 l.296 ; #4804 */

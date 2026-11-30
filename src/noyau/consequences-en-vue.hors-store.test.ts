@@ -19,7 +19,6 @@ import { evaluateTest } from '../engine/tests';
 import { fixtureText } from '../i18n/fixtureText';
 import { buildWeatherResistanceSteps } from './travelPostes';
 import { cascadeDeTest } from './cascade.testkit';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,7 +46,7 @@ describe('une étape de cascade garde ses faits appliqués', () => {
   it('l’Exténué des rumeurs ratées : son fait et sa ligne, posés ensemble à la validation', () => {
     const etape = rumeursRatees();
     expect(etape.faits).toEqual([{ genre: 'etat', cible: 'h-artur', camp: 'groupe', id: 'extenue', valeur: 1 }]);
-    expect(etape.outcome?.map((l) => [texteDe(l.entree), l.entree.ton])).toContainEqual(['Artur reçoit 1 État Exténué.', 'echec']);
+    expect(etape.outcome?.map((l) => l.entree)).toContainEqual(expect.objectContaining({ sorte: 'fait', fait: { genre: 'etat', cible: 'h-artur', camp: 'groupe', id: 'extenue', valeur: 1 } }));
   });
 
   it('la rangée du jet publie la conséquence, ton vu des héros', () => {

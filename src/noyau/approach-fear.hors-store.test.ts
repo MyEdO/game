@@ -24,6 +24,7 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { actorIn } from './monde/combatants';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { texteDe } from '../engine/journal.testkit';
+import { faitsDe } from '../engine/faits';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -322,7 +323,7 @@ describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => 
     const txt = banc.getState().battle!.log.map((l) => texteDe(l.entree)).join('\n');
     expect(txt).toMatch(/LIGNE-ACTION/);
     expect(txt).toContain(refLabel('skills', testDeRegle('calme-d-approche', 'source-se-rapproche').skill));
-    expect(txt).toMatch(/Brisé/);
+    expect(faitsDe(banc.getState().battle!.log.map((l) => l.entree))).toContainEqual(expect.objectContaining({ genre: 'etat', cible: E.id, id: COND.brise, valeur: 1 }));
   });
 
   it('« cumuler l’Avantage » (LDB 09 l.305-308) scelle comme toute Action', () => {
