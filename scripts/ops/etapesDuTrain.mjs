@@ -15,7 +15,7 @@
 // module de la clôture (#2073).
 import { TRONC, refusDeGit, reussi, urlOrigineAcceptee } from '../guards/lib/gitPorte.mjs'
 import { corpsDePr } from '../guards/lib/fusionPr.mjs'
-import { PLAFOND_RELANCES, phraseDesJobs, verdictJuge } from '../guards/lib/coursesCi.mjs'
+import { PLAFOND_RELANCES, phraseDesJobs, prefixeDeFile, verdictJuge } from '../guards/lib/coursesCi.mjs'
 import { numerosCites, numerosFermes } from '../guards/lib/fermetures.mjs'
 import { DEPOT } from '../guards/lib/ticketsGh.mjs'
 import { refusDeSujet } from '../guards/lib/sujetDeCommit.mjs'
@@ -54,10 +54,6 @@ export function refusDeBranche(branche, filtres) {
   if (filtres === null || filtres.some((f) => correspondGlob(branche, f))) return null
   return `la branche ${branche} ne déclenche pas \`ci.yml\` (push.branches : ${filtres.join(', ') || 'aucun `push`'}) : aucune course de branche, la file ne l’accepterait pas — publier depuis une branche qu’un de ces filtres nomme`
 }
-
-/** Préfixe de la ref d'une entrée de file de la PR `numero` : `gh-readonly-queue/main/pr-<N>-<sha>`
- *  (managing-a-merge-queue.md, « temporary branches ... with a special prefix »). */
-export const prefixeDeFile = (numero) => `gh-readonly-queue/${TRONC.nom}/pr-${numero}-`
 
 /**
  * La course de file la plus récente de la PR `numero` sur la tête `tete`, ou `null`. `courses`

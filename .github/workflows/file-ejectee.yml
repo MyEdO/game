@@ -1,0 +1,51 @@
+name: File éjectée
+
+# GitHub éjecte une PR de la file de fusion au premier check requis rouge, sans arrêter sa course `merge_group` :
+# ses jobs restants tiennent les runners qu'attendent les entrées reconstruites derrière elle (#5041). Ce workflow
+# annule cette course à la sortie de file (scripts/ops/annuler-course-ejectee.mjs). Une PR fusionnée sort aussi de
+# la file, sa course déjà conclue : rien ne s'annule. Le script se lit sur `main`, jamais sur la ref de la PR.
+on:
+  pull_request:
+    types: [dequeued]
+
+permissions:
+  contents: read
+  actions: write
+  issues: write
+
+jobs:
+  annuler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          check-latest: true
+      - name: Annuler la course de file de la PR sortie de file
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: node scripts/ops/annuler-course-ejectee.mjs
+
+      # Ce workflow n'a pas de porte : il se NOMME en rougissant — registre scripts/gates/workflowsDuDepot.mjs
+      # (#1779). Le signaleur est posé par `actions/checkout` et n'importe que `node:*`.
+      - name: Se nommer en rougissant
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PR: ${{ github.event.pull_request.number }}
+          STATUT: ${{ job.status }}
+        run: |
+          RAPPORT="$RUNNER_TEMP/file-ejectee-rapport.md"
+          echo "Run $RUN_URL, PR #$PR sortie de file : job \`$STATUT\`" > "$RAPPORT"
+          node scripts/ops/signaler-rouge.mjs \
+            --titre "Annulation de course de file éjectée rouge" \
+            --label canari \
+            --corps "$RAPPORT" \
+            --verdict "$([ "$STATUT" = success ] && echo vert || echo rouge)"
