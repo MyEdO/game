@@ -1,21 +1,18 @@
 /**
- * Migration #1467 L1b V-P3 — MORT des méta libres de commentaire : `_comment` de `grapple.json`,
- * `_doc` de `speciesRace.json`.
+ * Migration #1467 L1b V-P3 — MORT de la méta libre de commentaire `_comment` de `grapple.json`.
  *
- * MOTIF : ces deux clés sont de la PROSE d'atelier logée dans la donnée — jamais lues par un
- * runtime (les deux documents sont consommés par cast `as` sur les champs mécaniques). La doc d'un
- * document vit dans son def (`src/data/schemas/defs/*.ts`), et git porte l'historique. Les
- * déclarations correspondantes meurent des deux defs dans le MÊME commit : le `strictObject` refuse
- * dès lors la clé par construction, aucune n'a besoin d'un détecteur.
+ * MOTIF : cette clé est de la PROSE d'atelier logée dans la donnée — jamais lue par un runtime (le
+ * document est consommé par cast `as` sur ses champs mécaniques). La doc d'un document vit dans son
+ * def (`src/data/schemas/defs/*.ts`), et git porte l'historique. La déclaration correspondante meurt
+ * du def dans le MÊME commit : le `strictObject` refuse dès lors la clé par construction, sans
+ * détecteur.
  *
- * ENTRÉES : `src/data/grapple.json`, `src/data/speciesRace.json` (les seules données lues et
- * écrites).
+ * ENTRÉES : `src/data/grapple.json` (la seule donnée lue et écrite).
  *
  * IDEMPOTENT / NO-OP TOLÉRANT À LA FORME : un document déjà sans sa méta libre est reconnu migré ;
  * rejouée sur l'état final, la migration n'écrit rien et sort 0.
  * FAIL-FAST : méta libre d'un type autre que chaîne, ou ancre textuelle introuvable / non unique
- * alors que la clé EST présente structurellement → rien n'est écrit, sortie 1. TOUT-OU-RIEN : les
- * deux documents sont calculés et vérifiés AVANT la première écriture.
+ * alors que la clé EST présente structurellement → rien n'est écrit, sortie 1.
  * FORMATAGE PRÉSERVÉ : suppression TEXTUELLE de la ligne porteuse — aucun `JSON.stringify` du
  * document.
  */
@@ -28,11 +25,10 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 /** @type {[string, string][]} document → clé de méta libre à supprimer */
 const CIBLES = [
   ['src/data/grapple.json', '_comment'],
-  ['src/data/speciesRace.json', '_doc'],
 ];
 
 const echecs = [];
-/** Écritures PRÊTES — rien n'est posé sur le disque avant que les DEUX documents soient vérifiés. */
+/** Écritures PRÊTES — rien n'est posé sur le disque avant que chaque document soit vérifié. */
 const aEcrire = [];
 const migres = [];
 const dejaMigres = [];

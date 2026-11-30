@@ -1,8 +1,8 @@
 /**
  * #3160 — forme des apparences de race et des mutations.
- * Entrées : `src/data/raceAppearance.json`, `src/data/speciesRace.json` et `src/data/mutations.json` (lues et réécrites).
+ * Entrées : `src/data/raceAppearance.json` et `src/data/mutations.json` (lues et réécrites).
  * Les gabarits, têtes et échelles d'art sont conservés ; les autres propriétés de chaque document
- * gardent leur valeur et leur ordre. Le libellé de speciesRace nomme sa fonction de valeur par défaut.
+ * gardent leur valeur et leur ordre.
  * Le rejeu est byte-identique, via serializeDataset.
  */
 import fs from 'node:fs';
@@ -11,7 +11,6 @@ import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 
 const champs = {
   'raceAppearance.json': ['palette', 'paletteF', 'legs', 'dropHeadgear', 'tirageIndividuel', 'featureKeys', 'pose', 'tenue', 'sex', 'extremites'],
-  'speciesRace.json': ['rules'],
   'mutations.json': ['nonVisual'],
 };
 
@@ -28,7 +27,6 @@ for (const [fichier, cles] of Object.entries(champs)) {
       }
     }
   }
-  if (fichier === 'speciesRace.json') doc.label = 'Race d’apparence par défaut';
   const apres = serializeDataset(doc);
   if (apres !== avant) fs.writeFileSync(chemin, apres);
   console.log(`${fichier} : ${retires} champ(s) retiré(s), ${apres === avant ? 'INCHANGÉ' : 'réécrit'}`);
