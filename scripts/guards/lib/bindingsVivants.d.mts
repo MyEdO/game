@@ -7,7 +7,7 @@ export function documentsDesRacinesVivantes(): Set<string>;
 export function nomsVivantsDuFichier(chemin: string, src: string, parBinding: Map<string, string>): Map<string, string>;
 export function espacesDeNomsDuFichier(src: string): string[];
 export function accesseursVivants(): Set<string>;
-export function accesseursDuFichier(src: string, vivants: Set<string>): Set<string>;
+export function accesseursDuFichier(chemin: string, src: string, vivants: Set<string>): Set<string>;
 export function declarationsDeNiveauModule(src: string): { ligne: number; texte: string; boucle?: boolean }[];
 export function indexFiges(chemin: string, src: string, parBinding: Map<string, string>, vivants?: Set<string>): string[];
 export function resolveursDentree(): Set<string>;

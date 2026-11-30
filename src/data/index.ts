@@ -38,7 +38,7 @@ import { trappingsInstanciables as trappingsInstanciablesSousCatalogue } from '.
 import * as objetsSousCatalogue from './schemas/catalogue/objets';
 import * as porteursSousCatalogue from './schemas/catalogue/porteurs';
 import type { BrancheDeDotation } from './schemas/catalogue/objets';
-import type { DotationDeMention, QualityRef, Somme, TrappingRef } from './schemas/grammaire/reference';
+import type { QualityRef, Somme, TrappingRef } from './schemas/grammaire/reference';
 import type { IdsParEspace } from './schemas/_ids.generated';
 import {
   charKeySchema,
@@ -656,8 +656,6 @@ export type { ArmeDerivee, ItemCapabilities, ManiementAlternatif, TrappingData, 
 export type WeaponGroupData = EntreeDe<typeof weaponGroupsDef>;
 /** Un Groupe d'ARME. */
 export type GroupeDArme = Extract<WeaponGroupData, { kind: 'weapon' }>;
-/** Un Groupe d'ARMURE. */
-export type GroupeDArmure = Extract<WeaponGroupData, { kind: 'armour' }>;
 /** Groupe d'APPARTENANCE (WFRP4, Traits psy ciblés — LDB 21) : identité CANONIQUE i18n-safe.
  *  `id` STABLE (jamais traduit) ; `label` = rendu FR localisable. Registre SSOT (`groups.json`),
  *  référencé par les cibles de Traits psy et les filtres `onlyGroups`/`exceptGroups`/zones. */
@@ -1631,10 +1629,6 @@ export function findWeaponGroupById(id: string | null | undefined): WeaponGroupD
 export function matiereDuGroupe(id: string | null | undefined): MatiereDArmure | undefined {
   return objetsSousCatalogue.matiereDuGroupe(id, catalogueDuProcessus());
 }
-/** Le Groupe d'armure `id`, `undefined` hors d'un Groupe d'armure. */
-export function findGroupeDArmureById(id: string | null | undefined): GroupeDArmure | undefined {
-  return objetsSousCatalogue.findGroupeDArmureById(id, catalogueDuProcessus());
-}
 /** Libellé d'affichage d'un Groupe d'objet par son id (repli sur l'id). SOURCE UNIQUE du nom de Groupe. */
 export function weaponGroupLabel(id: string | null | undefined): PlayerText {
   return dataLabel(id ? weaponGroupBrutParId(id)?.label : '', id ?? '');
@@ -1791,7 +1785,7 @@ export function chaosSpellsOf(god: string): string[] {
  *  (`qualityChoice`, sa classe de qualité, LDB 60 l.7 ; LDB 60 l.11) — résolu par `resolveTrappingChoices` en `qualities`
  *  (#657 Lot 1, moteur fondation — matérialisé par `buildInventory`, `src/engine/items.ts`). Annotation de
  *  `trappingRefSchema` (`schemas/grammaire/reference.ts`). */
-export type { CountSpec, DotationDeMention, QualityRef, Somme, TrappingRef };
+export type { CountSpec, QualityRef, Somme, TrappingRef };
 export { estDotationDArgent, estDotationDObjet, estMention } from './schemas/catalogue/objets';
 export type { BrancheDeDotation, JokerDArme } from './schemas/catalogue/objets';
 /** Les mentions `xs` groupées par nature, dans l'ordre de `natureDeMentionSchema`, chaque groupe sous son libellé
@@ -1958,5 +1952,3 @@ export function advancementBaseId(a: AdvancementRef): string | undefined {
 export function trappingRefLabel(ref: BrancheDeDotation): PlayerText {
   return trappingRefLabelSousCatalogue(ref, catalogueDuProcessus());
 }
-
-export { libelleDeLaSomme } from './schemas/catalogue/libelles';

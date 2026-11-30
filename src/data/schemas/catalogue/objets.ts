@@ -14,7 +14,6 @@ import { parserSousCatalogue } from './references';
 import { trappingsInstanciables } from './trappingsInstanciables';
 
 type QualityData = EntreeDuDataset<'qualities'>;
-type GroupeDArmure = Extract<EntreeDuDataset<'weaponGroups'>, { kind: 'armour' }>;
 
 export function qualityInstance(q: QualiteDObjetRef): QualityInstance {
   if ('majoration' in q) return { id: q.id, majoration: q.majoration };
@@ -48,14 +47,10 @@ export function fabricationAtoutQuality(id: string, prises: number, cat: Catalog
 export const groupeDeSiege = (id: string | null | undefined, cat: Catalogue): boolean =>
   !!id && porteLeMarqueur('weaponGroup', 'siege', id, cat);
 
-export function findGroupeDArmureById(id: string | null | undefined, cat: Catalogue): GroupeDArmure | undefined {
-  const groupe = entreeDe('weaponGroups', id, cat);
-  return groupe?.kind === 'armour' ? groupe : undefined;
-}
-
 /** LDB 63 l.41-58 */
 export function matiereDuGroupe(id: string | null | undefined, cat: Catalogue): MatiereDArmure | undefined {
-  return findGroupeDArmureById(id, cat)?.material;
+  const groupe = entreeDe('weaponGroups', id, cat);
+  return groupe?.kind === 'armour' ? groupe.material : undefined;
 }
 
 export function groupeDeLArme<G>(arme: { weaponGroup?: G | null; subType?: G | null }): G | undefined {
@@ -109,7 +104,7 @@ export function trappingDesObjetsPuisDuCatalogue(
 export const armesChoisissables = memoParIdentite((cat: Catalogue) => trappingsInstanciables(cat)
   .filter((t) => (t.categorie === 'melee' || t.categorie === 'distance') && t.damage != null && !t.unarmed)
   .filter((t) => !t.qualities.some((r) => estQualiteMagique(entreeDe('qualities', r.id, cat))))
-  .map((t) => ({ id: t.id, label: t.label, groupe: groupeDeLArme(t)?.id, sizeFor: t.sizeFor, reserveeA: t.reserveeA?.id }))
+  .map((t: TrappingData) => ({ id: t.id, label: t.label, groupe: groupeDeLArme(t)?.id, sizeFor: t.sizeFor, reserveeA: t.reserveeA?.id }))
   .sort((a, b) => parLibelle(a.label, b.label)));
 
 export type BrancheDeDotation = Extract<TrappingRef, { pick: 1 }>['of'][number];

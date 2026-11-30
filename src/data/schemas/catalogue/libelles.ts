@@ -165,4 +165,4 @@ export function trappingRefLabel(ref: BrancheDeDotation, cat: Catalogue): Player
   return 'valeur' in ref && ref.valeur ? t('ref.valant', { base: libelle, somme: libelleDeLaSomme(ref.valeur) }) : dataLabel(libelle);
 }
 /** La formule joueur d'une somme (« 3d10 pistoles d'argent », « 20 couronnes d'or »). */
-export const libelleDeLaSomme = (s: Somme): string => formuleDeMonnaie('fixed' in s.count ? { n: 0, sides: 0, plus: s.count.fixed } : s.count.roll, s.monnaie);
+const libelleDeLaSomme = (s: Somme): string => formuleDeMonnaie('fixed' in s.count ? { n: 0, sides: 0, plus: s.count.fixed } : s.count.roll, s.monnaie);
