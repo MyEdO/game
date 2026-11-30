@@ -241,6 +241,12 @@ export const gabaritTitreDe = (bookId, dir = DECOUPES_DIR) => JSON.parse(readTex
  *  absent), lu ICI et nulle part ailleurs. @param {string} bookId @param {string} [dir] @returns {boolean} */
 export const sansFolioDe = (bookId, dir = DECOUPES_DIR) => JSON.parse(readText(join(dir, `${bookId}.json`))).sansFolio === true
 
+/** Indice (0-based) de la 1re ligne de CONTENU d'un chapitre — 1re ligne non blanche après sa ligne 1 —,
+ *  ou `-1` : chapitre SANS ligne de contenu. Définition UNIQUE (#5224), lue par la pose d'ancres
+ *  (`anchor-fill.mjs#planChapter`) et par la famille `sans-folio` de `check-source-format.mjs`.
+ *  @param {string[]} lignes @returns {number} */
+export const premiereLigneDeContenu = (lignes) => lignes.findIndex((l, i) => i > 0 && l.trim())
+
 /** Les ids des livres dont la liste de découpe porte un `gabaritTitre` — la SEULE liste des livres à
  *  gabarit de titre. */
 export const livresATitres = () => livresDecoupes().filter((id) => gabaritTitreDe(id))
