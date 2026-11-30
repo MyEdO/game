@@ -80,6 +80,13 @@ export const offertASonEdition = (entree: { readonly source: { readonly book: st
   return coeur == null || coeur === edition;
 };
 
+/** Activité OFFERTE au porteur `porteur` : elle ne déclare aucun effet durable (`sousLEffet`), ou il le porte
+ *  (`ActiveEffect.effectId`). CRB 047 l.89 */
+export const offertSousSonEffet = (
+  entree: Pick<EntreeDuDataset<'activities'>, 'sousLEffet'>,
+  porteur: { readonly activeEffects?: readonly { readonly effectId?: string }[] },
+): boolean => entree.sousLEffet === undefined || (porteur.activeEffects ?? []).some((e) => e.effectId === entree.sousLEffet);
+
 /** L'entrée porte-t-elle des variantes réglées ? */
 const aDesVariantes = (e: unknown): e is { readonly variants: readonly VarianteReglee[] } => estObjet(e) && Array.isArray(e.variants);
 

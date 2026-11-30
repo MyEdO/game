@@ -82,6 +82,7 @@ import structureCriticalsJson from './structure-criticals.json';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from './schemas/rangees';
 import { deDeLaTableTiree, type DeDeTable } from '../engine/tables';
 import { ouvertParSaRegle as ouvertSousLeCatalogue, offertASonEdition as offertSousLeCatalogue, type Catalogue } from './schemas/catalogue/catalogue';
+export { offertSousSonEffet } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { stakeRef as enjeuSousCatalogue, type CatalogStake } from './schemas/catalogue/enjeuDeCascade';

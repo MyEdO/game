@@ -11,6 +11,7 @@ import { document } from '../grammaire/document';
 import {
   blocageDeLivraison,
   difficultySchema,
+  effetDurableSchema,
   enumNomme,
   equipeSchema,
   formulaSchema,
@@ -162,6 +163,11 @@ const doc = document(
      *  se passe quand il est connu ; `requis`, elle exige de le connaître ; `pourAvancee`, elle l'exige pour une Compétence
      *  avancée. CRB 048 l.80, l.88-90, l.216 ; CRB 046 l.21 */
     expert: enumNomme({ trouve: 'le fait connaître', requis: 'l’exige', pourAvancee: 'l’exige pour une Compétence avancée' }).optional(),
+    /** L'expert connu (`Combatant.expertConnu`) se consulte sans dépenser d'Activité. LDB 23 l.126 */
+    consultationLibre: z.literal(true).optional(),
+    /** L'effet durable (`effetDurable`, `ActiveEffect.effectId`) que le héros doit porter pour que l'Activité lui soit
+     *  offerte (`offertSousSonEffet`). CRB 047 l.89 */
+    sousLEffet: effetDurableSchema.optional(),
     /** Faveur que le héros doit à l'expert à chaque réussite de cette Activité. CRB 048 l.92 */
     faveurDue: favorLevelSchema.optional(),
     /** Les inventions que l'Activité planifie, par Trapping produite : ses composants. CRB 048 l.161-165 */
@@ -254,6 +260,8 @@ const doc = document(
     endeavours: { label: 'Coût en Activités', hint: 'Activités d’interlude que coûte cette Activité ; absent, une' },
     compteCommeRevenus: { label: 'Compte comme les Revenus', hint: 'Carrières pour qui cette Activité vaut les Revenus' },
     expert: { label: 'Expert', hint: 'Ce que l’Activité fait de l’expert que le héros connaît' },
+    consultationLibre: { label: 'Consultation libre', hint: 'L’expert connu se consulte sans dépenser d’Activité' },
+    sousLEffet: { label: 'Sous l’effet durable', hint: 'Offerte au seul héros qui porte cet effet durable' },
     faveurDue: { label: 'Faveur due à l’expert', hint: 'Faveur que le héros doit à l’expert à chaque réussite' },
     recettes: { label: 'Recettes d’invention', hint: 'Par Trapping produite, ses composants' },
     difficulteDeConstruction: { label: 'Difficulté de la Construction', hint: 'Difficulté imposée de l’Artisanat qui construit une invention planifiée' },

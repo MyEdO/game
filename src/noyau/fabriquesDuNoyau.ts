@@ -209,7 +209,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'deja' | 'delestage' | 'demande' | 'depart' | 'depecer' | 'depense' | 'deplacement' | 'depot' | 'depots' | 'derive' | 'des'
   | 'desarmement' | 'desavantage' | 'desengagement' | 'desertion' | 'designation' | 'dessoulage' | 'destin' | 'detail' | 'detection'
   | 'determination' | 'deux' | 'deviation' | 'dexterite' | 'dialogue' | 'dieux' | 'differe' | 'direction' | 'discret'
-  | 'dissipation' | 'distance' | 'distraire' | 'divin' | 'divinite' | 'document' | 'domaine' | 'dome' | 'double' | 'dr' | 'droite' | 'du' | 'dupliquer'
+  | 'dissipation' | 'distance' | 'distraire' | 'divin' | 'divinite' | 'document' | 'domaine' | 'dome' | 'double' | 'dr' | 'droite' | 'du' | 'dupliquer' | 'durable'
   | 'duree' | 'eau' | 'echap' | 'echec' | 'echelle' | 'echelon' | 'echouage' | 'ecran' | 'editeur' | 'effacement' | 'effet'
   | 'egalite' | 'eligible' | 'eloigne' | 'embuscade' | 'empetrer' | 'emplacement' | 'empoignade' | 'empoigne' | 'empoigner' | 'en' | 'encaisse'
   | 'encombrement' | 'endommage' | 'endommagee' | 'engage' | 'engages' | 'ennemi' | 'ennemis' | 'ensanglantee' | 'entite' | 'entrainement' | 'entree'

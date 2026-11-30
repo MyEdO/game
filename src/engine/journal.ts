@@ -20,3 +20,6 @@ export const ligneDeTexte = (texte: string, habit: HabitDeLEntree = {}): EntreeD
   ...(habit.icone ? { icone: habit.icone } : {}),
   ...(habit.rattache ? { rattache: true } : {}),
 });
+
+/** Les entrées `ligne` de `textes`, une par texte, sans habit. */
+export const lignesDeTexte = (textes: readonly string[]): EntreeDuJournal[] => textes.map((texte) => ligneDeTexte(texte));

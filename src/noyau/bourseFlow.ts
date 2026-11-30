@@ -20,6 +20,7 @@ import type { IdDeCompagnie } from './designations';
 import { t, type MsgKey } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import { activitesNettes } from './verdictsDInterlude';
 
 const ZERO_MONEY: Money = Object.freeze({ gold: 0, silver: 0, brass: 0 }); // #2097
 
@@ -58,8 +59,8 @@ export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etat
 
 /** `condCtx` d'un état lu : forme PURE, pour un verdict sur un état. */
 export function conditionCtxDe(s: EtatDesConditions): ConditionCtx {
-  const activitesDuGroupe = s.interlude ? Object.values(s.interlude.perHero).reduce((n, st) => n + st.left, 0) : undefined;
-  return conditionCtx({ flags: s.flags, gameTime: s.gameTime, party: s.party, money: totalDesBourses(s.party), etats: s.etats, activitesDuGroupe });
+  const activites = s.interlude ? Object.fromEntries(Object.keys(s.interlude.perHero).map((id) => [id, activitesNettes(s, id)])) : undefined;
+  return conditionCtx({ flags: s.flags, gameTime: s.gameTime, party: s.party, money: totalDesBourses(s.party), etats: s.etats, activites });
 }
 
 /** Pose les Bourses : le montant se calcule UNE fois sur le héros lu (`membreParId`), l'instance Bourse

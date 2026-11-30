@@ -6,7 +6,7 @@ import type { Get, Set } from './flowTypes';
 import type { OpDIntermede } from '../engine/ops';
 import type { ActivityDef } from '../engine/activities';
 import type { InterludeHeroState } from './interludeFlow';
-import { coutDeLActivite, offreDe } from './verdictsDInterlude';
+import { activitesNettes, coutDeLActivite, offreDe } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { nomDeSource } from '../engine/faits';
 import { rangeesNommees } from '../data/effectTables';
@@ -98,16 +98,16 @@ function verserSelonLEchelon(get: Get, set: Set, heroId: string, o: Extract<OpDI
   return [t('if.argentRecu', { name: nomDe(h), money: formatMoney(fromBrass(brass)) })];
 }
 
-/** Dépense `n` Activités du groupe, celles des héros `heroIds` d'abord, puis celles des autres participants dans leur
- *  ordre ; refusée, et dite, quand le groupe n'en a pas autant. CRB 047 l.85 */
+/** Dépense `n` Activités du groupe sur les budgets nets (`activitesNettes`), celles des héros `heroIds` d'abord, puis
+ *  celles des autres participants dans leur ordre ; refusée, et dite, quand le groupe n'en a pas autant. CRB 047 l.85 */
 function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly string[]): string[] {
   const perHero = get().interlude?.perHero ?? {};
   const ordre = [...heroIds.filter((id) => perHero[id]), ...Object.keys(perHero).filter((id) => !heroIds.includes(id))];
-  const total = ordre.reduce((k, id) => k + perHero[id].left, 0);
+  const total = ordre.reduce((k, id) => k + activitesNettes(get(), id), 0);
   if (total < n) return [t('if.activitesDuGroupeManquent', { n, total })];
   let reste = n;
   for (const id of ordre) {
-    const k = Math.min(reste, get().interlude?.perHero[id]?.left ?? 0);
+    const k = Math.min(reste, activitesNettes(get(), id));
     if (k) depenserDesActivites(get, set, id, k);
     reste -= k;
   }

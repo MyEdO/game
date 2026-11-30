@@ -69,6 +69,7 @@ import {
   combatStakeRef,
   testSkillLabel,
   offertASonEdition,
+  offertSousSonEffet,
   ACTIVITIES,
 } from '../data';
 import { effectTableDie, findEffectTableById } from '../data/effectTables';
@@ -93,7 +94,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { ligneDeTexte, lignesDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 export interface InterludeHeroState {
   /** Jet d100 sur le Tableau des Événements (LDB 22). ABSENT tant que le dé n'est pas tombé (phase
@@ -302,7 +303,7 @@ function finishInterludeEvent(get: Get, set: Set, hero: Combatant, roll: number)
   const st = itl?.perHero[hero.id];
   if (!itl || !st) return [];
   const ev = evenementDuJet(tableDuHeros(hero), roll);
-  const lines: string[] = [msg('if.eventLine', { name: nomDe(hero), roll, label: ev.label ?? '' })];
+  const lines: string[] = [msg('if.eventLine', { name: nomDe(hero), roll, label: ev.label })];
   // LDB 23 l.54-56 ; CRB 048 l.35
   const devoir = modeleDe(hero).intermede.devoirElfique;
   const elfDuty = groupsFor({ speciesId: hero.species }).includes('elfe') && (devoir === 'toujours' || (rule('interlude-devoir-elfique') && itl.weeks >= 3));
@@ -322,7 +323,7 @@ function finishRegionalEvent(get: Get, set: Set, roll: number): string[] {
   set({ interlude: { ...itl, regional: { ...regional, roll } } });
   const ev = evenementDuJet(regional.tableId, roll);
   const heros = get().party.filter((h) => !h.dead && regional.heros.includes(h.id));
-  return [msg('if.regionalLine', { roll, label: ev.label ?? '' }), ...jouerLaRangee(get, set, ev, heros)];
+  return [msg('if.regionalLine', { roll, label: ev.label }), ...jouerLaRangee(get, set, ev, heros)];
 }
 
 /** Le DÉNOUEMENT de GROUPE du tirage, lu sur l'état une fois TOUS les dés tombés : les pertes d'argent, les
@@ -363,7 +364,7 @@ function finishInterludeDraw(get: Get, set: Set): Applique {
   if (!itl) return sortie;
   const d = denouementDuTirage(get());
   const lines = sortie.lignes;
-  lines.push(...lignesDesPertes(get(), d).map((x) => ligneDeTexte(x)));
+  lines.push(...lignesDeTexte(lignesDesPertes(get(), d)));
   for (const f of faitsDesPertes(get(), d)) constaterDans(sortie, f);
   for (const { heroId, brass } of d.pertes) debitBourse(get, set, heroId, fromBrass(brass));
   const perHero = { ...itl.perHero };
@@ -549,16 +550,16 @@ function construireLInvention(get: Get, set: Set, heroId: string): void {
 // ── Catalogue d'Activités data-driven (`activities.json`, contexte 'interlude') ────────────────
 
 /** Activités du catalogue proposables ICI au héros `hero` (contexte 'interlude', gate géographique `where`, livre de
- *  l'édition du héros `offertASonEdition`). Quand une bataille de masse est en attente de préparation
+ *  l'édition du héros `offertASonEdition`, effet durable qu'elle exige `offertSousSonEffet`). Quand une bataille de masse est en attente de préparation
  *  (`massBattle.phase === 'prep'`), les Activités de PRÉPARATION (contexte 'bataille' + Discours) sont AJOUTÉES au
  *  catalogue : « Interlude c'est interlude », la préparation de bataille se joue DANS le menu d'Activités, pas sur un
  *  écran à part (ADE II 8 l.65 : budget d'Activités UNIQUE). Le rendu gate les prérequis (Infiltration ⇐ Planification,
  *  Sabotage ⇐ Repérage) et l'anti-répétition — cf. `battlePrepEntries`. Sans bataille pendante, catalogue inchangé.
  *  CRB 116 l.3-36 */
-export function interludeCatalog(s: Pick<Jeu, 'lieu' | 'massBattle'>, hero: Pick<Combatant, 'progression'>): ActivityDef[] {
+export function interludeCatalog(s: Pick<Jeu, 'lieu' | 'massBattle'>, hero: Pick<Combatant, 'progression' | 'activeEffects'>): ActivityDef[] {
   const place = s.lieu;
   const edition = cleDeProgression(hero);
-  const base = activitiesFor('interlude').filter((d) => activityAvailableAt(d, place) && offertASonEdition(d, edition));
+  const base = activitiesFor('interlude').filter((d) => activityAvailableAt(d, place) && offertASonEdition(d, edition) && offertSousSonEffet(d, hero));
   if (s.massBattle?.phase !== 'prep') return base;
   return [...base, ...battlePrepEntries(s.massBattle).map((e) => e.def)];
 }
@@ -1562,7 +1563,7 @@ const tablesDIntermede = (): ReadonlyMap<string, TableStepDef> => new Map(TABLES
   label: tableDIntermede(tableId).label,
   die: effectTableDie(tableId),
   rows: tableDIntermede(tableId).entries.map((r) => ({ ...r, id: garanti(r.id, tableId, 'id de rangée') })),
-  lines: (die: number) => [evenementDuJet(tableId, die).label ?? ''],
+  lines: (die: number) => [evenementDuJet(tableId, die).label],
 }]));
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
@@ -1572,13 +1573,13 @@ export const TABLES = {
     evenementRegional: (get, set, step) => {
       const rolled = step.table?.result;
       if (!rolled) return;
-      return { applique: { lignes: finishRegionalEvent(get, set, rolled.roll).map((x) => ligneDeTexte(x)), faits: [] } };
+      return { applique: { lignes: lignesDeTexte(finishRegionalEvent(get, set, rolled.roll)), faits: [] } };
     },
     /** La LIGNE tirée résout l'Événement du héros de l'étape. */
     evenementDInterlude: (get, set, step, hero) => {
       const rolled = step.table?.result;
       if (!rolled || !hero) return;
-      return { applique: { lignes: finishInterludeEvent(get, set, hero, rolled.roll).map((x) => ligneDeTexte(x)), faits: [] } };
+      return { applique: { lignes: lignesDeTexte(finishInterludeEvent(get, set, hero, rolled.roll)), faits: [] } };
     },
     bourseDInterlude: (get, set) => {
       const applique = finishInterludeDraw(get, set);
@@ -1592,7 +1593,7 @@ export const TABLES = {
     bourseDInterlude: (s) => {
       const d = denouementDuTirage(s);
       const lignes = [...lignesDesPertes(s, d), ...(d.faillite ? [msg('if.bankCrashDue')] : [])];
-      return { lignes: (lignes.length ? lignes : [msg('if.noPurseEvent')]).map((x) => ligneDeTexte(x)), faits: faitsDesPertes(s, d) };
+      return { lignes: lignesDeTexte(lignes.length ? lignes : [msg('if.noPurseEvent')]), faits: faitsDesPertes(s, d) };
     },
   } satisfies PartDeTable<'annonces', readonly ['bourseDInterlude']>,
   famillesTirables: [tablesDIntermede],

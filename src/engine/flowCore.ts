@@ -195,9 +195,9 @@ export interface ConditionCtx {
     /** Effets actifs (`statusMod` : Standing temporaire lu par `actorStatus`). */
     activeEffects?: PorteurDeStatut['activeEffects'] }[];
   money?: Purse;
-  /** Activités qui restent au groupe pendant l'intermède ouvert (somme des budgets des héros) — lue par la Condition
+  /** Budget d'Activités NET de chaque participant de l'intermède ouvert, par id de héros — lu par la Condition
    *  `activitesDuGroupe`. Absent hors intermède. */
-  activitesDuGroupe?: number;
+  activites?: Readonly<Record<string, number>>;
   /** ÉTATS DE CAMPAGNE posés (`GameState.etats` : id d'état → id de héros ou de valeur) — lus par la
    *  Condition `etat` et le sélecteur `{etat}`. Absent → aucun état n'est défini. */
   etats?: Record<string, string>;
@@ -296,7 +296,11 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
       if ('lie' in seuil) return valeurNonLiee({ tire: seuil.lie });
       return ctx.money ? brassValue(ctx.money) >= brassValue(seuil.montant) : false;
     }
-    case 'activitesDuGroupe': return (ctx.activitesDuGroupe ?? 0) >= cond.atLeast;
+    case 'activitesDuGroupe': {
+      const budget = ctx.activites ?? {};
+      if (cond.who) return matchParty(ctx, cond.who, (m) => m.id !== undefined && (budget[m.id] ?? 0) >= cond.atLeast);
+      return Object.values(budget).reduce((n, k) => n + k, 0) >= cond.atLeast;
+    }
     case 'partyDead': {
       if (typeof cond.who === 'object') return membreDesigne(ctx, cond.who.etat)?.dead === true;
       const party = ctx.party ?? [];
@@ -377,8 +381,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
 
 /** Construit le contexte d'évaluation depuis l'état de jeu (drapeaux/horloge/groupe/bourse) — source
  *  UNIQUE pour que tous les sites (triggers, `si`, choix de dialogue) lisent le MÊME état. */
-export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: number; party?: ConditionCtx['party']; money?: Purse; etats?: Record<string, string>; activitesDuGroupe?: number }): ConditionCtx {
-  return { flags: s.flags, gameTime: s.gameTime, party: s.party, money: s.money, etats: s.etats, ...(s.activitesDuGroupe !== undefined ? { activitesDuGroupe: s.activitesDuGroupe } : {}) };
+export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: number; party?: ConditionCtx['party']; money?: Purse; etats?: Record<string, string>; activites?: Readonly<Record<string, number>> }): ConditionCtx {
+  return { flags: s.flags, gameTime: s.gameTime, party: s.party, money: s.money, etats: s.etats, ...(s.activites !== undefined ? { activites: s.activites } : {}) };
 }
 
 /** Spécification d'un jet de compétence/caractéristique différé (→ modale) : la sortie de `flowTestSchema`

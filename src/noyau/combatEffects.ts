@@ -197,7 +197,7 @@ import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantageP
 import { poserLeGroupe } from './marcheDuGroupe';
 import { emporterLesObjets, normaliserLesAppuis } from './monde/poseDuDecor';
 import { nomDe } from '../engine/nom';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { ligneDeTexte, lignesDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 /**
  * Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
@@ -1046,7 +1046,7 @@ function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp 
       ...(env.source !== undefined ? { source: env.source } : {}),
     })
     : { reste: e.ops.filter((o) => !estOpDuMonde(o)), lignes: [] };
-  lignes.forEach((l) => env.get().ecrireAuJournal(ligneDeTexte(l)));
+  lignesDeTexte(lignes).forEach((l) => env.get().ecrireAuJournal(l));
   return reste.length ? { ...e, ops: reste } : null;
 }
 
@@ -2375,7 +2375,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         const line = ligneDeTexte(t('eff.critiqueSubi', { name: nomDe(who), kind: e.kind, location: e.location }));
         env.get().ecrireAuJournal(line);
         // VISIBLE (le journal seul ne suffit pas) : effet d'AUTEUR → révélation témoin.
-        env.pushReveal({ kind: 'effet', title: t('eff.titreDeCritique', { kind: e.kind }), lines: [line, ...labels.map((l) => ligneDeTexte(l))], subjectId: whoId });
+        env.pushReveal({ kind: 'effet', title: t('eff.titreDeCritique', { kind: e.kind }), lines: [line, ...lignesDeTexte(labels)], subjectId: whoId });
       }
     },
   },
@@ -2815,7 +2815,7 @@ const appliquerLExpositionHydrique: CascadeApplier = (_get, _set, step, hero) =>
   return {
     applique: { lignes: [
 ligneDeTexte(t('eff.tirageDeLEau', { roll: rollTxt, disease: diseaseLabel(draw.disease) })),
-...(lines.length ? lines : [t('eff.eauDejaPorteur', { name: nomDe(hero) })]).map((x) => ligneDeTexte(x)),
+...lignesDeTexte(lines.length ? lines : [t('eff.eauDejaPorteur', { name: nomDe(hero) })]),
 ], faits: [] },
   };
 };
@@ -2919,7 +2919,7 @@ export const TABLES = {
       const ctx: ContexteDuMonde = { rng: battleRng(), referent: () => garanti(get().party.find((h) => heros.includes(h.id)) ?? get().party[0], 'monde', 'référent du dé du monde'), heros: () => heros, des, ...(label !== undefined ? { label } : {}), ...(source !== undefined ? { source } : {}) };
       const reste = demandesDeDesDuMonde([o]).filter((d) => !des.has(d.cle));
       if (reste.length) { ouvrirLeDeDuMonde(set, o, ctx, reste[0], groupe); return; }
-      return { applique: { lignes: jouerLesOpsDuMonde(get, set, [o], ctx).lignes.map((l) => ligneDeTexte(l)), faits: [] } };
+      return { applique: { lignes: lignesDeTexte(jouerLesOpsDuMonde(get, set, [o], ctx).lignes), faits: [] } };
     },
     choixDeTrait: (get, set, step, cible) => {
       const op = opsDeLEtape(step)?.[0];
@@ -2956,8 +2956,8 @@ export const TABLES = {
     },
     /** Contraction de l'équipage collectif (`appliquerALEquipage`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 15 l.161 */
     [MALADIE_DE_L_EQUIPAGE]: (get, set, step) => ({
-      applique: { lignes: (step.participants ?? []).flatMap((row) =>
-        contracterABord(get, set, row, String(step.meta?.disease ?? ''), battleRng(), { instant: !!step.meta?.instant })?.lignes ?? []).map((x) => ligneDeTexte(x)), faits: [] },
+      applique: { lignes: lignesDeTexte((step.participants ?? []).flatMap((row) =>
+        contracterABord(get, set, row, String(step.meta?.disease ?? ''), battleRng(), { instant: !!step.meta?.instant })?.lignes ?? [])), faits: [] },
     }),
     chuteDe: (get, set, step, hero) => {
       const metres = step.meta?.chuteMetres;

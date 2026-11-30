@@ -6,14 +6,15 @@
  * (`applyOnFailInline`) : une ligne de ces producteurs naît de son fait.
  */
 import { conditionLabel, refLabel } from '../data';
-import { t, pluriel } from '../i18n';
+import { t, pluriel, type MsgKey } from '../i18n';
+import { garanti } from '../lib/garanti';
 import type { SensDuPrix } from './bargain';
 import { ligneDeTexte, type EntreeDuJournal } from './journal';
 import { formatMoney, fromBrass, type Money } from './money';
 import { nomDe } from './nom';
 import { campOf, type Camp } from './relations';
 import type { CodexTarget } from './ruleRefs';
-import type { Combatant, ConditionId, HitLocation } from './types';
+import { CHAR_LABELS, type CharKey, type Combatant, type ConditionId, type HitLocation } from './types';
 
 /** La durée d'un État posé : Rounds, horloge (minutes), annonce d'une pose récurrente (pions par Round),
  *  ou la rencontre. */
@@ -83,6 +84,26 @@ export interface FaitDArgent extends FaitSurUneCible {
   valeur: number;
 }
 
+/** Points d'Expérience reçus ou perdus. */
+export interface FaitDePx extends FaitSurUneCible {
+  genre: 'px';
+  /** Variation signée. */
+  valeur: number;
+}
+
+/** La nature d'un effet nommé que pose ou retire une op (`FaitDEffet`) : ce qu'il change au porteur. */
+export type NatureDEffetNomme = 'bonusDeDr' | 'chanceInterdite' | 'maladresseIgnoree' | 'effetDurable';
+
+/** Un effet nommé posé sur la cible (`valeur` 1) ou consommé, levé (`valeur` −1) : un `ActiveEffect` dont la source
+ *  (`OpsCtx.label`) dit l'origine. */
+export interface FaitDEffet extends FaitSurUneCible {
+  genre: 'effet';
+  effet: NatureDEffetNomme;
+  valeur: 1 | -1;
+  /** La Caractéristique que l'effet vise. */
+  caracteristique?: CharKey;
+}
+
 /** La Localisation qu'une Blessure critique frappe. */
 export interface FaitDeLocalisation extends FaitSurUneCible {
   genre: 'localisation';
@@ -125,13 +146,13 @@ export interface FaitDObjet extends FaitSurUneCible {
 }
 
 /** Un fait que le journal dit par sa ligne (`texteDuFait`). */
-export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent;
+export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDePx | FaitDEffet;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix | FaitDObjet;
 
 /** Les genres que le journal dit par leur ligne (`texteDuFait`) : un genre neuf s'y déclare. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, localisation: false, prix: false, objet: false,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, px: true, effet: true, localisation: false, prix: false, objet: false,
 };
 
 /** Le fait `f` a-t-il une ligne de journal (`texteDuFait`) ? */
@@ -196,6 +217,14 @@ function texteDesBlessures(f: FaitDeBlessures, name: string): string {
   return t('op.blessures', { name, n: -f.valeur, mitig });
 }
 
+/** Le texte d'un effet nommé posé, et retiré quand une op le consomme ou le lève. */
+const TEXTE_D_EFFET: Readonly<Record<NatureDEffetNomme, { pose: MsgKey; retire?: MsgKey }>> = {
+  bonusDeDr: { pose: 'op.bonusDeDr' },
+  chanceInterdite: { pose: 'op.chanceInterdite' },
+  maladresseIgnoree: { pose: 'op.maladresseIgnoree', retire: 'cf.maladresseIgnoree' },
+  effetDurable: { pose: 'op.effetDurable', retire: 'op.effetDurableLeve' },
+};
+
 /** LA ligne de journal d'un fait appliqué : `name`, nom de sa cible (`nomDe`) ; `source`, libellé du lot qui l'applique
  *  (`OpsCtx.label`, lu par `nomDeSource`). Libellés d'affichage, jamais portés par le fait. */
 export function texteDuFait(f: FaitAvecLigne, name: string, source?: string): string {
@@ -212,6 +241,12 @@ export function texteDuFait(f: FaitAvecLigne, name: string, source?: string): st
         : t('op.corruptionAjoutee', { name, amount: f.valeur, s: f.valeur > 1 ? 's' : '', total: f.total });
     case 'argent':
       return t('op.argent', { name, sens: f.valeur > 0 ? t('op.argent.gagne') : t('op.argent.perd'), montant: formatMoney(fromBrass(Math.abs(f.valeur))), src: nomDeSource({ label: source }) });
+    case 'px': return t('op.px', { name, n: f.valeur });
+    case 'effet': {
+      const textes = TEXTE_D_EFFET[f.effet];
+      const cle = f.valeur > 0 ? textes.pose : garanti(textes.retire, f.effet, 'texte d’un effet retiré');
+      return t(cle, { name, ...(f.caracteristique ? { what: CHAR_LABELS[f.caracteristique] } : {}), src: nomDeSource({ label: source }) });
+    }
   }
 }
 

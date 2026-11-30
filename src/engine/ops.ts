@@ -1479,7 +1479,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'px': {
         target.xp = (target.xp ?? 0) + o.amount;
-        lines.push(ligneDeTexte(t('op.px', { name: nomDe(target), n: o.amount })));
+        emettre(target, { genre: 'px', ...sur(target), valeur: o.amount });
         break;
       }
       case 'objetPerdu': {
@@ -2246,21 +2246,36 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           label: nomDeSource(ctx), bonus: 0, duration: o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx),
           drBonus: [{ characteristic: o.characteristic, bonus: formuleDuCtx(o.bonus, ref, ctx) }],
         });
-        lines.push(ligneDeTexte(t('op.bonusDeDr', { name: nomDe(target), what: CHAR_LABELS[o.characteristic], src: nomDeSource(ctx) })));
+        emettre(target, { genre: 'effet', ...sur(target), effet: 'bonusDeDr', valeur: 1, caracteristique: o.characteristic });
         break;
       }
       // CRB 047 l.77
       case 'chanceInterdite': {
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx), chanceInterdite: o.characteristic });
-        lines.push(ligneDeTexte(t('op.chanceInterdite', { name: nomDe(target), what: CHAR_LABELS[o.characteristic], src: nomDeSource(ctx) })));
+        emettre(target, { genre: 'effet', ...sur(target), effet: 'chanceInterdite', valeur: 1, caracteristique: o.characteristic });
+        break;
+      }
+      // CRB 047 l.89
+      case 'effetDurable': {
+        if ((target.activeEffects ?? []).some((e) => e.effectId === o.effet)) break;
+        target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: { scale: 'permanent' }, effectId: o.effet }];
+        emettre(target, { genre: 'effet', ...sur(target), effet: 'effetDurable', valeur: 1 });
+        break;
+      }
+      // CRB 047 l.89
+      case 'leverLEffetDurable': {
+        const portes: Applique = { lignes: [], faits: [] };
+        const leves = removeActiveEffects(target, (e) => e.effectId === o.effet, portes);
+        for (const e of leves) emettreDans(sortie, target, { genre: 'effet', ...sur(target), effet: 'effetDurable', valeur: -1 }, e.label);
+        absorber(portes);
         break;
       }
       // CRB 047 l.21
       case 'maladresseIgnoree': {
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx), maladresseIgnoree: true });
-        lines.push(ligneDeTexte(t('op.maladresseIgnoree', { name: nomDe(target), src: nomDeSource(ctx) })));
+        emettre(target, { genre: 'effet', ...sur(target), effet: 'maladresseIgnoree', valeur: 1 });
         break;
       }
       // Modificateur aux Tests INDIVIDUELS d'un Test d'équipage (« Naviguons tous ensemble », MDG 09 l.224).

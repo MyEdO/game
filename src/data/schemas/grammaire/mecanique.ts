@@ -8,7 +8,7 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, metaDesChamps, type MetaDes
 import { z } from 'zod';
 import { estObjet } from '../../../lib/objet.mjs';
 import { tableTotale } from '../../../lib/tableTotale';
-import { avecApparenceDObjetDonne, echelonDeStatutSchema, favorLevelSchema, moneyPartialSchema, objetDonneSchema, OBJETS_DU_PROJET } from './valeurs';
+import { avecApparenceDObjetDonne, effetDurableSchema, echelonDeStatutSchema, favorLevelSchema, moneyPartialSchema, objetDonneSchema, OBJETS_DU_PROJET } from './valeurs';
 import { proseNommee } from './prose';
 import { declarerEnfants, defDe } from './descente';
 import { controlerSousPortee, ouvrirPortees, restreindreSousPortee } from './collection-cle';
@@ -1004,6 +1004,11 @@ const DECLARATIONS_D_OPS = {
   charDRBonus: nommerChamps(z.strictObject({ op: z.literal('charDRBonus'), characteristic: charKeySchema, bonus: formuleSansTirageSchema, ...champsDuModExecute }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Aucun point de Chance dépensé aux Tests de la Caractéristique `characteristic` (sa Compétence comprise). CRB 047 l.77 */
   chanceInterdite: nommerChamps(z.strictObject({ op: z.literal('chanceInterdite'), characteristic: charKeySchema, ...champsDuModExecute }), { op: { label: "opération" }, characteristic: { label: "caractéristique" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+  /** Un effet durable nommé `effet` (id stable) posé sur le porteur, sans échéance, jusqu'à ce que `leverLEffetDurable` le
+   *  lève ; une Activité qui le déclare (`sousLEffet`) n'est offerte qu'à son porteur. CRB 047 l.89 */
+  effetDurable: nommerChamps(z.strictObject({ op: z.literal('effetDurable'), effet: effetDurableSchema }), { op: { label: "opération" }, effet: { label: "effet durable" } }),
+  /** Lève l'effet durable `effet` du porteur. CRB 047 l.89 */
+  leverLEffetDurable: nommerChamps(z.strictObject({ op: z.literal('leverLEffetDurable'), effet: effetDurableSchema }), { op: { label: "opération" }, effet: { label: "effet durable" } }),
   /** La première Maladresse que le porteur subirait est ignorée, puis l'effet tombe. CRB 047 l.21 */
   maladresseIgnoree: nommerChamps(z.strictObject({ op: z.literal('maladresseIgnoree'), ...champsDuModExecute }), { op: { label: "opération" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   charDamage: nommerChamps(z.strictObject({ op: z.literal('charDamage'), characteristic: charKeySchema, amount: formulaSchema }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
@@ -1571,7 +1576,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
       ]),
     }), { kind: { label: "type"  }, atLeast: { label: "minimum" } }), 'conditionDe', 'condition.money')),
     // CRB 047 l.85 ; LDB 22 l.12
-    variante('Activités du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('activitesDuGroupe'), atLeast: z.number().int().positive() }), { kind: { label: "type"  }, atLeast: { label: "minimum" } }), 'conditionDe', 'condition.activitesDuGroupe')),
+    variante('Activités du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('activitesDuGroupe'), atLeast: z.number().int().positive(), who: partySelectorSchema.optional() }), { kind: { label: "type"  }, atLeast: { label: "minimum" }, who: { label: "acteur"  } }), 'conditionDe', 'condition.activitesDuGroupe')),
     variante('Héros mort', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('partyDead'), who: partySelectorSchema }), { kind: { label: "type"  }, who: { label: "acteur"  } }), 'conditionDe', 'condition.partyDead')),
     variante('État de campagne', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('etat'), etat: z.string().min(1, 'Condition « etat » : nommez l’état de campagne lu.'), value: z.string().optional() }), { kind: { label: "type"  }, etat: { label: "état de campagne" , texte: { regime: "technique"} }, value: { label: "valeur" , texte: { regime: "technique"} } }), 'conditionDe', 'condition.etat')),
     variante('Compétence du groupe', conditionDeCompetenceSchema),
@@ -2129,6 +2134,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   charDRBonus: '+DR aux Tests d’une Caractéristique',
   chanceInterdite: 'Chance interdite aux Tests d’une Caractéristique',
   maladresseIgnoree: 'Première Maladresse ignorée',
+  effetDurable: 'Effet durable (jusqu’à ce qu’il soit levé)',
+  leverLEffetDurable: 'Lever un effet durable',
   offTerrainMod: 'Hors de son terrain (M imposé, ±DR)',
   crewTestMod: 'Modif. aux Tests individuels d’un Test d’équipage',
   incomingAttackMod: 'Modif. au toucher de l’attaquant',

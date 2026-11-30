@@ -405,7 +405,7 @@
   {
     "id": "revenus-5e",
     "type": "activities",
-    "label": "Income",
+    "label": "Revenus (5e)",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -467,7 +467,7 @@
   {
     "id": "craft-5e",
     "type": "activities",
-    "label": "Crafting",
+    "label": "Artisanat (5e)",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -525,7 +525,7 @@
   {
     "id": "learn-5e",
     "type": "activities",
-    "label": "Unusual Learning",
+    "label": "Apprentissage particulier (5e)",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -569,7 +569,7 @@
   {
     "id": "entrainement-5e",
     "type": "activities",
-    "label": "Training",
+    "label": "Entraînement (5e)",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -2013,7 +2013,7 @@
   {
     "id": "dernieres-nouvelles-5e",
     "type": "activities",
-    "label": "The Latest News",
+    "label": "Dernières nouvelles (5e)",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -2100,7 +2100,7 @@
   {
     "id": "entrainement-au-combat-5e",
     "type": "activities",
-    "label": "Combat Training",
+    "label": "Entraînement au Combat (5e)",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -2196,6 +2196,56 @@
     "maison": "« Assuming your GM agrees » et « not every Career is available to every Species » (CRB 048 l.72) : le changement est permis vers toute carrière que la donnée ouvre à l'Espèce du héros (`races` de la carrière), refusé vers les autres."
   },
   {
+    "id": "consulter-un-expert",
+    "type": "activities",
+    "label": "Consulter un expert",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "consulter-un-expert",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 7,
+          "sum": "bfd66035e0e787ac"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 197,
+      "note": "LDB 23 l.110-126"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "expert": "trouve",
+    "consultationLibre": true,
+    "onSuccess": [
+      {
+        "op": "freeReroll",
+        "competences": [
+          "savoir"
+        ],
+        "pourLaProchaineAventure": true
+      }
+    ],
+    "maison": "Consulter un expert (LDB 23 l.118-124) : un échec ne donne ni expert ni conseil (« le MJ a carte blanche pour modifier la qualité ou l’exactitude des conseils donnés », l.118) ; l’expert trouvé s’entretient avec le héros sans autre Test ni Faveur (« En fonction de ce que vous souhaitez savoir », l.120) ; la consultation donne à la fois le contact et la Relance experte, valable sur un Test de Savoir (le « Test lié directement au savoir révélé », l.124) jusqu’à la fin de la prochaine aventure.",
+    "stake": "Réussite : tu connais un expert, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Expert déjà connu : sans Test ni Activité.",
+    "stakeForm": "descripteur"
+  },
+  {
     "id": "consulter-un-expert-5e",
     "type": "activities",
     "label": "Consulter un expert (5e)",
@@ -2278,7 +2328,7 @@
   {
     "id": "equipement-sur-mesure-5e",
     "type": "activities",
-    "label": "Équipement sur mesure",
+    "label": "Équipement sur mesure (5e)",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -2306,6 +2356,56 @@
       "ticket": "#5277",
       "raison": "Omission documentée (maison) : les objets sur mesure de CRB 048 l.123 (commandes de la Guilde des Ingénieurs, poisons rares, objets ensorcelés, prix « very high » à « staggering », Faveurs) n'existent dans aucune donnée d'objet : aucune liste ni aucun prix ne les porte, la Commission enchaînée n'aurait rien à commander."
     }
+  },
+  {
+    "id": "invention",
+    "type": "activities",
+    "label": "Invention !",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "invention",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2f0613243d1c2d91"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 198,
+      "note": "LDB 23 l.155-163"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "difficile"
+      }
+    ],
+    "resolver": "invention",
+    "recettes": {
+      "pistolet-a-repetition": [
+        "pistolet",
+        "pistolet"
+      ]
+    },
+    "difficulteDeConstruction": "tresDifficile",
+    "materiauxDeConstruction": 2,
+    "commandeDeConstruction": 6,
+    "maison": "Invention ! (LDB 23 l.157, l.163) : « Il revient au MJ de finaliser les règles exactes encadrant votre nouvelle invention » — les inventions possibles sont les recettes de cette entrée, chacune une Trapping existante ; la Difficulté du Plan, « fixée par l’extravagance de la combinaison des équipements que vous proposez, déterminée par le MJ », est celle du Test de l’Activité (Difficile, le pistolet à répétition étant sa seule recette).",
+    "stake": "Réussite : le plan est prêt, chaque DR vaut +1 DR à sa Construction par l’Artisanat (Très difficile, matériaux au double du prix des composants) ou par Passer commande (six fois ce prix). Échec : le plan n’est pas achevé.",
+    "stakeForm": "descripteur"
   },
   {
     "id": "invention-5e",
@@ -2402,7 +2502,7 @@
   {
     "id": "faites-moi-une-faveur-5e",
     "type": "activities",
-    "label": "Faites-moi une faveur !",
+    "label": "Faites-moi une faveur ! (5e)",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -2427,6 +2527,52 @@
       "interlude"
     ],
     "resolver": "rachatDeFaveur"
+  },
+  {
+    "id": "laver-son-nom-5e",
+    "type": "activities",
+    "label": "Laver son nom (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "047",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "98-00-they-re-a-witch",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0477a854db5c5097"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 195,
+      "note": "CRB 047 l.87-89"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "charme"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "sousLEffet": "accuse-de-sorcellerie",
+    "onSuccess": [
+      {
+        "op": "leverLEffetDurable",
+        "effet": "accuse-de-sorcellerie"
+      }
+    ],
+    "maison": "Laver son nom (CRB 047 l.89) : le livre ne nomme pas cette Endeavour ; titre maison français. Elle s’offre à chaque intermède au héros accusé, tant que l’accusation dure ; Difficult (-1 SL) est la Difficulté Complexe que CRB 116 l.17-31 lui fait correspondre.",
+    "stake": "Réussite : l’accusation de sorcellerie est levée. Échec : elle demeure, et un chasseur de sorcières s’intéresse à toi.",
+    "stakeForm": "descripteur"
   },
   {
     "id": "observer-une-cible",
@@ -2472,7 +2618,7 @@
   {
     "id": "observer-une-cible-5e",
     "type": "activities",
-    "label": "Study a Mark",
+    "label": "Observer une cible (5e)",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -2563,7 +2709,7 @@
   {
     "id": "recherche-de-savoir-5e",
     "type": "activities",
-    "label": "Research Lore",
+    "label": "Recherche de savoir (5e)",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -2638,7 +2784,7 @@
   {
     "id": "reputation-5e",
     "type": "activities",
-    "label": "Raise Reputation",
+    "label": "Réputation (5e)",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -2699,7 +2845,7 @@
   {
     "id": "semer-dissension-5e",
     "type": "activities",
-    "label": "Foment Dissent",
+    "label": "Semer la dissension — Repérage (5e)",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",
@@ -2776,7 +2922,7 @@
   {
     "id": "semer-dissension-emeute-5e",
     "type": "activities",
-    "label": "Foment Dissent",
+    "label": "Semer la dissension — Émeute (5e)",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "048",

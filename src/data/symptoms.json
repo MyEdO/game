@@ -741,7 +741,7 @@
   {
     "id": "fievre-5e",
     "type": "symptoms",
-    "label": "Fever",
+    "label": "Fièvre (5e)",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "039",
@@ -801,7 +801,7 @@
   {
     "id": "malaise-5e",
     "type": "symptoms",
-    "label": "Malaise",
+    "label": "Malaise (5e)",
     "descRef": {
       "book": "core-rulebook-5e",
       "ch": "039",

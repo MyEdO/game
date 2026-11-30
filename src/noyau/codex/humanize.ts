@@ -16,7 +16,7 @@
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Condition, EffectOp, PartySelector } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
-import { attackKindSchema, contexteDeTestSchema } from '../../data/schemas/grammaire/valeurs';
+import { attackKindSchema, contexteDeTestSchema, effetDurableSchema } from '../../data/schemas/grammaire/valeurs';
 import {
   armourBypassCategorieSchema,
   capaciteDeCombatSchema,
@@ -306,7 +306,9 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     }
     case 'compare': return comparePhrase(c, neg);
     case 'slThreshold': return t('codex.c.slThreshold', { op: opWord(c.op, neg), valeur: c.value });
-    case 'activitesDuGroupe': return t(neg ? 'codex.c.activitesDuGroupe.non' : 'codex.c.activitesDuGroupe', { n: c.atLeast });
+    case 'activitesDuGroupe':
+      if (c.who) return t(neg ? 'codex.c.activitesDuHeros.non' : 'codex.c.activitesDuHeros', { sujet: sujetDuGroupe(c.who), n: c.atLeast });
+      return t(neg ? 'codex.c.activitesDuGroupe.non' : 'codex.c.activitesDuGroupe', { n: c.atLeast });
     case 'location': return t(neg ? 'codex.c.location.non' : 'codex.c.location', { loc: HIT_LOCATION_LABELS[c.is] });
     case 'attackKind': return t(neg ? 'codex.c.attackKind.non' : 'codex.c.attackKind', { type: libelleDeValeur(attackKindSchema, c.is) });
     case 'startleCause': return t(neg ? 'codex.c.startleCause.non' : 'codex.c.startleCause', { cause: t(c.is === 'noise' ? 'codex.c.startleCause.bruit' : 'codex.c.startleCause.magie') });
@@ -559,6 +561,8 @@ export function humanizeOp(o: GameOp): string {
     case 'chanceInterdite': return t('codex.op.chanceInterdite', { car: CHAR_LABELS[o.characteristic] }) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'maladresseIgnoree': return t('codex.op.maladresseIgnoree') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'faveurAcquise': return t('codex.op.faveurAcquise', { level: o.level });
+    case 'effetDurable': return t('codex.op.effetDurable', { effet: libelleDeValeur(effetDurableSchema, o.effet) });
+    case 'leverLEffetDurable': return t('codex.op.leverLEffetDurable', { effet: libelleDeValeur(effetDurableSchema, o.effet) });
     case 'charDamage': return t('codex.op.degatsDeCaracteristique', { n: humanizeFormula(o.amount), car: CHAR_LABELS[o.characteristic] });
     case 'summon': return `${t('codex.op.invocation', { n: humanizeFormula(o.count), nom: creatureLabel(o.creature.id) })}${o.allyOfCaster === false ? t('codex.op.invocation.hostile') : ''}`;
     case 'scheduleRespawn': return t('codex.op.reapparition', { nom: creatureLabel(o.creature.id), n: humanizeFormula(o.delayDays) });

@@ -282,6 +282,7 @@ import {
 import { combatConditionCtx } from './combat/flowEval';
 import { applyOps, reussiteSansObjet, resolveFormula, SELF_REF, skillDRBonus, type GameOp, type OpsCtx } from '../engine/ops';
 import {
+  emettreDans,
   faitDObjet,
   lignesHorsDesFaits,
   nomDeSource,
@@ -3763,7 +3764,9 @@ function maladresseIgnoree(get: Get, set: SetFn, porteur: Combatant): EntreeDuJo
   const src = consumeActiveFlag(porteur, 'maladresseIgnoree');
   if (src === null) return null;
   set(touchActors(get()));
-  return ligneDeTexte(tr('cf.maladresseIgnoree', { name: nomDe(porteur), src }));
+  const consommee: Applique = { lignes: [], faits: [] };
+  emettreDans(consommee, porteur, { genre: 'effet', cible: porteur.id, camp: campOf(porteur), effet: 'maladresseIgnoree', valeur: -1 }, src);
+  return consommee.lignes[0];
 }
 
 /** Maladresse de l'ATTAQUANT : son Test d'attaque raté sur un double (LDB 14 l.19), sur l'arme du coup. */

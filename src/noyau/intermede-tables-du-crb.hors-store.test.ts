@@ -63,6 +63,14 @@ function noeuds(f: Noeud | undefined): Noeud[] {
     default: return [f];
   }
 }
+type Condition = Extract<Noeud, { kind: 'si' }>['condition'];
+/** Les conditions de la racine `si` de la rangée, à plat (`all` déplié). */
+const conditionsDe = (r: Rangee): Condition[] => {
+  if (r.consequence?.kind !== 'si') return [];
+  const c = r.consequence.condition;
+  return c.kind === 'all' ? c.of : [c];
+};
+const licenceDe = (r: Rangee) => conditionsDe(r).find((c): c is Extract<Condition, { kind: 'hasItem' }> => c.kind === 'hasItem');
 const opsDuFlux = (r: Rangee): OpDeRangee[] => noeuds(r.consequence).flatMap((n) => (n.kind === 'effet' && n.effet.type === 'ops' ? n.effet.ops as unknown as OpDeRangee[] : []));
 
 /** Un héros créé par la procédure du CRB (règle `creation-5e`), 10 CO en bourse. */
@@ -173,7 +181,7 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
   });
 
   it('choix refusé : la branche « non » joue (objet saisi perdu, CRB 047 l.69)', () => {
-    const r = rangee(PERSONNAGE, (x) => x.consequence?.kind === 'choix' && noeuds(x.consequence.non).some((n) => n.kind === 'effet' && n.effet.type === 'ops' && n.effet.ops.some((o) => o.op === 'objetPerdu')));
+    const r = rangee(PERSONNAGE, (x) => noeuds(x.consequence).some((c) => c.kind === 'choix' && noeuds(c.non).some((n) => n.kind === 'effet' && n.effet.type === 'ops' && n.effet.ops.some((o) => o.op === 'objetPerdu'))));
     const avant = heros('A', '5e');
     const n0 = (avant.items ?? []).length;
     const bourse0 = toBrass(bourseOf(avant));
@@ -183,7 +191,7 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
   });
 
   it('défense d’un allié sans Licence : trois Activités du groupe, le porteur d’abord (CRB 047 l.85)', () => {
-    const r = rangee(PERSONNAGE, (x) => x.consequence?.kind === 'si' && x.consequence.condition.kind === 'hasItem');
+    const r = rangee(PERSONNAGE, (x) => licenceDe(x) !== undefined);
     const { s } = intermede([heros('A', '5e'), heros('B', '5e')], { [REG]: calme(REGIONAUX), [ev('A')]: jetDe(r), [ev('B')]: calme(PERSONNAGE) }, () => 'oui');
     const n = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'activitesDuGroupe' }> => o.op === 'activitesDuGroupe')!.n;
     expect([s().interlude!.perHero.A.left, s().interlude!.perHero.B.left]).toEqual([Math.max(0, 3 - n), 3 - Math.max(0, n - 3)]);
@@ -191,7 +199,7 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
 
   it('défense sans Licence quand le groupe n’a pas les Activités : ni choix offert, ni dépense, ni Faveur (CRB 047 l.85, LDB 22 l.12)', () => {
     for (const [table, modele, autre] of [[PERSONNAGE, '5e', REG], [LDB, '4e', undefined]] as const) {
-      const r = rangee(table, (x) => x.consequence?.kind === 'si' && x.consequence.condition.kind === 'hasItem');
+      const r = rangee(table, (x) => licenceDe(x) !== undefined);
       const des: Record<string, number> = { [ev('A')]: jetDe(r), [ev('B')]: calme(table), ...(autre ? { [autre]: calme(REGIONAUX) } : {}) };
       let offert = false;
       const { s } = intermede([heros('A', modele), heros('B', modele)], des, () => { offert = true; return 'oui'; }, 1);
@@ -203,7 +211,7 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
 
   it('allié disculpé : une Faveur due AU porteur, au Niveau de la donnée (CRB 047 l.85, LDB 22 l.12)', () => {
     for (const [table, modele, autre] of [[PERSONNAGE, '5e', REG], [LDB, '4e', undefined]] as const) {
-      const r = rangee(table, (x) => x.consequence?.kind === 'si' && x.consequence.condition.kind === 'hasItem');
+      const r = rangee(table, (x) => licenceDe(x) !== undefined);
       const niveau = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'faveurAcquise' }> => o.op === 'faveurAcquise')!.level;
       const des: Record<string, number> = { [ev('A')]: jetDe(r), [ev('B')]: calme(table), ...(autre ? { [autre]: calme(REGIONAUX) } : {}) };
       const { s } = intermede([heros('A', modele), heros('B', modele)], des, () => 'oui');
@@ -212,8 +220,8 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
   });
 
   it('allié défendu par sa Licence : la Faveur suit la réussite du Test, rien sur l’échec (CRB 047 l.85)', () => {
-    const r = rangee(PERSONNAGE, (x) => x.consequence?.kind === 'si' && x.consequence.condition.kind === 'hasItem');
-    const licence = (r.consequence as Extract<Noeud, { kind: 'si' }>).condition as Extract<Noeud, { kind: 'si' }>['condition'] & { kind: 'hasItem' };
+    const r = rangee(PERSONNAGE, (x) => licenceDe(x) !== undefined);
+    const licence = licenceDe(r)!;
     const avecLicence = (): Combatant => {
       const h = heros('A', '5e');
       applyOps(h, [{ op: 'giveTrapping', objet: { id: licence.objet.id } }], { idNeuf: idsDeTest, rng: makeRNG(1), label: 'Licence' });

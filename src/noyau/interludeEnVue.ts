@@ -149,8 +149,8 @@ export function libelleDuDepot(d: DepotEnVue): string {
 
 /** L'événement que tire le dé `jet` sur la table d'intermède `tableId`. LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
 const evenementDe = (tableId: string, jet: number): { id: string; nom: string } => {
-  const e = evenementDuJet(tableId, jet);
-  return { id: garanti(e.id, tableId, 'id de rangée'), nom: e.label ?? '' };
+  const { id, label } = evenementDuJet(tableId, jet);
+  return { id, nom: label };
 };
 
 /** L'interlude qui tient la main (`fenetreDuJeu`) ; `null` hors interlude, ou quand une autre fenêtre tient la main (le

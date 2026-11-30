@@ -117,11 +117,12 @@ export function refusDuChangementDeCarriere(s: EtatDeChangement, hero: Combatant
     : t('if.changementALIntermede', { name: nomDe(hero), label: activite.label });
 }
 
-/** Les Activités d'interlude que coûte `def` au héros `heroId` : aucune quand la période la lui offre (`offreDe`), sinon
- *  son coût (`endeavours`, absent : une) ajusté des modificateurs de la période qui la visent. LDB 23 l.5 ; CRB 048 l.131 ;
- *  CRB 046 l.53, l.65 ; CRB 047 l.45, l.49, l.57 */
-export function coutDeLActivite(s: Pick<Jeu, 'interlude'>, heroId: string, def: Pick<ActivityDef, 'id' | 'endeavours'>): number {
+/** Les Activités d'interlude que coûte `def` au héros `heroId` : aucune quand la période la lui offre (`offreDe`) ou que
+ *  son expert connu se consulte librement (`consultationLibre`), sinon son coût (`endeavours`, absent : une) ajusté des
+ *  modificateurs de la période qui la visent. LDB 23 l.5, l.126 ; CRB 048 l.131 ; CRB 046 l.53, l.65 ; CRB 047 l.45, l.49, l.57 */
+export function coutDeLActivite(s: Pick<Jeu, 'interlude' | 'party'>, heroId: string, def: Pick<ActivityDef, 'id' | 'endeavours' | 'consultationLibre'>): number {
   if (offreDe(s, heroId, def.id) >= 0) return 0;
+  if (def.consultationLibre && s.party.find((h) => h.id === heroId)?.expertConnu) return 0;
   const delta = modificateursDuGenre(s, heroId, 'coutDActivite').filter((m) => m.activites.some((a) => a === def.id)).reduce((n, m) => n + m.delta, 0);
   return Math.max(0, (def.endeavours ?? 1) + delta);
 }
@@ -158,7 +159,8 @@ export const tableDIntermede = (tableId: string) => garanti(findEffectTableById(
 /** La rangée de la table d'intermède `tableId` atteinte par le jet `jet`, borné aux faces de son dé. LDB 22 l.5 ;
  *  CRB 046 l.5 ; CRB 047 l.5 */
 export function evenementDuJet(tableId: string, jet: number) {
-  return findTableEntry(tableDIntermede(tableId).entries, Math.max(1, Math.min(facesDuDe(effectTableDie(tableId)), jet)));
+  const r = findTableEntry(tableDIntermede(tableId).entries, Math.max(1, Math.min(facesDuDe(effectTableDie(tableId)), jet)));
+  return { ...r, id: garanti(r.id, tableId, 'id de rangée'), label: garanti(r.label, tableId, 'libellé de rangée') };
 }
 
 /** L'enjeu du tirage sur la table d'intermède `tableId` (`enjeu`) : son texte et la règle dont la table est l'outil.
@@ -780,7 +782,7 @@ export function preJetDActivite(
 ): PreJetDActivite | undefined {
   const h = herosDe(s, heroId);
   const voies = h ? voiesDuTest(h, def, cibles, s.interlude?.perHero[heroId]?.learnFails ?? {}, ctx) : undefined;
-  const parLaPeriode = modificateursDeLActivite(s, heroId, def.id).filter((m) => m.mod !== undefined).map((m): ModLine => ({ label: libelleDuModificateur(m), value: m.mod ?? 0, famille: 'circonstance' }));
+  const parLaPeriode = modificateursDeLActivite(s, heroId, def.id).filter((m) => m.mod !== undefined).map((m): ModLine => ({ label: libelleDuModificateur(m), value: m.mod ?? 0, famille: 'circonstance', ref: m.source === undefined ? undefined : { category: 'effectTableRows', id: m.source } }));
   const derivees = voies && parLaPeriode.length ? { ...voies, mods: [...(voies.mods ?? []), ...parLaPeriode] } : voies;
   const spec = h && derivees ? travelActivitySpec(h, def, derivees) : null;
   if (!h || !spec || spec.target === null) return undefined;
@@ -883,6 +885,17 @@ export function pertesDArgentDuTirage(s: Pick<Jeu, 'interlude' | 'party'>): { he
 /** Les modificateurs du budget d'Activités de la période pour le participant, appliqués au dénouement du tirage. LDB 22 l.52, l.87, l.123 */
 export function activitesDeLaPeriode(s: Pick<Jeu, 'interlude'>, heroId: string): Extract<ModificateurDIntermede, { op: 'activitesDIntermede' }>[] {
   return modificateursDuGenre(s, heroId, 'activitesDIntermede');
+}
+
+/** Le budget d'Activités NET du participant : ce qui lui reste (`left`), et, tant que le tirage n'est pas dénoué, les
+ *  modificateurs de la période qu'il attend (`activitesDeLaPeriode`), jamais sous zéro. SEULE lecture du budget,
+ *  par la Condition `activitesDuGroupe` (`conditionCtxDe`) et par la dépense du groupe. LDB 23 l.5 ; CRB 048 l.5 */
+export function activitesNettes(s: Partial<Pick<Jeu, 'interlude'>>, heroId: string): number {
+  const interlude = s.interlude;
+  const st = interlude?.perHero[heroId];
+  if (!interlude || !st) return 0;
+  const enAttente = interlude.phase === 'tirage' ? activitesDeLaPeriode({ interlude }, heroId).reduce((n, m) => n + m.delta, 0) : 0;
+  return Math.max(0, st.left + enAttente);
 }
 
 /** Un modificateur de la période exige-t-il que les dépôts en banque réputée vérifient leur faillite ? LDB 22 l.111 */

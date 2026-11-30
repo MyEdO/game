@@ -55,7 +55,7 @@ import { ligneDeFrenesie, ligneDuTestNomme, parryWeaponOf } from './rollFlowSpec
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import { tonDuFait } from './recapLine';
 import type { RecapTone } from '../engine/journal';
-import { faitDePrix, type DureeDEtat, type FaitApplique, type IssueDObjet, type MitigationDesBlessures, type PrixDuNegoce } from '../engine/faits';
+import { faitDePrix, type DureeDEtat, type FaitApplique, type IssueDObjet, type MitigationDesBlessures, type NatureDEffetNomme, type PrixDuNegoce } from '../engine/faits';
 import { issueDuMarchandage, variationDuMarchandage, type SensDuPrix } from '../engine/bargain';
 import { faitDuGainDeCorruption, gainDeLExposition } from './corruptionFlow';
 import { actorIn } from './monde/combatants';
@@ -176,7 +176,18 @@ export interface DetailDObjet {
 
 /**
  * @contrat Vue
- * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; l'argent n'en porte aucun.
+ * Le détail d'une conséquence de genre `effet`.
+ */
+export interface DetailDEffet {
+  /** La nature de l'effet nommé posé ou retiré. */
+  effet: NatureDEffetNomme;
+  /** La Caractéristique que l'effet vise. */
+  caracteristique?: CharKey;
+}
+
+/**
+ * @contrat Vue
+ * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; l'argent et les PX n'en portent aucun.
  */
 export type DetailDeConsequence =
   /** Genre `blessures`. */
@@ -190,7 +201,9 @@ export type DetailDeConsequence =
   /** Genre `prix`. */
   | DetailDePrix
   /** Genre `objet`. */
-  | DetailDObjet;
+  | DetailDObjet
+  /** Genre `effet`. */
+  | DetailDEffet;
 
 /**
  * @contrat Vue
@@ -199,7 +212,8 @@ export type DetailDeConsequence =
  * (`jetFigeRevele` faux) n'en publie aucune.
  */
 export interface ConsequenceEnVue {
-  /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `localisation`, `prix` ou `objet`. */
+  /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `px`, `effet`, `localisation`, `prix` ou
+   *  `objet`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, sous de cuivre, points de pourcentage d'un
    *  prix, −1 d'un objet entamé ou brisé), ou l'id de ce que la conséquence désigne (`localisation` : l'id de la

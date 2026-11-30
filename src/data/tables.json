@@ -3041,10 +3041,20 @@
         "consequence": {
           "kind": "si",
           "condition": {
-            "kind": "hasItem",
-            "objet": {
-              "id": "licence-guilde-de-droit"
-            }
+            "kind": "all",
+            "of": [
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "licence-guilde-de-droit"
+                }
+              },
+              {
+                "kind": "activitesDuGroupe",
+                "atLeast": 1,
+                "who": "any"
+              }
+            ]
           },
           "alors": {
             "kind": "choix",
@@ -3556,28 +3566,49 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "choix",
-          "invite": "Sacrifier une Activité pour régler la menace",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "activitesDIntermede",
-                  "delta": -1
-                },
-                {
-                  "op": "activiteOfferte",
-                  "activites": [
-                    "revenus"
-                  ]
-                }
-              ]
+          "kind": "si",
+          "condition": {
+            "kind": "activitesDuGroupe",
+            "atLeast": 1,
+            "who": "any"
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Sacrifier une Activité pour régler la menace",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "activitesDIntermede",
+                    "delta": -1
+                  },
+                  {
+                    "op": "activiteOfferte",
+                    "activites": [
+                      "revenus"
+                    ]
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "revenusInterdits",
+                    "groupe": true
+                  }
+                ]
+              }
             }
           },
-          "non": {
+          "sinon": {
             "kind": "effet",
             "effet": {
               "type": "ops",
@@ -4170,7 +4201,7 @@
         "id": "unusual-mercenaries",
         "min": 3,
         "max": 4,
-        "label": "Unusual Mercenaries",
+        "label": "Mercenaires particuliers",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -4354,7 +4385,7 @@
         "id": "flowing-profit",
         "min": 22,
         "max": 26,
-        "label": "Flowing Profit",
+        "label": "Profits abondants",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -4383,7 +4414,7 @@
         "id": "opportunity-saunters-through",
         "min": 27,
         "max": 30,
-        "label": "Opportunity Saunters Through",
+        "label": "Opportunité de passage",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -4413,7 +4444,7 @@
         "id": "festivities",
         "min": 31,
         "max": 35,
-        "label": "Festivities",
+        "label": "Festivités",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -4538,7 +4569,7 @@
         "id": "inclement-weather",
         "min": 46,
         "max": 52,
-        "label": "Inclement Weather",
+        "label": "Météo défavorable",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -4627,7 +4658,7 @@
         "id": "new-moon",
         "min": 60,
         "max": 64,
-        "label": "New Moon",
+        "label": "Nouvelle lune",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -4656,7 +4687,7 @@
         "id": "false-silver",
         "min": 65,
         "max": 68,
-        "label": "False Silver",
+        "label": "Fausse monnaie",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -4686,7 +4717,7 @@
         "id": "tax-collector",
         "min": 69,
         "max": 73,
-        "label": "Tax Collector",
+        "label": "Le Prévôt arrive",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -4730,7 +4761,7 @@
         "id": "crime-crackdown",
         "min": 74,
         "max": 81,
-        "label": "Crime Crackdown",
+        "label": "Répression du crime",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -4767,7 +4798,7 @@
         "id": "glorious-weather",
         "min": 82,
         "max": 88,
-        "label": "Glorious Weather",
+        "label": "Météo radieuse",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -4796,7 +4827,7 @@
         "id": "local-crop-failure",
         "min": 89,
         "max": 91,
-        "label": "Local Crop Failure",
+        "label": "Mauvaise récolte",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -4824,7 +4855,7 @@
         "id": "malicious-malady",
         "min": 92,
         "max": 94,
-        "label": "Malicious Malady",
+        "label": "Maladie pernicieuse",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -4852,7 +4883,7 @@
         "id": "riots",
         "min": 95,
         "max": 97,
-        "label": "Riots",
+        "label": "Émeutes",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -4898,7 +4929,7 @@
         "id": "under-suspicion",
         "min": 98,
         "max": 100,
-        "label": "Under Suspicion",
+        "label": "Suspect",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "046",
@@ -4978,7 +5009,7 @@
         "id": "unexpected-esteem",
         "min": 5,
         "max": 9,
-        "label": "Unexpected Esteem",
+        "label": "Considération inattendue",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -5124,7 +5155,7 @@
         "id": "morr-s-embrace",
         "min": 27,
         "max": 29,
-        "label": "Morr's Embrace",
+        "label": "L’étreinte de Morr",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -5169,7 +5200,7 @@
         "id": "forewarned-is-forearmed",
         "min": 30,
         "max": 34,
-        "label": "Forewarned is Forearmed",
+        "label": "Un homme averti en vaut deux",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -5218,7 +5249,7 @@
         "id": "pedlar",
         "min": 42,
         "max": 47,
-        "label": "Pedlar",
+        "label": "Colporteur",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -5332,7 +5363,7 @@
         "id": "arcane-auction",
         "min": 57,
         "max": 59,
-        "label": "Arcane Auction",
+        "label": "Enchères ésotériques",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -5396,7 +5427,7 @@
         "id": "oi-you-spilled-my-pint",
         "min": 60,
         "max": 67,
-        "label": "Oi! You spilled my pint!",
+        "label": "Eh ! Tu as renversé ma pinte !",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -5461,22 +5492,43 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "choix",
-          "invite": "Récupérer l’objet saisi (1 Endeavour)",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "activitesDIntermede",
-                  "delta": -1
-                }
-              ]
+          "kind": "si",
+          "condition": {
+            "kind": "activitesDuGroupe",
+            "atLeast": 1,
+            "who": "any"
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Récupérer l’objet saisi (1 Activité)",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "activitesDIntermede",
+                    "delta": -1
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "objetPerdu",
+                    "tirage": "auHasard"
+                  }
+                ]
+              }
             }
           },
-          "non": {
+          "sinon": {
             "kind": "effet",
             "effet": {
               "type": "ops",
@@ -5490,7 +5542,7 @@
             }
           }
         },
-        "maison": "Impounded : l’objet saisi est tiré parmi les objets du héros qui ont un prix ; sans l’Endeavour, il est perdu"
+        "maison": "Impounded : l’objet saisi est tiré parmi les objets du héros qui ont un prix ; sans l’Activité, il est perdu"
       },
       {
         "id": "ranald-s-wrath",
@@ -5551,7 +5603,7 @@
         "id": "betrayed",
         "min": 91,
         "max": 92,
-        "label": "Betrayed!",
+        "label": "Trahison !",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -5573,7 +5625,7 @@
         "id": "accused-ally",
         "min": 93,
         "max": 97,
-        "label": "Accused Ally",
+        "label": "Allié inculpé",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "047",
@@ -5592,14 +5644,24 @@
         "consequence": {
           "kind": "si",
           "condition": {
-            "kind": "hasItem",
-            "objet": {
-              "id": "licence-guilde-de-droit"
-            }
+            "kind": "all",
+            "of": [
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "licence-guilde-de-droit"
+                }
+              },
+              {
+                "kind": "activitesDuGroupe",
+                "atLeast": 1,
+                "who": "any"
+              }
+            ]
           },
           "alors": {
             "kind": "choix",
-            "invite": "Défendre l’allié (1 Endeavour, Test de Lore (Law))",
+            "invite": "Défendre l’allié (1 Activité, Test de Savoir (Loi))",
             "oui": {
               "kind": "sequence",
               "etapes": [
@@ -5659,7 +5721,7 @@
             },
             "alors": {
               "kind": "choix",
-              "invite": "Disculper l’allié (3 Endeavours du groupe)",
+              "invite": "Disculper l’allié (3 Activités du groupe)",
               "oui": {
                 "kind": "effet",
                 "effet": {
@@ -5680,7 +5742,7 @@
             }
           }
         },
-        "maison": "Accused Ally : aucun allié n’est modélisé ; la rangée offre la défense (Law Guild Licence et Test, sinon trois Endeavours du groupe) ; la Major Favour gagnée est due au héros qui a tiré la rangée, la punition de l’allié tient en une ligne de journal"
+        "maison": "Accused Ally : aucun allié n’est modélisé ; la rangée offre la défense (Licence de la Guilde de Droit et Test, sinon trois Activités du groupe) ; la Faveur Majeure gagnée est due au héros qui a tiré la rangée, la punition de l’allié tient en une ligne de journal"
       },
       {
         "id": "they-re-a-witch",
@@ -5701,46 +5763,13 @@
             }
           ]
         },
-        "ops": [],
-        "consequence": {
-          "kind": "choix",
-          "invite": "Laver son nom (1 Endeavour, Test de Charme)",
-          "oui": {
-            "kind": "sequence",
-            "etapes": [
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "activitesDIntermede",
-                      "delta": -1
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "test",
-                "test": {
-                  "skill": {
-                    "id": "charme"
-                  },
-                  "difficulty": "complexe"
-                },
-                "reussite": {
-                  "kind": "sequence",
-                  "etapes": []
-                },
-                "echec": {
-                  "kind": "sequence",
-                  "etapes": []
-                }
-              }
-            ]
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "accuse-de-sorcellerie"
           }
-        }
+        ],
+        "maison": "They're a Witch! : l’accusation est un effet durable du héros ; à chaque intermède, tant qu’elle dure, il peut laver son nom par l’Activité « Laver son nom (5e) » ; le chasseur de sorcières tient en la ligne de journal de l’accusation"
       }
     ],
     "enjeu": {
