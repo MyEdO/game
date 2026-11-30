@@ -1101,8 +1101,9 @@ export const refEstVolumique = (ref: string | undefined, cat: Catalogue = catalo
 export const findPropMaterialById = (id: string): PropMaterialData | undefined => matieresDe('prop').find((m) => m.id === id);
 /** Teinte d’objet par id — lecture vivante du catalogue, absence si l’id est inconnu. */
 export const findTeinteById = (id: string | undefined): TeinteDObjet | undefined => matieresDe('objet').find((m) => m.id === id);
-/** Couleur nommée du nuancier, par id — lecture VIVANTE du document (`matieresDe`). */
-export const findCouleurById = (id: string): CouleurNommee | undefined => matieresDe('couleur').find((m) => m.id === id);
+/** Couleur nommée du nuancier, par id, sous `cat` ; absente si l'id n'en nomme aucune. */
+export const findCouleurById = (id: string, cat: Catalogue = catalogueDuProcessus()): CouleurNommee | undefined =>
+  collectionDuCatalogue('materials', cat).find((m): m is CouleurNommee => m.domain === 'couleur' && m.id === id);
 /** Domaines de magie app-owned (LDB 48) — ENTITÉ éditable au Codex (attributs en données : onHit,
  *  projectile, post-incantation). Le RUNTIME résout par `id` STABLE (= `SpellData.domainId.id`, cf.
  *  `findDomainById`). */

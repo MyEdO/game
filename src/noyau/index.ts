@@ -194,7 +194,7 @@ export { CADRE_DES_FONDS, FONDS } from '../data/schemas/fonds';
 export { CADRE_DES_PAYSAGES, COUCHES_DE_PAYSAGE, type IdDeCouche } from '../data/schemas/paysages';
 export { entreesDesFiches } from '../data/schemas/dossiers';
 export type { FicheLue } from '../data/schemas/source/dossier';
-export { findCouleurById, findTeinteById, gardeRobe } from '../data/index';
+export { findTeinteById, gardeRobe } from '../data/index';
 export type { LigneDeGardeRobe } from '../data/index';
 export { libelleDeCleDElement } from './apparence/cleDElement';
 export { pieceRacine, emblemeDuPorteur, type EmblemeResolu } from './apparence/gardeRobe';
