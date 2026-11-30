@@ -1,18 +1,17 @@
 /**
  * La succession d'un patron mort (MyEdO/game#5276), sous la règle que le jeu déclare (`successionDuPatron`) : son
  * meilleur Homme de main vivant lui succède à son siège, Inconscient compris, l'ordre départageant, et les autres le
- * suivent ; sans déclaration, le patron mort garde ses Hommes de main (LDB 75 l.11).
+ * suivent. Sans déclaration, le patron mort garde ses Hommes de main (LDB 75 l.11) : `hommes-de-main.hors-store.test.ts`.
  */
 import { describe, expect, it } from 'vitest';
-import { ouvrirLeBanc, capterLeJournal, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
 import type { EtatDeJeu } from './etat';
-import { t } from '../i18n';
 
-const COMMANDEMENT: EtatDeJeu['successionDuPatron'] = { skill: { id: 'commandement' } };
+const SOCIABILITE: EtatDeJeu['successionDuPatron'] = { characteristic: 'sociabilite' };
 const MEMBRES = ['b', 'c', 'd', 'e'];
 
 /** Un banc à la succession `succession` : `a` engagé avec ses Hommes de main `b` à `e`, de Sociabilité 40, 45, 45 et
@@ -38,18 +37,8 @@ function tuerEnPlace(banc: Banc, ids: readonly string[]): void {
 const patrons = (s: Pick<EtatDeJeu, 'party' | 'compagnies'>) => MEMBRES.map((id) => placeDuHeros(s, id)?.heros.patron);
 
 describe('la succession d’un patron mort', () => {
-  it('sans déclaration, le patron mort garde ses Hommes de main, et un patron mort ne se prend pas', () => {
-    const banc = bande(null);
-    const journal = capterLeJournal(banc);
-    tuerEnPlace(banc, ['a']);
-    expect(patrons(banc.getState())).toEqual(['a', 'a', 'a', 'a']);
-    banc.getState().affecterAuPatron('b', null);
-    banc.getState().affecterAuPatron('b', 'a');
-    expect(journal[journal.length - 1]).toBe(t('pf.hommeDeMain.patronMort'));
-  });
-
   it('sous la déclaration, le meilleur Homme de main vivant succède, Inconscient compris, l’ordre départageant, à son siège ; une mort écrite en place suffit', () => {
-    const banc = bande(COMMANDEMENT);
+    const banc = bande(SOCIABILITE);
     banc.setState((s) => ecrireActeur(s, 'c', (h) => ({ ...h, conditions: [...(h.conditions ?? []), { id: 'inconscient', value: 1 }] })));
     tuerEnPlace(banc, ['e', 'a']);
     const s = banc.getState();
@@ -58,13 +47,33 @@ describe('la succession d’un patron mort', () => {
   });
 
   it('sans Homme de main vivant, personne ne succède', () => {
-    const banc = bande(COMMANDEMENT);
+    const banc = bande(SOCIABILITE);
     tuerEnPlace(banc, [...MEMBRES, 'a']);
     expect(patrons(banc.getState())).toEqual(['a', 'a', 'a', 'a']);
   });
 
+  it('deux patrons morts, un Homme de main mort et un patron parti dans la même écriture : chaque bande se règle, au siège de son mort, et l’état reste stable', () => {
+    const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 10, successionDuPatron: SOCIABILITE } });
+    for (const id of ['a', 'b', 'c', 'f', 'g', 'h', 'i', 'j']) banc.getState().recruterLeHeros(engage(id));
+    for (const [h, p] of [['b', 'a'], ['c', 'a'], ['g', 'f'], ['h', 'f'], ['i', 'j']] as const) banc.getState().affecterAuPatron(h, p);
+    const sociabilite: Record<string, number> = { b: 40, c: 50, g: 55, h: 30 };
+    banc.setState((s) => ({
+      ...ecrireActeur(s, Object.keys(sociabilite), (x) => ({ ...x, characteristics: { ...x.characteristics, sociabilite: sociabilite[x.id] } })),
+      net: { ...s.net, ownership: { ...s.net.ownership, a: 1, f: 2, j: 3 } },
+    }));
+    for (const id of ['a', 'f', 'b']) placeDuHeros(banc.getState(), id)!.heros.dead = true;
+    banc.setState((s) => ({ party: s.party.filter((x) => x.id !== 'j') }));
+    const s = banc.getState();
+    const lus = Object.fromEntries(s.party.map((x) => [x.id, x.patron]));
+    expect(lus).toEqual({ a: undefined, b: 'c', c: undefined, f: undefined, g: undefined, h: 'g', i: undefined });
+    expect(s.net.ownership).toMatchObject({ c: 1, g: 2, i: 3 });
+    banc.setState((t) => ({ party: [...t.party] }));
+    expect(banc.getState().party).toEqual(s.party);
+    expect(banc.getState().net).toBe(s.net);
+  });
+
   it('la sauvegarde garde la succession', () => {
-    const banc = bande(COMMANDEMENT);
+    const banc = bande(SOCIABILITE);
     tuerEnPlace(banc, ['a']);
     const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-11-30T00:00:00Z')), null) as SaveGame;
     expect(patrons(chargerLaSave(lue).etat)).toEqual(['e', 'e', 'e', undefined]);
