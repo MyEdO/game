@@ -195,7 +195,7 @@
     "id": "4e/activites#revenus",
     "type": "raw.manifest",
     "label": "Revenus",
-    "bloque": "`careers.json` ne porte pas la Compétence en italique du Niveau 1 (LDB 07 l.82, LDB 08 l.110) : `incomeSkillOf` prend la première Compétence du Niveau 1 que le héros possède"
+    "bloque": "`careers.json` ne porte pas la Compétence en italique du Niveau 1 (LDB 07 l.86, LDB 08 l.110) : `incomeSkillOf` prend la première Compétence du Niveau 1 que le héros possède"
   },
   {
     "id": "4e/combat#autres-options",

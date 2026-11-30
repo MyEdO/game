@@ -619,7 +619,7 @@ describe('estSeparateur — la ligne délimiteuse de table, prédicat UNIQUE (#1
   });
 });
 
-/* Le `<br>` de cellule (#1384 B2), sur le SITE RÉEL `07 - Carrieres.md:49`, section
+/* Le `<br>` de cellule (#1384 B2), sur le SITE RÉEL `07 - Carrieres.md:53`, section
  * « Coût des changements de Carrière et de Talent » : UNE seule table (donc aucune ambiguïté de clé),
  * et elle porte les deux formes à la fois — une CLÉ coupée (`Quitter une Carrière<br>Achevée`) et une
  * CELLULE non-clé coupée (`100 PX +100 PX par fois où<br>le Talent a déjà été pris`). Mesuré le

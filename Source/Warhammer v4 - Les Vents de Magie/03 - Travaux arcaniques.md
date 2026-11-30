@@ -55,9 +55,9 @@ Rompus aux propriétés de la matière, les Alchimistes sont des experts dans la
 
 #### SCHÉMA DE PROGRESSION DE L'ALCHIMISTE ORDINAIRE
 
-|    |    |   | h |   |    | h   | h   |    |     |
-|----|----|---|---|---|----|-----|-----|----|-----|
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
+|----|----|---|---|---|----|-----|-----|----|-----|
+|    |    |   | h | ② | ④  | h   | h   | ③  |     |
 
 # **Évolution de Carrière**
 
@@ -69,13 +69,13 @@ Rompus aux propriétés de la matière, les Alchimistes sont des experts dans la
 
 **Possessions :** livre (vierge), justaucorps de cuir, pilon et mortier, éprouvettes et alambic, trépied, nécessaire d'écriture
 
-#### **Alchimiste ordinaire– Argent 2**
+#### ② **Alchimiste ordinaire– Argent 2**
 
 **Compétences :** Intuition, Langue (guilde), Perception, Recherche, Savoir (Médecine), Signes secrets (guilde) **Talents :** Criminel, Doigts de fée, Savoir-vivre (guilde), Studieux
 
 **Possessions :** licence de guilde, outils de la profession
 
-#### **Maître Alchimiste ordinaire – Argent 3**
+#### ③ **Maître Alchimiste ordinaire – Argent 3**
 
 **Compétences :** Commandement, Conduite d'attelage, Langue (au choix), Savoir (au choix)
 
@@ -83,7 +83,7 @@ Rompus aux propriétés de la matière, les Alchimistes sont des experts dans la
 
 **Possessions :** apprenti, livre (Alchimie), laboratoire
 
-#### **Transmutateur – Or 1**
+#### ④ **Transmutateur – Or 1**
 
 **Compétences :** Chevaucher (Cheval),
 
@@ -155,10 +155,10 @@ C'est pourquoi ces dernières ont besoin de personnel plus pragmatique : les bed
 
 – Rickhardt Kettenhemd de la Ligue de Karl-Franz
 
-| SCHÉMA DE PROGRESSION DU BEDEAU |    |   |   |   |    |     |     |    |     |  |
-|----------------------------------|----|---|---|---|----|-----|-----|----|-----|--|
-| CC                               | CT | F | E | I | Ag | Dex | Int | FM | Soc |  |
-| h                                 |    |   |   |   |    |     | h   | h  |     |  |
+| SCHÉMA DE PROGRESSION DU BEDEAU |    |   |   |   |    |     |     |    |     |
+|---------------------------------|----|---|---|---|----|-----|-----|----|-----|
+| CC                              | CT | F | E | I | Ag | Dex | Int | FM | Soc |
+| h                               |    |   |   | ③ | ②  |     | h   | h  | ④   |
 
 # **Évolution de Carrière**
 
@@ -168,7 +168,7 @@ C'est pourquoi ces dernières ont besoin de personnel plus pragmatique : les bed
 
 **Possessions :** uniforme aux couleurs de la faculté
 
-#### **Bedeau – Argent 2**
+#### ② **Bedeau – Argent 2**
 
 **Compétences :** Athlétisme, Calme, Charme, Intimidation, Projectiles (Poudre noire), Savoir (au choix)
 
@@ -176,7 +176,7 @@ C'est pourquoi ces dernières ont besoin de personnel plus pragmatique : les bed
 
 **Possessions :** pistolet ou tromblon avec des munitions, chemise de mailles à manches
 
-#### **Gardien des lieux – Argent 4**
+#### ③ **Gardien des lieux – Argent 4**
 
 **Compétences :** Corps à corps (au choix), Divertissement (Narration), Guérison, Pistage
 
@@ -184,7 +184,7 @@ C'est pourquoi ces dernières ont besoin de personnel plus pragmatique : les bed
 
 **Possessions :** casque, passe-partout de la faculté
 
-#### **Terreur de la faculté – Argent 5**
+#### ④ **Terreur de la faculté – Argent 5**
 
 **Compétences :** Commandement, Savoir (au choix)
 
@@ -254,10 +254,10 @@ Très peu d'humains possèdent la capacité de voir le passé en touchant un obj
 
 – Entendu près du Nouveau Palais dans le Paleisbuurt
 
-| SCHÉMA DE PROGRESSION DU DEVIN |    |   |   |   |    |     |     |    |     |  |
-|--------------------------------|----|---|---|---|----|-----|-----|----|-----|--|
-| CC                             | CT | F | E | I | Ag | Dex | Int | FM | Soc |  |
-|                                |    |   |   |   |    |     | h   | h  | h   |  |
+| SCHÉMA DE PROGRESSION DU DEVIN |    |   |   |   |    |     |     |    |     |
+|--------------------------------|----|---|---|---|----|-----|-----|----|-----|
+| CC                             | CT | F | E | I | Ag | Dex | Int | FM | Soc |
+|                                |    |   |   | ② | ③  | ④   | h   | h  | h   |
 
 # **Évolution de Carrière**
 
@@ -269,7 +269,7 @@ Très peu d'humains possèdent la capacité de voir le passé en touchant un obj
 
 **Possessions :** sac à dos avec une tente, dague, vêtements d'extérieur pratiques
 
-#### **Devin – Bronze 3**
+#### ② **Devin – Bronze 3**
 
 **Compétences :** Calme, Intimidation, Marchandage, Ragot, Résistance, Subornation
 
@@ -279,7 +279,7 @@ Sixième sens
 
 **Possessions :** résidence permanente
 
-#### **Psychométricien – Argent 2**
+#### ③ **Psychométricien – Argent 2**
 
 **Compétences :** Charme, Évaluation, Savoir (Histoire), Savoir (Politique)
 
@@ -289,7 +289,7 @@ Savoir-vivre (Nobles)
 
 **Possessions :** vêtements respectables
 
-#### **Rétrolecteur – Or 1**
+#### ④ **Rétrolecteur – Or 1**
 
 **Compétences :** Commandement, Divertissement
 
@@ -359,10 +359,10 @@ Il y eut un autre coup à la porte. Les sœurs se figèrent un instant, puis Olg
 
 Bien que les Patriarches des Collèges refusent de confirmer leur existence, même le dernier des apprentis sorciers a entendu parler des Magisters Vigilants : ces sorciers qui débusquent et détruisent tous les parjures et traîtres à leur ordre. Chaque Collège finance un petit effectif de Magisters Vigilants, mais on raconte que le Collège Gris commandite plusieurs de leurs membres pour endosser ce rôle au cours de leurs carrières.
 
-| SCHÉMA DE PROGRESSION DU MAGISTER VIGILANT |    |   |   |   |    |     |     |    |     |  |
-|--------------------------------|----|---|---|---|----|-----|-----|----|-----|--|
-| CC                             | CT | F | E | I | Ag | Dex | Int | FM | Soc |  |
-| h                              |    |   |   |   |    |     | h   | h   |     |  |
+| SCHÉMA DE PROGRESSION DU MAGISTER VIGILANT |    |   |   |   |    |     |     |    |     |
+|--------------------------------------------|----|---|---|---|----|-----|-----|----|-----|
+| CC                                         | CT | F | E | I | Ag | Dex | Int | FM | Soc |
+| h                                          |    | ④ |   | ③ | ②  |     | h   | h  |     |
 
 # **Évolution de Carrière**
 
@@ -374,7 +374,7 @@ Bien que les Patriarches des Collèges refusent de confirmer leur existence, mê
 
 **Possessions :** déguisement, grimoire
 
-#### **Magister Vigilant – Argent 4**
+#### ② **Magister Vigilant – Argent 4**
 
 **Compétences :** Crochetage, Intimidation, Langue (Bataille), Pistage, Ragot, Recherche
 
@@ -382,7 +382,7 @@ Bien que les Patriarches des Collèges refusent de confirmer leur existence, mê
 
 **Possessions :** licence magique
 
-#### **Magister Inquisiteur – Or 1**
+#### ③ **Magister Inquisiteur – Or 1**
 
 **Compétences :** Discrétion (Urbaine), Escamotage, Orientation, Signes secrets (au choix)
 
@@ -390,7 +390,7 @@ Bien que les Patriarches des Collèges refusent de confirmer leur existence, mê
 
 **Possessions :** objet magique
 
-#### **Seigneur Vigilant – Or 2**
+#### ④ **Seigneur Vigilant – Or 2**
 
 **Compétences :** Piégeage, Savoir (au choix)
 

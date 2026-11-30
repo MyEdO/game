@@ -20,7 +20,7 @@ Gamekeepers are charged by their noble masters to look after their estates and t
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    | h  |   |   | h |    |     | h   |    |     |
+| ②  | h  |   |   | h | ③  |     | h   | ④  |     |
 
 ## **Career Path**
 
@@ -30,7 +30,7 @@ Gamekeepers are charged by their noble masters to look after their estates and t
 
 **Talents:** Marksman, Rover, Strider (Any), Trapper **Trappings:** Hat, Bow and Arrow (12), Hand Weapon
 
-#### **Gamekeeper – Silver 1**
+#### ② **Gamekeeper – Silver 1**
 
 **Skills:** Athletics, Cool, Endurance, Intuition, Lore (Local), Track
 
@@ -40,7 +40,7 @@ Strike to Stun
 
 **Trappings:** Quality Hat, Hunting Suit
 
-#### **Head Gamekeeper – Silver 2**
+#### ③ **Head Gamekeeper – Silver 2**
 
 **Skills:** Animal Training (Any), Navigation, Ranged (Blackpowder), Ride (Horse)
 
@@ -52,7 +52,7 @@ Orientation, Fast Shot
 
 with Saddle and Tack
 
-#### **Master Gamekeeper – Silver 4**
+#### ④ **Master Gamekeeper – Silver 4**
 
 **Skills:** Leadership, Lore (Law)
 

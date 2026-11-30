@@ -1,7 +1,7 @@
 /**
  * Le plan conseillé d'un niveau de carrière et la progression pure d'un héros jusqu'à un niveau : les achats que le
  * noyau offre (`buildAdvancementView`), le passage au niveau suivant compris, simulés hors partie
- * (`simulerAchatsDeProgression`). LDB 07 l.118-131 ; CRB 048 l.45 ; MyEdO/game#5303
+ * (`simulerAchatsDeProgression`). LDB 07 l.122-135 ; CRB 048 l.45 ; MyEdO/game#5303
  */
 import { CAREER_SKILLS_ADVANCED, careerCompletionAdvances } from '../../engine/advancement';
 import { casesDuNiveau } from '../../engine/casesDeCarriere';
@@ -17,11 +17,11 @@ export const HORS_COMBAT: EtatDAvancement = { battle: null, flags: {} };
 
 type VueDAvancement = ReturnType<typeof buildAdvancementView>;
 
-/** LDB 07 l.124-131 ; CRB 048 l.45 */
+/** LDB 07 l.128-135 ; CRB 048 l.45 */
 export type Exigence = { type: 'completion'; points: number; competences: number } | { type: 'cases'; cases: number; seuil: number };
 
 /** L'exigence du niveau courant de `c`, lue du moteur (`modeleDe(c).passage`, `careerCompletionAdvances`,
- *  `casesDuNiveau`) ; `null` au-delà du dernier seuil d'un passage par cases. LDB 07 l.124-131 ; CRB 048 l.45 */
+ *  `casesDuNiveau`) ; `null` au-delà du dernier seuil d'un passage par cases. LDB 07 l.128-135 ; CRB 048 l.45 */
 export function exigenceDuNiveau(c: Combatant): Exigence | null {
   const niveau = c.careerLevel ?? 1;
   const passage = modeleDe(c).passage;
@@ -134,7 +134,7 @@ export type EtapeDuPlan = (
 
 /** Le plan conseillé du niveau courant de `c`, dans l'ordre où ses achats sont simulés : un Talent du niveau, pris
  *  dans l'ordre de `talents` (ceux de la vue par défaut), les Augmentations qui complètent le niveau, les Compétences
- *  `preferee` d'abord, puis le niveau suivant. LDB 07 l.118-131 ; CRB 048 l.45 */
+ *  `preferee` d'abord, puis le niveau suivant. LDB 07 l.122-135 ; CRB 048 l.45 */
 export function planDuNiveau(
   c: Combatant,
   talents: readonly OffreDeTalent[] = offresDeTalent(buildAdvancementView(HORS_COMBAT, c)),

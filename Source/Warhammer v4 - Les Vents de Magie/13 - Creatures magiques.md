@@ -566,29 +566,29 @@ Contrairement aux familiers animaux, ceux créés par les Sorciers et ceux d'ori
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   | h |    |     |     |    |     |
+| h  |    | h |   | h | ②  | ③   |     | ④  |     |
 
 # **Évolution de Carrière**
 
-#### <sup>h</sup> **Nouvellement créé**
+#### h **Nouvellement créé**
 
 **Compétences :** Athlétisme, Calme, Corps à corps (Deux au choix), Escalade, Esquive, Intuition, Langue (Bataille), Perception, Résistance
 
 **Talents :** Ambidextre, Distraire, Frappe réactive, Guerrier né
 
-#### **Familier de combat**
+#### ② **Familier de combat**
 
 **Compétences :** Corps à corps (Au choix), Chevaucher (Cheval), Discrétion (Rurale ou Urbaine), Intimidation, Savoir (Guerre)
 
 **Talents :** Combat instinctif, Endurci, Riposte, Très fort
 
-#### **Teigne en armure**
+#### ③ **Teigne en armure**
 
 **Compétences :** Corps à corps (Au choix), Discrétion (Rurale ou Urbaine), Pari, Savoir (Héraldique) **Talents :** Assaut féroce, Impitoyable, Frénésie,
 
 Maniement de deux armes
 
-#### **Diablotin blindé**
+#### ④ **Diablotin blindé**
 
 **Compétences :** Commandement, Corps à corps (Au choix)
 
@@ -598,28 +598,28 @@ Maniement de deux armes
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   |    | h   | h   | h  |     |
+|    |    |   |   | ② | ③  | h   | h   | h  | ④   |
 
 # **Évolution de Carrière**
 
-#### <sup>h</sup> **Nouvellement invoqué**
+#### h **Nouvellement invoqué**
 
 **Compétences :** Calme, Corps à corps (Base), Discrétion (Rurale ou Urbaine), Esquive, Focalisation (Vent au choix), Intuition, Langue (Magick), Perception, Ragot, Savoir (Magie)
 
 **Talents :** Harmonisation aethyrique, Imperturbable, Perception de la magie, Perspicace
 
-#### **Familier de sorts**
+#### ② **Familier de sorts**
 
 **Compétences :** Charme, Corps à corps (Arme d'hast), Chevaucher (Cheval), Langue (Au choix), Recherche, Savoir (Au choix),
 
 **Talents :** Chanceux, Diction instinctive, Magie des Arcanes (Vent au choix), Sixième sens
 
-#### **Diablotin énigmatique**
+#### ③ **Diablotin énigmatique**
 
 **Compétences :** Escamotage, Évaluation, Langue (Au choix), Savoir (Au choix)
 
 **Talents :** Détection d'artefact, Flairer les ennuis, Oreille absolue, Studieux,
 
-#### **Sorcelin**
+#### ④ **Sorcelin**
 
 **Compétences :** Langue (au choix), Savoir (au choix) **Talents :** Effrayant, Mains agiles, Mage de guerre, Sorcier !

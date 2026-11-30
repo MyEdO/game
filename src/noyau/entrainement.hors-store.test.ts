@@ -50,7 +50,7 @@ function pickChar(): EntrainementOption {
 }
 
 describe('Entraînement (LDB 23 l.130-136)', () => {
-  it('Compétence de Base hors carrière : coût EXACT = PX doublé hors carrière (LDB 07 l.91) + 1d10 sc de tuteur (le d10 SEEDÉ)', () => {
+  it('Compétence de Base hors carrière : coût EXACT = PX doublé hors carrière (LDB 07 l.95) + 1d10 sc de tuteur (le d10 SEEDÉ)', () => {
     const heroId = setup();
     hero().xp = 2000;
     const opt = pickSkill(false);

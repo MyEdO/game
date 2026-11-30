@@ -33,6 +33,11 @@ test('titre SOUDÉ : trois lignes, le titre canonique, une ligne vide, la suite 
   assert.deepEqual(canon(ligne), ['#### **Sergent Patrouilleur – Argent 4**', '', '**Compétences :** Athlétisme, Charme, Commandement,'])
 })
 
+test('titre SOUDÉ en retrait : le blanc de tête de l’extraction ne cache pas le titre (DSLF `078` l.35)', () => {
+  const ligne = ' **Ranger-Priest– Brass 5 Skills:** Heal, Intimidate'
+  assert.deepEqual(canon(ligne), ['#### **Ranger-Priest– Brass 5**', '', '**Skills:** Heal, Intimidate'])
+})
+
 test('l’ancre de page se garde, posée après la marque, en tête du texte qu’elle ouvre', () => {
   const ancre = '<span id="page-60-0" data-folio="58"></span>'
   assert.deepEqual(canon(`${ancre}<sup>h</sup> **Ribaud – Bronze 1**`), [`#### ${ancre}h **Ribaud – Bronze 1**`])

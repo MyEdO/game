@@ -216,7 +216,7 @@ export function competencesAjouteesALaCarriere(hero: Combatant): RefDesignee[] {
   return deplierAjouts(careerSkillAdditions(hero), 'skill');
 }
 
-/** Statut « en carrière » d'une Compétence (LDB 07 l.76 ; LDB 10 l.745) : un emplacement cumulé la couvre
+/** Statut « en carrière » d'une Compétence (LDB 07 l.80 ; LDB 10 l.745) : un emplacement cumulé la couvre
  *  (`inCareerStatus`), sinon un ajout de carrière déplié (`deplierAjouts`) → `'ajout'`. `remise` : LDB 10 l.745. */
 export function competenceEnCarriere(
   hero: Combatant,
@@ -236,7 +236,7 @@ export function talentsAjoutesALaCarriere(hero: Combatant): RefDesignee[] {
   return deplierAjouts(careerTalentAdditions(hero), 'talent');
 }
 
-/** Statut « en carrière » d'un Talent (LDB 07 l.103) : un emplacement du niveau courant le couvre
+/** Statut « en carrière » d'un Talent (LDB 07 l.107) : un emplacement du niveau courant le couvre
  *  (`inCareerStatus`), sinon un ajout de carrière (`talentsAjoutesALaCarriere`) → `'ajout'`. */
 export function talentEnCarriere(
   hero: Combatant,

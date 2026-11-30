@@ -62,7 +62,7 @@ const C1: (EmplacementsDuNiveau & Pick<CareerLevelData, 'characteristics'>)[] = 
   },
 ];
 
-describe('disponibilité par niveaux (LDB 07 l.43/76/103)', () => {
+describe('disponibilité par niveaux (LDB 07 l.47/80/107)', () => {
   it('skillSlots : cumul des niveaux ≤ courant ; talentSlots : niveau courant seul', () => {
     expect(skillSlots(C1, 1).map((s) => s.entry)).toEqual(['Charme', 'Savoir (Au choix)']);
     expect(skillSlots(C1, 2).map((s) => s.entry)).toEqual(['Charme', 'Savoir (Au choix)', 'Ragot', 'Savoir (Au choix)']);

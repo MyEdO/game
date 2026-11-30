@@ -9,7 +9,7 @@ import { raffinementDeCatalogue, ref } from '../grammaire/ref';
 export const file = 'careerLevels.json';
 export const famille = 'entite';
 
-/** LDB 07 l.41-43. */
+/** LDB 07 l.45-47. */
 const MARQUES_PAR_NIVEAU: Readonly<Record<number, number>> = { 1: 3, 2: 1, 3: 1, 4: 1 };
 
 const verifierLesNiveaux = raffinementDeCatalogue((lire) => {
@@ -75,7 +75,7 @@ const doc = document(
     codex: { keys: ['careerLevels'] },
     edit: { dataset: 'careerLevels' },
   },
-  // LDB 07 l.26 ; LDB 07 l.41-43.
+  // LDB 07 l.30 ; LDB 07 l.45-47.
   {
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {

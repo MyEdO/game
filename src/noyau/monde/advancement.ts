@@ -2,7 +2,7 @@
  * Vue d'avancement (couche store/UI) — agrège le héros + `careerLevels.json` en une structure
  * prête à rendre. PURE et testée : pas d'état, pas d'effet de bord. Les coûts, la portée des Talents et la
  * détection in-carrière viennent du moteur (`engine/advancement.ts`, `engine/careerSlots.ts`, modèle du héros) ;
- * ici on ne fait que router les listes des Niveaux de Carrière. LDB 07 l.43, l.76, l.103 ; CRB 045 l.58
+ * ici on ne fait que router les listes des Niveaux de Carrière. LDB 07 l.47, l.80, l.107 ; CRB 045 l.58
  */
 import { libelleDuStatut } from '../../engine/money';
 import { Combatant, CharKey, CHAR_KEYS, CHAR_LABELS } from '../../engine/types';
@@ -165,7 +165,7 @@ export interface AdvancementView {
   skillSlotsOpen: SkillSlotRow[];
   talents: TalentSlotRow[];
   targets: CareerTarget[];
-  /** Coût d'un changement vers une carrière donnée (id, sélecteur), Classe comprise. LDB 07 l.144 ; CRB 048 l.72 */
+  /** Coût d'un changement vers une carrière donnée (id, sélecteur), Classe comprise. LDB 07 l.148 ; CRB 048 l.72 */
   changeCostFor: (careerId: string) => number;
   /** Refus du changement vers le niveau 1 d'une carrière donnée (sélecteur) — celui que rend `changerDeCarriere`. */
   refusChangementVers: (careerId: string) => string | null;
@@ -196,7 +196,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
   const careerLevel = hero.careerLevel ?? 1;
   const levels = levelsForCareer(career);
   const cur = levels.find((l) => l.level === careerLevel);
-  const sSlots = skillSlots(levels, careerLevel); // cumul niveaux ≤ courant (LDB 07 l.76)
+  const sSlots = skillSlots(levels, careerLevel); // cumul niveaux ≤ courant (LDB 07 l.80)
   const tSlots = talentSlotsAchetables(hero, levels, careerLevel);
   const careerChars = availableChars(levels, careerLevel); // cumul (l.43)
   const designations = designationsFor(hero, career);
@@ -318,7 +318,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     : false;
   const changeCost = coutDuChangement(hero, completed);
 
-  // Cibles de progression : Niveau suivant, Niveaux inférieurs, sauts sur règle optionnelle. LDB 07 l.137, l.140
+  // Cibles de progression : Niveau suivant, Niveaux inférieurs, sauts sur règle optionnelle. LDB 07 l.141, l.144
   const gmJump = regleDeProgression(hero, 'progression-saut-de-niveau');
   const targets: CareerTarget[] = [];
   for (const l of levels) {

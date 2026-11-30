@@ -62,10 +62,10 @@ Les sorciers du Collège d'Améthyste, contrairement à ceux du Collège Doré, 
 
 – un Magister de *Shyish* faisant la leçon à des apprentis
 
-| SCHÉMA DE PROGRESSION DU SPIRITE |    |   |   |   |    |     |     |    |     |  |
-|------------------------------------|----|---|---|---|----|-----|-----|----|-----|--|
-| CC                                 | CT | F | E | I | Ag | Dex | Int | FM | Soc |  |
-|                                    |    |   |   |   |    | h   | h   | h  |     |  |
+| SCHÉMA DE PROGRESSION DU SPIRITE |    |   |   |   |    |     |     |    |     |
+|----------------------------------|----|---|---|---|----|-----|-----|----|-----|
+| CC                               | CT | F | E | I | Ag | Dex | Int | FM | Soc |
+|                                  |    |   | ④ | ③ | ②  | h   | h   | h  |     |
 
 # **Évolution de Carrière**
 
@@ -77,7 +77,7 @@ Les sorciers du Collège d'Améthyste, contrairement à ceux du Collège Doré, 
 
 **Possessions :** grimoire, bâton de bois pétrifié
 
-#### **Spirite – Argent 3**
+#### ② **Spirite – Argent 3**
 
 **Compétences :** Art (Gravure), Évaluation, Langue (Bataille), Recherche, Résistance, Savoir (Mort-vivant) **Talents :** Détection d'artefact, Magie des Arcanes
 
@@ -85,13 +85,13 @@ Les sorciers du Collège d'Améthyste, contrairement à ceux du Collège Doré, 
 
 **Possessions :** licence magique, robe fonctionnelle, faux
 
-#### **Maître Spirite – Or 1**
+#### ③ **Maître Spirite – Or 1**
 
 **Compétences :** Che vauc her (Che val), Commandement, Savoir (Guerre), Soin aux animaux **Talents :** Diction instinctive, Menaçant, Perception de la magie, Résistance (Poison ou Maladie)
 
 **Possessions :** apprenti, cheval de guerre léger, objet magique, robe ordinaire
 
-#### **Seigneur Spirite – Or 2**
+#### ④ **Seigneur Spirite – Or 2**
 
 **Compétences :** Langue (au choix), Savoir (au choix) **Talents :** Effrayant, Mage de guerre, Vigilance, Volonté de fer
 

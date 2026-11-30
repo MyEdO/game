@@ -116,9 +116,9 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 
 ## progression-depense-d-experience
 - Gabarit de la fiche : PX en jeton, exigences du niveau cochées, bande de profil pressable (cases de carrière en
-  laiton, les autres en fer), Compétences et Talents de la carrière avec leur prix. Coûts LDB 07 l.51-56, hors
+  laiton, les autres en fer), Compétences et Talents de la carrière avec leur prix. Coûts LDB 07 l.55-60, hors
   carrière doublé l.91, Talent l.105, achèvement l.124-131 ; vue `src/noyau/monde/advancement.ts:143-317`.
-- Niveau non achevé : « Niveau suivant » fermé (LDB 07 l.137 ; `src/engine/advancement.ts:243-246`), « Autre
+- Niveau non achevé : « Niveau suivant » fermé (LDB 07 l.141 ; `src/engine/advancement.ts:243-246`), « Autre
   carrière 200 PX » (l.118, l.144). Panneau fermé par la croix.
 - Changement voulu de l'image : le panneau de droite porte les onglets « Talents | Sorts » à la place du ruban « Talents ».
 - État `creneaux` (`progression-depense-d-experience-creneaux`) : niveau 2, l'emplacement « (Au choix) » pressé déplie
@@ -137,15 +137,15 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 
 ## progression-changement-de-carriere
 - Niveau 2 achevé : le chemin des quatre niveaux en stations, le niveau inférieur et le suivant pressables à
-  100 PX, le niveau 4 hors d'atteinte (LDB 07 l.137) ; la page du niveau suivant (« Devenir Maîtresse Sorcière
-  100 PX ») ; une autre carrière par Classe avec son prix (LDB 07 l.144 ; `src/engine/advancement.ts:230-253`).
+  100 PX, le niveau 4 hors d'atteinte (LDB 07 l.141) ; la page du niveau suivant (« Devenir Maîtresse Sorcière
+  100 PX ») ; une autre carrière par Classe avec son prix (LDB 07 l.148 ; `src/engine/advancement.ts:230-253`).
   Panneau fermé par la croix.
 - Changement voulu de l'image : la station 4, hors d'atteinte, dit au survol « saut de niveau impossible (option MJ
   requise) » (texte du noyau, `src/engine/advancement.ts:230-253`).
 - État `saut` (`progression-changement-de-carriere-saut`) : règle optionnelle `progression-saut-de-niveau` active
-  (`src/data/reglesOptionnelles.json:818` ; LDB 07 l.140, l.148) : toute station se presse, la page est celle du
+  (`src/data/reglesOptionnelles.json:818` ; LDB 07 l.144, l.148) : toute station se presse, la page est celle du
   niveau visé, « Autre carrière » offre le choix du niveau d'arrivée (`changerDeCarriere(membreId, newCareer, newLevel)`).
-- À valider : seules les carrières du Livre de base listées ; la restriction des Sorciers (LDB 07 l.148) n'est pas
+- À valider : seules les carrières du Livre de base listées ; la restriction des Sorciers (LDB 07 l.152) n'est pas
   vérifiée par le noyau, donc pas dessinée ; plaque de confirmation de la colonne Carrière non dessinée.
 
 ## fiche-possessions

@@ -1640,7 +1640,7 @@ export function ecartDeCoPresenceDesBornes(v: {
  * ORDRE INERTE : les fourchettes sont triées par `min` avant mesure — les deux bornes étant
  * authorées, réordonner les rangées au Codex ne change RIEN au tirage, et ne doit donc rien refuser.
  * `jusqua: 'ouverte'` = la dernière fourchette n'a PAS de plafond (`max: null`, cf. la bande
- * « 71 et + », LDB 07 l.70) ; sinon la borne haute exacte est exigée. `depuis: 'ouverte'` = la
+ * « 71 et + », LDB 07 l.74) ; sinon la borne haute exacte est exigée. `depuis: 'ouverte'` = la
  * première n'a PAS de plancher (`min: null`, « 50 ou moins », MDG 14 l.199) ; sinon la borne basse
  * exacte est exigée.
  */

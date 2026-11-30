@@ -56,7 +56,7 @@ function talentCost(n: number): number {
   return coutDuTalent(h, 'sang-froid');
 }
 
-describe('coutDeLAugmentation — Tableau de Coût (LDB 07 l.51-70), verbatim', () => {
+describe('coutDeLAugmentation — Tableau de Coût (LDB 07 l.55-74), verbatim', () => {
   it('Caractéristique : coûts par bande (déjà-achetées → coût de la prochaine)', () => {
     expect(advanceCost(0, 'caracteristique')).toBe(25); // bande 0 à 5
     expect(advanceCost(5, 'caracteristique')).toBe(25);
@@ -76,14 +76,14 @@ describe('coutDeLAugmentation — Tableau de Coût (LDB 07 l.51-70), verbatim', 
     expect(advanceCost(25, 'competence')).toBe(40);
     expect(advanceCost(71, 'competence')).toBe(440);
   });
-  it('hors carrière : coût DOUBLE (LDB 07 l.91)', () => {
+  it('hors carrière : coût DOUBLE (LDB 07 l.95)', () => {
     expect(advanceCost(0, 'caracteristique', false)).toBe(50);
     expect(advanceCost(0, 'competence', false)).toBe(20);
     expect(advanceCost(11, 'caracteristique', false)).toBe(80);
   });
 });
 
-describe('Détection in-carrière (LDB 07 l.91 : hors-carrière → coût ×2)', () => {
+describe('Détection in-carrière (LDB 07 l.95 : hors-carrière → coût ×2)', () => {
   it('inCareerChar : vrai si la clé de la Caractéristique est listée au Niveau', () => {
     const chars: CharKey[] = ['capacite-de-tir', 'intelligence', 'sociabilite']; // Niveau « Pamphlétaire »
     expect(inCareerChar(chars, 'capacite-de-tir')).toBe(true);
@@ -154,7 +154,7 @@ describe('Achat un par un (mutation du héros, PX déduits)', () => {
     expect(h.talents.find((t) => t.talentId === 'sang-froid')!.times).toBe(2);
     expect(h.xp).toBe(1000 - 100 - 200);
   });
-  it('buyTalent : le coût compte les acquisitions du Talent, toutes utilisations (LDB 07 l.105 ; LDB 10 l.17-18)', () => {
+  it('buyTalent : le coût compte les acquisitions du Talent, toutes utilisations (LDB 07 l.109 ; LDB 10 l.17-18)', () => {
     const h = hero(1000);
     h.talents.push({ talentId: 'haine', spec: 'peau-verte', times: 1 });
     expect(buyTalent(h, 'haine', 'mort-vivant')).toEqual({ ok: true, cost: 200 });
@@ -166,7 +166,7 @@ describe('Achat un par un (mutation du héros, PX déduits)', () => {
   });
 });
 
-describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', () => {
+describe('Compléter / Changer de Carrière (LDB 07 l.115-144, LDB 07 l.148)', () => {
   // Carrière factice à 2 niveaux : 9 compétences au Niveau 1, 2 talents.
   // Les fixtures utilisent les MÊMES ids ('s1'…, 't1'…) que `completedHero` : la comparaison est par id.
   const LEVELS: (EmplacementsDuNiveau & Pick<CareerLevelData, 'characteristics'>)[] = [
@@ -266,7 +266,7 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
     });
     expect(validateCareerChange(h, 'Test', 3, { completed: true, sameClass: true, targetLevelExists: true }).ok).toBe(false); // saut
   });
-  it('validateCareerChange : autre carrière → niveau 1 imposé (LDB 07 l.144), +100 hors Classe', () => {
+  it('validateCareerChange : autre carrière → niveau 1 imposé (LDB 07 l.148), +100 hors Classe', () => {
     const h = completedHero(500);
     expect(validateCareerChange(h, 'Érudit', 2, { completed: true, sameClass: true, targetLevelExists: true }).ok).toBe(false);
     expect(validateCareerChange(h, 'Érudit', 1, { completed: true, sameClass: true, targetLevelExists: true }).cost).toBe(100);
@@ -320,7 +320,7 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
   });
 });
 
-describe('mentorBlocks — Augmentation hors carrière + mentor (LDB 07 l.89)', () => {
+describe('mentorBlocks — Augmentation hors carrière + mentor (LDB 07 l.93)', () => {
   it('bloque une Augmentation hors carrière quand la règle est active et sans mentor', () => {
     expect(mentorBlocks(false, true, false)).toBe(true); // hors carrière, règle ON, pas de mentor
     expect(mentorBlocks(false, true, true)).toBe(false); // mentor présent

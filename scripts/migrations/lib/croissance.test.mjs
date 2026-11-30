@@ -135,7 +135,7 @@ test('refus DOUBLE dont une SEULE ligne porte une réf : l’autre est ROUGE, no
 test('chaque ligne de refus porte SA réf → aucune ROUGE ; l’en-tête générique ne compte pas', () => {
   const sortie = [
     'FIDÉLITÉ AU SOURCE ROMPUE — rien n’est écrit (2) :',
-    '  advancementCosts.json : 16 bande(s) ≠ 15 — table CLOSE, LDB 07 l.56-70',
+    '  advancementCosts.json : 16 bande(s) ≠ 15 — table CLOSE, LDB 07 l.60-74',
     '  weather.json : 5 saison(s) ≠ 4 — table CLOSE, EDOC 08 l.52-59',
   ].join('\n');
   assert.deepEqual(refusSansReference(sortie, porteRef), []);

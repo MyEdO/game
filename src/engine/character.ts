@@ -428,7 +428,7 @@ function designerLeTalentDeCarriere(hero: Combatant, careerId: string, levels: r
 }
 
 /** L'emplacement à choix non désigné `slot` de `hero` désigné d'un candidat (`candidatsDuSlot`) qu'aucun autre
- *  emplacement de son Niveau ne tient, tiré sur `rng` ; sans candidat libre : `undefined`. LDB 07 l.76 */
+ *  emplacement de son Niveau ne tient, tiré sur `rng` ; sans candidat libre : `undefined`. LDB 07 l.80 */
 function designerLeJoker(hero: Combatant, careerId: string, slot: CareerSlot, slots: CareerSlot[], rng: RNG): RefDesignee | undefined {
   const pris = prisParLesAutres(slot, slots, designationsFor(hero, careerId));
   const cle = tirerUn(candidatsDuSlot(slot).filter((k) => !pris.has(k)), rng);
@@ -438,7 +438,7 @@ function designerLeJoker(hero: Combatant, careerId: string, slot: CareerSlot, sl
   return ref;
 }
 
-/** Le Niveau `niveau` de la carrière `careerId` de `hero` achevé par achats (LDB 07 l.124) : chaque Caractéristique de
+/** Le Niveau `niveau` de la carrière `careerId` de `hero` achevé par achats (LDB 07 l.128) : chaque Caractéristique de
  *  carrière disponible portée à `careerCompletionAdvances(niveau)` Augmentations ; autant de Compétences de carrière,
  *  les plus augmentées d'abord, jusqu'à `CAREER_SKILLS_ADVANCED` (un emplacement à choix non désigné est désigné au dé,
  *  `designerLeJoker`) ; faute d'en tenir un, un Talent du Niveau tiré au dé (`talentTire`). Chaque tirage prend son flux
@@ -465,7 +465,7 @@ function acheverLeNiveau(hero: Combatant, careerId: string, levels: readonly Car
   }
   if (tientUnTalentDuNiveau(hero, talentSlots(levels, niveau), designationsFor(hero, careerId))) return;
   const talent = talentTire(hero, talentSlots(levels, niveau), [], fluxDuNiveau(seed, niveau, 'talent'));
-  if (!talent || !acquerirTalent(hero, talent)) throw new Error(`Niveau ${niveau} de « ${careerId} » : aucun Talent du Niveau n'est acquérable (LDB 07 l.124 ; LDB 10 l.18).`);
+  if (!talent || !acquerirTalent(hero, talent)) throw new Error(`Niveau ${niveau} de « ${careerId} » : aucun Talent du Niveau n'est acquérable (LDB 07 l.128 ; LDB 10 l.18).`);
   designerLeTalentDeCarriere(hero, careerId, levels, niveau, talent);
 }
 
@@ -478,7 +478,7 @@ export function createHero(opts: CreateHeroOptions): Combatant {
   const specChoices = opts.specChoices ?? {};
   const niveau = opts.careerLevel ?? 1;
   if (!findCareerById(opts.careerId)) throw new Error(`Carrière inconnue : ${opts.careerId}`);
-  if (!levels.some((l) => l.level === niveau)) throw new Error(`Niveau ${niveau} absent de la carrière « ${opts.careerId} » (LDB 07 l.137).`);
+  if (!levels.some((l) => l.level === niveau)) throw new Error(`Niveau ${niveau} absent de la carrière « ${opts.careerId} » (LDB 07 l.141).`);
 
   // 3) Attributs : base d'espèce + 2d10 (rang 0 : sans relance, LDB 05 l.341), ou saisie manuelle.
   const chars = rollCharacteristics(sp, fluxDeCreation(opts.seed, 'caracteristiques', 0));
@@ -569,7 +569,7 @@ export function createHero(opts: CreateHeroOptions): Combatant {
   }
   if (chosenTalent) designerLeTalentDeCarriere(heroSoFar, opts.careerId, levels, 1, chosenTalent);
 
-  // Niveaux franchis : chacun achevé par achats, puis le suivant commencé. LDB 07 l.124, l.137
+  // Niveaux franchis : chacun achevé par achats, puis le suivant commencé. LDB 07 l.128, l.141
   for (let n = 1; n < niveau; n++) acheverLeNiveau(heroSoFar, opts.careerId, levels, n, opts.seed);
 
   // Sorts de Magie mineure (LDB 10 l.714).

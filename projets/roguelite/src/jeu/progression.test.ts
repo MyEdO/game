@@ -83,7 +83,7 @@ describe('progression 4e : pas de +5', () => {
 });
 
 describe('progression : plan conseillé', () => {
-  it('en 4e le plan apprend le Talent du niveau et paie les achats annoncés. LDB 07 l.124 ; LDB 10 l.891', () => {
+  it('en 4e le plan apprend le Talent du niveau et paie les achats annoncés. LDB 07 l.128 ; LDB 10 l.891', () => {
     const { e, h } = soldat4e(20_000);
     h.c.talents = [{ talentId: 'oreille-absolue', times: 1 }];
     h.c.skills.push({ id: 'divertissement', spec: 'chant', characteristic: 'sociabilite', advances: 5 });

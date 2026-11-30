@@ -241,7 +241,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   ecrireLHistorique: (membreId: IdDeMembre, patch: { motivation?: TexteLibre; ambitionShort?: TexteLibre; ambitionLong?: TexteLibre }) => void;
   /** Entraîne une prothèse portée par dépense de PX (Fausse jambe → réapprendre l'Esquive, 200 PX, LDB 73). */
   entrainerLaProthese: (uid: IdDObjet) => void;
-  /** Change de Carrière/Niveau (validation LDB 07 l.137 / LDB 08 : complétion, +100 hors Classe). */
+  /** Change de Carrière/Niveau (validation LDB 07 l.141 / LDB 08 : complétion, +100 hors Classe). */
   changerDeCarriere: (membreId: IdDeMembre, newCareer: IdDeCarriere, newLevel: number) => void;
   /** Le clic de la case `pt`, sur ce que le geste y désigne (`entite`), le combat lu dans `battle`. En combat, un
    *  combattant désigné se joue par `cliquerLeCombattant` (le mode de ciblage, le Tir rapide de la pause de Round), une

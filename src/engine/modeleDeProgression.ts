@@ -8,7 +8,7 @@ import type { Combatant } from './types';
 
 export type CleDeProgression = '4e' | '5e';
 
-/** Critère du passage au niveau suivant de la carrière : complétion du niveau (LDB 07 l.124), ou cases cochées depuis
+/** Critère du passage au niveau suivant de la carrière : complétion du niveau (LDB 07 l.128), ou cases cochées depuis
  *  l'entrée au niveau, `seuils[niveau - 1]` (CRB 048 l.45). `cout` : PX du passage. */
 export type PassageDeNiveau =
   | { type: 'completion'; cout: number }
@@ -57,13 +57,13 @@ export interface ModeleDeProgression {
 
 export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeProgression>> = {
   '4e': {
-    pas: 1, // LDB 07 l.47
-    coutDuTalent: { base: 100, parPrise: 100 }, // LDB 07 l.105
-    porteeDesTalents: 'niveau', // LDB 07 l.103
-    horsCarriere: { coefficient: 2, competencesAvancees: true }, // LDB 07 l.91
-    passage: { type: 'completion', cout: 100 }, // LDB 07 l.118, l.124
-    changement: { complete: 100, incomplet: 200, autreClasse: 100, descente: true }, // LDB 07 l.118, l.137, l.144
-    reglesOptionnelles: true, // LDB 07 l.89, l.140
+    pas: 1, // LDB 07 l.51
+    coutDuTalent: { base: 100, parPrise: 100 }, // LDB 07 l.109
+    porteeDesTalents: 'niveau', // LDB 07 l.107
+    horsCarriere: { coefficient: 2, competencesAvancees: true }, // LDB 07 l.95
+    passage: { type: 'completion', cout: 100 }, // LDB 07 l.122, l.128
+    changement: { complete: 100, incomplet: 200, autreClasse: 100, descente: true }, // LDB 07 l.122, l.141, l.148
+    reglesOptionnelles: true, // LDB 07 l.93, l.144
     conserverLesApparences: true, // LDB 08 l.93-101
     entrainement: { tuteur: { type: 'tirage', des: 1, faces: 10 }, avancee: 2 }, // LDB 23 l.136
     apprentissage: { test: true, premierNiveauSeul: false, tuteur: { des: 2, faces: 10, parTranche: 100 } }, // LDB 23 l.66-72

@@ -425,9 +425,9 @@ Les prêtres de Myrmidia de l'Ordre de la Lance Vertueuse et de l'Ordre de la Fu
 | SCHÉMA DE PROGRESSION DU PRÊTRE DE MYRMIDIA |    |   |   |   |    |     |     |    |     |
 |---------------------------------------------|----|---|---|---|----|-----|-----|----|-----|
 | CC                                          | CT | F | E | I | Ag | Dex | Int | FM | Soc |
-|                                             |    |   |   |   |    |     |     |    |     |
+| h                                           |    | ④ |   | ② | ③  |     | h   |    | h   |
 
-h h h
+
 
 ## **Évolution de Carrière**
 
@@ -439,7 +439,7 @@ h h h
 
 **Possessions :** justaucorps de cuir, symbole de Myrmidia, lance, livre saint myrmidéen, robes blanches
 
-#### **Prêtre de Myrmidia – Argent 3**
+#### ② **Prêtre de Myrmidia – Argent 3**
 
 **Compétences :** Charme, Corps à Corps (Au choix), Divertissement (Discours), Guérison, Intuition, Projectiles (Au choix)
 
@@ -447,13 +447,13 @@ h h h
 
 **Possessions :** bouclier, plastron et heaume
 
-#### **Prêtre sergent – Argent 4**
+#### ③ **Prêtre sergent – Argent 4**
 
 **Compétences :** Corps à Corps (Au choix), Métier (Forgeron ou Armurier), Recherche, Savoir (Au choix) **Talents :** Âme pure, Cœur vaillant, Studieux, Visions sacrées
 
 **Possessions :** armure de plates complète
 
-#### **Prêtre capitaine – Argent 5**
+#### ④ **Prêtre capitaine – Argent 5**
 
 **Compétences :** Chevaucher (Cheval), Soin aux animaux **Talents :** Combat instinctif, Maîtrise du combat, Sans
 

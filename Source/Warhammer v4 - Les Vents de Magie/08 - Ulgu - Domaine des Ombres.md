@@ -58,10 +58,10 @@ Les umbramanciens sont des personnes méfiantes qui ne se fient pas à ce qu'ell
 
 – magister Reiner Starke, patriarche de l'Ordre Gris
 
-| SCHÉMA DE PROGRESSION DE L'UMBRAMANCIEN |    |   |   |   |    |     |     |    |     |  |
-|-------------------------------|----|---|---|---|----|-----|-----|----|-----|--|
-| CC                            | CT | F | E | I | Ag | Dex | Int | FM | Soc |  |
-|                               |    |   |   |   |    |     | h   | h   | h   |  |
+| SCHÉMA DE PROGRESSION DE L'UMBRAMANCIEN |    |   |   |   |    |     |     |    |     |
+|-----------------------------------------|----|---|---|---|----|-----|-----|----|-----|
+| CC                                      | CT | F | E | I | Ag | Dex | Int | FM | Soc |
+| ③                                       |    |   |   | ② | ④  |     | h   | h  | h   |
 
 # **Évolution de Carrière**
 
@@ -73,7 +73,7 @@ Les umbramanciens sont des personnes méfiantes qui ne se fient pas à ce qu'ell
 
 **Possessions :** grimoire, cape avec capuchon, bâton
 
-#### **Umbramancien – Argent 3**
+#### ② **Umbramancien – Argent 3**
 
 **Compétences :** Calme, Charme, Divertissement (Interprétation), Intimidation, Langue (au choix), Ragot
 
@@ -81,13 +81,13 @@ Les umbramanciens sont des personnes méfiantes qui ne se fient pas à ce qu'ell
 
 **Possessions :** licence magique, robe fonctionnelle
 
-#### **Gardien Gris – Or 1**
+#### ③ **Gardien Gris – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Évaluation, Recherche, Savoir (Politique) **Talents :** Baratiner, Diction instinctive, Imitation, Perception de la magie
 
 **Possessions :** apprenti, cheval de guerre léger, objet magique, robe ordinaire
 
-#### **Seigneur Gris – Or 2**
+#### ④ **Seigneur Gris – Or 2**
 
 **Compétences :** Langue (au choix), Savoir (au choix)
 

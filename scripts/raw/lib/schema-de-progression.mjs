@@ -1,0 +1,124 @@
+// SCHÉMA DE PROGRESSION d'une Carrière (LDB 07 l.45, CRB `018 - Class and Careers.md` l.41) : la table
+// imprimée de ses dix Caractéristiques, chacune marquée du niveau de Carrière qui l'ouvre. SEULE
+// définition de sa FORME au `Source/` (#5362) ; ses consommateurs partagent celle-ci — la réparation
+// `scripts/raw/reparer-schemas-de-progression.mjs` l'écrit, la famille `schema-de-progression` de
+// `scripts/raw/check-source-tables.mjs` la juge. Module PUR, chargé tel quel par Node nu. Code du
+// détecteur : `scripts/guards/lib/corpusDesComptes.mts:124`.
+//
+// FORME CANONIQUE : la rangée des dix en-têtes, son séparateur, puis la rangée des marqueurs ; une
+// bannière imprimée dans la table (titre en bandeau, VDM `03` l.158, AA `04` l.181) la précède avec son
+// propre séparateur, et `parseTable` l'absorbe en `titre`. Marqueurs : `h` ou `H` tels qu'imprimés au
+// Niveau 1, `②`, `③`, `④` aux Niveaux 2, 3 et 4, cellule vide ailleurs.
+
+/** @typedef {import('../../../src/data/schemas/source/decoupe.ts').TableParse} TableParse */
+
+/** Les dix en-têtes imprimés, dans l'ordre de `CHAR_KEYS` (`src/engine/types.ts`) : VF, VO, et la VO
+ *  qui imprime `Agi` (ADE III `33` l.25, `72` l.11). */
+export const EN_TETES_DE_SCHEMA = /** @type {const} */ ([
+  ['CC', 'CT', 'F', 'E', 'I', 'Ag', 'Dex', 'Int', 'FM', 'Soc'],
+  ['WS', 'BS', 'S', 'T', 'I', 'Ag', 'Dex', 'Int', 'WP', 'Fel'],
+  ['WS', 'BS', 'S', 'T', 'I', 'Agi', 'Dex', 'Int', 'WP', 'Fel'],
+])
+
+/** Glyphe imprimé du Niveau 1 (police `crossbatstfb`), tel que le livre le compose. */
+export const MARQUES_DE_NIVEAU_1 = /** @type {const} */ (['h', 'H'])
+
+/** Glyphe des Niveaux 2, 3 et 4 : l'icône vectorielle imprimée n'a aucun caractère, ce chiffre cerclé la dit. */
+export const GLYPHES_DE_NIVEAU = /** @type {const} */ ({ 2: '②', 3: '③', 4: '④' })
+
+/** Un marqueur tel que le relevé PDF le rend : glyphe du Niveau 1, niveau 2 à 4, ou rien.
+ * @typedef {(typeof MARQUES_DE_NIVEAU_1)[number] | 2 | 3 | 4 | null} Marque
+ */
+
+/** Le texte d'un marqueur au `Source/`. PURE.
+ * @param {Marque} m
+ * @returns {string}
+ */
+export const glypheDe = (m) => (m == null ? '' : typeof m === 'string' ? m : GLYPHES_DE_NIVEAU[m])
+
+/** Le niveau (1 à 4) qu'un texte de cellule marque, `null` pour une cellule vide, `undefined` pour tout
+ *  autre texte. PURE.
+ * @param {string} cellule
+ * @returns {1 | 2 | 3 | 4 | null | undefined}
+ */
+export function niveauDeCellule(cellule) {
+  const c = cellule.trim()
+  if (c === '') return null
+  if (/** @type {readonly string[]} */ (MARQUES_DE_NIVEAU_1).includes(c)) return 1
+  const n = Object.entries(GLYPHES_DE_NIVEAU).find(([, g]) => g === c)?.[0]
+  return n == null ? undefined : /** @type {2 | 3 | 4} */ (Number(n))
+}
+
+/** Les dix en-têtes qu'OUVRE une rangée de cellules — cellules vides écartées, `<br>` ouvert —, et le
+ *  DÉBORD qui les suit (texte voisin que l'extraction a versé dans la table, ADE I `07` l.140), ou
+ *  `null`. Reconnaît l'en-tête soudé d'une extraction (`CT<br>F<br>…<br>FM`, AA `04` l.183). PURE.
+ * @param {readonly string[]} cellules
+ * @returns {{ enTetes: readonly string[], debord: string[] } | null}
+ */
+export function lireEnTetes(cellules) {
+  const mots = cellules.flatMap((c) => c.split(/<br\s*\/?>/i)).map((c) => c.trim()).filter(Boolean)
+  const enTetes = EN_TETES_DE_SCHEMA.find((e) => e.every((x, i) => x === mots[i]))
+  return enTetes == null ? null : { enTetes, debord: mots.slice(enTetes.length) }
+}
+
+/**
+ * Une table est-elle un schéma de progression, en forme ou cassé : ses en-têtes, ou l'une de ses rangées
+ * (en-tête imprimé sous les marqueurs, VDM `03` l.60), portent les dix en-têtes ; une autre rangée ne
+ * porte que des marqueurs ; aucune cellule ne porte de chiffre — le profil d'un PNJ ou d'un prétiré,
+ * aux mêmes en-têtes, porte des valeurs. PURE.
+ * @param {TableParse} table
+ * @returns {boolean}
+ */
+export function estSchemaDeProgression(table) {
+  const rangees = [table.headers, ...table.rows]
+  return (
+    rangees.some((r) => lireEnTetes(r) != null) &&
+    rangees.some((r) => r.some((c) => c.trim() !== '') && r.every((c) => niveauDeCellule(c) !== undefined)) &&
+    !rangees.some((r) => r.some((c) => /[0-9]/.test(c)))
+  )
+}
+
+/**
+ * Ce qui écarte un schéma de progression de sa forme canonique, ou `null` : dix en-têtes en en-tête, une
+ * seule rangée de dix cellules, trois marqueurs du Niveau 1, un `②`, un `③`, un `④`, le reste vide. PURE.
+ * @param {TableParse} table
+ * @returns {string | null}
+ */
+export function defautDeSchema(table) {
+  const lu = lireEnTetes(table.headers)
+  if (lu == null || lu.debord.length || table.headers.length !== 10) return 'en-tête hors des dix colonnes'
+  if (table.rows.length !== 1) return `${table.rows.length} rangée(s) au lieu d'une rangée de marqueurs`
+  const [rangee] = table.rows
+  if (rangee.length !== 10) return `rangée de ${rangee.length} cellules au lieu de 10`
+  const niveaux = rangee.map(niveauDeCellule)
+  const etrangere = rangee.find((_, i) => niveaux[i] === undefined)
+  if (etrangere != null) return `cellule « ${etrangere} » hors des marqueurs`
+  /** @param {number} n */
+  const compte = (n) => niveaux.filter((x) => x === n).length
+  if (compte(1) !== 3 || compte(2) !== 1 || compte(3) !== 1 || compte(4) !== 1) {
+    return `marqueurs N1×${compte(1)} ②×${compte(2)} ③×${compte(3)} ④×${compte(4)} au lieu de 3+1+1+1`
+  }
+  return null
+}
+
+/** Une rangée de table aux largeurs données. PURE.
+ * @param {readonly string[]} cellules @param {readonly number[]} largeurs
+ * @returns {string}
+ */
+const rangee = (cellules, largeurs) => `| ${cellules.map((c, i) => c.padEnd(largeurs[i])).join(' | ')} |`
+
+/**
+ * Les lignes de la forme canonique d'un schéma : bannière et son séparateur s'il en porte une, les dix
+ * en-têtes, le séparateur s'il n'a pas de bannière, la rangée des marqueurs. PURE.
+ * @param {{ banniere?: string, enTetes: readonly string[], marques: readonly Marque[] }} schema
+ *   `enTetes` : les dix en-têtes imprimés ; `marques` : un marqueur par colonne, dans leur ordre
+ * @returns {string[]}
+ */
+export function lignesDeSchema({ banniere, enTetes, marques }) {
+  const cellules = marques.map(glypheDe)
+  const tete = banniere == null ? null : [banniere, ...Array(enTetes.length - 1).fill('')]
+  const largeurs = enTetes.map((e, i) => Math.max(e.length, cellules[i].length, tete?.[i].length ?? 0))
+  const separateur = `|${largeurs.map((l) => '-'.repeat(l + 2)).join('|')}|`
+  const corps = [rangee(enTetes, largeurs), rangee(cellules, largeurs)]
+  return tete == null ? [corps[0], separateur, corps[1]] : [rangee(tete, largeurs), separateur, ...corps]
+}

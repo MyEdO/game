@@ -4,7 +4,8 @@
 #   - `bandes` : chaque rangée de valeurs d'un schéma (page PDF, folio imprimé, titre imprimé au-dessus,
 #     `colonnes` = les 10 en-têtes `CC…Soc`, valeur = marqueur imprimé : `"h"`/`"H"` tel que le glyphe
 #     `crossbatstfb` l'imprime, niveau 2/3/4, ou `null`) ;
-#   - `titresDeNiveau` : chaque ligne de titre précédée d'une icône de niveau (2/3/4), ou d'un `h` (1) ;
+#   - `titresDeNiveau` : chaque ligne de titre précédée d'une icône de niveau (2/3/4), ou d'un `h` (1),
+#     avec `glyphe` = le `h`/`H` imprimé au Niveau 1 (`null` aux autres) ;
 #   - `prose` : chaque icône de niveau hors aplat, hors titre et hors bande, avec les mots imprimés
 #     juste avant et juste après elle, sur toute page qui porte une bande ou une icône classée ;
 #   - `echecs` : toute lecture refusée, nommée (page, folio, y, motif, candidats) — jamais un saut.
@@ -37,10 +38,10 @@ from pdf_geometrie import POLICE_FOLIO, lire_pages, pdfs_de, police_de, printed_
 COLS = ["CC", "CT", "F", "E", "I", "Ag", "Dex", "Int", "FM", "Soc"]
 
 # En-têtes imprimés de la ligne des 10 colonnes, en CAPITALES et sans blanc, dans l'ordre de `COLS`.
-EN_TETES = ("CCCTFEIAGDEXINTFMSOC", "WSBSSTIAGDEXINTWPFEL")
+EN_TETES = ("CCCTFEIAGDEXINTFMSOC", "WSBSSTIAGDEXINTWPFEL", "WSBSSTIAGIDEXINTWPFEL")
 
 # Police du folio imprimé, par livre, quand ce n'est pas celle de `printed_folio`.
-POLICE_FOLIO_DU_LIVRE = {"core-rulebook-5e": "caslonantique"}
+POLICE_FOLIO_DU_LIVRE = {"core-rulebook-5e": "caslonantique", "lustria": "caslonantique", "deft-steps-light-fingers": "minionpro"}
 
 # Nuanciers MESURÉS des marques de niveau, par livre — un `LTRect` est une marque s'il tombe à moins
 # de `SWATCH_MAX` d'un de ces échantillons. Deux familles cohabitent : les livres qui impriment les
@@ -60,6 +61,8 @@ SWATCHES = [
     (4, (0.964, 0.84, 0.216), "or (CRB folio 45)"),
 ]
 SWATCH_MAX = 0.06
+# Part d'aire repeinte qui cache un aplat (`visibles`) : mesurée à 0,935 (Lustria folio 198).
+MASQUE_MIN = 0.9
 
 # Icônes de niveau MESURÉES (LDB folio 53, Aux Armes folio 11) : `LTCurve` pleine et noire, signée par
 # son nombre de points et sa taille (pt). Le niveau 3 porte en plus trois petits rectangles (< 3 pt),
@@ -210,6 +213,20 @@ def page_titles(chars):
     return [(y, s) for y, s, _ in out]
 
 
+def recouvrement(dessous, dessus):
+    """Part de l'aire de `dessous` que `dessus` recouvre (0 à 1)."""
+    l = max(0.0, min(dessous.x1, dessus.x1) - max(dessous.x0, dessus.x0))
+    h = max(0.0, min(dessous.y1, dessus.y1) - max(dessous.y0, dessus.y0))
+    return l * h / (dessous.width * dessous.height)
+
+
+def visibles(aplats):
+    """Les aplats que la page MONTRE, dans leur ordre de dessin : un aplat repeint par un aplat dessiné après
+    lui sur au moins `MASQUE_MIN` de son aire est caché (Lustria folio 198, colonne I : argent sous cuivre,
+    seul le liseré de 0,5 pt en dépasse, et la forme imprimée dedans est celle du cuivre)."""
+    return [a for i, a in enumerate(aplats) if not any(recouvrement(a, b) >= MASQUE_MIN for b in aplats[i + 1 :])]
+
+
 def cluster_bands(rects):
     """Regroupe les aplats en BANDES par y (tolérance 2 pt — l'arrondi seul coupait 389,49/389,51).
 
@@ -358,7 +375,7 @@ def read_book(book_id, pdf_path, pages):
             for o in page.rects
             if o.fill and 15 < o.width < 40 and 6 < o.height < 30 and mark_level(o.non_stroking_color)
         ]
-        bands = cluster_bands(aplats)
+        bands = cluster_bands(visibles(aplats))
         formes = [o for o in page.courbes if est_forme(o)]
         glyphs = [o for o in chars if "crossbat" in (o.fontname or "").lower() and o.get_text().strip()]
         # Page de marqueurs = page qui porte une bande ou une icône classée. Ailleurs, une forme pleine et
@@ -380,6 +397,10 @@ def read_book(book_id, pdf_path, pages):
             centers = column_centers(chars, top)
             dedans = [f for f in formes if any(contient(r, f) for r in rs)]
             lues.update(id(f) for f in dedans)
+            # Aucun aplat de la bande ne porte d'icône : ce sont les fonds de rangée d'un tableau, teints
+            # comme l'argent (ADE III folios 14 et 37), pas un schéma.
+            if not dedans:
+                continue
             if centers is None:
                 echec(y, f"bande sans en-tête {' / '.join(EN_TETES)} calibrable", [teinte(r.non_stroking_color) for r in rs])
                 continue
@@ -440,7 +461,7 @@ def read_book(book_id, pdf_path, pages):
                 if niveau is None:
                     echec(o.y0, "forme non classée devant un titre", [signature(o), titre_de_ligne(droite)])
                     continue
-                titres.append((cle, {"page": page.numero, "folio": folio, "texte": titre_de_ligne(droite), "niveau": niveau}))
+                titres.append((cle, {"page": page.numero, "folio": folio, "texte": titre_de_ligne(droite), "niveau": niveau, "glyphe": o.get_text() if est_glyphe else None}))
             elif est_glyphe:
                 continue
             elif niveau is None:

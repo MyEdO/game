@@ -500,7 +500,7 @@ export function refusDeConfirmerLActivite(s: EtatDInterlude, pa: ConfirmationDAc
     ?? (pa.costBrass ? refusDeBourse(h, fromBrass(pa.costBrass), 'if.reputationPurseKo') : null);
 }
 
-/** Compétence de Carrière qui sert à Gagner de l'argent (dette `4e/activites#revenus`). LDB 07 l.82, LDB 08 l.110 */
+/** Compétence de Carrière qui sert à Gagner de l'argent (dette `4e/activites#revenus`). LDB 07 l.86, LDB 08 l.110 */
 export function incomeSkillOf(h: Combatant): string {
   const lvl1 = levelsForCareer(h.career ?? '')[0];
   const ids = (lvl1?.skills ?? []).map(advancementBaseId).filter((x): x is string => !!x); // AdvancementRef → skillId

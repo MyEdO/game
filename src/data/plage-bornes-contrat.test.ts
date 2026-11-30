@@ -213,7 +213,7 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
 
   it('E — une borne `null` ne s’admet qu’à travers `plageOuverteSchema`, composé aux positions NOMMÉES, et la donnée n’en porte qu’à elles', () => {
     // Une bande ouverte est une borne que le livre n'imprime pas ; le lookup l'ouvre (`tableOuverte`,
-    // `src/engine/tables.ts`). LDB 07 l.49, l.70 ; MDG 15 l.383 ; MDG 12 l.129 ; AA 10 l.127 ;
+    // `src/engine/tables.ts`). LDB 07 l.53, l.74 ; MDG 15 l.383 ; MDG 12 l.129 ; AA 10 l.127 ;
     // MDG 13 l.71, l.75, l.140, l.316, l.320, l.343, l.380, l.394 ; MDG 14 l.188, l.199 ;
     // MDG 15 l.33, l.37, l.137, l.235 ; VDM 12 l.435 ; AA 07 l.105, l.131, l.157, l.183 ; LDB 40 l.89.
     const bornesOuvertes = new Set<unknown>(Object.values(plageOuverteSchema.shape));

@@ -8,9 +8,9 @@ You can also use XP to change Career, see the *Change Career* Endeavour, page 19
 
 # **Characteristic Advances**
 
-Every Career has an Advance Scheme governing its Characteristic Advances. The Advance Scheme shows your character's 10 Characteristics, 3 marked with h, 1 marked with on a brass background, 1 marked with a on silver, and the last marked on gold.
+Every Career has an Advance Scheme governing its Characteristic Advances. The Advance Scheme shows your character's 10 Characteristics, 3 marked with h, 1 marked with ② on a brass background, 1 marked with a ③ on silver, and the last marked ④ on gold.
 
-The three marked h are Characteristics you can advance in the first level of the Career. When you enter the second level of a career, the Characteristic also becomes available, and so on.
+The three marked h are Characteristics you can advance in the first level of the Career. When you enter the second level of a career, the ② Characteristic also becomes available, and so on.
 
 The XP cost for Characteristic Advances is shown on the **Advancement XP Costs** table. Each Advance you purchase adds +5 to the associated Characteristic. The cost of purchasing Advances for a Characteristic increases depending on how many times you've already advanced that Characteristic.
 

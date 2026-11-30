@@ -83,6 +83,7 @@ import { grasOuvert, prosePrecedenteCoupee, recoller } from './lib/titres-soudes
 import { canoniser, relatifSousRacine } from '../docs/lib/chemin-mesure.mjs'
 import { SOUS_LOT, comptesParFamille } from '../guards/lib/stockDeSites.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
+import { GLYPHES_DE_NIVEAU, MARQUES_DE_NIVEAU_1 } from './lib/schema-de-progression.mjs'
 
 const PDF_LIGNES = join(dirname(fileURLToPath(import.meta.url)), 'lib', 'pdf-lignes.py')
 
@@ -182,11 +183,16 @@ export function clesDeCorps(suivantes) {
   return cles
 }
 
-/** Ligne de titre Markdown : `{ niveau, texte, groupes }` (groupes gras), ou null. PURE. */
+/** Glyphe de niveau en tête d'un titre de niveau de carrière (`#### ② **X**`) : l'icône imprimée, que le
+ *  titre du PDF ne compte pas dans son texte. */
+const GLYPHE_DE_TETE = new RegExp(`^(?:${[...MARQUES_DE_NIVEAU_1, ...Object.values(GLYPHES_DE_NIVEAU)].join('|')})\\s+(?=\\*\\*)`)
+
+/** Ligne de titre Markdown : `{ niveau, texte, groupes }` (groupes gras), glyphe de niveau ôté, ou null. PURE. */
 export function enTete(ligne) {
   const m = /^(#{1,6})\s+(.*)$/.exec(stripSpans(ligne))
   if (!m) return null
-  return { niveau: m[1].length, texte: cleDeTitre(m[2]), groupes: [...m[2].matchAll(/\*\*([^*]+)\*\*/g)].map((g) => cleDeTitre(g[1])) }
+  const corps = m[2].replace(GLYPHE_DE_TETE, '')
+  return { niveau: m[1].length, texte: cleDeTitre(corps), groupes: [...corps.matchAll(/\*\*([^*]+)\*\*/g)].map((g) => cleDeTitre(g[1])) }
 }
 
 /** BANNIÈRE d'une ligne de table (≥ 2 cellules, une seule pleine) : sa clé de titre, ou null. PURE. */

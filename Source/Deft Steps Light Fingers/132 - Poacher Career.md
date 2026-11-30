@@ -20,7 +20,7 @@ Many common folk in the Old World believe that beasts and birds are sent by Taal
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    | h  |   |   |   | h  | h   |     |    |     |
+| ③  | h  |   |   | ④ | h  | h   | ②   |    |     |
 
 ## **Career Path**
 
@@ -30,7 +30,7 @@ Many common folk in the Old World believe that beasts and birds are sent by Taal
 
 **Talents:** Fisherman, Flee!, Strider (Any), Trapper **Trappings:** Cloak, Rod and Line, Selection of Animal Traps, Sling with 10 Stone Bullets
 
-#### **Poacher – Brass 4**
+#### ② **Poacher – Brass 4**
 
 **Skills:** Athletics, Cool, Endurance, Melee (Basic),
 
@@ -40,7 +40,7 @@ Ranged (Bow), Track
 
 **Trappings:** Bed Roll, Bow and Arrow, Tent
 
-#### **Master Poacher – Silver 1**
+#### ③ **Master Poacher – Silver 1**
 
 **Skills:** Animal Care, Animal Training (Any),
 
@@ -52,7 +52,7 @@ Criminal, Fast Shot
 
 **Trappings:** Hunting Hound or Hawk, Quality Weapon
 
-#### **Champion Poacher – Silver 4**
+#### ④ **Champion Poacher – Silver 4**
 
 **Skills:** Intimidate, Lore (Law)
 

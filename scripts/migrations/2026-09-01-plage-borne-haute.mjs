@@ -8,12 +8,12 @@
  * D'OÙ VIENNENT LES `min` — jamais de la POSITION dans le tableau. Chaque valeur est celle IMPRIMÉE
  * par la source, recopiée dans les tables `METEO` / `AUGMENTATIONS` ci-dessous :
  *   - météo : EDOC 08 l.52-59 (« Temps sec | 01-10 | 01-40 | 01-30 | - », etc.) ;
- *   - Augmentations : LDB 07 l.56-70 (« 0 à 5 », « 6 à 10 », … « 71 et + »).
+ *   - Augmentations : LDB 07 l.60-74 (« 0 à 5 », « 6 à 10 », … « 71 et + »).
  * La borne basse reconstruite par position aurait donné les mêmes chiffres ICI, et c'est justement ce
  * qui la rendait indétectable : une rangée réordonnée au Codex changeait la météo tirée sans un mot.
  *
  * `max: null` de la DERNIÈRE bande d'Augmentations : la source imprime « 71 et + » et pose l'absence
- * de plafond (LDB 07 l.49). La borne haute reste donc OUVERTE — on écrit `min: 71`, on n'invente
+ * de plafond (LDB 07 l.53). La borne haute reste donc OUVERTE — on écrit `min: 71`, on n'invente
  * aucun plafond. Le consommateur (`src/engine/advancement.ts`) ouvre cette borne au moment du lookup.
  *
  * ENTRÉES : `src/data/weather.json` et `src/data/advancementCosts.json` — seules données lues/écrites.
@@ -85,8 +85,8 @@ const METEO = {
 };
 
 /**
- * Tableau de Coût des Augmentations, LDB 07 l.56-70 — RECOPIE de la colonne « Augmentations ».
- * `max: null` = « 71 et + » : la source ne pose PAS de plafond (LDB 07 l.49).
+ * Tableau de Coût des Augmentations, LDB 07 l.60-74 — RECOPIE de la colonne « Augmentations ».
+ * `max: null` = « 71 et + » : la source ne pose PAS de plafond (LDB 07 l.53).
  */
 const AUGMENTATIONS = [
   { id: 'adv-0-5', min: 0, max: 5 },
@@ -178,9 +178,9 @@ const augmAPoser = Array.isArray(augm.doc) ? augm.doc.filter((b) => !('min' in b
   if (!augmAPoser) {
     // forme d'après : rien à poser, rien à confronter.
   } else if (bandes.length !== CARDINAUX['advancementCosts.json'].bandes) {
-    ecarts.push(`advancementCosts.json : ${bandes.length} bande(s) ≠ ${CARDINAUX['advancementCosts.json'].bandes} — table CLOSE, LDB 07 l.56-70`);
+    ecarts.push(`advancementCosts.json : ${bandes.length} bande(s) ≠ ${CARDINAUX['advancementCosts.json'].bandes} — table CLOSE, LDB 07 l.60-74`);
   } else if (AUGMENTATIONS.length !== CARDINAUX['advancementCosts.json'].bandes) {
-    ecarts.push(`table AUGMENTATIONS : ${AUGMENTATIONS.length} bande(s) ≠ ${CARDINAUX['advancementCosts.json'].bandes} déclarée(s) — LDB 07 l.56-70`);
+    ecarts.push(`table AUGMENTATIONS : ${AUGMENTATIONS.length} bande(s) ≠ ${CARDINAUX['advancementCosts.json'].bandes} déclarée(s) — LDB 07 l.60-74`);
   } else {
     for (let i = 0; i < AUGMENTATIONS.length; i++) {
       const b = bandes[i];
@@ -226,7 +226,7 @@ if (augmAPoser === 0) {
 } else {
   const apres = augm.doc.map((b, i) => avecMin(b, AUGMENTATIONS[i].min));
   fs.writeFileSync(augm.cible, serializeDataset(apres), 'utf8');
-  rapport.push(`advancementCosts.json : ${augmAPoser} bande(s) × \`min\` (LDB 07 l.56-70)`);
+  rapport.push(`advancementCosts.json : ${augmAPoser} bande(s) × \`min\` (LDB 07 l.60-74)`);
 }
 
 // ---- PREUVE post-écriture : la charge utile est INTACTE, seule `min` s'est ajoutée.

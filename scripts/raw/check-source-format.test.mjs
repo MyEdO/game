@@ -589,33 +589,56 @@ test('titre-de-niveau : l’arbre est VERT — tout titre de niveau de tout doss
 })
 
 test('titre-de-niveau : chaque forme relevée au corpus, réinjectée dans un dossier réel, ROUGIT à sa ligne', () => {
+  // Le titre de Niveau 1 tel que l'extraction l'a rendu ; une forme qui a perdu son `h` rompt aussi le cycle.
   const formes = [
-    (t) => `h ${t}`, (t) => `<sup>h</sup> ${t}`, (t) => t, (t) => `### ${t}`, (t) => `## ${t}`,
-    (t) => `#### <sup>h</sup> ${t}`, (t) => `### <sup>h</sup> ${t}`, (t) => `### h ${t}`,
+    [(t) => `h ${t}`, true], [(t) => `<sup>h</sup> ${t}`, true], [(t) => t, false], [(t) => `### ${t}`, false], [(t) => `## ${t}`, false],
+    [(t) => `#### <sup>h</sup> ${t}`, true], [(t) => `### <sup>h</sup> ${t}`, true], [(t) => `### h ${t}`, true],
   ]
-  for (const forme of formes) {
+  for (const [forme, garde] of formes) {
     let ligne = 0
     const lire = (d) => lireDossier(d).map((f) => (f.nom !== LDB_STATUT ? f : {
       ...f,
       texte: f.texte.split('\n').map((l, j) => {
-        const m = /^#### (\*\*[^*]+ – (?:Bronze|Argent|Or) \d+\*\*)$/.exec(l)
+        const m = /^#### h (\*\*[^*]+ – (?:Bronze|Argent|Or) \d+\*\*)$/.exec(l)
         if (!m || ligne) return l
         ligne = j + 1
         return forme(m[1])
       }).join('\n'),
     }))
     const rouges = titresDeNiveauAll([LDB_DIR], lire)
-    assert.deepEqual(rouges.map((r) => [r.fichier, r.ref.split(' ').slice(0, 3).join(' ')]), [[`${LDB_DIR}/${LDB_STATUT}`, `l.${ligne} hors forme`]], forme('T'))
+    const attendus = [[`${LDB_DIR}/${LDB_STATUT}`, `l.${ligne} hors forme`], ...(garde ? [] : [[`${LDB_DIR}/${LDB_STATUT}`, `l.${ligne} sans glyphe`]])]
+    assert.deepEqual(rouges.map((r) => [r.fichier, r.ref.split(' ').slice(0, 3).join(' ')]), attendus, forme('T'))
   }
 })
 
 test('titre-de-niveau : un titre SOUDÉ à son étiquette rougit ; une ligne de table de profil ne rougit pas', () => {
   const fichiers = [{ nom: '01 - X.md', texte: ['**Pisteur – Argent 1 Compétences :** Chevaucher', '', '| MERCENAIRE EXPÉRIMENTÉ – ARGENT 3 |    |', '|---|---|'].join('\n') }]
-  assert.deepEqual(titresDeNiveauDuDossier(DIR, fichiers, 3), [{ fichier: `${DIR}/01 - X.md`, ref: 'l.1 hors forme : **Pisteur – Argent 1 Compétences :** Chevaucher' }])
+  assert.deepEqual(titresDeNiveauDuDossier(DIR, fichiers, 3), [
+    { fichier: `${DIR}/01 - X.md`, ref: 'l.1 hors forme : **Pisteur – Argent 1 Compétences :** Chevaucher' },
+    { fichier: `${DIR}/01 - X.md`, ref: 'l.1 sans glyphe de niveau : **Pisteur – Argent 1 Compétences :** Chevaucher' },
+  ])
+})
+
+// Cycle de glyphes (#5362), sur les titres réels du Pamphlétaire (LDB `08 - Statut.md`).
+const CYCLE_LDB = ['#### h **Pamphlétaire – Bronze 1**', '#### ② **Agitateur – Bronze 2**', '#### ③ **Fauteur de Troubles – Bronze 3**', '#### ④ **Démagogue – Bronze 5**']
+
+test('titre-de-niveau : le cycle h → ② → ③ → ④ d’un fichier ne rougit pas ; un glyphe manquant ou hors cycle rougit à sa ligne', () => {
+  const dossier = (lignes) => titresDeNiveauDuDossier(DIR, [{ nom: '01 - X.md', texte: lignes.join('\n') }], 3, [])
+  assert.deepEqual(dossier([...CYCLE_LDB, ...CYCLE_LDB]), [])
+  assert.deepEqual(dossier([CYCLE_LDB[0], '#### **Agitateur – Bronze 2**', CYCLE_LDB[2], CYCLE_LDB[3]]), [{ fichier: `${DIR}/01 - X.md`, ref: 'l.2 sans glyphe de niveau : #### **Agitateur – Bronze 2**' }])
+  assert.deepEqual(dossier([CYCLE_LDB[0], CYCLE_LDB[2], CYCLE_LDB[3]]), [{ fichier: `${DIR}/01 - X.md`, ref: 'l.2 niveau 3 où le cycle attend le niveau 2 : #### ③ **Fauteur de Troubles – Bronze 3**' }])
+})
+
+test('titre-de-niveau : l’exemption de CRB `018` l.53 écarte son titre du cycle, et rougit si elle ne couvre pas exactement un titre', () => {
+  const CRB = 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook'
+  const recrue = '#### **Recruit — Brass 5**'
+  const lu = (texte) => titresDeNiveauDuDossier(CRB, [{ nom: '018 - Class and Careers.md', texte }], 3)
+  assert.deepEqual(lu([recrue, '#### h **Agitator — Brass 1**'].join('\n')), [])
+  assert.deepEqual(lu('#### h **Agitator — Brass 1**'), [{ fichier: `${CRB}/018 - Class and Careers.md`, ref: 'exemption qui couvre 0 titre(s) pour 1 : /^#### \\*\\*Recruit — Brass 5\\*\\*$/' }])
 })
 
 test('titre-de-niveau : un livre qui porte des titres de niveau rougit si son niveauDeSection est 4 ou plus', () => {
-  const fichiers = [{ nom: '01 - X.md', texte: '#### **Archer – Argent 3**' }]
+  const fichiers = [{ nom: '01 - X.md', texte: '#### h **Archer – Argent 3**' }]
   assert.deepEqual(titresDeNiveauDuDossier(DIR, fichiers, 3), [])
   assert.deepEqual(titresDeNiveauDuDossier(DIR, fichiers, 4), [{ fichier: DIR, ref: 'niveauDeSection 4 : un titre de niveau de carrière #### y ouvrirait une section' }])
   assert.deepEqual(titresDeNiveauDuDossier(DIR, [{ nom: '01 - X.md', texte: '#### **Archer**' }], 4), [])

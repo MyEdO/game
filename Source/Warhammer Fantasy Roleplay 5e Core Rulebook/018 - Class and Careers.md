@@ -38,15 +38,15 @@ Every Career has four levels, each progressively better than the last. When choo
 
 ## **2. Characteristics**
 
-Every Career has an *Advance Scheme* governing its Characteristic Advances. The Advance Scheme shows your character's ten Characteristics, three marked with h, one marked with on a green background, one marked with a on silver, and the last marked on gold.
+Every Career has an *Advance Scheme* governing its Characteristic Advances. The Advance Scheme shows your character's ten Characteristics, three marked with h, one marked with ② on a green background, one marked with a ③ on silver, and the last marked ④ on gold.
 
-The three marked h are Characteristics you can Advance in the Career's first level. When you enter a Career's second level, the Characteristic also becomes available, and so on. You can Advance any Characteristic at or below your current career level. See page 191 for how to spend XP.
+The three marked h are Characteristics you can Advance in the Career's first level. When you enter a Career's second level, the ② Characteristic also becomes available, and so on. You can Advance any Characteristic at or below your current career level. See page 191 for how to spend XP.
 
 #### **SOLDIER ADVANCE SCHEME**
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  | h  | h |   |   |    |     |     |    |     |
+| h  | h  | h | ③ | ④ |    |     |     | ②  |     |
 
 ## **Career Path**
 
@@ -96,11 +96,11 @@ Advisers provide counsel to those they serve. Well-versed in the social conditio
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   |    | h   | h   |    | h   |
+|    |    |   |   | ② | ④  | h   | h   | ③  | h   |
 
 ## **Career Path**
 
-#### **Aide — Silver 1**
+#### h **Aide — Silver 1**
 
 **Skills:** Bribery, Charm, Evaluate, Gossip, Haggle, Intuition, Lore (Local), ***Lore (Politics)***, Research, Secret Signs (Any One)
 
@@ -108,7 +108,7 @@ Advisers provide counsel to those they serve. Well-versed in the social conditio
 
 **Trappings:** Writing Kit
 
-#### **Adviser — Silver 3**
+#### ② **Adviser — Silver 3**
 
 **Skills:** Consume Alcohol, Cool, Gamble, Intimidate, Language (Classical, Guilder, or Thieves Tongue), Lore (Heraldry)
 
@@ -116,7 +116,7 @@ Advisers provide counsel to those they serve. Well-versed in the social conditio
 
 **Trappings:** Livery
 
-#### **Counsellor — Silver 5**
+#### ③ **Counsellor — Silver 5**
 
 **Skills:** Entertain (Storytelling), Language (Any One), Leadership, Lore (Any One)
 
@@ -124,7 +124,7 @@ Advisers provide counsel to those they serve. Well-versed in the social conditio
 
 **Trappings:** Aide, Quality Clothing
 
-#### **Chancellor — Gold 3**
+#### ④ **Chancellor — Gold 3**
 
 **Skills:** Perform (Dancing), Ride (Horse)
 
@@ -166,11 +166,11 @@ As an Agitator, you can sway crowds in your favour and help your party negotiate
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   | h  |     | h   |    | h   |
+| ③  |    |   |   | ② | h  |     | h   | ④  | h   |
 
 ## **Career Path**
 
-#### **Pamphleteer — Brass 1**
+#### h **Pamphleteer — Brass 1**
 
 **Skills:** Art (Writing), ***Charm***, Consume Alcohol, Entertain (Storytelling), Gossip, Haggle, Lore (Local), Lore (Politics), Trade (Printing), Stealth (Urban)
 
@@ -178,7 +178,7 @@ As an Agitator, you can sway crowds in your favour and help your party negotiate
 
 **Trappings:** Hammer and Nails, Pile of Leaflets, Writing Kit
 
-#### **Agitator — Brass 2**
+#### ② **Agitator — Brass 2**
 
 **Skills:** Cool, Dodge, Gamble, Intuition, Leadership, Melee (Brawling)
 
@@ -186,7 +186,7 @@ As an Agitator, you can sway crowds in your favour and help your party negotiate
 
 **Trappings:** Leather Jack, Sturdy Crate
 
-#### **Rabble Rouser — Brass 3**
+#### ③ **Rabble Rouser — Brass 3**
 
 **Skills:** Athletics, Intimidate, Perception, Ranged (Throwing)
 
@@ -194,7 +194,7 @@ As an Agitator, you can sway crowds in your favour and help your party negotiate
 
 **Trappings:** Hand Weapon, Pamphleteer
 
-#### **Demagogue — Brass 5**
+#### ④ **Demagogue — Brass 5**
 
 **Skills:** Bribery, Lore (Heraldry)
 
@@ -226,11 +226,11 @@ Playing an Apothecary lets you heal or harm with equal skill. You can become an 
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | H |    | h   | h   |    |     |
+|    |    |   | ③ | H |    | h   | h   | ④  | ②   |
 
 ## **Career Path**
 
-#### **Apothecary's Apprentice — Brass 3**
+#### h **Apothecary's Apprentice — Brass 3**
 
 **Skills:** Consume Alcohol, Endurance, Haggle, Heal, Language (Classical), Lore (Chemistry), Lore (Medicine), Perception, ***Trade (Apothecary)***, Trade (Poisoner)
 
@@ -238,7 +238,7 @@ Playing an Apothecary lets you heal or harm with equal skill. You can become an 
 
 **Trappings:** Book (Blank), Leather Jerkin, Pestle and Mortar
 
-#### **Apothecary — Silver 1**
+#### ② **Apothecary — Silver 1**
 
 **Skills:** Charm, Evaluate, Gossip, Language (Guilder), Secret Signs (Guilder), Stealth (Urban)
 
@@ -246,7 +246,7 @@ Playing an Apothecary lets you heal or harm with equal skill. You can become an 
 
 **Trappings:** Guild Licence, Trade Tools (Apothecary)
 
-#### **Master Apothecary — Silver 3**
+#### ③ **Master Apothecary — Silver 3**
 
 **Skills:** Intuition, Leadership, Lore (Science), Research
 
@@ -254,7 +254,7 @@ Playing an Apothecary lets you heal or harm with equal skill. You can become an 
 
 **Trappings:** Apprentice, Book (Apothecary), Workshop (Apothecary)
 
-#### **Apothecary General — Gold 1**
+#### ④ **Apothecary General — Gold 1**
 
 **Skills:** Bribery, Intimidate
 
@@ -284,11 +284,11 @@ This selection of crafts may inspire a trade for your Artisan Character: Armoure
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h | h |   |    | h   |     |    |     |
+|    |    | h | h |   |    | h   | ③   | ④  | ②   |
 
 ## **Career Path**
 
-#### **Apprentice Artisan — Brass 2**
+#### h **Apprentice Artisan — Brass 2**
 
 **Skills:** Art (Any One), Athletics, Consume Alcohol, Cool, Dodge, Haggle, Endurance, Evaluate, Pick Lock, ***Trade (Any One)***
 
@@ -296,7 +296,7 @@ This selection of crafts may inspire a trade for your Artisan Character: Armoure
 
 **Trappings:** Chalk, Leather Jerkin, 1d10 Rags
 
-#### **Artisan — Silver 1**
+#### ② **Artisan — Silver 1**
 
 **Skills:** Charm, Drive, Lore (Local), Gossip, Language (Guilder), Perception
 
@@ -304,7 +304,7 @@ This selection of crafts may inspire a trade for your Artisan Character: Armoure
 
 **Trappings:** Guild Licence, Trade Tools (as Trade)
 
-#### **Master Artisan — Silver 3**
+#### ③ **Master Artisan — Silver 3**
 
 **Skills:** Intuition, Leadership, Research, Secret Signs (Guilder)
 
@@ -312,7 +312,7 @@ This selection of crafts may inspire a trade for your Artisan Character: Armoure
 
 **Trappings:** Apprentice, Workshop (as Trade)
 
-#### **Guildmaster — Gold 1**
+#### ④ **Guildmaster — Gold 1**
 
 **Skills:** Bribery, Intimidate
 
@@ -340,11 +340,11 @@ Artists of all stripes find themselves travelling abroad in search of patronage 
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h |   | h |    | h   |     |    |     |
+|    |    | h |   | h |    | h   | ③   | ④  | ②   |
 
 ## **Career Path**
 
-#### **Apprentice Artist — Brass 2**
+#### h **Apprentice Artist — Brass 2**
 
 **Skills:** ***Art (Any One)***, Charm, Climb, Consume Alcohol, Evaluate, Gossip, Intuition, Lore (Art), Perception, Trade (Art Supplies)
 
@@ -352,7 +352,7 @@ Artists of all stripes find themselves travelling abroad in search of patronage 
 
 **Trappings:** Brush or Chisel or Writing Kit
 
-#### **Artist — Silver 1**
+#### ② **Artist — Silver 1**
 
 **Skills:** Endurance, Entertain (Storytelling), Gamble, Haggle, Lore (Heraldry), Melee (Fencing)
 
@@ -360,7 +360,7 @@ Artists of all stripes find themselves travelling abroad in search of patronage 
 
 **Trappings:** Sling Bag containing Trade Tools (Artist)
 
-#### **Master Artist — Silver 4**
+#### ③ **Master Artist — Silver 4**
 
 **Skills:** Leadership, Lore (Any One), Research, Sleight of Hand
 
@@ -368,7 +368,7 @@ Artists of all stripes find themselves travelling abroad in search of patronage 
 
 **Trappings:** Apprentice, Patron, Workshop (Artist)
 
-#### **Maestro — Gold 2**
+#### ④ **Maestro — Gold 2**
 
 **Skills:** Cool, Secret Signs (Any One)
 
@@ -402,11 +402,11 @@ Playing a Bailiff lets you wield your lord's authority and act in their name. Yo
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   | h |    |     |     |    |     |
+| h  |    | h |   | h |    |     | ④   | ③  | ②   |
 
 ## **Career Path**
 
-#### **Tax Collector — Silver 1**
+#### h **Tax Collector — Silver 1**
 
 **Skills:** Athletics, Cool, Dodge, Endurance, Evaluate, Gossip, ***Intimidate***, Melee (Basic), Perception, Pick Lock
 
@@ -414,7 +414,7 @@ Playing a Bailiff lets you wield your lord's authority and act in their name. Yo
 
 **Trappings:** Hand Weapon, Small Lock Box
 
-#### **Bailiff — Silver 5**
+#### ② **Bailiff — Silver 5**
 
 **Skills:** Bribery, Charm, Haggle, Intuition, Leadership, Lore (Local)
 
@@ -422,7 +422,7 @@ Playing a Bailiff lets you wield your lord's authority and act in their name. Yo
 
 **Trappings:** Leather Jack, 3 Tax Collectors
 
-#### **Reeve — Gold 1**
+#### ③ **Reeve — Gold 1**
 
 **Skills:** Animal Care, Lore (Heraldry), Navigation, Ride (Horse)
 
@@ -430,7 +430,7 @@ Playing a Bailiff lets you wield your lord's authority and act in their name. Yo
 
 **Trappings:** Bailiff, Breastplate, Riding Horse
 
-#### **Magistrate — Gold 2**
+#### ④ **Magistrate — Gold 2**
 
 **Skills:** Language (Classical), Lore (Law)
 
@@ -458,11 +458,11 @@ Beggars live by their wits, the generosity of strangers, and anything they can s
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h |   | h  |     |     |    | h   |
+| ④  |    |   | h | ② | h  |     |     | ③  | h   |
 
 ## **Career Path**
 
-#### **Pauper — Brass 0**
+#### h **Pauper — Brass 0**
 
 **Skills:** ***Charm***, Consume Alcohol, Dodge, Endurance, Gossip, Intuition, Outdoor Survival, Perception, Secret Signs (Vagabond), Stealth (Rural *or* Urban)
 
@@ -470,7 +470,7 @@ Beggars live by their wits, the generosity of strangers, and anything they can s
 
 **Trappings:** Cup, Poor Quality Blanket
 
-#### **Beggar — Brass 1**
+#### ② **Beggar — Brass 1**
 
 **Skills:** Athletics, Cool, Entertain (Acting), Entertain (Any One), Lore (Local), Sleight of Hand
 
@@ -478,7 +478,7 @@ Beggars live by their wits, the generosity of strangers, and anything they can s
 
 **Trappings:** Bowl, Crutch
 
-#### **Master Beggar — Brass 4**
+#### ③ **Master Beggar — Brass 4**
 
 **Skills:** Charm Animal, Haggle, Leadership, Melee (Brawling)
 
@@ -486,7 +486,7 @@ Beggars live by their wits, the generosity of strangers, and anything they can s
 
 **Trappings:** Disguise Kit, Hiding Place, Pauper Follower
 
-#### **Beggar King — Silver 2**
+#### ④ **Beggar King — Silver 2**
 
 **Skills:** Bribery, Intimidate
 
@@ -528,11 +528,11 @@ As a Boatman, you are strong, tough, and accustomed to handling yourself in roug
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h | h |   | h  |     |     |    |     |
+|    |    | h | h | ② | h  | ③   | ④   |    |     |
 
 ## **Career Path**
 
-#### **Boathand — Brass 3**
+#### h **Boathand — Brass 3**
 
 **Skills:** Athletics, Charm, Consume Alcohol, Dodge, Endurance, Gossip, Melee (Brawling), Row, ***Sail***, Swim
 
@@ -540,7 +540,7 @@ As a Boatman, you are strong, tough, and accustomed to handling yourself in roug
 
 **Trappings:** Hand Weapon (Boat Hook), Leather Jack, Pole
 
-#### **Boatman — Silver 1**
+#### ② **Boatman — Silver 1**
 
 **Skills:** Entertain (Storytelling), Haggle, Navigation, Lore (Riverways), Perception, Secret Signs (Guilder)
 
@@ -548,7 +548,7 @@ As a Boatman, you are strong, tough, and accustomed to handling yourself in roug
 
 **Trappings:** Rope, Rowboat
 
-#### **Bargeswain — Silver 2**
+#### ③ **Bargeswain — Silver 2**
 
 **Skills:** Climb, Heal, Intuition, Trade (Boatbuilder)
 
@@ -556,7 +556,7 @@ As a Boatman, you are strong, tough, and accustomed to handling yourself in roug
 
 **Trappings:** Backpack, Trade Tools (Carpenter), Trade Tools (Physician)
 
-#### **Barge Master — Silver 5**
+#### ④ **Barge Master — Silver 5**
 
 **Skills:** Cool, Leadership
 
@@ -592,11 +592,11 @@ Playing a Bounty Hunter lets you track dangerous foes, pursue leads across the O
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   |   | h  |     |     |    |     |
+| h  | ②  | h | ③ |   | h  |     |     | ④  |     |
 
 ## **Career Path**
 
-#### **Thief-taker — Silver 1**
+#### h **Thief-taker — Silver 1**
 
 **Skills:** Athletics, Charm, Cool, Gossip, Haggle, Intuition, ***Melee (Basic)***, Perception, Pick Lock, Stealth (Any One)
 
@@ -604,7 +604,7 @@ Playing a Bounty Hunter lets you track dangerous foes, pursue leads across the O
 
 **Trappings:** Hand Weapon, Leather Jerkin, Rope
 
-#### **Bounty Hunter — Silver 3**
+#### ② **Bounty Hunter — Silver 3**
 
 **Skills:** Bribery, Endurance, Intimidate, Outdoor Survival, Ranged (Crossbow, Entangling, *or* Throwing), Track
 
@@ -612,7 +612,7 @@ Playing a Bounty Hunter lets you track dangerous foes, pursue leads across the O
 
 **Trappings:** 2 Bolas *or* Crossbow with 10 Bolts *or* Lasso, Leather Skullcap, Manacles, Net, Warrant Papers
 
-#### **Master Bounty Hunter — Silver 5**
+#### ③ **Master Bounty Hunter — Silver 5**
 
 **Skills:** Animal Care, Climb, Ride (Horse), Swim
 
@@ -620,7 +620,7 @@ Playing a Bounty Hunter lets you track dangerous foes, pursue leads across the O
 
 **Trappings:** Mail Shirt, Riding Horse
 
-#### **Bounty Hunter General — Gold 1**
+#### ④ **Bounty Hunter General — Gold 1**
 
 **Skills:** Drive, Lore (Law)
 
@@ -652,11 +652,11 @@ Playing a Cavalryman gives you exceptional riding skills, a horse, and formidabl
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  | h  |   |   |   | h  |     |     |    |     |
+| h  | h  | ② |   | ③ | h  |     |     |    | ④   |
 
 ## **Career Path**
 
-#### **Horseman — Silver 3**
+#### h **Horseman — Silver 3**
 
 **Skills:** Animal Care, Charm Animal, Consume Alcohol, Cool, Language (Battle), Melee (Cavalry), Outdoor Survival, Perception, Ranged (Blackpowder *or* Bow), ***Ride (Horse)***
 
@@ -664,7 +664,7 @@ Playing a Cavalryman gives you exceptional riding skills, a horse, and formidabl
 
 **Trappings:** Bow with 10 Arrows *or* Pistol with 10 Shots, Leather Jack, Light Warhorse
 
-#### **Cavalryman — Silver 4**
+#### ② **Cavalryman — Silver 4**
 
 **Skills:** Charm, Endurance, Gamble, Gossip, Melee (Basic), Play (Horn)
 
@@ -672,7 +672,7 @@ Playing a Cavalryman gives you exceptional riding skills, a horse, and formidabl
 
 #### **Trappings:** Breastplate, Open Helm
 
-#### **Cavalry Sergeant — Gold 1**
+#### ③ **Cavalry Sergeant — Gold 1**
 
 **Skills:** Intimidate, Leadership, Lore (Warfare), Ranged (Engineering)
 
@@ -680,7 +680,7 @@ Playing a Cavalryman gives you exceptional riding skills, a horse, and formidabl
 
 **Trappings:** Sash
 
-#### **Cavalry Officer — Gold 2**
+#### ④ **Cavalry Officer — Gold 2**
 
 **Skills:** Intuition, Lore (Heraldry)
 
@@ -704,11 +704,11 @@ A Charlatan builds trust with their victims before selling them something too go
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | h |    | h   |     |    | h   |
+|    |    |   |   | h | ③  | h   | ②   | ④  | h   |
 
 ## **Career Path**
 
-#### **Swindler — Brass 3**
+#### h **Swindler — Brass 3**
 
 **Skills:** ***Charm***, Consume Alcohol, Cool, Entertain (Acting), Entertain (Storytelling), Gamble, Gossip, Haggle, Intuition, Sleight of Hand
 
@@ -716,7 +716,7 @@ A Charlatan builds trust with their victims before selling them something too go
 
 **Trappings:** Deck of Cards, Dice, 2 Sets of Clothing
 
-#### **Charlatan — Brass 5**
+#### ② **Charlatan — Brass 5**
 
 **Skills:** Bribery, Dodge, Evaluate, Language (Thieves Tongue), Perception, Secret Signs (Thief )
 
@@ -724,7 +724,7 @@ A Charlatan builds trust with their victims before selling them something too go
 
 **Trappings:** Forged Document, Colourful Mixtures, Trinkets and Charms, 2 Sets of Quality Clothing
 
-#### **Con Artist — Silver 2**
+#### ③ **Con Artist — Silver 2**
 
 **Skills:** Language (Any One), Lore (Art), Lore (Heraldry), Pick Lock
 
@@ -732,7 +732,7 @@ A Charlatan builds trust with their victims before selling them something too go
 
 **Trappings:** Disguise Kit, Multiple Forged Documents
 
-#### **Scoundrel — Silver 4**
+#### ④ **Scoundrel — Silver 4**
 
 **Skills:** Lore (Genealogy), Research
 
@@ -770,11 +770,11 @@ Playing a Coachman gives you expertise with horses, transport, and blackpowder w
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h |   | h  |     |     | h  |     |
+|    | ②  |   | h | ③ | h  |     |     | h  | ④   |
 
 ## **Career Path**
 
-#### **Postilion — Silver 1**
+#### h **Postilion — Silver 1**
 
 **Skills:** Animal Care, Charm Animal, Climb, ***Drive***, Endurance, Gossip, Melee (Basic), Perception, Play (Horn), Ride (Horse)
 
@@ -782,7 +782,7 @@ Playing a Coachman gives you expertise with horses, transport, and blackpowder w
 
 **Trappings:** Coach Horn, Hat, Leather Jerkin, Warm Coat
 
-#### **Coachman — Silver 2**
+#### ② **Coachman — Silver 2**
 
 **Skills:** Consume Alcohol, Intuition, Lore (Local), Navigation, Ranged (Blackpowder), Ranged (Entangling)
 
@@ -790,7 +790,7 @@ Playing a Coachman gives you expertise with horses, transport, and blackpowder w
 
 **Trappings:** Blunderbuss with 10 Shots, Whip
 
-#### **Coach Master — Silver 3**
+#### ③ **Coach Master — Silver 3**
 
 **Skills:** Animal Training (Horse), Intimidate, Language (Any One), Lore (Routes)
 
@@ -798,7 +798,7 @@ Playing a Coachman gives you expertise with horses, transport, and blackpowder w
 
 **Trappings:** Pistol with 10 Shots, Quality Cloak
 
-#### **Route Master — Gold 2**
+#### ④ **Route Master — Gold 2**
 
 **Skills:** Haggle, Leadership
 
@@ -830,11 +830,11 @@ Playing a Duellist means you can face almost any foe in single combat, sure in y
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   |   | h | h  |     |     |    |     |
+| h  | ②  | ③ |   | h | h  |     |     | ④  |     |
 
 ## **Career Path**
 
-#### **Fencer — Silver 3**
+#### h **Fencer — Silver 3**
 
 **Skills:** Athletics, Charm, Cool, Dodge, Gamble, Heal, Intuition, Language (Classical), ***Melee (Any One)***, Perception
 
@@ -842,7 +842,7 @@ Playing a Duellist means you can face almost any foe in single combat, sure in y
 
 **Trappings:** Melee Weapon (Any), Sling Bag containing Clothing and 1d10 Bandages
 
-#### **Duellist — Silver 4**
+#### ② **Duellist — Silver 4**
 
 **Skills:** Entertain (Storytelling), Endurance, Intimidate, Melee (Any One), Ranged (Blackpowder), Trade (Gunsmith)
 
@@ -852,7 +852,7 @@ Playing a Duellist means you can face almost any foe in single combat, sure in y
 
 **Trappings:** Main Gauche *or* Sword-breaker, Pistol with 10 Shots
 
-#### **Duelmaster — Gold 1**
+#### ③ **Duelmaster — Gold 1**
 
 **Skills:** Leadership, Lore (Warfare), Melee (Any One), Perform (Acrobatics)
 
@@ -860,7 +860,7 @@ Playing a Duellist means you can face almost any foe in single combat, sure in y
 
 **Trappings:** Hand Weapon, Quality Rapier, Trusty Second, 2 Wooden Training Swords
 
-#### **Judicial Champion — Gold 2**
+#### ④ **Judicial Champion — Gold 2**
 
 **Skills:** Lore (Law), Melee (Any One)
 
@@ -890,11 +890,11 @@ Engineers tend to be eccentric, and playing one allows you to bring a spark of w
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h |   |   |    | h   | h   |    |     |
+|    | ②  | h |   | ③ |    | h   | h   | ④  |     |
 
 ## **Career Path**
 
-#### **Student Engineer — Brass 4**
+#### h **Student Engineer — Brass 4**
 
 **Skills:** Art (Drawing), Consume Alcohol, Cool, Endurance, Evaluate, Language (Classical), Lore (Engineering), Ranged (Engineering), Research, ***Trade (Engineer)***
 
@@ -902,7 +902,7 @@ Engineers tend to be eccentric, and playing one allows you to bring a spark of w
 
 **Trappings:** Book (Engineer), Hammer and Spikes
 
-#### **Engineer — Silver 3**
+#### ② **Engineer — Silver 3**
 
 **Skills:** Drive, Language (Guilder), Lore (Science), Navigation, Ride (Horse), Secret Signs (Guilder)
 
@@ -910,7 +910,7 @@ Engineers tend to be eccentric, and playing one allows you to bring a spark of w
 
 **Trappings:** Guild Licence, Trade Tools (Engineer)
 
-#### **Master Engineer — Silver 5**
+#### ③ **Master Engineer — Silver 5**
 
 **Skills:** Animal Training (Pigeon), Dodge, Language (Khazalid), Leadership
 
@@ -918,7 +918,7 @@ Engineers tend to be eccentric, and playing one allows you to bring a spark of w
 
 **Trappings:** Workshop (Engineer)
 
-#### **Chartered Engineer — Gold 2**
+#### ④ **Chartered Engineer — Gold 2**
 
 **Skills:** Language (Any One), Perception
 
@@ -946,11 +946,11 @@ The open road, a new village every night, the smell of greasepaint, and the roar
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   | h  | h   |     |    | h   |
+| ②  | ③  |   | ④ |   | h  | h   |     |    | h   |
 
 ## **Career Path**
 
-#### **Busker — Brass 3**
+#### h **Busker — Brass 3**
 
 **Skills:** Athletics, Charm, Consume Alcohol, Dodge, ***Entertain (Any One)***, Gossip, Haggle, Perform (Any One), Play (Any One), Sleight of Hand
 
@@ -958,7 +958,7 @@ The open road, a new village every night, the smell of greasepaint, and the roar
 
 **Trappings:** Bowl, Musical Instrument
 
-#### **Entertainer — Brass 5**
+#### ② **Entertainer — Brass 5**
 
 **Skills:** Entertain (Any One), Melee (Basic), Perform (Any One), Play (Any One), Ranged (Throwing), Ride (Any One)
 
@@ -966,7 +966,7 @@ The open road, a new village every night, the smell of greasepaint, and the roar
 
 **Trappings:** Costume, Instrument, 5 Throwing Knives
 
-#### **Troubadour — Silver 3**
+#### ③ **Troubadour — Silver 3**
 
 **Skills:** Animal Care, Animal Training (Any One), Art (Writing), Language (Any One)
 
@@ -974,7 +974,7 @@ The open road, a new village every night, the smell of greasepaint, and the roar
 
 **Trappings:** Trained Animal, Writing Kit
 
-#### **Troupe Leader — Gold 1**
+#### ④ **Troupe Leader — Gold 1**
 
 **Skills:** Drive, Leadership
 
@@ -1008,11 +1008,11 @@ Playing an Envoy lets you wield the authority of whomever you represent, while y
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h |   |    |     | h   |    | h   |
+|    |    |   | h | ② |    | ④   | h   | ③  | h   |
 
 ## **Career Path**
 
-#### **Herald — Silver 2**
+#### h **Herald — Silver 2**
 
 **Skills:** Art (Writing), Athletics, ***Charm***, Dodge, Drive, Endurance, Haggle, Lore (Heraldry), Lore (Politics), Ride (Horse)
 
@@ -1020,7 +1020,7 @@ Playing an Envoy lets you wield the authority of whomever you represent, while y
 
 **Trappings:** Leather Jack, Livery, Scroll Case
 
-#### **Envoy — Silver 4**
+#### ② **Envoy — Silver 4**
 
 **Skills:** Bribery, Cool, Entertain (Storytelling), Gossip, Intuition, Language (Any One)
 
@@ -1028,7 +1028,7 @@ Playing an Envoy lets you wield the authority of whomever you represent, while y
 
 **Trappings:** 10 Sheets of Parchment, Writing Kit
 
-#### **Diplomat — Gold 2**
+#### ③ **Diplomat — Gold 2**
 
 **Skills:** Consume Alcohol, Intimidate, Language (Any One), Leadership
 
@@ -1036,7 +1036,7 @@ Playing an Envoy lets you wield the authority of whomever you represent, while y
 
 **Trappings:** Aide, Quality Clothes, Map
 
-#### **Ambassador — Gold 5**
+#### ④ **Ambassador — Gold 5**
 
 **Skills:** Lore (All), Secret Signs (Any One)
 
@@ -1070,11 +1070,11 @@ Playing a Fence lets you move comfortably between respectable society and the cr
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | h |    |     | h   |    | h   |
+| ④  |    |   |   | h |    | ②   | h   | ③  | h   |
 
 ## **Career Path**
 
-#### **Broker — Brass 5**
+#### h **Broker — Brass 5**
 
 **Skills:** Bribery, Charm, Consume Alcohol, ***Evaluate***, Gamble, Gossip, Haggle, Lore (Local), Melee (Basic), Stealth (Urban)
 
@@ -1082,7 +1082,7 @@ Playing a Fence lets you move comfortably between respectable society and the cr
 
 **Trappings:** Hand Weapon, Stolen Goods worth 1d10 Shillings
 
-#### **Fence — Silver 1**
+#### ② **Fence — Silver 1**
 
 **Skills:** Cool, Intuition, Language (Thieves Tongue), Lore (Heraldry), Secret Signs (Thief ), Trade (Engraver)
 
@@ -1090,7 +1090,7 @@ Playing a Fence lets you move comfortably between respectable society and the cr
 
 **Trappings:** Eyeglass, Trade Tools (Engraver), Writing Kit
 
-#### **Trafficker — Silver 3**
+#### ③ **Trafficker — Silver 3**
 
 **Skills:** Drive, Entertain (Storytelling), Lore (Art), Research
 
@@ -1098,7 +1098,7 @@ Playing a Fence lets you move comfortably between respectable society and the cr
 
 **Trappings:** Horse and Cart, Pawnbroker's Shop
 
-#### **Black Marketeer — Gold 1**
+#### ④ **Black Marketeer — Gold 1**
 
 **Skills:** Intimidate, Leadership
 
@@ -1128,11 +1128,11 @@ Flagellants eagerly join any group they believe will earn their god's favour, gl
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   | h |   |    |     |     | h  |     |
+| h  |    | ② | h |   | ③  |     |     | h  | ④   |
 
 ## **Career Path**
 
-#### **Penitent — Brass 0**
+#### h **Penitent — Brass 0**
 
 **Skills:** Athletics, Cool, Dodge, Endurance, Heal, Intimidate, Intuition, Lore (Sigmar), ***Melee (Flail)***, Outdoor Survival
 
@@ -1140,7 +1140,7 @@ Flagellants eagerly join any group they believe will earn their god's favour, gl
 
 **Trappings:** Flail, Tattered Robes
 
-#### **Flagellant — Brass 0**
+#### ② **Flagellant — Brass 0**
 
 **Skills:** Art (Icons), Language (Classical), Lore (The Empire), Melee (Basic), Melee (Two-handed), Ranged (Sling)
 
@@ -1148,7 +1148,7 @@ Flagellants eagerly join any group they believe will earn their god's favour, gl
 
 **Trappings:** Great Weapon (Military Flail), Religious Symbol
 
-#### **Zealot — Brass 0**
+#### ③ **Zealot — Brass 0**
 
 **Skills:** Charm, Language (Any One), Lore (Theology), Perception
 
@@ -1156,7 +1156,7 @@ Flagellants eagerly join any group they believe will earn their god's favour, gl
 
 **Trappings:** Religious Relic
 
-#### **Prophet of Doom — Brass 0**
+#### ④ **Prophet of Doom — Brass 0**
 
 **Skills:** Entertain (Speeches), Leadership
 
@@ -1190,11 +1190,11 @@ Playing a Grave Robber lets you explore the darkest places of the Old World in s
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h |   | h | h  |     |     |    |     |
+| ④  |    | h |   | h | h  | ②   |     | ③  |     |
 
 ## **Career Path**
 
-#### **Penny Thief — Brass 2**
+#### h **Penny Thief — Brass 2**
 
 **Skills:** Athletics, Climb, Consume Alcohol, Cool, Dodge, Endurance, Gossip, Melee (Basic), Perception, ***Stealth (Any One)***
 
@@ -1202,7 +1202,7 @@ Playing a Grave Robber lets you explore the darkest places of the Old World in s
 
 **Trappings:** Crowbar, Hooded Cloak, Sack, Shovel
 
-#### **Grave Robber — Brass 4**
+#### ② **Grave Robber — Brass 4**
 
 **Skills:** Bribery, Drive, Evaluate, Haggle, Pick Lock, Set Trap
 
@@ -1210,7 +1210,7 @@ Playing a Grave Robber lets you explore the darkest places of the Old World in s
 
 **Trappings:** Backpack, Handcart, Hand Weapon, Storm Lantern and Oil, Tarpaulin, Trade Tools (Thief )
 
-#### **Tomb Robber — Silver 3**
+#### ③ **Tomb Robber — Silver 3**
 
 **Skills:** Animal Care, Lore (History), Outdoor Survival, Research
 
@@ -1218,7 +1218,7 @@ Playing a Grave Robber lets you explore the darkest places of the Old World in s
 
 **Trappings:** Horse and Cart, Leather Jack, Pick, Rope
 
-#### **Treasure Hunter — Silver 5**
+#### ④ **Treasure Hunter — Silver 5**
 
 **Skills:** Navigation, Trade (Engineer)
 
@@ -1250,11 +1250,11 @@ Playing a Guard lets you stand between danger and those under your protection. Y
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   | h |    |     |     |    |     |
+| h  |    | h | ② | h | ④  |     |     | ③  |     |
 
 ## **Career Path**
 
-#### **Sentry — Brass 5**
+#### h **Sentry — Brass 5**
 
 **Skills:** Consume Alcohol, Cool, Entertain (Storytelling), Gamble, Gossip, Intimidate, Intuition, Melee (Basic), Melee (Brawling), ***Perception***
 
@@ -1262,7 +1262,7 @@ Playing a Guard lets you stand between danger and those under your protection. Y
 
 **Trappings:** Buckler, Leather Jerkin, Storm Lantern with Oil
 
-#### **Guard — Silver 2**
+#### ② **Guard — Silver 2**
 
 **Skills:** Athletics, Dodge, Endurance, Heal, Melee (Polearm), Ranged (Bow)
 
@@ -1270,7 +1270,7 @@ Playing a Guard lets you stand between danger and those under your protection. Y
 
 **Trappings:** Bow with 10 Arrows, Sleeved Mail Shirt, Shield, Spear
 
-#### **Honour Guard — Silver 4**
+#### ③ **Honour Guard — Silver 4**
 
 **Skills:** Language (Battle), Lore (Heraldry), Melee (Two-handed), Ride (Horse)
 
@@ -1278,7 +1278,7 @@ Playing a Guard lets you stand between danger and those under your protection. Y
 
 **Trappings:** Great Weapon *or* Halberd, Helmet, Uniform
 
-#### **Guard Officer — Gold 1**
+#### ④ **Guard Officer — Gold 1**
 
 **Skills:** Leadership, Lore (Warfare)
 
@@ -1304,11 +1304,11 @@ Hedge Witches wield ancient magics. Most live in rural communities, hiding away 
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | h |    | h   | h   |    |     |
+|    |    |   |   | h | ④  | h   | h   | ②  | ③   |
 
 ## **Career Path**
 
-#### **Hedge Apprentice — Brass 1**
+#### h **Hedge Apprentice — Brass 1**
 
 **Skills:** Channelling (Magick), Charm, Cool, Intuition, Language (Magick), ***Lore (Folklore)***, Lore (Herbs), Lore (Theology), Outdoor Survival, Trade (Herbalist)
 
@@ -1316,7 +1316,7 @@ Hedge Witches wield ancient magics. Most live in rural communities, hiding away 
 
 **Trappings:** Amulet, Hand Weapon (Sickle), Quarterstaff
 
-#### **Hedge Witch — Brass 4**
+#### ② **Hedge Witch — Brass 4**
 
 **Skills:** Heal, Lore (Local), Lore (Magic), Lore (Spirits), Pray, Secret Signs (Hedgefolk)
 
@@ -1324,7 +1324,7 @@ Hedge Witches wield ancient magics. Most live in rural communities, hiding away 
 
 **Trappings:** Healing Poultice, Trade Tools (Herbalist)
 
-#### **Hedge Master — Brass 5**
+#### ③ **Hedge Master — Brass 5**
 
 **Skills:** Animal Care, Gossip, Leadership, Perception
 
@@ -1332,7 +1332,7 @@ Hedge Witches wield ancient magics. Most live in rural communities, hiding away 
 
 **Trappings:** Apprentice, Isolated Hut
 
-#### **Hedgewise — Silver 2**
+#### ④ **Hedgewise — Silver 2**
 
 **Skills:** Endurance, Lore (Genealogy)
 
@@ -1366,11 +1366,11 @@ Playing a Herbalist lets you do far more than heal. Your preparations can streng
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   | h  | h   | h   |    |     |
+|    |    |   | ② | ③ | h  | h   | h   |    | ④   |
 
 ## **Career Path**
 
-#### **Herb Gatherer — Brass 1**
+#### h **Herb Gatherer — Brass 1**
 
 **Skills:** Athletics, Climb, Endurance, Heal, Lore (Herbs), Outdoor Survival, Perception, Swim, ***Trade (Herbalist)***, Trade (Poisoner)
 
@@ -1378,7 +1378,7 @@ Playing a Herbalist lets you do far more than heal. Your preparations can streng
 
 **Trappings:** Boots, Cloak, Hand Weapon (Sickle), Sling Bag containing Assortment of Herbs
 
-#### **Herbalist — Brass 4**
+#### ② **Herbalist — Brass 4**
 
 **Skills:** Charm, Evaluate, Gossip, Haggle, Lore (Local), Navigation
 
@@ -1386,7 +1386,7 @@ Playing a Herbalist lets you do far more than heal. Your preparations can streng
 
 **Trappings:** Trade Tools (Herbalist)
 
-#### **Herb Master — Brass 5**
+#### ③ **Herb Master — Brass 5**
 
 **Skills:** Animal Care, Cool, Leadership, Lore (Medicine)
 
@@ -1394,7 +1394,7 @@ Playing a Herbalist lets you do far more than heal. Your preparations can streng
 
 **Trappings:** 3 Herbal Remedies, Herb Gatherer, Workshop (Herbalist)
 
-#### **Herbwise — Silver 2**
+#### ④ **Herbwise — Silver 2**
 
 **Skills:** Charm Animal, Drive
 
@@ -1422,13 +1422,13 @@ Playing a Hunter lets you thrive where others struggle. Your keen eyes can spot 
 
 #### **HUNTER ADVANCE SCHEME**
 
-| WS | BS | S | T | I | Ag | Dex                   | Int | WP | Fel |
-|----|----|---|---|---|----|-----------------------|-----|----|-----|
-|    |    |   |   | h | h  |                       | h   |    |     |
+| WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
+|----|----|---|---|---|----|-----|-----|----|-----|
+|    | ②  |   | ③ | h | h  |     | h   | ④  |     |
 
 ## **Career Path**
 
-#### **Trapper — Brass 2**
+#### h **Trapper — Brass 2**
 
 **Skills:** Animal Care, Athletics, Charm Animal, Climb, Endurance, ***Outdoor Survival***, Perception, Set Trap, Stealth (Rural), Track
 
@@ -1436,7 +1436,7 @@ Playing a Hunter lets you thrive where others struggle. Your keen eyes can spot 
 
 **Trappings:** Hand Weapon (Axe), Selection of Animal Traps, Sturdy Boots and Cloak
 
-#### **Hunter — Brass 4**
+#### ② **Hunter — Brass 4**
 
 **Skills:** Animal Training (Dog), Cool, Lore (Beasts), Melee (Polearm), Ranged (Blackpowder, Bow, Crossbow, Sling, *or* Throwing), Secret Signs (Ranger)
 
@@ -1444,7 +1444,7 @@ Playing a Hunter lets you thrive where others struggle. Your keen eyes can spot 
 
 **Trappings:** Hunting Dog, Ranged Weapon (Any One), Spear
 
-#### **Tracker — Silver 1**
+#### ③ **Tracker — Silver 1**
 
 **Skills:** Entertain (Storytelling), Haggle, Navigation, Swim
 
@@ -1452,7 +1452,7 @@ Playing a Hunter lets you thrive where others struggle. Your keen eyes can spot 
 
 **Trappings:** Backpack, Bedroll, Tent
 
-#### **Huntsmaster — Silver 4**
+#### ④ **Huntsmaster — Silver 4**
 
 **Skills:** Animal Training (Hawk), Ride (Horse)
 
@@ -1486,11 +1486,11 @@ Playing an Investigator lets you uncover secrets others overlook. You bring prof
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | h | h  |     |     |    | h   |
+|    |    |   |   | h | h  | ④   | ②   | ③  | h   |
 
 ## **Career Path**
 
-#### **Enquirer — Silver 1**
+#### h **Enquirer — Silver 1**
 
 **Skills:** Charm, Climb, Cool, Dodge, Gossip, Intuition, Melee (Brawling), ***Perception***, Stealth (Urban), Track
 
@@ -1498,7 +1498,7 @@ Playing an Investigator lets you uncover secrets others overlook. You bring prof
 
 **Trappings:** Lamp Oil, Lantern, Journal, Writing Kit
 
-#### **Investigator — Silver 2**
+#### ② **Investigator — Silver 2**
 
 **Skills:** Bribery, Consume Alcohol, Evaluate, Intimidate, Pick Lock, Sleight of Hand
 
@@ -1506,7 +1506,7 @@ Playing an Investigator lets you uncover secrets others overlook. You bring prof
 
 **Trappings:** Leather Jack, Hand Weapon, Magnifying Glass, Lockpick
 
-#### **Sleuth — Silver 3**
+#### ③ **Sleuth — Silver 3**
 
 **Skills:** Leadership, Lore (Any One), Lore (Law), Research
 
@@ -1514,7 +1514,7 @@ Playing an Investigator lets you uncover secrets others overlook. You bring prof
 
 **Trappings:** Assistant, Office
 
-#### **Detective — Silver 5**
+#### ④ **Detective — Silver 5**
 
 **Skills:** Lore (Any One), Secret Signs (Any One)
 
@@ -1544,13 +1544,13 @@ Playing a Knave lets you navigate the Old World's criminal underworld with ease.
 
 #### **KNAVE ADVANCE SCHEME**
 
-| WS                   | BS | S | T | I | Ag | Dex | Int | WP | Fel |
-|----------------------|----|---|---|---|----|-----|-----|----|-----|
-|                      |    |   |   | h |    |     | h   |    | h   |
+| WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
+|----|----|---|---|---|----|-----|-----|----|-----|
+| ③  |    |   |   | h | ②  |     | h   | ④  | h   |
 
 ## **Career Path**
 
-#### **Hustler — Brass 2**
+#### h **Hustler — Brass 2**
 
 **Skills:** Bribery, ***Charm***, Consume Alcohol, Entertain (Any One), Gamble, Gossip, Haggle, Intuition, Lore (Local), Stealth (Urban)
 
@@ -1558,7 +1558,7 @@ Playing a Knave lets you navigate the Old World's criminal underworld with ease.
 
 **Trappings:** Flask of Spirits
 
-#### **Knave — Brass 3**
+#### ② **Knave — Brass 3**
 
 **Skills:** Endurance, Language (Thieves Tongue), Lore (Any One), Melee (Basic), Perception, Secret Signs (Thief )
 
@@ -1566,7 +1566,7 @@ Playing a Knave lets you navigate the Old World's criminal underworld with ease.
 
 **Trappings:** Dose of Weirdroot, Quality Clothing
 
-#### **Procurer — Silver 1**
+#### ③ **Procurer — Silver 1**
 
 **Skills:** Cool, Dodge, Evaluate, Leadership
 
@@ -1574,7 +1574,7 @@ Playing a Knave lets you navigate the Old World's criminal underworld with ease.
 
 **Trappings:** A Ring of Hustlers
 
-#### **Ringleader — Silver 3**
+#### ④ **Ringleader — Silver 3**
 
 **Skills:** Intimidate, Lore (Law)
 
@@ -1602,11 +1602,11 @@ Even the strictest order grants its Knights a degree of independence. Some adven
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   |   | h  |     |     |    |     |
+| h  |    | h | ② |   | h  |     |     | ③  | ④   |
 
 ## **Career Path**
 
-#### **Squire — Silver 3**
+#### h **Squire — Silver 3**
 
 **Skills:** Animal Care, Athletics, Charm Animal, Cool, Heal, Lore (Heraldry), Melee (Basic), ***Melee (Cavalry)***, Ride (Horse), Trade (Farrier)
 
@@ -1614,7 +1614,7 @@ Even the strictest order grants its Knights a degree of independence. Some adven
 
 **Trappings:** Leather Jack, Mail Shirt, Riding Horse, Shield, Trade Tools (Farrier)
 
-#### **Knight — Silver 5**
+#### ② **Knight — Silver 5**
 
 **Skills:** Dodge, Endurance, Intimidate, Language (Battle), Melee (Any One), Play (Horn)
 
@@ -1622,7 +1622,7 @@ Even the strictest order grants its Knights a degree of independence. Some adven
 
 **Trappings:** Destrier, Melee Weapon (Any), Lance, Plate Armour, Sword
 
-#### **First Knight — Gold 2**
+#### ③ **First Knight — Gold 2**
 
 **Skills:** Charm, Leadership, Lore (Warfare), Ranged (Blackpowder)
 
@@ -1630,7 +1630,7 @@ Even the strictest order grants its Knights a degree of independence. Some adven
 
 **Trappings:** Barding, Small Unit of Knights
 
-#### **Knight of the Inner Circle — Gold 4**
+#### ④ **Knight of the Inner Circle — Gold 4**
 
 **Skills:** Lore (Any One), Secret Signs (Knightly Order)
 
@@ -1658,11 +1658,11 @@ Lawyers navigate the tangled web of the Empire's laws, where feudal, ecclesiasti
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | h |    |     | h   |    | h   |
+|    |    |   | ④ | h |    | ③   | h   | ②  | h   |
 
 ## **Career Path**
 
-#### **Student Lawyer — Brass 4**
+#### h **Student Lawyer — Brass 4**
 
 **Skills:** Bribery, Charm, Consume Alcohol, Entertain (Storytelling), Gossip, Intuition, Language (Classical),
 
@@ -1672,7 +1672,7 @@ Lawyers navigate the tangled web of the Empire's laws, where feudal, ecclesiasti
 
 **Trappings:** Book (Law), Magnifying Glass
 
-#### **Lawyer — Silver 3**
+#### ② **Lawyer — Silver 3**
 
 **Skills:** Cool, Haggle, Intimidate, Language (Guilder), Lore (Local), Secret Signs (Guilder)
 
@@ -1680,7 +1680,7 @@ Lawyers navigate the tangled web of the Empire's laws, where feudal, ecclesiasti
 
 **Trappings:** Court Robes, Guild Licence, Writing Kit
 
-#### **Barrister — Gold 1**
+#### ③ **Barrister — Gold 1**
 
 **Skills:** Art (Writing), Entertain (Speeches), Lore (Politics), Perception
 
@@ -1688,7 +1688,7 @@ Lawyers navigate the tangled web of the Empire's laws, where feudal, ecclesiasti
 
 **Trappings:** Assistant (Student or Servant), Office
 
-#### **Judge — Gold 2**
+#### ④ **Judge — Gold 2**
 
 **Skills:** Leadership, Lore (Any One)
 
@@ -1726,11 +1726,11 @@ Playing a Merchant lets you find opportunities wherever you travel. You know how
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   | h  |     | h   |    | h   |
+| ④  |    |   |   | ③ | h  |     | h   | ②  | h   |
 
 ## **Career Path**
 
-#### **Trader — Silver 2**
+#### h **Trader — Silver 2**
 
 **Skills:** Animal Care, Bribery, Charm Animal, Consume Alcohol, Drive, Evaluate, Gossip, ***Haggle***, Intuition, Navigation
 
@@ -1738,7 +1738,7 @@ Playing a Merchant lets you find opportunities wherever you travel. You know how
 
 **Trappings:** Abacus, Canvas Tarpaulin, Mule and Cart, 3d10 Shillings
 
-#### **Merchant — Silver 5**
+#### ② **Merchant — Silver 5**
 
 **Skills:** Charm, Gamble, Language (Any One), Language (Guilder), Lore (Local), Secret Signs (Guilder)
 
@@ -1746,7 +1746,7 @@ Playing a Merchant lets you find opportunities wherever you travel. You know how
 
 **Trappings:** Barge *or* 2 Wagons, 20 GC, Guild Licence
 
-#### **Master Merchant — Gold 1**
+#### ③ **Master Merchant — Gold 1**
 
 **Skills:** Cool, Language (Any), Language (Classical), Leadership
 
@@ -1754,7 +1754,7 @@ Playing a Merchant lets you find opportunities wherever you travel. You know how
 
 **Trappings:** 100 GC, Townhouse with Servants, Warehouse
 
-#### **Merchant Prince — Gold 3**
+#### ④ **Merchant Prince — Gold 3**
 
 **Skills:** Lore (Any One), Intimidate
 
@@ -1784,11 +1784,11 @@ Playing a Messenger will make you one of the swiftest characters in the game, ab
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h | h | h  |     |     |    |     |
+| ④  |    | ③ | h | h | h  |     |     | ②  |     |
 
 ## **Career Path**
 
-#### **Runner — Brass 3**
+#### h **Runner — Brass 3**
 
 **Skills:** Athletics, Climb, Cool, Dodge, ***Endurance***, Haggle, Melee (Basic), Navigation, Perception, Secret Signs (Ranger *or* Thief )
 
@@ -1796,7 +1796,7 @@ Playing a Messenger will make you one of the swiftest characters in the game, ab
 
 **Trappings:** Scroll Case
 
-#### **Messenger — Silver 2**
+#### ② **Messenger — Silver 2**
 
 **Skills:** Animal Care, Charm Animal, Lore (Local), Outdoor Survival, Ride (Horse), Swim
 
@@ -1804,7 +1804,7 @@ Playing a Messenger will make you one of the swiftest characters in the game, ab
 
 **Trappings:** Hand Weapon, Leather Jack, Riding Horse
 
-#### **Courier — Silver 3**
+#### ③ **Courier — Silver 3**
 
 **Skills:** Charm, Consume Alcohol, Gossip, Lore (Geography)
 
@@ -1812,7 +1812,7 @@ Playing a Messenger will make you one of the swiftest characters in the game, ab
 
 **Trappings:** Backpack, Saddlebags, Shield
 
-#### **Courier-captain — Silver 5**
+#### ④ **Courier-captain — Silver 5**
 
 **Skills:** Leadership, Research
 
@@ -1844,11 +1844,11 @@ Playing a Miner lets you tackle dangers that would stop others in their tracks. 
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h | h | h |    |     |     |    |     |
+|    |    | h | h | h |    | ③   |     | ②  | ④   |
 
 ## **Career Path**
 
-#### **Prospector — Brass 2**
+#### h **Prospector — Brass 2**
 
 **Skills:** Climb, Cool, ***Endurance***, Gossip, Lore (Local), Melee (Basic), Melee (Two-handed), Outdoor Survival, Perception, Secret Signs (Vagabond)
 
@@ -1856,7 +1856,7 @@ Playing a Miner lets you tackle dangers that would stop others in their tracks. 
 
 **Trappings:** Charcoal Stick, Crude Map, Great Weapon (Two-handed Pick), Hand Weapon (Pick), Pan, Spade
 
-#### **Miner — Brass 3**
+#### ② **Miner — Brass 3**
 
 **Skills:** Consume Alcohol, Evaluate, Haggle, Secret Signs (Miner), Stealth (Underground), Trade (Explosives)
 
@@ -1864,7 +1864,7 @@ Playing a Miner lets you tackle dangers that would stop others in their tracks. 
 
 **Trappings:** Davrich Lamp, Lamp Oil, Leather Jack, Open Helm (Miner's Helm)
 
-#### **Master Miner — Brass 5**
+#### ③ **Master Miner — Brass 5**
 
 **Skills:** Intuition, Lore (Geology), Navigation, Trade (Engineer)
 
@@ -1872,7 +1872,7 @@ Playing a Miner lets you tackle dangers that would stop others in their tracks. 
 
 **Trappings:** Trade Tools (Engineer)
 
-#### **Mine Foreman — Silver 3**
+#### ④ **Mine Foreman — Silver 3**
 
 **Skills:** Charm, Leadership
 
@@ -1906,11 +1906,11 @@ Playing a Mystic lets you peer beyond the veil of the present. Whether reading o
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | h |    | h   |     |    | h   |
+|    | ④  |   |   | h |    | h   | ②   | ③  | h   |
 
 ## **Career Path**
 
-#### **Fortune Teller — Brass 1**
+#### h **Fortune Teller — Brass 1**
 
 **Skills:** Bribery, Charm, Dodge, Entertain (Fortune-telling), Gossip, ***Intuition***, Lore (Astrology), Lore (Theology), Perception, Sleight of Hand
 
@@ -1918,7 +1918,7 @@ Playing a Mystic lets you peer beyond the veil of the present. Whether reading o
 
 **Trappings:** Cheap Jewellery, Deck of Cards *or* Dice
 
-#### **Mystic — Brass 3**
+#### ② **Mystic — Brass 3**
 
 **Skills:** Cool, Entertain (Storytelling), Evaluate, Haggle, Intimidate, Secret Signs (Vagabond)
 
@@ -1926,7 +1926,7 @@ Playing a Mystic lets you peer beyond the veil of the present. Whether reading o
 
 **Trappings:** Selection of Amulets
 
-#### **Auger — Silver 1**
+#### ③ **Auger — Silver 1**
 
 **Skills:** Art (Writing), Channelling (*Azyr*), Language (Magick), Lore (Magic)
 
@@ -1934,7 +1934,7 @@ Playing a Mystic lets you peer beyond the veil of the present. Whether reading o
 
 **Trappings:** Writing Kit
 
-#### **Seer — Silver 2**
+#### ④ **Seer — Silver 2**
 
 **Skills:** Charm Animal, Lore (Prophecy)
 
@@ -1966,11 +1966,11 @@ Playing a Noble grants you privilege and power. Your title protects you from the
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   |   |   | h  |     |     |    | h   |
+| h  |    |   |   | ④ | h  |     | ②   | ③  | h   |
 
 ## **Career Path**
 
-#### **Scion — Gold 1**
+#### h **Scion — Gold 1**
 
 **Skills:** Consume Alcohol, Gamble, Gossip, Intimidate, Language (Classical), ***Leadership***, Lore (Heraldry), Melee (Fencing), Perform (Dancing), Ride (Horse)
 
@@ -1978,7 +1978,7 @@ Playing a Noble grants you privilege and power. Your title protects you from the
 
 **Trappings:** Courtly Garb, Foil *or* Hand Mirror, Velvet Cloak, Jewellery worth 3d10 GC, Personal Servant
 
-#### **Noble — Gold 2**
+#### ② **Noble — Gold 2**
 
 **Skills:** Bribery, Charm, Language (Any One), Lore (Politics), Melee (Parry) *or* Ranged (Blackpowder), Play (Any One)
 
@@ -1986,7 +1986,7 @@ Playing a Noble grants you privilege and power. Your title protects you from the
 
 **Trappings:** Coach *or* Riding Horse, 4 Household Servants, Jewellery worth 50 GC, Main-gauche *or* Pistol with 10 Shots, Quality Courtly Garb
 
-#### **Grandee — Gold 5**
+#### ③ **Grandee — Gold 5**
 
 **Skills:** Cool, Lore (Genealogy), Lore (Local), Lore (Warfare)
 
@@ -1994,7 +1994,7 @@ Playing a Noble grants you privilege and power. Your title protects you from the
 
 **Trappings:** Fiefdom, 200 GC, Jewellery worth 200 GC, 2 sets of Quality Courtly Garb, Signet Ring
 
-#### **Noble Lord — Gold 7**
+#### ④ **Noble Lord — Gold 7**
 
 **Skills:** Charm Animal, Intuition
 
@@ -2024,13 +2024,13 @@ Playing a Nun lets you bring faith, compassion, and authority wherever you trave
 
 #### **NUN ADVANCE SCHEME**
 
-| WS | BS | S | T | I                  | Ag | Dex | Int | WP | Fel |
-|----|----|---|---|--------------------|----|-----|-----|----|-----|
-|    |    |   |   |                    |    | h   | h   |    | h   |
+| WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
+|----|----|---|---|---|----|-----|-----|----|-----|
+|    |    |   | ③ | ④ |    | h   | h   | ②  | h   |
 
 ## **Career Path**
 
-#### **Novice — Brass 1**
+#### h **Novice — Brass 1**
 
 **Skills:** Art (Calligraphy), Charm, Cool, Endurance, Heal, Language (Classical), ***Lore (Theology)***, Outdoor Survival, Pray, Trade (Brewer)
 
@@ -2038,7 +2038,7 @@ Playing a Nun lets you bring faith, compassion, and authority wherever you trave
 
 **Trappings:** Religious Symbol, Robes
 
-#### **Nun — Silver 1**
+#### ② **Nun — Silver 1**
 
 **Skills:** Entertain (Storytelling), Gossip, Intuition, Language (Any One), Lore (Local), Melee (Any One)
 
@@ -2046,7 +2046,7 @@ Playing a Nun lets you bring faith, compassion, and authority wherever you trave
 
 **Trappings:** Book (Religion), Religious Relic
 
-#### **Abbess — Gold 1**
+#### ③ **Abbess — Gold 1**
 
 **Skills:** Intimidate, Leadership, Lore (Politics), Perception
 
@@ -2054,7 +2054,7 @@ Playing a Nun lets you bring faith, compassion, and authority wherever you trave
 
 **Trappings:** Abbey, Library (Theology)
 
-#### **Prioress General — Gold 4**
+#### ④ **Prioress General — Gold 4**
 
 **Skills:** Lore (Any One), Research
 
@@ -2088,11 +2088,11 @@ Playing an Outlaw lets you thrive beyond the reach of civilisation. You know peo
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   |   | h  |     |     |    |     |
+| h  | ②  | h | ③ |   | h  |     |     |    | ④   |
 
 ## **Career Path**
 
-#### **Brigand — Brass 3**
+#### h **Brigand — Brass 3**
 
 **Skills:** Athletics, Cool, Dodge, Endurance, Gamble, ***Intimidate***, Melee (Basic), Outdoor Survival, Perception, Stealth (Rural)
 
@@ -2100,7 +2100,7 @@ Playing an Outlaw lets you thrive beyond the reach of civilisation. You know peo
 
 **Trappings:** Bedroll, Hand Weapon, Leather Jerkin, Tinderbox
 
-#### **Outlaw — Brass 5**
+#### ② **Outlaw — Brass 5**
 
 **Skills:** Consume Alcohol, Gossip, Lore (Local), Ranged (Bow *or* Crossbow), Secret Signs (Scout), Set Trap
 
@@ -2108,7 +2108,7 @@ Playing an Outlaw lets you thrive beyond the reach of civilisation. You know peo
 
 **Trappings:** Bow with 10 Arrows *or* Crossbow with 10 Bolts *or* Shield, Tent
 
-#### **Outlaw Chief — Silver 3**
+#### ③ **Outlaw Chief — Silver 3**
 
 **Skills:** Bribery, Leadership, Navigation, Ranged (Blackpowder)
 
@@ -2116,7 +2116,7 @@ Playing an Outlaw lets you thrive beyond the reach of civilisation. You know peo
 
 **Trappings:** Band of Outlaws, Helmet, Sleeved Mail Shirt
 
-#### **Bandit King — Gold 1**
+#### ④ **Bandit King — Gold 1**
 
 **Skills:** Charm, Ride (Horse)
 
@@ -2150,11 +2150,11 @@ Always on the move, Pedlars take naturally to the adventuring life in search of 
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h |   | h  |     |     |    | h   |
+|    |    |   | h | ③ | h  | ②   | ④   |    | h   |
 
 ## **Career Path**
 
-#### **Vagabond — Brass 1**
+#### h **Vagabond — Brass 1**
 
 **Skills:** Athletics, Charm, Endurance, Entertain (Storytelling), Gossip, ***Haggle***, Navigation, Outdoor Survival, Secret Signs (Vagabond), Stealth (Rural)
 
@@ -2162,7 +2162,7 @@ Always on the move, Pedlars take naturally to the adventuring life in search of 
 
 **Trappings:** Basket, Blanket, Goods worth 2d10 Pennies, Small Tent
 
-#### **Pedlar — Brass 4**
+#### ② **Pedlar — Brass 4**
 
 **Skills:** Consume Alcohol, Drive, Evaluate, Lore (Local), Perception, Trade (Tinker)
 
@@ -2170,7 +2170,7 @@ Always on the move, Pedlars take naturally to the adventuring life in search of 
 
 **Trappings:** Backpack *or* Handcart, Bedroll, Goods worth 8d20 Pennies, Pots and Pans, Trade Tools (Tinker)
 
-#### **Carter — Silver 2**
+#### ③ **Carter — Silver 2**
 
 **Skills:** Animal Care, Charm Animal, Intuition, Ranged (Sling)
 
@@ -2178,7 +2178,7 @@ Always on the move, Pedlars take naturally to the adventuring life in search of 
 
 **Trappings:** Mule and Cart, Goods worth at least 2d10 Shillings, Sling with 10 Bullets
 
-#### **Wandering Trader — Silver 3**
+#### ④ **Wandering Trader — Silver 3**
 
 **Skills:** Language (Any One), Lore (Geography)
 
@@ -2206,11 +2206,11 @@ Playing a Physician means understanding the body better than almost anyone else.
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   |    | h   | h   |    | h   |
+|    |    |   | ② | ③ |    | h   | h   | ④  | h   |
 
 ## **Career Path**
 
-#### **Physician's Apprentice — Brass 4**
+#### h **Physician's Apprentice — Brass 4**
 
 **Skills:** Charm, Consume Alcohol, Cool, Endurance, Gossip, ***Heal***, Language (Classical), Lore (Medicine), Research, Trade (Barber)
 
@@ -2218,7 +2218,7 @@ Playing a Physician means understanding the body better than almost anyone else.
 
 **Trappings:** Bandages, Healing Draught
 
-#### **Physician — Silver 3**
+#### ② **Physician — Silver 3**
 
 **Skills:** Bribery, Haggle, Language (Guilder), Lore (Science), Secret Signs (Guilder), Sleight of Hand
 
@@ -2226,7 +2226,7 @@ Playing a Physician means understanding the body better than almost anyone else.
 
 **Trappings:** Book (Medicine), Guild Licence, Trade Tools (Physician)
 
-#### **Doktor — Silver 5**
+#### ③ **Doktor — Silver 5**
 
 **Skills:** Entertain (Storytelling), Gamble, Intuition, Leadership
 
@@ -2234,7 +2234,7 @@ Playing a Physician means understanding the body better than almost anyone else.
 
 **Trappings:** Apprentice, Workshop (Physician)
 
-#### **Court Physician — Gold 1**
+#### ④ **Court Physician — Gold 1**
 
 **Skills:** Lore (Genealogy), Perform (Dancing)
 
@@ -2266,11 +2266,11 @@ As a Pilot, you are canny and perceptive, with a keen eye and deep local knowled
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h |   | h |    |     | h   |    |     |
+|    |    | h |   | h | ②  |     | h   | ④  | ③   |
 
 ### **Career Path**
 
-#### **Riverguide — Brass 4**
+#### h **Riverguide — Brass 4**
 
 **Skills:** Consume Alcohol, Gossip, Intuition, Lore (Local), ***Lore (Riverways)***, Navigation, Outdoor Survival, Perception, Row, Swim
 
@@ -2278,7 +2278,7 @@ As a Pilot, you are canny and perceptive, with a keen eye and deep local knowled
 
 **Trappings:** Hand Weapon (Boat Hook)
 
-#### **Pilot — Silver 1**
+#### ② **Pilot — Silver 1**
 
 **Skills:** Athletics, Charm, Cool, Entertain (Storytelling), Haggle, Language (Any One)
 
@@ -2286,7 +2286,7 @@ As a Pilot, you are canny and perceptive, with a keen eye and deep local knowled
 
 **Trappings:** Leather Jerkin, Rope, Rowboat
 
-#### **Navigator — Silver 3**
+#### ③ **Navigator — Silver 3**
 
 **Skills:** Endurance, Intimidate, Lore (Local), Lore (Wrecks)
 
@@ -2294,7 +2294,7 @@ As a Pilot, you are canny and perceptive, with a keen eye and deep local knowled
 
 **Trappings:** Pole, Storm Lantern and Oil
 
-#### **Master Pilot — Silver 5**
+#### ④ **Master Pilot — Silver 5**
 
 **Skills:** Leadership, Sail
 
@@ -2328,11 +2328,11 @@ Playing a Pit Fighter lets you dominate close-quarters combat through toughness,
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h | h |   |    |     |     |    |     |
+| h  |    | h | h | ② | ③  |     |     |    | ④   |
 
 ### **Career Path**
 
-#### **Pugilist — Brass 4**
+#### h **Pugilist — Brass 4**
 
 **Skills:** Athletics, Consume Alcohol, Cool, Dodge, Endurance, Entertain (Taunt), Gamble, Intimidate, ***Melee (Any One)***, Melee (Brawling)
 
@@ -2340,7 +2340,7 @@ Playing a Pit Fighter lets you dominate close-quarters combat through toughness,
 
 **Trappings:** Bandages, Knuckledusters, Leather Jack
 
-#### **Pit Fighter — Silver 2**
+#### ② **Pit Fighter — Silver 2**
 
 **Skills:** Haggle, Melee (Basic), Melee (Flail *or* Two-handed), Perception, Perform (Fight), Ranged (Entangling)
 
@@ -2348,7 +2348,7 @@ Playing a Pit Fighter lets you dominate close-quarters combat through toughness,
 
 **Trappings:** Flail *or* Great Weapon, Net *or* Whip, Shield
 
-#### **Pit Champion — Silver 5**
+#### ③ **Pit Champion — Silver 5**
 
 **Skills:** Gossip, Heal, Intuition, Perform (Acrobatics)
 
@@ -2356,7 +2356,7 @@ Playing a Pit Fighter lets you dominate close-quarters combat through toughness,
 
 **Trappings:** Breastplate, Helmet
 
-#### **Pit Legend — Gold 2**
+#### ④ **Pit Legend — Gold 2**
 
 **Skills:** Charm, Ranged (Any One)
 
@@ -2384,11 +2384,11 @@ Priests tend to the faithful throughout the Old World. While many serve a single
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   |    |     | h   | h  | h   |
+|    |    |   | ③ | ④ | ②  |     | h   | h  | h   |
 
 ### **Career Path**
 
-#### **Initiate — Brass 2**
+#### h **Initiate — Brass 2**
 
 **Skills:** Charm, Cool, Endurance, Entertain (Storytelling), Heal, Intuition, Language (Classical), Lore (Theology),
 
@@ -2400,7 +2400,7 @@ Suave
 
 **Trappings:** Religious Symbol, Robes
 
-#### **Priest — Silver 2**
+#### ② **Priest — Silver 2**
 
 **Skills:** Gossip, Intimidate, Leadership, Lore (Any One), Melee (Basic), Outdoor Survival
 
@@ -2408,7 +2408,7 @@ Suave
 
 **Trappings:** Book (Religion), Ceremonial Robes
 
-#### **High Priest — Gold 1**
+#### ③ **High Priest — Gold 1**
 
 **Skills:** Art (Writing), Entertain (Speeches), Lore (Politics), Perception
 
@@ -2416,7 +2416,7 @@ Suave
 
 **Trappings:** Quality Robes, Religious Relic, Subordinate Priests, Temple
 
-#### **Lector — Gold 4**
+#### ④ **Lector — Gold 4**
 
 **Skills:** Language (Any One), Lore (Heraldry)
 
@@ -2456,11 +2456,11 @@ Playing a Protagonist means you are equally at home intimidating foes, fighting 
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h | h |   |    |     |     |    |     |
+| h  | ③  | h | h |   | ②  |     |     |    | ④   |
 
 ### **Career Path**
 
-#### **Braggart — Brass 3**
+#### h **Braggart — Brass 3**
 
 **Skills:** Athletics, Consume Alcohol, Cool, Dodge, Endurance, Entertain (Taunt), Gossip, Intimidate, ***Melee (Basic)***, Melee (Brawling)
 
@@ -2468,7 +2468,7 @@ Playing a Protagonist means you are equally at home intimidating foes, fighting 
 
 **Trappings:** Hood *or* Mask, Knuckledusters, Leather Jack
 
-#### **Protagonist — Brass 5**
+#### ② **Protagonist — Brass 5**
 
 **Skills:** Bribery, Intuition, Perception, Pick Lock, Ride (Horse), Stealth (Any One)
 
@@ -2476,7 +2476,7 @@ Playing a Protagonist means you are equally at home intimidating foes, fighting 
 
 **Trappings:** Mail Shirt, Riding Horse, Shield
 
-#### **Hitman — Silver 4**
+#### ③ **Hitman — Silver 4**
 
 **Skills:** Climb, Entertain (Acting), Ranged (Blackpowder
 
@@ -2486,7 +2486,7 @@ Playing a Protagonist means you are equally at home intimidating foes, fighting 
 
 **Trappings:** Cloak, Crossbow with 10 Bolts *or* Pistol with 10 Shots *or* 5 Throwing Knives, Garotte, Poison
 
-#### **Assassin — Gold 1**
+#### ④ **Assassin — Gold 1**
 
 **Skills:** Animal Care, Charm
 
@@ -2516,11 +2516,11 @@ Playing a Racketeer lets you command respect through fear. You understand how th
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h | h |   |    |     |     |    |     |
+| h  |    | h | h | ② |    |     | ④   | ③  |     |
 
 ### **Career Path**
 
-#### **Thug — Brass 3**
+#### h **Thug — Brass 3**
 
 **Skills:** Consume Alcohol, Cool, Dodge, Endurance, Gamble, ***Intimidate***, Lore (Local), Melee (Basic), Melee (Brawling), Stealth (Urban)
 
@@ -2528,7 +2528,7 @@ Playing a Racketeer lets you command respect through fear. You understand how th
 
 **Trappings:** Hand Weapon, Knuckledusters, Leather Jack
 
-#### **Racketeer — Brass 5**
+#### ② **Racketeer — Brass 5**
 
 **Skills:** Bribery, Climb, Gossip, Language (Thieves Tongue), Perception, Secret Signs (Thief )
 
@@ -2536,7 +2536,7 @@ Playing a Racketeer lets you command respect through fear. You understand how th
 
 **Trappings:** Hat, Mail Shirt
 
-#### **Gang Boss — Silver 3**
+#### ③ **Gang Boss — Silver 3**
 
 **Skills:** Charm, Intuition, Leadership, Ranged (Crossbow)
 
@@ -2544,7 +2544,7 @@ Playing a Racketeer lets you command respect through fear. You understand how th
 
 **Trappings:** Crossbow Pistol with 10 Bolts, Gang of Thugs and Racketeers, Lair
 
-#### **Crime Lord — Gold 1**
+#### ④ **Crime Lord — Gold 1**
 
 **Skills:** Lore (Law), Lore (Politics)
 
@@ -2576,11 +2576,11 @@ Playing a Rat Catcher lets you go where few others dare. You are at home in sewe
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   | h |   |    | h   |     |    |     |
+| h  |    | ④ | h | ② |    | h   |     | ③  |     |
 
 ### **Career Path**
 
-#### **Rat Hunter — Brass 3**
+#### h **Rat Hunter — Brass 3**
 
 **Skills:** Animal Care, Animal Training (Dog), Charm Animal, Endurance, Haggle, Melee (Basic), Perception,
 
@@ -2590,7 +2590,7 @@ Playing a Rat Catcher lets you go where few others dare. You are at home in sewe
 
 **Trappings:** Hand Weapon, Sack, Small Animal Traps, Small but Vicious Dog
 
-#### **Rat Catcher — Brass 5**
+#### ② **Rat Catcher — Brass 5**
 
 **Skills:** Drive, Gossip, Language (Guilder), Lore (Rats), Track, Trade (Poisoner)
 
@@ -2598,7 +2598,7 @@ Playing a Rat Catcher lets you go where few others dare. You are at home in sewe
 
 **Trappings:** Pole for Dead Rats, Rat Poison
 
-#### **Sewer Jack — Silver 2**
+#### ③ **Sewer Jack — Silver 2**
 
 **Skills:** Cool, Dodge, Intimidate, Ranged (Crossbow)
 
@@ -2606,7 +2606,7 @@ Playing a Rat Catcher lets you go where few others dare. You are at home in sewe
 
 **Trappings:** Crossbow with 10 Bolts *or* Spear, Feinkopf Lantern, Leather Jack
 
-#### **Exterminator — Silver 3**
+#### ④ **Exterminator — Silver 3**
 
 **Skills:** Leadership, Navigation
 
@@ -2638,11 +2638,11 @@ Playing a Riverwarden combines the skills of a sailor, investigator, and fighter
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   |   |    |     |     |    | h   |
+| h  | ②  | h |   | ③ |    |     | ④   |    | h   |
 
 ### **Career Path**
 
-#### **River Recruit — Brass 4**
+#### h **River Recruit — Brass 4**
 
 **Skills:** Athletics, Consume Alcohol, Cool, Dodge, Endurance, ***Melee (Basic)***, Perception, Row, Sail, Swim
 
@@ -2650,7 +2650,7 @@ Playing a Riverwarden combines the skills of a sailor, investigator, and fighter
 
 **Trappings:** Hand Weapon, Leather Jack, Uniform
 
-#### **Riverwarden — Silver 2**
+#### ② **Riverwarden — Silver 2**
 
 **Skills:** Charm, Climb, Gossip, Intimidate, Intuition, Ranged (Blackpowder)
 
@@ -2658,7 +2658,7 @@ Playing a Riverwarden combines the skills of a sailor, investigator, and fighter
 
 **Trappings:** Lantern and Oil, Pistol with 10 Shots, Shield
 
-#### **Shipsword — Silver 3**
+#### ③ **Shipsword — Silver 3**
 
 **Skills:** Entertain (Storytelling), Evaluate, Leadership, Lore (Riverways)
 
@@ -2666,7 +2666,7 @@ Playing a Riverwarden combines the skills of a sailor, investigator, and fighter
 
 **Trappings:** Grappling Hook, Helmet, Mail Shirt
 
-#### **Shipsword Master — Gold 1**
+#### ④ **Shipsword Master — Gold 1**
 
 **Skills:** Lore (Law), Navigation
 
@@ -2700,11 +2700,11 @@ Playing a Riverwoman makes you a practical and dependable companion. Whether row
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h |   | h  | h   |     |    |     |
+|    |    | ③ | h |   | h  | h   | ④   |    | ②   |
 
 ### **Career Path**
 
-#### **Greenfish — Brass 2**
+#### h **Greenfish — Brass 2**
 
 **Skills:** Athletics, Consume Alcohol, Dodge, ***Endurance***, Gossip, Lore (Local), Outdoor Survival, Row, Stealth (Rural), Swim
 
@@ -2712,7 +2712,7 @@ Playing a Riverwoman makes you a practical and dependable companion. Whether row
 
 **Trappings:** Bucket, Fishing Rod and Bait, Leather Leggings
 
-#### **Riverwoman — Brass 3**
+#### ② **Riverwoman — Brass 3**
 
 **Skills:** Charm, Entertain (Storytelling), Lore (Riverways), Melee (Polearm), Set Trap, Trade (Boatbuilder)
 
@@ -2720,7 +2720,7 @@ Playing a Riverwoman makes you a practical and dependable companion. Whether row
 
 **Trappings:** Eel Trap, Leather Jerkin, Net, Spear
 
-#### **Riverwise — Brass 5**
+#### ③ **Riverwise — Brass 5**
 
 **Skills:** Haggle, Intuition, Leadership, Perception
 
@@ -2728,7 +2728,7 @@ Playing a Riverwoman makes you a practical and dependable companion. Whether row
 
 **Trappings:** Rowboat, Storm Lantern and Oil
 
-#### **River Elder — Silver 2**
+#### ④ **River Elder — Silver 2**
 
 **Skills:** Lore (Folklore), Sail
 
@@ -2760,11 +2760,11 @@ Playing a Roadwarden lets you bring law and order to the wilderness between sett
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   | h | h |    |     |     |    |     |
+| h  | ②  |   | h | h | ④  |     |     |    | ③   |
 
 ### **Career Path**
 
-#### **Toll Keeper — Brass 5**
+#### h **Toll Keeper — Brass 5**
 
 **Skills:** Consume Alcohol, Cool, Evaluate, Gamble, Gossip, Intimidate, Intuition, Melee (Basic), ***Perception***, Ranged (Crossbow)
 
@@ -2772,7 +2772,7 @@ Playing a Roadwarden lets you bring law and order to the wilderness between sett
 
 **Trappings:** Crossbow with 10 Bolts, Hand Weapon, Leather Jack
 
-#### **Roadwarden — Silver 3**
+#### ② **Roadwarden — Silver 3**
 
 **Skills:** Animal Care, Charm, Charm Animal, Entertain (Storytelling), Ranged (Blackpowder), Ride (Horse)
 
@@ -2780,7 +2780,7 @@ Playing a Roadwarden lets you bring law and order to the wilderness between sett
 
 **Trappings:** Light Warhorse, Mail Shirt, Pistol with 10 Shots, Rope
 
-#### **Road Sergeant — Silver 5**
+#### ③ **Road Sergeant — Silver 5**
 
 **Skills:** Dodge, Endurance, Leadership, Track
 
@@ -2790,7 +2790,7 @@ Playing a Roadwarden lets you bring law and order to the wilderness between sett
 
 (Any One), Nose for Trouble
 
-#### **Road Captain — Gold 1**
+#### ④ **Road Captain — Gold 1**
 
 **Skills:** Lore (The Empire), Navigation
 
@@ -2824,11 +2824,11 @@ Playing a Sailor makes you a hardy and dependable companion. Used to hard work, 
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h |   |   | h  | h   |     |    |     |
+| ②  |    | h |   | ③ | h  | h   | ④   |    |     |
 
 ### **Career Path**
 
-#### **Landsman — Brass 4**
+#### h **Landsman — Brass 4**
 
 **Skills:** Athletics, Climb, Consume Alcohol, Cool, Endurance, Gamble, Melee (Brawling), Row, ***Sail***, Swim
 
@@ -2836,7 +2836,7 @@ Playing a Sailor makes you a hardy and dependable companion. Used to hard work, 
 
 **Trappings:** Brush, Bucket, Mop
 
-#### **Sailor — Silver 2**
+#### ② **Sailor — Silver 2**
 
 **Skills:** Dodge, Entertain (Singing), Gossip, Language (Any One), Melee (Basic), Play (Pennywhistle)
 
@@ -2844,7 +2844,7 @@ Playing a Sailor makes you a hardy and dependable companion. Used to hard work, 
 
 **Trappings:** Hand Weapon (Boat Hook), Leather Jerkin
 
-#### **Boatswain — Silver 3**
+#### ③ **Boatswain — Silver 3**
 
 **Skills:** Heal, Leadership, Lore (Oceans), Trade (Boatbuilder)
 
@@ -2854,7 +2854,7 @@ Playing a Sailor makes you a hardy and dependable companion. Used to hard work, 
 
 Charts, Spyglass
 
-#### **Ship's Master — Gold 2**
+#### ④ **Ship's Master — Gold 2**
 
 **Skills:** Charm, Navigation
 
@@ -2888,11 +2888,11 @@ Playing a Scholar lets you bring learning and reason to your party. Whether deci
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   |    | h   | h   | h  |     |
+|    |    |   | ④ | ③ |    | h   | h   | h  | ②   |
 
 ### **Career Path**
 
-#### **Student — Brass 3**
+#### h **Student — Brass 3**
 
 **Skills:** Art (Writing), Consume Alcohol, Cool, Entertain (Storytelling), Evaluate, Gamble, Gossip, Language (Classical), ***Lore (Any One)***, Research
 
@@ -2900,7 +2900,7 @@ Playing a Scholar lets you bring learning and reason to your party. Whether deci
 
 **Trappings:** Alcohol, Book
 
-#### **Scholar — Silver 1**
+#### ② **Scholar — Silver 1**
 
 **Skills:** Charm, Intuition, Language (Any One), Lore (Any One), Melee (Brawling), Navigation
 
@@ -2908,7 +2908,7 @@ Playing a Scholar lets you bring learning and reason to your party. Whether deci
 
 **Trappings:** Access to a Library, Degree
 
-#### **Fellow — Silver 5**
+#### ③ **Fellow — Silver 5**
 
 **Skills:** Entertain (Lecture), Intimidate, Language (Any One), Lore (Any One)
 
@@ -2916,7 +2916,7 @@ Playing a Scholar lets you bring learning and reason to your party. Whether deci
 
 **Trappings:** Mortarboard, Robes
 
-#### **Professor — Gold 1**
+#### ④ **Professor — Gold 1**
 
 **Skills:** Entertain (Rhetoric), Language (Any One) *or* Lore (Any One)
 
@@ -2950,11 +2950,11 @@ Playing a Scout makes you the eyes of the party, able to lead your companions sa
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h | h | h  |     |     |    |     |
+|    | ②  |   | h | h | h  | ④   | ③   |    |     |
 
 ### **Career Path**
 
-#### **Guide — Brass 3**
+#### h **Guide — Brass 3**
 
 **Skills:** Athletics, Climb, Endurance, Gossip, Lore (Local), Melee (Basic), ***Navigation***, Outdoor Survival, Perception, Stealth (Rural)
 
@@ -2962,7 +2962,7 @@ Playing a Scout makes you the eyes of the party, able to lead your companions sa
 
 **Trappings:** Hand Weapon, Leather Jack, Sturdy Boots and Cloak, Rope
 
-#### **Scout — Brass 5**
+#### ② **Scout — Brass 5**
 
 **Skills:** Charm Animal, Cool, Ranged (Bow, Crossbow, *or* Sling), Secret Signs (Scout), Stealth (Underground), Swim, Track
 
@@ -2970,7 +2970,7 @@ Playing a Scout makes you the eyes of the party, able to lead your companions sa
 
 **Trappings:** Bow with 10 Arrows *or* Crossbow with 10 Bolts *or* Sling with 10 Lead Bullets, Mail Shirt
 
-#### **Pathfinder — Silver 1**
+#### ③ **Pathfinder — Silver 1**
 
 **Skills:** Animal Care, Haggle, Lore (Geography), Ride (Horse)
 
@@ -2978,7 +2978,7 @@ Playing a Scout makes you the eyes of the party, able to lead your companions sa
 
 **Trappings:** Map, Riding Horse, Saddlebags with 2 weeks'
 
-#### **Explorer — Silver 5**
+#### ④ **Explorer — Silver 5**
 
 **Skills:** Language (Any One), Trade (Cartographer)
 
@@ -3016,11 +3016,11 @@ Playing a Servant lets you move easily through every level of society. You can r
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h | h |   | h  |     |     |    |     |
+|    |    | h | h | ③ | h  |     | ④   |    | ②   |
 
 ### **Career Path**
 
-#### **Menial — Brass 3**
+#### h **Menial — Brass 3**
 
 **Skills:** Animal Care, Athletics, Climb, Consume Alcohol, Dodge, ***Endurance***, Gossip, Haggle, Intuition, Stealth (Any One)
 
@@ -3028,7 +3028,7 @@ Playing a Servant lets you move easily through every level of society. You can r
 
 **Trappings:** Floor Brush
 
-#### **Servant — Brass 4**
+#### ② **Servant — Brass 4**
 
 **Skills:** Animal Training (Dog *or* Horse), Charm, Charm Animal, Drive, Gamble, Lore (Local)
 
@@ -3036,7 +3036,7 @@ Playing a Servant lets you move easily through every level of society. You can r
 
 **Trappings:** Livery
 
-#### **Attendant — Silver 3**
+#### ③ **Attendant — Silver 3**
 
 **Skills:** Cool, Evaluate, Intimidate, Lore (Politics)
 
@@ -3044,7 +3044,7 @@ Playing a Servant lets you move easily through every level of society. You can r
 
 **Trappings:** Lamp Oil, Quality Livery, Storm Lantern, Tinderbox
 
-#### **Steward — Gold 1**
+#### ④ **Steward — Gold 1**
 
 **Skills:** Leadership, Melee (Basic)
 
@@ -3080,11 +3080,11 @@ Playing a Slayer is unlike any other Career. You seek power or riches, but a wor
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   |   |    |     |     | h  |     |
+| h  |    | h | ② | ④ | ③  |     |     | h  |     |
 
 ### **Career Path**
 
-#### **Troll Slayer — Brass 2**
+#### h **Troll Slayer — Brass 2**
 
 **Skills:** Athletics, Consume Alcohol, Cool, Dodge, Endurance, Heal, Language (Battle), Lore (Trolls), ***Melee (Basic)***, Play (Horn)
 
@@ -3092,7 +3092,7 @@ Playing a Slayer is unlike any other Career. You seek power or riches, but a wor
 
 **Trappings:** Flask of Spirits, Hand Weapon (Dwarf Axe), Tattoos
 
-#### **Giant Slayer — Brass 2**
+#### ② **Giant Slayer — Brass 2**
 
 **Skills:** Climb, Entertain (Storytelling), Intimidate, Lore (Giants), Melee (Two-handed), Outdoor Survival
 
@@ -3100,7 +3100,7 @@ Playing a Slayer is unlike any other Career. You seek power or riches, but a wor
 
 **Trappings:** Great Weapon (Dwarf Greataxe)
 
-#### **Dragon Slayer — Brass 2**
+#### ③ **Dragon Slayer — Brass 2**
 
 **Skills:** Evaluate, Lore (Dragons), Perception, Ranged (Throwing)
 
@@ -3108,7 +3108,7 @@ Playing a Slayer is unlike any other Career. You seek power or riches, but a wor
 
 **Trappings:** 2 Dwarf Throwing Axes
 
-#### **Daemon Slayer — Brass 2**
+#### ④ **Daemon Slayer — Brass 2**
 
 **Skills:** Lore (Daemons), Navigation
 
@@ -3140,13 +3140,13 @@ Playing a Smuggler lets you stay one step ahead of the law. You are resourceful,
 
 #### **SMUGGLER ADVANCE SCHEME**
 
-| WS                      | BS | S | T | I | Ag | Dex | Int | WP | Fel |
-|-------------------------|----|---|---|---|----|-----|-----|----|-----|
-|                         |    | h |   | h | h  |     |     |    |     |
+| WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
+|----|----|---|---|---|----|-----|-----|----|-----|
+|    |    | h |   | h | h  |     | ④   | ②  | ③   |
 
 ### **Career Path**
 
-#### **River Runner — Brass 4**
+#### h **River Runner — Brass 4**
 
 **Skills:** Athletics, Consume Alcohol, Cool, Endurance, Lore (Local), Perception, Row, Sail, ***Stealth (Rural*** **or**
 
@@ -3156,7 +3156,7 @@ Playing a Smuggler lets you stay one step ahead of the law. You are resourceful,
 
 **Trappings:** Large Sack, Mask *or* Scarves, Storm Lantern and Oil, Tinderbox
 
-#### **Smuggler — Silver 1**
+#### ② **Smuggler — Silver 1**
 
 **Skills:** Bribery, Evaluate, Haggle, Gossip, Melee (Basic), Secret Signs (Smuggler)
 
@@ -3164,7 +3164,7 @@ Playing a Smuggler lets you stay one step ahead of the law. You are resourceful,
 
 **Trappings:** 2 Barrels, Hand Weapon, Rowboat
 
-#### **Master Smuggler — Silver 5**
+#### ③ **Master Smuggler — Silver 5**
 
 **Skills:** Intuition, Leadership, Lore (Riverways), Ranged (Blackpowder)
 
@@ -3172,7 +3172,7 @@ Playing a Smuggler lets you stay one step ahead of the law. You are resourceful,
 
 **Trappings:** Pistol with 10 Shots, River Runners, Speedy Barge
 
-#### **Smuggler King — Gold 3**
+#### ④ **Smuggler King — Gold 3**
 
 **Skills:** Language (Any One), Intimidate
 
@@ -3202,11 +3202,11 @@ Playing a Soldier makes you a disciplined and dependable warrior. Used to fighti
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  | h  | h |   |   |    |     |     |    |     |
+| h  | h  | h | ③ | ④ |    |     |     | ②  |     |
 
 ### **Career Path**
 
-#### **Recruit — Brass 5**
+#### h **Recruit — Brass 5**
 
 **Skills:** Athletics, Climb, Cool, Dodge, Endurance, Gamble, Language (Battle), ***Melee (Any One)***, Melee (Basic), Ranged (Any One)
 
@@ -3214,7 +3214,7 @@ Playing a Soldier makes you a disciplined and dependable warrior. Used to fighti
 
 **Trappings:** Leather Breastplate, Uniform, Weapon (Any One)
 
-#### **Soldier — Silver 2**
+#### ② **Soldier — Silver 2**
 
 **Skills:** Consume Alcohol, Entertain (Storytelling), Intimidate, Outdoor Survival, Perception, Play (Drum, Flute, Horn, *or* Trumpet)
 
@@ -3222,7 +3222,7 @@ Playing a Soldier makes you a disciplined and dependable warrior. Used to fighti
 
 **Trappings:** Breastplate, Helmet, Weapon (Any)
 
-#### **Sergeant — Silver 3**
+#### ③ **Sergeant — Silver 3**
 
 **Skills:** Heal, Leadership, Lore (Warfare), Navigation
 
@@ -3230,7 +3230,7 @@ Playing a Soldier makes you a disciplined and dependable warrior. Used to fighti
 
 **Trappings:** Symbol of Rank, Regiment of Recruits
 
-#### **Officer — Gold 1**
+#### ④ **Officer — Gold 1**
 
 **Skills:** Lore (Heraldry), Ride (Horse)
 
@@ -3258,11 +3258,11 @@ Spies are brave (or foolhardy) individuals who gather information and uncover se
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | h | h  |     |     |    | h   |
+|    |    |   |   | h | h  | ②   | ④   | ③  | h   |
 
 ### **Career Path**
 
-#### **Informer — Brass 4**
+#### h **Informer — Brass 4**
 
 **Skills:** Bribery, Charm, Consume Alcohol, Cool, Gamble, ***Gossip***, Intuition, Melee (Basic), Perception, Stealth (Any One)
 
@@ -3270,7 +3270,7 @@ Spies are brave (or foolhardy) individuals who gather information and uncover se
 
 **Trappings:** Charcoal Stick, Sling Bag containing 2 different sets of Clothing and Hooded Cloak
 
-#### **Spy — Silver 3**
+#### ② **Spy — Silver 3**
 
 **Skills:** Climb, Entertain (Acting), Language (Any One), Pick Lock, Secret Signs (Any One), Sleight of Hand
 
@@ -3278,7 +3278,7 @@ Spies are brave (or foolhardy) individuals who gather information and uncover se
 
 **Trappings:** Disguise Kit, Informer, Telescope
 
-#### **Agent — Gold 1**
+#### ③ **Agent — Gold 1**
 
 **Skills:** Animal Care, Animal Training (Pigeon), Leadership, Research
 
@@ -3286,7 +3286,7 @@ Spies are brave (or foolhardy) individuals who gather information and uncover se
 
 **Trappings:** Book (Cryptography), Loft of Homing Pigeons, Ring of Spies and Informers, Writing Kit
 
-#### **Spymaster — Gold 3**
+#### ④ **Spymaster — Gold 3**
 
 **Skills:** Haggle, Lore (Any One)
 
@@ -3326,11 +3326,11 @@ Playing a Stevedore makes you a tough and dependable companion. You can handle y
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h | h |   | h  |     |     |    |     |
+| ②  |    | h | h |   | h  |     |     | ④  | ③   |
 
 ### **Career Path**
 
-#### **Dockhand — Brass 3**
+#### h **Dockhand — Brass 3**
 
 **Skills:** Athletics, Climb, Consume Alcohol, Dodge,
 
@@ -3340,7 +3340,7 @@ Playing a Stevedore makes you a tough and dependable companion. You can handle y
 
 **Trappings:** Hand Weapon (Boat Hook), Leather Gloves
 
-#### **Stevedore — Brass 5**
+#### ② **Stevedore — Brass 5**
 
 **Skills:** Bribery, Cool, Gamble, Haggle, Lore (Local), Secret Signs (Guilder)
 
@@ -3348,7 +3348,7 @@ Playing a Stevedore makes you a tough and dependable companion. You can handle y
 
 **Trappings:** Guild Licence, Leather Jerkin, Pipe and Tobacco, Porter Cap
 
-#### **Foreman — Silver 3**
+#### ③ **Foreman — Silver 3**
 
 **Skills:** Charm, Evaluate, Intuition, Leadership
 
@@ -3356,7 +3356,7 @@ Playing a Stevedore makes you a tough and dependable companion. You can handle y
 
 **Trappings:** Gang of Stevedores, Whistle
 
-#### **Dock Master — Silver 5**
+#### ④ **Dock Master — Silver 5**
 
 **Skills:** Intuition, Lore (Taxes)
 
@@ -3392,11 +3392,11 @@ Playing a Thief makes you a very useful recruit to an adventuring party, since m
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h |   |   | h  | h   |     |    |     |
+|    |    | h |   | ② | h  | h   | ③   |    | ④   |
 
 ### **Career Path**
 
-#### **Prowler — Brass 3**
+#### h **Prowler — Brass 3**
 
 **Skills:** Athletics, Climb, Cool, Dodge, Intimidate, Melee (Basic), Perception, Pick Lock, Sleight of Hand, ***Stealth (Urban)***
 
@@ -3404,7 +3404,7 @@ Playing a Thief makes you a very useful recruit to an adventuring party, since m
 
 **Trappings:** Crowbar, Leather Jerkin, Sack
 
-#### **Thief — Brass 4**
+#### ② **Thief — Brass 4**
 
 **Skills:** Evaluate, Gossip, Language (Thieves Tongue), Lore (Local), Secret Signs (Thief ), Set Trap
 
@@ -3412,7 +3412,7 @@ Playing a Thief makes you a very useful recruit to an adventuring party, since m
 
 **Trappings:** Fence Contact, Rope, Trade Tools (Thief )
 
-#### **Master Thief — Brass 5**
+#### ③ **Master Thief — Brass 5**
 
 **Skills:** Bribery, Entertain (Acting), Intuition, Ranged (Crossbow)
 
@@ -3420,7 +3420,7 @@ Playing a Thief makes you a very useful recruit to an adventuring party, since m
 
 **Trappings:** Crossbow Pistol with 10 Bolts, Grappling Hook, Several Fence Contacts
 
-#### **Cat Burglar — Silver 3**
+#### ④ **Cat Burglar — Silver 3**
 
 **Skills:** Endurance, Gamble
 
@@ -3452,11 +3452,11 @@ Playing a Townsman lets you navigate the bustle of urban life with confidence. Y
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h |   |   |    |     | h   |    | h   |
+|    |    | h |   | ② |    | ④   | h   | ③  | h   |
 
 ### **Career Path**
 
-#### **Clerk — Brass 5**
+#### h **Clerk — Brass 5**
 
 **Skills:** Charm, Consume Alcohol, Evaluate, Gamble, Gossip, ***Haggle***, Intuition, Lore (Local), Research, Secret Signs (Guilder)
 
@@ -3464,7 +3464,7 @@ Playing a Townsman lets you navigate the bustle of urban life with confidence. Y
 
 **Trappings:** Lodgings
 
-#### **Townsman — Silver 1**
+#### ② **Townsman — Silver 1**
 
 **Skills:** Bribery, Cool, Entertain (Any One), Language (Any One), Melee (Brawling), Trade (Any One)
 
@@ -3472,7 +3472,7 @@ Playing a Townsman lets you navigate the bustle of urban life with confidence. Y
 
 **Trappings:** Modest Shop
 
-#### **Proprietor — Silver 3**
+#### ③ **Proprietor — Silver 3**
 
 **Skills:** Intimidate, Leadership, Perception, Ranged (Blackpowder)
 
@@ -3480,7 +3480,7 @@ Playing a Townsman lets you navigate the bustle of urban life with confidence. Y
 
 **Trappings:** Blunderbuss with 10 Shots, Inn *or* Townhouse, Staff
 
-#### **Burgomeister — Gold 3**
+#### ④ **Burgomeister — Gold 3**
 
 **Skills:** Entertain (Speeches), Lore (Politics)
 
@@ -3510,11 +3510,11 @@ Playing a Villager makes you a sturdy and resourceful companion. You understand 
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h | h |   | h  |     |     |    |     |
+|    |    | h | h |   | h  | ②   | ④   |    | ③   |
 
 ### **Career Path**
 
-#### **Peasant — Brass 2**
+#### h **Peasant — Brass 2**
 
 **Skills:** Animal Care, Athletics, Charm Animal, Consume Alcohol, Dodge, ***Endurance***, Gossip, Lore (Local), Melee (Brawling), Outdoor Survival
 
@@ -3522,7 +3522,7 @@ Playing a Villager makes you a sturdy and resourceful companion. You understand 
 
 **Trappings:** None
 
-#### **Villager — Brass 3**
+#### ② **Villager — Brass 3**
 
 **Skills:** Animal Training (Any One Domesticated Animal), Drive, Entertain (Storytelling), Melee (Basic, Polearm, *or* Two-handed), Ranged (Entangling *or* Sling), Trade (Any One)
 
@@ -3530,7 +3530,7 @@ Playing a Villager makes you a sturdy and resourceful companion. You understand 
 
 **Trappings:** Hand Weapon (Axe), Lasso *or* Sling with 10 Stone Bullets, Leather Jerkin, Trade Tools (as Trade)
 
-#### **Councillor — Brass 5**
+#### ③ **Councillor — Brass 5**
 
 **Skills:** Bribery, Charm, Intimidate, Leadership
 
@@ -3538,7 +3538,7 @@ Playing a Villager makes you a sturdy and resourceful companion. You understand 
 
 **Trappings:** Cottage, Mule and Cart, Workshop (as Trade)
 
-#### **Village Elder — Silver 2**
+#### ④ **Village Elder — Silver 2**
 
 **Skills:** Intuition, Lore (Folklore)
 
@@ -3576,11 +3576,11 @@ Playing a Warden gives you the keen eye of a watchman, the resilience of an outd
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h | h |    |     | h   |    |     |
+| ②  |    |   | h | h |    |     | h   | ④  | ③   |
 
 ### **Career Path**
 
-#### **Custodian — Brass 4**
+#### h **Custodian — Brass 4**
 
 **Skills:** Animal Care, Athletics, Charm Animal, Consume Alcohol, Cool, Endurance, ***Evaluate***, Intuition, Lore (Local), Perception
 
@@ -3588,7 +3588,7 @@ Playing a Warden gives you the keen eye of a watchman, the resilience of an outd
 
 **Trappings:** Keys, Lamp Oil, Lantern, Livery
 
-#### **Warden — Silver 3**
+#### ② **Warden — Silver 3**
 
 **Skills:** Intimidate, Melee (Basic), Outdoor Survival, Ranged (Bow), Ride (Horse), Stealth (Rural)
 
@@ -3596,7 +3596,7 @@ Playing a Warden gives you the keen eye of a watchman, the resilience of an outd
 
 **Trappings:** Bow with 10 Arrows *or* Hand Weapon, Leather Jack, Riding Horse
 
-#### **Seneschal — Gold 1**
+#### ③ **Seneschal — Gold 1**
 
 **Skills:** Bribery, Charm, Gossip, Leadership
 
@@ -3604,7 +3604,7 @@ Playing a Warden gives you the keen eye of a watchman, the resilience of an outd
 
 **Trappings:** Breastplate, Rod of Office, Staff of Custodians
 
-#### **Governor — Gold 4**
+#### ④ **Governor — Gold 4**
 
 **Skills:** Language (Classical), Lore (Politics)
 
@@ -3634,11 +3634,11 @@ Playing a Warrior Priest lets you stand at the forefront of battle, inspiring yo
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   |   |   |    |     |     | h  | h   |
+| h  |    | ② | ③ | ④ |    |     |     | h  | h   |
 
 ### **Career Path**
 
-#### **Neophyte — Brass 2**
+#### h **Neophyte — Brass 2**
 
 **Skills:** Athletics, Cool, Dodge, Endurance, Heal, Language (Classical), ***Leadership***, Lore (Theology), Melee (Any One), Pray
 
@@ -3648,7 +3648,7 @@ Sturdy
 
 **Trappings:** Book (Religion), Melee Weapon (Any), Leather Jerkin, Religious Symbol, Robes
 
-#### **Warrior Priest — Silver 3**
+#### ② **Warrior Priest — Silver 3**
 
 **Skills:** Charm, Entertain (Speeches), Intimidate, Language (Battle), Melee (Any One), Ranged (Any One)
 
@@ -3656,7 +3656,7 @@ Sturdy
 
 **Trappings:** Breastplate, Weapon (Any)
 
-#### **Priest Sergeant — Silver 5**
+#### ③ **Priest Sergeant — Silver 5**
 
 **Skills:** Animal Care, Intuition, Perception, Ride (Horse)
 
@@ -3664,7 +3664,7 @@ Sturdy
 
 **Trappings:** Light Warhorse
 
-#### **Priest Captain — Gold 1**
+#### ④ **Priest Captain — Gold 1**
 
 **Skills:** Drive, Lore (Warfare)
 
@@ -3698,11 +3698,11 @@ Playing a Watchman lets you uphold the law on your own terms. You are observant,
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   | h |    |     |     |    |     |
+| h  |    | h |   | h | ②  |     |     | ③  | ④   |
 
 ### **Career Path**
 
-#### **Watch Recruit — Brass 3**
+#### h **Watch Recruit — Brass 3**
 
 **Skills:** Athletics, Consume Alcohol, Cool, Dodge, Endurance, Gamble, Gossip, Intimidate, Melee (Basic), *Perception*
 
@@ -3710,7 +3710,7 @@ Playing a Watchman lets you uphold the law on your own terms. You are observant,
 
 **Trappings:** Hand Weapon, Leather Jack, Uniform
 
-#### **Watchman — Silver 1**
+#### ② **Watchman — Silver 1**
 
 **Skills:** Charm, Climb, Intuition, Lore (Local), Melee (Polearm), Pick Lock
 
@@ -3718,7 +3718,7 @@ Playing a Watchman lets you uphold the law on your own terms. You are observant,
 
 **Trappings:** Copper Badge, Lamp Oil, Lantern and Pole
 
-#### **Watch Sergeant — Silver 3**
+#### ③ **Watch Sergeant — Silver 3**
 
 **Skills:** Entertain (Storytelling), Haggle, Leadership, Lore (Law)
 
@@ -3726,7 +3726,7 @@ Playing a Watchman lets you uphold the law on your own terms. You are observant,
 
 **Trappings:** Breastplate, Open Helm, Symbol of Rank
 
-#### **Watch Captain — Gold 1**
+#### ④ **Watch Captain — Gold 1**
 
 **Skills:** Lore (Politics), Ride (Horse)
 
@@ -3756,13 +3756,13 @@ Playing a Witch lets you wield magic beyond the strictures of the Colleges. Free
 
 #### **WITCH ADVANCE SCHEME**
 
-| WS | BS | S | T | I | Ag | Dex                  | Int | WP | Fel |
-|----|----|---|---|---|----|----------------------|-----|----|-----|
-|    |    |   |   | h |    |                      | h   | h  |     |
+| WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
+|----|----|---|---|---|----|-----|-----|----|-----|
+| ③  |    |   | ④ | h |    |     | h   | h  | ②   |
 
 ### **Career Path**
 
-#### **Dabbler — Brass 3**
+#### h **Dabbler — Brass 3**
 
 **Skills:** Bribery, Channelling (Magick), Charm, Cool, Gossip, Heal, ***Language (Magick)***, Perception, Research, Stealth (Rural *or* Urban)
 
@@ -3770,7 +3770,7 @@ Playing a Witch lets you wield magic beyond the strictures of the Colleges. Free
 
 **Trappings:** Notes Stuffed in Locked Drawer, Writing Kit
 
-#### **Witch — Silver 2**
+#### ② **Witch — Silver 2**
 
 **Skills:** Channelling (*Dhar*), Endurance, Evaluate, Intimidate, Melee (Basic *or* Polearm), Secret Signs (Any One)
 
@@ -3778,7 +3778,7 @@ Playing a Witch lets you wield magic beyond the strictures of the Colleges. Free
 
 **Trappings:** Grimoire, Hand Weapon *or* Quarterstaff
 
-#### **Enchanter — Silver 5**
+#### ③ **Enchanter — Silver 5**
 
 **Skills:** Leadership, Lore (Any One), Lore (Magic), Ride (Horse)
 
@@ -3786,7 +3786,7 @@ Playing a Witch lets you wield magic beyond the strictures of the Colleges. Free
 
 **Trappings:** Assistant, Enchanted Staff, Tomes of Forbidden Knowledge
 
-#### **Warlock — Gold 2**
+#### ④ **Warlock — Gold 2**
 
 **Skills:** Dodge, Entertain (Speeches)
 
@@ -3818,11 +3818,11 @@ Playing a Witch Hunter lets you combine keen investigative skills with martial p
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   |   | h |    |     |     | h  |     |
+| h  | ②  |   | ③ | h |    |     | ④   | h  |     |
 
 ### **Career Path**
 
-#### **Interrogator — Silver 1**
+#### h **Interrogator — Silver 1**
 
 **Skills:** Athletics, Cool, Dodge, Gossip, Heal, ***Intimidate***, Intuition, Lore (Witches), Melee (Brawling), Perception
 
@@ -3830,7 +3830,7 @@ Playing a Witch Hunter lets you combine keen investigative skills with martial p
 
 **Trappings:** Hand Weapon, Instruments of Torture
 
-#### **Witch Hunter — Silver 3**
+#### ② **Witch Hunter — Silver 3**
 
 **Skills:** Entertain (Speeches), Melee (Basic *or* Fencing), Ranged (Blackpowder *or* Crossbow), Ride (Horse), Secret Signs (Any One), Stealth (Urban)
 
@@ -3838,7 +3838,7 @@ Playing a Witch Hunter lets you combine keen investigative skills with martial p
 
 **Trappings:** Pistol with 10 Shots, Hat, Leather Jack, Riding Horse, Rapier *or* Silvered Sword, Rope
 
-#### **Witch Hunter Captain — Gold 1**
+#### ③ **Witch Hunter Captain — Gold 1**
 
 **Skills:** Charm, Endurance, Leadership, Lore (Law)
 
@@ -3846,7 +3846,7 @@ Playing a Witch Hunter lets you combine keen investigative skills with martial p
 
 **Trappings:** Quality Clothing, Subordinate Interrogators
 
-#### **Witchfinder General — Gold 2**
+#### ④ **Witchfinder General — Gold 2**
 
 **Skills:** Lore (Chaos), Lore (Politics)
 
@@ -3878,11 +3878,11 @@ Playing a Wizard lets you wield some of the most powerful magic in the Old World
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | h |    |     | h   | h  |     |
+| ②  |    |   |   | h | ③  | ④   | h   | h  |     |
 
 ### **Career Path**
 
-#### **Wizard's Apprentice — Brass 3**
+#### h **Wizard's Apprentice — Brass 3**
 
 **Skills:** Channelling (Any Colour), Cool, Gossip, Language (Classical), ***Language (Magick)***, Lore (Any One), Lore (Magic), Melee (Polearm), Perception, Research
 
@@ -3890,7 +3890,7 @@ Playing a Wizard lets you wield some of the most powerful magic in the Old World
 
 **Trappings:** Grimoire, Quarterstaff
 
-#### **Wizard — Silver 3**
+#### ② **Wizard — Silver 3**
 
 **Skills:** Charm, Endurance, Evaluate, Intimidate, Intuition, Language (Battle)
 
@@ -3898,7 +3898,7 @@ Playing a Wizard lets you wield some of the most powerful magic in the Old World
 
 **Trappings:** Enchanted Staff, Magic Licence, Robes
 
-#### **Master Wizard — Gold 1**
+#### ③ **Master Wizard — Gold 1**
 
 **Skills:** Animal Care, Drive *or* Ride (Any One), Leadership, Lore (Warfare)
 
@@ -3906,7 +3906,7 @@ Playing a Wizard lets you wield some of the most powerful magic in the Old World
 
 **Trappings:** Apprentice, Light Warhorse, Magical Item
 
-#### **Wizard Lord — Gold 2**
+#### ④ **Wizard Lord — Gold 2**
 
 **Skills:** Language (Any One), Lore (Any One)
 
@@ -3936,11 +3936,11 @@ Playing a Wrecker means you are adept at ambushes, stealth, and intimidation, wi
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   |   | h  |     |     |    |     |
+| h  | ②  | h |   |   | h  |     |     | ③  | ④   |
 
 ### **Career Path**
 
-#### **Cargo Scavenger — Brass 2**
+#### h **Cargo Scavenger — Brass 2**
 
 **Skills:** Climb, Consume Alcohol, Dodge, Endurance, ***Melee (Basic)***, Outdoor Survival, Pick Lock, Row, Stealth (Rural), Swim
 
@@ -3948,7 +3948,7 @@ Playing a Wrecker means you are adept at ambushes, stealth, and intimidation, wi
 
 **Trappings:** Crowbar, Large Sack, Leather Gloves
 
-#### **Wrecker — Brass 3**
+#### ② **Wrecker — Brass 3**
 
 **Skills:** Bribery, Cool, Intuition, Navigation, Perception, Set Trap
 
@@ -3956,7 +3956,7 @@ Playing a Wrecker means you are adept at ambushes, stealth, and intimidation, wi
 
 **Trappings:** Hand Weapon (Boat Hook), Leather Jack, Storm Lantern and Oil
 
-#### **River Pirate — Brass 5**
+#### ③ **River Pirate — Brass 5**
 
 **Skills:** Gossip, Intimidate, Melee (Brawling), Ranged (Crossbow *or* Throwing)
 
@@ -3964,7 +3964,7 @@ Playing a Wrecker means you are adept at ambushes, stealth, and intimidation, wi
 
 **Trappings:** Crossbow with 10 Bolts *or* Javelin, Grappling Hook and Rope
 
-#### **Wrecker Captain — Silver 5**
+#### ④ **Wrecker Captain — Silver 5**
 
 **Skills:** Leadership, Lore (Riverways)
 

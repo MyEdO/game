@@ -92,7 +92,7 @@ export function talentsDuParcours(p: ParcoursDeCarriere): { niveaux: Record<stri
 /** Les désignations des emplacements de Compétence à choix de `carriere` au Niveau `niveau` (slotKey → `refKey`) :
  *  chaque Compétence de `refs` sur le premier emplacement libre qui la couvre (`freeSlotFor`), sauf celle qu'une entrée
  *  sans choix des Niveaux 1 à `niveau` couvre déjà (`inCareerStatus` `explicit`) ; `refusees`, celles qu'aucun ne prend.
- *  LDB 07 l.124. */
+ *  LDB 07 l.128. */
 export function designationsDeCarriere(carriere: string, niveau: number, refs: readonly RefDesignee[]): { designations: Record<string, string>; refusees: RefDesignee[] } {
   const slots = skillSlots(levelsForCareer(carriere), niveau);
   const designations: Record<string, string> = {};

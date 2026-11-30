@@ -1,6 +1,6 @@
 /**
  * Schéma de `advancementCosts.json` — Tableaux de Coût des Augmentations, un par modèle de progression
- * (`progression` absent : LDB 07 l.51-70 ; `'5e'` : CRB 045 l.33-52), consommés par `src/engine/advancement.ts`
+ * (`progression` absent : LDB 07 l.55-74 ; `'5e'` : CRB 045 l.33-52), consommés par `src/engine/advancement.ts`
  * (`datasetDe`, qui ignore `id`/`label`). Une bande = nombre d'Augmentations DÉJÀ achetées, `max` borne haute
  * INCLUSIVE ; la DERNIÈRE bande du LDB porte `max: null` (« et au-delà », JSON n'a pas d'Infinity), celle du CRB
  * est fermée (sa table s'arrête à +75). `id`/`label` = identité

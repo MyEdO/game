@@ -54,10 +54,10 @@ Tout le monde le sait, les sorciers Flamboyants sont les plus combatifs des sorc
 
 – Arnold Fleiss, aubergiste
 
-| SCHÉMA DE PROGRESSION DU PYROMANCIEN |    |   |   |   |    |     |     |    |     |  |
-|--------------------------------------|----|---|---|---|----|-----|-----|----|-----|--|
-| CC                                   | CT | F | E | I | Ag | Dex | Int | FM | Soc |  |
-| h                                    |    |   |   |   |    |     | h   | h  |     |  |
+| SCHÉMA DE PROGRESSION DU PYROMANCIEN |    |   |   |   |    |     |     |    |     |
+|--------------------------------------|----|---|---|---|----|-----|-----|----|-----|
+| CC                                   | CT | F | E | I | Ag | Dex | Int | FM | Soc |
+| h                                    |    |   |   | ③ | ②  |     | h   | h  | ④   |
 
 # **Évolution de Carrière**
 
@@ -69,7 +69,7 @@ Tout le monde le sait, les sorciers Flamboyants sont les plus combatifs des sorc
 
 **Possessions :** première Clef des Secrets, grimoire, bâton
 
-#### **Pyromancien – Argent 3**
+#### ② **Pyromancien – Argent 3**
 
 **Compétences :** Calme, Charme, Commandement, Langue (au choix), Ragot, Savoir (Guerre)
 
@@ -79,7 +79,7 @@ Tout le monde le sait, les sorciers Flamboyants sont les plus combatifs des sorc
 
 **Possessions :** licence magique, robe fonctionnelle, deuxième et troisième Clefs des Secrets, épée
 
-#### **Maître Pyromancien – Or 1**
+#### ③ **Maître Pyromancien – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Évaluation,
 
@@ -89,7 +89,7 @@ armes, Menaçant, Perception de la magie **Possessions :** apprenti, quatrième 
 
 robe ordinaire
 
-#### **Seigneur Pyromancien – Or 2**
+#### ④ **Seigneur Pyromancien – Or 2**
 
 **Compétences :** Langue (au choix), Savoir (au choix) **Talents :** Effrayant Mage de guerre, Vigilance, Volonté de fer,
 

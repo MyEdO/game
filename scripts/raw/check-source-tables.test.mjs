@@ -191,7 +191,7 @@ test('cle-de-ligne-ambigue (#1739) : l’adresse `table` (`titre#occ`, titre NON
 
 test('stock (#1739) : les comptes « à la naissance » du `quoi` en place se gardent — l’historique ne se réécrit pas', () => {
   const quoiDe = (naissance) => regenerations([], naissance)[0].horsCollections
-  assert.match(quoiDe(naissanceDu('Compte par famille à la naissance : br-litteral 403, donnee-en-tete 14, banniere-suspecte 114, cle-de-ligne-ambigue 148, table-avalee-par-titre 36. suite', FAMILLES)), /cle-de-ligne-ambigue 148/)
+  assert.match(quoiDe(naissanceDu('Compte par famille à la naissance : br-litteral 403, donnee-en-tete 14, banniere-suspecte 114, cle-de-ligne-ambigue 148, table-avalee-par-titre 36, schema-de-progression 0. suite', FAMILLES)), /cle-de-ligne-ambigue 148/)
   assert.match(quoiDe(null), /cle-de-ligne-ambigue 0/)
   assert.equal(naissanceDu('pas de comptes', FAMILLES), null)
   assert.ok(naissanceEnPlace(STOCK_PATH, FAMILLES), 'le stock en place porte ses comptes à la naissance')
@@ -603,4 +603,25 @@ test('preuve HORS PLAGE : ce qui ne se juge PAS, et ce qui ne se TAIT pas', () =
 test('stock COMMITTÉ : aucune preuve ne cite une page hors de la plage du fichier qu’elle keye', () => {
   const hors = preuvesHorsPlage(lireEntreesDeSite(STOCK_PATH), lireLigne1Du)
   assert.deepEqual(hors, [], `preuve(s) hors plage :\n${hors.join('\n')}`)
+})
+
+// --- SCHÉMA DE PROGRESSION (#5362) : tables réelles du corpus, avant et après la réparation ---
+const schema = (titre, ...lignes) => [`## ${titre}`, '', ...lignes].join('\n')
+
+test('schema-de-progression : un schéma aux marqueurs perdus est un site ; sa forme canonique, non (ADE III `63` l.21)', () => {
+  const tete = ['| WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |', '|----|----|---|---|---|----|-----|-----|----|-----|']
+  assert.deepEqual(familles(schema('PRIESTESS OF RHYA ADVANCE SCHEME', ...tete, '|    |    |   | h |   |    |     |     | h  | h   |')), ['schema-de-progression'])
+  assert.deepEqual(familles(schema('PRIESTESS OF RHYA ADVANCE SCHEME', ...tete, '|    |    |   | h | ④ |    | ③   | ②   | h  | h   |')), [])
+})
+
+test('schema-de-progression : l’en-tête imprimé SOUS les marqueurs est un site (VDM `03` l.58)', () => {
+  const sep = '|----|----|---|---|---|----|-----|-----|----|-----|'
+  const cc = '| CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |'
+  assert.deepEqual(familles(schema('ALCHIMISTE', '|    |    |   | h |   |    | h   | h   |    |     |', sep, cc)), ['schema-de-progression'])
+  assert.deepEqual(familles(schema('ALCHIMISTE', cc, sep, '|    |    |   | h | ② | ④  | h   | h   | ③  |     |')), [])
+})
+
+test('schema-de-progression : un profil aux mêmes en-têtes porte des chiffres, il n’est pas un schéma', () => {
+  const profil = ['| CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |', '|----|----|---|---|---|----|-----|-----|----|-----|', '| 35 | 30 | 30 | 35 | 40 | 35 | 30 | 35 | 30 | 35 |']
+  assert.deepEqual(familles(schema('PROFIL', ...profil)), [])
 })
