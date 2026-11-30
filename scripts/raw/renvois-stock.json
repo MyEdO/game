@@ -3,6 +3,214 @@
   "entrees": [
     {
       "famille": "ambigu",
+      "fichier": "Source/Archives of the Empire - Volume III/05 - Legitimate Business Enterprises.md",
+      "ref": "legitimate-business-enterprises#1 :: p.51 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Archives of the Empire - Volume III/06 - Starting an Enterprise.md",
+      "ref": "enterprise-format#1 :: p.51 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Archives of the Empire - Volume III/17 - Noble Estate.md",
+      "ref": "noble-estate#1 :: p.50 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Archives of the Empire - Volume III/68 - Animal Familiar Generation.md",
+      "ref": "animal-familiar-generation#1 :: p.79 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Deft Steps Light Fingers/006 - Ranaldan Sects.md",
+      "ref": "the-crooked-fingers#1 :: p.78 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Deft Steps Light Fingers/013 - Playing a Priest of Ranald.md",
+      "ref": "playing-a-priest-of-ranald#1 :: p.58 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Deft Steps Light Fingers/018 - Miracles of the Night Prowler.md",
+      "ref": "the-heat-is-off#1 :: p.92 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Deft Steps Light Fingers/027 - Pickpocket Career.md",
+      "ref": "expectations-and-complications#1 :: p.121 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Deft Steps Light Fingers/027 - Pickpocket Career.md",
+      "ref": "expectations-and-complications#1 :: p.47 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Deft Steps Light Fingers/035 - Guides to the Criminal Underworld.md",
+      "ref": "false-promises#1 :: p.40 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Deft Steps Light Fingers/039 - Embezzlers.md",
+      "ref": "random-businesses#1 :: p.136 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Deft Steps Light Fingers/050 - Establishing a Contact.md",
+      "ref": "flesh-out-the-contact#1 :: p.24 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Deft Steps Light Fingers/066 - Perks of Membership.md",
+      "ref": "protection-from-the-law#1 :: p.96 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Deft Steps Light Fingers/085 - Caught by the Watch.md",
+      "ref": "liberating-a-prisoner#1 :: p.98 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Deft Steps Light Fingers/099 - Tactics of Banditry.md",
+      "ref": "and#1 :: p.102 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Deft Steps Light Fingers/102 - Warrants & Wanted Posters.md",
+      "ref": "warrants-wanted-posters#1 :: p.109 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Deft Steps Light Fingers/114 - Sites in the Wilds.md",
+      "ref": "ancient-tombs#1 :: p.121 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Deft Steps Light Fingers/116 - Travel and Camp Endeavours.md",
+      "ref": "factors-impacting-endeavours#1 :: p.114 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Deft Steps Light Fingers/121 - Hunter and Hunted.md",
+      "ref": "hunting-as-endeavour#1 :: p.124 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Lustria/53 - High Magic.md",
+      "ref": "overcasting#3 :: p.189 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Lustria/72 - Amphibians and Reptiles.md",
+      "ref": "blot-toad#1 :: p.189 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Lustria/82 - Habitats.md",
+      "ref": "lustrian-class-and-career-table#1 :: p.30 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Lustria/82 - Habitats.md",
+      "ref": "lustrian-class-and-career-table#1 :: p.56 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Lustria/84 - Temple-City Exploration.md",
+      "ref": "considerations#1 :: p.185 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Lustria/84 - Temple-City Exploration.md",
+      "ref": "considerations#1 :: p.185 :: rang 2",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Lustria/87 - Lustrian Events.md",
+      "ref": "lustrian-events#1 :: p.193 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/004 - Introduction.md",
       "ref": "warhammer-fantasy-roleplay-5th-edition#1 :: p.364 :: rang 1",
       "occurrence": 1,
@@ -176,6 +384,782 @@
       "occurrence": 1,
       "lot": "#1393 lot 1",
       "date": "2026-09-25"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/05 - Legitimate Business Enterprises.md",
+      "ref": "legitimate-business-enterprises#1 :: p.196 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/05 - Legitimate Business Enterprises.md",
+      "ref": "legitimate-business-enterprises#1 :: p.198 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/06 - Starting an Enterprise.md",
+      "ref": "starting-an-enterprise#1 :: p.195 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/07 - Creditors.md",
+      "ref": "missing-interest-payments#1 :: p.198 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/07 - Creditors.md",
+      "ref": "repaying-debt#1 :: p.195 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/09 - Enterprise Events.md",
+      "ref": "enterprise-events#1 :: p.193 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/11 - Crafting Workshop.md",
+      "ref": "crafting-workshop#1 :: p.118 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/11 - Crafting Workshop.md",
+      "ref": "crafting-workshop#1 :: p.155 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/11 - Crafting Workshop.md",
+      "ref": "crafting-workshop#1 :: p.197 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/11 - Crafting Workshop.md",
+      "ref": "crafting-workshop#1 :: p.305 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/12 - Criminal Gang.md",
+      "ref": "alternate-event-1-55-57-on-the-enterprise-event-table#1 :: p.169 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/12 - Criminal Gang.md",
+      "ref": "criminal-gang#1 :: p.135 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/12 - Criminal Gang.md",
+      "ref": "criminal-gang#1 :: p.140 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/12 - Criminal Gang.md",
+      "ref": "criminal-gang#1 :: p.155 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/12 - Criminal Gang.md",
+      "ref": "criminal-gang#1 :: p.196 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/13 - Holy Temple.md",
+      "ref": "holy-temple#1 :: p.117 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/13 - Holy Temple.md",
+      "ref": "holy-temple#1 :: p.134 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/13 - Holy Temple.md",
+      "ref": "holy-temple#1 :: p.138 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/14 - Knightly Order.md",
+      "ref": "knightly-order#1 :: p.155 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/15 - Tavern.md",
+      "ref": "tavern#1 :: p.121 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/16 - Market Parlour.md",
+      "ref": "market-parlour#1 :: p.198 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/16 - Market Parlour.md",
+      "ref": "market-parlour#1 :: p.198 :: rang 2",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/16 - Market Parlour.md",
+      "ref": "market-parlour#1 :: p.290 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/17 - Noble Estate.md",
+      "ref": "noble-estate#1 :: p.155 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/17 - Noble Estate.md",
+      "ref": "the-reality-of-noble-estates#1 :: p.278 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/18 - Performance Troupe.md",
+      "ref": "performance-troupe#1 :: p.117 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/18 - Performance Troupe.md",
+      "ref": "performance-troupe#1 :: p.155 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/19 - Publishing House.md",
+      "ref": "publishing-house#1 :: p.142 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/19 - Publishing House.md",
+      "ref": "publishing-house#1 :: p.145 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/19 - Publishing House.md",
+      "ref": "publishing-house#1 :: p.155 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/19 - Publishing House.md",
+      "ref": "publishing-house#1 :: p.201 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/22 - Suits of Steel.md",
+      "ref": "suits-of-steel#1 :: p.299 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/34 - Miracles of Handrich.md",
+      "ref": "handrich-s-blessings#1 :: p.221 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/34 - Miracles of Handrich.md",
+      "ref": "miracles-of-handrich#1 :: p.222 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/34 - Miracles of Handrich.md",
+      "ref": "supply-and-demand#1 :: p.291 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/47 - Miracles of Solkan.md",
+      "ref": "miracles-of-solkan#1 :: p.222 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/47 - Miracles of Solkan.md",
+      "ref": "solkan-s-blessings#1 :: p.221 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/59 - Aspects of the Goddess.md",
+      "ref": "strictures-and-beliefs#1 :: p.209 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/65 - Animal Familiars.md",
+      "ref": "homunculus-constructs#1 :: p.185 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/68 - Animal Familiar Generation.md",
+      "ref": "animal-familiar-generation#1 :: p.341 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/69 - Finding a Gifted Animal.md",
+      "ref": "finding-a-gifted-animal#1 :: p.197 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/70 - Bonding With Animal Familiars.md",
+      "ref": "animal-communication#1 :: p.245 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/70 - Bonding With Animal Familiars.md",
+      "ref": "bonding-with-animal-familiars#1 :: p.196 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/70 - Bonding With Animal Familiars.md",
+      "ref": "corruption-death#1 :: p.182 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/70 - Bonding With Animal Familiars.md",
+      "ref": "corruption-death#1 :: p.191 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/71 - New Talents & Creature Traits.md",
+      "ref": "new-talent-animal-assistant#1 :: p.155 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/71 - New Talents & Creature Traits.md",
+      "ref": "new-talent-animal-assistant#1 :: p.186 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/77 - Alternative Channelling.md",
+      "ref": "alternative-channelling#1 :: p.237 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/78 - Channelling Test.md",
+      "ref": "warpstone#1 :: p.182 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/84 - The Lore of Metal.md",
+      "ref": "quicksilver-blade#1 :: p.249 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Archives of the Empire - Volume III/85 - The Lore of Life.md",
+      "ref": "regenerate#1 :: p.341 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/009 - Personalities of the Cult of Ranald.md",
+      "ref": "jakob-and-wilhelmina-kauter-c2475-ic-to-present#1 :: p.173 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/010 - Ranaldan Temples.md",
+      "ref": "ranaldan-temples#1 :: p.172 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/014 - Blessings.md",
+      "ref": "blessings#1 :: p.220 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/024 - Miracles of the Protector.md",
+      "ref": "class-war#1 :: p.255 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/027 - Pickpocket Career.md",
+      "ref": "expectations-and-complications#1 :: p.154 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/027 - Pickpocket Career.md",
+      "ref": "expectations-and-complications#1 :: p.184 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/027 - Pickpocket Career.md",
+      "ref": "expectations-and-complications#1 :: p.186 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/027 - Pickpocket Career.md",
+      "ref": "expectations-and-complications#1 :: p.187 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/027 - Pickpocket Career.md",
+      "ref": "expectations-and-complications#1 :: p.306 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/027 - Pickpocket Career.md",
+      "ref": "expectations-and-complications#1 :: p.306 :: rang 2",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/027 - Pickpocket Career.md",
+      "ref": "expectations-and-complications#1 :: p.306 :: rang 3",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/027 - Pickpocket Career.md",
+      "ref": "expectations-and-complications#1 :: p.338 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/027 - Pickpocket Career.md",
+      "ref": "expectations-and-complications#1 :: p.338 :: rang 2",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/027 - Pickpocket Career.md",
+      "ref": "expectations-and-complications#1 :: p.339 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/030 - Tools of the Trade.md",
+      "ref": "smoke-bomb#1 :: p.181 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/032 - Black Guard of Morr.md",
+      "ref": "black-guard-of-morr-knight#1 :: p.186 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/035 - Guides to the Criminal Underworld.md",
+      "ref": "the-income-endeavour#1 :: p.306 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/054 - August Sternwachter.md",
+      "ref": "networks-old-and-new#1 :: p.145 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/060 - Criminal Events.md",
+      "ref": "criminal-events#1 :: p.193 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/092 - Convicted Characters.md",
+      "ref": "the-intervention-of-patrons#1 :: p.198 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/099 - Tactics of Banditry.md",
+      "ref": "and#1 :: p.208 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/099 - Tactics of Banditry.md",
+      "ref": "robbery#1 :: p.190 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/104 - Tactics of Bounty Hunting.md",
+      "ref": "kill#1 :: p.161 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/106 - Pathfinding.md",
+      "ref": "pathfinding#1 :: p.261 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/110 - Weather Table.md",
+      "ref": "chilly#1 :: p.181 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/110 - Weather Table.md",
+      "ref": "hot#1 :: p.181 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/113 - Wilderness Travel Events.md",
+      "ref": "wilderness-travel-events#1 :: p.181 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/113 - Wilderness Travel Events.md",
+      "ref": "wilderness-travel-events#1 :: p.187 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/113 - Wilderness Travel Events.md",
+      "ref": "wilderness-travel-events#1 :: p.263 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/114 - Sites in the Wilds.md",
+      "ref": "ancient-tombs#1 :: p.181 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/115 - Journey Endeavours.md",
+      "ref": "journey-endeavours#1 :: p.195 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/117 - Consequences of Shortfalls.md",
+      "ref": "consequences-of-shortfalls#1 :: p.181 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/118 - Travel Endeavours.md",
+      "ref": "water-endeavour#1 :: p.186 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/119 - Camp Endeavours.md",
+      "ref": "cook-endeavour#1 :: p.186 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/119 - Camp Endeavours.md",
+      "ref": "cook-endeavour#1 :: p.187 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Deft Steps Light Fingers/121 - Hunter and Hunted.md",
+      "ref": "hunting-as-endeavour#1 :: p.196 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lustria/39 - Lokhir Fellheart.md",
+      "ref": "magic-items#1 :: p.341 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lustria/44 - Tlaxtlan.md",
+      "ref": "by-star-and-stone#1 :: p.236 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lustria/47 - Locations in Tlaxtlan.md",
+      "ref": "plants-of-lost-xholankha#1 :: p.307 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lustria/52 - Slann in Warhammer Fantasy Roleplay.md",
+      "ref": "slann-special-rules#1 :: p.244 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lustria/53 - High Magic.md",
+      "ref": "high-magic-casting-rules#1 :: p.238 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lustria/53 - High Magic.md",
+      "ref": "new-talent-high-magic#1 :: p.238 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lustria/56 - Skinks.md",
+      "ref": "skink-magic#1 :: p.237 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lustria/57 - Anomoq, Skink Priest of Sotek.md",
+      "ref": "anomoq-s-serpents#1 :: p.316 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lustria/67 - Skink Player Characters.md",
+      "ref": "new-weapons#1 :: p.306 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lustria/86 - Between Expeditions.md",
+      "ref": "imports-and-exports#1 :: p.291 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-30"
     }
   ]
 }

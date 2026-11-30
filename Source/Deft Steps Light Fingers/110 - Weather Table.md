@@ -1,0 +1,61 @@
+*Pages PDF 114-115*
+
+## <span id="page-113-0" data-folio="114"></span>**Weather Table**
+
+This table outlines the sort of weather the Empire recieves. Roll separately for each column. Whilst the GM may alter the weather as often as they like, we recommend a single change per day by default. Results on the table assume the jounrey takes place in summer. In spring and autumn add 2 to each roll, and in winter add 4. For colder climates and high altitude also add 2.
+
+## **Weather Modifiers**
+
+Modifiers caused by the weather are used at the discretion of the GM.
+
+## **Temperature**
+
+#### **Hot**
+
+The effects of heat exposure are explained on page 181 of the *WFRP Core Rulebook*. In hot conditions, a Character should drink one gallon of water per day. If they need to test for exposure, do so once per stage.
+
+#### **Sweltering**
+
+In sweltering conditions, a Character should drink two gallons of water per day. To check for heat exposure, make a **Challenging (+0) Endurance** Test. If the party is suitably equipped and have been sheltering, drinking sensibly, and pacing themselves they should make one test per stage. If they are not well prepared then they should test twice every stage.
+
+#### **Chilly**
+
+Characters travelling in chilly conditions that are not well-equipped with warm clothing should make a **Challenging Endurance (+0)** Test or suffer the effects of Cold Exposure as explained on page 181 of the *WFRP Core Rulebook*. If they do not have a decent camp with a fire then they will need to test again for the night.
+
+#### **Bitter**
+
+In bitter conditions, Characters must test for Cold Exposure at least once. If their clothing and equipment is lacking, they should test two times. They will also need a very good shelter with a fire or they should test for the night as well. In bitter cold conditions wearing gloves is a requirement. When they are worn, however, tasks involving Dexterity, suffer a penalty of -2 SL.
+
+Undead Creatures, and those with the *Construct* Trait, do not suffer penalties for temperature.
+
+#### **Precipitation**
+
+Rain and snow can make things more difficult. If am GM wishes to compound the penalties, precipitation can also give Endurance Tests to resist Cold Exposure a -10% modifier in the Temperature section above.
+
+- **Light** -1 SL to Athletics, Climb, and Ranged (Blackpowder) Tests.
+- **Heavy** -2 SL to Athletics, Climb, and Ranged (Blackpowder) Tests.
+- **Very Heavy** -3 SL to Athletics, Climb, and Ranged (Blackpowder) Tests. -1 SL to other Tests.
+
+Creatures with the *Amphibious* Trait, such as River Trolls, do not suffer penalties due to rain.
+
+| WEATHER TABLE |             |               |            |             |
+|---------------|-------------|---------------|------------|-------------|
+| 1D10 Roll     | Temperature | Precipitation | Visibility | Wind        |
+| 1             | Sweltering  | None          | Clear      | Still       |
+| 2             | Hot         | None          | Clear      | Light       |
+| 3–5           | Comfortable | None          | Clear      | Medium      |
+| 6–8           | Comfortable | Light         | Mist       | Strong      |
+| 9–10          | Chilly      | Heavy         | Thick Fog  | Very Strong |
+| 11            | Chilly      | Very Heavy    | Mist       | Medium      |
+| 13            | Bitter      | Heavy         | Mist       | Light       |
+| 14+           | Bitter      | None          | Clear      | Still       |
+
+<span id="page-114-0" data-folio="115"></span>VII
+
+- **Mist** -1 SL to Navigation, Ranged, and Perception Tests based on sight if the target is over 20 yards away.
+- **Fog** -2 SL to Navigation, Ranged, and Perception Tests based on sight if the target is over 10 yards away. Fimir benefit from +1 SL to Cool Tests.
+- **Thick Fog** -3 SL to Navigation, Ranged, and Perception Tests based on sight if the target is over 5 yards away. Fimir benefit from +2 SL to Cool Tests.
+
+## **Wind**
+
+Wind does not effect overland travel greatly, but is included here for those who may want to use these travel rules in conjunction with those for river or sea travel.

@@ -1,0 +1,11 @@
+*Pages PDF 6*
+
+## <span id="page-5-0" data-folio="6"></span>• LEGITIMATE BUSINESS ENTERPRISES •
+
+Precious few citizens of the Old World ever choose to make a living from adventure. Most that do still prefer to supplement their income with more stable work. Even adventurers fortunate enough to stumble upon the odd treasure hoard know these opportunities are fleeting, and having a side hustle to fall back on is essential if they intend to live longer than their heroic campaigns.
+
+Every Career has an Earning Skill (**WFRP** pages 51–52) and a Status that determines their *Income* (**WFRP** page 198), both comparatively risk-free ways for Characters to earn money after a week's work. But for most Careers, these gains are modest. Ambitious Players may prefer to invest their earnings for a greater payoff later, which could unlock access to Trappings they could never usually afford. Even *Banking* (**WFRP** page 196) may not return sufficient interest to satisfy covetous adventurers.
+
+Enterprises are ways for GMs to fulfil this niche. They are business ventures the Characters can nurture over the course of weeks, months, or even years, by investing their own (or, even better, other people's) money to stimulate growth. Though they require more consideration, patience, and effort than living off *Banking* interest, they also reduce the risk of misfortune stealing their money away. Usually, only a Character's negligence will cause their Enterprise to fail, which GMs can exploit to create new adventures that imperil the Enterprise unless attended to.
+
+Players can gain additional benefits from Enterprises, besides the eventual promise of increased Earnings. Enterprises have their own Earning Skills, which the Players may be more interested in developing for their Characters than the Earning Skill dictated by their Career. Enterprises have their own special rules, which expand Player options, and may unlock access to social situations that are barred to less accomplished folk. Finally, Enterprises can be worked on by multiple Characters at once, improving the links of teamwork within a party. All contributing Characters profit when an Enterprise performs well. Should it perform badly, at least they have their business partners with whom to share the blame!

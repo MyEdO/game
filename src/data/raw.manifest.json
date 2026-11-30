@@ -221,5 +221,29 @@
     "type": "raw.manifest",
     "label": "Chambre commune — voleurs",
     "bloque": "LDB 66 l.26 ne chiffre ni Test ni effet : jouer la méfiance des voleurs de la chambre commune demande un arbitrage de règle (règle 7 d'AGENTS.md), non tranché."
+  },
+  {
+    "id": "4e/entreprises",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Entreprises (Archives of the Empire III)",
+    "ticket": "#5064"
+  },
+  {
+    "id": "4e/lustrie#cites-temples-decouverte-et-defenses",
+    "type": "raw.manifest",
+    "label": "Cités-temples : découverte et défenses",
+    "ticket": "#5274"
+  },
+  {
+    "id": "4e/lustrie",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Campagne en Lustrie (Lustria)",
+    "ticket": "#5358"
+  },
+  {
+    "id": "4e/crime-organise",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Crime organisé (Deft Steps, Light Fingers)",
+    "ticket": "#5361"
   }
 ]
