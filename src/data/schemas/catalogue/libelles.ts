@@ -34,7 +34,8 @@ export function bookAbr(id: string | null | undefined, cat: Catalogue): PlayerTe
 
 export function charAbr(k: CharKey, cat: Catalogue): PlayerText {
   const caracteristique = entreeDe('characteristics', k, cat);
-  return dataLabel(caracteristique?.nature === 'roll' ? caracteristique.abr : undefined, k);
+  const abr = caracteristique?.nature === 'roll' ? caracteristique.abr : undefined;
+  return dataLabel(abr, k);
 }
 
 /** LDB 62 l.7 */
@@ -79,8 +80,11 @@ export function libelleDAuteur(entree: { readonly label: string; readonly source
  */
 export function entryKey(e: Record<string, unknown>, cat: Catalogue): PlayerText {
   const carriere = estObjet(e.career) ? e.career.id : undefined;
-  if (typeof carriere === 'string' && typeof e.level === 'number')
-    return dataLabel(`${entreeDe('careers', carriere, cat)?.label ?? carriere} · N${e.level} ${e.label ?? ''}`.trim());
+  if (typeof carriere === 'string' && typeof e.level === 'number') {
+    const libelleDeCarriere = entreeDe('careers', carriere, cat)?.label ?? carriere;
+    const prefixe = `${libelleDeCarriere} · N${e.level}`;
+    return dataLabel([prefixe, e.label].join(' ').trim());
+  }
   return dataLabel(String(e.label ?? e.id ?? ''));
 }
 
@@ -148,7 +152,7 @@ export function refLabel(category: string, ref: RefASpecialisation, repli: strin
 }
 
 export function skillRefLabel(ref: SkillRef, cat: Catalogue): PlayerText {
-  return dataLabel(`${refLabel('skills', ref, undefined, cat)} ${ref.value}`);
+  return dataLabel(refLabel('skills', ref, undefined, cat) + ' ' + ref.value);
 }
 
 export function talentRefLabel(ref: TalentRef, cat: Catalogue): PlayerText {

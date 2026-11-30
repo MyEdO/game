@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { Sexe } from '../grammaire/valeurs';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from './catalogueDeTest.testkit';
-import { careerLabelFor, displayLabelForSex } from './libelles';
+import { careerLabelFor, displayLabelForSex, entryKey } from './libelles';
 
 const CAT_VIDE = catalogueDeTest({});
 
@@ -29,6 +29,9 @@ describe('libellés de carrière', () => {
     expect(careerLabelFor({ ...porteur, appearanceOverride: { sex: 'M' }, appearance: { sex: 'F' } }, a)).toBe('Lectrice');
     expect(careerLabelFor({ career }, a)).toBe('Lecteur');
     expect(careerLabelFor({}, a)).toBe('');
+    const niveau = { career: { id: career }, level: 2 };
+    expect(entryKey({ ...niveau, label: 'Archiviste' }, a)).toBe('Lecteur · N2 Archiviste');
+    expect(entryKey(niveau, b)).toBe('Rédacteur · N2');
   });
 
   it('displayLabelForSex : accord d’un niveau de carrière', () => {
