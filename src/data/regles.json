@@ -2929,5 +2929,29 @@
       "page": 134,
       "note": "MDG 15 « ACTIVITÉS EN MER »"
     }
+  },
+  {
+    "id": "charges-du-pouvoir",
+    "type": "regles",
+    "label": "Burdens of Power",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "burdens-of-power",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "9b8de2720c9fc56f"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 196,
+      "note": "CRB 048 l.17-25"
+    }
   }
 ]

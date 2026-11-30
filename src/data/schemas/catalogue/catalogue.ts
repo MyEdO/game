@@ -73,6 +73,13 @@ export const ouvertParSaRegle = (
 ): boolean =>
   !entree.gatedByRule || !!regle(entree.gatedByRule.id, cat);
 
+/** Entrée OFFERTE à l'édition `edition` sous `cat` : son livre source ne porte pas de cœur (supplément), ou porte
+ *  celui-là. CRB 116 l.3-36 ; #1816 */
+export const offertASonEdition = (entree: { readonly source: { readonly book: string } }, edition: string, cat: Catalogue): boolean => {
+  const coeur = entreeDe('books', entree.source.book, cat)?.coeur;
+  return coeur == null || coeur === edition;
+};
+
 /** L'entrée porte-t-elle des variantes réglées ? */
 const aDesVariantes = (e: unknown): e is { readonly variants: readonly VarianteReglee[] } => estObjet(e) && Array.isArray(e.variants);
 

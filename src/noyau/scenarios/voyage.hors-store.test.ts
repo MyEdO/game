@@ -88,14 +88,14 @@ describe('16-voyage — lieu « altdorf » : Activités d’Altdorf (ACE Annexe 
 
   it('interludeCatalog : à Altdorf, les Activités gatées `where:[altdorf]` sont proposées', () => {
     banc.setState({ lieu: 'altdorf', worldMap: scenarioConstruit.worldMap, massBattle: null });
-    const cat = interludeCatalog(banc.getState());
+    const cat = interludeCatalog(banc.getState(), {});
     expect(cat.some((d) => d.id === 'penitence')).toBe(true);
     expect(cat.some((d) => d.id === 'entrainement-arme-inhabituelle')).toBe(true);
   });
 
   it('hors d’Altdorf (autre lieu du même voyage), ces Activités disparaissent du catalogue', () => {
     banc.setState({ lieu: 'p-village', worldMap: scenarioConstruit.worldMap, massBattle: null });
-    const cat = interludeCatalog(banc.getState());
+    const cat = interludeCatalog(banc.getState(), {});
     expect(cat.some((d) => d.id === 'penitence')).toBe(false);
   });
 });

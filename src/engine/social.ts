@@ -12,7 +12,7 @@ import { findCareerById, levelsForCareer } from '../data';
 import { t } from '../i18n';
 import type { FlowTest } from './flowCore';
 import { RULE_REF } from './ruleRefs';
-import type { ModLine } from './types';
+import type { ActiveEffect, Combatant, EffectSource, ModLine } from './types';
 
 /** Ce que lisent les Statuts d'un personnage : carrière, niveau, effets actifs (forme structurelle, que la
  *  Condition PARTY-level `status` de `flowCore.ts` partage avec `Combatant`). */
@@ -52,6 +52,35 @@ export function decalerLeStatut(statut: Status, delta: number): Status {
  *  Statut d'un personnage. LDB 08 l.101, LDB 23 l.234 */
 export function actorStatus(c: PorteurDeStatut): Status {
   return decalerLeStatut(statutDeCarriere(c), (c.activeEffects ?? []).reduce((s, e) => s + (e.statusMod ?? 0), 0));
+}
+
+/** Source des Standings perdus aux devoirs du rang (`perdreUnStanding`). CRB 048 l.19 */
+export const CHARGES_DU_POUVOIR: EffectSource = { kind: 'regle', id: 'charges-du-pouvoir' };
+
+const standingPerdu = (e: ActiveEffect): boolean => e.source?.kind === CHARGES_DU_POUVOIR.kind && e.source.id === CHARGES_DU_POUVOIR.id;
+
+/** Les Standings que `c` a perdus aux devoirs du rang, et qu'il n'a pas regagnés. CRB 048 l.19 */
+export const standingsPerdus = (c: Pick<Combatant, 'activeEffects'>): number => (c.activeEffects ?? []).filter(standingPerdu).length;
+
+/** `c` perd un Standing pour de bon dans son Échelon ; le perdre jusqu'à 0 le fait redescendre d'un Niveau de sa
+ *  carrière, sans PX, et la perte est soldée. Rend le Niveau d'arrivée d'une redescente, sinon `null`. Mute `c`.
+ *  CRB 048 l.19-25 */
+export function perdreUnStanding(c: Combatant, label: string): number | null {
+  if (statutDeCarriere(c).standing - standingsPerdus(c) - 1 > 0) {
+    c.activeEffects = [...(c.activeEffects ?? []), { label, bonus: 0, duration: { scale: 'permanent' }, statusMod: -1, source: { ...CHARGES_DU_POUVOIR } }];
+    return null;
+  }
+  c.activeEffects = (c.activeEffects ?? []).filter((e) => !standingPerdu(e));
+  c.careerLevel = Math.max(1, (c.careerLevel ?? 1) - 1);
+  return c.careerLevel;
+}
+
+/** `c` regagne un des Standings perdus aux devoirs du rang, s'il en a perdu. Mute `c`. CRB 048 l.19 */
+export function regagnerUnStanding(c: Combatant): boolean {
+  const i = (c.activeEffects ?? []).findIndex(standingPerdu);
+  if (i < 0) return false;
+  c.activeEffects = c.activeEffects!.filter((_, j) => j !== i);
+  return true;
 }
 
 function ecartDEchelon(actor: Status, target: Status): number {

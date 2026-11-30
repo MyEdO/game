@@ -9,9 +9,9 @@ import type { CloturesDuJet } from './rollFlowSpecs';
 import { constaterDans, faitDArgent, type Applique, type FaitDArgent } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
-import { d10, d100, roll, rollDice } from '../engine/dice';
+import { d10, roll, rollDice } from '../engine/dice';
 import { isImpressiveSuccess, isImpressiveFailure, isAstoundingSuccess, isAstoundingFailure } from '../engine/tests';
-import { startCascade } from './cascade';
+import { pushStep, startCascade } from './cascade';
 import { applyEffects, drainPendingLog } from './combatEffects';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { depenserDesActivites, type ModificateurDIntermede } from './opsDIntermede';
@@ -28,16 +28,16 @@ import { progresDActivite } from './progresEtendu';
 import { refuserGeste } from './refusVisible';
 import {
   brouillonDe, ciblesDActivite, devisDeDepot, poserDansLeBrouillon, optionDEntrainement, refusDActivite,
-  refusDeCommande, refusDeConfirmerLActivite, refusDeRetrait, opsCiblees, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, verificationDeFaillite, evenementDuJet, tableauDesEvenements, libelleDuModificateur, TABLEAU_DES_EVENEMENTS, type AxeDuBrouillon, type CiblesChoisies, type CompositionDActivite, type TraitPsyVise,
+  refusDeCommande, refusDeConfirmerLActivite, coutDeLActivite, voiesDeGain, refusDeRetrait, opsCiblees, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, verificationDeFaillite, evenementDuJet, tableauDesEvenements, libelleDuModificateur, TABLEAU_DES_EVENEMENTS, type AxeDuBrouillon, type CiblesChoisies, type CompositionDActivite, type TraitPsyVise,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { confirmBattleActivity, engagerLaBataille, battlePrepEntries, soutienCouteUneActivite } from './massBattleFlow';
 import {
   craftTarget, craftSpecOf, metierOf, qualitesDArtisanat, statusIncome, statusIncomeMax, bankWithdrawOutcome, seuilDePerteBancaire, bankPayout, apprenticeshipTutorCost,
   entrainementTutorCost,
-  activitiesFor, activityById, learnOptionOf, matchOutcomes, activityAvailableAt,
+  activitiesFor, activityById, activityRolls, classGatedDifficulty, learnOptionOf, matchOutcomes, activityAvailableAt,
   RESOLVER_OWNER,
-  type ActivityDef, type ActivityResolver, type GenreDeDepot, type ResolverOf,
+  type ActivityDef, type ActivityResolver, type GenreDeDepot, type OutcomeBand, type ResolverOf,
 } from '../engine/activities';
 import { buildActivityWorldRollSteps } from './activityWorldRolls';
 import { actorStatus } from '../engine/social';
@@ -67,6 +67,7 @@ import {
   qualities,
   combatStakeRef,
   testSkillLabel,
+  offertASonEdition,
   ACTIVITIES,
 } from '../data';
 import { effectTableDie, findEffectTableById } from '../data/effectTables';
@@ -74,14 +75,17 @@ import { findTableEntry } from '../engine/tables';
 import { type Combatant, type Difficulty, type QualityInstance } from '../engine/types';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import type { PendingBase } from './rollFlowFactory';
-import { modeleDe } from '../engine/modeleDeProgression';
+import { cleDeProgression, modeleDe } from '../engine/modeleDeProgression';
 import { applyHealWounds } from '../engine/healing';
 import { t, t as msg, type MsgKey } from '../i18n'; // `msg` : alias local — `t` est aussi le nom d'un trapping résolu dans plusieurs flux
 
 import type { Get, Set } from './flowTypes';
 import type { EffectSource } from '../engine/types';
 import { dataLabel } from '../data';
-import { stepDetail } from './rollSeam';
+import { idDansLaSequence, monoStep, stepDetail, worldStep } from './rollSeam';
+import { maxBy } from '../engine/pick';
+import { testValue } from '../engine/skills';
+import { perdreUnStanding, regagnerUnStanding } from '../engine/social';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
@@ -109,6 +113,9 @@ export interface InterludeHeroState {
   didRevenus?: boolean;
   /** Gains de Revenus, crédités APRÈS le gaspillage (LDB 23 l.191) — en sous de cuivre. */
   revenueBrass: number;
+  /** Fonds retirés d'un dépôt pendant l'interlude, remis APRÈS le gaspillage — en sous de cuivre. LDB 23 l.172 ;
+   *  CRB 048 l.64 */
+  retraitsBrass?: number;
   /** « +10 pour chaque tentative ratée » d'Apprentissage particulier (LDB 23 l.72), par talent. */
   learnFails?: Record<string, number>;
   /** Issues d'Activité DIFFÉRÉES à la clôture (États « le premier jour de votre prochaine aventure »,
@@ -323,8 +330,8 @@ function finishInterludeDraw(get: Get, set: Set): Applique {
   }
   set({ interlude: { ...get().interlude!, perHero } });
   if (d.faillite) {
-    for (const dep of [...(get().bank ?? [])].reverse()) {
-      if (dep.kind === 'investir') lines.push(...bankWithdrawInner(get, set, dep.uid, true));
+    for (const dep of get().bank ?? []) {
+      if (dep.kind === 'investir') pushStep(set, () => etapeDuDeBancaire(get, dep, 'faillite'), INTERLUDE_PURPOSE);
     }
   }
   set({ interlude: { ...get().interlude!, phase: 'activities' } });
@@ -466,15 +473,17 @@ function craftStart(get: Get, set: Set, heroId: string, trappingId: string, atou
 
 // ── Catalogue d'Activités data-driven (`activities.json`, contexte 'interlude') ────────────────
 
-/** Activités du catalogue proposables ICI (contexte 'interlude' + gate géographique `where`). Quand une
- *  bataille de masse est en attente de préparation (`massBattle.phase === 'prep'`), les Activités de
- *  PRÉPARATION (contexte 'bataille' + Discours) sont AJOUTÉES au catalogue : « Interlude c'est interlude »,
- *  la préparation de bataille se joue DANS le menu d'Activités, pas sur un écran à part (ADE II 8 l.65 :
- *  budget d'Activités UNIQUE). Le rendu gate les prérequis (Infiltration ⇐ Planification, Sabotage ⇐
- *  Repérage) et l'anti-répétition — cf. `battlePrepEntries`. Sans bataille pendante, catalogue inchangé. */
-export function interludeCatalog(s: Pick<Jeu, 'lieu' | 'massBattle'>): ActivityDef[] {
+/** Activités du catalogue proposables ICI au héros `hero` (contexte 'interlude', gate géographique `where`, livre de
+ *  l'édition du héros `offertASonEdition`). Quand une bataille de masse est en attente de préparation
+ *  (`massBattle.phase === 'prep'`), les Activités de PRÉPARATION (contexte 'bataille' + Discours) sont AJOUTÉES au
+ *  catalogue : « Interlude c'est interlude », la préparation de bataille se joue DANS le menu d'Activités, pas sur un
+ *  écran à part (ADE II 8 l.65 : budget d'Activités UNIQUE). Le rendu gate les prérequis (Infiltration ⇐ Planification,
+ *  Sabotage ⇐ Repérage) et l'anti-répétition — cf. `battlePrepEntries`. Sans bataille pendante, catalogue inchangé.
+ *  CRB 116 l.3-36 */
+export function interludeCatalog(s: Pick<Jeu, 'lieu' | 'massBattle'>, hero: Pick<Combatant, 'progression'>): ActivityDef[] {
   const place = s.lieu;
-  const base = activitiesFor('interlude').filter((d) => activityAvailableAt(d, place));
+  const edition = cleDeProgression(hero);
+  const base = activitiesFor('interlude').filter((d) => activityAvailableAt(d, place) && offertASonEdition(d, edition));
   if (s.massBattle?.phase !== 'prep') return base;
   return [...base, ...battlePrepEntries(s.massBattle).map((e) => e.def)];
 }
@@ -555,8 +564,7 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
   } else if (def.resolver === 'reputation') {
     // Réputation (LDB 23 l.228-234) : coût = « le maximum de vos revenus standards », dépensé DANS TOUS
     // LES CAS (même sur échec).
-    const { tier, standing } = actorStatus(h);
-    const cost = toBrass(statusIncomeMax(tier, standing));
+    const cost = coutDeReputation(h);
     extra.costBrass = cost;
     extra.label = stepDetail(dataLabel(def.label), dataLabel(formatMoney(fromBrass(cost))));
   }
@@ -599,6 +607,62 @@ function mecenatPayout(get: Get, set: Set, h: Combatant, depotId: IdDeDepot, pay
  *  compteur d'acharnement — fusionnés dans l'écriture finale de `jetValider('activite')`). */
 interface ResolverResult { lines: EntreeDuJournal[]; patch?: Partial<InterludeHeroState>; closeOps?: GameOp[] }
 
+/** Les Revenus de `h` à `pct` pour cent du gain de son Statut, ajustés des modificateurs de la période, crédités après le
+ *  gaspillage (`revenueBrass`) ; ils maintiennent le rang (`didRevenus`) et rendent un Standing perdu aux devoirs du rang.
+ *  LDB 08 l.110-118 ; LDB 22 ; LDB 23 l.191-193 ; CRB 048 l.19, l.143-155 */
+function gagnerLesRevenus(get: Get, h: Combatant, st: InterludeHeroState, pct: number): ResolverResult {
+  const { tier, standing } = actorStatus(h);
+  let brass = toBrass(statusIncome(tier, standing, battleRng(), pct));
+  const lines: EntreeDuJournal[] = [];
+  const parEvenement = revenusDeLaPeriode(get(), h.id);
+  if (parEvenement.effets.length) {
+    brass = Math.max(0, Math.floor((brass * (100 + parEvenement.pct)) / 100));
+    for (const m of parEvenement.effets) lines.push(ligneDeTexte(msg('if.eventRevenue', { event: libelleDuModificateur(m), sign: m.pct > 0 ? '+' : '', pct: m.pct })));
+  }
+  lines.push(ligneDeTexte(msg('if.incomeWeek', { name: nomDe(h), money: formatMoney(fromBrass(brass)) })));
+  if (regagnerUnStanding(h)) lines.push(ligneDeTexte(msg('if.standingRegagne', { name: nomDe(h) })));
+  return { lines, patch: { didRevenus: true, revenueBrass: st.revenueBrass + brass } };
+}
+
+/** Les Revenus que vaut l'Activité `pa` pour le héros dont la carrière la compte comme telle (`compteCommeRevenus`) :
+ *  toute la part sur une réussite de l'Activité, la moitié sur son échec ; rien pour un autre héros. CRB 048 l.131, l.153 */
+function revenusDeLActivite(get: Get, pa: PendingActivity, h: Combatant, st: InterludeHeroState, reussie: boolean): ResolverResult {
+  const def = pa.activityId === undefined ? undefined : activityById(pa.activityId);
+  const compte = !!h.career && (def?.compteCommeRevenus ?? []).some((c) => c === h.career);
+  return compte ? gagnerLesRevenus(get, h, st, reussie ? 100 : 50) : { lines: [] };
+}
+
+/** Réputation : `costBrass` dépensé dans tous les cas ; le `statusMod` de `delta` vaut « pour la prochaine aventure », il se
+ *  pose à la clôture (`closeOps`, appliqués par `cloreLInterlude`). LDB 23 l.228-234 ; CRB 048 l.188 */
+function depenserPourLaReputation(get: Get, set: Set, h: Combatant, costBrass: number, delta: number): ResolverResult {
+  const lines: EntreeDuJournal[] = [ligneDeTexte(msg('if.reputationSpend', { name: nomDe(h), money: formatMoney(fromBrass(costBrass)) }))];
+  payWithAllocation(get, set, { debits: soloPayer(h.id, fromBrass(costBrass)), recipient: h.id, purpose: 'reputation' });
+  if (delta === 0) return { lines: [...lines, ligneDeTexte(msg('if.reputationWasted', { name: nomDe(h) }))] };
+  lines.push(ligneDeTexte(msg('if.reputationAPoser', { name: nomDe(h), delta: `${delta > 0 ? '+' : ''}${delta}` })));
+  return { lines, closeOps: [{ op: 'statusMod', amount: delta }] };
+}
+
+/** Le coût de la Réputation pour `h` : « le maximum de vos revenus standards », en sous de cuivre. LDB 23 l.228-234 ;
+ *  CRB 048 l.188 */
+const coutDeReputation = (h: Combatant): number => {
+  const { tier, standing } = actorStatus(h);
+  return toBrass(statusIncomeMax(tier, standing));
+};
+
+/** Réputation SANS Test d'une entrée qui n'en déclare pas (`activityRolls`) : le coût dépensé, +1 de Standing posé à la
+ *  clôture ; le choix `pratiquer` l'a jugée (`refusDeLaComposition`). CRB 048 l.188 */
+function reputationSansTest(get: Get, set: Set, heroId: string, def: ActivityDef): void {
+  const h = garanti(get().party.find((x) => x.id === heroId), heroId, 'héros de l’interlude');
+  const st = garanti(heroState(get(), heroId), heroId, 'héros de l’interlude');
+  const r = depenserPourLaReputation(get, set, h, coutDeReputation(h), 1);
+  const source: EffectSource = { kind: 'activite', id: def.id };
+  depenserDesActivites(get, set, heroId, coutDeLActivite(def), {
+    closeOps: [...(st.closeOps ?? []), { ops: r.closeOps ?? [], ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), label: def.label, source }) }],
+  });
+  set({ party: [...get().party] });
+  for (const l of r.lines) get().ecrireAuJournal(l);
+}
+
 /** Ce résolveur appartient-il à la famille INTERLUDE (`RESOLVER_OWNER`) ? */
 const ownedByInterlude = (r: ActivityResolver): r is ResolverOf<'interlude'> => RESOLVER_OWNER[r] === 'interlude';
 
@@ -607,30 +671,15 @@ const ownedByInterlude = (r: ActivityResolver): r is ResolverOf<'interlude'> => 
  *  les deltas d'état d'interlude (le `set` final est fait par `jetValider('activite')`). FERMÉ sur le
  *  sous-ensemble POSSÉDÉ par l'interlude (`RESOLVER_OWNER`) : un résolveur d'une autre famille qui
  *  arriverait ici est une erreur de routage, elle CRIE. */
-function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa: PendingActivity, h: Combatant, st: InterludeHeroState): ResolverResult {
+function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa: PendingActivity, h: Combatant, st: InterludeHeroState, bande?: Pick<OutcomeBand, 'payoutPct'>): ResolverResult {
   if (!ownedByInterlude(resolver)) {
     throw new Error(`résolveur ${resolver} (famille ${RESOLVER_OWNER[resolver]}) invoqué par le dispatch d'INTERLUDE`);
   }
   switch (resolver) {
-    case 'income': {
-      // Revenus = « Gagner de l'argent grâce au Statut » (LDB 08 l.110-118) : « Sur un succès, vous
-      // gagnez l'argent indiqué […]. Sur un Échec, vous ne gagnez que la moitié de la somme. Sur un
-      // Échec Stupéfiant (-6), […] vous n'avez rien gagné. » Le crédit est DIFFÉRÉ (l.191 : « remis une
-      // fois que vous avez disposé de l'argent de votre dernière aventure ») → `revenueBrass`, jamais
-      // `money`. Revenus maintient aussi le Statut des Niveaux 3-4 (l.193 → `didRevenus`).
-      const outcome = pa.success ? 'reussite' : isAstoundingFailure(pa.success, pa.sl) ? 'echecStupefiant' : 'echec';
-      const { tier, standing } = actorStatus(h);
-      let brass = toBrass(statusIncome(tier, standing, battleRng(), outcome));
-      const lines: EntreeDuJournal[] = [];
-      // Événements de la période : leurs pourcentages s'additionnent sur le gain de base. LDB 22
-      const parEvenement = revenusDeLaPeriode(get(), h.id);
-      if (parEvenement.effets.length) {
-        brass = Math.max(0, Math.floor((brass * (100 + parEvenement.pct)) / 100));
-        for (const m of parEvenement.effets) lines.push(ligneDeTexte(msg('if.eventRevenue', { event: libelleDuModificateur(m), sign: m.pct > 0 ? '+' : '', pct: m.pct })));
-      }
-      lines.push(ligneDeTexte(msg('if.incomeWeek', { name: nomDe(h), money: formatMoney(fromBrass(brass)) })));
-      return { lines, patch: { didRevenus: true, revenueBrass: st.revenueBrass + brass } };
-    }
+    case 'income':
+      // Revenus : le gain du Statut à la part de la bande (`payoutPct`), crédité après le gaspillage. LDB 08 l.110-118 ;
+      // LDB 23 l.191 ; CRB 048 l.143-155
+      return gagnerLesRevenus(get, h, st, bande?.payoutPct ?? 100);
     case 'craftExtended': {
       // Artisanat = Test ÉTENDU de Métier (LDB 23 l.78, l.102) : « les DR obtenus à chaque Round sont
       // additionnés jusqu'à atteindre une valeur cible » (LDB 12 l.174), 1 lancer par Activité —
@@ -809,21 +858,17 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       creditBourse(get, set, h.id, gain); // revenu PERSO (vente du récit DE ce héros), pas partagé par tête
       return { lines: [ligneDeTexte(msg('if.punchausenOk', { name: nomDe(h), money: formatMoney(gain) })), ...tokenLines] };
     }
-    case 'reputation': {
-      // Réputation : le `statusMod` vaut « pour la prochaine aventure », il se pose à la clôture
-      // (`closeOps`, appliqués par `cloreLInterlude`). LDB 23 l.228-234
-      const lines: EntreeDuJournal[] = [ligneDeTexte(msg('if.reputationSpend', { name: nomDe(h), money: formatMoney(fromBrass(pa.costBrass ?? 0)) }))];
-      const delta = isAstoundingSuccess(pa.success, pa.sl) ? 2 : pa.success ? 1 : isAstoundingFailure(pa.success, pa.sl) ? -1 : 0;
-      payWithAllocation(get, set, { debits: soloPayer(h.id, fromBrass(pa.costBrass ?? 0)), recipient: h.id, purpose: 'reputation' });
-      if (delta === 0) return { lines: [...lines, ligneDeTexte(msg('if.reputationWasted', { name: nomDe(h) }))] };
-      lines.push(ligneDeTexte(msg('if.reputationAPoser', { name: nomDe(h), delta: `${delta > 0 ? '+' : ''}${delta}` })));
-      return { lines, closeOps: [{ op: 'statusMod', amount: delta }] };
-    }
+    case 'reputation':
+      return depenserPourLaReputation(get, set, h, pa.costBrass ?? 0,
+        isAstoundingSuccess(pa.success, pa.sl) ? 2 : pa.success ? 1 : isAstoundingFailure(pa.success, pa.sl) ? -1 : 0);
     case 'dissensionScout': {
       // Semer la dissension (LDB 23 l.236-248), 1ʳᵉ des DEUX Activités requises : Ragot Accessible
       // pour repérer les personnalités influentes du coin — débloque la 2ᵉ Activité (Charme) CETTE
       // interlude ; aucun effet mécanique en soi (pas de GameOp : la 2ᵉ Activité seule agit).
-      if (!pa.success) return { lines: [ligneDeTexte(msg('if.dissensionScoutKo', { name: nomDe(h) }))] };
+      if (!pa.success) {
+        const revenus = revenusDeLActivite(get, pa, h, st, false);
+        return { lines: [ligneDeTexte(msg('if.dissensionScoutKo', { name: nomDe(h) })), ...revenus.lines], patch: { ...revenus.patch } };
+      }
       return { lines: [ligneDeTexte(msg('if.dissensionScoutOk', { name: nomDe(h) }))], patch: { dissensionReady: true } };
     }
     case 'dissensionEmeute': {
@@ -832,13 +877,15 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // foule contre la même cible » (l.244) — capacité NARRATIVE (aucune Difficulté chiffrée, « fixée
       // par le MJ selon la constitution de la foule ») : AUCUNE Scène de mobilisation de foule n'existe
       // dans le moteur pour porter cet appel à une future Scène — mesuré, non fabriqué (#508).
-      if (!pa.success) return { lines: [ligneDeTexte(msg('if.dissensionRiotKo', { name: nomDe(h) }))], patch: { dissensionReady: false } };
+      const revenus = revenusDeLActivite(get, pa, h, st, pa.success);
+      if (!pa.success) return { lines: [ligneDeTexte(msg('if.dissensionRiotKo', { name: nomDe(h) })), ...revenus.lines], patch: { ...revenus.patch, dissensionReady: false } };
       return {
         lines: [
           ligneDeTexte(msg('if.dissensionRiotOk', { name: nomDe(h) })),
           ligneDeTexte(msg('if.dissensionRiotNote', { name: nomDe(h) })),
+          ...revenus.lines,
         ],
-        patch: { dissensionReady: false },
+        patch: { ...revenus.patch, dissensionReady: false },
       };
     }
     case 'contremaitre': {
@@ -1068,7 +1115,7 @@ function appliquerLActivite(get: Get, set: Set): void {
       }
       if (band.payoutPct != null && pa.depotId) lines.push(...mecenatPayout(get, set, h, pa.depotId, band.payoutPct));
       if (band.resolver) {
-        const r = runActivityResolver(get, set, band.resolver, pa, h, st);
+        const r = runActivityResolver(get, set, band.resolver, pa, h, st, band);
         lines.push(...r.lines);
         closeOps.push(...(r.closeOps ?? []));
         if (r.patch) patch = { ...patch, ...r.patch };
@@ -1086,7 +1133,7 @@ function appliquerLActivite(get: Get, set: Set): void {
     lines.push(...drainPendingLog(get, set).map((e) => e.entree));
   }
   // Écriture UNIQUE : consomme l'Activité + fusionne closeOps différés + patch des résolveurs.
-  depenserDesActivites(get, set, pa.heroId, 1, {
+  depenserDesActivites(get, set, pa.heroId, coutDeLActivite(def), {
     ...(closeOps.length ? { closeOps: [...(st.closeOps ?? []), { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), label: def.label, source, sl: pa.sl }) }] } : {}),
     ...patch,
   });
@@ -1127,15 +1174,15 @@ export function bankDeposit(get: Get, set: Set, heroId: string, kind: GenreDeDep
     kind === 'investir' ? 'if.bankInvest' : kind === 'mecenat' ? 'if.bankMecenat' : 'if.bankStash',
     { name: nomDe(h), money: formatMoney(fromBrass(deposited)), rate: r },
   )));
-  // Un dépôt en banque réputée vérifie la faillite sous la période qui l'exige. LDB 22 l.111
-  if (kind === 'investir' && verificationDeFaillite(get(), heroId)) {
-    lines.push(...bankWithdrawInner(get, set, uid, true));
-  }
   for (const l of lines) get().ecrireAuJournal(l);
+  // Un dépôt en banque réputée vérifie la faillite sous la période qui l'exige. LDB 22 l.111
+  const depot = (get().bank ?? []).find((b) => b.uid === uid);
+  if (depot && kind === 'investir' && verificationDeFaillite(get(), heroId)) ouvrirLeDeBancaire(get, set, depot, 'faillite');
 }
 
-/** Retrait d'un dépôt, refusé par `refusDeRetrait` (investissement : une Activité, LDB 23 l.168 ; planque :
- *  aucune, l.170). Le d100 est journalisé (résolution directe — pas un Test de compétence). */
+/** Retrait d'un dépôt, refusé par `refusDeRetrait` (investissement : une Activité, LDB 23 l.168 ; planque : aucune,
+ *  l.170). Le d100 du retrait passe par la porte des jets (`etapeDuDeBancaire`) ; une planque liée à une Carte marine que
+ *  le dépositaire garde se récupère sans dé (MDG 15 l.292). LDB 23 l.168-172 ; CRB 048 l.59, l.64 */
 export function bankWithdraw(get: Get, set: Set, depotId: IdDeDepot): void {
   if (refuseSi(get, set, (s) => refusDeRetrait(s, depotId))) return;
   const dep = (get().bank ?? []).find((d) => d.uid === depotId);
@@ -1148,42 +1195,96 @@ export function bankWithdraw(get: Get, set: Set, depotId: IdDeDepot): void {
     return;
   }
   if (dep.kind === 'investir') depenserDesActivites(get, set, dep.heroId);
-  for (const l of bankWithdrawInner(get, set, depotId, false)) get().ecrireAuJournal(l);
+  const h = get().party.find((x) => x.id === dep.heroId);
+  if (dep.chartSecured && h?.items?.some((it) => it.trappingId === 'carte-marine')) {
+    for (const l of solderLeDepot(get, set, dep, null)) get().ecrireAuJournal(l);
+    return;
+  }
+  ouvrirLeDeBancaire(get, set, dep, 'retrait');
 }
 
-function bankWithdrawInner(get: Get, set: Set, depotId: IdDeDepot, crashCheckOnly: boolean): EntreeDuJournal[] {
-  const dep = (get().bank ?? []).find((d) => d.uid === depotId);
-  if (!dep || dep.kind === 'mecenat') return []; // Mécénat : soldé par le Test d'Évaluation (bande payoutPct)
+/** Ce que le d100 d'un dépôt décide : son retrait, ou la vérification de faillite que la période exige (LDB 22 l.111). */
+type DeBancaire = 'retrait' | 'faillite';
+
+/** Le d100 du dépôt `dep` en dé de MONDE : il le perd à `seuilDePerteBancaire` ou moins. LDB 23 l.168-170 ;
+ *  CRB 048 l.59, l.64 */
+function etapeDuDeBancaire(get: Get, dep: BankDeposit, pour: DeBancaire): CascadeStep {
   const h = get().party.find((x) => x.id === dep.heroId);
-  const roll = d100(battleRng());
-  // Planque de Carte marine (MDG 15 l.292) : « en sûreté tant que vous gardez la carte » → tant que le
-  // dépositaire PORTE encore une carte-marine, le trésor n'est pas à découvert ; il ne l'est (jet ≤ rate)
-  // que si la carte est perdue/volée.
-  const chartHeld = !!h?.items?.some((it) => it.trappingId === 'carte-marine');
-  const outcome = dep.chartSecured && chartHeld ? 'recu' : bankWithdrawOutcome(dep.kind, dep.rate, roll);
-  const rest = (get().bank ?? []).filter((d) => d.uid !== depotId);
-  if (outcome === 'perdu') {
-    set({ bank: rest });
-    const threshold = seuilDePerteBancaire(dep.kind, dep.rate);
+  return worldStep({
+    id: idDansLaSequence(get, `de-bancaire-${dep.uid}`, INTERLUDE_PURPOSE),
+    kind: DE_BANCAIRE,
+    label: msg(dep.kind === 'investir' ? 'if.deBancaireInvest' : 'if.deBancairePlanque', { name: nomOuAbsence(h, 'heros', dep.heroId) }),
+    icon: 'ressource/bourse',
+    cible: seuilDePerteBancaire(dep.kind === 'investir' ? 'investir' : 'planque', dep.rate),
+    verdict: { reussite: msg(dep.kind === 'investir' ? 'if.bankFailBank' : 'if.bankFailStash'), echec: msg('if.deBancaireTient') },
+    meta: { depotId: dep.uid, pour },
+  });
+}
+
+/** Ouvre le d100 du dépôt `dep` (`etapeDuDeBancaire`). */
+function ouvrirLeDeBancaire(get: Get, set: Set, dep: BankDeposit, pour: DeBancaire): void {
+  startCascade(get, set, { title: msg('if.deBancaireTitre'), icon: 'ressource/bourse', purpose: INTERLUDE_PURPOSE, steps: [etapeDuDeBancaire(get, dep, pour)] });
+}
+
+/** Solde le dépôt `dep` sur le d100 `roll` (`null` : récupéré sans dé) : perdu sous son seuil, sinon rendu avec ses intérêts
+ *  au déposant — après le gaspillage quand il participe à l'interlude ouvert. LDB 23 l.168-172 ; CRB 048 l.59, l.64 */
+function solderLeDepot(get: Get, set: Set, dep: BankDeposit, roll: number | null): EntreeDuJournal[] {
+  if (dep.kind === 'mecenat') return [];
+  const h = get().party.find((x) => x.id === dep.heroId);
+  set({ bank: (get().bank ?? []).filter((d) => d.uid !== dep.uid) });
+  if (roll !== null && bankWithdrawOutcome(dep.kind, dep.rate, roll) === 'perdu') {
     return [ligneDeTexte(msg('if.bankLost', {
-      name: nomOuAbsence(h, 'heros', dep.heroId), roll, threshold,
+      name: nomOuAbsence(h, 'heros', dep.heroId), roll, threshold: seuilDePerteBancaire(dep.kind, dep.rate),
       what: msg(dep.kind === 'investir' ? 'if.bankFailBank' : 'if.bankFailStash'),
       money: formatMoney(fromBrass(dep.brass)),
     }))];
   }
-  if (crashCheckOnly) return [ligneDeTexte(msg('if.bankCrashOk', { roll, rate: dep.rate }))];
   const payout = bankPayout(dep.kind, dep.brass, dep.rate);
-  set({ bank: rest });
-  creditBourse(get, set, dep.heroId, fromBrass(payout)); // retrait PERSONNEL : recrédité au déposant
+  const itl = get().interlude;
+  const st = itl?.perHero[dep.heroId];
+  if (itl && st) set({ interlude: { ...itl, perHero: { ...itl.perHero, [dep.heroId]: { ...st, retraitsBrass: (st.retraitsBrass ?? 0) + payout } } } });
+  else creditBourse(get, set, dep.heroId, fromBrass(payout));
   return [ligneDeTexte(msg('if.bankWithdraw', {
-    name: nomOuAbsence(h, 'heros', dep.heroId), money: formatMoney(fromBrass(payout)), roll,
+    name: nomOuAbsence(h, 'heros', dep.heroId), money: formatMoney(fromBrass(payout)), roll: roll ?? '—',
     extra: dep.kind === 'investir' ? msg('if.bankInterest', { rate: dep.rate }) : '',
   }))];
 }
 
+/** L'issue du d100 d'un dépôt : la faillite vérifiée le perd ou le laisse en banque, le retrait le solde. */
+function appliquerLeDeBancaire(get: Get, set: Set, step: CascadeStep): EntreeDuJournal[] {
+  const dep = (get().bank ?? []).find((d) => d.uid === String(step.meta?.depotId ?? ''));
+  const roll = step.result?.roll;
+  if (!dep || roll == null) return [];
+  if (step.meta?.pour === 'faillite' && !step.result!.success) return [ligneDeTexte(msg('if.bankCrashOk', { roll, rate: dep.rate }))];
+  return solderLeDepot(get, set, dep, roll);
+}
+
+/** Le Test de gain des devoirs du rang de `h` : sa meilleure voie de gain (`voiesDeGain`), à la Difficulté des Revenus de
+ *  son édition. CRB 048 l.19, l.143 */
+function etapeDesChargesDuPouvoir(h: Combatant): CascadeStep | undefined {
+  const edition = cleDeProgression(h);
+  const revenus = activitiesFor('interlude').find((d) => d.resolver === 'income' && offertASonEdition(d, edition));
+  const test = maxBy(voiesDeGain(h), (v) => testValue(h, v))?.item;
+  if (!revenus || !test) return undefined;
+  return monoStep({
+    id: `charges-du-pouvoir-${h.id}`, kind: 'chargesDuPouvoir', label: dataLabel(refLabel('regles', { id: 'charges-du-pouvoir' })),
+    icon: 'caracteristique/soc', actor: h, ligne: { test }, difficulty: classGatedDifficulty(revenus, h),
+    stake: combatStakeRef('charges-du-pouvoir'),
+  });
+}
+
+/** L'issue du Test de gain des devoirs du rang : un échec coûte un Standing pour de bon (`perdreUnStanding`). CRB 048
+ *  l.19-25 */
+function appliquerLesChargesDuPouvoir(get: Get, set: Set, step: CascadeStep, hero: Combatant | undefined): EntreeDuJournal[] {
+  if (!hero || !step.result || step.result.success) return [];
+  const niveau = perdreUnStanding(hero, refLabel('regles', { id: 'charges-du-pouvoir' }));
+  set({ party: [...get().party] });
+  return [ligneDeTexte(niveau === null ? msg('if.standingPerdu', { name: nomDe(hero) }) : msg('if.careerDemotion', { name: nomDe(hero), level: niveau }))];
+}
+
 /** Clôture : applique le devis (`devisDeCloture`) que le récap affiche, puis le temps passe (repos
- *  standard). Touche toutes les bourses : geste du groupe, la validation de l'interlude (`fenetreValider('interlude')`).
- *  LDB 23 l.15, l.33, l.191 */
+ *  standard), puis les Tests de gain des devoirs du rang. Touche toutes les bourses : geste du groupe, la validation de
+ *  l'interlude (`fenetreValider('interlude')`). LDB 23 l.15, l.33, l.191 ; CRB 047 l.93 ; CRB 048 l.19, l.176 */
 function cloreLInterlude(get: Get, set: Set): void {
   const devis = devisDeCloture(get());
   if (!devis) return;
@@ -1197,6 +1298,7 @@ function cloreLInterlude(get: Get, set: Set): void {
   for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass));
   for (const r of devis.revenus) creditBourse(get, set, r.heroId, fromBrass(r.brass));
   if (devis.revenu > 0) lines.push(ligneDeTexte(msg('if.revenueAvailable', { money: formatMoney(fromBrass(devis.revenu)) })));
+  const testsDeGain = devis.testsDeGain.flatMap((id) => { const h = get().party.find((x) => x.id === id); return h ? [h] : []; });
   // Faveurs (LDB 23 l.149, #509) : la « consécutivité » se mesure à l'interlude — granularité posée
   // par `Favor.progress` (`favorFlow.ts`), reset AVANT de refermer l'interlude, pendant qu'il est
   // encore lisible.
@@ -1218,6 +1320,9 @@ function cloreLInterlude(get: Get, set: Set): void {
     set({ party: [...get().party] });
     for (const l of after) get().ecrireAuJournal(l);
   }
+  // Burdens of Power : le Test de gain de qui n'a pas pris les Revenus au dernier Niveau de sa carrière. CRB 048 l.19
+  const etapes = testsDeGain.flatMap((h) => { const e = etapeDesChargesDuPouvoir(h); return e ? [e] : []; });
+  if (etapes.length) startCascade(get, set, { title: msg('if.chargesDuPouvoirTitre'), icon: 'caracteristique/soc', purpose: INTERLUDE_PURPOSE, steps: etapes });
   // Bataille en attente de préparation à la clôture de l'interlude (ADE II 8) : la fin de l'interlude
   // ENGAGE la bataille (transition vers les Rounds avec les bonus de prépa acquis). `engagerLaBataille`
   // rebascule sur l'écran de bataille. Une bataille sans prépa faite démarre au Round 1 sans bonus.
@@ -1254,6 +1359,8 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     entrainementStart(get, set, heroId, garanti(c.entrainement, heroId, 'Entraînement composé'));
   } else if (def.resolver === 'learnTalent' && !modeleDe(garanti(get().party.find((h) => h.id === heroId), heroId, 'héros de l’interlude')).apprentissage.test) {
     apprentissageSansTest(get, set, heroId, garanti(c.cibles.talentId, heroId, 'Talent composé'));
+  } else if (def.resolver === 'reputation' && !activityRolls(def)) {
+    reputationSansTest(get, set, heroId, def);
   } else {
     openCatalogActivity(get, set, heroId, def, c.cibles);
   }
@@ -1299,7 +1406,9 @@ export function cloturesDInterlude(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['evenementDInterlude', 'bourseDInterlude'] as const;
+export const GENRES_D_ETAPE = ['evenementDInterlude', 'bourseDInterlude', 'deBancaire', 'chargesDuPouvoir'] as const;
+/** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
+const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** Les tables tirables que ce module déclare (table `tablesTirables`). */
 export const TABLES_TIRABLES = [INTERLUDE_EVENT_TABLE] as const;
 
@@ -1316,6 +1425,8 @@ export const TABLES = {
       const applique = finishInterludeDraw(get, set);
       return { applique: applique.lignes.length ? applique : { ...applique, lignes: [ligneDeTexte(msg('if.noPurseEvent'))] } };
     },
+    deBancaire: (get, set, step) => ({ applique: { lignes: appliquerLeDeBancaire(get, set, step), faits: [] } }),
+    chargesDuPouvoir: (get, set, step, hero) => ({ applique: { lignes: appliquerLesChargesDuPouvoir(get, set, step, hero), faits: [] } }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
     /** Ce que les bourses vont perdre, et la vérification de faillite que les placements vont passer. */

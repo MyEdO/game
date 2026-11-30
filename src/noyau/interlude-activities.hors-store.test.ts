@@ -354,17 +354,19 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(st().left).toBe(2); // aucun refus n'a consommé d'Activité
   });
 
-  it('Banque : le retrait d’une planque rend l’argent (ou la perd sur 🎲 ≤ 10) et vide le dépôt', () => {
-    const itl = banc.getState().interlude!;
-    itl.perHero[hero().id] = { ...st(), modificateurs: undefined, left: 2 };
-    banc.setState({ interlude: { ...itl }, bank: [{ uid: 'depot-1', heroId: hero().id, kind: 'planque', brass: 240, rate: 0 }] });
-    const before = toBrass(partyMoneyTotal(banc.getState));
-    banc.getState().retirerDeLaBanque('depot-1');
-    expect(banc.getState().bank).toHaveLength(0);
-    const after = toBrass(partyMoneyTotal(banc.getState));
-    const journal = banc.getState().journal.map((e) => e.texte).join('\n');
-    if (after > before) expect(journal).toMatch(/récupère/);
-    else expect(journal).toMatch(/découverte|perdus/);
+  it('Banque : le d100 du retrait d’une planque passe par la porte ; au-dessus de 10 les fonds reviennent APRÈS le gaspillage, à 10 ou moins ils sont perdus (LDB 23 l.170-172 ; CRB 048 l.64)', () => {
+    for (const [de, rendu] of [[11, 240], [10, 0]] as const) {
+      const itl = banc.getState().interlude!;
+      itl.perHero[hero().id] = { ...st(), modificateurs: undefined, left: 2, retraitsBrass: 0 };
+      banc.setState({ interlude: { ...itl }, bank: [{ uid: 'depot-1', heroId: hero().id, kind: 'planque', brass: 240, rate: 0 }] });
+      const before = toBrass(partyMoneyTotal(banc.getState));
+      banc.getState().retirerDeLaBanque('depot-1');
+      expect(banc.getState().pendingCascade?.participants.map((p) => [p.kind, p.target]), 'le dé est une étape de la porte').toEqual([['deBancaire', 10]]);
+      draineCascade(banc.getState, 10, () => de);
+      expect(banc.getState().bank).toHaveLength(0);
+      expect(toBrass(partyMoneyTotal(banc.getState)), 'la bourse ne bouge pas pendant l’interlude').toBe(before);
+      expect(st().retraitsBrass, `d100 = ${de}`).toBe(rendu);
+    }
   });
 
   // ── Identifier un artefact magique (ADE II 4 l.46-59) ─────────────────────────────────────

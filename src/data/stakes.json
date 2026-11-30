@@ -2511,5 +2511,22 @@
       "page": 136,
       "note": "MDG 15 l.366-372"
     }
+  },
+  {
+    "id": "charges-du-pouvoir",
+    "type": "stakes",
+    "label": "Burdens of Power",
+    "cascade": "combat",
+    "template": "Réussite : rien de perdu, rien de gagné. Échec : un Standing perdu pour de bon dans ton Échelon ; à 0, ta carrière redescend d'un Niveau.",
+    "form": "descripteur",
+    "rule": {
+      "id": "charges-du-pouvoir",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 196,
+      "note": "CRB 048 l.19-21"
+    }
   }
 ]

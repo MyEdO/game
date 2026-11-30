@@ -77,6 +77,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
       conserve: 1200,
       commandes: ['dague'],
       ouvrages: [],
+      testsDeGain: [],
       lots: [{ heroId: c, lots: [{ ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }], ctx: { label: 'Faire jaser la cour' } }] }],
       jours: 16,
       reprise: 21900, // aube (05:00) au terme de la seizième nuit

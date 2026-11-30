@@ -71,9 +71,10 @@ const CIBLES: Record<string, (b: Banc, heroId: string) => CiblesChoisies> = {
   'recherche-universitaire': (b, id) => ({ spellId: learnableSpells(héros(b, id)).find((x) => x.cost > 0)!.spell.id }),
 };
 
-/** ORACLES FIGÉS du Vétéran : le Test, sa valeur et sa Difficulté, lus sur sa fiche (gate de Classe LDB 23 l.197). */
+/** ORACLES FIGÉS du Vétéran : le Test, sa valeur et sa Difficulté, lus sur sa fiche (gate de Classe LDB 23 l.197 ;
+ *  Revenus et Réputation sur la Compétence de gain du soldat, LDB 08 l.110). */
 const ORACLES: Record<string, { test: string; valeur: number; difficulte: Difficulty }> = {
-  revenus: { test: 'Athlétisme', valeur: 42, difficulte: 'accessible' },
+  revenus: { test: 'Corps à corps (Base)', valeur: 41, difficulte: 'accessible' },
   craft: { test: 'Métier (Forgeron)', valeur: 41, difficulte: 'accessible' },
   learn: { test: 'Agilité', valeur: 37, difficulte: 'difficile' },
   identify: { test: 'Savoir (Magie)', valeur: 41, difficulte: 'intermediaire' },
@@ -84,7 +85,7 @@ const ORACLES: Record<string, { test: string; valeur: number; difficulte: Diffic
   'entrainement-au-combat': { test: 'Corps à corps', valeur: 41, difficulte: 'intermediaire' },
   'observer-une-cible': { test: 'Perception', valeur: 29, difficulte: 'complexe' },
   'recherche-de-savoir': { test: 'Savoir (Magie)', valeur: 41, difficulte: 'intermediaire' },
-  reputation: { test: 'Athlétisme', valeur: 42, difficulte: 'complexe' },
+  reputation: { test: 'Corps à corps (Base)', valeur: 41, difficulte: 'complexe' },
   'semer-dissension-reperage': { test: 'Ragot', valeur: 36, difficulte: 'intermediaire' },
   leitdorf: { test: 'Corps à corps', valeur: 41, difficulte: 'complexe' },
   alcatani: { test: 'Commandement', valeur: 41, difficulte: 'complexe' },
@@ -119,8 +120,8 @@ const CARRIERES = careers.map((c) => c.id);
 let soutenues = 0;
 let combinees = 0;
 
-/** La Compétence de Revenus du conseiller sans Augmentation. */
-const REVENUS_CONSEILLER = 'Marchandage';
+/** Le refus de Revenus du conseiller sans Augmentation : sa Compétence de gain est Avancée (LDB 08 l.110, LDB 09 l.30). */
+const REVENUS_CONSEILLER = 'Conseiller ne peut pas tenter le Test de Savoir (Politique).';
 
 /** Le pré-jet rendu de la Planification soutenue : base et cible. */
 const PLANIF = { base: 46, cible: 56 };
@@ -274,7 +275,7 @@ describe('Pré-jet d’Activité — les `testMods` de la donnée entrent au pr�
       const { pa, preJet } = ouvrir('revenus');
       expect([pa!.mod, pa!.modLabel]).toEqual([-10, 'Mauvaise saison']);
       expect(preJet!.mods.map((m) => [m.label, m.value])).toEqual([['Mauvaise saison', -10]]);
-      expect(preJet!.target).toBe(42 + 20 - 10);
+      expect(preJet!.target).toBe(41 + 20 - 10);
     });
   });
   it('Revenus au modificateur de situation : la cible lancée est celle que le pré-jet rend', () => {
@@ -283,17 +284,19 @@ describe('Pré-jet d’Activité — les `testMods` de la donnée entrent au pr�
       const { b, preJet } = ouvrir('revenus');
       b.actions.jetLancer('activite');
       expect(b.getState().pendingActivity!.target).toBe(preJet!.ligne.target);
-      expect(preJet!.ligne.target).toBe(42 + 20 - 10);
+      expect(preJet!.ligne.target).toBe(41 + 20 - 10);
     });
   });
 });
 
-describe('Revenus — la Compétence de carrière se tente (LDB 08 l.110, LDB 09 l.30)', () => {
-  it('conseiller sans aucune Augmentation : le Test se joue sur une Compétence de Niveau 1 qu’il possède', () => {
+describe('Revenus — la Compétence de gain se tente (LDB 08 l.110, LDB 09 l.30)', () => {
+  it('conseiller sans aucune Augmentation : sa Compétence de gain, Avancée, ne se tente pas, et Revenus est refusé', () => {
     const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'conseiller', label: 'Conseiller', seed: 4001 }), { gold: 5, silver: 0, brass: 0 }, idsDeTest);
     h.skills = h.skills.map((k) => ({ ...k, advances: 0 }));
     const b = banc([h]);
+    const journal = b.getState().journal.length;
     pratiquer(b.getState, h.id, 'revenus');
-    expect(b.getState().pendingActivity?.skillLabel).toBe(REVENUS_CONSEILLER);
+    expect(b.getState().pendingActivity, 'aucun jet posé').toBeNull();
+    expect(b.getState().journal.slice(journal).map((e) => e.texte)).toEqual([REVENUS_CONSEILLER]);
   });
 });

@@ -248,7 +248,7 @@ describe('Entraînement et Apprentissage hors carrière (CRB 048 l.214-226)', ()
     expect([base.tutorMinBrass, base.tutorMaxBrass]).toEqual([base.xpCost, base.xpCost]);
     expect([avancee.tutorMinBrass, avancee.tutorMaxBrass]).toEqual([2 * avancee.xpCost, 2 * avancee.xpCost]);
     const avant = argent();
-    pratiquer(banc.getState, lu().id, 'entrainement', { entrainement: cleDEntrainement(avancee) });
+    pratiquer(banc.getState, lu().id, 'entrainement-5e', { entrainement: cleDEntrainement(avancee) });
     expect(argent()).toBe(avant - 2 * avancee.xpCost);
     expect(lu().skills.find((s) => s.id === avancee.id && memeSpecialisation(s.spec, avancee.spec))!.advances).toBe(5);
   });
@@ -259,7 +259,7 @@ describe('Entraînement et Apprentissage hors carrière (CRB 048 l.214-226)', ()
     const o = appris[0];
     expect([o.xpCost, o.tutorMinBrass, o.tutorMaxBrass]).toEqual([100, 4 * PA_PER_SC, 40 * PA_PER_SC]);
     const avant = argent();
-    pratiquer(banc.getState, lu().id, 'learn', { talentId: o.id });
+    pratiquer(banc.getState, lu().id, 'learn-5e', { talentId: o.id });
     expect(banc.getState().pendingActivity, 'aucun Test ne s’ouvre').toBeNull();
     expect(lu().talents.find((t) => t.talentId === o.id)?.times).toBe(1);
     expect(lu().xp).toBe(100_000 - 100);

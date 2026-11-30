@@ -151,6 +151,10 @@ const doc = document(
     outcomes: z.array(outcomeBandSchema).optional(),
     where: z.array(z.string()).optional(),
     minInvest: moneyPartialSchema.optional(),
+    /** Activités que coûte cette Activité d'interlude ; absent : une. CRB 048 l.131 */
+    endeavours: z.number().int().min(0).optional(),
+    /** Carrières pour qui cette Activité compte comme les Revenus (gain et devoirs du rang). CRB 048 l.131 */
+    compteCommeRevenus: refs('career', { min: 1 }).optional(),
     stageOutcome: stageOutcomeSchema.optional(),
     unavailableIfExtenue: z.boolean().optional(),
     // ── Bataille de masse (ADE II 8) ──
@@ -230,6 +234,8 @@ const doc = document(
       hint: 'Pourcentages roulés après le Test ; une condition d’exemption peut en dispenser l’acteur',
     },
     minInvest: { label: 'Mise minimale', hint: 'Montant minimal engagé (dépôt bancaire…)' },
+    endeavours: { label: 'Coût en Activités', hint: 'Activités d’interlude que coûte cette Activité ; absent, une' },
+    compteCommeRevenus: { label: 'Compte comme les Revenus', hint: 'Carrières pour qui cette Activité vaut les Revenus' },
     stageOutcome: { label: 'Issue par Étape', hint: 'Effet de portée Étape, pour les Activités de voyage' },
     unavailableIfExtenue: { label: 'Indisponible si Exténué' },
     assisted: { label: 'Test à soutien', hint: 'Les assistants capables ajoutent un bonus au meneur du Test' },

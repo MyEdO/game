@@ -81,7 +81,7 @@ import mutationTablesJson from './mutationTables.json';
 import structureCriticalsJson from './structure-criticals.json';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from './schemas/rangees';
 import { deDeLaTableTiree, type DeDeTable } from '../engine/tables';
-import { ouvertParSaRegle as ouvertSousLeCatalogue, type Catalogue } from './schemas/catalogue/catalogue';
+import { ouvertParSaRegle as ouvertSousLeCatalogue, offertASonEdition as offertSousLeCatalogue, type Catalogue } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { stakeRef as enjeuSousCatalogue, type CatalogStake } from './schemas/catalogue/enjeuDeCascade';
@@ -847,6 +847,8 @@ export const trappingsInstanciables = memoParVersion(['trappings', 'reglesOption
   filtrerTrappingsInstanciables(trappingsEffectifs()));
 /** `ouvertParSaRegle` du catalogue sur `catalogueDuProcessus()` (#5069, fossile 3). */
 export const ouvertParSaRegle = (e: CareerData | SpeciesData | TrappingData): boolean => ouvertSousLeCatalogue(e, catalogueDuProcessus());
+/** `offertASonEdition` du catalogue sur `catalogueDuProcessus()`. */
+export const offertASonEdition = (e: { readonly source: { readonly book: string } }, edition: string): boolean => offertSousLeCatalogue(e, edition, catalogueDuProcessus());
 const bandesActives = memoParVersion(['trappings', 'reglesOptionnelles'], () =>
   trappingsInstanciables().filter((t) => t.remplace && ouvertParSaRegle(t)));
 /** L'armure d'une pièce, sa règle active, qui remplace en vente la pièce d'armure `trappingId` (son type parmi

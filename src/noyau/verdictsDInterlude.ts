@@ -5,15 +5,17 @@
  */
 import {
   ACTIVITIES,
-  advancementBaseId,
   findCareerById,
   findSpellById,
   findTalentById,
   findTrappingById,
   findTrappingEnVente,
   levelsForCareer,
+  offertASonEdition,
   refLabel,
 } from '../data';
+import { cleDeProgression, modeleDe } from '../engine/modeleDeProgression';
+import { competenceDeGain, designationsFor, parseRefKey } from '../engine/careerSlots';
 import { effectTableDie, findEffectTableById } from '../data/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
 import type { ModificateurDIntermede } from './opsDIntermede';
@@ -35,9 +37,9 @@ import { reussiteSansObjet, type GameOp } from '../engine/ops';
 import type { PsychTrait } from '../engine/psychology';
 import { identiteDeCiblage, refDeCible, type RefDeCible } from '../engine/psych/ciblage';
 import { actorStatus } from '../engine/social';
-import { fromBrass, toBrass, toMoney, priceToMoney, formatMoney } from '../engine/money';
+import { fromBrass, toBrass, toMoney, priceToMoney, formatMoney, enPieces, gainDeStatut } from '../engine/money';
 import {
-  RESOLVER_OWNER, activityAvailableAt, activityById, cleDEntrainement, craftSpecOf, entrainementOptions, learnOptionOf, metierOf, orderBlockOf, statusIncomeMax, travelActivitySpec,
+  RESOLVER_OWNER, activityAvailableAt, activityById, activityRolls, cleDEntrainement, craftSpecOf, entrainementOptions, learnOptionOf, metierOf, orderBlockOf, statusIncomeMax, travelActivitySpec,
   type ActivityDef, type EntrainementOption, type GenreDeDepot, type ResolverOf, type TravelActivitySpec, type VoieDActivite,
 } from '../engine/activities';
 import { outOfTradeReason } from '../engine/disponibilite';
@@ -70,12 +72,15 @@ export function refusDuTirage(s: EtatDInterlude, heroId: string): string | null 
   return interludeDrawPending(s) ? t('if.drawPending', { name: nomDuHeros(s, heroId) }) : null;
 }
 
-/** Refus d'un geste qui CONSOMME une Activité d'interlude : tirage en attente, puis plus d'Activité
- *  restante. Verdict UNIQUE des gestes d'Activité et de l'écran. LDB 23 l.5 */
-export function refusDActivite(s: EtatDInterlude, heroId: string): string | null {
+/** Refus d'un geste qui CONSOMME `n` Activités d'interlude : tirage en attente, puis moins d'Activités restantes.
+ *  Verdict UNIQUE des gestes d'Activité et de l'écran. LDB 23 l.5 ; CRB 048 l.131 */
+export function refusDActivite(s: EtatDInterlude, heroId: string, n = 1): string | null {
   return refusDuTirage(s, heroId)
-    ?? ((s.interlude?.perHero[heroId]?.left ?? 0) <= 0 ? t('if.noActivityLeft', { name: nomDuHeros(s, heroId) }) : null);
+    ?? ((s.interlude?.perHero[heroId]?.left ?? 0) < n ? t('if.noActivityLeft', { name: nomDuHeros(s, heroId) }) : null);
 }
+
+/** Les Activités d'interlude que coûte `def` (`endeavours`, absent : une). LDB 23 l.5 ; CRB 048 l.131 */
+export const coutDeLActivite = (def: Pick<ActivityDef, 'endeavours'>): number => def.endeavours ?? 1;
 
 /** Refus de retirer le dépôt `depotId` : la planque n'attend que le tirage, l'investissement consomme une
  *  Activité de son dépositaire, le Mécénat s'ouvre comme son Activité (`refusDOuvertureDActivite` : lieu
@@ -157,7 +162,9 @@ export function depotsDeLaPeriode(s: Pick<Jeu, 'interlude'>, heroId: string): { 
 /** Refus d'entreprendre les Revenus : celui de toute Activité, puis le blocage de l'Événement. Verdict
  *  UNIQUE du geste, de l'entrée et du volet. LDB 22, LDB 23 l.5 */
 export function refusDeRevenus(s: EtatDInterlude, heroId: string): string | null {
-  return refusDActivite(s, heroId) ?? blocageDeRevenus(s, heroId);
+  const h = s.party.find((x) => x.id === heroId);
+  return refusDActivite(s, heroId) ?? blocageDeRevenus(s, heroId)
+    ?? (h && !voiesDeGain(h).length ? t('if.sansCompetenceDeGain', { name: nomDe(h) }) : null);
 }
 
 const herosDe = (s: EtatDInterlude, heroId: string): Combatant | undefined => s.party.find((h) => h.id === heroId);
@@ -392,15 +399,16 @@ function ouvertureDe(def: ActivityDef): 'voie' | 'derivee' | 'horsCatalogue' {
   return RESOLVER_OWNER[def.resolver] === 'interlude' ? OUVERTURE[def.resolver as ResolverOf<'interlude'>] : 'horsCatalogue';
 }
 
-/** Refus de l'Activité `def` du catalogue quelle que soit sa cible : celui de toute Activité (Revenus a le sien), Activité
- *  fermée, hors catalogue ou sans compétence, hors de ce lieu, préalable de la Dissension. LDB 09 l.30, LDB 23 l.5 */
+/** Refus de l'Activité `def` du catalogue quelle que soit sa cible : celui de toute Activité à son coût (Revenus a le sien),
+ *  Activité fermée, d'un livre d'une autre édition que celle du héros, hors catalogue ou sans compétence, hors de ce lieu,
+ *  préalable de la Dissension. LDB 09 l.30, LDB 23 l.5 ; CRB 116 l.3-36 */
 export function refusDeLActivite(s: EtatDeDepot, heroId: string, def: ActivityDef): string | null {
-  const refus = def.resolver === 'income' ? refusDeRevenus(s, heroId) : refusDActivite(s, heroId);
+  const refus = def.resolver === 'income' ? refusDeRevenus(s, heroId) : refusDActivite(s, heroId, coutDeLActivite(def));
   const h = herosDe(s, heroId);
   if (refus) return refus;
   if (!h) return t('if.herosInconnu', { id: heroId });
   const ouverture = ouvertureDe(def);
-  if (!def.contexts.includes('interlude') || def.blocked) return t('if.activiteFermee', { label: def.label });
+  if (!def.contexts.includes('interlude') || def.blocked || !offertASonEdition(def, cleDeProgression(h))) return t('if.activiteFermee', { label: def.label });
   if (ouverture === 'horsCatalogue') return t('if.horsCatalogue', { label: def.label });
   if (ouverture === 'voie' && !def.tests?.length) return t('if.activiteSansCompetence', { label: def.label });
   if (!activityAvailableAt(def, s.lieu)) return t('if.placeOnly', { label: def.label });
@@ -418,8 +426,10 @@ export function refusDOuvertureDActivite(s: EtatDeDepot, heroId: string, def: Ac
   const refus = refusDeLActivite(s, heroId, def) ?? (def.resolver === 'learnTalent' ? refusDApprentissage(s, heroId, opts.talentId ?? '') : null);
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
+  if (!choisie && cibleAChoisir(h, def, opts)) return refusDeCibleDActivite(s, h, def, opts, choisie);
+  const preJet = preJetDActivite(s, heroId, def, opts);
   return refusDeCibleDActivite(s, h, def, opts, choisie)
-    ?? (!choisie && cibleAChoisir(h, def, opts) ? null : preJetDActivite(s, heroId, def, opts)?.refus ?? refusDeReussiteSansObjet(h, def, opts));
+    ?? (preJet || !activityRolls(def) ? preJet?.refus ?? refusDeReussiteSansObjet(h, def, opts) : t('if.activiteSansCompetence', { label: def.label }));
 }
 
 /** L'Activité `def` lit-elle une cible (objet, sort, Trait psychologique) absente d'`opts` ? */
@@ -491,14 +501,15 @@ export function refusDAcquitterUneFaveur(s: EtatDeFaveur, heroId: string, favorI
 }
 
 /** Ce que lit le verdict de confirmation dans le jet d'Activité en attente. */
-export interface ConfirmationDActivite { heroId: string; success?: boolean; talent?: string; tutorBrass?: number; costBrass?: number }
+export interface ConfirmationDActivite { heroId: string; activityId?: string; success?: boolean; talent?: string; tutorBrass?: number; costBrass?: number }
 
 /** Refus d'appliquer le jet d'Activité confirmé : Activité, Talent à apprendre (et, sur un succès, les PX
  *  de son achat : avec la liste du volet, les deux refus d'`acheterLeTalent`), puis ce que la confirmation
  *  débite (tuteur d'Apprentissage, dépense de Réputation) hors de la bourse. Verdict UNIQUE de
  *  `jetValider('activite')`, avant tout débit. LDB 23 l.66-72, l.228-234 */
 export function refusDeConfirmerLActivite(s: EtatDInterlude, pa: ConfirmationDActivite): string | null {
-  const refus = refusDActivite(s, pa.heroId);
+  const def = pa.activityId === undefined ? undefined : activityById(pa.activityId);
+  const refus = refusDActivite(s, pa.heroId, def ? coutDeLActivite(def) : 1);
   const h = herosDe(s, pa.heroId);
   if (refus || !h) return refus;
   const opt = pa.talent ? learnOptionOf(h, pa.talent) : undefined;
@@ -508,12 +519,24 @@ export function refusDeConfirmerLActivite(s: EtatDInterlude, pa: ConfirmationDAc
     ?? (pa.costBrass ? refusDeBourse(h, fromBrass(pa.costBrass), 'if.reputationPurseKo') : null);
 }
 
-/** Compétence de Carrière qui sert à Gagner de l'argent (dette `4e/activites#revenus`). LDB 07 l.82, LDB 08 l.110 */
-export function incomeSkillOf(h: Combatant): string {
-  const lvl1 = levelsForCareer(h.career ?? '')[0];
-  const ids = (lvl1?.skills ?? []).map(advancementBaseId).filter((x): x is string => !!x); // AdvancementRef → skillId
-  const owned = ids.find((id) => possesses(h, { id }));
-  return owned ?? ids[0] ?? 'athletisme';
+/** Les voies du Test de gain du héros : la Compétence de gain de sa carrière (`competenceDeGain`) que désigne son
+ *  emplacement, chaque option d'un « A ou B », et, pour un joker non désigné, chaque Spécialisation que le héros en porte
+ *  (sinon la Compétence nue). Une carrière sans Compétence de gain n'en a aucune. LDB 07 l.82 ; LDB 08 l.110 ;
+ *  CRB 048 l.143 */
+export function voiesDeGain(h: Combatant): TestDesigne[] {
+  const slot = competenceDeGain(h);
+  if (!slot || !h.career) return [];
+  const designee = designationsFor(h, h.career)[slot.key];
+  if (designee) {
+    const { id, spec } = parseRefKey(designee);
+    return [{ skill: { id, ...(spec ? { spec } : {}) } }];
+  }
+  return slot.options.flatMap((o): TestDesigne[] => {
+    if (!o.optionId) return [];
+    if (!o.wildcard) return [{ skill: { id: o.optionId, ...(o.spec ? { spec: o.spec } : {}) } }];
+    const portees = h.skills.filter((k) => k.id === o.optionId && k.spec && (!o.specOptions || o.specOptions.includes(k.spec)));
+    return portees.length ? portees.map((k) => ({ skill: { id: k.id, spec: k.spec } })) : [{ skill: { id: o.optionId } }];
+  });
 }
 
 /** Pré-jet d'une Activité d'interlude : la spec de Test de `travelActivitySpec`. */
@@ -532,7 +555,7 @@ function voiesDuTest(
   switch (def.resolver) {
     case 'income':
     case 'reputation':
-      return { voies: [{ test: { skill: { id: incomeSkillOf(h) } } }] };
+      return { voies: voiesDeGain(h).map((test) => ({ test })) };
     case 'craftExtended': {
       const ouvrage = ctx.ouvrage ?? h.craft;
       const metier = metierOf(h);
@@ -613,11 +636,15 @@ export interface DevisDeCloture {
   /** Les bourses non vides, chacune dépensée en totalité. LDB 23 l.15 */
   gaspillages: MontantDeHeros[];
   gaspille: number;
-  /** Les Revenus de la période, remis après le gaspillage. LDB 23 l.191 */
+  /** Ce que chaque participant reçoit après le gaspillage : ses Revenus, les fonds retirés de ses dépôts, et, sans Revenus
+   *  sous un modèle qui la porte, une seule pièce de son Échelon. LDB 23 l.172, l.191 ; CRB 048 l.64, l.155, l.176 */
   revenus: MontantDeHeros[];
   revenu: number;
   /** Les participants vivants qui redescendent d'un Niveau de Carrière, et leur Niveau d'arrivée. LDB 23 l.33 */
   retrogradations: { heroId: string; niveau: number }[];
+  /** Les participants vivants au dernier Niveau de leur carrière qui passent le Test de gain sans avoir pris les
+   *  Revenus. CRB 048 l.19 */
+  testsDeGain: string[];
   /** Les dépôts, que la clôture ne touche pas. */
   conserve: number;
   /** Les commandes, livrées à l'ouverture du prochain interlude. LDB 23 l.182 */
@@ -631,24 +658,34 @@ export interface DevisDeCloture {
   reprise: number;
 }
 
-/** Le devis de clôture de l'interlude ouvert, ou `null` hors interlude. Rétrogradations, Revenus, ouvrages
- *  et issues différées visent les participants VIVANTS (`perHero`) ; le gaspillage, toutes les bourses du
- *  groupe. LDB 23 l.15, l.33, l.191 */
+/** Le devis de clôture de l'interlude ouvert, ou `null` hors interlude. Devoirs du rang (`devoirsDuPouvoir` du modèle),
+ *  sommes remises, ouvrages et issues différées visent les participants VIVANTS (`perHero`) ; le gaspillage, toutes les
+ *  bourses du groupe. LDB 23 l.15, l.33, l.191 ; CRB 047 l.93 ; CRB 048 l.19, l.176 */
 export function devisDeCloture(s: EtatDeCloture): DevisDeCloture | null {
   const itl = s.interlude;
   if (!itl) return null;
   const participants = s.party.filter((h) => itl.perHero[h.id] && !h.dead);
+  const sansRevenus = participants.filter((h) => !itl.perHero[h.id].didRevenus);
+  const devoirs = (h: Combatant) => modeleDe(h).intermede.devoirsDuPouvoir;
   const gaspillages = s.party.map((h) => ({ heroId: h.id, brass: toBrass(bourseOf(h)) })).filter((g) => g.brass > 0);
-  const revenus = participants.map((h) => ({ heroId: h.id, brass: itl.perHero[h.id].revenueBrass })).filter((r) => r.brass > 0);
+  const revenus = participants.map((h) => {
+    const st = itl.perHero[h.id];
+    const piece = !st.didRevenus && modeleDe(h).intermede.pieceSansRevenus ? toBrass(enPieces(gainDeStatut(actorStatus(h).tier, 1).unite, 1)) : 0;
+    return { heroId: h.id, brass: st.revenueBrass + (st.retraitsBrass ?? 0) + piece };
+  }).filter((r) => r.brass > 0);
   const jours = itl.weeks * joursParSemaine();
   return {
     gaspillages,
     gaspille: gaspillages.reduce((n, g) => n + g.brass, 0),
     revenus,
     revenu: revenus.reduce((n, r) => n + r.brass, 0),
-    retrogradations: participants
-      .filter((h) => (h.careerLevel ?? 1) >= 3 && !itl.perHero[h.id].didRevenus)
-      .map((h) => ({ heroId: h.id, niveau: (h.careerLevel ?? 1) - 1 })),
+    retrogradations: sansRevenus.flatMap((h) => {
+      const d = devoirs(h);
+      return d.type === 'retrogradation' && (h.careerLevel ?? 1) >= d.niveau ? [{ heroId: h.id, niveau: (h.careerLevel ?? 1) - 1 }] : [];
+    }),
+    testsDeGain: sansRevenus
+      .filter((h) => devoirs(h).type === 'testDeGain' && (h.careerLevel ?? 1) >= levelsForCareer(h.career ?? '').length && voiesDeGain(h).length > 0)
+      .map((h) => h.id),
     conserve: (s.bank ?? []).reduce((n, b) => n + b.brass, 0),
     commandes: (s.pendingOrders ?? []).map((o) => o.trappingId),
     ouvrages: participants.flatMap((h) => (h.craft ? [{ heroId: h.id, trappingId: h.craft.trappingId }] : [])),

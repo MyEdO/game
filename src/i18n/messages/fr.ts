@@ -2382,6 +2382,8 @@ export const fr = {
   'if.ritualProgress': '{name} focalise {label} : {dr}/{target} DR.',
   'if.placeOnly': "{label} n'est praticable qu'en un lieu précis — pas ici.",
   'if.dissensionNotReady': "{name} doit d'abord repérer les personnalités influentes du coin (Semer la dissension — Ragot) avant de soulever la foule.",
+  // CRB 048 l.143
+  'if.sansCompetenceDeGain': '{name} : sa carrière ne désigne aucune Compétence de gain.',
   'if.incomeBlocked': '{name} ne peut pas entreprendre Revenus (événement : {event}).',
   'if.talentUnknown': 'Talent inconnu : « {id} ».',
   'if.noSavoirMagie': "{name} ne possède pas Savoir (Magie) : la longue étude d'un artefact est la voie des sorciers.",
@@ -2456,8 +2458,17 @@ export const fr = {
   'if.bankCrashOk': 'Vérification de faillite (émeutes) — {roll} > {rate} : la banque tient bon.',
   'if.bankWithdraw': '{name} récupère {money} ({roll}{extra}).',
   'if.bankInterest': ' > {rate}, intérêts {rate} %',
+  // LDB 23 l.168-172 ; CRB 048 l.59, l.64
+  'if.deBancaireTitre': 'Dépôt',
+  'if.deBancaireInvest': 'Placement de {name}',
+  'if.deBancairePlanque': 'Planque de {name}',
+  'if.deBancaireTient': 'les fonds sont saufs',
   'if.mecenatPayout': '{name} récupère {money} de son mécénat ({pct} % de {invested}).',
   'if.mecenatLoss': '{name} perd son investissement de mécène ({invested}).',
+  // CRB 048 l.19-25
+  'if.chargesDuPouvoirTitre': 'Devoirs du rang',
+  'if.standingPerdu': '{name} a négligé les devoirs de son rang : un Standing perdu pour de bon.',
+  'if.standingRegagne': '{name} regagne un Standing perdu aux devoirs de son rang.',
   'if.careerDemotion': '{name} a négligé ses responsabilités (pas de Revenus) : retour au Niveau {level} de sa Carrière.',
   'if.moneyWasted': "L'argent restant ({money}) est dépensé, bu, parié ou donné — en totalité.",
   'if.revenueAvailable': 'Les Revenus de la période sont disponibles : {money}.',
