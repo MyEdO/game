@@ -36,8 +36,8 @@ declare const MAXIMUM_DES_BLESSURES: unique symbol;
  */
 export type MaximumDesBlessures = number & { readonly [MAXIMUM_DES_BLESSURES]: true };
 
-/** Libellés d'AFFICHAGE de l'axe d'Allonge, PAR id d'axe (`ReachId`, `engine/items.ts` — LDB 62
- *  l.156-164). Toute LOGIQUE d'Allonge passe par `reachIdOf`/`reachRankOf`, jamais par ce libellé. */
+/** Libellés d'AFFICHAGE de l'axe d'Allonge, PAR id d'axe (`ReachId`, `engine/items.ts` —
+ *  LDB 62 l.156-164). Toute LOGIQUE d'Allonge passe par `reachIdOf`/`reachRankOf`, jamais par ce libellé. */
 export const REACH_LABELS = {
   personnelle: 'Personnelle',
   'tres-courte': 'Très courte',
@@ -740,9 +740,9 @@ export interface ActiveEffect {
   apAll?: number;
   /** PA temporisés à une Localisation précise (op `ap` avec `loc`) — lus par effectiveArmourAt. */
   apAt?: Partial<Record<HitLocation, number>>;
-  /** Modificateur TEMPORAIRE de Standing (op `statusMod` — LDB 23 l.228-234 « Réputation » : +1/+2/−1
-   *  « pour la prochaine aventure »). Composé par `actorStatus` (engine/social.ts). `duration` porte
-   *  presque toujours `{scale:'adventure'}` (purgé à l'interlude SUIVANT). */
+  /** Points de Standing ajoutés au Statut tenu, composés par `actorStatus` (engine/social.ts) : op `statusMod`,
+   *  `{scale:'adventure'}` (LDB 23 l.228-234) ; Standing perdu à conserver les apparences, `{scale:'permanent'}`
+   *  (`EFFET_DES_APPARENCES`, LDB 08 l.97-101). */
   statusMod?: number;
   /** Échelons de Statut perdus (négatif), le Standing gardé, jusqu'au plus bas. CRB 048 l.206 */
   echelonMod?: number;
@@ -761,8 +761,8 @@ export interface ActiveEffect {
   /** Trait PSYCHOLOGIQUE accordé par cet effet (op `grantPsychTrait` à durée, VDM 10 l.327-330) : l'instance
    *  exacte posée dans `c.psychTraits`, retirée à l'expiration (`dropExpiredGrantedPsych`). */
   grantedPsychTrait?: import('./psychology').PsychTrait;
-  /** Mutation TEMPORISÉE accordée par cet effet (op `rollMutation` à durée — Allure démoniaque, EDOC 13
-   *  l.276-277) : la `Mutation` exacte posée dans `c.mutations`, DÉTACHÉE à l'expiration
+  /** Mutation TEMPORISÉE accordée par cet effet (op `rollMutation` à durée — Allure démoniaque,
+   *  EDOC 13 l.276-277) : la `Mutation` exacte posée dans `c.mutations`, DÉTACHÉE à l'expiration
    *  (`dropExpiredGrantedMutations`, engine/corruption). Une mutation de CORRUPTION (permanente) n'a pas
    *  d'effet porteur — elle vit seule dans `c.mutations`, jamais détachée. */
   grantedMutation?: import('./corruption').Mutation;
@@ -873,8 +873,8 @@ export interface ActiveEffect {
   /** SOURCE passive SUSPENDUE (identité Codex) : tout ce qu'elle émet est ignoré tant que l'effet dure
    *  — mécanisme général `engine/suspension.ts` (`sourceSuspended`/`suspendSource`), lu par le
    *  collecteur `passiveMods`, par les cycles de maladie (`symptomSuppressed`) et, pour un Talent, par la
-   *  porte de possession `effectiveTalents`. Porteurs : ops `suppressSymptom` (Racine de terre, LDB 72
-   *  l.28) et `suppressTalents` (LDB 40 l.80, l.82), fenêtre de Détermination (LDB 17 l.61). */
+   *  porte de possession `effectiveTalents`. Porteurs : ops `suppressSymptom` (Racine de terre,
+   *  LDB 72 l.28) et `suppressTalents` (LDB 40 l.80, l.82), fenêtre de Détermination (LDB 17 l.61). */
   suppressedSource?: CodexTarget;
   /** RESTREINT la suspension ci-dessus au SEUL État nommé (#1695) : « Retirez un État » (LDB 17 l.61)
    *  n'écarte qu'UN pion, même quand la source en porte plusieurs (Transmutation de Chamon : Aveuglé,
@@ -1316,7 +1316,7 @@ export interface Combatant {
    *  d'incantation (LDB 46 l.107-111, une possession/dépense de personnage), Tests de fin de combat
    *  Maladie/Corruption (LDB 18 l.5 « la plupart des Personnages » ; LDB 20 l.14/206 « Personnage »), Terreurs
    *  subies de la Phobie du noir (ADE II 09 l.9).
-   *  Un héros du groupe l'est implicitement. Un combattant apparu depuis une fiche peut l'être
+   *  Un héros l'est implicitement (`estUnHeros`, quel que soit son camp). Un combattant apparu depuis une fiche peut l'être
    *  explicitement (`CreatureData.followsCharacterRules` ou `CustomStatblock.followsCharacterRules`),
    *  quel que soit son camp. Prédicat : `followsCharacterRules` (engine/relations.ts). */
   followsCharacterRules?: boolean;
@@ -1325,7 +1325,8 @@ export interface Combatant {
    *  clé de résolution de l’apparence (« plus de label » : on ne re-résout plus par `name`). */
   creatureId?: string;
   /** Le porteur de fiche dont ce combattant a été spawné (`noyau/monde/spawn.spawnEnemy`, #1882) — ce qui le
-   *  re-spawne à l'identique (`scheduleRespawn ref:'self'`). Absent : un héros, né de sa création. */
+   *  re-spawne à l'identique (`scheduleRespawn ref:'self'`). Absent : un héros, né de sa création, ou un objet
+   *  inanimé (`isInanimate`) ; la conjonction des deux est `estUnHeros` (engine/relations.ts). */
   porteurDeFiche?: import('./statblock').PorteurDeFiche;
   /** Coque/navire (`bodyShape:'vehicule'`) : `id`s des Combattants d'ÉQUIPAGE exposés à bord (MDG 14).
    *  Un Critique « Équipage » et les Éclats reviennent à ces marins (Critiques de personnage / Dégâts). */
@@ -1366,6 +1367,9 @@ export interface Combatant {
    *  à diriger CE chef de pièce. Tant que ce commandant reste vivant ET à portée de voix, l'équipe tire au
    *  score de Projectiles du commandant (substitution re-validée à CHAQUE tir — `noyau/monde/commandTeam`). */
   teamCommanderId?: string;
+  /** L'id du héros dont CE héros est l'Homme de main, son patron (`affecterAuPatron`, `src/noyau/partyFlow.ts`) : le siège du
+   *  patron le tient (`siegeDuHeros`). LDB 75 l.11, CRB 101 l.17 */
+  patron?: string;
   species?: string;
   career?: string;
   /** Carrières JAMAIS PERDUES (LDB « Carrières » — un changement de Carrière n'efface pas les
@@ -1526,8 +1530,8 @@ export interface Combatant {
   sinPoints?: number;
   /** Armes INHABITUELLES maîtrisées (ids de trapping, `TrappingData.id`) — ACE 12 l.17
    *  « Entraînement avec une arme inhabituelle ». Tant qu'une arme `requiresMastery` n'est pas
-   *  maîtrisée, son porteur est traité comme SANS la Compétence du Groupe (carac brute, LDB 09
-   *  l.44 ; Défauts contextuels du Groupe — cf. `weaponUnmastered`). */
+   *  maîtrisée, son porteur est traité comme SANS la Compétence du Groupe (carac brute,
+   *  LDB 09 l.44 ; Défauts contextuels du Groupe — cf. `weaponUnmastered`). */
   masteredWeapons?: string[];
   /** Le héros connaît un expert : le Test pour en trouver un ne se tente plus, ce qui l'exige s'ouvre (`ActivityDef.expert`).
    *  CRB 048 l.80, l.88 */
@@ -1625,6 +1629,8 @@ export interface Combatant {
   /** Ivresse (LDB 09 l.471-487) : échecs de Résistance à l'alcool (−10/échec aux CC/CT/Ag/Dex/Int, lus
    *  par `drunkCharPenalties`) + seuil d'Ivresse + résultat du Tableau. Absent = sobre. */
   drunk?: import('./drunkenness').DrunkState;
+  /** Compte de la semaine du train de vie (règle `conserver-les-apparences`). Absent = aucun compte ouvert. LDB 08 l.93-101 */
+  trainDeVie?: import('./trainDeVie').TrainDeVie;
   /** Immunités acquises (Vérole Urticante guérie — LDB 20 l.127-129) : maladies inattrapables à nouveau. */
   diseaseImmunities?: string[];
   /** Pénalité RÉSIDUELLE (magnitude ≥ 0) aux Tests de Résistance-aux-maladies APRÈS la fin d'une maladie
@@ -1716,8 +1722,8 @@ export interface Combatant {
   /** PX disponibles à dépenser. */
   xp?: number;
   /** POINTS d'Augmentation de Caractéristique déjà ajoutés à la valeur, par caractéristique (≠ valeur courante) ; le
-   *  nombre d'Augmentations achetées s'en dérive par le pas du modèle (`modeleDe`), qui chiffre la prochaine. LDB 07
-   *  l.45 ; CRB 045 l.15 */
+   *  nombre d'Augmentations achetées s'en dérive par le pas du modèle (`modeleDe`), qui chiffre la prochaine.
+   *  LDB 07 l.45 ; CRB 045 l.15 */
   charAdvances?: Partial<Record<CharKey, number>>;
   /** Modèle de progression (`MODELES_DE_PROGRESSION`, `engine/modeleDeProgression.ts`) ; absent = `'4e'`. */
   progression?: '5e';

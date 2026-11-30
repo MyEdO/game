@@ -10,11 +10,14 @@ import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction, type EnemyTurnInput } from '../../noyau/monde/ai';
 import { creatureToCombatant } from '../../noyau/monde/spawn';
 import { emptyScene } from '../../noyau/monde/scene';
-import { findCreatureById } from '../../data';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { scenario } from './17-metamorphose-ulric';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-const scenarioConstruit = scenario.construire(idsDeTest);
+import { catalogueDuBanc } from '../../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 const scene = emptyScene('scene-test', 16, 16);
 const hero = (): Combatant => (blessuresSurLeProfil({
@@ -29,12 +32,12 @@ const inputFor = (e: Combatant, manoeuvresSurSoiOffertes: readonly string[]): En
 
 describe('Scénario 17 — Métamorphose Enfant d’Ulric (records réels)', () => {
   it("la forme HUMAINE (enfant-d-ulric-humain) choisit de se métamorphoser", () => {
-    const e = creatureToCombatant(findCreatureById('enfant-d-ulric-humain')!, 'e', { x: 5, y: 5 });
+    const e = creatureToCombatant(entreeDe('creatures', 'enfant-d-ulric-humain', CAT)!, 'e', { x: 5, y: 5 });
     expect(chooseEnemyAction(inputFor(e, ['forme-hybride-ulric']))).toEqual({ kind: 'manoeuvreSurSoi', maneuverId: 'forme-hybride-ulric' });
   });
 
   it("la forme HYBRIDE (enfant-d-ulric, bête prête) ne se re-transforme pas — pas de trait Métamorphose", () => {
-    const cr = findCreatureById('enfant-d-ulric')!;
+    const cr = entreeDe('creatures', 'enfant-d-ulric', CAT)!;
     expect(cr.traits.some((t) => t.id === 'metamorphose')).toBe(false); // conception : la bête n'a plus le trait
     const e = creatureToCombatant(cr, 'e', { x: 5, y: 5 });
     expect(chooseEnemyAction(inputFor(e, [])).kind).not.toBe('manoeuvreSurSoi');
@@ -44,7 +47,7 @@ describe('Scénario 17 — Métamorphose Enfant d’Ulric (records réels)', () 
     const enc = scenarioConstruit.scene.encounters.find((x) => x.id === 'enc-ulric')!;
     const members = enc.members ?? [];
     expect(members.length).toBe(2);
-    const refs = members.map((m) => scenarioConstruit.scene.entities.find((e) => e.id === m.entityId)?.creature?.id);
+    const refs = members.map((m) => scenarioConstruit.scene.entities.find((e) => e.id === m.entityId.id)?.creature?.id);
     expect(refs.every((r) => r === 'enfant-d-ulric-humain')).toBe(true);
   });
 });

@@ -1,7 +1,7 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { acheterAuMarche } from '../cargaison.testkit';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
-import { capterLeJournal, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, capterLeJournal, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { testScenarios } from '../../scenes/test-scenarios/index';
@@ -21,6 +21,8 @@ import { carrierFreeEnc } from '../../engine/cargo';
 import { REIK_INDEX } from '../../scenes/test-scenarios/_reik-index';
 import type { VoyageCadence } from '../voyageCadence';
 
+const CAT = catalogueDuBanc();
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
@@ -31,12 +33,12 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * → revendre à Altdorf (Florissant R 5, +10 %) avec PROFIT (l.11-13, l.150-156).
  */
 const scen = testScenarios.find((s) => s.id === 'commerce-fluvial')!;
-const scenConstruit = scen.construire(idsDeTest);
+const scenConstruit = scen.construire(idsDeTest, CAT);
 const get = () => banc.getState();
 
 /** Lance le scénario par le lanceur du menu (`lancerLeScenario`). */
 function launch() {
-  lancerLeScenario(get, banc.setState, lancementDuScenario(scen, idsDeTest));
+  lancerLeScenario(get, banc.setState, lancementDuScenario(scen, idsDeTest, banc.getState().catalogue));
 }
 
 /** Descend le fleuve par une route de barge jusqu'à l'arrivée (travelPlan retombé à null). Route directe
@@ -167,7 +169,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
   beforeEach(() => {
     setDesFixes(true);
     onTestFinished(resetDesFixes);
-    const lancement = lancementDuScenario(scen, idsDeTest);
+    const lancement = lancementDuScenario(scen, idsDeTest, CAT);
     const carte = lancement.worldMap!;
     const routes = carte.routes.map((r) => r.id === ROUTE ? { ...r, riverPerils: [], riverExposure: undefined } : r);
     lancerLeScenario(get, banc.setState, {
@@ -318,7 +320,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     arriverAAltdorf();
     const avant = etatDeLaReparation();
     const coutAnnonce = toBrass({ gold: 2, silver: 0, brass: 0 });
-    expect(payFromGroup(get, banc.setState, fromBrass(avant.cuivre - coutAnnonce))).toBe(true);
+    expect(payFromGroup(get, banc.setState, fromBrass(avant.cuivre - coutAnnonce), { motif: 'perte' })).toBe(true);
     jouerLOffre('reparerLeNavire');
     distributeCredit(get, banc.setState, { gold: 10, silver: 0, brass: 0 });
     const cuivreAvantTravaux = toBrass(partyMoneyTotal(get));

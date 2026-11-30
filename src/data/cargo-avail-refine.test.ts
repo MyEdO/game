@@ -1,33 +1,27 @@
-/**
- * CONTRAT des refus du Tableau des cargaisons (#1659 L-1659-2, #3578 L5) — `defs/cargaisons-aleatoires.ts` :
- * chaque document couvre son dé d'un seul tenant, une rangée ne désigne qu'une MARCHANDISE de SA voie, une
- * colonne (voie × saison) n'est tirée que par un document. MDG 15 l.404-418 ; MSRC 13 l.69-78
- *
- * Les fautes sont injectées dans une COPIE PROFONDE du fichier réel, jamais dans le fichier.
- */
+/** MDG 15 l.404-418 ; MSRC 13 l.69-78 */
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { rollSeasonalCargo, tableDesCargaisons } from '../engine/cargo';
+import { deFixe, deSelonLaPlage } from '../engine/dice.testkit';
+import { deDeLaTableTiree, facesDuDe } from '../engine/tables';
+import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { schema } from './schemas/defs/cargaisons-aleatoires';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
-type Document = { id: string; voie: string; saison: string; die: string; entries: { id: string; min: number; max: number }[] };
+type Document = { voie: string; saison: string; entries: { id: string; min: number; max: number }[] };
 
-const charger = (): Document[] => JSON.parse(readFileSync(fileURLToPath(new URL('./cargaisons-aleatoires.json', import.meta.url)), 'utf8'));
-
-/** Parse une copie du fichier après y avoir injecté une faute ; rend les messages de refus. */
 function refus(saboter: (docs: Document[]) => void): string[] {
-  const docs = charger();
+  const cat = catalogueDuProcessus();
+  const docs = structuredClone(collectionDuCatalogue('cargaisonsAleatoires', cat));
   saboter(docs);
-  const r = parserSousCatalogue(schema, docs, catalogueDuProcessus());
+  const r = parserSousCatalogue(schema, docs, cat);
   return r.success ? [] : r.error.issues.map((i) => i.message);
 }
 
 const colonne = (docs: Document[], voie: string, saison: string) => docs.find((d) => d.voie === voie && d.saison === saison)!;
 
 describe('cargaisons-aleatoires.json — les refus MORDENT et NOMMENT', () => {
-  it('le fichier COMMITTÉ passe : la sonde ne mesure pas un refus permanent', () => {
+  it('les tables du catalogue livré passent', () => {
     expect(refus(() => {})).toEqual([]);
   });
 
@@ -60,5 +54,31 @@ describe('cargaisons-aleatoires.json — les refus MORDENT et NOMMENT', () => {
       colonne(docs, 'mer', 'automne').saison = 'printemps';
     });
     expect(messages.some((m) => /la colonne mer › printemps est déjà tirée par « cargaisons-mer-printemps »/.test(m)), messages.join('\n')).toBe(true);
+  });
+});
+
+describe('cargaisons-aleatoires.json — tirage des colonnes du corpus', () => {
+  it('chaque borne de chaque rangée rend sa cargaison', () => {
+    const cat = catalogueDuProcessus();
+    const tables = collectionDuCatalogue('cargaisonsAleatoires', cat);
+    expect(tables.length).toBeGreaterThan(0);
+    for (const table of tables) {
+      const { voie, saison } = table;
+      expect(tableDesCargaisons(voie, saison, cat).id).toBe(table.id);
+      for (const rangée of table.entries) {
+        expect(rollSeasonalCargo(voie, saison, deFixe(rangée.min), cat).id, `${table.id} › ${rangée.min}`).toBe(rangée.id);
+        expect(rollSeasonalCargo(voie, saison, deFixe(rangée.max), cat).id, `${table.id} › ${rangée.max}`).toBe(rangée.id);
+      }
+    }
+  });
+
+  it('la plage du dé de chaque document finit sur sa face la plus haute', () => {
+    const cat = catalogueDuProcessus();
+    for (const table of collectionDuCatalogue('cargaisonsAleatoires', cat)) {
+      const hautes: number[] = [];
+      const rng = deSelonLaPlage((_min, max) => (hautes.push(max), max));
+      rollSeasonalCargo(table.voie, table.saison, rng, cat);
+      expect(hautes, table.id).toEqual([facesDuDe(deDeLaTableTiree(table))]);
+    }
   });
 });

@@ -1,9 +1,9 @@
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { ACTIVITIES, navalPorts, regles, vehicles, type RegleData } from '../data';
-import { datasetObject, setDataset, setObjectDataset } from '../data/overrides';
+import { datasetArray, datasetObject, setDataset, setObjectDataset } from '../data/overrides';
 import { schema as schemaActivites } from '../data/schemas/defs/activities';
 import type { ActivityDef } from '../engine/activities';
-import { CARGO_ENTRIES, type CargoLot } from '../engine/cargo';
+import type { CargoLot } from '../engine/cargo';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { makeRNG } from '../engine/dice';
 import { stacks } from '../engine/conditions';
@@ -21,6 +21,7 @@ import { jouerLaSemaine } from './semaineEnMer.testkit';
 import { resolvePortRef, type WorldMap } from './worldMap';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { texteDe } from '../engine/journal.testkit';
 
 const ACTIVITE = 'entretien-de-test';
 const REGLE_DU_LIEU = 'lieu-de-l-entretien-du-navire';
@@ -75,7 +76,7 @@ function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [hero
   const reglesAvant = [...regles];
   const naviresAvant = [...vehicles];
   const portsAvant = [...navalPorts];
-  const cargaisonsAvant = [...CARGO_ENTRIES];
+  const cargaisonsAvant = [...datasetArray('cargoes')];
   const navigationAvant = structuredClone(datasetObject('seaNavigation'));
   onTestFinished(() => {
     setDataset('activities', activitesAvant);
@@ -377,7 +378,7 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     expect.soft(get().pendingCascade).toBe(cascade);
     expect.soft(get().pendingSeaActivities).toBe(pending);
     const journal = get().journal;
-    expect.soft(journal[journal.length - 1]?.texte ?? '').toMatch(/L’action est engagée/);
+    expect.soft(texteDe(journal[journal.length - 1]) ?? '').toMatch(/L’action est engagée/);
 
     get().fenetreChoisir('activitesEnMer', 'activite', null, pid);
     expect(get().pendingSeaActivities?.picks[pid]).toEqual({ activityId: ACTIVITE });
@@ -409,7 +410,7 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     try {
       setDataset('activities', original.map((a) => String(a.id) === ACTIVITE ? { ...a, tests: undefined } : a));
       choisir(get, 'usure');
-      expect(get().journal.map((e) => e.texte)).toContainEqual(expect.stringContaining('L’entretien du navire n’est plus ouvert'));
+      expect(get().journal.map((e) => texteDe(e))).toContainEqual(expect.stringContaining('L’entretien du navire n’est plus ouvert'));
       expect(courant(get).kind).toBe('merEntretienChoix');
       expect(courant(get).options?.find((o) => o.key === 'usure')?.refus).toBeDefined();
       expect(stock(get, PIECES)).toBe(35);

@@ -430,7 +430,7 @@ DR = qualité. En combat : peu d'utilité, sauf Divertissement (Interprétation)
 - Musicien (Dex, Avancée) = instruments, formation nécessaire.
 - Représentation (Ag, Avancée) = arts physiquement exigeants, coordination.
 
-**Sources RAW :** LDB 09 l.193-198, 248-258
+**Sources RAW :** LDB 09 l.192-198/275-285
 
 ---
 

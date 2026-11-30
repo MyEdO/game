@@ -586,8 +586,8 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
       // l'interdit ici (les `si` conditionnels restent permis, eux, car flattenFlow les évalue).
       if (e.onVictory && flowHasTest(e.onVictory)) add('error', 'encounter', e.id, `Rencontre « ${e.id} » : onVictory ne peut pas contenir de jet interactif (Test/Choix) — il est appliqué à plat à la victoire`);
       for (const m of e.members ?? []) {
-        const membre = entById.get(m.entityId);
-        if (!membre) add('error', 'encounter', e.id, `Rencontre « ${e.id} » → membre inexistant « ${m.entityId} »`);
+        const membre = entById.get(m.entityId.id);
+        if (!membre) add('error', 'encounter', e.id, `Rencontre « ${e.id} » → membre inexistant « ${m.entityId.id} »`);
         if (!membre) continue;
         // EMPREINTE du combattant (`noyau/monde/footprint`, la même géométrie qu'au spawn) : une Grande 2×2 posée
         // au ras d'un mur déborde sur des cases qui ne l'accueillent pas — le placement se corrige à

@@ -9,30 +9,14 @@
 import { allMusicDefs } from '../data/schemas/sons/musique';
 import { sceneWeatherSchema } from '../data/schemas/defs-scenes/scene';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import {
-  ambiance,
-  breathTypes,
-  conditionLabel,
-  domains,
-  etats,
-  findDomainById,
-  findRenduById,
-  findSiegeEngineById,
-  findSpellById,
-  findTrappingById,
-  findWeaponGroupById,
-  groupeDeSiege,
-  lightTones,
-  maneuvers,
-  rendus,
-  siegeEngines,
-  type DomainData,
-  type ManeuverDef,
-  type Projectile,
-  type RenduDef,
-  type VisuelDEffet,
-} from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
+import { file as fichierAmbiance } from '../data/schemas/defs/ambiance';
+import type { Projectile, VisuelDEffet } from '../data/schemas/defs/rendus';
 import { sonDEffet, sonsDEffet, type SonDEffet } from '../data/schemas/sons/registre';
+import type { TrappingData } from '../data/schemas/trappings.types';
+import { catalogueDu } from '../engine/catalogueDu';
 import { castInfoIsPrayer } from '../engine/magic';
 import type { Weapon } from '../engine/types';
 import { t as tr } from '../i18n';
@@ -41,7 +25,8 @@ import { sourceDuTon, type SourceDeLumiere } from './lumiereDeLaScene';
 import type { Jeu } from './etat';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { musiqueDeLaSelection, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
-import { marquesDesEtats, type MarqueDEtat } from './marquesDesEtats';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { marquesDesEtats, texteDeLEtat, type MarqueDEtat } from './marquesDesEtats';
 import { hauteurDe, sceneMetresPerTile } from './monde/scene';
 import { meteoSurLesBandes, type MeteoDuRegard } from './monde/meteo';
 import { FLAME_LIFT_M } from './monde/vision';
@@ -49,6 +34,10 @@ import { discTiles, type BattleZone } from './monde/zones';
 import { campOf } from '../engine/relations';
 import { caseDeZoneEnVue, caseEnVue, corpsEnVue, porteurEnVue } from './visionDuGroupe';
 import type { Evenement } from './partie';
+
+type RenduDef = EntreeDuDataset<'rendus'>;
+type DomainData = EntreeDuDataset<'domains'>;
+type ManeuverDef = EntreeDuDataset<'maneuvers'>;
 
 /**
  * `suite.effets` (`Effet[]`, `src/noyau/effetsDeLAppel.ts`) est ce que l'appel a joué en coups, incantations, zones,
@@ -227,7 +216,7 @@ const incantationRatee = (): Flottant => flottant('rate', tr('fx.incantationRate
  *  une Prière. */
 const REPLI = { melee: 'arme-blanche', distance: 'jet', naturelle: 'attaque-naturelle', sort: 'sort-arcane', priere: 'priere' } as const;
 
-const catalogue = (id: string): RenduDef => findRenduById(id)!;
+const renduParId = (id: string, cat: Catalogue): RenduDef => entreeDe('rendus', id, cat)!;
 
 /** La phase d'un rendu, de visuel `visuel` et de son `s`, nulle sans l'un ni l'autre. */
 const phase = (visuel: VisuelDEffet | undefined, s: { id: string } | undefined): PhaseRendue | null => (visuel || s ? { visuel: visuel ?? null, son: s ? sonDEffet(s.id) : null } : null);
@@ -238,29 +227,31 @@ const depart = (r: RenduDef): PhaseRendue | null => phase(r.departVisuel, r.depa
 const arriveeDe = (r: RenduDef, manque: boolean): PhaseRendue | null => (manque ? phase(r.manqueVisuel, r.manqueSon) : phase(r.impactVisuel, r.impactSon));
 
 /** Le rendu de l'arme `w` : celui de sa fiche, de son Groupe, à défaut le repli de sa sorte. */
-function renduDeLArme(w: Weapon): RenduDef {
-  const groupe = findWeaponGroupById(w.subType);
-  const fiche = groupeDeSiege(w.subType) ? findSiegeEngineById(w.trappingId) : findTrappingById(w.trappingId);
+function renduDeLArme(w: Weapon, cat: Catalogue): RenduDef {
+  const groupe = entreeDe('weaponGroups', w.subType, cat);
+  const fiche: TrappingData | EntreeDuDataset<'siegeEngines'> | undefined = w.subType && porteLeMarqueur('weaponGroup', 'siege', w.subType, cat)
+    ? entreeDe('siegeEngines', w.trappingId, cat)
+    : entreeDe('trappings', w.trappingId, cat);
   const propre = fiche?.rendu ?? (groupe?.kind === 'weapon' ? groupe.rendu : undefined);
-  return catalogue(propre?.id ?? (w.natural ? REPLI.naturelle : REPLI[w.type]));
+  return renduParId(propre?.id ?? (w.natural ? REPLI.naturelle : REPLI[w.type]), cat);
 }
 
 /** Le rendu d'un sort du Domaine `domaine` (aucun : hors Domaine) et sa teinte : celui du Domaine, teint à sa couleur. */
-function renduDuDomaine(domaine: DomainData | undefined): { rendu: RenduDef; couleur: string } {
-  const rendu = catalogue(domaine?.rendu?.id ?? REPLI.sort);
+function renduDuDomaine(domaine: DomainData | undefined, cat: Catalogue): { rendu: RenduDef; couleur: string } {
+  const rendu = renduParId(domaine?.rendu?.id ?? REPLI.sort, cat);
   return { rendu, couleur: domaine?.couleur ?? rendu.couleur };
 }
 
 /** Le rendu de la Prière et sa teinte. */
-function renduDeLaPriere(): { rendu: RenduDef; couleur: string } {
-  const rendu = catalogue(REPLI.priere);
+function renduDeLaPriere(cat: Catalogue): { rendu: RenduDef; couleur: string } {
+  const rendu = renduParId(REPLI.priere, cat);
   return { rendu, couleur: rendu.couleur };
 }
 
 /** Le rendu du sort d'id `id` et sa teinte : la Prière a le sien ; un Sort, celui de son Domaine. */
-function renduDuSort(id: string): { rendu: RenduDef; couleur: string } {
-  const sort = findSpellById(id);
-  return sort && castInfoIsPrayer(sort) ? renduDeLaPriere() : renduDuDomaine(findDomainById(sort?.domainId?.id));
+function renduDuSort(id: string, cat: Catalogue): { rendu: RenduDef; couleur: string } {
+  const sort = entreeDe('spells', id, cat);
+  return sort && castInfoIsPrayer(sort) ? renduDeLaPriere(cat) : renduDuDomaine(entreeDe('domains', sort?.domainId?.id, cat), cat);
 }
 
 /** La durée de vol (s) la plus courte, qu'un vol à bout portant garde visible. */
@@ -295,9 +286,9 @@ function zone(rendu: RenduDef, couleur: string, z: ChargeDeZone, distanceM: numb
 
 /** Le rendu de la zone `z` et sa teinte : celui de son sort, celui de sa manœuvre, à défaut le repli d'un sort hors
  *  Domaine. */
-export function renduDeLaZone(z: Pick<ChargeDeZone, 'sort' | 'rendu'>): { rendu: RenduDef; couleur: string } {
-  if (z.sort) return renduDuSort(z.sort);
-  const rendu = catalogue(z.rendu ?? REPLI.sort);
+export function renduDeLaZone(z: Pick<ChargeDeZone, 'sort' | 'rendu'>, cat: Catalogue = catalogueDuProcessus()): { rendu: RenduDef; couleur: string } {
+  if (z.sort) return renduDuSort(z.sort, cat);
+  const rendu = renduParId(z.rendu ?? REPLI.sort, cat);
   return { rendu, couleur: rendu.couleur };
 }
 
@@ -324,9 +315,9 @@ export interface ZoneQuiDure {
 
 /** Le rendu de la zone persistante `z` et sa teinte : le sien (une zone de scène, la fumée d'un Souffle), celui de son
  *  sort ; `null` sans l'un ni l'autre, une zone qui ne se voit pas. */
-function renduDeLaZoneQuiDure(z: BattleZone): { rendu: RenduDef; couleur: string } | null {
-  if (z.rendu) return renduDeLaZone({ rendu: z.rendu.id });
-  return z.source?.kind === 'sort' ? renduDuSort(z.source.id) : null;
+function renduDeLaZoneQuiDure(z: BattleZone, cat: Catalogue): { rendu: RenduDef; couleur: string } | null {
+  if (z.rendu) return renduDeLaZone({ rendu: z.rendu.id }, cat);
+  return z.source?.kind === 'sort' ? renduDuSort(z.source.id, cat) : null;
 }
 
 /** La case des cases `cases` la plus proche de leur barycentre. */
@@ -337,17 +328,17 @@ function caseCentrale(cases: readonly CaseDEffet[]): CaseDEffet {
 }
 
 /** Les zones qui durent de `etat` (`battle.zones`) telles que le groupe les voit (`caseDeZoneEnVue`) : `vue.zonesQuiDurent`. */
-export function zonesQuiDurentEnVue(etat: Jeu): ZoneQuiDure[] {
-  return zonesQuiDurent(etat.battle?.zones ?? [], caseDeZoneEnVue(etat));
+export function zonesQuiDurentEnVue(etat: Jeu & Partial<CatalogueDeLaPartie>): ZoneQuiDure[] {
+  return zonesQuiDurent(etat.battle?.zones ?? [], caseDeZoneEnVue(etat), catalogueDu(etat));
 }
 
 /** Celles des zones persistantes `zones` (`battle.zones`) qui se voient, chacune à son rendu, réduite à ses cases que
  *  `montree` montre : la nappe de son rendu (son visuel de zone, à défaut celui de son impact) et son son de zone qui
  *  dure. Sa clé se lit sur la zone entière. */
-function zonesQuiDurent(zones: readonly BattleZone[], montree: (c: CaseDEffet) => boolean): ZoneQuiDure[] {
+function zonesQuiDurent(zones: readonly BattleZone[], montree: (c: CaseDEffet) => boolean, cat: Catalogue): ZoneQuiDure[] {
   const vues = new Map<string, number>();
   return zones.flatMap((z): ZoneQuiDure[] => {
-    const r = renduDeLaZoneQuiDure(z);
+    const r = renduDeLaZoneQuiDure(z, cat);
     if (!r || !z.tiles.length) return [];
     const milieu = caseCentrale(z.tiles);
     const base = `${z.id ?? z.rendu?.id ?? z.source?.id}@${milieu.x},${milieu.y},${milieu.z ?? 0}`;
@@ -364,19 +355,19 @@ function zonesQuiDurent(zones: readonly BattleZone[], montree: (c: CaseDEffet) =
 }
 
 /** L'effet de l'attaque `a`, entre deux combattants posés à `distanceM` mètres l'un de l'autre. */
-function effetDeLAttaque(a: Exclude<ChargeDAttaque, { kind: 'creature' }>, distanceM: number): EffetEmis {
+function effetDeLAttaque(a: Exclude<ChargeDAttaque, { kind: 'creature' }>, distanceM: number, cat: Catalogue): EffetEmis {
   if (a.kind === 'spell') {
-    const { rendu, couleur } = renduDuSort(a.spell);
+    const { rendu, couleur } = renduDuSort(a.spell, cat);
     if (!a.projectile) return incantation(rendu, couleur, a.result.cast, a.from, a.to);
     const issue: IssueDuCoup = !a.result.hit ? 'manque' : (a.result.critiques ?? 0) > 0 ? 'critique' : 'touche';
     const flottants = a.result.cast ? flottantsDeLaTouche(a.result, issue === 'critique', false) : [incantationRatee()];
     return coup(rendu, couleur, issue, a.from, a.to, distanceM, null, flottants);
   }
-  const rendu = renduDeLArme(a.weapon);
+  const rendu = renduDeLArme(a.weapon, cat);
   const pare = !a.result.hit && a.parryWeapon !== undefined;
   const issue: IssueDuCoup = a.result.hit ? (a.result.critical ? 'critique' : 'touche') : pare ? 'pare' : 'manque';
   const flottants = flottantsDeLaTouche(a.result, issue === 'critique', a.defense !== 'aucune');
-  return coup(rendu, rendu.couleur, issue, a.from, a.to, distanceM, pare ? renduDeLArme(a.parryWeapon!) : null, flottants);
+  return coup(rendu, rendu.couleur, issue, a.from, a.to, distanceM, pare ? renduDeLArme(a.parryWeapon!, cat) : null, flottants);
 }
 
 /** La case du porteur `id` sur le plateau : sa copie de la file de combat, après le report compris (#4860). */
@@ -404,7 +395,7 @@ function distanceDesCombattants(etat: Jeu, de: string, vers: string): number | n
  */
 /** Les effets des événements `evenements` d'un appel (`ResultatDeLAppel.evenements`) sur l'état `etat` qui le suit, dans
  *  leur ordre, chacun tel que le groupe le voit (`aLaVueDuGroupe`). */
-export function effetsDeLAppel(etat: Jeu, evenements: readonly Evenement[]): Effet[] {
+export function effetsDeLAppel(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readonly Evenement[]): Effet[] {
   return effetsEmis(etat, evenements).flatMap((e) => aLaVueDuGroupe(etat, e));
 }
 
@@ -412,19 +403,20 @@ export function effetsDeLAppel(etat: Jeu, evenements: readonly Evenement[]): Eff
  *  un combattant n'est pas posé, ou l'attaque spéciale d'une créature sur elle-même, n'en rend aucun. Un déplacement
  *  rend son chemin quand il quitte sa case, puis ses pas ; un pas refusé son heurt, la victoire son gong, les dés du
  *  joueur (`EVT.DICE_ROLL`) leur son ; un État gagné, son flottant sur son porteur. */
-function effetsEmis(etat: Jeu, evenements: readonly Evenement[]): EffetEmis[] {
+function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readonly Evenement[]): EffetEmis[] {
+  const cat = catalogueDu(etat);
   return evenements.flatMap((e): EffetEmis[] => {
-    if (e.type === 'etatGagne') return [{ quoi: 'flottant', sur: e.porteur, case: null, flottant: flottant('etat', conditionLabel(e.etat)) }];
+    if (e.type === 'etatGagne') return [{ quoi: 'flottant', sur: e.porteur, case: null, flottant: flottant('etat', texteDeLEtat(e.etat, 1, cat)) }];
     if (e.type !== 'emis') return [];
     if (e.evt === 'anim_attack') {
       if (e.payload.kind === 'creature') return [];
       const distanceM = distanceDesCombattants(etat, e.payload.from, e.payload.to);
-      return distanceM === null ? [] : [effetDeLAttaque(e.payload, distanceM)];
+      return distanceM === null ? [] : [effetDeLAttaque(e.payload, distanceM, cat)];
     }
     if (e.evt === 'anim_aoe') {
       const auteur = caseDuPorteur(etat, e.payload.de);
       if (!auteur) return [];
-      const { rendu, couleur } = renduDeLaZone(e.payload);
+      const { rendu, couleur } = renduDeLaZone(e.payload, cat);
       const distanceM = Math.hypot(e.payload.centre.x - auteur.x, e.payload.centre.y - auteur.y) * sceneMetresPerTile(etat.scene);
       return [zone(rendu, couleur, e.payload, distanceM)];
     }
@@ -574,9 +566,9 @@ const flottantsDeLaVitrine = (issue: IssueDuCoup): Flottant[] =>
 
 /** La zone de la vitrine que `de` pose autour de la case `centre`, au rendu de `origine` (`renduDeLaZone`), l'auteur à
  *  `distanceM` mètres du centre. */
-function zoneDeLaVitrine(de: string, centre: CaseDEffet, origine: Pick<ChargeDeZone, 'sort' | 'rendu'>, distanceM: number): Effet {
+function zoneDeLaVitrine(de: string, centre: CaseDEffet, origine: Pick<ChargeDeZone, 'sort' | 'rendu'>, distanceM: number, cat: Catalogue): Effet {
   const z: ChargeDeZone = { de, centre, tiles: discTiles(centre, RAYON_DE_ZONE_DE_LA_VITRINE), ...origine };
-  const { rendu, couleur } = renduDeLaZone(z);
+  const { rendu, couleur } = renduDeLaZone(z, cat);
   return zone(rendu, couleur, z, distanceM);
 }
 
@@ -598,14 +590,18 @@ const CIBLAGES_DE_ZONE = new Set<ManeuverDef['ciblage']>(['zone', 'adversairesAu
 /** La vitrine des effets (`VitrineDesEffets`). Un rendu que porte un sort (un Domaine, le hors Domaine, la Prière), une
  *  manœuvre ou un Type de Souffle se montre parmi eux, jamais parmi les armes ; une arme montre sa parade quand son rendu
  *  en porte une. */
-export function vitrineDesEffets(): VitrineDesEffets {
+export function vitrineDesEffets(cat: Catalogue = catalogueDuProcessus()): VitrineDesEffets {
   const de = AUTEUR_DE_LA_VITRINE;
   const vers = CIBLE_DE_LA_VITRINE;
   const distanceM = DISTANCE_DE_LA_VITRINE_M;
   const metresParCase = sceneMetresPerTile(null);
   const caseDeLAuteur: CaseDEffet = { x: 0, y: 0 };
   const caseDeLaCible: CaseDEffet = { x: distanceM / metresParCase, y: 0 };
-  const deZone = maneuvers.filter((m) => CIBLAGES_DE_ZONE.has(m.ciblage));
+  const deZone = collectionDuCatalogue('maneuvers', cat).filter((m) => CIBLAGES_DE_ZONE.has(m.ciblage));
+  const domains = collectionDuCatalogue('domains', cat);
+  const breathTypes = collectionDuCatalogue('breathTypes', cat);
+  const rendus = collectionDuCatalogue('rendus', cat);
+  const etats = collectionDuCatalogue('etats', cat);
   const pasDArme = new Set<string>([
     REPLI.sort, REPLI.priere,
     ...domains.flatMap((d) => (d.rendu ? [d.rendu.id] : [])),
@@ -621,29 +617,29 @@ export function vitrineDesEffets(): VitrineDesEffets {
       ...(r.paradeVisuel || r.paradeSon ? [{ variante: 'pare' as const, effet: coup(r, r.couleur, 'pare', de, vers, distanceM, r, flottantsDeLaVitrine('pare')) }] : []),
     ],
   }));
-  const horsDomaine = catalogue(REPLI.sort);
-  const priere = renduDeLaPriere();
+  const horsDomaine = renduParId(REPLI.sort, cat);
+  const priere = renduDeLaPriere(cat);
   const sorts: EntreeDeVitrine[] = [
-    ...domains.map((d) => ({ id: d.id, label: d.label, variantes: variantesDuSort(renduDuDomaine(d), de, vers, distanceM, caseDeLaCible) })),
-    { id: horsDomaine.id, label: horsDomaine.label, variantes: variantesDuSort(renduDuDomaine(undefined), de, vers, distanceM, caseDeLaCible) },
+    ...domains.map((d) => ({ id: d.id, label: d.label, variantes: variantesDuSort(renduDuDomaine(d, cat), de, vers, distanceM, caseDeLaCible) })),
+    { id: horsDomaine.id, label: horsDomaine.label, variantes: variantesDuSort(renduDuDomaine(undefined, cat), de, vers, distanceM, caseDeLaCible) },
     { id: priere.rendu.id, label: priere.rendu.label, variantes: variantesDuSort(priere, de, vers, distanceM, caseDeLaCible) },
   ];
   const manoeuvres = deZone.map((m): EffetDeVitrine => ({
     id: m.id,
     label: m.label,
     effet: m.ciblage === 'zone'
-      ? zoneDeLaVitrine(de, caseDeLaCible, { rendu: m.rendu?.id }, distanceM)
-      : zoneDeLaVitrine(de, caseDeLAuteur, { rendu: m.rendu?.id }, 0),
+      ? zoneDeLaVitrine(de, caseDeLaCible, { rendu: m.rendu?.id }, distanceM, cat)
+      : zoneDeLaVitrine(de, caseDeLAuteur, { rendu: m.rendu?.id }, 0, cat),
   }));
-  const souffles = breathTypes.map((b): EffetDeVitrine => ({ id: b.id, label: b.label, effet: zoneDeLaVitrine(de, caseDeLaCible, { rendu: b.rendu.id }, distanceM) }));
+  const souffles = breathTypes.map((b): EffetDeVitrine => ({ id: b.id, label: b.label, effet: zoneDeLaVitrine(de, caseDeLaCible, { rendu: b.rendu.id }, distanceM, cat) }));
   const sons = sonsDEffet.map((d): EffetDeVitrine => ({ id: d.id, label: d.label, effet: son(d.id) }));
-  const lumieres = lightTones.map((t) => ({
+  const lumieres = collectionDuCatalogue('lightTones', cat).map((t) => ({
     id: t.id,
     label: t.label,
     source: sourceDuTon(t, { cle: t.id, x: caseDeLaCible.x, y: caseDeLaCible.y, z: 0, hM: FLAME_LIFT_M }, RAYON_DE_LUMIERE_DE_LA_VITRINE),
   }));
-  const attaques = Object.fromEntries(siegeEngines().map((t) => {
-    const rendu = catalogue(t.rendu?.id ?? REPLI.distance);
+  const attaques = Object.fromEntries(collectionDuCatalogue('siegeEngines', cat).map((t) => {
+    const rendu = renduParId(t.rendu?.id ?? REPLI.distance, cat);
     return [t.id, coup(rendu, rendu.couleur, 'touche', de, vers, distanceM, null, flottantsDeLaVitrine('touche'))];
   }));
   const echantillons: [string, Flottant][] = [
@@ -654,7 +650,7 @@ export function vitrineDesEffets(): VitrineDesEffets {
     ['defense', flottant('defense', tr('fx.pareOuEsquive'))],
     ['horsDeCombat', flottant('horsDeCombat', tr('fx.horsDeCombat'))],
     ['soin', flottant('soin', tr('fx.soin', { n: BLESSURES_DE_LA_VITRINE }))],
-    ['etat', flottant('etat', etats[0].label)],
+    ['etat', flottant('etat', texteDeLEtat(etats[0].id, 1, cat))],
   ];
   const flottants = echantillons.map(([id, f]): EffetDeVitrine => ({ id, label: f.texte, effet: { quoi: 'flottant', sur: vers, case: null, flottant: f } }));
   const musiques = allMusicDefs().map((d) => ({ id: d.id, label: d.label, musique: musiqueDeLaSelection({ def: d.id })! }));
@@ -662,11 +658,11 @@ export function vitrineDesEffets(): VitrineDesEffets {
   const zones = rendus.filter((r) => r.zoneVisuel ?? r.impactVisuel).map((r) => ({
     id: r.id,
     label: r.label,
-    zone: zonesQuiDurent([{ label: r.label, tiles: casesDeLaZone, rounds: 1, rendu: { id: r.id } }], () => true)[0],
+    zone: zonesQuiDurent([{ label: r.label, tiles: casesDeLaZone, rounds: 1, rendu: { id: r.id } }], () => true, cat)[0],
   }));
-  const marques = etats.map((e) => ({ id: e.id, label: e.label, marque: marquesDesEtats([{ id: e.id, valeur: 1 }])[0] }));
+  const marques = etats.map((e) => ({ id: e.id, label: e.label, marque: marquesDesEtats([{ id: e.id, valeur: 1 }], cat)[0] }));
   const bande = [{ y: caseDeLAuteur.y, x0: caseDeLAuteur.x, x1: caseDeLaCible.x }];
-  const meteos = Object.entries(ambiance.iso.weather).map(([id, fx]) => ({
+  const meteos = Object.entries(cat[fichierAmbiance].iso.weather).map(([id, fx]) => ({
     id,
     label: libelleDeValeur(sceneWeatherSchema, id),
     meteo: meteoSurLesBandes(fx, bande, metresParCase, { groundM: 0, topGroundM: 0 }, 'tactique'),

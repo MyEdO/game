@@ -18,7 +18,7 @@ import {
 } from './index';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Intention } from './partie';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { EtatDeJeu, Jeu } from './etat';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { computeMoveReach, computeRunReach } from './combatFlow';
@@ -37,8 +37,11 @@ import { spells } from '../data/index';
 import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { Get } from './flowTypes';
+import { composerLeJeu } from '../hote/catalogue';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+const CAT = catalogueDuBanc();
+
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
 
 /** Un appel de la partie, puis chaque jeton programmé repris dans l'ordre d'arrivée. */
 function jouer(partie: Partie, r: ResultatDeLAppel): void {
@@ -171,7 +174,7 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
   it('cavalier Sprinter : le Mouvement de la monture (LDB 14 l.179) + le Sprinter du cavalier (LDB 11 l.41-47)', () => {
     const partie = creerPartie(etatInitialDuJeu(), ENTREES);
     try {
-      jouer(partie, partie.lancer({ ...lancementDuScenario(testScenarios.find((s) => s.id === 'entrainement')!, idsDeTest), combatDirect: 'enc-entrainement' }));
+      jouer(partie, partie.lancer({ ...lancementDuScenario(testScenarios.find((s) => s.id === 'entrainement')!, idsDeTest, CAT), combatDirect: 'enc-entrainement' }));
       for (let pas = 0; pas < 40 && !(activeCombatant(partie.etat().battle!)?.kind === 'heros'); pas++) {
         const e = partie.etat();
         const intentions: Intention[] = e.pendingDefense

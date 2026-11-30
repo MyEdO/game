@@ -209,13 +209,12 @@ export function posteAnchor(
 
 /** Ordre de priorité RELATIF au cap `heading` (pas de Dir8.indexOf, mais l'ÉCART de crans) pour peupler la
  *  formation d'un poste terrestre CREWÉ — droite, gauche, puis les 2 angles arrière, puis l'arrière : jamais
- *  l'avant (crans 0/±1, exclus), l'engin y frappe (#210, ADE II 8 l.258 : « on pousse par les flancs/
- *  l'arrière »). */
+ *  l'avant (crans 0/±1, exclus), l'engin y frappe : formation d'interface (#210). */
 const CREW_FORMATION_STEPS = [2, 6, 3, 5, 4] as const;
 
 /**
- * Cases de FORMATION autour de l'empreinte d'un poste terrestre CREWÉ (bélier, batterie de siège…) — ADE II
- * ch.08 l.258. Anneau de cases adjacentes à l'empreinte de `hull` (Chebyshev 1), ORDONNÉ (`CREW_FORMATION_STEPS`) :
+ * Cases de FORMATION autour de l'empreinte d'un poste terrestre CREWÉ (bélier, batterie de siège…) —
+ * formation d'interface (#210). Anneau de cases adjacentes à l'empreinte de `hull` (Chebyshev 1), ORDONNÉ (`CREW_FORMATION_STEPS`) :
  * flanc droit, flanc gauche, angle arrière-droit, angle arrière-gauche, arrière — jamais l'avant, où l'engin
  * frappe. `opts.heading` = cap vers lequel l'engin frappe (le SENS de poussée, pas un cap de coque) ; combiné à
  * `poste.side` via `arcDir8` si le poste porte un côté (généralise `posteAnchor`, qui gère déjà `hull.footprint
@@ -270,7 +269,7 @@ export function assignCrewFormation(
  * n'importe où sur la carte reçoit sa formation, sans que le scénario/l'éditeur ait à précalculer
  * `crewFormationSlots` à la main comme 42-belier-porte.ts). Un membre de `poste.crewIds` dont la `pos`
  * COÏNCIDE avec celle de la coque (défaut de qui ne pose pas la formation à la main — aucune position
- * PROPRE authorée) est réparti en anneau (`assignCrewFormation`, ADE II 8 l.258) autour de l'empreinte
+ * PROPRE authorée) est réparti en anneau (`assignCrewFormation`, formation d'interface #210) autour de l'empreinte
  * de la coque. Un servant à une position DISTINCTE de la coque (authorée à la main) n'est JAMAIS touché —
  * le placement d'AUTEUR prime toujours. Ne lit QUE `hull.postes[].crewIds` (postes terrestres, bélier/
  * baliste) — l'équipage de COQUE navale (`Combatant.crewIds`, MDG 14) est PASSAGER hors case propre,

@@ -11,14 +11,14 @@ import type { BattleState } from './etat';
 import { applyAttackResult } from './combatFlow';
 import { shieldReactionCost } from '../engine/combatFeatures/dispatch';
 import { seedBattleRng } from './battleRng';
-import { setRule, resetRule } from '../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { isOutOfAction } from '../engine/conditions';
 import type { AttackResult } from '../engine/combat';
 import type { ReactionDeBouclier } from './pendings';
 import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -31,12 +31,12 @@ const ARM0 = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
 function setup(o: { talents?: { talentId: string; times: number }[]; reserve: number; pbAttaquant?: number; important?: boolean; traitsAttaquant?: { id: string; value?: number }[]; pnj?: boolean }): void {
   seedBattleRng(7);
   const defender = blessuresSurLeProfil({
-    id: 'd1', name: 'Défenseur', label: 'Défenseur', kind: o.pnj ? 'ennemi' : 'heros', important: true, characteristics: chars, wounds: blessuresDeBase(30),
+    id: 'd1', name: 'Défenseur', label: 'Défenseur', kind: o.pnj ? 'ennemi' : 'heros', ...(o.pnj ? { porteurDeFiche: FICHE_DE_TEST } : {}), important: true, characteristics: chars, wounds: blessuresDeBase(30),
     advantage: 0, conditions: [], movement: 4, skills: [], talents: o.talents ?? [{ talentId: 'porte-bouclier', times: 1 }], traits: [], engagedWith: ['a1'], pos: { x: 5, y: 5 },
     size: 'moyenne', weapons: [SWORD, SHIELD], armour: ARM0, items: [], fate: 0, criticalWounds: 0, traumas: [],
   }) as unknown as Combatant;
   const attacker = blessuresSurLeProfil({
-    id: 'a1', name: 'Attaquant', label: 'Attaquant', kind: o.pnj ? 'heros' : 'ennemi', important: o.important ?? true, characteristics: chars, wounds: blessuresDeBase(20, o.pbAttaquant ?? 20),
+    id: 'a1', name: 'Attaquant', label: 'Attaquant', kind: o.pnj ? 'heros' : 'ennemi', ...(o.pnj ? {} : { porteurDeFiche: FICHE_DE_TEST }), important: o.important ?? true, characteristics: chars, wounds: blessuresDeBase(20, o.pbAttaquant ?? 20),
     advantage: 0, conditions: [], movement: 4, skills: [], talents: [], traits: o.traitsAttaquant ?? [], engagedWith: ['d1'], pos: { x: 4, y: 5 },
     size: 'moyenne', weapons: [SWORD], items: [], criticalWounds: 0, traumas: [], armour: ARM0,
   }) as unknown as Combatant;
@@ -77,7 +77,7 @@ const coup = (res: AttackResult, reaction: ReactionDeBouclier, suite: Record<str
   applyAttackResult(G, S, cur('a1'), cur('d1'), SWORD, res, { suite: { enchainement: { mode: 'aucun' }, reaction, ...suite } });
 
 describe('Porte-bouclier — réaction à coût d’Avantages (AA 13 l.84)', () => {
-  beforeEach(() => { setRule('combat-aa-avantage-groupe', true); });
+  beforeEach(() => { reglerLaPartie('combat-aa-avantage-groupe', true); });
 
   it('offre la réaction (coût 2) au Bouclier + talent ; ni à l’Épée, ni sans le talent', () => {
     setup({ reserve: 3 });
@@ -129,7 +129,7 @@ describe('Porte-bouclier — réaction à coût d’Avantages (AA 13 l.84)', () 
   });
 
   it('B5 — mode Livre de base : réaction absente, aucune frappe', () => {
-    resetRule('combat-aa-avantage-groupe');
+    retablirLaPartie('combat-aa-avantage-groupe');
     setup({ reserve: 3 });
     expect(shieldReactionCost(cur('d1'), SHIELD)).toBe(0);
     coup(defenseGagnee(), 'degats'); draine();

@@ -76,16 +76,16 @@ describe('forme persistée — ce que le chargement lit', () => {
       { id: 'table-1', kind: 'prop', decor: { id: 'table-ronde-4-tabourets' }, pos: { x: 5, y: 5 }, usable: { assise: true } },
       { id: 'pnj-1', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 5, y: 6 } },
     ] as typeof scene.entities;
-    const ancien = { 'table-1': { 'place-nord': { kind: 'entite' as const, entityId: 'pnj-1' } } };
+    const ancien = { 'table-1': { 'place-nord': { kind: 'entite' as const, entityId: { id: 'pnj-1' } } } };
     expect(pruneSeatAssignments({ ...scene, seatAssignments: ancien }, 4), 'l’élagage est MUET').toEqual({});
     // La MÊME assise, dite au vocabulaire courant, SURVIT : c'est bien l'id, et rien d'autre, qui
     // décide — sans cette moitié, le contrat ci-dessus passerait aussi sur une scène mal formée.
-    const courant = { 'table-1': { 'place-1': { kind: 'entite' as const, entityId: 'pnj-1' } } };
+    const courant = { 'table-1': { 'place-1': { kind: 'entite' as const, entityId: { id: 'pnj-1' } } } };
     expect(pruneSeatAssignments({ ...scene, seatAssignments: courant }, 4)).toEqual(courant);
   });
   it('une op de Talent hors grammaire (`grantTalent`) lève à `applyOps` (#1473)', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    expect(() => applyOps(h, [{ op: 'grantTalent', talentId: 'chanceux' } as never], { idNeuf: idsDeTest, rng: makeRNG(1) }).lignes).toThrow();
+    expect(() => applyOps(h, [{ op: 'grantTalent', talentId: 'chanceux' } as never], { idNeuf: idsDeTest, rng: makeRNG(1) })).toThrow();
   });
   it('une chute se dérive de ses `participants` ; une chute à tombant unique lève (#700)', () => {
     const tombantUnique = { combatantId: 'h', to: { x: 1, y: 1 }, metres: 4, attempt: null, phase: 'choix', result: null };
@@ -174,10 +174,10 @@ describe('forme persistée — ce que le chargement lit', () => {
     expect(snapshotSave({ ...etatInitialDuJeu(), scene: null }, '2026').sceneLabel).toBe('Sans scène');
   });
   it('objet malformé / version absente → autre format', () => {
-    expect(lireSave('null')).toBe('autreFormat');
-    expect(lireSave('"pas un objet"')).toBe('autreFormat');
-    expect(lireSave(JSON.stringify({ savedAt: 'x', data: {} }))).toBe('autreFormat'); // version absente
-    expect(lireSave(JSON.stringify({ version: 66, savedAt: 'x', data: {} }))).toBe('autreFormat'); // version numérique
+    expect(lireSave('null', null)).toBe('autreFormat');
+    expect(lireSave('"pas un objet"', null)).toBe('autreFormat');
+    expect(lireSave(JSON.stringify({ savedAt: 'x', data: {} }), null)).toBe('autreFormat'); // version absente
+    expect(lireSave(JSON.stringify({ version: 66, savedAt: 'x', data: {} }), null)).toBe('autreFormat'); // version numérique
   });
 });
 

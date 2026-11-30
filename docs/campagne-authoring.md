@@ -81,7 +81,7 @@ persistance — chaque combat spawn une coque fraîche.
 - Une route `sea: true` REQUIERT un `seaHeading` explicite d'auteur — aucun défaut silencieux :
   `buildSeaPlan` jette si absent (#416). L'éditeur pose `'est'` (neutre) à l'activation du toggle
   « mer » ; à l'auteur de régler le vrai cap. Rappel RAW : la dominante de la Mer des Griffes souffle
-  DE l'OUEST (MDG ch.13 l.253) — poser `'ouest'` en cap plein donne un vent de face ~60 % des jours
+  DE l'OUEST (MDG 13 l.253) — poser `'ouest'` en cap plein donne un vent de face ~60 % des jours
   (pit #408, traversées interminables).
 - `when` (`Condition`) — PRATICABILITÉ du trajet, axe ARÊTE du gating narratif (anti-backtracking) :
   absent = toujours praticable ; faux = le trajet reste À L'ÉCRAN (le lieu déjà visité ne disparaît pas)
@@ -105,7 +105,7 @@ persistance — chaque combat spawn une coque fraîche.
   améliorations d'INSTANCE (ex. `proue-idole-de-stromfels`). `upgrades: NavalTraitRef[]` sur l'entité-coque
   accepte l'id de l'un OU l'autre kind : `findNavalTrait()`/`navalPassiveOps()` sont KIND-AGNOSTIQUES (ils
   résolvent tout id du catalogue et lisent son `passive` — un Trait intrinsèque posé en amélioration
-  d'instance est licite, ex. `renforce` — MDG p.97 — sur la coque pirate de la Barge du Sel).
+  d'instance est licite, ex. `renforce` — MDG 12 l.177 — sur la coque pirate de la Barge du Sel).
 - `src/data/naval-ports.json` — Index des ports (Taille/Richesse/Production/Surplus/Demande RAW).
 - `src/data/crew-roles.json` — rôles d'équipage salarié (`wage` hebdomadaire) ; `src/data/crew-test-types.json`
   — types de Tests d'équipage (`progression`, `manoeuvre`, `perception`, `orientation`…).
@@ -127,8 +127,8 @@ Avec `crewIds` vide, un héros adjacent peut servir le poste (`serveAtPoste()`, 
 Garde-fou : les projets ne portent AUCUN poste en forme ancienne (base copiée), cf. la garde #222 de
 `src/data/refs-migrated.test.ts`.
 Formation des servants (#210) : un servant posé SUR la case de l'engin (ou sans position propre) est
-AUTO-FORMÉ au spawn en anneau autour de l'empreinte (`autoFormCrews` — jamais l'avant, ADE II ch.08
-l.258) ; une position de scène DISTINCTE prime toujours (placement d'auteur respecté).
+AUTO-FORMÉ au spawn en anneau autour de l'empreinte (`autoFormCrews` — jamais l'avant, face qui
+frappe : formation d'interface (#210)) ; une position de scène DISTINCTE prime toujours (placement d'auteur respecté).
 
 ## 7. Entités-coque (`vehicule`)
 

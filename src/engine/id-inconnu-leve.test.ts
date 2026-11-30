@@ -6,7 +6,7 @@
  */
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
-import { OPTIONAL_RULES, rule, setRule, surchargerUneSaisie, resetRule, loadRuleOverrides, refusDesSurcharges, ruleOverrides } from './policy';
+import { OPTIONAL_RULES, rule, setRule, surchargerUneSaisie, resetRule, effacerLesSurcharges, refusDesSurcharges } from './policy';
 import {
   addCondition,
   addTimedCondition,
@@ -31,7 +31,7 @@ const porteur = (conditions: { id: string; value: number }[] = []): Combatant =>
 
 describe('policy — un id de règle hors du registre lève', () => {
   const connue = OPTIONAL_RULES[0];
-  afterEach(() => loadRuleOverrides({}));
+  afterEach(() => effacerLesSurcharges());
 
   it.each([
     ['rule', () => rule(INCONNU)],
@@ -45,14 +45,11 @@ describe('policy — un id de règle hors du registre lève', () => {
     surchargerUneSaisie(connue.id, connue.default);
     expect(rule(connue.id)).toBe(connue.default);
     resetRule(connue.id);
-    expect(ruleOverrides()).toEqual({});
+    expect(rule(connue.id)).toBe(connue.default);
   });
 
-  it('loadRuleOverrides lève sur un jeu refusé, sans toucher aux surcharges en place', () => {
-    surchargerUneSaisie(connue.id, connue.default);
+  it('refusDesSurcharges refuse un jeu qui nomme un id hors du registre', () => {
     expect(refusDesSurcharges({ [INCONNU]: true })).toEqual([{ id: INCONNU, raison: REGLE_INCONNUE }]);
-    expect(() => loadRuleOverrides({ [INCONNU]: true })).toThrow(REGLE_INCONNUE);
-    expect(ruleOverrides()).toEqual({ [connue.id]: connue.default });
   });
 
   it('refusDesSurcharges et surchargerUneSaisie refusent une valeur non conforme à la forme de sa règle', () => {
@@ -62,7 +59,7 @@ describe('policy — un id de règle hors du registre lève', () => {
       expect(refusDesSurcharges({ [r.id]: nonConforme }), r.id).toEqual([{ id: r.id, raison }]);
       expect(refusDesSurcharges({ [r.id]: r.default }), r.id).toEqual([]);
       expect(() => surchargerUneSaisie(r.id, nonConforme), r.id).toThrow(raison);
-      expect(ruleOverrides(), r.id).toEqual({});
+      expect(rule(r.id), r.id).toBe(r.default);
     }
   });
 });
@@ -74,7 +71,7 @@ describe('conditions — un id d’État hors du registre lève', () => {
     ['addCondition', (c: Combatant) => addCondition(c, INCONNU)],
     ['addTimedCondition', (c: Combatant) => addTimedCondition(c, INCONNU, 1, 2)],
     ['addClockCondition', (c: Combatant) => addClockCondition(c, INCONNU, 1, 60)],
-    ['removeCondition', (c: Combatant) => removeCondition(c, INCONNU, 1, { lignes: [], faits: [] })],
+    ['removeCondition', (c: Combatant) => removeCondition(c, INCONNU, 1, [])],
     ['hasCondition', (c: Combatant) => hasCondition(c, INCONNU)],
     ['stacks', (c: Combatant) => stacks(c, INCONNU)],
     ['derivedStacks', (c: Combatant) => derivedStacks(c, INCONNU)],
@@ -90,7 +87,7 @@ describe('conditions — un id d’État hors du registre lève', () => {
     addCondition(c, connu);
     expect(hasCondition(c, connu)).toBe(true);
     expect(stacks(c, connu)).toBe(1);
-    removeCondition(c, connu, 1, { lignes: [], faits: [] });
+    removeCondition(c, connu, 1, []);
     expect(hasCondition(c, connu)).toBe(false);
   });
 

@@ -24,6 +24,8 @@ import { fromBrass, toBrass, PA_PER_SC } from '../engine/money';
 import { testScene } from '../scenes/test-fixture';
 import type { CharKey, Combatant } from '../engine/types';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
+import type { RuleValue } from '../engine/policy';
+import { composerLeJeu } from '../hote/catalogue';
 
 /** Un Voleur (Rôdeur, niveau 1 : Initiative, Agilité, Force Mentale) au modèle `progression`, sans Augmentation, Agilité
  *  27, 100 000 PX : le modèle se pose sur le héros créé, la création au modèle 5e relevant du lot B de #4898. */
@@ -35,8 +37,8 @@ function voleur(progression?: '5e'): Combatant {
   return { ...h, xp: 100_000, ...(progression ? { progression } : {}) };
 }
 
-function banc5e(h: Combatant = voleur('5e'), reglesMaison: Record<string, unknown> = {}): { banc: Banc; lu: () => Combatant } {
-  const banc = ouvrirLeBanc({ reglesMaison, etat: { party: [h] } });
+function banc5e(h: Combatant = voleur('5e'), regles: Readonly<Record<string, RuleValue>> = {}): { banc: Banc; lu: () => Combatant } {
+  const banc = ouvrirLeBanc({ catalogue: composerLeJeu(regles), etat: { party: [h] } });
   return { banc, lu: () => banc.getState().party[0] };
 }
 

@@ -1,5 +1,5 @@
 /**
- * L'apparence d'un PNJ de campagne (`NPC`, `campagnes/lib.mjs`) se juge sous le catalogue du processus (#5070, #5081) :
+ * L'apparence d'un PNJ de campagne (`NPC`, `campagnes/lib.mjs`) se juge sous le catalogue de l'outil, la bibliothèque vivante composée par `composerLeJeu` (#5070, #5081) :
  * une espèce posée à la base vivante est admise sans l'index des ids, et refusée une fois retirée.
  */
 import { afterEach, describe, expect, it } from 'vitest';
@@ -13,7 +13,7 @@ const pnj = () => NPC('pnj-de-la-fixture', 1, 1, 'PNJ de la fixture', { appearan
 
 afterEach(() => resetData());
 
-describe('campagne — apparence jugée sous le catalogue du processus', () => {
+describe('campagne — apparence jugée sous le catalogue de l’outil', () => {
   it('l’espèce posée à la base vivante est admise', () => {
     setDataset('species', [...species, { id: ESPECE, type: 'species', label: 'Espèce de la fixture' }] as never);
     expect(pnj().appearance.species).toBe(ESPECE);

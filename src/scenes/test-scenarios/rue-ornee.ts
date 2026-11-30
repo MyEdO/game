@@ -2,6 +2,7 @@ import { herosDeScenario } from './_heros';
 import { buildScene, type WallSpec } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /** La chapelle (cases x 2..5, y 1..4), sa façade sud sur la rue, porte en (2,5). */
 const CHAPELLE = { x: 2, y: 1, w: 4, h: 4 };
@@ -25,7 +26,7 @@ const MURS_DE_LA_GRANGE: WallSpec[] = [
   ]),
 ];
 
-const construireScene = (): Scene => buildScene({
+const construireScene = (cat: Catalogue): Scene => buildScene({
   id: 'rue-ornee',
   label: 'Rue ornée',
   desc: 'Une rue entre une chapelle à enseigne, couverte d’un toit d’où sort la souche de sa cheminée, et une grange close.',
@@ -50,7 +51,7 @@ const construireScene = (): Scene => buildScene({
   zoneMap: { z0: Array.from({ length: 12 }, (_, y) => Array.from({ length: 16 }, (_, x) => (x >= CHAPELLE.x && x < CHAPELLE.x + CHAPELLE.w && y >= CHAPELLE.y && y < CHAPELLE.y + CHAPELLE.h ? 'C' : '.')).join('')).join('\n') },
   zoneLegend: { C: { id: 'nef', label: 'Nef', presentation: 'interior' } },
   encounters: [{ id: 'enc-rue', enemies: [{ creature: { id: 'gobelin' }, pos: { x: 13, y: 6 }, facing: 'O' }] }],
-});
+}, cat);
 
 export const scenario: TestScenario = {
   id: 'rue-ornee',
@@ -63,6 +64,6 @@ export const scenario: TestScenario = {
     'nappe de son toit ; vision du groupe (#3950) : les murs à ossature de la grange close, vus par leur face nord, ' +
     'ancrés dans la grange que le groupe ne voit pas.',
   partyNote: 'Soldat seul, dans la rue, face à un gobelin.',
-  construire: (idNeuf) => ({ party: [herosDeScenario(idNeuf, 'soldat')], scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: [herosDeScenario(idNeuf, 'soldat')], scene: construireScene(cat) }),
   autoCombat: 'enc-rue',
 };

@@ -11,7 +11,7 @@ import { corpsDe, drainer, enFocus, gestesDessines, erreurDe, mondeDe, suiteDe, 
 import { casesDesCiblesDe, clicDuCombattant, SANS_BORNE, type Suite, type VueDuPont } from './pont';
 import { projeter } from '../../../src/hote/projection';
 import { TETE_DU_ROUND_SUIVANT } from '../../../src/hote/ecran';
-import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
 import { horlogeVirtuelle } from '../../../src/noyau/index';
 import { jeuBranche } from '../../../src/noyau/branchement';
 import { combattantEnVue } from '../../../src/noyau/visionDuGroupe';
@@ -26,10 +26,12 @@ import { t } from '../../../src/i18n';
 import type { VisionDuMonde } from '../../../src/noyau/index';
 import type { Ligne } from '../../../src/hote/elements';
 
+const CAT = catalogueDuBanc();
+
 const INCONNU = t('vision.horsDeVue');
 
 /** Les entités de la scène du scénario `id`, telles que son lancement les construit. */
-const entitesDe = (id: string) => testScenarios.find((s) => s.id === id)!.construire(idsDeTest).scene.entities;
+const entitesDe = (id: string) => testScenarios.find((s) => s.id === id)!.construire(idsDeTest, CAT).scene.entities;
 
 /** La vision du monde que rend `vision`. */
 const visionDe = (r: Reponse): VisionDuMonde => {
@@ -233,7 +235,7 @@ describe('rue-ornee — une structure de siège en vue par sa face', () => {
 describe('casesDesCibles — un couple monté partage sa case', () => {
   it('le cavalier et sa monture, au contact du chasseur, cibles tous deux, ont chacun leur case', () => {
     const banc = ouvrirLeBanc();
-    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((s) => s.id === 'embuscade-fluviale')!, idsDeTest));
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((s) => s.id === 'embuscade-fluviale')!, idsDeTest, banc.getState().catalogue));
     const etat = () => banc.getState() as unknown as Jeu;
     banc.getState().fenetreValider('debutDuRound');
     const [cavalier, monture] = ['enemy-enc-fluvial-1', 'enemy-enc-fluvial-2'];

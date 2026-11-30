@@ -12,8 +12,8 @@ import { climbMovementCost } from '../engine/movement';
  * (`WallSeg.suspendu`, EDO 01 l.231). Répond :
  * « où atterrit-on, et de quelle hauteur tombe-t-on, quand on quitte volontairement une surface ? »
  * L'atterrissage vient de `surfaceDAtterrissage` (toutes couches) ; `gradeBetween` tranche : `cliff`
- * descendant → `fall` ; pas `flat`/`ramp` à travers une croisée franchissable → `enjamber` (LDB 15
- * l.55, `WallSeg.allege`). Une croisée sans allège ne se franchit pas (#700 issuecomment-5984719806).
+ * descendant → `fall` ; pas `flat`/`ramp` à travers une croisée franchissable → `enjamber`
+ * (LDB 15 l.55, `WallSeg.allege`). Une croisée sans allège ne se franchit pas (#700 issuecomment-5984719806).
  * Le pathfinding ne traverse jamais une croisée (arbitrage #1712, 2026-09-08) : seul ce geste la franchit.
  *
  * La résolution du Test de chute (numérique, DR-driven, LDB 15 l.82) vit dans `rollFlowSpecs.fall`

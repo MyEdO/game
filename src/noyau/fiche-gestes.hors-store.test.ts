@@ -20,10 +20,12 @@ import { possessionLabel, type Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
+import { texteDe } from '../engine/journal.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
-const lignesDuJournal = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'journal' ? [l.entree.texte] : []));
+const lignesDuJournal = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'journal' ? [texteDe(l.entree)] : []));
 
 /** Une partie ouverte sur `etat`, fermée après `jouer`. */
 function avecPartie(etat: EtatDeJeu, jouer: (partie: Partie) => void, entrees: EntreesDeLaPartie = ENTREES): void {
@@ -247,7 +249,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
       expect(dans.refus, 'témoin : la Caractéristique de carrière reste offerte').toBeNull();
       partie.envoyer({ type: 'acheterLaCaracteristique', args: [heros.id, dans.key] });
       expect(partie.etat().party[0].xp).toBe(5000 - dans.nextCost!);
-    }, { ...ENTREES, reglesMaison: { 'progression-mentor': true } });
+    }, { ...ENTREES, catalogue: composerLeJeu({ 'progression-mentor': true }) });
   });
 
   it('à 0 PX : la vue refuse l’Augmentation au coût près, et le geste ne dépense rien', () => {

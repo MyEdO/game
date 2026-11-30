@@ -26,6 +26,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { talentCritExtraWounds } from '../engine/combatFeatures/dispatch';
 import { nomDe } from '../engine/nom';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -103,7 +104,7 @@ const piece = (qualites: string[], pa: number, locs: readonly string[] = LOCS): 
 const totalPA = (c: Combatant) => Object.values(c.armour ?? {}).reduce((t, n) => t + n, 0);
 const portee = (c: Combatant, uid: string) => c.items!.find((i) => i.uid === uid)!;
 const casse = (c: Combatant, uid: string) => !armureUtilisable(portee(c, uid));
-const journal = () => banc.getState().battle!.log.map((l) => l.entree.texte);
+const journal = () => banc.getState().battle!.log.map((l) => texteDe(l.entree));
 
 describe('le store joue le compte des Blessures critiques du coup', () => {
   it("'ldb' : Coup Critique ET dépassement — deux Blessures critiques, à la même Localisation (LDB 18 l.17, l.53)", () => {
@@ -167,7 +168,7 @@ describe('le store joue le compte des Blessures critiques du coup', () => {
     expect(cible.criticalWounds ?? 0).toBe(0);
     expect(totalPA(cible)).toBe(6);
     expect(kinds).toEqual([]);
-    expect(banc.getState().battle!.log.map((l) => l.entree.texte)).not.toContain(tr('cf.critiqueDevieSurLArmure', { name: nomDe(cible) }));
+    expect(banc.getState().battle!.log.map((l) => texteDe(l.entree))).not.toContain(tr('cf.critiqueDevieSurLArmure', { name: nomDe(cible) }));
   });
 
   it("Mort subite : le Critique d'un Test opposé ne frappe pas le figurant (LDB 14 l.3 ; LDB 18 l.44)", () => {
@@ -447,7 +448,7 @@ describe("Impénétrable et Bâclée au Projectile et au Critique opposé (LDB 6
   it('Critique opposé, double 33 et Impénétrable : aucune Blessure critique, une ligne, la Bâclée casse', () => {
     const { cible, log } = oppose(33);
     expect(cible.criticalWounds ?? 0).toBe(0);
-    expect(log.filter((l) => l.texte.startsWith(`L'armure Impénétrable de ${cible.label}`))).toHaveLength(1);
+    expect(log.filter((l) => texteDe(l).startsWith(`L'armure Impénétrable de ${cible.label}`))).toHaveLength(1);
     expect(casse(cible, 'p1')).toBe(true);
   });
 

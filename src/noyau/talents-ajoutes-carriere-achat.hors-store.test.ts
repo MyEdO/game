@@ -11,6 +11,7 @@ import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { buildAdvancementView } from './monde/advancement';
 import type { Combatant } from '../engine/types';
 import { HORS_COMBAT } from './monde/planDuNiveau';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -46,6 +47,6 @@ describe('acheterLeTalent — ajouts de carrière d’un Trait (EDOC 13 l.524)',
     const apres = banc.getState().party[0];
     expect(apres.talents.some((t) => t.talentId === 'magie-des-arcanes')).toBe(false);
     expect(apres.xp).toBe(500);
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/hors carrière/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/hors carrière/);
   });
 });

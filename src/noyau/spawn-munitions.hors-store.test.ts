@@ -6,6 +6,9 @@ import { memoByRef } from './monde/sceneMemo';
 import { consumeAmmo } from '../engine/items';
 import type { Scene, SceneEntity } from './monde/scene';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
+import { catalogueDuBanc } from './banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 // #2097 — `consumeAmmo` écrit le stock `poste.ammo` hydraté au spawn (`hydratePoste`).
 const geler = memoByRef((s: Scene) => s);
@@ -13,7 +16,7 @@ const geler = memoByRef((s: Scene) => s);
 const presetPnjById = presetDuNarratif(null);
 
 function coqueArmee(): { scene: Scene; ent: SceneEntity } {
-  const scene = testScenarios.find((s) => s.id === 'combat-naval')!.construire(idsDeTest).scene;
+  const scene = testScenarios.find((s) => s.id === 'combat-naval')!.construire(idsDeTest, CAT).scene;
   const ent = scene.entities.find((e) => e.kind === 'personnage' && e.postes?.some((p) => p.ammo))!;
   expect(ent, 'combat-naval : une entité porte un poste armé de munitions').toBeDefined();
   return { scene, ent };

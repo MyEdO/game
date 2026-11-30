@@ -71,7 +71,7 @@ export interface ReglagesDuJet {
     effetCritique: 'critique' | 'puissance' | 'ineluctable';
     /** LDB 47 */
     formeConjuree: IdDeFormeConjuree;
-    /** VDM 09 l.346–354 */
+    /** VDM 09 l.346-354 */
     choixDeCibles: IdDeChoixDeCibles;
     /** LDB 40 l.42 */
     discret: boolean;

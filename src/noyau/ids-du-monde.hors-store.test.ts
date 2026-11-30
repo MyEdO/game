@@ -24,10 +24,11 @@ import { fabriqueLocale } from '../engine/fabriqueDId';
 import { testScenarios } from '../scenes/test-scenarios';
 import { DESIGNATIONS } from './designations';
 import { catalogueDeLaPartie } from '../hote/contenu';
+import { composerLeJeu } from '../hote/catalogue';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
-const ENTREES = { graine: 3, cadence: 'manuel' as const, desFixes: true, persisterLeHeros: () => {}, reglesMaison: {} };
+const ENTREES = { graine: 3, cadence: 'manuel' as const, desFixes: true, persisterLeHeros: () => {}, get catalogue() { return composerLeJeu({}); } };
 const HEROS = { id: 'h', label: 'H', kind: 'heros', conditions: [], items: [] } as unknown as Combatant;
 /** Les ids du monde que porte `texte` (`<genre>-<n>`, préfixés ou non d'une dérivation). */
 const idsDuMonde = (texte: string): Set<string> => new Set(texte.match(/(?:it|hero|pos|favor)-\d+/g) ?? []);
@@ -43,7 +44,7 @@ describe('un id forgé après un chargement n’est aucun de ceux de la save (#2
     const deLaSave = idsDuMonde(texte);
     expect(deLaSave.size).toBe(2);
 
-    const p2 = creerPartie(chargerLaSave(lireSave(texte) as SaveGame).etat, ENTREES);
+    const p2 = creerPartie(chargerLaSave(lireSave(texte, null) as SaveGame).etat, ENTREES);
     try {
       const neuf = itemFromTrappingById('hallebarde', p2.etat().forgerUnId)!;
       expect(deLaSave.has(neuf.uid)).toBe(false);
@@ -62,7 +63,7 @@ describe('le compteur voyage dans l’instantané coop (#2907)', () => {
     try {
       const idNeuf = hote.etat().forgerUnId;
       const objets = [itemFromTrappingById('dague', idNeuf)!, itemFromTrappingById('lance', idNeuf)!];
-      const etat: EtatDeJeu = { ...hote.etat(), party: [{ ...HEROS, items: objets }] };
+      const etat = { ...hote.etat(), party: [{ ...HEROS, items: objets }] };
       const instantane = instantaneDeLaCoop(etat);
       const invite = appliquerLInstantane(instantane, etatInitialDuJeu()).etat;
       expect(invite.prochainId).toBe(hote.etat().prochainId);
@@ -78,7 +79,7 @@ describe('le compteur voyage dans l’instantané coop (#2907)', () => {
 
 describe('un scénario lancé garde le compteur que son groupe a consommé (#2907)', () => {
   it('`dome` : le prochain id dépasse tous ceux que l’état porte', () => {
-    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const etat = partie.etat();
       const rangs = [...idsDuMonde(JSON.stringify(etat))].map((id) => Number(/\d+$/.exec(id)![0]));
@@ -123,7 +124,7 @@ describe('un uid du monde n’a qu’un porteur (#2907)', () => {
   it('sur chaque scénario lancé, chaque uid lu une fois par la désignation d’objet ou de poste', () => {
     const doublons: string[] = [];
     for (const sc of testScenarios) {
-      const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, sc.id, { graine: 7 }), () => {});
+      const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, sc.id, { graine: 7 }), () => {});
       try {
         for (const [uid, porteurs] of porteursDesUids(partie.etat())) if (porteurs.size > 1) doublons.push(`${sc.id} ${uid} : ${[...porteurs].join(', ')}`);
         doublons.push(...lusPlusDUneFois(sc.id, partie.etat()));
@@ -141,7 +142,7 @@ describe('un uid du monde n’a qu’un porteur (#2907)', () => {
     const doublons: string[] = [];
     for (const f of fichiers) {
       const { entete, gestes } = lireLeFichier(CATALOGUE, readFileSync(join(dossier, f), 'utf8'));
-      const r = rejouer(CATALOGUE, contenuDuCommun.tailleDuGroupe, entete, gestes);
+      const r = rejouer(CATALOGUE, contenuDuCommun, entete, gestes);
       try {
         const etat = r.partie.etat();
         for (const [uid, porteurs] of porteursDesUids(etat)) if (porteurs.size > 1) doublons.push(`${f} ${uid} : ${[...porteurs].join(', ')}`);
@@ -174,7 +175,7 @@ describe('un geste refusé ne consomme aucun id (#2907)', () => {
 
   it('l’hôte texte juge sans effet un recrutement refusé en combat, et n’en écrit rien', () => {
     const { entete } = lireLeFichier(CATALOGUE, readFileSync(new URL('../../hotes/texte/combat-dome.jsonl', import.meta.url), 'utf8'));
-    const r = rejouer(CATALOGUE, contenuDuCommun.tailleDuGroupe, entete, []);
+    const r = rejouer(CATALOGUE, contenuDuCommun, entete, []);
     try {
       expect(r.partie.etat().battle).not.toBeNull();
       const avant = r.partie.etat().prochainId;
@@ -190,10 +191,10 @@ describe('un geste refusé ne consomme aucun id (#2907)', () => {
 describe('deux rejeux d’un même fichier forgent les mêmes ids (#2907, `combat-dome.jsonl`)', () => {
   it('même empreinte', () => {
     const { entete, gestes } = lireLeFichier(CATALOGUE, readFileSync(new URL('../../hotes/texte/combat-dome.jsonl', import.meta.url), 'utf8'));
-    const a = rejouer(CATALOGUE, contenuDuCommun.tailleDuGroupe, entete, gestes);
+    const a = rejouer(CATALOGUE, contenuDuCommun, entete, gestes);
     const ea = empreinte(a.partie.etat());
     a.partie.fermer();
-    const b = rejouer(CATALOGUE, contenuDuCommun.tailleDuGroupe, entete, gestes);
+    const b = rejouer(CATALOGUE, contenuDuCommun, entete, gestes);
     const eb = empreinte(b.partie.etat());
     b.partie.fermer();
     expect(ea).toBe(eb);

@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, capterLeJournal, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, capterLeJournal, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
 import { applyEffects } from './combatEffects';
@@ -14,6 +14,8 @@ import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
+
+const CAT = catalogueDuBanc();
 
 const TROPHEE = 'trophee';
 
@@ -58,7 +60,7 @@ describe('payer en objets : un coût en trapping prélevé sur les inventaires d
   });
 
   it('un objet de campagne se nomme par la campagne dans la ligne du journal', () => {
-    set({ campaignNarratif: { ...emptyNarratif(), objets: [objetDeCampagne({ id: 'cle-du-hameau', label: 'Clé du hameau' })] } });
+    set({ campaignNarratif: { ...emptyNarratif(), objets: [objetDeCampagne({ id: 'cle-du-hameau', label: 'Clé du hameau' }, CAT)] } });
     const journal = capterLeJournal(banc);
     applyEffects(get, set, [payer(1, 'cle-du-hameau')]);
     expect(journal).toContain(t('eff.paiementEnObjetsRefuse', { n: 1, item: 'Clé du hameau', stock: 0 }));
@@ -71,7 +73,7 @@ describe('payer en objets : un coût en trapping prélevé sur les inventaires d
 
   it('l’op est inerte dans `applyOps` : le paiement se résout à la feuille d’Effet', () => {
     const h = get().party[0];
-    expect(applyOps(h, [{ op: 'payerEnObjets', objet: { id: TROPHEE }, count: 1 }], { idNeuf: idsDeTest, rng: makeRNG(1) } as never).lignes).toEqual([]);
+    expect(applyOps(h, [{ op: 'payerEnObjets', objet: { id: TROPHEE }, count: 1 }], { idNeuf: idsDeTest, rng: makeRNG(1) } as never)).toEqual([]);
     expect(unitesDuTrapping([h], TROPHEE)).toBe(2);
   });
 });

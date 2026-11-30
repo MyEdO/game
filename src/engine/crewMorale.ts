@@ -374,8 +374,8 @@ export type CrewRoleValue =
   | { value: number; used: RefDesignee; refus?: undefined }
   | { value?: undefined; used?: RefDesignee; refus: PlayerText };
 
-/** Modificateurs SUR LA CIBLE du jet d'un rôle d'équipage en combat : Précipitations sur le pont (MDG 13
- *  l.185, `Combatant.envPrecipitation`), keyées par la Compétence que le rôle tient. SOURCE UNIQUE du jet
+/** Modificateurs SUR LA CIBLE du jet d'un rôle d'équipage en combat : Précipitations sur le pont
+ *  (MDG 13 l.185, `Combatant.envPrecipitation`), keyées par la Compétence que le rôle tient. SOURCE UNIQUE du jet
  *  (`rollCrewRole`/`forceCrewRole`, `resolveCrewTestByRoles`) et de l'affichage des modales d'équipage. PUR. */
 export function crewRoleTestMods(crew: Combatant, role: CrewRoleData, navigation: RefDesignee, sense?: PairedSense): ModLine[] {
   const used = crewRoleValue(crew, role, navigation, sense).used;

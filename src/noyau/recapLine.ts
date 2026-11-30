@@ -1,5 +1,5 @@
 import type { Equipe } from '../engine/relations';
-import type { Applique, FaitApplique } from '../engine/faits';
+import type { FaitApplique } from '../engine/faits';
 import type { EntreeDuJournal, RecapTone } from '../engine/journal';
 /**
  * VOCABULAIRE PARTAGÉ d'une ligne de récap structurée (#349) — remplace le `string` brut des
@@ -49,17 +49,10 @@ export interface RecapLine {
   paquet?: true;
 }
 
-/** Une conséquence APPLIQUÉE (#349, #4574), tonée à sa naissance, avant d'être versée parmi des lignes authorées : chaque
- *  entrée sans ton prend celui du premier fait de CETTE application (`tonDuFait`), `neutre` sans fait. */
-export function tonnerLApplication(a: Applique): Applique {
-  const ton = a.faits.length ? tonDuFait(a.faits[0]) : 'neutre';
-  return { ...a, lignes: a.lignes.map((e) => (e.ton ? e : { ...e, ton })) };
-}
-
-/** Les lignes de récap des entrées `entrees` (#349, #4574) : une par entrée, l'entrée `ligne` vide écartée ; le ton est
- *  celui que l'entrée porte, rien ne s'y déduit. */
+/** Les lignes de récap des entrées `entrees` (#349, #4574) : une par entrée, l'entrée `ligne` vide écartée ; l'hôte
+ *  rédige chacune et en lit le ton (`tonDeLEntree`). */
 export function recapDe(entrees: readonly EntreeDuJournal[]): RecapLine[] {
-  return entrees.filter((e) => e.texte.length > 0).map((entree) => ({ entree }));
+  return entrees.filter((e) => e.sorte !== 'ligne' || e.texte.length > 0).map((entree) => ({ entree }));
 }
 
 /** Un ÉVÉNEMENT RACONTÉ du jour (#371, #4574) : un récit (titre et texte verbatim de l'entrée tirée, règle 5

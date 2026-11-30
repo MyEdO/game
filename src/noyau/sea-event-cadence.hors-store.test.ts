@@ -107,6 +107,6 @@ it('refuse le format qui persistait le compteur sur le plan de voyage (#2404)', 
   const banc = monter(57);
   banc.getState().partirEnVoyage('ab', 'mer', { cadence: 'jourParJour' });
   const save = snapshotSave(banc.getState(), '2026-11-20T00:00:00.000Z');
-  const lue = lireSave(exporterLaSauvegarde({ ...save, version: '02b354e859c2446d' }));
+  const lue = lireSave(exporterLaSauvegarde({ ...save, version: '02b354e859c2446d' }), null);
   expect(typeof lue === 'string' ? lue : lue.version).toBe('autreFormat');
 });

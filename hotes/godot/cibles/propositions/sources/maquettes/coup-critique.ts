@@ -1,6 +1,6 @@
 /**
- * Le Coup Critique (#4411) : Ilyanwe frappe l'Orc à la tête, les Blessures qu'il perd et l'effet du livre (LDB 18
- * l.65), le héros qui frappe à gauche, l'Orc touché à droite (`../../dispositions.md`, arbitrage 17), sur la cour
+ * Le Coup Critique (#4411) : Ilyanwe frappe l'Orc à la tête, les Blessures qu'il perd et l'effet du livre
+ * (LDB 18 l.65), le héros qui frappe à gauche, l'Orc touché à droite (`../../dispositions.md`, arbitrage 17), sur la cour
  * (`../../combat.md`, section `coup-critique`).
  */
 import { COMBATTANTS, DIT, TOUR_D_ILYANWE } from './dome.ts';

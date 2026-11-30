@@ -152,7 +152,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
           if (p.outcome) {
             const applier = tablesPosees().issuesDeTestEtendu[p.outcome.kind];
             const out = applier?.(get, set, p, total, done);
-            for (const l of out?.applique ? recapDe(out.applique.lignes) : []) get().ecrireAuJournal(l.entree);
+            for (const l of out?.applique ? recapDe(out.applique) : []) get().ecrireAuJournal(l.entree);
           }
         });
         return;

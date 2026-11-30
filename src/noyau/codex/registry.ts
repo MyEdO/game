@@ -13,18 +13,121 @@ import { composeRollLabel } from '../rollSeam';
 import { memoParVersion } from '../../data/versionDataset';
 import { CLES_DE_DATASET, type CleCodex } from '../../data/schemas/_cles-de-dataset.generated';
 import {
-  species, careers, characteristics, classes, skills, talents,
-  qualities, trappingsEffectifs, siegeEngines, groupeDeSiege, weaponGroups, etats, maladies, creatures, traits, spells, maneuvers, domains, mutations, mutationTables, gods,
-  stars, locations, findLocationById, books, bookAbr, careerLevels, raceAppearance, levelsForCareer, skillRefLabel, talentRefLabel, refLabel, trappingRefLabel, estMention, mentionsParNature, qualityRefLabel, advancementLabel, weaponGroupLabel, qualitySubtypeLabel, qualityTypeLabel,
-  skillInstanceLabel, careersForSpecies, findCareerById, careerLabelFor, entryKey, libelleDeClasse, findSpeciesById, eyes, hairs, tableDesYeux, tableDesCheveux, eyesDie, hairsDie, details, semencesDeScene, defautsDeCompilation, names,
-  pregens, oups, peripeties, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, porteurDuDeDeCarrieres, mutationNature, especesCrb, psychologyLabel,
+  species,
+  careers,
+  characteristics,
+  classes,
+  skills,
+  talents,
+  qualities,
+  trappingsEffectifs,
+  siegeEngines,
+  groupeDeSiege,
+  weaponGroups,
+  etats,
+  maladies,
+  creatures,
+  traits,
+  spells,
+  maneuvers,
+  domains,
+  mutations,
+  mutationTables,
+  gods,
+  stars,
+  locations,
+  findLocationById,
+  books,
+  bookAbr,
+  careerLevels,
+  raceAppearance,
+  levelsForCareer,
+  skillRefLabel,
+  talentRefLabel,
+  refLabel,
+  trappingRefLabel,
+  estMention,
+  mentionsParNature,
+  qualityRefLabel,
+  advancementLabel,
+  weaponGroupLabel,
+  qualitySubtypeLabel,
+  qualityTypeLabel,
+  skillInstanceLabel,
+  careersForSpecies,
+  findCareerById,
+  careerLabelFor,
+  entryKey,
+  libelleDeClasse,
+  findSpeciesById,
+  eyes,
+  hairs,
+  tableDesYeux,
+  tableDesCheveux,
+  eyesDie,
+  hairsDie,
+  details,
+  semencesDeScene,
+  defautsDeCompilation,
+  names,
+  pregens,
+  oups,
+  peripeties,
+  talentsAleatoires,
+  carrieresAleatoires,
+  especesAleatoires,
+  cargaisonsAleatoires,
+  porteurDuDeDeCarrieres,
+  mutationNature,
+  especesCrb,
+  psychologyLabel,
   allAxes,
-  calendarMonths, calendarIntercalary, calendarWeekdays, calendarPhases, weather, weatherConditions, symptoms, symptomLabel,
-  isNamed, specCatalogOf, specLabel, seasonLabel,
+  calendarMonths,
+  calendarIntercalary,
+  calendarWeekdays,
+  calendarPhases,
+  weather,
+  weatherConditions,
+  symptoms,
+  symptomLabel,
+  isNamed,
+  specCatalogOf,
+  specLabel,
+  seasonLabel,
   SYMPTOM_SEVERITIES,
-  vehicles, celestialHouses, groups, groupLabel, psychologies, seaShanties, crewRoles, crewTestTypes, shipStations, NAVAL_TRAITS, findVehicleById, structures, regles, cibleCodex,
-  charAbr, navalPorts, shipConstruction, effectTables, rangeesNommees, disponibilite, massBattleHazardsDie, massBattleWarMachines,
-  conditionLabel, traitProjectingManeuver, materials, terrains, props, buildings, libelleOuAbsence, tailleDuProfil, testSkillLabel, TAVERN_GAMES,
+  vehicles,
+  celestialHouses,
+  groups,
+  groupLabel,
+  psychologies,
+  seaShanties,
+  crewRoles,
+  crewTestTypes,
+  shipStations,
+  NAVAL_TRAITS,
+  findVehicleById,
+  structures,
+  regles,
+  cibleCodex,
+  charAbr,
+  navalPorts,
+  shipConstruction,
+  effectTables,
+  rangeesNommees,
+  disponibilite,
+  massBattleHazardsDie,
+  massBattleWarMachines,
+  conditionLabel,
+  traitProjectingManeuver,
+  materials,
+  terrains,
+  props,
+  buildings,
+  libelleOuAbsence,
+  tailleDuProfil,
+  testSkillLabel,
+  TAVERN_GAMES,
+  deDesSites,
 } from '../../data';
 // #157 (audit d'exposition Codex) : catalogues app-owned chargés par un module dédié plutôt que la
 // façade `index.ts` — réutilisés TELS QUELS (même patron que `POWER_ESTIMATE` etc. ci-dessous, déjà
@@ -647,7 +750,7 @@ const traitItem = (t0: (typeof traits)[number]): CodexItem => {
 
 // ── Fraîcheur du Codex : projections paresseuses sur le témoin des datasets ─────────────────────
 // `setDataset`/`setObjectDataset` (persist d'une édition Codex) mutent `src/data` EN PLACE, et
-// `setRule`/`resetRule` basculent une règle optionnelle : tous bumpent `versionDesDatasets`
+// le signal des règles de la partie branchée (`signalerLesRegles`) : tous bumpent `versionDesDatasets`
 // (`data/versionDataset.ts`) : les projections et index ci-dessous se
 // re-matérialisent à la lecture qui suit (`memoParVersion`), et les composants abonnés
 // (`useVersionDesDatasets`) re-rendent.
@@ -751,8 +854,8 @@ function libelleDeJet({ test }: FlowTestNode): string {
  *  AA « approche alternative », #157) — 8 catégories (4 familles × 2 jeux), MÊME projection : plage
  *  d100 → nom, effet immédiat (`ops`, même vocabulaire GameOp que passifs/sorts), le JET de la rangée
  *  (Difficulté + conséquence de l'échec, #1682) et les Traumatismes engendrés en cross-réf (résolus par
- *  id → libellé, comme les Tables de Corruption pour les mutations). La trivialité (« T », AA 07
- *  l.79) est DÉRIVÉE de la rangée, jamais relue d'un champ. */
+ *  id → libellé, comme les Tables de Corruption pour les mutations). La trivialité (« T »,
+ *  AA 07 l.79) est DÉRIVÉE de la rangée, jamais relue d'un champ. */
 function critEntryItem(e: CritTableEntry, jeu: JeuDeCritique, table: CritTableKey): CodexItem {
   const jet = e.test;
   const amputation = e.amputation?.flow;
@@ -993,8 +1096,8 @@ function miscastOpRow(o: Record<string, unknown>): CodexRow {
       return { t: 'ref', category: 'etats', id, label, show, ...(dur ? { badge: dur } : {}) };
     }
     case 'wounds': {
-      // Mitigation DITE par la donnée (`ignoreTB`/`ignoreAP`), aux trois régimes du RAW — LDB 46
-      // l.63 et l.69, LDB 40 l.68.
+      // Mitigation DITE par la donnée (`ignoreTB`/`ignoreAP`), aux trois régimes du RAW —
+      // LDB 46 l.63 et l.69, LDB 40 l.68.
       const ignore = [o.ignoreTB ? tr('codex.fiche.leBonusDEndurance') : null, o.ignoreAP ? tr('codex.fiche.lesPa') : null].filter(Boolean);
       return { t: 'kv', k: tr('codex.fiche.blessures'), v: `${miscastAmountLabel(o.amount)}${ignore.length ? tr('codex.fiche.ignorant', { v: ignore.join(tr('codex.fiche.et')) }) : ''}` };
     }
@@ -1376,6 +1479,13 @@ const CODEX_SPECS = {
         ),
       }];
     },
+  },
+  citesTemples: {
+    label: 'codex.fiche.citesTemples', group: 'tables', sourceRef: 'Lustria 84',
+    build: () => datasetArray('citesTemples').map((r) => depuisEnveloppe(r, {
+      sub: bandeAuDe(deDesSites(), r.min, r.max),
+      sections: sections(chips(tr('codex.fiche.fouilles'), r.fouilles.map((id) => idRefRow('activities', id)))),
+    })),
   },
   imparfaiteMineure: {
     label: 'codex.fiche.incantationsImparfaitesMineures', group: 'magie', sourceRef: 'LDB 46',

@@ -10,6 +10,7 @@ import { porteEntretien, applique } from './upkeepPorte.testkit';
 import type { GameOp } from './ops';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { texteDe } from './journal.testkit';
 
 /** Pénalité aux TESTS d'une Caractéristique due aux maladies actives (LDB 20 l.151-176 : « pénalité […] à
  *  tous vos Tests ») — lit les `testMod{characteristic}` passifs des symptômes. */
@@ -109,8 +110,8 @@ describe('Vérole Urticante — immunité après guérison (l.97)', () => {
 describe('gangrène — progression journalière (l.135+)', () => {
   it('échecs cumulés > BE → Localisation perdue (journalisée)', () => {
     const c = mk({ diseases: [contractDisease('peste-noire', makeRNG(5), { incubation: 0, duration: 30 })!] });
-    // Le Test journalier de Gangrène part à la porte (« Test de Résistance Accessible (+20) », LDB 20
-    // l.176) ; issues INJECTÉES : tout raté, BE 0 → Localisation perdue dès le 1er échec.
+    // Le Test journalier de Gangrène part à la porte (« Test de Résistance Accessible (+20) »,
+    // LDB 20 l.176) ; issues INJECTÉES : tout raté, BE 0 → Localisation perdue dès le 1er échec.
     const { specs, defer } = porteEntretien();
     tickDisease(c, 3 * MINUTES_PER_DAY, makeRNG(6), defer, 0);
     const gangrenes = specs.filter((s) => s.kind === 'maladie-gangrene');
@@ -118,7 +119,7 @@ describe('gangrène — progression journalière (l.135+)', () => {
     expect(gangrenes[0].test, 'la porte sait ce qui est testé').toEqual({ skill: { id: 'resistance' } });
     expect(gangrenes[0].difficulty).toBe('accessible');
     const log = gangrenes.flatMap((s) => applique(c, s, { success: false }, desDuTest));
-    expect(log.some((l) => /Gangrène a gagné/.test(l.texte))).toBe(true);
+    expect(log.some((l) => /Gangrène a gagné/.test(texteDe(l)))).toBe(true);
     expect(c.diseases![0].gangreneLost).toBe(true);
   });
 });

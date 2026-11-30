@@ -96,8 +96,8 @@ function noeudsTestDe(f: Flow | undefined): Extract<Flow, { kind: 'test' }>[] {
 }
 
 /** Les enjeux RÉELLEMENT posés par `rollShipCritical` sur les nœuds `test` d'un jeu de Critiques de
- *  coque : un par rangée portant un coup à l'équipage À ÉPREUVE (un coup CERTAIN — `ops`, MSRC 07
- *  l.82 — n'a pas de nœud, donc rien à nommer). Dé FORCÉ sur le `min` de la rangée → c'est bien SA
+ *  coque : un par rangée portant un coup à l'équipage À ÉPREUVE (un coup CERTAIN — `ops`,
+ *  MSRC 07 l.82 — n'a pas de nœud, donc rien à nommer). Dé FORCÉ sur le `min` de la rangée → c'est bien SA
  *  ligne qui sort. */
 function enjeuxDesCoupsAEquipage(jeu: ShipCritSet): { entryId: string; stake: StakeRef | undefined }[] {
   const out: { entryId: string; stake: StakeRef | undefined }[] = [];

@@ -1,12 +1,15 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/19-grimpant';
 import { runEnemyAI } from '../../noyau/combatFlow';
+import { texteDe } from '../../engine/journal.testkit';
+
+const CAT = catalogueDuBanc();
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-const scenarioConstruit = scenario.construire(idsDeTest);
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
  * GRIMPANT (#504) : preuve LIVE sur la scène RÉELLE du scénario — l'araignée géante (Trait Grimpant)
@@ -14,7 +17,7 @@ const scenarioConstruit = scenario.construire(idsDeTest);
  * et arrive au contact du Chasseur en peu de tours (anti-grind).
  */
 function startGrimpant(): { spider: import('../../engine/types').Combatant } {
-  banc.setState({ party: scenario.construire(idsDeTest).party });
+  banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
   banc.getState().lancerLaScene(scenarioConstruit.scene);
   banc.getState().lancerLeCombat('enc-grimpant');
   banc.getState().fenetreValider('debutDuRound');
@@ -25,8 +28,8 @@ function startGrimpant(): { spider: import('../../engine/types').Combatant } {
 }
 
 /** Les tours de l'araignée, un par Round, jusqu'au plateau ou à son 2e tour libre (borne `TOURS_MAX`) : sa porte de Peur
- *  se rouvre à chaque tour comme au changement de tour (`advanceTurn`). Source de Peur : LDB 85 l.59 ; retenue : LDB 21
- *  l.27. */
+ *  se rouvre à chaque tour comme au changement de tour (`advanceTurn`). Source de Peur : LDB 85 l.59 ; retenue :
+ *  LDB 21 l.27. */
 const TOURS_MAX = 40;
 function toursJusquAuPlateau(id: string): void {
   let joues = 0;
@@ -50,7 +53,7 @@ describe('Grimpant — l’araignée escalade (grimpant)', () => {
     expect(s.dimensions).toEqual({ w: 10, h: 10 });
     const climb = s.walls!.find((w) => w.climb);
     expect(climb).toMatchObject({ x: 5, y: 3, side: 'N' });
-    expect(banc.getState().party ?? scenario.construire(idsDeTest).party).toBeTruthy();
+    expect(banc.getState().party ?? scenario.construire(idsDeTest, banc.getState().catalogue).party).toBeTruthy();
   });
 
   it('l’araignée (Trait Grimpant) franchit la falaise SANS Test et atteint le plateau en ≤ 2 tours où sa Peur ne la retient pas (anti-grind)', () => {
@@ -67,6 +70,6 @@ describe('Grimpant — l’araignée escalade (grimpant)', () => {
     const { spider } = startGrimpant();
     toursJusquAuPlateau(spider.id);
     const log = banc.getState().battle!.log;
-    expect(log.some((l) => l.entree.texte.includes('escalade la paroi sans effort'))).toBe(true);
+    expect(log.some((l) => texteDe(l.entree).includes('escalade la paroi sans effort'))).toBe(true);
   });
 });

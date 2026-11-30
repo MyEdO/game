@@ -1,14 +1,14 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
-import { projeter } from './projection';
+import { projeter, terrainEnVue } from './projection';
 import { porteurDObjetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { frenzyTarget } from '../noyau/combatFlow';
 import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
 import { setRule, resetRule } from '../engine/policy';
 import { testValue } from '../engine/skills';
-import { ouvrirLeBanc } from '../noyau/banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { applyEffects } from '../noyau/combatEffects';
 import { imposerLesD100 } from '../noyau/battleRng.testkit';
@@ -25,15 +25,18 @@ import { dayPhase, toDate } from '../engine/clock';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDeLaPartie } from './contenu';
+import { formeDuCombattant, porteeDuCombattant } from '../noyau/apparence/combattant';
+
+const CAT = catalogueDuBanc();
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
 describe('projection d’un objet de campagne', () => {
   it('publie l’apparence de naissance, tenue en main, sur l’actif et dans la liste des combattants', () => {
-    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const base = partie.etat();
-      const { hero, narratif, candidats } = porteurDObjetDeCampagne(idsDeTest, 'hache_naine');
+      const { hero, narratif, candidats } = porteurDObjetDeCampagne(idsDeTest, 'hache_naine', {}, CAT);
       const ancien = base.battle!.combatants.find((c) => c.kind === 'heros')!;
       hero.id = ancien.id;
       hero.pos = ancien.pos;
@@ -73,11 +76,28 @@ describe('projection d’une bête-compagnon (#4804)', () => {
       banc.abandonner();
     }
   });
+
+  it('publie la forme du corps et la portée de chaque combattant telles que les lisent les lecteurs du noyau (#5410)', () => {
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'ratier', label: 'R', seed: 1 });
+    const banc = ouvrirLeBanc({ etat: { party: [hero] } });
+    try {
+      banc.getState().lancerLaScene(testScene());
+      banc.getState().lancerLeCombat('enc-mutants');
+      const vue = projeter(banc.getState(), 0, 0, { autres: 100, offres: 100, cibles: 100, gestes: 100, entites: 100 });
+      const combattants = banc.getState().battle!.combatants.filter((c) => vue.combat!.voisins.liste.some((p) => p.id === c.id));
+      expect(combattants.some((c) => formeDuCombattant(c)?.corps)).toBe(true);
+      for (const c of combattants) {
+        expect(vue.combat!.voisins.liste.find((p) => p.id === c.id), c.id).toMatchObject({ forme: formeDuCombattant(c), portee: porteeDuCombattant(c) });
+      }
+    } finally {
+      banc.abandonner();
+    }
+  });
 });
 
 describe('projection des cibles du Tab (`combat.cibles`)', () => {
   it('Frénésie, deux adversaires adjacents : seule la cible imposée est publiée (LDB 21 l.33)', () => {
-    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const base = partie.etat(); // pause de début de Round ouverte : refermée ci-dessous
       const heros = { ...base.battle!.combatants.find((c) => c.kind === 'heros')!, pos: { x: 6, y: 6 }, engagedWith: [], psychState: [{ type: 'frenesie' }] } as Combatant;
@@ -169,7 +189,7 @@ describe('projection du temps, du voyage et de la carte', () => {
   /** Un banc sur la carte du scénario fluvial, le groupe à l'un des bouts de sa route à pied, à `heure`. */
   function surLaCarte(heure: number) {
     const banc = ouvrirLeBanc();
-    const carte = fluvial.construire(idsDeTest).worldMap!;
+    const carte = fluvial.construire(idsDeTest, CAT).worldMap!;
     const route = carte.routes.find((r) => r.modes.includes('pied'))!;
     banc.setState({ worldMap: carte, lieu: route.a.id, gameTime: heure, mode: 'exploration', battle: null });
     return { banc, route };
@@ -237,5 +257,22 @@ describe('projection de l’interlude', () => {
     const vue = projeter(banc.getState(), 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
     expect(vue.interlude).toMatchObject({ semaines: 1, heros: [{ id }] });
     expect(vue.interlude).toEqual(interludeEnVue(banc.getState()));
+  });
+});
+
+describe('le terrain en vue (`terrainEnVue`)', () => {
+  it('ne montre que les décors de la couche du groupe, sur une scène à étages', () => {
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'fenetre-ecuries', { graine: 1 }), () => {});
+    try {
+      const etat = partie.etat();
+      const z = etat.partyPos.z ?? 0;
+      const ailleurs = etat.scene!.entities.filter((e) => e.kind === 'prop' && (e.z ?? 0) !== z);
+      expect(ailleurs.length).toBeGreaterThan(0);
+      const { decors } = terrainEnVue(etat);
+      expect(decors.length).toBeGreaterThan(0);
+      expect(decors.filter((d) => d.pos[2] !== z)).toEqual([]);
+    } finally {
+      partie.fermer();
+    }
   });
 });

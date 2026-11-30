@@ -193,6 +193,19 @@ describe('le soin de l’hospice', () => {
     expect(couronnes(e.roster)).toBe(1000);
   });
 
+  it('au dernier palier, le soin rend un point de Destin au héros qui n’en a plus ; qui en a garde les siens', () => {
+    const { e, id } = aLHospice(3, 0);
+    const h = e.roster[3];
+    h.c.fate = 0;
+    expect(soignerAuTemple(e, id)).toBeNull();
+    expect(h.c.fate).toBe(1);
+    const autre = aLHospice(3, 0);
+    const avant = autre.e.roster[3].c.fate;
+    expect(avant).toBeGreaterThan(0);
+    expect(soignerAuTemple(autre.e, autre.id)).toBeNull();
+    expect(autre.e.roster[3].c.fate).toBe(avant);
+  });
+
   it('le héros à 0 Blessure paie l’hospice du premier palier plus cher qu’une semaine en chambre piètre', () => {
     const { e } = aLHospice(1, 0);
     expect(qualiteDeLaChambre(e)).toBe('pietre');

@@ -8,7 +8,7 @@
  *  - Nonne et Prêtre à la place de Flagellant, Cavalier léger de Cavalier, Piquier de Soldat, Prêtre de Myrmidia de
  *    Prêtre guerrier, pour l'espèce `humains-tileens` (AA 05 l.135-140) ;
  *  - les 8 carrières de Collège à la place de Sorcier (VDM 03 l.11, l.27) ;
- *  - `races: ['humain']` sur Flagellant, Nonne et Prêtre (LDB 08 l.1676, l.2292, l.2357).
+ *  - `races: ['humain']` sur Flagellant, Nonne et Prêtre (LDB 08 l.1676, l.2294, l.2359).
  *
  * Entrées : src/data/careers.json (lue et écrite).
  *

@@ -10,6 +10,7 @@ import { setCadence } from '../engine/cadence';
 import { draineCascade } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { reluDans } from './combatDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -327,7 +328,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const st = banc.getState();
     expect(st.battle!.acted).toBe(false); // résolution GRATUITE : la créature CONSERVE son Action (PAS verrouillée)
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBeLessThan(before); // Dégâts d'Empoignade (BF+DR, PA ignorés)
-    expect(st.battle!.log.some((l) => l.entree.texte.includes('écrase'))).toBe(true); // ligne du Test opposé GAGNÉ
+    expect(st.battle!.log.some((l) => texteDe(l.entree).includes('écrase'))).toBe(true); // ligne du Test opposé GAGNÉ
   });
 
   // LDB 85 l.405 : « Gagnez une Action d'Attaque gratuite par tentacule » ; la résolution en consomme une.

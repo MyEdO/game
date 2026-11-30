@@ -7,7 +7,7 @@
  * règle) n'est pas écrit. Une seule partie par contexte JS (`branchement.ts`) : un processus par appel.
  */
 import { horlogeVirtuelle, type Jeu, type LigneDuJournal, type Partie, type ResultatDeLAppel } from '../../src/noyau/index';
-import { ErreurDeGeste, valider, type TenueDesJetons } from '../../src/hote/partie';
+import { ErreurDeGeste, valider, type JeuOuvert, type TenueDesJetons } from '../../src/hote/partie';
 import { redigerLEntree } from '../../src/hote/journal';
 import { nouvelEntete, ouvrirLaPartie, type Entete } from '../../src/hote/partieDeTest';
 import type { TestScenario } from '../../src/scenes/test-scenarios/_shared';
@@ -101,14 +101,14 @@ export function jouerUnGeste(r: PartieRejouee, lu: Geste): LigneNumerotee[] {
  *  (en-tête et gestes), sans roster. */
 const ignorerLeHeros = (): void => {};
 
-/** Rejoue un fichier : la partie ouverte sur l'en-tête au groupe de `tailleDuGroupe` héros que le jeu déclare, le
+/** Rejoue un fichier : la partie ouverte sur l'en-tête et sur ce que le jeu `jeu` déclare, le
  *  scénario lancé, pris au catalogue `catalogue`, chaque geste rejoué. Une ligne qui ne se
  *  rejoue plus ferme la partie et lève, avec son rang (1 : l'en-tête, le lancement). */
-export function rejouer(catalogue: readonly TestScenario[], tailleDuGroupe: number, entete: Entete, gestes: readonly Geste[]): PartieRejouee {
+export function rejouer(catalogue: readonly TestScenario[], jeu: JeuOuvert, entete: Entete, gestes: readonly Geste[]): PartieRejouee {
   let r: PartieRejouee | null = null;
   let ligne = 1;
   try {
-    const { partie, jetons, lancement } = ouvrirLaPartie(catalogue, tailleDuGroupe, entete, ignorerLeHeros);
+    const { partie, jetons, lancement } = ouvrirLaPartie(catalogue, jeu, entete, ignorerLeHeros);
     r = { partie, jetons, entete, gestes: [], journal: [], reprises: [] };
     absorber(r, lancement, 0);
     for (const geste of gestes) {
@@ -146,7 +146,7 @@ const empreinteDesFaits = (etat: Jeu): string => empreinte({ ...etat, ...tableTo
  *  informatifs émis (`move_blocked`). */
 function ceQueDitLeJeu(refusAvant: Jeu['refus'], apres: Jeu, resultat: ResultatDeLAppel): string {
   if (apres.refus && apres.refus !== refusAvant) return ` : ${apres.refus.texte}`;
-  const dites = resultat.journal.flatMap((l) => (l.de === 'journal' ? [redigerLEntree(l.entree)] : []));
+  const dites = resultat.journal.flatMap((l) => { const texte = l.de === 'journal' ? redigerLEntree(l.entree) : null; return texte === null ? [] : [texte]; });
   if (dites.length) return ` : ${dites.join(' ')}`;
   const emis = resultat.evenements.flatMap((e) => (e.type === 'emis' ? [e.evt] : []));
   return emis.length ? ` : ${[...new Set(emis)].join(', ')}` : '';

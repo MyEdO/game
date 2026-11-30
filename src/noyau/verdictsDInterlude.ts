@@ -21,7 +21,9 @@ import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION } from '../engine/mo
 import { rule } from '../engine/policy';
 import { prixDeLaFiche } from '../engine/qualities/craftEconomy';
 import { competenceDeGain, designationsFor, parseRefKey } from '../engine/careerSlots';
-import { effectTableDie, findEffectTableById } from '../data/effectTables';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
 import { poserEnjeu, reecrireFlow, type Flow } from '../engine/flowCore';
 import type { ModificateurDIntermede } from './opsDIntermede';
@@ -154,12 +156,12 @@ export function heroClass(h: Combatant): string {
 }
 
 /** La table d'événements d'intermède `tableId` (`tables.json`), lue à l'appel (une édition au Codex s'y voit). */
-export const tableDIntermede = (tableId: string) => garanti(findEffectTableById(tableId), tableId, 'table d’effets');
+export const tableDIntermede = (tableId: string, cat: Catalogue = catalogueDuProcessus()) => findEffectTableById(tableId, cat);
 
 /** La rangée de la table d'intermède `tableId` atteinte par le jet `jet`, borné aux faces de son dé. LDB 22 l.5 ;
  *  CRB 046 l.5 ; CRB 047 l.5 */
-export function evenementDuJet(tableId: string, jet: number) {
-  const r = findTableEntry(tableDIntermede(tableId).entries, Math.max(1, Math.min(facesDuDe(effectTableDie(tableId)), jet)));
+export function evenementDuJet(tableId: string, jet: number, cat: Catalogue = catalogueDuProcessus()) {
+  const r = findTableEntry(tableDIntermede(tableId, cat).entries, Math.max(1, Math.min(facesDuDe(effectTableDie(tableId, cat)), jet)));
   return { ...r, id: garanti(r.id, tableId, 'id de rangée'), label: garanti(r.label, tableId, 'libellé de rangée') };
 }
 
@@ -185,8 +187,12 @@ export const tableDuHeros = (h: Pick<Combatant, 'progression'>): string => model
 export const TABLES_D_INTERMEDE: readonly string[] = [...new Set(Object.values(MODELES_DE_PROGRESSION).flatMap((m) => [m.intermede.tableDuPersonnage, ...(m.intermede.tableRegionale ? [m.intermede.tableRegionale] : [])]))];
 
 /** Le libellé de la rangée qui a posé le modificateur `m`, cherchée dans les tables d'intermède. */
-export const libelleDuModificateur = (m: ModificateurDIntermede): string =>
-  (m.source && TABLES_D_INTERMEDE.map((id) => tableDIntermede(id).entries.find((r) => r.id === m.source)?.label).find(Boolean)) || t('if.eventGeneric');
+export const libelleDuModificateur = (m: ModificateurDIntermede): string => {
+  const cat = catalogueDuProcessus();
+  return (m.source && TABLES_D_INTERMEDE
+    .map((id) => entreeDe('effectTables', id, cat)?.entries.find((r) => r.id === m.source)?.label)
+    .find(Boolean)) || t('if.eventGeneric');
+};
 
 /** Les modificateurs de la période qui valent pour le héros : les siens, puis ceux du groupe. LECTEUR UNIQUE de l'état
  *  posé par les ops d'intermède. LDB 22 l.5 */
@@ -441,8 +447,8 @@ export interface TraitPsyVise { type: string; cible?: RefDeCible }
  *  et sa visée. */
 export interface TraitPsyChoisissable { cle: string; trait: PsychTrait; vise: TraitPsyVise }
 
-/** Les cibles qu'une Activité du catalogue offre au héros : armes inhabituelles non maîtrisées (ACE 12
- *  l.17-21), objets non identifiés (ADE II 4 l.41, ACE 12 l.33-42), sorts payants à mémoriser (ACE 12 l.55),
+/** Les cibles qu'une Activité du catalogue offre au héros : armes inhabituelles non maîtrisées
+ *  (ACE 12 l.17-21), objets non identifiés (ADE II 4 l.41, ACE 12 l.33-42), sorts payants à mémoriser (ACE 12 l.55),
  *  Traits psychologiques portés quand la réussite en retire un au choix (ADE II 09 l.33). Listes UNIQUES du
  *  volet et du geste, vides hors de leur Activité. */
 export interface CiblesDActivite {

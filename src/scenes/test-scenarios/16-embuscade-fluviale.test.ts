@@ -5,12 +5,15 @@ import { ficheDEntite } from '../../noyau/monde/sceneNpc';
 import { applyCriticalToTarget } from '../../noyau/combatFlow';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { layerTiles } from '../../noyau/monde/scene';
-import { findVehicleById } from '../../data';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../../engine/types';
 import { presetDuNarratif } from '../../noyau/monde/resolveursDuNarratif';
+import { catalogueDuBanc } from '../../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 const scen = testScenarios.find((s) => s.id === 'embuscade-fluviale')!;
-const scenConstruit = scen.construire(idsDeTest);
+const scenConstruit = scen.construire(idsDeTest, CAT);
 /** Aucun narratif chargé : aucun preset ne se résout. */
 const presetPnjById = presetDuNarratif(null);
 
@@ -38,7 +41,7 @@ describe('Embuscade fluviale — scène compilée + roster', () => {
 
   it('les coques fluviales portent les tables MSRC data-driven (navire-fluvial + river-criticals)', () => {
     for (const id of ['barque-fluviale', 'barge-fluviale']) {
-      const hull = findVehicleById(id)!.hull!;
+      const hull = entreeDe('vehicles', id, CAT)!.hull!;
       expect(hull.propulsion).toBe('fluvial');
       expect(hull.locationTable).toBe('navire-fluvial');
       expect(hull.criticalTable).toBe('river-criticals');

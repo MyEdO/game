@@ -1,13 +1,14 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { createHero } from '../../engine/character';
 import { contexteDeNaissanceDObjet, itemFromTrappingById, itemFromGive, recomputeLoadout } from '../../engine/items';
-import { especeDApparence } from '../../data';
+import { especeDApparence } from '../../engine/authoringAppearance';
 import { Combatant } from '../../engine/types';
 import { flowFromEffects } from '../../noyau/monde/flow';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import { t } from '../../i18n';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « Marché & équipement » : tout le cycle objets en une échoppe. Réunit le Marchand (Acheter/Vendre/
@@ -67,7 +68,7 @@ function maitreArmes(idNeuf: FabriqueDId): Combatant {
   return h;
 }
 
-const construireScene = (): Scene => buildScene({
+const construireScene = (cat: Catalogue): Scene => buildScene({
   id: 'test-marchand',
   label: 'Marché & équipement',
   desc: 'Arène de test.',
@@ -123,7 +124,7 @@ const construireScene = (): Scene => buildScene({
     // Bourse de départ (la nouvelle partie réinitialise l'argent à 0) — versée en s'avançant vers les échoppes.
     { id: 'bourse', rect: { x: 3, y: 3, w: 8, h: 4 }, once: true, flow: flowFromEffects([{ type: 'giveMoney', montant: { gold: 60 } }, { type: 'journal', desc: 'Vous disposez de 60 couronnes.' }]) },
   ],
-});
+}, cat);
 
 export const scenario: TestScenario = {
   id: 'marche-equipement',
@@ -143,5 +144,5 @@ export const scenario: TestScenario = {
   partyNote: 'Négociant (épée non identifiée + maille endommagée + dague) + Maître d’armes (sac garni)',
   // Jeux de taverne pré-activés (NADJ 16) — modifiable au panneau Règles maison, comme le Voyage par Étapes.
   rules: { 'jeux-de-taverne': true },
-  construire: (idNeuf) => ({ party: [negociant(idNeuf), maitreArmes(idNeuf)], scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: [negociant(idNeuf), maitreArmes(idNeuf)], scene: construireScene(cat) }),
 };

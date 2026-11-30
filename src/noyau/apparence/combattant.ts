@@ -2,11 +2,10 @@
  * CE QUE PORTE UN COMBATTANT (#2972 J5, #3253, #3456) : un autre producteur des `Portee` d'une composition
  * (`porteeDeComposition`), lu sur son état : sa race de rendu, sa tête, ses armes tenues puis rangées, ses objets
  * équipés qui revêtent des pièces, son armure (`armuresDuCombattant`), chacun par le seul assembleur d'objet
- * (`porteesDesObjets`), la tenue de sa carrière, son emblème et ses couleurs ; ou, véhicule ou engin, sa fiche, son
- * empreinte, son cap, ses couleurs et les pièces de ses postes à un bord (`vehiculeDuCombattant`, #2987).
+ * (`porteesDesObjets`), la tenue de sa carrière, son emblème et sa palette ; ou, véhicule ou engin, sa fiche, son
+ * empreinte, son cap, sa palette et les pièces de ses postes à un bord (`vehiculeDuCombattant`, #2987).
  */
 import type { Combatant, FireArc, HitLocation, ItemInstance } from '../../engine/types';
-import type { EntityAppearance } from '../../engine/authoringAppearance';
 import type { Dir8 } from '../../geometry/dir8';
 import { LOCALISATIONS_DE_COUP } from '../../engine/types';
 import { apparencesCandidates } from '../../engine/items';
@@ -20,6 +19,7 @@ import { definitionDeVehicule } from './cleDElement';
 import {
   facteursDeComposition,
   groupeDArmureDe,
+  paletteDesCouleurs,
   porteesDeLaTenue,
   porteesDesObjets,
   teinteDeLObjet,
@@ -31,13 +31,31 @@ import { ligneDeGardeRobe, pieceRacine, type EmblemeResolu, type LigneDeGardeRob
 import { footprintN } from '../monde/footprint';
 import { hullNavalTraits } from '../../engine/navalTraits';
 
-/** La race de rendu d'une espèce : celle que le plan de bestiaire (#2993) donne à la race
- *  d'apparence d'une espèce jouable (`refChar`), sinon à l'espèce ; aucune si l'espèce n'y porte pas la base humanoïde. */
-const raceDeRendu = (species: string | undefined, cat: Catalogue) => {
-  const espece = entreeDe('species', species, cat)?.refChar ?? species;
-  const race = entreeDe('planDeBestiaire', espece, cat)?.race;
-  return entreeDe('raceAppearance', race?.id, cat);
-};
+/** Le plan de bestiaire (#2993) d'une espèce : celui de la race d'apparence d'une espèce jouable (`refChar`), sinon
+ *  celui de l'espèce. */
+const planDeLEspece = (species: string | undefined, cat: Catalogue) =>
+  entreeDe('planDeBestiaire', entreeDe('species', species, cat)?.refChar ?? species, cat);
+
+/** La race de rendu d'une espèce : celle de son plan (`planDeLEspece`) ; aucune si l'espèce n'y porte pas la base
+ *  humanoïde. */
+const raceDeRendu = (species: string | undefined, cat: Catalogue) => entreeDe('raceAppearance', planDeLEspece(species, cat)?.race?.id, cat);
+
+/** La famille de générateur d'un corps (`familleDeCorpsSchema`). */
+export type FamilleDeCorps = NonNullable<EntreeDuDataset<'planDeBestiaire'>['famille']>;
+
+/** La forme du corps d'un combattant, lue du plan de son espèce (#5410) : son échelle d'art, et le corps qu'un
+ *  générateur construit, s'il n'a pas la base humanoïde. */
+export interface FormeDuCombattant {
+  readonly echelle: number;
+  readonly corps?: { readonly id: string; readonly famille: FamilleDeCorps };
+}
+
+/** La forme du corps de `c` (`FormeDuCombattant`) ; `null` si son espèce n'a aucun plan ou y est omise. */
+export function formeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FormeDuCombattant | null {
+  const plan = planDeLEspece(c.species, cat);
+  if (plan?.echelle === undefined) return null;
+  return { echelle: plan.echelle, ...(plan.corps !== undefined && plan.famille !== undefined ? { corps: { id: plan.corps, famille: plan.famille } } : {}) };
+}
 
 type GroupeDArmure = Extract<EntreeDuDataset<'weaponGroups'>, { kind: 'armour' }>;
 
@@ -99,12 +117,10 @@ function uneFoisParPiece(portees: readonly Portee[], cat: Catalogue): Portee[] {
   });
 }
 
-/** Les couleurs de `c` : celles de sa `race` de rendu (#4379), chacune remplacée par celle de l'apparence de sa créature,
- *  puis par celle de son apparence d'auteur (`appearanceOverride`) ; absentes si aucune ne colore un emplacement. */
-function couleursDuCombattant(c: Combatant, race: EntreeDuDataset<'raceAppearance'> | undefined, cat: Catalogue): Pick<EntityAppearance, 'couleurs'> {
-  const couleurs = { ...race?.couleurs, ...entreeDe('creatures', c.creatureId, cat)?.appearance?.couleurs, ...c.appearanceOverride?.couleurs };
-  return Object.keys(couleurs).length ? { couleurs } : {};
-}
+/** La palette de `c` (`paletteDesCouleurs`) : les couleurs de sa `race` de rendu (#4379), chacune remplacée par celle de
+ *  l'apparence de sa créature, puis par celle de son apparence d'auteur (`appearanceOverride`). */
+const paletteDuCombattant = (c: Combatant, race: EntreeDuDataset<'raceAppearance'> | undefined, cat: Catalogue): Pick<PorteeDeComposition, 'palette'> =>
+  paletteDesCouleurs({ ...race?.couleurs, ...entreeDe('creatures', c.creatureId, cat)?.appearance?.couleurs, ...c.appearanceOverride?.couleurs }, cat);
 
 /** Les formes de la tête de `c` : celles de chacune de ses Mutations, lues au catalogue par son id (#4413), au plus fort
  *  des poids qui nomment une même forme ; absentes si aucune n'en donne. */
@@ -146,7 +162,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
     ], cat),
     rapport,
     ...(embleme ? { embleme } : {}),
-    ...couleursDuCombattant(c, race, cat),
+    ...paletteDuCombattant(c, race, cat),
     ...formesDeTeteDuCombattant(c, cat),
     facteurs: facteursDeComposition(undefined, race, undefined, cat),
     // #3253
@@ -164,12 +180,12 @@ export interface PosteDuVehicule {
 
 /** Un véhicule ou un engin de siège au combat : l'id de sa fiche, que nomme la clé `definition` d'un élément 3D
  *  `vehicule`, le côté N de son empreinte (`footprintN`), sa taille, son cap (`Jeu.facing`, le nord sans cap, comme au
- *  combat), ses couleurs, celles de son apparence d'auteur, les pièces de ses postes à un bord, dans leur ordre, et les
+ *  combat), la palette de son apparence d'auteur, les pièces de ses postes à un bord, dans leur ordre, et les
  *  Améliorations de sa coque (`hullNavalTraits`, MDG 12), sans ses Traits, et son emblème (`emblemeDe`), que reçoivent
  *  les surfaces `blason` de son élément, ses voiles et son pavillon. Un
  *  engin de siège a sa taille réelle ; une coque remplit son empreinte, sa taille réelle à terre étant le plateau de son
  *  pont (arbitrage de Clément du 2026-11-08, #2987). */
-export interface VehiculeDuCombattant extends Pick<EntityAppearance, 'couleurs'> {
+export interface VehiculeDuCombattant extends Pick<PorteeDeComposition, 'palette'> {
   readonly definition: string;
   readonly empreinte: number;
   readonly taille: 'reelle' | 'empreinte';
@@ -189,5 +205,5 @@ export function vehiculeDuCombattant(c: Combatant, cap: Dir8 | undefined, cat: C
   const taille = 'hull' in fiche && fiche.hull ? 'empreinte' : 'reelle';
   const ameliorations = hullNavalTraits(c).flatMap(({ id }) => (entreeDe('navalTraits', id, cat)?.kind === 'amelioration' ? [id] : []));
   const embleme = emblemeDe(c.appearanceOverride, c.creatureId);
-  return { definition: c.creatureId, empreinte: footprintN(c), taille, cap: cap ?? 'N', ...couleursDuCombattant(c, undefined, cat), postes, ameliorations, ...(embleme ? { embleme } : {}) };
+  return { definition: c.creatureId, empreinte: footprintN(c), taille, cap: cap ?? 'N', ...paletteDuCombattant(c, undefined, cat), postes, ameliorations, ...(embleme ? { embleme } : {}) };
 }

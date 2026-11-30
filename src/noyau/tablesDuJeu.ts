@@ -40,12 +40,15 @@ import { TABLES as interludeFlow } from './interludeFlow';
 import { TABLES as portFlow } from './portFlow';
 import { TABLES as landMarketFlow } from './landMarketFlow';
 import { TABLES as innFlow } from './innFlow';
+import { TABLES as trainDeVie } from './trainDeVie';
 import { TABLES as sequenceCore } from './sequenceCore';
 import { TABLES as conversation } from './conversation';
 import { TABLES as horloge } from './horloge';
 import { TABLES as interactionsDExploration } from './interactionsDExploration';
 import { TABLES as issueDeCombat } from './issueDeCombat';
 import { TABLES as testsDeScene } from './testsDeScene';
+import { TABLES as medicFlow } from './medicFlow';
+import { TABLES as sites } from './sites';
 
 type Fusion<T extends readonly object[]> = T extends readonly [infer A, ...infer R extends readonly object[]] ? A & Fusion<R> : unknown;
 
@@ -79,9 +82,9 @@ function assembler() {
     combatManeuvers.appliers, encounterPsychFlow.appliers, tavernFlow.appliers, pursuitFlow.appliers, combatEffects.appliers,
     corruptionFlow.appliers, shipwreck.appliers, roundHooks.appliers, turnHooks.appliers, combatFlow.appliers,
     seaActivities.appliers, activityWorldRolls.appliers, interludeFlow.appliers, portFlow.appliers, landMarketFlow.appliers,
-    innFlow.appliers);
+    innFlow.appliers, trainDeVie.appliers, sites.appliers);
   const clotures = disjointes('clotures', combatEffects.clotures, combatFlow.clotures, conversation.clotures, horloge.clotures,
-    interactionsDExploration.clotures, issueDeCombat.clotures, restFlow.clotures, seaVoyageFlow.clotures, testsDeScene.clotures) satisfies { readonly [K in Cloture['verbe']]: ClotureApplier<K> };
+    interactionsDExploration.clotures, issueDeCombat.clotures, medicFlow.clotures, restFlow.clotures, seaVoyageFlow.clotures, testsDeScene.clotures) satisfies { readonly [K in Cloture['verbe']]: ClotureApplier<K> };
   const generateursDEtal = disjointes('generateursDEtal', portFlow.generateursDEtal, landMarketFlow.generateursDEtal) satisfies TablesDuJeu['generateursDEtal'];
   return {
     appliers,
@@ -91,7 +94,7 @@ function assembler() {
     issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', travelPostes.tablesTirables, combatFlow.tablesTirables),
     famillesTirables: [...travelFlow.famillesTirables, ...seaVoyageFlow.famillesTirables, ...tavernFlow.famillesTirables,
-      ...corruptionFlow.famillesTirables, ...combatFlow.famillesTirables, ...interludeFlow.famillesTirables],
+      ...corruptionFlow.famillesTirables, ...combatFlow.famillesTirables, ...sites.famillesTirables, ...interludeFlow.famillesTirables],
     crochetsDeCombat: uniques('crochetsDeCombat', roundHooks.crochetsDeCombat),
     modificateursDeTouche: uniques('modificateursDeTouche', hitModifiers.modificateursDeTouche),
     clotures,

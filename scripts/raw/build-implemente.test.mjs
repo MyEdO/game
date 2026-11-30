@@ -164,6 +164,13 @@ test('refsWithSpans : LDB + autre livre avec suffixe de plage déplié', () => {
   assert.deepEqual(refsWithSpans('`AA l.4395` sans chapitre'), []) // pas de chapitre → skip
 })
 
+test('refsWithSpans : une liste de plages se déplie en UNE réf par ancre, jamais en boîte englobante', () => {
+  const refs = refsWithSpans('`LDB 09 l.192-198/275-285`')
+  assert.deepEqual(refs.map(({ lo, hi }) => [lo, hi]), [[192, 198], [275, 285]])
+  const cit = { book: 'LDB', ch: 9, lo: 240, hi: 240 }
+  assert.deepEqual(refs.map((r) => refMatches(r, cit)), [false, false])
+})
+
 test('refMatches : fenêtre ±10 (dedans / dehors / chevauchement partiel)', () => {
   const ref = { book: 'LDB', ch: 13, lo: 21, hi: 38 }
   assert.equal(refMatches(ref, { book: 'LDB', ch: 13, lo: 30, hi: 30 }), true)  // dedans

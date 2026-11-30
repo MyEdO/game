@@ -2576,5 +2576,22 @@
       "page": 196,
       "note": "CRB 048 l.19-21"
     }
+  },
+  {
+    "id": "site-decouverte",
+    "type": "stakes",
+    "label": "Ce qu’est devenu le site",
+    "cascade": "flux",
+    "template": "Le dé du site, plus son modificateur, désigne la rangée : ce qu’est devenu le site et les fouilles qu’il offre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "type-de-cite-temple-decouverte",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 207,
+      "note": "Lustria 84 l.11"
+    }
   }
 ]

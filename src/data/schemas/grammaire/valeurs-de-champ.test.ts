@@ -112,6 +112,8 @@ const NOMMES = [
   'hip|gable|shed|flat',
   'mineure|majeure|importante',
   'mineure|moderee|majeure',
+  // `palierDeBandeSchema` (#5274) : le palier du jet qui ouvre une bande d'issue d'Activité (`activities.outcomes[].palier`).
+  'minime|normal|impressionnant|stupefiant',
   'minuscule|tres-petite|petite|moyenne|grande|enorme|monstrueuse',
   // `sizeCategorySchema` (#1688) : la porte UNIQUE des defs qui nomment une catégorie de Taille
   // (`structures.taille`, `trappings.sizeFor`, `talents.size`, `CustomStatblock.size`), nommée avec

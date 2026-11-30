@@ -215,10 +215,15 @@ Le Statut est indiqué **à côté du nom de chaque Niveau de Carrière** (ex. �
 
 ### Conserver son Statut
 
-- Agir en adéquation avec son rôle social est requis pour bénéficier du Statut (LDB 08 l.86-91).
-- Passer incognito = Statut Bronze 3 par défaut.
-- Ne pas maintenir son train de vie → perte de 1 Standing par semaine (LDB 08 l.95-103).
-- Si Standing atteint 0 : l'Échelon baisse de 1, Standing remonte à 5 (LDB 08 l.101).
+- Agir en adéquation avec son rôle social est requis pour bénéficier du Statut (LDB 08 l.87-89).
+- Passer incognito = Statut Bronze 3 par défaut (LDB 08 l.89).
+- Conserver les apparences : sans les dépenses de son Échelon, le Personnage est perçu d'un Statut inférieur et perd 1 Standing par semaine ; en payant de nouveau, il regagne 1 Standing par semaine jusqu'à récupérer les Points perdus (LDB 08 l.93-99). Le montant renvoie au coût de la vie (LDB 57 l.26-36, [`economie.md`](economie.md#le-coût-de-la-vie)).
+- Si Standing atteint 0 : l'Échelon baisse de 1, Standing remonte à 5 ; au dernier Échelon, le Statut reste Bronze 0 (LDB 08 l.101).
+- Implémenté en règle optionnelle maison `conserver-les-apparences`, éteinte par défaut, sans effet en 5e.
+
+**Preuve d’implémentation :** LDB 08 l.97
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecarrieresconserver-son-statut)
 
 ### Effets du Statut
 
@@ -827,7 +832,7 @@ Le Devin lit le passé au contact d'une personne, d'un objet ou d'un lieu (capac
 ## Bilan
 
 - **Système** : couvert (Classes, structure des 4 niveaux, Schéma de Progression, emplacements Au choix, avancement, hors-carrière, complétion, changement de Carrière avec tous les coûts).
-- **Statut** : couvert (Échelons Bronze/Argent/Or, Standing, effets sociaux par compétence, réactions PNJ, conserver les apparences, table de revenus verbatim).
+- **Statut** : couvert (Échelons Bronze/Argent/Or, Standing, effets sociaux par compétence, réactions PNJ, table de revenus verbatim) ; conserver les apparences implémenté en règle optionnelle `conserver-les-apparences` (LDB 08 l.93-101).
 - **Carrières indexées** :
   - LDB : 64 carrières (8 par classe × 8 classes), noms des 4 niveaux + Statut de chaque niveau.
   - ADE I : 4 carrières raciales (Chevaucheur de Blaireau, Gardechamps, Patrouilleur des Karak, Rôdeur Fantôme).

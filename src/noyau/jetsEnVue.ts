@@ -18,6 +18,7 @@ import { fleeBackstab, fleeTouche } from './pendings';
 import { attackTestOf, defenseTestOf, sommeDesModificateursDR, type AttackResult, type RollBreakdown } from '../engine/combat';
 import type { CharKey, Combatant, ConditionId, Difficulty, HitLocation, ModLine, Weapon } from '../engine/types';
 import { CHAR_LABELS } from '../engine/types';
+import type { Status } from '../engine/money';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import {
   cibleDuTest,
@@ -55,7 +56,15 @@ import { ligneDeFrenesie, ligneDuTestNomme, parryWeaponOf } from './rollFlowSpec
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import { tonDuFait } from './recapLine';
 import type { RecapTone } from '../engine/journal';
-import { faitDePrix, type DureeDEtat, type FaitApplique, type IssueDObjet, type MitigationDesBlessures, type NatureDEffetNomme, type PrixDuNegoce } from '../engine/faits';
+import {
+  faitDePrix,
+  type DureeDEtat,
+  type FaitApplique,
+  type IssueDObjet,
+  type MitigationDesBlessures,
+  type NatureDEffetNomme,
+  type PrixDuNegoce,
+} from '../engine/faits';
 import { issueDuMarchandage, variationDuMarchandage, type SensDuPrix } from '../engine/bargain';
 import { faitDuGainDeCorruption, gainDeLExposition } from './corruptionFlow';
 import { actorIn } from './monde/combatants';
@@ -153,6 +162,15 @@ export interface DetailDeCorruption {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `argent` : la part de la bourse perdue, quand la perte en est une part.
+ */
+export interface DetailDArgent {
+  /** La part perdue, en pourcentage (LDB 22 l.36). */
+  pct?: number;
+}
+
+/**
+ * @contrat Vue
  * Le détail d'une conséquence de genre `prix`.
  */
 export interface DetailDePrix {
@@ -187,9 +205,29 @@ export interface DetailDEffet {
 
 /**
  * @contrat Vue
- * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; l'argent et les PX n'en portent aucun.
+ * Le détail d'une conséquence de genre `acquisition`.
+ */
+export interface DetailDAcquisition {
+  /** L'objet reçu : `trapping` (son id au catalogue), ou `custom` (le nom de son profil personnalisé). */
+  objet: { trapping: string } | { custom: string };
+}
+
+/**
+ * @contrat Vue
+ * Le détail d'une conséquence de genre `standing`.
+ */
+export interface DetailDeStanding {
+  /** Le Statut perçu après le fait. */
+  statut: Status;
+}
+
+/**
+ * @contrat Vue
+ * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; le train de vie n'en porte aucun.
  */
 export type DetailDeConsequence =
+  /** Genre `argent`. */
+  | DetailDArgent
   /** Genre `blessures`. */
   | DetailDeBlessures
   /** Genre `avantage`. */
@@ -202,6 +240,10 @@ export type DetailDeConsequence =
   | DetailDePrix
   /** Genre `objet`. */
   | DetailDObjet
+  /** Genre `standing`. */
+  | DetailDeStanding
+  /** Genre `acquisition`. */
+  | DetailDAcquisition
   /** Genre `effet`. */
   | DetailDEffet;
 
@@ -212,11 +254,12 @@ export type DetailDeConsequence =
  * (`jetFigeRevele` faux) n'en publie aucune.
  */
 export interface ConsequenceEnVue {
-  /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `px`, `effet`, `localisation`, `prix` ou
-   *  `objet`. */
+  /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `standing`, `trainDeVie`,
+   *  `localisation`, `prix`, `objet`, `acquisition`, `px` ou `effet`. */
   genre: FaitApplique['genre'];
-  /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, sous de cuivre, points de pourcentage d'un
-   *  prix, −1 d'un objet entamé ou brisé), ou l'id de ce que la conséquence désigne (`localisation` : l'id de la
+  /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, sous de cuivre, Point de Standing perçu,
+   *  manque d'une semaine de train de vie en sous de cuivre, points de pourcentage d'un prix, −1 d'un objet entamé ou
+   *  brisé, nombre d'objets reçus), ou l'id de ce que la conséquence désigne (`localisation` : l'id de la
    *  Localisation frappée). */
   valeur: number | HitLocation;
   /** L'id du combattant qui subit le fait, `null` s'il est hors de la vue du groupe. */

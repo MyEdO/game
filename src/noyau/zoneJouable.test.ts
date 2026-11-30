@@ -2,6 +2,7 @@
  * ZONE JOUABLE (#4392, lot 2) : la grille est le monde bâti et rendu, la zone jouable (`Scene.zoneJouable`) le monde où
  * l'on joue. Une règle de jeu se borne à `rectJouable`/`isWalkable`, le rendu et l'auteur lisent `solPraticable`.
  */
+import { HORS_PROJET } from './monde/idsDEntites';
 import { describe, expect, it } from 'vitest';
 import { dansLaZoneJouable, emptyScene, isWalkable, rectJouable, solPraticable, type Scene, type SceneEntity } from './monde/scene';
 import { pathTo, reachable } from './monde/path';
@@ -120,7 +121,7 @@ describe('zone jouable — pose de l’auteur et validation', () => {
     expect(aUnRoleEnJeu(s, { ...decor, usable: { actions: [actionNeuve([])] } })).toBe(true);
     expect(aUnRoleEnJeu(s, { ...decor, merchant: {} } as SceneEntity)).toBe(true);
     expect(aUnRoleEnJeu(s, { ...decor, kind: 'heroStart' })).toBe(true);
-    expect(aUnRoleEnJeu(dehors({ encounters: [{ id: 'r', members: [{ entityId: 'arbre' }] }] as Scene['encounters'] }), decor)).toBe(true);
+    expect(aUnRoleEnJeu(dehors({ encounters: [{ id: 'r', members: [{ entityId: { id: 'arbre' } }] }] as Scene['encounters'] }), decor)).toBe(true);
   });
 
   it('un décor se pose dehors, une entité à rôle et un point d’entrée se bornent à la zone', () => {
@@ -129,7 +130,7 @@ describe('zone jouable — pose de l’auteur et validation', () => {
     expect(borneALaCarte(s, { x: 0, y: 7 }, true)).toEqual({ x: 2, y: 5 });
     expect(moveSel(s, { type: 'entity', id: 'arbre' }, { x: 11, y: 0 }).entities.find((e) => e.id === 'arbre')!.pos).toEqual({ x: 11, y: 0 });
     expect(moveSel(s, { type: 'entity', id: 'pnj' }, { x: 11, y: 0 }).entities.find((e) => e.id === 'pnj')!.pos).toEqual({ x: 7, y: 1 });
-    const collee = pasteEntity(s, bavard, { x: 0, y: 0 });
+    const collee = pasteEntity(s, HORS_PROJET, bavard, { x: 0, y: 0 });
     expect(collee.scene.entities.find((e) => e.id === collee.id)!.pos).toEqual({ x: 2, y: 1 });
     const entree = placeEntry(s, { x: 11, y: 7 });
     expect(entree.scene.entryPoints![entree.id]).toEqual({ x: 7, y: 5 });
@@ -151,16 +152,16 @@ describe('zone jouable — pose de l’auteur et validation', () => {
 
   it('l’empreinte d’une entité à rôle qui déborde de la zone se signale, ses cases dehors nommées', () => {
     const ogre = { id: 'ogre', kind: 'personnage', pos: { x: 7, y: 5 }, creature: { id: 'ogre' } } as SceneEntity;
-    const s = dehors({ entities: [ogre], encounters: [{ id: 'r', members: [{ entityId: 'ogre' }] }] as Scene['encounters'] });
+    const s = dehors({ entities: [ogre], encounters: [{ id: 'r', members: [{ entityId: { id: 'ogre' } }] }] as Scene['encounters'] });
     const zone = validateScene([s]).filter((w) => w.refId === 'ogre' && w.message.includes('zone jouable'));
     expect(zone.map((w) => [w.level, w.message.match(/\(\d+,\d+\)/g)])).toEqual([['error', ['(8,5)', '(7,6)', '(8,6)']]]);
   });
 
   it('le départ des héros, un membre de rencontre posé à l’outil et une ancre de bataille se bornent à la zone', () => {
     const s = dehors();
-    const depart = placeEntity(s, { mode: 'entite', kind: 'heroStart' }, { x: 11, y: 7 });
+    const depart = placeEntity(s, HORS_PROJET, { mode: 'entite', kind: 'heroStart' }, { x: 11, y: 7 });
     expect(depart.scene.entities.find((e) => e.id === depart.id)!.pos).toEqual({ x: 7, y: 5 });
-    const membre = addEnemyMember(s, '', 'ogre', { x: 0, y: 0 });
+    const membre = addEnemyMember(s, HORS_PROJET, '', 'ogre', { x: 0, y: 0 });
     expect(membre.scene.entities.find((e) => e.id === membre.entityId)!.pos).toEqual({ x: 2, y: 1 });
     const ancree = addStation(s, 'ailleurs');
     expect(ancree.stations![0].pos).toEqual({ x: 2, y: 1 });

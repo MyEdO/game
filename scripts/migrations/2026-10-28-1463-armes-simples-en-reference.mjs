@@ -61,9 +61,9 @@ const GESTES = [
   { fichier: CARRIERES, hote: 'duelliste-3', avant: { text: 'Fidèle main gauche' }, apres: [{ id: 'main-gauche', spec: 'Fidèle' }] },
   // LDB 08 l.1429
   { fichier: CARRIERES, hote: 'spadassin-3', avant: { text: 'Couteaux de lancer' }, apres: [{ id: 'couteau-de-lancer' }] },
-  // LDB 08 l.1901
+  // LDB 08 l.1903
   { fichier: CARRIERES, hote: 'repurgateur-2', avant: { text: 'Epée plaquée argent' }, apres: [{ id: 'arme-simple', spec: 'plaquée argent' }] },
-  // LDB 08 l.2517
+  // LDB 08 l.2519
   {
     fichier: CARRIERES,
     hote: 'batelier-2',
@@ -170,17 +170,17 @@ const GESTES = [
   { fichier: CARRIERES, hote: 'artilleur-4', avant: { text: 'Limber' }, apres: [{ text: 'Affût' }] },
   // MDG 09 l.682 ; LDB 62 l.127
   { fichier: CARRIERES, hote: 'pretre-marin-de-manann-1', avant: { text: 'Coutelas' }, apres: [{ id: 'arme-simple', spec: 'Coutelas' }] },
-  // LDB 08 l.926 ; LDB 08 l.2448
+  // LDB 08 l.926 ; LDB 08 l.2450
   { fichier: CARRIERES, hote: 'intendant-3', avant: { text: 'Bâton cérémoniel de fonction' }, apres: [{ id: 'baton-de-combat', spec: 'cérémoniel de fonction' }] },
-  // VDM 09 l.78 ; LDB 08 l.2448
+  // VDM 09 l.78 ; LDB 08 l.2450
   { fichier: CARRIERES, hote: 'spirite-1', avant: { text: 'Bâton de bois pétrifié' }, apres: [{ id: 'baton-de-combat', spec: 'bois pétrifié' }] },
   // LDB 08 l.1085 ; LDB 62 l.131
   { fichier: CARRIERES, hote: 'cavalier-2', avant: DIX_MUNITIONS, apres: DIX_BALLES },
-  // LDB 08 l.1852 ; LDB 62 l.131
+  // LDB 08 l.1854 ; LDB 62 l.131
   { fichier: CARRIERES, hote: 'patrouilleur-routier-3', avant: DIX_MUNITIONS, apres: DIX_BALLES },
-  // LDB 08 l.1860 ; LDB 62 l.131
+  // LDB 08 l.1862 ; LDB 62 l.131
   { fichier: CARRIERES, hote: 'patrouilleur-routier-4', avant: DIX_MUNITIONS, apres: DIX_BALLES },
-  // LDB 08 l.2922 ; LDB 62 l.131
+  // LDB 08 l.2924 ; LDB 62 l.131
   { fichier: CARRIERES, hote: 'patrouilleur-fluvial-2', avant: DIX_MUNITIONS, apres: DIX_BALLES },
   // MDG 11 l.141-143 ; LDB 62 l.131
   { fichier: CARRIERES, hote: 'pretre-de-stromfels-4', avant: { text: 'Munitions', count: { fixed: 10 } }, apres: DIX_BALLES },

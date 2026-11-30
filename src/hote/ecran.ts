@@ -40,6 +40,7 @@ import {
   lieuEnVue,
   formatMoney,
   fromBrass,
+  libelleDuStatut,
   faitsDeLEtape,
   tonDuFait,
   fenetreDAttaque,
@@ -90,7 +91,7 @@ import { elision, estUneCle, pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { ordreEnVue, type Projection } from './projection';
 import { CHOIX_EN_BOUTONS, type FenetreADessiner } from './gestes';
-import { redigerLEntree, redigerSansRattache } from './journal';
+import { libelleDeLObjetRecu, redigerLEntree, redigerSansRattache, tonDeLEntree } from './journal';
 import { redigerLeDocument } from './document';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
 import type { ContenuDUnJeu } from './contenu';
@@ -732,7 +733,7 @@ function recitDuVoyage(p: Projection): Element[] {
     ...(r.issue === 'arrivee' ? [] : r.journees.map((j, i): Entite => ({
       type: 'entite', id: `recit/jour/${i}`, ton: 'neutre',
       nom: t('trm.jour', { n: i + 1, distance: libelleDeDistance({ valeur: j.jusqua - j.depuis, unite: r.distance.unite }), heures: Math.round(j.heures) }),
-      elements: j.lignes.map((l, k) => ligne(String(k), redigerLEntree(l.entree), l.entree.ton ?? 'neutre')),
+      elements: j.lignes.flatMap((l, k) => { const texte = redigerLEntree(l.entree); return texte === null ? [] : [ligne(String(k), texte, tonDeLEntree(l.entree))]; }),
     }))),
     ...(suite ? [ligne('recit/suite', t(suite))] : []),
   ];
@@ -1031,9 +1032,12 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
     case 'etat': return puce(`${cle}/etat/${f.id}/${i}`, conditionLabel(f.id), avecSigne(f.valeur), null, ton);
     case 'corruption': return puce(`${cle}/corruption/${i}`, t('ecran.corruption'), avecSigne(f.valeur), null, ton);
     case 'argent': return puce(`${cle}/argent/${i}`, t('ecran.argent'), `${f.valeur < 0 ? '−' : '+'}${formatMoney(fromBrass(Math.abs(f.valeur)))}`, null, ton);
+    case 'standing': return puce(`${cle}/standing/${i}`, t('ecran.standing'), libelleDuStatut(f.statut), null, ton);
+    case 'trainDeVie': return puce(`${cle}/trainDeVie/${i}`, t('ecran.trainDeVie'), `−${formatMoney(fromBrass(-f.valeur))}`, null, ton);
     case 'px': return puce(`${cle}/px/${i}`, t('ecran.experience'), avecSigne(f.valeur), null, ton);
     case 'effet': return puce(`${cle}/effet/${f.effet}/${i}`, t(`ecran.effet.${f.effet}`), avecSigne(f.valeur), null, ton);
     case 'prix': return puce(`${cle}/prix/${i}`, t(`ecran.prix.${f.sens}`), t('ecran.prix.pourcent', { variation: avecSigne(f.valeur) }), null, ton);
+    case 'acquisition': return puce(`${cle}/acquisition/${i}`, libelleDeLObjetRecu(f.objet), avecSigne(f.valeur), null, ton);
     case 'objet': return puce(`${cle}/objet/${i}`, 'arme' in f.objet ? t('ecran.objet.arme') : t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, porteurParId(etat, f.cible)?.bodyShape) }), t(`ecran.objet.${f.issue}`), null, ton);
   }
 }
@@ -1049,7 +1053,7 @@ function revelationDeLEtape(etat: Jeu): Element[] {
   if (!etape || !r) return [];
   return [
     ...faitsDeLEtape(etat, etape).map((f, i) => puceDuFait(etat, r.kind, f, i)),
-    ...(r.kind === 'critique' ? [] : r.lines.map((l, i) => ligne(`revelation/${i}`, redigerLEntree(l), l.ton ?? 'neutre'))),
+    ...(r.kind === 'critique' ? [] : r.lines.flatMap((l, i) => { const texte = redigerLEntree(l); return texte === null ? [] : [ligne(`revelation/${i}`, texte, tonDeLEntree(l))]; })),
     ...(r.details ?? []).map((d, i) => ligne(`${r.kind}/effet/${i}`, d.text, 'neutre', d.note ?? null)),
   ];
 }
@@ -1060,7 +1064,7 @@ function issueDeLEtape(etat: Jeu): Element[] {
   const pc = etat.pendingCascade;
   const etape = pc?.participants[pc.cursor];
   if (!etape || etape.reveal) return [];
-  return (etape.outcome ?? []).map((l, i) => ligne(`issue/${i}`, redigerLEntree(l.entree), l.entree.ton ?? 'neutre'));
+  return (etape.outcome ?? []).flatMap((l, i) => { const texte = redigerLEntree(l.entree); return texte === null ? [] : [ligne(`issue/${i}`, texte, tonDeLEntree(l.entree))]; });
 }
 
 /** Une jauge de `courant` sur `max`. */

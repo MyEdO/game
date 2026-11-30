@@ -22,6 +22,7 @@ import type { SequenceScore, SequenceTieBreak, SequenceTieSide, SequencePotEffec
 import type { PerilInterruptHandler } from './authorPerils';
 import type { EtalGenerateur, CibleDEtal } from './etalLotFlow';
 import type * as activityWorldRolls from './activityWorldRolls';
+import type * as sites from './sites';
 import type * as authorPerils from './authorPerils';
 import type * as roundHooks from './combat/roundHooks';
 import type * as triggeredTest from './combat/triggeredTest';
@@ -44,6 +45,7 @@ import type * as seaActivities from './seaActivities';
 import type * as seaVoyageFlow from './seaVoyageFlow';
 import type * as shipwreck from './shipwreck';
 import type * as tavernFlow from './tavernFlow';
+import type * as trainDeVie from './trainDeVie';
 import type * as travelFlow from './travelFlow';
 import type * as travelPostes from './travelPostes';
 
@@ -73,6 +75,7 @@ export interface EntreeDEtal {
  *  le lecteur du socle reste ouvert (`TablesDuJeu`), ce qu'une fixture de test nomme y entre. */
 export type GenreDEtape =
   | (typeof activityWorldRolls.GENRES_D_ETAPE)[number]
+  | (typeof sites.GENRES_D_ETAPE)[number]
   | (typeof authorPerils.GENRES_D_ETAPE)[number]
   | (typeof roundHooks.GENRES_D_ETAPE)[number]
   | (typeof triggeredTest.GENRES_D_ETAPE)[number]
@@ -94,6 +97,7 @@ export type GenreDEtape =
   | (typeof seaVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof shipwreck.GENRES_D_ETAPE)[number]
   | (typeof tavernFlow.GENRES_D_ETAPE)[number]
+  | (typeof trainDeVie.GENRES_D_ETAPE)[number]
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
   | (typeof travelPostes.GENRES_D_ETAPE)[number];
 /** Les genres d'étape SANS applier, que l'hôte ou le jet traite : l'union des `GENRES_HOTES` des

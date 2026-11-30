@@ -1,18 +1,21 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { ligneDeTexte } from '../../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/22-dome';
 import { advanceTurn, resolveRoundBoundary } from '../combatFlow';
 import { startCascade } from '../cascade';
 import { revealToStep } from '../revealStep';
 import { addCondition, hasCondition, COND } from '../../engine/conditions';
 import type { Combatant } from '../../engine/types';
+import { texteDe } from '../../engine/journal.testkit';
+
+const CAT = catalogueDuBanc();
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const scenarioConstruit = scenario.construire(idsDeTest);
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
  * #2916 — chaque franchissement de Round ouvre le Round suivant une fois et une seule (pause de début de
@@ -23,7 +26,7 @@ const scenarioConstruit = scenario.construire(idsDeTest);
 describe('Ouverture du Round après une révélation d’entretien (#2916)', () => {
   /** Combat du Dôme ouvert, au DERNIER tour du Round 1, l'Action et le Mouvement de l'actif déjà dépensés. */
   function dernierTourSaigne(enTete?: (b: Combatant[]) => string): { sorciere: Combatant } {
-    banc.setState({ party: scenario.construire(idsDeTest).party });
+    banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('enc-dome');
     banc.getState().fenetreValider('debutDuRound');
@@ -56,7 +59,7 @@ describe('Ouverture du Round après une révélation d’entretien (#2916)', () 
     banc.getState().fenetreValider('debutDuRound');
     banc.reprendreLesEnAttente();
     const b = banc.getState().battle!;
-    expect(b.log.slice(avant).some((e) => /déclenche Tir rapide/.test(e.entree.texte)), 'les hooks de début de Round jouent').toBe(true);
+    expect(b.log.slice(avant).some((e) => /déclenche Tir rapide/.test(texteDe(e.entree))), 'les hooks de début de Round jouent').toBe(true);
     // Le tir d'interruption a pu ouvrir sa défense : on lit le tour posé, pas l'issue du tir.
     expect(b.order[b.turn]).toBe('protegee');
     expect(b.acted).toBe(false);
@@ -71,7 +74,7 @@ describe('Ouverture du Round après une révélation d’entretien (#2916)', () 
     const s = b.combatants.find((c) => c.id === sorciere.id)!;
     expect(s.wounds.current).toBe(0);
     expect(hasCondition(s, COND.inconscient)).toBe(true);
-    expect(b.log.some((e) => e.entree.texte === `${s.label} est mis hors de combat !`)).toBe(true);
+    expect(b.log.some((e) => texteDe(e.entree) === `${s.label} est mis hors de combat !`)).toBe(true);
   });
 
   it('séquence en vol d’un autre `purpose` au franchissement : sa fermeture ouvre le Round, une fois', () => {

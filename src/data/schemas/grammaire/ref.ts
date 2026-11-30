@@ -899,6 +899,20 @@ function feuilleLocale(portee: PorteeLocale): z.ZodString {
   return feuille;
 }
 
+/** Les feuilles locales OUVERTES (`idDActeur`). */
+const FEUILLES_OUVERTES = new WeakSet<object>();
+
+/** `noeud` est une feuille locale OUVERTE (`idDActeur`) : un id absent de la collection de sa portée y est admis. */
+export const estFeuilleOuverte = (noeud: unknown): boolean => typeof noeud === 'object' && noeud !== null && FEUILLES_OUVERTES.has(noeud);
+
+/** L'id nu d'un ACTEUR : une entrée de la portée `portee`, que l'objet qui l'ouvre rend parmi ses sites
+ *  (`sitesDeLaPortee`), ou un acteur hors du document, un héros du groupe, admis sans refus. #5403 */
+export function idDActeur(portee: PorteeLocale): z.ZodString {
+  const feuille = feuilleLocale(portee);
+  FEUILLES_OUVERTES.add(feuille);
+  return feuille;
+}
+
 /** Feuille `idDe(type)` qui admet en plus des valeurs réservées (`ouReserve`, `grammaire/valeurs.ts`). */
 type FeuilleOuReservee<T extends TypeEntite> = z.ZodUnion<readonly [z.ZodType<Id<T>, string>, z.ZodLiteral<string> | z.ZodEnum<Readonly<Record<string, string>>>]>;
 

@@ -387,9 +387,9 @@ const DEFENSE_LABEL_FALLBACK = 'Intimidation';
  *  seul de ce qu'est un freeze. `undefined` hors cascade ou sur une étape non opposée. */
 /** +DR d'un Test de Compétence/Caractéristique RÉUSSI (LDB 10) — règle UNIVERSELLE `talentTestSLBonus`
  *  (matcher STRUCTURÉ `test.matches`, par id ; son contexte `when` évalué sur l'état : Round de combat,
- *  Condition `roundDeCombat`), PLUS les +DR d'effet actif/trait par Compétence (`skillDRBonus`, MDG 09
- *  l.232) et par Caractéristique (`charDRBonusOf`, MDG 09 l.236), et le −DR hors de son terrain (MDG 16
- *  l.17). Lu par le jet naturel et par l'inversion, du Test de scène comme du soin. */
+ *  Condition `roundDeCombat`), PLUS les +DR d'effet actif/trait par Compétence (`skillDRBonus`,
+ *  MDG 09 l.232) et par Caractéristique (`charDRBonusOf`, MDG 09 l.236), et le −DR hors de son terrain
+ *  (MDG 16 l.17). Lu par le jet naturel et par l'inversion, du Test de scène comme du soin. */
 function drDeReussiteDuTest(s: Jeu, actor: Combatant, test: SujetDuJet): number {
   const whenHolds = (cond: Condition) => evalCondition(cond, { flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle });
   return talentTestSLBonus(actor, test, whenHolds)

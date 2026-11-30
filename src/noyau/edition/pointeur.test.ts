@@ -2,6 +2,7 @@
  * Le pointeur de l'éditeur de carte (#3508) : chaque outil routé de l'appui au relâché, avec les crans d'annulation
  * que le geste ouvre, la sélection qu'il désigne et l'arête qu'il vise.
  */
+import { HORS_PROJET } from '../monde/idsDEntites';
 import { describe, expect, it } from 'vitest';
 import { emptyScene, tileAt, type Scene } from '../monde/scene';
 import { setEdgeWall } from '../sceneEdit';
@@ -11,7 +12,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 const TOUT: Layers = { triggers: true, spawns: true, roofs: true, entries: true, rest: true, zones: true };
 const ctx = (tool: Tool, plus: Partial<ContexteDuPointeur> = {}): ContexteDuPointeur => ({
-  tool, z: 0, brush: 1, encId: '', encRef: 'mutant', layers: TOUT, sel: null, terrainRect: false, architecture: null, catalogue: catalogueDuProcessus(), ...plus,
+  tool, z: 0, brush: 1, encId: '', encRef: 'mutant', layers: TOUT, sel: null, terrainRect: false, architecture: null, catalogue: catalogueDuProcessus(), autres: HORS_PROJET, ...plus,
 });
 const au = (x: number, y: number, f = { x, y }): PointDeCarte => ({ case: { x, y }, f });
 const vide = (): Scene => emptyScene('pointeur', 6, 4);

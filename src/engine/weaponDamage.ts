@@ -1,33 +1,34 @@
-/**
- * Dégâts d'arme — Livre de base, « Les armes » (62-Les armes.md l.177-180). Chaque point de Dégât
- * reçu réduit les Dégâts de l'arme de 1 ; à +0 (ou BF +0) l'arme est improvisée. L'Atout Incassable
- * (l.310) exempte de tout dégât/corrosion/destruction. Réparation = hors combat (Jalon 5).
- */
-import { Weapon, WeaponEnchant, ArmourBypass, WeaponRangeSpec, AmmoRangeMod } from './types';
-import { findTrappingById, qualityInstance, qualityRefLabel, type TrappingData } from '../data';
+/** LDB 62 l.135, l.262 */
+import type { Weapon, WeaponEnchant, ArmourBypass, WeaponRangeSpec, AmmoRangeMod } from './types';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
+import type { TrappingResolver } from '../data/schemas/trappings.types';
 import { appliquerAtoutOptionnel } from './atoutsOptionnels';
 import { t } from '../i18n';
 import type { ManiementRetenu } from './weaponGroup';
 import type { TriggeredEffect } from './flowCore';
 import type { OpPassive } from './ops';
 import { isAtoutQuality, isUnbreakable, qualityIndice, resolveQualities } from './qualities/dispatch';
+import { qualityInstance } from '../data/schemas/catalogue/objets';
 import { longerThanShort } from './engagement';
 
-/** Dégâts d'arme encaissés EFFECTIFS (pour la pénalité) : l'Atout Solide(N) absorbe les N premiers
- *  Points de Dégâts sans pénalité (LDB 60 l.30). */
-function effectiveDamageTaken(w: Pick<Weapon, 'damageTaken' | 'qualities'>): number {
-  return Math.max(0, (w.damageTaken ?? 0) - (qualityIndice(w, 'solide') ?? 0));
+/** LDB 60 l.30 */
+function effectiveDamageTaken(w: Pick<Weapon, 'damageTaken' | 'qualities'>, cat: Catalogue): number {
+  return Math.max(0, (w.damageTaken ?? 0) - (qualityIndice(w, 'solide', cat) ?? 0));
 }
 
-/** Dégâts d'arme effectifs après réduction par `damageTaken` (la composante fixe positive est
- *  réduite, plancher 0 → BF+0 improvisée ; une composante négative — mains nues — est préservée).
- *  Lit la donnée STRUCTURÉE (`WeaponDamageSpec`) — zéro parsing de chaîne ; « Spécial » (literal) et « – » (aucun) → 0. */
-export function effectiveWeaponDamage(w: Weapon, force: { bf: number; passif: number }): number {
+/** LDB 62 l.135 ; LDB 85 l.35 ; LDB 21 l.33 */
+export function effectiveWeaponDamage(
+  w: Weapon,
+  force: { bf: number; passif: number },
+  cat: Catalogue = catalogueDuProcessus(),
+): number {
   const d = w.damage;
   const usesBF = 'plusBF' in d && d.plusBF;
   const passif = 'bfInclus' in d && d.bfInclus ? force.passif : 0; // LDB 85 l.35 ; LDB 21 l.33
   const flat = 'flat' in d ? d.flat : 0;
-  const dt = effectiveDamageTaken(w); // Solide(N) absorbe les N premiers points (LDB 60 l.30)
+  const dt = effectiveDamageTaken(w, cat);
   const reduced = flat >= 0 ? Math.max(0, flat - dt) : flat;
   return Math.max(0, (usesBF ? force.bf : 0) + passif + reduced);
 }
@@ -69,8 +70,7 @@ export function effectiveWeaponRange(weapon: { range?: WeaponRangeSpec | null },
  */
 export function applyEnchants(w: Weapon, enchants: WeaponEnchant[]): Weapon {
   if (!enchants.length) return w;
-  // `suppressEnchants` (VDM 05 Défaut) : les altérations qui le portent restent seules actives — les autres
-  // (les enchantements pré-existants de l'arme) sont neutralisées pour la durée.
+  // VDM 05
   const live = enchants.some((e) => e.suppressEnchants) ? enchants.filter((e) => e.suppressEnchants) : enchants;
   const out: Weapon = { ...w, qualities: [...(w.qualities ?? [])] };
   let dmgPlus = 0;
@@ -97,31 +97,27 @@ export function applyEnchants(w: Weapon, enchants: WeaponEnchant[]): Weapon {
   return out;
 }
 
-/** L'arme est-elle réduite à l'état improvisé (bonus de Dégâts à +0 par usure) ? */
-export function isImprovised(w: Pick<Weapon, 'damage' | 'damageTaken' | 'qualities'>): boolean {
+/** LDB 62 l.135 */
+export function isImprovised(
+  w: Pick<Weapon, 'damage' | 'damageTaken' | 'qualities'>,
+  cat: Catalogue = catalogueDuProcessus(),
+): boolean {
   if (!('flat' in w.damage)) return false; // « Spécial » (literal) et « – » (aucun) : jamais improvisé
   const flat = w.damage.flat;
-  const dt = effectiveDamageTaken(w);
-  return dt > 0 && flat >= 0 && flat - dt <= 0; // LDB 62 l.135 : réduits PAR les Dégâts reçus
+  const dt = effectiveDamageTaken(w, cat);
+  return dt > 0 && flat >= 0 && flat - dt <= 0;
 }
 
-/** Résolveur d'une Possession par id STABLE — même signature que `TrappingResolver` (engine/items). */
-type ResolveTrapping = (id: string) => TrappingData | undefined;
-
-/** Profil d'**Arme improvisée** LU DANS LA DONNÉE (entrée `arme-improvisee`, LDB 62 l.31) : Dégâts,
- *  Atouts et Allonge viennent du catalogue, comme `unarmedWeapon` le fait pour `mains-nues` — aucune
- *  valeur de table en dur. SOURCE UNIQUE partagée par l'usure (Dégâts à +0), la Lance de cavalerie hors
- *  Charge et le Bélier hors-porte (`effectiveWeapon`). Entrée absente = donnée cassée, BRUYANTE. */
-export function improvisedProfile(w: Weapon, resolveTrapping: ResolveTrapping = findTrappingById): Weapon {
-  const t = resolveTrapping('arme-improvisee');
+/** LDB 62 l.31, l.58, l.135 ; ADE II 08 l.249 */
+export function improvisedProfile(
+  w: Weapon,
+  resolveTrapping?: TrappingResolver,
+  cat: Catalogue = catalogueDuProcessus(),
+): Weapon {
+  const t = resolveTrapping === undefined
+    ? entreeDe('trappings', 'arme-improvisee', cat)
+    : resolveTrapping('arme-improvisee');
   if (!t?.damage) throw new Error('improvisedProfile : entrée de catalogue « arme-improvisee » absente ou sans profil d’arme (src/data/trappings.json).');
-  // `damageTaken`/`noFamilyQualities` sont des MÉCANIQUES de dérivation, pas des colonnes de la table :
-  // elles restent au code. `noFamilyQualities` porte « aucun autre Atout » (l.31) — sans lui,
-  // `resolveQualities` réinjecterait les qualités de FAMILLE du Groupe (ex. Rapide/Empaleuse d'Escrime).
-  // `subType`/`weaponGroup` restent INTACTS : `combatValue`/`talentDamageBonus` (lus par `subType`)
-  // doivent voir la MÊME Spé qu'avant improvisation (une arme usée reste de son Groupe pour la
-  // compétence, seules ses qualités changent). Une arme qui « n'est plus identifiable » perd aussi ses
-  // effets propres de catalogue (`passifDArme`, `onHitEffects`). LDB 62 l.135
   return {
     ...w,
     passifDArme: undefined,
@@ -144,46 +140,37 @@ export interface WeaponContext {
   mounted?: boolean;
   /** L'attaquant possède la Spécialisation de Corps à corps du Groupe de l'arme (`hasWeaponGroupSkill`). */
   hasGroupSkill?: boolean;
-  /** MODE de la Spé de Projectiles qui couvre le Groupe de l'arme (`weaponGroupSkillMode`) : `'degrade'`
-   *  déclenche la perte de tous les Atouts (Défauts conservés) d'une arme à distance utilisée hors de sa
-   *  Spé exacte — Arbalète/Lancer par toute autre Spé de Tir (LDB 62 l.184), Ingénierie par Poudre noire
-   *  (l.188). `'complet'`/`'aucun'` n'altèrent pas le profil ici. */
+  /** LDB 62 l.184, l.188 */
   groupSkillMode?: 'complet' | 'degrade' | 'aucun';
-  /** Combat « au contact » avec la cible (LDB 62 l.176, Option « Longueur d'arme ») : toute arme plus
-   *  longue que Courte y est traitée comme une Arme improvisée. Dérivé de `areInContact(attacker, target)`. */
+  /** LDB 62 l.176 */
   auContact?: boolean;
-  /** L'arme doit être résolue au profil d'**Arme improvisée** du fait du contexte (cible/situation) que
-   *  `effectiveWeapon` ne peut pas déduire seul. Posé par le funnel (`weaponContextOf`). Source actuelle :
-   *  Bélier (`ram`) hors-porte (ADE II 8 l.249, via `ramVsNonDoor`). */
+  /** ADE II 08 l.249 */
   improvised?: boolean;
-  /** Lance-harpon (ADE II 02 l.724) : la corde a été séparée de la flèche → profil dégradé (Portée 60,
-   *  perte de l'Atout Immobilisante). MODE DE TIR choisi par le joueur au moment de l'attaque (arbitrage
-   *  user #476), pas un événement subi — posé par le funnel (`weaponContextOf`) depuis le choix courant. */
+  /** ADE II 02 l.724 ; #476 */
   harpoonRopeCut?: boolean;
-  /** Maniement alternatif retenu (`maniementRetenu`) : ses `qualites` remplacent celles de même id de
-   *  l'arme, il en ôte `retire`. Posé par le funnel (`weaponContextOf`). AA 08 l.190 ; AA 08 l.314 ;
-   *  AA 08 l.343 */
+  /** AA 08 l.190, l.314, l.343 */
   maniement?: ManiementRetenu;
-  /** Le tireur n'a pas d'équipe (`sansEquipe`) : l'arme perd sa `perteSansEquipe` (`armeSansEquipe`). Posé par le
-   *  funnel (`weaponContextOf`). AA 10 l.148 ; ZI 13 l.193 */
+  /** AA 10 l.148 ; ZI 13 l.193 */
   sansEquipe?: boolean;
 }
 
-/** `presents` (tireur compris) ne fait pas une équipe. AA 10 l.148 ; ZI 13 l.193 */
+/** AA 10 l.148 ; ZI 13 l.193 */
 export function sansEquipe(presents: number): boolean {
   return presents <= 1;
 }
 
 /** Les retraits de qualités `o`, dits au joueur : « −Pointue », « tous ses Atouts disparaissent ». */
-export function retraitsDits(o: Pick<WeaponEnchant, 'removeQualities' | 'removeType'>): string[] {
+export function retraitsDits(
+  o: Pick<WeaponEnchant, 'removeQualities' | 'removeType'>,
+  cat: Catalogue = catalogueDuProcessus(),
+): string[] {
   return [
-    ...(o.removeQualities ?? []).map((id) => `−${qualityRefLabel({ id })}`),
+    ...(o.removeQualities ?? []).map((id) => `−${qualityRefLabel({ id }, cat)}`),
     ...(o.removeType ? [t(o.removeType === 'atout' ? 'op.frag.atoutsPerdus' : 'op.frag.defautsPerdus')] : []),
   ];
 }
 
-/** `w` tirée sans équipe : sa `perteSansEquipe` versée aux retraits que lit `resolveQualities`. AA 10 l.148 ;
- *  ZI 13 l.193 */
+/** AA 10 l.148 ; ZI 13 l.193 */
 export function armeSansEquipe(w: Weapon): Weapon {
   const perte = w.perteSansEquipe;
   if (!perte) return w;
@@ -194,16 +181,17 @@ export function armeSansEquipe(w: Weapon): Weapon {
   };
 }
 
-/** LDB 62 l.58,135,146-147,176,184,188 ; AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.724 ;
+/** LDB 62 l.58/135/147/176/184/188 ; AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.724 ;
  *  AA 10 l.148 ; ZI 13 l.193 */
-export function effectiveWeapon(arme: Weapon, ctx?: WeaponContext): Weapon {
-  const profil = appliquerAtoutOptionnel(arme);
+export function effectiveWeapon(arme: Weapon, ctx?: WeaponContext, cat: Catalogue = catalogueDuProcessus()): Weapon {
+  const profil = appliquerAtoutOptionnel(arme, undefined, cat);
   const w = ctx?.sansEquipe ? armeSansEquipe(profil) : profil;
-  if (isImprovised(w)) return improvisedProfile(w); // LDB 62 l.135
-  if (ctx?.charged === false && w.capabilities?.improvisedWithoutCharge) return improvisedProfile(w); // LDB 62 l.58 ; AA 08 l.212
+  if (isImprovised(w, cat)) return improvisedProfile(w, undefined, cat); // LDB 62 l.135
+  // LDB 62 l.58 ; AA 08 l.212
+  if (ctx?.charged === false && w.capabilities?.improvisedWithoutCharge) return improvisedProfile(w, undefined, cat);
   // LDB 62 l.176
-  if (ctx?.auContact && longerThanShort(w)) return improvisedProfile(w);
-  if (ctx?.improvised) return improvisedProfile(w); // ADE II 8 l.249
+  if (ctx?.auContact && longerThanShort(w)) return improvisedProfile(w, undefined, cat);
+  if (ctx?.improvised) return improvisedProfile(w, undefined, cat); // ADE II 08 l.249
   // ADE II 02 l.724
   if (ctx?.harpoonRopeCut) return { ...w, range: 60, qualities: w.qualities.filter((q) => q.id !== 'immobilisante') };
   // AA 08 l.190 ; AA 08 l.314 ; AA 08 l.343
@@ -220,31 +208,26 @@ export function effectiveWeapon(arme: Weapon, ctx?: WeaponContext): Weapon {
   // LDB 62 l.146-147
   if (ctx?.hasGroupSkill === false && manie.subType === 'fleau') return { ...manie, qualities: [{ id: 'dangereuse' }], noFamilyQualities: true };
 
-  // LDB 62 l.184,188
+  // LDB 62 l.184/188
   if (ctx?.groupSkillMode === 'degrade') {
-    const kept = resolveQualities(manie).filter((r) => !isAtoutQuality(r.id)).map((r) => r.instance);
+    const kept = resolveQualities(manie, cat).filter((r) => !isAtoutQuality(r.id, cat)).map((r) => r.instance);
     return { ...manie, qualities: kept, noFamilyQualities: true };
   }
   return manie;
 }
 
-/** Inflige 1 point de Dégât à l'arme (sauf Incassable, LDB 62 l.262) ; rend s'il a porté. */
-export function damageWeapon(w: Weapon): boolean {
-  if (isUnbreakable(w)) return false;
+/** LDB 62 l.135, l.262 */
+export function damageWeapon(w: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (isUnbreakable(w, cat)) return false;
   w.damageTaken = (w.damageTaken ?? 0) + 1;
   return true;
 }
 
-/** Seuil de Sauvegarde (1d10 ≥ seuil ⇒ l'arme résiste) contre une cassure instantanée pour une arme
- *  Solide(N) : 9+ pour N=1, amélioré de 1 par Indice (8+ pour N=2…), LDB 60 l.30. null si non Solide. */
-export function solideSaveThreshold(w: Weapon): number | null {
-  const n = qualityIndice(w, 'solide');
+/** LDB 60 l.30 */
+export function solideSaveThreshold(w: Weapon, cat: Catalogue = catalogueDuProcessus()): number | null {
+  const n = qualityIndice(w, 'solide', cat);
   return n && n > 0 ? 10 - n : null;
 }
 
-/** Ce seuil est-il IMPERDABLE ? `1` (ou moins) : aucun résultat d'un 1d10 ne le rate. Conséquence
- *  mécanique d'un Indice de Solide ≥ 9, que `LDB 60 l.30` autorise (« Cet Atout peut être pris
- *  plusieurs fois. Chaque fois qu'il est pris, le Test de Sauvegarde est amélioré de 1 ») sans borner
- *  l'amélioration. Lu par la porte — qui n'ouvre PAS un dé qui ne décide rien — et par l'écriture de
- *  l'usure — qui sauve alors sans dé : UNE définition, deux consommateurs. */
+/** LDB 60 l.30 */
 export const sauvegardeImperdable = (seuil: number): boolean => seuil <= 1;

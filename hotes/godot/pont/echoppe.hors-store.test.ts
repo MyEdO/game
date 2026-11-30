@@ -14,6 +14,7 @@ import { withBourseMoney } from '../../../src/engine/bourse';
 import { combattantDeTest } from '../../../src/engine/combattantDeTest.testkit';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { ecrireLaSauvegarde } from '../../../src/hote/sauvegardes';
+import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { surUnBancHorsTest } from '../../../src/noyau/banc.testkit';
 import { applyEffects } from '../../../src/noyau/combatEffects';
 import { catalogEntryOf } from '../../../src/noyau/merchantFlow';
@@ -129,7 +130,7 @@ describe('le Marchandage joué par le pont', () => {
   });
 });
 
-describe('les contacts de Guilde par le pont (LDB 68 l.46–48)', () => {
+describe('les contacts de Guilde par le pont (LDB 68 l.46-48)', () => {
   it('joue les boutons de l’étal, du choix de Guilde et des deux jets, puis rend l’étal', () => {
     const { sauvegarde, echec } = surUnBancHorsTest((banc) => {
       const g = banc.getState;
@@ -154,7 +155,7 @@ describe('les contacts de Guilde par le pont (LDB 68 l.46–48)', () => {
 
     const { pont, appel, stockage } = table();
     ouvert = pont;
-    expect(ecrireLaSauvegarde(stockage, 1, sauvegarde)).toBe(true);
+    expect(ecrireLaSauvegarde(stockage, contenuDeTest, 1, sauvegarde)).toBe(true);
     let s = drainer(appel, appel('charger', { charger: 1 })).suite;
     const article = () => Object.values(corps(s)).filter((e) => e.id.startsWith('etal/'))
       .flatMap(boutons).find((b) => b.id === echec.id);

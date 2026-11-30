@@ -7,26 +7,18 @@
  */
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeLancement, type PartieOuverte } from './partie';
-import { TAILLE_DU_GROUPE_DE_TEST } from '../noyau/banc.testkit';
-import { jouerLaRencontre, type IssueDeRencontre, type RencontreClose } from './rencontre';
+import { JEU_DE_TEST } from '../noyau/banc.testkit';
+import { jouerLaRencontre, type EcouteDeLaRencontre, type IssueDeRencontre, type RencontreClose } from './rencontre';
 import { buildScene, type EncounterSpec } from '../noyau/mapSpec';
 import type { CustomStatblock } from '../engine/statblock';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
-import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { recomputeLoadout } from '../engine/items';
+import { groupeAuSeuilDeCorruption, heros, poserLHorreurDeTest, HORREUR_DE_TEST } from '../noyau/herosDeRencontre.testkit';
 import { chebyshev } from '../engine/grid';
 import { REPORT_DE_COMBATTANT } from '../engine/persistence';
-import { EVT, fenetreDuJeu, footprintN, type Cadence, type Combatant } from '../noyau/index';
+import { EVT, fenetreDuJeu, footprintN, type Cadence, type Combatant, type Intention, type ResultatDeLAppel } from '../noyau/index';
 import { cadence } from '../engine/cadence';
-import { ruleOverrides } from '../engine/policy';
-
-/** Un héros du groupe au profil `cc` en Capacité de Combat et de Tir, qui porte les objets `trappings`. */
-function heros(id: string, cc: number, trappings: readonly string[], over: Partial<Combatant> = {}): Combatant {
-  const h = combattantDeTest({ id, label: id, kind: 'heros', characteristics: { 'capacite-de-combat': cc, 'capacite-de-tir': cc, endurance: 40, force: 40 }, fate: 2, ...over });
-  h.items = trappings.map((t) => itemFromTrappingById(t, idsDeTest)!);
-  recomputeLoadout(h);
-  return h;
-}
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** La rencontre `id` des créatures `ennemis`, à l'est de l'arène. */
 const rencontre = (id: string, ennemis: readonly string[]): EncounterSpec => ({ id, enemies: ennemis.map((creature, i) => ({ creature: { id: creature }, pos: { x: 11, y: 2 + 2 * i } })) });
@@ -34,7 +26,7 @@ const rencontre = (id: string, ennemis: readonly string[]): EncounterSpec => ({ 
 /** Ouvre en cadence `cadence` le combat direct du `groupe` contre la première des `rencontres` d'une arène en plein
  *  jour. */
 function ouvrir(graine: number, groupe: Combatant[], ennemis: readonly string[], cadence: Cadence = 'auto', rencontres: EncounterSpec[] = [rencontre('rencontre', ennemis)]) {
-  return ouvrirLeLancement({ graine, regles: {}, cadence, desFixes: false }, TAILLE_DU_GROUPE_DE_TEST, () => ({
+  return ouvrirLeLancement({ graine, regles: {}, cadence, desFixes: false }, JEU_DE_TEST, () => ({
     party: groupe, projet: null, combatDirect: rencontres[0].id,
     scene: buildScene({ id: 'arene', label: 'Arène', size: [14, 8], terrain: 'herbe', heroStart: [2, 4], ambientLight: 'jour', encounters: rencontres }),
   }), () => {});
@@ -42,10 +34,10 @@ function ouvrir(graine: number, groupe: Combatant[], ennemis: readonly string[],
 
 /** Joue la rencontre ouverte jusqu'à son issue ; rend l'issue, le groupe d'avant la rencontre et l'état d'après, la
  *  partie fermée. */
-function jouer(o: ReturnType<typeof ouvrir>) {
+function jouer(o: ReturnType<typeof ouvrir>, ecoute?: EcouteDeLaRencontre) {
   try {
     const avant = structuredClone(o.partie.etat().party);
-    const issue = jouerLaRencontre(o, o.lancement);
+    const issue = jouerLaRencontre(o, [o.lancement], ecoute);
     return { issue, avant, apres: o.partie.etat() };
   } finally {
     o.partie.fermer();
@@ -105,7 +97,7 @@ describe('jouerLaRencontre (#4829)', () => {
       rencontre('r2', ['jeune-gobelin']),
     ]);
     try {
-      expect(close(jouerLaRencontre(o, o.lancement)).issue).toBe('victoire');
+      expect(close(jouerLaRencontre(o, [o.lancement])).issue).toBe('victoire');
       expect(o.partie.etat().battle?.over, 'la rencontre suivante n’est pas ouverte').toBeNull();
       expect(close(jouerLaRencontre(o)).issue).toBe('victoire');
       expect(o.partie.etat().battle).toBeNull();
@@ -121,12 +113,43 @@ describe('jouerLaRencontre (#4829)', () => {
   });
 
   it('sans rencontre ouverte, l’appel se refuse en `validation`', () => {
-    const o = ouvrirLeLancement({ graine: 1, regles: {}, cadence: 'auto', desFixes: false }, TAILLE_DU_GROUPE_DE_TEST, () => ({ party: [heros('h1', 30, [])], projet: null, scene: buildScene({ id: 'arene', label: 'Arène', size: [6, 6], heroStart: [2, 2] }) }), () => {});
+    const o = ouvrirLeLancement({ graine: 1, regles: {}, cadence: 'auto', desFixes: false }, JEU_DE_TEST, () => ({ party: [heros('h1', 30, [])], projet: null, scene: buildScene({ id: 'arene', label: 'Arène', size: [6, 6], heroStart: [2, 2] }) }), () => {});
     try {
-      expect(() => jouerLaRencontre(o, o.lancement)).toThrow(expect.objectContaining({ categorie: 'validation', message: 'aucune rencontre ouverte' }));
+      expect(() => jouerLaRencontre(o, [o.lancement])).toThrow(expect.objectContaining({ categorie: 'validation', message: 'aucune rencontre ouverte' }));
     } finally {
       o.partie.fermer();
     }
+  });
+});
+
+describe('l’hôte écoute la rencontre et répond à ses choix sans défaut (#4904)', () => {
+  poserLHorreurDeTest();
+
+  it('chaque résultat que la rencontre reçoit passe par l’écoute, dans l’ordre, avant ses jetons', () => {
+    const o = ouvrir(1, [heros('h1', 60, ['epee-batarde']), heros('h2', 60, ['epee-batarde'])], ['jeune-gobelin']);
+    const programmes: ResultatDeLAppel[] = [];
+    const ecoutes: ResultatDeLAppel[] = [];
+    const tenue = { ...o, jetons: { ...o.jetons, programmes: (r: ResultatDeLAppel) => { programmes.push(r); expect(ecoutes[ecoutes.length - 1], 'un résultat repris avant d’être écouté').toBe(r); return o.jetons.programmes(r); } } };
+    try {
+      close(jouerLaRencontre(tenue, [o.lancement], { ecouter: (r) => { ecoutes.push(r); } }));
+    } finally {
+      o.partie.fermer();
+    }
+    expect(ecoutes[0]).toBe(o.lancement);
+    expect(ecoutes).toEqual(programmes);
+    expect(ecoutes.some((r) => r.evenements.some((e) => e.type === 'emis' && e.evt === EVT.ANIM_ATTACK)), 'l’écoute ne voit aucun coup').toBe(true);
+  });
+
+  it('« Je te renie ! » ouvert : la rencontre joue le choix que l’hôte rend, puis va à son issue ; sans réponse, elle s’arrête en impasse sur cette fenêtre', () => {
+    const vues: string[] = [];
+    const repondu = jouer(ouvrir(1, groupeAuSeuilDeCorruption(), [HORREUR_DE_TEST]), {
+      choisir: (f) => { vues.push(f.cle); return f.cle === 'renier' ? ({ type: 'fenetreChoisir', args: ['renier', 'renier', false] } as unknown as Intention) : null; },
+    });
+    expect(vues, 'la fenêtre du renoncement ne s’est pas ouverte').toContain('renier');
+    expect(close(repondu.issue).issue).toBe('victoire');
+    expect(repondu.apres.party.find((h) => h.id === 'h1')!.mutations ?? [], 'la mutation n’est pas venue').not.toHaveLength(0);
+
+    expect(jouer(ouvrir(1, groupeAuSeuilDeCorruption(), [HORREUR_DE_TEST])).issue).toEqual({ issue: 'impasse', fenetre: 'renier' });
   });
 });
 
@@ -177,7 +200,7 @@ it('rejoue la graine 1028 du roguelite : les cavaliers fuient par un trajet cont
   });
   const o = ouvrirLeLancement(
     { graine: 1028, regles: { 'armure-regles-rapides': true }, cadence: 'auto', desFixes: false },
-    TAILLE_DU_GROUPE_DE_TEST,
+    JEU_DE_TEST,
     () => ({ party: cavaliers, projet: null, scene }),
     () => {},
   );
@@ -187,34 +210,25 @@ it('rejoue la graine 1028 du roguelite : les cavaliers fuient par un trajet cont
     });
     o.partie.etat().lancerLeCombat('rencontre');
     const debut = o.partie.relever();
-    const lancement = { ...debut, evenements: [...o.lancement.evenements, ...debut.evenements] };
     const combattants = o.partie.etat().battle!.combatants;
     expect(combattants.filter((c) => c.riderId).map((c) => footprintN(c))).toEqual([2, 2, 2]);
     const ids = new Set(cavaliers.map((c) => c.id));
     const position = new Map(combattants.filter((c) => ids.has(c.id)).map((c) => [c.id, { ...c.pos! }]));
     let trajets = 0;
-    const oEcoute = {
-      ...o,
-      jetons: {
-        ...o.jetons,
-        reprendre(id: number) {
-          const resultat = o.jetons.reprendre(id);
-          for (const e of resultat.evenements) {
-            if (e.type !== 'emis' || e.evt !== EVT.ANIM_MOVE || !ids.has(e.payload.id)) continue;
-            const { id: cavalier, path } = e.payload;
-            expect(path[0], `départ annoncé de ${cavalier}`).toEqual(position.get(cavalier));
-            expect(path.length).toBeGreaterThan(1);
-            expect(path.slice(1).every((caseSuivante, i) => chebyshev(path[i], caseSuivante) === 1), `trajet de ${cavalier}`).toBe(true);
-            trajets++;
-          }
-          for (const c of o.partie.etat().battle?.combatants ?? []) {
-            if (ids.has(c.id) && c.pos) position.set(c.id, { ...c.pos });
-          }
-          return resultat;
-        },
-      },
+    const ecouter = (resultat: ResultatDeLAppel) => {
+      for (const e of resultat.evenements) {
+        if (e.type !== 'emis' || e.evt !== EVT.ANIM_MOVE || !ids.has(e.payload.id)) continue;
+        const { id: cavalier, path } = e.payload;
+        expect(path[0], `départ annoncé de ${cavalier}`).toEqual(position.get(cavalier));
+        expect(path.length).toBeGreaterThan(1);
+        expect(path.slice(1).every((caseSuivante, i) => chebyshev(path[i], caseSuivante) === 1), `trajet de ${cavalier}`).toBe(true);
+        trajets++;
+      }
+      for (const c of o.partie.etat().battle?.combatants ?? []) {
+        if (ids.has(c.id) && c.pos) position.set(c.id, { ...c.pos });
+      }
     };
-    close(jouerLaRencontre(oEcoute, lancement));
+    close(jouerLaRencontre(o, [o.lancement, debut], { ecouter }));
     expect(trajets).toBeGreaterThan(0);
     expect(o.partie.etat().battle).toBeNull();
   } finally {
@@ -230,7 +244,7 @@ function jouerEtRelever(o: PartieOuverte): { issue: IssueDeRencontre; combat: un
   let combat: unknown[] = [];
   const desabonner = o.partie.abonner((e) => { if (e.battle) combat = [...e.battle.log]; });
   try {
-    return { issue: jouerLaRencontre(o, o.lancement), combat };
+    return { issue: jouerLaRencontre(o, [o.lancement]), combat };
   } finally {
     desabonner();
   }
@@ -266,13 +280,13 @@ describe('deux parties ouvertes, une branchée (#4862)', () => {
     const a = ouvrir(1, groupe(), ['jeune-gobelin'], 'manuel');
     const etatDeA = a.partie.etat();
     const fenetreDeA = fenetreDuJeu(etatDeA)?.cle ?? null;
-    const b = ouvrirLeLancement({ graine: 2, regles: { 'magie-vdm-incantation': true }, cadence: 'auto', desFixes: false }, TAILLE_DU_GROUPE_DE_TEST, () => ({
+    const b = ouvrirLeLancement({ graine: 2, regles: { 'magie-vdm-incantation': true }, cadence: 'auto', desFixes: false }, JEU_DE_TEST, () => ({
       party: groupe(), projet: null, scene: buildScene({ id: 'arene', label: 'Arène', size: [6, 6], heroStart: [2, 2] }),
     }), () => {});
     try {
-      expect([cadence(), ruleOverrides()]).toEqual(['auto', { 'magie-vdm-incantation': true }]);
+      expect([cadence(), catalogueDuProcessus().regles]).toEqual(['auto', { 'magie-vdm-incantation': true }]);
       expect(a.partie.etat(), 'la partie suspendue a changé').toBe(etatDeA);
-      expect([cadence(), ruleOverrides(), fenetreDuJeu(a.partie.etat())?.cle ?? null]).toEqual(['manuel', {}, fenetreDeA]);
+      expect([cadence(), catalogueDuProcessus().regles, fenetreDuJeu(a.partie.etat())?.cle ?? null]).toEqual(['manuel', {}, fenetreDeA]);
       expect(a.partie.relever(), 'la partie suspendue a capté les événements de l’autre').toEqual({ issue: 'appliquee', evenements: [], journal: [] });
       b.partie.etat();
       a.partie.fermer();

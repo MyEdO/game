@@ -3,7 +3,7 @@
  * le pont Godot ouvrent par l'id du scénario : son en-tête et son ouverture sur `ouvrirLeLancement` (`partie.ts`). Un
  * hôte qui lance ses propres combats n'importe que `partie.ts` (#4836).
  */
-import { ErreurDeGeste, nouvellesEntrees, ouvrirLeLancement, type EntreesDeLEntete, type PartieOuverte } from './partie';
+import { ErreurDeGeste, nouvellesEntrees, ouvrirLeLancement, type EntreesDeLEntete, type JeuOuvert, type PartieOuverte } from './partie';
 import type { EntreesDeLaPartie } from '../noyau/index';
 import { lancementDuScenario, type TestScenario } from '../scenes/test-scenarios/_shared';
 
@@ -26,9 +26,10 @@ export function nouvelEntete(catalogue: readonly TestScenario[], scenario: strin
   return { scenario, ...nouvellesEntrees(options) };
 }
 
-/** Ouvre la partie de l'en-tête au groupe de `tailleDuGroupe` héros que le jeu déclare : son scénario, pris au
- *  catalogue `catalogue`, lancé par le constructeur unique du lancement (`lancementDuScenario`, `ouvrirLeLancement`). */
-export function ouvrirLaPartie(catalogue: readonly TestScenario[], tailleDuGroupe: number, entete: Entete, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieOuverte {
+/** Ouvre la partie de l'en-tête sur ce que le jeu `jeu` déclare : son scénario, pris au
+ *  catalogue `catalogue`, sous les règles de l'en-tête et, par-dessus, celles du scénario, lancé par le constructeur
+ *  unique du lancement (`lancementDuScenario`, `ouvrirLeLancement`). */
+export function ouvrirLaPartie(catalogue: readonly TestScenario[], jeu: JeuOuvert, entete: Entete, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieOuverte {
   const scenario = scenarioDeTest(catalogue, entete.scenario);
-  return ouvrirLeLancement(entete, tailleDuGroupe, (idNeuf) => lancementDuScenario(scenario, idNeuf), persisterLeHeros, premierJeton);
+  return ouvrirLeLancement({ ...entete, regles: { ...entete.regles, ...scenario.rules } }, jeu, (idNeuf, cat) => lancementDuScenario(scenario, idNeuf, cat), persisterLeHeros, premierJeton);
 }

@@ -25,6 +25,7 @@ import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { lancerLeScenario } from './lancementDeScenario';
 import { capEnCombat, coquesDeLaScene, provenanceDesNavires } from './planDeNavire';
 import { nomDe } from '../engine/nom';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -93,7 +94,7 @@ describe('virerLeNavire (action store) — vire le cap, branché aux arcs', () =
 });
 
 it('la barge de l’embuscade garde le cap de ses ponts pendant un geste d’orientation ou de navigation (#3835)', () => {
-  lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(embuscadeFluviale, idsDeTest));
+  lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(embuscadeFluviale, idsDeTest, banc.getState().catalogue));
   const id = 'enemy-enc-fluvial-5';
   const avant = banc.getState();
   expect(avant.facing[id]).toBeUndefined();
@@ -358,8 +359,8 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
       const res = rollShipManeuver(() => banc.getState(), 'ship', imposee)!;
       expect(res.refus).toBe(attendu);
       applyShipManeuver(() => banc.getState(), banc.setState, 'ship', res, 2);
-      expect(banc.getState().journal.map((e) => e.texte)).toContain(attendu);
-      expect(banc.getState().journal.map((e) => e.texte)).toContain(t('shipManv.failLine', { helmsman: imposee ? nomDe(sansVoile) : t('shipManv.crewFallback'), ship: nomDe(ship2()), dr: res.dr }));
+      expect(banc.getState().journal.map((e) => texteDe(e))).toContain(attendu);
+      expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('shipManv.failLine', { helmsman: imposee ? nomDe(sansVoile) : t('shipManv.crewFallback'), ship: nomDe(ship2()), dr: res.dr }));
     }
   });
 

@@ -4,7 +4,7 @@
 import {
   epreuveTentable,
   etatInitialDuJeu,
-  jouerLeCombat,
+  combattreEnAuto,
   jouerLEpreuve,
   partiesDuTest,
   isConditionLocked,
@@ -14,6 +14,8 @@ import {
   auHameau,
   gesteDeDormir,
   gesteDUnJour,
+  gainDePX,
+  opsSurLeGroupe,
   JOURNEE_AU_VILLAGE,
   VILLAGE,
   gesteDeLObjet,
@@ -68,7 +70,7 @@ import {
   roleDe,
 } from './valeurs';
 import { Etat, Heros, Salle, renouvelerLesCandidats } from './etat';
-import { auNoyau, auNoyauSur, bourseDe, choisir, enCouronnes, heros, mouvoirLaBourse, noter, remplacer, tirer } from './outils';
+import { auComptoir, auNoyau, auNoyauSur, bourseDe, choisir, enCouronnes, heros, mouvoirLaBourse, noter, remplacer, tirer } from './outils';
 import { voir } from './quete';
 import { qualiteDeLaChambre } from './village';
 import { redigerLEntree } from '../../../../src/hote/journal';
@@ -348,18 +350,20 @@ export function agirDansLaSalle(e: Etat, action: ActionDeSalle, herosId?: string
   return { titre: s.titre, lignes, epreuve, combatAVenir: true };
 }
 
-/** Le groupe valide combat les `ennemis` (`jouerLeCombat`) : chacun revient tel que le noyau le laisse, les morts sont
- *  enterrés. Une impasse ou une défaite ramène le groupe au hameau : `fin` est alors le récit de la rencontre. */
-function combattre(e: Etat, ennemis: string[]): { issue: IssueDuCombat; lignes: string[]; fin?: RecitDeSalle } {
+/** Le groupe valide combat les `ennemis` (`combattreEnAuto`), la victoire lui octroyant son `butin` : chacun revient tel
+ *  que le noyau le laisse, les morts sont enterrés. Une impasse ou une défaite ramène le groupe au hameau : `fin` est
+ *  alors le récit de la rencontre. */
+function combattre(e: Etat, ennemis: string[], butin?: Money): { issue: IssueDuCombat; lignes: string[]; fin?: RecitDeSalle } {
   const d = destinationCourante(e)!;
   const groupe = herosDuGroupe(e);
-  const issue = jouerLeCombat(ordreDEntree(groupe.filter(valide)).map((h) => h.c), ennemis, e.graine++, d.lumiere);
+  const victoire = butin && toBrass(butin) ? { kind: 'effet' as const, effet: { type: 'giveMoney' as const, montant: butin } } : undefined;
+  const issue = combattreEnAuto(ordreDEntree(groupe.filter(valide)).map((h) => h.c), ennemis, e.graine++, d, victoire);
   remplacer(groupe, issue.groupe);
   for (const h of groupe) if (issue.morts.includes(h.c.id)) h.c.dead = true;
   if (issue.issue === 'impasse') {
     return { issue, lignes: [], fin: { titre: 'Retraite', combat: issue, fin: 'defaite', lignes: ['Le combat s’enlise ; le groupe décroche en bon ordre.', ...rentrer(e, false)] } };
   }
-  if (issue.issue === 'defaite') return { issue, lignes: [], fin: { titre: 'Déroute', combat: issue, fin: 'defaite', lignes: terminerEnDeroute(e, issue.destinDepense) } };
+  if (issue.issue === 'defaite') return { issue, lignes: [], fin: { titre: 'Déroute', combat: issue, fin: 'defaite', lignes: terminerEnDeroute(e, issue) } };
   const morts = groupe.filter((h) => h.c.dead);
   enterrer(e, morts);
   return { issue, lignes: morts.map((h) => `${h.c.label} est tombé·e. Son corps est ramené au hameau.`) };
@@ -386,11 +390,10 @@ export function avancer(e: Etat): RecitDeSalle | null {
     return c.fin ?? franchir(e, { titre: EPREUVES[salle.type as SalleAJet].titre, lignes: c.lignes, combat: c.issue });
   }
   const rng = tirer(e);
-  const c = combattre(e, salle.ennemis);
-  if (c.fin) return c.fin;
   const { facteur, ecart } = BUTIN_DES_SALLES;
   const or = Math.round((d.or * facteur[salle.type as keyof typeof facteur] * rng.int(ecart.min, ecart.max)) / 100);
-  mouvoirLaBourseDuGroupe(e, enCouronnes(or), 1);
+  const c = combattre(e, salle.ennemis, enCouronnes(or));
+  if (c.fin) return c.fin;
   if (salle.type === 'elite') x.trophees += rng.int(1, 100) <= TROPHEES.elite ? 1 : 0;
   const lignes = [`Butin : ${or} CO · ${PX_PAR_SALLE[salle.type]} PX chacun.`, ...c.lignes];
   return franchir(e, { titre: salle.type === 'boss' ? 'Le cœur du mal' : salle.type === 'elite' ? 'Un adversaire redoutable' : 'Embuscade', lignes, combat: c.issue });
@@ -404,7 +407,7 @@ function franchir(e: Etat, recit: RecitDeSalle, journee: 'a-passer' | 'nuit' = '
   const salle = x.salles[x.index];
   const px = PX_PAR_SALLE[salle.type];
   x.px += px;
-  for (const h of herosDuGroupe(e)) h.c.xp = (h.c.xp ?? 0) + px;
+  if (px && herosDuGroupe(e).length) auComptoir(e, herosDuGroupe(e), gainDePX(px), d.nom);
   salle.faite = true;
   delete salle.ouverte;
   x.index++;
@@ -458,18 +461,23 @@ function enterrer(e: Etat, morts: readonly Heros[]): void {
   mouvoirLaBourse(e, survivants.length ? survivants : e.roster, fromBrass(toBrass(bourseDe(morts)) - perdu), 1, lieu);
 }
 
-/** Déroute : le butin est perdu. Chaque héros laissé pour mort brûle un point de Destin pour en réchapper ; sans
- *  Destin, il ne revient pas. Qui en a déjà brûlé un pendant la rencontre (« Meurs un autre jour ») ne paie pas deux
- *  fois. Les perdus enterrés (`enterrer`), le groupe rend le gain de l'expédition (`gainDeLExpedition`). LDB 17 l.31. */
-function terminerEnDeroute(e: Etat, destinDepense: Readonly<Record<string, number>>): string[] {
+/** Déroute : le butin est perdu. Chaque héros encore en vie fait face à la mort (op `kill`), sauf celui que le Destin a
+ *  déjà mis hors de la rencontre (sortie `destin`) ; les perdus enterrés (`enterrer`), le groupe rend le gain de
+ *  l'expédition (`gainDeLExpedition`). LDB 17 l.31-33 */
+function terminerEnDeroute(e: Etat, issue: Pick<IssueDuCombat, 'destinDepense' | 'sorties'>): string[] {
   const lignes = ['Le groupe est submergé. Le butin de l’expédition est perdu.'];
+  const groupe = herosDuGroupe(e);
+  const tombes = groupe.filter((h) => h.c.dead);
+  const sauves = groupe.filter((h) => !h.c.dead && issue.sorties[h.c.id] === 'destin');
+  const laisses = groupe.filter((h) => !tombes.includes(h) && !sauves.includes(h));
+  if (laisses.length) auComptoir(e, laisses, opsSurLeGroupe([{ op: 'kill' }]), destinationCourante(e)!.nom);
   const perdus: Heros[] = [];
-  for (const h of herosDuGroupe(e)) {
-    if (h.c.dead) { lignes.push(`${h.c.label} ne revient pas.`); perdus.push(h); continue; }
-    if ((destinDepense[h.c.id] ?? 0) > 0) { lignes.push(`${h.c.label} a échappé à la mort pendant le combat (Destin −1, reste ${h.c.fate}).`); continue; }
-    if ((h.c.fate ?? 0) <= 0) { lignes.push(`${h.c.label}, sans plus de Destin, ne revient pas.`); perdus.push(h); continue; }
-    h.c.fate = (h.c.fate ?? 0) - 1;
-    lignes.push(`${h.c.label} échappe de peu à la mort et rampe jusqu’au hameau (Destin −1, reste ${h.c.fate}).`);
+  for (const h of groupe) {
+    const brule = (issue.destinDepense[h.c.id] ?? 0) + (laisses.includes(h) ? 1 : 0);
+    if (tombes.includes(h)) { lignes.push(`${h.c.label} ne revient pas.`); perdus.push(h); }
+    else if (sauves.includes(h)) lignes.push(`${h.c.label} a échappé à la mort pendant le combat (Destin −${brule}, reste ${h.c.fate}).`);
+    else if (h.c.dead) { lignes.push(`${h.c.label}, sans plus de Destin, ne revient pas.`); perdus.push(h); }
+    else lignes.push(`${h.c.label} échappe de peu à la mort et rampe jusqu’au hameau (Destin −${brule}, reste ${h.c.fate}).`);
   }
   enterrer(e, perdus);
   mouvoirLaBourseDuGroupe(e, gainDeLExpedition(e), -1);
@@ -493,9 +501,9 @@ export function rentrer(e: Etat, reussie: boolean): string[] {
   const lignes = [`Retour à Grisefosse${jours ? ` après ${jours} jour${jours > 1 ? 's' : ''}` : ', sans avoir franchi une salle'} : ${formatMoney(gain)}${x.trophees ? `, ${x.trophees} trophée${x.trophees > 1 ? 's' : ''}` : ''}${x.px ? ` ; ${x.px} PX chacun` : ''}.`];
   noter(e, `${d.nom} : ${reussie ? 'expédition réussie' : toBrass(gain) ? 'retour prudent' : 'déroute'}. ${lignes[0]}`);
   const partis = new Set(x.groupe);
-  const sortie: Applique = { lignes: [], faits: [] };
+  const sortie: Applique = [];
   for (const h of herosDuGroupe(e)) purgerEtats(h.c, (c) => !DURABLES.has(c.id) && !isConditionLocked(c, h.c), sortie);
-  lignes.push(...sortie.lignes.map((l) => redigerLEntree(l)));
+  lignes.push(...sortie.flatMap((l) => redigerLEntree(l) ?? []));
   e.expedition = null;
   if (jours) passerDesJours(e, jours, partis);
   voir(e, 'retour');
@@ -548,9 +556,9 @@ function passerDesJours(e: Etat, jours: number, absents: Set<string>): void {
   e.jour += jours;
   for (const h of [...e.roster]) {
     if (absents.has(h.c.id)) continue;
-    const sortie: Applique = { lignes: [], faits: [] };
+    const sortie: Applique = [];
     purgerEtats(h.c, (c) => !DURABLES.has(c.id) && !isConditionLocked(c, h.c), sortie);
-    if (sortie.lignes.length) noter(e, sortie.lignes.map((l) => redigerLEntree(l)).join(' '));
+    if (sortie.length) noter(e, sortie.flatMap((l) => redigerLEntree(l) ?? []).join(' '));
     const nuits = Math.min(jours, h.sejour?.reste ?? 0);
     const lignes: string[] = [];
     const auNoyauAu = (gestes: Geste[], place: Place) => { if (gestes.length) lignes.push(...auNoyauSur(e, [h], gestes, place).journal); };

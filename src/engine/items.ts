@@ -70,6 +70,8 @@ import {
 export type { TrappingResolver } from '../data/apparencesObjets';
 import type { TrappingResolver } from '../data/apparencesObjets';
 import type { EntityAppearance } from './authoringAppearance';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { slugId } from '../data/schemas/slug';
 import { localisationsDeLoc } from './classementDeTrait';
 import { LOCALISATIONS_DE_COUP } from './localisations';
@@ -623,13 +625,14 @@ export function itemFromGive(give: DonDObjet, idNeuf: FabriqueDId, source?: Effe
 }
 
 /** Paramètres de construction d'une instance d'objet. */
-type DonDObjet = { trappingId?: string; custom?: string; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[] };
+type DonDObjet = { trappingId?: string; custom?: string; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[]; price?: Money };
 
 /** Le gabarit de l'objet d'un Effet `giveTrapping` : la couture de `itemFromGive`, sans uid. */
 function gabaritDuDon(give: DonDObjet, source: EffectSource | undefined, resolveTrapping: TrappingResolver, contexte?: ContexteDeNaissanceDObjet): GabaritDObjet {
   const it = (give.trappingId ? gabaritDObjet(give.trappingId, resolveTrapping) : null) ?? gabaritCustom(give.custom ?? give.trappingId ?? 'Objet');
   if (source) it.source = source;
   if (give.teinte) it.teinte = give.teinte.id;
+  if (give.price) it.price = give.price;
   it.qualities = withGiveQualities(it.qualities, give);
   return deciderApparenceALaNaissance(it, contexte, resolveTrapping, give.apparence);
 }
@@ -767,14 +770,12 @@ export function isOffHandEligible(it: ItemInstance): boolean {
   return hasQuality(it, 'pistolet'); // Atout Pistolet (qualities.json id) — seule arme à distance utilisable de la 2nde main
 }
 
-/** Couche de PORT d'une pièce d'armure (LDB 63) : le « Cuir souple » « peut être porté sans pénalité
- *  sous n'importe quelle autre Armure » (l.60) ; une armure Flexible « peut être portée sous une
- *  couche d'armure non Flexible » (l.74) ; le reste forme la couche extérieure rigide.
- *  Une seule pièce par couche et par localisation. */
 export type ArmourLayer = 'souple' | 'flexible' | 'rigide';
-export function armourLayer(it: QualityCarrier): ArmourLayer {
-  if (it.subType === 'cuir-souple') return 'souple'; // type d'armure « Cuir souple » (id)
-  if (hasQuality(it, 'flexible')) return 'flexible';
+
+/** LDB 63 l.60, l.74 */
+export function armourLayer(it: QualityCarrier, cat: Catalogue = catalogueDuProcessus()): ArmourLayer {
+  if (it.subType === 'cuir-souple') return 'souple';
+  if (hasQuality(it, 'flexible', cat)) return 'flexible';
   return 'rigide';
 }
 
@@ -1014,7 +1015,7 @@ export function rederiverLArmeTenue(c: Combatant, weapon: Weapon): void {
   c.weapons = c.weapons.map((x) => (x.uid === w.uid ? w : x));
 }
 
-/** LDB 60 l.50 ; LDB 14 l.34 ; LDB 62 l.280 ; AA 10 l.274–276 */
+/** LDB 60 l.50 ; LDB 14 l.34 ; LDB 62 l.280 ; AA 10 l.274-276 */
 export function lacherLArme(c: Combatant, weapon: Weapon): void {
   if (weapon.natural) return;
   const it = objetSourceDeLArme(c, weapon);
@@ -1593,16 +1594,17 @@ export function emplacementDeCape(items: ItemInstance[]): EmplacementPorte {
   return emplacementDe(items.filter(isCapeItem));
 }
 
-/**
- * PA portés par localisation : somme, par couche (`armourLayer`), de la meilleure pièce équipée.
- * LDB 63 l.60, l.74 ; #4820. `exclude` retire des pièces du calcul (`ignoredArmourAP`).
- */
-export function wornArmourPoints<I extends GabaritDObjet>(items: readonly I[], exclude?: (it: I) => boolean): ArmourPoints {
+/** LDB 63 l.60, l.74 ; #4820 */
+export function wornArmourPoints<I extends GabaritDObjet>(
+  items: readonly I[],
+  exclude?: (it: I) => boolean,
+  cat: Catalogue = catalogueDuProcessus(),
+): ArmourPoints {
   const couches: Record<ArmourLayer, ArmourPoints> = { souple: emptyArmour(), flexible: emptyArmour(), rigide: emptyArmour() };
   for (const it of items) {
     if (!it.equipped || it.kind !== 'armor' || !it.pa || !it.locs || it.destroyed) continue;
     if (exclude?.(it)) continue;
-    const couche = couches[armourLayer(it)];
+    const couche = couches[armourLayer(it, cat)];
     for (const l of it.locs) couche[l] = Math.max(couche[l], paNette(it, l));
   }
   const armour = emptyArmour();
@@ -1687,7 +1689,7 @@ function userLArmurePlate(c: Combatant, loc: HitLocation): boolean {
   return true;
 }
 
-/** LDB 63 l.19–21, l.30 ; LDB 85 l.39 ; EDO App.2 l.196 */
+/** LDB 63 l.19-21, l.30 ; LDB 85 l.39 ; EDO App.2 l.196 */
 function userLArmureSansPiece(c: Combatant, loc: HitLocation): boolean {
   const derivee = armureDerivee(c);
   if (derivee && userLePADeMutation(c, loc, 'deviable')) {

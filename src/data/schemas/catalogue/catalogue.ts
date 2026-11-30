@@ -56,6 +56,15 @@ export function entreeDe<K extends CleDeListe>(cle: K, id: string | null | undef
   return entreeDeLaCollection(collection, id, cat);
 }
 
+const origineParEntreeEffective = new WeakMap<object, object>();
+
+/** La fiche de base de l'entrée lue sous `cat`, avant application de sa variante. */
+export function entreeBruteDe<K extends CleDeListe>(cle: K, id: string | null | undefined, cat: Catalogue): EntreeDuDataset<K> | undefined {
+  const effective = entreeDe(cle, id, cat);
+  if (effective === undefined) return undefined;
+  return (origineParEntreeEffective.get(effective) as EntreeDuDataset<K> | undefined) ?? effective;
+}
+
 /** Valeur EFFECTIVE de la règle optionnelle `id` sous `cat` : le choix de sa composition, sinon le défaut du registre
  *  des règles de `cat`. Un id hors du registre LÈVE. */
 export function regle<I extends RegleOptionnelleId>(id: I, cat: Catalogue): ValeurDeRegle[I];
@@ -103,10 +112,16 @@ const enCatalogue = (documents: Readonly<Record<string, unknown>>, regles: Catal
 export function composer(bibliotheque: Readonly<Record<string, unknown>>, composition: Composition): Catalogue {
   const brut = enCatalogue(bibliotheque, composition.regles);
   const lire: LectureDeRegle = (id) => regle(id, brut);
+  function projeter(entree: unknown): unknown {
+    if (!aDesVariantes(entree)) return entree;
+    const effective = entreeEffective(entree, lire);
+    if (effective !== entree) origineParEntreeEffective.set(effective, entree);
+    return effective;
+  }
   const effectifs = Object.fromEntries(
     Object.entries(bibliotheque).map(([fichier, racine]) => [
       fichier,
-      Array.isArray(racine) && racine.some(aDesVariantes) ? racine.map((e: unknown) => (aDesVariantes(e) ? entreeEffective(e, lire) : e)) : racine,
+      Array.isArray(racine) && racine.some(aDesVariantes) ? racine.map(projeter) : racine,
     ]),
   );
   return enCatalogue(effectifs, composition.regles);

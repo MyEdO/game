@@ -11,6 +11,7 @@ import { addCondition, hasCondition, releaseConditionLocks, COND } from './condi
 import type { FaitApplique } from './faits';
 import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { faitsDe } from './faits';
 
 function hero(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -28,7 +29,8 @@ const etats = (faits: FaitApplique[]) => faits.filter((f) => f.genre === 'etat')
 
 describe("op 'condition' → fait `etat`", () => {
   it('Sonné posé : un fait, keyé par l’id de l’État, sur son porteur', () => {
-    const { lignes, faits } = appliquer(hero(), [{ op: 'condition', id: { id: COND.sonne } }]);
+    const lignes = appliquer(hero(), [{ op: 'condition', id: { id: COND.sonne } }]);
+    const faits = faitsDe(lignes);
     expect(faits).toEqual([{ genre: 'etat', cible: 'h', camp: 'groupe', id: COND.sonne, valeur: 1 }]);
     expect(lignes).toHaveLength(1);
   });
@@ -40,13 +42,13 @@ describe("op 'condition' → fait `etat`", () => {
       { op: 'condition', id: { id: COND.empetre }, durationMinutes: 30 },
       { op: 'condition', id: { id: COND.extenue }, perRound: true },
     ];
-    expect(formes.map((o) => etats(appliquer(hero(), [o]).faits).map((f) => f.id)))
+    expect(formes.map((o) => etats(faitsDe(appliquer(hero(), [o]))).map((f) => f.id)))
       .toEqual([[COND.sonne], [COND.aveugle], [COND.empetre], [COND.extenue]]);
   });
 
   it("`perRound` annonce sans poser : son fait vaut 0, et le porteur ne porte rien encore", () => {
     const c = hero();
-    expect(etats(appliquer(c, [{ op: 'condition', id: { id: COND.extenue }, perRound: true }]).faits))
+    expect(etats(faitsDe(appliquer(c, [{ op: 'condition', id: { id: COND.extenue }, perRound: true }]))))
       .toEqual([{ genre: 'etat', cible: 'h', camp: 'groupe', id: COND.extenue, valeur: 0, duree: { parRound: 1 } }]);
     expect(hasCondition(c, COND.extenue)).toBe(false);
   });
@@ -56,7 +58,7 @@ describe("op 'removeCondition' → fait `etat` négatif, mesuré au retrait effe
   it('un pion d’Exténué retiré : −1', () => {
     const c = hero();
     addCondition(c, COND.extenue, 2);
-    expect(etats(appliquer(c, [{ op: 'removeCondition', id: { id: COND.extenue } }]).faits))
+    expect(etats(faitsDe(appliquer(c, [{ op: 'removeCondition', id: { id: COND.extenue } }]))))
       .toEqual([{ genre: 'etat', cible: 'h', camp: 'groupe', id: COND.extenue, valeur: -1 }]);
   });
 
@@ -64,8 +66,9 @@ describe("op 'removeCondition' → fait `etat` négatif, mesuré au retrait effe
   it('une demande de 2 sur UN seul pion : la ligne dit 1, le fait vaut −1, puis la sortie de l’État', () => {
     const c = hero();
     addCondition(c, COND.empoisonne, 1);
-    const { lignes, faits } = appliquer(c, [{ op: 'removeCondition', id: { id: COND.empoisonne }, value: 2 }]);
-    expect(lignes.map((e) => e.texte)).toEqual(['Cobaye retire 1 État Empoisonné.', 'Cobaye reçoit 1 État Exténué.']);
+    const lignes = appliquer(c, [{ op: 'removeCondition', id: { id: COND.empoisonne }, value: 2 }]);
+    const faits = faitsDe(lignes);
+    expect(lignes.map((e) => e.sorte), 'une entrée par fait, aucune prose').toEqual(['fait', 'fait']);
     expect(faits).toEqual([
       { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.empoisonne, valeur: -1 },
       { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.extenue, valeur: 1 },
@@ -76,28 +79,29 @@ describe("op 'removeCondition' → fait `etat` négatif, mesuré au retrait effe
   it('un État VERROUILLÉ ne part pas : ni ligne, ni fait ; verrou tombé, la ligne et son fait sortent', () => {
     const c = hero({ wounds: blessuresDeBase(12, 0) });
     addCondition(c, COND.aTerre, 1);
-    expect(appliquer(c, [{ op: 'removeCondition', id: { id: COND.aTerre } }])).toEqual({ lignes: [], faits: [] });
+    expect(appliquer(c, [{ op: 'removeCondition', id: { id: COND.aTerre } }])).toEqual([]);
     expect(hasCondition(c, COND.aTerre)).toBe(true);
     c.wounds.current = 1;
-    expect(etats(appliquer(c, [{ op: 'removeCondition', id: { id: COND.aTerre } }]).faits))
+    expect(etats(faitsDe(appliquer(c, [{ op: 'removeCondition', id: { id: COND.aTerre } }]))))
       .toEqual([{ genre: 'etat', cible: 'h', camp: 'groupe', id: COND.aTerre, valeur: -1 }]);
   });
 
   it('sans État à retirer : sans objet, ni fait', () => {
-    expect(appliquer(hero(), [{ op: 'removeCondition' }]).faits).toEqual([]);
+    expect(faitsDe(appliquer(hero(), [{ op: 'removeCondition' }]))).toEqual([]);
   });
 });
 
 describe('les autres sources de mouvement d’État', () => {
   it('une op sans État (Blessures) ne rend aucun fait `etat`', () => {
-    expect(etats(appliquer(hero(), [{ op: 'wounds', amount: 2 }]).faits)).toEqual([]);
+    expect(etats(faitsDe(appliquer(hero(), [{ op: 'wounds', amount: 2 }])))).toEqual([]);
   });
 
   // LDB 18 ; LDB 16 l.109
   it('un verrou levé par un acte de soin rend la PERTE de son État, puis sa sortie', () => {
     const c = hero();
     addCondition(c, COND.hemorragique, 1, undefined, undefined, undefined, undefined, { unlockBy: 'medicalAid' });
-    const { lignes, faits } = releaseConditionLocks(c, 'medicalAid');
+    const lignes = releaseConditionLocks(c, 'medicalAid');
+    const faits = faitsDe(lignes);
     expect(lignes).toHaveLength(2);
     expect(faits).toEqual([
       { genre: 'etat', cible: 'h', camp: 'groupe', id: COND.hemorragique, valeur: -1, verrouLeve: true },

@@ -4,7 +4,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { resolveCasting, resolveCounterspell, resolveFocus, castingValue, castTestOf, castTestDRMods, incantationArcane } from '../engine/magic';
 import type { SpellLike } from '../engine/magic';
-import { setRule, resetRule } from '../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { evaluateTest } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
 import { findSpellById } from '../data/index';
@@ -229,12 +229,12 @@ describe('castTestDRMods — gates par composante (#948)', () => {
   });
 
   it('lieu (VDM 14 l.167) : chaque kind lit SA clé, sous l’option et sur la réussite', () => {
-    setRule('magie-vdm-environnementale', true);
+    reglerLaPartie('magie-vdm-environnementale', true);
     expect(castTestDRMods(NU(), 'incantation', { spell: SORT('feu'), env: ATTENUATION }), 'Atténuation : −2 DR d’Incantation muet').toBe(-2);
     expect(castTestDRMods(NU(), 'dissipation', { env: ATTENUATION }), 'Atténuation : +2 DR de Dissipation muet').toBe(2);
     expect(castTestDRMods(NU(), 'focalisation', { spell: SORT('feu'), env: ATTENUATION }), 'la clé d’Incantation fuit vers la Focalisation').toBe(0);
     expect(castTestDRMods(NU(), 'dissipation', { env: ATTENUATION, success: false }), 'modificateur de lieu appliqué à un Test RATÉ').toBe(0);
-    resetRule('magie-vdm-environnementale');
+    retablirLaPartie('magie-vdm-environnementale');
     expect(castTestDRMods(NU(), 'dissipation', { env: ATTENUATION }), 'option désactivée : le lieu modifie quand même le Test').toBe(0);
   });
 

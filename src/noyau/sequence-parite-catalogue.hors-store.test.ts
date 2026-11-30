@@ -608,7 +608,7 @@ const V8C4: Site[] = [
   },
   {
     site: 'medicFlow.ts — passe de Chirurgie (signe du DR + suite conditionnelle)',
-    avant: `${HEROS3} ${'opère'} ${'Kurt'} — passe : DR ${'+2'} (total ${5}/${10})${`, ${4} PB + 1 Hémorragie.`}`,
+    avant: `${HEROS3} ${'opère'} ${'Kurt'} — passe : DR ${'+2'} (total ${5}/${10})${`, ${4} PB.`}`,
     apres: t('medic.pass', {
       healer: HEROS3, verb: t('medic.verbSurgery'), patient: 'Kurt', dr: '+2', cum: 5, target: 10,
       suite: t('medic.fragPassHarm', { harm: 4 }),

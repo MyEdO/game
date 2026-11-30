@@ -10,7 +10,7 @@ import { openAttackCascade } from './combatFlow';
 import { seedBattleRng } from './battleRng';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { testScene } from '../scenes/test-fixture';
-import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { t } from '../i18n';
 import type { Combatant, Weapon } from '../engine/types';
@@ -19,7 +19,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 let banc: Banc;
 beforeEach(() => {
   banc = ouvrirLeBanc();
-  setRule('combat-aa-avantage-groupe', true);
+  reglerLaPartie('combat-aa-avantage-groupe', true);
 });
 const g = () => banc.getState();
 

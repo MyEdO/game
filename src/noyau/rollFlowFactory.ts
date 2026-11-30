@@ -34,7 +34,7 @@ import { journaliser } from './combatLog';
 import { surfaceOf } from './rollSeam';
 import { gainCorruption } from './corruptionFlow';
 import { recoitLaCorruption } from '../engine/corruption';
-import { estHerosJouable } from '../engine/relations';
+import { estUnHeros } from '../engine/relations';
 
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { PORTEURS_D_ETAPE } from './slotsDeJet';
@@ -145,7 +145,7 @@ export function actorInfluenceView(
   horsAventure = false,
 ): RollActorView {
   return {
-    peutPactiser: !!actor && estHerosJouable(actor) && recoitLaCorruption(actor),
+    peutPactiser: !!actor && estUnHeros(actor) && recoitLaCorruption(actor),
     fortune: over?.fortune ?? actor?.fortune ?? 0,
     resilience: over?.resilience ?? (actor ? resilienceDe(actor) : 0),
     freeReroll: freeRerollAvailable(actor, teste, horsAventure),
@@ -651,7 +651,7 @@ function opDarkPact<P extends PendingBase>(
   if (!actor || fermetureDuPacte(actorInfluenceView(actor), { rolled, failed: false })) return;
   const patch = reresolve();
   if (!patch) return;
-  const lines = gainCorruption(get, set, actor, 1).lignes;
+  const lines = gainCorruption(get, set, actor, 1);
   for (const l of lines) get().ecrireAuJournal(l);
   commit(patch, { touch: true });
 }

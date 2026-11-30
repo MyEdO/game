@@ -111,7 +111,7 @@ export const TABLES = {
     // Étape `testDAgir` (porteur surfacé) : succès → rien à restreindre ; échec → étape de CHOIX insérée.
     testDAgir: (_get, _set, step, hero) => {
       if (!hero || !step.result) return;
-      if (step.result.success) return { applique: { lignes: [ligneDeTexte(t('turn.testDAgirReussi', { name: nomDe(hero) }))], faits: [] } };
+      if (step.result.success) return { applique: [ligneDeTexte(t('turn.testDAgirReussi', { name: nomDe(hero) }))] };
       const choix = choiceStep({
         id: `choixDAgir-${hero.id}`, kind: 'choixDAgir', actorId: hero.id, icon: 'objet/consommable',
         label: t('turn.choixDAgir'),
@@ -123,7 +123,7 @@ export const TABLES = {
       });
       return {
         // LDB 71
-        applique: { lignes: [ligneDeTexte(t('turn.testDAgirRate', { name: nomDe(hero) }))], faits: [] },
+        applique: [ligneDeTexte(t('turn.testDAgirRate', { name: nomDe(hero) }))],
         ...(choix ? { insert: [choix] } : {}),
       };
     },
@@ -134,10 +134,10 @@ export const TABLES = {
       if (!battle || battle.order[battle.turn] !== hero.id) return; // plus son tour → sans objet
       if (step.chosen === 'mouvement') {
         set({ battle: { ...battle, acted: true } });
-        return { applique: { lignes: [ligneDeTexte(t('op.actionPerdue', { name: nomDe(hero) }))], faits: [] } };
+        return { applique: [ligneDeTexte(t('op.actionPerdue', { name: nomDe(hero) }))] };
       }
       set({ battle: { ...battle, movementUsed: mountMovement(battle, hero) } });
-      return { applique: { lignes: [ligneDeTexte(t('op.mouvementPerdu', { name: nomDe(hero) }))], faits: [] } };
+      return { applique: [ligneDeTexte(t('op.mouvementPerdu', { name: nomDe(hero) }))] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

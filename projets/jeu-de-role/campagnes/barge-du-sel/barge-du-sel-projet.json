@@ -1002,32 +1002,46 @@
      "id": "enc-embuscade-sel",
      "members": [
       {
-       "entityId": "louve-grise",
+       "entityId": {
+        "id": "louve-grise"
+       },
        "side": "allie",
        "navireDeCampagne": true
       },
       {
-       "entityId": "cogue-pirate",
+       "entityId": {
+        "id": "cogue-pirate"
+       },
        "side": "ennemi"
       },
       {
-       "entityId": "pirate-1",
+       "entityId": {
+        "id": "pirate-1"
+       },
        "side": "ennemi"
       },
       {
-       "entityId": "pirate-2",
+       "entityId": {
+        "id": "pirate-2"
+       },
        "side": "ennemi"
       },
       {
-       "entityId": "chef-pirate-1",
+       "entityId": {
+        "id": "chef-pirate-1"
+       },
        "side": "ennemi"
       },
       {
-       "entityId": "cogue-helm",
+       "entityId": {
+        "id": "cogue-helm"
+       },
        "side": "ennemi"
       },
       {
-       "entityId": "cogue-gun",
+       "entityId": {
+        "id": "cogue-gun"
+       },
        "side": "ennemi"
       }
      ],

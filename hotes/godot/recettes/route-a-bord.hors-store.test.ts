@@ -19,6 +19,9 @@ import { DOSSIER_DES_MODELES, manifestesDesModeles } from '../asset/release';
 import { masqueDuRegard } from '../../../src/noyau/monde/aretes';
 import { volumeDuMonde } from '../../../src/noyau/monde/volume/volume';
 import { trianglesMontres } from '../../../src/noyau/monde/volume/volume.testkit';
+import { catalogueDuBanc } from '../../../src/noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 type Case = { x: number; y: number; z: number };
 type Etape = { aller: Case } | { escalade: 'monter' | 'descendre'; vers: Case };
@@ -97,13 +100,13 @@ function plusHautA(tris: ReturnType<typeof trianglesMontres>, x: number, z: numb
 describe('la route à bord', () => {
   for (const [nom, s] of [['a-bord-de-la-caraque', caraque], ['a-bord-de-la-barge', barge]] as const) {
     it(`${nom} : chaque case marchable atteinte depuis le départ, aucune échelle orpheline`, () => {
-      const route = routeABord(poserLesNavires(s.construire!((p: string) => p).scene));
+      const route = routeABord(poserLesNavires(s.construire!((p: string) => p, CAT).scene));
       expect({ orphelines: route.orphelines, isolees: route.isolees }).toEqual({ orphelines: [], isolees: [] });
       if (process.env.ROUTE) writeFileSync(join(process.env.ROUTE, `${nom}.json`), JSON.stringify({ depart: route.depart, etapes: route.etapes }, null, 1));
     });
 
     it(`${nom} : au plateau, depuis la case d'avant, chaque case de la route est la plus haute montrée à la verticale de son point (#4040)`, () => {
-      const scene = poserLesNavires(s.construire!((p: string) => p).scene);
+      const scene = poserLesNavires(s.construire!((p: string) => p, CAT).scene);
       const { depart, etapes } = routeABord(scene);
       const volume = volumeDuMonde(scene);
       const stations = stationsDe(scene);

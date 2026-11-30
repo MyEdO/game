@@ -10,6 +10,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { entreesDuContreSort, reluDans } from './combatDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -88,8 +89,8 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
     const [entree, ...autres] = entreesDuContreSort(banc.getState, H.id);
     expect(autres).toEqual([]);
     expect(entree).toMatchObject({ kind: 'sort', actorId: E.id, targetId: H.id });
-    expect(journal.filter((e) => e.entree.texte.includes(entree.entree.texte)), 'aucune autre entrée ne la recopie').toHaveLength(1);
-    expect(journal.filter((e) => e.entree.texte.includes(ligneDuSort.texte)), 'le Sort se dit une fois, sauf dissipé').toHaveLength(dissipe ? 0 : 1);
+    expect(journal.filter((e) => texteDe(e.entree).includes(texteDe(entree.entree))), 'aucune autre entrée ne la recopie').toHaveLength(1);
+    expect(journal.filter((e) => texteDe(e.entree).includes(texteDe(ligneDuSort))), 'le Sort se dit une fois, sauf dissipé').toHaveLength(dissipe ? 0 : 1);
   });
 
   it('routage : c’est le JET qui ouvre le Contre-sort, pas l’aboutissement du Sort (LDB 46 l.156)', () => {

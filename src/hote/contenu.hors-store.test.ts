@@ -10,6 +10,9 @@ import { zonesDesScenarios } from './scenarios';
 import { ErreurDeGeste } from './partie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { TestScenario } from '../scenes/test-scenarios/_shared';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 const COMMUN = catalogueDeLaPartie([]);
 const DOME = scenarioDeTest(COMMUN, 'dome');
@@ -25,9 +28,9 @@ describe('le catalogue d’une partie', () => {
   it('un scénario remis se joue par `ouvrirLaPartie`, absent du seul catalogue commun', () => {
     const catalogue = catalogueDeLaPartie([REMIS]);
     expect(() => nouvelEntete(COMMUN, REMIS.id, {})).toThrow(ErreurDeGeste);
-    const { partie } = ouvrirLaPartie(catalogue, contenuDuCommun.tailleDuGroupe, nouvelEntete(catalogue, REMIS.id, { graine: 7 }), () => {});
+    const { partie } = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, REMIS.id, { graine: 7 }), () => {});
     try {
-      expect(partie.etat().scene?.id, 'la scène du scénario remis').toBe(REMIS.construire(idsDeTest).scene.id);
+      expect(partie.etat().scene?.id, 'la scène du scénario remis').toBe(REMIS.construire(idsDeTest, CAT).scene.id);
       expect(partie.etat().battle, 'son combat d’entrée').toBeTruthy();
     } finally {
       partie.fermer();

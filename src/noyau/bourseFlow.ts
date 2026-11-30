@@ -11,6 +11,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { giveTrappingLabel, prisesDuTrapping, retirerLesUnites, unitesDuTrapping } from '../engine/items';
 import { add as moneyAdd, subtract as moneySub, canAfford, toBrass, fromBrass, formatMoney, type Money } from '../engine/money';
 import { bourseInstanceOf, bourseOf, withBourseMoney } from '../engine/bourse';
+import { compteOuvert, compterLaDepense, MOTIFS_DE_DEPENSE, trainDeVieCompte, type MotifDeDepense, type TrainDeVie } from '../engine/trainDeVie';
 import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -63,20 +64,40 @@ export function conditionCtxDe(s: EtatDesConditions): ConditionCtx {
   return conditionCtx({ flags: s.flags, gameTime: s.gameTime, party: s.party, money: totalDesBourses(s.party), etats: s.etats, activites });
 }
 
+/** Ce qu'une somme paie (`motif`) et pour qui (`beneficiaires`, la part de chacun ; défaut : les payeurs). */
+export interface Depense {
+  motif: MotifDeDepense;
+  beneficiaires?: Readonly<Record<string, Money>>;
+}
+
 /** Pose les Bourses : le montant se calcule UNE fois sur le héros lu (`membreParId`), l'instance Bourse
- *  se garantit UNE fois, puis la même s'écrit sur chaque copie (contrat d'`ecrireActeur`, #2312). */
-function ecrireBourses(s: Jeu, idNeuf: FabriqueDId, montants: Record<string, (actuel: Money) => Money>): ReturnType<typeof ecrireActeur> {
+ *  se garantit UNE fois, puis la même s'écrit sur chaque copie (contrat d'`ecrireActeur`, #2312). Une dépense
+ *  (`compte`, `sens` 1 au débit, −1 au remboursement) d'un motif qui compte s'écrit au train de vie de chaque
+ *  bénéficiaire, sa part. LDB 57 l.30-36 */
+function ecrireBourses(
+  s: Jeu, idNeuf: FabriqueDId, montants: Record<string, (actuel: Money) => Money>,
+  compte?: { beneficiaires: Readonly<Record<string, Money>>; motif: MotifDeDepense; sens: 1 | -1 },
+): ReturnType<typeof ecrireActeur> {
   const bourses: Record<string, ItemInstance> = {};
   for (const [id, montant] of Object.entries(montants)) {
     const lu = membreParId(s, id);
     const bourse = lu && bourseInstanceOf(withBourseMoney(lu, montant(bourseOf(lu)), idNeuf));
     if (bourse) bourses[id] = bourse;
   }
-  return ecrireActeur(s, Object.keys(bourses), (h) => {
+  const trains: Record<string, TrainDeVie> = {};
+  if (compte && MOTIFS_DE_DEPENSE[compte.motif]) {
+    for (const [id, part] of Object.entries(compte.beneficiaires)) {
+      const lu = membreParId(s, id);
+      if (lu && trainDeVieCompte(lu)) trains[id] = compterLaDepense(compteOuvert(lu, s.lastUpkeepDay), compte.sens * toBrass(part));
+    }
+  }
+  return ecrireActeur(s, [...new Set([...Object.keys(bourses), ...Object.keys(trains)])], (h) => {
+    const train = trains[h.id] && { trainDeVie: structuredClone(trains[h.id]!) };
+    if (!bourses[h.id]) return { ...h, ...train };
     const bourse = structuredClone(bourses[h.id]!);
     const actuelle = bourseInstanceOf(h);
     const items = h.items ?? [];
-    return { ...h, items: actuelle ? items.map((i) => (i === actuelle ? bourse : i)) : [...items, bourse] };
+    return { ...h, ...train, items: actuelle ? items.map((i) => (i === actuelle ? bourse : i)) : [...items, bourse] };
   });
 }
 
@@ -85,37 +106,32 @@ export function creditBourse(get: Get, set: Set, heroId: string, m: Money): void
   set((s) => ecrireBourses(s, get().forgerUnId, { [heroId]: (actuel) => moneyAdd(actuel, m) }));
 }
 
-/** Débite la Bourse d'UN héros — refusé (aucune mutation) si insolvable. Renvoie le succès. */
-export function debitBourse(get: Get, set: Set, heroId: string, m: Money): boolean {
-  const hero = membreParId(get(), heroId);
-  if (!hero || !canAfford(bourseOf(hero), m)) return false;
-  set((s) => ecrireBourses(s, get().forgerUnId, { [heroId]: (actuel) => moneySub(actuel, m)! }));
-  return true;
+/** Débite la Bourse d'UN héros pour la dépense `depense` — refusé (aucune mutation) si insolvable. Renvoie le succès. */
+export function debitBourse(get: Get, set: Set, heroId: string, m: Money, depense: Depense): boolean {
+  return payWithAllocation(get, set, { debits: { [heroId]: m }, ...depense });
 }
 
-/** Couture de CONSENTEMENT coop : un héros DOIT accepter d'être ponctionné par une cotisation de groupe.
- *  Défaut solo : toujours accordé — câblée per-siège en #619/#627 (point d'ancrage, pas l'implémentation). */
+/** Couture de CONSENTEMENT coop : un héros accepte-t-il d'être ponctionné par une cotisation de groupe ? Toujours
+ *  accordé. #619 #627 */
 export function canDebitBourse(_heroId: string): boolean {
   return true;
 }
 
-/** Débite ATOMIQUEMENT plusieurs bourses pour UN achat (cotisation) — TOUT ou RIEN : si une seule bourse
- *  ponctionnée est insolvable OU refuse le consentement (`consent`), AUCUNE n'est débitée et la
- *  fonction renvoie `false`. `recipient`/`purpose` sont acceptés mais JAMAIS LUS ici (le corps ne
- *  touche que `debits` et `consent`) : aucune journalisation ne les consomme — champs MORTS, #1340.
- *  `consent` : prédicat de consentement par héros,
- *  défaut `canDebitBourse` — seam injectable pour le câblage coop per-siège (#619/#627). */
+/** Débite ATOMIQUEMENT plusieurs bourses pour UNE dépense (cotisation) — TOUT ou RIEN : si une seule bourse
+ *  ponctionnée est insolvable OU refuse le consentement (`consent`, défaut `canDebitBourse`), AUCUNE n'est débitée et
+ *  la fonction renvoie `false`. La dépense compte au train de vie de ses bénéficiaires (`Depense`). */
 export function payWithAllocation(
   get: Get,
   set: Set,
-  opts: { debits: Record<string, Money>; recipient?: string; purpose?: string; consent?: (heroId: string) => boolean },
+  opts: Depense & { debits: Record<string, Money>; consent?: (heroId: string) => boolean },
 ): boolean {
   const consent = opts.consent ?? canDebitBourse;
   for (const [heroId, m] of Object.entries(opts.debits)) {
     const hero = membreParId(get(), heroId);
     if (!hero || !consent(heroId) || !canAfford(bourseOf(hero), m)) return false;
   }
-  set((s) => ecrireBourses(s, get().forgerUnId, Object.fromEntries(Object.entries(opts.debits).map(([id, m]) => [id, (actuel: Money) => moneySub(actuel, m)!]))));
+  const compte = { motif: opts.motif, beneficiaires: opts.beneficiaires ?? opts.debits, sens: 1 as const };
+  set((s) => ecrireBourses(s, get().forgerUnId, Object.fromEntries(Object.entries(opts.debits).map(([id, m]) => [id, (actuel: Money) => moneySub(actuel, m)!])), compte));
   return true;
 }
 
@@ -123,8 +139,9 @@ export function payWithAllocation(
  *  de `distributeCredit` : elle réussit SSI le TOTAL du groupe suffit, jamais sur l'échec du héros fauché
  *  d'un split égal. Si `partyMoneyTotal < cost` → `false`, AUCUNE mutation ; sinon tire GLOUTONNEMENT le
  *  coût des bourses (ORDRE du groupe, chaque héros jusqu'à son solde), ATOMIQUEMENT via `payWithAllocation`
- *  (l'allocation gloutonne est bâtie en cuivre par `toBrass`/`fromBrass`). Renvoie le succès. */
-export function payFromGroup(get: Get, set: Set, cost: Money, opts?: { purpose?: string }): boolean {
+ *  (l'allocation gloutonne est bâtie en cuivre par `toBrass`/`fromBrass`). Sans bénéficiaires, la dépense se
+ *  répartit par tête sur les héros vivants du groupe (`perHead`). Renvoie le succès. */
+export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense): boolean {
   if (!canAfford(partyMoneyTotal(get), cost)) return false;
   let remaining = toBrass(cost);
   const debits: Record<string, Money> = {};
@@ -136,7 +153,7 @@ export function payFromGroup(get: Get, set: Set, cost: Money, opts?: { purpose?:
       remaining -= take;
     }
   }
-  return payWithAllocation(get, set, { debits, purpose: opts?.purpose });
+  return payWithAllocation(get, set, { debits, motif: depense.motif, beneficiaires: depense.beneficiaires ?? perHead(get().party.filter((h) => !h.dead), cost) });
 }
 
 /** PAIEMENT EN OBJETS du groupe, miroir objet de `payFromGroup` : `nombre` unités du trapping `objet` prises dans les
@@ -172,7 +189,7 @@ export function drainGroup(get: Get, set: Set, cost: Money): void {
       remaining -= take;
     }
   }
-  payWithAllocation(get, set, { debits, purpose: 'perte' });
+  payWithAllocation(get, set, { debits, motif: 'perte' });
 }
 
 /** MOUVEMENT de la BOURSE DU GROUPE de `brass` sous de cuivre, sans bénéficiaire unique : un gain se répartit
@@ -184,12 +201,14 @@ export function mouvementDeLaBourseDuGroupe(get: Get, set: Set, brass: number): 
 }
 
 /** Crédite une somme, répartie par `allocation` (héros→montant) — défaut : PAR TÊTE (`perHead`), reste
- *  au doyen. Miroir crédit de `payWithAllocation`. No-op si le groupe est vide. */
-export function distributeCredit(get: Get, set: Set, m: Money, allocation?: Record<string, Money>): void {
+ *  au doyen. Miroir crédit de `payWithAllocation`. Un remboursement (`rembourse`) retire la dépense remboursée du
+ *  train de vie de ses bénéficiaires. No-op si le groupe est vide. */
+export function distributeCredit(get: Get, set: Set, m: Money, allocation?: Record<string, Money>, rembourse?: Required<Depense>): void {
   const party = get().party;
   if (!party.length) return;
   const alloc = allocation ?? perHead(party, m);
-  set((s) => ecrireBourses(s, get().forgerUnId, Object.fromEntries(Object.entries(alloc).map(([id, m]) => [id, (actuel: Money) => moneyAdd(actuel, m)]))));
+  const compte = rembourse && { ...rembourse, sens: -1 as const };
+  set((s) => ecrireBourses(s, get().forgerUnId, Object.fromEntries(Object.entries(alloc).map(([id, m]) => [id, (actuel: Money) => moneyAdd(actuel, m)])), compte));
 }
 
 /** Allocation « un seul payeur » (achat personnel) — utilitaire pour `payWithAllocation`. */

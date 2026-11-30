@@ -174,12 +174,14 @@ test('#2499 garde mécanique serveur : lecture de l’état de file', () => {
   assert.match(source, /etatFileDePr\(\{/)
 })
 
-test('rouge ignoré (un job rouge), même si ancien run vert', async () => {
-  const b = banc({ courses: [CI, { ...CI, id: 10, conclusion: 'failure' }], jobs: [...JOBS_ANNULES, { id: 503, name: 'types', conclusion: 'failure' }] })
-  assert.deepEqual(await b.jouer({ maintenant: () => VIEILLE }), [])
-  assert.equal(b.demandes().length, 0)
-  assert.equal(b.relances().length, 0)
-  assert.deepEqual(await b.jouer({ evenement: { workflow_run: { ...CI, conclusion: 'failure' } } }), [])
+test('rouge ignoré (un job rouge), même si ancien run vert, même conclu `cancelled`', async () => {
+  for (const conclusion of ['failure', 'cancelled']) {
+    const b = banc({ courses: [CI, { ...CI, id: 10, conclusion }], jobs: [...JOBS_ANNULES, { id: 503, name: 'types', conclusion: 'failure' }] })
+    assert.deepEqual(await b.jouer({ maintenant: () => VIEILLE }), [], conclusion)
+    assert.equal(b.demandes().length, 0)
+    assert.equal(b.relances().length, 0)
+    assert.deepEqual(await b.jouer({ evenement: { workflow_run: { ...CI, conclusion } } }), [])
+  }
 })
 
 const ANNULEE = { ...CI, id: 10, run_attempt: 1, conclusion: 'failure' }
@@ -187,7 +189,7 @@ const ANNULEE = { ...CI, id: 10, run_attempt: 1, conclusion: 'failure' }
 for (const [nom, course, jobs, dit] of [
   ['jobs mixtes `success`/`cancelled`', ANNULEE, JOBS_ANNULES, `jobs annulés : suite 1/3 ; motif : ${MOTIF}`],
   ['tous les jobs `cancelled`', ANNULEE, JOBS_ANNULES.map((j) => ({ ...j, conclusion: 'cancelled' })), `jobs annulés : suite 1/3, docs ; motif : ${MOTIF}`],
-  ['conclusion `cancelled`', { ...ANNULEE, conclusion: 'cancelled' }, JOBS_ANNULES, 'conclusion cancelled'],
+  ['conclusion `cancelled`', { ...ANNULEE, conclusion: 'cancelled' }, JOBS_ANNULES, `jobs annulés : suite 1/3 ; motif : ${MOTIF}`],
 ]) test(`#2392 course de branche ANNULÉE (${nom}), vieille de ${DELAI_RELANCE_MS / 60_000} min : UNE relance des jobs en échec, signalée sans geste`, async () => {
   const b = banc({ courses: [CI, course], jobs })
   const [r] = await b.jouer({ evenement: {}, maintenant: () => VIEILLE })

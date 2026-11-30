@@ -71,7 +71,7 @@ On suppose que les sorciers Dorés cèdent à la vanité intellectuelle afin de 
 
 # **Évolution de Carrière**
 
-<sup>h</sup> **Apprenti Alchimiste – Bronze 4**
+#### h **Apprenti Alchimiste – Bronze 4**
 
 **Compétences :** Corps à corps (Arme d'hast), Corps à corps (Base), Évaluation, Focalisation (*Chamon*), Intuition, *Langue (Magick)*, Marchandage, Métier (Alchimiste), Perception, Savoir (Magie)
 

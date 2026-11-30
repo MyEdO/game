@@ -212,13 +212,13 @@ export const TABLES = {
       if (!hero || !step.result) return;
       const line = fatigueApply(hero, step.result.success, step.result.sl);
       set(touchActors(get()));
-      return { applique: { lignes: [line ?? ligneDeTexte(t('turn.effortHeld', { name: nomDe(hero) }))], faits: [] } };
+      return { applique: [line ?? ligneDeTexte(t('turn.effortHeld', { name: nomDe(hero) }))] };
     },
     hemorragieInconscient: (get, set, step, hero) => {
       if (!hero || !step.result) return;
       const line = aaBleedUnconsciousApply(hero, step.result.success);
       set(touchActors(get()));
-      return { applique: { lignes: [line ?? ligneDeTexte(t('cond.aaBleedHold', { name: nomDe(hero) }))], faits: [] } };
+      return { applique: [line ?? ligneDeTexte(t('cond.aaBleedHold', { name: nomDe(hero) }))] };
     },
     /** Étape de CHOIX « Durée + » (LDB 47 l.311, #543) — « vous POUVEZ effectuer un Test de Force Mentale » :
      *  sur Oui, pousse le Test dans la MÊME cascade (`sortProlongeTest`, réappendu = `liveMerge`) ; sur Renoncer
@@ -245,7 +245,7 @@ export const TABLES = {
       }
       const lines = resolvePlusExtension(hero, effect, false);
       set(touchActors(get()));
-      return { applique: { lignes: lines, faits: [] } };
+      return { applique: lines };
     },
     /** Étape-JET « Durée + » (LDB 47 l.311, #543) — Test de Force Mentale poussé par `sortProlongeChoix` sur
      *  « Oui » : succès → +1 Round (dégelé) ; échec → expiration NORMALE. Fonction PARTAGÉE avec la
@@ -256,7 +256,7 @@ export const TABLES = {
       if (!effect) return;
       const lines = resolvePlusExtension(hero, effect, step.result.success);
       set(touchActors(get()));
-      return { applique: { lignes: lines, faits: [] } };
+      return { applique: lines };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   crochetsDeCombat: [

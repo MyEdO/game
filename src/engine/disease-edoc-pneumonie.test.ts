@@ -14,6 +14,7 @@ import { desDuTest, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { texteDe } from './journal.testkit';
 
 /** La porte, quand le Test différé n'est pas le sujet du test. */const ignore: UpkeepDeferTest = () => {};
 
@@ -46,7 +47,7 @@ describe('Rhume commun → Pneumonie : la mue à 14 jours (EDOC 08 l.122)', () =
     // 15ᵉ jour : la durée de la PNEUMONIE contractée est 3d10 → 4+4+4 = 12 jours.
     const log = tickDisease(c, MINUTES_PER_DAY, seq([4, 4, 4]), ignore);
     expect(c.diseases!.map((d) => d.id)).toEqual(['pneumonie']);
-    expect(log.some((l) => /se transforme en/.test(l.texte))).toBe(true);
+    expect(log.some((l) => /se transforme en/.test(texteDe(l)))).toBe(true);
   });
 
   it('la pneumonie née de la mue démarre ACTIVE avec ses symptômes RAW (l.100-102)', () => {
@@ -159,9 +160,9 @@ describe('`aggravateSymptom` : TROIS issues distinctes, jamais un booléen (EDOC
     // L'État *Exténué* que le Malaise PORTE (LDB 20 l.188) est posé d'avance : il n'appartient pas à
     // la chaîne d'aggravation, et ce test-ci ne juge QU'elle.
     syncDerivedConditions(c);
-    const log = applyOps(c, onFail(), { idNeuf: idsDeTest, rng: seq([]) }).lignes;
+    const log = applyOps(c, onFail(), { idNeuf: idsDeTest, rng: seq([]) });
     expect(symptomIds(c), 'sans Fièvre, la chaîne ne descend pas jusqu’à Toxine').not.toContain('toxine');
-    expect(log.map((e) => e.texte), 'rien à journaliser non plus').toEqual([]);
+    expect(log.map((e) => texteDe(e)), 'rien à journaliser non plus').toEqual([]);
   });
 
   it('maladie non portée → `absent` (même verdict, même silence)', () => {
@@ -204,8 +205,8 @@ describe('MUE vers une maladie DÉJÀ portée : le journal ne ment pas (#674 R2)
     // Aucun jet n'est roulé par le moteur (ils partent à la porte) : seule la MUE du 15ᵉ jour bouge la liste.
     const log = tickDisease(c, 15 * MINUTES_PER_DAY, seq([]), ignore);
     expect(c.diseases!.map((d) => d.id), 'le rhume disparaît (la mue a bien eu lieu)').toEqual(['pneumonie']);
-    expect(log.some((l) => /se transforme en/.test(l.texte)), 'aucune 2ᵉ pneumonie n’a été contractée').toBe(false);
-    expect(log.some((l) => /cède la place/.test(l.texte)), 'la mue est journalisée pour ce qu’elle est').toBe(true);
+    expect(log.some((l) => /se transforme en/.test(texteDe(l))), 'aucune 2ᵉ pneumonie n’a été contractée').toBe(false);
+    expect(log.some((l) => /cède la place/.test(texteDe(l))), 'la mue est journalisée pour ce qu’elle est').toBe(true);
   });
 });
 

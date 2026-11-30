@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { mergeCreatureProfile, objetDuNarratif, presetDuNarratif, resolvePresetCreature } from './monde/resolveursDuNarratif';
 import { FicheAbsente, sceneNpc } from './monde/sceneNpc';
@@ -11,6 +11,8 @@ import { emptyScene, type Scene } from './monde/scene';
 import { findCreatureById, type CreatureData } from '../data';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+
+const CAT = catalogueDuBanc();
 
 // #671 — CÂBLAGE du registre de presets de PNJ nommés : un preset = base créature globale (par id) +
 // surcharges embarquées ; l'entité de scène le porte par `presetId`, instanciée base+profil au spawn.
@@ -42,7 +44,7 @@ function presetScene(id = 'sc-preset'): Scene {
   s.id = id;
   s.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
   s.entities.push({ id: 'pnj-1', kind: 'personnage', pos: { x: 3, y: 3 }, presetId: 'pnj-test' });
-  s.encounters.push({ id: 'enc-preset', members: [{ entityId: 'pnj-1' }] });
+  s.encounters.push({ id: 'enc-preset', members: [{ entityId: { id: 'pnj-1' } }] });
   return s;
 }
 
@@ -98,7 +100,7 @@ describe('resolvePresetCreature + spawn par presetId (chemin d’état réel #67
   });
 
   it('l’inventaire de scène donne au PNJ le profil et l’apparence de l’objet de campagne', () => {
-    const objet = objetDeCampagne({ id: 'arme-d-inventaire', label: 'Arme de la salle' });
+    const objet = objetDeCampagne({ id: 'arme-d-inventaire', label: 'Arme de la salle' }, CAT);
     const narratif = { ...narratifFixture(), objets: [objet] };
     const scene = presetScene();
     const pnj = scene.entities[1];
@@ -116,7 +118,7 @@ describe('resolvePresetCreature + spawn par presetId (chemin d’état réel #67
 
   it('la dotation directe matérialise le nombre et les dégâts de l’arme de campagne du preset', () => {
     const damage = { plusBF: false, flat: 12 };
-    const objet = objetDeCampagne({ id: 'arme-de-dotation', label: 'Arme du preset', damage });
+    const objet = objetDeCampagne({ id: 'arme-de-dotation', label: 'Arme du preset', damage }, CAT);
     const narratif = {
       ...emptyNarratif(),
       objets: [objet],

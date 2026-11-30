@@ -6,7 +6,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 
 let banc: Banc;
@@ -34,14 +34,14 @@ function castTarget(discreet: boolean): number {
 
 describe('Prêchez, ma sœur ! (LDB 40 l.42)', () => {
   it('option active : Prière discrète = Difficulté d’un cran plus dure (−10 à la cible)', () => {
-    setRule('priere-conviction', true);
+    reglerLaPartie('priere-conviction', true);
     const aloud = castTarget(false);
     const whispered = castTarget(true);
     expect(whispered).toBe(aloud - 10); // Intermédiaire (+0) → Complexe (−10)
   });
 
   it('option désactivée : la discrétion demandée reste sans effet', () => {
-    setRule('priere-conviction', false);
+    reglerLaPartie('priere-conviction', false);
     expect(castTarget(true)).toBe(castTarget(false));
   });
 });

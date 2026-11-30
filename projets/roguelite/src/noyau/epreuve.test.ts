@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { epreuveTentable, jouerLeCombat, jouerLEpreuve, nouvelleRecrue, type Epreuve, type IssueDEpreuve, poserLesReglesDuRoguelite } from './index';
-import { EPREUVES, estUtile, PROFILS } from '../jeu';
+import { epreuveTentable, combattreEnAuto, jouerLEpreuve, type Epreuve, type IssueDEpreuve, poserLesReglesDuRoguelite } from './index';
+import { EPREUVES } from '../jeu';
+import { groupeDeTrois as groupe } from '../jeu/groupe.testkit';
 import { addCondition, COND, hasCondition } from '../../../../src/engine/conditions';
 
 beforeAll(() => poserLesReglesDuRoguelite());
@@ -8,8 +9,6 @@ beforeAll(() => poserLesReglesDuRoguelite());
 const { fouiller, desarmer } = EPREUVES.tresor.actions;
 const FOUILLE = fouiller.epreuves[0];
 const DESARMER = desarmer.epreuves[0];
-const recrueDu = (graine: number, carriere: string, nom: string) => ({ ...nouvelleRecrue(graine, carriere, 'humains-reiklander', PROFILS.find((p) => p.id === carriere)!.identite, estUtile), label: nom });
-const groupe = () => [recrueDu(31, 'soldat', 'Hans'), recrueDu(32, 'chasseur', 'Greta'), recrueDu(33, 'ratier', 'Ulli')];
 
 /** Les Blessures que la branche d'échec de la table retire, lues sur la table. */
 function blessuresDuPiege(ep: Epreuve): number {
@@ -61,7 +60,7 @@ describe('jouerLEpreuve — la cache piégée jouée par le noyau', () => {
     const seul = () => [groupe()[0]];
     const rendu = jouerLEpreuve(seul(), FOUILLE, graineOu(false, (g) => jouerLEpreuve(seul(), FOUILLE, g))).groupe;
     const temoin = seul().map((c, i) => ({ ...c, wounds: rendu[i].wounds }));
-    expect(jouerLeCombat(rendu, ['gobelin'], 3)).toEqual(jouerLeCombat(temoin, ['gobelin'], 3));
+    expect(combattreEnAuto(rendu, ['gobelin'], 3)).toEqual(combattreEnAuto(temoin, ['gobelin'], 3));
   });
 
   it('epreuveTentable : Piégeage pour qui le possède, rien pour qui n’a ni Piégeage ni Crochetage (LDB 09 l.30)', () => {

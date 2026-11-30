@@ -1,12 +1,13 @@
 /**
  * LA COOP sans hôte (#3041, L5-c) : le `build` du handshake, l'instantané qu'un hôte diffuse (clés de jeu de la
- * sauvegarde, sans ce qui est local au client) et son application à l'état d'un invité (règles maison de l'hôte
- * adoptées, identité réseau de l'invité gardée, paquet de campagne reposé).
+ * sauvegarde et les règles maison de son catalogue, sans ce qui est local au client) et son application à l'état d'un
+ * invité (identité réseau de l'invité gardée, paquet de campagne reposé).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { appliquerLInstantane, buildDeLaCoop, instantaneDeLaCoop } from './coop';
 import { etatInitialDuJeu, snapshotSave, type EtatDeJeu } from './index';
-import { OPTIONAL_RULES, loadRuleOverrides, ruleOverrides } from '../engine/policy';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { OPTIONAL_RULES, type RuleValue } from '../engine/policy';
 import { cadence, resetCadence, setCadence } from '../engine/cadence';
 import { unpackHouseRules } from './persistance/save';
 import { sceneDuRegistre } from './monde/registreDesScenes';
@@ -15,15 +16,19 @@ import { emptyScene } from './monde/scene';
 import { FORMAT_SAVE } from './persistance/formats.generated';
 import { setDataset } from '../data/overrides';
 import { etats } from '../data';
+import { regle } from '../data/schemas/catalogue/catalogue';
+import { composerLeJeu } from '../hote/catalogue';
 
 const ETATS_LIVRES = structuredClone(etats);
 const REGLES_LIVREES = structuredClone(OPTIONAL_RULES);
 const LOCALES = ['localIntent', 'dispelCarrierId', 'refus'] as const;
 
-/** L'état d'un hôte en partie : intention armée, porteur élu, refus affiché, paquet de campagne lancé. */
-function hoteEnPartie(): EtatDeJeu {
+/** L'état d'un hôte en partie sous les règles maison `regles` : intention armée, porteur élu, refus affiché, paquet de
+ *  campagne lancé. */
+function hoteEnPartie(regles: Readonly<Record<string, RuleValue>> = {}): EtatDeJeu & CatalogueDeLaPartie {
   return {
     ...etatInitialDuJeu(),
+    catalogue: composerLeJeu(regles),
     screen: 'campaign',
     localIntent: { actionId: 'portee-mouvement' },
     dispelCarrierId: 'heros-hote',
@@ -47,18 +52,19 @@ function inviteAuSiege2(): EtatDeJeu {
 
 afterEach(() => {
   resetCadence();
-  loadRuleOverrides({});
   setDataset('etats', structuredClone(ETATS_LIVRES));
   setDataset('reglesOptionnelles', structuredClone(REGLES_LIVREES));
 });
 
 describe('instantané coop de l’hôte', () => {
-  it('porte les clés de jeu partagées, les règles maison et la cadence de l’hôte', () => {
-    const etat = hoteEnPartie();
+  const flag = OPTIONAL_RULES.find((r) => r.kind === 'flag')!;
+
+  it('porte les clés de jeu partagées, les règles maison du catalogue et la cadence de l’hôte', () => {
+    const etat = hoteEnPartie({ [flag.id]: !flag.default });
     const cles = Object.keys(snapshotSave(etat, 'x').data).filter((k) => !(LOCALES as readonly string[]).includes(k));
     const { game, rules } = unpackHouseRules(instantaneDeLaCoop(etat));
     expect(Object.keys(game).sort()).toEqual([...cles, 'cadenceHote'].sort());
-    expect(rules).toEqual(ruleOverrides());
+    expect(rules).toEqual({ [flag.id]: !flag.default });
   });
 
   it('réduit le paquet de campagne à son stub : ses scènes voyagent au join', () => {
@@ -70,12 +76,10 @@ describe('instantané coop de l’hôte', () => {
 describe('application de l’instantané chez l’invité', () => {
   const flag = OPTIONAL_RULES.find((r) => r.kind === 'flag')!;
 
-  it('adopte les règles maison de l’hôte', () => {
-    loadRuleOverrides({ [flag.id]: true });
-    const data = instantaneDeLaCoop(hoteEnPartie());
-    loadRuleOverrides({});
-    appliquerLInstantane(data, inviteAuSiege2());
-    expect(ruleOverrides()).toEqual({ [flag.id]: true });
+  it('les règles maison de l’hôte, composées par l’hôte de l’invité, sont celles de son catalogue', () => {
+    const data = JSON.parse(JSON.stringify(instantaneDeLaCoop(hoteEnPartie({ [flag.id]: !flag.default })))) as Record<string, unknown>;
+    const { rules = {} } = unpackHouseRules(data);
+    expect(regle(flag.id, composerLeJeu(rules))).toBe(!flag.default);
   });
 
   it('lit la cadence de la table hors des sauvegardes et conserve la préférence de l’invité', () => {
@@ -105,7 +109,7 @@ describe('application de l’instantané chez l’invité', () => {
 
   it('repose le paquet de campagne : scènes enregistrées, narratif re-dérivé', () => {
     const narratif = emptyNarratif();
-    const hote: EtatDeJeu = { ...hoteEnPartie(), campaignDoc: { scenes: [emptyScene('scene-du-paquet', 4, 4)], worldMap: null, narratif, startSceneId: 'scene-du-paquet', projet: null } };
+    const hote = { ...hoteEnPartie(), campaignDoc: { scenes: [emptyScene('scene-du-paquet', 4, 4)], worldMap: null, narratif, startSceneId: 'scene-du-paquet', projet: null } };
     const { etat } = appliquerLInstantane(instantaneDeLaCoop(hote), inviteAuSiege2());
     expect(etat.campaignNarratif).toEqual(narratif);
     expect(sceneDuRegistre('scene-du-paquet')?.id).toBe('scene-du-paquet');

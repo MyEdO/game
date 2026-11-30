@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { maybeOpenDefense } from './combatFlow';
 import { battleRng, seedBattleRng } from './battleRng';
-import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
@@ -82,7 +82,7 @@ function attendFrappe(): void {
 }
 
 describe('Porte-bouclier — chemin joueur, arme de parade déclarée sur tout chemin du jet (#1093)', () => {
-  beforeEach(() => { setRule('combat-aa-avantage-groupe', true); });
+  beforeEach(() => { reglerLaPartie('combat-aa-avantage-groupe', true); });
 
   it('jet nu gagné : la frappe du bouclier part', () => {
     ouvreParadeAuBouclier(1);

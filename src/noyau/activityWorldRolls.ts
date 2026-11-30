@@ -61,12 +61,12 @@ export const TABLES = {
       const h = get().party.find((x) => x.id === String(step.meta?.heroId ?? ''));
       if (!def || !wr || !h) return {};
       // ÉVITÉ : le dé garde sa ligne et la conséquence DIT l'issue (patron `authorPerils`).
-      if (!step.result.success) return { applique: { lignes: [ligneDeTexte(t('out.rienNAdvient', { label: wr.label }), { ton: 'neutre' })], faits: [] } };
+      if (!step.result.success) return { applique: [ligneDeTexte(t('out.rienNAdvient', { label: wr.label }), { ton: 'neutre' })] };
       const lignes = applyOps(h, wr.ops, { idNeuf: get().forgerUnId,
         rng: battleRng(), label: wr.label, now: get().gameTime, source: { kind: 'activite', id: def.id },
-      }).lignes;
+      });
       set({ party: [...get().party] });
-      return { applique: { lignes: [ligneDeTexte(wr.label, { ton: 'echec' }), ...lignes.map((e) => ({ ...e, ton: 'echec' as const }))], faits: [] } };
+      return { applique: [ligneDeTexte(wr.label, { ton: 'echec' }), ...lignes.map((e) => (e.sorte === 'ligne' ? { ...e, ton: 'echec' as const } : e))] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

@@ -16,6 +16,7 @@ import type { PossessionInput } from '../engine/possession';
 import type { PendingDesignationHeros, PendingExtendedTest } from './pendings';
 import type { Scene } from './monde/scene';
 import type { Pt } from './monde/path';
+import type { AdversaireDuCombat } from './compagnies';
 import type { IdDeCombattant, IdDeHeros, IdDePossession, IdDEntiteDeScene, IdDeTireurRapide, IdDIntention } from './designations';
 import type { OpenRestOpts } from './restFlow';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -51,9 +52,9 @@ export interface MachinerieDuNoyau {
   /** Change de scène vers `sceneId` du registre, au point d'entrée `entry` ou à la case `pos` (`transitionBack`) ;
    *  appelé par les Effets de scène, l'arrivée d'un trajet, la mer et l'entrée à un point d'intérêt du lieu. */
   quitterLaScene: (sceneId: string, entry?: string, pos?: Pt) => void;
-  /** Enregistre la scène construite `scene` et y fait entrer le groupe en gardant le monde (`quitterLaScene`), puis
-   *  lance le combat direct `combat` s'il est donné (`lancerLeCombat`) : le pont d'un combat en mer et l'entrée de la
-   *  porte de l'hôte (`entrerDansLaSceneConstruite`). */
+  /** Enregistre la scène construite `scene` et y fait entrer le groupe en gardant le monde (`quitterLaScene`), la met à
+   *  l'écran (`screen: 'campaign'`), puis lance le combat direct `combat` s'il est donné (`lancerLeCombat`) : le pont
+   *  d'un combat en mer et l'entrée de la porte de l'hôte (`entrerDansLaSceneConstruite`). */
   entrerDansLaScene: (scene: Scene, combat?: Parameters<MachinerieDuNoyau['lancerLeCombat']>) => void;
   /** Ouvre un interlude de N semaines (Effet d'éditeur `interlude` ou appel direct). */
   ouvrirLInterlude: (weeks?: number) => void;
@@ -67,7 +68,8 @@ export interface MachinerieDuNoyau {
    *  ré-entre la boucle (auto-résolution de modale + tour de l'IA). No-op en manuel / hors combat. */
   reprendreLaCadence: () => void;
   // ── Combat ──
-  lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: { noSurprise?: boolean | 'groupe' }) => void;
+  /** Lance le combat de la rencontre `encounterId` ; `opts.adversaire`, la compagnie qui en tient le camp adverse (#5252). */
+  lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: { noSurprise?: boolean | 'groupe'; adversaire?: AdversaireDuCombat }) => void;
   /** Amorce une bataille de masse et bascule sur sa vue. */
   amorcerLaBataille: (spec: MassBattleSpec) => void;
   /** Passe de la phase pré-bataille (Discours/Planification) aux Rounds de bataille. */

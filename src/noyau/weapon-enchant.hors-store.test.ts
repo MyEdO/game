@@ -8,6 +8,7 @@ import { t } from '../i18n';
 import { ouvrirLeBanc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
 import { emptyNarratif } from './monde/campaignNarratif';
+import { texteDe } from '../engine/journal.testkit';
 
 const ARME = {
   id: 'arme-a-enchanter', type: 'trappings', label: 'Pertuisane/Fauchard', categorie: 'melee',
@@ -53,7 +54,7 @@ function installerLesFixtures(): void {
 }
 
 describe('Invocation et forme d’arme fixée à la naissance', () => {
-  /** LDB 42 l.139-147 ; AA 08 l.304,333 ; #4649 */
+  /** LDB 42 l.139-147 ; AA 08 l.304/333 ; #4649 */
   it.each([
     ['pertuisane_lance', ['fauchard', 'pertuisane'], ['percutante', 'magique']],
     ['fauchard', ['pertuisane_lance'], []],
@@ -97,7 +98,7 @@ describe('Invocation et forme d’arme fixée à la naissance', () => {
       expect(instance().enchants).toEqual(enchantements);
       expect(armeTenue()?.shape?.id).toBe(forme);
       expect(armeTenue()?.qualities.map((q) => q.id)).toEqual(qualites);
-      expect(getState().journal.map((e) => e.texte).slice(debut)).toEqual([t('pf.apparenceNonAdmise', { item: ARME.label })]);
+      expect(getState().journal.map((e) => texteDe(e)).slice(debut)).toEqual([t('pf.apparenceNonAdmise', { item: ARME.label })]);
     }
     if (forme === 'pertuisane_lance') {
       getState().poserLApparence(uid, 'pertuisane_lance_test');

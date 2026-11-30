@@ -1,7 +1,7 @@
 /**
  * Le contre-sort (#4411) : le Chamane gobelin incante Fléchette sur Berta ; Ilyanwe déclare son Contre-sort avant les
- * jets (LDB 46 l.156 ; fiche `user-doctrine-declaration-avant-jets`), seule, unie à un lanceur du même Domaine (LDB 46
- * l.162) ou en passant, puis son jet opposé tombé, sur la cour (`../../combat-suite.md`, sections `contre-sort`).
+ * jets (LDB 46 l.156 ; fiche `user-doctrine-declaration-avant-jets`), seule, unie à un lanceur du même Domaine
+ * (LDB 46 l.162) ou en passant, puis son jet opposé tombé, sur la cour (`../../combat-suite.md`, sections `contre-sort`).
  */
 import { apresLeDe, COMBATTANTS, RESERVES, reserves, TOUR } from './dome.ts';
 import type { Ecran } from './maquette.ts';

@@ -36,6 +36,9 @@ import { opsDuParse } from '../../scripts/docs/lib/slots-registre.mjs';
 import { scanDuCorpus, listerDocuments } from '../../scripts/docs/lib/structures-scan.mjs';
 import { extractedBooks, frenchSourceDirs } from '../../scripts/data/lib/skillSpecWalk.mjs';
 import { norm } from '../lib/normalize';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x != null;
 
@@ -412,7 +415,7 @@ describe('Compétences de statbloc, de Carrière et d’espèce — observations
     expect(perimes, `dossier(s) désormais réclamé(s) — retirer de NON_RECLAMES :\n${perimes.join('\n')}`).toEqual([]);
   });
 
-  // LDB 08 l.3325 ; LDB 08 l.3749 ; LDB 08 l.2448
+  // LDB 08 l.3327 ; LDB 08 l.3753 ; LDB 08 l.2450
   it('les compétences nues restent des observations nommées', () => {
     expect(nues.length).toBeGreaterThan(0);
     ecartIntegrite(nues.map((n) => n.site), duCorpus(COMPETENCES_NUES, fichiersDeSpecs), true);
@@ -487,7 +490,7 @@ describe('appearance.species — espèce d’apparence (especeDApparenceSchema),
 
   it('scénarios de test : tout appearance.species de la party, construite en TS et jamais parsée, est une espèce d’apparence', () => {
     const bad: string[] = [];
-    for (const s of SCENARIOS) collect(s.construire(idsDeTest).party, `${s.id}.party`, bad);
+    for (const s of SCENARIOS) collect(s.construire(idsDeTest, CAT).party, `${s.id}.party`, bad);
     expect(bad, bad.join('\n')).toEqual([]);
   });
 });

@@ -13,6 +13,7 @@ import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
 import { battleActivityById, peutTenterAction } from './massBattleFlow';
 import { pratiquer } from './interlude.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 /** Texte FIGÉ du refus « plus d'Activité » du héros de ce banc. */
 const PLUS_D_ACTIVITE = 'Vétéran n’a plus d’Activité d’interlude.';
@@ -37,7 +38,7 @@ const HERITAGE = (heroId: string) => ({
 function journalDe(banc: Banc, geste: () => void): string[] {
   const avant = banc.getState().journal.length;
   geste();
-  return banc.getState().journal.slice(avant).map((e) => e.texte);
+  return banc.getState().journal.slice(avant).map((e) => texteDe(e));
 }
 
 /** Un banc ouvert sur un interlude d'une semaine, ses dés d'Événement NON posés (`'tirage'`). */

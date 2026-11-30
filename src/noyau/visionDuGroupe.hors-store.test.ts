@@ -27,7 +27,7 @@ let banc: Banc;
 beforeEach(() => {
   banc = ouvrirLeBanc();
   const scen = testScenarios.find((s) => s.id === 'siege-enceinte')!;
-  lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scen, idsDeTest));
+  lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scen, idsDeTest, banc.getState().catalogue));
 });
 
 const etat = (): Jeu => banc.getState() as unknown as Jeu;

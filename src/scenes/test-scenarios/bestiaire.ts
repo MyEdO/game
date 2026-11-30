@@ -1,6 +1,6 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { groupeVitrineDeScenario } from './_heros';
-import { mutationAt } from '../../data/mutations';
+import { mutationAt } from '../../data/schemas/catalogue/mutations';
 import { battleRng } from '../../noyau/battleRng';
 import { attachMutation } from '../../engine/corruption';
 import { recomputeLoadout } from '../../engine/items';
@@ -9,6 +9,7 @@ import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « Bestiaire, traits & états » : une ménagerie qui réunit les anciens tests Traits de créature,
@@ -26,19 +27,19 @@ const LOTS: number[][] = [
   [48, 33, 43, 88, 28, 18], // Beauté surnaturelle, Bouche supplémentaire, Peau brillante, Suintement de pus, Articulation, Émacié
 ];
 
-function mutate(c: Combatant, rolls: number[]): Combatant {
-  for (const r of rolls) attachMutation(c, mutationAt('physique', r), battleRng());
+function mutate(c: Combatant, rolls: number[], cat: Catalogue): Combatant {
+  for (const r of rolls) attachMutation(c, mutationAt('physique', r, cat), battleRng(), cat);
   recomputeLoadout(c); // PA naturels (Peau d'acier, Écailles…)
   return c;
 }
 
-function groupe(idNeuf: FabriqueDId): Combatant[] {
-  const heroes = groupeVitrineDeScenario(idNeuf).map((c, i) => mutate(c, LOTS[i] ?? [])); // 4 héros mutés
-  const shallya = makePriest(idNeuf, 'h-shallya', 'Sœur Greta, Prêtresse de Shallya', 'shallya', { sociabilite: 66, 'force-mentale': 60, force: 40, endurance: 44 });
+function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
+  const heroes = groupeVitrineDeScenario(idNeuf).map((c, i) => mutate(c, LOTS[i] ?? [], cat)); // 4 héros mutés
+  const shallya = makePriest(idNeuf, 'h-shallya', 'Sœur Greta, Prêtresse de Shallya', 'shallya', { sociabilite: 66, 'force-mentale': 60, force: 40, endurance: 44 }, cat);
   return [...heroes, shallya];
 }
 
-const construireScene = (): Scene => buildScene({
+const construireScene = (cat: Catalogue): Scene => buildScene({
   id: 'test-bestiaire',
   label: 'Bestiaire, traits & états',
   desc: 'Arène de test.',
@@ -82,7 +83,7 @@ const construireScene = (): Scene => buildScene({
       ],
     },
   ],
-});
+}, cat);
 
 export const scenario: TestScenario = {
   id: 'bestiaire',
@@ -96,6 +97,6 @@ export const scenario: TestScenario = {
     '(Griffon), statblocs d’auteur (Pieuvre 8-tentacules, Sorcier mutant lanceur, Squelette facultatif Élite + ' +
     'Caractéristiques aléatoires), 19 mutations physiques sur les héros (calques/morpho/portraits), Psychologie.',
   partyNote: '4 pré-tirés MUTÉS (19 mutations) + Sœur Greta, Prêtresse de Shallya (purge)',
-  construire: (idNeuf) => ({ party: groupe(idNeuf), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: groupe(idNeuf, cat), scene: construireScene(cat) }),
   autoCombat: 'enc-bestiaire',
 };

@@ -27,6 +27,9 @@ import { detenteur } from '../../../lib/detenteur.testkit';
 import { IDS, METRES_PAR_CASE, centroide, corpsEtSieges, emprise, propEntity, propsAvecPlaces, sceneWith } from './decorVolumique.testkit';
 import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import { catalogueDuBanc } from '../../banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 /**
  * LE DÉCOR VOLUMIQUE — les refs de `props.json` dont le corps MONDE est leur recette : son identité (recette + places),
@@ -72,7 +75,7 @@ function moissonDe(corpus: ReturnType<typeof CORPUS_SCENES>): DecorAuthore[] {
     for (const v of Object.values(noeud)) recolte(v, fichier);
   };
   for (const f of corpus) recolte(JSON.parse(f.text), f.rel.replace(/^src\/scenes\//, ''));
-  const mptOpera = sceneMetresPerTile(buildOperaFloorplan());
+  const mptOpera = sceneMetresPerTile(buildOperaFloorplan(CAT));
   for (const e of scenarioEntities() as unknown as DecorAuthore[]) out.push({ ...e, source: SOURCE_TS, mpt: mptOpera });
   return out;
 }

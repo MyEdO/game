@@ -1,29 +1,29 @@
 import { describe, it, expect } from 'vitest';
-import { parseQuality, splitIndice } from './refFormatLivre';
-import { qualityRefLabel, findTrappingById, qualityInstance } from './index';
+import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
+import { parseQuality, parseQualityInstance, splitIndice } from './schemas/catalogue/refFormatLivre';
 
-describe('saisie de qualité — parseQuality (résolution en id STABLE + Indice)', () => {
-  it('label exact → `id` du catalogue', () => {
-    expect(parseQuality('Précise')).toEqual({ id: 'precise' });
-    expect(parseQuality('Perforante')).toEqual({ id: 'perforante' });
+const cat = catalogueDeTest({});
+const qualites = new Map([
+  ['Précise', 'precise'], ['Solide', 'solide'], ['Taillade', 'taillade'], ['Recharge', 'recharge'],
+]);
+const lireQualite: Parameters<typeof parseQuality>[1] = (label, courant) => {
+  expect(courant).toBe(cat);
+  return qualites.get(label);
+};
+
+describe('saisie de qualité — parseQuality', () => {
+  it('transmet le libellé sans son Indice au lecteur', () => {
+    expect(parseQuality('Précise', lireQualite, cat)).toEqual({ id: 'precise' });
+    expect(parseQuality('Solide 3', lireQualite, cat)).toEqual({ id: 'solide', indice: 3 });
+    expect(parseQuality('Solide (2)', lireQualite, cat)).toEqual({ id: 'solide', indice: 2 });
+    expect(parseQuality('Bidon 9', lireQualite, cat)).toBeNull();
   });
-  it('casse ignorée → même `id`', () => {
-    expect(parseQuality('précise')?.id).toBe('precise');
-    expect(parseQuality('À ENROULEMENT')?.id).toBe('a-enroulement');
-  });
-  it('Indice « X N » et « X (N) » extrait, `id` résolu', () => {
-    expect(parseQuality('Solide 3')).toEqual({ id: 'solide', indice: 3 });
-    expect(parseQuality('Solide (2)')).toEqual({ id: 'solide', indice: 2 });
-    expect(parseQuality('solide 5')).toEqual({ id: 'solide', indice: 5 });
-  });
-  it('qualité inconnue du registre → null', () => {
-    expect(parseQuality('Tournoyante')).toBeNull();
-    expect(parseQuality('Bidon 9')).toBeNull();
-    expect(parseQuality('')).toBeNull();
-  });
-  it('robuste : un label non-exact ne matche plus (fin du startsWith fragile)', () => {
-    expect(parseQuality('Précise lame')).toBeNull(); // un startsWith aurait faussement matché 'Précise'
-    expect(parseQuality('Pré')).toBeNull();
+});
+
+describe('saisie de qualité — parseQualityInstance', () => {
+  it('rend la valeur de l’Indice avec ou sans unité', () => {
+    expect(parseQualityInstance('Taillade (1A)', lireQualite, cat)).toEqual({ id: 'taillade', value: 1 });
+    expect(parseQualityInstance('Recharge 2', lireQualite, cat)).toEqual({ id: 'recharge', value: 2 });
   });
 });
 
@@ -37,14 +37,8 @@ describe('saisie de qualité — splitIndice', () => {
 });
 
 describe('qualité majorée d’une munition — « +N » (#4346)', () => {
-  it('se rend « +N » depuis le catalogue (LDB 62 l.123 ; #4346 ; AA 08 l.496-497)', () => {
-    const libelles = (id: string) => findTrappingById(id)!.qualities.map((q) => qualityRefLabel(qualityInstance(q)));
-    expect(libelles('petites-munitions-et-poudre')).toEqual(['À Explosion +1']);
-    expect(libelles('ferraille-et-poudre')).toContain('Tir de zone +3');
-    expect(libelles('grappin-munition')).toContain('Recharge +2');
-  });
   it('n’est pas un Indice à la saisie : « Recharge +2 » ne se lit pas « Recharge 2 »', () => {
     expect(splitIndice('Recharge +2')).toEqual({ label: 'Recharge +2' });
-    expect(parseQuality('Recharge +2')).toBeNull();
+    expect(parseQuality('Recharge +2', lireQualite, cat)).toBeNull();
   });
 });

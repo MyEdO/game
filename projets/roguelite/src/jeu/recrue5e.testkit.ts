@@ -7,7 +7,9 @@ import { expect } from 'vitest';
 import { ameliorer, nouvellePartie, recrue, PROFILS, type Etat, type Heros } from './index';
 import { offreDAchat, progression, type CibleDuPas, type EtapeDuPlan } from '../noyau';
 import { createHero } from '../../../../src/engine/character';
-import { byId, creerPartie, etatInitialDuJeu, fabriqueLocale, ruleOverrides, type Combatant, type Intention } from '../../../../src/noyau';
+import { byId, creerPartie, etatInitialDuJeu, fabriqueLocale, type Combatant, type Intention } from '../../../../src/noyau';
+import { composerLeJeu } from '../../../../src/hote/catalogue';
+import { REGLES_DU_ROGUELITE } from '../noyau/partie';
 import { poserLaBourse } from './bourse.testkit';
 
 /** La partie et sa recrue 5e, `xp` PX à dépenser. */
@@ -58,7 +60,7 @@ type SerieDAchats = (CibleDuPas | { genre: 'talent'; ref: { id: string; spec?: s
 /** Joue chaque achat dans une partie et mesure le débit par étape. */
 export function jouerLesAchatsAuNoyau(c: Combatant, etapes: readonly SerieDAchats[]) {
   const partie = creerPartie({ ...etatInitialDuJeu(), party: [structuredClone(c)], flags: {} }, {
-    graine: 7, reglesMaison: ruleOverrides(), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {},
+    graine: 7, catalogue: composerLeJeu(REGLES_DU_ROGUELITE), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {},
   });
   const couts: number[] = [];
   const heros = () => partie.etat().party[0];
@@ -76,6 +78,7 @@ export function jouerLesAchatsAuNoyau(c: Combatant, etapes: readonly SerieDAchat
           const refus = journal.find((l) => l.de === 'journal');
           if (refus?.de !== 'journal') throw new Error(`Achat sans débit ni refus : ${JSON.stringify(achat)}`);
           if (depart !== avant) couts.push(depart - avant);
+          if (refus.entree.sorte !== 'ligne') throw new Error(`Refus d’achat sans texte : ${JSON.stringify(refus.entree)}`);
           return { heros: heros(), couts, refus: refus.entree.texte };
         }
       }

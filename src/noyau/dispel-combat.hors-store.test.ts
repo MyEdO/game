@@ -7,7 +7,7 @@ import type { PendingDispel } from './pendings';
 const soutienDe = (pd: PendingDispel) => pd.ligne.mods.find((m) => m.ref === RULE_REF.soutien);
 import type { BattleState } from './etat';
 import type { Combatant } from '../engine/types';
-import { setRule, resetRule } from '../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
@@ -113,13 +113,13 @@ describe('Dissipation permanente — Action de combat', () => {
       const mage = freshMage();
       const battle = { combatants: [mage], order: ['mage'], turn: 0, round: 1, acted: false, over: false, log: [] } as unknown as BattleState;
       banc.setState({ battle, pendingDispel: null, pendingVictory: null }); // la victoire du Round précédent ne tient plus la main
-      if (rule) setRule('magie-vdm-incantation', true);
+      if (rule) reglerLaPartie('magie-vdm-incantation', true);
       banc.getState().dissiperLeSort('mage', 'malefice', 'mage');
       const pd = banc.getState().pendingDispel!;
       banc.setState({ pendingDispel: { ...pd, result: { roll: 10, target: pd.value, sl: 1, success: true } } });
       banc.getState().jetValider('dissipation');
       const total = banc.getState().battle!.combatants.find((c) => c.id === 'mage')!.dispel!.total;
-      if (rule) resetRule('magie-vdm-incantation');
+      if (rule) retablirLaPartie('magie-vdm-incantation');
       return total;
     };
     expect(roundDR(false)).toBe(1); // OFF (LDB 46 l.154-162) : le DR du jet seul (sl:1), aucun bonus.

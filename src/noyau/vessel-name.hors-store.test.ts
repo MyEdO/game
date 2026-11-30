@@ -40,7 +40,7 @@ describe('#230 — voyageShip (coque de trajet maritime) porte le nom d’instan
     const plan = buildSeaPlan(banc.getState, 'r', 'a', 'b', { km: 100, seaHeading: 'est' })!;
     banc.setState({ travelPlan: plan });
     const enregistre = snapshotSave(banc.getState(), '2026-11-19T00:00:00.000Z');
-    const relu = lireSave(JSON.stringify(enregistre));
+    const relu = lireSave(JSON.stringify(enregistre), null);
     if (typeof relu === 'string') throw new Error(relu);
     const { travelPlan, vessel: navireRelu } = relu.data;
     expect(coqueDuNavireDeCampagne(travelPlan, navireRelu)).toBe(travelPlan!.vehicle);
@@ -58,8 +58,8 @@ describe('#4227 — identité du navire de campagne en combat', () => {
     ],
     dialogues: [], triggers: [], flags: {},
     encounters: [{ id: 'enc-naval', members: [
-      { entityId: 'coque-ennemie', side: 'ennemi' },
-      { entityId: 'coque-campagne', side: 'allie', navireDeCampagne: true },
+      { entityId: { id: 'coque-ennemie' }, side: 'ennemi' },
+      { entityId: { id: 'coque-campagne' }, side: 'allie', navireDeCampagne: true },
     ] }],
   });
 

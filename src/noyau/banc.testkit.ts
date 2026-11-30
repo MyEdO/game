@@ -4,6 +4,8 @@
  * l'écriture et l'abonnement de zustand, les actions du noyau, et l'horloge virtuelle du noyau (`horlogeVirtuelle`)
  * par les quatre gestes des minuteurs factices de Vitest et leur abandon, sans `setTimeout`. Il ne se joue que dans la suite du noyau (`*.hors-store.test.ts`).
  *
+ * Il s'ouvre sans surcharge de règle d'un test (`effacerLesSurcharges`) : ses règles sont celles de son catalogue.
+ *
  * Sa fermeture s'enregistre par `onTestFinished` à son OUVERTURE : les `onTestFinished` jouent en ordre inverse, et la
  * restauration d'`avecLesTables` (`noyau.testkit.ts`), posée après, joue avant elle (`branchement.ts`).
  *
@@ -15,16 +17,21 @@ import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { JeuDuNoyau, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { CADENCE_DEFAULT } from '../engine/cadence';
 import { DES_FIXES_DEFAULT } from '../engine/fixedDie';
+import { effacerLesSurcharges } from '../engine/policy';
 import { etatInitialDuJeu, type EtatDeJeu, type Jeu } from './etat';
 import { horlogeVirtuelle } from './horlogeVirtuelle';
 import { ouvrirLeProprietaire, type Ecrit } from './proprietaireDuJeu';
-import type { EntreesDeLaPartie } from './partie';
+import type { EntreesDeLaPartie, Partie } from './partie';
 import type { Jeton } from './plateforme';
 import { gesteDeLOffre, offreDeId, type ContexteDOffre } from './actionRegistry';
 import { garanti } from '../lib/garanti';
 import type { DocumentDAuteur } from './campagne';
 import { nomDuSiege, worldSeat } from './sieges';
 import { t } from '../i18n';
+import { texteDe } from '../engine/journal.testkit';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { patchDeLEquipement } from './monde/carrier';
 
 /** Les entrées d'un banc : l'état de départ fusionné à `etatInitialDuJeu()` sur l'écran de la campagne, où se joue la
  *  partie, au groupe de `TAILLE_DU_GROUPE_DE_TEST` (la barre de l'actif n'est ouverte que là, `etatDeLaBarre`), et les entrées de D8 (`EntreesDeLaPartie`), par
@@ -36,6 +43,8 @@ export interface Banc {
   setState: (ecrit: Ecrit) => void;
   subscribe: (fn: (etat: Jeu, prev: Jeu) => void) => () => void;
   actions: ActionsDuNoyau & MachinerieDuNoyau;
+  /** Remplace le catalogue de la partie du banc (`ProprietaireDuJeu.recomposer`). */
+  recomposer: (catalogue: Catalogue) => void;
   /** Presse la case `actionId` comme un hôte (#3610) : joue, par l'action de l'état, le geste que son offre déclare
    *  (`gesteDeLOffre`) sur les arguments `args` de sa case ; une case sans geste lève. */
   jouerLaCase: (actionId: string, args?: ContexteDOffre) => void;
@@ -72,7 +81,7 @@ export function ouvrirLeBanc(entrees: EntreesDuBanc = {}): Banc {
 export function capterLeJournal(banc: Pick<Banc, 'getState' | 'setState'>): string[] {
   const textes: string[] = [];
   const puits = banc.getState().ecrireAuJournal;
-  banc.setState({ ecrireAuJournal: (msg) => { textes.push(...[msg].flat().map((e) => e.texte)); puits(msg); } });
+  banc.setState({ ecrireAuJournal: (msg) => { textes.push(...[msg].flat().map((e) => texteDe(e))); puits(msg); } });
   return textes;
 }
 
@@ -92,17 +101,25 @@ interface BancPose { banc: Banc; fermer: () => void }
  *  donne à l'ouverture d'une partie par l'hôte (`ouvrirAuGroupe`). */
 export const TAILLE_DU_GROUPE_DE_TEST = 4;
 
-/** Les entrées de D8 d'un banc sans entrée : la graine 1, aucune règle maison, la cadence et les dés fixés par
- *  défaut, le héros persisté nulle part. */
+/** Ce que déclare le jeu des tests à l'ouverture d'une partie par l'hôte (`ouvrirAuGroupe`) : sa taille du groupe,
+ *  aucun contenu de projet et aucune succession du patron. */
+export const JEU_DE_TEST = Object.freeze({ tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, formatDuContenu: null, successionDuPatron: null });
+
+/** Le catalogue de la bibliothèque sous les règles maison `regles`, composé comme l'hôte le compose (`hote/catalogue`). */
+export const catalogueDuBanc = (regles: Catalogue['regles'] = {}): Catalogue => composer(BIBLIOTHEQUE, { regles });
+
+/** Les entrées de D8 d'un banc sans entrée : la graine 1, le catalogue sans règle maison composé à l'heure où on les
+ *  lit (`catalogueDuBanc`), la cadence et les dés fixés par défaut, le héros persisté nulle part. */
+const DEFAUTS_DU_BANC: Omit<EntreesDeLaPartie, 'catalogue'> = { graine: 1, cadence: CADENCE_DEFAULT, desFixes: DES_FIXES_DEFAULT, persisterLeHeros: () => {} };
 export const ENTREES_DU_BANC: EntreesDeLaPartie = Object.freeze({
-  graine: 1,
-  reglesMaison: {},
-  cadence: CADENCE_DEFAULT,
-  desFixes: DES_FIXES_DEFAULT,
-  persisterLeHeros: () => {},
+  ...DEFAUTS_DU_BANC,
+  get catalogue() {
+    return catalogueDuBanc();
+  },
 });
 
-function poserLeBanc({ etat, ...entrees }: EntreesDuBanc): BancPose {
+function poserLeBanc({ etat, catalogue = catalogueDuBanc(), ...entrees }: EntreesDuBanc): BancPose {
+  effacerLesSurcharges();
   let suivant = 0;
   const jetons = new Map<number, Jeton>();
   const horloge = horlogeVirtuelle((id) => {
@@ -111,7 +128,7 @@ function poserLeBanc({ etat, ...entrees }: EntreesDuBanc): BancPose {
     proprietaire.reprendre(jeton);
     return [];
   });
-  const proprietaire = ouvrirLeProprietaire({ ...etatInitialDuJeu(), screen: 'campaign', tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, ...etat }, { ...ENTREES_DU_BANC, ...entrees }, (jeton, delai) => {
+  const proprietaire = ouvrirLeProprietaire({ ...etatInitialDuJeu(), screen: 'campaign', tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, ...etat }, { ...DEFAUTS_DU_BANC, ...entrees, catalogue }, (jeton, delai) => {
     const id = suivant++;
     jetons.set(id, jeton);
     horloge.armer([{ id, delai }]);
@@ -121,6 +138,7 @@ function poserLeBanc({ etat, ...entrees }: EntreesDuBanc): BancPose {
     setState: proprietaire.set as Banc['setState'],
     subscribe: proprietaire.abonner,
     actions: proprietaire.actions,
+    recomposer: proprietaire.recomposer,
     jouerLaCase: (actionId, args = {}) => {
       const g = garanti(gesteDeLOffre(proprietaire.get(), garanti(offreDeId(actionId), actionId, 'offre du banc'), args), actionId, 'geste de la case');
       (proprietaire.get()[g.verbe] as (...a: unknown[]) => void)(...g.args);
@@ -145,6 +163,20 @@ function poserLeBanc({ etat, ...entrees }: EntreesDuBanc): BancPose {
     enAttente: horloge.enAttente,
   };
   return { banc, fermer: proprietaire.fermer };
+}
+
+/** La partie du banc telle qu'un hôte la règle (`jouerUnReglage`, `hote/reglages.ts`) : son état, sa recomposition, la
+ *  reprojection de son équipement et la reprise de sa cadence, comme la partie (`partie.ts`) les joue. */
+export function partieDuBanc(banc: Banc): Pick<Partie, 'etat' | 'recomposer' | 'reprojeterLEquipement'> & { reprendreLaCadence: () => void } {
+  return {
+    etat: banc.getState,
+    recomposer: banc.recomposer,
+    reprojeterLEquipement: () => {
+      const patch = patchDeLEquipement(banc.getState());
+      if (patch) banc.setState(patch);
+    },
+    reprendreLaCadence: () => banc.getState().reprendreLaCadence(),
+  };
 }
 
 /** Le document d'auteur remis (`DocumentDAuteur`) ; `null` sans document, ou pour un document de naufrage. */

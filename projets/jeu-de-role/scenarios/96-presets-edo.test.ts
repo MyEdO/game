@@ -4,7 +4,10 @@ import { presetDuNarratif, resolvePresetCreature } from '../../../src/noyau/mond
 import { creatureToCombatant } from '../../../src/noyau/monde/spawn';
 import { testValue, type Combatant } from '../../../src/noyau/index';
 import { scenario } from './96-presets-edo';
-const scenarioConstruit = scenario.construire(idsDeTest);
+import { catalogueDuBanc } from '../../../src/noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 /** Le résolveur de preset du narratif du scénario. */
 const presetPnjById = presetDuNarratif(scenarioConstruit.narratif ?? null);
 

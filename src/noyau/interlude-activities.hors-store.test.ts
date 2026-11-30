@@ -26,6 +26,7 @@ import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
 import { pratiquer } from './interlude.testkit';
 import { depenserDesActivites, jouerLOpDIntermede } from './opsDIntermede';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,8 +48,8 @@ describe('Activités d’interlude (LDB 23)', () => {
 
   it('Revenus : modale → jet → Appliquer crédite revenueBrass (crédit DIFFÉRÉ, LDB 23 l.191) et consomme l’Activité', () => {
     // RAW : « Sur un succès, vous gagnez l'argent indiqué » (LDB 08 l.110) ; l'argent « vous est
-    // seulement remis une fois que vous avez disposé de l'argent de votre dernière aventure » (LDB 23
-    // l.191) → jamais dans `money`, seulement `revenueBrass`. Revenus maintient le Statut (l.193).
+    // seulement remis une fois que vous avez disposé de l'argent de votre dernière aventure »
+    // (LDB 23 l.191) → jamais dans `money`, seulement `revenueBrass`. Revenus maintient le Statut (l.193).
     // Neutralise un éventuel blocage d'événement pour CE test (on teste le flux, pas l'événement).
     const itl = banc.getState().interlude!;
     itl.perHero[hero().id] = { ...st(), modificateurs: undefined, left: 2 };
@@ -75,7 +76,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     jouerLOpDIntermede(banc.getState, banc.setState, { op: 'revenusInterdits' }, [hero().id]);
     pratiquer(banc.getState, hero().id, 'revenus');
     expect(banc.getState().pendingActivity).toBeNull();
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/ne peut pas entreprendre Revenus/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/ne peut pas entreprendre Revenus/);
   });
 
   it('dépense des Activités : N retirées en une écriture avec le patch, un budget insuffisant crie (LDB 23 l.5)', () => {
@@ -179,7 +180,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     banc.getState().jetValider('activite');
     expect(hero().ritual).toBeUndefined();
     expect(st().left).toBe(1);
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/achève le Rituel/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/achève le Rituel/);
   });
 
   it('Rituel au NI FORMULE (`cn: null`, #879 volet 2) : `openRitualFocus` refuse, non engageable en Activité', () => {
@@ -190,7 +191,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     const r = openRitualFocus(banc.getState, banc.setState, h, 'les-faux-croisees');
     expect(r).toBeUndefined();
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/Incantation indéterminé/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Incantation indéterminé/);
     expect(st().left).toBe(3); // refus AVANT le jet — aucun créneau consommé
     expect(hero().ritual).toBeUndefined();
   });
@@ -216,7 +217,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     hero().careerLevel = 1;
     banc.getState().deposerALaBanque(hero().id, 'investir', 120);
     expect(banc.getState().bank).toHaveLength(0);
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/investir en banque exige le Statut Argent ou Or/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/investir en banque exige le Statut Argent ou Or/);
     const before = toBrass(partyMoneyTotal(banc.getState));
     banc.getState().deposerALaBanque(hero().id, 'planque', 120);
     expect(banc.getState().bank).toHaveLength(1);
@@ -239,9 +240,9 @@ describe('Activités d’interlude (LDB 23)', () => {
     const [, , tire, retire] = indices();
     expect([tire >= 1 && tire <= 10, retire]).toEqual([true, tire]);
     banc.getState().deposerALaBanque(hero().id, 'planque', 120, 3);
-    expect([indices().length, banc.getState().journal.map((e) => e.texte).slice(-1)[0]]).toEqual([4, t('if.bankIndiceHorsPlacement')]);
+    expect([indices().length, banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]]).toEqual([4, t('if.bankIndiceHorsPlacement')]);
     banc.getState().deposerALaBanque(hero().id, 'investir', 120, 11 as never);
-    expect([indices().length, banc.getState().journal.map((e) => e.texte).slice(-1)[0]]).toEqual([4, t('if.bankIndiceHorsBornes', { indice: 11 })]);
+    expect([indices().length, banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]]).toEqual([4, t('if.bankIndiceHorsBornes', { indice: 11 })]);
     expect(st().left).toBe(2);
   });
 
@@ -319,7 +320,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
     banc.getState().commanderLObjet(h.id, 'dague'); // Commune → refus
     expect(banc.getState().pendingOrders).toHaveLength(0);
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/s’achète chez un marchand|s'achète chez un marchand/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/s’achète chez un marchand|s'achète chez un marchand/);
     const exotic = findTrappingById('long-fusil-d-hochland'); // l'exemple du LDB (Exotique)
     if (!exotic || exotic.availability !== 'exotique') return; // garde : données absentes → couvert par le refus ci-dessus
     banc.getState().commanderLObjet(h.id, exotic.id);
@@ -389,7 +390,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     armArtefact(false);
     pratiquer(banc.getState, hero().id, 'identify', { itemUid: 'art1' });
     expect(banc.getState().pendingActivity).toBeNull();
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/Savoir \(Magie\)/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Savoir \(Magie\)/);
   });
 
   it('Identifier : Test de Savoir (Magie) Intermédiaire (+0), Activité consommée (ADE II 4 l.41)', () => {
@@ -572,13 +573,13 @@ describe('Activités d’interlude (LDB 23)', () => {
     seedBattleRng(seed);
     banc.setState({ pendingActivity: { ...basePending, sl: 0 } });
     banc.getState().jetValider('activite');
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toContain(rowNoSL.label);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toContain(rowNoSL.label);
 
     setupHero();
     seedBattleRng(seed);
     banc.setState({ pendingActivity: { ...basePending, sl: -3 } });
     banc.getState().jetValider('activite');
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toContain(rowWithSL.label);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toContain(rowWithSL.label);
   });
 });
 

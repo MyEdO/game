@@ -68,12 +68,6 @@
         },
         {
           "files": [
-            "speciesRace.json"
-          ],
-          "desc": "Correspondance espèce → race d’apparence (`default` + `rules`)"
-        },
-        {
-          "files": [
             "groups.json"
           ],
           "desc": "Groupes de races/familles (clé des `specs` de compétence/talent)"
@@ -556,6 +550,12 @@
             "activities.json"
           ],
           "desc": "Activités d'interlude / entre-aventures"
+        },
+        {
+          "files": [
+            "sites.json"
+          ],
+          "desc": "Table des sites à fouiller (Lustria 84) : ses rangées tirées au dé et les fouilles (des Activités) que chacune offre"
         },
         {
           "files": [

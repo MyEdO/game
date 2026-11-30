@@ -14,6 +14,7 @@ import {
   PAQUETS_DE_L_HOTE_WEB,
   RACINES_DES_ZONES,
   SURFACES_DU_NOYAU,
+  ZONES_SANS_REEXPORTATION,
   dossierDe,
   estLigneDeProjet,
   estProjet,
@@ -264,7 +265,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
       ['hote', 'noyau', false, null], // importe (par sa porte, #2928)
       ['hote', 'scenes', false, null],
       ['hote', 'engine', true, 'type'], // fermé
-      ['hote', 'data', true, 'type'],
+      ['hote', 'data', true, null], // importe : il compose le catalogue (#5081)
       ['hote', 'texte', true, 'type'], // le module commun ne lit aucun hôte
       ['hote', 'godot', true, 'type'],
       ['noyau', 'hote', true, 'type'],
@@ -322,12 +323,12 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
     expect(paquets.map(([de, p]) => paquetFerme(de, p))).toEqual(paquets.map(([, , v]) => v));
   });
 
-  it('PÉRIMÈTRE : des fichiers RÉELS de chaque zone sont sous les murs, dans chaque dialecte ; la réexportation, en production de `src/noyau` et `src/scenes` hors de la surface', () => {
+  it('PÉRIMÈTRE : des fichiers RÉELS de chaque zone sont sous les murs, dans chaque dialecte ; la réexportation, en production des `ZONES_SANS_REEXPORTATION` hors de la surface', () => {
     const regles = (rel: string) => Object.keys(configPourFichier(rel).rules);
     for (const zone of ZONES) {
       for (const rel of sondes(zone)) {
         expect(regles(rel), rel).toEqual(expect.arrayContaining([REGLE, 'murs/zone', SUITE_JOUEE]));
-        expect(regles(rel).includes(REEX), rel).toBe(['noyau', 'scenes'].includes(zone) && !estKitDeTest(rel));
+        expect(regles(rel).includes(REEX), rel).toBe(ZONES_SANS_REEXPORTATION.includes(zone) && !estKitDeTest(rel));
       }
     }
     for (const ext of ['.mjs', '.mts', '.cjs', '.js', '.jsx', '.tsx']) {
@@ -394,14 +395,17 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
           ];
           for (const [p, attendu] of specs.filter((s): s is [string, string] => s[0] !== null)) {
             for (const f of FORMES.filter((x) => x.nom !== 'import.meta.glob')) {
-              cas.push({ cle: `${rel} → ${p} (${f.nom})`, attendu, fixture: { filePath: voisin(rel, cas.length), code: f.code(p) } });
+              const filePath = voisin(rel, cas.length);
+              const reexporte = f.reexporte === true && REEX in configPourFichier(filePath).rules;
+              const verdict = [...(attendu === REGLE ? [REGLE] : []), ...(reexporte ? [REEX] : [])].join('+') || 'passe';
+              cas.push({ cle: `${rel} → ${p} (${f.nom})`, attendu: verdict, fixture: { filePath, code: f.code(p) } });
             }
           }
         }
       }
     }
     expect(cas.length, 'aucune zone à porte : le banc ne mesure rien').toBeGreaterThan(0);
-    const obtenus = verdicts(cas.map((c) => c.fixture), [REGLE]);
+    const obtenus = verdicts(cas.map((c) => c.fixture), [REGLE, REEX]);
     expect(Object.fromEntries(cas.map((c, i) => [c.cle, obtenus[i]]))).toEqual(Object.fromEntries(cas.map((c) => [c.cle, c.attendu])));
   });
 
@@ -537,7 +541,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
     }
   });
 
-  it('RÉEXPORTATION : un module de production de `src/noyau` ou `src/scenes` ne réexporte rien, sous aucune forme ; une déclaration locale, un réexport en valeur, la surface, `src/data` et un test passent', () => {
+  it('RÉEXPORTATION : un module de production de `src/noyau`, `src/scenes` ou `src/hote` ne réexporte rien, sous aucune forme ; une déclaration locale, un réexport en valeur, la surface, `src/data` et un test passent', () => {
     const cas: [filePath: string, code: string, attendu: string][] = [
       ['src/noyau/zz-reex-0.ts', "export * from './a';\n", REEX],
       ['src/noyau/zz-reex-1.ts', "export * as c from './c';\n", REEX],
@@ -549,6 +553,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
       ['src/scenes/zz-reex-7.ts', "import type { T } from '../noyau/t';\nexport type { T };\n", REEX],
       ['src/scenes/zz-reex-8.ts', "export { x } from '../noyau/x';\n", REEX],
       ['src/scenes/zz-reex-15.ts', "export { creerHeros } from '../engine/character';\n", REEX],
+      ['src/hote/zz-reex-16.ts', "export { composer } from '../data/schemas/catalogue/catalogue';\n", REEX],
       ['src/noyau/zz-reex-9.ts', 'const locale = 1;\nexport { locale };\n', 'passe'],
       ['src/noyau/zz-reex-10.ts', "import { a } from './a';\nexport const valeur = a;\n", 'passe'],
       ...SURFACES_DU_NOYAU.map((surface): [string, string, string] => [surface, "export { a } from './a';\n", 'passe']),

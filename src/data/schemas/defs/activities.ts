@@ -24,6 +24,7 @@ import {
 import { conditionSchema, executeesDe, stageOutcomeSchema, testFixeSchema } from '../grammaire/mecanique';
 import { weatherIdSchema } from './weather';
 import { recordDIds, refOuSpec, refs } from '../grammaire/ref';
+import type { SLTier } from '../../../engine/tests';
 
 type TestFixe = z.output<typeof testFixeSchema>;
 /** Un Test au choix d'une Activité, FIXE : sa Compétence OU sa Caractéristique (#1657 B3-3). */
@@ -105,10 +106,15 @@ export const sceneKindSchema = enumNomme({
 /** Issue du Test qui ouvre une bande (absente = toute issue). */
 export const outcomeOnSchema = enumNomme({ reussite: 'Succès', echec: 'Échec', maladresse: 'Maladresse' });
 
+/** Palier du jet qui ouvre une bande (`palierDuJet`, `engine/tests.ts`). */
+const palierDeBandeSchema = enumNomme({ minime: 'Minime', normal: 'Normal', impressionnant: 'Impressionnant', stupefiant: 'Stupéfiant' } satisfies Record<SLTier, string>);
+
 const outcomeBandSchema = nommerChamps(z.strictObject({
   on: outcomeOnSchema.optional(),
   minSL: z.number().optional(),
   maxSL: z.number().optional(),
+  palier: palierDeBandeSchema.optional(),
+  jet: z.number().int().min(1).max(100).optional(),
   ops: executeesDe().optional(),
   resolver: activityResolverSchema.optional(),
   payoutPct: z.number().optional(),
@@ -116,7 +122,7 @@ const outcomeBandSchema = nommerChamps(z.strictObject({
   battle: z.array(battleOutcomeSchema).optional(),
   when: battleCondSchema.optional(),
   chains: refs('sceneDeBataille').optional(),
-}), { on: { label: "issue du Test" }, minSL: { label: "DR minimum" }, maxSL: { label: "DR maximum" }, ops: { label: "opérations" }, resolver: { label: "résolveur" }, payoutPct: { label: "pourcentage de paiement" }, note: { label: "note" }, battle: { label: "bataille" }, when: { label: "condition" }, chains: { label: "enchaînements" } });
+}).refine((b) => b.palier === undefined || (b.minSL === undefined && b.maxSL === undefined), { path: ['palier'], message: 'Une bande d’issue se borne par son palier ou par ses DR minimum et maximum, jamais les deux.' }), { on: { label: "issue du Test" }, minSL: { label: "DR minimum" }, maxSL: { label: "DR maximum" }, palier: { label: "palier du jet" }, jet: { label: "résultat du d100" }, ops: { label: "opérations" }, resolver: { label: "résolveur" }, payoutPct: { label: "pourcentage de paiement" }, note: { label: "note" }, battle: { label: "bataille" }, when: { label: "condition" }, chains: { label: "enchaînements" } });
 
 const doc = document(
   'activities',
@@ -195,6 +201,8 @@ const doc = document(
     }), { gap: { label: "écart" }, roundTo: { label: "arrondi" } }).optional(),
     sceneKind: sceneKindSchema.optional(),
     rounds: z.number().optional(),
+    /** Lustria 84 l.44 */
+    jours: z.number().int().min(1).optional(),
     hold: nommerChamps(z.strictObject({
       breakpoint: z.number(),
       maxRounds: z.number(),
@@ -288,6 +296,7 @@ const doc = document(
       hint: 'Nature de la Scène de Round (test/combat/menace/tenue de position/rassemblement)',
     },
     rounds: { label: 'Durée en Rounds', hint: 'Durée indicative de la Scène' },
+    jours: { label: 'Durée en jours', hint: 'Les jours que l’Activité fait passer' },
     hold: {
       label: 'Tenue de position',
       hint: 'Seuil de rupture, Rounds max, bonus d’opposition cumulatif par Round tenu',

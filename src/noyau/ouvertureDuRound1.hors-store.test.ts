@@ -4,7 +4,7 @@
  * début de Round soit posée, comme aux Rounds suivants (borne `roundBoundary`).
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroDuDuel } from './combatDeTest.testkit';
 import { draineCascade } from './cascade.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
@@ -16,6 +16,8 @@ import { setCadence } from '../engine/cadence';
 import { testScene } from '../scenes/test-fixture';
 import { scenario } from '../scenes/test-scenarios/embuscade';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+
+const CAT = catalogueDuBanc();
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -42,7 +44,7 @@ describe('Round 1 : la Surprise se joue avant la pause (embuscade, héros manuel
   it('la pause n’est posée qu’après la bande de Surprise ; aucun héros ne devient Surpris après l’ouverture de son tour', () => {
     setCadence('manuel');
     seedBattleRng(3);
-    const { scene, party } = scenario.construire(idsDeTest);
+    const { scene, party } = scenario.construire(idsDeTest, CAT);
     banc.setState({ screen: 'campaign', party });
     g().lancerLaScene(scene);
     deDeCombat(100);
@@ -68,7 +70,7 @@ describe('Round 1 : la Surprise se joue avant la pause (embuscade, héros manuel
   it('l’étape de Surprise précède celle de Stupide (embuscade, héros Crétin)', () => {
     setCadence('manuel');
     seedBattleRng(3);
-    const { scene, party } = scenario.construire(idsDeTest);
+    const { scene, party } = scenario.construire(idsDeTest, CAT);
     attachMutation(party[0], mutationById('cretin')!, makeRNG(1));
     banc.setState({ screen: 'campaign', party: [party[0]] });
     g().lancerLaScene(scene);

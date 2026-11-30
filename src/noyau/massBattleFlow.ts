@@ -729,10 +729,10 @@ function activityTestResult(pa: PendingActivity): { success: boolean; sl: number
 /** Construit la `BattleResolution` d'un Test (Scène de Test/Activité de préparation). La chute du
  *  général/capitaine (`generalDown`) suit la condition DÉCLARÉE par la Scène (`def.generalDownOn`,
  *  ADE II 8 l.208/217) : 'success' (Ligne de mire) ou 'stupefying' = DR ≥ 6 (Survol). */
-function testResolution(success: boolean, sl: number, def?: Pick<ActivityDef, 'generalDownOn'>): BattleResolution {
+function testResolution(success: boolean, sl: number, roll: number, def?: Pick<ActivityDef, 'generalDownOn'>): BattleResolution {
   const gd = def?.generalDownOn;
   const generalDown = success && (gd === 'stupefying' ? sl >= 6 : gd === 'success');
-  return { success, sl, hits: 0, kills: 0, generalDown, intervention: false, combat: false };
+  return { success, sl, roll, hits: 0, kills: 0, generalDown, intervention: false, combat: false };
 }
 
 /** Applique les bandes d'issue de bataille d'une résolution (deltas `battle` + enchaînements `chains`),
@@ -794,7 +794,7 @@ function outcomeLabel(o: BattleOutcomeDelta, amount: number): string {
  *  tenue, et — TANT QUE la position TIENT — applique l'issue `on:'success'` de la Scène (−2 Puissance
  *  ennemie) et RÉIMPOSE la Scène au Round suivant. Rupture → déroute. */
 function applyHoldResolution(
-  mb: MassBattleState, scene: ActivityDef, pa: PendingActivity, heroes: string[], idNeuf: FabriqueDId,
+  mb: MassBattleState, scene: ActivityDef, pa: PendingActivity, roll: number, heroes: string[], idNeuf: FabriqueDId,
 ): { mb: MassBattleState; lines: EntreeDuJournal[] } {
   const hold = scene.hold as BattleHold;
   const prev = mb.sceneState[scene.id] ?? initHoldState();
@@ -804,9 +804,10 @@ function applyHoldResolution(
   const shown: SceneDelta[] = [];
   if (r.held) {
     // Tenu : issue `on:'success'` de la Scène (−2 Puissance ennemie), gated par la tenue.
-    for (const b of matchBattleOutcomes(scene, testResolution(true, pa.sl, scene))) {
+    const tenue = testResolution(true, pa.sl, roll, scene);
+    for (const b of matchBattleOutcomes(scene, tenue)) {
       for (const o of (b.battle ?? [])) {
-        const amount = battleOutcomeAmount(o, testResolution(true, pa.sl, scene));
+        const amount = battleOutcomeAmount(o, tenue);
         if (amount === 0) continue;
         const ap = applyBattleOutcome(next, o, amount, scene.label, idNeuf);
         next = ap.mb;
@@ -844,7 +845,7 @@ export function confirmBattleActivity(get: Get, set: Set, pa: PendingActivity): 
 
   if (prepDef) {
     const { success, sl } = activityTestResult(pa);
-    const res = testResolution(success, sl, prepDef);
+    const res = testResolution(success, sl, pa.roll, prepDef);
     const applied = applyBattleBands(next, prepDef, res, [], false, get().forgerUnId);
     next = applied.mb;
     if (success && prepDef.grantsFlag) next = { ...next, [prepDef.grantsFlag]: true } as MassBattleState;
@@ -870,13 +871,13 @@ export function confirmBattleActivity(get: Get, set: Set, pa: PendingActivity): 
     }
 
   } else if (scene?.sceneKind === 'hold') {
-    const applied = applyHoldResolution(next, scene, pa, pa.heroIds ?? [pa.heroId], get().forgerUnId);
+    const applied = applyHoldResolution(next, scene, pa, pa.roll, pa.heroIds ?? [pa.heroId], get().forgerUnId);
     next = applied.mb;
     lines.push(...applied.lines);
 
   } else if (scene) {
     // Scène de Test (l.116-225) : delta de Puissance par l'issue.
-    const applied = applyBattleBands(next, scene, testResolution(pa.success, pa.sl, scene), pa.heroIds ?? [pa.heroId], true, get().forgerUnId);
+    const applied = applyBattleBands(next, scene, testResolution(pa.success, pa.sl, pa.roll, scene), pa.heroIds ?? [pa.heroId], true, get().forgerUnId);
     next = applied.mb;
     lines.push(...applied.lines);
   }
@@ -926,8 +927,8 @@ export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcom
   if (scene) {
     const res: BattleResolution = outcome === 'victoire'
       // Victoire : le général (la rencontre) est neutralisé ; intervention si > 1 frappeur (Duel l.225).
-      ? { success: true, sl: 0, hits: cs.hits, kills, generalDown: true, intervention: cs.hitters.length > 1, combat: true }
-      : { success: false, sl: 0, hits: cs.hits, kills: 0, generalDown: false, intervention: cs.hitters.length > 1, combat: true };
+      ? { success: true, sl: 0, roll: null, hits: cs.hits, kills, generalDown: true, intervention: cs.hitters.length > 1, combat: true }
+      : { success: false, sl: 0, roll: null, hits: cs.hits, kills: 0, generalDown: false, intervention: cs.hitters.length > 1, combat: true };
     const applied = applyBattleBands(next, scene, res, cs.hitters, true, get().forgerUnId);
     next = applied.mb;
     lines.push(ligneDeTexte(t(outcome === 'victoire' ? 'mbf.combatWon' : 'mbf.combatLost', { scene: scene.label, hits: cs.hits, kills })));

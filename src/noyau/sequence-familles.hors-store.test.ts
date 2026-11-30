@@ -158,7 +158,7 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
     const battle = { combatants: [h], advantagePools: { allies: 0, adversaires: 0 }, log: [] };
     const get = (() => ({ battle, party: [h] })) as never;
     const seq = { definition: JOUTE, manche: 1, cumuls: {}, parametres: { rounds: { winner: [{ op: 'gainAdvantage', amount: 2 }] } }, chargeUtile: { lices: [], passes: [] } } as never;
-    sequenceRoundOps(get, seq, 1, { vainqueurs: [h.id] });
+    sequenceRoundOps(get, banc.setState, seq, 1, { vainqueurs: [h.id] });
     expect(battle.advantagePools).toEqual({ allies: 2, adversaires: 0 });
     expect(h.advantage, 'projection de la réserve').toBe(2);
   });
@@ -168,9 +168,9 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
     h.advantage = 2;
     const get = (() => ({ battle: null, party: [h] })) as never;
     const seq = (avantage: boolean) => ({ definition: JOUTE, manche: 1, cumuls: {}, parametres: avantage ? { avantage } : {}, chargeUtile: { lices: [], passes: [] } }) as never;
-    sequenceRoundOps(get, seq(false), 1, { perdants: [h.id] });
+    sequenceRoundOps(get, banc.setState, seq(false), 1, { perdants: [h.id] });
     expect(h.advantage, 'une séquence sans Avantage ne le touche pas').toBe(2);
-    sequenceRoundOps(get, seq(true), 1, { perdants: [h.id] });
+    sequenceRoundOps(get, banc.setState, seq(true), 1, { perdants: [h.id] });
     expect(h.advantage).toBe(0);
   });
 
@@ -181,7 +181,7 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
     const battle = { combatants: [h], advantagePools: { allies: 3, adversaires: 1 }, log: [] };
     const get = (() => ({ battle, party: [h] })) as never;
     const seq = { definition: JOUTE, manche: 1, cumuls: {}, parametres: { avantage: true }, chargeUtile: { lices: [], passes: [] } } as never;
-    sequenceRoundOps(get, seq, 1, { perdants: [h.id], tous: [h.id] });
+    sequenceRoundOps(get, banc.setState, seq, 1, { perdants: [h.id], tous: [h.id] });
     expect(battle.advantagePools).toEqual({ allies: 3, adversaires: 1 });
     expect(h.advantage).toBe(3);
   });
@@ -191,10 +191,10 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
     h.advantage = 2;
     const get = (() => ({ battle: null, party: [h] })) as never;
     const seq = { definition: JOUTE, manche: 1, cumuls: {}, parametres: { avantage: true }, chargeUtile: { lices: [], passes: [] } } as never;
-    sequenceRoundOps(get, seq, 1, { tous: [h.id] });
+    sequenceRoundOps(get, banc.setState, seq, 1, { tous: [h.id] });
     expect(h.advantage).toBe(1);
     h.advantage = 0;
-    sequenceRoundOps(get, seq, 2, { tous: [h.id] });
+    sequenceRoundOps(get, banc.setState, seq, 2, { tous: [h.id] });
     expect(h.advantage).toBe(0);
   });
 

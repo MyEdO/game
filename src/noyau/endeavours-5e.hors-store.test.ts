@@ -19,7 +19,7 @@ import { entrainementOptions, cleDEntrainement, orderCatalog, type ActivityDef }
 import { ACTIVITIES, careers, findTrappingById, offertASonEdition } from '../data';
 import { freeRerollOf } from '../engine/activeFlags';
 import type { Combatant } from '../engine/types';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { poseSansEffet, pratiquer, jetSansEffet } from './interlude.testkit';
 import { refusDeCommande, refusDEntrainement, tableDIntermede, evenementDuJet } from './verdictsDInterlude';
@@ -31,7 +31,7 @@ const heros = (careerId: string, progression?: '5e', speciesId = 'humains-reikla
   withBourseMoney({ ...createHero({ idNeuf: idsDeTest, speciesId, careerId, label: 'H', seed: 5277 }), progression, xp: 1000 }, DIX_CO, idsDeTest);
 
 /** Un banc sur `h`, hors intermède, sous les règles `reglesMaison`. */
-const bancDe = (h: Combatant, reglesMaison: Record<string, unknown> = {}): Banc => ouvrirLeBanc({ graine: 7, desFixes: true, reglesMaison, etat: { party: [h], screen: 'interlude', bank: [] } });
+const bancDe = (h: Combatant, reglesMaison: Parameters<typeof catalogueDuBanc>[0] = {}): Banc => ouvrirLeBanc({ graine: 7, desFixes: true, catalogue: catalogueDuBanc(reglesMaison), etat: { party: [h], screen: 'interlude', bank: [] } });
 
 /** L'intermède ouvert sur le banc, chaque dé de table posé par `pose` (sinon sur sa rangée sans effet). */
 function ouvrir(banc: Banc, pose: (tableId: string) => number | undefined = () => undefined, semaines = 1): void {

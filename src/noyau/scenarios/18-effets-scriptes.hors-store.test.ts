@@ -1,9 +1,8 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { creditBourse } from '../../noyau/bourseFlow';
 import { runFlow } from '../../noyau/combatEffects';
-import { idsDuJeu, poserLesRegles, resetRule } from '../../engine/policy';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { hasTalent } from '../../engine/magic';
 import type { SkillInstance } from '../../engine/types';
@@ -11,10 +10,14 @@ import { scenario } from '../../scenes/test-scenarios/18-effets-scriptes';
 import { draineCascade } from '../../noyau/cascade.testkit';
 import { PSY } from '../../engine/psychology';
 import { ciblePsy } from '../../engine/psych/ciblage';
+import { texteDe } from '../../engine/journal.testkit';
+import { composerLeJeu } from '../../hote/catalogue';
+
+const CAT = catalogueDuBanc();
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
-const scenarioConstruit = scenario.construire(idsDeTest);
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: composerLeJeu(scenario.rules ?? {}) }); });
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
  * « Effets scriptés » (#96/#97) : chaque `it` prouve qu'un déclencheur RÉEL du scénario (dialogue,
@@ -25,10 +28,8 @@ describe('Scénario « Effets scriptés » : moteurs orphelins câblés à un d�
   const scene = scenarioConstruit.scene;
 
   beforeEach(() => {
-    banc.setState({ battle: null, flags: {}, journal: [], mode: 'exploration', scene, party: scenario.construire(idsDeTest).party });
-    poserLesRegles(scenario.rules ?? {});
+    banc.setState({ battle: null, flags: {}, journal: [], mode: 'exploration', scene, party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
   });
-  afterEach(() => { for (const id of idsDuJeu(scenario.rules ?? {})) resetRule(id); });
 
   it('medicalAid : le dialogue du médecin ouvre l’infirmerie payante (entityId → PNJ, tarif à l’acte)', () => {
     const [blesse] = banc.getState().party;
@@ -53,7 +54,7 @@ describe('Scénario « Effets scriptés » : moteurs orphelins câblés à un d�
     seedBattleRng(1);
     runFlow(banc.getState, banc.setState, autel.usable!.actions![0].flow);
     expect(banc.getState().party.find((h) => h.id === p.id)!.xp).toBe(20); // reward authoré (giveXp)
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/entend/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/entend/);
   });
 
   it('ambitionLost : le dialogue du messager anéantit une Ambition → Trauma choisi (Calme Accessible échoué)', () => {

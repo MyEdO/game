@@ -29,11 +29,13 @@ import { bourseOf } from '../engine/bourse';
 import { testScene } from '../scenes/test-fixture';
 import { setDesFixes, resetDesFixes, desFixes } from '../engine/fixedDie';
 import { canFixDie } from './netOwnership';
-import { draineCascade, lignesDeLApplier } from './cascade.testkit';
+import { draineCascade } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
 import type { GameOp } from '../engine/ops';
 import { pratiquer } from './interlude.testkit';
 import { faitsDeLEtape } from './jetsEnVue';
+import { texteDe } from '../engine/journal.testkit';
+import { faitsDe } from '../engine/faits';
 
 
 /** Dés d'événements CHOISIS dans la donnée (fourchettes du Tableau des Événements, `tables.json`). */
@@ -268,7 +270,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     banc.setState({ journal: [] });
     pratiquer(banc.getState, party[0].id, 'revenus');
     expect(banc.getState().pendingActivity, 'Activité ouverte pendant le tirage').toBeNull();
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/ne peut rien entreprendre tant que les Événements/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/ne peut rien entreprendre tant que les Événements/);
     // Les autres portes d'Activité tiennent le même garde (le budget se dépense partout ailleurs aussi).
     banc.getState().commanderLObjet(party[0].id, 'dague');
     banc.getState().deposerALaBanque(party[0].id, 'planque', 100);
@@ -288,7 +290,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     banc.setState({ journal: [] });
     pratiquer(banc.getState, party[0].id, 'revenus');
     expect(banc.getState().pendingActivity).toBeNull();
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/ne peut pas entreprendre Revenus/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/ne peut pas entreprendre Revenus/);
   });
 
   it('SAUVEGARDE en plein tirage : la séquence est restaurée à SON étape, et la reprise dénoue', () => {
@@ -326,16 +328,19 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     banc.getState().jetValider('cascade');
     const bourses = banc.getState().pendingCascade!.participants[2];
     expect(bourses.kind).toBe('bourseDInterlude');
-    const annonce = (bourses.outcome ?? []).map((l) => l.entree.texte);
-    expect(annonce, 'le Prévôt frappe chaque bourse, dit avant d’appliquer').toEqual([expect.stringContaining('La bourse de A perd 30 %'), expect.stringContaining('La bourse de B perd 30 %')]);
+    const annonce = (bourses.outcome ?? []).map((l) => l.entree);
+    expect(faitsDe(annonce), 'le Prévôt frappe chaque bourse, dit avant d’appliquer').toEqual([
+      expect.objectContaining({ genre: 'argent', cible: party[0].id, pct: 30 }),
+      expect.objectContaining({ genre: 'argent', cible: party[1].id, pct: 30 }),
+    ]);
     const prevus = faitsDeLEtape(banc.getState(), bourses);
     expect(bourses.faits, 'aucun fait stocké avant l’application').toBeUndefined();
     expect(prevus.map((f) => [f.genre, f.cible]), 'un fait d’argent par bourse frappée').toEqual([['argent', party[0].id], ['argent', party[1].id]]);
     const avant = toBrass(partyMoneyTotal(banc.getState));
     banc.setState({ journal: [] });
     const applique = applierDe('bourseDInterlude')!(banc.getState, banc.setState, bourses, undefined, { steps: steps(), index: 2 });
-    expect(applique?.applique?.faits ?? [], 'les faits appliqués sont les faits annoncés').toEqual(prevus);
-    expect(lignesDeLApplier(applique), 'ce que « Continuer » applique est ce que la fenêtre annonçait').toEqual(annonce);
+    expect(faitsDe(applique?.applique ?? []), 'les faits appliqués sont les faits annoncés').toEqual(prevus);
+    expect(applique?.applique, 'ce que « Continuer » applique est ce que la fenêtre annonçait').toEqual(annonce);
     expect(toBrass(partyMoneyTotal(banc.getState)) - avant, 'et les bourses paient leur somme').toBe(prevus.reduce((n, f) => n + (f.valeur as number), 0));
   });
 
@@ -349,9 +354,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     banc.getState().jetValider('cascade');
     banc.setState({ journal: [] });
     banc.getState().jetValider('cascade'); // étape des bourses : conséquence journalisée
-    const bourse = banc.getState().journal.map((e) => e.texte).join('\n');
-    expect(bourse).toContain('La bourse de A perd 30 %');
-    expect(bourse).toContain('La bourse de B perd 30 %');
+    expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'argent').map((f) => f.genre === 'argent' && f.pct)).toEqual([30, 30]);
     expect(banc.getState().journal.some((e) => e.deFixe), 'la marque d’un dé posé a fui sur une ligne sans dé').toBe(false);
   });
 });

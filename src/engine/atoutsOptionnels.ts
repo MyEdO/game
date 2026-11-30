@@ -1,9 +1,14 @@
-import { findTrappingById, qualityInstance } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { qualityInstance } from '../data/schemas/catalogue/objets';
 import type { QualityInstance, Weapon } from './types';
 
 /** AA 08 l.69-77 */
-export function atoutsOptionnelsDe(arme: Pick<Weapon, 'trappingId'>): QualityInstance[] {
-  const profil = findTrappingById(arme.trappingId);
+export function atoutsOptionnelsDe(
+  arme: Pick<Weapon, 'trappingId'>,
+  cat: Catalogue = catalogueDuProcessus(),
+): QualityInstance[] {
+  const profil = entreeDe('trappings', arme.trappingId, cat);
   if (!profil?.qualitesAuChoix) return [];
   return profil.qualitesAuChoix.flatMap((id) => {
     const qualite = profil.qualities.find((q) => q.id === id);
@@ -12,9 +17,9 @@ export function atoutsOptionnelsDe(arme: Pick<Weapon, 'trappingId'>): QualityIns
 }
 
 /** AA 08 l.69-77 */
-export function appliquerAtoutOptionnel(arme: Weapon, choix?: string): Weapon {
+export function appliquerAtoutOptionnel(arme: Weapon, choix?: string, cat: Catalogue = catalogueDuProcessus()): Weapon {
   if (arme.atoutOptionnel !== undefined) return arme;
-  const options = atoutsOptionnelsDe(arme);
+  const options = atoutsOptionnelsDe(arme, cat);
   if (!options.length) return arme;
   const indices = options.map((atout) => arme.qualities.findIndex((q) =>
     q.id === atout.id && q.value === atout.value && q.majoration === atout.majoration));

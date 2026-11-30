@@ -1,10 +1,111 @@
 import { describe, expect, it } from 'vitest';
-import { ambiance, breathTypes, domains, etats, lightTones, maneuvers, rendus, siegeEngines } from '../data';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { allMusicDefs } from '../data/schemas/sons/musique';
 import { sonDEffet, sonsDEffet } from '../data/schemas/sons/registre';
 import { sceneWeatherSchema } from '../data/schemas/defs-scenes/scene';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { TEINTE_DU_FLOTTANT, vitrineDesEffets, type Effet, type GenreDeFlottant } from './effetsDeLAppel';
+
+const SOURCE = { book: 'livre-de-test', page: 1 };
+const PRIX = { gold: 0, silver: 0, brass: 0 };
+const BRUME_EN_IMMERSION = { farTiles: 12, fogStartT: 0.4, fogGamma: 1 };
+const catalogueDeLaVitrine = (couleurDeLaLame: string, nomDeLaMarque: string, couleurDeLaMarque: string) => catalogueDeTest({
+  'rendus.json': [
+    {
+      id: 'arme-blanche', type: 'rendus', label: 'Lame', couleur: couleurDeLaLame,
+      paradeVisuel: 'etincelles', impactVisuel: 'poussiere',
+    },
+    { id: 'arc', type: 'rendus', label: 'Arc', couleur: '#485738' },
+    {
+      id: 'canon', type: 'rendus', label: 'Canon', couleur: '#ab3426', departVisuel: 'eclair-de-bouche',
+      projectile: 'boulet', vitesseMs: 90, cloche: 0.04, impactVisuel: 'explosion',
+    },
+    {
+      id: 'catapulte', type: 'rendus', label: 'Catapulte', couleur: '#453667',
+      projectile: 'pierre', vitesseMs: 30, cloche: 0.2,
+    },
+    {
+      id: 'canon-a-repetition', type: 'rendus', label: 'Canon à répétition', couleur: '#8e2334',
+      projectile: 'balle', vitesseMs: 80, cloche: 0.03,
+    },
+    { id: 'belier', type: 'rendus', label: 'Bélier', couleur: '#782341', impactVisuel: 'poussiere' },
+    {
+      id: 'sort-de-feu', type: 'rendus', label: 'Sort de feu', couleur: '#a03018',
+      impactVisuel: 'gerbe-de-flammes', zoneVisuel: 'nappe-de-flammes', zoneBoucle: { id: 'crepitement' },
+    },
+    { id: 'sort-arcane', type: 'rendus', label: 'Vents', couleur: '#9b7bff', impactVisuel: 'eclat-magique' },
+    { id: 'priere', type: 'rendus', label: 'Prière', couleur: '#efefef', impactVisuel: 'halo' },
+    { id: 'hurlement', type: 'rendus', label: 'Cri', couleur: '#366753', zoneVisuel: 'onde' },
+    {
+      id: 'souffle-de-feu', type: 'rendus', label: 'Souffle brûlant', couleur: '#9b3423',
+      projectile: 'jet-de-flammes', vitesseMs: 20, cloche: 0, zoneVisuel: 'nappe-de-flammes',
+    },
+    {
+      id: 'souffle-de-froid', type: 'rendus', label: 'Souffle froid', couleur: '#456789',
+      projectile: 'jet-de-souffle', vitesseMs: 20, cloche: 0, zoneVisuel: 'nuage',
+    },
+  ],
+  'domains.json': [{ id: 'feu', type: 'domains', label: 'Feu', couleur: '#ff5a2a', rendu: { id: 'sort-de-feu' } }],
+  'maneuvers.json': [
+    {
+      id: 'hurlement-fantomatique', type: 'maneuvers', label: 'Cri', kind: 'hurlement', activation: 'action', coutEnAvantage: 0,
+      ciblage: 'adversairesAutour', effects: [], rendu: { id: 'hurlement' }, source: SOURCE,
+    },
+    {
+      id: 'manoeuvre-duel', type: 'maneuvers', label: 'Duel', kind: 'arme', activation: 'action', coutEnAvantage: 0,
+      ciblage: 'melee', effects: [], source: SOURCE,
+    },
+  ],
+  'breath-types.json': [
+    { id: 'feu', type: 'breath-types', label: 'Feu', rendu: { id: 'souffle-de-feu' } },
+    { id: 'froid', type: 'breath-types', label: 'Froid', rendu: { id: 'souffle-de-froid' } },
+  ],
+  'lightTones.json': [
+    {
+      id: 'flamme', type: 'lightTones', label: 'Flamme', color: '#ca9876', intensity: 0.8,
+      flicker: { amplitude: 0.2, hz: 2 }, visuel: 'feu', son: { id: 'crepitement' },
+    },
+    { id: 'magique', type: 'lightTones', label: 'Magique', color: '#6789ab', intensity: 0.6, visuel: 'lueur' },
+  ],
+  'siege-engines.json': [
+    {
+      id: 'canon-ade2', type: 'siege-engines', label: 'Canon', categorie: 'distance', subType: { id: 'armes-de-siege' },
+      qualities: [], availability: 'commune', price: PRIX, rendu: { id: 'canon' }, source: SOURCE,
+    },
+    {
+      id: 'trebuchet-ade2', type: 'siege-engines', label: 'Trébuchet', categorie: 'distance', subType: { id: 'armes-de-siege' },
+      qualities: [], availability: 'commune', price: PRIX, rendu: { id: 'catapulte' }, source: SOURCE,
+    },
+    {
+      id: 'canon-a-repetition-feu-d-enfer-ade2', type: 'siege-engines', label: 'Canon à répétition',
+      categorie: 'distance', subType: { id: 'armes-de-siege' }, qualities: [], availability: 'commune', price: PRIX,
+      rendu: { id: 'canon-a-repetition' }, source: SOURCE,
+    },
+    {
+      id: 'belier-ade2', type: 'siege-engines', label: 'Bélier', categorie: 'melee', subType: { id: 'armes-de-siege' },
+      qualities: [], availability: 'commune', price: PRIX, rendu: { id: 'belier' }, source: SOURCE,
+    },
+  ],
+  'etats.json': [{ id: 'en-flammes', type: 'etats', label: nomDeLaMarque, marqueCouleur: couleurDeLaMarque, marqueVisuel: 'feu', source: SOURCE }],
+  'ambiance.json': {
+    id: 'ambiance',
+    type: 'ambiance',
+    label: 'Ambiance de la vitrine',
+    fogTint: { visible: 1, explored: 0.4, unknown: 0.1 },
+    iso: {
+      stageBg: '#252525',
+      weather: {
+        brouillard: { tint: '#d0d0d0', alpha: 0.4, brume: { color: '#cbcfdd', layers: [{ hM: 0.2, alpha: 0.3 }, { hM: 0.8, alpha: 0.15 }] } },
+        pluie: {
+          tint: '#8f93a2', alpha: 0.2, son: { id: 'crepitement' },
+          precip: { density: 1, fallMs: 4, windMs: { x: 1, z: 0 }, widthM: 0.05, lengthM: 0.2, ceilingM: 15, color: '#5c8a9b', opacity: 0.5 },
+        },
+      },
+    },
+    pov: { skyTop: '#d5e5f5', fogIndoor: '#302010', fogOutdoor: '#dbdbcd', depth: { outdoor: BRUME_EN_IMMERSION, indoor: BRUME_EN_IMMERSION } },
+  },
+});
+const CATALOGUE = catalogueDeLaVitrine('#654321', 'Braises', '#ab4321');
 
 const coupDe = (e: Effet) => {
   if (e.quoi !== 'coup') throw new Error(`un coup attendu, reçu ${e.quoi}`);
@@ -16,15 +117,10 @@ const zoneDe = (e: Effet) => {
 };
 
 describe('la vitrine des effets de l’atelier (#3777, #3783, #3825, #3822)', () => {
-  const v = vitrineDesEffets();
+  const v = vitrineDesEffets(CATALOGUE);
 
   it('chaque engin de siège attaque par le rendu de son objet', () => {
-    const sansRendu = siegeEngines().filter((t) => !t.rendu).map((t) => t.id);
-    expect(sansRendu).toEqual([]);
-    expect(Object.keys(v.attaques).sort()).toEqual(siegeEngines().map((t) => t.id).sort());
-  });
-
-  it('le tir d’un engin de siège est celui de son objet, sur la distance de la vitrine', () => {
+    expect(Object.keys(v.attaques)).toEqual(['canon-ade2', 'trebuchet-ade2', 'canon-a-repetition-feu-d-enfer-ade2', 'belier-ade2']);
     const canon = coupDe(v.attaques['canon-ade2']);
     expect(canon).toMatchObject({ de: v.de, vers: v.vers, issue: 'touche', depart: { visuel: 'eclair-de-bouche' }, trajet: { projectile: 'boulet' }, arrivee: { visuel: 'explosion' } });
     expect(canon.trajet!.dureeS).toBeCloseTo(v.distanceM / 90);
@@ -41,13 +137,13 @@ describe('la vitrine des effets de l’atelier (#3777, #3783, #3825, #3822)', ()
   });
 
   it('chaque Domaine se teint de sa couleur, la Prière a son halo, aucun rendu de sort parmi les armes', () => {
-    expect(v.sorts.map((s) => s.id)).toEqual([...domains.map((d) => d.id), 'sort-arcane', 'priere']);
+    expect(v.sorts.map((s) => s.id)).toEqual(['feu', 'sort-arcane', 'priere']);
     const feu = v.sorts.find((s) => s.id === 'feu')!;
     expect(feu.variantes.map((x) => x.variante)).toEqual(['touche', 'manque', 'incantation', 'incantation-ratee', 'zone']);
     expect(coupDe(feu.variantes[0].effet)).toMatchObject({ couleur: '#ff5a2a', arrivee: { visuel: 'gerbe-de-flammes' } });
     expect(feu.variantes[3].effet).toMatchObject({ quoi: 'incantation', reussie: false, arrivee: null });
     expect(v.sorts.find((s) => s.id === 'priere')!.variantes[2].effet).toMatchObject({ arrivee: { visuel: 'halo' } });
-    expect(v.armes.map((a) => a.id)).not.toContain('sort-de-feu');
+    expect(v.armes.map((a) => a.id)).toEqual(['arme-blanche', 'arc', 'canon', 'catapulte', 'canon-a-repetition', 'belier']);
   });
 
   it('la zone d’un sort couvre la case de la cible ; celle du Feu y pose sa nappe de flammes, celle des Vents son impact', () => {
@@ -59,19 +155,15 @@ describe('la vitrine des effets de l’atelier (#3777, #3783, #3825, #3822)', ()
   });
 
   it('chaque manœuvre de zone et chaque Type de Souffle a son rendu ; le hurlement se centre sur son auteur', () => {
-    const deZone = maneuvers.filter((m) => ['zone', 'adversairesAutour', 'toutAutour'].includes(m.ciblage));
-    expect(deZone.filter((m) => !m.rendu).map((m) => m.id)).toEqual([]);
-    expect(v.manoeuvres.map((m) => m.id)).toEqual(deZone.map((m) => m.id));
+    expect(v.manoeuvres.map((m) => m.id)).toEqual(['hurlement-fantomatique']);
     expect(zoneDe(v.manoeuvres.find((m) => m.id === 'hurlement-fantomatique')!.effet)).toMatchObject({ centre: { x: 0, y: 0 }, trajet: null, nappe: { visuel: 'onde' } });
-    expect(v.souffles.map((s) => s.id)).toEqual(breathTypes.map((b) => b.id));
+    expect(v.souffles.map((s) => s.id)).toEqual(['feu', 'froid']);
     expect(zoneDe(v.souffles.find((s) => s.id === 'feu')!.effet)).toMatchObject({ trajet: { projectile: 'jet-de-flammes' }, nappe: { visuel: 'nappe-de-flammes' } });
     expect(zoneDe(v.souffles.find((s) => s.id === 'froid')!.effet)).toMatchObject({ trajet: { projectile: 'jet-de-souffle' }, nappe: { visuel: 'nuage' } });
-    const rendusDeZone = new Set<string>([...deZone.map((m) => m.rendu!.id), ...breathTypes.map((b) => b.rendu.id)]);
-    expect(v.armes.filter((a) => rendusDeZone.has(a.id)).map((a) => a.id)).toEqual([]);
   });
 
   it('chaque ton de lumière se pose au lieu de la cible, avec sa flamme et son son en boucle', () => {
-    expect(v.lumieres.map((l) => l.id)).toEqual(lightTones.map((t) => t.id));
+    expect(v.lumieres.map((l) => l.id)).toEqual(['flamme', 'magique']);
     expect(v.lumieres.find((l) => l.id === 'flamme')!.source).toMatchObject({ x: v.distanceM / v.metresParCase, y: 0, visuel: 'feu', son: { id: 'crepitement' }, scintillement: { hz: expect.any(Number) } });
     expect(v.lumieres.find((l) => l.id === 'magique')!.source).toMatchObject({ visuel: 'lueur', son: null, scintillement: null });
   });
@@ -93,28 +185,44 @@ describe('la vitrine des effets de l’atelier (#3777, #3783, #3825, #3822)', ()
   });
 
   it('chaque rendu qu’une zone qui dure peut porter se pose autour de la cible ; chaque État montre sa marque', () => {
-    expect(v.zonesQuiDurent.map((z) => z.id)).toEqual(rendus.filter((r) => r.zoneVisuel ?? r.impactVisuel).map((r) => r.id));
+    expect(v.zonesQuiDurent.map((z) => z.id)).toEqual(['arme-blanche', 'canon', 'belier', 'sort-de-feu', 'sort-arcane', 'priere', 'hurlement', 'souffle-de-feu', 'souffle-de-froid']);
     expect(v.zonesQuiDurent.every((z) => z.zone.visuel !== null && z.zone.cases.some((c) => c.x === v.distanceM / v.metresParCase && c.y === 0))).toBe(true);
-    expect(v.marques.map((m) => [m.id, m.marque.texte])).toEqual(etats.map((e) => [e.id, e.label]));
+    expect(v.zonesQuiDurent.find((z) => z.id === 'sort-de-feu')!.zone).toMatchObject({ visuel: 'nappe-de-flammes', boucle: { id: 'crepitement' } });
+    expect(v.marques.map((m) => [m.id, m.marque.texte])).toEqual([['en-flammes', 'Braises']]);
   });
 
   it('chaque météo du catalogue, dans son ordre, à son libellé, tombe et se pose sur la bande de l’auteur à la cible (#4081)', () => {
-    const catalogue = Object.entries(ambiance.iso.weather);
-    expect(v.meteos.map((m) => [m.id, m.label])).toEqual(catalogue.map(([id]) => [id, libelleDeValeur(sceneWeatherSchema, id)]));
-    const cible = v.distanceM / v.metresParCase;
-    for (const [id, fx] of catalogue) {
-      const { meteo } = v.meteos.find((m) => m.id === id)!;
-      expect(meteo.son).toEqual(fx.son ? sonDEffet(fx.son.id) : null);
-      expect(meteo.nappes.map((n) => n.alpha)).toEqual(fx.brume?.layers.map((c) => c.alpha) ?? []);
-      if (!fx.precip) {
-        expect(meteo.pluie).toBeNull();
-        continue;
-      }
-      const [averse] = meteo.pluie!.averses;
-      expect(meteo.pluie!.averses).toHaveLength(1);
-      expect([averse.centre[0] - averse.demiEtendue[0], averse.centre[0] + averse.demiEtendue[0]]).toEqual([-v.metresParCase / 2, (cible + 0.5) * v.metresParCase]);
-      expect([averse.centre[1], averse.centre[2]]).toEqual([fx.precip.ceilingM, 0]);
-    }
+    expect(v.meteos.map((m) => [m.id, m.label])).toEqual(
+      ['brouillard', 'pluie'].map((id) => [id, libelleDeValeur(sceneWeatherSchema, id)]),
+    );
+    const [brouillard, pluie] = v.meteos.map((m) => m.meteo);
+    expect(brouillard.nappes.map((n) => n.alpha)).toEqual([0.3, 0.15]);
+    expect(brouillard.son).toBeNull();
+    expect(brouillard.pluie).toBeNull();
+    expect(pluie.son).toEqual(sonDEffet('crepitement'));
+    expect(pluie.nappes).toEqual([]);
+    expect(pluie.pluie!.averses).toHaveLength(1);
+    const [averse] = pluie.pluie!.averses;
+    expect([averse.centre[0] - averse.demiEtendue[0], averse.centre[0] + averse.demiEtendue[0]]).toEqual(
+      [-v.metresParCase / 2, v.distanceM + v.metresParCase / 2],
+    );
+    expect([averse.centre[1], averse.centre[2]]).toEqual([15, 0]);
+  });
+
+  it('un même rendu et un même État suivent le catalogue reçu par la vitrine', () => {
+    const autreCatalogue = catalogueDeLaVitrine('#8c6130', 'Feu bleu', '#4260a8');
+    const valeurs = (vitrine: typeof v) => ({
+      lame: coupDe(vitrine.armes.find((a) => a.id === 'arme-blanche')!.variantes[0].effet).couleur,
+      zone: vitrine.zonesQuiDurent.find((z) => z.id === 'arme-blanche')!.zone.couleur,
+      marque: vitrine.marques.find((m) => m.id === 'en-flammes')!.marque,
+      flottant: vitrine.flottants.find((f) => f.id === 'etat')!.label,
+    });
+    const premier = { lame: '#654321', zone: '#654321', marque: { texte: 'Braises', couleur: '#ab4321' }, flottant: 'Braises' };
+    expect(valeurs(v)).toMatchObject(premier);
+    expect(valeurs(vitrineDesEffets(autreCatalogue))).toMatchObject({
+      lame: '#8c6130', zone: '#8c6130', marque: { texte: 'Feu bleu', couleur: '#4260a8' }, flottant: 'Feu bleu',
+    });
+    expect(valeurs(vitrineDesEffets(CATALOGUE))).toMatchObject(premier);
   });
 
   it('l’auteur parcourt un chemin qui tourne depuis sa case, chaque pas à sa longueur sur le sol plat (#3822)', () => {

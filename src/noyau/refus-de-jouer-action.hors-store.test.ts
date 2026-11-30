@@ -25,6 +25,7 @@ import type { Combatant } from '../engine/types';
 import type { HealMode } from '../engine/healing';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Jeu } from './etat';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -51,7 +52,7 @@ function poser(flow: Flow, party: Combatant[], porteur: SceneEntity = soeur(true
 const effet = (e: Effect): Flow => ({ kind: 'effet', effet: e });
 const offreDuPorteur = (porteur = SOEUR) =>
   gestesDExploration(banc.getState()).find((g) => g.gestes[0]?.verbe === 'jouerAction' && g.gestes[0].args[0] === porteur);
-const derniereLigne = () => { const j = banc.getState().journal; return j[j.length - 1]?.texte; };
+const derniereLigne = () => { const j = banc.getState().journal; return texteDe(j[j.length - 1]); };
 
 /** Joue l'offre du porteur ; rend son refus à l'offre, la ligne que le verbe a dite et ce que le refus a laissé. */
 function jouerLOffre(porteur = SOEUR, actionId = 'soigner') {
@@ -180,7 +181,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['ambitionLost', { type: 'ambitionLost' }, () => { setRule('psycho-acquisition-optionnelle', false); return {}; }, null, () => t('eff.ambitionOptionEteinte')],
     ['revealClue', revelee, () => ({ campaignNarratif: NARRATIF }), () => applyEffects(banc.getState, banc.setState, [revelee]), () => t('eff.indiceSansNouveau', { titre: 'La lettre' })],
     ['discreditClue', ecartee, () => ({ campaignNarratif: NARRATIF }), () => applyEffects(banc.getState, banc.setState, [ecartee]), () => t('eff.indiceSansNouveau', { titre: 'La lettre' })],
-    ['moveEntity', { type: 'moveEntity', id: 'statue', to: { x: 3, y: 3 } }, () => ({}), null, () => t('eff.entiteAbsente', { id: 'statue' })],
+    ['moveEntity', { type: 'moveEntity', id: { id: 'statue' }, to: { x: 3, y: 3 } }, () => ({}), null, () => t('eff.entiteAbsente', { id: 'statue' })],
     ['endDialogue', { type: 'endDialogue' }, () => ({}), null, () => t('eff.aucunDialogue')],
     ['inflictDisease (héros absent)', { type: 'inflictDisease', disease: 'infection-mineure', heroId: 'absent' }, () => ({}), null, () => t('eff.aucuneCible')],
     ['ambitionLost (héros absent)', { type: 'ambitionLost', heroId: 'absent' }, () => { setRule('psycho-acquisition-optionnelle', true); return {}; }, null, () => t('eff.aucuneCible')],

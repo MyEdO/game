@@ -48,7 +48,7 @@ import { executerPoussee } from './pousseeDeCombat';
 import { spellOps } from '../engine/flowCore';
 import { mountOf, mountMovement, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
 import { pilotedByHuman } from './netOwnership';
-import { inBattleId } from './monde/combatants';
+import { acteursEnJeu, actorIn, inBattleId } from './monde/combatants';
 import { detenteurDuCiblage } from './targetingHolder';
 import { ev } from './combatLog';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
@@ -105,8 +105,8 @@ export type HoverTargeting =
    *  (ch.08 l.233) ; `approche-non-armee` = hors de portée ET la Charge n'est pas armée (spec HUD
    *  § 2026-08-19) ; `sans-sort-dissipable` = mode Dissiper armé, mais la cible ne porte aucun Sort
    *  permanent (LDB 46 l.158-162) ; `hors-d-etat` = le porteur ne peut agir (LDB 16 l.125) ou un État
-   *  verrouille son Action (LDB 16 l.52) ; `frenesie-cible` = la Frénésie impose une autre cible (LDB 21
-   *  l.33) ; `cible-gratuite` = cible hors de ce que la gratuite armée admet ; `action-depensee` = l'approche
+   *  verrouille son Action (LDB 16 l.52) ; `frenesie-cible` = la Frénésie impose une autre cible
+   *  (LDB 21 l.33) ; `cible-gratuite` = cible hors de ce que la gratuite armée admet ; `action-depensee` = l'approche
    *  d'une attaque qui coûte l'Action, l'Action dépensée. */
   | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'unloaded' | 'noammo' | 'arc' | 'sous-effectif' | 'portee-min' | 'armeBannie' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' }
   /** Mode Soin armé : allié soignable à portée, mais aucun soin de combat ne s'offre (`modesDOuverture`). */
@@ -521,8 +521,8 @@ function dispelAffordance(get: Get, _active: Combatant, target: Combatant): Hove
 function overcastAffordance(get: Get, _active: Combatant, target: Combatant): HoverTargeting {
   const s = get();
   const pc = s.pendingCast!;
-  const pool = s.battle?.combatants ?? s.party;
-  const caster = pool.find((c) => c.id === pc.casterId);
+  const pool = acteursEnJeu(s);
+  const caster = actorIn(s, pc.casterId);
   const spell = findSpellById(pc.spellId);
   if (!caster || !spell || !overcastTargetCandidates(get().scene, pool, caster, pc.targetId, spell, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get)).some((c) => c.id === target.id)) return { kind: 'none' };
   return { kind: 'ok', line: 'dashed', title: spell.label, skill: testSkillLabel(incantationArcane()), base: 0, mod: 0, dmg: null };
@@ -832,8 +832,8 @@ const OVERCAST_MODE = {
   candidates: (get) => {
     const s = get();
     const pc = s.pendingCast;
-    const pool = s.battle?.combatants ?? s.party;
-    const caster = pc && pool.find((c) => c.id === pc.casterId);
+    const pool = acteursEnJeu(s);
+    const caster = pc && actorIn(s, pc.casterId);
     const spell = pc && findSpellById(pc.spellId);
     if (!pc || !caster || !spell) return [];
     return overcastTargetCandidates(get().scene, pool, caster, pc.targetId, spell, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get));

@@ -21,8 +21,8 @@ import { effectiveTalents } from '../../engine/talentEffects';
 /**
  * Tuiles qui BLOQUENT le déplacement de `mover` : l'empreinte (LDB 15 l.12) de chaque AUTRE
  * combattant, SAUF ceux de Taille STRICTEMENT inférieure au mover — une créature plus grande
- * « dégage les combattants de taille inférieure du chemin, se déplaçant où elle veut » (LDB 85
- * l.373-374). C'est l'ensemble de TRANSIT (ce qui interrompt le passage). Pour ce qui interdit de
+ * « dégage les combattants de taille inférieure du chemin, se déplaçant où elle veut »
+ * (LDB 85 l.373-374). C'est l'ensemble de TRANSIT (ce qui interrompt le passage). Pour ce qui interdit de
  * FINIR son déplacement (on ne s'arrête jamais sur une autre créature), voir `cannotStopOn`.
  * L'overload `id: string` sert le placement AVANT existence d'un `Combatant` (Taille inconnue,
  * ex. pose d'une invocation dans `summonFlow.ts`) : aucun filtrage de Taille, toutes les

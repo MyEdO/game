@@ -13,7 +13,7 @@ import { join } from 'node:path'
 import {
   sitesDuDossier, scanDossier, scanAll, dossiersFR, formeDeLigne1, estNomDeSignet,
   comptesDeTables, balisesResiduelles, liensDIndex, regenerations,
-  ecartsAuGrain, mobilierAll, rougesAuSite, titresSoudesAll, titresSoudesDuDossier, imperatifsSoudesAll, lireDossier,
+  ecartsAuGrain, mobilierAll, rougesAuSite, titresSoudesAll, titresSoudesDuDossier, titresDeNiveauAll, titresDeNiveauDuDossier, imperatifsSoudesAll, lireDossier,
   FAMILLES, STOCK_PATH, PREFIXES_FR, SOURCE_FORMAT, ecartDuStock, sansFolioDuDossier,
 } from './check-source-format.mjs'
 import {
@@ -86,6 +86,14 @@ test('sans-folio : un chapitre sans aucune ancre `data-folio` est compté ; l’
   // L'index lui-même n'a pas d'ancre et ne compte pas : sinon TOUT dossier serait hors format.
   assert.deepEqual(sitesDuDossier(DIR, [chapitreCanonique(), indexVivant([])])
     .filter((s) => s.famille === 'sans-folio'), [])
+})
+
+test('#5224 sans-folio : un chapitre réduit à sa ligne 1 n’est pas jugé ; un chapitre à contenu sans ancre l’est', () => {
+  const sansFolio = (fichiers) => sitesDuDossier(DIR, fichiers).filter((s) => s.famille === 'sans-folio').map((s) => s.fichier)
+  const couverture = { nom: '01 - Cover.md', texte: '*Pages PDF 1*\n\n\n' }
+  const contenu = { nom: '02 - X.md', texte: '*Pages PDF 2-4*\n\n## X\n' }
+  assert.deepEqual(sansFolio([couverture, indexVivant(['01 - Cover.md'])]), [])
+  assert.deepEqual(sansFolio([couverture, contenu, indexVivant(['01 - Cover.md', '02 - X.md'])]), [`${DIR}/02 - X.md`])
 })
 
 test('#3884 sans-folio : un livre qui DÉCLARE n’imprimer aucun folio se tait ; non déclaré, il est jugé', () => {
@@ -469,10 +477,12 @@ test('survie : une `preuve` posée à la main sur une entrée de format lui surv
 // --- MOBILIER DE PAGE (#1739) : la famille `mobilier`, rouge nommé sans stock ---
 
 /** Les sites de mobilier d'un livre à onglets, chaque texte passé par `retouche(nom, texte)`. */
-const mobilierAvec = (id, retouche = (_, t) => t, exemptions = EXEMPTIONS_MOBILIER) => {
-  const dir = livreExtraitDe(id).dir.split('\\').join('/')
-  return mobilierDuDossier(dir, (nom) => retouche(nom, readText(`${dir}/${nom}`)), decoupeDe(id), ongletsDe(id), { exemptions })
-}
+const dirDe = (id) => livreExtraitDe(id).dir.split('\\').join('/')
+/** Les exemptions du seul livre `id` : celles d'un autre livre ne couvrent rien dans son dossier. */
+const exemptionsDe = (id) => EXEMPTIONS_MOBILIER.filter((e) => e.fichier.startsWith(`${dirDe(id)}/`))
+const mobilierAvec = (id, retouche = (_, t) => t, exemptions = exemptionsDe(id)) =>
+  mobilierDuDossier(dirDe(id), (nom) => retouche(nom, readText(`${dirDe(id)}/${nom}`)), decoupeDe(id), ongletsDe(id), { exemptions })
+const rougesDe = (id, sites, exemptions = exemptionsDe(id)) => rougesAuSite(sites, exemptions)
 const LIVRES_A_ONGLETS = livresDecoupes().filter((id) => ongletsDe(id) != null)
 
 test('mobilier : l’arbre est VERT — aucun site hors exemption, toute exemption couvre ses `jetons` sites', () => {
@@ -487,7 +497,7 @@ test('mobilier : un chiffre d’onglet RÉINJECTÉ en ligne seule ou dans une li
     const x = [...chiffresDes(ongletsDe(id), fenetreDe(liste[i]))][0]
     const cible = nomsDeLaListe(liste)[i]
     const sites = mobilierAvec(id, (nom, t) => (nom === cible ? [t, '', x, '', `fin de paragraphe ${x}`].join('\n') : t))
-    const rouges = rougesAuSite(sites)
+    const rouges = rougesDe(id, sites)
     assert.equal(rouges.length, 2, `${id} : ${JSON.stringify(rouges)}`)
     assert.ok(rouges.every((r) => r.fichier.endsWith(`/${cible}`) && r.ref.includes(`« ${x} »`)))
     assert.deepEqual(rouges.map((r) => r.ref.split(' ')[1]), ['romain-seul', 'mot'])
@@ -498,12 +508,12 @@ test('mobilier : le pronom « I » EXEMPTÉ ne rougit pas ; sans son exemption i
   for (const id of LIVRES_A_ONGLETS) {
     const exemptes = mobilierAvec(id).filter((s) => s.exemption)
     assert.ok(exemptes.length, `${id} : aucun site exempté mesuré`)
-    assert.deepEqual(rougesAuSite(mobilierAvec(id)), [])
+    assert.deepEqual(rougesDe(id, mobilierAvec(id)), [])
     const sans = mobilierAvec(id, undefined, [])
-    assert.equal(rougesAuSite(sans, []).length, exemptes.length)
+    assert.equal(rougesDe(id, sans, []).length, exemptes.length)
     const morte = { fichier: exemptes[0].fichier, ancre: /^aucune ligne ne porte ce texte$/, jetons: 1, raison: 'banc' }
-    const avecMorte = [...EXEMPTIONS_MOBILIER, morte]
-    assert.deepEqual(rougesAuSite(mobilierAvec(id, undefined, avecMorte), avecMorte).map((r) => r.ref), [`exemption qui couvre 0 site(s) pour 1 déclaré(s) : ${morte.ancre}`])
+    const avecMorte = [...exemptionsDe(id), morte]
+    assert.deepEqual(rougesDe(id, mobilierAvec(id, undefined, avecMorte), avecMorte).map((r) => r.ref), [`exemption qui couvre 0 site(s) pour 1 déclaré(s) : ${morte.ancre}`])
   }
 })
 
@@ -514,7 +524,7 @@ test('mobilier : l’ancre suit le gisement et refuse sa disparition ou sa dupli
     const nom = fichier.slice(fichier.lastIndexOf('/') + 1)
     const avec = (retouche) => mobilierAvec(id, (n, texte) => (n === nom ? retouche(texte) : texte))
     const deplace = avec((texte) => `\n\n${texte}`)
-    assert.deepEqual(rougesAuSite(deplace), [])
+    assert.deepEqual(rougesDe(id, deplace), [])
     assert.equal(deplace.find((s) => s.exemption === exemption)?.ligne, ligne + 2)
 
     const remplacer = (texte, retouche) => {
@@ -523,12 +533,12 @@ test('mobilier : l’ancre suit le gisement et refuse sa disparition ou sa dupli
       return lignes.join('\n')
     }
     const diagnostic = { fichier, ref: `exemption qui couvre 0 site(s) pour ${exemption.jetons} déclaré(s) : ${exemption.ancre}` }
-    assert.deepEqual(rougesAuSite(avec((texte) => remplacer(texte, () => ['']))), [diagnostic])
+    assert.deepEqual(rougesDe(id, avec((texte) => remplacer(texte, () => ['']))), [diagnostic])
 
     const duplication = avec((texte) => remplacer(texte, (original) => [original, original]))
     assert.deepEqual(duplication.filter((s) => !s.exemption).map((s) => s.ligne),
       [...Array(exemption.jetons).fill(ligne), ...Array(exemption.jetons).fill(ligne + 1)])
-    assert.deepEqual(rougesAuSite(duplication).slice(-1), [diagnostic])
+    assert.deepEqual(rougesDe(id, duplication).slice(-1), [diagnostic])
   }
 })
 
@@ -537,7 +547,7 @@ test('mobilier : un chiffre d’onglet AJOUTÉ à une ligne EXEMPTÉE rougit —
     const [cible] = mobilierAvec(id).filter((s) => s.exemption)
     const nom = cible.fichier.slice(cible.fichier.lastIndexOf('/') + 1)
     const retouche = (n, t) => (n !== nom ? t : t.split('\n').map((l, j) => (j === cible.ligne - 1 ? `${l} ${cible.jeton}` : l)).join('\n'))
-    const rouges = rougesAuSite(mobilierAvec(id, retouche))
+    const rouges = rougesDe(id, mobilierAvec(id, retouche))
     assert.equal(rouges.length, 1, `${id} : ${JSON.stringify(rouges)}`)
     assert.ok(rouges[0].fichier === cible.fichier && rouges[0].ref.startsWith(`l.${cible.ligne} mot « ${cible.jeton} »`))
   }
@@ -569,9 +579,51 @@ test('titre-soude : un titre RE-SOUDÉ à son corps ROUGIT, nommé à sa ligne',
   }
 })
 
-// --- TRAIT D'UNION VERBE-PRONOM (#1595) : la famille `imperatif-soude`, rouge nommé sans stock ---
+// --- TITRES DE NIVEAU DE CARRIÈRE (#5341) : la famille `titre-de-niveau`, rouge nommé sans stock ---
 
 const LDB_DIR = 'Source/Warhammer v4 - Livre de base version corrigee'
+const LDB_STATUT = '08 - Statut.md'
+
+test('titre-de-niveau : l’arbre est VERT — tout titre de niveau de tout dossier suivi est à sa forme canonique', () => {
+  assert.deepEqual(titresDeNiveauAll(), [])
+})
+
+test('titre-de-niveau : chaque forme relevée au corpus, réinjectée dans un dossier réel, ROUGIT à sa ligne', () => {
+  const formes = [
+    (t) => `h ${t}`, (t) => `<sup>h</sup> ${t}`, (t) => t, (t) => `### ${t}`, (t) => `## ${t}`,
+    (t) => `#### <sup>h</sup> ${t}`, (t) => `### <sup>h</sup> ${t}`, (t) => `### h ${t}`,
+  ]
+  for (const forme of formes) {
+    let ligne = 0
+    const lire = (d) => lireDossier(d).map((f) => (f.nom !== LDB_STATUT ? f : {
+      ...f,
+      texte: f.texte.split('\n').map((l, j) => {
+        const m = /^#### (\*\*[^*]+ – (?:Bronze|Argent|Or) \d+\*\*)$/.exec(l)
+        if (!m || ligne) return l
+        ligne = j + 1
+        return forme(m[1])
+      }).join('\n'),
+    }))
+    const rouges = titresDeNiveauAll([LDB_DIR], lire)
+    assert.deepEqual(rouges.map((r) => [r.fichier, r.ref.split(' ').slice(0, 3).join(' ')]), [[`${LDB_DIR}/${LDB_STATUT}`, `l.${ligne} hors forme`]], forme('T'))
+  }
+})
+
+test('titre-de-niveau : un titre SOUDÉ à son étiquette rougit ; une ligne de table de profil ne rougit pas', () => {
+  const fichiers = [{ nom: '01 - X.md', texte: ['**Pisteur – Argent 1 Compétences :** Chevaucher', '', '| MERCENAIRE EXPÉRIMENTÉ – ARGENT 3 |    |', '|---|---|'].join('\n') }]
+  assert.deepEqual(titresDeNiveauDuDossier(DIR, fichiers, 3), [{ fichier: `${DIR}/01 - X.md`, ref: 'l.1 hors forme : **Pisteur – Argent 1 Compétences :** Chevaucher' }])
+})
+
+test('titre-de-niveau : un livre qui porte des titres de niveau rougit si son niveauDeSection est 4 ou plus', () => {
+  const fichiers = [{ nom: '01 - X.md', texte: '#### **Archer – Argent 3**' }]
+  assert.deepEqual(titresDeNiveauDuDossier(DIR, fichiers, 3), [])
+  assert.deepEqual(titresDeNiveauDuDossier(DIR, fichiers, 4), [{ fichier: DIR, ref: 'niveauDeSection 4 : un titre de niveau de carrière #### y ouvrirait une section' }])
+  assert.deepEqual(titresDeNiveauDuDossier(DIR, [{ nom: '01 - X.md', texte: '#### **Archer**' }], 4), [])
+  assert.deepEqual(titresDeNiveauAll([LDB_DIR], lireDossier, () => 4).map((r) => r.fichier), [LDB_DIR])
+})
+
+// --- TRAIT D'UNION VERBE-PRONOM (#1595) : la famille `imperatif-soude`, rouge nommé sans stock ---
+
 const TALENTS_LDB = `${LDB_DIR}/10 - Talents.md`
 /** Le dossier du LDB lu sur disque, le chapitre des Talents passé par `retouche`. */
 const ldbRetouche = (retouche) => () => lireDossier(LDB_DIR).map((f) => (f.nom === '10 - Talents.md' ? { ...f, texte: retouche(f.texte) } : f))
