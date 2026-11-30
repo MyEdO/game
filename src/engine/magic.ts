@@ -306,7 +306,7 @@ export function focalisationValue(c: Combatant, skill: { id: 'focalisation'; spe
   return castingBaseValue(c, { skill }, cat) + castPenaltyMod(c, skill.id, cat);
 }
 
-/** LDB 46 l.150-152 ; VDM 02 l.5,169 ; #1463 */
+/** LDB 46 l.150-152 ; VDM 02 l.5 ; VDM 02 l.169 ; #1463 */
 export function armourCastDRPenalty(
   c: Combatant,
   items: readonly GabaritDObjet[] = c.items ?? [],
