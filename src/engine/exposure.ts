@@ -7,8 +7,8 @@
  * FROID (l.334) : 1ᵉʳ échec → −10 CT/Agilité/Dextérité ; 2ᵉ → −10 toutes les autres ; 3ᵉ+ →
  * 1d10 Dégâts ignorant les PA (min 1) ; à 0 PB → Inconscient. « Certaines Possessions accordent
  * des bonus et des pénalités pour ces Tests » : sans bon Manteau, pénalité au Test de Froid
- * (LDB 65 — silence, valeur maison `exposition-sans-manteau`). La PEAU DE PHOQUE (MDG 14
- * l.277-279 : « +1 DR sur les Tests de Résistance effectués pour supporter l'exposition au froid »)
+ * (LDB 65 — silence, valeur maison `exposition-sans-manteau`). La PEAU DE PHOQUE
+ * (MDG 14 l.277-279 : « +1 DR sur les Tests de Résistance effectués pour supporter l'exposition au froid »)
  * est consommée par `sealskinDR` : sur un Test BINAIRE, le +1 DR retient l'échec de justesse
  * (échec dont le DR remonte à ≥ +1) — lecture déclarée, aucun ±10 inventé.
  * CHALEUR (l.330) : 1ᵉʳ échec → −10 Int/FM + 1 Exténué ; 2ᵉ → −10 toutes les autres + 1 Exténué ;
@@ -63,8 +63,8 @@ export function partyHasTent(party: Combatant[]): boolean {
 
 /** La Tente ANNULE-t-elle l'Exposition du camp (nuit difficile → 0 Test, extrême → rythme difficile) ?
  *  Règle optionnelle `exposition-tente-annule` (LDB 74 — silence, valeur maison : le RAW ne prête à la
- *  Tente AUCUN effet sur l'Exposition, seul le Sac de couchage a un bonus chiffré au Froid, LDB 74
- *  l.60). Désactivée, une Tente ne compte plus comme abri automatique (repli sur l'abri de fortune). */
+ *  Tente AUCUN effet sur l'Exposition, seul le Sac de couchage a un bonus chiffré au Froid,
+ *  LDB 74 l.60). Désactivée, une Tente ne compte plus comme abri automatique (repli sur l'abri de fortune). */
 export function exposureShelterFromTent(party: Combatant[]): boolean {
   return rule('exposition-tente-annule') !== false && partyHasTent(party);
 }
@@ -184,9 +184,9 @@ export function applyExposureFailure(c: Combatant, failures: number, rng: RNG, k
     return { log, wounds: 0 };
   }
   const dmg = Math.max(1, rng.int(1, 10));
-  const consequences: Applique = { lignes: [], faits: [] };
+  const consequences: Applique = [];
   loseWounds(c, dmg, consequences);
-  log.push(ligneDeTexte(t('exp.wounds', { name: nomDe(c), what: kind === 'froid' ? t('exp.fromCold') : t('exp.fromHeat'), dmg })), ...consequences.lignes);
+  log.push(ligneDeTexte(t('exp.wounds', { name: nomDe(c), what: kind === 'froid' ? t('exp.fromCold') : t('exp.fromHeat'), dmg })), ...consequences);
   if (kind === 'froid' && c.wounds.current <= 0) {
     const deja = hasCondition(c, 'inconscient');
     addCondition(c, 'inconscient');

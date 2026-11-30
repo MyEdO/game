@@ -14,42 +14,27 @@
 //         node scripts/raw/audit-refs-chapitre.mjs EDOC 8 --largeur 200
 //         node scripts/raw/audit-refs-chapitre.mjs "ADE II" 4
 //
-// Vocabulaire RÉUTILISÉ de `_lib.mjs` (source unique) : `refRe`/`refNums`/`isRangeSuffix`/
+// Vocabulaire RÉUTILISÉ de `_lib.mjs` (source unique) : `refRe`/`ancresDuSuffixe`/
 // `chapterFile`/`bookOf`/`readText`, et la COUTURE d'énumération de l'Atlas. Périmètre de
-// balayage = `src/` + `scripts/` + `docs/`, hors artefacts DATÉS (`docs/plans`, `docs/superpowers`) ;
-// sous `docs/raw/`, les pages sont celles que la couture rend pour l'ACCEPTATION déclarée ci-dessous
-// — ce qui sépare une page d'un rapport ré-généré ou d'une épreuve ne se redit pas ici.
+// balayage = les citants (`fichiersCitants(RACINES_CITANTES)`, lib/fichiersCitants.mjs) puis les pages de
+// `docs/raw/` que la couture rend pour l'ACCEPTATION déclarée ci-dessous — ce qui sépare une page d'un
+// rapport ré-généré ou d'une épreuve ne se redit pas ici.
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { parUnitesDeCode, listerArbre } from '../guards/lib/lister.mjs'
-import { refRe, refNums, isRangeSuffix, chapterFile, bookOf, readText, pagesDeLAtlas } from './_lib.mjs'
-import { EXTS_CITANTES } from './lib/fichiersCitants.mjs'
+import { parUnitesDeCode } from '../guards/lib/lister.mjs'
+import { refRe, ancresDuSuffixe, chapterFile, bookOf, readText, pagesDeLAtlas } from './_lib.mjs'
+import { RACINES_CITANTES, fichiersCitants } from './lib/fichiersCitants.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
-export const ROOTS = ['src', 'scripts', 'docs']
-export const SKIP_DIRS = new Set(['node_modules', '.git', 'plans', 'superpowers'])
 const RAWDIR = 'docs/raw'
 /** ACCEPTATION déclarée à la couture : les pages qui portent des réfs d'AUTEUR — ni rapport
  *  ré-généré (bornes de ligne, pas des citations), ni épreuve datée. */
 export const CLASSES = ['fiche', 'catalogue', 'auteur']
 
-function fichiersScannes(dir) {
-  const horsAtlas = listerArbre(dir, {
-    absent: 'vide',
-    descendre: (rel) => !rel.split('/').some((s) => SKIP_DIRS.has(s)) && `${dir}/${rel}` !== RAWDIR,
-    filtre: (rel) => EXTS_CITANTES.some((x) => rel.endsWith(x)),
-  }).map((rel) => join(dir, rel))
-  if (`${dir}/raw` !== RAWDIR) return horsAtlas
-  return [...horsAtlas, ...pagesDeLAtlas(RAWDIR, { classes: CLASSES, absent: 'vide' }).map((p) => p.chemin)]
-}
-
-/** ANCRES jugeables d'une réf : une plage `-fin` reste UN intervalle, les autres formes (`+pts`,
- *  compacte `/n…`) sont des ancres DISTINCTES — chacune se lit seule (miroir de `rawRefIntegrity`). */
-function anchorsOf(line, suffix) {
-  const nums = refNums(line, suffix)
-  if (isRangeSuffix(suffix)) return [[nums[0], Math.max(...nums)]]
-  return nums.map((n) => [n, n])
-}
+/** Les fichiers balayés : les citants, puis les pages de l'Atlas acceptées (`CLASSES`). */
+const fichiersScannes = () => [
+  ...fichiersCitants(RACINES_CITANTES),
+  ...pagesDeLAtlas(RAWDIR, { classes: CLASSES, absent: 'vide' }).map((p) => p.chemin),
+]
 
 /** Réfs d'une ligne visant `(abbr, nn)` — `{ ref, anchors }`. */
 export function* refsInLine(ln, abbr, nn) {
@@ -59,29 +44,25 @@ export function* refsInLine(ln, abbr, nn) {
   while ((m = re.exec(ln))) {
     if (m[2] == null || Number(m[2]) !== wanted) continue
     if (bookOf(m[1].replace(/\s+/g, ' ').trim()) !== abbr) continue
-    yield { ref: `${abbr} ${wanted} l.${m[3]}${m[4]}`, anchors: anchorsOf(m[3], m[4]) }
+    yield { ref: `${abbr} ${wanted} l.${m[3]}${m[4]}`, anchors: ancresDuSuffixe(m[3], m[4]) }
   }
 }
 
 /** Balaye le dépôt et rend `Map(ref → { anchors, sites:[{file,row,cite}] })` pour un chapitre. */
-export function auditChapter(abbr, nn, roots = ROOTS) {
+export function auditChapter(abbr, nn) {
   const byRef = new Map()
-  for (const root of roots) {
-    for (const f of fichiersScannes(root)) {
-      const rel = f.split('\\').join('/')
-      let src
-      try { src = readFileSync(f, 'utf8').split('\n') } catch { continue }
-      src.forEach((ln, i) => {
-        const vues = new Set()
-        for (const { ref, anchors } of refsInLine(ln, abbr, nn)) {
-          if (vues.has(ref)) continue
-          vues.add(ref)
-          const cur = byRef.get(ref) ?? { anchors, sites: [] }
-          cur.sites.push({ file: rel, row: i + 1, cite: ln.trim() })
-          byRef.set(ref, cur)
-        }
-      })
-    }
+  for (const f of fichiersScannes()) {
+    const rel = f.split('\\').join('/')
+    readFileSync(f, 'utf8').split('\n').forEach((ln, i) => {
+      const vues = new Set()
+      for (const { ref, anchors } of refsInLine(ln, abbr, nn)) {
+        if (vues.has(ref)) continue
+        vues.add(ref)
+        const cur = byRef.get(ref) ?? { anchors, sites: [] }
+        cur.sites.push({ file: rel, row: i + 1, cite: ln.trim() })
+        byRef.set(ref, cur)
+      }
+    })
   }
   return byRef
 }

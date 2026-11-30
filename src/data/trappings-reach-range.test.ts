@@ -139,7 +139,7 @@ describe('trappings — Disponibilité : les 4 classes, la marque « ND », ou r
     );
   });
 
-  it.each(LICENCES)('une licence de Guilde est hors commerce et n’a pas de prix d’achat (%s, LDB 68 l.11,25)', (id) => {
+  it.each(LICENCES)('une licence de Guilde est hors commerce et n’a pas de prix d’achat (%s, LDB 68 l.11/25)', (id) => {
     const licence = rows.find((t) => t.id === id)!;
     expect(isTradable(licence.availability)).toBe(false);
     expect(licence).toMatchObject({ price: 'ND', enc: 0 });

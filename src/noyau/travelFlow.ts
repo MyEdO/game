@@ -508,7 +508,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       const { classeId } = devis.passage!;
       const cost = garanti(devis.passage!.cost, routeId, 'prix du passage');
       // Dépense de GROUPE (LDB 51 l.178) : passage sans bénéficiaire unique → cotisation gloutonne des bourses.
-      if (!payFromGroup(get, set, cost, { purpose: 'passage' })) {
+      if (!payFromGroup(get, set, cost, { motif: 'passage' })) {
         log(get, set, [ligneDeTexte(t('tf.passageTropCher', { mode: modeLabel, cost: formatMoney(cost) }))]);
         return;
       }
@@ -1207,7 +1207,7 @@ function applyVehicleProblemEffects(get: Get, set: Set, entry: ReturnType<typeof
     const opLines: EntreeDuJournal[] = [];
     for (const h of get().party) {
       if (h.dead || h.outOfRencontre) continue;
-      opLines.push(...applyOps(h, r.entry.occupantOps, { idNeuf: get().forgerUnId, rng: battleRng() }).lignes);
+      opLines.push(...applyOps(h, r.entry.occupantOps, { idNeuf: get().forgerUnId, rng: battleRng() }));
     }
     set({ party: [...get().party] });
     lines.push(...opLines);
@@ -1257,7 +1257,7 @@ function avancerLeTrajetTerrestre(get: Get, set: Set, minutes: number): BuiltCas
 
 function finalizeForcedPace(get: Get, set: Set, result: NonNullable<LandDayContext['forcedPaceResult']>, lines: EntreeDuJournal[]) {
   const land = get().travelPlan?.land;
-  const applique: Applique = { lignes: lines, faits: [] };
+  const applique: Applique = lines;
   if (!land) return { applique };
   set({ travelPlan: { ...get().travelPlan!, land: { ...land, forcedPaceResult: result } } });
   return { applique, insert: avancerLeTrajetTerrestre(get, set, Math.round(result.hours * 60)) };
@@ -1324,7 +1324,7 @@ function applyEreintant(get: Get, set: Set, avant: EntreeDuJournal[] = []) {
   // couvre tous les jours écoulés depuis `lastUpkeepDay` — donc ce détour aussi (non nourri : pas de repas ce jour-là).
   lines.push(ligneDeTexte(t('tf.jourDeDetour')));
   log(get, set, lines);
-  return { applique: { lignes: [...avant, ...lines], faits: [] }, insert };
+  return { applique: [...avant, ...lines], insert };
 }
 
 /** Pourquoi la carte du monde ne s'ouvre pas : en combat, ou sans carte ; `null` sinon. Verdict de `ouvrirLaCarte` et de
@@ -1401,21 +1401,21 @@ export const TABLES = {
       // La ligne de météo vient de la TABLE (source unique de son libellé) et rejoint le journal comme
       // toute conséquence — le dé, lui, reste sur la rangée : la prose ne le répète pas.
       return {
-        applique: { lignes: tiree.lines.map((x) => ligneDeTexte(x)), faits: [] },
+        applique: tiree.lines.map((x) => ligneDeTexte(x)),
         insert: [...buildWeatherResistanceSteps(get, w), ...buildStageSteps(get, set, w, season)],
       };
     },
     perilATerre: (_get, _set, step) => {
       const tiree = step.table?.result;
       if (!tiree) return {};
-      if (tiree.roll !== step.meta?.seuil) return { applique: { lignes: tiree.lines.map((x) => ligneDeTexte(x)), faits: [] } };
+      if (tiree.roll !== step.meta?.seuil) return { applique: tiree.lines.map((x) => ligneDeTexte(x)) };
       const table = tableStep({
         id: 'route-peripetie-table', kind: 'perilATerreTable', worldOwner: true, icon: 'interface/attention', label: t('step.perilATerreTable'),
         table: { tableId: PERIL_TABLE_ID },
         stake: voyageStakeRef('route-peripetie-table'),
         meta: { destLabel: String(step.meta?.destLabel ?? '') },
       });
-      return { applique: { lignes: tiree.lines.map((x) => ligneDeTexte(x)), faits: [] }, insert: table ? [table] : [] };
+      return { applique: tiree.lines.map((x) => ligneDeTexte(x)), insert: table ? [table] : [] };
     },
     perilATerreTable: (get, set, step) => {
       const tiree = step.table?.result;
@@ -1437,9 +1437,9 @@ export const TABLES = {
           }
           const n = stacks(h, 'extenue');
           if (n > 0) {
-            const sortie: Applique = { lignes: [ligneDeTexte(t('tf.plusExtenue', { name: nomDe(h) }))], faits: [] };
+            const sortie: Applique = [ligneDeTexte(t('tf.plusExtenue', { name: nomDe(h) }))];
             removeCondition(h, 'extenue', n, sortie);
-            j.push(...sortie.lignes);
+            j.push(...sortie);
           }
         }
         set({ party: [...party] });
@@ -1452,7 +1452,7 @@ export const TABLES = {
           stake: voyageStakeRef('route-peripetie-survie'),
           ligne: { test: { skill: { id: 'survie-en-exterieur' } }, valeur: best.value, soutien: best.support },
         });
-        if (st) return { applique: { lignes: j, faits: [] }, insert: [st] };
+        if (st) return { applique: j, insert: [st] };
         return applyEreintant(get, set, j); // personne pour tester : retard direct
       } else if (entry.kind === 'attaque') {
         // Perception Accessible (+20) INFLUENÇABLE → étape-jet insérée ; son applier pose l'embuscade
@@ -1466,12 +1466,12 @@ export const TABLES = {
           ligne: { test: { skill: { id: 'perception' } }, valeur: best.value, soutien: best.support },
           meta: { destLabel, configured, ambushScene: route.ambush?.scene.id ?? '', ambushEntry: route.ambush?.entry ?? '', ambushEnc: route.ambush?.encounter ?? '' },
         });
-        if (st) return { applique: { lignes: j, faits: [] }, insert: [st] };
-        if (configured) { j.push(...markLandInterrupt(get, set, { kind: 'ambush', scene: route.ambush!.scene.id, entry: route.ambush!.entry, encounter: route.ambush!.encounter, noSurprise: false }, destLabel)); return { applique: { lignes: j, faits: [] } }; }
+        if (st) return { applique: j, insert: [st] };
+        if (configured) { j.push(...markLandInterrupt(get, set, { kind: 'ambush', scene: route.ambush!.scene.id, entry: route.ambush!.entry, encounter: route.ambush!.encounter, noSurprise: false }, destLabel)); return { applique: j }; }
         j.push(ligneDeTexte(t('tf.sansEmbuscade')));
       }
       // narratif (default) : le texte au journal suffit.
-      return { applique: { lignes: j, faits: [] } };
+      return { applique: j };
     },
     /** « Voyage éreintant » (LDB 51 l.215) : Survie en extérieur (+20) INFLUENÇABLE ; échec → +1 jour de retard et
      *  +1 Exténué chacun (`applyEreintant`). */
@@ -1479,7 +1479,7 @@ export const TABLES = {
       if (!step.result) return;
       // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5) ;
       // succès sans effet (rien à ajouter) → aucune conséquence, l'échec parle par son effet (`applyEreintant`).
-      if (step.result.success) return { applique: { lignes: [ligneDeTexte(t('tf.survieReussie', { who: nomDe(garanti(hero, step.actorId, 'survivant du péril')) }))], faits: [] } };
+      if (step.result.success) return { applique: [ligneDeTexte(t('tf.survieReussie', { who: nomDe(garanti(hero, step.actorId, 'survivant du péril')) }))] };
       return applyEreintant(get, set);
     },
     /** « Attaqués ! » (LDB 51 l.221) : Perception (+20) INFLUENÇABLE ; réussie → le groupe les voit venir (sans
@@ -1497,7 +1497,7 @@ export const TABLES = {
         kind: 'ambush', scene: String(step.meta?.ambushScene ?? ''), entry: String(step.meta?.ambushEntry ?? '') || undefined,
         encounter: String(step.meta?.ambushEnc ?? ''), noSurprise: step.result.success,
       }, destLabel));
-      return { applique: { lignes: j, faits: [] } };
+      return { applique: j };
     },
     /** ÉTAPE-JET de Conduite d'attelage au km (#270) : succès → chaîne le km SUIVANT (`insert`, tant que le
      *  budget du jour reste) ; échec → les bêtes repassent au pas (résistance des bêtes de l'attelage, sans
@@ -1525,7 +1525,7 @@ export const TABLES = {
         const j = [ligneDeTexte(t('tf.marcheForceeReussie', { name }))];
         if (hours < plan.hoursPerDay - 1e-9 && km < kmLeft - 1e-9 && step.actorId && hero && driver) {
           const suivant = buildForcedPaceStep(driver, kmLeft, galloped + 1, km, hours);
-          if (suivant) return { applique: { lignes: j, faits: [] }, insert: [suivant] };
+          if (suivant) return { applique: j, insert: [suivant] };
         }
         return finalizeForcedPace(get, set, { km: Math.min(km, kmLeft), hours, vehicleOut: false, vehicleLame: false }, j);
       }
@@ -1561,7 +1561,7 @@ export const TABLES = {
             ligne: { test: CONDUITE_D_ATTELAGE, valeur: driver.value, soutien: driver.support },
             meta: { finalKm, finalHours },
           });
-          if (st) return { applique: { lignes: j, faits: [] }, insert: [st] };
+          if (st) return { applique: j, insert: [st] };
         }
         // Repli SANS acteur joueur (pas d'étape insérée ci-dessus) : aucune rangée nulle part pour ce jet
         // — le journal est la SEULE surface, et sa ligne se DÉRIVE (`traceLineOf`). MÊME valeur que la

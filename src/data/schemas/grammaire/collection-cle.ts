@@ -21,8 +21,8 @@
  * (`members`, `stations`, `layers`, `walls` de `defs-scenes/scene.ts`) n'en ouvre aucun, et une clé
  * d'élément qui est une feuille `idDe` (une RÉFÉRENCE) n'en ouvre jamais.
  *
- * Une liste à clé SANS `espace` est le catalogue d'une PORTÉE LOCALE (#2968 P-local) quand l'objet qui la
- * porte l'ouvre (`ouvrirPortees`) : les références `ref(portee)` de son arbre y résolvent.
+ * Une collection à clé SANS `espace`, liste ou record (#5252), est le catalogue d'une PORTÉE LOCALE (#2968 P-local)
+ * quand l'objet qui la porte l'ouvre (`ouvrirPortees`) : les références `ref(portee)` de son arbre y résolvent.
  */
 import { z } from 'zod';
 import '../../../lib/zodEnFrancais';
@@ -275,7 +275,7 @@ const ouvreurDeLaPortee = (schema: unknown, valeur: unknown, portee: PorteeLocal
 
 /** Les entrées qu'admet la portée `portee` sous le schéma `schema`, de valeur `valeur`, par id : celles de sa collection,
  *  sous l'objet qui l'ouvre (`ouvreurDeLaPortee`), que chacun de ses filtres retient (`entreesSousLaMarque`) ; aucune pour
- *  une portée déclarée vide ; `undefined` si aucun ne l'ouvre, ou si sa collection n'est pas une liste. SEULE lecture des
+ *  une portée déclarée vide ; `undefined` si aucun ne l'ouvre, ou si sa collection n'a pas la forme de sa marque. SEULE lecture des
  *  entrées d'une portée, celle du parse. */
 export function entreesDeLaPortee(schema: unknown, valeur: unknown, portee: PorteeLocale): ReadonlyMap<string, unknown> | undefined {
   return entreesSousLaMarque(ouvreurDeLaPortee(schema, valeur, portee)?.marques.get(portee), valeur, portee);
@@ -303,17 +303,31 @@ export function sitesDeLaPortee(
 
 /** Les entrées de la collection de la portée `portee`, de marque `marque`, par id, dans la valeur `valeur` de l'objet qui
  *  l'ouvre : celles que chacun de ses filtres retient (`retenuParFiltre`) ; aucune pour une portée déclarée vide. La
- *  collection se lit au chemin pointé `portee.collection` de `valeur` (`narratif.objets`). */
+ *  collection se lit au chemin pointé `portee.collection` de `valeur` (`narratif.objets`) : une liste, dont la clé se lit
+ *  dans chaque élément, ou un record, dont les noms de propriété sont les ids (`cheminDesEntrees`) ; une collection
+ *  absente n'a aucune entrée (#5252). */
 function entreesSousLaMarque(marque: MarqueDeCollection | 'vide' | undefined, valeur: unknown, portee: PorteeLocale): ReadonlyMap<string, unknown> | undefined {
   if (marque === 'vide') return new Map();
-  const collection = auChemin(valeur, portee.collection.split('.'));
-  if (!marque || !Array.isArray(collection)) return undefined;
-  const retenues = collection.filter((e) => (portee.retient ?? []).every((f) => estObjet(e) && retenuParFiltre(f, e)));
-  return new Map(retenues.flatMap((e) => {
-    const [id] = idsDeCollection(marque, [e]);
-    return id === undefined ? [] : [[id, e] as const];
-  }));
+  if (!marque) return undefined;
+  const collection = auChemin(valeur, cheminDesEntrees(marque, portee));
+  const paires =
+    collection === undefined
+      ? []
+      : marque.forme === 'record'
+      ? estObjet(collection) ? Object.entries(collection) : undefined
+      : Array.isArray(collection)
+        ? collection.flatMap((e) => {
+            const [id] = idsDeCollection(marque, [e]);
+            return id === undefined ? [] : [[id, e] as const];
+          })
+        : undefined;
+  return paires && new Map(paires.filter(([, e]) => (portee.retient ?? []).every((f) => estObjet(e) && retenuParFiltre(f, e))));
 }
+
+/** Le chemin de DONNÉE, depuis l'objet qui ouvre la portée `portee`, de ce qui porte ses entrées sous la marque `marque` :
+ *  sa collection `portee.collection`, ou la carte au champ `sous` d'un record. */
+const cheminDesEntrees = (marque: MarqueDeCollection, portee: PorteeLocale): readonly string[] =>
+  [...portee.collection.split('.'), ...(marque.forme === 'record' && marque.sous !== undefined ? [marque.sous] : [])];
 
 /** Le nœud du champ au chemin pointé `chemin` (`narratif.objets`) des champs de `objet` : chaque segment, un champ d'un
  *  objet que le nœud du segment précédent ouvre (`ouverts`). `undefined` si un segment n'est le champ d'aucun. */
@@ -365,7 +379,7 @@ function refusDeBranche(site: PointDeDonnee, portee: PorteeLocale): string | und
 /**
  * Ouvre les PORTÉES LOCALES `portees` sur `objet` : chaque référence `ref(portee)` de son arbre est jugée
  * (`jugerRefLocale`) contre les ids de la collection `portee.collection` de la MÊME valeur. FAIL-FAST à la
- * CONSTRUCTION sous `'collections'` : collection absente des champs ou qui n'est pas une liste à clé,
+ * CONSTRUCTION sous `'collections'` : collection absente des champs, ou qui n'est ni une liste à clé ni un record marqué,
  * collection marquée `espace` (un id local n'entre dans aucun espace de l'INDEX DES IDS), portée qu'aucune
  * référence de l'arbre ne désigne.
  * Le jugement court même quand une issue de l'arbre avorte les raffinements de l'objet (`when`) : au parse de
@@ -388,8 +402,8 @@ export function ouvrirPortees<N extends z.ZodType>(objet: N, portees: readonly P
         throw new Error('ouvrirPortees : seul un objet peut porter les collections d’une portée locale.');
       const champ = champAuChemin(objet, portee.collection);
       const marque = champ === undefined ? undefined : ouverts([champ]).map(collectionDe).find((m) => m !== undefined);
-      if (marque?.forme !== 'liste')
-        throw new Error(`ouvrirPortees : « ${portee.collection} » n’est aucune liste à clé (\`listeCle\`) des champs de l’objet — la portée des ${portee.catalogue} n’a pas de collection.`);
+      if (marque === undefined)
+        throw new Error(`ouvrirPortees : « ${portee.collection} » n’est aucune liste à clé (\`listeCle\`) ni aucun record marqué (\`marqueDeRecord\`) des champs de l’objet — la portée des ${portee.catalogue} n’a pas de collection.`);
       if (marque.espace)
         throw new Error(`ouvrirPortees : la collection « ${portee.collection} » ouvre un espace de l’INDEX DES IDS — un id local n’entre dans aucun catalogue global.`);
       return [portee, marque] as const;
@@ -464,10 +478,11 @@ export function ouvrirPortees<N extends z.ZodType>(objet: N, portees: readonly P
     // Les entrées que leur propre nœud refuse : une faute de l'arbre (jamais un repère) sous leur chemin.
     const refusees = new Set(ctx.issues.filter(estUneFaute).flatMap(({ path = [] }) =>
       portees.flatMap((portee) => {
-        const chemin = portee.collection.split('.');
-        const rang = path[chemin.length];
-        const collection = chemin.every((cle, i) => path[i] === cle) ? auChemin(valeur, chemin) : undefined;
-        return Array.isArray(collection) && typeof rang === 'number' ? [collection[rang]] : [];
+        const marque = marques.get(portee);
+        const chemin = marque === undefined || marque === 'vide' ? undefined : cheminDesEntrees(marque, portee);
+        const cle = chemin?.every((pas, i) => path[i] === pas) ? path[chemin.length] : undefined;
+        const collection = chemin && auChemin(valeur, chemin);
+        return Array.isArray(collection) ? (typeof cle === 'number' ? [collection[cle]] : []) : estObjet(collection) && typeof cle === 'string' ? [collection[cle]] : [];
       })));
     for (const j of juger(valeur, (e) => (refusees.has(e) ? undefined : e)))
       if ('message' in j) ctx.addIssue({ code: 'custom', path: [...j.chemin], message: j.message });

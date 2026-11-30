@@ -16,8 +16,8 @@ import type { Scene } from '../../noyau/monde/scene';
  * de MÊLÉE servie se mesure depuis l'EMPREINTE DE LA COQUE (#210, `meleeWarMachineHullOf`), désormais 2×2
  * (`t.siegeFootprint`) — c'est l'affût qui doit toucher la porte, pas seulement le chef qui le sert.
  *
- * Carte (10×15, pavée) : la formation (chef + bélier 2×2 + 5 servants, `crewFormationSlots`, ADE II 8
- * l.258 : « on pousse par les flancs/l'arrière ») démarre ALIGNÉE en x avec la porte (arête N de (5,4),
+ * Carte (10×15, pavée) : la formation (chef + bélier 2×2 + 5 servants, `crewFormationSlots`,
+ * servants sur les flancs et l'arrière, #210) démarre ALIGNÉE en x avec la porte (arête N de (5,4),
  * colonne x=5 comprise dans l'empreinte 2×2 dès le départ), à 3 cases de la porte — DISTANCE À TRAVERSER
  * (Lot 2 #156, MOBILITÉ) : « roues, se déplace sur le champ de bataille » (l.256/258, vitesse non chiffrée
  * → `engin-de-siege-vitesse-de-poussee`, plafond maison 2 cases/poussée) — EXACTEMENT 2 poussées plein Nord (2 cases

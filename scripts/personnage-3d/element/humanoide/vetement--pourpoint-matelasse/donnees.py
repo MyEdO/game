@@ -1,6 +1,6 @@
 """Données de `humanoide--vetement--pourpoint-matelasse` (l'Apothicaire, #4261), lues par le kit des robes
 (`element/robe.py`) : la variante `pourpoint-matelasse` de la pièce `pourpoint` de la garde-robe, le « pourpoint » des
-possessions d'Apprenti apothicaire (LDB 08 l.2019).
+possessions d'Apprenti apothicaire (LDB 08 l.2021).
 
 Illustration directrice : « Apothicaire | apothicaire | `carrieres/apothicaire.png` | Livre de Base | 87 | certaine »
 (`INDEX.md` du recueil `illustrations-wfrp.zip`), hors dépôt. Elle montre une veste vieux rose matelassée, fermée

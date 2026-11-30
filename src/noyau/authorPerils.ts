@@ -88,7 +88,7 @@ export const TABLES = {
       // ÉVITÉ : le dé garde sa ligne (rangée surfacée, ou trace de journal quand aucune fenêtre ne s'ouvre)
       // et la conséquence DIT l'issue. Un péril qui ne survient pas se LIT — le verrou est au test
       // (`de-monde-surface.hors-store.test.ts`, delta de journal nominatif), pas dans ce commentaire.
-      if (!step.result.success) return { applique: { lignes: [ligneDeTexte(t('tf.perilEvite', { label: peril.label }), { ton: 'neutre' })], faits: [] } };
+      if (!step.result.success) return { applique: [ligneDeTexte(t('tf.perilEvite', { label: peril.label }), { ton: 'neutre' })] };
       const lignes: EntreeDuJournal[] = [ligneDeTexte(t('tf.perilDAuteur', { label: peril.label }))];
       if (perilInterrupts(peril.effects)) {
         set({ travelPlan: { ...get().travelPlan!, interrupted: true } });
@@ -96,10 +96,10 @@ export const TABLES = {
         lignes.push(...suite);
         // Les périls RESTANTS n'ont plus lieu d'être : le trajet s'arrête ici. La troncature — et non
         // l'ouverture du combat — est ce qui garantit que leurs dés ne se tirent pas (parité du `break`).
-        return { applique: { lignes, faits: [] }, stopSequence: true };
+        return { applique: lignes, stopSequence: true };
       }
       jouerFlowEntier(applyEffectsLoot(get, set, peril.effects, peril.label)); // trouvaille d'auteur → fenêtre d'attribution
-      return { applique: { lignes, faits: [] } };
+      return { applique: lignes };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

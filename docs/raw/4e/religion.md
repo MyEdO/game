@@ -24,6 +24,7 @@
 - [Petits soucis — règle optionnelle](#petits-soucis--règle-optionnelle)
 - [Degrés de Réussite — bénéfices bonus Bénédictions](#degrés-de-réussite--bénéfices-bonus-bénédictions)
 - [Degrés de Réussite — bénéfices bonus Miracles](#degrés-de-réussite--bénéfices-bonus-miracles)
+- [Larmes de Shallya — Prière ininterrompue](#larmes-de-shallya--prière-ininterrompue)
 - [Manifestations divines — visible vs discret](#manifestations-divines--visible-vs-discret)
 - [Points de Péché — définition et accumulation](#points-de-péché--définition-et-accumulation)
 - [Péché et Colère Divine — déclenchement](#péché-et-colère-divine--déclenchement)
@@ -145,6 +146,18 @@ Pour chaque **+2 DR** obtenus au Test de Prière sur un Miracle, ajouter la vale
 - **Portée/Cible « Vous »** : ne peut jamais être augmentée.
 - **Pas de Durée** : l'option Durée n'apporte rien.
 - Certains Miracles ont des bénéfices supplémentaires optionnels indiqués dans leur propre description.
+
+---
+
+## Larmes de Shallya — Prière ininterrompue
+
+**Sources RAW** : `LDB 43 l.93-97`
+
+> « Vous priez pendant 10 – (votre Bonus de Sociabilité) Rounds, et vous guérissez la cible d'1 Blessure Critique. Pour chaque +2 DR, vous pouvez guérir une autre Blessure Critique. Si vos Prières sont interrompues, la cible ne reçoit aucun bénéfice. » — `LDB 43 l.97`
+
+La guérison (1 Blessure Critique, +1 par +2 DR) suit le Test de Prière ; la durée de Prière (10 − BSoc Rounds) et son interruption sont un temps d'incantation, distinct de la Durée de l'effet.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ereligionlarmes-de-shallya-priere-ininterrompue)
 
 ---
 
@@ -357,7 +370,7 @@ TOPIC 1 (Culte de Manann) — `MDG 10 l.100` = ligne 100 (« Les commandements e
 
 TOPIC 2 (Miracles de Manann) — plage `l.232-303` correcte ; chaque ligne de table vérifiée : Apaiser l.240-242 ✓, Albatros l.244-250 ✓ (citation l.250 VERBATIM), Marinier l.252-256 ✓, Contre-courants l.258-268 ✓ (−1 M / −1 DR Man, l.266-268), Malédiction de la mer l.270-278 ✓ (+2 Dégâts), Navigation bénie l.280-284 ✓ (Humeur +2d10 −1/Péché), Repousser l.286-294 ✓ (Aquatique/Créature marine), Respiration aquatique l.296-302 ✓ (BSoc minutes). Sel sacré l.112-122 ✓, citation l.116 VERBATIM, Int ≤ 15 / Calme Complexe (−10) / Brisé (l.121) ✓.
 
-TOPIC 3 (Culte de Stromfels) — `MDG 11 l.3` = titre ✓ ; `l.56-78` = COMMANDEMENTS ✓ ; `l.148` = restriction Talent ✓ ; crime capital l.19 VERBATIM ✓ ; cmd 1 l.62-66 ✓, cmd 2 l.68-70 ✓, cmd 3 l.72-74 + citation Force l.74 VERBATIM ✓, cmd 4 l.76-78 ✓ ; restriction Invocation≥2 / Béni≥5 l.148 VERBATIM ✓ ; Bénédictions l.152 ✓ ; Pénitences l.80-82 ✓. Faits (Casa Squallo / Myrmidia / Sartosa / Traité 2150 CI / pas de hiérarchie ni ordres ni livres) tous confirmés (l.5, 9, 13, 17-19, 40).
+TOPIC 3 (Culte de Stromfels) — `MDG 11 l.3` = titre ✓ ; `l.56-78` = COMMANDEMENTS ✓ ; `l.148` = restriction Talent ✓ ; crime capital l.19 VERBATIM ✓ ; cmd 1 l.62-66 ✓, cmd 2 l.68-70 ✓, cmd 3 l.72-74 + citation Force l.74 VERBATIM ✓, cmd 4 l.76-78 ✓ ; restriction Invocation≥2 / Béni≥5 l.148 VERBATIM ✓ ; Bénédictions l.152 ✓ ; Pénitences l.80-82 ✓. Faits (Casa Squallo / Myrmidia / Sartosa / Traité 2150 CI / pas de hiérarchie ni ordres ni livres) tous confirmés (l.5/9/13/17-19/40).
 
 TOPIC 4 (Miracles de Stromfels) — plage `l.146-225` correcte ; Faire fi l.156-171 ✓, table l.166-171 (4 lignes d10 transcrites mot pour mot ✓), Flairer le sang l.173-177 ✓ + citation l.177 VERBATIM ✓, Lame de fond l.179-185 ✓ (IC 15), Mal de mer l.187-195 ✓ (BF heures), Malédiction maîtresse cruelle l.197-205 ✓ (Calme Complexe −10 / Exténué persiste), Sacrifice à Stromfels l.207-215 ✓ (double Indice Voie d'eau), Vents de tempête l.217-225 ✓ (Force minutes, +1 cran).
 

@@ -20,7 +20,7 @@ import { t } from '../i18n';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
-/** VDM 09 l.346–354 */
+/** VDM 09 l.346-354 */
 const CAMPS_AU_CHOIX = [
   { id: 'allies', affects: { kind: 'relation', who: 'target', is: 'allie' } },
   {

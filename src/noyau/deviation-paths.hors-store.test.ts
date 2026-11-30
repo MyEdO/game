@@ -30,6 +30,7 @@ import { avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -433,7 +434,7 @@ describe("Projectile — relance de la Localisation par le Coup Critique (LDB 18
     const touche = evaluateMissile(caster, t, missileSpell(), jet).location!;
     castMissile(caster, t, missileSpell(), { critical: critique });
     draineCascade(banc.getState);
-    return { touche, journal: banc.getState().battle!.log.map((l) => l.entree.texte) };
+    return { touche, journal: banc.getState().battle!.log.map((l) => texteDe(l.entree)) };
   }
   const critiqueA = (journal: string[], loc: HitLocation) => journal.some((l) => l.startsWith('Blessure critique') && l.includes(`(${locationLabel(loc, 'humanoide')})`));
 
@@ -493,7 +494,7 @@ describe("Projectile — relance de la Localisation par le Coup Critique (LDB 18
     expect(dev.mode === 'projectile' && dev.touche.critLocation, 'la décision voyage sur la touche').toBe(relancee);
     resolveDeviation(banc.getState, banc.setState, tiree.id, dev, false);
     draineCascade(banc.getState);
-    const journal = banc.getState().battle!.log.map((l) => l.entree.texte);
+    const journal = banc.getState().battle!.log.map((l) => texteDe(l.entree));
     expect(live('h-cible').criticalWounds).toBe(1);
     expect(critiqueA(journal, relancee), 'le Critique au lieu né').toBe(true);
   });

@@ -1,7 +1,7 @@
 /**
- * LE TON d'une conséquence d'étape, posé à sa NAISSANCE (#4574, #349) : une conséquence appliquée prend le ton du
- * premier fait de SON application (`tonnerLApplication`) avant d'être versée parmi des lignes authorées ; le goulot
- * (`commitStep`) ne déduit plus rien. Et une application rend UNE entrée par ligne, jamais une ligne jointe.
+ * LA CONSÉQUENCE d'une étape (#4574, #349) : une application versée derrière une ligne authorée y garde ses entrées de
+ * fait, dans leur ordre, dont l'hôte dérive le ton (`tonDeLEntree`) ; le goulot (`commitStep`) ne déduit rien. Une
+ * application rend UNE entrée par fait, jamais une ligne jointe.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -9,11 +9,10 @@ import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { applyOps } from '../engine/ops';
-import { absorberDans, type Applique } from '../engine/faits';
+import { type Applique, faitsDe } from '../engine/faits';
 import { ligneDeTexte } from '../engine/journal';
 import { desDuTest } from '../engine/dice.testkit';
 import { startCascade, advanceCascade, type CascadeApplier } from './cascade';
-import { tonDuFait, tonnerLApplication } from './recapLine';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import type { CascadeStep } from './pendings';
 
@@ -41,31 +40,31 @@ describe('le ton d’une conséquence d’étape naît avec son application (#45
     const appliers: Record<string, CascadeApplier> = {
       // Une ligne AUTHORÉE sans ton, puis une conséquence appliquée (Exténué) versée derrière elle.
       authoreePuisFait: () => {
-        const applique: Applique = { lignes: [ligneDeTexte('Brawn tient son poste.')], faits: [] };
-        appliquee = tonnerLApplication(applyOps(banc.getState().party[0], [{ op: 'condition', id: { id: 'extenue' }, value: 1 }], { idNeuf: idsDeTest, rng: desDuTest }));
-        absorberDans(applique, appliquee);
+        const applique: Applique = [ligneDeTexte('Brawn tient son poste.')];
+        appliquee = applyOps(banc.getState().party[0], [{ op: 'condition', id: { id: 'extenue' }, value: 1 }], { idNeuf: idsDeTest, rng: desDuTest });
+        applique.push(...appliquee);
         return { applique };
       },
       // L'étape qui suit : la séquence reste ouverte, l'étape validée se lit au slot.
       garde: () => {},
       // Une application à DEUX lignes : une Blessure, puis un Avantage.
-      deuxLignes: () => ({ applique: tonnerLApplication(applyOps(banc.getState().party[0], [{ op: 'wounds', amount: 1 }, { op: 'gainAdvantage', amount: 1 }], { idNeuf: idsDeTest, rng: desDuTest })) }),
+      deuxLignes: () => ({ applique: applyOps(banc.getState().party[0], [{ op: 'wounds', amount: 1 }, { op: 'gainAdvantage', amount: 1 }], { idNeuf: idsDeTest, rng: desDuTest }) }),
     };
     avecLesTables({ appliers });
   });
 
-  it('l’entrée authorée reste sans ton, celle du fait porte le ton de son fait — sur l’étape et au journal', () => {
+  it('l’entrée authorée reste sans ton, le fait garde sa donnée — sur l’étape et au journal', () => {
     const etape = validee('authoreePuisFait');
-    expect(appliquee.faits.length, 'l’application porte son fait').toBeGreaterThan(0);
+    expect(faitsDe(appliquee).length, 'l’application porte son fait').toBeGreaterThan(0);
     const [authoree, ...duFait] = etape.outcome!.map((l) => l.entree);
     expect(authoree).toEqual({ sorte: 'ligne', texte: 'Brawn tient son poste.' });
     expect(duFait.length).toBeGreaterThan(0);
-    expect(duFait.map((e) => e.ton)).toEqual(duFait.map(() => tonDuFait(appliquee.faits[0])));
+    expect(duFait).toEqual(appliquee);
     expect(banc.getState().journal.slice(-etape.outcome!.length)).toEqual(etape.outcome!.map((l) => l.entree));
   });
 
   it('une application à deux lignes rend deux entrées, jamais une ligne jointe', () => {
     const etape = validee('deuxLignes');
-    expect(etape.outcome!.map((l) => l.entree.texte)).toEqual(['Brawn subit 1 Blessure(s) (ignorant BE et PA).', 'Brawn gagne 1 Avantage.']);
+    expect(etape.outcome!.map((l) => (l.entree.sorte === 'fait' ? l.entree.fait.genre : null))).toEqual(['blessures', 'avantage']);
   });
 });

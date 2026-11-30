@@ -6,6 +6,7 @@ import { makeRNG } from './dice';
 import type { Combatant } from './types';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { texteDe } from './journal.testkit';
 
 /**
  * Op `weatherWard` (Peau de loup d'hiver d'Ulric, Protection contre la pluie) : immunité à
@@ -33,6 +34,6 @@ describe('weatherWard — immunité à l’Exposition météo', () => {
     expect(r.rolls).toHaveLength(0);
     expect(r.failures).toBe(0);
     expect(r.wounds).toBe(0);
-    expect(r.log.map((e) => e.texte).join(' ')).toMatch(/intempéries|protection magique/);
+    expect(r.log.map((e) => texteDe(e)).join(' ')).toMatch(/intempéries|protection magique/);
   });
 });

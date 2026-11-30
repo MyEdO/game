@@ -1,4 +1,4 @@
-"""Données de la caraque (fiche `caraque` de `src/data/vehicles.json`, MDG p.113 ; illustration directrice « Caraque »
+"""Données de la caraque (fiche `caraque` de `src/data/vehicles.json`, MDG 12 l.95 ; illustration directrice « Caraque »
 et ses plans de pont ; #2987 lots V3 à V5) : véhicule sans base, en mètres.
 
 Repère Blender : z vers le haut, z = 0 à la ligne de flottaison, la proue vers -y, bâbord vers +x. L'export glTF
@@ -63,7 +63,7 @@ ANGLE_LISSE = 35                # degrés sous lesquels deux faces voisines se l
 MATERIAUX = {"bois": ("bois", "bois-chene"), "toile": ("vet1", "toile-ecrue"), "rayure": ("vet2", "toile-rouge"),
              "fer": ("metal", "fer-noirci"), "cordage": ("cuir", "corde"), "dorure": ("accent", "laiton-dore")}
 # Matériaux des pièces des Améliorations (`ameliorations.py`), même table ; une couleur sans emplacement
-# (couleur linéaire, métal, rugosité) est celle que la source impose (le rouge sombre de l'idole de Stromfels, MDG p.97),
+# (couleur linéaire, métal, rugosité) est celle que la source impose (le rouge sombre de l'amélioration maison `proue-idole-de-stromfels`),
 # ou le noir d'une ouverture.
 MATERIAUX_DES_AMELIORATIONS = {
     "bois": ("bois", "bois-chene"),
@@ -179,13 +179,13 @@ LATINE = {"x": 0.5, "amure": (-0.125, 8.3), "tete": (0.172, 20.6), "ecoute": (0.
           "rayons": (0.16, 0.07), "grille": (5, 3)}
 
 # Beaupré : talon sur le pont du gaillard (f, z), pente, saillie horizontale jusqu'à f = -0.235, 3,7 cases devant la
-# proue du plan (plan « Pont supérieur », MDG p.99) ; civadière sous sa vergue.
+# proue du plan (plan « Pont supérieur », MDG, page 99) ; civadière sous sa vergue.
 BEAUPRE = {"talon": (0.12, 5.7), "pente_deg": 32.0, "bout_f": -0.235, "rayons": (0.22, 0.10)}
 CIVADIERE = {"f": -0.12, "sous": 0.4, "longueur": 6.4, "rayons": (0.10, 0.06), "tete": 6.0, "bordure": 6.4,
              "hauteur": 4.45, "creux": 0.6}
 
 # Postes : où se montent les pièces d'un bord (manifeste `postes`, dans l'ordre de chaque bord). Sans Sabord, « les
-# tirs doivent nécessairement être effectués depuis le pont » (MDG p.97) : la coque n'a aucune ouverture, et chaque
+# tirs doivent nécessairement être effectués depuis le pont » (MDG 12 l.364) : la coque n'a aucune ouverture, et chaque
 # pièce se pose sur un pont découvert, sa bouche passée par-dessus le plat-bord, son origine de `recul` derrière sa face
 # intérieure. Groupe : bords, colonnes des cases du plan (flancs) ou x (proue, poupe), plancher (un glyphe des ponts, ou
 # "pont" : le pont principal), plat-bord par-dessus lequel elle tire, recul (m). Embelle : le plan « Pont supérieur » (p.99, « 13 ») porte deux
@@ -358,7 +358,7 @@ REVUE = {
 }
 
 # Illustration directrice (`cote_a_cote.py`) : la planche dans le recueil ; pour le profil et pour chaque plan de pont
-# (MDG p.99 : gaillard d'avant et château de poupe au pont 3, pont supérieur, pont principal, pont de cargaison), l'abscisse
+# (MDG, page 99 : gaillard d'avant et château de poupe au pont 3, pont supérieur, pont principal, pont de cargaison), l'abscisse
 # px de l'étrave et de l'étambot (le château), les lignes px du haut et du bas de la bande, la flottaison du profil.
 ILLUSTRATION = {"fichier": "bateaux/caraque-et-plans-de-pont.png",
                 "profil": {"etrave": 945, "etambot": 165, "haut": 20, "bas": 700, "eau": 655},

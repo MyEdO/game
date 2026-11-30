@@ -7,6 +7,7 @@ import type { CascadeStep } from './pendings';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { deDeLaTableTiree } from '../engine/tables';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -33,7 +34,7 @@ function etapeDeviation(): CascadeStep {
 }
 
 const courante = () => { const p = get().pendingCascade!; return p.participants[p.cursor]; };
-const dernierRefus = () => get().journal[get().journal.length - 1].texte;
+const dernierRefus = () => texteDe(get().journal[get().journal.length - 1]);
 
 describe('un verbe de cascade joué hors de son étape est refusé en nommant l’étape attendue', () => {
   beforeEach(() => {

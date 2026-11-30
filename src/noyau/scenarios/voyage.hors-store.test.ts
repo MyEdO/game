@@ -10,6 +10,7 @@ import { AUTHOR_PERIL_KIND } from '../../noyau/authorPerils';
 import { poserLeGroupe } from '../../noyau/marcheDuGroupe';
 import { setDesFixes, resetDesFixes } from '../../engine/fixedDie';
 import { scenario } from '../../scenes/test-scenarios/voyage';
+import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -73,10 +74,10 @@ describe('16-voyage — intégration Voyage par Étapes', () => {
     // lignes de postes/Exposition arrivent au journal (comme la halte de nuit du fluvial).
     draineCascade(banc.getState);
     const j = banc.getState().journal;
-    expect(j.some((l) => l.texte.includes('Météo'))).toBe(true);
+    expect(j.some((l) => texteDe(l).includes('Météo'))).toBe(true);
     // Postes résolus : leurs conséquences arrivent au journal en lignes STRUCTURÉES (batch #328 + #295) —
     // Exténué DÉRIVÉ de l'op, carte d'itinéraire (Test étendu cumulé), ou ration fourragée à l'agrégation.
-    expect(j.some((l) => l.texte.includes('Exténué') || l.texte.includes('itinéraire') || l.texte.includes('ration'))).toBe(true);
+    expect(j.some((l) => texteDe(l).includes('Exténué') || texteDe(l).includes('itinéraire') || texteDe(l).includes('ration'))).toBe(true);
   });
 });
 

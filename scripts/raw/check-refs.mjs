@@ -12,7 +12,7 @@
 // Re-run : node scripts/raw/check-refs.mjs
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { refRe, span, chapterFile, bookOf, readText } from './_lib.mjs'
+import { refRe, borneHaute, chapterFile, bookOf, readText } from './_lib.mjs'
 import { pagesDeLAtlasRendues } from './build-catalogs.mjs'
 import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
@@ -29,8 +29,7 @@ export const STOCK_PATH = join(dirname(fileURLToPath(import.meta.url)), 'dead-re
  */
 export const sitesMorts = (dead) => dead.map((d) => ({ fichier: d.fichier, ref: `${d.ref} l.${d.hi}` }))
 
-// Réfs `<ABRÉV> NN l.X…` d'une ligne, tous livres — génère `{ abbr, nn, hi }` (borne haute de la
-// plage dépliée par `span`). Graphie UNIQUE `refRe` (_lib.mjs).
+// Réfs `<ABRÉV> NN l.X…` d'une ligne, tous livres — génère `{ abbr, nn, hi }` (`borneHaute`). Graphie UNIQUE `refRe` (_lib.mjs).
 function* refsInLine(ln) {
   const re = refRe()
   let m
@@ -38,8 +37,7 @@ function* refsInLine(ln) {
     const nn = m[2]
     if (nn == null) continue // pas de chapitre → hors sujet (réf de livre entier, pas de fichier à borner)
     const abbr = bookOf(m[1].replace(/\s+/g, ' ').trim())
-    const [, hi] = span(m[3], m[4])
-    yield { abbr, nn, hi }
+    yield { abbr, nn, hi: borneHaute(m[3], m[4]) }
   }
 }
 

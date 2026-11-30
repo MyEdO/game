@@ -16,8 +16,6 @@ import { blessuresDeLaLigne } from '../engine/critical.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { texteDuFait, type FaitApplique, type FaitAvecLigne } from '../engine/faits';
-import { nomDe } from '../engine/nom';
 import { emptyScene } from './monde/scene';
 import { faitsDeLEtape, jetsEnVue } from './jetsEnVue';
 import { pushDisplay } from './rollSeam';
@@ -26,9 +24,6 @@ import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { fixtureText } from '../i18n/fixtureText';
 
-/** Les genres que le journal dit par leur ligne (`texteDuFait`) : le contrat positif. */
-const GENRES_AVEC_LIGNE: readonly FaitApplique['genre'][] = ['blessures', 'avantage', 'etat', 'corruption', 'argent'];
-const avecLigne = (f: FaitApplique): f is FaitAvecLigne => GENRES_AVEC_LIGNE.includes(f.genre);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -182,8 +177,7 @@ describe('la révélation d’une Incantation Imparfaite porte ses faits, sans r
     const revelation = etapes().find((s) => s.kind === 'incantationImparfaite')!;
     const faits = revelation.faits ?? [];
     expect(faits.map((f) => [f.genre, f.genre === 'etat' ? f.id : f.valeur])).toEqual([['corruption', 1], ['etat', 'a-terre'], ['etat', 'extenue'], ['corruption', 1]]);
-    const lignesDesFaits = faits.filter(avecLigne).map((f) => texteDuFait(f, nomDe(g().party[0]), revelation.reveal!.title));
-    expect(revelation.reveal!.lines.map((l) => l.texte).filter((l) => lignesDesFaits.includes(l)), 'aucune ligne d’un fait dans la révélation').toEqual([]);
+    expect(revelation.reveal!.lines.filter((l) => l.sorte === 'fait'), 'aucun fait parmi les lignes de la révélation : l’étape les porte').toEqual([]);
   });
 });
 

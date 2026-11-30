@@ -166,8 +166,8 @@ export function availableHealModes(target: Combatant): HealMode[] {
 /** Difficulté du Test de Guérison selon le mode de soin. Blessures : Intermédiaire (+0, LDB 09 l.269)
  *  toujours. Hémorragie : Accessible (+20) en variante `combat-aa-blessures: 'aa'` (AA 07 l.9,
  *  applicable en et hors combat — le texte ne borne pas au combat), Intermédiaire (+0) sinon
- *  (LDB, comportement par défaut inchangé). Munition logée : Intermédiaire (+0) toujours (LDB 62
- *  l.250 — aucune variante AA ne couvre le retrait). SOURCE UNIQUE — combat (`combatSlice`) ET
+ *  (LDB, comportement par défaut inchangé). Munition logée : Intermédiaire (+0) toujours
+ *  (LDB 62 l.250 — aucune variante AA ne couvre le retrait). SOURCE UNIQUE — combat (`combatSlice`) ET
  *  Infirmerie (`medicFlow`). */
 export function healDifficulty(mode: HealMode): Difficulty {
   return mode === 'hemorragie' && rule('combat-aa-blessures') === 'aa' ? 'accessible' : 'intermediaire';
@@ -248,24 +248,24 @@ export function cappedHealAmount(target: Combatant, delta: number): number {
 export function applyHealWounds(target: Combatant, delta: number, opts: HealWoundsOptions = {}): EntreeDuJournal[] {
   const { wake = true, log: customLog } = opts;
   if (delta < 0) {
-    const consequences: Applique = { lignes: [], faits: [] };
+    const consequences: Applique = [];
     const lost = loseWounds(target, -delta, consequences);
-    return [ligneDeTexte(t('heal.backfire', { name: nomDe(target), lost })), ...consequences.lignes];
+    return [ligneDeTexte(t('heal.backfire', { name: nomDe(target), lost })), ...consequences];
   }
   if (delta === 0) return customLog ? customLog(0, undefined) : [ligneDeTexte(t('heal.nothing', { name: nomDe(target) }))];
   const before = target.wounds.current;
   target.wounds.current = before + cappedHealAmount(target, delta);
   const healed = target.wounds.current - before;
-  const sortie: Applique = { lignes: [], faits: [] };
+  const sortie: Applique = [];
   const reveil = wake && target.wounds.current > 0 && reprendreConnaissance(target, sortie) ? sortie : undefined;
   if (wake && target.wounds.current > 0) target.roundsAtZero = 0;
   const log = customLog ? customLog(healed, reveil) : [
     ligneDeTexte(healed > 0 ? t('heal.gain', { name: nomDe(target), n: healed, cur: target.wounds.current, max: target.wounds.max }) : t('heal.lodgedBlocks', { name: nomDe(target) })),
-    ...(reveil ? [ligneDeTexte(t('heal.awake', { name: nomDe(target) })), ...reveil.lignes] : []),
+    ...(reveil ? [ligneDeTexte(t('heal.awake', { name: nomDe(target) })), ...reveil] : []),
   ];
   // Le réveil ci-dessus retire TOUT l'Inconscient : celui qu'un fait toujours vivant PORTE (Fièvre
   // (Grave), LDB 20 l.170) revient par la réconciliation — un soin ne guérit pas la fièvre.
-  log.push(...syncDerivedConditions(target).lignes);
+  log.push(...syncDerivedConditions(target));
   return log;
 }
 
@@ -277,11 +277,11 @@ export function arretDHemorragie(target: Combatant, dr: number, success: boolean
 
 /** Applique l'arrêt d'Hémorragie (mutation). `dr` = DR du Test réussi. */
 export function applyStopBleed(target: Combatant, dr: number, p: ParametresDeSoin): EntreeDuJournal[] {
-  const sortie: Applique = { lignes: [], faits: [] };
+  const sortie: Applique = [];
   const [fait] = faitsDesPoses(target, ['hemorragique'], () => removeCondition(target, 'hemorragique', arretDHemorragie(target, dr, true, p), sortie));
   const retires = -(fait?.valeur ?? 0);
   if (retires <= 0) return [ligneDeTexte(t('heal.bleedResists', { name: nomDe(target) }))];
-  return [ligneDeTexte(t('heal.bleedStopped', { name: nomDe(target), n: retires })), ...sortie.lignes];
+  return [ligneDeTexte(t('heal.bleedStopped', { name: nomDe(target), n: retires })), ...sortie];
 }
 
 /** `c` porte-t-il une Blessure Critique de la rencontre qu'aucun pansement ne couvre encore ? LDB 09 l.260, LDB 72 l.20 */
@@ -294,8 +294,8 @@ export function plaieAPanser(c: Pick<Combatant, 'tookCriticalThisFight' | 'wound
  *  Blessure Critique de la rencontre est pansée (`plaieAPanser`). Soin aux animaux (LDB 09 l.527) : le succès seul.
  *  Renvoie le journal + le nombre de PB rendus. */
 export function resolveWoundsHeal(target: Combatant, intBonus: number, sl: number, success: boolean, rng: RNG, p: ParametresDeSoin): { log: EntreeDuJournal[]; healed: number } {
-  // « Un patient ne peut bénéficier que d'UN JET de Guérison après chaque rencontre » (LDB 09
-  // l.260) : le jet est consommé même raté — sans MJ, on relancerait gratuitement jusqu'au succès.
+  // « Un patient ne peut bénéficier que d'UN JET de Guérison après chaque rencontre »
+  // (LDB 09 l.260) : le jet est consommé même raté — sans MJ, on relancerait gratuitement jusqu'au succès.
   target.soinRencontreUtilise = true;
   const guerison = p.test === 'guerison';
   const healed = healWoundsDelta(intBonus, sl, success, p.test);
@@ -323,7 +323,7 @@ export function resolveExtractLodgedAmmo(target: Combatant, success: boolean): E
   const before = lodgedAmmoCount(target);
   if (before <= 0) return [ligneDeTexte(t('heal.noLodged', { name: nomDe(target) }))];
   if (!success) return [ligneDeTexte(t('heal.lodgedResists', { name: nomDe(target) }))];
-  const sortie: Applique = { lignes: [ligneDeTexte(t('heal.lodgedRemoved', { name: nomDe(target), left: before - 1 }))], faits: [] };
+  const sortie: Applique = [ligneDeTexte(t('heal.lodgedRemoved', { name: nomDe(target), left: before - 1 }))];
   removeCondition(target, 'munition-logee', 1, sortie);
-  return sortie.lignes;
+  return sortie;
 }

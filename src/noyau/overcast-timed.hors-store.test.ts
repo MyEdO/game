@@ -18,6 +18,7 @@ import type { CastResult } from '../engine/magic';
 import { desDuTest } from '../engine/dice.testkit';
 import { t } from '../i18n';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -42,7 +43,7 @@ describe('États à durée (ConditionInstance.roundsLeft)', () => {
     expect(hasCondition(c, 'sonne')).toBe(true);
     const log = endOfRound(c, makeRNG(1), idsDeTest);
     expect(hasCondition(c, 'sonne')).toBe(false);
-    expect(log.map((e) => e.texte).join('\n')).toMatch(/Sonné \(sort\) se dissipe/);
+    expect(log.map((e) => texteDe(e)).join('\n')).toMatch(/Sonné \(sort\) se dissipe/);
   });
 
   it('un ajout NON temporisé efface la durée (on n\'écourte jamais un État normal)', () => {
@@ -135,7 +136,7 @@ describe('Surincantation (LDB 47 l.28-31)', () => {
     banc.setState({ party: [wiz] as Combatant[], pendingCast: { casterId: wiz.id, targetId: wiz.id, spellId: 'armure-aethyrique', missile: false, result: null } });
     banc.getState().jetRegler('incantation', 'surincantationDuree', 1);
     expect(banc.getState().pendingCast!.overcast).toBeUndefined();
-    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('jet.ferme.jetNonLance'));
+    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('jet.ferme.jetNonLance'));
   });
 
   it('les pas de Surincantation respectent le budget (+2 DR par allocation, au-delà du NI)', () => {
@@ -174,6 +175,6 @@ describe('Surincantation (LDB 47 l.28-31)', () => {
     const a = banc.getState().party.find((h) => h.id === ally.id)!;
     expect(p.activeEffects?.[0]).toMatchObject({ characteristic: 'capacite-de-combat', bonus: 10, duration: { scale: 'rounds', left: 12 } }); // 6 ×2
     expect(a.activeEffects?.[0]).toMatchObject({ characteristic: 'capacite-de-combat', bonus: 10, duration: { scale: 'rounds', left: 12 } }); // cible étendue
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/Surincantation/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Surincantation/);
   });
 });

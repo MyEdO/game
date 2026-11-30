@@ -202,8 +202,8 @@ export function planDuNiveau(
 
 /** `c` porté au niveau `niveau` de sa carrière, hors partie : à chaque niveau, les PX exactement nécessaires à son plan
  *  conseillé (`planDuNiveau`) crédités puis dépensés par ses gestes, le passage au niveau suivant compris
- *  (`simulerAchatsDeProgression`). Lève si un niveau n'est pas atteint ou si des PX restent ou manquent. LDB 07
- *  l.118-131 ; CRB 048 l.45 ; MyEdO/game#5303 */
+ *  (`simulerAchatsDeProgression`). Lève si un niveau n'est pas atteint ou si des PX restent ou manquent.
+ *  LDB 07 l.118-131 ; CRB 048 l.45 ; MyEdO/game#5303 */
 export function porterAuNiveau(c: Combatant, niveau: number): Combatant {
   let porte = c;
   const xp = c.xp ?? 0;

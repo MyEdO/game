@@ -16,6 +16,7 @@ import { cleDEntrainement, entrainementOptions, type EntrainementOption } from '
 import { testScene } from '../scenes/test-fixture';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { pratiquer } from './interlude.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -135,7 +136,7 @@ describe('Entraînement (LDB 23 l.130-136)', () => {
     const heroId = setup();
     hero().xp = 2000;
     const opt = pickSkill(false);
-    debitBourse(banc.getState, banc.setState, heroId, bourseOf(hero())); // vide la bourse : ne couvre même pas 1 sc
+    debitBourse(banc.getState, banc.setState, heroId, bourseOf(hero()), { motif: 'perte' }); // vide la bourse : ne couvre même pas 1 sc
     const leftBefore = st(heroId).left;
     pratiquer(banc.getState, heroId, 'entrainement', { entrainement: cleDEntrainement(opt) });
     expect(hero().skills.find((s) => s.id === opt.id && memeSpecialisation(s.spec, opt.spec))).toBeUndefined();
@@ -153,6 +154,6 @@ describe('Entraînement (LDB 23 l.130-136)', () => {
     pratiquer(banc.getState, heroId, 'entrainement', { entrainement: cleDEntrainement(opt) });
     expect(hero().skills.find((s) => s.id === opt.id && memeSpecialisation(s.spec, opt.spec))).toBeUndefined();
     expect(st(heroId).left).toBe(0);
-    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe('H n’a plus d’Activité d’interlude.');
+    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe('H n’a plus d’Activité d’interlude.');
   });
 });

@@ -1,6 +1,6 @@
 /**
- * Câblage RÉEL du pas de Surincantation « Durée » jusqu'à `rollTable.extraRollsPerStep` (EDOC 13
- * l.270-276), pour la feuille `on:'target'` NON-missile (site `runCastFlow` ~combatFlow.ts l.4048) —
+ * Câblage RÉEL du pas de Surincantation « Durée » jusqu'à `rollTable.extraRollsPerStep`
+ * (EDOC 13 l.270-276), pour la feuille `on:'target'` NON-missile (site `runCastFlow` ~combatFlow.ts l.4048) —
  * la 3ᵉ des trois occurrences de `runCastFlow` dans `applyCast`. Passe par le VRAI flux de commit
  * (réglage `incantation.surincantationDuree` + `jetValider('incantation')`, comme la modale) — AUCUN `extras`/`ctx` forgé à la main : si
  * le site d'appel omet `overcastDurationSteps`, ce test doit ÉCHOUER.
@@ -154,7 +154,7 @@ describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
     expect(projection.fenetre?.etape).toEqual({ id: choix.id, genre: 'choixDeTrait', interaction: 'choix', choix: domaines });
 
     const json = exporterLaSauvegarde(snapshotSave(jeu(), '2026-11-21T00:00:00.000Z'));
-    const lue = lireSave(json);
+    const lue = lireSave(json, null);
     if (typeof lue === 'string') throw new Error(lue);
     banc.setState(chargerLaSave(lue).etat);
     jeu().jetRegler('cascade', 'choix', 'Feu', choix.id);

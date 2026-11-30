@@ -4,7 +4,7 @@
  * la vitesse. Le combat est déjà joué : ce module ne fait que le montrer.
  */
 import type * as J from '../jeu';
-import { annonceDuCoupSurUnAllie, libelleDEtat, type Coup, type IssueDuCombat, type Pas, type PionDuPlateau } from '../noyau';
+import { libelleDEtat, nomDeSort, redigerLEntree, type Coup, type IssueDuCombat, type Pas } from '../noyau';
 import { dessinerLaCour, type Cour } from '../cour';
 import { buste, figurine, gabaritDeCreature } from '../figures';
 import { cadre, jauge, medaillon, picto, plaque, portrait } from '../kit';
@@ -16,6 +16,30 @@ const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => r
 /** Les héros du groupe, pour les figurines et les portraits du rejeu. */
 let roster: J.Heros[] = [];
 let rejeu: { issue: IssueDuCombat; suite: string; i: number; vitesse: number; minuteur: number; fin: () => void } | null = null;
+
+/** Un pion du plateau : un combattant projeté posé sur une case (`CombattantProjete`), à terre s'il est hors du combat
+ *  ou Inconscient ; `cases` : le côté de son empreinte. */
+interface PionDuPlateau { id: string; label: string; camp: 'heros' | 'ennemi'; creature: string | null; pv: number; max: number; x: number; y: number; cases: number; hors: boolean }
+
+/** Les pions du plateau d'un pas : chaque combattant posé, sauf la monture que son cavalier chevauche encore ; le camp
+ *  des héros, ou leurs adversaires. */
+function pionsDu(p: Pas): PionDuPlateau[] {
+  return p.plateau.flatMap((c) => {
+    if (!c.pos || p.plateau.some((r) => r.id === c.cavalier && !r.horsCombat)) return [];
+    return [{
+      id: c.id, label: c.nom, camp: c.camp === 'heros' ? 'heros' : 'ennemi', creature: c.creature, pv: Math.max(0, c.pb[0]), max: c.pb[1],
+      x: c.pos[0], y: c.pos[1], cases: c.empreinte, hors: c.horsCombat || c.etats.some((e) => e.id === 'inconscient'),
+    }];
+  });
+}
+
+/** Ce que le rejeu annonce d'un coup d'arme porté sur une figure de son propre camp (`allie`), `null` pour tout autre
+ *  coup : le fait (`flash`, s'il touche), et pour ruban la ligne que le noyau rédige de ce coup, seule à en dire la
+ *  cause (tir dévié…). */
+export function annonceDuCoupSurUnAllie(c: Coup, allie: boolean): { flash: string | null; ruban: string } | null {
+  if (!allie || c.genre === 'spell' || c.de === c.vers || !c.ligne) return null;
+  return { flash: c.touche ? 'Touche un allié !' : null, ruban: c.ligne };
+}
 
 function gabaritDuPion(q: PionDuPlateau) {
   if (q.camp === 'heros') {
@@ -68,7 +92,7 @@ export function ouvrirLeRejeu(issue: IssueDuCombat, suite: string, fin: () => vo
 
 /** La durée d'un pas : le temps de ses coups, un mouvement, ou un battement bref. */
 function dureeDuPas(p: Pas, avant: Pas | null): number {
-  const bouge = !!avant && p.pions.some((q) => { const a = avant.pions.find((x) => x.id === q.id); return a && (a.x !== q.x || a.y !== q.y); });
+  const bouge = !!avant && pionsDu(p).some((q) => { const a = pionsDu(avant).find((x) => x.id === q.id); return a && (a.x !== q.x || a.y !== q.y); });
   const base = p.coups.length ? 380 + p.coups.length * 720 : bouge ? 520 : p.etats.length ? 520 : p.actif !== avant?.actif ? 420 : 160;
   return base / (rejeu?.vitesse ?? 1);
 }
@@ -138,7 +162,7 @@ function jouerLeCoup(c: Coup, vitesse: number) {
   }
   setTimeout(() => {
     if (c.touche && allie && c.genre === 'spell') {
-      flotter(vers, c.sort ?? 'Sort', 'etat');
+      flotter(vers, c.sort ? nomDeSort(c.sort) : 'Sort', 'etat');
     } else if (c.touche) {
       animer(vers, 'frappe');
       flotter(vers, c.blessures ? `−${c.blessures}` : 'Touché', c.critique ? 'degat critique' : 'degat');
@@ -154,9 +178,10 @@ function jouerLeCoup(c: Coup, vitesse: number) {
 
 /** Pose un pas sur le plateau ; `anime` faux le pose sans jouer ses coups (« Passer »). */
 function poserLePas(p: Pas, anime = true) {
+  const pions = pionsDu(p);
   const zone = $('#combat .figures');
   const vitesse = rejeu?.vitesse ?? 1;
-  for (const q of p.pions) {
+  for (const q of pions) {
     let el = figureDe(q.id);
     if (!el) {
       const g = gabaritDuPion(q);
@@ -184,7 +209,7 @@ function poserLePas(p: Pas, anime = true) {
     const apres = (p.coups.length * 720 + 200) / vitesse;
     p.etats.forEach((e, k) => setTimeout(() => flotter(figureDe(e.porteur), libelleDEtat(e.etat, 1), 'etat'), apres + k * 160));
   }
-  const actif = p.pions.find((q) => q.id === p.actif);
+  const actif = pions.find((q) => q.id === p.actif);
   const champ = document.querySelector<HTMLElement>('#combat .champ');
   if (actif && champ && champ.scrollWidth > champ.clientWidth) {
     const k = Number(document.querySelector<HTMLElement>('#combat .cour-cadre')?.style.getPropertyValue('--k')) || 1;
@@ -193,16 +218,16 @@ function poserLePas(p: Pas, anime = true) {
   $('#round').textContent = `Round ${p.round}`;
   $('#tour').innerHTML = actif ? `<span class="ruban gothique">${actif.camp === 'heros' ? 'Au tour de' : 'Tour adverse :'} ${esc(actif.label)}</span>` : '';
   $('#tour').className = `tour ${actif?.camp ?? ''}`;
-  const parId = new Map(p.pions.map((q) => [q.id, q]));
+  const parId = new Map(pions.map((q) => [q.id, q]));
   $('#combat .ordre').innerHTML = p.ordre.map((id) => parId.get(id)).filter((q): q is PionDuPlateau => !!q).map((q) => {
     return `<li class="${q.id === p.actif ? 'actif' : ''}${q.hors ? ' hors' : ''}" data-bulle="${esc(q.label)}">${portrait(buste(gabaritDuPion(q), q.camp), q.camp, 'petit')}</li>`;
   }).join('');
-  $('#combat .rang-heros').innerHTML = p.pions.filter((q) => q.camp === 'heros').map((q) => {
+  $('#combat .rang-heros').innerHTML = pions.filter((q) => q.camp === 'heros').map((q) => {
     const h = roster.find((x) => x.c.id === q.id);
     return `<div class="carte-heros${q.hors ? ' hors' : ''}${q.id === p.actif ? ' choisi' : ''}">${portrait(h ? busteDuHeros(h) : buste(gabaritDuPion(q), q.camp), 'heros', 'moyen')}<span class="qui"><span class="nom-propre petit gothique">${esc(q.label)}</span><span class="vie"><span>Blessures</span><span class="chiffres">${q.pv} / ${q.max}</span></span>${jauge(q.pv / Math.max(1, q.max), { taille: 'forte' })}</span></div>`;
   }).join('');
   const j = $('#combat .journal');
-  for (const l of p.lignes) {
+  for (const l of p.journal.flatMap((e) => redigerLEntree(e) ?? [])) {
     const li = document.createElement('li');
     li.textContent = l;
     if (/Victoire|Défaite/.test(l)) li.className = 'fort';

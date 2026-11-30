@@ -25,6 +25,7 @@ import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { libelleDeRangee } from './jetsEnVue';
 import { testSkillLabel } from '../data';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -155,12 +156,12 @@ describe('Middenball — les camps, le tour, la somme (NADJ 16 l.117-119)', () =
     expect(p.last).toEqual({ dr: { joueur: 33, adversaire: 11 } });
     expect(get().sequence!.cumuls, 'total ≥ 25 pour le camp le plus haut : un but').toEqual({ joueur: 1, adversaire: 0 });
     for (const h of party) expect(get().party.find((x) => x.id === h.id)!.advantage, '+1 Avantage pour le tour suivant').toBe(1);
-    expect(get().journal.some((l) => l.texte.includes('BUT'))).toBe(true);
+    expect(get().journal.some((l) => texteDe(l).includes('BUT'))).toBe(true);
   });
 
   /**
-   * L'AVANTAGE AGIT (l.119 : « en utilisant les règles habituelles relatives à l'Avantage » ; LDB 14
-   * l.30 : « +10 à un Test de Combat ou de Psychologie approprié »). Il ne suffit pas de le COMPTER
+   * L'AVANTAGE AGIT (l.119 : « en utilisant les règles habituelles relatives à l'Avantage » ;
+   * LDB 14 l.215 : « +10 à un Test de Combat ou de Psychologie appropriés »). Il ne suffit pas de le COMPTER
    * sur la fiche : il doit entrer dans la CIBLE du tour suivant — et seulement pour un Test de Combat.
    */
   it('deux tours gagnés d’affilée : Avantage 2, pour le héros comme pour les figurants de son camp (LDB 14 l.204-209)', () => {

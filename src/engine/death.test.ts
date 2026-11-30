@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { isOutOfAction, usesSuddenDeath, applyZeroWounds, tickDeath, hasCondition, inDeathCondition } from './conditions';
 import { setRule, resetRule } from './policy';
 import type { Combatant } from './types';
-import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from './combattantDeTest.testkit';
 
 const mk = (over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
@@ -21,12 +21,12 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
   });
   describe('figurant à 0 PB exact : la Mort Subite suit le déclencheur du mode', () => {
     afterEach(() => resetRule('combat-aa-blessures'));
-    const e = () => mk({ kind: 'ennemi', wounds: blessuresDeBase(12, 0) });
+    const e = () => mk({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, wounds: blessuresDeBase(12, 0) });
     it("'ldb' : à 0 exact, ni dépassement ni sortie (LDB 18 l.46) — À Terre, horloge de LDB 18 l.15", () => {
       const f = e();
       expect(usesSuddenDeath(f)).toBe(true);
       expect(isOutOfAction(f)).toBe(false);
-      applyZeroWounds(f, { lignes: [], faits: [] });
+      applyZeroWounds(f, []);
       expect(hasCondition(f, 'a-terre')).toBe(true);
       tickDeath(f);
       expect(f.roundsAtZero).toBe(1);
@@ -37,17 +37,17 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
     });
     it("'aa' : un PNJ à Talent Chanceux n'est pas un figurant (AA 07 l.67)", () => {
       setRule('combat-aa-blessures', 'aa');
-      const chanceux = mk({ kind: 'ennemi', important: false, talents: [{ talentId: 'chanceux', times: 1 }], wounds: { current: 0, max: 12 } } as Partial<Combatant>);
+      const chanceux = mk({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, important: false, talents: [{ talentId: 'chanceux', times: 1 }], wounds: { current: 0, max: 12 } } as Partial<Combatant>);
       expect(usesSuddenDeath(chanceux)).toBe(false);
       expect(isOutOfAction(chanceux)).toBe(false);
-      const important = mk({ kind: 'ennemi', important: true, wounds: { current: 0, max: 12 } } as Partial<Combatant>);
+      const important = mk({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, important: true, wounds: { current: 0, max: 12 } } as Partial<Combatant>);
       expect(usesSuddenDeath(important)).toBe(true);
     });
   });
   describe('Mort Subite — portée réglable (LDB 18 l.42) ; jamais les PJ', () => {
     afterEach(() => resetRule('combat-mort-subite'));
-    const fig = mk({ kind: 'ennemi' });
-    const vip = mk({ kind: 'ennemi', important: true } as Partial<Combatant>);
+    const fig = mk({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST });
+    const vip = mk({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, important: true } as Partial<Combatant>);
     const hero = mk({ kind: 'heros' });
     it("'figurants' (défaut) : figurants oui, PNJ important non, PJ non", () => {
       expect(usesSuddenDeath(fig)).toBe(true);
@@ -70,7 +70,7 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
   });
   it('applyZeroWounds : à 0 PB → À Terre', () => {
     const h = mk({ wounds: blessuresDeBase(12, 0) });
-    applyZeroWounds(h, { lignes: [], faits: [] });
+    applyZeroWounds(h, []);
     expect(hasCondition(h, 'a-terre')).toBe(true);
   });
   it('tickDeath : à 0 PB, Inconscient après BE rounds', () => {
@@ -114,7 +114,7 @@ describe("OBJET INERTE (affût d'artillerie) — immune à la cascade de Blessur
       characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 }, ...over }) as unknown as Partial<Combatant>);
   it("inert allié (kind:'heros') à 0 PB : applyZeroWounds ne pose PAS À Terre", () => {
     const e = engin({ kind: 'heros' });
-    applyZeroWounds(e, { lignes: [], faits: [] });
+    applyZeroWounds(e, []);
     expect(hasCondition(e, 'a-terre')).toBe(false);
   });
   it("inert allié : tickDeath ne pose PAS Inconscient même après plusieurs rounds (BE=0)", () => {
@@ -124,7 +124,7 @@ describe("OBJET INERTE (affût d'artillerie) — immune à la cascade de Blessur
   });
   it("inert ennemi (kind:'ennemi') : ni À Terre ni Inconscient", () => {
     const e = engin({ kind: 'ennemi', roundsAtZero: 5 } as Partial<Combatant>);
-    applyZeroWounds(e, { lignes: [], faits: [] }); tickDeath(e);
+    applyZeroWounds(e, []); tickDeath(e);
     expect(hasCondition(e, 'a-terre')).toBe(false);
     expect(hasCondition(e, 'inconscient')).toBe(false);
   });

@@ -22,6 +22,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Possession } from '../engine/possession';
 import { t } from '../i18n';
+import { texteDe } from '../engine/journal.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 const NOMS = { 0: 'Hôte', 1: 'Meneuse', 2: 'Joueur' };
@@ -95,7 +96,7 @@ describe('#5287 — chaque verbe de ce que possède un héros, au siège de son 
       for (const verbe of VERBES) {
         const avant = horsJournal(partie);
         expect(partie.envoyer(intention(verbe, [CIBLE_DE_BRUNA[verbe]])).issue, verbe).toBe('appliquee');
-        expect(partie.etat().journal.slice(-1)[0]?.texte, verbe).toBe(t('coop.intentRefused'));
+        expect(texteDe(partie.etat().journal.slice(-1)[0]), verbe).toBe(t('coop.intentRefused'));
         expect(horsJournal(partie), `${verbe} s’est joué chez l’hôte sur Bruna`).toBe(avant);
         const aldo = surAldo(verbe);
         if (aldo) expect(refusDeLIntention(partie.etat(), { type: verbe, args: [aldo] }), `${verbe} sur Aldo`).toBeNull();
@@ -175,7 +176,7 @@ describe('#5287 — chaque verbe de ce que possède un héros, au siège de son 
       expect(partie.etat().pendingActivity?.heroId, 'le siège du héros a ouvert son Activité').toBe(h.id);
       const avant = horsJournal(partie);
       partie.envoyer(intention('jetLancer', ['activite']));
-      expect(partie.etat().journal.slice(-1)[0]?.texte).toBe(t('coop.intentRefused'));
+      expect(texteDe(partie.etat().journal.slice(-1)[0])).toBe(t('coop.intentRefused'));
       expect(horsJournal(partie), 'l’hôte a lancé le jet du héros d’un autre siège').toBe(avant);
     } finally {
       partie.fermer();

@@ -12,6 +12,7 @@ import { findTableEntry } from '../engine/tables';
 import { testScene } from '../scenes/test-fixture';
 import { locationLabel, type HitLocation, type Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -37,7 +38,7 @@ function arene() {
 }
 
 const critiqueA = (loc: HitLocation) =>
-  banc.getState().battle!.log.some((l) => l.entree.texte.startsWith('Blessure critique') && l.entree.texte.includes(`(${locationLabel(loc, 'humanoide')})`));
+  banc.getState().battle!.log.some((l) => texteDe(l.entree).startsWith('Blessure critique') && texteDe(l.entree).includes(`(${locationLabel(loc, 'humanoide')})`));
 
 describe('T7 — le d100 de la Localisation est consommé au JET, pas à l’application', () => {
 

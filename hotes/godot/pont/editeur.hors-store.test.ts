@@ -92,7 +92,7 @@ function valeursDeLInspecteur(e: Edition, id: string): Bouton[] {
 const deLEditeur = (sc: { id: string }) => sc.id === 'scene-de-l-editeur';
 const campagneDeLEditeur = campagneDuPaquet({ ...paquetDeTest, scenes: [...paquetDeTest.scenes.filter(deLEditeur), ...paquetDeTest.scenes.filter((sc) => !deLEditeur(sc))] }, file);
 /** Le contenu du jeu de cette suite : la seule campagne de l'éditeur. */
-const contenuDeLEditeur = { tailleDuGroupe: contenuDuCommun.tailleDuGroupe, campagnes: [campagneDeLEditeur], scenarios: [], dossiers: contenuDuCommun.dossiers };
+const contenuDeLEditeur = { ...contenuDuCommun, campagnes: [campagneDeLEditeur] };
 const CAMPAGNE = campagneDeLEditeur.id;
 const COMMITES = await modelesCommites();
 /** Le document que relit le dépôt jetable où s'écrit le texte `texte` d'un enregistrement. */

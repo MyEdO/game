@@ -9,6 +9,7 @@ import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type Characteristics, type Combatant 
 import { blessuresPosees } from './characteristics';
 import { applyZeroWounds } from './conditions';
 import { tableTotale } from '../lib/tableTotale';
+import type { PorteurDeFiche } from './statblock';
 
 /** Ce qu'un test fixe du combattant ; le profil se surcharge Caractéristique par Caractéristique. */
 export type SurchargeDeCombattant = Omit<Partial<Combatant>, 'characteristics'> & { characteristics?: Partial<Characteristics> };
@@ -17,6 +18,10 @@ export type SurchargeDeCombattant = Omit<Partial<Combatant>, 'characteristics'> 
 export function profilDeTest(over: Partial<Characteristics> = {}): Characteristics {
   return { ...tableTotale(CHAR_KEYS, () => 30), ...over };
 }
+
+/** La fiche dont un combattant de test qui n'est pas un héros est apparu (`Combatant.porteurDeFiche`, posée au spawn) :
+ *  sans elle, il est un héros (`estUnHeros`, #5252). */
+export const FICHE_DE_TEST: PorteurDeFiche = { statblock: { type: 'statblock', char: {}, label: 'Figurant de test' } };
 
 /** Le combattant `over` sans ses Blessures : `over.characteristics` surcharge le profil. */
 function sansBlessuresDeTest(over: Omit<SurchargeDeCombattant, 'wounds'> = {}): Omit<Combatant, 'wounds'> {
@@ -63,6 +68,6 @@ export function blesseDeTest(restantes: number, over: SurchargeDeCombattant = {}
 /** Le combattant `c` tombé à 0 Point de Blessure, ses États posés par `applyZeroWounds`. LDB 18 l.15 */
 export function tombeDeTest(c: Combatant): Combatant {
   c.wounds.current = 0;
-  applyZeroWounds(c, { lignes: [], faits: [] });
+  applyZeroWounds(c, []);
   return c;
 }

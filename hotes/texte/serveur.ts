@@ -7,7 +7,7 @@
  * touchée, se rejoue. Doc généré : `npm run docs:hote-texte`.
  */
 import { empreinte, jouerUnGeste, ligneDuFichier, lireLeFichier, rejouer, PISTES_DU_TEXTE, type LigneNumerotee, type PartieRejouee } from './partieTexte';
-import { ErreurDeGeste, type CategorieDErreur } from '../../src/hote/partie';
+import { ErreurDeGeste, type CategorieDErreur, type JeuOuvert } from '../../src/hote/partie';
 import { nouvelEntete } from '../../src/hote/partieDeTest';
 import { catalogueDeLaPartie, type ContenuDUnJeu } from '../../src/hote/contenu';
 import { lireGeste, offresDeLaBarre, type Geste } from '../../src/hote/geste';
@@ -89,9 +89,8 @@ const reponseDErreur = (e: ErreurDeGeste): Reponse => ({
 /** L'hôte sur le disque `disque` et sur le contenu `contenu` que le jeu lui remet : ses scénarios de test, joués avec
  *  le catalogue commun (`catalogueDeLaPartie`, qui lève sur un id remis déjà au catalogue), et la taille de son groupe ;
  *  la partie ouverte et les trois outils. */
-export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenarios' | 'tailleDuGroupe'>) {
+export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenarios'> & JeuOuvert) {
   const catalogue = catalogueDeLaPartie(contenu.scenarios);
-  const { tailleDuGroupe } = contenu;
   let ouverte: { nom: string; texte: string; r: PartieRejouee } | null = null;
 
   /** Ferme la partie ouverte et la rend. */
@@ -128,7 +127,7 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
     if (texte === null) throw new ErreurDeGeste('validation', `aucune partie ${nom} : ${appelEcrit('nouvelle')} d’abord`);
     if (ouverte?.nom === nom && ouverte.texte === texte) return ouverte;
     const { entete, gestes } = lireLeFichier(catalogue, texte);
-    return { nom, r: ouvrir(nom, texte, () => rejouer(catalogue, tailleDuGroupe, entete, gestes)) };
+    return { nom, r: ouvrir(nom, texte, () => rejouer(catalogue, contenu, entete, gestes)) };
   }
 
   const projection = (r: PartieRejouee) => projeter(r.partie.etat(), r.gestes.length, r.journal.length);
@@ -136,7 +135,7 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
   function nouvelle(e: EntreesDeNouvelle): Reponse {
     const entete = nouvelEntete(catalogue, e.scenario, e);
     const texte = ligneDuFichier(entete);
-    const r = ouvrir(e.partie, texte, () => rejouer(catalogue, tailleDuGroupe, entete, []));
+    const r = ouvrir(e.partie, texte, () => rejouer(catalogue, contenu, entete, []));
     disque.ecrire(e.partie, texte);
     const p = projection(r);
     return { texte: borner([`partie neuve ${e.partie} : ${e.scenario}, graine ${entete.graine}, cadence ${entete.cadence}`, ...rendreLaVue(p)], 'nouvelle').join('\n'), erreur: null };

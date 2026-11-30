@@ -431,7 +431,7 @@ h h h
 
 ## **Évolution de Carrière**
 
-#### <sup>h</sup> **Premier aigle – Argent 2**
+#### h **Premier aigle – Argent 2**
 
 **Compétences :** Calme, Commandement, Corps à Corps (Arme d'hast), Corps à Corps (Base), Esquive, Langue (Bataille), Perception, Prière, *Savoir (Guerre)*, Savoir (Théologie)
 

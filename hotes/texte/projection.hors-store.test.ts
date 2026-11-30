@@ -35,7 +35,7 @@ const CATALOGUE = catalogueDeLaPartie([]);
 
 /** La partie du scénario, sa pause de Round confirmée, puis `gestes` ; fermée après `faire`. */
 function auPremierTour(scenario: string, faire: (r: PartieRejouee) => void, ...gestes: Geste[]) {
-  const r = rejouer(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, scenario, { graine: 7 }), [{ type: 'fenetreValider', args: ['debutDuRound'] }, ...gestes]);
+  const r = rejouer(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, scenario, { graine: 7 }), [{ type: 'fenetreValider', args: ['debutDuRound'] }, ...gestes]);
   enPartie(r, faire);
 }
 
@@ -43,7 +43,7 @@ function auPremierTour(scenario: string, faire: (r: PartieRejouee) => void, ...g
 function aLaFixture(nom: string, faire: (r: PartieRejouee) => void, lignes?: number) {
   const texte = readFileSync(join(fileURLToPath(new URL('.', import.meta.url)), nom), 'utf8');
   const { entete, gestes } = lireLeFichier(CATALOGUE, lignes === undefined ? texte : `${texte.split('\n').slice(0, lignes).join('\n')}\n`);
-  enPartie(rejouer(CATALOGUE, contenuDuCommun.tailleDuGroupe, entete, gestes), faire);
+  enPartie(rejouer(CATALOGUE, contenuDuCommun, entete, gestes), faire);
 }
 
 function enPartie(r: PartieRejouee, faire: (r: PartieRejouee) => void) {
@@ -154,7 +154,7 @@ describe('le champ et l’exploration se lisent', () => {
     }, { type: 'armerLIntention', args: ['course'] });
   });
   it('`carte` en exploration liste les entités et les PNJ de la scène', { timeout: 120_000 }, () => {
-    const r = rejouer(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'fenetre-ecuries', { graine: 7 }), []);
+    const r = rejouer(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'fenetre-ecuries', { graine: 7 }), []);
     enPartie(r, () => {
       const p = projeter(r.partie.etat(), 0, r.journal.length);
       expect(rendreLaCarte(r.partie.etat(), p).join('\n')).toMatch(/homme-de-main · personnage · Homme de main · \(6,1\)/);
@@ -166,12 +166,12 @@ describe('le champ et l’exploration se lisent', () => {
 describe('le journal', () => {
   it('la défaite ne recopie pas le journal du combat (`defaite-dome.jsonl`)', { timeout: 240_000 }, () => {
     aLaFixture('defaite-dome.jsonl', (r) => {
-      const textes = r.journal.flatMap((l) => (l.ligne.de === 'combat' ? [l.ligne.evenement.entree.texte] : []));
+      const textes = r.journal.flatMap((l) => (l.ligne.de === 'combat' && l.ligne.evenement.entree.sorte === 'ligne' ? [l.ligne.evenement.entree.texte] : []));
       expect(r.partie.etat().battle?.over, 'témoin : la partie va jusqu’à la défaite').toBe('defaite');
       expect(textes.filter((t) => t.startsWith('Le combat commence')), 'le journal du combat est recopié après la défaite').toHaveLength(1);
       const log = r.partie.etat().battle!.log;
-      expect(log.some((e) => / — Résistance : /.test(e.entree.texte)), 'la défaite efface du journal du combat les Tests de fin de combat').toBe(true);
-      expect(log, 'le journal du combat et ses lignes captées divergent').toHaveLength(textes.length);
+      expect(log.some((e) => e.entree.sorte === 'ligne' && / — Résistance : /.test(e.entree.texte)), 'la défaite efface du journal du combat les Tests de fin de combat').toBe(true);
+      expect(log, 'le journal du combat et ses entrées captées divergent').toHaveLength(r.journal.filter((l) => l.ligne.de === 'combat').length);
     });
   });
   it('une entrée plus haute que la page se lit seule, par ses lignes (`ligne`), jusqu’à la dernière', () => {
@@ -194,7 +194,7 @@ describe('le journal', () => {
 
 describe('projection des positions', () => {
   it('un combattant porte sa case et sa couche, que l’hôte texte écrit hors du sol', () => {
-    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const base = partie.etat();
       const [sol, etage] = base.battle!.combatants;

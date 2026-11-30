@@ -14,6 +14,7 @@ import { paquetDuJeu } from './campagneLivree';
 import { DEFAULT_RELIEF_DEFAULTS, DEFAULT_ROOF_DEFAULTS, type Dialogue, type Scene, type Trigger } from './monde/scene';
 import type { FlowDeScene as Flow } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 /** Le narratif du paquet de test, et deux documents que la sonde A ouvre l'un après l'autre. */
@@ -36,7 +37,7 @@ const sequence = (...etapes: Flow[]): Flow => ({ kind: 'sequence', etapes });
 const testDeForce = (): Flow => ({ kind: 'test', test: { characteristic: 'force', label: 'Force' }, reussite: journal('BRANCHE'), echec: journal('BRANCHE') });
 
 /** Les lignes du journal qui sont des marqueurs de ce banc, dans leur ordre. */
-const marqueurs = (): string[] => get().journal.map((e) => e.texte).filter((l) => /^[A-Z]+[0-9]?$/.test(l));
+const marqueurs = (): string[] => get().journal.map((e) => texteDe(e)).filter((l) => /^[A-Z]+[0-9]?$/.test(l));
 
 function scene(triggers: Trigger[], entities: Scene['entities'] = []): Scene {
   return {

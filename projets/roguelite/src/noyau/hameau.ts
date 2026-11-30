@@ -51,21 +51,34 @@ export const JOURNEE_AU_VILLAGE: readonly Geste[] = [gesteDuRepas, (s) => gesteD
 
 /** Le Flow d'une action d'entité de lieu. */
 type FlowDAction = NonNullable<NonNullable<Scene['entities'][number]['usable']>['actions']>[number]['flow'];
+/** Les ops d'un Effet `ops` d'action de lieu. */
+type OpsDUnEffet = Extract<Extract<FlowDAction, { kind: 'effet' }>['effet'], { type: 'ops' }>['ops'];
 /** Ce que le lieu pose pour un geste de la bourse : ses entités, au contact du groupe, et les gestes qui s'y jouent. */
 export interface AuComptoir { entites: Scene['entities']; gestes: Geste[] }
+
+/** Le comptoir du lieu, au contact du groupe : son action joue le `flow` sur le groupe présent, sur l'instant (le temps
+ *  du voyage passe par `gesteDUnJour`), et le geste qui la joue. Valeur d'adaptation, MyEdO/game#5200. */
+function comptoir(flow: FlowDAction): AuComptoir {
+  const entite = {
+    id: 'comptoir', kind: 'prop', decor: { id: 'table' }, pos: { x: DEPART.x - 1, y: DEPART.y },
+    usable: { actions: [{ id: 'regler', label: 'Régler', flow, minutes: 0 }] },
+  } satisfies Scene['entities'][number];
+  return { entites: [entite], gestes: [gesteSur(entite.id, 'regler')] };
+}
 
 /** Le comptoir du lieu : son action fait passer `brass` sous de cuivre par la bourse du groupe (op `money` au groupe),
  *  un gain réparti par tête, un paiement tiré des bourses seulement si le groupe le couvre (`si` `money atLeast`), tout
  *  ou rien. Valeur d'adaptation, MyEdO/game#5219. */
 export function mouvementDeBourse(brass: number): AuComptoir {
   const effet: FlowDAction = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'money', montant: { brass }, groupe: true }] } };
-  const flow: FlowDAction = brass < 0 ? { kind: 'si', condition: { kind: 'money', atLeast: { brass: -brass } }, alors: effet } : effet;
-  const comptoir = {
-    id: 'comptoir', kind: 'prop', decor: { id: 'table' }, pos: { x: DEPART.x - 1, y: DEPART.y },
-    usable: { actions: [{ id: 'regler', label: 'Régler', flow }] },
-  } satisfies Scene['entities'][number];
-  return { entites: [comptoir], gestes: [gesteSur(comptoir.id, 'regler')] };
+  return comptoir(brass < 0 ? { kind: 'si', condition: { kind: 'money', atLeast: { brass: -brass } }, alors: effet } : effet);
 }
+
+/** Le comptoir qui octroie `px` PX au groupe présent (Effet `giveXp`). MyEdO/game#5200 */
+export const gainDePX = (px: number): AuComptoir => comptoir({ kind: 'effet', effet: { type: 'giveXp', amount: px } });
+
+/** Le comptoir qui pose les `ops` sur chaque héros du groupe présent (Effet `ops` au groupe). MyEdO/game#5200 */
+export const opsSurLeGroupe = (ops: OpsDUnEffet): AuComptoir => comptoir({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops } });
 
 /** L'échoppe du lieu, ce qu'elle vend : l'archétype du marchand (`merchants.json`), les seuls objets qu'il vend,
  *  toujours en stock (`rayon`), et la majoration de leur prix (`prixDAchat`). */

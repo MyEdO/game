@@ -8,8 +8,17 @@
  */
 import {
   chargerLaSave, creerPartie, etatInitialDuJeu, preferenceDef, refusDesSurcharges, ruleOverrides, valeurDEntree,
-  type Cadence, type EntreesDeLaPartie, type EtatDeJeu, type FabriqueDId, type LancementDeScenario, type IdDePreference, type PrefValue, type Jeton, type Partie, type Programme, type ResultatDeLAppel, type SaveGame,
+  type Cadence, type EntreesDeLaPartie, type EtatDeJeu, type FabriqueDId, type LancementDeScenario, type IdDePreference, type PrefValue, type Jeton, type Partie, type Programme, type ResultatDeLAppel, type SaveGame, type SujetDuJet,
 } from '../noyau/index';
+
+/** Ce que le jeu déclare à chaque ouverture de sa partie (`ouvrirAuGroupe`) : le nombre de héros qu'engage son groupe,
+ *  le format du contenu de son projet (`EtatDeJeu.formatDuContenu`), `null` sans contenu de projet, et le critère de
+ *  succession d'un patron mort (`EtatDeJeu.successionDuPatron`), `null` sans succession. */
+export interface JeuOuvert {
+  readonly tailleDuGroupe: number;
+  readonly formatDuContenu: string | null;
+  readonly successionDuPatron: SujetDuJet | null;
+}
 
 /** Les trois catégories d'erreur d'un geste (plan v3 de #2898, « L'issue d'un geste »). */
 export type CategorieDErreur = 'validation' | 'permission' | 'regle';
@@ -109,12 +118,13 @@ export interface PartieOuverte extends PartieAuGroupe {
 
 /** Ouvre la partie des entrées `entrees` sur l'état `etat` (`creerPartie`) : l'état initial, au groupe, sans scène ni
  *  lancement, dont le groupe se compose par les verbes du noyau avant de se lancer (`Partie.lancer`) ; ou l'état d'une
- *  sauvegarde chargée (`chargerLaSave`). Le groupe engage les `tailleDuGroupe` héros que le jeu déclare, un entier d'au
- *  moins 1. Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
+ *  sauvegarde chargée (`chargerLaSave`). Le jeu `jeu` déclare la taille de son groupe, un entier d'au moins 1, le
+ *  format du contenu de son projet et la succession d'un patron mort. Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
  *  numérotés à partir de `premierJeton`. */
-export function ouvrirAuGroupe(entrees: EntreesDeLEntete, tailleDuGroupe: number, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat: EtatDeJeu = etatInitialDuJeu()): PartieAuGroupe {
+export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat: EtatDeJeu = etatInitialDuJeu()): PartieAuGroupe {
+  const { tailleDuGroupe, formatDuContenu, successionDuPatron } = jeu;
   valider(Number.isInteger(tailleDuGroupe) && tailleDuGroupe >= 1, `taille du groupe non entière ou nulle : ${tailleDuGroupe}`);
-  const partie = creerPartie({ ...etat, tailleDuGroupe }, {
+  const partie = creerPartie({ ...etat, tailleDuGroupe, formatDuContenu, successionDuPatron }, {
     graine: entrees.graine,
     reglesMaison: entrees.regles,
     cadence: entrees.cadence,
@@ -124,18 +134,18 @@ export function ouvrirAuGroupe(entrees: EntreesDeLEntete, tailleDuGroupe: number
   return { partie, jetons: tenueDesJetons(partie, premierJeton) };
 }
 
-/** Rouvre au groupe de `tailleDuGroupe` héros (`ouvrirAuGroupe`) la partie de la sauvegarde `save` (`chargerLaSave`), sur
+/** Rouvre sur ce que le jeu `jeu` déclare (`ouvrirAuGroupe`) la partie de la sauvegarde `save` (`chargerLaSave`), sur
  *  ses règles maison, ses dés repris à la graine que la save a gardée (`graine`) ; `retraits` : ce que cette version du
  *  jeu ne connaît plus et que le chargement a retiré. */
-export function rouvrirLaSauvegarde(save: SaveGame, tailleDuGroupe: number, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'graine' | 'retraits'> {
+export function rouvrirLaSauvegarde(save: SaveGame, jeu: JeuOuvert, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'graine' | 'retraits'> {
   const { etat, regles, graine, retraits } = chargerLaSave(save);
-  return { ...ouvrirAuGroupe(entreesDuJeu(graine, regles), tailleDuGroupe, persisterLeHeros, premierJeton, etat), graine, retraits };
+  return { ...ouvrirAuGroupe(entreesDuJeu(graine, regles), jeu, persisterLeHeros, premierJeton, etat), graine, retraits };
 }
 
-/** Ouvre la partie des entrées `entrees` au groupe de `tailleDuGroupe` héros (`ouvrirAuGroupe`), puis lance ce que
+/** Ouvre la partie des entrées `entrees` sur ce que le jeu `jeu` déclare (`ouvrirAuGroupe`), puis lance ce que
  *  `lancement` construit aux ids de la partie (`forgerUnId`). Un lancement qui lève ferme la partie. */
-export function ouvrirLeLancement(entrees: EntreesDeLEntete, tailleDuGroupe: number, lancement: (idNeuf: FabriqueDId) => LancementDeScenario, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieOuverte {
-  const o = ouvrirAuGroupe(entrees, tailleDuGroupe, persisterLeHeros, premierJeton);
+export function ouvrirLeLancement(entrees: EntreesDeLEntete, jeu: JeuOuvert, lancement: (idNeuf: FabriqueDId) => LancementDeScenario, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieOuverte {
+  const o = ouvrirAuGroupe(entrees, jeu, persisterLeHeros, premierJeton);
   try {
     return { ...o, lancement: o.partie.lancer(lancement(o.partie.etat().forgerUnId)) };
   } catch (erreur) {

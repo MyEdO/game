@@ -156,7 +156,7 @@ Respectés pour leur Compétence et leur maîtrise du champ de bataille ou mépr
 
 ## **Évolution de Carrière**
 
-<sup>h</sup> **Tireur à l'arc – Argent 1**
+#### h **Tireur à l'arc – Argent 1**
 
 **Compétences :** Athlétisme, Discrétion (Rurale), Escalade, Esquive, Langue (Bataille), Musicien (Cor), Perception, *Projectiles (Arc)*, Résistance, Résistance à l'alcool
 
@@ -164,7 +164,7 @@ Respectés pour leur Compétence et leur maîtrise du champ de bataille ou mépr
 
 uniforme
 
-**Archer – Argent 3**
+#### **Archer – Argent 3**
 
 **Compétences :** Corps à Corps (Base), Métier (Fabricant de flèches), Pari, Pistage, Ragot, Survie en extérieur **Talents :** Coude-à-coude, Étiquette (Soldats), Tir sûr,
 
@@ -172,7 +172,7 @@ Tireur de précision
 
 **Possessions :** arc de qualité, couvre-chef, épée
 
-**Sergent archer – Argent 5**
+#### **Sergent archer – Argent 5**
 
 **Compétences :** Calme, Chevaucher (Cheval),
 
@@ -182,7 +182,7 @@ Commandement, Orientation
 
 **Possessions :** uniforme de qualité, insigne de son rang
 
-**Capitaine archer – Or 1**
+#### **Capitaine archer – Or 1**
 
 **Compétences :** Savoir (Guerre), Signes secrets (Éclaireurs) **Talents :** Cœur vaillant, Exaltant, Seigneur de guerre,
 
@@ -232,13 +232,13 @@ L'arquebusier est un nouveau venu dans l'Armée Impériale. Même s'ils sont pr�
 
 ## **Évolution de Carrière**
 
-<sup>h</sup> **Recrue arquebusier – Argent 1**
+#### h **Recrue arquebusier – Argent 1**
 
 **Compétences :** Athlétisme, Calme, Corps à Corps (Base), Esquive, Langue (Bataille), Musicien (Flûte), Perception, *Projectiles (Poudre noire),* Résistance, Résistance à l'alcool **Talents :** Artilleur, Tir précis, Tireur de précision, Tireur embusqué
 
 **Possessions :** arquebuse, uniforme
 
-**Arquebusier – Argent 3**
+#### **Arquebusier – Argent 3**
 
 **Compétences :** Escalade, Intuition, Métier (Armurier),
 
@@ -308,7 +308,7 @@ L'Empire est fier de son artillerie, réputée pour le spectacle impressionnant 
 
 ## **Évolution de Carrière**
 
-#### <sup>h</sup> **Apprenti artilleur – Argent 1**
+#### h **Apprenti artilleur – Argent 1**
 
 **Compétences :** Calme, Conduite d'attelage, Corps à Corps (Base), Évaluation, Langue (Bataille), Orientation, Perception, *Projectiles (Arbalète, Catapulte, Poudre noire ou Ingénierie)*, Résistance, Soins aux animaux
 
@@ -394,7 +394,7 @@ Il devient nécessaire de cartographier le monde de manière de plus en plus dé
 
 ## **Évolution de Carrière**
 
-<sup>h</sup> **Arpenteur – Argent 1**
+#### h **Arpenteur – Argent 1**
 
 **Compétences :** Art (Cartographie), Corps à Corps (Base), Discrétion (Rurale), Escalade, Évaluation, *Métier (Cartographe)*, Orientation, Perception, Savoir (Géographie), Survie en extérieur
 
@@ -402,7 +402,7 @@ Il devient nécessaire de cartographier le monde de manière de plus en plus dé
 
 **Possessions :** nécessaire d'écriture, vélin
 
-**Cartographe – Argent 3**
+#### **Cartographe – Argent 3**
 
 **Compétences :** Charme, Chevaucher (Cheval), Marchandage, Ragot, Résistance, Savoir (Héraldique) **Talents :** Bon marcheur (Au choix), Fuite !, Imperturbable,
 
@@ -464,7 +464,7 @@ Soutien de toutes les armées impériales, les hallebardiers se retrouvent dans 
 
 ## **Évolution de Carrière**
 
-<sup>h</sup> **Recrue hallebardier – Argent 1**
+#### h **Recrue hallebardier – Argent 1**
 
 **Compétences :** Athlétisme, Calme, Corps à Corps (Base), *Corps à Corps (Arme d'hast)*, Esquive, Langue (Bataille), Musicien (Tambour), Représentation (Parade), Résistance, Résistance à l'alcool
 
@@ -472,7 +472,7 @@ Soutien de toutes les armées impériales, les hallebardiers se retrouvent dans 
 
 **Possessions :** hallebarde, plastron de cuir, uniforme
 
-**Hallebardier – Argent 3**
+#### **Hallebardier – Argent 3**
 
 **Compétences :** Escalade, Intimidation, Pari, Perception, Ragot, Survie en extérieur
 
@@ -482,7 +482,7 @@ Soutien de toutes les armées impériales, les hallebardiers se retrouvent dans 
 
 **Possessions :** hallebarde de qualité, heaume, plastron métallique
 
-**Sergent hallebardier – Argent 5**
+#### **Sergent hallebardier – Argent 5**
 
 **Compétences :** Chevaucher (Cheval), Commandement, Intuition, Orientation
 
@@ -490,7 +490,7 @@ Soutien de toutes les armées impériales, les hallebardiers se retrouvent dans 
 
 **Possessions :** insigne du rang, uniforme de qualité
 
-**Capitaine hallebardier – Or 1**
+#### **Capitaine hallebardier – Or 1**
 
 **Compétences :** Charme, Savoir (Guerre)
 
@@ -540,7 +540,7 @@ Ces joueurs d'épée forment l'élite emblématique de l'infanterie des Armées 
 
 ## **Évolution de Carrière**
 
-<sup>h</sup> **Cadet joueur d'épée – Argent 1**
+#### h **Cadet joueur d'épée – Argent 1**
 
 **Compétences :** Athlétisme, Calme, Corps à Corps (Base), *Corps à Corps (Deux mains)*, Esquive, Langue (Bataille), Musicien (Tambour), Ragot, Résistance, Résistance à l'alcool **Talents :** Coude-à-coude, Guerrier né, Imperturbable, Infatigable
 
@@ -616,7 +616,7 @@ La logistique des manœuvres militaires peut être presque incompréhensible. Te
 
 ## **Évolution de Carrière**
 
-#### <sup>h</sup> **Ribaud – Bronze 1**
+#### h **Ribaud – Bronze 1**
 
 **Compétences :** Charme, Corps à Corps (Au choix), Divertissement (Au choix), Esquive, Marchandage, Perception, Ragot, Représentation (Danser), Résistance à l'alcool, *Survie en extérieur*
 

@@ -30,6 +30,7 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -184,13 +185,13 @@ describe('Psychologie non tentable : la source garde son emprise (LDB 21)', () =
   it('psychologieDeRencontre : la rangée sans jet porte l’échec de la Peur', () => {
     const step = bande('psychologieDeRencontre');
     appliquer(step);
-    expect(step.participants![0].outcome?.map((l) => l.entree.texte)).toContain(t('out.fear', { name: 'Hilda', foe: 'la Goule' }));
+    expect(step.participants![0].outcome?.map((l) => texteDe(l.entree))).toContain(t('out.fear', { name: 'Hilda', foe: 'la Goule' }));
   });
 
   it('psychologieDeCombat : la rangée sans jet reste sous l’emprise, aucun DR de Calme cumulé', () => {
     const step = bande('psychologieDeCombat');
     appliquer(step);
-    expect(step.participants![0].outcome?.map((l) => l.entree.texte)).toContain("Hilda reste sous l'emprise de la Peur (0/1 DR).");
+    expect(step.participants![0].outcome?.map((l) => texteDe(l.entree))).toContain("Hilda reste sous l'emprise de la Peur (0/1 DR).");
   });
 });
 

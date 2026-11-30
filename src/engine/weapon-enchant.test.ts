@@ -13,6 +13,7 @@ import type { TriggeredEffect, Flow } from './flowCore';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { nomDe } from './nom';
+import { texteDe } from './journal.testkit';
 
 /** Construit un `TriggeredEffect` onHit→victim portant `ops` (forme unifiée des onHit d'arme). */
 const onHitFlow = (ops: unknown[]): TriggeredEffect =>
@@ -49,7 +50,7 @@ const wielder = (item: ItemInstance, p: Partial<Combatant> = {}): Combatant => {
 const heldEnchants = (c: Combatant) => (c.items ?? []).find((i) => i.uid === 'w')?.enchants;
 
 describe('augmentWeapon — enchantement porté par l’arme, replié dans c.weapons', () => {
-  /** LDB 42 l.139-147 ; LDB 43 l.246-252,281 ; AA 08 l.145,153,304,329-335 */
+  /** LDB 42 l.139-147 ; LDB 43 l.246-252/281 ; AA 08 l.145/153/304/329-335 */
   it.each([
     ['hache', 'morsure-de-l-hiver', true],
     ['brise_epee', 'epee-de-justice', false],
@@ -77,9 +78,9 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
     expect(c.weapons[0]?.uid).toBe(item.uid);
     const lignes = applyOps(c, [{ op: 'augmentWeapon', ...enchantement }], {
       idNeuf: idsDeTest, rng: desDuTest, label: miracle, defaultDurationRounds: 4,
-    }).lignes;
+    });
     expect(item.enchants?.map((e) => e.addQualities) ?? []).toEqual(admis ? [enchantement.addQualities] : []);
-    if (!admis) expect(lignes.map((e) => e.texte)).toContain(t('op.sansArmeAEnchanter', { name: nomDe(c), src: miracle }));
+    if (!admis) expect(lignes.map((e) => texteDe(e))).toContain(t('op.sansArmeAEnchanter', { name: nomDe(c), src: miracle }));
     expect(c.weapons[0]?.qualities.map((q) => q.id)).toEqual([
       'empaleuse', 'taillade', ...(admis ? enchantement.addQualities : []),
     ]);

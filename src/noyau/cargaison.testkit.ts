@@ -18,6 +18,7 @@ import { persistCarriersCargo } from './carriers';
 import type { Get, Set } from './flowTypes';
 import type { Combatant } from '../engine/types';
 import type { PortProfile } from '../engine/seaVoyage';
+import { texteDe } from '../engine/journal.testkit';
 
 /** Achète `enc` de l'offre `offre` sur le porteur `porteur` au marché `fenetre`, chaque choix joué par `jouer` (défaut :
  *  le verbe du noyau) ; rend le refus qui l'a arrêté, `null` s'il s'est conclu. */
@@ -81,8 +82,8 @@ export function poserLeDeDuMarchandeur(get: () => Jeu, d100: number): CascadeSte
 }
 
 /** Le d100 du marchandeur dont le DR, `dr.groupe` compris, dépasse de `ecart` celui du jet figé du marchand de l'étape
- *  `etape`, relu nu et `dr.marchand` compris ; à l'écart `0`, le départage se fait sur les Compétences nues. LDB 12
- *  l.160 */
+ *  `etape`, relu nu et `dr.marchand` compris ; à l'écart `0`, le départage se fait sur les Compétences nues.
+ *  LDB 12 l.160 */
 export function deDuMarchandeur(etape: CascadeStep, ecart = 0, dr: { marchand?: number; groupe?: number } = {}): number {
   const { aT } = garanti(etape.meta?.opposed, etape.id, 'opposition figée');
   const cible = garanti(etape.target, etape.id, 'cible du marchandeur');
@@ -139,5 +140,5 @@ export function marchanderEtLire(get: () => Jeu, reprendre: () => void, d100: nu
   get().jetValider('cascade');
   reprendre();
   draineCascadeDifferee(get, reprendre);
-  return get().journal.map((e) => e.texte).find((l) => /Marchandage \(/.test(l)) ?? '';
+  return get().journal.map((e) => texteDe(e)).find((l) => /Marchandage \(/.test(l)) ?? '';
 }

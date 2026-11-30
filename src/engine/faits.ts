@@ -1,15 +1,12 @@
 /**
  * LES FAITS APPLIQUÉS (#4574 lot 3) — ce qu'une op a RÉELLEMENT fait à sa cible, en données : ids stables,
- * nombres signés, détail typé, jamais de texte composé ni de nom. Le journal en est la lecture
- * (`texteDuFait`), seul compositeur des lignes de ces genres que rendent `applyOps`, les socles d'États qu'il
- * compose (`syncDerivedConditions`, `releaseConditionLocks`), `gainCorruption` et l'interprète inline des maladies
- * (`applyOnFailInline`) : une ligne de ces producteurs naît de son fait.
+ * nombres signés, détail typé, jamais de texte composé ni de nom. Une application (`Applique`) est la liste ordonnée
+ * de ses entrées du journal, faits et lignes mêlés ; l'hôte rédige un fait (`redigerLEntree`, `src/hote/journal.ts`).
  */
-import { conditionLabel, refLabel } from '../data';
-import { t, pluriel } from '../i18n';
+import { t } from '../i18n';
 import type { SensDuPrix } from './bargain';
-import { ligneDeTexte, type EntreeDuJournal } from './journal';
-import { formatMoney, fromBrass, type Money } from './money';
+import type { EntreeDuJournal } from './journal';
+import type { Money, Status } from './money';
 import { nomDe } from './nom';
 import { campOf, type Camp } from './relations';
 import type { CodexTarget } from './ruleRefs';
@@ -81,6 +78,24 @@ export interface FaitDArgent extends FaitSurUneCible {
   genre: 'argent';
   /** Variation signée, en sous de cuivre. */
   valeur: number;
+  /** Part de la bourse perdue, en pourcentage, quand la perte en est une part (LDB 22 l.36). */
+  pct?: number;
+}
+
+/** Un point de Standing perçu gagné ou perdu au train de vie. LDB 08 l.97 */
+export interface FaitDeStanding extends FaitSurUneCible {
+  genre: 'standing';
+  /** +1 : semaine tenue, point regagné ; −1 : semaine manquée, point perdu. */
+  valeur: 1 | -1;
+  /** Le Statut perçu après le fait (`actorStatus`). */
+  statut: Status;
+}
+
+/** Une semaine de train de vie manquée. LDB 08 l.97 */
+export interface FaitDeTrainDeVie extends FaitSurUneCible {
+  genre: 'trainDeVie';
+  /** Le manque de la semaine, en sous de cuivre, négatif : ce qu'il a manqué à la dépense pour tenir son rang. */
+  valeur: number;
 }
 
 /** La Localisation qu'une Blessure critique frappe. */
@@ -124,18 +139,10 @@ export interface FaitDObjet extends FaitSurUneCible {
   issue: IssueDObjet;
 }
 
-/** Un fait que le journal dit par sa ligne (`texteDuFait`). */
-export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent;
+/** Un fait que le journal dit par une phrase (`redigerLEntree`). */
+export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeTrainDeVie;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix | FaitDObjet;
-
-/** Les genres que le journal dit par leur ligne (`texteDuFait`) : un genre neuf s'y déclare. */
-const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, localisation: false, prix: false, objet: false,
-};
-
-/** Le fait `f` a-t-il une ligne de journal (`texteDuFait`) ? */
-const aUneLigne = (f: FaitApplique): f is FaitAvecLigne => GENRE_AVEC_LIGNE[f.genre];
 
 /** Le fait d'objet `issue` sur l'objet `objet` de `cible`. */
 export const faitDObjet = (cible: Pick<Combatant, 'id' | 'kind'>, objet: FaitDObjet['objet'], issue: IssueDObjet): FaitDObjet =>
@@ -159,89 +166,12 @@ export function nomDeSource(ctx: { label?: string } | undefined, nature: NatureD
   return ctx?.label ?? t(`op.nature.${nature}`);
 }
 
-/** Le résultat d'une application : les entrées du journal et les faits dont elles sont la lecture. */
-export interface Applique { lignes: EntreeDuJournal[]; faits: FaitApplique[] }
+/** Le résultat d'une application : ses entrées du journal, faits et lignes, dans leur ordre. */
+export type Applique = EntreeDuJournal[];
 
-/** Le fragment d'une durée bornée, en Rounds ou à l'horloge. */
-function texteDeDuree(d: Exclude<DureeDEtat, { parRound: number }>): string {
-  if ('rencontre' in d) return t('op.frag.finDeRencontre');
-  if ('minutes' in d) {
-    const min = d.minutes;
-    return min >= 60 ? t('op.frag.heures', { n: Math.round(min / 60), s: min >= 120 ? 's' : '' }) : t('op.frag.minutes', { n: min });
-  }
-  return t('op.frag.plafondDeRounds', { n: d.rounds, s: d.rounds > 1 ? 's' : '' });
-}
+/** L'entrée du fait `f` sur `cible`, nommée comme le groupe la connaît (`nomDe`) ; `source`, le libellé du lot. */
+export const entreeDeFait = (cible: Pick<Combatant, 'id' | 'label'>, f: FaitApplique, source?: string): EntreeDuJournal =>
+  ({ sorte: 'fait', fait: f, nom: nomDe(cible), ...(source !== undefined ? { source } : {}) });
 
-function texteDEtat(f: FaitDEtat, name: string, source: string | undefined): string {
-  const cond = conditionLabel(f.id);
-  const d = f.duree;
-  if (f.porte) {
-    const src = f.porte.src ? refLabel(f.porte.src.category, { id: f.porte.src.id }) : t('cond.derivedSrcFallback');
-    if (f.valeur <= 0) return t('cond.derivedLoss', { name, cond, src });
-    return t('cond.derivedGain', { name, cond, src, duree: d && !('parRound' in d) ? ` (${texteDeDuree(d)})` : '' });
-  }
-  if (f.verrouLeve) return t('cond.lockReleased', { name, cond });
-  if (f.valeur < 0) return t('op.etatRetire', { name, what: f.tous ? t('op.etatsTous') : t('op.etatsCertains', { n: -f.valeur }), cond });
-  if (d && 'parRound' in d) return t('op.etatParRound', { name, v: d.parRound, cond, src: nomDeSource({ label: source }) });
-  const v = f.valeur;
-  if (d) return t('op.etatTemporaire', { name, v, cond, roundsTxt: texteDeDuree(d) });
-  return t('op.etat', { name, v, cond });
-}
-
-function texteDesBlessures(f: FaitDeBlessures, name: string): string {
-  if (f.valeur >= 0) return t(f.vol ? 'op.volDeVie' : 'op.soin', { name, n: f.valeur });
-  const m = f.mitigation;
-  const mitig = m == null ? '' : m === 'sans' ? t('op.frag.sansAttenuation')
-    : ` (${m.pa === 'touches' ? t('op.frag.paTouches') : t('op.frag.paIgnores')}, ${m.be === 'deduit' ? t('op.frag.beDeduit') : t('op.frag.beIgnore')})`;
-  return t('op.blessures', { name, n: -f.valeur, mitig });
-}
-
-/** LA ligne de journal d'un fait appliqué : `name`, nom de sa cible (`nomDe`) ; `source`, libellé du lot qui l'applique
- *  (`OpsCtx.label`, lu par `nomDeSource`). Libellés d'affichage, jamais portés par le fait. */
-export function texteDuFait(f: FaitAvecLigne, name: string, source?: string): string {
-  switch (f.genre) {
-    case 'blessures': return texteDesBlessures(f, name);
-    case 'avantage':
-      if (f.valeur < 0) return t('op.avantageDepense', { name });
-      return f.complete ? t('op.avantageComplete', { name, n: f.total }) : t('op.gainDAvantage', { name, n: f.valeur, s: pluriel(f.valeur) });
-    case 'etat': return texteDEtat(f, name, source);
-    case 'corruption':
-      if ('contre' in f) return t('cor.phaWard', { name });
-      return f.valeur <= 0
-        ? t('op.corruptionRetiree', { name, delta: f.valeur, total: f.total })
-        : t('op.corruptionAjoutee', { name, amount: f.valeur, s: f.valeur > 1 ? 's' : '', total: f.total });
-    case 'argent':
-      return t('op.argent', { name, sens: f.valeur > 0 ? t('op.argent.gagne') : t('op.argent.perd'), montant: formatMoney(fromBrass(Math.abs(f.valeur))), src: nomDeSource({ label: source }) });
-  }
-}
-
-/** Pousse `f` et sa ligne dans `a` : LA seule émission d'un fait avec sa ligne. */
-export function emettreDans(a: Applique, cible: Pick<Combatant, 'id' | 'label'>, f: FaitAvecLigne, source?: string): void {
-  a.faits.push(f);
-  a.lignes.push(ligneDeTexte(texteDuFait(f, nomDe(cible), source)));
-}
-
-/** Verse dans `a` les lignes et les faits de `b`, dans leur ordre. */
-export function absorberDans(a: Applique, b: Applique): void {
-  a.lignes.push(...b.lignes);
-  a.faits.push(...b.faits);
-}
-
-/** Pousse `f` dans `a` sans ligne : LA seule émission d'un fait que le journal ne dit pas, ou que son producteur dit
- *  par sa propre prose. */
-export function constaterDans(a: Applique, f: FaitApplique): void {
-  a.faits.push(f);
-}
-
-/** Les lignes de `a` qui ne lisent aucun de ses faits (`texteDuFait`), dans leur ordre : ce qu'une révélation dit en
- *  lignes à côté des faits qu'elle porte. `nom` : le nom d'une cible par son id ; `source` : le libellé du lot. */
-export function lignesHorsDesFaits(a: Applique, nom: (id: string) => string, source?: string): EntreeDuJournal[] {
-  const restantes = [...a.lignes];
-  for (const f of a.faits) {
-    if (!aUneLigne(f)) continue;
-    const texte = texteDuFait(f, nom(f.cible), source);
-    const i = restantes.findIndex((e) => e.texte === texte);
-    if (i >= 0) restantes.splice(i, 1);
-  }
-  return restantes;
-}
+/** Les faits de l'application `a`, dans leur ordre. */
+export const faitsDe = (a: readonly EntreeDuJournal[]): FaitApplique[] => a.flatMap((e) => (e.sorte === 'fait' ? [e.fait] : []));

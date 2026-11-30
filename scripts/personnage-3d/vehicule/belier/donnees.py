@@ -1,4 +1,4 @@
-"""Données du bélier (#2987), en mètres : un GLB pour l'engin `belier-ade2` (ADE II p.88) des `armes-de-siege` de
+"""Données du bélier (#2987), en mètres : un GLB pour l'engin `belier-ade2` (ADE II 08 l.258) des `armes-de-siege` de
 `src/data/trappings.json`, d'empreinte 2 (`siegeFootprint`). Aucune illustration au corpus : proportions d'adaptation
 d'après la description (« un tronc d'arbre massif suspendu par des chaînes ou des cordes à une structure en bois avec
 des roues. Certains ont un bout métallique pointu ») : une charpente à deux portiques sur quatre roues, le tronc pendu à

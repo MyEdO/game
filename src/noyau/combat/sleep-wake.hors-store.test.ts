@@ -62,7 +62,7 @@ describe('wake-sleeper (modifier de touche)', () => {
 
   it('wakeSleeper retire l’Inconscient de sommeil : le réveillé est À Terre et Exténué (LDB 16 l.119)', () => {
     const target = mk();
-    wakeSleeper(target, { lignes: [], faits: [] });
+    wakeSleeper(target, []);
     expect(target.conditions.map((c) => c.id).sort()).toEqual(['a-terre', 'extenue']);
   });
 });

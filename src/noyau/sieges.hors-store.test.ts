@@ -157,7 +157,7 @@ describe('siegesOfferts (#3009)', () => {
   /** Ce que le choix `siege` de l'offre `id` annonce, lu dans `net`. */
   const annonce = (net: NetState, id: string, siege: number | null): boolean => {
     const [genre, cle] = id.split('/');
-    if (genre === 'heros') return siegeDuHeros(net, cle) === siege;
+    if (genre === 'heros') return siegeDuHeros(net, { id: cle }) === siege;
     if (genre === 'emplacement') return (net.slots[Number(cle)] ?? 0) === siege;
     return (net.gmSeat ?? null) === siege;
   };

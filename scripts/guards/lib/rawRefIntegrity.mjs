@@ -22,7 +22,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { RACINES_CITANTES, fichiersCitants } from '../../raw/lib/fichiersCitants.mjs'
 import {
-  refRe, span, refNums, isRangeSuffix, chapterFile, bookOf, readText, alternationDuRegistre, REGISTRE_LIVRES,
+  refRe, ancresDuSuffixe, chapterFile, bookOf, readText, alternationDuRegistre, REGISTRE_LIVRES,
   estLivreExtrait, livreExtraitDe, sigleDe,
 } from '../../raw/_lib.mjs'
 import { ecartDuVolet } from './stock.mjs'
@@ -121,14 +121,6 @@ export function isBlindRef(chapterLines, lo, hi, contextText, w = WINDOW, minLen
   return !sharesSignificantWord(windowText(chapterLines, lo, hi, w), contextText, minLen)
 }
 
-/** Ancres JUGEABLES d'une réf : une PLAGE `-fin` reste UN intervalle `[lo,hi]` ; les autres formes
- *  (`+pts`, compacte `/n…`) sont des ancres DISTINCTES — chacune se juge seule, sinon `l.202/213`
- *  se lirait 202→213 et sa ligne 213 VIDE resterait invisible (#1318). */
-function* anchorsOf(line, suffix) {
-  if (isRangeSuffix(suffix)) { yield span(line, suffix); return }
-  for (const n of refNums(line, suffix)) yield [n, n]
-}
-
 /** Réfs `<ABRÉV> NN l.X[-Y|+n…|/n…]` d'une ligne — `{ abbr, nn, lo, hi, ref }` (miroir de check-code-refs). */
 export function* refsInLine(ln) {
   const re = refRe()
@@ -138,7 +130,7 @@ export function* refsInLine(ln) {
     if (nn == null) continue
     const abbr = bookOf(m[1].replace(/\s+/g, ' ').trim())
     if (!abbr) continue
-    for (const [lo, hi] of anchorsOf(m[3], m[4])) {
+    for (const [lo, hi] of ancresDuSuffixe(m[3], m[4])) {
       yield { abbr, nn, lo, hi, ref: `${abbr} ${Number(nn)} l.${m[3]}${m[4]}` }
     }
   }

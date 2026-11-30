@@ -18,8 +18,8 @@ d'affectation (bivouac, auberge, table de jeu), geste supposé « choisir un hé
 rail de services à gauche et panneau de parchemin à droite forment le gabarit de toute page de service.
 
 ## Ce qui se joue la nuit (relevé aux livres)
-- Aucune règle de tour de garde aux livres. Bases : Surprise LDB 13 l.53-59 (au MJ), Rester aux aguets EDOC 08
-  l.155-157, Vigilance LDB 13 l.64.
+- Aucune règle de tour de garde aux livres. Bases : Surprise LDB 13 l.53-59 (au MJ), Rester aux aguets
+  EDOC 08 l.155-157, Vigilance LDB 13 l.63.
 - Campement : Survie en extérieur LDB 09 l.554 (abri et nourriture, +1 Personnage par DR, échec Résistance ou
   Exténué, Échec Stupéfiant au MJ) ; tente LDB 74 l.62 ; sac de couchage +20 au froid LDB 74 l.60.
 - Récupération LDB 18 l.296 ; Exténué LDB 16 l.92, l.101 (durée au MJ), LDB 61 l.48 ; Guérison LDB 09 l.256-269 ;
@@ -124,8 +124,8 @@ dans les lits d'une chambre ou les places d'un abri, et à part ceux qui restent
 - Le plan de Bögenhafen ; sept lieux épinglés, chacun une Activité (LDB 23 l.132-240) ; le lieu choisi à droite, son
   hôte (le tenancier et sa réplique), ses seules activités et « Envoyer Mira à la taverne ».
 - À gauche, par héros : l'Événement de sa période (LDB 22 l.5, LDB 23 l.15, `eventRoll`) et le compteur de ses
-  Activités restantes sur trois (LDB 23 l.5, `HerosDInterlude`, `src/noyau/interludeEnVue.ts`) ; l'avis de la reprise (LDB 23
-  l.13-19). La sortie est la pastille « Reprendre la route » (le noyau ne tient pas de semaine courante).
+  Activités restantes sur trois (LDB 23 l.5, `HerosDInterlude`, `src/noyau/interludeEnVue.ts`) ; l'avis de la reprise
+  (LDB 23 l.13-19). La sortie est la pastille « Reprendre la route » (le noyau ne tient pas de semaine courante).
   « Semer la dissension » dit ses deux Activités (LDB 23 l.240).
 - Le même écran porte la préparation d'une bataille de masse (`bataille-de-masse-preparation`, `combat-suite.md`).
 - À valider : rattacher chaque Activité à un lieu et à un PNJ est une adaptation de scénario ; restriction par

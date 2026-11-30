@@ -8,7 +8,7 @@ import { MARCHANDAGE, variationDuNegoce, type SensDuPrix } from '../engine/barga
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import { soutenuPar, testValue } from '../engine/skills';
 import type { StakeRef } from '../data';
-import { faitDePrix, type Applique, type FaitDePrix } from '../engine/faits';
+import { entreeDeFait, faitDePrix, type Applique } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { formatMoney, type Money } from '../engine/money';
 import { nomDe } from '../engine/nom';
@@ -27,8 +27,8 @@ import { choiceStep, composeRollLabel, monoStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 
 /** L'étape de Marchandage du genre `kind` : le marchandeur `porteur`, soutenu par le groupe, contre l'opposition figée
- *  de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. MSRC 13 l.127, l.158 ; MDG 15 l.335, l.385 ; LDB 12
- *  l.187 */
+ *  de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. MSRC 13 l.127, l.158 ; MDG 15 l.335, l.385 ;
+ *  LDB 12 l.187 */
 export function etapeDeMarchandage(
   s: Jeu, porteur: Combatant, kind: GenreDEtape, actionLabel: string, stake: StakeRef, meta: CascadeStepMeta,
 ): BuiltCascadeStep {
@@ -68,8 +68,8 @@ export interface IssueDuNegoce {
 const VAINQUEUR_DU_GROUPE: Readonly<Record<VainqueurOppose, VainqueurOppose>> = { attaquant: 'defenseur', defenseur: 'attaquant', egalite: 'egalite' };
 
 /** L'issue du Marchandage de l'étape jetée `step`, le groupe défendant contre le jet figé de son `meta.opposed` ;
- *  `marchandNegociateur` : le marchand porte le Talent Négociateur ; `vendeur` : le fragment du DR de camp. LDB 12
- *  l.160 ; MSRC 13 l.127, l.158 */
+ *  `marchandNegociateur` : le marchand porte le Talent Négociateur ; `vendeur` : le fragment du DR de camp.
+ *  LDB 12 l.160 ; MSRC 13 l.127, l.158 */
 export function issueDuNegoce(s: Jeu, step: CascadeStep, sens: SensDuPrix, marchandNegociateur: boolean, vendeur: PlayerText | '' = ''): IssueDuNegoce {
   const jet = garanti(estJete(step.result) ? step.result : undefined, step.id, 'jet du Marchandage');
   const fige = garanti(stepOpposedFreeze(step), step.id, 'opposition figée du Marchandage');
@@ -100,20 +100,20 @@ export type PrixAu = (pct: number) => Money;
 
 /** Le prix qu'un négoce conclu a fait dans le sens `sens`, du prix sans Marchandage au prix conclu, tous deux lus du
  *  résolveur `prixAu` que la décision applique : aucun sans marchandeur, ni pour une variation nulle. */
-export const faitsDuNegoce = (issue: IssueDuNegoce, sens: SensDuPrix, prixAu: PrixAu): FaitDePrix[] =>
-  (issue.negociateur && issue.pct ? [faitDePrix(issue.negociateur, issue.pct, sens, { de: prixAu(0), vers: prixAu(issue.pct) })] : []);
+export const entreesDuNegoce = (issue: IssueDuNegoce, sens: SensDuPrix, prixAu: PrixAu): EntreeDuJournal[] =>
+  (issue.negociateur && issue.pct ? [entreeDeFait(issue.negociateur, faitDePrix(issue.negociateur, issue.pct, sens, { de: prixAu(0), vers: prixAu(issue.pct) }))] : []);
 
 /** Ce que l'étape de Marchandage de vente jetée annonce et applique : le prix qu'elle fait au lot, que `prixAu` résout,
  *  sa ligne étant celle de la vente conclue (`etapeDeConclusion`). */
 export const appliqueDuMarchandageDeVente = (issue: IssueDuNegoce, prixAu: PrixAu): Applique =>
-  ({ lignes: [], faits: faitsDuNegoce(issue, 'vente', prixAu) });
+  entreesDuNegoce(issue, 'vente', prixAu);
 
 /** Le dénouement d'un négoce, que son étape montre (annonce de l'achat, `outcome` de la conclusion de vente) et que son
  *  application écrit : son `applique`, et hors refus ce que l'application écrit. */
 export type DecisionDuNegoce<T> = { applique: Applique } & ({ refus: true } | ({ refus: false } & T));
 
 /** Le dénouement refusé, dit par `lignes` : rien n'est prévu ni appliqué. */
-export const refusDuNegoce = (lignes: EntreeDuJournal[]): { refus: true; applique: Applique } => ({ refus: true, applique: { lignes, faits: [] } });
+export const refusDuNegoce = (lignes: EntreeDuJournal[]): { refus: true; applique: Applique } => ({ refus: true, applique: lignes });
 
 /** L'option « Marchander » d'une étape de choix de négoce. */
 const optionMarchander = () => ({ key: 'marchander', label: t('cargo.marchander') });
@@ -136,7 +136,7 @@ export function etapeDeConclusion(
     kind,
     label: t('cargo.conclusionDeVente'),
     actorId: porteur.id,
-    outcome: recapDe(vente.applique.lignes),
+    outcome: recapDe(vente.applique),
     ...(opposition
       ? { id: `${kind}:${marchander.key}`, options: [conclure, marchander, renoncer], defaultChoice: marchander.key, meta: { ...meta, ...opposition } }
       : { id: kind, options: [conclure, renoncer], defaultChoice: conclure.key, meta }),
@@ -154,7 +154,7 @@ export function etapeDAchat(kind: GenreDEtape, porteur: Combatant, transaction: 
     actorId: porteur.id,
     options: [optionMarchander(), { key: 'acheter', label: t('cargo.acheterA', { prix: formatMoney(decision.prix) }) }],
     defaultChoice: 'marchander',
-    outcome: recapDe(decision.applique.lignes),
+    outcome: recapDe(decision.applique),
     meta: transaction,
   }), kind, 'étape d’achat');
 }
@@ -183,7 +183,7 @@ export const issueFigee = (step: CascadeStep): IssueConclue => ({ pct: Number(st
 export function appliqueDuChoixDeNegoce(
   step: CascadeStep, cle: 'conclure' | 'acheter', appliquer: () => Applique, marchandage: (meta: CascadeStepMeta) => BuiltCascadeStep,
 ): { applique: Applique; insert?: BuiltCascadeStep[] } {
-  const rien: Applique = { lignes: [], faits: [] };
+  const rien: Applique = [];
   if (step.chosen !== 'marchander') return { applique: step.chosen === cle ? appliquer() : rien };
   return { applique: rien, insert: [marchandage(step.meta ?? {})] };
 }

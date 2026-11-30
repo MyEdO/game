@@ -61,7 +61,7 @@ Rompus aux propriétés de la matière, les Alchimistes sont des experts dans la
 
 # **Évolution de Carrière**
 
-<sup>h</sup> **Rétameur – Bronze 3**
+#### h **Rétameur – Bronze 3**
 
 **Compétences :** Charme, Langue (Classique), Marchandage, *Métier (Alchimiste)*, Métier (Empoisonneur), Ragot, Résistance à l'alcool, Savoir (Chimie), Savoir (Géologie), Savoir (Science)
 
@@ -162,13 +162,13 @@ C'est pourquoi ces dernières ont besoin de personnel plus pragmatique : les bed
 
 # **Évolution de Carrière**
 
-<sup>h</sup> **Aide bedeau – Argent 1**
+#### h **Aide bedeau – Argent 1**
 
 **Compétences :** Corps à corps (Base), Discrétion (Urbaine), Esquive, Intuition, Métier (Charpentier), Pari, *Perception*, Ragot, Résistance, Résistance à l'alcool **Talents :** Guerrier né, Lire/Écrire, Maîtrise des dés, Perspicace
 
 **Possessions :** uniforme aux couleurs de la faculté
 
-**Bedeau – Argent 2**
+#### **Bedeau – Argent 2**
 
 **Compétences :** Athlétisme, Calme, Charme, Intimidation, Projectiles (Poudre noire), Savoir (au choix)
 
@@ -261,7 +261,7 @@ Très peu d'humains possèdent la capacité de voir le passé en touchant un obj
 
 # **Évolution de Carrière**
 
-#### <sup>h</sup> **Hanté – Bronze 1**
+#### h **Hanté – Bronze 1**
 
 **Compétences :** Corps à corps (Base), Discrétion (Rurale), Escamotage, Esquive, Intuition, Orientation, *Perception*, Psychométrie, Savoir (Région), Survie en extérieur
 
@@ -366,7 +366,7 @@ Bien que les Patriarches des Collèges refusent de confirmer leur existence, mê
 
 # **Évolution de Carrière**
 
-#### <sup>h</sup> **Apprenti Vigilant – Bronze 4**
+#### h **Apprenti Vigilant – Bronze 4**
 
 **Compétences :** Calme, Charme, Corps à corps (Arme d'hast), Corps à corps (Base), Esquive, Focalisation (Couleur au choix), Intuition, Langue (Magick), *Perception*, Savoir (Magie)
 

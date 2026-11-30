@@ -1,7 +1,7 @@
 import type { CharKey, Difficulty, Main } from '../engine/types';
 import type { GenreDeDepot } from '../engine/activities';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
-import type { ShootingStanceKey } from './etat';
+import type { ShootingStanceKey, ValeurJson } from './etat';
 import type { AttackKind } from '../engine/creatureAttacks';
 import type { OptionDeDetermination } from './combatSlice';
 import type { OptionsDuClic } from './targetingModes';
@@ -14,7 +14,7 @@ import type * as tavernFlow from './tavernFlow';
 import type { ModeDEvaluation } from './merchantFlow';
 import type { Pt } from './monde/path';
 import type {
-  IdDeCombattant, IdDeHeros, IdDeMembre, IdDeHerosPlace, IdDeCompagnie, IdDePorteur, IdDePossession, IdDObjet,
+  IdDeCombattant, IdDeHeros, IdDeMembre, IdDeHerosPlace, IdDeCompagnie, IdDeScene, IdDePorteur, IdDePossession, IdDObjet,
   IdDEntiteDeScene, IdDuClic, IdDePorte, IdDIndice, IdDIntention, IdDeLigneDeButin,
   IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison, IdDeDepot, IdDeSort, IdDePanoplie, IdDeCondition, IdDeFaveur,
   IdDActivite, IdDObjetDuCatalogue, IdDApparence, IdDeTalent, IdDeCarriere, IdDeCreneau,
@@ -186,6 +186,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   engagerLeHeros: (membreId: IdDeMembre) => void;
   mettreEnReserve: (heroId: IdDeHeros) => void;
   changerDeCompagnie: (herosPlaceId: IdDeHerosPlace, compagnie: IdDeCompagnie) => void;
+  /** Lie un héros placé au patron dont il devient l'Homme de main, ou l'en délie (`null`) ; refusé et dit par
+   *  `refusDAffecterAuPatron` (`noyau/partyFlow.ts`). LDB 75 l.11 */
+  affecterAuPatron: (herosPlaceId: IdDeHerosPlace, patronId: IdDeHerosPlace | null) => void;
+  /** Installe un membre de la réserve de la compagnie du groupe au lieu de la scène `sceneId` du registre, où le temps
+   *  lui joue entretien, repas, veille et nuit ; sans scène, à aucun lieu (#5302). */
+  installerLeMembre: (membreId: IdDeMembre, sceneId?: IdDeScene) => void;
   /** Remplace EN PLACE le héros `heroId` par celui que le noyau bâtit de `heros` (substitution atomique, possession
    *  transférée au siège qui possédait `heroId` ; ne touche pas la bourse) — créateur (édition) et bouton « Remplacer »
    *  du slot. */
@@ -199,6 +205,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Pose le rôle MJ au siège `siege` (`null` : l'IA) (`poserLeSiegeMJ`) ; refusé, et dit, par `refusDuSiegeMJ`
    *  (`noyau/sieges.ts`). */
   affecterLeSiegeMJ: (siege: number | null) => void;
+  /** Pose l'état propre du projet (`EtatDeJeu.contenuDuProjet`) : les `donnees`, au format que le jeu déclare
+   *  (`formatDuContenu`) ; refusé, et dit, dans un jeu sans contenu de projet (`noyau/contenuDuProjet.ts`). MyEdO/game#5300 */
+  poserLeContenuDuProjet: (donnees: HorsDesignation<ValeurJson>) => void;
   /** Porte (`porte`) ou ôte un objet de son porteur ; rejoué, il ne change rien (`partyFlow.equiperLObjet`). */
   equiperLObjet: (uid: IdDObjet, porte: boolean) => void;
   /** Range (`containerUid`) ou sort (null) un objet de son porteur d'un contenant (LDB 64). */

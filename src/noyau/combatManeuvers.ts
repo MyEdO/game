@@ -126,9 +126,9 @@ export function applyManeuverEffects(
   lines.push(...applyTriggeredEffects(get, attacker, maneuverEffects(def), 'onHit', { victim: tgt, margin, indice, rng, set }));
   const wl = before - tgt.wounds.current;
   if (wl > 0) floatDamage(tgt, wl);
-  const consequences: Applique = { lignes: [], faits: [] };
+  const consequences: Applique = [];
   if (tgt.wounds.current <= 0) applyZeroWounds(tgt, consequences);
-  lines.push(...consequences.lignes);
+  lines.push(...consequences);
   const pull = tablesPosees().apresToucheDeManoeuvre(get, set, attacker, def, tgt, hadEmpetre);
   if (pull && pull.length) lines.push(...pull);
   return lines;
@@ -818,7 +818,7 @@ export const TABLES = {
       if (step.result.success) {
         floatTag(hero, def.defense === 'init' ? t('fx.resists') : t('fx.dodge'));
         syncManeuver();
-        return { applique: { lignes: [ligneDeTexte(t('manv.resists', { name: nomDe(hero) }))], faits: [] } };
+        return { applique: [ligneDeTexte(t('manv.resists', { name: nomDe(hero) }))] };
       }
       // L'attaquant l'emporte : on re-oppose le jet influencé du défenseur (reproduit `resolveOpposed` de la
       // cascade) pour la MARGE NETTE (RAW Regard : +1 DR/Avantage variable), puis on applique les effets.
@@ -826,7 +826,7 @@ export const TABLES = {
       const margin = resolveOpposed(opp.aT, drow).netSL + (def.modeDAvantage === 'variable' ? md.spent : 0);
       const journal = applyManeuverEffects(get, set, attacker, def, hero, md.indice, margin, battleRng());
       syncManeuver();
-      return { applique: { lignes: journal, faits: [] } };
+      return { applique: journal };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

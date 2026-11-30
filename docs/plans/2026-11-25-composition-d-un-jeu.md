@@ -147,9 +147,9 @@ Ces verbatims révisent deux lectures du plan `2026-11-24-restructuration-multi-
 | L0 | Mesure, en lecture seule. (a) Chaque id de donnée littéral de `src/engine` et `src/noyau`, classé : devient op/`Flow`, ou reste irréductible et passe par un emploi. (b) Qui charge quoi, par processus (H1). (c) Chaque export de `valeurs.ts`, classé. | — | Une annexe chiffrée à ce plan ; H1 et H2 tranchées ou remontées. |
 | L1 | Le catalogue passé en valeur (§ 5.1) : un design jugé, puis la migration des lecteurs par familles. Le schéma de la composition (P3, P4, P7) produit ce catalogue : livres, éléments, modification en place, dérivation, livre du projet. L'édition et la langue de #1816 (WFRP 5e : édition sélectionnable et axe de langue VF/VO) en sont deux champs. | L0 | Le design est jugé ACCEPTER. Chaque famille migrée : typecheck complet, `npm run test:perimetre` vert, et une lecture de la base au chargement d'un module de la famille ne compile plus. Tests sur un livre de test : retenir, exclure, modifier, dériver, ajouter ; un refus nomme la chaîne. Le Compendium crée, modifie et supprime une entrée du livre d'un projet. |
 | L2 | La partie tient son catalogue composé. Il voyage dans la sauvegarde et dans la coop (H2). Absorption de `gatedByRule`, des registres narratifs et des champs locaux des ports. Solde de #4919 (Choisir, par livre, le contenu proposé au jeu). | L1 | `npm test` complet et `npm run typecheck` verts. Le lot `npm run jeu-de-role:recette` passe, parcours `campagne` et `editeur` compris. La reprise d'une sauvegarde sous une autre composition est refusée, et l'invité d'une coop reçoit la composition de l'hôte. `git grep` des anciens porteurs vide. |
-| L3 | `Id<T>` se ferme à la composition (P5). | L2 | Un id littéral dans une règle de `src/engine` ou de `src/noyau` ne compile pas (banc de typage). |
-| L4 | Les ids en dur deviennent ops ou `Flow` (P1), et le reste passe par des emplois (P2). Par familles, dans l'ordre que donne L0. | L3 | Une composition « système seul », avec un livre de test, joue un combat par le noyau. Typecheck complet vert sans littéral d'id. |
-| L5 | Premier client : le roguelite. `valeurs.ts` ne garde rien de ce qui touche au noyau (verbatim 6) : ses sélections et ses modifications deviennent sa composition, et `MAIN_SECONDAIRE` et `MUNITION_DE_FAMILLE` passent au noyau. `.claude/rules/roguelite.md` est réécrite. `BATIMENTS`, `EPREUVES` et `CAMP` suivent quand le noyau a leur forme, ce qui est hors de ce plan. | L2 ; la famille d'armes de L4 | `npm run roguelite:recette` passe, avec des images identiques à la référence. `valeurs.ts` ne nomme plus aucun id de la bibliothèque. |
+| L3 | `Id<T>` se ferme à la composition (P5). | L4 | Un id littéral dans une règle de `src/engine` ou de `src/noyau` ne compile pas (banc de typage). |
+| L4 | Les ids en dur deviennent ops ou `Flow` (P1), et le reste passe par des emplois (P2). Par familles, dans l'ordre que donne L0. | L2 ; #5068 | Une composition « système seul », avec un livre de test, joue un combat par le noyau. Typecheck complet vert sans littéral d'id. |
+| L5 | Premier client : le roguelite. `valeurs.ts` ne garde rien de ce qui touche au noyau (verbatim 6) : ses sélections et ses modifications deviennent sa composition, et `MAIN_SECONDAIRE` et `MUNITION_DE_FAMILLE` passent au noyau. `.claude/rules/roguelite.md` est réécrite. `BATIMENTS`, `EPREUVES` et `CAMP` suivent quand le noyau a leur forme, ce qui est hors de ce plan. | L2 ; #5075 et #5078 (famille d'armes) ; ses emplois après L4 | `npm run roguelite:recette` passe, avec des images identiques à la référence. `valeurs.ts` ne nomme plus aucun id de la bibliothèque. |
 
 ### 5.1 L1 révisé par la décision du § 2 : le catalogue passé en valeur
 
@@ -227,7 +227,9 @@ hôte compose un catalogue, et il le remet à sa partie.
     (`src/data/index.ts:1132`), qui reçoit `cat`. Un objet possédé et une carrière tenue restent résolus quand leur
     règle se coupe en cours de partie.
   - Recomposer donne une valeur neuve, dont l'identité tient lieu de version.
-  - Le coût se mesure au socle. La borne est la remise actuelle, d'environ 50 ms.
+  - Le coût se mesure au socle. La borne est la remise actuelle, d'environ 50 ms, pour la recomposition à chaud (4 à 7
+    ms). L'ouverture à froid paie en plus la validation des documents modifiés et de leurs lecteurs : de 62 à 81 ms pour
+    le roguelite (design de #5232, sonde K2).
 - **Qui possède quoi.**
   - L'hôte possède la bibliothèque, la composition et le stockage des règles maison (`src/hote/reglesMaison.ts`),
     par `src/hote/catalogue.ts`. Les hôtes sont le pont Godot, l'hôte texte et la page du roguelite.
@@ -632,7 +634,7 @@ qu'elles testent.
   |---|---|---|
   | `BATIMENTS` | Ce qu'un palier ouvre : qualité du repos, Disponibilité, soins | Une forme neuve, la possession à niveaux (verbatim 1). Elle est voisine des établissements de #4277 (Données de lieu : établissements nommés, qualité à trois niveaux), car le relais est une auberge dont la qualité monte avec le palier. |
   | `EPREUVES`, `ACTIONS_A_JET`, `CAMP` | `usable.actions`, le `Flow` `test`, les Effets `startCombat` et `giveMoney` du schéma de scène | Aucune forme neuve. C'est un doublon à réécrire en scène, avec au plus une extension du vocabulaire (qui tente l'action). |
-  | `Voie` | Les sorts et leur domaine dans la bibliothèque ; leur achat aux PX par le noyau (`prixDuSort`, lu par `projets/roguelite/src/jeu/carrieres.ts:43-46`) ; les sorts mineurs choisis à la création | Aucune forme neuve : une sélection des sorts du domaine, et ce que la Salle d'armes propose à chaque niveau de carrière, valeur d'adaptation (#4947). |
+  | `Voie` | Les sorts et leur domaine dans la bibliothèque ; leur achat aux PX par le noyau (`prixDuSort`, lu par `projets/roguelite/src/jeu/carrieres.ts:43-46`) ; les sorts mineurs choisis à la création | Aucune forme neuve : une offre du projet (les sorts du domaine que la Salle d'armes propose à chaque niveau de carrière), en donnée de projet avec #5218 ; le talent qui ouvre la voie est un emploi (L4). |
   | `identite`, `designations`, `dotation` des profils | La création choisit le talent et désigne les emplacements « au choix » (`designateSlot`, `skillSlots`, `src/engine/careerSlots.ts`) ; l'op `giveTrapping` | Une forme en donnée pour des choix de création tranchés d'avance, partagée avec les prétirés (#3884, Prétirés officiels à fiche figée) et l'Atelier des PNJ. |
 
   `Epreuve`, `FluxDEpreuve`, `Identite` et `Designation` vivent dans `projets/roguelite/src/noyau/`, la couche

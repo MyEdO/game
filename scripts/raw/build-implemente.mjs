@@ -4,7 +4,7 @@ import { ancreDeTitre } from './lib/ancres.mjs'
 import { join, posix } from 'node:path'
 import { listerDossier, parUnitesDeCode } from '../guards/lib/lister.mjs'
 import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
-import { refRe, span, bookOf, BOOKS, estLivreExtrait, folioRange, allAbbrAlternation, pagesDeLAtlas, readText } from './_lib.mjs'
+import { refRe, ancresDuSuffixe, bookOf, BOOKS, estLivreExtrait, folioRange, allAbbrAlternation, pagesDeLAtlas, readText } from './_lib.mjs'
 import { echapperRegex } from '../../src/lib/regex.ts'
 import { clotureDImports } from '../guards/lib/importGraph.mjs'
 import { EXTS_IMPLEMENTANTES, RACINES_DU_CODE, fichiersCitants } from './lib/fichiersCitants.mjs'
@@ -72,7 +72,7 @@ export function slugify(s) {
     .replace(/^-+|-+$/g, '')
 }
 
-/** Réfs `{ book, ch, lo, hi, ponctuelle }` d'une ligne (spans dépliés par `span`). */
+/** Réfs `{ book, ch, lo, hi, ponctuelle }` d'une ligne, UNE par ancre de `ancresDuSuffixe`. */
 export function refsWithSpans(line) {
   const out = []
   const re = refRe()
@@ -81,9 +81,8 @@ export function refsWithSpans(line) {
     if (m[2] == null) continue
     const book = bookOf(m[1].replace(/\s+/g, ' ').trim())
     if (!book) continue
-    const [lo, hi] = span(m[3], m[4])
     const ponctuelle = !m[4] && !/^\s*[-–—]\s*\d/.test(line.slice(re.lastIndex))
-    out.push({ book, ch: Number(m[2]), lo, hi, ponctuelle })
+    for (const [lo, hi] of ancresDuSuffixe(m[3], m[4])) out.push({ book, ch: Number(m[2]), lo, hi, ponctuelle })
   }
   return out
 }

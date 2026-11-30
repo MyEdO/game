@@ -13,7 +13,7 @@ import type { FermeturesDuJet } from './rollFlowFactory';
 import { REGLAGE_DE_L_AXE, type ReglageDu } from './reglagesDuJet';
 import type { IdDeChoixDeCibles, IdDeFormeConjuree } from './designations';
 import { choixDeCiblesEnAttente, choixDeCiblesRetenu } from './reglagesDIncantation';
-import { actorIn } from './monde/combatants';
+import { acteursEnJeu, actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { fermetureDuReglage } from './rollFlowSpecs';
@@ -144,8 +144,8 @@ function etatDeLaSurincantation(s: Jeu, cat: Catalogue) {
 }
 
 /** Ce qui refuse `pas` pas alloués à la Surincantation sur `axe` (la valeur de son réglage, `REGLAGE_DE_L_AXE`) : jet
- *  non lancé, lanceur d'un autre siège, axe que le Sort n'ouvre pas, aucun pas à rendre, budget dépassé. LDB 47
- *  l.15-17 */
+ *  non lancé, lanceur d'un autre siège, axe que le Sort n'ouvre pas, aucun pas à rendre, budget dépassé.
+ *  LDB 47 l.15-17 */
 export function refusDuPasDeSurincantation(s: EtatDIncantation, axe: OvercastAxis, pas: number): string | null {
   const e = etatDeLaSurincantation(s, catalogueDu(s));
   if (!e) return libelleDeLaFermeture('jetNonLance');
@@ -183,7 +183,7 @@ function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): Surincantatio
   const { pc, sort, lanceur, oc } = e;
   const source = overcastSourceOf(sort);
   const capacite = extraTargetCapacity(source, oc.targets, spellTargetCount(sort, lanceur, cat), cat);
-  const pool = s.battle?.combatants ?? s.party;
+  const pool = acteursEnJeu(s);
   const tableau = refusDuReglage(s, 'jetsDeTable');
   const choisis = pc.chosenTableRolls ?? oc.duration;
   return {

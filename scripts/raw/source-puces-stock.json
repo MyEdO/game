@@ -2,6 +2,27 @@
   "quoi": "Listes du `Source/` dont au moins DEUX items consécutifs s’ouvrent par le MÊME jeton d’un seul caractère (#1820) : la PUCE imprimée que l’extraction Marker a rendue par le CODE de son glyphe d’ornement, un caractère que la page n’imprime nulle part. Une ENTRÉE par SITE, clé `fichier :: ref :: occurrence` (régime #1711) ; la réf porte le jeton et l’ouverture normalisée du premier item, jamais une position. Le geste de solde est celui de `docs/ajouter-un-livre-source.md` : le jeton PART si la page n’imprime qu’une puce (et devient le marqueur `- ` là où l’extraction l’a perdu), il RESTE si la page l’imprime. Ce fichier ne décroît que quand un site disparaît du `Source/` ; il ne porte AUCUN livre en code, seulement les chapitres mesurés.",
   "entrees": [
     {
+      "fichier": "Source/Deft Steps Light Fingers/118 - Travel Endeavours.md",
+      "ref": "« A » :: map endeavour charts the progress of the journey. to create ",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "fichier": "Source/Lustria/82 - Habitats.md",
+      "ref": "« A » :: bounty hunter may choose to be a trailblazer.",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
+      "fichier": "Source/Lustria/82 - Habitats.md",
+      "ref": "« A » :: seaman may choose to be a sailor.",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-29"
+    },
+    {
       "fichier": "Source/WH - V4 - Aux Armes/00 - Index.md",
       "ref": "« 0 » :: des informations sur le culte de myrmidia, avec le guide le ",
       "occurrence": 1,
