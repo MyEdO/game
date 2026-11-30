@@ -1196,7 +1196,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     ecrireLHistorique: (heroId, patch) => ecrireLHistorique(get, set, heroId, patch),
     entrainerLaProthese: (uid) => entrainerLaProthese(get, set, uid),
     changerDeCarriere: (heroId, newCareer, newLevel) => changerDeCarriere(get, set, heroId, newCareer, newLevel),
-    fixerLeGroupe: (p) => { get().marquerLesIdsPortes(p); set({ party: p.map(porteurALEquipementEffectif), tailleDuGroupe: Math.max(get().tailleDuGroupe, p.length) }); },
+    fixerLeGroupe: (p) => { get().marquerLesIdsPortes(p); set({ party: p.map((porteur) => porteurALEquipementEffectif(porteur)), tailleDuGroupe: Math.max(get().tailleDuGroupe, p.length) }); },
     // Longues Séances de Jeu (LDB 17 l.47) : réutilise l'Effet `restoreFortune` (NE DUPLIQUE PAS la
     // logique — même case que le début de session, qui appelle `engine/fortune.restoreFortune`).
     // Corps de BLOC, retour CONSOMMÉ (#1508) : une flèche à corps expression typée `() => void` avale le
