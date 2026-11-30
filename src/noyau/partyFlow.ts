@@ -113,7 +113,16 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
-import { compagnieDeLaPlace, compagnieParId, effectifDeLaCompagnie, hommesDeMainDe, membreParId, placeDuHeros, reserveDuHeros, type PlaceDuHeros } from './compagnies';
+import {
+  compagnieDeLaPlace,
+  compagnieParId,
+  effectifDeLaCompagnie,
+  hommesDeMainDe,
+  membreParId,
+  placeDuHeros,
+  reserveDuHeros,
+  type PlaceDuHeros,
+} from './compagnies';
 import { installerLeMembre } from './lieuDeLaReserve';
 import { garanti } from '../lib/garanti';
 import { nomDe } from '../engine/nom';
