@@ -1684,6 +1684,8 @@ export type Cloture =
   | { verbe: 'effetsProgrammes'; restants: ScheduledEffect[] }
   | { verbe: 'reprendreEntretienDesRounds'; reprise: import('./outOfCombatUpkeep').RepriseEntretienDesRounds }
   | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLesRounds?: true }
+  /** L'opération armée après le Round de sa passe (`medicFlow.poursuivreLOperation`, LDB 12 l.172). */
+  | { verbe: 'poursuivreLOperation' }
   /** Suite d'une nuit de repos dont les Rounds sont joués (`openRestNight`). */
   | { verbe: 'reprendreLaNuit'; p: import('./restFlow').PendingRest; nightsLeft: number; extraContagion: import('./contagion').ContagionSpec[] }
   /** Suite du pas maritime déjà écoulé. */
