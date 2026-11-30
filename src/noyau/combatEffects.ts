@@ -42,7 +42,11 @@ import { verdictApprentissage } from '../engine/grimoire';
 import { isMagicMissile } from '../engine/magic';
 import { applyFall } from '../engine/movement';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { sceneNpc } from './monde/sceneNpc';
+import { acteurOuPnjDeScene, ficheDuPnjDeScene, type EtatDesFichesDePnj } from './monde/sceneNpc';
+import {
+  refusDesSortsChoisis,
+  sortsImprimes,
+} from '../engine/sortsDuPnj';
 import { dialoguesDeLaScene } from './monde/scene';
 import {
   bestForTests,
@@ -57,6 +61,7 @@ import {
   socialPsychLines,
   testValue,
   refusPersonneNePeutTenter,
+  refusNePeutTenter,
 } from '../engine/skills';
 import { actorStatus, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux, tirerLaReactionAuStatut, type IssueDeReaction } from '../engine/social';
 import { cibleBrute, probabiliteDeReussite } from '../engine/tests';
@@ -158,6 +163,7 @@ import {
   idDeLaDernierePoussee,
   etapesDeLaFenetre,
   annoterEtapeDeLaFenetre,
+  libererLePnjHeberge,
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
 import { choiceStep, rollStep, hostStep, idDansLaSequence, monoStep, openBand, openChoice, openSequence, pousseSi, pushDie } from './rollSeam';
@@ -196,6 +202,7 @@ import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantageP
 import { poserLeGroupe } from './marcheDuGroupe';
 import { emporterLesObjets, normaliserLesAppuis } from './monde/poseDuDecor';
 import { nomDe } from '../engine/nom';
+import { compagnieParId, type AdversaireDuCombat } from './compagnies';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 /**
@@ -1694,17 +1701,43 @@ export function refusDOuvrirLeFlow(s: Jeu, flow: Flow): string | null {
 /** La rencontre `encounterId` de la scène courante. */
 export const rencontreDeLaScene = (s: Pick<Jeu, 'scene'>, encounterId: string) => s.scene?.encounters.find((e) => e.id === encounterId);
 
-/** Pourquoi le combat de la rencontre `encounterId` ne se lance pas : la scène n'a pas cette rencontre ; `null` sinon.
- *  Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. */
-export const refusDeLancerLeCombat = (s: Pick<Jeu, 'scene'>, encounterId: string): string | null =>
-  (rencontreDeLaScene(s, encounterId) ? null : t('combat.refus.rencontreInconnue', { id: encounterId }));
+/** Pourquoi le combat de la rencontre `encounterId` ne se lance pas, sous l'adversaire nommé `adversaire` : la scène n'a
+ *  pas cette rencontre ; la rencontre à `adversaire` sans adversaire nommé, ou l'inverse ; une compagnie inconnue, ou
+ *  celle du groupe ; un membre hors de sa réserve, en double ou mort ; aucun membre, ou plus que `tailleDuGroupe`.
+ *  `null` sinon. Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. #5252 */
+export function refusDeLancerLeCombat(
+  s: Pick<Jeu, 'scene' | 'compagnies' | 'compagnieDuGroupe' | 'tailleDuGroupe'>,
+  encounterId: string,
+  adversaire?: AdversaireDuCombat,
+): string | null {
+  const rencontre = rencontreDeLaScene(s, encounterId);
+  if (!rencontre) return t('combat.refus.rencontreInconnue', { id: encounterId });
+  if (!adversaire) return rencontre.adversaire ? t('combat.refus.adversaireAttendu', { id: encounterId }) : null;
+  if (!rencontre.adversaire) return t('combat.refus.adversaireSansEmplacement', { id: encounterId });
+  const compagnie = compagnieParId(s, adversaire.compagnie);
+  if (!compagnie) return t('combat.refus.compagnieInconnue', { id: adversaire.compagnie });
+  if (compagnie.id === s.compagnieDuGroupe) return t('combat.refus.compagnieDuGroupe', { id: compagnie.id });
+  if (!adversaire.membres.length) return t('combat.refus.adversaireVide');
+  if (adversaire.membres.length > s.tailleDuGroupe) return t('combat.refus.adversaireTropNombreux', { n: adversaire.membres.length, max: s.tailleDuGroupe });
+  const vus = new Set<string>();
+  for (const id of adversaire.membres) {
+    const membre = compagnie.reserve.find((m) => m.heros.id === id)?.heros;
+    if (!membre) return t('combat.refus.membreHorsReserve', { id, compagnie: compagnie.id });
+    if (vus.has(id)) return t('combat.refus.membreEnDouble', { name: nomDe(membre) });
+    if (membre.dead) return t('combat.refus.membreMort', { name: nomDe(membre) });
+    vus.add(id);
+  }
+  return null;
+}
 
-/** Le lanceur, le sort et la cible de l'effet `castSpell`, ou la raison qui l'empêche. PUR. */
+/** Le lanceur — un acteur en jeu ou le PNJ de scène hors rencontre (`acteurOuPnjDeScene`) —, le sort et la cible de
+ *  l'effet `castSpell`, ou la raison qui l'empêche. PUR. */
 function lancerDeLEffet(s: Jeu, e: Extract<Effect, { type: 'castSpell' }>): { caster: Combatant; spell: SpellData; target: Combatant } | { refus: string } {
-  const caster = actorIn(s, e.casterId);
+  const caster = acteurOuPnjDeScene(s, e.casterId);
   if (!caster) return { refus: t('eff.lanceurAbsent', { id: e.casterId }) };
   const spell = findSpellById(e.sort.id);
   if (!spell) return { refus: t('eff.sortAbsent', { id: e.sort.id }) };
+  if (!peutTenter(caster)) return { refus: refusNePeutTenter(caster, { action: spell.label }) };
   return { caster, spell, target: (e.targetId ? actorIn(s, e.targetId) : undefined) ?? caster };
 }
 
@@ -1746,9 +1779,10 @@ function priantDeLaPetitePriere(s: Pick<Jeu, 'party'>, e: Extract<Effect, { type
 
 /** Le soigneur de l'effet `medicalAid` : sa fiche, sa Guérison, son Bonus d'Intelligence et les actes qu'il pratique
  *  (`pratiqueLActe`), ou la raison qu'il ne soigne pas. LDB 09 l.30 ; LDB 10 l.184 ; LDB 75 ; PUR. */
-function soigneurDuSoinPayant(s: Pick<Jeu, 'scene' | 'campaignNarratif'>, e: Extract<Effect, { type: 'medicalAid' }>): MedicNpc | { refus: string } {
-  const npc = sceneNpc(s.scene, e.entityId.id, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif));
+function soigneurDuSoinPayant(s: EtatDesFichesDePnj, e: Extract<Effect, { type: 'medicalAid' }>): MedicNpc | { refus: string } {
+  const npc = ficheDuPnjDeScene(s, e.entityId.id);
   if (!npc) return { refus: t('eff.medecinSansPnj', { id: e.entityId.id || '(aucun)' }) };
+  if (!peutTenter(npc)) return { refus: refusNePeutTenter(npc, { skill: { id: HEAL_SKILL } }) };
   if (!possesses(npc, { id: HEAL_SKILL })) return { refus: t('eff.medecinSansCompetenceDeSoin', { name: nomDe(npc) }) };
   const acts = (e.acts ?? []).filter((a) => pratiqueLActe(npc, a.act));
   if (!acts.length) return { refus: t('eff.medecinSansActe', { name: nomDe(npc) }) };
@@ -2686,17 +2720,33 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const lancer = lancerDeLEffet(get(), e);
       if ('refus' in lancer) return void env.get().ecrireAuJournal(ligneDeTexte(lancer.refus));
       const { caster, spell, target } = lancer;
-      if (e.mode === 'forcerLaReussite') {
+      const forcer = e.mode === 'forcerLaReussite';
+      const missile = forcer ? null : refusDuMissileHorsCombat(get(), spell);
+      if (missile) return void refuserGeste(get, set, missile);
+      // Le PNJ de scène incante hébergé (`pnjHeberge`) : ses écritures et ses étapes le trouvent parmi les acteurs en jeu.
+      if (!actorIn(get(), caster.id)) set({ pnjHeberge: { combattant: caster } });
+      if (forcer) {
         // Exécuteur déclaré par `combatFlow` (table `lancerLeSortGaranti`). #98
         for (const line of tablesPosees().lancerLeSortGaranti(get, set, caster, target, spell.id)) env.get().ecrireAuJournal(line);
         env.get().ecrireAuJournal(ligneDeTexte(t('eff.rituelGaranti', { name: nomDe(caster), sort: spell.label })));
-        return;
-      }
-      const missile = refusDuMissileHorsCombat(get(), spell);
-      if (missile) return void refuserGeste(get, set, missile);
-      tablesPosees().lancerLeSort(get, set, caster, target, spell.id);
+      } else tablesPosees().lancerLeSort(get, set, caster, target, spell.id);
+      libererLePnjHeberge(get, set);
     },
-    refs: (e) => (e.casterId ? [] : [{ level: 'error', message: 'Effet Incanter : lanceur manquant' }]),
+    // Un PNJ de la scène incante de sa fiche : un sort que son profil imprime (`sortsImprimes`), sinon un sort des listes
+    // qu'elle ouvre (`refusDesSortsChoisis`) ; son Talent se juge à l'incantation (`refusDuLancer`).
+    refs: (e, ctx) => {
+      if (!e.casterId) return [{ level: 'error', message: 'Effet Incanter : lanceur manquant' }];
+      if (!ctx.entityIds.has(e.casterId)) return [];
+      const npc = ctx.npcSheet(e.casterId);
+      if (!npc) return [{ level: 'error', message: `Incanter → le PNJ « ${e.casterId} » n'a aucune fiche (ni réf de bestiaire, ni profil, ni preset)` }];
+      const imprimes = sortsImprimes(npc.porteurDeFiche);
+      const refus = !imprimes.length
+        ? refusDesSortsChoisis(npc, [e.sort.id])
+        : imprimes.includes(e.sort.id)
+          ? undefined
+          : t('sortsDuPnj.refus.horsImprimes', { sort: e.sort.id });
+      return refus ? [{ level: 'error', message: `Incanter → le PNJ « ${e.casterId} » : ${refus}` }] : [];
+    },
   },
 
   // ── Tests ──────────────────────────────────────────────────────────────

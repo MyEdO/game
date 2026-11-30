@@ -28,6 +28,7 @@ import { lireSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,7 +48,7 @@ const recit: string[] = [];
 function capterLeRecit(): void {
   recit.length = 0;
   banc.setState({
-    ecrireAuJournal: (msg: Parameters<JeuDuNoyau['ecrireAuJournal']>[0]) => { recit.push(...[msg].flat().map((e) => e.texte)); PUITS(msg); },
+    ecrireAuJournal: (msg: Parameters<JeuDuNoyau['ecrireAuJournal']>[0]) => { recit.push(...[msg].flat().map((e) => texteDe(e))); PUITS(msg); },
   } as never);
 }
 
@@ -217,7 +218,7 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
     ancienne.version = '225fba0c9c76d245';
     ancienne.data.sequence.parametres.table[0].min = -99;
     ancienne.data.sequence.parametres.table[2].max = 99;
-    expect(lireSave(JSON.stringify(ancienne))).toBe('autreFormat');
+    expect(lireSave(JSON.stringify(ancienne), null)).toBe('autreFormat');
   });
 
   const tableFermee = TORCHON.table!.map((ligne) => ligne.max === null ? { ...ligne, max: 105 } : ligne);

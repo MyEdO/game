@@ -19,6 +19,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { ligneDeTexte } from '../engine/journal';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -92,7 +93,7 @@ describe('deriveChapterRecap — le récap est une DIFFÉRENCE, pas un journal (
       objectifsSoldes: [{ id: 'o', text: 'Atteindre Altdorf' }],
       party: [hero('h1', 0)], lieux: ['Altdorf'],
     });
-    expect(r.chronique.map((l) => l.entree.texte)).toEqual(['Atteindre Altdorf']);
+    expect(r.chronique.map((l) => texteDe(l.entree))).toEqual(['Atteindre Altdorf']);
     expect(r.chronique[0].entree.ton).toBe('reussite');
     expect(r.lieux).toEqual(['Altdorf']);
   });

@@ -23,6 +23,7 @@ import type { Combatant } from '../engine/types';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { ligneDeTexte } from '../engine/journal';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -136,7 +137,7 @@ describe('F — le dénouement d’un dé joué EN COMBAT se montre dans le jour
   it('F1 — combat OUVERT : la ligne est dans `battle.log`, et PAS dans `state.journal`', () => {
     ouvrirCombat();
     jouerSauvegarde(6);
-    expect(logDeCombat().map((e) => e.entree.texte).join(' | '), 'la ligne du dé se lit là où le joueur regarde')
+    expect(logDeCombat().map((e) => texteDe(e.entree)).join(' | '), 'la ligne du dé se lit là où le joueur regarde')
       .toMatch(/Ilyanwe la Voilée ignore le coup — sauvegarde 1d10 : 6 ≥ Protection \(6\+\) du Dôme\./);
     expect(banc.getState().journal, 'rien ne part au journal d’exploration pendant un combat').toEqual([]);
   });
@@ -150,14 +151,14 @@ describe('F — le dénouement d’un dé joué EN COMBAT se montre dans le jour
 
   it('F1 — HORS combat : la MÊME étape écrit au `journal` (il n’y a pas d’autre surface)', () => {
     jouerSauvegarde(6);
-    expect(banc.getState().journal.map((e) => e.texte).join(' | ')).toContain('ignore le coup');
+    expect(banc.getState().journal.map((e) => texteDe(e)).join(' | ')).toContain('ignore le coup');
     expect(banc.getState().battle).toBeNull();
   });
 
   it('F1’ — dé POSÉ en combat : l’entrée de `battle.log` porte `deFixe`', () => {
     ouvrirCombat();
     jouerSauvegarde(6);
-    expect(logDeCombat().find((e) => e.entree.texte.includes('sauvegarde'))!.entree, 'la transparence du dé posé ne se perd pas en passant au journal de combat')
+    expect(logDeCombat().find((e) => texteDe(e.entree).includes('sauvegarde'))!.entree, 'la transparence du dé posé ne se perd pas en passant au journal de combat')
       .toMatchObject({ deFixe: true });
   });
 

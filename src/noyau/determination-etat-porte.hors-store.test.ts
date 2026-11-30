@@ -18,6 +18,7 @@ import { hasCondition } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -45,13 +46,13 @@ function preparer(): Combatant {
 }
 
 const vivant = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
-const journal = (): string[] => banc.getState().battle!.log.map((e) => e.entree.texte);
+const journal = (): string[] => banc.getState().battle!.log.map((e) => texteDe(e.entree));
 
 /** Joue les hooks de fin de Round et rend les lignes de journal émises. */
 function finDeRound(): string[] {
   const lignes: string[] = [];
   const battle = banc.getState().battle!;
-  const ctx: CombatHookCtx = { get: banc.getState, set: banc.setState, battle, sink: (e) => lignes.push(e.texte) };
+  const ctx: CombatHookCtx = { get: banc.getState, set: banc.setState, battle, sink: (e) => lignes.push(texteDe(e)) };
   runCombatHooks('onRoundEnd', ctx);
   return lignes;
 }

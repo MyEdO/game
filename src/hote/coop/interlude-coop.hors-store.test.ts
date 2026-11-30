@@ -106,7 +106,7 @@ describe('Interlude en coop : l’invité est refusé sur le héros d’un autre
     guest.sendIntent('solderLaFaveur', [hote.id, `faveur-${hote.id}`]);
     guest.sendIntent('menerLActionDeBataille', [hote.id, prepaDe(hote)]);
     expect(JSON.stringify([banc.getState().interlude, banc.getState().favors, banc.getState().pendingActivity])).toBe(avant);
-    expect(banc.getState().journal.map((e) => e.texte).slice(journal)).toEqual([]);
+    expect(banc.getState().journal.map((e) => (e.sorte === 'ligne' ? e.texte : null)).slice(journal)).toEqual([]);
     expect(refusRecus).toEqual(Array(5).fill(t('coop.intentRefused')));
   });
 });

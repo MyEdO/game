@@ -95,6 +95,7 @@ import { METRES_PER_LEVEL } from './monde/relief';
 import {
   entityKindSchema,
   PIECES_DE_LA_SCENE,
+  POINTS_D_ENTREE_DE_LA_SCENE,
   refusDeLEntite,
   sceneSchema,
   typeNonNomme,
@@ -1047,12 +1048,14 @@ export function renameEntry(scene: Scene, from: string, to: string): Scene {
   return { ...scene, entryPoints };
 }
 
-/** Renomme une entrée et tous les points d'arrivée qui la désignent avec sa scène. */
+/** Renomme une entrée, ses références dans la portée des points d'entrée de sa scène, jugées sous `cat` (#5252), et tous
+ *  les points d'arrivée qui la désignent avec sa scène. */
 export function renommeEntreeDuProjet(projet: ProjetDEdition, sceneId: string, de: string, vers: string, cat: Catalogue): ProjetDEdition {
   const scene = DOCUMENTS.scene.lire(projet, sceneId);
   if (!scene) return projet;
   const renommee = renameEntry(scene, de, vers);
   if (renommee === scene) return projet;
+  const ancres = jugerSousCatalogue(cat, () => sitesDeLaPortee(sceneSchema, scene, POINTS_D_ENTREE_DE_LA_SCENE)).filter((site) => site.id === de);
   const sites = sitesVisantLaScene(projet, sceneId, cat).flatMap(({ chemin, parCle }) => {
     const [champ, identifiant] = chemin.slice(-2);
     if (parCle || champ !== 'scene' || identifiant !== 'id') return [];
@@ -1062,7 +1065,7 @@ export function renommeEntreeDuProjet(projet: ProjetDEdition, sceneId: string, d
       ? [{ chemin: [...parent, 'entry'], parCle: false, id: de }]
       : [];
   });
-  return reecritSitesDuProjet(DOCUMENTS.scene.ecrire(projet, sceneId, renommee), sites, vers.trim());
+  return reecritSitesDuProjet(DOCUMENTS.scene.ecrire(projet, sceneId, reecritSites(renommee, ancres, vers.trim())), sites, vers.trim());
 }
 
 /** Crée un trigger sur `rect`, à l'étage `z` (id frais). */

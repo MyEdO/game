@@ -12,6 +12,7 @@ import { avecRencontres } from './monde/encounterAuthoring';
 import { emptyScene } from './monde/scene';
 import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
 import type { WorldMap } from './worldMap';
+import { texteDe } from '../engine/journal.testkit';
 
 const carte: WorldMap = {
   id: 'carte-test', label: 'Traversée',
@@ -105,7 +106,7 @@ it.each([
   const interrompu = get().travelPlan!;
   expect(interrompu.log ?? []).toEqual([]);
   expect(get().vessel?.daysToEvent).toBe(compteur - 1);
-  const lignesAuCombat = interrompu.sea!.lines.map((e) => e.texte);
+  const lignesAuCombat = interrompu.sea!.lines.map((e) => texteDe(e));
   const pvAuCombat = interrompu.procesVerbal ?? [];
   expect(lignesAuCombat.filter((l) => l === t('sv.lookoutKo'))).toHaveLength(1);
   expect(lignesAuCombat.filter((l) => l === lignePanne)).toHaveLength(vapeur ? 1 : 0);
@@ -136,9 +137,9 @@ it.each([
   expect(entreesDuPremierJour.slice(0, pvAuCombat.length)).toEqual(pvAuCombat);
   expect(premierSoir.procesVerbal ?? []).toEqual([]);
   for (const ligne of new Set(lignesAuCombat)) {
-    expect(premierJour.lines.filter((l) => l.entree.texte === ligne)).toHaveLength(lignesAuCombat.filter((l) => l === ligne).length);
+    expect(premierJour.lines.filter((l) => texteDe(l.entree) === ligne)).toHaveLength(lignesAuCombat.filter((l) => l === ligne).length);
   }
-  expect(premierJour.lines.filter((l) => l.entree.texte.startsWith(prefixeMeteo))).toHaveLength(1);
+  expect(premierJour.lines.filter((l) => texteDe(l.entree).startsWith(prefixeMeteo))).toHaveLength(1);
 
   get().fenetreValider('repos');
   banc.reprendreTout();
@@ -148,8 +149,8 @@ it.each([
   expect([deuxiemeSoir.sea!.daysAtSea, get().vessel?.daysToEvent, deuxiemeSoir.log?.length]).toEqual([2, compteur - 2, 2]);
   const [jourConserve, lendemain] = deuxiemeSoir.log!;
   expect(jourConserve).toEqual(premierJour);
-  expect(lendemain.lines.filter((l) => l.entree.texte.startsWith(prefixeMeteo))).toHaveLength(1);
-  expect(lendemain.lines.filter((l) => l.entree.texte === t('sv.lookoutKo') || l.entree.texte === lignePanne)).toEqual([]);
+  expect(lendemain.lines.filter((l) => texteDe(l.entree).startsWith(prefixeMeteo))).toHaveLength(1);
+  expect(lendemain.lines.filter((l) => texteDe(l.entree) === t('sv.lookoutKo') || texteDe(l.entree) === lignePanne)).toEqual([]);
   for (const entree of entreesDuPremierJour) expect(lendemain.entries).not.toContainEqual(entree);
 });
 
@@ -189,6 +190,6 @@ it('#4574 — au recap du jour de mer, la contraction du mal de mer garde le ton
   expect(get().pendingRest, 'la journée ouvre sa halte').toBeTruthy();
   const [jour] = get().travelPlan!.log!;
   const texte = t('sv.seasickGot', { name: nomDe(heros) });
-  const contraction = jour.lines.filter((l) => l.entree.texte === texte);
+  const contraction = jour.lines.filter((l) => texteDe(l.entree) === texte);
   expect(contraction.map((l) => l.entree), 'une contraction, au ton de son issue').toEqual([{ sorte: 'ligne', texte, ton: 'echec' }]);
 });

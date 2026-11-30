@@ -17,21 +17,21 @@ import type { EffectTrigger } from '../engine/flowCore';
 import type { RNG } from '../engine/dice';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { EntreeDuJournal } from '../engine/journal';
+import type { Combatant } from '../engine/types';
 
 /** Déclencheurs portés par l'HORLOGE de campagne (≠ cycle de combat). */
 export type ClockTrigger = Extract<EffectTrigger, 'onDayStart' | 'onWake'>;
 
 /**
- * Déclenche `trigger` sur chaque héros VIVANT du groupe, dans l'ordre du groupe (ordre FIGÉ →
+ * Déclenche `trigger` sur chaque héros VIVANT de `porteurs`, dans leur ordre (ordre FIGÉ →
  * déroulé RNG déterministe). EARLY-OUT par porteur quand aucune de ses sources ne porte ce
  * déclencheur (coût nul pour la quasi-totalité des héros — patron `fireOwnTestFailed`).
  * Renvoie les lignes produites, que l'appelant range dans le bilan du jour.
  */
-export function fireClockTriggers(get: Get, trigger: ClockTrigger, ctx: { rng: RNG; set?: SetFn }): { entree: EntreeDuJournal; actorId: string }[] {
+export function fireClockTriggers(get: Get, trigger: ClockTrigger, ctx: { rng: RNG; set?: SetFn }, porteurs: readonly Combatant[]): { entree: EntreeDuJournal; actorId: string }[] {
   const lines: { entree: EntreeDuJournal; actorId: string }[] = [];
-  const { party, campaignNarratif } = get();
-  const resolveTrapping = objetDuNarratif(campaignNarratif);
-  for (const h of party) {
+  const resolveTrapping = objetDuNarratif(get().campaignNarratif);
+  for (const h of porteurs) {
     if (h.dead) continue;
     if (!effectSourcesOf(h, resolveTrapping).some((s) => s.effects.some((e) => e.trigger === trigger))) continue;
     lines.push(...fireTriggers(get, h, trigger, ctx).map((entree) => ({ entree, actorId: h.id })));

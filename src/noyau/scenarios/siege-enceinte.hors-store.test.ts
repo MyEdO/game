@@ -25,6 +25,7 @@ import type { SceneEntity } from '../../noyau/monde/scene';
 import type { Weapon } from '../../engine/types';
 import { encounterDefSchema } from '../../data/schemas/defs-scenes/scene';
 import { findSiegeEngineById } from '../../data';
+import { texteDe } from '../../engine/journal.testkit';
 
 const scenarioConstruit = scenario.construire(idsDeTest);
 
@@ -155,7 +156,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
 
   it('annonce au lancement que les assaillants doivent abattre la herse pour forcer le passage', () => {
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest));
-    expect(banc.getState().journal.map((e) => e.texte)).toContainEqual(expect.stringContaining(
+    expect(banc.getState().journal.map((e) => texteDe(e))).toContainEqual(expect.stringContaining(
       "les assaillants ne peuvent forcer le passage — le tunnel de la porte — qu'une fois la herse abattue.",
     ));
   });

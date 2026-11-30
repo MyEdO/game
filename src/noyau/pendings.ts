@@ -1684,6 +1684,8 @@ export type Cloture =
   | { verbe: 'effetsProgrammes'; restants: ScheduledEffect[] }
   | { verbe: 'reprendreEntretienDesRounds'; reprise: import('./outOfCombatUpkeep').RepriseEntretienDesRounds }
   | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLesRounds?: true }
+  /** L'opération armée après le Round de sa passe (`medicFlow.poursuivreLOperation`, LDB 12 l.172). */
+  | { verbe: 'poursuivreLOperation' }
   /** Suite d'une nuit de repos dont les Rounds sont joués (`openRestNight`). */
   | { verbe: 'reprendreLaNuit'; p: import('./restFlow').PendingRest; nightsLeft: number; extraContagion: import('./contagion').ContagionSpec[] }
   /** Suite du pas maritime déjà écoulé. */
@@ -1795,6 +1797,9 @@ export interface CascadeStepMeta {
   /** Trait psy qu'acquiert le porteur d'une étape `cibleAcquise` (ADE II 09 l.9, l.15), envers la Cible choisie
    *  (`noyau/cibleAcquise.ts`). */
   psychAcquis?: TypeAcquis;
+  /** Semaine du train de vie (`SemaineJugee.semaine`) qu'une étape `reglementDuTrainDeVie` offre de régler
+   *  (`noyau/trainDeVie.ts`). LDB 08 l.97-99 */
+  semaineARegler?: number;
   /** Feuille d'ops SUSPENDUE d'une étape `personneChoisie` (VDM 10 l.327) : jouée, Traits psy `envers` la
    *  personne désignée (`noyau/personneChoisie.fluxDEnvers`), quand le décideur a choisi. */
   feuilleEnvers?: Flow;

@@ -738,9 +738,9 @@ export interface ActiveEffect {
   apAll?: number;
   /** PA temporisés à une Localisation précise (op `ap` avec `loc`) — lus par effectiveArmourAt. */
   apAt?: Partial<Record<HitLocation, number>>;
-  /** Modificateur TEMPORAIRE de Standing (op `statusMod` — LDB 23 l.228-234 « Réputation » : +1/+2/−1
-   *  « pour la prochaine aventure »). Composé par `actorStatus` (engine/social.ts). `duration` porte
-   *  presque toujours `{scale:'adventure'}` (purgé à l'interlude SUIVANT). */
+  /** Points de Standing ajoutés au Statut tenu, composés par `actorStatus` (engine/social.ts) : op `statusMod`,
+   *  `{scale:'adventure'}` (LDB 23 l.228-234) ; Standing perdu à conserver les apparences, `{scale:'permanent'}`
+   *  (`EFFET_DES_APPARENCES`, LDB 08 l.97-101). */
   statusMod?: number;
   /** Jeton d'INVERSION de Test CONSOMMABLE « pour votre prochaine aventure » (op `grantReverseToken` —
    *  LDB 23 l.209 « Entraînement au Combat »/l.218 « Observer une cible ») : une UTILISATION, retirée à
@@ -1302,7 +1302,7 @@ export interface Combatant {
    *  d'incantation (LDB 46 l.107-111, une possession/dépense de personnage), Tests de fin de combat
    *  Maladie/Corruption (LDB 18 l.5 « la plupart des Personnages » ; LDB 20 l.14/206 « Personnage »), Terreurs
    *  subies de la Phobie du noir (ADE II 09 l.9).
-   *  Un héros du groupe l'est implicitement. Un combattant apparu depuis une fiche peut l'être
+   *  Un héros l'est implicitement (`estUnHeros`, quel que soit son camp). Un combattant apparu depuis une fiche peut l'être
    *  explicitement (`CreatureData.followsCharacterRules` ou `CustomStatblock.followsCharacterRules`),
    *  quel que soit son camp. Prédicat : `followsCharacterRules` (engine/relations.ts). */
   followsCharacterRules?: boolean;
@@ -1311,7 +1311,8 @@ export interface Combatant {
    *  clé de résolution de l’apparence (« plus de label » : on ne re-résout plus par `name`). */
   creatureId?: string;
   /** Le porteur de fiche dont ce combattant a été spawné (`noyau/monde/spawn.spawnEnemy`, #1882) — ce qui le
-   *  re-spawne à l'identique (`scheduleRespawn ref:'self'`). Absent : un héros, né de sa création. */
+   *  re-spawne à l'identique (`scheduleRespawn ref:'self'`). Absent : un héros, né de sa création, ou un objet
+   *  inanimé (`isInanimate`) ; la conjonction des deux est `estUnHeros` (engine/relations.ts). */
   porteurDeFiche?: import('./statblock').PorteurDeFiche;
   /** Coque/navire (`bodyShape:'vehicule'`) : `id`s des Combattants d'ÉQUIPAGE exposés à bord (MDG 14).
    *  Un Critique « Équipage » et les Éclats reviennent à ces marins (Critiques de personnage / Dégâts). */
@@ -1606,6 +1607,8 @@ export interface Combatant {
   /** Ivresse (LDB 09 l.471-487) : échecs de Résistance à l'alcool (−10/échec aux CC/CT/Ag/Dex/Int, lus
    *  par `drunkCharPenalties`) + seuil d'Ivresse + résultat du Tableau. Absent = sobre. */
   drunk?: import('./drunkenness').DrunkState;
+  /** Compte de la semaine du train de vie (règle `conserver-les-apparences`). Absent = aucun compte ouvert. LDB 08 l.93-101 */
+  trainDeVie?: import('./trainDeVie').TrainDeVie;
   /** Immunités acquises (Vérole Urticante guérie — LDB 20 l.127-129) : maladies inattrapables à nouveau. */
   diseaseImmunities?: string[];
   /** Pénalité RÉSIDUELLE (magnitude ≥ 0) aux Tests de Résistance-aux-maladies APRÈS la fin d'une maladie

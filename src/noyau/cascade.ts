@@ -24,6 +24,9 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { Applique, FaitApplique } from '../engine/faits';
+import { sortieDeRencontre } from '../engine/persistence';
+import { ficheDuPnjDeScene } from './monde/sceneNpc';
+import { garderLesFichesDesPnj } from './combatPlacement';
 import type { Combatant, Difficulty } from '../engine/types';
 import { sommeDesModificateursDR } from '../engine/combat';
 import { roll, d100, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
@@ -1566,12 +1569,31 @@ export function resumeSuspendedCascade(get: Get, set: Set): boolean {
 }
 
 /** LA REPRISE PARTAGÉE de la pile (#942 L1, #4006) : hors combat et slot libre, la tête de `suspendedCascades`
- *  revient (`resumeSuspendedCascade`). Une séquence parquée par `lancerLeCombat` reste au teardown du combat
- *  (`sortiesDIssueDeCombat`). Lue par la clôture de cascade (`dispatchCascadeDone`), par la sortie d'hôte
- *  (`sortirDeLHote`) et par le pilote immédiat qui vient de parquer sa séquence sous ce qu'un applier a ouvert
- *  (`piloteImmediat`). */
+ *  revient (`resumeSuspendedCascade`), puis le PNJ hébergé que plus rien ne porte sort (`libererLePnjHeberge`). Une
+ *  séquence parquée par `lancerLeCombat` reste au teardown du combat (`sortiesDIssueDeCombat`). Lue par la clôture de
+ *  cascade (`dispatchCascadeDone`), par la sortie d'hôte (`sortirDeLHote`) et par le pilote immédiat qui vient de
+ *  parquer sa séquence sous ce qu'un applier a ouvert (`piloteImmediat`). */
 export function reprendreLaPile(get: Get, set: Set): void {
-  if (!enSortieDHote.has(get) && !get().battle && !get().pendingCascade) resumeSuspendedCascade(get, set);
+  if (enSortieDHote.has(get)) return;
+  if (!get().battle && !get().pendingCascade) resumeSuspendedCascade(get, set);
+  libererLePnjHeberge(get, set);
+}
+
+/** LA SORTIE UNIQUE du PNJ hébergé (`pnjHeberge`) : il quitte les acteurs en jeu quand plus rien ne le porte — ni
+ *  l'incantation (`pendingCast`), ni une étape de la séquence au slot ou en pile (`porteursDeLEtape`), Colère des dieux
+ *  et Test qui la suit compris —, et sa fiche se garde (`garderLesFichesDesPnj`) au sortir de cette rencontre
+ *  (`sortieDeRencontre`), comme la cible d'une série d'attaques subies (`fermerLaSerieSubie`). #5166 #2333 */
+export function libererLePnjHeberge(get: Get, set: Set): void {
+  const s = get();
+  const heberge = s.pnjHeberge?.combattant;
+  if (heberge === undefined || s.pendingCast?.casterId === heberge.id) return;
+  if ([s.pendingCascade, ...s.suspendedCascades].some((c) => c?.participants.some((st) => porteursDeLEtape(st).includes(heberge.id)))) return;
+  set({ pnjHeberge: null });
+  const avant = ficheDuPnjDeScene(get(), heberge.id);
+  if (!avant) return;
+  const sortie: Applique = { lignes: [], faits: [] };
+  garderLesFichesDesPnj(get, set, [sortieDeRencontre(avant, heberge, sortie)]);
+  if (sortie.lignes.length) get().ecrireAuJournal(sortie.lignes);
 }
 
 /** La séquence du slot est celle d'un pilote À CONTEXTE, hors combat (#4075) : la condition sous laquelle

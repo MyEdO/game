@@ -14,6 +14,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { lieuEnVue } from './lieuEnVue';
 import { DESIGNATIONS } from './designations';
 import { t } from '../i18n';
+import { texteDe } from '../engine/journal.testkit';
 
 function scene(id: string): Scene {
   const s = emptyScene('scene-test', 6, 6);
@@ -37,7 +38,7 @@ const worldMap: WorldMap = {
 
 let banc: Banc;
 const g = () => banc.getState();
-const dernier = () => g().journal[g().journal.length - 1]?.texte;
+const dernier = () => texteDe(g().journal[g().journal.length - 1]);
 
 describe('le choix `ecranDuLieu.entrer`', () => {
   beforeEach(() => {

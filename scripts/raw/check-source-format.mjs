@@ -26,7 +26,8 @@
 //
 // LIVRE SANS FOLIO IMPRIMÉ (#3884) : la liste de découpe d'un document qui n'imprime AUCUN folio le
 // DÉCLARE (`sansFolio`, lu par `_lib.mjs#sansFolioDe`) ; la famille `sans-folio` ne juge alors aucun de
-// ses chapitres. Un livre sans cette déclaration est jugé chapitre par chapitre.
+// ses chapitres. Un livre sans cette déclaration est jugé chapitre par chapitre, sauf un chapitre SANS
+// ligne de contenu (`_lib.mjs#premiereLigneDeContenu`, #5224) : rien à y adresser, il n'est pas jugé.
 //
 // STOCK NOMINATIF (`scripts/raw/source-format-stock.json`, régime #1711) : une ENTRÉE par
 // (famille, FICHIER, détail), clé `famille :: fichier :: ref :: occurrence`
@@ -84,7 +85,18 @@ import {
   titreDuFichier,
 } from '../../src/data/schemas/source/decoupe.ts'
 import { estLigneDeTitre, ouvreSur } from './lib/titres.mjs'
-import { decoupeDe, livreDuDossier, livresATitres, livresDecoupes, niveauDeSectionDe, nomsDeLaListe, ongletsDe, REGISTRE_LIVRES, sansFolioDe } from './_lib.mjs'
+import {
+  decoupeDe,
+  livreDuDossier,
+  livresATitres,
+  livresDecoupes,
+  niveauDeSectionDe,
+  nomsDeLaListe,
+  ongletsDe,
+  REGISTRE_LIVRES,
+  sansFolioDe,
+  premiereLigneDeContenu,
+} from './_lib.mjs'
 import { exemptionsFausses, mobilierDuDossier } from './lib/mobilier.mjs'
 import { sitesDeTitresSoudes } from './lib/titres-soudes.mjs'
 import { MARQUE, titresDeNiveau } from './lib/titres-de-niveau.mjs'
@@ -254,8 +266,13 @@ export function sitesDuDossier(dir, fichiers, liste = null, sansFolio = false) {
     if (forme) site('ligne1-hors-format', nom, forme)
   }
 
-  // (2) chapitre SANS aucune ancre `data-folio` : rien n'y est adressable au folio imprimé.
-  if (!sansFolio) for (const { nom, texte } of chapitres) if (!/data-folio/.test(texte)) site('sans-folio', nom, 'aucune ancre data-folio')
+  // (2) chapitre à contenu SANS aucune ancre `data-folio` : rien n'y est adressable au folio imprimé.
+  // Un chapitre sans ligne de contenu n'a rien à adresser (#5224).
+  if (!sansFolio) {
+    for (const { nom, texte } of chapitres) {
+      if (!/data-folio/.test(texte) && premiereLigneDeContenu(texte.split('\n')) >= 0) site('sans-folio', nom, 'aucune ancre data-folio')
+    }
+  }
 
   // (3) ancres SEULES sur leur ligne : la forme « scan/folio », qui casse l'adressage au texte
   // (l'ancre ne préfixe plus le paragraphe qu'elle ouvre).

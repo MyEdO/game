@@ -23,6 +23,7 @@ import { battleActivityById, battlePrepEntries, preJetDePreparation, refusDePrep
 import type { Combatant, Difficulty, ItemInstance } from '../engine/types';
 import type { ActivityDef } from '../engine/activities';
 import { pratiquer } from './interlude.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -141,7 +142,7 @@ function ouvrir(id: string, prepare?: (b: Banc) => void, seed?: number, instruit
   const preJet = preJetDActivite(b.getState(), h.id, def, cibles);
   const journal = b.getState().journal.length;
   geste(b, h.id, def, cibles);
-  return { b, h: héros(b, h.id), preJet, pa: b.getState().pendingActivity, dit: b.getState().journal.map((e) => e.texte).slice(journal) };
+  return { b, h: héros(b, h.id), preJet, pa: b.getState().pendingActivity, dit: b.getState().journal.map((e) => texteDe(e)).slice(journal) };
 }
 
 /** Le jet posé et le pré-jet confrontés à l'oracle : Test, valeur, Difficulté et modificateurs. */

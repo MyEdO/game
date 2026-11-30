@@ -2,7 +2,8 @@
  * LA FICHE d'une entité de scène — projection UNIQUE `SceneEntity` → `Combatant`, lue par le spawn de
  * rencontre (`combatSlice`), la Psychologie à la rencontre (`encounterPsychFlow`) et tous les flux qui
  * font JOUER un PNJ hors combat (table de taverne, marchandage, billet, infirmerie payante). Un PNJ a UNE
- * fiche, quelle que soit la porte par laquelle la partie le rencontre (#1882).
+ * fiche, quelle que soit la porte par laquelle la partie le rencontre (#1882), et ce que la partie écrit sur elle se garde
+ * (`ficheDuPnjDeScene`, #2333).
  */
 import { nomDe } from '../../engine/nom';
 import type { Combatant } from '../../engine/types';
@@ -12,11 +13,12 @@ import { idDuCorps, type Scene, type SceneEntity } from './scene';
 import { spawnEnemy } from './spawn';
 import type { PorteurDeFiche } from '../../engine/statblock';
 import { parcoursDe } from '../../engine/pnjDeCarriere';
-import { nomDePreset, presetDuNarratif, resolvePresetCreature, type ResolveurDePreset } from './resolveursDuNarratif';
+import { nomDePreset, objetDuNarratif, presetDuNarratif, resolvePresetCreature, type ResolveurDePreset } from './resolveursDuNarratif';
 import type { NomDIndividu } from '../../engine/psych/ciblage';
 import type { SansMarqueNonAffichable } from '../../i18n/playerText';
 import type { Jeu } from '../etat';
-import { inBattleId } from './combatants';
+import { actorIn, inBattleId, rencontreEngagee } from './combatants';
+import { ficheSousLaGardee } from '../../engine/persistence';
 import { typeNonNomme } from '../../data/schemas/defs-scenes/scene';
 import { findCreatureById, findFicheDeVehicule, findSiegeEngineById, findSpeciesById, isNamed, profilsStandard, sexeDuPorteur } from '../../data';
 import { raceKeySchema, type RaceKey, type Sexe } from '../../data/schemas/grammaire/valeurs';
@@ -138,28 +140,59 @@ export function pnjAuPreset(presetId: string, id: string, presetDe: ResolveurDeP
   return preset && spawnEnemy({ presetCreature: preset.creature, presetId }, id, { x: 0, y: 0 }, { appearance: preset.apparence, resolveTrapping });
 }
 
-/**
- * LE PNJ DE SCÈNE derrière un id, hors combat — sa fiche, la MÊME que `ficheDEntite`. `undefined` quand l'id ne désigne aucun `personnage`, ou un personnage sans fiche : chaque
- * lecteur le DIT (refus nommé de l'infirmerie, faute de `validateScene`).
- *
- * DETTE DITE (#1279 S4-c, décision d'architecture commissionnée à part) : cette dérivation est
- * ÉPHÉMÈRE. Il n'existe aucun registre de Combatants persistants hors combat (`actorIn` =
- * `battle.combatants ?? party`, `noyau/monde/combatants.ts`), donc ce que la partie ÉCRIRAIT sur cette
- * fiche — un État d'attrition (`SequenceRoundOps.attrition`, appliqué par `sequenceRoundOps` sur des
- * porteurs résolus par `actorIn`), un mouvement de bourse (`creditBourse`/`debitBourse` écrivent
- * dans `party`) — ne s'y déposerait pas. Le lot S4-b est donc en LECTURE SEULE : le PNJ joue de sa
- * fiche, il n'en subit rien. Aucune simulation ne comble ce trou.
- */
-export function sceneNpc(scene: Scene | null | undefined, id: string, presetDe: ResolveurDePreset, resolveTrapping?: TrappingResolver): Combatant | undefined {
+/** La fiche que le DOCUMENT de `scene` donne au personnage `id` (`ficheDuPersonnage`), sans ce que la partie a écrit
+ *  sur lui : l'éditeur, la validation et les lectures de libellé. `undefined` quand l'id ne désigne aucun `personnage`, ou
+ *  un personnage sans fiche. */
+export function sceneNpc(scene: Pick<Scene, 'entities'> | null | undefined, id: string, presetDe: ResolveurDePreset, resolveTrapping?: TrappingResolver): Combatant | undefined {
   const ent = scene?.entities.find((e) => e.id === id);
   return ent && ficheDuPersonnage(ent, presetDe, resolveTrapping);
 }
 
-/** Les fiches des personnages de la scène qui veillent les malades (`SceneEntity.veilleLesMalades`) ; un veilleur sans
- *  fiche n'en rend aucune (sa faute est dite par `validateScene`). LDB 09 l.265 */
-export function veilleursDeLaScene(scene: Scene | null | undefined, presetDe: ResolveurDePreset, resolveTrapping?: TrappingResolver): Combatant[] {
-  return (scene?.entities ?? []).flatMap((e) => {
-    const veilleur = e.kind === 'personnage' && e.veilleLesMalades ? ficheDuPersonnage(e, presetDe, resolveTrapping) : undefined;
+/** Ce que lit la fiche d'un PNJ de scène : la scène, son narratif, le PNJ hébergé et le registre des fiches. */
+export type EtatDesFichesDePnj = Pick<Jeu, 'campaignNarratif' | 'pnjHeberge' | 'fichesDesPnj'> & { scene: Pick<Scene, 'id' | 'entities'> | null };
+
+/** `registre` où chaque fiche de `fiches` est gardée sous la scène `sceneId`, à la place de la précédente : une NOUVELLE
+ *  référence. */
+export function registreAvecLesFiches(registre: Jeu['fichesDesPnj'], sceneId: string, fiches: readonly Combatant[]): Jeu['fichesDesPnj'] {
+  const ids = new Set(fiches.map((c) => c.id));
+  return [...registre.filter((g) => g.sceneId !== sceneId || !ids.has(g.fiche.id)), ...fiches.map((c) => ({ sceneId, fiche: structuredClone(c) }))];
+}
+
+/**
+ * LA FICHE DU PNJ DE SCÈNE `id`, partout où la partie le lit : le PNJ hébergé le temps de son incantation
+ * (`pnjHeberge`) ; sinon la fiche dérivée de son entité (`ficheDuPersonnage`) sous ce que la partie a écrit sur lui
+ * (`fichesDesPnj`, `ficheSousLaGardee`), sa place sur la grille restant celle de l'entité. Une copie à
+ * chaque lecture. `undefined` quand l'id ne désigne aucun `personnage` de la scène, ou un personnage sans fiche : chaque
+ * lecteur le DIT. #2333
+ */
+export function ficheDuPnjDeScene(s: EtatDesFichesDePnj, id: string): Combatant | undefined {
+  if (s.pnjHeberge?.combattant.id === id) return structuredClone(s.pnjHeberge.combattant);
+  const derivee = sceneNpc(s.scene, id, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif));
+  const gardee = derivee && s.fichesDesPnj.find((g) => g.sceneId === s.scene?.id && g.fiche.id === id);
+  return gardee ? ficheSousLaGardee(derivee, gardee.fiche) : derivee;
+}
+
+/** La fiche du PNJ de scène `ent` (`ficheDuPnjDeScene`) ; lève `FicheAbsente` s'il n'en porte aucune de résoluble
+ *  (`ficheDEntite`). */
+export function ficheExigeeDuPnjDeScene(s: EtatDesFichesDePnj, ent: SceneEntity): Combatant {
+  return ficheDuPnjDeScene(s, ent.id) ?? ficheDEntite(ent, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif));
+}
+
+/** Le PNJ de scène `id` hors rencontre (`rencontreEngagee`), à sa fiche (`ficheDuPnjDeScene`). */
+export function pnjDeSceneHorsRencontre(s: EtatDesFichesDePnj & Pick<Jeu, 'battle' | 'serieSubie'>, id: string): Combatant | undefined {
+  return rencontreEngagee(s) ? undefined : ficheDuPnjDeScene(s, id);
+}
+
+/** L'acteur `id` de la partie (`actorIn`), sinon le PNJ de scène hors rencontre (`pnjDeSceneHorsRencontre`). */
+export function acteurOuPnjDeScene(s: Jeu, id: string): Combatant | undefined {
+  return actorIn(s, id) ?? pnjDeSceneHorsRencontre(s, id);
+}
+
+/** Les fiches des personnages de la scène qui veillent les malades (`SceneEntity.veilleLesMalades`,
+ *  `ficheDuPnjDeScene`) ; un veilleur sans fiche n'en rend aucune (sa faute est dite par `validateScene`). LDB 09 l.265 */
+export function veilleursDeLaScene(s: EtatDesFichesDePnj): Combatant[] {
+  return (s.scene?.entities ?? []).flatMap((e) => {
+    const veilleur = e.kind === 'personnage' && e.veilleLesMalades ? ficheDuPnjDeScene(s, e.id) : undefined;
     return veilleur ? [veilleur] : [];
   });
 }

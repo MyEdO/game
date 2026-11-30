@@ -50,6 +50,7 @@ import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { equipageApte, ecrireActeur, inBattleId } from './monde/combatants';
+import { reserveDuGroupe } from './compagnies';
 import { garanti } from '../lib/garanti';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { estCompetenceDePropulsion } from '../engine/propulsion';
@@ -249,6 +250,23 @@ function avecLEquipage(vessel: CampaignVessel, equipage: CampaignVessel['porteur
   };
 }
 
+/** Le héros vivant `h` en porteur de maladies : sa rangée de Résistance, sa Contraction, l'écriture de son état. */
+const porteurDuHeros = (h: Combatant, ecrire: () => void): PorteurABord => ({
+  id: h.id,
+  porteur: h,
+  rangee: { actor: h, ligne: { test: RESISTANCE } },
+  contraction: (diseaseId) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId) }),
+  ecrire,
+});
+
+/** Les porteurs qu'une Contraction connaît : ceux à bord (`porteursABord`), puis les membres vivants de la réserve de la
+ *  compagnie du groupe, que le repas de leur lieu expose (`runDailyUpkeep`). LDB 66 l.5 ; MyEdO/game#5302 */
+export function porteursDeMaladies(get: Get, set: SetFn): PorteurABord[] {
+  const reserve = reserveDuGroupe(get()).filter((m) => !m.heros.dead)
+    .map((m) => porteurDuHeros(m.heros, () => set(ecrireActeur(get(), m.heros.id, (h) => h))));
+  return [...porteursABord(get, set), ...reserve];
+}
+
 /**
  * Les PORTEURS DE MALADIES à bord du navire de campagne : les PJ vivants, puis l'équipage PNJ collectif
  * (`CampaignVessel.porteurDeLEquipage`) tant que son effectif présent (`shipboardSouls`) n'est pas nul. Chacun dit sa
@@ -261,13 +279,7 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
     party: [...e.party],
     ...(equipage && e.vessel ? { vessel: avecLEquipage(e.vessel, equipage) } : {}),
   }));
-  const pjs = s.party.filter((h) => !h.dead).map((h): PorteurABord => ({
-    id: h.id,
-    porteur: h,
-    rangee: { actor: h, ligne: { test: RESISTANCE } },
-    contraction: (diseaseId) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId) }),
-    ecrire: ecrire(),
-  }));
+  const pjs = s.party.filter((h) => !h.dead).map((h) => porteurDuHeros(h, ecrire()));
   if (!s.vessel || !shipboardSouls(s).crew) return pjs;
   const equipage: PorteurDeMaladies = { label: t('crew.lEquipage'), ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
   const rangee: BandPorteur = { monde: true, ligne: { test: RESISTANCE, valeur: rule('mer-resistance-de-l-equipage') } };
@@ -280,13 +292,13 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
   }];
 }
 
-/** Le verdict de la rangée `row` d'une bande de Contraction contre `diseaseId` : son porteur à bord
- *  (`porteursABord`) contracte sur échec, puis son état s'écrit. Rend le porteur et les lignes de la contraction ;
+/** Le verdict de la rangée `row` d'une bande de Contraction contre `diseaseId` : son porteur (`porteursDeMaladies`)
+ *  contracte sur échec, puis son état s'écrit. Rend le porteur et les lignes de la contraction ;
  *  rien sans porteur ni dé. LDB 20 l.25 ; MDG 14 l.208-209 */
 export function contracterABord(
   get: Get, set: SetFn, row: BatchParticipant, diseaseId: string, rng: RNG, opts?: { instant?: boolean },
 ): { porteur: PorteurDeMaladies; lignes: string[] } | undefined {
-  const aLui = porteursABord(get, set).find((p) => p.id === row.id);
+  const aLui = porteursDeMaladies(get, set).find((p) => p.id === row.id);
   if (!aLui || !row.result) return undefined;
   const lignes = applyContraction(aLui.porteur, diseaseId, row.result.success, rng, opts);
   aLui.ecrire();
@@ -636,7 +648,7 @@ function reglerLesSemaines(get: Get, set: SetFn, decision: string | null, week: 
   const bloc = { factorRolls: [] as MoraleRoll[], delta: 0, before: vessel.morale.score, after: vessel.morale.score, lines: [] as EntreeDuJournal[] };
   for (let w = vessel.morale.lastMoraleWeek + 1; w <= week; w++) {
     const out = resolveVesselWeek(vessel, partyMoneyTotal(get), decision, w, maladie, rng);
-    if (out.costBrass > 0) payFromGroup(get, set, fromBrass(out.costBrass), { purpose: 'gages équipage' });
+    if (out.costBrass > 0) payFromGroup(get, set, fromBrass(out.costBrass), { motif: 'gagesDEquipage' });
     vessel = out.vessel;
     set({ vessel });
     bloc.factorRolls.push(...out.factorRolls);

@@ -25,7 +25,7 @@ afterEach(fermerLaTable);
 /** Ce que `lire` lit de l'état que rejoue le fichier `texte`. */
 function lireLeTexte<T>(texte: string, lire: (etat: Jeu) => T): T {
   const { entete, gestes } = lireLeFichier(CATALOGUE, texte);
-  const r = rejouer(CATALOGUE, contenuDuCommun.tailleDuGroupe, entete, gestes);
+  const r = rejouer(CATALOGUE, contenuDuCommun, entete, gestes);
   try {
     return lire(r.partie.etat());
   } finally {

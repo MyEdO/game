@@ -24,7 +24,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema, type GatingDeStatut } from '../data/schemas/grammaire/valeurs';
 import { t } from '../i18n';
 import { absorberDans, constaterDans, emettreDans, type Applique, type FaitDEtat } from './faits';
-import { campOf } from './relations';
+import { campOf, estUnHeros } from './relations';
 import { rule } from './policy';
 import { groupAdvantage } from './advantagePool';
 import { bonus, effectiveChar, effectPool, retenirParPool, blessuresReconciliees } from './characteristics';
@@ -948,6 +948,11 @@ export function endOfRound(c: Combatant, rng: RNG, idNeuf: FabriqueDId, resolveT
   return log;
 }
 
+/** L'effet actif de `c` d'id `effectId`. */
+export function effetActif(c: Pick<Combatant, 'activeEffects'>, effectId: string): ActiveEffect | undefined {
+  return c.activeEffects?.find((e) => e.effectId === effectId);
+}
+
 /** Retire d'un combattant les ActiveEffect satisfaisant `pred`, en RÉVERSANT proprement leurs octrois
  *  (traits/ressources/armes accordés, Traits psy suspendus) — EXACTEMENT comme l'expiration naturelle.
  *  SOURCE UNIQUE du retrait d'effets actifs : expiration en Rounds (`tickDurations`), horloge, et
@@ -1107,7 +1112,7 @@ export function bleedDeathRoll(c: Combatant, rng: RNG): { died: boolean; log: En
  *  inanimé : AA 10 l.114, MDG 13 l.656, MSRC 07 l.74, EDOC 07 l.334. SOURCE UNIQUE (consommée par
  *  `isOutOfAction`, `endState` et la résolution de Blessure critique). */
 export function usesSuddenDeath(c: Combatant): boolean {
-  if (c.kind === 'heros') return false; // LDB 18 l.46 ; AA 07 l.67
+  if (estUnHeros(c) || campOf(c) === 'groupe') return false; // LDB 18 l.46 (PJ ; adversaires) ; AA 07 l.67
   if (isInanimate(c)) return false;
   const mode = rule('combat-mort-subite');
   if (mode === 'off') return false;

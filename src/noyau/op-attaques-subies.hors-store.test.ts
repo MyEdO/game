@@ -11,6 +11,7 @@ import { t } from '../i18n';
 import { humanizeOp } from './codex/humanize';
 import { parserSousCatalogue, jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { texteDe } from '../engine/journal.testkit';
 
 const rats = { type: 'statblock', label: 'Rats géants', char: { 'capacite-de-combat': 35 }, traits: [{ id: 'arme', value: 5 }] } as const;
 const attaques = { op: 'attaquesSubies', assaillant: { statblock: rats }, nombre: { dice: { n: 1, sides: 10 } } } as const;
@@ -28,7 +29,7 @@ describe('op `attaquesSubies`', () => {
 
   it('est inerte dans `applyOps` et rangée parmi les ops impures', () => {
     const op = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse(attaques));
-    expect(applyOps(combattantDeTest(), [op], { idNeuf: idsDeTest, rng: makeRNG(1) }).lignes.map((e) => e.texte)).toEqual([]);
+    expect(applyOps(combattantDeTest(), [op], { idNeuf: idsDeTest, rng: makeRNG(1) }).lignes.map((e) => texteDe(e))).toEqual([]);
     expect(flowHasImpureOp({ kind: 'effet', effet: { type: 'ops', ops: [op] } })).toBe(true);
   });
 

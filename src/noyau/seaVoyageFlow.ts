@@ -2773,7 +2773,7 @@ export function portRepairVessel(get: Get, set: Set): EntreeDuJournal[] {
     restaurees += passe.wounds; heures += passe.hours; prix += passe.costGold;
   }
   const cost = Math.ceil(prix);
-  payFromGroup(get, set, toMoney({ gold: cost }), { purpose: 'réparation navire' });
+  payFromGroup(get, set, toMoney({ gold: cost }), { motif: 'navire' });
   const repare = avecBlessuresDeCoque(get().vessel!, max, max);
   fixerLesCritiquesDuNavire(get, set, { ...repare, reparationTemporaire: undefined }, []);
   const jours = constructeur ? joursDuChantier(get, set, constructeur.duree, rng) : null;
@@ -3008,7 +3008,7 @@ const acheverLaReparationFluviale: CascadeApplier = (get, set, step, _hero, { st
   if (devis.refus) return { applique: { lignes: [ligneDeTexte(devis.refus)], faits: [] } };
   const n = Math.max(0, Math.min(tirees, devis.plafond));
   const prix = toMoney({ gold: n * devis.tarif });
-  if (prix.gold > 0 && !payFromGroup(get, set, prix)) {
+  if (prix.gold > 0 && !payFromGroup(get, set, prix, { motif: 'navire' })) {
     return { applique: { lignes: [ligneDeTexte(t('sv.yardTooExpensive', { cost: prix.gold }))], faits: [] } };
   }
   const permanente = n > 0 || plafondReparation === 0 || devis.tarif === 0;
@@ -3035,7 +3035,7 @@ export function portCareenVessel(get: Get, set: Set): EntreeDuJournal[] {
   if (devis.refusCarenage) { refuserGeste(get, set, devis.refusCarenage); return []; }
   const { carenageGold: cost, carenagePct: pct } = devis;
   const costMoney = toMoney({ gold: cost });
-  if (cost > 0) payFromGroup(get, set, costMoney, { purpose: 'carénage navire' });
+  if (cost > 0) payFromGroup(get, set, costMoney, { motif: 'navire' });
   set({ vessel: { ...vessel, fouling: { ...vessel.fouling, level: 0 }, modificateurs: (vessel.modificateurs ?? []).filter((m) => m.jusqua !== 'carenage') } }); // MDG 15 l.185
   return [ligneDeTexte(t('sv.careened', { cost: cost ? t('sv.fragCareenCost', { cost, pct }) : '' }))];
 }
@@ -3088,7 +3088,7 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   const navire = garanti(vessel, 'vessel', 'navire du devis d’Amélioration');
   const { gold, enc, label } = devis;
   const jours = joursDuChantier(get, set, devis.duree, battleRng());
-  payFromGroup(get, set, toMoney({ gold }), { purpose: 'amélioration navire' });
+  payFromGroup(get, set, toMoney({ gold }), { motif: 'navire' });
   set({ vessel: { ...navire, upgrades: [...(navire.upgrades ?? []), { id: traitId, ...(units > 1 ? { value: units } : {}) }] } });
   get().avancerLeTemps(jours * MINUTES_PER_DAY);
   return [ligneDeTexte(t('sv.upgradeInstalled', { label, gold, enc: enc ? t('sv.fragUpgradeEnc', { enc }) : '', duree: t('sv.dureeJours', { n: jours }) }))];

@@ -13,7 +13,7 @@ import { armuresRapides, cocherLesDotationsRecues, porteurALEquipementEffectif, 
 import { BOURSE_TRAPPING_ID } from '../../engine/bourse';
 import { fromBrass, toBrass } from '../../engine/money';
 import { ecrireActeur } from './combatants';
-import { placeDuHeros } from '../compagnies';
+import { herosPlaces, placeDuHeros } from '../compagnies';
 
 export type Carrier = { kind: 'heros'; hero: Combatant } | { kind: 'possession'; possession: Possession };
 
@@ -30,7 +30,7 @@ export function resolveCarrier(state: Pick<Jeu, 'party' | 'compagnies' | 'posses
  *  la possession qui l'a dans ses `items`, `undefined` si personne ne le porte. Un uid n'a qu'un porteur (#2907). */
 export function porteurDeLObjet(s: EtatDesPorteurs, uid: string): string | undefined {
   const porte = (items: readonly { uid: string }[] | undefined) => (items ?? []).some((i) => i.uid === uid);
-  return [...(s.battle?.combatants ?? []), ...s.party, ...s.compagnies.flatMap((c) => c.reserve)].find((c) => porte(c.items))?.id
+  return [...(s.battle?.combatants ?? []), ...herosPlaces(s)].find((c) => porte(c.items))?.id
     ?? s.possessions.find((p) => porte(p.items))?.uid;
 }
 
@@ -110,7 +110,7 @@ export function ecrireLesPorteurs(
 export function patchDeLEquipement(
   s: Pick<Jeu, 'party' | 'battle' | 'serieSubie' | 'possessions' | 'compagnies'>,
 ): Partial<Pick<Jeu, 'party' | 'battle' | 'serieSubie' | 'possessions' | 'compagnies'>> | undefined {
-  const ids = [...s.party, ...s.compagnies.flatMap((c) => c.reserve), ...(s.battle?.combatants ?? [])].filter((c) => porteurALEquipementEffectif(c) !== c).map((c) => c.id);
+  const ids = [...herosPlaces(s), ...(s.battle?.combatants ?? [])].filter((c) => porteurALEquipementEffectif(c) !== c).map((c) => c.id);
   const acteurs = ids.length ? ecrireActeur(s, ids, porteurALEquipementEffectif) : undefined;
   const possessions = s.possessions.map((p) => {
     const items = armuresRapides(p.items);

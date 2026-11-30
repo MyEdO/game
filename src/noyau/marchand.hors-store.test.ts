@@ -22,6 +22,7 @@ import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMais
 import {
   catalogEntryOf, contexteDAchat, devisDuPanier, prixDeLigne, coutDeReparation, objetsAReparer, devisDeTroc, devisDeVente, sellGain,
 } from './merchantFlow';
+import { texteDe } from '../engine/journal.testkit';
 
 const bourseDuGroupe = (p: Partie) => toBrass(p.etat().party.reduce((s, h) => moneyAdd(s, bourseOf(h)), fromBrass(0)));
 
@@ -165,7 +166,7 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
       expect(devisDeTroc(etat.merchant, etat, demande, findTrappingById).refus).toBe(texte);
       for (const args of choixDuTroc(etat, demande)) partie.envoyer({ type: 'fenetreChoisir', args });
       expect(partie.etat().merchant!.stock).toEqual([{ id: 'hallebarde', qty: 3 }]);
-      expect(partie.etat().journal.some((l) => l.texte.includes(texte))).toBe(true);
+      expect(partie.etat().journal.some((l) => texteDe(l).includes(texte))).toBe(true);
     } finally {
       partie.fermer();
     }

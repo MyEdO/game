@@ -11,6 +11,7 @@
 ## Sommaire
 
 - [Monnaie — conversions et nomenclature](#monnaie--conversions-et-nomenclature)
+- [Le coût de la vie](#le-coût-de-la-vie)
 - [Disponibilité — tiers et table de stock](#disponibilité--tiers-et-table-de-stock)
 - [Achat — procédure et Disponibilité](#achat--procédure-et-disponibilité)
 - [Option Membres de Guildes](#option-membres-de-guildes)
@@ -20,6 +21,7 @@
 - [Fabrication (LDB) — Atouts et Défauts d'objet](#fabrication-ldb--atouts-et-défauts-dobjet)
 - [Option Guildes d'artisans](#option-guildes-dartisans)
 - [Commerce de cargaison (MSRC Compagnon ch.11)](#commerce-de-cargaison-msrc-compagnon-ch11)
+- [Mercenaires — paie au Statut et Test de Commandement](#mercenaires--paie-au-statut-et-test-de-commandement)
 - [Voir aussi](#voir-aussi)
 - [Implémente (refs code)](#implémente-refs-code)
 
@@ -43,6 +45,22 @@ Pièce habituelle : ~30 g. La valeur est déterminée par le poids — les pièc
 **Notation usuelle** : `6/8` = 6 pistoles et 8 sous = 80sc = 1 noble.
 
 **Simplification de jeu** : tout transposer en sous de cuivre (1sc ≈ 1 € pour s'y retrouver en valeurs relatives). 10 pistoles ≈ 120 €, 10 CO ≈ 2 400 €.
+
+---
+
+## Le coût de la vie
+
+**Source : LDB 57 l.26-36**
+
+> « Pour les MJ préférant les chiffres précis, dépenser environ la moitié de votre Standing chaque jour est généralement suffisant pour préserver les apparences, bien que vous puissiez vivre un peu plus simplement. Donc, si vous avez un Statut Argent 4, il faut dépenser au moins 2 pistoles par jour pour le gîte et le couvert, alors que pour un Statut Bronze 2, un sou de cuivre par jour doit être dépensé. » — LDB 57 l.36
+
+Préserver son apparence, c'est s'habiller, manger et utiliser les biens de son rang ; le détail est laissé au MJ, guidé par les trois Échelons (LDB 57 l.30-34). Le chiffre précis : la moitié du Standing, en pièces de l'Échelon, par jour (LDB 57 l.36). Sans ces dépenses, le Statut perçu baisse d'un Standing par semaine (LDB 08 l.93-101, [`carrieres.md`](carrieres.md#statut)).
+
+Arbitrage maison, règle optionnelle `conserver-les-apparences` (#5225, verbatims datés au champ `maison`) : les achats, réparations, Composants, auberges, soins et passages du héros comptent, répartis sur leurs bénéficiaires ; la semaine compte 8 jours (EDO 12 l.21-30) ; le seuil est la moitié du Standing tenu par jour compté, arrondie au sou supérieur ; l'interlude est neutre (LDB 23 l.15-17) ; « Tenir les comptes » tient chaque jour (LDB 59 l.11). En fin de semaine, le héros peut compléter ce qui manque.
+
+**Preuve d’implémentation :** LDB 57 l.36
+
+**Implémente :** [État calculé](../implemente.generated.md#4eeconomiele-cout-de-la-vie)
 
 ---
 
@@ -386,6 +404,21 @@ Puis Test opposé de **Marchandage**, facultatif (MSRC 13 l.158), pour ajuster (
 ### Rumeurs commerciales
 
 Test de **Ragot Complexe (−10)** dans une auberge → lancer d100 sur l'Index géographique pour un emplacement → lancer sur le Tableau des rumeurs. Si la marchandise correspond à la rumeur, vendre **au double du prix de base** à cet emplacement.
+
+---
+
+## Mercenaires — paie au Statut et Test de Commandement
+
+On peut engager un Mercenaire de n'importe quelle Carrière, avec l'accord du MJ. Il est payé un montant égal à son Statut pour un travail rapide, ou le triple pour une journée complète (`LDB 75 l.5`). Un travail qui devient dangereux double la paie, à moins de réussir un Test de Commandement. Ce même Test peut être demandé pour une tâche autonome complexe, ou quand les Mercenaires ont une bonne raison de fuir une rencontre. Le profil rapide d'un Mercenaire ajoute 5 Augmentations à chaque Caractéristique et Compétence de Carrière par niveau, et 1 Talent par niveau (`LDB 75 l.7`). La table « Exemples de Mercenaires » donne des coûts à la tâche, à la journée et à la semaine (`LDB 75 l.15-22`).
+
+> « Si le travail à accomplir s'avère soudain dangereux, les Mercenaires s'attendront au double du salaire normal, à moins que vous ne réussissiez un Test de Commandement. »
+> — LDB 75 l.7
+
+**Sources RAW** : `LDB 75 l.5-7`, `l.15-22`. En 5e : [`../5e/avancement.md`](../5e/avancement.md#hommes-de-main-henchmen).
+
+**Voir aussi** : Hommes de main → [`avancement.md`](avancement.md#hommes-de-main--la-moitié-des-px-de-leur-joueur).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eeconomiemercenaires-paie-au-statut-et-test-de-commandement)
 
 ---
 

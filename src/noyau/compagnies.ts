@@ -4,22 +4,38 @@
  * (`compagnieDuGroupe`). Un héros n'a qu'une place : `party` ou une réserve (`placeDuHeros`).
  */
 import type { Combatant } from '../engine/types';
-import type { Compagnie, Jeu } from './etat';
-import type { IdDeCompagnie } from './designations';
+import type { Compagnie, Jeu, MembreDeLaReserve } from './etat';
+import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import { actorIn } from './monde/combatants';
 
 /** Ce qu'une lecture des compagnies lit de l'état. */
 export type EtatDesCompagnies = Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>;
 
+/** La compagnie qui tient le camp adverse d'une rencontre à `adversaire` (`lancerLeCombat`), et ceux de sa réserve qu'elle y
+ *  engage. #5252, D3 de #5199 */
+export interface AdversaireDuCombat {
+  compagnie: IdDeCompagnie;
+  membres: readonly IdDeHerosPlace[];
+}
+
 /** La compagnie d'id `id` de `s`. */
 export const compagnieParId = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie | null): Compagnie | undefined =>
   (id === null ? undefined : s.compagnies.find((c) => c.id === id));
 
+/** Les héros de la réserve de la compagnie `c`. */
+export const herosDeLaReserve = (c: Compagnie): Combatant[] => c.reserve.map((m) => m.heros);
+
 /** L'effectif de la compagnie `id` : sa réserve, précédée du groupe engagé pour la compagnie du groupe. */
 export function effectifDeLaCompagnie(s: EtatDesCompagnies, id: IdDeCompagnie): Combatant[] {
-  const reserve = compagnieParId(s, id)?.reserve ?? [];
+  const c = compagnieParId(s, id);
+  const reserve = c ? herosDeLaReserve(c) : [];
   return id === s.compagnieDuGroupe ? [...s.party, ...reserve] : reserve;
 }
+
+/** Les membres de la réserve de la compagnie du groupe, aucun sans compagnie : ceux à qui le temps qui passe joue
+ *  l'entretien de leur lieu (`runDailyUpkeep`), et que le porteur d'un dé connaît (`porteurParId`). MyEdO/game#5302 */
+export const reserveDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): MembreDeLaReserve[] =>
+  compagnieParId(s, s.compagnieDuGroupe)?.reserve ?? [];
 
 /** Les membres de la compagnie du groupe : le groupe engagé, puis sa réserve ; le groupe seul sans compagnie. Ce que
  *  désigne `IdDeMembre`, l'argument des verbes hors scène. */
@@ -33,7 +49,7 @@ export const herosHorsScene = (s: EtatDesCompagnies & Pick<Jeu, 'battle'>): Comb
 
 /** Les héros placés : le groupe engagé, puis la réserve de chaque compagnie. Ce que désigne `IdDeHerosPlace`.
  *  MyEdO/game#5251 */
-export const herosPlaces = (s: Pick<Jeu, 'party' | 'compagnies'>): Combatant[] => [...s.party, ...s.compagnies.flatMap((c) => c.reserve)];
+export const herosPlaces = (s: Pick<Jeu, 'party' | 'compagnies'>): Combatant[] => [...s.party, ...s.compagnies.flatMap(herosDeLaReserve)];
 
 /** La place d'un héros : engagé au groupe, ou dans la réserve d'une compagnie. */
 export type PlaceDuHeros = { heros: Combatant } & ({ ou: 'groupe' } | { ou: 'reserve'; compagnie: IdDeCompagnie });
@@ -43,8 +59,8 @@ export function placeDuHeros(s: Pick<Jeu, 'party' | 'compagnies'>, id: string): 
   const engage = s.party.find((h) => h.id === id);
   if (engage) return { ou: 'groupe', heros: engage };
   for (const c of s.compagnies) {
-    const heros = c.reserve.find((h) => h.id === id);
-    if (heros) return { ou: 'reserve', compagnie: c.id, heros };
+    const membre = c.reserve.find((m) => m.heros.id === id);
+    if (membre) return { ou: 'reserve', compagnie: c.id, heros: membre.heros };
   }
   return undefined;
 }

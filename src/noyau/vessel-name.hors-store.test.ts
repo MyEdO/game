@@ -40,7 +40,7 @@ describe('#230 — voyageShip (coque de trajet maritime) porte le nom d’instan
     const plan = buildSeaPlan(banc.getState, 'r', 'a', 'b', { km: 100, seaHeading: 'est' })!;
     banc.setState({ travelPlan: plan });
     const enregistre = snapshotSave(banc.getState(), '2026-11-19T00:00:00.000Z');
-    const relu = lireSave(JSON.stringify(enregistre));
+    const relu = lireSave(JSON.stringify(enregistre), null);
     if (typeof relu === 'string') throw new Error(relu);
     const { travelPlan, vessel: navireRelu } = relu.data;
     expect(coqueDuNavireDeCampagne(travelPlan, navireRelu)).toBe(travelPlan!.vehicle);

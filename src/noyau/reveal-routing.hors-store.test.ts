@@ -13,6 +13,7 @@ import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -84,7 +85,7 @@ describe('entretien de fin de Round — partition héros/ennemis (spec coop §4b
     expect(steps).toHaveLength(0);
     // Dégâts d'Hémorragique data-driven (effects onRoundEnd → wounds) : le journal porte la ligne
     // générique « subit N Blessure(s) (ignorant BE et PA) ».
-    expect(banc.getState().battle!.log.some((e) => /subit \d+ Blessure/i.test(e.entree.texte))).toBe(true);
+    expect(banc.getState().battle!.log.some((e) => /subit \d+ Blessure/i.test(texteDe(e.entree)))).toBe(true);
   });
 
   it('État récurrent sur un HÉROS → modale de Round avec SA ligne, sans les lignes ennemies', () => {
@@ -95,7 +96,7 @@ describe('entretien de fin de Round — partition héros/ennemis (spec coop §4b
     crossRound();
     const reveal = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'round')?.reveal;
     expect(reveal).toBeTruthy();
-    expect(reveal!.lines.some((l) => l.texte.includes(H.label))).toBe(true);
-    expect(reveal!.lines.every((l) => l.texte.includes(H.label) || !/Mutant/i.test(l.texte))).toBe(true);
+    expect(reveal!.lines.some((l) => texteDe(l).includes(H.label))).toBe(true);
+    expect(reveal!.lines.every((l) => texteDe(l).includes(H.label) || !/Mutant/i.test(texteDe(l)))).toBe(true);
   });
 });

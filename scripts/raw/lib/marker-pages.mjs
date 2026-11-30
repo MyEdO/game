@@ -1,11 +1,12 @@
 // Lecture d'une extraction Marker PAGINÉE — source UNIQUE du parseur de pages `{N}----` et de la
 // COUPE à la ligne d'un titre pour les découpeurs de `Source/` (#1739, Lot H du #1388). Le texte
 // d'un titre et le prédicat d'ouverture vivent au feuillet PUR `lib/titres.mjs`. Deux consommateurs :
-// `scripts/raw/split-wfrp5.mjs` (livre neuf) et `scripts/raw/marker-split.mjs` (ré-extraction
+// `scripts/raw/split-livre.mjs` (livre neuf) et `scripts/raw/marker-split.mjs` (ré-extraction
 // alignée sur une structure ancienne) — le parseur y vivait en deux copies.
 //
-// Marker est lancé PAR TRANCHES (`--page_range a-b`, une sous-arborescence
-// `slices/<a>-<b>/<pdf>/<pdf>.md` par run : une extraction d'un tenant est tuée faute de mémoire).
+// Marker est lancé d'un tenant (`<pdf>/<pdf>.md`) ou PAR TRANCHES (`--page_range a-b`, une
+// sous-arborescence `slices/<a>-<b>/<pdf>/<pdf>.md` par run : un gros livre d'un tenant est tué
+// faute de mémoire).
 // Le séparateur `{N}----` porte l'index ABSOLU 0-based de la page quelle que soit la tranche
 // (mesuré : tranche 40-79 → séparateurs {40}…{79}), donc page PDF 1-based = N + 1.
 import { statSync } from 'node:fs'
@@ -18,6 +19,15 @@ import { estLigneDeTitre, ouvreSur } from './titres.mjs'
 /** Séparateur de page de la sortie paginée de Marker : `{N}----` seul sur sa ligne.
  *  Mesuré sur le CRB 5e : 378/378 séparateurs portent 48 tirets — aucun cas à 4. */
 const SEP_PAGE = /^\{(\d+)\}-{5,}\s*$/m
+
+/** Racine de l'extraction Marker d'un livre, à passer à `mdsDeMarker`, `mdsDeRestitutions` et
+ *  `commandeRestitution` : `<sortie>/slices` pour une extraction par tranches, la sortie elle-même
+ *  pour une extraction d'un tenant.
+ *  @param {string} sortie dossier de sortie du livre (`sortieMarkerDe`) @returns {string} */
+export function racineDExtraction(sortie) {
+  const tranches = join(sortie, 'slices')
+  return estDossier(tranches) ? tranches : sortie
+}
 
 /** Les `.md` d'une arborescence de sortie Marker, dans l'ordre des pages.
  *  @param {string} chemin fichier `.md`, dossier de TRANCHES (`<a>-<b>/<pdf>/<pdf>.md`), ou dossier

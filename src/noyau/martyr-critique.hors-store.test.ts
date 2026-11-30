@@ -9,6 +9,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { ArmourPoints, Weapon } from '../engine/types';
 import { makeRNG } from '../engine/dice';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,7 +48,7 @@ function touche({ sl, critical, martyr = true, fenetre = false, arme = epee, end
   applyAttackResult(banc.getState, banc.setState, H, cible, arme, res, fenetre ? {} : { sousAttaque: true });
   draineCascade(banc.getState);
   const apres = banc.getState().battle!.combatants;
-  return { res, cible: apres.find((c) => c.id === cible.id)!, pretre: apres.find((c) => c.id === pretre.id)!, journal: banc.getState().battle!.log.map((l) => l.entree.texte) };
+  return { res, cible: apres.find((c) => c.id === cible.id)!, pretre: apres.find((c) => c.id === pretre.id)!, journal: banc.getState().battle!.log.map((l) => texteDe(l.entree)) };
 }
 
 describe('Martyr : les Dégâts au prêtre, le Critique à la cible', () => {

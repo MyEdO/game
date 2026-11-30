@@ -43,7 +43,7 @@ function repondre(get: Get, set: Set, choix: string): void {
   // unique) débitée AVANT les effets ; refus si le total du groupe ne couvre pas.
   if (choice.cost) {
     const cost = toMoney(choice.cost);
-    if (!payFromGroup(get, set, cost, { purpose: 'Dialogue' })) { get().ecrireAuJournal(ligneDeTexte(t('store.dialogueNoMoney'))); return; }
+    if (!payFromGroup(get, set, cost, { motif: 'dialogue' })) { get().ecrireAuJournal(ligneDeTexte(t('store.dialogueNoMoney'))); return; }
   }
   const transition: DialogueTransition = choice.next
     ? { ...etat, nodeId: choice.next.id } // même conversation : `session` et interlocuteur voyagent avec

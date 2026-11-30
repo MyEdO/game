@@ -28,7 +28,8 @@ import { narratifDuPaquet } from '../monde/registreDesScenes';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
 import { FORMAT_SAVE } from './formats.generated';
 import { exigerUnRefus, parseSceneDeProjet } from '../worldMap';
-import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
+import { z } from 'zod';
+import { sceneEntitySchema, sceneSchema } from '../../data/schemas/defs-scenes/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
@@ -36,7 +37,7 @@ import { EVT } from '../bus';
 import { battleRng } from '../battleRng';
 import type { Evenement } from '../partie';
 
-export interface SaveMeta {
+export interface SaveGame {
   version: string;
   /** ISO — horodatage réel de la sauvegarde (méta d'affichage). */
   savedAt: string;
@@ -44,9 +45,6 @@ export interface SaveMeta {
   sceneLabel: string;
   /** Horloge de jeu (minutes) au moment de la sauvegarde. */
   gameTime: number;
-}
-
-export interface SaveGame extends SaveMeta {
   data: DonneesDeSave;
   /** Surcharges de règles maison (`policy.ts`) actives à la sauvegarde. */
   rules: Record<string, RuleValue>;
@@ -62,6 +60,7 @@ export interface SaveGame extends SaveMeta {
 const HORS_SAVE = {
   cadenceHote: 'cadence de table reçue dans la session coop',
   tailleDuGroupe: 'déclarée par le jeu, posée par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
+  formatDuContenu: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   // #767 · #766
   campaignNarratif: 'couche runtime de projet, re-dérivée de `campaignDoc` (`narratifDuPaquet`, registreDesScenes.ts)',
 } as const satisfies Partial<Record<keyof EtatDeJeu, string>>;
@@ -130,19 +129,16 @@ function isValidSave(s: unknown): s is SaveGame {
     && Number.isInteger(tirage) && tirage >>> 0 === tirage;
 }
 
-/** Les métadonnées d'affichage de `save`. */
-export function metaDeSave(save: SaveGame): SaveMeta {
-  return { version: save.version, savedAt: save.savedAt, sceneLabel: save.sceneLabel, gameTime: save.gameTime };
-}
-
 /** CAUSE du rejet d'une sauvegarde — l'écran de chargement en fait un message DISTINCT : une save d'un
- *  autre format et un contenu illisible ne se disent pas d'un même mot. */
-export const CAUSES_DE_REFUS_DE_SAVE = ['autreFormat', 'illisible', 'sceneInvalide'] as const;
+ *  autre format, un contenu de projet d'un autre format et un contenu illisible ne se disent pas d'un même mot. */
+export const CAUSES_DE_REFUS_DE_SAVE = ['autreFormat', 'autreContenu', 'illisible', 'sceneInvalide'] as const;
 export type ObsoleteCause = (typeof CAUSES_DE_REFUS_DE_SAVE)[number];
 
-/** Un texte de save : la save au `FORMAT_SAVE`, ou la CAUSE de son refus, ses ids jugés sous `cat`. Source unique de la
- *  lecture d'un emplacement et de l'import. */
-export function lireSave(brut: string, cat: Catalogue = catalogueDuProcessus()): SaveGame | ObsoleteCause {
+/** Un texte de save : la save au `FORMAT_SAVE`, ou la CAUSE de son refus, ses ids jugés sous `cat`. Son contenu de projet
+ *  (`EtatDeJeu.contenuDuProjet`), quand elle en porte un, est au format `formatDuContenu` que le jeu qui lit dérive de
+ *  son type ; `null` : un jeu sans contenu de projet. Source unique de la lecture d'un emplacement et de l'import.
+ *  MyEdO/game#5300 */
+export function lireSave(brut: string, formatDuContenu: string | null, cat: Catalogue = catalogueDuProcessus()): SaveGame | ObsoleteCause {
   let parsed: unknown;
   try {
     parsed = JSON.parse(brut);
@@ -150,15 +146,26 @@ export function lireSave(brut: string, cat: Catalogue = catalogueDuProcessus()):
     return 'illisible';
   }
   if (!isValidSave(parsed)) return 'autreFormat';
+  const contenu = parsed.data.contenuDuProjet;
+  if (contenu && contenu.format !== formatDuContenu) return 'autreContenu';
   if (scenesRefusees(parsed.data, cat)) return 'sceneInvalide';
   return parsed;
 }
 
+/** Le lieu d'un membre de la réserve (`LieuDuMembre`) à la frontière de la save : la scène réduite que copie
+ *  `installerLeMembre`, ses entités par la porte des entités, son repos par celle du repos de scène. MyEdO/game#5302 */
+const lieuDuMembreSchema = z.strictObject({
+  scene: z.strictObject({ id: sceneSchema.shape.id, label: sceneSchema.shape.label, rest: sceneSchema.shape.rest, entities: z.array(sceneEntitySchema) }),
+  depuis: z.number(),
+});
+
 /** Une scène de `data` (la courante, celles du paquet de campagne) est-elle refusée par la porte des scènes
- *  (`parseSceneDeProjet`), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte
- *  des entités (`sceneEntitySchema`) ? */
+ *  (`parseSceneDeProjet`), le lieu d'un membre de réserve par la sienne (`lieuDuMembreSchema`), ou une entité qu'une
+ *  instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const scenes = [...(data.scene ? [data.scene] : []), ...(data.campaignDoc?.scenes ?? [])];
+  const lieux = (data.compagnies ?? []).flatMap((c) => c.reserve.flatMap((m) => (m.lieu ? [m.lieu] : [])));
+  if (!lieux.every((l) => parserSousCatalogue(lieuDuMembreSchema, l, cat).success)) return true;
   const entites = Object.values(data.sceneInstances ?? {}).flatMap((m) => m.entitesChangees ?? []);
   if (!entites.every((e) => parserSousCatalogue(sceneEntitySchema, e, cat).success)) return true;
   try {
@@ -175,21 +182,34 @@ export function exporterLaSauvegarde(save: SaveGame): string {
   return JSON.stringify(save, null, 2);
 }
 
-/** La save prête à charger : ses surcharges de règles, les États et Traits psychologiques portés par son groupe et par
- *  les réserves de ses compagnies (MyEdO/game#5251), élagués de ce que le registre courant ne connaît plus
- *  (`elaguerLePersiste`), et les ids retirés, à nommer au joueur. */
+/** La save prête à charger : ses surcharges de règles, les États et Traits psychologiques portés par son groupe, par
+ *  les réserves de ses compagnies (MyEdO/game#5251) et par les fiches gardées des PNJ de scène (#2333), élagués de ce
+ *  que le registre courant ne connaît plus (`elaguerLePersiste`), et les ids retirés, à nommer au joueur. */
 function elaguerSave(save: SaveGame): { save: SaveGame; retraits: RetraitsDElagage } {
   const party = Array.isArray(save.data.party) ? save.data.party : undefined;
   const compagnies = Array.isArray(save.data.compagnies) ? save.data.compagnies : undefined;
-  const reserves = (compagnies ?? []).map((c) => c.reserve);
-  const { regles, porteurs, retraits } = elaguerLePersiste({ regles: save.rules ?? {}, porteurs: [...(party ?? []), ...reserves.flat()] });
+  const reserves = (compagnies ?? []).map((c) => c.reserve.map((m) => m.heros));
+  const fichesDesPnj = Array.isArray(save.data.fichesDesPnj) ? save.data.fichesDesPnj : [];
+  const { regles, porteurs, retraits } = elaguerLePersiste({
+    regles: save.rules ?? {},
+    porteurs: [...(party ?? []), ...reserves.flat(), ...fichesDesPnj.map((g) => g.fiche)],
+  });
   const restants = porteurs.slice((party ?? []).length);
-  const elaguees = compagnies?.map((c) => ({ ...c, reserve: restants.splice(0, c.reserve.length) }));
+  const elaguees = compagnies?.map((c) => {
+    const heros = restants.splice(0, c.reserve.length);
+    return { ...c, reserve: c.reserve.map((m, i) => ({ ...m, heros: heros[i] })) };
+  });
+  const fichesElaguees = fichesDesPnj.map((g, i) => ({ ...g, fiche: restants[i] }));
   return {
     save: {
       ...save,
       rules: regles,
-      data: { ...save.data, ...(party ? { party: porteurs.slice(0, party.length) } : {}), ...(elaguees ? { compagnies: elaguees } : {}) },
+      data: {
+        ...save.data,
+        ...(party ? { party: porteurs.slice(0, party.length) } : {}),
+        ...(elaguees ? { compagnies: elaguees } : {}),
+        fichesDesPnj: fichesElaguees,
+      },
     },
     retraits,
   };
@@ -278,19 +298,21 @@ function reprendreUnRetourDEquipageAncien(data: DonneesDeSave, avant: CampaignVe
 export const estUnPointDeReprise = (e: Evenement): boolean => e.type === 'emis' && e.evt === EVT.ARRIVEE_EN_SCENE && !e.payload.neuve;
 
 /** Pourquoi une save ne s'écrit pas : en combat ou pendant une série d'attaques subies (`serieSubie`) — l'état
- *  tactique suspendu n'est pas un point de reprise sûr —, ou demandée par un autre siège que celui de l'hôte (0,
- *  `NetState`), chez qui la save vit. */
-export type RefusDeSauvegarde = 'combat' | 'invite';
+ *  tactique suspendu n'est pas un point de reprise sûr —, pendant l'incantation d'un PNJ de scène (`pnjHeberge`), dont
+ *  la fiche hébergée ne se sauvegarde pas, ou demandée par un autre siège que celui de l'hôte (0, `NetState`), chez
+ *  qui la save vit. */
+export type RefusDeSauvegarde = 'combat' | 'incantation' | 'invite';
 
 /** La raison de ne pas écrire la save de `etat` à la demande du siège `siege`, `null` si elle s'écrit. */
-export function refusDeSauvegarde(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie'>, siege: number): RefusDeSauvegarde | null {
+export function refusDeSauvegarde(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'pnjHeberge'>, siege: number): RefusDeSauvegarde | null {
   if (rencontreEngagee(etat)) return 'combat';
+  if (etat.pnjHeberge) return 'incantation';
   return siege === 0 ? null : 'invite';
 }
 
 /** Si le point de reprise de `etat` se garde pour le siège `siege` : la partie d'une campagne lancée
  *  (`CampaignDoc.projet`), jamais celle d'un scénario de test ni d'un essai, et que rien ne refuse d'écrire
  *  (`refusDeSauvegarde`). */
-export function pointDeRepriseAGarder(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'campaignDoc'>, siege: number): boolean {
+export function pointDeRepriseAGarder(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'pnjHeberge' | 'campaignDoc'>, siege: number): boolean {
   return etat.campaignDoc?.projet != null && refusDeSauvegarde(etat, siege) === null;
 }

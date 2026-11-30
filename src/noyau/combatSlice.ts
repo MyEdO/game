@@ -151,7 +151,8 @@ import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { ev, evLines, journaliser } from './combatLog';
-import type { FateSaveSource } from '../engine/fortune';
+import { fateSaveOrDie, type FateSaveSource } from '../engine/fortune';
+import { reprendreLOperationApresLeDestin } from './medicFlow';
 import { traceLineOf, testTraceLabel } from '../engine/traceLine';
 import { libelleDeTest, libelleDuTestNomme } from './jetsEnVue';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
@@ -202,7 +203,7 @@ import { lignesHorsDesFaits, type Applique, type FaitApplique } from '../engine/
 import { effectiveChar, bonus } from '../engine/characteristics';
 import { spendResolveForPsychImmunity, calmeDAcquisition, ciblesDAnimositeAcquise, PSY } from '../engine/psychology';
 import { recomputeLoadout, loadWeapon, unloadWeapon, choisirLaMunition, loadoutSetActive, loadoutLabel } from '../engine/items';
-import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { canPushback } from '../engine/qualities/dispatch';
 import { talentFearIndice, hasCommandTeam, hasFocusHarmony } from '../engine/combatFeatures/dispatch';
 import { teamCommandTargets } from './monde/commandTeam';
@@ -251,7 +252,7 @@ import { suspendSource } from '../engine/suspension';
 import { entreeEnRencontre } from '../engine/persistence';
 import { testValue, actorHasSkill, soutienDetail, type SupportDetail } from '../engine/skills';
 import { placeCombatant, projeterLaBete } from './monde/spawn';
-import { ficheDEntite } from './monde/sceneNpc';
+import { ficheExigeeDuPnjDeScene } from './monde/sceneNpc';
 import {
   applyShipPostes,
   autoFormCrews,
@@ -310,8 +311,8 @@ import { navalTestTypeDR, hullNavalTraits } from '../engine/navalTraits';
 import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
 import { seaMagicContext, touchActors } from './combatOrParty';
-import { actorIn, inBattleId, porteurParId } from './monde/combatants';
-import { membreParId } from './compagnies';
+import { acteursEnJeu, actorIn, inBattleId, porteurParId } from './monde/combatants';
+import { compagnieParId, membreParId } from './compagnies';
 import { refusDImmunite } from './determinationDuJet';
 import { porteurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
@@ -458,11 +459,13 @@ function acquireAnimositeOnFate(get: Get, set: Set, hero: Combatant, foeId: stri
   return acquerirLeTrait(get, set, hero, PSY.animosite, ciblesDAnimositeAcquise(hero, tueur));
 }
 
-/** Hors bataille, le Destin résolu rend la main à la série d'attaques subies ouverte (`poursuivreLaSerie`), qui l'attendait.
+/** Hors bataille, le Destin résolu du héros `heroId` rend la main à ce qui l'attendait : la série d'attaques subies
+ *  ouverte (`poursuivreLaSerie`), sinon l'opération dont la passe l'a ouvert (`reprendreLOperationApresLeDestin`).
  *  LDB 17 l.29-32 ; MDG 15 l.163-164 */
-function reprendreHorsBatailleApresLeDestin(get: Get, set: Set): void {
+function reprendreHorsBatailleApresLeDestin(get: Get, set: Set, heroId: string, issue: ChoixDesFenetres['destin']['issue']): void {
   set(touchActors(get()));
   if (get().serieSubie) jouerFlowEntier(poursuivreLaSerie(get, set));
+  else reprendreLOperationApresLeDestin(get, set, heroId, issue);
 }
 
 /** La bataille reprend après le Destin : la limite de Round pour une mort lente ; sinon l'issue, que le Destin différait
@@ -1709,7 +1712,7 @@ export function createCombatSlice(get: Get, set: Set) {
 
     lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: Parameters<MachinerieDuNoyau['lancerLeCombat']>[2]) => {
       const { scene, party, partyPos } = get();
-      if (!scene || refusDeLancerLeCombat(get(), encounterId)) return;
+      if (!scene || refusDeLancerLeCombat(get(), encounterId, opts?.adversaire)) return;
       const rencontre = garanti(rencontreDeLaScene(get(), encounterId), encounterId, 'rencontre de la scène');
       const { enc, victoire } = structuredClone({ enc: rencontre, victoire: onVictory }); // #2097
       // Couture UNIVERSELLE de suspension (noyau/cascade.ts) : un combat qui s'ouvre PENDANT une
@@ -1728,8 +1731,9 @@ export function createCombatSlice(get: Get, set: Set) {
       const { campaignNarratif } = get();
       const resolveTrapping = objetDuNarratif(campaignNarratif);
       const sortieALEntree: Applique = { lignes: [], faits: [] };
-      const heroes = livingParty.map((h, i) => {
-        const c: Combatant = { ...entreeEnRencontre(h, sortieALEntree), pos: formation[i] };
+      // Le combattant d'un héros placé, à la position et au camp `pose` que pose l'appelant : le groupe et l'adversaire (#5252).
+      const entree = (h: Combatant, pose: Pick<Combatant, 'pos'> & Partial<Pick<Combatant, 'kind'>>): Combatant => {
+        const c: Combatant = { ...entreeEnRencontre(h, sortieALEntree), ...pose };
         // Re-dérive les armes ACTIVES depuis les items persistés : une arme usée/détruite au combat
         // précédent (damageTaken/destroyed sur l'ItemInstance) reste usée/détruite (LDB 62 l.135).
         if (c.items?.length) recomputeLoadout(c);
@@ -1742,7 +1746,17 @@ export function createCombatSlice(get: Get, set: Set) {
         // `selectedAmmo` retombe sur la 1re compatible quand il n'y en a aucun.
         for (const rw of c.weapons.filter((w) => w.type === 'distance')) loadWeapon(resolveTrapping, c, rw);
         return c;
-      });
+      };
+      const heroes = livingParty.map((h, i) => entree(h, { pos: formation[i] }));
+      // La compagnie adverse (#5252, D3 de #5199) : ses membres en camp ennemi, formés à l'ancre de la rencontre.
+      const adverse = opts?.adversaire;
+      const reserveAdverse = adverse ? garanti(compagnieParId(get(), adverse.compagnie), adverse.compagnie, 'compagnie adverse').reserve.map((m) => m.heros) : [];
+      const casesAdverses = adverse
+        ? formationDeCombat(scene, garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], encounterId, 'ancre de l’adversaire'), adverse.membres.length,
+          new Set([...prises, ...formation.map((p) => tileKey(p.x, p.y, p.z ?? 0))]))
+        : [];
+      const adverses = (adverse?.membres ?? []).map((id, i) =>
+        entree(garanti(reserveAdverse.find((h) => h.id === id), id, 'membre adverse'), { kind: 'ennemi', pos: casesAdverses[i] }));
       // Chaque membre RÉFÉRENCE une entité de la scène. L'entité PORTE le profil/apparence/arme/traits
       // — on résout (membre + entité appariés), puis on spawne en CONSERVANT l'id de l'entité :
       // identité UNIFIÉE explo↔combat (Combatant.id === SceneEntity.id),
@@ -1751,8 +1765,8 @@ export function createCombatSlice(get: Get, set: Set) {
       const roster = (enc.members ?? [])
         .map((m) => ({ m, ent: byEntity.get(m.entityId) }))
         .filter((r): r is { m: typeof r.m; ent: SceneEntity } => !!r.ent);
-      const presetDe = presetDuNarratif(campaignNarratif);
-      const enemies = roster.map(({ ent }) => ficheDEntite(ent, presetDe, resolveTrapping));
+      // La fiche du membre (`ficheExigeeDuPnjDeScene`) entre en rencontre comme un héros (`entreeEnRencontre`). #2333
+      const enemies = roster.map(({ ent }) => entreeEnRencontre(ficheExigeeDuPnjDeScene(get(), ent), sortieALEntree));
       // Combat monté (LDB 14) : marquer les montures rideables, basculer les « alliés », puis appairer
       // les couples pré-montés (ridesEntityId → la monture). Le cavalier monte SUR sa monture.
       const idxByEntity = new Map(roster.map((r, i) => [r.ent.id, i]));
@@ -1817,14 +1831,14 @@ export function createCombatSlice(get: Get, set: Set) {
         if (!hero.pos) continue;
         for (const { bete, montable } of compagnonsDuHeros(hero, get().possessions)) {
           const compagnon = projeterLaBete(bete, undefined);
-          const pos = freeTilesNear(scene, { combatants: [...heroes, ...enemies, ...structures, ...mountCombatants, ...compagnons], zones }, hero.pos, 1, compagnon)[0];
+          const pos = freeTilesNear(scene, { combatants: [...heroes, ...adverses, ...enemies, ...structures, ...mountCombatants, ...compagnons], zones }, hero.pos, 1, compagnon)[0];
           if (!pos) continue;
           compagnon.pos = pos;
           if (montable) compagnon.mountable = true;
           compagnons.push(compagnon);
         }
       }
-      const all = [...heroes, ...enemies, ...structures, ...mountCombatants, ...compagnons];
+      const all = [...heroes, ...adverses, ...enemies, ...structures, ...mountCombatants, ...compagnons];
       // COUCHE MER (navire-unité, MDG 14) : le groupe EMBARQUE — les PJ tiennent les rôles de leur navire
       // (l.39 « la performance des Personnages représente celle de tout l'équipage »). On les rattache à la coque
       // ALLIÉE (celle de campagne si connue, sinon la 1re coque alliée) → PASSAGERS (hors ordre ET hors rendu),
@@ -2223,7 +2237,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       journaliser(get, set, [ligneDeTexte(t('cs.fateDodge', { name: nomDe(hero) }))], 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
-      else reprendreHorsBatailleApresLeDestin(get, set);
+      else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'eviter');
     },
     survivre: () => {
       const p = get().pendingFateSave;
@@ -2231,17 +2245,17 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const hero = porteurParId(get(), p.heroId);
       set({ pendingFateSave: null });
       if (!hero) return;
-      hero.fate = (hero.fate ?? 0) - 1;
       if (get().battle) {
+        hero.fate = (hero.fate ?? 0) - 1;
         hero.outOfRencontre = true; // survit mais éjecté de la rencontre (vivant)
         hero.exitReason = 'destin'; // #237 : lu « hors-combat » (endState)
-      }
+      } else fateSaveOrDie(hero); // LDB 17 l.31 ; LDB 18 l.34
       if (!hero.conditions.some((c) => c.id === COND.inconscient)) addCondition(hero, COND.inconscient);
       const anim = acquireAnimositeOnFate(get, set, hero, p.foeId); // ADE II 09 l.15
       journaliser(get, set, [ligneDeTexte(t('cs.fateFlee', { name: nomDe(hero) }))], 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
-      else reprendreHorsBatailleApresLeDestin(get, set);
+      else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'survivre');
     },
     accepter: () => {
       const p = get().pendingFateSave;
@@ -2253,7 +2267,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         journaliser(get, set, [ligneDeTexte(t('cs.succumb', { name: nomDe(hero) }))], 'mort', { actorId: hero.id });
       }
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
-      else reprendreHorsBatailleApresLeDestin(get, set);
+      else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'accepter');
     },
   } satisfies Record<ChoixDesFenetres['destin']['issue'], () => void>;
   return {
@@ -2305,7 +2319,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       ? { ...pc.zone, radius: zoneRadiusTilesAt(pc.zone.r0m ?? 0, next.zone, sceneMetresPerTile(get().scene)) }
       : pc.zone;
     // Cible RÉDUITE : on élague les désignations au-delà de la nouvelle capacité (alloc ⊥ désignation).
-    const caster = (get().battle?.combatants ?? get().party).find((c) => c.id === pc.casterId);
+    const caster = actorIn(get(), pc.casterId);
     const cap = caster ? extraTargetCapacity(source, next.targets, spellTargetCount(spell, caster)) : 0;
     const extraTargetIds = (pc.extraTargetIds ?? []).length > cap ? (pc.extraTargetIds ?? []).slice(0, cap) : pc.extraTargetIds;
     // Le choix de jets sur le Tableau (EDOC 13 l.276) reste borné aux pas Durée alloués : si l'axe
@@ -2492,8 +2506,8 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       ciblesSupplementaires: (ids) => {
         const pc = get().pendingCast;
         if (!pc || !pc.result?.cast) return;
-        const pool = get().battle?.combatants ?? get().party;
-        const caster = pool.find((c) => c.id === pc.casterId);
+        const pool = acteursEnJeu(get());
+        const caster = actorIn(get(), pc.casterId);
         const spell = findSpellById(pc.spellId);
         if (!caster || !spell) return;
         const eligibles = new Set(overcastTargetCandidates(get().scene, pool, caster, pc.targetId, spell, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get)).map((c) => c.id));

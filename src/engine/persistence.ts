@@ -37,11 +37,12 @@ const COQUE = 'coque, poste ou équipage d’un combat naval, jamais porté par 
 const POSITION = 'placement sur la grille de la rencontre';
 const DERIVE = 'dérivé des `items`, re-dérivé à l’entrée (`recomputeLoadout`)';
 const RELATION = 'relation à un autre combattant de la rencontre';
+const CAMP = 'camp tenu dans la rencontre, posé par l’appelant après l’entrée, comme la position (#5252)';
 const REGLE = 'règle de jeu bornée à la rencontre';
 
 /** Table TOTALE des champs de `Combatant` (#2312) : un champ ajouté au type sans classement ne compile pas. */
 export const REPORT_DE_COMBATTANT = {
-  id: PERSISTE, idDeRoster: PERSISTE, label: PERSISTE, kind: PERSISTE, followsCharacterRules: PERSISTE, creatureId: PERSISTE, porteurDeFiche: PERSISTE,
+  id: PERSISTE, idDeRoster: PERSISTE, label: PERSISTE, kind: rencontre(CAMP), followsCharacterRules: PERSISTE, creatureId: PERSISTE, porteurDeFiche: PERSISTE,
   crewIds: rencontre(COQUE), reserveDAbordage: rencontre(COQUE), postes: rencontre(COQUE), saboteurDR: rencontre(COQUE), cargoEnc: rencontre(COQUE),
   lastShantyQuart: rencontre(COQUE), upgrades: rencontre(COQUE), mannedPoste: rencontre(COQUE),
   singingShanty: rencontre(REGLE), // MDG 09 l.38
@@ -79,7 +80,7 @@ export const REPORT_DE_COMBATTANT = {
   critEntriesSuffered: PERSISTE,
   woundDressed: rencontre(REGLE, false), // LDB 09 l.260
   traumas: PERSISTE, handGates: PERSISTE, corruption: PERSISTE, mutations: PERSISTE, damned: PERSISTE, nightmares: PERSISTE,
-  diseases: PERSISTE, hunger: PERSISTE, thirst: PERSISTE, drunk: PERSISTE, diseaseImmunities: PERSISTE, residualDiseaseTestMod: PERSISTE, regimeDeBord: PERSISTE,
+  diseases: PERSISTE, hunger: PERSISTE, thirst: PERSISTE, drunk: PERSISTE, trainDeVie: PERSISTE, diseaseImmunities: PERSISTE, residualDiseaseTestMod: PERSISTE, regimeDeBord: PERSISTE,
   diseaseExposure: rencontre(REGLE), // LDB 20 l.25
   nextActionPenalty: rencontre(REGLE), // LDB 14 l.26
   loseNextAction: rencontre(REGLE), // LDB 14 l.28
@@ -126,21 +127,37 @@ const etatsDeRencontre = (c: Combatant): ((x: ConditionInstance) => boolean) => 
 export function carryOverState(c: Combatant, a: Applique): Partial<Combatant> {
   const copie: Combatant = { ...c, conditions: c.conditions.map((x) => ({ ...x })) };
   sansReactionAuxEtats(() => purgerEtats(copie, etatsDeRencontre(copie), a));
+  return champsQuiSortent(copie);
+}
+
+/** Les champs de `c` qui sortent d'une rencontre (`REPORT_DE_COMBATTANT`), en copie, ses États tels quels. */
+function champsQuiSortent(c: Combatant): Partial<Combatant> {
   const out: Record<string, unknown> = {};
   for (const [cle, r] of CHAMPS) {
-    if (r.sort === 'etats-persistants') out[cle] = copie.conditions;
-    else if (r.sort) out[cle] = structuredClone(copie[cle]);
+    if (r.sort === 'etats-persistants') out[cle] = c.conditions.map((x) => ({ ...x }));
+    else if (r.sort) out[cle] = structuredClone(c[cle]);
   }
   return out as Partial<Combatant>;
+}
+
+/** `h` sous les champs `champs`, ses armes re-dérivées de ses objets (`recomputeLoadout`) ou de son profil. */
+function sousLesChamps(h: Combatant, champs: Partial<Combatant>): Combatant {
+  const sorti = { ...h, ...champs };
+  if (sorti.loadouts?.length || sorti.items?.length || h.loadouts?.length || h.items?.length) recomputeLoadout(sorti);
+  else synchroniserArmesDuProfil(sorti, h.traits);
+  return sorti;
 }
 
 /** Le héros du groupe `h` au sortir de la rencontre où il a vécu en `c` (`carryOverState`, sorties d'États dans `a`) :
  *  la sortie d'une bataille (`finalizeBattle`) et celle d'une série d'attaques subies. */
 export function sortieDeRencontre(h: Combatant, c: Combatant, a: Applique): Combatant {
-  const sorti = { ...h, ...carryOverState(c, a) };
-  if (sorti.loadouts?.length || sorti.items?.length || h.loadouts?.length || h.items?.length) recomputeLoadout(sorti);
-  else synchroniserArmesDuProfil(sorti, h.traits);
-  return sorti;
+  return sousLesChamps(h, carryOverState(c, a));
+}
+
+/** La fiche `h` sous ce qui sort de `c` (`REPORT_DE_COMBATTANT`) hors de toute rencontre, sans purge d'États : la
+ *  relecture de la fiche gardée d'un PNJ de scène (`ficheDuPnjDeScene`). #2333 */
+export function ficheSousLaGardee(h: Combatant, c: Combatant): Combatant {
+  return sousLesChamps(h, champsQuiSortent(c));
 }
 
 /** Couture d'ENTRÉE (`lancerLeCombat`) : le combattant né du héros du groupe, selon `REPORT_DE_COMBATTANT`, ses États
@@ -152,4 +169,16 @@ export function entreeEnRencontre(h: Combatant, a: Applique): Combatant {
   for (const [cle, r] of CHAMPS) if (r.sort !== 'etats-persistants' && r.entree !== undefined) champs[cle] = structuredClone(r.entree);
   sansReactionAuxEtats(() => purgerEtats(c, etatsDeRencontre(c), a));
   return c;
+}
+
+/** Les COMPTEURS DE RENCONTRE de `REPORT_DE_COMBATTANT` : les champs qui sortent de la rencontre (`sort: true`) avec une
+ *  valeur d'entrée (`entree`). */
+const COMPTEURS_DE_RENCONTRE = CHAMPS.flatMap(([cle, r]) => (r.sort === true && r.entree !== undefined ? [[cle, r.entree] as const] : []));
+
+/** `c` aux valeurs d'entrée de ses compteurs de rencontre, ses autres champs intacts (sans purge d'États, à la différence
+ *  d'`entreeEnRencontre`). Copie. LDB 09 l.260 ; LDB 41 l.17 ; LDB 72 l.24, l.30 */
+export function compteursDeRencontreRemis(c: Combatant): Combatant {
+  const remis = { ...c } as unknown as Record<string, unknown>;
+  for (const [cle, entree] of COMPTEURS_DE_RENCONTRE) remis[cle] = structuredClone(entree);
+  return remis as unknown as Combatant;
 }

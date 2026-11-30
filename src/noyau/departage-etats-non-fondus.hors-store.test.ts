@@ -13,6 +13,7 @@ import { testValue, skillBaseValue } from '../engine/skills';
 import { addCondition, COND } from '../engine/conditions';
 import type { Possession } from '../engine/possession';
 import type { Combatant, SkillInstance } from '../engine/types';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -75,7 +76,7 @@ function departageEtLit(): string {
   expect(de).toBeLessThanOrEqual(etape.target!);
   poserLeDeDuMarchandeur(get, de);
   get().jetValider('cascade');
-  return get().journal.map((e) => e.texte).find((l) => /Marchandage \(/.test(l)) ?? '';
+  return get().journal.map((e) => texteDe(e)).find((l) => /Marchandage \(/.test(l)) ?? '';
 }
 
 describe('#1153 L2 — PORT : l’État ne se fond plus dans la grandeur du départage (LDB 12 l.160)', () => {

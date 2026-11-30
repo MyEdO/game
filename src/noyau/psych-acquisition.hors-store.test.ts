@@ -8,7 +8,6 @@ import { emptyScene } from './monde/scene';
 import type { CascadeStep } from './pendings';
 import { applyEffects } from './combatEffects';
 import { sceneFearSources } from './encounterPsychFlow';
-import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { groupesPercus } from '../engine/groups';
 import { carryOverState } from '../engine/persistence';
 import { finalizeHeroDeath, instantaneAvantLeCoup } from './combatFlow';
@@ -21,6 +20,7 @@ import { t } from '../i18n';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -225,7 +225,7 @@ describe('ADE II 09 l.9-11 — Phobie du noir en combat (bande `psychologieDeCom
   const terreurRatee = (foe: Combatant, avant: TerreurSubie[]) => {
     setBattle([hero({ label: 'Hardi', terreursSubies: avant }), foe], null);
     const step = bandeRatee(foe, ['h1']);
-    return { h: porteur('h1'), lignes: step.participants![0].outcome?.map((l) => l.entree.texte) ?? [] };
+    return { h: porteur('h1'), lignes: step.participants![0].outcome?.map((l) => texteDe(l.entree)) ?? [] };
   };
   const source = (groups: string[]) => hero({ id: 'e1', label: 'Spectre', kind: 'ennemi', fate: 0, groups } as Partial<Combatant>);
 
@@ -327,7 +327,7 @@ describe('ADE II 09 l.9-11 — Phobie du noir hors combat (Terreur d’auteur `i
   it('une Terreur causée par un PNJ de la scène mémorise ses Groupes perçus', () => {
     const scene = { ...emptyScene('scene-banshee', 20, 20), entities: [{ id: 'banshee-1', kind: 'personnage', creature: { id: 'banshee' }, pos: { x: 5, y: 5 } }] } as never;
     banc.setState({ battle: null, mode: 'exploration', journal: [], pendingCascade: null, scene, party: [hero({ label: 'Hardi', characteristics: { ...CHARS, 'force-mentale': 90 }, terreursSubies: [] })] });
-    const [banshee] = sceneFearSources(banc.getState().scene!, presetDuNarratif(banc.getState().campaignNarratif));
+    const [banshee] = sceneFearSources(banc.getState());
     const groupes = groupesPercus(banshee);
     expect(groupes.length).toBeGreaterThan(0);
     const decl = { kind: 'terreur' as const, sourceId: banshee.id, sourceName: nomDe(banshee), indice: 1 };
@@ -349,7 +349,7 @@ describe('ADE II 09 l.9-11 — Phobie du noir hors combat (Terreur d’auteur `i
     expect(h.psychTraits).toEqual([{ type: 'phobie', cible: ciblePsy.groupe('skaven') }]);
     expect(h.terreursSubies).toEqual([]);
     const ligne = t('cf.phobieAcquise', { name: 'Hardi', groupe: groupLabel('skaven') });
-    expect(banc.getState().journal.some((l) => l.texte.startsWith(ligne)), ligne).toBe(true);
+    expect(banc.getState().journal.some((l) => texteDe(l).startsWith(ligne)), ligne).toBe(true);
   });
 });
 
