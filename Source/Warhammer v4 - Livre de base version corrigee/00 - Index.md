@@ -43,8 +43,8 @@
 - [Bénédictions](<41 - Benedictions.md>) — p. 222-223
 - [Miracles](<42 - Miracles.md>) — p. 224-226
 - [Miracles de Rhya](<43 - Miracles de Rhya.md>) — p. 227-230
-- [L’Aethyr](<44 - L'Aethyr.md>) — p. 231
-- [_GoBack](<45 - _GoBack.md>) — p. 231-234
+- [_GoBack](<44 - _GoBack.md>) — p. 231
+- [L’Aethyr](<45 - L'Aethyr.md>) — p. 231-234
 - [Les règles magiques](<46 - Les regles magiques.md>) — p. 235-239
 - [Listes des sorts](<47 - Listes des sorts.md>) — p. 240-246
 - [Magie des Couleurs](<48 - Magie des Couleurs.md>) — p. 247-255

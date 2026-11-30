@@ -3101,14 +3101,6 @@
     },
     {
       "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/02 - Le gouvernement d'Altdorf.md",
-      "ref": "or#1 :: d100|comment profitent-ils de leur temps et de leur argent ?",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/04 - La Grande Puanteur.md",
       "ref": "argent#1 :: d100|comment occupent-ils leur temps libre ?",
       "occurrence": 1,
@@ -3122,6 +3114,14 @@
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/04 - La Grande Puanteur.md",
+      "ref": "or#1 :: d100|comment profitent-ils de leur temps et de leur argent ?",
+      "occurrence": 1,
+      "lot": "#4397",
+      "date": "2026-11-30"
     },
     {
       "famille": "br-litteral",

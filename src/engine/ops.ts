@@ -2266,7 +2266,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const objet = tenue && (objetSourceDeLArme(target, tenue)
           ?? ficheDObjetPorte(tenue, ctx.resolveTrapping ?? findTrappingById));
         if (objet && itemCapability(objet, 'disarmImmune')) {
-          // ADE II 02 l.742.
+          // ADE II 02 l.738.
           lines.push(ligneDeTexte(t('op.desarmementImmunise', { name: nomDe(target), item: objet.label })));
         } else if (!tenue) {
           lines.push(ligneDeTexte(t('op.desarmementVain', { name: nomDe(target) })));

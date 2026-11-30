@@ -394,7 +394,7 @@ describe('le lieu de la réserve', () => {
     expect(membre(banc, 'membre').lieu).toBeNull();
   });
 
-  it('la salle commune expose aux risques de son offre le membre qui y dort, même sans repas, et la bande de Contagion le résout (ACE 02 l.99)', () => {
+  it('la salle commune expose aux risques de son offre le membre qui y dort, même sans repas, et la bande de Contagion le résout (ACE 04 l.247)', () => {
     lieu('asile', { auberge: true, offres: [{ id: 'commune', prix: { brass: 0 }, risque: { maladie: { id: 'courante-galopante' }, pourcent: 100 }, source: SOURCE }] });
     const banc = bancALaReserve([hero('temoin')], [hero('dormeur')]);
     banc.getState().installerLeMembre('dormeur', 'asile');

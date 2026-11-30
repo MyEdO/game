@@ -1,4 +1,4 @@
-*Pages PDF 231*
+*Pages PDF 231-234*
 
 # <span id="page-230-0" data-folio="229"></span>**L'AETHYR**
 
@@ -48,7 +48,7 @@ chargé. Les Astromanciens de l'Ordre Céleste, réputés pour leurs attitudes c
 Les Sorts du Domaine des Cieux impliquent la manipulation du destin, la création de barrières de protection ou la malédiction d'un ennemi avec série de malchances contre nature. Sur le champ de bataille, les Astromanciens contrôlent aussi les forces élémentaires, frappant leurs ennemis avec des éclairs, ou faisant même tomber des étoiles filantes du ciel.
 
 
-### **Domaine du Feu**
+### <span id="page-232-0" data-folio="231"></span>**Domaine du Feu**
 
 Le Domaine du Feu est lié à *Aqshy*, le Vent rouge. *Aqshy* est un vent brûlant et sec associé à la fougue, au courage et à la ferveur et attiré par la
 
@@ -73,7 +73,7 @@ s'enfonçant dans la terre avant de se fondre avec des métaux denses, comme le 
 Les Sorts du Domaine du Métal impliquent bien souvent la transmutation ou la modification des métaux. Lorsqu'ils se retrouvent sur les champs de bataille, on sait que les Alchimistes ont la capacité d'éroder les armes et les armures, d'alourdir subitement leurs adversaires en jouant sur la densité de leurs protections ou encore d'enchanter les armes de leurs alliés grâce à leur mystérieux pouvoir.
 
 
-### **Domaine de la Mort**
+### <span id="page-233-0" data-folio="232"></span>**Domaine de la Mort**
 
 Le Domaine de la Mort est relié à *Shyish*, le Vent violet. Il est attiré par les endroits funestes, tels que les champs de bataille, les Jardins de Morr
 

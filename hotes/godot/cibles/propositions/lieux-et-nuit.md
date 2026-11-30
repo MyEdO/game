@@ -27,7 +27,7 @@ rail de services à gauche et panneau de parchemin à droite forment le gabarit 
   LDB 51 l.195 ; péripéties LDB 51 l.208-221.
 - Activités d'Étape, une par Personnage « autour d'un feu de camp » : EDOC 08 l.131-180.
 - Mer : MDG 13 l.111, MDG 15 l.76, l.104-108, l.268, l.304-306. Fleuve : MSRC 7 l.21.
-- Auberge : qualité et prix LDB 66 l.5-28, ACE 02 l.99 ; boisson LDB 09 l.473-485 ; Pari LDB 09 l.389 ; jeux NADJ 16 ;
+- Auberge : qualité et prix LDB 66 l.5-28, ACE 04 l.247 ; boisson LDB 09 l.473-485 ; Pari LDB 09 l.389 ; jeux NADJ 16 ;
   rumeurs EDOC 08 l.151-153, EDOC 09 l.19-23.
 - Au code : `src/noyau/restFlow.ts:204`, `:435`, `:562-578`, `:759` ; `travelFlow.ts:314` ; `travelPostes.ts:136`
   derrière `voyage-etapes` (défaut `false`) ; `seaVoyageFlow.ts:1815-1825` ; `riverVoyageFlow.ts:862` ;
@@ -64,7 +64,7 @@ dans les lits d'une chambre ou les places d'un abri, et à part ceux qui restent
   offre au noyau (M12 de l'audit ; la règle d'ivresse existe, LDB 09 l.475) ; l'écurie n'est pas une offre du noyau
   (`PRIX_DU_LIVRE` ne la connaît pas) ; l'offre de l'hôte à gauche, alors que les jeux montrent le rail des services de
   la maison ; les offres de chaque maison sont une donnée d'adaptation (la piètre sans chambre ni écurie, sur le modèle
-  de l'asile de nuit d'ACE 02 l.99, qui ne vend que la chambre commune et le repas ; la grande sans chambre commune) ;
+  de l'asile de nuit d'ACE 04 l.247, qui ne vend que la chambre commune et le repas ; la grande sans chambre commune) ;
   à la Dreieckeplatz, EDO 10 l.293 double tous les prix, LDB 66 l.5 les seules chambres et repas : le vin reste au prix
   du livre ; le barbier n'est qu'à la Fin du Voyage ; tenancier et maître d'hôtel anonymes, leurs répliques sont des
   exemples ; un avis par risque, sans pictogramme propre ; le ruban de l'hôte, « La nuit et le repas », libellé neuf

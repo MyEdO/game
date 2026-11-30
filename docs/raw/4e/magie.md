@@ -98,7 +98,7 @@
 
 ## L'Aethyr et les Vents de Magie
 
-**Sources RAW :** `LDB 44 l.3-39`
+**Sources RAW :** `LDB 45 l.3-39`
 
 L'Aethyr est une dimension infinie, lieu de reproduction des démons et des esprits, existant au-delà du monde physique. Une grande déchirure vers l'Aethyr existe dans le Nord de l'Empire ; la magie en suinte à l'état brut. Ces énergies tournoyantes — les **Vents de Magie** — soufflent à travers le monde.
 
@@ -152,7 +152,7 @@ Transcrire un sort dans un grimoire ne suffit pas à l'apprendre. Pour **mémori
 
 ## Test d'incantation
 
-**Sources RAW :** `LDB 46 l.14`, `LDB 46 l.22-24`, `LDB 47 l.5-11`, `LDB 51 l.5`, `LDB 85 l.205-207`, `EDOC 13 l.245`, `EDOC 13 l.262-266`, `EDOC 13 l.272-276`, `ADE II 02 l.778-780`
+**Sources RAW :** `LDB 46 l.14`, `LDB 46 l.22-24`, `LDB 47 l.5-11`, `LDB 51 l.5`, `LDB 85 l.205-207`, `EDOC 13 l.245`, `EDOC 13 l.262-266`, `EDOC 13 l.272-276`, `ADE II 02 l.774-776`
 
 Pour lancer un sort : effectuer un **Test de Langue (Magick)** (compétence avancée, Caractéristique = Intelligence).
 
@@ -685,11 +685,11 @@ Les sorts marqués **ZdE** affectent tous les individus à l'intérieur de ce **
 
 ## Magie Elfique (Qhaysh)
 
-**Sources RAW :** `LDB 44 l.101-105`
+**Sources RAW :** `LDB 45 l.101-105`
 
 *Qhaysh* est le mélange de plusieurs Vents de Magie réunis en une énergie étincelante — la **Haute Magie** des elfes. Les hauts elfes expérimentent plusieurs Vents dans leur apprentissage avant que les plus prometteurs n'étudient Qhaysh. Les elfes sylvains se concentrent sur les Vents jade (Ghyran) et ambre (Ghur) ; les plus puissants étudient soit la Haute Magie, soit la Magie noire.
 
-> **Verbatim** (LDB 44 l.103) : « C'est le mélange de plusieurs Vents de Magie réunis en une énergie étincelante et aveuglante. Cette magie est impressionnante et difficile, et les elfes affirment qu'elle dépasse les capacités du genre humain. »
+> **Verbatim** (LDB 45 l.103) : « C'est le mélange de plusieurs Vents de Magie réunis en une énergie étincelante et aveuglante. Cette magie est impressionnante et difficile, et les elfes affirment qu'elle dépasse les capacités du genre humain. »
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagiemagie-elfique-qhaysh)
 
@@ -697,7 +697,7 @@ Les sorts marqués **ZdE** affectent tous les individus à l'intérieur de ce **
 
 ## Magie Noire (Dhar)
 
-**Sources RAW :** `LDB 44 l.107-111`
+**Sources RAW :** `LDB 45 l.107-111`
 
 *Dhar* (Magie noire) est la méthode **plus dangereuse** de lancer des sorts en utilisant plusieurs Vents simultanément (contrairement à Qhaysh). Pratiquée principalement par les enchanteurs maléfiques, nécromanciens et sorcières puissantes. Source de puissance brute mais souillée d'effets secondaires terribles — corruption, déformation physique et mentale surnaturelle.
 
@@ -711,7 +711,7 @@ Les sorts marqués **ZdE** affectent tous les individus à l'intérieur de ce **
 
 ## Malepierre
 
-**Sources RAW :** `LDB 44 l.113-119` · `LDB 19 l.40` (Exposition à la Corruption au contact/usage) · `LDB 19 l.51-53` (contact/usage prolongés, exposition modérée) · `LDB 46 l.164-173` (mécanique d'usage en Incantation/Focalisation).
+**Sources RAW :** `LDB 45 l.113-119` · `LDB 19 l.40` (Exposition à la Corruption au contact/usage) · `LDB 19 l.51-53` (contact/usage prolongés, exposition modérée) · `LDB 46 l.164-173` (mécanique d'usage en Incantation/Focalisation).
 
 La **malepierre** est un éclat de magie pure dans le plan matériel — manifestation de l'essence du Chaos, très corruptrice. Facettes dures comme du silex, lueur verte désagréable. Propriétés :
 - Contact direct : risque de maladie, folie, mutation.
@@ -730,7 +730,7 @@ La **malepierre** est un éclat de magie pure dans le plan matériel — manifes
 
 ## Magie Naturelle
 
-**Sources RAW :** `LDB 44 l.125-127`, `LDB 48 l.792-798`
+**Sources RAW :** `LDB 45 l.125-127`, `LDB 48 l.792-798`
 
 Pratiquée en marge de l'Empire, en dehors des Collèges. Concerne l'espace entre le monde matériel et le royaume des esprits, le folklore et les esprits. Jadis répandue, pratiquement éradiquée par deux siècles de persécution.
 
@@ -745,7 +745,7 @@ Pratiquée en marge de l'Empire, en dehors des Collèges. Concerne l'espace entr
 
 ## Sorcellerie (domaine hors-Collège)
 
-**Sources RAW :** `LDB 44 l.129-131`, `LDB 49 l.5-7`
+**Sources RAW :** `LDB 45 l.129-131`, `LDB 49 l.5-7`
 
 La Sorcellerie n'est pas réellement malveillante mais a une réputation méritée de lien avec le mal. Les sorciers sont souvent autodidactes, utilisent plusieurs Vents, manquent de discipline et courent un risque considérable de corruption.
 
@@ -1681,7 +1681,7 @@ Table de synthèse des modificateurs (Incantation / Focalisation / Saturation) e
 
 | Règle | Source | Statut |
 |---|---|---|
-| Vents de Magie (8 couleurs, restriction 1 Vent) | LDB 44 l.3-39 | OK |
+| Vents de Magie (8 couleurs, restriction 1 Vent) | LDB 45 l.3-39 | OK |
 | Types de sorts (Mineurs/Arcane/Domaine/Chaos) | LDB 46 l.12-14 | OK |
 | Mémoriser un sort (PX) | LDB 46 l.16-20 | OK |
 | Test d'incantation (Langue Magick, DR ≥ NI) | LDB 46 l.22-24 | OK |
@@ -1715,8 +1715,8 @@ Table de synthèse des modificateurs (Incantation / Focalisation / Saturation) e
 | Surincantation — Sort (×initial Portée/ZdE/Durée/Cible, +2 DR/pas) | LDB 47 l.13-17 | OK — `engine/overcast.ts` |
 | Surincantation — Bénédiction (+6 m / +1 Cible / +6 Rounds FIXE, pas de ZdE) | LDB 41 l.21-27 | OK — `engine/overcast.ts` |
 | Surincantation — Miracle (×initial Portée/Durée/Cible, pas de ZdE, « Vous » non augmentable) | LDB 42 l.7-13 | OK — `engine/overcast.ts` |
-| Magie Noire / Dhar | LDB 44 l.107-111 | OK |
-| Malepierre | LDB 44 l.113-119 | OK |
+| Magie Noire / Dhar | LDB 45 l.107-111 | OK |
+| Malepierre | LDB 45 l.113-119 | OK |
 | Sorcellerie (corruption + Hémorragique + Imparfaite systématique) | LDB 49 l.5-7 | OK |
 | Magie Naturelle (composants obligatoires) | LDB 48 l.792-798 | OK |
 

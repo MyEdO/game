@@ -7,20 +7,18 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
-  folioGapsInText, chapterFolioSpan, scanBookDir, scanAllBooks, sitesDeSauts, regenerations, STOCK_PATH,
+  folioGapsInText, chapterFolioSpan, scanBookDir, scanAllBooks, regressionsDeSauts, reportGaps,
   emptyFolioAnchorsInText, scanEmptyFoliosInBook, scanAllEmptyFolios, entreesDAncresVides,
   assertEmptyFoliosAgainstStock, lireStocksAncresVides, EMPTY_PERDUES_PATH, EMPTY_BENIGNES_PATH,
   chapterTexts, SEUIL_UTILE,
 } from './check-folio-continuity.mjs'
-import { cleDeSite, ecartDuVolet } from '../guards/lib/stock.mjs'
+import { cleDeSite } from '../guards/lib/stock.mjs'
 import { regenerations as regenerationsDesAncres, trier } from './lib/empty-folios-stock.mjs'
-import {
-  FORMAT_JSON, ecartDeRegeneration, entreesRegenerees, lireEntreesDeSite, texteEnPlace, texteRegenere,
-} from '../guards/lib/stockDeSites.mjs'
+import { ecartDeRegeneration, entreesRegenerees, texteEnPlace } from '../guards/lib/stockDeSites.mjs'
 import { BOOKS, livreDuSigle } from './_lib.mjs'
 import { parUnitesDeCode } from '../guards/lib/lister.mjs'
 
-/** Un dossier de livre en chemin POSIX — la graphie que le stock et la porte de plage partagent. */
+/** Un dossier de livre en chemin POSIX — la graphie que le stock des ancres sans contenu et la porte de plage partagent. */
 const posixDe = (dir) => String(dir).split('\\').join('/').replace(/\/$/, '')
 
 function span(folio) { return `<span id="page-x-0" data-folio="${folio}"></span>` }
@@ -136,109 +134,46 @@ test('scanBookDir : la séquence SEULE est aveugle en fin de fichier — le seco
   })
 })
 
-// ---------- passe 1 : le STOCK NOMINATIF des sauts (#1711 T4) ----------
+// ---------- passe 1 : tout saut est une régression, sans stock (#4397) ----------
 
-test('sitesDeSauts : un site = le CHAPITRE EXTRAIT et le saut lui-même, jamais le chapitre seul', () => {
+test('regressionsDeSauts : une régression par saut, nommée par le chapitre extrait (POSIX) et le saut', () => {
   withTempBookDir({ '01 - Chapitre.md': `${span(1)} ${span(4)} ${span(8)}` }, (dir) => {
     const gaps = scanBookDir('TEST', dir)
     assert.equal(gaps.length, 2, 'deux sauts dans le MÊME chapitre')
-    const sites = sitesDeSauts(gaps)
-    assert.deepEqual(sites.map((s) => s.ref), ['TEST 1 1→4', 'TEST 1 4→8'], 'chaque saut a sa propre clé')
-    for (const s of sites) assert.equal(s.fichier, `${dir.split('\\').join('/')}/01 - Chapitre.md`, 'le site nomme le chapitre par son CHEMIN')
+    const fichier = `${posixDe(dir)}/01 - Chapitre.md`
+    for (const g of gaps) assert.equal(g.fichier, fichier, 'le CHEMIN du chapitre, séparateurs POSIX')
+    assert.doesNotMatch(fichier, /\\/)
+    assert.deepEqual(regressionsDeSauts(gaps), [
+      `${fichier} :: TEST 1 1→4 — folio 1 → 4 (Δ3)`,
+      `${fichier} :: TEST 1 4→8 — folio 4 → 8 (Δ4)`,
+    ])
   })
 })
 
-test('scanBookDir : `fichier` est le chemin POSIX du chapitre, celui que la porte de plage reconnaît', () => {
-  // Le corpus RENVOIE le livre : le premier saut mesuré fait foi — aucun sigle ni rang écrit ici.
-  let gap, dir
-  for (const [a, d] of BOOKS) { gap = scanBookDir(a, d)[0]; dir = d; if (gap) break }
-  assert.ok(gap, 'le corpus `Source/` porte au moins un saut de folio mesuré')
-  assert.equal(gap.fichier, `${dir}/${gap.file}`)
-  assert.match(gap.fichier, /^Source\/[^\\]+\.md$/, 'racine `Source/`, séparateurs POSIX, extension `.md`')
-})
-
-test('stock COMMITTÉ : chaque saut mesuré y a son entrée, et aucune entrée n’est soldée', () => {
-  const { neuves, perimees } = ecartDuVolet({
-    sites: sitesDeSauts(scanAllBooks()), stock: lireEntreesDeSite(STOCK_PATH), ou: 'folio-gaps-stock.json',
+test('regressionsDeSauts : un folio de fin ancré nulle part est une régression nommée', () => {
+  withTempBookDir({ '15 - Fin.md': chapter(217, 228, [215, 216, 217]) }, (dir) => {
+    assert.deepEqual(regressionsDeSauts(scanBookDir('TEST', dir)), [
+      `${posixDe(dir)}/15 - Fin.md :: TEST 15 217→226 — folios 218–226 attendus après la dernière ancre (folio 217), ancrés nulle part dans le livre`,
+    ])
   })
-  assert.deepEqual(neuves, [], `saut(s) de folio hors du stock :\n${neuves.join('\n')}`)
-  assert.deepEqual(perimees, [], `entrée(s) SOLDÉE(s) à retirer :\n${perimees.join('\n')}`)
 })
 
-test('stock COMMITTÉ : chaque entrée nomme son chapitre et son saut de folio', () => {
-  const entrees = lireEntreesDeSite(STOCK_PATH)
-  for (const e of entrees) {
-    assert.match(e.fichier, /^Source\/.+\.md$/, `entrée sans chapitre extrait : ${JSON.stringify(e)}`)
-    assert.match(e.ref, /^.+ \d+→\d+$/, `entrée sans saut de folio : ${JSON.stringify(e)}`)
-  }
-})
-
-// Le stock EST le point fixe de `regenerations()`, régénéré par
-// `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-folio-continuity.mjs` : ce test le
-// vérifie à l'octet, donc à la clé ET à l'ORDRE, là où `ecartDuVolet` ci-dessus ne juge que les
-// ensembles. Un stock ré-ordonné à la main rougit ici.
-test('stock COMMITTÉ : le rendu EXACT et ORDONNÉ des sites mesurés sur l’arbre', () => {
-  for (const r of regenerations()) assert.equal(ecartDeRegeneration(r, texteEnPlace(r.chemin)), null)
-})
-
-// L'ÉCHÉANCE (`lot`, `date`) n'est PAS un paramètre de la régénération sous `DECROISSANT`, et ce test
-// dit pourquoi : `survieDeLecheance` ne pose une échéance NEUVE que sur une entrée dont la clé manque au
-// stock, et c'est exactement la classe que `DECROISSANT` refuse d'écrire. Les deux volets se mesurent
-// ENSEMBLE : sur le stock réel, zéro entrée neuve ; sur un stock amputé, l'entrée neuve existe ET la
-// barrière la nomme.
-test('échéance : seule une entrée HORS du stock la prendrait — et celle-là est REFUSÉE', () => {
-  const [r] = regenerations()
-  const enPlace = texteEnPlace(r.chemin)
-  const image = FORMAT_JSON.lire(enPlace)
-  const ancien = image.collections.get('entrees')
-  const sites = r.collections[0].sites
-  const sansEcheance = (entrees) => entrees.filter((e) => !e.lot && !e.date)
-  assert.deepEqual(sansEcheance(entreesRegenerees(sites, { ancien })), [],
-    'une entrée écrite sans échéance : elle vient d’ailleurs que du stock commité')
-
-  const ampute = ancien.slice(1)
-  const neuves = sansEcheance(entreesRegenerees(sites, { ancien: ampute }))
-  assert.equal(neuves.length, 1, 'le volet est inerte : retirer une entrée n’en rend aucune neuve')
-  const { refus } = texteRegenere(r, {
-    enPlace: FORMAT_JSON.ecrire({ horsCollections: image.horsCollections, collections: new Map([['entrees', ampute]]) }),
+test('reportGaps : un saut dans un livre est REFUSÉ et nommé ; un livre sans saut passe', (t) => {
+  const log = t.mock.method(console, 'log', () => {})
+  withTempBookDir({ '01 - Chapitre.md': `${span(1)} ${span(4)}`, '02 - Suite.md': `${span(5)} ${span(6)}` }, (dir) => {
+    assert.equal(reportGaps([['TEST', dir]]), true, 'un saut mesuré refuse')
+    const sortie = log.mock.calls.map((c) => c.arguments.join(' ')).join('\n')
+    assert.ok(sortie.includes(`${posixDe(dir)}/01 - Chapitre.md :: TEST 1 1→4`), `le refus NOMME le saut :\n${sortie}`)
   })
-  assert.ok(refus?.includes(ancien[0].ref), `la barrière NOMME le saut neuf : ${refus}`)
+  withTempBookDir({ '01 - Chapitre.md': `${span(1)} ${span(2)} ${span(3)}` }, (dir) => {
+    assert.equal(reportGaps([['TEST', dir]]), false, 'une séquence consécutive passe')
+  })
 })
 
-// La RÉGÉNÉRATION rend le fichier COMMITTÉ à l'octet — échéances manuscrites (`lot`, `date`)
-// comprises, par `survieDeLecheance`. Sans cette épreuve, une régénération qui rajeunit les dates ou
-// reformate le JSON passerait inaperçue jusqu'au prochain commit.
-test('régénérateur : ré-écrire le stock en place rend le MÊME octet', () => {
-  const [r] = regenerations()
-  assert.equal(texteRegenere(r, { enPlace: texteEnPlace(r.chemin) }).texte, readFileSync(STOCK_PATH, 'utf8'))
-})
-
-// #1825 : l'ordre des livres vit dans `src/data/books.json` et n'a aucune raison d'être figé.
-// Le stock COMMITTÉ ne doit donc rien à cet ordre — sinon déplacer une entrée du registre (insérer
-// un livre ailleurs qu'à la fin) forcerait à réécrire un artefact, et le critère « un livre de plus =
-// UNE entrée de books.json » tomberait. Registre INJECTÉ (`scanAllBooks(books)`), jamais le fichier.
-test('#1825 le rendu du stock est INDIFFÉRENT à l’ordre du registre (registre inversé)', () => {
-  const sitesDe = (books) => sitesDeSauts(scanAllBooks(books)).map((s) => `${s.fichier} :: ${s.ref}`)
-  const rendu = (books) => texteRegenere(regenerations(scanAllBooks(books))[0], { enPlace: texteEnPlace(STOCK_PATH) }).texte
-  const inverse = [...BOOKS].reverse()
-  assert.notDeepEqual(sitesDe(inverse), sitesDe(BOOKS), 'le balayage rend le même ordre : sonde inerte')
-  assert.equal(rendu(inverse), rendu(BOOKS))
-})
-
-test('stock TRUQUÉ : une entrée retirée rend son site NEUF, une entrée sans site est SOLDÉE', () => {
-  const sites = sitesDeSauts(scanAllBooks())
-  const stock = lireEntreesDeSite(STOCK_PATH)
-  const ampute = ecartDuVolet({ sites, stock: stock.slice(1), ou: 'folio-gaps-stock.json' })
-  assert.equal(ampute.neuves.length, 1)
-  assert.match(ampute.neuves[0], /site NEUF/)
-  assert.ok(ampute.neuves[0].includes(stock[0].ref), `le rouge NOMME le saut : ${ampute.neuves[0]}`)
-  assert.deepEqual(ampute.perimees, [])
-
-  const fantome = { ...stock[0], ref: `${stock[0].ref}0` }
-  const gonfle = ecartDuVolet({ sites, stock: [...stock, fantome], ou: 'folio-gaps-stock.json' })
-  assert.deepEqual(gonfle.neuves, [])
-  assert.equal(gonfle.perimees.length, 1)
-  assert.match(gonfle.perimees[0], /entrée SOLDÉE/)
+test('corpus `Source/` : aucun saut de folio', () => {
+  const ancres = BOOKS.filter(([, dir]) => [...chapterTexts(dir).values()].some((t) => t.includes('data-folio="'))).length
+  assert.ok(ancres > 0, 'aucun livre ancré lu : le banc serait vert par vacuité')
+  assert.deepEqual(regressionsDeSauts(scanAllBooks()), [], 'ré-extraire la ou les pages manquantes')
 })
 
 // ---------- passe 2 : ancre SANS CONTENU (#1457) ----------
