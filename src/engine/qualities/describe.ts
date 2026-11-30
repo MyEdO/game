@@ -4,7 +4,8 @@
  * (`qualities.json`, chaque entrée taguée à sa `source`) — aucun texte ni aucune table ici.
  */
 import type { QualityInstance } from '../types';
-import { findQualityById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 export interface QualityInfo {
   /** Clé canonique du registre (ex. 'Solide'). */
@@ -21,8 +22,8 @@ export interface QualityInfo {
 
 /** Décrit une `QualityInstance` runtime (`{id, value?}`) pour l'affichage : clé, type, Indice, desc.
  *  null si la qualité est inconnue du registre. Lecture PAR ID (plus de parse de chaîne). */
-export function describeQuality(q: QualityInstance): QualityInfo | null {
-  const data = findQualityById(q.id);
+export function describeQuality(q: QualityInstance, cat: Catalogue = catalogueDuProcessus()): QualityInfo | null {
+  const data = entreeDe('qualities', q.id, cat);
   if (!data) return null;
   const key = data.label; // clé canonique = libellé FR du registre
   return {
