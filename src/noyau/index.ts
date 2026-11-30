@@ -75,7 +75,7 @@ export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 export { parseTable } from '../data/schemas/source/decoupe';
 export { arena, buildScene } from './mapSpec';
-export { avecRencontres } from './monde/encounterAuthoring';
+export { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 export {
   advancementLabel,
   bandeDe,
@@ -223,7 +223,7 @@ export { distanceDeCombat, footprintN } from './monde/footprint';
 export { bonusDe, effectiveArmourAt, effectiveMaxWounds, forceDuPorteur } from '../engine/characteristics';
 export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
-export { fenetreDuJeu, CLES_DE_FENETRE, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
+export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from './dialogue';
 export { documentEnVue, type DocumentEnVue } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';

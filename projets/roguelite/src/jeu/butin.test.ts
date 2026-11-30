@@ -25,7 +25,7 @@ function enRoute(salle: Salle): { e: Etat; groupe: Heros[]; restes: Heros[] } {
 const bourses = (hs: readonly Heros[]) => hs.map((h) => couronnes([h]));
 
 describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () => {
-  it('le butin d’une salle se répartit par tête entre les héros du groupe, le reste au premier ; le hameau n’en reçoit rien', () => {
+  it('le butin d’une salle, octroyé par la victoire, se répartit par tête entre les combattants, le reste au premier ; le hameau n’en reçoit rien', () => {
     const { e, groupe, restes } = enRoute(SNOTLING);
     const avant = bourses(groupe), auHameau = bourses(restes);
     const r = avancer(e)!;
@@ -63,6 +63,27 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
     expect(e.roster).not.toContain(perdu);
     expect(couronnes(autres)).toBe(depart);
     expect(bourses(restes)).toEqual(auHameau);
+  });
+
+  it('la déroute met chaque héros encore en vie face à la mort : un point de Destin l’en sauve, sans Destin il ne revient pas ; seul celui que le Destin a mis hors de la rencontre ne paie pas de nouveau (LDB 17 l.31-33)', () => {
+    const cas = new Set<string>();
+    for (const sansDestin of [true, false]) {
+      const { e, groupe } = enRoute(SUBMERGE);
+      const [premier] = groupe;
+      if (sansDestin) premier.c.fate = 0;
+      const avant = new Map(groupe.map((h) => [h.c.id, h.c.fate ?? 0]));
+      const r = avancer(e)!;
+      expect(r.fin).toBe('defaite');
+      const { destinDepense, sorties } = r.combat!;
+      if (sansDestin) expect(e.roster).not.toContain(premier);
+      for (const h of groupe.filter((x) => !x.c.dead)) {
+        const sorti = sorties[h.c.id] === 'destin';
+        cas.add(sorti ? 'hors de la rencontre' : 'mort certaine');
+        expect(e.roster).toContain(h);
+        expect(h.c.fate, h.c.label).toBe(avant.get(h.c.id)! - (destinDepense[h.c.id] ?? 0) - (sorti ? 0 : 1));
+      }
+    }
+    expect([...cas].sort()).toEqual(['hors de la rencontre', 'mort certaine']);
   });
 
   it('quand aucun héros du groupe ne revient de la déroute, le gain est perdu et le reste de leurs bourses va par tête à la compagnie', () => {

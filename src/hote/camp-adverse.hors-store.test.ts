@@ -74,12 +74,12 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       const combattants = partie.etat().battle!.combatants;
       expect(membres.map((id) => combattants.find((c) => c.id === id)?.kind), 'un membre n’entre pas en camp ennemi').toEqual(membres.map(() => 'ennemi'));
       let acteursDeFin: (Combatant | undefined)[][] = [];
-      const issue = jouerLaRencontre(o, [o.lancement, entree], () => {
+      const issue = jouerLaRencontre(o, [o.lancement, entree], { ecouter: () => {
         const e = partie.etat();
         if (!e.battle?.over) return;
         fin = releves(e.battle.combatants.filter((c) => c.id in avant));
         acteursDeFin = membres.map((id) => [actorIn(e, id), placeDuHeros(e, id)?.heros]);
-      });
+      } });
       expect(issue.issue, 'la rencontre ne va pas à son issue').not.toBe('impasse');
       expect(acteursDeFin.length && acteursDeFin.every(([acteur, place]) => acteur !== undefined && acteur === place), 'après le report, un membre se lit ailleurs qu’à sa place (#4860)').toBe(true);
       const apres = partie.etat();

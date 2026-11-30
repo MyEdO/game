@@ -19,8 +19,9 @@ import type { Dir8 } from '../../geometry/dir8';
 import type { ThreatTier } from '../../engine/advantagePool';
 
 /** Un ennemi authoré NOMME sa fiche (`AuMoinsUnPorteurDeFiche`, #1882) : son corps (`creature`, `vehicule`, `engin`),
- *  `statblock` ou `presetId` (`narratif.presetsPnj`, #671), recopiés tels quels sur la `SceneEntity`. */
-export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & {
+ *  `statblock` ou `presetId` (`narratif.presetsPnj`, #671), recopiés tels quels sur la `SceneEntity`, avec son parcours
+ *  de carrière (`ParcoursDeCarriere`) s'il en a un. */
+export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrieres' | 'talentsDeCarriere' | 'competencesDeCarriere' | 'dotationsDeCarriere'> & {
   pos: { x: number; y: number };
   appearance?: EntityAppearance;
   inventaire?: SceneEntity['inventaire'];
@@ -102,6 +103,10 @@ export function buildEncounter(a: AuthoredEncounter): BuiltEncounter {
     if (e.facing) ent.facing = e.facing;
     if (e.label) ent.label = e.label;
     if (e.anim) ent.anim = e.anim;
+    if (e.carrieres) ent.carrieres = e.carrieres;
+    if (e.talentsDeCarriere) ent.talentsDeCarriere = e.talentsDeCarriere;
+    if (e.competencesDeCarriere) ent.competencesDeCarriere = e.competencesDeCarriere;
+    if (e.dotationsDeCarriere) ent.dotationsDeCarriere = e.dotationsDeCarriere;
     const hidden = e.hidden ?? a.hidden ?? false;
     const combat: NonNullable<SceneEntity['combat']> = {};
     if (hidden) combat.hiddenUntilCombat = true;
