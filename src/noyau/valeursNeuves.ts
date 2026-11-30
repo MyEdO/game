@@ -260,6 +260,7 @@ export function newOp(op: string): Record<string, unknown> {
     case 'modificateurDActivite': return { op: 'modificateurDActivite', activites: [''], mod: 10 };
     case 'coutDActivite': return { op: 'coutDActivite', activites: [''], delta: 1 };
     case 'activiteOfferte': return { op: 'activiteOfferte', activites: [''] };
+    case 'tirageDeDivinite': return { op: 'tirageDeDivinite', dieux: [''], ops: [] };
     case 'argentParEchelon': return { op: 'argentParEchelon', parEchelon: [{ echelon: 'bronze', montant: { brass: 1 } }] };
     case 'depotsRestreints': return { op: 'depotsRestreints', genres: ['planque'] };
     case 'rationsDEscale': return { op: 'rationsDEscale', montant: { brass: 3 } };

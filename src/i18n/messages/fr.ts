@@ -1570,6 +1570,9 @@ export const fr = {
   // Dégâts (LDB 15 l.80). Le libellé dit ce que le dé DÉCIDE, l'unité vit sur la déclaration.
   'op.chute.deHauteur': 'Hauteur de chute — {table}',
   'op.chute.deDegats': 'Dégâts de chute',
+  'op.tirageDeDivinite.de': 'Dieu tiré',
+  'op.tirageDeDivinite': '{dieu} est tiré ; ses dévots : {devots}.',
+  'op.tirageDeDivinite.sansDevot': '{dieu} est tiré ; aucun dévot.',
   // Le dé de DURÉE d'une zone posée hors sort, tel que la porte le montre (#1508) — #4202.
   'op.zone.deDuree': 'Durée de la zone',
   'op.gainDAvantage': '{name} gagne {n} Avantage{s}.',
@@ -4876,6 +4879,8 @@ export const fr = {
   'codex.c.hasItem.non': 'le groupe ne possède pas « {objet} »',
   'codex.c.money': 'la bourse du groupe atteint {montant}',
   'codex.c.money.non': "la bourse du groupe n'atteint pas {montant}",
+  'codex.c.activitesDuGroupe': 'il reste au groupe au moins {n} Activités',
+  'codex.c.activitesDuGroupe.non': 'il reste au groupe moins de {n} Activités',
   'codex.c.partyDead': '{sujet} est mort',
   'codex.c.partyDead.non': "{sujet} n'est pas mort",
   'codex.c.partyDead.nonTous': "le groupe n'est pas entièrement mort",
@@ -5055,6 +5060,7 @@ export const fr = {
   'codex.op.teleportation': "se téléporte jusqu'à {n} m",
   'codex.op.chaine': 'rebondit sur {n} ennemi(s) à {m} m',
   'codex.op.parRound': 'déclenche à chaque Round : {ops}',
+  'codex.op.tirageDeDivinite': 'un dieu tiré parmi {dieux} ; ses dévots : {ops}',
   'codex.op.seuilDeJet': 'lance 1d{faces} pour un effet à paliers',
   'codex.op.jetSurTable': 'tire sur {table} ({de}{negatifs}{extra}) pour un effet selon la fourchette',
   'codex.op.jetSurTable.table': 'la table « {table} »',

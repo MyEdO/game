@@ -54,11 +54,12 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 }
 
 /** Ce que lit le `ConditionCtx` de scène. */
-export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats'>;
+export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats'> & Partial<Pick<Jeu, 'interlude'>>;
 
 /** `condCtx` d'un état lu : forme PURE, pour un verdict sur un état. */
 export function conditionCtxDe(s: EtatDesConditions): ConditionCtx {
-  return conditionCtx({ flags: s.flags, gameTime: s.gameTime, party: s.party, money: totalDesBourses(s.party), etats: s.etats });
+  const activitesDuGroupe = s.interlude ? Object.values(s.interlude.perHero).reduce((n, st) => n + st.left, 0) : undefined;
+  return conditionCtx({ flags: s.flags, gameTime: s.gameTime, party: s.party, money: totalDesBourses(s.party), etats: s.etats, activitesDuGroupe });
 }
 
 /** Pose les Bourses : le montant se calcule UNE fois sur le héros lu (`membreParId`), l'instance Bourse

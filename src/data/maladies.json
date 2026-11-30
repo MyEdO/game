@@ -788,5 +788,58 @@
       "page": 33,
       "note": "EDOC 08 l.110-122"
     }
+  },
+  {
+    "id": "flux-sanglant-5e",
+    "type": "maladies",
+    "label": "Bloody Flux",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "039",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bloody-flux",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "04627984eb35d635"
+        }
+      ]
+    },
+    "contractDifficulty": "facile",
+    "testDeContraction": {
+      "characteristic": "endurance"
+    },
+    "incubation": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "hours"
+    },
+    "duration": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "days"
+    },
+    "symptoms": [
+      {
+        "symptomId": "fievre-5e"
+      },
+      {
+        "symptomId": "flux-5e"
+      },
+      {
+        "symptomId": "malaise-5e"
+      }
+    ],
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 180,
+      "note": "CRB 039 l.49-57"
+    }
   }
 ]

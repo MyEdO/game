@@ -28,6 +28,9 @@ export const estOpDuPaiementEnObjets = (o: GameOp): o is Extract<GameOp, { op: '
 /** Op du MARCHÉ D'UN PORT : résolue une fois par la feuille de scène qui la porte (Effet `ops`,
  *  `noyau/combatEffects.ts`), inerte dans `applyOps`. */
 export const estOpDuMarche = (o: GameOp): o is Extract<GameOp, { op: 'marcheDuPort' }> => o.op === 'marcheDuPort';
+/** L'op du DIEU TIRÉ : un dé du MONDE (`demandesDeDesDuMonde`), puis ses ops sur les dévots ; inerte dans `applyOps`.
+ *  CRB 046 l.9 */
+export const estOpDeTirageDeDivinite = (o: GameOp): o is Extract<GameOp, { op: 'tirageDeDivinite' }> => o.op === 'tirageDeDivinite';
 /** L'op des ATTAQUES SUBIES : résolue une fois, sur la cible unique de la feuille `ops` qui la porte ; `applyOps` la
  *  laisse inerte. */
 export const estOpDAttaquesSubies = (o: GameOp): o is Extract<GameOp, { op: 'attaquesSubies' }> => o.op === 'attaquesSubies';
@@ -131,6 +134,28 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     : []),
 };
 
+/** LES DÉS qu'une op du MONDE (sans cible `Combatant`, `noyau/opsDuMonde.ts`) déclare, PAR NOM : le pendant de
+ *  `ChampsDOp` pour les ops que l'état du monde joue une fois. */
+interface ChampsDOpDuMonde {
+  tirageDeDivinite: 'divinite';
+}
+
+/** DÉCLARATION des dés d'une op du MONDE (#1508) : même canal que `DES_DUNE_OP` (même clé `cleDeDe`, même `DemandeDe`,
+ *  même porte), sans porteur — `demandesDeDesDuMonde` l'énumère pour ouvrir l'étape de dé de monde, l'op relit le dé
+ *  posé. */
+const DES_DUNE_OP_DU_MONDE: { [K in keyof ChampsDOpDuMonde]: (o: Extract<GameOp, { op: K }>) => DeDeclare<ChampsDOpDuMonde[K]>[] } = {
+  // CRB 046 l.9
+  tirageDeDivinite: (o) => [{ champ: 'divinite', spec: { n: 1, sides: o.dieux.length }, libelle: t('op.tirageDeDivinite.de') }],
+};
+
+/** DÉS QUE CES OPS DU MONDE DEMANDENT À LA PORTE (#1508) : l'énumération de `DES_DUNE_OP_DU_MONDE`, au format de
+ *  `demandesDeDes`. PURE. */
+export function demandesDeDesDuMonde(ops: readonly GameOp[]): DemandeDe[] {
+  const decl = DES_DUNE_OP_DU_MONDE as Partial<Record<GameOp['op'], (op: GameOp) => DeDeclare[]>>;
+  return ops.flatMap((o, rang) => (decl[o.op]?.(o) ?? [])
+    .map((d) => ({ cle: cleDeDe(rang, d.champ), spec: d.spec, libelle: d.libelle, ...(d.unite ? { unite: d.unite } : {}) })));
+}
+
 /**
  * CETTE OP DEMANDE-T-ELLE UN DÉ À LA PORTE ? (#1508) — lecture du MÊME registre que `demandesDeDes`
  * (`DES_DUNE_OP`), donc jamais une seconde liste à tenir : une op qui rejoint le canal devient vraie
@@ -140,7 +165,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
  * un appelant de DÉCIDER de son chemin (différable ou non) avant d'avoir de quoi annoncer.
  */
 export function opDemandeUnDe(op: GameOp): boolean {
-  return op.op in DES_DUNE_OP;
+  return op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE;
 }
 
 /** Les dés déclarés, typés par les champs de l’op consommée. */

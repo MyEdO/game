@@ -3101,23 +3101,30 @@
             }
           },
           "sinon": {
-            "kind": "choix",
-            "invite": "Disculper l’allié (trois Activités du groupe)",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "activitesDuGroupe",
-                    "n": 3
-                  },
-                  {
-                    "op": "faveurAcquise",
-                    "level": "majeure"
-                  }
-                ]
+            "kind": "si",
+            "condition": {
+              "kind": "activitesDuGroupe",
+              "atLeast": 3
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Disculper l’allié (trois Activités du groupe)",
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "activitesDuGroupe",
+                      "n": 3
+                    },
+                    {
+                      "op": "faveurAcquise",
+                      "level": "majeure"
+                    }
+                  ]
+                }
               }
             }
           }
@@ -4134,7 +4141,30 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "tirageDeDivinite",
+            "dieux": [
+              "manann",
+              "morr",
+              "myrmidia",
+              "ranald",
+              "rhya",
+              "shallya",
+              "sigmar",
+              "taal",
+              "ulric",
+              "verena"
+            ],
+            "ops": [
+              {
+                "op": "grantReverseToken",
+                "sens": "avantage"
+              }
+            ]
+          }
+        ],
+        "maison": "Grand Procession : le dieu de la procession est tiré parmi les dieux des cultes de l’Empire (CRB 046 l.9 ; CRB 052-061) ; « devoted » = héros dont la Prière (Béni, Invocation) est vouée à ce dieu ; l’Avantage vaut sur un seul Test de la prochaine aventure"
       },
       {
         "id": "unusual-mercenaries",
@@ -4796,7 +4826,14 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "exposeDisease",
+            "disease": {
+              "id": "flux-sanglant-5e"
+            }
+          }
+        ]
       },
       {
         "id": "riots",
@@ -5601,23 +5638,30 @@
             }
           },
           "sinon": {
-            "kind": "choix",
-            "invite": "Disculper l’allié (3 Endeavours du groupe)",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "activitesDuGroupe",
-                    "n": 3
-                  },
-                  {
-                    "op": "faveurAcquise",
-                    "level": "majeure"
-                  }
-                ]
+            "kind": "si",
+            "condition": {
+              "kind": "activitesDuGroupe",
+              "atLeast": 3
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Disculper l’allié (3 Endeavours du groupe)",
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "activitesDuGroupe",
+                      "n": 3
+                    },
+                    {
+                      "op": "faveurAcquise",
+                      "level": "majeure"
+                    }
+                  ]
+                }
               }
             }
           }

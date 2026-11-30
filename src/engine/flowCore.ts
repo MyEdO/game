@@ -42,6 +42,7 @@ import {
   estOpDAttaquesSubies,
   estOpDeLaBourseDuGroupe,
   estOpDIntermede,
+  estOpDeTirageDeDivinite,
   estOpDuMarche,
   estOpDuNavire,
   estOpDuPaiementEnObjets,
@@ -194,6 +195,9 @@ export interface ConditionCtx {
     /** Effets actifs (`statusMod` : Standing temporaire lu par `actorStatus`). */
     activeEffects?: PorteurDeStatut['activeEffects'] }[];
   money?: Purse;
+  /** Activités qui restent au groupe pendant l'intermède ouvert (somme des budgets des héros) — lue par la Condition
+   *  `activitesDuGroupe`. Absent hors intermède. */
+  activitesDuGroupe?: number;
   /** ÉTATS DE CAMPAGNE posés (`GameState.etats` : id d'état → id de héros ou de valeur) — lus par la
    *  Condition `etat` et le sélecteur `{etat}`. Absent → aucun état n'est défini. */
   etats?: Record<string, string>;
@@ -292,6 +296,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
       if ('lie' in seuil) return valeurNonLiee({ tire: seuil.lie });
       return ctx.money ? brassValue(ctx.money) >= brassValue(seuil.montant) : false;
     }
+    case 'activitesDuGroupe': return (ctx.activitesDuGroupe ?? 0) >= cond.atLeast;
     case 'partyDead': {
       if (typeof cond.who === 'object') return membreDesigne(ctx, cond.who.etat)?.dead === true;
       const party = ctx.party ?? [];
@@ -372,8 +377,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
 
 /** Construit le contexte d'évaluation depuis l'état de jeu (drapeaux/horloge/groupe/bourse) — source
  *  UNIQUE pour que tous les sites (triggers, `si`, choix de dialogue) lisent le MÊME état. */
-export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: number; party?: ConditionCtx['party']; money?: Purse; etats?: Record<string, string> }): ConditionCtx {
-  return { flags: s.flags, gameTime: s.gameTime, party: s.party, money: s.money, etats: s.etats };
+export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: number; party?: ConditionCtx['party']; money?: Purse; etats?: Record<string, string>; activitesDuGroupe?: number }): ConditionCtx {
+  return { flags: s.flags, gameTime: s.gameTime, party: s.party, money: s.money, etats: s.etats, ...(s.activitesDuGroupe !== undefined ? { activitesDuGroupe: s.activitesDuGroupe } : {}) };
 }
 
 /** Spécification d'un jet de compétence/caractéristique différé (→ modale) : la sortie de `flowTestSchema`
@@ -599,9 +604,9 @@ const HOOK_BACKED_OPS = new Set(['grantFreeAttack', 'interruptFocus', 'breakBlad
 
 /** Op IMPURE : de `HOOK_BACKED_OPS`, de NAVIRE (`estOpDuNavire`), résolue sur la cible `navire` par
  *  `noyau/navireOps.ts`, de la BOURSE DU GROUPE (`estOpDeLaBourseDuGroupe`), du MARCHÉ D'UN PORT
- *  (`estOpDuMarche`), du PAIEMENT EN OBJETS (`estOpDuPaiementEnObjets`), d'INTERMÈDE (`estOpDIntermede`) ou des ATTAQUES SUBIES
+ *  (`estOpDuMarche`), du PAIEMENT EN OBJETS (`estOpDuPaiementEnObjets`), d'INTERMÈDE (`estOpDIntermede`), du DIEU TIRÉ (`estOpDeTirageDeDivinite`) ou des ATTAQUES SUBIES
  *  (`estOpDAttaquesSubies`) — `applyOps` les laisse toutes inertes. */
-const estOpImpure = (o: GameOp): boolean => HOOK_BACKED_OPS.has(o.op) || estOpDuNavire(o) || estOpDeLaBourseDuGroupe(o) || estOpDuMarche(o) || estOpDuPaiementEnObjets(o) || estOpDIntermede(o) || estOpDAttaquesSubies(o);
+const estOpImpure = (o: GameOp): boolean => HOOK_BACKED_OPS.has(o.op) || estOpDuNavire(o) || estOpDeLaBourseDuGroupe(o) || estOpDuMarche(o) || estOpDuPaiementEnObjets(o) || estOpDIntermede(o) || estOpDeTirageDeDivinite(o) || estOpDAttaquesSubies(o);
 
 /** Le Flow porte-t-il une op IMPURE (cf. `estOpImpure`) ? Si oui, son exécution ne passe jamais par
  *  `runPureFlowLines`, qui l'avalerait. */

@@ -110,7 +110,7 @@
     "id": "4e/activites#tableau-des-evenements-d100",
     "type": "raw.manifest",
     "label": "Tableau des Événements (d100)",
-    "bloque": "Mauvaise récolte (LDB 22 l.64) : le prix des aliments doublé dans la région pour la prochaine aventure — aucun modificateur de prix ni de Disponibilité porté par une op d'intermède (lot L2c de #5277) ; l'interdiction des Revenus aux Ruraux est jouée"
+    "bloque": "Mauvaise récolte (LDB 22 l.64) : le prix des aliments doublé dans la région pour la prochaine aventure — aucun modificateur de prix ni de Disponibilité porté par une op d'intermède : le marché de la période attend son choix de structure (lot L2d de #5277) ; l'interdiction des Revenus aux Ruraux est jouée"
   },
   {
     "id": "4e/activites#imprevu",
@@ -122,7 +122,7 @@
     "id": "4e/activites#meteo-defavorable",
     "type": "raw.manifest",
     "label": "Météo défavorable",
-    "bloque": "Météo défavorable (LDB 22 l.56) : ni le −10 aux Tests de Compétences sociales, ni le +20 % au prix des aliments pour la prochaine aventure — aucun `GameOp` ne porte un modificateur de Test filtré par groupe de Compétences (sociales) à l'échelle de la prochaine aventure, et le prix relève du lot L2c de #5277"
+    "bloque": "Météo défavorable (LDB 22 l.56) : ni le −10 aux Tests de Compétences sociales, ni le +20 % au prix des aliments pour la prochaine aventure — aucun `GameOp` ne porte un modificateur de Test filtré par groupe de Compétences (sociales) à l'échelle de la prochaine aventure, et le prix attend le choix de structure du marché de la période (lot L2d de #5277)"
   },
   {
     "id": "4e/activites#animal-domestique-malade",

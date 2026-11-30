@@ -156,7 +156,6 @@ import {
   bumpSL,
   type TestResult,
   evaluateTest,
-  evaluateCombinedTest,
   jeterLeCombine,
   combinerLesTests,
   type CombinedTestResult,
@@ -205,7 +204,7 @@ import {
   stepReady,
   sortirDeLHote,
 } from './cascade';
-import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
+import { designeDuSujet, designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { armeDEnfoncement, degatsDEnfoncement, testDEnfoncement, valeurDEnfoncement } from './enfoncerUnePorte';
 import { TEST_DE_CHANSON, valeurDeChanson } from './shipCrew';
 import { testValue, effectiveSkillCharKey, skillBaseValue, type TestDesigne } from '../engine/skills';
@@ -642,10 +641,10 @@ const secondTestDuCombine = (p: PendingActivity): JetDeTest => ({ porteur: p.her
 
 function lireDeDActivite(
   p: PendingActivity,
-  tr: { roll: number; target: number; sl: number; success: boolean },
+  tr: Omit<TestResult, 'isDouble'>,
   resilience = false,
 ): Partial<PendingActivityFields> {
-  if (p.target2 != null) return lireLeCombine(evaluateCombinedTest(tr.roll, p.target, p.target2), resilience);
+  if (p.target2 != null) return lireLeCombine(combinerLesTests(tr.roll, hydrateTR(tr), jeterLeDe(secondTestDuCombine(p), tr.roll, p.target2)), resilience);
   if (p.battle === 'round' && p.enemyValue != null) {
     const v = holdVerdict(p, { roll: tr.roll, sl: tr.sl, success: tr.success });
     return { roll: tr.roll, sl: tr.sl, success: v.held, enemySL: v.enemySL };
@@ -912,7 +911,8 @@ function issueForceeDuTest(s: Jeu, p: PendingTest, actor: Combatant | undefined,
 }
 
 /** Jet APLATI sur le pending du Test de scène, qui teste son sujet : le dé imposé s'écrit par son issue effective
- *  (`issueDuDeDuTest`), le dé choisi après la Résilience par son issue forcée (`issueForceeDuTest`). */
+ *  (`issueDuDeDuTest`), le dé choisi après la Résilience par son issue forcée (`issueForceeDuTest`). Sans sujet (Test
+ *  d'équipage), le dé n'est pas un Test du porteur (`jetDuDe` nul). */
 const deDuTest = {
   read: (p: PendingTest) => (p.roll != null ? pick4({ roll: p.roll, target: p.target, clamped: p.clamped }) : null),
   write: (s: Jeu, p: PendingTest, actor: Combatant | undefined, _g: Get, tr: TestResult): Partial<PendingTest> => {
@@ -921,7 +921,7 @@ const deDuTest = {
   },
   resilience: (s: Jeu, p: PendingTest, actor: Combatant | undefined, _g: Get, tr: TestResult): Partial<PendingTest> =>
     ({ ...jetPose(tr), ...issueForceeDuTest(s, p, actor, evaluateTest(tr.roll, p.target)) }),
-  teste: (_s: Jeu, p: PendingTest) => designeGaranti(p.sujet ?? {}, p.actorId),
+  teste: (_s: Jeu, p: PendingTest) => designeDuSujet(p.sujet),
 };
 
 /** Le refus du jet du tombant `pid` (`null` s'il se joue maintenant) : pas avant que chaque tombant ait déclaré
@@ -2350,7 +2350,7 @@ export const FLOWS = paresseux({
         critable: false,
       },
       // Le dé fixé d'un Test COMBINÉ jette ses deux Tests (LDB 12 l.206) : la fabrique jette le premier (`teste`).
-      write: (_s, p, _a, _g, tr) => (p.target2 != null ? lireLeCombine(combinerLesTests(tr.roll, tr, jeterLeDe(secondTestDuCombine(p), tr.roll, p.target2))) : lireDeDActivite(p, tr)),
+      write: (_s, p, _a, _g, tr) => lireDeDActivite(p, tr),
       resilience: (_s, p, _a, _g, tr) => lireDeDActivite(p, tr, true),
       teste: (_s, p) => p.teste,
     },

@@ -306,6 +306,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     }
     case 'compare': return comparePhrase(c, neg);
     case 'slThreshold': return t('codex.c.slThreshold', { op: opWord(c.op, neg), valeur: c.value });
+    case 'activitesDuGroupe': return t(neg ? 'codex.c.activitesDuGroupe.non' : 'codex.c.activitesDuGroupe', { n: c.atLeast });
     case 'location': return t(neg ? 'codex.c.location.non' : 'codex.c.location', { loc: HIT_LOCATION_LABELS[c.is] });
     case 'attackKind': return t(neg ? 'codex.c.attackKind.non' : 'codex.c.attackKind', { type: libelleDeValeur(attackKindSchema, c.is) });
     case 'startleCause': return t(neg ? 'codex.c.startleCause.non' : 'codex.c.startleCause', { cause: t(c.is === 'noise' ? 'codex.c.startleCause.bruit' : 'codex.c.startleCause.magie') });
@@ -546,6 +547,7 @@ export function humanizeOp(o: GameOp): string {
     case 'teleport': return t('codex.op.teleportation', { n: humanizeFormula(o.meters) });
     case 'chain': return t('codex.op.chaine', { n: humanizeFormula(o.maxBounces), m: humanizeFormula(o.hopMeters) });
     case 'perRound': return t('codex.op.parRound', { ops: o.ops.map(humanizeOp).join(' ; ') });
+    case 'tirageDeDivinite': return t('codex.op.tirageDeDivinite', { dieux: o.dieux.map((id) => refLabel('gods', { id })).join(', '), ops: o.ops.map(humanizeOp).join(' ; ') });
     case 'rollThreshold': return t('codex.op.seuilDeJet', { faces: o.sides });
     case 'rollTable': return t('codex.op.jetSurTable', {
       table: o.table ? t('codex.op.jetSurTable.table', { table: findEffectTableById(o.table.id).label }) : t('codex.op.jetSurTable.uneTable'),

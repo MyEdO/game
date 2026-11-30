@@ -91,6 +91,8 @@ Le reste du chapitre 045 (table **ADVANCEMENT XP COSTS**, Talents, cases) est po
 | 95–97 | Riots | Classe Courtier : pas d'*Income*. *Foment Dissent* : « Advantage on any related Tests ». | `CRB 046 l.95-97` | — |
 | 98–00 | Under Suspicion | Le groupe « must forfeit one Endeavour either laying low or proving their innocence ». La classe Rogue n'a plus *Income* « until after their next adventure ». | `CRB 046 l.99-101` | — |
 
+**Bloody Flux** (renvoi de *Malicious Malady*, page 180) — Contraction : Test d'Endurance **Easy (+4 SL)** raté quand une source infectée entre dans la bouche (`CRB 039 l.53`) ; incubation 1d10 heures, durée 1d10 jours (`CRB 039 l.55`) ; symptômes *Fever*, *Flux*, *Malaise* (`CRB 039 l.57`). *Fever* : « Any Agility, Dexterity, or Psychology Tests suffer a penalty of -2 SL. » (`CRB 039 l.165`). *Flux* : *Besmirched* faute d'atteindre un lieu d'aisance en « a number of Rounds equal to your Toughness Bonus », « once per session the GM will let you know » (`CRB 039 l.169`). *Malaise* : « You lose the ability to make use of any *Acute Sense* Talents you possess, and any Language or Perception Tests you make suffer from -2 SL. » (`CRB 039 l.187`). **[au MJ]** le moment du *Flux* (`l.169`).
+
 ## CHARACTER EVENTS — table d100
 
 > « Each player rolls d100 on the Character Events table to determine what's been happening to their Character during the Downtime. » — `CRB 047 l.5`

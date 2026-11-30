@@ -189,6 +189,18 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
     expect([s().interlude!.perHero.A.left, s().interlude!.perHero.B.left]).toEqual([Math.max(0, 3 - n), 3 - Math.max(0, n - 3)]);
   });
 
+  it('défense sans Licence quand le groupe n’a pas les Activités : ni choix offert, ni dépense, ni Faveur (CRB 047 l.85, LDB 22 l.12)', () => {
+    for (const [table, modele, autre] of [[PERSONNAGE, '5e', REG], [LDB, '4e', undefined]] as const) {
+      const r = rangee(table, (x) => x.consequence?.kind === 'si' && x.consequence.condition.kind === 'hasItem');
+      const des: Record<string, number> = { [ev('A')]: jetDe(r), [ev('B')]: calme(table), ...(autre ? { [autre]: calme(REGIONAUX) } : {}) };
+      let offert = false;
+      const { s } = intermede([heros('A', modele), heros('B', modele)], des, () => { offert = true; return 'oui'; }, 1);
+      expect(offert, `${table} : deux héros à une Activité chacun ne peuvent pas en dépenser trois`).toBe(false);
+      expect([s().interlude!.perHero.A.left, s().interlude!.perHero.B.left], table).toEqual([1, 1]);
+      expect(s().favors ?? [], table).toEqual([]);
+    }
+  });
+
   it('allié disculpé : une Faveur due AU porteur, au Niveau de la donnée (CRB 047 l.85, LDB 22 l.12)', () => {
     for (const [table, modele, autre] of [[PERSONNAGE, '5e', REG], [LDB, '4e', undefined]] as const) {
       const r = rangee(table, (x) => x.consequence?.kind === 'si' && x.consequence.condition.kind === 'hasItem');

@@ -143,6 +143,8 @@ export const TYPES = {
   damageType: { espace: 'damage-types.json', catalogue: 'types de Dégâts' },
   // VDM 13 l.61 ; ZI 08 l.28
   domain: { espace: 'domains.json', catalogue: 'domaines' },
+  // CRB 046 l.9 : les dieux tirables d'une op `tirageDeDivinite` résolvent AU PARSE.
+  god: { espace: 'gods.json', catalogue: 'dieux' },
   book: { espace: 'books.json', catalogue: 'livres' },
   trauma: { espace: 'traumas.json', catalogue: 'séquelles' },
   lightTone: { espace: 'lightTones.json', catalogue: 'tons de lumière' },

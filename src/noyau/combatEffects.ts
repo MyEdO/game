@@ -31,7 +31,7 @@ import { RULE_REF } from '../engine/ruleRefs';
 import { battleRng } from './battleRng';
 import { d10, d100, type RNG } from '../engine/dice';
 import { petitePriereAnswered } from '../engine/prayer';
-import { applyOps, resolveFormula, demandesDeDes, gelerOpsCtx, D10_CHUTE, estOpDuNavire, estOpDAttaquesSubies, tirerLaTable,
+import { applyOps, resolveFormula, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, D10_CHUTE, estOpDuNavire, estOpDAttaquesSubies, tirerLaTable,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
 import type { Applique, FaitApplique } from '../engine/faits';
 import { rule } from '../engine/policy';
@@ -121,7 +121,7 @@ import { isWeatherWarded, exposureTarget, exposureCoatMods, type ExposureKind } 
 import { findSpellById, type SpellData } from '../data/index';
 import { toBrass, fromBrass, toMoney } from '../engine/money';
 import { mouvementDeLaBourseDuGroupe, condCtx, conditionCtxDe, totalDesBourses } from './bourseFlow';
-import { estOpDuMonde, jouerLesOpsDuMonde } from './opsDuMonde';
+import { estOpDuMonde, jouerLesOpsDuMonde, type ContexteDuMonde } from './opsDuMonde';
 import { groupePosable, setDoorOpen, setDoorRevealed, setDoorTentee } from './monde/scene';
 import { triggersEnJeu, type TriggerEnJeu } from './monde/decouvertePorteSecrete';
 import { computeStateVisible } from './visionState';
@@ -690,6 +690,31 @@ function ouvrirDesDOps(set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx,
       opsDeCle: demande.cle,
       ...(groupe ? { opsDeGroupe: groupe } : {}),
       opsDeCtx: porterOpsCtx(ctx),
+    },
+  }, revealPurpose('sequence', false));
+}
+
+/**
+ * OUVRE à la porte UN dé demandé par une op du MONDE (#1508, `demandesDeDesDuMonde`) — étape à DÉ NU sans acteur, appendue
+ * à la séquence en vol, posable sous « Dés fixés » ; l'applier `operationsDuMondeDe` enchaîne le dé suivant de la grappe,
+ * ou rejoue l'op par `jouerLesOpsDuMonde` avec les dés tombés. Le contexte du monde (libellé, héros visés, rangée
+ * source) est porté en ids. CRB 046 l.9
+ */
+export function ouvrirLeDeDuMonde(set: SetFn, o: GameOp, ctx: Pick<ContexteDuMonde, 'label' | 'heros' | 'source'>, demande: DemandeDe, groupe?: string): void {
+  pushDie(set, {
+    id: `operationsDuMondeDe-${demande.cle}`,
+    kind: 'operationsDuMondeDe',
+    label: demande.libelle,
+    icon: 'navigation/des',
+    spec: demande.spec,
+    ...(demande.unite ? { unite: demande.unite } : {}),
+    meta: {
+      operationsDe: [o],
+      opsDeCle: demande.cle,
+      mondeHeros: [...ctx.heros()],
+      ...(ctx.label !== undefined ? { mondeLabel: ctx.label } : {}),
+      ...(ctx.source !== undefined ? { mondeSource: ctx.source } : {}),
+      ...(groupe ? { opsDeGroupe: groupe } : {}),
     },
   }, revealPurpose('sequence', false));
 }
@@ -2839,7 +2864,7 @@ function openMedicalAidEffect(get: Get, set: SetFn, e: Extract<Effect, { type: '
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, 'operationsDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, 'operationsDe', 'operationsDuMondeDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
@@ -2876,6 +2901,25 @@ export const TABLES = {
       // La suite confiée à cette étape est rejouée par le GOULOT (`cascade.commitStep`), une fois cette
       // conséquence journalisée (`jouerLesClotures`).
       return appliquerLesOpsReprises(get, set, hero, ops, { ...ctx, des });
+    },
+    /** APPLIER du dé d'une op du MONDE (`ouvrirLeDeDuMonde`) : les dés de la grappe relus sur les étapes sœurs, le
+     *  suivant ouvert s'il en reste, sinon l'op rejouée avec eux. CRB 046 l.9 */
+    operationsDuMondeDe: (get, set, step, _hero, sctx) => {
+      const o = opsDeLEtape(step)?.[0];
+      if (!o || !step.de?.result) return;
+      const groupe = groupeDe(step);
+      const des = new Map<string, number>();
+      for (const x of sctx.steps.slice(0, sctx.index + 1)) {
+        const cle = x.meta?.opsDeCle;
+        if (groupeDe(x) === groupe && typeof cle === 'string' && x.de?.result) des.set(cle, x.de.result.total);
+      }
+      const heros = Array.isArray(step.meta?.mondeHeros) ? step.meta.mondeHeros.filter((x): x is string => typeof x === 'string') : [];
+      const label = typeof step.meta?.mondeLabel === 'string' ? step.meta.mondeLabel : undefined;
+      const source = typeof step.meta?.mondeSource === 'string' ? step.meta.mondeSource : undefined;
+      const ctx: ContexteDuMonde = { rng: battleRng(), referent: () => garanti(get().party.find((h) => heros.includes(h.id)) ?? get().party[0], 'monde', 'référent du dé du monde'), heros: () => heros, des, ...(label !== undefined ? { label } : {}), ...(source !== undefined ? { source } : {}) };
+      const reste = demandesDeDesDuMonde([o]).filter((d) => !des.has(d.cle));
+      if (reste.length) { ouvrirLeDeDuMonde(set, o, ctx, reste[0], groupe); return; }
+      return { applique: { lignes: jouerLesOpsDuMonde(get, set, [o], ctx).lignes.map((l) => ligneDeTexte(l)), faits: [] } };
     },
     choixDeTrait: (get, set, step, cible) => {
       const op = opsDeLEtape(step)?.[0];
