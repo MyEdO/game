@@ -22,6 +22,7 @@ import { nomDe } from '../engine/nom';
 import { ruleOverrides } from '../engine/policy';
 import { t } from '../i18n';
 import { SPEC_SOURCES } from '../data';
+import { limiteDeCritiques } from '../engine/conditions';
 
 const ENTREES = { graine: 5252, regles: {}, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 12;
@@ -111,7 +112,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
     }
     // LDB 18 l.34 : Inconscient, 0 Blessure, plus de Blessures critiques que son Bonus d'Endurance.
     const mourant = { ...save.data, compagnies: save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((h) => (h.id === 'c1'
-      ? { ...h, wounds: { ...h.wounds, current: 0 }, criticalWounds: 10, conditions: [...h.conditions, { id: 'inconscient', value: 1 }] } : h)) })) };
+      ? { ...h, wounds: { ...h.wounds, current: 0 }, criticalWounds: limiteDeCritiques(h) + 1, conditions: [...h.conditions, { id: 'inconscient', value: 1 }] } : h)) })) };
     const lue = lireSave(JSON.stringify({ ...save, data: mourant }));
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
     const rouverte = ouvrirAuGroupe(ENTREES, TAILLE, () => {}, 0, chargerLaSave(lue).etat);

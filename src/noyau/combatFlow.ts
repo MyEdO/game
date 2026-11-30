@@ -351,7 +351,7 @@ import { nomDIndividu } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
 import { progresDeRecharge } from './progresEtendu';
 import { touchActors, windsMagicModOf, seaMagicContext, ventsAnnonces } from './combatOrParty';
-import { campOf, estUnHeros, followsCharacterRules, effectivelyHostile } from '../engine/relations';
+import { campOf, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions } from '../engine/relations';
 import type { ShipRig } from '../engine/combat';
 import { rigDuNavire } from '../engine/shipBuild';
 import { loadRegister, weaponLoaded, reloadProgressOf, objetSourceDeLArme, isWeaponActive } from '../engine/weaponLoad';
@@ -827,7 +827,7 @@ export function firedWeapon(resolveTrapping: TrappingResolver, scene: Scene | nu
   // personnelle (épée du chef) ne bénéficie JAMAIS de l'allonge de la coque servie.
   const arme = pickAttackWeaponList(scene, combatants, attacker, target, weaponUid);
   const base = appliquerAtoutOptionnel(arme, atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined);
-  const ammo = base.type === 'distance' && estUnHeros(attacker) ? loadedAmmo(resolveTrapping, attacker, base) : undefined; // LDB 62 l.106 ; #126
+  const ammo = base.type === 'distance' && tireSesMunitions(attacker) ? loadedAmmo(resolveTrapping, attacker, base) : undefined;
   let w = ammo ? weaponWithAmmo(base, ammo) : base;
   // Pièce SERVIE en sous-effectif (poste) : bake les Défauts d'Arme d'équipe selon les servants APTES présents
   // (MDG 12 l.448-460) — recharge ×2 / Imprécise / Dangereuse, effectif COMPLET → tir net. `combatants` n'est
@@ -988,8 +988,7 @@ function refusDeLArmeSansCible(get: Get<Jeu>, active: Combatant, w: Weapon): Ref
   if (!weaponLoaded(active, w)) return { reason: 'unloaded', detail: tr('cf.refusARecharger', { name: nomDe(active), arme: w.label }) };
   const resolveTrapping = objetDuNarratif(get().campaignNarratif);
   const need = libelleMunitionRequise(resolveTrapping, w);
-  // Munitions suivies pour les héros seuls (#126). LDB 62 l.106
-  if (estUnHeros(active) && need !== undefined && !loadedAmmo(resolveTrapping, active, w)) {
+  if (tireSesMunitions(active) && need !== undefined && !loadedAmmo(resolveTrapping, active, w)) {
     return { reason: 'noammo', detail: `Pas de munitions (${need}) pour ${w.label}.`, need };
   }
   return null;
@@ -2984,7 +2983,7 @@ export function battleAreaTargets(get: Get): (indice: number) => AreaTargets {
 /** Rayon (cases) de l'aire d'une pièce indirecte servie par `gunner` (munition CHARGÉE prise en compte —
  *  l'Explosion vient de la bombe), à l'échelle de la scène. Sert à dimensionner le placeur de case. */
 export function siegeBlastRadiusTiles(resolveTrapping: TrappingResolver, gunner: Combatant, weapon: Weapon, scene: Scene | null): number {
-  const ammo = estUnHeros(gunner) ? loadedAmmo(resolveTrapping, gunner, weapon) : undefined; // LDB 62 l.106 ; #126
+  const ammo = tireSesMunitions(gunner) ? loadedAmmo(resolveTrapping, gunner, weapon) : undefined;
   const eff = ammo ? weaponWithAmmo(weapon, ammo) : weapon;
   return blastRadiusTiles(eff, sceneMetresPerTile(scene));
 }
@@ -3556,7 +3555,7 @@ function appliquerLaTouche(
   // LDB 62 l.307.
   if (entameLArmure(res, weapon)) damageArmour(target, lieu);
   // Munition du coup : CELLE QUI ÉTAIT DANS L'ARME (`loadedAmmo`), lue AVANT que le tir ne décharge.
-  const firedAmmo = weapon.type === 'distance' && estUnHeros(attacker) ? loadedAmmo(objetDuNarratif(get().campaignNarratif), attacker, weapon) : undefined;
+  const firedAmmo = weapon.type === 'distance' && tireSesMunitions(attacker) ? loadedAmmo(objetDuNarratif(get().campaignNarratif), attacker, weapon) : undefined;
   // Tir avec une arme à Recharge → DÉCHARGÉE après le coup (LDB 62 l.335) : un Test étendu de Projectiles est
   // requis avant de retirer. Vaut pour TOUT tireur (héros ET ennemi) — parité du cycle de Rechargement (#126) ;
   // aucun état ni chemin parallèle pour l'IA.
@@ -3568,9 +3567,9 @@ function appliquerLaTouche(
       unloadWeapon(attacker, weapon, attacker.mannedPoste?.item.uid === weapon.uid ? attacker.mannedPoste : undefined);
     }
   }
-  // Munition + Salve : suivi HÉROS-only (les ennemis ne comptabilisent pas de munitions, #126). `consumeAmmo` =
-  // source unique du décrément (stock du poste servi OU inventaire). LDB 62 l.106
-  if (weapon.type === 'distance' && estUnHeros(attacker)) {
+  // Munition + Salve du tireur qui tire ses munitions (`tireSesMunitions`) ; `consumeAmmo` = source unique du décrément
+  // (stock du poste servi OU inventaire).
+  if (weapon.type === 'distance' && tireSesMunitions(attacker)) {
     attacker.shotsThisTurn = (attacker.shotsThisTurn ?? 0) + 1; // Salve : compteur de tirs du tour (−10 cumulatif)
     if (firedAmmo) consumeAmmo(attacker, firedAmmo);
   }
@@ -3640,7 +3639,7 @@ function appliquerLaTouche(
   if (res.hit && res.woundsLost) checkFocusInterruption(get, set, target);
   // Salve (Aux Armes p.126) : un héros qui tire une arme à Salve gardant des tirs (chambered > 0) ne
   // consomme PAS son Action — il peut tirer encore ce tour (chaque tir suivant à −10 cumulatif).
-  const salvoContinues = estUnHeros(attacker) && weapon.type === 'distance' && hasQuality(weapon, 'salve') && (loadRegister(attacker, weapon).chambered ?? 0) > 0;
+  const salvoContinues = tireSesMunitions(attacker) && weapon.type === 'distance' && hasQuality(weapon, 'salve') && (loadRegister(attacker, weapon).chambered ?? 0) > 0;
   // Effet déclenché « après résolution de l'attaque » (touche OU raté) — dispatcher générique via le bus.
   // Point d'émission = fin de résolution d'attaque (LDB 14, Test de combat résolu). Inerte sans donnée.
   emitCombatEvent('onAttackResolved', { get, set, battle, self: attacker, sink: (entree) => log.push(ev('etat', entree, target.id)), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, rng: battleRng() } });
@@ -7690,12 +7689,12 @@ export function ouvrirLesContagions(get: Get, set: SetFn, ids: readonly string[]
   }
 }
 
-/** Pire Degré d'EXPOSITION à la Corruption des créatures affrontées parmi les `combattants` de la rencontre (LDB 85
- *  l.87 → LDB 19), désigné par l'id de son Trait, avec le libellé de son registre — `null` si aucune créature
- *  corrompue. Le niveau s'applique à TOUS les héros survivants (avoir affronté). */
+/** Pire Degré d'EXPOSITION à la Corruption que portent les non-héros parmi les `combattants` de la rencontre, quel que
+ *  soit leur camp, désigné par l'id de son Trait, avec le libellé de son registre — `null` si aucun n'est corrompu.
+ *  LDB 85 l.87 ; LDB 19 l.27, l.41 */
 function worstCorruptionExposure(combattants: readonly Combatant[]): { level: ExposureLevel; label: string } | null {
   const rangs = combattants
-    .filter((c) => !estUnHeros(c)) // LDB 19 l.27
+    .filter((c) => !estUnHeros(c))
     .flatMap((c) => (c.traits ?? []).filter((t) => t.id === 'corruption').map((t) => EXPOSURE_LADDER.indexOf(t.arg as ExposureLevel)));
   const pire = Math.max(-1, ...rangs);
   if (pire < 0) return null;

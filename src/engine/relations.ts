@@ -34,6 +34,11 @@ export const effectivelyHostile = (a: Combatant, b: Combatant): boolean =>
 export const estUnHeros = (c: Pick<Combatant, 'porteurDeFiche' | 'bodyShape' | 'inert'>): boolean =>
   c.porteurDeFiche === undefined && !isInanimate(c);
 
+/** Ce tireur tire-t-il la munition qu'il porte (chargée, décomptée, Salve) : tout combattant du camp des héros, et tout
+ *  héros quel que soit son camp (`estUnHeros`). LDB 62 l.121, l.231 ; #126 */
+export const tireSesMunitions = (c: Pick<Combatant, 'kind' | 'porteurDeFiche' | 'bodyShape' | 'inert'>): boolean =>
+  campOf(c) === 'groupe' || estUnHeros(c);
+
 /** Ce combattant suit-il les règles de PERSONNAGE (#143) ? — prédicat UNIQUE, DISTINCT du camp
  *  (`campOf`, ci-dessus) et du contrôle (`pilotedByHuman`/`controlsCombatant`, netOwnership.ts).
  *  Gouverne des mécaniques écrites au Personnage dans la source, jamais étendues aux créatures

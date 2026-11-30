@@ -179,6 +179,16 @@ describe('Fin de combat — prédicat personnage-vs-créature (#143, followsChar
     resolveCombatEnd();
     expect(npc.corruption ?? 0).toBeGreaterThan(0);
   });
+
+  it('un allié à fiche porteur de Corruption (mineure) expose les héros, quel que soit son camp (LDB 19 l.27, l.41)', () => {
+    seedBattleRng(4); // roll 93 > cible ~30 (Résistance Intermédiaire, E 30) → échec garanti → gain de Corruption
+    const allieCorrompu = enemy({ id: 'allie', kind: 'heros', traits: [{ id: 'corruption', arg: 'mineure' }] });
+    const heros = enemy({ id: 'h', kind: 'heros', porteurDeFiche: undefined });
+    setBattle([allieCorrompu, heros]);
+    banc.setState({ party: [] });
+    resolveCombatEnd();
+    expect(heros.corruption ?? 0).toBeGreaterThan(0);
+  });
 });
 
 // #152 (suite #143) : le flag `followsCharacterRules` doit aussi profiter aux ennemis spawnés depuis
