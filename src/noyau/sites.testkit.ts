@@ -1,7 +1,7 @@
 /**
  * LA TABLE DES SITES DE FIXTURE, posée par le seam des datasets (`poserLeDataset`) pour chaque test d'un fichier : ses
- * rangées, les Activités qui les fouillent et les objets qu'elles donnent, chacun avec ses conséquences. Lustria 84
- * l.9-51 ; Lustria 85 l.27.
+ * rangées, les Activités qui les fouillent et les objets qu'elles donnent, chacun avec ses conséquences.
+ * Lustria 84 l.9-51 ; Lustria 85 l.27.
  */
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import type { ActivityDef } from '../engine/activities';
