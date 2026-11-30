@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { setRule, resetRule } from '../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { seedBattleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
 import type { AdvantagePools } from '../engine/advantagePool';
@@ -36,14 +36,14 @@ const makeGet = (combatants: Combatant[], advantagePools?: AdvantagePools) => {
 const roll = (success: boolean, sl: number): TestResult => ({ roll: success ? 5 : 95, target: 45, success, sl } as TestResult);
 
 afterEach(() => {
-  resetRule('combat-aa-avantage-groupe');
+  retablirLaPartie('combat-aa-avantage-groupe');
 });
 
 describe('Battement (LDB 10 l.103 / AA 13 l.17)', () => {
   it('battementRemoval : LDB = 1 + DR ; mode groupe = 1 (+1 à 6 DR)', () => {
     expect(battementRemoval(0)).toBe(1);
     expect(battementRemoval(3)).toBe(4); // LDB : 1 + 3 DR
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     expect(battementRemoval(3)).toBe(1); // AA : 1
     expect(battementRemoval(6)).toBe(2); // AA : 1 + 1 (6 DR)
   });
@@ -61,7 +61,7 @@ describe('Battement (LDB 10 l.103 / AA 13 l.17)', () => {
   });
 
   it('mode groupe : un Battement réussi RETIRE de la RÉSERVE adverse (−1, −2 à 6 DR)', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h', 'heros', { engagedWith: ['e'] });
     const e = mk('e', 'ennemi');
     const { get, battle } = makeGet([a, e], { allies: 0, adversaires: 3 });
@@ -80,7 +80,7 @@ describe('Battement (LDB 10 l.103 / AA 13 l.17)', () => {
   });
 
   it('un Battement RATÉ ne retire rien', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const a = mk('h', 'heros', { engagedWith: ['e'] });
     const e = mk('e', 'ennemi');
     const { get, battle } = makeGet([a, e], { allies: 0, adversaires: 3 });
@@ -120,7 +120,7 @@ describe('Distraire (LDB 10 l.364 / AA 13 l.51)', () => {
 
 describe('Cavalier émérite (AA 13 l.25) — Taille = monture face à la Peur de Taille', () => {
   it('riderFearSize : monture (mode groupe, porteur monté) ; undefined à pied ou hors mode groupe', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const horse = mk('m', 'heros', { size: 'grande' });
     const rider = mk('r', 'heros', { size: 'moyenne', mountId: 'm', talents: [{ talentId: 'cavalier-emerite', times: 1 }] as never });
     const { battle } = makeGet([rider, horse]);
@@ -132,7 +132,7 @@ describe('Cavalier émérite (AA 13 l.25) — Taille = monture face à la Peur d
     const noTalent = mk('r3', 'heros', { size: 'moyenne', mountId: 'm' });
     expect(riderFearSize(makeGet([noTalent, horse]).battle as never, noTalent)).toBeUndefined(); // pas le Talent
 
-    resetRule('combat-aa-avantage-groupe'); // hors mode groupe : la variante AA du Talent est inerte
+    retablirLaPartie('combat-aa-avantage-groupe'); // hors mode groupe : la variante AA du Talent est inerte
     expect(riderFearSize(battle as never, rider)).toBeUndefined();
   });
 
@@ -150,7 +150,7 @@ describe('Cavalier émérite (AA 13 l.25) — Taille = monture face à la Peur d
 
 describe('Empoignade opposée (LDB 14 l.161) — le +1 du vainqueur crédite la réserve', () => {
   it('mode groupe : quand l’actor PERD, foe gagne +1 dans la RÉSERVE de son camp (pas per-combattant)', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     // actor (héros) F 5 vs foe (ennemi) F 90 → l’ennemi gagne le Test opposé de Force sur (presque) tout seed.
     // On balaie des seeds jusqu’à observer UNE défaite de l’actor et on vérifie le crédit de RÉSERVE (adversaires=1),
     // et que l’Avantage INDIVIDUEL du foe reste 0 (projection = réserve, pas un +1 per-combattant).
@@ -173,7 +173,7 @@ describe('Empoignade opposée (LDB 14 l.161) — le +1 du vainqueur crédite la 
 
 describe('Retraite stratégique / Impitoyable (AA 11 l.37 / AA 13 l.74, LDB 10 l.591)', () => {
   it('retreatAdvantageCost : 2 par défaut, 1 avec Impitoyable AA', () => {
-    setRule('combat-aa-avantage-groupe', true);
+    reglerLaPartie('combat-aa-avantage-groupe', true);
     const plain = mk('h', 'heros');
     expect(retreatAdvantageCost(plain)).toBe(2);
     const imp = mk('h2', 'heros', { talents: [{ talentId: 'impitoyable', times: 1 }] as never });

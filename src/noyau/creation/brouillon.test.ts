@@ -45,7 +45,8 @@ import {
   withCareerTalent,
 } from './brouillon';
 import { CHAR_KEYS } from '../../engine/types';
-import { especeDApparence, trappingRefLabel, type CareerLevelData, type ClassData } from '../../data';
+import { trappingRefLabel, type CareerLevelData, type ClassData } from '../../data';
+import { especeDApparence } from '../../engine/authoringAppearance';
 import { pettySpellQuota, probeHero, draftFromHero, type CreatorDraft } from './brouillon';
 import { speciesSkillDefaults, designer, createHero, resolveSpeciesTalents } from '../../engine/character';
 import { adresseDeCreation, type AdresseDeCreation } from '../../engine/adresseDeCreation';

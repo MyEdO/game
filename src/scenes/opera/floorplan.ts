@@ -16,6 +16,7 @@ import { METRES_PER_LEVEL } from '../../noyau/monde/relief';
 import { parseWalledAscii, walledRowsOf, zonesFromSeeds, type ZoneSeed } from '../../noyau/monde/asciiMap';
 import { terrainWalkable } from '../../noyau/monde/terrain';
 import { REZ_ASCII, ETAGE_ASCII } from './floorplan.ascii';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 const W = 44, H = 60;
 const AX = (W - 1) / 2;        // axe de symétrie (21.5)
@@ -276,7 +277,7 @@ const OPERA_BODY: NonNullable<MapSpec['architecture']>[number] = {
 
 /** Le Théâtre Staatsoper en DONNÉE, COMPILÉ depuis l'ASCII box-drawing par `buildScene` (`MapSpec.walled`
  *  + `relief`). Rez (z0) et étage (z1) = deux grilles box-drawing ; l'élévation = `relief`. */
-export function buildOperaFloorplan(): Scene {
+export function buildOperaFloorplan(cat: Catalogue): Scene {
   return buildScene({
     id: 'opera-staatsoper',
     label: 'Théâtre Staatsoper',
@@ -293,5 +294,5 @@ export function buildOperaFloorplan(): Scene {
     zoneLegend: { ...ZONES_REZ, ...ZONES_ETAGE },
     relief: operaRelief(),
     entryPoints: { 'entree-principale': [Math.round(AX), FACY], 'entree-artistes': [BX1, 0] },
-  });
+  }, cat);
 }

@@ -648,7 +648,7 @@ const traitItem = (t0: (typeof traits)[number]): CodexItem => {
 
 // ── Fraîcheur du Codex : projections paresseuses sur le témoin des datasets ─────────────────────
 // `setDataset`/`setObjectDataset` (persist d'une édition Codex) mutent `src/data` EN PLACE, et
-// `setRule`/`resetRule` basculent une règle optionnelle : tous bumpent `versionDesDatasets`
+// le signal des règles de la partie branchée (`signalerLesRegles`) : tous bumpent `versionDesDatasets`
 // (`data/versionDataset.ts`) : les projections et index ci-dessous se
 // re-matérialisent à la lecture qui suit (`memoParVersion`), et les composants abonnés
 // (`useVersionDesDatasets`) re-rendent.

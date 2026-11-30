@@ -7,7 +7,6 @@
  * campagnes : l'hôte construit le lancement (`lancementDuScenario`, `scenes/test-scenarios/_shared.ts` ;
  * celui d'une campagne ou d'un projet par `lancementDuProjet`).
  */
-import { poserLesRegles, type JeuDeRegles } from '../engine/policy';
 import type { Combatant } from '../engine/types';
 import type { MassBattleSpec } from '../engine/massBattle';
 import type { Money } from '../engine/money';
@@ -41,14 +40,12 @@ export interface ContenuDeScenario {
   vessel?: Omit<CampaignVessel, 'escale' | 'uid'>;
 }
 
-/** Le contenu construit, plus ce que le lancement règle : l'identité du document de projet lancé, les règles
- *  optionnelles pré-activées, la bourse du meneur, le combat direct et les semaines d'interlude ouvertes avant la
+/** Le contenu construit, plus ce que le lancement règle : l'identité du document de projet lancé, la bourse du meneur, le combat direct et les semaines d'interlude ouvertes avant la
  *  bataille de masse (ADE II 8 l.65). */
 export interface LancementDeScenario extends ContenuDeScenario {
   /** L'identité du document de projet lancé (`CampaignDoc.projet`) : celle d'une campagne, `null` pour un scénario de
    *  test ou l'essai d'une scène éditée. */
   projet: CampaignDoc['projet'];
-  regles?: JeuDeRegles;
   bourse?: Money;
   combatDirect?: string;
   semainesDInterlude?: number;
@@ -76,11 +73,10 @@ function exigerLeCombatDirect(get: Get, scene: Scene, rencontre: string | undefi
 }
 
 /** POSE du lancement : la porte du projet joué (`exigerUnProjetJouable`) et celle de son combat direct
- *  (`exigerLeCombatDirect`), avant toute écriture, puis règles, groupe, projet ou scène. */
+ *  (`exigerLeCombatDirect`), avant toute écriture, puis groupe, projet ou scène. */
 export function poserLeLancement(get: Get, l: LancementDeScenario): void {
   exigerUnProjetJouable([l.scene, ...(l.extraScenes ?? [])], l.worldMap, l.narratif, get().catalogue);
   exigerLeCombatDirect(get, l.scene, l.combatDirect);
-  if (l.regles) poserLesRegles(l.regles);
   get().fixerLeGroupe(l.party);
   if (l.projet || l.extraScenes?.length || l.worldMap || l.narratif) get().chargerLeProjet({ scenes: [l.scene, ...(l.extraScenes ?? [])], entryId: l.scene.id, worldMap: l.worldMap ?? null, narratif: l.narratif, projet: l.projet });
   else get().lancerLaScene(l.scene);

@@ -1,3 +1,4 @@
+import { HORS_PROJET } from './monde/idsDEntites';
 import { describe, it, expect, vi } from 'vitest';
 import * as mapSpec from './mapSpec';
 import { buildScene } from './mapSpec';
@@ -114,14 +115,14 @@ describe('les ponts se dérivent de l’entité du navire (#3686)', () => {
     ['S', { x: 2, y: 13 }, { x: 2, y: 14 }, [2, 6, 6, 23]],
   ] as const)('au cap %s, chargement et pose admettent le bord exact et refusent la case de trop (#3994)', (cap: Dir4, exact, dehors, limites) => {
     const nue = { ...authored('O'), entities: [] };
-    const posee = poserUnNavire(nue, 'caraque', exact, 0, cap)!.scene;
+    const posee = poserUnNavire(nue, HORS_PROJET, 'caraque', exact, 0, cap)!.scene;
     expect(parseSceneDeProjet(posee).entities[0]).toMatchObject({ pos: exact, facing: cap });
     const flottaison = [...provenanceDesNavires(posee).flottaison.keys()].map((k) => k.split(',').map(Number));
     const xs = flottaison.map(([x]) => x);
     const ys = flottaison.map(([, y]) => y);
     expect([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]).toEqual(limites);
     const fautive = { ...posee, entities: [{ ...posee.entities[0], pos: dehors }] };
-    expect(poserUnNavire(nue, 'caraque', dehors, 0, cap)).toBeNull();
+    expect(poserUnNavire(nue, HORS_PROJET, 'caraque', dehors, 0, cap)).toBeNull();
     expect(() => parseSceneDeProjet(fautive)).toThrow(/navire-0.*position.*ponts du navire hors de la carte/);
     expect(validateScene([fautive])).toContainEqual(expect.objectContaining({
       level: 'error', scope: 'entity', refId: 'navire-0', message: expect.stringContaining('ponts du navire hors de la carte'),

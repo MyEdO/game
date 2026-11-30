@@ -2,6 +2,7 @@ import { groupeDeScenario } from './_heros';
 import { buildScene } from '../../noyau/mapSpec';
 import type { Scene } from '../../noyau/monde/scene';
 import type { TestScenario } from './_shared';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « Mêlée dans le noir » (#4028) : deux héros sans Vision nocturne ni lampe, au contact de deux gobelins (Vision
@@ -9,7 +10,7 @@ import type { TestScenario } from './_shared';
  * et frappent sans être vus (`docs/raw/4e/combat.md`, « Combat rapproché dans le noir »). Prose de FIXTURE
  * (test-scenario dev, pas du contenu de campagne livré).
  */
-const construireScene = (): Scene => buildScene({
+const construireScene = (cat: Catalogue): Scene => buildScene({
   id: 'test-melee-dans-le-noir',
   label: 'Mêlée dans le noir',
   desc: 'Arène de test.',
@@ -27,7 +28,7 @@ const construireScene = (): Scene => buildScene({
       ],
     },
   ],
-});
+}, cat);
 
 export const scenario: TestScenario = {
   id: 'melee-dans-le-noir',
@@ -39,6 +40,6 @@ export const scenario: TestScenario = {
     'La vision du groupe en combat : dans les ténèbres, les gobelins au contact sont hors de vue (ni corps, ni nom, ni ' +
     'rang) mais restent des cibles cliquables par leur case, et leur attaque ouvre une Défense qui ne nomme pas l’attaquant.',
   partyNote: 'Prêtre · Répurgateur (sans Vision nocturne ni lampe)',
-  construire: (idNeuf) => ({ party: groupeDeScenario(idNeuf, 'pretre', 'repurgateur'), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, 'pretre', 'repurgateur'), scene: construireScene(cat) }),
   autoCombat: 'enc-noir',
 };

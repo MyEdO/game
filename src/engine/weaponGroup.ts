@@ -5,8 +5,9 @@
 import type { Combatant, SkillInstance, Weapon } from './types';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { byId, findWeaponGroupById, groupeDeLArme, type ManiementAlternatif } from '../data';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { groupeDeLArme } from '../data/schemas/catalogue/objets';
+import type { ManiementAlternatif } from '../data/schemas/trappings.types';
 import { maxBy } from './pick';
 
 /** Groupe canonique : l'id `Weapon.subType` (#602), posé par le catalogue ou par l'éditeur ; absent =
@@ -21,12 +22,14 @@ export const groupeAPoudre = (id: string | null | undefined, cat: Catalogue = ca
 /** Groupe d'armes LANCÉES sous `cat` : marqueur `lancee` de `weaponGroups.json`. LDB 14 l.142 ; #4330 */
 export const groupeLance = (id: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean => !!id && porteLeMarqueur('weaponGroup', 'lancee', id, cat);
 /** Arme LANCÉE : son Groupe (`groupeDeLArme`) porte le marqueur `lancee`. LDB 14 l.142 ; #4330 */
-export const isThrownWeapon = (w: Pick<Weapon, 'weaponGroup' | 'subType'>): boolean => groupeLance(groupeDeLArme(w));
+export const isThrownWeapon = (
+  w: Pick<Weapon, 'weaponGroup' | 'subType'>, cat: Catalogue = catalogueDuProcessus(),
+): boolean => groupeLance(groupeDeLArme(w), cat);
 
 /** Spé de Corps à corps `spec` (id de Groupe d'arme) de `c`, ou `undefined` : instance d'une Compétence dont
  *  l'entrée puise ses Spés dans les Groupes d'armes de mêlée (`specsSource`). */
-export function speDeCorpsACorps(c: Pick<Combatant, 'skills'>, spec: string): SkillInstance | undefined {
-  return (c.skills ?? []).find((s) => byId('skill', s.id)?.specsSource === 'weaponGroupsMelee' && (s.spec ?? '') === spec);
+export function speDeCorpsACorps(c: Pick<Combatant, 'skills'>, spec: string, cat: Catalogue = catalogueDuProcessus()): SkillInstance | undefined {
+  return (c.skills ?? []).find((s) => entreeDe('skills', s.id, cat)?.specsSource === 'weaponGroupsMelee' && (s.spec ?? '') === spec);
 }
 
 /** Un maniement alternatif retenu (`maniementRetenu`) : son Groupe de Corps à corps et sa déclaration. */
@@ -47,18 +50,19 @@ export function maniementRetenu(
   c: Pick<Combatant, 'mountId' | 'skills'>,
   weapon: Pick<Weapon, 'manieAussi' | 'weaponGroup' | 'subType'>,
   mainsTenues?: 1 | 2,
+  cat: Catalogue = catalogueDuProcessus(),
 ): ManiementRetenu | undefined {
   const sonGroupe = groupeDeLArme(weapon);
-  const famille = findWeaponGroupById(sonGroupe);
+  const famille = entreeDe('weaponGroups', sonGroupe, cat);
   const declares: Readonly<Record<string, ManiementAlternatif>> = { ...(famille?.kind === 'weapon' ? famille.manieAussi : undefined), ...weapon.manieAussi };
   const ouverts = Object.entries(declares)
-    .filter(([groupe, m]) => !(m.aPied && c.mountId) && speDeCorpsACorps(c, groupe))
+    .filter(([groupe, m]) => !(m.aPied && c.mountId) && speDeCorpsACorps(c, groupe, cat))
     .map(([groupe, m]): ManiementRetenu => ({ groupe, ...m }));
   if (!ouverts.length) return undefined;
   const aUneMain = ouverts.filter((m) => m.mains === 1);
   // `undefined` = le Groupe de l'arme elle-même, candidat en tête.
   const candidats = mainsTenues === 1 && aUneMain.length ? aUneMain : [undefined, ...ouverts.filter((m) => mainsTenues !== 2 || !m.mains)];
-  const augmentations = (groupe?: string | null) => (groupe ? speDeCorpsACorps(c, groupe)?.advances : undefined) ?? -1;
+  const augmentations = (groupe?: string | null) => (groupe ? speDeCorpsACorps(c, groupe, cat)?.advances : undefined) ?? -1;
   const gardeLesQualites = (m?: ManiementRetenu) => !m?.qualites?.length && !m?.retire?.length;
   return maxBy(candidats, (m) => 2 * augmentations(m ? m.groupe : sonGroupe) + (gardeLesQualites(m) ? 1 : 0))?.item;
 }

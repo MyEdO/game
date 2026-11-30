@@ -11,7 +11,7 @@
 import { idsDeTest } from '../idsDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { itemFromTrappingById, weaponFromItem } from '../items';
-import { setRule, resetRule } from '../policy';
+import { resetRule, setRule } from '../../engine/policy';
 import { effectiveEntry } from '../variants';
 import { findTalentById, talents } from '../../data';
 import { slugId } from '../../data/schemas/slug';

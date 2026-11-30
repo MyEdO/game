@@ -1,9 +1,9 @@
 import { groupeDeScenario } from './_heros';
-import { findSpeciesById } from '../../data';
 import { buildScene } from '../../noyau/mapSpec';
 import { flowFromEffects } from '../../noyau/monde/flow';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « Taverne — un PNJ à profil standard » (#1882) : un habitué de la salle, typé par le profil standard de
@@ -13,8 +13,8 @@ import type { Scene } from '../../noyau/monde/scene';
  */
 const ESPECE = 'humains-reiklander';
 
-function construireScene(): Scene {
-  const fiche = findSpeciesById(ESPECE)?.profilStandard?.id;
+function construireScene(cat: Catalogue): Scene {
+  const fiche = entreeDe('species', ESPECE, cat)?.profilStandard?.id;
   if (!fiche) throw new Error(`taverne-profil-standard : « ${ESPECE} » ne porte pas de profil standard (species.json)`);
   return buildScene({
     id: 'test-taverne-profil-standard',
@@ -56,7 +56,7 @@ function construireScene(): Scene {
         ],
       },
     ],
-  });
+  }, cat);
 }
 
 export const scenario: TestScenario = {
@@ -73,5 +73,5 @@ export const scenario: TestScenario = {
     'l’opposant joue sa fiche.',
   partyNote: 'Soldat · Chasseur',
   rules: { 'jeux-de-taverne': true },
-  construire: (idNeuf) => ({ party: groupeDeScenario(idNeuf, 'soldat', 'chasseur'), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, 'soldat', 'chasseur'), scene: construireScene(cat) }),
 };

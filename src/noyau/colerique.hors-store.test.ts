@@ -235,7 +235,7 @@ describe('Colérique — la personne désignée par le groupe (#4017)', () => {
   it('en cadence auto, le lanceur tenu par un joueur délègue son choix parmi les personnes connues', () => {
     const banc = ouvrirLeBanc({ cadence: 'auto' });
     const scenario = testScenarios.find((s) => s.id === 'siege-enceinte')!;
-    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest));
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest, banc.getState().catalogue));
     banc.abandonner();
     const etat = banc.getState();
     const battle = etat.battle!;
@@ -260,7 +260,7 @@ describe('Colérique — la personne désignée par le groupe (#4017)', () => {
   it('offre le dernier nom vu et une clé de choix sans lien avec la case de combat', () => {
     const banc = ouvrirLeBanc();
     const scenario = testScenarios.find((s) => s.id === 'siege-enceinte')!;
-    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest));
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest, banc.getState().catalogue));
     const jeu = banc.getState;
     const parId = (id: string) => jeu().battle!.combatants.find((c) => c.id === id)!;
     const sorcier = parId('sorcier-de-test');

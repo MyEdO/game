@@ -18,17 +18,22 @@ on:
 # que GitHub laisse courir, est ANNULÉ et rend ses runners (#3412 : la course 43446957195 en a tenu 10
 # jusqu'à 12 min après la reconstruction de son entrée). `toJSON` tient le message sur une ligne.
 #
-# DEUX COURSES (#3412, arbitrage du 2026-11-05 au ticket) : la course de FILE (`merge_group`) joue TOUTES
-# les gates, celle de BRANCHE (`push`) n'en joue qu'un sous-ensemble — le job `branche` : `typecheck`,
-# puis `test:perimetre` : lint des fichiers touchés et tests dérivés du diff sous son budget, puis les
-# gardes raw qui balaient le TEXTE de l'arbre, sans lien d'import au diff : `raw:check-code-refs` et
-# `raw:reconcile`, que `docs:build` joue en file (#5125). Le
-# partage se fait au niveau du STEP : le checkout et le prologue de chaque job portent la condition
-# d'événement de sa course (`SI_DE_COURSE`, scripts/gates/gatesDeCi.mjs), et chaque gate attend
-# `steps.prologue.outcome == 'success'` ; hors de sa course, un job saute tous ses steps et rend
-# « Success » en quelques secondes. Ses checks restent REQUIS des deux côtés : le ruleset les exige
-# tous sur le commit de file, et `branche` bloque l'entrée en file tant qu'il n'est pas vert. Un rouge
-# hors du périmètre dérivé se découvre en file, qui éjecte la PR (`causeDEjection`,
+# DEUX COURSES (#3412, arbitrage du 2026-11-05 au ticket ; la suite, arbitrage du 2026-11-30 à #5041) : la
+# course de FILE (`merge_group`) joue TOUTES les gates, celle de BRANCHE (`push`) en joue un sous-ensemble —
+# la suite entière (`suite`, `JOBS_DES_DEUX_COURSES`, scripts/gates/gatesDeCi.mjs) et le job `branche` :
+# `typecheck`, `deps:unused` et `livraison:plage`, qui jugent l'arbre entier et la plage de la PR, puis
+# `test:perimetre` restreint aux tests node, que la suite ne joue pas : lint des fichiers touchés, tests node
+# touchés, puis ceux qu'atteint le diff sous un budget de 180 s ; puis les gardes raw qui balaient le TEXTE
+# de l'arbre, sans lien d'import au diff :
+# `raw:check-code-refs` et `raw:reconcile`, que `docs:build` joue en file (#5125) ; enfin les tests node qui
+# jugent l'arbre ENTIER, que le périmètre n'atteint jamais par import : `test:raw` et `test:corpus`, rouges en
+# file sur 5 des 16 courses échouées du 2026-11-30 (#5041). Le partage se fait au
+# niveau du JOB : chaque job porte l'`if:` d'événement de sa course (`SI_DE_COURSE`, `courseDuJob`), aucun
+# pour un job des deux courses ; hors de sa course, il est sauté sans prendre de runner et rend « Success »
+# (#5041). Ses checks restent REQUIS des deux côtés : le ruleset les exige tous sur le commit de file, et la
+# course de branche bloque l'entrée en file tant qu'elle n'est pas verte. Un job matrice (`suite`) n'en
+# porte jamais : sauté, il ne déplierait pas sa matrice et ses checks requis, nommés par partie, manqueraient.
+# Un rouge hors de ce sous-ensemble se découvre en file, qui éjecte la PR (`causeDEjection`,
 # scripts/ops/etapesDuTrain.mjs).
 concurrency:
   group: ci-${{ toJSON(github.event.merge_group.head_commit.message || github.ref) }}
@@ -40,12 +45,12 @@ concurrency:
 # table `ECRIT_LU` y verrouille qu'aucun groupe n'écrit ce qu'un autre lit (`conflitsEntreLanes`). Le
 # job matrice `suite` joue la gate `test` en parties disjointes ; le rejeu local la joue entière.
 #
-# AUCUN job vérifiant ne porte de `needs:` ni d'`if:` de niveau job : « A job that is skipped will
-# report its status as "Success". It will not prevent a pull request from merging, even if it is a
-# required check. » (docs GitHub, control-jobs-with-conditions.md:42) ; « A job depends on a failed
-# job | The dependent job is skipped and may not block merging » (troubleshooting-required-status-
-# checks.md:78). Garde : `scripts/ops/ruleset-main.test.mjs`, qui verrouille aussi la condition
-# d'événement du checkout et du prologue de chaque job (`SI_DE_COURSE`).
+# AUCUN job vérifiant ne porte de `needs:`, ni d'`if:` de niveau job autre que la condition de sa course :
+# « A job that is skipped will report its status as "Success". It will not prevent a pull request from
+# merging, even if it is a required check. » (docs GitHub, control-jobs-with-conditions.md:42) ; « A job
+# depends on a failed job | The dependent job is skipped and may not block merging »
+# (troubleshooting-required-status-checks.md:78). Garde : `scripts/ops/ruleset-main.test.mjs`, qui
+# verrouille la condition de course de chaque job (`SI_DE_COURSE`), et aucune sur son checkout ni son prologue.
 #
 # `timeout-minutes` sur CHAQUE job, jamais sur un step : `TIMEOUT_JOB_MINUTES`
 # (scripts/gates/gatesDeCi.mjs), garde `scripts/ops/ruleset-main.test.mjs`.
@@ -79,6 +84,7 @@ jobs:
   # `actions: read`. Sa base est la base commune avec `origin/main`, que `fetch-depth: 0` porte.
   branche:
     runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'push' }}
     timeout-minutes: 30
     permissions:
       actions: read
@@ -87,12 +93,10 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - if: ${{ github.event_name == 'push' }}
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - id: prologue
-        if: ${{ github.event_name == 'push' }}
         uses: ./.github/actions/prologue
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: node scripts/guards/ouvertures-des-projets.mjs
@@ -101,11 +105,19 @@ jobs:
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run typecheck
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run test:perimetre
+        run: npm run deps:unused
+      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run livraison:plage
+      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run test:perimetre -- --budget 180 --famille node
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:check-code-refs
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:reconcile
+      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run test:raw
+      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run test:corpus
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
@@ -118,14 +130,13 @@ jobs:
   # file entre les jobs (#3412).
   docs:
     runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - if: ${{ github.event_name == 'merge_group' }}
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - id: prologue
-        if: ${{ github.event_name == 'merge_group' }}
         uses: ./.github/actions/prologue
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run docs:build
@@ -162,14 +173,13 @@ jobs:
   # `docs` (`LANE_LOCALE_DE_JOB`).
   docs-tests:
     runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - if: ${{ github.event_name == 'merge_group' }}
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - id: prologue
-        if: ${{ github.event_name == 'merge_group' }}
         uses: ./.github/actions/prologue
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:docs
@@ -187,17 +197,16 @@ jobs:
   # `noyau:chargement` se joue ici pour répartir la durée de la course de file entre les jobs (#3412, #5037).
   types:
     runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     permissions:
       contents: read
       issues: read
     steps:
-      - if: ${{ github.event_name == 'merge_group' }}
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - id: prologue
-        if: ${{ github.event_name == 'merge_group' }}
         uses: ./.github/actions/prologue
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: node scripts/guards/ouvertures-des-projets.mjs
@@ -234,14 +243,13 @@ jobs:
   # `godot:coop` (#3009) : le relay local (`server/` installé pour lui seul) et la coop jouée par deux processus Godot.
   godot:
     runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - if: ${{ github.event_name == 'merge_group' }}
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - id: prologue
-        if: ${{ github.event_name == 'merge_group' }}
         uses: ./.github/actions/prologue
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/caches-3d
@@ -264,17 +272,16 @@ jobs:
   # écran virtuel et le rendu logiciel de Mesa ; Forward+ se joue au canari (`godot-rendus-forward`, #5037).
   godot-rendus:
     runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     env:
       # Deux fils de rastérisation Mesa par recette, deux recettes de front sur quatre vCPU.
       LP_NUM_THREADS: '2'
     steps:
-      - if: ${{ github.event_name == 'merge_group' }}
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - id: prologue
-        if: ${{ github.event_name == 'merge_group' }}
         uses: ./.github/actions/prologue
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/caches-3d
@@ -293,14 +300,13 @@ jobs:
   # (`projets/jeu-de-role/godot.ts`), puis les jeux de son lot (`projets/jeu-de-role/recettes/lot.mjs`), en natif.
   jeu-de-role-recette:
     runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - if: ${{ github.event_name == 'merge_group' }}
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - id: prologue
-        if: ${{ github.event_name == 'merge_group' }}
         uses: ./.github/actions/prologue
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/caches-3d
@@ -318,14 +324,13 @@ jobs:
   # (`lot-de-recettes.mjs --natif`), sans export ni navigateur ; `canari.yml` joue le lot natif entier.
   godot-recette:
     runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - if: ${{ github.event_name == 'merge_group' }}
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - id: prologue
-        if: ${{ github.event_name == 'merge_group' }}
         uses: ./.github/actions/prologue
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/caches-3d
@@ -341,14 +346,13 @@ jobs:
   # servie par interception, sans serveur ; ni Godot ni modèles, donc sans `caches-3d`.
   roguelite-recette:
     runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - if: ${{ github.event_name == 'merge_group' }}
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - id: prologue
-        if: ${{ github.event_name == 'merge_group' }}
         uses: ./.github/actions/prologue
       - name: Roguelite — construction
         if: ${{ !contains(steps.prologue.outputs.sautees, ' roguelite:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
@@ -374,14 +378,13 @@ jobs:
   # l'histoire, elle n'est jamais sautée.
   types-hooks:
     runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - if: ${{ github.event_name == 'merge_group' }}
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - id: prologue
-        if: ${{ github.event_name == 'merge_group' }}
         uses: ./.github/actions/prologue
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:hooks
@@ -397,14 +400,13 @@ jobs:
   # jouée sur des copies sous os.tmpdir() ; son `lit` chevauche `.claude/`, elle n'est jamais sautée.
   corpus:
     runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - if: ${{ github.event_name == 'merge_group' }}
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - id: prologue
-        if: ${{ github.event_name == 'merge_group' }}
         uses: ./.github/actions/prologue
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:corpus
@@ -417,6 +419,7 @@ jobs:
   # La suite : la seule gate à saturer la machine, en parties DISJOINTES dont l'union est la suite
   # (`WFRP_TEST_PARTIE`, scripts/test/run.mjs), une par job de la matrice. K = la longueur de la liste.
   # `fail-fast: false` : un rouge n'annule pas ses sœurs (`matriceDe`, scripts/gates/gatesDeCi.mjs).
+  # Jouée par les deux courses (`JOBS_DES_DEUX_COURSES`, #5041).
   suite:
     name: suite ${{ matrix.partie }}/${{ strategy.job-total }}
     runs-on: ubuntu-latest
@@ -428,12 +431,10 @@ jobs:
     env:
       WFRP_TEST_PARTIE: ${{ matrix.partie }}/${{ strategy.job-total }}
     steps:
-      - if: ${{ github.event_name == 'merge_group' }}
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - id: prologue
-        if: ${{ github.event_name == 'merge_group' }}
         uses: ./.github/actions/prologue
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/caches-3d
@@ -463,14 +464,13 @@ jobs:
   # ne se cache pas.
   migrations:
     runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'merge_group' }}
     timeout-minutes: 30
     steps:
-      - if: ${{ github.event_name == 'merge_group' }}
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - id: prologue
-        if: ${{ github.event_name == 'merge_group' }}
         uses: ./.github/actions/prologue
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/caches-3d

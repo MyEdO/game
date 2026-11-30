@@ -30,8 +30,11 @@ import { paquetDuJeu } from '../campagneLivree';
 import { testScenarios } from '../../scenes/test-scenarios';
 import { scenario as fenetreEcuries } from '../../scenes/test-scenarios/23-fenetre-ecuries';
 import { relaisCouvert } from '../../scenes/fixtures/volumes.testkit';
+import { catalogueDuBanc } from '../banc.testkit';
 
-const carte: Scene = relaisCouvert();
+const CAT = catalogueDuBanc();
+
+const carte: Scene = relaisCouvert(CAT);
 const murs = (): readonly WallSeg[] => carte.walls ?? [];
 
 /** Le balayage NAÏF que l'index remplace — l'étalon du contrat, écrit ici une fois. */
@@ -41,7 +44,7 @@ const naif = (scene: Scene, x: number, y: number, side: WallSide, z: number): Wa
 /** TOUTES les scènes LIVRÉES : un scénario du registre généré porte sa scène, une campagne les siennes. */
 const scenesLivrees = (): { nom: string; scene: Scene }[] => {
   const out: { nom: string; scene: Scene }[] = [];
-  for (const s of testScenarios) out.push({ nom: `scenario:${s.id}`, scene: s.construire(idsDeTest).scene });
+  for (const s of testScenarios) out.push({ nom: `scenario:${s.id}`, scene: s.construire(idsDeTest, CAT).scene });
   for (const sc of paquetDuJeu(campagneDeTest).scenes) out.push({ nom: `campagne:${campagneDeTest.id}/${sc.id}`, scene: sc });
   return out;
 };
@@ -135,7 +138,7 @@ describe('wallIndex — TOUTES les scènes livrées', () => {
   });
 
   it('`doorAt` suit `porteEnJeu` : la porte secrète du bureau (EDO 08 l.404) masquée n\'est pas une porte, révélée l\'est', () => {
-    const scene = fenetreEcuries.construire(idsDeTest).scene;
+    const scene = fenetreEcuries.construire(idsDeTest, CAT).scene;
     const porte = scene.walls!.find((w) => w.x === 3 && w.y === 2 && w.side === 'E' && w.z === 1)!;
     expect(porte.door).toBeTruthy();
     expect(doorAt(scene, 3, 2, 'E', 1)).toBeUndefined();

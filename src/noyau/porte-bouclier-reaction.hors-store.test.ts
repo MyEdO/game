@@ -11,7 +11,7 @@ import type { BattleState } from './etat';
 import { applyAttackResult } from './combatFlow';
 import { shieldReactionCost } from '../engine/combatFeatures/dispatch';
 import { seedBattleRng } from './battleRng';
-import { setRule, resetRule } from '../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { isOutOfAction } from '../engine/conditions';
 import type { AttackResult } from '../engine/combat';
 import type { ReactionDeBouclier } from './pendings';
@@ -77,7 +77,7 @@ const coup = (res: AttackResult, reaction: ReactionDeBouclier, suite: Record<str
   applyAttackResult(G, S, cur('a1'), cur('d1'), SWORD, res, { suite: { enchainement: { mode: 'aucun' }, reaction, ...suite } });
 
 describe('Porte-bouclier — réaction à coût d’Avantages (AA 13 l.84)', () => {
-  beforeEach(() => { setRule('combat-aa-avantage-groupe', true); });
+  beforeEach(() => { reglerLaPartie('combat-aa-avantage-groupe', true); });
 
   it('offre la réaction (coût 2) au Bouclier + talent ; ni à l’Épée, ni sans le talent', () => {
     setup({ reserve: 3 });
@@ -129,7 +129,7 @@ describe('Porte-bouclier — réaction à coût d’Avantages (AA 13 l.84)', () 
   });
 
   it('B5 — mode Livre de base : réaction absente, aucune frappe', () => {
-    resetRule('combat-aa-avantage-groupe');
+    retablirLaPartie('combat-aa-avantage-groupe');
     setup({ reserve: 3 });
     expect(shieldReactionCost(cur('d1'), SHIELD)).toBe(0);
     coup(defenseGagnee(), 'degats'); draine();

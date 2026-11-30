@@ -1,13 +1,16 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { scenario } from './taverne-profil-standard';
-import { findSpeciesById } from '../../data';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { findTavernGameById } from '../../engine/tavernGame';
 import { sceneNpc } from '../../noyau/monde/sceneNpc';
 import { tavernGameValue, tavernNpcOffers } from '../../noyau/tavernFlow';
 import { validateScene } from '../../noyau/validateScene';
 import { presetDuNarratif } from '../../noyau/monde/resolveursDuNarratif';
-const scenarioConstruit = scenario.construire(idsDeTest);
+import { catalogueDuBanc } from '../../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 /** Aucun narratif chargé : aucun preset ne se résout. */
 const presetPnjById = presetDuNarratif(null);
 
@@ -16,7 +19,7 @@ const ent = scenarioConstruit.scene.entities.find((e) => e.id === PNJ)!;
 
 describe('scénario « Taverne — un PNJ à profil standard » (#1882)', () => {
   it('le PNJ NOMME le profil standard de son espèce (LDB 77 l.7)', () => {
-    const espece = findSpeciesById(ent.appearance?.species);
+    const espece = entreeDe('species', ent.appearance?.species, CAT);
     expect(espece?.profilStandard?.id).toBeDefined();
     expect(ent.creature?.id).toBe(espece!.profilStandard!.id);
   });

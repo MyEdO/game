@@ -5,7 +5,7 @@
  */
 import {
   makeRNG, type RNG, auHameau, mouvementDeBourse, totalDesBourses, canAfford, formatMoney, fromBrass, toBrass, HAMEAU, PA_PER_CO,
-  type Combatant, type Geste, type IssueAuHameau, type Money, type Place,
+  type AuComptoir, type Combatant, type Geste, type IssueAuHameau, type Money, type Place,
 } from '../noyau';
 
 import { PROFILS, Profil } from './valeurs';
@@ -51,13 +51,16 @@ export function auNoyau(e: Etat, h: Heros, gestes: Geste[]): string {
   return r.journal[r.journal.length - 1] ?? '';
 }
 
+/** Joue l'action du comptoir `c` sur les héros `groupe` au lieu `label` (`auNoyauSur`). */
+export const auComptoir = (e: Etat, groupe: readonly Heros[], c: AuComptoir, label = HAMEAU.label): IssueAuHameau =>
+  auNoyauSur(e, groupe, c.gestes, { label, entites: c.entites });
+
 /** Fait passer `somme` par la bourse des héros `groupe` au comptoir du lieu `label` (`mouvementDeBourse`) : un gain
  *  (`signe` 1) réparti par tête, un paiement (`signe` -1) tiré de leurs bourses, que l'appelant a jugé couvert. */
 export function mouvoirLaBourse(e: Etat, groupe: readonly Heros[], somme: Money, signe: 1 | -1, label = HAMEAU.label): void {
   const brass = toBrass(somme);
   if (!brass || !groupe.length) return;
-  const comptoir = mouvementDeBourse(signe * brass);
-  auNoyauSur(e, groupe, comptoir.gestes, { label, entites: comptoir.entites });
+  auComptoir(e, groupe, mouvementDeBourse(signe * brass), label);
 }
 
 /** Fait payer `prix` à la compagnie, chacun de sa bourse (`mouvementDeBourse`), ou dit pourquoi leurs bourses ne le

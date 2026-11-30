@@ -2,6 +2,7 @@ import { groupeVitrineDeScenario } from './_heros';
 import { buildScene } from '../../noyau/mapSpec';
 import type { Scene, SceneEntity } from '../../noyau/monde/scene';
 import type { TestScenario } from './_shared';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * PONT — VITRINE DU RELIEF MÉTRIQUE. Objectif-phare du chantier « relief unifié » : prouver qu'on marche
@@ -62,7 +63,7 @@ const TABLIER = String.raw`
 ................
 `;
 
-function construireScene(): Scene {
+function construireScene(cat: Catalogue): Scene {
   // Décor d'extérieur (props purs) : repères visuels des trois reliefs.
   const decor: SceneEntity[] = [
     { id: 'arbre-0', kind: 'prop', decor: { id: 'arbre' }, pos: { x: 0, y: 2 } },
@@ -105,7 +106,7 @@ function construireScene(): Scene {
       { texte: "Vous tenez le chemin, au nord. Suivez-le vers le sud : il passe SOUS le pont. Pour marcher DESSUS, prenez " +
       "l'une des deux rampes (est ou ouest). À l'ouest, un plateau se gravit ; au sud-est, un rebord de falaise " +
       "surplombe un creux — infranchissable à pied." },
-  });
+  }, cat);
   return scene;
 }
 
@@ -120,5 +121,5 @@ export const scenario: TestScenario = {
     "et DESSUS (couche 1 'planches', h=2 m) ; accès par 2 RAMPES auto-dérivées (hauteurs 0→1→2, AUCUN escalier) ; " +
     'un plateau à 1 m ; une FALAISE (rebord h=3 m / creux h=0) infranchissable à pied (surfaceLink → cliff).',
   partyNote: 'Groupe vitrine (Soldat / Tueur / Sorcier / Chasseur) — promenade libre, aucun combat.',
-  construire: (idNeuf) => ({ party: groupeVitrineDeScenario(idNeuf), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: groupeVitrineDeScenario(idNeuf), scene: construireScene(cat) }),
 };

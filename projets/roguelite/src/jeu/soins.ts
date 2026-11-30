@@ -10,12 +10,13 @@ import {
   guerirDesSequelles,
   sequelles,
   purgerEtats,
+  opsSurLeGroupe,
   type Money,
 } from '../noyau';
 
 import { GUERISON_DE_L_HOSPICE, PRIX_DE_L_HOSPICE, PRIX_DES_LARMES, PRIX_DU_SOIN_PAR_BLESSURE, SEMAINE_DE_REPOS } from './valeurs';
 import { Etat, Heros } from './etat';
-import { bourseDe, cotiser, enCouronnes, heros, noter, refusDeLaBourse } from './outils';
+import { auComptoir, bourseDe, cotiser, enCouronnes, heros, noter, refusDeLaBourse } from './outils';
 import { sejourDit } from './expedition';
 
 /** Le prix du soin par Blessure rendue au palier de l'hospice, `null` s'il est fermé. */
@@ -38,7 +39,7 @@ export function soignerAuTemple(e: Etat, id: string): string | null {
   if (refus) return refus;
   soigner(h.c, h.c.wounds.max);
   purgerEtats(h.c, () => true, []);
-  if (e.batiments.temple >= 3 && (h.c.fate ?? 0) === 0) h.c.fate = 1;
+  if (e.batiments.temple >= 3 && (h.c.fate ?? 0) === 0) auComptoir(e, [h], opsSurLeGroupe([{ op: 'gainResource', resource: 'fate', amount: 1 }]));
   return null;
 }
 

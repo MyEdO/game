@@ -14,6 +14,7 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import * as collectionCle from '../data/schemas/grammaire/collection-cle';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuBanc } from './banc.testkit';
 
 const narratif = (): NarratifBlock => ({
   ...emptyNarratif(),
@@ -134,8 +135,8 @@ describe('retireDuProjet', () => {
 });
 
 describe('objets du narratif : sites par clé ∪ sites de la portée ouverte sur leur registre (#4171)', () => {
-  const objet = objetDeCampagne();
-  const autre = objetDeCampagne({ id: 'hache-de-campagne', label: 'Hache de campagne' });
+  const objet = objetDeCampagne({}, catalogueDuBanc());
+  const autre = objetDeCampagne({ id: 'hache-de-campagne', label: 'Hache de campagne' }, catalogueDuBanc());
   /** Le projet aux deux objets de campagne, le premier donné par un déclencheur de la salle. */
   const avecObjets = (): ProjetEdite => {
     const p = projet();
@@ -158,7 +159,7 @@ describe('objets du narratif : sites par clé ∪ sites de la portée ouverte su
 
   it('la clé d’apparence d’un porteur se lit sous le catalogue passé : site de l’objet de campagne sous un catalogue sans l’id, référence du catalogue qui le porte', () => {
     const p = projet();
-    p.narratif = { ...p.narratif, objets: [objetDeCampagne({ id: POSSESSION, label: 'Possession de campagne' })] };
+    p.narratif = { ...p.narratif, objets: [objetDeCampagne({ id: POSSESSION, label: 'Possession de campagne' }, catalogueDuBanc())] };
     p.scenes[0].entities = [{ id: 'porteur', kind: 'prop', decor: { id: 'coffre' }, pos: { x: 1, y: 1 }, appearance: { apparencesObjets: { [POSSESSION]: { id: 'epee' } } } } as SceneEntity];
     const retrait = { registre: 'objets', id: POSSESSION } as const;
     expect(refusDeRetrait(p, retrait, catalogueDeTest({}))).toBe('Encore désigné par : scène « Le relais » — changez ou retirez ces références d\'abord.');

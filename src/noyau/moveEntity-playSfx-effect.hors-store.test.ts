@@ -25,29 +25,29 @@ describe('Effet moveEntity (#701)', () => {
   beforeEach(() => { banc.setState({ scene: sceneWithNpc() }); });
 
   it('repositionne l’entité vers la case cible', () => {
-    applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: 'pnj', to: { x: 5, y: 6 } }] as Effect[]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: { id: 'pnj' }, to: { x: 5, y: 6 } }] as Effect[]);
     const ent = banc.getState().scene!.entities.find((e) => e.id === 'pnj')!;
     expect(ent.pos).toEqual({ x: 5, y: 6 });
   });
 
   it('entité introuvable : no-op (scène inchangée)', () => {
     const before = banc.getState().scene;
-    applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: 'fantome', to: { x: 1, y: 1 } }] as Effect[]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: { id: 'fantome' }, to: { x: 1, y: 1 } }] as Effect[]);
     expect(banc.getState().scene).toBe(before);
   });
 
   it('retire l’entité de la scène', () => {
-    applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: 'pnj', remove: true }] as Effect[]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: { id: 'pnj' }, remove: true }] as Effect[]);
     expect(banc.getState().scene!.entities.find((e) => e.id === 'pnj')).toBeUndefined();
   });
 
   it('to + remove : repositionnée PUIS retirée (l’entité quitte la scène)', () => {
-    applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: 'pnj', to: { x: 9, y: 9 }, remove: true }] as Effect[]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: { id: 'pnj' }, to: { x: 9, y: 9 }, remove: true }] as Effect[]);
     expect(banc.getState().scene!.entities.find((e) => e.id === 'pnj')).toBeUndefined();
   });
 
   it('#803 — `to.z` déplace l’entité vers l’étage 1 (pas le rez)', () => {
-    applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: 'pnj', to: { x: 5, y: 6, z: 1 } }] as Effect[]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: { id: 'pnj' }, to: { x: 5, y: 6, z: 1 } }] as Effect[]);
     const ent = banc.getState().scene!.entities.find((e) => e.id === 'pnj')!;
     expect(ent.pos).toEqual({ x: 5, y: 6 });
     expect(ent.z).toBe(1);
@@ -57,7 +57,7 @@ describe('Effet moveEntity (#701)', () => {
     const sc = sceneWithNpc();
     sc.entities[0].z = 1;
     banc.setState({ scene: sc });
-    applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: 'pnj', to: { x: 3, y: 3 } }] as Effect[]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: { id: 'pnj' }, to: { x: 3, y: 3 } }] as Effect[]);
     const ent = banc.getState().scene!.entities.find((e) => e.id === 'pnj')!;
     expect(ent.z).toBe(1);
   });

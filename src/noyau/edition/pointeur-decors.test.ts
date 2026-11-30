@@ -4,6 +4,7 @@
  * désigné par le point ; la table qui emmène sa lettre ; le support retiré qui la fait retomber. Puis ce qu'en dit le
  * validateur.
  */
+import { HORS_PROJET } from '../monde/idsDEntites';
 import { describe, expect, it } from 'vitest';
 import { emptyScene, type Scene, type SceneEntity } from '../monde/scene';
 import { piedDuDecor } from '../monde/poseDuDecor';
@@ -14,7 +15,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 const TOUT: Layers = { triggers: true, spawns: true, roofs: true, entries: true, rest: true, zones: true };
 const ctx = (tool: Tool): ContexteDuPointeur => ({
-  tool, z: 0, brush: 1, encId: '', encRef: 'mutant', layers: TOUT, sel: null, terrainRect: false, architecture: null, catalogue: catalogueDuProcessus(),
+  tool, z: 0, brush: 1, encId: '', encRef: 'mutant', layers: TOUT, sel: null, terrainRect: false, architecture: null, catalogue: catalogueDuProcessus(), autres: HORS_PROJET,
 });
 const au = (x: number, y: number): PointDeCarte => ({ case: { x: Math.round(x), y: Math.round(y) }, f: { x, y } });
 const outil = (ref: string): Tool => ({ mode: 'entite', kind: 'prop', ref });

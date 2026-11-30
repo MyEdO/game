@@ -31,7 +31,7 @@ import { ACTIVITIES, careers } from '../data';
 import { versDisque } from '../data/schemas/grammaire/prose';
 import { buildActivityWorldRollSteps } from './activityWorldRolls';
 import { interludeCatalog } from './interludeFlow';
-import { setRule, resetRule } from '../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
@@ -66,9 +66,9 @@ describe('Formula `{sl}` — le DR du Test courant (LDB 09 l.97 « Bonus de Soci
   it('BSoc 4, DR 3 → 12 ; le facteur d’heures multiplie ensuite', () => {
     const h = heros(45); // Bonus de Sociabilité = 4
     expect(resolveFormula({ times: { of: { bonusOf: 'sociabilite' }, factor: { sl: true } } }, h, makeRNG(1), undefined, undefined, undefined, undefined, undefined, 3)).toBe(12);
-    setRule('mendier-heures-par-jour', 4);
+    reglerLaPartie('mendier-heures-par-jour', 4);
     expect(resolveFormula(GAIN, h, makeRNG(1), undefined, undefined, undefined, undefined, undefined, 3)).toBe(48);
-    resetRule('mendier-heures-par-jour');
+    retablirLaPartie('mendier-heures-par-jour');
   });
 
   it('hors contexte de Test (aucun DR passé) : 0, jamais NaN', () => {
@@ -112,10 +112,10 @@ describe('op `money` — la bourse PERSONNELLE de la cible (bourse = trapping, L
   it('le montant est une `Formula` : `{sl}` y entre par `ctx.sl`', () => {
     const h = heros(45);
     h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
-    setRule('mendier-heures-par-jour', 4);
+    reglerLaPartie('mendier-heures-par-jour', 4);
     applyOps(h, [{ op: 'money', montant: { brass: GAIN } }], { idNeuf: idsDeTest, rng: makeRNG(1), sl: 3 });
     expect(bourseBrass(h)).toBe(48);
-    resetRule('mendier-heures-par-jour');
+    retablirLaPartie('mendier-heures-par-jour');
   });
 });
 
@@ -150,8 +150,8 @@ describe('Exemption de Statut (LDB 09 l.99) — DÉRIVÉE du registre des carri�
 
 describe('Modificateurs du Test (LDB 09 l.97 : discours + apparence)', () => {
   it('sans atteinte visible : seul le discours entre', () => {
-    setRule('mendier-discours', -10);
-    setRule('mendier-apparence-bonus', 10);
+    reglerLaPartie('mendier-discours', -10);
+    reglerLaPartie('mendier-apparence-bonus', 10);
     const def = activityById('mendier')!;
     const h = heros(45);
     expect(activityTestMod(def, h).mod).toBe(-10);
@@ -169,8 +169,8 @@ describe('Modificateurs du Test (LDB 09 l.97 : discours + apparence)', () => {
   }
 
   it('la lésion APPARENTE (tête) bascule le terme conditionnel ; la même lésion cachée (corps) non', () => {
-    setRule('mendier-discours', -10);
-    setRule('mendier-apparence-bonus', 10);
+    reglerLaPartie('mendier-discours', -10);
+    reglerLaPartie('mendier-apparence-bonus', 10);
     const def = activityById('mendier')!;
     expect(aPassifVisible(avecLesionVisible('tete'))).toBe(true);
     expect(aPassifVisible(avecLesionVisible('corps'))).toBe(false);
@@ -179,8 +179,8 @@ describe('Modificateurs du Test (LDB 09 l.97 : discours + apparence)', () => {
   });
 
   it('le LIBELLÉ de la ligne nomme les termes RETENUS (une seule ligne de mod à l’écran)', () => {
-    setRule('mendier-discours', -10);
-    setRule('mendier-apparence-bonus', 10);
+    reglerLaPartie('mendier-discours', -10);
+    reglerLaPartie('mendier-apparence-bonus', 10);
     const def = activityById('mendier')!;
     expect(activityTestMod(def, avecLesionVisible('tete')).label).toBe('Discours + Apparence');
     expect(activityTestMod(def, avecLesionVisible('corps')).label).toBe('Discours');
@@ -201,7 +201,7 @@ describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVO
     const table = findEffectTableById('mendier-ennuis');
     expect(table.die).toEqual({ n: 1, sides: 10 });
     expect(table.entries.map((r) => `${r.min}-${r.max}`)).toEqual(['1-3', '4-7', '8-10']);
-    setRule('mendier-amende-sous', 12);
+    reglerLaPartie('mendier-amende-sous', 12);
     for (const r of table.entries) {
       const h = heros(45);
       applyOps(h, [{ op: 'money', montant: { brass: 100 } }], { idNeuf: idsDeTest, rng: makeRNG(1) });
@@ -212,7 +212,7 @@ describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVO
         h.wounds.current !== pvAvant || (h.conditions ?? []).length > 0 || bourseBrass(h) !== bourseAvant;
       expect(marque, r.label).toBe(r.ops.length > 0);
     }
-    resetRule('mendier-amende-sous');
+    retablirLaPartie('mendier-amende-sous');
   });
 
   /**
@@ -228,7 +228,7 @@ describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVO
    */
   it('le volet des GARDES prend une amende ÉDITABLE, bornée à zéro, et elle SEULE', () => {
     const gardes = findEffectTableById('mendier-ennuis').entries.find((r) => r.min === 1)!;
-    setRule('mendier-amende-sous', 30);
+    reglerLaPartie('mendier-amende-sous', 30);
     const bourseNue = (soc: number, sous: number): Combatant => {
       const h = heros(soc);
       h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
@@ -246,11 +246,11 @@ describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVO
     expect(bourseBrass(pauvre), 'on ne doit jamais d’argent').toBe(0);
 
     // La valeur vient de la RÈGLE, pas d'une constante : la changer change l'amende.
-    setRule('mendier-amende-sous', 7);
+    reglerLaPartie('mendier-amende-sous', 7);
     const autre = bourseNue(45, 100);
     applyOps(autre, gardes.ops, { idNeuf: idsDeTest, rng: makeRNG(7) });
     expect(bourseBrass(autre)).toBe(93);
-    resetRule('mendier-amende-sous');
+    retablirLaPartie('mendier-amende-sous');
   });
 });
 
@@ -294,8 +294,8 @@ describe('Mendier de bout en bout (bandes de DR, LDB 09 l.97)', () => {
     banc.setState({ worldMap: carte() });
     banc.getState().ensemencerLeTirage(13);
     seedBattleRng(13);
-    setRule('mendier-heures-par-jour', 4);
-    setRule('mendier-surpris-pct', 0); // le dé de monde est testé à part : ici on isole les bandes
+    reglerLaPartie('mendier-heures-par-jour', 4);
+    reglerLaPartie('mendier-surpris-pct', 0); // le dé de monde est testé à part : ici on isole les bandes
     banc.getState().ouvrirLInterlude(3);
     draineCascade(banc.getState);
   });
@@ -318,12 +318,12 @@ describe('Mendier de bout en bout (bandes de DR, LDB 09 l.97)', () => {
   });
 
   it('les `testMods` sont FONDUS dans la ligne de mod du pending (UNE ligne à l’écran)', () => {
-    setRule('mendier-discours', -20);
+    reglerLaPartie('mendier-discours', -20);
     pratiquer(banc.getState, heroId(), 'mendier');
     const pa = banc.getState().pendingActivity!;
     expect(pa.mod).toBe(-20);
     expect(pa.modLabel).toBe('Discours');
-    resetRule('mendier-discours');
+    retablirLaPartie('mendier-discours');
   });
 
   it('réussite SANS DR (DR 0) : « vous ne réussissez à glaner qu’un sou »', () => {
@@ -339,11 +339,11 @@ describe('Mendier de bout en bout (bandes de DR, LDB 09 l.97)', () => {
   });
 
   it('Échec Stupéfiant (−7 ≤ −6) : aucun GAIN — l’issue vient de la table des ennuis', () => {
-    setRule('mendier-amende-sous', 0); // l’amende est ÉDITABLE : à zéro, seule l’absence de gain se mesure ici
+    reglerLaPartie('mendier-amende-sous', 0); // l’amende est ÉDITABLE : à zéro, seule l’absence de gain se mesure ici
     const avant = bourse();
     joue(-7, false);
     expect(bourse()).toBe(avant);
-    resetRule('mendier-amende-sous');
+    retablirLaPartie('mendier-amende-sous');
   });
 
   it('échec ORDINAIRE (−2) : ni gain, ni table', () => {
@@ -460,7 +460,7 @@ describe('Dé de MONDE « surpris à mendier » (LDB 09 l.99) — par la PORTE, 
   it('la cible de l’étape EST la règle optionnelle (aucune constante au moteur)', () => {
     const def = activityById('mendier')!;
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'S', seed: 1, speciesTalentChoices: PERSPICACE });
-    setRule('mendier-surpris-pct', 35);
+    reglerLaPartie('mendier-surpris-pct', 35);
     const [step] = buildActivityWorldRollSteps(def, h);
     expect(step.target).toBe(35);
     expect(step.evaluation).toBe('seuil'); // pas un Test : aucune Difficulté ne s'y applique

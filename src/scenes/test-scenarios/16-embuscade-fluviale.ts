@@ -4,6 +4,7 @@ import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 // Équipage de la barge amie = 2 héros du groupe (comme la vitrine navale). Les Critiques de coque MSRC 7
 // visent une PRÉSENCE NOMMÉE, pas « tout le monde » : Gréement (l.78) frappe `{stations:['pont']}`,
@@ -30,7 +31,7 @@ const groupe = (idNeuf: FabriqueDId): Combatant[] =>
  *    l'eau — elle peut mordre l'ÉQUIPAGE ou s'en prendre à une COQUE.
  * Tout est SÉLECTIONNÉ EN DONNÉE (les refs de coque portent leurs tables) : zéro branche « fluvial » codée.
  */
-const construireScene = (): Scene => buildScene({
+const construireScene = (cat: Catalogue): Scene => buildScene({
   id: 'test-embuscade-fluviale',
   label: 'Embuscade fluviale',
   size: [18, 12],
@@ -60,7 +61,7 @@ const construireScene = (): Scene => buildScene({
       ],
     },
   ],
-});
+}, cat);
 
 export const scenario: TestScenario = {
   id: 'embuscade-fluviale',
@@ -77,6 +78,6 @@ export const scenario: TestScenario = {
     'moteur naval MDG ; équipage exposé lié (crewIds) → Éclats/critique « Équipage » sur de vrais pirates ; ' +
     'bestiaire ch.13 : Anguille du Reik (Constricteur, Morsure +8, Taille Grande).',
   partyNote: 'Groupe d’arène ; 2 héros sont l’équipage exposé de la barge (Éclats / Test d’Initiative de pont)',
-  construire: (idNeuf) => ({ party: groupe(idNeuf), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: groupe(idNeuf), scene: construireScene(cat) }),
   autoCombat: 'enc-fluvial',
 };

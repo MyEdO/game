@@ -18,8 +18,12 @@ import { testScenarios } from '../scenes/test-scenarios';
 import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
+import { composerLeJeu } from '../hote/catalogue';
+import { catalogueDuBanc } from './banc.testkit';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+const CAT = catalogueDuBanc();
+
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
 
 /** Un appel de la partie, puis chaque jeton programmé repris dans l'ordre d'arrivée. */
 function jouer(partie: Partie, r: ResultatDeLAppel): void {
@@ -47,7 +51,7 @@ function jusquAuTour(partie: Partie, tenu: (c: Combatant) => boolean): Combatant
 function auTour(id: string, tenu: (c: Combatant) => boolean): Partie {
   const partie = creerPartie(etatInitialDuJeu(), ENTREES);
   try {
-    jouer(partie, partie.lancer(lancementDuScenario(testScenarios.find((s) => s.id === id)!, idsDeTest)));
+    jouer(partie, partie.lancer(lancementDuScenario(testScenarios.find((s) => s.id === id)!, idsDeTest, CAT)));
     jusquAuTour(partie, tenu);
     return partie;
   } catch (e) {

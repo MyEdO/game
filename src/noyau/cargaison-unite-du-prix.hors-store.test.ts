@@ -14,8 +14,9 @@ import { currentSeason } from '../engine/travelStages';
 import { devisDAchatDeCargaison } from './landMarketFlow';
 import { devisDAchatEnPort } from './portFlow';
 import { CAMPAIGN_VESSEL_CARRIER_ID } from './carriers';
+import { composerLeJeu } from '../hote/catalogue';
 
-const entrees: EntreesDeLaPartie = { graine: 3, reglesMaison: {}, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({}), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
 
 function partie(carte: WorldMap, etat: Partial<EtatDeJeu>): Partie {
   return creerPartie({

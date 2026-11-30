@@ -8,6 +8,9 @@ import { setDataset } from '../../data/overrides';
 import { relaisAEtage, VOLEES_DU_RELAIS } from '../../scenes/fixtures/plans.testkit';
 import { buildOperaFloorplan } from '../../scenes/opera/floorplan';
 import { GLYPHES_RESERVES } from '../../data/schemas/grammaire/carte-ascii';
+import { catalogueDuBanc } from '../banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 /** Reconstruit un `MapSpec` MINIMAL depuis un export (walled/legend/terrain/wallLegend/zoneMap/
  *  zoneLegend/relief SEULEMENT) — exactement ce que l'énoncé demande de « coller » dans un fichier source : aucune
@@ -70,7 +73,7 @@ function expectGeometryEqual(original: Scene, rebuilt: Scene) {
 
 describe('sceneToAscii — round-trip doré (buildScene → export → réimport → buildScene)', () => {
   it('le relais à étage : tout revient à l’identique SAUF le matériau de porte que l’export déclare perdu', () => {
-    const original = relaisAEtage();
+    const original = relaisAEtage(CAT);
     const exp = sceneToAscii(original);
     const rebuilt = buildScene(reimport('relais-rt', [original.dimensions.w, original.dimensions.h], exp));
     expectSurfacesEqual(original, rebuilt);
@@ -245,7 +248,7 @@ describe('sceneToAscii — les glyphes DÉCLARÉS au dataset sont RÉSERVÉS (#1
  *  murs à apparence, relief). */
 describe('sceneToAscii — les trois légendes sont disjointes (#1789)', () => {
   it('aucun char n’est partagé entre la légende de CASES, celle d’ARÊTES et celle de ZONES', () => {
-    const ex = sceneToAscii(buildOperaFloorplan());
+    const ex = sceneToAscii(buildOperaFloorplan(CAT));
     const espaces = { cases: Object.keys(ex.legend), arêtes: Object.keys(ex.wallLegend), zones: Object.keys(ex.zoneLegend) };
     // `-`/`|` sont les mots NUS de la grammaire : l'export les pose en légende d'arêtes quand toutes
     // les cloisons portent une apparence — ils ne sortent d'aucun allocateur et ne collisionnent rien.
@@ -259,18 +262,18 @@ describe('sceneToAscii — les trois légendes sont disjointes (#1789)', () => {
 
 describe('sceneToAscii — honnêteté de la portée (#énoncé)', () => {
   it('liste `cells.stair` en tête de `notRestored` (une recette de volée ne se ré-authore pas depuis l’ASCII)', () => {
-    const exp = sceneToAscii(relaisAEtage());
+    const exp = sceneToAscii(relaisAEtage(CAT));
     expect(exp.notRestored[0]).toMatch(/cells\.stair/);
     expect(exp.notRestored[0]).toMatch(/relief/);
   });
 
   it('le texte exporté PORTE explicitement la liste de ce qui n’est pas restitué', () => {
-    const exp = sceneToAscii(relaisAEtage());
+    const exp = sceneToAscii(relaisAEtage(CAT));
     for (const n of exp.notRestored) expect(exp.text).toContain(n);
   });
 
   it('les hauteurs d’une RAMPE peinte survivent via `relief`', () => {
-    const original = relaisAEtage();
+    const original = relaisAEtage(CAT);
     const exp = sceneToAscii(original);
     const cellules = exp.relief.filter((r) => r.cell);
     const marches = VOLEES_DU_RELAIS.flatMap(({ bas, haut }) => Array.from({ length: bas.y - haut.y + 1 }, (_, i) => `${bas.x},${haut.y + i},0`));

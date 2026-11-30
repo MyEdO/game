@@ -23,6 +23,7 @@ import {
   type Combatant,
   type CharKey,
   characteristics,
+  findCreatureById,
   findSpellById,
   findTalentById,
   levelsForCareer,
@@ -216,6 +217,9 @@ export const prixDuSort = (c: Combatant, id: string): number | null => { const s
 
 /** Libellé d'un sort ou d'un miracle (`spells.json`). */
 export const nomDeSort = (id: string): string => findSpellById(id)?.label ?? id;
+
+/** Libellé du Bestiaire d'une créature. */
+export const nomDeCreature = (id: string): string => findCreatureById(id)?.label ?? id;
 
 /** Un achat que le noyau offre : une Augmentation de Caractéristique ou de Compétence, un Talent, le niveau `niveau` de
  *  sa carrière, ou un sort. */

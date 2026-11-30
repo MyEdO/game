@@ -50,8 +50,8 @@ describe('le rang et la consigne de combat d’un héros (#4959)', () => {
     expect(partir(lu, 'reikwald', lu.roster.map((h) => h.c.id))).toBeNull();
     lu.expedition!.salles[0] = { type: 'combat', ennemis: ['gobelin'], faite: false };
     const recit = avancer(lu)!;
-    const pions = recit.combat!.pas[0].pions;
-    const y = (id: string) => pions.find((p) => p.id === id)!.y;
+    const plateau = recit.combat!.pas[0].plateau;
+    const y = (id: string) => plateau.find((c) => c.id === id)!.pos![1];
     expect(y(arriere.c.id)).toBeLessThan(y(front.c.id));
     const file = ordreDEntree(herosDuGroupe(lu));
     expect(file.map((h) => y(h.c.id))).toEqual(file.map((_, i) => y(file[0].c.id) + i));

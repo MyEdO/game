@@ -5,6 +5,7 @@ import { emptyNarratif } from '../../noyau/monde/campaignNarratif';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * Recette du carnet d'enquête (#670, mécanique MAISON — aucune règle RAW) : une affaire, deux
@@ -38,7 +39,7 @@ const construireNarratif = (): NarratifBlock => ({
   objets: [],
 });
 
-const construireScene = (): Scene => buildScene({
+const construireScene = (cat: Catalogue): Scene => buildScene({
   id: 'test-enquete-carnet-comptoir',
   label: 'Comptoir marchand — enquête',
   desc: 'Arène de test.',
@@ -90,7 +91,7 @@ const construireScene = (): Scene => buildScene({
       ]),
     },
   ],
-});
+}, cat);
 
 export const scenario: TestScenario = {
   id: 'enquete-carnet',
@@ -102,5 +103,5 @@ export const scenario: TestScenario = {
     'Mécanique MAISON du carnet (#670) : `revealClue` première révélation (dialogue, premier stade) ' +
     'et mise à jour (stade explicite), `discreditClue` (déclencheur de zone, fausse piste écartée).',
   partyNote: 'Pré-tirés',
-  construire: (idNeuf) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireScene(), narratif: construireNarratif() }),
+  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireScene(cat), narratif: construireNarratif() }),
 };

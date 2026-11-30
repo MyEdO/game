@@ -33,6 +33,9 @@ import { testScenarios } from './test-scenarios';
 import { emptyScene, type Scene } from '../noyau/monde/scene';
 import { testFlow } from '../noyau/monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 /** Le vocabulaire que la garde ne redéclare pas : il vient de SA source. */
 const VOC = { carac: CHAR_LABELS, difficultes: DIFFICULTY_LABELS, monnaie: { formater: formatMoney, epeler: spellMoney } };
@@ -80,7 +83,7 @@ describe('#1869 — le libellé d’une réponse ne dit pas le Test de son propr
   });
 
   it('aucun scénario de test (documents `.ts`) ne lève l’avertissement de libellé à la validation', () => {
-    const trouves = testScenarios.flatMap((s) => { const c = s.construire(idsDeTest); return validateScene([c.scene, ...(c.extraScenes ?? [])], c.worldMap)
+    const trouves = testScenarios.flatMap((s) => { const c = s.construire(idsDeTest, CAT); return validateScene([c.scene, ...(c.extraScenes ?? [])], c.worldMap)
       .filter((w) => w.scope === 'dialogue' && w.message.startsWith(`Dialogue « ${w.refId} » : le libellé`))
       .map((w) => `${s.id} › ${w.message}`); });
     expect(trouves).toEqual([]);

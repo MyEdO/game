@@ -18,6 +18,7 @@ import { withBourseMoney } from '../../engine/bourse';
 import type { Combatant } from '../../engine/types';
 import type { NetState } from '../../noyau/etat';
 import { t } from '../../i18n';
+import { composerLeJeu } from '../catalogue';
 
 /** Un héros riche, à PX, qui doit une Faveur Mineure. */
 function heros(label: string, seed: number): Combatant {
@@ -114,7 +115,7 @@ describe('Interlude en coop : l’invité est refusé sur le héros d’un autre
 describe('Interlude en coop : le siège du monde ouvre la table de taverne, chaque joueur y mise son héros (#4813)', () => {
   it('l’ouverture est au siège du monde ; la partie, au siège du héros qui défie', () => {
     const [a, b] = [heros('Hôtelier', 1601), heros('Invitée', 1602)];
-    const banc = ouvrirLeBanc({ reglesMaison: { 'jeux-de-taverne': true }, etat: { party: [a, b], net: NET_DE_L_HOTE(b.id) } });
+    const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ 'jeux-de-taverne': true }), etat: { party: [a, b], net: NET_DE_L_HOTE(b.id) } });
     const partie = { gameId: 'dominos', opponent: { kind: 'heros', id: a.id } };
     expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'jouerALaTaverne', [b.id, partie])), 'le héros de l’invité').toEqual([1]);
     expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'jouerALaTaverne', [a.id, partie])), 'le héros de l’hôte').toEqual([0]);

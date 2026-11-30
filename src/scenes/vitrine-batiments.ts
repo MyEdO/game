@@ -10,6 +10,7 @@
  */
 import { buildScene, type MapSpec } from '../noyau/mapSpec';
 import { doorKey, structureDownKey, type Scene } from '../noyau/monde/scene';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 function vitrinePerimeterWalls(
   foot: { x: number; y: number; w: number; h: number },
@@ -117,6 +118,6 @@ export const vitrineSpec: MapSpec = {
 };
 
 /** Scène construite depuis `vitrineSpec`. */
-export function buildVitrineScene(): Scene {
-  return buildScene(vitrineSpec);
+export function buildVitrineScene(cat: Catalogue): Scene {
+  return buildScene(vitrineSpec, cat);
 }

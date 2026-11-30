@@ -1,5 +1,5 @@
 /**
- * Un PNJ de scène à fiche prie hors combat (effet `castSpell`), hébergé le temps de son incantation (`pnjHeberge`) :
+ * Un PNJ de scène à fiche prie hors combat (effet `castSpell`), hébergé le temps de son incantation (`pnjsHeberges`) :
  * Test de Prière, Colère des dieux et Flow du miracle du noyau, sans bataille. LDB 43 l.93-97 ; LDB 40 l.13, l.36, l.46 ;
  * #5166 La prêtresse, ses sorts et la Colère sont ceux que ce fichier déclare (`pnjPriant.testkit.ts`).
  */
@@ -12,7 +12,7 @@ import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { BENEDICTION, COLERE, CRITIQUES, PRIERE, SOEUR, blesse, poserLaPrierePnj, profilDeStatbloc, sansPriere } from './pnjPriant.testkit';
-import { refusDeSauvegarde } from './persistance/save';
+import { chargerLaSave, exporterLaSauvegarde, lireSave, refusDeSauvegarde, snapshotSave } from './persistance/save';
 import { intentAllowedFor } from './netOwnership';
 import { corruptionTarget } from './corruptionFlow';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie } from './index';
@@ -26,6 +26,7 @@ import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { validateScene } from './validateScene';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -59,7 +60,7 @@ const s = (): Jeu => banc.getState();
 const critiques = (): number => s().party[0].traumas?.length ?? 0;
 const prier = (): void => { applyEffects(banc.getState, banc.setState, [LARMES]); };
 /** Le combattant hébergé, `undefined` hors hébergement. */
-const heberge = (): Combatant | undefined => s().pnjHeberge?.combattant;
+const heberge = (): Combatant | undefined => s().pnjsHeberges[0]?.fiche;
 const AVEC_MJ: Partial<NetState> = { mode: 'hote', mySeat: 0, gmSeat: 0 };
 
 describe('Le Miracle de fixture par un PNJ de scène, sans MJ : le Test part seul', () => {
@@ -70,7 +71,7 @@ describe('Le Miracle de fixture par un PNJ de scène, sans MJ : le Test part seu
     expect(critiques()).toBe(CRITIQUES - 1);
     expect(s().pendingCast).toBeNull();
     expect(s().pendingCascade).toBeNull();
-    expect(s().pnjHeberge).toBeNull();
+    expect(s().pnjsHeberges).toEqual([]);
   });
 
   it('+2 DR : une Blessure Critique de plus (LDB 43 l.97)', () => {
@@ -78,7 +79,7 @@ describe('Le Miracle de fixture par un PNJ de scène, sans MJ : le Test part seu
     imposerLesD100(24);
     prier();
     expect(critiques()).toBe(CRITIQUES - 2);
-    expect(s().pnjHeberge).toBeNull();
+    expect(s().pnjsHeberges).toEqual([]);
   });
 
   it('Maladresse : la Colère des dieux frappe la prêtresse, rien n’est guéri (LDB 40 l.13, l.46)', () => {
@@ -89,7 +90,7 @@ describe('Le Miracle de fixture par un PNJ de scène, sans MJ : le Test part seu
     expect(s().journal.map((l) => texteDe(l)).join('\n')).toContain(COLERE.avertissement);
     expect(s().pendingCast).toBeNull();
     expect(s().pendingCascade).toBeNull();
-    expect(s().pnjHeberge).toBeNull();
+    expect(s().pnjsHeberges).toEqual([]);
   });
 
   it('le PNJ hébergé n’est jamais la cible d’une Corruption sans désignation', () => {
@@ -103,23 +104,28 @@ describe('Le Miracle de fixture par un PNJ de scène, sans MJ : le Test part seu
 });
 
 describe('Le Miracle de fixture par un PNJ de scène, avec MJ : le siège du monde tient la modale', () => {
-  it('seul le siège MJ lance et valide le Test de la prêtresse ; la sauvegarde attend la fin du geste', () => {
+  it('seul le siège MJ lance et valide le Test de la prêtresse ; sauvegardée pendant l’incantation, la partie relue la reprend (#5350)', () => {
     monte(AVEC_MJ);
     prier();
     expect(s().pendingCast?.casterId).toBe('soeur');
     expect(s().pendingCast?.result).toBeNull();
     expect(intentAllowedFor(s(), 0, 'jetLancer', ['incantation'])).toBe(true);
     expect(intentAllowedFor(s(), 1, 'jetLancer', ['incantation'])).toBe(false);
-    expect(refusDeSauvegarde(s(), 0)).toBe('incantation');
+    expect(refusDeSauvegarde(s(), 0)).toBeNull();
+    const lue = lireSave(exporterLaSauvegarde(snapshotSave(s(), 'x')), null);
+    if (typeof lue === 'string') throw new Error(lue);
+    banc.setState(chargerLaSave(lue).etat);
+    expect(s().pendingCast?.casterId).toBe('soeur');
+    expect(heberge()?.id).toBe('soeur');
     imposerLesD100(44);
     s().jetLancer('incantation');
     s().jetValider('incantation');
     expect(critiques()).toBe(CRITIQUES - 1);
-    expect(s().pnjHeberge).toBeNull();
+    expect(s().pnjsHeberges).toEqual([]);
     expect(refusDeSauvegarde(s(), 0)).toBeNull();
   });
 
-  it('Colère qui ouvre un Test : l’hôte vit jusqu’à la dernière étape de la prêtresse (LDB 40 l.46)', () => {
+  it('Colère qui ouvre un Test : l’hôte vit jusqu’à la dernière étape de la prêtresse, la sauvegarde attend la fin de l’incantation seule (LDB 40 l.46)', () => {
     monte(AVEC_MJ);
     prier();
     imposerLesD100(99, 3, 99);
@@ -129,15 +135,14 @@ describe('Le Miracle de fixture par un PNJ de scène, avec MJ : le siège du mon
     // La table de la Colère, puis le Test de Résistance qu'elle ouvre : deux étapes de la prêtresse après le jet.
     expect(s().pendingCascade?.participants.filter((st) => st.actorId === 'soeur' && !st.committed).map((st) => st.kind)).toEqual(['tableDIncantationImparfaite']);
     expect(heberge()?.id).toBe('soeur');
-    expect(refusDeSauvegarde(s(), 0)).toBe('incantation');
+    expect(refusDeSauvegarde(s(), 0), 'l’incantation finie, l’hébergée se sauvegarde avec sa fiche (#5350)').toBeNull();
     s().jetLancer('cascade');
     expect(s().pendingCascade?.participants.map((st) => st.kind)).toContain('testDeclenche');
     expect(heberge()?.conditions.map((c) => c.id)).toContain('sonne');
-    expect(refusDeSauvegarde(s(), 0)).toBe('incantation');
     s().fenetreFermer('cascade');
     expect(s().pendingCascade).toBeNull();
     expect(s().journal.map((l) => texteDe(l)).join('\n')).toContain(COLERE.vision);
-    expect(s().pnjHeberge).toBeNull();
+    expect(s().pnjsHeberges).toEqual([]);
     expect(refusDeSauvegarde(s(), 0)).toBeNull();
   });
 
@@ -146,7 +151,7 @@ describe('Le Miracle de fixture par un PNJ de scène, avec MJ : le siège du mon
     prier();
     s().jetAnnuler('incantation');
     expect(s().pendingCast).toBeNull();
-    expect(s().pnjHeberge).toBeNull();
+    expect(s().pnjsHeberges).toEqual([]);
     expect(critiques()).toBe(CRITIQUES);
   });
 });
@@ -158,12 +163,12 @@ describe('Surincantation d’une Bénédiction par un PNJ de scène, sans MJ', (
     imposerLesD100(5);
     applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: PRETRESSE.id, sort: { id: BENEDICTION.id }, targetId: soldat.id }]);
     expect(s().party.map((h) => h.wounds.current), s().journal.map((l) => texteDe(l)).join(' | ')).toEqual([2, 2]);
-    expect(s().pnjHeberge).toBeNull();
+    expect(s().pnjsHeberges).toEqual([]);
   });
 });
 
 describe('Le Miracle de fixture par la Partie, en coop sans MJ', () => {
-  const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+  const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
   const flow: FlowDeScene = { kind: 'effet', effet: LARMES };
 
   it('la réponse de dialogue fait prier la sœur : le Test part seul et le geste se clôt', () => {
@@ -177,7 +182,7 @@ describe('Le Miracle de fixture par la Partie, en coop sans MJ', () => {
     const fin = partie.etat();
     expect(fin.pendingCast).toBeNull();
     expect(fin.pendingCascade).toBeNull();
-    expect(fin.pnjHeberge).toBeNull();
+    expect(fin.pnjsHeberges).toEqual([]);
     expect(fin.party[0].traumas).toHaveLength(CRITIQUES - 1);
   });
 });

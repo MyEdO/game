@@ -1,3 +1,4 @@
+import { HORS_PROJET } from './monde/idsDEntites';
 import { describe, it, expect } from 'vitest';
 import { emptyScene, Scene } from './monde/scene';
 import { hitAt, EFFECT_ZONE_SEEDS } from './sceneEditLecture';
@@ -34,21 +35,21 @@ describe('#835 FU-3 — hitAt/eraseAt filtrent par couche (destructif avant corr
 
   it('addEnemyMember réutilise une entité déjà posée à (p,z) au lieu de la dupliquer', () => {
     const s = sceneAvecEntiteZ2();
-    const r = addEnemyMember(s, 'enc-0', 'gobelin', { x: 2, y: 2 }, 2);
+    const r = addEnemyMember(s, HORS_PROJET, 'enc-0', 'gobelin', { x: 2, y: 2 }, 2);
     expect(r.scene.entities).toHaveLength(1); // pas de doublon
     expect(r.entityId).toBe('perso-0');
-    const r2 = addEnemyMember(s, 'enc-0', 'gobelin', { x: 2, y: 2 }, 0); // couche DIFFÉRENTE → pose neuve
+    const r2 = addEnemyMember(s, HORS_PROJET, 'enc-0', 'gobelin', { x: 2, y: 2 }, 0); // couche DIFFÉRENTE → pose neuve
     expect(r2.scene.entities).toHaveLength(2);
   });
 
   it('placeEntity + pasteEntity : coller reprend la couche ACTIVE, jamais le z SOURCE', () => {
     const s0 = emptyScene('scene-test', 6, 6);
-    const placed = placeEntity(s0, { mode: 'entite', kind: 'prop', ref: 'tonneau' }, { x: 1, y: 1 }, 2); // posée en z2
+    const placed = placeEntity(s0, HORS_PROJET, { mode: 'entite', kind: 'prop', ref: 'tonneau' }, { x: 1, y: 1 }, 2); // posée en z2
     const source = placed.scene.entities[0];
     expect(source.z).toBe(2);
-    const pastedSameLayer = pasteEntity(placed.scene, source, { x: 3, y: 3 }, 2);
+    const pastedSameLayer = pasteEntity(placed.scene, HORS_PROJET, source, { x: 3, y: 3 }, 2);
     expect(pastedSameLayer.scene.entities.find((e) => e.id === pastedSameLayer.id)?.z).toBe(2);
-    const pastedGroundLayer = pasteEntity(placed.scene, source, { x: 4, y: 4 }, 0); // couche active = 0
+    const pastedGroundLayer = pasteEntity(placed.scene, HORS_PROJET, source, { x: 4, y: 4 }, 0); // couche active = 0
     expect(pastedGroundLayer.scene.entities.find((e) => e.id === pastedGroundLayer.id)?.z).toBeUndefined();
   });
 });

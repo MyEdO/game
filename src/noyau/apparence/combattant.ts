@@ -31,13 +31,31 @@ import { ligneDeGardeRobe, pieceRacine, type EmblemeResolu, type LigneDeGardeRob
 import { footprintN } from '../monde/footprint';
 import { hullNavalTraits } from '../../engine/navalTraits';
 
-/** La race de rendu d'une espèce : celle que le plan de bestiaire (#2993) donne à la race
- *  d'apparence d'une espèce jouable (`refChar`), sinon à l'espèce ; aucune si l'espèce n'y porte pas la base humanoïde. */
-const raceDeRendu = (species: string | undefined, cat: Catalogue) => {
-  const espece = entreeDe('species', species, cat)?.refChar ?? species;
-  const race = entreeDe('planDeBestiaire', espece, cat)?.race;
-  return entreeDe('raceAppearance', race?.id, cat);
-};
+/** Le plan de bestiaire (#2993) d'une espèce : celui de la race d'apparence d'une espèce jouable (`refChar`), sinon
+ *  celui de l'espèce. */
+const planDeLEspece = (species: string | undefined, cat: Catalogue) =>
+  entreeDe('planDeBestiaire', entreeDe('species', species, cat)?.refChar ?? species, cat);
+
+/** La race de rendu d'une espèce : celle de son plan (`planDeLEspece`) ; aucune si l'espèce n'y porte pas la base
+ *  humanoïde. */
+const raceDeRendu = (species: string | undefined, cat: Catalogue) => entreeDe('raceAppearance', planDeLEspece(species, cat)?.race?.id, cat);
+
+/** La famille de générateur d'un corps (`familleDeCorpsSchema`). */
+export type FamilleDeCorps = NonNullable<EntreeDuDataset<'planDeBestiaire'>['famille']>;
+
+/** La forme du corps d'un combattant, lue du plan de son espèce (#5410) : son échelle d'art, et le corps qu'un
+ *  générateur construit, s'il n'a pas la base humanoïde. */
+export interface FormeDuCombattant {
+  readonly echelle: number;
+  readonly corps?: { readonly id: string; readonly famille: FamilleDeCorps };
+}
+
+/** La forme du corps de `c` (`FormeDuCombattant`) ; `null` si son espèce n'a aucun plan ou y est omise. */
+export function formeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FormeDuCombattant | null {
+  const plan = planDeLEspece(c.species, cat);
+  if (plan?.echelle === undefined) return null;
+  return { echelle: plan.echelle, ...(plan.corps !== undefined && plan.famille !== undefined ? { corps: { id: plan.corps, famille: plan.famille } } : {}) };
+}
 
 type GroupeDArmure = Extract<EntreeDuDataset<'weaponGroups'>, { kind: 'armour' }>;
 

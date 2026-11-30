@@ -12,7 +12,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { pursuedMovement, pursuitOf, PURSUIT_POLICY_DEFAUT } from './pursuitFlow';
 import { closeSequenceRound } from './sequenceCore';
 import { type MancheClose } from './sequenceContract';
-import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { createHero } from '../engine/character';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
@@ -67,7 +67,7 @@ describe('Fuite ! — Cible d’une Poursuite (variante AA 13 l.68)', () => {
   it('pursuedMovement : le porteur gagne +1 M comme POURSUIVI sous la règle, jamais comme poursuivant', () => {
     const h = hero(true);
     expect(pursuedMovement(h, 'fleeing')).toBe(4);
-    setRule(RULE, true);
+    reglerLaPartie(RULE, true);
     expect(pursuedMovement(h, 'fleeing')).toBe(5);
     expect(pursuedMovement(h, 'pursuing')).toBe(4); // la variante ne parle que de la CIBLE d'une Poursuite
   });
@@ -75,28 +75,28 @@ describe('Fuite ! — Cible d’une Poursuite (variante AA 13 l.68)', () => {
   it('pursuedMovement : sans le Talent, la règle ne change rien', () => {
     const h = hero(false);
     expect(pursuedMovement(h, 'fleeing')).toBe(4);
-    setRule(RULE, true);
+    reglerLaPartie(RULE, true);
     expect(pursuedMovement(h, 'fleeing')).toBe(4);
   });
 
   it('MANCHE RÉELLE : à jets identiques, le porteur poursuivi creuse d’exactement 1 de plus sous la règle', () => {
     const h = hero(true);
     const off = distanceAfterRound(h, 'fleeing');
-    setRule(RULE, true);
+    reglerLaPartie(RULE, true);
     expect(distanceAfterRound(h, 'fleeing')).toBe(off + 1); // le DR de vitesse de la Cible (LDB 15 l.104-108)
   });
 
   it('MANCHE RÉELLE : sans le Talent, la même manche donne la même Distance dans les deux modes', () => {
     const h = hero(false);
     const off = distanceAfterRound(h, 'fleeing');
-    setRule(RULE, true);
+    reglerLaPartie(RULE, true);
     expect(distanceAfterRound(h, 'fleeing')).toBe(off);
   });
 
   it('MANCHE RÉELLE : le groupe POURSUIVANT ne tire aucun bonus de la variante', () => {
     const h = hero(true);
     const off = distanceAfterRound(h, 'pursuing');
-    setRule(RULE, true);
+    reglerLaPartie(RULE, true);
     expect(distanceAfterRound(h, 'pursuing')).toBe(off);
   });
 });

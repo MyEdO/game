@@ -16,8 +16,9 @@ import { emptyScene } from './monde/scene';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { addCondition } from '../engine/conditions';
 import { surUnBancHorsTest } from './banc.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 /** Les Tests qu'un appel a jetés, dans l'ordre. */
 const testsJetes = (r: ResultatDeLAppel): TestJete[] =>
@@ -258,7 +259,7 @@ describe('événements du noyau — lus par la seule surface', () => {
 
   it('une manche de Cerevis contre un habitué : son jet figé sort au jet du joueur, avant lui', () => {
     const heros = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
-    const partie = creerPartie({ ...etatInitialDuJeu(), party: heros }, { ...ENTREES, reglesMaison: { 'jeux-de-taverne': true } });
+    const partie = creerPartie({ ...etatInitialDuJeu(), party: heros }, { ...ENTREES, catalogue: composerLeJeu({ 'jeux-de-taverne': true }) });
     try {
       const ouverture = testsJetes(partie.envoyer({ type: 'jouerALaTaverne', args: [heros[0].id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'humain' } }] }));
       const pc = partie.etat().pendingCascade!;

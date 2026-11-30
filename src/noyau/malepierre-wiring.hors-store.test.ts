@@ -12,7 +12,7 @@ import { castNearCorruption } from './combatFlow';
 import { FLOWS } from './rollFlowSpecs';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { itemFromTrappingById } from '../engine/items';
-import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import { evaluateTest } from '../engine/tests';
 import { castTestDRMods } from '../engine/magic';
@@ -61,7 +61,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
   });
 
   it('ON : le DR est doublé (bonus > 0) ET la réserve DÉCRÉMENTÉE au vrai confirm (`jetValider(\'incantation\')`)', () => {
-    setRule(RULE, true);
+    reglerLaPartie(RULE, true);
     const w = sorcier();
     const carried = itemFromTrappingById('malepierre-brute', idsDeTest)!;
     w.items = [carried];
@@ -80,7 +80,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
   });
 
   it('EXPLOIT corrigé : une relance de Chance « +1 DR » ne doit PAS effacer la consommation déjà figée — la réserve décroît APRÈS le relancer', () => {
-    setRule(RULE, true);
+    reglerLaPartie(RULE, true);
     const w = sorcier();
     w.fortune = 1; // requis par `opBonusSL` pour dépenser la Chance
     const carried = itemFromTrappingById('malepierre-brute', idsDeTest)!;
@@ -100,7 +100,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
   });
 
   it('une SECONDE malepierre reste ATTEIGNABLE une fois la première épuisée (jamais masquée pour toujours)', () => {
-    setRule(RULE, true);
+    reglerLaPartie(RULE, true);
     const w = sorcier();
     const epuisee = itemFromTrappingById('malepierre-brute', idsDeTest)!;
     epuisee.niReserve = 0;
@@ -115,7 +115,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
   });
 
   it('ÉPUISEMENT : réserve à 0 → plus de doublement, même option ON', () => {
-    setRule(RULE, true);
+    reglerLaPartie(RULE, true);
     const w = sorcier();
     const carried = itemFromTrappingById('malepierre-brute', idsDeTest)!;
     carried.niReserve = 0;
@@ -132,7 +132,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
   });
 
   it('LDB 46 l.173 « … entraîne une influence corruptrice » : le Test d’Exposition Modérée (LDB 19 l.51) s’ouvre chez le lanceur', () => {
-    setRule(RULE, true);
+    reglerLaPartie(RULE, true);
     const w = sorcier();
     w.items = [itemFromTrappingById('malepierre-brute', idsDeTest)!];
     banc.setState({ party: [w], journal: [] });
@@ -144,7 +144,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
   });
 
   it('dé CHOISI (Résilience `jetImposerLeResultat@incantation`) : le doublement porte sur le NOUVEAU DR, une seule consommation (pas le montant du jet d’origine, périmé)', () => {
-    setRule(RULE, true);
+    reglerLaPartie(RULE, true);
     const w = sorcier();
     w.resilience = 1; // requis pour ouvrir la Résilience (LDB 17 l.68)
     const carried = itemFromTrappingById('malepierre-brute', idsDeTest)!;

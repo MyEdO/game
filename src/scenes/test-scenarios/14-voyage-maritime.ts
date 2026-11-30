@@ -6,7 +6,8 @@ import { buildScene } from '../../noyau/mapSpec';
 import type { WorldMap } from '../../noyau/worldMap';
 import { renforcerCompetence, type TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
-import { especeDApparence } from '../../data';
+import { especeDApparence } from '../../engine/authoringAppearance';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « Voyage maritime » — la traversée en mer JOUABLE (MDG 13/15), pendant naval du « Voyage & temps long »
@@ -20,43 +21,43 @@ import { especeDApparence } from '../../data';
 /** Quatre marins couvrant les RÔLES d'équipage essentiels des Tests de voyage (MDG 14) : Capitaine
  *  (Progression), Timonier/Mousse (Manœuvre/Affaler/Entretien), Navigateur (Orientation), Vigie
  *  (Perception au phare). `shipRole` ÉPINGLE le rôle de chacun pour un défaut d'équipage lisible. */
-function crew(idNeuf: FabriqueDId): Combatant[] {
+function crew(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const cap = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Capitaine Brenner', motivation: 'Test', seed: 4801, id: 'mar-cap' });
   cap.shipRole = 'capitaine';
-  renforcerCompetence(cap, 'commandement', 50);
-  renforcerCompetence(cap, 'voile', 40, 'cogue');
+  renforcerCompetence(cap, 'commandement', 50, undefined, cat);
+  renforcerCompetence(cap, 'voile', 40, 'cogue', cat);
   cap.items = [...(cap.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(cap))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(cap))!];
   cap.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
   const timo = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'chasseur', label: 'Timonière Hilda', motivation: 'Test', seed: 4802, id: 'mar-timo' });
   timo.shipRole = 'timonier';
-  renforcerCompetence(timo, 'voile', 55, 'cogue');
-  renforcerCompetence(timo, 'ramer', 45);
-  renforcerCompetence(timo, 'metier', 40, 'charpentier'); // entretien de la coque au soir
+  renforcerCompetence(timo, 'voile', 55, 'cogue', cat);
+  renforcerCompetence(timo, 'ramer', 45, undefined, cat);
+  renforcerCompetence(timo, 'metier', 40, 'charpentier', cat); // entretien de la coque au soir
   timo.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 
   const navi = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'erudit', label: 'Navigateur Ansmann', motivation: 'Test', seed: 4803, id: 'mar-navi' });
   navi.shipRole = 'navigateur';
-  renforcerCompetence(navi, 'orientation', 55);
-  renforcerCompetence(navi, 'savoir', 40, 'oceans'); // bonus d'Orientation au phare (MDG 13 l.335)
+  renforcerCompetence(navi, 'orientation', 55, undefined, cat);
+  renforcerCompetence(navi, 'savoir', 40, 'oceans', cat); // bonus d'Orientation au phare (MDG 13 l.335)
   // Astromancien de bord (Magie des mers, MDG 02 l.176) : lance Bienfait de Bel Shanaar (Domaine des
   // Cieux, MDG 02 l.238) en mer — +2 DR aux Tests d'Orientation qui l'impliquent (Test d'équipage compris).
-  renforcerCompetence(navi, 'langue', 40, 'magick');
-  renforcerCompetence(navi, 'focalisation', 40, 'cieux');
+  renforcerCompetence(navi, 'langue', 40, 'magick', cat);
+  renforcerCompetence(navi, 'focalisation', 40, 'cieux', cat);
   navi.spells = ['bienfait-de-bel-shanaar'];
   navi.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
   const vigie = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'eclaireur', label: 'Vigie Perla', motivation: 'Test', seed: 4804, id: 'mar-vigie' });
   vigie.shipRole = 'vigie';
-  renforcerCompetence(vigie, 'perception', 55);
-  renforcerCompetence(vigie, 'voile', 35, 'cogue');
+  renforcerCompetence(vigie, 'perception', 55, undefined, cat);
+  renforcerCompetence(vigie, 'voile', 35, 'cogue', cat);
   vigie.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 
   return [cap, timo, navi, vigie];
 }
 
 // ── Deux ports : Salzenmund (départ) et Marienburg (arrivée, phare + grand port de commerce) ──
-const construireDepart = (): Scene => buildScene({
+const construireDepart = (cat: Catalogue): Scene => buildScene({
   id: 'test-mer-depart',
   label: 'Salzenmund — les quais',
   desc: 'Arène de test.',
@@ -71,9 +72,9 @@ const construireDepart = (): Scene => buildScene({
     'annoncera la côte. Une fois à quai, on répare et on commerce au Grand Port. » Le Navigateur, qui sert aussi ' +
     'd’astromancien de bord, sait invoquer le Bienfait de Bel Shanaar pour affiner sa route en mer. (Ouvrez la carte ' +
     'du monde pour appareiller vers Marienburg.)' },
-});
+}, cat);
 
-const construireArrivee = (): Scene => buildScene({
+const construireArrivee = (cat: Catalogue): Scene => buildScene({
   id: 'test-mer-arrivee',
   label: 'Marienburg — le Grand Port',
   desc: 'Arène de test.',
@@ -84,7 +85,7 @@ const construireArrivee = (): Scene => buildScene({
     { texte: 'Marienburg, au bout de la traversée. Un maître de port vous hèle depuis le quai : « Charpentiers et calfats sont ' +
     'là pour la coque (1 CO la Blessure), le carénage débarrasse la coque de ses Salissures, et le grand marché ' +
     'cosmopolite achète comme il vend. » (Ouvrez l’écran Port depuis la scène ; reprenez la carte du monde pour repartir.)' },
-});
+}, cat);
 
 // ── Carte du monde : une seule route, MARITIME (milles), avec phare à l'arrivée ──
 const construireCarte = (): WorldMap => ({
@@ -135,10 +136,10 @@ export const scenario: TestScenario = {
     'Navigateur/Vigie).',
   partyNote: 'Équipage : Capitaine Brenner (Commandement) · Timonière Hilda (Voile/Charpentier) · Navigateur Ansmann (Orientation + Astromancien : Bienfait de Bel Shanaar) · Vigie Perla (Perception)',
   money: { gold: 40, silver: 0, brass: 0 }, // de quoi réparer la coque au port
-  construire: (idNeuf) => ({
-    party: crew(idNeuf),
-    scene: construireDepart(),
-    extraScenes: [construireArrivee()],
+  construire: (idNeuf, cat) => ({
+    party: crew(idNeuf, cat),
+    scene: construireDepart(cat),
+    extraScenes: [construireArrivee(cat)],
     worldMap: construireCarte(),
     // Cogue de campagne : coque ENDOMMAGÉE (déclenche l'entretien du soir), tonneaux d'eau suivis, Moral neuf.
     vessel: {

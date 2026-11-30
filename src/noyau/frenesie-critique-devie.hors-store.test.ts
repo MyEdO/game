@@ -35,7 +35,7 @@ const defenseEchoue = (id: string) => {
 };
 
 function monte() {
-  lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((sc) => sc.id === 'entrainement')!, idsDeTest));
+  lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((sc) => sc.id === 'entrainement')!, idsDeTest, banc.getState().catalogue));
   setRule('combat-frappe-mortelle', true);
   setRule('combat-deviation-critique', true);
   g().lancerLeCombat('enc-entrainement');

@@ -16,6 +16,9 @@ import { emptyScene, type Scene } from '../noyau/monde/scene';
 import { flowFromEffects } from '../noyau/monde/flow';
 import { testScenarios } from './test-scenarios';
 import paquetDeTest from './fixtures/paquet-de-test.json';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 const jamaisOuverts = (ws: Warning[]) =>
   ws.filter((w) => w.refId && w.message === avisDialogueJamaisOuvert(w.refId)).map((w) => `${w.sceneId} › ${w.refId}`);
@@ -24,7 +27,7 @@ describe('#1869 — un dialogue sans ouvreur est injouable', () => {
   it('aucun scénario de test ni le contenu du commun ne porte de dialogue jamais ouvert', () => {
     const commun = parseProject(paquetDeTest);
     const trouves = [
-      ...testScenarios.map((s) => s.construire(idsDeTest)).flatMap((c) => jamaisOuverts(validateScene([c.scene, ...(c.extraScenes ?? [])], c.worldMap))),
+      ...testScenarios.map((s) => s.construire(idsDeTest, CAT)).flatMap((c) => jamaisOuverts(validateScene([c.scene, ...(c.extraScenes ?? [])], c.worldMap))),
       ...jamaisOuverts(validateScene(commun.scenes, commun.worldMap)),
     ];
     expect(trouves, 'donner le dialogue à une entité, l’ouvrir par un effet, ou le supprimer').toEqual([]);

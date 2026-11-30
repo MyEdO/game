@@ -23,7 +23,7 @@ describe('les gestes d’exploration à l’étage du relais', () => {
   it('tous les dénivelés de l’étage se rejoignent par un seul parcours depuis la case du groupe, fait une fois par scène et par case', () => {
     const banc = ouvrirLeBanc();
     banc.setState({ party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 })], battle: null, journal: [] });
-    banc.getState().lancerLaScene(relaisCouvert());
+    banc.getState().lancerLaScene(relaisCouvert(banc.getState().catalogue));
     banc.setState({ partyPos: RELAIS_COUVERT.caseALEtage });
     let lectures = 0;
     const scene = new Proxy(banc.getState().scene!, {

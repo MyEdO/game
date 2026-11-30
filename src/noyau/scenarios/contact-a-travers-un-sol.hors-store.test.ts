@@ -26,7 +26,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const duel = (scenarioId: string, encId: string, tiers?: 'heros' | 'ennemi') =>
-  ouvrirLeDuel(banc, testScenarios.find((s) => s.id === scenarioId)!.construire(idsDeTest), encId, tiers);
+  ouvrirLeDuel(banc, testScenarios.find((s) => s.id === scenarioId)!.construire(idsDeTest, banc.getState().catalogue), encId, tiers);
 
 /** Une mêlée offerte à `A` contre `B` qui se joue à travers un sol : l'attaque directe, ou une arrivée (Charge,
  *  déplacement puis attaque) d'où `A`, posé là, n'est pas au contact de `B`. */

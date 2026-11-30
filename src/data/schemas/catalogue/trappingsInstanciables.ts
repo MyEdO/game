@@ -4,7 +4,7 @@ import { INSTANCIABLE_PAR_ID } from '../grammaire/sousListes';
 import { collectionDuCatalogue, type Catalogue } from './catalogue';
 
 /** La vue des fiches qui peuvent être instanciées par id. */
-export function filtrerTrappingsInstanciables<T extends object>(fiches: readonly T[]): T[] {
+function filtrerTrappingsInstanciables<T extends object>(fiches: readonly T[]): T[] {
   return fiches.filter((fiche) => dansLaSousListe(INSTANCIABLE_PAR_ID, fiche));
 }
 

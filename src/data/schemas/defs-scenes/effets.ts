@@ -33,6 +33,7 @@ import {
 import {
   arbreDeFlow,
   conditionSchema,
+  controleDuVivreDeCale,
   effectOpSchema,
   executeesDe,
   extendedTestSchema,
@@ -40,11 +41,12 @@ import {
   testDeSceneSchema,
 } from '../grammaire/mecanique';
 import { designerHerosSchema, documentSchema, poserEtatSchema, revealClueSchema } from '../grammaire/campagne';
-import { idDe, recordDIds, ref, refs, refOuSpec, refTypee } from '../grammaire/ref';
+import { idDActeur, idDe, recordDIds, ref, refs, refOuSpec, refTypee } from '../grammaire/ref';
 import { typeDePossessionSchema } from '../grammaire/reference';
 import {
   customStatblockSchema,
   DIALOGUES_DE_LA_SCENE,
+  ENTITES_DE_LA_SCENE,
   MARCHANDS_DE_LA_SCENE,
   PERSONNAGES_DE_LA_SCENE,
   ptSchema,
@@ -413,7 +415,7 @@ export const setDoorSchema = nommerChamps(z.strictObject({
  *  quitte la scène (après `to` si fourni = fuite-puis-disparition). Entité introuvable = no-op. */
 export const moveEntitySchema = nommerChamps(z.strictObject({
   type: z.literal('moveEntity'),
-  id: z.string(),
+  id: ref(ENTITES_DE_LA_SCENE),
   to: ptSchema.optional(),
   remove: z.boolean().optional(),
 }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, to: { label: "destination" }, remove: { label: "retirer" } });
@@ -463,10 +465,10 @@ export const learnSpellSchema = nommerChamps(z.strictObject({
 }), { type: { label: "type"  }, sort: { label: "sort" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** Incantation SCRIPTÉE (#98) : rituel scénique, piège magique, PNJ qui lance à un beat précis (dialogue,
- *  trigger, effet différé). `casterId`/`targetId` = id STABLE d'un combattant — un combattant EN COMBAT
+ *  trigger, effet différé). `casterId`/`targetId` = id STABLE d'un combattant (`idDActeur`, #5403) — un combattant EN COMBAT
  *  (`Combatant.id === SceneEntity.id`) ou un héros du GROUPE hors combat (`actorIn`, noyau/combatOrParty) ;
  *  `casterId` désigne aussi, hors rencontre, un personnage de la scène à fiche, hébergé le temps de son
- *  incantation (`EtatDeJeu.pnjHeberge`), sans bataille ouverte. `targetId` absent = le lanceur (soi/zone). `mode:'jet'`
+ *  incantation (`EtatDeJeu.pnjsHeberges`), sans bataille ouverte. `targetId` absent = le lanceur (soi/zone). `mode:'jet'`
  *  (défaut) route par le flux d'incantation STANDARD (`castSpell`, cadence-aware ; modale influençable
  *  si le lanceur est piloté par un humain — jamais un jet silencieux). `mode:'forcerLaReussite'` = arbitrage
  *  D'AUTEUR explicite (rituel garanti, sans jet) : le sort réussit à DR = NI et son Flow se joue par le
@@ -474,9 +476,9 @@ export const learnSpellSchema = nommerChamps(z.strictObject({
  *  jamais un défaut. */
 export const castSpellSchema = nommerChamps(z.strictObject({
   type: z.literal('castSpell'),
-  casterId: z.string(),
+  casterId: idDActeur(PERSONNAGES_DE_LA_SCENE),
   sort: sortSchema,
-  targetId: z.string().optional(),
+  targetId: idDActeur(PERSONNAGES_DE_LA_SCENE).optional(),
   mode: z.enum(['jet', 'forcerLaReussite']).optional(),
 }), { type: { label: "type"  }, casterId: { label: "lanceur" , texte: { regime: "technique"} }, sort: { label: "sort" }, targetId: { label: "cible" , texte: { regime: "technique"} }, mode: { label: "mode"  } });
 
@@ -535,7 +537,7 @@ export const setVesselSchema = nommerChamps(z.strictObject({
   vivre: ref('trapping').optional(),
   provisions: z.number().int().min(0).optional(),
   crew: z.array(crewHireSchema).optional(),
-}).superRefine(refuserLeVivreDuNavire), { type: { label: "type"  }, navire: { label: "navire" }, label: { label: "libellé" , texte: { regime: "designation"} }, morale: { label: "moral" }, hullCurrent: { label: "coque actuelle" }, hullMax: { label: "coque maximale" }, saboteurDR: { label: "DR de sabotage" }, waterLitres: { label: "eau en litres" }, vivre: { label: "vivre de la cale", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, provisions: { label: "rations (jours-homme)" }, crew: { label: "équipage" } });
+}).superRefine(refuserLeVivreDuNavire).check(controleDuVivreDeCale), { type: { label: "type"  }, navire: { label: "navire" }, label: { label: "libellé" , texte: { regime: "designation"} }, morale: { label: "moral" }, hullCurrent: { label: "coque actuelle" }, hullMax: { label: "coque maximale" }, saboteurDR: { label: "DR de sabotage" }, waterLitres: { label: "eau en litres" }, vivre: { label: "vivre de la cale", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, provisions: { label: "rations (jours-homme)" }, crew: { label: "équipage" } });
 
 /** AJUSTE le navire de campagne EXISTANT (#233) — patch des SEULS champs fournis, contrairement à
  *  `setVessel` (remplacement total : effacerait Humeur de Manann/dégâts/Moral accumulés). À poser
@@ -552,7 +554,7 @@ export const adjustVesselSchema = nommerChamps(z.strictObject({
   vivre: ref('trapping').optional(),
   provisions: z.number().int().min(0).optional(),
   crew: z.array(crewHireSchema).optional(),
-}).superRefine(refuserLeVivreDuNavire), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, morale: { label: "moral" }, hullCurrent: { label: "coque actuelle" }, hullMax: { label: "coque maximale" }, saboteurDR: { label: "DR de sabotage" }, waterLitres: { label: "eau en litres" }, vivre: { label: "vivre de la cale", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, provisions: { label: "rations (jours-homme)" }, crew: { label: "équipage" } });
+}).superRefine(refuserLeVivreDuNavire).check(controleDuVivreDeCale), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, morale: { label: "moral" }, hullCurrent: { label: "coque actuelle" }, hullMax: { label: "coque maximale" }, saboteurDR: { label: "DR de sabotage" }, waterLitres: { label: "eau en litres" }, vivre: { label: "vivre de la cale", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, provisions: { label: "rations (jours-homme)" }, crew: { label: "équipage" } });
 
 export const endDialogueSchema = nommerChamps(z.strictObject({ type: z.literal('endDialogue') }), { type: { label: "type"  } });
 

@@ -43,8 +43,9 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { fixtureText } from '../i18n/fixtureText';
 import { tableTotale } from '../lib/tableTotale';
 import { TESTE_DE_TEST } from './cascade.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 function leDuel() {
   const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);

@@ -10,6 +10,9 @@ import type { Combatant } from '../../engine/types';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { scenario as siege } from '../../scenes/test-scenarios/siege-enceinte';
 import { scenario as opera } from '../../scenes/test-scenarios/opera';
+import { catalogueDuBanc } from '../banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 function scene(w: number, h: number, tiles?: Record<string, string>, walls?: WallSeg[], entities: SceneEntity[] = []): Scene {
   const grid = new Array(w * h).fill('herbe');
@@ -113,7 +116,7 @@ describe('le masquage des masses par leur hauteur en vision et au tir', () => {
 });
 
 describe('siège de l’enceinte — tir du chemin de ronde', () => {
-  const { scene: enceinte } = siege.construire(idsDeTest);
+  const { scene: enceinte } = siege.construire(idsDeTest, CAT);
 
   it.each([
     { tireur: { x: 20, y: 38, z: 1 }, cible: { x: 19, y: 7 } },
@@ -138,7 +141,7 @@ describe('siège de l’enceinte — tir du chemin de ronde', () => {
 });
 
 describe('opéra — diagonales près des coins des masses opaques', () => {
-  const { scene: theatre } = opera.construire(idsDeTest);
+  const { scene: theatre } = opera.construire(idsDeTest, CAT);
 
   it('la vue et le tir passent quand le rayon touche seulement le coin de la masse', () => {
     const tireur = { x: 1, y: 5, z: 1 };

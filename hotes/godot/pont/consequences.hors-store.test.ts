@@ -58,7 +58,7 @@ describe('projection.jets[].consequences : la prévision d’attaque', () => {
   it('la touche de Taille tranchée, avant sa validation : la Localisation par son id et l’armure entamée (LDB 62 l.307)', () => {
     const { sauvegarde, cible } = surUnBancHorsTest((banc) => {
       const g = banc.getState;
-      lancerLeScenario(g, banc.setState, lancementDuScenario(testScenarios.find((sc) => sc.id === 'siege-enceinte')!, idsDeTest));
+      lancerLeScenario(g, banc.setState, lancementDuScenario(testScenarios.find((sc) => sc.id === 'siege-enceinte')!, idsDeTest, banc.getState().catalogue));
       g().fenetreValider('debutDuRound');
       banc.abandonner();
       const heros = g().battle!.combatants.find((c) => c.kind === 'heros')!;
@@ -88,7 +88,7 @@ describe('projection.fenetre.etape.consequences', () => {
   it('le Coup Critique sec d’un héros blindé (LDB 14 l.3 ; LDB 63 l.30), sans table : sa fenêtre prévoit la Localisation par son id', () => {
     const { sauvegarde, heros, lieu } = surUnBancHorsTest((banc) => {
       const g = banc.getState;
-      lancerLeScenario(g, banc.setState, lancementDuScenario(testScenarios.find((sc) => sc.id === 'siege-enceinte')!, idsDeTest));
+      lancerLeScenario(g, banc.setState, lancementDuScenario(testScenarios.find((sc) => sc.id === 'siege-enceinte')!, idsDeTest, banc.getState().catalogue));
       g().fenetreValider('debutDuRound');
       banc.abandonner();
       const cible = g().battle!.combatants.find((c) => c.kind === 'heros')!;

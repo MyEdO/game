@@ -12,7 +12,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { parseProject } from './worldMap';
-import { ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { firedAttackBlock } from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import type { BattleState } from './etat';
@@ -140,7 +140,7 @@ describe('Arme de campagne qui nomme son projectile (#2967 ; #4360)', () => {
       id: 'arbalete-de-la-campagne',
       label: 'Arbalète de la campagne',
       munitions: [CARREAU],
-    });
+    }, catalogueDuBanc());
     const scene = testScene();
     const projet = parseProject({
       type: 'projet', id: 'munitions-du-projet', label: 'Munitions du projet', versionContenu: 1, maison: 'Objet du test',
