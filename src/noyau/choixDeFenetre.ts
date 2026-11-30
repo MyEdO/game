@@ -39,7 +39,7 @@ import { libelleDePsy } from '../engine/psych/ciblage';
 import { fromBrass, type Money } from '../engine/money';
 import { interludeCatalog } from './interludeFlow';
 import {
-  brouillonDe, ciblesDActivite, refusDeLaComposition, refusDeLaValeur, type AxeDuBrouillon, type CompositionDActivite,
+  brouillonDe, ciblesDActivite, ouvertureDe, refusDeLaComposition, refusDeLaValeur, type AxeDuBrouillon, type CompositionDActivite,
 } from './verdictsDInterlude';
 import {
   activitesDuNavireEnResolution, plafondDeMiseDOpportunite, plafondDePlanque, seaActivitiesCatalog, seaActivityBlocked, seaActivityRefus,
@@ -168,8 +168,9 @@ const nomDuPorteur = (s: Jeu, id: string): string => garanti(nomEnVue(s, id), id
 const combattant = (s: Jeu, id: string): ValeurDuReglage => ouverte(id, nomDuPorteur(s, id));
 
 /** Les Activités que compose le héros `h` de l'interlude : celles de son catalogue en ce lieu (`interludeCatalog`), hors
- *  de la préparation de bataille (`menerLActionDeBataille`) et du Mécénat, une Opération bancaire. LDB 23 l.5 */
-export const activitesComposables = (s: Jeu, h: Combatant): ActivityDef[] => interludeCatalog(s, h).filter((d) => !d.contexts.includes('bataille') && d.resolver !== 'mecenat');
+ *  de la préparation de bataille (`menerLActionDeBataille`), du Mécénat, une Opération bancaire, et de ce qu'un verbe joue
+ *  hors du catalogue (`ouvertureDe`). LDB 23 l.5 */
+export const activitesComposables = (s: Jeu, h: Combatant): ActivityDef[] => interludeCatalog(s, h).filter((d) => !d.contexts.includes('bataille') && d.resolver !== 'mecenat' && ouvertureDe(d) !== 'horsCatalogue');
 
 /** Le héros `pid` de l'interlude ouvert, l'Activité qu'il compose et sa composition, quand ce que lit `lue` (le
  *  résolveur de l'Activité, et l'Artisanat en cours) la retient. */
@@ -183,6 +184,8 @@ const composee = (s: Jeu, pid: IdDeHeros | undefined, lue: (resolver: ActivityRe
 const duCatalogue = (r: ActivityResolver | undefined): boolean => r !== 'craftExtended' && r !== 'learnTalent' && r !== 'entrainement';
 /** L'ouvrage d'Artisanat à engager, le héros n'en ayant pas en cours. LDB 23 l.76 */
 const aEngager = (r: ActivityResolver | undefined, h: Combatant): boolean => r === 'craftExtended' && !h.craft;
+/** L'invention à planifier, le héros n'ayant pas d'Artisanat en cours. CRB 048 l.163 */
+const aPlanifier = (r: ActivityResolver | undefined, h: Combatant): boolean => r === 'invention' && !h.craft;
 /** Une cible de l'Activité composée : l'Activité que `lue` retient, chacune de `liste` sur son héros, sa valeur et son nom. */
 interface CibleDeLaComposition<T> {
   lue: (resolver: ActivityResolver | undefined, h: Combatant) => boolean;
@@ -211,6 +214,11 @@ const TALENT = aCout({ lue: (r) => r === 'learnTalent', liste: (h: Combatant) =>
 const ENTRAINEMENT = aCout({ lue: (r) => r === 'entrainement', liste: (h: Combatant) => entrainementOptions(h), valeur: cleDEntrainement, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
 /** LDB 23 l.74-78 */
 const OUVRAGE = aCout({ lue: aEngager, liste: () => craftCatalog(), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ prix: fromBrass(o.materialsBrass) }) });
+/** Les inventions que planifie l'Activité, par la Trapping qu'elles produisent. CRB 048 l.163 */
+const INVENTION: CibleDeLaComposition<string> = {
+  lue: aPlanifier, liste: (_h, def) => Object.keys(def.recettes ?? {}), valeur: (id) => id,
+  libelle: (id) => garanti(findTrappingById(id), id, 'invention').label,
+};
 const SORT = aCout({ lue: duCatalogue, liste: (h: Combatant, def: ActivityDef) => ciblesDActivite(h, def).sorts, valeur: (x) => x.spell.id, libelle: (x) => x.spell.label, cout: (x) => ({ px: x.cost }) });
 /** Ce que coûte chaque valeur de la cible `c`, par sa valeur, au héros `pid` qui compose l'Activité qu'elle vise. */
 const coutsDe = <T>(c: CibleACout<T>) => (s: Jeu, pid: IdDeHeros): ReadonlyMap<string, CoutDeLaValeur> => {
@@ -418,7 +426,8 @@ export const OUVERTS_DU_CHOIX = {
     // LDB 23 l.132-136
     entrainement: reglage('interlude', 'entrainement', valeursDeLaCible('entrainement', ENTRAINEMENT), (s, pid) => composee(s, pid, ENTRAINEMENT.lue)?.c.entrainement ?? null),
     // LDB 23 l.74-78
-    ouvrage: reglage('interlude', 'ouvrage', valeursDeLaCible('ouvrage', OUVRAGE), (s, pid) => composee(s, pid, aEngager)?.c.ouvrage ?? null),
+    ouvrage: reglage('interlude', 'ouvrage', (s, pid) => [...valeursDeLaCible('ouvrage', OUVRAGE)(s, pid), ...valeursDeLaCible('ouvrage', INVENTION)(s, pid)],
+      (s, pid) => composee(s, pid, (r, h) => aEngager(r, h) || aPlanifier(r, h))?.c.ouvrage ?? null),
     ajouterLaQualite: qualitesDeLOuvrage('ajouterLaQualite', (c, q) => !visee(c, q)),
     retirerLaQualite: qualitesDeLOuvrage('retirerLaQualite', visee),
     objet: cibleDuCatalogue('objet', 'itemUid', { liste: (h, def) => { const { armes, artefacts } = ciblesDActivite(h, def); return [...armes, ...artefacts]; }, valeur: (i) => i.uid, libelle: (i) => i.label }),

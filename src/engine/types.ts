@@ -150,6 +150,8 @@ export const AVAILABILITIES = ['commune', 'limitee', 'rare', 'exotique'] as cons
  *  Test de Disponibilité au marché (`disponibilite`), Difficulté d'Artisanat (`activities`),
  *  décalage par qualité (`craftEconomy`). `HarvestRarity` l'étend de `'unique'` (récolte/trophées). */
 export type Availability = (typeof AVAILABILITIES)[number];
+/** L'étape d'une invention portée par l'Artisanat en cours (`Combatant.craft`). CRB 048 l.163-170 */
+export type EtapeDInvention = 'plan' | 'pret';
 /** Les Disponibilités qui se TESTENT au d100 (LDB 59 l.25-30) : Commune est toujours en stock,
  *  Exotique jamais — seules ces deux-là portent un %. Sous-ensemble NOMMÉ dérivé du canon : c'est le
  *  SEUL site qui nomme ce couple, et `unions-canon.test.ts` verrouille son égalité avec le schéma zod
@@ -742,6 +744,8 @@ export interface ActiveEffect {
    *  « pour la prochaine aventure »). Composé par `actorStatus` (engine/social.ts). `duration` porte
    *  presque toujours `{scale:'adventure'}` (purgé à l'interlude SUIVANT). */
   statusMod?: number;
+  /** Échelons de Statut perdus (négatif), le Standing gardé, jusqu'au plus bas. CRB 048 l.206 */
+  echelonMod?: number;
   /** Jeton d'INVERSION de Test CONSOMMABLE « pour votre prochaine aventure » (op `grantReverseToken` —
    *  LDB 23 l.209 « Entraînement au Combat »/l.218 « Observer une cible ») : une UTILISATION, retirée à
    *  la consommation (`consumeReverseToken`) — sinon expire à l'interlude suivant comme `statusMod`
@@ -789,6 +793,10 @@ export interface ActiveEffect {
   /** « Peut relancer le prochain Test auquel elle échoue » (Bénédiction de Chance, LDB 41) —
    *  consommé à l'usage au point de relance des flux de jet (engine/activeFlags). */
   freeReroll?: boolean;
+  /** La relance gratuite (`freeReroll`) ne vaut que pour un Test de ces Compétences (ids). CRB 048 l.76, l.96 */
+  competencesDeRelance?: string[];
+  /** La relance gratuite (`freeReroll`) ne vaut qu'en aventure, jamais entre deux aventures. CRB 048 l.76 */
+  relanceEnAventure?: true;
   /** « Deux lancers, choisissez le meilleur » quand le PORTEUR inflige une Blessure Critique
    *  (Bénédiction de Sauvagerie, LDB 41) — lu par `resolveCritique` via l'attaquant. */
   critRollTwice?: boolean;
@@ -1521,6 +1529,9 @@ export interface Combatant {
    *  maîtrisée, son porteur est traité comme SANS la Compétence du Groupe (carac brute, LDB 09
    *  l.44 ; Défauts contextuels du Groupe — cf. `weaponUnmastered`). */
   masteredWeapons?: string[];
+  /** Le héros connaît un expert : le Test pour en trouver un ne se tente plus, ce qui l'exige s'ouvre (`ActivityDef.expert`).
+   *  CRB 048 l.80, l.88 */
+  expertConnu?: true;
   /** Effets magiques actifs et temporisés (buffs de Bénédiction/Sort). */
   activeEffects?: ActiveEffect[];
   /** Pénalités/blocages d'incantation temporisés (contrecoups des tables d'Imparfaites/Colère,
@@ -1537,8 +1548,10 @@ export interface Combatant {
   /** Artisanat en cours (« Tout travail inachevé peut être conservé », LDB 23 l.102) — DONNÉE
    *  PERSISTÉE AU HÉROS (survit à la clôture d'un interlude — `InterludeState.perHero` est
    *  reconstruit à neuf à CHAQUE ouverture, `ouvrirLInterlude`). `trappingId` = id de l'objet
-   *  fabriqué ; `atouts`/`defauts` = ids de qualité (runtime). */
-  craft?: { trappingId: import('../data/schemas/grammaire/ref').Id<'trapping'>; tier: import('./money').StatusTier; avail: Availability; atouts: string[]; defauts: string[]; drDone: number; drTarget: number; difficulty: Difficulty };
+   *  fabriqué ; `atouts`/`defauts` = ids de qualité (runtime). Une invention y vit aussi : `etape` `plan` le temps du Test
+   *  du Plan, `pret` du Plan réussi à l'engagement de sa Construction ; `drDuPlan`, les DR du Plan ajoutés à chaque Test
+   *  d'Artisanat. CRB 048 l.163-170 */
+  craft?: { trappingId: import('../data/schemas/grammaire/ref').Id<'trapping'>; tier: import('./money').StatusTier; avail: Availability; atouts: string[]; defauts: string[]; drDone: number; drTarget: number; difficulty: Difficulty; etape?: EtapeDInvention; drDuPlan?: number };
   /** Rituel en cours de Focalisation (Activité « Accomplir un Rituel », `VDM 02 l.777`) — DONNÉE
    *  PERSISTÉE AU HÉROS (même raison que `craft` ci-dessus). DR cumulé par Round, un Round par
    *  Activité, jusqu'à `drTarget` (NI réduit de moitié, arrondi sup., l.777). Composants/Conditions/

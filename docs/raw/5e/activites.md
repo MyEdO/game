@@ -93,6 +93,8 @@ Le reste du chapitre 045 (table **ADVANCEMENT XP COSTS**, Talents, cases) est po
 
 **Bloody Flux** (renvoi de *Malicious Malady*, page 180) — Contraction : Test d'Endurance **Easy (+4 SL)** raté quand une source infectée entre dans la bouche (`CRB 039 l.53`) ; incubation 1d10 heures, durée 1d10 jours (`CRB 039 l.55`) ; symptômes *Fever*, *Flux*, *Malaise* (`CRB 039 l.57`). *Fever* : « Any Agility, Dexterity, or Psychology Tests suffer a penalty of -2 SL. » (`CRB 039 l.165`). *Flux* : *Besmirched* faute d'atteindre un lieu d'aisance en « a number of Rounds equal to your Toughness Bonus », « once per session the GM will let you know » (`CRB 039 l.169`). *Malaise* : « You lose the ability to make use of any *Acute Sense* Talents you possess, and any Language or Perception Tests you make suffer from -2 SL. » (`CRB 039 l.187`). **[au MJ]** le moment du *Flux* (`l.169`).
 
+**Implémente :** [État calculé](../implemente.generated.md#5eactivitesregional-events-table-d100)
+
 ## CHARACTER EVENTS — table d100
 
 > « Each player rolls d100 on the Character Events table to determine what's been happening to their Character during the Downtime. » — `CRB 047 l.5`
@@ -120,6 +122,8 @@ Le reste du chapitre 045 (table **ADVANCEMENT XP COSTS**, Talents, cases) est po
 | 91–92 | Betrayed! | « During the next adventure, the betrayer or their agents may complicate your plans at least once. » | `CRB 047 l.79-81` | **[au MJ]** « Decide with the GM who betrayed you and why. » ; « Whether or not you can make amends in some way is up to the GM. » (`l.81`) |
 | 93–97 | Accused Ally | Avec une Law Guild Licence : 1 Endeavour et un Test **Average (+2 SL) Lore (Law)** réussi. Sinon : « 3 Endeavours spent by the party will exonerate their ally ». Allié libéré : une *Major Favour* (page 200). | `CRB 047 l.83-85` | **[au MJ]** « One of your allies (GM's choice) » ; la punition « as the GM sees fit » (`l.85`) |
 | 98–00 | They're a Witch! | « You may spend an Endeavour and make a **Difficult (-1 SL) Charm** Test to attempt to clear your name. » En cas d'échec ou sans tentative, un witch hunter s'intéresse au personnage. | `CRB 047 l.87-89` | **[au MJ]** « The GM may have them show up at inopportune moments during your adventures until you successfully clear your name. » (`l.89`) |
+
+**Implémente :** [État calculé](../implemente.generated.md#5eactivitescharacter-events-table-d100)
 
 ## MONEY TO BURN
 
@@ -166,6 +170,8 @@ Ce qui modifie le nombre ou le coût :
 
 Exception : avec les règles du ***High Elf Players Guide***, l'elfe n'a pas à dépenser cette Endeavour (`CRB 048 l.37`).
 
+**Implémente :** [État calculé](../implemente.generated.md#5eactivitesduties-responsibilities-burdens-of-power-elves-and-yenlui)
+
 ## Common Endeavours
 
 Coût : le livre ne chiffre pas le coût de chaque Endeavour. On en choisit une par semaine (`CRB 048 l.5`). Ci-dessous, le coût 1 est la lecture de `l.5` ; un coût que le texte chiffre est dit avec sa réf.
@@ -174,11 +180,15 @@ Coût : le livre ne chiffre pas le coût de chaque Endeavour. On en choisit une 
 
 Coût : 1. Une fois assez de cases cochées, cette Endeavour et 100 XP font monter d'un niveau (`CRB 048 l.45`). Aucun Test. Détail (10 / 12 / 14 cases) : [`avancement.md`](avancement.md#advance-career--passer-au-niveau-suivant).
 
+**Implémente :** [État calculé](../implemente.generated.md#5eactivitesadvance-career)
+
 ### Animal Training
 
 Coût : 1. Test **Average (+2 SL) Animal Training**. Réussite : l'animal gagne une compétence du Creature Trait *Trained* (page 363) (`CRB 048 l.49`).
 
 > « Make an **Average (+2 SL) Animal Training** Test. If successful, add one skill to your animal from the *Trained* Creature Trait (see page 363). » — `CRB 048 l.49`
+
+**Implémente :** [État calculé](../implemente.generated.md#5eactivitesanimal-training)
 
 ### Banking
 
@@ -195,6 +205,8 @@ Exemple du livre : 6 % sur 10 GC = 12 silver shillings ; un 07 au retrait d'une 
 
 Coût : 1. 100 XP vers une carrière de la même Classe, 200 XP vers une autre Classe (`CRB 048 l.72`). Détail : [`avancement.md`](avancement.md#change-career--changer-de-carrière). **[au MJ]** « Work out the particulars with your GM » ; « Assuming your GM agrees » (`CRB 048 l.72`).
 
+**Implémente :** [État calculé](../implemente.generated.md#5eactiviteschange-career)
+
 ### Combat Training
 
 Coût : 1. Aucun Test. Cumulable.
@@ -202,6 +214,8 @@ Coût : 1. Aucun Test. Cumulable.
 > « After undertaking this Endeavour, you may reroll one Melee or Ranged Skill Test in your next adventure. You can take this Endeavour multiple times if you wish. » — `CRB 048 l.76`
 
 Levy fait compter un *Income* de Warrior comme *Combat Training* (`CRB 046 l.49`).
+
+**Implémente :** [État calculé](../implemente.generated.md#5eactivitescombat-training)
 
 ### Commission
 
@@ -211,6 +225,8 @@ Coût : 1 par objet Exotic. Il faut trouver un artisan ou un fournisseur, par *C
 
 Objets plus inhabituels : voir **CUSTOM GEAR** dans les encadrés.
 
+**Implémente :** [État calculé](../implemente.generated.md#5eactivitescommission)
+
 ### Consult an Expert
 
 Coût : 1. Sert à préparer une autre Endeavour (*Commission*, *Training*, *Unusual Learning*) ou à obtenir un savoir (`CRB 048 l.88`). Test **Challenging (+0 SL) Gossip** pour trouver l'expert, sauf si on en connaît déjà un. Réussite : un vrai expert. Échec : « the loudest self-proclaimed authority in the area » (`CRB 048 l.90`). L'expert peut demander un paiement ou des Favours (`CRB 048 l.92`). Pour un savoir, on gagne un **Expert Reroll** valable avant la fin de la prochaine aventure (`CRB 048 l.96`).
@@ -218,6 +234,8 @@ Coût : 1. Sert à préparer une autre Endeavour (*Commission*, *Training*, *Unu
 > « If you use this Endeavour to gain knowledge, rather than support another Endeavour, you also gain an Expert Reroll (record this on your Character Sheet). You may use this reroll once on a Test directly related to the knowledge you gained before the end of your next adventure. » — `CRB 048 l.96`
 
 **[au MJ]** « the quality of their advice is up to the GM » (`l.90`) ; « The GM determines what, if anything, the expert demands. » (`l.92`).
+
+**Implémente :** [État calculé](../implemente.generated.md#5eactivitesconsult-an-expert)
 
 ### Crafting
 
@@ -280,6 +298,8 @@ Coût : 1 pour **Plan**, puis l'Endeavour de **Build** (*Crafting* ou *Commissio
 
 **[au MJ]** « The exact effects of any invention are ultimately determined by the GM. » (`l.161`) ; Difficulté du Plan « determined by the GM according to how ambitious or outlandish the invention is » (`l.165`) ; « The GM has the final say on the rules and capabilities of every invention. » (`l.172`).
 
+**Implémente :** [État calculé](../implemente.generated.md#5eactivitesinvent)
+
 ### The Latest News
 
 Coût : 1. Travelling Players ajoute +1 (`CRB 046 l.53`) ; Pedlar la rend gratuite pour 6 d (`CRB 047 l.45`). Test **Challenging (+0 SL) Gossip** : réussite, une rumeur dont la justesse suit les SL ; Impressive Failure, une fausse information tenue pour vraie (`CRB 048 l.182`). Festivities donne Advantage aux Tests de Gossip ce Downtime (`CRB 046 l.41`).
@@ -312,6 +332,8 @@ Coût : 1. Cumulable.
 
 Coût : 1. Une Skill ou une Characteristic hors carrière : coût en XP, plus un tuteur payé en pennies (le double pour une Advanced Skill) (`CRB 048 l.216`). *Consult an Expert* peut être nécessaire pour trouver le tuteur (`CRB 048 l.218`) ; un sujet proscrit peut exiger une Significant Favour (`CRB 048 l.220`). Détail : [`avancement.md`](avancement.md#training-et-unusual-learning--lhors-carrière-payé-à-un-tuteur). Interactions : Unusual Mercenaries −20 % pour les Skills martiales (`CRB 046 l.13`) ; Teacher, Teacher!, sans *Consult an Expert* (`CRB 046 l.21`).
 
+**Implémente :** [État calculé](../implemente.generated.md#5eactivitestraining)
+
 ### Unusual Learning
 
 Coût : 1. Premier niveau d'un Talent hors carrière, jamais un niveau supplémentaire (`CRB 048 l.224`). Tuteur à 4d10 silver shillings (`CRB 048 l.226`). Détail : [`avancement.md`](avancement.md#training-et-unusual-learning--lhors-carrière-payé-à-un-tuteur). Unusual Mercenaries : −20 % pour les Talents martiaux (`CRB 046 l.13`).
@@ -331,6 +353,8 @@ Coût : 1. Premier niveau d'un Talent hors carrière, jamais un niveau suppléme
 - Significant : ne se rembourse pas par Endeavours, elle se joue comme une aventure (`l.204`).
 
 Refuser une Favour due : « your Status is reduced by 1 Tier (see page @@) » (`CRB 048 l.206`, renvoi de page vide dans le Source). Les Favours viennent de *Consult an Expert* (`CRB 048 l.92`) et d'Accused Ally, qui donne une *Major Favour* (`CRB 047 l.85`). **[au MJ]** « With the GM's permission » (`l.202`, `l.203`).
+
+**Implémente :** [État calculé](../implemente.generated.md#5eactivitesencadres-custom-gear-hardly-working-do-me-a-favour)
 
 **Voir aussi** :
 

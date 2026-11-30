@@ -16,7 +16,7 @@ import {
   type Heros,
 } from './index';
 import { planDuNiveau, porterAuNiveau, progression, poserLesReglesDuRoguelite } from '../noyau';
-import { buildAdvancementView, casesDuNiveau, type Combatant } from '../../../../src/noyau';
+import { buildAdvancementView, HORS_COMBAT, casesDuNiveau, type Combatant } from '../../../../src/noyau';
 import { alchimiste4eAvecMetiers, heros4e, jouerLesAchatsAuNoyau, recrue5e, verifierLePrixDuPlan } from './recrue5e.testkit';
 import { poserLaBourse } from './bourse.testkit';
 
@@ -129,7 +129,7 @@ describe('progression : plan conseillé', () => {
     const { e, h } = soldat4e(20_000);
     const c = h.c;
     c.careerSlotChoices = {};
-    const vue = buildAdvancementView({ battle: null, flags: {} }, c);
+    const vue = buildAdvancementView(HORS_COMBAT, c);
     c.charAdvances = Object.fromEntries(vue.chars.filter((r) => r.inCareer).map((r) => [r.key, r.key === CC.id ? cc : 5]));
     const musiciens = vue.skillSlotsOpen.flatMap((r) => r.options).filter((r) => r.skill.id === 'musicien');
     expect(musiciens).toHaveLength(2);

@@ -4288,7 +4288,17 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "entrainement-5e"
+            ],
+            "sansExpert": true,
+            "groupe": true
+          }
+        ],
+        "maison": "Teacher, Teacher! (CRB 046 l.21) : « The GM chooses an Advanced Skill » — la période lève l'expert pour l'Entraînement de toute Compétence avancée."
       },
       {
         "id": "the-doktor-is-in",
@@ -4487,6 +4497,9 @@
             "pct": 50,
             "classes": [
               "guerriers"
+            ],
+            "activitesComptees": [
+              "entrainement-au-combat-5e"
             ]
           }
         ]
@@ -5279,7 +5292,8 @@
           {
             "op": "activiteOfferte",
             "activites": [
-              "recherche-de-savoir-5e"
+              "recherche-de-savoir-5e",
+              "passer-commande-5e"
             ]
           },
           {
@@ -5291,7 +5305,7 @@
             "entreDeuxAventures": true
           }
         ],
-        "maison": "A Useful Connection : l’Avantage vaut sur le Test du Research Lore offert ; la Commission attend la Commission 5e"
+        "maison": "A Useful Connection : l’Avantage vaut sur le Test du Research Lore offert ; la Commission offerte se passe chez l’artisan rencontré, sans l’expert qu’elle exige"
       },
       {
         "id": "soothsayer",

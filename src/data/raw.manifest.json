@@ -179,5 +179,12 @@
     "type": "raw.manifest",
     "label": "Chambre commune — voleurs",
     "bloque": "LDB 66 l.26 ne chiffre ni Test ni effet : jouer la méfiance des voleurs de la chambre commune demande un arbitrage de règle (règle 7 d'AGENTS.md), non tranché."
+  },
+  {
+    "id": "5e/activites#animal-training",
+    "type": "raw.manifest",
+    "label": "Animal Training",
+    "ticket": "#5277",
+    "bloque": "Animal Training (CRB 048 l.49) : la réussite ajoute une Compétence du Trait Dressé (CRB 363) à un animal du héros — aucun animal possédé par un héros n'existe en donnée ni en entité de jeu, l'entrée `dressage-5e` reste fermée (`blocked`)."
   }
 ]

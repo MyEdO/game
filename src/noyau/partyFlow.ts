@@ -41,7 +41,7 @@ import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { ActionsDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { refusDepensePx, refusDInventaire, refusDuBackground, refuseSi } from './verrousDeFiche';
 import {
-  refusDAcquerirLeTalent, refusDePx, refusDeChangerDeCarriere, contexteDeChangement, refusDAugmentation, refusDAchatDuSort, prixDuSort,
+  refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation, refusDAchatDuSort, prixDuSort,
 } from './depenseDePx';
 import {
   buyCharAdvance as engineBuyCharAdvance,
@@ -102,6 +102,8 @@ import { battleRng } from './battleRng';
 import { herosDeLEngagement, richesseDeLEngagement, verdictDEngagement, type HerosEngage } from './creation/engagement';
 import type { Compagnie, Jeu } from './etat';
 import type { EtatDAvancement } from './monde/advancement';
+import { activiteDuChangement, refusDuChangementDeCarriere } from './verdictsDInterlude';
+import { depenserDesActivites } from './opsDIntermede';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { gainCorruption } from './corruptionFlow';
 import { touchActors } from './combatOrParty';
@@ -448,8 +450,10 @@ export function simulerAchatsDeProgression(
   return { heros: courant, couts, refus: null };
 }
 
-function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDeProgression): void {
+/** Joue l'achat `geste` ; rend `true` quand il est fait. */
+function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDeProgression): boolean {
   let message: string | null = null;
+  let fait = false;
   if (!depenserPx(get, set, geste.args[0], (heros) => {
     const achat = resoudreAchatDeProgression(get(), heros, geste);
     if ('refus' in achat) {
@@ -457,9 +461,11 @@ function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDeProgres
       return heros;
     }
     message = achat.message;
+    fait = true;
     return achat.heros;
-  })) return;
+  })) return false;
   if (message !== null) get().ecrireAuJournal(ligneDeTexte(message));
+  return fait;
 }
 
 export function acheterLaCaracteristique(get: Get, set: Set, heroId: string, char: CharKey): void {
@@ -775,17 +781,21 @@ export function entrainerLaProthese(get: Get, set: Set, uid: string): void {
   if (msg) get().ecrireAuJournal(msg);
 }
 
+/** Change la carrière de `heroId` ; dans l'interlude, l'Activité qui porte le changement (`activiteDuChangement`) est
+ *  dépensée. CRB 048 l.45, l.72 */
 export function changerDeCarriere(get: Get, set: Set, heroId: string, newCareer: string, newLevel: number): void {
-  jouerAchatDeProgression(get, set, { verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel] });
+  const h = get().party.find((x) => x.id === heroId);
+  const activite = h && get().interlude?.perHero[heroId] ? activiteDuChangement(h, newCareer, newLevel) : undefined;
+  if (jouerAchatDeProgression(get, set, { verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel] }) && activite) depenserDesActivites(get, set, heroId, activite);
 }
 
 /** Le changement de `heros` vers le niveau `newLevel` de `newCareer` avec ses PX et les refus de l'état `s` : le héros
  *  changé, son coût et son message, ou le refus (complétion, niveau cible, surcoût de Classe). LDB 07 l.137 ; LDB 07
  *  l.144-148 */
-function resoudreChangementDeCarriere(s: Pick<Jeu, 'battle'>, heros: Combatant, newCareer: string, newLevel: number): ResolutionDAchat {
+function resoudreChangementDeCarriere(s: EtatDAvancement, heros: Combatant, newCareer: string, newLevel: number): ResolutionDAchat {
   const clone: Combatant = structuredClone(heros);
   const completed = isCompleted(clone);
-  const refus = refusDeChangerDeCarriere(s, clone, newCareer, newLevel, completed);
+  const refus = refusDuChangementDeCarriere(s, clone, newCareer, newLevel, completed);
   if (refus) return { refus };
   const r = engineChangeCareer(clone, newCareer, newLevel, contexteDeChangement(clone, newCareer, newLevel, completed));
   if (!r.ok) return { refus: t('pf.careerRefused', { name: nomDe(clone), reason: r.reason ?? '' }) };

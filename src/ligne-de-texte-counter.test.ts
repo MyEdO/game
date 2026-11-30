@@ -52,7 +52,7 @@ const RESTANT: Record<string, number> = {
   'src/noyau/corruptionFlow.ts': 11,
   'src/noyau/encounterPsychFlow.ts': 2,
   'src/noyau/entreeEnScene.ts': 4,
-  'src/noyau/favorFlow.ts': 4,
+  'src/noyau/favorFlow.ts': 3,
   'src/noyau/gesteDArete.ts': 5,
   'src/noyau/innFlow.ts': 1,
   'src/noyau/intentionsDeSiege.ts': 1,

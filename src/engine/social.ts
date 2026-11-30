@@ -19,7 +19,7 @@ import type { ActiveEffect, Combatant, EffectSource, ModLine } from './types';
 export interface PorteurDeStatut {
   career?: string;
   careerLevel?: number;
-  activeEffects?: readonly { statusMod?: number }[];
+  activeEffects?: readonly { statusMod?: number; echelonMod?: number }[];
 }
 
 /** Statut d'un personnage dont la carrière ou le niveau est introuvable dans la donnée. */
@@ -48,10 +48,13 @@ export function decalerLeStatut(statut: Status, delta: number): Status {
   return { tier, standing };
 }
 
-/** Statut EFFECTIF : le Statut de carrière décalé de la SOMME des `statusMod` actifs. SEUL lecteur du
- *  Statut d'un personnage. LDB 08 l.101, LDB 23 l.234 */
+/** Statut EFFECTIF : le Statut de carrière décalé de la SOMME des `statusMod` actifs, puis des Échelons perdus
+ *  (`echelonMod`), jusqu'au plus bas. SEUL lecteur du Statut d'un personnage. LDB 08 l.101, LDB 23 l.234 ; CRB 048 l.206 */
 export function actorStatus(c: PorteurDeStatut): Status {
-  return decalerLeStatut(statutDeCarriere(c), (c.activeEffects ?? []).reduce((s, e) => s + (e.statusMod ?? 0), 0));
+  const effets = c.activeEffects ?? [];
+  const { tier, standing } = decalerLeStatut(statutDeCarriere(c), effets.reduce((s, e) => s + (e.statusMod ?? 0), 0));
+  const rang = Math.max(0, ECHELONS_DE_STATUT.indexOf(tier) + effets.reduce((s, e) => s + (e.echelonMod ?? 0), 0));
+  return { tier: ECHELONS_DE_STATUT[rang], standing };
 }
 
 /** Source des Standings perdus aux devoirs du rang (`perdreUnStanding`). CRB 048 l.19 */

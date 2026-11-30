@@ -5,7 +5,7 @@
  */
 import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
-import { Combatant, ItemInstance, type QualityInstance, type TestIds } from '../engine/types';
+import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import {
   recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingById, avecObjet, ficheDObjetPorte, objetDuTrapping, type TrappingResolver,
 } from '../engine/items';
@@ -15,7 +15,7 @@ import {
   bargainBuyFactor, bargainSellFactor, bargainPct, FACTEUR_DE_VENTE_SANS_MARCHANDAGE, issueDuMarchandage, type BargainOutcome,
 } from '../engine/bargain';
 import { SL_ASTOUNDING, cibleMesuree, estJete } from '../engine/tests';
-import { craftPriceFactor, shiftAvailability } from '../engine/qualities/craftEconomy';
+import { prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
 import { rule, type RuleValue } from '../engine/policy';
 import type { SceneEntity } from './monde/scene';
 import { partyAssisted, partyBest, peutTenter, skillBaseValue, refusPersonneNePeutTenter, type SupportDetail } from '../engine/skills';
@@ -160,14 +160,6 @@ interface StockPersiste {
 }
 
 export type MerchantStocks = Record<string, StockPersiste>;
-
-/** Prix de la fiche `t` (son prix × sa qualité d'artisanat, `craftPriceFactor`) × le facteur `facteur`, arrondi au sou
- *  une seule fois ; `null` : prix non chiffré (« ND », LDB 62 l.28). SEULE formule du prix d'un objet du commerce, à l'achat comme à la vente. PUR. */
-function prixDeLaFiche(t: { price: Partial<Money> | 'ND' | null; qualities?: QualityInstance[] }, facteur = 1): Money | null {
-  if (!t.price || typeof t.price !== 'object') return null;
-  const brass = toBrass(priceToMoney(t.price)) * craftPriceFactor({ qualities: t.qualities ?? [] }) * facteur;
-  return Number.isFinite(brass) ? fromBrass(Math.round(brass)) : null;
-}
 
 /** Prix listé d'un objet en sous de cuivre (`prixDeLaFiche` au facteur 1) — la référence du seuil « Tenir les comptes »
  *  ET du Troc (avant majoration/Marchandage). 0 si prix non chiffré. */

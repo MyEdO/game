@@ -4,7 +4,8 @@
  * N'agit que sur les qualités `subType: 'objet'` (les qualités d'arme/armure n'altèrent pas le prix).
  */
 import { resolveQualities, type QualityCarrier } from './dispatch';
-import { AVAILABILITIES, type Availability } from '../types';
+import { AVAILABILITIES, type Availability, type QualityInstance } from '../types';
+import { fromBrass, priceToMoney, toBrass, type Money } from '../money';
 import type { ClasseDeQualite } from '../../data/schemas/grammaire/reference';
 
 const craftDefs = (c: QualityCarrier | undefined) => resolveQualities(c).filter((r) => r.data?.subType === 'objet');
@@ -21,6 +22,15 @@ export function craftDefautCount(c: QualityCarrier | undefined): number {
 /** Facteur multiplicatif du prix : chaque Atout ×2, chaque Défaut ÷2 (LDB 60 l.11/42). */
 export function craftPriceFactor(c: QualityCarrier | undefined): number {
   return 2 ** craftAtoutCount(c) * 0.5 ** craftDefautCount(c);
+}
+
+/** Prix de la fiche `t` (son prix × sa qualité d'artisanat, `craftPriceFactor`) × le facteur `facteur`, arrondi au sou
+ *  une seule fois ; `null` : prix non chiffré (« ND », LDB 62 l.28). SEULE formule du prix d'un objet du commerce, à l'achat
+ *  comme à la vente, et du prix cumulé des composants d'une invention. LDB 60 l.11, l.42 ; CRB 048 l.169-170 */
+export function prixDeLaFiche(t: { price: Partial<Money> | 'ND' | null; qualities?: QualityInstance[] }, facteur = 1): Money | null {
+  if (!t.price || typeof t.price !== 'object') return null;
+  const brass = toBrass(priceToMoney(t.price)) * craftPriceFactor({ qualities: t.qualities ?? [] }) * facteur;
+  return Number.isFinite(brass) ? fromBrass(Math.round(brass)) : null;
 }
 
 /** Délta d'Encombrement dû à l'artisanat (Léger -1 / Volumineux +1, LDB 60 l.18/62). */

@@ -223,8 +223,8 @@ const V8C1: Site[] = [
   },
   {
     site: 'interludeFlow.ts — ligne d’Événement du héros',
-    avant: `${HEROS3} — Événement (${47}) : Un vieil ami. Vous croisez une connaissance.`,
-    apres: t('if.eventLine', { name: HEROS3, roll: 47, label: 'Un vieil ami', text: 'Vous croisez une connaissance.' }),
+    avant: `${HEROS3} — Événement (${47}) : Un vieil ami.`,
+    apres: t('if.eventLine', { name: HEROS3, roll: 47, label: 'Un vieil ami' }),
   },
   {
     site: 'interludeFlow.ts — ouvrage achevé (fragments Atouts/Défauts optionnels)',

@@ -15,8 +15,11 @@ import {
   levelsForCareer,
   offertASonEdition,
   refLabel,
+  type TrappingData,
 } from '../data';
 import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
+import { rule } from '../engine/policy';
+import { prixDeLaFiche } from '../engine/qualities/craftEconomy';
 import { competenceDeGain, designationsFor, parseRefKey } from '../engine/careerSlots';
 import { effectTableDie, findEffectTableById } from '../data/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
@@ -51,7 +54,7 @@ import { availabilitySchema } from '../data/schemas/grammaire/valeurs';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import type { Jeu } from './etat';
 import { refusDeBourse } from './bourseFlow';
-import { refusDePx } from './depenseDePx';
+import { refusDePx, refusDeChangerDeCarriere } from './depenseDePx';
 import { bourseOf } from '../engine/bourse';
 import { aubeApresNuits, joursParSemaine } from '../engine/clock';
 import { garanti } from '../lib/garanti';
@@ -66,20 +69,52 @@ export function interludeDrawPending(s: Pick<Jeu, 'interlude'>): boolean {
   return s.interlude?.phase === 'tirage';
 }
 
-const nomDuHeros = (s: EtatDInterlude, heroId: string): PlayerText =>
+const nomDuHeros = (s: Pick<Jeu, 'party'>, heroId: string): PlayerText =>
   nomOuAbsence(s.party.find((h) => h.id === heroId), 'heros', heroId);
 
 /** Refus d'un geste d'interlude pendant le tirage des Événements : la raison affichée, ou `null`. Verdict
  *  UNIQUE des gestes qui ne consomment pas d'Activité (engager un Artisanat, retirer une planque). LDB 22 l.5 */
-export function refusDuTirage(s: EtatDInterlude, heroId: string): string | null {
+export function refusDuTirage(s: Pick<Jeu, 'interlude' | 'party'>, heroId: string): string | null {
   return interludeDrawPending(s) ? t('if.drawPending', { name: nomDuHeros(s, heroId) }) : null;
 }
 
 /** Refus d'un geste qui CONSOMME `n` Activités d'interlude : tirage en attente, puis moins d'Activités restantes.
  *  Verdict UNIQUE des gestes d'Activité et de l'écran. LDB 23 l.5 ; CRB 048 l.131 */
-export function refusDActivite(s: EtatDInterlude, heroId: string, n = 1): string | null {
+export function refusDActivite(s: Pick<Jeu, 'interlude' | 'party'>, heroId: string, n = 1): string | null {
   return refusDuTirage(s, heroId)
     ?? ((s.interlude?.perHero[heroId]?.left ?? 0) < n ? t('if.noActivityLeft', { name: nomDuHeros(s, heroId) }) : null);
+}
+
+/** L'Activité du catalogue de l'édition de `h` (`offertASonEdition`) que joue le verbe de résolveur `resolver` hors du
+ *  catalogue, ou `undefined` : sans elle, le verbe ne dépense que ce que sa propre règle dit. CRB 048 l.45, l.72, l.82,
+ *  l.202-204 */
+export const activiteDuVerbe = (h: Pick<Combatant, 'progression'>, resolver: ResolverOf<'interlude'>): ActivityDef | undefined =>
+  ACTIVITIES.find((a) => a.resolver === resolver && !a.blocked && offertASonEdition(a, cleDeProgression(h)));
+
+/** L'Activité que joue le passage de `hero` vers le niveau `newLevel` de `newCareer` : celle du passage au niveau suivant de
+ *  sa carrière (`passageDeNiveau`), sinon celle du changement (`changementDeCarriere`) ; `undefined` quand le catalogue de
+ *  son édition n'en porte pas (`activiteDuVerbe`), ou sous la règle `interlude-avancement-par-endeavour` éteinte.
+ *  CRB 048 l.45, l.72 */
+export function activiteDuChangement(hero: Combatant, newCareer: string, newLevel: number): ActivityDef | undefined {
+  if (!rule('interlude-avancement-par-endeavour')) return undefined;
+  const passage = newCareer === (hero.career ?? '') && newLevel === (hero.careerLevel ?? 1) + 1;
+  return activiteDuVerbe(hero, passage ? 'passageDeNiveau' : 'changementDeCarriere');
+}
+
+/** L'état que lit le verdict d'un changement de carrière : la dépense de PX, l'interlude, et `horsPartie`, la progression
+ *  simulée hors d'une partie (création au niveau N), où aucune Activité ne se dépense. CRB 045 l.66 */
+export type EtatDeChangement = Pick<Jeu, 'battle' | 'interlude' | 'party'> & { readonly horsPartie?: true };
+
+/** Refus de changer de carrière (`refusDeChangerDeCarriere`), puis, en partie, de l'Activité qui porte le changement
+ *  (`activiteDuChangement`) : hors de l'interlude, ou faute d'Activité restante à son coût. Verdict UNIQUE du geste
+ *  `changerDeCarriere` et de la vue d'avancement. CRB 045 l.66 ; CRB 048 l.45, l.72 */
+export function refusDuChangementDeCarriere(s: EtatDeChangement, hero: Combatant, newCareer: string, newLevel: number, completed: boolean): string | null {
+  const refus = refusDeChangerDeCarriere(s, hero, newCareer, newLevel, completed);
+  const activite = refus || s.horsPartie ? undefined : activiteDuChangement(hero, newCareer, newLevel);
+  if (!activite) return refus;
+  return s.interlude?.perHero[hero.id]
+    ? refusDActivite(s, hero.id, coutDeLActivite(s, hero.id, activite))
+    : t('if.changementALIntermede', { name: nomDe(hero), label: activite.label });
 }
 
 /** Les Activités d'interlude que coûte `def` au héros `heroId` : aucune quand la période la lui offre (`offreDe`), sinon
@@ -244,6 +279,57 @@ export function refusDArtisanat(s: EtatDInterlude, heroId: string, trappingId?: 
   return refusDeBourse(h, fromBrass(spec.materialsBrass), 'if.craftMaterialsKo');
 }
 
+/** Les composants de la recette d'invention de `def` qui produit la Trapping `resultat`. CRB 048 l.163 */
+export const recetteDe = (def: Pick<ActivityDef, 'recettes'>, resultat: string) =>
+  Object.entries(def.recettes ?? {}).find(([id]) => id === resultat)?.[1];
+
+/** Le prix cumulé des `composants`, en sous de cuivre (`prixDeLaFiche`). CRB 048 l.169-170 */
+const prixDesComposants = (composants: readonly string[]): number =>
+  composants.reduce((n, c) => n + toBrass(prixDeLaFiche(garanti(findTrappingById(c), c, 'composant d’invention')) ?? fromBrass(0)), 0);
+
+/** L'invention planifiée d'un héros : la Trapping produite et ce que coûte sa Construction, en sous de cuivre, par
+ *  l'Artisanat (matériaux) ou par la Commission. CRB 048 l.169-170 */
+export interface InventionPlanifiee { resultat: string; materiaux: number; commande: number }
+
+/** L'invention que `h` a planifiée (`craft.etape` `pret`), lue à l'Activité d'invention de son édition ; `undefined`
+ *  sans plan achevé. CRB 048 l.165-170 */
+export function inventionPlanifiee(h: Combatant): InventionPlanifiee | undefined {
+  if (h.craft?.etape !== 'pret') return undefined;
+  const def = activiteDuVerbe(h, 'invention');
+  const composants = def && recetteDe(def, h.craft.trappingId);
+  if (!composants || !def.materiauxDeConstruction || !def.commandeDeConstruction) return undefined;
+  const prix = prixDesComposants(composants);
+  return { resultat: h.craft.trappingId, materiaux: def.materiauxDeConstruction * prix, commande: def.commandeDeConstruction * prix };
+}
+
+/** Le prix de la Commande de la Trapping `t` par `h`, en sous de cuivre : celui de la Construction de son invention
+ *  planifiée, sinon son prix listé. LDB 23 l.182 ; CRB 048 l.170 */
+export function prixDeLaCommande(h: Combatant, t: Pick<TrappingData, 'id' | 'price'>): number {
+  const inv = inventionPlanifiee(h);
+  return inv?.resultat === t.id ? inv.commande : toBrass(priceToMoney(t.price));
+}
+
+/** Refus du Plan de l'invention `resultat` de `def` : celui de l'Activité, un Artisanat déjà en cours, puis une recette
+ *  inconnue. CRB 048 l.163-165 */
+function refusDInvention(s: EtatDeDepot, heroId: string, def: ActivityDef, resultat: string | undefined): string | null {
+  const refus = refusDeLActivite(s, heroId, def);
+  const h = herosDe(s, heroId);
+  if (refus || !h) return refus;
+  if (h.craft) return t('if.craftBusy', { name: nomDe(h), label: findTrappingById(h.craft.trappingId)?.label ?? h.craft.trappingId });
+  return resultat === undefined || recetteDe(def, resultat) ? null : t('if.trappingUnknown', { id: resultat });
+}
+
+/** Refus d'engager la Construction par l'Artisanat de l'invention planifiée : celui de l'Activité, un plan sans
+ *  invention de l'édition, puis des matériaux hors de la bourse. CRB 048 l.169 */
+function refusDeConstruction(s: EtatDeDepot, heroId: string): string | null {
+  const h = herosDe(s, heroId);
+  const inv = h && inventionPlanifiee(h);
+  const refus = refusDActivite(s, heroId);
+  if (refus || !h) return refus;
+  if (!inv) return t('if.craftNone', { name: nomDe(h) });
+  return refusDeBourse(h, fromBrass(inv.materiaux), 'if.craftMaterialsKo');
+}
+
 /** Refus d'un Talent qu'Apprentissage particulier ne peut pas enseigner au héros : inconnu, ou hors de
  *  `learnableTalents`. LDB 23 l.68 */
 function refusDuTalentAApprendre(h: Combatant, talentId: string): string | null {
@@ -269,7 +355,16 @@ export function optionDEntrainement(h: Combatant, cle: IdDEntrainement): Entrain
   return entrainementOptions(h).find((o) => cleDEntrainement(o) === cle);
 }
 
-/** Refus d'un Entraînement AVANT le tirage du tuteur : Activité, option hors carrière, PX, puis une bourse
+/** Refus de l'Activité `def` qui exige l'expert (`ActivityDef.expert`, `pourAvancee` pour une Compétence `avancee`) au
+ *  héros qui n'en connaît pas, sans modificateur de la période qui l'en dispense (`sansExpert`) ni offre de la période qui
+ *  la lui ouvre chez l'artisan (`offreDe`). CRB 048 l.80, l.216 ; CRB 046 l.21 ; CRB 047 l.49 */
+function refusDExpert(s: EtatDInterlude, h: Combatant, def: ActivityDef | undefined, avancee: boolean): string | null {
+  if (!def || h.expertConnu || !(def.expert === 'requis' || (def.expert === 'pourAvancee' && avancee))) return null;
+  const dispense = offreDe(s, h.id, def.id) >= 0 || modificateursDeLActivite(s, h.id, def.id).some((m) => m.sansExpert);
+  return dispense ? null : t('if.expertRequis', { name: nomDe(h), label: def.label });
+}
+
+/** Refus d'un Entraînement AVANT le tirage du tuteur : Activité, option hors carrière, expert, PX, puis une bourse
  *  sous le tuteur le MOINS cher (`entrainementTutorRange`). Verdict UNIQUE du geste et du volet. LDB 23 l.132-136 */
 export function refusDEntrainement(s: EtatDInterlude, heroId: string, cle: IdDEntrainement): string | null {
   const refus = refusDActivite(s, heroId);
@@ -277,15 +372,21 @@ export function refusDEntrainement(s: EtatDInterlude, heroId: string, cle: IdDEn
   if (refus || !h) return refus;
   const opt = optionDEntrainement(h, cle);
   if (!opt) return t('if.entrainementUnknown', { name: nomDe(h) });
-  return refusDePx(h, opt.xpCost) ?? refusDeBourse(h, fromBrass(opt.tutorMinBrass), 'if.tuteurMinKo');
+  return refusDExpert(s, h, activiteDuVerbe(h, 'entrainement'), opt.advanced)
+    ?? refusDePx(h, opt.xpCost) ?? refusDeBourse(h, fromBrass(opt.tutorMinBrass), 'if.tuteurMinKo');
 }
 
-/** Refus de Passer commande `trappingId` : Activité, objet inconnu, hors commerce ou tenu en boutique
- *  (`orderBlockOf`), puis un prix hors de la bourse. Verdict UNIQUE de `orderItem` et du volet. LDB 23 l.178-184 */
+/** Refus de Passer commande `trappingId` : Activité (celle de l'édition du héros, `activiteDuVerbe`), expert, puis le
+ *  prix de la Construction de l'invention planifiée (`prixDeLaCommande`) hors de la bourse, ou un objet inconnu, hors
+ *  commerce ou tenu en boutique (`orderBlockOf`), puis un prix hors de la bourse. Verdict UNIQUE de `orderItem` et du
+ *  volet. LDB 23 l.178-184 ; CRB 048 l.80-84, l.170 */
 export function refusDeCommande(s: EtatDInterlude, heroId: string, trappingId: string): string | null {
-  const refus = refusDActivite(s, heroId);
   const h = herosDe(s, heroId);
+  const def = h && activiteDuVerbe(h, 'commande');
+  const refus = refusDActivite(s, heroId, def ? coutDeLActivite(s, heroId, def) : 1) ?? (h ? refusDExpert(s, h, def, false) : null);
   if (refus || !h) return refus;
+  const inv = inventionPlanifiee(h);
+  if (inv?.resultat === trappingId) return refusDeBourse(h, fromBrass(inv.commande), 'if.orderTooExpensive');
   const tr = findTrappingEnVente(trappingId);
   if (!tr) return t('if.trappingUnknown', { id: trappingId });
   const block = orderBlockOf(tr);
@@ -442,19 +543,22 @@ function refusDeCibleDuResolveur(s: EtatDInterlude, h: Combatant, def: ActivityD
   }
 }
 
-/** Comment s'ouvre l'Activité d'un résolveur d'interlude : par le catalogue sur la meilleure de ses
- *  compétences déclarées (`voie`), par le catalogue sur une valeur que le résolveur dérive (`derivee`), ou
- *  jamais par le catalogue (`horsCatalogue` : une issue de bande). */
-const OUVERTURE: Record<ResolverOf<'interlude'>, 'voie' | 'derivee' | 'horsCatalogue'> = {
+/** Comment s'ouvre une Activité d'interlude : par le catalogue sur la meilleure de ses compétences déclarées (`voie`), par
+ *  le catalogue sur une valeur que le résolveur dérive (`derivee`), par le catalogue sans Test (`sansTest` : une Activité
+ *  sans Test ni résolveur), ou jamais par le catalogue (`horsCatalogue` : une issue de bande, ou un verbe qui la joue). */
+type OuvertureDActivite = 'voie' | 'derivee' | 'sansTest' | 'horsCatalogue';
+const OUVERTURE: Record<ResolverOf<'interlude'>, Exclude<OuvertureDActivite, 'sansTest'>> = {
   income: 'derivee', craftExtended: 'derivee', learnTalent: 'derivee', identify: 'derivee', entrainement: 'derivee',
   mecenat: 'voie', ritualFocus: 'derivee', masterWeapon: 'derivee', identifyByResearch: 'voie', memorizeDiscount: 'voie',
   combatTraining: 'voie', punchausen: 'voie', knowledgeResearch: 'derivee', reputation: 'derivee', wrathOfTheGods: 'horsCatalogue',
-  dissensionScout: 'voie', dissensionEmeute: 'voie', contremaitre: 'voie',
+  dissensionScout: 'voie', dissensionEmeute: 'voie', contremaitre: 'voie', invention: 'voie',
+  passageDeNiveau: 'horsCatalogue', changementDeCarriere: 'horsCatalogue', commande: 'horsCatalogue', rachatDeFaveur: 'horsCatalogue',
 };
 
-/** L'ouverture de `def` : sans résolveur, sa meilleure compétence ; un résolveur hors interlude ne s'y ouvre pas. */
-function ouvertureDe(def: ActivityDef): 'voie' | 'derivee' | 'horsCatalogue' {
-  if (!def.resolver) return 'voie';
+/** L'ouverture de `def` : sans résolveur, sa meilleure compétence, ou sans Test s'il n'en déclare pas ; un résolveur hors
+ *  interlude ne s'y ouvre pas. */
+export function ouvertureDe(def: ActivityDef): OuvertureDActivite {
+  if (!def.resolver) return def.tests?.length || def.freeSkill ? 'voie' : 'sansTest';
   return RESOLVER_OWNER[def.resolver] === 'interlude' ? OUVERTURE[def.resolver as ResolverOf<'interlude'>] : 'horsCatalogue';
 }
 
@@ -535,6 +639,8 @@ export function refusDeLaComposition(s: EtatDeDepot, heroId: string, c: Composit
   const def = garanti(activityById(c.activite), c.activite, 'Activité composée');
   const aChoisir = (cle: MsgKey) => (conclue ? t(cle) : null);
   if (def.resolver === 'craftExtended' && !herosDe(s, heroId)?.craft) return refusDArtisanat(s, heroId, c.ouvrage) ?? (c.ouvrage === undefined ? aChoisir('interlude.choisir.ouvrage') : null);
+  if (def.resolver === 'craftExtended' && herosDe(s, heroId)?.craft?.etape) return refusDeConstruction(s, heroId);
+  if (def.resolver === 'invention') return refusDInvention(s, heroId, def, c.ouvrage) ?? (c.ouvrage === undefined ? aChoisir('interlude.choisir.ouvrage') : null);
   if (def.resolver === 'entrainement') return c.entrainement === undefined ? refusDeLActivite(s, heroId, def) ?? aChoisir('interlude.choisir.entrainement') : refusDEntrainement(s, heroId, c.entrainement);
   if (def.resolver === 'learnTalent' && c.cibles.talentId === undefined) return refusDeLActivite(s, heroId, def) ?? aChoisir('interlude.choisir.talent');
   return refusDOuvertureDActivite(s, heroId, def, c.cibles, conclue);
@@ -552,7 +658,9 @@ export type EtatDeFaveur = EtatDInterlude & Pick<Jeu, 'favors'>;
  *  porte pas ou qu'on lui doit, puis une Faveur Importante, qui ne s'acquitte pas par Activité. Verdict UNIQUE de
  *  `settleFavorActivity` et du volet. LDB 23 l.147-151 */
 export function refusDAcquitterUneFaveur(s: EtatDeFaveur, heroId: string, favorId: string): string | null {
-  const refus = refusDActivite(s, heroId);
+  const h = herosDe(s, heroId);
+  const def = h && activiteDuVerbe(h, 'rachatDeFaveur');
+  const refus = refusDActivite(s, heroId, def ? coutDeLActivite(s, heroId, def) : 1);
   if (refus) return refus;
   const favor = (s.favors ?? []).find((f) => f.id === favorId && f.heroId === heroId);
   if (!favor) return t('favor.inconnue', { name: nomDuHeros(s, heroId) });

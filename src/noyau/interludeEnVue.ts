@@ -16,13 +16,14 @@ import { formatMoney, fromBrass, PA_PER_SC, toBrass, type Money } from '../engin
 import { interludeCatalog, type BankDeposit } from './interludeFlow';
 import { refusDePrepaDeBataille } from './massBattleFlow';
 import {
-  devisDeDepot, evenementDuJet, refusDAcquitterUneFaveur, refusDActivite, refusDeCommande, refusDeRetrait, tableDuHeros,
+  devisDeDepot, evenementDuJet, inventionPlanifiee, prixDeLaCommande, refusDAcquitterUneFaveur, refusDActivite, refusDeCommande, refusDeRetrait, tableDuHeros,
 } from './verdictsDInterlude';
 import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre, type CoutDeLaValeur } from './choixDeFenetre';
 import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
 import { fenetreDuJeu } from './combatAuto';
 import { libelleDuChoix } from './libelles';
 import { garanti } from '../lib/garanti';
+import { findTrappingById } from '../data';
 import { t } from '../i18n';
 import { nomEnVue } from './visionDuGroupe';
 import type { PlayerText } from '../i18n/playerText';
@@ -91,13 +92,16 @@ function compositionDuHeros(s: Jeu, h: Combatant): Pick<HerosDInterlude, 'compos
   };
 }
 
-/** Les Activités de `h` que joue leur verbe : Commande, Faveurs dues, puis la préparation de bataille de ce lieu. */
+/** Les Activités de `h` que joue leur verbe : Commande (l'invention planifiée d'abord, CRB 048 l.170), Faveurs dues, puis la préparation de bataille de ce lieu. */
 function activitesDuHeros(s: Etat, h: Combatant): ActiviteEnVue[] {
   const ferme = refusDActivite(s, h.id);
   const parCible = (id: string, libelle: string, gestes: GesteDInterlude[]): ActiviteEnVue => ({ id, libelle, refus: gestes.length ? ferme : ferme ?? t('interlude.sansCible'), cible: true, gestes });
   const favors = (s.favors ?? []).filter((f) => f.heroId === h.id && f.sens === 'due');
+  const invention = inventionPlanifiee(h)?.resultat;
+  const inventee = invention ? garanti(findTrappingById(invention), invention, 'invention planifiée') : undefined;
+  const aCommander = [...(inventee ? [{ id: inventee.id, label: inventee.label, priceBrass: prixDeLaCommande(h, inventee) }] : []), ...orderCatalog().filter((o) => o.id !== invention)];
   return [
-    parCible('order', t('interlude.commande'), orderCatalog().map((o) => ({
+    parCible('order', t('interlude.commande'), aCommander.map((o) => ({
       libelle: o.label, cout: { prix: fromBrass(o.priceBrass) }, geste: { verbe: 'commanderLObjet', args: [h.id, o.id] }, refus: refusDeCommande(s, h.id, o.id),
     }))),
     ...(favors.length ? [parCible('faveur', t('interlude.faveur'), favors.map((f) => ({

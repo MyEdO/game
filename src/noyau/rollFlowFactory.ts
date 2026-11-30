@@ -28,7 +28,7 @@ import type { Combatant, Difficulty, ReverseQuery } from '../engine/types';
 import { canReroll } from '../engine/fortune';
 import { chanceInterdite } from '../engine/skills';
 import { availableResistance, markResistanceUsed, resistanceForcedSL, resistanceImproves, type MenaceId } from '../engine/menace';
-import { consumeActiveFlag, freeRerollOf } from '../engine/activeFlags';
+import { consommerLaRelance, freeRerollOf } from '../engine/activeFlags';
 import { touchActors } from './combatOrParty';
 import { journaliser } from './combatLog';
 import { surfaceOf } from './rollSeam';
@@ -126,23 +126,29 @@ export interface RollInfluenceView {
   lost?: boolean;
 }
 
-/** Relance GRATUITE armée sur l'acteur (`LDB 41`). */
-export function freeRerollAvailable(actor?: Combatant | null): boolean {
-  return freeRerollOf(actor);
+/** La Compétence (id) d'un Test, ou `undefined`. */
+const competenceDuTest = (teste: CeQueTeste | undefined): string | undefined => (teste && 'skill' in teste ? teste.skill?.id : undefined);
+
+/** Relance GRATUITE armée sur l'acteur pour le Test `teste`, entre deux aventures ou non (`horsAventure`). LDB 41 ;
+ *  CRB 048 l.76, l.96 */
+export function freeRerollAvailable(actor: Combatant | null | undefined, teste: CeQueTeste | undefined, horsAventure: boolean): boolean {
+  return freeRerollOf(actor, competenceDuTest(teste), horsAventure);
 }
 
 /** Construit la vue de ressources — CONSTRUCTEUR UNIQUE : l'acteur fait foi, les primitives ne
- *  servent qu'aux vues sans `Combatant` et priment quand elles sont fournies. */
+ *  servent qu'aux vues sans `Combatant` et priment quand elles sont fournies. `horsAventure` : le jet se joue entre deux
+ *  aventures. */
 export function actorInfluenceView(
   actor?: Combatant | null,
   over?: { fortune?: number; resilience?: number },
   teste?: CeQueTeste,
+  horsAventure = false,
 ): RollActorView {
   return {
     peutPactiser: !!actor && estHerosJouable(actor) && recoitLaCorruption(actor),
     fortune: over?.fortune ?? actor?.fortune ?? 0,
     resilience: over?.resilience ?? (actor ? resilienceDe(actor) : 0),
-    freeReroll: freeRerollAvailable(actor),
+    freeReroll: freeRerollAvailable(actor, teste, horsAventure),
     chanceInterdite: !!actor && !!teste && !('puissance' in teste) && chanceInterdite(actor, teste),
   };
 }
@@ -562,12 +568,13 @@ export function opReroll<P extends PendingBase>(
   slot: P, actor: Combatant | undefined, rolled: boolean, failed: boolean,
   reresolve: () => Partial<P> | null, get: Get, commit: Commit<P>, teste?: CeQueTeste,
 ): void {
-  if (!actor || fermetureDeLaRelance(actorInfluenceView(actor, undefined, teste), { rolled, failed, rerolled: slot.rerolled })) return;
-  const free = freeRerollAvailable(actor);
+  const horsAventure = !!get().interlude;
+  if (!actor || fermetureDeLaRelance(actorInfluenceView(actor, undefined, teste, horsAventure), { rolled, failed, rerolled: slot.rerolled })) return;
+  const free = freeRerollAvailable(actor, teste, horsAventure);
   const patch = reresolve();
   if (!patch) return;
   if (free) {
-    const label = consumeActiveFlag(actor, 'freeReroll');
+    const label = consommerLaRelance(actor, competenceDuTest(teste), horsAventure);
     get().ecrireAuJournal(ligneDeTexte(t('roll.freeReroll', { name: nomDe(actor), src: label ?? t('roll.blessingFallback') })));
   } else {
     actor.fortune = (actor.fortune ?? 0) - 1;
@@ -857,7 +864,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const actor = spec.actor(s, slot, p);
       const rolled = spec.rolled(slot);
       const faits: RollInfluenceView = { rolled, failed: isFailed(slot), rerolled: slot.rerolled };
-      const vue = actorInfluenceView(actor, undefined, jetDuDe(s, slot, actor, p)?.teste);
+      const vue = actorInfluenceView(actor, undefined, jetDuDe(s, slot, actor, p)?.teste, !!s.interlude);
       const impose = !!spec.jetImpose?.(slot);
       const temoin = passive(slot, s, get, p);
       const parActeur = (f: (a: Combatant) => FermetureDuJet | null): FermetureDuJet | null => (actor ? f(actor) : 'sansActeur');

@@ -593,7 +593,9 @@
     "contexts": [
       "interlude"
     ],
-    "resolver": "entrainement"
+    "resolver": "entrainement",
+    "expert": "pourAvancee",
+    "maison": "Training (CRB 048 l.216) : « For some specialist Skills » et « The GM chooses an Advanced Skill » (CRB 046 l.21) — l'expert (Consulter un expert) est exigé pour toute Compétence avancée."
   },
   {
     "id": "identify",
@@ -2122,10 +2124,309 @@
     "contexts": [
       "interlude"
     ],
+    "onSuccess": [
+      {
+        "op": "freeReroll",
+        "competences": [
+          "corps-a-corps",
+          "projectiles"
+        ],
+        "enAventure": true,
+        "pourLaProchaineAventure": true
+      }
+    ]
+  },
+  {
+    "id": "avancement-de-carriere-5e",
+    "type": "activities",
+    "label": "Avancement au sein d'une Carrière (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "advance-career",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c76b0a6247f2d9c3"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 196,
+      "note": "CRB 048 l.43-45"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "resolver": "passageDeNiveau"
+  },
+  {
+    "id": "changement-de-carriere-5e",
+    "type": "activities",
+    "label": "Changement de Carrière (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "change-career",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "49f164ad751d187e"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 197,
+      "note": "CRB 048 l.70-72"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "resolver": "changementDeCarriere",
+    "maison": "« Assuming your GM agrees » et « not every Career is available to every Species » (CRB 048 l.72) : le changement est permis vers toute carrière que la donnée ouvre à l'Espèce du héros (`races` de la carrière), refusé vers les autres."
+  },
+  {
+    "id": "consulter-un-expert-5e",
+    "type": "activities",
+    "label": "Consulter un expert (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "consult-an-expert",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "72774f5188e93a70"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 197,
+      "note": "CRB 048 l.86-96"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "expert": "trouve",
+    "faveurDue": "mineure",
+    "onSuccess": [
+      {
+        "op": "freeReroll",
+        "competences": [
+          "savoir"
+        ],
+        "pourLaProchaineAventure": true
+      }
+    ],
+    "maison": "Consulter un expert (CRB 048 l.86-96) : un échec ne donne ni expert ni conseil (« the quality of their advice is up to the GM », l.90) ; l'expert trouvé demande une Faveur Mineure à chaque consultation (« The GM determines what, if anything, the expert demands », l.92) ; la consultation donne à la fois le contact et l'Expert Reroll, valable sur un Test de Savoir (le « Test directly related to the knowledge », l.96) jusqu'à la fin de la prochaine aventure.",
+    "stake": "Réussite : tu connais un expert, tu lui dois une Faveur Mineure, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Expert déjà connu : sans Test.",
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "passer-commande-5e",
+    "type": "activities",
+    "label": "Passer commande (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "commission",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "9c6a11afe330a788"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 197,
+      "note": "CRB 048 l.78-84"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "resolver": "commande",
+    "expert": "requis"
+  },
+  {
+    "id": "equipement-sur-mesure-5e",
+    "type": "activities",
+    "label": "Équipement sur mesure",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "custom-gear",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "17e53a9bca3fd554"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 198,
+      "note": "CRB 048 l.121-123"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
     "blocked": {
       "ticket": "#5277",
-      "raison": "La relance d'un Test de Corps à corps ou de Projectiles à la prochaine aventure (CRB 048 l.76) n'a pas d'op : `freeReroll` vaut pour tout Test raté, sans portée de Compétence, et sa consommation vit au socle des jets (`rollFlowFactory`)."
+      "raison": "Omission documentée (maison) : les objets sur mesure de CRB 048 l.123 (commandes de la Guilde des Ingénieurs, poisons rares, objets ensorcelés, prix « very high » à « staggering », Faveurs) n'existent dans aucune donnée d'objet : aucune liste ni aucun prix ne les porte, la Commission enchaînée n'aurait rien à commander."
     }
+  },
+  {
+    "id": "invention-5e",
+    "type": "activities",
+    "label": "Invention ! (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "invent",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "f8564aef3fa85436"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 199,
+      "note": "CRB 048 l.159-172"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "difficile"
+      }
+    ],
+    "resolver": "invention",
+    "recettes": {
+      "pistolet-a-repetition": [
+        "pistolet",
+        "pistolet"
+      ]
+    },
+    "difficulteDeConstruction": "tresDifficile",
+    "materiauxDeConstruction": 2,
+    "commandeDeConstruction": 6,
+    "maison": "Invent! (CRB 048 l.161-165, l.172) : « The exact effects of any invention are ultimately determined by the GM » — les inventions possibles sont les recettes de cette entrée, chacune une Trapping existante ; la Difficulté du Plan, « determined by the GM according to how ambitious or outlandish the invention is », est celle du Test de l'Activité (Difficile, le pistolet à répétition étant sa seule recette).",
+    "stake": "Réussite : le plan est prêt, chaque DR vaut +1 DR à sa Construction par l'Artisanat (Très Difficile, matériaux au double du prix des composants) ou par la Commission (six fois ce prix). Échec : le plan n'est pas achevé.",
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "dressage-5e",
+    "type": "activities",
+    "label": "Dressage (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "animal-training",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3378b4c74312dc30"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 196,
+      "note": "CRB 048 l.47-49"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "dressage"
+        },
+        "difficulty": "accessible"
+      }
+    ],
+    "blocked": {
+      "ticket": "#5277",
+      "raison": "Aucun animal possédé par un héros n'existe en donnée ni en entité de jeu : la Compétence du Trait Dressé (CRB 363) apprise sur un succès n'a aucun porteur."
+    },
+    "stake": "Réussite : une Compétence du Trait Dressé à ton animal.",
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "faites-moi-une-faveur-5e",
+    "type": "activities",
+    "label": "Faites-moi une faveur !",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "do-me-a-favour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "0575a0a6a46acf8f"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 200,
+      "note": "CRB 048 l.196-206"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "resolver": "rachatDeFaveur"
   },
   {
     "id": "observer-une-cible",

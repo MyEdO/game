@@ -13,7 +13,10 @@ import { favorRequiredActivities, type Favor, type FavorLevel, type SensDeFaveur
 import { t } from '../i18n';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refusDeRompreUneFaveur, refuseSi } from './verrousDeFiche';
-import { refusDAcquitterUneFaveur } from './verdictsDInterlude';
+import { activiteDuVerbe, refusDAcquitterUneFaveur } from './verdictsDInterlude';
+import { modeleDe } from '../engine/modeleDeProgression';
+import { actorStatus } from '../engine/social';
+import { libelleDuStatut } from '../engine/money';
 import { depenserDesActivites } from './opsDIntermede';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 
@@ -27,7 +30,8 @@ export function grantFavor(get: Get, set: Set, heroId: string, level: FavorLevel
   return favor;
 }
 
-/** « Acquitter une Faveur » (l.147/149) : consomme UNE Activité d'interlude du héros, avance
+/** « Acquitter une Faveur » (l.147/149 ; CRB 048 l.202-204) : consomme UNE Activité d'interlude du héros (celle de son
+ *  édition, `activiteDuVerbe`), avance
  *  `progress` — Faveur retirée dès le seuil du Niveau atteint. Verdict `refusDAcquitterUneFaveur`. l.151 */
 export function settleFavorActivity(get: Get, set: Set, heroId: string, favorId: string): void {
   if (refuseSi(get, set, (s) => refusDAcquitterUneFaveur(s, heroId, favorId))) return;
@@ -44,7 +48,7 @@ export function settleFavorActivity(get: Get, set: Set, heroId: string, favorId:
       ? (get().favors ?? []).filter((f) => f.id !== favorId)
       : (get().favors ?? []).map((f) => (f.id === favorId ? { ...f, progress } : f)),
   });
-  depenserDesActivites(get, set, heroId, 1, { favorProgress: [...(st.favorProgress ?? []), favorId] });
+  depenserDesActivites(get, set, heroId, activiteDuVerbe(h, 'rachatDeFaveur'), { favorProgress: [...(st.favorProgress ?? []), favorId] });
   get().ecrireAuJournal(ligneDeTexte(done
     ? t('favor.settled', { name: nomDe(h), level: favor.level, owedTo: favor.owedTo })
     : t('favor.progressed', { name: nomDe(h), level: favor.level, owedTo: favor.owedTo, progress, required })));
@@ -84,13 +88,17 @@ export function breakFavor(get: Get, set: Set, heroId: string, favorId: string):
   const h = get().party.find((x) => x.id === heroId);
   if (!favor || !h) return;
   set({ favors: (get().favors ?? []).filter((f) => f.id !== favorId) });
-  if (rule('faveur-rumeur-se-repand')) {
+  const faveur = { name: nomDe(h), level: favor.level, owedTo: favor.owedTo };
+  let ligne = t('favor.brokenSilent', faveur);
+  if (modeleDe(h).intermede.faveurRompue === 'echelon') {
+    h.activeEffects = [...(h.activeEffects ?? []), { label: t('favor.parjure'), bonus: 0, duration: { scale: 'permanent' }, echelonMod: -1 }];
+    ligne = t('favor.brokenTier', { ...faveur, status: libelleDuStatut(actorStatus(h)) });
+  } else if (rule('faveur-rumeur-se-repand')) {
     h.careerLevel = Math.max(0, (h.careerLevel ?? 1) - 1);
-    set({ party: [...get().party] });
-    get().ecrireAuJournal(ligneDeTexte(t('favor.brokenRumor', { name: nomDe(h), level: favor.level, owedTo: favor.owedTo, lvl: h.careerLevel })));
-  } else {
-    get().ecrireAuJournal(ligneDeTexte(t('favor.brokenSilent', { name: nomDe(h), level: favor.level, owedTo: favor.owedTo })));
+    ligne = t('favor.brokenRumor', { ...faveur, lvl: h.careerLevel });
   }
+  set({ party: [...get().party] });
+  get().ecrireAuJournal(ligneDeTexte(ligne));
 }
 
 export function creerActionsDesFaveurs(get: Get, set: Set) {

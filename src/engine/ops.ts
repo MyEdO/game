@@ -1757,8 +1757,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
-          duration: durationFromCtx(ctx),
+          duration: o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx),
           freeReroll: true,
+          ...(o.competences ? { competencesDeRelance: [...o.competences] } : {}),
+          ...(o.enAventure ? { relanceEnAventure: true as const } : {}),
         });
         lines.push(ligneDeTexte(t('op.relanceGratuite', { name: nomDe(target), src: nomDeSource(ctx) })));
         break;

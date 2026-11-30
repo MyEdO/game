@@ -1,7 +1,7 @@
 /**
  * Progression d'un héros au modèle `'5e'` (`MODELES_DE_PROGRESSION`), jouée par les gestes du noyau : Augmentations de
  * +5 au barème du CRB, Talents à 100 PX, hors carrière, cases de carrière, passage et changement de carrière,
- * Entraînement et Apprentissage. CRB 018 l.19-27, l.67-73 ; CRB 045 ; CRB 048 l.25, l.45, l.72,
+ * Entraînement et Apprentissage. CRB 018 l.19-27, l.67-73 ; CRB 045 ; CRB 048 l.21-25, l.45, l.72,
  * l.214-226
  */
 import { describe, it, expect } from 'vitest';
@@ -15,6 +15,7 @@ import { makeRNG } from '../engine/dice';
 import { preparerLesObjetsDuCatalogue } from '../engine/items';
 import { coutDeLAugmentation } from '../engine/advancement';
 import { casesDuNiveau } from '../engine/casesDeCarriere';
+import { perdreUnStanding } from '../engine/social';
 import { cleDEntrainement, entrainementOptions, learnableTalents } from '../engine/activities';
 import { buildAdvancementView } from './monde/advancement';
 import { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
@@ -37,6 +38,17 @@ function voleur(progression?: '5e'): Combatant {
 function banc5e(h: Combatant = voleur('5e'), reglesMaison: Record<string, unknown> = {}): { banc: Banc; lu: () => Combatant } {
   const banc = ouvrirLeBanc({ reglesMaison, etat: { party: [h] } });
   return { banc, lu: () => banc.getState().party[0] };
+}
+
+/** L'intermède ouvert sur le banc, dix Endeavours au héros : monter de niveau et changer de carrière s'y entreprennent.
+ *  CRB 048 l.45, l.72 */
+function aLIntermede(banc: Banc): void {
+  banc.getState().ouvrirLInterlude(3);
+  draineCascade(banc.getState);
+  const itl = banc.getState().interlude!;
+  const id = banc.getState().party[0].id;
+  itl.perHero[id] = { ...itl.perHero[id], left: 10 };
+  banc.setState({ interlude: { ...itl } });
 }
 
 /** `n` Augmentations de Caractéristique de carrière achetées par le geste, réparties sur `chars`. */
@@ -132,6 +144,7 @@ describe('Talents et hors carrière (CRB 045 l.58-60 ; CRB 018 l.67-73)', () => 
 describe('Cases de carrière et passage de niveau (CRB 018 l.19-27 ; CRB 048 l.25, l.45)', () => {
   it('9 cases refusent le passage au niveau 2 ; la 10ᵉ l’ouvre pour 100 PX', () => {
     const { banc, lu } = banc5e();
+    aLIntermede(banc);
     acheter(banc, lu().id, ['agilite', 'initiative', 'force-mentale'], 9);
     const xp = lu().xp!;
     banc.getState().changerDeCarriere(lu().id, 'voleur', 2);
@@ -145,6 +158,7 @@ describe('Cases de carrière et passage de niveau (CRB 018 l.19-27 ; CRB 048 l.2
   });
   it('12 cases au niveau 2, puis 14 au niveau 3, pour atteindre le niveau 4', () => {
     const { banc, lu } = banc5e();
+    aLIntermede(banc);
     const monter = (n: number, chars: CharKey[], vers: number) => {
       acheter(banc, lu().id, chars, n - 1);
       banc.getState().changerDeCarriere(lu().id, 'voleur', vers);
@@ -170,6 +184,7 @@ describe('Cases de carrière et passage de niveau (CRB 018 l.19-27 ; CRB 048 l.2
   });
   it('passe au niveau 2 sans créer d’objet puis remet la possession choisie', () => {
     const { banc, lu } = banc5e();
+    aLIntermede(banc);
     acheter(banc, lu().id, ['agilite', 'initiative', 'force-mentale'], 10);
     const avant = structuredClone(lu().items);
     const offre = buildAdvancementView(banc.getState(), lu()).targets.find((cible) => cible.level === 2);
@@ -194,12 +209,14 @@ describe('Cases de carrière et passage de niveau (CRB 018 l.19-27 ; CRB 048 l.2
     expect(avant?.some((objet) => objet.uid === corde.uid)).toBe(false);
     expect(recu.heros.items).toContain(corde);
   });
-  it('rétrogradé par une Faveur rompue, le héros remonte au niveau perdu pour 100 PX sans nouvelle case', () => {
-    const { banc, lu } = banc5e(voleur('5e'), { 'faveur-rumeur-se-repand': true });
+  it('rétrogradé par les devoirs du rang, le héros remonte au niveau perdu pour 100 PX sans nouvelle case', () => {
+    const { banc, lu } = banc5e();
+    aLIntermede(banc);
     acheter(banc, lu().id, ['agilite', 'initiative'], 10);
     banc.getState().changerDeCarriere(lu().id, 'voleur', 2);
-    banc.getState().accorderLaFaveur(lu().id, 'mineure', 'Créancier', 'Dette', 'due');
-    banc.getState().rompreLaFaveur(lu().id, banc.getState().favors![0].id);
+    const retrograde = structuredClone(lu());
+    while (perdreUnStanding(retrograde, 'Devoirs du rang') === null);
+    banc.setState({ party: [retrograde] });
     expect(lu().careerLevel).toBe(1);
     const xp = lu().xp!;
     banc.getState().changerDeCarriere(lu().id, 'voleur', 2);
@@ -216,13 +233,17 @@ describe('Cases de carrière et passage de niveau (CRB 018 l.19-27 ; CRB 048 l.2
 describe('Changement de carrière (CRB 048 l.72)', () => {
   it('100 PX dans la même Classe, 200 PX dans une autre, sans niveau validé, au niveau 1', () => {
     const meme = banc5e();
+    aLIntermede(meme.banc);
+    const xpMeme = meme.lu().xp!;
     meme.banc.getState().changerDeCarriere(meme.lu().id, 'charlatan', 1);
     expect(meme.lu().career).toBe('charlatan');
-    expect(meme.lu().xp).toBe(100_000 - 100);
+    expect(meme.lu().xp).toBe(xpMeme - 100);
     const autre = banc5e();
+    aLIntermede(autre.banc);
+    const xpAutre = autre.lu().xp!;
     autre.banc.getState().changerDeCarriere(autre.lu().id, 'soldat', 1);
     expect(autre.lu().career).toBe('soldat');
-    expect(autre.lu().xp).toBe(100_000 - 200);
+    expect(autre.lu().xp).toBe(xpAutre - 200);
   });
 });
 
@@ -242,7 +263,7 @@ describe('Entraînement et Apprentissage hors carrière (CRB 048 l.214-226)', ()
   }
 
   it('Entraînement : le tuteur coûte le prix en PX en sous de cuivre, le double pour une Compétence avancée, sans tirage', () => {
-    const { banc, lu, argent } = interlude(voleur('5e'));
+    const { banc, lu, argent } = interlude({ ...voleur('5e'), expertConnu: true });
     const base = entrainementOptions(lu()).find((o) => o.kind === 'competence' && !o.advanced)!;
     const avancee = entrainementOptions(lu()).find((o) => o.kind === 'competence' && o.advanced)!;
     expect([base.tutorMinBrass, base.tutorMaxBrass]).toEqual([base.xpCost, base.xpCost]);
