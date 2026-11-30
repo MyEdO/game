@@ -10,7 +10,7 @@ import { actorStatus } from '../engine/social';
 import { formatMoney, fromBrass } from '../engine/money';
 import { nomDe } from '../engine/nom';
 import { campOf } from '../engine/relations';
-import { emettreDans, type Applique } from '../engine/faits';
+import { entreeDeFait, type Applique } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 import { choiceStep } from './rollSeam';
@@ -29,7 +29,7 @@ const REGLEMENT = 'reglementDuTrainDeVie';
 function apresLaSemaine(h: Combatant, tenue: boolean, a: Applique): ActiveEffect[] | null {
   const activeEffects = effetsApresLaSemaine(h, tenue);
   if (!activeEffects) return null;
-  emettreDans(a, h, { genre: 'standing', cible: h.id, camp: campOf(h), valeur: tenue ? 1 : -1, statut: actorStatus({ ...h, activeEffects }) });
+  a.push(entreeDeFait(h, { genre: 'standing', cible: h.id, camp: campOf(h), valeur: tenue ? 1 : -1, statut: actorStatus({ ...h, activeEffects }) }));
   return activeEffects;
 }
 
@@ -59,12 +59,12 @@ export function jugerLesTrainsDeVie(get: Get, set: Set, dernierJour: number, jou
     if (h.dead || !trainDeVieCompte(h)) continue;
     const avant = compteOuvert(h, dernierJour);
     const compte = avancerLeCompte(avant, dernierJour, jour, nourri, coutDUnJour(h));
-    const a: Applique = { lignes: [], faits: [] };
+    const a: Applique = [];
     for (const jugee of compte.jugees?.slice(avant.jugees?.length ?? 0) ?? []) {
-      if (jugee.manque !== undefined) emettreDans(a, h, { genre: 'trainDeVie', cible: h.id, camp: campOf(h), valeur: -jugee.manque });
+      if (jugee.manque !== undefined) a.push(entreeDeFait(h, { genre: 'trainDeVie', cible: h.id, camp: campOf(h), valeur: -jugee.manque }));
     }
     const { activeEffects, jugees } = appliquerLesTenues(h, compte.jugees ?? [], a);
-    lignes.push(...a.lignes.map((entree) => ({ entree, actorId: h.id })));
+    lignes.push(...a.map((entree) => ({ entree, actorId: h.id })));
     ecrits[h.id] = { trainDeVie: avecLesJugees(compte, jugees), ...(activeEffects ? { activeEffects } : {}) };
   }
   const ids = Object.keys(ecrits);
@@ -120,11 +120,11 @@ export const TABLES = {
       const heroId = step.actorId;
       if (semaine === undefined || !heroId || (step.chosen !== 'completer' && step.chosen !== 'renoncer')) return;
       const tete = membreParId(get(), heroId)?.trainDeVie?.jugees?.[0];
-      if (tete?.semaine !== semaine || tete.manque === undefined) return { applique: { lignes: [], faits: [] } };
+      if (tete?.semaine !== semaine || tete.manque === undefined) return { applique: [] };
       const tenue = step.chosen === 'completer' && debitBourse(get, set, heroId, fromBrass(tete.manque), { motif: 'trainDeVie' });
       const h = garanti(membreParId(get(), heroId), heroId, 'héros du règlement');
       const compte = garanti(h.trainDeVie, heroId, 'train de vie du règlement');
-      const applique: Applique = { lignes: [], faits: [] };
+      const applique: Applique = [];
       const apres = apresLaSemaine(h, tenue, applique);
       const suite = appliquerLesTenues({ ...h, ...(apres ? { activeEffects: apres } : {}) }, compte.jugees?.slice(1) ?? [], applique);
       const ecrit = { trainDeVie: avecLesJugees(compte, suite.jugees), ...(suite.activeEffects ? { activeEffects: suite.activeEffects } : {}) };

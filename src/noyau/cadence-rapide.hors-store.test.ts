@@ -25,7 +25,7 @@ describe('Cadence Rapide — auto-résolution des cascades par le driver', () =>
   const applied: string[] = [];
   beforeEach(() => {
     applied.length = 0;
-    avecLesTables({ appliers: { ...tablesDuJeu().appliers, tally: spyApplier(applied, (step) => step.id, (step) => ({ applique: { lignes: [ligneDeTexte(step.id)], faits: [] } })) } });
+    avecLesTables({ appliers: { ...tablesDuJeu().appliers, tally: spyApplier(applied, (step) => step.id, (step) => ({ applique: [ligneDeTexte(step.id)] })) } });
   });
 
   function hero() {

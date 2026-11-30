@@ -295,7 +295,7 @@ export function sequenceRoundOps<P>(
     if (!ops?.length) return;
     for (const id of ids ?? []) {
       const c = porteur(id);
-      if (c) lines.push(...applyOps(c, [...ops], { idNeuf: get().forgerUnId, rng: battleRng(), caster: c, ...campAdvantageHooks(get) }).lignes);
+      if (c) lines.push(...applyOps(c, [...ops], { idNeuf: get().forgerUnId, rng: battleRng(), caster: c, ...campAdvantageHooks(get) }));
     }
   };
   appliquer(decl.winner, targets.vainqueurs);
@@ -310,7 +310,7 @@ export function sequenceRoundOps<P>(
       const c = acteurOuPnjDeScene(get(), id);
       const every = c ? sequenceAttritionEvery(seq.parametres, c) : 0;
       if (!c || every <= 0 || round % every !== 0) continue;
-      lines.push(...applyOps(c, [...decl.attrition], { idNeuf: get().forgerUnId, rng: battleRng(), caster: c }).lignes);
+      lines.push(...applyOps(c, [...decl.attrition], { idNeuf: get().forgerUnId, rng: battleRng(), caster: c }));
       if (!actorIn(get(), id)) garderLesFichesDesPnj(get, set, [c]);
     }
   }

@@ -11,7 +11,7 @@ import type { RNG } from '../engine/dice';
 import { desEnSuite } from '../engine/dice.testkit';
 import { emptyScene } from './monde/scene';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { texteDe, donneeDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -49,7 +49,7 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
       { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -1, mitigation: 'sans' },
     ]);
     expect(etape.reveal!.details?.map((d) => d.text)).toEqual(['Héros lâche Arme simple.', crit.desc]);
-    expect(log.filter((l) => l.rattache).map((l) => texteDe(l))).toEqual(['Héros subit 1 Blessure(s) (ignorant BE et PA).', 'Héros lâche Arme simple.', crit.desc]);
+    expect(log.filter((l) => l.rattache).map(donneeDe)).toEqual([{ genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -1, mitigation: 'sans' }, 'Héros lâche Arme simple.', crit.desc]);
   });
 
   // LDB 18 l.74

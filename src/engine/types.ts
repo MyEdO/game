@@ -1353,6 +1353,9 @@ export interface Combatant {
    *  à diriger CE chef de pièce. Tant que ce commandant reste vivant ET à portée de voix, l'équipe tire au
    *  score de Projectiles du commandant (substitution re-validée à CHAQUE tir — `noyau/monde/commandTeam`). */
   teamCommanderId?: string;
+  /** L'id du héros dont CE héros est l'Homme de main, son patron (`affecterAuPatron`, `src/noyau/partyFlow.ts`) : le siège du
+   *  patron le tient (`siegeDuHeros`). LDB 75 l.11, CRB 101 l.17 */
+  patron?: string;
   species?: string;
   career?: string;
   /** Carrières JAMAIS PERDUES (LDB « Carrières » — un changement de Carrière n'efface pas les

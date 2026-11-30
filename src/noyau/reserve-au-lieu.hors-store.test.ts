@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { isRation } from '../engine/provisions';
 import { contractDisease } from '../engine/disease';
@@ -77,7 +78,7 @@ function bancALaReserve(party: Combatant[], reserve: Combatant[]): Banc {
 const membre = (banc: Banc, id: string) => reserveDuGroupe(banc.getState()).find((m) => m.heros.id === id)!;
 const dureeDe = (h: Combatant) => h.diseases![0].minutesLeft;
 const extenue = (h: Combatant) => (h.conditions ?? []).find((c) => c.id === 'extenue')?.value ?? 0;
-const dernier = (banc: Banc) => banc.getState().journal[banc.getState().journal.length - 1]?.texte;
+const dernier = (banc: Banc) => texteDe(banc.getState().journal[banc.getState().journal.length - 1]);
 
 describe('le lieu de la réserve', () => {
   it('trois membres au relais : le premier mange le repas offert, le malade est veillé, le blessé récupère la nuit ; le témoin engagé mange son sac', () => {
@@ -251,6 +252,6 @@ describe('le lieu de la réserve', () => {
     draineCascade(banc.getState);
     expect(extenue(membre(banc, 'aLAbri').heros) - extenue(membre(banc, 'temoinAbri').heros)).toBe(1);
     expect(extenue(membre(banc, 'auVillage').heros) - extenue(membre(banc, 'temoinVillage').heros)).toBe(0);
-    expect(banc.getState().journal.some((e) => e.texte.includes('gagne le Trait'))).toBe(true);
+    expect(banc.getState().journal.some((e) => texteDe(e).includes('gagne le Trait'))).toBe(true);
   });
 });

@@ -27,7 +27,7 @@ import { corruptionThreshold } from '../engine/corruption';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { jetsEnVue } from './jetsEnVue';
-import { texteDuFait } from '../engine/faits';
+
 import { nomDe } from '../engine/nom';
 import { texteDe } from '../engine/journal.testkit';
 
@@ -270,7 +270,7 @@ describe('#4574 — la rangée d’Exposition prévoit le fait que son gain appl
     g().jetValider('cascade');
     expect(bande.participants!.find((r) => r.id === H[0].id)!.faits, 'le fait appliqué est le fait prévu').toEqual([fait]);
     expect(porteur.corruption).toBe(1);
-    expect([...g().battle!.log.map((e) => texteDe(e.entree)), ...g().journal.map((e) => texteDe(e))]).toContain(texteDuFait(fait, nomDe(porteur)));
+    expect([...g().battle!.log.map((e) => e.entree), ...g().journal]).toContainEqual(expect.objectContaining({ sorte: 'fait', fait, nom: nomDe(porteur) }));
   });
 });
 
@@ -280,7 +280,8 @@ describe('#1281 — une rangée RÉSOLUE D’OFFICE laisse SA ligne de dé (zér
   /** CE QUE LE JOUEUR LIT : la bande de fin de combat se joue COMBAT OUVERT — ses lignes vont donc au
    *  journal de COMBAT (`combatLog.journaliser`), la seule surface ouverte alors ; `state.journal`
    *  reste lu pour le cas où le combat serait déjà refermé. */
-  const lu = (): string[] => [...(g().battle?.log ?? []).map((e) => texteDe(e.entree)), ...g().journal.map((e) => texteDe(e))];
+  const entrees = () => [...(g().battle?.log ?? []).map((e) => e.entree), ...g().journal];
+  const lu = (): string[] => entrees().map((e) => texteDe(e));
   const traces = () => lu().filter((l) => TRACE.test(l));
 
   it('cadence RAPIDE, fin de combat : chaque rangée auto-résolue porte SA ligne de dé au journal', () => {
@@ -320,7 +321,7 @@ describe('#1281 — une rangée RÉSOLUE D’OFFICE laisse SA ligne de dé (zér
 
     const journal = lu();
     const iDe = journal.findIndex((l) => TRACE.test(l));
-    const iGain = journal.findIndex((l) => l.includes('Point de Corruption'));
+    const iGain = entrees().findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'corruption' && e.fait.valeur > 0);
     expect(iDe, 'la ligne de dé EXISTE (elle disparaissait entièrement avant #1281)').toBeGreaterThanOrEqual(0);
     const m = journal[iDe].match(TRACE)!;
     expect(m[1]).toBe(H[0].label);

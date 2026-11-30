@@ -495,7 +495,7 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     const heros = get().party.find((h) => h.id === a.id)!;
     expect(hasCondition(heros, COND.extenue), 'Bonus d’Endurance 1 : Exténué à chaque tour sans vainqueur (NADJ 16 l.34)').toBe(true);
     expect(adv(a.id)).toBe(0);
-    expect(get().journal.some((l) => texteDe(l).includes(`${a.label} perd tous ses Avantages.`))).toBe(true);
+    expect(get().journal.some((l) => l.sorte === 'fait' && l.fait.genre === 'avantage' && l.fait.cible === a.id && l.fait.total === 0 && l.fait.valeur < 0)).toBe(true);
   });
 
   it('contre un HABITUÉ (sans fiche suivie) : son Avantage de camp entre dans SON jet figé, tenu par la même règle', () => {

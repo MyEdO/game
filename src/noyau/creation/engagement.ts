@@ -39,7 +39,7 @@ const refusDuBrouillon = (d: CreatorDraft): string | null => stepIds(d).map((id)
  *  roster posé), absent pour un brouillon sans id ; sinon la raison qui le refuse (pré-tiré inconnu, étape invalide,
  *  niveau absent de sa carrière, ou niveau au-delà du premier posé par un siège qui ne tient pas les décisions de groupe,
  *  `refusDeDecisionDeGroupe`). MyEdO/game#5303 */
-export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'possessions'>, h: HerosEngage): { id: string | undefined } | { refus: string } {
+export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'>, h: HerosEngage): { id: string | undefined } | { refus: string } {
   if ('pretire' in h) {
     const def = pregens.find((p) => p.id === h.pretire);
     return def ? { id: idDuPretire(def.id) } : { refus: t('party.pretireInconnu', { id: String(h.pretire) }) };

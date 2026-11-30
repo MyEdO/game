@@ -25,7 +25,7 @@ import { d10 } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import { extendedTestStep } from '../engine/tests';
 import { addCondition, COND, faitsDesPoses, hasCondition, releaseConditionLocks } from '../engine/conditions';
-import { constaterDans, type Applique } from '../engine/faits';
+import { entreeDeFait } from '../engine/faits';
 import { isHealable } from '../engine/healing';
 import { removeSurgicalTrauma, recoverDisabledLimb } from '../engine/trauma';
 import { toMoney } from '../engine/money';
@@ -124,9 +124,7 @@ function appliquerLaPasse(get: Get, set: Set): void {
   const avant = comptePorteursDeSuite(get());
   if (!recovery) { // LDB 10 l.184
     const avantLaPasse = instantaneAvantLeCoup(patient);
-    const consequences: Applique = { lignes: [], faits: [] };
-    for (const f of faitsDesPoses(patient, ['hemorragique'], () => addCondition(patient, 'hemorragique'))) constaterDans(consequences, f);
-    log.push(...consequences.lignes);
+    for (const f of faitsDesPoses(patient, ['hemorragique'], () => addCondition(patient, 'hemorragique'))) log.push(entreeDeFait(patient, f));
     const plaie = patient.traumas?.find((x) => x.uid === sg.traumaUid);
     perdreDesBlessures(get, set, patient, harm, plaie?.location ?? 'corps', log, avantLaPasse); // #5173 c.7261759180 Q2
   }
@@ -173,12 +171,12 @@ function poursuivreLOperation(get: Get, set: Set): void {
     // `defaultUntilTime` : la même échéance à toutes les ops sans durée propre.
     if (penalty.length) {
       const now = get().gameTime;
-      log.push(...applyOps(patient, penalty, { idNeuf: get().forgerUnId, rng: battleRng(), now, defaultUntilTime: now + d10(battleRng()) * 24 * 60 }).lignes);
+      log.push(...applyOps(patient, penalty, { idNeuf: get().forgerUnId, rng: battleRng(), now, defaultUntilTime: now + d10(battleRng()) * 24 * 60 }));
     }
     return finishPlayerAction(get, set, log, 'soin');
   }
   if (sg.traumaUid) log.push(...removeSurgicalTrauma(patient, sg.traumaUid).map((l) => ligneDeTexte(l)));
-  log.push(...releaseConditionLocks(patient, 'surgery').lignes); // LDB 18
+  log.push(...releaseConditionLocks(patient, 'surgery')); // LDB 18
   finishPlayerAction(get, set, log, 'soin');
   openContractionCascade(get, set, patient, 'infection-mineure', 'accessible', t('medic.afterSurgery'));
 }

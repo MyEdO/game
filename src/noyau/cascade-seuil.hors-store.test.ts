@@ -127,7 +127,7 @@ describe('F — le dénouement d’un dé joué EN COMBAT se montre dans le jour
     // L'applier de sauvegarde du combat vit dans `combatFlow` et RÉ-ENTRE dans le coup suspendu ; ce
     // qu'on mesure ici est le ROUTAGE d'une conséquence de cascade, avec la ligne réelle du socle.
     avecLesTables({ appliers: { seuilSpy: (_g, _s, step, porteur) =>
-      ({ applique: { lignes: [ligneDeTexte(lireEnSeuil(step.de!.seuil!, step.de!.result!, nomDe(porteur!)).ligne)], faits: [] } }) } });
+      ({ applique: [ligneDeTexte(lireEnSeuil(step.de!.seuil!, step.de!.result!, nomDe(porteur!)).ligne)] }) } });
     banc.setState({
       battle: null, party: [PORTEUR], journal: [], pendingCascade: null, suspendedCascades: [],
       net: { mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, presence: {}, ownership: {} } as never,

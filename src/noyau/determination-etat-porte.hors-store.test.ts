@@ -10,7 +10,7 @@ import { runCombatHooks, type CombatHookCtx } from './combatHooks';
 import { applyOps } from '../engine/ops';
 import { deFixe } from '../engine/dice.testkit';
 import { declarerLesSorties } from '../engine/sortiesDeTest.testkit';
-import { texteDuFait } from '../engine/faits';
+
 import { t } from '../i18n';
 import { conditionLabel } from '../data';
 import { createHero } from '../engine/character';
@@ -18,7 +18,7 @@ import { hasCondition } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
-import { texteDe } from '../engine/journal.testkit';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -46,13 +46,12 @@ function preparer(): Combatant {
 }
 
 const vivant = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
-const journal = (): string[] => banc.getState().battle!.log.map((e) => texteDe(e.entree));
 
 /** Joue les hooks de fin de Round et rend les lignes de journal émises. */
-function finDeRound(): string[] {
-  const lignes: string[] = [];
+function finDeRound(): EntreeDuJournal[] {
+  const lignes: EntreeDuJournal[] = [];
   const battle = banc.getState().battle!;
-  const ctx: CombatHookCtx = { get: banc.getState, set: banc.setState, battle, sink: (e) => lignes.push(texteDe(e)) };
+  const ctx: CombatHookCtx = { get: banc.getState, set: banc.setState, battle, sink: (e) => lignes.push(e) };
   runCombatHooks('onRoundEnd', ctx);
   return lignes;
 }
@@ -70,9 +69,9 @@ describe('Détermination contre un Inconscient porté (LDB 16 l.117, LDB 17 l.61
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'inconscient');
     expect(hasCondition(vivant(h.id), 'inconscient'), 'le retrait A LIEU (LDB 17 l.61)').toBe(false);
     expect(vivant(h.id).resolve).toBe(0);
-    expect(journal().slice(-2), 'la dépense dit le retrait une fois, puis la sortie du pion porté').toEqual([
-      t('cs.determinationRemove', { name: 'H', cond: conditionLabel('inconscient'), extra: '' }),
-      texteDuFait({ genre: 'etat', cible: h.id, camp: 'groupe', id: 'assourdi', valeur: 1 }, 'H'),
+    expect(banc.getState().battle!.log.slice(-2).map((e) => e.entree), 'la dépense dit le retrait une fois, puis la sortie du pion porté').toEqual([
+      ligneDeTexte(t('cs.determinationRemove', { name: 'H', cond: conditionLabel('inconscient'), extra: '' })),
+      expect.objectContaining({ sorte: 'fait', fait: { genre: 'etat', cible: h.id, camp: 'groupe', id: 'assourdi', valeur: 1 } }),
     ]);
 
     const lignes = finDeRound();
@@ -80,7 +79,7 @@ describe('Détermination contre un Inconscient porté (LDB 16 l.117, LDB 17 l.61
     expect(hasCondition(apres, 'inconscient'), '« vous gagnez un nouvel État Inconscient à la fin du Round »').toBe(true);
     expect(apres.conditions.find((x) => x.id === 'inconscient')!.value).toBe(1);
     const src = apres.conditions.find((x) => x.id === 'inconscient')!.derivedFrom!.src!;
-    expect(lignes).toContain(texteDuFait({ genre: 'etat', cible: h.id, camp: 'groupe', id: 'inconscient', valeur: 1, porte: { src }, duree: { rounds: n - 1 } }, 'H'));
+    expect(lignes).toContainEqual(expect.objectContaining({ sorte: 'fait', fait: { genre: 'etat', cible: h.id, camp: 'groupe', id: 'inconscient', valeur: 1, porte: { src }, duree: { rounds: n - 1 } } }));
   });
 
   it('au bout des Rounds tirés, l’Inconscient tombe avec son porteur', () => {

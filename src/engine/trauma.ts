@@ -54,7 +54,7 @@ import { indexParId, memoParVersion } from '../data/versionDataset';
 import { t as tr } from '../i18n'; // alias : `t` est un identifiant local très fréquent ici (la séquelle courante)
 import { isHeld } from './weaponLoad';
 import { nomDe } from './nom';
-import { ligneDeTexte, type EntreeDuJournal } from './journal';
+import { ligneDeTexte, type EntreeDuJournal, type EntreeLigne } from './journal';
 
 export type TraumaKind = NonNullable<TraumaFiche['kind']>;
 export type TraumaSeverity = NonNullable<TraumaFiche['severity']>;
@@ -445,8 +445,8 @@ function sequelleEffet(f: TraumaFiche): string {
  * principale = brasD). La pénalité −5/doigt (et −20/main) reste CONTEXTUELLE À L'ARME
  * (`amputationCombatPenalty`), jamais un charMod posé ici.
  */
-export function consolidateAmputations(c: Combatant): EntreeDuJournal[] {
-  const log: EntreeDuJournal[] = [];
+export function consolidateAmputations(c: Combatant): EntreeLigne[] {
+  const log: EntreeLigne[] = [];
   const traumas = c.traumas ?? [];
   if (!traumas.some(IS_CUMUL)) return log;
   const kept = traumas.filter((t) => !IS_CUMUL(t));

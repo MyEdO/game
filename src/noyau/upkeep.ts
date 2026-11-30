@@ -113,20 +113,20 @@ export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
       for (const p of exp) lignes.push(ligneDeTexte(t('upkeep.fades', { name: nomDe(h), what: p.label })));
       h.castPenalties = h.castPenalties!.filter((p) => !(p.untilTime != null && p.untilTime <= now));
     }
-    const porte: Applique = { lignes: [], faits: [] }; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
+    const porte: Applique = []; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
     const fx = removeActiveEffects(h, (e) => e.duration.scale === 'clock' && e.duration.until <= now, porte);
     for (const e of fx) lignes.push(ligneDeTexte(t('upkeep.fades', { name: nomDe(h), what: e.label })));
-    lignes.push(...porte.lignes);
+    lignes.push(...porte);
     // États à durée d'HORLOGE (op `condition.durationHours` — Belladone : sommeil « 1d10+4 heures ») :
     // dissipés à l'échéance, même canal de purge que les effets actifs (LDB 72 l.18).
     const echu = (x: ConditionInstance) => x.untilTime != null && x.untilTime <= now;
     for (const x of (h.conditions ?? []).filter(echu)) lignes.push(ligneDeTexte(t('upkeep.condFades', { name: nomDe(h), cond: conditionLabel(x.id) })));
-    const sortie: Applique = { lignes: [], faits: [] };
+    const sortie: Applique = [];
     purgerEtats(h, echu, sortie);
-    lignes.push(...sortie.lignes);
+    lignes.push(...sortie);
     // Un effet d'HORLOGE qui vient d'expirer peut avoir suspendu un fait source d'État dérivé : la fenêtre
     // de conscience de LDB 20 l.170 (Détermination) se referme ICI — l'État repart par la réconciliation.
-    lignes.push(...syncDerivedConditions(h).lignes);
+    lignes.push(...syncDerivedConditions(h));
     expiredLog.push(...lignesDEntretien(lignes, h.id));
   }
   if (expiredLog.length) {
@@ -198,10 +198,10 @@ function jeterLesVivresPourris(get: Get, set: Set): EntreeDuJournal[] {
 export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
   const expiredLog: EntreeDuJournal[] = [];
   for (const h of get().party) {
-    const porte: Applique = { lignes: [], faits: [] };
+    const porte: Applique = [];
     const fx = removeActiveEffects(h, (e) => e.duration.scale === 'adventure', porte);
     for (const e of fx) expiredLog.push(ligneDeTexte(t('upkeep.fadesAdventure', { name: nomDe(h), what: e.label })));
-    expiredLog.push(...porte.lignes);
+    expiredLog.push(...porte);
   }
   if (expiredLog.length) { set({ party: [...get().party] }); get().ecrireAuJournal(expiredLog); }
   return expiredLog;
@@ -271,14 +271,12 @@ function journeeDuHeros(h: Combatant, service: ServiceDuJour, defer: UpkeepDefer
   const resistance = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
   // 1. Nourriture (LDB 18 l.337-343).
   const r = dailyFoodUpkeep(h, service.gardeManger, testValue(h, resistance), bonus(effectiveChar(h, 'endurance')), battleRng(), defer);
-  const faim: Applique = { lignes: [], faits: [] };
-  loseWounds(h, r.damage, faim);
-  const lignes = [...r.log, ...faim.lignes];
+  const lignes: EntreeDuJournal[] = [...r.log];
+  loseWounds(h, r.damage, lignes);
   // 1bis. Eau / Soif (LDB 18 l.340).
   const w = dailyWaterUpkeep(h, service.hasWater, testValue(h, resistance), bonus(effectiveChar(h, 'endurance')), battleRng(), defer);
-  const soif: Applique = { lignes: [], faits: [] };
-  loseWounds(h, w.damage, soif);
-  lignes.push(...w.log, ...soif.lignes);
+  lignes.push(...w.log);
+  loseWounds(h, w.damage, lignes);
   // 1ter. Dessoûlage (LDB 09 l.485) : une nuit sans boire dégrise. Deux Tests de Résistance à l'alcool Intermédiaires
   //       fixent la dissipation (10−DR h) et la gueule de bois (Exténué 5−DR h, horloge) ; DIFFÉRÉS comme leurs voisins.
   if (h.drunk) {
@@ -402,7 +400,7 @@ export function runDailyUpkeep(
       for (const h of party) {
         if (h.dead) continue;
         lines.push({ entree: ligneDeTexte(t('upkeep.sleepDeprived', { name: nomDe(h), n: missed, s: missed > 1 ? 's' : '' })), actorId: h.id });
-        lines.push(...lignesDEntretien(applyOps(h, [{ op: 'condition', id: { id: 'extenue' }, value: missed }], { idNeuf: get().forgerUnId, rng: battleRng() }).lignes, h.id));
+        lines.push(...lignesDEntretien(applyOps(h, [{ op: 'condition', id: { id: 'extenue' }, value: missed }], { idNeuf: get().forgerUnId, rng: battleRng() }), h.id));
       }
     }
   }
@@ -418,11 +416,11 @@ export function runDailyUpkeep(
   // Ses Tests différés (récupération, maladie, fin de fracture) restent à #5350 : la cascade de nuit ne vise
   // que le groupe (`restFlow`). LDB 20 ; LDB 18 l.296 ; LDB 16 l.92 ; #2333
   const fichesDesPnj = fichesDuRegistre(get());
-  const reposDesPnj: Applique = { lignes: [], faits: [] };
+  const reposDesPnj: Applique = [];
   const sansTestDiffere: UpkeepDeferTest = () => {};
   for (const { fiche } of fichesDesPnj) {
     for (let d = last + 1; d <= today; d++) {
-      reposDesPnj.lignes.push(...maladiesEtConvalescence(fiche, sansTestDiffere, false));
+      reposDesPnj.push(...maladiesEtConvalescence(fiche, sansTestDiffere, false));
       applyRecoveryDay(fiche, null, reposDesPnj);
     }
   }
@@ -430,7 +428,7 @@ export function runDailyUpkeep(
   // CHAQUE semaine franchie depuis `lastMoraleWeek` (`tickCampaignVesselWeek`). #216, #1652.
   // Persiste faim/eau/maladies/convalescence du groupe, de la réserve et des PNJ gardés AVANT le débit des gages.
   set({ lastUpkeepDay: today, party: [...party], compagnies: ecrireActeur(get(), reserve.map((m) => m.heros.id), (h) => h).compagnies, fichesDesPnj });
-  if (reposDesPnj.lignes.length) get().ecrireAuJournal(reposDesPnj.lignes);
+  if (reposDesPnj.length) get().ecrireAuJournal(reposDesPnj);
   lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, battleRng()))); // débite les bourses PAR-DESSUS (lit get().party à jour)
   lines.push(...jugerLesTrainsDeVie(get, set, last, today, !!opts.fedDaily)); // LDB 08 l.93-101 ; relit get().party, après les gages
   get().ecrireAuJournal(lines.map(({ entree }) => entree));

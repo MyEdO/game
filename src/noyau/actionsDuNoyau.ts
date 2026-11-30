@@ -186,6 +186,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   engagerLeHeros: (membreId: IdDeMembre) => void;
   mettreEnReserve: (heroId: IdDeHeros) => void;
   changerDeCompagnie: (herosPlaceId: IdDeHerosPlace, compagnie: IdDeCompagnie) => void;
+  /** Lie un héros placé au patron dont il devient l'Homme de main, ou l'en délie (`null`) ; refusé et dit par
+   *  `refusDAffecterAuPatron` (`noyau/partyFlow.ts`). LDB 75 l.11 */
+  affecterAuPatron: (herosPlaceId: IdDeHerosPlace, patronId: IdDeHerosPlace | null) => void;
   /** Installe un membre de la réserve de la compagnie du groupe au lieu de la scène `sceneId` du registre, où le temps
    *  lui joue entretien, repas, veille et nuit ; sans scène, à aucun lieu (#5302). */
   installerLeMembre: (membreId: IdDeMembre, sceneId?: IdDeScene) => void;

@@ -52,7 +52,7 @@ import { acteursEnJeu, actorIn, inBattleId } from './monde/combatants';
 import type { PendingCascade, PendingCorruption, PendingMutationStep } from './pendings';
 import { testValue } from '../engine/skills';
 import { ligneDExposition, type OpsCtx } from '../engine/ops';
-import { emettreDans, type Applique, type FaitDeCorruption } from '../engine/faits';
+import { type Applique, type FaitDeCorruption, entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { traceLineOf, testTraceLabel } from '../engine/traceLine';
@@ -137,7 +137,7 @@ export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 
  *  LDB 19 l.48 ; LDB 19 l.58 */
 function denouementDExposition(get: Get, set: Set, hero: Combatant, gain: number, align?: ChaosAlign): EntreeDuJournal[] {
   if (gain <= 0) return [ligneDeTexte(t('cor.repelled', { name: nomDe(hero) }))];
-  return gainCorruption(get, set, hero, gain, align).lignes;
+  return gainCorruption(get, set, hero, gain, align);
 }
 
 /** Les Points que doit le Test d'Exposition jeté de la fenêtre `pc` (`corruptionGain`) ; 0 pour un Test de seuil.
@@ -166,14 +166,14 @@ export function faitDuGainDeCorruption(s: Pick<Jeu, 'battle'>, hero: Combatant, 
  * la séquence en cours (`pushReveal` — jet SUBI, montré puis acquitté).
  */
 export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, align?: ChaosAlign): Applique {
-  const sortie: Applique = { lignes: [], faits: [] };
+  const sortie: Applique = [];
   const s = get();
   const cat = s.catalogue;
   const fait = faitDuGainDeCorruption(s, hero, n, cat);
   if (!fait) return sortie;
   const rng = battleRng();
-  const lines = sortie.lignes;
-  emettreDans(sortie, hero, fait);
+  const lines = sortie;
+  sortie.push(entreeDeFait(hero, fait));
   if ('contre' in fait) return sortie;
   hero.corruption = fait.total;
 
@@ -476,7 +476,7 @@ export const TABLES = {
       }
       const lines = finishMutation(get, set, hero, m, ctx.kind ?? 'physique', ctx.natureRoll ?? 0);
       set({ ...touchActors(get()) });
-      return { applique: { lignes: lines, faits: [] } };
+      return { applique: lines };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [

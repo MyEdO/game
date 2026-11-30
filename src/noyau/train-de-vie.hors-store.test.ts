@@ -5,7 +5,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc, capterLeJournal, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
@@ -25,6 +25,7 @@ import { snapshotSave, exporterLaSauvegarde, lireSave, chargerLaSave } from './p
 import type { JeuDeRegles } from '../engine/policy';
 import type { CascadeStep } from './pendings';
 import type { Combatant } from '../engine/types';
+import { faitsDe } from '../engine/faits';
 
 const PISTOLE = 12;
 const REGLE: JeuDeRegles = { 'conserver-les-apparences': true };
@@ -102,15 +103,15 @@ describe('conserver les apparences — la semaine de 8 jours (LDB 57 l.36, EDO 1
     expect(heroDe(b, 'a').trainDeVie).toEqual({ semaine: 1, jours: 1, depense: 0 });
   });
 
-  it('« Renoncer » : Standing perçu −1 et ligne au journal', () => {
+  it('« Renoncer » : Standing perçu −1 et son fait au journal', () => {
     const b = banc([heros('a', 'argent', 4)]);
     creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     achat(b, 'a', 5 * PISTOLE);
     jours(b, 8);
-    const journal = capterLeJournal(b);
+    b.setState({ journal: [] });
     regler(b, 'renoncer');
     expect(actorStatus(heroDe(b, 'a'))).toEqual({ tier: 'argent', standing: 3 });
-    expect(journal.some((l) => l.includes('Argent 3'))).toBe(true);
+    expect(faitsDe(b.getState().journal)).toContainEqual({ genre: 'standing', cible: 'a', camp: 'groupe', valeur: -1, statut: { tier: 'argent', standing: 3 } });
     expect(heroDe(b, 'a').trainDeVie?.jugees).toBeUndefined();
   });
 
@@ -248,12 +249,12 @@ describe('conserver les apparences — le Standing perçu (LDB 08 l.97-101)', ()
     regler(b, 'renoncer');
     expect(actorStatus(heroDe(b, 'a'))).toEqual({ tier: 'argent', standing: 3 });
     achat(b, 'a', 16 * PISTOLE);
-    const journal = capterLeJournal(b);
+    b.setState({ journal: [] });
     jours(b, 8);
     expect(offres(b)).toEqual([]);
     expect(actorStatus(heroDe(b, 'a'))).toEqual({ tier: 'argent', standing: 4 });
     expect(heroDe(b, 'a').activeEffects?.some((e) => e.effectId === 'apparences')).toBe(false);
-    expect(journal.some((l) => l.includes('Argent 4'))).toBe(true);
+    expect(faitsDe(b.getState().journal)).toContainEqual({ genre: 'standing', cible: 'a', camp: 'groupe', valeur: 1, statut: { tier: 'argent', standing: 4 } });
   });
 
   it('semaine manquée en attente, semaine suivante tenue, puis « Renoncer » : la perte s’applique avant le regain', () => {

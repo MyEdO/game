@@ -435,7 +435,7 @@ function stockApresRecours(set: Set, recours: NonNullable<ReturnType<typeof lire
     merchant: { ...m, stock: lignes },
     merchantStocks: { ...s.merchantStocks, [m.entityId]: { ...stock, stock: lignes } },
   }));
-  return { applique: { lignes: [ligneDeTexte(t('mf.quantiteDisponible', { qty }))], faits: [] } };
+  return { applique: [ligneDeTexte(t('mf.quantiteDisponible', { qty }))] };
 }
 
 /** Carrières « cohérentes » pour la recherche de Disponibilité (LDB 59 l.50) — ids STABLES, pas des
@@ -1384,7 +1384,7 @@ export const TABLES = {
         return { merchant: { entityId, archetype, settlement, resaleRate, buyMarkup, backdrop, stock, cart: [], bargainLocked: persisted?.bargainLocked ?? false } };
       });
       return {
-        applique: { lignes: tested.map(stockTraceLine).map((x) => ligneDeTexte(x)), faits: [] },
+        applique: tested.map(stockTraceLine).map((x) => ligneDeTexte(x)),
       };
     },
     [MERCHANT_GUILD_CHOICE]: (get, _set, step) => {
@@ -1406,7 +1406,7 @@ export const TABLES = {
     [MERCHANT_GUILD_GOSSIP]: (get, _set, step) => {
       const recours = lireLeRecoursDeGuilde(get(), step.meta);
       if (!recours || !step.result) return {};
-      if (!step.result.success) return { applique: { lignes: [ligneDeTexte(t('mf.guildeSansPiste'))], faits: [] } };
+      if (!step.result.success) return { applique: [ligneDeTexte(t('mf.guildeSansPiste'))] };
       const relance = worldStep({
         id: `${step.id}:${MERCHANT_GUILD_AVAILABILITY}`,
         kind: MERCHANT_GUILD_AVAILABILITY,
@@ -1415,7 +1415,7 @@ export const TABLES = {
         verdict: { reussite: t('mf.guildeArticleTrouve'), echec: t('mf.guildeArticleAbsent') },
         meta: recours.meta,
       });
-      return { insert: [relance], applique: { lignes: [ligneDeTexte(t('mf.guildePiste'))], faits: [] } };
+      return { insert: [relance], applique: [ligneDeTexte(t('mf.guildePiste'))] };
     },
     [MERCHANT_GUILD_AVAILABILITY]: (get, set, step) => {
       const recours = lireLeRecoursDeGuilde(get(), step.meta);
@@ -1447,11 +1447,11 @@ export const TABLES = {
       const actor = step.actorId ? actorIn(get(), step.actorId) : undefined;
       finalizeSearchAvailability(get, set, entityId, Number(meta.restockPeriod ?? MINUTES_PER_DAY), gossipDay);
       return {
-        applique: { lignes: [ligneDeTexte(stepDetail(
+        applique: [ligneDeTexte(stepDetail(
           actor ? nomDe(actor) : t('eff.groupe'),
           // LDB 59 l.50
           estJete(step.result) ? t(gossipDay ? 'mf.rechercheReussie' : 'mf.rechercheRatee') : t('mf.rechercheSansJet'),
-        ))], faits: [] },
+        ))],
       };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

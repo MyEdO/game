@@ -128,7 +128,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       const c1 = effectifDeLaCompagnie(partie.etat(), o.candidats).find((h) => h.id === 'c1')!;
       expect([c1.fate, !!c1.dead], 'le membre mourant n’a pas joué son Destin').toEqual([destinAvant - 1, false]);
       // LDB 19 l.29 : chaque membre, Personnage, passe le Test d'exposition au mutant corrompu.
-      const textes = partie.etat().journal.map((e) => e.texte);
+      const textes = partie.etat().journal.map((e) => (e.sorte === 'ligne' ? e.texte : null));
       const label = SPEC_SOURCES.exposureLevels.label('mineure');
       for (const id of ['c1', 'c2']) {
         const name = nomDe(effectifDeLaCompagnie(partie.etat(), o.candidats).find((h) => h.id === id)!);

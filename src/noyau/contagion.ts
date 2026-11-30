@@ -73,7 +73,7 @@ export const appliquerContagion: CascadeApplier = (get, set, step) => {
   const dues: ContagionSpec[] = [];
   for (const row of step.participants) {
     const verdict = contracterABord(get, set, row, diseaseName, battleRng());
-    for (const l of denouerLaRangee(row, { lignes: (verdict?.lignes ?? []).map((x) => ligneDeTexte(x)), faits: [] })) get().ecrireAuJournal(l.entree);
+    for (const l of denouerLaRangee(row, (verdict?.lignes ?? []).map((x) => ligneDeTexte(x)))) get().ecrireAuJournal(l.entree);
     const nombre = row.meta?.contagionRestante;
     if (typeof nombre === 'number' && nombre > 0 && row.difficulty) {
       dues.push({ porteurId: row.id, diseaseName, difficulty: row.difficulty, nombre });

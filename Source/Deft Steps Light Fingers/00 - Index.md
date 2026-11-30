@@ -1,85 +1,136 @@
-# Deft Steps Light Fingers - Index
+# Deft Steps Light Fingers — Index
 
-- [Credits](<01 - Credits.md>) — p. 2
-- [Contents](<02 - Contents.md>) — p. 3
-- [The Cult of Ranald](<03 - The Cult of Ranald.md>) — p. 4-7
-- [Ranaldan Sects](<04 - Ranaldan Sects.md>) — p. 8
-- [The Day of Folly](<05 - The Day of Folly.md>) — p. 8-9
-- [Relations](<06 - Relations.md>) — p. 10
-- [Personalities of the cult](<07 - Personalities of the cult.md>) — p. 11
-- [Ranaldan Temples](<08 - Ranaldan Temples.md>) — p. 12
-- [Playing a Priest of Ranald](<09 - Playing a Priest of Ranald.md>) — p. 13
-- [Thief-Priest](<10 - Thief-Priest.md>) — p. 14-15
-- [Gambler-Priest](<11 - Gambler-Priest.md>) — p. 16-17
-- [Miracles of the Night Prowler](<12 - Miracles of the Night Prowler.md>) — p. 18-19
-- [Trickster-Priest](<13 - Trickster-Priest.md>) — p. 20-21
-- [Liberator-Priest](<14 - Liberator-Priest.md>) — p. 22-23
-- [Miracles of the Deceiver](<15 - Miracles of the Deceiver.md>) — p. 24-25
-- [Burglary, chicanery, and fraud](<16 - Burglary, chicanery, and fraud.md>) — p. 26
-- [Pickpockets](<17 - Pickpockets.md>) — p. 27-29
-- [Burglars](<18 - Burglars.md>) — p. 30
-- [Thieves In Downtime](<19 - Thieves In Downtime.md>) — p. 31
-- [Tools of the Trade](<20 - Tools of the Trade.md>) — p. 32-33
-- [Grave Robbers](<21 - Grave Robbers.md>) — p. 34-37
-- [Bawds, Charlatans, and Fences](<22 - Bawds, Charlatans, and Fences.md>) — p. 38-40
-- [Fencing Stolen Goods](<23 - Fencing Stolen Goods.md>) — p. 41
-- [Embezzlers](<24 - Embezzlers.md>) — p. 42
-- [Criminal Endeavours](<25 - Criminal Endeavours.md>) — p. 43
-- [forger](<26 - forger.md>) — p. 44-45
-- [criminal contacts](<27 - criminal contacts.md>) — p. 46
-- [Concepts for Contacts](<28 - Concepts for Contacts.md>) — p. 47-49
-- [New Endeavour: Establishing A Contact](<29 - New Endeavour- Establishing A Contact.md>) — p. 50-51
-- [Contact Quality](<30 - Contact Quality.md>) — p. 52
-- [Keeping Contact](<31 - Keeping Contact.md>) — p. 53-55
-- [Contacts and the GM](<32 - Contacts and the GM.md>) — p. 56
-- [organised crime](<33 - organised crime.md>) — p. 57
-- [Running a Gang](<34 - Running a Gang.md>) — p. 58-59
-- [Criminal Events](<35 - Criminal Events.md>) — p. 60-62
-- [Obligations of Membership](<36 - Obligations of Membership.md>) — p. 63-65
-- [Large Scale Crime](<37 - Large Scale Crime.md>) — p. 66
-- [Dirty Dealings](<38 - Dirty Dealings.md>) — p. 66
-- [Perks of Membership](<39 - Perks of Membership.md>) — p. 67
-- [Honour Amongst Thieves](<40 - Honour Amongst Thieves.md>) — p. 68-69
-- [the cult of taal](<41 - the cult of taal.md>) — p. 70-74
-- [Holy Orders and Sects](<42 - Holy Orders and Sects.md>) — p. 75
-- [Holy Sites](<43 - Holy Sites.md>) — p. 76
-- [Taal and Talabheim](<44 - Taal and Talabheim.md>) — p. 77
-- [Books](<45 - Books.md>) — p. 78
-- [Holy Days](<46 - Holy Days.md>) — p. 78
-- [Relations](<47 - Relations.md>) — p. 79
-- [Personalities of the Cult](<48 - Personalities of the Cult.md>) — p. 80-81
-- [Father Pedragar, High Priest of Taal](<49 - Father Pedragar, High Priest of Taal.md>) — p. 82-85
-- [Ranger-Priest of Taal](<50 - Ranger-Priest of Taal.md>) — p. 86-88
-- [Playing a Taalite](<51 - Playing a Taalite.md>) — p. 89
-- [Laws, Outlaws, and Bounty Hunters](<52 - Laws, Outlaws, and Bounty Hunters.md>) — p. 90
-- [breaking the law](<53 - breaking the law.md>) — p. 90
-- [who makes the law?](<54 - who makes the law-.md>) — p. 91
-- [Who Enforces the law?](<55 - Who Enforces the law-.md>) — p. 92-93
-- [Caught by the Watch](<56 - Caught by the Watch.md>) — p. 94
-- [A Day in Court](<57 - A Day in Court.md>) — p. 95
-- [Degrees of Punishment](<58 - Degrees of Punishment.md>) — p. 96
-- [Convicted Characters](<59 - Convicted Characters.md>) — p. 97-98
-- [Outlaws](<60 - Outlaws.md>) — p. 99-105
-- [Bounty Hunters](<61 - Bounty Hunters.md>) — p. 106-109
-- [Brunner the Bounty Hunter: Patron or Nemesis](<62 - Brunner the Bounty Hunter- Patron or Nemesis.md>) — p. 110-111
-- [pathfinding](<63 - pathfinding.md>) — p. 112
-- [Travel Stages](<64 - Travel Stages.md>) — p. 113
-- [Weather](<65 - Weather.md>) — p. 114
-- [Planning](<66 - Planning.md>) — p. 115
-- [Wilderness Travel Events](<67 - Wilderness Travel Events.md>) — p. 116-117
-- [Sites in the wilds](<68 - Sites in the wilds.md>) — p. 118-121
-- [Journey Endeavours](<69 - Journey Endeavours.md>) — p. 122-124
-- [Travel Endeavours](<70 - Travel Endeavours.md>) — p. 125
-- [Camp Endeavours](<71 - Camp Endeavours.md>) — p. 126-127
-- [Muleskinner](<72 - Muleskinner.md>) — p. 128-129
-- [Hunter and Hunted](<73 - Hunter and Hunted.md>) — p. 130
-- [The Name of the Game](<74 - The Name of the Game.md>) — p. 131
-- [A Fast Buck](<75 - A Fast Buck.md>) — p. 131-132
-- [Hounds](<76 - Hounds.md>) — p. 133
-- [Hawks](<77 - Hawks.md>) — p. 134
-- [A Noble Pursuit](<78 - A Noble Pursuit.md>) — p. 135
-- [Hunting Lodges](<79 - Hunting Lodges.md>) — p. 136-137
-- [Gamekeeper](<80 - Gamekeeper.md>) — p. 138-139
-- [Poacher](<81 - Poacher.md>) — p. 140-141
-- [Index](<82 - Index.md>) — p. 142
-- [Front Matter](<83 - Front Matter.md>) — p. 143-144
+- [Cover](<001 - Cover.md>)
+- [Credits](<002 - Credits.md>) — folio 2
+- [Contents](<003 - Contents.md>) — folio 3
+- [The Cult of Ranald](<004 - The Cult of Ranald.md>) — folio 4
+- [Aspects of Ranald](<005 - Aspects of Ranald.md>) — folio 5
+- [Ranaldan Sects](<006 - Ranaldan Sects.md>) — folio 8
+- [The Day of Folly](<007 - The Day of Folly.md>) — folio 8
+- [Ranald, Relations](<008 - Ranald, Relations.md>) — folio 10
+- [Personalities of the Cult of Ranald](<009 - Personalities of the Cult of Ranald.md>) — folio 11
+- [Ranaldan Temples](<010 - Ranaldan Temples.md>) — folio 12
+- [Shrines of Ranald](<011 - Shrines of Ranald.md>) — folio 12
+- [Ranaldan Books](<012 - Ranaldan Books.md>) — folio 12
+- [Playing a Priest of Ranald](<013 - Playing a Priest of Ranald.md>) — folio 13
+- [Blessings](<014 - Blessings.md>) — folio 13
+- [Miracles](<015 - Miracles.md>) — folio 13
+- [Thief-Priest Career](<016 - Thief-Priest Career.md>) — folio 14
+- [Gambler-Priest Career](<017 - Gambler-Priest Career.md>) — folio 16
+- [Miracles of the Night Prowler](<018 - Miracles of the Night Prowler.md>) — folio 18
+- [Miracles of the Gamester](<019 - Miracles of the Gamester.md>) — folio 19
+- [Trickster-Priest Career](<020 - Trickster-Priest Career.md>) — folio 20
+- [Liberator-Priest Career](<021 - Liberator-Priest Career.md>) — folio 22
+- [Miracles of the Deceiver](<022 - Miracles of the Deceiver.md>) — folio 24
+- [Ranald the Dealer](<023 - Ranald the Dealer.md>) — folio 24
+- [Miracles of the Protector](<024 - Miracles of the Protector.md>) — folio 25
+- [Burglary, Chicanery, and Fraud](<025 - Burglary, Chicanery, and Fraud.md>) — folio 26
+- [Pickpockets](<026 - Pickpockets.md>) — folio 27
+- [Pickpocket Career](<027 - Pickpocket Career.md>) — folio 27
+- [Burglars](<028 - Burglars.md>) — folio 30
+- [Thieves in Downtime](<029 - Thieves in Downtime.md>) — folio 31
+- [Tools of the Trade](<030 - Tools of the Trade.md>) — folio 32
+- [Graverobbers](<031 - Graverobbers.md>) — folio 34
+- [Black Guard of Morr](<032 - Black Guard of Morr.md>) — folio 34
+- [Treasure Hunters](<033 - Treasure Hunters.md>) — folio 37
+- [Bawds, Charlatans, and Fences](<034 - Bawds, Charlatans, and Fences.md>) — folio 38
+- [Guides to the Criminal Underworld](<035 - Guides to the Criminal Underworld.md>) — folio 38
+- [Fencing Stolen Goods](<036 - Fencing Stolen Goods.md>) — folio 41
+- [Fencing in Downtime](<037 - Fencing in Downtime.md>) — folio 41
+- [Fencing Lessons](<038 - Fencing Lessons.md>) — folio 41
+- [Embezzlers](<039 - Embezzlers.md>) — folio 42
+- [Rogue Endeavours](<040 - Rogue Endeavours.md>) — folio 43
+- [Forger Career](<041 - Forger Career.md>) — folio 44
+- [Criminal Contacts](<042 - Criminal Contacts.md>) — folio 46
+- [Concepts for Contacts](<043 - Concepts for Contacts.md>) — folio 47
+- [Fence Contact](<044 - Fence Contact.md>) — folio 47
+- [Forger Contact](<045 - Forger Contact.md>) — folio 47
+- [Bawd Contact](<046 - Bawd Contact.md>) — folio 48
+- [Racketeer Contact](<047 - Racketeer Contact.md>) — folio 48
+- [Safe House Owner Contact](<048 - Safe House Owner Contact.md>) — folio 49
+- [Charlatan Contact](<049 - Charlatan Contact.md>) — folio 49
+- [Establishing a Contact](<050 - Establishing a Contact.md>) — folio 50
+- [Example Contacts](<051 - Example Contacts.md>) — folio 50
+- [Contact Quality](<052 - Contact Quality.md>) — folio 52
+- [Keeping Contact](<053 - Keeping Contact.md>) — folio 53
+- [August Sternwachter](<054 - August Sternwachter.md>) — folio 54
+- [Contacts and the GM](<055 - Contacts and the GM.md>) — folio 56
+- [Organised Crime](<056 - Organised Crime.md>) — folio 57
+- [Running a Gang](<057 - Running a Gang.md>) — folio 58
+- [Assemble the Gang](<058 - Assemble the Gang.md>) — folio 58
+- [Organised Crime Endeavours](<059 - Organised Crime Endeavours.md>) — folio 58
+- [Criminal Events](<060 - Criminal Events.md>) — folio 60
+- [Obligations of Membership](<061 - Obligations of Membership.md>) — folio 63
+- [Albrecht 'The Fish'](<062 - Albrecht 'The Fish'.md>) — folio 64
+- [Gunna von Sperren 'The Smuggler Queen'](<063 - Gunna von Sperren 'The Smuggler Queen'.md>) — folio 65
+- [Large Scale Crime](<064 - Large Scale Crime.md>) — folio 66
+- [Dirty Dealings](<065 - Dirty Dealings.md>) — folio 66
+- [Perks of Membership](<066 - Perks of Membership.md>) — folio 67
+- [Honour Amongst Thieves](<067 - Honour Amongst Thieves.md>) — folio 68
+- [The Cult of Taal](<068 - The Cult of Taal.md>) — folio 70
+- [Holy Orders of Taal](<069 - Holy Orders of Taal.md>) — folio 75
+- [Holy Sites of Taal](<070 - Holy Sites of Taal.md>) — folio 76
+- [Taal and Talabheim](<071 - Taal and Talabheim.md>) — folio 77
+- [Books of Taal](<072 - Books of Taal.md>) — folio 78
+- [Holy Days of Taal](<073 - Holy Days of Taal.md>) — folio 78
+- [Taal, Relations](<074 - Taal, Relations.md>) — folio 79
+- [Personalities of the Cult of Taal](<075 - Personalities of the Cult of Taal.md>) — folio 80
+- [The Great Horned Helm](<076 - The Great Horned Helm.md>) — folio 81
+- [Father Pedragar Priest of Taal](<077 - Father Pedragar Priest of Taal.md>) — folio 82
+- [Ranger-Priest Career](<078 - Ranger-Priest Career.md>) — folio 86
+- [Miracles of Taal](<079 - Miracles of Taal.md>) — folio 88
+- [Playing a Taalite](<080 - Playing a Taalite.md>) — folio 89
+- [Laws, Outlaws, and Bounty Hunters](<081 - Laws, Outlaws, and Bounty Hunters.md>) — folio 90
+- [Breaking the Law](<082 - Breaking the Law.md>) — folio 90
+- [Who Makes the Law](<083 - Who Makes the Law.md>) — folio 91
+- [Who Enforces the Law](<084 - Who Enforces the Law.md>) — folio 92
+- [Caught by the Watch](<085 - Caught by the Watch.md>) — folio 94
+- [Noble Prisoners](<086 - Noble Prisoners.md>) — folio 94
+- [A Day in Court](<087 - A Day in Court.md>) — folio 95
+- [The Basic Trial Process](<088 - The Basic Trial Process.md>) — folio 95
+- [Degrees of Punishment](<089 - Degrees of Punishment.md>) — folio 96
+- [Typical Punishments](<090 - Typical Punishments.md>) — folio 96
+- [Crimes by Career](<091 - Crimes by Career.md>) — folio 96
+- [Convicted Characters](<092 - Convicted Characters.md>) — folio 97
+- [Events in Gaol](<093 - Events in Gaol.md>) — folio 97
+- [Endeavours in Gaol](<094 - Endeavours in Gaol.md>) — folio 97
+- [Gaol Break Endeavour](<095 - Gaol Break Endeavour.md>) — folio 98
+- [Bribery](<096 - Bribery.md>) — folio 98
+- [Outlaws](<097 - Outlaws.md>) — folio 99
+- [Joining an Outlaw Band](<098 - Joining an Outlaw Band.md>) — folio 99
+- [Tactics of Banditry](<099 - Tactics of Banditry.md>) — folio 100
+- [Building an Outlaw Fiefdom](<100 - Building an Outlaw Fiefdom.md>) — folio 102
+- [Bounty Hunters](<101 - Bounty Hunters.md>) — folio 106
+- [Warrants & Wanted Posters](<102 - Warrants & Wanted Posters.md>) — folio 106
+- [Professional Bounty Hunters](<103 - Professional Bounty Hunters.md>) — folio 107
+- [Tactics of Bounty Hunting](<104 - Tactics of Bounty Hunting.md>) — folio 107
+- [Brunner the Bounty Hunter](<105 - Brunner the Bounty Hunter.md>) — folio 110
+- [Pathfinding](<106 - Pathfinding.md>) — folio 112
+- [Wilderness Travel](<107 - Wilderness Travel.md>) — folio 112
+- [Travel Stages](<108 - Travel Stages.md>) — folio 113
+- [Weather](<109 - Weather.md>) — folio 114
+- [Weather Table](<110 - Weather Table.md>) — folio 114
+- [Planning](<111 - Planning.md>) — folio 115
+- [Poor Planning and its Consequences](<112 - Poor Planning and its Consequences.md>) — folio 115
+- [Wilderness Travel Events](<113 - Wilderness Travel Events.md>) — folio 116
+- [Sites in the Wilds](<114 - Sites in the Wilds.md>) — folio 118
+- [Journey Endeavours](<115 - Journey Endeavours.md>) — folio 122
+- [Travel and Camp Endeavours](<116 - Travel and Camp Endeavours.md>) — folio 122
+- [Consequences of Shortfalls](<117 - Consequences of Shortfalls.md>) — folio 124
+- [Travel Endeavours](<118 - Travel Endeavours.md>) — folio 125
+- [Camp Endeavours](<119 - Camp Endeavours.md>) — folio 126
+- [Muleskinner Career](<120 - Muleskinner Career.md>) — folio 128
+- [Hunter and Hunted](<121 - Hunter and Hunted.md>) — folio 130
+- [The Name of the Game](<122 - The Name of the Game.md>) — folio 131
+- [Skins and Other Uses](<123 - Skins and Other Uses.md>) — folio 131
+- [A Fast Buck](<124 - A Fast Buck.md>) — folio 131
+- [Animals and Equipment](<125 - Animals and Equipment.md>) — folio 132
+- [Hounds](<126 - Hounds.md>) — folio 133
+- [Hawks](<127 - Hawks.md>) — folio 134
+- [A Noble Pursuit](<128 - A Noble Pursuit.md>) — folio 135
+- [Hunting Lodges](<129 - Hunting Lodges.md>) — folio 136
+- [Typical Hunting Lodge](<130 - Typical Hunting Lodge.md>) — folio 137
+- [Gamekeeper Career](<131 - Gamekeeper Career.md>) — folio 138
+- [Poacher Career](<132 - Poacher Career.md>) — folio 140
+- [Index](<133 - Index.md>) — folio 142
+- [Advertisements](<134 - Advertisements.md>) — folio 143

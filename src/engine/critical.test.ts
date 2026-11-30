@@ -238,7 +238,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
 
   it('une amputation, une ligne : la plaie et la séquelle d’une même op sont nommées ensemble (#4911)', () => {
     const c = cible(30);
-    const { lignes } = applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], loc: 'brasD' }], { idNeuf: idsDeTest, rng: desDuTest });
+    const lignes = applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], loc: 'brasD' }], { idNeuf: idsDeTest, rng: desDuTest });
     expect(c.traumas!.map((t) => t.label)).toEqual(['Amputation', 'Main/bras amputé']);
     expect(lignes.map((e) => texteDe(e))).toEqual(['Cible : Amputation et Main/bras amputé (Bras droit).']);
   });
