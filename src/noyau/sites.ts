@@ -176,7 +176,7 @@ export function creerActionsDesSites(get: Get, set: Set) {
 
 /** Une fouille de la rangée en vue : son Activité, ses jours, sa répétition, sa piste, si elle est close, et son geste
  *  par héros du groupe avec son refus. */
-export interface FouilleEnVue {
+interface FouilleEnVue {
   activite: string;
   nom: string;
   jours: number;
