@@ -920,7 +920,7 @@ Les mangeurs d'hommes passent souvent des années loin de leur foyer dans les Mo
 
 ## **Évolution de Carrière**
 
-h **Chair fraîche — Bronze 3**
+#### h **Chair fraîche — Bronze 3**
 
 **Compétences :** Athlétisme, Calme, *Corps à corps (Base)*, Esquive, Intimidation, Langue (Bataille), Pari, Résistance, Résistance à l'alcool, Survie en extérieur
 
@@ -1008,7 +1008,7 @@ Dans l'histoire des ogres, il fut un temps où le rôle du boucher était tout �
 
 ## **Évolution de Carrière**
 
-h **Faiseur de bouillie — Bronze 3**
+#### h **Faiseur de bouillie — Bronze 3**
 
 **Compétences :** Corps à corps (Base), Escalade, Intimidation, Langue (Magick), *Métier (Boucher)*, Prière, Ragot, Résistance, Résistance à l'alcool, Survie en extérieur
 

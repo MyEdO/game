@@ -24,7 +24,7 @@ Many common folk in the Old World believe that beasts and birds are sent by Taal
 
 ## **Career Path**
 
-h **Scrumper – Brass 2**
+#### h **Scrumper – Brass 2**
 
 **Skills:** Bribery, Climb, Dodge, Haggle, Lore (Beasts), Outdoor Survival, Perception, Ranged (Sling), *Set Trap*, Stealth (Rural)
 

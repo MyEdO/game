@@ -65,7 +65,7 @@ Chaque magister porte un bâton, généralement surmonté d'un télescope orneme
 
 # **Évolution de Carrière**
 
-#### <sup>h</sup> **Acolyte Céleste – Bronze 4**
+#### h **Acolyte Céleste – Bronze 4**
 
 **Compétences :** Augure, Corps à corps (Arme d'hast), Corps à corps (Base), Divertissement (Voyance), Esquive, Focalisation (*Azyr*), Intuition, *Langue (Magick)*, Perception, Savoir (Magie)
 

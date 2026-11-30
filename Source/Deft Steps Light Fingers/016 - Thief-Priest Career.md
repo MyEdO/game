@@ -24,7 +24,7 @@ Thievery is a crime, but it can also be an art form. With the right combination 
 
 ## **Career Path**
 
-h **Initiate– Brass 1**
+#### h **Initiate– Brass 1**
 
 **Skills:** Athletics, Climb, Dodge, Intuition, Lore (Ranald), Perception, Pick Lock, Pray, *Sleight of Hand*, Stealth (Urban)
 

@@ -28,7 +28,7 @@ Forgers are craftsmen who use their skills to create fakes. Many view themselves
 
 ## **Career Path**
 
-h **Fraudster - Brass 2**
+#### h **Fraudster - Brass 2**
 
 **Skills:** Art (Any One), Cool, Consume Alcohol, Gossip, Haggle, Intuition, Perception, Sleight of Hand, Stealth
 
@@ -38,7 +38,7 @@ Numismatics
 
 **Trappings:** Coin Mould (any currency), Trade Tools
 
-**Forger - Silver 1**
+#### **Forger - Silver 1**
 
 **Skills:** Art (Any One), Bribery, Charm, Evaluate,
 

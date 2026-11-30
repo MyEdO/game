@@ -182,11 +182,12 @@ describe('5-5d. la LÉGENDE posée par `tablesOf` est une unité d’habillage ;
     expect(al.couvertes!.premiere.coupe).toBe(0);
   });
 
-  it('5d : piège — LDB `evolution-de-carriere#1` b3, tout en gras, n’est la légende d’aucune table : contenu', () => {
-    const { s } = section(livre('LDB'), 'evolution-de-carriere', 1);
-    expect(s.blocks[3].md).toMatch(/^\*\*[^*]+\*\*$/);
-    expect(parseTable(s.blocks[4].md)).toBeNull();
-    expect(unitesDuBloc(s, 3).map((u) => Boolean(u.habillage))).toEqual([false]);
+  // `11 - _3znysh7.md:228`
+  it('5d : piège — LDB `la-regle-d-or#1` b1, tout en gras, n’est la légende d’aucune table : contenu', () => {
+    const { s } = section(livre('LDB'), 'la-regle-d-or', 1);
+    expect(s.blocks[1].md).toMatch(/^\*\*[^*]+\*\*$/);
+    expect(parseTable(s.blocks[2].md)).toBeNull();
+    expect(unitesDuBloc(s, 1).map((u) => Boolean(u.habillage))).toEqual([false]);
   });
 });
 
