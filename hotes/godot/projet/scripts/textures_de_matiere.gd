@@ -39,9 +39,7 @@ static func neutre_de(texture: Texture2D) -> Texture2D:
 	var moyenne := image.duplicate() as Image
 	moyenne.generate_mipmaps()
 	moyenne.resize(1, 1, Image.INTERPOLATE_TRILINEAR)
-	var luminance := moyenne.get_pixel(0, 0).r
-	if luminance > 0.0:
-		image.adjust_bcs(1.0 / luminance, 1.0, 1.0)
+	image.adjust_bcs(MiseEnPage.luminosite_de_neutralite(moyenne.get_pixel(0, 0).r), 1.0, 1.0)
 	neutre = ImageTexture.create_from_image(image)
 	neutre.resource_path = chemin
 	return neutre
