@@ -274,7 +274,7 @@ describe('le registre et le temps', () => {
     prier();
     const save = JSON.parse(exporterLaSauvegarde(snapshotSave(s(), 'x')));
     save.data.fichesDesPnj[0].fiche.conditions.push({ id: 'etat-hors-registre', value: 1 });
-    const lue = lireSave(JSON.stringify(save));
+    const lue = lireSave(JSON.stringify(save), null);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
     const { etat, retraits } = chargerLaSave(lue);
     expect(etat.fichesDesPnj.map((g) => [g.sceneId, g.fiche.id, etats(g.fiche)])).toEqual([['chez-la-soeur', 'soeur', ['extenue']]]);
