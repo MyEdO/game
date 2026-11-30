@@ -85,8 +85,8 @@ export const courseDuJob = (job) => job === JOB_DE_BRANCHE ? 'branche' : JOBS_DE
 export const JOBS_HORS_REJEU_LOCAL = {
   [JOB_DE_BRANCHE]:
     'la course de branche rejoue un SOUS-ENSEMBLE des gates de la course de file : `typecheck`, `deps:unused` et ' +
-    '`livraison:plage` sont déjà des gates de la lane `types`, `raw:check-code-refs` une gate de la lane `docs`, `raw:reconcile` un générateur de ' +
-    '`docs:build`, et `test:perimetre` est le geste local de l’agent',
+    '`livraison:plage` sont déjà des gates de la lane `types`, `raw:check-code-refs` et `test:raw` des gates de la lane `docs`, `test:corpus` une gate de ' +
+    'la lane `corpus`, `raw:reconcile` un générateur de `docs:build`, et `test:perimetre` est le geste local de l’agent',
 }
 
 /**

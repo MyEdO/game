@@ -16,7 +16,6 @@ import {
   type FeuilleDId,
   type Id,
   type RefASpecialisation,
-  type RefDesignee,
   type RefTypee,
   type TypeEntite,
 } from './schemas/grammaire/ref';
@@ -36,6 +35,7 @@ import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import { trappingsInstanciables as trappingsInstanciablesSousCatalogue } from './schemas/catalogue/trappingsInstanciables';
 import * as objetsSousCatalogue from './schemas/catalogue/objets';
 import * as porteursSousCatalogue from './schemas/catalogue/porteurs';
+import type { SkillRef, TalentRef } from './schemas/catalogue/refFormatLivre';
 import type { BrancheDeDotation } from './schemas/catalogue/objets';
 import type { QualityRef, Somme, TrappingRef } from './schemas/grammaire/reference';
 import type { IdsParEspace } from './schemas/_ids.generated';
@@ -1547,14 +1547,7 @@ type EntiteDe<T extends TypeResolu> = NonNullable<ReturnType<(typeof PAR_ID)[T]>
 export function byId<T extends TypeResolu>(type: T, id: string): EntiteDe<T> | undefined {
   return PAR_ID[type](id) as EntiteDe<T> | undefined;
 }
-/**
- * Référence STRUCTURÉE à une Compétence — la réf de la grammaire (`refOuSpec('skill')`, régimes
- * `spec` DÉSIGNÉE XOR `choix` à faire) + `value`, le nombre IMPRIMÉ au statbloc.
- *
- * `choix` ne survit PAS au spawn : `skillsFromBook` (`noyau/monde/spawn.ts`) DÉSIGNE une spécialisation, et
- * la `SkillInstance` runtime est toujours concrète.
- */
-export type SkillRef = RefASpecialisation & { value: number };
+export type { SkillRef, TalentRef } from './schemas/catalogue/refFormatLivre';
 export type { SkillRefDesignee } from './schemas/defs-scenes/communs';
 /** Libellé d'affichage d'une `SkillRef` : « Langue (Magick) 63 », « Savoir (Au choix) 65 »,
  *  « Métier (Armurier ou Forgeron) 50 ». */
@@ -1568,10 +1561,6 @@ const talentParId = indexParId('talents', talents);
 /** Résout un Talent par son `id` STABLE (référence structurée — fin du lookup par libellé parsé). */
 export function findTalentById(id: string): TalentData | undefined {
   return talentParId(id);
-}
-/** Référence STRUCTURÉE à un Talent (`RefDesignee` + niveau `times` ≥2) — fin des chaînes « Maîtrise du combat 2 ». */
-export interface TalentRef extends RefDesignee {
-  times?: number;
 }
 /** Libellé d'affichage d'une `TalentRef` : « Magie des Arcanes (Ghur) », « Maîtrise du combat 2 »
  *  (base+spec via `refLabel`, + niveau si ≥2). */
