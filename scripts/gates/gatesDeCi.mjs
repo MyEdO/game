@@ -59,16 +59,24 @@ export const CI_SEULEMENT = {
     'tout autre navigateur et nomme celui qu’il attend',
 }
 
-/** Le job de `ci.yml` qui joue la course de BRANCHE (#3412, en tête de `ci.yml`) ; tous les autres jouent la
- *  course de FILE. */
+/** Le job de `ci.yml` qui joue la course de BRANCHE seule (#3412, en tête de `ci.yml`). */
 export const JOB_DE_BRANCHE = 'branche'
 
-/** Condition d'événement EXACTE du checkout et du prologue d'un job de `ci.yml`, par course (#3412) : hors de
- *  sa course, le job saute tous ses steps et rend « Success ». Garde : `scripts/ops/ruleset-main.test.mjs`. */
+/** Les jobs de `ci.yml` que jouent les DEUX courses (#5041, en tête de `ci.yml`). Les jobs absents d'ici et
+ *  autres que `JOB_DE_BRANCHE` jouent la course de FILE seule. */
+export const JOBS_DES_DEUX_COURSES = Object.freeze(['suite'])
+
+/** Condition d'événement EXACTE de niveau JOB (`if:`) d'un job de `ci.yml`, par course (#3412, #5041) : hors de
+ *  sa course, le job est sauté sans prendre de runner et rend « Success » ; `null`, aucune condition. Garde :
+ *  `scripts/ops/ruleset-main.test.mjs`. */
 export const SI_DE_COURSE = Object.freeze({
   branche: "${{ github.event_name == 'push' }}",
   file: "${{ github.event_name == 'merge_group' }}",
+  deux: null,
 })
+
+/** La course (clé de `SI_DE_COURSE`) du job `job` de `ci.yml`. PURE. */
+export const courseDuJob = (job) => job === JOB_DE_BRANCHE ? 'branche' : JOBS_DES_DEUX_COURSES.includes(job) ? 'deux' : 'file'
 
 /**
  * Jobs de `ci.yml` dont les steps ne se rejouent PAS localement, avec leur raison. Nominatif : un
@@ -76,8 +84,8 @@ export const SI_DE_COURSE = Object.freeze({
  */
 export const JOBS_HORS_REJEU_LOCAL = {
   [JOB_DE_BRANCHE]:
-    'la course de branche rejoue un SOUS-ENSEMBLE des gates de la course de file : `typecheck` est déjà une gate ' +
-    'de la lane `types`, `raw:check-code-refs` une gate de la lane `docs`, `raw:reconcile` un générateur de ' +
+    'la course de branche rejoue un SOUS-ENSEMBLE des gates de la course de file : `typecheck`, `deps:unused` et ' +
+    '`livraison:plage` sont déjà des gates de la lane `types`, `raw:check-code-refs` une gate de la lane `docs`, `raw:reconcile` un générateur de ' +
     '`docs:build`, et `test:perimetre` est le geste local de l’agent',
 }
 
@@ -369,10 +377,13 @@ export function contextesDuJob(bloc) {
   return matrice.valeurs.map(evaluer)
 }
 
-/** Blocs des jobs de `ci.yml` à check REQUIS : SANS `if:` ni `needs:` de niveau job (les citations
- *  GitHub vivent en tête de `jobs:` dans `ci.yml`) — de l'arbre (`cwd`/`fichier`) ou d'un `texte` lu
- *  ailleurs (`ciALaRef`, scripts/ops/ruleset-main.mjs). */
-export const jobsRequis = (source = {}) => blocsDeJobs(source).filter((b) => !('if' in b.cles) && !('needs' in b.cles))
+const SI_DES_COURSES = new Set(Object.values(SI_DE_COURSE))
+
+/** Blocs des jobs de `ci.yml` à check REQUIS : SANS `needs:` de niveau job, et sans `if:` de niveau job autre
+ *  qu'une condition de course (`SI_DE_COURSE` ; les citations GitHub vivent en tête de `jobs:` dans `ci.yml`)
+ *  — de l'arbre (`cwd`/`fichier`) ou d'un `texte` lu ailleurs (`ciALaRef`, scripts/ops/ruleset-main.mjs). */
+export const jobsRequis = (source = {}) =>
+  blocsDeJobs(source).filter((b) => !('needs' in b.cles) && SI_DES_COURSES.has(b.cles.if ?? null))
 
 /** Contextes de check requis = les checks des `jobsRequis`, matrices dépliées (`contextesDuJob`). */
 export const contextesRequis = (source = {}) => jobsRequis(source).flatMap(contextesDuJob)
