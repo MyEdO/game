@@ -18,7 +18,7 @@ const DATE = '2026-01-01T00:00:00.000Z';
 
 /** La sauvegarde `save` exportée puis relue, comme l'hôte la garde. */
 function relue(save: SaveGame): SaveGame {
-  const lue = lireSave(exporterLaSauvegarde(save));
+  const lue = lireSave(exporterLaSauvegarde(save), null);
   if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
   return lue;
 }
