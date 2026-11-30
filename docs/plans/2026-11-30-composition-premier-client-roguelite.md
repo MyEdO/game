@@ -764,7 +764,9 @@ $ git show origin/main:docs/plans/2026-11-25-composition-d-un-jeu.md | sed -n 15
 - **`EPREUVES` et `CAMP`.** Leur réécriture en scène suit la forme du noyau (plan, l.152 : « hors de ce plan »). Aucun ticket ne la porte (recherches de la ronde 3). C'est un choix de séquence, avec un ticket proposé (§ 8.4-d).
 - **Plus un blocage : #5070 D1.** La sonde H montre que retirer `ecriture` de `skills.art.specs` rend 14 fautes ; #5070 est fermé.
 
-### 8.4 Tickets à ouvrir (titre et corps prêts, non ouverts)
+### 8.4 Tickets ouverts le 2026-11-30
+
+(a) #5371, (b) #5372, (c) #5373, (d) #5374, (e) #5375. Leurs corps, ci-dessous, sont ceux qui ont été posés, les renvois par lettre remplacés par les numéros.
 
 **(a) L4 du plan : la table des emplois**
 
