@@ -379,8 +379,9 @@ servi est `recouper-source.mjs` (ci-dessus). Selon que le livre a ou non une str
   ne se recopie pas — le fichier de sortie prend le **titre imprimé** (texte de l'en-tête Marker qui a
   matché, réduit par `nomAscii`) ; si aucun en-tête n'a matché pour ce chapitre, le script **échoue**
   en le nommant (jamais un `Sans titre` écrit sous `Source/`).
-- **Livre neuf, sans structure à réaligner** : écrire un splitter dédié sur le patron de
-  `scripts/raw/split-wfrp5.mjs` — il lit sa LISTE DE DÉCOUPE (ci-dessus) et coupe à la LIGNE du titre
+- **Livre neuf, sans structure à réaligner** : `node scripts/raw/split-livre.mjs <id> [--dry]`, le
+  découpeur générique — il lit l'extraction Marker sous `sortieMarkerDe(<id>)`, d'un tenant ou par
+  tranches (`slices/`), puis sa LISTE DE DÉCOUPE (ci-dessus), et coupe à la LIGNE du titre
   d'ouverture **dans la page déclarée** (`couperAuxTitres`), une page pouvant porter deux sections.
   Sortie : `Source/<Livre>/NNN - Titre.md` (en-tête `*Pages PDF X*` ou `*Pages PDF X-Y*`, plage
   **COPIÉE** de la liste ; séparateurs `{N}----` retirés) + `00 - Index.md` récapitulatif. `--dry`

@@ -28,11 +28,11 @@ const base = (over: Partial<Jeu>): Jeu =>
   ({
     net: { mode: 'hote', mySeat: 0, seatNames: { 0: 'Hôte', 1: 'Antoine' }, ownership: { h2: 1 }, slots: [0, 0, 0, 0] },
     tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST,
-    compagnies: [],
     // `kind` PORTÉ par le groupe (comme tout héros réel, `createHero`) : hors combat, `seatInfluences`
     // résout le porteur d'un jet dans `party` et distingue héros ⇄ ennemi sur ce champ.
     party: [{ id: 'h1', kind: 'heros' }, { id: 'h2', kind: 'heros' }],
     possessions: [],
+    compagnies: [], compagnieDuGroupe: null,
     battle: { order: ['h1', 'h2'], turn: 0, combatants: [
       { id: 'h1', kind: 'heros' }, { id: 'h2', kind: 'heros' }, { id: 'e1', kind: 'ennemi' },
     ] },

@@ -458,11 +458,29 @@ export interface ContenuDuProjet {
   donnees: ValeurJson;
 }
 
-/** Une compagnie : son nom et sa réserve, ses héros hors du groupe engagé. MyEdO/game#5251 */
+/** Ce qu'un lieu fournit à qui s'y tient : la scène désignée à l'installation, réduite à son nom, son repos (`rest`) et
+ *  ses veilleurs (`entities`, `SceneEntity.veilleLesMalades`). Valeur d'adaptation posée par le projet. MyEdO/game#5302 */
+export type SceneDuLieu = Pick<Scene, 'id' | 'label' | 'rest' | 'entities'>;
+
+/** Le lieu où se tient un membre de la réserve, et la minute de jeu depuis laquelle il s'y tient. LDB 09 l.265 ;
+ *  MyEdO/game#5302 */
+export interface LieuDuMembre {
+  scene: SceneDuLieu;
+  depuis: number;
+}
+
+/** Un membre de la réserve : le héros, et le lieu où il se tient (`null` : aucun lieu, le temps ne lui joue que
+ *  l'entretien de son sac). MyEdO/game#5302 */
+export interface MembreDeLaReserve {
+  heros: Combatant;
+  lieu: LieuDuMembre | null;
+}
+
+/** Une compagnie : son nom et sa réserve, ses membres hors du groupe engagé. MyEdO/game#5251 */
 export interface Compagnie {
   id: IdDeCompagnie;
   label: string;
-  reserve: Combatant[];
+  reserve: MembreDeLaReserve[];
 }
 
 /** La fiche gardée d'un PNJ de scène (`EtatDeJeu.fichesDesPnj`) : la scène où il vit et sa fiche, à l'id de son entité. */

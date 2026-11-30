@@ -34,7 +34,7 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
  *  et les bêtes qui suivent le groupe, dont la projection écrit ses Blessures (`possessionsDesBetesTouchees`, #4804). */
 export function touchActors(state: Jeu): PatchDeFlux {
   if (state.battle && !apresLeReport(state)) return { battle: { ...state.battle, combatants: [...state.battle.combatants] } };
-  const reserves = state.compagnies.flatMap((c) => c.reserve.map((h) => h.id));
+  const reserves = state.compagnies.flatMap((c) => c.reserve.map((m) => m.heros.id));
   if (state.battle) return ecrireActeur(state, reserves, (h) => h);
   const possessions = possessionsDesBetesTouchees(state);
   return { ...ecrireActeur(state, reserves, (h) => h), ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.pnjHeberge ? { pnjHeberge: { ...state.pnjHeberge } } : {}), ...(possessions !== state.possessions ? { possessions } : {}) };

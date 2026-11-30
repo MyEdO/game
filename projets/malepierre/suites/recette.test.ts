@@ -81,7 +81,7 @@ describe('recette du projet malepierre', () => {
     for (let i = 0; i < 15; i++) expect(recruter(i), `recrue ${i} de la bande du joueur`).toBe('appliquee');
     for (let i = 15; i < 20; i++) expect(recruter(i, adverse.id), `recrue ${i} de la bande adverse`).toBe('appliquee');
     const s = o.partie.etat();
-    const bandeAdverse = s.compagnies.find((c) => c.id === adverse.id)!.reserve;
+    const bandeAdverse = s.compagnies.find((c) => c.id === adverse.id)!.reserve.map((m) => m.heros);
     expect([s.party.length, bandeAdverse.length]).toEqual([15, 5]);
     for (const h of [...s.party, ...bandeAdverse]) {
       expect(h.progression, `${h.label} n’est pas créé en 5e`).toBe('5e');

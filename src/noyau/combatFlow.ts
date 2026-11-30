@@ -8006,7 +8006,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
     const avant = entIds.has(c.id) && !isOutOfAction(c) && !party.some((h) => h.id === c.id) ? ficheDuPnjDeScene(get(), c.id) : undefined;
     return avant ? [{ ...sortieDeRencontre(avant, c, sortieDuReport), kind: avant.kind, mountable: avant.mountable }] : [];
   });
-  set({ party: party.map(reporte), compagnies: compagnies.map((c) => ({ ...c, reserve: c.reserve.map(reporte) })) });
+  set({ party: party.map(reporte), compagnies: compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: reporte(m.heros) })) })) });
   garderLesFichesDesPnj(get, set, fichesDesPnj);
   endLines.push(...sortieDuReport.lignes);
   if (endLines.length) get().ecrireAuJournal(endLines);
