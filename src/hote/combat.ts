@@ -79,8 +79,7 @@ export function areneDuCombat({ effectif, adversaires, lumiere, victoire }: Camp
   const largeur = Math.max(6, Math.max(effectif, adversaires.length) * 2);
   const hauteur = ECART + effectif + 2;
   const scene = arena({ id: 'arene', label: 'Rencontre', w: largeur, h: hauteur, heroStart: { x: Math.floor(largeur / 2) + 1, y: ECART + 1 } });
-  if (lumiere) scene.ambientLight = lumiere;
-  return avecRencontres(scene, [{
+  return avecRencontres(lumiere ? { ...scene, ambientLight: lumiere } : scene, [{
     id: RENCONTRE_DE_L_ARENE,
     enemies: adversaires.map((a, i) => ({ ...a, pos: { x: 1 + Math.round((i + 0.5) * (largeur - 2) / adversaires.length - 0.5), y: 1 }, facing: a.facing ?? 'S' }) as AuthoredEnemy),
     ...(victoire ? { onVictory: victoire } : {}),
