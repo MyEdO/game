@@ -1,4 +1,5 @@
 // Partie fixe de la recette, produite par la même SaveGame que l'hôte.
+import { membresDeLaCompagnieDuGroupe } from '../../../src/noyau';
 import * as J from '../src/jeu';
 import { poserLaBourse } from '../src/jeu/bourse.testkit';
 import { auComptoir } from '../src/jeu/outils';
@@ -15,7 +16,7 @@ function partieFixe() {
       contenu.tutoriel = null;
     });
     const save = sauvegarderLaPartieDuRoguelite(e.session, '2026-11-30T00:00:00.000Z');
-    for (const h of save.data.party) h.xp = 400;
+    for (const h of membresDeLaCompagnieDuGroupe(save.data)) h.xp = 400;
     return { cle: CLE_DE_LA_SAUVEGARDE, save };
   } finally { e.session.partie.fermer(); }
 }
