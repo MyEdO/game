@@ -1,5 +1,7 @@
 # Passation du plan du compte Claude — 2026-11-30
 
+Ticket: #5197
+
 Ce document passe la suite du plan à un Claude d'un autre compte de Clément. Il ne voit ni le projet claude.ai d'origine, ni sa mémoire, ni ses fichiers partagés : tout ce qu'il lui faut est ici, aux tickets cités et dans le dépôt. GitHub est le seul canal commun (skill `se-coordonner-entre-comptes`).
 
 Demande de Clément, 2026-11-30 : « Fourni moi un plan pour la suite en partant du faire que les 2 pr restant finissent intègre. La suite sera repris par un autre claude ».
