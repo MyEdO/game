@@ -32,6 +32,7 @@ const base = (over: Partial<Jeu>): Jeu =>
     // résout le porteur d'un jet dans `party` et distingue héros ⇄ ennemi sur ce champ.
     party: [{ id: 'h1', kind: 'heros' }, { id: 'h2', kind: 'heros' }],
     possessions: [],
+    compagnies: [], compagnieDuGroupe: null,
     battle: { order: ['h1', 'h2'], turn: 0, combatants: [
       { id: 'h1', kind: 'heros' }, { id: 'h2', kind: 'heros' }, { id: 'e1', kind: 'ennemi' },
     ] },
