@@ -556,11 +556,13 @@ export function humanizeOp(o: GameOp): string {
       de: formatDice(o.table ? effectTableDie(o.table.id) : o.die),
       negatifs: o.addNegativeSL ? t('codex.op.jetSurTable.negatifs') : '',
       extra: o.extraRollsPerStep ? t('codex.op.jetSurTable.supplement', { n: o.extraRollsPerStep }) : '',
-    }) + (o.entries ? rangeesLisibles(o) : '');
+    }) + (o.entries ? rangeesLisibles(o) : '') + (o.table && o.memoriser ? t('codex.op.jetSurTable.destinee') : '');
     case 'rollMutation': return t(o.duration === 'permanent' ? 'codex.op.jetDeMutation.permanente' : 'codex.op.jetDeMutation', { table: o.table.id });
     case 'chanceInterdite': return t('codex.op.chanceInterdite', { car: CHAR_LABELS[o.characteristic] }) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'maladresseIgnoree': return t('codex.op.maladresseIgnoree') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
+    case 'incidentDeBete': return t(o.cible === 'monture' ? 'codex.op.incidentDeMonture' : 'codex.op.incidentDeBete', { test: testSkillLabel({ skill: o.skill }) ?? o.skill.id, difficulte: DIFFICULTY_LABELS[o.difficulty] });
     case 'faveurAcquise': return t('codex.op.faveurAcquise', { level: o.level });
+    case 'rabaisDIntermede': return t('codex.op.rabaisDIntermede');
     case 'effetDurable': return t('codex.op.effetDurable', { effet: libelleDeValeur(effetDurableSchema, o.effet) });
     case 'leverLEffetDurable': return t('codex.op.leverLEffetDurable', { effet: libelleDeValeur(effetDurableSchema, o.effet) });
     case 'charDamage': return t('codex.op.degatsDeCaracteristique', { n: humanizeFormula(o.amount), car: CHAR_LABELS[o.characteristic] });
@@ -688,6 +690,10 @@ export function humanizeOp(o: GameOp): string {
     case 'objetPerdu': return t(o.tirage === 'plusPrecieux' ? 'codex.op.objetPerdu.plusPrecieux' : 'codex.op.objetPerdu.auHasard');
     case 'failliteBancaire': return t('codex.op.failliteBancaire');
     case 'coutDActivite': return t('codex.op.coutDActivite', { activites: activitesVisees(o.activites), sign: o.delta > 0 ? '+' : '', n: o.delta }) + porteeDIntermede(o);
+    case 'modificateurDuMarche': return [
+      ...(o.prixDesAlimentsPct === undefined ? [] : [t(o.auLieuDuTirage ? 'codex.op.prixDesAlimentsDuLieu' : 'codex.op.prixDesAliments', { pct: o.prixDesAlimentsPct })]),
+      ...(o.disponibiliteNonExotique ? [t('codex.op.disponibiliteNonExotique')] : []),
+    ].join(', ');
     case 'activiteOfferte': return t('codex.op.activiteOfferte', { activites: activitesVisees(o.activites) });
     case 'modificateurDActivite': return t('codex.op.modificateurDActivite', {
       activites: activitesVisees(o.activites),

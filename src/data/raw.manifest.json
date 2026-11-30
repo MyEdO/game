@@ -93,12 +93,6 @@
     "ticket": "#674"
   },
   {
-    "id": "5e/tests",
-    "type": "raw.manifest",
-    "label": "Atlas RAW — Tests & Success Levels (SL)",
-    "ticket": "#1873"
-  },
-  {
     "id": "4e/deplacement#navigation-fluviale-tests-de-navigation-msrc",
     "type": "raw.manifest",
     "label": "Navigation fluviale — Tests de Navigation (MSRC)",
@@ -123,31 +117,13 @@
     "id": "4e/activites#tableau-des-evenements-d100",
     "type": "raw.manifest",
     "label": "Tableau des Événements (d100)",
-    "bloque": "Mauvaise récolte (LDB 22 l.64) : le prix des aliments doublé dans la région pour la prochaine aventure — aucun modificateur de prix ni de Disponibilité porté par une op d'intermède : le marché de la période attend son choix de structure (lot L2d de #5277) ; l'interdiction des Revenus aux Ruraux est jouée"
-  },
-  {
-    "id": "4e/activites#imprevu",
-    "type": "raw.manifest",
-    "label": "Imprévu",
-    "bloque": "Imprévu (LDB 22 l.24) : ni le Test de Dressage (Cheval) Accessible (+20) pour rattraper la monture, ni sa perte à l'échec — aucune monture possédée par un héros en entité de jeu hors combat, donc ni porteur du Test ni objet à perdre ; la rangée sait porter le Test (`consequence`, grammaire `Flow`)"
+    "bloque": "Mauvaise récolte (LDB 22 l.64, CRB 046 l.89) : le prix des aliments double au lieu cartographié du tirage pour la prochaine aventure. La carte ne désigne pas les autres lieux de la région touchée, ni le lieu du tirage hors carte. L'interdiction des Revenus aux Ruraux est jouée."
   },
   {
     "id": "4e/activites#meteo-defavorable",
     "type": "raw.manifest",
     "label": "Météo défavorable",
-    "bloque": "Météo défavorable (LDB 22 l.56) : ni le −10 aux Tests de Compétences sociales, ni le +20 % au prix des aliments pour la prochaine aventure — aucun `GameOp` ne porte un modificateur de Test filtré par groupe de Compétences (sociales) à l'échelle de la prochaine aventure, et le prix attend le choix de structure du marché de la période (lot L2d de #5277)"
-  },
-  {
-    "id": "4e/activites#animal-domestique-malade",
-    "type": "raw.manifest",
-    "label": "Animal domestique malade",
-    "bloque": "Animal domestique malade (LDB 22 l.103) : ni le Test de Soin aux animaux Intermédiaire (+0), ni la mort de l'animal à l'échec — aucun animal possédé par un héros en entité de jeu, donc ni porteur du Test ni créature à perdre ; la rangée sait porter le Test (`consequence`, grammaire `Flow`)"
-  },
-  {
-    "id": "4e/activites#dressage",
-    "type": "raw.manifest",
-    "label": "Dressage",
-    "bloque": "Dressage (LDB 23 l.130) : la réussite ajoute une Compétence à un animal du héros — aucun animal possédé par un héros n'existe en donnée ni en entité de jeu : l'Activité se joue et se consomme, la Compétence apprise n'a aucun porteur"
+    "bloque": "Météo défavorable (LDB 22 l.56) : le −10 aux Tests de Compétences sociales pour la prochaine aventure attend un `GameOp` de Test filtré par groupe de Compétences. Le marché applique le +20 % au prix des aliments."
   },
   {
     "id": "4e/activites#activites-de-guerrier-aa-annexe-ii",
@@ -230,12 +206,5 @@
     "type": "raw.manifest",
     "label": "Atlas RAW — Crime organisé (Deft Steps, Light Fingers)",
     "ticket": "#5361"
-  },
-  {
-    "id": "5e/activites#animal-training",
-    "type": "raw.manifest",
-    "label": "Animal Training",
-    "ticket": "#5277",
-    "bloque": "Animal Training (CRB 048 l.49) : la réussite ajoute une Compétence du Trait Dressé (CRB 363) à un animal du héros — aucun animal possédé par un héros n'existe en donnée ni en entité de jeu, l'entrée `dressage-5e` reste fermée (`blocked`)."
   }
 ]

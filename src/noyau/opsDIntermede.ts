@@ -16,11 +16,21 @@ import { formatMoney, fromBrass, toBrass, toMoney } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { creditBourse } from './bourseFlow';
 import { ecrireActeur } from './monde/combatants';
+import { lieuDeLaScene, lieuDuGroupe } from './worldMap';
 import { t } from '../i18n';
+import { ouvrirLIncidentDeBete } from './incidentsDeBetesDInterlude';
 
 /** Les ops d'intermède qui MODULENT la période (toutes, sauf celles jouées sur-le-champ : la planque pillée, les
  *  Activités du groupe, l'argent par Échelon et la Faveur acquise). */
-type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' | 'faveurAcquise' }>;
+type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' | 'faveurAcquise' | 'incidentDeBete' | 'modificateurDuMarche' }>;
+
+type OpDuMarcheDIntermede = Extract<OpDIntermede, { op: 'modificateurDuMarche' }>;
+
+/** Une rangée influe sur l'échoppe commune, pour l'aventure. `lieu` ne désigne qu'un lieu cartographié. */
+export type ModificateurDuMarcheDIntermede = Pick<OpDuMarcheDIntermede, 'prixDesAlimentsPct' | 'disponibiliteNonExotique'> & {
+  source: string;
+  lieu?: string;
+};
 
 /** Un modificateur de la période : l'op d'intermède qui l'a posé, sans sa portée (`groupe` dit où il s'écrit), et la
  *  rangée du Tableau des Événements qui l'a tirée (`source`, id stable). */
@@ -33,6 +43,16 @@ export type ModificateurDIntermede = (OpModulante extends infer O ? O extends un
 export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string): string[] {
   const itl = get().interlude;
   if (!itl) throw new Error(t('if.opHorsIntermede'));
+  if (o.op === 'modificateurDuMarche') {
+    const rangee = garanti(source, o.op, 'rangée du marché');
+    poserLeModificateurDuMarche(get, set, o, rangee);
+    return [];
+  }
+  if (o.op === 'incidentDeBete') {
+    const rangee = garanti(source, o.op, 'rangée de l’incident');
+    for (const heros of get().party.filter((h) => !h.dead && heroIds.includes(h.id))) ouvrirLIncidentDeBete(get, set, heros, o, rangee);
+    return [];
+  }
   if (o.op === 'planquePillee') return pillerLesPlanques(get, set, heroIds, o.objetSousLeButin);
   if (o.op === 'argentParEchelon') return heroIds.flatMap((id) => verserSelonLEchelon(get, set, id, o));
   if (o.op === 'activitesDuGroupe') return depenserParLeGroupe(get, set, o.n, heroIds);
@@ -52,6 +72,18 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   for (const id of heroIds) if (perHero[id]) perHero[id] = { ...perHero[id], modificateurs: [...(perHero[id].modificateurs ?? []), m] };
   set({ interlude: { ...itl, perHero } });
   return [];
+}
+
+/** Une seule occurrence de cette rangée par marché de l'aventure, même si plusieurs héros la tirent. */
+function poserLeModificateurDuMarche(get: Get, set: Set, o: OpDuMarcheDIntermede, source: string): void {
+  const s = get();
+  const lieu = o.auLieuDuTirage ? (lieuDuGroupe(s) ?? lieuDeLaScene(s.worldMap, s.scene?.id))?.id : undefined;
+  if (o.auLieuDuTirage && lieu === undefined) return;
+  if (s.modificateursDuMarcheDIntermede.some((m) => m.source === source && m.lieu === lieu)) return;
+  const { prixDesAlimentsPct, disponibiliteNonExotique } = o;
+  set({ modificateursDuMarcheDIntermede: [
+    ...s.modificateursDuMarcheDIntermede, { source, lieu, prixDesAlimentsPct, disponibiliteNonExotique },
+  ] });
 }
 
 /** Vide les planques des héros `heroIds` ; sous `objetSousLeButin` sous de cuivre de butin (planque absente comprise),

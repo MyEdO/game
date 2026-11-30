@@ -30,6 +30,9 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
   const { cible, detail } = e;
   if (detail?.nature === 'evenementRegional') return t('if.regionalLine', { roll: detail.jet, label: detail.libelle });
   const libelle = refLabel(cible.category, { id: cible.id });
+  if (detail?.nature === 'destinee') return t('if.destineePredite', { name: detail.nom, label: libelle });
+  if (detail?.nature === 'disciplineApprise') return t('if.disciplineApprise', { animal: detail.animal, discipline: libelle });
+  if (detail?.nature === 'betePerdue') return t(detail.issue === 'perdue' ? 'if.monturePerdue' : 'if.animalMort', { animal: detail.animal });
   if (detail?.nature === 'diviniteTiree') return detail.devots.length
     ? t('op.tirageDeDivinite', { dieu: libelle, devots: detail.devots.join(', ') })
     : t('op.tirageDeDivinite.sansDevot', { dieu: libelle });
@@ -110,7 +113,7 @@ function texteDuFait(f: FaitApplique, name: string, source?: string): string | n
     case 'px': return t('op.px', { name, n: f.valeur });
     case 'planDInvention': {
       const label = refLabel('trappings', { id: f.ouvrage });
-      return f.valeur > 0 ? t('if.inventionPlanOk', { name, label, dr: f.bonus }) : t('if.inventionPlanKo', { name, label });
+      return f.valeur === 1 ? t('if.inventionPlanOk', { name, label, dr: f.bonus }) : t('if.inventionPlanKo', { name, label });
     }
     case 'effet': {
       const textes: { pose: MsgKey; retire?: MsgKey } = TEXTE_D_EFFET[f.effet];

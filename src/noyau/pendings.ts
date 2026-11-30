@@ -1742,7 +1742,8 @@ type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
 
 export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
-    | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | undefined;
+    | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix
+    | import('./verdictsDInterlude').CibleDeDressage | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
@@ -1750,6 +1751,12 @@ export interface CascadeStepMeta {
    *  et `cascade.commitStep` (`combatEffects.comptePorteursDeSuite`), qui n'ont ainsi aucune liste de `kind` à tenir —
    *  un kind de plus déclare le même champ et il est servi. */
   differeLaSuite?: boolean;
+  /** Donnée de la rangée et UID de la bête visée par le Test d'interlude (LDB 22 l.24, l.103). */
+  incidentDeBete?: [Extract<GameOp, { op: 'incidentDeBete' }>];
+  beteDInterlude?: string;
+  rangeeDeLIncident?: string;
+  /** LDB 85 l.106 ; CRB 115 l.338 */
+  apprentissageDeDressage?: import('./verdictsDInterlude').CibleDeDressage;
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combatFlow.ouvrirLeNombreDAttaquesSubies`),
    *  relue par son applier pour ouvrir la série. */
   attaquesSubies?: [Extract<GameOp, { op: 'attaquesSubies' }>];

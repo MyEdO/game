@@ -94,7 +94,7 @@ function assembler() {
     issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', travelPostes.tablesTirables, combatFlow.tablesTirables),
     famillesTirables: [...travelFlow.famillesTirables, ...seaVoyageFlow.famillesTirables, ...tavernFlow.famillesTirables,
-      ...corruptionFlow.famillesTirables, ...combatFlow.famillesTirables, ...sites.famillesTirables, ...interludeFlow.famillesTirables],
+      ...corruptionFlow.famillesTirables, ...combatFlow.famillesTirables, ...sites.famillesTirables, ...interludeFlow.famillesTirables, ...combatEffects.famillesTirables],
     crochetsDeCombat: uniques('crochetsDeCombat', roundHooks.crochetsDeCombat),
     modificateursDeTouche: uniques('modificateursDeTouche', hitModifiers.modificateursDeTouche),
     clotures,

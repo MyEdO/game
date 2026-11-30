@@ -588,6 +588,7 @@ function herosDeLInterlude(p: Projection): Element[] {
   return [
     ligne('repit/semaines', t('ecran.repit.semaines', { semaines: itl.semaines, s: pluriel(itl.semaines) })),
     ...(itl.regional ? [ligne('repit/regional', t('ecran.repit.regional', { evenement: itl.regional.nom }))] : []),
+    ...(itl.achats ?? []).map((g) => boutonDuNoyau(`repit/achats/${g.id}`, g)),
     ...itl.heros.map((h): Entite => ({
       type: 'entite', id: `repit/${h.id}`, ton: h.restantes ? 'neutre' : 'alerte', nom: h.nom,
       elements: [
@@ -595,21 +596,28 @@ function herosDeLInterlude(p: Projection): Element[] {
         puce('px', t('ecran.repit.px'), String(h.px)),
         puce('bourse', t('ecran.repit.bourse'), formatMoney(h.bourse)),
         ...(h.evenement ? [puce('evenement', h.evenement.nom, null)] : []),
-        ...h.composition.map((c): Choix => ({
-          type: typeDuChoix(c.valeurs.length), id: c.axe, ton: 'neutre', libelle: c.libelle, focus: false, refus: null,
-          valeurs: c.valeurs.map((v, i) => boutonDeGeste(`${c.axe}/${i}`, avecCout(v.libelle, v.cout), v.geste, v.refus, v.choisie)),
-        })),
-        ...(h.pratiquer ? [boutonDuNoyau('pratiquer', h.pratiquer)] : []),
-        ...h.activites.map((a): Bouton | Choix => (a.cible
-          ? { type: typeDuChoix(a.gestes.length), id: a.id, ton: 'neutre', libelle: a.libelle, focus: false, refus: a.refus, valeurs: a.gestes.map((g, i) => boutonDeGeste(`${a.id}/${i}`, avecCout(g.libelle, g.cout), g.geste, g.refus)) }
-          : boutonDuNoyau(a.id, a.gestes[0]))),
-        formulaireDuNoyau(`depot/${h.id}`, t('ecran.repit.depot'), h.depot, h.depot.refus ? [] : [
-          saisieDeValeurs('genre', t('ecran.repit.genre'), h.depot.genres.map((g) => ({ ...g, libelle: t(`interlude.genre.${g.valeur}`) }))),
-          { type: 'saisieNombre', id: 'montant', ton: 'neutre', nom: 'montant', optionnel: false, libelle: t('ecran.repit.montant'), valeur: h.depot.pas, min: h.depot.pas, max: h.depot.max, pas: h.depot.pas },
-        ]),
+        ...(itl.achats === null ? gestesDActiviteDeLInterlude(h) : []),
       ],
     })),
-    ...(itl.depots.length ? [{ type: 'entite', id: 'repit/depots', ton: 'neutre', nom: t('ecran.repit.depots'), elements: itl.depots.map((d, i) => boutonDeGeste(String(i), libelleDuDepot(d), d.geste, d.refus)) } satisfies Entite] : []),
+    ...(itl.achats === null && itl.depots.length ? [{ type: 'entite', id: 'repit/depots', ton: 'neutre', nom: t('ecran.repit.depots'), elements: itl.depots.map((d, i) => boutonDeGeste(String(i), libelleDuDepot(d), d.geste, d.refus)) } satisfies Entite] : []),
+  ];
+}
+
+/** Les choix, les Activités jouées par leur verbe et le formulaire de dépôt d'un héros de l'interlude. */
+function gestesDActiviteDeLInterlude(h: NonNullable<Projection['interlude']>['heros'][number]): Element[] {
+  return [
+    ...h.composition.map((c): Choix => ({
+      type: typeDuChoix(c.valeurs.length), id: c.axe, ton: 'neutre', libelle: c.libelle, focus: false, refus: null,
+      valeurs: c.valeurs.map((v, i) => boutonDeGeste(`${c.axe}/${i}`, avecCout(v.libelle, v.cout), v.geste, v.refus, v.choisie)),
+    })),
+    ...(h.pratiquer ? [boutonDuNoyau('pratiquer', h.pratiquer)] : []),
+    ...h.activites.map((a): Bouton | Choix => (a.cible
+      ? { type: typeDuChoix(a.gestes.length), id: a.id, ton: 'neutre', libelle: a.libelle, focus: false, refus: a.refus, valeurs: a.gestes.map((g, i) => boutonDeGeste(`${a.id}/${i}`, avecCout(g.libelle, g.cout), g.geste, g.refus)) }
+      : boutonDuNoyau(a.id, a.gestes[0]))),
+    formulaireDuNoyau(`depot/${h.id}`, t('ecran.repit.depot'), h.depot, h.depot.refus ? [] : [
+      saisieDeValeurs('genre', t('ecran.repit.genre'), h.depot.genres.map((g) => ({ ...g, libelle: t(`interlude.genre.${g.valeur}`) }))),
+      { type: 'saisieNombre', id: 'montant', ton: 'neutre', nom: 'montant', optionnel: false, libelle: t('ecran.repit.montant'), valeur: h.depot.pas, min: h.depot.pas, max: h.depot.max, pas: h.depot.pas },
+    ]),
   ];
 }
 
@@ -1035,6 +1043,8 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
     case 'standing': return puce(`${cle}/standing/${i}`, t('ecran.standing'), libelleDuStatut(f.statut), null, ton);
     case 'trainDeVie': return puce(`${cle}/trainDeVie/${i}`, t('ecran.trainDeVie'), `−${formatMoney(fromBrass(-f.valeur))}`, null, ton);
     case 'px': return puce(`${cle}/px/${i}`, t('ecran.experience'), avecSigne(f.valeur), null, ton);
+    case 'planDInvention': return puce(`${cle}/planDInvention/${i}`, refLabel('trappings', { id: f.ouvrage }),
+      f.valeur === 1 ? avecSigne(f.bonus) : t('ecran.jet.echec'), null, ton);
     case 'effet': return puce(`${cle}/effet/${f.effet}/${i}`, t(`ecran.effet.${f.effet}`), avecSigne(f.valeur), null, ton);
     case 'prix': return puce(`${cle}/prix/${i}`, t(`ecran.prix.${f.sens}`), t('ecran.prix.pourcent', { variation: avecSigne(f.valeur) }), null, ton);
     case 'acquisition': return puce(`${cle}/acquisition/${i}`, libelleDeLObjetRecu(f.objet), avecSigne(f.valeur), null, ton);

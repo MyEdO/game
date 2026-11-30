@@ -188,6 +188,18 @@ Coût : 1. Test **Average (+2 SL) Animal Training**. Réussite : l'animal gagne 
 
 > « Make an **Average (+2 SL) Animal Training** Test. If successful, add one skill to your animal from the *Trained* Creature Trait (see page 363). » — `CRB 048 l.49`
 
+Le trait *Trained* indique entre parenthèses les aptitudes acquises avec *Animal Training*. Le livre permet d'en créer d'autres (« Feel free to create your own *Trained* skills. », `CRB 115 l.336`). Il en décrit neuf (`CRB 115 l.334-354`).
+
+- Avec **Broken**, l'animal ignore *Bestial* et gagne +2d10 Soc (`CRB 115 l.338`).
+- Avec **Drive**, il tire un véhicule ou un outil attelé (`CRB 115 l.340`).
+- Avec **Entertain**, il reçoit +10 aux Tests appropriés d'*Entertain*, *Perform* ou *Play* (`CRB 115 l.342`).
+- Avec **Fetch**, il apprend à rapporter. Cette aptitude est normalement réservée aux chiens et animaux similaires (`CRB 115 l.344`).
+- Avec **Guard**, il garde les lieux et gagne *Territorial* (`CRB 115 l.346`).
+- Avec **Home**, il revient chez lui s'il est relâché ou perdu (`CRB 115 l.348`).
+- Avec **Magic**, il ignore *Skittish* face à la magie (`CRB 115 l.350`).
+- Avec **Mount**, il accepte un cavalier. Certaines créatures exigent la Compétence appropriée du cavalier, par exemple *Ride (Griffon)* (`CRB 115 l.352`).
+- Avec **War**, il gagne +10 CC et peut ignorer *Skittish* face aux bruits forts (`CRB 115 l.354`).
+
 **Implémente :** [État calculé](../implemente.generated.md#5eactivitesanimal-training)
 
 ### Banking

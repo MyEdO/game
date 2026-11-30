@@ -3241,7 +3241,17 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "incidentDeBete",
+            "cible": "monture",
+            "skill": {
+              "id": "dressage",
+              "spec": "cheval"
+            },
+            "difficulty": "accessible"
+          }
+        ]
       },
       {
         "id": "eh-tu-as-renverse-ma-pinte",
@@ -3465,7 +3475,12 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "modificateurDuMarche",
+            "prixDesAlimentsPct": 20
+          }
+        ]
       },
       {
         "id": "meteo-radieuse",
@@ -3508,6 +3523,11 @@
           ]
         },
         "ops": [
+          {
+            "op": "modificateurDuMarche",
+            "prixDesAlimentsPct": 100,
+            "auLieuDuTirage": true
+          },
           {
             "op": "revenusInterdits",
             "classes": [
@@ -3828,7 +3848,16 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "incidentDeBete",
+            "cible": "animal",
+            "skill": {
+              "id": "soin-aux-animaux"
+            },
+            "difficulty": "intermediaire"
+          }
+        ]
       },
       {
         "id": "mise-a-sac",
@@ -4586,6 +4615,10 @@
         },
         "ops": [
           {
+            "op": "modificateurDuMarche",
+            "prixDesAlimentsPct": 50
+          },
+          {
             "op": "charDRBonus",
             "characteristic": "sociabilite",
             "bonus": -1,
@@ -4815,6 +4848,10 @@
         },
         "ops": [
           {
+            "op": "modificateurDuMarche",
+            "disponibiliteNonExotique": true
+          },
+          {
             "op": "charDRBonus",
             "characteristic": "sociabilite",
             "bonus": -1,
@@ -4843,6 +4880,11 @@
           ]
         },
         "ops": [
+          {
+            "op": "modificateurDuMarche",
+            "prixDesAlimentsPct": 100,
+            "auLieuDuTirage": true
+          },
           {
             "op": "revenusInterdits",
             "classes": [
@@ -4962,6 +5004,714 @@
       "key": {
         "dataset": "combat",
         "kind": "interlude-evenement-regional"
+      }
+    }
+  },
+  {
+    "id": "tableau-des-destinees-5e",
+    "type": "tables",
+    "label": "Tableau des Destinées (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "021",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "doomed",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "efe93606ada83f21"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 118,
+      "note": "CRB 021 l.205-224"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "id": "destinee-5e-01",
+        "min": 1,
+        "max": 3,
+        "label": "Destinée (1–3)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "01–03",
+              "col": "Dooming",
+              "sum": "77b802358d30fb80"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-04",
+        "min": 4,
+        "max": 6,
+        "label": "Destinée (4–6)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "04–06",
+              "col": "Dooming",
+              "sum": "e14234b3143fc3a2"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-07",
+        "min": 7,
+        "max": 9,
+        "label": "Destinée (7–9)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "07–09",
+              "col": "Dooming",
+              "sum": "2d2fd7202494b52b"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-10",
+        "min": 10,
+        "max": 12,
+        "label": "Destinée (10–12)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "10–12",
+              "col": "Dooming",
+              "sum": "3773534461a22733"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-13",
+        "min": 13,
+        "max": 15,
+        "label": "Destinée (13–15)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "13–15",
+              "col": "Dooming",
+              "sum": "a74265377778cf90"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-16",
+        "min": 16,
+        "max": 18,
+        "label": "Destinée (16–18)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "16–18",
+              "col": "Dooming",
+              "sum": "9584c850bff9ef59"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-19",
+        "min": 19,
+        "max": 21,
+        "label": "Destinée (19–21)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "19–21",
+              "col": "Dooming",
+              "sum": "4f0f01f939ceb6b2"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-22",
+        "min": 22,
+        "max": 24,
+        "label": "Destinée (22–24)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "22–24",
+              "col": "Dooming",
+              "sum": "9a28d5ee9a041f69"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-25",
+        "min": 25,
+        "max": 28,
+        "label": "Destinée (25–28)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "25–28",
+              "col": "Dooming",
+              "sum": "494beee7ce1305a8"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-29",
+        "min": 29,
+        "max": 31,
+        "label": "Destinée (29–31)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "29–31",
+              "col": "Dooming",
+              "sum": "76519d8644965545"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-32",
+        "min": 32,
+        "max": 34,
+        "label": "Destinée (32–34)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "32–34",
+              "col": "Dooming",
+              "sum": "b5b6b9af91e5d3f6"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-35",
+        "min": 35,
+        "max": 38,
+        "label": "Destinée (35–38)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "35–38",
+              "col": "Dooming",
+              "sum": "34c88741b6823384"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-39",
+        "min": 39,
+        "max": 41,
+        "label": "Destinée (39–41)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "39–41",
+              "col": "Dooming",
+              "sum": "c8cb754d1a8ec05c"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-42",
+        "min": 42,
+        "max": 44,
+        "label": "Destinée (42–44)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "42–44",
+              "col": "Dooming",
+              "sum": "9685af7b1b3c4dca"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-45",
+        "min": 45,
+        "max": 47,
+        "label": "Destinée (45–47)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "45–47",
+              "col": "Dooming",
+              "sum": "26972ffaa2430d1d"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-48",
+        "min": 48,
+        "max": 50,
+        "label": "Destinée (48–50)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "48–50",
+              "col": "Dooming",
+              "sum": "5ae7b247f9ed776a"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-51",
+        "min": 51,
+        "max": 52,
+        "label": "Destinée (51–52)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "51–52",
+              "col": "Dooming",
+              "sum": "b792d36d07580e96"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-53",
+        "min": 53,
+        "max": 55,
+        "label": "Destinée (53–55)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "53–55",
+              "col": "Dooming",
+              "sum": "4fe6a41d6654dd94"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-56",
+        "min": 56,
+        "max": 58,
+        "label": "Destinée (56–58)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "56–58",
+              "col": "Dooming",
+              "sum": "b871487b2ac8dfbc"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-59",
+        "min": 59,
+        "max": 62,
+        "label": "Destinée (59–62)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "59–62",
+              "col": "Dooming",
+              "sum": "c6ff6bac00d893c1"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-63",
+        "min": 63,
+        "max": 65,
+        "label": "Destinée (63–65)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "63–65",
+              "col": "Dooming",
+              "sum": "17e305cd0a5502c8"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-66",
+        "min": 66,
+        "max": 68,
+        "label": "Destinée (66–68)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "66–68",
+              "col": "Dooming",
+              "sum": "16a242aea594b913"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-69",
+        "min": 69,
+        "max": 71,
+        "label": "Destinée (69–71)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "69–71",
+              "col": "Dooming",
+              "sum": "c51741d449736115"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-72",
+        "min": 72,
+        "max": 74,
+        "label": "Destinée (72–74)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "72–74",
+              "col": "Dooming",
+              "sum": "6d0360b56b5f7baa"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-75",
+        "min": 75,
+        "max": 78,
+        "label": "Destinée (75–78)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "75–78",
+              "col": "Dooming",
+              "sum": "2c658317b7765990"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-79",
+        "min": 79,
+        "max": 81,
+        "label": "Destinée (79–81)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "79–81",
+              "col": "Dooming",
+              "sum": "cb9c0fa113b1c26a"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-82",
+        "min": 82,
+        "max": 84,
+        "label": "Destinée (82–84)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "82–84",
+              "col": "Dooming",
+              "sum": "b418b026c04205b9"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-85",
+        "min": 85,
+        "max": 87,
+        "label": "Destinée (85–87)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "85–87",
+              "col": "Dooming",
+              "sum": "32775199f3c48380"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-88",
+        "min": 88,
+        "max": 91,
+        "label": "Destinée (88–91)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "88–91",
+              "col": "Dooming",
+              "sum": "bb8644f686ff81d9"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-92",
+        "min": 92,
+        "max": 94,
+        "label": "Destinée (92–94)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "92–94",
+              "col": "Dooming",
+              "sum": "2fd3b8993b9431f0"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-95",
+        "min": 95,
+        "max": 97,
+        "label": "Destinée (95–97)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "95–97",
+              "col": "Dooming",
+              "sum": "cbc5400cd59419f9"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "destinee-5e-98",
+        "min": 98,
+        "max": 100,
+        "label": "Destinée (98–100)",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "doomed",
+              "secOcc": 1,
+              "row": "98–00",
+              "col": "Dooming",
+              "sum": "bf16de70a2e32917"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ],
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "tirer-une-destinee-5e"
       }
     }
   },
@@ -5243,7 +5993,11 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "rabaisDIntermede"
+          }
+        ]
       },
       {
         "id": "pedlar",
@@ -5357,7 +6111,78 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "money",
+            "atLeast": {
+              "silver": 1
+            }
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Se faire prédire l’avenir (1 pa)",
+            "oui": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": -12
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "talent",
+                    "id": "destinee-5e"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rollTable",
+                          "table": {
+                            "id": "tableau-des-destinees-5e"
+                          },
+                          "memoriser": "destinee"
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "grantTalent",
+                          "talent": {
+                            "id": "destinee-5e"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "id": "arcane-auction",

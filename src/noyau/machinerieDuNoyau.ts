@@ -146,7 +146,7 @@ export interface MachinerieDuNoyau {
   /** Réaffecte le propriétaire (succession, don, vente). */
   transmettreLaPossession: (uid: IdDePossession, newOwnerId: IdDeHeros) => void;
   /** Ajoute un trait appris (`learnedTraits`, nature `bete`). */
-  apprendreLeTrait: (uid: IdDePossession, traitId: string) => void;
+  apprendreLeTrait: (uid: IdDePossession, traitId: string, valeur?: number) => void;
   // ── Tirage ──
   /** Réensemence le RNG de combat (déterminisme des tests + future coop réseau). */
   ensemencerLeTirage: (seed: number) => void;

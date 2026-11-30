@@ -6,7 +6,7 @@ import { nommerChamps, nommerNoeud } from '../grammaire/meta';
  * `scene ⇄ effets` n'ait pas lieu — la scène porte des Flows, les effets portent des cases).
  */
 import { z } from 'zod';
-import { talentRefSchema, traitPoseDeSceneSchema } from '../grammaire/reference';
+import { specialisationDeDressageSchema, talentRefSchema, traitPoseDeSceneSchema } from '../grammaire/reference';
 import { refOuSpec, refs, type PorteeLocale, type RefDesignee } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeCle } from '../grammaire/collection-cle';
@@ -88,6 +88,7 @@ export const customStatblockSchema = nommerChamps(z.strictObject({
   talents: listeSansCle(z.array(talentRefSchema)).optional(),
   /** AA/MDG 12 : un affût servi, sans réaction de combat ni tour propre (`isInanimate`). */
   inert: z.boolean().optional(),
+  specialisationDeDressage: specialisationDeDressageSchema.optional(),
   /** #143 : propagé au spawn (`Combatant.followsCharacterRules`, `engine/relations.ts`). */
   followsCharacterRules: z.boolean().optional(),
-}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, char: { label: "caractéristiques" }, traits: { label: "Traits" }, size: { label: "Taille"  }, groups: { label: "groupes" , texte: { regime: "technique"} }, spells: { label: "sorts" , texte: { regime: "technique"} }, skills: { label: "Compétences" }, talents: { label: "Talents" }, inert: { label: "inerte" }, followsCharacterRules: { label: "règles de personnage" } });
+}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, char: { label: "caractéristiques" }, traits: { label: "Traits" }, size: { label: "Taille"  }, groups: { label: "groupes" , texte: { regime: "technique"} }, spells: { label: "sorts" , texte: { regime: "technique"} }, skills: { label: "Compétences" }, talents: { label: "Talents" }, inert: { label: "inerte" }, specialisationDeDressage: { label: "Spécialisation du dresseur", texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, followsCharacterRules: { label: "règles de personnage" } });

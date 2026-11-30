@@ -5,6 +5,7 @@
  * navires/immeubles) : aucun mirroir, aucune copie par kind.
  */
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
+import { findTraitById } from '../data';
 import type { Combatant } from '../engine/types';
 import { idDuCatalogue, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete, type RefusDEmbarquement } from '../engine/possession';
 import { betesQuiPeuventLePorter, heroCombatMount } from '../engine/mountTravel';
@@ -96,7 +97,9 @@ interface RegleDeGeste<G extends GesteDePossession> {
   autreBout?: (p: Possession, s: EtatDesPossessions, geste: G) => Possession | undefined;
 }
 
-function hoteDe(p: Possession, s: EtatDesPossessions): Possession | undefined {
+type EtatDAcces = Pick<EtatDesPossessions, 'possessions' | 'lieu'>;
+
+function hoteDe(p: Possession, s: EtatDAcces): Possession | undefined {
   const l = p.location;
   return l.kind === 'embarquee' ? s.possessions.find((h) => h.uid === l.hostUid && !h.destroyed) : undefined;
 }
@@ -153,7 +156,7 @@ const proprietaire = (p: Possession, s: EtatDesPossessions): Combatant => s.part
 /** La possession `chose` est-elle là où est le groupe ? Avec le groupe, au lieu courant, ou embarquée sur un
  *  hôte qui l'est lui-même. `null` = oui ; sinon la raison. Condition PARTAGÉE de tout geste qui déplace
  *  une possession entre le groupe et un autre endroit. */
-function refusDAcces(s: EtatDesPossessions, chose: Possession | undefined, vus: ReadonlySet<string> = new Set()): string | null {
+export function refusDAcces(s: EtatDAcces, chose: Possession | undefined, vus: ReadonlySet<string> = new Set()): string | null {
   if (!chose) return t('pos.introuvable');
   if (vus.has(chose.uid)) return t('pos.ailleurs', { chose: possessionLabel(chose) });
   const ici = chose.location.kind === 'avec-le-groupe'
@@ -262,16 +265,26 @@ const sansLeDrapeau = (b: Possession & { nature: 'bete' }): Possession => {
 export function cederLaPossession(get: Get, set: Set, uid: string): void {
   const refus = refusGestePossession(get(), uid, { kind: 'abandonner' });
   if (refus) return void refuserGeste(get, set, refus);
+  detruireLaPossession(set, uid);
+}
+
+/** La possession est définitivement perdue, après verdict du geste ou de l'événement. */
+export function detruireLaPossession(set: Set, uid: string): void {
   set((s) => ({ possessions: s.possessions.map((p) => (p.uid === uid ? { ...p, destroyed: true } : p)) }));
 }
 
 /** Ajoute un trait appris (`learnedTraits`, nature `bete` uniquement — LDB 23 → LDB 85, dresse-*). */
-export function apprendreLeTrait(_get: Get, set: Set, uid: string, traitId: string): void {
+export function apprendreLeTrait(_get: Get, set: Set, uid: string, traitId: string, valeur?: number): void {
+  const tire = findTraitById(traitId)?.bonusDeCaracteristiqueAppris !== undefined;
+  if (tire && valeur === undefined) return;
   set((s) => ({
     possessions: s.possessions.map((p) => {
-      if (p.uid !== uid || p.nature !== 'bete') return p;
-      const learnedTraits = p.learnedTraits?.includes(traitId) ? p.learnedTraits : [...(p.learnedTraits ?? []), traitId];
-      return { ...p, learnedTraits };
+      if (p.uid !== uid || p.nature !== 'bete' || p.destroyed || profilDeLaBete(p).traits.some((t) => t.id === traitId)) return p;
+      return {
+        ...p,
+        learnedTraits: [...(p.learnedTraits ?? []), traitId],
+        ...(tire && valeur !== undefined && { valeursDesTraitsAppris: { ...p.valeursDesTraitsAppris, [traitId]: valeur } }),
+      };
     }),
   }));
 }
@@ -302,6 +315,6 @@ export function creerActionsDesPossessions(get: Get, set: Set) {
     monterLaBete: (possessionUid) => monterLaBete(get, set, possessionUid),
     quitterLaSelle: (possessionUid) => quitterLaSelle(get, set, possessionUid),
     cederLaPossession: (possessionUid) => cederLaPossession(get, set, possessionUid),
-    apprendreLeTrait: (uid, traitId) => apprendreLeTrait(get, set, uid, traitId),
+    apprendreLeTrait: (uid, traitId, valeur) => apprendreLeTrait(get, set, uid, traitId, valeur),
   } satisfies FabriqueDuNoyau;
 }

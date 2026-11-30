@@ -882,8 +882,12 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
       expect(variantes).toHaveLength(3);
       expect(choixDuNoeud(variantes?.find((v) => v.libelle === 'Cible désignée')?.noeud)?.map((c) => c.valeur)).toContain('victime');
     }
-    const horsObjet = ['zone/crossTest/gate<kind=partyDead>/who', 'zone/onCross/0<op=condition>/resolveWindow', 'zone/onCross/0<op=navireMod>/jusqua'];
+    const horsObjet = ['zone/onCross/0<op=condition>/resolveWindow', 'zone/onCross/0<op=navireMod>/jusqua'];
     expect(horsObjet.map((c) => saisies.get(`${c}<forme=0>`)), 'la variante hors objet se choisit parmi ses valeurs').toEqual(horsObjet.map(() => 'choix'));
+    const donnee = zone({ crossTest: { characteristic: 'force', gate: { kind: 'partyDead', who: 'any' } } });
+    const selecteur = champ(formulaireDe('zone', donnee, CADRE_VIDE), donnee, 'crossTest', 'gate', 'who');
+    const scalaire = unionDuNoeud(selecteur.noeud)?.variantes.find((v) => v.cle === '0');
+    expect(choixDuNoeud(scalaire?.noeud)?.map((c) => c.valeur)).toEqual(expect.arrayContaining(['any', 'all']));
   });
 
   it('les modes d’une route se choisissent ; ses billets et sa vitesse, l’apparence des objets du profil d’un PNJ s’ajoutent par clé posée ; ses dotations et le choix d’une spécialisation se choisissent par variante nommée (#3606 L6)', () => {

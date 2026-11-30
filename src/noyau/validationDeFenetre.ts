@@ -35,7 +35,12 @@ export type ValidationsDeFenetre = { readonly [F in FenetreAValider]: () => void
  *  (`semaineAReprendre`), le Round de bataille dont le Test spectaculaire reste à jouer (`fermetureDuRoundSuivant`). */
 export const FERMETURES_DE_LA_VALIDATION: { readonly [F in FenetreAValider]?: (s: Jeu) => FermetureDuJet | null } = {
   repos: (s) => (noteDAubergeCouverte(s) ? null : 'noteNonCouverte'),
-  interlude: (s) => (interludeDrawPending(s) ? 'evenementsATirer' : null),
+  interlude: (s) => {
+    if (interludeDrawPending(s)) return 'evenementsATirer';
+    const cascade = s.pendingCascade?.purpose;
+    return s.merchant || cascade === 'interlude' || (s.interlude?.phase === 'achats' && cascade === 'test')
+      ? 'actionEngagee' : null;
+  },
   marchand: (s) => (s.merchant?.pendingDistribution?.length ? null : 'rienARepartir'),
   finDeSeance: seanceDuChapitre,
   activitesEnMer: (s) => {

@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { findEffectTableById } from '../data/effectTables';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import type { Id } from '../data/schemas/grammaire/ref';
+import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { deFixe } from '../engine/dice.testkit';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { fromBrass, toBrass } from '../engine/money';
+import { demandesDeDes, type GameOp } from '../engine/ops';
+import { ouvrirLeBanc } from './banc.testkit';
+import { tableStepDef } from './cascade';
+import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
+import { poseSansEffet } from './interlude.testkit';
+import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+
+const TALENT = 'destinee-5e';
+const TABLE = 'tableau-des-destinees-5e';
+const PRECEDENTE = 'destinee-5e-01';
+const NOUVELLE = 'destinee-5e-98';
+
+const poserLeDe: PoseDe = (e) => e.kind === 'evenementDInterlude' ? 52 : poseSansEffet(e);
+
+function bancDeLaPredictrice(brass: number, avecDestinee = false) {
+  const combattant = combattantDeTest({
+    id: 'h', label: 'Héros de test', kind: 'heros', progression: '5e',
+    ...(avecDestinee ? { talents: [{ talentId: TALENT, times: 1 }], destinee: PRECEDENTE } : {}),
+  });
+  const h = withBourseMoney(combattant, fromBrass(brass), idsDeTest);
+  const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { party: [h] } });
+  const courant = () => {
+    const cascade = banc.getState().pendingCascade;
+    return cascade?.participants[cascade.cursor];
+  };
+  banc.actions.ouvrirLInterlude(1);
+  for (let i = 0; i < 6 && courant() && courant()?.kind !== 'choixDeFlux'; i++) {
+    avanceEtapeCascade(banc.getState, poserLeDe);
+  }
+  return { banc, courant, hero: () => banc.getState().party[0], bourse: () => toBrass(bourseOf(banc.getState().party[0])) };
+}
+
+describe('Soothsayer (CRB 047 l.53)', () => {
+  it('un héros qui refuse garde sa bourse et son talent inchangés', () => {
+    const { banc, courant, hero, bourse } = bancDeLaPredictrice(12);
+    expect(courant()?.kind).toBe('choixDeFlux');
+    const etapes = draineEtapes(banc.getState, 20, poserLeDe, () => 'non');
+    expect(etapes.some((e) => e.kind === 'operationsDe')).toBe(false);
+    expect(bourse()).toBe(12);
+    expect(hero().talents).toEqual([]);
+    expect(hero().destinee).toBeUndefined();
+  });
+
+  it('la bourse personnelle insuffisante ne donne ni choix ni talent', () => {
+    const { banc, hero, bourse } = bancDeLaPredictrice(11);
+    const etapes = draineEtapes(banc.getState, 20, poserLeDe);
+    expect(etapes.some((e) => e.kind === 'operationsDe' || e.kind === 'choixDeFlux')).toBe(false);
+    expect(bourse()).toBe(11);
+    expect(hero().talents).toEqual([]);
+  });
+
+  it('une pistole achète le talent 5e à un héros sans ce talent, sans jet de table', () => {
+    const { banc, courant, hero, bourse } = bancDeLaPredictrice(12);
+    expect(courant()?.kind).toBe('choixDeFlux');
+    const etapes = draineEtapes(banc.getState, 20, poserLeDe, () => 'oui');
+    expect(etapes.some((e) => e.kind === 'operationsDe')).toBe(false);
+    expect(bourse()).toBe(0);
+    expect(hero().talents?.map((t) => t.talentId)).toEqual([TALENT]);
+    expect(hero().destinee).toBeUndefined();
+  });
+
+  it('la rangée posée à la fenêtre remplace la précédente et traverse la sauvegarde', () => {
+    const { banc, courant, hero, bourse } = bancDeLaPredictrice(24, true);
+    expect(courant()?.kind).toBe('choixDeFlux');
+    avanceEtapeCascade(banc.getState, poserLeDe, () => 'oui');
+    const etape = courant();
+    expect(etape).toMatchObject({ kind: 'operationsDe', actorId: 'h', table: { tableId: TABLE } });
+    expect(hero().destinee).toBe(PRECEDENTE);
+
+    const prediction = findEffectTableById(TABLE).entries.find((r) => r.id === NOUVELLE)?.desc;
+    expect(prediction).toBeTruthy();
+    banc.actions.jetImposerLeResultat('cascadeTirage', 100, etape!.id);
+    expect(courant()).toMatchObject({
+      table: { result: { id: NOUVELLE, roll: 100, lines: [prediction] } },
+      stake: { key: { entryCategory: 'effectTableRows', entryId: NOUVELLE } },
+    });
+    expect(hero().destinee).toBe(PRECEDENTE);
+    banc.actions.jetValider('cascade');
+    draineEtapes(banc.getState, 20, poserLeDe);
+    expect(bourse()).toBe(12);
+    expect(hero().talents?.map((t) => t.talentId)).toEqual([TALENT]);
+    expect(hero().destinee).toBe(NOUVELLE);
+    expect(banc.getState().journal).toContainEqual(expect.objectContaining({
+      sorte: 'donnee', cible: { category: 'effectTableRows', id: NOUVELLE }, detail: { nature: 'destinee', nom: 'Héros de test' },
+    }));
+
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    expect(hero().destinee).toBe(NOUVELLE);
+  });
+});
+
+describe('La porte d’une table d’effets à rangées identifiées', () => {
+  it('autorise la mémorisation sur une référence à rangées identifiées et enjeu', () => {
+    const id = 'fx-table-identifiee' as Id<'table'>;
+    const idSansIdentite = 'fx-table-anonyme' as Id<'table'>;
+    const idSansEnjeu = 'fx-table-sans-enjeu' as Id<'table'>;
+    const rang = { min: 1, max: 6, label: 'Issue unique', ops: [] };
+    const table = {
+      type: 'tables' as const, id, label: 'Table nommée',
+      enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } } as const,
+      die: { n: 1, sides: 6 }, entries: [{ ...rang, id: 'fx-table-identifiee-unique' }],
+    };
+    const catalogue = catalogueAvec({ 'tables.json': [
+      table,
+      { ...table, id: idSansIdentite, entries: [rang] },
+      { ...table, id: idSansEnjeu, enjeu: undefined },
+    ] });
+    const lire = (donnee: unknown) => parserSousCatalogue(gameOpSchema, donnee, catalogue);
+    const memoriser = (idDeTable: Id<'table'>) => ({ op: 'rollTable', table: { id: idDeTable }, memoriser: 'destinee' });
+    expect(lire(memoriser(id)).success).toBe(true);
+    expect(lire(memoriser(idSansIdentite)).success).toBe(false);
+    expect(lire(memoriser(idSansEnjeu)).success).toBe(false);
+    expect(lire({ op: 'rollTable', die: { n: 1, sides: 6 }, entries: [{ min: 1, max: 6, ops: [] }], memoriser: 'destinee' }).success).toBe(false);
+  });
+
+  it('reprend le dé, l’enjeu et le résultat nommés par un autre document', () => {
+    const id = 'fx-table-d-issues' as Id<'table'>;
+    const enjeu = { key: { dataset: 'combat', kind: 'interlude-evenement' } } as const;
+    const catalogue = catalogueAvec({ 'tables.json': [{
+      type: 'tables', id, label: 'Table de test', enjeu, die: { n: 1, sides: 6 },
+      entries: [{ id: 'fx-table-d-issues-unique', min: 1, max: 6, label: 'Issue unique', ops: [] }],
+    }] });
+    const op: GameOp = { op: 'rollTable', table: { id }, mod: 1, addNegativeSL: true, extraRollsPerStep: 1 };
+    const ctx = { idNeuf: idsDeTest, rng: deFixe(1), catalogue, sl: -2, overcastDurationSteps: 3, chosenTableRolls: 1 };
+    const demandes = demandesDeDes([op], combattantDeTest(), ctx);
+    expect(demandes.map((d) => d.table)).toEqual(Array.from({ length: 2 }, () => ({ tableId: id, mod: 3, enjeu })));
+    expect(new Set(demandes.map((d) => d.cle)).size).toBe(2);
+    const banc = ouvrirLeBanc({ catalogue });
+    expect(tableStepDef(id, banc.getState().catalogue)).toMatchObject({
+      die: { n: 1, sides: 6 },
+      rows: [{ id: 'fx-table-d-issues-unique' }],
+      entryCategory: 'effectTableRows',
+    });
+  });
+});

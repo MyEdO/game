@@ -20,6 +20,7 @@ import { effectifDeLaCompagnie, membreParId, type EtatDesCompagnies } from './co
 import type { IdDeCompagnie } from './designations';
 import { t, type MsgKey } from '../i18n';
 import { nomDe } from '../engine/nom';
+import { tableTotale } from '../lib/tableTotale';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { activitesNettes } from './verdictsDInterlude';
 
@@ -60,7 +61,7 @@ export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etat
 
 /** `condCtx` d'un état lu : forme PURE, pour un verdict sur un état. */
 export function conditionCtxDe(s: EtatDesConditions): ConditionCtx {
-  const activites = s.interlude ? Object.fromEntries(Object.keys(s.interlude.perHero).map((id) => [id, activitesNettes(s, id)])) : undefined;
+  const activites = s.interlude ? tableTotale(Object.keys(s.interlude.perHero), (id) => activitesNettes(s, id)) : undefined;
   return conditionCtx({ flags: s.flags, gameTime: s.gameTime, party: s.party, money: totalDesBourses(s.party), etats: s.etats, activites });
 }
 

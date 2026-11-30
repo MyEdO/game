@@ -1,4 +1,7 @@
 import type { IconId } from '../data/schemas/icons';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schemas/catalogue/effectTables';
+import { findTableEntry } from '../engine/tables';
 import { libelleEffet, type Effect, type Flow } from '../data/schemas/defs-scenes/effets';
 import { cibleDeFeuilleSchema } from '../data/schemas/grammaire/mecanique';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -158,6 +161,7 @@ import { bus, EVT } from './bus';
 import { distanceDeContact } from './monde/footprint';
 import {
   type CascadeApplier,
+  type TableStepDef,
   pushStep,
   sequenceDuPiloteAContexteHorsCombat,
   startCascade,
@@ -167,7 +171,7 @@ import {
   libererLesPnjsHeberges,
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
-import { choiceStep, rollStep, hostStep, idDansLaSequence, monoStep, openBand, openChoice, openSequence, pousseSi, pushDie } from './rollSeam';
+import { choiceStep, rollStep, hostStep, idDansLaSequence, monoStep, openBand, openChoice, openSequence, pousseSi, pushDie, tableStep } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { refusDeLaPoursuite, startGroundPursuit } from './pursuitFlow';
 import { sourceExposureMod, autoExposureMods, drawWaterDisease, isWounded } from '../engine/waterExposure';
@@ -683,14 +687,11 @@ function refuserSiNonRebatissable(ctx: OpsCtx): void {
  * (`engine/ops`), donc rien ne se perd en silence.
  */
 function ouvrirDesDOps(set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx, demande: DemandeDe, groupe?: string): void {
-  pushDie(set, {
+  const spec = {
     id: `operationsDe-${cible.id}-${demande.cle}`,
     kind: 'operationsDe',
     label: demande.libelle,
-    icon: 'journal/chute',
-    spec: demande.spec,
     actorId: cible.id,
-    ...(demande.unite ? { unite: demande.unite } : {}),
     meta: {
       differeLaSuite: true,
       operationsDe: ops,
@@ -698,7 +699,14 @@ function ouvrirDesDOps(set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx,
       ...(groupe ? { opsDeGroupe: groupe } : {}),
       opsDeCtx: porterOpsCtx(ctx),
     },
-  }, revealPurpose('sequence', false));
+  } as const;
+  const purpose = revealPurpose('sequence', false);
+  if (demande.table) {
+    const { enjeu, ...table } = demande.table;
+    pushStep(set, (i) => tableStep({ ...spec, id: `${spec.id}-${i}`, icon: 'navigation/des', table, stake: enjeu }), purpose);
+    return;
+  }
+  pushDie(set, { ...spec, icon: 'journal/chute', spec: demande.spec, ...(demande.unite ? { unite: demande.unite } : {}) }, purpose);
 }
 
 /**
@@ -2921,8 +2929,29 @@ export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, 'operationsDe', 'operati
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
 
+function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
+  const tables = new Map<string, TableStepDef>();
+  for (const entree of collectionDuCatalogue('effectTables', cat)) {
+    const t = findEffectTableById(entree.id, cat);
+    const issue = issueDeTable(t);
+    if (!issue) continue;
+    tables.set(t.id, {
+      label: t.label,
+      die: effectTableDie(t.id, cat),
+      rows: issue.entries,
+      lines: (roll) => {
+        const rangee = findTableEntry(issue.entries, roll);
+        return [rangee.desc ?? rangee.label ?? rangee.id];
+      },
+      entryCategory: 'effectTableRows',
+    });
+  }
+  return tables;
+}
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
+  famillesTirables: [tablesDeLOperation],
   appliers: {
     ...tableTotale(WATER_EXPOSURE_KINDS, () => appliquerLExpositionHydrique),
     /**
@@ -2936,7 +2965,7 @@ export const TABLES = {
      */
     operationsDe: (get, set, step, hero, sctx) => {
       const ops = opsDeLEtape(step);
-      if (!ops || !step.de?.result) return;
+      if (!ops || (!step.de?.result && !step.table?.result)) return;
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
       if (!hero) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: {} });
@@ -2945,8 +2974,9 @@ export const TABLES = {
       const des = new Map<string, number>();
       for (const s of sctx.steps.slice(0, sctx.index + 1)) {
         const cle = s.meta?.opsDeCle;
-        if (groupeDe(s) !== groupe || typeof cle !== 'string' || !s.de?.result) continue;
-        des.set(cle, s.de.result.total);
+        const valeur = s.de?.result?.total ?? s.table?.result?.roll;
+        if (groupeDe(s) !== groupe || typeof cle !== 'string' || valeur === undefined) continue;
+        des.set(cle, valeur);
       }
       const reste = demandesDeDes(ops, hero, ctx).filter((d) => !des.has(d.cle));
       if (reste.length) { ouvrirDesDOps(set, hero, ops, ctx, reste[0], groupe); return; }

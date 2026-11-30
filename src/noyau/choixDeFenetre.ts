@@ -36,6 +36,8 @@ import {
 } from '../engine/activities';
 import { describeQuality } from '../engine/qualities/describe';
 import { libelleDePsy } from '../engine/psych/ciblage';
+import { possessionLabel } from '../engine/possession';
+import { ciblesDeDressage } from './dressageDInterlude';
 import { fromBrass, type Money } from '../engine/money';
 import { interludeCatalog } from './interludeFlow';
 import {
@@ -50,7 +52,7 @@ import type { IdDeHeros, IdDeRangee } from './designations';
 import { herosDeLaSeance, type AxeDuGroupe, type AxeDuHerosDeLaSeance } from './partyFlow';
 import {
   BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, barterRefusal, catalogEntryOf, contexteDAchat, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer,
-  lignesDAchat, optionsDeTroc, refusDeMarchandage, refusDuPayeur, refusDeRecherche, refusDeRefusDuMarche, sellRefusal, type MerchantState, type ModeDeMarche,
+  articlesAuRabaisDIntermede, lignesDAchat, optionsDeTroc, titulairesDuRabaisDIntermede, refusDeMarchandage, refusDuPayeur, refusDeRecherche, refusDeRefusDuMarche, sellRefusal, type MerchantState, type ModeDeMarche,
 } from './merchantFlow';
 import { findTrappingById } from '../data/index';
 import { couchagesDeLaNuit, dormeurDuRepos, foodOptions, nourrituresDeTroupe } from './restFlow';
@@ -189,7 +191,7 @@ const aPlanifier = (r: ActivityResolver | undefined, h: Combatant): boolean => r
 /** Une cible de l'Activité composée : l'Activité que `lue` retient, chacune de `liste` sur son héros, sa valeur et son nom. */
 interface CibleDeLaComposition<T> {
   lue: (resolver: ActivityResolver | undefined, h: Combatant) => boolean;
-  liste: (h: Combatant, def: ActivityDef) => readonly T[];
+  liste: (h: Combatant, def: ActivityDef, s: Jeu, c: CompositionDActivite) => readonly T[];
   valeur: (x: T) => string;
   libelle: (x: T) => string;
 }
@@ -197,10 +199,10 @@ interface CibleDeLaComposition<T> {
  *  refus (`refusDeLaValeur`). */
 const valeursDeLaCible = <T>(axe: AxeDuBrouillon, c: CibleDeLaComposition<T>) => (s: Jeu, pid: IdDeHeros | undefined): ValeurDuReglage[] => {
   const lu = composee(s, pid, c.lue);
-  return lu ? c.liste(lu.h, lu.def).map((x) => ouverte(c.valeur(x), c.libelle(x), refusDeLaValeur(s, lu.h.id, lu.c, axe, c.valeur(x)))) : [];
+  return lu ? c.liste(lu.h, lu.def, s, lu.c).map((x) => ouverte(c.valeur(x), c.libelle(x), refusDeLaValeur(s, lu.h.id, lu.c, axe, c.valeur(x)))) : [];
 };
 /** Le choix de la cible `cle` de l'Activité composée du catalogue (`duCatalogue`). */
-const cibleDuCatalogue = <T>(axe: 'objet' | 'sort' | 'traitPsychologique', cle: keyof CompositionDActivite['cibles'], c: Omit<CibleDeLaComposition<T>, 'lue'>) =>
+const cibleDuCatalogue = <T>(axe: 'objet' | 'sort' | 'traitPsychologique' | 'animal' | 'discipline', cle: keyof CompositionDActivite['cibles'], c: Omit<CibleDeLaComposition<T>, 'lue'>) =>
   reglage('interlude', axe, valeursDeLaCible(axe, { ...c, lue: duCatalogue }), (s, pid) => composee(s, pid, duCatalogue)?.c.cibles[cle] ?? null);
 
 /** Ce que coûte une valeur : des PX, ou un prix. */
@@ -223,7 +225,7 @@ const SORT = aCout({ lue: duCatalogue, liste: (h: Combatant, def: ActivityDef) =
 /** Ce que coûte chaque valeur de la cible `c`, par sa valeur, au héros `pid` qui compose l'Activité qu'elle vise. */
 const coutsDe = <T>(c: CibleACout<T>) => (s: Jeu, pid: IdDeHeros): ReadonlyMap<string, CoutDeLaValeur> => {
   const lu = composee(s, pid, c.lue);
-  return new Map(lu ? c.liste(lu.h, lu.def).map((x) => [c.valeur(x), c.cout(x)] as const) : []);
+  return new Map(lu ? c.liste(lu.h, lu.def, s, lu.c).map((x) => [c.valeur(x), c.cout(x)] as const) : []);
 };
 /** Un Atout ou un Défaut d'Artisanat, nommé. */
 const qualite = (id: string): ValeurDuReglage => ouverte(id, garanti(describeQuality({ id }), id, 'qualité d’artisanat').label);
@@ -354,6 +356,16 @@ export const OUVERTS_DU_CHOIX = {
       const { total } = devisDuPanier(m, contexteDAchat(s, m));
       return [ouverte(null, t('valeur.payeur.groupe')), ...herosHorsScene(s).map((h) => ouverte(h.id, nomDuMembre(s, h), refusDuPayeur(h, total)))];
     }, (s) => s.merchant?.payeur ?? null),
+    beneficiaireDuRabais: aLEchoppe('beneficiaireDuRabais', (s) => {
+      const titulaires = titulairesDuRabaisDIntermede(s);
+      return titulaires.length
+        ? [ouverte(null, t('valeur.rabais.aucun')), ...titulaires.map((h) => ouverte(h.id, nomDuMembre(s, h)))]
+        : [];
+    }, (s) => s.merchant?.selectionRabais?.beneficiaireId ?? null),
+    articleAuRabais: aLEchoppe('articleAuRabais', (s, m) => {
+      const articles = articlesAuRabaisDIntermede(s, m);
+      return articles.length ? [ouverte(null, t('valeur.rabais.aucun')), ...articles.map(article)] : [];
+    }, (s) => s.merchant?.selectionRabais?.articleId ?? null),
     payer: aLEchoppe('payer', (s, m) => [ouverte(true, libelleDuChoix('marchand', 'payer'), devisDuPanier(m, contexteDAchat(s, m)).refus)]),
     vendre: aLEchoppe('vendre', (s, m) => [ouverte(true, libelleDuChoix('marchand', 'vendre'), devisDeVente(m, s, objetDuNarratif(s.campaignNarratif)).refus)]),
     refuser: aLEchoppe('refuser', (_s, m) => MODES_DE_MARCHE.map((mode) => duMarche(mode, refusDeRefusDuMarche(m, mode)))),
@@ -433,6 +445,15 @@ export const OUVERTS_DU_CHOIX = {
     objet: cibleDuCatalogue('objet', 'itemUid', { liste: (h, def) => { const { armes, artefacts } = ciblesDActivite(h, def); return [...armes, ...artefacts]; }, valeur: (i) => i.uid, libelle: (i) => i.label }),
     sort: cibleDuCatalogue('sort', 'spellId', SORT),
     traitPsychologique: cibleDuCatalogue('traitPsychologique', 'traitPsy', { liste: (h, def) => ciblesDActivite(h, def).traitsPsy, valeur: (x) => x.cle, libelle: (x) => libelleDePsy(x.trait.type, x.trait.cible) }),
+    animal: cibleDuCatalogue('animal', 'animalUid', {
+      liste: (h, def, s) => (def.resolver === 'dressageAnimal' ? ciblesDeDressage(s, h).map((x) => x.bete) : []),
+      valeur: (bete) => bete.uid, libelle: possessionLabel,
+    }),
+    discipline: cibleDuCatalogue('discipline', 'disciplineId', {
+      liste: (h, def, s, c) => (def.resolver === 'dressageAnimal'
+        ? ciblesDeDressage(s, h).find((x) => x.bete.uid === c.cibles.animalUid)?.disciplines ?? [] : []),
+      valeur: (d) => d.id, libelle: (d) => d.label,
+    }),
     pratiquer: reglage('interlude', 'pratiquer', (s, pid) => {
       const lu = composee(s, pid, () => true);
       return lu ? [ouverte(true, libelleDuChoix('interlude', 'pratiquer'), refusDeLaComposition(s, lu.h.id, lu.c))] : [];

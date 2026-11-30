@@ -111,6 +111,7 @@ describe('statusIncome — « Gagner de l’argent grâce au Statut » (LDB 08 l
 // ── Catalogues UI (sélecteurs alimentés par la donnée — audit POC→produit) ──────────────────
 import { craftSpecOf, craftCatalog, learnableTalents, learnOptionOf, orderBlockOf, orderCatalog, tutorCostRange, metierOf } from './activities';
 import { createHero } from './character';
+import { combattantDeTest } from './combattantDeTest.testkit';
 import { findTrappingById, skillInstanceLabel, talentConcrete, talents, trappings } from '../data';
 import { priceToMoney } from './money';
 import { desEnSuite } from './dice.testkit';
@@ -214,6 +215,17 @@ describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.
     for (const { id } of talents) expect(learnOptionOf(hero, id), id).toEqual(liste.find((o) => o.id === id));
     expect(talents.filter(({ id }) => !learnOptionOf(hero, id)).length, 'témoin : des Talents hors liste').toBeGreaterThan(0);
     expect(learnOptionOf(hero, 'talent-inconnu')).toBeUndefined();
+  });
+  it.each([
+    { progression: undefined, offerte: 'destinee', refusee: 'destinee-5e' },
+    { progression: '5e' as const, offerte: 'destinee-5e', refusee: 'destinee' },
+  ])('apprentissage de $offerte et refus de sa jumelle $refusee', ({ progression, offerte, refusee }) => {
+    const h = combattantDeTest({ kind: 'heros', progression });
+    expect(learnOptionOf(h, offerte)?.id).toBe(offerte);
+    expect(learnOptionOf(h, refusee)).toBeUndefined();
+    const ids = learnableTalents(h).map(({ id }) => id);
+    expect(ids).toContain(offerte);
+    expect(ids).not.toContain(refusee);
   });
   it('metierOf : Compétence Métier avec avances seulement', () => {
     expect(metierOf(hero)).toBeUndefined();

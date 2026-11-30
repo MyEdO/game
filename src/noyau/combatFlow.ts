@@ -3783,7 +3783,7 @@ function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arme: Weap
   return applyOups(get, set, porteur, arme, rollOups(battleRng()), new Map(), suivant) === MAIN_RENDUE;
 }
 
-/** Première Maladresse ou Incantation imparfaite mineure ignorée : consomme l'effet, rend sa ligne. CRB 047 l.21 */
+/** CRB 047 l.21 */
 function maladresseIgnoree(get: Get, set: SetFn, porteur: Combatant): EntreeDuJournal | null {
   const src = consumeActiveFlag(porteur, 'maladresseIgnoree');
   if (src === null) return null;

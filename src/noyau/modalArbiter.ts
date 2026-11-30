@@ -413,7 +413,7 @@ export const SURFACES_HORS_PENDING = [
   { key: 'finDeSeance', tientLaMain: (s) => !!s.finDeSeance && !s.dialogue, validation: 'monde', sortie: 'monde', sortieFermee: seanceDuChapitre },
   // L'écran du lieu où se tient le groupe, sous les écrans de ses services, la carte et le récit de l'arrivée ; sa
   // sortie, « Explorer », entre dans la scène du lieu.
-  { key: 'ecranDuLieu', tientLaMain: (s) => !!s.lieuOuvert && s.mode === 'exploration' && !s.travelPlan && !s.dialogue, sortie: 'monde' },
+  { key: 'ecranDuLieu', tientLaMain: (s) => !!s.lieuOuvert && s.mode === 'exploration' && !s.travelPlan && !s.dialogue && !s.interlude, sortie: 'monde' },
   // La conversation (#1262) : la scène la porte, elle ne tient pas la main ; sa réponse est une décision de groupe, au
   // siège du MONDE (`ownsGroupDecision`).
   { key: 'dialogue', tientLaMain: () => false, ouverte: (s) => !!s.dialogue, owner: () => WORLD_STEP_OWNER },

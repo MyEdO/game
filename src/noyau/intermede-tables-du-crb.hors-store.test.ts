@@ -115,6 +115,12 @@ describe('tirage de l’intermède 5e — régional unique, puis la table du mod
       for (const r of [regional, perso]) {
         for (const o of r.ops) {
           if (o.op === 'px') { expect((h.xp ?? 0) - (xp0[i] ?? 0)).toBe(o.amount); constates++; }
+          else if (o.op === 'modificateurDuMarche') {
+            if (!o.auLieuDuTirage) {
+              expect(s.modificateursDuMarcheDIntermede).toContainEqual(expect.objectContaining({ source: r.id }));
+              constates++;
+            }
+          }
           else if (estOpDIntermede(o) && o.op !== 'activitesDIntermede') {
             expect(modificateursDe(s, h.id), `${h.id} : ${r.id}`).toContainEqual(expect.objectContaining({ ...o, ...(r === regional ? { source: r.id } : {}) }));
             constates++;

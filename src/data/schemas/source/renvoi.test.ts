@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error - lecteur ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { chapitresParses } from '../../../../scripts/source/lecteur-fs.mjs';
-import { parseChapitre, resoudreAdresse } from './decoupe.ts';
+import { couvertureDe, fragmentCellule, parseChapitre, resoudreAdresse, resoudreFragment, tablesOf } from './decoupe.ts';
 import { indexerLivre, renvoisDe, renvoisDuLivre, resoudreRenvoi, type RenvoiDuLivre } from './renvoi.ts';
 
 const CRB = 'core-rulebook-5e';
@@ -115,6 +115,19 @@ describe('resoudreRenvoi — cas canoniques du CRB', () => {
     expect([r.resolution.niveau, r.resolution.table]).toEqual(['table', 'doomings']);
     expect(cible(r).ch).toBe('021');
     expect(blocsDe(r)).toEqual({ debut: '**DOOMINGS**', fin: expect.stringMatching(/^\|/) });
+  });
+
+  it('021 DOOMINGS : deux panneaux aux mêmes en-têtes désignent des cellules différentes', () => {
+    const chapitre = [...livre.chapitres].find(([f]) => f.startsWith('021 - '))![1];
+    const section = chapitre.sections.find((s) => s.slug === 'doomed')!;
+    const [table] = tablesOf(section);
+    const [premiere] = table.table.rows;
+    const parts = [0, 2].map((i) => fragmentCellule(chapitre, {
+      sec: section.slug, secOcc: section.occ, row: premiere[i], col: table.table.headers[i + 1],
+    }));
+    expect(parts.map((p) => resoudreFragment(chapitre, p))).toMatchObject([{ md: premiere[1] }, { md: premiere[3] }]);
+    expect(parts.map((p) => couvertureDe(chapitre, p).case?.colonne)).toEqual([1, 3]);
+    expect(parts[0].sum).not.toBe(parts[1].sum);
   });
 
   it('115 « Mental / Physical Corruption Table (page 189) » → table : chacune SA légende dans 043', () => {

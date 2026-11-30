@@ -2214,6 +2214,23 @@
     }
   },
   {
+    "id": "tirer-une-destinee-5e",
+    "type": "stakes",
+    "label": "Tirer une Destinée",
+    "cascade": "combat",
+    "template": "La prédiction tirée remplace celle qui est en vigueur.",
+    "form": "descripteur",
+    "rule": {
+      "id": "destinee-5e",
+      "type": "talent"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 118,
+      "note": "CRB 021 l.203 ; CRB 047 l.53"
+    }
+  },
+  {
     "id": "interlude-evenement-de-personnage",
     "type": "stakes",
     "label": "Événement de personnage",

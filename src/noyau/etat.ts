@@ -25,6 +25,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { campaignStart, dayIndex } from '../engine/clock';
 import type { NavalPossessionState, Possession } from '../engine/possession';
 import type { MerchantState, MerchantStocks } from './merchantFlow';
+import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
 import type { FinDeSeance } from './partyFlow';
 import type { PendingShoreLeave } from './seaVoyageFlow';
 import type * as tavernFlow from './tavernFlow';
@@ -615,6 +616,8 @@ export interface EtatDeJeu {
    *  `restockDays` écoulés. `rolledAt` = gameTime du dernier tirage. `bargainLocked` = le joueur a négocié
    *  puis quitté SANS payer → plus de Marchandage avec ce marchand jusqu'au prochain réassort. Reset en nouvelle partie. */
   merchantStocks: MerchantStocks;
+  /** Effets des événements sur les achats, jusqu'à l'intermède suivant. CRB 046 l.57, l.85, l.89 ; LDB 22 l.56, l.64 */
+  modificateursDuMarcheDIntermede: ModificateurDuMarcheDIntermede[];
   battle: BattleState | null;
   /** La SÉRIE D'ATTAQUES SUBIES hors bataille (op `attaquesSubies`) : l'assaillant, seul hôte hors du groupe, lu par
    *  `porteurParId` et `touchActors` ; `cibleId`, le héros attaqué, au contact de l'assaillant ; `avant`, ce héros tel
@@ -975,6 +978,7 @@ export function etatInitialDuJeu(): EtatDeJeu {
     dialogueHistory: [],
     merchant: null,
     merchantStocks: {},
+    modificateursDuMarcheDIntermede: [],
     tavernGames: null,
     battle: null,
     serieSubie: null,

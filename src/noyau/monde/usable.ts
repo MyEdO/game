@@ -86,6 +86,8 @@ export type CapaciteId = 'parler' | 'commercer';
 export interface Capacite {
   offerte: (ent: SceneEntity) => boolean;
   label: MsgKey;
+  /** Ouvre la capacité depuis la fenêtre des achats d'interlude. */
+  pendantLesAchatsDInterlude?: true;
 }
 
 /**
@@ -95,7 +97,7 @@ export interface Capacite {
  */
 export const CAPACITES: Readonly<Record<CapaciteId, Capacite>> = {
   parler: { offerte: (ent) => !!ent.dialogueId, label: 'usable.parler' },
-  commercer: { offerte: (ent) => !!ent.merchant, label: 'usable.commercer' },
+  commercer: { offerte: (ent) => !!ent.merchant, label: 'usable.commercer', pendantLesAchatsDInterlude: true },
 };
 
 /** L'id d'une offre est-il celui d'une capacité d'instance ? Lu par l'exécuteur pour indexer sa

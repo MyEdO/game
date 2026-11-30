@@ -29,7 +29,7 @@ const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers:
 const COUTEAU_DE_HARALD = { uid: 'arme-1', trappingId: 'couteau-de-harald', label: 'Couteau de Harald', kind: 'melee', qualities: [], enc: 0, equipped: false, requiresMastery: true } as unknown as ItemInstance;
 const AMULETTE = { uid: 'art-1', label: 'Amulette étrange', kind: 'trapping', qualities: [], enc: 0, equipped: false, identified: false } as unknown as ItemInstance;
 /** Les Compétences avancées que le Vétéran instruit a apprises. */
-const INSTRUCTION: [string, string?][] = [['priere'], ['recherche'], ['dressage'], ['projectiles', 'arc'], ['augure']];
+const INSTRUCTION: [string, string?][] = [['priere'], ['recherche'], ['projectiles', 'arc'], ['augure']];
 const SORTS_DE_FEU = spells.filter((sp) => sp.family === 'arcane' && sp.subType === 'Feu').map((sp) => sp.id).slice(0, 4);
 
 /** Le Vétéran (soldat), sorcier du Feu instruit en Savoir (Magie), forgeron, riche de 1000 PX, qui porte une arme inhabituelle, un artefact,
@@ -99,7 +99,6 @@ const ORACLES_INSTRUIT: Record<string, { test: string; valeur: number; difficult
   penitence: { test: 'Prière', valeur: 41, difficulte: 'accessible' },
   'tester-objets-magiques': { test: 'Recherche', valeur: 41, difficulte: 'complexe' },
   'recherche-universitaire': { test: 'Recherche', valeur: 41, difficulte: 'intermediaire' },
-  dressage: { test: 'Dressage', valeur: 41, difficulte: 'accessible' },
   fanmaris: { test: 'Projectiles (Arc)', valeur: 36, difficulte: 'complexe' },
   augure: { test: 'Augure', valeur: 41, difficulte: 'intermediaire' },
 };
@@ -109,7 +108,6 @@ const REFUS: Record<string, string> = {
   penitence: 'Vétéran ne peut pas tenter le Test de Prière.',
   'tester-objets-magiques': 'Vétéran ne peut pas tenter le Test de Recherche.',
   'recherche-universitaire': 'Vétéran ne peut pas tenter le Test de Recherche.',
-  dressage: 'Vétéran ne peut pas tenter le Test de Dressage.',
   fanmaris: 'Vétéran ne peut pas tenter le Test de Projectiles (Arc).',
   augure: 'Vétéran ne peut pas tenter le Test d’Augure.',
 };

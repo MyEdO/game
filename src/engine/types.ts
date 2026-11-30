@@ -1566,6 +1566,8 @@ export interface Combatant {
   movement: number;
   // Destin / Résilience (LDB 17 l.9)
   fate?: number;
+  /** Rangée de Destinée en vigueur (CRB 021 l.205–224, CRB 047 l.53). */
+  destinee?: string;
   fortune?: number;
   resilience?: number;
   resolve?: number;

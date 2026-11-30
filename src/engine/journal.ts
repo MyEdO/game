@@ -13,6 +13,9 @@ type HabitCommun = { deFixe?: true; rattache?: true };
 
 type DetailDeDonnee =
   | { nature: 'evenementRegional'; jet: number; libelle: PlayerText }
+  | { nature: 'destinee'; nom: PlayerText }
+  | { nature: 'disciplineApprise'; animal: PlayerText }
+  | { nature: 'betePerdue'; animal: PlayerText; issue: 'perdue' | 'morte' }
   | { nature: 'diviniteTiree'; devots: readonly PlayerText[] };
 
 /** Une entrée du journal du noyau : une donnée que chaque hôte rédige (#4574). `ligne` : texte déjà rédigé par le

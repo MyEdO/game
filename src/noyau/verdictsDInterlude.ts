@@ -30,7 +30,7 @@ import { poserEnjeu, reecrireFlow, type Flow } from '../engine/flowCore';
 import type { ModificateurDIntermede } from './opsDIntermede';
 import { t, type MsgKey } from '../i18n';
 import type {
-  IdDActivite, IdDeDepot, IdDeQualiteDArtisanat, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue,
+  IdDActivite, IdDeDepot, IdDeQualiteDArtisanat, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDePossession, IdDeDisciplineDeDressage,
 } from './designations';
 import { possesses, type TestDesigne } from '../engine/skills';
 import { rollLine, type RollLineParts } from './ligneDeJet';
@@ -56,6 +56,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { availabilitySchema } from '../data/schemas/grammaire/valeurs';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import type { Jeu } from './etat';
+import { ciblesDeDressage, type EtatDesBetesDInterlude } from './dressageDInterlude';
 import { refusDeBourse } from './bourseFlow';
 import { refusDePx, refusDeChangerDeCarriere } from './depenseDePx';
 import { bourseOf } from '../engine/bourse';
@@ -75,16 +76,16 @@ export function interludeDrawPending(s: Pick<Jeu, 'interlude'>): boolean {
 const nomDuHeros = (s: Pick<Jeu, 'party'>, heroId: string): PlayerText =>
   nomOuAbsence(s.party.find((h) => h.id === heroId), 'heros', heroId);
 
-/** Refus d'un geste d'interlude pendant le tirage des Événements : la raison affichée, ou `null`. Verdict
- *  UNIQUE des gestes qui ne consomment pas d'Activité (engager un Artisanat, retirer une planque). LDB 22 l.5 */
-export function refusDuTirage(s: Pick<Jeu, 'interlude' | 'party'>, heroId: string): string | null {
-  return interludeDrawPending(s) ? t('if.drawPending', { name: nomDuHeros(s, heroId) }) : null;
+/** Refus d'un geste de la phase des Activités avant son ouverture. LDB 22 l.5 ; LDB 23 l.15 ; CRB 044 l.23-24 */
+function refusAvantLesActivites(s: Pick<Jeu, 'interlude' | 'party'>, heroId: string): string | null {
+  if (interludeDrawPending(s)) return t('if.drawPending', { name: nomDuHeros(s, heroId) });
+  return s.interlude?.phase === 'achats' ? t('if.achatsOuverts') : null;
 }
 
-/** Refus d'un geste qui CONSOMME `n` Activités d'interlude : tirage en attente, puis moins d'Activités restantes.
+/** Refus d'un geste qui CONSOMME `n` Activités d'interlude : sa phase attendue, puis moins d'Activités restantes.
  *  Verdict UNIQUE des gestes d'Activité et de l'écran. LDB 23 l.5 ; CRB 048 l.131 */
 export function refusDActivite(s: Pick<Jeu, 'interlude' | 'party'>, heroId: string, n = 1): string | null {
-  return refusDuTirage(s, heroId)
+  return refusAvantLesActivites(s, heroId)
     ?? ((s.interlude?.perHero[heroId]?.left ?? 0) < n ? t('if.noActivityLeft', { name: nomDuHeros(s, heroId) }) : null);
 }
 
@@ -140,12 +141,12 @@ export function offreDe(s: Pick<Jeu, 'interlude'>, heroId: string, activiteId: s
  *  Activité de son dépositaire, le Mécénat s'ouvre comme son Activité (`refusDOuvertureDActivite` : lieu
  *  et Test d'Évaluation tentable compris). Verdict UNIQUE de `bankWithdraw` et de l'écran ; `null` pour un
  *  dépôt absent, que le geste ignore. LDB 23 l.168-170, ACE 12 l.47-49 ; LDB 09 l.30 */
-export function refusDeRetrait(s: EtatDeDepot, depotId: IdDeDepot): string | null {
+export function refusDeRetrait(s: EtatDeComposition, depotId: IdDeDepot): string | null {
   const dep = (s.bank ?? []).find((d) => d.uid === depotId);
   if (!dep) return null;
   const mecenat = dep.kind === 'mecenat' ? activiteDeMecenat() : undefined;
   if (mecenat) return refusDOuvertureDActivite(s, dep.heroId, mecenat, { depotId });
-  return dep.kind === 'planque' ? refusDuTirage(s, dep.heroId) : refusDActivite(s, dep.heroId);
+  return dep.kind === 'planque' ? refusAvantLesActivites(s, dep.heroId) : refusDActivite(s, dep.heroId);
 }
 
 /** L'Activité de Mécénat, variante d'Opération bancaire. ACE 12 l.45-49 */
@@ -275,7 +276,7 @@ const herosDe = (s: EtatDInterlude, heroId: string): Combatant | undefined => s.
  *  (inconnu, hors commerce, matériaux hors de la bourse). Sans ouvrage choisi, seul le héros est jugé.
  *  Verdict UNIQUE de l'ouvrage composé (`refusDeLaComposition`) et du volet. LDB 23 l.74-78 */
 export function refusDArtisanat(s: EtatDInterlude, heroId: string, trappingId?: string): string | null {
-  const refus = refusDuTirage(s, heroId);
+  const refus = refusAvantLesActivites(s, heroId);
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
   if (h.craft) return t('if.craftBusy', { name: nomDe(h), label: findTrappingById(h.craft.trappingId)?.label ?? h.craft.trappingId });
@@ -407,6 +408,9 @@ export function refusDeCommande(s: EtatDInterlude, heroId: string, trappingId: s
 /** L'état que lit le devis d'un dépôt : celui de l'interlude, et le lieu (Mécénat). */
 export type EtatDeDepot = EtatDInterlude & Pick<Jeu, 'lieu'>;
 
+/** L'ouverture et le Test d'une Activité peuvent lire les animaux réellement présents. */
+type EtatDeComposition = EtatDInterlude & EtatDesBetesDInterlude;
+
 
 /** Devis d'un dépôt. `refus` : la raison affichée, ou `null` ; `debite` : ce que la bourse paie (sous de
  *  cuivre) ; `depose` : ce que la banque reçoit. */
@@ -439,7 +443,7 @@ function refusDeDepot(s: EtatDeDepot, heroId: string, kind: GenreDeDepot, montan
 
 /** Les cibles reçues par l'ouverture d'une Activité du catalogue : objet, sort, dépôt, Talent, instance de
  *  Trait psychologique. */
-export interface CiblesChoisies { itemUid?: IdDObjet; spellId?: IdDeSort; depotId?: IdDeDepot; talentId?: IdDeTalent; traitPsy?: IdDeTraitPsyPorte }
+export interface CiblesChoisies { itemUid?: IdDObjet; spellId?: IdDeSort; depotId?: IdDeDepot; talentId?: IdDeTalent; traitPsy?: IdDeTraitPsyPorte; animalUid?: IdDePossession; disciplineId?: IdDeDisciplineDeDressage }
 
 /** Une instance de Trait psychologique visée : son type, et sa Cible si elle en porte une. */
 export interface TraitPsyVise { type: string; cible?: RefDeCible }
@@ -525,14 +529,15 @@ function refusDeReussiteSansObjet(h: Combatant, def: ActivityDef, opts: CiblesCh
 
 /** Refus de la cible d'une Activité du catalogue : celle de son résolveur, puis le Trait psychologique au choix ; avant le
  *  choix de ses cibles (`choisie` faux), seule une cible qui manque au héros la ferme. */
-function refusDeCibleDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDef, opts: CiblesChoisies, choisie: boolean): string | null {
+function refusDeCibleDActivite(s: EtatDeComposition, h: Combatant, def: ActivityDef, opts: CiblesChoisies, choisie: boolean): string | null {
   const cibles = ciblesDActivite(h, def);
   return refusDeCibleDuResolveur(s, h, def, cibles, opts, choisie)
     ?? (retireUnTraitAuChoix(def) ? refusDeCible(h, cibles.traitsPsy.map((x) => x.cle), opts.traitPsy, 'if.noPsychTrait', 'if.psychTraitNotTarget', choisie) : null);
 }
 
-function refusDeCibleDuResolveur(s: EtatDInterlude, h: Combatant, def: ActivityDef, cibles: CiblesDActivite, opts: CiblesChoisies, choisie: boolean): string | null {
+function refusDeCibleDuResolveur(s: EtatDeComposition, h: Combatant, def: ActivityDef, cibles: CiblesDActivite, opts: CiblesChoisies, choisie: boolean): string | null {
   switch (def.resolver) {
+    case 'dressageAnimal': return refusDeDressage(s, h, opts, choisie);
     case 'craftExtended': return h.craft ? null : t('if.craftNone', { name: nomDe(h) });
     case 'masterWeapon': return refusDeCible(h, cibles.armes.map((i) => i.uid), opts.itemUid, 'if.noWeaponToMaster', 'if.weaponNotTarget', choisie);
     case 'identify':
@@ -552,6 +557,16 @@ function refusDeCibleDuResolveur(s: EtatDInterlude, h: Combatant, def: ActivityD
   }
 }
 
+function refusDeDressage(s: EtatDeComposition, h: Combatant, opts: CiblesChoisies, choisie: boolean): string | null {
+  const animaux = ciblesDeDressage(s, h);
+  if (!animaux.length) return t('if.aucunAnimalADresser', { name: nomDe(h) });
+  if (opts.animalUid === undefined && !choisie) return null;
+  const animal = animaux.find((x) => x.bete.uid === opts.animalUid);
+  if (!animal) return t('if.choisirAnimalADresser');
+  if (!choisie) return null;
+  return animal.disciplines.some((d) => d.id === opts.disciplineId) ? null : t('if.choisirDisciplineDeDressage');
+}
+
 /** Comment s'ouvre une Activité d'interlude : par le catalogue sur la meilleure de ses compétences déclarées (`voie`), par
  *  le catalogue sur une valeur que le résolveur dérive (`derivee`), par le catalogue sans Test (`sansTest` : une Activité
  *  sans Test ni résolveur), ou jamais par le catalogue (`horsCatalogue` : une issue de bande, ou un verbe qui la joue). */
@@ -560,7 +575,7 @@ const OUVERTURE: Record<ResolverOf<'interlude'>, Exclude<OuvertureDActivite, 'sa
   income: 'derivee', craftExtended: 'derivee', learnTalent: 'derivee', identify: 'derivee', entrainement: 'derivee',
   mecenat: 'voie', ritualFocus: 'derivee', masterWeapon: 'derivee', identifyByResearch: 'voie', memorizeDiscount: 'voie',
   combatTraining: 'voie', punchausen: 'voie', knowledgeResearch: 'derivee', reputation: 'derivee', wrathOfTheGods: 'horsCatalogue',
-  dissensionScout: 'voie', dissensionEmeute: 'voie', contremaitre: 'voie', invention: 'voie',
+  dissensionScout: 'voie', dissensionEmeute: 'voie', contremaitre: 'voie', invention: 'voie', dressageAnimal: 'derivee',
   passageDeNiveau: 'horsCatalogue', changementDeCarriere: 'horsCatalogue', commande: 'horsCatalogue', rachatDeFaveur: 'horsCatalogue',
 };
 
@@ -596,7 +611,7 @@ export function refusDeLActivite(s: EtatDeDepot, heroId: string, def: ActivityDe
  *  attend qu'elle soit choisie. Verdict UNIQUE de l'Activité composée (`refusDeLaComposition`), du retrait de Mécénat et
  *  des volets : une Activité que le verdict ouvre, le geste l'ouvre. LDB 09 l.30, LDB 23 l.5, ACE 12, ADE II 4,
  *  ADE II 09 l.33 */
-export function refusDOuvertureDActivite(s: EtatDeDepot, heroId: string, def: ActivityDef, opts: CiblesChoisies = {}, choisie = true): string | null {
+export function refusDOuvertureDActivite(s: EtatDeComposition, heroId: string, def: ActivityDef, opts: CiblesChoisies = {}, choisie = true): string | null {
   const refus = refusDeLActivite(s, heroId, def) ?? (def.resolver === 'learnTalent' ? refusDApprentissage(s, heroId, opts.talentId ?? '') : null);
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
@@ -609,7 +624,8 @@ export function refusDOuvertureDActivite(s: EtatDeDepot, heroId: string, def: Ac
 /** L'Activité `def` lit-elle une cible (objet, sort, Trait psychologique) absente d'`opts` ? */
 function cibleAChoisir(h: Combatant, def: ActivityDef, opts: CiblesChoisies): boolean {
   const { armes, artefacts, sorts, traitsPsy } = ciblesDActivite(h, def);
-  return ((armes.length > 0 || artefacts.length > 0) && opts.itemUid === undefined)
+  return (def.resolver === 'dressageAnimal' && opts.animalUid === undefined)
+    || ((armes.length > 0 || artefacts.length > 0) && opts.itemUid === undefined)
     || (sorts.length > 0 && opts.spellId === undefined)
     || (traitsPsy.length > 0 && opts.traitPsy === undefined);
 }
@@ -631,14 +647,17 @@ export const brouillonDe = (c: CompositionDActivite | undefined, activite: IdDAc
   (c?.activite === activite ? c : { activite, cibles: {}, atouts: [], defauts: [] });
 
 /** Où chaque axe de la composition pose sa valeur dans le brouillon : une cible, l'option d'Entraînement, l'ouvrage. */
-const POSE_DE_L_AXE = { talent: 'talentId', objet: 'itemUid', sort: 'spellId', traitPsychologique: 'traitPsy', entrainement: null, ouvrage: null } as const;
+const POSE_DE_L_AXE = { talent: 'talentId', objet: 'itemUid', sort: 'spellId', traitPsychologique: 'traitPsy', animal: 'animalUid', discipline: 'disciplineId', entrainement: null, ouvrage: null } as const;
 /** Un axe de la composition qui pose une valeur dans le brouillon. */
 export type AxeDuBrouillon = keyof typeof POSE_DE_L_AXE;
 
 /** Le brouillon `c` où l'axe `axe` pose `valeur`. */
 export function poserDansLeBrouillon(c: CompositionDActivite, axe: AxeDuBrouillon, valeur: string): CompositionDActivite {
   const cle = POSE_DE_L_AXE[axe];
-  return cle === null ? { ...c, [axe]: valeur } : { ...c, cibles: { ...c.cibles, [cle]: valeur } };
+  if (cle === null) return { ...c, [axe]: valeur };
+  const cibles = { ...c.cibles, [cle]: valeur };
+  if (axe === 'animal') delete cibles.disciplineId;
+  return { ...c, cibles };
 }
 
 /** Refus de pratiquer l'Activité composée `c` : engager l'ouvrage choisi quand l'Artisanat n'en a pas en cours
@@ -646,7 +665,7 @@ export function poserDansLeBrouillon(c: CompositionDActivite, axe: AxeDuBrouillo
  *  ouvrir l'Activité sur ses cibles (`refusDOuvertureDActivite`). Brouillon en cours (`conclue` faux), ce qu'un choix à
  *  venir tranche (ouvrage, option, Talent, cible) ne le ferme pas. Verdict UNIQUE du choix `pratiquer`, de chaque valeur
  *  offerte à la composition, et des volets. LDB 23 l.5 */
-export function refusDeLaComposition(s: EtatDeDepot, heroId: string, c: CompositionDActivite, conclue = true): string | null {
+export function refusDeLaComposition(s: EtatDeComposition, heroId: string, c: CompositionDActivite, conclue = true): string | null {
   const def = garanti(activityById(c.activite), c.activite, 'Activité composée');
   const aChoisir = (cle: MsgKey) => (conclue ? t(cle) : null);
   if (def.resolver === 'craftExtended' && !herosDe(s, heroId)?.craft) return refusDArtisanat(s, heroId, c.ouvrage) ?? (c.ouvrage === undefined ? aChoisir('interlude.choisir.ouvrage') : null);
@@ -659,7 +678,7 @@ export function refusDeLaComposition(s: EtatDeDepot, heroId: string, c: Composit
 
 /** Le refus de la valeur `valeur` de l'axe `axe` offerte à la composition : celui du brouillon `c` où elle est posée,
  *  brouillon en cours (`refusDeLaComposition`) ; ce qu'un choix à venir tranche reste à `pratiquer`. LDB 23 l.5 */
-export const refusDeLaValeur = (s: EtatDeDepot, heroId: string, c: CompositionDActivite, axe: AxeDuBrouillon, valeur: string): string | null =>
+export const refusDeLaValeur = (s: EtatDeComposition, heroId: string, c: CompositionDActivite, axe: AxeDuBrouillon, valeur: string): string | null =>
   refusDeLaComposition(s, heroId, poserDansLeBrouillon(c, axe, valeur), false);
 
 /** L'état que lit le verdict d'une Faveur : celui de l'interlude, et les Faveurs dues. */
@@ -680,19 +699,30 @@ export function refusDAcquitterUneFaveur(s: EtatDeFaveur, heroId: string, favorI
 }
 
 /** Ce que lit le verdict de confirmation dans le jet d'Activité en attente. */
-export interface ConfirmationDActivite { heroId: string; activityId?: string; success?: boolean; talent?: string; tutorBrass?: number; costBrass?: number }
+export interface CibleDeDressage { animalUid: IdDePossession; disciplineId: IdDeDisciplineDeDressage }
+
+export interface ConfirmationDActivite {
+  heroId: string;
+  activityId?: string;
+  success?: boolean;
+  talent?: string;
+  tutorBrass?: number;
+  costBrass?: number;
+  dressage?: CibleDeDressage;
+}
 
 /** Refus d'appliquer le jet d'Activité confirmé : Activité, Talent à apprendre (et, sur un succès, les PX
  *  de son achat : avec la liste du volet, les deux refus d'`acheterLeTalent`), puis ce que la confirmation
  *  débite (tuteur d'Apprentissage, dépense de Réputation) hors de la bourse. Verdict UNIQUE de
  *  `jetValider('activite')`, avant tout débit. LDB 23 l.66-72, l.228-234 */
-export function refusDeConfirmerLActivite(s: EtatDInterlude, pa: ConfirmationDActivite): string | null {
+export function refusDeConfirmerLActivite(s: EtatDeComposition, pa: ConfirmationDActivite): string | null {
   const def = pa.activityId === undefined ? undefined : activityById(pa.activityId);
   const refus = refusDActivite(s, pa.heroId, def ? coutDeLActivite(s, pa.heroId, def) : 1);
   const h = herosDe(s, pa.heroId);
   if (refus || !h) return refus;
   const opt = pa.talent ? learnOptionOf(h, pa.talent) : undefined;
   return (def && !offertSousSonEffet(def, h) ? t('if.activiteFermee', { label: def.label }) : null)
+    ?? (def?.resolver === 'dressageAnimal' ? refusDeDressage(s, h, pa.dressage ?? {}, true) : null)
     ?? (pa.talent && !opt ? refusDuTalentAApprendre(h, pa.talent) : null)
     ?? (opt && pa.success ? refusDePx(h, opt.xpCost) : null)
     ?? (pa.tutorBrass ? refusDeBourse(h, fromBrass(pa.tutorBrass), 'if.tuteurKo') : null)
@@ -730,9 +760,13 @@ export interface ContexteDePreJet { ouvrage?: { difficulty: Difficulty } }
  *  compétence que l'ouverture lit manque. LDB 08 l.110, LDB 23 l.66-102, LDB 23 l.220-234, ACE 12 l.21,
  *  ADE II 4 l.41, VDM 02 l.129-141 */
 function voiesDuTest(
-  h: Combatant, def: ActivityDef, cibles: CiblesChoisies, fails: Record<string, number>, ctx: ContexteDePreJet,
+  s: EtatDeComposition, h: Combatant, def: ActivityDef, cibles: CiblesChoisies, fails: Record<string, number>, ctx: ContexteDePreJet,
 ): { voies?: VoieDActivite[]; mods?: ModLine[] } | undefined {
   switch (def.resolver) {
+    case 'dressageAnimal': {
+      const animal = ciblesDeDressage(s, h).find((x) => x.bete.uid === cibles.animalUid);
+      return animal ? { voies: [{ test: { skill: { id: 'dressage', spec: animal.spec } } }] } : undefined;
+    }
     case 'income':
     case 'reputation':
       return { voies: voiesDeGain(h).map((test) => ({ test })) };
@@ -788,10 +822,10 @@ function voiesDuTest(
  *  composantes nommées, cible). Le geste (`openCatalogActivity`) en pose son pending, le volet en rend la
  *  ligne. `undefined` = rien à jeter (Activité sans Test, cible absente). */
 export function preJetDActivite(
-  s: EtatDInterlude, heroId: string, def: ActivityDef, cibles: CiblesChoisies = {}, ctx: ContexteDePreJet = {},
+  s: EtatDeComposition, heroId: string, def: ActivityDef, cibles: CiblesChoisies = {}, ctx: ContexteDePreJet = {},
 ): PreJetDActivite | undefined {
   const h = herosDe(s, heroId);
-  const voies = h ? voiesDuTest(h, def, cibles, s.interlude?.perHero[heroId]?.learnFails ?? {}, ctx) : undefined;
+  const voies = h ? voiesDuTest(s, h, def, cibles, s.interlude?.perHero[heroId]?.learnFails ?? {}, ctx) : undefined;
   const parLaPeriode = modificateursDeLActivite(s, heroId, def.id).filter((m) => m.mod !== undefined).map((m): ModLine => ({ label: libelleDuModificateur(m), value: m.mod ?? 0, famille: 'circonstance', ref: m.source === undefined ? undefined : { category: 'effectTableRows', id: m.source } }));
   const derivees = voies && parLaPeriode.length ? { ...voies, mods: [...(voies.mods ?? []), ...parLaPeriode] } : voies;
   const spec = h && derivees ? travelActivitySpec(h, def, derivees) : null;

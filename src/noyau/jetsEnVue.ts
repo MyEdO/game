@@ -219,6 +219,19 @@ export interface DetailDAcquisition {
 export interface DetailDeStanding {
   /** Le Statut perçu après le fait. */
   statut: Status;
+  /** Présent si les Revenus ont rétabli le Standing. */
+  raison?: 'revenus';
+}
+
+/**
+ * @contrat Vue
+ * Le détail d'une conséquence de genre `planDInvention`.
+ */
+export interface DetailDePlanDInvention {
+  /** L'identifiant de l'objet dont le plan a été tenté. */
+  ouvrage: string;
+  /** Le bonus à la Construction lorsque le plan est achevé. */
+  bonus?: number;
 }
 
 /**
@@ -244,6 +257,8 @@ export type DetailDeConsequence =
   | DetailDeStanding
   /** Genre `acquisition`. */
   | DetailDAcquisition
+  /** Genre `planDInvention`. */
+  | DetailDePlanDInvention
   /** Genre `effet`. */
   | DetailDEffet;
 
@@ -255,7 +270,7 @@ export type DetailDeConsequence =
  */
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `standing`, `trainDeVie`,
-   *  `localisation`, `prix`, `objet`, `acquisition`, `px` ou `effet`. */
+   *  `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet` ou `planDInvention`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, sous de cuivre, Point de Standing perçu,
    *  manque d'une semaine de train de vie en sous de cuivre, points de pourcentage d'un prix, −1 d'un objet entamé ou

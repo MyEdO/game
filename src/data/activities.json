@@ -1959,9 +1959,11 @@
       }
     ],
     "desc": "Vous passez du temps à entraîner l'un de vos animaux. Effectuez un Test de **Dressage Accessible (+20)**. En cas de réussite, ajoutez une Compétence à votre animal, choisie parmi les Traits de créature Dressé (voir page 339).",
+    "resolver": "dressageAnimal",
     "outcomes": [
       {
         "on": "reussite",
+        "resolver": "dressageAnimal",
         "note": "En cas de réussite, ajoutez une Compétence à votre animal, choisie parmi les Traits de créature Dressé (voir page 339)."
       }
     ],
@@ -2492,10 +2494,7 @@
         "difficulty": "accessible"
       }
     ],
-    "blocked": {
-      "ticket": "#5277",
-      "raison": "Aucun animal possédé par un héros n'existe en donnée ni en entité de jeu : la Compétence du Trait Dressé (CRB 363) apprise sur un succès n'a aucun porteur."
-    },
+    "resolver": "dressageAnimal",
     "stake": "Réussite : une Compétence du Trait Dressé à ton animal.",
     "stakeForm": "descripteur"
   },

@@ -28,6 +28,7 @@ import {
   refLabel,
   findCareerById,
   findTalentById,
+  offertASonEdition,
   qualities,
   type TalentData,
   type TrappingData,
@@ -36,7 +37,7 @@ import {
 import { memoParVersion } from '../data/versionDataset';
 import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions, skillSlots, availableChars, refKey } from './careerSlots';
 import { coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
-import { modeleDe } from './modeleDeProgression';
+import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
 import { CHAR_KEYS, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, estCharKey } from './types';
 import { isTradable } from './disponibilite';
@@ -111,7 +112,7 @@ export type ActivityResolver =
   // Interlude — bespoke
   | 'ritualFocus' | 'masterWeapon' | 'identifyByResearch' | 'memorizeDiscount' | 'combatTraining'
   | 'punchausen' | 'knowledgeResearch' | 'reputation' | 'wrathOfTheGods' | 'dissensionScout'
-  | 'dissensionEmeute' | 'contremaitre' | 'invention'
+  | 'dissensionEmeute' | 'contremaitre' | 'invention' | 'dressageAnimal'
   // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
   | 'passageDeNiveau' | 'changementDeCarriere' | 'commande' | 'rachatDeFaveur'
   // Voyage (EDOC 8) · Mer (MDG)
@@ -139,7 +140,7 @@ export const RESOLVER_OWNER = {
   identifyByResearch: 'interlude', memorizeDiscount: 'interlude', combatTraining: 'interlude',
   punchausen: 'interlude', knowledgeResearch: 'interlude', reputation: 'interlude',
   wrathOfTheGods: 'interlude', dissensionScout: 'interlude', dissensionEmeute: 'interlude',
-  contremaitre: 'interlude', invention: 'interlude',
+  contremaitre: 'interlude', invention: 'interlude', dressageAnimal: 'interlude',
   passageDeNiveau: 'interlude', changementDeCarriere: 'interlude', commande: 'interlude', rachatDeFaveur: 'interlude',
   seaChart: 'mer', opportunityTrade: 'mer', crewTraining: 'mer', shipMaintenance: 'mer',
   forage: 'voyage',
@@ -875,7 +876,9 @@ export function learnOptionOf(hero: Combatant, talentId: string): LearnOption | 
 function learnOptionWith(hero: Combatant): (t: TalentData) => LearnOption | undefined {
   const slots = talentSlotsUpTo(levelsForCareer(hero.career ?? ''), hero.careerLevel ?? 1);
   const desig = designationsFor(hero, hero.career ?? '');
+  const edition = cleDeProgression(hero);
   return (t) => {
+    if (t.editionExclusive && !offertASonEdition(t, edition)) return undefined;
     if (specCatalogOf(t).length > 0) return undefined; // pas de sélecteur de spec dans ce catalogue
     if (talentEnCarriere(hero, slots, desig, t.id, undefined) != null) return undefined; // de carrière → Avancement
     if (talentMaxReached(hero, t.id)) return undefined;

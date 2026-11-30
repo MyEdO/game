@@ -1868,12 +1868,6 @@ export function choixLabel(category: string, id: string, choix: NonNullable<RefA
 export function advancementLabel(category: string, a: AdvancementRef): PlayerText {
   return advancementLabelSousCatalogue(category, a, catalogueDuProcessus());
 }
-/** id de base d'un `AdvancementRef` SIMPLE (référence, avec ou sans régime de spécialisation) — pour
- *  matcher par id une compétence/un talent POSSÉDÉ (ex. compétence de revenus). undefined pour un
- *  choix ou un tirage de table. */
-export function advancementBaseId(a: AdvancementRef): string | undefined {
-  return 'id' in a ? a.id : undefined;
-}
 export function trappingRefLabel(ref: BrancheDeDotation): PlayerText {
   return trappingRefLabelSousCatalogue(ref, catalogueDuProcessus());
 }

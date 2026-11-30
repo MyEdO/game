@@ -51,7 +51,7 @@ const talentsMartiaux = () => JSON.parse(readFileSync(join(ROOT, 'src/data/talen
 const MAISON_MARTIAL = 'Compétences et Talents martiaux : Corps à corps, Projectiles, Esquive, et les Talents dont le Test porte sur l’une d’elles (talents.json, test.matches)';
 const CLASSES_LEGALES = ['citadins', 'cotiers', 'courtisans', 'guerriers', 'itinerants', 'lettres', 'riverains', 'ruraux'];
 
-/** LDB 22 : ce que la rangée gagne dans ce lot (ops remplacées, conséquence, arbitrage maison). */
+/** LDB 22 : opérations, Tests et précisions portés par chaque rangée migrée. */
 const LDB = () => ({
   'allie-inculpe': {
     consequence: defenseDeLAllie('Défendre l’allié (une Activité, Test de Savoir (Loi))', 'Disculper l’allié (trois Activités du groupe)'), // l.12

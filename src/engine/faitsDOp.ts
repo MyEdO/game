@@ -3,8 +3,13 @@ import type { DiceSpec } from './dice';
 import type { Formula, GameOp, OpsCtx } from './ops';
 import { hullShipSize } from './coque';
 import { findFallTable } from '../data/shipCriticals';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { effectTableDie, issueDeTable } from '../data/schemas/catalogue/effectTables';
+import type { CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
+import { dataLabel } from '../data/schemas/dataLabel';
 
 /** Les ops de NAVIRE : résolues sur la seule cible `navire` d'un EffectOp (`noyau/navireOps.ts`), inertes
  *  partout ailleurs. */
@@ -13,7 +18,7 @@ export type OpDuNavire = Extract<GameOp, { op: (typeof OPS_DU_NAVIRE)[number] }>
 export const estOpDuNavire = (o: GameOp): o is OpDuNavire => (OPS_DU_NAVIRE as readonly string[]).includes(o.op);
 
 /** Les ops d'INTERMÈDE : jouées sur l'état de l'intermède en cours (`noyau/opsDuMonde.ts`), inertes dans `applyOps`. LDB 22 */
-const OPS_D_INTERMEDE = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'activitesDuGroupe', 'argentParEchelon', 'faveurAcquise'] as const satisfies readonly GameOp['op'][];
+const OPS_D_INTERMEDE = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'activitesDuGroupe', 'argentParEchelon', 'faveurAcquise', 'incidentDeBete', 'modificateurDuMarche'] as const satisfies readonly GameOp['op'][];
 export type OpDIntermede = Extract<GameOp, { op: (typeof OPS_D_INTERMEDE)[number] }>;
 export const estOpDIntermede = (o: GameOp): o is OpDIntermede => (OPS_D_INTERMEDE as readonly string[]).includes(o.op);
 
@@ -46,6 +51,8 @@ export function cleDeDe(rang: number, champ: string): string {
   return `#${rang}.${champ}`;
 }
 
+interface TableDeLOp { tableId: string; mod: number; enjeu: CatalogStake }
+
 /**
  * DÉ QU'UNE OP DEMANDE À LA PORTE (#1508) — ce que le moteur FABRIQUE pour que la couche `noyau`
  * OUVRE : quels dés (`spec`), sous quelle clé les reverser (`cle`, cf. `cleDeDe`), ce qu'ils décident
@@ -60,6 +67,7 @@ export interface DemandeDe {
   spec: DiceSpec;
   libelle: PlayerText;
   unite?: string;
+  table?: TableDeLOp;
 }
 
 /**
@@ -74,6 +82,7 @@ export interface DemandeDe {
 interface ChampsDOp {
   fall: 'hauteur' | 'degats';
   zone: 'duree';
+  rollTable: `tirage${number}`;
 }
 
 /** UN dé DÉCLARÉ par une op, avant que son rang ne lui donne sa clé — la forme AUTEUR de `DemandeDe`. */
@@ -82,6 +91,7 @@ export interface DeDeclare<C extends string = string> {
   spec: DiceSpec;
   libelle: PlayerText;
   unite?: string;
+  table?: TableDeLOp;
 }
 
 /** LDB 15 l.80 */
@@ -108,6 +118,29 @@ export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Comba
   return { hauteur, table: table.label };
 }
 
+type OpDeTirage = Extract<GameOp, { op: 'rollTable' }>;
+type ContexteDuTirage = Pick<OpsCtx, 'sl' | 'overcastDurationSteps' | 'chosenTableRolls'>;
+
+const tableAvecIssue = (o: OpDeTirage, cat = catalogueDuProcessus()) => {
+  const table = o.table && entreeDe('effectTables', o.table.id, cat);
+  const issue = table && issueDeTable(table);
+  return table && issue ? { id: table.id, label: table.label, enjeu: issue.enjeu } : undefined;
+};
+
+/** Nombre de tirages de l’op, tirage de base et suppléments selon les étapes retenues. */
+export function nombreDeTirages(o: OpDeTirage, ctx: ContexteDuTirage): number {
+  const alloues = Math.max(0, ctx.overcastDurationSteps ?? 0);
+  const choisis = Math.min(ctx.chosenTableRolls ?? alloues, alloues);
+  return 1 + (o.extraRollsPerStep ? choisis * o.extraRollsPerStep : 0);
+}
+
+/** Modificateur fixe du tirage, augmenté de l’ampleur des DR négatifs si l’op le demande. */
+export const modificateurDeTirage = (o: OpDeTirage, ctx: ContexteDuTirage): number =>
+  (o.mod ?? 0) + (o.addNegativeSL ? Math.max(0, -(ctx.sl ?? 0)) : 0);
+
+/** Clé partagée par la déclaration et la lecture du dé à l’indice `i`. */
+export const champDuTirage = (i: number): ChampsDOp['rollTable'] => `tirage${i}`;
+
 /**
  * DÉCLARATION UNIQUE « quels dés cette op demande à la porte » (#1508) — le registre par `op`, LU aux
  * DEUX bouts du canal : `demandesDeDes` l'énumère pour ouvrir les étapes, et le helper `de(…)`
@@ -132,6 +165,16 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   zone: (o): DeDeclare<ChampsDOp['zone']>[] => (typeof o.durationRounds === 'object' && 'dice' in o.durationRounds
     ? [{ champ: 'duree' as const, spec: o.durationRounds.dice, libelle: t('op.zone.deDuree'), unite: 'Rounds' }]
     : []),
+  rollTable: (o, _target, ctx) => {
+    const cat = ctx.catalogue ?? catalogueDuProcessus();
+    const table = tableAvecIssue(o, cat);
+    if (!table) return [];
+    const spec = effectTableDie(table.id, cat);
+    const mod = modificateurDeTirage(o, ctx);
+    return Array.from({ length: nombreDeTirages(o, ctx) }, (_, i) => ({
+      champ: champDuTirage(i), spec, libelle: dataLabel(table.label), table: { tableId: table.id, mod, enjeu: table.enjeu },
+    }));
+  },
 };
 
 /** LES DÉS qu'une op du MONDE (sans cible `Combatant`, `noyau/opsDuMonde.ts`) déclare, PAR NOM : le pendant de
@@ -165,7 +208,7 @@ export function demandesDeDesDuMonde(ops: readonly GameOp[]): DemandeDe[] {
  * un appelant de DÉCIDER de son chemin (différable ou non) avant d'avoir de quoi annoncer.
  */
 export function opDemandeUnDe(op: GameOp): boolean {
-  return op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE;
+  return op.op === 'rollTable' ? tableAvecIssue(op) !== undefined : op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE;
 }
 
 /** Les dés déclarés, typés par les champs de l’op consommée. */
@@ -194,5 +237,5 @@ export function desDeclaresDe(o: GameOp, target: Combatant, ctx: OpsCtx): DeDecl
  */
 export function demandesDeDes(ops: readonly GameOp[], target: Combatant, ctx: OpsCtx): DemandeDe[] {
   return ops.flatMap((o, rang) => desDeclaresDe(o, target, ctx)
-    .map((d) => ({ cle: cleDeDe(rang, d.champ), spec: d.spec, libelle: d.libelle, ...(d.unite ? { unite: d.unite } : {}) })));
+    .map((d) => ({ cle: cleDeDe(rang, d.champ), spec: d.spec, libelle: d.libelle, ...(d.unite ? { unite: d.unite } : {}), ...(d.table ? { table: d.table } : {}) })));
 }

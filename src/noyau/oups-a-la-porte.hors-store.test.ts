@@ -379,7 +379,12 @@ describe('Maladresse ignorée pendant la prochaine aventure (CRB 047 l.21)', () 
     rate();
     expect(etapesDeMaladresse(), 'la Maladresse ignorée n’ouvre aucune étape').toEqual([]);
     expect((hero.activeEffects ?? []).filter((e) => e.maladresseIgnoree), 'l’effet est consommé').toEqual([]);
-    expect(lignesLues()).toContain(t('cf.maladresseIgnoree', { name: nomDe(hero), src: 'Semaine calme' }));
+    expect((banc.getState().battle?.log ?? []).map((l) => l.entree)).toContainEqual({
+      sorte: 'fait',
+      fait: { genre: 'effet', cible: hero.id, camp: 'groupe', effet: 'maladresseIgnoree', valeur: -1 },
+      nom: nomDe(hero),
+      source: 'Semaine calme',
+    });
     rate();
     expect(etapesDeMaladresse().map((st) => st.actorId)).toEqual([hero.id]);
   });

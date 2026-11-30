@@ -1241,6 +1241,7 @@
     "id": "destinee",
     "type": "talents",
     "label": "Destinée",
+    "editionExclusive": true,
     "max": 1,
     "test": null,
     "desc": "À l'âge de 10 ans, un Prêtre de Morr aussi appelé Augure, vous a pris à part pour prédire votre mort lors d'un rituel de passage à l'âge adulte, lourd d'encens, appelé la Destinée. En accord avec votre MJ, proposez une Destinée appropriée. Si votre Personnage meurt d'une façon y correspondant, votre prochain Personnage gagnera un bonus égal à la moitié du total de PX accumulés par votre Personnage mort pendant la partie.",
@@ -1248,6 +1249,34 @@
     "source": {
       "book": "livre-de-base",
       "page": 136
+    }
+  },
+  {
+    "id": "destinee-5e",
+    "type": "talents",
+    "label": "Destinée (5e)",
+    "editionExclusive": true,
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "021",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "doomed",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "322f8a947d8f7019"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 118,
+      "note": "CRB 021 l.201-203"
     }
   },
   {

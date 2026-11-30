@@ -1,10 +1,11 @@
 /**
  * « Entre deux aventures » (LDB 22-23 — Jalon 5) : flux d'interlude.
  *
- * Séquence : Événements (LDB 22 l.5), Activités (LDB 23 l.5), pertes d'argent des Événements
- * (`pertesDArgentDuTirage`), clôture (`devisDeCloture` ; LDB 23 l.15, l.191).
+ * Séquence : Événements, dénouement, achats, Activités, clôture. LDB 22 l.5 ; LDB 23 l.5, l.15, l.191 ;
+ * CRB 044 l.21-25
  */
 import type { Jeu } from './etat';
+import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { CloturesDuJet } from './rollFlowSpecs';
 import { entreeDeFait, faitDArgent, type Applique } from '../engine/faits';
 import { garanti } from '../lib/garanti';
@@ -14,6 +15,8 @@ import { isImpressiveSuccess, isImpressiveFailure, isAstoundingSuccess, isAstoun
 import { pushStep, startCascade } from './cascade';
 import { applyEffects, drainPendingLog, entreesDesOpsDuMonde, jouerFlowEntier, runFlow } from './combatEffects';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
+import { appliquerLeBonusDeDressage, resoudreLeDressage } from './dressageDInterlude';
+import { appliquerLeChoixDeBete, appliquerLeTestDeBete } from './incidentsDeBetesDInterlude';
 import { depenserDesActivites, type ModificateurDIntermede } from './opsDIntermede';
 import { type RollLineParts } from './ligneDeJet';
 import type { CascadeStep } from './pendings';
@@ -24,12 +27,15 @@ import { contexteDeNaissanceDObjet, itemFromTrappingRef, itemFromTrappingById, r
 import type { IdDeDepot } from './designations';
 import { sleepParty } from './restFlow';
 import { purgeAdventureEffects } from './upkeep';
+import { effetActif } from '../engine/conditions';
+import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
+import { sansRabaisDIntermede } from './merchantFlow';
 import { refuseSi } from './verrousDeFiche';
 import { progresDActivite } from './progresEtendu';
 import { refuserGeste } from './refusVisible';
 import {
   activiteDuVerbe, inventionPlanifiee, prixDeLaCommande, recetteDe, brouillonDe, ciblesDActivite, devisDeDepot, poserDansLeBrouillon, optionDEntrainement, refusDActivite,
-  refusDeCommande, refusDeConfirmerLActivite, voiesDeGain, refusDeRetrait, opsCiblees, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, activitesNettes, verificationDeFaillite, modificateursDeLActivite, pctDuTuteur, standingDesRevenus, evenementDuJet, enjeuDuTirage, consequenceDeLaRangee, tableDIntermede, tableDuHeros, libelleDuModificateur, TABLES_D_INTERMEDE, type AxeDuBrouillon, type CiblesChoisies, type CompositionDActivite, type TraitPsyVise,
+  refusDeCommande, refusDeConfirmerLActivite, voiesDeGain, refusDeRetrait, opsCiblees, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, activitesNettes, verificationDeFaillite, modificateursDeLActivite, pctDuTuteur, standingDesRevenus, evenementDuJet, enjeuDuTirage, consequenceDeLaRangee, tableDIntermede, tableDuHeros, libelleDuModificateur, TABLES_D_INTERMEDE, type AxeDuBrouillon, type CibleDeDressage, type CiblesChoisies, type CompositionDActivite, type TraitPsyVise,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { confirmBattleActivity, engagerLaBataille, battlePrepEntries, soutienCouteUneActivite } from './massBattleFlow';
@@ -97,6 +103,8 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe, nomOuAbsence } from '../engine/nom';
+import { echoppesDuLieu, refusDuService } from './lieuFlow';
+import { offresDeCommerceDeScene } from './interactionsDExploration';
 import { entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 export interface InterludeHeroState {
@@ -147,9 +155,8 @@ export interface LotDeCloture {
 
 export interface InterludeState {
   weeks: number;
-  /** `'tirage'` (#942 L7) : les dés d'Événement restent à poser (séquence `purpose:'interlude'`) — les
-   *  Activités n'ouvrent qu'au dénouement du dernier dé. */
-  phase: 'tirage' | 'activities';
+  /** Le temps de l'interlude, des Événements aux Activités en passant par les échoppes du lieu. LDB 23 l.15 ; CRB 044 l.23 */
+  phase: 'tirage' | 'achats' | 'activities';
   /** Reconstruit à neuf à chaque ouverture d'interlude (`ouvrirLInterlude`) : aucun état de progression
    *  LONGUE (Artisanat/Rituel en cours) n'y vit — celle-ci est portée par `Combatant.craft`/`Combatant.ritual`
    *  (`engine/types.ts`), qui survit à la clôture. */
@@ -356,8 +363,26 @@ function entreesDesPertes(s: Jeu, d: ReturnType<typeof denouementDuTirage>): Ent
   ];
 }
 
-/** Le dénouement appliqué, puis les Activités ouvrent (`phase`, verdict `refusDuTirage`). Commun aux deux
- *  chemins (dernier maillon : après tous les dénouements par héros). */
+export interface EchoppeDInterlude {
+  id: string;
+  libelle: string;
+  geste: GesteDuNoyau;
+  refus: string | null;
+}
+
+/** L'accès marchand du groupe, utilisé aussi pour décider si la phase des achats a lieu. */
+export function echoppesDInterlude(s: Jeu): EchoppeDInterlude[] {
+  const boutiques = echoppesDuLieu(s).map((svc): EchoppeDInterlude => ({
+    id: svc.id, libelle: svc.label, geste: { verbe: 'ouvrirLaBoutique', args: [svc.id] }, refus: refusDuService(s, svc),
+  }));
+  const marchands = offresDeCommerceDeScene(s).map((o): EchoppeDInterlude => ({
+    id: `scene/${o.id}`, libelle: o.libelle, geste: { verbe: 'jouerAction', args: [o.id, o.actionId] }, refus: null,
+  }));
+  return [...boutiques, ...marchands];
+}
+
+/** Applique le dénouement des Événements et ouvre les achats s'il y a une échoppe accessible sur place.
+ *  LDB 23 l.15 ; CRB 044 l.21-24 */
 function finishInterludeDraw(get: Get, set: Set): Applique {
   const itl = get().interlude;
   const sortie: Applique = [];
@@ -378,8 +403,19 @@ function finishInterludeDraw(get: Get, set: Set): Applique {
       if (dep.kind === 'investir') pushStep(set, () => etapeDuDeBancaire(get, dep, 'faillite'), INTERLUDE_PURPOSE);
     }
   }
-  set({ interlude: { ...get().interlude!, phase: 'activities' } });
+  const etat = get();
+  const achats = echoppesDInterlude(etat).some((echoppe) => echoppe.refus === null);
+  if (achats) set({ interlude: { ...etat.interlude!, phase: 'achats' } });
+  else ouvrirLesActivitesDInterlude(set);
   return sortie;
+}
+
+/** La période des achats expire ici, y compris quand aucune échoppe ne peut ouvrir. CRB 044 l.23 ; CRB 047 l.41 */
+function ouvrirLesActivitesDInterlude(set: Set): void {
+  set((s) => {
+    const titulaires = s.party.filter((h) => effetActif(h, EFFET_DU_RABAIS_D_INTERMEDE)).map((h) => h.id);
+    return { ...sansRabaisDIntermede(s, titulaires), interlude: { ...s.interlude!, phase: 'activities' as const } };
+  });
 }
 
 // ── Activités (LDB 23) — flux de jet par modale (fabrique rollFlow) ────────────────────────────
@@ -475,6 +511,8 @@ export interface PendingActivityFields extends PendingBase {
   /** Coût en sous de cuivre engagé par CETTE Activité (Réputation, LDB 23 l.228-234 : « le maximum de
    *  vos revenus standards », dépensé MÊME sur échec — calculé à l'ouverture, débité à la résolution). */
   costBrass?: number;
+  /** L'animal possédé et la discipline arrêtés au pré-jet. LDB 23 l.130 ; CRB 048 l.49 */
+  dressage?: CibleDeDressage;
   /** Ce que teste le jet, retenu par le pré-jet (`preJetDActivite`) ou par l'ouverture d'un Test de
    *  bataille : l'Entraînement au Combat (LDB 23 l.205-209) en SCOPE son jeton d'inversion, l'inversion
    *  (LDB 12 l.42) la lit, la modale en décompose la valeur. */
@@ -622,6 +660,10 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
     if (!r) return;
     // eslint-disable-next-line murs/conteneur -- La cible est `Partial<PendingActivityFields>` (le pending d'activité), PAS une étape de cascade : ce `label` n'est pas le champ marqué #1318.
     Object.assign(extra, r, { label: stepDetail(dataLabel(def.label), dataLabel(r.label)) });
+  } else if (def.resolver === 'dressageAnimal') {
+    const { animalUid, disciplineId } = opts;
+    if (animalUid === undefined || disciplineId === undefined) return ouverteSansCible(def);
+    extra.dressage = { animalUid, disciplineId };
   } else if (def.resolver === 'learnTalent') {
     // Apprentissage particulier : tuteur tiré, puis jugé. LDB 23 l.66-72
     const talent = findTalentById(opts.talentId ?? '');
@@ -765,6 +807,10 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
     throw new Error(`résolveur ${resolver} (famille ${RESOLVER_OWNER[resolver]}) invoqué par le dispatch d'INTERLUDE`);
   }
   switch (resolver) {
+    case 'dressageAnimal': {
+      if (!pa.success || !pa.dressage) return { lines: [] };
+      return { lines: resoudreLeDressage(get, set, h, pa.dressage) };
+    }
     case 'income':
       // Revenus : le gain du Statut à la part de la bande (`payoutPct`), crédité après le gaspillage. LDB 08 l.110-118 ;
       // LDB 23 l.191 ; CRB 048 l.143-155
@@ -1545,13 +1591,21 @@ export function choixDInterlude(get: Get, set: Set) {
       objet: poser('objet'),
       sort: poser('sort'),
       traitPsychologique: poser('traitPsychologique'),
+      animal: poser('animal'),
+      discipline: poser('discipline'),
       pratiquer: (_vrai, pid) => pratiquer(get, set, pid, composee(pid)),
     },
   } satisfies Partial<CorpsDesChoix>;
 }
 
 export function validationsDInterlude(get: Get, set: Set) {
-  return { interlude: () => cloreLInterlude(get, set) } satisfies Partial<ValidationsDeFenetre>;
+  return {
+    interlude: () => {
+      const interlude = get().interlude;
+      if (interlude?.phase === 'achats') ouvrirLesActivitesDInterlude(set);
+      else cloreLInterlude(get, set);
+    },
+  } satisfies Partial<ValidationsDeFenetre>;
 }
 
 export function cloturesDInterlude(get: Get, set: Set) {
@@ -1559,7 +1613,7 @@ export function cloturesDInterlude(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['evenementRegional', 'evenementDInterlude', 'bourseDInterlude', 'deBancaire', 'chargesDuPouvoir'] as const;
+export const GENRES_D_ETAPE = ['evenementRegional', 'evenementDInterlude', 'bourseDInterlude', 'deBancaire', 'chargesDuPouvoir', 'choixDeBeteDInterlude', 'testDeBeteDInterlude', 'bonusDeDressage'] as const;
 /** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
 const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** La FAMILLE des tables tirables d'intermède (`famillesTirables`) : les tables d'événements des modèles de progression
@@ -1596,6 +1650,9 @@ export const TABLES = {
       const applique = finishInterludeDraw(get, set);
       return { applique: applique.length ? applique : [ligneDeTexte(msg('if.noPurseEvent'))] };
     },
+    choixDeBeteDInterlude: appliquerLeChoixDeBete,
+    testDeBeteDInterlude: appliquerLeTestDeBete,
+    bonusDeDressage: appliquerLeBonusDeDressage,
     deBancaire: (get, set, step) => ({ applique: appliquerLeDeBancaire(get, set, step) }),
     chargesDuPouvoir: (get, set, step, hero) => ({ applique: appliquerLesChargesDuPouvoir(get, set, step, hero) }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

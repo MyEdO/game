@@ -59,7 +59,9 @@ import { caracDuCombattant, evaluer, resolveFormula, slBonus, valeurSansTirage }
 import { choixDuTrait, traitsOctroyes, type ChoixDuTrait } from './traitOctroye';
 import { rollMutation } from '../data/mutations';
 import { attachMutation, easeExposure, corruptionEaseSteps, recoitLaCorruption } from './corruption';
-import { effectTableDie, findEffectTableById } from '../data/effectTables';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { garanti } from '../lib/garanti';
+import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { deDeTirageDe } from '../data/schemas/rangees';
 import { entreeDeFait, faitDAcquisition, faitDArgent, faitDObjet, nomDeSource, type Applique, type FaitAvecLigne } from './faits';
 // cycle runtime (grapple→structures→…→conditions→ops) : appelés à l'application, jamais à l'init du module
@@ -139,14 +141,14 @@ import {
   Weapon,
   locationLabel,
 } from './types';
-import { ligneDeTexte, type EntreeDuJournal } from './journal';
+import { entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from './journal';
 import { campOf } from './relations';
 import { formatWardSave, traitLisible } from './traits/dispatch';
 import { woundsFromHit } from './woundsCalc';
 import type { ChaosAlign, ExposureLevel } from './corruption';
 import { t, deElide, listeEt, type MsgKey } from '../i18n';
-import { applyActiveEffect } from './effetsActifs';
-import { cleDeDe, desDeclaresDe, hauteurDeChute, type DeDeclare } from './faitsDOp';
+import { applyActiveEffect, EFFET_DU_RABAIS_D_INTERMEDE } from './effetsActifs';
+import { champDuTirage, cleDeDe, desDeclaresDe, hauteurDeChute, modificateurDeTirage, nombreDeTirages, type DeDeclare } from './faitsDOp';
 import { nomDe } from './nom';
 
 export { applyActiveEffect } from './effetsActifs';
@@ -1013,26 +1015,31 @@ export function reussiteSansObjet(c: Combatant, ops: readonly GameOp[], ctx: Con
 type OpTable = Extract<GameOp, { op: 'rollTable' }>;
 
 /** Les rangées d'une op `rollTable` : en ligne (`entries`) ou référencées (`table` → tables.json, fail-fast). */
-function rangeesDeLaTable(o: OpTable): { min: number; max: number; ops: GameOp[] }[] {
-  return o.table ? findEffectTableById(o.table.id).entries : o.entries;
+function rangeesDeLaTable(o: OpTable, catalogue: Catalogue): { id?: string; min: number; max: number; ops: GameOp[] }[] {
+  return o.table ? findEffectTableById(o.table.id, catalogue).entries : o.entries;
 }
 
 /** Une rangée tirée d'une `rollTable` : ses ops et le dé tiré (`rolled` des ops de la rangée). */
-interface RangeeTiree { ops: GameOp[]; rolled: number }
+interface RangeeTiree { id?: string; ops: GameOp[]; rolled: number }
 
 /** Développe une op `rollTable` en rangées tirées, sans rien appliquer : un jet par rangée rendue, tiré à la
  *  demande (l'appelant qui applique une rangée avant la suivante garde l'ordre des tirages de `rng`).
  *  VDM 03 l.698 ; MSRC 16 l.90 ; EDOC 13 l.276 */
-export function* tirerLaTable(o: OpTable, ctx: Pick<OpsCtx, 'sl' | 'overcastDurationSteps' | 'chosenTableRolls'>, rng: RNG): Generator<RangeeTiree> {
-  const rows = rangeesDeLaTable(o);
-  const de = o.table ? effectTableDie(o.table.id) : deDeTirageDe(o);
-  const modifier = (o.mod ?? 0) + (o.addNegativeSL ? Math.max(0, -(ctx.sl ?? 0)) : 0);
-  const allocatedSteps = Math.max(0, ctx.overcastDurationSteps ?? 0);
-  const chosenSteps = Math.min(ctx.chosenTableRolls ?? allocatedSteps, allocatedSteps);
-  const times = 1 + (o.extraRollsPerStep ? chosenSteps * o.extraRollsPerStep : 0);
+export function* tirerLaTable(
+  o: OpTable,
+  ctx: Pick<OpsCtx, 'sl' | 'overcastDurationSteps' | 'chosenTableRolls' | 'catalogue'>,
+  rng: RNG,
+  lireDe?: (i: number) => number,
+): Generator<RangeeTiree> {
+  const catalogue = ctx.catalogue ?? catalogueDuProcessus();
+  const rows = rangeesDeLaTable(o, catalogue);
+  const de = o.table ? effectTableDie(o.table.id, catalogue) : deDeTirageDe(o);
+  const modifier = modificateurDeTirage(o, ctx);
+  const times = nombreDeTirages(o, ctx);
   for (let i = 0; i < times; i++) {
-    const rolled = rollDice(de, rng);
-    yield { ops: findTableEntry(rows, rolled + modifier).ops, rolled };
+    const rolled = lireDe?.(i) ?? rollDice(de, rng);
+    const { id, ops } = findTableEntry(rows, rolled + modifier);
+    yield { ...(id !== undefined ? { id } : {}), ops, rolled };
   }
 }
 
@@ -1953,7 +1960,16 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'rollTable': {
-        for (const r of tirerLaTable(o, ctx, rng)) absorber(applyOps(target, r.ops, imbrique({ rolled: r.rolled })));
+        const declares = desDeclaresDe(o, target, ctx);
+        const de = declares.length ? lecteurDe(iOp, declares) : undefined;
+        for (const r of tirerLaTable(o, ctx, rng, de && ((i) => de(champDuTirage(i))))) {
+          if (o.table && o.memoriser) {
+            const rangee = garanti(r.id, o.table.id, 'rangée de Destinée');
+            target.destinee = rangee;
+            lines.push(entreeDeDonnee({ category: 'effectTableRows', id: rangee }, { nature: 'destinee', nom: nomDe(target) }));
+          }
+          absorber(applyOps(target, r.ops, imbrique({ rolled: r.rolled })));
+        }
         break;
       }
       case 'rollMutation': {
@@ -2155,6 +2171,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'activitesDuGroupe':
       case 'argentParEchelon':
       case 'faveurAcquise':
+      case 'incidentDeBete':
+      case 'modificateurDuMarche':
         // Effets IMPURS (grille + initiative / reconstitution programmée / ouverture
         // d'une frappe / interruption de Focalisation / désarmement-bris de Piège-lame / poussée /
         // téléportation / rebond de Projectile / ops différées à échéance d'horloge) — résolus par la
@@ -2256,6 +2274,18 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx), chanceInterdite: o.characteristic });
         emettre(target, { genre: 'effet', ...sur(target), effet: 'chanceInterdite', valeur: 1, caracteristique: o.characteristic });
+        break;
+      }
+      // CRB 047 l.41
+      case 'rabaisDIntermede': {
+        if (!effetActif(target, EFFET_DU_RABAIS_D_INTERMEDE)) {
+          applyActiveEffect(target, {
+            label: nomDeSource(ctx),
+            effectId: EFFET_DU_RABAIS_D_INTERMEDE,
+            bonus: 0,
+            duration: { scale: 'permanent' },
+          });
+        }
         break;
       }
       // CRB 047 l.89

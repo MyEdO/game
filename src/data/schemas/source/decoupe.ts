@@ -939,6 +939,17 @@ function blocsBruts(chapitre: ChapitreParse, frag: FragmentBlocs): UnitesResolue
   return { unites, folios: [...new Set(folios.filter((f): f is number => f != null))] };
 }
 
+/** Les colonnes homonymes de panneaux imprimés se résolvent par l'occurrence de l'en-tête de la clé de ligne. */
+function colonneDeCellule(hit: LigneTrouvee, col: string): number {
+  const nom = normText(col);
+  const colonnes = hit.headers.flatMap((entete, i) => caseVautCle(entete, nom) ? [i] : []);
+  if (colonnes.length <= 1 || hit.cols.length !== 1) return colonnes[0] ?? -1;
+  const cleDeLigne = hit.cols[0];
+  const enteteDeLaCle = normText(hit.headers[cleDeLigne] ?? '');
+  const cles = hit.headers.flatMap((entete, i) => caseVautCle(entete, enteteDeLaCle) ? [i] : []);
+  return cles.length === colonnes.length ? colonnes[cles.indexOf(cleDeLigne)] : colonnes[0];
+}
+
 /**
  * Unité d'un fragment de CELLULE (empreinte NON vérifiée) : la case de la ligne dont une cellule vaut
  * `row` (recherche dans TOUTES les colonnes de la section), croisée avec l'en-tête `col`.
@@ -952,8 +963,7 @@ function celluleBrute(chapitre: ChapitreParse, frag: FragmentCellule): UnitesRes
   if (hits.length > 1) return { error: 'ligne-ambigue', detail: `${ou} : ${hits.length} lignes` };
   const hit = hits[0];
   if (!hit.headers.some((h) => normText(h))) return { error: 'table-sans-en-tetes', detail: ou };
-  const col = normText(String(frag.col ?? ''));
-  const c = hit.headers.findIndex((h) => caseVautCle(h, col));
+  const c = colonneDeCellule(hit, String(frag.col ?? ''));
   if (c < 0) return { error: 'colonne-inconnue', detail: `${ou} : en-têtes = ${hit.headers.join(' / ')}` };
   // Le `<br>` de la cellule REDEVIENT le saut de ligne qu'il imprime (`brEnSaut`) : la chaîne
   // rendue garde la coupure du livre sans porter de HTML (règle 5).
@@ -1191,8 +1201,7 @@ export function couvertureDe(chapitre: ChapitreParse, frag: Fragment): Couvertur
   const hits = rowsMatching(section, normText(String(frag.row ?? '')), frag.table);
   if (hits.length !== 1) return AUCUNE_COUVERTURE;
   const [hit] = hits;
-  const col = normText(String(frag.col ?? ''));
-  const colonne = hit.headers.findIndex((h) => caseVautCle(h, col));
+  const colonne = colonneDeCellule(hit, String(frag.col ?? ''));
   const p = positionDuBloc(chapitre, { sec: section.slug, secOcc: section.occ, idx: section.blocks.indexOf(hit.block) });
   if (p == null || colonne < 0) return AUCUNE_COUVERTURE;
   return { blocs: new Set([p]), case: { rangee: hit.rangee, colonne } };

@@ -203,6 +203,7 @@ function jeterLesVivresPourris(get: Get, set: Set): EntreeDuJournal[] {
  *  (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations (journalisées par l'appelant). */
 export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
   const expiredLog: EntreeDuJournal[] = [];
+  if (get().modificateursDuMarcheDIntermede.length) set({ modificateursDuMarcheDIntermede: [] });
   for (const h of get().party) {
     const porte: Applique = [];
     const fx = removeActiveEffects(h, (e) => e.duration.scale === 'adventure', porte);
