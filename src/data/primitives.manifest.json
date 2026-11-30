@@ -1402,5 +1402,14 @@
     "concept": "empreinte FNV-1a 32 bits déterministe (Math.imul) : de parts textuelles ou numériques, séparées ; d’un tableau numérique pris au millième, sa longueur comprise, poursuivie depuis une empreinte de départ, sans passer par son texte",
     "perimetre": "toute couche : empreintes des morceaux, nappes et couronnes du volume du monde (src/noyau/monde/volume/volume.ts), clés du plateau (src/noyau/monde/aretes.ts)",
     "verrou": "src/lib/hash.test.ts"
+  },
+  {
+    "id": "combatDUneRencontre",
+    "type": "primitives.manifest",
+    "label": "areneDuCombat/jouerLeCombat",
+    "fichier": "src/hote/combat.ts",
+    "concept": "le combat d’une rencontre, capacité commune des projets (H7) : l’arène des camps qu’un projet décrit (son effectif, ses adversaires en ennemis authorés : créature, statbloc, PNJ prédéfini ou de carrière, camp et pilotage) et sa rencontre, puis la rencontre jouée jusqu’à son issue en cadence `auto` par `jouerLaRencontre` (`src/hote/rencontre.ts`), écoutée pour relever chaque pas du rejeu (entrées du journal, plateau projeté `plateauEnVue`, coups, États gagnés) ; les choix sans défaut restent à l’hôte (`choisir`) (#5200)",
+    "perimetre": "combats du roguelite (`combattreEnAuto`, `projets/roguelite/src/noyau/partie.ts`) et leur rejeu ; tout projet qui lance un combat sans le jouer à la main",
+    "verrou": "src/hote/combat.hors-store.test.ts ; src/hote/rencontre.hors-store.test.ts (écoute et choix sans défaut, #4904)"
   }
 ]

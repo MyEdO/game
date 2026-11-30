@@ -105,7 +105,7 @@ describe('la rencontre, salle à choix', () => {
       expect([e.expedition!.index, salleAChoisir(e)]).toEqual([0, false]);
       expect(agirDansLaSalle(e, 'intimider', choisi)).toBe('Aucune action en attente.');
       const combat = recit(avancer(JSON.parse(JSON.stringify(e)) as Etat)!).combat!;
-      expect(combat.pas[0].pions.filter((p) => p.camp === 'ennemi').map((p) => p.creature).sort()).toEqual(declares);
+      expect(combat.pas[0].plateau.filter((c) => c.camp === 'ennemi').map((c) => c.creature).sort()).toEqual(declares);
     }
     expect(issues).toEqual(new Set([true, false]));
   }, 60_000);

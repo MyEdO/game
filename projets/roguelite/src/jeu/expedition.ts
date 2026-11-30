@@ -4,7 +4,7 @@
 import {
   epreuveTentable,
   etatInitialDuJeu,
-  jouerLeCombat,
+  combattreEnAuto,
   jouerLEpreuve,
   partiesDuTest,
   isConditionLocked,
@@ -348,12 +348,12 @@ export function agirDansLaSalle(e: Etat, action: ActionDeSalle, herosId?: string
   return { titre: s.titre, lignes, epreuve, combatAVenir: true };
 }
 
-/** Le groupe valide combat les `ennemis` (`jouerLeCombat`) : chacun revient tel que le noyau le laisse, les morts sont
+/** Le groupe valide combat les `ennemis` (`combattreEnAuto`) : chacun revient tel que le noyau le laisse, les morts sont
  *  enterrés. Une impasse ou une défaite ramène le groupe au hameau : `fin` est alors le récit de la rencontre. */
 function combattre(e: Etat, ennemis: string[]): { issue: IssueDuCombat; lignes: string[]; fin?: RecitDeSalle } {
   const d = destinationCourante(e)!;
   const groupe = herosDuGroupe(e);
-  const issue = jouerLeCombat(ordreDEntree(groupe.filter(valide)).map((h) => h.c), ennemis, e.graine++, d.lumiere);
+  const issue = combattreEnAuto(ordreDEntree(groupe.filter(valide)).map((h) => h.c), ennemis, e.graine++, d.lumiere);
   remplacer(groupe, issue.groupe);
   for (const h of groupe) if (issue.morts.includes(h.c.id)) h.c.dead = true;
   if (issue.issue === 'impasse') {

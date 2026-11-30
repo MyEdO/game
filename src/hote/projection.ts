@@ -13,6 +13,7 @@ import {
   mouvementDuTour,
   fenetreDuJeu,
   distanceDeCombat,
+  footprintN,
   etatDeLaBarre,
   offresDeLActif,
   validTargets,
@@ -89,6 +90,12 @@ export interface CombattantProjete {
   portee: PorteeDeComposition | null;
   /** Le véhicule ou l'engin qu'il est (`vehiculeDuCombattant`) ; `null` : ni l'un ni l'autre. */
   vehicule: VehiculeDuCombattant | null;
+  /** Le côté de l'empreinte de son corps, en cases (`footprintN` : 2 pour un Grand). */
+  empreinte: number;
+  /** La créature du Bestiaire qu'il est (`creatureId`) ; `null` : un personnage ou un statbloc. */
+  creature: string | null;
+  /** Monture, le combattant qui la chevauche (`riderId`) ; `null` : personne. */
+  cavalier: string | null;
 }
 
 /** Une entité de la scène en exploration : id, genre, nom, case et couche (`SceneEntity.z`, absent : 0). */
@@ -272,6 +279,9 @@ function combattant(etat: Jeu, c: Combatant, actif: Combatant | undefined): Comb
     horsCombat: horsCombat(c),
     portee: porteeDuCombattant(c),
     vehicule: vehiculeDuCombattant(c, capEnCombat(etat, c.id)),
+    empreinte: footprintN(c),
+    creature: c.creatureId ?? null,
+    cavalier: c.riderId ?? null,
   };
 }
 
@@ -289,6 +299,12 @@ export function combattantsTries(etat: Jeu): CombattantProjete[] {
   const actif = actifEnVue(etat);
   const rangDe = (c: CombattantProjete): number => (c.id === actif?.id ? -2 : c.engage ? -1 : (c.distance ?? Infinity));
   return b.combatants.filter((c) => combattantEnVue(etat, c)).map((c) => combattant(etat, c, actif)).sort((x, y) => rangDe(x) - rangDe(y));
+}
+
+/** Le plateau du combat : les combattants en vue (`combattantEnVue`) dans l'ordre de la bataille, projetés sans actif
+ *  (ni distance ni engagement). */
+export function plateauEnVue(etat: Jeu): CombattantProjete[] {
+  return (etat.battle?.combatants ?? []).filter((c) => combattantEnVue(etat, c)).map((c) => combattant(etat, c, undefined));
 }
 
 /** L'ordre du tour (`battle.order`) réduit aux combattants en vue (`porteurEnVue`). */
