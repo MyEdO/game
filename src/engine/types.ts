@@ -1302,7 +1302,7 @@ export interface Combatant {
    *  d'incantation (LDB 46 l.107-111, une possession/dépense de personnage), Tests de fin de combat
    *  Maladie/Corruption (LDB 18 l.5 « la plupart des Personnages » ; LDB 20 l.14/206 « Personnage »), Terreurs
    *  subies de la Phobie du noir (ADE II 09 l.9).
-   *  Un héros du groupe l'est implicitement. Un combattant apparu depuis une fiche peut l'être
+   *  Un héros l'est implicitement (`estUnHeros`, quel que soit son camp). Un combattant apparu depuis une fiche peut l'être
    *  explicitement (`CreatureData.followsCharacterRules` ou `CustomStatblock.followsCharacterRules`),
    *  quel que soit son camp. Prédicat : `followsCharacterRules` (engine/relations.ts). */
   followsCharacterRules?: boolean;
@@ -1311,7 +1311,8 @@ export interface Combatant {
    *  clé de résolution de l’apparence (« plus de label » : on ne re-résout plus par `name`). */
   creatureId?: string;
   /** Le porteur de fiche dont ce combattant a été spawné (`noyau/monde/spawn.spawnEnemy`, #1882) — ce qui le
-   *  re-spawne à l'identique (`scheduleRespawn ref:'self'`). Absent : un héros, né de sa création. */
+   *  re-spawne à l'identique (`scheduleRespawn ref:'self'`). Absent : un héros, né de sa création, ou un objet
+   *  inanimé (`isInanimate`) ; la conjonction des deux est `estUnHeros` (engine/relations.ts). */
   porteurDeFiche?: import('./statblock').PorteurDeFiche;
   /** Coque/navire (`bodyShape:'vehicule'`) : `id`s des Combattants d'ÉQUIPAGE exposés à bord (MDG 14).
    *  Un Critique « Équipage » et les Éclats reviennent à ces marins (Critiques de personnage / Dégâts). */

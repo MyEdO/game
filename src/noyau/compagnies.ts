@@ -5,11 +5,18 @@
  */
 import type { Combatant } from '../engine/types';
 import type { Compagnie, Jeu } from './etat';
-import type { IdDeCompagnie } from './designations';
+import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import { actorIn } from './monde/combatants';
 
 /** Ce qu'une lecture des compagnies lit de l'état. */
 export type EtatDesCompagnies = Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>;
+
+/** La compagnie qui tient le camp adverse d'une rencontre à `adversaire` (`lancerLeCombat`), et ceux de sa réserve qu'elle y
+ *  engage. #5252, D3 de #5199 */
+export interface AdversaireDuCombat {
+  compagnie: IdDeCompagnie;
+  membres: readonly IdDeHerosPlace[];
+}
 
 /** La compagnie d'id `id` de `s`. */
 export const compagnieParId = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie | null): Compagnie | undefined =>

@@ -5,6 +5,7 @@
  * négoce).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
@@ -86,7 +87,7 @@ describe('la fenêtre de Corruption prévoit le gain que sa validation applique 
 
   it('qui ne reçoit pas la Corruption (LDB 19 l.29, l.70) : rien de prévu, rien d’appliqué', () => {
     const h = expositionRatee();
-    const sansRegles = { ...h, kind: 'ennemi', followsCharacterRules: false } as Combatant;
+    const sansRegles = { ...h, kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, followsCharacterRules: false } as Combatant;
     set({ party: [sansRegles] });
     expect(consequences()).toEqual([]);
     get().jetValider('corruption');

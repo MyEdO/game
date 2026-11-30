@@ -202,6 +202,7 @@ import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantageP
 import { poserLeGroupe } from './marcheDuGroupe';
 import { emporterLesObjets, normaliserLesAppuis } from './monde/poseDuDecor';
 import { nomDe } from '../engine/nom';
+import { compagnieParId, type AdversaireDuCombat } from './compagnies';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 /**
@@ -1700,10 +1701,34 @@ export function refusDOuvrirLeFlow(s: Jeu, flow: Flow): string | null {
 /** La rencontre `encounterId` de la scène courante. */
 export const rencontreDeLaScene = (s: Pick<Jeu, 'scene'>, encounterId: string) => s.scene?.encounters.find((e) => e.id === encounterId);
 
-/** Pourquoi le combat de la rencontre `encounterId` ne se lance pas : la scène n'a pas cette rencontre ; `null` sinon.
- *  Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. */
-export const refusDeLancerLeCombat = (s: Pick<Jeu, 'scene'>, encounterId: string): string | null =>
-  (rencontreDeLaScene(s, encounterId) ? null : t('combat.refus.rencontreInconnue', { id: encounterId }));
+/** Pourquoi le combat de la rencontre `encounterId` ne se lance pas, sous l'adversaire nommé `adversaire` : la scène n'a
+ *  pas cette rencontre ; la rencontre à `adversaire` sans adversaire nommé, ou l'inverse ; une compagnie inconnue, ou
+ *  celle du groupe ; un membre hors de sa réserve, en double ou mort ; aucun membre, ou plus que `tailleDuGroupe`.
+ *  `null` sinon. Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. #5252 */
+export function refusDeLancerLeCombat(
+  s: Pick<Jeu, 'scene' | 'compagnies' | 'compagnieDuGroupe' | 'tailleDuGroupe'>,
+  encounterId: string,
+  adversaire?: AdversaireDuCombat,
+): string | null {
+  const rencontre = rencontreDeLaScene(s, encounterId);
+  if (!rencontre) return t('combat.refus.rencontreInconnue', { id: encounterId });
+  if (!adversaire) return rencontre.adversaire ? t('combat.refus.adversaireAttendu', { id: encounterId }) : null;
+  if (!rencontre.adversaire) return t('combat.refus.adversaireSansEmplacement', { id: encounterId });
+  const compagnie = compagnieParId(s, adversaire.compagnie);
+  if (!compagnie) return t('combat.refus.compagnieInconnue', { id: adversaire.compagnie });
+  if (compagnie.id === s.compagnieDuGroupe) return t('combat.refus.compagnieDuGroupe', { id: compagnie.id });
+  if (!adversaire.membres.length) return t('combat.refus.adversaireVide');
+  if (adversaire.membres.length > s.tailleDuGroupe) return t('combat.refus.adversaireTropNombreux', { n: adversaire.membres.length, max: s.tailleDuGroupe });
+  const vus = new Set<string>();
+  for (const id of adversaire.membres) {
+    const membre = compagnie.reserve.find((h) => h.id === id);
+    if (!membre) return t('combat.refus.membreHorsReserve', { id, compagnie: compagnie.id });
+    if (vus.has(id)) return t('combat.refus.membreEnDouble', { name: nomDe(membre) });
+    if (membre.dead) return t('combat.refus.membreMort', { name: nomDe(membre) });
+    vus.add(id);
+  }
+  return null;
+}
 
 /** Le lanceur — un acteur en jeu ou le PNJ de scène hors rencontre (`acteurOuPnjDeScene`) —, le sort et la cible de
  *  l'effet `castSpell`, ou la raison qui l'empêche. PUR. */

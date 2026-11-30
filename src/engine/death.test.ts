@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { isOutOfAction, usesSuddenDeath, applyZeroWounds, tickDeath, hasCondition, inDeathCondition } from './conditions';
 import { setRule, resetRule } from './policy';
 import type { Combatant } from './types';
-import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from './combattantDeTest.testkit';
 
 const mk = (over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
@@ -21,7 +21,7 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
   });
   describe('figurant à 0 PB exact : la Mort Subite suit le déclencheur du mode', () => {
     afterEach(() => resetRule('combat-aa-blessures'));
-    const e = () => mk({ kind: 'ennemi', wounds: blessuresDeBase(12, 0) });
+    const e = () => mk({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, wounds: blessuresDeBase(12, 0) });
     it("'ldb' : à 0 exact, ni dépassement ni sortie (LDB 18 l.46) — À Terre, horloge de LDB 18 l.15", () => {
       const f = e();
       expect(usesSuddenDeath(f)).toBe(true);
@@ -37,17 +37,17 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
     });
     it("'aa' : un PNJ à Talent Chanceux n'est pas un figurant (AA 07 l.67)", () => {
       setRule('combat-aa-blessures', 'aa');
-      const chanceux = mk({ kind: 'ennemi', important: false, talents: [{ talentId: 'chanceux', times: 1 }], wounds: { current: 0, max: 12 } } as Partial<Combatant>);
+      const chanceux = mk({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, important: false, talents: [{ talentId: 'chanceux', times: 1 }], wounds: { current: 0, max: 12 } } as Partial<Combatant>);
       expect(usesSuddenDeath(chanceux)).toBe(false);
       expect(isOutOfAction(chanceux)).toBe(false);
-      const important = mk({ kind: 'ennemi', important: true, wounds: { current: 0, max: 12 } } as Partial<Combatant>);
+      const important = mk({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, important: true, wounds: { current: 0, max: 12 } } as Partial<Combatant>);
       expect(usesSuddenDeath(important)).toBe(true);
     });
   });
   describe('Mort Subite — portée réglable (LDB 18 l.42) ; jamais les PJ', () => {
     afterEach(() => resetRule('combat-mort-subite'));
-    const fig = mk({ kind: 'ennemi' });
-    const vip = mk({ kind: 'ennemi', important: true } as Partial<Combatant>);
+    const fig = mk({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST });
+    const vip = mk({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, important: true } as Partial<Combatant>);
     const hero = mk({ kind: 'heros' });
     it("'figurants' (défaut) : figurants oui, PNJ important non, PJ non", () => {
       expect(usesSuddenDeath(fig)).toBe(true);
