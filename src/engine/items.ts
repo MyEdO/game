@@ -1273,6 +1273,7 @@ export function recomputeLoadout(c: Combatant): void {
     if (dw) weapons.push({
       hand: 'main',
       ...appliquerProfilDuTrait(dw, profilDe(i)),
+      ...(i.shape ? { shape: i.shape } : {}), // #5409
       uid: uidDArme(`${i.uid}-arme`, weapons), // #2907
       derivedFromItem: i.uid,
       ...(i.trappingId ? { source: { kind: 'objet' as const, id: i.trappingId } } : {}),

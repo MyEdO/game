@@ -430,7 +430,7 @@ export interface CorpsDuVehicule {
  * une portée de composition, `null` quand son espèce n'a aucune race de rendu (la race d'apparence d'une espèce
  * jouable, `refChar`, sinon l'espèce si elle est une race de `raceAppearance.json`). Elle porte la tête de sa race ;
  * ses armes tenues, chacune à sa main (`prise`), puis rangées, chacune par ses apparences candidates
- * (`apparencesCandidates`), la première et, si elle est une variante, sa racine, sans les attaques naturelles ; les
+ * (`apparencesCandidates`), la première et, si elle est une variante, sa racine, sans les attaques naturelles ni les mains nues ; les
  * objets équipés qui revêtent des pièces (`piecesDeLObjet`) ; son armure : ses armures équipées, chacune par ses
  * localisations (`locs`), sinon, si son apparence déclare son armure de statbloc portée (`armurePortee`, de son
  * apparence d'auteur, sinon de sa créature, #774), un objet par Groupe d'armure atteint, couvrant les localisations
@@ -442,7 +442,7 @@ export interface CorpsDuVehicule {
  * Les mains s'attribuent en un seul lieu (`armesDuCombattant`,
  * `src/noyau/equipementDessine.ts`) : les mains explicites du set passent avant les armes sans main du statbloc, qui
  * prennent `main` puis `secondaire` ; un bouclier demande `secondaire` ; une arme à deux mains réserve les deux mains ; une attaque
- * naturelle n'en réserve aucune ; le surplus est rangé, après les objets des sets non tenus, sans modifier les armes
+ * naturelle ou les mains nues n'en réservent aucune ; le surplus est rangé, après les objets des sets non tenus, sans modifier les armes
  * persistées ni leurs règles de combat. Son emblème est celui de son apparence d'auteur (`EntityAppearance.embleme`,
  * une référence `{ id }` à un emblème de la garde-robe, que le schéma refuse inconnue ou d'une autre catégorie), sinon
  * celui de sa créature (`emblemeDe`). Son sexe est celui de son apparence, `M` par défaut : le corps neutre de la base,
