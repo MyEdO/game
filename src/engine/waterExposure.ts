@@ -5,11 +5,12 @@ import type { WaterExposureMode, WaterExposureModifier } from '../data';
 import { deDeLaTableTiree, facesDuDe, findTableEntry } from './tables';
 import { rollDice, type RNG } from './dice';
 
+/** MSRC 16 l.13/25/37/49-63 */
 export function waterExposureDe(cat: Catalogue) {
   return garanti(cat['water-exposure.json'], 'water-exposure.json', 'exposition hydrique');
 }
 
-// MSRC 16 l.63
+/** MSRC 16 l.63 */
 export function isWounded(c: Combatant): boolean {
   return c.wounds.current < c.wounds.max;
 }
@@ -29,7 +30,7 @@ function autoTimes(c: Combatant, m: WaterExposureModifier): number {
   }
 }
 
-// MSRC 16 l.13/37
+/** MSRC 16 l.13/37 */
 export function autoExposureMods(c: Combatant, mode: WaterExposureMode, cat: Catalogue): { label: string; mod: number }[] {
   const out: { label: string; mod: number }[] = [];
   for (const m of waterExposureDe(cat).modifiers) {
@@ -40,13 +41,13 @@ export function autoExposureMods(c: Combatant, mode: WaterExposureMode, cat: Cat
   return out;
 }
 
-// MSRC 16 l.25
+/** MSRC 16 l.25 */
 export function sourceExposureMod(sourceId: string | undefined, cat: Catalogue): { label: string; mod: number } | null {
   const m = waterExposureDe(cat).modifiers.find((x) => x.table === 'source-d-eau' && x.id === sourceId);
   return m ? { label: m.label, mod: m.mod } : null;
 }
 
-// MSRC 16 l.49/53-63
+/** MSRC 16 l.49/53-63 */
 export function drawWaterDisease(negativeSL: number, wounded: boolean, rng: RNG, cat: Catalogue): { roll: number; modified: number; disease: string; rerolled: number } {
   const exposure = waterExposureDe(cat);
   const mod = exposure.rollModPerNegativeSL * Math.max(0, negativeSL);
