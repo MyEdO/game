@@ -508,7 +508,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       const { classeId } = devis.passage!;
       const cost = garanti(devis.passage!.cost, routeId, 'prix du passage');
       // Dépense de GROUPE (LDB 51 l.178) : passage sans bénéficiaire unique → cotisation gloutonne des bourses.
-      if (!payFromGroup(get, set, cost, { purpose: 'passage' })) {
+      if (!payFromGroup(get, set, cost, { motif: 'passage' })) {
         log(get, set, [ligneDeTexte(t('tf.passageTropCher', { mode: modeLabel, cost: formatMoney(cost) }))]);
         return;
       }

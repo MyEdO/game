@@ -13,7 +13,7 @@ import type { FermeturesDuJet } from './rollFlowFactory';
 import { REGLAGE_DE_L_AXE, type ReglageDu } from './reglagesDuJet';
 import type { IdDeChoixDeCibles, IdDeFormeConjuree } from './designations';
 import { choixDeCiblesEnAttente, choixDeCiblesRetenu } from './reglagesDIncantation';
-import { actorIn } from './monde/combatants';
+import { acteursEnJeu, actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { fermetureDuReglage } from './rollFlowSpecs';
@@ -183,7 +183,7 @@ function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): Surincantatio
   const { pc, sort, lanceur, oc } = e;
   const source = overcastSourceOf(sort);
   const capacite = extraTargetCapacity(source, oc.targets, spellTargetCount(sort, lanceur, cat), cat);
-  const pool = s.battle?.combatants ?? s.party;
+  const pool = acteursEnJeu(s);
   const tableau = refusDuReglage(s, 'jetsDeTable');
   const choisis = pc.chosenTableRolls ?? oc.duration;
   return {

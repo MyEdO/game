@@ -102,7 +102,7 @@ export function retirerLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiSauveg
 export const nomDEmplacement = (slot: AnySlot): string => (slot === AUTO_SLOT ? t('saveload.slot.auto.nom') : t('saveload.slot.label', { n: slot }));
 
 /** Le message d'une sauvegarde refusée, par raison. */
-export const MESSAGE_DU_REFUS = { combat: 'store.saveInBattle', invite: 'store.saveInvite' } as const satisfies Record<RefusDeSauvegarde, MsgKey>;
+export const MESSAGE_DU_REFUS = { combat: 'store.saveInBattle', incantation: 'store.saveIncantation', invite: 'store.saveInvite' } as const satisfies Record<RefusDeSauvegarde, MsgKey>;
 
 /** Le message d'une sauvegarde retirée à la lecture, par cause : l'autre format et le contenu illisible ne se disent
  *  pas d'un même mot. */
@@ -123,7 +123,7 @@ export interface ZonesDesSauvegardes {
    * sa sauvegarde, ou « vide » ; « Charger » s'il porte une sauvegarde, dont le `jeu` `{ charger }` porte
    * l'emplacement que la méthode `charger` reçoit ; « Sauvegarder » sur un emplacement manuel quand une partie est
    * ouverte, dont le `jeu` `{ sauvegarder }` porte l'emplacement que la méthode `sauvegarder` reçoit, refusé avec la
-   * raison du noyau (`refusDeSauvegarde` : en combat, siège invité).
+   * raison du noyau (`refusDeSauvegarde` : en combat, pendant l'incantation d'un PNJ de scène, siège invité).
    */
   'sauvegardes.emplacements': Entite[];
   /** une ligne par sauvegarde retirée du stockage à cette lecture (autre format, contenu du jeu d'un autre format, illisible, scène invalide), dite une fois. */

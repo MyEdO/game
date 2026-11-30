@@ -16,6 +16,7 @@
  *     calendaire) — `tickTraumaRecovery`.
  *  4. effets déclenchés d'HORLOGE authorés en DONNÉE (`onDayStart`, et `onWake` le jour d'une nuit
  *     jouée) — `fireClockTriggers` (noyau/clockHooks), sans code par KIND de porteur.
+ *  5. TRAIN DE VIE : jours comptés et semaines jugées — `jugerLesTrainsDeVie` (noyau/trainDeVie), LDB 08 l.93-101.
  * (Corruption : AUCUN déclencheur temporel dans LDB 19 — rien à câbler, vérifié à la source ; les
  * mutations à cadence quotidienne des suppléments passent par leurs `effects: onDayStart`.)
  *
@@ -27,11 +28,12 @@
  * de nuit.
  *
  * Importe le moteur, les données, l'i18n et, du noyau : `battleRng`, `rollSeam`, le bus d'horloge (`clockHooks`, `bus`,
- * `flowTypes`), les porteurs à bord (`shipCrew`), `pendings` et les PNJ de la scène (`monde/sceneNpc`,
+ * `flowTypes`), les porteurs à bord (`shipCrew`), le train de vie (`trainDeVie`), `pendings` et les PNJ de la scène (`monde/sceneNpc`,
  * `monde/resolveursDuNarratif`).
  */
 import { battleRng } from './battleRng';
 import { porteursABord, tickCampaignVesselWeek } from './shipCrew';
+import { jugerLesTrainsDeVie } from './trainDeVie';
 import { WORLD_STEP_OWNER } from './pendings';
 import { estBateauFluvial } from './worldMap';
 import { avancerLesMaladies } from '../engine/disease';
@@ -43,10 +45,11 @@ import { effectiveChar, bonus } from '../engine/characteristics';
 import { loseWounds, purgerEtats, removeActiveEffects, syncDerivedConditions } from '../engine/conditions';
 import { nomDe } from '../engine/nom';
 import { type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
+import type { Jeu } from './etat';
 import type { NightStakeId } from '../data/index';
 import { rollStep } from './rollSeam';
 import type { ModLine } from '../engine/combat';
-import { dailyDiseaseUpkeep } from '../engine/rest';
+import { applyRecoveryDay, dailyDiseaseUpkeep } from '../engine/rest';
 import { incubationPendantLeVoyage } from './expositionAMaladie';
 import { conditionLabel, refLabel } from '../data';
 import { t } from '../i18n';
@@ -55,7 +58,6 @@ import { tickTraumaRecovery } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
 import { fireClockTriggers } from './clockHooks';
 import { veilleursDeLaScene } from './monde/sceneNpc';
-import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { bus, EVT } from './bus';
 
 import type { Get, Set } from './flowTypes';
@@ -79,7 +81,8 @@ function lignesDEntretien(entrees: readonly EntreeDuJournal[], actorId?: string)
 export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
   const now = get().gameTime;
   const expiredLog: LigneDEntretien[] = [];
-  const pool = [...get().party, ...(get().battle?.combatants ?? [])];
+  const fichesDesPnj = fichesDuRegistre(get());
+  const pool = [...get().party, ...(get().battle?.combatants ?? []), ...fichesDesPnj.map((g) => g.fiche)];
   for (const h of pool) {
     const lignes: EntreeDuJournal[] = [];
     const exp = (h.castPenalties ?? []).filter((p) => p.untilTime != null && p.untilTime <= now);
@@ -103,9 +106,15 @@ export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
     lignes.push(...syncDerivedConditions(h));
     expiredLog.push(...lignesDEntretien(lignes, h.id));
   }
-  if (expiredLog.length) { set({ party: [...get().party] }); get().ecrireAuJournal(expiredLog.map(({ entree }) => entree)); }
+  if (expiredLog.length) {
+    set({ party: [...get().party], fichesDesPnj });
+    get().ecrireAuJournal(expiredLog.map(({ entree }) => entree));
+  }
   return expiredLog;
 }
+
+/** Le registre des fiches gardées des PNJ de scène (`fichesDesPnj`), en copies à muter : une NOUVELLE référence. #2333 */
+const fichesDuRegistre = (s: Pick<Jeu, 'fichesDesPnj'>): Jeu['fichesDesPnj'] => s.fichesDesPnj.map((g) => ({ ...g, fiche: structuredClone(g.fiche) }));
 
 /** Dissipations d'horloge PRODUITES par la couture du temps (`avancerLHorloge`) et pas encore
  *  reprises dans un bilan d'entretien, par état (`Get`, #4862) — drainées par `runDailyUpkeep`. */
@@ -216,8 +225,8 @@ export function runDailyUpkeep(get: Get, set: Set, opts: { fedDaily?: boolean; o
   const last = get().lastUpkeepDay;
   if (today <= last) return [];
   const party = get().party;
-  const { scene, campaignNarratif, enSceneDepuis } = get();
-  const veilleurs = veilleursDeLaScene(scene, presetDuNarratif(campaignNarratif), objetDuNarratif(campaignNarratif));
+  const { enSceneDepuis } = get();
+  const veilleurs = veilleursDeLaScene(get());
   // LDB 09 l.265
   const soigne = (patient: Combatant, d: number) => {
     const present = enSceneDepuis !== null && enSceneDepuis <= (d - 1) * MINUTES_PER_DAY;
@@ -234,6 +243,12 @@ export function runDailyUpkeep(get: Get, set: Set, opts: { fedDaily?: boolean; o
   const provisions = aBord ? get().vessel?.provisions : undefined;
   const cale = provisions && { lots: provisions };
   const incubation = incubationPendantLeVoyage(get);
+  // Le corps qui guérit, le jour franchi : maladies (LDB 20, règle optionnelle `maladie-mode`) puis convalescence
+  // (LDB 18), pour un héros comme pour un PNJ gardé au registre.
+  const maladiesEtConvalescence = (c: Combatant, defer: UpkeepDeferTest, soin: boolean, peutDeclarer?: (maladieId: string) => boolean): EntreeDuJournal[] => [
+    ...(rule('maladie-mode') !== 'off' ? dailyDiseaseUpkeep(c, battleRng(), defer, soin, peutDeclarer) : []),
+    ...tickTraumaRecovery(c, 1, defer),
+  ];
   for (let d = last + 1; d <= today; d++) {
     for (const h of party) {
       if (h.dead) continue;
@@ -284,13 +299,9 @@ export function runDailyUpkeep(get: Get, set: Set, opts: { fedDaily?: boolean; o
         // cascade, jamais un jet roulé ici (sinon pré-résolu).
         defer({ kind: 'dessoulage', label: t('upkeep.sobering'), base: alc, test: alcool, difficulty: 'intermediaire' });
       }
-      // 2. Maladies (LDB 20 — jours calendaires, #T3). Règle optionnelle : désactivable (maladie-mode off).
-      if (rule('maladie-mode') !== 'off') {
-        const peutDeclarer = incubation && ((maladieId: string) => incubation(h.id, maladieId));
-        lines.push(...lignesDEntretien(dailyDiseaseUpkeep(h, battleRng(), defer, soigne(h, d), peutDeclarer), h.id));
-      }
-      // 3. Convalescence des Blessures critiques (LDB 18 — jours calendaires, #T3).
-      lines.push(...lignesDEntretien(tickTraumaRecovery(h, 1, defer), h.id));
+      // 2-3. Maladies puis convalescence des Blessures critiques (jours calendaires, #T3).
+      const peutDeclarer = incubation ? (maladieId: string) => incubation(h.id, maladieId) : undefined;
+      lines.push(...lignesDEntretien(maladiesEtConvalescence(h, defer, soigne(h, d), peutDeclarer), h.id));
     }
     // 4. Effets déclenchés d'HORLOGE portés par la DONNÉE (Trait, Mutation, État… — `clockHooks`,
     //    bus-owned). `onDayStart` : une émission par jour franchi (le rattrapage en doit autant que
@@ -320,10 +331,24 @@ export function runDailyUpkeep(get: Get, set: Set, opts: { fedDaily?: boolean; o
     const left = rationsDeCale(cale.lots);
     lines.unshift({ entree: ligneDeTexte(t('upkeep.holdUsed', { n: prises, left, s: left > 1 ? 's' : '' })) });
   }
+  // Le PNJ de scène gardé au registre, chaque jour franchi : maladies, convalescence et nuit, part déterministe.
+  // Ses Tests différés (récupération, maladie, fin de fracture) restent à #5350 : la cascade de nuit ne vise
+  // que le groupe (`restFlow`). LDB 20 ; LDB 18 l.296 ; LDB 16 l.92 ; #2333
+  const fichesDesPnj = fichesDuRegistre(get());
+  const reposDesPnj: Applique = [];
+  const sansTestDiffere: UpkeepDeferTest = () => {};
+  for (const { fiche } of fichesDesPnj) {
+    for (let d = last + 1; d <= today; d++) {
+      reposDesPnj.push(...maladiesEtConvalescence(fiche, sansTestDiffere, false));
+      applyRecoveryDay(fiche, null, reposDesPnj);
+    }
+  }
   // Navire de campagne (MDG 14) : PAIE hebdomadaire de l'équipage salarié puis recalcul du Moral, pour
   // CHAQUE semaine franchie depuis `lastMoraleWeek` (`tickCampaignVesselWeek`). #216, #1652.
-  set({ lastUpkeepDay: today, party: [...party] }); // persiste faim/eau/maladies/convalescence AVANT le débit des gages
+  set({ lastUpkeepDay: today, party: [...party], fichesDesPnj }); // persiste faim/eau/maladies/convalescence AVANT le débit des gages
+  if (reposDesPnj.length) get().ecrireAuJournal(reposDesPnj);
   lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, battleRng()))); // débite les bourses PAR-DESSUS (lit get().party à jour)
+  lines.push(...jugerLesTrainsDeVie(get, set, last, today, !!opts.fedDaily)); // LDB 08 l.93-101 ; relit get().party, après les gages
   get().ecrireAuJournal(lines.map(({ entree }) => entree));
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
   return [...purged, ...lines]; // les dissipations du jour font partie du bilan affiché

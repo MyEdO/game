@@ -25,8 +25,8 @@ export interface PorteurDeStatut {
 /** Statut d'un personnage dont la carrière ou le niveau est introuvable dans la donnée. */
 const STATUT_SANS_CARRIERE: Status = { tier: 'bronze', standing: 1 };
 
-/** Statut de CARRIÈRE (`CareerLevelData.status` du niveau atteint), brique d'`actorStatus`. LDB 08 l.9 */
-export function statutDeCarriere(c: PorteurDeStatut): Status {
+/** Statut TENU : celui du niveau de carrière atteint (`CareerLevelData.status`), brique d'`actorStatus`. LDB 08 l.9 */
+export function statutTenu(c: PorteurDeStatut): Status {
   const levels = levelsForCareer(c.career ?? '');
   const lvl = findCareerById(c.career ?? '') ? levels[Math.max(0, (c.careerLevel ?? 1) - 1)] : undefined;
   return lvl ? lvl.status : STATUT_SANS_CARRIERE;
@@ -48,10 +48,10 @@ export function decalerLeStatut(statut: Status, delta: number): Status {
   return { tier, standing };
 }
 
-/** Statut EFFECTIF : le Statut de carrière décalé de la SOMME des `statusMod` actifs. SEUL lecteur du
- *  Statut d'un personnage. LDB 08 l.101, LDB 23 l.234 */
+/** Statut PERÇU : le Statut tenu (`statutTenu`) décalé de la SOMME des `statusMod` actifs. SEUL lecteur du
+ *  Statut perçu d'un personnage. LDB 08 l.93-101, LDB 23 l.234 */
 export function actorStatus(c: PorteurDeStatut): Status {
-  return decalerLeStatut(statutDeCarriere(c), (c.activeEffects ?? []).reduce((s, e) => s + (e.statusMod ?? 0), 0));
+  return decalerLeStatut(statutTenu(c), (c.activeEffects ?? []).reduce((s, e) => s + (e.statusMod ?? 0), 0));
 }
 
 function ecartDEchelon(actor: Status, target: Status): number {

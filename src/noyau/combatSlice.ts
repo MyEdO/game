@@ -203,7 +203,7 @@ import { type Applique, type FaitApplique, faitsDe } from '../engine/faits';
 import { effectiveChar, bonus } from '../engine/characteristics';
 import { spendResolveForPsychImmunity, calmeDAcquisition, ciblesDAnimositeAcquise, PSY } from '../engine/psychology';
 import { recomputeLoadout, loadWeapon, unloadWeapon, choisirLaMunition, loadoutSetActive, loadoutLabel } from '../engine/items';
-import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { canPushback } from '../engine/qualities/dispatch';
 import { talentFearIndice, hasCommandTeam, hasFocusHarmony } from '../engine/combatFeatures/dispatch';
 import { teamCommandTargets } from './monde/commandTeam';
@@ -252,7 +252,7 @@ import { suspendSource } from '../engine/suspension';
 import { entreeEnRencontre } from '../engine/persistence';
 import { testValue, actorHasSkill, soutienDetail, type SupportDetail } from '../engine/skills';
 import { placeCombatant, projeterLaBete } from './monde/spawn';
-import { ficheDEntite } from './monde/sceneNpc';
+import { ficheExigeeDuPnjDeScene } from './monde/sceneNpc';
 import {
   applyShipPostes,
   autoFormCrews,
@@ -311,7 +311,7 @@ import { navalTestTypeDR, hullNavalTraits } from '../engine/navalTraits';
 import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
 import { seaMagicContext, touchActors } from './combatOrParty';
-import { actorIn, inBattleId, porteurParId } from './monde/combatants';
+import { acteursEnJeu, actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { membreParId } from './compagnies';
 import { refusDImmunite } from './determinationDuJet';
 import { porteurDeLObjet } from './monde/carrier';
@@ -1753,8 +1753,8 @@ export function createCombatSlice(get: Get, set: Set) {
       const roster = (enc.members ?? [])
         .map((m) => ({ m, ent: byEntity.get(m.entityId) }))
         .filter((r): r is { m: typeof r.m; ent: SceneEntity } => !!r.ent);
-      const presetDe = presetDuNarratif(campaignNarratif);
-      const enemies = roster.map(({ ent }) => ficheDEntite(ent, presetDe, resolveTrapping));
+      // La fiche du membre (`ficheExigeeDuPnjDeScene`) entre en rencontre comme un héros (`entreeEnRencontre`). #2333
+      const enemies = roster.map(({ ent }) => entreeEnRencontre(ficheExigeeDuPnjDeScene(get(), ent), sortieALEntree));
       // Combat monté (LDB 14) : marquer les montures rideables, basculer les « alliés », puis appairer
       // les couples pré-montés (ridesEntityId → la monture). Le cavalier monte SUR sa monture.
       const idxByEntity = new Map(roster.map((r, i) => [r.ent.id, i]));
@@ -2307,7 +2307,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       ? { ...pc.zone, radius: zoneRadiusTilesAt(pc.zone.r0m ?? 0, next.zone, sceneMetresPerTile(get().scene)) }
       : pc.zone;
     // Cible RÉDUITE : on élague les désignations au-delà de la nouvelle capacité (alloc ⊥ désignation).
-    const caster = (get().battle?.combatants ?? get().party).find((c) => c.id === pc.casterId);
+    const caster = actorIn(get(), pc.casterId);
     const cap = caster ? extraTargetCapacity(source, next.targets, spellTargetCount(spell, caster)) : 0;
     const extraTargetIds = (pc.extraTargetIds ?? []).length > cap ? (pc.extraTargetIds ?? []).slice(0, cap) : pc.extraTargetIds;
     // Le choix de jets sur le Tableau (EDOC 13 l.276) reste borné aux pas Durée alloués : si l'axe
@@ -2494,8 +2494,8 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       ciblesSupplementaires: (ids) => {
         const pc = get().pendingCast;
         if (!pc || !pc.result?.cast) return;
-        const pool = get().battle?.combatants ?? get().party;
-        const caster = pool.find((c) => c.id === pc.casterId);
+        const pool = acteursEnJeu(get());
+        const caster = actorIn(get(), pc.casterId);
         const spell = findSpellById(pc.spellId);
         if (!caster || !spell) return;
         const eligibles = new Set(overcastTargetCandidates(get().scene, pool, caster, pc.targetId, spell, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get)).map((c) => c.id));

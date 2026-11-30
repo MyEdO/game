@@ -1,13 +1,13 @@
 /** Le rédacteur commun du journal du noyau : la phrase qu'un hôte affiche pour une entrée (#4574). */
 import { pluriel, t } from '../i18n';
 import {
-  conditionLabel, formatMoney, fromBrass, nomDeSource, refLabel, tonDuFait,
+  conditionLabel, formatMoney, fromBrass, libelleDuStatut, nomDeSource, refLabel, tonDuFait,
   type DureeDEtat, type EntreeDuJournal, type FaitApplique, type FaitDeBlessures, type FaitDEtat, type RecapTone,
 } from '../noyau/index';
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, localisation: false, prix: false, objet: false,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, localisation: false, prix: false, objet: false,
 };
 
 /** La phrase qu'un hôte affiche pour `e` ; `null` pour un fait muet par son genre. */
@@ -82,6 +82,8 @@ function texteDuFait(f: FaitApplique, name: string, source?: string): string | n
       if (f.pct !== undefined) return t('if.purseLoss', { name, pct: f.pct, money: montant });
       return t('op.argent', { name, sens: f.valeur > 0 ? t('op.argent.gagne') : t('op.argent.perd'), montant, src: nomDeSource({ label: source }) });
     }
+    case 'standing': return t(f.valeur > 0 ? 'trainDeVie.regagne' : 'trainDeVie.perdu', { name, statut: libelleDuStatut(f.statut) });
+    case 'trainDeVie': return t('trainDeVie.manque', { name, cost: formatMoney(fromBrass(-f.valeur)) });
     default: return null;
   }
 }

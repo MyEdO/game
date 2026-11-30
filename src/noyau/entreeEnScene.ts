@@ -5,7 +5,7 @@ import { rectJouable, startOf } from './monde/scene';
 import { findFreeTile } from './monde/combatGeometry';
 import { spawnFacing } from './monde/exploreNav';
 import { poserCapDuGroupe } from './monde/combatants';
-import { etatInitialDuJeu } from './etat';
+import { etatInitialDuJeu, type Jeu } from './etat';
 import * as possessionsFlow from './possessionsFlow';
 import { bus, EVT } from './bus';
 import { ligneDeTexte } from '../engine/journal';
@@ -24,6 +24,16 @@ import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { placeOfScene } from './worldMap';
 import type { Get, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import { compteursDeRencontreRemis } from '../engine/persistence';
+
+/** La BORNE hors combat des compteurs de rencontre (`compteursDeRencontreRemis`) : la scène quittée `sceneId` les remet
+ *  aux héros du groupe et aux fiches gardées de ses PNJ (`fichesDesPnj`). #2333 ; LDB 41 l.17 ; LDB 09 l.260 ; #5056 */
+function compteursDeRencontreBornesALaScene(s: Pick<Jeu, 'party' | 'fichesDesPnj'>, sceneId: string): Pick<Jeu, 'party' | 'fichesDesPnj'> {
+  return {
+    party: s.party.map(compteursDeRencontreRemis),
+    fichesDesPnj: s.fichesDesPnj.map((g) => (g.sceneId === sceneId ? { ...g, fiche: compteursDeRencontreRemis(g.fiche) } : g)),
+  };
+}
 
 /** Pourquoi le groupe ne quitte pas la scène pour `sceneId` : elle n'est pas au registre ; `null` sinon. Verdict de
  *  `quitterLaScene` et de l'effet `transition`. PUR. */
@@ -136,6 +146,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // courant n'atteint pas).
       const scene = applySceneMutation(JSON.parse(JSON.stringify(target)), sceneInstances[target.id], get().party.length);
       set((s) => ({
+        ...(leaving ? compteursDeRencontreBornesALaScene(s, leaving.id) : {}),
         scene,
         sceneInstances,
         mode: 'exploration',

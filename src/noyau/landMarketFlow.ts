@@ -328,7 +328,7 @@ function conclureLAchatALaHalle(get: Get, set: Set, a: AchatALaHalle, issue: Iss
   if (d.refus) return d.applique;
   const { st, offre, porteur } = d;
   const { carrier: loaded } = loadCargo(porteur, { uid: get().forgerUnId('it'), cargoId: a.cargoId, enc: a.want, basePriceGold: offre.basePrice });
-  payFromGroup(get, set, d.prix, { purpose: 'cargaison terrestre' });
+  payFromGroup(get, set, d.prix, { motif: 'cargaison' });
   set({
     ...persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: loaded.cargo }]),
     landMarket: { ...st, offers: st.offers.map((o) => o.cargoId === a.cargoId ? { ...o, enc: o.enc - a.want } : o).filter((o) => o.enc > 0) },

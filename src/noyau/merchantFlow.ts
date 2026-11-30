@@ -71,8 +71,8 @@ import { actorIn, ecrireActeur } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
 import type { CascadeStep, CascadeStepMeta, ContrepartieDeMarchandage, OpposantDeMarchandage } from './pendings';
-import { sceneNpc } from './monde/sceneNpc';
-import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
+import { ficheDuPnjDeScene } from './monde/sceneNpc';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { cleDeBillet, colonneDeDisponibiliteDuMarchand, lieuDeLaScene, lieuDuGroupe, placeServiceMerchantId, type MapPlace } from './worldMap';
 import { echoppesDuLieu, refuserLeServiceFerme } from './lieuFlow';
 import { ajouterLaPossession } from './possessionsFlow';
@@ -712,8 +712,8 @@ function payerLesAchats(get: Get, set: Set): void {
   const devis = devisDuPanier(m, contexteDAchat(get(), m));
   const total = devis.total;
   const paye = !devis.refus && (m.payeur === undefined
-    ? payFromGroup(get, set, total, { purpose: 'panier marchand' })
-    : payWithAllocation(get, set, { debits: soloPayer(m.payeur, total), purpose: 'panier marchand' }));
+    ? payFromGroup(get, set, total, { motif: 'achat' })
+    : payWithAllocation(get, set, { debits: soloPayer(m.payeur, total), motif: 'achat' }));
   if (!paye) { refuserGeste(get, set, devis.refus ?? t('mf.bourseInsuffisantePourLePanier')); return; }
   // Crée les objets achetés (par UNITÉ) en attente de répartition + déplète le stock. Une ligne
   // UNITÉ (véhicule/créature-monture, #760) rejoint elle aussi `pendingDistribution` — le joueur
@@ -1012,7 +1012,7 @@ export function objetsAReparer(s: Jeu, resolveTrapping: TrappingResolver): { her
 function reparerLObjet(get: Get, set: Set, uid: string): void {
   const { heros: { id: heroId }, item } = garanti(objetDUnMembre(get(), uid), uid, 'objet réparé');
   const cost = coutDeReparation(item, objetDuNarratif(get().campaignNarratif));
-  payWithAllocation(get, set, { debits: soloPayer(heroId, cost), recipient: heroId, purpose: 'réparation' });
+  payWithAllocation(get, set, { debits: soloPayer(heroId, cost), motif: 'reparation' });
   set((s) => ecrireActeur(s, heroId, (h) => {
     const clone: Combatant = structuredClone(h);
     const it = clone.items?.find((i) => i.uid === uid); if (it) remettreEnEtat(it);
@@ -1056,8 +1056,7 @@ function marchanderLePrix(get: Get, set: Set, mode: ModeDeMarche): void {
   // L'ouverture refuse un archétype inconnu (`openMerchantByArchetype`) : ouvert, il est garanti.
   const arch = garanti(findMerchantArchetypeById(m.archetype), m.archetype, 'marchandage');
   // Le marchand est un PNJ de scène : sa fiche porte le portrait de la ligne adverse.
-  const { scene, campaignNarratif } = get();
-  ouvrirMarchandage(get, set, { kind: 'marchand', mode, titre: msg(mode === 'achat' ? 'out.bargainTitreAchat' : 'out.bargainTitreVente') }, { label: arch.label, valeur: arch.bargainSkill, portrait: sceneNpc(scene, m.entityId, presetDuNarratif(campaignNarratif), objetDuNarratif(campaignNarratif)) });
+  ouvrirMarchandage(get, set, { kind: 'marchand', mode, titre: msg(mode === 'achat' ? 'out.bargainTitreAchat' : 'out.bargainTitreVente') }, { label: arch.label, valeur: arch.bargainSkill, portrait: ficheDuPnjDeScene(get(), m.entityId) });
 }
 
 /** « Conclure » le Marchandage : fige l'issue sur sa contrepartie — les prix de la visite du marchand

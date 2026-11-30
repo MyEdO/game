@@ -312,7 +312,7 @@ function conclureLAchatAuPort(get: Get, set: Set, a: AchatAuPort, issue: IssueDu
   if (d.refus) return d.applique;
   const { port: st, vessel, enc } = d;
   const cargo: CargoLot = { uid: get().forgerUnId('it'), cargoId: a.cargoId, enc, basePriceGold: a.basePrice };
-  payFromGroup(get, set, d.prix, { purpose: 'cargaison navire' });
+  payFromGroup(get, set, d.prix, { motif: 'cargaison' });
   set({
     vessel: { ...vessel, cargo: [...(vessel.cargo ?? []), cargo] },
     port: { ...st, offers: st.offers.map((o) => o.cargoId === a.cargoId ? { ...o, enc: o.enc - enc } : o).filter((o) => o.enc > 0) },
@@ -645,7 +645,7 @@ export function devisDAvitaillement(vessel: Jeu['vessel'], bourse: Money, refusD
 export function avitaillerLeNavire(get: Get, set: Set, quantites: QuantitesDeVivres, tonneaux: number): EntreeDuJournal[] {
   const devis = devisDAvitaillement(get().vessel, partyMoneyTotal(get), refusDeGesteAQuai(get()), quantites, tonneaux);
   if (devis.refus) { refuserGeste(get, set, devis.refus); return []; }
-  payFromGroup(get, set, devis.total, { purpose: 'avitaillement navire' });
+  payFromGroup(get, set, devis.total, { motif: 'avitaillement' });
   const achats = (Object.entries(quantites) as [Id<'trapping'>, number][]).filter(([, n]) => n > 0);
   const lines = [
     ligneDeTexte(t('port.avitaille', { rations: achats.reduce((s, [, n]) => s + n, 0), tonneaux, cost: formatMoney(devis.total) })),

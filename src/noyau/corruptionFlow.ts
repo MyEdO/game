@@ -415,14 +415,14 @@ export function resolveCorruptionPending(get: Get, set: Set, pc: PendingCorrupti
   set({ ...touchActors(get()) });
 }
 
-/** Cible désignée et éligible ou, sans désignation, premier personnage vivant éligible des acteurs en jeu
+/** Cible désignée et éligible ou, sans désignation, premier héros vivant éligible des acteurs en jeu
  *  (`acteursEnJeu`), `outOfRencontre` lu sur la file (`inBattleId`). #4860 */
 export function corruptionTarget(s: Jeu, heroId: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
   if (heroId) {
     const actor = actorIn(s, heroId);
     return actor && recoitLaCorruption(actor, cat) ? actor : undefined;
   }
-  return acteursEnJeu(s).find((c) => !c.dead && !(inBattleId(s.battle, c.id) ?? c).outOfRencontre && recoitLaCorruption(c, cat));
+  return acteursEnJeu(s).find((c) => c.kind === 'heros' && !c.dead && !(inBattleId(s.battle, c.id) ?? c).outOfRencontre && recoitLaCorruption(c, cat));
 }
 
 /** Le choix de « Je te renie ! » (`CorpsDesChoix`, LDB 17 l.67) : `resolveRenounce`. */

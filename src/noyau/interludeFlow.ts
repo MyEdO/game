@@ -309,7 +309,7 @@ function finishInterludeDraw(get: Get, set: Set): Applique {
   const d = denouementDuTirage(get());
   const lines = sortie;
   lines.push(...entreesDesPertes(get(), d));
-  for (const { heroId, brass } of d.pertes) debitBourse(get, set, heroId, fromBrass(brass));
+  for (const { heroId, brass } of d.pertes) debitBourse(get, set, heroId, fromBrass(brass), { motif: 'interlude' });
   const perHero = { ...itl.perHero };
   for (const { heroId, effets } of d.perdues) {
     const left = Math.max(0, perHero[heroId].left - effets.length);
@@ -457,7 +457,7 @@ function craftStart(get: Get, set: Set, heroId: string, trappingId: string, atou
   if (!st || !h || !metier || !id || !t || !spec) return;
   const { tier, avail, materialsBrass: materials } = spec;
   const target = craftTarget(tier, avail, atouts.length, defauts.length);
-  payWithAllocation(get, set, { debits: soloPayer(heroId, fromBrass(materials)), recipient: heroId, purpose: 'artisanat' });
+  payWithAllocation(get, set, { debits: soloPayer(heroId, fromBrass(materials)), motif: 'interlude' });
   // `payWithAllocation` remplace l'entrée `party` du héros débité (nouvelle référence) — re-résoudre
   // AVANT de muter `craft`, sinon la mutation porterait sur l'objet PÉRIMÉ (perdue au `set` suivant).
   const h2 = get().party.find((x) => x.id === heroId)!;
@@ -694,7 +694,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const talentLabel = refLabel('talents', { id: talentId });
       // Tuteur payé dans TOUS les cas — débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit
       // sur l'acteur écrit (`actorIn`).
-      const payTutor = () => payWithAllocation(get, set, { debits: soloPayer(h.id, fromBrass(pa.tutorBrass ?? 0)), recipient: h.id, purpose: 'tuteur' });
+      const payTutor = () => payWithAllocation(get, set, { debits: soloPayer(h.id, fromBrass(pa.tutorBrass ?? 0)), motif: 'interlude' });
       if (pa.success) {
         // Achat jugé avant la confirmation (`refusDeConfirmerLActivite`) : sans Talent acquis, rien n'est débité.
         const ligne = apprendreLeTalent(get, set, h, talentId, pa.tutorBrass ?? 0);
@@ -818,7 +818,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // (`closeOps`, appliqués par `cloreLInterlude`). LDB 23 l.228-234
       const lines: EntreeDuJournal[] = [ligneDeTexte(msg('if.reputationSpend', { name: nomDe(h), money: formatMoney(fromBrass(pa.costBrass ?? 0)) }))];
       const delta = isAstoundingSuccess(pa.success, pa.sl) ? 2 : pa.success ? 1 : isAstoundingFailure(pa.success, pa.sl) ? -1 : 0;
-      payWithAllocation(get, set, { debits: soloPayer(h.id, fromBrass(pa.costBrass ?? 0)), recipient: h.id, purpose: 'reputation' });
+      payWithAllocation(get, set, { debits: soloPayer(h.id, fromBrass(pa.costBrass ?? 0)), motif: 'interlude' });
       if (delta === 0) return { lines: [...lines, ligneDeTexte(msg('if.reputationWasted', { name: nomDe(h) }))] };
       lines.push(ligneDeTexte(msg('if.reputationAPoser', { name: nomDe(h), delta: `${delta > 0 ? '+' : ''}${delta}` })));
       return { lines, closeOps: [{ op: 'statusMod', amount: delta }] };
@@ -909,7 +909,7 @@ export function orderItem(get: Get, set: Set, heroId: string, trappingId: string
   const t = findTrappingById(trappingId);
   if (!st || !h || !t) return;
   const price = toBrass(priceToMoney(t.price));
-  payWithAllocation(get, set, { debits: soloPayer(heroId, fromBrass(price)), recipient: heroId, purpose: 'commande' });
+  payWithAllocation(get, set, { debits: soloPayer(heroId, fromBrass(price)), motif: 'interlude' });
   set({ pendingOrders: [...(get().pendingOrders ?? []), { heroId, trappingId: t.id }] });
   const itl = get().interlude!;
   itl.perHero[heroId] = { ...st, left: st.left - 1 };
@@ -941,7 +941,7 @@ function apprendreLeTalent(get: Get, set: Set, h: Combatant, talentId: string, t
     return appris;
   });
   if (!r.ok) return null;
-  payWithAllocation(get, set, { debits: soloPayer(h.id, fromBrass(tutorBrass)), recipient: h.id, purpose: 'tuteur' });
+  payWithAllocation(get, set, { debits: soloPayer(h.id, fromBrass(tutorBrass)), motif: 'interlude' });
   return ligneDeTexte(msg('if.learnTalentOk', { name: nomDe(h), label: refLabel('talents', { id: talentId }), cost: r.cost, tutor: formatMoney(fromBrass(tutorBrass)) }));
 }
 
@@ -995,7 +995,7 @@ function entrainementStart(get: Get, set: Set, heroId: string, cle: string): voi
     return;
   }
   // Tuteur débité APRÈS les Augmentations : la Bourse se lit sur l'acteur écrit (`actorIn`).
-  payWithAllocation(get, set, { debits: soloPayer(heroId, fromBrass(tutor)), recipient: heroId, purpose: 'tuteur' });
+  payWithAllocation(get, set, { debits: soloPayer(heroId, fromBrass(tutor)), motif: 'interlude' });
   const itl = get().interlude!;
   itl.perHero[heroId] = { ...st, left: st.left - 1 };
   set({ interlude: { ...itl } });
@@ -1129,7 +1129,7 @@ export function bankDeposit(get: Get, set: Set, heroId: string, kind: GenreDeDep
   const lines: EntreeDuJournal[] = [];
   for (const { label, fx } of effetsDeLaPeriode(get(), heroId)) if (fx.bankPct) lines.push(ligneDeTexte(msg('if.eventBankPct', { pct: fx.bankPct, event: label })));
   const r = kind === 'investir' ? indice ?? d10(battleRng()) : 0;
-  payWithAllocation(get, set, { debits: soloPayer(heroId, fromBrass(amount)), recipient: heroId, purpose: 'dépôt-banque' });
+  payWithAllocation(get, set, { debits: soloPayer(heroId, fromBrass(amount)), motif: 'depot' });
   const uid = get().forgerUnId('it');
   set({ bank: [...(get().bank ?? []), { uid, heroId, kind, brass: deposited, rate: r }] });
   const itl = get().interlude!;
@@ -1212,7 +1212,7 @@ function cloreLInterlude(get: Get, set: Set): void {
     lines.push(ligneDeTexte(msg('if.careerDemotion', { name: nomDe(h), level: niveau })));
   }
   if (devis.gaspille > 0) lines.push(ligneDeTexte(msg('if.moneyWasted', { money: formatMoney(fromBrass(devis.gaspille)) })));
-  for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass));
+  for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage' });
   for (const r of devis.revenus) creditBourse(get, set, r.heroId, fromBrass(r.brass));
   if (devis.revenu > 0) lines.push(ligneDeTexte(msg('if.revenueAvailable', { money: formatMoney(fromBrass(devis.revenu)) })));
   // Faveurs (LDB 23 l.149, #509) : la « consécutivité » se mesure à l'interlude — granularité posée

@@ -343,11 +343,12 @@ import {
   inBattleId,
   porteurParId,
   possessionEnJeu,
+  acteursEnJeu,
 } from './monde/combatants';
 import { ecrireLesBlessuresDeLaBete } from '../engine/possession';
 import { checkPartyWiped } from './partyWipe';
 import { choixDeCiblesDuSort, filtreDeCiblesDuSort } from './reglagesDIncantation';
-import { nomDIndividu } from './monde/sceneNpc';
+import { ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
 import { progresDeRecharge } from './progresEtendu';
 import { touchActors, windsMagicModOf, seaMagicContext, ventsAnnonces } from './combatOrParty';
@@ -614,7 +615,7 @@ import {
   occupied, moveEnv, inRect,
   isFlankOrRear, seesInDark, smokeOf, porteeEnCases,
 } from './monde/combatGeometry';
-import { displaceSmaller, removeEntities, applyZoneCrossings } from './combatPlacement';
+import { displaceSmaller, garderLesFichesDesPnj, removeEntities, applyZoneCrossings } from './combatPlacement';
 import { releaseSeat, releaseUnavailableSeats } from './monde/seating';
 import { resolveWeaponArea, areaTargets, blastRadiusTiles, type AreaTargets } from './combatArea';
 import { combatAdvanceBlocked } from './combatGate';
@@ -6063,7 +6064,7 @@ export function routeCounterspell(get: Get, set: SetFn): boolean {
  * qu'un participant JOUÉ de la fenêtre d'incantation n'est pas le lanceur : la fenêtre porte alors les
  * jets de PLUSIEURS sièges (opposition de cible, Contre-sort), et l'arbitre `cascade` doit l'ouvrir à
  * tous — chacun n'influence que SA rangée (gating par rangée + `intentAllowedFor` par participant).
- * SOURCE UNIQUE des deux ouvertures multi de la situation de cast. NB : lanceur ENNEMI → l'étape naît
+ * SOURCE UNIQUE des deux ouvertures multi de la situation de cast. NB : lanceur ENNEMI en combat → l'étape naît
  * déjà `groupOwner` (`openCastCascade`), cet appel est alors inerte.
  *
  * La bascule REMINTE l'étape au lieu de la muter : `hostStep` est le seul mint qui expose `groupOwner`
@@ -6230,17 +6231,18 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
  *  Surincantation/pose de zone → Critique → effets). `pendingCast` reste le porteur de données ; ses
  *  résolveurs (`jetValider('incantation')`/`jetAnnuler('incantation')`/`castCommitZone`/`jetValider('opposition')`/`jetValider('contreSort')`)
  *  ferment LES DEUX au point terminal. La cascade reste OUVERTE pour TOUTE la situation. Lanceur
- *  ENNEMI → `groupOwner:true` (l'arbitre `cascade` met l'owner à '*' : moment partagé + Contre-sort
- *  multi en coop) ; HÉROS → owner dérivé de `actorId` (le lanceur). Hôte aussi l'incantation HORS
- *  COMBAT (couture D) : la fenêtre lit `battle?.combatants ?? party`, l'owner = le héros lanceur,
- *  et les résolveurs de cast ferment le pending directement (jamais la sortie du bilan → pas de reprise IA).
+ *  ENNEMI en combat → `groupOwner:true` (l'arbitre `cascade` met l'owner à '*' : moment partagé + Contre-sort
+ *  multi en coop, `routeCounterspell`) ; sinon owner dérivé de `actorId` (le lanceur). Hôte aussi l'incantation HORS
+ *  COMBAT (couture D) : la fenêtre lit les acteurs en jeu (`actorIn`), l'owner = le lanceur — héros, ou PNJ de scène
+ *  hébergé (`pnjHeberge`) qu'aucun humain ne tient, dont l'étape se joue d'office (`jouerLHoteDOffice`) —, et les
+ *  résolveurs de cast ferment le pending directement (jamais la sortie du bilan → pas de reprise IA).
  *
  *  RENVOIE si la fenêtre s'est ouverte : le mint refuse l'étape sans `pendingCast`, et l'appelant reste
  *  maître de la dégradation (il vient de poser le pending, il sait quoi en faire). */
 export function openCastCascade(get: Get, set: SetFn, caster: Combatant): boolean {
   const step = hostStep(get, {
     id: idDansLaSequence(get, `incantation-${caster.id}`, 'combat'), kind: 'incantation', jet: 'incantation', actorId: caster.id,
-    ...(caster.kind === 'ennemi' ? { groupOwner: true } : {}),
+    ...(caster.kind === 'ennemi' && get().battle ? { groupOwner: true } : {}),
   });
   if (!step) return false;
   openSequence(get, set, { title: tr('step.incantation'), icon: 'action/incanter', purpose: 'combat', steps: [step] });
@@ -6555,7 +6557,7 @@ export function overcastReset(pc: Pick<PendingCast, 'zone'>, mpt: number): Parti
 export function surincantationDuMoteur(
   s: Jeu, pc: PendingCast, caster: Combatant, spell: SpellData, res: CastResult, critChoice: CritChoice | undefined,
 ): ReturnType<typeof aiOvercastPlan> {
-  return aiDriven(s, caster) ? aiOvercastPlan(s.scene, caster, pc, spell, res, s.battle?.combatants ?? s.party, spellSightOf(() => s), critChoice) : {};
+  return aiDriven(s, caster) ? aiOvercastPlan(s.scene, caster, pc, spell, res, acteursEnJeu(s), spellSightOf(() => s), critChoice) : {};
 }
 
 /** Surincantation d'un lanceur conduit par le moteur, pour toute source : le budget (`castOvercastBudget`) se
@@ -6570,7 +6572,7 @@ export function aiOvercastPlan(
   pc: Pick<PendingCast, 'targetId' | 'zone' | 'missile'>,
   spell: SpellData,
   res: CastResult,
-  pool: Combatant[],
+  pool: readonly Combatant[],
   sight?: SpellSight,
   critChoice?: CritChoice,
 ): { overcast?: { range: number; zone: number; duration: number; targets: number; damage: number }; extraTargetIds?: string[] } {
@@ -6601,10 +6603,10 @@ export function aiOvercastPlan(
 
 /** Cibles SUPPLÉMENTAIRES proposables pour la Surincantation « Cible », hors cible principale, à portée quand les
  *  positions existent, en état d'être ciblées : un sort offensif (`spellIsOffensive`) vise un adversaire encore en
- *  combat, un sort bénéfique un allié non mort ni évacué. LDB 47 l.28-31 ; LDB 18 l.42-46 */
+ *  combat, un sort bénéfique un allié de la cible principale non mort ni évacué. LDB 47 l.28-31 ; LDB 18 l.42-46 */
 export function overcastTargetCandidates(
   scene: Scene | null,
-  pool: Combatant[],
+  pool: readonly Combatant[],
   caster: Combatant,
   targetId: string,
   spell: SpellData,
@@ -6616,9 +6618,10 @@ export function overcastTargetCandidates(
 ): Combatant[] {
   const range = effectiveSpellRangeTiles(spell.range, caster, source, rangeSteps, sceneMetresPerTile(scene), cat);
   const offensif = spellIsOffensive(spell);
+  const camp = offensif ? caster.kind : (pool.find((m) => m.id === targetId)?.kind ?? caster.kind);
   return pool.filter((m) => {
     if (m.id === targetId) return false;
-    if (offensif ? m.kind === caster.kind || isOutOfAction(m) : m.kind !== caster.kind || m.dead || m.outOfRencontre) return false;
+    if (offensif ? m.kind === camp || isOutOfAction(m) : m.kind !== camp || m.dead || m.outOfRencontre) return false;
     if (range != null && caster.pos && m.pos && distanceDeCombat(scene, caster, m) > range) return false;
     // Ligne de Vue (LDB 46 l.121) : une cible supplémentaire doit aussi être visible du lanceur.
     return !spellSightBlocked(sight, caster, m);
@@ -7983,7 +7986,16 @@ export function finalizeBattle(get: Get, set: SetFn): void {
     const c = battle.combatants.find((x) => x.id === h.id && x.kind === 'heros');
     return c ? sortieDeRencontre(h, c, sortieDuReport) : h;
   });
+  // Les PNJ de la scène qui tiennent encore sortent de même, sur leur fiche d'avant (`ficheDuPnjDeScene`) dont ils
+  // gardent le camp et la monture, que la déclaration du membre posait pour cette rencontre. #2333
+  const scene = get().scene;
+  const entIds = new Set(scene?.entities.map((e) => e.id));
+  const fichesDesPnj = battle.combatants.flatMap((c) => {
+    const avant = entIds.has(c.id) && !isOutOfAction(c) && !party.some((h) => h.id === c.id) ? ficheDuPnjDeScene(get(), c.id) : undefined;
+    return avant ? [{ ...sortieDeRencontre(avant, c, sortieDuReport), kind: avant.kind, mountable: avant.mountable }] : [];
+  });
   set({ party: newParty });
+  garderLesFichesDesPnj(get, set, fichesDesPnj);
   endLines.push(...sortieDuReport);
   if (endLines.length) get().ecrireAuJournal(endLines);
   // #30/#296 — Blessures de COQUE persistantes : si une coque du combat EST le navire de campagne
@@ -8001,12 +8013,8 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // Combatant.id === SceneEntity.id) et hors d'action quitte la scène. Victoire → les ennemis sont tous
   // hors d'action = retirés ; défaite → ennemis vivants = conservés ; les héros du groupe ne sont jamais
   // des entités de scène (jamais touchés).
-  const scene = get().scene;
-  if (scene) {
-    const entIds = new Set(scene.entities.map((e) => e.id));
-    const fallen = battle.combatants.filter((c) => entIds.has(c.id) && isOutOfAction(c)).map((c) => c.id);
-    if (fallen.length) removeEntities(get, set, fallen);
-  }
+  const fallen = battle.combatants.filter((c) => entIds.has(c.id) && isOutOfAction(c)).map((c) => c.id);
+  if (fallen.length) removeEntities(get, set, fallen);
   // Possession en pièce (#618 SOCLE POSSESSIONS) — convention `Combatant.id === Possession.uid` (`pos-N`).
   // Morte → `destroyed:true` (items/cargo restent CO-LOCALISÉS sur la Possession, comme la bête abandonnée en
   // voyage, `travelFlow.ts`) ; une bête vivante garde ses Blessures courantes (`ecrireLesBlessuresDeLaBete`) ;

@@ -24,6 +24,7 @@
 - [Petits soucis — règle optionnelle](#petits-soucis--règle-optionnelle)
 - [Degrés de Réussite — bénéfices bonus Bénédictions](#degrés-de-réussite--bénéfices-bonus-bénédictions)
 - [Degrés de Réussite — bénéfices bonus Miracles](#degrés-de-réussite--bénéfices-bonus-miracles)
+- [Larmes de Shallya — Prière ininterrompue](#larmes-de-shallya--prière-ininterrompue)
 - [Manifestations divines — visible vs discret](#manifestations-divines--visible-vs-discret)
 - [Points de Péché — définition et accumulation](#points-de-péché--définition-et-accumulation)
 - [Péché et Colère Divine — déclenchement](#péché-et-colère-divine--déclenchement)
@@ -145,6 +146,18 @@ Pour chaque **+2 DR** obtenus au Test de Prière sur un Miracle, ajouter la vale
 - **Portée/Cible « Vous »** : ne peut jamais être augmentée.
 - **Pas de Durée** : l'option Durée n'apporte rien.
 - Certains Miracles ont des bénéfices supplémentaires optionnels indiqués dans leur propre description.
+
+---
+
+## Larmes de Shallya — Prière ininterrompue
+
+**Sources RAW** : `LDB 43 l.93-97`
+
+> « Vous priez pendant 10 – (votre Bonus de Sociabilité) Rounds, et vous guérissez la cible d'1 Blessure Critique. Pour chaque +2 DR, vous pouvez guérir une autre Blessure Critique. Si vos Prières sont interrompues, la cible ne reçoit aucun bénéfice. » — `LDB 43 l.97`
+
+La guérison (1 Blessure Critique, +1 par +2 DR) suit le Test de Prière ; la durée de Prière (10 − BSoc Rounds) et son interruption sont un temps d'incantation, distinct de la Durée de l'effet.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ereligionlarmes-de-shallya-priere-ininterrompue)
 
 ---
 

@@ -203,7 +203,7 @@ function openNextOpportunityTrade(get: Get, set: Set, hero: Combatant, pick: Sea
     continueSeaActivitiesAfterCascade(get, set);
     return;
   }
-  payFromGroup(get, set, fromBrass(invest * PA_PER_CO), { purpose: 'commerce d’opportunité' });
+  payFromGroup(get, set, fromBrass(invest * PA_PER_CO), { motif: 'commerce' });
   const test: RollRequest['test'] = seaActivityTest(def)!;
   get().ouvrirLeTestEtendu({
     actorId: hero.id, label: dataLabel(def.label), skillLabel: refLabel('skills', OPPORTUNITE.test.skill), skill: OPPORTUNITE.test.skill,
@@ -686,7 +686,7 @@ export const TABLES = {
         j.push(t('sact.chartOk', { name: nomDe(hero), gold: Math.max(0, step.result.sl) }));
         if (stashGold > 0) {
           const stashBrass = stashGold * PA_PER_CO;
-          payWithAllocation(get, set, { debits: soloPayer(hero.id, fromBrass(stashBrass)), recipient: hero.id, purpose: 'planque cartographie' });
+          payWithAllocation(get, set, { debits: soloPayer(hero.id, fromBrass(stashBrass)), motif: 'planque' });
           set({ bank: [...get().bank, { uid: get().forgerUnId('it'), heroId: hero.id, kind: 'planque', brass: stashBrass, rate: 50, chartSecured: true }] });
           // MDG 15 l.292
           j.push(t('sact.stash', { name: nomDe(hero), money: formatMoney(fromBrass(stashBrass)) }));

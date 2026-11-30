@@ -59,7 +59,7 @@ function jouer(banc: Banc, geste: () => void): { journal: string[]; deRoule: boo
 /** Vide la bourse du héros par la couture de débit. */
 function viderLaBourse(banc: Banc, heroId: string): void {
   const h = banc.getState().party.find((x) => x.id === heroId)!;
-  expect(debitBourse(banc.getState, banc.setState, heroId, bourseOf(h)), 'témoin : la bourse est vidée').toBe(true);
+  expect(debitBourse(banc.getState, banc.setState, heroId, bourseOf(h), { motif: 'perte' }), 'témoin : la bourse est vidée').toBe(true);
 }
 
 /** Lance le jet d'Activité ouvert, le pose réussi, puis le confirme. */

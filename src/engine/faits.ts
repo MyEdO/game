@@ -6,7 +6,7 @@
 import { t } from '../i18n';
 import type { SensDuPrix } from './bargain';
 import type { EntreeDuJournal } from './journal';
-import type { Money } from './money';
+import type { Money, Status } from './money';
 import { nomDe } from './nom';
 import { campOf, type Camp } from './relations';
 import type { CodexTarget } from './ruleRefs';
@@ -82,6 +82,22 @@ export interface FaitDArgent extends FaitSurUneCible {
   pct?: number;
 }
 
+/** Un point de Standing perçu gagné ou perdu au train de vie. LDB 08 l.97 */
+export interface FaitDeStanding extends FaitSurUneCible {
+  genre: 'standing';
+  /** +1 : semaine tenue, point regagné ; −1 : semaine manquée, point perdu. */
+  valeur: 1 | -1;
+  /** Le Statut perçu après le fait (`actorStatus`). */
+  statut: Status;
+}
+
+/** Une semaine de train de vie manquée. LDB 08 l.97 */
+export interface FaitDeTrainDeVie extends FaitSurUneCible {
+  genre: 'trainDeVie';
+  /** Le manque de la semaine, en sous de cuivre, négatif : ce qu'il a manqué à la dépense pour tenir son rang. */
+  valeur: number;
+}
+
 /** La Localisation qu'une Blessure critique frappe. */
 export interface FaitDeLocalisation extends FaitSurUneCible {
   genre: 'localisation';
@@ -124,7 +140,7 @@ export interface FaitDObjet extends FaitSurUneCible {
 }
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
-export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent;
+export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeTrainDeVie;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix | FaitDObjet;
 
