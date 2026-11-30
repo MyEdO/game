@@ -85,7 +85,7 @@ function ouvrirLeCombat(armeId: string, munitionId?: string, { ancienneSauvegard
   return { banc, arme, cible, tireur, munition, cliquerLaCible, resoudreLAttaque };
 }
 
-describe('Entraves sans projectile (LDB 62 l.74-76, l.101 ; ADE II 02 l.734 ; ZI 02 l.176)', () => {
+describe('Entraves sans projectile (LDB 62 l.74-76, l.101 ; ADE II 02 l.730 ; ZI 02 l.176)', () => {
   it('attaque sans munition', () => {
     const { cliquerLaCible, resoudreLAttaque } = ouvrirLeCombat(LIEN);
     cliquerLaCible();

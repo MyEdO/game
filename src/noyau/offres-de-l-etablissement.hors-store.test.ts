@@ -1,7 +1,7 @@
 /**
  * L'OFFRE DE L'ÉTABLISSEMENT (#4277 B2b) : la qualité et les offres d'auberge d'un établissement d'hébergement ont UN
  * porteur, `PlaceService.rest`, résolu une fois à l'ouverture du repos et porté par `PendingRest` : couchages, pitances,
- * prix (`prixDeLOffre`) et risque (`risquesDesOffres`) le lisent là. ACE 02 l.99 ; LDB 66 l.5, l.12-16, l.28
+ * prix (`prixDeLOffre`) et risque (`risquesDesOffres`) le lisent là. ACE 04 l.247 ; LDB 66 l.5, l.12-16, l.28
  */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -18,8 +18,8 @@ import { stepPrecision } from './rollSeam';
 import { diseaseLabel } from '../data';
 import { t } from '../i18n';
 
-const ACE = { book: 'altdorf-couronne-de-l-empire', page: 31, note: 'ACE 02 l.99' };
-/** L'asile de nuit de Miriam : chambre commune 5 sc (vérole urticante 5 %), repas 3 sc (courante galopante 5 %). ACE 02 l.99 */
+const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 04 l.247' };
+/** L'asile de nuit de Miriam : chambre commune 5 sc (vérole urticante 5 %), repas 3 sc (courante galopante 5 %). ACE 04 l.247 */
 const ASILE: OffreDAuberge[] = [
   { id: 'commune', prix: { brass: 5 }, risque: { maladie: { id: 'verole-urticante' }, pourcent: 5 }, source: ACE },
   { id: 'repas', prix: { brass: 3 }, risque: { maladie: { id: 'courante-galopante' }, pourcent: 5 }, source: ACE },
@@ -43,7 +43,7 @@ function reposA(service: NonNullable<MapPlace['services']>[number]): void {
 const nuit = () => g().pendingRest!;
 const vivants = () => g().party.filter((h) => !h.dead);
 
-describe('l’asile de nuit (ACE 02 l.99)', () => {
+describe('l’asile de nuit (ACE 04 l.247)', () => {
   it('offre ses seuls couchages et pitances, la salle commune par défaut, aucune chambre', () => {
     reposA({ id: 'asile', kind: { id: 'auberge' }, rest: { offres: ASILE } });
     const [h] = vivants();
