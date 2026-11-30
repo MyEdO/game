@@ -914,7 +914,7 @@ function troquerLesObjets(get: Get, set: Set): void {
       ...ecrireActeur(s, opts.giveHeroId, (h) => {
         const clone: Combatant = structuredClone(h);
         clone.items = (clone.items ?? []).filter((i) => !soldUids.includes(i.uid)); // biens cédés
-        return acquis.reduce(avecObjet, clone); // biens acquis
+        return acquis.reduce((porteur, objet) => avecObjet(porteur, objet), clone); // biens acquis
       }),
       merchant: { ...s.merchant!, stock: newStock, troc: null },
       merchantStocks: { ...s.merchantStocks, [eid]: { stock: newStock, rolledAt: persisted?.rolledAt ?? s.gameTime, echecs: persisted?.echecs } },
