@@ -61,7 +61,7 @@ Tout le monde le sait, les sorciers Flamboyants sont les plus combatifs des sorc
 
 # **Évolution de Carrière**
 
-<sup>h</sup> **Apprenti Pyromancien – Bronze 3**
+#### h **Apprenti Pyromancien – Bronze 3**
 
 **Compétences :** Corps à corps (Arme d'hast), Corps à corps (Base), Esquive, Focalisation (*Aqshy*), Intimidation, Intuition, Langue (Bataille), *Langue (Magick)*, Perception, Savoir (Magie)
 

@@ -102,7 +102,7 @@ Cette Carrière ne doit pas nécessairement être une Carrière de Côtier ; les
 
 # **Évolution de Carrière**
 
-<sup>h</sup> **Initié – Argent 2**
+#### h **Initié – Argent 2**
 
 **Compétences :***Corps à corps (Base)*, Escalade, Intimidation, Intuition, Natation, Prière, Ramer, Résistance, Résistance à l'alcool, Voile
 

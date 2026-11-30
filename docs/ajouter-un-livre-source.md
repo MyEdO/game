@@ -72,6 +72,7 @@ LDB compris ; la garde imprime le compte de dossiers hors format à chaque exéc
 | GRAIN | un fichier porte **UNE section** du livre et **OUVRE** sur le titre que la LISTE DE DÉCOUPE lui donne (`ouverture`) | livre AVEC liste : rouge nommé, sans stock — livre SANS liste : `sans-decoupe` |
 | Mobilier de page | aucun chiffre d'**onglet** de chapitre ni **folio** mêlé au texte | livre dont la liste porte des `onglets` : `mobilier`, rouge nommé, sans stock |
 | Titres d'entrée | aucun gras de tête soudé à une ligne, aucune ligne de titre à deux groupes gras | livre dont la liste porte un `gabaritTitre` : `titre-soude`, rouge nommé, sans stock |
+| Titre de niveau de carrière | `#### **<Nom> – <Métal> <N>**`, ou `#### h **…**` quand l'extraction porte le glyphe ; le livre qui en porte a un `niveauDeSection` inférieur à 4 | tout dossier suivi : `titre-de-niveau`, rouge nommé, sans stock |
 | Trait d'union verbe-pronom | aucun pronom soudé à son verbe (`rappelezvous`) ni détaché d'une espace (`rappelez- vous`) ; un mot du livre qui y tombe s'exempte AU SITE dans `scripts/guards/lib/imperatifSoude.mjs` | tout dossier FR : `imperatif-soude`, rouge nommé, sans stock |
 
 **Le GRAIN, et son régime.** Un fichier par section majeure (#1739). Le grain d'un livre est sa **LISTE DE DÉCOUPE** (§ 2,
@@ -129,6 +130,25 @@ rend fausse (titre soudé, bandeau lu comme table), jamais un mot. Un prédicat,
   `jetons` au NOMBRE de sites qu'elle couvre sur cette ligne : un chiffre d'onglet de plus y reste
   rouge, et une exemption qui couvre moins que ses `jetons` l'est aussi. Une exemption de plus se
   déclare par `CLIQUET:`.
+
+**Le TITRE DE NIVEAU DE CARRIÈRE, et son régime (#5341).** Un livre imprime ses niveaux de carrière
+(`Sergent Patrouilleur – Argent 4`) dans un seul style ; le `.md` en porte une seule forme,
+`#### **<titre>**`, ou `#### h **<titre>**` quand l'extraction porte le glyphe du premier niveau. Le
+texte du titre ne change pas d'un caractère, tirets et coquilles compris ; une ancre de page se pose
+après `#### `, en tête du texte qu'elle ouvre. Un prédicat, deux consommateurs :
+
+- **Le prédicat** (`scripts/raw/lib/titres-de-niveau.mjs`) lit une ligne `<Nom> <tiret> <Métal> <N>`
+  en gras (tiret `–`, `—` ou `-`, métaux `Bronze`, `Argent`, `Or`, `Brass`, `Silver`, `Gold`) sous
+  toutes ses têtes : marque `#` ou rien, glyphe `h`, `<sup>h</sup>` ou rien, ancres comprises ; et le
+  titre SOUDÉ à son étiquette, `**<titre> Compétences :** …`. Une ligne de table n'en est jamais un.
+- **La réparation** : `node scripts/raw/reparer-titres-de-niveau.mjs <id>`, puis `--apply`. Chaque
+  site prend sa forme canonique ; le soudé devient trois lignes, le titre, une ligne vide,
+  `**Compétences :** …`. Elle REFUSE d'écrire si le multi-ensemble des mots d'un fichier perd autre
+  chose que les `sup` du glyphe rendu nu, en gagne un, ou si une ligne hors site change. Ensuite, le
+  recalage du § 7, étape 2.
+- **La garde** : la famille `titre-de-niveau` de `raw:check-source-format`, sur tout dossier suivi.
+  Un livre qui porte des titres de niveau rougit aussi si son `niveauDeSection` (`src/data/books.json`)
+  vaut 4 ou plus : un titre de niveau n'ouvre jamais une section.
 
 **La garde et son stock.** `node scripts/raw/check-source-format.mjs` balaie les **dossiers FR
 suivis** — les livres à `dir` de `src/data/books.json` plus les dossiers antérieurs au pipeline,

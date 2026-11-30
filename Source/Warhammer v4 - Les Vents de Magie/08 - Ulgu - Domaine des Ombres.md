@@ -65,7 +65,7 @@ Les umbramanciens sont des personnes méfiantes qui ne se fient pas à ce qu'ell
 
 # **Évolution de Carrière**
 
-#### <sup>h</sup> **Apprenti illusionniste – Bronze 3**
+#### h **Apprenti illusionniste – Bronze 3**
 
 **Compétences :** Corps à corps (Arme d'hast), Corps à corps (Base), Discrétion (Urbaine), Esquive, Focalisation (*Ulgu*), Intuition, *Langue (Magick)*, Perception, Savoir (Magie), Signes secrets (Ordre Gris)
 

@@ -1398,7 +1398,7 @@
     "type": "reglesOptionnelles",
     "label": "Résistance de l'équipage aux maladies",
     "ref": "MDG 14 l.230",
-    "maison": "MDG 14 l.230 prévoit un Test de Résistance par Personnage et MDG 14 l.297-302 indique les soldes des marins. Les marins qui ne sont pas des héros font ici un seul Test pour tout l’équipage. La valeur par défaut de 40 correspond à l’Endurance moyenne d’un humain (LDB 05 l.358) et à son entraînement en Résistance comme Marin de Niveau 2 (LDB 08 l.2747-2751), arrondi à 10 Avances.",
+    "maison": "MDG 14 l.230 prévoit un Test de Résistance par Personnage et MDG 14 l.297-302 indique les soldes des marins. Les marins qui ne sont pas des héros font ici un seul Test pour tout l’équipage. La valeur par défaut de 40 correspond à l’Endurance moyenne d’un humain (LDB 05 l.358) et à son entraînement en Résistance comme Marin de Niveau 2 (LDB 08 l.2749-2753), arrondi à 10 Avances.",
     "group": "Voyage",
     "kind": "param",
     "default": 40,

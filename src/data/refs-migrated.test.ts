@@ -412,7 +412,7 @@ describe('Compétences de statbloc, de Carrière et d’espèce — observations
     expect(perimes, `dossier(s) désormais réclamé(s) — retirer de NON_RECLAMES :\n${perimes.join('\n')}`).toEqual([]);
   });
 
-  // LDB 08 l.3325 ; LDB 08 l.3749 ; LDB 08 l.2448
+  // LDB 08 l.3327 ; LDB 08 l.3753 ; LDB 08 l.2450
   it('les compétences nues restent des observations nommées', () => {
     expect(nues.length).toBeGreaterThan(0);
     ecartIntegrite(nues.map((n) => n.site), duCorpus(COMPETENCES_NUES, fichiersDeSpecs), true);

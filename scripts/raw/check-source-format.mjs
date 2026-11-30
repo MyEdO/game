@@ -50,6 +50,14 @@
 // `node scripts/raw/reparer-titres.mjs <id>`. Le prédicat est celui de la réparation
 // (`lib/titres-soudes.mjs`), importé, jamais redit.
 //
+// TITRE DE NIVEAU DE CARRIÈRE (famille `titre-de-niveau`, #5341) : sur tous les `.md` de tout dossier
+// suivi, un titre de niveau de carrière hors de sa forme canonique (`#### **<Nom> – <Métal> <N>**`, ou
+// `#### h **…**`) est un ROUGE NOMMÉ, sans stock — le geste est
+// `node scripts/raw/reparer-titres-de-niveau.mjs <id>`. Le prédicat est celui de la réparation
+// (`lib/titres-de-niveau.mjs`), importé, jamais redit. Un livre qui porte des titres de niveau et dont le
+// `niveauDeSection` (`_lib.mjs#niveauDeSectionDe`) est 4 ou plus rougit aussi : un titre de niveau
+// n'ouvre jamais une section.
+//
 // TRAIT D'UNION VERBE-PRONOM (famille `imperatif-soude`, #1595) : sur tous les `.md` de tout dossier FR,
 // un pronom soudé à son verbe ou détaché d'une espace est un ROUGE NOMMÉ, sans stock — le geste est
 // de rendre le trait d'union au `.md`, puis `npm run raw:reanchor`. Le prédicat est dans
@@ -76,9 +84,10 @@ import {
   titreDuFichier,
 } from '../../src/data/schemas/source/decoupe.ts'
 import { estLigneDeTitre, ouvreSur } from './lib/titres.mjs'
-import { decoupeDe, livreDuDossier, livresATitres, livresDecoupes, nomsDeLaListe, ongletsDe, REGISTRE_LIVRES, sansFolioDe } from './_lib.mjs'
+import { decoupeDe, livreDuDossier, livresATitres, livresDecoupes, niveauDeSectionDe, nomsDeLaListe, ongletsDe, REGISTRE_LIVRES, sansFolioDe } from './_lib.mjs'
 import { exemptionsFausses, mobilierDuDossier } from './lib/mobilier.mjs'
 import { sitesDeTitresSoudes } from './lib/titres-soudes.mjs'
+import { MARQUE, titresDeNiveau } from './lib/titres-de-niveau.mjs'
 import { EXEMPTIONS_MOBILIER } from '../guards/lib/mobilierExemptions.mjs'
 import { sitesImperatifSoude } from '../guards/lib/imperatifSoude.mjs'
 import { PORTEURS } from '../guards/lib/porteursDesComptes.mjs'
@@ -441,6 +450,31 @@ export function titresSoudesAll(dossiers = dossiersFR(), aTitres = livresATitres
 }
 
 /**
+ * Les ROUGES de la famille `titre-de-niveau` d'UN dossier — PUR : chaque titre de niveau de carrière
+ * hors forme canonique, à sa ligne, puis, si le dossier en porte et que le `niveauDeSection` de son
+ * livre est la profondeur de la marque canonique ou plus, le dossier lui-même. `{ fichier, ref }`.
+ * @param {string} dir @param {{ nom: string, texte: string }[]} fichiers @param {number} niveauDeSection
+ * @returns {import('../guards/lib/stock.mjs').Site[]}
+ */
+export function titresDeNiveauDuDossier(dir, fichiers, niveauDeSection) {
+  let porte = false
+  const out = fichiers.flatMap(({ nom, texte }) => {
+    const titres = titresDeNiveau(texte)
+    porte ||= titres.length > 0
+    return titres.filter((t) => t.site).map((t) => ({ fichier: `${dir}/${nom}`, ref: `l.${t.ligne} hors forme : ${t.texte.trim().slice(0, 60)}` }))
+  })
+  if (porte && niveauDeSection >= MARQUE.length) out.push({ fichier: dir, ref: `niveauDeSection ${niveauDeSection} : un titre de niveau de carrière ${MARQUE} y ouvrirait une section` })
+  return out
+}
+
+/** TITRES DE NIVEAU DE CARRIÈRE de tous les dossiers suivis, le `niveauDeSection` lu au livre du dossier.
+ * @param {string[]} [dossiers] @param {(d: string) => { nom: string, texte: string }[]} [lire]
+ * @param {(d: string) => number} [niveauDe] */
+export function titresDeNiveauAll(dossiers = dossiersFR(), lire = lireDossier, niveauDe = (d) => niveauDeSectionDe(livreDuDossier(d)?.abbr)) {
+  return dossiers.flatMap((d) => titresDeNiveauDuDossier(cheminDe(d), lire(d), niveauDe(d)))
+}
+
+/**
  * Les DOSSIERS FR suivis, dans l'ordre POSIX : l'union des livres à `dir` de `books.json` et du
  * balayage de `Source/` sur `PREFIXES_FR`. Un livre enregistré dont le dossier manque sur le disque
  * LÈVE — un corpus amputé rendrait un vert muet (`sourceCorpus.mjs`, refus du vide).
@@ -560,6 +594,13 @@ function main() {
     for (const t of soudes) console.log(`  ${t.fichier} — ${t.ref}`)
   }
 
+  // TITRES DE NIVEAU : rouge nommé, jamais stocké — son geste est `node scripts/raw/reparer-titres-de-niveau.mjs <id>`.
+  const niveaux = titresDeNiveauAll(dossiers)
+  if (niveaux.length) {
+    console.log(`TITRES DE NIVEAU DE CARRIÈRE — ${niveaux.length} site(s) (geste : node scripts/raw/reparer-titres-de-niveau.mjs <id>) :`)
+    for (const t of niveaux) console.log(`  ${t.fichier} — ${t.ref}`)
+  }
+
   // TRAIT D'UNION VERBE-PRONOM : rouge nommé, jamais stocké — son geste est de rendre le trait d'union au `.md`.
   const imperatifs = imperatifsSoudesAll(dossiers)
   if (imperatifs.length) {
@@ -576,8 +617,8 @@ function main() {
     console.log('Entrée(s) SOLDÉE(s) (livre ré-extrait) :')
     for (const s of perimees) console.log(`  ${s}`)
   }
-  if (!neuves.length && !perimees.length && !grain.length && !mobilier.length && !soudes.length && !imperatifs.length) {
-    console.log('OK — cliquet aligné, aucune régression, aucun écart au grain, aucun mobilier de page, aucun titre soudé, aucun trait d’union verbe-pronom perdu.')
+  if (!neuves.length && !perimees.length && !grain.length && !mobilier.length && !soudes.length && !niveaux.length && !imperatifs.length) {
+    console.log('OK — cliquet aligné, aucune régression, aucun écart au grain, aucun mobilier de page, aucun titre soudé, aucun titre de niveau hors forme, aucun trait d’union verbe-pronom perdu.')
     return
   }
   process.exitCode = 1

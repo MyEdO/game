@@ -13,7 +13,7 @@ import { join } from 'node:path'
 import {
   sitesDuDossier, scanDossier, scanAll, dossiersFR, formeDeLigne1, estNomDeSignet,
   comptesDeTables, balisesResiduelles, liensDIndex, regenerations,
-  ecartsAuGrain, mobilierAll, rougesAuSite, titresSoudesAll, titresSoudesDuDossier, imperatifsSoudesAll, lireDossier,
+  ecartsAuGrain, mobilierAll, rougesAuSite, titresSoudesAll, titresSoudesDuDossier, titresDeNiveauAll, titresDeNiveauDuDossier, imperatifsSoudesAll, lireDossier,
   FAMILLES, STOCK_PATH, PREFIXES_FR, SOURCE_FORMAT, ecartDuStock, sansFolioDuDossier,
 } from './check-source-format.mjs'
 import {
@@ -569,9 +569,51 @@ test('titre-soude : un titre RE-SOUDÉ à son corps ROUGIT, nommé à sa ligne',
   }
 })
 
-// --- TRAIT D'UNION VERBE-PRONOM (#1595) : la famille `imperatif-soude`, rouge nommé sans stock ---
+// --- TITRES DE NIVEAU DE CARRIÈRE (#5341) : la famille `titre-de-niveau`, rouge nommé sans stock ---
 
 const LDB_DIR = 'Source/Warhammer v4 - Livre de base version corrigee'
+const LDB_STATUT = '08 - Statut.md'
+
+test('titre-de-niveau : l’arbre est VERT — tout titre de niveau de tout dossier suivi est à sa forme canonique', () => {
+  assert.deepEqual(titresDeNiveauAll(), [])
+})
+
+test('titre-de-niveau : chaque forme relevée au corpus, réinjectée dans un dossier réel, ROUGIT à sa ligne', () => {
+  const formes = [
+    (t) => `h ${t}`, (t) => `<sup>h</sup> ${t}`, (t) => t, (t) => `### ${t}`, (t) => `## ${t}`,
+    (t) => `#### <sup>h</sup> ${t}`, (t) => `### <sup>h</sup> ${t}`, (t) => `### h ${t}`,
+  ]
+  for (const forme of formes) {
+    let ligne = 0
+    const lire = (d) => lireDossier(d).map((f) => (f.nom !== LDB_STATUT ? f : {
+      ...f,
+      texte: f.texte.split('\n').map((l, j) => {
+        const m = /^#### (\*\*[^*]+ – (?:Bronze|Argent|Or) \d+\*\*)$/.exec(l)
+        if (!m || ligne) return l
+        ligne = j + 1
+        return forme(m[1])
+      }).join('\n'),
+    }))
+    const rouges = titresDeNiveauAll([LDB_DIR], lire)
+    assert.deepEqual(rouges.map((r) => [r.fichier, r.ref.split(' ').slice(0, 3).join(' ')]), [[`${LDB_DIR}/${LDB_STATUT}`, `l.${ligne} hors forme`]], forme('T'))
+  }
+})
+
+test('titre-de-niveau : un titre SOUDÉ à son étiquette rougit ; une ligne de table de profil ne rougit pas', () => {
+  const fichiers = [{ nom: '01 - X.md', texte: ['**Pisteur – Argent 1 Compétences :** Chevaucher', '', '| MERCENAIRE EXPÉRIMENTÉ – ARGENT 3 |    |', '|---|---|'].join('\n') }]
+  assert.deepEqual(titresDeNiveauDuDossier(DIR, fichiers, 3), [{ fichier: `${DIR}/01 - X.md`, ref: 'l.1 hors forme : **Pisteur – Argent 1 Compétences :** Chevaucher' }])
+})
+
+test('titre-de-niveau : un livre qui porte des titres de niveau rougit si son niveauDeSection est 4 ou plus', () => {
+  const fichiers = [{ nom: '01 - X.md', texte: '#### **Archer – Argent 3**' }]
+  assert.deepEqual(titresDeNiveauDuDossier(DIR, fichiers, 3), [])
+  assert.deepEqual(titresDeNiveauDuDossier(DIR, fichiers, 4), [{ fichier: DIR, ref: 'niveauDeSection 4 : un titre de niveau de carrière #### y ouvrirait une section' }])
+  assert.deepEqual(titresDeNiveauDuDossier(DIR, [{ nom: '01 - X.md', texte: '#### **Archer**' }], 4), [])
+  assert.deepEqual(titresDeNiveauAll([LDB_DIR], lireDossier, () => 4).map((r) => r.fichier), [LDB_DIR])
+})
+
+// --- TRAIT D'UNION VERBE-PRONOM (#1595) : la famille `imperatif-soude`, rouge nommé sans stock ---
+
 const TALENTS_LDB = `${LDB_DIR}/10 - Talents.md`
 /** Le dossier du LDB lu sur disque, le chapitre des Talents passé par `retouche`. */
 const ldbRetouche = (retouche) => () => lireDossier(LDB_DIR).map((f) => (f.nom === '10 - Talents.md' ? { ...f, texte: retouche(f.texte) } : f))

@@ -39,7 +39,7 @@ const niveauxValides = (h: Combatant, niveau: number): boolean[] =>
   Array.from({ length: niveau - 1 }, (_, i) => buildAdvancementView(HORS_COMBAT, { ...h, careerLevel: i + 1 }).completed);
 
 describe('entrée d’un héros au niveau N', () => {
-  it.each(['4e', '5e'] as const)('un chasseur entre au niveau 3 en %s : niveaux 1 et 2 validés, PX inchangés, Richesse au Statut du niveau 3, Argent 1 (LDB 08 l.3512)', (procedure) => {
+  it.each(['4e', '5e'] as const)('un chasseur entre au niveau 3 en %s : niveaux 1 et 2 validés, PX inchangés, Richesse au Statut du niveau 3, Argent 1 (LDB 08 l.3514)', (procedure) => {
     const d = brouillon(procedure, 'chasseur');
     const h = recruter(d, 3);
     expect(h.careerLevel).toBe(3);
