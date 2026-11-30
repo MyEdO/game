@@ -7945,7 +7945,7 @@ export function releaseSeatsOfDowned(get: Get, set: SetFn): void {
       const hero = party[o.rang - 1];
       return !!hero && !hero.dead && !isOutOfAction(hero);
     }
-    const c = combattants?.find((x) => x.id === o.entityId);
+    const c = combattants?.find((x) => x.id === o.entityId.id);
     return !c || !isOutOfAction(c);
   });
   if (next !== scene) set({ scene: next });
@@ -7969,7 +7969,7 @@ export function releaseSeatsOfCombatants<S extends Scene | null>(
   if (!scene?.seatAssignments) return scene;
   let next: Scene = scene;
   for (const c of combatants) {
-    next = releaseSeat(next, { kind: 'entite', entityId: c.id });
+    next = releaseSeat(next, { kind: 'entite', entityId: { id: c.id } });
     const rang = party.findIndex((h) => h.id === c.id) + 1;
     if (rang) next = releaseSeat(next, { kind: 'groupe', rang });
   }

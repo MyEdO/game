@@ -845,7 +845,7 @@ function champsDeLaRencontre(enc: EncounterDef, { scene }: CadreDuPorteur): Chem
   const entites = new Map(scene.entities.map((e) => [e.id, e]));
   return [...CHAMPS_DE_LA_RENCONTRE, ...(enc.members ?? []).flatMap((m, i) => {
     const champs: CheminsOfferts = [['members', i, 'mount'], ['members', i, 'ridesEntityId']];
-    return m.navireDeCampagne || (m.side === 'allie' && estUneCoqueNavale(entites.get(m.entityId)))
+    return m.navireDeCampagne || (m.side === 'allie' && estUneCoqueNavale(entites.get(m.entityId.id)))
       ? [...champs, ['members', i, 'navireDeCampagne']]
       : champs;
   })];

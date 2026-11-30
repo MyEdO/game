@@ -84,7 +84,7 @@ describe('lireSave — format courant', () => {
     banc.getState().lancerLeCombat(encounter.id);
     const etat = banc.getState();
     const bataille = garanti(etat.battle, encounter.id, 'rencontre ouverte');
-    const oursId = encounter.members![0].entityId;
+    const oursId = encounter.members![0].entityId.id;
     const porteur = garanti(bataille.combatants.find((c) => c.id === fiche.id), fiche.id, 'combattant');
     const ours = garanti(bataille.combatants.find((c) => c.id === oursId), oursId, 'adversaire');
     const arme = garanti(ours.weapons.find(estUneVraieArme), oursId, 'arme de Trait');

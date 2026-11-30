@@ -22,7 +22,7 @@ export function enroles(paquets: readonly PaquetDeScenes[]): Enrole[] {
     const presetPnjById = presetDuNarratif(narratif ?? null);
     for (const sc of scenes) for (const enc of sc.encounters)
       for (const m of enc.members ?? []) {
-        const ent = sc.entities.find((e) => e.id === m.entityId && e.kind === 'personnage');
+        const ent = sc.entities.find((e) => e.id === m.entityId.id && e.kind === 'personnage');
         if (!ent?.label) continue;
         out.push({ site: `${sc.id}|${ent.id}`, label: ent.label, nomDeFiche: ficheDEntite({ ...ent, label: undefined }, presetPnjById).label });
       }

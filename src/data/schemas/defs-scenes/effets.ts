@@ -38,11 +38,12 @@ import {
   testDeSceneSchema,
 } from '../grammaire/mecanique';
 import { designerHerosSchema, documentSchema, poserEtatSchema, revealClueSchema } from '../grammaire/campagne';
-import { idDe, recordDIds, ref, refs, refOuSpec, refTypee } from '../grammaire/ref';
+import { idDActeur, idDe, recordDIds, ref, refs, refOuSpec, refTypee } from '../grammaire/ref';
 import { typeDePossessionSchema } from '../grammaire/reference';
 import {
   customStatblockSchema,
   DIALOGUES_DE_LA_SCENE,
+  ENTITES_DE_LA_SCENE,
   MARCHANDS_DE_LA_SCENE,
   PERSONNAGES_DE_LA_SCENE,
   ptSchema,
@@ -401,7 +402,7 @@ export const setDoorSchema = nommerChamps(z.strictObject({
  *  quitte la scène (après `to` si fourni = fuite-puis-disparition). Entité introuvable = no-op. */
 export const moveEntitySchema = nommerChamps(z.strictObject({
   type: z.literal('moveEntity'),
-  id: z.string(),
+  id: ref(ENTITES_DE_LA_SCENE),
   to: ptSchema.optional(),
   remove: z.boolean().optional(),
 }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, to: { label: "destination" }, remove: { label: "retirer" } });
@@ -451,7 +452,7 @@ export const learnSpellSchema = nommerChamps(z.strictObject({
 }), { type: { label: "type"  }, sort: { label: "sort" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** Incantation SCRIPTÉE (#98) : rituel scénique, piège magique, PNJ qui lance à un beat précis (dialogue,
- *  trigger, effet différé). `casterId`/`targetId` = id STABLE d'un combattant — un combattant EN COMBAT
+ *  trigger, effet différé). `casterId`/`targetId` = id STABLE d'un combattant (`idDActeur`, #5403) — un combattant EN COMBAT
  *  (`Combatant.id === SceneEntity.id`) ou un héros du GROUPE hors combat (`actorIn`, noyau/combatOrParty) ;
  *  `casterId` désigne aussi, hors rencontre, un personnage de la scène à fiche, hébergé le temps de son
  *  incantation (`EtatDeJeu.pnjsHeberges`), sans bataille ouverte. `targetId` absent = le lanceur (soi/zone). `mode:'jet'`
@@ -462,9 +463,9 @@ export const learnSpellSchema = nommerChamps(z.strictObject({
  *  jamais un défaut. */
 export const castSpellSchema = nommerChamps(z.strictObject({
   type: z.literal('castSpell'),
-  casterId: z.string(),
+  casterId: idDActeur(PERSONNAGES_DE_LA_SCENE),
   sort: sortSchema,
-  targetId: z.string().optional(),
+  targetId: idDActeur(PERSONNAGES_DE_LA_SCENE).optional(),
   mode: z.enum(['jet', 'forcerLaReussite']).optional(),
 }), { type: { label: "type"  }, casterId: { label: "lanceur" , texte: { regime: "technique"} }, sort: { label: "sort" }, targetId: { label: "cible" , texte: { regime: "technique"} }, mode: { label: "mode"  } });
 

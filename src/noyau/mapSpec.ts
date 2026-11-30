@@ -825,7 +825,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   }
   const boundMembers: { enc: string; member: EncounterMember }[] = [];
   const mkMember = (entityId: string, m: BindMember): EncounterMember => {
-    const mem: EncounterMember = { entityId };
+    const mem: EncounterMember = { entityId: { id: entityId } };
     if (m.side) mem.side = m.side;
     if (m.ai) mem.ai = m.ai;
     if (m.mount) mem.mount = m.mount;
@@ -874,7 +874,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
     for (const [propId, parMeuble] of Object.entries(spec.seatAssignments)) {
       exigeFixe(propId, 'le décor');
       for (const occupant of Object.values(parMeuble))
-        if (occupant.kind === 'entite') exigeFixe(occupant.entityId, "l'occupant");
+        if (occupant.kind === 'entite') exigeFixe(occupant.entityId.id, "l'occupant");
     }
     s = { ...s, seatAssignments: spec.seatAssignments };
     const defauts = seatAssignmentDefects(s);

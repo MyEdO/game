@@ -16,7 +16,7 @@
  * pour `objet`), clé hors de l'objet qui ouvre sa portée, valeur ni chaîne ni `{ id }` seul, id absent de son
  * catalogue, cible renommée sans destination ou à plusieurs, clé de destination déjà posée, compte de gestes ≠
  * `cardinal` ou ≠ `parPorteur`.
- * FORMATAGE : `serializeDataset` (`src/data/schemas/serialize.ts`) ; un projet de campagne (`<x>-projet.json`), la forme
+ * FORMATAGE : `serializeDataset` (`src/data/schemas/serialize.ts`) ; un projet (`type: 'projet'`), la forme
  * dépôt de `texteDuDepot` (`src/noyau/worldMap.ts`).
  */
 import fs from 'node:fs';
@@ -39,8 +39,8 @@ import { auChemin, estObjet } from '../../../src/lib/objet.mjs';
  * liste), avec leur cible : le type d'un catalogue de `catalogues`, une `CibleLocale` ou une `CibleRenommee`.
  */
 
-/** Le texte du document `rel` : un projet de campagne à la forme dépôt, un dataset à la sienne. */
-const serialiser = (rel, doc) => (rel.endsWith('-projet.json') ? `${JSON.stringify(doc, null, 1)}\n` : serializeDataset(doc));
+/** Le texte du document `doc` : un projet (`type: 'projet'`) à la forme dépôt, un dataset à la sienne. */
+const serialiser = (doc) => (estObjet(doc) && doc.type === 'projet' ? `${JSON.stringify(doc, null, 1)}\n` : serializeDataset(doc));
 
 /** `doc` où la valeur au bout de `chemin` (champs et rangs de liste) est remplacée par `valeur`, chaque clé à son rang. */
 const remplacer = (doc, chemin, valeur) => {
@@ -107,7 +107,7 @@ export function migrerLesIdsNus({ racine, lot, porteurs, catalogues, parPorteur,
     const fichier = path.join(racine, rel);
     const texte = fs.readFileSync(fichier, 'utf8');
     const doc = JSON.parse(texte);
-    if (serialiser(rel, doc) !== texte) {
+    if (serialiser(doc) !== texte) {
       fautes.push(`${rel} : formatage non canonique`);
       continue;
     }
@@ -166,7 +166,7 @@ export function migrerLesIdsNus({ racine, lot, porteurs, catalogues, parPorteur,
       }
       return sortie;
     });
-    if (ici) aEcrire.push([fichier, serialiser(rel, objet ? suite[0] : remplacer(doc, chemin, suite))]);
+    if (ici) aEcrire.push([fichier, serialiser(objet ? suite[0] : remplacer(doc, chemin, suite))]);
   }
 
   const gestes = Object.values(gestesPar).reduce((a, n) => a + n, 0);

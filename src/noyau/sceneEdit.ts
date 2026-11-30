@@ -76,7 +76,7 @@ import {
 } from './worldMapEdit';
 import { t as tr, type MsgKey } from '../i18n';
 import { nextEntityId } from '../lib/entityId';
-import { idDEntiteNeuf, idsDesAutresScenes, reidentifierLesPersonnages, type IdsDesAutresScenes } from './monde/idsDEntites';
+import { idDEntiteNeuf, idsDesAutresScenes, type IdsDesAutresScenes } from './monde/idsDEntites';
 import { creatures, findCreatureById, findPropById, findSiegeEngineById, refEstVolumique, semencesDeScene } from '../data';
 import { siegeEmplacementEntity } from './monde/siegeEmplacement';
 import { stairFlightCells, interiorCells } from './planDefects';
@@ -94,8 +94,10 @@ import {
 } from './monde/seating';
 import { METRES_PER_LEVEL } from './monde/relief';
 import {
+  encounterDefSchema,
   entityKindSchema,
   PIECES_DE_LA_SCENE,
+  PORTEES_DE_LA_RENCONTRE,
   refusDeLEntite,
   sceneSchema,
   typeNonNomme,
@@ -127,7 +129,7 @@ import { appuiSous, emporterLesObjets, normaliserLesAppuis, poseDeLAncre } from 
 import { entitesEnCaseEtage } from './monde/decorIndex';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { sitesDeLaPortee } from '../data/schemas/grammaire/collection-cle';
-import { DIALOGUES_DE_LA_SCENE, RENCONTRES_DE_LA_SCENE, SCENES_DU_PROJET } from '../data/schemas/defs-scenes/communs';
+import { DIALOGUES_DE_LA_SCENE, PORTEES_DE_LA_SCENE, RENCONTRES_DE_LA_SCENE, SCENES_DU_PROJET } from '../data/schemas/defs-scenes/communs';
 import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { SOUS_ENTREES, ajouteEntree, etatCouvert, indiceCouple, type CorpsNeuf, type RegistreCreable } from '../data/schemas/defs-scenes/ecritures-du-narratif';
 import { ecritAuChemin, type CibleNarrative, type SiteLocal } from '../data/schemas/defs-scenes/refs-narratives';
@@ -824,7 +826,7 @@ export function resizeSel(scene: Scene, sel: Sel, to: Pt): Scene {
 export function deleteSel(scene: Scene, sel: Sel): Scene {
   if (sel?.type === 'entity') {
     const encounters = scene.encounters.map((e) => {
-      const members = (e.members ?? []).filter((m) => m.entityId !== sel.id);
+      const members = (e.members ?? []).filter((m) => m.entityId.id !== sel.id);
       if (members.length === (e.members ?? []).length) return e;
       return { ...e, members: members.map((m) => (m.ridesEntityId?.id === sel.id ? { ...m, ridesEntityId: undefined } : m)) };
     });
@@ -1021,9 +1023,9 @@ export function poserUneTroupe(scene: Scene, ent: SceneEntity, n: number, contex
   const { scene: posee, ids } = placerDesCopies(scene, modele, n, contexte);
   if (!ids.length) return { scene, ids };
   const encounters = posee.encounters.map((enc) => {
-    const m = enc.members?.find((mm) => mm.entityId === ent.id);
-    return m ? { ...enc, members: [...enc.members!, ...ids.map((entityId) => champs(m, {
-      entityId, ridesEntityId: undefined, navireDeCampagne: undefined,
+    const m = enc.members?.find((mm) => mm.entityId.id === ent.id);
+    return m ? { ...enc, members: [...enc.members!, ...ids.map((id) => champs(m, {
+      entityId: { id }, ridesEntityId: undefined, navireDeCampagne: undefined,
     }))] } : enc;
   });
   return { scene: { ...posee, encounters }, ids };
@@ -1169,7 +1171,7 @@ export function addEncounter(scene: Scene): { scene: Scene; id: string } {
 /** #4227 */
 function sansDesignationDuNavire(rencontre: EncounterDef, entityId?: string): EncounterDef {
   const membres = rencontre.members;
-  const aRetirer = (m: EncounterMember) => m.navireDeCampagne !== undefined && (entityId === undefined || m.entityId === entityId);
+  const aRetirer = (m: EncounterMember) => m.navireDeCampagne !== undefined && (entityId === undefined || m.entityId.id === entityId);
   return membres?.some(aRetirer)
     ? { ...rencontre, members: membres.map((m) => aRetirer(m) ? champ(m, 'navireDeCampagne', undefined) : m) }
     : rencontre;
@@ -1181,11 +1183,11 @@ export function patchEncounter(scene: Scene, id: string, patch: Partial<Encounte
     if (avant.id !== id) return avant;
     const apres = champs(avant, patch);
     if (avant.members === apres.members || !apres.members?.some((m) => m.navireDeCampagne !== undefined)) return apres;
-    const eligible = (m: EncounterMember) => m.side === 'allie' && estUneCoqueNavale(scene.entities.find((e) => e.id === m.entityId));
-    const dejaDesignes = new Set(avant.members?.filter((m) => m.navireDeCampagne && eligible(m)).map((m) => m.entityId));
-    const designe = apres.members.find((m) => m.navireDeCampagne && !dejaDesignes.has(m.entityId) && eligible(m));
+    const eligible = (m: EncounterMember) => m.side === 'allie' && estUneCoqueNavale(scene.entities.find((e) => e.id === m.entityId.id));
+    const dejaDesignes = new Set(avant.members?.filter((m) => m.navireDeCampagne && eligible(m)).map((m) => m.entityId.id));
+    const designe = apres.members.find((m) => m.navireDeCampagne && !dejaDesignes.has(m.entityId.id) && eligible(m));
     const members = apres.members.map((m) => m.navireDeCampagne === undefined
-      || (m.navireDeCampagne && eligible(m) && (!designe || m.entityId === designe.entityId))
+      || (m.navireDeCampagne && eligible(m) && (!designe || m.entityId.id === designe.entityId.id))
       ? m : champ(m, 'navireDeCampagne', undefined));
     return { ...apres, members };
   }) };
@@ -1818,7 +1820,7 @@ export function addMember(scene: Scene, encId: string, entityId: string): { scen
     target = { id: encId || nextEntityId('enc', scene.encounters.map((e) => e.id)), members: [] };
     encs.push(target);
   }
-  if (!target.members!.some((m) => m.entityId === entityId)) target.members!.push({ entityId });
+  if (!target.members!.some((m) => m.entityId.id === entityId)) target.members!.push({ entityId: { id: entityId } });
   return { scene: { ...scene, encounters: encs }, encId: target.id };
 }
 
@@ -1831,7 +1833,7 @@ export function removeMember(scene: Scene, encId: string, entityId: string): Sce
       return {
         ...e,
         members: (e.members ?? [])
-          .filter((m) => m.entityId !== entityId)
+          .filter((m) => m.entityId.id !== entityId)
           .map((m) => (m.ridesEntityId?.id === entityId ? { ...m, ridesEntityId: undefined } : m)),
       };
     }),
@@ -1842,7 +1844,7 @@ export function removeMember(scene: Scene, encId: string, entityId: string): Sce
 export function patchMember(scene: Scene, encId: string, entityId: string, patch: Partial<EncounterMember>): Scene {
   const rencontre = scene.encounters.find((e) => e.id === encId);
   if (!rencontre) return scene;
-  const members = (rencontre.members ?? []).map((m) => m.entityId === entityId ? { ...m, ...patch } : m);
+  const members = (rencontre.members ?? []).map((m) => m.entityId.id === entityId ? { ...m, ...patch } : m);
   return patchEncounter(scene, encId, { members });
 }
 
@@ -2078,7 +2080,7 @@ function rebaseSeatedBodies(scene: Scene): Scene {
     for (const [slotId, occupant] of Object.entries(parMeuble)) {
       if (occupant.kind !== 'entite') continue;
       const place = places.find((candidate) => candidate.slotId === slotId);
-      if (place) cibles.set(occupant.entityId, { x: place.approach.x, y: place.approach.y });
+      if (place) cibles.set(occupant.entityId.id, { x: place.approach.x, y: place.approach.y });
     }
   }
   if (!cibles.size) return scene;
@@ -2185,7 +2187,7 @@ export function removeEntity(scene: Scene, id: string): Scene {
  *  attablés quand c'est le MEUBLE qui bouge, et lève les places devenues inoccupables). */
 export function moveEntityTo(scene: Scene, id: string, to: Pt): Scene {
   const deplacee = emporterLesObjets(scene, { ...scene, entities: scene.entities.map((e) => (e.id === id ? { ...e, pos: { ...e.pos, x: to.x, y: to.y } } : e)) }, id);
-  const occupant: SeatOccupant = { kind: 'entite', entityId: id };
+  const occupant: SeatOccupant = { kind: 'entite', entityId: { id } };
   const pose = seatPoseOf(scene, occupant);
   const quitte = !!pose && (pose.approach.x !== to.x || pose.approach.y !== to.y);
   return normaliserLaPose(quitte ? releaseSeat(deplacee, occupant) : deplacee);
@@ -2880,13 +2882,39 @@ export function addProjectScene(p: ProjectScenes, id: string): ProjectScenes {
   return versLaFin(p, { ...emptyScene(id), label: 'Nouvelle scène' });
 }
 
+/** Les sites de `scene` qui désignent l'une de ses entités : ceux des portées de la scène sur ses entités, et ceux des
+ *  portées de chaque rencontre sur ses membres, que l'id de leur personnage identifie. */
+function sitesDesEntites(scene: Scene, cat: Catalogue): SiteLocal[] {
+  return jugerSousCatalogue(cat, () => [
+    ...PORTEES_DE_LA_SCENE.filter((portee) => portee.collection === 'entities').flatMap((portee) => sitesDeLaPortee(sceneSchema, scene, portee)),
+    ...scene.encounters.flatMap((rencontre, rang) => PORTEES_DE_LA_RENCONTRE.flatMap((portee) =>
+      sitesDeLaPortee(encounterDefSchema, rencontre, portee).map((site) => ({ ...site, chemin: ['encounters', rang, ...site.chemin] })))),
+  ]);
+}
+
+/** `scene` où chaque personnage prend un id neuf, dérivé du sien, qu'aucune entité de `scene` ni des autres scènes
+ *  `autres` ne porte, et chaque site qui le désigne le suit (`sitesDesEntites`). */
+function reidentifierLesPersonnages(scene: Scene, autres: IdsDesAutresScenes, cat: Catalogue): Scene {
+  const pris = new Set([...autres, ...scene.entities.map((e) => e.id)]);
+  const ids = new Map<string, string>();
+  for (const e of scene.entities) {
+    if (e.kind !== 'personnage') continue;
+    const neuf = nextEntityId(e.id, pris);
+    pris.add(neuf);
+    ids.set(e.id, neuf);
+  }
+  const sites = sitesDesEntites(scene, cat);
+  const renvoyee = [...ids].reduce((sc, [de, vers]) => reecritSites(sc, sites.filter((site) => site.id === de), vers), scene);
+  return { ...renvoyee, entities: renvoyee.entities.map((e) => ({ ...e, id: ids.get(e.id) ?? e.id })) };
+}
+
 /** Copie la scène éditée sous l'id `id`, en fin de projet, et édite la copie, ses personnages ré-identifiés dans le projet
  *  (`reidentifierLesPersonnages`). */
-export function duplicateProjectScene(p: ProjectScenes, id: string): ProjectScenes {
+export function duplicateProjectScene(p: ProjectScenes, id: string, cat: Catalogue): ProjectScenes {
   const copie = JSON.parse(JSON.stringify(p.scene)) as Scene;
   const encounters = copie.encounters.map((r) => sansDesignationDuNavire(r));
   const projet = versLaFin(p, { ...copie, id, label: `${p.scene.label || p.scene.id} (copie)`, encounters });
-  return { ...projet, scene: reidentifierLesPersonnages(projet.scene, idsDesAutresScenes(projet)) };
+  return { ...projet, scene: reidentifierLesPersonnages(projet.scene, idsDesAutresScenes(projet), cat) };
 }
 
 /** Retire la scène éditée et édite sa suivante, sinon sa précédente. null pour la seule scène du projet. */

@@ -27,31 +27,3 @@ export const HORS_PROJET = new Set<string>() as unknown as IdsDesAutresScenes;
 export function idDEntiteNeuf(kind: string, scene: Scene, autres: IdsDesAutresScenes): string {
   return nextEntityId(kind, [...autres, ...scene.entities.map((e) => e.id)]);
 }
-
-/** Les champs d'un document de scène qui renvoient à une entité par son id : membre de rencontre et sa monture, place
- *  assise, interlocuteur, marchand, soigneur, lanceur et cible, servants d'un poste. */
-const RENVOIS_D_ENTITE = new Set(['entityId', 'ridesEntityId', 'speakerId', 'casterId', 'targetId', 'crewIds']);
-
-const renvoye = (v: unknown, ids: ReadonlyMap<string, string>): unknown =>
-  typeof v === 'string' ? ids.get(v) ?? v : Array.isArray(v) ? v.map((x) => renvoye(x, ids)) : v;
-
-function renommerLesRenvois(v: unknown, ids: ReadonlyMap<string, string>): unknown {
-  if (Array.isArray(v)) return v.map((x) => renommerLesRenvois(x, ids));
-  if (v === null || typeof v !== 'object') return v;
-  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, RENVOIS_D_ENTITE.has(k) ? renvoye(x, ids) : renommerLesRenvois(x, ids)]));
-}
-
-/** `scene` où chaque personnage prend un id neuf, dérivé du sien, qu'aucune entité de `scene` ni des autres scènes
- *  `autres` ne porte, et chaque renvoi à lui dans la scène le suit. */
-export function reidentifierLesPersonnages(scene: Scene, autres: IdsDesAutresScenes): Scene {
-  const pris = new Set([...autres, ...scene.entities.map((e) => e.id)]);
-  const ids = new Map<string, string>();
-  for (const e of scene.entities) {
-    if (e.kind !== 'personnage') continue;
-    const neuf = nextEntityId(e.id, pris);
-    pris.add(neuf);
-    ids.set(e.id, neuf);
-  }
-  const renvoyee = renommerLesRenvois(scene, ids) as Scene;
-  return { ...renvoyee, entities: renvoyee.entities.map((e) => (ids.has(e.id) ? { ...e, id: ids.get(e.id)! } : e)) };
-}

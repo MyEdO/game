@@ -1927,16 +1927,16 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   moveEntity: {
     group: 'Narration', label: libelleEffet('moveEntity'), icon: 'voyage/a-pied',
-    make: () => ({ type: 'moveEntity', id: '' }),
-    refusDOuverture: (e, s) => (s.scene?.entities.some((x) => x.id === e.id) ? null : t('eff.entiteAbsente', { id: e.id })),
+    make: () => ({ type: 'moveEntity', id: { id: '' } }),
+    refusDOuverture: (e, s) => (s.scene?.entities.some((x) => x.id === e.id.id) ? null : t('eff.entiteAbsente', { id: e.id.id })),
     apply: (e, env) => {
       const sc = env.get().scene;
       if (!sc) return;
-      const ent = sc.entities.find((x) => x.id === e.id);
+      const ent = sc.entities.find((x) => x.id === e.id.id);
       if (!ent) return; // entité introuvable → no-op
       // Ce que l'entité porte la suit, et ce qui ne tient plus sur elle (une autre couche) retombe au sol.
-      if (e.to) env.set({ scene: normaliserLesAppuis(emporterLesObjets(sc, { ...sc, entities: sc.entities.map((x) => (x.id === e.id ? { ...x, pos: { x: e.to!.x, y: e.to!.y }, z: e.to!.z ?? x.z } : x)) }, e.id)) });
-      if (e.remove) removeEntity(env.get, env.set, e.id); // APRÈS le repositionnement (fuite-puis-disparition)
+      if (e.to) env.set({ scene: normaliserLesAppuis(emporterLesObjets(sc, { ...sc, entities: sc.entities.map((x) => (x.id === e.id.id ? { ...x, pos: { x: e.to!.x, y: e.to!.y }, z: e.to!.z ?? x.z } : x)) }, e.id.id)) });
+      if (e.remove) removeEntity(env.get, env.set, e.id.id); // APRÈS le repositionnement (fuite-puis-disparition)
     },
   },
   playSfx: {

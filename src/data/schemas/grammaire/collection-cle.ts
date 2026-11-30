@@ -47,7 +47,16 @@ import {
   type FiltreDEspace,
   type PasResolu,
 } from './cle-d-espace';
-import { declarationDeFeuilleDId, estFeuilleDId, estUneFaute, jugerRefLocale, porteeDuJugementLocal, refusDeLaRefLocale, type PorteeLocale } from './ref';
+import {
+  declarationDeFeuilleDId,
+  estFeuilleDId,
+  estFeuilleOuverte,
+  estUneFaute,
+  jugerRefLocale,
+  porteeDuJugementLocal,
+  refusDeLaRefLocale,
+  type PorteeLocale,
+} from './ref';
 import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, type SourceDeSpecs } from './sourcesDeSpecs';
 
 /** Clé d'un élément : un CHAMP de l'élément, une clé COMPOSÉE nommée (`walls` : `x,y,side,z`), ou
@@ -415,7 +424,7 @@ export function ouvrirPortees<N extends z.ZodType>(objet: N, portees: readonly P
   };
   let porteursConnus = source === 'collections' ? mesurerPorteurs() : undefined;
   const refus = (noeud: unknown, portee: PorteeLocale, id: string, admises: ReadonlyMap<string, unknown>, point: PointDeDonnee): string | undefined =>
-    admises.has(id) ? refusDeBranche(point, portee) : refusDeLaRefLocale(noeud, portee, id, marques.get(portee) === 'vide');
+    admises.has(id) ? refusDeBranche(point, portee) : estFeuilleOuverte(noeud) ? undefined : refusDeLaRefLocale(noeud, portee, id, marques.get(portee) === 'vide');
   const juger = (valeur: unknown, acceptee: (entree: unknown) => unknown): readonly JugementSousPortee[] => {
     if (!estConteneur(valeur)) return [];
     const porteurs = porteursConnus ??= mesurerPorteurs();

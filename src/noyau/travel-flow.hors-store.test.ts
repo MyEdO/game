@@ -90,7 +90,7 @@ function sceneBAvecLaRencontre(surprise?: 'groupe' | 'ennemis'): Scene {
   return {
     ...a, id: 'lieu-b-scene', label: 'B',
     entities: a.entities.map((e) => (e.kind === 'personnage' ? { ...e, id: deB(e.id) } : e)),
-    encounters: a.encounters.map((enc) => ({ ...enc, members: enc.members?.map((m) => ({ ...m, entityId: deB(m.entityId) })) })),
+    encounters: a.encounters.map((enc) => ({ ...enc, members: enc.members?.map((m) => ({ ...m, entityId: { id: deB(m.entityId.id) } })) })),
   };
 }
 function map(rp: Partial<MapRouteTrace> = {}): WorldMap {

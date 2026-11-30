@@ -1081,7 +1081,7 @@ function membrePatche(scene: Scene, id: string, patch: PatchDeMembre): Scene {
   if (patch.enrole === false) return patch.rencontre === null ? scene : removeMember(scene, patch.rencontre, id);
   const enrole = patch.enrole ? addMember(scene, patch.rencontre ?? '', id) : { scene, encId: patch.rencontre };
   if (enrole.encId === null) return scene;
-  const m = enrole.scene.encounters.find((e) => e.id === enrole.encId)?.members?.find((mm) => mm.entityId === id);
+  const m = enrole.scene.encounters.find((e) => e.id === enrole.encId)?.members?.find((mm) => mm.entityId.id === id);
   if (!m) return scene;
   const allie = patch.camp === undefined ? m.side === 'allie' : patch.camp === 'allie';
   const ia = allie && (patch.ia ?? m.ai);
@@ -1346,7 +1346,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     case 'scenes':
       return g.quoi === 'aller' ? allerALaScene(s, g.id)
         : g.quoi === 'retirer' ? versLaScene(s, deleteProjectScene(scenesEnProjet(s)))
-          : versLaScene(s, (g.quoi === 'ajouter' ? addProjectScene : duplicateProjectScene)(scenesEnProjet(s), nextEntityId('scene', racinesDeLHistorique(s.historique).map((r) => r.id))));
+          : versLaScene(s, (g.quoi === 'ajouter' ? addProjectScene : (p: ProjectScenes, id: string) => duplicateProjectScene(p, id, s.catalogue))(scenesEnProjet(s), nextEntityId('scene', racinesDeLHistorique(s.historique).map((r) => r.id))));
     case 'avertissement': {
       const w = avertissementsDeLaSession(s)[g.rang];
       return w && versLaFautive(s, w) ? versLAvertissement(s, scene, w) : s;

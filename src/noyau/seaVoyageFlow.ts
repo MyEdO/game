@@ -1113,7 +1113,7 @@ function distanceDeReperageDeLEmbuscade(get: Get, ambush: NonNullable<MapRoute['
   const encounter = scene?.encounters.find((e) => e.id === ambush.encounter);
   if (!scene || !encounter) return undefined;
   const membres = (encounter.members ?? []).flatMap((membre) => {
-    const entite = scene.entities.find((e) => e.id === membre.entityId);
+    const entite = scene.entities.find((e) => e.id === membre.entityId.id);
     return entite ? [{ membre, entite }] : [];
   });
   const coques = membres.filter(({ entite }) => estUneCoqueNavale(entite));

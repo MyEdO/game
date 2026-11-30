@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyScene, type Scene } from './monde/scene';
 import { addProjectScene, deleteProjectScene, duplicateProjectScene, switchProjectScene, type ProjectScenes } from './sceneEdit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const sc = (id: string): Scene => ({ ...emptyScene(id, 4, 4), label: id.toUpperCase() });
 const ids = (p: ProjectScenes | null) => p && { avant: p.avant.map((s) => s.id), scene: p.scene.id, apres: p.apres.map((s) => s.id) };
@@ -19,7 +20,7 @@ describe('scènes du projet', () => {
 
   it('dupliquer copie la scène éditée sous l’id donné, en fin de projet, sans partager l’original', () => {
     const p = projet();
-    const out = duplicateProjectScene(p, 'copie');
+    const out = duplicateProjectScene(p, 'copie', catalogueDuProcessus());
     expect(ids(out)).toEqual({ avant: ['a', 'b', 'c'], scene: 'copie', apres: [] });
     expect(out.scene.label).toBe('B (copie)');
     expect(out.scene.layers).toEqual(p.scene.layers);

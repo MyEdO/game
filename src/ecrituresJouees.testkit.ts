@@ -478,6 +478,7 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
     ['designerHeros', ['etat']],
     ['startMassBattle', ['battle/sceneEncounters']],
     ['startDialogue', ['dialogue/id', 'speakerId']],
+    ['castSpell', ['casterId', 'targetId']],
     ['revealClue', ['indiceId', 'stade']],
     ['discreditClue', ['indiceId']],
     ['startPursuit', ['encounter']],

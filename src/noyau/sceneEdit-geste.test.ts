@@ -45,13 +45,13 @@ describe('appliquerOutil — un outil appliqué à une case', () => {
   it('l’outil de rencontre pose un ennemi et rend la rencontre qu’il a complétée', () => {
     const out = appliquerOutil(vide(), { mode: 'rencontre' }, { x: 3, y: 2 }, GESTE, catalogueDuProcessus())!;
     expect(out.encId).toBe(out.scene.encounters[0].id);
-    expect(out.sel).toEqual({ type: 'entity', id: out.scene.encounters[0].members![0].entityId });
+    expect(out.sel).toEqual({ type: 'entity', id: out.scene.encounters[0].members![0].entityId.id });
   });
 
   it('l’outil de rencontre sur un décor pose un ennemi à côté de lui, sans enrôler le décor', () => {
     const tonneau = appliquerOutil(vide(), { mode: 'entite', kind: 'prop', ref: 'tonneau' }, { x: 3, y: 2 }, GESTE, catalogueDuProcessus())!.scene;
     const out = appliquerOutil(tonneau, { mode: 'rencontre' }, { x: 3, y: 2 }, GESTE, catalogueDuProcessus())!;
-    const membre = out.scene.entities.find((e) => e.id === out.scene.encounters[0].members![0].entityId)!;
+    const membre = out.scene.entities.find((e) => e.id === out.scene.encounters[0].members![0].entityId.id)!;
     expect(membre.kind).toBe('personnage');
     expect(out.scene.entities).toHaveLength(2);
   });

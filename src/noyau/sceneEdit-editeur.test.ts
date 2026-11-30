@@ -78,7 +78,7 @@ function sceneWith(): Scene {
     facades: [],
     masses: [{ id: 'roof-0', z: 0, footprint: [{ x: 6, y: 6, w: 3, h: 3 }], levels: 1, profile: 'gable', ridge: 'x', pitchDeg: 42, material: { id: 'tuile' } }],
   }];
-  s.encounters = [{ id: 'enc-0', members: [{ entityId: 'enemy-0' }] }];
+  s.encounters = [{ id: 'enc-0', members: [{ entityId: { id: 'enemy-0' } }] }];
   s.restZones = [{ rect: { x: 0, y: 5, w: 2, h: 2 }, places: { camp: true } }];
   s.entryPoints = { entree: { x: 9, y: 0 } };
   return s;
@@ -471,7 +471,7 @@ describe('édition de scène — pose', () => {
     const r = addEnemyMember(emptyScene('scene-test', 10, 10), HORS_PROJET, '', 'mutant', { x: 3, y: 3 });
     const ent = r.scene.entities.find((e) => e.id === r.entityId)!;
     expect(ent).toMatchObject({ kind: 'personnage', creature: { id: 'mutant' }, pos: { x: 3, y: 3 }, combat: { hiddenUntilCombat: true } });
-    expect(r.scene.encounters[0].members).toEqual([{ entityId: r.entityId }]);
+    expect(r.scene.encounters[0].members).toEqual([{ entityId: { id: r.entityId } }]);
     // un 2ᵉ ennemi rejoint la MÊME rencontre
     const r2 = addEnemyMember(r.scene, HORS_PROJET, r.encId, 'gobelin', { x: 4, y: 4 });
     expect(r2.scene.encounters[0].members).toHaveLength(2);
@@ -489,7 +489,7 @@ describe('édition de scène — pose', () => {
     let s = emptyScene('scene-test', 10, 10);
     s = { ...s, entities: [{ id: 'p1', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 } }], encounters: [{ id: 'enc-0', members: [] }] };
     s = addMember(s, 'enc-0', 'p1').scene;
-    expect(s.encounters[0].members).toEqual([{ entityId: 'p1' }]);
+    expect(s.encounters[0].members).toEqual([{ entityId: { id: 'p1' } }]);
     expect(addMember(s, 'enc-0', 'p1').scene.encounters[0].members).toHaveLength(1); // idempotent
     const out = removeMember(s, 'enc-0', 'p1');
     expect(out.encounters[0].members).toHaveLength(0);
@@ -782,7 +782,7 @@ describe('éditeur — les places assises suivent le geste, atomiquement', () =>
       { id: 'table-1', kind: 'prop', pos: { x: 2, y: 2 }, decor: { id: 'table-ronde-4-tabourets' }, facing: 'N' },
       { id: 'pnj-aubergiste', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 }, label: 'Aubergiste' },
     ];
-    s.seatAssignments = { 'table-1': { 'place-1': { kind: 'entite', entityId: 'pnj-aubergiste' } } };
+    s.seatAssignments = { 'table-1': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-aubergiste' } } } };
     return s;
   }
 
@@ -807,12 +807,12 @@ describe('éditeur — les places assises suivent le geste, atomiquement', () =>
 
   it('reposer le PNJ sur l’abord de SA place le laisse assis', () => {
     const moved = moveSel(attablee(), { type: 'entity', id: 'pnj-aubergiste' }, { x: 2, y: 1 });
-    expect(moved.seatAssignments).toEqual({ 'table-1': { 'place-1': { kind: 'entite', entityId: 'pnj-aubergiste' } } });
+    expect(moved.seatAssignments).toEqual({ 'table-1': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-aubergiste' } } } });
   });
 
   it('déplacer le MEUBLE emporte les corps attablés sur les nouveaux abords', () => {
     const moved = moveSel(attablee(), { type: 'entity', id: 'table-1' }, { x: 5, y: 5 });
-    expect(moved.seatAssignments).toEqual({ 'table-1': { 'place-1': { kind: 'entite', entityId: 'pnj-aubergiste' } } });
+    expect(moved.seatAssignments).toEqual({ 'table-1': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-aubergiste' } } } });
     expect(moved.entities.find((e) => e.id === 'pnj-aubergiste')?.pos).toEqual({ x: 5, y: 4 });
     expect(validateScene([moved]).filter((w) => w.level === 'error')).toEqual([]);
   });

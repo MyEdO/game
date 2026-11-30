@@ -83,7 +83,7 @@ describe('coque routière au combat : la scène porte son corps, qui ne bouge pa
     banc.setState({ party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 })] });
     const cour: Scene = emptyScene('cour', 14, 14);
     cour.entities = [{ id: 'depart', kind: 'heroStart', pos: { x: 1, y: 1 } }, { id: 'dil', kind: 'personnage', vehicule: { id: 'diligence' }, pos: { ...ANCRE } }];
-    cour.encounters = [{ id: 'enc', members: [{ entityId: 'dil' }] }];
+    cour.encounters = [{ id: 'enc', members: [{ entityId: { id: 'dil' } }] }];
     banc.getState().lancerLaScene(cour);
     banc.getState().lancerLeCombat('enc', undefined, { noSurprise: true });
     const s = banc.getState();

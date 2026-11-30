@@ -45,7 +45,7 @@ describe('Batterie de scénarios de test', () => {
     const entities = new Map(embuscade.entities.map((e) => [e.id, e]));
     assert(encounter.members?.length, 'enc-mutants doit contenir ses cinq membres');
     const species = encounter.members.map((member) => {
-      const entity = entities.get(member.entityId)!;
+      const entity = entities.get(member.entityId.id)!;
       const combatant = ficheDEntite(entity, presetPnjById);
       return [combatant.label, combatant.species];
     });

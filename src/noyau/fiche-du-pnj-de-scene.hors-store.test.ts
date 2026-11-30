@@ -67,7 +67,7 @@ poserLeDataset('tavernGames', (livre) => [...livre, LUTTE, BEUVERIE]);
 
 const BRUTE = sansPriere('brute');
 
-const membres = (soeur: Omit<EncounterMember, 'entityId'>): EncounterMember[] => [{ entityId: 'soeur', ...soeur }, { entityId: 'brute' }];
+const membres = (soeur: Omit<EncounterMember, 'entityId'>): EncounterMember[] => [{ entityId: { id: 'soeur' }, ...soeur }, { entityId: { id: 'brute' } }];
 
 /** La scène de la sœur : deux rencontres où elle est alliée puis adverse. */
 function sceneDeLaSoeur(id = 'chez-la-soeur'): Scene {
@@ -127,7 +127,7 @@ describe('la prière de la sœur se garde sur sa fiche', () => {
     monte();
     imposerLesD100(44);
     prier();
-    applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: 'soeur', to: { x: 5, y: 5 } } as never]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: { id: 'soeur' }, to: { x: 5, y: 5 } } as never]);
     expect(soeur().pos).toEqual({ x: 5, y: 5 });
     expect(s().fichesDesPnj.map((g) => g.fiche.id)).toEqual(['soeur']);
   });

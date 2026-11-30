@@ -57,7 +57,7 @@ poserLeDataset('etats', (livre) => [...livre, PLAIE as never]);
 const CHEZ_LA_SOEUR = 'chez-la-soeur';
 const depart = () => testScene().entities.find((e) => e.kind === 'heroStart')!;
 /** La scène de la sœur, et sa rencontre sans elle. */
-const sceneDeLaSoeur = (): Scene => ({ ...testScene(), id: CHEZ_LA_SOEUR, entities: [depart(), SOEUR, sansPriere('brute')], encounters: [{ id: 'enc-brute', members: [{ entityId: 'brute' }] }] });
+const sceneDeLaSoeur = (): Scene => ({ ...testScene(), id: CHEZ_LA_SOEUR, entities: [depart(), SOEUR, sansPriere('brute')], encounters: [{ id: 'enc-brute', members: [{ entityId: { id: 'brute' } }] }] });
 const AILLEURS: Scene = { ...testScene(), id: 'ailleurs', entities: [depart()], encounters: [] };
 const AVEC_MJ: Partial<NetState> = { mode: 'hote', mySeat: 0, gmSeat: 0 };
 

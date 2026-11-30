@@ -121,7 +121,7 @@ describe('zone jouable — pose de l’auteur et validation', () => {
     expect(aUnRoleEnJeu(s, { ...decor, usable: { actions: [actionNeuve([])] } })).toBe(true);
     expect(aUnRoleEnJeu(s, { ...decor, merchant: {} } as SceneEntity)).toBe(true);
     expect(aUnRoleEnJeu(s, { ...decor, kind: 'heroStart' })).toBe(true);
-    expect(aUnRoleEnJeu(dehors({ encounters: [{ id: 'r', members: [{ entityId: 'arbre' }] }] as Scene['encounters'] }), decor)).toBe(true);
+    expect(aUnRoleEnJeu(dehors({ encounters: [{ id: 'r', members: [{ entityId: { id: 'arbre' } }] }] as Scene['encounters'] }), decor)).toBe(true);
   });
 
   it('un décor se pose dehors, une entité à rôle et un point d’entrée se bornent à la zone', () => {
@@ -152,7 +152,7 @@ describe('zone jouable — pose de l’auteur et validation', () => {
 
   it('l’empreinte d’une entité à rôle qui déborde de la zone se signale, ses cases dehors nommées', () => {
     const ogre = { id: 'ogre', kind: 'personnage', pos: { x: 7, y: 5 }, creature: { id: 'ogre' } } as SceneEntity;
-    const s = dehors({ entities: [ogre], encounters: [{ id: 'r', members: [{ entityId: 'ogre' }] }] as Scene['encounters'] });
+    const s = dehors({ entities: [ogre], encounters: [{ id: 'r', members: [{ entityId: { id: 'ogre' } }] }] as Scene['encounters'] });
     const zone = validateScene([s]).filter((w) => w.refId === 'ogre' && w.message.includes('zone jouable'));
     expect(zone.map((w) => [w.level, w.message.match(/\(\d+,\d+\)/g)])).toEqual([['error', ['(8,5)', '(7,6)', '(8,6)']]]);
   });
