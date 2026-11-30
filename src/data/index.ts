@@ -1128,15 +1128,12 @@ export const lightTones = datasetDe<typeof lightTonesDef>(lightTonesJson);
 export const findLightToneById = (id: string): LightToneDef | undefined => lightTones.find((t) => t.id === id);
 /** Ton SERVI à une source qui n'en nomme aucun — le feu, le cas du monde (brasero, feu de camp). */
 export const DEFAULT_LIGHT_TONE_ID = 'flamme';
+export type { VisuelDeLumiere } from './schemas/defs/lightTones';
 /** RENDU d'un coup, d'une incantation ou d'une zone d'effet (#3771, #3783) : couleur, et par phase (départ, impact,
  *  manque, parade, zone) le visuel que l'hôte dessine et le son du registre (`schemas/sons/defs`) ; le projectile, sa vitesse et
  *  sa cloche. Référencé par `rendu` (Groupe d'arme, objet, Domaine, Type de Souffle, manœuvre). Aucune conséquence de
  *  règle. Résolu par `effetsDeLAppel` (`src/noyau/effetsDeLAppel.ts`). */
-export type RenduDef = EntreeDe<typeof rendusDef>;
-export type { VisuelDEffet, Projectile } from './schemas/defs/rendus';
-export type { VisuelDeLumiere } from './schemas/defs/lightTones';
 export const rendus = datasetDe<typeof rendusDef>(rendusJson);
-export const findRenduById = indexParId('rendus', rendus);
 export type { PropData } from './schemas/props.types';
 export const props = datasetDe<typeof propsDef>(propsJson);
 /** Type de décor par id — `undefined` en entrée rend `undefined` : une entité qui ne NOMME aucun type
