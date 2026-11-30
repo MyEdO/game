@@ -8,7 +8,7 @@
  * - `coiffure` : une coiffure, non sexuée (#3113).
  * - `tenue` : une tenue portée sur le corps, que revêt l'ensemble qui l'habille (#3116), et les `carrieres` dont elle est
  *   la tenue de base ou de leur culte (#3456, #5408), avec ses couleurs et sa coiffure.
- * - `emplacement` : un point d'accroche d'accessoire.
+ * - `emplacement` : un point d'accroche d'accessoire, avec son rôle éventuel dans le couvre-chef.
  * - `piece` : une pièce d'habit (`categorie`) ; une pièce d'`accessoire` nomme son `emplacement` de montage,
  *   un vêtement peut nommer l'emplacement qu'il habille ; une pièce d'`armure` peut nommer les `localisations` qu'elle couvre
  *   (LDB 13 l.140-145), qu'une armure portée qui les couvre revêt (#3456).
@@ -63,7 +63,7 @@ const chargeParDiscriminant = {
   tete: [],
   coiffure: [],
   tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure'],
-  emplacement: [],
+  emplacement: ['couvreChef'],
   piece: ['categorie', 'emplacement', 'localisations'],
   variante: ['piece'],
   ensemble: ['habille', 'pieces'],
@@ -74,6 +74,7 @@ const chargeParDiscriminant = {
  *  y est optionnel. */
 const requisesParDiscriminant = {
   tenue: [],
+  emplacement: [],
   piece: ['categorie'],
 } as const satisfies { readonly [K in keyof typeof chargeParDiscriminant]?: readonly (typeof chargeParDiscriminant)[K][number][] };
 
@@ -136,6 +137,7 @@ const doc = document(
     kind: enumNomme(LIBELLES_DE_KIND),
     categorie: enumNomme(LIBELLES_DE_CATEGORIE).optional(),
     emplacement: ref('gardeRobe', undefined, 'emplacement').optional(),
+    couvreChef: enumNomme({ principal: 'Principal', ornement: 'Ornement' }).optional(),
     piece: ref('gardeRobe', undefined, 'piece').optional(),
     localisations: z.array(hitLocationSchema).min(1).optional(),
     carrieres: refs('career', { min: 1 }).optional(),
@@ -150,6 +152,7 @@ const doc = document(
     kind: { label: 'Nature', hint: 'Tête, coiffure, tenue, emplacement d’accessoire, pièce d’habit, variante de pièce, ensemble ou emblème — les clés admises en dépendent' },
     categorie: { label: 'Catégorie', hint: 'Vêtement, armure ou accessoire' },
     emplacement: { label: 'Emplacement', hint: 'Point d’accroche d’un accessoire ou emplacement habillé par un vêtement' },
+    couvreChef: { label: 'Rôle dans le couvre-chef', hint: 'Le point principal occupe la tête. Le point d’ornement cède avec le couvre-chef de la tenue.' },
     piece: { label: 'Pièce', hint: 'La pièce dont la variante est une autre apparence' },
     localisations: { label: 'Localisations', hint: 'Localisations que couvre une pièce d’armure, revêtue par l’armure portée qui les couvre' },
     carrieres: { label: 'Carrières', hint: 'Carrières dont c’est la tenue' },
@@ -223,7 +226,7 @@ const doc = document(
           };
         },
       ),
-    affinerDataset: (dataset) => affinerAvecCatalogues(dataset.superRefine((v, ctx) => {
+    affinerDataset: (dataset) => dataset.superRefine((v, ctx) => {
       const lignes = v as readonly {
         id: string;
         kind: Kind;
@@ -257,14 +260,6 @@ const doc = document(
         if (e.kind === 'tenue' && !ensembles.has(cleDHabille({ type: 'tenue', id: e.id as TenueId })))
           ctx.addIssue({ code: 'custom', path: [i, 'id'], message: `garde-robe : aucun ensemble n’habille la tenue « ${e.id} ».` });
       }
-    }), (lire) => {
-      const { ids: idsDesRaces } = lire.catalogue('raceAppearance');
-      return (v, ctx) => {
-        const tetes = new Set((v as readonly { id: string; kind: Kind }[]).filter((e) => e.kind === 'tete').map((e) => e.id));
-        for (const id of idsDesRaces()) {
-          if (!tetes.has(id)) ctx.addIssue({ code: 'custom', path: [], message: `garde-robe : aucune tête pour la race de rendu « ${id} ».` });
-        }
-      };
     }),
   },
 );

@@ -128,6 +128,13 @@ function uneFoisParPiece(portees: readonly Portee[], cat: Catalogue): Portee[] {
   });
 }
 
+/** Le rôle dans le couvre-chef de l'emplacement de la pièce portée, lu sur sa pièce racine. */
+function couvreChefDeLaPiece({ cle }: Portee, cat: Catalogue) {
+  if (cle.champ !== 'piece') return undefined;
+  const emplacement = pieceRacine(cle.id, cat)?.emplacement;
+  return ligneDeGardeRobe('emplacement', emplacement?.id, cat)?.couvreChef;
+}
+
 /** La palette de `c` (`paletteDesCouleurs`) : les couleurs de sa `race` de rendu (#4379), chacune remplacée par celle de
  *  sa tenue, puis par celle de sa créature et de son apparence d'auteur (`appearanceOverride`). */
 const paletteDuCombattant = (
@@ -171,19 +178,14 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   const tenue = tenueDeLaCarriere(c.career, priestCult(c, cat), cat);
   const coiffure = porteeDeLaCoiffure(tenue?.coiffure, cat);
   const piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, undefined, cat) : [];
-  const occupeLaTete = armures.some((a) => a.locs?.includes('tete')) || portees.some((p) =>
-    p.cle.champ === 'piece' && pieceRacine(p.cle.id, cat)?.emplacement?.id === 'tete');
+  const occupeLaTete = armures.some((a) => a.locs?.includes('tete')) || portees.some((p) => couvreChefDeLaPiece(p, cat) === 'principal');
   const embleme = emblemeDe(c.appearanceOverride, c.creatureId);
   return {
     portees: uneFoisParPiece([
       ...(tete ? [{ cle: { champ: 'tete', id: tete.id }, label: tete.label } satisfies Portee] : []),
       ...(coiffure ? [coiffure] : []),
       ...portees,
-      ...piecesDeTenue.filter(({ cle }) => {
-        if (!occupeLaTete) return true;
-        const emplacement = pieceRacine(cle.id, cat)?.emplacement?.id;
-        return emplacement !== 'tete' && emplacement !== 'cimier';
-      }),
+      ...piecesDeTenue.filter((p) => !occupeLaTete || couvreChefDeLaPiece(p, cat) === undefined),
     ], cat),
     rapport,
     ...(embleme ? { embleme } : {}),

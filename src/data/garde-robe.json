@@ -3,7 +3,8 @@
     "id": "tete",
     "type": "garde-robe",
     "label": "Tête",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "couvreChef": "principal"
   },
   {
     "id": "visage",
@@ -111,7 +112,8 @@
     "id": "cimier",
     "type": "garde-robe",
     "label": "Cimier",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "couvreChef": "ornement"
   },
   {
     "id": "bandouliere",

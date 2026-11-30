@@ -39,6 +39,8 @@ const OBJET_GANTS = 'combattant-objet-gants' as Id<'trapping'>;
 const ARME = 'combattant-arme' as Id<'trapping'>;
 const ARME_RANGEE = 'combattant-arme-rangee' as Id<'trapping'>;
 const RANGEMENT = 'combattant-rangement' as Id<'gardeRobe', 'emplacement'>;
+const POINT_DU_COIFFANT = 'combattant-point-du-coiffant' as Id<'gardeRobe', 'emplacement'>;
+const POINT_DE_L_ORNEMENT = 'combattant-point-de-l-ornement' as Id<'gardeRobe', 'emplacement'>;
 const GROUPE_CUIR = 'combattant-groupe-cuir';
 const GROUPE_METAL = 'combattant-groupe-metal';
 const TEINTE_CUIR = 'combattant-teinte-cuir' as Id<'material', 'objet'>;
@@ -88,9 +90,9 @@ const cat = catalogueDeTest({
     { ...gardeRobe, id: TENUE_DU_CULTE, kind: 'tenue', label: 'Tenue de culte', carrieres: [CARRIERE_DU_CULTE],
       dieux: [CULTE], couleurs: { vet1: { id: AUTRE_TEINTE } }, coiffure: { id: COIFFURE_DU_CULTE } },
     { ...gardeRobe, id: COIFFURE_DU_CULTE, kind: 'coiffure', label: 'Coiffure de culte' },
-    { ...gardeRobe, id: PIECE_CAPUCHE, kind: 'piece', label: 'Capuche de test', categorie: 'vetement', emplacement: { id: 'tete' } },
-    { ...gardeRobe, id: PIECE_CHAPEAU, kind: 'piece', label: 'Chapeau de test', categorie: 'accessoire', emplacement: { id: 'tete' } },
-    { ...gardeRobe, id: PIECE_PLUMET, kind: 'piece', label: 'Plumet de test', categorie: 'accessoire', emplacement: { id: 'cimier' } },
+    { ...gardeRobe, id: PIECE_CAPUCHE, kind: 'piece', label: 'Capuche de test', categorie: 'vetement', emplacement: { id: POINT_DU_COIFFANT } },
+    { ...gardeRobe, id: PIECE_CHAPEAU, kind: 'piece', label: 'Chapeau de test', categorie: 'accessoire', emplacement: { id: POINT_DU_COIFFANT } },
+    { ...gardeRobe, id: PIECE_PLUMET, kind: 'piece', label: 'Plumet de test', categorie: 'accessoire', emplacement: { id: POINT_DE_L_ORNEMENT } },
     { ...gardeRobe, id: PIECE_CASQUE, kind: 'piece', label: 'Casque de test', categorie: 'armure', localisations: ['tete'] },
     { ...gardeRobe, id: PIECE_VESTE, kind: 'piece', label: 'Plastron de test', categorie: 'armure', localisations: ['corps'] },
     { ...gardeRobe, id: PIECE_MANCHE, kind: 'piece', label: 'Manche de test', categorie: 'armure', localisations: ['brasG'] },
@@ -105,6 +107,8 @@ const cat = catalogueDeTest({
       habille: { type: 'trapping', id: OBJET_CHAPEAU }, pieces: [PIECE_CHAPEAU] },
     { ...gardeRobe, id: 'combattant-ensemble-gants', kind: 'ensemble', label: 'Ensemble de gants de test', habille: { type: 'trapping', id: OBJET_GANTS }, pieces: [PIECE_GANTS] },
     { ...gardeRobe, id: RANGEMENT, kind: 'emplacement', label: 'Rangement de test' },
+    { ...gardeRobe, id: POINT_DU_COIFFANT, kind: 'emplacement', label: 'Accroche principale de test', couvreChef: 'principal' },
+    { ...gardeRobe, id: POINT_DE_L_ORNEMENT, kind: 'emplacement', label: 'Accroche d’ornement de test', couvreChef: 'ornement' },
   ],
   'trappings.json': [
     { ...trappings, id: ARME, label: 'Arme tenue de test', shape: { id: FORME } },
@@ -240,7 +244,7 @@ describe('porteeDuCombattant', () => {
       .toEqual({ vet1: '#5a3a24' });
   });
 
-  it('projette le couvre-chef de tenue à sa ligne de vêtement et cède la tête à un objet porté', () => {
+  it('fait céder le couvre-chef de tenue et son ornement devant un objet de tête ou une armure de tête', () => {
     const c = heros({ career: CARRIERE_DU_CULTE });
     const sansObjet = porteeDuCombattant(c, cat)!;
     expect(sansObjet.portees.find((p) => p.cle.id === PIECE_CAPUCHE)).toMatchObject({ cle: { id: PIECE_CAPUCHE } });

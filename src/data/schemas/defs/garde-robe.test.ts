@@ -9,6 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { cleDHabille, schema, type HabilleDEnsemble, type TenueId } from './garde-robe';
 import gardeRobeJson from '../../garde-robe.json';
+import raceAppearanceJson from '../../raceAppearance.json';
 import speciesJson from '../../species.json';
 import { findCoiffureById, findEnsembleParHabille, findPieceById, findTeteById, gardeRobe } from '../../index';
 import { parserSousCatalogue } from '../catalogue/references';
@@ -151,9 +152,9 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
     expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
   });
 
-  it('le document refuse une race de rendu à laquelle il manque sa tête', () => {
-    const doc = gardeRobeJson.filter((e) => e.id !== 'humain');
-    expect(refus(doc)).toMatch(/aucune tête pour la race de rendu « humain »/);
+  it('chaque race de rendu livrée a sa tête dans la garde-robe', () => {
+    const tetes = new Set(gardeRobeJson.filter((e) => e.kind === 'tete').map((e) => e.id));
+    expect(raceAppearanceJson.filter((race) => !tetes.has(race.id)).map((race) => race.id)).toEqual([]);
   });
 
   it('une tête dont l’id n’est aucune race de `raceAppearance.json` est refusée', () => {

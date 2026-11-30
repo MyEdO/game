@@ -7,6 +7,7 @@ import { specAuCatalogue } from './schemas/catalogue/ids';
 import { validateDataset } from './schemas/validate';
 import { abonnerAuxDatasets } from './versionDataset';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { catalogueAvec } from './catalogueAvec.testkit';
 
 type Entree = Record<string, unknown>;
 
@@ -169,12 +170,25 @@ describe('les qualifications entre catalogues à la frontière d’écriture du 
     ajouter('gabarits', { ...gabarit, sl: 1, st: 1, legs: 1 });
     const race = { ...fiche('raceAppearance', 'race'), gabarit: { id: gabarit.id } };
     const emplacement = { ...fiche('garde-robe', 'emplacement'), kind: 'emplacement' };
+    const nouvelleRace = { ...race, id: `${race.id}-ajoutee` };
     ajouter('raceAppearance', race);
     ajouter('gardeRobe', emplacement);
 
     verifierRefusPuisEdition(
       'raceAppearance', race, { ...race, id: emplacement.id }, 'garde-robe.json',
-      emplacement.id, { ...race, id: `${race.id}-ajoutee` }, { creation: true },
+      emplacement.id, nouvelleRace, {
+        creation: true,
+        verifierEdition: () => {
+          const plan = [{ ...fiche('planDeBestiaire', 'plan'), race: { id: nouvelleRace.id }, echelle: 1 }];
+          expect(validateDataset('planDeBestiaire.json', plan, catalogueDuProcessus()))
+            .toContain(`aucune tête dans la garde-robe pour la race de rendu « ${nouvelleRace.id} »`);
+
+          const tete = { id: nouvelleRace.id, type: 'garde-robe', label: 'Tête de test', kind: 'tete' } as const;
+          const avecTete = catalogueAvec({ 'garde-robe.json': [tete] });
+          expect(validateDataset('garde-robe.json', versDisque([...datasetArray('gardeRobe'), tete]), avecTete)).toBeNull();
+          expect(validateDataset('planDeBestiaire.json', plan, avecTete)).toBeNull();
+        },
+      },
     );
   });
 
