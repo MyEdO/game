@@ -1,3 +1,4 @@
+import { posix } from 'node:path';
 import { ast, analyserCorpus, declarationQuiPorte } from './dialecte.mjs';
 // Mécanique de scan du garde-fou « logique par LABEL interdite » (#142, doctrine AGENTS.md bloc
 // agents). Module ESM pur (opère sur du texte source), consommé par
@@ -969,19 +970,22 @@ export const RATCHET_EXCEPTIONS = {
   'data/index.ts#qualityIdByLabel#face-donnee-string':
     "(c) `qualityIdByLabel` rend un ID, pas un texte : couture libellé→id d'AUTHORING (invariant 1, « aider " +
     'à la saisie »), déjà recensée comme résolveur par libellé (#909, `collectLabelEntityResolvers`).',
-  'data/index.ts#specIdByLabel#face-donnee-string':
-    "(c) `specIdByLabel` rend un ID, pas un texte : couture libellé→id de SAISIE de l'argument d'un Trait à " +
-    'registre (invariant 1, « aider à la saisie »), recensée comme résolveur par libellé (#909, `collectLabelEntityResolvers`).',
+  'data/index.ts#skillIdByLabel#face-donnee-string':
+    'Le libellé saisi de Compétence rend un id (#5079).',
+  'data/index.ts#talentIdByLabel#face-donnee-string':
+    'Le libellé saisi de Talent rend un id (#5079).',
   'data/refFormatLivre.ts#saisieAuChoix#face-affichage-identite':
     '(b) Parseur de SAISIE « format livre » (invariant 1, « aider à la saisie »), même régime que `specIdOf` : la ' +
     'saisie « (Au choix) » se reconnaît au mot que l’affichage compose (`ref.motAuChoix`) ; elle rend `choix`.',
-  'data/refFormatLivre.ts#specIdOf#face-affichage-identite':
+  'data/index.ts#specDeRefByLabel#face-affichage-identite':
     '(b) Parseur de SAISIE « format livre » de l’éditeur (invariant 1, « aider à la saisie ») : le texte ' +
     'saisi retrouve l’id de spécialisation dont le libellé affiché est ce texte ; il rend un id.',
+  'data/refFormatLivre.ts#specIdOf#label-entity-resolver-call':
+    'Le parseur résout la spécialisation saisie par `specDeRefByLabel` (#5079).',
   'data/refFormatLivre.ts#parseSkillRef#label-entity-resolver-call':
-    'Parseur de SAISIE « format livre » : le nom de Compétence saisi retrouve son id (`findSkill`, #909).',
+    'Parseur de SAISIE « format livre » : le nom de Compétence saisi retrouve son id (`skillIdByLabel`, #909).',
   'data/refFormatLivre.ts#parseTalentRef#label-entity-resolver-call':
-    'Parseur de SAISIE « format livre » : le nom de Talent saisi retrouve son id (`findTalent`, #909).',
+    'Parseur de SAISIE « format livre » : le nom de Talent saisi retrouve son id (`talentIdByLabel`, #909).',
   'data/refFormatLivre.ts#idDeTraitSaisi#label-entity-resolver-call':
     'Parseur de SAISIE « format livre » : le nom de Trait saisi retrouve son id (`traitIdByLabel`, #909).',
   'data/refFormatLivre.ts#parseQuality#label-entity-resolver-call':
@@ -990,10 +994,10 @@ export const RATCHET_EXCEPTIONS = {
     'Parseur de SAISIE « format livre » : l’argument saisi d’un Trait à registre retrouve son id (`specIdByLabel`, #909).',
   // Résolveurs par LIBELLÉ de la couture de chargement/saisie (#909) — chacun est reconnu par
   // `collectLabelEntityResolvers`, donc chacun de ses appels hors couture est une dette au stock.
-  'data/index.ts#findSkill#label-logic':
-    '`findSkill` : résolveur libellé→entrée de la couture de saisie (statblocs de campagne, #909).',
-  'data/index.ts#findTalent#label-logic':
-    '`findTalent` : résolveur libellé→entrée de la couture de saisie (#909).',
+  'data/index.ts#skillIdByLabel#label-logic':
+    '`skillIdByLabel` : résolveur libellé→id de la couture de saisie (statblocs de campagne, #909).',
+  'data/index.ts#talentIdByLabel#label-logic':
+    '`talentIdByLabel` : résolveur libellé→id de la couture de saisie (#909).',
   'data/index.ts#findSpell#label-logic':
     '`findSpell` : résolveur libellé→entrée de la couture de saisie (#909).',
   'data/index.ts#qualiteParSlugDeLabel#label-logic':
@@ -1009,7 +1013,7 @@ export function ratchetShortKey(site) {
 }
 
 // ── Résolution d'ENTITÉ depuis un LIBELLÉ, appelée hors de sa seule couture légitime (#909) ────────
-// La comparaison `.label === label` d'un résolveur (`findSpell`, `findTalent`…) vit DANS
+// La comparaison `.label === label` d'un résolveur (`findSpell`, `talentIdByLabel`…) vit DANS
 // `src/data/index.ts`, où `RATCHET_EXCEPTIONS` la tolère, au site. Les scans ci-dessus ne voient
 // QUE cette comparaison textuelle — pas le fait d'INVOQUER un tel résolveur hors de la couture, où
 // le paramètre reçu est déjà, la plupart du temps, un id : y appeler `findSpell(x)` bascule quand
@@ -1130,28 +1134,80 @@ export function collectLabelEntityResolvers(contenu) {
   return names;
 }
 
+function importeIndexDesDonnees(rel, spec) {
+  const chemin = spec.startsWith('@/') ? posix.join('src', spec.slice(2))
+    : spec.startsWith('.') ? posix.join(posix.dirname(rel), spec) : '';
+  return /^src\/data(?:\/index(?:\.[jt]s)?|\/?)$/.test(chemin);
+}
+
 /**
- * Appels à un résolveur d'entité par libellé (`resolverNames`) dans un fichier — la faute #909 : la comparaison `.label` est invisible ici (elle vit dans le
- * résolveur, à `src/data/index.ts`), seul l'APPEL l'est. Le nom appelé qui est SHADOWÉ par une
- * déclaration locale homonyme (`collectDeclaredNames`, même mécanique que `effectiveIdParamFns`)
- * est écarté — pas le même défaut si le fichier définit SA PROPRE fonction de ce nom.
  * @param {string} relPath @param {string} contenu @param {Set<string>} resolverNames
  * @returns {{ line: number, detail: string, rule: 'label-entity-resolver-call', fn: string }[]}
  */
 export function scanLabelResolverCalls(relPath, contenu, resolverNames, sourceFile) {
-  const local = collectDeclaredNames(contenu);
-  const active = new Set([...resolverNames].filter((n) => !local.has(n)));
-  if (active.size === 0) return [];
+  if (!resolverNames.size) return [];
   const sf = sourceFile ?? ast({ rel: relPath, text: contenu });
   const lines = contenu.split('\n');
   const findings = [];
+  const scopes = new Scopes();
+  const espace = Symbol('espace data');
+  const masque = Symbol('liaison locale');
+  let declarations;
+  for (const st of sf.statements) {
+    if (!ts.isImportDeclaration(st) || !st.importClause || st.importClause.isTypeOnly) continue;
+    const noms = st.importClause.namedBindings;
+    if (!noms || !importeIndexDesDonnees(relPath, st.moduleSpecifier.text)) continue;
+    if (ts.isNamespaceImport(noms)) scopes.declare(noms.name.text, espace);
+    else for (const e of noms.elements) {
+      if (!e.isTypeOnly) scopes.declare(e.name.text, (e.propertyName ?? e.name).text);
+    }
+  }
+  const masquer = (name) => {
+    for (const nom of bindingNames(name)) scopes.declare(nom, masque);
+  };
+  const declarerLocaux = (statements) => {
+    for (const st of statements) {
+      if (ts.isFunctionDeclaration(st) || ts.isClassDeclaration(st) || ts.isEnumDeclaration(st)) {
+        if (st.name) masquer(st.name);
+      } else if (ts.isVariableStatement(st)) for (const d of st.declarationList.declarations) masquer(d.name);
+    }
+  };
+  const nomAppele = (expression) => {
+    if (ts.isIdentifier(expression) && resolverNames.has(expression.text)) {
+      declarations ??= collectDeclaredNames(contenu);
+      if (!declarations.has(expression.text)) return expression.text;
+    }
+    const e = unwrap(expression);
+    if (ts.isIdentifier(e)) return scopes.kindOf(e.text) ?? e.text;
+    if (!ts.isPropertyAccessExpression(e) && !ts.isElementAccessExpression(e)) return;
+    const objet = unwrap(e.expression);
+    if (!ts.isIdentifier(objet) || scopes.kindOf(objet.text) !== espace) return;
+    if (ts.isPropertyAccessExpression(e)) return e.name.text;
+    if (ts.isStringLiteralLikeNode(e.argumentExpression)) return e.argumentExpression.text;
+  };
   const visit = (node) => {
-    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && active.has(node.expression.text)) {
-      const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
-      findings.push({ line, detail: (lines[line - 1] || '').trim(), rule: 'label-entity-resolver-call', fn: node.expression.text });
+    const portee = ts.isBlock(node) || ts.isFunctionLikeDeclaration(node) || ts.isCatchClause(node)
+      || ts.isCaseBlock(node) || ts.isForStatement(node) || ts.isForInStatement(node) || ts.isForOfStatement(node);
+    if (portee) scopes.push();
+    if (ts.isBlock(node)) declarerLocaux(node.statements);
+    if (ts.isCaseBlock(node)) for (const c of node.clauses) declarerLocaux(c.statements);
+    if (ts.isFunctionLikeDeclaration(node)) {
+      if (ts.isFunctionExpression(node) && node.name) masquer(node.name);
+      for (const p of node.parameters) masquer(p.name);
+    }
+    if (ts.isCatchClause(node) && node.variableDeclaration) masquer(node.variableDeclaration.name);
+    if (ts.isVariableDeclarationList(node)) for (const d of node.declarations) masquer(d.name);
+    if (ts.isCallExpression(node)) {
+      const fn = nomAppele(node.expression);
+      if (resolverNames.has(fn)) {
+        const line = ligneDe(sf, node);
+        findings.push({ line, detail: (lines[line - 1] || '').trim(), rule: 'label-entity-resolver-call', fn });
+      }
     }
     node.forEachChild(visit);
+    if (portee) scopes.pop();
   };
+  declarerLocaux(sf.statements);
   sf.forEachChild(visit);
   return findings;
 }

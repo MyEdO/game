@@ -33,7 +33,7 @@ const FANTASSINS = [{ x: 0, y: 8 }, { x: 1, y: 8 }, { x: 12, y: 8 }, { x: 13, y:
  *  `enemy-<rencontre>-<index>`. */
 function batterie(cat: Catalogue): AuthoredEnemy[] {
   const fiche = entreeDe('siegeEngines', PIECE, cat)!;
-  const equipe = crewedTeamIndice({ qualities: fiche.qualities.map(qualityInstance) });
+  const equipe = crewedTeamIndice({ qualities: fiche.qualities.map(qualityInstance) }, cat);
   return AFFUTS.flatMap((pos, n) => {
     const i0 = n * (equipe + 1);
     const crewIds = Array.from({ length: equipe }, (_, k) => `enemy-${ENC}-${i0 + 1 + k}`);

@@ -15,7 +15,11 @@ const CANON: EntreeDuDataset<'siegeEngines'> = {
   damage: { plusBF: false, flat: 16 }, qualities: [{ id: 'arme-d-equipe', value: 2 }], price: { gold: 250, silver: 0, brass: 0 },
   source: { book: 'aux-armes', page: 122 }, siegeFootprint: 2,
 };
-const CAT = catalogueDeTest({ 'siege-engines.json': [CANON] });
+const ARME_D_EQUIPE: EntreeDuDataset<'qualities'> = {
+  id: 'arme-d-equipe', type: 'qualities', label: 'Arme d’équipe', polarite: 'defaut', subType: 'arme', desc: '',
+  source: { book: 'aux-armes', page: 124 }, capabilities: { crewedTeam: -10 },
+};
+const CAT = catalogueDeTest({ 'siege-engines.json': [CANON], 'qualities.json': [ARME_D_EQUIPE] });
 
 describe('breche-au-canon — la batterie sous le catalogue reçu', () => {
   it('chaque affût a l’équipe du canon de ce catalogue, et ses servants la Projectiles de son Groupe', () => {

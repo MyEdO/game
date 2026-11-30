@@ -18,6 +18,7 @@ import { listerArbre } from '../scripts/guards/lib/lister.mjs';
 import { couvertureDuBalayage } from '../scripts/guards/lib/stock.mjs';
 import { detenteur } from './lib/detenteur.testkit';
 import { skillRefLabel, talentRefLabel, talents, qualities, qualityRefLabel } from './data';
+import { catalogueDeTest } from './data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from './data/catalogueDuProcessus';
 import { parseSkillRef, parseTalentRef, parseTraitInstance, parseQualityInstance } from './data/refFormatLivre';
 import { formatTrait } from './engine/traits/dispatch';
@@ -207,7 +208,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
   it('`qualityIdByLabel` : le site (c) de `data/index.ts` est la déclaration du résolveur libellé→id', () => {
     const texte = readFileSync(join(ROOT, 'src/data/index.ts'), 'utf8');
     const sf = ast({ rel: 'src/data/index.ts', text: texte })!;
-    const site = garde().sites.find((s) => s.rule === 'face-donnee-string' && s.rel === 'src/data/index.ts');
+    const site = garde().sites.find((s) => s.rule === 'face-donnee-string' && s.rel === 'src/data/index.ts' && s.declaration === 'qualityIdByLabel');
     expect(site?.statut).toBe('couture');
     expect(declarationQuiPorte(sf, site!.line)).toBe('qualityIdByLabel');
     expect(collectLabelEntityResolvers(texte).has('qualityIdByLabel')).toBe(true);
@@ -257,6 +258,43 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
       ] as TraitPose[]) expect(parseTraitInstance(formatTrait(trait), cat)).toEqual(trait);
     },
   };
+
+  it('résout une même saisie au format livre dans le catalogue passé à chaque appel', () => {
+    const source = { book: 'livre-de-test', page: 1 };
+    const catalogue = (suffixe: 'ambre' | 'jade') => catalogueDeTest({
+      'skills.json': [{
+        id: `competence-${suffixe}`, type: 'skills', label: 'Compétence du témoin', source,
+        characteristic: 'dexterite', acces: 'base',
+        specs: [{ id: `branche-${suffixe}`, label: 'Branche du témoin', pool: false }],
+      }],
+      'talents.json': [{
+        id: `talent-${suffixe}`, type: 'talents', label: 'Talent du témoin', source, max: 3, test: null,
+        specs: [{ id: `voie-${suffixe}`, label: 'Voie du témoin' }],
+      }],
+      'traits.json': [{
+        id: 'frappe-parent', type: 'traits', label: 'Attaque du témoin', source, attaque: true, indice: { label: 'Indice' },
+      }, {
+        id: `trait-${suffixe}`, type: 'traits', label: 'Trait du témoin', source, specsSource: 'ciblesPsy',
+      }],
+      'groups.json': [{ id: `groupe-${suffixe}`, type: 'groups', label: 'Cercle du témoin' }],
+      'qualities.json': [{
+        id: `qualite-${suffixe}`, type: 'qualities', label: 'Qualité du témoin', source,
+        desc: 'Qualité de fixture.', polarite: 'atout', subType: 'objet', indice: { label: 'Indice' },
+      }],
+    });
+    const ambre = catalogue('ambre');
+    const jade = catalogue('jade');
+    for (const [cat, suffixe] of [[ambre, 'ambre'], [jade, 'jade'], [ambre, 'ambre']] as const) {
+      expect(parseSkillRef('Compétence du témoin (Branche du témoin) 48', cat))
+        .toEqual({ id: `competence-${suffixe}`, spec: `branche-${suffixe}`, value: 48 });
+      expect(parseTalentRef('Talent du témoin (Voie du témoin) 3', cat))
+        .toEqual({ id: `talent-${suffixe}`, spec: `voie-${suffixe}`, times: 3 });
+      expect(parseTraitInstance('Attaque du témoin +11 (Trait du témoin (Cercle du témoin))', cat))
+        .toEqual({ id: 'frappe-parent', value: 11, confere: [{ id: `trait-${suffixe}`, arg: `groupe-${suffixe}` }] });
+      expect(parseQualityInstance('Qualité du témoin 2', cat))
+        .toEqual({ id: `qualite-${suffixe}`, value: 2 });
+    }
+  });
 
   it('`refFormatLivre` : chaque site est dans le parseur de SAISIE, qui rend un id — l’aller-retour affichage → saisie tient', () => {
     const rel = 'src/data/refFormatLivre.ts';
@@ -693,15 +731,46 @@ describe('garde-fou « appel à un résolveur d’entité par LIBELLÉ » (#909)
     expect([...collectLabelEntityResolvers(src)].sort()).toEqual(['findBidule', 'findMachin', 'findTruc', 'machinIdByLabel']);
   });
 
-  it('scanLabelResolverCalls : détecte l’appel BARE, ignore un nom SHADOWÉ localement', () => {
-    const resolverNames = new Set(['findCreature']);
-    const bad = "const c = findCreature('Orc');";
-    expect(scanLabelResolverCalls('fixture.ts', bad, resolverNames).map((f) => f.rule)).toEqual(['label-entity-resolver-call']);
-
-    // Shadowing local (`collectDeclaredNames`) : le fichier définit SA PROPRE `findCreature` — son
-    // appel vise la locale, pas le résolveur de `src/data/index.ts`.
-    const shadowed = 'function findCreature(id: string) { return id; }\nconst c = findCreature(x);';
-    expect(scanLabelResolverCalls('fixture.ts', shadowed, resolverNames)).toEqual([]);
+  it('scanLabelResolverCalls : reconnaît les appels directs, renommés ou qualifiés et respecte les portées', () => {
+    const rel = 'src/noyau/fixture.ts';
+    const noms = new Set(['findCreature', 'specDeRefByLabel', 'findSpell']);
+    const source = [
+      "import { specDeRefByLabel as lire, findSpell, type specDeRefByLabel as effaceNomme } from '../data';",
+      "import * as data from '@/data/index';",
+      "import * as tiers from '../outil/data';",
+      "import type * as efface from '../data';",
+      "findCreature('Orc');",
+      "lire('x');",
+      "data.specDeRefByLabel('x');",
+      "data['specDeRefByLabel']('x');",
+      "tiers.specDeRefByLabel('x');",
+      "type Sort = ReturnType<typeof findSpell>;",
+      "effaceNomme('x');",
+      "efface.specDeRefByLabel('x');",
+      "function local(lire, data) { lire('x'); data.specDeRefByLabel('x'); }",
+      "{ function findCreature(id) { return id; } findCreature('x'); }",
+    ].join('\n');
+    const sites = scanLabelResolverCalls(rel, source, noms);
+    expect(sites.map(({ line, fn, rule }) => [line, fn, rule])).toEqual([
+      [5, 'findCreature', 'label-entity-resolver-call'],
+      [6, 'specDeRefByLabel', 'label-entity-resolver-call'],
+      [7, 'specDeRefByLabel', 'label-entity-resolver-call'],
+      [8, 'specDeRefByLabel', 'label-entity-resolver-call'],
+    ]);
+    const viaRelais = "import { findSpell } from './relais'; findSpell('x');";
+    expect(scanLabelResolverCalls(rel, viaRelais, noms).map(({ line, fn }) => [line, fn])).toEqual([[1, 'findSpell']]);
+    const destructurations = [
+      "import * as data from '../data';",
+      "const { findSpell } = data;",
+      "findSpell('x');",
+      "async function lireSort() {",
+      "  const { findSpell } = await import('../data');",
+      "  findSpell('x');",
+      "}",
+    ].join('\n');
+    expect(scanLabelResolverCalls(rel, destructurations, noms).map(({ line, fn }) => [line, fn])).toEqual([
+      [3, 'findSpell'], [6, 'findSpell'],
+    ]);
   });
 
 });
