@@ -43,8 +43,6 @@ import {
   charKeySchema,
   natureDeMentionSchema,
   type NatureDeMention,
-  type harvestRaritySchema,
-  type harvestDangerSchema,
   type CountSpec,
 } from './schemas/grammaire/valeurs';
 import { resoutEnEntree, SOURCES_DE_SPECS, type SourceDeSpecs } from './schemas/grammaire/sourcesDeSpecs';
@@ -663,9 +661,6 @@ export type GroupData = EntreeDe<typeof groupsDef>;
  *  bouclier ou catégorie, puis les range dans la famille dont le `match` est vide. */
 type MerchantFamilyData = EntreeDe<typeof merchantFamiliesDef>;
 export const merchantFamilies: MerchantFamilyData[] = datasetDe<typeof merchantFamiliesDef>(merchantFamiliesJson);
-/** Rareté de récolte/trophée = `Availability` (LDB 59) ÉTENDUE de `'unique'` (pièce de bestiaire singulière). */
-export type HarvestRarity = z.infer<typeof harvestRaritySchema>;
-export type HarvestDanger = z.infer<typeof harvestDangerSchema>;
 
 export type { CreatureData } from './schemas/creatures.types';
 /** État (LDB 16), son id fermé sur l'union générée (`Id<'etat'>`). */
