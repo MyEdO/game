@@ -6,8 +6,10 @@
  */
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc, documentDAuteur } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc, documentDAuteur } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/liasse-de-documents';
+
+const CAT = catalogueDuBanc();
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -17,7 +19,7 @@ const A_COTE = { x: 2, y: 2 };
 
 /** Le scénario chargé par la chaîne réelle, à l'écran de jeu, carte d'entrée refermée. */
 function charger() {
-  const construit = scenario.construire(idsDeTest);
+  const construit = scenario.construire(idsDeTest, CAT);
   const { party, scene, narratif } = construit;
   banc.setState({ party, scene: null, dialogue: null, document: null, clues: {}, dialogueHistory: [] });
   banc.getState().chargerLeProjet({ scenes: [scene], entryId: scene.id, narratif, projet: null });

@@ -72,7 +72,7 @@ function auCombat(): { H: Combatant; E: Combatant } {
  *  Mouvement intact. `dejaEnSelle` : en selle avant son Tour (`mountUp`, comme une rencontre qui pose un
  *  cavalier), sinon le cheval attend à une case. */
 function enSelle({ dejaEnSelle = true } = {}): { R: Combatant; monture: Combatant } {
-  lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((sc) => sc.id === 'entrainement')!, idsDeTest));
+  lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((sc) => sc.id === 'entrainement')!, idsDeTest, banc.getState().catalogue));
   if (!g().battle) g().lancerLeCombat('enc-entrainement');
   if (g().pendingRoundStart) g().fenetreValider('debutDuRound');
   banc.abandonner();

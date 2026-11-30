@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { scenario } from '../scenes/test-scenarios/entrainement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { setCadence } from '../engine/cadence';
@@ -7,6 +7,8 @@ import { runEnemyAI } from './combatFlow';
 import { mountableNear } from './mount';
 import { placeCombatant } from './monde/spawn';
 import type { Combatant } from '../engine/types';
+
+const CAT = catalogueDuBanc();
 
 /**
  * #4804 C2 : le groupe choisit sa monture hors combat (`choisitSaMontureHorsCombat`) ; en cadence auto, le tour d'un
@@ -19,7 +21,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** Le combat d'entraînement ouvert, le premier Gobelin authoré allié IA si `allie`, réduit au cavalier essayé, au
  *  Cheval et à un mannequin lointain ; le cavalier posé au contact du Cheval et au tour. */
 function auContactDuCheval(rider: 'heros' | 'allie'): { cavalier: Combatant; cheval: Combatant } {
-  const contenu = scenario.construire(idsDeTest);
+  const contenu = scenario.construire(idsDeTest, CAT);
   const enc = contenu.scene.encounters!.find((e) => e.id === 'enc-entrainement')!;
   const gobelin = enc.members!.find((m) => contenu.scene.entities.find((x) => x.id === m.entityId)?.creature?.id === 'gobelin')!;
   if (rider === 'allie') Object.assign(gobelin, { side: 'allie', ai: true });

@@ -3,6 +3,7 @@ import { buildScene } from '../../noyau/mapSpec';
 import { flowFromEffects } from '../../noyau/monde/flow';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « Dialogue multi-interlocuteurs » (#669) : UN dialogue dont les NŒUDS alternent l'interlocuteur
@@ -17,7 +18,7 @@ import type { Scene } from '../../noyau/monde/scene';
  * séparé. La réponse du 1ᵉʳ passage est déclarée AVANT celles du 2ᵉ : masquée, elle ne consomme pas
  * de numéro, et la 1ʳᵉ réponse visible du 2ᵉ passage porte le 1.
  */
-const construireAuberge = (): Scene => buildScene({
+const construireAuberge = (cat: Catalogue): Scene => buildScene({
   id: 'test-dialogue-multi-auberge',
   label: 'Auberge — la tablée',
   desc: 'Arène de test.',
@@ -68,7 +69,7 @@ const construireAuberge = (): Scene => buildScene({
       ],
     },
   ],
-});
+}, cat);
 
 export const scenario: TestScenario = {
   id: 'dialogue-multi',
@@ -82,8 +83,8 @@ export const scenario: TestScenario = {
     'ZÉRO nom en clair dans la donnée. Reparler à Gustav après la tablée : reprise par `when` sur flag ' +
     'dans le MÊME dialogue — la réponse masquée ne consomme pas de numéro (touche 1 = 1ʳᵉ visible).',
   partyNote: 'Soldat · Tueur nain · Sorcier · Chasseur',
-  construire: (idNeuf) => ({
+  construire: (idNeuf, cat) => ({
     party: groupeDeScenario(idNeuf, 'soldat', 'tueur', 'sorcier', 'chasseur'),
-    scene: construireAuberge(),
+    scene: construireAuberge(cat),
   }),
 };

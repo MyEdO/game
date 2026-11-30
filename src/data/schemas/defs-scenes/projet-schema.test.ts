@@ -33,6 +33,9 @@ import { OBJETS_DU_PROJET } from '../grammaire/valeurs';
 import { SCENES_DU_PROJET } from './communs';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
+import { catalogueDuBanc } from '../../../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 type Jouet = Record<string, unknown>;
 
@@ -96,7 +99,7 @@ const fautesCodees = (valeur: unknown, schema: typeof projetSchema = projetSchem
 
 describe('apparence des objets de campagne', () => {
   type Surface = 'action' | 'op' | 'apparencesObjets';
-  const objet = objetDeCampagne({ id: 'hache-du-projet', label: 'Hache du projet', shape: { id: 'hache' }, formChoices: ['hache'] });
+  const objet = objetDeCampagne({ id: 'hache-du-projet', label: 'Hache du projet', shape: { id: 'hache' }, formChoices: ['hache'] }, CAT);
   /** Le coffre qui référence `apparence` par la `surface` donnée : action directe, op, ou apparence d'entité. */
   const coffre = (surface: Surface, apparence: string): Jouet => {
     const lieu = { id: 'coffre', kind: 'prop', decor: { id: 'coffre' }, pos: { x: 1, y: 1 } };
@@ -131,7 +134,7 @@ describe('apparence des objets de campagne', () => {
 });
 
 describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `narratif.objets`', () => {
-  const objet = objetDeCampagne();
+  const objet = objetDeCampagne({}, CAT);
   const DU_CATALOGUE = 'arme-simple';
   const CHEMIN_D_OP = 'scenes.0.entities.0.usable.actions.1.flow.effet.ops.0';
   /** Le projet qui référence `id` aux quatre positions : Effet et GameOp `giveTrapping`, clé `apparencesObjets` d'une
@@ -298,7 +301,7 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
     ['un id inconnu', 'objet-fantome'],
   ])('sous un objet de la campagne, l’ouvreur intérieur juge seul (%s) : aucun site, une faute, celle du catalogue', (_cas, vise) => {
     const doc = structuredClone(document(objet.id)) as unknown as Doc;
-    doc.narratif.objets = [{ ...objet, passive: [{ op: 'giveTrapping', objet: { id: vise } }] }, objetDeCampagne({ id: 'autre-objet' })];
+    doc.narratif.objets = [{ ...objet, passive: [{ op: 'giveTrapping', objet: { id: vise } }] }, objetDeCampagne({ id: 'autre-objet' }, CAT)];
     expect(sitesDe(doc)).toEqual(SITES_DE_L_OBJET);
     const r = parserSousCatalogue(projetSchema, doc, catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} :: ${i.message}`)).toEqual([
@@ -315,8 +318,8 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
 });
 
 describe('références de campagne dans la scène, les dotations et les objets embarqués', () => {
-  const objet = objetDeCampagne();
-  const arme = objetDeCampagne({ id: 'arme-enchantee' });
+  const objet = objetDeCampagne({}, CAT);
+  const arme = objetDeCampagne({ id: 'arme-enchantee' }, CAT);
   const don = (id: string) => ({ op: 'giveTrapping', objet: { id: id } });
   const feuille = (effet: Jouet) => ({ kind: 'effet', effet });
   const ops = (...operations: Jouet[]) => ({ type: 'ops', ops: operations });
@@ -1079,7 +1082,7 @@ describe('narratifSchema — un id VIDE est refusé dans les QUATRE registres, c
   });
 
   it('objet : `id` vide', () => {
-    expect(fautes(narratif({ objets: [{ ...objetDeCampagne(), id: '' }] }), narratifSchema)).toEqual([
+    expect(fautes(narratif({ objets: [{ ...objetDeCampagne({}, CAT), id: '' }] }), narratifSchema)).toEqual([
       'objets 1 › Identifiant :: Trop petit : chaîne de caractères doit avoir >=1 caractères',
     ]);
   });

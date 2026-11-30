@@ -2,6 +2,7 @@ import { groupeDeScenario } from './_heros';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « Bataille de masse » (ADE II 08, Le théâtre de la guerre) : vitrine du sous-système de Puissance de
@@ -14,7 +15,7 @@ import type { Scene } from '../../noyau/monde/scene';
  * en Soutien (LDB 12) ; les combats engagent tout le groupe. Les deltas se cumulent, puis le Test
  * spectaculaire de Puissance résout l'affrontement, et le Rassemblement soigne entre les Rounds.
  */
-const construireScene = (): Scene => buildScene({
+const construireScene = (cat: Catalogue): Scene => buildScene({
   id: 'test-bataille-de-masse',
   label: 'Bataille de masse — le théâtre de la guerre',
   desc: 'Champ de bataille : la plaine devant les remparts.',
@@ -76,7 +77,7 @@ const construireScene = (): Scene => buildScene({
     { sceneId: 'duel', pos: { x: 15, y: 11 } },
     { sceneId: 'intrus', pos: { x: 6, y: 8 } },
   ],
-});
+}, cat);
 
 export const scenario: TestScenario = {
   id: 'bataille-de-masse',
@@ -93,9 +94,9 @@ export const scenario: TestScenario = {
   // Interlude de 3 semaines AVANT la bataille : ses Activités (max 3 par héros, LDB 23) sont le budget
   // UNIQUE dans lequel puise la préparation de bataille (ADE II 8 l.65). Sans lui : Round 1 direct.
   interludeWeeks: 3,
-  construire: (idNeuf) => ({
+  construire: (idNeuf, cat) => ({
     party: groupeDeScenario(idNeuf, 'soldat', 'chasseur', 'sorcier', 'tueur'),
-    scene: construireScene(),
+    scene: construireScene(cat),
     massBattle: {
       nomDesEnnemis: 'Horde ennemie',
       puissanceAlliee: 50,

@@ -3,6 +3,7 @@ import { buildScene } from '../../noyau/mapSpec';
 import { flowFromEffects } from '../../noyau/monde/flow';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * Recette des 4 nouveaux kinds de `Condition` PARTY-LEVEL (#711, moteur `f0de1956`) : `skill`,
@@ -11,7 +12,7 @@ import type { Scene } from '../../noyau/monde/scene';
  * joueur voit POURQUOI le choix lui est offert. Prose de FIXTURE (test-scenario dev, pas du contenu
  * de campagne livré).
  */
-const construireScene = (): Scene => buildScene({
+const construireScene = (cat: Catalogue): Scene => buildScene({
   id: 'test-conditions-etendues',
   label: 'Conditions étendues — démo',
   desc: 'Arène de test.',
@@ -70,7 +71,7 @@ const construireScene = (): Scene => buildScene({
       ],
     },
   ],
-});
+}, cat);
 
 export const scenario: TestScenario = {
   id: 'conditions-etendues',
@@ -83,5 +84,5 @@ export const scenario: TestScenario = {
     '`species`, `status` — gate de choix de dialogue sur les VIVANTS du groupe, convention ' +
     'de préfixe « [Descripteur] » côté prose.',
   partyNote: 'Pré-tirés',
-  construire: (idNeuf) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireScene(cat) }),
 };

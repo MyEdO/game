@@ -13,6 +13,9 @@ import {
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios';
 import { composerLeJeu } from '../hote/catalogue';
+import { catalogueDuBanc } from './banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
 const PASTILLES = testScenarios.find((s) => s.id === 'pastilles-entite')!;
@@ -28,7 +31,7 @@ function auTourDUnHeros(): Partie {
     for (const e of r.evenements) if (e.type === 'programme') file.push(e.jeton);
     for (let pas = 0; file.length && pas < 500; pas++) jouer(partie.reprendre(file.shift()!));
   };
-  jouer(partie.lancer(lancementDuScenario(PASTILLES, idsDeTest)));
+  jouer(partie.lancer(lancementDuScenario(PASTILLES, idsDeTest, CAT)));
   for (let pas = 0; pas < 20 && activeCombatant(partie.etat().battle!)?.kind !== 'heros'; pas++) jouer(partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] }));
   expect(activeCombatant(partie.etat().battle!)?.kind, 'témoin : aucun héros n’est venu au tour').toBe('heros');
   return partie;
@@ -43,7 +46,7 @@ describe('Partie.lancer — le lancement d’un scénario est un appel de la par
   it('rend `arrivee_en_scene` et les lignes du lancement dans SON résultat ; l’appel suivant n’en rend aucune', () => {
     const partie = creerPartie(etatInitialDuJeu(), ENTREES);
     try {
-      const lancement = partie.lancer(lancementDuScenario(PASTILLES, idsDeTest));
+      const lancement = partie.lancer(lancementDuScenario(PASTILLES, idsDeTest, CAT));
       expect(lancement.issue).toBe('appliquee');
       expect(emis(lancement), 'le lancement ne rend pas son entrée en scène').toContain('arrivee_en_scene');
       expect(lancement.journal.length, 'le lancement ne rend pas les lignes qu’il a écrites').toBeGreaterThan(0);

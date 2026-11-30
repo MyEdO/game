@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { cliquerSurLeCombattant } from './combatOrParty';
@@ -14,6 +14,8 @@ import { idDEtiquetteDObjet } from '../lib/entityId';
 import { draineCascade } from './cascade.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { texteDe } from '../engine/journal.testkit';
+
+const CAT = catalogueDuBanc();
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -55,7 +57,7 @@ describe('Approche sous Peur (store)', () => {
     const sceau = objetDeCampagne({
       id: 'sceau-de-cendre', label: 'Sceau de cendre', categorie: 'trapping',
       subType: { id: 'vetements-et-accessoires' }, groups: [groupe],
-    });
+    }, CAT);
     const narratif = { ...emptyNarratif(), objets: [sceau] };
     const item = { ...itemFromTrappingById(sceau.id, idsDeTest, objetDuNarratif(narratif))!, equipped: true };
     E.items = [item];

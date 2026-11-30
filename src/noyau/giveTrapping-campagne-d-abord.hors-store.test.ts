@@ -22,8 +22,10 @@ import type { GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { texteDe } from '../engine/journal.testkit';
+
+const CAT = catalogueDuBanc();
 
 let banc: Banc;
 beforeEach(() => {
@@ -37,7 +39,7 @@ const LAME_CAMPAGNE = 'campagne-lame-maudite';
 const narratif: NarratifBlock = {
   ...emptyNarratif(),
   presetsPnj: [{ id: 'pnj-baron-caché' }],
-  objets: [objetDeCampagne({ id: LAME_CAMPAGNE, label: 'Lame maudite', categorie: 'melee' })],
+  objets: [objetDeCampagne({ id: LAME_CAMPAGNE, label: 'Lame maudite', categorie: 'melee' }, CAT)],
 };
 
 function hero(): Combatant {
@@ -105,7 +107,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
 
   it('l’effet à la touche d’une seconde arme de campagne donne la véritable lame au porteur', () => {
     const arme = {
-      ...objetDeCampagne({ id: 'arme-porteuse-du-don', label: 'Arme porteuse du don' }),
+      ...objetDeCampagne({ id: 'arme-porteuse-du-don', label: 'Arme porteuse du don' }, CAT),
       onHitEffects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', ops: [don] } } }],
     } satisfies NarratifBlock['objets'][number];
     loadCampaign({ ...narratif, objets: [...narratif.objets, arme] });
@@ -200,7 +202,7 @@ describe('#2967 — flux des objets portés de campagne', () => {
   }
 
   it('propose et exécute la consommation de l’objet de campagne à partir de la fiche', () => {
-    const dose = objetDeCampagne({ id: 'dose-du-projet', categorie: 'trapping', subType: null, consumable: don });
+    const dose = objetDeCampagne({ id: 'dose-du-projet', categorie: 'trapping', subType: null, consumable: don }, CAT);
     ouvrir(dose, ...narratif.objets);
     const usage = remettre(dose.id);
     const autre = remettre(LAME_CAMPAGNE);
@@ -217,7 +219,7 @@ describe('#2967 — flux des objets portés de campagne', () => {
     const manteau = objetDeCampagne({
       id: 'manteau-du-projet', categorie: 'trapping', subType: { id: 'vetements-et-accessoires' },
       effects: [{ trigger: 'onDayStart', on: 'soi', flow: don }],
-    });
+    }, CAT);
     ouvrir(manteau);
     const manteauPorte = remettre(manteau.id);
     if (porte) banc.getState().equiperLObjet(manteauPorte.uid, true);
@@ -228,7 +230,7 @@ describe('#2967 — flux des objets portés de campagne', () => {
 
   it('une dose chargée depuis la sauvegarde conserve son uid et donne un objet local après le Test du buveur', () => {
     const dose = {
-      ...objetDeCampagne({ id: 'dose-differee', categorie: 'trapping', subType: null }),
+      ...objetDeCampagne({ id: 'dose-differee', categorie: 'trapping', subType: null }, CAT),
       consumable: {
         kind: 'test', test: { characteristic: 'endurance', stake: { authored: 'Obtenir la Lame maudite après avoir bu la dose.' } },
         reussite: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'giveTrapping', objet: { id: LAME_CAMPAGNE } }] } },
@@ -264,7 +266,7 @@ describe('#2967 — flux des objets portés de campagne', () => {
 
   it('l’horloge de l’objet porté donne l’objet local par le même résolveur', () => {
     const manteau = {
-      ...objetDeCampagne({ id: 'manteau-horloge', categorie: 'trapping', subType: { id: 'vetements-et-accessoires' } }),
+      ...objetDeCampagne({ id: 'manteau-horloge', categorie: 'trapping', subType: { id: 'vetements-et-accessoires' } }, CAT),
       effects: [{
         trigger: 'onDayStart', on: 'soi',
         flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'giveTrapping', objet: { id: LAME_CAMPAGNE } }] } },
@@ -280,7 +282,7 @@ describe('#2967 — flux des objets portés de campagne', () => {
 
   it('à la touche, l’effet porté appartient à la main active de l’objet de campagne', () => {
     const source = {
-      ...objetDeCampagne({ id: 'arme-effet-porte', label: 'Arme au don' }),
+      ...objetDeCampagne({ id: 'arme-effet-porte', label: 'Arme au don' }, CAT),
       effects: [{
         trigger: 'onHit', on: 'soi',
         flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'giveTrapping', objet: { id: LAME_CAMPAGNE } }] } },

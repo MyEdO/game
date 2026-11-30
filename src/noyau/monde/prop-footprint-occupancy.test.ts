@@ -5,11 +5,14 @@ import { campagneDeTest } from '../../scenes/fixtures/contenuDuCommun';
 import { testScenarios } from '../../scenes/test-scenarios';
 import type { Scene } from './scene';
 import { occupantsDansUnDecor } from './occupantsDansUnDecor.testkit';
+import { catalogueDuBanc } from '../banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 /** Les scènes du commun : la campagne de test et les scénarios de test ; un projet balaie les siennes dans sa suite. */
 const scenesDuCommun = (): { source: string; scene: Scene }[] => [
   ...paquetDuJeu(campagneDeTest).scenes.map((scene) => ({ source: campagneDeTest.id, scene })),
-  ...testScenarios.map((s) => ({ source: `test-scenarios/${s.id}`, scene: s.construire(idsDeTest).scene })),
+  ...testScenarios.map((s) => ({ source: `test-scenarios/${s.id}`, scene: s.construire(idsDeTest, CAT).scene })),
 ];
 
 describe('empreinte de TYPE — aucun corps ne naît dans un décor (scènes du commun)', () => {

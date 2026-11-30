@@ -39,6 +39,9 @@ import { scanDuCorpus } from '../../scripts/docs/lib/structures-scan.mjs';
 import { customStatblockSchema } from './schemas/defs-scenes/communs';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 /** Entrées partielles embarquées du corpus des DEUX racines (`scanDuCorpus`), mesurées UNE fois. */
 const RACINE = fileURLToPath(new URL('../..', import.meta.url));
@@ -57,7 +60,7 @@ interface Row { inst: RawTraitInstance; def: TraitData | undefined; where: strin
  *  d'instance qu'un scénario de test). Un projet d'éditeur reste une SOURCE de données comme un
  *  scénario ou le bestiaire : la même dérive (libellé tapé à la main au lieu de l'id) s'y produit
  *  (#146, même classe que #145/#142) — plus d'exclusion par nature de fichier. */
-const scenesToScan: Scene[] = [...testScenarios.map((s) => s.construire(idsDeTest).scene), ...parseProject(paquetDeTest).scenes];
+const scenesToScan: Scene[] = [...testScenarios.map((s) => s.construire(idsDeTest, CAT).scene), ...parseProject(paquetDeTest).scenes];
 
 /** Statblocs D'AUTEUR des scénarios de test/projets d'éditeur — même schéma d'instance que le
  *  bestiaire (id-based), soumis au même invariant #1. Balaie

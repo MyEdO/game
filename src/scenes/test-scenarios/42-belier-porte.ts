@@ -3,6 +3,7 @@ import { buildScene } from '../../noyau/mapSpec';
 import { crewFormationSlots } from '../../noyau/monde/shipPostes';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * BÉLIER — PORTE (ADE II 8 « Le théâtre de la guerre » l.233) : consommateur LIVE du modèle ENGIN DE
@@ -46,7 +47,7 @@ const HERO_COLUMN_X = 3; // heroStart=[4,8] → colonne du groupe (partyPos.x−
 const SERVANT_SLOTS = crewFormationSlots({ pos: RAM_POS, footprint: 2 }, { crewIds: RAM_CREW }, { heading: RAM_HEADING })
   .filter((p) => p.x !== HERO_COLUMN_X); // écarte tout le flanc gauche (colonne des héros, dont le Soldat)
 
-function construireScene(): Scene {
+function construireScene(cat: Catalogue): Scene {
   return buildScene({
     id: 'belier-porte',
     label: 'Bélier — porte',
@@ -87,7 +88,7 @@ function construireScene(): Scene {
         ],
       },
     ],
-  });
+  }, cat);
 }
 
 export const scenario: TestScenario = {
@@ -104,9 +105,9 @@ export const scenario: TestScenario = {
     "jusqu'à une VRAIE porte (structure brèchable, `Weapon.resolveChar`) puis l'assène : le jet se résout " +
     "sur sa Force, jamais sa CC ; seule la porte encaisse des Dégâts (Atout Bélier).",
   partyNote: 'Le Soldat sert le bélier (chef de pièce) ; 5 servants PNJ complètent l’Équipe requise.',
-  construire: (idNeuf) => ({
+  construire: (idNeuf, cat) => ({
     party: groupeDeScenario(idNeuf, 'soldat', 'chasseur', 'sorcier', 'tueur'),
-    scene: construireScene(),
+    scene: construireScene(cat),
   }),
   autoCombat: 'siege-belier',
 };

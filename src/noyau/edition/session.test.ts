@@ -104,6 +104,9 @@ import { ficheDEntite } from '../monde/sceneNpc';
 import { presetDuNarratif } from '../monde/resolveursDuNarratif';
 import { boutonDeLEdition, gesteDuFormulaire, inspecteurDeLaSession } from '../../hote/editeur';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { catalogueDuBanc } from '../banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 /** Un narratif vide : aucun preset de PNJ, aucune entrée à référencer. */
 const NARRATIF_VIDE = emptyNarratif();
@@ -397,8 +400,8 @@ describe('session d’édition', () => {
   });
 
   it('l’inspecteur ajoute, fait porter et retire une armure de la campagne', () => {
-    const armure = objetDeCampagne({ ...findTrappingById('chemise-de-mailles'), id: 'mailles-du-relais', label: 'Mailles du relais' });
-    const service = objetDeCampagne({ id: 'prix-du-relais', service: true });
+    const armure = objetDeCampagne({ ...findTrappingById('chemise-de-mailles'), id: 'mailles-du-relais', label: 'Mailles du relais' }, CAT);
+    const service = objetDeCampagne({ id: 'prix-du-relais', service: true }, CAT);
     let s = ouverteSur(emptyScene('session', 4, 4), false, { ...NARRATIF_VIDE, objets: [armure, service] });
     s = editer(s, { geste: 'outil', outil: { mode: 'entite', kind: 'personnage', ref: 'humain' } });
     s = editer(s, { geste: 'appui', point: point(1, 1) });
@@ -425,7 +428,7 @@ describe('session d’édition', () => {
   });
 
   it('un objet devenu service reste retirable de l’inventaire du brouillon et ne naît plus dans sa fiche', () => {
-    const objet = objetDeCampagne();
+    const objet = objetDeCampagne({}, CAT);
     const scene = emptyScene('inventaire-service', 4, 4);
     scene.entities.push({ id: 'pnj', kind: 'personnage', pos: { x: 1, y: 1 }, presetId: 'pnj-du-relais', inventaire: { [objet.id]: true } });
     const projet = parseProject({
@@ -461,7 +464,7 @@ describe('session d’édition', () => {
   });
 
   it('une apparence locale caduque garde son diagnostic et la fiche projette la silhouette par défaut', () => {
-    const objet = objetDeCampagne();
+    const objet = objetDeCampagne({}, CAT);
     const scene = emptyScene('inventaire-apparence', 4, 4);
     const apparence = { id: 'hache_naine' };
     const pnj = { id: 'pnj', kind: 'personnage' as const, pos: { x: 1, y: 1 }, creature: { id: 'humain' },
@@ -1618,7 +1621,7 @@ describe('l’historique de l’éditeur tient le projet et sa scène montrée (
 describe('les renommages de scène, d’entrée et de dialogue du projet (#3483)', () => {
   const transition = (id: string, entry = 'quai'): Effect => ({ type: 'transition', scene: { id }, entry });
   const dialogue = (id: string) => ({ id, start: { id: 'debut' }, nodes: [{ id: 'debut', desc: 'Bienvenue sur les deux rives.', choices: [] }] });
-  const objet = objetDeCampagne();
+  const objet = objetDeCampagne({}, CAT);
   const bourg: Scene = {
     ...emptyScene('charge', 4, 4),
     entryPoints: { quai: { x: 1, y: 1 }, porte: { x: 1, y: 2 } },
@@ -2374,7 +2377,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
   /** Le cas canonique de #4171 : l'objet de campagne référencé aux quatre positions (Effet et GameOp `giveTrapping`
    *  d'un décor, clé `apparencesObjets` d'un personnage, devant une clé du catalogue, et du PNJ `pnj-de-sonde`), plus un
    *  état neuf sans provenance : le projet est FAUTIF. */
-  const OBJET = objetDeCampagne();
+  const OBJET = objetDeCampagne({}, CAT);
   const apparencesVers = (id: string) => ({ [id]: { id: 'epee' }, 'arme-simple': { id: 'epee' } });
   const CAMPAGNE = {
     type: 'projet', id: 'campagne', label: 'Campagne', versionContenu: 1, maison: 'fixture de test — aucun livre ne publie cette campagne',

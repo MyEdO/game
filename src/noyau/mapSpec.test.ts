@@ -14,7 +14,10 @@ import { tousLesTerrains } from './monde/terrain';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-const zonesPiecesConstruit = zonesPieces.construire(idsDeTest);
+import { catalogueDuBanc } from './banc.testkit';
+
+const CAT = catalogueDuBanc();
+const zonesPiecesConstruit = zonesPieces.construire(idsDeTest, CAT);
 
 /** GOLDEN = spécification exécutable du format `MapSpec`. Chaque bloc verrouille une section de la
  *  compilation `buildScene` (headless-editor). L'ordre de compilation est figé par ces attentes. */
@@ -1371,7 +1374,7 @@ describe('buildScene — couverture PAR ÉTAGE et COMPLÉTUDE de scène (#1158)'
 
 describe('vitrine des bâtiments — chaque corps porte SON toit (#1158)', () => {
   it('la vitrine intacte compile, et chaque corps garde sa seule masse authorée', () => {
-    const scene = buildVitrineScene();
+    const scene = buildVitrineScene(CAT);
     for (const body of scene.architecture!) {
       expect(body.masses).toHaveLength(1);
       expect(body.masses[0].id).toBe(`toit-${body.id}`);

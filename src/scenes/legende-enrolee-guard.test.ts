@@ -14,9 +14,12 @@ import { parseProject } from '../noyau/worldMap';
 import paquetDeTest from './fixtures/paquet-de-test.json';
 import { testScenarios } from './test-scenarios';
 import { enroles, legendesPourNom, type PaquetDeScenes } from './legendeEnrolee.testkit';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 const PAQUETS: PaquetDeScenes[] = [
-  ...testScenarios.map((s) => s.construire(idsDeTest)).map((c) => ({ scenes: [c.scene, ...(c.extraScenes ?? [])], narratif: c.narratif })),
+  ...testScenarios.map((s) => s.construire(idsDeTest, CAT)).map((c) => ({ scenes: [c.scene, ...(c.extraScenes ?? [])], narratif: c.narratif })),
   parseProject(paquetDeTest),
 ];
 

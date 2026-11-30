@@ -13,10 +13,13 @@ import { marchandEnVue } from './marchandEnVue';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { nomDe } from '../engine/nom';
 import { texteDe } from '../engine/journal.testkit';
+import { catalogueDuBanc } from './banc.testkit';
 
-const bien = objetDeCampagne({ id: 'lame-du-relais', label: 'Lame du relais', availability: 'commune', price: fromBrass(480) });
-const relique = objetDeCampagne({ ...bien, id: 'relique-du-relais', label: 'Relique du relais', availability: null });
-const prothese = objetDeCampagne({ ...findTrappingById('fausse-jambe')!, id: 'jambe-du-relais', label: 'Jambe du relais' });
+const CAT = catalogueDuBanc();
+
+const bien = objetDeCampagne({ id: 'lame-du-relais', label: 'Lame du relais', availability: 'commune', price: fromBrass(480) }, CAT);
+const relique = objetDeCampagne({ ...bien, id: 'relique-du-relais', label: 'Relique du relais', availability: null }, CAT);
+const prothese = objetDeCampagne({ ...findTrappingById('fausse-jambe')!, id: 'jambe-du-relais', label: 'Jambe du relais' }, CAT);
 
 function jouer(...objets: (typeof bien)[]) {
   const hero = combattantDeTest({

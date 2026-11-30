@@ -2,9 +2,10 @@ import { groupeDeScenario } from './_heros';
 import { buildScene, type MapSpec } from '../../noyau/mapSpec';
 import { crewFormationSlots } from '../../noyau/monde/shipPostes';
 import type { AuthoredEnemy } from '../../noyau/monde/encounterAuthoring';
-import { findSiegeEngineById, qualityInstance } from '../../data';
+import { qualityInstance } from '../../data/schemas/catalogue/objets';
 import { crewedTeamIndice } from '../../engine/qualities/dispatch';
 import { projForPiece, type TestScenario } from './_shared';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * BRÈCHE AU CANON — une BATTERIE assaillante abat une porte de ville. Carte courte (14×18, 2 couches), authorée
@@ -30,8 +31,8 @@ const FANTASSINS = [{ x: 0, y: 8 }, { x: 1, y: 8 }, { x: 12, y: 8 }, { x: 13, y:
 /** Chaque pièce et son équipe complète : l'affût (index `i0`) puis autant de servants que l'Indice d'`arme-d-equipe`
  *  de la pièce (`i0+1…`), en formation autour de l'empreinte, orientés vers la porte (S). Ids déterministes
  *  `enemy-<rencontre>-<index>`. */
-function batterie(): AuthoredEnemy[] {
-  const fiche = findSiegeEngineById(PIECE)!;
+function batterie(cat: Catalogue): AuthoredEnemy[] {
+  const fiche = entreeDe('siegeEngines', PIECE, cat)!;
   const equipe = crewedTeamIndice({ qualities: fiche.qualities.map(qualityInstance) });
   return AFFUTS.flatMap((pos, n) => {
     const i0 = n * (equipe + 1);
@@ -40,13 +41,13 @@ function batterie(): AuthoredEnemy[] {
     const affut: AuthoredEnemy = { engin: { id: PIECE }, pos, facing: 'S', postes: [{ engin: { id: PIECE }, crewIds }] };
     const servants: AuthoredEnemy[] = crewIds.map((_, k) => ({
       creature: { id: 'wolfgard-hohmann' }, pos: slots[k], facing: 'S', label: k === 0 ? 'Chef de pièce' : 'Servant de canon',
-      skills: projForPiece(PIECE),
+      skills: projForPiece(PIECE, cat),
     }));
     return [affut, ...servants];
   });
 }
 
-export function spec(): MapSpec {
+export function spec(cat: Catalogue): MapSpec {
   return {
     id: 'breche-au-canon',
     label: 'Brèche au canon',
@@ -91,7 +92,7 @@ export function spec(): MapSpec {
         id: ENC,
         siege: true,
         enemies: [
-          ...batterie(),
+          ...batterie(cat),
           ...FANTASSINS.map((pos): AuthoredEnemy => ({ creature: { id: 'humain' }, pos, facing: 'S', label: 'Fantassin' })),
         ],
       },
@@ -111,7 +112,7 @@ export const scenario: TestScenario = {
     "rencontre `siege` (l'IA cible la structure), `combat-aa-blessures: 'aa'` ; la porte passe en brèche en " +
     "3 Rounds au plus, les fantassins passent le tunnel.",
   partyNote: 'Groupe pré-tiré (Soldat / Chasseur / Sorcier / Tueur) dans la cour, derrière la porte.',
-  construire: (idNeuf) => ({ party: groupeDeScenario(idNeuf, 'soldat', 'chasseur', 'sorcier', 'tueur'), scene: buildScene(spec()) }),
+  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, 'soldat', 'chasseur', 'sorcier', 'tueur'), scene: buildScene(spec(cat), cat) }),
   autoCombat: ENC,
   rules: { 'combat-aa-blessures': 'aa' },
 };

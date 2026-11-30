@@ -11,6 +11,7 @@ import {
   type Cadence, type EntreesDeLaPartie, type EtatDeJeu, type FabriqueDId, type LancementDeScenario, type IdDePreference, type PrefValue, type Jeton, type Partie, type Programme, type ResultatDeLAppel, type RuleValue, type SaveGame, type SujetDuJet,
 } from '../noyau/index';
 import { composerLeJeu } from './catalogue';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Ce que le jeu déclare à chaque ouverture de sa partie (`ouvrirAuGroupe`) : le nombre de héros qu'engage son groupe,
  *  le format du contenu de son projet (`EtatDeJeu.formatDuContenu`), `null` sans contenu de projet, et le critère de
@@ -145,11 +146,11 @@ export function rouvrirLaSauvegarde(save: SaveGame, jeu: JeuOuvert, persisterLeH
 }
 
 /** Ouvre la partie des entrées `entrees` sur ce que le jeu `jeu` déclare (`ouvrirAuGroupe`), puis lance ce que
- *  `lancement` construit aux ids de la partie (`forgerUnId`). Un lancement qui lève ferme la partie. */
-export function ouvrirLeLancement(entrees: EntreesDeLEntete, jeu: JeuOuvert, lancement: (idNeuf: FabriqueDId) => LancementDeScenario, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieOuverte {
+ *  `lancement` construit aux ids de la partie (`forgerUnId`) sous son catalogue. Un lancement qui lève ferme la partie. */
+export function ouvrirLeLancement(entrees: EntreesDeLEntete, jeu: JeuOuvert, lancement: (idNeuf: FabriqueDId, cat: Catalogue) => LancementDeScenario, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieOuverte {
   const o = ouvrirAuGroupe(entrees, jeu, persisterLeHeros, premierJeton);
   try {
-    return { ...o, lancement: o.partie.lancer(lancement(o.partie.etat().forgerUnId)) };
+    return { ...o, lancement: o.partie.lancer(lancement(o.partie.etat().forgerUnId, o.partie.etat().catalogue)) };
   } catch (erreur) {
     o.partie.fermer();
     throw erreur;

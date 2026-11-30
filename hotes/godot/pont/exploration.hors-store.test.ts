@@ -22,6 +22,9 @@ import {
 import { testScenarios } from '../../../src/scenes/test-scenarios';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import type { Bouton } from '../../../src/hote/elements';
+import { catalogueDuBanc } from '../../../src/noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 const { appel } = table();
 
@@ -105,7 +108,7 @@ describe('l’exploration par le pont', () => {
     drainer(appel, appel('demarrer', { scenario: 'fenetre-ecuries', graine: 7 }));
     const servis = (appel('aretes') as unknown as { cotesDeMarches: CoteDeMarches[] }).cotesDeMarches;
     expect(servis.length, 'la volée de la cour').toBeGreaterThan(0);
-    expect(servis).toEqual(cotesDeMarchesDeLaScene(testScenarios.find((s) => s.id === 'fenetre-ecuries')!.construire(idsDeTest).scene));
+    expect(servis).toEqual(cotesDeMarchesDeLaScene(testScenarios.find((s) => s.id === 'fenetre-ecuries')!.construire(idsDeTest, CAT).scene));
   });
 
   it('`aretes` sert aussi les pièces de toit des nappes de la scène, sous la même clé de relecture (#4471)', () => {
@@ -113,7 +116,7 @@ describe('l’exploration par le pont', () => {
     drainer(appel, appel('demarrer', { scenario: 'zones-pieces', graine: 7 }));
     const servies = (appel('aretes') as unknown as { piecesDeToit: PieceDeToitPosee[] }).piecesDeToit;
     expect(servies.length, 'les arêtes des toits des pièces').toBeGreaterThan(0);
-    expect(servies).toEqual(piecesDeToitDeLaScene(testScenarios.find((s) => s.id === 'zones-pieces')!.construire(idsDeTest).scene));
+    expect(servies).toEqual(piecesDeToitDeLaScene(testScenarios.find((s) => s.id === 'zones-pieces')!.construire(idsDeTest, CAT).scene));
   });
 
   it('le meneur commun : un bouton par autre héros debout, et le héros désigné passe en tête (#4530)', () => {

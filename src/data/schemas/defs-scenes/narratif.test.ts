@@ -14,6 +14,9 @@ import { RACINE_D_APPARENCE } from '../grammaire/sousListes';
 import { objetDeCampagne } from '../../../scenes/fixtures/objetDeCampagne.testkit';
 import { findTrappingById } from '../../index';
 import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
+import { catalogueDuBanc } from '../../../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 const vide = emptyNarratif();
 const ouverture = { titre: 'L’Ennemi Intérieur', pitch: 'Nos héros forment un groupe hétéroclite.' };
@@ -131,7 +134,7 @@ describe('narratifSchema — `couvre` et `ecartes` (#2290)', () => {
 
 describe('narratifSchema — apparence d’un objet embarqué (#2972)', () => {
   const [forme, autre] = idsDeLaSousListe('apparence', RACINE_D_APPARENCE, catalogueDuProcessus());
-  const objet = objetDeCampagne({ id: 'objet-de-sonde', label: 'Objet de sonde', shape: { id: forme }, formChoices: [forme, autre] });
+  const objet = objetDeCampagne({ id: 'objet-de-sonde', label: 'Objet de sonde', shape: { id: forme }, formChoices: [forme, autre] }, CAT);
 
   it('le parse de mesure d’un objet à forme ne lève pas et rend ses références `apparence`, au chemin de la donnée', () => {
     const { reperes } = jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(narratifSchema, { ...vide, objets: [objet] }));
@@ -153,11 +156,11 @@ describe('narratifSchema — objet de campagne au schéma du catalogue (#4171)',
     const r = parserSousCatalogue(narratifSchema, { ...vide, objets: [objet] }, catalogueDuProcessus());
     return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
   };
-  const sans = (cles: readonly string[], objet: Record<string, unknown> = objetDeCampagne()) =>
+  const sans = (cles: readonly string[], objet: Record<string, unknown> = objetDeCampagne({}, CAT)) =>
     Object.fromEntries(Object.entries(objet).filter(([k]) => !cles.includes(k)));
 
   it('l’objet de la fixture parse', () => {
-    expect(chemins(objetDeCampagne())).toEqual([]);
+    expect(chemins(objetDeCampagne({}, CAT))).toEqual([]);
   });
 
   it('réserve les variantes réglées et les Atouts au choix aux possessions du catalogue global', () => {
@@ -179,7 +182,7 @@ describe('narratifSchema — objet de campagne au schéma du catalogue (#4171)',
   });
 
   it('une clé inconnue est refusée', () => {
-    const r = parserSousCatalogue(narratifSchema, { ...vide, objets: [{ ...objetDeCampagne(), cleInconnue: 1 }] }, catalogueDuProcessus());
+    const r = parserSousCatalogue(narratifSchema, { ...vide, objets: [{ ...objetDeCampagne({}, CAT), cleInconnue: 1 }] }, catalogueDuProcessus());
     expect(r.error?.issues.map((i) => [i.path.join('.'), i.code, (i as { keys?: string[] }).keys])).toEqual([['objets.0', 'unrecognized_keys', ['cleInconnue']]]);
   });
 

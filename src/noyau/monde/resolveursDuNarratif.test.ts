@@ -4,13 +4,16 @@ import { emptyNarratif } from './campaignNarratif';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import { objetDeCampagne } from '../../scenes/fixtures/objetDeCampagne.testkit';
 import { findCreatureById } from '../../data';
+import { catalogueDuBanc } from '../banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 /** Un narratif de projet passé en ARGUMENT (#2817) : aucun store n'est chargé ni importé ici. */
 const LAME = 'campagne-lame-maudite';
 const narratif: NarratifBlock = {
   ...emptyNarratif(),
   presetsPnj: [{ id: 'pnj-baron', base: { id: 'humain' }, profil: { label: 'Le Baron' } }],
-  objets: [objetDeCampagne({ id: LAME, label: 'Lame maudite' })],
+  objets: [objetDeCampagne({ id: LAME, label: 'Lame maudite' }, CAT)],
   documents: [{ id: 'doc-lettre', titre: 'Lettre scellée', prose: 'Une lettre.' } as NarratifBlock['documents'][number]],
   indices: [{ id: 'ind-lettre', affaireId: 'aff-x', kind: 'indice', titre: 'Lettre', stades: [{ id: 's1', prose: 'Une lettre.' }] }],
 };

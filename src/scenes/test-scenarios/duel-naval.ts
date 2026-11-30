@@ -4,6 +4,7 @@ import type { AuthoredShipPoste } from '../../engine/types';
 import type { Scene, SceneEntity } from '../../noyau/monde/scene';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 // Banc du MODÈLE DEUX-ÉCHELLES couche MER (MDG 13-14, plan combat-naval-modele §1bis) : DEUX jetons-coques sur
 // l'eau ouverte à ~150 m (portée LONGUE du canon, MDG 12 l.401 → 15 cases à 10 m/case), l'équipage ABSTRAIT
@@ -26,7 +27,7 @@ function marine(id: string, label: string, x: number, y: number, skills: SkillRe
 const HELM: SkillRef[] = [{ id: 'voile', value: 55 }, { id: 'ramer', value: 45 }];
 const GUN: SkillRef[] = [{ id: 'projectiles', spec: 'poudre-noire', value: 55 }];
 
-const construireScene = (): Scene => buildScene({
+const construireScene = (cat: Catalogue): Scene => buildScene({
   id: 'test-duel-naval',
   label: 'Duel naval',
   desc: 'Duel de deux coques en mer ouverte (échelle MER 10 m/case).',
@@ -65,7 +66,7 @@ const construireScene = (): Scene => buildScene({
       ],
     },
   ],
-});
+}, cat);
 
 export const scenario: TestScenario = {
   id: 'duel-naval',
@@ -80,6 +81,6 @@ export const scenario: TestScenario = {
     'manœuvre pour aligner sa bordée puis fait feu. Reddition à mi-coque. Le combat naval person-scale (abordage) ' +
     'reste le scénario « Combat naval ».',
   partyNote: 'Groupe d’arène embarqué (passagers du Grimm) ; l’équipage abstrait sert les pièces',
-  construire: (idNeuf) => ({ party: groupeVitrineDeScenario(idNeuf), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: groupeVitrineDeScenario(idNeuf), scene: construireScene(cat) }),
   autoCombat: 'duel',
 };

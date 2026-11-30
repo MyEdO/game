@@ -1,6 +1,6 @@
 import { avecRencontres } from '../monde/encounterAuthoring';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { heroDuDuel, ouvrirLeDuel } from '../combatDeTest.testkit';
 import { testScenarios } from '../../scenes/test-scenarios';
 import { COUR, courDeFerme } from '../../scenes/fixtures/plans.testkit';
@@ -16,6 +16,8 @@ import { aiApproachPlan, bestAdjacentReachable, budgetDeCharge, budgetDeCourse, 
 import { canMount } from '../mount';
 import type { Combatant, Weapon } from '../../engine/types';
 
+const CAT = catalogueDuBanc();
+
 /**
  * #4105 : l'ennemi mené par l'IA rejoint par la route une cible qu'un mur plein sépare de lui, sans frapper à travers ;
  * sans route, il n'approche rien. On n'enfourche pas à travers un mur. LDB 13 l.114 ; LDB 15 l.12 ; LDB 14.
@@ -24,7 +26,7 @@ import type { Combatant, Weapon } from '../../engine/types';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const duel = () => ouvrirLeDuel(banc, { scene: courDeFerme(), party: [heroDuDuel()] }, COUR.rencontre);
+const duel = () => ouvrirLeDuel(banc, { scene: courDeFerme(banc.getState().catalogue), party: [heroDuDuel()] }, COUR.rencontre);
 const scene = (): Scene => banc.getState().scene!;
 const contact = (A: Combatant, B: Combatant) => distanceDeContact(scene(), A, B);
 const memeCase = (a: Pt | undefined, b: Pt) => !!a && a.x === b.x && a.y === b.y && (a.z ?? 0) === (b.z ?? 0);
@@ -130,7 +132,7 @@ function sceneAuPlancherGrimpable(): Scene {
 
 describe('#4156 — l’ennemi grimpeur rejoint par l’arête escaladable sa cible de la couche du dessus', () => {
   it('au rez, il se déplace vers la cible du plancher, sans frapper hors contact, et l’atteint en tours bornés', () => {
-    const { party } = testScenarios.find((s) => s.id === 'grimpant')!.construire(idsDeTest);
+    const { party } = testScenarios.find((s) => s.id === 'grimpant')!.construire(idsDeTest, CAT);
     const { H, E, poser } = ouvrirLeDuel(banc, { scene: sceneAuPlancherGrimpable(), party }, 'enc-plancher');
     poser(H, { x: 4, y: 0, z: 1 }); poser(E, { x: 2, y: 3, z: 0 });
     expect([memeCase(H.pos, { x: 4, y: 0, z: 1 }), memeCase(E.pos, { x: 2, y: 3, z: 0 })]).toEqual([true, true]);

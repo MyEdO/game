@@ -40,7 +40,7 @@ export const scenario: TestScenario = {
     'Registre `narratif.documents` (#679) : chaque document de la liasse s’ouvre par l’Effect `document { documentId }` ' +
     'avec son titre et sa prose, puis la conversation revient à la liasse.',
   partyNote: 'Pré-tirés',
-  construire: (idNeuf) => ({
+  construire: (idNeuf, cat) => ({
     party: tousLesHerosDeScenario(idNeuf),
     narratif: { ...emptyNarratif(), documents: CHAPITRES.flatMap((ch) => ch.documents) },
     scene: buildScene({
@@ -87,6 +87,6 @@ export const scenario: TestScenario = {
           ],
         },
       ],
-    }),
+    }, cat),
   }),
 };

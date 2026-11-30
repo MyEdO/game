@@ -3,6 +3,7 @@ import { buildScene } from '../../noyau/mapSpec';
 import type { WallSpec } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /** « Étiquettes de zone » — scénario de quatre pièces intérieures liées à un corps architectural. */
 const FOOT = { x: 1, y: 1, w: 8, h: 6 };
@@ -20,7 +21,7 @@ const PERIMETER_WALLS: WallSpec[] = [
   ...Array.from({ length: FOOT.h }, (_, i) => ({ x: FOOT.x + FOOT.w - 1, y: FOOT.y + i, side: 'E' as const })),
 ].map((wall) => 'door' in wall && wall.door ? wall : { ...wall, structure: 'mur-en-bois' });
 
-const construireScene = (): Scene => buildScene({
+const construireScene = (cat: Catalogue): Scene => buildScene({
   id: 'zones-pieces',
   label: 'Étiquettes de zone',
   desc:
@@ -69,7 +70,7 @@ const construireScene = (): Scene => buildScene({
     C: { id: 'cuisine', label: 'Cuisine', presentation: 'interior' },
     D: { id: 'salle-commune', label: 'Salle commune', presentation: 'interior' },
   },
-});
+}, cat);
 
 export const scenario: TestScenario = {
   id: 'zones-pieces',
@@ -82,5 +83,5 @@ export const scenario: TestScenario = {
     "(murs d'arête + portes) sous un toit unique — révélation en cutaway (toit levé dès qu'un allié entre " +
     "dans l'empreinte), un nom par pièce, jamais au survol.",
   partyNote: 'Groupe vitrine (Soldat / Tueur / Sorcier / Chasseur) — promenade libre, aucun combat.',
-  construire: (idNeuf) => ({ party: groupeVitrineDeScenario(idNeuf), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: groupeVitrineDeScenario(idNeuf), scene: construireScene(cat) }),
 };

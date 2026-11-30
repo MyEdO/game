@@ -8,7 +8,7 @@ import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
 import { setRule, resetRule } from '../engine/policy';
 import { testValue } from '../engine/skills';
-import { ouvrirLeBanc } from '../noyau/banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { applyEffects } from '../noyau/combatEffects';
 import { imposerLesD100 } from '../noyau/battleRng.testkit';
@@ -26,6 +26,8 @@ import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvia
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDeLaPartie } from './contenu';
 
+const CAT = catalogueDuBanc();
+
 const CATALOGUE = catalogueDeLaPartie([]);
 
 describe('projection d’un objet de campagne', () => {
@@ -33,7 +35,7 @@ describe('projection d’un objet de campagne', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const base = partie.etat();
-      const { hero, narratif, candidats } = porteurDObjetDeCampagne(idsDeTest, 'hache_naine');
+      const { hero, narratif, candidats } = porteurDObjetDeCampagne(idsDeTest, 'hache_naine', {}, CAT);
       const ancien = base.battle!.combatants.find((c) => c.kind === 'heros')!;
       hero.id = ancien.id;
       hero.pos = ancien.pos;
@@ -169,7 +171,7 @@ describe('projection du temps, du voyage et de la carte', () => {
   /** Un banc sur la carte du scénario fluvial, le groupe à l'un des bouts de sa route à pied, à `heure`. */
   function surLaCarte(heure: number) {
     const banc = ouvrirLeBanc();
-    const carte = fluvial.construire(idsDeTest).worldMap!;
+    const carte = fluvial.construire(idsDeTest, CAT).worldMap!;
     const route = carte.routes.find((r) => r.modes.includes('pied'))!;
     banc.setState({ worldMap: carte, lieu: route.a.id, gameTime: heure, mode: 'exploration', battle: null });
     return { banc, route };

@@ -1,6 +1,6 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { creditBourse } from '../../noyau/bourseFlow';
 import { runFlow } from '../../noyau/combatEffects';
 import { seedBattleRng } from '../../noyau/battleRng';
@@ -13,9 +13,11 @@ import { ciblePsy } from '../../engine/psych/ciblage';
 import { texteDe } from '../../engine/journal.testkit';
 import { composerLeJeu } from '../../hote/catalogue';
 
+const CAT = catalogueDuBanc();
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: composerLeJeu(scenario.rules ?? {}) }); });
-const scenarioConstruit = scenario.construire(idsDeTest);
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
  * « Effets scriptés » (#96/#97) : chaque `it` prouve qu'un déclencheur RÉEL du scénario (dialogue,
@@ -26,7 +28,7 @@ describe('Scénario « Effets scriptés » : moteurs orphelins câblés à un d�
   const scene = scenarioConstruit.scene;
 
   beforeEach(() => {
-    banc.setState({ battle: null, flags: {}, journal: [], mode: 'exploration', scene, party: scenario.construire(idsDeTest).party });
+    banc.setState({ battle: null, flags: {}, journal: [], mode: 'exploration', scene, party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
   });
 
   it('medicalAid : le dialogue du médecin ouvre l’infirmerie payante (entityId → PNJ, tarif à l’acte)', () => {
