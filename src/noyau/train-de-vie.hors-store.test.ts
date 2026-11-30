@@ -142,7 +142,7 @@ describe('conserver les apparences — le temps qui passe', () => {
     creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     b.getState().avancerLHorloge(8 * MINUTES_PER_DAY);
     achat(b, 'a', 16 * PISTOLE);
-    runDailyUpkeep(b.getState, b.setState, { onDeferTest: () => {} });
+    runDailyUpkeep(b.getState, b.setState, { onDeferTest: () => {}, onContagion: () => {} });
     expect(heroDe(b, 'a').trainDeVie).toEqual({ semaine: 1, jours: 1, depense: 0 });
   });
 
@@ -150,14 +150,14 @@ describe('conserver les apparences — le temps qui passe', () => {
     const b = banc([heros('a', 'argent', 4)]);
     creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     b.setState({ gameTime: 2 * MINUTES_PER_DAY });
-    runDailyUpkeep(b.getState, b.setState, { fedDaily: true, onDeferTest: () => {} });
+    runDailyUpkeep(b.getState, b.setState, { fedDaily: true, onDeferTest: () => {}, onContagion: () => {} });
     achat(b, 'a', 10 * PISTOLE);
     jours(b, 6);
     expect(offres(b)).toEqual([]);
     expect(heroDe(b, 'a').trainDeVie).toEqual({ semaine: 1, jours: 1, depense: 0 });
 
     b.setState({ gameTime: 16 * MINUTES_PER_DAY });
-    runDailyUpkeep(b.getState, b.setState, { fedDaily: true, onDeferTest: () => {} });
+    runDailyUpkeep(b.getState, b.setState, { fedDaily: true, onDeferTest: () => {}, onContagion: () => {} });
     expect(heroDe(b, 'a').trainDeVie).toEqual({ semaine: 2, jours: 0, depense: 0, veilleNourrie: true });
   });
 
@@ -167,7 +167,7 @@ describe('conserver les apparences — le temps qui passe', () => {
     achat(b, 'a', 16 * PISTOLE);
     jours(b, 15);
     b.setState({ gameTime: 16 * MINUTES_PER_DAY });
-    runDailyUpkeep(b.getState, b.setState, { fedDaily: true, onDeferTest: () => {} });
+    runDailyUpkeep(b.getState, b.setState, { fedDaily: true, onDeferTest: () => {}, onContagion: () => {} });
     expect(heroDe(b, 'a').trainDeVie?.jugees).toEqual([{ semaine: 1, manque: 8 * 2 * PISTOLE }]);
   });
 
@@ -177,7 +177,7 @@ describe('conserver les apparences — le temps qui passe', () => {
     achat(b, 'a', 16 * PISTOLE);
     jours(b, 12);
     b.setState({ gameTime: 15 * MINUTES_PER_DAY });
-    runDailyUpkeep(b.getState, b.setState, { fedDaily: true, onDeferTest: () => {} });
+    runDailyUpkeep(b.getState, b.setState, { fedDaily: true, onDeferTest: () => {}, onContagion: () => {} });
     jours(b, 1);
     expect(offres(b)).toEqual([]);
     expect(heroDe(b, 'a').trainDeVie).toEqual({ semaine: 2, jours: 1, depense: 0 });

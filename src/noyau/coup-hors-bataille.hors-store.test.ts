@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { heroDuDuel } from './combatDeTest.testkit';
 import { frapper, horsBataille } from './coupHorsBataille.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { blesseDeTest } from '../engine/combattantDeTest.testkit';
+import { blesseDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { ligneDuCoup } from '../engine/combat';
 import { addCondition, hasCondition, isOutOfAction } from '../engine/conditions';
 import { resetRule, setRule } from '../engine/policy';
@@ -52,7 +52,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
   it('Mort subite d’un figurant frappé par le héros : LDB 18 l.46', () => {
     const { banc, H } = horsBataille(testScene());
     setRule('combat-mort-subite', 'figurants');
-    const figurant = blesseDeTest(3, { id: 'figurant', kind: 'ennemi', label: 'Figurant' });
+    const figurant = blesseDeTest(3, { id: 'figurant', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, label: 'Figurant' });
     const res = frapper(banc, H, figurant, [23, 95]);
     expect(res.woundsLost!).toBeGreaterThan(3);
     expect(isOutOfAction(figurant)).toBe(true);

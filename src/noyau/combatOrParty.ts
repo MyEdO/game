@@ -28,14 +28,15 @@ import { champAttendSaFenetre } from './targetingHolder';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 
 /** SEULE couture de re-rendu après mutation EN PLACE d'un acteur : notifie les ensembles que lit le jeu
- *  (`acteursEnJeu`) — la file de combat (`battle.combatants`) en combat, et le groupe après le report
- *  (`apresLeReport`, #4860) ; hors combat le groupe et les réserves des compagnies (`ecrireActeur`, MyEdO/game#5251), la
- *  série d'attaques subies, l'hôte de ses combattants, le PNJ de scène qui incante (`pnjHeberge`), et les bêtes qui
- *  suivent le groupe, dont la projection écrit ses Blessures (`possessionsDesBetesTouchees`, #4804). */
+ *  (`acteursEnJeu`) — la file de combat (`battle.combatants`) en combat, et après le report (`apresLeReport`, #4860) le
+ *  groupe et les réserves des compagnies (#5252) ; hors combat le groupe et les réserves (`ecrireActeur`,
+ *  MyEdO/game#5251), la série d'attaques subies, l'hôte de ses combattants, le PNJ de scène qui incante (`pnjHeberge`),
+ *  et les bêtes qui suivent le groupe, dont la projection écrit ses Blessures (`possessionsDesBetesTouchees`, #4804). */
 export function touchActors(state: Jeu): PatchDeFlux {
-  if (state.battle) return { battle: { ...state.battle, combatants: [...state.battle.combatants] }, ...(apresLeReport(state) ? { party: [...state.party] } : {}) };
+  if (state.battle && !apresLeReport(state)) return { battle: { ...state.battle, combatants: [...state.battle.combatants] } };
+  const reserves = state.compagnies.flatMap((c) => c.reserve.map((m) => m.heros.id));
+  if (state.battle) return ecrireActeur(state, reserves, (h) => h);
   const possessions = possessionsDesBetesTouchees(state);
-  const reserves = state.compagnies.flatMap((c) => c.reserve.map((h) => h.id));
   return { ...ecrireActeur(state, reserves, (h) => h), ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.pnjHeberge ? { pnjHeberge: { ...state.pnjHeberge } } : {}), ...(possessions !== state.possessions ? { possessions } : {}) };
 }
 

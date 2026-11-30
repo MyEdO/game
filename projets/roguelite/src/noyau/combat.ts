@@ -129,7 +129,7 @@ export function jouerLeCombat(groupe: readonly Combatant[], ennemis: readonly st
   }
 
   try {
-    const r = jouerLaRencontre(o, o.lancement);
+    const r = jouerLaRencontre(o, [o.lancement]);
     if (r.issue === 'impasse') return { issue: 'impasse', pas, groupe: groupe.map((h) => structuredClone(h)), morts: [], destinDepense: {}, largeur, hauteur };
     const rendu = r.issue === 'victoire' ? ramasser(groupe, r.groupe, r.auSol) : r.groupe;
     return { issue: r.issue, pas, groupe: rendu, morts: rendu.filter((c) => c.dead).map((c) => c.id), destinDepense: r.destinDepense, largeur, hauteur };
