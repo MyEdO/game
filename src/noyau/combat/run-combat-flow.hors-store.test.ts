@@ -11,7 +11,7 @@ import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
 import { setCadence } from '../../engine/cadence';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import { texteDe } from '../../engine/journal.testkit';
+import { faitsDe } from '../../engine/faits';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -115,9 +115,9 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
     banc.getState().jetValider('cascade');
 
     expect(banc.getState().pendingLogQueue).toEqual([]);
-    expect(banc.getState().battle!.log.map((e) => texteDe(e.entree)).slice(-2)).toEqual([
-      'H subit 5 Blessure(s) (ignorant BE et PA).',
-      'H subit 7 Blessure(s) (ignorant BE et PA).',
+    expect(faitsDe(banc.getState().battle!.log.map((e) => e.entree)).slice(-2)).toEqual([
+      expect.objectContaining({ genre: 'blessures', cible: H.id, valeur: -5, mitigation: 'sans' }),
+      expect.objectContaining({ genre: 'blessures', cible: H.id, valeur: -7, mitigation: 'sans' }),
     ]);
   });
 

@@ -139,7 +139,7 @@ describe('(ii) le dé POSÉ remplace le tirage — `OpsCtx.des` lu par l’op `f
     const parLaBrique = marin('brique');
     const des = new Map([[cleDeDe(0, 'hauteur'), 6], [cleDeDe(0, 'degats'), 9]]);
     applyOps(parLOp, opsDeChute(), { idNeuf: idsDeTest, rng: makeRNG(1), hull: coque(), des });
-    applyFall(parLaBrique, 6, 9, { lignes: [], faits: [] });
+    applyFall(parLaBrique, 6, 9, []);
     expect(parLOp.wounds.current).toBe(parLaBrique.wounds.current);
     expect(hasCondition(parLOp, 'a-terre')).toBe(hasCondition(parLaBrique, 'a-terre'));
   });
@@ -294,9 +294,11 @@ describe('(iv) une chute de hauteur CONNUE ouvre AUSSI son dé (`chuteDe`)', () 
     banc.getState().jetValider('cascade');
     expect(200 - par('h1').wounds.current).toBe(3 * 4 + 8 - BE);
     expect(hasCondition(par('h1'), 'a-terre'), 'perte (17) > BE (3), LDB 15 l.84').toBe(true);
-    const lu = JSON.stringify(banc.getState().journal.map((e) => texteDe(e)));
-    expect(lu.indexOf('h1 reçoit 1 État À Terre.'), `la ligne d’À Terre suit la ligne de chute : ${lu}`).toBeGreaterThan(lu.indexOf('h1 — chute de 4 m : 17 Blessure(s).'));
-    expect(lu.indexOf('h1 — chute de 4 m : 17 Blessure(s).'), lu).toBeGreaterThanOrEqual(0);
+    const j = banc.getState().journal;
+    const iChute = j.findIndex((e) => texteDe(e) === 'h1 — chute de 4 m : 17 Blessure(s).');
+    const iTerre = j.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'a-terre' && e.fait.cible === par('h1').id && e.fait.valeur === 1);
+    expect(iTerre, `le fait d’À Terre suit la ligne de chute : ${JSON.stringify(j)}`).toBeGreaterThan(iChute);
+    expect(iChute, JSON.stringify(j)).toBeGreaterThanOrEqual(0);
   });
 
   it('l’étape est FIXABLE par le siège du tombant', () => {
@@ -336,7 +338,7 @@ describe('(iv) une chute de hauteur CONNUE ouvre AUSSI son dé (`chuteDe`)', () 
     banc.getState().jetValider('cascade');
     const j = banc.getState().journal;
     const iChute = j.findIndex((l) => texteDe(l).includes('17 Blessure(s)'));
-    const iSoin = j.findIndex((l) => texteDe(l).includes('27 Blessure(s)'));
+    const iSoin = j.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.valeur === 27);
     expect(iChute, `la ligne de chute annonce SA perte (17) — journal : ${JSON.stringify(j)}`).toBeGreaterThanOrEqual(0);
     expect(iSoin, 'le soin a bien été rejoué').toBeGreaterThanOrEqual(0);
     expect(iSoin, 'la cause est dite AVANT la suite qu’elle a fait attendre').toBeGreaterThan(iChute);
@@ -1183,7 +1185,7 @@ describe('(xiv) OP `fall` SANS TABLE : le refus est NOMMÉ, jamais un silence', 
 
   it('`applyOps` LÈVE de la même façon — aucune Blessure posée à moitié', () => {
     const c = victime();
-    expect(() => applyOps(c, sansTable(), { idNeuf: idsDeTest, rng: desDuTest }).lignes).toThrow(/table de hauteur inconnue/);
+    expect(() => applyOps(c, sansTable(), { idNeuf: idsDeTest, rng: desDuTest })).toThrow(/table de hauteur inconnue/);
     expect(c.wounds.current, 'rien n’a été appliqué avant le refus').toBe(200);
   });
 });

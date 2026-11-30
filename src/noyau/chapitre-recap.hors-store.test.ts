@@ -94,7 +94,7 @@ describe('deriveChapterRecap — le récap est une DIFFÉRENCE, pas un journal (
       party: [hero('h1', 0)], lieux: ['Altdorf'],
     });
     expect(r.chronique.map((l) => texteDe(l.entree))).toEqual(['Atteindre Altdorf']);
-    expect(r.chronique[0].entree.ton).toBe('reussite');
+    expect(r.chronique[0].entree).toMatchObject({ sorte: 'ligne', ton: 'reussite' });
     expect(r.lieux).toEqual(['Altdorf']);
   });
 });

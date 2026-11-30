@@ -171,7 +171,7 @@ describe('le journal', () => {
       expect(textes.filter((t) => t.startsWith('Le combat commence')), 'le journal du combat est recopié après la défaite').toHaveLength(1);
       const log = r.partie.etat().battle!.log;
       expect(log.some((e) => e.entree.sorte === 'ligne' && / — Résistance : /.test(e.entree.texte)), 'la défaite efface du journal du combat les Tests de fin de combat').toBe(true);
-      expect(log, 'le journal du combat et ses lignes captées divergent').toHaveLength(textes.length);
+      expect(log, 'le journal du combat et ses entrées captées divergent').toHaveLength(r.journal.filter((l) => l.ligne.de === 'combat').length);
     });
   });
   it('une entrée plus haute que la page se lit seule, par ses lignes (`ligne`), jusqu’à la dernière', () => {

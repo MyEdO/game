@@ -110,7 +110,7 @@ export function jouerLeCombat(groupe: readonly Combatant[], ennemis: readonly st
   function releve() {
     const b = o.partie.etat().battle;
     if (!b) return;
-    const lignes = b.log.slice(vus).map((l) => redigerLEntree(l.entree)).filter((t) => !!t);
+    const lignes = b.log.slice(vus).flatMap((l) => redigerLEntree(l.entree) ?? []);
     vus = b.log.length;
     const montee = (c: Combatant) => !!c.riderId && b.combatants.some((r) => r.id === c.riderId && !r.dead);
     const pions = b.combatants.filter((c) => c.pos && !montee(c)).map((c): PionDuPlateau => ({

@@ -39,7 +39,7 @@ import { datasetDe, type EntreeDe } from '../data/schemas/datasets';
 import type * as miscastDef from '../data/schemas/defs/miscast';
 import { DATASET_DE_LA_CATEGORIE, type CleDeDataset } from '../data/schemas/_cles-de-dataset.generated';
 import { memoParVersion } from '../data/versionDataset';
-import { ligneDeTexte, type EntreeDuJournal } from './journal';
+import { ligneDeTexte, type EntreeLigne } from './journal';
 
 export type MiscastSeverity = 'mineure' | 'majeure' | 'colere';
 
@@ -59,7 +59,7 @@ export interface MiscastResult {
    *  par `applyMiscast`→`runCombatFlow` APRÈS les `ops` immédiats. Absent si l'entrée n'a pas de Test. */
   testFlow?: Flow;
   /** Entrée de journal du tirage. */
-  log: EntreeDuJournal;
+  log: EntreeLigne;
   /** RELANCE prescrite par la ligne tirée — posée UNIQUEMENT quand `forcedRoll` fige le dé : le tirage
    *  s'ARRÊTE alors avant de relancer (`ops` vide, rien d'appliqué), et l'appelant pilote la relance
    *  niveau par niveau. `'majeure'` : « Chaos en cascade : effectuez un nouveau lancer sur le Tableau

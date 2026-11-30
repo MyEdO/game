@@ -24,7 +24,7 @@ import type { Combatant } from '../engine/types';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { tableSpec, tableStepNaturalRange } from './cascade';
 import { fixtureText } from '../i18n/fixtureText';
-import { texteDe } from '../engine/journal.testkit';
+import { texteDe, texteOuNomDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -58,7 +58,7 @@ async function drain(opts: { des?: number[]; choix?: string } = {}): Promise<{ t
   let journal: string[] = [];
   const des = [...(opts.des ?? [])];
   for (let i = 0; i < 400; i++) {
-    journal = fusionne(journal, get().journal.map((e) => texteDe(e)));
+    journal = fusionne(journal, get().journal.map((e) => texteOuNomDe(e)));
     const p = get().pendingCascade;
     if (p) {
       const cur = p.participants[p.cursor];
@@ -72,10 +72,10 @@ async function drain(opts: { des?: number[]; choix?: string } = {}): Promise<{ t
       avanceEtapeCascade(get, (st) => (st.table && !st.table.result ? des.shift() : undefined), () => opts.choix);
     }
     await tick();
-    journal = fusionne(journal, get().journal.map((e) => texteDe(e)));
+    journal = fusionne(journal, get().journal.map((e) => texteOuNomDe(e)));
     if (!get().pendingCascade && !get().sequence) break;
   }
-  return { trace, journal: fusionne(journal, get().journal.map((e) => texteDe(e))) };
+  return { trace, journal: fusionne(journal, get().journal.map((e) => texteOuNomDe(e))) };
 }
 
 function heros(): Combatant {

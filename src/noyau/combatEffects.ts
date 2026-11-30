@@ -632,7 +632,7 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
     return MAIN_RENDUE;
   }
   const avant = comptePorteursDeSuite(get());
-  const lignes = applyOps(c, rest, ctx).lignes;
+  const lignes = applyOps(c, rest, ctx);
   if (!get().battle) lignes.push(...drainPendingLog(get, set).map((e) => e.entree));
   if (comptePorteursDeSuite(get()) <= avant) return lignes;
   set(touchActors(get()));
@@ -709,9 +709,9 @@ function opsDeLEtape(step: CascadeStep): GameOp[] | null {
 }
 
 function appliquerLesOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx) {
-  const journal = applyOps(cible, ops, ctx).lignes;
+  const journal = applyOps(cible, ops, ctx);
   set(touchActors(get()));
-  return { applique: { lignes: journal, faits: [] } };
+  return { applique: journal };
 }
 
 /** IDENTITÉ de la grappe de dés d'une étape : celle qu'elle DÉCLARE, sinon la SIENNE (elle l'ouvre). */
@@ -2193,12 +2193,9 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (!targets.length) return;
       const resolveTrapping = objetDuNarratif(env.get().campaignNarratif);
       // La géométrie se lit sur le pool ci-dessus ; les Effets s'appliquent à l'acteur en jeu par id (`actorIn`, #4860).
-      const lines = targets.flatMap((c) => {
-        const real = actorIn(env.get(), c.id) ?? c;
-        return applyOps(real, e.ops, { idNeuf: env.get().forgerUnId, rng: battleRng(), resolveTrapping }).lignes.map((l) => l.texte);
-      });
+      const consequences = targets.flatMap((c) => applyOps(actorIn(env.get(), c.id) ?? c, e.ops, { idNeuf: env.get().forgerUnId, rng: battleRng(), resolveTrapping }));
       env.set(touchActors(env.get()));
-      env.get().ecrireAuJournal(ligneDeTexte(t('eff.souffleDeZone', { lines: lines.join(' · ') })));
+      env.get().ecrireAuJournal(consequences);
     },
     refs: (e, ctx) => {
       const out: EffectRefIssue[] = [];
@@ -2288,9 +2285,9 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           lines.push(...r.log);
           damage += r.damage;
         }
-        const consequences: Applique = { lignes: [], faits: [] };
+        const consequences: Applique = [];
         loseWounds(c, damage, consequences);
-        lines.push(...consequences.lignes);
+        lines.push(...consequences);
       }
       if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
     },
@@ -2313,9 +2310,9 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           lines.push(...r.log);
           damage += r.damage;
         }
-        const consequences: Applique = { lignes: [], faits: [] };
+        const consequences: Applique = [];
         loseWounds(c, damage, consequences);
-        lines.push(...consequences.lignes);
+        lines.push(...consequences);
       }
       if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
     },
@@ -2460,7 +2457,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       });
       if (!cible) return;
       const apres = { ...cible };
-      const lines = applyOps(apres, [{ op: 'sinMod', amount }], { idNeuf: env.get().forgerUnId, rng: battleRng() }).lignes;
+      const lines = applyOps(apres, [{ op: 'sinMod', amount }], { idNeuf: env.get().forgerUnId, rng: battleRng() });
       env.mutateHero(cible.id, (h) => ({ ...h, sinPoints: apres.sinPoints }));
       for (const l of lines) env.get().ecrireAuJournal(l);
     },
@@ -2830,15 +2827,15 @@ function openWaterExposure(get: Get, set: SetFn, heroes: readonly Combatant[], e
  *  n'est pas blessé » honoré par `drawWaterDisease`. Déjà porteur → rien de neuf (dédoublonnée). */
 const appliquerLExpositionHydrique: CascadeApplier = (_get, _set, step, hero) => {
   if (!hero || !step.result) return;
-  if (step.result.success) return { applique: { lignes: [ligneDeTexte(t('eff.eauSansContagion', { name: nomDe(hero) }))], faits: [] } };
+  if (step.result.success) return { applique: [ligneDeTexte(t('eff.eauSansContagion', { name: nomDe(hero) }))] };
   const draw = drawWaterDisease(Math.max(0, -step.result.sl), isWounded(hero), battleRng());
   const lines = applyContraction(hero, draw.disease, false, battleRng());
   const rollTxt = draw.modified !== draw.roll ? `${draw.roll} (+${draw.modified - draw.roll} → ${draw.modified})` : String(draw.roll);
   return {
-    applique: { lignes: [
+    applique: [
 ligneDeTexte(t('eff.tirageDeLEau', { roll: rollTxt, disease: diseaseLabel(draw.disease) })),
 ...(lines.length ? lines : [t('eff.eauDejaPorteur', { name: nomDe(hero) })]).map((x) => ligneDeTexte(x)),
-], faits: [] },
+],
   };
 };
 
@@ -2908,9 +2905,9 @@ export const TABLES = {
       const ops = opsDeLEtape(step);
       if (!ops || !step.de?.result) return;
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
-      if (!hero) return { applique: { lignes: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))], faits: [] } };
+      if (!hero) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: {} });
-      if (!ctx) return { applique: { lignes: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))], faits: [] } };
+      if (!ctx) return { applique: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))] };
       const groupe = groupeDe(step);
       const des = new Map<string, number>();
       for (const s of sctx.steps.slice(0, sctx.index + 1)) {
@@ -2928,9 +2925,9 @@ export const TABLES = {
       const op = opsDeLEtape(step)?.[0];
       const choix = step.options?.find(({ key }) => key === step.chosen);
       if (op?.op !== 'grantTrait' || !choix) return;
-      if (!cible || cible.dead) return { applique: { lignes: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))], faits: [] } };
+      if (!cible || cible.dead) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: {} });
-      if (!ctx) return { applique: { lignes: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))], faits: [] } };
+      if (!ctx) return { applique: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))] };
       return appliquerLesOpsReprises(get, set, cible, [resoudreLeChoixDuTrait(op, choix.key)], ctx);
     },
     /** Décision d'un nœud `choix` de `runFlow` (`ouvrirLeChoixDuFlow`) : la branche choisie, sous le libellé et le DR
@@ -2939,14 +2936,14 @@ export const TABLES = {
       if (step.chosen !== 'oui' && step.chosen !== 'non') return;
       const branche = (step.chosen === 'oui' ? step.meta?.choiceYes : step.meta?.choiceNo) ?? EMPTY_FLOW;
       jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl));
-      return { applique: { lignes: [], faits: [] } };
+      return { applique: [] };
     },
     /** Réponse d'un héros à la question des VOLONTAIRES (`demanderLesVolontaires`) : la dernière étape de la
      *  série joue la feuille sur chaque héros qui a dit oui ; la continuation est la suite confiée à l'étape. MDG 15 l.196 */
     volontaireDeFlux: (get, set, step, _hero, sctx) => {
       if (step.chosen !== 'oui' && step.chosen !== 'non') return;
       const feuille = step.meta?.choiceYes;
-      if (!feuille || feuille.kind !== 'effet' || feuille.effet.type !== 'ops') return { applique: { lignes: [], faits: [] } };
+      if (!feuille || feuille.kind !== 'effet' || feuille.effet.type !== 'ops') return { applique: [] };
       const e = feuille.effet;
       const oui = sctx.steps.slice(0, sctx.index + 1)
         .filter((x) => x.kind === 'volontaireDeFlux' && x.id.startsWith(`volontaireDeFlux-${(e.on as CibleDeVolontaires).volontaires}-`) && x.chosen === 'oui' && x.actorId)
@@ -2954,27 +2951,27 @@ export const TABLES = {
       if (!oui.length) get().ecrireAuJournal(ligneDeTexte(t('eff.volontairesAucun', { question: (e.on as CibleDeVolontaires).volontaires })));
       const feuilles: Flow[] = oui.map((heroId) => ({ kind: 'effet', effet: { ...e, on: 'heros', heroId } }));
       jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: feuilles }, step.meta?.flowLabel, step.meta?.flowSl));
-      return { applique: { lignes: [], faits: [] } };
+      return { applique: [] };
     },
     /** Contraction de l'équipage collectif (`appliquerALEquipage`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 15 l.161 */
     [MALADIE_DE_L_EQUIPAGE]: (get, set, step) => ({
-      applique: { lignes: (step.participants ?? []).flatMap((row) =>
-        contracterABord(get, set, row, String(step.meta?.disease ?? ''), battleRng(), { instant: !!step.meta?.instant })?.lignes ?? []).map((x) => ligneDeTexte(x)), faits: [] },
+      applique: (step.participants ?? []).flatMap((row) =>
+        contracterABord(get, set, row, String(step.meta?.disease ?? ''), battleRng(), { instant: !!step.meta?.instant })?.lignes ?? []).map((x) => ligneDeTexte(x)),
     }),
     chuteDe: (get, set, step, hero) => {
       const metres = step.meta?.chuteMetres;
       // Le dé n'a pas encore de résultat : l'étape est ouverte, rien à appliquer — le goulot repassera.
       if (typeof metres !== 'number' || !step.de?.result) return;
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
-      if (!hero) return { applique: { lignes: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))], faits: [] } };
+      if (!hero) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
       const avant = hero.wounds.current;
-      const chute: Applique = { lignes: [], faits: [] };
+      const chute: Applique = [];
       applyFall(hero, metres, step.de.result.total, chute);
       // Ce que LA CHUTE a coûté, lu IMMÉDIATEMENT après elle : la ligne dit sa propre conséquence, pas le
       // solde de tout ce qui suivra (la suite confiée à l'étape est rejouée par le goulot, plus tard).
       const perte = avant - hero.wounds.current;
       set(touchActors(get()));
-      return { applique: { lignes: [ligneDeTexte(t('eff.chuteDeLaCible', { name: nomDe(hero), m: metres, lost: perte })), ...chute.lignes], faits: [] } };
+      return { applique: [ligneDeTexte(t('eff.chuteDeLaCible', { name: nomDe(hero), m: metres, lost: perte })), ...chute] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
