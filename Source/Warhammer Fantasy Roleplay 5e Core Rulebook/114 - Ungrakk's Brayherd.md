@@ -28,7 +28,9 @@ Skrakk is the lieutenant of Ungrakk, the beastlord, though he grows impatient lo
 
 #### **Traits**
 
-**Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards **Striding Gait (Woodland):** Suffer no penalties for moving through woodland and +1 SL to all Athletics and Stealth Tests in woodland
+**Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards
+
+**Striding Gait (Woodland):** Suffer no penalties for moving through woodland and +1 SL to all Athletics and Stealth Tests in woodland
 
 #### **Skills**
 
@@ -50,7 +52,7 @@ Greataxe, Light Armour
 
 Ungrakk is a mighty warrior who inspires fear and respect in his fellow beastmen. He is an unimaginative gor, driven to kill humans and cast down their structures. Following their conflict with the Shadow Web goblins, he leads a band of 5 Gors and 15 Ungor Archers. Life in the Hägercrybs has been relatively easy for the herd, and Ungrakk hopes to gather some more strength before taking to raiding tougher targets such as villages and farmsteads.
 
-### **UNGRAKK - GOR BEASTLORD (COMMANDER)**
+#### **UNGRAKK - GOR BEASTLORD (COMMANDER)**
 
 | M | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|

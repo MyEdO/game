@@ -92,11 +92,11 @@ Rats get everywhere and are especially prevalent in the cities and towns. The mo
 |---|-----------|----|----|----|----|----|-----|-----|----|-----|---|--|--|--|--|
 | 6 | 20        | –  | 20 | 20 | 35 | 35 | 10  | 15  | 15 | –   | 4 |  |  |  |  |
 
+#### **Attacks**
+
 **Claws:** (30/+4)
 
 **Bite:** (30/+5) Lose Momentum to make this Free Attack
-
-**Attacks**
 
 #### **Armour**
 
@@ -114,7 +114,9 @@ Melee (Brawling) 30, Perception 45, Stealth 40
 
 **Infected:** Wounded opponents must take an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
 
-**Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards **Size (Small):** See page 360 for implications of size
+**Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards
+
+**Size (Small):** See page 360 for implications of size
 
 **Skittish:** Receive +3 *Broken* Condition if affected by loud noise or magic
 
@@ -132,11 +134,11 @@ Giant spiders lurk deep within the forests and caves of the Empire, but can live
 |---|--------------|----|----|----|----|----|-----|-----|----|-----|---|--|--|--|--|
 | 6 | 35           | –  | 15 | 25 | 10 | 35 | 30  | 5   | 25 | –   | 4 |  |  |  |  |
 
+#### **Attacks**
+
 **Fangs:** (40/+3)
 
 **Bite:** (40/+4) Lose Momentum to make this Free Attack
-
-**Attacks**
 
 #### **Skills**
 
@@ -152,9 +154,7 @@ Dodge 40, Melee (Brawling) 40, Stealth 40
 
 **Wallcrawler:** Can move at full Movement across appropriate surfaces and automatically passes Climb Tests
 
-**Web 40:** On a successful hit, opponents gain 1 *Entangled*
-
-Condition, with a Strength of 40
+**Web 40:** On a successful hit, opponents gain 1 *Entangled* Condition, with a Strength of 40
 
 #### **Optional Traits**
 
@@ -169,11 +169,12 @@ Horses are bred for many jobs, including speedy mounts for messengers, sturdy de
 | M | WS | BS | S  | T  | I  | Ag    | Dex | Int | WP | Fel | W  |
 |---|----|----|----|----|----|-------|-----|-----|----|-----|----|
 | 8 | 25 | –  | 45 | 35 | 15 | 30    | –   | 10  | 10 | 10  | 22 |
-|   |    |    |    |    |    |       |     |     |    |     |    |
 
-**Attacks**
+#### **Attacks**
 
-**Hooves:** (25/+12), *Pummel* **Armour**
+**Hooves:** (25/+12), *Pummel*
+
+#### **Armour**
 
 **Toughness Bonus:** 3
 
@@ -181,11 +182,11 @@ Horses are bred for many jobs, including speedy mounts for messengers, sturdy de
 
 **Optional Medium Armour:** +3 AP
 
-**Skills**
+#### **Skills**
 
 Athletics 40, Endurance 40
 
-**Traits**
+#### **Traits**
 
 **Bestial:** Animal behaviour is simple and predictable, see page 356
 
@@ -193,7 +194,7 @@ Athletics 40, Endurance 40
 
 **Skittish:** Receive +3 *Broken* Conditions if affected by loud noise or magic
 
-**Optional Traits**
+#### **Optional Traits**
 
 *Trained (Broken, Drive, Entertain, Magic, Mount, War)*
 
@@ -207,23 +208,23 @@ Wolves usually hunt in packs and have a reputation for being tenacious hunters, 
 |------|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 9    | 25 | –  | 35 | 30 | 35 | 30 | –   | 15  | 15 | –   | 10 |
 
+#### **Attacks**
+
 **Claws:** (35/+6)
 
 **Bite:** (35/+6) Lose Momentum to make this Free Attack
 
-**Attacks**
-
-**Armour**
+#### **Armour**
 
 **Toughness Bonus:** 3
 
 **Optional Light Armour:** +1 AP
 
-**Skills**
+#### **Skills**
 
 Melee (Brawling) 35, Perception 45, Track 45
 
-**Traits**
+#### **Traits**
 
 **Bestial:** Animal behaviour is simple and predictable, see page 356
 

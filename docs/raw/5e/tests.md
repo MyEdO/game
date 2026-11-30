@@ -636,7 +636,7 @@ Le CRB porte **trois** occurrences de `lose Advantage` — recensement exhaustif
 |---|---|---|
 | `all within the Area of Effect except you lose Advantage at the start of each Round` | Miracle **Heart of Winter** (Ulric) | `CRB 067 l.410` |
 | `if you have the *Disarm* Talent, you can lose Advantage to catch it in a free hand` | Weapon Quality **Trap Blade** | `CRB 086 l.272` |
-| `if creature hits opponent in melee, they may lose Advantage to make an extra attack` | Creature Trait **Furious Assault** (Ungrakk's Brayherd) | `CRB 114 l.87` |
+| `if creature hits opponent in melee, they may lose Advantage to make an extra attack` | Creature Trait **Furious Assault** (Ungrakk's Brayherd) | `CRB 114 l.89` |
 
 L'**Appendix I** les réécrit toutes trois en Momentum, dans la même phrase qui établit la conversion :
 
@@ -661,7 +661,7 @@ Constat, non arbitrage : la clause de `CRB 116 l.15` vise « older materials »,
 - `CRB 025 l.9-10` — dépenses de Fortune : gagner Advantage sur un Test **avant** de lancer (l.9) ; relancer un Test en gardant le nouveau résultat (l.10).
 - `CRB 076 l.91-99` — **THE GM'S TEST TOOLKIT** : tous les modificateurs de SL s'appliquent après le lancer (l.91) ; l'inversion vient de Momentum, de certains Talents, Spells et Miracles, et de la dépense de Fortune, et le GM ne devrait presque jamais l'accorder hors des cas prévus (l.95) ; **Reroll** = on garde obligatoirement le second résultat (l.97) ; **Rolling a Double** = même chiffre sur le dé des dizaines et celui des unités (l.99).
 - `CRB 116 l.13-15` — **Appendix I, Advantage and Momentum** : l'Advantage des matériels 4e se lit Momentum, y compris à la perte et à la dépense ; l'Advantage 5e est l'échange des chiffres du dé quand il profite.
-- `CRB 067 l.410`, `CRB 086 l.272`, `CRB 114 l.87` — les **trois** occurrences résiduelles de `lose Advantage` dans le CRB 5e (Miracle *Heart of Winter*, Weapon Quality *Trap Blade*, Creature Trait *Furious Assault*).
+- `CRB 067 l.410`, `CRB 086 l.272`, `CRB 114 l.89` — les **trois** occurrences résiduelles de `lose Advantage` dans le CRB 5e (Miracle *Heart of Winter*, Weapon Quality *Trap Blade*, Creature Trait *Furious Assault*).
 
 > « Sometimes a rule, ability, or circumstance will grant you Advantage or Disadvantage on a Test. When making a Test with Advantage, you may reverse the digits of a roll if that would improve your result, so a 71 could become a 17. When making a Test with Disadvantage, you must reverse the digits if the result would be worse, so a 19 becomes a 91. » — `CRB 024 l.48`
 
@@ -991,10 +991,9 @@ recopiée ici, et le recensement des **quatre** occurrences résiduelles de la n
 corps du CRB vit au topic
 [SL Modifiers — origine, moment d'application et marge du GM](#sl-modifiers--origine-moment-dapplication-et-marge-du-gm).
 
-**Défaut de transcription de la source** (constat, pas règle) : la table de `116 - Appendix I.md`
-porte une **troisième colonne vide** et une **ligne vide finale** (`CRB 116 l.23-32`). Sa cellule
-*Meaning* du pivot imprime `Challenging (+ SL)`, unité amputée de son zéro, là où le corps de règle
-écrit `Challenging (+0 SL)` (`CRB 024 l.73`).
+**Défaut d'impression de la source** (constat, pas règle) : la cellule *Meaning* du pivot de la
+table imprime `Challenging (+ SL)` (`CRB 116 l.28`), unité amputée de son zéro, là où le corps de
+règle écrit `Challenging (+0 SL)` (`CRB 024 l.73`).
 
 **Où vivent les exemples de Difficulty.** Le chapitre des Tests ne donne qu'**une** ligne d'exemple par
 degré (table ci-dessus). Les tables d'exemples détaillées, degré par degré et par type d'action,
@@ -1017,7 +1016,7 @@ vivent dans les chapitres d'application : aires `intrigue`, `social`, `enquete`,
 - `CRB 115 l.370` — Creature Trait *Venom (Difficulty)* : le degré nommé s'applique aux Tests qui retirent l'État *Poisoned* (aire `bestiaire`).
 - `CRB 105 l.161` — *Venom (Average)*, Optional Trait du Giant Spider : un degré de la table nommé par un profil (aire `bestiaire`).
 - `CRB 116 l.7` — compatibilité déclarée avec le matériel de la 4e édition.
-- `CRB 116 l.19-32` — Appendix I : règle du « 0 » retiré et **DIFFICULTY TABLE** de conversion (défauts de transcription ci-dessus) — aire `conversion`
+- `CRB 116 l.19-31` — Appendix I : règle du « 0 » retiré et **DIFFICULTY TABLE** de conversion (défaut d'impression ci-dessus) — aire `conversion`
 
 > « Not all Tests are as simple as the one above. The Success Level of a Test can be modified by how difficult it is to succeed, or by the Character's abilities and equipment » — `CRB 024 l.54`
 
@@ -1405,7 +1404,7 @@ L'intitulé **Replenishing Fortune** (`CRB 025 l.13`) pose la règle complète :
 
 La reconstitution est donc **totale** (retour au maximum) et **automatique**, par session de jeu — contrairement au Fate, qui « is not automatically replenished » (`CRB 025 l.36`). Le chapitre GM calibre la cadence sur la durée réelle de table : « Fortune, by contrast, is replenished at the start of every session. This assumes a session of around four hours. For longer sessions, replenish Fortune at narratively appropriate moments, roughly every four hours. For shorter sessions, replenish it every other session to maintain a similar level of challenge. » (`CRB 076 l.73`).
 
-**Le maximum que remplit ce rafraîchissement** est une valeur d'espèce fixée à la création, non indexée sur le Fate, +1 si le premier tirage d'espèce est accepté — aire `creation` (fiche à extraire), `CRB 006 l.7`, `CRB 006 l.27`. Il bouge ensuite par le Talent *Luck* (aire `talents`), deux Character Events (aire `activites`) et la conversion de Resilience (`CRB 116 l.36`, aire `conversion`).
+**Le maximum que remplit ce rafraîchissement** est une valeur d'espèce fixée à la création, non indexée sur le Fate, +1 si le premier tirage d'espèce est accepté — aire `creation` (fiche à extraire), `CRB 006 l.7`, `CRB 006 l.27`. Il bouge ensuite par le Talent *Luck* (aire `talents`), deux Character Events (aire `activites`) et la conversion de Resilience (`CRB 116 l.35`, aire `conversion`).
 
 **Effets extérieurs** — les « certain encounters, Spells, and abilities » annoncés en `CRB 025 l.15`. Deux familles, à ne pas confondre : les points **datés** (gagnés pour une durée propre à l'effet — Lore Attributes, *Portents of Amul*, *Fate's Fickle Fingers*, *Cheat the Odds*, *Chaotic Foresight*) et les modificateurs du **maximum** (ci-dessus) ; certains effets **interdisent** la dépense (*Curse of Ill Fortune*, *Scandalous Rumours*) ou **réduisent** le prochain rafraîchissement (*Behold Your Wickedness*) ou le **suppriment** (*Traitor's Heart*). Chacun est porté par son aire (fiche à extraire) : `magie`, `religion`, `activites`, `talents` (*Doomed*).
 
@@ -1430,7 +1429,7 @@ Le chapitre GM n'ajoute aucune restriction mécanique, seulement un cadrage de d
 - `CRB 066 l.95-101`, `CRB 067 l.169-175`, `CRB 065 l.67` — aire `religion`
 - `CRB 047 l.25`, `CRB 047 l.37-39`, `CRB 047 l.71-77` — aire `activites`
 - `CRB 070 l.203-206`, `CRB 071 l.219`, `CRB 071 l.247-277`, `CRB 072 l.120-130`, `CRB 074 l.69` — aire `magie`
-- `CRB 116 l.36` — aire `conversion`
+- `CRB 116 l.35` — aire `conversion`
 
 > « Gain Advantage on a Test before rolling. » — `CRB 025 l.9`
 
@@ -1496,7 +1495,7 @@ Le chapitre du GM resserre encore la fréquence attendue et donne le barème d'a
 - Talent *Doomed* : mort conforme au Dooming → Fortune rafraîchie chez les alliés, +1 Fate Point pour le personnage **suivant** — `CRB 021 l.201-203`, aire `talents` (fiche à extraire).
 - Spell *The Third Portent of Amul* : +1 Fate Point **temporaire**, pour la durée du Spell — `CRB 071 l.285`, aire `magie` (fiche à extraire).
 
-**Héritage des éditions antérieures.** « If an effect refers to Resilience, use Fate instead. » (`CRB 116 l.36`) — conversion portée par l'aire `conversion` (fiche à extraire).
+**Héritage des éditions antérieures.** « If an effect refers to Resilience, use Fate instead. » (`CRB 116 l.35`) — conversion portée par l'aire `conversion` (fiche à extraire).
 
 **Sources RAW** :
 - `CRB 025 l.5` — chapeau du chapitre *Fate and Fortune* : les deux ressources se dépensent pour « gain an edge or cheat unpleasant consequences »
@@ -1509,7 +1508,7 @@ Le chapitre du GM resserre encore la fréquence attendue et donne le barème d'a
 - `CRB 076 l.73` — conseil au GM : le regain de Fate doit rester assez rare pour être marquant (aboutissement d'une longue campagne, objectif atteint à grand prix personnel), par opposition à Fortune rendue à chaque séance
 - `CRB 006 l.27` — Fate fait partie des valeurs recopiées depuis l'espèce sur la feuille
 - `CRB 008 l.67`, `CRB 009 l.75`, `CRB 010 l.67`, `CRB 011 l.69`, `CRB 012 l.75`, `CRB 016 l.67-69`, `CRB 017 l.66-70`, `CRB 021 l.201-203`, `CRB 071 l.285`, `CRB 065 l.73` — entrées et dépenses de Fate hors foyer, par aire ci-dessus
-- `CRB 116 l.36` — *Resilience and Resolve* — aire `conversion`
+- `CRB 116 l.35` — *Resilience and Resolve* — aire `conversion`
 
 > « Fate points are far more precious than Fortune. They mark you as a Character of destiny, allowing you to Cheat Death or Achieve the Impossible. » — `CRB 025 l.19`
 
@@ -1517,7 +1516,7 @@ Le chapitre du GM resserre encore la fréquence attendue et donne le barème d'a
 
 > « Regaining Fate should be rare enough to feel momentous, perhaps marking the culmination of a long campaign or the achievement of an objective at considerable personal cost. Fortune, by contrast, is replenished at the start of every session. » — `CRB 076 l.73`
 
-> « If an effect refers to Resilience, use Fate instead. » — `CRB 116 l.36`
+> « If an effect refers to Resilience, use Fate instead. » — `CRB 116 l.35`
 
 **Voir aussi** :
 - [Cheating Death — How Did That Miss? et Not Today!](#cheating-death--how-did-that-miss-et-not-today) — la dépense de Fate pour survivre
@@ -1599,7 +1598,7 @@ Le chapitre du GM demande que la **différence de timing** se traduise dans la f
 - aire `talents` (fiche à extraire) — talent *Luck* (`CRB 021 l.388-390`)
 - aire `religion` (fiche à extraire) — *Called to Account* (`CRB 065 l.73`)
 - aire `magie` (fiche à extraire) — Lore of Heavens : *Fate's Fickle Fingers* (`CRB 071 l.247-253`), *Starcrossed* (`CRB 071 l.255-261`), les trois *Portents of Amul* (`CRB 071 l.263-285`)
-- aire `conversion` (fiche à extraire) — « If an effect refers to Resilience, use Fate instead. » (`CRB 116 l.36`)
+- aire `conversion` (fiche à extraire) — « If an effect refers to Resilience, use Fate instead. » (`CRB 116 l.35`)
 
 **Implémente :** [État calculé](../implemente.generated.md#5etestsemploi-du-fate-voisin-hors-cheating-death)
 

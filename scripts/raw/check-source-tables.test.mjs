@@ -55,9 +55,24 @@ test('donnee-en-tete : une continuation de table dont les « en-têtes » sont u
   assert.deepEqual(familles(texte), ['donnee-en-tete'])
 })
 
+test('colonne-vide : une colonne vide jusque dans son en-tête est un site par colonne ; une cellule pleine l’en sort', () => {
+  const texte = ['## Tables', '', '| Objet | Prix |  |  |', '| --- | --- | --- | --- |', '| Corde | 3/– |  |  |'].join('\n')
+  assert.deepEqual(familles(texte), ['colonne-vide', 'colonne-vide'])
+  // En-tête vide, cellule pleine : la page imprime une valeur sous un en-tête fusionné, pas un fantôme.
+  assert.deepEqual(familles(texte.replace('| Corde | 3/– |  |', '| Corde | 3/– | 41 |')), ['colonne-vide'])
+  // En-tête plein, cellules vides : la colonne est imprimée (un formulaire), pas un fantôme.
+  assert.deepEqual(familles(['## Tables', '', '| Objet | Note |', '| --- | --- |', '| Corde |  |'].join('\n')), [])
+})
+
+test('rangee-vide : une rangée de données toute vide est un site par rangée ; une seule cellule pleine l’en sort', () => {
+  const texte = ['## Tables', '', '| Objet | Prix |', '| --- | --- |', '| Corde | 3/– |', '|  |  |', '| Pelle | 8/– |', '|  |  |'].join('\n')
+  assert.deepEqual(familles(texte), ['rangee-vide', 'rangee-vide'])
+  assert.deepEqual(familles(texte.replace('|  |  |\n| Pelle', '| Râteau |  |\n| Pelle')), ['rangee-vide'])
+})
+
 test('banniere-suspecte : la bannière que le parseur REFUSE est un site ; celle qu’il absorbe, non', () => {
   const suspecte = ['## Tables', '', '| Effet |  |', '| --- | --- |', '| Le personnage tombe. |  |'].join('\n')
-  assert.deepEqual(familles(suspecte), ['banniere-suspecte'])
+  assert.deepEqual(familles(suspecte), ['banniere-suspecte', 'colonne-vide'])
 
   const absorbee = [
     '## Tables',
@@ -79,7 +94,7 @@ test('banniere-suspecte : la bannière que le parseur REFUSE est un site ; celle
     '| 01-05 | Signe de Sorcière |  |',
     '| 06-10 | Lait caillé |  |',
   ].join('\n')
-  assert.deepEqual(familles(sansEnTetes), ['banniere-suspecte'])
+  assert.deepEqual(familles(sansEnTetes), ['banniere-suspecte', 'colonne-vide'])
 })
 
 // `table-avalee-par-titre` : toutes les lignes ci-dessous sont des FIXTURES — recopiées à la main,
@@ -191,7 +206,7 @@ test('cle-de-ligne-ambigue (#1739) : l’adresse `table` (`titre#occ`, titre NON
 
 test('stock (#1739) : les comptes « à la naissance » du `quoi` en place se gardent — l’historique ne se réécrit pas', () => {
   const quoiDe = (naissance) => regenerations([], naissance)[0].horsCollections
-  assert.match(quoiDe(naissanceDu('Compte par famille à la naissance : br-litteral 403, donnee-en-tete 14, banniere-suspecte 114, cle-de-ligne-ambigue 148, table-avalee-par-titre 36. suite', FAMILLES)), /cle-de-ligne-ambigue 148/)
+  assert.match(quoiDe(naissanceDu('Compte par famille à la naissance : br-litteral 403, donnee-en-tete 14, banniere-suspecte 114, cle-de-ligne-ambigue 148, table-avalee-par-titre 36, colonne-vide 0, rangee-vide 0. suite', FAMILLES)), /cle-de-ligne-ambigue 148/)
   assert.match(quoiDe(null), /cle-de-ligne-ambigue 0/)
   assert.equal(naissanceDu('pas de comptes', FAMILLES), null)
   assert.ok(naissanceEnPlace(STOCK_PATH, FAMILLES), 'le stock en place porte ses comptes à la naissance')
@@ -282,6 +297,78 @@ test('#1825 le rendu du stock est INDIFFÉRENT à l’ordre du registre (registr
 
 const SITES_PROUVES = [
   {
+    famille: 'cle-de-ligne-ambigue',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/086 - Weapons.md',
+    ref: 'blackpowder-ammunition#1 :: sling',
+    occurrence: 1
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
+    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
+    occurrence: 1
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
+    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
+    occurrence: 2
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
+    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
+    occurrence: 3
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
+    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
+    occurrence: 4
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
+    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
+    occurrence: 5
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
+    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
+    occurrence: 6
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
+    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
+    occurrence: 7
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
+    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
+    occurrence: 8
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
+    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
+    occurrence: 9
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
+    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
+    occurrence: 10
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
+    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
+    occurrence: 11
+  },
+  {
     famille: 'banniere-suspecte',
     fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/117 - Appendix II.md',
     ref: 'individual-characteristic-advances#1 :: |cost of advance (+1)|',
@@ -290,25 +377,25 @@ const SITES_PROUVES = [
   {
     famille: 'br-litteral',
     fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/002 - Contents.md',
-    ref: 'contents#1 :: introduction|bounty hunter53|townsman100|',
+    ref: 'contents#1 :: introduction|bounty hunter53|townsman100',
     occurrence: 1
   },
   {
     famille: 'br-litteral',
     fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/002 - Contents.md',
-    ref: 'contents#1 :: making medicine153|characteristic advances191|miracles of taal227|',
+    ref: 'contents#1 :: making medicine153|characteristic advances191|miracles of taal227',
     occurrence: 1
   },
   {
     famille: 'br-litteral',
     fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/002 - Contents.md',
-    ref: 'contents#1 :: using the rules265|armour and size306|the restless dead338|',
+    ref: 'contents#1 :: using the rules265|armour and size306|the restless dead338',
     occurrence: 1
   },
   {
     famille: 'br-litteral',
     fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
-    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|||||',
+    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
     occurrence: 1
   },
   {

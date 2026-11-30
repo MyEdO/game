@@ -10,23 +10,23 @@ While predominantly peopled by men and women of the Empire, the Reikland is also
 |---|-------|----|----|----|----|----|-----|-----|----|-----|----|--|--|
 | 4 | 30    | 30 | 30 | 30 | 30 | 30 | 30  | 30  | 30 | 30  | 12 |  |  |
 
+#### **Attacks**
+
 **Hand Weapon:** (35/+7)
 
 **Optional Bow and Arrows:** (35/+7) 50 yards, *Impale*
 
-**Armour**
-
-**Attacks**
+#### **Armour**
 
 **Toughness Bonus:** 3
 
-**Optional Light Armour:** +1 AP **Optional Medium Armour:** +3 AP
+**Optional Light Armour:** +1 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with
+**Optional Medium Armour:** +3 AP
 
-*Dodge* or *Melee*
+**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
 
-**Skills**
+#### **Skills**
 
 Animal Care 35, Gossip 35, Haggle 35, Melee (Basic) 35, Ranged (Bow) 35
 
@@ -36,27 +36,25 @@ Animal Care 35, Gossip 35, Haggle 35, Melee (Basic) 35, Ranged (Bow) 35
 |---|----------|----|----|----|----|----|-----|-----|----|-----|----|--|--|
 | 4 | 20       | 40 | 20 | 20 | 50 | 30 | 40  | 30  | 40 | 40  | 10 |  |  |
 
+#### **Attacks**
+
 **Hand Weapon:** (20/+6)
 
 **Optional Sling and Bullets:** (40/+6) 60 yards, *Pummel*
 
-**Attacks**
-
-**Armour**
+#### **Armour**
 
 **Toughness Bonus:** 2
 
 **Optional Light Armour:** +1 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with
+**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
 
-*Dodge* or *Melee*
-
-**Skills**
+#### **Skills**
 
 Charm 45, Dodge 35, Perception 55, Sleight of Hand 45, Stealth (Urban) 35
 
-**Traits**
+#### **Traits**
 
 **Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards
 
@@ -66,23 +64,21 @@ Charm 45, Dodge 35, Perception 55, Sleight of Hand 45, Stealth (Urban) 35
 |-------|----|----|----|----|----|----|-----|-----|----|-----|----|--|
 | 3     | 40 | 30 | 30 | 40 | 20 | 20 | 40  | 30  | 50 | 20  | 16 |  |
 
-**Attacks**
+#### **Attacks**
 
 **Hand Weapon:** (45/+7)
 
-**Optional Crossbow and Bolts:** (30/+9)
-
-50 yards, *Impale*, *Reload 3*
+**Optional Crossbow and Bolts:** (30/+9) 50 yards, *Impale*, *Reload 3*
 
 #### **Armour**
 
 **Toughness Bonus:** 3
 
-**Optional Light Armour:** +1 AP **Optional Medium Armour:** +3 AP
+**Optional Light Armour:** +1 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with
+**Optional Medium Armour:** +3 AP
 
-*Dodge* or *Melee*
+**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 
@@ -106,9 +102,7 @@ Consume Alcohol 45, Endurance 45, Evaluate 35, Lore (Dwarfs) 35, Melee (Basic) 4
 
 **Hand Weapon:** (40/+7)
 
-**Optional Longbow and Elf Arrows:**
-
-(45/+7) 70 yards, *Impale*
+**Optional Longbow and Elf Arrows:** (45/+7) 70 yards, *Impale*
 
 #### **Armour**
 
@@ -116,9 +110,7 @@ Consume Alcohol 45, Endurance 45, Evaluate 35, Lore (Dwarfs) 35, Melee (Basic) 4
 
 **Optional Light Armour:** +1 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with
-
-*Dodge* or *Melee*
+**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 
@@ -138,7 +130,7 @@ Often the first to arrive at the scene of trouble, watchmen may also be found pa
 |----------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|
 | 4              | 45 | 30 | 40 | 30 | 40 | 35 | 30  | 30  | 30 | 30  | 13 |  |
 
-**Attacks**
+#### **Attacks**
 
 **Dagger:** (55/+6)
 
@@ -150,15 +142,13 @@ Often the first to arrive at the scene of trouble, watchmen may also be found pa
 
 **Leather Jack:** +1 AP to Arms and Body
 
-### **Skills**
+#### **Skills**
 
 Athletics 40, Cool 40, Dodge 40, Gossip 40, Haggle 35, Intimidate 45, Melee (Basic) 55, Perception 50, Ranged (Bow) 35
 
 #### **Talents**
 
-**Acute Sense (Sight):** May take Perception
-
-Tests to detect normally imperceptible details with the associated sense
+**Acute Sense (Sight):** May take Perception Tests to detect normally imperceptible details with the associated sense
 
 **Nose for Trouble:** Advantage on Intuition Tests, and can usually tell where to gamble, fight, or get stinking drunk
 
@@ -174,7 +164,7 @@ Cloak, Clothing, Copper Badge, Dagger, Hand Weapon, Lamp Oil, Lantern and Pole, 
 
 Merchants are commonly encountered wherever goods are bought and sold. This profile suits market traders, but can easily be adapted for shopkeepers, innkeepers, and other vendors by adjusting the Trappings.
 
-### **HUMAN MERCHANT**
+#### **HUMAN MERCHANT**
 
 | M | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
 |---|----|----|-------------|----|----|-----------|----|-----------|----|-----|----|
@@ -200,9 +190,9 @@ Animal Care 45, Charm 50, Charm Animal 40, Drive 45, Evaluate 50, Gossip 55, Hag
 
 **Super Numerate:** Advantage on Evaluate Tests, and can keep track of the passage of time accurately while conscious
 
-#### **Trappings**
-
 **Suave:** +5 Fel already added to profile
+
+#### **Trappings**
 
 Abacus, Canvas Tarpaulin, Cloak, Clothing, Dagger, Hat, Mule and Cart containing Wares, Pouch containing 3d10 Shillings, Sling Bag containing Lunch
 
@@ -230,7 +220,7 @@ Belligerent and mercenary, these NPCs represent the sort of petty criminals who 
 
 **Leather Jack:** +1 AP to Arms and Body
 
-### **Skills**
+#### **Skills**
 
 Charm 35, Consume Alcohol 45, Cool 40, Dodge 35, Gamble 35, Gossip 35, Haggle 35, Intimidate 55, Melee (Basic) 50, Melee (Brawling) 45, Stealth (Urban) 35
 
@@ -258,11 +248,11 @@ Many folk of the Empire believe halflings are natural thieves. This is partly a 
 |---|----------------|----|---|---|---|----|-----|-----|----|-----|---|--|--|
 | 4 | 20             | 40 | 30 | 20 | 55 | 40 | 50 | 30 | 40 | 40 | 10 |  |  |
 
+#### **Attacks**
+
 **Dagger:** (25/+5)
 
 #### **Armour**
-
-**Attacks**
 
 **Toughness Bonus:** 2
 
@@ -274,9 +264,7 @@ Athletics 45, Climb 35, Dodge 50, Intuition 60, Melee (Basic) 25, Perception 65,
 
 #### **Talents**
 
-**Acute Sense (Taste):** May take Perception
-
-Tests to detect normally imperceptible details with the associated sense
+**Acute Sense (Taste):** May take Perception Tests to detect normally imperceptible details with the associated sense
 
 **Catfall:** Advantage on Athletics Tests made while falling and may make Athletics Tests to reduce Damage while falling
 
@@ -328,6 +316,8 @@ Charm Animal 45, Melee (Basic) 45, Stealth (Rural) 40
 
 Big, loud, violent, and perpetually hungry, ogres hail from the distant east and wander the world in search of new meals. They readily adopt local dress and customs, having learnt that fitting in is more likely to lead to their next meal than frightening everyone away. In the Empire, ogres are best known as mercenaries and hired muscle. Many also find work as labourers, with the Halfling Gaffers Guild having effectively cornered the market in cheap ogre labour — much to the annoyance of its rivals.
 
+#### **OGRE**
+
 | M | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 6 | 30 | 20 | 45 | 45 | 20 | 25 | 20  | 20  | 30 | 20  | 30 |
@@ -344,9 +334,7 @@ Big, loud, violent, and perpetually hungry, ogres hail from the distant east and
 
 **Optional Helmet:** +2 AP to Head
 
-**Optional Ironfist:** +2 AP when Opposing an attack with
-
-*Dodge* or *Melee*
+**Optional Ironfist:** +2 AP when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 

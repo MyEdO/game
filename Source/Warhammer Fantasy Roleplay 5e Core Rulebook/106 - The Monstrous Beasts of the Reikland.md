@@ -57,15 +57,16 @@ Squigs are large, generally round, fungoid creatures that live deep below ground
 | M | WS         | BS | S  | T  | I  | Ag      | Dex | Int | WP | Fel | W  |  |
 |---|------------|----|----|----|----|---------|-----|-----|----|-----|----|--|
 | 4 | 45         | –  | 50 | 30 | 10 | 50      | –   | 5   | 15 | –   | 12 |  |
-|   |            |    |    |    |    | Attacks |     |     |    |     |    |  |
+
+#### **Attacks**
 
 **Teeth:** (45/+9)
 
-**Armour**
+#### **Armour**
 
 **Toughness Bonus:** 3
 
-**Skills**
+#### **Skills**
 
 Athletics 60, Dodge 60
 
@@ -97,9 +98,7 @@ With the head of an eagle and body of a lion, demigryphs are powerful creatures 
 
 **Claws:** (50/+14)
 
-**Bite:** (50/+8) Lose Momentum to make this
-
-Free Attack, and has the Penetrating
+**Bite:** (50/+8) Lose Momentum to make this Free Attack, and has the Penetrating
 
 #### **Armour**
 
@@ -135,6 +134,8 @@ Dragons ruled the skies long before the elder species walked the Known World. Wh
 
 > — Professor Albrecht Ruhmacht, on the nature of dragons
 
+#### **DRAGON**
+
 | M | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W   |
 |---|----|----|----|----|----|----|-----|-----|----|-----|-----|
 | 6 | 65 | 60 | 65 | 65 | 60 | 25 | 15  | 45  | 85 | 25  | 104 |
@@ -143,9 +144,7 @@ Dragons ruled the skies long before the elder species walked the Known World. Wh
 
 **Claws:** (70/+16)
 
-**Bite:** (70/+9) Lose Momentum to make this
-
-Free Attack, and has the *Penetrating*
+**Bite:** (70/+9) Lose Momentum to make this Free Attack, and has the *Penetrating*
 
 **Tail:** (70/+8) Lose Momentum to make this Free Attack, smaller opponents take a *Prone* Condition if wounded
 
@@ -179,6 +178,8 @@ Melee (Brawling) 70, Perception 70, Tracking 70
 
 Raised by spellcasters from the filth of marshes and bogs, fenbeasts are seemingly mindless automatons held together by magic. Vaguely humanoid, they are comprised of mud, bones, branches, and slime, and require significant quantities of magic to retain their integrity. Occasionally, they are raised by wizards skilled in Jade magic to act as a bodyguard or to fulfil a specific task requiring brute strength or mindless killing. Sometimes they rise independently, spawned in stagnant festering pools where the flow of magic has been corrupted. The Jade College in Altdorf is said to maintain a score of the creatures as drudges, fetching and carrying for senior wizards, maintained by the ceaseless channelling of dozens of apprentices.
 
+#### **FENBEAST**
+
 | M | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 5 | 35 | –  | 50 | 55 | 10 | 15 | 10  | 10  | –  | –   | 40 |
@@ -187,7 +188,7 @@ Raised by spellcasters from the filth of marshes and bogs, fenbeasts are seeming
 
 **Fists:** (40/+14) Magical
 
-### **Armour**
+#### **Armour**
 
 **Toughness Bonus:** 5
 
@@ -226,23 +227,22 @@ Giants are solitary creatures who usually shun civilisation. Most stalk remote a
 | M | WS    | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |  |  |  |
 |---|-------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
 | 6 | 30    | 30 | 65 | 55 | 30 | 20 | 15  | 15  | 25 | 15  | 72 |  |  |  |
-|   |       |    |    |    |    |    |     |     |    |     |    |  |  |  |
+
+#### **Attacks**
 
 **Hand Weapon:** (35/+16)
 
-**Armour**
-
-**Attacks**
+#### **Armour**
 
 **Toughness Bonus:** 5
 
 **Scavenged Armour:** +1 AP
 
-**Skills**
+#### **Skills**
 
 Consume Alcohol 60, Melee (Basic) 35
 
-**Traits**
+#### **Traits**
 
 **Size (Enormous):** See page 360 for implications of size
 
@@ -296,7 +296,7 @@ Fortunately rare, manticores are relentlessly ferocious, driven to clear their t
 
 — Konrad Nachtwey, Amethyst Mage of Bechafen
 
-# **MANTICORE**
+#### **MANTICORE**
 
 | M | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -340,9 +340,35 @@ Melee (Brawling) 60, Track 55
 
 Pegasi are handsome white horses with great swan-like wings. They are dogged and inexhaustible flyers that fly in great herds in the high mountains, seemingly taking great delight as they swoop and swirl on the spiralling thermal currents. They are obvious candidates for steeds and many a warrior or scout has tried to catch a pegasus of their own. They are very intelligent, and some believe they only allow themselves to be captured if they wish to be, which has led to all manner of fancifully romantic legends insisting only those worthy or virtuous enough may be chosen.
 
-*'Ayup, the fields certainly are lush 'round these parts, as it 'appens. It's the pegasi, or pegasuses, or whatever they're called. I need to procure no manure for fertiliser, it just drops from the 'eavens, like a sloppy, wet gift from Mother Rhya 'erself. Mind you, you don't wanna be standin' underneath a band of the* 
+#### **PEGASUS**
 
-*beasts when they fly over. That can be messy. Really messy'*
+| M | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 8 | 35 | –  | 45 | 40 | 30 | 45 | –   | 20  | 25 | –   | 28 |
+
+#### **Attacks**
+
+**Hooves:** (40/+12), *Pummel*
+
+#### **Armour**
+
+**Toughness Bonus:** 4
+
+**Optional Light Armour:** +1 AP
+
+**Optional Medium Armour:** +3 AP
+
+#### **Skills**
+
+Athletics 55, Endurance 45, Melee (Brawling) 40
+
+#### **Traits**
+
+**Fly (100):** As the creature's Move, they can fly up to 100 yards, see page 358 for details
+
+**Size (Large):** See page 360 for implications of size
+
+*'Ayup, the fields certainly are lush 'round these parts, as it 'appens. It's the pegasi, or pegasuses, or whatever they're called. I need to procure no manure for fertiliser, it just drops from the 'eavens, like a sloppy, wet gift from Mother Rhya 'erself. Mind you, you don't wanna be standin' underneath a band of the beasts when they fly over. That can be messy. Really messy'*
 
 > — Berthold Bruner, Farmer and Pegasus-watcher
 
@@ -378,8 +404,6 @@ There are a number of species of trolls so you should feel free to customise the
 
 **Toughness Bonus:** 4
 
-without this Trait
-
 **Scales:** +2 AP
 
 #### **Skills**
@@ -394,7 +418,7 @@ Melee (Brawling) 40, Melee (Basic) 45, Endurance 55
 
 **Size (Large):** See page 360 for implications of size
 
-**Stupid:** Must pass an **Easy (+4 SL) Intelligence** Test before acting, unless they are directed by a creature
+**Stupid:** Must pass an **Easy (+4 SL) Intelligence** Test before acting, unless they are directed by a creature without this Trait
 
 #### **Optional Traits**
 
