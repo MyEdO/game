@@ -20,9 +20,9 @@
  * S'y ajoutent les formes qui n'ont ni `const` ni méthode pour se trahir : le DÉCLARATEUR SŒUR d'une
  * flèche (`const f = () => 1, PAR_ID = new Map(traits.map(…))`), l'IIFE de module
  * (`const M = (() => …)()`), la DÉSTRUCTURATION (`const [premier] = traits`), l'`export default`,
- * l'AFFECTATION NUE (`let M; M = new Map(…)`), et l'ACCESSEUR VIVANT RE-FIGÉ — appeler au niveau module
- * un accesseur issu de `memoParVersion`/`indexParId`/`indexParChamp` (`const OBJETS = trappingsInstanciables()`)
- * re-fige exactement ce que cet accesseur venait de dévier.
+ * l'AFFECTATION NUE (`let M; M = new Map(…)`), et l'ACCESSEUR VIVANT RE-FIGÉ : un appel au niveau module
+ * capture la valeur courante d'un accesseur mémoïsé (`const ENGINS = siegeEngines()`) ou d'une façade
+ * sans argument qui lit le catalogue du processus (`const OBJETS = trappingsInstanciables()`).
  *
  * Périmètre : tout `src/**` en `.ts(x)` NON-test. Vocabulaire IMPORTÉ du seam (`bindingsVivants`, dérivé
  * des littéraux `ARRAYS` et `OBJECTS` d'`overrides.ts`), des documents qui portent une clé de dataset
@@ -236,8 +236,8 @@ describe('#1692 — aucun index figé à l’import sur un dataset mutable', () 
   });
 
   it('CONTRÔLE POSITIF : l’ACCESSEUR VIVANT appelé au niveau module est re-figé — la classe née de #1692', () => {
-    // `trappingsInstanciables`/`oupsTable` sont des accesseurs RÉELS du dépôt (`memoParVersion`) : le
-    // vocabulaire les connaît parce qu'il les LIT sous `src/`, pas parce qu'ils sont nommés ici.
+    // `trappingsInstanciables` lit le catalogue du processus et `oupsTable` est mémoïsé par version.
+    // Le vocabulaire dérive les deux accesseurs de leurs déclarations sous `src/`.
     expect([...accesseursVivants()]).toContain('trappingsInstanciables');
     const vueRefigee = `import { trappingsInstanciables } from '../data';\nconst OBJETS = trappingsInstanciables().filter((t) => t.shape);\n`;
     expect(indexFiges('copie.ts', vueRefigee, parBinding)).toHaveLength(1);
@@ -247,6 +247,21 @@ describe('#1692 — aucun index figé à l’import sur un dataset mutable', () 
     expect(indexFiges('copie.ts', captureNue, parBinding)).toHaveLength(1);
     const dansUnCorps = `import { trappingsInstanciables } from '../data';\nexport const f = () => trappingsInstanciables().filter((t) => t.shape);\n`;
     expect(indexFiges('copie.ts', dansUnCorps, parBinding)).toEqual([]);
+  });
+
+  it('distingue la capture d’une façade du processus d’une lecture de catalogue en valeur', () => {
+    const chemin = 'src/engine/copie.ts';
+    const facade = `import { catalogueDuProcessus as catalogueCourant } from '../data/catalogueDuProcessus.ts';
+const lire = (): TrappingData[] => collectionDuCatalogue('trappings', catalogueCourant());
+const objets = lire();`;
+    expect(indexFiges(chemin, facade, parBinding)).toHaveLength(1);
+    const homonyme = facade.replace('../data/catalogueDuProcessus.ts', './autre');
+    expect(indexFiges(chemin, homonyme, parBinding)).toEqual([]);
+    const enValeur = `import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
+const objets = trappingsInstanciables(cat);`;
+    expect(indexFiges(chemin, enValeur, parBinding)).toEqual([]);
+    const argument = facade.replace('= ():', '= (cat = catalogueCourant()):');
+    expect(indexFiges(chemin, argument, parBinding)).toEqual([]);
   });
 
   it('CE QUE LA GARDE NE VOIT PAS est MESURÉ, pas supposé (cf. en-tête)', () => {
