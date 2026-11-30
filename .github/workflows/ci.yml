@@ -102,7 +102,7 @@ jobs:
         run: npm run typecheck
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:perimetre
-      - if: ${{ !contains(steps.prologue.outputs.sautees, ' raw:check-code-refs ') && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:check-code-refs
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:reconcile
@@ -135,7 +135,7 @@ jobs:
         run: npm run test:raw
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' raw:check-refs ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:check-refs
-      - if: ${{ !contains(steps.prologue.outputs.sautees, ' raw:check-code-refs ') && !cancelled() && steps.prologue.outcome == 'success' }}
+      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:check-code-refs
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' raw:check-ancres ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:check-ancres
