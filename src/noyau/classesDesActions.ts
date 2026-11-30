@@ -11,7 +11,7 @@
  * (`netOwnership.ROUTES`) et que tout autre siège se voit refuser avant tout effet (`refusDeLIntention`, #5287) ; `monde`
  * = la décision de groupe qui n'appartient à aucun combattant, que joue le siège du monde (`worldSeat`), hôte ou invité,
  * et que tout autre siège se voit refuser avant tout effet (`refusDeLIntention`, #4813) ; `hôte` = l'administration de la
- * partie (attribution des sièges) ; `local` = état d'écran du client, jamais un intent. La
+ * partie (attribution des sièges, contenu du projet) ; `local` = état d'écran du client, jamais un intent. La
  * machinerie (`MachinerieDuNoyau`) n'est pas un verbe et n'a pas de classe (#3370).
  */
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -130,6 +130,8 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   designerLeSupport: 'local',
   // ── Sièges de la coop : l'attribution des héros, des emplacements et du rôle MJ (`noyau/sieges.ts`) ──────────
   affecterLeHerosAuSiege: 'hôte', affecterLEmplacementAuSiege: 'hôte', affecterLeSiegeMJ: 'hôte',
+  // L'état propre du projet, que la save de l'hôte garde (`noyau/contenuDuProjet.ts`).
+  poserLeContenuDuProjet: 'hôte',
   // L'armement d'une intention, verbe de la barre : n'écrit que `localIntent`, l'état local de l'émetteur.
   armerLIntention: 'local',
 } as const satisfies TableDesClasses;

@@ -174,10 +174,10 @@ describe('forme persistée — ce que le chargement lit', () => {
     expect(snapshotSave({ ...etatInitialDuJeu(), scene: null }, '2026').sceneLabel).toBe('Sans scène');
   });
   it('objet malformé / version absente → autre format', () => {
-    expect(lireSave('null')).toBe('autreFormat');
-    expect(lireSave('"pas un objet"')).toBe('autreFormat');
-    expect(lireSave(JSON.stringify({ savedAt: 'x', data: {} }))).toBe('autreFormat'); // version absente
-    expect(lireSave(JSON.stringify({ version: 66, savedAt: 'x', data: {} }))).toBe('autreFormat'); // version numérique
+    expect(lireSave('null', null)).toBe('autreFormat');
+    expect(lireSave('"pas un objet"', null)).toBe('autreFormat');
+    expect(lireSave(JSON.stringify({ savedAt: 'x', data: {} }), null)).toBe('autreFormat'); // version absente
+    expect(lireSave(JSON.stringify({ version: 66, savedAt: 'x', data: {} }), null)).toBe('autreFormat'); // version numérique
   });
 });
 

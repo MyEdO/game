@@ -52,7 +52,7 @@ describe('une lecture ne forge aucun id (#2907)', () => {
   });
 
   it('le lancement d’un scénario : chaque id consommé depuis la partie neuve est porté par l’état', () => {
-    const r = rejouer(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), []);
+    const r = rejouer(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), []);
     try {
       const consommes = r.partie.etat().prochainId - 1;
       const portes = new Set<number>();
