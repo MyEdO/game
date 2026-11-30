@@ -25,6 +25,7 @@ import { dayPhase, toDate } from '../engine/clock';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDeLaPartie } from './contenu';
+import { formeDuCombattant, porteeDuCombattant } from '../noyau/apparence/combattant';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -69,6 +70,23 @@ describe('projection d’une bête-compagnon (#4804)', () => {
       const pion = vue.combat!.voisins.liste.find((c) => c.id === chien.uid);
       const pos = banc.getState().battle!.combatants.find((c) => c.id === chien.uid)!.pos!;
       expect(pion).toMatchObject({ camp: 'heros', horsCombat: false, pos: [pos.x, pos.y, pos.z ?? 0] });
+    } finally {
+      banc.abandonner();
+    }
+  });
+
+  it('publie la forme du corps et la portée de chaque combattant telles que les lisent les lecteurs du noyau (#5410)', () => {
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'ratier', label: 'R', seed: 1 });
+    const banc = ouvrirLeBanc({ etat: { party: [hero] } });
+    try {
+      banc.getState().lancerLaScene(testScene());
+      banc.getState().lancerLeCombat('enc-mutants');
+      const vue = projeter(banc.getState(), 0, 0, { autres: 100, offres: 100, cibles: 100, gestes: 100, entites: 100 });
+      const combattants = banc.getState().battle!.combatants.filter((c) => vue.combat!.voisins.liste.some((p) => p.id === c.id));
+      expect(combattants.some((c) => formeDuCombattant(c)?.corps)).toBe(true);
+      for (const c of combattants) {
+        expect(vue.combat!.voisins.liste.find((p) => p.id === c.id), c.id).toMatchObject({ forme: formeDuCombattant(c), portee: porteeDuCombattant(c) });
+      }
     } finally {
       banc.abandonner();
     }

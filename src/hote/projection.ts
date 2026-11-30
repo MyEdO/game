@@ -19,6 +19,7 @@ import {
   offresDeLActif,
   validTargets,
   endTurnArmed,
+  formeDuCombattant,
   porteeDuCombattant,
   vehiculeDuCombattant,
   gestesDExploration,
@@ -71,6 +72,7 @@ import {
   type GesteDuNoyau,
   type Jeu,
   type JetEnVue,
+  type FormeDuCombattant,
   type Offre,
   type PorteeDeComposition,
   type Pt,
@@ -95,6 +97,8 @@ export interface CombattantProjete {
   horsCombat: boolean;
   /** Ce qu'il porte (`porteeDuCombattant`) ; `null` : son espèce n'a aucune race de rendu. */
   portee: PorteeDeComposition | null;
+  /** La forme de son corps (`formeDuCombattant`) ; `null` : son espèce n'a aucun plan de bestiaire, ou y est omise. */
+  forme: FormeDuCombattant | null;
   /** Le véhicule ou l'engin qu'il est (`vehiculeDuCombattant`) ; `null` : ni l'un ni l'autre. */
   vehicule: VehiculeDuCombattant | null;
   /** Le côté de l'empreinte de son corps, en cases (`footprintN` : 2 pour un Grand). */
@@ -299,6 +303,7 @@ function combattant(etat: Jeu, c: Combatant, actif: Combatant | undefined): Comb
     etats: c.conditions.map((e) => ({ id: e.id, valeur: e.value })),
     horsCombat: horsCombat(c),
     portee: porteeDuCombattant(c),
+    forme: formeDuCombattant(c),
     vehicule: vehiculeDuCombattant(c, capEnCombat(etat, c.id)),
     empreinte: footprintN(c),
     creature: c.creatureId ?? null,
