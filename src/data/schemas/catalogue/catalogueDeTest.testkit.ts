@@ -3,6 +3,8 @@
  * comme une collection vide (`entreeDe`).
  */
 import type { EntreeVivante } from '../datasets';
+import { idDe, type Id, type PorteeLocale, type TypeEntite } from '../grammaire/ref';
+import { jugerSousCatalogue } from './references';
 import { composer, type Catalogue } from './catalogue';
 
 /** Un document déclaré par une suite : ses entrées nomment leurs propres ids (`EntreeVivante`). */
@@ -31,3 +33,13 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
   { type: 'reglesOptionnelles', id: 'combat-aa-blessures', label: 'Blessures & Critiques (Aux Armes)', ref: 'AA 07 l.1-185',
     group: 'Combat', kind: 'mode', default: 'ldb', options: ['ldb', 'aa'] },
 ];
+
+/** Portée qu'aucun objet n'ouvre (`ouvrirPortees`) : sa feuille admet un id absent du registre sans le juger. */
+const IDS_DE_FIXTURE = { collection: 'ids', catalogue: 'ids de fixture' } as const satisfies PorteeLocale;
+
+/** L'id `id` de `type`, de sa `sousListe` s'il en nomme une, tel que la donnée PARSÉE le porte (`Id<type, sousListe>`),
+ *  pour une FIXTURE : frappé par la porte zod (`idDe`), feuille à portée hors de tout ouvreur — un id de fixture absent
+ *  du registre y est admis, un id présent y reste jugé. */
+export const idDeFixtureSousCatalogue = <T extends TypeEntite, S extends string | undefined = undefined>(
+  type: T, id: string, sousListe: S | undefined, cat: Catalogue,
+): Id<T, S> => jugerSousCatalogue(cat, () => idDe(type, sousListe, { portee: IDS_DE_FIXTURE }).parse(id));

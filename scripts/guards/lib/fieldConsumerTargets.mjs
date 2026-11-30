@@ -38,7 +38,7 @@ export const CIBLES_DE_GRAMMAIRE = [
   { schema: valeurs.castingNumberModSchema, type: 'CastingNumberMod', home: 'src/engine/castingNumber.ts' },
   { schema: valeurs.countSpecSchema, type: 'CountSpec', home: 'src/data/schemas/grammaire/valeurs.ts' },
   { schema: reference.trappingRefSchema, type: 'TrappingRef', home: 'src/data/schemas/grammaire/reference.ts' },
-  { schema: talentDEspece, type: 'AdvancementRef', home: 'src/data/index.ts' },
+  { schema: talentDEspece, type: 'AdvancementRef', home: 'src/data/schemas/catalogue/libelles.ts' },
   { schema: valeurs.entityAppearanceSchema, type: 'EntityAppearance', home: 'src/engine/authoringAppearance.ts' },
   { schema: mecanique.flowTestSchema, type: 'FlowTest', home: 'src/engine/flowCore.ts' },
   ...formesMecaniquesNommees.values(),
