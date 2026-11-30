@@ -10,6 +10,7 @@ import { modeleDe } from './modeleDeProgression';
 import { statusBudgetBrass, type Status } from './money';
 import { decalerLeStatut, statutTenu, type PorteurDeStatut } from './social';
 import { semainesCompletes } from './clock';
+import { effetActif } from './conditions';
 
 /** Ce qu'une dépense paie, et s'il compte au train de vie. LDB 57 l.30-36 ; LDB 23 l.15-17 */
 export const MOTIFS_DE_DEPENSE = {
@@ -105,7 +106,7 @@ function distanceABronzeZero(statut: Status): number {
 
 /** Points de Standing perdus par `h`. */
 export function pointsPerdus(h: Pick<Combatant, 'activeEffects'>): number {
-  const statusMod = h.activeEffects?.find((e) => e.effectId === EFFET_DES_APPARENCES)?.statusMod;
+  const statusMod = effetActif(h, EFFET_DES_APPARENCES)?.statusMod;
   return statusMod ? -statusMod : 0;
 }
 
@@ -114,7 +115,8 @@ export function effetsApresLaSemaine(h: Pick<Combatant, 'career' | 'careerLevel'
   const n = pointsPerdus(h);
   const m = tenue ? Math.max(0, n - 1) : Math.min(distanceABronzeZero(statutTenu(h)), n + 1);
   if (m === n) return null;
-  const autres = (h.activeEffects ?? []).filter((e) => e.effectId !== EFFET_DES_APPARENCES);
+  const actuel = effetActif(h, EFFET_DES_APPARENCES);
+  const autres = (h.activeEffects ?? []).filter((e) => e !== actuel);
   if (!m) return autres;
   return [...autres, {
     label: t('trainDeVie.effet'), effectId: EFFET_DES_APPARENCES, source: { kind: 'regle', id: 'statut' },
