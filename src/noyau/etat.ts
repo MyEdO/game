@@ -1,5 +1,6 @@
 import type { DocumentRemis } from './campagne';
 import type { PlayerText } from '../i18n/playerText';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { Cadence } from '../engine/cadence';
 import type { Formula } from '../engine/ops';
@@ -499,6 +500,10 @@ export interface EtatDeJeu {
   /** Le format du contenu de projet que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; `null` : un jeu sans contenu de projet. MyEdO/game#5300 */
   formatDuContenu: string | null;
+  /** Le critère de succession d'un patron mort que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
+   *  (`ouvrirAuGroupe`) : son meilleur Homme de main vivant lui succède (`patronsTombes`, `transitionDuJeu.ts`) ;
+   *  `null` : le patron mort garde ses Hommes de main. LDB 75 l.11 ; MyEdO/game#5276 */
+  successionDuPatron: SujetDuJet | null;
   /** L'état propre du projet (`poserLeContenuDuProjet`), au `formatDuContenu` du jeu, que la save garde et que la
    *  lecture d'une save juge à son format (`lireSave`) ; `null` tant que le projet n'en a posé aucun. MyEdO/game#5300 */
   contenuDuProjet: ContenuDuProjet | null;
@@ -931,6 +936,7 @@ export function etatInitialDuJeu(): EtatDeJeu {
     party: [],
     tailleDuGroupe: 0,
     formatDuContenu: null,
+    successionDuPatron: null,
     contenuDuProjet: null,
     compagnies: [],
     compagnieDuGroupe: null,
