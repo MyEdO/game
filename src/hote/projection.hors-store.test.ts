@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
-import { projeter } from './projection';
+import { projeter, terrainEnVue } from './projection';
 import { porteurDObjetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { frenzyTarget } from '../noyau/combatFlow';
 import type { Combatant } from '../engine/types';
@@ -239,5 +239,22 @@ describe('projection de l’interlude', () => {
     const vue = projeter(banc.getState(), 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
     expect(vue.interlude).toMatchObject({ semaines: 1, heros: [{ id }] });
     expect(vue.interlude).toEqual(interludeEnVue(banc.getState()));
+  });
+});
+
+describe('le terrain en vue (`terrainEnVue`)', () => {
+  it('ne montre que les décors de la couche du groupe, sur une scène à étages', () => {
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'fenetre-ecuries', { graine: 1 }), () => {});
+    try {
+      const etat = partie.etat();
+      const z = etat.partyPos.z ?? 0;
+      const ailleurs = etat.scene!.entities.filter((e) => e.kind === 'prop' && (e.z ?? 0) !== z);
+      expect(ailleurs.length).toBeGreaterThan(0);
+      const { decors } = terrainEnVue(etat);
+      expect(decors.length).toBeGreaterThan(0);
+      expect(decors.filter((d) => d.pos[2] !== z)).toEqual([]);
+    } finally {
+      partie.fermer();
+    }
   });
 });

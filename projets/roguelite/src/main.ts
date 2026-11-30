@@ -12,7 +12,7 @@ import { poserLesTextures } from './kit';
 import { ajusterLaScene, choisirLaTaille, type Taille } from './ui/ecran';
 import { panneauDeService, type Emplacement } from './ui/services';
 import {
-  ajusterLesTableaux,
+  ajusterLeFond,
   ecranDeLExpedition,
   ecranDuHameau,
   NOM_DE_SALLE,
@@ -30,7 +30,7 @@ const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => r
 type Panneau = { type: 'batiment'; id: J.IdBatiment } | { type: 'heros'; id: string; onglet: Onglet | null } | { type: 'depart'; dest: string; choix: Set<string> } | { type: 'chronique' };
 let etat: J.Etat;
 let panneau: Panneau | null = null;
-type Recit = { type: 'recit'; recit: J.RecitDeSalle; ruban: string; vignette: Vignette; surTitre: string; terrain: string };
+type Recit = { type: 'recit'; recit: J.RecitDeSalle; ruban: string; vignette: Vignette; surTitre: string; destination: string };
 let ouvert: Recit | { type: 'reset' } | { type: 'reglages' } | null = null;
 /** Le récit de la dernière salle de l'expédition en cours, qu'on rouvre pour relire ses lignes et revoir son combat. */
 let derniereSalle: Recit | null = null;
@@ -69,13 +69,13 @@ function agir(f: () => string | null | void) {
 function raconterLAction(action: J.ActionDeSalle, herosId?: string) {
   const x = etat.expedition!;
   const type = x.salles[x.index].type;
-  const terrain = x.destination;
+  const destination = x.destination;
   const route = `${J.destinationCourante(etat)!.nom} · salle ${x.index + 1} sur ${x.salles.length}`;
   const r = J.agirDansLaSalle(etat, action, herosId);
   if (typeof r === 'string') return toast(r);
   choixDAction = null;
   J.sauver(etat);
-  derniereSalle = { type: 'recit', recit: r, ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], surTitre: J.salleAChoisir(etat) || r.combatAVenir ? route : `${route} franchie`, terrain };
+  derniereSalle = { type: 'recit', recit: r, ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], surTitre: J.salleAChoisir(etat) || r.combatAVenir ? route : `${route} franchie`, destination };
   ouvert = derniereSalle;
   rendre();
 }
@@ -101,7 +101,7 @@ function rendre() {
     else { pano.scrollLeft = (pano.scrollWidth - pano.clientWidth) * 0.42; panoramaCentre = true; }
   }
   ajusterLaScene();
-  ajusterLesTableaux();
+  ajusterLeFond();
   gloserDans($('#jeu'));
 }
 
@@ -202,20 +202,20 @@ function demarrer(): void {
         ouvert = null;
         choixDAction = null;
         const x = etat.expedition;
-        const terrain = x.destination;
+        const destination = x.destination;
         const type = x.salles[x.index].type;
         const surTitre = `${J.destinationCourante(etat)!.nom} · salle ${x.index + 1} sur ${x.salles.length} franchie`;
         const recit = J.avancer(etat);
         J.sauver(etat);
         if (!recit) return rendre();
-        derniereSalle = { type: 'recit', recit, ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], surTitre, terrain };
+        derniereSalle = { type: 'recit', recit, ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], surTitre, destination };
         const montrer = () => { ouvert = derniereSalle; rendre(); };
         if (!recit.combat) return montrer();
         rendre();
         // Une victoire se clôt à son issue, qui dit le butin ; une mort, une déroute, une retraite ou le maître vaincu se
         // racontent ensuite au carton.
         const raconter = !!recit.fin || recit.lignes.length > 1;
-        return ouvrirLeRejeu(recit.combat, recit.fin ? '' : recit.lignes[0], raconter ? montrer : rendre, terrain, etat.roster);
+        return ouvrirLeRejeu(recit.combat, recit.fin ? '' : recit.lignes[0], raconter ? montrer : rendre, destination, etat.roster);
       }
       case 'action': {
         const action = k as J.ActionDeSalle;
@@ -234,24 +234,24 @@ function demarrer(): void {
         if (typeof r === 'string') return toast(r);
         choixDAction = null;
         J.sauver(etat);
-        ouvert = { type: 'recit', recit: r, ruban: J.SOIN_EN_ROUTE.libelle, vignette: VIGNETTE_DE_SALLE.camp, surTitre: J.destinationCourante(etat)!.nom, terrain: etat.expedition!.destination };
+        ouvert = { type: 'recit', recit: r, ruban: J.SOIN_EN_ROUTE.libelle, vignette: VIGNETTE_DE_SALLE.camp, surTitre: J.destinationCourante(etat)!.nom, destination: etat.expedition!.destination };
         return rendre();
       }
       case 'revoir': {
         if (ouvert?.type !== 'recit' || !ouvert.recit.combat) return;
         const m = ouvert;
         ouvert = null; rendre();
-        return ouvrirLeRejeu(m.recit.combat!, '', () => { ouvert = m; rendre(); }, m.terrain, etat.roster);
+        return ouvrirLeRejeu(m.recit.combat!, '', () => { ouvert = m; rendre(); }, m.destination, etat.roster);
       }
       case 'rentrer': {
         if (!etat.expedition) return;
         panneau = null;
         choixDAction = null;
-        const terrain = etat.expedition.destination;
+        const destination = etat.expedition.destination;
         const surTitre = J.destinationCourante(etat)!.nom;
         const lignes = J.rentrer(etat, false);
         J.sauver(etat);
-        ouvert = { type: 'recit', recit: { titre: 'Retour au hameau', lignes }, ruban: 'Retour', vignette: 'retour', surTitre, terrain };
+        ouvert = { type: 'recit', recit: { titre: 'Retour au hameau', lignes }, ruban: 'Retour', vignette: 'retour', surTitre, destination };
         return rendre();
       }
       case 'attendre': return agir(() => J.attendreUneSemaine(etat));
@@ -275,7 +275,7 @@ function demarrer(): void {
   window.addEventListener('resize', () => {
     mettreALEchelle();
     ajusterLaScene();
-    ajusterLesTableaux();
+    ajusterLeFond();
     const pano = document.querySelector<HTMLElement>('.panorama');
     if (pano) pano.scrollLeft = (pano.scrollWidth - pano.clientWidth) * 0.42;
   });

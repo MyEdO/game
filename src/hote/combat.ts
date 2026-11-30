@@ -3,14 +3,14 @@
  * `areneDuCombat` en pose l'arène par la couture du noyau (`arena`, `avecRencontres`), que le projet fait entrer dans
  * sa partie ; `jouerLeCombat` joue la rencontre de bout en bout en cadence automatique par la couture de la rencontre
  * (`jouerLaRencontre`). L'hôte ne résout aucune règle : il relève à chaque résultat le plateau projeté
- * (`plateauEnVue`), les coups et le journal, pour le rejeu.
+ * (`plateauEnVue`), le terrain connu (`terrainEnVue`), les coups et le journal, pour le rejeu.
  */
 import {
   arena, avecRencontres, EVT, ligneDuCoup, porteurEnVue,
   type AuthoredEnemy, type ChargeDAttaque, type FlowDeScene, type Combatant, type EntreeDuJournal, type ResultatDeLAppel, type Scene,
 } from '../noyau/index';
 import type { PartieAuGroupe } from './partie';
-import { ordreEnVue, plateauEnVue, type CombattantProjete } from './projection';
+import { ordreEnVue, plateauEnVue, terrainEnVue, type CombattantProjete, type TerrainEnVue } from './projection';
 import { jouerLaRencontre, type EcouteDeLaRencontre, type LotAuSol, type RencontreClose } from './rencontre';
 
 /** Un coup tel que le noyau l'annonce au rendu (`EVT.ANIM_ATTACK`, `ChargeDAttaque`) : `sort`, l'id du sort lancé ;
@@ -19,9 +19,10 @@ import { jouerLaRencontre, type EcouteDeLaRencontre, type LotAuSol, type Rencont
 export interface Coup { de: string; vers: string; genre: 'melee' | 'distance' | 'creature' | 'spell'; touche: boolean; blessures: number; critique: boolean; defense: 'parade' | 'esquive' | 'aucune'; sort?: string; ligne?: string }
 /** Un État qu'un combattant gagne pendant le pas (`etatGagne` de la partie). */
 export interface EtatGagne { porteur: string; etat: string }
-/** Un pas du rejeu : les entrées du journal du combat, le plateau projeté, les coups portés, l'actif et l'ordre du
- *  round tels que le groupe les voit (`ordreEnVue`), l'actif `null` hors de sa vue. */
-export interface Pas { journal: EntreeDuJournal[]; plateau: CombattantProjete[]; round: number; coups: Coup[]; etats: EtatGagne[]; actif: string | null; ordre: string[] }
+/** Un pas du rejeu : les entrées du journal du combat, le plateau projeté, le terrain connu (`terrainEnVue`, l'objet du
+ *  pas précédent tant qu'il ne change pas), les coups portés, l'actif et l'ordre du round tels que le groupe les voit
+ *  (`ordreEnVue`), l'actif `null` hors de sa vue. */
+export interface Pas { journal: EntreeDuJournal[]; plateau: CombattantProjete[]; terrain: TerrainEnVue; round: number; coups: Coup[]; etats: EtatGagne[]; actif: string | null; ordre: string[] }
 export interface IssueDuCombat {
   issue: 'victoire' | 'defaite' | 'impasse';
   pas: Pas[];
@@ -35,9 +36,6 @@ export interface IssueDuCombat {
   destinDepense: Record<string, number>;
   /** Les héros que la rencontre a mis hors d'elle vivants, par leur raison (`RencontreClose.sorties`), vide en impasse. */
   sorties: RencontreClose['sorties'];
-  /** Les dimensions de la scène du combat, en cases. */
-  largeur: number;
-  hauteur: number;
 }
 
 /** Le coup d'une `ChargeDAttaque` : une arme ou une créature touche (`AttackResult.hit`) ; un sort à projectile touche
@@ -58,12 +56,14 @@ function coupDe(a: ChargeDAttaque): Coup {
 export type Adversaire = AuthoredEnemy extends infer E ? (E extends unknown ? Omit<E, 'pos'> : never) : never;
 
 /** Ce qu'un projet décrit d'un combat : l'effectif du groupe, ses adversaires, la lumière de la scène (id d'un
- *  `lightLevels`, posé en `ambientLight` ; sans elle, l'arène suit l'horloge), et ce que la victoire octroie
- *  (`onVictory` de la rencontre, que l'écran de victoire relève, `PendingVictory`). */
+ *  `lightLevels`, posé en `ambientLight` ; sans elle, l'arène suit l'horloge), son terrain (id d'un terrain ; sans lui,
+ *  celui de l'arène, `arena`), et ce que la victoire octroie (`onVictory` de la rencontre, que l'écran de victoire
+ *  relève, `PendingVictory`). */
 export interface CampsDuCombat {
   effectif: number;
   adversaires: readonly Adversaire[];
   lumiere?: string;
+  terrain?: string;
   victoire?: FlowDeScene;
 }
 
@@ -75,10 +75,10 @@ const ECART = 10;
 /** L'arène d'un combat des `camps`, à leur mesure, et sa rencontre (`RENCONTRE_DE_L_ARENE`) : les adversaires en ligne
  *  au nord, tournés vers le sud ; le noyau pose le groupe dans son ordre en file depuis son départ
  *  (`formationDeCombat`), que l'arène tourne vers eux, le premier du groupe en tête. */
-export function areneDuCombat({ effectif, adversaires, lumiere, victoire }: CampsDuCombat): Scene {
+export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoire }: CampsDuCombat): Scene {
   const largeur = Math.max(6, Math.max(effectif, adversaires.length) * 2);
   const hauteur = ECART + effectif + 2;
-  const scene = arena({ id: 'arene', label: 'Rencontre', w: largeur, h: hauteur, heroStart: { x: Math.floor(largeur / 2) + 1, y: ECART + 1 } });
+  const scene = arena({ id: 'arene', label: 'Rencontre', w: largeur, h: hauteur, terrain, heroStart: { x: Math.floor(largeur / 2) + 1, y: ECART + 1 } });
   return avecRencontres(lumiere ? { ...scene, ambientLight: lumiere } : scene, [{
     id: RENCONTRE_DE_L_ARENE,
     enemies: adversaires.map((a, i) => ({ ...a, pos: { x: 1 + Math.round((i + 0.5) * (largeur - 2) / adversaires.length - 0.5), y: 1 }, facing: a.facing ?? 'S' }) as AuthoredEnemy),
@@ -92,9 +92,7 @@ export function areneDuCombat({ effectif, adversaires, lumiere, victoire }: Camp
  * ses États. `choisir` répond aux choix sans défaut (`EcouteDeLaRencontre`).
  */
 export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], choisir?: EcouteDeLaRencontre['choisir']): IssueDuCombat {
-  const depart = o.partie.etat();
-  const groupe = structuredClone(depart.party);
-  const { w: largeur, h: hauteur } = depart.scene!.dimensions;
+  const groupe = structuredClone(o.partie.etat().party);
   let coups: Coup[] = [];
   let etats: EtatGagne[] = [];
   const pas: Pas[] = [];
@@ -110,10 +108,12 @@ export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppe
     const tour = b.order[b.turn];
     const actif = tour !== undefined && porteurEnVue(e, tour) ? tour : null;
     const precedent = pas[pas.length - 1];
-    const memePlateau = precedent && precedent.actif === actif && JSON.stringify(precedent.plateau) === JSON.stringify(plateau);
+    const vu = terrainEnVue(e);
+    const terrain = precedent && JSON.stringify(precedent.terrain) === JSON.stringify(vu) ? precedent.terrain : vu;
+    const memePlateau = precedent && precedent.actif === actif && precedent.terrain === terrain && JSON.stringify(precedent.plateau) === JSON.stringify(plateau);
     if (memePlateau && journal.length === 0 && coups.length === 0 && etats.length === 0) return;
     if (memePlateau && precedent.journal.length === 0 && precedent.coups.length === 0) { precedent.journal.push(...journal); precedent.coups.push(...coups); precedent.etats.push(...etats); }
-    else pas.push({ journal, plateau, round: b.round, coups, etats, actif, ordre: ordreEnVue(e) });
+    else pas.push({ journal, plateau, terrain, round: b.round, coups, etats, actif, ordre: ordreEnVue(e) });
     coups = [];
     etats = [];
   };
@@ -129,6 +129,6 @@ export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppe
       releve();
     },
   });
-  if (r.issue === 'impasse') return { issue: 'impasse', pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, largeur, hauteur };
-  return { issue: r.issue, pas, groupe: r.groupe, auSol: r.auSol, morts: r.groupe.filter((c) => c.dead).map((c) => c.id), destinDepense: r.destinDepense, sorties: r.sorties, largeur, hauteur };
+  if (r.issue === 'impasse') return { issue: 'impasse', pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {} };
+  return { issue: r.issue, pas, groupe: r.groupe, auSol: r.auSol, morts: r.groupe.filter((c) => c.dead).map((c) => c.id), destinDepense: r.destinDepense, sorties: r.sorties };
 }

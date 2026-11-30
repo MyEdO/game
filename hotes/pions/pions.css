@@ -1,0 +1,7 @@
+/* Le plateau des pions (`plateau.ts`, `rejeu.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus. */
+.plateau { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.plateau-sol { position: absolute; display: block; overflow: visible; }
+.pions { position: absolute; left: 0; top: 0; }
+.pion { position: absolute; width: 100px; height: 150px; transform: scale(var(--s, 1)); transform-origin: 50px 130px; transition: left .45s ease, top .45s ease; }
+.pion .figurine { width: 100%; height: 100%; overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .pion { transition: none; } }
