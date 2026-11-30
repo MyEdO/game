@@ -438,7 +438,7 @@ ATTRIBUÉE ; sa finalisation régénère alors les stocks de sites (\`npm run st
 manuelle d'un lot amorcé se reprend sans nouvelle fusion. Les miroirs de configuration seuls sont commis ;
 une sortie par clé doit conserver le reste de son texte de HEAD. La base finalisée évite de remesurer les
 stocks à chaque reprise ; un stock resali reste contrôlé. Un refus sans conflit reste rouge ; une PR éjectée par une course de file
-ANNULÉE se redemande sur la même tête, sans fusion, dans la même borne ; un run neuf rotationne le log
+ANNULÉE sans job rouge se redemande sur la même tête, sans fusion, dans la même borne ; un run neuf rotationne le log
 précédent en \`<branche>.<AAAAMMJJ-HHMMSS>.log\` (péremption 7 jours) — ce n'est pas une archive, le
 \`npm ci\` d'\`ops:chantier\` efface \`node_modules/.cache/\`.
 
