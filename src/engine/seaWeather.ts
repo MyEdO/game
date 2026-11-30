@@ -29,6 +29,9 @@
  */
 import type { z } from 'zod';
 import { seaWeather, type SeaWeatherData } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { garanti } from '../lib/garanti';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { directionDeLaRoseSchema, windAspectSchema } from '../data/schemas/defs/sea-weather';
 import type { MeteoImposee } from '../data/schemas/grammaire/valeurs';
 import { deDeLaTableTiree, findTableEntry } from './tables';
@@ -80,7 +83,6 @@ function ficheMer<T extends { id: string }>(volet: string, liste: readonly T[], 
 export const precipitationDef = (id: string): PrecipitationDef => ficheMer('precipitations', DATA.precipitations, id);
 export const temperatureDef = (id: string): TemperatureDef => ficheMer('temperatures', DATA.temperatures, id);
 export const visibilityDef = (id: string): VisibilityDef => ficheMer('visibilites', DATA.visibilites, id);
-export const windForceLabel = (id: string): string => ficheMer('vents', DATA.vents, id).label;
 export const AFFALER_RULES = DATA.affaler;
 
 /** Les axes qu'une météo imposée fixe, en ids (`SeaWeather`). PUR. */
@@ -93,13 +95,16 @@ export function axesImposes(m: MeteoImposee): Partial<SeaWeather> {
   };
 }
 
-/** Libellé compact d'une météo (journal / recap), ou des seuls axes qu'une météo imposée fixe. */
-export function seaWeatherLabel(w: Partial<SeaWeather>): string {
+/** MDG 13 l.162–170 */
+export function seaWeatherLabel(w: Partial<SeaWeather>, cat: Catalogue = catalogueDuProcessus()): string {
+  const id = w.precipitations || w.temperature || w.visibilite || w.vent;
+  if (!id) return '';
+  const donnees = garanti(cat['sea-weather.json'], id, 'document sea-weather.json');
   return [
-    w.precipitations && precipitationDef(w.precipitations).label,
-    w.temperature && temperatureDef(w.temperature).label,
-    w.visibilite && visibilityDef(w.visibilite).label,
-    w.vent && windForceLabel(w.vent),
+    w.precipitations && ficheMer('precipitations', donnees.precipitations, w.precipitations).label,
+    w.temperature && ficheMer('temperatures', donnees.temperatures, w.temperature).label,
+    w.visibilite && ficheMer('visibilites', donnees.visibilites, w.visibilite).label,
+    w.vent && ficheMer('vents', donnees.vents, w.vent).label,
   ].filter(Boolean).join(' · ');
 }
 
