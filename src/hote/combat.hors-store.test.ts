@@ -8,7 +8,7 @@ import { ouvrirLeLancement } from './partie';
 import { JEU_DE_TEST } from '../noyau/banc.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import type { CustomStatblock } from '../engine/statblock';
-import type { Combatant } from '../noyau/index';
+import type { Combatant, FlowDeScene } from '../noyau/index';
 
 /** Un brigand en statbloc d'auteur. */
 const BRIGAND: CustomStatblock = {
@@ -17,10 +17,10 @@ const BRIGAND: CustomStatblock = {
   traits: [{ id: 'arme', value: 7 }],
 };
 
-/** Joue le combat du `groupe` contre les `adversaires` sur leur arène sous la `lumiere`, à la graine `graine`, partie
- *  fermée ensuite. */
-function combattre(graine: number, groupe: Combatant[], adversaires: readonly Adversaire[], lumiere = 'jour'): IssueDuCombat {
-  const scene = areneDuCombat({ effectif: groupe.length, adversaires, lumiere });
+/** Joue le combat du `groupe` contre les `adversaires` sur leur arène sous la `lumiere`, ce que la `victoire` octroie, à
+ *  la graine `graine`, partie fermée ensuite. */
+function combattre(graine: number, groupe: Combatant[], adversaires: readonly Adversaire[], lumiere = 'jour', victoire?: FlowDeScene): IssueDuCombat {
+  const scene = areneDuCombat({ effectif: groupe.length, adversaires, lumiere, victoire });
   const o = ouvrirLeLancement({ graine, regles: {}, cadence: 'auto', desFixes: false }, JEU_DE_TEST, () => ({ party: groupe, scene, projet: null, combatDirect: RENCONTRE_DE_L_ARENE }), () => {});
   try {
     return jouerLeCombat(o, [o.lancement]);
@@ -58,6 +58,13 @@ describe('le combat d’une rencontre, capacité commune (#5200)', () => {
       expect(p.ordre.filter((id) => !enVue.has(id)), `round ${p.round} : l’ordre nomme un combattant hors de vue`).toEqual([]);
       if (p.actif !== null) expect(enVue.has(p.actif), `round ${p.round} : l’actif est hors de vue`).toBe(true);
     }
+  });
+
+  it('la victoire octroie au groupe ce que la rencontre porte (`onVictory`) : chaque héros gagne les PX donnés', () => {
+    const groupe = [heros('h1', 70, ['epee-batarde'], { xp: 10 }), heros('h2', 70, ['epee-batarde'], { xp: 0 })];
+    const issue = combattre(1, groupe, [{ creature: { id: 'jeune-gobelin' } }], 'jour', { kind: 'effet', effet: { type: 'giveXp', amount: 25 } });
+    expect(issue.issue).toBe('victoire');
+    expect(issue.groupe.map((c) => [c.id, c.xp])).toEqual([['h1', 35], ['h2', 25]]);
   });
 
   it('sans héros, deux camps de l’IA s’affrontent jusqu’à l’issue de la rencontre', () => {

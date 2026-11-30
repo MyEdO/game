@@ -26,13 +26,15 @@ export interface LotAuSol {
 }
 
 /** L'issue d'une rencontre close : son vainqueur, le groupe qu'elle rend (`Jeu.party`, ce qui ne vit que le temps de la
- *  rencontre levé), les lots que ses héros ont laissés au sol, et le Destin que chacun a perdu pendant elle (son `fate`
- *  d'avant moins celui d'après). */
+ *  rencontre levé), les lots que ses héros ont laissés au sol, le Destin que chacun a perdu pendant elle (son `fate`
+ *  d'avant moins celui d'après), et les héros qu'elle a mis hors d'elle vivants, par leur raison (`exitReason`, que la
+ *  levée efface), relevés à sa fin. */
 export interface RencontreClose {
   issue: 'victoire' | 'defaite';
   groupe: Combatant[];
   auSol: LotAuSol[];
   destinDepense: Record<IdDeHeros, number>;
+  sorties: Record<IdDeHeros, NonNullable<Combatant['exitReason']>>;
 }
 
 /** Une rencontre arrêtée avant son issue : la fenêtre qui tient la main n'a pas de geste attendu (un choix sans défaut,
@@ -87,6 +89,7 @@ export function jouerLaRencontre(o: PartieAuGroupe, recus: readonly ResultatDeLA
   };
   const horloge = horlogeVirtuelle((id) => recevoir(jetons.reprendre(id)), recus.flatMap(recevoir));
   let issue: RencontreClose['issue'] | null = null;
+  let sorties: RencontreClose['sorties'] = {};
   for (let n = 0; ; n++) {
     const reprises = horloge.vider();
     surVidage?.(reprises);
@@ -100,6 +103,7 @@ export function jouerLaRencontre(o: PartieAuGroupe, recus: readonly ResultatDeLA
           const apres = e.party.find((x) => x.id === h.id);
           return apres ? [[h.id, (h.fate ?? 0) - (apres.fate ?? 0)]] : [];
         })),
+        sorties,
       };
     }
     const fenetre = fenetreADessiner(e);
@@ -108,6 +112,7 @@ export function jouerLaRencontre(o: PartieAuGroupe, recus: readonly ResultatDeLA
     const choix = !attendu && tenue && choisir ? choisir(tenue, e) : null;
     if (!e.battle || !(attendu || choix) || n === PLAFOND_DE_GESTES) return { issue: 'impasse', fenetre: tenue?.cle ?? null };
     issue = e.battle.over;
+    if (issue) sorties = Object.fromEntries(e.battle.combatants.flatMap((c) => (c.kind === 'heros' && c.exitReason ? [[c.id, c.exitReason]] : [])));
     horloge.armer(recevoir(envoyerLIntention(partie, choix ?? (appelDuGeste(attendu!) as Intention))));
   }
 }

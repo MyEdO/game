@@ -7,11 +7,11 @@
  */
 import {
   arena, avecRencontres, EVT, ligneDuCoup, porteurEnVue,
-  type AuthoredEnemy, type ChargeDAttaque, type Combatant, type EntreeDuJournal, type ResultatDeLAppel, type Scene,
+  type AuthoredEnemy, type ChargeDAttaque, type FlowDeScene, type Combatant, type EntreeDuJournal, type ResultatDeLAppel, type Scene,
 } from '../noyau/index';
 import type { PartieAuGroupe } from './partie';
 import { ordreEnVue, plateauEnVue, type CombattantProjete } from './projection';
-import { jouerLaRencontre, type EcouteDeLaRencontre, type LotAuSol } from './rencontre';
+import { jouerLaRencontre, type EcouteDeLaRencontre, type LotAuSol, type RencontreClose } from './rencontre';
 
 /** Un coup tel que le noyau l'annonce au rendu (`EVT.ANIM_ATTACK`, `ChargeDAttaque`) : `sort`, l'id du sort lancé ;
  *  `ligne`, celle que le noyau rédige pour un coup d'arme (`ligneDuCoup`), seule à dire ce qui a porté le coup sur sa
@@ -33,6 +33,8 @@ export interface IssueDuCombat {
   morts: string[];
   /** Le Destin que chaque héros a perdu pendant la rencontre (`RencontreClose.destinDepense`), vide en impasse. */
   destinDepense: Record<string, number>;
+  /** Les héros que la rencontre a mis hors d'elle vivants, par leur raison (`RencontreClose.sorties`), vide en impasse. */
+  sorties: RencontreClose['sorties'];
   /** Les dimensions de la scène du combat, en cases. */
   largeur: number;
   hauteur: number;
@@ -55,12 +57,14 @@ function coupDe(a: ChargeDAttaque): Coup {
  *  pilotage), que l'arène place. */
 export type Adversaire = AuthoredEnemy extends infer E ? (E extends unknown ? Omit<E, 'pos'> : never) : never;
 
-/** Ce qu'un projet décrit d'un combat : l'effectif du groupe, ses adversaires, et la lumière de la scène (id d'un
- *  `lightLevels`, posé en `ambientLight` ; sans elle, l'arène suit l'horloge). */
+/** Ce qu'un projet décrit d'un combat : l'effectif du groupe, ses adversaires, la lumière de la scène (id d'un
+ *  `lightLevels`, posé en `ambientLight` ; sans elle, l'arène suit l'horloge), et ce que la victoire octroie
+ *  (`onVictory` de la rencontre, que l'écran de victoire relève, `PendingVictory`). */
 export interface CampsDuCombat {
   effectif: number;
   adversaires: readonly Adversaire[];
   lumiere?: string;
+  victoire?: FlowDeScene;
 }
 
 /** L'id de la rencontre de l'arène. */
@@ -71,7 +75,7 @@ const ECART = 10;
 /** L'arène d'un combat des `camps`, à leur mesure, et sa rencontre (`RENCONTRE_DE_L_ARENE`) : les adversaires en ligne
  *  au nord, tournés vers le sud ; le noyau pose le groupe dans son ordre en file depuis son départ
  *  (`formationDeCombat`), que l'arène tourne vers eux, le premier du groupe en tête. */
-export function areneDuCombat({ effectif, adversaires, lumiere }: CampsDuCombat): Scene {
+export function areneDuCombat({ effectif, adversaires, lumiere, victoire }: CampsDuCombat): Scene {
   const largeur = Math.max(6, Math.max(effectif, adversaires.length) * 2);
   const hauteur = ECART + effectif + 2;
   const scene = arena({ id: 'arene', label: 'Rencontre', w: largeur, h: hauteur, heroStart: { x: Math.floor(largeur / 2) + 1, y: ECART + 1 } });
@@ -79,6 +83,7 @@ export function areneDuCombat({ effectif, adversaires, lumiere }: CampsDuCombat)
   return avecRencontres(scene, [{
     id: RENCONTRE_DE_L_ARENE,
     enemies: adversaires.map((a, i) => ({ ...a, pos: { x: 1 + Math.round((i + 0.5) * (largeur - 2) / adversaires.length - 0.5), y: 1 }, facing: a.facing ?? 'S' }) as AuthoredEnemy),
+    ...(victoire ? { onVictory: victoire } : {}),
   }]);
 }
 
@@ -125,6 +130,6 @@ export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppe
       releve();
     },
   });
-  if (r.issue === 'impasse') return { issue: 'impasse', pas, groupe, auSol: [], morts: [], destinDepense: {}, largeur, hauteur };
-  return { issue: r.issue, pas, groupe: r.groupe, auSol: r.auSol, morts: r.groupe.filter((c) => c.dead).map((c) => c.id), destinDepense: r.destinDepense, largeur, hauteur };
+  if (r.issue === 'impasse') return { issue: 'impasse', pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, largeur, hauteur };
+  return { issue: r.issue, pas, groupe: r.groupe, auSol: r.auSol, morts: r.groupe.filter((c) => c.dead).map((c) => c.id), destinDepense: r.destinDepense, sorties: r.sorties, largeur, hauteur };
 }

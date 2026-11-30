@@ -17,6 +17,7 @@ import {
   VERBE_DE_VALIDATION,
   type Combatant,
   type FenetreDuJeu,
+  type FlowDeScene,
   type GesteDuJeu,
 } from '../../../../src/noyau';
 
@@ -90,10 +91,10 @@ function ramasser(avant: readonly Combatant[], apres: Combatant[], auSol: readon
 
 /** Joue le combat du `groupe` contre les créatures `ennemis` (ids du Bestiaire) à la graine `graine`, par la capacité
  *  commune de combat (`areneDuCombat`, `jouerLeCombat`) dans la partie ouverte (`ouvrirLaPartieAuto`), sous la lumière
- *  `lumiere` (id d'un `lightLevels`) : sans elle, le premier jour de l'arène tomberait de nuit. Le groupe vainqueur
- *  reprend ce qu'il a laissé au sol (`ramasser`). */
-export function combattreEnAuto(groupe: readonly Combatant[], ennemis: readonly string[], graine: number, lumiere = 'jour'): IssueDuCombat {
-  const scene = areneDuCombat({ effectif: groupe.length, adversaires: ennemis.map((id) => ({ creature: { id } })), lumiere });
+ *  `lumiere` (id d'un `lightLevels`) : sans elle, le premier jour de l'arène tomberait de nuit. La `victoire` octroie ce
+ *  qu'elle porte au groupe vainqueur, qui reprend ce qu'il a laissé au sol (`ramasser`). */
+export function combattreEnAuto(groupe: readonly Combatant[], ennemis: readonly string[], graine: number, lumiere = 'jour', victoire?: FlowDeScene): IssueDuCombat {
+  const scene = areneDuCombat({ effectif: groupe.length, adversaires: ennemis.map((id) => ({ creature: { id } })), lumiere, victoire });
   const o = ouvrirLaPartieAuto(graine, () => ({ party: groupe.map((h) => structuredClone(h)), scene, projet: null, combatDirect: RENCONTRE_DE_L_ARENE }));
   try {
     const issue = jouerLeCombat(o, [o.lancement], choixDuRoguelite);
