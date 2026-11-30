@@ -160,13 +160,26 @@ const lieuDuMembreSchema = z.strictObject({
   depuis: z.number(),
 });
 
+const sejourDeLaReserveSchema = lieuDuMembreSchema.extend({ jusqua: z.number() })
+  .refine(({ depuis, jusqua }) => depuis < jusqua);
+
+const lieuxDuMembreSchema = z.object({
+  lieu: lieuDuMembreSchema.nullable(),
+  sejoursPasses: z.array(sejourDeLaReserveSchema).min(1).optional(),
+}).refine(({ sejoursPasses = [], lieu }) => sejoursPasses.every((sejour, i) =>
+  (i === 0 || sejoursPasses[i - 1].jusqua <= sejour.depuis) && (!lieu || sejour.jusqua <= lieu.depuis)));
+
 /** Une scène de `data` (la courante, celles du paquet de campagne) est-elle refusée par la porte des scènes
- *  (`parseSceneDeProjet`), le lieu d'un membre de réserve par la sienne (`lieuDuMembreSchema`), ou une entité qu'une
+ *  (`parseSceneDeProjet`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), ou une entité qu'une
  *  instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const scenes = [...(data.scene ? [data.scene] : []), ...(data.campaignDoc?.scenes ?? [])];
-  const lieux = (data.compagnies ?? []).flatMap((c) => c.reserve.flatMap((m) => (m.lieu ? [m.lieu] : [])));
-  if (!lieux.every((l) => parserSousCatalogue(lieuDuMembreSchema, l, cat).success)) return true;
+  const membres = (data.compagnies ?? []).flatMap((c) => c.reserve);
+  for (const membre of membres) {
+    const lieux = parserSousCatalogue(lieuxDuMembreSchema, membre, cat);
+    if (!lieux.success || (lieux.data.lieu && lieux.data.lieu.depuis > data.gameTime)
+      || lieux.data.sejoursPasses?.some(({ jusqua }) => jusqua > data.gameTime)) return true;
+  }
   const entites = Object.values(data.sceneInstances ?? {}).flatMap((m) => m.entitesChangees ?? []);
   if (!entites.every((e) => parserSousCatalogue(sceneEntitySchema, e, cat).success)) return true;
   try {
