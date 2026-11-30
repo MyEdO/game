@@ -40,7 +40,7 @@ const TOUT_POSITIONNE: Scene = {
     rect: { x: 2, y: 6, w: 1, h: 1 },
     flow: { kind: 'sequence', etapes: [
       { kind: 'effet', effet: { type: 'setDoor', x: 2, y: 3, side: 'N', open: true } },
-      { kind: 'effet', effet: { type: 'moveEntity', id: 'pnj', to: { x: 8, y: 8 } } },
+      { kind: 'effet', effet: { type: 'moveEntity', id: { id: 'pnj' }, to: { x: 8, y: 8 } } },
       { kind: 'effet', effet: { type: 'fall', target: 'party', metres: 3, to: { x: 5, y: 1 } } },
       { kind: 'effet', effet: { type: 'zoneBlast', center: { x: 4, y: 4 }, radius: 1, ops: [] } },
     ] },

@@ -50,7 +50,7 @@ describe('16-voyage — Scenes produites par buildScene', () => {
     const e = byId('test-voyage-embuscade');
     const enc = e.encounters.find((x) => x.id === 'enc-vembuscade')!;
     expect(enc.surprise).toBe('groupe');
-    expect(enc.members).toEqual([{ entityId: 'enemy-enc-vembuscade-0' }, { entityId: 'enemy-enc-vembuscade-1' }]);
+    expect(enc.members).toEqual([{ entityId: { id: 'enemy-enc-vembuscade-0' } }, { entityId: { id: 'enemy-enc-vembuscade-1' } }]);
     const gobs = e.entities.filter((x) => x.creature?.id === 'gobelin');
     expect(gobs).toHaveLength(2);
     expect(gobs.every((g) => g.combat?.hiddenUntilCombat === true)).toBe(true);

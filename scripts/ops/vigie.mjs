@@ -177,8 +177,8 @@ export function memoireMachine({ chemin, mesurer, perenne = () => false, horloge
 /**
  * Le verdict de CI de `sha`, en mémoire machine (`memoireMachine`) sous `<dossier>/<sha>.json`, `verte`
  * pérenne ; à la mesure, `lire(sha)` (une union de `coursesCi`) et `verdictJuge`.
- * Une course `rouge` se juge sur ses jobs (`jobs(id, attempt)`, `verdictJuge`) : sans job rouge et avec un job
- * annulé, elle est `annulee` ; des jobs illisibles la laissent `rouge`. Une lecture de courses indisponible
+ * Une course `rouge` ou annulée se juge sur ses jobs (`jobs(id, attempt)`, `verdictJuge`) : sans job rouge et avec
+ * un job annulé, elle est `annulee`, avec un job rouge `rouge` ; des jobs illisibles la laissent `rouge`. Une lecture de courses indisponible
  * LÈVE `CiIllisible`.
  * @param {{sha:string|null, dossier:string, lire:(sha:string) => object, jobs?:(id:number, attempt:number|null) => object, horloge?:() => number, estVivant?:(pid:number) => boolean}} p
  * @returns {string|null}

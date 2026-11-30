@@ -47,7 +47,16 @@ import {
   type FiltreDEspace,
   type PasResolu,
 } from './cle-d-espace';
-import { declarationDeFeuilleDId, estFeuilleDId, estUneFaute, jugerRefLocale, porteeDuJugementLocal, refusDeLaRefLocale, type PorteeLocale } from './ref';
+import {
+  declarationDeFeuilleDId,
+  estFeuilleDId,
+  estFeuilleOuverte,
+  estUneFaute,
+  jugerRefLocale,
+  porteeDuJugementLocal,
+  refusDeLaRefLocale,
+  type PorteeLocale,
+} from './ref';
 import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, type SourceDeSpecs } from './sourcesDeSpecs';
 
 /** Clé d'un élément : un CHAMP de l'élément, une clé COMPOSÉE nommée (`walls` : `x,y,side,z`), ou
@@ -250,10 +259,11 @@ export const collectionDe = (noeud: unknown): MarqueDeCollection | undefined => 
 export type SourceDesPortees = 'collections' | 'vide';
 
 /** Un jugement de la co-descente d'un ouvreur (`ouvrirPortees`), au chemin de DONNÉE `chemin` depuis sa valeur : une référence
- *  `id` de la portée `portee` (`parCle` : la clé d'un record), admise sans `refus` ; ou la faute `message` d'un contrôle
- *  sous portée (`controlerSousPortee`). */
+ *  `id` de la portée `portee` (`parCle` : la clé d'un record), admise sans `refus`, et `ouverte` quand sa feuille est un id
+ *  d'acteur (`idDActeur`), un site sans repère de référence ; ou la faute `message` d'un contrôle sous portée
+ *  (`controlerSousPortee`). #5403 */
 type JugementSousPortee =
-  | { readonly chemin: readonly (string | number)[]; readonly portee: PorteeLocale; readonly id: string; readonly parCle: boolean; readonly refus: string | undefined }
+  | { readonly chemin: readonly (string | number)[]; readonly portee: PorteeLocale; readonly id: string; readonly parCle: boolean; readonly refus: string | undefined; readonly ouverte: boolean }
   | { readonly chemin: readonly (string | number)[]; readonly message: string };
 
 /** Un objet construit par `ouvrirPortees` : la marque de la collection de chaque portée qu'il ouvre (`'vide'` pour une portée
@@ -429,7 +439,7 @@ export function ouvrirPortees<N extends z.ZodType>(objet: N, portees: readonly P
   };
   let porteursConnus = source === 'collections' ? mesurerPorteurs() : undefined;
   const refus = (noeud: unknown, portee: PorteeLocale, id: string, admises: ReadonlyMap<string, unknown>, point: PointDeDonnee): string | undefined =>
-    admises.has(id) ? refusDeBranche(point, portee) : refusDeLaRefLocale(noeud, portee, id, marques.get(portee) === 'vide');
+    admises.has(id) ? refusDeBranche(point, portee) : estFeuilleOuverte(noeud) ? undefined : refusDeLaRefLocale(noeud, portee, id, marques.get(portee) === 'vide');
   const juger = (valeur: unknown, acceptee: (entree: unknown) => unknown): readonly JugementSousPortee[] => {
     if (!estConteneur(valeur)) return [];
     const porteurs = porteursConnus ??= mesurerPorteurs();
@@ -458,7 +468,7 @@ export function ouvrirPortees<N extends z.ZodType>(objet: N, portees: readonly P
           for (const cle of Object.keys(id)) {
             const portee = porteeDuJugementLocal(cles, cle);
             const admisesDeCle = portee && ici.includes(portee) ? entrees.get(portee) : undefined;
-            if (portee && admisesDeCle) jugements.push({ chemin: [...chemin, cle], portee, id: cle, parCle: true, refus: refus(cles, portee, cle, admisesDeCle, point) });
+            if (portee && admisesDeCle) jugements.push({ chemin: [...chemin, cle], portee, id: cle, parCle: true, refus: refus(cles, portee, cle, admisesDeCle, point), ouverte: estFeuilleOuverte(cles) });
           }
       }
       if (typeof id !== 'string') return;
@@ -466,7 +476,7 @@ export function ouvrirPortees<N extends z.ZodType>(objet: N, portees: readonly P
         const portee = porteeDuJugementLocal(noeud, id);
         const admises = portee !== undefined && ici.includes(portee) ? entrees.get(portee) : undefined;
         if (portee !== undefined && admises !== undefined) {
-          jugements.push({ chemin, portee, id, parCle: false, refus: refus(noeud, portee, id, admises, point) });
+          jugements.push({ chemin, portee, id, parCle: false, refus: refus(noeud, portee, id, admises, point), ouverte: estFeuilleOuverte(noeud) });
           return;
         }
       }
@@ -486,7 +496,7 @@ export function ouvrirPortees<N extends z.ZodType>(objet: N, portees: readonly P
       })));
     for (const j of juger(valeur, (e) => (refusees.has(e) ? undefined : e)))
       if ('message' in j) ctx.addIssue({ code: 'custom', path: [...j.chemin], message: j.message });
-      else jugerRefLocale(ctx, j.chemin, j.portee, j.id, j.refus, j.parCle);
+      else if (!j.ouverte) jugerRefLocale(ctx, j.chemin, j.portee, j.id, j.refus, j.parCle);
   }, { when: () => true });
   OUVREURS.set(ouvreur, { marques, juger });
   return ouvreur;

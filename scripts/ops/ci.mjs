@@ -4,8 +4,8 @@
 //
 // `--attendre [<sha>]` attend la course `CI` du sha (défaut : le sha POUSSÉ de la branche de son
 // arbre, `shasDistants`), relue toutes les `PERIODE_SONDE_MS`, et sort sur un verdict, un code par
-// verdict (`CODES_DE_CI`). Une course rouge se juge sur ses jobs (`verdictJuge`) : sans job rouge et avec un
-// job annulé, elle est annulée ; rouge, elle nomme, par job rouge (`jobsEnEchecDe`), ses lignes de test
+// verdict (`CODES_DE_CI`). Une course rouge ou annulée se juge sur ses jobs (`verdictJuge`) : sans job rouge et
+// avec un job annulé, elle est annulée ; avec un job rouge, elle est rouge et nomme, par job rouge (`jobsEnEchecDe`), ses lignes de test
 // en échec (`echecsDuLog`). `--echecs <run>` rend la même extraction pour une course nommée.
 //
 // Usage : node scripts/ops/ci.mjs --attendre [<sha>] | --echecs <run>

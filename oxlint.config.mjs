@@ -248,7 +248,7 @@ const ECHAP_GABARIT = { selector: 'TemplateElement[value.cooked="Escape"]', mess
 /** Les fichiers que cette config LIT au chargement, hors imports : ils entrent dans sa fermeture (`fermetureDeConfig`). */
 export const LECTURES_DE_CONFIG = Object.freeze(['src/data/index.ts']);
 const RESOLVEURS_PAR_LIBELLE = [...collectLabelEntityResolvers(readFileSync(join(RACINE, LECTURES_DE_CONFIG[0]), 'utf8'))];
-const MSG_RESOLVEUR_PAR_LIBELLE = `Libellé en logique (#1463, #2995) : ${RESOLVEURS_PAR_LIBELLE.map((n) => `\`${n}\``).join(', ')} résolvent une entrée par son LIBELLÉ, couture de SAISIE de \`src/data/index.ts\`. Un test ou un script nomme l’entrée par son id (\`findSpellById\`, \`findTalentById\`, \`find((x) => x.id === …)\`) ; une saisie « format livre » s’éprouve par son parseur (\`refFormatLivre\`, \`parseQualityInstance\`).`;
+const MSG_RESOLVEUR_PAR_LIBELLE = `Libellé en logique (#1463, #2995) : ${RESOLVEURS_PAR_LIBELLE.map((n) => `\`${n}\``).join(', ')} retrouvent une entrée ou son id par son LIBELLÉ, couture de SAISIE de \`src/data/index.ts\`. Un test ou un script nomme l’entrée par son id (\`findSpellById\`, \`findTalentById\`, \`find((x) => x.id === …)\`) ; une saisie « format livre » s’éprouve par son parseur (\`refFormatLivre\`, \`parseQualityInstance\`).`;
 const NOMS_RESOLVEURS_PAR_LIBELLE = `/^(${RESOLVEURS_PAR_LIBELLE.join('|')})$/`;
 const VERROU_RESOLVEUR_PAR_LIBELLE = [
   `ImportSpecifier[imported.name=${NOMS_RESOLVEURS_PAR_LIBELLE}]`,

@@ -488,7 +488,7 @@ export function layerTiles(scene: Pick<Scene, 'dimensions' | 'layers'>, z = 0): 
 /** Ids des `SceneEntity` ENRÔLÉES dans une rencontre (membres d'un `EncounterDef`) — une entité enrôlée
  *  est un combattant : elle affiche son équipement de combat. SOURCE UNIQUE (rendu iso ET POV). */
 export function enrolledEntityIds(scene: Scene): Set<string> {
-  return new Set(scene.encounters.flatMap((e) => (e.members ?? []).map((m) => m.entityId)));
+  return new Set(scene.encounters.flatMap((e) => (e.members ?? []).map((m) => m.entityId.id)));
 }
 
 /** Position du `heroStart` de la scène (départ par défaut du groupe), ou `null` si absent. */

@@ -1404,8 +1404,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      *
      * @returns `{ zones }` : les zones des sauvegardes relues, la partie ouverte écrite à l'emplacement (son état de
      * jeu et ses règles maison, `snapshotSave`, surface du noyau). Refusé (`validation`) sans partie ouverte ou sur un
-     * autre emplacement ; refusé (`regle`) avec la raison du noyau (`refusDeSauvegarde` : en combat, pendant
-     * l'incantation d'un PNJ de scène), ou quand le stockage ne garde pas l'écriture (absent, plein).
+     * autre emplacement ; refusé (`regle`) avec la raison du noyau (`refusDeSauvegarde` : en combat, siège
+     * invité), ou quand le stockage ne garde pas l'écriture (absent, plein).
      */
     sauvegarder(json) {
       const o = demarree();
@@ -1420,10 +1420,11 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     /**
      * `{ charger }` : un emplacement (`auto`, 1, 2 ou 3), le `jeu` d'un bouton de la zone `sauvegardes.emplacements`
      *
-     * @returns une `Suite`, la partie ouverte sur la sauvegarde de l'emplacement (`chargerLaSave`, surface du noyau),
-     * son catalogue composé sous ses règles maison, ses dés repris où la sauvegarde les a laissés ; son `journal` dit ce que cette version du jeu ne connaît plus et que le chargement a
-     * retiré. Refusé (`validation`) quand une partie est ouverte, sur un emplacement inconnu, vide, ou
-     * dont la sauvegarde est d'un autre format ou illisible (retirée du stockage).
+     * @returns une `Suite`, la partie ouverte sur la sauvegarde de l'emplacement (`chargerLaSave`, surface du
+     * noyau), son catalogue composé sous ses règles maison, ses dés repris où la sauvegarde les a laissés ; son
+     * `journal` dit ce que cette version du jeu ne connaît plus et que le chargement a retiré. Refusé (`validation`)
+     * quand une partie est ouverte, sur un emplacement inconnu, vide, ou dont la sauvegarde est d'un autre format
+     * ou illisible (retirée du stockage).
      */
     charger(json) {
       const e = entreeDe('charger', json, ['charger']);
@@ -1936,7 +1937,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      * son intention comme `jouer`. Rejoindre, sans partie, pose l'ouverture en cours et tient une partie neuve sans
      * l'ouvrir (la jonction : `jouer` et les autres méthodes de jeu répondent « aucune partie », `ouvrir`, `charger`
      * et `demarrer` se refusent) ; assis, elle devient la partie ouverte, le miroir de celle de l'hôte, que nourrit
-     * chaque instantané reçu, qui compose son catalogue sous les règles maison de l'hôte. Toute fin d'un miroir ou d'une jonction (son échec, quitter le salon, la session finie
+     * chaque instantané reçu, qui compose son catalogue sous les règles maison de l'hôte. Toute fin d'un miroir ou
+     * d'une jonction (son échec, quitter le salon, la session finie
      * par le réseau, `quitter`) ferme sa partie sans rien sauvegarder ni garder de point de reprise, et repose les
      * préférences du joueur. Ce que le réseau change ensuite se lit par `nouvelles` ; Godot relit `salon` après
      * chaque `Suite`. Un message illisible du réseau est ignoré sans être dit. Refusé (`validation`) sur un geste que

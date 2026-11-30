@@ -181,7 +181,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['ambitionLost', { type: 'ambitionLost' }, () => { setRule('psycho-acquisition-optionnelle', false); return {}; }, null, () => t('eff.ambitionOptionEteinte')],
     ['revealClue', revelee, () => ({ campaignNarratif: NARRATIF }), () => applyEffects(banc.getState, banc.setState, [revelee]), () => t('eff.indiceSansNouveau', { titre: 'La lettre' })],
     ['discreditClue', ecartee, () => ({ campaignNarratif: NARRATIF }), () => applyEffects(banc.getState, banc.setState, [ecartee]), () => t('eff.indiceSansNouveau', { titre: 'La lettre' })],
-    ['moveEntity', { type: 'moveEntity', id: 'statue', to: { x: 3, y: 3 } }, () => ({}), null, () => t('eff.entiteAbsente', { id: 'statue' })],
+    ['moveEntity', { type: 'moveEntity', id: { id: 'statue' }, to: { x: 3, y: 3 } }, () => ({}), null, () => t('eff.entiteAbsente', { id: 'statue' })],
     ['endDialogue', { type: 'endDialogue' }, () => ({}), null, () => t('eff.aucunDialogue')],
     ['inflictDisease (héros absent)', { type: 'inflictDisease', disease: 'infection-mineure', heroId: 'absent' }, () => ({}), null, () => t('eff.aucuneCible')],
     ['ambitionLost (héros absent)', { type: 'ambitionLost', heroId: 'absent' }, () => { setRule('psycho-acquisition-optionnelle', true); return {}; }, null, () => t('eff.aucuneCible')],

@@ -9,7 +9,7 @@
 // la plus récente sans avoir à le savoir, et deux consommateurs ne trient pas différemment.
 import { spawnSync } from 'node:child_process'
 import { estObjet } from '../../../src/lib/objet.mjs'
-import { classer, fait, indisponible } from './gitPorte.mjs'
+import { TRONC, classer, fait, indisponible } from './gitPorte.mjs'
 import { parUnitesDeCode } from './lister.mjs'
 import { PORTE } from '../../gates/workflowsDuDepot.mjs'
 import { DEPOT, PAR_PAGE, pagesRest } from './ticketsGh.mjs'
@@ -112,6 +112,10 @@ export function lireCoursesRest({ depot = DEPOT, workflow = PORTE, commit, evene
     return { ok: false, raison: 'courses CI non exhaustives : identifiant de run répété dans la liste REST' }
   return { ok: true, entrees }
 }
+
+/** Préfixe de la ref d'une entrée de file de la PR `numero` : `gh-readonly-queue/main/pr-<N>-<sha>`
+ *  (managing-a-merge-queue.md, « temporary branches ... with a special prefix »). */
+export const prefixeDeFile = (numero) => `gh-readonly-queue/${TRONC.nom}/pr-${numero}-`
 
 /** La projection d'une course identifiée par `lireCoursesRest`. PURE. */
 export function projeterCourseRest(course) {
@@ -233,8 +237,9 @@ export function verdictDesRuns(courses, sha, { workflow = WORKFLOW } = {}) {
 }
 
 /**
- * Le verdict d'une course `rouge` ou `en-vol` (`verdictDesRuns`) jugé sur ses JOBS (`jobsEnEchecDe`). PUR.
- * Une course en vol dont un job est déjà rouge est `rouge` ; sans job rouge, elle reste en vol (#4197). Une course
+ * Le verdict d'une course `rouge`, `en-vol` ou `annulee` (`verdictDesRuns`) jugé sur ses JOBS (`jobsEnEchecDe`). PUR.
+ * Une course en vol ou annulée dont un job est déjà rouge est `rouge` : la course de file d'une PR éjectée s'annule
+ * dès sa sortie (`.github/workflows/file-ejectee.yml`, #5041) ; sans job rouge, elle garde son état (#4197). Une course
  * conclue en échec dont AUCUN job n'est rouge et dont un job au moins est annulé (panne d'Actions) est
  * `annulee` : personne n'a jugé ce contenu, le geste est une relance. Sans job rouge ni annulé, elle reste
  * `rouge`, marquée `sansJobEnEchec`, pour que son lecteur le dise. Tout autre verdict passe tel quel. Le
@@ -244,6 +249,7 @@ export function verdictDesRuns(courses, sha, { workflow = WORKFLOW } = {}) {
  */
 export function verdictDesJobs(verdict, jobs) {
   if (verdict.etat === 'en-vol') return jobs.rouges.length ? { ...verdict, ...jobs, etat: 'rouge' } : verdict
+  if (verdict.etat === 'annulee') return { ...verdict, ...jobs, ...(jobs.rouges.length ? { etat: 'rouge' } : {}) }
   if (verdict.etat !== 'rouge' || jobs.rouges.length) return { ...verdict, ...jobs }
   return jobs.annules.length ? { ...verdict, ...jobs, etat: 'annulee' } : { ...verdict, ...jobs, sansJobEnEchec: true }
 }
@@ -259,14 +265,14 @@ export function phraseDesJobs({ rouges = [], annules = [], motif = null, sansJob
 }
 
 /**
- * Le verdict JUGÉ d'un sha : `verdictDesRuns`, puis, sur une course `rouge` ou `en-vol`, ses jobs (`lireJobs(id, attempt)`,
+ * Le verdict JUGÉ d'un sha : `verdictDesRuns`, puis, sur une course `rouge`, `en-vol` ou `annulee`, ses jobs (`lireJobs(id, attempt)`,
  * une union de la forme de `jobsEnEchecDe`) par `verdictDesJobs`. Des jobs illisibles laissent une course `rouge`
- * marquée `jobsIllisibles` (leur raison), et une course en vol en vol. PUR hors de `lireJobs`.
+ * marquée `jobsIllisibles` (leur raison), et une course en vol ou annulée dans son état. PUR hors de `lireJobs`.
  * @param {object[]} courses @param {string} sha @param {(id:number, attempt:number|null) => object} lireJobs
  */
 export function verdictJuge(courses, sha, lireJobs) {
   const lu = verdictDesRuns(courses, sha)
-  if (lu.etat !== 'rouge' && lu.etat !== 'en-vol') return lu
+  if (!['rouge', 'en-vol', 'annulee'].includes(lu.etat)) return lu
   const jobs = lireJobs(lu.course.databaseId, lu.course.attempt ?? null)
   if (jobs.disponible) return verdictDesJobs(lu, jobs.valeur)
   return lu.etat === 'rouge' ? { ...lu, jobsIllisibles: jobs.raison } : lu
