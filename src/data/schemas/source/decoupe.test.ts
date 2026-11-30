@@ -567,7 +567,7 @@ describe('parseTable — la bannière de table, absorbée SOUS GARDE', () => {
     expect(t.headers[0]).toBe('');
   });
 
-  it('tout titre absorbé du corpus a au moins 4 lettres', () => {
+  it('tout titre absorbé du corpus a au moins 3 lettres (bandeaux de statbloc CAT, FOX, OWL : ADE3 67)', () => {
     const lettres = (s: string) => [...s].filter((c) => /\p{L}/u.test(c)).length;
     const titres = new Set<string>();
     for (const { bookId, graphie } of chapitresDuCorpus()) {
@@ -577,8 +577,8 @@ describe('parseTable — la bannière de table, absorbée SOUS GARDE', () => {
       }
     }
     expect(titres.size, 'aucun titre absorbé lu : le corpus n’est pas parcouru').toBeGreaterThan(0);
-    const tropCourts = [...titres].filter((t) => lettres(t) < 4).sort();
-    expect(tropCourts, 'titres absorbés de moins de 4 lettres').toEqual([]);
+    const tropCourts = [...titres].filter((t) => lettres(t) < 3).sort();
+    expect(tropCourts, 'titres absorbés de moins de 3 lettres').toEqual([]);
   });
 
   it('CONTRAT POSITIF : l’absorption rend adressables des cellules qui ne l’étaient pas', () => {
