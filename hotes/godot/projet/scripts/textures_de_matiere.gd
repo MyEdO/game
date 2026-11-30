@@ -24,6 +24,29 @@ static func retenue(chemin: String) -> Texture2D:
 	return ResourceLoader.get_cached_ref(chemin) as Texture2D
 
 
+## La version neutre de `texture`, désaturée puis ramenée à une luminance moyenne de 1, que teint une couleur de palette
+## comme la neutre d'une matière (`VolumeDeScene.texture_neutre_de`) : faite une fois par texture et tenue, comme elle,
+## par le cache de Godot (`retenue`) tant qu'un porteur la référence.
+static func neutre_de(texture: Texture2D) -> Texture2D:
+	var chemin := "neutre://%d" % texture.get_instance_id()
+	var neutre := retenue(chemin)
+	if neutre != null:
+		return neutre
+	var image := texture.get_image()
+	if image.is_compressed():
+		image.decompress()
+	image.adjust_bcs(1.0, 1.0, 0.0)
+	var moyenne := image.duplicate() as Image
+	moyenne.generate_mipmaps()
+	moyenne.resize(1, 1, Image.INTERPOLATE_TRILINEAR)
+	var luminance := moyenne.get_pixel(0, 0).r
+	if luminance > 0.0:
+		image.adjust_bcs(1.0 / luminance, 1.0, 1.0)
+	neutre = ImageTexture.create_from_image(image)
+	neutre.resource_path = chemin
+	return neutre
+
+
 ## Les chemins d'une matière, y compris sa variante neutre si une palette ou la couleur de ses sommets la teint.
 static func chemins_de(matiere: String, neutre: bool) -> PackedStringArray:
 	var chemins := PackedStringArray([VolumeDeScene.texture_de(matiere), VolumeDeScene.relief_de(matiere)])
