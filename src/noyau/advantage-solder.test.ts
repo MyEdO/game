@@ -13,6 +13,7 @@ import { riderFearSize } from './mount';
 import { retreatAdvantageCost, keptAdvantageOnDisengage, canDisengageWithLessAdvantage } from '../engine/combatFeatures/dispatch';
 import type { TestResult } from '../engine/tests';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 // Chars de base (BF/BE = 4) — suffisant pour combatValue/effectiveChar sans surprise.
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 35, force: 40, endurance: 40, initiative: 30, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 } as const;
@@ -160,7 +161,7 @@ describe('Empoignade opposée (LDB 14 l.161) — le +1 du vainqueur crédite la 
       const foe = mk('e', 'ennemi', { characteristics: { ...CHARS, force: 90 }, grapplingWith: ['h'] });
       const { get, battle } = makeGet([actor, foe], { allies: 0, adversaires: 0 });
       const line = resolveGrappleOpposed(get, actor, foe);
-      if (line.texte.includes(foe.label) && battle.advantagePools!.adversaires === 1) {
+      if (texteDe(line).includes(foe.label) && battle.advantagePools!.adversaires === 1) {
         sawDefeat = true;
         expect(battle.advantagePools).toEqual({ allies: 0, adversaires: 1 }); // crédit de RÉSERVE
         expect(foe.advantage).toBe(1); // projeté depuis la réserve (mirror), pas un +1 direct

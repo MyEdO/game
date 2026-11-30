@@ -19,6 +19,7 @@ import { seedBattleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
 import { reluDans } from './combatDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -67,7 +68,7 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
     banc.setState({ party: [w] as Combatant[] });
     const armure = findSpellById('armure-aethyrique')!; // NI 2 — DR 0 insuffisant
     applyCast(banc.getState, banc.setState, w, [w], armure, critRes(false, 0), false, 'puissance');
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/Puissance totale/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Puissance totale/);
   });
 
   it('une PRIÈRE critique ne déclenche pas la mécanique (règle du ch.46, Tests de Langue)', () => {

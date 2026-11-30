@@ -18,6 +18,7 @@ import { persistCarriersCargo } from './carriers';
 import type { Get, Set } from './flowTypes';
 import type { Combatant } from '../engine/types';
 import type { PortProfile } from '../engine/seaVoyage';
+import { texteDe } from '../engine/journal.testkit';
 
 /** Achète `enc` de l'offre `offre` sur le porteur `porteur` au marché `fenetre`, chaque choix joué par `jouer` (défaut :
  *  le verbe du noyau) ; rend le refus qui l'a arrêté, `null` s'il s'est conclu. */
@@ -139,5 +140,5 @@ export function marchanderEtLire(get: () => Jeu, reprendre: () => void, d100: nu
   get().jetValider('cascade');
   reprendre();
   draineCascadeDifferee(get, reprendre);
-  return get().journal.map((e) => e.texte).find((l) => /Marchandage \(/.test(l)) ?? '';
+  return get().journal.map((e) => texteDe(e)).find((l) => /Marchandage \(/.test(l)) ?? '';
 }

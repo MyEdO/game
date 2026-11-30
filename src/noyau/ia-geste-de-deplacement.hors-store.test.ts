@@ -18,6 +18,7 @@ import { addCondition } from '../engine/conditions';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { setCadence } from '../engine/cadence';
 import { ciblePsy } from '../engine/psych/ciblage';
+import { texteDe } from '../engine/journal.testkit';
 
 /**
  * #5042 — le tour de l'IA se joue par les GESTES du joueur (`cliquerLaCase` sous le pilote IA). V1, le déplacement : la
@@ -61,7 +62,7 @@ function tourDe(id: string, graine: number): void {
   banc.reprendreTout();
 }
 
-const lignes = () => g().battle!.log.map((l) => l.entree.texte);
+const lignes = () => g().battle!.log.map((l) => texteDe(l.entree));
 const ici = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
 
 /** Un ennemi `e` sous la Peur du héros `h` (LDB 21 l.27), sa Force Mentale `fm`. */

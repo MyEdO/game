@@ -21,6 +21,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, opts?: { be?: number; d10?: number }) => traumaById(dechirureFractureFicheId(k, s, loc), opts, loc);
 import { setRule, resetRule } from '../engine/policy';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 function hero(p: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
@@ -567,7 +568,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     banc.getState().ouvrirLeMedecin('p');
     expect(banc.getState().medic, 'aucun acte ne s’offre : l’infirmerie ne s’ouvre pas').toBeNull();
     const journal = banc.getState().journal;
-    expect(journal[journal.length - 1].texte, 'le refus dit l’Aide Médicale requise').toBe(t('medic.aidRequired'));
+    expect(texteDe(journal[journal.length - 1]), 'le refus dit l’Aide Médicale requise').toBe(t('medic.aidRequired'));
   });
 
   it('acte ammo hors combat : proposé seulement si munition logée, retire au succès (LDB 62 l.250, #494)', () => {

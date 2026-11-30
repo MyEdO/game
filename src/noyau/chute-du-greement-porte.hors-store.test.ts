@@ -17,6 +17,7 @@ import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -50,7 +51,7 @@ function coqueMoyenne(): Combatant {
 
 /** CE QUE LE JOUEUR LIT : une chute jouée COMBAT OUVERT va au journal de COMBAT
  *  (`combatLog.journaliser`, seule surface ouverte alors) ; hors combat, au journal d'exploration. */
-const lu = (): string[] => [...(get().battle?.log ?? []).map((e) => e.entree.texte), ...get().journal.map((e) => e.texte)];
+const lu = (): string[] => [...(get().battle?.log ?? []).map((e) => texteDe(e.entree)), ...get().journal.map((e) => texteDe(e))];
 
 /** Le nœud RÉEL de « Mât brisé » (MDG 13 l.718) — jamais un littéral. */
 const noeudMatBrise = () => rollShipCritical('greement', makeRNG(1), 10, SHIP_CRIT_SET).crewHit!.test!;

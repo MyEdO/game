@@ -16,6 +16,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { bonusDe } from '../engine/characteristics';
+import { texteDe } from '../engine/journal.testkit';
 
 /** Un banc dont le Vétéran porte le produit `trappingId` (uid `produit`), sa fiche ajustée par `fiche`. */
 function avecLeProduit(trappingId: string, fiche: (h: Combatant) => void = () => {}): { banc: Banc } {
@@ -31,7 +32,7 @@ const produit = (banc: Banc) => banc.getState().party[0].items?.find((i) => i.ui
 function journalDe(banc: Banc, geste: () => void): string[] {
   const avant = banc.getState().journal.length;
   geste();
-  return banc.getState().journal.slice(avant).map((e) => e.texte);
+  return banc.getState().journal.slice(avant).map((e) => texteDe(e));
 }
 
 describe('Consommable — refusé sans objet, avant de le boire', () => {

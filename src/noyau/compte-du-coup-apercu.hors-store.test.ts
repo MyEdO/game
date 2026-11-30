@@ -27,6 +27,7 @@ import { setRule } from '../engine/policy';
 import { testScene } from '../scenes/test-fixture';
 import { locationLabel, type Combatant, type HitLocation, type ItemInstance, type Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -189,7 +190,7 @@ describe('le verdict de relance naît sur la cible au compte', () => {
       resolveCastChain(banc.getState, banc.setState);
       draineCascade(banc.getState, 200, () => 1);
       return {
-        journal: banc.getState().battle!.log.map((l) => l.entree.texte).join('\n'),
+        journal: banc.getState().battle!.log.map((l) => texteDe(l.entree)).join('\n'),
         touche: locationLabel(hitLocationByShape(reverseRoll(jet.roll), cible.bodyShape), cible.bodyShape),
       };
     }
@@ -240,9 +241,9 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
   const bataille = banc.getState().battle!;
   const victimeApres = inBattleId(bataille, victime.id)!;
   const viseeApres = inBattleId(bataille, cible.id)!;
-  const ligneAppliquee = bataille.log.slice(debutDuJournal).find((evenement) =>
+  const ligneAppliquee = texteDe(bataille.log.slice(debutDuJournal).find((evenement) =>
     evenement.kind === 'tir' && evenement.actorId === H.id && evenement.targetId === victime.id
-  )?.entree.texte;
+  )?.entree);
   const applique = {
     critiques: (victimeApres.criticalWounds ?? 0) - (avant.criticalWounds ?? 0),
     blessures: res.woundsLost ?? 0,

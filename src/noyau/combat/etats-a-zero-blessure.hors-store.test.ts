@@ -14,6 +14,7 @@ import { emptyScene } from '../monde/scene';
 import { hasCondition } from '../../engine/conditions';
 import { ligneDeTexte } from '../../engine/journal';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -56,7 +57,7 @@ describe('#4911 — les États posés à 0 Blessure ont leur ligne', () => {
     const coup: AttackResult = { hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4, critical: false, advantageTo: null, defenderDefeated: false, log: 'Hardi touche le Gobelin.' };
     applyAttackResult(banc.getState, banc.setState, h, g, GRIFFES, coup);
     draineEtLit(banc.getState);
-    const journal = banc.getState().battle!.log.map((l) => l.entree.texte);
+    const journal = banc.getState().battle!.log.map((l) => texteDe(l.entree));
     const rang = (ligne: string) => journal.indexOf(ligne);
     expect(journal.filter((l) => l === 'Gobelin reçoit 1 État À Terre.'), 'À Terre une fois').toHaveLength(1);
     expect(journal.filter((l) => l === 'Gobelin reçoit 1 État Inconscient.'), 'Inconscient une fois').toHaveLength(1);
@@ -78,7 +79,7 @@ describe('#4911 — les États posés à 0 Blessure ont leur ligne', () => {
     const gobelin = banc.getState().battle!.combatants.find((c) => c.id === 'e1')!;
     expect(hasCondition(gobelin, 'inconscient')).toBe(true);
     expect(hasCondition(gobelin, 'a-terre'), 'À Terre posé malgré l’Inconscient').toBe(true);
-    expect(banc.getState().battle!.log.filter((l) => l.entree.texte === 'Gobelin reçoit 1 État À Terre.'), 'À Terre dit une fois').toHaveLength(1);
+    expect(banc.getState().battle!.log.filter((l) => texteDe(l.entree) === 'Gobelin reçoit 1 État À Terre.'), 'À Terre dit une fois').toHaveLength(1);
   });
 
   it('chute : la ligne de chute, puis les lignes de ses États, une fois chacune (LDB 15 l.84)', () => {
@@ -86,7 +87,7 @@ describe('#4911 — les États posés à 0 Blessure ont leur ligne', () => {
     g.shipStation = 'greement' as never;
     const coque = combattantDeTest({ id: 'hull', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', upgrades: [{ id: 'nid-de-pie' }] });
     const des = new Map([[cleDeDe(0, 'hauteur'), 6], [cleDeDe(0, 'degats'), 9]]);
-    expect(applyOps(g, [{ op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } } as never], { idNeuf: idsDeTest, rng: desDuTest, hull: coque, des }).lignes.map((e) => e.texte))
+    expect(applyOps(g, [{ op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } } as never], { idNeuf: idsDeTest, rng: desDuTest, hull: coque, des }).lignes.map((e) => texteDe(e)))
       .toEqual([
         'Gobelin — Tomber du gréement : chute de 6 m, 3 Blessure(s).',
         'Gobelin reçoit 1 État À Terre.',
@@ -98,7 +99,7 @@ describe('#4911 — les États posés à 0 Blessure ont leur ligne', () => {
     const h = hardi();
     h.wounds.current = 1;
     h.activeEffects = [{ label: 'Ombres étrangleuses', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true }];
-    expect(suffocationTick(h).map((e) => e.texte)).toEqual([
+    expect(suffocationTick(h).map((e) => texteDe(e))).toEqual([
       'Hardi suffoque (−1 PB).',
       'Hardi reçoit 1 État À Terre.',
       'Hardi reçoit 1 État Inconscient.',
@@ -110,7 +111,7 @@ describe('#4911 — les États posés à 0 Blessure ont leur ligne', () => {
     const h = hardi();
     h.wounds.current = 0;
     h.activeEffects = [{ label: 'Ombres étrangleuses', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true }];
-    expect(suffocationTick(h).map((e) => e.texte)).toEqual(['Hardi reçoit 1 État Inconscient.', 'Hardi suffoque — mort dans 4 Round(s).']);
+    expect(suffocationTick(h).map((e) => texteDe(e))).toEqual(['Hardi reçoit 1 État Inconscient.', 'Hardi suffoque — mort dans 4 Round(s).']);
   });
 
   it('Oups ! « se blesse » : la Blessure perdue emporte l’Avantage (LDB 14 l.219)', () => {

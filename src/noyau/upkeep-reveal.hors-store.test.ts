@@ -5,6 +5,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -45,6 +46,6 @@ describe('Entretien de Round en révélation (store)', () => {
     const step = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'round');
     const round = step?.reveal;
     expect(round).toBeTruthy();
-    expect(round!.lines.some((l) => /Hémorragique|Blessure/i.test(l.texte))).toBe(true);
+    expect(round!.lines.some((l) => /Hémorragique|Blessure/i.test(texteDe(l)))).toBe(true);
   });
 });
