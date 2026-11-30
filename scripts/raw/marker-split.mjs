@@ -8,7 +8,7 @@
 // Déballe aussi le HTML `<sup>` de Marker (`lib/marker-pages.mjs`, CONSIGNE de `deballerSup`).
 // CONTRAT du parseur partagé : la lib LÈVE sur du texte avant le premier séparateur de page et sur
 // une page extraite deux fois (l'ancien parseur local ignorait le premier et concaténait le second) ;
-// et une page VIDE chez Marker mais PLEINE chez pypdf (page perdue) arrête le découpage.
+// et une page VIDE chez Marker mais dont le PDF affiche du texte (page perdue) arrête le découpage.
 // Usage : node scripts/raw/marker-split.mjs <id du livre> "<marker-paginé.md | dossier de tranches>" "<out-dir>"
 // Les anciens `.md` sont ceux du `dir` du livre (`src/data/books.json`).
 import { writeFileSync, mkdirSync } from 'node:fs'
@@ -16,7 +16,7 @@ import { listerDossier } from '../guards/lib/lister.mjs'
 import { join } from 'node:path'
 import { copieMarkerDe, livreExtraitDe, pdfRequisDe, readText } from './_lib.mjs'
 import { graphieDuFichier, ligne1DePlage, numeroDuFichier, titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
-import { mdsDeMarker, mdsDeRestitutions, pagesDeMarker, verifierExtraction, commandeRestitution } from './lib/marker-pages.mjs'
+import { mdsDeMarker, mdsDeRestitutions, pagesDeMarker, verifierExtraction, commandeRestitution, ligneDeBlocPerdu } from './lib/marker-pages.mjs'
 import { deballerSup } from './lib/titres.mjs'
 import { nomAscii } from '../source/nom-ascii.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
@@ -28,8 +28,8 @@ if (!idLivre || !markerMd || !outDirArg) { console.error('args: <id du livre> <m
 const livre = livreExtraitDe(idLivre)
 if (!livre) { console.error(`LIVRE INCONNU AU REGISTRE : ${idLivre}`); process.exit(1) }
 const bookDir = livre.dir
-// Le PDF, référence des VÉRIFICATIONS d'extraction (couche texte pypdf des pages vides), vient du
-// registre SEUL (`pdfRequisDe`, #1739) — jamais de vérification muette.
+// Le PDF, référence des VÉRIFICATIONS d'extraction (caractères affichés des pages vides, lignes
+// affichées des autres), vient du registre SEUL (`pdfRequisDe`, #1739) — jamais de vérification muette.
 let pdfPath
 try { pdfPath = pdfRequisDe(idLivre) } catch (e) { console.error(e.message); process.exit(1) }
 // Tout nom ÉCRIT sous `Source/` passe par `nomAscii` (#1699) : un chemin non ASCII ne naît pas ici.
@@ -51,24 +51,27 @@ const chapters = listerDossier(bookDir)
   .sort((a, b) => a.start - b.start || Number(a.nn) - Number(b.nn))
 
 // 2. markdown Marker → pages par la lib partagée (parseur UNIQUE, aussi consommé par
-// `split-wfrp5.mjs`) : un `.md` d'un tenant OU un dossier de tranches `--page_range`.
+// `split-livre.mjs`) : un `.md` d'un tenant OU un dossier de tranches `--page_range`.
 let pageText, verif
 try {
   pageText = pagesDeMarker(mdsDeMarker(markerMd))
-  // MÊME vigilance que `split-wfrp5.mjs` (bloc partagé `verifierExtraction`) : restitutions ciblées
+  // MÊME vigilance que `split-livre.mjs` (bloc partagé `verifierExtraction`) : restitutions ciblées
   // fusionnées, pages manquantes averties, pages perdues refusées.
   const restitutions = pagesDeMarker(mdsDeRestitutions(markerMd))
   verif = verifierExtraction(pageText, { pdfPath, restitutions })
   pageText = verif.pages
 } catch (e) { console.error(e.message); process.exit(1) }
 for (const pg of verif.manquantes) console.warn(`page ${pg} absente de l'extraction (page sans texte ?)`)
+// BLOCS PERDUS (encadré, table jetés par la mise en page d'une page non vide) : imprimés, la découpe
+// continue — la réparation se fait au `.md` découpé (§ 7 de `docs/ajouter-un-livre-source.md`).
+for (const bloc of verif.blocs) console.warn(ligneDeBlocPerdu(bloc))
 if (verif.perdues.length) {
   console.error(`PAGES PERDUES : ${verif.perdues.length} page(s) vide(s) chez Marker alors que le PDF en porte du texte — ré-extraire CHACUNE avant de découper :`)
   // Marker lit la COPIE DE TRAVAIL (`copieMarkerDe`, posée par la CLI de la couture).
   const pourMarker = copieMarkerDe(idLivre)
   console.error(`  (copie de travail : node scripts/raw/pdf-de.mjs --copie-marker ${idLivre})`)
-  for (const { page, pypdf } of verif.perdues) {
-    console.error(`  page ${page} (pypdf : ${pypdf} caractères)`)
+  for (const { page, affiches } of verif.perdues) {
+    console.error(`  page ${page} (${affiches} caractères affichés)`)
     console.error(`    ${commandeRestitution(pourMarker, markerMd, page)}`)
   }
   process.exit(1)

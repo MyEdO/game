@@ -73,8 +73,11 @@ test('#1739 : les plages pavent le livre — débuts croissants, aucun trou, au 
 
 // Le PREMIER niveau du sommaire ne se perd pas à la découpe : on lit le livre CHAPITRE par chapitre
 // autant qu'élément par élément (#1388). Un chapitre est donc un SEGMENT de la liste — et quand le
-// livre imprime une page d'ouverture à son titre, c'est la PREMIÈRE entrée du segment qui la porte.
-test('#1388 : les entrées d’un chapitre sont CONTIGUËS, et son titre n’ouvre que sa première', () => {
+// livre imprime une page d'ouverture à son titre, c'est la PREMIÈRE entrée du segment qui la porte :
+// une autre entrée qui ouvrirait sur ce titre DANS CETTE PAGE couperait au même titre. Sur une autre
+// page, le titre du chapitre peut revenir imprimé (Rat Cornu : section KARAK SKYGG, PDF 142, du
+// chapitre ouvert PDF 140) : le découpeur cherche dans la page déclarée et refuse un titre absent.
+test('#1388 : les entrées d’un chapitre sont CONTIGUËS, et son titre n’ouvre, dans sa page d’ouverture, que sa première', () => {
   const fautes = []
   for (const id of IDS) {
     const l = decoupeDe(id)
@@ -91,8 +94,9 @@ test('#1388 : les entrées d’un chapitre sont CONTIGUËS, et son titre n’ouv
     l.forEach((e, i) => { if (e.chapitre != null && !premiere.has(e.chapitre)) premiere.set(e.chapitre, i) })
     l.forEach((e, i) => {
       if (e.ouverture == null || e.chapitre == null) return
-      if (e.ouverture === e.chapitre && premiere.get(e.chapitre) !== i) {
-        fautes.push(`${id} #${i + 1} — « ${e.titre} » ouvre sur le titre du chapitre « ${e.chapitre} » sans en être la première entrée`)
+      const p = premiere.get(e.chapitre)
+      if (e.ouverture === e.chapitre && p !== i && e.page === l[p].page) {
+        fautes.push(`${id} #${i + 1} — « ${e.titre} » ouvre sur le titre du chapitre « ${e.chapitre} » dans sa page d’ouverture (p.${e.page}) sans en être la première entrée`)
       }
     })
   }
@@ -167,7 +171,7 @@ test('#1739 : chaque onglet porte un chiffre romain valide et une étendue `[a, 
 })
 
 // Le GABARIT d'onglet est ce que la sonde lit : présent si et seulement si `onglets` l'est, et bien formé.
-test('#1739 : `gabaritOnglet` est non nul si et seulement si `onglets` l’est, et porte police, taille et bandeHaute', () => {
+test('#1739 : `gabaritOnglet` est non nul si et seulement si `onglets` l’est, et porte police, tailles et bandeHaute', () => {
   const fautes = []
   for (const id of IDS) {
     const brut = JSON.parse(readFileSync(join(DECOUPES_DIR, `${id}.json`), 'utf8'))
@@ -176,11 +180,11 @@ test('#1739 : `gabaritOnglet` est non nul si et seulement si `onglets` l’est, 
     if ((g === null) !== (brut.onglets === null)) fautes.push(`${id}.json — \`gabaritOnglet\` ${g === null ? 'nul' : 'non nul'} pour des \`onglets\` ${brut.onglets === null ? 'nuls' : 'non nuls'}`)
     if (g === null) continue
     const cles = Object.keys(g ?? {}).sort().join(',')
-    if (cles !== 'bandeHaute,police,taille') fautes.push(`${id}.json — clés du gabarit ${cles}, attendu bandeHaute,police,taille`)
+    if (cles !== 'bandeHaute,police,tailles') fautes.push(`${id}.json — clés du gabarit ${cles}, attendu bandeHaute,police,tailles`)
     if (typeof g.police !== 'string' || !g.police.trim() || g.police.includes('+')) fautes.push(`${id}.json — \`police\` ${JSON.stringify(g.police)} : un nom sans préfixe de sous-ensemble`)
-    for (const k of ['taille', 'bandeHaute']) {
-      if (typeof g[k] !== 'number' || !(g[k] > 0)) fautes.push(`${id}.json — \`${k}\` ${JSON.stringify(g[k])} : un nombre de pt positif`)
-    }
+    const t = g.tailles
+    if (!Array.isArray(t) || !t.length || t.some((v, i) => typeof v !== 'number' || !(v > 0) || (i > 0 && !(v > t[i - 1])))) fautes.push(`${id}.json — \`tailles\` ${JSON.stringify(t)} : une liste non vide, strictement croissante, de corps en pt positifs`)
+    if (typeof g.bandeHaute !== 'number' || !(g.bandeHaute > 0)) fautes.push(`${id}.json — \`bandeHaute\` ${JSON.stringify(g.bandeHaute)} : un nombre de pt positif`)
   }
   assert.deepEqual(fautes, [], `gabarit d’onglet incohérent :\n${fautes.join('\n')}`)
 })

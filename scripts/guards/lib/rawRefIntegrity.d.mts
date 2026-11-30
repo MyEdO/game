@@ -24,7 +24,7 @@ export const STOCK_NOM: string;
 export const STOCK_PATH: URL;
 
 export function chapterFile(abbr: string, nn: string, range?: { from: string; to?: string }):
-  { path: string; file: string; dir: string; text?: string } | null;
+  { path: string; file: string; dir: string; text?: string; lo?: number; hi?: number } | null;
 export function readText(path: string): string;
 export function alternationDuRegistre(): string;
 export const REGISTRE_LIVRES: { id: string; abbr?: string; dir?: string; language?: string }[];

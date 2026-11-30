@@ -1,5 +1,5 @@
 // Banc du prédicat de MOBILIER DE PAGE (`lib/mobilier.mjs`, #1739) : O tiré de la donnée `onglets`,
-// les trois familles de sites (onglet seul, folios de tête, onglet mot), l'exclusion des en-têtes de PROFIL, le retrait d'un jeton.
+// les trois familles de sites (onglet seul, folios de tête, onglet mot), l'exclusion des en-têtes de PROFIL et des numéros de CHAPITRE, le retrait d'un jeton.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chiffresDes, exempter, exemptionsFausses, fenetreDe, sansJeton, sitesDeMobilier, sitesDuFichier } from './mobilier.mjs'
@@ -32,6 +32,16 @@ test('(b) les cellules d’EN-TÊTE d’une table de PROFIL (≥ 3 abréviations
   assert.deepEqual(sites.map((s) => s.ligne), [3])
   const deux = ['| CC | I |', '|----|---|'].join('\n')
   assert.deepEqual(sitesDeMobilier(deux, { O: new Set(['I']), folios: [0, 0] }).map((s) => s.ligne), [1])
+})
+
+test('(b) sous le BANDEAU d’un profil (son nom en rangée d’en-tête), la rangée des abréviations est l’en-tête ; ses valeurs, non', () => {
+  const t = ['|   | LE RAT |   |', '|---|--------|---|', '| CC | I | Ag |', '| 30 | I | 30 |'].join('\n')
+  assert.deepEqual(sitesDeMobilier(t, { O: new Set(['I']), folios: [0, 0] }).map((s) => s.ligne), [4])
+})
+
+test('(b) le numéro qui suit le mot CHAPITRE (casse indifférente, gras admis) est la numérotation imprimée ; ailleurs, un site', () => {
+  const t = ['## <span id="page-8-0"></span>CHAPITRE I HISTOIRE', '# **Chapitre** I', 'voir chapitre I', 'Le chapitreI I', 'TITRE I CHAPITRE'].join('\n')
+  assert.deepEqual(sitesDeMobilier(t, { O: new Set(['I']), folios: [0, 0] }).map((s) => [s.ligne, s.debut]), [[4, 13], [5, 6]])
 })
 
 test('sitesDuFichier tire O et la plage de folios de l’entrée de découpe', () => {

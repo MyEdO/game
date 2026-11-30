@@ -8,7 +8,8 @@ import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import {
   mdsDeMarker, mdsDeRestitutions, pagesDeMarker, pagesManquantes, pagesVides, pagesPerdues,
-  restituerPages, verifierExtraction, commandeRestitution, couperAuxTitres,
+  restituerPages, verifierExtraction, commandeRestitution, couperAuxTitres, tranchesDeListe,
+  blocsPerdus, ligneDeBlocPerdu,
 } from './marker-pages.mjs'
 import { deballerSup, estLigneDeTitre, lecturesDeTitre, motsDe, ouvreSur } from './titres.mjs'
 
@@ -168,30 +169,94 @@ test('restituerPages : page de base PLEINE → lève en nommant la page', () => 
     /page 1 déjà pleine, restitution refusée/)
 })
 
-test('pagesPerdues : vide OU absente chez Marker et > seuil chez pypdf ; `extraire` INJECTÉ (zéro python)', () => {
-  const pages = new Map([[1, 'Du texte\n'], [2, '\n'], [4, '\n']]) // 2 et 4 vides, 3 absente
-  const extraire = (pdf, indices) => {
+test('pagesPerdues : vide OU absente chez Marker et > seuil caractères affichés ; `mesurer` INJECTÉ (zéro python)', () => {
+  const pages = new Map([[1, 'Du texte\n'], [2, '\n'], [4, '\n'], [5, '\n']]) // 2, 4 et 5 vides, 3 absente
+  const mesurer = (pdf, indices) => {
     assert.equal(pdf, 'x.pdf')
-    assert.deepEqual(indices, [1, 2, 3]) // indices 0-based = page − 1
-    return new Map([[1, 'a'.repeat(1806)], [2, 'b'.repeat(2070)], [3, 'c'.repeat(10)]])
+    assert.deepEqual(indices, [1, 2, 3, 4]) // indices 0-based = page − 1
+    return new Map([[1, 1806], [2, 2070], [3, 10], [4, null]])
   }
-  assert.deepEqual(pagesPerdues(pages, 'x.pdf', { extraire }),
-    [{ page: 2, pypdf: 1806 }, { page: 3, pypdf: 2070 }])
+  assert.deepEqual(pagesPerdues(pages, 'x.pdf', { mesurer }),
+    [{ page: 2, affiches: 1806 }, { page: 3, affiches: 2070 }])
 })
 
-test('pagesPerdues : aucune page suspecte → pypdf JAMAIS appelé', () => {
-  const extraire = () => { throw new Error('pypdf ne doit pas être appelé') }
-  assert.deepEqual(pagesPerdues(new Map([[1, 'Du texte\n']]), 'x.pdf', { extraire }), [])
+test('pagesPerdues : aucune page suspecte → mesure JAMAIS appelée', () => {
+  const mesurer = () => { throw new Error('la mesure ne doit pas être appelée') }
+  assert.deepEqual(pagesPerdues(new Map([[1, 'Du texte\n']]), 'x.pdf', { mesurer }), [])
 })
 
 test("verifierExtraction : fusionne les restitutions AVANT de juger — une page restituée n'est plus perdue", () => {
   const pages = new Map([[1, 'Du texte\n'], [2, '\n']])
-  const extraire = () => new Map([[1, 'a'.repeat(1461)]])
-  assert.deepEqual(verifierExtraction(pages, { pdfPath: 'x.pdf', extraire }).perdues, [{ page: 2, pypdf: 1461 }])
-  const v = verifierExtraction(pages, { pdfPath: 'x.pdf', extraire, restitutions: new Map([[2, 'Planche\n']]) })
+  const mesurer = { affiches: () => new Map([[1, 1461]]), lignes: () => new Map([[0, ['Du texte']]]) }
+  assert.deepEqual(verifierExtraction(pages, { pdfPath: 'x.pdf', mesurer }).perdues, [{ page: 2, affiches: 1461 }])
+  const v = verifierExtraction(pages, { pdfPath: 'x.pdf', mesurer, restitutions: new Map([[2, 'Planche\n']]) })
   assert.deepEqual(v.perdues, [])
   assert.deepEqual(v.manquantes, [])
   assert.equal(v.pages.get(2), 'Planche\n')
+})
+
+// Livre FORGÉ : page 1 porte un encadré que Marker a jeté, au milieu de lignes rendues sous une autre
+// forme (césure, apostrophe courbe, blanc de crénage) ; page 2 est vide chez Marker (jamais mesurée) ;
+// le titre courant court sur les pages 1, 3 et 4 sans que Marker le rende.
+const MARKER_BLOCS = new Map([
+  [1, '# Le titre\n\nUn paragraphe sur les rats et le clan des Moulins, très long.\n\n'
+    + "Les Ulricains peuvent s'occuper des cultistes euxmêmes, merci.\n"],
+  [2, '\n'],
+  [3, 'Rien.\n'],
+  [4, 'Encore.\n'],
+])
+const LIGNES_BLOCS = new Map([
+  [0, [
+    'Le Livre Factice', '12', 'Le titre',
+    'Un para graphe sur les rats et le clan', 'des Moulins, très long.',
+    'MOTIVATIONS DU CHEF', '0 Le clan des rats', 'Moulins', '0 Survivre et exceller', 'Fin',
+    'Les Ulricains peuvent s’occuper des cultistes eux-', 'mêmes, merci.',
+  ]],
+  [2, ['Le Livre Factice', '13', 'Rien.']],
+  [3, ['Le Livre Factice', 'Encore.']],
+])
+
+test('blocsPerdus : run de lignes affichées absentes de la page Marker, titre courant, folio et formes équivalentes écartés ; `mesurer` INJECTÉ (zéro python)', () => {
+  const mesurer = (pdf, indices) => {
+    assert.equal(pdf, 'livre-factice')
+    assert.deepEqual(indices, [0, 2, 3]) // pages NON vides seules, 0-based
+    return LIGNES_BLOCS
+  }
+  assert.deepEqual(blocsPerdus(MARKER_BLOCS, 'livre-factice', { mesurer }), [{
+    page: 1, lignes: 4, mots: 11,
+    texte: ['MOTIVATIONS DU CHEF', '0 Le clan des rats', 'Moulins', '0 Survivre et exceller'],
+  }])
+})
+
+const mesureFixe = (lignes) => () => lignes
+
+test('blocsPerdus : une ligne que Marker range sur la page SUIVANTE n\'est pas perdue ; rangée à deux pages, si', () => {
+  const voisine = new Map([[1, 'Début de page.\n'], [2, 'Le paragraphe à cheval sur deux pages, rangé ici.\n'], [3, 'Autre chose.\n']])
+  const lignes = new Map([[0, ['Début de page.', 'Le paragraphe à cheval sur']], [1, []], [2, ['Autre chose.']]])
+  assert.deepEqual(blocsPerdus(voisine, 'livre-factice', { mesurer: mesureFixe(lignes) }), [])
+  const loin = new Map([[1, 'Début de page.\n'], [2, 'Rien.\n'], [3, 'Le paragraphe à cheval sur deux pages.\n']])
+  const seule = new Map([[0, ['Début de page.', 'Le paragraphe à cheval sur']], [1, []], [2, []]])
+  assert.deepEqual(blocsPerdus(loin, 'livre-factice', { mesurer: mesureFixe(seule) }).map((b) => [b.page, b.texte]),
+    [[1, ['Le paragraphe à cheval sur']]])
+})
+
+test('blocsPerdus : un mot que Marker coupe d\'une balise `<sup>` se retrouve', () => {
+  const marker = new Map([[1, 'Il est <sup>g</sup>énéralement admis que les rats parlent.\n']])
+  const lignes = new Map([[0, ['Il est généralement admis que']]])
+  assert.deepEqual(blocsPerdus(marker, 'livre-factice', { mesurer: mesureFixe(lignes) }), [])
+})
+
+test('blocsPerdus : un nombre nu (folio) entre deux lignes absentes n\'entre pas dans leur run', () => {
+  const marker = new Map([[1, 'Rien de commun.\n']])
+  const lignes = new Map([[0, ['Première ligne absente', '42', 'Seconde ligne absente']]])
+  assert.deepEqual(blocsPerdus(marker, 'livre-factice', { mesurer: mesureFixe(lignes) }).map((b) => b.texte),
+    [['Première ligne absente', 'Seconde ligne absente']])
+})
+
+test('verifierExtraction : rend les blocs perdus, imprimés par `ligneDeBlocPerdu` sans leur texte', () => {
+  const mesurer = { affiches: () => new Map(), lignes: () => LIGNES_BLOCS }
+  const { blocs } = verifierExtraction(MARKER_BLOCS, { pdfPath: 'livre-factice', mesurer })
+  assert.deepEqual(blocs.map(ligneDeBlocPerdu), ['BLOCS PERDUS : page 1, 4 ligne(s), 11 mot(s)'])
 })
 
 // ---------- coupe à la ligne d'un titre d'ouverture (#1739) ----------
@@ -306,6 +371,19 @@ test('couperAuxTitres : un titre présent HORS de sa fenêtre de page reste intr
   ])
   assert.deepEqual(coupes, [])
   assert.deepEqual(introuvables.map((i) => [i.cle, i.depuis, i.avant]), [['Gamma', 10, 14]])
+})
+
+// Une liste porte des titres HOMONYMES (Rat Cornu : « Récompenses » ×13) : chaque tranche garde
+// SON entrée, donc SA plage de pages — l'entrée se retrouve par son rang, jamais par son titre.
+test('tranchesDeListe : deux entrées HOMONYMES à pages différentes gardent chacune SA plage', () => {
+  const bornes = new Map(Object.entries(BORNES).map(([pg, b]) => [Number(pg), b]))
+  const liste = [
+    { titre: 'Récompenses', ouverture: 'ALPHA', page: 1, pageFin: 2 },
+    { titre: 'Récompenses', ouverture: 'ARMOUR', page: 3, pageFin: 3 },
+  ]
+  const { tranches, introuvables } = tranchesDeListe(FLUX, bornes, liste)
+  assert.deepEqual(introuvables, [])
+  assert.deepEqual(tranches.map((t) => [t.entree.page, t.entree.pageFin, t.de, t.a]), [[1, 2, 2, 10], [3, 3, 10, 14]])
 })
 
 test('commandeRestitution : page 1-based → `--page_range` 0-based et dossier `restitutions/<k>`', () => {

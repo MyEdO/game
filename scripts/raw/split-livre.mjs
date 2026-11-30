@@ -5,20 +5,19 @@
 // (`spanDe`), retire les séparateurs `{N}----` et déballe le HTML `<sup>` (lib partagée
 // `lib/marker-pages.mjs`, CONSIGNE de `deballerSup`).
 //
-// Le livre qu'il découpe est celui de `LIVRE` ci-dessous, avec le chemin de son extraction Marker :
-// le seul reste propre à ce découpeur (#1739 : la fusion des quatre découpeurs en un leur fera lire
-// leur livre en argument). Tout le reste est de la DONNÉE — liste de découpe, dossier et titre du
-// livre (`src/data/books.json`).
+// Le livre qu'il découpe est son ARGUMENT (id de `src/data/books.json`) ; tout le reste est de la
+// DONNÉE — liste de découpe, dossier et titre du livre, extraction Marker par tranches sous
+// `sortieMarkerDe(id)/slices`.
 //
 // La sortie Marker ne porte PAS les réparations de contenu faites aux `.md` en service : rejouer ce
 // découpeur les ÉCRASE (§ 7 de `docs/ajouter-un-livre-source.md`). Re-couper un livre DÉJÀ servi se
 // fait par `scripts/raw/recouper-source.mjs`, qui prend les `.md` pour flux.
-// Usage : node scripts/raw/split-wfrp5.mjs [--dry]  (`--dry` : aucune écriture, imprime le plan)
+// Usage : node scripts/raw/split-livre.mjs <id> [--dry]  (`--dry` : aucune écriture, imprime le plan)
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import {
-  mdsDeMarker, mdsDeRestitutions, pagesDeMarker, verifierExtraction, commandeRestitution,
-  couperAuxTitres,
+  mdsDeMarker, mdsDeRestitutions, pagesDeMarker, verifierExtraction, commandeRestitution, ligneDeBlocPerdu,
+  tranchesDeListe,
 } from './lib/marker-pages.mjs'
 import { deballerSup } from './lib/titres.mjs'
 import { nomAscii } from '../source/nom-ascii.mjs'
@@ -29,19 +28,19 @@ import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
 if (import.meta.main) exigerRacineAtlas()
 
-const DRY = process.argv.slice(2).includes('--dry')
+const ARGS = process.argv.slice(2)
+const DRY = ARGS.includes('--dry')
 
-/** Id du livre que ce découpeur sert (`src/data/books.json`). */
-const LIVRE = 'core-rulebook-5e'
-// Extraction par TRANCHES de pages (`--page_range a-b`, une sous-arborescence `slices/<a>-<b>/` par
-// tranche) : l'extraction d'un tenant est tuée par le harnais faute de mémoire. `Source/_marker/` et
-// les PDF vivent dans l'arbre PRINCIPAL, résolus par la couture de `_lib.mjs` (#1739).
+/** Id du livre à découper (`src/data/books.json`). */
+const LIVRE = ARGS.find((a) => !a.startsWith('--'))
+if (!LIVRE) { console.error('Usage : node scripts/raw/split-livre.mjs <id> [--dry]'); process.exit(1) }
+// `Source/_marker/` et les PDF vivent dans l'arbre PRINCIPAL, résolus par la couture de `_lib.mjs` (#1739).
 const livre = livreExtraitDe(LIVRE)
 if (!livre) { console.error(`LIVRE INCONNU AU REGISTRE : ${LIVRE}`); process.exit(1) }
 let MARKER_DIR
 try { MARKER_DIR = join(sortieMarkerDe(LIVRE), 'slices') } catch (e) { console.error(e.message); process.exit(1) }
-// PDF de référence des VÉRIFICATIONS (`verifierExtraction` : couche texte pypdf des pages que Marker
-// a rendues vides).
+// PDF de référence des VÉRIFICATIONS (`verifierExtraction` : caractères affichés des pages que Marker
+// a rendues vides, lignes affichées des autres).
 let PDF
 try { PDF = pdfRequisDe(LIVRE) } catch (e) { console.error(e.message); process.exit(1) }
 // Tout nom ÉCRIT sous `Source/` passe par `nomAscii` (#1699) : un chemin non ASCII ne naît pas ici.
@@ -59,8 +58,8 @@ try {
 if (!pageText.size) { console.error('AUCUNE PAGE PAGINÉE sous', MARKER_DIR); process.exit(1) }
 
 // VÉRIFICATIONS de l'extraction (bloc partagé avec `marker-split.mjs`) : les restitutions ciblées
-// sont fusionnées, les pages manquantes averties, et une page PERDUE (vide chez Marker, pleine chez
-// pypdf) ARRÊTE le découpage — une planche muette ne se découvre pas après coup dans `Source/`.
+// sont fusionnées, les pages manquantes averties, et une page PERDUE (vide chez Marker, texte affiché
+// au PDF) ARRÊTE le découpage — une planche muette ne se découvre pas après coup dans `Source/`.
 let verif
 try {
   verif = verifierExtraction(pageText, { pdfPath: PDF, restitutions: pagesDeMarker(mdsDeRestitutions(MARKER_DIR)) })
@@ -68,13 +67,16 @@ try {
 pageText = verif.pages
 const lastPage = Math.max(...pageText.keys())
 for (const pg of verif.manquantes) console.warn(`page ${pg} absente de l'extraction (page sans texte ?)`)
+// BLOCS PERDUS (encadré, table jetés par la mise en page d'une page non vide) : imprimés, la découpe
+// continue — la réparation se fait au `.md` découpé (§ 7 de `docs/ajouter-un-livre-source.md`).
+for (const bloc of verif.blocs) console.warn(ligneDeBlocPerdu(bloc))
 if (verif.perdues.length) {
   console.error(`PAGES PERDUES : ${verif.perdues.length} page(s) vide(s) chez Marker alors que le PDF en porte du texte — ré-extraire CHACUNE avant de découper :`)
   // Marker lit la COPIE DE TRAVAIL (`copieMarkerDe`), posée par la CLI de la couture.
   const copie = copieMarkerDe(LIVRE)
   console.error(`  (copie de travail : node scripts/raw/pdf-de.mjs --copie-marker ${LIVRE})`)
-  for (const { page, pypdf } of verif.perdues) {
-    console.error(`  page ${page} (pypdf : ${pypdf} caractères)`)
+  for (const { page, affiches } of verif.perdues) {
+    console.error(`  page ${page} (${affiches} caractères affichés)`)
     console.error(`    ${commandeRestitution(copie, MARKER_DIR, page)}`)
   }
   process.exit(1)
@@ -97,17 +99,11 @@ for (const pg of [...pageText.keys()].sort((a, b) => a - b)) {
   bornes.set(pg, [debut, lignes.length])
 }
 
-const { coupes, introuvables } = couperAuxTitres(lignes, LISTE.map((e) => ({
-  cle: e.titre,
-  ouverture: e.ouverture ?? null,
-  depuis: bornes.get(e.page)?.[0] ?? 0,
-  avant: bornes.get(e.page)?.[1] ?? lignes.length,
-})))
+const { tranches, introuvables } = tranchesDeListe(lignes, bornes, LISTE)
 if (introuvables.length) {
   console.error(`TITRES D'OUVERTURE INTROUVABLES dans la sortie Marker : ${introuvables.length} / ${LISTE.length}`)
-  for (const i of introuvables) {
-    const e = LISTE.find((x) => x.titre === i.cle)
-    console.error(`  p.${e.page} « ${i.ouverture} » → fichier « ${i.cle} »`)
+  for (const { entree, ouverture } of introuvables) {
+    console.error(`  p.${entree.page} « ${ouverture} » → fichier « ${entree.titre} »`)
   }
   if (!DRY) process.exit(1)
   console.error('--dry : le plan ci-dessous OMET ces fichiers ; un découpage réel refuse.')
@@ -117,17 +113,13 @@ if (!DRY) mkdirSync(OUT, { recursive: true })
 // LARGEUR du dossier, arrêtée AVANT le premier fichier : tous les préfixes d'un livre la partagent.
 const LARGEUR = largeurDeChapitre(LISTE.length)
 const plan = []
-const parTitre = new Map(LISTE.map((e) => [e.titre, e]))
-for (let c = 0; c < coupes.length; c++) {
-  const de = coupes[c].ligne
-  const a = c + 1 < coupes.length ? coupes[c + 1].ligne : lignes.length
+for (const { entree, de, a } of tranches) {
   const brut = lignes.slice(de, a).join('\n').replace(/\n{3,}/g, '\n\n').trim()
   const body = deballerSup(brut)
   const sups = (brut.match(/<sup>/g) || []).length
   // PLAGE DE PAGES : COPIÉE de la liste, comme pour le re-coupeur — aucun outil ne la calcule.
-  const entree = parTitre.get(coupes[c].cle)
   const span = spanDe(entree)
-  const nom = nomAscii(`${graphieDeChapitre(plan.length + 1, LARGEUR)} - ${coupes[c].cle}.md`)
+  const nom = nomAscii(`${graphieDeChapitre(plan.length + 1, LARGEUR)} - ${entree.titre}.md`)
   if (!DRY) writeFileSync(join(OUT, nom), `${ligne1DePlage(entree.page, entree.pageFin)}\n\n${body}\n`)
   plan.push({ nom, span })
   const premier = body.split('\n').find((l) => /^#{1,6}\s/.test(l)) || '(aucun en-tête)'

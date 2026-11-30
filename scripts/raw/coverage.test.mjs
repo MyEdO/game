@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  sectionsOf, refSpansFor, annotateSections, classifyHole, estCampagnePure,
+  sectionsOf, refSpansFor, annotateSections, classifyHole, holesOf, estCampagnePure, plagesCataloguees, bornesDues,
   markerSplitStub, chapterTitleOf, rendre,
 } from './coverage.mjs'
 import { BOOKS, chapterFile, coeurDe, niveauDeSectionDe, readText } from './_lib.mjs'
@@ -311,6 +311,50 @@ test('classifyHole (#604) : ventilation ferme, JAMAIS un masquage silencieux', (
 
 test('classifyHole (#604) : un chapitre catalogué mais crédité par une réf de fiche à CETTE section précise reste `fiche`, jamais `catalogue`', () => {
   assert.equal(classifyHole(1, { cat: true }), 'fiche')
+})
+
+// #5330 : une entrée `enCatalogue` à PLAGE ne transcrit que sa plage — bornes `{ lo, hi }` de
+// `chapterFile(…, { from, to })`, `hi` exclusif, une section due si elle s'ouvre DANS la plage.
+test('holesOf (#5330) : seule une section ouverte dans la plage est catalogue, le reste retombe sur sa classe sans l’entrée', () => {
+  const annotated = [
+    { title: 'Avant', lo: 3, hi: 10, refs: 0, enfoui: false },
+    { title: 'Dans la plage', lo: 10, hi: 18, refs: 0, enfoui: false },
+    { title: 'Traitée', lo: 18, hi: 24, refs: 2, enfoui: false },
+    { title: 'Après', lo: 24, hi: 40, refs: 0, enfoui: false },
+  ]
+  const bornes = [{ lo: 10, hi: 24 }]
+  const classes = (opts) => Object.fromEntries(holesOf(annotated, opts).map((s) => [s.title, s.hole]))
+  assert.deepEqual(classes({ cat: true, bornes }), { Avant: 'trou', 'Dans la plage': 'catalogue', Après: 'trou' },
+    'chapitre de règles : une section hors plage sans réf est un trou, jamais « catalogue »')
+  assert.deepEqual(classes({ cat: true, bornes, horsRegle: true }), { Avant: 'hors-regle', 'Dans la plage': 'catalogue', Après: 'hors-regle' },
+    'chapitre hors-règle : la plage transcrite est catalogue, le reste hors-règle')
+  assert.deepEqual(classes({ cat: true, bornes: null }), { Avant: 'catalogue', 'Dans la plage': 'catalogue', Après: 'catalogue' },
+    'sans plage, le catalogue transcrit le chapitre entier')
+})
+
+test('holesOf (#5330) : une section due qui déborde le `hi` de sa plage se coupe, le reste reprend sa classe sans l’entrée', () => {
+  const annotated = [{ title: 'Débordante', lo: 10, hi: 30, refs: 0, enfoui: false }]
+  const tranches = (opts) => holesOf(annotated, opts).map((s) => [s.lo, s.hi, s.hole])
+  assert.deepEqual(tranches({ cat: true, bornes: [{ lo: 8, hi: 20 }] }), [[10, 20, 'catalogue'], [20, 30, 'trou']])
+  assert.deepEqual(tranches({ cat: true, bornes: [{ lo: 8, hi: 20 }], horsRegle: true }), [[10, 20, 'catalogue'], [20, 30, 'hors-regle']])
+  assert.deepEqual(tranches({ cat: true, bornes: [{ lo: 8, hi: 20 }, { lo: 20, hi: 25 }] }), [[10, 20, 'catalogue'], [20, 25, 'catalogue'], [25, 30, 'trou']],
+    'le reste qui s’ouvre dans une autre plage y est dû, jusqu’à son `hi`')
+  assert.deepEqual(tranches({ cat: true, bornes: [{ lo: 8, hi: 30 }] }), [[10, 30, 'catalogue']], 'contenue : jamais coupée')
+})
+
+test('holesOf (#5330, disque réel) : aucune section catalogue d’un chapitre à plage ne dépasse le `hi` de sa plage', () => {
+  let aPlage = 0
+  for (const [key, entrees] of plagesCataloguees()) {
+    const [ab, nn] = [key.slice(0, key.lastIndexOf(' ')), key.slice(key.lastIndexOf(' ') + 1)]
+    const bornes = bornesDues(ab, nn, entrees)
+    if (!bornes) continue
+    aPlage++
+    const sections = annotateSections(sectionsOf(readText(chapterFile(ab, nn).path), niveauDeSectionDe(ab)), [])
+    for (const s of holesOf(sections, { cat: true, bornes }).filter((h) => h.hole === 'catalogue')) {
+      assert.ok(bornes.some(({ lo, hi }) => s.lo >= lo && s.hi <= hi), `${key} l.${s.lo}-${s.hi - 1} « ${s.title} » déborde sa plage`)
+    }
+  }
+  assert.ok(aPlage > 0, 'le registre porte au moins une entrée à plage')
 })
 
 // --- Disque RÉEL : les 3 recettes du DoD #604 ---

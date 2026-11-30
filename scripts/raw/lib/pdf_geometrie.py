@@ -6,6 +6,7 @@
 # (`scripts/raw/pdf-de.mjs`).
 # Import depuis un script du dépôt : `sys.path` posé depuis `__file__` sur `scripts/raw/lib/`, puis
 # `import pdf_geometrie`.
+import logging
 import os
 import subprocess
 from collections import namedtuple
@@ -14,6 +15,22 @@ from pdfminer.high_level import extract_pages
 from pdfminer.layout import LAParams, LTChar, LTRect
 
 PDF_DE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pdf-de.mjs")
+
+# Analyse de mise en page des lectures de LIGNES (`pages_en_lignes`) : les réglages par défaut de
+# pdfminer (ceux de `lire_pages`), plus l'analyse du texte posé dans des figures — les encadrés du CRB
+# en sont (sans lui, leurs caractères restent hors de toute boîte).
+LAPARAMS_LIGNES = LAParams(all_texts=True)
+
+
+class _SansAvisDExtraction(logging.Filter):
+    """Tait l'avis de pdfminer sur un PDF dont les métadonnées refusent l'extraction (LDB, EDO…) : pdfminer
+    l'ignore et lit quand même, l'avis ne dit rien au lecteur."""
+
+    def filter(self, record):
+        return "should not allow text extraction" not in record.getMessage()
+
+
+logging.getLogger("pdfminer.pdfpage").addFilter(_SansAvisDExtraction())
 
 # Police du folio imprimé, en minuscules et sans préfixe de sous-ensemble (LDB, CRB : `DwarvenAxeBB`).
 POLICE_FOLIO = "dwarvenaxe"
@@ -40,6 +57,19 @@ def walk(o):
 def police_de(c):
     """Nom de police d'un `LTChar`, sans le préfixe de sous-ensemble (`ABCDEF+`)."""
     return (c.fontname or "").split("+")[-1]
+
+
+def dans_la_page(o, largeur, hauteur):
+    """Le centre de l'objet `o` tombe dans la page `largeur` × `hauteur` : hors d'elle, c'est la page en
+    regard ou la couverture à plat (Rat Cornu p.1 pose la 4e de couverture à x < 0), qui n'est pas
+    affichée."""
+    return 0 <= (o.x0 + o.x1) / 2 <= largeur and 0 <= (o.y0 + o.y1) / 2 <= hauteur
+
+
+def pages_en_lignes(pdf_path, pages=None):
+    """Les `LTPage` du PDF analysées par `LAPARAMS_LIGNES`, dans l'ordre ; `pages` : index 0-based à lire
+    (défaut : toutes)."""
+    return extract_pages(pdf_path, page_numbers=pages, laparams=LAPARAMS_LIGNES)
 
 
 def lire_pages(pdf_path, pages=None):
