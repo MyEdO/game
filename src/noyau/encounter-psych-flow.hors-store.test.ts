@@ -11,7 +11,7 @@ import { createHero } from '../engine/character';
 import { DEFAULT_RELIEF_DEFAULTS, DEFAULT_ROOF_DEFAULTS, type Scene, type SceneEntity } from './monde/scene';
 import { type CustomStatblock } from '../engine/statblock';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { initialNet } from './etat';
 import { ligneDe } from '../engine/modLine.testkit';
 import { ciblesDePulsion, psychTest, sansPeurLabel } from '../engine/psychology';
@@ -27,6 +27,7 @@ import { idDEtiquetteDObjet } from '../lib/entityId';
 import { nomDe } from '../engine/nom';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { texteDe } from '../engine/journal.testkit';
 
 /**
  * Flux de Psychologie À LA RENCONTRE, hors combat (couture C). Depuis 2026-06-10 : la Peur/Terreur de
@@ -40,7 +41,6 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /** Le résolveur de preset du narratif chargé sur le banc. */
-const presetPnjById = (id: string) => presetDuNarratif(banc.getState().campaignNarratif)(id);
 
 const TERREUR2: CustomStatblock = { type: 'statblock', label: 'Spectre', char: { force: 30, endurance: 30, 'force-mentale': 30 }, traits: [{ id: 'terreur', value: 2 }] };
 const ELFE: CustomStatblock = { type: 'statblock', label: 'Elfe', char: { B: 10 }, groups: ['elfe'] };
@@ -77,21 +77,21 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
   });
 
   it('sceneFearSources ne dérive QUE les entités « personnage » (ignore props/heroStart)', () => {
-    const sources = sceneFearSources(
-      scene([
+    const sources = sceneFearSources({
+      ...banc.getState(),
+      scene: scene([
         ent({ id: 'pnj', statblock: TERREUR2 }),
         ent({ id: 'porte', kind: 'prop', decor: { id: 'Tonneau' } }),
         ent({ id: 'depart', kind: 'heroStart' }),
       ]),
-      presetPnjById,
-    );
+    });
     expect(sources.map((s) => s.id)).toEqual(['pnj']);
     expect(sources[0].causesTerreur).toBe(2);
   });
 
   it('sceneFearSources honore le `presetId` : le PNJ nommé garde SA fiche (même résolution que combatSlice/tavernFlow)', () => {
     banc.setState({ campaignNarratif: { ...emptyNarratif(), presetsPnj: [{ id: 'pnj-nomme', base: { id: 'humain' }, profil: { label: 'Nommé Test', traits: [{ id: 'terreur', value: 2 }] } }] } });
-    const src = sceneFearSources(scene([ent({ id: 'pnj', presetId: 'pnj-nomme' })]), presetPnjById)[0];
+    const src = sceneFearSources({ ...banc.getState(), scene: scene([ent({ id: 'pnj', presetId: 'pnj-nomme' })]) })[0];
     expect(src.label).toBe('Nommé Test');
     expect(src.causesTerreur).toBe(2);
   });
@@ -146,7 +146,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     banc.getState().jetValider('cascade');
     const hero = banc.getState().party[0];
     expect((hero.psychState ?? []).some((p) => p.type === 'animosite' && p.cible === ciblePsy.groupe('elfe') && p.active === true)).toBe(true);
-    expect(banc.getState().journal.map((e) => e.texte)).toContain(t('out.cibleGrip', { name: nomDe(h), psych: psychologyLabel('animosite') }));
+    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('out.cibleGrip', { name: nomDe(h), psych: psychologyLabel('animosite') }));
     expect(banc.getState().pendingCascade).toBeNull();
   });
 
@@ -160,7 +160,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     const hero = banc.getState().party[0];
     expect((hero.psychState ?? []).some((p) => p.type === 'animosite' && p.active === true)).toBe(false);
     expect(hero.resilience).toBe(0);
-    expect(banc.getState().journal.map((e) => e.texte)).toContain(t('out.cibleMaster', { name: nomDe(h), psych: psychologyLabel('animosite') }));
+    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('out.cibleMaster', { name: nomDe(h), psych: psychologyLabel('animosite') }));
   });
 
   it('Détermination = immunité temporaire (LDB 17 l.59) : psychImmuneRoundsLeft posé, animosité inerte (≈ succès one-shot), -1 Détermination', () => {
@@ -234,7 +234,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     expect((hb.psychState ?? []).some((p) => p.type === 'animosite' && p.active === true)).toBe(true);
     // Verdict PAR RANGÉE : chaque rangée porte SA conséquence (jamais un agrégat de bande).
     const done = banc.getState().journal;
-    expect(done.some((l) => /A .*insensible/.test(l.texte))).toBe(true);
+    expect(done.some((l) => /A .*insensible/.test(texteDe(l)))).toBe(true);
   });
 
   // Sonde du juge (L1) : une bande ne doit pas être SOURDE au seam `onOwnTestFailed` — MSRC 16 l.152-158
@@ -499,7 +499,7 @@ describe('encounterPsychFlow — l’objet porté comme source de rencontre (#30
     expect(bande?.psychologieDeRencontre?.sourceId).not.toBe('voyageur');
     expect(bande?.participants?.map((p) => p.id)).toEqual([h.id]);
 
-    const porteurs = sceneFearSources(s, presetPnjById, objetDuNarratif(narratif));
+    const porteurs = sceneFearSources({ ...banc.getState(), scene: s });
     expect(groupesDe(porteurs[0])).not.toContain(groupe);
     expect(groupesPercus(porteurs[0])).not.toContain(groupe);
     banc.getState().jetLancer('cascadeEnBande', h.id);

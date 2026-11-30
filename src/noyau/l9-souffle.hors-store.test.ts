@@ -14,6 +14,7 @@ import { createHero } from '../engine/character';
 import { findSpellById } from '../data';
 import { testScene } from '../scenes/test-fixture';
 import type { CastResult } from '../engine/magic';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -49,7 +50,7 @@ describe('Souffle — délégation à l’attaque de zone du Trait (LDB 47 l.509
     const { caster, T } = setup();
     const souffle = findSpellById('souffle')!;
     applyCast(banc.getState, banc.setState, caster, [T], souffle, okRes(6), false);
-    const log = banc.getState().battle!.log.map((e) => e.entree.texte).join('\n');
+    const log = banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n');
     expect(log).toMatch(/déclenche Souffle \(Feu\)/);
   });
 

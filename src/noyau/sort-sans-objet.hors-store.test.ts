@@ -9,6 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { addCondition } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
+import { texteDe } from '../engine/journal.testkit';
 
 /** La raison que dit `opSansObjet` pour un retrait d'État sur une cible qui n'en porte aucun. */
 const aucunEtat = (nom: string) => `${nom} n'a aucun État à retirer.`;
@@ -37,7 +38,7 @@ function benir(banc: Banc, pretreId: string, cibleId: string): string[] {
   }
   expect(banc.getState().pendingCast!.result!.cast, 'témoin : la Bénédiction réussit').toBe(true);
   banc.getState().jetValider('incantation');
-  return banc.getState().journal.map((e) => e.texte).slice(avant);
+  return banc.getState().journal.map((e) => texteDe(e)).slice(avant);
 }
 
 describe('Sort réussi sans objet sur sa cible', () => {

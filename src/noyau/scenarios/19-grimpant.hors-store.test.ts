@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/19-grimpant';
 import { runEnemyAI } from '../../noyau/combatFlow';
+import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -67,6 +68,6 @@ describe('Grimpant — l’araignée escalade (grimpant)', () => {
     const { spider } = startGrimpant();
     toursJusquAuPlateau(spider.id);
     const log = banc.getState().battle!.log;
-    expect(log.some((l) => l.entree.texte.includes('escalade la paroi sans effort'))).toBe(true);
+    expect(log.some((l) => texteDe(l.entree).includes('escalade la paroi sans effort'))).toBe(true);
   });
 });

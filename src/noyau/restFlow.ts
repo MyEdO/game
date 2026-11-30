@@ -74,6 +74,7 @@ import { findTrappingById, nightStakeRef, refLabel, testSkillLabel, libelleOuAbs
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import { aubeApresNuits, MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { runDailyUpkeep } from './upkeep';
+import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { confierLaSuite, MAIN_RENDUE } from './combatEffects';
 import { checkPartyWiped } from './partyWipe';
@@ -252,6 +253,7 @@ export function sleepParty(
     }
   }
 
+  offrirLeTrainDeVie(get, set); // LDB 08 l.97-99 : offert à son siège, jamais tranché d'office
   // Récupération + cauchemars, héros par héros puis bête par bête (jets structurés pour le bilan). LDB 18 l.296 ; #4804
   const dormeurs = [...get().party, ...betesHorsRencontre(get())];
   for (const h of dormeurs) {
@@ -451,6 +453,7 @@ export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fe
   steps.push(...deferredUpkeepSteps(get(), deferred, steps.length));
   // LDB 20 l.206 ; MDG 14 l.208 ; LDB 66 l.5
   steps.push(...bandesDeContagion(get, set, [...contagion, ...(opts.extraContagion ?? [])]));
+  steps.push(...etapesDuTrainDeVie(get)); // LDB 08 l.97-99
   // Campement : Exposition (intempéries) — abri de fortune (STEP) → insère les jets d'Exposition.
   const campers = party.filter((h) => !h.dead && p.perHero[h.id]?.lodging === 'dehors');
   const severity = activeExposureSeverity(get);
@@ -812,10 +815,10 @@ function dormir(get: Get, set: Set): void {
   const p = get().pendingRest!;
   const rng = battleRng();
 
-  // 1. La note d'auberge (LDB 66) — dépense de BANDE (aucun bénéficiaire unique) tirée gloutonnement des
-  //    bourses, couverte par la validation (`FERMETURES_DE_LA_VALIDATION.rest`).
+  // 1. La note d'auberge (LDB 66) — dépense de BANDE tirée gloutonnement des bourses, au profit de chaque dormeur
+  //    pour sa part (`partsDuRepos`), couverte par la validation (`FERMETURES_DE_LA_VALIDATION.rest`).
   const cost = restCost(p, get().party);
-  if (toBrass(cost) > 0) payFromGroup(get, set, cost, { purpose: 'auberge' });
+  if (toBrass(cost) > 0) payFromGroup(get, set, cost, { motif: 'auberge', beneficiaires: partsDuRepos(p, get().party) });
 
   // 2. Pitance AVANT la nuit (un héros nourri n'est plus affamé). Chaque offre prise expose au risque de son
   //    établissement (`risquesDesOffres`, ACE 02 l.99), le repas sans risque propre à celui de sa qualité

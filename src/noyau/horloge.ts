@@ -9,6 +9,7 @@ import { nightBands } from './nightBands';
 import { bandesDeContagion, type ContagionSpec } from './contagion';
 import * as restFlow from './restFlow';
 import { openSequence } from './rollSeam';
+import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { checkPartyWiped } from './partyWipe';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
@@ -51,8 +52,11 @@ function reprendreEntretienDeLHorloge(get: Get, set: Set, minutes: number, apres
     if (log.length) pushReveal(set, { kind: 'round', title: 'Entretien quotidien', lines: log });
     if (steps.length) set({ deferredUpkeepQueue: [...get().deferredUpkeepQueue, ...steps] });
   } else {
-    if (steps.length) openSequence(get, set, { title: 'Entretien quotidien', icon: 'temps/nuit', purpose: 'upkeep', steps });
-    else if (log.length) pushReveal(set, { kind: 'round', title: 'Entretien quotidien', lines: log }, { purpose: 'upkeep' });
+    if (steps.length) openSequence(get, set, { title: 'Entretien quotidien', icon: 'temps/nuit', purpose: 'upkeep', steps: [...steps, ...etapesDuTrainDeVie(get)] });
+    else {
+      if (log.length) pushReveal(set, { kind: 'round', title: 'Entretien quotidien', lines: log }, { purpose: 'upkeep' });
+      offrirLeTrainDeVie(get, set);
+    }
   }
   checkPartyWiped(get, set);
 }

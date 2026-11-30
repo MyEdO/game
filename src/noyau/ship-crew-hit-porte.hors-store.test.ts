@@ -24,6 +24,7 @@ import type { CascadeStep } from './pendings';
 import type { WorldMap } from './worldMap';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -252,7 +253,7 @@ describe('#1657 B3-2 — la porte SÉPARE : bande pour les sièges, inline JOURN
     expect(bande!.participants!.map((p) => p.id), 'le PNJ ne prend PAS de rangée').toEqual(party.map((h) => h.id));
 
     // Le PNJ n'a AUCUNE rangée nulle part : le journal est sa seule surface, il PORTE le jet.
-    expect(get().pendingLogQueue.map((l) => l.entree.texte)).toEqual([
+    expect(get().pendingLogQueue.map((l) => texteDe(l.entree))).toEqual([
       'Marin — Test d’Initiative Intermédiaire (+0) : 63/31, échec (DR -3).',
       'Marin subit 2 Blessure(s) (PA, BE déduit).',
       'Marin reçoit 1 État Empêtré.',

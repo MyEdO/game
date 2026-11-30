@@ -70,4 +70,24 @@ describe('recette du projet malepierre', () => {
     expect(rechargee.partie.etat().party).toEqual([heros]);
     expect(brouillonDeLaPartie(7, 1).procedure).toBe('5e');
   });
+
+  it('deux bandes se recrutent par les gestes du noyau, la bande du joueur au groupe jusqu’à 15, la bande adverse dans sa compagnie, et reviennent de la sauvegarde', () => {
+    const o = ouvrir(11);
+    for (const label of ['Bande du joueur', 'Bande adverse']) expect(o.partie.envoyer({ type: 'creerLaCompagnie', args: [label] }).issue).toBe('appliquee');
+    const [joueur, adverse] = o.partie.etat().compagnies;
+    expect(o.partie.etat().compagnieDuGroupe).toBe(joueur.id);
+    const recruter = (i: number, compagnie?: string) =>
+      o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(11, i)) }, compagnie] }).issue;
+    for (let i = 0; i < 15; i++) expect(recruter(i), `recrue ${i} de la bande du joueur`).toBe('appliquee');
+    for (let i = 15; i < 20; i++) expect(recruter(i, adverse.id), `recrue ${i} de la bande adverse`).toBe('appliquee');
+    const s = o.partie.etat();
+    const bandeAdverse = s.compagnies.find((c) => c.id === adverse.id)!.reserve.map((m) => m.heros);
+    expect([s.party.length, bandeAdverse.length]).toEqual([15, 5]);
+    for (const h of [...s.party, ...bandeAdverse]) {
+      expect(h.progression, `${h.label} n’est pas créé en 5e`).toBe('5e');
+      expect(h.items?.length, `${h.label} n’a reçu aucune dotation de carrière`).toBeGreaterThan(0);
+    }
+    const rechargee = recharger(relue(sauver(o, DATE))).partie.etat();
+    expect([rechargee.party, rechargee.compagnies, rechargee.compagnieDuGroupe]).toEqual([s.party, s.compagnies, s.compagnieDuGroupe]);
+  });
 });

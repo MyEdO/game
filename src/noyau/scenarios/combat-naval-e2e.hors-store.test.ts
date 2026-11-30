@@ -21,6 +21,7 @@ import type { BattleState } from '../../noyau/etat';
 import type { TestResult } from '../../engine/tests';
 import { makeRNG } from '../../engine/dice';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -112,7 +113,7 @@ describe('resolveShipUnits — le navire est une UNITÉ (naufrage OU abordage)',
     const lines = resolveShipUnits([hull, a, b]);
     expect(a.outOfRencontre).toBe(true);
     expect(b.outOfRencontre).toBe(true);
-    expect(lines.map((x) => x.texte).join(' ')).toMatch(/sombre/);
+    expect(lines.map((x) => texteDe(x)).join(' ')).toMatch(/sombre/);
   });
 
   it('équipage TOUT vaincu → la coque intacte est prise et quitte le combat (outOfRencontre)', () => {

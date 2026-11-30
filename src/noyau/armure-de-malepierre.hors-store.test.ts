@@ -9,6 +9,7 @@ import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { advanceTurn } from './combatFlow';
 import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
+import { texteDe } from '../engine/journal.testkit';
 
 const PIECES = ['plastron', 'brassards', 'jambieres-d-acier', 'heaume'];
 const ID_DU_PORTEUR = 'enemy-enc-armure-0';
@@ -110,7 +111,7 @@ describe('Armure de malepierre — MDG 16 l.506, arbitrage du 2026-11-16 (#4372)
     finDuDernierTour(banc);
     expect(expositions(banc)).toEqual([]);
     const lignes = banc.getState().battle!.log.filter((e) =>
-      e.actorId === porteur().id && e.entree.texte.includes(cible.label) && e.entree.texte.includes('Test de Résistance Intermédiaire (+0)'),
+      e.actorId === porteur().id && texteDe(e.entree).includes(cible.label) && texteDe(e.entree).includes('Test de Résistance Intermédiaire (+0)'),
     );
     expect(lignes).toHaveLength(1);
   });

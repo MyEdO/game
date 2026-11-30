@@ -18,6 +18,7 @@ import { fleeBackstab, fleeTouche } from './pendings';
 import { attackTestOf, defenseTestOf, sommeDesModificateursDR, type AttackResult, type RollBreakdown } from '../engine/combat';
 import type { CharKey, Combatant, ConditionId, Difficulty, HitLocation, ModLine, Weapon } from '../engine/types';
 import { CHAR_LABELS } from '../engine/types';
+import type { Status } from '../engine/money';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import {
   cibleDuTest,
@@ -176,7 +177,17 @@ export interface DetailDObjet {
 
 /**
  * @contrat Vue
- * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; l'argent n'en porte aucun.
+ * Le détail d'une conséquence de genre `standing`.
+ */
+export interface DetailDeStanding {
+  /** Le Statut perçu après le fait. */
+  statut: Status;
+}
+
+/**
+ * @contrat Vue
+ * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; l'argent et le train de vie n'en
+ * portent aucun.
  */
 export type DetailDeConsequence =
   /** Genre `blessures`. */
@@ -190,7 +201,9 @@ export type DetailDeConsequence =
   /** Genre `prix`. */
   | DetailDePrix
   /** Genre `objet`. */
-  | DetailDObjet;
+  | DetailDObjet
+  /** Genre `standing`. */
+  | DetailDeStanding;
 
 /**
  * @contrat Vue
@@ -199,10 +212,12 @@ export type DetailDeConsequence =
  * (`jetFigeRevele` faux) n'en publie aucune.
  */
 export interface ConsequenceEnVue {
-  /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `localisation`, `prix` ou `objet`. */
+  /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `standing`, `trainDeVie`,
+   *  `localisation`, `prix` ou `objet`. */
   genre: FaitApplique['genre'];
-  /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, sous de cuivre, points de pourcentage d'un
-   *  prix, −1 d'un objet entamé ou brisé), ou l'id de ce que la conséquence désigne (`localisation` : l'id de la
+  /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, sous de cuivre, Point de Standing perçu,
+   *  manque d'une semaine de train de vie en sous de cuivre, points de pourcentage d'un prix, −1 d'un objet entamé ou
+   *  brisé), ou l'id de ce que la conséquence désigne (`localisation` : l'id de la
    *  Localisation frappée). */
   valeur: number | HitLocation;
   /** L'id du combattant qui subit le fait, `null` s'il est hors de la vue du groupe. */

@@ -11,6 +11,7 @@ import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { lieuEnVue } from './lieuEnVue';
+import { texteDe } from '../engine/journal.testkit';
 
 const MEMBRE = 'membre-du-club';
 const REFUS = 'Le portier ne laisse entrer que les membres du club.';
@@ -29,7 +30,7 @@ const worldMap: WorldMap = {
 
 let banc: Banc;
 const g = () => banc.getState();
-const dernier = () => g().journal[g().journal.length - 1]?.texte;
+const dernier = () => texteDe(g().journal[g().journal.length - 1]);
 const gestes = () => lieuEnVue(g())?.services.map((s) => [s.id, s.gestes.map((x) => [x.geste.verbe, x.refus])]);
 
 beforeEach(() => {

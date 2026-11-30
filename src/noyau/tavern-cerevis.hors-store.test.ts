@@ -46,6 +46,7 @@ import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { pnjAuProfil } from './monde/sceneNpc';
 import { TESTE_DE_TEST } from './cascade.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -247,13 +248,13 @@ describe('Le Cerevis — les deux lectures du MÊME dé', () => {
     // Dé ENTRE les deux cibles : le Pari passe (cible 95), l'Initiative lâche.
     closeSequenceRound(get, banc.setState, tour(a.id, { roll: cibleInit + 1, target: 95, sl: 5 }, { roll: 10, sl: 1 }));
     expect(compte().echecs.joueur, 'l’échec de la seconde lecture est compté').toBe(1);
-    expect(get().journal.some((l) => l.texte.includes(a.label) && l.texte.includes('grosse gorgée'))).toBe(true);
+    expect(get().journal.some((l) => texteDe(l).includes(a.label) && texteDe(l).includes('grosse gorgée'))).toBe(true);
 
     banc.setState({ tavernGames: null, journal: [], sequence: partie(a.id) });
     // Dé sous les DEUX cibles : rien à boire.
     closeSequenceRound(get, banc.setState, tour(a.id, { roll: Math.max(1, cibleInit - 5), target: 95, sl: 5 }, { roll: 10, sl: 1 }));
     expect(compte().echecs.joueur, 'les deux lectures réussissent').toBe(0);
-    expect(get().journal.some((l) => l.texte.includes('grosse gorgée'))).toBe(false);
+    expect(get().journal.some((l) => texteDe(l).includes('grosse gorgée'))).toBe(false);
   });
 
   it.each([0, 1])('avec %i échec préalable, une gorgée compte sans ouvrir de Test', (avant) => {
@@ -481,7 +482,7 @@ describe('Le Cerevis — la fin de partie (arbitrage maison assumé)', () => {
     addCondition(a, COND.inconscient);
     banc.setState({ party: [a], sequence: partie(a.id, { tour: 1 }, { joueur: 0, adversaire: 1 }) });
     closeSequenceRound(get, banc.setState, tour(a.id, { roll: 20, target: 90, sl: 5 }, { roll: 20, sl: 5 }));
-    expect(get().journal.some((l) => l.texte.includes('sous la table'))).toBe(true);
+    expect(get().journal.some((l) => texteDe(l).includes('sous la table'))).toBe(true);
     expect(get().tavernGames!.result!.winner, 'et le compte des chouettes tranche quand même').toBe('joueur');
   });
 });

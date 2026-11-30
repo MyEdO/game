@@ -13,6 +13,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { lieuEnVue } from './lieuEnVue';
 import { DESIGNATIONS } from './designations';
 import { t } from '../i18n';
+import { texteDe } from '../engine/journal.testkit';
 
 const LITS_MITEUX = [{ id: 'commune', source: { book: 'livre-de-base', page: 302 } }] as const satisfies OffreDAuberge[];
 
@@ -31,7 +32,7 @@ const worldMap: WorldMap = {
 
 let banc: Banc;
 const g = () => banc.getState();
-const dernier = () => g().journal[g().journal.length - 1]?.texte;
+const dernier = () => texteDe(g().journal[g().journal.length - 1]);
 
 /** Le groupe se tient au lieu de la carte `carte`, son écran ouvert. */
 function monter(carte: WorldMap = worldMap): void {

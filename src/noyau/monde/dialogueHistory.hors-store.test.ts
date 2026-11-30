@@ -15,6 +15,7 @@ import { createHero } from '../../engine/character';
 import { testScene } from '../../scenes/test-fixture';
 import { chargerSurLeBanc, sansLaCleDeJeu, sauverLeBanc } from '../persistance/save.testkit';
 import { ligneDeTexte } from '../../engine/journal';
+import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -148,7 +149,7 @@ describe('dialogueHistory / journal — survie cross-scène (quitterLaScene)', (
     banc.setState({ dialogueHistory: [{ nodeText: 'n', choiceText: 'c', at: 0, dialogueId: 'd', session: 1 }] });
     banc.getState().quitterLaScene(testScene().id);
     expect(banc.getState().dialogueHistory.length).toBe(1);
-    expect(banc.getState().journal.map((e) => e.texte)).toContain('événement récent');
+    expect(banc.getState().journal.map((e) => texteDe(e))).toContain('événement récent');
   });
 });
 
@@ -161,7 +162,7 @@ describe('lancerLaScene (nouvelle partie) — reset', () => {
     });
     banc.getState().lancerLaScene(testScene());
     expect(banc.getState().dialogueHistory).toEqual([]);
-    expect(banc.getState().journal.map((e) => e.texte)).not.toContain('un vieux message');
+    expect(banc.getState().journal.map((e) => texteDe(e))).not.toContain('un vieux message');
   });
 });
 

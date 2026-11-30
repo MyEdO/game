@@ -16,6 +16,7 @@ import { startCascade, advanceCascade, type CascadeApplier } from './cascade';
 import { tonDuFait, tonnerLApplication } from './recapLine';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import type { CascadeStep } from './pendings';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -66,6 +67,6 @@ describe('le ton d’une conséquence d’étape naît avec son application (#45
 
   it('une application à deux lignes rend deux entrées, jamais une ligne jointe', () => {
     const etape = validee('deuxLignes');
-    expect(etape.outcome!.map((l) => l.entree.texte)).toEqual(['Brawn subit 1 Blessure(s) (ignorant BE et PA).', 'Brawn gagne 1 Avantage.']);
+    expect(etape.outcome!.map((l) => texteDe(l.entree))).toEqual(['Brawn subit 1 Blessure(s) (ignorant BE et PA).', 'Brawn gagne 1 Avantage.']);
   });
 });

@@ -28,6 +28,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { Jeu } from './etat';
 import type { Combatant } from '../engine/types';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); setRule('test-bandes-auto', 'off'); });
@@ -122,7 +123,7 @@ for (const lieu of LIEUX) {
       get().jetValider('cascade');
       expect(bourse() - avant).toBe(lieu.recette(get(), 0));
       expect(lieu.encTenu(get())).toBe(0);
-      expect(get().journal.some((e) => e.texte.includes(lieu.sansMarchander))).toBe(true);
+      expect(get().journal.some((e) => texteDe(e).includes(lieu.sansMarchander))).toBe(true);
       expect(auBilan()).toBe(true);
     });
 
@@ -185,13 +186,13 @@ for (const lieu of LIEUX) {
       get().jetValider('cascade');
       reprendre();
       expect(lieu.charge(get())).toBe(lieu.achat.enc);
-      expect(get().journal.some((e) => /Marchandage \(/.test(e.texte))).toBe(true);
+      expect(get().journal.some((e) => /Marchandage \(/.test(texteDe(e)))).toBe(true);
     });
 
     it('une bourse entre le plancher et le prix plein marchande d’office : le Test, sans choix', () => {
       lieu.poser([marchandeur()]);
       const plein = lieu.prixPlein(get());
-      payFromGroup(get, set, fromBrass(bourse() - (plein - PA_PER_CO)), { purpose: 'test' });
+      payFromGroup(get, set, fromBrass(bourse() - (plein - PA_PER_CO)), { motif: 'perte' });
       expect(bourse(), 'un écu sous le prix plein').toBe(plein - PA_PER_CO);
       acheterAuMarche(get, lieu.fenetre, lieu.achat.porteur, lieu.achat.offre, lieu.achat.enc);
       expect(etapeCourante(get).kind).toBe(lieu.achatMarchandage);
@@ -246,7 +247,7 @@ for (const lieu of LIEUX) {
     reprendre();
     expect(get().pendingCascade, 'aucune fenêtre').toBeNull();
     expect(lieu.encTenu(get()), 'l’acheteur trouvé, le lot est vendu').toBe(0);
-    expect(get().journal.filter((e) => /Marchandage \(/.test(e.texte)), 'un Marchandage à l’achat, un à la vente').toHaveLength(2);
+    expect(get().journal.filter((e) => /Marchandage \(/.test(texteDe(e))), 'un Marchandage à l’achat, un à la vente').toHaveLength(2);
   });
 
   it(`${lieu.nom}, coop : les choix d’achat et de vente, et le Test qu’ils insèrent, appartiennent au marchandeur, pas au meneur`, () => {

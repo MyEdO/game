@@ -21,6 +21,7 @@ import { TIME_COST } from './timeCost';
 import type { Flow } from './flowCore';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { texteDe } from './journal.testkit';
 
 function hero(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -48,7 +49,7 @@ describe('castPenalty — pénalités/blocages temporisés', () => {
     expect(castingValue(c, incantationArcane())).toBe(base - 10); // round 1 restant
     const log = endOfRound(c, makeRNG(1), idsDeTest);
     expect(castingValue(c, incantationArcane())).toBe(base); // expiré
-    expect(log.map((e) => e.texte).join('\n')).toMatch(/Langue maladroite se dissipe/);
+    expect(log.map((e) => texteDe(e)).join('\n')).toMatch(/Langue maladroite se dissipe/);
   });
 
   it('blocage : « Vous abusez de ma patience » interdit les Tests de Prière', () => {
@@ -321,7 +322,7 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
     expect(n).toBeGreaterThanOrEqual(1);
     expect(n).toBeLessThanOrEqual(10);
     expect(porteur.label, 'ce que le joueur lit dans ses effets actifs').toBe('Purifier la chair');
-    expect(log.map((e) => e.texte)).toEqual([`Cobaye gagne l’État Inconscient — Purifier la chair (${n} Round${n > 1 ? 's' : ''}).`]);
+    expect(log.map((e) => texteDe(e))).toEqual([`Cobaye gagne l’État Inconscient — Purifier la chair (${n} Round${n > 1 ? 's' : ''}).`]);
     expect(c.conditions.find((x) => x.id === 'inconscient')?.value).toBe(1);
     expect(c.conditions.find((x) => x.id === 'inconscient')?.derivedFrom?.src).toEqual({ category: 'colereDesDieux', id: 'colere-purifier-la-chair' });
   });

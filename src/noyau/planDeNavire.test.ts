@@ -268,7 +268,7 @@ describe('ce qu’un hôte dessine d’une scène qui porte un navire', () => {
 
   it('la clé du monde change quand le navire vaincu quitte la scène, ses décors restés sur ses ponts', () => {
     let scene: Scene = s;
-    const get = (() => ({ scene, party: [], objetsAuSol: {} })) as never;
+    const get = (() => ({ scene, party: [], objetsAuSol: {}, fichesDesPnj: [] })) as never;
     const set = ((patch: { scene: Scene }) => { scene = patch.scene; }) as never;
     removeEntities(get, set, ['c1']);
     expect(provenanceDesNavires(scene).cases.size).toBe(0);

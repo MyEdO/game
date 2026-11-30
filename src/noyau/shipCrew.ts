@@ -648,7 +648,7 @@ function reglerLesSemaines(get: Get, set: SetFn, decision: string | null, week: 
   const bloc = { factorRolls: [] as MoraleRoll[], delta: 0, before: vessel.morale.score, after: vessel.morale.score, lines: [] as EntreeDuJournal[] };
   for (let w = vessel.morale.lastMoraleWeek + 1; w <= week; w++) {
     const out = resolveVesselWeek(vessel, partyMoneyTotal(get), decision, w, maladie, rng);
-    if (out.costBrass > 0) payFromGroup(get, set, fromBrass(out.costBrass), { purpose: 'gages équipage' });
+    if (out.costBrass > 0) payFromGroup(get, set, fromBrass(out.costBrass), { motif: 'gagesDEquipage' });
     vessel = out.vessel;
     set({ vessel });
     bloc.factorRolls.push(...out.factorRolls);

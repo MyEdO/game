@@ -182,24 +182,34 @@ export function exporterLaSauvegarde(save: SaveGame): string {
   return JSON.stringify(save, null, 2);
 }
 
-/** La save prête à charger : ses surcharges de règles, les États et Traits psychologiques portés par son groupe et par
- *  les réserves de ses compagnies (MyEdO/game#5251), élagués de ce que le registre courant ne connaît plus
- *  (`elaguerLePersiste`), et les ids retirés, à nommer au joueur. */
+/** La save prête à charger : ses surcharges de règles, les États et Traits psychologiques portés par son groupe, par
+ *  les réserves de ses compagnies (MyEdO/game#5251) et par les fiches gardées des PNJ de scène (#2333), élagués de ce
+ *  que le registre courant ne connaît plus (`elaguerLePersiste`), et les ids retirés, à nommer au joueur. */
 function elaguerSave(save: SaveGame): { save: SaveGame; retraits: RetraitsDElagage } {
   const party = Array.isArray(save.data.party) ? save.data.party : undefined;
   const compagnies = Array.isArray(save.data.compagnies) ? save.data.compagnies : undefined;
   const reserves = (compagnies ?? []).map((c) => c.reserve.map((m) => m.heros));
-  const { regles, porteurs, retraits } = elaguerLePersiste({ regles: save.rules ?? {}, porteurs: [...(party ?? []), ...reserves.flat()] });
+  const fichesDesPnj = Array.isArray(save.data.fichesDesPnj) ? save.data.fichesDesPnj : [];
+  const { regles, porteurs, retraits } = elaguerLePersiste({
+    regles: save.rules ?? {},
+    porteurs: [...(party ?? []), ...reserves.flat(), ...fichesDesPnj.map((g) => g.fiche)],
+  });
   const restants = porteurs.slice((party ?? []).length);
   const elaguees = compagnies?.map((c) => {
     const heros = restants.splice(0, c.reserve.length);
     return { ...c, reserve: c.reserve.map((m, i) => ({ ...m, heros: heros[i] })) };
   });
+  const fichesElaguees = fichesDesPnj.map((g, i) => ({ ...g, fiche: restants[i] }));
   return {
     save: {
       ...save,
       rules: regles,
-      data: { ...save.data, ...(party ? { party: porteurs.slice(0, party.length) } : {}), ...(elaguees ? { compagnies: elaguees } : {}) },
+      data: {
+        ...save.data,
+        ...(party ? { party: porteurs.slice(0, party.length) } : {}),
+        ...(elaguees ? { compagnies: elaguees } : {}),
+        fichesDesPnj: fichesElaguees,
+      },
     },
     retraits,
   };
@@ -288,19 +298,21 @@ function reprendreUnRetourDEquipageAncien(data: DonneesDeSave, avant: CampaignVe
 export const estUnPointDeReprise = (e: Evenement): boolean => e.type === 'emis' && e.evt === EVT.ARRIVEE_EN_SCENE && !e.payload.neuve;
 
 /** Pourquoi une save ne s'écrit pas : en combat ou pendant une série d'attaques subies (`serieSubie`) — l'état
- *  tactique suspendu n'est pas un point de reprise sûr —, ou demandée par un autre siège que celui de l'hôte (0,
- *  `NetState`), chez qui la save vit. */
-export type RefusDeSauvegarde = 'combat' | 'invite';
+ *  tactique suspendu n'est pas un point de reprise sûr —, pendant l'incantation d'un PNJ de scène (`pnjHeberge`), dont
+ *  la fiche hébergée ne se sauvegarde pas, ou demandée par un autre siège que celui de l'hôte (0, `NetState`), chez
+ *  qui la save vit. */
+export type RefusDeSauvegarde = 'combat' | 'incantation' | 'invite';
 
 /** La raison de ne pas écrire la save de `etat` à la demande du siège `siege`, `null` si elle s'écrit. */
-export function refusDeSauvegarde(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie'>, siege: number): RefusDeSauvegarde | null {
+export function refusDeSauvegarde(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'pnjHeberge'>, siege: number): RefusDeSauvegarde | null {
   if (rencontreEngagee(etat)) return 'combat';
+  if (etat.pnjHeberge) return 'incantation';
   return siege === 0 ? null : 'invite';
 }
 
 /** Si le point de reprise de `etat` se garde pour le siège `siege` : la partie d'une campagne lancée
  *  (`CampaignDoc.projet`), jamais celle d'un scénario de test ni d'un essai, et que rien ne refuse d'écrire
  *  (`refusDeSauvegarde`). */
-export function pointDeRepriseAGarder(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'campaignDoc'>, siege: number): boolean {
+export function pointDeRepriseAGarder(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'pnjHeberge' | 'campaignDoc'>, siege: number): boolean {
   return etat.campaignDoc?.projet != null && refusDeSauvegarde(etat, siege) === null;
 }

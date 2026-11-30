@@ -23,6 +23,7 @@ import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -118,7 +119,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
     const journal: string[] = [];
     expect(emitCombatEvent('onHit', {
       get: banc.getState, set: banc.setState, battle: banc.getState().battle,
-      self: porteur, sink: (e) => journal.push(e.texte), triggerCtx: { weapon: porteur.weapons[0], rng: desDuTest },
+      self: porteur, sink: (e) => journal.push(texteDe(e)), triggerCtx: { weapon: porteur.weapons[0], rng: desDuTest },
     })).toBe(1);
     attendreLame();
     expect(journal.join(' ')).toContain('Lame maudite');
