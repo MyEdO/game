@@ -1750,7 +1750,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const heroes = livingParty.map((h, i) => entree(h, { pos: formation[i] }));
       // La compagnie adverse (#5252, D3 de #5199) : ses membres en camp ennemi, formés à l'ancre de la rencontre.
       const adverse = opts?.adversaire;
-      const reserveAdverse = adverse ? garanti(compagnieParId(get(), adverse.compagnie), adverse.compagnie, 'compagnie adverse').reserve : [];
+      const reserveAdverse = adverse ? garanti(compagnieParId(get(), adverse.compagnie), adverse.compagnie, 'compagnie adverse').reserve.map((m) => m.heros) : [];
       const casesAdverses = adverse
         ? formationDeCombat(scene, garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], encounterId, 'ancre de l’adversaire'), adverse.membres.length,
           new Set([...prises, ...formation.map((p) => tileKey(p.x, p.y, p.z ?? 0))]))

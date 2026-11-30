@@ -6,6 +6,7 @@ import { jouerLEntretienDesRoundsEcoules, reprendreEntretienDesRounds } from './
 import { releaseSeatsOfDowned } from './combatFlow';
 import { type DeferredUpkeepTest, runDailyUpkeep } from './upkeep';
 import { nightBands } from './nightBands';
+import { bandesDeContagion, type ContagionSpec } from './contagion';
 import * as restFlow from './restFlow';
 import { openSequence } from './rollSeam';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
@@ -35,8 +36,9 @@ export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees)
 export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number) {
   if (!get().battle && minutes >= TIME_COST.combatRound) releaseSeatsOfDowned(get, set);
   const deferred: DeferredUpkeepTest[] = [];
-  const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t) }).map(({ entree }) => entree);
-  return { steps: nightBands(restFlow.deferredUpkeepSteps(get().party, deferred)), log };
+  const contagion: ContagionSpec[] = [];
+  const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) }).map(({ entree }) => entree);
+  return { steps: [...nightBands(restFlow.deferredUpkeepSteps(get(), deferred)), ...bandesDeContagion(get, set, contagion)], log };
 }
 
 function reprendreEntretienDeLHorloge(get: Get, set: Set, minutes: number, apresLesRounds?: true): void {

@@ -113,8 +113,8 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       o.partie.fermer();
     }
     // LDB 18 l.34 : Inconscient, 0 Blessure, plus de Blessures critiques que son Bonus d'Endurance.
-    const mourant = { ...save.data, compagnies: save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((h) => (h.id === 'c1'
-      ? { ...h, wounds: { ...h.wounds, current: 0 }, criticalWounds: limiteDeCritiques(h) + 1, conditions: [...h.conditions, { id: 'inconscient', value: 1 }] } : h)) })) };
+    const mourant = { ...save.data, compagnies: save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => (m.heros.id === 'c1'
+      ? { ...m, heros: { ...m.heros, wounds: { ...m.heros.wounds, current: 0 }, criticalWounds: limiteDeCritiques(m.heros) + 1, conditions: [...m.heros.conditions, { id: 'inconscient', value: 1 }] } } : m)) })) };
     const lue = lireSave(JSON.stringify({ ...save, data: mourant }), JEU.formatDuContenu);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
     const rouverte = ouvrirAuGroupe(ENTREES, JEU, () => {}, 0, chargerLaSave(lue).etat);
@@ -170,7 +170,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
     } finally {
       o.partie.fermer();
     }
-    const mort = { ...save.data, compagnies: save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((h) => (h.id === 'c1' ? { ...h, dead: true } : h)) })) };
+    const mort = { ...save.data, compagnies: save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => (m.heros.id === 'c1' ? { ...m, heros: { ...m.heros, dead: true } } : m)) })) };
     const lue = lireSave(JSON.stringify({ ...save, data: mort }), JEU.formatDuContenu);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
     const { partie } = ouvrirAuGroupe(ENTREES, JEU, () => {}, 0, chargerLaSave(lue).etat);
