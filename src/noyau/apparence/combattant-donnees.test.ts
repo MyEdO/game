@@ -1,15 +1,18 @@
 /**
- * GARDES GÉNÉRIQUES DU DESSIN D'UN COMBATTANT SUR LES DONNÉES LIVRÉES (#5410).
- * Question : toute créature du Bestiaire (`creatureToCombatant`) → le plan de bestiaire de son espèce → se dessine-t-elle
+ * GARDES GÉNÉRIQUES DU DESSIN D'UN COMBATTANT SUR LES DONNÉES LIVRÉES (#5410, #5411).
+ * Questions : toute créature du Bestiaire (`creatureToCombatant`) → le plan de bestiaire de son espèce → se dessine-t-elle
  * d'une seule façon (base humanoïde `porteeDuCombattant`, ou corps de générateur `formeDuCombattant`), sauf espèce omise ?
+ * Toute espèce jouable (`species.json`) → sa race d'apparence (`refChar`) → son plan → sa race de rendu colore-t-elle la
+ * peau, les cheveux et les yeux de sa portée ?
  * Primitives : `porteeDuCombattant`, `formeDuCombattant`, `creatureToCombatant`, sous `catalogueDuProcessus`.
- * Périmètre : toutes les entrées de `creatures.json` ; le décompte vivant va au message.
- * Angles morts : les statblocs et PNJ de carrière, dont l'espèce s'auteure en scène.
+ * Périmètre : toutes les entrées de `creatures.json` et de `species.json` ; les décomptes vivants vont au message.
+ * Angles morts : les statblocs et PNJ de carrière, dont l'espèce s'auteure en scène ; une couleur que l'auteur retire.
  * Baseline : aucune.
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { creatureToCombatant } from '../monde/spawn';
 import { formeDuCombattant, porteeDuCombattant } from './combattant';
 
@@ -24,5 +27,16 @@ describe('le dessin des créatures livrées', () => {
       return facons === 1 ? [] : [`${creature.id} (${c.species ?? 'sans espèce'}) : ${facons} façons`];
     });
     expect(fautives, `${fautives.length} sur ${creatures.length} créatures`).toEqual([]);
+  });
+
+  it('toute espèce jouable a une portée qui colore la peau, les cheveux et les yeux (#5411)', () => {
+    const cat = catalogueDuProcessus();
+    const especes = collectionDuCatalogue('species', cat);
+    const fautives = especes.flatMap((espece) => {
+      const palette = porteeDuCombattant(combattantDeTest({ kind: 'heros', species: espece.id }), cat)?.palette ?? {};
+      const manque = (['peau', 'cheveux', 'yeux'] as const).filter((slot) => palette[slot] === undefined);
+      return manque.length ? [`${espece.id} (${espece.refChar}) : ${manque.join(', ')}`] : [];
+    });
+    expect(fautives, `${fautives.length} sur ${especes.length} espèces jouables`).toEqual([]);
   });
 });

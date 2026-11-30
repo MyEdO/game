@@ -67,6 +67,7 @@ import { creerActionsDuJournal } from './journal';
 import { creerActionsDuReseau } from './reseau';
 import { creerActionsDuContenuDuProjet } from './contenuDuProjet';
 import { creerActionsDAvanceeDHorloge, creerActionsDHorloge } from './horloge';
+import { creerActionsDesSites } from './sites';
 import { creerFabriqueDIds } from './idsDuMonde';
 import { creerActionsDuVoyage, sortiesDuVoyage, validationsDuVoyage } from './travelFlow';
 import { choixDuLieu, creerActionsDuLieu, sortiesDuLieu } from './lieuFlow';
@@ -251,7 +252,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'ressource' | 'resultat' | 'retablir' | 'retenir' | 'retour' | 'retrait' | 'reussie' | 'reussite' | 'revele' | 'reveler'
   | 'rien' | 'riposte' | 'role' | 'roulade' | 'round' | 'rumeur' | 'rythme' | 'sacrifier' | 'salissures' | 'sans'
   | 'saturation' | 'sauvegarde' | 'scene' | 'scorbut' | 'seance' | 'secondaire' | 'seconde' | 'section' | 'selecteur' | 'selection'
-  | 'selle' | 'sequence' | 'service' | 'ses' | 'seuil' | 'si' | 'siege' | 'simple' | 'sinon' | 'social' | 'soi' | 'soif' | 'soigneur' | 'soin'
+  | 'selle' | 'sequence' | 'service' | 'ses' | 'seuil' | 'si' | 'siege' | 'simple' | 'sinon' | 'site' | 'social' | 'soi' | 'soif' | 'soigneur' | 'soin'
   | 'soins' | 'sol' | 'solde' | 'solo' | 'sommation' | 'sort' | 'sortie' | 'sorts' | 'souffle' | 'source' | 'sous' | 'soutenu'
   | 'spirituelle' | 'statut' | 'stock' | 'stupefiant' | 'subi' | 'subie' | 'subies' | 'subit' | 'subjectif' | 'suite' | 'suivante' | 'supplement'
   | 'supplementaires' | 'suppression' | 'sur' | 'surincantation' | 'surplus' | 'survie' | 'survitesse' | 'survivre'
@@ -489,6 +490,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDAvanceeDHorloge(get, set),
     ...creerFabriqueDIds(get, set),
     ...creerActionsDHorloge(get, set),
+    ...creerActionsDesSites(get, set),
     ...creerActionsDuVoyage(get, set),
     ...creerActionsDuLieu(get, set),
     ...creerActionsDesPostesDeVoyage(get, set),

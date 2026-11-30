@@ -2,13 +2,16 @@
 import { pluriel, t } from '../i18n';
 import {
   conditionLabel, formatMoney, fromBrass, libelleDuStatut, nomDeSource, refLabel, tonDuFait,
-  type DureeDEtat, type EntreeDuJournal, type FaitApplique, type FaitDeBlessures, type FaitDEtat, type RecapTone,
+  type DureeDEtat, type EntreeDuJournal, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDEtat, type RecapTone,
 } from '../noyau/index';
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, localisation: false, prix: false, objet: false,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, acquisition: true, localisation: false, prix: false, objet: false,
 };
+
+/** Le nom de l'objet d'une acquisition : son libellé au catalogue, ou le nom de son profil personnalisé. */
+export const libelleDeLObjetRecu = (objet: FaitDAcquisition['objet']): string => ('trapping' in objet ? objet.nom : objet.custom);
 
 /** La phrase qu'un hôte affiche pour `e` ; `null` pour un fait muet par son genre. */
 export function redigerLEntree(e: EntreeDuJournal): string | null {
@@ -18,13 +21,13 @@ export function redigerLEntree(e: EntreeDuJournal): string | null {
 
 /** La phrase d'une entrée sans la marque de son rattachement : celle qu'un hôte range sous l'entrée qu'elle détaille. */
 export function redigerSansRattache(e: EntreeDuJournal): string | null {
-  const texte = e.sorte === 'ligne' ? e.texte : texteDuFait(e.fait, e.nom, e.source);
+  const texte = e.sorte === 'ligne' ? e.texte : e.sorte === 'donnee' ? refLabel(e.cible.category, { id: e.cible.id }) : texteDuFait(e.fait, e.nom, e.source);
   return texte !== null && e.deFixe ? `${texte} ${t('journal.deFixe')}` : texte;
 }
 
-/** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait (`tonDuFait`). */
+/** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait (`tonDuFait`), neutre pour une donnée. */
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
-  return e.sorte === 'ligne' ? e.ton ?? 'neutre' : tonDuFait(e.fait);
+  return e.sorte === 'fait' ? tonDuFait(e.fait) : e.sorte === 'ligne' ? e.ton ?? 'neutre' : 'neutre';
 }
 
 /** Le fragment d'une durée bornée, en Rounds ou à l'horloge. */
@@ -84,6 +87,7 @@ function texteDuFait(f: FaitApplique, name: string, source?: string): string | n
     }
     case 'standing': return t(f.valeur > 0 ? 'trainDeVie.regagne' : 'trainDeVie.perdu', { name, statut: libelleDuStatut(f.statut) });
     case 'trainDeVie': return t('trainDeVie.manque', { name, cost: formatMoney(fromBrass(-f.valeur)) });
+    case 'acquisition': return t('op.objetDonne', { name, count: f.valeur > 1 ? `${f.valeur}× ` : '', item: libelleDeLObjetRecu(f.objet), src: nomDeSource({ label: source }) });
     default: return null;
   }
 }

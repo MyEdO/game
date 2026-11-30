@@ -4,12 +4,12 @@
  * `grammaire/ref.ts`).
  */
 import type { z } from 'zod';
-import type { Catalogue } from './catalogue';
-import { ESPACES_DU_FICHIER } from '../_cles-de-dataset.generated';
+import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from './catalogue';
+import { CATEGORIE_CODEX_DU_FICHIER, ESPACES_DU_FICHIER } from '../_cles-de-dataset.generated';
 import { idsDeLEspace, lectureDeLEspace, type AccesAuxDocuments, type LectureDEspace } from '../grammaire/collection-cle';
 import { lireCleDEspace, vocabulaireDuFichier } from '../grammaire/cle-d-espace';
 import { lectureDuVocabulaire } from '../grammaire/vocabulaires';
-import { sousLeCatalogue, type LectureDIds } from '../grammaire/ref';
+import { espaceDe, sousLeCatalogue, type LectureDIds, type RefTypee } from '../grammaire/ref';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 
 /** Les documents de `cat`, tels qu'un lecteur d'espace les reçoit, leurs espaces de noms lus au plan généré
@@ -50,3 +50,21 @@ export const jugerSousCatalogue = <T>(cat: Catalogue, juger: () => T): T => sous
 /** Le parse de `valeur` par `schema`, chaque id et chaque faute croisée jugés contre `cat` : le résultat de `safeParse`. */
 export const parserSousCatalogue = <S extends z.ZodType>(schema: S, valeur: unknown, cat: Catalogue): z.ZodSafeParseResult<z.output<S>> =>
   jugerSousCatalogue(cat, () => schema.safeParse(valeur));
+
+/** FICHE Codex d'une référence typée : l'id, dans la catégorie que déclare le fichier de l'espace de son
+ *  type (`CATEGORIE_CODEX_DU_FICHIER`). LÈVE, en le nommant, sur un type dont le fichier n'a pas de
+ *  catégorie unique : seuls les types PROJETÉS l'exigent. */
+export function cibleCodex(r: RefTypee): { category: string; id: string } {
+  const espace = espaceDe(r.type);
+  const category = CATEGORIE_CODEX_DU_FICHIER[lireCleDEspace(espace).fichier];
+  if (category === undefined) throw new Error(`cibleCodex : « ${espace} » (type « ${r.type} ») ne déclare pas une catégorie Codex unique — la fiche de « ${r.id} » ne s'ouvre nulle part.`);
+  return { category, id: r.id };
+}
+
+/** Index inverse de `grantsManeuvers`, mémoïsé par catalogue. */
+const traitParManoeuvreOctroyee = memoParIdentite((cat: Catalogue) => new Map<string, EntreeDuDataset<'traits'>>(
+  collectionDuCatalogue('traits', cat).flatMap((t) => (t.grantsManeuvers ?? []).map((r) => [r.id, t] as const)),
+));
+export function traitProjectingManeuver(id: string, cat: Catalogue): EntreeDuDataset<'traits'> | undefined {
+  return traitParManoeuvreOctroyee(cat).get(id);
+}

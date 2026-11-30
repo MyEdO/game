@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { baseDeTest, elementSchema3, glbDElement } from '../asset/modeles.testkit.ts';
 import { empreinte } from '../asset/empreinte.ts';
-import { cataloguesDeComposition, findCouleurById, findTeinteById, lireComposition, porteeDeComposition, SLOTS } from '../../../src/noyau/index';
+import { cataloguesDeComposition, findTeinteById, lireComposition, porteeDeComposition, SLOTS } from '../../../src/noyau/index';
 import { tableTotale } from '../../../src/lib/tableTotale';
 import presets from '../../../src/data/presets-de-personnage.json';
 import { modelesDeLAtelier } from './atelier';
@@ -175,12 +175,15 @@ describe('le pont : composer, catalogues, presetDeComposition', () => {
     expect(sansElement.montes).toContainEqual({ ligne: 'ligne/piece/casque', element: null });
   });
 
-  it('composer publie la palette de la composition, chaque couleur du nuancier résolue en `#rrggbb` ; sans `couleurs`, aucune', () => {
+  it('composer publie la palette que le noyau résout pour la portée de la composition (`porteeDeComposition`), vide sans couleur', () => {
     appeler('modeles', { manifestes: { humanoide }, osDesRigides: { humanoide: [] } });
+    const [une, autre] = cataloguesDeComposition().nuancier;
     const { couleurs: _, ...sansCouleurs } = soldat;
-    expect(appeler('composer', { base: 'humanoide', composition: sansCouleurs }).palette).toEqual({});
-    const couleurs = { peau: { id: 'peau-halee' }, plume: { id: 'plume-rousse' }, metal2: { id: 'laiton' } };
-    expect(appeler('composer', { base: 'humanoide', composition: { ...soldat, couleurs } }).palette).toEqual({ peau: findCouleurById('peau-halee')!.color, plume: findCouleurById('plume-rousse')!.color, metal2: findCouleurById('laiton')!.color });
+    const avecCouleurs = { ...soldat, couleurs: { peau: { id: une.id }, plume: { id: autre.id } } };
+    for (const composition of [sansCouleurs, avecCouleurs]) {
+      expect(appeler('composer', { base: 'humanoide', composition }).palette).toEqual(porteeDeComposition(composition).palette ?? {});
+    }
+    expect(appeler('composer', { base: 'humanoide', composition: avecCouleurs }).palette).toMatchObject({ peau: une.couleur, plume: autre.couleur });
     expect(appeler('composer', { base: 'humanoide', composition: { ...soldat, couleurs: { peau: { id: 'acier-bleu' } } } }).erreur.categorie).toBe('validation');
     expect(appeler('composer', { base: 'humanoide', composition: { ...soldat, couleurs: { or: { id: 'acier' } } } }).erreur.categorie).toBe('validation');
   });

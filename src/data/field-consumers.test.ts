@@ -67,6 +67,31 @@ schema.safeParse(a);`,
     } finally { session.dispose(); }
   });
 
+  it('relie la collection du catalogue par sa clé et le symbole de sa porte', () => {
+    const sources = {
+      'src/data/schemas/catalogue/catalogue.ts': `export declare function collectionDuCatalogue(cle: 'cargoes', cat: unknown): { valeur: number }[];
+export declare function collectionDuCatalogue(cle: string, cat: unknown): { dynamique: number }[];`,
+      'src/homonyme.ts': 'export declare function collectionDuCatalogue(cle: string, cat: unknown): { homonyme: number }[];',
+      'src/lecteur.ts': `import { collectionDuCatalogue as lire } from './data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue } from './homonyme';
+declare const cat: unknown, cleDynamique: string;
+const cle = 'cargoes';
+lire(cle, cat);
+lire(cleDynamique, cat);
+let cleMutable: string = 'cargoes';
+cleMutable = 'books';
+lire(cleMutable, cat);
+function depuisParametre(cleParDefaut: string = 'cargoes') { return lire(cleParDefaut, cat); }
+collectionDuCatalogue(cle, cat);`,
+    };
+    const session = virtualProgram(sources);
+    try {
+      const schema = z.array(z.object({ valeur: z.number(), dynamique: z.number(), homonyme: z.number() }));
+      const mesure = mesurerChampsDeSchema(VIRTUAL_ROOT, { definitions: [{ file: 'cargoes.json', schema }], programme: session, fichiers: Object.keys(sources).map((p) => join(VIRTUAL_ROOT, p)) });
+      expect(mesure.absents).toEqual(['cargoes.json:[].dynamique', 'cargoes.json:[].homonyme']);
+    } finally { session.dispose(); }
+  });
+
   it('relie les clés finies d’une boucle sans créditer les clés hors de son domaine', () => {
     const sources = {
       'src/data/a.json': '{"lv":{"1":[{"valeur":1}],"2":[{"valeur":2}],"3":[{"valeur":3}]}}',

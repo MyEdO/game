@@ -92,7 +92,7 @@ describe('la fenêtre de Corruption prévoit le gain que sa validation applique 
     expect(consequences()).toEqual([]);
     get().jetValider('corruption');
     expect(sansRegles.corruption ?? 0).toBe(0);
-    expect(get().journal.filter((l) => (l.sorte === 'fait' ? l.fait.genre === 'corruption' : l.texte.includes('Corruption')))).toEqual([]);
+    expect(get().journal.filter((l) => (l.sorte === 'fait' ? l.fait.genre === 'corruption' : l.sorte === 'ligne' && l.texte.includes('Corruption')))).toEqual([]);
   });
 });
 

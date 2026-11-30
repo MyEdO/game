@@ -2766,5 +2766,527 @@
     ],
     "stake": "+1 DR ou mieux : (Bonus de Sociabilité × DR) sous de cuivre par heure mendiée. Réussite sans DR : un seul sou. Échec Stupéfiant (−6) : les ennuis. Après coup, être vu par ses pairs coûte 1 de Standing pour la prochaine aventure. Ce que vous glanez suit « Argent à gaspiller » : ce qui reste en bourse à la fin de l'interlude est perdu, sauf ce qui part en Opérations bancaires (LDB 23 l.166).",
     "stakeForm": "descripteur"
+  },
+  {
+    "id": "restes-d-expedition",
+    "type": "activities",
+    "label": "Restes d’une expédition",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.44"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "perception"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "onSuccess": [
+      {
+        "op": "money",
+        "montant": {
+          "brass": {
+            "times": {
+              "of": {
+                "dice": {
+                  "n": 10,
+                  "sides": 10
+                }
+              },
+              "factor": 12
+            }
+          }
+        }
+      }
+    ],
+    "stake": "Réussite : 10d10 pistoles d’argent.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "jours": 1,
+    "maison": "Durée : 1 jour, celle des fouilles à Test, que la cellule ne dit pas (#5274 A8). L’équipement « battered, rusted » (Lustria 84 l.44), sans profil, n’est pas donné (#5274 A5)."
+  },
+  {
+    "id": "excaver-la-pyramide",
+    "type": "activities",
+    "label": "Excaver la pyramide",
+    "icon": "ressource/survivre",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.45"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "tresDifficile"
+      },
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "tresDifficile"
+      }
+    ],
+    "onSuccess": [
+      {
+        "op": "giveTrapping",
+        "objet": {
+          "id": "ornements-d-or"
+        },
+        "price": {
+          "gold": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          },
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ],
+    "outcomes": [
+      {
+        "jet": 1,
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "pierre-de-stele"
+            }
+          }
+        ]
+      }
+    ],
+    "stake": "Réussite : des ornements d’or valant 1d10 CO. Un 01 : une Pierre de stèle en plus.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "jours": 1
+  },
+  {
+    "id": "plonger-dans-les-ruines",
+    "type": "activities",
+    "label": "Plonger dans les ruines",
+    "icon": "nautique/natation",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.46"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "natation"
+        },
+        "difficulty": "difficile"
+      }
+    ],
+    "onSuccess": [
+      {
+        "op": "giveTrapping",
+        "objet": {
+          "id": "gemmes-douze-joyaux"
+        }
+      }
+    ],
+    "outcomes": [
+      {
+        "on": "echec",
+        "palier": "minime",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "joyau"
+            },
+            "count": {
+              "dice": {
+                "n": 1,
+                "sides": 2
+              }
+            }
+          }
+        ]
+      },
+      {
+        "jet": 1,
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "plaque-sacree"
+            }
+          }
+        ]
+      }
+    ],
+    "stake": "Réussite : 1 Gemmes (douze joyaux). Échec minime : 1d2 Joyaux. Un 01 : une Plaque sacrée en plus.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "jours": 1
+  },
+  {
+    "id": "butin-des-profanateurs",
+    "type": "activities",
+    "label": "Butin des profanateurs",
+    "icon": "action/ramasser",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.47"
+    },
+    "onSuccess": [
+      {
+        "op": "giveTrapping",
+        "objet": {
+          "id": "obsinite-bloc"
+        }
+      },
+      {
+        "op": "giveTrapping",
+        "objet": {
+          "id": "pierre-de-stele"
+        }
+      }
+    ],
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "fouiller-apres-les-pillards",
+    "type": "activities",
+    "label": "Fouiller après les pillards",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.48"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "perception"
+        },
+        "difficulty": "difficile"
+      }
+    ],
+    "onSuccess": [
+      {
+        "op": "giveTrapping",
+        "objet": {
+          "id": "obsinite-bloc"
+        }
+      }
+    ],
+    "stake": "Réussite : 1 Obsinite (bloc).",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "jours": 1
+  },
+  {
+    "id": "restes-de-monstres",
+    "type": "activities",
+    "label": "Restes de monstres",
+    "icon": "action/ramasser",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.49"
+    },
+    "onSuccess": [
+      {
+        "op": "giveTrapping",
+        "objet": {
+          "id": "crane-de-stegadon"
+        },
+        "count": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "chercher-les-oeufs",
+    "type": "activities",
+    "label": "Chercher les œufs",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.49"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "perception"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "onSuccess": [
+      {
+        "op": "giveTrapping",
+        "objet": {
+          "id": "oeuf-de-sang-froid"
+        }
+      }
+    ],
+    "stake": "Réussite : 1 Œuf de Sang-froid.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "jours": 1,
+    "maison": "« A clutch of monster eggs » (Lustria 84 l.49) : 1 Œuf de Sang-froid, seul œuf de la table de butin (#5274 A7). Durée : 1 jour, celle des fouilles à Test, que la cellule ne dit pas (#5274 A8)."
+  },
+  {
+    "id": "creuser-l-or",
+    "type": "activities",
+    "label": "Creuser l’or",
+    "icon": "ressource/survivre",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.49"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "difficile"
+      }
+    ],
+    "onSuccess": [
+      {
+        "op": "giveTrapping",
+        "objet": {
+          "id": "or-plat-decoratif"
+        },
+        "count": 2
+      }
+    ],
+    "outcomes": [
+      {
+        "on": "echec",
+        "palier": "minime",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "or-plat-decoratif"
+            }
+          }
+        ]
+      }
+    ],
+    "stake": "Réussite : 2 Or (plat décoratif). Échec minime : 1.",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "jours": 2,
+    "maison": "« Days of labour » (Lustria 84 l.49) : 2 jours. « Reduce the value of the find for Marginal Failures » : 1 Or au lieu de 2 (#5274 A8)."
+  },
+  {
+    "id": "fouiller-la-cite",
+    "type": "activities",
+    "label": "Fouiller la cité",
+    "icon": "interface/rechercher",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.50"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "perception"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "onSuccess": [
+      {
+        "op": "giveTrapping",
+        "objet": {
+          "id": "or-plat-decoratif"
+        }
+      }
+    ],
+    "outcomes": [
+      {
+        "on": "reussite",
+        "palier": "impressionnant",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 2
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "giveTrapping",
+                    "objet": {
+                      "id": "gemmes-douze-joyaux"
+                    }
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "giveTrapping",
+                    "objet": {
+                      "id": "obsinite-bloc"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "on": "reussite",
+        "palier": "stupefiant",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 2
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "giveTrapping",
+                    "objet": {
+                      "id": "pierre-de-stele"
+                    }
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "giveTrapping",
+                    "objet": {
+                      "id": "plaque-sacree"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "stake": "Réussite : 1 Or (plat décoratif). Succès impressionnant : en plus, Gemmes ou Obsinite (1d2). Succès stupéfiant : en plus, Pierre de stèle ou Plaque sacrée (1d2).",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "jours": 1,
+    "maison": "« gemstones or obsinite », « a Stela Stone, or even a Sacred Plaque » (Lustria 84 l.50) : 1d2 à chances égales (#5274 A9)."
+  },
+  {
+    "id": "piller-la-cite-vivante",
+    "type": "activities",
+    "label": "Piller la cité vivante",
+    "icon": "drapeau/embusque",
+    "contexts": [],
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.51"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "evaluation"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "perception"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "escamotage"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "onSuccess": [
+      {
+        "op": "giveTrapping",
+        "objet": {
+          "id": "or-plat-decoratif"
+        }
+      }
+    ],
+    "stake": "Réussite : 1 Or (plat décoratif).",
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "defenses-et-butin-des-cites-temples",
+      "type": "regle"
+    },
+    "jours": 1,
+    "maison": "Durée : 1 jour, celle des fouilles à Test, que la cellule ne dit pas (#5274 A8)."
   }
 ]

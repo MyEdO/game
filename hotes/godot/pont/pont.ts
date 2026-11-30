@@ -177,7 +177,7 @@ import {
   type ModelesDeLAtelier,
   type PosteMonte,
 } from './atelier';
-import { composerSurLaBase, paletteDesCouleurs, type CompositionSurLaBase } from './composition';
+import { composerSurLaBase, type CompositionSurLaBase } from './composition';
 import { estListeDeChaines } from '../asset/attache';
 import { SAISONS, type Saison } from '../asset/element';
 import type { TableDeClips } from '../asset/clips';
@@ -377,10 +377,7 @@ export interface CorpsDuVehicule {
   taille: VehiculeDuCombattant['taille'];
   /** celui de sa projection. */
   cap: VehiculeDuCombattant['cap'];
-  /**
-   * la couleur `#rrggbb` de chaque emplacement de palette que colorent les `couleurs` de sa projection, résolues au
-   * nuancier (`paletteDesCouleurs`, `composition.ts`).
-   */
+  /** celle de sa projection (`VehiculeDuCombattant.palette`, résolue au noyau), vide sans couleur. */
   palette: Record<string, string>;
   /**
    * celui de sa projection si cet élément porte une surface `blason` (`emblemeMonte`, `atelier.ts`, la règle des
@@ -423,7 +420,8 @@ export interface CorpsDuVehicule {
  * engin de `siege-engines.json` (`findFicheDeVehicule`), qui y porte `definition`, l'id de sa fiche,
  * `empreinte`, le côté de son empreinte (`footprintN`), `taille`, `reelle` pour un engin, `empreinte` pour une coque,
  * dont la taille réelle à terre est le plateau de son pont (arbitrage du 2026-11-08, #2987), `cap`, son cap (`facing`
- * de l'état, `N` sans cap, comme au combat), `couleurs`, celles de son apparence (ci-dessous), `postes`, la pièce de
+ * de l'état, `N` sans cap, comme au combat), `palette`, la couleur `#rrggbb` de chaque emplacement que colorent les couleurs de son apparence
+ * d'auteur (`paletteDesCouleurs`), `postes`, la pièce de
  * chacun de ses postes à un bord (`postes` du combattant, MDG 12), dans leur ordre : `definition`, l'id de sa fiche
  * (`trappingId` de la pièce), `bord` (`FIRE_ARCS`) et `teinte`, celle de la pièce (`teinteDeLObjet`), `ameliorations`,
  * les ids des Améliorations de sa coque, celles de sa fiche puis celles installées (`hullNavalTraits`), sans ses Traits
@@ -447,18 +445,19 @@ export interface CorpsDuVehicule {
  * persistées ni leurs règles de combat. Son emblème est celui de son apparence d'auteur (`EntityAppearance.embleme`,
  * une référence `{ id }` à un emblème de la garde-robe, que le schéma refuse inconnue ou d'une autre catégorie), sinon
  * celui de sa créature (`emblemeDe`). Son sexe est celui de son apparence, `M` par défaut : le corps neutre de la base,
- * clé `feminin` à 0. Ses `couleurs`, absentes si aucune ne colore un emplacement, sont celles de sa race de
- * rendu (`raceAppearance.json › couleurs`, une couleur du nuancier par emplacement de palette, `couleursSchema`), chacune
- * remplacée par celle de l'apparence de sa créature (`EntityAppearance.couleurs`), puis par celle de son apparence
- * d'auteur. Une surface prend la palette de la teinte de l'objet qui l'apporte,
- * sinon ces couleurs, sinon garde la matière du modèle.
+ * clé `feminin` à 0. Sa `palette`, absente si aucune couleur ne colore un emplacement, est la couleur `#rrggbb`
+ * de chaque emplacement que colorent les couleurs de sa race de rendu (`raceAppearance.json › couleurs`, une couleur
+ * du nuancier par emplacement de palette, `couleursSchema`), chacune remplacée par celle de l'apparence de sa créature
+ * (`EntityAppearance.couleurs`), puis par celle de son apparence d'auteur, résolues une fois au noyau
+ * (`paletteDesCouleurs`). Une surface prend la palette de la teinte de l'objet qui l'apporte, sinon cette palette,
+ * sinon garde la matière du modèle.
  */
 /** Le corps du véhicule `vehicule` (`vehiculeDuCombattant`) sur les modèles servis `servis`, `null` si aucun élément
  *  `vehicule` de sa fiche n'est servi. Le combat (`corpsDe`) et l'atelier (`vehicule`) le composent tous deux ici. */
 function corpsDuVehicule(vehicule: VehiculeDuCombattant, servis: { manifestes: Record<string, unknown>; modeles: ModelesDeLAtelier }): CorpsDuVehicule | null {
   const element = servis.modeles.vehicules[vehicule.definition];
   if (!element) return null;
-  const palette = paletteDesCouleurs(vehicule.couleurs);
+  const palette = { ...vehicule.palette };
   const manifeste = servis.manifestes[element];
   const postes = postesMontes(manifeste, vehicule.ameliorations, vehicule.postes, servis.modeles.vehicules, palette);
   const ameliorations = ameliorationsMontees(manifeste, vehicule.ameliorations, postes, servis.modeles.ameliorations, servis.manifestes);

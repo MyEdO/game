@@ -605,13 +605,14 @@ export function itemFromGive(give: DonDObjet, idNeuf: FabriqueDId, source?: Effe
 }
 
 /** Paramètres de construction d'une instance d'objet. */
-type DonDObjet = { trappingId?: string; custom?: string; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[] };
+type DonDObjet = { trappingId?: string; custom?: string; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[]; price?: Money };
 
 /** Le gabarit de l'objet d'un Effet `giveTrapping` : la couture de `itemFromGive`, sans uid. */
 function gabaritDuDon(give: DonDObjet, source: EffectSource | undefined, resolveTrapping: TrappingResolver, contexte?: ContexteDeNaissanceDObjet): GabaritDObjet {
   const it = (give.trappingId ? gabaritDObjet(give.trappingId, resolveTrapping) : null) ?? gabaritCustom(give.custom ?? give.trappingId ?? 'Objet');
   if (source) it.source = source;
   if (give.teinte) it.teinte = give.teinte.id;
+  if (give.price) it.price = give.price;
   it.qualities = withGiveQualities(it.qualities, give);
   return deciderApparenceALaNaissance(it, contexte, resolveTrapping, give.apparence);
 }

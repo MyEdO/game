@@ -21,6 +21,17 @@
     "gabaritOverride": {
       "sl": 1.05,
       "st": 0.9
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-pale"
+      },
+      "cheveux": {
+        "id": "cheveux-bruns"
+      },
+      "yeux": {
+        "id": "yeux-noisette"
+      }
     }
   },
   {
@@ -37,6 +48,17 @@
     "label": "Gnome",
     "gabarit": {
       "id": "gnome"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-mate"
+      },
+      "cheveux": {
+        "id": "cheveux-miel"
+      },
+      "yeux": {
+        "id": "yeux-vert-pale"
+      }
     }
   },
   {
@@ -82,6 +104,17 @@
     "label": "Halfling",
     "gabarit": {
       "id": "halfling"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-claire"
+      },
+      "cheveux": {
+        "id": "cheveux-chatains"
+      },
+      "yeux": {
+        "id": "yeux-verts"
+      }
     }
   },
   {
@@ -90,6 +123,17 @@
     "label": "Haut-Elfe",
     "gabarit": {
       "id": "elance"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-pale"
+      },
+      "cheveux": {
+        "id": "cheveux-blonds"
+      },
+      "yeux": {
+        "id": "yeux-turquoise"
+      }
     }
   },
   {
@@ -111,6 +155,17 @@
     "label": "Humain",
     "gabarit": {
       "id": "moyen"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-claire"
+      },
+      "cheveux": {
+        "id": "cheveux-chatains"
+      },
+      "yeux": {
+        "id": "yeux-gris-pale"
+      }
     }
   },
   {
@@ -131,6 +186,17 @@
     "label": "Nain",
     "gabarit": {
       "id": "courtaud"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-claire"
+      },
+      "cheveux": {
+        "id": "cheveux-cuivre"
+      },
+      "yeux": {
+        "id": "yeux-marron"
+      }
     }
   },
   {
@@ -139,6 +205,17 @@
     "label": "Ogre",
     "gabarit": {
       "id": "brute"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-halee"
+      },
+      "cheveux": {
+        "id": "cheveux-lie-de-vin"
+      },
+      "yeux": {
+        "id": "yeux-marron"
+      }
     }
   },
   {

@@ -8,7 +8,7 @@ import {
   effectiveArmourAt, effectiveTalents, reservesPropres, actionGate, etatDeLaBarre, endTurnArmed, entiteConnue, porteurParId, CLIC_DU_CHAMP,
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
   CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDuJeu,
-  type ConsequenceEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type TrajetEnVue,
+  type ConsequenceEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
@@ -191,11 +191,17 @@ function lignesDeFenetre(f: FenetreTexte): string[] {
 
 const signe = (n: number): string => (n > 0 ? `+${n}` : String(n));
 
-/** Une conséquence : qui la subit, son genre (et l'État ou l'objet qu'elle nomme, avec son issue), sa valeur signée ou
- *  l'id qu'elle désigne. */
+/** L'objet qu'une conséquence nomme : l'arme ou l'armure, avec son issue ; l'objet reçu. */
+function texteDeLObjet(d: Extract<NonNullable<ConsequenceEnVue['detail']>, { objet: unknown }>): string {
+  if ('issue' in d) return `${'arme' in d.objet ? d.objet.arme : `armure ${d.objet.armure}`} ${d.issue}`;
+  return 'trapping' in d.objet ? d.objet.trapping : d.objet.custom;
+}
+
+/** Une conséquence : qui la subit, son genre (et l'État ou l'objet qu'elle nomme), sa valeur signée ou l'id qu'elle
+ *  désigne. */
 function texteDeConsequence(c: ConsequenceEnVue): string {
   const d = c.detail;
-  const nomme = !d ? '' : 'id' in d ? ` ${d.id}` : 'objet' in d ? ` ${'arme' in d.objet ? d.objet.arme : `armure ${d.objet.armure}`} ${d.issue}` : '';
+  const nomme = !d ? '' : 'id' in d ? ` ${d.id}` : 'objet' in d ? ` ${texteDeLObjet(d)}` : '';
   return `${c.qui ?? 'hors de vue'} ${c.genre}${nomme} ${typeof c.valeur === 'number' ? signe(c.valeur) : c.valeur}`;
 }
 
@@ -260,6 +266,7 @@ export function rendreLaVue(p: ProjectionTexte): string[] {
       const x = p.exploration;
       lignes.push(`groupe ${pos(x.groupe)}${x.etage === null ? '' : ` étage ${x.etage}`}${x.cap ? ` · cap ${x.cap}` : ''} : ${x.heros.map((h) => h.nom).join(', ')}`);
     }
+    if (p.site) lignes.push(...lignesDuSite(p.site));
     const g = p.gestes;
     if (g && (p.exploration || g.liste.length)) {
       lignes.push(...(g.liste.length ? g.liste.flatMap(ligneDeGeste) : ['gestes : aucun depuis cette case']));
@@ -268,6 +275,16 @@ export function rendreLaVue(p: ProjectionTexte): string[] {
   }
   if (p.refus) lignes.push(`dernier refus (#${p.refus.nonce}) : ${p.refus.texte}`);
   return borner(lignes, 'vue');
+}
+
+/** Le site où se tient le groupe : sa rangée et les règles que ses fouilles désignent, puis chaque fouille, ses jours, et les héros qui la mènent ou son refus. */
+function lignesDuSite(v: SiteEnVue): string[] {
+  const fouilles = v.fouilles.map((f) => {
+    const ouverts = f.gestes.filter((g) => g.refus === null).map((g) => g.heros);
+    const etat = ouverts.length ? `fouillerLeSite par ${ouverts.join(', ')}` : (f.gestes[0]?.refus ?? 'aucun héros');
+    return `  fouille ${f.activite} « ${f.nom} » · ${f.jours} j${f.repetable ? ' · répétable' : ''}${f.close ? ' · close' : ''} : ${etat}`;
+  });
+  return [`site ${v.rangee.id} « ${v.rangee.nom} »${v.surPiste ? ' · sur la piste' : ''}${v.regles.length ? ` · règles ${v.regles.join(', ')}` : ''}`, ...fouilles];
 }
 
 /** Le texte d'une ligne de journal ; `null` pour une entrée muette. */

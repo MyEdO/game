@@ -9,7 +9,9 @@ import { activityById } from '../engine/activities';
 import { isUnarmed, itemFromTrappingById, customTrapping } from '../engine/items';
 import { CHAR_KEYS } from '../engine/types';
 import { ruleDef } from '../engine/policy';
-import { CARGO_ENTRIES, isTradeHubColumn, isTradeHubEntry, isEchangeable } from '../engine/cargo';
+import { isTradeHubColumn, isTradeHubEntry, isEchangeable } from '../engine/cargo';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 
 /**
  * PARITÉ des CHAMPS DÉCLARÉS qui ont remplacé un branchement par id (#1318 E4/C4-δ2).
@@ -172,20 +174,18 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
   });
 
   it('CARGAISONS — `tradeHub` : le marqueur « Commerce » de CHAQUE voie, et les deux commerces le lisent', () => {
-    // Le concept « plaque tournante » vivait sur 6 sites `production.includes('commerce')` : il est
-    // désormais DÉCLARÉ sur l'entrée marqueur, lu par `isTradeHubEntry` (`engine/cargo.ts`).
+    // MSRC 13 l.24-28, MDG 15 l.321
+    const cat = catalogueDuProcessus();
     const marqueurs = (voie: string, hub: boolean) =>
-      CARGO_ENTRIES.filter((e) => e.voie === voie && !isEchangeable(e) && isTradeHubEntry(e) === hub).map((e) => e.id);
+      collectionDuCatalogue('cargoes', cat).filter((e) => e.voie === voie && !isEchangeable(e) && isTradeHubEntry(e) === hub).map((e) => e.id);
     expect(marqueurs('terre', true)).toContain('commerce-terre');
     expect(marqueurs('mer', true)).toContain('commerce-mer');
-    // Les autres marqueurs (« Subsistance », « Minimum vital ») ne le portent PAS.
     expect(marqueurs('terre', false)).toContain('subsistance');
     expect(marqueurs('mer', false)).toContain('minimum-vital');
-    // …et le prédicat de colonne le lit, quelle que soit la voie de la colonne.
-    expect(isTradeHubColumn(['commerce-terre', 'vin-eau-de-vie'])).toBe(true);
-    expect(isTradeHubColumn(['subsistance', 'vin-eau-de-vie'])).toBe(false);
-    expect(isTradeHubColumn(undefined)).toBe(false);
-    expect(isTradeHubColumn(['commerce-mer'])).toBe(true);
-    expect(isTradeHubColumn(['minimum-vital'])).toBe(false);
+    expect(isTradeHubColumn(['commerce-terre', 'vin-eau-de-vie'], cat)).toBe(true);
+    expect(isTradeHubColumn(['subsistance', 'vin-eau-de-vie'], cat)).toBe(false);
+    expect(isTradeHubColumn(undefined, cat)).toBe(false);
+    expect(isTradeHubColumn(['commerce-mer'], cat)).toBe(true);
+    expect(isTradeHubColumn(['minimum-vital'], cat)).toBe(false);
   });
 });
