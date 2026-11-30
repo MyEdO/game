@@ -1,31 +1,13 @@
 import artilleryMisfireJson from './artillery-misfire.json';
-import { deDeTirageDe, rangeesDe, type RangeeDe } from './schemas/rangees';
+import { rangeesDe, type RangeeDe } from './schemas/rangees';
 import type { DeDeTable } from '../engine/tables';
-import { formatDice } from '../engine/dice';
 import type * as incidentsDeSalve from './schemas/defs/artillery-misfire';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { artilleryMisfireDie as artilleryMisfireDieSousCatalogue } from './schemas/catalogue/artilleryMisfire';
 
-/** La porte du dé authoré de la Salve : un dé unique, sinon le chargement LÈVE. PURE. */
-function deDeSalve(de: DeDeTable): DeDeTable {
-  if (de.n !== 1) throw new Error(`artillery-misfire.die exige un dé unique : ${formatDice(de)}`);
-  return de;
-}
+export const artilleryMisfireDie = (): DeDeTable => artilleryMisfireDieSousCatalogue(catalogueDuProcessus());
 
-/** Le dé AUTHORÉ de la Salve (`die`), lu VIVANT à l'appel. AA 10 l.270-277 */
-export const artilleryMisfireDie = (): DeDeTable => deDeSalve(deDeTirageDe<typeof incidentsDeSalve>(artilleryMisfireJson));
-
-/**
- * Incidents de Tir d'Artillerie par Salve — Aux Armes « Salve » (AA 10 l.270-277), transcrits
- * verbatim. Table DISTINCTE de l'Incident de tir GÉNÉRIQUE (LDB, `oups.json`/`oupsMisfire`) et de la
- * table de Critiques de Structure (`structure-criticals.json`) : elle ne se tire QU'EN PLUS, quand une
- * arme dotée de l'Atout *Salve* subit un Incident de tir (AA 10 l.264).
- *
- * Champs :
- *  - `location` : `brasPrincipal` (lignes 1-4) ou `random` (lignes 5-10).
- *  - `perSalveIndex` : l'effet se répète une fois PAR Indice de Salve restant (lignes 8-10).
- *  - `destroyed` : la pièce d'artillerie est détruite (lignes 1-9).
- *  - `strayFire` : ligne 10, « tir perdu » — pas de Dégâts directs à l'équipe, effet sur le terrain
- *    (journalisé verbatim en `note`, comme les effets sur les PERSONNES de `structure-criticals.json`).
- */
+/** AA 10 l.264, l.270-277. */
 export type ArtilleryMisfireEntry = RangeeDe<typeof incidentsDeSalve>;
 
 export const ARTILLERY_MISFIRE = rangeesDe<typeof incidentsDeSalve>(artilleryMisfireJson);
