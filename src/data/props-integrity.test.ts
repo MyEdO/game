@@ -41,7 +41,7 @@ describe('props.json — formes strictes de la recette volumique et des places a
   it('refuse une primitive inconnue, un matériau absent et un matériau d’un AUTRE domaine — au PARSE', () => {
     // Le `type` d'enveloppe est POSÉ sur chaque sonde négative : sans lui, elles sortiraient rouges
     // pour un `type` manquant et ne mordraient plus la forme qu'elles visent.
-    expect(() => propsSchema.parse([{ id: 'x', type: 'props', label: 'X d’épreuve', volume: { capIdentite: 'S', primitives: [{ kind: 'sphere' }] } }])).toThrow();
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([{ id: 'x', type: 'props', label: 'X d’épreuve', volume: { capIdentite: 'S', primitives: [{ kind: 'sphere' }] } }]))).toThrow(/primitives[\s\S]*kind[\s\S]*Entrée invalide/);
     const avecMatiere = (material: string) => [{
       id: 'x', type: 'props', label: 'X d’épreuve',
       volume: { capIdentite: 'S', primitives: [{ kind: 'box', center: { xM: 0, yM: 0, hM: 0.5 }, size: { xM: 1, yM: 1, hM: 1 }, material }] },
@@ -78,7 +78,7 @@ describe('props.json — formes strictes de la recette volumique et des places a
    */
   it('refuse un décor sans recette volumique, et une empreinte déclarée à côté de la sienne', () => {
     const decor = { id: 'x', type: 'props', label: 'X d’épreuve', solid: true };
-    expect(propsSchema.safeParse([decor]).success, 'sans recette').toBe(false);
+    expect(parserSousCatalogue(propsSchema, [decor], catalogueDuProcessus()).success, 'sans recette').toBe(false);
     expect(parserSousCatalogue(propsSchema, [{ ...decor, volume: RECETTE_MINIMALE }], catalogueDuProcessus()).success, 'avec recette').toBe(true);
     expect(parserSousCatalogue(propsSchema, [{ ...decor, volume: RECETTE_MINIMALE, foot: { w: 2, h: 1 } }], catalogueDuProcessus()).success, 'empreinte déclarée').toBe(false);
   });
@@ -513,7 +513,7 @@ describe('materials.json, domaine `prop` — les matières du décor', () => {
   it('ne laisse voir à travers elle que la matière qui porte une opacité, strictement entre 0 et 1', () => {
     expect(matieresDe('prop').filter((m) => m.opacity !== undefined).map((m) => [m.id, m.opacity])).toEqual([['verre', 0.16]]);
     const brut = JSON.parse(readFileSync(new URL('./materials.json', import.meta.url), 'utf8')) as { id: string; opacity?: number }[];
-    const avec = (opacity: number | undefined) => materialsSchema.safeParse(brut.map((e) => (e.id === 'verre' ? { ...e, opacity } : e))).success;
+    const avec = (opacity: number | undefined) => parserSousCatalogue(materialsSchema, brut.map((e) => (e.id === 'verre' ? { ...e, opacity } : e)), catalogueDuProcessus()).success;
     for (const opacity of [0, 1, 1.2]) expect(avec(opacity), String(opacity)).toBe(false);
     expect(avec(0.5)).toBe(true);
     expect(avec(undefined)).toBe(true);

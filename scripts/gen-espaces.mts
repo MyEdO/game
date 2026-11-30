@@ -351,14 +351,10 @@ async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string
     banniere +
     `/**\n` +
     ` * INDEX DES IDS : les ids de chaque ESPACE DE NOMS de \`src/data\`, par CLÉ D'ESPACE\n` +
-    ` * (\`grammaire/cle-d-espace.ts\`) — la cible de tout \`idDe\` (\`grammaire/ref.ts\`), qui refine l'id AU PARSE.\n` +
-    ` *\n` +
-    ` * Deux RÉGIMES de lecture, tous deux déclarés :\n` +
-    ` *  - CI / DEV / test : ce fichier généré, figé au commit — une référence morte casse au parse ;\n` +
-    ` *  - APPLICATION (éditeur compris) : les ids se lisent sur les RACINES VIVANTES, recalculés par version\n` +
-    ` *    du dataset à toute écriture du seam (\`src/data/overrides.ts\` pose le régime vivant,\n` +
-    ` *    \`grammaire/idsVivants.ts\` le sert à \`ref.ts\`), par le même calcul (\`idsDeLEspace\`), dans l'ordre\n` +
-    ` *    de la donnée.\n` +
+    ` * (\`grammaire/cle-d-espace.ts\`), figés au commit. Un parse n'en lit rien : \`idDe\` (\`grammaire/ref.ts\`)\n` +
+    ` * juge l'id contre le catalogue de sa fenêtre (\`parserSousCatalogue\`, \`schemas/catalogue/references.ts\`).\n` +
+    ` * Le lit un appelant sans catalogue (\`src/data/lecturesDuProcessus.ts\`), après le régime vivant que pose\n` +
+    ` * \`src/data/overrides.ts\` : les ids recalculés sur les RACINES VIVANTES par le même calcul (\`idsDeLEspace\`).\n` +
     ` */\n`;
   const entrees = [...table].map(([cle, ids]) => `  ${litteralJs(cle)}: [${ids.map(litteralJs).join(', ')}],\n`).join('');
   const body = enTete + `export const IDS_PAR_ESPACE: Readonly<Record<string, readonly string[]>> = {\n` + entrees + `};\n`;
@@ -407,7 +403,7 @@ async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string
     `/** DATASET DE CHAQUE ESPACE dont la collection est celle d'une clé de dataset (\`cleNichee\` de son fichier et\n` +
     ` *  de sa suite \`DATASET_SUITE_DERIVE\`) : sa clé (index vivant, \`indexParId\`) et le chemin de sa collection\n` +
     ` *  dans la racine — lus par le libellé d'une source de spécialisations (\`SPEC_SOURCES\`) et par l'espace\n` +
-    ` *  d'un type (\`datasetDeLEspaceDuType\`, \`src/data/index.ts\`). */\n` +
+    ` *  d'un type (\`datasetDeLEspaceDuType\`, \`src/data/schemas/catalogue/choix.ts\`). */\n` +
     `export const DATASET_DE_L_ESPACE: Readonly<Record<string, DatasetDeCategorie>> = {\n` +
     datasetsDeLEspace.map(([e, { cle, fichier, chemin }]) => `  ${litteralJs(e)}: { cle: ${litteralJs(cle)}, fichier: ${litteralJs(fichier)}, chemin: [${chemin.map(litteralDePas).join(', ')}] },\n`).join('') +
     `};\n\n` +

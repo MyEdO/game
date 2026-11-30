@@ -83,6 +83,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // héros (1ᵉʳ argument) : son Activité de marche (EDOC 05), sa mise à la table de jeu. ═══
   recruterLeHeros: 'invité', renvoyerLeHeros: 'invité', remplacerLeHeros: 'invité', epinglerLIndice: 'invité',
   marquerLesIndices: 'invité', affecterAuRoleDeMarche: 'invité', jouerALaTaverne: 'invité',
+  engagerLeHeros: 'invité', mettreEnReserve: 'invité',
   // ═══ invité : INTERLUDE (LDB 23) — chaque Activité vise un héros (1er argument ou pending/dépôt),
   // possession validée par `intentAllowedFor`. Composer et pratiquer une Activité : `fenetreChoisir('interlude', …)`. ═══
   commanderLObjet: 'invité', deposerALaBanque: 'invité', retirerDeLaBanque: 'invité', solderLaFaveur: 'invité',
@@ -109,6 +110,9 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   reprendreLeVoyage: 'monde', fixerLaCadence: 'monde', fouillerLaPiece: 'monde', jouerAction: 'monde',
   tenterLeTest: 'monde', actionnerLaPorte: 'monde', avancerDUnPas: 'monde', pivoterLeGroupe: 'monde',
   designerLeMeneur: 'monde',
+  // La création d'une compagnie (MyEdO/game#5251) et le passage d'un héros d'une compagnie à une autre (#5303) : une
+  // décision de groupe, celle du siège du monde.
+  creerLaCompagnie: 'monde', changerDeCompagnie: 'monde',
   // Lieu et bourse du groupe : médecin, échoppe, marché terrestre, cale, port, navire, rumeurs.
   ouvrirLeMedecin: 'monde', ouvrirLaBoutique: 'monde', ouvrirLeMarche: 'monde', evaluerLeVin: 'monde',
   deplacerLaCargaison: 'monde', ouvrirLePort: 'monde', ouvrirEntretienDuNavire: 'monde', reparerLeNavire: 'monde',

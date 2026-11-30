@@ -18,8 +18,14 @@ export function hashSeed(s: string): number {
   return h >>> 0;
 }
 
+/** Un RNG dont la suite se reprend : `graine()` rend la graine qui, semée par `makeRNG`, poursuit sa suite au tirage
+ *  suivant. */
+export interface RNGAGraine extends RNG {
+  graine(): number;
+}
+
 /** RNG déterministe (mulberry32) à partir d'une graine. */
-export function makeRNG(seed: number): RNG {
+export function makeRNG(seed: number): RNGAGraine {
   let a = seed >>> 0;
   const next = () => {
     a |= 0;
@@ -32,6 +38,7 @@ export function makeRNG(seed: number): RNG {
     int(min: number, max: number) {
       return min + Math.floor(next() * (max - min + 1));
     },
+    graine: () => a >>> 0,
   };
 }
 

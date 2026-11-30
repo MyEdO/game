@@ -1,6 +1,6 @@
 /**
  * Le formulaire tiré du schéma juge chaque saisie sous le catalogue que l'appelant passe (#5070, plan
- * `docs/plans/2026-11-25-composition-d-un-jeu.md`, fossile 8) : la valeur d'une liste d'ids saisie entière et son refus
+ * `docs/plans/2026-11-25-composition-d-un-jeu.md`) : la valeur d'une liste d'ids saisie entière et son refus
  * (`avecLaValeur`), la clé d'un record d'ids (`recordDIds`), et l'écriture d'un porteur de l'éditeur sous le catalogue
  * de son cadre (`avecLaValeurDuPorteur`, `CadreDuPorteur.catalogue`). Fixtures : une créature et une cargaison maritime
  * présentes SEULEMENT dans le catalogue de la suite.

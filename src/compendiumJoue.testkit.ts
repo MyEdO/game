@@ -74,6 +74,8 @@ import { cheminsCreditesJoues, type EcritureJouee } from '../scripts/guards/lib/
 // @ts-expect-error - plugin ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { CORPUS_DISQUE, manifesteDe, texteDuChapitre } from '../scripts/source/prose-source-plugin.mjs';
 import { catalogueDuProcessus } from './data/catalogueDuProcessus';
+import { parserSousCatalogue } from './data/schemas/catalogue/references';
+import type { z } from 'zod';
 
 /** Les PANNES de la catégorie mesurée : chaque geste que la session lève, au lieu de l'écrire ou de le refuser, dit
  *  par son chemin et son message ; la session reste celle d'avant lui (`jouer`). */
@@ -215,7 +217,7 @@ const conteneurHorsListe = (noeud: unknown): boolean => {
 const conteneurRequis = (noeud: unknown): boolean => admetLAbsence(noeud) === false && conteneurHorsListe(noeud);
 
 /** Le record de nœud `record` est-il TOTAL : chaque clé de son nœud de clé requise, l'objet vide refusé ? */
-const recordTotal = (record: unknown): boolean => !(record as { safeParse(v: unknown): { success: boolean } }).safeParse({}).success;
+const recordTotal = (record: unknown): boolean => !parserSousCatalogue(record as z.ZodType, {}, catalogueDuProcessus()).success;
 
 /** Un champ du périmètre : son chemin abstrait, et s'il est un objet, une liste ou un record (`formesConcretes`). */
 interface ChampDuPerimetre { chemin: string; conteneur: boolean }

@@ -69,7 +69,7 @@ const carte = (id: string, h: { nom: string; espece: string | null; carriere: st
 /** Les zones de la partie `etat` hors de sa scène : le geste qui ouvre ses sauvegardes, celui qui la quitte, et,
  *  avant son lancement, son groupe à composer, des pré-tirés et du roster `roster` de l'hôte, et la campagne à lancer,
  *  parmi les campagnes `campagnes` du jeu. */
-export function zonesDeLaPartie(etat: Pick<Partie, 'battle' | 'party' | 'net' | 'tailleDuGroupe' | 'scene' | 'pendingCampaign'>, roster: RosterMontre, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLaPartie {
+export function zonesDeLaPartie(etat: Pick<Partie, 'battle' | 'party' | 'net' | 'tailleDuGroupe' | 'scene' | 'pendingCampaign' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>, roster: RosterMontre, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLaPartie {
   const gestes: Bouton[] = [
     { type: 'bouton', id: 'sauvegardes', libelle: t('ecran.partie.sauvegardes'), jeu: { sauvegardes: true }, presse: false, focus: false, detail: null, touche: null, refus: null },
     { type: 'bouton', id: 'reglages', libelle: t('ecran.partie.reglages'), jeu: { reglages: true }, presse: false, focus: false, detail: null, touche: null, refus: null },

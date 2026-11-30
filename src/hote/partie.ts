@@ -125,11 +125,11 @@ export function ouvrirAuGroupe(entrees: EntreesDeLEntete, tailleDuGroupe: number
 }
 
 /** Rouvre au groupe de `tailleDuGroupe` héros (`ouvrirAuGroupe`) la partie de la sauvegarde `save` (`chargerLaSave`), sur
- *  ses règles maison, aux dés de la graine `graine` ; `retraits` : ce que cette version du jeu ne connaît plus et que le
- *  chargement a retiré. */
-export function rouvrirLaSauvegarde(save: SaveGame, graine: number, tailleDuGroupe: number, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'retraits'> {
-  const { etat, regles, retraits } = chargerLaSave(save);
-  return { ...ouvrirAuGroupe(entreesDuJeu(graine, regles), tailleDuGroupe, persisterLeHeros, premierJeton, etat), retraits };
+ *  ses règles maison, ses dés repris à la graine que la save a gardée (`graine`) ; `retraits` : ce que cette version du
+ *  jeu ne connaît plus et que le chargement a retiré. */
+export function rouvrirLaSauvegarde(save: SaveGame, tailleDuGroupe: number, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'graine' | 'retraits'> {
+  const { etat, regles, graine, retraits } = chargerLaSave(save);
+  return { ...ouvrirAuGroupe(entreesDuJeu(graine, regles), tailleDuGroupe, persisterLeHeros, premierJeton, etat), graine, retraits };
 }
 
 /** Ouvre la partie des entrées `entrees` au groupe de `tailleDuGroupe` héros (`ouvrirAuGroupe`), puis lance ce que

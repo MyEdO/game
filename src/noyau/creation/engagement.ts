@@ -12,9 +12,10 @@ import type { Intention } from '../partie';
 import type { RosterEntry } from '../persistance/roster';
 import type { IdDePretire } from '../designations';
 import type { HorsDesignation } from '../actionsDuNoyau';
-import { decidingSeat } from '../netOwnership';
-import { refusDAjoutAuGroupe, refusDeComposerLeHeros, refusDeRecruter } from '../partyFlow';
-import { buildHero, draftWealth, stepIds, validateStep, type CreatorDraft } from './brouillon';
+import { decidingSeat, refusDeDecisionDeGroupe } from '../netOwnership';
+import { refusDEntree, refusDeComposerLeHeros, refusDeRecruter, type EtatDeLEntree } from '../partyFlow';
+import { buildHero, draftLevel, draftWealth, stepIds, validateStep, type CreatorDraft } from './brouillon';
+import { porterAuNiveau } from '../monde/planDuNiveau';
 import { careerLabelFor, findSpeciesById, pregens } from '../../data';
 import { idDuPretire, possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../data/pregens';
 import type { RNG } from '../../engine/dice';
@@ -24,29 +25,39 @@ import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
 
 /** Ce qu'un siège engage au groupe : un brouillon de création, l'id du héros qu'il bâtit posé quand le roster du siège le
- *  garde (absent : un id neuf), et l'id de son entrée de roster quand ce n'est pas le sien (`Combatant.idDeRoster`) ; ou
- *  un pré-tiré par son id. Le noyau en bâtit le héros (`herosDeLEngagement`). */
+ *  garde (absent : un id neuf), l'id de son entrée de roster quand ce n'est pas le sien (`Combatant.idDeRoster`) et le
+ *  niveau de sa carrière où il entre (absent : le premier) ; ou un pré-tiré par son id. Le noyau en bâtit le héros
+ *  (`herosDeLEngagement`). */
 export type HerosEngage =
-  | { brouillon: HorsDesignation<CreatorDraft>; id?: HorsDesignation<string>; idDeRoster?: HorsDesignation<IdDeHerosDuRoster> }
+  | { brouillon: HorsDesignation<CreatorDraft>; id?: HorsDesignation<string>; idDeRoster?: HorsDesignation<IdDeHerosDuRoster>; niveau?: number }
   | { pretire: IdDePretire };
 
 /** La première étape invalide du brouillon `d` (`validateStep`) ; `null` s'il est complet. */
 const refusDuBrouillon = (d: CreatorDraft): string | null => stepIds(d).map((id) => validateStep(d, id)).find((e) => e !== null) ?? null;
 
-/** Le verdict de `h` AVANT tout id forgé : l'id du héros qu'il bâtira quand il se connaît (pré-tiré, id de roster posé),
- *  absent pour un brouillon sans id ; sinon la raison qui le refuse (pré-tiré inconnu, étape invalide). */
-export function verdictDEngagement(h: HerosEngage): { id: string | undefined } | { refus: string } {
+/** Le verdict de `h` dans `s` AVANT tout id forgé : l'id du héros qu'il bâtira quand il se connaît (pré-tiré, id de
+ *  roster posé), absent pour un brouillon sans id ; sinon la raison qui le refuse (pré-tiré inconnu, étape invalide,
+ *  niveau absent de sa carrière, ou niveau au-delà du premier posé par un siège qui ne tient pas les décisions de groupe,
+ *  `refusDeDecisionDeGroupe`). MyEdO/game#5303 */
+export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'possessions'>, h: HerosEngage): { id: string | undefined } | { refus: string } {
   if ('pretire' in h) {
     const def = pregens.find((p) => p.id === h.pretire);
     return def ? { id: idDuPretire(def.id) } : { refus: t('party.pretireInconnu', { id: String(h.pretire) }) };
   }
   const refus = refusDuBrouillon(h.brouillon);
-  return refus ? { refus } : { id: h.id };
+  if (refus) return { refus };
+  if (h.niveau !== undefined && !draftLevel(h.brouillon, h.niveau)) {
+    return { refus: t('party.niveauHorsCarriere', { carriere: careerLabelFor({ career: h.brouillon.careerId }), niveau: h.niveau }) };
+  }
+  const refusDuSiege = (h.niveau ?? 1) > 1 ? refusDeDecisionDeGroupe(s) : null;
+  if (refusDuSiege) return { refus: refusDuSiege };
+  return { id: h.id };
 }
 
 /** Le héros que le noyau bâtit de `h`, que `verdictDEngagement` admet : le pré-tiré de la donnée (`pretire`), augmenté de
  *  ses possessions imprimées à quantité aux dés, tirées à `rng` (`possessionsTireesDuPretire`), ses armures fondues
- *  (`armuresRapides`), ou le brouillon, aux ids de `idNeuf`. #4208 */
+ *  (`armuresRapides`), ou le brouillon, aux ids de `idNeuf`, porté au niveau de son engagement (`porterAuNiveau`).
+ *  #4208 ; MyEdO/game#5303 */
 export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG): Combatant {
   if ('pretire' in h) {
     const hero = pretire(idNeuf, h.pretire);
@@ -54,15 +65,15 @@ export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG
     recomputeLoadout(hero);
     return hero;
   }
-  const hero = buildHero(h.brouillon, idNeuf, h.id);
+  const hero = porterAuNiveau(buildHero(h.brouillon, idNeuf, h.id), h.niveau ?? 1);
   return h.idDeRoster ? { ...hero, idDeRoster: h.idDeRoster } : hero;
 }
 
 /** La Richesse de départ de `h` au recrutement : le dé imprimé de la fiche du pré-tiré (`richesseDuPretire`), tiré à
- *  `rng`, ou celle du brouillon (`draftWealth`). */
+ *  `rng`, ou celle du brouillon au Statut du niveau de son engagement (`draftWealth`). ZI 14 l.57-62 ; MyEdO/game#5303 */
 export function richesseDeLEngagement(h: HerosEngage, rng: RNG): Money {
   if ('pretire' in h) return richesseDuPretire(garanti(pregens.find((p) => p.id === h.pretire), String(h.pretire), 'pré-tiré'), rng);
-  return draftWealth(h.brouillon).montant;
+  return draftWealth(h.brouillon, h.niveau).montant;
 }
 
 /** Un pré-tiré tel que le groupe le recrute : son nom, son espèce, sa carrière en cours, l'intention qui le recrute,
@@ -77,7 +88,7 @@ export interface PretireOffert {
 }
 
 /** Chaque pré-tiré de la donnée (`pregens`, dans son ordre) tel que le groupe de `s` le recrute. */
-export function pretiresOfferts(s: Pick<Jeu, 'battle' | 'party' | 'net' | 'tailleDuGroupe'>): PretireOffert[] {
+export function pretiresOfferts(s: EtatDeLEntree): PretireOffert[] {
   return pregens.map((d) => ({
     id: d.id,
     nom: d.label,
@@ -101,7 +112,7 @@ export interface HerosDuRosterOffert {
 
 /** Chaque entrée de `roster`, dans son ordre, telle que le groupe de `s` la recrute : son brouillon engagé sous l'id
  *  de son héros, que le roster garde. */
-export function herosDuRosterOfferts(s: Pick<Jeu, 'battle' | 'party' | 'net' | 'tailleDuGroupe'>, roster: readonly RosterEntry[]): HerosDuRosterOffert[] {
+export function herosDuRosterOfferts(s: EtatDeLEntree, roster: readonly RosterEntry[]): HerosDuRosterOffert[] {
   return roster.map((e) => {
     const engage: HerosEngage = { brouillon: e.draft, id: e.hero.id };
     return {
@@ -115,14 +126,14 @@ export function herosDuRosterOfferts(s: Pick<Jeu, 'battle' | 'party' | 'net' | '
   });
 }
 
-/** Le refus d'un héros nouveau au groupe : le refus d'ajout du siège qui décide (`refusDAjoutAuGroupe`) ; `null` s'il
- *  y entre. */
-export const refusDUnNouveauHeros = (s: Pick<Jeu, 'battle' | 'party' | 'net' | 'tailleDuGroupe'>): string | null => refusDAjoutAuGroupe(s, undefined, decidingSeat(s));
+/** Le refus d'un héros nouveau : le refus de son entrée dans la compagnie du groupe pour le siège qui décide
+ *  (`refusDEntree`) ; `null` s'il y entre. */
+export const refusDUnNouveauHeros = (s: EtatDeLEntree): string | null => refusDEntree(s, undefined);
 
 /** Le refus d'engager `d` pour le siège qui décide : en édition du héros `heroId`, le refus de le composer
  *  (`refusDeComposerLeHeros`), sinon le refus d'un héros nouveau (`refusDUnNouveauHeros`) ; puis la première étape
  *  invalide (`refusDuBrouillon`). `null` s'il s'engage. */
-export function refusDEngagement(s: Pick<Jeu, 'battle' | 'party' | 'net' | 'tailleDuGroupe' | 'possessions'>, d: CreatorDraft, heroId?: string): string | null {
+export function refusDEngagement(s: EtatDeLEntree & Pick<Jeu, 'possessions'>, d: CreatorDraft, heroId?: string): string | null {
   return (heroId ? refusDeComposerLeHeros(s, heroId, decidingSeat(s)) : refusDUnNouveauHeros(s)) ?? refusDuBrouillon(d);
 }
 

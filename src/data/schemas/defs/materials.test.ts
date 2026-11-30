@@ -13,6 +13,8 @@
 import { describe, expect, it } from 'vitest';
 import { schema } from './materials';
 import materialsJson from '../../materials.json';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Entree = { id: string; domain: string; couverture?: unknown; [k: string]: unknown };
 const clone = (): Entree[] => structuredClone(materialsJson) as unknown as Entree[];
@@ -23,14 +25,14 @@ const uneDe = (doc: Entree[], domaine: string): Entree => {
 };
 /** Message(s) d'erreur du parse, à plat — la garde vérifie qu'ils NOMMENT le domaine et la clé. */
 const refus = (doc: unknown): string[] => {
-  const r = schema.safeParse(doc);
+  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? [] : r.error.issues.map((i) => i.message);
 };
 
 describe('materials.json — un document, trois domaines, une disjonction gardée au parse', () => {
   it('m0 TÉMOIN : le document RÉEL parse', () => {
-    expect(schema.safeParse(materialsJson).success).toBe(true);
+    expect(parserSousCatalogue(schema, materialsJson, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('une clé ÉTRANGÈRE à son domaine est refusée, en nommant le domaine et la clé', () => {
@@ -48,7 +50,7 @@ describe('materials.json — un document, trois domaines, une disjonction gardé
   it('un `domain` HORS périmètre est refusé (les cinq domaines de `MaterialRef` ne sont pas tous ici)', () => {
     const doc = clone();
     uneDe(doc, 'prop').domain = 'terrain';
-    expect(schema.safeParse(doc).success).toBe(false);
+    expect(parserSousCatalogue(schema, doc, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('`couverture: false` est REFUSÉ au parse (deuxième graphie de l’absence)', () => {
@@ -56,7 +58,7 @@ describe('materials.json — un document, trois domaines, une disjonction gardé
     const plan = doc.find((e) => e.domain === 'roof' && e.couverture === undefined)!;
     expect(plan, 'aucune entrée de toit sans `couverture` — la fixture ne mesure rien').toBeDefined();
     plan.couverture = false;
-    expect(schema.safeParse(doc).success).toBe(false);
+    expect(parserSousCatalogue(schema, doc, catalogueDuProcessus()).success).toBe(false);
   });
 
   // Que `couverture: true` PARSE est tenu par `m0` : les trois couvertures du document réel le

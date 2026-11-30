@@ -41,8 +41,19 @@ variante de géométrie ; un emblème se pose au montage sur une surface `blason
 `blason: true` au manifeste et dépliée sur le carré UV (#3111). Un symbole religieux n'est pas un emblème : il a
 la forme de son dieu, une apparence de l'objet par dieu (#3867).
 
+Un geste d'art unitaire est libre ; une vague d'art (plusieurs éléments refaits d'un même lot) exige une demande
+explicite de l'utilisateur et un étalon refait puis validé par des juges en aveugle avant elle ; la barre est celle
+des juges en aveugle. Un brief d'art porte une cible perceptuelle, jamais un adjectif (fiche
+`user-barre-art-relevee-2026-07-16`).
+
+Une référence d'art manque : la licence ChatGPT de l'utilisateur peut générer l'image, sur un prompt que la session
+formule, calé sur la direction d'art en vigueur, et que l'utilisateur colle ; l'image se dépose dans `art-ref/` et se
+lit avant de modeler l'élément. Cette licence n'est jamais un canal de contre-jugement ni de reprise de travail
+(fiche `user-ressource-licence-chatgpt`).
+
 Statut **NON VÉRIFIÉ par défaut**. Un juge neuf statue par signe identitaire ; la revue utilisateur
-consigne verbatim et date au ticket ou dans une fiche `.claude/memory/user-*.md`, et son pointeur dans
-la provenance, avant d’entériner l’élément. Ni un rendu Blender,
+se consigne verbatim et datée au ticket, et son pointeur dans la provenance, avant d’entériner l’élément ;
+une consigne qui en naît va à son porteur (cette procédure, une règle, un agent), et une fiche
+`.claude/memory/user-*.md` n'en garde que le verbatim, avec sa ligne `Porteur :`. Ni un rendu Blender,
 ni un évaluateur vert sur ses seules gardes présentes ne prouvent le fini dans Godot.
 Pour un défaut visible, lire le cas ciblé dans [diagnostics](references/diagnostics.md).

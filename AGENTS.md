@@ -22,7 +22,6 @@ script au nom différent du doc est entre parenthèses.
 
 | Déclencheur | Lire |
 |---|---|
-| **Doctrines utilisateur** — avant tout brief, verdict ou code sur un socle | `docs/doctrines.md`, puis la fiche |
 | **Primitives partagées** — avant tout composant/module/op, et tout `Write` sous `src/` | `docs/primitives.md` |
 | Politique `docs/`, où vit un module, pistes écartées, frontière orchestrateur/machinerie/donnée | `docs/architecture.md` |
 | Quels systèmes existent, qui compose quoi | `docs/systemes.md` |
@@ -65,7 +64,7 @@ script au nom différent du doc est entre parenthèses.
    Vérifier les écrans avec les parcours et étalons Godot (`.claude/rules/ecrans-godot.md`).
 5. **Aucune retranscription des textes sources dans les `.json`** : toute prose est un copié/collé
    VERBATIM, en Markdown, jamais en HTML ni reformulée ; rendue par l’hôte Godot. Garde :
-   `src/data/no-html-in-prose.test.ts`. Campagne : fiche `user-doctrine-regle-5-campagne-repliques-et-narration-maison`.
+   `src/data/no-html-in-prose.test.ts`. Campagne : skill `adapter-une-campagne` (fiche `user-doctrine-regle-5-campagne-repliques-et-narration-maison`).
 6. **Un commentaire porte une réf nue** — jamais une paraphrase de règle, une excuse ni une pierre
    tombale (voir le credo). Garde : `src/comment-poison-guard.test.ts`.
 7. **Pas de MJ — tout se modélise.** Ce que le RAW laisse « au MJ » reçoit un arbitrage EXPLICITE

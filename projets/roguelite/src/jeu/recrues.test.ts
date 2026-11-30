@@ -158,7 +158,7 @@ describe('forge : l’armure qui gêne l’Incantation', () => {
     expect(ameliorer(e, 'salle')).toBeNull();
     expect(ameliorer(e, 'forge')).toBeNull();
     const h = recrue(e, profilDe(id));
-    h.c = porterAuNiveau(h.c, 2, 99);
+    h.c = porterAuNiveau(h.c, 2);
     h.c.xp = 1000;
     e.roster.push(h);
     const voie = voieDe(id, h.c)!;
