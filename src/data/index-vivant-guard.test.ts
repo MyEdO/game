@@ -96,6 +96,7 @@ import {
   RACINE,
 } from '../../scripts/guards/lib/bindingsVivants.mjs';
 import { estFichierVitest, estKitDeTest } from '../../scripts/guards/lib/fichierVitest.mjs';
+import { analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
 import { DATASET_KEYS } from './overrides';
 
 describe('#1692 — aucun index figé à l’import sur un dataset mutable', () => {
@@ -136,9 +137,10 @@ describe('#1692 — aucun index figé à l’import sur un dataset mutable', () 
 
   it('aucun index NI aucune vue dérivée de niveau module sur un dataset du seam', { timeout: 30_000 }, () => {
     const seam = fichiersDuSeam();
-    const fautifs = fichiersSources()
+    const fichiers = fichiersSources()
       .filter((f) => !estFichierVitest(f) && !estKitDeTest(f) && !seam.has(f))
-      .flatMap((f) => indexFiges(f, readFileSync(join(RACINE, f), 'utf8'), parBinding));
+      .map((rel) => ({ rel, text: readFileSync(join(RACINE, rel), 'utf8') }));
+    const fautifs = [...analyserCorpus(fichiers)].flatMap(({ fichier: { rel, text }, sourceFile }) => indexFiges(rel, text, parBinding, undefined, sourceFile!));
     expect(fautifs, 'ces index servent l’ancien monde après une édition au Codex — passer par `indexParId`/`indexParChamp` (src/data/versionDataset.ts)').toEqual([]);
   });
 

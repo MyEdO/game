@@ -1071,8 +1071,8 @@ test('lireArguments : --tete exige --base, --budget exige un entier de secondes,
   assert.throws(() => lireArguments(['--budget', 'beaucoup']), /--budget attend un entier/)
 })
 
-/** Un module Vitest de durée `ms` (`TestModule.diagnostic()`), pour `DureesVitest`. */
-const moduleVitest = (moduleId, ms, etat = 'passed') => ({ moduleId, state: () => etat, diagnostic: () => ({ environmentSetupDuration: 0, prepareDuration: 0, collectDuration: 0, setupDuration: 0, duration: ms }) })
+/** Un module Vitest de durée `ms` (`TestModule.diagnostic()`), sans test au bord de son délai, pour `DureesVitest`. */
+const moduleVitest = (moduleId, ms, etat = 'passed') => ({ moduleId, state: () => etat, children: { allTests: () => [] }, diagnostic: () => ({ environmentSetupDuration: 0, prepareDuration: 0, collectDuration: 0, setupDuration: 0, duration: ms }) })
 
 /** Le reporter Vitest réel d'un lancement sous `maxWorkers` résolus : il écrit le rapport `sortie` des modules `modules`. */
 const lancerVitest = (sortie, modules, maxWorkers = 2) => {

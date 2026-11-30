@@ -35,6 +35,20 @@ describe('overrides — mutation en place de la façade', () => {
     expect(etats.length).toBe(n0);
     expect(datasetArray('etats')).toBe(etats);
   });
+
+  it('resetData ne repose que les datasets écrits depuis le seed : un dataset intact garde ses entrées et sa version (#5416)', () => {
+    resetData();
+    const intact = datasetArray('symptoms');
+    const [entreeIntacte] = intact;
+    const vIntact = versionDuDataset('symptoms');
+    const n0 = etats.length;
+    setDataset('etats', [fakeEtat]);
+    resetData();
+    expect(etats.length, 'le dataset écrit retrouve son seed').toBe(n0);
+    expect(etats.some((e) => e.label === 'TEST')).toBe(false);
+    expect(versionDuDataset('symptoms'), 'aucun index du dataset intact ne se reconstruit').toBe(vIntact);
+    expect(intact[0], 'le dataset intact garde ses entrées').toBe(entreeIntacte);
+  });
 });
 
 describe('overrides — en-tête d’une catégorie de niche, porte `setEnTete` (#1667)', () => {
