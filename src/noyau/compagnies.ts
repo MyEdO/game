@@ -45,7 +45,7 @@ export function reserveDuHeros(s: Pick<Jeu, 'compagnies'>, id: string): { compag
   return undefined;
 }
 
-/** LDB 18 l.296,340 ; LDB 66 l.12-16 */
+/** LDB 18 l.296 ; LDB 18 l.338-342 ; LDB 66 l.12-16 */
 export function reserveSoumiseALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): MembreDeLaReserve[] {
   return [
     ...reserveDuGroupe(s),
