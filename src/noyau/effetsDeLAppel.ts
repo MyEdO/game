@@ -15,6 +15,7 @@ import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { file as fichierAmbiance } from '../data/schemas/defs/ambiance';
 import type { Projectile, VisuelDEffet } from '../data/schemas/defs/rendus';
 import { sonDEffet, sonsDEffet, type SonDEffet } from '../data/schemas/sons/registre';
+import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { castInfoIsPrayer } from '../engine/magic';
 import type { Weapon } from '../engine/types';
@@ -228,7 +229,7 @@ const arriveeDe = (r: RenduDef, manque: boolean): PhaseRendue | null => (manque 
 /** Le rendu de l'arme `w` : celui de sa fiche, de son Groupe, à défaut le repli de sa sorte. */
 function renduDeLArme(w: Weapon, cat: Catalogue): RenduDef {
   const groupe = entreeDe('weaponGroups', w.subType, cat);
-  const fiche = w.subType && porteLeMarqueur('weaponGroup', 'siege', w.subType, cat)
+  const fiche: TrappingData | EntreeDuDataset<'siegeEngines'> | undefined = w.subType && porteLeMarqueur('weaponGroup', 'siege', w.subType, cat)
     ? entreeDe('siegeEngines', w.trappingId, cat)
     : entreeDe('trappings', w.trappingId, cat);
   const propre = fiche?.rendu ?? (groupe?.kind === 'weapon' ? groupe.rendu : undefined);
