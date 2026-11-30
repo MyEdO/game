@@ -95,7 +95,7 @@ export function axesImposes(m: MeteoImposee): Partial<SeaWeather> {
   };
 }
 
-/** MDG 13 l.162–170 */
+/** MDG 13 l.162-170 */
 export function seaWeatherLabel(w: Partial<SeaWeather>, cat: Catalogue = catalogueDuProcessus()): string {
   const id = w.precipitations || w.temperature || w.visibilite || w.vent;
   if (!id) return '';
