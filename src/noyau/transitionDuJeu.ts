@@ -10,6 +10,7 @@ import type { EtatDeJeu } from './etat';
 import { brouillonTenu } from './acteDeSoin';
 import { herosPlaces, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
+import { siegeDuHeros } from './sieges';
 
 /**
  * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose sept
@@ -118,7 +119,7 @@ function patronParti(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
   const orphelins = herosPlaces(s).filter((h) => h.patron !== undefined && !placeDuHeros(s, h.patron));
   if (!orphelins.length) return null;
   const ownership = { ...s.net.ownership };
-  for (const h of orphelins) ownership[h.id] = prev.net.ownership[h.patron!] ?? 0;
+  for (const h of orphelins) ownership[h.id] = siegeDuHeros(prev.net, h);
   return {
     ...ecrireActeur(s, orphelins.map((h) => h.id), ({ patron: _ancien, ...h }) => h),
     net: { ...s.net, ownership },

@@ -1105,7 +1105,7 @@ export function refusDAffecterAuPatron(s: Pick<Jeu, 'battle' | 'net' | 'party' |
     ?? (duPatron!.heros.patron !== undefined ? t('pf.hommeDeMain.patronLie') : null)
     ?? (hommesDeMainDe(s, heroId).length ? t('pf.hommeDeMain.aDesHommesDeMain') : null)
     ?? (compagnieDeLaPlace(s, duPatron!) !== compagnieDeLaPlace(s, place) ? t('pf.hommeDeMain.autreCompagnie') : null)
-    ?? (siegeDuHeros(s.net, duPatron!.heros) !== siegeDuHeros(s.net, heros) ? t('pf.heroOfAnotherSeat') : null)
+    ?? (siegeDuHeros(s.net, duPatron!.heros) !== siegeDuHeros(s.net, heros) ? t('pf.hommeDeMain.autreSiege') : null)
     ?? (heros.dead ? t('pf.hommeDeMain.mort') : null);
 }
 

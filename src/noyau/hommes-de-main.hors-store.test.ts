@@ -1,7 +1,7 @@
 /**
  * Les Hommes de main (LDB 75 l.11, CRB 101 l.17 ; MyEdO/game#4907, lot B) : un héros placé se lie à un patron de sa
  * compagnie et de son siège, dont le siège le tient ensuite, réattribution comprise ; le lien se refuse hors de ces cas,
- * tombe quand le patron quitte sa place, et revient de la sauvegarde.
+ * tombe quand le patron quitte sa place, survit au remplacement sous le même id, et revient de la sauvegarde.
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, capterLeJournal, type Banc } from './banc.testkit';
@@ -10,6 +10,7 @@ import { deuxCompagnies } from './compagnies.testkit';
 import { placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { emplacementsDuGroupe, refusDAttribuerLeHeros, siegeDe, siegesOfferts } from './sieges';
+import { refusDAffecterAuPatron } from './partyFlow';
 import { intentAllowedFor, seatSlotsRemaining, siegesRequis } from './netOwnership';
 import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
 import { initialNet } from './etat';
@@ -79,7 +80,7 @@ describe('les Hommes de main', () => {
       ['c', 'b', t('pf.hommeDeMain.patronLie')],
       ['a', 'c', t('pf.hommeDeMain.aDesHommesDeMain')],
       ['r', 'a', t('pf.hommeDeMain.autreCompagnie')],
-      ['c', 'a', t('pf.heroOfAnotherSeat')],
+      ['c', 'a', t('pf.hommeDeMain.autreSiege')],
     ];
     for (const [heros, patron, raison] of refus) {
       const avant = banc.getState();
@@ -114,6 +115,29 @@ describe('les Hommes de main', () => {
     expect(banc.getState().net.ownership.b).toBe(2);
   });
 
+  it('remplacer l’Homme de main sous le même id garde son patron ; remplacer le patron sous un autre id le délie, au siège qu’il tenait', () => {
+    const banc = table();
+    banc.getState().affecterAuPatron('b', 'a');
+    banc.setState({ net: { ...banc.getState().net, mySeat: 1 } });
+    banc.getState().remplacerLeHeros('b', engage('b', 'Nouveau b'));
+    expect(patronDe(banc, 'b')).toBe('a');
+    expect(banc.getState().net.ownership).not.toHaveProperty('b');
+    banc.getState().remplacerLeHeros('a', engage('z'));
+    expect(patronDe(banc, 'b')).toBeUndefined();
+    expect(banc.getState().net.ownership.b).toBe(1);
+  });
+
+  it('le lien ne se pose ni ne se retire en combat', () => {
+    const banc = table();
+    banc.getState().affecterAuPatron('b', 'a');
+    banc.setState({ battle: { over: false, combatants: [] } as never });
+    for (const [heros, patron] of [['c', 'a'], ['b', null], ['x', 'a']] as const) {
+      expect(refusDAffecterAuPatron(banc.getState(), heros, patron), `${heros} → ${patron}`).toBe(t('pf.partyInCombat'));
+    }
+    banc.getState().affecterAuPatron('b', null);
+    expect(patronDe(banc, 'b')).toBe('a');
+  });
+
   it('un héros lié ne change pas de compagnie, Homme de main ou patron', () => {
     const banc = table();
     const journal = capterLeJournal(banc);
@@ -130,11 +154,13 @@ describe('les Hommes de main', () => {
     }
   });
 
-  it('la sauvegarde garde le lien et le siège qu’il donne', () => {
+  it('la sauvegarde garde le lien, et le siège de l’Homme de main y suit celui du patron', () => {
     const banc = table();
     banc.getState().affecterAuPatron('b', 'a');
     const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-11-30T00:00:00Z')), null) as SaveGame;
     const { etat } = chargerLaSave(lue);
     expect(placeDuHeros(etat, 'b')?.heros.patron).toBe('a');
+    const assis = { ...etat, net: { ...etat.net, ownership: { a: 2 } } };
+    expect(siegeDe(assis, 'b')).toBe(2);
   });
 });

@@ -4204,6 +4204,7 @@ export const fr = {
   'pf.hommeDeMain.patronLie': 'Ce patron est lui-même l’homme de main d’un autre héros.',
   'pf.hommeDeMain.aDesHommesDeMain': 'Ce héros a lui-même des hommes de main.',
   'pf.hommeDeMain.autreCompagnie': 'Ce patron est dans une autre compagnie.',
+  'pf.hommeDeMain.autreSiege': 'Ce patron revient à un autre joueur.',
   'pf.hommeDeMain.mort': 'Un héros mort ne devient pas homme de main.',
   'pf.partyDuplicate': '{name} fait déjà partie du groupe.',
   'pf.seatSlotsSpent': 'Tous vos emplacements du groupe sont remplis.',
