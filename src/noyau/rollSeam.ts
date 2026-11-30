@@ -71,6 +71,9 @@ import { WORLD_STEP_OWNER } from './pendings';
 import { cadenceAuto } from '../engine/cadence';
 import { resoluSousOrdres } from './voyageCadence';
 import { dataLabel, testSkillLabel, type StakeRef } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { testSkillLabel as testSkillLabelSousCatalogue } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { rollTest, clampTarget, cibleDuTest, ligneSansJet, refusSansJet, type CeQueTeste, type EchecSansJet } from '../engine/tests';
 import { type RNG, type DiceSpec } from '../engine/dice';
@@ -167,10 +170,9 @@ export interface RollLabelRef {
  *  `RollLine`). L'écrire aussi dans ce sous-titre serait le double rendu de classe #352.
  *
  *  MINTEUR (c) de `PlayerText` (#1318 V8a₀) — la FABRIQUE DE FORME du seam : elle est déjà l'unique
- *  composeur de ce sous-titre, elle en devient donc l'unique origine typée. Le texte `action` qu'on
- *  lui passe reste `string` pour ce lot : c'est lui que V8a₁ marque à son tour, minteur par minteur. */
-export function composeRollLabel(actor: Combatant | undefined, action: string, test: RollRequest['test']): PlayerText {
-  const detail = testSkillLabel(test);
+ *  composeur de ce sous-titre, elle en devient donc l'unique origine typée. */
+export function composeRollLabel(actor: Combatant | undefined, action: string, test: RollRequest['test'], cat: Catalogue = catalogueDuProcessus()): PlayerText {
+  const detail = testSkillLabelSousCatalogue(test, cat);
   // eslint-disable-next-line murs/marques -- #1318 : minteur de `PlayerText` — composer le libellé de jet est le corps de `composeRollLabel`.
   return `${actor ? `${nomDe(actor)} — ` : ''}${action}${detail ? ` (${detail})` : ''}` as PlayerText;
 }
