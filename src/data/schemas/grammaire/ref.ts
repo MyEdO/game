@@ -74,6 +74,7 @@ export const TYPES = {
   structure: { espace: 'structures.json', catalogue: 'structures' },
   apparenceCrenelee: { espace: 'structureAppearance.json?parapet', catalogue: 'apparences crénelées' },
   career: { espace: 'careers.json', catalogue: 'carrières' },
+  god: { espace: 'gods.json', catalogue: 'dieux' },
   species: { espace: 'species.json', catalogue: 'espèces' },
   // LDB 05 l.214 : `species.json › refCareer` nomme sa colonne du Tableau des Classes et Carrières aléatoires.
   carrieresAleatoires: { espace: 'carrieres-aleatoires.json', catalogue: 'colonnes du Tableau des Classes et Carrières aléatoires' },

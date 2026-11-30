@@ -86,8 +86,8 @@ export interface CompositionSurLaBase {
    *  `reliefDeCorpulence` ou à poids nul. Godot le multiplie au `normal_scale` du matériau de la surface. */
   reliefs: Record<string, number>;
   /** la palette de la portée (`PorteeDeComposition.palette`, résolue au noyau par `paletteDesCouleurs`) : la couleur
-   *  `#rrggbb` de chaque emplacement que colorent les couleurs de la race de rendu, chacune remplacée par celle de la
-   *  composition ; vide sans couleur. Godot ne lit aucun catalogue pour colorer. */
+   *  `#rrggbb` de chaque emplacement, dans l'ordre de priorité de la portée : race de rendu, tenue, composition ou
+   *  apparences du combattant ; vide sans couleur. Godot ne lit aucun catalogue pour colorer. */
   palette: Record<string, string>;
 }
 

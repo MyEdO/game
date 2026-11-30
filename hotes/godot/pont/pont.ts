@@ -436,9 +436,10 @@ export interface CorpsDuVehicule {
  * apparence d'auteur, sinon de sa créature, #774), un objet par Groupe d'armure atteint, couvrant les localisations
  * dont les PA (`armour`) ont ce Groupe pour palier (`palierPA` le plus haut atteint), de la `couche` la plus haute à la
  * plus basse ; chaque objet par le seul assembleur d'objet (`porteesDesObjets`), à sa teinte (`teinte` de l'arme ou de
- * l'objet, à défaut celle de son Groupe d'armure) ; puis la tenue de sa carrière (`career`, la tenue de la garde-robe
- * dont elle est une des `carrieres`, `findTenueDeCarriere`, #3456). Une pièce n'y est portée qu'une fois, par le
- * premier qui la revêt (sa pièce racine). Les mains s'attribuent en un seul lieu (`armesDuCombattant`,
+ * l'objet, à défaut celle de son Groupe d'armure) ; puis la tenue et la coiffure de sa carrière et de son culte
+ * (`tenueDeLaCarriere`, #3456, #5408). Une pièce n'y est portée qu'une fois, par le premier qui la revêt
+ * (sa pièce racine). Le couvre-chef de la tenue cède devant un objet de tête ou une armure portée à la tête.
+ * Les mains s'attribuent en un seul lieu (`armesDuCombattant`,
  * `src/noyau/equipementDessine.ts`) : les mains explicites du set passent avant les armes sans main du statbloc, qui
  * prennent `main` puis `secondaire` ; un bouclier demande `secondaire` ; une arme à deux mains réserve les deux mains ; une attaque
  * naturelle ou les mains nues n'en réservent aucune ; le surplus est rangé, après les objets des sets non tenus, sans modifier les armes
@@ -447,8 +448,8 @@ export interface CorpsDuVehicule {
  * celui de sa créature (`emblemeDe`). Son sexe est celui de son apparence, `M` par défaut : le corps neutre de la base,
  * clé `feminin` à 0. Sa `palette`, absente si aucune couleur ne colore un emplacement, est la couleur `#rrggbb`
  * de chaque emplacement que colorent les couleurs de sa race de rendu (`raceAppearance.json › couleurs`, une couleur
- * du nuancier par emplacement de palette, `couleursSchema`), chacune remplacée par celle de l'apparence de sa créature
- * (`EntityAppearance.couleurs`), puis par celle de son apparence d'auteur, résolues une fois au noyau
+ * du nuancier par emplacement de palette, `couleursSchema`), chacune remplacée par celle de sa tenue, puis de sa
+ * créature et de son apparence d'auteur (`EntityAppearance.couleurs`), résolues une fois au noyau
  * (`paletteDesCouleurs`). Une surface prend la palette de la teinte de l'objet qui l'apporte, sinon cette palette,
  * sinon garde la matière du modèle.
  */

@@ -271,6 +271,8 @@ const NOMMES = [
   'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme',
   'vetement|armure|accessoire',
   'trapping|tenue',
+  // `garde-robe.couvreChef` (#5408) : la pièce principale et ses ornements.
+  'principal|ornement',
   // `mainSchema` (`grammaire/valeurs.ts`) : la main d'un objet tenu (`prises`) ou d'une arme (`weaponHand`).
   'main|secondaire',
   // `acteDeDeverrouillageSchema` (#3606 M2a2) : l'acte de soin qui lève le verrou d'un État (LDB 18).
