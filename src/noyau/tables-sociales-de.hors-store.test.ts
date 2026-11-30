@@ -2,7 +2,7 @@
  *  tirent, à l'ouverture d'un Test social (`openSkillTest`), au dé que porte la table. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ouvrirLeBanc } from './banc.testkit';
+import { ouvrirLeBanc, type EntreesDuBanc } from './banc.testkit';
 import { runFlow } from './combatEffects';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
@@ -13,18 +13,19 @@ import { sousLeDe } from '../data/deDeLaTable.testkit';
 import type { JeuDeRegles } from '../engine/policy';
 import { RULE_REF } from '../engine/ruleRefs';
 import { ligneDe } from '../engine/modLine.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
 const PERSPICACE = { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } };
 
 afterEach(() => { vi.restoreAllMocks(); });
 
 function ouvrirLeTest(spec: Parameters<typeof testFlow>[0], options: {
-  reglesMaison?: JeuDeRegles;
+  catalogue?: EntreesDuBanc['catalogue'];
   face?: number;
   niveau?: number;
 } = {}) {
-  const { reglesMaison = {}, face, niveau = 2 } = options;
-  const banc = ouvrirLeBanc({ reglesMaison, desFixes: false });
+  const { catalogue, face, niveau = 2 } = options;
+  const banc = ouvrirLeBanc({ catalogue, desFixes: false });
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'bourgeois', label: 'Felix', seed: 1, speciesTalentChoices: PERSPICACE });
   h.careerLevel = niveau;
   h.characteristics.sociabilite = 45;
@@ -59,7 +60,7 @@ describe('Tables sociales — tirées au dé de leur table', () => {
 
   it('Réaction au Statut : un seul tirage, au d2 posé sur la table, « Braver le Statut » annule le mod', () => {
     sousLeDe('reactionAuStatut', { n: 1, sides: 2 }, () => {
-      const { pt, int } = ouvrirLeTest({ skill: { id: 'charme' }, difficulty: 'intermediaire', vsStatus: OR }, { reglesMaison: REACTION });
+      const { pt, int } = ouvrirLeTest({ skill: { id: 'charme' }, difficulty: 'intermediaire', vsStatus: OR }, { catalogue: composerLeJeu(REACTION) });
       expect(int.mock.calls).toEqual([[1, 2]]);
       expect(ligneDe(pt.mods, RULE_REF.statut)).toBeUndefined();
       expect(pt.target).toBe(50);
@@ -73,7 +74,7 @@ describe('Opinions extrêmes dans le flux du Test de scène', () => {
     [8, OR, -10], [9, OR, 10], [10, OR, 10],
     [8, ARGENT, 0], [9, ARGENT, 0], [10, ARGENT, 0],
   ] as const)('Charme, d10 = %i, Statut de l’interlocuteur %j : %i', (face, vsStatus, mod) => {
-    const { pt, int } = ouvrirLeTest({ skill: { id: 'charme' }, vsStatus }, { face, reglesMaison: REACTION });
+    const { pt, int } = ouvrirLeTest({ skill: { id: 'charme' }, vsStatus }, { face, catalogue: composerLeJeu(REACTION) });
     expect(int.mock.calls).toEqual([[1, 10]]);
     expect(ligneDe(pt.mods, RULE_REF.statut)?.value ?? 0).toBe(mod);
     expect(pt.target).toBe(50 + mod);
@@ -86,12 +87,12 @@ describe('Opinions extrêmes dans le flux du Test de scène', () => {
     [undefined, 'hostile', 10],
     [undefined, undefined, 20],
   ] as const)('Commandement Or → Bronze, avis %s, surcharge %s : +%i', (avisSurLeStatut, surcharge, mod) => {
-    const reglesMaison: JeuDeRegles = surcharge
+    const regles: JeuDeRegles = surcharge
       ? { ...REACTION, 'social-opinions-extremes-avis-par-defaut': surcharge }
       : REACTION;
     const { banc, pt, int } = ouvrirLeTest(
       { skill: { id: 'commandement' }, vsStatus: BRONZE, avisSurLeStatut },
-      { face: 9, niveau: 4, reglesMaison },
+      { face: 9, niveau: 4, catalogue: composerLeJeu(regles) },
     );
     expect(int.mock.calls).toEqual([[1, 10]]);
     expect(ligneDe(pt.mods, RULE_REF.statut)).toMatchObject({ value: mod, famille: 'jet', ref: RULE_REF.statut });
@@ -111,7 +112,7 @@ describe('Opinions extrêmes dans le flux du Test de scène', () => {
   ] as const)('%s, Statut %j, avis %s : %i', (id, vsStatus, avisSurLeStatut, mod) => {
     const { pt, int } = ouvrirLeTest(
       { skill: { id }, vsStatus, avisSurLeStatut },
-      { face: 10, reglesMaison: REACTION },
+      { face: 10, catalogue: composerLeJeu(REACTION) },
     );
     expect(int.mock.calls).toEqual([[1, 10]]);
     expect(ligneDe(pt.mods, RULE_REF.statut)?.value ?? 0).toBe(mod);
@@ -121,7 +122,7 @@ describe('Opinions extrêmes dans le flux du Test de scène', () => {
   it('un Test de Sociabilité sans règle de Statut ne déclenche pas la réaction', () => {
     const { pt, int } = ouvrirLeTest(
       { skill: { id: 'marchandage' }, vsStatus: BRONZE, avisSurLeStatut: 'hostile' },
-      { face: 10, reglesMaison: REACTION },
+      { face: 10, catalogue: composerLeJeu(REACTION) },
     );
     expect(int.mock.calls).toEqual([]);
     expect(pt.target).toBe(50);

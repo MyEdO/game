@@ -59,8 +59,8 @@ export interface TestScenario {
   autoCombat?: string; // id d'encounter → démarre le combat directement
   /** Bourse de départ (le lancement écrase la richesse par défaut) — ex. payer la diligence. */
   money?: { gold: number; silver: number; brass: number };
-  /** Règles optionnelles pré-activées au lancement (mêmes ids que le panneau Règles maison, donc
-   *  modifiables en jeu) — ex. `{ 'voyage-etapes': true }` pour le Voyage par Étapes EDOC. */
+  /** Règles optionnelles sous lesquelles la partie du scénario s'ouvre, que son hôte compose dans le catalogue de la
+   *  partie (`ouvrirLaPartie`, `hote/partieDeTest.ts`) — ex. `{ 'voyage-etapes': true }` pour le Voyage par Étapes EDOC. */
   rules?: import('../../engine/policy').JeuDeRegles;
   /** Ouvre un interlude (« Entre deux aventures », LDB 23) au lancement, AVANT la bataille de masse quand il y en
    *  a une — le budget d'Activités (max 3) qu'il alloue est CELUI dans lequel puise la préparation (ADE II 8 l.65).
@@ -71,5 +71,5 @@ export interface TestScenario {
 /** LE lancement d'un scénario (#2898), constructeur UNIQUE que partagent tous les
  *  hôtes du noyau : le contenu construit à neuf aux ids de la partie (`idNeuf`), et les réglages de la fiche. */
 export function lancementDuScenario(sc: TestScenario, idNeuf: FabriqueDId): LancementDeScenario {
-  return { ...sc.construire(idNeuf), projet: null, regles: sc.rules, bourse: sc.money, combatDirect: sc.autoCombat, semainesDInterlude: sc.interludeWeeks };
+  return { ...sc.construire(idNeuf), projet: null, bourse: sc.money, combatDirect: sc.autoCombat, semainesDInterlude: sc.interludeWeeks };
 }

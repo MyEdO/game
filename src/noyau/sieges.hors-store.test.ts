@@ -15,6 +15,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ligneDeTexte } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
+import { composerLeJeu } from '../hote/catalogue';
 
 /** L'hôte d'une room à deux invités, aucun héros attribué. */
 const hoteADeuxInvites = (): NetState => ({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Hôte', 1: 'Anna', 2: 'Bruno' } });
@@ -146,7 +147,7 @@ describe('emplacementsDuGroupe', () => {
 });
 
 describe('siegesOfferts (#3009)', () => {
-  const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+  const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
   const HEROS = ['h0', 'h1', 'h2', 'h3'].map((id, i) => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: `Héros ${i}`, seed: 11 + i });
     h.id = id;

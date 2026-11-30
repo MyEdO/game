@@ -26,6 +26,7 @@ import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { validateScene } from './validateScene';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -167,7 +168,7 @@ describe('Surincantation d’une Bénédiction par un PNJ de scène, sans MJ', (
 });
 
 describe('Le Miracle de fixture par la Partie, en coop sans MJ', () => {
-  const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+  const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
   const flow: FlowDeScene = { kind: 'effet', effet: LARMES };
 
   it('la réponse de dialogue fait prier la sœur : le Test part seul et le geste se clôt', () => {

@@ -12,7 +12,7 @@
  * Débrancher `effectiveEntry` de l'un de ces sites rend le volet correspondant.
  */
 import { describe, it, expect, afterEach } from 'vitest';
-import { setRule, resetRule } from '../engine/policy';
+import { resetRule, setRule } from '../engine/policy';
 import { activeVariant } from '../engine/variants';
 import { findSpellById, spells, traits } from './index';
 import { schema as spellsSchema, VARIANT_RESOLVED_FIELDS } from './schemas/defs/spells';

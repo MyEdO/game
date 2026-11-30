@@ -24,6 +24,7 @@ import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { LigneDuJournal } from './partie';
 import { texteDe } from '../engine/journal.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
 let banc: Banc;
 
@@ -185,7 +186,7 @@ describe('le siège du monde désigne le meneur — intention routée', () => {
 });
 
 describe('le siège du monde désigne le meneur — geste local de la partie', () => {
-  const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+  const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
   /** Une partie en exploration de `salle()`, le groupe [A, B] en (5,5), sous la session `net`. */
   function partieEnExploration(net: Partial<NetState>) {

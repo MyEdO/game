@@ -54,8 +54,10 @@ import { applyOps } from '../engine/ops';
 import { ouvrirChute, jouerFlowEntier, applyEffectsLoot } from './combatEffects';
 import { applyHealWounds } from '../engine/healing';
 import { declareDisease } from '../engine/disease';
-import { findVehicleById, voyageStakeRef, weather } from '../data';
+import { findVehicleById, voyageStakeRef } from '../data';
 import { memoParVersion } from '../data/versionDataset';
+import { memoParIdentite } from '../lib/memoParIdentite';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { PERIPETIES, peripetieDie, peripetieSeuilDie } from '../data/peripeties';
 import { rollTest, testDetail } from '../engine/tests';
 import { partyAssisted, supportSplit, type SupportDetail, type TestDesigne } from '../engine/skills';
@@ -789,16 +791,15 @@ const stageWeatherTableId = (season: Season): string => `stage-weather-${season}
 export const stageWeatherRows = (entries: { min: number; max: number; weather: string }[]): TableStepRow[] =>
   entries.map((r) => ({ id: r.weather, min: r.min, max: r.max }));
 
-/** Les tables de météo par saison — FAMILLE dérivée de `weather` (#1692) : la Map se refait à la
- *  première lecture des tables qui suit une édition, donc une saison ajoutée au Codex a sa table et
- *  une saison retirée n'en a plus — pour TOUS les lecteurs, y compris une cascade reprise d'une
- *  sauvegarde, jamais seulement pour celui qui ouvre l'étape. */
-const tablesDeMeteo = memoParVersion('weather', () => new Map<string, TableStepDef>(
-  weather.map((saison) => [stageWeatherTableId(saison.id as Season), {
+/** Les tables de météo par saison — FAMILLE dérivée de `weather` du catalogue lu (#1692) : chaque catalogue a les
+ *  siennes, donc une saison ajoutée au Codex a sa table et une saison retirée n'en a plus — pour TOUS les lecteurs, y
+ *  compris une cascade reprise d'une sauvegarde, jamais seulement pour celui qui ouvre l'étape. */
+const tablesDeMeteo = memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
+  collectionDuCatalogue('weather', cat).map((saison) => [stageWeatherTableId(saison.id as Season), {
     label: t('step.stageWeather'),
-    die: weatherDie(saison.id as Season),
+    die: weatherDie(saison.id, cat),
     rows: stageWeatherRows(saison.entries),
-    lines: (die) => [t('out.stageWeather', { weather: weatherCondition(weatherFromRoll(die, saison.id as Season)).label })],
+    lines: (die) => [t('out.stageWeather', { weather: weatherCondition(weatherFromRoll(die, saison.id, cat), cat).label })],
   }]),
 ));
 

@@ -22,6 +22,7 @@ import { emptyScene, sceneMetresPerTile, type Scene } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { sceneLightSources } from './visionState';
 import { parseProject } from './worldMap';
+import { composerLeJeu } from '../hote/catalogue';
 
 function ouvrir(banc: Banc, objets: NarratifBlock['objets'], scene: Scene = emptyScene('objets-portes', 6, 6)): void {
   const projet = parseProject({
@@ -116,7 +117,7 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
     });
     const sorcier = herosDeScenario(idsDeTest, 'sorcier');
     sorcier.characteristics.intelligence = 85;
-    const banc = ouvrirLeBanc({ desFixes: true, reglesMaison: { 'magie-vdm-incantation': true }, etat: { party: [sorcier] } });
+    const banc = ouvrirLeBanc({ desFixes: true, catalogue: composerLeJeu({ 'magie-vdm-incantation': true }), etat: { party: [sorcier] } });
     ouvrir(banc, [pierre]);
     expect(malepierreReserveOf(porteur(banc))).toBe(0);
     const { uid } = donner(banc, pierre.id);

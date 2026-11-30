@@ -14,7 +14,7 @@ import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { setRule, resetRule } from '../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { findSpellById } from '../data';
@@ -55,7 +55,7 @@ function setup() {
 }
 
 describe('Câblage — axe Dégâts de la Surincantation VDM, Carreau, chemin de prod (store)', () => {
-  beforeEach(() => { setRule(RULE, true); });
+  beforeEach(() => { reglerLaPartie(RULE, true); });
 
   it('0 DR alloué à l’axe Dégâts (nerf sec) vs 3 DR alloués (palier 3, réglage `incantation.surincantationDegats` + `jetValider(\'incantation\')` réels) : +3 Blessures', () => {
     const { enemy } = setup();
@@ -95,7 +95,7 @@ describe('Câblage — axe Dégâts de la Surincantation VDM, Carreau, chemin de
   });
 
   it('option OFF : Carreau ne propose pas d’axe Dégâts (le réglage `incantation.surincantationDegats` refuse le pas)', () => {
-    resetRule(RULE); // option OFF pour ce cas
+    retablirLaPartie(RULE); // option OFF pour ce cas
     const { enemy } = setup();
     banc.getState().jetRegler('incantation', 'surincantationDegats', 1);
     expect(banc.getState().pendingCast!.overcast).toBeUndefined();

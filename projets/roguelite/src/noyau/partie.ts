@@ -8,11 +8,14 @@ import type { LotAuSol } from '../../../../src/hote/rencontre';
 import { ouvrirLeLancement, type PartieOuverte as PartieDuLancement } from '../../../../src/hote/partie';
 import {
   cleDuGeste,
+  effacerLesSurcharges,
   fenetreDuJeu,
   fermeturesDeLaFenetre,
   type Intention,
-  poserLesReglesMaisonPersistees,
-  ruleOverrides,
+  type RegleOptionnelleId,
+  type RuleValue,
+  surchargerUneSaisie,
+  surchargesHorsPartie,
   VERBE_DE_CHOIX,
   VERBE_DE_VALIDATION,
   type Combatant,
@@ -39,19 +42,20 @@ export interface PartieEnAuto {
   jouerDansLaFenetre: (choisi: (g: GesteDuJeu) => boolean) => void;
 }
 
-/** Les règles optionnelles du noyau que le roguelite pose à son démarrage (`poserLesReglesDuRoguelite`), et sous
- *  lesquelles chacune de ses parties s'ouvre (`ouvrirLaPartieAuto`) : création, combat, hameau et épreuve. MyEdO/game#4947.
+/** Les règles optionnelles du noyau que le roguelite pose hors partie à son démarrage (`poserLesReglesDuRoguelite`), sous
+ *  lesquelles il calcule hors partie et chacune de ses parties s'ouvre (`ouvrirLaPartieAuto`) : création, combat, hameau et épreuve. MyEdO/game#4947.
  *  `creation-5e` : CRB 005, `src/noyau/creation/procedure.ts` ; `magie-vdm-incantation` : VDM 02 l.5-7,
  *  `src/engine/magic.ts` ; `armure-regles-rapides` : LDB 63 l.95-103, MyEdO/game#4966 ; `voyage-privation-de-sommeil`
  *  écartée : un jour sans nuit de repos, une salle ou un jour au hameau, n'est pas une nuit blanche, MyEdO/game#5121. */
-export const REGLES_DU_ROGUELITE: Readonly<Record<string, unknown>> = {
+export const REGLES_DU_ROGUELITE: Readonly<Record<string, RuleValue>> = {
   'creation-5e': true, 'magie-vdm-incantation': true, 'armure-regles-rapides': true, 'voyage-privation-de-sommeil': false,
 };
 
-/** Pose `REGLES_DU_ROGUELITE` au registre des règles du noyau (`poserLesReglesMaisonPersistees`), aux `ecarts` près
- *  (une mesure qui compare le jeu avec et sans une règle) : le démarrage du roguelite, avant toute recrue. */
-export function poserLesReglesDuRoguelite(ecarts: Readonly<Record<string, unknown>> = {}): void {
-  poserLesReglesMaisonPersistees({ ...REGLES_DU_ROGUELITE, ...ecarts });
+/** Pose hors partie `REGLES_DU_ROGUELITE`, aux `ecarts` près (une mesure qui compare le jeu avec et sans une règle), à la
+ *  place des règles posées avant (`surchargerUneSaisie`) : le démarrage du roguelite, avant toute recrue. */
+export function poserLesReglesDuRoguelite(ecarts: Readonly<Record<string, RuleValue>> = {}): void {
+  effacerLesSurcharges();
+  for (const [id, valeur] of Object.entries({ ...REGLES_DU_ROGUELITE, ...ecarts })) surchargerUneSaisie(id as RegleOptionnelleId, valeur);
 }
 
 /** Le nombre de héros qu'engage chaque partie du roguelite, posé à son ouverture (`ouvrirLaPartieAuto`). MyEdO/game#4947 */
@@ -67,9 +71,9 @@ const PLAFOND_DE_POMPE = 200;
 
 /** Ouvre la partie du noyau en cadence automatique à la graine `graine` sur ce que `lancement` construit
  *  (`ouvrirLeLancement`, `src/hote/partie.ts`), groupe de `TAILLE_DU_GROUPE` et sans contenu de projet, sous les règles
- *  en vigueur au registre (`poserLesReglesDuRoguelite`). */
+ *  posées hors partie (`surchargesHorsPartie`), que l'hôte compose dans son catalogue. */
 function ouvrirLaPartieAuto(graine: number, lancement: Lancement): PartieDuLancement {
-  return ouvrirLeLancement({ graine, regles: ruleOverrides(), cadence: 'auto', desFixes: false }, { tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: null, successionDuPatron: null }, lancement, () => {});
+  return ouvrirLeLancement({ graine, regles: surchargesHorsPartie(), cadence: 'auto', desFixes: false }, { tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: null, successionDuPatron: null }, lancement, () => {});
 }
 
 /** Les lots que les héros ont laissés au sol pendant la rencontre (`LotAuSol` : on lâche ce qu'on tient en tombant

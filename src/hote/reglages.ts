@@ -1,7 +1,8 @@
 /**
  * LES RÉGLAGES d'un hôte (#3009) : les préférences de confort (`noyau/preferences.ts`) et les règles maison
  * (`engine/policy.ts`) en zones, chaque entrée rendue par la forme de son contrôle (`kind`), et le geste qui en règle
- * une, persisté dans le `Stockage` de l'hôte (`hote/preferences.ts`, `hote/reglesMaison.ts`).
+ * une, persisté dans le `Stockage` de l'hôte (`hote/preferences.ts`, `hote/reglesMaison.ts`) ; une règle maison se
+ * compose aussi dans le catalogue de la partie ouverte.
  */
 import {
   avecSigne,
@@ -13,9 +14,7 @@ import {
   reglesMaisonMutables,
   valeurConforme,
   nommerLesRetraits,
-  ruleOverrides,
-  type Jeu,
-  type Partie,
+  type JeuDuNoyau,
   type Difficulty,
   type OptionalRule,
   type Preference,
@@ -27,7 +26,7 @@ import type { Stockage } from '../lib/stockage';
 import { ligne, type Bouton, type Element, type Entite, type Ligne, type Ton } from './elements';
 import { reglerUnePreference } from './preferences';
 import { ErreurDeGeste } from './partie';
-import { prendreLeTemoinDesReglesMaison, reglerUneRegleMaison, remettreUneRegleMaison } from './reglesMaison';
+import { prendreLeTemoinDesReglesMaison, reglerUneRegleMaison, remettreUneRegleMaison, type PartieReglee } from './reglesMaison';
 
 /**
  * @contrat Vue
@@ -173,11 +172,12 @@ function domaineEnEntite(groupe: string, surcharges: Readonly<Record<string, Rul
   };
 }
 
-/** Les zones des réglages sur `stockage` ; `etat` : la partie ouverte, `null` sans partie. */
-export function zonesDesReglages(stockage: Stockage | null, etat: Pick<Jeu, 'battle' | 'net'> | null): ZonesDesReglages {
+/** Les zones des réglages sur `stockage` ; `etat` : la partie ouverte, dont le catalogue porte les règles maison,
+ *  `null` sans partie, où valent les règles `regles` de l'hôte. */
+export function zonesDesReglages(stockage: Stockage | null, regles: Readonly<Record<string, RuleValue>>, etat: Pick<JeuDuNoyau, 'battle' | 'net' | 'catalogue'> | null): ZonesDesReglages {
   const verrou = reglesMaisonMutables(etat ?? { battle: null, net: initialNet() });
   const refus = verrou.mutable ? null : verrou.reason;
-  const surcharges = ruleOverrides();
+  const surcharges = etat?.catalogue.regles ?? regles;
   const groupes = [...new Set(OPTIONAL_RULES.map((r) => r.group))];
   const retraits = prendreLeTemoinDesReglesMaison(stockage);
   return {
@@ -188,15 +188,17 @@ export function zonesDesReglages(stockage: Stockage | null, etat: Pick<Jeu, 'bat
   };
 }
 
-/** Joue le geste des réglages `geste` sur `stockage` et le persiste ; `etat` : la partie ouverte, `null` sans partie.
- *  Lève l'erreur de validation d'un geste, d'un id ou d'une valeur que la table ou le registre refuse, et l'erreur de
- *  règle du verrou du noyau (`reglesMaisonMutables` : un combat en cours, un invité). */
+/** Joue le geste des réglages `geste` sur `stockage` et le persiste ; `partie` : la partie ouverte, `null` sans partie.
+ *  Rend les règles maison de l'hôte après le geste, d'après ses règles `regles`, une règle maison réglée se composant
+ *  aussi dans le catalogue de `partie` (`hote/reglesMaison.ts`). Lève l'erreur de validation d'un geste, d'un id ou
+ *  d'une valeur que la table ou le registre refuse, et l'erreur de règle du verrou du noyau (`reglesMaisonMutables` :
+ *  un combat en cours, un invité). */
 export function jouerUnReglage(
   stockage: Stockage | null,
-  etat: Pick<Jeu, 'battle' | 'net'> | null,
+  regles: Readonly<Record<string, RuleValue>>,
   geste: { type: unknown; args: unknown },
-  partie?: Pick<Partie, 'reprojeterLEquipement' | 'reprendreLaCadence'>,
-): void {
+  partie: (PartieReglee & { reprendreLaCadence: () => void }) | null,
+): Readonly<Record<string, RuleValue>> {
   const args = Array.isArray(geste.args) ? geste.args : [];
   const [id, valeur] = args;
   const refuser = (categorie: 'validation' | 'regle', raison: string): never => {
@@ -211,16 +213,15 @@ export function jouerUnReglage(
     const cadenceAvant = lireCadence();
     if (!reglerUnePreference(stockage, id, conforme)) return refuser('validation', t('ecran.reglages.nonConforme', { valeur: JSON.stringify(valeur), id }));
     if (cadenceAvant !== lireCadence()) partie?.reprendreLaCadence();
-    return;
+    return regles;
   }
   if (geste.type !== 'regle' && geste.type !== 'retablir') return refuser('validation', 'type, `preference`, `pourcent`, `regle` ou `retablir`');
   const regle = OPTIONAL_RULES.find((r) => r.id === id);
   if (!regle || args.length !== (geste.type === 'regle' ? 2 : 1)) return refuser('validation', t('houseRules.refus.inconnue', { id }));
   const conforme = valeurConforme(regle, valeur);
   if (geste.type === 'regle' && !conforme) return refuser('validation', t('houseRules.refus.valeur', { valeur: JSON.stringify(valeur), id: regle.id }));
-  const jeu = etat ?? { battle: null, net: initialNet() };
-  const verrou = reglesMaisonMutables(jeu);
-  if (!verrou.mutable) return refuser('regle', verrou.reason);
-  if (geste.type === 'retablir') remettreUneRegleMaison(stockage, jeu, regle.id, partie?.reprojeterLEquipement);
-  else if (conforme) reglerUneRegleMaison(stockage, jeu, regle.id, valeur, partie?.reprojeterLEquipement);
+  const reglees = geste.type === 'retablir'
+    ? remettreUneRegleMaison(stockage, regles, partie, regle.id)
+    : reglerUneRegleMaison(stockage, regles, partie, regle.id, valeur as RuleValue);
+  return reglees ?? refuser('regle', reglesMaisonMutables(partie?.etat() ?? { battle: null, net: initialNet() }).reason);
 }

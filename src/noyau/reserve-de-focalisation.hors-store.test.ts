@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
-import { setRule, resetRule } from '../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import { buildAiInput, castSpell, withPreRollFixedDie } from './combatFlow';
 import type { BattleState } from './etat';
@@ -19,8 +19,8 @@ import { canCastFromGrimoire } from '../engine/grimoire';
 import { findSpellById } from '../data';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); banc.getState().ensemencerLeTirage(21); setRule('magie-vdm-incantation', true); });
-afterEach(() => resetRule('magie-vdm-incantation'));
+beforeEach(() => { banc = ouvrirLeBanc(); banc.getState().ensemencerLeTirage(21); reglerLaPartie('magie-vdm-incantation', true); });
+afterEach(() => retablirLaPartie('magie-vdm-incantation'));
 
 function sorciere(): Combatant {
   const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' }, specChoices: { [adresseDeCreation.carriereCompetence(3)]: 'feu' }, talentsRolled: false });
@@ -45,7 +45,7 @@ describe('réserve de Focalisation — focaliser puis lancer un autre sort du m�
 
 describe('IA : la Focalisation est prête au NI sans réserve (LDB 46 l.128, l.132)', () => {
   function pretPour(dr: number, option = false): CastableSpell['focusState'] | undefined {
-    setRule('magie-vdm-incantation', option);
+    reglerLaPartie('magie-vdm-incantation', option);
     const w: Combatant = { ...sorciere(), kind: 'ennemi', pos: { x: 5, y: 5 }, focus: { spell: 'coeurs-ardents', dr } };
     const h: Combatant = { ...sorciere(), id: 'h', kind: 'heros', pos: { x: 1, y: 1 } };
     banc.setState({
@@ -69,7 +69,7 @@ describe('IA : la Focalisation est prête au NI sans réserve (LDB 46 l.128, l.1
 
 describe('IA : Rounds de Focalisation espérés jusqu’au NI 0 (LDB 46 l.130, l.132 ; VDM 02 l.131, l.133)', () => {
   function plan(focus: { spellId: string; dr: number }, option: boolean) {
-    setRule('magie-vdm-incantation', option);
+    reglerLaPartie('magie-vdm-incantation', option);
     const { lanceur } = auCombat(focus);
     const coeurs = buildAiInput(lanceur, banc.getState).spells.find((s) => s.id === 'coeurs-ardents')!;
     return { focusState: coeurs.focusState, parRound: focusDRExpectation(lanceur, coeurs.data)! };
@@ -166,7 +166,7 @@ describe('Focalisation d’un Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21)',
   const coeurs = findSpellById('coeurs-ardents')!;
 
   it('option désactivée : aboutie au NI doublé, puis lancée au grimoire à NI 0', () => {
-    setRule('magie-vdm-incantation', false);
+    reglerLaPartie('magie-vdm-incantation', false);
     expect(canCastFromGrimoire(lectrice(), coeurs)).toBe(true);
     expect(focalisationAboutie(focaliserPuisLire(lectrice(), coeurs.id, coeurs.cn!), coeurs)).toBe(false);
     const w = focaliserPuisLire(lectrice(), coeurs.id, 2 * coeurs.cn!);

@@ -1,10 +1,15 @@
 /**
- * LE CATALOGUE DE LA PARTIE (#5069, #5063) : la partie le possède (`CatalogueDeLaPartie`), son propriétaire le repose
- * au branchement et à chaque écriture au seam tant qu'il est branché, si les documents ou les règles maison ont changé
- * (fossile 5), `recomposer` le remplace.
+ * LE CATALOGUE DE LA PARTIE (#5069, #5063, #5081) : la partie le possède (`CatalogueDeLaPartie`), il entre par ses
+ * entrées (`EntreesDeLaPartie.catalogue`), `recomposer` le remplace ; son propriétaire le recompose sous ses règles au
+ * branchement et à chaque écriture au seam tant qu'il est branché, si les documents ont changé (fossile 5). Les règles
+ * lues par le moteur (`rule`), le catalogue du processus (`catalogueDuProcessus`) et les mémos clés sur les règles
+ * suivent la partie branchée.
  */
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
 import { creerPartie, etatInitialDuJeu } from './index';
+import { resetRule, rule, setRule, type RegleOptionnelleId } from '../engine/policy';
+import { findTrappingEnVente, trappingsInstanciables } from '../data';
+import { composerLeJeu } from '../hote/catalogue';
 import { ENTREES_DU_BANC } from './banc.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -25,7 +30,21 @@ afterEach(() => resetData());
 const ecrireAuSeam = (): void => setDataset('mutations', [...datasetArray('mutations')]);
 
 describe('le catalogue de la partie', () => {
-  it('s’ouvre sur le catalogue du processus, et une écriture au seam le repose', () => {
+  it('s’ouvre sur le catalogue de ses entrées, que `recomposer` remplace', () => {
+    const entre = catalogueDeTest({});
+    const partie = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: entre });
+    try {
+      expect(partie.etat().catalogue).toBe(entre);
+      const recu = catalogueDeTest({});
+      partie.recomposer(recu);
+      expect(partie.etat().catalogue).toBe(recu);
+      expect(partie.etat().catalogue).not.toBe(entre);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('une écriture au seam le recompose sous ses règles, celui du processus avec lui', () => {
     const partie = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
     try {
       const ouvert = partie.etat().catalogue;
@@ -35,6 +54,60 @@ describe('le catalogue de la partie', () => {
       expect(partie.etat().catalogue).toBe(catalogueDuProcessus());
     } finally {
       partie.fermer();
+    }
+  });
+
+  it('les règles du moteur et le catalogue du processus suivent la partie branchée, jamais une partie suspendue', () => {
+    setDataset('reglesOptionnelles', [...datasetArray('reglesOptionnelles'), REGLE_DE_FIXTURE]);
+    const regle = { ...REGLE_DE_FIXTURE, id: REGLE_DE_FIXTURE.id as RegleOptionnelleId };
+    const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ [regle.id]: !regle.default }) });
+    try {
+      expect(rule(regle.id)).toBe(!regle.default);
+      expect(catalogueDuProcessus()).toBe(a.etat().catalogue);
+      const b = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
+      try {
+        expect(rule(regle.id), 'la partie suspendue a prêté ses règles').toBe(regle.default);
+        expect(catalogueDuProcessus()).toBe(b.etat().catalogue);
+        a.etat();
+        expect(rule(regle.id), 'rebranchée, la partie a perdu ses règles').toBe(!regle.default);
+      } finally {
+        b.fermer();
+      }
+    } finally {
+      a.fermer();
+    }
+  });
+
+  it('les mémos clés sur les règles se recalculent sous la partie branchée (`trappingsEnVente`)', () => {
+    const bande = trappingsInstanciables().find((t) => t.remplace && t.gatedByRule?.id === 'armure-regles-rapides')!;
+    const sous = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ 'armure-regles-rapides': true }) });
+    try {
+      expect(findTrappingEnVente(bande.id)?.id).toBe(bande.id);
+      sous.recomposer(composerLeJeu({}));
+      expect(findTrappingEnVente(bande.id), 'le mémo sert les règles d’avant `recomposer`').toBeUndefined();
+      sous.recomposer(composerLeJeu({ 'armure-regles-rapides': true }));
+      const sans = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
+      try {
+        expect(findTrappingEnVente(bande.id), 'le mémo sert les règles de la partie suspendue').toBeUndefined();
+      } finally {
+        sans.fermer();
+      }
+    } finally {
+      sous.fermer();
+    }
+  });
+
+  it('la partie fermée, les mémos clés sur les règles se recalculent sous les règles posées hors partie', () => {
+    const bande = trappingsInstanciables().find((t) => t.remplace && t.gatedByRule?.id === 'armure-regles-rapides')!;
+    setRule('armure-regles-rapides', true);
+    try {
+      expect(findTrappingEnVente(bande.id)?.id).toBe(bande.id);
+      const partie = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
+      expect(findTrappingEnVente(bande.id), 'le mémo sert les règles posées hors partie').toBeUndefined();
+      partie.fermer();
+      expect(findTrappingEnVente(bande.id)?.id, 'le mémo sert les règles de la partie fermée').toBe(bande.id);
+    } finally {
+      resetRule('armure-regles-rapides');
     }
   });
 
@@ -121,7 +194,7 @@ describe('le catalogue de la partie', () => {
     setDataset('reglesOptionnelles', [...datasetArray('reglesOptionnelles'), REGLE_DE_FIXTURE]);
     const regle = REGLE_DE_FIXTURE;
     const valeur = !regle.default;
-    const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, reglesMaison: { [regle.id]: valeur } });
+    const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ [regle.id]: valeur }) });
     const b = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
     try {
       expect(b.etat().catalogue.regles[regle.id]).toBeUndefined();
