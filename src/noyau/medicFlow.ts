@@ -200,7 +200,7 @@ function abandonnerLOperation(get: Get, set: Set): void {
   const m = get().medic;
   const sg = m?.surgery;
   if (!m || !sg) { set({ pendingSurgery: null }); return; }
-  if (!sg.last && sg.paidCost && m.patientId) distributeCredit(get, set, toMoney(sg.paidCost)); // remboursé au groupe (payeur), symétrique du débit `payFromGroup`
+  if (!sg.last && sg.paidCost && m.patientId) distributeCredit(get, set, toMoney(sg.paidCost), undefined, { motif: 'soins', beneficiaires: { [m.patientId]: toMoney(sg.paidCost) } }); // remboursé au groupe (payeur), symétrique du débit `payFromGroup`
   fermerLOperation(get, set);
 }
 
@@ -229,7 +229,7 @@ export function lancerLActeDeSoin(get: Get, set: Set, p: PendingHeal): boolean {
   const m = garanti(get().medic, p.mode, 'infirmerie du lancer');
   const reprise = m.surgery?.kind === p.mode;
   const cout = reprise ? undefined : m.npc?.acts.find((a) => a.act === p.mode)?.cost;
-  if (cout) payFromGroup(get, set, toMoney(cout), { purpose: 'soins' });
+  if (cout) payFromGroup(get, set, toMoney(cout), { motif: 'soins', ...(m.patientId ? { beneficiaires: { [m.patientId]: toMoney(cout) } } : {}) });
   if (!estOperation(p.mode)) return true;
   const medic = { ...garanti(get().medic, p.mode, 'infirmerie du lancer'), surgery: reprise ? m.surgery : operationArmee(get(), p, p.mode, cout) };
   set({ medic, pendingHeal: null, pendingSurgery: passeDeLOperation({ ...get(), medic }) });

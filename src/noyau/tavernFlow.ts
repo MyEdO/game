@@ -1679,7 +1679,7 @@ function potSettle(
     : potIssue(solde);
   for (const [heroId, montant] of Object.entries(rendu)) {
     if (montant > 0) creditBourse(get, set, heroId, fromBrass(montant));
-    else if (montant < 0) payWithAllocation(get, set, { debits: soloPayer(heroId, fromBrass(-montant)), purpose: 'jeu de taverne' });
+    else if (montant < 0) payWithAllocation(get, set, { debits: soloPayer(heroId, fromBrass(-montant)), motif: 'jeuDeTaverne' });
   }
   const mien = rendu[p.challengerId] ?? 0;
   const abandon = fin === 'abandon';
@@ -2622,7 +2622,7 @@ function finalizeTavernGame(
   const netBrass = fin.netBrass;
   // Gain → crédit du challenger ; perte → débit de SA bourse (soloPayer, plafonné à la mise déjà bornée à sa bourse).
   if (fin.verse && netBrass > 0) creditBourse(get, set, challenger.id, fromBrass(netBrass));
-  else if (fin.verse && netBrass < 0) payWithAllocation(get, set, { debits: soloPayer(challenger.id, fromBrass(-netBrass)), purpose: 'jeu de taverne' });
+  else if (fin.verse && netBrass < 0) payWithAllocation(get, set, { debits: soloPayer(challenger.id, fromBrass(-netBrass)), motif: 'jeuDeTaverne' });
   // LE texte de la partie, lu par la modale (`detail`) ET par le journal : l'abandon y est dit une fois.
   const texte = !fin.abandon ? fin.detail
     : rounds > 0 ? t('tavern.abandonDetail', { who: nomDe(challenger), detail: fin.detail }) : t('tavern.abandonSeul', { who: nomDe(challenger) });

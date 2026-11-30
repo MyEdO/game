@@ -31,6 +31,7 @@ import {
   aUnVerrouLevePar,
   syncDerivedConditions,
   removeActiveEffects,
+  effetActif,
   pionsRetirables,
   faitsDesPoses,
   COND,
@@ -907,7 +908,7 @@ const etatImmunisant = (c: Combatant, type: string): PsychAffliction | undefined
   (c.psychState ?? []).find((p) => p.type !== type && findPsychologyById(p.type)?.psychImmune);
 
 /** `c` porte-t-il la forme `tag` (effet actif de même `effectId`) ? */
-const dansLaForme = (c: Combatant, tag: string): boolean => (c.activeEffects ?? []).some((e) => e.effectId === tag);
+const dansLaForme = (c: Combatant, tag: string): boolean => !!effetActif(c, tag);
 
 /** Le contexte où se juge une op de retrait : DR et source de l'application ; `avantLeJet` juge l'op avant le
  *  Test qui l'échelonne, un compte qui croît avec le DR restant alors possible. */
