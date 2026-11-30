@@ -63,13 +63,13 @@ describe('portes du noyau — chaque id jugé sous le catalogue passé', () => {
   });
 
   it('lireSave : ses scènes', () => {
-    expect(lireSave(save(scene(GROUPE)), CAT)).not.toBe('sceneInvalide');
-    expect(lireSave(save(scene(MORT)), CAT)).toBe('sceneInvalide');
+    expect(lireSave(save(scene(GROUPE)), null, CAT)).not.toBe('sceneInvalide');
+    expect(lireSave(save(scene(MORT)), null, CAT)).toBe('sceneInvalide');
   });
 
   it('lireSave : les entités qu’une instance de scène réinjecte', () => {
-    expect(lireSave(save(scene(GROUPE), [pnj(GROUPE)]), CAT)).not.toBe('sceneInvalide');
-    expect(lireSave(save(scene(GROUPE), [pnj(MORT)]), CAT)).toBe('sceneInvalide');
+    expect(lireSave(save(scene(GROUPE), [pnj(GROUPE)]), null, CAT)).not.toBe('sceneInvalide');
+    expect(lireSave(save(scene(GROUPE), [pnj(MORT)]), null, CAT)).toBe('sceneInvalide');
   });
 
   it('buildScene', () => {

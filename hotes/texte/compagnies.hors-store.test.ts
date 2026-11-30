@@ -35,7 +35,7 @@ function partie() {
   };
   const etat = () => {
     const { entete, gestes } = lireLeFichier(CATALOGUE, t.fichier());
-    const r = rejouer(CATALOGUE, TAILLE, entete, gestes);
+    const r = rejouer(CATALOGUE, { tailleDuGroupe: TAILLE, formatDuContenu: null }, entete, gestes);
     try {
       return r.partie.etat();
     } finally {
@@ -81,7 +81,7 @@ describe('les compagnies à l’hôte texte', () => {
     expect(effectifDeLaCompagnie(s, bande).map((h) => h.id).sort()).toEqual([...fixes, ...recrues].sort());
     expect(effectifDeLaCompagnie(s, candidats).map((h) => h.id)).toEqual(ids(15, 'c'));
 
-    const lue = lireSave(exporterLaSauvegarde(snapshotSave(s, '2026-11-29T00:00:00Z')));
+    const lue = lireSave(exporterLaSauvegarde(snapshotSave(s, '2026-11-29T00:00:00Z')), null);
     if (typeof lue === 'string') throw new Error(lue);
     const rechargee = chargerLaSave(lue).etat;
     expect(rechargee.party.map((h) => h.id)).toEqual(s.party.map((h) => h.id));
@@ -105,7 +105,7 @@ describe('les compagnies à l’hôte texte', () => {
     placesUniques(etat());
     expect(etat().party.map((h) => h.id)).toContain('c1');
 
-    const lue = lireSave(exporterLaSauvegarde(snapshotSave(etat(), '2026-11-29T00:00:00Z')));
+    const lue = lireSave(exporterLaSauvegarde(snapshotSave(etat(), '2026-11-29T00:00:00Z')), null);
     if (typeof lue === 'string') throw new Error(lue);
     const rechargee = chargerLaSave(lue).etat;
     placesUniques(rechargee);
@@ -127,7 +127,7 @@ describe('les compagnies à l’hôte texte', () => {
     placesUniques(etat());
     expect(etat().party.find((h) => h.id === 'n3')?.careerLevel).toBe(3);
 
-    const lue = lireSave(exporterLaSauvegarde(snapshotSave(etat(), '2026-11-29T00:00:00Z')));
+    const lue = lireSave(exporterLaSauvegarde(snapshotSave(etat(), '2026-11-29T00:00:00Z')), null);
     if (typeof lue === 'string') throw new Error(lue);
     const rechargee = chargerLaSave(lue).etat;
     placesUniques(rechargee);

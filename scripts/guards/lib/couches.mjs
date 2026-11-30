@@ -134,6 +134,7 @@ export const COUCHES = Object.freeze({
     affichages: ['godot'],
     outillage: { 'projets/jeu-de-role/suites/projetsLivres.testkit.ts': ['scripts/guards/lib/projetsLivres.mjs'] },
   }),
+  malepierre: ligneDeProjet('projets/malepierre'),
   scenes: {
     importe: ['noyau', 'data', 'schemas', 'engine', ...FEUILLES],
     survit: true,

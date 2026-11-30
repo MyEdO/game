@@ -1,0 +1,69 @@
+/**
+ * Le contenu du projet (`EtatDeJeu.contenuDuProjet`, MyEdO/game#5300) : un seul écrivain, réservé à l'hôte, au format
+ * que le jeu déclare à l'ouverture (`formatDuContenu`) ; la save le garde, l'instantané coop le diffuse, et la lecture
+ * d'une save refuse un contenu d'un autre format que celui du jeu qui lit.
+ */
+import { describe, expect, it } from 'vitest';
+import { capterLeJournal, ouvrirLeBanc } from './banc.testkit';
+import { initialNet, type ValeurJson } from './etat';
+import { instantaneDeLaCoop } from './coop';
+import { refusDeLIntention } from './intentionsDeSiege';
+import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave, type SaveGame } from './persistance/save';
+import { ouvrirAuGroupe } from '../hote/partie';
+import { t } from '../i18n';
+
+const FORMAT = 'format-du-projet';
+const DONNEES: ValeurJson = { jour: 3, batiments: ['forge'], tutoriel: { vus: [] } };
+const ENTREES = { graine: 1, regles: {}, cadence: 'manuel' as const, desFixes: false };
+/** Un banc dans un jeu qui déclare `FORMAT`. */
+const bancDuProjet = () => ouvrirLeBanc({ etat: { formatDuContenu: FORMAT } });
+const texteDeSave = (banc: ReturnType<typeof ouvrirLeBanc>) => exporterLaSauvegarde(snapshotSave(banc.getState(), '2026-11-29T00:00:00Z'));
+
+describe('le contenu du projet', () => {
+  it('posé au format du jeu, sauvé, puis rechargé par l’hôte qui rouvre le même jeu, il se retrouve entier', () => {
+    const banc = bancDuProjet();
+    expect(banc.getState().contenuDuProjet).toBeNull();
+    banc.getState().poserLeContenuDuProjet(DONNEES);
+    expect(banc.getState().contenuDuProjet).toEqual({ format: FORMAT, donnees: DONNEES });
+    const lue = lireSave(texteDeSave(banc), FORMAT) as SaveGame;
+    expect('formatDuContenu' in lue.data, 'le format se déclare à l’ouverture, jamais par la save').toBe(false);
+    const { partie } = ouvrirAuGroupe(ENTREES, { tailleDuGroupe: 4, formatDuContenu: FORMAT }, () => {}, 0, chargerLaSave(lue).etat);
+    try {
+      expect(partie.etat().contenuDuProjet).toEqual({ format: FORMAT, donnees: DONNEES });
+      expect(partie.etat().formatDuContenu).toBe(FORMAT);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('une save dont le contenu est d’un autre format que celui du jeu qui lit est refusée, par sa cause', () => {
+    const banc = bancDuProjet();
+    banc.getState().poserLeContenuDuProjet(DONNEES);
+    expect(lireSave(texteDeSave(banc), 'format-suivant')).toBe('autreContenu');
+    expect(lireSave(texteDeSave(banc), null), 'un jeu sans contenu de projet').toBe('autreContenu');
+  });
+
+  it('une save sans contenu se lit sous tout format', () => {
+    const texte = texteDeSave(ouvrirLeBanc());
+    expect(typeof lireSave(texte, FORMAT)).toBe('object');
+    expect(typeof lireSave(texte, null)).toBe('object');
+  });
+
+  it('un jeu sans contenu de projet refuse le verbe, et le dit', () => {
+    const banc = ouvrirLeBanc();
+    const journal = capterLeJournal(banc);
+    banc.getState().poserLeContenuDuProjet(DONNEES);
+    expect(banc.getState().contenuDuProjet).toBeNull();
+    expect(journal).toContain(t('contenuDuProjet.sansFormat'));
+  });
+
+  it('l’instantané coop le diffuse, sans le format que chaque client tient de son jeu ; un invité ne le pose pas', () => {
+    const banc = bancDuProjet();
+    banc.getState().poserLeContenuDuProjet(DONNEES);
+    const instantane = instantaneDeLaCoop(banc.getState());
+    expect(instantane.contenuDuProjet).toEqual({ format: FORMAT, donnees: DONNEES });
+    expect('formatDuContenu' in instantane).toBe(false);
+    const invite = { ...banc.getState(), net: { ...initialNet(), mode: 'invite' as const, mySeat: 1 } };
+    expect(refusDeLIntention(invite, { type: 'poserLeContenuDuProjet', args: [DONNEES] })).toBe(t('coop.hoteSeul'));
+  });
+});

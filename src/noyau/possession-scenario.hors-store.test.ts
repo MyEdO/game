@@ -42,7 +42,7 @@ describe('scénario-étalon possessions — charrette + mule chargée (terrestre
     expect(encMuleBefore).toBe(10); // 6 (own, Taille Moyenne, MDG 12 l.25-33) + 4 (cargo) + 0 (items)
 
     const save = snapshotSave(get(), '2512-01-01');
-    const migrated = lireSave(JSON.stringify(save)) as SaveGame;
+    const migrated = lireSave(JSON.stringify(save), null) as SaveGame;
     const after = migrated.data.possessions as Possession[];
     const charretteAfter = after.find((p) => p.uid === charretteUid)!;
     const muleAfter = after.find((p) => p.uid === muleUid)!;

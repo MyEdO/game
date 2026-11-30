@@ -12,6 +12,7 @@ import { createHero } from '../../../src/engine/character';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { buildScene } from '../../../src/noyau/mapSpec';
 import { ecrireLaSauvegarde } from '../../../src/hote/sauvegardes';
+import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { snapshotSave } from '../../../src/noyau/persistance/save';
 import { applyCoupCritiqueSec, instantaneAvantLeCoup } from '../../../src/noyau/combatFlow';
 import { lancerLeScenario } from '../../../src/noyau/lancementDeScenario';
@@ -44,7 +45,7 @@ describe('projection.jets[].consequences', () => {
     });
     const { pont, appel, stockage } = table();
     ouvert = pont;
-    expect(ecrireLaSauvegarde(stockage, 1, sauvegarde)).toBe(true);
+    expect(ecrireLaSauvegarde(stockage, contenuDeTest, 1, sauvegarde)).toBe(true);
     const { suite } = drainer(appel, appel('charger', { charger: 1 }));
     const json = JSON.parse(JSON.stringify(suite.vue.projection.jets)) as typeof suite.vue.projection.jets;
     expect(json.flatMap((j) => j.lignes.flatMap((l) => l.consequences ?? []))).toEqual([
@@ -74,7 +75,7 @@ describe('projection.jets[].consequences : la prévision d’attaque', () => {
     });
     const { pont, appel, stockage } = table();
     ouvert = pont;
-    expect(ecrireLaSauvegarde(stockage, 1, sauvegarde)).toBe(true);
+    expect(ecrireLaSauvegarde(stockage, contenuDeTest, 1, sauvegarde)).toBe(true);
     const { suite } = drainer(appel, appel('charger', { charger: 1 }));
     const json = JSON.parse(JSON.stringify(suite.vue.projection.jets)) as typeof suite.vue.projection.jets;
     const consequences = json.find((j) => j.flux === 'attaque')?.lignes[0]?.consequences;
@@ -100,7 +101,7 @@ describe('projection.fenetre.etape.consequences', () => {
     });
     const { pont, appel, stockage } = table();
     ouvert = pont;
-    expect(ecrireLaSauvegarde(stockage, 1, sauvegarde)).toBe(true);
+    expect(ecrireLaSauvegarde(stockage, contenuDeTest, 1, sauvegarde)).toBe(true);
     const { suite } = drainer(appel, appel('charger', { charger: 1 }));
     const etape = JSON.parse(JSON.stringify(suite.vue.projection.fenetre?.etape)) as NonNullable<typeof suite.vue.projection.fenetre>['etape'];
     expect(etape?.genre).toBe('deviation');
@@ -118,7 +119,7 @@ describe('projection.jets[].consequences : la Corruption et le prix prévus', ()
     });
     const { pont, appel, stockage } = table();
     ouvert = pont;
-    expect(ecrireLaSauvegarde(stockage, 1, sauvegarde)).toBe(true);
+    expect(ecrireLaSauvegarde(stockage, contenuDeTest, 1, sauvegarde)).toBe(true);
     const { suite } = drainer(appel, appel('charger', { charger: 1 }));
     const json = JSON.parse(JSON.stringify(suite.vue.projection.jets)) as typeof suite.vue.projection.jets;
     return json.flatMap((j) => j.lignes.flatMap((l) => l.consequences ?? []));

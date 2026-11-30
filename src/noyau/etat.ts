@@ -448,6 +448,16 @@ export const initialNet = (): NetState => ({
   connection: 'connecte', hoteAbsent: false, ownership: {}, slots: [], rangs: {},
 });
 
+/** Une valeur JSON : ce qu'une donnée persistée porte sans forme connue du noyau. */
+export type ValeurJson = string | number | boolean | null | ValeurJson[] | { [cle: string]: ValeurJson };
+
+/** L'état propre d'un projet, que le noyau garde sans le lire : ses `donnees`, au `format` que le projet dérive de son
+ *  type fermé. MyEdO/game#5300 */
+export interface ContenuDuProjet {
+  format: string;
+  donnees: ValeurJson;
+}
+
 /** Ce qu'un lieu fournit à qui s'y tient : la scène désignée à l'installation, réduite à son nom, son repos (`rest`) et
  *  ses veilleurs (`entities`, `SceneEntity.veilleLesMalades`). Valeur d'adaptation posée par le projet. MyEdO/game#5302 */
 export type SceneDuLieu = Pick<Scene, 'id' | 'label' | 'rest' | 'entities'>;
@@ -480,6 +490,12 @@ export interface EtatDeJeu {
   /** Le nombre de héros que le groupe engage, que le jeu déclare et que l'hôte pose à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; 0 tant qu'aucun jeu ne l'a posé. MyEdO/game#5250 */
   tailleDuGroupe: number;
+  /** Le format du contenu de projet que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
+   *  (`ouvrirAuGroupe`) ; `null` : un jeu sans contenu de projet. MyEdO/game#5300 */
+  formatDuContenu: string | null;
+  /** L'état propre du projet (`poserLeContenuDuProjet`), au `formatDuContenu` du jeu, que la save garde et que la
+   *  lecture d'une save juge à son format (`lireSave`) ; `null` tant que le projet n'en a posé aucun. MyEdO/game#5300 */
+  contenuDuProjet: ContenuDuProjet | null;
   /** Les compagnies de la partie : chacune tient sa réserve, des héros hors du groupe engagé (`party`). Un héros n'a
    *  qu'une place, `party` ou une réserve (`placeDuHeros`). MyEdO/game#5251 */
   compagnies: Compagnie[];
@@ -896,6 +912,8 @@ export function etatInitialDuJeu(): EtatDeJeu {
     travelRecap: null,
     party: [],
     tailleDuGroupe: 0,
+    formatDuContenu: null,
+    contenuDuProjet: null,
     compagnies: [],
     compagnieDuGroupe: null,
     meneurChoisi: null,

@@ -179,7 +179,7 @@ describe('le lieu de la réserve', () => {
     relais();
     const banc = bancALaReserve([hero('temoin')], [hero('mangeur')]);
     banc.getState().installerLeMembre('mangeur', 'relais');
-    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-11-29T00:00:00Z')));
+    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-11-29T00:00:00Z')), null);
     if (typeof lue === 'string') throw new Error(lue);
     const { etat } = chargerLaSave(lue);
     resetSceneRegistry();
@@ -199,7 +199,7 @@ describe('le lieu de la réserve', () => {
     const avecLieu = (lieu: unknown) => {
       const s = structuredClone(snap);
       (s.data.compagnies![0].reserve[0] as { lieu: unknown }).lieu = lieu;
-      return lireSave(JSON.stringify(s));
+      return lireSave(JSON.stringify(s), null);
     };
     const { scene, depuis } = membre(banc, 'mangeur').lieu!;
     expect(avecLieu({ depuis })).toBe('sceneInvalide');

@@ -26,7 +26,7 @@ afterEach(fermerLaTable);
 
 describe('le rejeu reprend les jetons', () => {
   it('ceux du lancement, avant la ligne 1 : le tick de la cadence auto programmé au lancement est repris', () => {
-    const r = rejouer(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'dome', { graine: 7, cadence: 'auto' }), []);
+    const r = rejouer(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7, cadence: 'auto' }), []);
     try {
       expect(r.reprises[0], 'aucun jeton du lancement n’a été repris avant la ligne 1').toBeGreaterThan(0);
     } finally {
@@ -103,7 +103,7 @@ describe('la partie et son fichier', () => {
   it('deux rejeux d’un fichier dans un même processus rendent la même empreinte (les séquences d’ids repartent de zéro)', () => {
     const { entete, gestes } = lireLeFichier(CATALOGUE, fixture('combat-dome.jsonl'));
     const empreintes = [0, 1, 2].map(() => {
-      const r = rejouer(CATALOGUE, contenuDuCommun.tailleDuGroupe, entete, gestes);
+      const r = rejouer(CATALOGUE, contenuDuCommun, entete, gestes);
       try {
         return empreinte(r.partie.etat());
       } finally {
@@ -129,7 +129,7 @@ describe('la partie et son fichier', () => {
 
 describe('un geste sans effet se refuse (`regle`) et ne s’écrit pas', () => {
   it('un effet écrit EN PLACE (un combattant muté, sans nouvel objet d’état) compte : l’empreinte se prend avant l’appel', { timeout: 120_000 }, () => {
-    const r = rejouer(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), [{ type: 'fenetreValider', args: ['debutDuRound'] }]);
+    const r = rejouer(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), [{ type: 'fenetreValider', args: ['debutDuRound'] }]);
     const vraie = r.partie;
     try {
       r.partie = { ...vraie, envoyer: () => { vraie.etat().battle!.combatants[0].advantage += 1; return { issue: 'appliquee', evenements: [], journal: [] }; } };
@@ -158,7 +158,7 @@ describe('un geste sans effet se refuse (`regle`) et ne s’écrit pas', () => {
   });
   it('la cascade de `c3`, nettoyée de ses gestes morts, se rejoue sans un seul geste sans effet', { timeout: 240_000 }, () => {
     const r = lireLeFichier(CATALOGUE, fixture('defaite-dome.jsonl'));
-    const rejouee = rejouer(CATALOGUE, contenuDuCommun.tailleDuGroupe, r.entete, r.gestes);
+    const rejouee = rejouer(CATALOGUE, contenuDuCommun, r.entete, r.gestes);
     try {
       expect(rejouee.partie.etat().battle?.over, 'témoin : la partie va jusqu’à la défaite').toBe('defaite');
     } finally {
