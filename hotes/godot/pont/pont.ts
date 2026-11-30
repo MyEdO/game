@@ -813,6 +813,8 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   entrer: (entree) => verser(partie.entrer(entree)),
   jouerLeFlowDeScene: (entree) => verser(partie.jouerLeFlowDeScene(entree)),
   renouvelerLeReposDuLieu: (sceneId, rest) => verser(partie.renouvelerLeReposDuLieu(sceneId, rest)),
+  installerLeReserviste: (id, sceneId) => verser(partie.installerLeReserviste(id, sceneId)),
+  transfererLeReservisteSurPlace: (id, compagnie) => verser(partie.transfererLeReservisteSurPlace(id, compagnie)),
   renvoyerLesHeros: (ids, portee) => verser(partie.renvoyerLesHeros(ids, portee)),
   remettreLesDotations: (remises) => verser(partie.remettreLesDotations(remises)),
   reprendre: (jeton) => verser(partie.reprendre(jeton)),

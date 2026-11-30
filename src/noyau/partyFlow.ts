@@ -113,7 +113,7 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
-import { compagnieDeLaPlace, compagnieParId, effectifDeLaCompagnie, hommesDeMainDe, membreParId, placeDuHeros, type PlaceDuHeros } from './compagnies';
+import { compagnieDeLaPlace, compagnieParId, effectifDeLaCompagnie, hommesDeMainDe, membreParId, placeDuHeros, reserveDuHeros, type PlaceDuHeros } from './compagnies';
 import { installerLeMembre } from './lieuDeLaReserve';
 import { garanti } from '../lib/garanti';
 import { nomDe } from '../engine/nom';
@@ -1090,12 +1090,19 @@ export function refusDeChangerDeCompagnie(s: Pick<Jeu, 'battle' | 'party' | 'com
 /** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie`, avec sa bourse et ses possessions, qu'il
  *  porte, à aucun lieu (`installerLeMembre`) ; refusé par `refusDeChangerDeCompagnie`. MyEdO/game#5303 */
 export function changerDeCompagnie(get: Get, set: Set, heroId: string, compagnie: IdDeCompagnie): void {
-  if (compositionRefusee(get, set, refusDeChangerDeCompagnie(get(), heroId, compagnie))) return;
-  const s = get();
-  const place = garanti(placeDuHeros(s, heroId), heroId, 'héros placé');
-  if (place.ou !== 'reserve') throw new Error(`changerDeCompagnie : ${heroId} hors de toute réserve, que le verdict refuse`);
+  const refus = transfererLeReserviste(get(), set, heroId, compagnie, false);
+  if (refus) compositionRefusee(get, set, refus);
+}
+
+/** LDB 09 l.265 */
+export function transfererLeReserviste(s: Jeu, set: Set, heroId: string, compagnie: IdDeCompagnie, resterAuLieu: boolean): string | null {
+  const refus = refusDeChangerDeCompagnie(s, heroId, compagnie);
+  if (refus) return refus;
+  const place = garanti(reserveDuHeros(s, heroId), heroId, 'héros en réserve');
+  const membre = resterAuLieu ? place.membre : { heros: place.membre.heros, lieu: null };
   const sans = avecLaReserve(s.compagnies, place.compagnie, (r) => r.filter((m) => m.heros.id !== heroId));
-  set({ compagnies: avecLaReserve(sans, compagnie, (r) => [...r, { heros: place.heros, lieu: null }]) });
+  set({ compagnies: avecLaReserve(sans, compagnie, (r) => [...r, membre]) });
+  return null;
 }
 
 /** Remplace ATOMIQUEMENT le héros `heroId` par celui que le noyau bâtit de `heros` (`herosDeLEngagement`) à SA position dans `party` (substitution en

@@ -33,21 +33,23 @@ import { detientLAutoriteDuJeu } from './netOwnership';
 import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
 import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { surfaceTientLaMain } from './modalArbiter';
-import { refusComposition, renvoyerLesHeros, type PorteeDeSuccession } from './partyFlow';
+import { refusComposition, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
 import { gabaritDObjet, type DotationResolue } from '../engine/items';
 import { membresDeLaCompagnieDuGroupe } from './compagnies';
 import { patchAvecIdsNeufs } from './idsDuMonde';
 import { ecrireActeur } from './monde/combatants';
 import { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
-import { preparerLeReposDuLieu, renouvelerLeReposDuLieu } from './lieuDeLaReserve';
+import { installerLeReserviste, preparerLeReposDuLieu, renouvelerLeReposDuLieu } from './lieuDeLaReserve';
+
+function refusDeGererUnLieuDeReserve(s: Jeu): string | null {
+  if (!detientLAutoriteDuJeu(s)) return t('coop.intentRefused');
+  if (surfaceTientLaMain(s)) return t('jouerAction.refus.mainTenue');
+  return refusComposition(s) ?? (s.suspendedCascades.some((cascade) => cascade.purpose === 'upkeep') ? t('jet.ferme.etapesDues') : null);
+}
 
 function preparerLeRenouvellementDuLieu(s: Jeu, sceneId: string, rest: NonNullable<Scene['rest']>) {
-  if (!detientLAutoriteDuJeu(s) || s.scene?.id === sceneId) return { refus: t('coop.intentRefused') };
-  if (surfaceTientLaMain(s)) return { refus: t('jouerAction.refus.mainTenue') };
-  const refus = refusComposition(s);
-  if (refus) return { refus };
-  if (s.suspendedCascades.some((cascade) => cascade.purpose === 'upkeep')) return { refus: t('jet.ferme.etapesDues') };
-  return preparerLeReposDuLieu(s, sceneId, rest);
+  const refus = s.scene?.id === sceneId ? t('coop.intentRefused') : refusDeGererUnLieuDeReserve(s);
+  return refus ? { refus } : preparerLeReposDuLieu(s, sceneId, rest);
 }
 
 /** Le verdict du renouvellement d'un lieu annexe, lu avant l'action qui le finance. */
@@ -127,6 +129,8 @@ export interface Partie {
   /** Joue un Flow fourni par l'hôte dans la scène d'exploration courante. */
   jouerLeFlowDeScene: (entree: { flow: FlowDeScene; label?: string; minutes?: number }) => ResultatDeLAppel;
   renouvelerLeReposDuLieu: (sceneId: string, rest: NonNullable<Scene['rest']>) => ResultatDeLAppel;
+  installerLeReserviste: (id: string, sceneId: string) => ResultatDeLAppel;
+  transfererLeReservisteSurPlace: (id: string, compagnie: string) => ResultatDeLAppel;
   renvoyerLesHeros: (ids: readonly string[], portee: PorteeDeSuccession) => ResultatDeLAppel;
   remettreLesDotations: (remises: Readonly<Record<string, readonly DemandeDeDotation[]>>) => ResultatDeLAppel;
   reprendre: (jeton: Jeton) => ResultatDeLAppel;
@@ -233,6 +237,16 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     retenus = encore;
     return vus;
   };
+  const agirSurUnLieuDeReserve = (geste: string, agir: (s: Jeu) => string | null): ResultatDeLAppel => {
+    let refus: string | null = null;
+    const resultat = appeler(geste, () => {
+      const s = get();
+      refus = refusDeGererUnLieuDeReserve(s) ?? agir(s);
+      return refus ? 'refusee' : 'appliquee';
+    });
+    return refus === null ? resultat : { ...resultat, refus };
+  };
+
   /** Un appel qui lève ne retire que les événements et les lignes venus après son entrée. */
   const appeler = (geste: string, jouer: () => IssueDeLAppel): ResultatDeLAppel => {
     brancheePour(geste);
@@ -350,6 +364,10 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       });
       return refus === undefined ? resultat : { ...resultat, refus };
     },
+    installerLeReserviste: (id, sceneId) => agirSurUnLieuDeReserve('installerLeReserviste',
+      () => installerLeReserviste(get, set, id, sceneId, 'toutes')),
+    transfererLeReservisteSurPlace: (id, compagnie) => agirSurUnLieuDeReserve('transfererLeReservisteSurPlace',
+      (s) => transfererLeReserviste(s, set, id, compagnie, true)),
     renvoyerLesHeros: (ids, portee) => {
       let refus: string | null = null;
       const resultat = appeler('renvoyerLesHeros', () => {

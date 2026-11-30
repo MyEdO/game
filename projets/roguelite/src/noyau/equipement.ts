@@ -8,8 +8,6 @@ import {
   findQualityById,
   findTrappingById,
   gabaritDObjet,
-  idDObjet,
-  recevoirLesObjetsDuCatalogue,
   refLabel,
   testSkillLabel,
   trappingsEnVente,
@@ -17,7 +15,6 @@ import {
   prixDAchat,
   toBrass,
   weaponGroups,
-  fabriqueLocale,
   itemsEncumbrance,
   maxEncumbrance,
   totalEncumbrance,
@@ -97,15 +94,6 @@ export function munitionsDesArmes(parFamille: Readonly<Record<string, string>>):
 
 /** L'objet `it` peut-il se tenir en main secondaire (`isOffHandEligible`) ? LDB 14 l.138 */
 export const tenableEnMainSecondaire = (it: ItemInstance): boolean => isOffHandEligible(it);
-
-/** Remet les objets du catalogue au porteur avec la fabrique d'identifiants de la transaction. */
-export function recevoirDesObjets(heros: Combatant, refs: readonly { id: string; count?: { fixed: number } }[], prefixe: string) {
-  const objets = refs.flatMap(({ id, count }) => {
-    const idConnu = idDObjet(id);
-    return idConnu ? [{ ref: { id: idConnu }, ...(count ? { n: count.fixed } : {}) }] : [];
-  });
-  return recevoirLesObjetsDuCatalogue(heros, objets, fabriqueLocale(prefixe));
-}
 
 /** Libellé d'un Groupe d'armes (`weaponGroups.json`). */
 export const nomDeGroupe = (id: string): string => weaponGroups.find((g) => g.id === id)?.label ?? id;

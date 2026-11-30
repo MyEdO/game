@@ -6,7 +6,7 @@ import {
 } from './index';
 import {
   aubeApresNuits, dayIndex, formatMoney, gesteDeLaisserPasserLeTemps, ID_DE_L_AUBERGE, ID_DE_L_HOSPICE, makeRNG, MINUTES_PER_DAY, PA_PER_CO,
-  poserLesReglesDuRoguelite, reserveDuGroupe, saitSoigner, toBrass,
+  poserLesReglesDuRoguelite, saitSoigner, toBrass,
 } from '../noyau';
 import { relireLaPartie } from './partie.testkit';
 import { jouerDesGestes } from './outils';
@@ -14,6 +14,7 @@ import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 import { bonus, effectiveChar } from '../../../../src/engine/characteristics';
 import { contractDisease } from '../../../../src/engine/disease';
 import { t } from '../../../../src/i18n';
+import { DESIGNATIONS, reserveDuHeros } from '../../../../src/noyau';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -26,7 +27,7 @@ function avecUnBlesse(graine: number): { e: PartieDuRoguelite; id: string } {
   return { e, id: h.c.id };
 }
 
-const lieu = (e: PartieDuRoguelite, id: string) => reserveDuGroupe(e.etat).find((membre) => membre.heros.id === id)?.lieu;
+const lieu = (e: PartieDuRoguelite, id: string) => reserveDuHeros(e.etat, id)?.membre.lieu;
 const sansVivres = (e: PartieDuRoguelite) => {
   for (const { c } of e.roster) c.items = (c.items ?? []).filter((i) => i.trappingId !== 'ration');
 };
@@ -39,7 +40,7 @@ describe('l’Auberge relais', () => {
       for (const qualite of ['pietre', 'normale', 'grande'] as const) {
         expect(e.etat.party).toEqual([]);
         expect(couronnes(e.roster)).toBe(0);
-        for (const h of e.roster) {
+        for (const h of [...e.roster, ...e.candidats]) {
           expect(h.sejour).toBeUndefined();
           expect(lieu(e, h.c.id)?.scene.id).toBe(ID_DE_L_AUBERGE);
           expect(lieu(e, h.c.id)?.scene.rest).toMatchObject({
@@ -84,9 +85,42 @@ describe('l’Auberge relais', () => {
       try {
         expect(ids.map((id) => lieu(relue, id))).toEqual(ids.map((id) => lieu(e, id)));
         const candidat = relue.candidats[0].c.id;
+        const sejourAvant = lieu(e, candidat);
+        expect(sejourAvant?.scene.rest?.quality).toBe('normale');
+        expect(lieu(relue, candidat)).toEqual(sejourAvant);
         expect(recruter(relue, 0)).toBeNull();
-        expect(lieu(relue, candidat)).toMatchObject({ scene: { id: ID_DE_L_AUBERGE, rest: { quality: 'normale' } }, depuis: relue.etat.gameTime });
+        expect(lieu(relue, candidat)).toEqual(sejourAvant);
       } finally { relue.session.partie.fermer(); }
+    } finally { e.session.partie.fermer(); }
+  });
+
+  it('nourrit les candidats à minuit et les soigne à l’aube, même si l’un rejoint la compagnie entre les deux', () => {
+    const e = nouvellePartie(7);
+    try {
+      const candidats = e.candidats.slice(0, 2).map(({ c }) => {
+        c.hunger = { days: 1, tests: 0, failures: 0 };
+        c.items = (c.items ?? []).filter((i) => i.trappingId !== 'ration');
+        c.wounds.current = 1;
+        return c.id;
+      });
+      const [recrute, voyageur] = candidats;
+      const arrivee = lieu(e, recrute)!.depuis;
+      expect(DESIGNATIONS.IdDeMembre.lire(e.etat)).not.toContain(recrute);
+      expect(DESIGNATIONS.IdDeCombattant.lire(e.etat)).not.toContain(recrute);
+      const minuit = (dayIndex(arrivee) + 1) * MINUTES_PER_DAY;
+      jouerDesGestes(e, [(s) => gesteDeLaisserPasserLeTemps(s, minuit - s.gameTime)]);
+      for (const id of candidats) {
+        expect(e.heros(id)!.c.hunger).toBeUndefined();
+        expect(e.heros(id)!.c.wounds.current).toBe(1);
+      }
+
+      expect(recruter(e, 0)).toBeNull();
+      expect(lieu(e, recrute)?.depuis).toBe(arrivee);
+      expect(DESIGNATIONS.IdDeMembre.lire(e.etat)).toContain(recrute);
+      expect(DESIGNATIONS.IdDeMembre.lire(e.etat)).not.toContain(voyageur);
+      const aube = aubeApresNuits(minuit, 1);
+      jouerDesGestes(e, [(s) => gesteDeLaisserPasserLeTemps(s, aube - s.gameTime)]);
+      for (const id of candidats) expect(e.heros(id)!.c.wounds.current).toBeGreaterThan(1);
     } finally { e.session.partie.fermer(); }
   });
 

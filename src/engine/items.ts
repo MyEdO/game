@@ -527,10 +527,9 @@ export function itemFromTrappingRef(
   return g ? instanceDuGabarit(g, idNeuf('it')) : null;
 }
 
-type RefDObjetDote = Pick<ObjetDeCatalogue, 'id' | 'spec' | 'qualities'>;
 /** Le gabarit (`GabaritDObjet`) d'une `TrappingRef` résolue : la couture de `itemFromTrappingRef`, sans uid. */
 function gabaritDeLaRef(
-  ref: RefDObjetDote,
+  ref: Extract<TrappingRef, { id: string; type?: never }>,
   resolveTrapping: TrappingResolver,
   contexte: ContexteDeNaissanceDObjet | undefined,
 ): GabaritDObjet | null {
@@ -1794,7 +1793,7 @@ function resoudreLesDotationsDObjet(refs: readonly TrappingRef[], rng: RNG): Dot
 /** Une dotation d'objet à compte RÉSOLU : `n` absent, un objet, la munition à la taille de son paquet ; `valeur`, la
  *  valeur tirée de chaque objet (`ItemInstance.price`). */
 export interface DotationResolue {
-  ref: RefDObjetDote;
+  ref: Pick<ObjetDeCatalogue, 'id' | 'spec' | 'qualities'>;
   n?: number;
   valeur?: Money;
 }

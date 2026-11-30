@@ -21,7 +21,7 @@ import { ecrireLesBlessuresDeLaBete } from '../../engine/possession';
 import { entreeDeFait, type FaitApplique } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { garanti } from '../../lib/garanti';
-import { reserveDuGroupe } from '../compagnies';
+import { reserveDuHeros, reserveSoumiseALEntretien } from '../compagnies';
 
 /** Le report de fin de rencontre est-il fait (`battle.over`, posé après `finalizeBattle`) ? #4860 */
 export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
@@ -93,7 +93,7 @@ export function inBattleId(battle: Pick<BattleState, 'combatants'> | null, id: s
 
 /**
  * Le porteur d'un dé, résolu par ID dans TOUT l'univers de jeu : les acteurs en jeu (`acteursEnJeu`), le groupe, la
- * réserve de la compagnie du groupe, à qui le temps joue ses Tests (`reserveDuGroupe`, MyEdO/game#5302) et, hors combat,
+ * les réservistes suivis (`reserveSoumiseALEntretien`, MyEdO/game#5302) et, hors combat,
  * les bêtes qui le suivent (`betesHorsRencontre`).
  * DISTINCT d'`actorIn`, qui s'en tient aux acteurs en jeu : un héros du
  * groupe resté HORS de la file d'un combat ouvert (allié laissé hors de la file, héros non engagé) y est
@@ -106,8 +106,15 @@ export function inBattleId(battle: Pick<BattleState, 'combatants'> | null, id: s
  * et valeur d'un dé ne peuvent pas répondre depuis deux univers différents.
  */
 export function porteurParId(s: Jeu, id: string): Combatant | undefined {
-  return actorIn(s, id) ?? s.party.find((c) => c.id === id) ?? reserveDuGroupe(s).find((m) => m.heros.id === id)?.heros
+  return actorIn(s, id) ?? s.party.find((c) => c.id === id) ?? reserveSoumiseALEntretien(s).find((m) => m.heros.id === id)?.heros
     ?? betesHorsRencontre(s).find((c) => c.id === id);
+}
+
+/** MyEdO/game#5251 */
+export function estReservisteHorsGroupe(s: Jeu, id: string): boolean {
+  if (actorIn(s, id)) return false;
+  const reserve = reserveDuHeros(s, id);
+  return !!reserve && reserve.compagnie !== s.compagnieDuGroupe;
 }
 
 /** Les entrées des faits `faits`, chacune nommée par le porteur de sa cible (`porteurParId`). */

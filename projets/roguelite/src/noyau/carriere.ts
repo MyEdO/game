@@ -9,9 +9,7 @@ import {
   emplacementsDeDotation,
   valeursDeLEmplacement,
   preparerLesObjetsDuCatalogue,
-  recevoirLesObjetsDuCatalogue,
   type ChoixDeDotation,
-  fabriqueLocale,
   makeRNG,
   bonusDe,
   effectiveMaxWounds,
@@ -258,8 +256,4 @@ export function dotationsDeCarriere(c: Combatant, niveaux: readonly number[], gr
     if (valeurs.length) choix[e.adresse] = valeurs[rng.int(0, valeurs.length - 1)];
   }
   return preparerLesObjetsDuCatalogue(dotations, choix, rng);
-}
-
-export function preparerLesPossessionsDeCarriere(c: Combatant, niveaux: readonly number[], graine: number) {
-  return recevoirLesObjetsDuCatalogue(c, dotationsDeCarriere(c, niveaux, graine), fabriqueLocale(`n${graine}`));
 }

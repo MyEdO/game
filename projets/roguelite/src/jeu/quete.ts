@@ -11,9 +11,6 @@ import { noter } from './outils';
 /** Un écran que le tutoriel demande d'ouvrir (un bâtiment, le départ préparé au Cartographe), l'achat de vivres au
  *  départ, ou le retour d'une expédition. */
 export type EcranVu = IdBatiment | 'depart' | 'vivres' | 'retour';
-/** `vus` : les écrans que le joueur a ouverts, les achats de vivres et les retours qu'il a vécus depuis le début de la
- *  partie. */
-export interface Tutoriel { vus: EcranVu[] }
 
 /** `quete` : le nom de la quête dont l'étape fait partie ; `mene` : l'écran que le geste de l'étape ouvre, sans lui
  *  l'étape se joue sur l'écran où l'on est. */

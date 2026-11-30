@@ -19,7 +19,7 @@ import { draineCascade } from './cascade.testkit';
 import { arena } from './mapSpec';
 import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
 import type { Scene, SceneEntity } from './monde/scene';
-import { placeDuHeros, reserveDuGroupe } from './compagnies';
+import { placeDuHeros, reserveDuGroupe, reserveDuHeros } from './compagnies';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { serviceDuLieu } from './lieuDeLaReserve';
@@ -76,6 +76,14 @@ function bancALaReserve(party: Combatant[], reserve: Combatant[]): Banc {
     compagnies: [{ ...c, reserve: reserve.map((heros) => ({ heros, lieu: null })) }],
   });
   return banc;
+}
+
+function partieAvecUnCandidat(reserve: Combatant[], candidat: Combatant) {
+  const banc = bancALaReserve([hero('temoin')], reserve);
+  banc.getState().creerLaCompagnie('Candidats');
+  const [groupe, candidats] = banc.getState().compagnies;
+  banc.setState({ compagnies: [groupe, { ...candidats, reserve: [{ heros: candidat, lieu: null }] }] });
+  return creerPartie(banc.getState(), { ...ENTREES_DU_BANC, cadence: 'manuel' });
 }
 
 const membre = (banc: Banc, id: string) => reserveDuGroupe(banc.getState()).find((m) => m.heros.id === id)!;
@@ -266,6 +274,52 @@ describe('le lieu de la réserve', () => {
     tard.getState().avancerLeTemps(MINUTES_PER_DAY - 60);
     draineCascade(tard.getState);
     expect(dureeDe(membre(tard, 'malade').heros)).toBe(5 * MINUTES_PER_DAY);
+  });
+
+  it('le candidat à Guérison ne veille pas le malade d’une autre compagnie au même lieu (LDB 09 l.265)', () => {
+    const partie = partieAvecUnCandidat([malade('patient')], hero('candidat', { skills: GUERISON }));
+    try {
+      lieu('logis', { maison: true });
+      expect(partie.installerLeReserviste('patient', 'logis').refus).toBeUndefined();
+      expect(partie.installerLeReserviste('candidat', 'logis').refus).toBeUndefined();
+      partie.envoyer({ type: 'laisserPasserLeTemps', args: [MINUTES_PER_DAY] });
+      draineCascade(partie.etat);
+      expect(dureeDe(reserveDuHeros(partie.etat(), 'patient')!.membre.heros)).toBe(5 * MINUTES_PER_DAY);
+    } finally { partie.fermer(); }
+  });
+
+  it('la récupération à l’aube roule le candidat d’office dans la bande que le membre joue (LDB 18 l.296)', () => {
+    const partie = partieAvecUnCandidat([blesse('membre')], blesse('candidat'));
+    try {
+      lieu('logis', { maison: true });
+      expect(partie.installerLeReserviste('membre', 'logis').refus).toBeUndefined();
+      expect(partie.installerLeReserviste('candidat', 'logis').refus).toBeUndefined();
+      const rng = makeRNG(snapshotSave(partie.etat(), 'test').tirage);
+      rng.int(1, 100);
+      partie.envoyer({ type: 'laisserPasserLeTemps', args: [aubeApresNuits(0, 1)] });
+
+      const active = () => {
+        const cascade = partie.etat().pendingCascade;
+        return cascade?.participants[cascade.cursor];
+      };
+      expect(active()?.kind).toBe('recuperation');
+      expect(active()?.participants).toMatchObject([
+        { id: 'membre', interactive: true, result: null },
+        { id: 'candidat', interactive: false, result: expect.any(Object) },
+      ]);
+      expect(snapshotSave(partie.etat(), 'test').tirage).toBe(rng.graine());
+      const resultatDuCandidat = active()?.participants?.[1].result;
+
+      partie.envoyer({ type: 'jetLancer', args: ['cascadeEnBande', 'membre'] });
+      expect(active()?.participants?.[0].result).toBeTruthy();
+      expect(active()?.participants?.[1].result).toEqual(resultatDuCandidat);
+      partie.envoyer({ type: 'jetValider', args: ['cascade'] });
+
+      expect(active()?.kind).not.toBe('recuperation');
+      for (const id of ['membre', 'candidat']) {
+        expect(reserveDuHeros(partie.etat(), id)!.membre.heros.wounds.current).toBeGreaterThan(3);
+      }
+    } finally { partie.fermer(); }
   });
 
   it('un membre à Guérison installé à la scène du groupe depuis le début du jour veille le malade engagé (LDB 09 l.265)', () => {

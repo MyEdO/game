@@ -12,7 +12,7 @@ import type { IdDeMembre, IdDeScene } from './designations';
 import { reposDeLaScene } from './monde/scene';
 import { offresDeLAubergeDeScene } from './worldMap';
 import { appariementEnChambres, chambreDeTroupe, lodgingOptions, pitancesDuLieu, prixDeLOffre } from './restFlow';
-import { compagnieParId, reserveDuGroupe } from './compagnies';
+import { reserveDuHeros } from './compagnies';
 import { registerScene, sceneDuRegistre } from './monde/registreDesScenes';
 import { refuserGeste } from './refusVisible';
 import { toBrass } from '../engine/money';
@@ -75,12 +75,11 @@ function refusDuServiceDuLieu(scene: SceneDuLieu, sousToitRequis = false): strin
   return !chambre && !autreCouchage && (sousToitRequis || nuit.places.camp) ? t('reserve.lieuACiel', { lieu: scene.label }) : null;
 }
 
-/** Raison du refus d'installer le membre `membreId` à la scène `sceneId` du registre, ou à aucun lieu sans elle : membre
- *  hors de la réserve de la compagnie du groupe, scène inconnue, lieu qui fait payer ce qu'il sert (la réserve n'a personne
- *  pour régler la note), lieu dont le seul couchage est la belle étoile ; `null` s'il s'y installe. PUR. */
-export function refusDInstallerLeMembre(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, membreId: string, sceneId?: string): string | null {
-  const membre = reserveDuGroupe(s).find((m) => m.heros.id === membreId);
-  if (!membre) return t('pf.horsDeLaReserve');
+type PorteeDeLInstallation = 'groupe' | 'toutes';
+
+function refusDInstallerLeReserviste(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, membreId: string, sceneId: string | undefined, portee: PorteeDeLInstallation): string | null {
+  const reserve = reserveDuHeros(s, membreId);
+  if (!reserve || (portee === 'groupe' && reserve.compagnie !== s.compagnieDuGroupe)) return t('pf.horsDeLaReserve');
   if (sceneId === undefined) return null;
   const scene = sceneDuRegistre(sceneId);
   if (!scene) return t('reserve.lieuInconnu', { scene: sceneId });
@@ -89,13 +88,19 @@ export function refusDInstallerLeMembre(s: Pick<Jeu, 'compagnies' | 'compagnieDu
 
 /** Installe le membre `membreId` de la réserve de la compagnie du groupe à la scène `sceneId` du registre, depuis la
  *  minute de jeu courante (ou depuis son arrivée s'il s'y tient déjà, LDB 09 l.265), ou à aucun lieu sans elle ; refusé
- *  par `refusDInstallerLeMembre`. */
+ *  par `refusDInstallerLeReserviste`. */
 export function installerLeMembre(get: Get, set: Set, membreId: IdDeMembre, sceneId?: IdDeScene): void {
-  const refus = refusDInstallerLeMembre(get(), membreId, sceneId);
-  if (refus) return void refuserGeste(get, set, refus);
+  const refus = installerLeReserviste(get, set, membreId, sceneId, 'groupe');
+  if (refus) refuserGeste(get, set, refus);
+}
+
+/** LDB 09 l.265 ; LDB 66 l.12-16 */
+export function installerLeReserviste(get: Get, set: Set, membreId: string, sceneId: string | undefined, portee: PorteeDeLInstallation): string | null {
   const s = get();
+  const refus = refusDInstallerLeReserviste(s, membreId, sceneId, portee);
+  if (refus) return refus;
   const scene = sceneId === undefined ? undefined : sceneDuRegistre(sceneId);
-  const compagnie = compagnieParId(s, s.compagnieDuGroupe);
+  const compagnie = reserveDuHeros(s, membreId)?.compagnie;
   const changerDeLieu = (m: MembreDeLaReserve): MembreDeLaReserve => {
     if (m.heros.id !== membreId) return m;
     if (scene && m.lieu?.scene.id === scene.id) {
@@ -109,7 +114,8 @@ export function installerLeMembre(get: Get, set: Set, membreId: IdDeMembre, scen
       ? { ...m, lieu, sejoursPasses: [...(m.sejoursPasses ?? []), sejour] }
       : { ...m, lieu };
   };
-  publierLesLieux(set, s.compagnies.map((c) => (c === compagnie ? { ...c, reserve: c.reserve.map(changerDeLieu) } : c)));
+  publierLesLieux(set, s.compagnies.map((c) => (c.id === compagnie ? { ...c, reserve: c.reserve.map(changerDeLieu) } : c)));
+  return null;
 }
 
 function publierLesLieux(set: Set, compagnies: Jeu['compagnies'], campaignDoc?: CampaignDoc): void {

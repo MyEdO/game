@@ -32,10 +32,26 @@ export function effectifDeLaCompagnie(s: EtatDesCompagnies, id: IdDeCompagnie): 
   return id === s.compagnieDuGroupe ? [...s.party, ...reserve] : reserve;
 }
 
-/** Les membres de la réserve de la compagnie du groupe, aucun sans compagnie : ceux à qui le temps qui passe joue
- *  l'entretien de leur lieu (`runDailyUpkeep`), et que le porteur d'un dé connaît (`porteurParId`). MyEdO/game#5302 */
+/** MyEdO/game#5302 */
 export const reserveDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): MembreDeLaReserve[] =>
   compagnieParId(s, s.compagnieDuGroupe)?.reserve ?? [];
+
+/** MyEdO/game#5251 */
+export function reserveDuHeros(s: Pick<Jeu, 'compagnies'>, id: string): { compagnie: IdDeCompagnie; membre: MembreDeLaReserve } | undefined {
+  for (const { id: compagnie, reserve } of s.compagnies) {
+    const membre = reserve.find((m) => m.heros.id === id);
+    if (membre) return { compagnie, membre };
+  }
+  return undefined;
+}
+
+/** LDB 18 l.296,340 ; LDB 66 l.12-16 */
+export function reserveSoumiseALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): MembreDeLaReserve[] {
+  return [
+    ...reserveDuGroupe(s),
+    ...s.compagnies.flatMap((c) => (c.id === s.compagnieDuGroupe ? [] : c.reserve.filter((m) => m.lieu || m.sejoursPasses?.length))),
+  ];
+}
 
 /** Les membres de la compagnie du groupe : le groupe engagé, puis sa réserve ; le groupe seul sans compagnie. Ce que
  *  désigne `IdDeMembre`, l'argument des verbes hors scène. */
@@ -58,11 +74,8 @@ export type PlaceDuHeros = { heros: Combatant } & ({ ou: 'groupe' } | { ou: 'res
 export function placeDuHeros(s: Pick<Jeu, 'party' | 'compagnies'>, id: string): PlaceDuHeros | undefined {
   const engage = s.party.find((h) => h.id === id);
   if (engage) return { ou: 'groupe', heros: engage };
-  for (const c of s.compagnies) {
-    const membre = c.reserve.find((m) => m.heros.id === id);
-    if (membre) return { ou: 'reserve', compagnie: c.id, heros: membre.heros };
-  }
-  return undefined;
+  const reserve = reserveDuHeros(s, id);
+  return reserve && { ou: 'reserve', compagnie: reserve.compagnie, heros: reserve.membre.heros };
 }
 
 /** Les Hommes de main du héros `patron` : les héros placés (`herosPlaces`) dont il est le patron.

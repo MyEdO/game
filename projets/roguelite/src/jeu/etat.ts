@@ -1,6 +1,6 @@
 /** La compagnie de départ, les candidats du relais et leur projet durable. MyEdO/game#5251 */
 import {
-  agirAuHameau, brouillonDeLaRecrue, dotationsDeCarriere, HAMEAU, idDObjet, lireLaRecrue, NOM_DE_VERBE, nouveauContenu,
+  agirAuHameau, brouillonDeLaRecrue, dotationsDeCarriere, HAMEAU, idDObjet, ID_DE_L_AUBERGE, lireLaRecrue, NOM_DE_VERBE, nouveauContenu,
   ouvrirLaPartieDuRoguelite, PartieDuRoguelite, tirerUneEspece, type HerosEnVue, type InitialisationDuRecrute,
 } from '../noyau';
 import type { SaveGame } from '../noyau';
@@ -9,7 +9,7 @@ import { choisir, enCouronnes, mouvoirLaBourse, noter, prendreUneGraine, tirer }
 import { armerLaRecrue } from './boutiques';
 import { installerLesResidents, SCENES_DE_SEJOUR } from './sejours';
 
-export type { Expedition, Salle, Sejour } from '../../format';
+export type { Salle, Sejour } from '../../format';
 export type Heros = HerosEnVue;
 export type { PartieDuRoguelite } from '../noyau';
 
@@ -20,8 +20,8 @@ export function nouvellePartie(graine: number): PartieDuRoguelite {
     e.envoyer({ type: NOM_DE_VERBE.creerLaCompagnie, args: ['Candidats du relais'] });
     e.envoyer({ type: NOM_DE_VERBE.poserLeContenuDuProjet, args: [nouveauContenu(graine)] });
     for (const p of compagnieDeDepart(e)) placerUneRecrue(e, p);
-    renouvelerLesCandidats(e);
     agirAuHameau(e.session, [], HAMEAU);
+    renouvelerLesCandidats(e);
     const refus = installerLesResidents(e);
     if (refus) throw new Error(refus);
     mouvoirLaBourse(e, e.roster, enCouronnes(OR_INITIAL), 1);
@@ -98,6 +98,8 @@ export function renouvelerLesCandidats(e: PartieDuRoguelite): void {
     const neuves = ouvertes.filter((x) => !tires.some((t) => t.role === x.role));
     const p = choisir(rng, neuves.length ? neuves : ouvertes);
     tires.push(p);
-    placerUneRecrue(e, p, e.idDesCandidats);
+    const candidat = placerUneRecrue(e, p, e.idDesCandidats);
+    const { refus } = e.installerLeReserviste(candidat.c.id, ID_DE_L_AUBERGE);
+    if (refus) throw new Error(refus);
   }
 }

@@ -76,6 +76,14 @@ export class PartieDuRoguelite {
     return this.relever(this.session.partie.renouvelerLeReposDuLieu(...args));
   }
 
+  installerLeReserviste(...args: Parameters<PartieAuGroupe['partie']['installerLeReserviste']>): ResultatDeLAppel {
+    return this.relever(this.session.partie.installerLeReserviste(...args));
+  }
+
+  transfererLeReservisteSurPlace(...args: Parameters<PartieAuGroupe['partie']['transfererLeReservisteSurPlace']>): ResultatDeLAppel {
+    return this.relever(this.session.partie.transfererLeReservisteSurPlace(...args));
+  }
+
   renvoyerLesHeros(...args: Parameters<PartieAuGroupe['partie']['renvoyerLesHeros']>): ResultatDeLAppel {
     return this.relever(this.session.partie.renvoyerLesHeros(...args));
   }

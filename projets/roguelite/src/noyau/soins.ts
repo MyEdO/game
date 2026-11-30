@@ -29,9 +29,7 @@ import {
   type Combatant,
 } from '../../../../src/noyau';
 import { rollTest } from '../../../../src/engine/tests';
-import { applyHealWounds } from '../../../../src/engine/healing';
-import type { EntreeDuJournal } from '../../../../src/engine/journal';
-import { cureCriticalWounds, hasTreatableTrauma, treatTrauma, removeSurgicalTrauma } from '../../../../src/engine/trauma';
+import { hasTreatableTrauma, treatTrauma, removeSurgicalTrauma } from '../../../../src/engine/trauma';
 import type { Visee } from './epreuve';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
 import { lignesDuJournal, piloterLaPartie } from './partie';
@@ -52,9 +50,7 @@ export const maladies = (c: Combatant): { label: string; declaree: boolean; jour
 export const souillure = (c: Combatant): { points: number; seuil: number; mutations: string[] } =>
   ({ points: c.corruption ?? 0, seuil: corruptionThreshold(c), mutations: (c.mutations ?? []).map((m) => m.label) });
 
-/** `pv` Points de Blessure regagnés par un soin (`applyHealWounds`) : un Inconscient guéri revient à lui. */
-export const soigner = (c: Combatant, pv: number): EntreeDuJournal[] => applyHealWounds(c, pv);
-/** Les Points de Blessure qu'un soin complet (`soigner(c, c.wounds.max)`) rend effectivement (`cappedHealAmount`). */
+/** Les Points de Blessure qu'un soin complet rend effectivement (`cappedHealAmount`). */
 export const blessuresARendre = (c: Combatant): number => cappedHealAmount(c, c.wounds.max);
 
 /** Les séquelles portées (`traumas`) et leur issue : jours de convalescence restants, chirurgie exigée (LDB 18 l.208,
@@ -95,9 +91,6 @@ export function opererLesBlessures(c: Combatant): string[] {
   while (surgeryTraumas(c).length) lignes.push(...removeSurgicalTrauma(c));
   return lignes;
 }
-
-/** Guérit `n` Blessures critiques de convalescence, jamais une amputation (`cureCriticalWounds`). LDB 42 */
-export const guerirDesSequelles = (c: Combatant, n: number): string[] => cureCriticalWounds(c, n);
 
 /** Le héros peut-il tenter la Guérison ? LDB 09 l.30 */
 export const saitSoigner = (c: Combatant): boolean => peutTenter(c, { skill: { id: HEAL_SKILL } });

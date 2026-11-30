@@ -1,7 +1,7 @@
 /**
  * Le hameau : bâtir, engager, loger, renvoyer.
  */
-import { ID_DE_L_AUBERGE, NOM_DE_VERBE, nomDeCarriere, paiementEnTrophees, refusDeRenouvelerLeReposDuLieu, reposDeLAuberge, TROPHEE } from '../noyau';
+import { ID_DE_L_AUBERGE, nomDeCarriere, paiementEnTrophees, refusDeRenouvelerLeReposDuLieu, reposDeLAuberge, TROPHEE } from '../noyau';
 
 import { BATIMENTS, IdBatiment, phraseDuPalier, qualiteDeLaChambre } from './valeurs';
 import { PartieDuRoguelite, Heros, renouvelerLesCandidats } from './etat';
@@ -42,7 +42,7 @@ export function recruter(e: PartieDuRoguelite, i: number): string | null {
   const h = e.candidats[i];
   if (!h) return 'Candidat parti.';
   const compagnie = e.etat.compagnieDuGroupe!;
-  const retour = e.envoyer({ type: NOM_DE_VERBE.changerDeCompagnie, args: [h.c.id, compagnie] });
+  const retour = e.transfererLeReservisteSurPlace(h.c.id, compagnie);
   if (retour.refus) return retour.refus;
   armerLaRecrue(e, e.heros(h.c.id)!);
   noter(e, `${h.c.label}, ${nomDeCarriere(h.c).toLowerCase()}, rejoint la compagnie.`);

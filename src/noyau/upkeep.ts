@@ -77,7 +77,7 @@ import { fireClockTriggers } from './clockHooks';
 import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { bus, EVT } from './bus';
-import { reserveDuGroupe } from './compagnies';
+import { reserveDuGroupe, reserveSoumiseALEntretien } from './compagnies';
 import { lieuALaBorne, sejourEnAttente, serviceDuLieu } from './lieuDeLaReserve';
 import { contagionsDesOffres } from './restFlow';
 import { ecrireActeur } from './monde/combatants';
@@ -100,13 +100,13 @@ function lignesDEntretien(entrees: readonly EntreeDuJournal[], actorId?: string)
 /** Purge les effets à durée d'HORLOGE arrivés à échéance (`untilTime` ≤ maintenant) : contrecoups
  *  d'incantation (LDB 46/40) ET buffs de sort à durée en minutes/heures/jours (LDB 47 — cascade #T3).
  *  Appelée par la COUTURE du temps (`purgeSurAvanceDHorloge`, tirée par `avancerLHorloge`) ET par
- *  l'entretien quotidien ; couvre le groupe, la réserve de la compagnie du groupe (MyEdO/game#5302) ET les combattants
+ *  l'entretien quotidien ; couvre le groupe, les réservistes suivis (MyEdO/game#5302) ET les combattants
  *  d'une bataille en cours (copies de spawn).
  *  RENVOIE les dissipations (reprises dans le rapport du jour au franchissement). */
 export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
   const now = get().gameTime;
   const expiredLog: LigneDEntretien[] = [];
-  const reserve = reserveDuGroupe(get()).map((m) => m.heros);
+  const reserve = reserveSoumiseALEntretien(get()).map((m) => m.heros);
   const gardees = fichesGardees(get());
   const pool = [...get().party, ...reserve, ...(get().battle?.combatants ?? []), ...gardees.map((g) => g.fiche)];
   for (const h of pool) {
@@ -306,7 +306,7 @@ function maladiesEtConvalescence(c: Combatant, defer: UpkeepDeferTest, soin: boo
 /** Traite les journées écoulées depuis le dernier entretien (rations/faim, maladies, convalescence)
  *  + nuits de la réserve et purge des effets d'horloge. Appelé par le pas
  *  d'horloge (`preparerLEntretienQuotidien`), la nuit (`buildNightCascade`) et le sommeil d'office (`sleepParty`).
- *  Le temps passe pour le groupe engagé ET pour la réserve de la compagnie du groupe (`reserveDuGroupe`), chaque membre
+ *  Le temps passe pour le groupe engagé ET pour les réservistes suivis (`reserveSoumiseALEntretien`), chaque membre
  *  au lieu où il se tient (`serviceDuLieu`) : repas, veille, nuit (MyEdO/game#5302). Les Tests vont à `onDeferTest`, les
  *  Contractions des offres prises à `onContagion`.
  *  RENVOIE les lignes du bilan : chaque appelant les AFFICHE (révélation témoin / bilan de nuit /
@@ -325,7 +325,8 @@ export function runDailyUpkeep(
   const today = dayIndex(gameTime);
   const entretienDu = today > last;
   if (!entretienDu && today <= derniereAube) return [];
-  const reserve = reserveDuGroupe(etat);
+  const reserve = reserveSoumiseALEntretien(etat);
+  const idsDeLaReserveDuGroupe = new Set(reserveDuGroupe(etat).map(({ heros }) => heros.id));
   const servicesDeLaReserve = reserve.map((membre) => {
     const lieux = membre.heros.dead ? [] : [...(membre.sejoursPasses ?? []), ...(membre.lieu ? [membre.lieu] : [])];
     const services = new Map(lieux.map((lieu) => [lieu, serviceDuLieu(membre.heros, lieu.scene)] as const));
@@ -340,6 +341,10 @@ export function runDailyUpkeep(
     return [];
   }
   const { scene, enSceneDepuis } = etat;
+  const compagnieParHeros = new Map([
+    ...party.map((h) => [h.id, etat.compagnieDuGroupe] as const),
+    ...etat.compagnies.flatMap((c) => c.reserve.map((m) => [m.heros.id, c.id] as const)),
+  ]);
   const veilleursDuGroupe = veilleursDeLaScene(etat);
   const veilleursDuLieu = (lieu: LieuDuMembre) => veilleursDeLaScene({ ...etat, scene: lieu.scene });
   const lines: LigneDEntretien[] = [];
@@ -361,19 +366,23 @@ export function runDailyUpkeep(
       const debut = minuit - MINUTES_PER_DAY;
       const reserveDuJour = servicesDeLaReserve.map(({ membre, services }) => ({
         heros: membre.heros, lieu: lieuALaBorne(membre, minuit), services,
-      }));
+      })).filter(({ heros, lieu }) => lieu !== null || idsDeLaReserveDuGroupe.has(heros.id));
       const groupeAuLieu = (id: string) => scene?.id === id && enSceneDepuis !== null && enSceneDepuis <= debut;
       const membresAuLieu = (id: string) => reserveDuJour
         .filter(({ lieu }) => lieu?.scene.id === id && lieu.depuis <= debut)
         .map(({ heros }) => heros);
       // LDB 09 l.265
       const soigne = (patient: Combatant, lieu: LieuDuMembre | null | 'groupe') => {
-        const presents = lieu === 'groupe'
-          ? [...party, ...(scene && groupeAuLieu(scene.id) ? [...veilleursDuGroupe, ...membresAuLieu(scene.id)] : [])]
-          : lieu && lieu.depuis <= debut
-            ? [...veilleursDuLieu(lieu), ...membresAuLieu(lieu.scene.id), ...(groupeAuLieu(lieu.scene.id) ? party : [])]
-            : [];
-        return presents.some((h) => h !== patient && peutTenter(h, { skill: { id: HEAL_SKILL } }));
+        const saitVeiller = (h: Combatant) => h !== patient && peutTenter(h, { skill: { id: HEAL_SKILL } });
+        const memeCompagnie = (h: Combatant) => compagnieParHeros.get(h.id) === compagnieParHeros.get(patient.id);
+        if (lieu === 'groupe') {
+          return party.some(saitVeiller) || !!(scene && groupeAuLieu(scene.id)
+            && (veilleursDuGroupe.some(saitVeiller) || membresAuLieu(scene.id).some((h) => memeCompagnie(h) && saitVeiller(h))));
+        }
+        if (!lieu || lieu.depuis > debut) return false;
+        return veilleursDuLieu(lieu).some(saitVeiller)
+          || membresAuLieu(lieu.scene.id).some((h) => memeCompagnie(h) && saitVeiller(h))
+          || (groupeAuLieu(lieu.scene.id) && party.some((h) => memeCompagnie(h) && saitVeiller(h)));
       };
       for (const h of party) {
         if (h.dead) continue;
@@ -399,7 +408,7 @@ export function runDailyUpkeep(
         const jour = journeeDuHeros(h, { gardeManger: rationsDuSac(h), hasWater: eauDuPays, soigne: soigne(h, lieu) }, differe(h, d, opts.onDeferTest));
         lines.push(...lignesDEntretien(jour.lignes, h.id));
       }
-      lines.push(...fireClockTriggers(get, 'onDayStart', { rng }, [...party, ...reserve.map((m) => m.heros)]));
+      lines.push(...fireClockTriggers(get, 'onDayStart', { rng }, [...party, ...reserveDuJour.map(({ heros }) => heros)]));
       if (d === etat.lastNightDay) lines.push(...fireClockTriggers(get, 'onWake', { rng }, party));
     }
     if (minuteDAube === null || d <= derniereAube || d > jourDeLaDerniereAube) continue;
@@ -461,11 +470,12 @@ export function runDailyUpkeep(
   set({
     ...(entretienDu ? { lastUpkeepDay: today, party: [...party] } : {}),
     derniereAubeDeLaReserve: aubeTraitee,
-    compagnies: compagnies.map((compagnie) => (compagnie.id === etat.compagnieDuGroupe ? {
+    compagnies: compagnies.map((compagnie) => (compagnie.reserve.some((m) => m.sejoursPasses && servicesParMembre.has(m.heros.id)) ? {
       ...compagnie,
       reserve: compagnie.reserve.map((membre) => {
         if (!membre.sejoursPasses) return membre;
         const services = servicesParMembre.get(membre.heros.id);
+        if (!services) return membre;
         const { sejoursPasses, ...membreCourant } = membre;
         const restants = sejoursPasses.filter((sejour) => sejourEnAttente(
           sejour, Math.max(last, today), aubeTraitee, !membre.heros.dead && !!services?.get(sejour)?.couchage,

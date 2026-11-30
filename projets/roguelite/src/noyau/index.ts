@@ -21,7 +21,6 @@ export {
   reserveDuGroupe,
   refusEmplacementDeMain,
   refusDeRenouvelerLeReposDuLieu,
-  etatInitialDuJeu,
   previsualiserLeTest,
   probabiliteDeReussite,
   formatMoney,

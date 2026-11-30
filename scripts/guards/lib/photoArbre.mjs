@@ -3,10 +3,11 @@ import { createHash } from 'node:crypto'
 import { lstatSync, readFileSync, readlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { cheminAbsent, listerArbre } from './lister.mjs'
+import { porteDeTousLesProjets } from './porteDesProjets.mjs'
 
 export function photoArbre(racine) {
   try {
-    const etat = etatDeLArbre(depotDe(racine), { ignores: true, strict: true })
+    const etat = etatDeLArbre(depotDe(racine, { porte: porteDeTousLesProjets }), { ignores: true, strict: true })
     const empreintes = {}
     for (const entree of etat) for (const chemin of entree.chemins) {
       if (chemin.split('/').includes('node_modules')) continue
@@ -14,7 +15,7 @@ export function photoArbre(racine) {
       let statut
       try { statut = lstatSync(cible) } catch (e) { if (cheminAbsent(e)) continue; throw e }
       const fichiers = statut.isDirectory()
-        ? listerArbre(cible, { descendre: (rel) => !rel.split('/').includes('node_modules') }).map((rel) => join(chemin, rel).replace(/\\/g, '/'))
+        ? listerArbre(cible, { porte: porteDeTousLesProjets, descendre: (rel) => !rel.split('/').includes('node_modules') }).map((rel) => join(chemin, rel).replace(/\\/g, '/'))
         : [chemin]
       for (const fichier of fichiers.sort()) {
         const s = lstatSync(join(racine, fichier))

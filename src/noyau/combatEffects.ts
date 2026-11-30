@@ -1497,7 +1497,7 @@ function testeursAdmis(s: EtatDeJeu, test: FlowTest, cc: ConditionCtx): string[]
   // lecture déclarée : la `gate` d'un Test de scène se juge par héros, chacun par `resoudreFlowTest` (MDG 15 l.197)
   if (!test.gate && !test.testeur) return undefined;
   return s.party.filter((h) => !h.dead && (!test.testeur || h.id === test.testeur)
-    && (!test.gate || resoudreFlowTest(test, { cc: ccDuTesteur(cc, h) }).joue)).map((h) => h.id);
+    && resoudreFlowTest(test, { cc: ccDuTesteur(cc, h) }).joue).map((h) => h.id);
 }
 
 /** Le contexte de Condition réduit à UN testeur : groupe et cible, lui seul. MDG 15 l.197 */
