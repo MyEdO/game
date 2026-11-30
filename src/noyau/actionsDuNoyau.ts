@@ -20,7 +20,7 @@ import type {
   IdDActivite, IdDObjetDuCatalogue, IdDApparence, IdDeTalent, IdDeCarriere, IdDeCreneau,
   IdDeCompetenceOuDeTalent, IdDActionDEntite, IdDEchoppeDuLieu, IdDHebergementDuLieu, IdDeRoute,
   IdDeModeDeVoyage, IdDeRoleABord, IdDeStation, IdDePoste, IdDeTraitNaval, IdDeCompetence, IdDAttaque, IdDeManoeuvre,
-  IdDObjetRamassable,
+  IdDObjetRamassable, IdDeRangeeDeSite, IdDeFouille,
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
 import type { RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
@@ -288,6 +288,13 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  coûte la maison `fouille-piece-minutes` une fois par geste (LDB 12 l.200). Refus DIT hors exploration,
    *  en dialogue, sans meneur debout, hors de toute pièce. */
   fouillerLaPiece: () => void;
+  /** Entre sur un site : la rangée désignée de la table des sites (destination connue, Lustria 84 l.9), sinon celle que
+   *  tire son dé plus `modificateur` (Lustria 84 l.11) ; `surPiste`, le groupe suit la piste d'une autre expédition
+   *  (Lustria 84 l.44). Refusé et dit par `refusDEntrerAuSite` (`noyau/sites.ts`). */
+  entrerAuSite: (rangee?: IdDeRangeeDeSite, modificateur?: number, surPiste?: boolean) => void;
+  /** Le héros `heros` mène la fouille `fouille` du site où se tient le groupe (Lustria 84 l.44-51) ; refusé et dit par
+   *  `refusDeFouillerLeSite` (`noyau/sites.ts`). */
+  fouillerLeSite: (heros: IdDeHeros, fouille: IdDeFouille) => void;
   /** Marchand de LIEU (#369) — l'échoppe `echoppeId` du lieu où se tient le groupe (forgeron du hub de
    *  ville…) : même système marchand, keyé sur `placeServiceMerchantId` (`worldMap.ts`). */
   ouvrirLaBoutique: (echoppeId: IdDEchoppeDuLieu) => void;

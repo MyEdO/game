@@ -74,7 +74,7 @@ const metaDesChampsDuPreset = {
   variantesPieces: { label: 'Variantes des pièces', hint: 'Apparence d’une pièce portée ; absente, la pièce elle-même' },
   prises: { label: 'Objets tenus', hint: 'Objet tenu par chaque main' },
   apparencesObjets: { label: 'Apparences des objets', hint: 'Apparence d’un objet porté ; absente, sa forme' },
-  couleurs: { label: 'Couleurs', hint: 'Couleur du nuancier par emplacement de palette ; absente, la matière du modèle' },
+  couleurs: { label: 'Couleurs', hint: 'Couleur du nuancier par emplacement de palette ; absente, celle de la race de rendu, sinon la matière du modèle' },
   formesDeTete: { label: 'Formes de la tête', hint: 'Poids de 0 à 1 par forme de la tête ; absente, 0' },
 };
 

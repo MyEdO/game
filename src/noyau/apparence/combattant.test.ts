@@ -38,6 +38,9 @@ const BILLET = 'combattant-passage';
 const AMELIORATION = 'combattant-amelioration';
 const AUTRE_AMELIORATION = 'combattant-autre-amelioration';
 const TRAIT = 'combattant-trait-naval';
+const PEAU = 'combattant-peau' as Id<'material', 'couleur'>;
+const CHEVEUX = 'combattant-cheveux' as Id<'material', 'couleur'>;
+const AUTRE_TEINTE = 'combattant-autre-teinte' as Id<'material', 'couleur'>;
 const SOURCE = { book: 'combattant-livre', page: 1 };
 
 const gardeRobe = { type: 'garde-robe' } as const;
@@ -87,6 +90,11 @@ const cat = catalogueDeTest({
     { ...groupes, id: GROUPE_METAL, label: 'Métal de test', material: 'metal', couche: 1, seuil: 3, teinte: { id: TEINTE_METAL } },
   ],
   'mutations.json': [{ ...mutation, formesDeTete: { visage_inverse: 0.8 } }],
+  'materials.json': [
+    { id: PEAU, type: 'materials', domain: 'couleur', label: 'Peau de test', color: '#c8a07a' },
+    { id: CHEVEUX, type: 'materials', domain: 'couleur', label: 'Cheveux de test', color: '#5a3a24' },
+    { id: AUTRE_TEINTE, type: 'materials', domain: 'couleur', label: 'Autre teinte de test', color: '#20304a' },
+  ],
   'vehicles.json': [
     {
       id: COQUE, type: 'vehicles', label: 'Coque de test', source: SOURCE,
@@ -179,21 +187,20 @@ describe('porteeDuCombattant', () => {
     expect(pieces({ ...c, items: [armureDeCuir] }, cat).map((p) => p.teinte)).toEqual([TEINTE_CUIR, TEINTE_CUIR]);
   });
 
-  it('empile les couleurs de la race, de la créature puis de l’auteur et suit la priorité des sexes', () => {
-    const couleursDeRace = { peau: { id: 'peau-race' as Id<'material', 'couleur'> }, yeux: { id: 'yeux-race' as Id<'material', 'couleur'> } };
-    const yeuxDeCreature = { id: 'yeux-creature' as Id<'material', 'couleur'> };
+  it('résout en palette les couleurs de la race, de la créature puis de l’auteur, et suit la priorité des sexes (#5411)', () => {
+    const couleursDeRace = { peau: { id: PEAU }, cheveux: { id: CHEVEUX } };
     const autre = catalogueDeTest({
       ...cat,
       'raceAppearance.json': [{ ...entreeDe('raceAppearance', RACE, cat)!, couleurs: couleursDeRace }],
-      'creatures.json': [{ ...entreeDe('creatures', CREATURE, cat)!, appearance: { species: ESPECE_DE_RENDU, couleurs: { yeux: yeuxDeCreature }, sex: 'F' } }],
+      'creatures.json': [{ ...entreeDe('creatures', CREATURE, cat)!, appearance: { species: ESPECE_DE_RENDU, couleurs: { cheveux: { id: AUTRE_TEINTE } }, sex: 'F' } }],
     });
     const c = combattantDeTest({ creatureId: CREATURE, species: ESPECE_DE_RENDU });
     expect(porteeDuCombattant(c, cat)).toMatchObject({ sex: 'M' });
-    expect(porteeDuCombattant(c, cat)).not.toHaveProperty('couleurs');
-    expect(porteeDuCombattant(c, autre)).toMatchObject({ couleurs: { peau: couleursDeRace.peau, yeux: yeuxDeCreature }, sex: 'F' });
-    const peauDAuteur = { id: 'peau-auteur' };
-    const personnalise = { ...c, appearanceOverride: { couleurs: { peau: peauDAuteur }, sex: 'M' as const } };
-    expect(porteeDuCombattant(personnalise, autre)).toMatchObject({ couleurs: { peau: peauDAuteur, yeux: yeuxDeCreature }, sex: 'M' });
+    expect(porteeDuCombattant(c, cat)).not.toHaveProperty('palette');
+    expect(porteeDuCombattant(heros(), autre)!.palette).toEqual({ peau: '#c8a07a', cheveux: '#5a3a24' });
+    expect(porteeDuCombattant(c, autre)).toMatchObject({ palette: { peau: '#c8a07a', cheveux: '#20304a' }, sex: 'F' });
+    const personnalise = { ...c, appearanceOverride: { couleurs: { peau: { id: AUTRE_TEINTE } }, sex: 'M' as const } };
+    expect(porteeDuCombattant(personnalise, autre)).toMatchObject({ palette: { peau: '#20304a', cheveux: '#20304a' }, sex: 'M' });
     expect(porteeDuCombattant({ ...personnalise, appearance: { species: ESPECE_DE_RENDU as EspeceDApparence, sex: 'F' } }, autre)).toMatchObject({ sex: 'F' });
   });
 });
@@ -228,7 +235,7 @@ describe('vehiculeDuCombattant', () => {
     expect(porteeDuCombattant(c, cat)).toBeNull();
   });
 
-  it('dessine les postes qui ont un bord et une définition, dans leur ordre, avec leur teinte et les couleurs d’auteur', () => {
+  it('dessine les postes qui ont un bord et une définition, dans leur ordre, avec leur teinte et la palette d’auteur résolue', () => {
     const poste = (id: string, side?: FireArc): ShipPoste => ({ item: objet(id, { kind: 'distance' }), ...(side && { side }) });
     const teint = poste(ENGIN, 'tribord');
     teint.item.teinte = 'teinte-de-poste';
@@ -236,10 +243,10 @@ describe('vehiculeDuCombattant', () => {
     const c = combattantDeTest({
       creatureId: COQUE,
       postes: [teint, poste(ENGIN), anonyme, poste(ENGIN, 'proue'), poste(ENGIN, 'tribord')],
-      appearanceOverride: { couleurs: { bois: { id: 'bois-auteur' } } },
+      appearanceOverride: { couleurs: { bois: { id: AUTRE_TEINTE } } },
     });
     expect(vehiculeDuCombattant(c, 'SE', cat)).toMatchObject({
-      cap: 'SE', couleurs: { bois: { id: 'bois-auteur' } },
+      cap: 'SE', palette: { bois: '#20304a' },
       postes: [
         { definition: ENGIN, bord: 'tribord', teinte: 'teinte-de-poste' },
         { definition: ENGIN, bord: 'proue' },

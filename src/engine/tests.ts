@@ -522,6 +522,11 @@ export function slTier(sl: number): SLTier {
   return 'minime';
 }
 
+/** Le palier d'un jet de DR `sl` et de d100 `roll` (`null` : une résolution sans dé). LDB 12 l.127 */
+export function palierDuJet(sl: number, roll: number | null): SLTier {
+  return roll !== null && rule('test-critiques-doubles') && isDoubleRoll(roll) ? 'stupefiant' : slTier(sl);
+}
+
 /** « Succès Impressionnant ou mieux » (DR ≥ +4 sur une réussite, LDB 12 l.108/107). */
 export const isImpressiveSuccess = (success: boolean, sl: number): boolean => success && sl >= SL_IMPRESSIVE;
 /** « Échec Impressionnant ou pire » (DR ≤ -4 sur un échec, LDB 12 l.113/114). */

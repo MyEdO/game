@@ -4,26 +4,88 @@ import { CHAR_LABELS, type CharKey, type QualityInstance } from '../../../engine
 import { listeEt, t, type MsgKey } from '../../../i18n';
 import type { PlayerText } from '../../../i18n/playerText';
 import { garanti } from '../../../lib/garanti';
+import { estObjet } from '../../../lib/objet.mjs';
 import { dataLabel } from '../dataLabel';
 import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
 import { libelleDeLElement, lireCleDEspace, suivreLeChemin } from '../grammaire/cle-d-espace';
+import type { Avancement } from '../grammaire/avancement';
 import type { RefASpecialisation } from '../grammaire/ref';
 import type { ClasseDeQualite, DotationDePossession, Somme } from '../grammaire/reference';
 import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, type SourceDeSpecs } from '../grammaire/sourcesDeSpecs';
-import type { CountSpec } from '../grammaire/valeurs';
+import type { CountSpec, Sexe } from '../grammaire/valeurs';
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
-import { entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
+import { entreeBruteDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { estDotationDArgent, estMention, type BrancheDeDotation } from './objets';
+import type { SkillRef, TalentRef } from './refFormatLivre';
+
+/** Nature d'une entité dont l'ABSENCE est atteignable en jeu (#1906) : héros sorti du groupe, combattant
+ *  sorti du combat, lieu effacé de la carte, navire retiré du catalogue, saison sans fiche météo. */
+export type NatureAbsente = 'heros' | 'combattant' | 'objet' | 'lieu' | 'navire' | 'saison' | 'mois' | 'race' | 'carriere' | 'classe';
+/** Le libellé d'une entité résolue, ou son ABSENCE nommée en français de joueur par sa nature (#1906) —
+ *  jamais un littéral qui la masque. Une absence IMPOSSIBLE ne passe pas ici : elle lève. */
+export function libelleOuAbsence(e: { label: string } | undefined, nature: NatureAbsente, id: string): PlayerText {
+  return e ? dataLabel(e.label) : t(`absent.${nature}`, { id });
+}
 
 /** Le sigle du livre qui porte la source, ou son id si le catalogue ne le contient pas. */
 export function bookAbr(id: string | null | undefined, cat: Catalogue): PlayerText {
   return dataLabel(id ? entreeDe('books', id, cat)?.abbr : '', id ?? '');
 }
 
+export function charAbr(k: CharKey, cat: Catalogue): PlayerText {
+  const caracteristique = entreeDe('characteristics', k, cat);
+  const abr = caracteristique?.nature === 'roll' ? caracteristique.abr : undefined;
+  return dataLabel(abr, k);
+}
+
+/** LDB 62 l.7 */
+export function weaponGroupLabel(id: string | null | undefined, cat: Catalogue): PlayerText {
+  return dataLabel(id ? entreeBruteDe('weaponGroups', id, cat)?.label : '', id ?? '');
+}
+
+/** Choix d'AFFICHAGE masculin/féminin (source unique) : `labelF` si sexe F et disponible, sinon
+ *  `label`. Le sexe vit dans l'apparence cosmétique (`Combatant.appearance.sex`), jamais dans le moteur. */
+export function displayLabelForSex(sex: Sexe | undefined, label: string, labelF?: string): PlayerText {
+  return dataLabel(sex === 'F' && labelF ? labelF : label);
+}
+/** Ce qui porte le sexe d'un personnage : son apparence résolue (héros), celle que pose l'auteur (`appearanceOverride`),
+ *  sa fiche du bestiaire. */
+export interface PorteurDeSexe { readonly appearance?: { readonly sex?: Sexe }; readonly appearanceOverride?: { readonly sex?: Sexe }; readonly creatureId?: string }
+/** LE sexe d'un personnage, source unique du nom, du corps et du libellé de Carrière (#3724) : celui de son apparence
+ *  résolue, sinon celui que pose l'auteur, sinon celui de sa fiche du bestiaire. */
+export function sexeDuPorteur(c: PorteurDeSexe, cat: Catalogue): Sexe | undefined {
+  return c.appearance?.sex ?? c.appearanceOverride?.sex ?? entreeBruteDe('creatures', c.creatureId, cat)?.appearance?.sex;
+}
+/** Libellé de Carrière à AFFICHER pour un personnage (forme féminine si sexe F). Bord UI — le
+ *  retour est du texte d'affichage, JAMAIS une clé. */
+export function careerLabelFor(c: { career?: string } & PorteurDeSexe, cat: Catalogue): PlayerText {
+  const career = entreeBruteDe('careers', c.career, cat);
+  if (!career) return dataLabel(c.career);
+  return displayLabelForSex(sexeDuPorteur(c, cat), career.label, career.labelF);
+}
+
 /** Le libellé d'authoring qui distingue deux entrées homonymes par le sigle de leur livre. */
 export function libelleDAuteur(entree: { readonly label: string; readonly source?: { readonly book: string } | undefined }, cat: Catalogue): PlayerText {
   const label = dataLabel(entree.label);
   return entree.source ? t('ref.libelleAvecSigle', { label, sigle: bookAbr(entree.source.book, cat) }) : label;
+}
+
+/**
+ * Libellé GÉNÉRIQUE d'une entrée de dataset : le `CodexItem.label` du registre du Codex, et le nom
+ * courant de l'entrée éditée à l'atelier, qui la refuse vide (`validateEntry`). Précédence
+ * `label → id`. Mesuré sur les 2 racines (`src/data`, `src/scenes`) : aucune entrée de premier niveau
+ * ne porte `key` ni `name` (#1467 L1b V-P1).
+ * EXCEPTION careerLevels : le libellé de niveau (« Recrue ») revient sur plusieurs carrières et
+ * n'identifie rien seul → composite carrière + niveau.
+ */
+export function entryKey(e: Record<string, unknown>, cat: Catalogue): PlayerText {
+  const carriere = estObjet(e.career) ? e.career.id : undefined;
+  if (typeof carriere === 'string' && typeof e.level === 'number') {
+    const libelleDeCarriere = entreeDe('careers', carriere, cat)?.label ?? carriere;
+    const prefixe = `${libelleDeCarriere} · N${e.level}`;
+    return dataLabel([prefixe, e.label].join(' ').trim());
+  }
+  return dataLabel(String(e.label ?? e.id ?? ''));
 }
 
 type SpecEntry = NonNullable<EntreeDuDataset<'skills'>['specs']>[number];
@@ -89,6 +151,18 @@ export function refLabel(category: string, ref: RefASpecialisation, repli: strin
   return ref.spec ? t('ref.auChoix', { base, mot: specLabel(category, ref.id, ref.spec, cat) }) : base;
 }
 
+export function skillRefLabel(ref: SkillRef, cat: Catalogue): PlayerText {
+  return dataLabel(refLabel('skills', ref, undefined, cat) + ' ' + ref.value);
+}
+
+export function talentRefLabel(ref: TalentRef, cat: Catalogue): PlayerText {
+  return dataLabel(refLabel('talents', ref, undefined, cat) + (ref.times && ref.times > 1 ? ` ${ref.times}` : ''));
+}
+
+export function skillInstanceLabel(s: { id: string; spec?: string }, cat: Catalogue): PlayerText {
+  return refLabel('skills', { id: s.id, spec: s.spec }, undefined, cat);
+}
+
 export function choixLabel(category: string, id: string, choix: NonNullable<RefASpecialisation['choix']>, cat: Catalogue): PlayerText {
   const base = refLabel(category, { id }, undefined, cat);
   if (choix === 'toutes') return t('ref.auChoix', { base, mot: t('ref.motToutes') });
@@ -128,6 +202,16 @@ export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | 
 /** Libellé d'un nœud `{ pick, of }` (`Parmi`) aux libellés d'options `options` : « 2 parmi : a, b », ou « a ou b ». */
 export function libelleDuParmi(pick: number, options: PlayerText[]): PlayerText {
   return pick > 1 ? dataLabel(t('ref.parmi', { n: pick }) + ' ' + options.join(', ')) : ouListe(options);
+}
+
+/** EMPLACEMENT d'avancement (espèce/carrière) : un espace de CHOIX, pas une instance résolue — la
+ *  composition de la grammaire (`schemas/grammaire/avancement.ts`), au type de sa sortie : Compétence ou Talent. */
+export type AdvancementRef = Avancement<'skill'> | Avancement<'talent'>;
+
+export function advancementLabel(category: string, a: AdvancementRef, cat: Catalogue): PlayerText {
+  if ('id' in a) return refLabel(category, a, undefined, cat);
+  if ('of' in a) return libelleDuParmi(a.pick, a.of.map((x) => advancementLabel(category, x, cat)));
+  return a.pick === 1 ? t('ref.talentAleatoire') : t('ref.talentsAleatoires', { n: a.pick });
 }
 
 /** Clé du libellé d'un emplacement « Atouts au choix », par classe de qualité. */

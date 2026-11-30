@@ -297,6 +297,8 @@ const doc = document(
     gatedByRule: ref('regleOptionnelle').optional(),
     /** LDB 63 l.97 ; #4208 */
     remplace: refs('weaponGroup', { sousListe: 'armour' }).optional(),
+    /** Lustria 85 l.23-51 */
+    consequences: refs('regle', { min: 1 }).optional(),
   },
   {
     ...metaDesChamps(profilDArmeDeCatalogueSchema, { exigees: true }),
@@ -386,6 +388,7 @@ const doc = document(
       hint: 'Licence dont la Guilde émettrice est identifiée',
     },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’objet n’est en vente que si cette règle optionnelle est active' },
+    consequences: { label: 'Conséquences du pillage', hint: 'Les règles que déclenche la prise de l’objet sur un site fouillé' },
     remplace: {
       label: 'Types d’armure remplacés',
       hint: 'Quand sa règle est active, cette armure remplace en vente les pièces de ces types',
