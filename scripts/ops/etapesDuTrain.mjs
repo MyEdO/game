@@ -327,8 +327,8 @@ function issueDeBranche(ci, pr, tete) {
  * celui de la PR, et une fusion d'`origin/main` rejouerait le même arbre en file. Elle n'est attribuée que
  * si `G^1`, le premier parent de son commit de file, est dans `origin/main` ; sinon GitHub reconstruit
  * l'entrée (`managing-a-merge-queue.md` l.104-109) et on attend. Des jobs illisibles se NOMMENT. Une course
- * de file EN VOL se juge sur ses jobs déjà conclus (#4197). Une course de file ANNULÉE se redemande sur la
- * même tête (#2392) ; `ecartees` : les courses terminées avant la demande (`coursesDeFileTerminees`).
+ * de file EN VOL ou ANNULÉE se juge sur ses jobs déjà conclus (#4197) : annulée sans job rouge, elle se redemande
+ * sur la même tête (#2392) ; `ecartees` : les courses terminées avant la demande (`coursesDeFileTerminees`).
  * @returns {{attendre:true, dit:string}|{redemander:true, raison:string}|{rouge:true, raison:string}}
  */
 function causeDEjection(ctx, pr, tete, ecartees, sortieDeFile) {

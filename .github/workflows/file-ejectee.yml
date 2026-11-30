@@ -4,6 +4,7 @@ name: File éjectée
 # ses jobs restants tiennent les runners qu'attendent les entrées reconstruites derrière elle (#5041). Ce workflow
 # annule cette course à la sortie de file (scripts/ops/annuler-course-ejectee.mjs). Une PR fusionnée sort aussi de
 # la file, sa course déjà conclue : rien ne s'annule. Le script se lit sur `main`, jamais sur la ref de la PR.
+# Angle mort : GitHub ne lance aucun workflow `pull_request` sur une PR en conflit, dont la course court alors.
 on:
   pull_request:
     types: [dequeued]
@@ -30,6 +31,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR: ${{ github.event.pull_request.number }}
+          RUN_ID: ${{ github.run_id }}
         run: node scripts/ops/annuler-course-ejectee.mjs
 
       # Ce workflow n'a pas de porte : il se NOMME en rougissant — registre scripts/gates/workflowsDuDepot.mjs
