@@ -12,6 +12,11 @@ const OPS_DU_NAVIRE = ['shipMorale', 'manann', 'shipCritical', 'navireMod', 'met
 export type OpDuNavire = Extract<GameOp, { op: (typeof OPS_DU_NAVIRE)[number] }>;
 export const estOpDuNavire = (o: GameOp): o is OpDuNavire => (OPS_DU_NAVIRE as readonly string[]).includes(o.op);
 
+/** Les ops d'INTERMÈDE : jouées sur l'état de l'intermède en cours (`noyau/opsDuMonde.ts`), inertes dans `applyOps`. LDB 22 */
+const OPS_D_INTERMEDE = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire'] as const satisfies readonly GameOp['op'][];
+export type OpDIntermede = Extract<GameOp, { op: (typeof OPS_D_INTERMEDE)[number] }>;
+export const estOpDIntermede = (o: GameOp): o is OpDIntermede => (OPS_D_INTERMEDE as readonly string[]).includes(o.op);
+
 /** Op de la BOURSE DU GROUPE (`money` à `groupe`) : résolue une fois par la feuille de scène qui la porte
  *  (Effet `ops`, `noyau/combatEffects.ts`), inerte dans `applyOps`. */
 export const estOpDeLaBourseDuGroupe = (o: GameOp): o is Extract<GameOp, { op: 'money' }> => o.op === 'money' && o.groupe === true;

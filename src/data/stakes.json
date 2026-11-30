@@ -2186,7 +2186,10 @@
     "cascade": "combat",
     "template": "Avant de choisir vos Activités, lancez d'abord 1d100 sur le tableau des Événements ci-après. Certains Événements n'affecteront que vous, alors que d'autres concerneront le groupe tout entier.",
     "form": "verbatim",
-    "entryCategory": "interludeEvents",
+    "rule": {
+      "id": "evenements-d-intermede",
+      "type": "regle"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 192,

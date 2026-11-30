@@ -11,7 +11,7 @@ import { createHero } from '../engine/character';
 import { refusDeRevenus } from './verdictsDInterlude';
 import { pratiquer } from './interlude.testkit';
 
-/** d100 de « Répression du crime » (`interludeEvents.json`, 19-21) : Revenus bloqués aux roublards. */
+/** d100 de « Répression du crime » (Tableau des Événements, `tables.json`, 19-21) : Revenus bloqués aux roublards. */
 const REPRESSION_DU_CRIME = 20;
 
 /** Un banc sur un interlude d'une semaine dont l'Événement est tombé à `REPRESSION_DU_CRIME`. */

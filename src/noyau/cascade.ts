@@ -255,7 +255,7 @@ export interface TableStepDef {
    *  libellé de fourchette — toute implémentation doit rester correcte sans `ctx`. */
   lines: (effectiveRoll: number, ctx?: TableStepCtx) => string[];
   /** Catégorie Codex où vivent les LIGNES de cette table (`criticalsTete`, `mutations`,
-   *  `interludeEvents`…). Déclarée ICI parce que la table est le seul endroit qui la connaisse : un
+   *  `artilleryMisfire`…). Déclarée ICI parce que la table est le seul endroit qui la connaisse : un
    *  même `kind` d'étape tire sur N tables (une Blessure critique se joue sur celle de SA
    *  Localisation). C'est elle qui fait DESCENDRE l'enjeu à la ligne jouée après le tirage
    *  (`stakeAtTableRow`) ; absente, l'enjeu reste au foyer du `kind`. */

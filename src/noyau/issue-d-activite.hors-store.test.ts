@@ -25,7 +25,7 @@ function revenusAuDe(valeur: number, extenue: number, de: number) {
   banc.getState().ouvrirLInterlude(3);
   draineCascade(banc.getState);
   const itl = banc.getState().interlude!;
-  itl.perHero[h.id] = { ...itl.perHero[h.id], fx: undefined, left: 3 };
+  itl.perHero[h.id] = { ...itl.perHero[h.id], modificateurs: undefined, left: 3 };
   banc.setState({ interlude: { ...itl } });
   pratiquer(banc.getState, h.id, 'revenus');
   banc.getState().jetLancer('activite');

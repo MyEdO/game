@@ -17,7 +17,7 @@ import { interludeEnVue } from './interludeEnVue';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { bankPayout, craftCatalog, entrainementOptions, cleDEntrainement, learnableTalents, orderCatalog } from '../engine/activities';
 import { fromBrass } from '../engine/money';
-import { interludeEventFor } from '../data/interludeEvents';
+import { evenementDuJet } from './verdictsDInterlude';
 import { ACTIVITIES } from '../data';
 import { fenetreADessiner } from '../hote/gestes';
 
@@ -96,7 +96,7 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
     const h = banc.getState().party[0];
     const roll = banc.getState().interlude!.perHero[id].eventRoll!;
     expect(vue().bourse, 'la bourse en Money').toEqual(bourseOf(h));
-    expect(vue().evenement, 'l’Événement de la période').toEqual({ id: interludeEventFor(roll).id, nom: interludeEventFor(roll).label });
+    expect(vue().evenement, 'l’Événement de la période').toEqual({ id: evenementDuJet(roll).id, nom: evenementDuJet(roll).label });
     const commande = vue().activites.find((a) => a.id === 'order')!;
     expect(commande.gestes.map((g) => [g.libelle, g.cout]), 'chaque objet nommé seul, son prix à part').toEqual(orderCatalog().map((o) => [o.label, { prix: fromBrass(o.priceBrass) }]));
   });

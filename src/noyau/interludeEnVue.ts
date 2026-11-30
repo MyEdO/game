@@ -13,11 +13,10 @@ import type { Combatant } from '../engine/types';
 import { bankPayout, orderCatalog, type GenreDeDepot } from '../engine/activities';
 import { bourseOf } from '../engine/bourse';
 import { formatMoney, fromBrass, PA_PER_SC, toBrass, type Money } from '../engine/money';
-import { interludeEventFor } from '../data/interludeEvents';
 import { interludeCatalog, type BankDeposit } from './interludeFlow';
 import { refusDePrepaDeBataille } from './massBattleFlow';
 import {
-  devisDeDepot, refusDAcquitterUneFaveur, refusDActivite, refusDeCommande, refusDeRetrait,
+  devisDeDepot, evenementDuJet, refusDAcquitterUneFaveur, refusDActivite, refusDeCommande, refusDeRetrait, TABLEAU_DES_EVENEMENTS,
 } from './verdictsDInterlude';
 import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre, type CoutDeLaValeur } from './choixDeFenetre';
 import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
@@ -145,8 +144,8 @@ export function libelleDuDepot(d: DepotEnVue): string {
 
 /** L'Événement de la période que tire le dé `jet`. LDB 22 l.5 */
 const evenementDe = (jet: number): { id: string; nom: string } => {
-  const e = interludeEventFor(jet);
-  return { id: e.id, nom: e.label };
+  const e = evenementDuJet(jet);
+  return { id: garanti(e.id, TABLEAU_DES_EVENEMENTS, 'id de rangée'), nom: e.label ?? '' };
 };
 
 /** L'interlude qui tient la main (`fenetreDuJeu`) ; `null` hors interlude, ou quand une autre fenêtre tient la main (le

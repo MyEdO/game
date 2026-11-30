@@ -14,6 +14,7 @@ import { t } from '../i18n';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refusDeRompreUneFaveur, refuseSi } from './verrousDeFiche';
 import { refusDAcquitterUneFaveur } from './verdictsDInterlude';
+import { depenserDesActivites } from './opsDIntermede';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 
 /** Crée une Faveur — primitive de création UNIQUE (contrepartie d'Activité/événement du Tableau,
@@ -43,8 +44,7 @@ export function settleFavorActivity(get: Get, set: Set, heroId: string, favorId:
       ? (get().favors ?? []).filter((f) => f.id !== favorId)
       : (get().favors ?? []).map((f) => (f.id === favorId ? { ...f, progress } : f)),
   });
-  itl.perHero[heroId] = { ...st, left: st.left - 1, favorProgress: [...(st.favorProgress ?? []), favorId] };
-  set({ interlude: { ...itl } });
+  depenserDesActivites(get, set, heroId, 1, { favorProgress: [...(st.favorProgress ?? []), favorId] });
   get().ecrireAuJournal(ligneDeTexte(done
     ? t('favor.settled', { name: nomDe(h), level: favor.level, owedTo: favor.owedTo })
     : t('favor.progressed', { name: nomDe(h), level: favor.level, owedTo: favor.owedTo, progress, required })));

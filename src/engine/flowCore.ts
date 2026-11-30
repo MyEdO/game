@@ -41,6 +41,7 @@ import { groupMatch } from './groups';
 import {
   estOpDAttaquesSubies,
   estOpDeLaBourseDuGroupe,
+  estOpDIntermede,
   estOpDuMarche,
   estOpDuNavire,
   estOpDuPaiementEnObjets,
@@ -598,8 +599,9 @@ const HOOK_BACKED_OPS = new Set(['grantFreeAttack', 'interruptFocus', 'breakBlad
 
 /** Op IMPURE : de `HOOK_BACKED_OPS`, de NAVIRE (`estOpDuNavire`), résolue sur la cible `navire` par
  *  `noyau/navireOps.ts`, de la BOURSE DU GROUPE (`estOpDeLaBourseDuGroupe`), du MARCHÉ D'UN PORT
- *  (`estOpDuMarche`), du PAIEMENT EN OBJETS (`estOpDuPaiementEnObjets`) ou des ATTAQUES SUBIES (`estOpDAttaquesSubies`) — `applyOps` les laisse toutes inertes. */
-const estOpImpure = (o: GameOp): boolean => HOOK_BACKED_OPS.has(o.op) || estOpDuNavire(o) || estOpDeLaBourseDuGroupe(o) || estOpDuMarche(o) || estOpDuPaiementEnObjets(o) || estOpDAttaquesSubies(o);
+ *  (`estOpDuMarche`), du PAIEMENT EN OBJETS (`estOpDuPaiementEnObjets`), d'INTERMÈDE (`estOpDIntermede`) ou des ATTAQUES SUBIES
+ *  (`estOpDAttaquesSubies`) — `applyOps` les laisse toutes inertes. */
+const estOpImpure = (o: GameOp): boolean => HOOK_BACKED_OPS.has(o.op) || estOpDuNavire(o) || estOpDeLaBourseDuGroupe(o) || estOpDuMarche(o) || estOpDuPaiementEnObjets(o) || estOpDIntermede(o) || estOpDAttaquesSubies(o);
 
 /** Le Flow porte-t-il une op IMPURE (cf. `estOpImpure`) ? Si oui, son exécution ne passe jamais par
  *  `runPureFlowLines`, qui l'avalerait. */

@@ -2859,6 +2859,30 @@
     }
   },
   {
+    "id": "evenements-d-intermede",
+    "type": "regles",
+    "label": "Événements (Entre deux aventures)",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "evenements",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bebb0aacaae48601"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 192,
+      "note": "LDB 22 l.5"
+    }
+  },
+  {
     "id": "disponibilite-des-biens",
     "type": "regles",
     "label": "Disponibilité des biens",

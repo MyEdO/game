@@ -14,7 +14,9 @@ import {
   levelsForCareer,
   refLabel,
 } from '../data';
-import { interludeEventFor, type InterludeEventFx } from '../data/interludeEvents';
+import { effectTableDie, findEffectTableById } from '../data/effectTables';
+import { facesDuDe, findTableEntry } from '../engine/tables';
+import type { ModificateurDIntermede } from './opsDIntermede';
 import { t, type MsgKey } from '../i18n';
 import type {
   IdDActivite, IdDeDepot, IdDeQualiteDArtisanat, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue,
@@ -90,59 +92,66 @@ export function refusDeRetrait(s: EtatDeDepot, depotId: IdDeDepot): string | nul
 /** L'Activité de Mécénat, variante d'Opération bancaire. ACE 12 l.45-49 */
 const activiteDeMecenat = (): ActivityDef | undefined => ACTIVITIES.find((a) => a.resolver === 'mecenat');
 
-/** Classe du héros, `id` STABLE (`ClassData.id`) — les événements visent une Classe par id
- *  (`revenueClasses`/`revenueBlockedClasses`, eux aussi en id). Carrière → id de classe. */
+/** Classe du héros, `id` STABLE (`ClassData.id`) — les ops d'intermède visent une Classe par id. */
 export function heroClass(h: Combatant): string {
   return findCareerById(h.career ?? '')?.class.id ?? '';
 }
 
-/** Libellé de l'Événement d'un héros — appelé sous une garde `fx` (le dé et `fx` sont écrits ENSEMBLE
- *  au dénouement) ; sans dé, il se tait au lieu de nommer la première ligne du tableau. */
+/** Le Tableau des Événements (`tables.json`), tiré une fois par héros. LDB 22 l.5 */
+export const TABLEAU_DES_EVENEMENTS = 'tableau-des-evenements';
+
+/** Le Tableau des Événements, lu à l'appel (une édition au Codex s'y voit). */
+export const tableauDesEvenements = () => garanti(findEffectTableById(TABLEAU_DES_EVENEMENTS), TABLEAU_DES_EVENEMENTS, 'table d’effets');
+
+/** La rangée du Tableau des Événements atteinte par le jet `jet`, borné aux faces de son dé. LDB 22 l.5 */
+export function evenementDuJet(jet: number) {
+  return findTableEntry(tableauDesEvenements().entries, Math.max(1, Math.min(facesDuDe(effectTableDie(TABLEAU_DES_EVENEMENTS)), jet)));
+}
+
+/** Libellé de l'Événement d'un héros ; sans dé, il se tait au lieu de nommer la première ligne du tableau. */
 export const eventLabelOf = (st: { eventRoll?: number }): string =>
-  st.eventRoll == null ? t('if.eventGeneric') : interludeEventFor(st.eventRoll).label;
+  st.eventRoll == null ? t('if.eventGeneric') : evenementDuJet(st.eventRoll).label ?? t('if.eventGeneric');
 
-/** Un Événement de la période qui vaut pour un héros : son id, son libellé et ses effets. */
-export interface EffetDeLaPeriode { id: string; label: string; fx: InterludeEventFx }
+/** Le libellé de la rangée qui a posé le modificateur `m`. */
+export const libelleDuModificateur = (m: ModificateurDIntermede): string =>
+  (m.source && tableauDesEvenements().entries.find((r) => r.id === m.source)?.label) || t('if.eventGeneric');
 
-/** Les Événements de la période qui valent pour le héros : le sien, puis chaque Événement de groupe
- *  (`partyWide`) tiré par un participant, une fois par Événement. LECTEUR UNIQUE des effets d'Événement.
- *  LDB 22 l.5 */
-export function effetsDeLaPeriode(s: Pick<Jeu, 'interlude'>, heroId: string): EffetDeLaPeriode[] {
+/** Les modificateurs de la période qui valent pour le héros : les siens, puis ceux du groupe. LECTEUR UNIQUE de l'état
+ *  posé par les ops d'intermède. LDB 22 l.5 */
+export function modificateursDe(s: Pick<Jeu, 'interlude'>, heroId: string): ModificateurDIntermede[] {
   const itl = s.interlude;
   const propre = itl?.perHero[heroId];
-  if (!itl || !propre) return [];
-  const vus = new Set<string>();
-  const effets: EffetDeLaPeriode[] = [];
-  for (const [tireur, st] of [[heroId, propre] as const, ...Object.entries(itl.perHero).filter(([id]) => id !== heroId)]) {
-    if (!st.fx || (tireur !== heroId && !st.fx.partyWide)) continue;
-    const id = st.eventRoll == null ? `sans-de-${tireur}` : interludeEventFor(st.eventRoll).id;
-    if (vus.has(id)) continue;
-    vus.add(id);
-    effets.push({ id, label: eventLabelOf(st), fx: st.fx });
-  }
-  return effets;
+  return itl && propre ? [...(propre.modificateurs ?? []), ...(itl.modificateurs ?? [])] : [];
 }
 
-/** Les Événements de la période qui modifient les Revenus du héros (`revenuePct`, Classe visée), et leur
- *  pourcentage cumulé : chacun vise le gain de base, ils s'additionnent. LDB 22 l.40, l.44, l.83, l.91 */
-export function revenusDeLaPeriode(s: EtatDInterlude, heroId: string): { effets: EffetDeLaPeriode[]; pct: number } {
+/** Les modificateurs d'un genre `op` qui valent pour le héros. */
+function modificateursDuGenre<K extends ModificateurDIntermede['op']>(s: Pick<Jeu, 'interlude'>, heroId: string, op: K): Extract<ModificateurDIntermede, { op: K }>[] {
+  return modificateursDe(s, heroId).filter((m): m is Extract<ModificateurDIntermede, { op: K }> => m.op === op);
+}
+
+/** Le modificateur vise-t-il la Classe du héros (sans `classes`, toutes) ? */
+const viseLaClasse = (m: { classes?: readonly string[] }, h: Combatant): boolean => !m.classes || m.classes.includes(heroClass(h));
+
+/** Les modificateurs de Revenus de la période pour la Classe du héros, et leur pourcentage cumulé : chacun vise le gain
+ *  de base, ils s'additionnent. LDB 22 l.40, l.44, l.83, l.91 */
+export function revenusDeLaPeriode(s: EtatDInterlude, heroId: string): { effets: Extract<ModificateurDIntermede, { op: 'revenusDIntermede' }>[]; pct: number } {
   const h = s.party.find((x) => x.id === heroId);
-  const effets = h ? effetsDeLaPeriode(s, heroId).filter(({ fx }) => fx.revenuePct && (!fx.revenueClasses || fx.revenueClasses.some((c) => c === heroClass(h)))) : [];
-  return { effets, pct: effets.reduce((n, e) => n + e.fx.revenuePct!, 0) };
+  const effets = h ? modificateursDuGenre(s, heroId, 'revenusDIntermede').filter((m) => viseLaClasse(m, h)) : [];
+  return { effets, pct: effets.reduce((n, e) => n + e.pct, 0) };
 }
 
-/** Un Événement de la période bloque-t-il les Revenus pour la Classe du héros : la raison, ou `null`.
- *  Lu par la chronique ; le geste et l'écran lisent `refusDeRevenus`. LDB 22 */
+/** Un modificateur de la période interdit-il les Revenus à la Classe du héros : la raison, ou `null`. Lu par la
+ *  chronique ; le geste et l'écran lisent `refusDeRevenus`. LDB 22 l.32, l.64, l.72, l.111, l.123 */
 export function blocageDeRevenus(s: EtatDInterlude, heroId: string): string | null {
   const h = s.party.find((x) => x.id === heroId);
-  const bloquant = effetBloquantLesRevenus(s, heroId);
-  return h && bloquant ? t('if.incomeBlocked', { name: nomDe(h), event: bloquant.label }) : null;
+  const bloquant = h && modificateursDuGenre(s, heroId, 'revenusInterdits').find((m) => viseLaClasse(m, h));
+  return h && bloquant ? t('if.incomeBlocked', { name: nomDe(h), event: libelleDuModificateur(bloquant) }) : null;
 }
 
-/** L'Événement de la période qui interdit les Revenus à la Classe du héros, s'il en est un. LDB 22 */
-export function effetBloquantLesRevenus(s: EtatDInterlude, heroId: string): EffetDeLaPeriode | undefined {
-  const h = s.party.find((x) => x.id === heroId);
-  return h && effetsDeLaPeriode(s, heroId).find(({ fx }) => fx.revenueBlockedClasses?.some((c) => c === '*' || c === heroClass(h)));
+/** Les modificateurs de la période sur les sommes déposées en banque, et leur pourcentage cumulé. LDB 22 l.40 */
+export function depotsDeLaPeriode(s: Pick<Jeu, 'interlude'>, heroId: string): { effets: Extract<ModificateurDIntermede, { op: 'depotsDIntermede' }>[]; pct: number } {
+  const effets = modificateursDuGenre(s, heroId, 'depotsDIntermede');
+  return { effets, pct: effets.reduce((n, e) => n + e.pct, 0) };
 }
 
 /** Refus d'entreprendre les Revenus : celui de toute Activité, puis le blocage de l'Événement. Verdict
@@ -229,12 +238,11 @@ export type EtatDeDepot = EtatDInterlude & Pick<Jeu, 'lieu'>;
 export interface DevisDeDepot { refus: string | null; debite: number; depose: number }
 
 /** Devis d'un dépôt de `montantBrass` : le refus (Activité, Statut Bronze pour investir, lieu et mise
- *  minimale du Mécénat, bourse), la somme débitée, et celle RÉELLEMENT déposée après le `bankPct` de
- *  l'Événement. Devis UNIQUE de `bankDeposit` et du volet. LDB 23 l.164-170, LDB 22 l.40, ACE 12 l.49 */
+ *  minimale du Mécénat, bourse), la somme débitée, et celle RÉELLEMENT déposée après les modificateurs
+ *  de la période (`depotsDeLaPeriode`). Devis UNIQUE de `bankDeposit` et du volet. LDB 23 l.164-170, LDB 22 l.40, ACE 12 l.49 */
 export function devisDeDepot(s: EtatDeDepot, heroId: string, kind: GenreDeDepot, montantBrass: number): DevisDeDepot {
   const debite = Math.max(1, Math.floor(montantBrass));
-  // Les `bankPct` de la période s'additionnent sur la somme placée. LDB 22 l.40
-  const pct = effetsDeLaPeriode(s, heroId).reduce((n, { fx }) => n + (fx.bankPct ?? 0), 0);
+  const { pct } = depotsDeLaPeriode(s, heroId);
   const depose = pct ? Math.max(0, Math.floor((debite * (100 + pct)) / 100)) : debite;
   return { refus: refusDeDepot(s, heroId, kind, debite), debite, depose };
 }
@@ -652,27 +660,25 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture | null {
   };
 }
 
-/** Les pertes d'argent des Événements de la période, bourse par bourse, sur la bourse d'avant les
- *  Activités : les `moneyPct` qui valent pour le participant s'additionnent sur cette même assiette,
- *  plafonnés à la bourse. LDB 22 l.36, l.115 */
+/** Les pertes d'argent de la période, bourse par bourse, sur la bourse d'avant les Activités : les `perteDeBourse` qui
+ *  valent pour le participant s'additionnent sur cette même assiette, plafonnées à la bourse. LDB 22 l.36, l.115 */
 export function pertesDArgentDuTirage(s: Pick<Jeu, 'interlude' | 'party'>): { heroId: string; pct: number; brass: number }[] {
   const itl = s.interlude;
   if (!itl) return [];
   return s.party.flatMap((h) => {
     if (!itl.perHero[h.id]) return [];
-    const pct = Math.min(100, -effetsDeLaPeriode(s, h.id).reduce((n, { fx }) => n + (fx.moneyPct ?? 0), 0));
+    const pct = Math.min(100, modificateursDuGenre(s, h.id, 'perteDeBourse').reduce((n, m) => n + m.pct, 0));
     const brass = Math.floor((toBrass(bourseOf(h)) * pct) / 100);
     return pct > 0 && brass > 0 ? [{ heroId: h.id, pct, brass }] : [];
   });
 }
 
-/** Les Activités que les Événements de GROUPE de la période ôtent au participant (une par Événement) ;
- *  celles d'un Événement individuel sont ôtées au dé du héros. LDB 22 l.123 */
-export function activitesPerduesAuGroupe(s: Pick<Jeu, 'interlude'>, heroId: string): EffetDeLaPeriode[] {
-  return effetsDeLaPeriode(s, heroId).filter(({ fx }) => fx.partyWide && fx.loseActivity);
+/** Les modificateurs du budget d'Activités de la période pour le participant, appliqués au dénouement du tirage. LDB 22 l.52, l.87, l.123 */
+export function activitesDeLaPeriode(s: Pick<Jeu, 'interlude'>, heroId: string): Extract<ModificateurDIntermede, { op: 'activitesDIntermede' }>[] {
+  return modificateursDuGenre(s, heroId, 'activitesDIntermede');
 }
 
-/** Un Événement de la période exige-t-il que les dépôts en banque réputée vérifient leur faillite ? LDB 22 l.111 */
+/** Un modificateur de la période exige-t-il que les dépôts en banque réputée vérifient leur faillite ? LDB 22 l.111 */
 export function verificationDeFaillite(s: Pick<Jeu, 'interlude'>, heroId: string): boolean {
-  return effetsDeLaPeriode(s, heroId).some(({ fx }) => fx.bankCrashCheck);
+  return modificateursDuGenre(s, heroId, 'failliteBancaire').length > 0;
 }

@@ -317,17 +317,25 @@ const autresModsDAttribut = [
   variante('Chance', nommerChamps(z.strictObject({ ...champsDuModDAttribut, attr: z.literal('fortune') }), metaDuModDAttribut)),
   variante('Détermination', nommerChamps(z.strictObject({ ...champsDuModDAttribut, attr: z.literal('resolve') }), metaDuModDAttribut)),
 ] as const;
+/** Un modificateur EXÉCUTÉ peut valoir pour la prochaine aventure (`ActiveEffect` à `duration: { scale: 'adventure' }`,
+ *  purgé à l'ouverture de l'intermède suivant) ; un passif dure ce que dure son porteur. LDB 22 l.48 */
+const champsDuModExecute = { pourLaProchaineAventure: z.literal(true).optional() };
+const metaDuModExecute = { ...metaDuModDAttribut, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } };
+const autresModsDAttributExecutes = [
+  variante('Chance', nommerChamps(z.strictObject({ ...champsDuModDAttribut, ...champsDuModExecute, attr: z.literal('fortune') }), metaDuModExecute)),
+  variante('Détermination', nommerChamps(z.strictObject({ ...champsDuModDAttribut, ...champsDuModExecute, attr: z.literal('resolve') }), metaDuModExecute)),
+] as const;
 const formeDuModDesBlessures = { ...champsDuModDAttribut, attr: z.literal('wounds') };
 const modDesBlessuresPassifSchema = variante('Blessures', nommerChamps(
   z.strictObject(formeDuModDesBlessures),
   metaDuModDAttribut,
 ));
 const modDesBlessuresExecuteSchema = variante('Blessures', nommerChamps(
-  z.strictObject({ ...formeDuModDesBlessures, auTotal: z.literal(true).optional() }),
-  { ...metaDuModDAttribut, auTotal: { label: 'au total de Blessures' } },
+  z.strictObject({ ...formeDuModDesBlessures, ...champsDuModExecute, auTotal: z.literal(true).optional() }),
+  { ...metaDuModExecute, auTotal: { label: 'au total de Blessures' } },
 ));
 const modDAttributPassifSchema = z.discriminatedUnion('attr', [...autresModsDAttribut, modDesBlessuresPassifSchema]);
-const modDAttributExecuteSchema = z.discriminatedUnion('attr', [...autresModsDAttribut, modDesBlessuresExecuteSchema]);
+const modDAttributExecuteSchema = z.discriminatedUnion('attr', [...autresModsDAttributExecutes, modDesBlessuresExecuteSchema]);
 
 /** Le canal passif garde le diagnostic d’un marquage de Blessures au total au niveau du champ. */
 function cleRefuseeDuModPassif(valeur: unknown): CleRefusee | undefined {
@@ -669,6 +677,15 @@ const DECLARATIONS_D_OPS = {
   /** `payerEnObjets` — paiement en objets du groupe, tout ou rien : `count` unités du trapping `objet` prises dans les
    *  inventaires des héros (`payerEnObjets`, `noyau/bourseFlow.ts`). */
   payerEnObjets: nommerChamps(z.strictObject({ op: z.literal('payerEnObjets'), objet: objetDonneSchema, count: z.number().int().min(1) }), { op: { label: "opération"  }, objet: { label: "objet" }, count: { label: "nombre" } }),
+  /** Ops d'INTERMÈDE (`OPS_D_INTERMEDE`, `engine/faitsDOp.ts`) : jouées sur l'état de l'intermède en cours
+   *  (`noyau/opsDuMonde.ts`), pour le héros visé ou, à `groupe`, pour tous les participants. LDB 22 */
+  perteDeBourse: nommerChamps(z.strictObject({ op: z.literal('perteDeBourse'), pct: z.number().int().min(1).max(100), groupe: z.literal(true).optional() }), { op: { label: "opération" }, pct: { label: "part de la bourse perdue (%)" }, groupe: { label: "tout le groupe" } }),
+  revenusDIntermede: nommerChamps(z.strictObject({ op: z.literal('revenusDIntermede'), pct: z.number().int(), classes: refs('classe', { min: 1 }).optional(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, pct: { label: "variation des Revenus (%)" }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
+  revenusInterdits: nommerChamps(z.strictObject({ op: z.literal('revenusInterdits'), classes: refs('classe', { min: 1 }).optional(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
+  depotsDIntermede: nommerChamps(z.strictObject({ op: z.literal('depotsDIntermede'), pct: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, pct: { label: "variation des sommes déposées (%)" }, groupe: { label: "tout le groupe" } }),
+  activitesDIntermede: nommerChamps(z.strictObject({ op: z.literal('activitesDIntermede'), delta: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, delta: { label: "variation des Activités" }, groupe: { label: "tout le groupe" } }),
+  planquePillee: nommerChamps(z.strictObject({ op: z.literal('planquePillee') }), { op: { label: "opération" } }),
+  failliteBancaire: nommerChamps(z.strictObject({ op: z.literal('failliteBancaire') }), { op: { label: "opération" } }),
   /** Ops de NAVIRE (`OPS_DU_NAVIRE`, `engine/ops.ts`) : résolues sur la cible `navire` d'un EffectOp. */
   shipMorale: nommerChamps(z.strictObject({ op: z.literal('shipMorale'), delta: effetSigneSchema }), { op: { label: "opération"  }, delta: { label: "variation" } }),
   /** MDG 15 l.97–124 */
@@ -2081,6 +2098,13 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   castPenalty: 'Contrecoup d’incantation',
   money: 'Bourse personnelle (sous de cuivre, ±)',
   payerEnObjets: 'Payer en objets (groupe)',
+  perteDeBourse: 'Perte d’une part de la bourse (intermède)',
+  revenusDIntermede: 'Revenus de l’intermède (±%)',
+  revenusInterdits: 'Revenus interdits pendant l’intermède',
+  depotsDIntermede: 'Dépôts bancaires de l’intermède (±%)',
+  activitesDIntermede: 'Activités de l’intermède (±)',
+  planquePillee: 'Planque pillée',
+  failliteBancaire: 'Vérification de faillite bancaire',
   statusMod: 'Standing temporaire (prochaine aventure)',
   grantReverseToken: 'Jeton d’inversion (prochaine aventure)',
   castWard: 'Aura anti-Sort (Langue)',

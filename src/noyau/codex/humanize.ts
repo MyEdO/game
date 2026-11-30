@@ -573,7 +573,7 @@ export function humanizeOp(o: GameOp): string {
     case 'moveScale': return `${o.num === 1 && o.den === 2 ? t('codex.op.echelleDeMouvement.moitie') : t('codex.op.echelleDeMouvement', { num: o.num, den: o.den })}${pendant(o)}`;
     case 'moveMod': return t(o.mod >= 0 ? 'codex.op.modificateurDeMouvement.gagne' : 'codex.op.modificateurDeMouvement.subit', { mod: signe(o.mod) });
     case 'offTerrainMod': return t('codex.op.malusHorsTerrain');
-    case 'attrMod': return t('codex.op.modificateurDAttribut', { n: humanizeFormula(o.mod), attr: ATTR_LABEL[o.attr] });
+    case 'attrMod': return t('codex.op.modificateurDAttribut', { n: humanizeFormula(o.mod), attr: ATTR_LABEL[o.attr] }) + `${o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''}`;
     case 'maxWeaponHands': return `${t('codex.op.mainsDArmeMax', { n: o.hands })}${pendant(o)}`;
     case 'disarm': return t('codex.op.desarmement');
     case 'handGate': return t('codex.op.mainRequise');
@@ -653,6 +653,13 @@ export function humanizeOp(o: GameOp): string {
     case 'commission': return t('codex.op.commission', { valeur: montantEnSous(o.montant.brass) });
     case 'constructeurDEscale': return t('codex.op.constructeurDEscale', { competence: o.competence, duree: humanizeFormula(o.duree) });
     case 'rationsDEscale': return t('codex.op.rationsDEscale', { valeur: montantEnSous(o.montant.brass) });
+    case 'perteDeBourse': return t('codex.op.perteDeBourse', { pct: o.pct }) + porteeDIntermede(o);
+    case 'revenusDIntermede': return t('codex.op.revenusDIntermede', { sign: o.pct > 0 ? '+' : '', pct: o.pct, classes: classesVisees(o.classes) }) + porteeDIntermede(o);
+    case 'revenusInterdits': return t('codex.op.revenusInterdits', { classes: classesVisees(o.classes) }) + porteeDIntermede(o);
+    case 'depotsDIntermede': return t('codex.op.depotsDIntermede', { sign: o.pct > 0 ? '+' : '', pct: o.pct }) + porteeDIntermede(o);
+    case 'activitesDIntermede': return t('codex.op.activitesDIntermede', { sign: o.delta > 0 ? '+' : '', n: o.delta }) + porteeDIntermede(o);
+    case 'planquePillee': return t('codex.op.planquePillee');
+    case 'failliteBancaire': return t('codex.op.failliteBancaire');
     case 'marcheDuPort': return o.colonnes !== undefined
       ? t(o.colonnes === 'penurie' ? 'codex.op.marcheDuPort.penurie' : 'codex.op.marcheDuPort.saturation')
       : o.offre !== undefined
@@ -661,6 +668,13 @@ export function humanizeOp(o: GameOp): string {
   }
   return assertNever(o);
 }
+
+/** Les Classes visées par une op d'intermède, ou toutes. */
+const classesVisees = (classes: readonly string[] | undefined): string =>
+  (classes ? classes.map((id) => refLabel('classes', { id })).join(', ') : t('codex.op.toutesLesClasses'));
+
+/** La portée d'une op d'intermède : tout le groupe, en suffixe ; vide pour le seul héros visé. */
+const porteeDIntermede = (o: { groupe?: true }): string => (o.groupe ? t('codex.op.toutLeGroupe') : '');
 
 // ---------------------------------------------------------------------------
 // Flow

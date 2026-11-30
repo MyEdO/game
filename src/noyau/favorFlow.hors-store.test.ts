@@ -34,7 +34,7 @@ function openInterlude(heroId: string, left = 3, granted = left) {
   banc.getState().ouvrirLInterlude(1);
   draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
   const itl = banc.getState().interlude!;
-  itl.perHero[heroId] = { ...itl.perHero[heroId], fx: undefined, left, granted };
+  itl.perHero[heroId] = { ...itl.perHero[heroId], modificateurs: undefined, left, granted };
   banc.setState({ interlude: { ...itl } });
 }
 

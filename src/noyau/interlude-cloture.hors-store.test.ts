@@ -21,7 +21,7 @@ import type { Combatant } from '../engine/types';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
-/** Dés d'Événement choisis dans la donnée (`interludeEvents.json`). */
+/** Dés d'Événement choisis dans la donnée (Tableau des Événements, `tables.json`). */
 const SANS_EFFET = 1; // « Allié inculpé » : aucun effet chiffré
 const PREVOT = 22; // « Le Prévôt arrive »
 const KLEPTO = 83; // « Kleptomane »

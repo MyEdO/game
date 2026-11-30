@@ -1,0 +1,340 @@
+# Atlas RAW — Activités & Événements (Entre deux aventures)
+
+> Référentiel **autosuffisant** des règles du cœur **5e** (RAW), consolidé sur les livres autorisés, à usage
+> d'agent (répondre + auditer le code sans rouvrir les livres). Chaque règle cite `LIVRE NN l.X-Y`
+> (last-recours = la source). Abréviations : [`sources.md`](../sources.md). Index : [`00-index.md`](00-index.md).
+>
+> Rédigé pour #5277 ; chaque citation est recopiée de `Source/`.
+
+Cette fiche couvre le chapitre **Between Adventures** du CRB : le déroulé de *Downtime*, les deux tables d100 (**Regional Events**, **Character Events**), **Money to Burn**, le nombre d'Endeavours et ce qui le modifie, et chacun des Endeavours. La **dépense de PX** (coûts, cases de carrière, passage de niveau, changement de carrière, *Training*, *Unusual Learning*) a sa fiche [`avancement.md`](avancement.md) : elle n'est pas recopiée ici.
+
+Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en remet au GM est marqué **[au MJ]** et recevra un arbitrage.
+
+## Sommaire
+
+- [Cadre — Roleplaying Downtime](#cadre--roleplaying-downtime)
+- [DURING DOWNTIME — le déroulé](#during-downtime--le-déroulé)
+- [Spending XP — ce qui touche l'intermède](#spending-xp--ce-qui-touche-lintermède)
+- [REGIONAL EVENTS — table d100](#regional-events--table-d100)
+- [CHARACTER EVENTS — table d100](#character-events--table-d100)
+- [MONEY TO BURN](#money-to-burn)
+- [Nombre d'Endeavours et ce qui le modifie](#nombre-dendeavours-et-ce-qui-le-modifie)
+- [Duties & Responsibilities — Burdens of Power, Elves and Yenlui](#duties--responsibilities--burdens-of-power-elves-and-yenlui)
+- [Common Endeavours](#common-endeavours)
+- [Encadrés : CUSTOM GEAR, HARDLY WORKING, DO ME A FAVOUR!](#encadrés--custom-gear-hardly-working-do-me-a-favour)
+
+---
+
+## Cadre — Roleplaying Downtime
+
+Le chapitre décrit les événements entre deux aventures et les activités du temps mort (`CRB 044 l.9`). Il conseille de dépenser les PX, de changer ou d'avancer de carrière et de faire les longs achats entre les séances (`CRB 044 l.11`).
+
+> « The Between Adventures part of a game should be quickly resolved at the end of an adventure, or between the GM and each player individually, before the next adventure begins. » — `CRB 044 l.15`
+
+Le même paragraphe recommande de ne pas transformer Events et Endeavours en petites séances de jeu de rôle (`CRB 044 l.15`). C'est un conseil de table, sans mécanique.
+
+## DURING DOWNTIME — le déroulé
+
+Liste du livre, dans l'ordre (`CRB 044 l.17-26`) :
+
+| Ligne | Verbatim | Synthèse |
+|---|---|---|
+| `CRB 044 l.19` | « Characters recover all Wounds. » | Récupération de toutes les Wounds. |
+| `CRB 044 l.20` | « Players may spend XP to purchase Characteristics, Skills, and Talents. » | Dépense de PX, voir [`avancement.md`](avancement.md). |
+| `CRB 044 l.21` | « The GM rolls a Regional Event table to determine what's taking place in the world around the Characters. » | Un tirage Regional Event, fait par le GM **[au MJ : qui tire]**. Voir [REGIONAL EVENTS](#regional-events--table-d100). |
+| `CRB 044 l.22` | « Each player rolls a Character Event to find out what's happening to their Character during Downtime. » | Un Character Event par personnage. Voir [CHARACTER EVENTS](#character-events--table-d100). |
+| `CRB 044 l.23` | « Characters may purchase items and Trappings from shops before they undertake Endeavours. » | Achats en boutique **avant** les Endeavours. |
+| `CRB 044 l.24` | « Each Character engages in a variety of activities called Endeavours and resolves any matters that arise from their choices. » | Endeavours, voir [Common Endeavours](#common-endeavours). |
+| `CRB 044 l.25` | « Aside from money gained or saved due to Endeavours, all of the Characters' money is spent. » | Tout l'argent est perdu, sauf ce qu'apportent ou gardent les Endeavours. Voir [MONEY TO BURN](#money-to-burn). |
+| `CRB 044 l.26` | « Characters are then ready to start their next adventure. » | Fin du temps mort. |
+
+Le tirage du Character Event précède la dépense de l'argent de l'aventure passée (`CRB 047 l.93`). L'héritage de *Morr's Embrace* est reçu « before completing Endeavours » (`CRB 047 l.33`).
+
+## Spending XP — ce qui touche l'intermède
+
+Les PX se dépensent entre deux aventures (`CRB 045 l.5`). Le changement de carrière passe par l'Endeavour *Change Career* (`CRB 045 l.7`). Les règles d'*Advance Career* et de *Change Career* valent même sans le système d'Endeavours :
+
+> « Even if you are not using the Endeavour system, these rules still apply. » — `CRB 045 l.66`
+
+Le reste du chapitre 045 (table **ADVANCEMENT XP COSTS**, Talents, cases) est porté par [`avancement.md`](avancement.md) et n'est pas recopié ici.
+
+## REGIONAL EVENTS — table d100
+
+> « The GM should roll once on the Regional Event table to determine what's going on in the local area during the Characters' downtime. If there is some important event, local festival or misfortune, or a prominent piece of gossip doing the rounds that will be important to a future adventure, the GM can substitute that instead of rolling. » — `CRB 046 l.5`
+
+**[au MJ]** : le GM tire (`CRB 046 l.5`, `CRB 044 l.21`) ; « the GM can substitute that instead of rolling » (`CRB 046 l.5`).
+
+| d100 | Titre (verbatim) | Effet mécanique | Réf | Au MJ |
+|---|---|---|---|---|
+| 01–02 | Grand Procession | Les personnages voués au dieu honoré « may choose to make a single Test with Advantage during the next adventure ». | `CRB 046 l.7-9` | **[au MJ]** « a god of the Empire chosen by the GM » (`l.9`) |
+| 03–04 | Unusual Mercenaries | Formation à « any martial Skills or Talents, at a 20% reduction in costs », par *Training* ou *Unusual Learning*. Le texte ne définit pas « martial ». | `CRB 046 l.11-13` | — |
+| 05–07 | Auguries of the West Wind | « All Casting and Channelling Tests involving *Azyr* during the next adventure gain +1 SL. » | `CRB 046 l.15-17` | — |
+| 08–12 | Teacher, Teacher! | *Training* de cette Advanced Skill ouvert à tous ce Downtime, sans *Consult an Expert*. | `CRB 046 l.19-21` | **[au MJ]** « The GM chooses an Advanced Skill. » (`l.21`) |
+| 13–16 | The Doktor is In | « Scarce and Rare Herbs and Draughts (page 314) have their Availability improved by one step during this Downtime. » Amputations, extractions et coupes gratuites. | `CRB 046 l.23-25` | — |
+| 17–21 | Artisan Caravan | « All Tests taken as part of a *Crafting* Endeavour during this Downtime benefit from +2 SL. » | `CRB 046 l.27-29` | — |
+| 22–26 | Flowing Profit | « All Riverfolk make an additional 50% from any *Income* Endeavour pursued during this Downtime. » | `CRB 046 l.31-33` | — |
+| 27–30 | Opportunity Saunters Through | Classes Burgher et Peasant : +50 % sur *Income*. | `CRB 046 l.35-37` | — |
+| 31–35 | Festivities | « any Gossip Tests made during this downtime benefit from Advantage, while Artists and Entertainers double their money from the *Income* Endeavour ». | `CRB 046 l.39-41` | **[au MJ]** « The GM decides the nature of the event. » (`l.41`), narratif |
+| 36–39 | Marvellous Miracle Cures | Herbs and Draughts Scarce et Rare : Availability +1 cran si achetés au marchand ambulant ce Downtime. Pour chaque article : d10, sur 1 ou 2 c'est un Poison (page 313). | `CRB 046 l.43-45` | **[au MJ]** « the GM rolls a d10 » et « a Poison (page 313) of the GM's choosing » (`l.45`) |
+| 40–42 | Levy | Classe Warrior : +50 % sur *Income*. « Warriors who undertake the *Income* Endeavour count as having taken the *Combat Training* Endeavour. » | `CRB 046 l.47-49` | — |
+| 43–45 | Travelling Players | « *Consult an Expert*, *Foment Dissent*, and *The Latest News* each require 1 additional Endeavour this Downtime ». | `CRB 046 l.51-53` | — |
+| 46–52 | Inclement Weather | Prochaine aventure : « all social Skill Tests suffer a penalty of -1 SL », prix de la nourriture +50 %. | `CRB 046 l.55-57` | — |
+| 53–55 | Religious Mania | « Any Pray Tests made during this Downtime benefit from Advantage. » | `CRB 046 l.59-61` | — |
+| 56–59 | Power Vacuum | « *Foment Dissent* only requires 1 Endeavour, rather than 2, this Downtime. » | `CRB 046 l.63-65` | — |
+| 60–64 | New Moon | Personnages Rogue sous *Income* : gain +50 %. | `CRB 046 l.67-69` | — |
+| 65–68 | False Silver | *Banking* : « lose 20% of money banked » ; *Income* : gain −20 %. | `CRB 046 l.71-73` | — |
+| 69–73 | Tax Collector | « Those with legal employment earn 50% less from any *Income* Endeavours due to harsh taxes, while Rogues and others who operate outside the law earn double the usual amount ». Le texte ne définit pas qui relève de « legal employment ». | `CRB 046 l.75-77` | — |
+| 74–81 | Crime Crackdown | Les Rogues ne tirent aucun gain d'*Income* et, en *Banking*, n'ont que le dépôt à haut risque (`CRB 046 l.81`), c'est-à-dire *Stash the Loot* (`CRB 048 l.63`). | `CRB 046 l.79-81` | — |
+| 82–88 | Glorious Weather | Prochaine aventure : social Skill Tests −1 SL. « increasing the availability of all non-Exotic goods by one step » ; le texte ne dit pas pour combien de temps. | `CRB 046 l.83-85` | — |
+| 89–91 | Local Crop Failure | Classe Peasant : pas d'*Income*. Prix de la nourriture doublés « for the duration of the next adventure ». | `CRB 046 l.87-89` | — |
+| 92–94 | Malicious Malady | « Each Character must pass an **Easy (+4 SL) Endurance** Test or contract the Bloody Flux (page 180) on a failure. » | `CRB 046 l.91-93` | — |
+| 95–97 | Riots | Classe Courtier : pas d'*Income*. *Foment Dissent* : « Advantage on any related Tests ». | `CRB 046 l.95-97` | — |
+| 98–00 | Under Suspicion | Le groupe « must forfeit one Endeavour either laying low or proving their innocence ». La classe Rogue n'a plus *Income* « until after their next adventure ». | `CRB 046 l.99-101` | — |
+
+## CHARACTER EVENTS — table d100
+
+> « Each player rolls d100 on the Character Events table to determine what's been happening to their Character during the Downtime. » — `CRB 047 l.5`
+
+| d100 | Titre (verbatim) | Effet mécanique | Réf | Au MJ |
+|---|---|---|---|---|
+| 01–04 | Inspiration Strikes | « Gain 50 XP. » | `CRB 047 l.7-9` | — |
+| 05–09 | Unexpected Esteem | Une récompense allant d'un objet de qualité à une bourse d'argent « (which will be available at the start of the next adventure) ». | `CRB 047 l.11-13` | **[au MJ]** la récompense « should be appropriate to your past deeds » (aucun montant fixé) ; « the GM may attach an awkward complication » (`l.13`) |
+| 10–14 | Somebody Else's Problem | « Gain 1 additional Endeavour to use this Downtime. » | `CRB 047 l.15-17` | — |
+| 15–19 | A Quiet Week | « During the next adventure, you may ignore the first Fumble or Minor Miscast you would suffer. » | `CRB 047 l.19-21` | — |
+| 20–24 | A Good Day's Work | Sous *Income* ce Downtime, « increase your Standing by 3 for the purposes of determining how much you earn ». | `CRB 047 l.23-25` | — |
+| 25–26 | Is that an Original von Klapper? | « You may immediately sell the Trapping to the hapless collector for twice its listed value. » | `CRB 047 l.27-29` | **[au MJ]** « one of your Trappings (determined by the GM) » (`l.29`) |
+| 27–29 | Morr's Embrace | « Brass: 20 brass pennies; Silver: 10 silver shillings; Gold: 2 gold crowns. » Reçu avant les Endeavours, soumis à **Money to Burn**. | `CRB 047 l.31-33` | — |
+| 30–34 | Forewarned is Forearmed | « During your next adventure, your maximum Fortune points are increased by 1. » | `CRB 047 l.35-37` | — |
+| 35–41 | What a Bargain! | « You may purchase a single Trapping for half its usual price. » | `CRB 047 l.39-41` | — |
+| 42–47 | Pedlar | « For the price of a flagon of ale (6 d) you may attempt the *Latest News* Endeavours without using one of your Endeavours. » | `CRB 047 l.43-45` | — |
+| 48–51 | A Useful Connection | « Without requiring one of your Endeavours, you may choose one of the following options: undertake the Commission Endeavour, or undertake the Research Lore Endeavour, with Advantage on any associated Tests. » Le texte ne dit pas si « with Advantage » vaut pour les deux options ou pour *Research Lore* seule. | `CRB 047 l.47-49` | — |
+| 52–56 | Soothsayer | Pour 1 shilling : le Talent *Doomed* si on ne l'a pas, sinon un tirage sur la table des *Doomings* (page 118) qui remplace le précédent. | `CRB 047 l.51-53` | — |
+| 57–59 | Arcane Auction | Livre à 2 GC. Le personnage ou un autre « who can read » fait *Research Lore* sans dépenser d'Endeavour, « making any required Test with Advantage ». | `CRB 047 l.55-57` | **[au MJ]** « Beyond any other secrets the book may reveal, as determined by the GM » (`l.57`) |
+| 60–67 | Oi! You spilled my pint! | Prochaine aventure : « you suffer Disadvantage on social Tests with members of that group ». | `CRB 047 l.59-61` | **[au MJ]** « The GM determines the faction in question » (`l.61`) |
+| 68–74 | Onerous Obligations | « You have 1 fewer Endeavour to use this Downtime. » | `CRB 047 l.63-65` | — |
+| 75–79 | Impounded | « Spend 1 Endeavour reclaiming one of your Trappings (chosen by the GM), or begin the next adventure without it. » | `CRB 047 l.67-69` | **[au MJ]** « (chosen by the GM) » (`l.69`) |
+| 80–84 | Ranald's Wrath | « During the next adventure, your maximum Fortune points are decreased by 1. » | `CRB 047 l.71-73` | — |
+| 85–90 | Scandalous Rumours | « During the next adventure, you cannot spend Fortune on social Tests. » | `CRB 047 l.75-77` | — |
+| 91–92 | Betrayed! | « During the next adventure, the betrayer or their agents may complicate your plans at least once. » | `CRB 047 l.79-81` | **[au MJ]** « Decide with the GM who betrayed you and why. » ; « Whether or not you can make amends in some way is up to the GM. » (`l.81`) |
+| 93–97 | Accused Ally | Avec une Law Guild Licence : 1 Endeavour et un Test **Average (+2 SL) Lore (Law)** réussi. Sinon : « 3 Endeavours spent by the party will exonerate their ally ». Allié libéré : une *Major Favour* (page 200). | `CRB 047 l.83-85` | **[au MJ]** « One of your allies (GM's choice) » ; la punition « as the GM sees fit » (`l.85`) |
+| 98–00 | They're a Witch! | « You may spend an Endeavour and make a **Difficult (-1 SL) Charm** Test to attempt to clear your name. » En cas d'échec ou sans tentative, un witch hunter s'intéresse au personnage. | `CRB 047 l.87-89` | **[au MJ]** « The GM may have them show up at inopportune moments during your adventures until you successfully clear your name. » (`l.89`) |
+
+## MONEY TO BURN
+
+L'argent de l'aventure se dépense après le tirage des Character Events. À la fin des Endeavours, tout ce qui reste est réputé dépensé (`CRB 047 l.93`).
+
+> « After completing your Endeavours, all money held by your Character is considered spent. All of it. » — `CRB 047 l.93`
+
+Le livre donne deux issues : *Banking* pour garder de l'argent, *Income* pour en avoir au début de l'aventure suivante (`CRB 047 l.93`). L'argent d'*Income* arrive après la perte de l'argent de l'aventure passée (`CRB 048 l.155`) ; sans *Income*, voir [HARDLY WORKING](#encadrés--custom-gear-hardly-working-do-me-a-favour).
+
+## Nombre d'Endeavours et ce qui le modifie
+
+> « You may choose one Endeavour per week if you are not adventuring, up to a maximum of three Endeavours in each period of downtime. » — `CRB 048 l.5`
+
+> « You may lose one or more of your Endeavours due to your Career or Species. » — `CRB 048 l.9`
+
+Le chapitre ne prévoit **pas d'Endeavours de Classe** : il n'a qu'une liste, **Common Endeavours**, « the Endeavours any Character may undertake between adventures » (`CRB 048 l.41-43`). Motif cherché dans `CRB 048` : « Class Endeavour », aucun résultat. Les effets liés à une Classe ou à une carrière passent par les Events (Riverfolk, Burgher, Peasant, Warrior, Rogue, Courtier, Artists and Entertainers : `CRB 046 l.33-101`) et par *Foment Dissent*, qui compte comme *Income* pour un Agitator (`CRB 048 l.131`).
+
+> « Note that the GM can decide whether a particular Endeavour is available, given the location and circumstances of the Characters during their period of Downtime. » — `CRB 048 l.41` **[au MJ]**
+
+Ce qui modifie le nombre ou le coût :
+
+| Source | Effet | Réf |
+|---|---|---|
+| Somebody Else's Problem | +1 Endeavour | `CRB 047 l.17` |
+| Onerous Obligations | −1 Endeavour | `CRB 047 l.65` |
+| Under Suspicion | une Endeavour perdue (« forfeit ») | `CRB 046 l.101` |
+| Impounded | 1 Endeavour pour récupérer la Trapping, au choix | `CRB 047 l.69` |
+| Accused Ally | 1 Endeavour (Law Guild Licence) ou 3 Endeavours du groupe | `CRB 047 l.85` |
+| They're a Witch! | 1 Endeavour pour se disculper, au choix | `CRB 047 l.89` |
+| Travelling Players | *Consult an Expert*, *Foment Dissent*, *The Latest News* : +1 Endeavour chacun | `CRB 046 l.53` |
+| Power Vacuum | *Foment Dissent* : 1 Endeavour au lieu de 2 | `CRB 046 l.65` |
+| Pedlar, A Useful Connection, Arcane Auction | une Endeavour sans dépense d'Endeavour | `CRB 047 l.45`, `l.49`, `l.57` |
+| Elves and Yenlui | un elfe dépense une de ses Endeavours | `CRB 048 l.35` |
+
+## Duties & Responsibilities — Burdens of Power, Elves and Yenlui
+
+**Burdens of Power.** Au plus haut niveau de sa carrière, sans *Income*, on fait quand même l'Earning Test (`CRB 048 l.19`). Réussite : rien perdu, rien gagné. Échec : « your Standing permanently decreases by 1 within your current Status Tier ». Chaque *Income* pris plus tard rend 1 de Standing, jusqu'au maximum du niveau (`CRB 048 l.19`). Les conséquences d'un Standing à 0 (descente d'un niveau, PX pour reprendre le niveau) sont dans [`avancement.md`](avancement.md#perte-dun-niveau-et-reprise) (`CRB 048 l.21-25`).
+
+> « If you have reached the highest Level of your Career and do not take the *Income* Endeavour — representing the time spent attending to the demands of your position — you must still make the Earning Test (see *Income*, page 199). » — `CRB 048 l.19`
+
+**Elves and Yenlui.**
+
+> « Because of this need to maintain a sense of spiritual and psychological balance, an elf Character must spend one of their Endeavours ensuring that they keep control of their psyches, using at least some of their time away from adventuring to meditate, pray, and attain a state of harmonious *yenlui*. » — `CRB 048 l.35`
+
+Exception : avec les règles du ***High Elf Players Guide***, l'elfe n'a pas à dépenser cette Endeavour (`CRB 048 l.37`).
+
+## Common Endeavours
+
+Coût : le livre ne chiffre pas le coût de chaque Endeavour. On en choisit une par semaine (`CRB 048 l.5`). Ci-dessous, le coût 1 est la lecture de `l.5` ; un coût que le texte chiffre est dit avec sa réf.
+
+### Advance Career
+
+Coût : 1. Une fois assez de cases cochées, cette Endeavour et 100 XP font monter d'un niveau (`CRB 048 l.45`). Aucun Test. Détail (10 / 12 / 14 cases) : [`avancement.md`](avancement.md#advance-career--passer-au-niveau-suivant).
+
+### Animal Training
+
+Coût : 1. Test **Average (+2 SL) Animal Training**. Réussite : l'animal gagne une compétence du Creature Trait *Trained* (page 363) (`CRB 048 l.49`).
+
+> « Make an **Average (+2 SL) Animal Training** Test. If successful, add one skill to your animal from the *Trained* Creature Trait (see page 363). » — `CRB 048 l.49`
+
+### Banking
+
+Coût : 1 au dépôt. Seule *Banking* sauve l'argent restant (`CRB 048 l.53`). Deux options :
+
+- **Invest with Banking House** (`CRB 048 l.55-59`) : réservée aux statuts Gold et Silver (`l.57`). Le joueur choisit un nombre de 1 à 10 ou tire 1d10 : c'est le taux d'intérêt et le risque (`l.58`). Le retrait demande une autre *Banking*, tout de suite ou après une aventure. 1d100 inférieur ou égal au nombre : tout est perdu ; au-dessus : mise plus intérêts (`l.59`).
+- **Stash the Loot** (`CRB 048 l.61-64`) : ouverte à tous, « a high risk option » (`l.63`). Retrait sans Endeavour avant l'aventure ; 1d100 de 10 ou moins : tout est perdu, sinon on récupère la mise. Les fonds s'ajoutent à ceux d'*Income* (`l.64`).
+
+> « Roll 1d100: if you roll equal to or less than the risk and reward number, the venture has failed and you have lost all of your money. If you roll over the interest rate, you receive your initial funds, plus the interest accrued. » — `CRB 048 l.59`
+
+Exemple du livre : 6 % sur 10 GC = 12 silver shillings ; un 07 au retrait d'une cache fait tout perdre (`CRB 048 l.66-68`). Interactions : False Silver −20 % sur le dépôt (`CRB 046 l.73`) ; Crime Crackdown, les Rogues sont limités au dépôt à haut risque (`CRB 046 l.81`).
+
+### Change Career
+
+Coût : 1. 100 XP vers une carrière de la même Classe, 200 XP vers une autre Classe (`CRB 048 l.72`). Détail : [`avancement.md`](avancement.md#change-career--changer-de-carrière). **[au MJ]** « Work out the particulars with your GM » ; « Assuming your GM agrees » (`CRB 048 l.72`).
+
+### Combat Training
+
+Coût : 1. Aucun Test. Cumulable.
+
+> « After undertaking this Endeavour, you may reroll one Melee or Ranged Skill Test in your next adventure. You can take this Endeavour multiple times if you wish. » — `CRB 048 l.76`
+
+Levy fait compter un *Income* de Warrior comme *Combat Training* (`CRB 046 l.49`).
+
+### Commission
+
+Coût : 1 par objet Exotic. Il faut trouver un artisan ou un fournisseur, par *Consult an Expert* si l'on n'a pas de contact. On commande et on paie le coût de l'objet ; il est prêt après la prochaine aventure (`CRB 048 l.82`). Aucun Test.
+
+> « Each *Commission* Endeavour allows you to order one Exotic item. Additional items require additional *Commission* Endeavours. » — `CRB 048 l.84`
+
+Objets plus inhabituels : voir **CUSTOM GEAR** dans les encadrés.
+
+### Consult an Expert
+
+Coût : 1. Sert à préparer une autre Endeavour (*Commission*, *Training*, *Unusual Learning*) ou à obtenir un savoir (`CRB 048 l.88`). Test **Challenging (+0 SL) Gossip** pour trouver l'expert, sauf si on en connaît déjà un. Réussite : un vrai expert. Échec : « the loudest self-proclaimed authority in the area » (`CRB 048 l.90`). L'expert peut demander un paiement ou des Favours (`CRB 048 l.92`). Pour un savoir, on gagne un **Expert Reroll** valable avant la fin de la prochaine aventure (`CRB 048 l.96`).
+
+> « If you use this Endeavour to gain knowledge, rather than support another Endeavour, you also gain an Expert Reroll (record this on your Character Sheet). You may use this reroll once on a Test directly related to the knowledge you gained before the end of your next adventure. » — `CRB 048 l.96`
+
+**[au MJ]** « the quality of their advice is up to the GM » (`l.90`) ; « The GM determines what, if anything, the expert demands. » (`l.92`).
+
+### Crafting
+
+Coût : 1 jet de Test étendu par Endeavour (`CRB 048 l.127`). Conditions : les Trade Skills adéquates, des Trade Tools, des matières premières et un atelier. Les matières premières coûtent en général un quart du prix (`CRB 048 l.100`). Test étendu de Trade (`CRB 048 l.102`) :
+
+| Availability | Difficulty |
+|---|---|
+| Common | Average (+2 SL) |
+| Scarce | Challenging (+0 SL) |
+| Rare | Difficult (-1 SL) |
+| Exotic | Very Hard (-3 SL) |
+
+— `CRB 048 l.104-111`
+
+| List Price | SL |
+|---|---|
+| Brass | 5 |
+| Silver | 10 |
+| Gold | 15+ |
+
+— `CRB 048 l.113-119`
+
+> « The SL required is further modified by the Qualities or Flaws you work into the Trapping. Each Flaw halves the SL required, and each Quality adds +5 (worked out after halving for Flaws). Each Endeavour you spend Crafting allows you to make one roll towards your Extended Test. » — `CRB 048 l.127`
+
+Le travail inachevé se garde (`CRB 048 l.127`). Les lignes `CRB 048 l.125-127`, qui portent sur le Test de *Crafting*, sont imprimées **après** l'encadré **CUSTOM GEAR** (`l.121-123`). Artisan Caravan : +2 SL (`CRB 046 l.29`).
+
+**[au MJ]** « (or anything else the GM allows) » (`l.100`) ; « with a Difficulty set by the GM, typically using the Trapping's Availability as a loose guide » (`l.102`) ; « The number of SL required to succeed at the Test is also set by the GM » (`l.125`).
+
+### Foment Dissent
+
+Coût : **2 Endeavours** (`CRB 048 l.131`). Compte comme *Income* pour un Agitator. Power Vacuum le réduit à 1 (`CRB 046 l.65`) ; Travelling Players ajoute +1 (`CRB 046 l.53`). D'abord un Test **Average (+2 SL) Gossip**, puis un Test de Charm dont la Difficulté suit l'impopularité de la cible : de Easy (+4 SL) à Hard (-2 SL) dans les exemples. Si l'un des deux échoue, l'Endeavour échoue (`CRB 048 l.133`). Réussite : pendant la prochaine aventure, un Test de Charm pour soulever une foule (`CRB 048 l.135`). Pour retourner la foule contre une autre cible dans la même aventure, le Test est plus dur de deux niveaux (`CRB 048 l.137`). Riots donne Advantage sur les Tests liés (`CRB 046 l.97`).
+
+> « If successful, you can attempt a Charm Test during your next adventure to rally a mob against your chosen target. The GM sets the Difficulty according to the circumstances. On a success, an angry crowd gathers to heckle, threaten, and harass the target. An Impressive or Astounding Success may spark a riot or even an attempted burning. Failure means the crowd refuses to act, while a particularly bad failure may alert the target or their supporters. » — `CRB 048 l.135`
+
+**[au MJ]** Difficulté du second Charm (`l.133`, fixée par l'impopularité, sans barème hors exemples) ; « The GM sets the Difficulty according to the circumstances » (`l.135`) ; les suites « may spark » et « may alert » (`l.135`).
+
+### Income
+
+Coût : 1. Test **Average (+2 SL)** de l'***Earning Skill*** du premier niveau de la carrière ; le gain dépend du **Status** du niveau courant (`CRB 048 l.143`).
+
+| Status Tier | Income |
+|---|---|
+| Brass | 2d10 brass pennies per Standing Level |
+| Silver | 1d10 silver shillings per Standing Level |
+| Gold | 1 gold crown per Standing Level |
+
+— `CRB 048 l.145-151`
+
+> « On a failure, work is scarce, expenses mount, or some new tax eats into your wages. Roll your earnings as normal, but halve the amount received, rounding down. » — `CRB 048 l.153`
+
+Le gain arrive après la perte de l'argent de l'aventure passée (`CRB 048 l.155`). Exemple du livre : Brass 3, 6d10, 34 divisé par deux = 17 (`CRB 048 l.157`). Modificateurs d'Events : `CRB 046 l.33`, `l.37`, `l.41`, `l.49`, `l.69`, `l.73`, `l.77`, `l.81`, `l.89`, `l.97`, `l.101` ; `CRB 047 l.25`. Sans *Income* : **HARDLY WORKING** ; au dernier niveau : **Burdens of Power**.
+
+### Invent!
+
+Coût : 1 pour **Plan**, puis l'Endeavour de **Build** (*Crafting* ou *Commission*) (`CRB 048 l.163-167`).
+
+- **Plan** : Test de Trade (Engineer). Réussite : les plans sont faits, et chaque SL donne +1 SL au Build (`CRB 048 l.165`).
+- **Build par Crafting** : il faut les Skills de chaque composant. « The Crafting Test is always Very Hard (–3 SL), modified by any bonus gained from the Plan stage. » Matières : deux fois le prix cumulé des Trappings, à l'Availability du composant le plus rare (`CRB 048 l.169`).
+- **Build par Commission** : *Consult an Expert* peut être nécessaire. « the work costs six times the combined listed price of the Trappings » (`CRB 048 l.170`).
+
+**[au MJ]** « The exact effects of any invention are ultimately determined by the GM. » (`l.161`) ; Difficulté du Plan « determined by the GM according to how ambitious or outlandish the invention is » (`l.165`) ; « The GM has the final say on the rules and capabilities of every invention. » (`l.172`).
+
+### The Latest News
+
+Coût : 1. Travelling Players ajoute +1 (`CRB 046 l.53`) ; Pedlar la rend gratuite pour 6 d (`CRB 047 l.45`). Test **Challenging (+0 SL) Gossip** : réussite, une rumeur dont la justesse suit les SL ; Impressive Failure, une fausse information tenue pour vraie (`CRB 048 l.182`). Festivities donne Advantage aux Tests de Gossip ce Downtime (`CRB 046 l.41`).
+
+**[au MJ]** « or anything else the GM considers appropriate » ; « the GM may want to make the Gossip Test in secret on your behalf » (`l.182`).
+
+### Raise Reputation
+
+Coût : 1. Aucun Test.
+
+> « Spend coin equal to your maximum Earnings (see page 199). For example, if your maximum Earnings are 4d10 brass pennies, you must spend 40d. Your Standing increases by +1 until your next Downtime, unless your reputation is somehow damaged during an adventure. » — `CRB 048 l.188`
+
+Le texte ne dit pas ce qui « damage » une réputation (`CRB 048 l.188`).
+
+### Research Lore
+
+Coût : 1. Il faut accéder à un fonds de savoir adéquat (`CRB 048 l.192`). Test **Average (+2 SL) Research** : réussite, une information, plus une par SL ; Impressive ou Astounding Failure, une fausse information tenue pour vraie (`CRB 048 l.194`). Gratuite avec Advantage par A Useful Connection (`CRB 047 l.49`) et Arcane Auction (`CRB 047 l.57`).
+
+**[au MJ]** « the GM may want to make the Research Test in secret on your behalf » (`l.194`).
+
+### Study a Mark
+
+Coût : 1. Cumulable.
+
+> « Attempt a **Challenging (+0 SL) Perception** Test, though the difficulty may be modified for especially easy or difficult marks. If you succeed, you may gain Advantage on a Test concerning your mark once during your next adventure. » — `CRB 048 l.212`
+
+**[au MJ]** « the difficulty may be modified » ; « the GM should provide information (or disinformation!) concerning your mark according to the SL you scored » (`l.212`).
+
+### Training
+
+Coût : 1. Une Skill ou une Characteristic hors carrière : coût en XP, plus un tuteur payé en pennies (le double pour une Advanced Skill) (`CRB 048 l.216`). *Consult an Expert* peut être nécessaire pour trouver le tuteur (`CRB 048 l.218`) ; un sujet proscrit peut exiger une Significant Favour (`CRB 048 l.220`). Détail : [`avancement.md`](avancement.md#training-et-unusual-learning--lhors-carrière-payé-à-un-tuteur). Interactions : Unusual Mercenaries −20 % pour les Skills martiales (`CRB 046 l.13`) ; Teacher, Teacher!, sans *Consult an Expert* (`CRB 046 l.21`).
+
+### Unusual Learning
+
+Coût : 1. Premier niveau d'un Talent hors carrière, jamais un niveau supplémentaire (`CRB 048 l.224`). Tuteur à 4d10 silver shillings (`CRB 048 l.226`). Détail : [`avancement.md`](avancement.md#training-et-unusual-learning--lhors-carrière-payé-à-un-tuteur). Unusual Mercenaries : −20 % pour les Talents martiaux (`CRB 046 l.13`).
+
+## Encadrés : CUSTOM GEAR, HARDLY WORKING, DO ME A FAVOUR!
+
+**CUSTOM GEAR** (`CRB 048 l.121-123`) : au moins deux *Commission* consécutives pour des objets plus inhabituels. Prix de « 'very high' to 'staggering' », Favours ou aventure possibles. **[au MJ]** « With a GM's permission » (`l.123`), et aucun prix chiffré.
+
+**HARDLY WORKING** (`CRB 048 l.174-178`) :
+
+> « If you do not take the *Income* Endeavour during Downtime, you neglect your Career and earn no income. You begin the next adventure with just a single coin appropriate to your Status Tier: 1 brass penny, 1 silver shilling, or 1 gold crown. » — `CRB 048 l.176`
+
+**DO ME A FAVOUR!** (`CRB 048 l.196-206`) : trois niveaux.
+
+- Minor : quelques heures ; une Endeavour la rembourse, « With the GM's permission » (`l.202`).
+- Major : jusqu'à plusieurs semaines ; au moins deux Endeavours consécutives, « With the GM's permission » (`l.203`).
+- Significant : ne se rembourse pas par Endeavours, elle se joue comme une aventure (`l.204`).
+
+Refuser une Favour due : « your Status is reduced by 1 Tier (see page @@) » (`CRB 048 l.206`, renvoi de page vide dans le Source). Les Favours viennent de *Consult an Expert* (`CRB 048 l.92`) et d'Accused Ally, qui donne une *Major Favour* (`CRB 047 l.85`). **[au MJ]** « With the GM's permission » (`l.202`, `l.203`).
+
+**Voir aussi** :
+
+- [`avancement.md`](avancement.md) — dépense de PX, *Advance Career*, *Change Career*, perte de niveau, *Training*, *Unusual Learning*
+- [`tests.md`](tests.md) — Fortune (Character Events qui modifient le maximum ou interdisent la dépense), Reroll, Advantage
+- [`carrieres.md`](carrieres.md) — Classes, Status, Standing, Earning Skill
+- aire `maladies` (fiche à extraire) — Bloody Flux (`CRB 046 l.93`)
+- aire `talents` (fiche à extraire) — *Doomed* (`CRB 047 l.53`)
+- aire `economie` (fiche à extraire) — Availability, Herbs and Draughts, Poisons

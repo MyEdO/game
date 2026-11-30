@@ -1326,7 +1326,7 @@ Le mot « at least » est un **plancher, pas une valeur fixe** : un jet qui rapp
 
 - **Picking Locks** — aire `intrigue` (fiche à extraire), `CRB 027 l.41`, `l.148` ;
 - Skill **Art** — aire `competences` (fiche à extraire), `CRB 020 l.71` ;
-- **Crafting Endeavour** — aire `activites` (fiche à extraire), `CRB 048 l.125-127` ;
+- **Crafting Endeavour** — [`activites.md`](activites.md#crafting), `CRB 048 l.125-127` ;
 - **Rounds outside combat** — aire `combat` (fiche à extraire), `CRB 033 l.43`.
 
 **Sources RAW** :
@@ -1365,7 +1365,7 @@ Le mot « at least » est un **plancher, pas une valeur fixe** : un jet qui rapp
 - [Getting Help — se faire aider sur un Test](#getting-help--se-faire-aider-sur-un-test)
 - [OPPOSED TESTS — les Tests opposés](#opposed-tests--les-tests-opposés)
 - aire `intrigue` (fiche à extraire) — crochetage : Difficulty et SL de la serrure
-- aire `activites` (fiche à extraire) — Crafting Endeavour, Qualities et Flaws
+- [`activites.md`](activites.md#crafting) — Crafting Endeavour, Qualities et Flaws
 - aire `competences` (fiche à extraire) — Skill **Art**
 - aire `combat` (fiche à extraire) — Rounds hors combat
 
@@ -1393,7 +1393,7 @@ Le livre donne une liste fermée de trois dépenses, sous l'intitulé **Spend a 
 
 **3. Remove one Condition.** Un point retire **une** Condition (`CRB 025 l.11`, renvoi à la page 184). L'empilement des Conditions identiques, leur non-cumul entre elles et la rechute d'*Unconscious* quand la cause demeure sont portés par l'aire `etats` (fiche à extraire) — `CRB 042 l.7-13`, `CRB 042 l.33`, `CRB 042 l.133-137`.
 
-**Autres consommateurs et homonymes.** D'autres capacités consomment de la Fortune — Talent *Well-prepared* (`CRB 021 l.742-744`, aire `talents`), Spell *Starcrossed* (`CRB 071 l.261`, aire `magie`) ; deux homonymes ne touchent pas la réserve — **Blessing of Fortune** (`CRB 066 l.95-101`, aire `religion`), Character Event *A Good Day's Work* (`CRB 047 l.25`, aire `activites`). Fiches à extraire.
+**Autres consommateurs et homonymes.** D'autres capacités consomment de la Fortune — Talent *Well-prepared* (`CRB 021 l.742-744`, aire `talents`), Spell *Starcrossed* (`CRB 071 l.261`, aire `magie`) ; deux homonymes ne touchent pas la réserve — **Blessing of Fortune** (`CRB 066 l.95-101`, aire `religion`), Character Event *A Good Day's Work* (`CRB 047 l.25`, [`activites.md`](activites.md#character-events--table-d100)). Fiches à extraire, sauf `activites`.
 
 ### Reconstituer la Fortune
 
@@ -1405,9 +1405,9 @@ L'intitulé **Replenishing Fortune** (`CRB 025 l.13`) pose la règle complète :
 
 La reconstitution est donc **totale** (retour au maximum) et **automatique**, par session de jeu — contrairement au Fate, qui « is not automatically replenished » (`CRB 025 l.36`). Le chapitre GM calibre la cadence sur la durée réelle de table : « Fortune, by contrast, is replenished at the start of every session. This assumes a session of around four hours. For longer sessions, replenish Fortune at narratively appropriate moments, roughly every four hours. For shorter sessions, replenish it every other session to maintain a similar level of challenge. » (`CRB 076 l.73`).
 
-**Le maximum que remplit ce rafraîchissement** est une valeur d'espèce fixée à la création, non indexée sur le Fate, +1 si le premier tirage d'espèce est accepté — aire `creation` (fiche à extraire), `CRB 006 l.7`, `CRB 006 l.27`. Il bouge ensuite par le Talent *Luck* (aire `talents`), deux Character Events (aire `activites`) et la conversion de Resilience (`CRB 116 l.36`, aire `conversion`).
+**Le maximum que remplit ce rafraîchissement** est une valeur d'espèce fixée à la création, non indexée sur le Fate, +1 si le premier tirage d'espèce est accepté — aire `creation` (fiche à extraire), `CRB 006 l.7`, `CRB 006 l.27`. Il bouge ensuite par le Talent *Luck* (aire `talents`), deux Character Events ([`activites.md`](activites.md#character-events--table-d100)) et la conversion de Resilience (`CRB 116 l.36`, aire `conversion`).
 
-**Effets extérieurs** — les « certain encounters, Spells, and abilities » annoncés en `CRB 025 l.15`. Deux familles, à ne pas confondre : les points **datés** (gagnés pour une durée propre à l'effet — Lore Attributes, *Portents of Amul*, *Fate's Fickle Fingers*, *Cheat the Odds*, *Chaotic Foresight*) et les modificateurs du **maximum** (ci-dessus) ; certains effets **interdisent** la dépense (*Curse of Ill Fortune*, *Scandalous Rumours*) ou **réduisent** le prochain rafraîchissement (*Behold Your Wickedness*) ou le **suppriment** (*Traitor's Heart*). Chacun est porté par son aire (fiche à extraire) : `magie`, `religion`, `activites`, `talents` (*Doomed*).
+**Effets extérieurs** — les « certain encounters, Spells, and abilities » annoncés en `CRB 025 l.15`. Deux familles, à ne pas confondre : les points **datés** (gagnés pour une durée propre à l'effet — Lore Attributes, *Portents of Amul*, *Fate's Fickle Fingers*, *Cheat the Odds*, *Chaotic Foresight*) et les modificateurs du **maximum** (ci-dessus) ; certains effets **interdisent** la dépense (*Curse of Ill Fortune*, *Scandalous Rumours*) ou **réduisent** le prochain rafraîchissement (*Behold Your Wickedness*) ou le **suppriment** (*Traitor's Heart*). Chacun est porté par son aire : [`activites.md`](activites.md#character-events--table-d100), et, fiches à extraire, `magie`, `religion`, `talents` (*Doomed*).
 
 ### Posture de table
 
@@ -1459,7 +1459,7 @@ Le chapitre GM n'ajoute aucune restriction mécanique, seulement un cadrage de d
 - aire `combat` (fiche à extraire) — **Momentum**, autre source d'Advantage en Melee
 - aire `creation` (fiche à extraire) — Fortune de départ par espèce, **Species Table**
 - aire `talents` (fiche à extraire) — *Luck*, *Doomed*, *Well-prepared*
-- aire `activites` (fiche à extraire) — Character Events modifiant le maximum de Fortune
+- [`activites.md`](activites.md#character-events--table-d100) — Character Events modifiant le maximum de Fortune
 - aire `magie` (fiche à extraire) — Miscasts, Lore Attributes, *Fate's Fickle Fingers*, *Starcrossed*, Portents of Amul, *Curse of Ill Fortune*
 - aire `religion` (fiche à extraire) — **Blessing of Fortune**, *Cheat the Odds*, Wrath of the Gods
 - aire `conversion` (fiche à extraire) — **Resilience and Resolve**

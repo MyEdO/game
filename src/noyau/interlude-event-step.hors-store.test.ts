@@ -14,7 +14,8 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { INTERLUDE_EVENT_TABLE } from './interludeFlow';
-import { INTERLUDE_EVENTS, interludeEventFor } from '../data/interludeEvents';
+import { evenementDuJet, tableauDesEvenements } from './verdictsDInterlude';
+import { fortuneMax } from '../engine/talentEffects';
 import { applierDe, rollTableStep, stepInteraction, tableStepDef } from './cascade';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG, d100 } from '../engine/dice';
@@ -27,14 +28,15 @@ import { setDesFixes, resetDesFixes, desFixes } from '../engine/fixedDie';
 import { canFixDie } from './netOwnership';
 import { draineCascade, lignesDeLApplier } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
+import type { GameOp } from '../engine/ops';
 import { pratiquer } from './interlude.testkit';
 import { faitsDeLEtape } from './jetsEnVue';
 
 
-/** Dés d'événements CHOISIS dans la donnée (fourchettes de `interludeEvents.json`). */
-const PREVOT = 22; // « Le Prévôt arrive » — moneyPct −30
-const KLEPTO = 83; // « Kleptomane » — moneyPct −50
-const AVERTI = 34; // « Un homme averti en vaut deux » — +1 Point de Chance
+/** Dés d'événements CHOISIS dans la donnée (fourchettes du Tableau des Événements, `tables.json`). */
+const PREVOT = 22; // « Le Prévôt arrive » — 30 % de chaque bourse
+const KLEPTO = 83; // « Kleptomane » — 50 % de la bourse du héros
+const AVERTI = 34; // « Un homme averti en vaut deux » — +1 au maximum de Chance pour la prochaine aventure
 const FESTIVITES = 37; // −1 Activité
 const MONSTRUEUX = 57; // « Complications monstrueuses » — Revenus interdits à TOUTES les Classes
 
@@ -71,17 +73,17 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     expect(desFixes()).toBe(false);
   });
 
-  it('registre : le Tableau des Événements est déclaré, lignes prises PAR RÉFÉRENCE dans la donnée', () => {
+  it('registre : le Tableau des Événements est déclaré, fourchettes et ids lus dans la donnée', () => {
     const def = tableStepDef(INTERLUDE_EVENT_TABLE)!;
     expect(def).toBeDefined();
-    expect(def.rows).toBe(INTERLUDE_EVENTS); // par RÉFÉRENCE : zéro duplication de fourchettes
+    expect(def.rows.map((r) => [r.min, r.max, r.id])).toEqual(tableauDesEvenements().entries.map((r) => [r.min, r.max, r.id]));
     expect(def.die).toEqual({ n: 1, sides: 100 });
     // Ligne d'affichage = le libellé + le texte de l'entrée atteinte (lookup de la donnée).
-    expect(def.lines(PREVOT)).toEqual([interludeEventFor(PREVOT).label, interludeEventFor(PREVOT).desc]);
+    expect(def.lines(PREVOT)).toEqual([evenementDuJet(PREVOT).label, evenementDuJet(PREVOT).desc]);
     // Sur TOUT le dé, l'id de ligne EST l'événement du lookup partagé — jamais un second chemin.
     for (let die = 1; die <= 100; die++) {
       expect(rollTableStep({ tableId: INTERLUDE_EVENT_TABLE, forcedRoll: die }, makeRNG(1)).id, `dé ${die}`)
-        .toBe(interludeEventFor(die).id);
+        .toBe(evenementDuJet(die).id);
     }
     // Mode table joueur : chaque ligne porte son libellé (la grille de `CascadeModal` est data-driven).
     expect(def.rows.every((r) => !!r.label)).toBe(true);
@@ -91,6 +93,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     for (let seed = 1; seed <= 12; seed++) {
       const party = groupe();
       const fortunes = party.map((h) => h.fortune ?? 0);
+      const maxima = party.map((h) => fortuneMax(h));
       // Référence : le chemin d'AVANT tirait un d100 par héros, dans l'ordre du groupe.
       seedBattleRng(seed);
       const refRng = battleRng();
@@ -99,22 +102,34 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
 
       seedBattleRng(seed);
       banc.getState().ouvrirLInterlude(2);
-      // La séquence s'ouvre même sans l'option : elle se JOUE, dé par dé, au rang de chaque étape.
-      expect(draineCascade(banc.getState), `seed ${seed} : étapes de la séquence`)
-        .toEqual(['evenementDInterlude', 'evenementDInterlude', 'bourseDInterlude']);
+      // La séquence s'ouvre même sans l'option : elle se JOUE, dé par dé, au rang de chaque étape ; une ligne qui
+      // expose à une maladie y insère son Test de Contraction, par la porte des jets (LDB 22 l.68).
+      const contagion = (r: number) => evenementDuJet(r).ops.some((o) => o.op === 'exposeDisease');
+      const etapes = draineCascade(banc.getState);
       const apres = d100(battleRng());
+      const tires = party.map((h) => perHeroOf(h.id).eventRoll!);
+      expect(etapes, `seed ${seed} : étapes de la séquence`)
+        .toEqual([...tires.flatMap((r) => ['evenementDInterlude', ...(contagion(r) ? ['maladieDeFinDeCombat'] : [])]), 'bourseDInterlude']);
       expect(banc.getState().pendingCascade, `seed ${seed} : la séquence ne s’est pas fermée`).toBeNull();
-      expect(party.map((h) => perHeroOf(h.id).eventRoll), `seed ${seed} : événements différents`).toEqual(rolls);
-      expect(apres, `seed ${seed} : le flux RNG a été décalé`).toBe(suivant);
-      // Activités restantes et Chance : dérivées de la ligne tirée (2 semaines, aucun elfe ici).
+      // Sans Test de Contraction, le tirage ne consomme que les dés d'Événement, dans l'ordre du groupe.
+      if (!tires.some(contagion)) {
+        expect(tires, `seed ${seed} : événements différents`).toEqual(rolls);
+        expect(apres, `seed ${seed} : le flux RNG a été décalé`).toBe(suivant);
+      }
+      // Activités restantes et Chance : dérivées des ops des lignes tirées (2 semaines, aucun elfe ici) ; une op de
+      // groupe vaut pour chacun, une fois par ligne.
+      const evs = tires.map((r) => evenementDuJet(r));
+      const deGroupe = [...new Map(evs.map((e) => [e.id, e])).values()].flatMap((e) => e.ops).filter((o) => 'groupe' in o && o.groupe);
+      const delta = (ops: readonly GameOp[]) => ops.reduce((n, o) => n + (o.op === 'activitesDIntermede' ? o.delta : 0), 0);
       party.forEach((h, i) => {
-        const ev = interludeEventFor(rolls[i]);
-        expect(perHeroOf(h.id).left, `seed ${seed} : Activités de ${h.label}`).toBe(Math.max(0, 2 - (ev.fx?.loseActivity ? 1 : 0)));
-        expect(banc.getState().party[i].fortune ?? 0).toBe(fortunes[i] + (ev.fx?.fortuneMaxDelta ?? 0));
+        const propres = evs[i].ops.filter((o) => !('groupe' in o && o.groupe));
+        expect(perHeroOf(h.id).left, `seed ${seed} : Activités de ${h.label}`).toBe(Math.max(0, 2 + delta(propres) + delta(deGroupe)));
+        expect(banc.getState().party[i].fortune ?? 0, 'la Chance courante ne bouge pas').toBe(fortunes[i]);
+        expect(fortuneMax(banc.getState().party[i])).toBe(maxima[i] + (evs[i].id === 'un-homme-averti-en-vaut-deux' ? 1 : 0));
       });
       // Bourses (LDB 22 l.36, l.115) : le Prévôt, tiré par qui que ce soit, ôte 30 % à chacun, une fois ;
       // le Kleptomane ôte 50 % au seul héros qui l'a tiré. Oracle par id d'Événement.
-      const ids = rolls.map((r) => interludeEventFor(r).id);
+      const ids = evs.map((e) => e.id);
       const prevot = ids.includes('le-prevot-arrive') ? 30 : 0;
       party.forEach((h, i) => {
         const pct = Math.min(100, prevot + (ids[i] === 'kleptomane' ? 50 : 0));
@@ -152,7 +167,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
       expect(steps()[i].table!.result).toBeUndefined();
       // Rien n'est appliqué tant que le dé n'est pas posé.
       expect(perHeroOf(h.id).eventRoll).toBeUndefined();
-      expect(perHeroOf(h.id).fx).toBeUndefined();
+      expect(perHeroOf(h.id).modificateurs).toBeUndefined();
       expect(perHeroOf(h.id).left).toBe(2);
     });
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(avant);
@@ -162,6 +177,7 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     const party = groupe();
     const avant = toBrass(partyMoneyTotal(banc.getState));
     const fortune0 = party[1].fortune ?? 0;
+    const max0 = fortuneMax(party[1]);
     setDesFixes(true);
     banc.getState().ouvrirLInterlude(2);
     // Héros A : « Le Prévôt arrive » (−30 % sur les bourses) — l'effet de GROUPE reste en suspens.
@@ -169,13 +185,15 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
     expect(steps()[0].fixed).toBe(true);
     banc.getState().jetValider('cascade');
     expect(perHeroOf(party[0].id).eventRoll).toBe(PREVOT);
-    expect(perHeroOf(party[0].id).fx?.moneyPct).toBe(-30);
+    expect(banc.getState().interlude!.modificateurs).toEqual([{ op: 'perteDeBourse', pct: 30, source: 'le-prevot-arrive' }]);
     expect(toBrass(partyMoneyTotal(banc.getState)), 'la bourse a encaissé avant la fin des tirages').toBe(avant);
-    // Héros B : « Un homme averti en vaut deux » (+1 Point de Chance, appliqué à SON dénouement).
+    // Héros B : « Un homme averti en vaut deux » (+1 au maximum de Chance pour la prochaine aventure, LDB 22 l.48).
     banc.getState().jetImposerLeResultat('cascadeTirage', AVERTI, steps()[1].id);
     banc.getState().jetValider('cascade');
     expect(perHeroOf(party[1].id).eventRoll).toBe(AVERTI);
-    expect(banc.getState().party[1].fortune).toBe(fortune0 + 1);
+    expect(banc.getState().party[1].fortune, 'la Chance courante ne bouge pas').toBe(fortune0);
+    expect(fortuneMax(banc.getState().party[1])).toBe(max0 + 1);
+    expect(banc.getState().party[1].activeEffects?.find((e) => e.attrMods?.fortune)?.duration).toEqual({ scale: 'adventure' });
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(avant);
     expect(banc.getState().interlude!.phase, 'les Activités ont ouvert avant le dernier dé').toBe('tirage');
     // Étape FINALE : le dénouement de GROUPE ponctionne, et les Activités ouvrent.
@@ -201,12 +219,15 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
       .toEqual([1400, 400]);
   });
 
-  it('perte d’Activité (Festivités) : la ligne posée décrémente le budget du héros de l’étape', () => {
+  it('perte d’Activité (Festivités) : la ligne posée décrémente, au dénouement, le budget du seul héros de l’étape', () => {
     const party = groupe();
     setDesFixes(true);
     banc.getState().ouvrirLInterlude(3);
     banc.getState().jetImposerLeResultat('cascadeTirage', FESTIVITES, steps()[0].id);
     banc.getState().jetValider('cascade');
+    banc.getState().jetImposerLeResultat('cascadeTirage', AVERTI, steps()[1].id);
+    banc.getState().jetValider('cascade');
+    banc.getState().jetValider('cascade'); // dénouement de groupe
     expect(perHeroOf(party[0].id).left).toBe(2); // min(3, 3) − 1
     expect(perHeroOf(party[1].id).left, 'le budget du VOISIN a bougé').toBe(3);
   });

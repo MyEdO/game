@@ -3003,5 +3003,795 @@
         ]
       }
     ]
+  },
+  {
+    "id": "tableau-des-evenements",
+    "type": "tables",
+    "label": "Tableau des Événements",
+    "source": {
+      "book": "livre-de-base",
+      "page": 193,
+      "note": "Tableau des Événements, LDB 22 (table pp.193-194)"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "id": "allie-inculpe",
+        "min": 1,
+        "max": 3,
+        "label": "Allié inculpé",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "01-03-allie-inculpe",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "7109a4feee133087"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "encheres-esoteriques",
+        "min": 4,
+        "max": 6,
+        "label": "Enchères ésotériques",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "04-06-encheres-esoteriques",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e207343d9bc7ecc2"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "trahison",
+        "min": 7,
+        "max": 10,
+        "label": "Trahison !",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "07-10-trahison",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a8210c0a2d252c5d"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "imprevu",
+        "min": 11,
+        "max": 14,
+        "label": "Imprévu",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "11-14-imprevu",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "10708aefdc74555c"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "eh-tu-as-renverse-ma-pinte",
+        "min": 15,
+        "max": 18,
+        "label": "Eh ! Tu as renversé ma pinte !",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "15-18-eh-tu-as-renverse-ma-pinte",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e25823872e37fae0"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "repression-du-crime",
+        "min": 19,
+        "max": 21,
+        "label": "Répression du crime",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "19-21-repression-du-crime",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6801e9e1b894761e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "classes": [
+              "roublards"
+            ],
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "le-prevot-arrive",
+        "min": 22,
+        "max": 25,
+        "label": "Le Prévôt arrive",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "22-25-le-prevot-arrive",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b73638de649a42ab"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "perteDeBourse",
+            "pct": 30,
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "fausse-monnaie",
+        "min": 26,
+        "max": 29,
+        "label": "Fausse monnaie",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "26-29-fausse-monnaie",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a7bc109dceebf59e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": -20,
+            "groupe": true
+          },
+          {
+            "op": "depotsDIntermede",
+            "pct": -20,
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "profits-abondants",
+        "min": 30,
+        "max": 33,
+        "label": "Profits abondants",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "30-33-profits-abondants",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "1a41de0f52bcd3c8"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "classes": [
+              "riverains"
+            ],
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "un-homme-averti-en-vaut-deux",
+        "min": 34,
+        "max": 36,
+        "label": "Un homme averti en vaut deux",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "34-36-un-homme-averti-en-vaut-deux",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5f4b9fa0187a1a75"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "attrMod",
+            "attr": "fortune",
+            "mod": 1,
+            "pourLaProchaineAventure": true
+          }
+        ]
+      },
+      {
+        "id": "festivites",
+        "min": 37,
+        "max": 40,
+        "label": "Festivités",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "37-40-festivites",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5004994d65a6660a"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activitesDIntermede",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "id": "meteo-defavorable",
+        "min": 41,
+        "max": 44,
+        "label": "Météo défavorable",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "41-44-meteo-defavorable",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5d086415e186ecf8"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "meteo-radieuse",
+        "min": 45,
+        "max": 48,
+        "label": "Météo radieuse",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "45-48-meteo-radieuse",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "7ae295568f6867cf"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mauvaise-recolte",
+        "min": 49,
+        "max": 52,
+        "label": "Mauvaise récolte",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "49-52-mauvaise-recolte",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6ea0a31f51ecf432"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "classes": [
+              "ruraux"
+            ],
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "maladie-pernicieuse",
+        "min": 53,
+        "max": 56,
+        "label": "Maladie pernicieuse",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "53-56-maladie-pernicieuse",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8aad5eaf5b5a4c8c"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "exposeDisease",
+            "disease": {
+              "id": "flux-sanglant"
+            }
+          }
+        ]
+      },
+      {
+        "id": "complications-monstrueuses",
+        "min": 57,
+        "max": 60,
+        "label": "Complications monstrueuses",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "57-60-complications-monstrueuses",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "47db94fc5e289343"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "l-etreinte-de-morr",
+        "min": 61,
+        "max": 63,
+        "label": "L’étreinte de Morr",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "61-63-l-etreinte-de-morr",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "fb31a65246fd3217"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "nouvelle-lune",
+        "min": 64,
+        "max": 65,
+        "label": "Nouvelle lune",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "64-65-nouvelle-lune",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6d8f7150d09373d3"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 20,
+            "classes": [
+              "roublards"
+            ],
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "vieilles-dettes",
+        "min": 66,
+        "max": 67,
+        "label": "Vieilles dettes",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "66-67-vieilles-dettes",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8c09f166b9f4dfbd"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activitesDIntermede",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "id": "opportunite-de-passage",
+        "min": 68,
+        "max": 69,
+        "label": "Opportunité de passage",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "68-69-opportunite-de-passage",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "840fd8a95d74a6c4"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "classes": [
+              "citadins",
+              "ruraux"
+            ],
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "paix-et-serenite",
+        "min": 70,
+        "max": 71,
+        "label": "Paix et sérénité",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "70-71-paix-et-serenite",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b113f639c026fc10"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "colporteur",
+        "min": 72,
+        "max": 73,
+        "label": "Colporteur",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "72-73-colporteur",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "be79a0e13373499c"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "animal-domestique-malade",
+        "min": 74,
+        "max": 76,
+        "label": "Animal domestique malade",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "74-76-animal-domestique-malade",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "fedf296a5362141f"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mise-a-sac",
+        "min": 77,
+        "max": 79,
+        "label": "Mise à sac",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "77-79-mise-a-sac",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "446cc8f26554f659"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "planquePillee"
+          }
+        ]
+      },
+      {
+        "id": "emeutes",
+        "min": 80,
+        "max": 82,
+        "label": "Émeutes",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "80-82-emeutes",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d8ded360afc9badb"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "classes": [
+              "courtisans"
+            ],
+            "groupe": true
+          },
+          {
+            "op": "failliteBancaire"
+          }
+        ]
+      },
+      {
+        "id": "kleptomane",
+        "min": 83,
+        "max": 85,
+        "label": "Kleptomane",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "83-85-kleptomane",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8db791572c8ae4c8"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "perteDeBourse",
+            "pct": 50
+          }
+        ]
+      },
+      {
+        "id": "soupconne-d-heresie",
+        "min": 86,
+        "max": 88,
+        "label": "Soupçonné d’hérésie",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "86-88-soupconne-d-heresie",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f9537cac207cd1b9"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "suspect",
+        "min": 89,
+        "max": 91,
+        "label": "Suspect",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "89-91-suspect",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f4cb22d7c77b90d2"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activitesDIntermede",
+            "delta": -1,
+            "groupe": true
+          },
+          {
+            "op": "revenusInterdits",
+            "classes": [
+              "roublards"
+            ],
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "rien-a-signaler",
+        "min": 92,
+        "max": 94,
+        "label": "Rien à signaler",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "92-94-rien-a-signaler",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "416e5a2e6fb5234d"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "consideration-inattendue",
+        "min": 95,
+        "max": 97,
+        "label": "Considération inattendue",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "95-97-consideration-inattendue",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ab8c7e3937ee2b50"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mercenaires-particuliers",
+        "min": 98,
+        "max": 100,
+        "label": "Mercenaires particuliers",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "22",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "98-00-mercenaires-particuliers",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0dae6985c325d6fc"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
   }
 ]

@@ -236,7 +236,7 @@ describe('Entraînement et Apprentissage hors carrière (CRB 048 l.214-226)', ()
     banc.getState().ouvrirLInterlude(3);
     draineCascade(banc.getState);
     const itl = banc.getState().interlude!;
-    itl.perHero[h.id] = { ...itl.perHero[h.id], fx: undefined, left: 3 };
+    itl.perHero[h.id] = { ...itl.perHero[h.id], modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl } });
     return { banc, lu: () => banc.getState().party[0], argent: () => toBrass(partyMoneyTotal(banc.getState)) };
   }

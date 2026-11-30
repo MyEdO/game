@@ -7,7 +7,6 @@ import miscastRawJson from './miscast.json';
 import structureCriticalsJson from './structure-criticals.json';
 import artilleryMisfireJson from './artillery-misfire.json';
 import crewTestTypesJson from './crew-test-types.json';
-import interludeEventsJson from './interludeEvents.json';
 import shipCriticalsJson from './ship-criticals.json';
 import riverCriticalsJson from './river-criticals.json';
 import seaEventsJson from './sea-events.json';
@@ -19,7 +18,6 @@ import type * as miscastDef from './schemas/defs/miscast';
 import { file as fichierDesCritiquesDeStructure } from './schemas/defs/structure-criticals';
 import { file as fichierDesIncidentsDeSalve } from './schemas/defs/artillery-misfire';
 import { file as fichierDesTestsDEquipage } from './schemas/defs/crew-test-types';
-import { file as fichierDesInterludes } from './schemas/defs/interludeEvents';
 import { file as fichierDesCritiquesDeNavire } from './schemas/defs/ship-criticals';
 import { file as fichierDesCritiquesFluviaux } from './schemas/defs/river-criticals';
 import { file as fichierDesEvenementsDeMer } from './schemas/defs/sea-events';
@@ -27,7 +25,7 @@ import { file as fichierDesEvenementsDeMer } from './schemas/defs/sea-events';
 /**
  * POOLS DES TABLES TIRÉES (#3923) — chaque catégorie Codex des fichiers de tables tirées (Blessures
  * critiques, miscast, Critiques de structure, de navire et fluviaux, Incidents de Salve, Tests
- * d'équipage, Interludes) et les deux tables d'événements de `sea-events.json` admet par la porte dynamique (b) de `entryCategoryOf` (`src/data/index.ts`) EXACTEMENT les
+ * d'équipage) et les deux tables d'événements de `sea-events.json` admet par la porte dynamique (b) de `entryCategoryOf` (`src/data/index.ts`) EXACTEMENT les
  * ids de ses rangées, mesuré sur le chemin réel (`resolveStake` d'un `kind` sans catégorie déclarée).
  */
 
@@ -44,7 +42,6 @@ const JSON_BRUT: Record<string, unknown> = {
   [fichierDesCritiquesDeStructure]: structureCriticalsJson,
   [fichierDesIncidentsDeSalve]: artilleryMisfireJson,
   [fichierDesTestsDEquipage]: crewTestTypesJson,
-  [fichierDesInterludes]: interludeEventsJson,
   [fichierDesCritiquesDeNavire]: shipCriticalsJson,
   [fichierDesCritiquesFluviaux]: riverCriticalsJson,
   [fichierDesEvenementsDeMer]: seaEventsJson,
