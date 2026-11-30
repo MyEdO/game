@@ -14,7 +14,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { jete } from '../engine/tests.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 
 /**
  * Branchement combat ↔ naval : `applyCriticalToTarget` route une COQUE (`bodyShape:'vehicule'`) vers les
@@ -27,7 +27,7 @@ const setStub = (() => {}) as never;
 /** Lecture d'état HORS bataille (aucun équipage à résoudre, aucune cascade à ouvrir). */
 const getHorsBataille = (() => ({ battle: undefined, party: [] })) as never;
 const sailor = (id: string): Combatant => (blessuresSurLeProfil({
-  id, name: id, kind: 'pnj', characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 31, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
+  id, name: id, kind: 'pnj', porteurDeFiche: FICHE_DE_TEST, characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 31, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
   skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [],
   armour: { corps: 0 }, wounds: blessuresDeBase(13), advantage: 0,
 })) as unknown as Combatant;

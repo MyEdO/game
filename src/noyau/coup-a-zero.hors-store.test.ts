@@ -1,4 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { Combatant, Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
@@ -122,7 +123,7 @@ describe('Personnage : Critique par les Blessures et Mort subite selon combat-aa
 
   const figurant = (current: number): Combatant => {
     const f = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Figurant', seed: 2 });
-    f.id = 'fig'; f.kind = 'ennemi'; f.important = false; f.pos = { x: 6, y: 5 };
+    f.id = 'fig'; f.kind = 'ennemi'; f.porteurDeFiche = FICHE_DE_TEST; f.important = false; f.pos = { x: 6, y: 5 };
     f.items = []; f.loadouts = undefined; f.activeLoadoutId = undefined; recomputeLoadout(f); // sans armure : aucune Déviation (LDB 63 l.30)
     f.wounds = { ...f.wounds, current };
     return f;

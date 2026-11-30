@@ -5,6 +5,7 @@
  * authorée (Condition Flow `relation`) ET le code partagent un seul vocabulaire.
  */
 import type { Combatant } from './types';
+import { isInanimate } from './structures';
 
 /** Camp ABSOLU d'un combattant (indépendant d'un observateur). */
 export type Camp = 'groupe' | 'neutre' | 'hostile';
@@ -28,9 +29,10 @@ export const relationBetween = (a: { id: string; camp: Camp }, b: { id: string; 
 export const effectivelyHostile = (a: Combatant, b: Combatant): boolean =>
   relationBetween({ id: a.id, camp: campOf(a) }, { id: b.id, camp: campOf(b) }) === 'adversaire';
 
-/** Le héros du groupe, distinct des alliés issus d'une fiche de rencontre. */
-export const estHerosJouable = (c: Pick<Combatant, 'kind' | 'porteurDeFiche'>): boolean =>
-  c.kind === 'heros' && c.porteurDeFiche === undefined;
+/** Ce combattant est-il un HÉROS, né de sa création : ni spawné d'une fiche (`porteurDeFiche`), ni objet inanimé
+ *  (`isInanimate`). Identité, DISTINCTE du camp (un héros adverse reste un héros, #5252) et du contrôle. */
+export const estUnHeros = (c: Pick<Combatant, 'porteurDeFiche' | 'bodyShape' | 'inert'>): boolean =>
+  c.porteurDeFiche === undefined && !isInanimate(c);
 
 /** Ce combattant suit-il les règles de PERSONNAGE (#143) ? — prédicat UNIQUE, DISTINCT du camp
  *  (`campOf`, ci-dessus) et du contrôle (`pilotedByHuman`/`controlsCombatant`, netOwnership.ts).
@@ -38,5 +40,5 @@ export const estHerosJouable = (c: Pick<Combatant, 'kind' | 'porteurDeFiche'>): 
  *  génériques : Corruption (LDB 19), composant d'incantation (LDB 46 l.107-111), Tests de fin de
  *  combat Maladie/Corruption (LDB 18 l.5, LDB 20 l.14/206). Un héros l'est TOUJOURS ; tout autre
  *  combattant seulement si explicitement flagué en donnée (cf. `Combatant.followsCharacterRules`). */
-export const followsCharacterRules = (c: Pick<Combatant, 'kind' | 'porteurDeFiche' | 'followsCharacterRules'>): boolean =>
-  estHerosJouable(c) || c.followsCharacterRules === true;
+export const followsCharacterRules = (c: Pick<Combatant, 'porteurDeFiche' | 'bodyShape' | 'inert' | 'followsCharacterRules'>): boolean =>
+  estUnHeros(c) || c.followsCharacterRules === true;

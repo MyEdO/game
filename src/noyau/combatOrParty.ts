@@ -33,8 +33,9 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
  *  MyEdO/game#5251), la série d'attaques subies, l'hôte de ses combattants, et les bêtes qui suivent le groupe, dont la
  *  projection écrit ses Blessures (`possessionsDesBetesTouchees`, #4804). */
 export function touchActors(state: Jeu): PatchDeFlux {
+  if (state.battle && !apresLeReport(state)) return { battle: { ...state.battle, combatants: [...state.battle.combatants] } };
   const reserves = state.compagnies.flatMap((c) => c.reserve.map((h) => h.id));
-  if (state.battle) return apresLeReport(state) ? ecrireActeur(state, reserves, (h) => h) : { battle: { ...state.battle, combatants: [...state.battle.combatants] } };
+  if (state.battle) return ecrireActeur(state, reserves, (h) => h);
   const possessions = possessionsDesBetesTouchees(state);
   return { ...ecrireActeur(state, reserves, (h) => h), ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(possessions !== state.possessions ? { possessions } : {}) };
 }
