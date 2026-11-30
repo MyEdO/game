@@ -113,12 +113,12 @@ describe('la prière de la sœur se garde sur sa fiche', () => {
     expect(soeur().sinPoints, 'une Prière sur une cible neuve de la scène ne pèche pas').toBe(1);
   });
 
-  it('la Colère qui la laisse Sonnée : Exténuée à la lecture suivante, et le repos du jour l’en libère (LDB 40 l.46 ; LDB 16 l.92)', () => {
+  it('la Colère qui la laisse Sonnée : l’État lui reste après l’incantation, ses Rounds écoulés le lèvent, et le repos du jour l’Exténué qui suit (LDB 40 l.46 ; LDB 16 l.127, l.129 ; LDB 16 l.92 ; #5350)', () => {
     monte();
     imposerLesD100(99, 3, 99);
     prier();
-    expect(etats(soeur())).toEqual(['extenue']);
-    expect(enTeteDuPorteur(s(), 'soeur')?.etats.map((e) => e.id)).toEqual(['extenue']);
+    expect(etats(soeur())).toEqual(['sonne']);
+    expect(enTeteDuPorteur(s(), 'soeur')?.etats.map((e) => e.id)).toEqual(['sonne']);
     s().avancerLeTemps(MINUTES_PER_DAY);
     expect(etats(soeur())).toEqual([]);
   });
@@ -277,7 +277,7 @@ describe('le registre et le temps', () => {
     const lue = lireSave(JSON.stringify(save), null);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
     const { etat, retraits } = chargerLaSave(lue);
-    expect(etat.fichesDesPnj.map((g) => [g.sceneId, g.fiche.id, etats(g.fiche)])).toEqual([['chez-la-soeur', 'soeur', ['extenue']]]);
+    expect(etat.fichesDesPnj.map((g) => [g.sceneId, g.fiche.id, etats(g.fiche)])).toEqual([['chez-la-soeur', 'soeur', ['sonne']]]);
     expect(retraits?.etats).toEqual(['etat-hors-registre']);
   });
 

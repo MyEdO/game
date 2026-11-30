@@ -114,14 +114,50 @@ export function removeEntities(get: Get, set: SetFn, ids: string[]) {
   bus.emit(EVT.SCENE_DIRTY);
 }
 
-/** L'ÉCRITURE UNIQUE de la fiche d'un PNJ de la scène courante (`fichesDesPnj`, #2333) : chaque fiche de `fiches` se garde
- *  au registre, sauf celle d'un PNJ mort, qui quitte la scène (`removeEntities`). Un PNJ Inconscient reste, ses États
- *  courent. LDB 40 l.75 ; LDB 18 l.15 */
-export function garderLesFichesDesPnj(get: Get, set: SetFn, fiches: readonly Combatant[]): void {
-  const scene = get().scene;
-  const vivantes = fiches.filter((c) => !c.dead);
-  if (scene && vivantes.length) set({ fichesDesPnj: registreAvecLesFiches(get().fichesDesPnj, scene.id, vivantes) });
-  removeEntities(get, set, fiches.filter((c) => c.dead).map((c) => c.id));
+/** L'ÉCRITURE UNIQUE de la fiche d'un PNJ de scène (#2333) : chaque fiche de `fiches` se garde au registre (`fichesDesPnj`)
+ *  sous la scène `sceneId`, la scène courante par défaut, et devient celle du PNJ s'il est hébergé (`pnjsHeberges`),
+ *  que lit `ficheGardee`. Un PNJ mort quitte sa scène, courante (`removeEntities`) ou quittée (`retirerDeLaSceneQuittee`).
+ *  Un PNJ Inconscient reste, ses États courent. LDB 40 l.75 ; LDB 18 l.15 ; #5350 */
+export function garderLesFichesDesPnj(get: Get, set: SetFn, fiches: readonly Combatant[], sceneId = get().scene?.id): void {
+  if (sceneId === undefined) return;
+  const mortes = fiches.filter((c) => c.dead).map((c) => c.id);
+  const gardees = fiches.filter((c) => !c.dead);
+  if (gardees.length) {
+    set({
+      fichesDesPnj: registreAvecLesFiches(get().fichesDesPnj, sceneId, gardees),
+      pnjsHeberges: get().pnjsHeberges.map((h) => (h.sceneId === sceneId ? { ...h, fiche: gardees.find((c) => c.id === h.fiche.id) ?? h.fiche } : h)),
+    });
+  }
+  if (sceneId === get().scene?.id) removeEntities(get, set, mortes);
+  else retirerDeLaSceneQuittee(get, set, sceneId, mortes);
+}
+
+/** Les entités `ids` retirées de la scène quittée `sceneId` : son instance (`sceneInstances`) les compte retirées au
+ *  revisit, et leurs fiches gardées quittent le registre, comme `removeEntities` le fait pour la scène courante. #707 #5350 */
+function retirerDeLaSceneQuittee(get: Get, set: SetFn, sceneId: string, ids: readonly string[]): void {
+  if (!ids.length) return;
+  const avant = get().sceneInstances[sceneId];
+  set({
+    sceneInstances: {
+      ...get().sceneInstances,
+      [sceneId]: {
+        ...avant,
+        removedEntityIds: [...new Set([...(avant?.removedEntityIds ?? []), ...ids])],
+        flags: avant?.flags ?? {},
+        ...(avant?.entitesChangees ? { entitesChangees: avant.entitesChangees.filter((e) => !ids.includes(e.id)) } : {}),
+      },
+    },
+    fichesDesPnj: get().fichesDesPnj.filter((g) => g.sceneId !== sceneId || !ids.includes(g.fiche.id)),
+  });
+}
+
+/** L'ENTRÉE UNIQUE d'un PNJ de scène parmi les acteurs en jeu : l'acteur `c.id` déjà en jeu (`actorIn`), sinon `c`, sa
+ *  fiche gardée sous la scène `sceneId`, hébergé (`pnjsHeberges`) jusqu'à `libererLesPnjsHeberges`. #5166 #5350 */
+export function hebergerLePnjGarde(get: Get, set: SetFn, sceneId: string, c: Combatant): Combatant {
+  const enJeu = actorIn(get(), c.id);
+  if (enJeu) return enJeu;
+  set({ pnjsHeberges: [...get().pnjsHeberges, { sceneId, fiche: c }] });
+  return c;
 }
 
 export function removeEntity(get: Get, set: SetFn, id: string) {

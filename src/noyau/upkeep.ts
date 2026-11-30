@@ -45,11 +45,11 @@ import { effectiveChar, bonus } from '../engine/characteristics';
 import { loseWounds, purgerEtats, removeActiveEffects, syncDerivedConditions } from '../engine/conditions';
 import { nomDe } from '../engine/nom';
 import { type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
-import type { Jeu } from './etat';
+import type { FicheDePnjGardee } from './etat';
 import type { NightStakeId } from '../data/index';
 import { rollStep } from './rollSeam';
 import type { ModLine } from '../engine/combat';
-import { applyRecoveryDay, dailyDiseaseUpkeep } from '../engine/rest';
+import { applyRecoveryDay, dailyDiseaseUpkeep, needsRecoveryRoll, testDeRecuperation } from '../engine/rest';
 import { incubationPendantLeVoyage } from './expositionAMaladie';
 import { conditionLabel, refLabel } from '../data';
 import { t } from '../i18n';
@@ -57,7 +57,8 @@ import { rule } from '../engine/policy';
 import { tickTraumaRecovery } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
 import { fireClockTriggers } from './clockHooks';
-import { veilleursDeLaScene } from './monde/sceneNpc';
+import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
+import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { bus, EVT } from './bus';
 
 import type { Get, Set } from './flowTypes';
@@ -81,8 +82,8 @@ function lignesDEntretien(entrees: readonly EntreeDuJournal[], actorId?: string)
 export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
   const now = get().gameTime;
   const expiredLog: LigneDEntretien[] = [];
-  const fichesDesPnj = fichesDuRegistre(get());
-  const pool = [...get().party, ...(get().battle?.combatants ?? []), ...fichesDesPnj.map((g) => g.fiche)];
+  const gardees = fichesGardees(get());
+  const pool = [...get().party, ...(get().battle?.combatants ?? []), ...gardees.map((g) => g.fiche)];
   for (const h of pool) {
     const lignes: EntreeDuJournal[] = [];
     const exp = (h.castPenalties ?? []).filter((p) => p.untilTime != null && p.untilTime <= now);
@@ -107,14 +108,17 @@ export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
     expiredLog.push(...lignesDEntretien(lignes, h.id));
   }
   if (expiredLog.length) {
-    set({ party: [...get().party], fichesDesPnj });
+    set({ party: [...get().party] });
+    garderSousLeursScenes(get, set, gardees);
     get().ecrireAuJournal(expiredLog.map(({ entree }) => entree));
   }
   return expiredLog;
 }
 
-/** Le registre des fiches gardées des PNJ de scène (`fichesDesPnj`), en copies à muter : une NOUVELLE référence. #2333 */
-const fichesDuRegistre = (s: Pick<Jeu, 'fichesDesPnj'>): Jeu['fichesDesPnj'] => s.fichesDesPnj.map((g) => ({ ...g, fiche: structuredClone(g.fiche) }));
+/** Les fiches gardées `gardees` (`fichesGardees`), chacune écrite sous SA scène (`garderLesFichesDesPnj`). #2333 #5350 */
+function garderSousLeursScenes(get: Get, set: Set, gardees: readonly FicheDePnjGardee[]): void {
+  for (const sceneId of new Set(gardees.map((g) => g.sceneId))) garderLesFichesDesPnj(get, set, gardees.flatMap((g) => (g.sceneId === sceneId ? [g.fiche] : [])), sceneId);
+}
 
 /** Dissipations d'horloge PRODUITES par la couture du temps (`avancerLHorloge`) et pas encore
  *  reprises dans un bilan d'entretien, par état (`Get`, #4862) — drainées par `runDailyUpkeep`. */
@@ -249,35 +253,36 @@ export function runDailyUpkeep(get: Get, set: Set, opts: { fedDaily?: boolean; o
     ...(rule('maladie-mode') !== 'off' ? dailyDiseaseUpkeep(c, battleRng(), defer, soin, peutDeclarer) : []),
     ...tickTraumaRecovery(c, 1, defer),
   ];
+  // `onDeferTest` (cascade de nuit) : TOUT Test de Résistance d'entretien (Faim, maladie, convalescence, récupération)
+  //  du porteur `c` au jour `d` est DIFFÉRÉ en étape influençable au lieu d'être roulé ici (sinon témoin pré-résolu). Le
+  //  wrapper calcule la cible (base + difficulté + pénalité) sur `c`, au moment où le Test est dû.
+  const differer = (c: Combatant, d: number): UpkeepDeferTest => (spec) => {
+    // Les modificateurs du producteur passent TELS QUELS : ce site ne re-classe rien (famille) et
+    // ne perd rien (renvoi Codex) — il transporte.
+    const surLaCible = spec.mods ?? [];
+    // Le producteur DIT les ids de son Test (`spec.test`) → la valeur est celle de la PORTE
+    // (`testValue` : États, Encombrement, séquelles, passifs), décomposée en Niveau de Compétence
+    // nu + composantes NOMMÉES. Une `base` déjà calculée par le producteur (Faim/Soif/Dessoûlage)
+    // la remplace — `rollLine` vérifie qu'elle se reconstruit. Sans ids : valeur étrangère assumée.
+    const decl = !spec.test
+      ? { actor: c, valeur: spec.base, valeurEtrangere: true as const, difficulty: spec.difficulty, surLaCible }
+      : spec.base !== undefined
+        ? { actor: c, test: spec.test, valeur: spec.base, difficulty: spec.difficulty, surLaCible }
+        : { actor: c, test: spec.test, difficulty: spec.difficulty, surLaCible };
+    opts.onDeferTest({
+      heroId: c.id, kind: spec.kind, label: spec.label, difficulty: spec.difficulty, day: d,
+      ...(spec.test ? { test: spec.test } : {}),
+      ...rollStep(decl),
+      meta: spec.meta,
+    });
+  };
   for (let d = last + 1; d <= today; d++) {
     for (const h of party) {
       if (h.dead) continue;
       // Période NOURRIE (interlude « Entre deux aventures » : gîte et couvert payés par l'Argent
       // à gaspiller, LDB 23) : chaque jour est un repas — la Faim ne s'installe jamais.
       if (opts.fedDaily) feedFromMeal(h);
-      // `onDeferTest` (cascade de nuit) : TOUT Test de Résistance d'entretien (Faim, maladie,
-      //  convalescence) est DIFFÉRÉ en étape influençable au lieu d'être roulé ici (sinon témoin
-      //  pré-résolu). Le wrapper calcule la cible (base + difficulté + pénalité) et ajoute le héros.
-      const defer: UpkeepDeferTest = (spec) => {
-          // Les modificateurs du producteur passent TELS QUELS : ce site ne re-classe rien (famille) et
-          // ne perd rien (renvoi Codex) — il transporte.
-          const surLaCible = spec.mods ?? [];
-          // Le producteur DIT les ids de son Test (`spec.test`) → la valeur est celle de la PORTE
-          // (`testValue` : États, Encombrement, séquelles, passifs), décomposée en Niveau de Compétence
-          // nu + composantes NOMMÉES. Une `base` déjà calculée par le producteur (Faim/Soif/Dessoûlage)
-          // la remplace — `rollLine` vérifie qu'elle se reconstruit. Sans ids : valeur étrangère assumée.
-          const decl = !spec.test
-            ? { actor: h, valeur: spec.base, valeurEtrangere: true as const, difficulty: spec.difficulty, surLaCible }
-            : spec.base !== undefined
-              ? { actor: h, test: spec.test, valeur: spec.base, difficulty: spec.difficulty, surLaCible }
-              : { actor: h, test: spec.test, difficulty: spec.difficulty, surLaCible };
-          opts.onDeferTest({
-            heroId: h.id, kind: spec.kind, label: spec.label, difficulty: spec.difficulty, day: d,
-            ...(spec.test ? { test: spec.test } : {}),
-            ...rollStep(decl),
-            meta: spec.meta,
-          });
-        };
+      const defer = differer(h, d);
       // 1. Nourriture (LDB 18 l.337-343).
       const gardeManger = cale ? rationsDeLaCale(cale, d * MINUTES_PER_DAY) : rationsDuSac(h);
       const r = dailyFoodUpkeep(h, gardeManger, testValue(h, { skill: { id: 'resistance' }, characteristic: 'endurance' }), bonus(effectiveChar(h, 'endurance')), battleRng(), defer);
@@ -331,21 +336,25 @@ export function runDailyUpkeep(get: Get, set: Set, opts: { fedDaily?: boolean; o
     const left = rationsDeCale(cale.lots);
     lines.unshift({ entree: ligneDeTexte(t('upkeep.holdUsed', { n: prises, left, s: left > 1 ? 's' : '' })) });
   }
-  // Le PNJ de scène gardé au registre, chaque jour franchi : maladies, convalescence et nuit, part déterministe.
-  // Ses Tests différés (récupération, maladie, fin de fracture) restent à #5350 : la cascade de nuit ne vise
-  // que le groupe (`restFlow`). LDB 20 ; LDB 18 l.296 ; LDB 16 l.92 ; #2333
-  const fichesDesPnj = fichesDuRegistre(get());
+  // La fiche gardée d'un PNJ de scène, chaque jour franchi, où que soit sa scène : maladies, convalescence et nuit. Hors
+  // bataille, ses Tests différés sont ceux d'un héros, joués d'office, et le premier l'héberge parmi les acteurs en jeu
+  // (`hebergerLePnjGarde`) ; sous bataille, la part sans jet. LDB 20 ; LDB 18 l.296 ; LDB 16 l.92 ; #2333 ; #5350
+  const gardees = fichesGardees(get());
   const reposDesPnj: Applique = { lignes: [], faits: [] };
-  const sansTestDiffere: UpkeepDeferTest = () => {};
-  for (const { fiche } of fichesDesPnj) {
+  const horsBataille = !get().battle;
+  for (const { sceneId, fiche } of gardees) {
+    if (fiche.dead) continue;
     for (let d = last + 1; d <= today; d++) {
-      reposDesPnj.lignes.push(...maladiesEtConvalescence(fiche, sansTestDiffere, false));
-      applyRecoveryDay(fiche, null, reposDesPnj);
+      const defer: UpkeepDeferTest = (spec) => { if (horsBataille) { hebergerLePnjGarde(get, set, sceneId, fiche); differer(fiche, d)(spec); } };
+      reposDesPnj.lignes.push(...maladiesEtConvalescence(fiche, defer, false));
+      if (horsBataille && needsRecoveryRoll(fiche)) defer(testDeRecuperation());
+      else applyRecoveryDay(fiche, null, reposDesPnj);
     }
   }
   // Navire de campagne (MDG 14) : PAIE hebdomadaire de l'équipage salarié puis recalcul du Moral, pour
   // CHAQUE semaine franchie depuis `lastMoraleWeek` (`tickCampaignVesselWeek`). #216, #1652.
-  set({ lastUpkeepDay: today, party: [...party], fichesDesPnj }); // persiste faim/eau/maladies/convalescence AVANT le débit des gages
+  set({ lastUpkeepDay: today, party: [...party] }); // persiste faim/eau/maladies/convalescence AVANT le débit des gages
+  garderSousLeursScenes(get, set, gardees);
   if (reposDesPnj.lignes.length) get().ecrireAuJournal(reposDesPnj.lignes);
   lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, battleRng()))); // débite les bourses PAR-DESSUS (lit get().party à jour)
   lines.push(...jugerLesTrainsDeVie(get, set, last, today, !!opts.fedDaily)); // LDB 08 l.93-101 ; relit get().party, après les gages

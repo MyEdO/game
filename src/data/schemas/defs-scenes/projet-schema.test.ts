@@ -33,6 +33,9 @@ import { OBJETS_DU_PROJET } from '../grammaire/valeurs';
 import { SCENES_DU_PROJET } from './communs';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
+import { garanti } from '../../../lib/garanti';
+import { GENRE_DU_HEROS, PREFIXE_DU_PRETIRE } from '../../../lib/idDeHerosDuRoster';
+import { idDuGenre } from '../../../engine/fabriqueDId';
 
 type Jouet = Record<string, unknown>;
 
@@ -809,6 +812,29 @@ describe('sceneSchema — une arête `x,y,side,z` ne porte qu’un segment', () 
     expect(parserSousCatalogue(projetSchema, doc, catalogueDuProcessus()).success).toBe(true);
     doc.scenes[1].walls = [mur, mur];
     expect(fautes(doc)).toEqual(['scène « scene-de-test-b » › murs « 1,1,N,0 » :: « 1,1,N,0 » dupliqué : « x,y,side,z » identifie l’élément dans sa liste, il y est unique.']);
+  });
+});
+
+/** Un personnage, un id dans la campagne (#5350) : sa fiche gardée et l'acteur en jeu qu'il devient hors de sa scène se
+ *  lisent par cet id. */
+describe('projetSchema — un id de personnage ne se répète pas entre les scènes du projet', () => {
+  it('le même personnage posé dans une seconde scène est refusé, à son entité, la première scène nommée', () => {
+    const doc = structuredClone(paquetDeTest) as unknown as { scenes: { id: string; entities: Jouet[] }[] };
+    expect(parserSousCatalogue(projetSchema, doc, catalogueDuProcessus()).success).toBe(true);
+    const [a, b] = doc.scenes;
+    const { dialogueId: _dialogueDeSaScene, ...personnage } = structuredClone(garanti(a.entities.find((e) => e.kind === 'personnage'), 'personnage', 'paquet de test'));
+    b.entities.push(personnage);
+    expect(fautes(doc)).toEqual(['scène « scene-de-test-b » › entité « adversaire-de-test » :: « adversaire-de-test » dupliqué : « id » identifie le personnage dans toute la campagne, la scène « scene-de-test-a » le porte déjà.']);
+  });
+
+  it('un personnage qui prend le préfixe d’un id de héros est refusé, pour chaque fabrique de héros', () => {
+    const forges = [idDuGenre(GENRE_DU_HEROS, 1), `${PREFIXE_DU_PRETIRE}de-fixture`];
+    for (const id of forges) {
+      const doc = structuredClone(paquetDeTest) as unknown as { scenes: { id: string; entities: Jouet[] }[] };
+      const personnage = garanti(doc.scenes[0].entities.find((e) => e.kind === 'personnage'), 'personnage', 'paquet de test');
+      personnage.id = id;
+      expect(fautes(doc).filter((f) => f.includes('préfixe l’id d’un héros')), id).toHaveLength(1);
+    }
   });
 });
 

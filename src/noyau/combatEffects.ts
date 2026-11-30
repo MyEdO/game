@@ -152,7 +152,7 @@ import {
 } from '../engine/flowCore';
 import { buildActorView } from '../engine/actorView';
 import { inRect, combatantsWithinRadius } from './monde/combatGeometry';
-import { removeEntity } from './combatPlacement';
+import { hebergerLePnjGarde, removeEntity } from './combatPlacement';
 import { bus, EVT } from './bus';
 import { distanceDeContact } from './monde/footprint';
 import {
@@ -163,7 +163,7 @@ import {
   idDeLaDernierePoussee,
   etapesDeLaFenetre,
   annoterEtapeDeLaFenetre,
-  libererLePnjHeberge,
+  libererLesPnjsHeberges,
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
 import { choiceStep, rollStep, hostStep, idDansLaSequence, monoStep, openBand, openChoice, openSequence, pousseSi, pushDie } from './rollSeam';
@@ -2694,18 +2694,18 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const { get, set } = env;
       const lancer = lancerDeLEffet(get(), e);
       if ('refus' in lancer) return void env.get().ecrireAuJournal(ligneDeTexte(lancer.refus));
-      const { caster, spell, target } = lancer;
+      const { spell, target } = lancer;
       const forcer = e.mode === 'forcerLaReussite';
       const missile = forcer ? null : refusDuMissileHorsCombat(get(), spell);
       if (missile) return void refuserGeste(get, set, missile);
-      // Le PNJ de scène incante hébergé (`pnjHeberge`) : ses écritures et ses étapes le trouvent parmi les acteurs en jeu.
-      if (!actorIn(get(), caster.id)) set({ pnjHeberge: { combattant: caster } });
+      // Le PNJ de scène incante hébergé : ses écritures et ses étapes le trouvent parmi les acteurs en jeu.
+      const caster = actorIn(get(), lancer.caster.id) ?? hebergerLePnjGarde(get, set, garanti(get().scene, lancer.caster.id, 'scène du lanceur').id, lancer.caster);
       if (forcer) {
         // Exécuteur déclaré par `combatFlow` (table `lancerLeSortGaranti`). #98
         for (const line of tablesPosees().lancerLeSortGaranti(get, set, caster, target, spell.id)) env.get().ecrireAuJournal(line);
         env.get().ecrireAuJournal(ligneDeTexte(t('eff.rituelGaranti', { name: nomDe(caster), sort: spell.label })));
       } else tablesPosees().lancerLeSort(get, set, caster, target, spell.id);
-      libererLePnjHeberge(get, set);
+      libererLesPnjsHeberges(get, set);
     },
     // Un PNJ de la scène incante de sa fiche : un sort que son profil imprime (`sortsImprimes`), sinon un sort des listes
     // qu'elle ouvre (`refusDesSortsChoisis`) ; son Talent se juge à l'incantation (`refusDuLancer`).

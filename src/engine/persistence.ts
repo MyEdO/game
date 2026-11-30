@@ -153,10 +153,13 @@ export function sortieDeRencontre(h: Combatant, c: Combatant, a: Applique): Comb
   return sousLesChamps(h, carryOverState(c, a));
 }
 
-/** La fiche `h` sous ce qui sort de `c` (`REPORT_DE_COMBATTANT`) hors de toute rencontre, sans purge d'États : la
- *  relecture de la fiche gardée d'un PNJ de scène (`ficheDuPnjDeScene`). #2333 */
+/** La fiche `h` sous la fiche gardée `c` d'un PNJ de scène, hors de toute rencontre : chaque champ de `c`, en copie, sauf
+ *  sa place sur la grille (`POSITION`), qui reste celle de `h`. La relecture de la fiche gardée (`ficheDuPnjDeScene`).
+ *  #2333 #5350 */
 export function ficheSousLaGardee(h: Combatant, c: Combatant): Combatant {
-  return sousLesChamps(h, champsQuiSortent(c));
+  const gardes: Record<string, unknown> = {};
+  for (const [cle, r] of CHAMPS) if (r.sort || r.raison !== POSITION) gardes[cle] = structuredClone(c[cle]);
+  return sousLesChamps(h, gardes as Partial<Combatant>);
 }
 
 /** Couture d'ENTRÉE (`lancerLeCombat`) : le combattant né du héros du groupe, selon `REPORT_DE_COMBATTANT`, ses États

@@ -28,7 +28,7 @@ import { nomDe } from '../engine/nom';
 import type { RollBreakdown } from '../engine/combat';
 import { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 import { battleRng } from './battleRng';
-import { betesHorsRencontre } from './monde/combatants';
+import { betesHorsRencontre, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { reposDeLaScene } from './monde/scene';
 import { partyAssisted } from '../engine/skills';
@@ -36,7 +36,7 @@ import { designeGaranti } from './ligneDeJet';
 import { soberUpDissipate, soberUpHangover } from '../engine/drunkenness';
 import { addCondition, loseWounds } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import { restRecovery, applyRecoveryDay, needsRecoveryRoll, applyDiseaseEnd, constatSansRecuperation, type RestRoll } from '../engine/rest';
+import { restRecovery, applyRecoveryDay, needsRecoveryRoll, testDeRecuperation, applyDiseaseEnd, constatSansRecuperation, type RestRoll } from '../engine/rest';
 import { diseaseDefs, contractionDue, applyDiseaseGangrene } from '../engine/disease';
 import { applyOps } from '../engine/ops';
 import { rule } from '../engine/policy';
@@ -235,7 +235,7 @@ export function sleepParty(
         icon: 'temps/calendrier', label: 'Entretien quotidien', issue: [entree], tone: 'neutre',
       });
     }
-    const steps = nightBands(deferredUpkeepSteps(get().party, deferred));
+    const steps = nightBands(deferredUpkeepSteps(get(), deferred));
     steps.push(...bandesDeContagion(get, set, contagion));
     const resolues = steps.length ? runCascadeImmediate(get, set, steps) : [];
     if (!resolues) return entries;
@@ -259,14 +259,15 @@ export function sleepParty(
     const jets: RestRoll[] = [];
     const notes: string[] = [];
     const log = restRecovery(h, rng, n, { jets, notes });
+    const recuperation = testDeRecuperation();
     jets.forEach((r, ri) => {
       entries.push({
         id: `${h.id}-${r.kind}-${ri}`,
         actorId: h.id,
-        icon: r.kind === 'recuperation' ? 'repos/lit' : 'creature/hurlement',
-        label: r.kind === 'recuperation' ? t('step.recuperation') : t('rf.nightmaresLabel'),
+        icon: r.kind === 'recuperation' ? UPKEEP_STEP_ICON[recuperation.kind] : 'creature/hurlement',
+        label: r.kind === 'recuperation' ? recuperation.label : t('rf.nightmaresLabel'),
         // Mêmes Difficultés que les étapes de la cascade de nuit (chemin influençable) — la ligne les DIT.
-        d: { label: r.kind === 'recuperation' ? SKILL_RESISTANCE() : SKILL_CALME(), base: r.base, difficulty: r.kind === 'recuperation' ? 'accessible' : 'facile', modifier: r.target - r.base, target: r.target, roll: r.roll, success: r.success, sl: r.sl },
+        d: { label: r.kind === 'recuperation' ? testSkillLabel(recuperation.test) ?? SKILL_RESISTANCE() : SKILL_CALME(), base: r.base, difficulty: r.kind === 'recuperation' ? recuperation.difficulty : 'facile', modifier: r.target - r.base, target: r.target, roll: r.roll, success: r.success, sl: r.sl },
         tone: r.success ? 'reussite' : 'echec',
         reKind: r.kind,
       });
@@ -375,17 +376,18 @@ const appliquerLExposition = bandeDeNuit((_get, _set, band, row, hero) => {
 /** Icône d'étape de cascade par `kind` de Test d'entretien différé. */
 const UPKEEP_STEP_ICON: Record<string, IconId> = {
   faim: 'repos/repas-fait-maison', 'maladie-test-quotidien': 'medical/infection', 'maladie-gangrene': 'medical/infection', 'maladie-persistance': 'medical/infection',
-  'convalescence-fracture': 'medical/bequille', contagion: 'medical/infection',
+  'convalescence-fracture': 'medical/bequille', contagion: 'medical/infection', recuperation: 'repos/lit',
 };
 
 /** Convertit les Tests d'entretien DIFFÉRÉS (`runDailyUpkeep` onDeferTest — Faim/Soif/maladie/
- *  convalescence/dessoûlage) en étapes de cascade influençables, avec leur enjeu verbatim (`stakes.json`)
+ *  convalescence/dessoûlage/récupération) en étapes de cascade influençables, avec leur enjeu verbatim (`stakes.json`)
  *  quand il est documenté. SOURCE UNIQUE partagée par la nuit (`buildNightCascade`) et l'avance
- *  d'horloge (`avancerLeTemps`). `startIndex` = décalage d'id quand d'autres étapes précèdent (marche forcée). */
-export function deferredUpkeepSteps(party: Combatant[], deferred: DeferredUpkeepTest[], startIndex = 0): BuiltCascadeStep[] {
+ *  d'horloge (`avancerLeTemps`). Le porteur de chaque Test se lit par id parmi les acteurs en jeu (`porteurParId`), héros
+ *  ou PNJ hébergé. `startIndex` = décalage d'id quand d'autres étapes précèdent (marche forcée). #5350 */
+export function deferredUpkeepSteps(s: Jeu, deferred: DeferredUpkeepTest[], startIndex = 0): BuiltCascadeStep[] {
   const steps: BuiltCascadeStep[] = [];
   for (const t of deferred) {
-    const h = party.find((x) => x.id === t.heroId);
+    const h = porteurParId(s, t.heroId);
     if (!h || h.dead) continue;
     const st = monoStep({ id: `${t.kind}-${t.heroId}-${startIndex + steps.length}`, kind: t.kind, actor: h, label: dataLabel(t.label),
       // La compétence se DÉRIVE des ids quand le producteur les porte (Dessoûlage = Résistance à
@@ -447,7 +449,7 @@ export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fe
     pousseSi(steps, st);
   }
   // Tests d'entretien DIFFÉRÉS (faim, soif, maladie, convalescence, dessoûlage) → étapes influençables.
-  steps.push(...deferredUpkeepSteps(party, deferred, steps.length));
+  steps.push(...deferredUpkeepSteps(get(), deferred, steps.length));
   // LDB 20 l.206 ; MDG 14 l.208 ; LDB 66 l.5
   steps.push(...bandesDeContagion(get, set, [...contagion, ...(opts.extraContagion ?? [])]));
   steps.push(...etapesDuTrainDeVie(get)); // LDB 08 l.97-99
@@ -484,11 +486,11 @@ export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fe
   for (const h of [...party, ...betesHorsRencontre(get())]) {
     if (h.dead) continue;
     if (needsRecoveryRoll(h)) {
-      // Récupération = « Test de Résistance Accessible (+20) » (`LDB 18 l.296`) : valeur de la porte.
-      const st = monoStep({ id: `recov-${h.id}`, kind: 'recuperation', actor: h, label: t('step.recuperation'), icon: 'repos/lit',
-        rollLabel: SKILL_RESISTANCE(), difficulty: 'accessible',
-        stake: nightStakeRef('recuperation'),
-        ligne: { test: { skill: { id: 'resistance' } } } });
+      const { kind, label, test, difficulty } = testDeRecuperation();
+      const st = monoStep({ id: `recov-${h.id}`, kind, actor: h, label, icon: UPKEEP_STEP_ICON[kind],
+        rollLabel: testSkillLabel(test) ?? SKILL_RESISTANCE(), difficulty,
+        stake: nightStakeRef(kind),
+        ligne: { test } });
       pousseSi(steps, st);
     } else {
       const before = h.wounds.current;

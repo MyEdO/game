@@ -25,11 +25,11 @@ export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
 
 /** Les combattants où se cherche un acteur, choisis par l'état : la file de combat ; après le report
  *  (`apresLeReport`), le groupe et les combattants de la file hors du groupe (par id) ; hors combat, le groupe, les
- *  combattants de la série d'attaques subies (`combattantsDeLaSerie`) et le PNJ de scène qui incante (`pnjHeberge`). Le
+ *  combattants de la série d'attaques subies (`combattantsDeLaSerie`) et les PNJ de scène hébergés (`pnjsHeberges`). Le
  *  pool de tous les lecteurs de héros ; `porteurParId` y ajoute les héros hors de la file. #4860 */
-export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'serieSubie' | 'pnjHeberge'>>): readonly Combatant[] {
+export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'serieSubie' | 'pnjsHeberges'>>): readonly Combatant[] {
   const party = s.party ?? [];
-  if (!s.battle) return [...party, ...combattantsDeLaSerie(s), ...(s.pnjHeberge ? [s.pnjHeberge.combattant] : [])];
+  if (!s.battle) return [...party, ...combattantsDeLaSerie(s), ...(s.pnjsHeberges ?? []).map((h) => h.fiche)];
   if (!s.battle.over) return s.battle.combatants;
   const groupe = new Set(party.map((h) => h.id));
   return [...party, ...s.battle.combatants.filter((c) => !groupe.has(c.id))];

@@ -82,6 +82,17 @@ function sceneA(surprise?: 'groupe' | 'ennemis'): Scene {
   }]);
 }
 function sceneB(): Scene { const s = emptyScene('scene-test', 10, 10); s.id = 'lieu-b-scene'; s.label = 'B'; return s; }
+/** La scène B portant la Rencontre de A, ses personnages renommés : un id de personnage ne se répète pas entre les scènes
+ *  d'une campagne. #5350 */
+function sceneBAvecLaRencontre(surprise?: 'groupe' | 'ennemis'): Scene {
+  const a = sceneA(surprise);
+  const deB = (id: string): string => `${id}-b`;
+  return {
+    ...a, id: 'lieu-b-scene', label: 'B',
+    entities: a.entities.map((e) => (e.kind === 'personnage' ? { ...e, id: deB(e.id) } : e)),
+    encounters: a.encounters.map((enc) => ({ ...enc, members: enc.members?.map((m) => ({ ...m, entityId: deB(m.entityId) })) })),
+  };
+}
 function map(rp: Partial<MapRouteTrace> = {}): WorldMap {
   return { id: 'c', label: 'c', places: [
     { id: 'pa', label: 'A', pos: { x: 20, y: 50 }, scene: { id: 'lieu-a-scene' } },
@@ -1231,7 +1242,7 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
   const embuscade = { perilDie: 8, ambush: { scene: transition.scene, encounter: combat.encounter.id } };
   const miseEnPlace = (route: Partial<MapRouteTrace>, surpris: 'groupe' | 'ennemis' = 'groupe') => {
     seedBattleRng(1);
-    const scenes = [sceneA(surpris), { ...sceneA(surpris), id: 'lieu-b-scene', label: 'B' }];
+    const scenes = [sceneA(surpris), sceneBAvecLaRencontre(surpris)];
     const worldMap = map({ provenances: { perilDie: { maison: 'Seuil du banc de voyage.' } }, ...route });
     const identite = { type: 'projet', id: 'voyage-aux-aguets', label: 'Voyage aux aguets', versionContenu: 1, maison: 'Banc de voyage.' } as const;
     const projet = parseProject(documentDeProjet(identite, scenes, { worldMap, narratif: emptyNarratif() }));

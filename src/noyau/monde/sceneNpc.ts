@@ -16,7 +16,7 @@ import { parcoursDe } from '../../engine/pnjDeCarriere';
 import { nomDePreset, objetDuNarratif, presetDuNarratif, resolvePresetCreature, type ResolveurDePreset } from './resolveursDuNarratif';
 import type { NomDIndividu } from '../../engine/psych/ciblage';
 import type { SansMarqueNonAffichable } from '../../i18n/playerText';
-import type { Jeu } from '../etat';
+import type { FicheDePnjGardee, Jeu } from '../etat';
 import { actorIn, inBattleId, rencontreEngagee } from './combatants';
 import { ficheSousLaGardee } from '../../engine/persistence';
 import { typeNonNomme } from '../../data/schemas/defs-scenes/scene';
@@ -148,8 +148,27 @@ export function sceneNpc(scene: Scene | null | undefined, id: string, presetDe: 
   return ent && ficheDuPersonnage(ent, presetDe, resolveTrapping);
 }
 
-/** Ce que lit la fiche d'un PNJ de scène : la scène, son narratif, le PNJ hébergé et le registre des fiches. */
-export type EtatDesFichesDePnj = Pick<Jeu, 'scene' | 'campaignNarratif' | 'pnjHeberge' | 'fichesDesPnj'>;
+/** Ce que lit la fiche d'un PNJ de scène : la scène, son narratif, les PNJ hébergés et le registre des fiches. */
+export type EtatDesFichesDePnj = Pick<Jeu, 'scene' | 'campaignNarratif' | 'pnjsHeberges' | 'fichesDesPnj'>;
+
+/** Les fiches gardées où se lit un PNJ de scène : les hébergés (`pnjsHeberges`) et le registre (`fichesDesPnj`). */
+type FichesGardees = Pick<Jeu, 'pnjsHeberges' | 'fichesDesPnj'>;
+
+const memeFiche = (sceneId: string, id: string) => (g: FicheDePnjGardee): boolean => g.sceneId === sceneId && g.fiche.id === id;
+
+/** LA LECTURE UNIQUE de la fiche gardée du PNJ `id` de la scène `sceneId` : l'hébergé tel qu'il est en jeu, muté en place
+ *  comme un acteur ; sinon une copie de la fiche du registre. `undefined` quand rien ne la garde. #5350 */
+export function ficheGardee(s: FichesGardees, sceneId: string, id: string): Combatant | undefined {
+  const gardee = s.pnjsHeberges.find(memeFiche(sceneId, id)) ?? s.fichesDesPnj.find(memeFiche(sceneId, id));
+  return gardee && (s.pnjsHeberges.includes(gardee) ? gardee.fiche : structuredClone(gardee.fiche));
+}
+
+/** Toutes les fiches gardées, chacune sous sa scène, lues par `ficheGardee` : celles du registre, puis les hébergés que
+ *  le registre ne porte pas encore. Le temps passe sur elles (`upkeep`, `outOfCombatUpkeep`). #5350 */
+export function fichesGardees(s: FichesGardees): FicheDePnjGardee[] {
+  const horsRegistre = s.pnjsHeberges.filter((h) => !s.fichesDesPnj.some(memeFiche(h.sceneId, h.fiche.id)));
+  return [...s.fichesDesPnj.map((g) => s.pnjsHeberges.find(memeFiche(g.sceneId, g.fiche.id)) ?? { sceneId: g.sceneId, fiche: structuredClone(g.fiche) }), ...horsRegistre];
+}
 
 /** `registre` où chaque fiche de `fiches` est gardée sous la scène `sceneId`, à la place de la précédente : une NOUVELLE
  *  référence. */
@@ -159,17 +178,15 @@ export function registreAvecLesFiches(registre: Jeu['fichesDesPnj'], sceneId: st
 }
 
 /**
- * LA FICHE DU PNJ DE SCÈNE `id`, partout où la partie le lit : le PNJ hébergé le temps de son incantation
- * (`pnjHeberge`) ; sinon la fiche dérivée de son entité (`ficheDuPersonnage`) sous ce que la partie a écrit sur lui
- * (`fichesDesPnj`, `ficheSousLaGardee`), sa place sur la grille restant celle de l'entité. Une copie à
+ * LA FICHE DU PNJ DE SCÈNE `id`, partout où la partie le lit : la fiche dérivée de son entité (`ficheDuPersonnage`) sous
+ * sa fiche gardée (`ficheGardee`, `ficheSousLaGardee`), sa place sur la grille restant celle de l'entité. Une copie à
  * chaque lecture. `undefined` quand l'id ne désigne aucun `personnage` de la scène, ou un personnage sans fiche : chaque
  * lecteur le DIT. #2333
  */
 export function ficheDuPnjDeScene(s: EtatDesFichesDePnj, id: string): Combatant | undefined {
-  if (s.pnjHeberge?.combattant.id === id) return structuredClone(s.pnjHeberge.combattant);
   const derivee = sceneNpc(s.scene, id, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif));
-  const gardee = derivee && s.fichesDesPnj.find((g) => g.sceneId === s.scene?.id && g.fiche.id === id);
-  return gardee ? ficheSousLaGardee(derivee, gardee.fiche) : derivee;
+  const gardee = derivee && s.scene && ficheGardee(s, s.scene.id, id);
+  return gardee ? ficheSousLaGardee(derivee, gardee) : derivee;
 }
 
 /** La fiche du PNJ de scène `ent` (`ficheDuPnjDeScene`) ; lève `FicheAbsente` s'il n'en porte aucune de résoluble

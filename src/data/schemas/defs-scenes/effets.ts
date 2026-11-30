@@ -454,7 +454,7 @@ export const learnSpellSchema = nommerChamps(z.strictObject({
  *  trigger, effet différé). `casterId`/`targetId` = id STABLE d'un combattant — un combattant EN COMBAT
  *  (`Combatant.id === SceneEntity.id`) ou un héros du GROUPE hors combat (`actorIn`, noyau/combatOrParty) ;
  *  `casterId` désigne aussi, hors rencontre, un personnage de la scène à fiche, hébergé le temps de son
- *  incantation (`EtatDeJeu.pnjHeberge`), sans bataille ouverte. `targetId` absent = le lanceur (soi/zone). `mode:'jet'`
+ *  incantation (`EtatDeJeu.pnjsHeberges`), sans bataille ouverte. `targetId` absent = le lanceur (soi/zone). `mode:'jet'`
  *  (défaut) route par le flux d'incantation STANDARD (`castSpell`, cadence-aware ; modale influençable
  *  si le lanceur est piloté par un humain — jamais un jet silencieux). `mode:'forcerLaReussite'` = arbitrage
  *  D'AUTEUR explicite (rituel garanti, sans jet) : le sort réussit à DR = NI et son Flow se joue par le

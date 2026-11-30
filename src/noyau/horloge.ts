@@ -36,7 +36,7 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number)
   if (!get().battle && minutes >= TIME_COST.combatRound) releaseSeatsOfDowned(get, set);
   const deferred: DeferredUpkeepTest[] = [];
   const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t) }).map(({ entree }) => entree);
-  return { steps: nightBands(restFlow.deferredUpkeepSteps(get().party, deferred)), log };
+  return { steps: nightBands(restFlow.deferredUpkeepSteps(get(), deferred)), log };
 }
 
 function reprendreEntretienDeLHorloge(get: Get, set: Set, minutes: number, apresLesRounds?: true): void {
