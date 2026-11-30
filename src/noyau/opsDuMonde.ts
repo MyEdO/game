@@ -19,13 +19,13 @@ import {
   type GameOp,
 } from '../engine/ops';
 import { nomDeSource } from '../engine/faits';
+import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { fromBrass, formatMoney, toBrass } from '../engine/money';
 import { mouvementDeLaBourseDuGroupe, partyMoneyTotal, payerEnObjets } from './bourseFlow';
 import { alterLeMarche } from './portFlow';
 import { jouerLOpDIntermede } from './opsDIntermede';
 import { applyEffects, jouerFlowEntier, ouvrirLeDeDuMonde } from './combatEffects';
 import { priestCult } from '../engine/magic';
-import { refLabel } from '../data';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 
@@ -46,10 +46,12 @@ export interface ContexteDuMonde {
   des?: ReadonlyMap<string, number>;
 }
 
+type LigneDuMonde = string | EntreeDuJournal;
+
 /** Joue les ops du MONDE de `ops`, une fois chacune, et rend le reste (à appliquer aux cibles) et les lignes du journal.
  *  Une op qui demande un dé à la porte (`demandesDeDesDuMonde`) non encore tombé l'ouvre (`ouvrirLeDeDuMonde`) et se
  *  joue à sa chute. #1508 */
-export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], ctx: ContexteDuMonde): { reste: GameOp[]; lignes: string[] } {
+export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], ctx: ContexteDuMonde): { reste: GameOp[]; lignes: LigneDuMonde[] } {
   const lignes = ops.filter(estOpDuMonde).flatMap((o) => {
     const demande = demandesDeDesDuMonde([o]).find((d) => !ctx.des?.has(d.cle));
     if (demande) { ouvrirLeDeDuMonde(set, o, ctx, demande); return []; }
@@ -58,7 +60,7 @@ export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], c
   return { reste: ops.filter((o) => !estOpDuMonde(o)), lignes };
 }
 
-function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde): string[] {
+function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde): LigneDuMonde[] {
   if (estOpDeTirageDeDivinite(o)) return jouerLeTirageDeDivinite(get, set, o, ctx);
   if (estOpDIntermede(o)) return jouerLOpDIntermede(get, set, o, ctx.heros(), ctx.source);
   if (estOpDuMarche(o)) {
@@ -75,11 +77,10 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde): s
 
 /** Le dieu tiré par le dé posé (`des`, clé de `demandesDeDesDuMonde`) parmi les dieux de l'op ; ses ops jouées sur chaque
  *  héros visé voué à ce dieu (`priestCult`). CRB 046 l.9 */
-function jouerLeTirageDeDivinite(get: Get, set: Set, o: Extract<GameOp, { op: 'tirageDeDivinite' }>, ctx: ContexteDuMonde): string[] {
+function jouerLeTirageDeDivinite(get: Get, set: Set, o: Extract<GameOp, { op: 'tirageDeDivinite' }>, ctx: ContexteDuMonde): EntreeDuJournal[] {
   const [demande] = demandesDeDesDuMonde([o]);
   const dieu = o.dieux[ctx.des!.get(demande.cle)! - 1];
   const devots = get().party.filter((h) => !h.dead && ctx.heros().includes(h.id) && priestCult(h) === dieu);
   for (const h of devots) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: o.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId: h.id, ...(ctx.source ? { source: ctx.source } : {}) }));
-  const nom = refLabel('gods', { id: dieu });
-  return [devots.length ? t('op.tirageDeDivinite', { dieu: nom, devots: devots.map(nomDe).join(', ') }) : t('op.tirageDeDivinite.sansDevot', { dieu: nom })];
+  return [entreeDeDonnee({ category: 'gods', id: dieu }, { nature: 'diviniteTiree', devots: devots.map(nomDe) })];
 }

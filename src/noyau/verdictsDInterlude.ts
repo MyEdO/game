@@ -14,6 +14,7 @@ import {
   findTrappingEnVente,
   levelsForCareer,
   offertASonEdition,
+  offertSousSonEffet,
   refLabel,
   type TrappingData,
 } from '../data';
@@ -579,7 +580,9 @@ export function refusDeLActivite(s: EtatDeDepot, heroId: string, def: ActivityDe
   if (refus) return refus;
   if (!h) return t('if.herosInconnu', { id: heroId });
   const ouverture = ouvertureDe(def);
-  if (!def.contexts.includes('interlude') || def.blocked || !offertASonEdition(def, cleDeProgression(h))) return t('if.activiteFermee', { label: def.label });
+  if (!def.contexts.includes('interlude') || def.blocked || !offertASonEdition(def, cleDeProgression(h)) || !offertSousSonEffet(def, h)) {
+    return t('if.activiteFermee', { label: def.label });
+  }
   if (ouverture === 'horsCatalogue') return t('if.horsCatalogue', { label: def.label });
   if (ouverture === 'voie' && !def.tests?.length) return t('if.activiteSansCompetence', { label: def.label });
   if (!activityAvailableAt(def, s.lieu)) return t('if.placeOnly', { label: def.label });
@@ -689,7 +692,8 @@ export function refusDeConfirmerLActivite(s: EtatDInterlude, pa: ConfirmationDAc
   const h = herosDe(s, pa.heroId);
   if (refus || !h) return refus;
   const opt = pa.talent ? learnOptionOf(h, pa.talent) : undefined;
-  return (pa.talent && !opt ? refusDuTalentAApprendre(h, pa.talent) : null)
+  return (def && !offertSousSonEffet(def, h) ? t('if.activiteFermee', { label: def.label }) : null)
+    ?? (pa.talent && !opt ? refusDuTalentAApprendre(h, pa.talent) : null)
     ?? (opt && pa.success ? refusDePx(h, opt.xpCost) : null)
     ?? (pa.tutorBrass ? refusDeBourse(h, fromBrass(pa.tutorBrass), 'if.tuteurKo') : null)
     ?? (pa.costBrass ? refusDeBourse(h, fromBrass(pa.costBrass), 'if.reputationPurseKo') : null);

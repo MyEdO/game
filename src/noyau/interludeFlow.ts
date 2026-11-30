@@ -12,7 +12,7 @@ import { battleRng } from './battleRng';
 import { d10, roll, rollDice } from '../engine/dice';
 import { isImpressiveSuccess, isImpressiveFailure, isAstoundingSuccess, isAstoundingFailure } from '../engine/tests';
 import { pushStep, startCascade } from './cascade';
-import { applyEffects, drainPendingLog, jouerFlowEntier, runFlow } from './combatEffects';
+import { applyEffects, drainPendingLog, entreesDesOpsDuMonde, jouerFlowEntier, runFlow } from './combatEffects';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { depenserDesActivites, type ModificateurDIntermede } from './opsDIntermede';
 import { type RollLineParts } from './ligneDeJet';
@@ -29,7 +29,7 @@ import { progresDActivite } from './progresEtendu';
 import { refuserGeste } from './refusVisible';
 import {
   activiteDuVerbe, inventionPlanifiee, prixDeLaCommande, recetteDe, brouillonDe, ciblesDActivite, devisDeDepot, poserDansLeBrouillon, optionDEntrainement, refusDActivite,
-  refusDeCommande, refusDeConfirmerLActivite, voiesDeGain, refusDeRetrait, opsCiblees, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, verificationDeFaillite, modificateursDeLActivite, pctDuTuteur, standingDesRevenus, evenementDuJet, enjeuDuTirage, consequenceDeLaRangee, tableDIntermede, tableDuHeros, libelleDuModificateur, TABLES_D_INTERMEDE, type AxeDuBrouillon, type CiblesChoisies, type CompositionDActivite, type TraitPsyVise,
+  refusDeCommande, refusDeConfirmerLActivite, voiesDeGain, refusDeRetrait, opsCiblees, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, activitesNettes, verificationDeFaillite, modificateursDeLActivite, pctDuTuteur, standingDesRevenus, evenementDuJet, enjeuDuTirage, consequenceDeLaRangee, tableDIntermede, tableDuHeros, libelleDuModificateur, TABLES_D_INTERMEDE, type AxeDuBrouillon, type CiblesChoisies, type CompositionDActivite, type TraitPsyVise,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { confirmBattleActivity, engagerLaBataille, battlePrepEntries, soutienCouteUneActivite } from './massBattleFlow';
@@ -42,6 +42,7 @@ import {
 } from '../engine/activities';
 import { buildActivityWorldRollSteps } from './activityWorldRolls';
 import { actorStatus } from '../engine/social';
+import { campOf } from '../engine/relations';
 import { applyOps, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtxGele } from '../engine/ops';
 import { isFumble } from '../engine/oups';
 import { ritualReduction } from '../engine/grimoire';
@@ -96,7 +97,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 export interface InterludeHeroState {
   /** Jet d100 sur le Tableau des Événements (LDB 22). ABSENT tant que le dé n'est pas tombé (phase
@@ -267,7 +268,14 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   }
   const baseLeft = Math.min(3, w); // « 1/semaine, max 3 » (LDB 23 l.5)
   const perHero: Record<string, InterludeHeroState> = {};
-  for (const h of party) perHero[h.id] = { left: baseLeft, granted: baseLeft, revenueBrass: 0 };
+  for (const h of party) {
+    // LDB 23 l.54-56 ; CRB 048 l.35
+    const devoir = modeleDe(h).intermede.devoirElfique;
+    const elfDuty = groupsFor({ speciesId: h.species }).includes('elfe')
+      && (devoir === 'toujours' || (rule('interlude-devoir-elfique') && w >= 3));
+    const left = baseLeft - (elfDuty ? 1 : 0);
+    perHero[h.id] = { left, granted: left, revenueBrass: 0, ...(elfDuty && { elfDuty }) };
+  }
   const regional = regionalDe(party);
   set({ interlude: { weeks: w, phase: 'tirage', perHero, ...(regional ? { regional } : {}) }, bank: get().bank ?? [], pendingOrders: [], screen: 'interlude' });
   for (const l of lines) get().ecrireAuJournal(l);
@@ -286,7 +294,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
  *  l'intermède compris) sous la rangée source, le reste par la feuille de scène `ops` sur chacun, puis sa conséquence
  *  (`consequence`, Test et choix compris) portée par chacun (`runFlow`). Rend les lignes de journal des ops du monde.
  *  LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
-function jouerLaRangee(get: Get, set: Set, ev: ReturnType<typeof evenementDuJet>, heros: readonly Combatant[]): string[] {
+function jouerLaRangee(get: Get, set: Set, ev: ReturnType<typeof evenementDuJet>, heros: readonly Combatant[]): Applique {
   if (!heros.length) return [];
   const { reste, lignes } = jouerLesOpsDuMonde(get, set, ev.ops, { label: ev.label, rng: battleRng(), referent: () => heros[0], heros: () => heros.map((h) => h.id), ...(ev.id ? { source: ev.id } : {}) });
   for (const h of heros) {
@@ -294,38 +302,37 @@ function jouerLaRangee(get: Get, set: Set, ev: ReturnType<typeof evenementDuJet>
     const consequence = consequenceDeLaRangee(ev);
     if (consequence) jouerFlowEntier(runFlow(get, set, consequence, ev.label, undefined, { heroId: h.id, ...(ev.id ? { source: ev.id } : {}) }));
   }
-  return lignes;
+  return entreesDesOpsDuMonde(lignes);
 }
 
 /** DÉNOUEMENT d'un Événement pour UN héros, appelé par l'applier de son étape. Le dé est l'autorité : il est persisté
  *  (`eventRoll`) et re-résolu sur la table du modèle du héros (`tableDuHeros`). Renvoie les lignes de journal. LDB 22 l.5 ;
  *  CRB 047 l.5 */
-function finishInterludeEvent(get: Get, set: Set, hero: Combatant, roll: number): string[] {
+function finishInterludeEvent(get: Get, set: Set, hero: Combatant, roll: number): Applique {
   const itl = get().interlude;
   const st = itl?.perHero[hero.id];
   if (!itl || !st) return [];
   const ev = evenementDuJet(tableDuHeros(hero), roll);
   const lines: string[] = [msg('if.eventLine', { name: nomDe(hero), roll, label: ev.label })];
-  // LDB 23 l.54-56 ; CRB 048 l.35
-  const devoir = modeleDe(hero).intermede.devoirElfique;
-  const elfDuty = groupsFor({ speciesId: hero.species }).includes('elfe') && (devoir === 'toujours' || (rule('interlude-devoir-elfique') && itl.weeks >= 3));
-  const left = Math.max(0, st.left - (elfDuty ? 1 : 0));
-  if (elfDuty) lines.push(msg('if.elfDuty', { name: nomDe(hero) }));
-  itl.perHero[hero.id] = { ...st, eventRoll: roll, left, granted: left, ...(elfDuty && { elfDuty }) };
+  if (st.elfDuty) lines.push(msg('if.elfDuty', { name: nomDe(hero) }));
+  itl.perHero[hero.id] = { ...st, eventRoll: roll };
   set({ interlude: { ...itl }, party: [...get().party] });
-  return [...lines, ...jouerLaRangee(get, set, ev, [hero])];
+  return [...lines.map((x) => ligneDeTexte(x)), ...jouerLaRangee(get, set, ev, [hero])];
 }
 
 /** DÉNOUEMENT de l'événement régional, appelé par l'applier de son étape : le dé persisté (`regional.roll`), la rangée
  *  jouée pour les seuls héros vivants dont le modèle porte la table. CRB 046 l.5 */
-function finishRegionalEvent(get: Get, set: Set, roll: number): string[] {
+function finishRegionalEvent(get: Get, set: Set, roll: number): Applique {
   const itl = get().interlude;
   const regional = itl?.regional;
   if (!itl || !regional) return [];
   set({ interlude: { ...itl, regional: { ...regional, roll } } });
   const ev = evenementDuJet(regional.tableId, roll);
   const heros = get().party.filter((h) => !h.dead && regional.heros.includes(h.id));
-  return [msg('if.regionalLine', { roll, label: ev.label }), ...jouerLaRangee(get, set, ev, heros)];
+  return [
+    entreeDeDonnee({ category: 'effectTableRows', id: ev.id }, { nature: 'evenementRegional', jet: roll, libelle: dataLabel(ev.label) }),
+    ...jouerLaRangee(get, set, ev, heros),
+  ];
 }
 
 /** Le DÉNOUEMENT de GROUPE du tirage, lu sur l'état une fois TOUS les dés tombés : les pertes d'argent, les
@@ -360,8 +367,9 @@ function finishInterludeDraw(get: Get, set: Set): Applique {
   lines.push(...entreesDesPertes(get(), d));
   for (const { heroId, brass } of d.pertes) debitBourse(get, set, heroId, fromBrass(brass), { motif: 'interlude' });
   const perHero = { ...itl.perHero };
-  for (const { heroId, effets } of d.activites) {
-    const left = Math.max(0, perHero[heroId].left + effets.reduce((n, m) => n + m.delta, 0));
+  const etatDuBudget = { interlude: itl };
+  for (const { heroId } of d.activites) {
+    const left = activitesNettes(etatDuBudget, heroId);
     perHero[heroId] = { ...perHero[heroId], left, granted: left };
   }
   set({ interlude: { ...get().interlude!, perHero } });
@@ -691,7 +699,9 @@ function gagnerLesRevenus(get: Get, set: Set, h: Combatant, st: InterludeHeroSta
     for (const m of parEvenement.effets) if (m.pct !== undefined) lines.push(ligneDeTexte(msg('if.eventRevenue', { event: libelleDuModificateur(m), sign: m.pct > 0 ? '+' : '', pct: m.pct })));
   }
   lines.push(ligneDeTexte(msg('if.incomeWeek', { name: nomDe(h), money: formatMoney(fromBrass(brass)) })));
-  if (regagnerUnStanding(h)) lines.push(ligneDeTexte(msg('if.standingRegagne', { name: nomDe(h) })));
+  if (regagnerUnStanding(h)) lines.push(entreeDeFait(h, {
+    genre: 'standing', cible: h.id, camp: campOf(h), valeur: 1, statut: actorStatus(h), raison: 'revenus',
+  }));
   // Les Activités que la période fait valoir aux Revenus : leur réussite est acquise. CRB 046 l.49
   const closeOps = [...(st.closeOps ?? [])];
   for (const id of parEvenement.effets.flatMap((m) => m.activitesComptees ?? [])) {
@@ -992,9 +1002,11 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
     case 'invention': {
       // Plan d'une invention : CRB 048 l.165, l.169
       if (!h.craft) return { lines: [] };
-      const label = trappingLabelOf(h.craft.trappingId);
-      h.craft = pa.success ? { ...h.craft, etape: 'pret', drDuPlan: Math.max(0, pa.sl) } : undefined;
-      return { lines: [ligneDeTexte(msg(pa.success ? 'if.inventionPlanOk' : 'if.inventionPlanKo', { name: nomDe(h), label, dr: h.craft?.drDuPlan ?? 0 }))] };
+      const ouvrage = h.craft.trappingId;
+      const bonus = Math.max(0, pa.sl);
+      h.craft = pa.success ? { ...h.craft, etape: 'pret', drDuPlan: bonus } : undefined;
+      const plan = { genre: 'planDInvention', cible: h.id, camp: campOf(h), ouvrage } as const;
+      return { lines: [entreeDeFait(h, pa.success ? { ...plan, valeur: 1, bonus } : { ...plan, valeur: -1 })] };
     }
     // Résolveurs d'interlude SANS branche ici : leur issue est produite en amont (`entrainement` par
     // `entrainementStart`, `mecenat` par `bankDeposit`/`bankWithdraw` ; `knowledgeResearch` est gaté à
@@ -1572,13 +1584,13 @@ export const TABLES = {
     evenementRegional: (get, set, step) => {
       const rolled = step.table?.result;
       if (!rolled) return;
-      return { applique: finishRegionalEvent(get, set, rolled.roll).map((x) => ligneDeTexte(x)) };
+      return { applique: finishRegionalEvent(get, set, rolled.roll) };
     },
     /** La LIGNE tirée résout l'Événement du héros de l'étape. */
     evenementDInterlude: (get, set, step, hero) => {
       const rolled = step.table?.result;
       if (!rolled || !hero) return;
-      return { applique: finishInterludeEvent(get, set, hero, rolled.roll).map((x) => ligneDeTexte(x)) };
+      return { applique: finishInterludeEvent(get, set, hero, rolled.roll) };
     },
     bourseDInterlude: (get, set) => {
       const applique = finishInterludeDraw(get, set);

@@ -17,7 +17,8 @@ import type { Money } from '../engine/money';
 import { ACTIVITIES, offertASonEdition } from '../data';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { pratiquer, jetSansEffet } from './interlude.testkit';
+import { pratiquer, jetSansEffet, tirerSansEffet } from './interlude.testkit';
+import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { interludeCatalog } from './interludeFlow';
 import { tableDIntermede, evenementDuJet } from './verdictsDInterlude';
 
@@ -96,6 +97,26 @@ describe('They’re a Witch! — accusé jusqu’à laver son nom (CRB 047 l.87-
       expect(accuse(h('A')), String(success)).toHaveLength(reste);
     }
   });
+
+  it('survit à la sauvegarde et à l’aventure, puis la réussite ferme aussi la composition déjà affichée', () => {
+    const { banc } = intermede([heros('A')], { A: r.min }, 2);
+    banc.actions.fenetreValider('interlude');
+    expect(banc.getState().interlude).toBeNull();
+
+    const recharge = ouvrirLeBanc({ graine: 11 });
+    chargerSurLeBanc(recharge, sauverLeBanc(banc));
+    recharge.actions.ouvrirLInterlude(2);
+    tirerSansEffet(recharge.getState);
+
+    pratiquer(recharge.getState, 'A', laver.id);
+    jouerLeJet(recharge, true);
+    expect(accuse(recharge.getState().party[0])).toEqual([]);
+
+    const avant = recharge.getState().interlude!.perHero.A.left;
+    recharge.actions.fenetreChoisir('interlude', 'pratiquer', true, 'A');
+    expect(recharge.getState().pendingActivity).toBeNull();
+    expect(recharge.getState().interlude!.perHero.A.left).toBe(avant);
+  });
 });
 
 describe('budget net : une rangée qui coûte une Activité juge ce qui reste au porteur après les retraits du tirage (CRB 046 l.87-89, CRB 047 l.65-69)', () => {
@@ -113,6 +134,24 @@ describe('budget net : une rangée qui coûte une Activité juge ce qui reste au
     expect(choix).toEqual(['A']);
     expect(perdus('A')).toBe(0);
     expect(banc.getState().interlude!.perHero.A.left).toBe(0);
+  });
+
+  const disculpation = rangee(PERSONNAGE, (x) => opsDe(x.consequence).some((o) => o.op === 'activitesDuGroupe'));
+  const supplement = rangee(PERSONNAGE, (x) => x.ops.some((o) => o.op === 'activitesDIntermede' && o.delta > 0));
+  const elfe = (id: string): Combatant => ({ ...heros(id), species: 'hauts-elfes' });
+
+  it('la dépense de groupe ne compte pas les créneaux réservés avant les dés des elfes', () => {
+    const { banc, choix } = intermede([heros('A'), elfe('B'), elfe('C')], { A: disculpation.min });
+    expect(choix).toEqual([]);
+    expect(banc.getState().interlude!.perHero.A.left).toBe(1);
+  });
+
+  it('la dépense du groupe peut consommer les seuls créneaux accordés par les dés', () => {
+    const { banc, choix } = intermede([elfe('A'), elfe('B'), elfe('C'), elfe('D')], {
+      A: supplement.min, B: supplement.min, C: supplement.min, D: disculpation.min,
+    });
+    expect(choix).toEqual(['D']);
+    expect(Object.values(banc.getState().interlude!.perHero).map((st) => st.left)).toEqual([0, 0, 0, 0]);
   });
 });
 

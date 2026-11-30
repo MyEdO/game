@@ -1042,6 +1042,11 @@ export function estCibleDeScene(on: EffectOp['on']): on is Exclude<CibleDEffetDe
   return CIBLES_D_EFFET_DE_SCENE.some((c) => c.on === (genreDeCible(on) ?? 'party'));
 }
 
+/** Entrées des ops du monde, avec la forme historique de leurs dernières lignes. */
+export function entreesDesOpsDuMonde(lignes: ReturnType<typeof jouerLesOpsDuMonde>['lignes']): EntreeDuJournal[] {
+  return lignes.map((ligne) => typeof ligne === 'string' ? ligneDeTexte(ligne) : ligne);
+}
+
 /** Résout les ops du MONDE de la feuille `e` (`jouerLesOpsDuMonde`), une fois chacune, quantités résolues sur le référent
  *  de scène (`referentDeScene`) ; rend la feuille sans elles, ou `null` s'il n'y reste rien. MDG 15 l.245-247 */
 function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp | null {
@@ -1053,7 +1058,7 @@ function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp 
       ...(env.source !== undefined ? { source: env.source } : {}),
     })
     : { reste: e.ops.filter((o) => !estOpDuMonde(o)), lignes: [] };
-  for (const ligne of lignes) env.get().ecrireAuJournal(ligneDeTexte(ligne));
+  for (const entree of entreesDesOpsDuMonde(lignes)) env.get().ecrireAuJournal(entree);
   return reste.length ? { ...e, ops: reste } : null;
 }
 
@@ -2966,7 +2971,7 @@ export const TABLES = {
       const ctx: ContexteDuMonde = { rng: battleRng(), referent: () => garanti(get().party.find((h) => heros.includes(h.id)) ?? get().party[0], 'monde', 'référent du dé du monde'), heros: () => heros, des, ...(label !== undefined ? { label } : {}), ...(source !== undefined ? { source } : {}) };
       const reste = demandesDeDesDuMonde([o]).filter((d) => !des.has(d.cle));
       if (reste.length) { ouvrirLeDeDuMonde(set, o, ctx, reste[0], groupe); return; }
-      return { applique: jouerLesOpsDuMonde(get, set, [o], ctx).lignes.map((x) => ligneDeTexte(x)) };
+      return { applique: entreesDesOpsDuMonde(jouerLesOpsDuMonde(get, set, [o], ctx).lignes) };
     },
     choixDeTrait: (get, set, step, cible) => {
       const op = opsDeLEtape(step)?.[0];

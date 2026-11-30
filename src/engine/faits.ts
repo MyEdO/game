@@ -89,6 +89,8 @@ export interface FaitDeStanding extends FaitSurUneCible {
   valeur: 1 | -1;
   /** Le Statut perçu après le fait (`actorStatus`). */
   statut: Status;
+  /** LDB 08 l.110-118 */
+  raison?: 'revenus';
 }
 
 /** Une semaine de train de vie manquée. LDB 08 l.97 */
@@ -169,8 +171,13 @@ export interface FaitDAcquisition extends FaitSurUneCible {
   valeur: number;
 }
 
+/** CRB 048 l.165, l.169 */
+export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; ouvrage: string }
+  & ({ valeur: 1; bonus: number } | { valeur: -1 });
+
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
-export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeTrainDeVie | FaitDAcquisition | FaitDePx | FaitDEffet;
+export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
+  | FaitDeTrainDeVie | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix | FaitDObjet;
 

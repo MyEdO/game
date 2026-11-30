@@ -8,7 +8,7 @@ import {
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, acquisition: true, px: true, effet: true, localisation: false, prix: false, objet: false,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, acquisition: true, px: true, effet: true, planDInvention: true, localisation: false, prix: false, objet: false,
 };
 
 /** Le nom de l'objet d'une acquisition : son libellé au catalogue, ou le nom de son profil personnalisé. */
@@ -22,8 +22,18 @@ export function redigerLEntree(e: EntreeDuJournal): string | null {
 
 /** La phrase d'une entrée sans la marque de son rattachement : celle qu'un hôte range sous l'entrée qu'elle détaille. */
 export function redigerSansRattache(e: EntreeDuJournal): string | null {
-  const texte = e.sorte === 'ligne' ? e.texte : e.sorte === 'donnee' ? refLabel(e.cible.category, { id: e.cible.id }) : texteDuFait(e.fait, e.nom, e.source);
+  const texte = e.sorte === 'ligne' ? e.texte : e.sorte === 'donnee' ? texteDeDonnee(e) : texteDuFait(e.fait, e.nom, e.source);
   return texte !== null && e.deFixe ? `${texte} ${t('journal.deFixe')}` : texte;
+}
+
+function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string {
+  const { cible, detail } = e;
+  if (detail?.nature === 'evenementRegional') return t('if.regionalLine', { roll: detail.jet, label: detail.libelle });
+  const libelle = refLabel(cible.category, { id: cible.id });
+  if (detail?.nature === 'diviniteTiree') return detail.devots.length
+    ? t('op.tirageDeDivinite', { dieu: libelle, devots: detail.devots.join(', ') })
+    : t('op.tirageDeDivinite.sansDevot', { dieu: libelle });
+  return libelle;
 }
 
 /** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait (`tonDuFait`), neutre pour une donnée. */
@@ -93,10 +103,15 @@ function texteDuFait(f: FaitApplique, name: string, source?: string): string | n
       if (f.pct !== undefined) return t('if.purseLoss', { name, pct: f.pct, money: montant });
       return t('op.argent', { name, sens: f.valeur > 0 ? t('op.argent.gagne') : t('op.argent.perd'), montant, src: nomDeSource({ label: source }) });
     }
-    case 'standing': return t(f.valeur > 0 ? 'trainDeVie.regagne' : 'trainDeVie.perdu', { name, statut: libelleDuStatut(f.statut) });
+    case 'standing': return f.raison === 'revenus' ? t('if.standingRegagne', { name })
+      : t(f.valeur > 0 ? 'trainDeVie.regagne' : 'trainDeVie.perdu', { name, statut: libelleDuStatut(f.statut) });
     case 'trainDeVie': return t('trainDeVie.manque', { name, cost: formatMoney(fromBrass(-f.valeur)) });
     case 'acquisition': return t('op.objetDonne', { name, count: f.valeur > 1 ? `${f.valeur}× ` : '', item: libelleDeLObjetRecu(f.objet), src: nomDeSource({ label: source }) });
     case 'px': return t('op.px', { name, n: f.valeur });
+    case 'planDInvention': {
+      const label = refLabel('trappings', { id: f.ouvrage });
+      return f.valeur > 0 ? t('if.inventionPlanOk', { name, label, dr: f.bonus }) : t('if.inventionPlanKo', { name, label });
+    }
     case 'effet': {
       const textes: { pose: MsgKey; retire?: MsgKey } = TEXTE_D_EFFET[f.effet];
       const cle = f.valeur > 0 ? textes.pose : garanti(textes.retire, f.effet, 'texte d’un effet retiré');

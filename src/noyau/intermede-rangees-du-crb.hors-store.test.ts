@@ -54,7 +54,7 @@ describe('Grand Procession — le dieu tiré une fois à la porte, l’Avantage 
   const [premier, second] = tirage.dieux;
 
   it('un seul dé du monde pour le groupe, à l’étendue de la liste des dieux ; seul le dévot du dieu tiré reçoit les ops', () => {
-    const { etapes, h } = intermede([heros('A', premier), heros('B', second), heros('C')], r.min, 1);
+    const { banc, etapes, h } = intermede([heros('A', premier), heros('B', second), heros('C')], r.min, 1);
     const des = etapes.filter((e) => e.kind === 'operationsDuMondeDe');
     expect(des, 'le dieu se tire UNE fois pour la période').toHaveLength(1);
     expect(des[0].de?.spec).toEqual({ n: 1, sides: tirage.dieux.length });
@@ -62,6 +62,14 @@ describe('Grand Procession — le dieu tiré une fois à la porte, l’Avantage 
     expect(jetons('A').map((e) => e.reverseToken?.sens)).toEqual(tirage.ops.filter((o) => o.op === 'grantReverseToken').map((o) => o.sens));
     expect(jetons('B')).toEqual([]);
     expect(jetons('C')).toEqual([]);
+    const entrees = banc.getState().journal;
+    expect(entrees).toContainEqual(expect.objectContaining({
+      sorte: 'donnee', cible: { category: 'effectTableRows', id: r.id },
+      detail: { nature: 'evenementRegional', jet: r.min, libelle: r.label },
+    }));
+    expect(entrees).toContainEqual(expect.objectContaining({
+      sorte: 'donnee', cible: { category: 'gods', id: premier }, detail: { nature: 'diviniteTiree', devots: ['A'] },
+    }));
   });
 
   it('le dé posé choisit le dieu : posé sur le second, c’est son dévot qui reçoit l’Avantage', () => {
