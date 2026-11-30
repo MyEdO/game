@@ -13,6 +13,7 @@ type HabitCommun = { deFixe?: true; rattache?: true };
 
 type DetailDeDonnee =
   | { nature: 'evenementRegional'; jet: number; libelle: PlayerText }
+  | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }
   | { nature: 'destinee'; nom: PlayerText }
   | { nature: 'disciplineApprise'; animal: PlayerText }
   | { nature: 'betePerdue'; animal: PlayerText; issue: 'perdue' | 'morte' }

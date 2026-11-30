@@ -29,6 +29,8 @@ export function redigerSansRattache(e: EntreeDuJournal): string | null {
 function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string {
   const { cible, detail } = e;
   if (detail?.nature === 'evenementRegional') return t('if.regionalLine', { roll: detail.jet, label: detail.libelle });
+  if (detail?.nature === 'recolteSansRegion') return t('if.marcheRegionInconnue');
+  if (detail?.nature === 'prixDesAlimentsSansRegion') return t('if.prixDesAlimentsRegionInconnue');
   const libelle = refLabel(cible.category, { id: cible.id });
   if (detail?.nature === 'destinee') return t('if.destineePredite', { name: detail.nom, label: libelle });
   if (detail?.nature === 'disciplineApprise') return t('if.disciplineApprise', { animal: detail.animal, discipline: libelle });

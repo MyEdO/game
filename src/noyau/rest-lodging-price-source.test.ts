@@ -9,7 +9,6 @@
 import { describe, it, expect } from 'vitest';
 import { offresDeLAubergeDeScene } from './worldMap';
 import { fixtureText } from '../i18n/fixtureText';
-import { t } from '../i18n';
 import { itemFromTrappingById } from '../engine/items';
 import { restCost, type PendingRest } from './restFlow';
 import { findTrappingById } from '../data';
@@ -102,7 +101,10 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
     expect(vue.dormeurs[0].pitance.valeurs.map(({ valeur }) => valeur)).toEqual(gratuit
       ? ['repas', 'maison', 'ration', 'rien']
       : ['maison', 'ration', 'rien']);
-    const motif = expect.objectContaining({ sorte: 'ligne', texte: t('if.prixDesAlimentsRegionInconnue') });
+    const motif = expect.objectContaining({
+      sorte: 'donnee', cible: { category: 'effectTableRows', id: 'mauvaise-recolte' },
+      detail: { nature: 'prixDesAlimentsSansRegion' },
+    });
     if (gratuit) expect(banc.getState().journal).not.toContainEqual(motif);
     else expect(banc.getState().journal).toContainEqual(motif);
 

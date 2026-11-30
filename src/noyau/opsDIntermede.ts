@@ -10,7 +10,7 @@ import type { InterludeHeroState } from './interludeFlow';
 import { activitesNettes, coutDeLActivite, offreDe } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { nomDeSource } from '../engine/faits';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { rangeesNommees } from '../data/effectTables';
 import { objetLePlusPrecieux, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { actorStatus } from '../engine/social';
@@ -43,7 +43,7 @@ export type ModificateurDIntermede = (OpModulante extends infer O ? O extends un
  *  la vérification de faillite), une fois par rangée source ; la planque pillée vide sur-le-champ les planques des
  *  héros ; la Faveur acquise est gagnée de la rangée `source`. Rend les lignes du journal. Hors intermède, l'op n'a pas
  *  d'objet : elle crie. LDB 22 l.5, l.12, l.107, l.111 ; CRB 047 l.85 */
-export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string): string[] {
+export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string): (string | EntreeDuJournal)[] {
   const itl = get().interlude;
   if (!itl) throw new Error(t('if.opHorsIntermede'));
   if (o.op === 'modificateurDuMarche') {
@@ -77,13 +77,13 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
 }
 
 /** CRB 046 l.5, l.89 ; LDB 22 l.64 */
-function poserLeModificateurDuMarche(get: Get, set: Set, o: OpDuMarcheDIntermede, source: string): string[] {
+function poserLeModificateurDuMarche(get: Get, set: Set, o: OpDuMarcheDIntermede, source: string): EntreeDuJournal[] {
   const s = get();
   const region = o.aLaRegionDuTirage ? regionDuGroupe(s) : undefined;
   if (o.aLaRegionDuTirage && region === undefined) {
-    const texte = t('if.marcheRegionInconnue');
-    pushReveal(set, { kind: 'effet', title: t('if.drawTitle'), lines: [ligneDeTexte(texte)] }, { purpose: 'interlude' });
-    return [texte];
+    const entree = entreeDeDonnee({ category: 'effectTableRows', id: source }, { nature: 'recolteSansRegion' });
+    pushReveal(set, { kind: 'effet', title: t('if.drawTitle'), lines: [entree] }, { purpose: 'interlude' });
+    return [entree];
   }
   const { prixDesAlimentsPct, disponibiliteNonExotique } = o;
   const dejaPose = s.modificateursDuMarcheDIntermede.some((m) => m.region === region && (region === undefined
@@ -101,10 +101,18 @@ export function modificateursDuMarche(s: Jeu, position?: { region: string | unde
   return s.modificateursDuMarcheDIntermede.filter((effet) => effet.region === undefined || effet.region === region);
 }
 
-export function refusDuPrixDesAliments(s: Jeu, position?: { region: string | undefined }): string | null {
-  const hausseRegionale = s.modificateursDuMarcheDIntermede.some((m) => m.region !== undefined && (m.prixDesAlimentsPct ?? 0) > 0);
+export function motifDuRefusDuPrixDesAliments(s: Jeu, position?: { region: string | undefined }): { raison: string; entree: EntreeDuJournal } | null {
   const region = position ? position.region : regionDuGroupe(s);
-  return hausseRegionale && region === undefined ? t('if.prixDesAlimentsRegionInconnue') : null;
+  if (region !== undefined) return null;
+  const hausseRegionale = s.modificateursDuMarcheDIntermede.find((m) => m.region !== undefined && (m.prixDesAlimentsPct ?? 0) > 0);
+  return hausseRegionale ? {
+    raison: t('if.prixDesAlimentsRegionInconnue'),
+    entree: entreeDeDonnee({ category: 'effectTableRows', id: hausseRegionale.source }, { nature: 'prixDesAlimentsSansRegion' }),
+  } : null;
+}
+
+export function refusDuPrixDesAliments(s: Jeu, position?: { region: string | undefined }): string | null {
+  return motifDuRefusDuPrixDesAliments(s, position)?.raison ?? null;
 }
 
 export function facteurDuPrixDesAliments(s: Jeu, position?: { region: string | undefined }): number {

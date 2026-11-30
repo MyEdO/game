@@ -156,6 +156,7 @@ import {
   bumpSL,
   type TestResult,
   evaluateTest,
+  evaluateCombinedTest,
   jeterLeCombine,
   combinerLesTests,
   type CombinedTestResult,
@@ -642,9 +643,8 @@ const secondTestDuCombine = (p: PendingActivity): JetDeTest => ({ porteur: p.her
 function lireDeDActivite(
   p: PendingActivity,
   tr: Omit<TestResult, 'isDouble'>,
-  resilience = false,
 ): Partial<PendingActivityFields> {
-  if (p.target2 != null) return lireLeCombine(combinerLesTests(tr.roll, hydrateTR(tr), jeterLeDe(secondTestDuCombine(p), tr.roll, p.target2)), resilience);
+  if (p.target2 != null) return lireLeCombine(combinerLesTests(tr.roll, hydrateTR(tr), jeterLeDe(secondTestDuCombine(p), tr.roll, p.target2)));
   if (p.battle === 'round' && p.enemyValue != null) {
     const v = holdVerdict(p, { roll: tr.roll, sl: tr.sl, success: tr.success });
     return { roll: tr.roll, sl: tr.sl, success: v.held, enemySL: v.enemySL };
@@ -2351,7 +2351,9 @@ export const FLOWS = paresseux({
       },
       // Le dé fixé d'un Test COMBINÉ jette ses deux Tests (LDB 12 l.206) : la fabrique jette le premier (`teste`).
       write: (_s, p, _a, _g, tr) => lireDeDActivite(p, tr),
-      resilience: (_s, p, _a, _g, tr) => lireDeDActivite(p, tr, true),
+      resilience: (_s, p, _a, _g, tr) => p.target2 == null
+        ? lireDeDActivite(p, tr)
+        : lireLeCombine(evaluateCombinedTest(tr.roll, p.target, p.target2), true),
       teste: (_s, p) => p.teste,
     },
     key: 'pendingActivity',

@@ -36,6 +36,7 @@ import { pratiquer } from './interlude.testkit';
 import { faitsDeLEtape } from './jetsEnVue';
 import { texteDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
+import { regionDuGroupe } from './worldMap';
 
 
 /** Dés d'événements CHOISIS dans la donnée (fourchettes du Tableau des Événements, `tables.json`). */
@@ -106,17 +107,19 @@ describe('Événement d’interlude — un tirage par héros en étape à table 
       const suivant = d100(refRng); // dé SUIVANT → mesure la consommation exacte du flux
 
       seedBattleRng(seed);
+      const sansRegion = regionDuGroupe(banc.getState()) === undefined;
       banc.getState().ouvrirLInterlude(2);
       // La séquence s'ouvre même sans l'option : elle se JOUE, dé par dé, au rang de chaque étape ; une ligne qui
       // expose à une maladie y insère son Test de Contraction, par la porte des jets (LDB 22 l.68).
       const contagion = (r: number) => evenementDuJet(r).ops.some((o) => o.op === 'exposeDisease');
       // Une ligne à conséquence (Test, choix) insère ses étapes de flux après la sienne ; ses effets suivent la décision.
       const aConsequence = (r: number) => evenementDuJet(r).consequence !== undefined;
+      const avisDeRecolte = (r: number) => sansRegion && evenementDuJet(r).ops.some((o) => o.op === 'modificateurDuMarche' && o.aLaRegionDuTirage);
       const etapes = draineCascade(banc.getState).filter((k) => k !== 'choixDeFlux' && k !== 'jetDeTestDeScene');
       const apres = d100(battleRng());
       const tires = party.map((h) => perHeroOf(h.id).eventRoll!);
-      expect(etapes, `seed ${seed} : étapes de la séquence`)
-        .toEqual([...tires.flatMap((r) => ['evenementDInterlude', ...(contagion(r) ? ['maladieDeFinDeCombat'] : [])]), 'bourseDInterlude']);
+      const suites = tires.flatMap((r) => ['evenementDInterlude', ...(avisDeRecolte(r) ? ['effet'] : []), ...(contagion(r) ? ['maladieDeFinDeCombat'] : [])]);
+      expect(etapes, `seed ${seed} : étapes de la séquence`).toEqual([...suites, 'bourseDInterlude']);
       expect(banc.getState().pendingCascade, `seed ${seed} : la séquence ne s’est pas fermée`).toBeNull();
       if (tires.some(aConsequence)) continue;
       // Sans Test de Contraction, le tirage ne consomme que les dés d'Événement, dans l'ordre du groupe.

@@ -859,10 +859,20 @@ function repartirLesAchats(get: Get, set: Set): void {
   for (const u of unitEntries) ajouterLaPossession(get, set, possessionDUnite(u.unit, u.heroId));
 }
 
+function facteurDuBien(trapping: TrappingData | undefined, s?: Jeu): number {
+  return trapping?.aliment && s ? facteurDuPrixDesAliments(s) : 1;
+}
+
+function refusDeLaCotationAlimentaire(trapping: TrappingData | undefined, prix: number, s?: Jeu): string | null {
+  return trapping?.aliment && prix > 0 && s ? refusDuPrixDesAliments(s) : null;
+}
+
 /** Gain de revente d'un objet (catalogue × qualité × resaleRate × facteur de Marchandage). SOURCE UNIQUE
  *  du prix de vente — partagée par `vendreLeLot` ET l'aperçu UI (pas de formule dupliquée).
  *  Facteur : `bargainSellFactor` (LDB 59 l.54) ; sans Marchandage de vente, `FACTEUR_DE_VENTE_SANS_MARCHANDAGE`. */
-export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: TrappingResolver): ReturnType<typeof fromBrass> {
+export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: TrappingResolver, s?: Jeu): Money {
+  const t = ficheDObjetPorte(item, resolveTrapping);
+  const facteurRegional = facteurDuBien(t, s);
   const sellFactor = m.bargainSell ? bargainSellFactor(m.bargainSell) : FACTEUR_DE_VENTE_SANS_MARCHANDAGE;
   // « Baisse des prix » (LDB 59 l.60) : chaque division du prix par deux monte la Disponibilité d'un
   // acheteur d'un cran — appliquée au gain FINAL (le vendeur accepte moins pour écouler un objet rare).
@@ -870,9 +880,8 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
   // Objet PRÉ-VALUÉ (pièces de monstre récoltées, ZI Précieuses Entrailles) : sa valeur de marché est
   // déjà nette (rareté × dangerosité × Taille × Conservation) → revendu en DIRECT, sans le taux de revente
   // catalogue. Le Marchandage de vente joue quand même (×1 sans Marchandage, ×plus si gagné).
-  if (item.price) return fromBrass(halve(Math.round(toBrass(item.price) * (sellFactor / FACTEUR_DE_VENTE_SANS_MARCHANDAGE))));
-  const t = ficheDObjetPorte(item, resolveTrapping);
-  const prix = t && prixDeLaFiche({ price: t.price, qualities: item.qualities }, m.resaleRate * sellFactor);
+  if (item.price) return fromBrass(halve(Math.round(toBrass(item.price) * facteurRegional * (sellFactor / FACTEUR_DE_VENTE_SANS_MARCHANDAGE))));
+  const prix = t && prixDeLaFiche({ price: t.price, qualities: item.qualities }, facteurRegional * m.resaleRate * sellFactor);
   return fromBrass(halve(prix ? toBrass(prix) : 0));
 }
 
@@ -882,11 +891,13 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
  *  (`isTradable`). Deux cas restent vendables : l'objet CUSTOM (hors catalogue, il n'a pas de ligne à
  *  consulter) et l'instance PRÉ-VALUÉE (`item.price` : pièces de monstre récoltées ZI, Carte marine
  *  MDG 15 l.290 « une carte qui peut être reproduite et vendue ») — elle porte sa propre valeur. */
-export function sellRefusal(item: ItemInstance, resolveTrapping: TrappingResolver): string | null {
-  if (item.price) return null;
+export function sellRefusal(item: ItemInstance, resolveTrapping: TrappingResolver, s?: Jeu): string | null {
   const t = ficheDObjetPorte(item, resolveTrapping);
-  if (!t || isTradable(t.availability)) return null;
-  return outOfTradeReason(t.label);
+  if (!t) return null;
+  if (!item.price && !isTradable(t.availability)) return outOfTradeReason(t.label);
+  if (!s || !t.aliment) return null;
+  const prix = item.price ? toBrass(item.price) : listedBrassOf({ price: t.price, qualities: item.qualities });
+  return refusDeLaCotationAlimentaire(t, prix, s);
 }
 
 /** Le plus de divisions par deux du prix de vente d'une instance (LDB 59 l.60). */
@@ -896,9 +907,15 @@ export const BAISSES_DE_PRIX_MAX = 4;
 /** Refus de TROC d'un trapping, avec sa RAISON (null = trocable). LDB 59 l.66 : « comparez la
  *  Disponibilité des objets échangés avec celle des objets en cours d'acquisition » — sans Disponibilité,
  *  la comparaison n'a pas de terme et le RATIO n'existe pas. */
-export function barterRefusal(t: TrappingData | undefined): string | null {
+function barterRefusal(t: TrappingData | undefined): string | null {
   if (!t) return null;
   return isTradable(t.availability) ? null : outOfTradeReason(t.label);
+}
+
+export function refusDuBienDeTroc(trapping: TrappingData | undefined, s: Jeu): string | null {
+  const horsCommerce = barterRefusal(trapping);
+  if (horsCommerce) return t('trade.barterRefused', { reason: horsCommerce });
+  return trapping ? refusDeLaCotationAlimentaire(trapping, listedBrassOf(trapping), s) : null;
 }
 
 export interface BarterQuote {
@@ -914,9 +931,10 @@ export interface BarterQuote {
  *  du bien ACQUIS. Constitue « deux lots de valeur approximativement équivalente » (prix
  *  listés, l.66) puis applique le RATIO de rareté (`barterRatio`). null si un prix manque OU si l'un des
  *  deux biens est hors du commerce ordinaire (`barterRefusal`). */
-export function barterQuote(giveT: TrappingData | undefined, getT: TrappingData | undefined, getCount: number): BarterQuote | null {
+export function barterQuote(giveT: TrappingData | undefined, getT: TrappingData | undefined, getCount: number, s?: Jeu): BarterQuote | null {
   if (!giveT || !getT) return null;
-  const givePrice = listedBrassOf(giveT), getPrice = listedBrassOf(getT);
+  const givePrice = listedBrassOf(giveT) * facteurDuBien(giveT, s);
+  const getPrice = listedBrassOf(getT) * facteurDuBien(getT, s);
   if (givePrice <= 0 || getPrice <= 0) return null;
   const giveAv = giveT.availability, getAv = getT.availability;
   if (!isTradable(giveAv) || !isTradable(getAv)) return null;
@@ -950,8 +968,7 @@ export function optionsDeTroc(s: Jeu, resolveTrapping: TrappingResolver): Option
     for (const trappingId of ids) {
       const trapping = resolveTrapping(trappingId);
       if (!trapping) continue;
-      const horsCommerce = barterRefusal(trapping);
-      const refus = horsCommerce ? t('trade.barterRefused', { reason: horsCommerce }) : listedBrassOf(trapping) > 0 ? null : t('mf.trocSansPrix');
+      const refus = refusDuBienDeTroc(trapping, s) ?? (listedBrassOf(trapping) > 0 ? null : t('mf.trocSansPrix'));
       out.push({ heroId: h.id, trappingId, label: trapping.label, count: exemplairesCedables(h, trappingId).length, refus });
     }
   }
@@ -967,17 +984,16 @@ export function devisDeTroc(m: MerchantState, s: Jeu, opts: DemandeDeTroc, resol
   const getCount = Math.max(1, Math.floor(opts.getCount ?? 1));
   const donne = resolveTrapping(opts.giveTrappingId);
   const recu = findTrappingById(opts.getStockId);
-  const refused = barterRefusal(donne) ?? barterRefusal(recu);
-  const quote = refused ? null : barterQuote(donne, recu, getCount);
+  const refused = refusDuBienDeTroc(donne, s) ?? refusDuBienDeTroc(recu, s);
+  const quote = refused ? null : barterQuote(donne, recu, getCount, s);
   const hero = membreParId(s, opts.giveHeroId);
   const stockQty = m.stock.find((l) => l.id === opts.getStockId)?.qty ?? 0;
   const dispo = hero ? exemplairesCedables(hero, opts.giveTrappingId).length : 0;
   const label = donne?.label ?? opts.giveTrappingId;
-  const refus = refused ? t('trade.barterRefused', { reason: refused })
-    : !quote ? t('mf.trocSansPrix')
+  const refus = refused ?? (!quote ? t('mf.trocSansPrix')
     : dispo < quote.giveCount ? t('mf.trocExige', { n: quote.giveCount, label, dispo })
     : stockQty < getCount ? t('mf.trocSansStock')
-    : null;
+    : null);
   const max = Math.max(1, stockQty); // borne de la quantité acquise : le stock du marchand, plancher 1
   return refus == null && quote ? { refus: null, quote, getCount, max } : { refus: refus ?? t('mf.trocSansPrix'), quote, getCount, max };
 }
@@ -1054,12 +1070,13 @@ export function devisDeVente(m: MerchantState, s: Jeu, resolveTrapping: Trapping
   const lignes = (m.sellCart ?? []).flatMap((c): LigneDeVente[] => {
     const hero = membreParId(s, c.heroId);
     const it = hero?.items?.find((i) => i.uid === c.uid);
-    return hero && it ? [{ hero, it, gain: sellGain(it, m, resolveTrapping), refus: sellRefusal(it, resolveTrapping) }] : [];
+    return hero && it ? [{ hero, it, gain: sellGain(it, m, resolveTrapping, s), refus: sellRefusal(it, resolveTrapping, s) }] : [];
   });
   return {
     lignes,
     total: lignes.reduce((acc, l) => (l.refus ? acc : moneyAdd(acc, l.gain)), fromBrass(0)),
-    refus: lignes.some((l) => !l.refus) ? null : t('mf.rienAVendre'),
+    refus: lignes.some((l) => !l.refus) ? null
+      : lignes.find((l) => sellRefusal(l.it, resolveTrapping) === null)?.refus ?? t('mf.rienAVendre'),
   };
 }
 

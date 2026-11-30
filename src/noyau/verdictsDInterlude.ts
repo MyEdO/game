@@ -39,7 +39,7 @@ import { combatValue, weaponSkillId, type ModLine } from '../engine/combat';
 import { focusSkillFor, focusValueOf } from '../engine/magic';
 import { RULE_REF } from '../engine/ruleRefs';
 import { effectiveEntry } from '../engine/variants';
-import type { CharKey, Combatant, Difficulty, ItemInstance } from '../engine/types';
+import { ETAPES_D_INVENTION, type CharKey, type Combatant, type Difficulty, type ItemInstance } from '../engine/types';
 import { favorRequiredActivities } from '../engine/favor';
 import { learnableSpells } from '../engine/grimoire';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
@@ -304,7 +304,7 @@ export interface InventionPlanifiee { resultat: string; materiaux: number; comma
 /** L'invention que `h` a planifiée (`craft.etape` `pret`), lue à l'Activité d'invention de son édition ; `undefined`
  *  sans plan achevé. CRB 048 l.165-170 */
 export function inventionPlanifiee(h: Combatant): InventionPlanifiee | undefined {
-  if (h.craft?.etape !== 'pret') return undefined;
+  if (h.craft?.etape !== ETAPES_D_INVENTION.pret) return undefined;
   const def = activiteDuVerbe(h, 'invention');
   const composants = def && recetteDe(def, h.craft.trappingId);
   if (!composants || !def.materiauxDeConstruction || !def.commandeDeConstruction) return undefined;

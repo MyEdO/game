@@ -47,6 +47,7 @@ import seaEventsJson from '../../data/sea-events.json';
 import { givePossessionSchema, playSfxSchema } from '../../data/schemas/defs-scenes/effets';
 import { entree as entreeDePossession } from '../../data/schemas/defs/trappings';
 import {
+  ariteDuNoeud,
   bornesAuPoint,
   champDeLElement,
   champsDeclares,
@@ -759,7 +760,8 @@ describe('le formulaire d’une rencontre (#3606 M4b)', () => {
 /** La saisie que l'hôte rend à chaque chemin des formulaires tirés du schéma (`FORMULAIRES`) de chaque porteur de
  *  `PORTEURS`, toutes branches ouvertes, sans valeur, comme le descend `elementsDuChamp` (`src/hote/editeur.ts`) :
  *  `variantes` d'une union nommée, puis chaque variante, `ajouter` ou `json` d'une liste, `ajouter` d'un record dont les clés sont posées
- *  (`clesPosees`), puis sa première entrée, ou `aucune` s'il n'en pose aucune, sinon
+ *  (`clesPosees`), puis sa première entrée, ou `aucune` s'il n'en pose aucune ; d'un record à clé ouverte, son ajout,
+ *  sa clé et son entrée neuve ; sinon
  *  celle de la feuille (`choix`, `nombre`, `texte`, `json`), sauf d'un champ exigé à formes objet, toujours présent,
  *  dont l'hôte rend les champs de la forme que dessine sa valeur (`formeAuPoint`). Un nœud déjà descendu ne se redescend
  *  pas. */
@@ -798,13 +800,26 @@ function saisiesDesFormulaires(): Map<string, string> {
     const element = elementDuNoeud(f.noeud);
     if (element !== undefined) {
       saisies.set(chemin, valeurNeuveDe(element) !== undefined || choixDuNoeud(element) ? 'ajouter' : 'json');
-      if (!vus.has(element)) champ({ ...champDeLElement(f, 0), contexte: f.contexte }, `${chemin}/0`, identiteTenue(f.noeud, undefined));
+      const arite = ariteDuNoeud(f.noeud) ?? 1;
+      for (let rang = 0; rang < arite; rang++) {
+        const entree = champDeLElement(f, rang);
+        if (!vus.has(entree.noeud)) champ(entree, `${chemin}/${rang}`, identiteTenue(f.noeud, undefined));
+      }
       return;
     }
     if (clesPosees(f, segmentsDe(chemin))) {
       const [entree] = champsDuRecord(f, {}, segmentsDe(chemin));
       saisies.set(chemin, entree ? 'ajouter' : 'aucune');
       return entree && champ(entree, `${chemin}/${entree.key}`);
+    }
+    const record = recordDuNoeud(f.noeud);
+    if (record) {
+      saisies.set(chemin, 'ajouter');
+      if (vus.has(f.noeud)) return;
+      vus.add(f.noeud);
+      feuille({ ...f, noeud: record.cle, kind: kindDuNoeud('cle', record.cle), contexte: undefined }, `${chemin}/{cle}`);
+      const [entree] = champsDuRecord(f, { nouvelle: undefined }, segmentsDe(chemin));
+      return champ(entree, `${chemin}/${entree.key}`);
     }
     const formes = ouverts([f.noeud]).filter((n) => champsDeclares(n));
     if (f.nullable || !formes.length) feuille(f, chemin);
@@ -962,6 +977,9 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
 
   it('chaque champ du formulaire a une saisie structurée', () => {
     expect([...saisies].filter(([, s]) => s === 'json').map(([c]) => c)).toEqual([]);
+    const regions = 'projet/regions';
+    expect([saisies.get(`${regions}/{cle}`), saisies.get(`${regions}/nouvelle/0`), saisies.get(`${regions}/nouvelle/1/0`)])
+      .toEqual(['texte', 'texte', 'choix']);
   });
 });
 

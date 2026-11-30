@@ -23,7 +23,7 @@
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { nommerChamps, nommerNoeud, metaDesChamps } from '../grammaire/meta';
+import { nommerChamps, nommerNoeud, metaDesChamps, type MetaChamp } from '../grammaire/meta';
 import { refs } from '../grammaire/ref';
 import { OBJETS_DU_PROJET } from '../grammaire/valeurs';
 import { listeCle, marquerCollection, marqueDeRecord, ouvrirPortees } from '../grammaire/collection-cle';
@@ -41,10 +41,12 @@ import { PREFIXES_D_ID_DE_HEROS } from '../../../lib/idDeHerosDuRoster';
 export const MAISON_PROJET_AUTHORE =
   'campagne authorée à l’éditeur de scènes — aucun livre ne la publie, le document ne cite aucun folio à sa racine';
 
+const clesReserveesDuRecord = new Set([...Object.getOwnPropertyNames(Object.prototype), 'prototype']);
 const cleRegionSchema = z.string().min(1).refine(
-  (id) => id === slugId(id) && id !== 'constructor' && id !== 'prototype',
+  (cle) => cle === slugId(cle) && !clesReserveesDuRecord.has(cle),
   { error: ({ input }) => `Clé de région « ${String(input)} » invalide.` },
 );
+const metaRegions: MetaChamp = { label: 'Régions', texte: { regime: 'designation' } };
 const regionsDeProjetSchema = marquerCollection(z.record(cleRegionSchema, z.tuple([
   nommerNoeud(z.string().min(1), { nom: 'Nom' }),
   nommerNoeud(refs(SCENES_DU_PROJET).min(1), { nom: 'Scènes' }),
@@ -75,7 +77,7 @@ const refuserLesAffiliationsDoubles = ({ regions }: { regions?: RegionsDeProjet 
 export const regionsDuPaquetSchema = ouvrirPortees(nommerChamps(z.object({
   scenes: scenesDuPaquet,
   regions: regionsDuPaquet,
-}), { scenes: { label: 'Scènes' }, regions: { label: 'Régions' } }).superRefine(refuserLesAffiliationsDoubles), [SCENES_DU_PROJET]);
+}), { scenes: { label: 'Scènes' }, regions: metaRegions }).superRefine(refuserLesAffiliationsDoubles), [SCENES_DU_PROJET]);
 
 /** Handle du document de projet : le schéma sert `parseProject`, `meta`/`exposition` le registre. */
 export const projetDoc = document(
@@ -98,7 +100,7 @@ export const projetDoc = document(
     auteur: { label: 'Auteur', texte: { regime: 'designation' } },
     scenes: { label: 'Scènes' },
     worldMap: { label: 'Carte du monde' },
-    regions: { label: 'Régions' },
+    regions: metaRegions,
     activeAxes: { label: 'Axes actifs', texte: { regime: 'technique', usage: 'ids des axes actifs du registre' } },
     narratif: { label: 'Bloc narratif' },
   },

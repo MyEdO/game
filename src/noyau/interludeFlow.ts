@@ -83,7 +83,7 @@ import { effectTableDie, findEffectTableById } from '../data/effectTables';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie as deSousCatalogue } from '../data/schemas/catalogue/effectTables';
 import { findTableEntry } from '../engine/tables';
-import { AVAILABILITIES, type Combatant, type Difficulty, type QualityInstance } from '../engine/types';
+import { AVAILABILITIES, ETAPES_D_INVENTION, type Combatant, type Difficulty, type QualityInstance } from '../engine/types';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import type { PendingBase } from './rollFlowFactory';
 import { cleDeProgression, modeleDe } from '../engine/modeleDeProgression';
@@ -571,7 +571,7 @@ function planStart(h: Combatant, def: ActivityDef, resultat: string): void {
   const { tier } = garanti(craftSpecOf(produit), resultat, 'invention fabricable');
   const avail = AVAILABILITIES[Math.max(...composants.map((c) => AVAILABILITIES.indexOf(garanti(craftSpecOf(garanti(findTrappingById(c), c, 'composant d’invention')), c, 'composant fabricable').avail)))];
   const difficulty = garanti(def.difficulteDeConstruction, def.id, 'Difficulté de la Construction');
-  h.craft = { trappingId: garanti(idDObjet(produit.id), resultat, 'invention'), tier, avail, atouts: [], defauts: [], drDone: 0, drTarget: craftTarget(tier, avail, 0, 0).dr, difficulty, etape: 'plan' };
+  h.craft = { trappingId: garanti(idDObjet(produit.id), resultat, 'invention'), tier, avail, atouts: [], defauts: [], drDone: 0, drTarget: craftTarget(tier, avail, 0, 0).dr, difficulty, etape: ETAPES_D_INVENTION.plan };
 }
 
 /** Engage la Construction par l'Artisanat de l'invention planifiée de `heroId` : les matériaux payés, l'Artisanat en cours
@@ -1051,7 +1051,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       if (!h.craft) return { lines: [] };
       const ouvrage = h.craft.trappingId;
       const bonus = Math.max(0, pa.sl);
-      h.craft = pa.success ? { ...h.craft, etape: 'pret', drDuPlan: bonus } : undefined;
+      h.craft = pa.success ? { ...h.craft, etape: ETAPES_D_INVENTION.pret, drDuPlan: bonus } : undefined;
       const plan = { genre: 'planDInvention', cible: h.id, camp: campOf(h), ouvrage } as const;
       return { lines: [entreeDeFait(h, pa.success ? { ...plan, valeur: 1, bonus } : { ...plan, valeur: -1 })] };
     }
@@ -1548,7 +1548,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
   const heros = garanti(get().party.find((h) => h.id === heroId), heroId, 'héros de l’interlude');
   if (def.resolver === 'craftExtended' && !heros.craft) {
     craftStart(get, set, heroId, garanti(c.ouvrage, heroId, 'ouvrage composé'), c.atouts, c.defauts);
-  } else if (def.resolver === 'craftExtended' && heros.craft?.etape === 'pret') {
+  } else if (def.resolver === 'craftExtended' && heros.craft?.etape === ETAPES_D_INVENTION.pret) {
     construireLInvention(get, set, heroId);
     openCatalogActivity(get, set, heroId, def, c.cibles);
   } else if (def.resolver === 'invention') {

@@ -188,7 +188,7 @@ import { dataLabel } from '../data';
 import { listeEt, t, type MsgKey } from '../i18n';
 import { lieuDuGroupe, offresDeLAubergeDeScene, type OffreDuRepos } from './worldMap';
 import { hebergementsDuLieu, refusDuServiceFerme } from './lieuFlow';
-import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
+import { facteurDuPrixDesAliments, motifDuRefusDuPrixDesAliments } from './opsDIntermede';
 import { refuserGeste } from './refusVisible';
 import { garanti } from '../lib/garanti';
 import { libelleDuLitteral } from './libelles';
@@ -759,15 +759,14 @@ export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
   const places = { ...(opts.places ?? { maison: true, camp: true }) }; // #2097
   const quality = opts.quality ?? 'normale';
   const offres = places.auberge ? structuredClone(opts.offres ?? offresDeLAubergeDeScene()) : [];
-  const refusAliments = places.auberge ? refusDuPrixDesAliments(st) : null;
-  const repasRefuse = refusAliments && offres.some((offre) => offre.id === 'repas' && toBrass(prixDeLOffre(offre, quality)) > 0)
-    ? refusAliments : null;
-  const facteurAliments = places.auberge ? facteurDuPrixDesAliments(st) : 1;
+  const repas = offreDuRepos({ offres }, 'repas');
+  const repasRefuse = repas && toBrass(prixDeLOffre(repas, quality)) > 0 ? motifDuRefusDuPrixDesAliments(st) : null;
+  const facteurAliments = repas ? facteurDuPrixDesAliments(st) : 1;
   const nuit = {
     places,
-    offres: repasRefuse ? offres.filter(({ id }) => id !== 'repas')
+    offres: repasRefuse ? offres.filter((offre) => offre !== repas)
       : facteurAliments === 1 ? offres
-      : offres.map((offre) => offre.id === 'repas' ? { ...offre, prix: prixDeLOffre(offre, quality, facteurAliments) } : offre),
+      : offres.map((offre) => offre === repas ? { ...offre, prix: prixDeLOffre(offre, quality, facteurAliments) } : offre),
   };
   // Le couchage par défaut : la chambre de troupe si la nuit en offre une, sinon le premier couchage hors chambre.
   const offre = chambreDeTroupe(nuit);
@@ -783,7 +782,7 @@ export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
     ? { travelPlan: { ...st.travelPlan, log: [...(st.travelPlan.log ?? []), opts.travelDay] } }
     : {};
   set({ ...logPatch, pendingRest: { ...nuit, lieu: opts.lieu, quality, days: Math.max(1, opts.days ?? 1), perHero, phase: 'setup', travelHalt: opts.travelHalt, travelMarch: opts.travelMarch } });
-  if (repasRefuse) get().ecrireAuJournal(ligneDeTexte(repasRefuse));
+  if (repasRefuse) get().ecrireAuJournal(repasRefuse.entree);
 }
 
 /** Le dormeur `pid` de la nuit à régler : un héros du groupe qui dort ici, tant que la nuit n'est pas réglée. */

@@ -206,7 +206,7 @@ export function devisDAchatEnPort(s: Jeu, porteurId: IdDePorteurDeCargaison, car
   const base = { enc: want, max, estimationGold: termes?.prixGoldAu(0) ?? 0, plancherGold, surcharge: want > libre, offre };
   const refus = !offre || !s.vessel ? t('port.offreAbsente')
     : porteurId !== CAMPAIGN_VESSEL_CARRIER_ID ? t('port.horsDuNavire') : want <= 0 ? t('port.holdFull')
-    : termes?.refus ?? (!canAfford(totalDesBourses(s.party), toMoney({ gold: plancherGold })) ? t('cargo.bourseSousPlancher', { plancher: formatMoney(toMoney({ gold: plancherGold })) }) : null);
+    : termes?.refus?.raison ?? (!canAfford(totalDesBourses(s.party), toMoney({ gold: plancherGold })) ? t('cargo.bourseSousPlancher', { plancher: formatMoney(toMoney({ gold: plancherGold })) }) : null);
   return refus === null && offre ? { ...base, offre, refus } : { ...base, refus: refus ?? t('port.offreAbsente') };
 }
 
@@ -300,7 +300,7 @@ function decisionDAchatAuPort(s: Jeu, a: AchatAuPort, issue: IssueDuNegoce): Dec
   const enc = Math.max(0, Math.min(a.want, offre.enc, encEmbarquable(vessel)));
   if (enc <= 0) return refusDuNegoce([ligneDeTexte(t('port.holdFull'))]);
   const { prixGoldAu, refus } = termesDAchatAuPort(s, enc, { ...offre, basePrice: a.basePrice });
-  if (refus) return refusDuNegoce([ligneDeTexte(refus)]);
+  if (refus) return refusDuNegoce([refus.entree]);
   const prixAu: PrixAu = (pct) => toMoney({ gold: prixGoldAu(pct) });
   const prix = prixAu(issue.pct);
   if (!canAfford(totalDesBourses(s.party), prix)) return refusDuNegoce([ligneDeTexte(t('cargo.purseShort', { price: formatMoney(prix), label: offre.label, bargain: issue.ligne }))]);
@@ -408,7 +408,7 @@ function decisionDeVenteAuPort(s: Jeu, v: VenteAuPort, issue: IssueConclue): Dec
   const { vessel, lot } = cale;
   const label = findCargoById(lot.cargoId)?.label ?? lot.cargoId;
   const { prixAu, refus } = termesDeVenteAuPort(s, v, lot);
-  if (refus) return refusDuNegoce([ligneDeTexte(refus)]);
+  if (refus) return refusDuNegoce([refus.entree]);
   const prix = prixAu(issue.pct);
   const lignes = [ligneDeTexte(t('port.sold', { enc: v.sellEnc, label, pct: v.offerPct, bargain: issue.ligne, money: formatMoney(prix) }))];
   return { refus: false, vessel, lot, prix, applique: lignes };
@@ -489,7 +489,7 @@ const PORT_SELL_BUYER_KIND = 'acheteurAuPort';
 const PORT_SELL_GOSSIP_KIND = 'port-vente-ragot';
 
 export function refusDeVenteAuPort(s: Jeu, cargoId: string): string | null {
-  return s.port ? prixDeCargaisonLocale(s, s.port.placeId, cargoId).refus : null;
+  return s.port ? prixDeCargaisonLocale(s, s.port.placeId, cargoId).refus?.raison ?? null : null;
 }
 
 /** VENTE d'un lot de cargaison (l.351-397) : trouver un acheteur (relation du port au bien),
@@ -553,7 +553,7 @@ function termesDeBradageAuPort(s: Jeu, st: PortState, cargoId: string) {
   const pct = dumpingPricePct(st.port, cargoId);
   const local = prixDeCargaisonLocale(s, st.placeId, cargoId);
   return { pct, facteur: local.facteur,
-    refus: pct == null ? t('port.dumpRefused', { label: findCargoById(cargoId)?.label ?? cargoId }) : local.refus };
+    refus: pct == null ? t('port.dumpRefused', { label: findCargoById(cargoId)?.label ?? cargoId }) : local.refus?.raison ?? null };
 }
 
 export function refusDeBradageEnPort(s: Jeu, cargoId: string): string | null {

@@ -3,6 +3,7 @@
  * CRB 044 l.23 ; CRB 047 l.41.
  */
 import { describe, expect, it } from 'vitest';
+import { findTrappingById } from '../data';
 import { composerLeJeu } from '../hote/catalogue';
 import { zonesDeLEcran } from '../hote/ecran';
 import { envoyerLIntention, intentionDuGeste, lireGeste } from '../hote/geste';
@@ -15,13 +16,15 @@ import { effetActif } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items';
 import { fromBrass, toBrass } from '../engine/money';
 import { t } from '../i18n';
 import { draineCascade } from './cascade.testkit';
+import type { ArgumentsDuChoix } from './choixDesFenetres';
 import { etatInitialDuJeu } from './etat';
 import { poseSansEffet } from './interlude.testkit';
 import { interludeEnVue } from './interludeEnVue';
-import { contexteDAchat, devisDuPanier, lignesDAchat, prixDeLigne } from './merchantFlow';
+import { contexteDAchat, devisDeTroc, devisDuPanier, lignesDAchat, prixDeLigne, type DemandeDeTroc } from './merchantFlow';
 import { marchandEnVue } from './marchandEnVue';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { emptyScene } from './monde/scene';
@@ -290,7 +293,8 @@ describe('conditions du marché pour la prochaine aventure', () => {
       draineCascade(partie.etat, 200, poseSansEffet);
       expect(partie.etat().interlude?.phase).toBe('achats');
       expect(partie.etat().modificateursDuMarcheDIntermede).toEqual(region ? [expect.objectContaining({ region })] : []);
-      expect(partie.etat().journal.filter((e) => e.sorte === 'ligne' && e.texte === texte)).toHaveLength(region ? 0 : 1);
+      const avis = partie.etat().journal.filter((e) => e.sorte === 'donnee' && e.detail?.nature === 'recolteSansRegion');
+      expect(avis).toEqual(region ? [] : [expect.objectContaining({ cible: { category: 'effectTableRows', id: 'local-crop-failure' } })]);
       partie.envoyer({ type: 'fenetreValider', args: ['interlude'] });
       expect(partie.etat().interlude?.phase).toBe('activities');
     } finally {
@@ -353,6 +357,99 @@ describe('conditions du marché pour la prochaine aventure', () => {
       expect(toBrass(marchandEnVue(partie.etat())!.panier.total)).toBe(20);
       partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'payer', true] });
       expect(bourse()).toBe(avant - 3 - 20);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  // LDB 22 l.64 ; CRB 046 l.89 ; LDB 59 l.54, l.60, l.66
+  it.each([
+    { lieu: AUTRE_BOURG, revente: 5, prevalue: 7, bieres: 7, aliments: 2 },
+    { lieu: HORS_REGION, revente: 3, prevalue: 3, bieres: 4, aliments: 3 },
+    { lieu: ICI_INCONNU, revente: 0, prevalue: 0, bieres: null, aliments: null },
+  ])('cote et règle la vente et le troc à $lieu après une mauvaise récolte', ({ lieu, revente, prevalue, bieres, aliments }) => {
+    let partie = monterLeMarche('5e');
+    try {
+      partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
+      tirer(partie, 'local-crop-failure', 'region');
+      partie.etat().quitterLaScene(lieu);
+      partie.envoyer({ type: 'jouerAction', args: [commerceDe(lieu), 'commercer'] });
+
+      const reprise = chargerLaSave(snapshotSave(partie.etat(), '2026-11-30T00:00:00Z'));
+      const objet = (id: string) => ({ ...itemFromTrappingById(id, idsDeTest)!, equipped: false });
+      const nourriture = objet(ALIMENT);
+      const prisee = { ...objet(ALIMENT), price: fromBrass(7) };
+      const boisson = objet(BOISSON);
+      const repas = objet('repas-auberge');
+      const tonnelet = Array.from({ length: 8 }, () => objet(BOISSON));
+      const demande: DemandeDeTroc = { giveHeroId: PAYEUR, giveTrappingId: BOISSON, getStockId: ALIMENT };
+      const motif = lieu === ICI_INCONNU ? t('if.prixDesAlimentsRegionInconnue') : null;
+      const merchant = reprise.etat.merchant!;
+      partie.fermer();
+      partie = creerPartie({
+        ...reprise.etat,
+        party: reprise.etat.party.map((h) => h.id !== PAYEUR ? h : {
+          ...h, items: [...(h.items ?? []), nourriture, prisee, boisson, ...tonnelet, repas],
+        }),
+        merchant: motif ? {
+          ...merchant, sellCart: [{ uid: nourriture.uid, heroId: PAYEUR }, { uid: prisee.uid, heroId: PAYEUR }],
+          troc: { cede: { heroId: PAYEUR, trappingId: BOISSON }, recu: ALIMENT, quantite: 1 },
+        } : merchant,
+      }, entreesDuMarche(reprise.graine));
+
+      const porteur = () => partie.etat().party.find((h) => h.id === PAYEUR)!;
+      const porte = (uid: string) => porteur().items!.some((it) => it.uid === uid);
+      const quantite = (trappingId: string) => porteur().items!.filter((it) => it.trappingId === trappingId).length;
+      const stock = () => partie.etat().merchant!.stock.find((l) => l.id === ALIMENT)!.qty;
+      const bourse = () => toBrass(bourseOf(porteur()));
+      const devis = (d = demande) => devisDeTroc(partie.etat().merchant!, partie.etat(), d, findTrappingById);
+      const vueVente = () => marchandEnVue(partie.etat())!.vente;
+      const ligneDeVente = (uid: string) => vueVente().heros.find((h) => h.id === PAYEUR)!.possessions.find((l) => l.uid === uid)!;
+      const choisir = (...args: ArgumentsDuChoix) => partie.envoyer({ type: 'fenetreChoisir', args });
+      const avant = bourse();
+
+      expect(ligneDeVente(nourriture.uid).refus).toBe(motif);
+      expect(ligneDeVente(prisee.uid).refus).toBe(motif);
+      expect(ligneDeVente(boisson.uid).refus).toBeNull();
+      if (motif) {
+        expect(vueVente().vendre.refus).toBe(motif);
+        choisir('marchand', 'vendre', true);
+        expect(bourse()).toBe(avant);
+      } else {
+        choisir('marchand', 'baisserLePrix', prisee.uid);
+        expect(toBrass(ligneDeVente(nourriture.uid).gain)).toBe(revente);
+        expect(toBrass(ligneDeVente(prisee.uid).gain)).toBe(prevalue);
+        choisir('marchand', 'ajouterALaVente', nourriture.uid);
+        choisir('marchand', 'ajouterALaVente', prisee.uid);
+      }
+      choisir('marchand', 'ajouterALaVente', boisson.uid);
+      expect(toBrass(vueVente().total)).toBe(revente + prevalue + 1);
+      choisir('marchand', 'vendre', true);
+      expect(bourse()).toBe(avant + revente + prevalue + 1);
+      expect(porte(boisson.uid)).toBe(false);
+      expect(porte(nourriture.uid)).toBe(motif !== null);
+      expect(porte(prisee.uid)).toBe(motif !== null);
+
+      expect(devis().refus).toBe(motif);
+      expect(devis().quote?.giveCount ?? null).toBe(bieres);
+      const deuxAliments = devis({ ...demande, giveTrappingId: 'repas-auberge' });
+      expect(deuxAliments.quote?.giveCount ?? null).toBe(motif ? null : 1);
+      const donneUnAliment = devis({ ...demande, giveTrappingId: 'repas-auberge', getStockId: BOISSON, getCount: 9 });
+      expect(donneUnAliment.quote?.giveCount ?? null).toBe(aliments);
+      if (motif) expect(donneUnAliment.refus).toBe(motif);
+
+      const stockAvant = stock();
+      const portefeuille = bourse();
+      const nourrituresAvant = quantite(ALIMENT);
+      if (!motif) {
+        choisir('marchand', 'trocCeder', tonnelet[0].uid);
+        choisir('marchand', 'trocRecevoir', ALIMENT);
+      }
+      choisir('marchand', 'troquer', true);
+      expect(stock()).toBe(stockAvant - (motif ? 0 : 1));
+      expect(quantite(BOISSON)).toBe(tonnelet.length - (bieres ?? 0));
+      expect(quantite(ALIMENT)).toBe(nourrituresAvant + (motif ? 0 : 1));
+      expect(bourse()).toBe(portefeuille);
     } finally {
       partie.fermer();
     }

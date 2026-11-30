@@ -171,6 +171,12 @@ function telQueDessine(f: Formulaire): Jeu {
 const formulaires = (elements: readonly Element[]): Formulaire[] =>
   elements.flatMap((e) => (e.type === 'formulaire' ? [e] : e.type === 'entite' ? formulaires(e.elements) : []));
 
+// LDB 22 l.10-12
+export function renoncerAuChoixDInterlude(vue: Suite['vue']): Bouton | undefined {
+  const choix = vue.zones['fenetre.reglages'].find((e): e is Choix => e.type === 'choix' && e.id === 'jetRegler@cascade#choix');
+  return choix?.valeurs.find((b) => b.id === 'jetRegler@cascade#choix/"non"' && !b.refus);
+}
+
 /** Les vues figées de l'écran, et la planche de chacune de celles qu'une partie montre ; avec `listage`, chaque pont
  *  indexe d'abord ses modèles (`modeles`), et chaque planche porte les corps de ses combattants (`vue.corps`). */
 function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Planche[] } {
@@ -371,7 +377,7 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   s = repit.jouer('demarrer', { scenario: 'bataille-de-masse', graine: 7 });
   for (let pas = 0; !s.vue.zones['fenetre.corps'].some((e) => e.id === 'repit/semaines'); pas++) {
     if (pas > 12) throw new Error(`aucun répit entre deux aventures après ${pas} gestes : ${JSON.stringify(s.vue.zones['fenetre.titre'])}`);
-    s = repit.jouer('jouer', focus(s));
+    s = repit.jouer('jouer', enFocus(s.vue)?.jeu ?? renoncerAuChoixDInterlude(s.vue)?.jeu ?? focus(s));
   }
   figer(repit, 'repit', 'entre deux aventures, un onglet par héros', s);
   s = repit.jouer('jouer', focus(s));
@@ -389,7 +395,7 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   s = forge.jouer('demarrer', { scenario: 'entre-deux-aventures', graine: 7 });
   for (let pas = 0; !s.vue.zones['fenetre.corps'].some((e) => e.id === 'repit/semaines'); pas++) {
     if (pas > 8) throw new Error(`aucun répit entre deux aventures après ${pas} gestes : ${JSON.stringify(s.vue.zones['fenetre.titre'])}`);
-    s = forge.jouer('jouer', focus(s));
+    s = forge.jouer('jouer', enFocus(s.vue)?.jeu ?? renoncerAuChoixDInterlude(s.vue)?.jeu ?? focus(s));
   }
   figer(forge, 'repit-ouvrage', 'entre deux aventures, l’ouvrage et le dépôt du forgeron', s);
   forge.fermer();

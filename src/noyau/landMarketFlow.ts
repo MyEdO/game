@@ -301,7 +301,7 @@ export function devisDAchatDeCargaison(s: Jeu, porteurId: IdDePorteurDeCargaison
   if (want < minCargoEnc()) return { ...base, refus: { motif: 'lot-minimal', min: minCargoEnc() } };
   if (!porteur) return { ...base, refus: { motif: 'sans-porteur' } };
   if (!carrierCanLoad(porteur, want)) return { ...base, refus: { motif: 'contenance', porteur: porteur.label, libre, capacite: porteur.capacity } };
-  if (refus) return { ...base, refus: { motif: 'prix-regional', raison: refus } };
+  if (refus) return { ...base, refus: { motif: 'prix-regional', raison: refus.raison } };
   if (!canAfford(totalDesBourses(s.party), fromBrass(plancherGold * PA_PER_CO))) return { ...base, refus: { motif: 'bourse', plancher: plancherGold } };
   return { ...base, porteur, refus: null };
 }
@@ -325,10 +325,11 @@ function decisionDAchatALaHalle(s: Jeu, a: AchatALaHalle, issue: IssueDuNegoce):
   const prixAu: PrixAu = (pct) => fromBrass(prixGoldAu(pct) * PA_PER_CO);
   const prix = prixAu(issue.pct);
   const refus = a.want > offre.enc ? t('lm.offreAbsente')
-    : !carrierCanLoad(porteur, a.want) ? t('lm.contenance', { porteur: porteur.label, libre: carrierFreeEnc(porteur), capacite: porteur.capacity })
-      : refusDuPrix ?? (!canAfford(totalDesBourses(s.party), prix) ? t('cargo.purseShort', { price: formatMoney(prix), label: offre.label, bargain: issue.ligne }) : null);
-  const lignes = [ligneDeTexte(refus ?? t('lm.charge', { enc: a.want, label: offre.label, porteur: porteur.label, marchandage: issue.ligne, partiel: partiel ? t('lm.fragPartiel') : '', prix: formatMoney(prix) }))];
-  return refus ? refusDuNegoce(lignes) : { refus: false, st, offre, porteur, prix, applique: [...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)] };
+    : !carrierCanLoad(porteur, a.want) ? t('lm.contenance', { porteur: porteur.label, libre: carrierFreeEnc(porteur), capacite: porteur.capacity }) : null;
+  if (!refus && refusDuPrix) return refusDuNegoce([refusDuPrix.entree]);
+  const motif = refus ?? (!canAfford(totalDesBourses(s.party), prix) ? t('cargo.purseShort', { price: formatMoney(prix), label: offre.label, bargain: issue.ligne }) : null);
+  const lignes = [ligneDeTexte(motif ?? t('lm.charge', { enc: a.want, label: offre.label, porteur: porteur.label, marchandage: issue.ligne, partiel: partiel ? t('lm.fragPartiel') : '', prix: formatMoney(prix) }))];
+  return motif ? refusDuNegoce(lignes) : { refus: false, st, offre, porteur, prix, applique: [...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)] };
 }
 
 /** Conclut l'ACHAT décidé par `decisionDAchatALaHalle` : débité au groupe, CHARGÉ sur le porteur désigné, offre
@@ -385,7 +386,7 @@ const LAND_BUY_BARGAIN_KIND = 'halle-achat-marchandage';
  * le POSE quand l'option « Dés fixés » est active, et le voit passer sinon.
  */
 export function refusDeVenteALaHalle(s: Jeu, cargoId: string): string | null {
-  return s.landMarket ? prixDeCargaisonLocale(s, s.landMarket.placeId, cargoId).refus : null;
+  return s.landMarket ? prixDeCargaisonLocale(s, s.landMarket.placeId, cargoId).refus?.raison ?? null : null;
 }
 
 export function vendreALaHalle(get: Get, set: Set, lotId: IdDeCargaison): void {
@@ -445,7 +446,7 @@ function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueConclue):
   const { porteur, lot } = tenu;
   const label = findCargoById(lot.cargoId)?.label ?? lot.cargoId;
   const { offerPct, rumourMult, prixAu, refus } = termesDeVenteALaHalle(s, st, v, lot);
-  if (refus) return refusDuNegoce([ligneDeTexte(refus)]);
+  if (refus) return refusDuNegoce([refus.entree]);
   const prix = prixAu(issue.pct);
   const lignes = [ligneDeTexte(t('lm.vendu', { enc: v.sellEnc, label, pct: offerPct, marchandage: issue.ligne, rumeur: rumourMult > 1 ? t('lm.fragRumeur') : '', prix: formatMoney(prix) }))];
   return { refus: false, porteur, lot, prix, applique: lignes };
@@ -499,7 +500,7 @@ function termesDeBradageALaHalle(s: Jeu, st: LandMarketState, cargoId: string) {
   const pct = landDumpingPct(st.market);
   const local = prixDeCargaisonLocale(s, st.placeId, cargoId);
   return { pct, facteur: local.facteur,
-    refus: pct == null ? t('lm.bradageRefuse', { label: findCargoById(cargoId)?.label ?? cargoId }) : local.refus };
+    refus: pct == null ? t('lm.bradageRefuse', { label: findCargoById(cargoId)?.label ?? cargoId }) : local.refus?.raison ?? null };
 }
 
 export function refusDeBradageALaHalle(s: Jeu, cargoId: string): string | null {
