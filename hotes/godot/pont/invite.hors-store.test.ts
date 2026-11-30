@@ -30,7 +30,7 @@ import type { ZonesDuSalon } from '../../../src/hote/salon';
 import type { Bouton, Element, Entite, Ligne } from '../../../src/hote/elements';
 import { t } from '../../../src/i18n';
 import { testScene } from '../../../src/scenes/test-fixture';
-import { campagneDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
+import { campagneDeTest, contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { herosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { resetCadence } from '../../../src/engine/cadence';
@@ -176,7 +176,7 @@ async function combatDeLHote(actif: 'heros' | 'ennemi' = 'heros') {
 /** Un pont invité sur un stockage où le joueur a écrit son emplacement automatique et PLAFOND à 8. */
 function invite(r: ReseauDuPont = reseau()) {
   const stockage = stockageEnMemoire();
-  stockage.setItem(cleDEmplacement(AUTO_SLOT), OCTETS_DU_JOUEUR);
+  stockage.setItem(cleDEmplacement(contenuDeTest, AUTO_SLOT), OCTETS_DU_JOUEUR);
   const { appel } = table(stockage, r);
   appel('reglages', { type: 'regle', args: [PLAFOND.id, 8] });
   courant = appel;
@@ -419,7 +419,7 @@ describe('le pont rejoint un salon', () => {
     expect(quitteeDe(appel('nouvelles'))).toEqual([t('coop.reason', { reason: 'room fermée' })]);
     expect(appel('nouvelles')).toEqual(RIEN);
     expect(ruleOverrides()[PLAFOND.id], 'les règles de l’hôte restent').toBe(8);
-    expect(stockage.getItem(cleDEmplacement(AUTO_SLOT)), 'l’emplacement automatique du joueur écrasé').toBe(OCTETS_DU_JOUEUR);
+    expect(stockage.getItem(cleDEmplacement(contenuDeTest, AUTO_SLOT)), 'l’emplacement automatique du joueur écrasé').toBe(OCTETS_DU_JOUEUR);
     expect(gestes(zonesDe(appel))).toEqual(['heberger', 'rejoindre', 'fermer']);
   });
 
@@ -434,7 +434,7 @@ describe('le pont rejoint un salon', () => {
       await vi.advanceTimersByTimeAsync(0);
       expect(ws.closedWith, fin[0]).not.toBeNull();
       expect(ruleOverrides()[PLAFOND.id], fin[0]).toBe(8);
-      expect(stockage.getItem(cleDEmplacement(AUTO_SLOT)), fin[0]).toBe(OCTETS_DU_JOUEUR);
+      expect(stockage.getItem(cleDEmplacement(contenuDeTest, AUTO_SLOT)), fin[0]).toBe(OCTETS_DU_JOUEUR);
       if (fin[0] === 'quitter') expect(appel('nouvelles'), '`quitter` laisse une `quittee`').toEqual(RIEN);
       else expect(quitteeDe(appel('nouvelles'))).toEqual([]);
       expect(vi.getTimerCount(), fin[0]).toBe(0);

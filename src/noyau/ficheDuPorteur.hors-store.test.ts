@@ -15,7 +15,7 @@ const CATALOGUE = catalogueDeLaPartie([]);
 
 /** L'état du scénario `id` à son lancement. */
 function auLancement<T>(id: string, faire: (etat: Jeu) => T): T {
-  const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, id, { graine: 7 }), () => {});
+  const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, id, { graine: 7 }), () => {});
   try {
     return faire(partie.etat());
   } finally {

@@ -835,7 +835,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
     const { vessel } = get();
     const infestation = vessel!.infestation!;
     set({ vessel: { ...vessel!, infestation: { ...infestation, assaillie: true } } });
-    const lu = lireSave(JSON.stringify(snapshotSave(get(), '2026-11-12T00:00:00Z')));
+    const lu = lireSave(JSON.stringify(snapshotSave(get(), '2026-11-12T00:00:00Z')), null);
     if (typeof lu === 'string') throw new Error(lu);
     const { etat } = chargerLaSave(lu);
     expect(etat.vessel!.infestation!.assaillie).toBe(true);
@@ -2277,7 +2277,7 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
       expect(auPort).toEqual(pjs);
       expect(get().party.some((pj) => contagiousDiseases(pj).some((maladie) => maladie.id === verole.id))).toBe(true);
       expect(get().vessel!.porteurDeLEquipage?.diseases).toBeUndefined();
-      const sauve = lireSave(JSON.stringify(snapshotSave(get(), '2026-11-19T00:00:00Z')));
+      const sauve = lireSave(JSON.stringify(snapshotSave(get(), '2026-11-19T00:00:00Z')), null);
       if (typeof sauve === 'string') throw new Error(sauve);
       expect(chargerLaSave(sauve).etat.vessel?.porteurDeLEquipage?.diseaseImmunities).toEqual([verole.id]);
       get().reprendreLeVoyage();
@@ -4274,7 +4274,7 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
     jourDeMer();
     const plan = get().travelPlan!;
     expect(jusquAuxSalissures(96)).toBeDefined();
-    const relecture = lireSave(JSON.stringify(snapshotSave(get(), '2026-11-20T00:00:00.000Z')));
+    const relecture = lireSave(JSON.stringify(snapshotSave(get(), '2026-11-20T00:00:00.000Z')), null);
     if (typeof relecture === 'string') throw new Error(relecture);
     const reprise = chargerLaSave(relecture).etat;
     set({ ...reprise, travelPlan: plan, pendingCascade: null });
@@ -5234,7 +5234,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
     expect(critiques).toHaveLength(1);
     expect(get().travelPlan!.vehicle!.critEntriesSuffered).toEqual(critiques);
     if (!m) {
-      const sauvegarde = lireSave(JSON.stringify(snapshotSave(get(), '2026-11-28T00:00:00Z')));
+      const sauvegarde = lireSave(JSON.stringify(snapshotSave(get(), '2026-11-28T00:00:00Z')), null);
       if (typeof sauvegarde === 'string') throw new Error(sauvegarde);
       expect(sauvegarde.data.travelPlan?.log?.[0]?.sea?.daysLeft).toBe(-1);
     }
@@ -5296,7 +5296,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
       travelPlan: { ...get().travelPlan!, sea: { ...get().travelPlan!.sea!, forcedEventId: 'bateau-endommage' } },
       pendingCascade: { ...jour, participants: [evenement, ...jour.participants], cursor: 0, seq: jour.seq + 1 },
     });
-    const sauvee = lireSave(JSON.stringify(snapshotSave(get(), '2026-11-28T00:00:00Z')));
+    const sauvee = lireSave(JSON.stringify(snapshotSave(get(), '2026-11-28T00:00:00Z')), null);
     if (typeof sauvee === 'string') throw new Error(sauvee);
     set(chargerLaSave(sauvee).etat);
 
@@ -5341,7 +5341,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
     expect(get().party.some((h, i) => h.wounds.current < avant[i])).toBe(true);
     const critique = get().vessel!.criticals![0];
     expect(noteDuCritiqueDeNavire(critique)).toContain("Voie d'eau 1");
-    const lue = lireSave(JSON.stringify(snapshotSave(get(), '2026-11-28T00:00:00Z')));
+    const lue = lireSave(JSON.stringify(snapshotSave(get(), '2026-11-28T00:00:00Z')), null);
     if (typeof lue === 'string') throw new Error(lue);
     const { etat } = chargerLaSave(lue);
     expect(stacks(etat.travelPlan!.vehicle!, 'voie-d-eau')).toBe(1);

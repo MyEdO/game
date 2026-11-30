@@ -8,6 +8,17 @@ import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, type SourceDeSpecs } from '../gramm
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
 
+/** Le sigle du livre qui porte la source, ou son id si le catalogue ne le contient pas. */
+export function bookAbr(id: string | null | undefined, cat: Catalogue): PlayerText {
+  return dataLabel(id ? entreeDe('books', id, cat)?.abbr : '', id ?? '');
+}
+
+/** Le libellé d'authoring qui distingue deux entrées homonymes par le sigle de leur livre. */
+export function libelleDAuteur(entree: { readonly label: string; readonly source?: { readonly book: string } | undefined }, cat: Catalogue): PlayerText {
+  const label = dataLabel(entree.label);
+  return entree.source ? t('ref.libelleAvecSigle', { label, sigle: bookAbr(entree.source.book, cat) }) : label;
+}
+
 type SpecEntry = NonNullable<EntreeDuDataset<'skills'>['specs']>[number];
 
 export function specEntryLabel(e: SpecEntry): PlayerText {

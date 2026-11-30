@@ -24,19 +24,14 @@ import {
 } from './schemas/grammaire/ref';
 import {
   cleNichee,
-  libelleDeLElement,
   lireCleDEspace,
-  pasDeLaSuite,
   retenuParFiltre,
   suivreLeChemin,
-  vocabulaireDuFichier,
 } from './schemas/grammaire/cle-d-espace';
-import { VOCABULAIRES, type NomDeVocabulaire } from './schemas/grammaire/vocabulaires';
 import {
   CATEGORIE_CODEX_DU_FICHIER,
   DATASET_DE_LA_CATEGORIE,
   DATASET_DE_L_ESPACE,
-  type CleDeDataset,
   type DatasetDeCategorie,
 } from './schemas/_cles-de-dataset.generated';
 import { RACINES_VIVANTES } from './_racines-vivantes.generated';
@@ -51,7 +46,7 @@ import {
   type harvestDangerSchema,
   type CountSpec,
 } from './schemas/grammaire/valeurs';
-import { LIBELLE_AU_LABEL, resoutEnEntree, SOURCES_DE_SPECS, type SourceDeSpecs } from './schemas/grammaire/sourcesDeSpecs';
+import { resoutEnEntree, SOURCES_DE_SPECS, type SourceDeSpecs } from './schemas/grammaire/sourcesDeSpecs';
 import { libelleDeValeur } from './schemas/grammaire/meta';
 // Types de la SCÈNE, en TYPE seul (aucun cycle runtime) : les semences d'une scène neuve portent
 // EXACTEMENT les types des champs qu'elles alimentent — les redéclarer ici en ferait une seconde vérité.
@@ -91,12 +86,18 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { stakeRef as enjeuSousCatalogue, type CatalogStake } from './schemas/catalogue/enjeuDeCascade';
 import {
+  bookAbr as bookAbrSousCatalogue,
   choixLabel as choixLabelSousCatalogue,
+  libelleDAuteur as libelleDAuteurSousCatalogue,
   libelleDeSource,
   ouListe,
   refLabel as refLabelSousCatalogue,
   specLabel as specLabelSousCatalogue,
 } from './schemas/catalogue/libelles';
+import {
+  choixDeLaFeuilleDId as choixDeLaFeuilleDIdSousCatalogue,
+  choixDeLaSpec as choixDeLaSpecSousCatalogue,
+} from './schemas/catalogue/choix';
 import { poolDeSpecs } from './schemas/catalogue/ids';
 import { porteLeMarqueur } from './schemas/catalogue/marqueurs';
 import {
@@ -1297,12 +1298,12 @@ export function sourceRefLabel(ref: Pick<SourceRef, 'book' | 'page'>): PlayerTex
 }
 /** Acronyme d'un livre depuis l'`id` porté par `source.book` (fallback = l'id si inconnu). */
 export function bookAbr(id: string | null | undefined): PlayerText {
-  return dataLabel(id ? livreParId(id)?.abbr : '', id ?? '');
+  return bookAbrSousCatalogue(id, catalogueDuProcessus());
 }
 /** Le libellé d'AUTHORING d'une entrée : son libellé marqué du sigle de son livre (forme de `bookMarker.ts`, « Baliste
  *  (AA) »), qui distingue deux entrées homonymes de livres différents ; jamais rendu au joueur. */
 export function libelleDAuteur(entree: { readonly label: string; readonly source?: { readonly book: string } | undefined }): PlayerText {
-  return dataLabel(entree.source ? `${entree.label} (${bookAbr(entree.source.book)})` : entree.label);
+  return libelleDAuteurSousCatalogue(entree, catalogueDuProcessus());
 }
 /** Culte/Dieu (LDB 41) : `id` = slug STABLE (« sigmar »), `label` = nom affiché (« Sigmar »), Bénédictions/
  *  Miracles en ids de sort, desc = lore en Markdown (Codex). Dataset éditable (Compendium). */
@@ -1911,48 +1912,13 @@ function entreeDeRacine(fichier: string, id: string): Readonly<Record<string, un
   const d = DATASET_DE_L_ESPACE[fichier];
   return indexParId(d.cle, collectionDeRacine(d))(id) as Readonly<Record<string, unknown>> | undefined;
 }
-/** Le dataset dont la collection EST l'espace de `type`, son filtre ôté (`DATASET_DE_L_ESPACE`) : une
- *  racine-collection, ou les rangées d'un document mono-table (`steam-breakdown.json#entries`) ;
- *  `undefined` sinon. */
-function collectionDuType(type: TypeEntite): DatasetDeCategorie | undefined {
-  const { fichier, niche } = lireCleDEspace(espaceDe(type));
-  const espace = cleNichee(fichier, niche ?? '');
-  return Object.prototype.hasOwnProperty.call(DATASET_DE_L_ESPACE, espace) ? DATASET_DE_L_ESPACE[espace] : undefined;
+/** Les choix d'une feuille d'id sous le catalogue du processus. */
+export function choixDeLaFeuilleDId(feuille: Pick<FeuilleDId, 'type' | 'sousListe'>): { id: string; label: string }[] {
+  return choixDeLaFeuilleDIdSousCatalogue(feuille, catalogueDuProcessus());
 }
-/** Le dataset de l'espace de `type` (`collectionDuType`), `undefined` s'il n'en a pas. */
-export function datasetDeLEspaceDuType(type: TypeEntite): CleDeDataset | undefined {
-  return collectionDuType(type)?.cle;
-}
-/** Les entrées `{ id, label }` de l'espace de `type`, dans l'ordre de leur source : la collection vivante de son dataset
- *  (`collectionDuType`), sinon la table de son vocabulaire (`VOCABULAIRES`), sinon les ids qu'admet sa validation
- *  (`idsDe`), chacun au libellé de son entrée dans la racine vivante de son fichier (`RACINES_VIVANTES`, au bout des
- *  champs de sa niche), à défaut l'id. */
-function entreesDuType(type: TypeEntite): readonly { id: string; label: string }[] {
-  const d = collectionDuType(type);
-  if (d !== undefined) return collectionDeRacine(d);
-  const { fichier, niche } = lireCleDEspace(espaceDe(type));
-  const nom = vocabulaireDuFichier(fichier) as NomDeVocabulaire | undefined;
-  if (nom !== undefined) return Object.entries(VOCABULAIRES[nom]).map(([id, label]) => ({ id, label }));
-  const pas = pasDeLaSuite(niche ?? '');
-  const lues = pas.every((p): p is { champ: string } => 'champ' in p) ? suivreLeChemin(RACINES_VIVANTES[fichier], pas) : undefined;
-  const entrees = Array.isArray(lues) ? lues.filter(estObjet) : [];
-  return [...lecturesDuProcessus().idsDe(type)].map((id) => ({ id, label: libelleDeLElement(entrees.find((e) => e.id === id) ?? {}, LIBELLE_AU_LABEL.champs) ?? id }));
-}
-/** Les choix `{ id, label }` d'une feuille `idDe(type, sousListe)` : les entrées de l'espace de son type
- *  (`entreesDuType`) qu'admet sa sous-liste (`idsDe`, `idsDeLaSousListe`), dans l'ordre de leur source. */
-export function choixDeLaFeuilleDId({ type, sousListe }: Pick<FeuilleDId, 'type' | 'sousListe'>): { id: string; label: string }[] {
-  const entrees = type === 'engin'
-    ? siegeEngines().map((engin) => ({ id: engin.id, label: libelleDAuteur(engin) }))
-    : entreesDuType(type);
-  const lectures = lecturesDuProcessus();
-  const admis = new Set(sousListe === undefined ? lectures.idsDe(type) : lectures.idsDeLaSousListe(type, sousListe));
-  return entrees.filter((e) => admis.has(e.id)).map(({ id, label }) => ({ id, label }));
-}
-/** Les choix `{ id, label }` d'une feuille `specDe(type, id)` : le catalogue de spécialisations de l'entrée
- *  (`catalogueSpecs`), chacune à son libellé (`specLabel`). */
-export function choixDeLaSpec({ type, id }: FeuilleDeSpec): { id: string; label: string }[] {
-  const categorie = datasetDeLEspaceDuType(type) ?? '';
-  return lecturesDuProcessus().catalogueSpecs(type, id).map((s) => ({ id: s, label: specLabel(categorie, id, s) }));
+/** Les spécialisations d'une feuille sous le catalogue du processus. */
+export function choixDeLaSpec(feuille: FeuilleDeSpec): { id: string; label: string }[] {
+  return choixDeLaSpecSousCatalogue(feuille, catalogueDuProcessus());
 }
 /** UNE source de spéc, lue sur sa déclaration (`SOURCES_DE_SPECS`) : `pool()` = ids CHOISISSABLES par un
  *  joueur ; `label()` = affichage ; `entree()` = l'entrée de l'univers qu'un id nomme, lue sur la racine

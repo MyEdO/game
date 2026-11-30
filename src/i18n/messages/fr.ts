@@ -1446,6 +1446,7 @@ export const fr = {
   'etats.inconnu': 'État inconnu : « {id} »',
   // Sauvegarde retirée du stockage, par CAUSE (`ObsoleteCause`, `noyau/persistance/save.ts`), sous le nom de son emplacement.
   'saveload.error.autreFormat': '{emplacement} : sauvegarde d’un autre format, retirée.',
+  'saveload.error.autreContenu': '{emplacement} : sauvegarde dont le contenu du jeu est d’un autre format, retirée.',
   'saveload.error.unreadable': '{emplacement} : sauvegarde illisible, retirée.',
   'saveload.error.sceneInvalide': '{emplacement} : sauvegarde dont une scène n’est plus valide, retirée.',
   // Lobby coop (CoopLobby) — Phase D.
@@ -1557,7 +1558,7 @@ export const fr = {
   'cond.unconscious': '{name} perd connaissance (0 PB depuis {rounds} Rounds).',
   'cond.hemorragieInconscient': '{name} défaille à cause de la perte de sang (Résistance ratée) — Inconscient.',
   'cond.aaBleedHold': '{name} lutte contre la perte de sang et reste conscient.',
-  'upkeep.fateSaved': "{name} est sauvé in extremis (Point de Destin) — l'hémorragie est jugulée.",
+  'upkeep.fateSaved': '{name} est sauvé in extremis (Point de Destin).',
   'upkeep.succumb': '{name} succombe à ses blessures.',
   // ── Phase C : narration moteur (GameOp/applyOps). Patrons byte-identiques. ──
   'op.ligneDeCaracteristique': '{name} : {label} ({parts}, {dur}).',
@@ -3995,7 +3996,6 @@ export const fr = {
   'medic.pass': '{healer} {verb} {patient} — passe : DR {dr} (total {cum}/{target}){suite}',
   'medic.fragPassEnd': '.',
   'medic.fragPassHarm': ', {harm} PB.',
-  'medic.patientSinks': "{patient} sombre sur la table — l'opération est interrompue (stabilisez-le d'abord).",
   'medic.afterSurgery': 'Suites de l’opération',
   'medic.interrupted': "{healer} interrompt l'opération — le travail est à refaire.",
   'medic.plaie': '{plaie} · {localisation}',
@@ -4003,6 +4003,7 @@ export const fr = {
   // ── #1318 V8c₄ — COOP EN LIGNE (`state/netFlow.ts`, `coop.*` — le namespace du salon, déjà posé).
   'coop.intentRefused': 'Action refusée : elle ne revient pas au joueur qui l’a demandée.',
   'coop.hoteSeul': 'L’hôte seul fait ce geste.',
+  'contenuDuProjet.sansFormat': 'Ce jeu ne déclare aucun contenu de projet.',
   'coop.siegeHoteSeul': 'L’hôte seul joue au nom d’un siège.',
   'coop.hote.lienPerdu': 'Connexion au service coop perdue — session terminée.',
   'coop.alreadyInSession': 'Déjà en session.',
@@ -4525,6 +4526,7 @@ export const fr = {
   'ref.valant': '{base} valant {somme}',
   // Réf de source d'une entrée (`data/index.ts#sourceRefLabel`) : titre du livre, puis la page.
   'ref.sourcePage': '{livre} p. {page}',
+  'ref.libelleAvecSigle': '{label} ({sigle})',
   'slot.notCovered': "ce choix n'est pas couvert par cet emplacement",
   'slot.alreadyDesignated': 'emplacement déjà désigné',
   'slot.takenByOther': 'déjà pris par un autre emplacement de ce Niveau de Carrière',

@@ -2,7 +2,7 @@
  * LES DÉS DES TESTS (#2817, `.claude/rules/tests.md`) : le seul site où un test obtient un `RNG`
  * (`src/engine/dice.ts`), semé ou imposé. Aucun test ne forge le sien.
  */
-import { makeRNG, type RNG } from './dice';
+import { makeRNG, type RNG, type RNGAGraine } from './dice';
 
 /** RNG semé des tests, pour un jet dont la valeur n'est pas l'objet de l'assertion. */
 export const desDuTest: RNG = makeRNG(1);
@@ -33,6 +33,13 @@ export function desEnSuite(faces: readonly number[], opts: { boucle?: boolean; b
 
 /** Chaque tirage rend `face(min, max)` : un dé qui dépend de la plage demandée (d100 contre d10…). */
 export const deSelonLaPlage = (face: (min: number, max: number) => number): RNG => ({ int: face });
+
+/** Le dé imposé `rng`, posé comme RNG de la partie (`poserBattleRng`) : un dé imposé n'a pas de graine de reprise,
+ *  la lire lève. */
+export const deDeLaPartie = (rng: RNG): RNGAGraine => ({
+  int: rng.int,
+  graine: () => { throw new Error('[dés du test] dé imposé : aucune graine de reprise'); },
+});
 
 /** Un RNG qu'aucun tirage ne doit atteindre : le chemin testé ne lance aucun dé. */
 export const aucunDe: RNG = { int: () => { throw new Error('[dés du test] tirage sur un chemin sans dé'); } };

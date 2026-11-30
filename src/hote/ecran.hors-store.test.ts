@@ -48,7 +48,7 @@ const CATALOGUE = catalogueDeLaPartie([]);
 
 describe('le journal de l’écran (`journal.lignes`)', () => {
   it('une ligne par événement, ses sous-lignes (`detail`, sans marque au texte) à son détail, le ton dit ce qu’il pèse et pour quel camp', () => {
-    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const etat = partie.etat();
       const heros = etat.battle!.combatants.find((c) => c.kind === 'heros')!;
@@ -171,7 +171,7 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234�
 
 describe('la fenêtre du Destin (`fenetre.corps`, `fenetre.gestes`)', () => {
   it('ce qui emporte le héros et ses Points de Destin ; le coup ne s’évite que s’il porte', () => {
-    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const heros = partie.etat().battle!.combatants.find((c) => c.kind === 'heros')!;
       const ecran = (source: NonNullable<Jeu['pendingFateSave']>['source']) => {
@@ -211,7 +211,7 @@ describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () =>
   });
 
   it('l’Expérience, l’argent, chaque adversaire vaincu et chaque message ; aucun dépeçage sans créature à dépecer', () => {
-    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const etat: Jeu = { ...partie.etat(), pendingVictory: { xp: 30, gold: { gold: 0, silver: 5, brass: 0 }, defeated: [{ nom: fixtureText('Gobelin'), count: 2, enVue: true }, { nom: fixtureText('Chef'), count: 1, enVue: true }], messages: ['La foule acclame.'] } };
       const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, SANS_ROSTER, []);
@@ -232,7 +232,7 @@ describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () =>
 
 describe('le panneau du combat (`combat.avis`)', () => {
   it('la fin du tour armée par un premier geste qui laisse l’Action intacte se lit, et rien avant', () => {
-    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const b = partie.etat().battle!;
       const avis = (battle: typeof b) => {
@@ -250,7 +250,7 @@ describe('le panneau du combat (`combat.avis`)', () => {
 
 describe('le début du Round (`fenetre.gestes`)', () => {
   it('seul ou en réseau, un geste le valide (le quorum lance) ; sans tireur, aucune visée de Tir rapide', () => {
-    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const debut = partie.etat();
       const zones = (etat: Jeu) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, SANS_ROSTER, []);
@@ -267,7 +267,7 @@ describe('le début du Round (`fenetre.gestes`)', () => {
 
 describe('l’ordre du tour (`combat.ordre`)', () => {
   it('le héros qui agit en premier ce Round reprend au Round suivant sa place de l’ordre canonique', () => {
-    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const debut = partie.etat().battle!;
       const base = debut.baseOrder ?? debut.order;
@@ -291,7 +291,7 @@ describe('l’ordre du tour (`combat.ordre`)', () => {
 
 describe('ce que l’étape de la cascade annonce (`fenetre.corps`)', () => {
   it('le choix d’une parade Piège-lame dit sa portée et son issue avant qu’on tranche', () => {
-    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const combattants = partie.etat().battle!.combatants;
       const heros = combattants.find((c) => c.kind === 'heros')!;
@@ -310,7 +310,7 @@ describe('ce que l’étape de la cascade annonce (`fenetre.corps`)', () => {
 
 describe('la carte d’un héros lit l’en-tête de sa fiche, pas la fiche (#3975)', () => {
   it('dessiner l’écran sans fiche ouverte ne calcule aucune fiche', () => {
-    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'porte-close', { graine: 7 }), () => {});
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'porte-close', { graine: 7 }), () => {});
     try {
       const etat = partie.etat();
       const ns = fiches as unknown as Record<string, unknown>;
@@ -501,7 +501,7 @@ describe('l’interlude à l’écran (`Projection.interlude`, #4574)', () => {
 
 describe('la fiche à l’écran compose ses données (`fiche.porteur`, `fiche.objet`, #4574)', () => {
   it('la bourse et l’argent d’une possession en monnaie, le contenant par son nom', () => {
-    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun.tailleDuGroupe, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const etat = partie.etat();
       const heros = etat.battle!.combatants.find((c) => c.kind === 'heros')!;

@@ -19,7 +19,7 @@ export function sauverLeBanc(banc: Banc): string {
  *  lève si elle est refusée. */
 export function chargerSurLeBanc(banc: Banc, texte: string): void {
   const cat = catalogueDu(banc.getState());
-  const lue = lireSave(texte, cat);
+  const lue = lireSave(texte, null, cat);
   if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
   const { etat, regles, graine } = chargerLaSave(lue, cat);
   banc.setState(etat);

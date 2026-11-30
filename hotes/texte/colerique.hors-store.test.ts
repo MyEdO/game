@@ -39,7 +39,7 @@ describe('Colérique à l’hôte texte (#4017)', () => {
       const courante = banc.getState().scene!;
       banc.setState({ scene: { ...courante, entities: courante.entities.map((e) => (e.id === connue.id ? loin : e)) } });
 
-      const sauver = lireSave(exporterLaSauvegarde(snapshotSave(banc.getState(), '2026-11-22T09:00:00Z')));
+      const sauver = lireSave(exporterLaSauvegarde(snapshotSave(banc.getState(), '2026-11-22T09:00:00Z')), null);
       if (typeof sauver === 'string') throw new Error(sauver);
       expect(chargerLaSave(sauver).etat.personnesVues[scene.id]?.[connue.id]).toBe(connue.label);
 
@@ -80,7 +80,7 @@ describe('Colérique à l’hôte texte (#4017)', () => {
         expect(JSON.stringify(vue)).not.toContain(secret);
       }
 
-      const suspendue = lireSave(exporterLaSauvegarde(snapshotSave(etat, '2026-11-22T09:04:00Z')));
+      const suspendue = lireSave(exporterLaSauvegarde(snapshotSave(etat, '2026-11-22T09:04:00Z')), null);
       if (typeof suspendue === 'string') throw new Error(suspendue);
       return { suspendue, choix: choix!, etapeId: etape!.id, cibleId: cible.id, connueId: connue.id };
     });

@@ -9,10 +9,13 @@
  * l'ALGORITHME, et mord donc même si la donnée change.
  */
 import { describe, it, expect } from 'vitest';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { inferFields } from './editFields';
 
+const CAT = catalogueDeTest({});
+
 const kindDe = (entries: Record<string, unknown>[], key: string): string =>
-  inferFields(entries).find((f) => f.key === key)!.kind;
+  inferFields(entries, {}, CAT).find((f) => f.key === key)!.kind;
 
 describe('inferFields — un champ-tableau se classe sur l’UNION de ses éléments (#1548)', () => {
   it('un `[]` en tête ne fait pas passer une liste d’OBJETS pour une liste de chaînes', () => {
@@ -38,6 +41,6 @@ describe('inferFields — un champ-tableau se classe sur l’UNION de ses élém
 
   it('un champ NON-tableau garde le classement de son premier échantillon non-null', () => {
     expect(kindDe([{ k: null }, { k: 3 }], 'k')).toBe('number');
-    expect(inferFields([{ k: null }, { k: 3 }]).find((f) => f.key === 'k')!.nullable).toBe(true);
+    expect(inferFields([{ k: null }, { k: 3 }], {}, CAT).find((f) => f.key === 'k')!.nullable).toBe(true);
   });
 });

@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { parserSousCatalogue } from './schemas/catalogue/references';
 import type { Condition } from '../engine/flowCore';
 import { CONDITIONS_RESERVEES, conditionSchema } from './schemas/grammaire/mecanique';
 import { customStatblockSchema } from './schemas/defs-scenes/communs';
@@ -26,6 +28,10 @@ describe('valeurs neuves de l’atelier en donnée (#3059)', () => {
       expect(c.kind, k).toBe(k);
       expect(refusHorsSentinelle(conditionSchema, c), k).toEqual([]);
     }
+  });
+
+  it('une condition « Possède un objet » neuve désigne un objet instanciable du catalogue livré', () => {
+    expect(parserSousCatalogue(conditionSchema, recast(CONDITION_TOUJOURS, 'hasItem'), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('emptyStatblock : conforme à `customStatblockSchema`, libellé de la semence sans nom', () => {

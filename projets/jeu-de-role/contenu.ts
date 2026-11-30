@@ -14,6 +14,8 @@ import edo01 from './dossiers/EDO/01.json';
 import edo02 from './dossiers/EDO/02.json';
 
 export const contenu: ContenuDUnJeu = {
+  id: 'jeu-de-role',
+  formatDuContenu: null,
   tailleDuGroupe: 4,
   campagnes,
   scenarios: [arene, presetsEdo, documentsEdo, ecuriesClayonnage, diligence, diligenceSallePleine],
