@@ -6,12 +6,13 @@
 import type { BuiltinCampaign, FicheLue } from '../noyau/index';
 import type { TestScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios';
+import type { JeuOuvert } from './partie';
+import type { JeuQuiSauvegarde } from './sauvegardes';
 
 /** Les campagnes, les scénarios de test et les fiches de dossier de chapitre qu'un jeu remet à l'affichage ; l'éditeur
  *  sert les entrées des fiches à ce qu'un paquet couvre ou écarte. `tailleDuGroupe` : le nombre de héros qu'engage
- *  chacune de ses parties (`ouvrirAuGroupe`). */
-export interface ContenuDUnJeu {
-  readonly tailleDuGroupe: number;
+ *  chacune de ses parties (`JeuOuvert`). Le jeu y dit aussi qui il est à ses sauvegardes (`JeuQuiSauvegarde`). */
+export interface ContenuDUnJeu extends JeuOuvert, JeuQuiSauvegarde {
   readonly campagnes: readonly BuiltinCampaign[];
   readonly scenarios: readonly TestScenario[];
   readonly dossiers: readonly FicheLue[];

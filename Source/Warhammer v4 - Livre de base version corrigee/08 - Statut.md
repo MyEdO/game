@@ -713,9 +713,9 @@ Savoir (Région)
 
 Langue (au choix), Savoir (au choix)
 
-**Possessions :** vêtements de qualité, assistant
-
 **Talents :** Ergoteur, Menteur, Noctambule, Suborneur
+
+**Possessions :** vêtements de qualité, assistant
 
 #### **Chancelier – Or 3**
 
@@ -2455,9 +2455,9 @@ h **Sorcier novice – Bronze 3**
 
 d'artefact, Mains agiles, Sixième sens
 
-### **Maître Sorcier – Or 1**
-
 **Possessions :** licence magique
+
+### **Maître Sorcier – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Évaluation, Savoir (Guerre), Soin aux animaux
 

@@ -8,6 +8,7 @@ import { afterEach, describe, it, expect } from 'vitest';
 import { departDeLaCarte, drainer, gestesDessines, table } from './pont.testkit';
 import type { Bouton, Choix, Element, Entite, Jet, Ligne, Paysage, Plan } from '../../../src/hote/elements';
 import { cleDEmplacement } from '../../../src/hote/sauvegardes';
+import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import type { SaveGame } from '../../../src/noyau/index';
 import type { Pont, Suite } from './pont';
 import { encounterTable } from '../../../src/engine/travelTables';
@@ -45,7 +46,7 @@ describe('la journée de route par le pont', () => {
     const cadence = (s: Suite) => corps(s)['voyage/cadence'] as Choix;
     const ordres = () => {
       expect(r.appel('sauvegarder', { sauvegarder: 1 }).ok, 'la partie se sauvegarde en route').toBe(true);
-      return (JSON.parse(r.stockage.getItem(cleDEmplacement(1))!) as SaveGame).data.travelPlan?.orders;
+      return (JSON.parse(r.stockage.getItem(cleDEmplacement(contenuDeTest, 1))!) as SaveGame).data.travelPlan?.orders;
     };
     expect(ordres(), 'le départ, joué tel que servi, pose les ordres par défaut au plan').toEqual(DEFAULT_VOYAGE_ORDERS);
     expect(cadence(r.suite).valeurs.map((b) => [b.libelle, b.presse]), 'chaque cadence, celle du défaut en premier, celle que le trajet joue pressée').toEqual([
@@ -98,8 +99,8 @@ describe('la journée de route par le pont', () => {
   const rechargeEnRoute = (plan: { km: number; kmDone: number; sea?: true; log?: TravelRecapDay[] }): Suite => {
     const r = enRoute();
     expect(r.appel('sauvegarder', { sauvegarder: 1 }).ok).toBe(true);
-    const save = JSON.parse(r.stockage.getItem(cleDEmplacement(1))!) as SaveGame;
-    r.stockage.setItem(cleDEmplacement(1), JSON.stringify({ ...save, data: { ...save.data, travelPlan: { ...save.data.travelPlan!, ...plan } } }));
+    const save = JSON.parse(r.stockage.getItem(cleDEmplacement(contenuDeTest, 1))!) as SaveGame;
+    r.stockage.setItem(cleDEmplacement(contenuDeTest, 1), JSON.stringify({ ...save, data: { ...save.data, travelPlan: { ...save.data.travelPlan!, ...plan } } }));
     r.appel('quitter');
     return drainer(r.appel, r.appel('charger', { charger: 1 })).suite;
   };

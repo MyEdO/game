@@ -1,12 +1,12 @@
 /**
- * LES EMPLACEMENTS DE SAUVEGARDE d'un hôte (#3041), sur le `Stockage` qu'il fournit : écrire, lire, retirer, lister.
+ * LES EMPLACEMENTS DE SAUVEGARDE d'un hôte (#3041), sur le `Stockage` qu'il fournit : écrire, lire, retirer, sous
+ * les clés du jeu qui les écrit (`JeuQuiSauvegarde`).
  * La forme de la save, sa validation, son export et son import, et ses décisions sont au noyau
  * (`noyau/persistance/save.ts`).
  *
  * FORMAT (#2404, `.claude/memory/user-arbitrage-saves-reset-pas-migration.md`) : une save d'un autre format, ou
  * illisible, est REJETÉE et RETIRÉE du stockage à la lecture ; son retrait CUMULE son TÉMOIN dans le même `Stockage`
- * (`hote/temoin.ts`), que `prendreLesRetraitsDeSauvegardes` consomme. `lireSave` convertit la forme
- * précédant les références de création (#3917). Un stockage absent (`null`) ou qui lève : aucune save,
+ * (`hote/temoin.ts`), que `prendreLesRetraitsDeSauvegardes` consomme. Un stockage absent (`null`) ou qui lève : aucune save,
  * l'écriture rend `false`.
  *
  * LES ZONES (#3009, `zonesDesSauvegardes`) : chaque emplacement en entité, avec le bouton qui le charge
@@ -16,15 +16,14 @@ import {
   CAUSES_DE_REFUS_DE_SAVE,
   formatImperial,
   lireSave,
-  metaDeSave,
   refusDeSauvegarde,
   type Jeu as Partie,
   type ObsoleteCause,
   type RefusDeSauvegarde,
   type SaveGame,
-  type SaveMeta,
 } from '../noyau/index';
 import { t, type MsgKey } from '../i18n';
+import type { JeuOuvert } from './partie';
 import { lireLeTexte, retirerLaCle, type Stockage } from '../lib/stockage';
 import { ligne, type Bouton, type Entite, type Ligne } from './elements';
 import { prendreLeTemoin, temoigner, type FormeDeTemoin } from './temoin';
@@ -35,9 +34,16 @@ export const SAVE_SLOTS: readonly SaveSlot[] = [1, 2, 3];
 export const AUTO_SLOT = 'auto' as const;
 export type AnySlot = SaveSlot | typeof AUTO_SLOT;
 
-/** La clé de stockage de l'emplacement `slot` (#898). */
-export const cleDEmplacement = (slot: AnySlot): string => `wfrp4.save.${slot}`;
-const CLE_DU_TEMOIN = 'wfrp4.save.temoins';
+/** Le jeu qui écrit et lit ses sauvegardes, que pose l'hôte de son projet : son `id`, que portent ses clés de stockage,
+ *  et le format du contenu de son projet (`lireSave`). Un jeu ne lit ni ne retire jamais les sauvegardes d'un autre.
+ *  MyEdO/game#5306 */
+export interface JeuQuiSauvegarde extends Pick<JeuOuvert, 'formatDuContenu'> {
+  readonly id: string;
+}
+
+/** La clé de stockage de l'emplacement `slot` du jeu `jeu` (#898). */
+export const cleDEmplacement = (jeu: JeuQuiSauvegarde, slot: AnySlot): string => `wfrp4.save.${jeu.id}.${slot}`;
+const cleDuTemoin = (jeu: JeuQuiSauvegarde): string => `wfrp4.save.${jeu.id}.temoins`;
 
 /** Une sauvegarde retirée du stockage : son emplacement et la cause du retrait. */
 export type RetraitDeSave = { slot: AnySlot; cause: ObsoleteCause };
@@ -57,45 +63,39 @@ const RETRAITS_DE_SAVES: FormeDeTemoin<RetraitDeSave[]> = {
   cumuler: (avant, nouveau) => [...(avant ?? []), ...nouveau.filter((n) => !avant?.some((r) => r.slot === n.slot))],
 };
 
-/** Les saves retirées par les lectures de `stockage` depuis la dernière prise, RETIRÉES du témoin : `[]` sans retrait. */
-export function prendreLesRetraitsDeSauvegardes(stockage: Stockage | null): readonly RetraitDeSave[] {
-  return prendreLeTemoin(stockage, CLE_DU_TEMOIN, RETRAITS_DE_SAVES) ?? [];
+/** Les saves du jeu `jeu` retirées par les lectures de `stockage` depuis la dernière prise, RETIRÉES du témoin : `[]`
+ *  sans retrait. */
+export function prendreLesRetraitsDeSauvegardes(stockage: Stockage | null, jeu: JeuQuiSauvegarde): readonly RetraitDeSave[] {
+  return prendreLeTemoin(stockage, cleDuTemoin(jeu), RETRAITS_DE_SAVES) ?? [];
 }
 
-/** Écrit `save` à l'emplacement `slot` de `stockage` ; `true` si la relecture la confirme (quota plein → `false`). */
-export function ecrireLaSauvegarde(stockage: Stockage | null, slot: AnySlot, save: SaveGame): boolean {
+/** Écrit `save` à l'emplacement `slot` du jeu `jeu` dans `stockage` ; `true` si la relecture la confirme (quota plein →
+ *  `false`). */
+export function ecrireLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiSauvegarde, slot: AnySlot, save: SaveGame): boolean {
   if (!stockage) return false;
   try {
-    stockage.setItem(cleDEmplacement(slot), JSON.stringify(save));
-    return stockage.getItem(cleDEmplacement(slot)) != null;
+    stockage.setItem(cleDEmplacement(jeu, slot), JSON.stringify(save));
+    return stockage.getItem(cleDEmplacement(jeu, slot)) != null;
   } catch {
     return false;
   }
 }
 
-/** La save de l'emplacement `slot` de `stockage` au `FORMAT_SAVE`, ou `null`. Tout contenu d'une AUTRE forme ou
- *  illisible est RETIRÉ, et son retrait témoigné. */
-export function lireLaSauvegarde(stockage: Stockage | null, slot: AnySlot): SaveGame | null {
-  const brut = lireLeTexte(stockage, cleDEmplacement(slot));
+/** La save de l'emplacement `slot` du jeu `jeu` dans `stockage`, au `FORMAT_SAVE` et au format du contenu du jeu, ou
+ *  `null`. Tout contenu d'une AUTRE forme ou illisible est RETIRÉ, et son retrait témoigné. */
+export function lireLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiSauvegarde, slot: AnySlot): SaveGame | null {
+  const brut = lireLeTexte(stockage, cleDEmplacement(jeu, slot));
   if (brut == null) return null;
-  const lu = lireSave(brut);
+  const lu = lireSave(brut, jeu.formatDuContenu);
   if (typeof lu !== 'string') return lu;
-  retirerLaSauvegarde(stockage, slot);
-  temoigner(stockage, CLE_DU_TEMOIN, RETRAITS_DE_SAVES, [{ slot, cause: lu }]);
+  retirerLaSauvegarde(stockage, jeu, slot);
+  temoigner(stockage, cleDuTemoin(jeu), RETRAITS_DE_SAVES, [{ slot, cause: lu }]);
   return null;
 }
 
-/** Vide l'emplacement `slot` de `stockage`. */
-export function retirerLaSauvegarde(stockage: Stockage | null, slot: AnySlot): void {
-  retirerLaCle(stockage, cleDEmplacement(slot));
-}
-
-/** Les métadonnées des emplacements manuels de `stockage` (`null` = vide), dans l'ordre de `SAVE_SLOTS`. */
-export function listerLesSauvegardes(stockage: Stockage | null): ({ slot: SaveSlot } & SaveMeta | null)[] {
-  return SAVE_SLOTS.map((slot) => {
-    const s = lireLaSauvegarde(stockage, slot);
-    return s ? { slot, ...metaDeSave(s) } : null;
-  });
+/** Vide l'emplacement `slot` du jeu `jeu` dans `stockage`. */
+export function retirerLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiSauvegarde, slot: AnySlot): void {
+  retirerLaCle(stockage, cleDEmplacement(jeu, slot));
 }
 
 /** Le nom, dans un message, d'un emplacement de sauvegarde. */
@@ -108,6 +108,7 @@ export const MESSAGE_DU_REFUS = { combat: 'store.saveInBattle', invite: 'store.s
  *  pas d'un même mot. */
 export const MESSAGE_DU_RETRAIT = {
   autreFormat: 'saveload.error.autreFormat',
+  autreContenu: 'saveload.error.autreContenu',
   illisible: 'saveload.error.unreadable',
   sceneInvalide: 'saveload.error.sceneInvalide',
 } as const satisfies Record<ObsoleteCause, MsgKey>;
@@ -125,7 +126,7 @@ export interface ZonesDesSauvegardes {
    * raison du noyau (`refusDeSauvegarde` : en combat, siège invité).
    */
   'sauvegardes.emplacements': Entite[];
-  /** une ligne par sauvegarde retirée du stockage à cette lecture (autre format, illisible, scène invalide), dite une fois. */
+  /** une ligne par sauvegarde retirée du stockage à cette lecture (autre format, contenu du jeu d'un autre format, illisible, scène invalide), dite une fois. */
   'sauvegardes.avis': Ligne[];
   /** « Fermer », dont le `jeu` `{ sauvegardes: false }` ferme le panneau que `{ sauvegardes: true }` ouvre. */
   'sauvegardes.gestes': Bouton[];
@@ -134,11 +135,11 @@ export interface ZonesDesSauvegardes {
 /** Le bouton `id` de libellé `libelle`, qui joue `jeu`. */
 const bouton = (id: string, libelle: string, jeu: Bouton['jeu'], refus: string | null = null): Bouton => ({ type: 'bouton', id, libelle, jeu, presse: false, focus: false, detail: null, touche: null, refus });
 
-/** Les zones des sauvegardes de `stockage` ; `etat` : la partie ouverte, `null` sans partie. */
-export function zonesDesSauvegardes(stockage: Stockage | null, etat: Partie | null): ZonesDesSauvegardes {
+/** Les zones des sauvegardes du jeu `jeu` dans `stockage` ; `etat` : la partie ouverte, `null` sans partie. */
+export function zonesDesSauvegardes(stockage: Stockage | null, jeu: JeuQuiSauvegarde, etat: Partie | null): ZonesDesSauvegardes {
   const refus = etat ? refusDeSauvegarde(etat, etat.net.mySeat) : null;
   const emplacements = [AUTO_SLOT, ...SAVE_SLOTS].map((slot): Entite => {
-    const save = lireLaSauvegarde(stockage, slot);
+    const save = lireLaSauvegarde(stockage, jeu, slot);
     const fiche = save ? [save.sceneLabel, formatImperial(save.gameTime), new Date(save.savedAt).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })].join(t('ecran.separateur')) : t('saveload.slot.empty');
     return {
       type: 'entite', id: `emplacement/${slot}`, ton: 'neutre', nom: nomDEmplacement(slot),
@@ -151,7 +152,7 @@ export function zonesDesSauvegardes(stockage: Stockage | null, etat: Partie | nu
   });
   return {
     'sauvegardes.emplacements': emplacements,
-    'sauvegardes.avis': prendreLesRetraitsDeSauvegardes(stockage).map((r) => ligne(`retrait/${r.slot}`, t(MESSAGE_DU_RETRAIT[r.cause], { emplacement: nomDEmplacement(r.slot) }), 'alerte')),
+    'sauvegardes.avis': prendreLesRetraitsDeSauvegardes(stockage, jeu).map((r) => ligne(`retrait/${r.slot}`, t(MESSAGE_DU_RETRAIT[r.cause], { emplacement: nomDEmplacement(r.slot) }), 'alerte')),
     'sauvegardes.gestes': [bouton('fermer', t('saveload.btn.close'), { sauvegardes: false })],
   };
 }
