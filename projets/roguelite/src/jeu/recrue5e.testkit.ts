@@ -76,6 +76,7 @@ export function jouerLesAchatsAuNoyau(c: Combatant, etapes: readonly SerieDAchat
           const refus = journal.find((l) => l.de === 'journal');
           if (refus?.de !== 'journal') throw new Error(`Achat sans débit ni refus : ${JSON.stringify(achat)}`);
           if (depart !== avant) couts.push(depart - avant);
+          if (refus.entree.sorte !== 'ligne') throw new Error(`Refus d’achat sans texte : ${JSON.stringify(refus.entree)}`);
           return { heros: heros(), couts, refus: refus.entree.texte };
         }
       }

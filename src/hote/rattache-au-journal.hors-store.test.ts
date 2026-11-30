@@ -35,7 +35,7 @@ describe('une entrée rattachée par le noyau, du Critique à l’hôte', () => 
     journaliser(banc.getState, banc.setState, log, 'critique', { targetId: cible.id });
 
     const evenements = banc.getState().battle!.log;
-    const lache = evenements.find((e) => e.entree.texte === 'Gobelin lâche Hachoir.');
+    const lache = evenements.find((e) => e.entree.sorte === 'ligne' && e.entree.texte === 'Gobelin lâche Hachoir.');
     expect(lache, 'la ligne de l’arme lâchée est rattachée à la ligne du Critique').toMatchObject({ kind: 'detail', entree: { rattache: true } });
     expect(evenements[0]).toMatchObject({ kind: 'critique', entree: { texte: crit.log } });
     expect(evenements[0].entree.rattache).toBeUndefined();

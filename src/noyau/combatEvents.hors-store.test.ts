@@ -6,6 +6,7 @@ import type { Combatant } from '../engine/types';
 import { ligneDeTexte } from '../engine/journal';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 /** Combattant nu (aucun effet de données) — pour vérifier que la diffusion data est INERTE sans donnée. */
 const bare = (): Combatant => (blessuresSurLeProfil({
@@ -22,7 +23,7 @@ describe('emitCombatEvent — bus unique (machinerie PUIS données)', () => {
     avecLesTables({ crochetsDeCombat: [{ id: 'evt-test-hook', phase: 'onMiscast', run: ({ sink }) => sink(ligneDeTexte('machinerie')) }] });
     emitCombatEvent('onMiscast', { triggerCtx: { rng: desDuTest },
       get: (() => ({ battle: undefined })) as never, set: (() => {}) as never,
-      battle: {} as never, sink: (e) => log.push(e.texte),
+      battle: {} as never, sink: (e) => log.push(texteDe(e)),
     });
     expect(log).toEqual(['machinerie']);
   });
@@ -32,7 +33,7 @@ describe('emitCombatEvent — bus unique (machinerie PUIS données)', () => {
     const c = bare();
     emitCombatEvent('onCombatStart', { triggerCtx: { rng: desDuTest },
       get: (() => ({ battle: { combatants: [c] } })) as never, set: (() => {}) as never,
-      battle: { combatants: [c] } as never, sink: (e) => log.push(e.texte), audience: [c],
+      battle: { combatants: [c] } as never, sink: (e) => log.push(texteDe(e)), audience: [c],
     });
     expect(log).toEqual([]); // pas de hook onCombatStart déclaré + pas d'effet de données → no-op
   });

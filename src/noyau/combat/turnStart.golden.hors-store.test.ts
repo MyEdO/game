@@ -7,6 +7,7 @@ import { seedBattleRng, battleRng } from '../battleRng';
 import { testScene } from '../../scenes/test-fixture';
 import type { Combatant } from '../../engine/types';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
+import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -67,7 +68,7 @@ describe('GOLDEN — cycle de tour ennemi (runEnemyAI)', () => {
       b.turn = b.order.indexOf(id);
       runEnemyAI(banc.getState, banc.setState, id);
       // Portion synchrone seulement : les jetons d'attaque ne sont PAS repris (horloge virtuelle du banc).
-      return banc.getState().battle!.log.slice(before).map((e) => `${e.kind}:${e.entree.texte}`);
+      return banc.getState().battle!.log.slice(before).map((e) => `${e.kind}:${texteDe(e.entree)}`);
     };
 
     const rageLines = captureTurnStart(rageE.id);

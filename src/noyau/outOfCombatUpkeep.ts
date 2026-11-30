@@ -2,7 +2,7 @@
 import type { Combatant } from '../engine/types';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { flowHasTest, spellOps } from '../engine/flowCore';
-import { endOfRound, bleedDeathRoll, tickDeath } from '../engine/conditions';
+import { endOfRound, bleedDeathRoll, inDeathCondition, tickDeath } from '../engine/conditions';
 import { fateSaveOrDie } from '../engine/fortune';
 import { t } from '../i18n';
 import { battleRng } from './battleRng';
@@ -54,12 +54,13 @@ function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly Entre
   journaliser(get, set, [...lignes, ...drainPendingLog(get, set).map((event) => event.entree)], 'etat', { actorId: c.id });
 }
 
-/** LDB 16 l.105 ; LDB 18 l.15 */
+/** LDB 16 l.105 ; LDB 18 l.15, l.34 */
 function traiterLAgonie(c: Combatant): EntreeDuJournal[] {
   const { died, log } = bleedDeathRoll(c, battleRng());
-  if (!died) return [...log, ...tickDeath(c)];
+  const lignes = died ? log : [...log, ...tickDeath(c)];
+  if (!died && !inDeathCondition(c)) return lignes;
   const nom = fateSaveOrDie(c) ? 'upkeep.fateSaved' : 'upkeep.succumb';
-  return [...log, ligneDeTexte(t(nom, { name: nomDe(c) }))];
+  return [...lignes, ligneDeTexte(t(nom, { name: nomDe(c) }))];
 }
 
 /** Les Rounds que `minutes` font passer hors combat, joués par l'entretien du groupe. */

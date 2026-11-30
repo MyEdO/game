@@ -4,6 +4,7 @@ import { applyEffects } from './combatEffects';
 import { resetFields } from './stateFields';
 import { etatInitialDuJeu } from './etat';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -19,7 +20,7 @@ describe('Effets setObjective / clearObjective', () => {
   it('pose un objectif (et l’archive au journal)', () => {
     applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'a', desc: 'Trouver Gustav' }] as Effect[]);
     expect(banc.getState().objectives).toEqual([{ id: 'a', text: 'Trouver Gustav' }]);
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toContain('Trouver Gustav');
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toContain('Trouver Gustav');
   });
 
   it('re-poser le même id MET À JOUR le texte et le remonte en tête (pas de doublon)', () => {

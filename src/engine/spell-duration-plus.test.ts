@@ -4,6 +4,7 @@ import { endOfRound, pendingPlusExtensions, resolvePlusExtension, spellDurationP
 import type { ActiveEffect, Combatant } from './types';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { texteDe } from './journal.testkit';
 
 /**
  * Durée « + » de fin de Round (LDB 47 l.311, #543) : « tous les Sorts marqués d'un « + » à la fin de
@@ -51,7 +52,7 @@ describe('tickDurations/endOfRound — gel à l’expiration au lieu du retrait 
     const c = dummy({ activeEffects: [noPlusEffect(1)] });
     const log = endOfRound(c, desDuTest, idsDeTest);
     expect(c.activeEffects ?? []).toHaveLength(0);
-    expect(log.map((e) => e.texte).join('\n')).toMatch(/se dissipe/);
+    expect(log.map((e) => texteDe(e)).join('\n')).toMatch(/se dissipe/);
     expect(pendingPlusExtensions(c)).toHaveLength(0);
   });
 });
@@ -65,7 +66,7 @@ describe('resolvePlusExtension — Test de Force Mentale (#543)', () => {
     expect(c.activeEffects).toHaveLength(1);
     expect(eff.awaitingExtension).toBeUndefined();
     expect(eff.duration).toEqual({ scale: 'rounds', left: 1 });
-    expect(log.map((e) => e.texte).join('\n')).toMatch(/prolongé/);
+    expect(log.map((e) => texteDe(e)).join('\n')).toMatch(/prolongé/);
   });
 
   it('échec/refus → expiration NORMALE (retrait effectif)', () => {
@@ -74,7 +75,7 @@ describe('resolvePlusExtension — Test de Force Mentale (#543)', () => {
     const eff = pendingPlusExtensions(c)[0];
     const log = resolvePlusExtension(c, eff, false);
     expect(c.activeEffects ?? []).toHaveLength(0);
-    expect(log.map((e) => e.texte).join('\n')).toMatch(/se dissipe/);
+    expect(log.map((e) => texteDe(e)).join('\n')).toMatch(/se dissipe/);
   });
 
   it('RÉPÉTABLE : une prolongation réussie ré-offre à l’expiration SUIVANTE (pas de compteur dédié)', () => {

@@ -24,6 +24,7 @@ import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { nomDe } from '../engine/nom';
+import { texteDe } from '../engine/journal.testkit';
 
 /**
  * Passes de Round de la psychologie de combat, héros (rangée surfacée) ET IA (jet sans pilote), par le
@@ -138,8 +139,8 @@ describe('Traits ciblés : premier Test au début, re-test selon l’entrée (LD
       expect(reTestHeros()).toEqual([[type, 1]]);
       jouer();
       for (const id of [h, e]) expect(psy(id, type).map((p) => [p.active, p.lastTestRound])).toEqual([[true, 1]]);
-      expect(g().journal.map((e) => e.texte)).toContain(verdict(h));
-      expect(g().battle!.log.map((l) => l.entree.texte)).toContain(verdict(e));
+      expect(g().journal.map((e) => texteDe(e))).toContain(verdict(h));
+      expect(g().battle!.log.map((l) => texteDe(l.entree))).toContain(verdict(e));
       fin(1);
       expect(reTestHeros()).toEqual([]);
       expect(psy(e, type)[0].lastTestRound).toBe(1);
@@ -151,8 +152,8 @@ describe('Traits ciblés : premier Test au début, re-test selon l’entrée (LD
       expect(psy(e, type)[0].lastTestRound).toBe(2);
       jouer();
       expect(psy(h, type)[0].lastTestRound).toBe(2);
-      expect(g().journal.filter((l) => l.texte === verdict(h))).toHaveLength(2);
-      expect(g().battle!.log.filter((l) => l.entree.texte === verdict(e))).toHaveLength(2);
+      expect(g().journal.filter((l) => texteDe(l) === verdict(h))).toHaveLength(2);
+      expect(g().battle!.log.filter((l) => texteDe(l.entree) === verdict(e))).toHaveLength(2);
       fin(3);
       expect(reTestHeros(), 'le repère voyage sur la bande').toEqual([[type, 3]]);
       expect(psy(e, type)[0].lastTestRound).toBe(3);

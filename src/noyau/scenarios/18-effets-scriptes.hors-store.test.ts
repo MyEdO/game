@@ -11,6 +11,7 @@ import { scenario } from '../../scenes/test-scenarios/18-effets-scriptes';
 import { draineCascade } from '../../noyau/cascade.testkit';
 import { PSY } from '../../engine/psychology';
 import { ciblePsy } from '../../engine/psych/ciblage';
+import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -53,7 +54,7 @@ describe('Scénario « Effets scriptés » : moteurs orphelins câblés à un d�
     seedBattleRng(1);
     runFlow(banc.getState, banc.setState, autel.usable!.actions![0].flow);
     expect(banc.getState().party.find((h) => h.id === p.id)!.xp).toBe(20); // reward authoré (giveXp)
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/entend/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/entend/);
   });
 
   it('ambitionLost : le dialogue du messager anéantit une Ambition → Trauma choisi (Calme Accessible échoué)', () => {

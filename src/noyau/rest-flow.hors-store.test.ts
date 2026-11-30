@@ -38,6 +38,7 @@ import { setRule } from '../engine/policy';
 import { cascadeDeTest, draineEtapes, TESTE_DE_TEST } from './cascade.testkit';
 import type { WorldMap } from './worldMap';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -217,7 +218,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
     banc.getState().fenetreValider('repos');
     const cas = banc.getState().pendingCascade!;
     expect(cas.participants.some((s) => s.kind === 'exposition-nocturne')).toBe(false); // tente → 0 Test difficile
-    expect(banc.getState().journal.filter((e) => /tente/i.test(e.texte)), 'la note de campement, une fois au journal').toHaveLength(1);
+    expect(banc.getState().journal.filter((e) => /tente/i.test(texteDe(e))), 'la note de campement, une fois au journal').toHaveLength(1);
   });
 });
 

@@ -8,6 +8,7 @@ import { rule, setRule, resetRule } from '../engine/policy';
 import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
 import { poserLeGroupe } from './marcheDuGroupe';
+import { texteDe } from '../engine/journal.testkit';
 
 /**
  * FOUILLER LA PIÈCE (#700) — second déclencheur de la découverte d'une porte secrète : `EDO 08 l.404`,
@@ -75,7 +76,7 @@ describe('Fouiller la pièce — le second déclencheur de la découverte', () =
     expect(porteTentee(banc.getState().scene!, seg(A))).toBe(true);
     resoudre(true);
     expect(porteEnJeu(banc.getState().scene!, seg(A))).toBe(true);
-    expect(banc.getState().journal.map((e) => e.texte)).toContain(t('eff.porteSecreteTrouvee'));
+    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('eff.porteSecreteTrouvee'));
   });
 
   it('échec → re-Fouiller ne relance rien, et l’horloge avance quand même', () => {
@@ -87,7 +88,7 @@ describe('Fouiller la pièce — le second déclencheur de la découverte', () =
     fouiller();
     expect(banc.getState().pendingTest).toBeNull();
     expect(banc.getState().gameTime).toBe(avant + DUREE);
-    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('fouille.journal'));
+    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('fouille.journal'));
   });
 
   it('deux portes → deux Tests en séquence, chacun sa difficulté ; l’horloge avance UNE fois', () => {
@@ -119,7 +120,7 @@ describe('Fouiller la pièce — le second déclencheur de la découverte', () =
     fouiller();
     expect(banc.getState().pendingTest).toBeNull();
     expect(porteTentee(banc.getState().scene!, seg(C))).toBe(false);
-    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('fouille.journal'));
+    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('fouille.journal'));
     expect(banc.getState().gameTime).toBe(avant + DUREE);
   });
 
@@ -143,7 +144,7 @@ describe('Fouiller la pièce — le second déclencheur de la découverte', () =
     const avant = banc.getState().gameTime;
     fouiller();
     expect(banc.getState().pendingTest).toBeNull();
-    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('fouille.refus.horsPiece'));
+    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('fouille.refus.horsPiece'));
     expect(banc.getState().gameTime).toBe(avant);
   });
 
@@ -152,7 +153,7 @@ describe('Fouiller la pièce — le second déclencheur de la découverte', () =
     banc.setState({ dialogue: { entityId: 'x', nodeId: 'n' } as never });
     fouiller();
     expect(banc.getState().pendingTest).toBeNull();
-    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('geste.refus.dialogue'));
+    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('geste.refus.dialogue'));
   });
 });
 

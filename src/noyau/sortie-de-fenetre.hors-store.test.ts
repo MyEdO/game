@@ -12,6 +12,7 @@ import { t } from '../i18n';
 import { cleDeFixture } from './noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { CascadeStep } from './pendings';
+import { texteDe } from '../engine/journal.testkit';
 
 /** Une séquence de trois étapes d'affichage, curseur sur la première. */
 const TROIS_ETAPES: CascadeStep[] = ['e1', 'e2', 'e3'].map((id) => ({ id, kind: cleDeFixture('note'), label: fixtureText(id) }));
@@ -24,7 +25,7 @@ describe('fenetreFermer', () => {
 
     banc.getState().fenetreFermer('cascade');
     expect(banc.getState().pendingCascade?.cursor, 'la séquence reste à sa première étape').toBe(0);
-    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('jet.ferme.etapesDues'));
+    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('jet.ferme.etapesDues'));
 
     banc.getState().jetLancer('cascade');
     expect(banc.getState().pendingCascade?.cursor, 'bilan').toBe(TROIS_ETAPES.length);
@@ -36,9 +37,9 @@ describe('fenetreFermer', () => {
   it('une fenêtre qui ne se ferme pas, ou qui n’est pas ouverte, se refuse et le dit', () => {
     const banc = ouvrirLeBanc();
     banc.getState().fenetreFermer('destin' as never);
-    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('sortie.refus.inconnue'));
+    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('sortie.refus.inconnue'));
     banc.getState().fenetreFermer('conseil');
-    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('sortie.refus.fermee'));
+    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('sortie.refus.fermee'));
   });
 
   it('la sortie du monde suit le siège du monde : refusée dans l’état d’un invité qui ne le tient pas, et à son siège', () => {
@@ -46,7 +47,7 @@ describe('fenetreFermer', () => {
     banc.setState({ pendingChapterRecap: { titre: 'C', px: 0, chronique: [], tombes: [], lieux: [] }, net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } });
     banc.getState().fenetreFermer('finDeChapitre');
     expect(banc.getState().pendingChapterRecap).not.toBeNull();
-    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(refusAuSiegeDuMonde(banc.getState()));
+    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(refusAuSiegeDuMonde(banc.getState()));
 
     banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 0 } });
     expect(intentAllowedFor(banc.getState(), 1, 'fenetreFermer', ['finDeChapitre'])).toBe(false);
@@ -61,7 +62,7 @@ describe('fenetreFermer', () => {
     expect(fermeturesDeLaFenetre(banc.getState()).get('fenetreFermer@infirmerie')).toBe('soinEnCours');
     banc.getState().fenetreFermer('infirmerie');
     expect(banc.getState().medic, 'l’infirmerie reste ouverte').not.toBeNull();
-    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('jet.ferme.soinEnCours'));
+    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('jet.ferme.soinEnCours'));
   });
 
   it('la sortie du propriétaire suit son siège : l’infirmerie, à tous, se ferme d’un invité ; une fenêtre inconnue, de personne', () => {
