@@ -22,6 +22,7 @@ import type { Flow } from './flowCore';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { texteDe } from './journal.testkit';
+import { faitsDe } from './faits';
 
 function hero(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -153,7 +154,7 @@ describe('tables migrées — sweep d\'application', () => {
       for (let seed = 0; seed < 120; seed++) {
         const c = hero();
         const r = rollMiscast(sev, makeRNG(seed), sev === 'colere' ? seed % 6 : 0, undefined, undefined, catalogueDuProcessus());
-        const lines = applyOps(c, r.ops, { idNeuf: idsDeTest, rng: makeRNG(seed + 1), label: r.label, now: 0 }).lignes;
+        const lines = applyOps(c, r.ops, { idNeuf: idsDeTest, rng: makeRNG(seed + 1), label: r.label, now: 0 });
         expect(Array.isArray(lines)).toBe(true);
       }
     }
@@ -311,7 +312,7 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
     const c = hero();
     const log = applyOps(c, opsDuPalier(), {
       idNeuf: idsDeTest, rng: makeRNG(seed), label: 'Purifier la chair', source: { kind: 'colereDesDieux', id: 'colere-purifier-la-chair' },
-    }).lignes;
+    });
     const porteur = (c.activeEffects ?? []).find((e) => e.passive?.some((o) => o.op === 'condition' && o.id.id === 'inconscient'))!;
     const n = porteur.duration.scale === 'rounds' ? porteur.duration.left : 0;
     return { c, porteur, n, log };
@@ -322,7 +323,7 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
     expect(n).toBeGreaterThanOrEqual(1);
     expect(n).toBeLessThanOrEqual(10);
     expect(porteur.label, 'ce que le joueur lit dans ses effets actifs').toBe('Purifier la chair');
-    expect(log.map((e) => texteDe(e))).toEqual([`Cobaye gagne l’État Inconscient — Purifier la chair (${n} Round${n > 1 ? 's' : ''}).`]);
+    expect(faitsDe(log)).toEqual([expect.objectContaining({ genre: 'etat', id: 'inconscient', valeur: 1, porte: { src: { category: 'colereDesDieux', id: 'colere-purifier-la-chair' } }, duree: { rounds: n } })]);
     expect(c.conditions.find((x) => x.id === 'inconscient')?.value).toBe(1);
     expect(c.conditions.find((x) => x.id === 'inconscient')?.derivedFrom?.src).toEqual({ category: 'colereDesDieux', id: 'colere-purifier-la-chair' });
   });
@@ -342,7 +343,7 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
   });
 
   it('la récurrence se compte en ROUNDS : `perRound` + durée d’horloge est REFUSÉ nommément', () => {
-    expect(() => applyOps(hero(), [{ op: 'condition', id: { id: 'inconscient' }, perRound: true, durationMinutes: 30 }], { idNeuf: idsDeTest, rng: makeRNG(1), now: 0 }).lignes)
+    expect(() => applyOps(hero(), [{ op: 'condition', id: { id: 'inconscient' }, perRound: true, durationMinutes: 30 }], { idNeuf: idsDeTest, rng: makeRNG(1), now: 0 }))
       .toThrow(/« perRound » ne se combine qu'avec « durationRounds »/);
   });
 

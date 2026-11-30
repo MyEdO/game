@@ -334,9 +334,9 @@ const appliquerLExposition = bandeDeNuit((_get, _set, band, row, hero) => {
   const kind = (band.meta?.kind as ExposureKind) ?? 'froid';
   if (!genuineExposureFail(hero, kind, row.result)) {
     const held = !row.result!.success; // échec de justesse tenu par la peau de phoque
-    return { applique: { lignes: [ligneDeTexte(held
+    return { applique: [ligneDeTexte(held
       ? t('rf.sealskinHeld', { name: nomDe(hero) })
-      : t('rf.exposureEndured', { name: nomDe(hero), what: kind === 'froid' ? t('rf.cold') : t('rf.heat') }))], faits: [] } };
+      : t('rf.exposureEndured', { name: nomDe(hero), what: kind === 'froid' ? t('rf.cold') : t('rf.heat') }))] };
   }
   // Escalade CUMULATIVE (l.330/334) : le rang de l'échec est une DONNÉE DE LA RANGÉE, dotée à la
   // construction de la vague (`nextExposureWave`) — donc APRÈS les délestages de la vague précédente.
@@ -356,11 +356,11 @@ const appliquerLExposition = bandeDeNuit((_get, _set, band, row, hero) => {
   }) : undefined;
   if (heavy && drop) {
     return {
-      applique: { lignes: [ligneDeTexte(t('rf.heatFailDrop', { name: nomDe(hero), item: heavy.label }))], faits: [] },
+      applique: [ligneDeTexte(t('rf.heatFailDrop', { name: nomDe(hero), item: heavy.label }))],
       insert: [drop],
     };
   }
-  return { applique: { lignes: applyExposureFailure(hero, priorFails + 1, battleRng(), kind).log, faits: [] } };
+  return { applique: applyExposureFailure(hero, priorFails + 1, battleRng(), kind).log };
 }, (get, _set, band, ctx, drops) => {
   // Les délestages restent MONO (un CHOIX ne se joue pas en rangée) et la vague SUIVANTE ne se
   // construit qu'APRÈS eux — c'est le dernier délestage qui la déclenche (`meta.nextWaveOf`).
@@ -490,11 +490,11 @@ export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fe
     } else {
       const before = h.wounds.current;
       const sans = constatSansRecuperation(h);
-      const sortie: Applique = { lignes: [], faits: [] };
+      const sortie: Applique = [];
       const { wokeUp } = applyRecoveryDay(h, null, sortie);
       if (h.wounds.current - before > 0) log.push(ligneDeTexte(t('rf.recovered', { name: nomDe(h), n: h.wounds.current - before })));
       if (wokeUp) log.push(ligneDeTexte(t('heal.awake', { name: nomDe(h) })));
-      log.push(...sortie.lignes);
+      log.push(...sortie);
       if (sans) log.push(ligneDeTexte(t(sans.cle, { ...sans.params, name: nomDe(h) })));
     }
     if (h.nightmares) {
@@ -956,20 +956,20 @@ export const TABLES = {
     ...tableTotale(EXPOSURE_BAND_KINDS, () => appliquerLExposition),
     recuperation: bandeDeNuit((_get, _set, _band, row, hero) => {
       const before = hero.wounds.current;
-      const sortie: Applique = { lignes: [], faits: [] };
+      const sortie: Applique = [];
       const { wokeUp } = applyRecoveryDay(hero, { sl: row.result!.sl, success: row.result!.success }, sortie);
       const j: EntreeDuJournal[] = [];
       const healed = hero.wounds.current - before;
       if (healed > 0) j.push(ligneDeTexte(t('rf.recovered', { name: nomDe(hero), n: healed })));
       else j.push(ligneDeTexte(t('rf.noRecovery', { name: nomDe(hero) })));
       if (wokeUp) j.push(ligneDeTexte(t('heal.awake', { name: nomDe(hero) })));
-      j.push(...sortie.lignes);
-      return { applique: { lignes: j, faits: [] } };
+      j.push(...sortie);
+      return { applique: j };
     }),
     cauchemar: bandeDeNuit((_get, _set, _band, row, hero) => {
-      if (row.result!.success) return { applique: { lignes: [ligneDeTexte(t('rf.dreamless', { name: nomDe(hero) }))], faits: [] } };
+      if (row.result!.success) return { applique: [ligneDeTexte(t('rf.dreamless', { name: nomDe(hero) }))] };
       addCondition(hero, 'extenue'); // LDB 21 l.95 : Calme +40 raté → Exténué
-      return { applique: { lignes: [ligneDeTexte(t('rf.nightmareFail', { name: nomDe(hero) }))], faits: [] } };
+      return { applique: [ligneDeTexte(t('rf.nightmareFail', { name: nomDe(hero) }))] };
     }),
     'abri-de-fortune': bandeDeNuit((get, _set, _band, row, hero) => {
       const sheltered = row.result!.success; // Survie en extérieur réussie → abri qui tient (ch.09 l.559)
@@ -977,7 +977,7 @@ export const TABLES = {
       const camperIds = String(row.meta?.campers ?? '').split(',').filter(Boolean);
       const count = exposureTestCount(severity, sheltered);
       return {
-        applique: { lignes: [ligneDeTexte(sheltered ? t('rf.shelterOk', { name: nomDe(hero) }) : t('rf.shelterKo'))], faits: [] },
+        applique: [ligneDeTexte(sheltered ? t('rf.shelterOk', { name: nomDe(hero) }) : t('rf.shelterKo'))],
         insert: count > 0 ? buildExposureBand(get().party, camperIds, count) : [],
       };
     }),
@@ -988,24 +988,24 @@ export const TABLES = {
       if (step.chosen === 'jeter') {
         const name = dropHeaviestPossession(hero);
         // LDB 18 l.332
-        return { applique: { lignes: [ligneDeTexte(t('rf.dropped', { name: nomDe(hero), what: name ?? t('rf.fragHeaviest') }))], faits: [] }, insert };
+        return { applique: [ligneDeTexte(t('rf.dropped', { name: nomDe(hero), what: name ?? t('rf.fragHeaviest') }))], insert };
       }
-      return { applique: { lignes: applyExposureFailure(hero, Number(step.meta?.failNumber ?? 1), battleRng(), 'chaleur').log, faits: [] }, insert };
+      return { applique: applyExposureFailure(hero, Number(step.meta?.failNumber ?? 1), battleRng(), 'chaleur').log, insert };
     },
     'marche-forcee': bandeDeNuit((_get, _set, _band, row, hero) => {
-      return { applique: { lignes: [ligneDeTexte(applyForcedMarch(hero, row.result!.success).line)], faits: [] } }; // LDB 51 l.195 : échec → +Exténué
+      return { applique: [ligneDeTexte(applyForcedMarch(hero, row.result!.success).line)] }; // LDB 51 l.195 : échec → +Exténué
     }),
     faim: bandeDeNuit((_get, _set, _band, row, hero) => {
       const r = applyFaimTest(hero, row.result!.success, bonus(effectiveChar(hero, 'endurance')), battleRng());
-      const consequences: Applique = { lignes: [], faits: [] };
+      const consequences: Applique = [];
       loseWounds(hero, r.damage, consequences); // LDB 18 l.342
-      return { applique: { lignes: [...r.log, ...consequences.lignes], faits: [] } };
+      return { applique: [...r.log, ...consequences] };
     }),
     soif: bandeDeNuit((_get, _set, _band, row, hero) => {
       const r = applySoifTest(hero, row.result!.success, bonus(effectiveChar(hero, 'endurance')), battleRng());
-      const consequences: Applique = { lignes: [], faits: [] };
+      const consequences: Applique = [];
       loseWounds(hero, r.damage, consequences); // LDB 18 l.340
-      return { applique: { lignes: [...r.log, ...consequences.lignes], faits: [] } };
+      return { applique: [...r.log, ...consequences] };
     }),
     dessoulage: bandeDeNuit((_get, _set, band, row, hero) => {
       // Dessoûlage (LDB 09 l.485) : le 1ᵉʳ Test INFLUENÇABLE fixe la dissipation (10−DR h). Le 2ᵉ Test — « Une
@@ -1021,14 +1021,14 @@ export const TABLES = {
         ligne: { test: alcool },
         ...(band.meta?.day !== undefined ? { meta: { day: band.meta.day } } : {}),
       });
-      return { applique: { lignes: d.log.map((x) => ligneDeTexte(x)), faits: [] }, insert: hangover ? [hangover] : [] };
+      return { applique: d.log.map((x) => ligneDeTexte(x)), insert: hangover ? [hangover] : [] };
     }),
     'dessoulage-gueule-de-bois': bandeDeNuit((get, _set, _band, row, hero) => {
       // 2ᵉ Test du dessoûlage (l.485), désormais influençable : le DR fixe la durée de la gueule de bois.
-      return { applique: { lignes: soberUpHangover(hero, get().gameTime, row.result!.sl).log.map((x) => ligneDeTexte(x)), faits: [] } };
+      return { applique: soberUpHangover(hero, get().gameTime, row.result!.sl).log.map((x) => ligneDeTexte(x)) };
     }),
     'convalescence-fracture': bandeDeNuit((_get, _set, _band, row, hero) => {
-      return { applique: { lignes: applyFractureEnd(hero, row.result!.success, String(row.meta?.severity ?? 'mineur'), String(row.meta?.location ?? ''), String(row.meta?.traumaLabel ?? t('rf.fractureFallback'))).map((x) => ligneDeTexte(x)), faits: [] } };
+      return { applique: applyFractureEnd(hero, row.result!.success, String(row.meta?.severity ?? 'mineur'), String(row.meta?.location ?? ''), String(row.meta?.traumaLabel ?? t('rf.fractureFallback'))).map((x) => ligneDeTexte(x)) };
     }),
     'maladie-test-quotidien': bandeDeNuit((get, _set, _band, row, hero) => {
       // Échec d'un Test de cycle quotidien → applique ses ops d'échec (`meta.opsEchec`), via applyOps. Couvre
@@ -1042,15 +1042,15 @@ export const TABLES = {
       // La MALADIE est l'entité SOURCE de ce qu'elle inflige : tout effet actif posé par ces ops (Trait
       // octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.
       const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName ?? '') };
-      return { applique: { lignes: applyOps(hero, opsEchec, { idNeuf: get().forgerUnId, rng: battleRng(), sl: row.result!.sl, source }).lignes, faits: [] } };
+      return { applique: applyOps(hero, opsEchec, { idNeuf: get().forgerUnId, rng: battleRng(), sl: row.result!.sl, source }) };
     }),
     'maladie-gangrene': bandeDeNuit((_get, _set, _band, row, hero) => {
-      return { applique: { lignes: applyDiseaseGangrene(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, Number(row.meta?.be ?? 0)), faits: [] } };
+      return { applique: applyDiseaseGangrene(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, Number(row.meta?.be ?? 0)) };
     }),
     'maladie-persistance': bandeDeNuit((_get, _set, _band, row, hero) => {
       // Fin de Durée : résolution ET réconciliation des États portés par un passif (LDB 20 l.188) en UN geste —
       // `applyDiseaseEnd` (engine/rest) est le foyer unique, ici comme dans toute autre voie.
-      return { applique: { lignes: applyDiseaseEnd(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, row.result!.sl, battleRng()), faits: [] } };
+      return { applique: applyDiseaseEnd(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, row.result!.sl, battleRng()) };
     }),
     contagion: appliquerContagion,
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

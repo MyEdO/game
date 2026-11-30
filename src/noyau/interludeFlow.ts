@@ -6,7 +6,7 @@
  */
 import type { Jeu } from './etat';
 import type { CloturesDuJet } from './rollFlowSpecs';
-import { constaterDans, faitDArgent, type Applique, type FaitDArgent } from '../engine/faits';
+import { entreeDeFait, faitDArgent, type Applique } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
 import { d10, d100, roll, rollDice } from '../engine/dice';
@@ -291,34 +291,24 @@ function denouementDuTirage(s: Jeu) {
   };
 }
 
-/** Les lignes des pertes du dénouement `d` : l'argent, puis les Activités. */
-function lignesDesPertes(s: Jeu, d: ReturnType<typeof denouementDuTirage>): string[] {
-  const nom = (heroId: string) => nomOuAbsence(s.party.find((h) => h.id === heroId), 'heros', heroId);
+/** Les entrées des pertes du dénouement `d` : les faits d'argent, puis les Activités ôtées. LDB 22 l.36 */
+function entreesDesPertes(s: Jeu, d: ReturnType<typeof denouementDuTirage>): EntreeDuJournal[] {
+  const heros = (heroId: string) => garanti(s.party.find((h) => h.id === heroId), heroId, 'héros de l’interlude');
   return [
-    ...d.pertes.map(({ heroId, pct, brass }) => msg('if.purseLoss', { name: nom(heroId), pct, money: formatMoney(fromBrass(brass)) })),
-    ...d.perdues.flatMap(({ heroId, effets }) => effets.map(({ label }) => msg('if.groupActivityLost', { name: nom(heroId), event: label }))),
+    ...d.pertes.map(({ heroId, pct, brass }) => entreeDeFait(heros(heroId), { ...faitDArgent(heros(heroId), -brass), pct })),
+    ...d.perdues.flatMap(({ heroId, effets }) => effets.map(({ label }) => ligneDeTexte(msg('if.groupActivityLost', { name: nomDe(heros(heroId)), event: label })))),
   ];
-}
-
-/** Les faits d'argent des pertes du dénouement `d`, que leurs lignes disent en prose (`lignesDesPertes`) : lus par
- *  l'annonce et par l'application. LDB 22 l.36 */
-function faitsDesPertes(s: Jeu, d: ReturnType<typeof denouementDuTirage>): FaitDArgent[] {
-  return d.pertes.flatMap(({ heroId, brass }) => {
-    const heros = s.party.find((h) => h.id === heroId);
-    return heros ? [faitDArgent(heros, -brass)] : [];
-  });
 }
 
 /** Le dénouement appliqué, puis les Activités ouvrent (`phase`, verdict `refusDuTirage`). Commun aux deux
  *  chemins (dernier maillon : après tous les dénouements par héros). */
 function finishInterludeDraw(get: Get, set: Set): Applique {
   const itl = get().interlude;
-  const sortie: Applique = { lignes: [], faits: [] };
+  const sortie: Applique = [];
   if (!itl) return sortie;
   const d = denouementDuTirage(get());
-  const lines = sortie.lignes;
-  lines.push(...lignesDesPertes(get(), d).map((x) => ligneDeTexte(x)));
-  for (const f of faitsDesPertes(get(), d)) constaterDans(sortie, f);
+  const lines = sortie;
+  lines.push(...entreesDesPertes(get(), d));
   for (const { heroId, brass } of d.pertes) debitBourse(get, set, heroId, fromBrass(brass));
   const perHero = { ...itl.perHero };
   for (const { heroId, effets } of d.perdues) {
@@ -797,7 +787,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // « Chaque +DR vous permet de mémoriser un sort pour 100PX de moins […] vous devez acheter le
       // sort immédiatement » (ACE 12 l.55) : remise = DR × 100, appliquée à CET achat seul par acheterLeSort.
       const r = partyBuySpell(get, set, h.id, pa.spellId, { discountXp: Math.max(0, pa.sl) * 100 });
-      if (r.ok && r.chaos) return { lines: gainCorruption(get, set, h, 1).lignes }; // sort du Chaos : +1 Corruption (LDB 51)
+      if (r.ok && r.chaos) return { lines: gainCorruption(get, set, h, 1) }; // sort du Chaos : +1 Corruption (LDB 51)
       return { lines: [] };
     }
     case 'combatTraining': {
@@ -808,7 +798,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       if (!competence) return { lines: [] };
       const skillLabel = refLabel('skills', competence);
       if (!pa.success) return { lines: [ligneDeTexte(msg('if.combatTrainingKo', { name: nomDe(h), skill: skillLabel }))] };
-      return { lines: applyOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, rng: battleRng(), label: pa.label, source: activitySource(pa) }).lignes };
+      return { lines: applyOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, rng: battleRng(), label: pa.label, source: activitySource(pa) }) };
     }
     case 'punchausen': {
       // Fabuleuse Vente du comte de Punchausen (AA 12 l.45-49) : « vous recevez 2d10 pistoles et […]
@@ -819,7 +809,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const pistoles = roll(2, 10, battleRng());
       const gain = fromBrass(pistoles * PA_PER_SC);
       // Jeton posé AVANT le crédit : `creditBourse` clone le groupe et capte la mutation de `h`.
-      const tokenLines = applyOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, rng: battleRng(), label: pa.label, source: activitySource(pa) }).lignes;
+      const tokenLines = applyOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, rng: battleRng(), label: pa.label, source: activitySource(pa) });
       creditBourse(get, set, h.id, gain); // revenu PERSO (vente du récit DE ce héros), pas partagé par tête
       return { lines: [ligneDeTexte(msg('if.punchausenOk', { name: nomDe(h), money: formatMoney(gain) })), ...tokenLines] };
     }
@@ -1082,7 +1072,7 @@ function appliquerLActivite(get: Get, set: Set): void {
         lines.push(...applyOps(h, immediate, { idNeuf: get().forgerUnId,
           rng: battleRng(), label: def.label, now: get().gameTime, source, sl: pa.sl,
           ...crochetsDeCorruption(get, set),
-        }).lignes);
+        }));
       }
       if (band.payoutPct != null && pa.depotId) lines.push(...mecenatPayout(get, set, h, pa.depotId, band.payoutPct));
       if (band.resolver) {
@@ -1241,7 +1231,7 @@ function cloreLInterlude(get: Get, set: Set): void {
     for (const { heroId, lots } of devis.lots) {
       const h = get().party.find((x) => x.id === heroId);
       if (!h) continue;
-      for (const lot of lots) after.push(...applyOps(h, lot.ops, { idNeuf: get().forgerUnId, ...lot.ctx, rng: battleRng(), now: get().gameTime }).lignes);
+      for (const lot of lots) after.push(...applyOps(h, lot.ops, { idNeuf: get().forgerUnId, ...lot.ctx, rng: battleRng(), now: get().gameTime }));
     }
     set({ party: [...get().party] });
     for (const l of after) get().ecrireAuJournal(l);
@@ -1338,19 +1328,19 @@ export const TABLES = {
     evenementDInterlude: (get, set, step, hero) => {
       const rolled = step.table?.result;
       if (!rolled || !hero) return;
-      return { applique: { lignes: finishInterludeEvent(get, set, hero, rolled.roll).map((x) => ligneDeTexte(x)), faits: [] } };
+      return { applique: finishInterludeEvent(get, set, hero, rolled.roll).map((x) => ligneDeTexte(x)) };
     },
     bourseDInterlude: (get, set) => {
       const applique = finishInterludeDraw(get, set);
-      return { applique: applique.lignes.length ? applique : { ...applique, lignes: [ligneDeTexte(msg('if.noPurseEvent'))] } };
+      return { applique: applique.length ? applique : [ligneDeTexte(msg('if.noPurseEvent'))] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
     /** Ce que les bourses vont perdre, et la vérification de faillite que les placements vont passer. */
     bourseDInterlude: (s) => {
       const d = denouementDuTirage(s);
-      const lignes = [...lignesDesPertes(s, d), ...(d.faillite ? [msg('if.bankCrashDue')] : [])];
-      return { lignes: (lignes.length ? lignes : [msg('if.noPurseEvent')]).map((x) => ligneDeTexte(x)), faits: faitsDesPertes(s, d) };
+      const entrees = [...entreesDesPertes(s, d), ...(d.faillite ? [ligneDeTexte(msg('if.bankCrashDue'))] : [])];
+      return entrees.length ? entrees : [ligneDeTexte(msg('if.noPurseEvent'))];
     },
   } satisfies PartDeTable<'annonces', readonly ['bourseDInterlude']>,
   tablesTirables: {

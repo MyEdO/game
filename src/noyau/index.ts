@@ -29,8 +29,8 @@ export {
   type Difficulty,
 } from '../engine/types';
 export { formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
-export type { Applique, FaitApplique } from '../engine/faits';
-export { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+export { nomDeSource, type Applique, type DureeDEtat, type FaitApplique, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
+export { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
 export {
   dayIndex,

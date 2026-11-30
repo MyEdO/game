@@ -228,7 +228,7 @@ function resolvePsychRow(get: Get, set: Set, hero: Combatant, ep: PsychBandDecl,
   // (LDB 21 l.56), sans quoi l'immunité du Round vaudrait une Peur vaincue à jamais.
   if (immune) {
     applyOps(hero, psychBranchOps(ep, { success: true, calmeDR: ep.indice, surmontee: true }), { idNeuf: get().forgerUnId, rng: battleRng(), source: { kind: 'psychologie', id: ep.kind } });
-    return { lignes: [ligneDeTexte(t('cf.immunitePsychologique', { name: nomDe(hero) }))], faits: [] };
+    return [ligneDeTexte(t('cf.immunitePsychologique', { name: nomDe(hero) }))];
   }
   const res = psychResolution(ep.kind); // mode + conséquences en DONNÉES (psychology.json)
   const brise = r.success ? 0 : failConditionAmount(res.failAmount, ep.indice, r.sl);
@@ -241,7 +241,7 @@ function resolvePsychRow(get: Get, set: Set, hero: Combatant, ep: PsychBandDecl,
   };
   const phobie = res.mode === 'terreur' ? subirLaTerreur(get, set, hero, { etat: res.failCondition, nombre: brise }, sourcesDeLaScene(get()).find((n) => n.id === ep.sourceId)) : null;
   // Immunités croisées (LDB 21) : un effet psy dominant (Peur/Terreur) annule l'Animosité/Préjugé.
-  return { lignes: [describeEncounterPsych(pe, nomDe(hero)), ...(phobie ? [phobie] : []), ...supersededLines(hero)].map((x) => ligneDeTexte(x)), faits: [] };
+  return [describeEncounterPsych(pe, nomDe(hero)), ...(phobie ? [phobie] : []), ...supersededLines(hero)].map((x) => ligneDeTexte(x));
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

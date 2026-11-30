@@ -20,6 +20,7 @@
  *   reçu) → 10 sauvegarde « 1d10 ≥ Indice » (traits propres + Trait octroyé par un Dôme) → 40 Martyr
  *   → 50 Perturbante.
  */
+import type { EntreeDuJournal } from '../../engine/journal';
 import type { Jeu } from '../etat';
 import type { Get } from '../flowTypes';
 import type { Combatant, Weapon } from '../../engine/types';
@@ -194,7 +195,7 @@ export interface IssueDuModifier {
   res: AttackResult;
   seuils?: SeuilDeSauvegarde[];
   encaisse?: { porteur: Combatant; pb: number };
-  ecrire?: () => string[];
+  ecrire?: () => EntreeDuJournal[];
 }
 
 /** Un modifier de touche = une sauvegarde NOMMÉE qui TRANSFORME `res`. `order` fixe sa position dans la séquence
@@ -228,11 +229,13 @@ function modifiersPoses(): readonly HitModifier[] {
 export interface ToucheApresModifiers {
   res: AttackResult;
   suspendu: boolean;
+  /** Ce que les modifiers ont appliqué en écrivant, journalisé à la suite de la ligne du coup. */
+  consequences: EntreeDuJournal[];
 }
 
 /** Enchaîne les modifiers dans l'ordre `order`, chacun lisant le `res` laissé par le précédent ; `surIssue` reçoit
  *  chaque issue sans seuils et rend le `res` que lit le suivant. Un seuil rendu ARRÊTE la chaîne et la rend suspendue. */
-function enchainer(lire: () => Jeu, l: Omit<LectureDeTouche, 'etat'>, surIssue: (issue: IssueDuModifier) => AttackResult): ToucheApresModifiers & { seuils?: SeuilDeSauvegarde[] } {
+function enchainer(lire: () => Jeu, l: Omit<LectureDeTouche, 'etat'>, surIssue: (issue: IssueDuModifier) => AttackResult): { res: AttackResult; suspendu: boolean; seuils?: SeuilDeSauvegarde[] } {
   let res = l.res;
   for (const h of modifiersPoses()) {
     const issue = h.toucher({ ...l, etat: lire(), res });
@@ -250,18 +253,19 @@ function enchainer(lire: () => Jeu, l: Omit<LectureDeTouche, 'etat'>, surIssue: 
  *  le socle : aucun appelant ne peut l'oublier.
  *  À la ré-entrée (`res.sauvegarde` posée), `ward-saves` est TRAVERSANT et la chaîne tourne UNE fois. */
 export function runHitModifiers(ctx: HitModifierCtx): ToucheApresModifiers {
+  const consequences: EntreeDuJournal[] = [];
   const fin = enchainer(ctx.get, ctx, (issue) => {
-    const lignes = issue.ecrire?.() ?? [];
+    consequences.push(...(issue.ecrire?.() ?? []));
     if (issue.encaisse) ctx.encaisse?.(issue.encaisse.porteur, issue.encaisse.pb);
-    return lignes.length ? { ...issue.res, ajouts: [...(issue.res.ajouts ?? []), ...lignes] } : issue.res;
+    return issue.res;
   });
   if (fin.seuils) ctx.ouvrirSauvegarde(fin.seuils, fin.res);
-  return { res: fin.res, suspendu: fin.suspendu };
+  return { res: fin.res, suspendu: fin.suspendu, consequences };
 }
 
 /** LA PRÉVISION de la chaîne (#4574) : la touche que l'application rendra, et les tiers qui encaisseront, lus de l'état
  *  `etat` sans rien écrire ; `suspendu` quand un dé de sauvegarde reste à tirer. PUR. */
-export function toucheAuJet(etat: Jeu, l: Omit<LectureDeTouche, 'etat'>): ToucheApresModifiers & { encaisses: { porteur: Combatant; pb: number }[] } {
+export function toucheAuJet(etat: Jeu, l: Omit<LectureDeTouche, 'etat'>): { res: AttackResult; suspendu: boolean; encaisses: { porteur: Combatant; pb: number }[] } {
   const encaisses: { porteur: Combatant; pb: number }[] = [];
   const fin = enchainer(() => etat, l, (issue) => {
     if (issue.encaisse) encaisses.push(issue.encaisse);
@@ -291,7 +295,7 @@ export const TABLES = {
         if (!res.hit || !isMagicallyAsleep(target) || traitCapability(attacker.traits, 'wakelessBite')) return { res };
         return {
           res: { ...res, autoKill: false, ajouts: [...(res.ajouts ?? []), t('cf.reveilDuDormeur', { name: nomDe(attacker), foe: nomDe(target) })] },
-          ecrire: () => { const sortie: Applique = { lignes: [], faits: [] }; wakeSleeper(target, sortie); return sortie.lignes.map((e) => e.texte); },
+          ecrire: () => { const sortie: Applique = []; wakeSleeper(target, sortie); return sortie; },
         };
       },
     },
@@ -345,9 +349,9 @@ export const TABLES = {
           res: { ...res, woundsLost: 0, degatsTransferes: true, ajouts: [...(res.ajouts ?? []), t('cf.martyrEncaisse', { priest: nomDe(priest), name: nomDe(target), taken })] },
           encaisse: { porteur: priest, pb: taken },
           ecrire: () => {
-            const consequences: Applique = { lignes: [], faits: [] };
+            const consequences: Applique = [];
             loseWounds(priest, taken, consequences);
-            return consequences.lignes.map((e) => e.texte);
+            return consequences;
           },
         };
       },

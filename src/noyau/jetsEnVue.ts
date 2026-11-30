@@ -153,6 +153,15 @@ export interface DetailDeCorruption {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `argent` : la part de la bourse perdue, quand la perte en est une part.
+ */
+export interface DetailDArgent {
+  /** La part perdue, en pourcentage (LDB 22 l.36). */
+  pct?: number;
+}
+
+/**
+ * @contrat Vue
  * Le détail d'une conséquence de genre `prix`.
  */
 export interface DetailDePrix {
@@ -176,9 +185,11 @@ export interface DetailDObjet {
 
 /**
  * @contrat Vue
- * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574) ; l'argent n'en porte aucun.
+ * Le détail propre au genre d'une conséquence (`ConsequenceEnVue.detail`, #4574).
  */
 export type DetailDeConsequence =
+  /** Genre `argent`. */
+  | DetailDArgent
   /** Genre `blessures`. */
   | DetailDeBlessures
   /** Genre `avantage`. */

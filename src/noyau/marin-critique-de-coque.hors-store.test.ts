@@ -88,7 +88,7 @@ describe("Critique de coque à l'Équipage : le marin encaisse le coup, calculé
     expect(enJeu('marin').criticalWounds ?? 0).toBe(0);
     expect(enJeu('nav').criticalWounds ?? 0, "la coque ne prend pas le Critique d'Équipage").toBe(avantCoque);
     expect(log.map((l) => texteDe(l)).join('\n')).toContain('marin subit 8 Blessure(s).');
-    expect(log.map((l) => texteDe(l)).join('\n')).not.toMatch(/perd 0 Blessure/);
+    expect(log.filter((l) => l.sorte === 'fait' && l.fait.genre === 'blessures' && l.fait.valeur === 0), 'aucun fait de 0 Blessure').toEqual([]);
   });
 
   it('attaquant plus grand que le marin : le multiplicateur de Taille joue contre le marin (LDB 85 l.360-361)', () => {

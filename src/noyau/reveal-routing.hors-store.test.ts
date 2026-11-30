@@ -13,7 +13,6 @@ import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -83,9 +82,8 @@ describe('entretien de fin de Round — partition héros/ennemis (spec coop §4b
     crossRound();
     const steps = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'round');
     expect(steps).toHaveLength(0);
-    // Dégâts d'Hémorragique data-driven (effects onRoundEnd → wounds) : le journal porte la ligne
-    // générique « subit N Blessure(s) (ignorant BE et PA) ».
-    expect(banc.getState().battle!.log.some((e) => /subit \d+ Blessure/i.test(texteDe(e.entree)))).toBe(true);
+    // Dégâts d'Hémorragique data-driven (effects onRoundEnd → wounds) : le journal porte le fait de Blessures.
+    expect(banc.getState().battle!.log.some((e) => e.entree.sorte === 'fait' && e.entree.fait.genre === 'blessures' && e.entree.fait.valeur < 0)).toBe(true);
   });
 
   it('État récurrent sur un HÉROS → modale de Round avec SA ligne, sans les lignes ennemies', () => {
@@ -96,7 +94,8 @@ describe('entretien de fin de Round — partition héros/ennemis (spec coop §4b
     crossRound();
     const reveal = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'round')?.reveal;
     expect(reveal).toBeTruthy();
-    expect(reveal!.lines.some((l) => texteDe(l).includes(H.label))).toBe(true);
-    expect(reveal!.lines.every((l) => texteDe(l).includes(H.label) || !/Mutant/i.test(texteDe(l)))).toBe(true);
+    const deH = (l: EntreeDuJournal) => (l.sorte === 'fait' ? l.fait.cible === H.id : l.texte.includes(H.label));
+    expect(reveal!.lines.some(deH)).toBe(true);
+    expect(reveal!.lines.every((l) => deH(l) || (l.sorte === 'ligne' && !/Mutant/i.test(l.texte)))).toBe(true);
   });
 });

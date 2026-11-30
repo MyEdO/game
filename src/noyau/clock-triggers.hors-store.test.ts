@@ -18,6 +18,7 @@ import { desDuTest } from '../engine/dice.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { texteDe } from '../engine/journal.testkit';
+import type { EntreeDuJournal } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -204,9 +205,10 @@ describe('n nuits DORMÍES = n réveils (`sleepParty`)', () => {
     const entries = sleepParty(get, set, 3);
 
     // La récupération de la nuit retire l'État (LDB 16) : ce qui se compte est l'ÉMISSION, ligne à ligne.
-    const matins = entries.filter((e) => e.actorId === victime.id && (e.issue ?? []).map((x) => texteDe(x)).join(' ').includes('Exténué'));
+    const extenue = (x: EntreeDuJournal) => (x.sorte === 'fait' ? x.fait.genre === 'etat' && x.fait.id === 'extenue' : x.texte.includes('Exténué'));
+    const matins = entries.filter((e) => e.actorId === victime.id && (e.issue ?? []).some(extenue));
     expect(matins, 'trois nuits dormies n’ont pas produit trois réveils.').toHaveLength(3);
-    expect(entries.filter((e) => e.actorId === get().party[1].id && (e.issue ?? []).map((x) => texteDe(x)).join(' ').includes('Exténué'))).toHaveLength(0);
+    expect(entries.filter((e) => e.actorId === get().party[1].id && (e.issue ?? []).some(extenue))).toHaveLength(0);
   });
 });
 

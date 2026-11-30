@@ -40,7 +40,7 @@ import { pratiquer } from './interlude.testkit';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { texteDe } from '../engine/journal.testkit';
+import { faitsDe } from '../engine/faits';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -93,21 +93,20 @@ describe('op `money` — la bourse PERSONNELLE de la cible (bourse = trapping, L
     const h = heros(45);
     h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
     expect(bourseOf(h)).toEqual({ gold: 0, silver: 0, brass: 0 });
-    const lignes = applyOps(h, [{ op: 'money', montant: { brass: 37 } }], { idNeuf: idsDeTest, rng: makeRNG(1), label: 'Mendier' }).lignes;
+    const lignes = applyOps(h, [{ op: 'money', montant: { brass: 37 } }], { idNeuf: idsDeTest, rng: makeRNG(1), label: 'Mendier' });
     expect(bourseBrass(h)).toBe(37);
     expect(h.items!.some((i) => i.trappingId === 'bourse')).toBe(true);
-    expect(lignes.map((e) => texteDe(e)).join(' ')).toContain('Mendiant');
+    expect(faitsDe(lignes)).toEqual([expect.objectContaining({ genre: 'argent', cible: h.id, valeur: 37 })]);
   });
 
-  it('débit BORNÉ à 0 : la bourse tombe à zéro ET la ligne dit ce qui a RÉELLEMENT été perdu', () => {
+  it('débit BORNÉ à 0 : la bourse tombe à zéro ET le fait dit ce qui a RÉELLEMENT été perdu', () => {
     const h = heros(45);
     h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
     applyOps(h, [{ op: 'money', montant: { brass: 10 } }], { idNeuf: idsDeTest, rng: makeRNG(1) });
-    const lignes = applyOps(h, [{ op: 'money', montant: { brass: -50 } }], { idNeuf: idsDeTest, rng: makeRNG(1) }).lignes;
+    const lignes = applyOps(h, [{ op: 'money', montant: { brass: -50 } }], { idNeuf: idsDeTest, rng: makeRNG(1) });
     expect(bourseBrass(h)).toBe(0);
-    // Le solde ne descend pas sous 0 : la ligne annonce les 10 sous réellement retirés, pas les 50 demandés.
-    expect(lignes.map((e) => texteDe(e)).join(' ')).toContain('10 sc');
-    expect(lignes.map((e) => texteDe(e)).join(' ')).not.toContain('50 sc');
+    // Le solde ne descend pas sous 0 : le fait porte les 10 sous réellement retirés, pas les 50 demandés.
+    expect(faitsDe(lignes)).toEqual([expect.objectContaining({ genre: 'argent', cible: h.id, valeur: -10 })]);
   });
 
   it('le montant est une `Formula` : `{sl}` y entre par `ctx.sl`', () => {

@@ -1825,7 +1825,6 @@ export const fr = {
   'eff.sortSansApprenti': 'Personne ne peut apprendre {spell} (déjà connu ou Talent manquant).',
   'eff.fortuneRestauree': 'Début de session : Points de Chance regagnés (jusqu’au maximum).',
   'eff.navirePossede': 'Le groupe prend possession du navire : {name}.',
-  'eff.souffleDeZone': 'Souffle de zone : {lines}.',
   // Ce QU'UN tombant encaisse, dit à la résolution de son dé de chute (applier `chuteDe`, #1508) —
   // même forme que la ligne de l'op `fall`.
   'eff.chuteDeLaCible': '{name} — chute de {m} m : {lost} Blessure(s).',
@@ -3995,7 +3994,7 @@ export const fr = {
   'medic.verbSurgery': 'opère',
   'medic.pass': '{healer} {verb} {patient} — passe : DR {dr} (total {cum}/{target}){suite}',
   'medic.fragPassEnd': '.',
-  'medic.fragPassHarm': ', {harm} PB + 1 Hémorragie.',
+  'medic.fragPassHarm': ', {harm} PB.',
   'medic.patientSinks': "{patient} sombre sur la table — l'opération est interrompue (stabilisez-le d'abord).",
   'medic.afterSurgery': 'Suites de l’opération',
   'medic.interrupted': "{healer} interrompt l'opération — le travail est à refaire.",

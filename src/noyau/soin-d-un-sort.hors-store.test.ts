@@ -15,6 +15,7 @@ import { declarerLesSorties } from '../engine/sortiesDeTest.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import type { SpellData } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
+import { faitsDe } from '../engine/faits';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -72,7 +73,8 @@ describe('Soin d’un sort (op heal) : réveil et Hémorragie', () => {
     c.wounds.current = 0;
     addCondition(c, COND.hemorragique, 1);
     poserInconscientDeSaignement(c);
-    const { faits, lignes } = applyOps(c, [{ op: 'heal', amount: 2 }], { idNeuf: idsDeTest, rng: { int: () => 1 }, sourceSpellId: SOIN.id });
+    const lignes = applyOps(c, [{ op: 'heal', amount: 2 }], { idNeuf: idsDeTest, rng: { int: () => 1 }, sourceSpellId: SOIN.id });
+    const faits = faitsDe(lignes);
     expect(faits.map((f) => (f.genre === 'etat' ? `${f.id} ${f.valeur}` : `${f.genre} ${f.valeur}`))).toEqual(['blessures 2', 'hemorragique -1', 'surpris 1', 'inconscient -1', 'a-terre 1', 'extenue 1']);
     expect(lignes).toHaveLength(6);
   });

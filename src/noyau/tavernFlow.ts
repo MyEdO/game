@@ -846,7 +846,7 @@ function effetsDeLaSanction(
   get: Get, gameId: string, acteur: Combatant | undefined, ops: SequenceThrowerPenalty['ops'],
 ): EntreeDuJournal[] {
   if (!acteur || !ops?.length) return [];
-  return applyOps(acteur, [...ops], { idNeuf: get().forgerUnId, rng: battleRng(), source: { kind: 'jeuDeTaverne', id: gameId } }).lignes;
+  return applyOps(acteur, [...ops], { idNeuf: get().forgerUnId, rng: battleRng(), source: { kind: 'jeuDeTaverne', id: gameId } });
 }
 
 /** Le Test PROPRE d'une rangée de taverne : le verdict du d100 (`evaluateTest`, LDB 12 l.25-28), jamais
@@ -2667,7 +2667,7 @@ export const TABLES = {
     [TAVERN_ROUND_KIND]: (get, set, step) => {
       const dr = (n: number) => `${n >= 0 ? '+' : ''}${n} DR`;
       if (step.participants) {
-        const lines = step.participants.map((row) => {
+        const lines = step.participants.map((row): EntreeDuJournal => {
           // Le porteur se résout par l'accesseur de la TABLE (`tavernActor`), pas par celui du combat :
           // un adversaire à FICHE est une entité de SCÈNE, qu'`actorIn` ne trouve pas — sa rangée
           // retombait alors sur `row.label`, qui est le libellé de son TEST. Le journal disait « Force :
@@ -2678,7 +2678,7 @@ export const TABLES = {
           return ligneDeTexte(`${who} : ${dr(row.result?.sl ?? 0)}.`);
         });
         lines.push(...torchonRate(get, set, step.participants));
-        return { applique: { lignes: lines, faits: [] } };
+        return { applique: lines };
       }
       if (!step.result) return {};
       // MANCHE MONO à jet adverse FIGÉ : le journal nomme les DEUX camps, comme la BANDE ci-dessus et
@@ -2693,7 +2693,7 @@ export const TABLES = {
         const sien = opposedAttackerLabel(opp);
         lignes.push(`${opp.attackerName}${sien ? ` — ${sien}` : ''} : ${dr(opp.aT.sl)}.`);
       }
-      return { applique: { lignes: lignes.map((x) => ligneDeTexte(x)), faits: [] } };
+      return { applique: lignes.map((x) => ligneDeTexte(x)) };
     },
     /** APPLIER du CHOIX d'option : le dernier choix committé APPEND la bande du tour à la MÊME fenêtre —
      *  les rangées ne peuvent être montées qu'une fois toutes les options connues (la Difficulté et la
@@ -2709,20 +2709,20 @@ export const TABLES = {
       const apres: TavernPayload = { ...seq.chargeUtile, choices: { ...retenu, ...(step.actorId ? { [step.actorId]: Number(step.chosen ?? 0) } : {}) } };
       setSequenceChargeUtile(get, set, apres);
       const option = step.options?.find((o) => o.key === step.chosen);
-      if (reste) return option ? { applique: { lignes: [ligneDeTexte(option.label)], faits: [] } } : {};
+      if (reste) return option ? { applique: [ligneDeTexte(option.label)] } : {};
       const monte = equipeBande(get, { ...seq, chargeUtile: apres });
       if (monte) {
         setSequenceChargeUtile(get, set, { ...apres, teams: monte.teams });
         pushStep(set, monte.band, SEQUENCE_PURPOSE);
       }
-      return option ? { applique: { lignes: [ligneDeTexte(option.label)], faits: [] } } : {};
+      return option ? { applique: [ligneDeTexte(option.label)] } : {};
     },
     [TAVERN_DRINK_KIND]: (get, set, step) => {
       if (!step.result || !step.actorId) return {};
       const seq = activeSequence<TavernPayload>(get);
-      if (seq?.chargeUtile.combined?.echeances?.length) return { applique: { lignes: combinedBoit(get, set, seq, step), faits: [] } };
+      if (seq?.chargeUtile.combined?.echeances?.length) return { applique: combinedBoit(get, set, seq, step) };
       const { camp, who } = lirePinte(step.meta);
-      return { applique: { lignes: torchonBoit(get, set, step.actorId, camp, who, step.result.success), faits: [] } };
+      return { applique: torchonBoit(get, set, step.actorId, camp, who, step.result.success) };
     },
     /** APPLIER du lancer : la ligne de récit de ce qui est tombé, et — pour un joueur tenu par un siège
      *  dont la plage OFFRE le choix — l'étape « remettre ou abandonner » appendée à la MÊME fenêtre
@@ -2758,7 +2758,7 @@ export const TABLES = {
       }
       // La fenêtre dit ce que CE lancer produit (issue rendue par la famille), pas seulement la plage où
       // il tombe : sans elle, une cible atteinte se lit comme une manche qui passe.
-      return { applique: { lignes: [ligneDeTexte(potTotalLigne(seq.parametres, p, garanti(joueur, Number(step.meta?.seat ?? p.seat ?? 0), 'siège du pot'), total, cible))], faits: [] } };
+      return { applique: [ligneDeTexte(potTotalLigne(seq.parametres, p, garanti(joueur, Number(step.meta?.seat ?? p.seat ?? 0), 'siège du pot'), total, cible))] };
     },
     /** APPLIERS des deux CHOIX d'un jeu de mise : ils n'appliquent rien — le choix committé est LU par
      *  la clôture, seul juge de la manche (patron du réducteur unique). */
@@ -2800,7 +2800,7 @@ export const TABLES = {
         });
         if (etape) pushStep(set, etape, SEQUENCE_PURPOSE);
       }
-      return { applique: { lignes: [ligneDeTexte(t('tavern.volleyJet', { who: qui, dr: lu.turn.sl }))], faits: [] } };
+      return { applique: [ligneDeTexte(t('tavern.volleyJet', { who: qui, dr: lu.turn.sl }))] };
     },
     /** APPLIERS des CHOIX d'une volée (ligne visée, gain) et du camp mené : ils n'appliquent rien — le
      *  choix committé est LU par la clôture, seul juge (patron du réducteur unique). */

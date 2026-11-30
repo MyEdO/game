@@ -1,0 +1,79 @@
+/**
+ * La rédaction d'un fait par l'hôte (#4574, étape 3c) : la phrase d'une entrée `fait` est celle que le noyau écrivait
+ * avant les faits, à l'octet ; un genre muet ne se rédige pas ; une application mêlée se rédige dans son ordre.
+ */
+import { describe, it, expect } from 'vitest';
+import { ligneDeTexte, type EntreeDuJournal, type FaitApplique } from '../noyau/index';
+import { fixtureText } from '../i18n/fixtureText';
+import { redigerLEntree, tonDeLEntree } from './journal';
+
+const sur = { cible: 'h', camp: 'groupe' } as const;
+const fait = (f: FaitApplique, source?: string): EntreeDuJournal =>
+  ({ sorte: 'fait', fait: f, nom: fixtureText('Cobaye'), ...(source !== undefined ? { source } : {}) });
+
+const PHRASES: [FaitApplique, string, string?][] = [
+  [{ genre: 'blessures', ...sur, valeur: -6 }, 'Cobaye subit 6 Blessure(s).'],
+  [{ genre: 'blessures', ...sur, valeur: -3, mitigation: 'sans' }, 'Cobaye subit 3 Blessure(s) (ignorant BE et PA).'],
+  [{ genre: 'blessures', ...sur, valeur: -3, mitigation: { pa: 'touches', be: 'deduit' } }, 'Cobaye subit 3 Blessure(s) (PA, BE déduit).'],
+  [{ genre: 'blessures', ...sur, valeur: -5, mitigation: { pa: 'ignores', be: 'deduit' } }, 'Cobaye subit 5 Blessure(s) (PA ignorés, BE déduit).'],
+  [{ genre: 'blessures', ...sur, valeur: 4 }, 'Cobaye regagne 4 Blessure(s).'],
+  [{ genre: 'blessures', ...sur, valeur: 3, vol: true }, 'Cobaye draine 3 Blessure(s).'],
+  [{ genre: 'etat', ...sur, id: 'hemorragique', valeur: -1, verrouLeve: true }, "Cobaye : l'État Hémorragique est levé par le soin (Blessure critique)."],
+  [{ genre: 'avantage', ...sur, valeur: 2, total: 2 }, 'Cobaye gagne 2 Avantages.'],
+  [{ genre: 'avantage', ...sur, valeur: 1, total: 1 }, 'Cobaye gagne 1 Avantage.'],
+  [{ genre: 'avantage', ...sur, valeur: 2, total: 3, complete: true }, 'Cobaye porte son Avantage à 3.'],
+  [{ genre: 'avantage', ...sur, valeur: -3, total: 0 }, 'Cobaye perd tous ses Avantages.'],
+  [{ genre: 'etat', ...sur, id: 'sonne', valeur: 2 }, 'Cobaye reçoit 2 État Sonné.'],
+  [{ genre: 'etat', ...sur, id: 'aveugle', valeur: 1, duree: { rounds: 3 } }, 'Cobaye reçoit 1 État Aveuglé (3 Rounds).'],
+  [{ genre: 'etat', ...sur, id: 'empetre', valeur: 1, duree: { minutes: 180 } }, 'Cobaye reçoit 1 État Empêtré (3 heures).'],
+  [{ genre: 'etat', ...sur, id: 'extenue', valeur: 0, duree: { parRound: 1 } }, 'Cobaye subira 1 État Exténué par Round (Brume).', 'Brume'],
+  [{ genre: 'etat', ...sur, id: 'extenue', valeur: 0, duree: { parRound: 2 } }, 'Cobaye subira 2 État Exténué par Round (Effet).'],
+  [{ genre: 'etat', ...sur, id: 'sonne', valeur: 1, porte: {}, duree: { rounds: 2 } }, 'Cobaye gagne l’État Sonné — un mal qu’il traîne (2 Rounds).'],
+  [{ genre: 'etat', ...sur, id: 'sonne', valeur: -1, porte: {} }, 'Cobaye perd l’État Sonné — un mal qu’il traîne ne le porte plus.'],
+  [{ genre: 'etat', ...sur, id: 'extenue', valeur: -3, tous: true }, "Cobaye retire tout l'État Exténué."],
+  [{ genre: 'etat', ...sur, id: 'extenue', valeur: -2 }, 'Cobaye retire 2 État Exténué.'],
+  [{ genre: 'corruption', ...sur, valeur: -2, total: 3 }, 'Cobaye : -2 Point(s) de Corruption (total 3).'],
+  [{ genre: 'corruption', ...sur, valeur: 1, total: 3 }, 'Cobaye : +1 Point de Corruption (total 3).'],
+  [{ genre: 'corruption', ...sur, valeur: 2, total: 4 }, 'Cobaye : +2 Points de Corruption (total 4).'],
+  [{ genre: 'argent', ...sur, valeur: 250 }, 'Cobaye gagne 1 CO 10 sc (Effet).'],
+  [{ genre: 'argent', ...sur, valeur: -30 }, 'Cobaye perd 2/6 (Péage).', 'Péage'],
+  [{ genre: 'argent', ...sur, valeur: -30, pct: 10 }, 'La bourse de Cobaye perd 10 % (2/6).'],
+];
+
+describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
+  it.each(PHRASES.map(([f, phrase, source]) => [phrase, f, source] as const))('« %s »', (phrase, f, source) => {
+    expect(redigerLEntree(fait(f, source))).toBe(phrase);
+  });
+
+  it('un genre muet ne se rédige pas, son entrée ne produit aucune ligne', () => {
+    const muets: FaitApplique[] = [
+      { genre: 'localisation', ...sur, valeur: 'tete' },
+      { genre: 'prix', ...sur, valeur: -10, sens: 'achat' },
+      { genre: 'objet', ...sur, objet: { armure: 'corps' }, valeur: -1, issue: 'usee' },
+    ];
+    expect(muets.map((f) => redigerLEntree(fait(f)))).toEqual([null, null, null]);
+  });
+
+  it('une application mêlée se rédige dans son ordre, prose et faits', () => {
+    const application: EntreeDuJournal[] = [
+      ligneDeTexte('Cobaye tombe.'),
+      fait({ genre: 'blessures', ...sur, valeur: -3, mitigation: 'sans' }),
+      ligneDeTexte('Le sol tremble.'),
+      fait({ genre: 'etat', ...sur, id: 'sonne', valeur: 1 }),
+    ];
+    expect(application.map((e) => redigerLEntree(e))).toEqual(['Cobaye tombe.', 'Cobaye subit 3 Blessure(s) (ignorant BE et PA).', 'Le sol tremble.', 'Cobaye reçoit 1 État Sonné.']);
+  });
+
+  it('le ton d’une ligne est celui qu’elle porte, celui d’un fait se dérive de sa cible', () => {
+    expect([ligneDeTexte('x', { ton: 'echec' }), ligneDeTexte('y'), fait({ genre: 'blessures', ...sur, valeur: -3 })].map(tonDeLEntree)).toEqual(['echec', 'neutre', 'echec']);
+  });
+
+  it('la forme refuse un nom brut et un ton sur un fait', () => {
+    const label = 'Cobaye';
+    // @ts-expect-error un fait se nomme par `nomDe` (`PlayerText`), jamais par un libellé brut
+    const brut: EntreeDuJournal = { sorte: 'fait', fait: { genre: 'blessures', ...sur, valeur: -1 }, nom: label };
+    // @ts-expect-error le ton d'un fait se dérive (`tonDeLEntree`), il ne se pose pas
+    const tone: EntreeDuJournal = { sorte: 'fait', fait: { genre: 'blessures', ...sur, valeur: -1 }, nom: fixtureText('Cobaye'), ton: 'echec' };
+    expect([brut.sorte, tone.sorte]).toEqual(['fait', 'fait']);
+  });
+});
