@@ -5,6 +5,7 @@
  */
 export type { Applique, Combatant, CharKey, DoctrineId, ItemInstance, RNG, Sexe } from '../../../../src/noyau';
 export {
+  couleurDeMatiere,
   memeSpecialisation,
   parseTable,
   gesteDeDetermination,

@@ -89,7 +89,7 @@ function balayer(N: number, destination: string | undefined, auPalier: boolean):
         let v = 0, imp = 0, courts = 0, morts = 0; const t0 = Date.now();
         for (let i = 0; i < N; i++) {
           const g = groupes[i];
-          const r = combattreEnAuto(g, ennemis, 9000 + i, d.lumiere);
+          const r = combattreEnAuto(g, ennemis, 9000 + i, d);
           if (r.issue === 'victoire') v++; if (r.issue === 'impasse') imp++; if (r.pas.length < 5) courts++; morts += r.morts.length;
           if (r.groupe.length + r.morts.length < g.length) console.log('   groupe rendu incomplet', r.issue, r.groupe.length, r.morts.length);
         }
@@ -120,8 +120,8 @@ function lanceur(e: Etat, p: Profil, niveau: number, dieu: string | undefined, e
 
 /** Les lancers du lanceur `id` sur un combat, par sort : un sort réussi porte un effet s'il inflige des Blessures, si
  *  sa cible gagne un État au même pas, ou s'il vise un membre du groupe (un soutien, que le noyau applique). */
-function compter(id: string, groupe: readonly Combatant[], ennemis: readonly string[], graine: number, lumiere: string, par: Map<string, Lancers>): void {
-  for (const pas of combattreEnAuto(groupe, ennemis, graine, lumiere).pas) {
+function compter(id: string, groupe: readonly Combatant[], ennemis: readonly string[], graine: number, lieu: Destination, par: Map<string, Lancers>): void {
+  for (const pas of combattreEnAuto(groupe, ennemis, graine, lieu).pas) {
     for (const c of pas.coups) {
       if (c.genre !== 'spell' || c.de !== id) continue;
       const l = { ...(par.get(c.sort!) ?? AUCUN) };
@@ -137,7 +137,7 @@ const cellule = (l: Lancers, combats: number): string => `${l.tentes} (${(l.tent
 /** Mesure les lancers de chaque voie du roster, niveau par niveau, sur `N` combats, avec et sans
  *  `magie-vdm-incantation`, puis par sort, tous niveaux confondus ; imprime deux tableaux Markdown. */
 function mesurerLesSorts(N: number, essais: readonly string[]): void {
-  const rencontres = DESTINATIONS.flatMap((d) => [...d.meutes, ...d.elites, d.boss].map((ennemis) => ({ ennemis, lumiere: d.lumiere })));
+  const rencontres = DESTINATIONS.flatMap((d) => [...d.meutes, ...d.elites, d.boss].map((ennemis) => ({ ennemis, lieu: d })));
   const voies = [...PROFILS.filter((p) => p.voie).map((p) => ({ p, dieu: undefined as string | undefined, spec: p.voie!.spec })),
     ...profil('pretre-guerrier').dieux!.map((dieu) => ({ p: profil('pretre-guerrier'), dieu, spec: dieu }))];
   const parSort = new Map<string, Map<string, Lancers>>();
@@ -153,8 +153,8 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
           poserLaBourse(e, 1e6); e.trophees = 99; while (!ameliorer(e, 'salle'));
           const h = lanceur(e, p, niveau, dieu, essais);
           const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, niveau))];
-          const { ennemis, lumiere } = rencontres[i % rencontres.length];
-          compter(h.c.id, groupe, ennemis, 9000 + i, lumiere, par);
+          const { ennemis, lieu } = rencontres[i % rencontres.length];
+          compter(h.c.id, groupe, ennemis, 9000 + i, lieu, par);
         }
         const cle = `${spec} ${vdm ? 'avec' : 'sans'}`;
         const cumul = parSort.get(cle) ?? new Map<string, Lancers>();
