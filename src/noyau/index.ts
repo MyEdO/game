@@ -207,7 +207,6 @@ export {
   formeDuCombattant,
   porteeDuCombattant,
   vehiculeDuCombattant,
-  type FamilleDeCorps,
   type FormeDuCombattant,
   type PosteDuVehicule,
   type VehiculeDuCombattant,
