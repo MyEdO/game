@@ -1,6 +1,6 @@
 /**
- * Le début du round (#4411) : « Agir en premier » (LDB 17 l.25), puis avec la préemption du Tir rapide (LDB 11
- * l.97-103), sur la cour (`../../combat.md`, section `debut-du-round`).
+ * Le début du round (#4411) : « Agir en premier » (LDB 17 l.25), puis avec la préemption du Tir rapide
+ * (LDB 11 l.97-103), sur la cour (`../../combat.md`, section `debut-du-round`).
  */
 import { COMBATTANTS, DIT, RESERVES } from './dome.ts';
 import type { Combat, Ecran, Fenetre } from './maquette.ts';

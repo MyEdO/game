@@ -105,7 +105,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     verifierProfil(armeDuCatalogue(porteur(id), 'arme-simple'), indice, ['inoffensive'], 'Courte');
   });
 
-  // MDG 16 l.362,364,405,407 ; LDB 73 l.19
+  // MDG 16 l.362/364/405/407 ; LDB 73 l.19
   it.each([
     ['jaego-roth', 6],
     ['long-drong-silver', 8],
@@ -130,7 +130,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(effectiveWeaponRange(arme, undefined, 0)).toBe(portee);
   });
 
-  // Guide de Frenchy, chap. 26, lignes 219, 221, 223, 253, 255, 257 ; LDB 62 l.25,88
+  // Guide de Frenchy, chap. 26, lignes 219, 221, 223, 253, 255, 257 ; LDB 62 l.25/88
   it.each([
     ['riverain', []],
     ['riverain-respecte', ['empaleuse']],
@@ -182,27 +182,27 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(reachTiles(arme, 2)).toBe(cases);
   });
 
-  it('les trois armes de Moritz ont une panoplie (MCLB 02 l.698 ; LDB 62 l.39-40 ; AA 08 l.188,209)', () => {
+  it('les trois armes de Moritz ont une panoplie (MCLB 02 l.698 ; LDB 62 l.39-40 ; AA 08 l.188/209)', () => {
     const c = porteur('moritz-valgeir');
     verifierProfil(armeDuCatalogue(c, 'arme-simple'), 8, [], 'Moyenne');
     verifierProfil(armeDuCatalogue(c, 'marteau-a-bec-de-corbin'), 9, ['assommante'], 'Longue');
     verifierProfil(armeDuCatalogue(c, 'lance-de-cavalerie'), 10, ['empaleuse', 'percutante'], 'Très longue');
   });
 
-  it('Grosse chope : arme simple (ZI 04 l.46,48)', () => {
+  it('Grosse chope : arme simple (ZI 04 l.46/48)', () => {
     const arme = armeDuCatalogue(porteur('l-abominable-halagrundsor'), 'grosse-chope');
     verifierProfil(arme, 10, [], 'Moyenne');
     expect(arme.sizeFor).toBe('enorme');
   });
 
-  // ZI 01 l.153,167 ; ZI 05 l.122,138 ; VDM 13 l.24,26
+  // ZI 01 l.153/167 ; ZI 05 l.122/138 ; VDM 13 l.24/26
   it.each(armesSansDegatsDeCatalogue)('L’arme de profil %s garde l’Indice imprimé et son Allonge indéterminée', (id, trapping, indice) => {
     const arme = armeDuCatalogue(porteur(id), trapping);
     verifierProfil(arme, indice, []);
     expect(meleeReachRank(arme)).toBeNull();
   });
 
-  // ZI 04 l.46,48 ; ZI 05 l.122,138 ; VDM 13 l.24,26 ; Guide de Frenchy, chap. 51, lignes 272, 350 ; ADE II 02 l.651,757
+  // ZI 04 l.46/48 ; ZI 05 l.122/138 ; VDM 13 l.24/26 ; Guide de Frenchy, chap. 51, lignes 272, 350 ; ADE II 02 l.651/757
   it.each([
     ['troll-des-rivieres', 'merlin-grossier'],
     ['sorciere-troll-des-rivieres', 'baton-en-bois-mort'],
@@ -220,7 +220,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(modDeTaille(c, armeDuCatalogue(c, 'dague'))).toBe(-20);
   });
 
-  // ZI 02 l.163 ; ZI 04 l.174-176 ; LDB 62 l.39,127
+  // ZI 02 l.163 ; ZI 04 l.174-176 ; LDB 62 l.39/127
   it.each([
     ['gobelin-de-la-nuit', 7],
     ['chef-de-meute-du-clan-moulder', 8],

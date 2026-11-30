@@ -947,8 +947,8 @@ function seaStrandingPenalty(get: Get): ModLine[] {
   return line ? [line] : [];
 }
 
-/** Étape MONO « Dégagement » (Test de Force, #444) — partagée par l'Échouage (`mer-degagement`, MDG
- *  ch.13 l.471-473) et l'empêtrement dans des Débris marins (`mer-degagement-debris`, l.491, Test
+/** Étape MONO « Dégagement » (Test de Force, #444) — partagée par l'Échouage (`mer-degagement`,
+ *  MDG 13 l.471-473) et l'empêtrement dans des Débris marins (`mer-degagement-debris`, l.491, Test
  *  étendu). `penalite` = les malus sur la cible (l.473). `undefined` = aucun PJ éligible à la Force. */
 function buildStrandedOrEntangledStep(get: Get, difficulty: Difficulty, kind: Extract<GenreDEtape, VoyageStakeId>, { penalite = [], stakeValues }: { penalite?: ModLine[]; stakeValues?: Record<string, number> } = {}): BuiltCascadeStep | undefined {
   const force = partyAssisted(get().party, { characteristic: 'force' });
@@ -1206,7 +1206,7 @@ function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
   const chartDR = get().party.some((h) => h.items?.some((it) => it.trappingId === 'carte-marine'))
     ? Number(rule('mer-carte-orientation-dr')) : 0;
   const orientStep = buildVoyageCrewStep(get, 'orientation', 'equipage-orientation', {
-    distanceVueM: Number.POSITIVE_INFINITY, // MDG 13 l.309–311
+    distanceVueM: Number.POSITIVE_INFINITY, // MDG 13 l.309-311
     extraDR: chartDR,
   });
   pousseSi(out, orientStep);
@@ -1430,8 +1430,8 @@ function voguerDeNuit(): boolean {
   return rule('mer-voguer-de-nuit') === true;
 }
 
-/** Milles d'un jour de CROISIÈRE au M `m` (hors vent, événement et Test de Progression). MDG 15
- *  l.57-70, l.76. Source unique de la carte du monde et du noyau (#3059). */
+/** Milles d'un jour de CROISIÈRE au M `m` (hors vent, événement et Test de Progression).
+ *  MDG 15 l.57-70, l.76. Source unique de la carte du monde et du noyau (#3059). */
 export function millesDeCroisiere(m: number): number {
   return seaMilesPerDay(m, voguerDeNuit());
 }
@@ -2155,8 +2155,8 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
   openSeaHalt(get, set, recapDay);
 }
 
-/** Halte de nuit EN MER (machinerie de repos, patron travelFlow) : on dort À BORD (hamacs, MDG 03
- *  l.71), couchage unique et abrité — pas de tente sur l'eau. `travelDay` = le jour qu'elle clôt. */
+/** Halte de nuit EN MER (machinerie de repos, patron travelFlow) : on dort À BORD (hamacs,
+ *  MDG 03 l.71), couchage unique et abrité — pas de tente sur l'eau. `travelDay` = le jour qu'elle clôt. */
 export function openSeaHalt(get: Get, set: Set, travelDay: TravelRecapDay): void {
   const vessel = garanti(get().vessel, get().travelPlan?.routeId, 'navire de campagne');
   ouvrirLeRepos(get, set, { places: { bord: true }, lieu: { nom: nomDuNavire(vessel) }, travelHalt: true, travelDay });

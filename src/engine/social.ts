@@ -99,7 +99,7 @@ type ModDeBase = (actor: Status, target: Status, mendicite: boolean) => number;
 const PAS_DU_STATUT = 10;
 
 const MOD_DE_BASE_DU_STATUT = {
-  /** LDB 08 l.57,63. */
+  /** LDB 08 l.57/63. */
   charme: (actor, target, mendicite) => {
     if (mendicite) return PAS_DU_STATUT;
     const ecart = rule('social-statut-meme-echelon') ? ecartDeStatut(actor, target) : ecartDEchelon(actor, target);
@@ -119,7 +119,7 @@ export function estUneCompetenceDeStatut(id: IdDeCompetence | undefined): id is 
   return id !== undefined && Object.prototype.hasOwnProperty.call(MOD_DE_BASE_DU_STATUT, id);
 }
 
-/** LDB 08 l.44-46,59. */
+/** LDB 08 l.44-46/59. */
 const MOD_SOUS_LA_REACTION: Record<IssueDeReaction, (base: number, competence: CompetenceDeStatut, avis: AvisSurLeStatut) => number> = {
   'braver-le-statut': () => 0,
   'reactions-classiques': (base) => base,
@@ -132,7 +132,7 @@ const MOD_SOUS_LA_REACTION: Record<IssueDeReaction, (base: number, competence: C
   },
 };
 
-/** LDB 08 l.46,57,59,63,73,77,83. */
+/** LDB 08 l.46/57/59/63/73/77/83. */
 export function ligneDeStatut(
   competence: CompetenceDeStatut,
   actor: Status,

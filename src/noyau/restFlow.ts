@@ -787,8 +787,8 @@ export function noteDAubergeCouverte(s: Pick<Jeu, 'pendingRest' | 'party'>): boo
   return !s.pendingRest || toBrass(restCost(s.pendingRest, s.party)) <= toBrass(totalDesBourses(s.party));
 }
 
-/** Les risques d'exposition des offres que prend un dormeur réglé `cfg` : le `risque` de chaque offre prise (ACE 02
- *  l.99), le repas sans risque propre exposant à la Courante galopante de la qualité (LDB 66 l.5). PUR. */
+/** Les risques d'exposition des offres que prend un dormeur réglé `cfg` : le `risque` de chaque offre prise
+ *  (ACE 02 l.99), le repas sans risque propre exposant à la Courante galopante de la qualité (LDB 66 l.5). PUR. */
 export function risquesDesOffres(p: Pick<PendingRest, 'offres' | 'quality'>, cfg: PendingRest['perHero'][string]): { maladie: string; pourcent: number }[] {
   const couchage = cfg.lodging === 'commune' ? 'commune' : lireLaChambre(cfg.lodging)?.offre;
   // Chaque offre prise, et la Courante galopante de la qualité à défaut de risque propre (le repas seul, LDB 66 l.5).

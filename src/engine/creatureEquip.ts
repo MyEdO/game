@@ -94,8 +94,8 @@ function armeDuTrait(t: TraitInstance, dmg: WeaponDamageSpec, resolveTrapping: T
     // Arme manufacturée hors catalogue, ou descripteur naturel non flaggé : générique, mêlée par
     // défaut.
     // `sizeless` (≠ `natural`, qui viderait les mains) : le trait « Arme +N » SANS objet identifié au
-    // catalogue n'est jamais une POSSESSION dont la Taille pourrait ne pas convenir (ADE II 2
-    // l.604-710 vise un objet manufacturé réel, ex. une massue-ogre) — sa taille effective EST celle
+    // catalogue n'est jamais une POSSESSION dont la Taille pourrait ne pas convenir
+    // (ADE II 2 l.604-710 vise un objet manufacturé réel, ex. une massue-ogre) — sa taille effective EST celle
     // du porteur (LDB 85 l.33), exemptée du mismatch (`combat.ts`) sans toucher au rendu.
     return buildWeapon({ label: t.arg ?? 'Arme', damage: dmg, sizeless: true, uid });
   }
@@ -134,7 +134,7 @@ function passifDeLArmeNaturelleDuTrait(t: TraitInstance, passifs = passifsArmant
     : undefined;
 }
 
-/** Les armes qu'un Trait projette, principales et passives. LDB 85 l.9, l.31–35, l.405 */
+/** Les armes qu'un Trait projette, principales et passives. LDB 85 l.9, l.31-35, l.405 */
 export function armesDUnTrait(t: TraitInstance, resolveTrapping: TrappingResolver = findTrappingById): Weapon[] {
   const principale = uidDeLArmeDuTrait(t) ? null : weaponFromTrait(t, resolveTrapping);
   const passifs = passifsArmants(t);

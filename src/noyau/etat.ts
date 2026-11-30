@@ -610,8 +610,8 @@ export interface EtatDeJeu {
   battle: BattleState | null;
   /** La SÉRIE D'ATTAQUES SUBIES hors bataille (op `attaquesSubies`) : l'assaillant, seul hôte hors du groupe, lu par
    *  `porteurParId` et `touchActors` ; `cibleId`, le héros attaqué, au contact de l'assaillant ; `avant`, ce héros tel
-   *  qu'il était avant d'entrer dans la rencontre ; `restantes`, les attaques encore dues. `null` hors série. MDG 15
-   *  l.163-164, l.177-178 */
+   *  qu'il était avant d'entrer dans la rencontre ; `restantes`, les attaques encore dues. `null` hors série.
+   *  MDG 15 l.163-164, l.177-178 */
   serieSubie: SerieSubie | null;
   /** L'hôte du PNJ DE SCÈNE qui incante hors combat (effet `castSpell`) : sa fiche, hors du groupe, le temps de son
    *  incantation et des étapes qu'il porte. Lu par `acteursEnJeu`, renouvelé par `touchActors` (le conteneur, jamais

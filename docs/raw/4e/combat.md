@@ -2901,7 +2901,7 @@ Sept catégories de Taille (`LDB 85 l.344-355`) :
 
 **Peur et Terreur de Taille** (`LDB 85 l.383`) : une créature agressive cause **Peur** à toute créature plus petite, **Terreur** à toute créature plus petite d'au moins 2 catégories ; le niveau = la **différence de catégories** (ex. Grande vs Petite = Terreur 2).
 
-**Mouvement / Piétinement** (`LDB 85 l.374, 320-321`) : une créature plus grande ignore le Désengagement (elle écarte les petits combattants) ; **Piétinement** = Action gratuite **(coût 1 Avantage)** contre un plus petit, Dégâts = **bonus de F + 0**, Compétence **Corps à corps (Bagarre)**.
+**Mouvement / Piétinement** (`LDB 85 l.374/385-387`) : une créature plus grande ignore le Désengagement (elle écarte les petits combattants) ; **Piétinement** = Action gratuite **(coût 1 Avantage)** contre un plus petit, Dégâts = **bonus de F + 0**, Compétence **Corps à corps (Bagarre)**.
 
 **Blessures par Taille** (`LDB 85 l.391-406`, table reconstituée du texte OCRisé) :
 
@@ -3298,7 +3298,7 @@ Matière de l'Armure du Trait, lue par Perforante (« Les PA ne provenant pas de
 - Nature du corps (peau, écailles, fourrure, chitine) : ni métal ni cuir, ignorée par Perforante — lecture recommandée, révisable (#1463).
 - Ni pièce ni Aspect de matière (Indice seul, Divers, zones seules) : matière inconnue, qu'aucune règle ne contourne par matière, sauf quand le profil la dit ailleurs, lue par les règles des pièces et des Aspects ci-dessus : une armure nommée (« Un familier de combat commence avec une armure de plates complète » — `VDM 13 l.497`) ; un Aspect des règles rapides en Possessions ; des pièces de métal dont les PA atteignent l'Indice à chaque Localisation (« pansière, cotte de mailles et chausses, coiffe de mailles » — `ADE II 01 l.229`). Des Possessions qui laissent une Localisation sous l'Indice en métal, mêlent les matières ou nomment une armure hors table laissent la matière inconnue si le livre n'identifie aucune matière — lecture recommandée, révisable (#1463).
 - Wulfrik (`MDG 16 l.464`) porte « armure lourde » : « **Alors plaque et maille** » (13 novembre 2026, #4053), plaques et mailles sans casque, 4 PA métalliques là où les pièces couvrent, selon #773.
-- Vrisk (`MDG 16 l.497,499,506`) porte la même combinaison avec un heaume. Les pièces portées donnent 2 PA à la tête et 4 ailleurs (#773). Arbitrage du 19 novembre 2026 (#4210) : « Métal enrichi de malepierre. Cieux et Métal ignorent les PA des plaques et de la maille. Perforante ignore 1 PA. »
+- Vrisk (`MDG 16 l.497/499/506`) porte la même combinaison avec un heaume. Les pièces portées donnent 2 PA à la tête et 4 ailleurs (#773). Arbitrage du 19 novembre 2026 (#4210) : « Métal enrichi de malepierre. Cieux et Métal ignorent les PA des plaques et de la maille. Perforante ignore 1 PA. »
 - Le chef de guerre du Chaos (`HCVM p.265`) porte l'armure du Chaos, qu'un guerrier s'oblige à ne jamais ôter (`LDB 84 l.7`). Le Trait joue son Indice 6 à toutes les Localisations (13 novembre 2026, #4053) avec la matière Chaos (`VDM 02 l.169`). Les références de pièces en Possessions décrivent cette armure unique.
 - « Tout Lanceur de Sorts portant une armure » (`LDB 46 l.150`) : le Trait Armure de métal ou de cuir est une armure portée et compte ; celui de matière Chaos aussi, que seuls les Sorciers du Chaos portent sans pénalité (`VDM 02 l.169`) ; la peau et la matière inconnue ne comptent pas — lecture recommandée, révisable (#1463).
 
@@ -4270,9 +4270,9 @@ Les armes de base sont maniées à une main et nécessitent relativement peu d'e
 
 > **\*** Les Atouts d'arme *Empaleuse* et *Précise* (dague ballock) ne s'appliquent que si la cible subit l'État *Surpris* ou *À Terre*. — `AA 08 l.147`
 
-Notes : le **marteau de guerre** porte un Atout au CHOIX (*Assommante* — tête plate — OU *Perforante* — pointes) en plus de *Déséquilibrée* (`AA 08 l.140-142+245`). Le **cimeterre** a une Allonge Courte malgré une longueur comparable à l'épée (forme courbe → estoc réduit). Une **épée brisée** sert de dague mais reçoit le Défaut *Dangereuse* si elle n'a plus de garde complète. La **massue** peut être ramassée gratuitement en milieu boisé via un Test étendu de Survie en extérieur Intermédiaire (+0), total 7 DR. (`AA 08 l.130-153`)
+Notes : le **marteau de guerre** porte un Atout au CHOIX (*Assommante* — tête plate — OU *Perforante* — pointes) en plus de *Déséquilibrée* (`AA 08 l.142+151`). Le **cimeterre** a une Allonge Courte malgré une longueur comparable à l'épée (forme courbe → estoc réduit). Une **épée brisée** sert de dague mais reçoit le Défaut *Dangereuse* si elle n'a plus de garde complète. La **massue** peut être ramassée gratuitement en milieu boisé via un Test étendu de Survie en extérieur Intermédiaire (+0), total 7 DR. (`AA 08 l.130-153`)
 
-La **Pique d'armes** est une pioche du groupe des Armes de Base (`AA 08 l.145,153`). La **Pique** est une lance très longue et lourde du groupe des Armes d'Hast (`AA 08 l.305,335`).
+La **Pique d'armes** est une pioche du groupe des Armes de Base (`AA 08 l.145/153`). La **Pique** est une lance très longue et lourde du groupe des Armes d'Hast (`AA 08 l.305/335`).
 
 ### [AA 01] Règles du Pavois et Tableau des Boucliers
 
@@ -4314,7 +4314,7 @@ Pour employer pleinement une arme d'escrime, l'utilisateur doit maîtriser la te
 | Fleuret | 5 CO | 1 | Limitée | Moyenne | +BF +3 | Empaleuse, Inoffensive, Précise, Rapide |
 | Rapière | 5 CO | 1 | Limitée | Longue | +BF +4 | Empaleuse, Rapide |
 
-Note : les épées de cour à pointe boutonnée / lame émoussée (usage sportif) ont le Défaut *Inoffensive*. (`AA 08 l.192-200+303-309`)
+Note : les épées de cour à pointe boutonnée / lame émoussée (usage sportif) ont le Défaut *Inoffensive*. (`AA 08 l.196`)
 
 ### [AA 01] Règle Gantelet verrouillé + Lacet étrangleur + Tableau des Armes de Bagarre
 
@@ -4332,7 +4332,7 @@ Beaucoup d'armes de bagarre peuvent être bricolées à partir d'objets adéquat
 
 **Règle Gantelet verrouillé** : gantelet d'acier maintenu fermé par une vis ou un loquet ; il s'achète en complément d'une armure de plates pour un bras (ajouter son prix à celui de l'armure, sans Encombrement supplémentaire). Un personnage équipé d'un gantelet verrouillé **ne lâche pas** l'objet tenu dans cette main même quand les circonstances l'y obligeraient normalement (Désarmer, Critique *Cassure nette*, etc.). À la place, il subit **−20 sur tous les Tests** effectués avec cet objet (y compris Corps à Corps) **tant que** la circonstance persiste, et **pendant un Round minimum**. Si pendant cette période un **nouvel** événement survient qui aurait à nouveau dû le faire lâcher l'objet, il le **lâche** malgré le gantelet. (`AA 08 l.233-240`)
 
-**Lacet étrangleur — règles spéciales** : longueur de corde/fil passée autour du cou de l'adversaire et serrée à la main. Fabrication possible (relais de poste ou lieu urbain) via un Test étendu de **Métier (Cirier, Ingénieur, Tailleur ou Tanneur) Intermédiaire (+0)**, total **5 DR**. C'est une arme à deux mains (2M) ; ses Atouts/Défauts sont **Déséquilibrée, Enchevêtrement, Inoffensive, Lente** (l'Atout *Enchevêtrement* en fait une arme d'entrave). (`AA 08 l.242+341-347`)
+**Lacet étrangleur — règles spéciales** : longueur de corde/fil passée autour du cou de l'adversaire et serrée à la main. Fabrication possible (relais de poste ou lieu urbain) via un Test étendu de **Métier (Cirier, Ingénieur, Tailleur ou Tanneur) Intermédiaire (+0)**, total **5 DR**. C'est une arme à deux mains (2M) ; ses Atouts/Défauts sont **Déséquilibrée, Enchevêtrement, Inoffensive, Lente** (l'Atout *Enchevêtrement* en fait une arme d'entrave). (`AA 08 l.242+253+258`)
 
 ### [AA 01] Fléaux sans formation + Tableau des Fléaux
 
@@ -4342,7 +4342,7 @@ Beaucoup d'armes de bagarre peuvent être bricolées à partir d'objets adéquat
 | Fléau à grain | 10/– | 1 | Commune | Moyenne | +BF +3 | À Enroulement, Imprécise, Perturbante |
 | (2M) Fléau d'armes | 3 CO | 2 | Rare | Longue | +BF +6 | À Enroulement, Épuisante, Percutante, Perturbante |
 
-**Règle Fléaux sans formation** : un personnage **dépourvu de la Compétence Corps à Corps (Fléau)** qui manie un fléau **ajoute le Défaut d'arme *Dangereuse*** à son arme **ET perd tout autre Atout d'arme** que le fléau possède (donc *À Enroulement*, *Percutante*, etc. disparaissent ; seuls subsistent les Défauts + *Dangereuse*). (`AA 08 l.262-264+365-371`)
+**Règle Fléaux sans formation** : un personnage **dépourvu de la Compétence Corps à Corps (Fléau)** qui manie un fléau **ajoute le Défaut d'arme *Dangereuse*** à son arme **ET perd tout autre Atout d'arme** que le fléau possède (donc *À Enroulement*, *Percutante*, etc. disparaissent ; seuls subsistent les Défauts + *Dangereuse*). (`AA 08 l.262-264+280-282`)
 
 ### [AA 01] Armes de Parade (pénalité main secondaire) + Cape/Filet (Force d'entrave) + Tableau
 
@@ -4375,11 +4375,11 @@ Beaucoup d'armes de bagarre peuvent être bricolées à partir d'objets adéquat
 | (2M) Pique | 18/– | 4 | Rare | Considérable | +BF +4 | Empaleuse |
 | (2M) Serpe de guerre | 2 CO | 3 | Limitée | Longue | +BF +4 | Défensive, Taille ou Déstabilisante |
 
-Notes : la **hache d'armes** choisit **Taille OU Empaleuse OU Assommante** (+ *Défensive*) ; **hallebarde**, **pertuisane/fauchard** et **serpe de guerre** offrent un choix d'Atout au moment de l'attaque ; le **bâton** peut être ramassé gratuitement en milieu boisé (Survie en extérieur Intermédiaire (+0), total 20 DR). **Attrape-coquin** : certains modèles à **mécanisme à ressort** coûtent **4 CO** et donnent **+20 sur tous les Tests de Force** pour empêtrer une cible. (`AA 08 l.294-306+406-433`)
+Notes : la **hache d'armes** choisit **Taille OU Empaleuse OU Assommante** (+ *Défensive*) ; **hallebarde**, **pertuisane/fauchard** et **serpe de guerre** offrent un choix d'Atout au moment de l'attaque ; le **bâton** peut être ramassé gratuitement en milieu boisé (Survie en extérieur Intermédiaire (+0), total 20 DR). **Attrape-coquin** : certains modèles à **mécanisme à ressort** coûtent **4 CO** et donnent **+20 sur tous les Tests de Force** pour empêtrer une cible. (`AA 08 l.294-306+322-324`)
 
-La ligne **Pertuisane/Fauchard** donne un profil commun. La pertuisane est une lance à lame épaisse en forme de feuille. Le fauchard est une arme d'hast à lame de coupe ou d'épée (`AA 08 l.304,333`).
+La ligne **Pertuisane/Fauchard** donne un profil commun. La pertuisane est une lance à lame épaisse en forme de feuille. Le fauchard est une arme d'hast à lame de coupe ou d'épée (`AA 08 l.304/333`).
 
-La **Hallebarde** a son propre profil et peut s'employer comme une lance ou comme une hache (`AA 08 l.302,329`).
+La **Hallebarde** a son propre profil et peut s'employer comme une lance ou comme une hache (`AA 08 l.302/329`).
 
 ### [AA 01] Tableau des Armes à Deux Mains
 
@@ -6421,6 +6421,9 @@ Passages de combat repérés au survey mais hors des topics ci-dessus (à reclas
 - `EDO 11 l.157-165` (EDO) — Suggestion : deux niveaux de Difficulté supplémentaires — Presque Impossible (-40) et Impossible (-50) — à ajouter au tableau LDB standard. Plafond combiné reste -50. Recommandé d'utiliser avec les règles d'Échec/Réussite automatique (01-05 = succès minimum même sous 0). Ces difficultés s'appliquent aussi aux tests de combat (Calme vs Terreur 3-5, crochetage de serrures ultra-complexes). topicId suggéré : 'difficultes-combat-taille-surnombre' ou 'autre'.
 - `MSRC 15 l.138-163` (MSRC) — Traits de créatures nouveaux : Aquatique (respire sous eau, pleine vitesse en immersion), S'accrocher Pour Se Nourrir (perte 1 BF/Round jusqu'au KO), Hallucinogène (test FM Accessible +20 ou États Sonné), Rampant (pas d'Action Course), Salive Analgésique/Anticoagulante, Capricieux (1d10 ±0-2 DR modifier), Engloutir (État Empêtré+1/Round, perte 1 BF).
 - `MSRC 12 l.16-48` (MSRC) — Tactiques des naufrageurs : Balisage Trompeur (nuit), Faux Pilote (test Intuition opposé), Dangers Artificiels (récifs, barrières à chaînes) ; dégâts de naufrage décrits p.30 du livre (ref externe).
+- Plat-bord, poids (MSRC) : « +5 Points d'Encombrement (barque) ; +20 Points d'Encombrement (esquif de pêche) ; +35 Points d'Encombrement (barge moyenne ou bateau de patrouille) ; +60 Points d'Encombrement (grande barge). » (`MSRC 12 l.109`)
+- Plat-bord, couvert (MSRC) : « le plat-bord offre une couverture moyenne à un Personnage ou PNJ s'accroupissant sur le pont » (`MSRC 12 l.111`)
+- Gréement de course (MSRC) : « ce qui impose un malus de –10 à tous les Tests de **Navigation**, pour piloter le bateau. De plus, tous les coups infligés au gréement causent le double de Dégâts. » (`MSRC 12 l.140`)
 - `MSRC 12 l.163-171` (MSRC) — Scénario Attaque Pirate : 2 pirates/personnage combatif + 1/autre, grappins à couper (BE 3, BF 8, 4 Rounds), tirs aux Projectiles pendant rapprochement ; chef Test Commandement Accessible +20 après mort/magie (abandon si raté).
 - `NADJ 06 l.176-186` (NADJ) — Règles du Duel Judiciaire (jugement par combat) : 'premier sang' = première attaque causant >3 Blessures (coups moindres = estafilades) ; 'incapable de continuer' = réduit à 0 Blessure. Serment de véracité obligatoire, inspection des armes, arbitrage par prêtresse de Verena. Pas de projectiles (règle générale des lois locales). Armes au libre choix des champions. Suggestion topicId : 'duel-judiciaire-combat-honneur'.
 - `NADJ 11 l.21-29` (NADJ) — Griffes de Tigre (nouvelle arme) : même profil que la Dague mais utilisent Corps à corps (Bagarre) ; sur un Test réussi, les blessures semblent causées par un gros félin. Suggestion topicId : 'armes-melee-tables' (ou 'aa-armes-melee-tables' si le topic vise les nouvelles armes des suppléments).

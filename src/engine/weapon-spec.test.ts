@@ -5,8 +5,8 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 
 /**
  * Jalon ② — la Spécialisation de Corps à corps / Projectiles compte enfin.
- * RAW : Compétences Groupées (LDB 09 l.141/409) ; les Augmentations ne valent QUE pour la
- * Spécialisation correspondant au Groupe de l'arme tenue (exemple Sigrid, LDB 09 l.44).
+ * RAW : Compétences Groupées (LDB 09 l.36/40/44) ; les Augmentations ne valent QUE pour la
+ * Spécialisation correspondant au Groupe de l'arme tenue (exemple Sigrid, LDB 09 l.46).
  */
 function hero(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({

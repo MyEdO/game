@@ -1750,8 +1750,8 @@ function tavernClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<Tave
   const { gagnant: manche, dr, departage } = issueDeLaManche(game, seq, sides);
   const recit = departage ? recitDuDepartage(seq.parametres.tieBreak, departage.joueur, departage.adversaire) : undefined;
 
-  // PORTEURS des effets de manche (famille 4) : le vainqueur et le perdant de la manche (l.34, LDB 14
-  // l.219), et tous les participants pour l'attrition d'intervalle (l.34). Aucun perdant sur égalité.
+  // PORTEURS des effets de manche (famille 4) : le vainqueur et le perdant de la manche (l.34,
+  // LDB 14 l.219), et tous les participants pour l'attrition d'intervalle (l.34). Aucun perdant sur égalité.
   const tous = [p.challengerId, ...(p.opponentId ? [p.opponentId] : [])];
   const gagnantId = manche === 'joueur' ? p.challengerId : manche === 'adversaire' ? p.opponentId : undefined;
   const perdantId = manche === 'joueur' ? p.opponentId : manche === 'adversaire' ? p.challengerId : undefined;
@@ -2533,7 +2533,7 @@ function combinedVerdict(
   return { suite: 'fin', issue, cumuls, chargeUtile, log };
 }
 
-/** NADJ 16 l.88–90 */
+/** NADJ 16 l.88-90 */
 function combinedClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): SequenceVerdict<TavernPayload> {
   const { get, seq, mancheClose } = ctx;
   const p = seq.chargeUtile;

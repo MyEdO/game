@@ -18,7 +18,21 @@
 // Sortie : docs/raw/coverage.md  ·  `--check` : comparaison au disque.
 import { existsSync } from 'node:fs'
 import { listerDossier, parUnitesDeCode } from '../guards/lib/lister.mjs'
-import { BOOKS, REGISTRE_LIVRES, coeurDe, chapterFile, estHorsRegle, folioSpan, motifHorsRegle, niveauDeSectionDe, readText, teneurDe } from './_lib.mjs'
+import {
+  BOOKS,
+  REGISTRE_LIVRES,
+  SUFFIXE_DE_LIGNE,
+  ancresDuSuffixe,
+  coeurDe,
+  chapterFile,
+  estHorsRegle,
+  ancresDuFolio,
+  SUFFIXE_DE_FOLIO,
+  motifHorsRegle,
+  niveauDeSectionDe,
+  readText,
+  teneurDe,
+} from './_lib.mjs'
 import { echapperRegex } from '../../src/lib/regex.ts'
 import { graphieDuFichier, numeroDuFichier, plageDeLigne1, titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
 import { lancerDepuisCLI } from '../docs/lib/ecriture-derives.mjs'
@@ -155,38 +169,27 @@ export function sectionsOf(text, splitLevel = 2) {
 
 // Plages de ligne `{ lo, hi, file }` de toutes les refs `ABBR NN l.X[suffixe]` ET `ABBR NN p.folio[suffixe]`
 // (#606 : la graphie folio des fiches de l'Atlas etait invisible ici) d'un chapitre, dans DOCS.
-// ⚠ N'utilise PAS `span()` de `_lib.mjs` : cette derniere reduit un suffixe `+N+M` (points DISCRETS,
-// « et aussi l.N, l.M ») a une bbox `[X, max(N,M)]` — correct pour son usage (borne « dans le
-// chapitre »), mais ici cette bbox fabrique un FAUX chevauchement de section (mesure : `AA 09
-// l.157+228` couvrait a tort 4 sections entre l.157 et l.228 qui ne contiennent RIEN de ces deux
-// points). On emet un span PAR POINT DISCRET (`+N` = son propre point) ; seul `-N` reste un
-// intervalle continu — meme granularite appliquee aux refs folio, converties en lignes via
-// `folioSpan` (accès disque UNIQUEMENT si des refs `p.` sont presentes dans `docs`). `stats`
+// Un span PAR ANCRE de `ancresDuSuffixe` (`+N` et `/N` ouvrent leur ancre, `-N` clôt
+// l'ancre précédente en intervalle continu) — meme granularite appliquee aux refs folio, converties en lignes via
+// `ancresDuFolio` (accès disque UNIQUEMENT si des refs `p.` sont presentes dans `docs`). `stats`
 // (optionnel, `{ ignoredFolios }`) accumule les folios ignores proprement (ancre absente,
 // ambigue, ou resolue vers un AUTRE chapitre — jamais un throw, #606). `registre` (fixture) dit où lire
 // les folios.
 export function refSpansFor(ab, nn, docs, stats, registre = REGISTRE_LIVRES) {
-  const reLine = new RegExp(`\\b${echapperRegex(ab)} 0*${Number(nn)} l\\.(\\d+)((?:[-+]\\d+)*)`, 'g')
-  const rePage = new RegExp(`\\b${echapperRegex(ab)} 0*${Number(nn)} p\\.(\\d+)((?:[-+]\\d+)*)`, 'g')
+  const reLine = new RegExp(`\\b${echapperRegex(ab)} 0*${Number(nn)} l\\.(\\d+)(${SUFFIXE_DE_LIGNE})`, 'g')
+  const rePage = new RegExp(`\\b${echapperRegex(ab)} 0*${Number(nn)} p\\.(\\d+)(${SUFFIXE_DE_FOLIO})`, 'g')
   const spans = []
   for (const d of docs) {
     reLine.lastIndex = 0
     let m
     while ((m = reLine.exec(d.text))) {
-      const line = Number(m[1]); const suffix = m[2]
-      const range = suffix.match(/^-(\d+)/)
-      if (range) { spans.push({ lo: line, hi: Number(range[1]), file: d.file }); continue }
-      spans.push({ lo: line, hi: line, file: d.file })
-      for (const p of (suffix.match(/\+(\d+)/g) || [])) {
-        const n = Number(p.slice(1))
-        spans.push({ lo: n, hi: n, file: d.file })
-      }
+      for (const [lo, hi] of ancresDuSuffixe(m[1], m[2])) spans.push({ lo, hi, file: d.file })
     }
     rePage.lastIndex = 0
     while ((m = rePage.exec(d.text))) {
-      const resolved = folioSpan(ab, nn, m[1], m[2], registre)
-      if (!resolved) { if (stats) stats.ignoredFolios = (stats.ignoredFolios || 0) + 1; continue }
-      spans.push({ lo: resolved[0], hi: resolved[1], file: d.file })
+      const ancres = ancresDuFolio(ab, nn, m[1], m[2], registre)
+      if (!ancres.length && stats) stats.ignoredFolios = (stats.ignoredFolios || 0) + 1
+      for (const [lo, hi] of ancres) spans.push({ lo, hi, file: d.file })
     }
   }
   return spans

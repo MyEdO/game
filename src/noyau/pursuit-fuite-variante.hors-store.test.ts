@@ -1,6 +1,6 @@
 /**
- * Câblage de la variante « Fuite ! » d'Aux Armes (AA 13 l.68) dans la POURSUITE terrestre (LDB 15
- * l.104-108) : la Cible d'une Poursuite qui porte le Talent compte un Mouvement augmenté de 1, ce qui
+ * Câblage de la variante « Fuite ! » d'Aux Armes (AA 13 l.68) dans la POURSUITE terrestre
+ * (LDB 15 l.104-108) : la Cible d'une Poursuite qui porte le Talent compte un Mouvement augmenté de 1, ce qui
  * lui donne un DR de vitesse supplémentaire sur le plus lent de la course — donc une Distance qui varie
  * d'autant à la clôture de la manche. La preuve se mesure sur le chemin RÉEL (la clôture de manche du
  * socle de séquence, `closeSequenceRound`, le même que le jeu emprunte), à jets FIGÉS des deux côtés : seule la règle optionnelle change.

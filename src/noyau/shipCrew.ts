@@ -139,7 +139,7 @@ export function equipageImplique(party: readonly Combatant[], manieurs: readonly
 }
 
 /** Compétence de Navigation de la coque `ship` dans le milieu de la rencontre ou du voyage (`propulsionDuNavire`).
- *  MSRC 07 l.11–17 ; MDG 13 l.18–19. */
+ *  MSRC 07 l.11-17 ; MDG 13 l.18-19. */
 export function navigationDuNavire(get: Get, ship: Combatant): RefDesignee {
   const milieu = milieuDeLaCoque(ship, get().travelPlan);
   return garanti(propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, milieu, ship.critEntriesSuffered), ship.creatureId, 'propulsion du navire').competence;

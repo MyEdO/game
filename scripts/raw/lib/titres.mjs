@@ -34,20 +34,20 @@ const SUP_PUCE = /<sup>0<\/sup> ?/g
  * (`#### <sup>h</sup> **Hanté – Bronze 1**`, `- <sup>h</sup> **Recruit Brass 5**`) = icône de rang
  * (glyphe de police symbole), SUPPRIMER avec son contenu et l'espace qui suit, uniquement à cette
  * position (début de ligne, ou après `#+ ` ou `- `, suivi de ` **`) ;
- * (f) `<sup>0</sup>` (30 occurrences sur 25 lignes : ZI ch.14 = 20 lignes, EDOC ch.16 = 5 ;
+ * (f) `<sup>0</sup>` (30 occurrences sur 25 lignes : ZI 14 = 20 lignes, EDOC 16 = 5 ;
  * `grep -rl '<sup>0</sup>' Source` ne rend que ces deux fichiers) = PUCE d'item. Mesure au PDF
  * (pypdf, `scripts/raw/lib/pdf-extract.py`, 2026-09-14) : le flux texte porte un `0` ISOLÉ dans
- * une police symbole, servant de MARQUEUR d'item — ZI p.125 (index pypdf) : `SECRETS … Vous
+ * une police symbole, servant de MARQUEUR d'item — ZI, page PDF 125 (index pypdf) : `SECRETS … Vous
  * commencez avec 1d10 pistoles d'argent en plus par secret supplémentaire choisi.\n 0 Grand
  * secret : vous êtes un pacifiste convaincu…` (case à cocher devant chaque Secret des prétirés) ;
- * EDOC p.115 : `Si d'autres halflings le découvraient, Harbull serait rejeté.\n 0 Harbull
+ * EDOC, page 115 : `Si d'autres halflings le découvraient, Harbull serait rejeté.\n 0 Harbull
  * considère Malmir comme une âme sœur…` (ornement devant chaque paragraphe de PNJ). C'est un
  * GLYPHE, pas du texte — même classe que l'icône de rang (e) : SUPPRIMER avec son contenu et
  * l'espace qui suit, à TOUTE position (aucun vrai exposant zéro dans le corpus, cf. mesure
  * ci-dessus) : `…sans jamais attaquer. <sup>0</sup> Vous appartenez…` laisse UN seul espace,
  * `- <sup>0</sup> **Grand secret :**` donne `- **Grand secret :**` ;
  * (g) `<sup>~</sup>` (1 site, `Source/WH - V4 - Le zoo imperial/01 - TROIS EXPEDITIONS.md:7` :
- * `<sup>~</sup> UN RAPPORT ~ DU SCRIBE`) = CONTENU, déballer : au PDF (ZI p.7) le flux texte lit
+ * `<sup>~</sup> UN RAPPORT ~ DU SCRIBE`) = CONTENU, déballer : au PDF (ZI, page 7) le flux texte lit
  * `– EN QUÊTE DE –` puis `~ UN RAPPORT ~DU SCRIBE`, le tilde est un CARACTÈRE du texte (ornement
  * typographique, dont le second `~` est sorti nu chez Marker).
  *

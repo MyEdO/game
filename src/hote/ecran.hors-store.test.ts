@@ -100,7 +100,7 @@ describe('la pastille d’une offre par candidat (`combat.offres`)', () => {
   });
 });
 
-describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234–243)', () => {
+describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-243)', () => {
   const brouillard = { type: 'puce', libelle: 'Brouillard', valeur: '−2 DR' };
   const vessel = (): CampaignVessel => ({
     vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },

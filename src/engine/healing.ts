@@ -166,8 +166,8 @@ export function availableHealModes(target: Combatant): HealMode[] {
 /** Difficulté du Test de Guérison selon le mode de soin. Blessures : Intermédiaire (+0, LDB 09 l.269)
  *  toujours. Hémorragie : Accessible (+20) en variante `combat-aa-blessures: 'aa'` (AA 07 l.9,
  *  applicable en et hors combat — le texte ne borne pas au combat), Intermédiaire (+0) sinon
- *  (LDB, comportement par défaut inchangé). Munition logée : Intermédiaire (+0) toujours (LDB 62
- *  l.250 — aucune variante AA ne couvre le retrait). SOURCE UNIQUE — combat (`combatSlice`) ET
+ *  (LDB, comportement par défaut inchangé). Munition logée : Intermédiaire (+0) toujours
+ *  (LDB 62 l.250 — aucune variante AA ne couvre le retrait). SOURCE UNIQUE — combat (`combatSlice`) ET
  *  Infirmerie (`medicFlow`). */
 export function healDifficulty(mode: HealMode): Difficulty {
   return mode === 'hemorragie' && rule('combat-aa-blessures') === 'aa' ? 'accessible' : 'intermediaire';
@@ -294,8 +294,8 @@ export function plaieAPanser(c: Pick<Combatant, 'tookCriticalThisFight' | 'wound
  *  Blessure Critique de la rencontre est pansée (`plaieAPanser`). Soin aux animaux (LDB 09 l.527) : le succès seul.
  *  Renvoie le journal + le nombre de PB rendus. */
 export function resolveWoundsHeal(target: Combatant, intBonus: number, sl: number, success: boolean, rng: RNG, p: ParametresDeSoin): { log: EntreeDuJournal[]; healed: number } {
-  // « Un patient ne peut bénéficier que d'UN JET de Guérison après chaque rencontre » (LDB 09
-  // l.260) : le jet est consommé même raté — sans MJ, on relancerait gratuitement jusqu'au succès.
+  // « Un patient ne peut bénéficier que d'UN JET de Guérison après chaque rencontre »
+  // (LDB 09 l.260) : le jet est consommé même raté — sans MJ, on relancerait gratuitement jusqu'au succès.
   target.soinRencontreUtilise = true;
   const guerison = p.test === 'guerison';
   const healed = healWoundsDelta(intBonus, sl, success, p.test);

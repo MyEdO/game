@@ -264,8 +264,8 @@ export interface TraitPsyVise { type: string; cible?: RefDeCible }
  *  et sa visée. */
 export interface TraitPsyChoisissable { cle: string; trait: PsychTrait; vise: TraitPsyVise }
 
-/** Les cibles qu'une Activité du catalogue offre au héros : armes inhabituelles non maîtrisées (ACE 12
- *  l.17-21), objets non identifiés (ADE II 4 l.41, ACE 12 l.33-42), sorts payants à mémoriser (ACE 12 l.55),
+/** Les cibles qu'une Activité du catalogue offre au héros : armes inhabituelles non maîtrisées
+ *  (ACE 12 l.17-21), objets non identifiés (ADE II 4 l.41, ACE 12 l.33-42), sorts payants à mémoriser (ACE 12 l.55),
  *  Traits psychologiques portés quand la réussite en retire un au choix (ADE II 09 l.33). Listes UNIQUES du
  *  volet et du geste, vides hors de leur Activité. */
 export interface CiblesDActivite {

@@ -781,8 +781,8 @@ export function changerDeCarriere(get: Get, set: Set, heroId: string, newCareer:
 }
 
 /** Le changement de `heros` vers le niveau `newLevel` de `newCareer` avec ses PX et les refus de l'état `s` : le héros
- *  changé, son coût et son message, ou le refus (complétion, niveau cible, surcoût de Classe). LDB 07 l.137 ; LDB 07
- *  l.144-148 */
+ *  changé, son coût et son message, ou le refus (complétion, niveau cible, surcoût de Classe).
+ *  LDB 07 l.137 ; LDB 07 l.144-148 */
 function resoudreChangementDeCarriere(s: Pick<Jeu, 'battle'>, heros: Combatant, newCareer: string, newLevel: number): ResolutionDAchat {
   const clone: Combatant = structuredClone(heros);
   const completed = isCompleted(clone);

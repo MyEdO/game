@@ -5,7 +5,7 @@ import { bonus } from './characteristics';
 import { baseWithTalents } from './talentsPossedes';
 import type { Combatant, TalentInstance } from './types';
 
-/** LDB 05 l.406 ; LDB 07 l.47 ; LDB 10 l.17–18, l.704 ; AA 13 l.55, l.72. */
+/** LDB 05 l.406 ; LDB 07 l.47 ; LDB 10 l.17-18, l.704 ; AA 13 l.55, l.72. */
 export function talentMaxById(
   hero: PorteurDeTalents,
   talentId: string,
@@ -19,7 +19,7 @@ export function talentMaxById(
   return bonus(baseWithTalents(hero, max.bonusOf, cat));
 }
 
-/** LDB 07 l.105, l.156 ; LDB 10 l.17–18, l.548 ; LDB 46 l.177. */
+/** LDB 07 l.105, l.156 ; LDB 10 l.17-18, l.548 ; LDB 46 l.177. */
 export function talentAcquisitions(
   hero: Pick<PorteurDeTalents, 'talents'>,
   talentId: string,
@@ -50,8 +50,8 @@ export type PorteurDeTalents = Pick<Combatant, 'characteristics'> & { talents?: 
 const estLInstanceDe = (ref: RefDesignee) => (x: TalentInstance): boolean => x.talentId === ref.id && memeSpecialisation(x.spec, ref.spec);
 
 /**
- * ACQUISITION d'une instance de Talent — seule couture qui écrit `talents` : le Maxi borne (`LDB 10
- * l.18`, `talentMaxReached`), puis l'instance existante gagne un `times`, ou une instance neuve est
+ * ACQUISITION d'une instance de Talent — seule couture qui écrit `talents` : le Maxi borne
+ * (`LDB 10 l.18`, `talentMaxReached`), puis l'instance existante gagne un `times`, ou une instance neuve est
  * posée. Rend `false`, sans rien écrire, quand le Maxi est atteint.
  */
 export function acquerirTalent(porteur: PorteurDeTalents, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {

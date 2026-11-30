@@ -266,8 +266,8 @@ describe('Résilience d’un contributeur d’équipage (shipManeuver) — cible
   it('ÉCRÊTAGE aux bornes : une valeur de rôle à 110 force un DR 9 (cible 99)', () => {
     // Un jet FORCÉ par la Résilience vise la MÊME cible qu'un jet roulé : `clampTarget`
     // (`engine/tests.ts`) la borne à `targetMax`, et le DR se compte sur cette cible (LDB 12 l.92).
-    // `targetMax` vaut 99 tant que la règle optionnelle « Tests supérieurs à 100 % » (LDB 12
-    // l.73-77, `test-plus-de-100`) est inactive — c'est le régime par défaut mesuré ici.
+    // `targetMax` vaut 99 tant que la règle optionnelle « Tests supérieurs à 100 % »
+    // (LDB 12 l.73-77, `test-plus-de-100`) est inactive — c'est le régime par défaut mesuré ici.
     const barreur = hero({
       id: 'ba', label: 'Barreur', conditions: ETAT,
       characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 40, force: 35, endurance: 40, initiative: 30, agilite: 105, dexterite: 32, intelligence: 40, 'force-mentale': 35, sociabilite: 30 },

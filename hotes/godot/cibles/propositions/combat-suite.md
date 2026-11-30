@@ -168,8 +168,8 @@ exemple.
 - Hors combat (LDB 19 l.29 : l'exposition n'est pas une Action du tour) : la cour sans adversaires, sans ordre ni
   Round ni « Fin du tour ». Avant le dé : à gauche le héros, la force de l'exposition et ses Points de Corruption sur
   son seuil (LDB 19 l.70) ; au centre la nature en deux cartes, Résistance ou Calme (LDB 19 l.29,
-  `src/noyau/fenetreDeCorruption.ts:32`) ; à droite ce que le Test décide pour une exposition modérée (LDB 19
-  l.47-53) ; au pied `avantLeDe` du socle : les trois réserves, « Lancer », « Résilience » (LDB 17 l.68). Pas
+  `src/noyau/fenetreDeCorruption.ts:32`) ; à droite ce que le Test décide pour une exposition modérée
+  (LDB 19 l.47-53) ; au pied `avantLeDe` du socle : les trois réserves, « Lancer », « Résilience » (LDB 17 l.68). Pas
   d'« Annuler » : le flux n'en a pas.
 - À valider : la table des enjeux affichée avant le dé ; les sous-titres « Influence physique » et « Corruption
   spirituelle » (libellés absents du jeu) ; Points de Corruption en losanges de cire sur le seuil. Le Test tombé est
@@ -321,7 +321,7 @@ exemple.
   recouvre la ligne du dessus.
 
 ## bataille-de-masse-test-de-puissance
-- Le Test spectaculaire tombé (ADE II 08 l.120, 10 + DR, 5 au minimum) : un contenant de parchemin au-dessus du bandeau
+- Le Test spectaculaire tombé (ADE II 08 l.120 : 10 + DR, 5 au minimum) : un contenant de parchemin au-dessus du bandeau
   des héros, chaque armée avec son seuil, son d100 en sceau et ce qu'elle ôte à l'autre ; les Puissances mises à jour à
   droite avec le bonus du Round (`src/noyau/batailleEnVue.ts:104`, « Tests de Puissance ce Round »), ce que le Round a
   joué dessous ; gestes « Rassemblement : Bjorn » et « Round suivant ». Le Rassemblement s'ouvre pour un héros à la

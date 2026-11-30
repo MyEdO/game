@@ -786,8 +786,8 @@ const qualiteParId = indexParId('qualities', qualities);
 /** Qualité MAGIQUE : `capabilities.magic` (Magique, ADE II 04 l.214 ; Maudit, VDM 12 l.786-788). */
 const estQualiteMagique = (q: QualityData | undefined): boolean => q?.capabilities?.magic === true;
 /** Atouts de Fabrication (LDB 60 l.9-32) — DÉRIVÉS de la donnée : les qualités `atout` d'objet que la
- *  Compétence Métier produit, donc hors qualités MAGIQUES (`capabilities.magic` : Maudit, VDM 12
- *  l.786-788, est un Atout d'objet qu'aucun artisan ne fabrique). */
+ *  Compétence Métier produit, donc hors qualités MAGIQUES (`capabilities.magic` : Maudit,
+ *  VDM 12 l.786-788, est un Atout d'objet qu'aucun artisan ne fabrique). */
 export const fabricationAtouts = memoParVersion('qualities', (): QualityData['id'][] =>
   qualities.filter((q) => q.polarite === 'atout' && q.subType === 'objet' && !estQualiteMagique(q)).map((q) => q.id),
 );
@@ -1385,8 +1385,8 @@ export function tableDesRacesAleatoires(races: ReadonlySet<RaceKey>): (typeof es
  *  NADJ 15 l.173) — app-owned éditable au Codex (`setDataset`), même référence ; chaque rangée tire l'une des deux
  *  natures (`affinerDataset` de `schemas/defs/mutation-nature.ts`). */
 export const mutationNature = datasetDe<typeof tableauDeLaNatureDeMutation>(mutationNatureJson);
-/** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 15 l.404-418 ; MSRC 13
- *  l.69-78) — app-owned éditable au Codex (`setDataset`), même référence. */
+/** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 15 l.404-418 ;
+ *  MSRC 13 l.69-78) — app-owned éditable au Codex (`setDataset`), même référence. */
 export const cargaisonsAleatoires = datasetDe<typeof tableauDesCargaisons>(cargaisonsAleatoiresJson);
 /** Événements « Entre deux aventures » (LDB d100) — app-owned éditable ; consommé par `interludeEvents.ts`. */
 export const interludeEvents = rangeesDe<typeof tableauDesEvenements>(interludeEventsJson);
@@ -1526,8 +1526,8 @@ export function carrieresTirables(sp: SpeciesData, avecPortion: boolean): Career
   return careers.filter((c) => ids.has(c.id));
 }
 /**
- * Carrières accessibles à une espèce (Tableau des Classes et Carrières aléatoires, LDB 05
- * l.197+, l.360) : celles que son tirage offre, avec ou sans le remplacement (`carrieresTirables`).
+ * Carrières accessibles à une espèce (Tableau des Classes et Carrières aléatoires,
+ * LDB 05 l.214/266) : celles que son tirage offre, avec ou sans le remplacement (`carrieresTirables`).
  * `ignoreRestrictions` = LDB 05 l.314-316 : toutes les carrières ouvertes (`ouvertParSaRegle`).
  */
 export function careersForSpecies(sp: SpeciesData, ignoreRestrictions = false): CareerData[] {

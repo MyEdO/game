@@ -1319,7 +1319,7 @@ export function startCascade(
   });
 }
 
-/** MSRC 16 l.152–158 */
+/** MSRC 16 l.152-158 */
 function echecsDeLEtape(step: CascadeStep): Cloture[] {
   if (step.meta?.noOwnTestFailed) return [];
   const interaction = stepInteraction(step);

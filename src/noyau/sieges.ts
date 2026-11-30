@@ -253,8 +253,8 @@ export function seatOwns(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' 
  * l'ADVERSAIRE n'entre pas dans la condition ; un porteur surfacé n'est JAMAIS roulé en silence.
  * SEAT-AGNOSTIQUE (≠ `pilotedByHuman`, qui décide de l'AFFORDANCE LOCALE) : le héros d'un AUTRE siège
  * surface aussi — c'est SON joueur qui roulera. Les gardes RAW restent au site appelant (Défense :
- * portée de mêlée, `rangedDefenseModes` — un tir sans mode de défense RAW reste NON OPPOSÉ, LDB 13
- * l.125 ; Contre-sort : éligibilité `counterspellCandidates`, LDB 46 l.156).
+ * portée de mêlée, `rangedDefenseModes` — un tir sans mode de défense RAW reste NON OPPOSÉ,
+ * LDB 13 l.125 ; Contre-sort : éligibilité `counterspellCandidates`, LDB 46 l.156).
  * SOURCE UNIQUE du surfaçage RÉACTIF : Défense (#989) et Contre-sort (#1028).
  */
 export function jetSurfaced(s: Jeu, c: Combatant): boolean {

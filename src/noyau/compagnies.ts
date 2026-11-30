@@ -65,8 +65,8 @@ export function placeDuHeros(s: Pick<Jeu, 'party' | 'compagnies'>, id: string): 
   return undefined;
 }
 
-/** Les Hommes de main du héros `patron` : les héros placés (`herosPlaces`) dont il est le patron. LDB 75 l.11, CRB 101
- *  l.17 */
+/** Les Hommes de main du héros `patron` : les héros placés (`herosPlaces`) dont il est le patron.
+ *  LDB 75 l.11, CRB 101 l.17 */
 export const hommesDeMainDe = (s: Pick<Jeu, 'party' | 'compagnies'>, patron: string): Combatant[] => herosPlaces(s).filter((h) => h.patron === patron);
 
 /** La compagnie d'une place : celle de la réserve, celle du groupe pour un engagé. */

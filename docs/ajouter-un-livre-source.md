@@ -776,7 +776,39 @@ node scripts/raw/reconcile.mjs            # code ↔ Atlas : Sens A (règle cod�
   condition que l'appariement soit unique et garde l'ordre des lignes ; une ancienne ligne non appariée est
   supprimée si toutes les nouvelles sont appariées. Une réf vers une ligne supprimée ou non appariable
   est RAPPORTÉE (sortie en échec), jamais réécrite : après une ré-extraction COMPLÈTE, la plupart des
-  réfs de synthèse sortent donc rapportées, à reprendre à la main, au lieu d'être devinées. Il ne doit être lancé
+  réfs de synthèse sortent donc rapportées, à reprendre à la main, au lieu d'être devinées. Les racines citantes
+  sont `src`, `projets`, `hotes`, `scripts`, `docs`, `.claude`, `.agents` et `oxlint.config.mjs`, hors l'Atlas
+  (`docs/raw`, ré-ancré par ses propres fiches), les archives datées (`docs/plans`, `docs/superpowers`,
+  `docs/retours`, `.claude/soldes`) ou figées (`scripts/migrations`, `scripts/ops/sondes`), les bancs de
+  l'outillage (`scripts/test`, tout `fixtures/` et tout `*.test.*` sous `scripts/`) et tout chemin ignoré par git
+  (cache, doc généré, sortie, `node_modules`), plus les dossiers de fiches des projets. Chaque numéro d'une réf se porte : une liste s'écrit
+  `l.N/M`, une plage `l.N-M`, et les deux se mêlent en liste de plages (`l.192-198/275-285` : `/` et `+` ouvrent
+  une ancre, `-` clôt la précédente, `ancresDuSuffixe` de `scripts/raw/_lib.mjs`) ; une réf au folio suit la même
+  grammaire (`p.196/199`, `ancresDuFolio`). Ce qu'une réf couvre se juge
+  ancre par ancre, jamais en boîte englobante, au folio comme à la ligne et dans le code comme dans l'Atlas :
+  couverture (`coverage.mjs`), réconciliation (`reconcile.mjs`),
+  rapport Implémente (`build-implemente.mjs`), ligne vide (`check-code-refs.mjs`), intégrité
+  (`rawRefIntegrity.mjs`, `audit-refs-chapitre.mjs`) et ré-ancrage ; seule la borne de chapitre lit la borne haute
+  de la réf entière (`borneHaute`, `check-refs.mjs` et `check-code-refs.mjs`). Une virgule ou un tiret cadratin collé au suffixe est refusé (`citation-graphy-guard.mjs`,
+  classe (k)), car son nombre ne serait ni borné ni ré-ancré ; un ` — ` entouré d'espaces puis une valeur
+  (`LDB 12 l.28 — 01-05 réussit`) est de la prose, acceptée. Une réf tient sur UNE ligne : coupée en tout point
+  de la réf (entre deux mots de son sigle, entre sigle et chapitre, après `ch.`, `l.` ou `p.`, ou après un
+  séparateur de suffixe `-`, `/` ou `+` pendant), elle est refusée (classe (l)), car aucun scanner ne la lirait.
+  La commande documentée est `--apply --remap`. Un REJEU ne réécrit rien, et une réf non portable y reste
+  rapportée tant que sa ligne reste reconnaissable ; les pages de l'Atlas passent par le même rejeu.
+  Un fichier citant modifié ou non suivi se confronte, ligne à ligne par POSITION (plus longue sous-suite commune),
+  à deux images entières : son texte `HEAD` et le texte exact que la passe y écrit. Celle qui apparie le plus de
+  ses lignes dit son état ; à égalité, l'alignement se fait sur `HEAD` et toute ligne est modifiée. Une ligne de
+  `HEAD` se porte. Une ligne déjà portée n'est jamais réécrite : le portage est rejoué sur sa ligne `HEAD` alignée
+  et ses seules raisons se rapportent, si bien qu'une réf encore non portable reste rapportée. Une ligne non
+  appariée est modifiée à la main et n'est jamais réécrite ; elle se compare à SA seule ligne `HEAD` : sa
+  vis-à-vis, ou, dans un bloc de lignes non appariées qui garde son nombre de lignes, la ligne `HEAD` de même rang.
+  Un bloc qui gagne ou perd des lignes n'aligne aucune ligne. Un rapport n'est émis que sans ambiguïté, sinon
+  silence, et la première passe a déjà rapporté : une réf est RAPPORTÉE, avec le motif « ligne modifiée, réf à
+  porter à la main », seulement si elle est identique à une réf de SA ligne `HEAD` alignée que le portage
+  changerait ou ne saurait porter, ET si elle n'égale aucune valeur que la passe écrit sur une ligne de son bloc
+  (une réf de l'image portée du bloc qui diffère de sa réf `HEAD`) ; à égalité d'images, le bloc d'une ligne
+  appariée à `HEAD` est le fichier entier. Toute autre réf se tait. Il ne doit être lancé
   **qu'avant de committer** une nouvelle extraction de la Source — une fois committée, `git HEAD`
   == l'arbre de travail et la carte devient un no-op. Ne jamais lancer `--remap` sur une Source déjà
   committée : il recalerait aussi les réfs des autres livres via le diff `git HEAD`↔arbre.
@@ -804,7 +836,7 @@ stock et rougit la garde — c'est ainsi qu'un geste non canonique se voit.
 1. **Éditer** `Source/<livre>/NN - X.md`, la page PDF ouverte à côté — verbatim, y compris les
    coquilles du livre. Les marqueurs `<span … data-folio="N">` sont l'ancrage de page : on les
    déplace avec leur texte, on n'en invente pas.
-2. `node scripts/raw/reanchor.mjs --apply --remap` — **avant** de committer la Source. La clause de
+2. `node scripts/raw/reanchor.mjs --apply --remap` — **avant** de committer la Source, rejouable sans réécriture sur le même état, ses réfs non portables rapportées de nouveau (§6). La clause de
    `--remap` est écrite plus haut (§6, « Ne jamais lancer `--remap` sur une Source déjà committée ») :
    la carte de recalage se lit du diff `git HEAD`↔arbre, elle n'existe donc que tant que la
    correction n'est pas commitée. Les stocks keyés par section (`slug#occ :: …`) suivent la MÊME

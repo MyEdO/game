@@ -220,8 +220,8 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const party = get().party.filter((h) => !h.dead);
   const w = Math.max(1, Math.floor(weeks));
   const lines: EntreeDuJournal[] = [ligneDeTexte(msg('if.openBanner', { n: w, s: w > 1 ? 's' : '' }))];
-  // L'aventure qui vient de s'achever purge ses effets « pour la prochaine aventure » (LDB 23 l.209/
-  // 218/234 — statusMod de Réputation, jetons d'inversion) : cet interlude EST la borne de fin.
+  // L'aventure qui vient de s'achever purge ses effets « pour la prochaine aventure »
+  // (LDB 23 l.209/218/234 — statusMod de Réputation, jetons d'inversion) : cet interlude EST la borne de fin.
   // (Journalise ses propres lignes — pas de double comptage dans `lines`.)
   purgeAdventureEffects(get, set);
   // Passer commande (LDB 23 l.182) : « L'objet sera achevé après votre prochaine aventure » —

@@ -366,8 +366,8 @@ export function runDailyUpkeep(
       if (jour.ration && !cale) rations++;
       lines.push(...lignesDEntretien(jour.lignes, h.id));
     }
-    // La réserve vit le jour à son lieu : la pitance qu'il sert, exposée aux risques de ses offres (LDB 66 l.5, ACE 02
-    // l.99), sinon son sac ; puis, sous un toit, la nuit qui s'achève (LDB 18 l.296, LDB 21 l.95).
+    // La réserve vit le jour à son lieu : la pitance qu'il sert, exposée aux risques de ses offres (LDB 66 l.5,
+    // ACE 02 l.99), sinon son sac ; puis, sous un toit, la nuit qui s'achève (LDB 18 l.296, LDB 21 l.95).
     const dormeurs: Combatant[] = [];
     for (const m of reserve) {
       const h = m.heros;

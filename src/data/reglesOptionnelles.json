@@ -581,7 +581,7 @@
     "id": "social-opinions-extremes-avis-par-defaut",
     "type": "reglesOptionnelles",
     "label": "Opinions extrêmes — avis par défaut",
-    "ref": "LDB 08 l.46,50",
+    "ref": "LDB 08 l.46/50",
     "maison": "Le signe dépend de l’avis renseigné pour l’interlocuteur (décision du 20 novembre 2026). Si aucun avis ni réglage de remplacement n’est défini, le modificateur habituel s’applique.",
     "group": "Social",
     "kind": "mode",

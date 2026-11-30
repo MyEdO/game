@@ -1,8 +1,8 @@
 /**
  * Le dossier d'une possession (#4411), au gabarit de la fiche : le navire et sa cale, la bête qu'on renomme et qu'on
  * embarque, le véhicule remisé qu'on abandonne (`../../voyage.md`, sections `dossier-*`). Registre et gestes :
- * `src/noyau/possessionsFlow.ts:49-205` ; charge et place à bord : `src/engine/possession.ts:115-133`, `:208-244`, MDG 12
- * l.25-33 ; transfert de vrac : `src/noyau/carriers.ts:171-196`. Cogue : `src/data/vehicles.json`,
+ * `src/noyau/possessionsFlow.ts:49-205` ; charge et place à bord : `src/engine/possession.ts:115-133`, `:208-244`,
+ * MDG 12 l.25-33 ; transfert de vrac : `src/noyau/carriers.ts:171-196`. Cogue : `src/data/vehicles.json`,
  * `src/data/naval-traits.json` (MDG 12), Moral MDG 14 l.133-143 ; mule : `src/data/creatures.json` (EDOC 07), traits LDB
  * 23 ; charrette : `src/data/vehicles.json` (LDB 70). Abréviations du profil : bête `docs/raw/4e/combat.md:2707` ;
  * navire, Mer de Griffe 06 l.226 (M, Man, E, B) ; véhicule, EDOC 07 l.233 (Enc) ; `Éq`, `Cap`, `Ch`, `Att` à valider
