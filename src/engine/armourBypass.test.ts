@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import type { Combatant, Weapon } from './types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { mutationById } from '../data/schemas/catalogue/mutations';
 import type { CreatureData } from '../data/schemas/creatures.types';
 import type { TraitInstance } from './statEntry';
@@ -251,4 +251,39 @@ it('résout la matière de la pièce et le Trait Armure dans le catalogue reçu'
 
   const incantateur = combattantDeTest({ traits: [{ id: trait.id, value: 3, matiere: 'leather' }] });
   expect([a, b, a].map((catalogue) => armourCastDRPenalty(incantateur, undefined, catalogue))).toEqual([3, 0, 3]);
+});
+
+it('calcule la pénalité d’Incantation selon les couches du catalogue reçu', () => {
+  const coucheInterieure = {
+    id: 'groupe-armure-interieure-prive', type: 'weaponGroups', label: 'Groupe intérieur',
+    kind: 'armour', material: 'metal', couche: 1, source,
+  } as const;
+  const coucheExterieure = {
+    id: 'groupe-armure-exterieure-prive', type: 'weaponGroups', label: 'Groupe extérieur',
+    kind: 'armour', material: 'metal', couche: 2, source,
+  } as const;
+  const catalogueAvecCouche = (interieure: NonNullable<LivreDeTest['weaponGroups.json']>[number]) => catalogueDeTest({
+    'reglesOptionnelles.json': reglesDIncantation,
+    'qualities.json': [{
+      id: 'flexible', type: 'qualities', label: 'Flexible', desc: 'Atout de la fixture.',
+      polarite: 'atout', subType: 'armure', source: { ...source, page: 300 },
+    }],
+    'weaponGroups.json': [interieure, coucheExterieure],
+  });
+  const a = catalogueAvecCouche({ ...coucheInterieure, qualities: [{ id: 'flexible' }] });
+  const b = catalogueAvecCouche(coucheInterieure);
+  const incantateur = combattantDeTest({
+    items: [
+      {
+        uid: 'piece-interieure', label: 'Pièce intérieure', kind: 'armor', subType: coucheInterieure.id,
+        pa: 2, locs: ['corps'], enc: 0, equipped: true, qualities: [],
+      },
+      {
+        uid: 'piece-exterieure', label: 'Pièce extérieure', kind: 'armor', subType: coucheExterieure.id,
+        pa: 3, locs: ['corps'], enc: 0, equipped: true, qualities: [],
+      },
+    ],
+  });
+
+  expect([a, b, a].map((catalogue) => armourCastDRPenalty(incantateur, undefined, catalogue))).toEqual([5, 3, 5]);
 });

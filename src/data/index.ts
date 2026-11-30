@@ -776,11 +776,7 @@ export const qualities = datasetDe<typeof qualitiesDef>(qualitiesJson);
 export const TAVERN_GAMES = datasetDe<typeof tavernGamesDef>(tavernGamesJson);
 /** Index des Atouts/Défauts par `id` STABLE (slug) — lookup runtime indépendant de la langue (dispatch). */
 const qualiteParId = indexParId('qualities', qualities);
-export { DEFAULT_FABRICATION_ATOUT } from './schemas/catalogue/objets';
 export const fabricationAtouts = (): QualityData['id'][] => objetsSousCatalogue.fabricationAtouts(catalogueDuProcessus());
-export function fabricationAtoutQuality(id: string, prises: number): QualityRef[] {
-  return objetsSousCatalogue.fabricationAtoutQuality(id, prises, catalogueDuProcessus());
-}
 /** Symptômes de maladie (LDB 20) — entités de DONNÉE éditables au Codex (passive/onTick/capabilities). */
 export const symptoms = datasetDe<typeof symptomsDef>(symptomsJson);
 const symptomeParId = indexParId('symptoms', symptoms);
@@ -1779,7 +1775,7 @@ export function chaosSpellsOf(god: string): string[] {
  *  `trappingRefSchema` (`schemas/grammaire/reference.ts`). */
 export type { CountSpec, QualityRef, Somme, TrappingRef };
 export { estDotationDArgent, estDotationDObjet, estMention } from './schemas/catalogue/objets';
-export type { BrancheDeDotation, JokerDArme } from './schemas/catalogue/objets';
+export type { BrancheDeDotation } from './schemas/catalogue/objets';
 /** Les mentions `xs` groupées par nature, dans l'ordre de `natureDeMentionSchema`, chaque groupe sous son libellé
  *  (« Personnes ») ; une nature sans mention n'a pas de groupe. */
 export function mentionsParNature<M extends { nature: NatureDeMention }>(xs: readonly M[]): { nature: NatureDeMention; titre: string; mentions: M[] }[] {

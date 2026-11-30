@@ -322,7 +322,7 @@ export function armourCastDRPenalty(
   const pieces = wornArmourPoints(items, (i) => {
     const groupe = entreeDe('weaponGroups', i.subType, cat);
     return groupe?.kind === 'armour' && exemptee(groupe.material);
-  });
+  }, cat);
   return Math.max(0, ...LOCALISATIONS_DE_COUP.map((loc) => {
     const trait = sourceDuTraitA(c, loc, cat);
     return pieces[loc] + (trait?.portee && !exemptee(trait.matiere) ? trait.pa : 0);

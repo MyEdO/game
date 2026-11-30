@@ -1,6 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { careerLevels, classes, creatures, estMention, trappings, trappingRefLabel, type BrancheDeDotation, type TrappingRef } from './index';
+import {
+  careerLevels,
+  classes,
+  creatures,
+  estMention,
+  findSiegeEngineById,
+  siegeEngines,
+  trappings,
+  trappingRefLabel,
+  type BrancheDeDotation,
+  type TrappingRef,
+} from './index';
 import { replier } from '../lib/ordre.mjs';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import type { JokerDArme } from './schemas/catalogue/objets';
+import { adresseDeCreation } from '../engine/adresseDeCreation';
+import { desDuTest } from '../engine/dice.testkit';
+import { possessionLabel } from '../engine/possession';
+import { possessionGrantsFromRefs } from '../engine/possessionGrants';
+import { dotationsDuPnj, emplacementsDeDotation, libelleDeLaValeur, resolveTrappingChoices, valeursDeLEmplacement } from '../engine/trappingChoices';
 
 /**
  * CONTRAT POSITIF (#1463 L-ref-1, étendu au bestiaire par L-ref-1bis) — une dotation qui NOMME une possession du catalogue est une
@@ -148,5 +166,38 @@ describe('dotations : ce que le catalogue NOMME est une référence (#1463 L-ref
     expect(trappingRefLabel(choix!.ref)).toBe('Atelier (Ingénierie) ou Atelier (Magie)');
     const compte = dotations().find(({ ref }) => 'id' in ref && ref.id === 'carreau' && ref.count != null);
     expect(trappingRefLabel(compte!.ref)).toBe('Carreau (10)');
+  });
+});
+
+describe('choix de dotation dans le corpus', () => {
+  const cat = catalogueDuProcessus();
+
+  it('le Maître artilleur choisit sa pièce d’artillerie parmi les douze engins d’AA, résolue en engin possédé (AA 02 l.339 ; AA 10 l.175-193 ; #4053)', () => {
+    const dotations = dotationsDuPnj('artilleur', 4, cat);
+    const piece = emplacementsDeDotation(dotations).find((e) => e.sorte === 'branches' && e.ref.of.every((b) => 'type' in b && b.type === 'engin'))!;
+    expect(valeursDeLEmplacement(piece, { size: 'moyenne' }, cat).map((v) => libelleDeLaValeur(piece, v, cat))).toEqual([
+      'Baliste', 'Catapulte (petite)', 'Catapulte (moyenne)', 'Catapulte (grande)', 'Batterie tonnerre de feu', 'Canon à répétition',
+      'Canon à répétition feu d\'enfer', 'Canon (petit)', 'Canon (moyen)', 'Canon (grand)', 'Mortier', 'Pierrier',
+    ]);
+    const choixAA = siegeEngines().filter((engin) => engin.source.book === 'aux-armes').map((engin) => engin.id);
+    const octroyes = valeursDeLEmplacement(piece, { size: 'moyenne' }, cat).map((index) => {
+      const resolues = resolveTrappingChoices(dotations, { [piece.adresse]: index }, cat);
+      expect(resolues).toContainEqual({ label: 'Affût', nature: 'vehicule' });
+      const possessions = possessionGrantsFromRefs(resolues, 'artilleur', desDuTest).filter((p) => p.nature === 'engin');
+      expect(possessions).toHaveLength(1);
+      const [p] = possessions;
+      expect(p).toMatchObject({ ownerId: 'artilleur', items: [] });
+      expect(possessionLabel({ ...p, uid: 'piece' })).toBe(findSiegeEngineById(p.trappingId)?.label);
+      return p.trappingId;
+    });
+    expect(octroyes).toEqual(choixAA);
+  });
+
+  it('chaque Groupe d’armes nommé par un joker de la donnée offre au moins une arme', () => {
+    const groupes = new Set<NonNullable<JokerDArme['groupe']>['id']>();
+    const lire = (refs: readonly BrancheDeDotation[]): void => refs.forEach((r) => ('pick' in r ? lire(r.of) : 'wildcard' in r && r.groupe && groupes.add(r.groupe.id)));
+    careerLevels.forEach((l) => lire(l.trappings));
+    expect(groupes.size).toBeGreaterThan(0);
+    for (const g of groupes) expect(valeursDeLEmplacement({ adresse: adresseDeCreation.dotation([0]), chemin: [0], sorte: 'joker', ref: { wildcard: 'arme', groupe: { id: g } } }, { size: 'moyenne' }, cat).length, g).toBeGreaterThan(0);
   });
 });
