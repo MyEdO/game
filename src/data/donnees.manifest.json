@@ -553,6 +553,12 @@
         },
         {
           "files": [
+            "sites.json"
+          ],
+          "desc": "Table des sites à fouiller (Lustria 84) : ses rangées tirées au dé et les fouilles (des Activités) que chacune offre"
+        },
+        {
+          "files": [
             "interludeEvents.json"
           ],
           "desc": "Événements d'interlude (fourchettes d100)"

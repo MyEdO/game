@@ -205,6 +205,7 @@ import type * as tableauDesRacesAleatoires from './schemas/defs/especes-aleatoir
 import type * as tableauDeLaNatureDeMutation from './schemas/defs/mutation-nature';
 import type * as especesCrbDef from './schemas/defs/especesCrb';
 import type * as tableauDesCargaisons from './schemas/defs/cargaisons-aleatoires';
+import type * as sitesDef from './schemas/defs/sites';
 import type * as tableauDesEvenements from './schemas/defs/interludeEvents';
 import type * as tableDesPeripeties from './schemas/defs/peripeties';
 import { catalogueDesEngins, findTrappingById as trappingBrutParId, findSiegeEngineById } from './apparencesObjets';
@@ -281,6 +282,7 @@ import especesAleatoiresJson from './especes-aleatoires.json';
 import mutationNatureJson from './mutation-nature.json';
 import especesCrbJson from './especesCrb.json';
 import cargaisonsAleatoiresJson from './cargaisons-aleatoires.json';
+import sitesJson from './sites.json';
 import interludeEventsJson from './interludeEvents.json';
 import tavernGamesJson from './tavernGames.json';
 import peripetiesJson from './peripeties.json';
@@ -1093,8 +1095,9 @@ export const refEstVolumique = (ref: string | undefined, cat: Catalogue = catalo
 export const findPropMaterialById = (id: string): PropMaterialData | undefined => matieresDe('prop').find((m) => m.id === id);
 /** Teinte d’objet par id — lecture vivante du catalogue, absence si l’id est inconnu. */
 export const findTeinteById = (id: string | undefined): TeinteDObjet | undefined => matieresDe('objet').find((m) => m.id === id);
-/** Couleur nommée du nuancier, par id — lecture VIVANTE du document (`matieresDe`). */
-export const findCouleurById = (id: string): CouleurNommee | undefined => matieresDe('couleur').find((m) => m.id === id);
+/** Couleur nommée du nuancier, par id, sous `cat` ; absente si l'id n'en nomme aucune. */
+export const findCouleurById = (id: string, cat: Catalogue = catalogueDuProcessus()): CouleurNommee | undefined =>
+  collectionDuCatalogue('materials', cat).find((m): m is CouleurNommee => m.domain === 'couleur' && m.id === id);
 /** Domaines de magie app-owned (LDB 48) — ENTITÉ éditable au Codex (attributs en données : onHit,
  *  projectile, post-incantation). Le RUNTIME résout par `id` STABLE (= `SpellData.domainId.id`, cf.
  *  `findDomainById`). */
@@ -1313,6 +1316,12 @@ export const mutationNature = datasetDe<typeof tableauDeLaNatureDeMutation>(muta
 /** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 15 l.404-418 ;
  *  MSRC 13 l.69-78) — app-owned éditable au Codex (`setDataset`), même référence. */
 export const cargaisonsAleatoires = datasetDe<typeof tableauDesCargaisons>(cargaisonsAleatoiresJson);
+/** La table des sites à fouiller (`sites.json`, Lustria 84 l.21-51), document à rangées tiré à son dé. */
+export const tableDesSites = datasetDe<typeof sitesDef>(sitesJson);
+/** Les rangées VIVANTES de la table des sites, que le Codex édite (`data/overrides.ts`). */
+export const rangeesDesSites = rangeesDe<typeof sitesDef>(tableDesSites);
+/** Le dé de tirage VIVANT de la table des sites. Lustria 84 l.11 */
+export const deDesSites = (): DeDeTable => deDeTirageDe<typeof sitesDef>(tableDesSites);
 /** Événements « Entre deux aventures » (LDB d100) — app-owned éditable ; consommé par `interludeEvents.ts`. */
 export const interludeEvents = rangeesDe<typeof tableauDesEvenements>(interludeEventsJson);
 /** Péripéties de voyage (1d10) — app-owned éditable ; consommé par `peripeties.ts` (même référence). */

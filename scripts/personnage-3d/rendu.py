@@ -22,7 +22,7 @@ clip posé : l'éditeur Godot épinglé le pose et rend sa transformation (`pres
 chaque `--element` montant à son tour la ligne suivante du preset. Sous `--preset`, les formes de la tête que le jeu pose
 au preset se posent aussi, sur tout mesh qui les porte, une forme que `--silhouettes` nomme gardant le poids qu'il lui
 donne (`silhouettesSousLePreset`, `posesDesRanges.mjs`). `--preset` colore chaque surface à l'emplacement de palette que
-lui donne son manifeste, de la couleur que le jeu y pose pour ce preset (`paletteDesCouleurs`, `posesDesRanges.mjs`), complétée pour un élément de
+lui donne son manifeste, de la couleur que le jeu y pose pour ce preset (la `palette` de sa portée, `posesDesRanges.mjs`), complétée pour un élément de
 celle de la teinte de sa ligne (`Monte.palette`, `montageDesElements`) ; chaque surface d'un élément qui déclare une `matiere` s'habille comme
 le jeu l'habille, de sa texture du catalogue `CATALOGUE` (`habiller_le_modele`, aux UV du mesh, #4313), teinte de cette
 couleur, et du relief de sa matière (#4527) ; `--clip`

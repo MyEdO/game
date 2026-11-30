@@ -1,9 +1,9 @@
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { ACTIVITIES, navalPorts, regles, vehicles, type RegleData } from '../data';
-import { datasetObject, setDataset, setObjectDataset } from '../data/overrides';
+import { datasetArray, datasetObject, setDataset, setObjectDataset } from '../data/overrides';
 import { schema as schemaActivites } from '../data/schemas/defs/activities';
 import type { ActivityDef } from '../engine/activities';
-import { CARGO_ENTRIES, type CargoLot } from '../engine/cargo';
+import type { CargoLot } from '../engine/cargo';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { makeRNG } from '../engine/dice';
 import { stacks } from '../engine/conditions';
@@ -76,7 +76,7 @@ function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [hero
   const reglesAvant = [...regles];
   const naviresAvant = [...vehicles];
   const portsAvant = [...navalPorts];
-  const cargaisonsAvant = [...CARGO_ENTRIES];
+  const cargaisonsAvant = [...datasetArray('cargoes')];
   const navigationAvant = structuredClone(datasetObject('seaNavigation'));
   onTestFinished(() => {
     setDataset('activities', activitesAvant);
