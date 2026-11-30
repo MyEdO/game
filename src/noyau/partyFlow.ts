@@ -87,7 +87,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { levelsForCareer, careerLabelFor, findApparenceById, findSpellById, refLabel, type SpellData } from '../data/index';
 import { t } from '../i18n';
 import { decidingSeat, seatSlotsRemaining } from './netOwnership';
-import { rangDAjout, rangsDuGroupe, seatOwns } from './sieges';
+import { rangDAjout, rangsDuGroupe, seatOwns, siegeDuHeros } from './sieges';
 import { ecrireActeur } from './monde/combatants';
 import { releaseSeat } from './monde/seating';
 import type { Scene } from './monde/scene';
@@ -111,7 +111,7 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
-import { compagnieParId, effectifDeLaCompagnie, membreParId, placeDuHeros } from './compagnies';
+import { compagnieDeLaPlace, compagnieParId, effectifDeLaCompagnie, hommesDeMainDe, membreParId, placeDuHeros } from './compagnies';
 import { installerLeMembre } from './lieuDeLaReserve';
 import { garanti } from '../lib/garanti';
 import { nomDe } from '../engine/nom';
@@ -825,7 +825,7 @@ function refusDejaPlace(s: Pick<Jeu, 'party' | 'compagnies'>, heroId: string | u
 /** Raison du refus de RETIRER, REMPLACER ou MODIFIER le héros `heroId` pour `seat` : composition close
  *  (`refusComposition`), héros d'un autre siège (`seatOwns`) ; `null` s'il se compose. Verdict UNIQUE de
  *  `renvoyerLeHeros`, `remplacerLeHeros`, de l'engagement en édition (`refusDEngagement`) et de l'écran d'équipe. */
-export function refusDeComposerLeHeros(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'possessions'>, heroId: string, seat: number): string | null {
+export function refusDeComposerLeHeros(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'>, heroId: string, seat: number): string | null {
   return refusComposition(s) ?? (seatOwns(s, seat, heroId) ? null : t('pf.heroOfAnotherSeat'));
 }
 
@@ -878,7 +878,7 @@ export function refusDEntree(s: EtatDeLEntree, heroId: string | undefined, compa
 
 /** Raison du refus de RENVOYER le héros `heroId` pour le siège qui décide (`refusDeComposerLeHeros`) ; `null` s'il se
  *  renvoie. Verdict UNIQUE de `renvoyerLeHeros` et des écrans qui l'offrent. */
-export function refusDeRenvoyer(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'possessions'>, heroId: string): string | null {
+export function refusDeRenvoyer(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'>, heroId: string): string | null {
   return refusDeComposerLeHeros(s, heroId, decidingSeat(s));
 }
 
@@ -953,7 +953,7 @@ export function renvoyerLeHeros(get: Get, set: Set, heroId: string): void {
   const place = placeDuHeros(s, heroId);
   if (!place) return;
   const hero = place.heros;
-  const compagnie = place.ou === 'reserve' ? place.compagnie : s.compagnieDuGroupe;
+  const compagnie = compagnieDeLaPlace(s, place);
   const heir = (compagnie === null ? s.party : effectifDeLaCompagnie(s, compagnie)).find((h) => h.id !== heroId && !h.dead);
   if (heir) {
     for (const p of get().possessions) {
@@ -1012,7 +1012,7 @@ export function engagerLeHeros(get: Get, set: Set, heroId: string): void {
 /** Raison du refus de METTRE EN RÉSERVE le héros engagé `heroId`, pour le siège qui décide : composition close, aucune
  *  compagnie au groupe, héros hors du groupe ou d'un autre siège (`refusDeComposerLeHeros`) ; `null` s'il y passe.
  *  MyEdO/game#5251 */
-export function refusDeMettreEnReserve(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'possessions' | 'compagnieDuGroupe'>, heroId: string): string | null {
+export function refusDeMettreEnReserve(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions' | 'compagnieDuGroupe'>, heroId: string): string | null {
   return refusComposition(s)
     ?? (s.compagnieDuGroupe === null ? t('pf.sansCompagnie') : null)
     ?? (s.party.some((h) => h.id === heroId) ? null : t('pf.horsDuGroupe'))
@@ -1036,15 +1036,17 @@ export function mettreEnReserve(get: Get, set: Set, heroId: string): void {
 }
 
 /** Raison du refus de faire passer le héros `heroId` à la réserve de la compagnie `compagnie` : composition close,
- *  compagnie inconnue, héros hors de toute réserve (un engagé y passe d'abord, `mettreEnReserve`), ou déjà de cette
- *  compagnie ; `null` s'il y passe. Verdict UNIQUE de `changerDeCompagnie` et des écrans qui l'offrent. MyEdO/game#5303 */
+ *  compagnie inconnue, héros hors de toute réserve (un engagé y passe d'abord, `mettreEnReserve`), déjà de cette
+ *  compagnie, ou lié à un patron ou à des Hommes de main, qui partagent sa compagnie (`refusDAffecterAuPatron`) ; `null` s'il
+ *  y passe. Verdict UNIQUE de `changerDeCompagnie` et des écrans qui l'offrent. MyEdO/game#5303 */
 export function refusDeChangerDeCompagnie(s: Pick<Jeu, 'battle' | 'party' | 'compagnies'>, heroId: string, compagnie: IdDeCompagnie): string | null {
   const place = placeDuHeros(s, heroId);
   const enReserve = place?.ou === 'reserve' ? place : null;
   return refusComposition(s)
     ?? (compagnieParId(s, compagnie) ? null : t('pf.compagnieInconnue'))
     ?? (enReserve ? null : t('pf.horsDUneReserve'))
-    ?? (enReserve?.compagnie === compagnie ? t('pf.dejaDeLaCompagnie') : null);
+    ?? (enReserve?.compagnie === compagnie ? t('pf.dejaDeLaCompagnie') : null)
+    ?? (enReserve?.heros.patron !== undefined || hommesDeMainDe(s, heroId).length ? t('pf.hommeDeMain.lie') : null);
 }
 
 /** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie`, avec sa bourse et ses possessions, qu'il
@@ -1072,10 +1074,12 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
   const idx = s.party.findIndex((h) => h.id === heroId);
   if (idx < 0) return;                                                    // l'ancien n'est plus là
   if (compositionRefusee(get, set, verdict.id === heroId ? null : refusDejaPlace(s, verdict.id))) return;
-  const copy = withBourseMoney(herosDeLEngagement(heros, get().forgerUnId, battleRng()), bourseOf(s.party[idx]), get().forgerUnId);
+  const bati = withBourseMoney(herosDeLEngagement(heros, get().forgerUnId, battleRng()), bourseOf(s.party[idx]), get().forgerUnId);
+  const patron = bati.id === heroId ? s.party[idx].patron : undefined;
+  const copy = patron === undefined ? bati : { ...bati, patron };
   const ownership = { ...s.net.ownership };
   delete ownership[heroId];
-  ownership[copy.id] = decidingSeat(s);
+  if (patron === undefined) ownership[copy.id] = decidingSeat(s);
   const rangs = rangsDuGroupe(s);
   const rang = rangs[heroId];
   delete rangs[heroId];
@@ -1083,6 +1087,43 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
   set({ party: s.party.map((h, i) => (i === idx ? copy : h)), net: { ...s.net, ownership, rangs } });
 }
 
+/** Raison du refus de lier le héros `heroId` au patron `patronId` (`null` : l'en délier) : composition close, héros ou
+ *  patron qui n'est pas placé (`placeDuHeros`), le héros lui-même, un patron qui a lui-même un patron ou un héros qui a
+ *  des Hommes de main (`hommesDeMainDe`), un patron d'une autre compagnie (`compagnieDeLaPlace`) ou d'un autre siège
+ *  (`siegeDuHeros`), un héros mort qu'on lierait, un lien inchangé ; `null` s'il se lie. Verdict UNIQUE de
+ *  `affecterAuPatron`. LDB 75 l.11, CRB 101 l.17 */
+export function refusDAffecterAuPatron(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe'>, heroId: string, patronId: string | null): string | null {
+  const place = placeDuHeros(s, heroId);
+  if (!place) return refusComposition(s) ?? t('pf.hommeDeMain.horsDesPlaces');
+  const { heros } = place;
+  if (patronId === null) return refusComposition(s) ?? (heros.patron === undefined ? t('pf.hommeDeMain.sansPatron') : null);
+  const duPatron = placeDuHeros(s, patronId);
+  return refusComposition(s)
+    ?? (duPatron ? null : t('pf.hommeDeMain.horsDesPlaces'))
+    ?? (patronId === heroId ? t('pf.hommeDeMain.soiMeme') : null)
+    ?? (heros.patron === patronId ? t('pf.hommeDeMain.dejaCePatron') : null)
+    ?? (duPatron!.heros.patron !== undefined ? t('pf.hommeDeMain.patronLie') : null)
+    ?? (hommesDeMainDe(s, heroId).length ? t('pf.hommeDeMain.aDesHommesDeMain') : null)
+    ?? (compagnieDeLaPlace(s, duPatron!) !== compagnieDeLaPlace(s, place) ? t('pf.hommeDeMain.autreCompagnie') : null)
+    ?? (siegeDuHeros(s.net, duPatron!.heros) !== siegeDuHeros(s.net, heros) ? t('pf.hommeDeMain.autreSiege') : null)
+    ?? (heros.dead ? t('pf.hommeDeMain.mort') : null);
+}
+
+/** Lie le héros `heroId` au patron `patronId` dont il devient l'Homme de main, ou l'en délie (`null`) ; refusé par
+ *  `refusDAffecterAuPatron`. Le siège du patron le tient (`siegeDuHeros`) : le lier retire son siège propre
+ *  (`net.ownership`), l'en délier lui rend celui de son patron. LDB 75 l.11, CRB 101 l.17 */
+export function affecterAuPatron(get: Get, set: Set, heroId: string, patronId: string | null): void {
+  if (compositionRefusee(get, set, refusDAffecterAuPatron(get(), heroId, patronId))) return;
+  const s = get();
+  const heros = garanti(placeDuHeros(s, heroId), heroId, 'héros placé').heros;
+  const ownership = { ...s.net.ownership };
+  if (patronId === null) ownership[heroId] = siegeDuHeros(s.net, heros);
+  else delete ownership[heroId];
+  set({
+    ...ecrireActeur(s, heroId, ({ patron: _ancien, ...h }) => (patronId === null ? h : { ...h, patron: patronId })),
+    net: { ...s.net, ownership },
+  });
+}
 
 /** Les cases de la fin de séance (`CorpsDesChoix`), cochées ou décochées par le siège du monde, parmi celles que l'état ouvre
  *  (`OUVERTS_DU_CHOIX`). */
@@ -1120,6 +1161,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     renvoyerLeHeros: (heroId) => renvoyerLeHeros(get, set, heroId),
     creerLaCompagnie: (label) => creerLaCompagnie(get, set, label),
     changerDeCompagnie: (herosPlaceId, compagnie) => changerDeCompagnie(get, set, herosPlaceId, compagnie),
+    affecterAuPatron: (herosPlaceId, patronId) => affecterAuPatron(get, set, herosPlaceId, patronId),
     engagerLeHeros: (heroId) => engagerLeHeros(get, set, heroId),
     mettreEnReserve: (heroId) => mettreEnReserve(get, set, heroId),
     installerLeMembre: (membreId, sceneId) => installerLeMembre(get, set, membreId, sceneId),

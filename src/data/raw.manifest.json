@@ -240,7 +240,7 @@
     "type": "raw.manifest",
     "label": "Hommes de main — la moitié des PX de leur Joueur",
     "ticket": "#4907",
-    "bloque": "LDB 75 l.11, CRB 101 l.17 : le lien de patron entre héros (lot B) et la moitié des PX (lot C, bloqué par #5223). L'homme de main est exclu de tout gain direct et reçoit ⌊N/2⌋ de chaque gain de N PX de son patron. Cérémonie à poser : ce qu'une bête achète avec ses PX (LDB 76 l.9) et quelles bêtes sont des Hommes de main. Le code qui cite LDB 75 l.11 aujourd'hui est celui de la bête-compagnon en rencontre (#4804), sans PX."
+    "bloque": "LDB 75 l.11, CRB 101 l.17 : le lien de patron et la dépense par le siège du patron sont au noyau (`Combatant.patron`, `affecterAuPatron`, `siegeDuHeros`) ; reste la moitié des PX (lot C, bloqué par #5223). L'homme de main est exclu de tout gain direct et reçoit ⌊N/2⌋ de chaque gain de N PX de son patron. Cérémonie à poser : ce qu'une bête achète avec ses PX (LDB 76 l.9) et quelles bêtes sont des Hommes de main."
   },
   {
     "id": "4e/economie#mercenaires-paie-au-statut-et-test-de-commandement",
