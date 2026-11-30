@@ -179,6 +179,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     entrerDansLaScene: (scene, combat) => {
       registerScene(scene);
       get().quitterLaScene(scene.id);
+      set({ screen: 'campaign' });
       if (combat) get().lancerLeCombat(...combat);
     },
   } satisfies FabriqueDuNoyau;
