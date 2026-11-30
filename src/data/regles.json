@@ -2926,7 +2926,8 @@
     },
     "source": {
       "book": "lustria",
-      "page": 207
+      "page": 207,
+      "note": "Lustria 84 l.23"
     }
   },
   {
@@ -2949,7 +2950,8 @@
     },
     "source": {
       "book": "lustria",
-      "page": 208
+      "page": 208,
+      "note": "Lustria 84 l.42"
     }
   },
   {
@@ -2972,7 +2974,8 @@
     },
     "source": {
       "book": "lustria",
-      "page": 209
+      "page": 209,
+      "note": "Lustria 85 l.27"
     }
   },
   {
@@ -2995,7 +2998,8 @@
     },
     "source": {
       "book": "lustria",
-      "page": 209
+      "page": 209,
+      "note": "Lustria 85 l.33"
     }
   },
   {
@@ -3018,7 +3022,8 @@
     },
     "source": {
       "book": "lustria",
-      "page": 209
+      "page": 209,
+      "note": "Lustria 85 l.39"
     }
   },
   {
@@ -3041,7 +3046,8 @@
     },
     "source": {
       "book": "lustria",
-      "page": 209
+      "page": 209,
+      "note": "Lustria 85 l.45"
     }
   },
   {
@@ -3064,7 +3070,8 @@
     },
     "source": {
       "book": "lustria",
-      "page": 209
+      "page": 209,
+      "note": "Lustria 85 l.51"
     }
   }
 ]

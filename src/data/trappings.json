@@ -18869,7 +18869,8 @@
     },
     "source": {
       "book": "lustria",
-      "page": 209
+      "page": 209,
+      "note": "Lustria 85 l.15"
     },
     "descRef": {
       "book": "lustria",
@@ -18904,10 +18905,11 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "price": "ND",
+    "price": null,
     "source": {
       "book": "lustria",
-      "page": 209
+      "page": 209,
+      "note": "Lustria 85 l.25"
     },
     "descRef": {
       "book": "lustria",
@@ -18949,7 +18951,8 @@
     },
     "source": {
       "book": "lustria",
-      "page": 209
+      "page": 209,
+      "note": "Lustria 85 l.16"
     },
     "descRef": {
       "book": "lustria",
@@ -18992,7 +18995,8 @@
     },
     "source": {
       "book": "lustria",
-      "page": 209
+      "page": 209,
+      "note": "Lustria 85 l.31"
     },
     "descRef": {
       "book": "lustria",
@@ -19035,7 +19039,8 @@
     },
     "source": {
       "book": "lustria",
-      "page": 209
+      "page": 209,
+      "note": "Lustria 85 l.17"
     },
     "descRef": {
       "book": "lustria",
@@ -19077,7 +19082,8 @@
     },
     "source": {
       "book": "lustria",
-      "page": 209
+      "page": 209,
+      "note": "Lustria 85 l.18"
     },
     "descRef": {
       "book": "lustria",
@@ -19119,7 +19125,8 @@
     },
     "source": {
       "book": "lustria",
-      "page": 209
+      "page": 209,
+      "note": "Lustria 85 l.19"
     },
     "descRef": {
       "book": "lustria",
@@ -19161,7 +19168,8 @@
     },
     "source": {
       "book": "lustria",
-      "page": 209
+      "page": 209,
+      "note": "Lustria 85 l.20"
     },
     "descRef": {
       "book": "lustria",
@@ -19203,7 +19211,8 @@
     },
     "source": {
       "book": "lustria",
-      "page": 209
+      "page": 209,
+      "note": "Lustria 85 l.21"
     },
     "descRef": {
       "book": "lustria",
