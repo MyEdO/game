@@ -8,6 +8,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { applyEffects, EFFECT_HANDLERS } from './combatEffects';
 import { finalizeBattle } from './combatFlow';
@@ -216,15 +217,6 @@ describe('l’adversaire de taverne garde sa fiche', () => {
   beforeEach(() => { setRule('jeux-de-taverne', true); });
   afterEach(() => { resetRule('jeux-de-taverne'); });
 
-  /** Pose le DR de chaque rangée de la manche ouverte, puis la clôt. */
-  function poseManche(sl: number): void {
-    const pc = s().pendingCascade!;
-    const band = pc.participants[0];
-    const rows = band.participants!.map((r) => ({ ...r, result: { roll: sl >= 0 ? 11 : 99, target: r.target!, sl, success: sl >= 0 } }));
-    banc.setState({ pendingCascade: { ...pc, participants: [{ ...band, participants: rows }] } });
-    s().jetValider('cascade');
-  }
-
   it('Lutte : l’Exténué de l’attrition touche la sœur et lui reste (NADJ 16 l.34)', () => {
     const [a] = tousLesHerosDeScenario(idsDeTest) as Combatant[];
     banc.setState({ party: [a], battle: null, pendingCascade: null, journal: [] });
@@ -232,7 +224,7 @@ describe('l’adversaire de taverne garde sa fiche', () => {
     s().jouerALaTaverne(a.id, { gameId: LUTTE.id, opponent: { kind: 'pnj', id: 'soeur' } });
     const be = bonus(soeur().characteristics.endurance);
     // Aucun camp n'approche des 10 DR : chaque manche passe sans vainqueur.
-    for (let manche = 1; manche <= be; manche++) poseManche(-6);
+    for (let manche = 1; manche <= be; manche++) avanceEtapeCascade(s, () => 95);
     expect(hasCondition(soeur(), COND.extenue)).toBe(true);
   });
 
