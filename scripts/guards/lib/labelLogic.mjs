@@ -962,8 +962,8 @@ export function estDansLeCorpus(rel) {
 /** COUTURES LÉGITIMES — `fichier#déclaration#règle` (fichier relatif à `src/`, déclaration de PREMIER
  *  NIVEAU qui porte le site, `declarationQuiPorte`) → justification. Une clé désigne UN site : si
  *  plusieurs sites d'un fichier la portent, aucun n'est couture. N'y entrent que la couture
- *  de chargement et de saisie de `src/data/index.ts` (#909) et le parseur de saisie « format livre » de
- *  l'éditeur (`src/data/refFormatLivre.ts`) ; chacune a son test de légitimité (`label-logic-guard.test.ts`,
+ *  de chargement et de saisie de `src/data/index.ts` (#909) et les deux porteurs du format livre, la façade
+ *  `src/data/refFormatLivre.ts` et la grammaire `src/data/schemas/catalogue/refFormatLivre.ts` ; chacune a son test de légitimité (`label-logic-guard.test.ts`,
  *  « coutures légitimes »), qui juge le SITE par la déclaration qui le porte. Une DETTE n'y entre
  *  jamais : elle va au stock `DETTES_DE_LIBELLE`, avec son ticket. */
 export const RATCHET_EXCEPTIONS = {
@@ -974,7 +974,7 @@ export const RATCHET_EXCEPTIONS = {
     'Le libellé saisi de Compétence rend un id (#5079).',
   'data/index.ts#talentIdByLabel#face-donnee-string':
     'Le libellé saisi de Talent rend un id (#5079).',
-  'data/refFormatLivre.ts#saisieAuChoix#face-affichage-identite':
+  'data/schemas/catalogue/refFormatLivre.ts#saisieAuChoix#face-affichage-identite':
     '(b) Parseur de SAISIE « format livre » (invariant 1, « aider à la saisie »), même régime que `specIdOf` : la ' +
     'saisie « (Au choix) » se reconnaît au mot que l’affichage compose (`ref.motAuChoix`) ; elle rend `choix`.',
   'data/index.ts#specDeRefByLabel#face-affichage-identite':
@@ -988,7 +988,7 @@ export const RATCHET_EXCEPTIONS = {
     'Parseur de SAISIE « format livre » : le nom de Talent saisi retrouve son id (`talentIdByLabel`, #909).',
   'data/refFormatLivre.ts#idDeTraitSaisi#label-entity-resolver-call':
     'Parseur de SAISIE « format livre » : le nom de Trait saisi retrouve son id (`traitIdByLabel`, #909).',
-  'data/refFormatLivre.ts#parseQuality#label-entity-resolver-call':
+  'data/refFormatLivre.ts#idDeQualiteSaisie#label-entity-resolver-call':
     'Parseur de SAISIE « format livre » : le nom de qualité saisi retrouve son id (`qualityIdByLabel`, #3691).',
   'data/refFormatLivre.ts#argDeTraitSaisi#label-entity-resolver-call':
     'Parseur de SAISIE « format livre » : l’argument saisi d’un Trait à registre retrouve son id (`specIdByLabel`, #909).',

@@ -5,12 +5,14 @@
  */
 import { describe, it, expect } from 'vitest';
 import type { Combatant, Weapon } from './types';
-import type { CreatureData } from '../data';
-import { idDeFixture } from '../data/idDeFixture.testkit';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { mutationById } from '../data/schemas/catalogue/mutations';
+import type { CreatureData } from '../data/schemas/creatures.types';
 import type { TraitInstance } from './statEntry';
 import { creatureToCombatant, spawnEnemy } from '../noyau/monde/spawn';
-import { findSpellById } from '../data';
-import { mutationById } from '../data/mutations';
+import { bypassedAP, sourcesDArmureA } from './armourBypass';
+import { combattantDeTest } from './combattantDeTest.testkit';
 import { attachMutation } from './corruption';
 import { idsDeTest } from './idsDeTest.testkit';
 import { makeRNG } from './dice';
@@ -23,14 +25,67 @@ import { domainMissileMods } from './domainAttributes';
 import { effectiveArmourAt, bonus } from './characteristics';
 import { armourCastDRPenalty } from './magic';
 
+const source = { book: 'livre-de-base', page: 338 } as const;
+const reglesDIncantation = [
+  {
+    id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation révisée', group: 'Magie',
+    ref: 'VDM 02 l.5-7', kind: 'flag', default: false,
+  },
+] as const;
+const cat = catalogueDeTest({
+  'traits.json': [
+    {
+      id: 'armure', type: 'traits', label: 'Armure', desc: 'Trait de la fixture.', source,
+      parLocalisation: true, indice: { label: 'Indice' }, specsOpen: true, standard: true,
+    },
+  ],
+  'domains.json': [
+    { id: 'cieux', type: 'domains', label: 'Cieux', source: { ...source, page: 48 }, missile: { bypass: 'metal' } },
+  ],
+  'talents.json': [
+    {
+      id: 'magie-des-arcanes', type: 'talents', label: 'Magie des Arcanes', desc: 'Talent de la fixture.',
+      max: 1, test: null, source: { ...source, page: 140 }, combat: { castingKind: 'arcane' }, specsSource: 'arcaneDomains',
+    },
+  ],
+  'reglesOptionnelles.json': reglesDIncantation,
+  'mutations.json': [
+    {
+      id: 'ecailles-epineuses', type: 'mutations', label: 'Écailles épineuses', desc: 'Mutation de la fixture.',
+      kind: 'physique', source: { ...source, page: 184 }, passive: [{ op: 'ap', amount: 1, noDeviation: true }],
+    },
+  ],
+  'trappings.json': [
+    {
+      id: 'chemise-de-mailles', type: 'trappings', label: 'Chemise de mailles', categorie: 'armor',
+      subType: { id: 'mailles' }, loc: 'Corps', pa: 2, qualities: [{ id: 'flexible' }],
+      availability: null, price: null,
+      source: { ...source, page: 300 },
+    },
+  ],
+  'spells.json': [
+    {
+      id: 'putrefaction', type: 'spells', label: 'Putréfaction', desc: 'Sort de la fixture.',
+      family: 'mineure', ecole: 'Magie mineure', subType: null, cn: 0, source: { ...source, page: 241 },
+      range: { kind: 'distance', value: 1, unit: 'm' }, target: { kind: 'special', text: 'Spécial' }, duration: { kind: 'instant' },
+      effects: { kind: 'sequence', etapes: [
+        { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'damageArmour', material: 'cuir' }] } },
+      ] },
+    },
+  ],
+});
+const trapping = (id: string) => entreeDe('trappings', id, cat);
+
 /** Profil de créature de fixture : seules ses Caractéristiques, ses Traits et ses Talents comptent ici. */
-const profil = (armure?: TraitInstance, talents: CreatureData['talents'] = []): Combatant =>
-  creatureToCombatant({
-    id: idDeFixture('creature', 'fixture'), type: 'creatures', label: 'Fixture', title: null, folder: null,
+const creature = (armure?: TraitInstance, talents: CreatureData['talents'] = []): CreatureData => ({
+    id: 'ours', type: 'creatures', label: 'Fixture', title: null, folder: null,
     char: { M: 4, 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 40, sociabilite: 30, B: 15 },
     traits: armure ? [armure] : [], optionals: [], skills: [], talents, trappings: [], spells: [],
     source: { book: 'livre-de-base', page: 0 }, appearance: { species: 'humains-reiklander' },
-  }, 'fixture', { x: 0, y: 0 });
+});
+
+const profil = (armure?: TraitInstance, talents: CreatureData['talents'] = []): Combatant =>
+  creatureToCombatant(creature(armure, talents), 'fixture', { x: 0, y: 0 });
 
 const arme = (perforante: boolean): Weapon =>
   ({ label: 'W', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: perforante ? [{ id: 'perforante' }] : [] } as unknown as Weapon);
@@ -64,12 +119,12 @@ describe('Perforante contre l’Armure du Trait (LDB 62 l.270)', () => {
 describe('Projectile du Domaine des Cieux contre l’Armure du Trait (LDB 48 l.106)', () => {
   it('les PA de métal du Trait sont ignorés', () => {
     const sergent = profil(MAILLES);
-    expect(domainMissileMods(sergent, { domainId: { id: 'cieux' } }, 'corps', effectiveArmourAt(sergent, 'corps'))).toEqual({ apIgnored: 2, bonusDamage: 0 });
+    expect(domainMissileMods(sergent, { domainId: { id: 'cieux' } }, 'corps', effectiveArmourAt(sergent, 'corps'), cat)).toEqual({ apIgnored: 2, bonusDamage: 0 });
   });
   it('la peau et la matière inconnue ne sont pas ignorées', () => {
     for (const armure of [PEAU, SANS_MATIERE]) {
       const c = profil(armure);
-      expect(domainMissileMods(c, { domainId: { id: 'cieux' } }, 'corps', effectiveArmourAt(c, 'corps')).apIgnored).toBe(0);
+      expect(domainMissileMods(c, { domainId: { id: 'cieux' } }, 'corps', effectiveArmourAt(c, 'corps'), cat).apIgnored).toBe(0);
     }
   });
 });
@@ -77,23 +132,23 @@ describe('Projectile du Domaine des Cieux contre l’Armure du Trait (LDB 48 l.1
 describe('Repousser les Vents : le Trait Armure d’une matière d’armure est une armure portée (LDB 46 l.150-152)', () => {
   const sorcier = (spec: string): CreatureData['talents'] => [{ id: 'magie-des-arcanes', spec } as never];
   it('un PNJ à Trait Armure de métal subit −1 DR par PA', () => {
-    expect(armourCastDRPenalty(profil(MAILLES, sorcier('feu')))).toBe(2);
+    expect(armourCastDRPenalty(profil(MAILLES, sorcier('feu')), undefined, cat)).toBe(2);
   });
   it('Magie des Arcanes (Métal) ignore le métal du Trait', () => {
-    expect(armourCastDRPenalty(profil(MAILLES, sorcier('metal')))).toBe(0);
+    expect(armourCastDRPenalty(profil(MAILLES, sorcier('metal')), undefined, cat)).toBe(0);
   });
   it('la peau et la matière inconnue ne sont pas une armure portée', () => {
-    expect(armourCastDRPenalty(profil(PEAU, sorcier('feu')))).toBe(0);
-    expect(armourCastDRPenalty(profil(SANS_MATIERE, sorcier('feu')))).toBe(0);
+    expect(armourCastDRPenalty(profil(PEAU, sorcier('feu')), undefined, cat)).toBe(0);
+    expect(armourCastDRPenalty(profil(SANS_MATIERE, sorcier('feu')), undefined, cat)).toBe(0);
   });
 });
 
 
 describe('usure de l’Armure de Trait (LDB 63 l.19, LDB 85 l.39)', () => {
-  const ctx = () => ({ idNeuf: idsDeTest, rng: makeRNG(1) });
+  const ctx = () => ({ idNeuf: idsDeTest, rng: makeRNG(1), catalogue: cat });
 
   it('l’ours conserve son PA de peau à l’octroi d’une arme, puis perd durablement le PA de la localisation usée', () => {
-    const ours = spawnEnemy({ ref: 'ours' }, 'ours', undefined);
+    const ours = spawnEnemy({ presetId: 'ours-fixture', presetCreature: creature({ ...PEAU, value: 1 }) }, 'ours', undefined);
     expect(effectiveArmourAt(ours, 'corps')).toBe(1);
     applyOps(ours, [{ op: 'grantNaturalWeapon', label: 'Morsure', damage: 2 }], ctx());
     expect(effectiveArmourAt(ours, 'corps')).toBe(1);
@@ -106,7 +161,7 @@ describe('usure de l’Armure de Trait (LDB 63 l.19, LDB 85 l.39)', () => {
 
   it('la Déviation sacrifie le PA du Trait avant les Écailles épineuses hors Déviation', () => {
     const c = profil();
-    attachMutation(c, mutationById('ecailles-epineuses')!, makeRNG(1));
+    attachMutation(c, mutationById('ecailles-epineuses', cat)!, makeRNG(1), cat);
     recomputeLoadout(c);
     applyOps(c, [{ op: 'grantTrait', trait: { id: 'armure', value: 1, matiere: 'peau' } }], ctx());
     expect(effectiveArmourAt(c, 'corps')).toBe(2);
@@ -123,7 +178,7 @@ describe('usure de l’Armure de Trait (LDB 63 l.19, LDB 85 l.39)', () => {
 
   it('Perforante ignore la peau octroyée et un seul PA de maille, puis l’octroi expire', () => {
     const c = profil();
-    c.items = [{ ...itemFromTrappingById('chemise-de-mailles', idsDeTest)!, equipped: true }];
+    c.items = [{ ...itemFromTrappingById('chemise-de-mailles', idsDeTest, trapping)!, equipped: true }];
     recomputeLoadout(c);
     applyOps(c, [{ op: 'grantTrait', trait: PEAU, durationRounds: 1 }], ctx());
     expect(effectiveArmourAt(c, 'corps')).toBe(4);
@@ -137,16 +192,63 @@ describe('usure de l’Armure de Trait (LDB 63 l.19, LDB 85 l.39)', () => {
 
   it('la Putréfaction use le cuir à une Localisation et réduit durablement la pénalité d’incantation', () => {
     const c = profil({ ...MAILLES, matiere: 'leather' });
-    const sort = findSpellById('putrefaction')!;
+    const sort = entreeDe('spells', 'putrefaction', cat)!;
     const ops = spellOps(sort.effects, 'target');
-    expect(armourCastDRPenalty(c)).toBe(2);
+    expect(armourCastDRPenalty(c, undefined, cat)).toBe(2);
 
     applyOps(c, ops, ctx());
     expect(effectiveArmourAt(c, 'corps')).toBe(1);
     expect(effectiveArmourAt(c, 'tete')).toBe(0);
-    expect(armourCastDRPenalty(c)).toBe(1);
+    expect(armourCastDRPenalty(c, undefined, cat)).toBe(1);
     recomputeLoadout(c);
-    expect(armourCastDRPenalty(c)).toBe(1);
+    expect(armourCastDRPenalty(c, undefined, cat)).toBe(1);
     expect(effectiveArmourAt(c, 'corps')).toBe(1);
   });
+});
+
+
+it('résout la matière de la pièce et le Trait Armure dans le catalogue reçu', () => {
+  const groupe = { id: 'groupe-armure-prive', type: 'weaponGroups', label: 'Groupe privé', kind: 'armour', couche: 1, source } as const;
+  const trait = {
+    id: 'trait-armure-prive', type: 'traits', label: 'Trait privé', desc: 'Trait de la fixture.',
+    source, indice: { label: 'Indice' },
+  } as const;
+  const livreCommun = { 'reglesOptionnelles.json': reglesDIncantation };
+  const a = catalogueDeTest({
+    ...livreCommun,
+    'weaponGroups.json': [{ ...groupe, material: 'metal' }],
+    'traits.json': [{ ...trait, parLocalisation: true }],
+  });
+  const b = catalogueDeTest({
+    ...livreCommun,
+    'weaponGroups.json': [{ ...groupe, material: 'leather' }],
+    'traits.json': [trait],
+  });
+  const porteur = combattantDeTest({
+    items: [{
+      uid: 'piece-de-test', label: 'Pièce de test', kind: 'armor', subType: groupe.id, pa: 2, locs: ['corps'],
+      enc: 0, equipped: true, qualities: [],
+    }],
+    traits: [{ id: trait.id, value: 3, matiere: 'peau' }],
+  });
+
+  function lire(catalogue: Catalogue) {
+    return {
+      sources: sourcesDArmureA(porteur, 'corps', catalogue),
+      metal: bypassedAP(porteur, 'corps', 'metal', 5, catalogue),
+      nonMetal: bypassedAP(porteur, 'corps', 'nonMetal', 5, catalogue),
+    };
+  }
+
+  const premier = {
+    sources: [{ pa: 2, matiere: 'metal', portee: true }, { pa: 3, matiere: 'peau', portee: false }],
+    metal: 2,
+    nonMetal: 3,
+  };
+  expect(lire(a)).toEqual(premier);
+  expect(lire(b)).toEqual({ sources: [{ pa: 2, matiere: 'leather', portee: true }], metal: 0, nonMetal: 2 });
+  expect(lire(a)).toEqual(premier);
+
+  const incantateur = combattantDeTest({ traits: [{ id: trait.id, value: 3, matiere: 'leather' }] });
+  expect([a, b, a].map((catalogue) => armourCastDRPenalty(incantateur, undefined, catalogue))).toEqual([3, 0, 3]);
 });

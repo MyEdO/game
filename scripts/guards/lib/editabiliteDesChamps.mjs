@@ -121,8 +121,8 @@ const ENTREE_GODOT = { fichier: `${PONT}/pont.ts`, methode: 'editer' };
 
 /** Le chemin d'écriture de l'AUTEUR : le pont Godot et le modèle de vue commun des hôtes (`src/hote/`), les modules
  *  d'édition du noyau (`src/noyau/*Edit*.ts`, dont `sceneEdit.ts` et ses lectures `sceneEditLecture.ts`), la session,
- *  le pointeur et l'historique de l'éditeur (`src/noyau/edition/`, #3508) et le parseur de saisie « format livre »
- *  (`src/data/refFormatLivre.ts`). Une écriture qui y vit ne crédite QUE si sa fonction porteuse est ATTEINTE par une
+ *  le pointeur et l'historique de l'éditeur (`src/noyau/edition/`, #3508).
+ *  Une écriture qui y vit ne crédite QUE si sa fonction porteuse est ATTEINTE par une
  *  chaîne d'appels partant d'`ENTREE_GODOT`. Une définition, fût-elle exportée, testée et ré-exportée par l'éditeur, ne
  *  crédite rien : `Scene.flags` ← `setSceneFlags`, exportée, testée et appelée par AUCUN geste d'édition, est
  *  précisément le défaut de #841 — le travail s'arrête à la porte de l'éditeur. */
@@ -131,7 +131,6 @@ const AUTHOR_PATH = [
   sous(DOSSIER_HOTE),
   (rel) => path.posix.dirname(norm(rel)) === dossierDe('noyau') && /Edit[^/]*\.ts$/.test(rel),
   sous(`${dossierDe('noyau')}/edition`),
-  (rel) => norm(rel) === `${dossierDe('data')}/refFormatLivre.ts`,
 ];
 
 /** Fichiers qui n'écrivent QUE via le pipeline : compilateur d'authoring, scènes en dur.

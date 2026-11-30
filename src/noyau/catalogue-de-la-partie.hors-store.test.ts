@@ -5,7 +5,7 @@
  * lues par le moteur (`rule`), le catalogue du processus (`catalogueDuProcessus`) et les mémos clés sur les règles
  * suivent la partie branchée.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
 import { creerPartie, etatInitialDuJeu } from './index';
 import { resetRule, rule, setRule, type RegleOptionnelleId } from '../engine/policy';
 import { findTrappingEnVente, trappingsInstanciables } from '../data';
@@ -15,6 +15,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { datasetArray, resetData, setDataset } from '../data/overrides';
 import { idDeFixture } from '../data/idDeFixture.testkit';
+import { emptyNarratif } from './monde/campaignNarratif';
+import { objetDuNarratif, objetInstanciableDuNarratif } from './monde/resolveursDuNarratif';
 
 /** Une règle booléenne de fixture, déclarée par la suite. */
 const REGLE_DE_FIXTURE: NonNullable<LivreDeTest['reglesOptionnelles.json']>[number] = {
@@ -107,6 +109,26 @@ describe('le catalogue de la partie', () => {
     } finally {
       resetRule('armure-regles-rapides');
     }
+  });
+
+  it('les résolveurs narratifs sans catalogue suivent les écritures au seam', () => {
+    const original = [...datasetArray('trappings')];
+    onTestFinished(() => setDataset('trappings', original));
+
+    const id = 'objet-prive-du-repli-narratif';
+    const label = 'Objet privé du repli narratif';
+    const resoudre = objetDuNarratif(null);
+    const resoudreInstanciable = objetInstanciableDuNarratif(emptyNarratif());
+    const libelles = () => [resoudre(id)?.label, resoudreInstanciable(id)?.label];
+
+    expect(libelles()).toEqual([undefined, undefined]);
+    setDataset('trappings', [...original, {
+      id, label, categorie: 'trapping', subType: null,
+      availability: null, price: null, qualities: [], source: { book: 'livre-de-base', page: 1 },
+    }]);
+    expect(libelles()).toEqual([label, label]);
+    setDataset('trappings', original);
+    expect(libelles()).toEqual([undefined, undefined]);
   });
 
   it('`recomposer` remplace le catalogue par celui reçu', () => {
