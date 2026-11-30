@@ -56,8 +56,8 @@ import { CACHE, lireDuDisque, RANG_SETUP, RANG_TOOLCHAIN, depuisDTO } from './pe
 
 const RACINE = fileURLToPath(new URL('../..', import.meta.url))
 
-/** #2400 */
-const BUDGET_LOCAL_S = 180
+/** #2400, #5041 */
+const BUDGET_LOCAL_S = 0
 
 /** Les signaux d'un test d'import, du plus fort au plus faible (#2400) : il importe par NOM un export
  *  touché (`symbole`), il importe le module sans symbole touché (`module`), le reste. */

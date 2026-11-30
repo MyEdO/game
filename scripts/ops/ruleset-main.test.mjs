@@ -14,7 +14,7 @@ import {
   REQUETE_DE_FILE, corpsDuRuleset, ciALaRef, entreesDeFile, executer, refDe, refusDeFile, refusDeFileOccupee, refusDeRefLocale, refusGh,
 } from './ruleset-main.mjs'
 import {
-  JOB_DE_BRANCHE, SI_DE_COURSE, TIMEOUT_JOB_MINUTES, blocsDeJobs, contextesDuJob, contextesRequis, jobsCi, jobsRequis, matriceDe,
+  JOB_DE_BRANCHE, SI_DE_COURSE, TIMEOUT_JOB_MINUTES, courseDuJob, blocsDeJobs, contextesDuJob, contextesRequis, jobsCi, jobsRequis, matriceDe,
 } from '../gates/gatesDeCi.mjs'
 import { declencheursDe, stepsDu } from '../gates/workflowsDuDepot.mjs'
 import { gabaritDeDepot } from '../guards/lib/depotGabarit.mjs'
@@ -219,10 +219,10 @@ test('aucun job de `ci.yml` n’est sautable : ni `if:` ni `needs:` de niveau jo
 // #3412 : un job saute ses gates hors de sa course parce que son checkout et son prologue y sont sautés.
 // Une condition fausse sur l'un d'eux rend des checks requis VERTS VIDES, sur la file ou sur la branche.
 const ecartsDeCourse = (jobs) => jobs.flatMap(({ job, texte }) => {
-  const attendue = SI_DE_COURSE[job === JOB_DE_BRANCHE ? 'branche' : 'file']
+  const attendue = SI_DE_COURSE[courseDuJob(job)]
   const [checkout, prologue] = stepsDu(texte)
   return [['checkout', checkout], ['prologue', prologue]]
-    .filter(([, step]) => step?.si !== attendue)
+    .filter(([, step]) => !step || step.si !== attendue)
     .map(([nom, step]) => `${job} / ${nom} : \`if: ${step?.si ?? '(absent)'}\``)
 })
 
@@ -231,12 +231,14 @@ test('le checkout et le prologue de chaque job de `ci.yml` portent EXACTEMENT la
   assert.deepEqual(ecartsDeCourse(JOBS), [])
 })
 
-test('une course INVERSÉE sur un job de file, ou une condition absente, est un écart nommé', () => {
+test('une course INVERSÉE sur un job de file, une condition absente, ou une course restreinte sur un job des deux courses, est un écart nommé', () => {
   const texte = readFileSync(join(RACINE, '.github/workflows/ci.yml'), 'utf8')
   const inverse = texte.replace(/(\n {2}docs:\n[\s\S]*?)merge_group/, '$1push')
   assert.deepEqual(ecartsDeCourse(blocsDeJobs({ texte: inverse })), [`docs / checkout : \`if: ${SI_DE_COURSE.branche}\``])
   const sans = texte.replace(`      - id: prologue\n        if: ${SI_DE_COURSE.branche}\n`, '      - id: prologue\n')
   assert.deepEqual(ecartsDeCourse(blocsDeJobs({ texte: sans })), [`${JOB_DE_BRANCHE} / prologue : \`if: (absent)\``])
+  const restreint = texte.replace(/(\n {2}suite:\n[\s\S]*?) {6}- uses: actions\/checkout@v4\n/, `$1      - if: ${SI_DE_COURSE.file}\n        uses: actions/checkout@v4\n`)
+  assert.deepEqual(ecartsDeCourse(blocsDeJobs({ texte: restreint })), [`suite / checkout : \`if: ${SI_DE_COURSE.file}\``])
 })
 
 test(`chaque job de ci.yml porte \`timeout-minutes: ${TIMEOUT_JOB_MINUTES}\` au niveau JOB`, () => {

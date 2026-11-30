@@ -59,16 +59,24 @@ export const CI_SEULEMENT = {
     'tout autre navigateur et nomme celui qu’il attend',
 }
 
-/** Le job de `ci.yml` qui joue la course de BRANCHE (#3412, en tête de `ci.yml`) ; tous les autres jouent la
- *  course de FILE. */
+/** Le job de `ci.yml` qui joue la course de BRANCHE seule (#3412, en tête de `ci.yml`). */
 export const JOB_DE_BRANCHE = 'branche'
 
+/** Les jobs de `ci.yml` que jouent les DEUX courses (#5041, en tête de `ci.yml`). Les jobs absents d'ici et
+ *  autres que `JOB_DE_BRANCHE` jouent la course de FILE seule. */
+export const JOBS_DES_DEUX_COURSES = Object.freeze(['suite'])
+
 /** Condition d'événement EXACTE du checkout et du prologue d'un job de `ci.yml`, par course (#3412) : hors de
- *  sa course, le job saute tous ses steps et rend « Success ». Garde : `scripts/ops/ruleset-main.test.mjs`. */
+ *  sa course, le job saute tous ses steps et rend « Success » ; `null`, aucune condition. Garde :
+ *  `scripts/ops/ruleset-main.test.mjs`. */
 export const SI_DE_COURSE = Object.freeze({
   branche: "${{ github.event_name == 'push' }}",
   file: "${{ github.event_name == 'merge_group' }}",
+  deux: null,
 })
+
+/** La course (clé de `SI_DE_COURSE`) du job `job` de `ci.yml`. PURE. */
+export const courseDuJob = (job) => job === JOB_DE_BRANCHE ? 'branche' : JOBS_DES_DEUX_COURSES.includes(job) ? 'deux' : 'file'
 
 /**
  * Jobs de `ci.yml` dont les steps ne se rejouent PAS localement, avec leur raison. Nominatif : un
