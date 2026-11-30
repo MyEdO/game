@@ -154,6 +154,9 @@ export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDe
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix | FaitDObjet;
 
+/** Un bien entré : un objet reçu ou de l'argent gagné. */
+export const estUnGain = (f: FaitApplique): boolean => f.genre === 'acquisition' || (f.genre === 'argent' && f.valeur > 0);
+
 /** Le fait d'objet `issue` sur l'objet `objet` de `cible`. */
 export const faitDObjet = (cible: Pick<Combatant, 'id' | 'kind'>, objet: FaitDObjet['objet'], issue: IssueDObjet): FaitDObjet =>
   ({ genre: 'objet', cible: cible.id, camp: campOf(cible), objet, valeur: issue === 'usee' || issue === 'brisee' ? -1 : 0, issue });

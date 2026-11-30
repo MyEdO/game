@@ -9,7 +9,7 @@ import { DATASET_DE_LA_CATEGORIE, type CleDeDataset } from '../data/schemas/_cle
 import { memoParVersion } from '../data/versionDataset';
 import { activityById, travelActivitySpec, type ActivityDef, type TravelActivitySpec } from '../engine/activities';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { faitsDe, type Applique } from '../engine/faits';
+import { estUnGain, faitsDe, type Applique } from '../engine/faits';
 import { entreeDeDonnee } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { findTableEntry, tableOuverte } from '../engine/tables';
@@ -115,7 +115,7 @@ function resoudreLaFouille(
   set({ party: [...get().party] });
   const enCours = garanti(rangeeEnCours(get()), def.id, 'site de la fouille');
   const faits = faitsDe(applique);
-  if (!enCours.rangee.repetable && faits.some((f) => f.genre === 'acquisition' || f.genre === 'argent')) {
+  if (!enCours.rangee.repetable && faits.some(estUnGain)) {
     set({ site: { ...enCours.etat, closes: [...enCours.etat.closes, def.id] } });
   }
   const flags = get().flags;
