@@ -70,13 +70,6 @@ export const LEGACY_VOCAB_SITES = [
     date: "2026-08-23",
   },
   {
-    fichier: "src/noyau/shipwreck.ts",
-    motif: "legacy",
-    ancre: "MDG 13 l.674 « corps et biens ») ; sans correspondance, la purge legacy `vessel:null` ci-dessus reste",
-    lot: "L1b #1467 / L5",
-    date: "2026-08-23",
-  },
-  {
     fichier: "src/data/aa-base-weapons.test.ts",
     motif: "désormais",
     ancre: "Cimeterre/Dague ballock (#563 Lot 2) : l'ancre porte désormais le folio de la PROSE (90, règle 5),",
