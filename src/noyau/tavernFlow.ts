@@ -37,7 +37,7 @@ import { resolveOpposed, isDoubleRoll, evaluateTest, evaluateCombinedTest, estJe
 import { isDrunk } from '../engine/drunkenness';
 import { hasCondition } from '../engine/conditions';
 import { applyOps, avantageDeCampSansFiche } from '../engine/ops';
-import { testValue, type TestDesigne } from '../engine/skills';
+import { peutTenter, refusNePeutTenter, testValue, type TestDesigne } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { advantageCap, advantageCapFor } from '../engine/advantage';
@@ -117,7 +117,8 @@ import type { RNG } from '../engine/dice';
 import { actorIn } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
-import { pnjAuProfil, sceneNpc } from './monde/sceneNpc';
+import { acteurOuPnjDeScene, ficheDuPnjDeScene, pnjAuProfil, sceneNpc } from './monde/sceneNpc';
+import { garderLesFichesDesPnj } from './combatPlacement';
 import type { TrappingResolver } from '../engine/items';
 import { objetDuNarratif, presetDuNarratif, type ResolveurDePreset } from './monde/resolveursDuNarratif';
 import type { Scene } from './monde/scene';
@@ -135,7 +136,7 @@ import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 /**
  * Adversaire d'une partie — TROIS formes, chacune JOUE une fiche (`tavernGameValue`) :
  *  · `heros` : un compagnon du groupe ;
- *  · `pnj` : un PNJ de la SCÈNE (`sceneNpc`) — `NADJ 04 l.72`, `EDO 01 l.200` ;
+ *  · `pnj` : un PNJ de la SCÈNE (`ficheDuPnjDeScene`) — `NADJ 04 l.72`, `EDO 01 l.200` ;
  *  · `profil` : un habitué sans entité de scène, au profil standard choisi (`pnjAuProfil`, `LDB 77 l.7`).
  */
 export type TavernOpponent =
@@ -189,8 +190,7 @@ export function tavernGameValue(hero: Combatant, game: TavernGame): number {
  *  SOURCE UNIQUE — sans elle, un site lirait `party` seul et le PNJ à fiche redeviendrait anonyme. */
 function tavernActor(get: Get<Jeu>, id: string | undefined): Combatant | undefined {
   if (!id) return undefined;
-  const s = get();
-  return actorIn(s, id) ?? sceneNpc(s.scene, id, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif));
+  return acteurOuPnjDeScene(get(), id);
 }
 
 /**
@@ -326,7 +326,8 @@ export interface TavernPayload {
   side?: string;
   /** TEST COMBINÉ : marques, échecs de seconde lecture, effacements, rang du tour (Cerevis l.90). */
   combined?: TavernCombinedState;
-  /** Fiche d'un vis-à-vis hors du groupe, tenue pendant le Test combiné. */
+  /** Fiche de l'habitué sans entité de scène (`pnjAuProfil`), tenue pendant le Test combiné ; un PNJ de scène garde la
+   *  sienne au registre (`garderLesFichesDesPnj`). */
   ficheAdverseDeLaPartie?: Combatant;
   /** SPÉCIAUX de chaque siège à fiche, par id de fiche, figés à l'ouverture (`specialsApplicables`,
    *  NADJ 16 l.82). Un siège absent n'en a aucun. */
@@ -449,13 +450,14 @@ function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie): Partie
   const refusDuVisAVis = refusDAdversaire(s, game.id, challenger.id, opp.kind, opp.id);
   if (refusDuVisAVis) return { refus: refusDuVisAVis };
   const opponentActor = opp.kind === 'heros' ? s.party.find((h) => h.id === opp.id && h.id !== challenger.id)
-    : opp.kind === 'pnj' ? sceneNpc(s.scene, opp.id, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif))
+    : opp.kind === 'pnj' ? ficheDuPnjDeScene(s, opp.id)
       : pnjAuProfil(opp.id, HABITUE);
   if (!!game.team !== (opts.allyProfil !== undefined)) {
     return { refus: t(game.team ? 'tavern.equipeSansCoequipier' : 'tavern.coequipierHorsEquipe', { jeu: game.label }) };
   }
   const allie = opts.allyProfil === undefined ? undefined : pnjAuProfil(opts.allyProfil, HABITUE);
   if (!opponentActor) return { refus: t('tavern.adversaireAbsent', { jeu: game.label }) };
+  if (!peutTenter(opponentActor)) return { refus: refusNePeutTenter(opponentActor, { action: game.label }) };
   if (opts.allyProfil !== undefined && !allie) return { refus: t('tavern.coequipierSansProfil', { jeu: game.label, profil: opts.allyProfil }) };
   // MISE : celle d'un jeu de POT (« chaque joueur ajoute une mise égale au pot », l.17), qui sort de la
   // bourse du CHALLENGER (il paie s'il perd, encaisse s'il gagne) : plafonnée à SA bourse.
@@ -502,7 +504,7 @@ export function jouerALaTaverne(get: Get, set: Set, heroId: string, opts: Reglag
     chargeUtile: {
       gameId: game.id, challengerId: challenger.id, opponentValue, opponentName,
       ...(opponentId ? { opponentId } : {}), stakeBrass,
-      ...(game.combined && opp.kind !== 'heros' ? { ficheAdverseDeLaPartie: opponentActor } : {}),
+      ...(game.combined && opp.kind === 'profil' ? { ficheAdverseDeLaPartie: opponentActor } : {}),
       ...(allie ? { allyValue: tavernGameValue(allie, game) } : {}),
       ...(Object.keys(specials).length ? { specials } : {}),
       ...(game.pot
@@ -610,7 +612,7 @@ function optionOf(game: TavernGame, choix: number | undefined): TavernOption {
 }
 
 /** Le PORTEUR de l'Avantage d'un siège : sa fiche quand la séquence la suit (`actorIn`), sinon le
- *  point que son camp porte (`TavernPayload.advantage`) — un PNJ de scène (`sceneNpc`) ou un habitué
+ *  point que son camp porte (`TavernPayload.advantage`) — un PNJ de scène (`ficheDuPnjDeScene`) ou un habitué
  *  n'a pas de fiche suivie. */
 function porteurDAvantage(get: Get, p: TavernPayload, h: Combatant | undefined, camp: CampDeTaverne): Combatant | number {
   return h && actorIn(get(), h.id) ? h : (p.advantage?.[camp] ?? 0);
@@ -2458,7 +2460,8 @@ function combinedBoit(get: Get, set: Set, seq: SequenceState<TavernPayload>, ste
   const acteurDuBanc = actorIn(get(), acteur.id);
   const buveur = acteurDuBanc ?? structuredClone(acteur);
   const lignes = effetsDeLaSanction(get, game.id, buveur, ops);
-  if (!acteurDuBanc) setSequenceChargeUtile(get, set, { ...p, ficheAdverseDeLaPartie: buveur });
+  if (p.ficheAdverseDeLaPartie) setSequenceChargeUtile(get, set, { ...p, ficheAdverseDeLaPartie: buveur });
+  else if (!acteurDuBanc) garderLesFichesDesPnj(get, set, [buveur]);
   return lignes;
 }
 

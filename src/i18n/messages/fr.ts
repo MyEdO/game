@@ -212,6 +212,7 @@ export const fr = {
   'parcours.refus.valeur': '« {valeur} » n’est pas une valeur de l’emplacement de dotation « {adresse} ».',
   // Ce qui refuse les sorts choisis pour un PNJ (`refusDesSortsChoisis`, `engine/sortsDuPnj.ts`).
   'sortsDuPnj.refus.imprimes': 'Le profil imprime ses sorts : ils font foi, sans choix d’auteur.',
+  'sortsDuPnj.refus.horsImprimes': '« {sort} » n’est pas des sorts qu’imprime le profil du PNJ.',
   'sortsDuPnj.refus.horsListes': '« {sort} » n’est d’aucune liste qu’ouvrent les Talents et Traits de lanceur du PNJ.',
   'sortsDuPnj.refus.quota': '« {sort} » dépasse le nombre de Sorts que donne {liste} : {n}.',
   'choix.refus.rangee': 'Ce choix ne vise pas la bonne rangée de la fenêtre.',
@@ -3133,6 +3134,7 @@ export const fr = {
   'store.shipTack': '{ship} vire de bord — nouveau cap : {dir}.',
   'store.avancerLeNavire': '{ship} avance de {n} case{s} (cap {dir}).',
   'store.saveInBattle': 'Impossible de sauvegarder en plein combat.',
+  'store.saveIncantation': 'Impossible de sauvegarder pendant l’incantation d’un personnage de la scène.',
   'store.saveInvite': 'Seul l’hôte de la partie sauvegarde.',
   'store.saveOk': 'Partie sauvegardée (emplacement {slot}).',
   'store.saveKo': 'Sauvegarde impossible (stockage indisponible ou plein).',
