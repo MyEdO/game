@@ -20,6 +20,7 @@
 - [Fabrication (LDB) — Atouts et Défauts d'objet](#fabrication-ldb--atouts-et-défauts-dobjet)
 - [Option Guildes d'artisans](#option-guildes-dartisans)
 - [Commerce de cargaison (MSRC Compagnon ch.11)](#commerce-de-cargaison-msrc-compagnon-ch11)
+- [Mercenaires — paie au Statut et Test de Commandement](#mercenaires--paie-au-statut-et-test-de-commandement)
 - [Voir aussi](#voir-aussi)
 - [Implémente (refs code)](#implémente-refs-code)
 
@@ -386,6 +387,21 @@ Puis Test opposé de **Marchandage**, facultatif (MSRC 13 l.158), pour ajuster (
 ### Rumeurs commerciales
 
 Test de **Ragot Complexe (−10)** dans une auberge → lancer d100 sur l'Index géographique pour un emplacement → lancer sur le Tableau des rumeurs. Si la marchandise correspond à la rumeur, vendre **au double du prix de base** à cet emplacement.
+
+---
+
+## Mercenaires — paie au Statut et Test de Commandement
+
+On peut engager un Mercenaire de n'importe quelle Carrière, avec l'accord du MJ. Il est payé un montant égal à son Statut pour un travail rapide, ou le triple pour une journée complète (`LDB 75 l.5`). Un travail qui devient dangereux double la paie, à moins de réussir un Test de Commandement. Ce même Test peut être demandé pour une tâche autonome complexe, ou quand les Mercenaires ont une bonne raison de fuir une rencontre. Le profil rapide d'un Mercenaire ajoute 5 Augmentations à chaque Caractéristique et Compétence de Carrière par niveau, et 1 Talent par niveau (`LDB 75 l.7`). La table « Exemples de Mercenaires » donne des coûts à la tâche, à la journée et à la semaine (`LDB 75 l.15-22`).
+
+> « Si le travail à accomplir s'avère soudain dangereux, les Mercenaires s'attendront au double du salaire normal, à moins que vous ne réussissiez un Test de Commandement. »
+> — LDB 75 l.7
+
+**Sources RAW** : `LDB 75 l.5-7`, `l.15-22`. En 5e : [`../5e/avancement.md`](../5e/avancement.md#hommes-de-main-henchmen).
+
+**Voir aussi** : Hommes de main → [`avancement.md`](avancement.md#hommes-de-main--la-moitié-des-px-de-leur-joueur).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eeconomiemercenaires-paie-au-statut-et-test-de-commandement)
 
 ---
 

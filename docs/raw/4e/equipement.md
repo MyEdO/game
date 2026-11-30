@@ -507,7 +507,6 @@ Les chapitres suivants contiennent essentiellement des **listes de prix** sans r
 | **68** — Livres et documents | Cartes, parchemins, journaux intimes… | Catalogue banal |
 | **69** — Outils professionnels et Ateliers | Kits par métier (Forgeron, Herboriste…) | Catalogue — requis pour les Activités (voir `activites.md`) |
 | **74** — Possessions diverses | Objet courant (corde, tente, sac de couchage…) | Catalogue — exceptions à effet listées ci-dessus |
-| **75** — Mercenaires | Coût journalier / hebdomadaire + bonus | Catalogue de PNJ recrutables |
 | **70** — Animaux et véhicules | Montures, véhicules, animaux de trait + Contenu | Catalogue + règles montures → [`deplacement.md`](deplacement.md) |
 
 ---
