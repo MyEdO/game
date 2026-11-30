@@ -799,32 +799,33 @@ test('mur du plan : un surcoût par LANCEMENT — des chemins assez longs pour d
   assert.equal(paquetsDeLancement(tests.slice(0, 2)).length, 1)
 })
 
-test('paquets utiles : budget séquentiel, inconnues et longues isolées, union exacte puis plafond argv', () => {
+test('paquets utiles : plafond séquentiel, inconnues et longues isolées, union exacte puis plafond argv', () => {
   const tests = ['f', 'd', 'b', 'e', 'a', 'c']
   const estimations = new Map([['a', { ms: 2 }], ['b', { ms: 3 }], ['c', { ms: 0 }], ['e', { ms: 8 }], ['f', { ms: 2 }]])
-  const paquets = paquetsDeLancement(tests, { estimations, budgetMs: 5 })
+  const paquets = paquetsDeLancement(tests, { estimations, plafondMs: 5 })
   assert.deepEqual(paquets, [['a', 'b'], ['c'], ['d'], ['e'], ['f']])
   assert.deepEqual(paquets.flat(), [...tests].sort())
   assert.equal(new Set(paquets.flat()).size, tests.length)
-  assert.deepEqual(paquetsDeLancement([...tests, 'a'], { estimations, budgetMs: 5 }), paquets)
-  assert.deepEqual(paquetsDeLancement(tests, { estimations, budgetMs: 0 }), [...tests].sort().map((t) => [t]))
+  assert.deepEqual(paquetsDeLancement([...tests, 'a'], { estimations, plafondMs: 5 }), paquets)
   const longs = Array.from({ length: 160 }, (_, i) => `${String(i).padStart(3, '0')}${'x'.repeat(200)}`)
-  const groupes = paquetsDeLancement(longs, { estimations: new Map(longs.map((t) => [t, { ms: 1 }])), budgetMs: 100 })
+  const groupes = paquetsDeLancement(longs, { estimations: new Map(longs.map((t) => [t, { ms: 1 }])), plafondMs: 100 })
   assert.deepEqual(groupes.map((p) => p.length), [100, 60])
-  const argv = paquetsDeLancement(longs, { estimations: new Map(longs.map((t) => [t, { ms: 1 }])), budgetMs: 160 })
+  const argv = paquetsDeLancement(longs, { estimations: new Map(longs.map((t) => [t, { ms: 1 }])), plafondMs: 160 })
   assert.equal(argv.length, 2)
   assert.deepEqual(argv.flat(), longs)
   assert.equal(new Set(argv.map((_, i) => rapportDuLancement('/r', 42)('node', i))).size, argv.length)
 })
 
-test('plan Node : acquisition simulée sur un worker, mêmes paquets séquentiels et plafond trente minutes', () => {
+test('plan Node : acquisition simulée sur un worker, paquets séquentiels sous le plafond de trente minutes, quel que soit le budget', () => {
   const tests = ['scripts/a.test.mjs', 'scripts/b.test.mjs', 'scripts/c.test.mjs']
   const retenus = new Map(tests.map((t) => [t, { rang: 0 }]))
   const estimations = new Map(tests.map((t) => [t, { ms: 1000 }]))
-  const plan = planDExecution(retenus, { estimations, budget: 2, workers: { node: 8 }, workersNode: () => 1, surcouts: { node: 10 } })
-  assert.deepEqual(plan.paquets.node, [tests.slice(0, 2), tests.slice(2)])
-  assert.deepEqual(plan.concurrencesNode, [1, 1])
-  assert.equal(plan.murParFamille.node, 3020)
+  for (const budget of [0, 2]) {
+    const plan = planDExecution(retenus, { estimations, budget, workers: { node: 8 }, workersNode: () => 1, surcouts: { node: 10 } })
+    assert.deepEqual(plan.paquets.node, [tests])
+    assert.deepEqual(plan.concurrencesNode, [1])
+    assert.equal(plan.murParFamille.node, 3010)
+  }
   const grands = new Map(tests.map((t) => [t, { ms: 1_000_000 }]))
   assert.deepEqual(planDExecution(retenus, { estimations: grands, budget: 9000 }).paquets.node, tests.map((t) => [t]))
 })
@@ -912,8 +913,8 @@ test('mur simulé (sonde 1 #2474) : node démarre ses fichiers dans l’ordre LE
 /** 30 fichiers de 10 s, puis le plus long (100 s) en FIN de lexique, sur 15 workers (sonde 3 #2474, durées synthétiques). */
 const LONG_EN_FIN = { ...Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`scripts/a${String(i).padStart(2, '0')}.test.mjs`, 10_000])), 'scripts/z.test.mjs': 100_000 }
 
-test('mur simulé : trois parents Node sous budget de 180 s, les dix-huit puis douze courts puis le long', () => {
-  assert.equal(murDuPlan(LONG_EN_FIN, { node: 15 }), 20_000 + 10_000 + 100_000)
+test('mur simulé : un parent Node sous le plafond de paquet, le long démarre au premier worker libre', () => {
+  assert.equal(murDuPlan(LONG_EN_FIN, { node: 15 }), 20_000 + 100_000)
 })
 
 test('surcoutObserve : mur réel − mur simulé sur les workers effectifs, plancher 0 ; le démarrage tardif du plus long n’est pas du surcoût', () => {
@@ -1063,8 +1064,9 @@ test('lint : lancé sur les fichiers touchés PRÉSENTS à extension lintée, so
   assert.deepEqual(lintDesTouches('/r', ['b.json'], ['b.json'], lancer), { fichiers: [], defauts: [], code: 0 })
 })
 
-test('lireArguments : --tete exige --base, --budget exige un entier de secondes', () => {
-  assert.deepEqual(lireArguments(['--liste', '--base', 'b', '--tete', 't', '--budget', '40', '--docs']), { liste: true, base: 'b', tete: 't', budget: 40, docs: true })
+test('lireArguments : --tete exige --base, --budget exige un entier de secondes, --famille vitest ou node', () => {
+  assert.deepEqual(lireArguments(['--liste', '--base', 'b', '--tete', 't', '--budget', '40', '--famille', 'node', '--docs']), { liste: true, base: 'b', tete: 't', budget: 40, famille: 'node', docs: true })
+  assert.throws(() => lireArguments(['--famille', 'jest']), /--famille attend vitest ou node/)
   assert.throws(() => lireArguments(['--tete', 't']), /--tete exige --base/)
   assert.throws(() => lireArguments(['--budget', 'beaucoup']), /--budget attend un entier/)
 })

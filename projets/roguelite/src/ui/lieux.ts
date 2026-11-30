@@ -1,32 +1,38 @@
 /**
  * Les deux lieux où l'on se tient, au gabarit commun (`./ecran`, classe `lieu`) posé sur leur décor : le hameau (son
- * panorama et ses enseignes) et l'expédition (la cour du terrain, le groupe debout). Le cartouche, la route, la salle,
+ * panorama et ses enseignes) et l'expédition (le plateau de son terrain, le groupe debout). Le cartouche, la route, la salle,
  * les sacs et le socle de la compagnie sont aux rectangles des maquettes, les mêmes que ceux des services et de la
  * fiche : rien ne saute d'un écran à l'autre. Un service ouvert se pose en panneau sur le hameau, une fiche couvre le
  * lieu ; un carton (récit d'une salle, Recommencer) n'y laisse que le cartouche et le socle.
  */
 import * as J from '../jeu';
-import { deElide, ficheDuSort, formatMoney, nomDeCreature, nomDeMaladie, partiesDuTest, saitSoigner, type Epreuve } from '../noyau';
-import { dessinerLaCour } from '../cour';
+import { couleurDeMatiere, deElide, ficheDuSort, formatMoney, nomDeCreature, nomDeMaladie, partiesDuTest, saitSoigner, type Epreuve } from '../noyau';
 import { figurine } from '../figures';
+import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from '../../../../hotes/pions/plateau';
 import { ANCRES, HAUTEUR, LARGEUR, sceneDuHameau } from '../hameau';
 import { jauge, medaillon, picto, plaque, portrait, rondMuet } from '../kit';
 import type { Vignette } from '../vignettes';
 import { CADRES, CADRES_DE_L_HOTE, carton, ecran, TAILLES, tailleChoisie, type Socle, type Taille } from './ecran';
+import { habillageDe } from './habillage';
 import { busteDuHeros, cadreA, caseObjet, casesDuSac, esc, gabaritDe, glose, herosEnLigne, place } from './pieces';
 import { cartouche, PICTO_DU_BATIMENT, type PanneauDeService } from './services';
 
-/** Un tableau de la cour du `terrain` où se tiennent les figurines des `heros` ; mis à l'échelle par `ajusterLesTableaux`. */
-export function tableau(terrain: string, heros: J.Heros[], classe: string): string {
-  const c = dessinerLaCour(7, 4, terrain);
-  const places = heros.map((_, i) => c.centre(2 + (i % 2) * 2, i, 1));
-  const figs = heros.map((h, i) => {
-    const [px, py] = places[i];
-    return `<div class="fig camp-heros${J.valide(h) ? '' : ' hors'}" style="left:${px - 50}px;top:${py - 130}px;z-index:${Math.round(py)}">${figurine(gabaritDe(h), 'heros')}</div>`;
+/** Les cases du fond de l'expédition. */
+const FOND = { w: 7, h: 4 };
+
+/** Le fond de l'expédition vers la destination `d` : un plateau de son terrain, tout en vue, habillé de son décor, où se
+ *  tiennent les figurines des `heros` ; mis à l'échelle par `ajusterLeFond`. */
+export function fondDeLExpedition(d: J.Destination, heros: J.Heros[]): string {
+  const sol = { terrain: d.terrain, couleur: couleurDeMatiere({ domain: 'terrain', id: d.terrain }), vue: 2 as const };
+  const plateau = dessinerLePlateau({ ...FOND, cases: Array.from({ length: FOND.w * FOND.h }, () => sol), aretes: [], decors: [] }, habillageDe(d.id, heros));
+  const places = heros.map((_, i) => placeDuPion(plateau, 2 + (i % 2) * 2, i, 1));
+  const pions = heros.map((h, i) => {
+    const q = places[i];
+    return `<div class="pion camp-heros${J.valide(h) ? '' : ' gisant'}" style="left:${q.gauche}px;top:${q.haut}px;z-index:${q.rang};--s:${q.echelle}">${figurine(gabaritDe(h), 'heros')}</div>`;
   }).join('');
-  const { x, y, largeur, hauteur } = c.cadrage;
-  const [gx, gy] = places.length ? [places.reduce((t, p) => t + p[0], 0) / places.length, places.reduce((t, p) => t + p[1], 0) / places.length - 50] : [x + largeur / 2, y + hauteur / 2];
-  return `<div class="tableau ${classe}" data-cadrage="${x} ${y} ${largeur} ${hauteur}" data-groupe="${gx} ${gy}" aria-hidden="true"><div class="cour" style="width:${c.largeur}px;height:${c.hauteur}px">${c.svg}<div class="figures">${figs}</div></div></div>`;
+  const { x, y, largeur, hauteur } = plateau.cadrage;
+  const [gx, gy] = places.length ? [places.reduce((t, q) => t + q.px, 0) / places.length, places.reduce((t, q) => t + q.py, 0) / places.length - 50 * places[0].echelle] : [x + largeur / 2, y + hauteur / 2];
+  return `<div class="fond-expe" data-cadrage="${x} ${y} ${largeur} ${hauteur}" data-groupe="${gx} ${gy}" aria-hidden="true"><div class="plateau">${plateau.svg}<div class="pions">${pions}</div></div></div>`;
 }
 
 /** Où se tient le groupe d'un fond, en part de la place au-dessus du socle : entre les colonnes des cadres. */
@@ -34,27 +40,20 @@ const CENTRE_DU_GROUPE = [0.5, 0.5];
 /** La hauteur d'une figurine du fond, en part de la place libre. */
 const HAUTEUR_DE_FIGURINE = 0.24;
 
-/** Cadre chaque tableau : un fond (`fond-expe`) couvre l'écran, le groupe au centre de la place libre ; une vignette
- *  tient sa cour entière. */
-export function ajusterLesTableaux(): void {
-  document.querySelectorAll<HTMLElement>('.tableau').forEach((t) => {
-    const [x, y, l, h] = (t.dataset.cadrage ?? '').split(' ').map(Number);
-    const cour = t.querySelector<HTMLElement>('.cour')!;
-    const W = t.clientWidth;
-    const H = t.clientHeight;
-    if (!t.classList.contains('fond-expe')) {
-      const k = Math.min(W / l, H / h);
-      cour.style.transform = `translate(${(W - l * k) / 2}px, ${(H - h * k) / 2}px) scale(${k}) translate(${-x}px, ${-y}px)`;
-      return;
-    }
-    const [gx, gy] = (t.dataset.groupe ?? '').split(' ').map(Number);
-    const libre = H - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bas')) || 0);
-    // Une figurine (150 px de haut) ne passe pas le quart de la place libre ; la cour couvre l'écran quand elle le peut.
-    const k = Math.min(Math.max(W / l, H / h), (libre * HAUTEUR_DE_FIGURINE) / 150);
-    const tx = W * CENTRE_DU_GROUPE[0] - (gx - x) * k;
-    const ty = libre * CENTRE_DU_GROUPE[1] - (gy - y) * k;
-    cour.style.transform = `translate(${tx}px, ${ty}px) scale(${k}) translate(${-x}px, ${-y}px)`;
-  });
+/** Cadre le fond de l'expédition : il couvre l'écran, le groupe au centre de la place libre. */
+export function ajusterLeFond(): void {
+  const t = document.querySelector<HTMLElement>('.fond-expe');
+  if (!t) return;
+  const [x, y, l, h] = (t.dataset.cadrage ?? '').split(' ').map(Number);
+  const [gx, gy] = (t.dataset.groupe ?? '').split(' ').map(Number);
+  const W = t.clientWidth;
+  const H = t.clientHeight;
+  const libre = H - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bas')) || 0);
+  // Une figurine (150 px de haut à son échelle) ne passe pas le quart de la place libre ; le plateau couvre l'écran quand il le peut.
+  const k = Math.min(Math.max(W / l, H / h), (libre * HAUTEUR_DE_FIGURINE) / (150 * ECHELLE_DES_FIGURINES));
+  const tx = W * CENTRE_DU_GROUPE[0] - (gx - x) * k;
+  const ty = libre * CENTRE_DU_GROUPE[1] - (gy - y) * k;
+  t.querySelector<HTMLElement>('.plateau')!.style.transform = `translate(${tx}px, ${ty}px) scale(${k}) translate(${-x}px, ${-y}px)`;
 }
 
 const ressources = (...e: string[]) => `<div class="ressources">${e.map((x) => `<span class="etiquette compte or">${x}</span>`).join('')}</div>`;
@@ -239,7 +238,7 @@ function socleDuChoix(groupe: J.Heros[], choix: ChoixDeSalle): Socle {
   return { heros: groupe, geste: 'tenter', choisi: () => false, refus: (h) => J.refusDAction(h, id), visee: (h) => J.viseeDAction(h, id), consigne: J.ACTIONS_A_JET[id].question };
 }
 
-/** L'expédition : la cour du terrain, et par-dessus sa scène (cartouche, sacs, salle, route, socle du groupe). Une
+/** L'expédition : le fond de son terrain, et par-dessus sa scène (cartouche, sacs, salle, route, socle du groupe). Une
  *  salle à choix ouverte s'y pose en carton (`salleAChoixEnCarton`) ; sinon le panneau `service` ouvert (la
  *  chronique) s'y pose sur la salle, le socle restant au groupe. Tant qu'aucune action n'est prise, le socle
  *  ouvre les fiches ; puis il demande qui tente l'action `choix`, ou qui reçoit le soin (`socleDuChoix`), chaque carte fermée disant
@@ -271,7 +270,7 @@ export function ecranDeLExpedition(e: J.Etat, fiche: string, service: PanneauDeS
     socle,
     vide: 'Personne.',
   });
-  return `<div class="ecran expedition">${tableau(d.id, groupe, 'fond-expe')}${scene}</div>`;
+  return `<div class="ecran expedition">${fondDeLExpedition(d, groupe)}${scene}</div>`;
 }
 
 /** Le récit d'une épreuve en pièces : le Test (qui le passe, sa Compétence et sa Difficulté, son issue et ses DR au sceau

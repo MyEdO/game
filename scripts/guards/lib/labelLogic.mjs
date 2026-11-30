@@ -1427,11 +1427,12 @@ function produitDuTexte(lit) {
   return true;
 }
 
-/** (d) Liants littéraux dans le corps des fonctions au retour `PlayerText` de `src/data/index.ts`.
+/** (d) Liants littéraux dans le corps des fonctions au retour `PlayerText` de
+ *  `src/data/index.ts` et `src/data/schemas/catalogue/libelles.ts`.
  *  @param {string} relPath @param {string} contenu
  *  @returns {{ line: number, detail: string, rule: 'liant-litteral-de-face', face: string }[]} */
 export function scanLiantsLitterauxDesFaces(relPath, contenu, sourceFile) {
-  if (relPath !== 'src/data/index.ts') return [];
+  if (relPath !== 'src/data/index.ts' && relPath !== 'src/data/schemas/catalogue/libelles.ts') return [];
   const sf = sourceFile ?? arbre(relPath, contenu);
   const lines = contenu.split('\n');
   const findings = [];

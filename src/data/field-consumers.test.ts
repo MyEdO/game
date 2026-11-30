@@ -377,8 +377,8 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
   ['EntityAppearance', 'armurePortee', 'src/noyau/apparence/combattant.ts @armureDeStatbloc'],
   ['CritEscalation', 'onRepeat', 'src/engine/critical.ts @repeat'],
   ['FlowTest', 'opposed', 'src/noyau/combat/triggeredTest.ts @opp'],
-  ['CountSpec', 'fixed', 'src/data/index.ts @count'],
-  ['CountSpec', 'roll', 'src/data/index.ts @count'],
+  ['CountSpec', 'fixed', 'src/data/schemas/catalogue/libelles.ts @count'],
+  ['CountSpec', 'roll', 'src/data/schemas/catalogue/libelles.ts @count'],
   ['TrappingRef', 'label', 'src/engine/possessionGrants.ts @commun'],
   ['FlowTest', 'argDifficulty', 'src/noyau/triggeredEffects.ts @visit'],
   ['TravelTableEntry', 'stageOutcome', 'src/noyau/travelPostes.ts @etapeRencontre'],
@@ -410,7 +410,6 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   PlanDEspece: ['corps', 'echelle', 'famille', 'omis'],
   PsychologyData: ['stakeForm'],
   QualityData: ['aspect'],
-  SeaPerilsData: ['tourbillonSwim'],
   SeaWeatherData: ['encalmine'],
   SecondaryRef: ['quote'],
   SkillData: ['specsOpen'],
@@ -447,7 +446,7 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'WeaponGroupData.combat': 'lu par clé dynamique : discriminant de l’espace `weaponGroups.json?combat=…` (`grammaire/sourcesDeSpecs.ts`), filtré par `grammaire/cle-d-espace.ts`',
   'WeaponGroupData.lancee': 'lu par clé dynamique : marqueur `lancee` (`porteLeMarqueur`, `groupeLance`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.poudre': 'lu par clé dynamique : marqueur `poudre` (`porteLeMarqueur`, `groupeAPoudre`, `src/engine/weaponGroup.ts`)',
-  'WeaponGroupData.siege': 'lu par clé dynamique : marqueur `siege` (`porteLeMarqueur`, `groupeDeSiege`, `src/data/index.ts`)',
+  'WeaponGroupData.siege': 'lu par clé dynamique : marqueur `siege` (`porteLeMarqueur`, `groupeDeSiege`, `src/data/schemas/catalogue/objets.ts`)',
 };
 
 /** CLIQUET des champs du SCHÉMA ABSENTS du type TS de leur cible (divergence schéma↔type), hors clés

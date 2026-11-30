@@ -18,6 +18,7 @@ import { listerArbre } from '../scripts/guards/lib/lister.mjs';
 import { couvertureDuBalayage } from '../scripts/guards/lib/stock.mjs';
 import { detenteur } from './lib/detenteur.testkit';
 import { skillRefLabel, talentRefLabel, talents, qualities, qualityRefLabel } from './data';
+import { catalogueDuProcessus } from './data/catalogueDuProcessus';
 import { parseSkillRef, parseTalentRef, parseTraitInstance, parseQualityInstance } from './data/refFormatLivre';
 import { formatTrait } from './engine/traits/dispatch';
 import type { TraitInstance } from './engine/statEntry';
@@ -216,18 +217,21 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
    *  compose et rend l'id d'origine — sur toute la donnée quand elle s'énumère. */
   const ALLER_RETOUR: Record<string, () => void> = {
     parseSkillRef: () => {
+      const cat = catalogueDuProcessus();
       for (const ref of [
         { id: 'corps-a-corps', spec: 'fleau', value: 50 },
         { id: 'savoir', choix: true as const, value: 30 },
-      ]) expect(parseSkillRef(skillRefLabel(ref))).toEqual(ref);
+      ]) expect(parseSkillRef(skillRefLabel(ref), cat)).toEqual(ref);
     },
     parseTalentRef: () => {
-      const faux = talents.filter(({ id }) => JSON.stringify(parseTalentRef(talentRefLabel({ id }))) !== JSON.stringify({ id }))
-        .map(({ id }) => `${id} → ${JSON.stringify(parseTalentRef(talentRefLabel({ id })))}`);
+      const cat = catalogueDuProcessus();
+      const faux = talents.filter(({ id }) => JSON.stringify(parseTalentRef(talentRefLabel({ id }), cat)) !== JSON.stringify({ id }))
+        .map(({ id }) => `${id} → ${JSON.stringify(parseTalentRef(talentRefLabel({ id }), cat))}`);
       expect(talents.length).toBeGreaterThan(0);
       expect(faux, faux.join('\n')).toEqual([]);
     },
     parseTraitInstance: () => {
+      const cat = catalogueDuProcessus();
       for (const trait of [
         { id: 'corruption', arg: 'moderee' },
         { id: 'venin', arg: 'tresDifficile' },
@@ -235,7 +239,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
         { id: 'haine', arg: 'noble' },
         { id: 'haine', arg: 'homme-bete' },
         { id: 'morsure', value: 9 },
-      ] as TraitInstance[]) expect(parseTraitInstance(formatTrait(trait))).toEqual(trait);
+      ] as TraitInstance[]) expect(parseTraitInstance(formatTrait(trait), cat)).toEqual(trait);
     },
     parseQualityInstance: () => {
       const refs = qualities.map(({ id, indice }) => (indice ? { id, value: 2 } : { id }));
@@ -246,10 +250,11 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
       expect(faux, faux.join('\n')).toEqual(['immobilisante-fixe → {"id":"immobilisante"}']);
     },
     nommeUnTrait: () => {
+      const cat = catalogueDuProcessus();
       for (const trait of [
         { id: 'attaque-caudale', value: 12, confere: [{ id: 'venin' }] },
         { id: 'arme', value: 10, arg: 'Crocs', confere: [{ id: 'infecte' }] },
-      ] as TraitPose[]) expect(parseTraitInstance(formatTrait(trait))).toEqual(trait);
+      ] as TraitPose[]) expect(parseTraitInstance(formatTrait(trait), cat)).toEqual(trait);
     },
   };
 
@@ -807,7 +812,7 @@ describe('garde de FACE D’AFFICHAGE (#1988 §7)', () => {
     expect(scanFaceDeDonneeString('src/ui/sonde.ts', src)).toEqual([]);
   });
 
-  it('(d) liant littéral d’au moins deux lettres dans une face de `data/index.ts` ; clé, id et opérande passent', () => {
+  it('(d) liant littéral d’au moins deux lettres dans une face de `data/index.ts` ou `catalogue/libelles.ts` ; clé, id et opérande passent', () => {
     const src = [
       'export function a(xs: string[]): PlayerText { return dataLabel(xs.join(" ou ")); }',
       'export function b(n: number): PlayerText { const s = `${n} parmi : x`; return dataLabel(s); }',
@@ -817,15 +822,17 @@ describe('garde de FACE D’AFFICHAGE (#1988 §7)', () => {
       'function f(xs: string[]): PlayerText { return dataLabel(xs.join(" ou ")); }',
     ].join('\n');
     expect(scanLiantsLitterauxDesFaces('src/data/index.ts', src).map((f) => `${f.face}:${f.line}`)).toEqual(['a:1', 'b:2', 'f:6']);
+    expect(scanLiantsLitterauxDesFaces('src/data/schemas/catalogue/libelles.ts', src).map((f) => `${f.face}:${f.line}`)).toEqual(['a:1', 'b:2', 'f:6']);
     expect(scanLiantsLitterauxDesFaces('src/data/autre.ts', src)).toEqual([]);
   });
 
   it('MUTATION (d) sur la face RÉELLE : réintroduire `\' ou \'` dans `trappingRefLabel` rougit', () => {
-    const reel = readFileSync(join(ROOT, 'src/data/index.ts'), 'utf8');
-    const site = 'if (\'pick\' in ref) return libelleDuParmi(ref.pick, ref.of.map(trappingRefLabel));';
+    const rel = 'src/data/schemas/catalogue/libelles.ts';
+    const reel = readFileSync(join(ROOT, rel), 'utf8');
+    const site = "if ('pick' in ref) return libelleDuParmi(ref.pick, ref.of.map((option) => trappingRefLabel(option, cat)));";
     expect(reel, 'le site de la mutation a bougé : re-pointer ce test').toContain(site);
-    expect(scanLiantsLitterauxDesFaces('src/data/index.ts', reel)).toEqual([]);
-    const mute = reel.replace(site, 'if (\'pick\' in ref) return dataLabel(ref.of.map(trappingRefLabel).join(\' ou \'));');
-    expect(scanLiantsLitterauxDesFaces('src/data/index.ts', mute).map((f) => f.face)).toEqual(['trappingRefLabel']);
+    expect(scanLiantsLitterauxDesFaces(rel, reel)).toEqual([]);
+    const mute = reel.replace(site, "if ('pick' in ref) return dataLabel(ref.of.map((option) => trappingRefLabel(option, cat)).join(' ou '));");
+    expect(scanLiantsLitterauxDesFaces(rel, mute).map((f) => f.face)).toEqual(['trappingRefLabel']);
   });
 });

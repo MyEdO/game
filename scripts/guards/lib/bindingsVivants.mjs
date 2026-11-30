@@ -179,19 +179,54 @@ export function espacesDeNomsDuFichier(src) {
   return [...src.matchAll(/import\s+\*\s+as\s+([A-Za-z_$][\w$]*)\s+from\s*['"][^'"]+['"]/g)].map((m) => m[1]);
 }
 
-/** Les ACCESSEURS VIVANTS du dépôt : tout `const <nom> = memoParVersion|indexParId|indexParChamp(…)`
- *  déclaré sous `src/`. Les APPELER au niveau module (`const ENGINS = siegeEngines().filter(…)`)
- *  re-fige exactement ce que l'accesseur vient de dévier : la valeur rendue est celle de la version
- *  courante, capturée une fois pour toute la vie du module. Vocabulaire DÉRIVÉ, jamais recopié. */
+/** Les accesseurs mémoïsés et les façades sans argument qui lisent le catalogue du processus. */
+function accesseursDeclares(chemin, src) {
+  const noms = new Set();
+  for (const m of src.matchAll(/(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:memoParVersion|indexParId|indexParChamp)\s*\(/g)) {
+    noms.add(m[1]);
+  }
+  if (!src.includes('catalogueDuProcessus')) return noms;
+  const sf = ast({ rel: chemin, text: src });
+  if (!sf) return noms;
+
+  const aliasDuProcessus = new Set();
+  for (const st of sf.statements) {
+    if (!ts.isImportDeclaration(st) || !ts.isStringLiteral(st.moduleSpecifier)) continue;
+    const source = st.moduleSpecifier.text;
+    if (!source.startsWith('./') && !source.startsWith('../')) continue;
+    const module = posix.join(posix.dirname(chemin), source).replace(/\.(?:ts|js)$/, '');
+    if (module !== 'src/data/catalogueDuProcessus' || st.importClause?.isTypeOnly) continue;
+    const liaisons = st.importClause?.namedBindings;
+    if (!liaisons || !ts.isNamedImports(liaisons)) continue;
+    for (const spec of liaisons.elements) {
+      if (!spec.isTypeOnly && (spec.propertyName ?? spec.name).text === 'catalogueDuProcessus') {
+        aliasDuProcessus.add(spec.name.text);
+      }
+    }
+  }
+  if (!aliasDuProcessus.size) return noms;
+
+  const litLeProcessus = (n) => ts.isCallExpression(n) && n.arguments.length === 0
+    && ts.isIdentifier(n.expression) && aliasDuProcessus.has(n.expression.text);
+  for (const st of sf.statements) {
+    if (!ts.isVariableStatement(st) || !(st.declarationList.flags & ts.NodeFlags.Const)) continue;
+    for (const { name, initializer } of st.declarationList.declarations) {
+      if (!ts.isIdentifier(name) || !initializer || !ts.isArrowFunction(initializer) || initializer.parameters.length) continue;
+      if (ts.isCallExpression(initializer.body) && initializer.body.arguments.some(litLeProcessus)) noms.add(name.text);
+    }
+  }
+  return noms;
+}
+
+/** Les accesseurs vivants du dépôt sont dérivés des déclarations sous `src/`. Un appel à
+ *  l'initialisation capture la valeur courante pour toute la durée de vie du module. */
 let _accesseurs = null;
 export function accesseursVivants() {
   if (_accesseurs) return _accesseurs;
   const out = new Set();
   for (const chemin of fichiersSources()) {
     const src = sansCommentaires(readFileSync(join(RACINE, chemin), 'utf8'));
-    for (const m of src.matchAll(/(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:memoParVersion|indexParId|indexParChamp)\s*\(/g)) {
-      out.add(m[1]);
-    }
+    for (const nom of accesseursDeclares(chemin, src)) out.add(nom);
   }
   _accesseurs = out;
   return out;
@@ -199,16 +234,13 @@ export function accesseursVivants() {
 
 /** Les noms LOCAUX d'un fichier qui désignent un ACCESSEUR VIVANT — importé (éventuellement renommé) ou
  *  déclaré sur place. Même règle que `nomsVivantsDuFichier` : un homonyme local non vivant n'y entre pas. */
-export function accesseursDuFichier(src, vivants) {
-  const noms = new Set();
+export function accesseursDuFichier(chemin, src, vivants) {
+  const noms = accesseursDeclares(chemin, src);
   for (const m of src.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"][^'"]+['"]/g)) {
     for (const spec of m[1].split(',')) {
       const [source, alias] = spec.trim().split(/\s+as\s+/).map((x) => x.trim());
       if (vivants.has(source)) noms.add(alias || source);
     }
-  }
-  for (const m of src.matchAll(/(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:memoParVersion|indexParId|indexParChamp)\s*\(/g)) {
-    noms.add(m[1]);
   }
   return noms;
 }
@@ -420,7 +452,7 @@ function declarateurs(texte) {
 export function indexFiges(chemin, src, parBinding, vivants = accesseursVivants()) {
   const noms = nomsVivantsDuFichier(chemin, src, parBinding);
   const espaces = espacesDeNomsDuFichier(src);
-  const accesseurs = accesseursDuFichier(src, vivants);
+  const accesseurs = accesseursDuFichier(chemin, src, vivants);
   if (!noms.size && !espaces.length && !accesseurs.size && !/datasetArray|entreesDuDataset/.test(src)) return [];
   const out = [];
   // Motifs COMPILÉS une fois, refaits seulement quand le vocabulaire grandit (contamination par nom
