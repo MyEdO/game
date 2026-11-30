@@ -1,7 +1,7 @@
 // Construit l'hôte roguelite pour le navigateur, sous `dist/roguelite/` à la racine du dépôt (ignoré par git, hors de
 // toute zone) : `noyau.js` (la façade du noyau, `src/noyau/`, et tout ce qu'elle tire du dépôt), `jeu.js` (l'interface
-// et la boucle de jeu), qui importe la façade par `./noyau.js`, la page, sa feuille `jeu.css` et le kit des maquettes
-// (`kit.css`).
+// et la boucle de jeu), qui importe la façade par `./noyau.js`, la page, sa feuille `jeu.css` (celle du plateau des pions
+// comprise) et le kit des maquettes (`kit.css`).
 // Usage : npm run roguelite:construire
 import { build } from 'vite';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -45,9 +45,10 @@ async function construire() {
       return vise?.id === facade ? { id: './noyau.js', external: true } : null;
     } }],
   });
-  // La feuille du jeu : celle de chaque module de l'interface, à côté de lui, recollées dans l'ordre de la cascade.
-  const FEUILLES = ['base', 'ecran', 'pieces', 'fiche', 'services', 'lieux', 'rejeu'];
-  writeFileSync(join(SORTIE, 'jeu.css'), FEUILLES.map((f) => readFileSync(join(ici, `src/ui/${f}.css`), 'utf8')).join('\n'));
+  // La feuille du jeu : celle du plateau des pions (`hotes/pions`), puis celle de chaque module de l'interface, à côté
+  // de lui, recollées dans l'ordre de la cascade.
+  const FEUILLES = ['../../hotes/pions/pions.css', ...['base', 'ecran', 'pieces', 'fiche', 'services', 'lieux', 'rejeu'].map((f) => `src/ui/${f}.css`)];
+  writeFileSync(join(SORTIE, 'jeu.css'), FEUILLES.map((f) => readFileSync(join(ici, f), 'utf8')).join('\n'));
   for (const f of ['index.html', 'kit.css']) copyFileSync(join(ici, f), join(SORTIE, f));
   // La page de recette (`recette/`) : la page enveloppée comme l'hôte des artefacts l'enveloppe, jamais publiée.
   writeFileSync(join(SORTIE, 'recette.html'), `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>${readFileSync(join(ici, 'index.html'), 'utf8')}</body></html>`);

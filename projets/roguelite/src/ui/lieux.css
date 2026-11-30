@@ -50,11 +50,9 @@
 .frise-route li + li::before { content: ""; position: absolute; right: calc(100% + 2px); top: 50%; width: 30px; height: 2px; background: var(--laiton); opacity: .6; }
 .frise-route li.faite { opacity: .55; }
 .frise-route li.ici .medaillon { transform: scale(1.3); box-shadow: 0 3px 6px var(--ombre-forte), 0 0 18px var(--halo-vif); }
-.tableau { overflow: hidden; }
-.tableau:not(.fond-expe) { position: relative; }
-.tableau .cour { pointer-events: none; }
-.fond-expe { position: absolute; inset: 0; width: 100%; height: 100%; background: radial-gradient(80% 70% at 50% 45%, #1b2414, #07090a 80%); }
-.fond-expe .cour { -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent); mask-image: radial-gradient(closest-side, #000 70%, transparent); }
+.fond-expe { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; background: radial-gradient(80% 70% at 50% 45%, #1b2414, #07090a 80%); }
+.fond-expe .plateau { pointer-events: none; }
+.fond-expe .plateau-sol { -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent); mask-image: radial-gradient(closest-side, #000 70%, transparent); }
 .expedition::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,0) 40%, rgba(0,0,0,.55)); pointer-events: none; z-index: 1; }
 @media (max-width: 900px) {
   .recit-lieu { display: none; }

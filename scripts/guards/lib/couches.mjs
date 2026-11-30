@@ -1,6 +1,6 @@
 // LES ZONES DU DÉPÔT ET LEURS SENS D'IMPORT (#2882, #2928 ; AGENTS.md règle 3). Une seule source : les murs de
-// `couchesLint.mjs`, la suite du noyau (`racinesDeLaSuite.mjs`), les couches CSS (`cssCouches.mjs`) et les racines
-// que l'arbre porte (`racinesPresentes.mjs`) la lisent, `docs/architecture.md` (§ Couches) la décrit.
+// `couchesLint.mjs`, les couches CSS (`cssCouches.mjs`) et les racines que l'arbre porte (`racinesPresentes.mjs`) la
+// lisent, `docs/architecture.md` (§ Couches) la décrit.
 //
 // Une zone est un dossier : `dossier`, `src/<zone>` par défaut ; `racine` désigne les fichiers posés à même `src/`
 // (tests transverses). Hors de `src/`, chaque dossier de `hotes/` est un affichage et chaque dossier de `projets/` un
@@ -104,6 +104,7 @@ export const COUCHES = Object.freeze({
   schemas: { dossier: 'src/data/schemas', importe: ['engine', ...FEUILLES], survit: true },
   hote: DROITS_D_HOTE,
   texte: { dossier: 'hotes/texte', ...DROITS_DES_HOTES },
+  pions: { dossier: 'hotes/pions', importe: ['hote', ...FEUILLES], survit: true },
   godot: {
     dossier: 'hotes/godot',
     ...DROITS_DES_HOTES,
@@ -125,6 +126,7 @@ export const COUCHES = Object.freeze({
     paquetsDOutillage: { 'hotes/godot/asset/evaluateur/': ['three'] },
   },
   roguelite: ligneDeProjet('projets/roguelite', {
+    affichages: ['pions'],
     outillage: {
       'projets/roguelite/recette/commun.mjs': ['scripts/recette/navigateur.mjs'],
       'projets/roguelite/recette/images.mjs': ['scripts/recette/ecart.mjs'],

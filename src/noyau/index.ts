@@ -276,7 +276,7 @@ export {
   type RetraitDuMonde,
   type VolumeDuMonde,
 } from './monde/volume/volume';
-export { nomDeMatiere } from './monde/volume/matieres';
+export { couleurDeMatiere, nomDeMatiere } from './monde/volume/matieres';
 export { echantillonDessine, famillesDEchantillons, sceneDEchantillon, type EchantillonDessine, type FamilleDEchantillons } from './monde/echantillons';
 export { PLAN_DEFECT_FAMILIES } from './planDefects';
 export {

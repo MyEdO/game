@@ -357,7 +357,7 @@ function combattre(e: Etat, ennemis: string[], butin?: Money): { issue: IssueDuC
   const d = destinationCourante(e)!;
   const groupe = herosDuGroupe(e);
   const victoire = butin && toBrass(butin) ? { kind: 'effet' as const, effet: { type: 'giveMoney' as const, montant: butin } } : undefined;
-  const issue = combattreEnAuto(ordreDEntree(groupe.filter(valide)).map((h) => h.c), ennemis, e.graine++, d.lumiere, victoire);
+  const issue = combattreEnAuto(ordreDEntree(groupe.filter(valide)).map((h) => h.c), ennemis, e.graine++, d, victoire);
   remplacer(groupe, issue.groupe);
   for (const h of groupe) if (issue.morts.includes(h.c.id)) h.c.dead = true;
   if (issue.issue === 'impasse') {
