@@ -9,7 +9,7 @@
 import { ligneDeTexte } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import { rule } from '../engine/policy';
-import { favorRequiredActivities, type Favor, type FavorLevel } from '../engine/favor';
+import { favorRequiredActivities, type Favor, type FavorLevel, type SensDeFaveur } from '../engine/favor';
 import { t } from '../i18n';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refusDeRompreUneFaveur, refuseSi } from './verrousDeFiche';
@@ -19,11 +19,11 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 
 /** Crée une Faveur — primitive de création UNIQUE (contrepartie d'Activité/événement du Tableau,
  *  ou Effet d'éditeur `grantFavor`). */
-export function grantFavor(get: Get, set: Set, heroId: string, level: FavorLevel, owedTo: string, desc: string): Favor {
-  const favor: Favor = { id: get().forgerUnId('favor'), heroId, level, owedTo, desc, progress: 0 };
+export function grantFavor(get: Get, set: Set, heroId: string, level: FavorLevel, owedTo: string, desc: string, sens: SensDeFaveur): Favor {
+  const favor: Favor = { id: get().forgerUnId('favor'), heroId, level, sens, owedTo, desc, progress: 0 };
   set({ favors: [...(get().favors ?? []), favor] });
   const h = get().party.find((x) => x.id === heroId);
-  get().ecrireAuJournal(ligneDeTexte(t('favor.granted', { name: nomOuAbsence(h, 'heros', heroId), level, owedTo })));
+  get().ecrireAuJournal(ligneDeTexte(t(sens === 'due' ? 'favor.granted' : 'favor.acquise', { name: nomOuAbsence(h, 'heros', heroId), level, owedTo })));
   return favor;
 }
 
@@ -80,7 +80,7 @@ export function resetInterruptedFavorProgress(get: Get, set: Set): void {
  *  — au plus simple, la rumeur se répand toujours ; #509). */
 export function breakFavor(get: Get, set: Set, heroId: string, favorId: string): void {
   if (refuseSi(get, set, refusDeRompreUneFaveur)) return;
-  const favor = (get().favors ?? []).find((f) => f.id === favorId && f.heroId === heroId);
+  const favor = (get().favors ?? []).find((f) => f.id === favorId && f.heroId === heroId && f.sens === 'due');
   const h = get().party.find((x) => x.id === heroId);
   if (!favor || !h) return;
   set({ favors: (get().favors ?? []).filter((f) => f.id !== favorId) });
@@ -95,7 +95,7 @@ export function breakFavor(get: Get, set: Set, heroId: string, favorId: string):
 
 export function creerActionsDesFaveurs(get: Get, set: Set) {
   return {
-    accorderLaFaveur: (heroId, level, owedTo, desc) => grantFavor(get, set, heroId, level, owedTo, desc),
+    accorderLaFaveur: (heroId, level, owedTo, desc, sens) => grantFavor(get, set, heroId, level, owedTo, desc, sens),
     solderLaFaveur: (heroId, favorId) => settleFavorActivity(get, set, heroId, favorId),
     rompreLaFaveur: (heroId, favorId) => breakFavor(get, set, heroId, favorId),
   } satisfies FabriqueDuNoyau;

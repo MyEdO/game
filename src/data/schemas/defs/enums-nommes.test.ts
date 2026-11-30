@@ -27,7 +27,7 @@ import { rigSchema, posteSideSchema } from './vehicles';
 import { attackKindSchema } from '../grammaire/valeurs';
 import { trappingCategorieSchema } from './trappings';
 import { critTableSchema } from './criticals';
-import { favorLevelSchema } from '../defs-scenes/effets';
+import { favorLevelSchema } from '../grammaire/valeurs';
 import { entityKindSchema, roofProfileSchema, sceneWeatherSchema } from '../defs-scenes/scene';
 import { windDirectionSchema } from '../defs-scenes/worldmap';
 

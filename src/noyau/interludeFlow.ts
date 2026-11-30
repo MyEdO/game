@@ -29,7 +29,7 @@ import { progresDActivite } from './progresEtendu';
 import { refuserGeste } from './refusVisible';
 import {
   brouillonDe, ciblesDActivite, devisDeDepot, poserDansLeBrouillon, optionDEntrainement, refusDActivite,
-  refusDeCommande, refusDeConfirmerLActivite, voiesDeGain, refusDeRetrait, opsCiblees, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, verificationDeFaillite, modificateursDeLActivite, pctDuTuteur, standingDesRevenus, evenementDuJet, tableDIntermede, tableDuHeros, libelleDuModificateur, TABLES_D_INTERMEDE, type AxeDuBrouillon, type CiblesChoisies, type CompositionDActivite, type TraitPsyVise,
+  refusDeCommande, refusDeConfirmerLActivite, voiesDeGain, refusDeRetrait, opsCiblees, viseDuTrait, preJetDActivite, devisDeCloture, pertesDArgentDuTirage, depotsDeLaPeriode, revenusDeLaPeriode, activitesDeLaPeriode, verificationDeFaillite, modificateursDeLActivite, pctDuTuteur, standingDesRevenus, evenementDuJet, enjeuDuTirage, consequenceDeLaRangee, tableDIntermede, tableDuHeros, libelleDuModificateur, TABLES_D_INTERMEDE, type AxeDuBrouillon, type CiblesChoisies, type CompositionDActivite, type TraitPsyVise,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { confirmBattleActivity, engagerLaBataille, battlePrepEntries, soutienCouteUneActivite } from './massBattleFlow';
@@ -67,7 +67,6 @@ import {
   qualityRefLabel,
   qualities,
   combatStakeRef,
-  cibleCodex,
   testSkillLabel,
   offertASonEdition,
   ACTIVITIES,
@@ -208,14 +207,6 @@ function regionalStep(tableId: string): CascadeStep {
   };
 }
 
-/** L'enjeu du tirage sur la table d'intermède `tableId` : son renvoi descend à la règle dont la table est l'outil (`rule`).
- *  LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
-function enjeuDuTirage(tableId: string) {
-  const regle = tableDIntermede(tableId).rule;
-  const fiche = regle && cibleCodex(regle);
-  return combatStakeRef('interlude-evenement', fiche ? { entryId: fiche.id, entryCategory: fiche.category } : undefined);
-}
-
 /** L'événement régional à tirer pour les héros vivants `party` : la table régionale du premier modèle qui en porte une,
  *  et les héros dont le modèle la porte ; `undefined` si aucun n'en porte. CRB 046 l.5 */
 function regionalDe(party: readonly Combatant[]): { tableId: string; heros: string[] } | undefined {
@@ -296,8 +287,9 @@ function jouerLaRangee(get: Get, set: Set, ev: ReturnType<typeof evenementDuJet>
   if (!heros.length) return [];
   const { reste, lignes } = jouerLesOpsDuMonde(get, set, ev.ops, { label: ev.label, rng: battleRng(), referent: () => heros[0], heros: () => heros.map((h) => h.id), ...(ev.id ? { source: ev.id } : {}) });
   for (const h of heros) {
-    if (reste.length) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: reste, ...(ev.label ? { label: ev.label } : {}) }]));
-    if (ev.consequence) jouerFlowEntier(runFlow(get, set, ev.consequence, ev.label, undefined, { heroId: h.id, ...(ev.id ? { source: ev.id } : {}) }));
+    if (reste.length) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: reste, ...(ev.label ? { label: ev.label } : {}) }], undefined, undefined, { heroId: h.id, ...(ev.id ? { source: ev.id } : {}) }));
+    const consequence = consequenceDeLaRangee(ev);
+    if (consequence) jouerFlowEntier(runFlow(get, set, consequence, ev.label, undefined, { heroId: h.id, ...(ev.id ? { source: ev.id } : {}) }));
   }
   return lignes;
 }

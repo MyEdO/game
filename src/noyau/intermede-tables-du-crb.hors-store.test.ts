@@ -12,24 +12,27 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { setRule, resetRule } from '../engine/policy';
 import { createHero } from '../engine/character';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
-import { toBrass } from '../engine/money';
+import { toBrass, toMoney } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import { objetLePlusPrecieux } from '../engine/items';
 import { activityById } from '../engine/activities';
 import { estOpDIntermede } from '../engine/faitsDOp';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
-import { cibleCodex, resolveStake } from '../data';
+import { resolveStake } from '../data';
 import { nomDe } from '../engine/nom';
 import { newDraft, withSpecies, withCareer, buildHero } from './creation/brouillon';
 import { fillDraftDefaults } from './creation/defauts';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineEtapes, type ChoisitCle } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe, type ChoisitCle } from './cascade.testkit';
+import { applyEffects } from './combatEffects';
 import { depenserDesActivites } from './opsDIntermede';
 import {
   tableDIntermede, evenementDuJet, modificateursDe, coutDeLActivite, offreDe, standingDesRevenus, modificateursDeLActivite,
   pctDuTuteur, revenusDeLaPeriode, devisDeDepot,
 } from './verdictsDInterlude';
+import { applyOps } from '../engine/ops';
+import { makeRNG } from '../engine/dice';
 
 const REGIONAUX = 'evenements-regionaux';
 const PERSONNAGE = 'evenements-de-personnage';
@@ -125,10 +128,12 @@ describe('tirage de l’intermède 5e — régional unique, puis la table du mod
     expect(modificateursDe(s(), 'Q')).toEqual([]);
   });
 
-  it('l’enjeu de chaque tirage renvoie à la règle de la table tirée (LDB 22 l.5, CRB 046 l.5, CRB 047 l.5)', () => {
+  it('l’enjeu de chaque tirage suit la table tirée : son texte et sa règle (LDB 22 l.5, CRB 046 l.5, CRB 047 l.5)', () => {
     const { etapes } = intermede([heros('Q', '4e'), heros('A', '5e')], { [REG]: calme(REGIONAUX), [ev('Q')]: calme(LDB), [ev('A')]: calme(PERSONNAGE) });
-    const renvois = etapes.filter((e) => e.table).map((e) => [e.table!.tableId, resolveStake(e.stake!).rule]);
-    expect(renvois).toEqual([REGIONAUX, LDB, PERSONNAGE].map((id) => [id, cibleCodex(tableDIntermede(id).rule!)]));
+    const resolus = etapes.filter((e) => e.table).map((e) => ({ table: e.table!.tableId, ...resolveStake(e.stake!) }));
+    expect(resolus.map((r) => [r.table, r.rule?.category])).toEqual([[REGIONAUX, 'regles'], [LDB, 'regles'], [PERSONNAGE, 'regles']]);
+    expect(new Set(resolus.map((r) => r.rule?.id)).size, 'chaque table renvoie à SA règle').toBe(3);
+    expect(new Set(resolus.map((r) => r.text)).size, 'chaque table dit SON enjeu').toBe(3);
   });
 
   it('groupe tout 4e : aucune étape régionale', () => {
@@ -183,6 +188,46 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
     const n = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'activitesDuGroupe' }> => o.op === 'activitesDuGroupe')!.n;
     expect([s().interlude!.perHero.A.left, s().interlude!.perHero.B.left]).toEqual([Math.max(0, 3 - n), 3 - Math.max(0, n - 3)]);
   });
+
+  it('allié disculpé : une Faveur due AU porteur, au Niveau de la donnée (CRB 047 l.85, LDB 22 l.12)', () => {
+    for (const [table, modele, autre] of [[PERSONNAGE, '5e', REG], [LDB, '4e', undefined]] as const) {
+      const r = rangee(table, (x) => x.consequence?.kind === 'si' && x.consequence.condition.kind === 'hasItem');
+      const niveau = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'faveurAcquise' }> => o.op === 'faveurAcquise')!.level;
+      const des: Record<string, number> = { [ev('A')]: jetDe(r), [ev('B')]: calme(table), ...(autre ? { [autre]: calme(REGIONAUX) } : {}) };
+      const { s } = intermede([heros('A', modele), heros('B', modele)], des, () => 'oui');
+      expect((s().favors ?? []).map((f) => [f.heroId, f.level, f.sens, f.owedTo]), table).toEqual([['A', niveau, 'acquise', r.label]]);
+    }
+  });
+
+  it('allié défendu par sa Licence : la Faveur suit la réussite du Test, rien sur l’échec (CRB 047 l.85)', () => {
+    const r = rangee(PERSONNAGE, (x) => x.consequence?.kind === 'si' && x.consequence.condition.kind === 'hasItem');
+    const licence = (r.consequence as Extract<Noeud, { kind: 'si' }>).condition as Extract<Noeud, { kind: 'si' }>['condition'] & { kind: 'hasItem' };
+    const avecLicence = (): Combatant => {
+      const h = heros('A', '5e');
+      applyOps(h, [{ op: 'giveTrapping', objet: { id: licence.objet.id } }], { idNeuf: idsDeTest, rng: makeRNG(1), label: 'Licence' });
+      return h;
+    };
+    const faveurs = (d100: number) => {
+      const banc = ouvrirLeBanc({ graine: 11, desFixes: true, etat: { party: [avecLicence()], screen: 'interlude', bank: [] } });
+      banc.actions.ouvrirLInterlude(3);
+      const des: Record<string, number> = { [REG]: calme(REGIONAUX), [ev('A')]: jetDe(r) };
+      let teste = false;
+      for (let i = 0; i < 60 && banc.getState().pendingCascade; i++) {
+        const p = banc.getState().pendingCascade!;
+        if (p.participants[p.cursor]?.jet === 'test') {
+          teste = true;
+          banc.actions.jetLancer('test');
+          banc.actions.jetImposerLeResultat('test', d100);
+          banc.actions.jetValider('test');
+        } else avanceEtapeCascade(banc.getState, (e) => (e.table && !e.table.result ? des[e.id] : undefined), () => 'oui');
+      }
+      expect(teste, 'le Test de défense passe par la séquence').toBe(true);
+      const favors = banc.getState().favors ?? [];
+      return favors.map((f) => f.sens);
+    };
+    expect(faveurs(1)).toEqual(['acquise']);
+    expect(faveurs(100)).toEqual([]);
+  });
 });
 
 describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
@@ -210,6 +255,17 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     expect(s().interlude!.perHero.A.left).toBe(left);
     expect(offreDe(s(), 'A', offerte)).toBe(-1);
     expect(coutDeLActivite(s(), 'A', def)).toBe(def.endeavours ?? 1);
+  });
+
+  it('la suite d’un lot qu’un dé interrompt garde la rangée source de ses modificateurs (#2689)', () => {
+    const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'modificateurDActivite' && o.dr !== undefined));
+    const o = opDe(r, 'modificateurDActivite')!;
+    const { banc, s } = intermede([heros('A', '5e')], { [REG]: calme(REGIONAUX), [ev('A')]: calme(PERSONNAGE) });
+    applyEffects(banc.getState, banc.setState, [{ type: 'fall', target: 'groupe', metres: 4 }, { type: 'ops', on: 'heros', heroId: 'A', ops: [o] }], undefined, 'Lot', { heroId: 'A', source: 'rangee-sonde' });
+    expect(banc.getState().pendingCascade, 'la chute rend la main').toBeTruthy();
+    expect(modificateursDeLActivite(s(), 'A', o.activites[0]), 'le reste du lot attend le dé').toEqual([]);
+    draineEtapes(banc.getState, 20, poseSurDeNonTombe(1));
+    expect(modificateursDeLActivite(s(), 'A', o.activites[0])).toEqual([expect.objectContaining({ source: 'rangee-sonde' })]);
   });
 
   it('modificateur d’Activité : +DR à l’Artisanat (CRB 046 l.29)', () => {
@@ -270,14 +326,35 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     expect(effets.map((e) => [e.drBonus, e.duration])).toEqual([[[{ characteristic: o.characteristic, bonus: o.bonus }], { scale: 'adventure' }]]);
   });
 
+  it('+DR de Domaine à l’Incantation et à la Focalisation pendant la prochaine aventure (CRB 046 l.17)', () => {
+    const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'skillDRBonus' && 'domaine' in o && o.domaine !== undefined));
+    const attendus = r.ops.flatMap((o) => (o.op === 'skillDRBonus' && 'domaine' in o && o.domaine ? [{ skill: o.skill, bonus: o.bonus, domaine: o.domaine.id }] : []));
+    const effets = (unHeros5e(r).h('A').activeEffects ?? []).filter((e) => e.drBonus);
+    expect(effets.flatMap((e) => e.drBonus!)).toEqual(attendus);
+    expect(effets.map((e) => e.duration)).toEqual(attendus.map(() => ({ scale: 'adventure' })));
+  });
+
+  it('Chance interdite aux Tests d’une Caractéristique pendant la prochaine aventure (CRB 047 l.77)', () => {
+    const r = rangee(PERSONNAGE, aLOp('chanceInterdite'));
+    const effets = (unHeros5e(r).h('A').activeEffects ?? []).filter((e) => e.chanceInterdite);
+    expect(effets.map((e) => [e.chanceInterdite, e.duration])).toEqual([[opDe(r, 'chanceInterdite')!.characteristic, { scale: 'adventure' }]]);
+  });
+
+  it('première Maladresse ignorée pendant la prochaine aventure (CRB 047 l.21)', () => {
+    const r = rangee(PERSONNAGE, aLOp('maladresseIgnoree'));
+    const effets = (unHeros5e(r).h('A').activeEffects ?? []).filter((e) => e.maladresseIgnoree);
+    expect(effets.map((e) => e.duration)).toEqual([{ scale: 'adventure' }]);
+  });
+
   it('somme selon l’Échelon : versée en bourse, ou à la clôture (CRB 047 l.33, l.13)', () => {
     const versee = rangee(PERSONNAGE, (x) => x.ops.some((o) => o.op === 'argentParEchelon' && !o.aLaCloture));
     const differee = rangee(PERSONNAGE, (x) => x.ops.some((o) => o.op === 'argentParEchelon' && o.aLaCloture === true));
     const tier = actorStatus(heros('A', '5e')).tier;
+    const sommeDe = (r: typeof versee) => toBrass(toMoney(opDe(r, 'argentParEchelon')!.parEchelon.find((p) => p.echelon === tier)!.montant));
     const a = unHeros5e(versee);
-    expect(toBrass(bourseOf(a.h('A'))) - toBrass({ gold: 10, silver: 0, brass: 0 })).toBe(opDe(versee, 'argentParEchelon')![tier]);
+    expect(toBrass(bourseOf(a.h('A'))) - toBrass({ gold: 10, silver: 0, brass: 0 })).toBe(sommeDe(versee));
     const b = unHeros5e(differee);
-    expect(b.s().interlude!.perHero.A.revenueBrass).toBe(opDe(differee, 'argentParEchelon')![tier]);
+    expect(b.s().interlude!.perHero.A.revenueBrass).toBe(sommeDe(differee));
   });
 
   it('planque pillée sous le seuil : l’objet le plus précieux est volé (LDB 22 l.107)', () => {

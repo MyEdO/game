@@ -8,7 +8,7 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, metaDesChamps, type MetaDes
 import { z } from 'zod';
 import { estObjet } from '../../../lib/objet.mjs';
 import { tableTotale } from '../../../lib/tableTotale';
-import { avecApparenceDObjetDonne, objetDonneSchema, OBJETS_DU_PROJET } from './valeurs';
+import { avecApparenceDObjetDonne, echelonDeStatutSchema, favorLevelSchema, moneyPartialSchema, objetDonneSchema, OBJETS_DU_PROJET } from './valeurs';
 import { proseNommee } from './prose';
 import { declarerEnfants, defDe } from './descente';
 import { controlerSousPortee, ouvrirPortees, restreindreSousPortee } from './collection-cle';
@@ -691,9 +691,14 @@ const DECLARATIONS_D_OPS = {
   activitesDIntermede: nommerChamps(z.strictObject({ op: z.literal('activitesDIntermede'), delta: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, delta: { label: "variation des Activités" }, groupe: { label: "tout le groupe" } }),
   /** `objetSousLeButin` : sous ce butin (sous de cuivre), l'objet le plus précieux du héros est pris aussi. LDB 22 l.107 */
   planquePillee: nommerChamps(z.strictObject({ op: z.literal('planquePillee'), objetSousLeButin: z.number().int().min(1).optional() }), { op: { label: "opération" }, objetSousLeButin: { label: "objet le plus précieux pris sous ce butin (sous de cuivre)" } }),
-  /** Une somme selon l'Échelon du héros, en sous de cuivre, remise sur-le-champ ou, à `aLaCloture`, au début de la
-   *  prochaine aventure (après Money to Burn). CRB 047 l.13, l.33 */
-  argentParEchelon: nommerChamps(z.strictObject({ op: z.literal('argentParEchelon'), bronze: z.number().int().min(0), argent: z.number().int().min(0), or: z.number().int().min(0), aLaCloture: z.literal(true).optional() }), { op: { label: "opération" }, bronze: { label: "Échelon Bronze (sous de cuivre)" }, argent: { label: "Échelon Argent (sous de cuivre)" }, or: { label: "Échelon Or (sous de cuivre)" }, aLaCloture: { label: "remise au début de la prochaine aventure" } }),
+  /** Une somme selon l'Échelon du héros (`parEchelon`, une somme par Échelon nommé), remise sur-le-champ ou, à
+   *  `aLaCloture`, au début de la prochaine aventure (après Money to Burn). CRB 047 l.13, l.33 */
+  argentParEchelon: nommerChamps(z.strictObject({
+    op: z.literal('argentParEchelon'),
+    parEchelon: z.array(nommerChamps(z.strictObject({ echelon: echelonDeStatutSchema, montant: moneyPartialSchema }), { echelon: { label: "Échelon" }, montant: { label: "somme" } })).min(1)
+      .refine((xs) => new Set(xs.map((x) => x.echelon)).size === xs.length, { message: 'argentParEchelon : un Échelon nommé deux fois.' }),
+    aLaCloture: z.literal(true).optional(),
+  }), { op: { label: "opération" }, parEchelon: { label: "somme par Échelon" }, aLaCloture: { label: "remise au début de la prochaine aventure" } }),
   /** CRB 046 l.53, l.65 */
   coutDActivite: nommerChamps(z.strictObject({ op: z.literal('coutDActivite'), activites: refs('activity', { min: 1 }), delta: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, activites: { label: "Activités visées", texte: { regime: "technique" } }, delta: { label: "variation du coût en Activités" }, groupe: { label: "tout le groupe" } }),
   /** CRB 047 l.45, l.49, l.57 */
@@ -717,6 +722,8 @@ const DECLARATIONS_D_OPS = {
   activitesDuGroupe: nommerChamps(z.strictObject({ op: z.literal('activitesDuGroupe'), n: z.number().int().min(1) }), { op: { label: "opération" }, n: { label: "Activités dépensées par le groupe" } }),
 
   failliteBancaire: nommerChamps(z.strictObject({ op: z.literal('failliteBancaire') }), { op: { label: "opération" } }),
+  /** Une Faveur due AU héros visé, de niveau `level`, que sa rangée lui vaut. LDB 22 l.12 ; CRB 047 l.85 */
+  faveurAcquise: nommerChamps(z.strictObject({ op: z.literal('faveurAcquise'), level: favorLevelSchema }), { op: { label: "opération" }, level: { label: "niveau de la Faveur" } }),
   /** Ops de NAVIRE (`OPS_DU_NAVIRE`, `engine/ops.ts`) : résolues sur la cible `navire` d'un EffectOp. */
   shipMorale: nommerChamps(z.strictObject({ op: z.literal('shipMorale'), delta: effetSigneSchema }), { op: { label: "opération"  }, delta: { label: "variation" } }),
   /** MDG 15 l.97–124 */
@@ -981,7 +988,7 @@ const DECLARATIONS_D_OPS = {
   ], { error: () => MESSAGE_DUREE_DE_DIVINITE }),
   /** Cible EXCLUSIVE, `skill` OU `testType` (`engine/ops.ts`, union `skillDRBonus`). */
   skillDRBonus: z.union([
-    nommerChamps(z.strictObject({ ...nomDOpSkillDRBonus, skill: refOuSpec('skill'), bonus: formuleSansTirageSchema }), { op: { label: "opération"  }, skill: { label: "Compétence" }, bonus: { label: "bonus" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
+    nommerChamps(z.strictObject({ ...nomDOpSkillDRBonus, skill: refOuSpec('skill'), domaine: ref('domain').optional(), bonus: formuleSansTirageSchema, ...champsDuModExecute }), { op: { label: "opération"  }, skill: { label: "Compétence" }, domaine: { label: "Domaine du sort" }, bonus: { label: "bonus" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
     nommerChamps(z.strictObject({ ...nomDOpSkillDRBonus, testType: ref('crewTestType'), bonus: formuleSansTirageSchema }), { op: { label: "opération"  }, testType: { label: "type de Test" , texte: { regime: "technique"} }, bonus: { label: "bonus" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   ], {
     error: (iss) => {
@@ -992,6 +999,10 @@ const DECLARATIONS_D_OPS = {
     },
   }),
   charDRBonus: nommerChamps(z.strictObject({ op: z.literal('charDRBonus'), characteristic: charKeySchema, bonus: formuleSansTirageSchema, ...champsDuModExecute }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+  /** Aucun point de Chance dépensé aux Tests de la Caractéristique `characteristic` (sa Compétence comprise). CRB 047 l.77 */
+  chanceInterdite: nommerChamps(z.strictObject({ op: z.literal('chanceInterdite'), characteristic: charKeySchema, ...champsDuModExecute }), { op: { label: "opération" }, characteristic: { label: "caractéristique" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+  /** La première Maladresse que le porteur subirait est ignorée, puis l'effet tombe. CRB 047 l.21 */
+  maladresseIgnoree: nommerChamps(z.strictObject({ op: z.literal('maladresseIgnoree'), ...champsDuModExecute }), { op: { label: "opération" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   charDamage: nommerChamps(z.strictObject({ op: z.literal('charDamage'), characteristic: charKeySchema, amount: formulaSchema }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   testDAgir: nommerChamps(z.strictObject({ op: z.literal('testDAgir'), characteristic: charKeySchema }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" } }),
   incomingSpellDRMod: nommerChamps(z.strictObject({ op: z.literal('incomingSpellDRMod'), amount: formuleSansTirageSchema }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
@@ -2108,6 +2119,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   testMod: 'Modif. à tous les Tests',
   skillDRBonus: '+DR à une Compétence',
   charDRBonus: '+DR aux Tests d’une Caractéristique',
+  chanceInterdite: 'Chance interdite aux Tests d’une Caractéristique',
+  maladresseIgnoree: 'Première Maladresse ignorée',
   offTerrainMod: 'Hors de son terrain (M imposé, ±DR)',
   crewTestMod: 'Modif. aux Tests individuels d’un Test d’équipage',
   incomingAttackMod: 'Modif. au toucher de l’attaquant',
@@ -2150,6 +2163,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   depotsRestreints: 'Dépôts bancaires restreints (intermède)',
   activitesDuGroupe: 'Activités dépensées par le groupe (intermède)',
   argentParEchelon: 'Somme selon l’Échelon (intermède)',
+  faveurAcquise: 'Faveur due au héros',
   failliteBancaire: 'Vérification de faillite bancaire',
   statusMod: 'Standing temporaire (prochaine aventure)',
   grantReverseToken: 'Jeton d’inversion (prochaine aventure)',

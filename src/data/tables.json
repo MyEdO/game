@@ -3076,7 +3076,21 @@
                   },
                   "reussite": {
                     "kind": "sequence",
-                    "etapes": []
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "heros",
+                          "ops": [
+                            {
+                              "op": "faveurAcquise",
+                              "level": "majeure"
+                            }
+                          ]
+                        }
+                      }
+                    ]
                   },
                   "echec": {
                     "kind": "sequence",
@@ -3098,13 +3112,17 @@
                   {
                     "op": "activitesDuGroupe",
                     "n": 3
+                  },
+                  {
+                    "op": "faveurAcquise",
+                    "level": "majeure"
                   }
                 ]
               }
             }
           }
         },
-        "maison": "Allié inculpé : aucun allié n’est modélisé ; la rangée offre la défense (Licence de la Guilde de Droit et Test, sinon trois Activités du groupe), l’issue tient en une ligne de journal"
+        "maison": "Allié inculpé : aucun allié n’est modélisé ; la rangée offre la défense (Licence de la Guilde de Droit et Test, sinon trois Activités du groupe) ; la Faveur Majeure gagnée est due au héros qui a tiré la rangée, la pendaison tient en une ligne de journal"
       },
       {
         "id": "encheres-esoteriques",
@@ -3983,9 +4001,26 @@
         "ops": [
           {
             "op": "argentParEchelon",
-            "bronze": 20,
-            "argent": 120,
-            "or": 480,
+            "parEchelon": [
+              {
+                "echelon": "bronze",
+                "montant": {
+                  "brass": 20
+                }
+              },
+              {
+                "echelon": "argent",
+                "montant": {
+                  "silver": 10
+                }
+              },
+              {
+                "echelon": "or",
+                "montant": {
+                  "gold": 2
+                }
+              }
+            ],
             "aLaCloture": true
           }
         ],
@@ -4059,9 +4094,11 @@
         "maison": "Compétences et Talents martiaux : Corps à corps, Projectiles, Esquive, et les Talents dont le Test porte sur l’une d’elles (talents.json, test.matches)"
       }
     ],
-    "rule": {
-      "id": "evenements-d-intermede",
-      "type": "regle"
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "interlude-evenement"
+      }
     }
   },
   {
@@ -4176,7 +4213,31 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "langue",
+              "spec": "magick"
+            },
+            "domaine": {
+              "id": "cieux"
+            },
+            "bonus": 1,
+            "pourLaProchaineAventure": true
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "focalisation"
+            },
+            "domaine": {
+              "id": "cieux"
+            },
+            "bonus": 1,
+            "pourLaProchaineAventure": true
+          }
+        ]
       },
       {
         "id": "teacher-teacher",
@@ -4816,9 +4877,11 @@
         ]
       }
     ],
-    "rule": {
-      "id": "evenements-regionaux-d-intermede",
-      "type": "regle"
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "interlude-evenement-regional"
+      }
     }
   },
   {
@@ -4883,9 +4946,26 @@
         "ops": [
           {
             "op": "argentParEchelon",
-            "bronze": 20,
-            "argent": 120,
-            "or": 480,
+            "parEchelon": [
+              {
+                "echelon": "bronze",
+                "montant": {
+                  "brass": 20
+                }
+              },
+              {
+                "echelon": "argent",
+                "montant": {
+                  "silver": 10
+                }
+              },
+              {
+                "echelon": "or",
+                "montant": {
+                  "gold": 2
+                }
+              }
+            ],
             "aLaCloture": true
           }
         ],
@@ -4936,7 +5016,12 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "maladresseIgnoree",
+            "pourLaProchaineAventure": true
+          }
+        ]
       },
       {
         "id": "a-good-day-s-work",
@@ -5007,9 +5092,26 @@
         "ops": [
           {
             "op": "argentParEchelon",
-            "bronze": 20,
-            "argent": 120,
-            "or": 480
+            "parEchelon": [
+              {
+                "echelon": "bronze",
+                "montant": {
+                  "brass": 20
+                }
+              },
+              {
+                "echelon": "argent",
+                "montant": {
+                  "silver": 10
+                }
+              },
+              {
+                "echelon": "or",
+                "montant": {
+                  "gold": 2
+                }
+              }
+            ]
           }
         ]
       },
@@ -5386,7 +5488,13 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "chanceInterdite",
+            "characteristic": "sociabilite",
+            "pourLaProchaineAventure": true
+          }
+        ]
       },
       {
         "id": "betrayed",
@@ -5468,7 +5576,21 @@
                   },
                   "reussite": {
                     "kind": "sequence",
-                    "etapes": []
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "heros",
+                          "ops": [
+                            {
+                              "op": "faveurAcquise",
+                              "level": "majeure"
+                            }
+                          ]
+                        }
+                      }
+                    ]
                   },
                   "echec": {
                     "kind": "sequence",
@@ -5490,13 +5612,17 @@
                   {
                     "op": "activitesDuGroupe",
                     "n": 3
+                  },
+                  {
+                    "op": "faveurAcquise",
+                    "level": "majeure"
                   }
                 ]
               }
             }
           }
         },
-        "maison": "Accused Ally : aucun allié n’est modélisé ; la rangée offre la défense (Law Guild Licence et Test, sinon trois Endeavours du groupe), l’issue tient en une ligne de journal"
+        "maison": "Accused Ally : aucun allié n’est modélisé ; la rangée offre la défense (Law Guild Licence et Test, sinon trois Endeavours du groupe) ; la Major Favour gagnée est due au héros qui a tiré la rangée, la punition de l’allié tient en une ligne de journal"
       },
       {
         "id": "they-re-a-witch",
@@ -5559,9 +5685,11 @@
         }
       }
     ],
-    "rule": {
-      "id": "evenements-de-personnage-d-intermede",
-      "type": "regle"
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "interlude-evenement-de-personnage"
+      }
     }
   }
 ]

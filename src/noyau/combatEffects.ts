@@ -372,13 +372,13 @@ export function gearFromEffects(effects: Effect[], objetDe: TrappingResolver, id
  *  s'applique à la bourse ET s'affiche ; les textes `journal` du lot deviennent le texte
  *  d'ambiance de la fenêtre. Sans butin (ou en combat : Ramasser/victoire ont leurs flux),
  *  strictement équivalent à applyEffects. Fenêtre déjà ouverte → le butin s'y AJOUTE. */
-export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title: string, sl?: number, source?: string): SignalDeSuite {
-  if (get().battle) return applyEffects(get, set, effects, sl, undefined, source);
+export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title: string, sl?: number, porteur?: PorteurDuFlow): SignalDeSuite {
+  if (get().battle) return applyEffects(get, set, effects, sl, undefined, porteur);
   const { gear, rest } = gearFromEffects(structuredClone(effects), objetDuNarratif(get().campaignNarratif), get().forgerUnId); // #2097
   // #2689
-  const differe = applyEffects(get, set, rest, sl, title, source);
+  const differe = applyEffects(get, set, rest, sl, title, porteur);
   if (differe) {
-    if (gear.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: flowFromEffects(gear.map((g) => g.effect)), label: title, ...(sl !== undefined ? { sl } : {}) }]);
+    if (gear.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: flowFromEffects(gear.map((g) => g.effect)), label: title, ...(sl !== undefined ? { sl } : {}), ...(porteur !== undefined ? { porteur } : {}) }]);
     return differe;
   }
   const found = effects
@@ -986,9 +986,10 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *  - `maladie` : `spellOps(node.fail, 'target')` (`engine/disease.ts`, `opsDeLEchec`) ;
  *  - `consommable` : `bakeConsumableFlow` réécrit toute feuille sur le buveur (`engine/consumables.ts`) ;
  *  - `critiqueDeCoque` : `bandeTriggeredTest` sur les marins touchés (`engine/shipCritical.ts`, `applyCrewHit`) ;
- *  - `evenementDeMer` : `runFlow` sur la `consequence` d'une rangée de `sea-events.json` (`resolveBoardEvent`,
- *    `resolvePortArrival`, `finalizeFastVoyage`, `seaVoyageFlow.ts`) — le marcheur de scène, donc sa table, sans le
- *    testeur : `flowSchema` n'en prouve pas le placement.
+ *  - `consequenceDeRangee` : `runFlow` sur la `consequence` d'une rangée de table tirée — `sea-events.json`
+ *    (`resolveBoardEvent`, `resolvePortArrival`, `finalizeFastVoyage`, `seaVoyageFlow.ts`) et `tables.json`
+ *    (`jouerLaRangee`, `interludeFlow.ts`) — le marcheur de scène, donc sa table, sans le testeur : `flowSchema` n'en
+ *    prouve pas le placement.
  */
 export const CIBLES_PAR_RACINE = {
   scene: CIBLES_D_EFFET_DE_SCENE,
@@ -998,7 +999,7 @@ export const CIBLES_PAR_RACINE = {
   maladie: [{ on: 'target', label: 'Le malade' }],
   consommable: [{ on: 'target', label: 'Le buveur' }],
   critiqueDeCoque: [{ on: 'target', label: 'Le marin touché' }],
-  evenementDeMer: CIBLES_DU_MARCHEUR_DE_SCENE,
+  consequenceDeRangee: CIBLES_DU_MARCHEUR_DE_SCENE,
 } as const;
 export type RacineDEffet = keyof typeof CIBLES_PAR_RACINE;
 export type RacineDeCatalogue = Exclude<RacineDEffet, 'scene'>;
@@ -1358,7 +1359,7 @@ export function ouvrirEtConfier(get: Get, set: SetFn, ouvre: () => void, reste: 
 export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff.titreDeFlux'), sl?: number, porteur?: PorteurDuFlow): SignalDeSuite {
   const batch: Effect[] = [];
   const flush = (): SignalDeSuite => {
-    return batch.length ? applyEffectsLoot(get, set, batch.splice(0), label, sl, porteur?.source) : undefined;
+    return batch.length ? applyEffectsLoot(get, set, batch.splice(0), label, sl, porteur) : undefined;
   };
   const suiteDuPorteur = porteur !== undefined ? { porteur } : {};
   const confier = (flow: Flow): ArretDeFlow<SignalDeSuite> => {
@@ -2085,7 +2086,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // Faveur de départ de campagne ou octroi narratif (#509) — cible : héros désigné, sinon le
       // premier héros vivant (`env.targets` : même défaut que les autres Effets `hero`).
       const hero = env.targets('heros', e.heroId)[0];
-      if (hero) env.get().accorderLaFaveur(hero.id, e.level, e.owedTo, garanti(e.desc, e.owedTo, 'texte de la Faveur matérialisé'));
+      if (hero) env.get().accorderLaFaveur(hero.id, e.level, e.owedTo, garanti(e.desc, e.owedTo, 'texte de la Faveur matérialisé'), 'due');
     },
   },
 
@@ -2799,8 +2800,8 @@ ligneDeTexte(t('eff.tirageDeLEau', { roll: rollTxt, disease: diseaseLabel(draw.d
  * porteur de suite (dé à la porte, geste joueur) lui laisse le RESTE du lot : la boucle s'arrête là, aucun Effet
  * ne se perd ni ne passe devant.
  */
-export function applyEffects(get: Get, set: SetFn, effects: Effect[], sl?: number, label?: string, source?: string): SignalDeSuite {
-  const env = makeEffectEnv(get, set, sl, label, source);
+export function applyEffects(get: Get, set: SetFn, effects: Effect[], sl?: number, label?: string, porteur?: PorteurDuFlow): SignalDeSuite {
+  const env = makeEffectEnv(get, set, sl, label, porteur?.source);
   const file = structuredClone(effects); // #2097
   let differe: SignalDeSuite;
   while (file.length) {
@@ -2813,7 +2814,7 @@ export function applyEffects(get: Get, set: SetFn, effects: Effect[], sl?: numbe
     handler.apply(e, env);
     if (comptePorteursDeSuite(get()) > differesAvant) {
       const reste = file.splice(0);
-      if (reste.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: flowFromEffects(reste), ...(label ? { label } : {}), ...(sl !== undefined ? { sl } : {}) }]);
+      if (reste.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: flowFromEffects(reste), ...(label ? { label } : {}), ...(sl !== undefined ? { sl } : {}), ...(porteur !== undefined ? { porteur } : {}) }]);
       differe = MAIN_RENDUE;
       break;
     }

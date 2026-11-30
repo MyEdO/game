@@ -45,6 +45,8 @@ import { t } from '../i18n';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { makeRNG } from '../engine/dice';
+import { applyOps } from '../engine/ops';
+import type { TestDesigne } from '../engine/skills';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -2143,6 +2145,39 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     banc.getState().jetAjouterUnDR('test');
     expect(banc.getState().pendingTest!.sl).toBe(-4); // le DR monte
     expect(banc.getState().pendingTest!.success).toBe(false); // l'échec du dé tient
+  });
+});
+
+describe('Chance interdite aux Tests sociaux pendant la prochaine aventure (CRB 047 l.77)', () => {
+  beforeEach(() => reset());
+
+  /** Un héros à 2 points de Chance, la Chance interdite aux Tests de Sociabilité par l'op de la rangée, devant son Test
+   *  `sujet` raté à 95 contre 50. */
+  function rate(sujet: TestDesigne): Combatant {
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
+    hero.fortune = 2;
+    applyOps(hero, [{ op: 'chanceInterdite', characteristic: 'sociabilite', pourLaProchaineAventure: true }], { idNeuf: idsDeTest, rng: makeRNG(1), label: 'Rumeurs' });
+    banc.setState({
+      party: [hero],
+      pendingTest: { sujet, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
+        requireSL: 0, target: 50, roll: 95, success: false, sl: -5, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+    });
+    return hero;
+  }
+
+  it('Test de Compétence de Sociabilité : ni relance ni +1 DR, aucun point dépensé', () => {
+    rate({ skill: { id: 'charme' } });
+    banc.getState().jetRelancer('test');
+    banc.getState().jetAjouterUnDR('test');
+    expect(banc.getState().party[0].fortune).toBe(2);
+    expect(banc.getState().pendingTest).toMatchObject({ roll: 95, sl: -5, rerolled: false });
+  });
+
+  it('Test d’une autre Caractéristique : la Chance reste ouverte', () => {
+    rate(TESTE_DE_TEST);
+    banc.getState().jetRelancer('test');
+    expect(banc.getState().party[0].fortune).toBe(1);
+    expect(banc.getState().pendingTest!.rerolled).toBe(true);
   });
 });
 

@@ -18,6 +18,7 @@ import {
 import { CATEGORY_BY_SOURCE_KIND } from '../engine/types';
 import { STRUCTURE_CRITICALS } from './structureCriticals';
 import { ARTILLERY_MISFIRE } from './artilleryMisfire';
+import { rangeesNommees } from './effectTables';
 import miscastRawJson from './miscast.json';
 import { rangeesDe } from './schemas/rangees';
 import type * as imparfaites from './schemas/defs/miscast';
@@ -173,6 +174,7 @@ describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
       artilleryMisfire: ARTILLERY_MISFIRE,
       structureCriticals: STRUCTURE_CRITICALS,
       colereDesDieux: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-colere'),
+      effectTableRows: rangeesNommees().map((r) => r.rangee),
     };
     const muettes: string[] = [];
     for (const e of STAKES) {

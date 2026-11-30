@@ -26,6 +26,7 @@ import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { libelleDeLaFermeture } from './libelles';
 import type { Combatant, Difficulty, ReverseQuery } from '../engine/types';
 import { canReroll } from '../engine/fortune';
+import { chanceInterdite } from '../engine/skills';
 import { availableResistance, markResistanceUsed, resistanceForcedSL, resistanceImproves, type MenaceId } from '../engine/menace';
 import { consumeActiveFlag, freeRerollOf } from '../engine/activeFlags';
 import { touchActors } from './combatOrParty';
@@ -86,7 +87,7 @@ import { perdreUnPointDeResilience, resilienceDe } from '../engine/talentEffects
 export type FermetureDuJet =
   | 'sansJet' | 'nonOffert' | 'sansActeur' | 'rangeeTemoin' | 'jetImpose'
   | 'jetNonLance' | 'jetLance' | 'jetReussi' | 'dejaRelance'
-  | 'sansChance' | 'sansResilience' | 'reserveAuxHeros'
+  | 'sansChance' | 'chanceInterdite' | 'sansResilience' | 'reserveAuxHeros'
   | 'deNonFixable' | 'desFixesInactifs' | 'sansVoieDInversion' | 'sansMenace' | 'sansResistance'
   | 'declarationsDues' | 'oppositionsDues' | 'choixCritiqueDu' | 'actionEngagee'
   | 'choixDu' | 'etapeHoteEnAttente' | 'horsSiege' | 'etapesDues' | 'etapesJouees' | 'rienADeclarer' | 'contreSortDu' | 'soinEnCours' | 'acteAChanger' | 'paieDue' | 'halteDeVoyage' | 'herosADesigner'
@@ -109,6 +110,8 @@ export interface RollActorView {
   resilience: number;
   /** Relance GRATUITE armée (Bénédiction de Chance, `LDB 41`). */
   freeReroll: boolean;
+  /** Aucun point de Chance à ce Test (`chanceInterdite`, CRB 047 l.77). */
+  chanceInterdite: boolean;
 }
 
 /** État du jet de la rangée. `failed` se juge sur le jet PROPRE (`LDB 12 l.13`, cf. `canReroll`),
@@ -133,12 +136,14 @@ export function freeRerollAvailable(actor?: Combatant | null): boolean {
 export function actorInfluenceView(
   actor?: Combatant | null,
   over?: { fortune?: number; resilience?: number },
+  teste?: CeQueTeste,
 ): RollActorView {
   return {
     peutPactiser: !!actor && estHerosJouable(actor) && recoitLaCorruption(actor),
     fortune: over?.fortune ?? actor?.fortune ?? 0,
     resilience: over?.resilience ?? (actor ? resilienceDe(actor) : 0),
     freeReroll: freeRerollAvailable(actor),
+    chanceInterdite: !!actor && !!teste && !('puissance' in teste) && chanceInterdite(actor, teste),
   };
 }
 
@@ -146,12 +151,15 @@ export function actorInfluenceView(
 export function fermetureDeLaRelance(a: RollActorView, v: RollInfluenceView): FermetureDuJet | null {
   if (!v.rolled) return 'jetNonLance';
   if (!canReroll(v.failed, !!v.rerolled)) return v.rerolled ? 'dejaRelance' : 'jetReussi';
-  return a.freeReroll || a.fortune > 0 ? null : 'sansChance';
+  if (a.freeReroll) return null;
+  if (a.chanceInterdite) return 'chanceInterdite';
+  return a.fortune > 0 ? null : 'sansChance';
 }
 
 /** Chance « +1 DR » — `LDB 17 l.24`. Fenêtre de `opBonusSL`. */
 export function fermetureDuBonus(a: RollActorView, v: RollInfluenceView): FermetureDuJet | null {
   if (!v.rolled) return 'jetNonLance';
+  if (a.chanceInterdite) return 'chanceInterdite';
   return a.fortune > 0 ? null : 'sansChance';
 }
 
@@ -552,9 +560,9 @@ function opRoll<P extends PendingBase>(
 /** Chance : relance d'un jet propre RATÉ (1× max), ou Bénédiction de Chance gratuite (LDB 12/41). */
 export function opReroll<P extends PendingBase>(
   slot: P, actor: Combatant | undefined, rolled: boolean, failed: boolean,
-  reresolve: () => Partial<P> | null, get: Get, commit: Commit<P>,
+  reresolve: () => Partial<P> | null, get: Get, commit: Commit<P>, teste?: CeQueTeste,
 ): void {
-  if (!actor || fermetureDeLaRelance(actorInfluenceView(actor), { rolled, failed, rerolled: slot.rerolled })) return;
+  if (!actor || fermetureDeLaRelance(actorInfluenceView(actor, undefined, teste), { rolled, failed, rerolled: slot.rerolled })) return;
   const free = freeRerollAvailable(actor);
   const patch = reresolve();
   if (!patch) return;
@@ -570,9 +578,9 @@ export function opReroll<P extends PendingBase>(
 /** Chance « +1 DR » (LDB 17 l.24). */
 export function opBonusSL<P extends PendingBase>(
   actor: Combatant | undefined, rolled: boolean, allowed: boolean,
-  derive: () => Partial<P> | null, commit: Commit<P>,
+  derive: () => Partial<P> | null, commit: Commit<P>, teste?: CeQueTeste,
 ): void {
-  if (!allowed || !actor || fermetureDuBonus(actorInfluenceView(actor), { rolled, failed: false })) return;
+  if (!allowed || !actor || fermetureDuBonus(actorInfluenceView(actor, undefined, teste), { rolled, failed: false })) return;
   const patch = derive();
   if (!patch) return;
   actor.fortune = (actor.fortune ?? 0) - 1;
@@ -849,7 +857,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const actor = spec.actor(s, slot, p);
       const rolled = spec.rolled(slot);
       const faits: RollInfluenceView = { rolled, failed: isFailed(slot), rerolled: slot.rerolled };
-      const vue = actorInfluenceView(actor);
+      const vue = actorInfluenceView(actor, undefined, jetDuDe(s, slot, actor, p)?.teste);
       const impose = !!spec.jetImpose?.(slot);
       const temoin = passive(slot, s, get, p);
       const parActeur = (f: (a: Combatant) => FermetureDuJet | null): FermetureDuJet | null => (actor ? f(actor) : 'sansActeur');
@@ -929,7 +937,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const loc = locate(set, get, p, pid); if (!loc) return;
       if (spec.jetImpose?.(loc.slot)) return;
       const actor = spec.actor(s, loc.slot, p);
-      opReroll(loc.slot, actor, spec.rolled(loc.slot), isFailed(loc.slot), () => reresolveOf(s, loc.slot, actor!, get, p), get, loc.commit);
+      opReroll(loc.slot, actor, spec.rolled(loc.slot), isFailed(loc.slot), () => reresolveOf(s, loc.slot, actor!, get, p), get, loc.commit, jetDuDe(s, loc.slot, actor, p)?.teste);
     },
     ajouterUnDR(get, set, pid) {
       if (!spec.bonus && !L) return;
@@ -942,7 +950,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const derive = L
         ? () => { const cur = L.actorTR(loc.slot); return cur ? L.applyRoll(s, loc.slot, actor!, get, bumpSL(cur), p) : null; }
         : () => spec.bonus!.derive(s, loc.slot, actor!, p);
-      opBonusSL(actor, spec.rolled(loc.slot), allowed, derive, loc.commit);
+      opBonusSL(actor, spec.rolled(loc.slot), allowed, derive, loc.commit, jetDuDe(s, loc.slot, actor, p)?.teste);
     },
     forcerLaReussite(get, set, pid, auJet) {
       const s = get(); const p = pendingOf(s); if (!p) return;

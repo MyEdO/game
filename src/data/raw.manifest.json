@@ -113,12 +113,6 @@
     "bloque": "Mauvaise récolte (LDB 22 l.64) : le prix des aliments doublé dans la région pour la prochaine aventure — aucun modificateur de prix ni de Disponibilité porté par une op d'intermède (lot L2c de #5277) ; l'interdiction des Revenus aux Ruraux est jouée"
   },
   {
-    "id": "4e/activites#allie-inculpe",
-    "type": "raw.manifest",
-    "label": "Allié inculpé",
-    "bloque": "Allié inculpé (LDB 22 l.12) : la Faveur Majeure gagnée quand l'allié est libéré — `favor.ts` ne modélise que les faveurs que le héros doit, aucune faveur à créditer ; la défense (Licence de la Guilde de Droit, Activité et Test de Savoir (Loi), sinon trois Activités du groupe) est jouée par la rangée"
-  },
-  {
     "id": "4e/activites#imprevu",
     "type": "raw.manifest",
     "label": "Imprévu",

@@ -8,17 +8,19 @@ import type { ActivityDef } from '../engine/activities';
 import type { InterludeHeroState } from './interludeFlow';
 import { coutDeLActivite, offreDe } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
+import { nomDeSource } from '../engine/faits';
+import { rangeesNommees } from '../data/effectTables';
 import { objetLePlusPrecieux, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { actorStatus } from '../engine/social';
-import { formatMoney, fromBrass } from '../engine/money';
+import { formatMoney, fromBrass, toBrass, toMoney } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { creditBourse } from './bourseFlow';
 import { ecrireActeur } from './monde/combatants';
 import { t } from '../i18n';
 
-/** Les ops d'intermède qui MODULENT la période (toutes, sauf la planque pillée et les Activités du groupe, jouées
- *  sur-le-champ). */
-type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' }>;
+/** Les ops d'intermède qui MODULENT la période (toutes, sauf celles jouées sur-le-champ : la planque pillée, les
+ *  Activités du groupe, l'argent par Échelon et la Faveur acquise). */
+type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' | 'faveurAcquise' }>;
 
 /** Un modificateur de la période : l'op d'intermède qui l'a posé, sans sa portée (`groupe` dit où il s'écrit), et la
  *  rangée du Tableau des Événements qui l'a tirée (`source`, id stable). */
@@ -26,13 +28,19 @@ export type ModificateurDIntermede = (OpModulante extends infer O ? O extends un
 
 /** Joue l'op d'intermède `o` pour les héros `heroIds` : un modificateur posé sur chacun, ou sur le groupe (`groupe`,
  *  la vérification de faillite), une fois par rangée source ; la planque pillée vide sur-le-champ les planques des
- *  héros. Rend les lignes du journal. Hors intermède, l'op n'a pas d'objet : elle crie. LDB 22 l.5, l.107, l.111 */
+ *  héros ; la Faveur acquise est gagnée de la rangée `source`. Rend les lignes du journal. Hors intermède, l'op n'a pas
+ *  d'objet : elle crie. LDB 22 l.5, l.12, l.107, l.111 ; CRB 047 l.85 */
 export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string): string[] {
   const itl = get().interlude;
   if (!itl) throw new Error(t('if.opHorsIntermede'));
   if (o.op === 'planquePillee') return pillerLesPlanques(get, set, heroIds, o.objetSousLeButin);
   if (o.op === 'argentParEchelon') return heroIds.flatMap((id) => verserSelonLEchelon(get, set, id, o));
   if (o.op === 'activitesDuGroupe') return depenserParLeGroupe(get, set, o.n, heroIds);
+  if (o.op === 'faveurAcquise') {
+    const deQui = nomDeSource({ label: rangeesNommees().find((r) => r.rangee.id === source)?.rangee.label });
+    for (const id of heroIds) get().accorderLaFaveur(id, o.level, deQui, deQui, 'acquise');
+    return [];
+  }
   const { groupe, ...op } = { groupe: undefined, ...o };
   const m = structuredClone({ ...op, ...(source ? { source } : {}) }) as ModificateurDIntermede; // #2097
   if (groupe || o.op === 'failliteBancaire') {
@@ -77,7 +85,9 @@ function verserSelonLEchelon(get: Get, set: Set, heroId: string, o: Extract<OpDI
   const h = get().party.find((x) => x.id === heroId);
   const st = get().interlude?.perHero[heroId];
   if (!h || !st) return [];
-  const brass = o[actorStatus(h).tier];
+  const tier = actorStatus(h).tier;
+  const montant = o.parEchelon.find((p) => p.echelon === tier)?.montant;
+  const brass = montant ? toBrass(toMoney(montant)) : 0;
   if (!brass) return [];
   if (o.aLaCloture) {
     const itl = garanti(get().interlude, heroId, 'interlude ouvert');

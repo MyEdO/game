@@ -502,9 +502,9 @@ export function talentTestSLBonus(
  *  PLUS les auras de +DR (`skillDRBonus` ; projection des auras : `src/engine/conditions.ts`,
  *  vocabulaire des déclencheurs : `docs/vocabulaire-mecanique.md`). Le
  *  casting n'a pas de vue de combat → les `when` ne s'appliquent pas (aucun talent d'incantation n'en a). */
-export function castTestTalentDR(c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus()): number {
+export function castTestTalentDR(c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus(), domaine?: string): number {
   // + hors de son terrain : −DR à TOUS les Tests, l'incantation comprise (Créature marine, MDG 16 l.17).
-  return talentTestSLBonus(c, { skill }, undefined, cat) + skillDRBonus(c, skill) + offTerrainTestDR(c);
+  return talentTestSLBonus(c, { skill }, undefined, cat) + skillDRBonus(c, skill, domaine) + offTerrainTestDR(c);
 }
 
 /**
@@ -786,7 +786,7 @@ export function castTestDRMods(caster: Combatant, kind: CastTestKind, ctx: CastT
   const pen = kind === 'dissipation' ? 0 : armourCastDRPenalty(caster, undefined, cat);
   // LDB 10 l.19 — appliqué au JET (pas à l'évaluation : `rederiveCastSL`, Chance « +1 DR », repart
   // du DR déjà boosté).
-  const tal = success ? castTestTalentDR(caster, skill, cat) : 0;
+  const tal = success ? castTestTalentDR(caster, skill, cat, spell?.domainId?.id) : 0;
   // MDG 02 l.178-186 · VDM 04 l.48-56 : indexés sur le Domaine du SORT.
   const seaDR = success && spell
     ? (kind === 'focalisation'

@@ -95,7 +95,7 @@ function compositionDuHeros(s: Jeu, h: Combatant): Pick<HerosDInterlude, 'compos
 function activitesDuHeros(s: Etat, h: Combatant): ActiviteEnVue[] {
   const ferme = refusDActivite(s, h.id);
   const parCible = (id: string, libelle: string, gestes: GesteDInterlude[]): ActiviteEnVue => ({ id, libelle, refus: gestes.length ? ferme : ferme ?? t('interlude.sansCible'), cible: true, gestes });
-  const favors = (s.favors ?? []).filter((f) => f.heroId === h.id);
+  const favors = (s.favors ?? []).filter((f) => f.heroId === h.id && f.sens === 'due');
   return [
     parCible('order', t('interlude.commande'), orderCatalog().map((o) => ({
       libelle: o.label, cout: { prix: fromBrass(o.priceBrass) }, geste: { verbe: 'commanderLObjet', args: [h.id, o.id] }, refus: refusDeCommande(s, h.id, o.id),

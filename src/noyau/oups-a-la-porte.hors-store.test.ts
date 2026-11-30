@@ -41,6 +41,8 @@ import type { OupsResolved } from '../engine/oups';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
+import { applyOps } from '../engine/ops';
+import { nomDe } from '../engine/nom';
 import { armeDePosteDeTest } from '../engine/objetsDeTest.testkit';
 import { oupsMisfire } from '../data/oups';
 import { t } from '../i18n';
@@ -355,6 +357,30 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape hôt
     expect((banc.getState().battle?.log ?? []).map((l) => l.entree.texte).some((l) => /Épée bâclée \(Bâclé\) se brise sur la Maladresse de bretteur\./.test(l)),
       (banc.getState().battle?.log ?? []).map((l) => l.entree.texte).join(' | ')).toBe(true);
     expect(banc.getState().pendingCascade, 'la Maladresse étant la seule étape, le curseur la referme').toBeNull();
+  });
+});
+
+describe('Maladresse ignorée pendant la prochaine aventure (CRB 047 l.21)', () => {
+  it('la première Maladresse est ignorée et l’effet consommé ; la suivante va au Tableau des Oups !', () => {
+    const arme = ({ uid: 'pistolet', label: 'Pistolet', type: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [] }) as unknown as Weapon;
+    const hero = mk('heros', 'calme', { pos: { x: 0, y: 0 }, weapons: [arme] });
+    applyOps(hero, [{ op: 'maladresseIgnoree', pourLaProchaineAventure: true }], { idNeuf: idsDeTest, rng: makeRNG(1), label: 'Semaine calme' });
+    const cible = mk('ennemi', 'cible', { pos: { x: 3, y: 0 } });
+    setBattle([hero, cible], [hero]);
+    const rate = (): void => {
+      const res = {
+        hit: false, attackerRoll: 33, netSL: -3, location: null, damage: 0, woundsLost: 0,
+        critical: false, advantageTo: null, defenderDefeated: false, log: 'raté.',
+        attackerDetail: { roll: 33, success: false, sl: -3 },
+      } as unknown as AttackResult;
+      applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
+    };
+    rate();
+    expect(etapesDeMaladresse(), 'la Maladresse ignorée n’ouvre aucune étape').toEqual([]);
+    expect((hero.activeEffects ?? []).filter((e) => e.maladresseIgnoree), 'l’effet est consommé').toEqual([]);
+    expect(lignesLues()).toContain(t('cf.maladresseIgnoree', { name: nomDe(hero), src: 'Semaine calme' }));
+    rate();
+    expect(etapesDeMaladresse().map((st) => st.actorId)).toEqual([hero.id]);
   });
 });
 

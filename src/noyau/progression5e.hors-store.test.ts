@@ -198,7 +198,7 @@ describe('Cases de carrière et passage de niveau (CRB 018 l.19-27 ; CRB 048 l.2
     const { banc, lu } = banc5e(voleur('5e'), { 'faveur-rumeur-se-repand': true });
     acheter(banc, lu().id, ['agilite', 'initiative'], 10);
     banc.getState().changerDeCarriere(lu().id, 'voleur', 2);
-    banc.getState().accorderLaFaveur(lu().id, 'mineure', 'Créancier', 'Dette');
+    banc.getState().accorderLaFaveur(lu().id, 'mineure', 'Créancier', 'Dette', 'due');
     banc.getState().rompreLaFaveur(lu().id, banc.getState().favors![0].id);
     expect(lu().careerLevel).toBe(1);
     const xp = lu().xp!;

@@ -203,7 +203,7 @@ describe('gestes d’objet et de fiche en combat — un verdict par famille, cel
       expect(lu().motivation, 'le background a changé en combat').toBe(motivation);
       expect(refusNeuf(partie, () => partie.envoyer({ type: 'rompreLaFaveur', args: [H.id, 'faveur-1'] }))).toBe(refusDeRompreUneFaveur(partie.etat()));
       expect(partie.etat().favors?.map((f) => f.id), 'la Faveur a été rompue en combat').toEqual(['faveur-1']);
-    }, (H) => ({ favors: [{ id: 'faveur-1', heroId: H.id, level: 'mineure', owedTo: 'Gotthard', desc: 'x', progress: 0 }] }));
+    }, (H) => ({ favors: [{ id: 'faveur-1', heroId: H.id, level: 'mineure', sens: 'due' as const, owedTo: 'Gotthard', desc: 'x', progress: 0 }] }));
   });
 });
 

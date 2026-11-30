@@ -23,7 +23,7 @@ import {
   isNamed, specCatalogOf, specLabel, seasonLabel,
   SYMPTOM_SEVERITIES,
   vehicles, celestialHouses, groups, groupLabel, psychologies, seaShanties, crewRoles, crewTestTypes, shipStations, NAVAL_TRAITS, findVehicleById, structures, regles, cibleCodex,
-  charAbr, navalPorts, shipConstruction, effectTables, disponibilite, massBattleHazardsDie, massBattleWarMachines,
+  charAbr, navalPorts, shipConstruction, effectTables, rangeesNommees, disponibilite, massBattleHazardsDie, massBattleWarMachines,
   conditionLabel, traitProjectingManeuver, materials, terrains, props, buildings, libelleOuAbsence, tailleDuProfil, testSkillLabel, TAVERN_GAMES,
 } from '../../data';
 // #157 (audit d'exposition Codex) : catalogues app-owned chargés par un module dédié plutôt que la
@@ -1678,6 +1678,19 @@ const CODEX_SPECS = {
     build: () => effectTables.map((t) => depuisEnveloppe(t, {
       sub: tr('codex.fiche.rangeeS', { length: t.entries.length, die: formatDice(t.die) }),
       sections: sections({ title: tr('codex.fiche.tirageEffet', { die: formatDice(t.die) }), layout: 'list', rows: tableRows(t) }),
+    })),
+  },
+  effectTableRows: {
+    label: 'codex.fiche.rangeesTirees', group: 'effets',
+    // Vue en LECTURE des rangées tirées par une étape de cascade (`rangeesNommees`) : une fiche par rangée, sa prose
+    // adressée au livre, groupée par table. Édition = catégorie « Tables d'effets » (source unique).
+    build: () => rangeesNommees().map(({ table, rangee }) => depuisEnveloppe({ id: rangee.id, label: rangee.label ?? rangee.id, desc: rangee.desc, source: table.source, maison: rangee.maison }, {
+      group: table.label,
+      sub: fourchette(rangee.min, rangee.max, facesDuDe(deDeLaTableTiree(table))),
+      sections: sections(
+        { title: tr('codex.fiche.effet'), layout: 'list', rows: opRows(rangee.ops) },
+        spellFlowSection(rangee.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences')),
+      ),
     })),
   },
   maneuvers: {

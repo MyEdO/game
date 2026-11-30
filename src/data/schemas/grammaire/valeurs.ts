@@ -299,9 +299,17 @@ export const LIBELLES_DE_DISPONIBILITE = { commune: 'Commune', limitee: 'Limité
 export const availabilitySchema = enumNomme(LIBELLES_DE_DISPONIBILITE);
 /** Les Disponibilités qui se testent au d100 (`TestedAvailability`). LDB 59 l.25-30 */
 export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPONIBILITE.limitee, rare: LIBELLES_DE_DISPONIBILITE.rare } satisfies Record<TestedAvailability, string>);
+/** Niveau d'une Faveur (`FavorLevel`, `src/engine/favor.ts`). LDB 23 l.145-151 */
+export const favorLevelSchema = enumNomme({
+  mineure: 'Faveur Mineure',
+  majeure: 'Faveur Majeure',
+  importante: 'Faveur Importante',
+});
+/** Échelon d'un Statut (`StatusTier`, `src/engine/money.ts`). LDB 08 l.9 */
+export const echelonDeStatutSchema = enumNomme(tableTotale(ECHELONS_DE_STATUT, libelleDEchelon));
 /** Statut (`Status`, `src/engine/money.ts`) : un Échelon et un Standing entier, de 0 sans borne haute. LDB 08 l.9, l.101 */
 export const statutSchema = nommerChamps(
-  z.strictObject({ tier: enumNomme(tableTotale(ECHELONS_DE_STATUT, libelleDEchelon)), standing: z.number().int().min(0) }),
+  z.strictObject({ tier: echelonDeStatutSchema, standing: z.number().int().min(0) }),
   { tier: { label: 'échelon' }, standing: { label: 'standing' } },
 ) satisfies z.ZodType<Status>;
 

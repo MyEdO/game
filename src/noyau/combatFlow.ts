@@ -413,7 +413,7 @@ import {
   type AttackKind,
   type CreatureAttack,
 } from '../engine/creatureAttacks';
-import { hasActiveFlag } from '../engine/activeFlags';
+import { consumeActiveFlag, hasActiveFlag } from '../engine/activeFlags';
 
 /** Deux lancers de Blessure Critique, dont le porteur CHOISIT le résultat gardé (LDB 41 l.170) :
  *  Bénédiction de Sauvagerie (drapeau TEMPORAIRE `hasActiveFlag`) OU Frappe blessante — variante AA
@@ -3747,6 +3747,8 @@ function jouerLaFrappePassive(get: Get, set: SetFn, attacker: Combatant, defense
  *  Maladresse portant la queue ; sinon, la Maladresse appliquée sur place. Rend `true` quand une fenêtre
  *  tient la main (l'étape, ou le dé de casse de l'arme). */
 function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arme: Weapon, jetDeMaladresse: number, suivant: QueueDuCoup): boolean {
+  const ignoree = maladresseIgnoree(get, set, porteur);
+  if (ignoree) { journaliser(get, set, [ignoree], 'information', { actorId: porteur.id }); return false; }
   const incident = incidentDeTir(arme, jetDeMaladresse);
   if (incident) return applyOups(get, set, porteur, arme, incident, new Map(), suivant) === MAIN_RENDUE;
   if (jetSurfaced(get(), porteur)) {
@@ -3754,6 +3756,14 @@ function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arme: Weap
     return true;
   }
   return applyOups(get, set, porteur, arme, rollOups(battleRng()), new Map(), suivant) === MAIN_RENDUE;
+}
+
+/** Première Maladresse ou Incantation imparfaite mineure ignorée : consomme l'effet, rend sa ligne. CRB 047 l.21 */
+function maladresseIgnoree(get: Get, set: SetFn, porteur: Combatant): EntreeDuJournal | null {
+  const src = consumeActiveFlag(porteur, 'maladresseIgnoree');
+  if (src === null) return null;
+  set(touchActors(get()));
+  return ligneDeTexte(tr('cf.maladresseIgnoree', { name: nomDe(porteur), src }));
 }
 
 /** Maladresse de l'ATTAQUANT : son Test d'attaque raté sur un double (LDB 14 l.19), sur l'arme du coup. */
@@ -5494,6 +5504,8 @@ export function applyMiscast(get: Get, set: SetFn, caster: Combatant, severity: 
       ...applyMiscast(get, set, caster, downgraded, { suppressReveal: opts.suppressReveal, sorceryCorruption: opts.sorceryCorruption, domainId: opts.domainId, targetIds: opts.targetIds }),
     ];
   }
+  const ignoree = severity === 'mineure' ? maladresseIgnoree(get, set, caster) : null;
+  if (ignoree) return [ignoree];
   const ctx: PendingMiscastStep = {
     casterId: caster.id, severity,
     ...(opts?.domainId ? { domainId: opts.domainId } : {}),

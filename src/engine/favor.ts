@@ -6,13 +6,17 @@
 
 export type FavorLevel = 'mineure' | 'majeure' | 'importante';
 
-/** Une Faveur due par UN héros — la source parle au singulier (« vous », l.141 « votre Niveau ») :
- *  le débiteur qui a accepté la contrepartie porte la Faveur, pas le groupe. */
+/** Sens d'une Faveur : `due` PAR le héros (LDB 23 l.141), `acquise`, due AU héros (LDB 22 l.12 ; CRB 047 l.85). */
+export type SensDeFaveur = 'due' | 'acquise';
+
+/** Une Faveur d'UN héros — la source parle au singulier (« vous », l.141 « votre Niveau ») :
+ *  le héros qui l'a contractée ou gagnée la porte, pas le groupe. */
 export interface Favor {
   id: string;
   heroId: string;
   level: FavorLevel;
-  /** Qui est le créancier (PNJ, faction…). */
+  sens: SensDeFaveur;
+  /** L'autre partie (PNJ, faction…) : créancier d'une Faveur due, débiteur d'une Faveur acquise. */
   owedTo: string;
   /** Nature de la Faveur (texte libre d'auteur/résolveur). */
   desc: string;

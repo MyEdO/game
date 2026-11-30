@@ -209,7 +209,7 @@ describe('Convalescence — le Trait psychologique est une cible choisie (ADE II
 
 describe('Faveur Importante', () => {
   it('ne s’acquitte pas par une Activité : refusée et dite, Faveur et Activité intactes', () => {
-    const { banc, heroId } = auLieu({}, (id) => [{ id: 'favor-1', heroId: id, level: 'importante', owedTo: 'Un comte', desc: 'Un service', progress: 0 }]);
+    const { banc, heroId } = auLieu({}, (id) => [{ id: 'favor-1', heroId: id, level: 'importante', sens: 'due' as const, owedTo: 'Un comte', desc: 'Un service', progress: 0 }]);
     expect(refuse(banc, () => banc.actions.solderLaFaveur(heroId, 'favor-1')))
       .toEqual(['Une Faveur Importante ne s’acquitte pas par des Activités : elle se joue en aventure.']);
   });

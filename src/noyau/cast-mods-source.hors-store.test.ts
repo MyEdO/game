@@ -10,6 +10,8 @@ import { setDesFixes } from '../engine/fixedDie';
 import { findSpellById } from '../data/index';
 import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
+import { applyOps } from '../engine/ops';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
@@ -234,6 +236,19 @@ describe('castTestDRMods — gates par composante (#948)', () => {
     expect(castTestDRMods(NU(), 'dissipation', { env: ATTENUATION, success: false }), 'modificateur de lieu appliqué à un Test RATÉ').toBe(0);
     resetRule('magie-vdm-environnementale');
     expect(castTestDRMods(NU(), 'dissipation', { env: ATTENUATION }), 'option désactivée : le lieu modifie quand même le Test').toBe(0);
+  });
+
+  it('+DR de Domaine pour la prochaine aventure (CRB 046 l.17) : l’Incantation et la Focalisation du seul Domaine visé', () => {
+    const augure = NU();
+    applyOps(augure, [
+      { op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: true },
+      { op: 'skillDRBonus', skill: { id: 'focalisation' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: true },
+    ], { idNeuf: idsDeTest, rng: deFixe(1), label: 'Augures' });
+    for (const kind of ['incantation', 'focalisation'] as const) {
+      expect(castTestDRMods(augure, kind, { spell: SORT('cieux') }) - castTestDRMods(NU(), kind, { spell: SORT('cieux') }), `${kind} d’un sort des Cieux`).toBe(1);
+      expect(castTestDRMods(augure, kind, { spell: SORT('feu') }) - castTestDRMods(NU(), kind, { spell: SORT('feu') }), `${kind} d’un sort d’un autre Domaine`).toBe(0);
+    }
+    expect(castTestDRMods(augure, 'dissipation', {}), 'le Contre-sort n’a pas de Domaine').toBe(0);
   });
 });
 

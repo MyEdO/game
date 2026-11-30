@@ -7,8 +7,8 @@ import { nommerChamps, metaDesChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
-import { executeesDe, flowSchema, mecaniqueDe } from '../grammaire/mecanique';
-import { foyerDeRegleSchema, maisonSchema, plageOuverteSchema } from '../grammaire/valeurs';
+import { catalogStakeSchema, executeesDe, flowSchema, mecaniqueDe } from '../grammaire/mecanique';
+import { maisonSchema, plageOuverteSchema } from '../grammaire/valeurs';
 import { META_PROSE, champsProse, proseAdressable } from '../grammaire/prose';
 
 export const file = 'tables.json';
@@ -32,11 +32,12 @@ export const rangee = nommerChamps(rangeeAdressee.refine(({ ops }) => ops.length
 const doc = document(
   'tables',
   famille,
-  // La règle dont la table est l'outil (`rule`) : le foyer où renvoie l'enjeu de son tirage. LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5
-  { borneHauteOuverte: z.boolean().optional(), rule: foyerDeRegleSchema.optional() },
-  { borneHauteOuverte: { label: 'Borne haute ouverte' }, rule: { label: 'Règle associée', hint: 'La règle où renvoie l’enjeu du tirage de la table' } },
+  // L'enjeu du tirage de la table (`enjeu`) : son texte et la règle dont la table est l'outil. LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5
+  { borneHauteOuverte: z.boolean().optional(), enjeu: catalogStakeSchema.optional() },
+  { borneHauteOuverte: { label: 'Borne haute ouverte' }, enjeu: { label: 'Enjeu du tirage', hint: 'Ce que le tirage de la table met en jeu, et la règle où il renvoie' } },
   {
-    codex: { keys: ['effectTables'] },
+    // La vue `effectTableRows` : les rangées à `id` (`rangeesNommees`, `src/data/effectTables.ts`), une fiche chacune.
+    codex: { keys: ['effectTables', 'effectTableRows'] },
     edit: { dataset: 'effectTables' },
   },
   {

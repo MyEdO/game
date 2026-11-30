@@ -157,6 +157,9 @@ import {
   type TestResult,
   evaluateTest,
   evaluateCombinedTest,
+  jeterLeCombine,
+  combinerLesTests,
+  type CombinedTestResult,
   bestForcedRoll,
   forcedTR,
   hydrateTR,
@@ -616,6 +619,20 @@ function holdVerdict(p: PendingActivity & ActivityOppositionOn, jet: { roll: num
   return { held: opp.winner !== 'defenseur', enemySL: et.sl - jet.sl };
 }
 
+/** Lecture d'un Test COMBINÉ d'Activité `c` (LDB 12 l.206), au plancher de DR de la Résilience quand il est forcé
+ *  (`resilience`, LDB 17 l.68). */
+function lireLeCombine(c: CombinedTestResult, resilience = false): Partial<PendingActivityFields> {
+  const plancherActif = resilience && c.level === 'full';
+  return {
+    roll: c.roll,
+    sl: plancherActif ? Math.max(c.a.sl, 1) : c.a.sl,
+    success: c.a.success,
+    sl2: plancherActif ? Math.max(c.b.sl, 1) : c.b.sl,
+    success2: c.b.success,
+    combinedLevel: c.level,
+  };
+}
+
 /** Le second Test d'une Activité COMBINÉE (LDB 12 l.206), jeté sur le dé du premier. */
 const secondTestDuCombine = (p: PendingActivity): JetDeTest => ({ porteur: p.heroId, teste: garanti(p.teste2, p.heroId, 'second Test du combiné') });
 
@@ -628,18 +645,7 @@ function lireDeDActivite(
   tr: { roll: number; target: number; sl: number; success: boolean },
   resilience = false,
 ): Partial<PendingActivityFields> {
-  if (p.target2 != null) {
-    const c = evaluateCombinedTest(tr.roll, p.target, p.target2);
-    const plancherActif = resilience && c.level === 'full';
-    return {
-      roll: c.roll,
-      sl: plancherActif ? Math.max(c.a.sl, 1) : c.a.sl,
-      success: c.a.success,
-      sl2: plancherActif ? Math.max(c.b.sl, 1) : c.b.sl,
-      success2: c.b.success,
-      combinedLevel: c.level,
-    };
-  }
+  if (p.target2 != null) return lireLeCombine(evaluateCombinedTest(tr.roll, p.target, p.target2), resilience);
   if (p.battle === 'round' && p.enemyValue != null) {
     const v = holdVerdict(p, { roll: tr.roll, sl: tr.sl, success: tr.success });
     return { roll: tr.roll, sl: tr.sl, success: v.held, enemySL: v.enemySL };
@@ -2344,10 +2350,7 @@ export const FLOWS = paresseux({
         critable: false,
       },
       // Le dé fixé d'un Test COMBINÉ jette ses deux Tests (LDB 12 l.206) : la fabrique jette le premier (`teste`).
-      write: (_s, p, _a, _g, tr) => {
-        if (p.target2 != null) jeterLeDe(secondTestDuCombine(p), tr.roll, p.target2);
-        return lireDeDActivite(p, tr);
-      },
+      write: (_s, p, _a, _g, tr) => (p.target2 != null ? lireLeCombine(combinerLesTests(tr.roll, tr, jeterLeDe(secondTestDuCombine(p), tr.roll, p.target2))) : lireDeDActivite(p, tr)),
       resilience: (_s, p, _a, _g, tr) => lireDeDActivite(p, tr, true),
       teste: (_s, p) => p.teste,
     },
@@ -2398,10 +2401,7 @@ export const FLOWS = paresseux({
       // le mod de SITUATION est déjà fondu dans `p.target`/`p.target2` par l'opener de bataille).
       // UN dé, DEUX Tests jetés (chacun observé sur ce même dé), puis lus ensemble.
       if (p.target2 != null) {
-        const roll = d100(battleRng());
-        jeterLeDe(jet, roll, p.target);
-        jeterLeDe(secondTestDuCombine(p), roll, p.target2);
-        const c = evaluateCombinedTest(roll, p.target, p.target2);
+        const c = jeterLeCombine(jet, secondTestDuCombine(p), d100(battleRng()), p.target, p.target2);
         return { roll: c.roll, sl: c.a.sl, success: c.a.success, sl2: c.b.sl, success2: c.b.success, combinedLevel: c.level };
       }
       // Test OPPOSÉ de « Tenez votre position » (l.161) : le PJ jette (`p.target` = mod fondu), l'ennemi a un

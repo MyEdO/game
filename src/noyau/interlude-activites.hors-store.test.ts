@@ -30,7 +30,7 @@ function veteran() {
 /** Ce qu'une aventure précédente a laissé : une planque, un investissement, une Faveur Mineure due. */
 const HERITAGE = (heroId: string) => ({
   bank: [{ uid: 'depot-planque', heroId, kind: 'planque' as const, brass: 100, rate: 0 }, { uid: 'depot-invest', heroId, kind: 'investir' as const, brass: 100, rate: 1 }],
-  favors: [{ id: 'favor-1', heroId, level: 'mineure' as const, owedTo: 'Un échevin', desc: 'Un service', progress: 0 }],
+  favors: [{ id: 'favor-1', heroId, level: 'mineure' as const, sens: 'due' as const, owedTo: 'Un échevin', desc: 'Un service', progress: 0 }],
 });
 
 /** Les lignes que `geste` a ajoutées au journal. */

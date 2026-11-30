@@ -5,7 +5,9 @@
  */
 import {
   ACTIVITIES,
+  combatStakeRef,
   findCareerById,
+  type CatalogStake,
   findSpellById,
   findTalentById,
   findTrappingById,
@@ -18,6 +20,7 @@ import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION } from '../engine/mo
 import { competenceDeGain, designationsFor, parseRefKey } from '../engine/careerSlots';
 import { effectTableDie, findEffectTableById } from '../data/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
+import { poserEnjeu, reecrireFlow, type Flow } from '../engine/flowCore';
 import type { ModificateurDIntermede } from './opsDIntermede';
 import { t, type MsgKey } from '../i18n';
 import type {
@@ -121,6 +124,21 @@ export const tableDIntermede = (tableId: string) => garanti(findEffectTableById(
  *  CRB 046 l.5 ; CRB 047 l.5 */
 export function evenementDuJet(tableId: string, jet: number) {
   return findTableEntry(tableDIntermede(tableId).entries, Math.max(1, Math.min(facesDuDe(effectTableDie(tableId)), jet)));
+}
+
+/** L'enjeu du tirage sur la table d'intermède `tableId` (`enjeu`) : son texte et la règle dont la table est l'outil.
+ *  LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
+export function enjeuDuTirage(tableId: string): CatalogStake {
+  const { key } = garanti(tableDIntermede(tableId).enjeu, tableId, 'enjeu du tirage');
+  return { key: { ...key } };
+}
+
+/** La conséquence de la rangée `ev` (`consequence`), chacun de ses Tests enjeué à SA rangée (`effectTableRows`) quand
+ *  il ne porte pas déjà le sien ; `undefined` sans conséquence. LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
+export function consequenceDeLaRangee(ev: { id?: string; consequence?: Flow }): Flow | undefined {
+  if (!ev.consequence) return undefined;
+  const enjeu = combatStakeRef('interlude-rangee-test', { entryId: garanti(ev.id, 'rangée à conséquence', 'id de rangée') });
+  return reecrireFlow(ev.consequence, (n) => (n.kind === 'test' ? { ...n, test: poserEnjeu(n.test, enjeu) } : n));
 }
 
 /** L'id de la table d'événements tirée pour `h` (`ModeleDeProgression.intermede`). LDB 22 l.5 ; CRB 047 l.5 */
@@ -531,13 +549,14 @@ export const refusDeLaValeur = (s: EtatDeDepot, heroId: string, c: CompositionDA
 export type EtatDeFaveur = EtatDInterlude & Pick<Jeu, 'favors'>;
 
 /** Refus d'acquitter la Faveur `favorId` par une Activité : celui de l'Activité, une Faveur que le héros ne
- *  doit pas, puis une Faveur Importante, qui ne s'acquitte pas par Activité. Verdict UNIQUE de
+ *  porte pas ou qu'on lui doit, puis une Faveur Importante, qui ne s'acquitte pas par Activité. Verdict UNIQUE de
  *  `settleFavorActivity` et du volet. LDB 23 l.147-151 */
 export function refusDAcquitterUneFaveur(s: EtatDeFaveur, heroId: string, favorId: string): string | null {
   const refus = refusDActivite(s, heroId);
   if (refus) return refus;
   const favor = (s.favors ?? []).find((f) => f.id === favorId && f.heroId === heroId);
   if (!favor) return t('favor.inconnue', { name: nomDuHeros(s, heroId) });
+  if (favor.sens === 'acquise') return t('favor.acquiseNonDue');
   return favorRequiredActivities(favor.level) == null ? t('favor.importanteHorsActivite') : null;
 }
 

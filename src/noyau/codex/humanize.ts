@@ -36,7 +36,7 @@ import { giveTrappingLabel } from '../../engine/items';
 import { traumaLabelOf } from '../../engine/trauma';
 import { cibleDeRef, libelleDePsy } from '../../engine/psych/ciblage';
 import { libelleDuTraitOctroye } from '../../engine/psych/opsPsy';
-import { formatMoney, fromBrass, libelleDuStatut } from '../../engine/money';
+import { formatMoney, fromBrass, libelleDEchelon, libelleDuStatut, toMoney } from '../../engine/money';
 import { formatDice, formatEffetSigne } from '../../engine/dice';
 import { axesImposes, seaWeatherLabel } from '../../engine/seaWeather';
 import { shipLocationLabel } from '../../engine/shipCritical';
@@ -554,6 +554,9 @@ export function humanizeOp(o: GameOp): string {
       extra: o.extraRollsPerStep ? t('codex.op.jetSurTable.supplement', { n: o.extraRollsPerStep }) : '',
     }) + (o.entries ? rangeesLisibles(o) : '');
     case 'rollMutation': return t(o.duration === 'permanent' ? 'codex.op.jetDeMutation.permanente' : 'codex.op.jetDeMutation', { table: o.table.id });
+    case 'chanceInterdite': return t('codex.op.chanceInterdite', { car: CHAR_LABELS[o.characteristic] }) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
+    case 'maladresseIgnoree': return t('codex.op.maladresseIgnoree') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
+    case 'faveurAcquise': return t('codex.op.faveurAcquise', { level: o.level });
     case 'charDamage': return t('codex.op.degatsDeCaracteristique', { n: humanizeFormula(o.amount), car: CHAR_LABELS[o.characteristic] });
     case 'summon': return `${t('codex.op.invocation', { n: humanizeFormula(o.count), nom: creatureLabel(o.creature.id) })}${o.allyOfCaster === false ? t('codex.op.invocation.hostile') : ''}`;
     case 'scheduleRespawn': return t('codex.op.reapparition', { nom: creatureLabel(o.creature.id), n: humanizeFormula(o.delayDays) });
@@ -563,7 +566,9 @@ export function humanizeOp(o: GameOp): string {
     case 'endTransform': return t('codex.op.finDeTransformation');
     case 'lifeSteal': return t('codex.op.volDeVie', { num: o.num, den: o.den });
     case 'skillMod': return t(o.mod >= 0 ? 'codex.op.modificateur.gagneEn' : 'codex.op.modificateur.subitEn', { mod: signe(o.mod), nom: refLabel('skills', o.skill) });
-    case 'skillDRBonus': return t('codex.op.bonusDeDRDeCompetence', { n: humanizeFormula(o.bonus), quoi: o.skill ? refLabel('skills', o.skill) : t('codex.op.bonusDeDRDeCompetence.concernes') });
+    case 'skillDRBonus': return t('codex.op.bonusDeDRDeCompetence', { n: humanizeFormula(o.bonus), quoi: o.skill ? refLabel('skills', o.skill) : t('codex.op.bonusDeDRDeCompetence.concernes') })
+      + ('domaine' in o && o.domaine ? t('codex.op.bonusDeDRDeCompetence.domaine', { domaine: refLabel('domains', o.domaine) }) : '')
+      + ('pourLaProchaineAventure' in o && o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'charDRBonus': return t('codex.op.bonusDeDRDeCaracteristique', { n: humanizeFormula(o.bonus), car: CHAR_LABELS[o.characteristic] });
     case 'crewTestMod': return t(o.mod >= 0 ? 'codex.op.modificateurDeTestDEquipage.gagne' : 'codex.op.modificateurDeTestDEquipage.subit', { mod: signe(o.mod) });
     case 'fall': return humanizeFall(o.hauteur.table.id);
@@ -672,7 +677,7 @@ export function humanizeOp(o: GameOp): string {
     case 'depotsDIntermede': return t('codex.op.depotsDIntermede', { sign: o.pct > 0 ? '+' : '', pct: o.pct }) + porteeDIntermede(o);
     case 'activitesDIntermede': return t('codex.op.activitesDIntermede', { sign: o.delta > 0 ? '+' : '', n: o.delta }) + porteeDIntermede(o);
     case 'planquePillee': return t('codex.op.planquePillee') + (o.objetSousLeButin !== undefined ? t('codex.op.planquePillee.objet', { seuil: montantEnSous(o.objetSousLeButin) }) : '');
-    case 'argentParEchelon': return t('codex.op.argentParEchelon', { bronze: montantEnSous(o.bronze), argent: montantEnSous(o.argent), or: montantEnSous(o.or) }) + (o.aLaCloture ? t('codex.op.argentParEchelon.aLaCloture') : '');
+    case 'argentParEchelon': return t('codex.op.argentParEchelon', { sommes: o.parEchelon.map((p) => t('codex.op.argentParEchelon.echelon', { montant: formatMoney(toMoney(p.montant)), echelon: libelleDEchelon(p.echelon) })).join(t('codex.op.argentParEchelon.choix')) }) + (o.aLaCloture ? t('codex.op.argentParEchelon.aLaCloture') : '');
     case 'px': return t('codex.op.px', { n: o.amount });
     case 'objetPerdu': return t(o.tirage === 'plusPrecieux' ? 'codex.op.objetPerdu.plusPrecieux' : 'codex.op.objetPerdu.auHasard');
     case 'failliteBancaire': return t('codex.op.failliteBancaire');

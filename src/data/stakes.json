@@ -2197,6 +2197,54 @@
     }
   },
   {
+    "id": "interlude-evenement-regional",
+    "type": "stakes",
+    "label": "Événement régional",
+    "cascade": "combat",
+    "template": "L'événement de la région pour cette période, tiré une fois pour tous les héros qui y passent l'intermède, avant leurs événements de personnage.",
+    "form": "descripteur",
+    "rule": {
+      "id": "evenements-regionaux-d-intermede",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 192,
+      "note": "CRB 046 l.5"
+    }
+  },
+  {
+    "id": "interlude-evenement-de-personnage",
+    "type": "stakes",
+    "label": "Événement de personnage",
+    "cascade": "combat",
+    "template": "Ce qui vous est arrivé pendant la période : certains événements touchent vos Activités, d'autres pèsent sur la prochaine aventure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "evenements-de-personnage-d-intermede",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 194,
+      "note": "CRB 047 l.5"
+    }
+  },
+  {
+    "id": "interlude-rangee-test",
+    "type": "stakes",
+    "label": "Test d'un événement de la période",
+    "cascade": "combat",
+    "template": "Le Test que l'événement tiré exige : sa fiche dit ce que valent la réussite et l'échec.",
+    "form": "descripteur",
+    "entryCategory": "effectTableRows",
+    "source": {
+      "book": "livre-de-base",
+      "page": 192,
+      "note": "LDB 22 l.5"
+    }
+  },
+  {
     "id": "escalade-test",
     "type": "stakes",
     "label": "Escalade d’une paroi",
