@@ -1,20 +1,10 @@
-/**
- * TRONC COMMUN du COMMERCE DE CARGAISON — primitives PURES partagées par le commerce MARITIME
- * (Mer des Griffes ch.15, `seaVoyage.ts`) et le commerce TERRESTRE / FLUVIAL (Mort sur le Reik
- * Compagnon ch.11, `landCargo.ts`). Le RAW des deux livres suit la même structure « acheter bas /
- * transporter / revendre » ; SEULES les FORMULES (disponibilité, prix d'offre, bradage) diffèrent → elles
- * vivent dans le module propre à chaque livre. Le CATALOGUE des cargaisons (`cargoes.json`) est UN : la
- * table de chaque livre y est la VOIE de ses entrées. Ces briques-ci (catalogue, modèle de lot, tirage
- * saisonnier, prix de base, Marchandage) NE SONT PAS dupliquées.
- */
+/** MSRC 13 ; MDG 15 */
 import type { FabriqueDId } from './fabriqueDId';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
-import cargoesJson from '../data/cargoes.json';
-import { datasetDe, type EntreeDe } from '../data/schemas/datasets';
-import type * as cargoesDef from '../data/schemas/defs/cargoes';
-import { memoParVersion } from '../data/versionDataset';
-import { cargaisonsAleatoires, landCargo, seaCargo } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { rollDice, type RNG } from './dice';
 import { deDeLaTableTiree, findTableEntry } from './tables';
 import type { Season } from './travelStages';
@@ -25,7 +15,7 @@ import { PA_PER_CO } from './money';
  *  MARQUEUR de la colonne Production/Produits de l'Index (« Commerce », « Minimum vital », « Subsistance »,
  *  `echangeable: false`), qui partage le vocabulaire des cargaisons sans disponibilité ni prix. MSRC 13 l.24-28 ;
  *  MSRC 13 l.80-91 ; MDG 15 l.321 ; MDG 15 l.420-436 */
-export type CargoEntry = EntreeDe<typeof cargoesDef>;
+export type CargoEntry = EntreeDuDataset<'cargoes'>;
 
 /** Un type de cargaison (bien volumineux) : prix du livre par saison, ou un jet de dés (`{dice}`), dans l'unité
  *  de sa voie (`prixParPointDEnc`). */
@@ -40,27 +30,25 @@ export function isEchangeable(entry: CargoEntry): entry is CargoDef {
   return entry.echangeable !== false;
 }
 
-/** Le catalogue COMPLET tel qu'il est authoré, marchandises ET marqueurs des deux voies : le dataset
- *  éditable (`src/data/overrides.ts`). */
-export const CARGO_ENTRIES = datasetDe<typeof cargoesDef>(cargoesJson);
-
 /** Résout une entrée QUELCONQUE du catalogue, marqueur compris (libellé d'affichage) : un id y est
  *  unique, quelle que soit sa voie. */
-export const findCargoEntryById = (id: string): CargoEntry | undefined => CARGO_ENTRIES.find((c) => c.id === id);
+export const findCargoEntryById = (id: string, cat: Catalogue = catalogueDuProcessus()): CargoEntry | undefined =>
+  entreeDe('cargoes', id, cat);
 
 /** Les MARCHANDISES de chaque voie, filtrées À LA SOURCE sur le champ d'exclusion : négoce, éditeur et
  *  Compendium n'y voient jamais un marqueur. */
-const marchandisesParVoie = memoParVersion('cargoes', (): Readonly<Record<Voie, readonly CargoDef[]>> => {
-  const marchandises = CARGO_ENTRIES.filter(isEchangeable);
+const marchandisesParVoie = memoParIdentite((cat: Catalogue): Readonly<Record<Voie, readonly CargoDef[]>> => {
+  const marchandises = collectionDuCatalogue('cargoes', cat).filter(isEchangeable);
   return { mer: marchandises.filter((c) => c.voie === 'mer'), terre: marchandises.filter((c) => c.voie === 'terre') };
 });
 
 /** Les marchandises d'une voie, dans l'ordre du catalogue. */
-export const marchandisesDe = (voie: Voie): readonly CargoDef[] => marchandisesParVoie()[voie];
+export const marchandisesDe = (voie: Voie, cat: Catalogue = catalogueDuProcessus()): readonly CargoDef[] =>
+  marchandisesParVoie(cat)[voie];
 
 /** Résout une MARCHANDISE, quelle que soit sa voie (les marqueurs ne sont ni achetables ni vendables). */
-export function findCargoById(id: string): CargoDef | undefined {
-  const entree = findCargoEntryById(id);
+export function findCargoById(id: string, cat: Catalogue = catalogueDuProcessus()): CargoDef | undefined {
+  const entree = findCargoEntryById(id, cat);
   return entree && isEchangeable(entree) ? entree : undefined;
 }
 
@@ -74,36 +62,40 @@ export function isTradeHubEntry(entry: CargoEntry | undefined): boolean {
 
 /** La colonne Production/Produits d'un Lieu, terrestre ou maritime, le désigne-t-elle comme plaque
  *  tournante ? PUR. */
-export function isTradeHubColumn(produits: readonly string[] | undefined): boolean {
-  return (produits ?? []).some((id) => isTradeHubEntry(findCargoEntryById(id)));
+export function isTradeHubColumn(produits: readonly string[] | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return (produits ?? []).some((id) => isTradeHubEntry(findCargoEntryById(id, cat)));
 }
 
 /** Le document de `cargaisons-aleatoires.json` qui tire la colonne `saison` de la table de `voie`, lu à l'appel.
  *  MDG 15 l.404-418 ; MSRC 13 l.69-78 */
-export function tableDesCargaisons(voie: Voie, saison: Season): (typeof cargaisonsAleatoires)[number] {
-  return garanti(cargaisonsAleatoires.find((t) => t.voie === voie && t.saison === saison), `${voie} › ${saison}`, 'colonne du Tableau des cargaisons');
+export function tableDesCargaisons(
+  voie: Voie,
+  saison: Season,
+  cat: Catalogue = catalogueDuProcessus(),
+): EntreeDuDataset<'cargaisonsAleatoires'> {
+  const table = collectionDuCatalogue('cargaisonsAleatoires', cat).find((t) => t.voie === voie && t.saison === saison);
+  return garanti(table, `${voie} › ${saison}`, 'colonne du Tableau des cargaisons');
 }
 
 /** Cargaison ALÉATOIRE de la saison : au dé du document de la colonne (`tableDesCargaisons`), dont les rangées
  *  couvrent ce dé au parse (`defs/cargaisons-aleatoires.ts`). PUR (RNG injecté). MDG 15 l.404 ; MSRC 13 l.69 */
-export function rollSeasonalCargo(voie: Voie, saison: Season, rng: RNG): CargoDef {
-  const table = tableDesCargaisons(voie, saison);
+export function rollSeasonalCargo(voie: Voie, saison: Season, rng: RNG, cat: Catalogue = catalogueDuProcessus()): CargoDef {
+  const table = tableDesCargaisons(voie, saison, cat);
   const { id } = findTableEntry(table.entries, rollDice(deDeLaTableTiree(table), rng));
-  return garanti(findCargoById(id), id, 'marchandise du Tableau des cargaisons');
+  return garanti(findCargoById(id, cat), id, 'marchandise du Tableau des cargaisons');
 }
 
-const commerceParVoie = { mer: seaCargo, terre: landCargo };
+const fichierParVoie = { mer: 'sea-cargo.json', terre: 'land-cargo.json' } as const;
 
 /** SEULE conversion d'un prix du livre de la voie en CO par point d'Enc, l'unité de `CargoLot.basePriceGold`.
  *  PUR. MSRC 13 l.91, MDG 15 l.436 */
-export function prixParPointDEnc(prixDuLivre: number, voie: Voie): number {
-  return prixDuLivre / commerceParVoie[voie].prixDuLivre.encParPrix;
+export function prixParPointDEnc(prixDuLivre: number, voie: Voie, cat: Catalogue = catalogueDuProcessus()): number {
+  return prixDuLivre / cat[fichierParVoie[voie]].prixDuLivre.encParPrix;
 }
 
-/** Prix de BASE d'une cargaison pour la saison, en CO par point d'Enc (`prixParPointDEnc`). Prix « à dés » tiré
- *  une fois à l'achat et NOTÉ. PUR (RNG injecté). MSRC 13 l.80-91, MDG 15 l.420-436 */
-export function cargoBasePrice(cargo: CargoDef, season: Season, rng: RNG): number {
-  return prixParPointDEnc('dice' in cargo.price ? rollDice(cargo.price.dice, rng) : cargo.price[season], cargo.voie);
+/** MSRC 13 l.80-91 ; MDG 15 l.420-436 */
+export function cargoBasePrice(cargo: CargoDef, season: Season, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number {
+  return prixParPointDEnc('dice' in cargo.price ? rollDice(cargo.price.dice, rng) : cargo.price[season], cargo.voie, cat);
 }
 
 /** Un LOT de cargaison en cale/soute (`basePriceGold` = prix de base NOTÉ à l'achat, CO par point d'Enc —

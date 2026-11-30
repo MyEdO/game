@@ -205,7 +205,7 @@ describe('n nuits DORMÍES = n réveils (`sleepParty`)', () => {
     const entries = sleepParty(get, set, 3);
 
     // La récupération de la nuit retire l'État (LDB 16) : ce qui se compte est l'ÉMISSION, ligne à ligne.
-    const extenue = (x: EntreeDuJournal) => (x.sorte === 'fait' ? x.fait.genre === 'etat' && x.fait.id === 'extenue' : x.texte.includes('Exténué'));
+    const extenue = (x: EntreeDuJournal) => (x.sorte === 'fait' ? x.fait.genre === 'etat' && x.fait.id === 'extenue' : x.sorte === 'ligne' && x.texte.includes('Exténué'));
     const matins = entries.filter((e) => e.actorId === victime.id && (e.issue ?? []).some(extenue));
     expect(matins, 'trois nuits dormies n’ont pas produit trois réveils.').toHaveLength(3);
     expect(entries.filter((e) => e.actorId === get().party[1].id && (e.issue ?? []).some(extenue))).toHaveLength(0);

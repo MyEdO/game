@@ -70,7 +70,7 @@ const POSITIONS_OUVERTES = [
   'sea-events.json::.fastVoyage.entries[]', 'sea-navigation.json::.orientation.changementDeCap.entries[]',
   'sea-navigation.json::.orientation.reperes[]', 'sea-navigation.json::.phares.voirLaLumiere[]',
   'sea-navigation.json::.poursuite.drDeltas[]', 'sea-navigation.json::.vitesseMax.table[]',
-  'ship-construction.json::.standard[].lengthM', 'structure-criticals.json::.entries[]', 'tables.json::[].entries[]',
+  'ship-construction.json::.standard[].lengthM', 'sites.json::.entries[]', 'structure-criticals.json::.entries[]', 'tables.json::[].entries[]',
   'tavernGames.json::[].table[]',
 ];
 const FICHIERS_OUVERTS = new Set(POSITIONS_OUVERTES.map((p) => p.split('::')[0]));

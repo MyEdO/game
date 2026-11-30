@@ -110,7 +110,7 @@ describe('Exposition à la Corruption en combat — LDB 19 l.29', () => {
     frapper('onHit', H, E, arme('pistolet-a-malepierre'));
     expect(get().pendingCorruption).toBeNull();
     expect(combattant(E.id).corruption).toBe(avant);
-    expect(get().journal.filter((l) => (l.sorte === 'fait' ? l.fait.cible === E.id : l.texte.includes(E.label)))).toEqual([]);
+    expect(get().journal.filter((l) => (l.sorte === 'fait' ? l.fait.cible === E.id : l.sorte === 'ligne' && l.texte.includes(E.label)))).toEqual([]);
   });
 });
 

@@ -529,7 +529,7 @@ export function humanizeOp(o: GameOp): string {
       : t(o.amount >= 0 ? 'codex.op.modificateurDeTest.gagne' : 'codex.op.modificateurDeTest.subit', { mod: signe(o.amount) });
     case 'weatherWard': return t('codex.op.protectionContreLaMeteo');
     case 'payerEnObjets': return t('codex.op.depenseDObjet', { n: o.count, objet: refLabel('trappings', o.objet) });
-    case 'giveTrapping': return t('codex.op.remiseDObjet', { fois: o.count && o.count > 1 ? `${o.count}× ` : '', objet: giveTrappingLabel(o) });
+    case 'giveTrapping': return t('codex.op.remiseDObjet', { fois: o.count === undefined || o.count === 1 ? '' : `${humanizeFormula(o.count)}× `, objet: giveTrappingLabel(o) });
     case 'grantWeapon': return t('codex.op.octroiDArme', { nom: o.label, bf: o.plusBF ? 'BF+' : '', degats: humanizeFormula(o.damage) });
     case 'grantNaturalWeapon': return t('codex.op.octroiDArmeNaturelle', { nom: o.label, bf: o.plusBF !== false ? 'BF+' : '', degats: humanizeFormula(o.damage) });
     case 'grantFreeAttack': return t('codex.op.attaqueGratuite');
