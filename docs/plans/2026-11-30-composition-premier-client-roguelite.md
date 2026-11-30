@@ -1,5 +1,7 @@
 # Design #5232 : le roguelite compose son catalogue
 
+Ticket: #5232
+
 **Statut.** Design relu sur `origin/main` à `dce49bce61`, le 2026-11-30. La ronde 3 tient compte des 16 commits de #5300 arrivés depuis `0c60249286` ; la ronde 4 est relue au même commit, après `git fetch`. C'est une évaluation d'ingénierie, révisable : elle n'invente aucune règle de jeu.
 
 **Méthode.** Je n'ai rien écrit dans l'arbre partagé. La lecture de la ronde 3 se fait par `git show` et `git grep` sur `origin/main`, et par `gh api` en lecture seule. Les sondes de mesure des rondes 1 et 2 ont tourné dans un worktree détaché jetable, retiré depuis ; leurs chiffres ont été pris à `0c60249286`. Entre ce commit et `dce49bce61`, aucun fichier de `src/data` n'a changé : `git diff --name-only 0c60249286 dce49bce61` ne touche ni la donnée ni les schémas.
