@@ -4,7 +4,7 @@
  *
  *  1. une entrée à `specsSource` expose l'UNIVERS de sa source (`SOURCES_DE_SPECS`, déclaration unique
  *     lue par le générateur et par `SPEC_SOURCES`), qui contient son POOL de choix : un statbloc porte
- *     une spécialisation réelle hors du pool joueur (le Triton, `MDG 16 l.283`) ;
+ *     une spécialisation réelle hors du pool joueur (le Triton, `MDG 16 l.301`) ;
  *  2. toute spécialisation AUTHORÉE sur une entrée FERMÉE à `specsSource` appartient à cet univers —
  *     donc passe `specRef`.
  */
@@ -43,7 +43,7 @@ describe('catalogue de spécialisations — le registre généré et le catalogu
     expect(compares).toBeGreaterThan(0);
   });
 
-  it('le Triton (`MDG 16 l.283`) focalise « magie-des-mers-de-triton », hors du pool des Vents : admis ; une spec hors univers est refusée', () => {
+  it('le Triton (`MDG 16 l.301`) focalise « magie-des-mers-de-triton », hors du pool des Vents : admis ; une spec hors univers est refusée', () => {
     const triton = (creatures as unknown as { id: string; skills: { id: string; spec?: string }[] }[]).find((c) => c.id === 'triton')!;
     const focalisation = triton.skills.find((s) => s.id === 'focalisation')!;
     expect(focalisation.spec).toBe('magie-des-mers-de-triton');
