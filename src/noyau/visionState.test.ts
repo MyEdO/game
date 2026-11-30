@@ -6,6 +6,9 @@ import { computeLightField, type LightSource } from './monde/vision';
 import { ATRE_DU_RELAIS, GALERIE_DU_RELAIS, relaisAEtage } from '../scenes/fixtures/plans.testkit';
 import { Scene, WallSeg } from './monde/scene';
 import type { Combatant } from '../engine/types';
+import { catalogueDuBanc } from './banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 const DAY = 12 * 60;
 
@@ -72,7 +75,7 @@ describe('sceneLightSources — la liste UNIQUE que le champ mécanique et le re
 });
 
 describe('relais à étage — la lumière PORTÉE éclaire l’étage de son porteur, pas le rez en dessous', () => {
-  const scene = relaisAEtage();
+  const scene = relaisAEtage(CAT);
   /** Cases éclairées par une SOURCE, par étage. */
   const parÉtage = (sources: LightSource[]): Record<number, number> => {
     const out: Record<number, number> = { 0: 0, 1: 0 };

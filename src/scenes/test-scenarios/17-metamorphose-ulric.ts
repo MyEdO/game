@@ -3,6 +3,7 @@ import { flowFromEffects } from '../../noyau/monde/flow';
 import { herosDeScenario } from './_heros';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * MÉTAMORPHOSE — un Enfant d'Ulric (lycanthrope, Middenheim p.116) commence en forme HUMAINE et adopte sa
@@ -13,7 +14,7 @@ import type { Scene } from '../../noyau/monde/scene';
  */
 const W = 18, H = 12;
 
-const construireScene = (): Scene => buildScene({
+const construireScene = (cat: Catalogue): Scene => buildScene({
   id: 'clairiere-ulric',
   label: "Clairière des Enfants d'Ulric",
   desc: 'Une clairière cernée de bois où rôdent des lycanthropes.',
@@ -46,7 +47,7 @@ const construireScene = (): Scene => buildScene({
     { texte: "Clairière des Enfants d'Ulric. Deux lycanthropes vous attendent sous forme HUMAINE. Avancez vers l'EST " +
     "pour les engager : à leur tour, ils prendront leur forme hybride à tête de loup (deux Actions), gagnant " +
     "les Caractéristiques et Traits du fauve. Observez la bascule d'apparence et de profil, puis abattez-les." },
-});
+}, cat);
 
 export const scenario: TestScenario = {
   id: 'metamorphose-ulric',
@@ -59,8 +60,8 @@ export const scenario: TestScenario = {
     "(delta de profil RAW + Traits + apparence tête-de-loup, persistant, réversible) au prix de deux Actions ; " +
     "auto-transformation de l'IA (self-buff valorisé data-driven).",
   partyNote: 'Groupe standard (Soldat · Sorcière · Tueur nain · Répurgateur) face à deux lycanthropes.',
-  construire: (idNeuf) => ({
+  construire: (idNeuf, cat) => ({
     party: [herosDeScenario(idNeuf, 'soldat'), herosDeScenario(idNeuf, 'sorcier'), herosDeScenario(idNeuf, 'tueur'), herosDeScenario(idNeuf, 'repurgateur')],
-    scene: construireScene(),
+    scene: construireScene(cat),
   }),
 };

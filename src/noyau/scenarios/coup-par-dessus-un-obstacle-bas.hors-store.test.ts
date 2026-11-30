@@ -28,7 +28,7 @@ const COUVERT = RULE_REF['cible-sous-couverture'];
 const ARC = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 48, reload: 0, qualities: [], uid: 'arc', loaded: true } as unknown as Weapon;
 const HALLEBARDE: Weapon = { ...MELEE, label: 'Hallebarde', reach: 'Très longue' } as Weapon;
 
-const duel = () => ouvrirLeDuel(banc, { scene: courDeFerme(), party: [heroDuDuel()] }, COUR.rencontre);
+const duel = () => ouvrirLeDuel(banc, { scene: courDeFerme(banc.getState().catalogue), party: [heroDuDuel()] }, COUR.rencontre);
 const scene = (): Scene => banc.getState().scene!;
 const contact = (A: Combatant, B: Combatant) => distanceDeContact(scene(), A, B);
 /** Ce que la ligne du jet NOMME : ses modificateurs et la composition de sa Difficulté. */

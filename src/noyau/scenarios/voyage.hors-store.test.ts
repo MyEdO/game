@@ -1,6 +1,6 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { distributeCredit } from '../../noyau/bourseFlow';
 import { interludeCatalog } from '../../noyau/interludeFlow';
@@ -12,9 +12,11 @@ import { scenario } from '../../scenes/test-scenarios/voyage';
 import { texteDe } from '../../engine/journal.testkit';
 import { composerLeJeu } from '../../hote/catalogue';
 
+const CAT = catalogueDuBanc();
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-const scenarioConstruit = scenario.construire(idsDeTest);
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /** Les 5 sous-scènes sont produites par `buildScene(MapSpec)` (WorldMap/extraScenes restent sur
  *  le TestScenario). Ce bloc verrouille l'équivalence en jeu des Scenes PRODUITES : dimensions, terrain,
@@ -62,7 +64,7 @@ describe('16-voyage — intégration Voyage par Étapes', () => {
   it('règle pré-activée → postes résolus, véhicule à coque bâti, météo d’Étape journalisée', () => {
     banc.recomposer(composerLeJeu(scenario.rules ?? {}));
     seedBattleRng(7);
-    banc.getState().fixerLeGroupe(scenario.construire(idsDeTest).party);
+    banc.getState().fixerLeGroupe(scenario.construire(idsDeTest, banc.getState().catalogue).party);
     // La LONGUE route part du hameau : on entre à p-hameau pour la prendre en diligence.
     banc.getState().chargerLeProjet({ scenes: [scenarioConstruit.scene, ...(scenarioConstruit.extraScenes ?? [])], entryId: 'test-voyage-hameau', worldMap: scenarioConstruit.worldMap!, projet: null });
     if (scenario.money) distributeCredit(banc.getState, banc.setState, scenario.money); // bourses du groupe (SOCLE POSSESSIONS #531)
@@ -105,7 +107,7 @@ describe('16-voyage — la piste de Federholz mène à l’embuscade du sous-boi
 
   it('péril tiré → récit d’embuscade → la scène d’embuscade ; franchir la bande ouvre la rencontre', () => {
     setDesFixes(true);
-    banc.getState().fixerLeGroupe(scenario.construire(idsDeTest).party);
+    banc.getState().fixerLeGroupe(scenario.construire(idsDeTest, banc.getState().catalogue).party);
     banc.getState().chargerLeProjet({ scenes: [scenarioConstruit.scene, ...(scenarioConstruit.extraScenes ?? [])], entryId: 'test-voyage-village', worldMap: scenarioConstruit.worldMap!, projet: null });
     banc.getState().partirEnVoyage('r-piste', 'pied');
     // Aucune péripétie d10 (seuil manqué) ; le péril d'auteur de la piste survient.

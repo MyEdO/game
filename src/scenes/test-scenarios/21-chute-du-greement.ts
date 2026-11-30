@@ -4,7 +4,8 @@ import type { Combatant } from '../../engine/types';
 import type { Scene, SceneEntity } from '../../noyau/monde/scene';
 import { buildScene } from '../../noyau/mapSpec';
 import { renforcerCompetence, type TestScenario } from './_shared';
-import { especeDApparence } from '../../data';
+import { especeDApparence } from '../../engine/authoringAppearance';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « Chute du gréement » — la CHUTE PASSE PAR LA PORTE DES DÉS (#1508 T2, MDG 13 l.684-688 + LDB 15 l.80).
@@ -30,19 +31,19 @@ import { especeDApparence } from '../../data';
  * voir. Le siège du joueur les tient tous les deux, donc les deux dés s'ouvrent en fenêtre (posables
  * sous « Dés fixés »).
  */
-function equipage(idNeuf: FabriqueDId): Combatant[] {
+function equipage(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const gabier = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'marin', label: 'Gabier Ott', motivation: 'Test', seed: 1508, id: 'gabier' });
   gabier.shipRole = 'mousse';
   gabier.shipStation = 'greement';
-  renforcerCompetence(gabier, 'athletisme', 5); // il tombe volontiers : c'est l'échec qu'on vient voir
-  renforcerCompetence(gabier, 'voile', 45, 'cogue');
+  renforcerCompetence(gabier, 'athletisme', 5, undefined, cat); // il tombe volontiers : c'est l'échec qu'on vient voir
+  renforcerCompetence(gabier, 'voile', 45, 'cogue', cat);
   gabier.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
   const vigie = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'marin', label: 'Vigie Nissa', motivation: 'Test', seed: 1509, id: 'vigie' });
   vigie.shipRole = 'vigie';
   vigie.shipStation = 'nid-de-pie';
-  renforcerCompetence(vigie, 'athletisme', 5);
-  renforcerCompetence(vigie, 'perception', 50);
+  renforcerCompetence(vigie, 'athletisme', 5, undefined, cat);
+  renforcerCompetence(vigie, 'perception', 50, undefined, cat);
   vigie.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 
   return [gabier, vigie];
@@ -50,7 +51,7 @@ function equipage(idNeuf: FabriqueDId): Combatant[] {
 
 // Coque de test : une COGUE (25 m → Taille « moyenne », MDG 12 l.122-129) qui porte le NID-DE-PIE.
 // Navire de TEST, jamais un navire de campagne modifié : l'Amélioration vit sur CETTE instance.
-function construireScene(): Scene {
+function construireScene(cat: Catalogue): Scene {
   /** La coque des héros — déclarée à part pour que la rencontre la NOMME sans la recopier. */
   const cogueDEssai: SceneEntity = {
     id: 'cogue-test', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 8, y: 6 }, facing: 'E',
@@ -91,7 +92,7 @@ function construireScene(): Scene {
         ],
       },
     ],
-  });
+  }, cat);
   return scene;
 }
 
@@ -109,6 +110,6 @@ export const scenario: TestScenario = {
     + 'NID-DE-PIE, la hauteur est un entier (25 m) : une seule étape. Coque MOYENNE portant l’Amélioration '
     + 'Nid-de-pie (aucun navire livré ne la porte).',
   partyNote: 'Gabier Ott (gréement) · Vigie Nissa (nid-de-pie) — Athlétisme faible, la chute arrive',
-  construire: (idNeuf) => ({ party: equipage(idNeuf), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: equipage(idNeuf, cat), scene: construireScene(cat) }),
   autoCombat: 'greement',
 };

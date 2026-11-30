@@ -36,10 +36,10 @@ import {
   specPoolOf,
   findTalentById,
   tableDeTalents,
-  especeDApparence,
   findSpellById,
   type AdvancementRef,
 } from '../data';
+import { especeDApparence } from './authoringAppearance';
 import type { RefDesignee, RefASpecialisation } from '../data/schemas/grammaire/ref';
 import {
   refKey,

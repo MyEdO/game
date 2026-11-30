@@ -2,7 +2,10 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { scenario } from './entrainement';
 import { layerTiles } from '../../noyau/monde/scene';
-const scenarioConstruit = scenario.construire(idsDeTest);
+import { catalogueDuBanc } from '../../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
  * Verrouille la Scene PRODUITE par `buildScene` dans `entrainement.ts` : dimensions, terrain 'sol' plein

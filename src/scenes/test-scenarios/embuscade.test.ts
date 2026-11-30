@@ -2,11 +2,14 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { scenario } from './embuscade';
 import { layerTiles } from '../../noyau/monde/scene';
-import { findTrappingById } from '../../data/index';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { weaponFromTrait } from '../../engine/creatureEquip';
 import { traitsDuPorteur } from '../../engine/statEntry';
 import { porteurDuProfil } from '../../noyau/monde/spawn';
-const scenarioConstruit = scenario.construire(idsDeTest);
+import { catalogueDuBanc } from '../../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
  * Verrouille la Scene PRODUITE par `buildScene` dans `embuscade.ts` : dimensions, terrain case-à-case
@@ -140,7 +143,7 @@ describe('embuscade — Scene produite par buildScene', () => {
       const traits = (e?.statblock?.traits ?? []).filter((t) => t.id === 'arme' || t.id === 'a-distance');
       expect(traits.length).toBeGreaterThan(0);
       for (const t of traits) {
-        const trapping = t.arg ? findTrappingById(t.arg) : undefined;
+        const trapping = t.arg ? entreeDe('trappings', t.arg, CAT) : undefined;
         expect(trapping?.categorie).toBe(t.id === 'a-distance' ? 'distance' : 'melee');
       }
       const melee = traits.find((t) => t.id === 'arme');

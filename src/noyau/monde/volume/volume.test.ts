@@ -36,6 +36,9 @@ import { poserLesNavires, poserUnNavire, provenanceDesNavires } from '../../plan
 import { buildOpaque } from '../vision';
 import { capsSolid } from './floors';
 import type { MaterialRef } from '../../../data/schemas/materials.types';
+import { catalogueDuBanc } from '../../banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 function marche(): Scene {
   const s = emptyScene('scene-test', 2, 1);
@@ -487,7 +490,7 @@ describe('la crénelure du volume (#3476)', () => {
 
 
 describe('la tuile effondrée, absente du volume (#4044)', () => {
-  const siege = poserLesNavires(siegeEnceinte.construire(idsDeTest).scene);
+  const siege = poserLesNavires(siegeEnceinte.construire(idsDeTest, CAT).scene);
   const herse = siege.walls!.find((w) => w.x === 14 && w.y === 37 && w.side === 'N' && (w.z ?? 0) === 0)!;
   const abattu = () => parapetTilesAbove(siege, herse).reduce((s, c) => setTileCollapsed(s, c.x, c.y, c.z), setStructureDown(siege, 14, 37, 'N', 0, true));
   const empreintes = (v: VolumeDuMonde) => new Map(v.morceaux.map((m) => [m.cle, m.empreinte]));
@@ -530,8 +533,8 @@ const porteOuverte = (scene: Scene): Scene => {
 /** Les scènes du #4044, chacune avec la famille qu'elle porte (0 : nappes, 1 : couronnes) et ses écritures de
  *  drapeaux : le relais à étage porte des nappes et des portes, breche-au-canon une couronne sur sa porte de ville. */
 const SCENES_RETENUES = [
-  ['relais à étage', relaisCouvert, 0, (s: Scene) => [murAbattu(s, RELAIS_COUVERT.facadeEst), porteOuverte(s)]],
-  ['breche-au-canon', () => brecheAuCanon.construire(idsDeTest).scene, 1, (s: Scene) => [murAbattu(s, { x: 7, y: 9, side: 'N', z: 0 })]],
+  ['relais à étage', () => relaisCouvert(CAT), 0, (s: Scene) => [murAbattu(s, RELAIS_COUVERT.facadeEst), porteOuverte(s)]],
+  ['breche-au-canon', () => brecheAuCanon.construire(idsDeTest, CAT).scene, 1, (s: Scene) => [murAbattu(s, { x: 7, y: 9, side: 'N', z: 0 })]],
 ] as const;
 
 describe.each(SCENES_RETENUES)('toits et couronnes retenus sur ce qu’ils lisent (#4044) — %s', (

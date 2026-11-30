@@ -8,25 +8,28 @@
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { herosDeScenario } from './_heros';
-import { spells, blessingsOf, miraclesOf, byId, findTalentById, specCatalogOf, especeDApparence } from '../../data';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { refusDeSpec } from '../../data/schemas/catalogue/ids';
+import { especeDApparence } from '../../engine/authoringAppearance';
 import { refCouvre, memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import { acquerirTalent } from '../../engine/careerSlots';
 import { contexteDeNaissanceDObjet, itemFromTrappingById, recomputeLoadout } from '../../engine/items';
 import { CHAR_KEYS, type Combatant, type CharKey, type SkillInstance, type ItemInstance } from '../../engine/types';
 import { blessuresPosees } from '../../engine/characteristics';
 
-/** La référence `ref` à une entrée de `def` (`quoi` la nomme), vérifiée : l'id désigne une entrée, la spécialisation
- *  une de son registre. Un scénario s'écrit en ids : une faute de frappe lève au lieu d'inventer une entrée. */
-function verifiee(quoi: string, def: Parameters<typeof specCatalogOf>[0] | undefined, ref: RefDesignee): RefDesignee {
+/** La référence `ref` à une entrée de `def` (`quoi` la nomme), vérifiée sous `cat` : l'id désigne une entrée, la
+ *  spécialisation est admise par la porte des spécialisations (`refusDeSpec`). Un scénario s'écrit en ids : une faute de
+ *  frappe lève au lieu d'inventer une entrée. */
+function verifiee(quoi: string, type: 'skill' | 'talent', def: object | undefined, ref: RefDesignee, cat: Catalogue): RefDesignee {
   if (!def) throw new Error(`${quoi} : « ${ref.id} » n'est l'id d'aucune entrée`);
-  const registre = specCatalogOf(def);
-  if (ref.spec !== undefined && registre.length && !registre.includes(ref.spec)) throw new Error(`${quoi} : « ${ref.spec} » n'est aucune spécialisation de « ${ref.id} » (${registre.join(', ')})`);
+  const refus = ref.spec === undefined ? null : refusDeSpec(type, ref.id, ref.spec, cat);
+  if (refus) throw new Error(`${quoi} : « ${ref.spec} » refusée pour « ${ref.id} » (${refus})`);
   return ref;
 }
 
 /** Monte (ou ajoute) la Compétence `ref` (ids) à un niveau d'avances donné. */
-export function boostSkill(c: Combatant, ref: RefDesignee, characteristic: CharKey, advances: number): void {
-  const { id: skillId, spec } = verifiee('boostSkill', byId('skill', ref.id), ref);
+export function boostSkill(c: Combatant, ref: RefDesignee, characteristic: CharKey, advances: number, cat: Catalogue): void {
+  const { id: skillId, spec } = verifiee('boostSkill', 'skill', entreeDe('skills', ref.id, cat), ref, cat);
   const s = c.skills.find((x) => refCouvre({ id: skillId, spec }, x));
   if (s) s.advances = Math.max(s.advances, advances);
   else c.skills.push({ id: skillId, spec, characteristic, advances } as SkillInstance);
@@ -37,53 +40,53 @@ export const setChars = (c: Combatant, over: Partial<Record<CharKey, number>>): 
 };
 
 /** Ajoute les Talents `refs` (ids) sans doublon. */
-export function addTalents(c: Combatant, refs: RefDesignee[]): void {
+export function addTalents(c: Combatant, refs: RefDesignee[], cat: Catalogue): void {
   for (const ref of refs) {
-    const { id, spec } = verifiee('addTalents', findTalentById(ref.id), ref);
-    if (!c.talents.some((t) => t.talentId === id && memeSpecialisation(t.spec, spec))) acquerirTalent(c, { id, spec });
+    const { id, spec } = verifiee('addTalents', 'talent', entreeDe('talents', ref.id, cat), ref, cat);
+    if (!c.talents.some((t) => t.talentId === id && memeSpecialisation(t.spec, spec))) acquerirTalent(c, { id, spec }, cat);
   }
 }
 
 /** IDS des sorts d'une famille (`family`), et, pour l'Arcane, de ses Domaines (`domainId`, `null` : les sorts sans
  *  Domaine) — `c.spells` = ids (console → findSpellById). */
-export const spellsOf = (family: string, domaines?: (string | null)[]): string[] =>
-  spells.filter((s) => s.family === family && (!domaines || domaines.includes(s.domainId?.id ?? null))).map((s) => s.id);
+export const spellsOf = (cat: Catalogue, family: string, domaines?: (string | null)[]): string[] =>
+  collectionDuCatalogue('spells', cat).filter((s) => s.family === family && (!domaines || domaines.includes(s.domainId?.id ?? null))).map((s) => s.id);
 
 /** Prêtre COMPLET d'un culte, bâti sur un pré-tiré prêtre neuf (ses objets aux ids de `idNeuf`) : Prière +
  *  Béni/Invocation (Culte) + TOUTES ses Bénédictions ET Miracles. */
-export function makePriest(idNeuf: FabriqueDId, id: string, name: string, cult: string, chars: Partial<Record<CharKey, number>>): Combatant {
+export function makePriest(idNeuf: FabriqueDId, id: string, name: string, cult: string, chars: Partial<Record<CharKey, number>>, cat: Catalogue): Combatant {
   const p = herosDeScenario(idNeuf, 'pretre');
   p.id = id; p.label = name;
   setChars(p, chars);
   p.fate = 3; p.fortune = 3;
-  boostSkill(p, { id: 'priere' }, 'sociabilite', 50);
-  addTalents(p, [{ id: 'beni', spec: cult }, { id: 'invocation', spec: cult }]);
-  p.spells = [...blessingsOf(cult), ...miraclesOf(cult)]; // roster COMPLET du culte (data-driven)
+  boostSkill(p, { id: 'priere' }, 'sociabilite', 50, cat);
+  addTalents(p, [{ id: 'beni', spec: cult }, { id: 'invocation', spec: cult }], cat);
+  const culte = entreeDe('gods', cult, cat);
+  p.spells = [...(culte?.blessings ?? []), ...(culte?.miracles ?? [])]; // roster COMPLET du culte (data-driven)
   return p;
 }
 
-/** Domaines arcaniques par défaut d'une Haute Sorcière elfe (RAW : un sorcier elfe maîtrise plusieurs Vents), en ids
- *  de `domains.json`. */
-export const ARC_DOMAINS = ['feu', 'mort', 'cieux', 'bete', 'vie'];
+/** Domaines arcaniques d'une Haute Sorcière elfe, en ids de `domains.json`. */
+const ARC_DOMAINS = ['feu', 'mort', 'cieux', 'bete', 'vie'];
 
 /**
  * Haute Sorcière elfe MULTI-DOMAINE + Nécromancie (invocations) — arsenal arcane COMPLET (Magie mineure,
  * Arcanes communs, ses Domaines et la Nécromancie, chacun son talent Magie des Arcanes). Self-contained (tire son
  * propre pré-tiré sorcier).
  */
-export function makeSorceress(idNeuf: FabriqueDId, id: string, name: string, pos: { x: number; y: number }, domains: string[] = ARC_DOMAINS): Combatant {
+export function makeSorceress(idNeuf: FabriqueDId, id: string, name: string, pos: { x: number; y: number }, cat: Catalogue): Combatant {
   const sorc = herosDeScenario(idNeuf, 'sorcier');
   sorc.id = id;
   sorc.label = name;
   setChars(sorc, { intelligence: 75, 'force-mentale': 70, agilite: 58, dexterite: 52, initiative: 62, endurance: 45 });
-  sorc.wounds = blessuresPosees(sorc);
+  sorc.wounds = blessuresPosees(sorc, undefined, undefined, cat);
   sorc.fate = 4; sorc.fortune = 4; sorc.resilience = 3; sorc.resolve = 3;
-  boostSkill(sorc, { id: 'langue', spec: 'magick' }, 'intelligence', 55);
-  for (const dom of domains) boostSkill(sorc, { id: 'focalisation', spec: dom }, 'force-mentale', 40);
-  addTalents(sorc, [{ id: 'magie-mineure' }, ...[...domains, 'necromancie'].map((spec) => ({ id: 'magie-des-arcanes', spec }))]);
+  boostSkill(sorc, { id: 'langue', spec: 'magick' }, 'intelligence', 55, cat);
+  for (const dom of ARC_DOMAINS) boostSkill(sorc, { id: 'focalisation', spec: dom }, 'force-mentale', 40, cat);
+  addTalents(sorc, [{ id: 'magie-mineure' }, ...[...ARC_DOMAINS, 'necromancie'].map((spec) => ({ id: 'magie-des-arcanes', spec }))], cat);
   sorc.spells = [
-    ...spellsOf('mineure'),
-    ...spellsOf('arcane', [null, ...domains, 'necromancie']),
+    ...spellsOf(cat, 'mineure'),
+    ...spellsOf(cat, 'arcane', [null, ...ARC_DOMAINS, 'necromancie']),
   ];
   sorc.appearance = { species: especeDApparence('hauts-elfes'), sex: 'F' };
   sorc.species = 'hauts-elfes';
@@ -95,10 +98,10 @@ export function makeSorceress(idNeuf: FabriqueDId, id: string, name: string, pos
  * Prêtre-guerrier FRÉNÉTIQUE (flagellant) : prêtre complet d'un culte + Frénésie + grande hache à deux
  * mains + Caractéristiques de combat — teste l'arbitrage IA invoquer/enchanter PUIS charger en Frénésie.
  */
-export function makeFlagellant(idNeuf: FabriqueDId, id: string, name: string, cult: string, chars: Partial<Record<CharKey, number>>, pos: { x: number; y: number }): Combatant {
-  const f = makePriest(idNeuf, id, name, cult, chars);
-  addTalents(f, [{ id: 'frenesie' }]);
-  boostSkill(f, { id: 'corps-a-corps', spec: 'armes-d-hast' }, 'capacite-de-combat', 45);
+export function makeFlagellant(idNeuf: FabriqueDId, id: string, name: string, cult: string, chars: Partial<Record<CharKey, number>>, pos: { x: number; y: number }, cat: Catalogue): Combatant {
+  const f = makePriest(idNeuf, id, name, cult, chars, cat);
+  addTalents(f, [{ id: 'frenesie' }], cat);
+  boostSkill(f, { id: 'corps-a-corps', spec: 'armes-d-hast' }, 'capacite-de-combat', 45, cat);
   const axe = itemFromTrappingById('hache-d-armes', idNeuf, undefined, contexteDeNaissanceDObjet(f));
   if (axe) {
     f.items = [...(f.items ?? []), axe] as ItemInstance[];

@@ -5,6 +5,7 @@ import type { MapSpec } from '../../noyau/mapSpec';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import { flowFromEffects, testFlow } from '../../noyau/monde/flow';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 // Profil des deux étudiants saboteurs : de jeunes civils paniqués, vifs mais fragiles (pas de combattants).
 const ETUDIANT: CustomStatblock = { type: 'statblock',
@@ -75,7 +76,7 @@ const Z1 = [
 
 const W = 21, H = 17;
 
-function construireScene(): Scene {
+function construireScene(cat: Catalogue): Scene {
   const ents: SceneEntity[] = [
     // Scène (z0) : rideau au fond, pupitre du chef devant.
     { id: 'rideau-g', kind: 'prop', decor: { id: 'rideau-scene' }, pos: { x: 7, y: 2 } },
@@ -298,7 +299,7 @@ function construireScene(): Scene {
       { texte: 'Le Théâtre Staatsoper. Du vestibule, le hall s’ouvre sur le parterre face à la scène surélevée ; deux rampes d’angle montent à la galerie des loges, où siège la Comtesse dans la loge royale.' },
   };
 
-  const scene = buildScene(spec);
+  const scene = buildScene(spec, cat);
   return scene;
 }
 
@@ -315,5 +316,5 @@ export const scenario: TestScenario = {
     '→ zoneBlast, désamorçage facilité par la Poudre noire, cancelFlag), pétards + vol des clés par Glimbrin ' +
     '(Test caché à deux issues), étudiants saboteurs (combat optionnel), dialogue gaté de la Comtesse, PX canoniques.',
   partyNote: 'Pré-tirés',
-  construire: (idNeuf) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireScene(cat) }),
 };

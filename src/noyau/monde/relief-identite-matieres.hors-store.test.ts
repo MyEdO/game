@@ -4,10 +4,13 @@ import { paquetDuJeu } from '../campagneLivree';
 import { campagneDeTest } from '../../scenes/fixtures/contenuDuCommun';
 import { testScenarios } from '../../scenes/test-scenarios';
 import { ecarts, idsHorsDuDomaine } from './reliefIdentite.testkit';
+import { catalogueDuBanc } from '../banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 describe('matières de relief — l’id émis est celui de la DONNÉE (scènes du commun, #1691)', () => {
   const scenes = [
-    ...testScenarios.map((s) => ({ nom: `scenario:${s.id}`, scene: s.construire(idsDeTest).scene })),
+    ...testScenarios.map((s) => ({ nom: `scenario:${s.id}`, scene: s.construire(idsDeTest, CAT).scene })),
     ...paquetDuJeu(campagneDeTest).scenes.map((scene) => ({ nom: `campagne:${campagneDeTest.id}/${scene.id}`, scene })),
   ];
   const mesures = scenes.map(({ nom, scene }) => ecarts(nom, scene));

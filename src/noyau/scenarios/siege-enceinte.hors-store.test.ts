@@ -1,6 +1,6 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { ouvrirLeDuel } from '../combatDeTest.testkit';
 import { armeDeTest, objetDeTest } from '../../engine/objetsDeTest.testkit';
 import { weaponFromItem } from '../../engine/items';
@@ -27,7 +27,9 @@ import { encounterDefSchema } from '../../data/schemas/defs-scenes/scene';
 import { findSiegeEngineById } from '../../data';
 import { texteDe } from '../../engine/journal.testkit';
 
-const scenarioConstruit = scenario.construire(idsDeTest);
+const CAT = catalogueDuBanc();
+
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
  * Siège à grande échelle (siege-enceinte) — vérif LOGIQUE headless de la Scene PRODUITE par le `MapSpec`.
@@ -49,7 +51,7 @@ const emplWithCrew = (crewId: string): SceneEntity =>
 it.each(GATE_COLS)('Siège, colonne %i : le joueur tire une flèche de la cour sur un assaillant à travers la herse', (x) => {
   const banc = ouvrirLeBanc({ desFixes: true });
   const get = banc.getState;
-  const { H, E, poser } = ouvrirLeDuel(banc, scenario.construire(idsDeTest), 'assaut');
+  const { H, E, poser } = ouvrirLeDuel(banc, scenario.construire(idsDeTest, banc.getState().catalogue), 'assaut');
   const arc = objetDeTest('arc');
   const fleches = objetDeTest('fleche');
   const stock = fleches.qty!;
@@ -155,7 +157,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
   });
 
   it('annonce au lancement que les assaillants doivent abattre la herse pour forcer le passage', () => {
-    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest));
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest, banc.getState().catalogue));
     expect(banc.getState().journal.map((e) => texteDe(e))).toContainEqual(expect.stringContaining(
       "les assaillants ne peuvent forcer le passage — le tunnel de la porte — qu'une fois la herse abattue.",
     ));
@@ -163,7 +165,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
 
   // AA 10 l.42 ; AA 10 l.70 ; #4105, commentaire 6861489526.
   it.each(GATE_COLS)('colonne %i : la herse baissée laisse voir et tirer sans couvert et barre le pas et la mêlée', (x) => {
-    const { H, E, poser } = ouvrirLeDuel(banc, scenario.construire(idsDeTest), 'assaut');
+    const { H, E, poser } = ouvrirLeDuel(banc, scenario.construire(idsDeTest, banc.getState().catalogue), 'assaut');
     const champ = { x, y: MOUTH_ROW - 1, z: 0 };
     const bouche = { x, y: MOUTH_ROW, z: 0 };
     poser(H, bouche);
@@ -219,7 +221,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
   });
 
   it('défenseur z=1 ↔ assaillant z=0 : distance verticale (pas de mêlée à travers le vide), LdV de tir dégagée', () => {
-    banc.setState({ party: scenario.construire(idsDeTest).party });
+    banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
     banc.getState().fenetreValider('debutDuRound');
@@ -240,7 +242,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     const assaut = scenarioConstruit.scene.encounters!.find((e) => e.id === 'assaut')!;
     expect(assaut.siege).toBe(true);
     // Copié TEL QUEL sur l'état de bataille au démarrage (aucune re-dérivation côté runtime).
-    banc.setState({ party: scenario.construire(idsDeTest).party });
+    banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
     expect(banc.getState().battle!.siege).toBe(true);
@@ -266,7 +268,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
   });
 
   it('BATTERIE assaillante : le canonnier tire sa PIÈCE SERVIE sur la herse (décision, télégraphe, coup) (#4187)', () => {
-    banc.setState({ party: scenario.construire(idsDeTest).party });
+    banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
     banc.getState().fenetreValider('debutDuRound');
@@ -320,7 +322,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
   });
 
   it('CANON DE REMPART : son servant, mené par l\'IA, tire sa pièce en contrebas (décision, télégraphe, coup) (#4187)', () => {
-    banc.setState({ party: scenario.construire(idsDeTest).party });
+    banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
     banc.getState().fenetreValider('debutDuRound');
@@ -349,7 +351,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
   });
 
   it('PERCEPTION : un servant du rempart (z1) perçoit ses adversaires au sol (#4187)', () => {
-    banc.setState({ party: scenario.construire(idsDeTest).party });
+    banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
     banc.getState().fenetreValider('debutDuRound');
@@ -362,7 +364,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
   });
 
   it('CONTRAT NÉGATIF : le MÊME canonnier, siège retiré → aucune structure en entrée, aucune décision de structure', () => {
-    banc.setState({ party: scenario.construire(idsDeTest).party });
+    banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
     banc.getState().fenetreValider('debutDuRound');
@@ -380,7 +382,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
   });
 
   it('AUCUN défaut DÉRIVÉ : un objectif « détruire la structure » sans `siege` ne rend PAS de structures', () => {
-    banc.setState({ party: scenario.construire(idsDeTest).party });
+    banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
     banc.getState().fenetreValider('debutDuRound');
@@ -399,7 +401,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
   });
 
   it('DÉFENSEURS : archers PNJ alliés-IA (agissent seuls) ; pièces INERTES servies (hors tour)', () => {
-    banc.setState({ party: scenario.construire(idsDeTest).party });
+    banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
     banc.getState().fenetreValider('debutDuRound');
@@ -432,7 +434,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
   });
 
   it('ÉQUIPAGE QUALIFIÉ : chaque servant a la Projectiles du Groupe de SA pièce → compte dans l’effectif (AA 10 l.230)', () => {
-    banc.setState({ party: scenario.construire(idsDeTest).party });
+    banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
     banc.getState().fenetreValider('debutDuRound');

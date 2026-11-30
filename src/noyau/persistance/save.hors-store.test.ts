@@ -26,7 +26,7 @@ import {
 } from '../index';
 import { initialNet, type BattleState } from '../etat';
 import { battleRng } from '../battleRng';
-import { ouvrirLeBanc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';
 import { avecRencontres } from '../monde/encounterAuthoring';
 import { emptyScene } from '../monde/scene';
 import { OPTIONAL_RULES, rule } from '../../engine/policy';
@@ -38,6 +38,8 @@ import { garanti } from '../../lib/garanti';
 import { testScene } from '../../scenes/test-fixture';
 import { scenario as conditionsEtendues } from '../../scenes/test-scenarios/98-conditions-etendues';
 import { composerLeJeu } from '../../hote/catalogue';
+
+const CAT = catalogueDuBanc();
 
 /** L'état d'un hôte web : l'état du jeu, plus des clés de son interface. */
 const etatDUnHote = (): EtatDeJeu & Record<string, unknown> => ({ ...etatInitialDuJeu(), camRot: 2, zoom: 1.8, reveler: true, sheetId: 'h', keyOverrides: { a: 'KeyA' } });
@@ -229,7 +231,7 @@ describe('lireSave — la porte des scènes (`parseSceneDeProjet`)', () => {
   /** Le texte d'une save dont la scène courante ET le paquet portent la scène du scénario « Conditions étendues »,
    *  dont un choix de dialogue est gardé par `{ kind: 'status', atLeast: { tier: 'argent', standing: 1 } }`. */
   const texteDeSave = (): string => {
-    const scene = conditionsEtendues.construire(idsDeTest).scene;
+    const scene = conditionsEtendues.construire(idsDeTest, CAT).scene;
     const campaignDoc = { scenes: [scene], narratif: { presetsPnj: [] }, startSceneId: scene.id, projet: null };
     return exporterLaSauvegarde(snapshotSave({ ...etatInitialDuJeu(), scene, campaignDoc } as unknown as EtatDeJeu, 'x'));
   };

@@ -3,6 +3,7 @@ import { buildScene } from '../../noyau/mapSpec';
 import { flowFromEffects } from '../../noyau/monde/flow';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « Revisite » (#707) — DÉMO de la persistance d'état au revisit (couche `sceneInstances`, moteur
@@ -14,7 +15,7 @@ import type { Scene } from '../../noyau/monde/scene';
  * revenir en Réserve — le coffre reste absent, la porte reste ouverte (sans ce lot, `quitterLaScene`
  * re-clonait la scène authored à chaque entrée et perdait les deux mutations).
  */
-const construireReserve = (): Scene => buildScene({
+const construireReserve = (cat: Catalogue): Scene => buildScene({
   id: 'test-revisit-reserve',
   label: 'La Réserve',
   desc: 'Arène de test.',
@@ -43,9 +44,9 @@ const construireReserve = (): Scene => buildScene({
       flow: flowFromEffects([{ type: 'transition', scene: { id: 'test-revisit-couloir' } }]),
     },
   ],
-});
+}, cat);
 
-const construireCouloir = (): Scene => buildScene({
+const construireCouloir = (cat: Catalogue): Scene => buildScene({
   id: 'test-revisit-couloir',
   label: 'Le Couloir',
   desc: 'Arène de test.',
@@ -61,7 +62,7 @@ const construireCouloir = (): Scene => buildScene({
       flow: flowFromEffects([{ type: 'transition', scene: { id: 'test-revisit-reserve' } }]),
     },
   ],
-});
+}, cat);
 
 export const scenario: TestScenario = {
   id: 'revisit',
@@ -74,5 +75,5 @@ export const scenario: TestScenario = {
     'de la Réserve (disparaît) + ouvrir sa porte, transiter par le Couloir, revenir en Réserve — le coffre ' +
     'reste absent et la porte reste ouverte (sans capture/apply, `quitterLaScene` re-clonait la scène authored).',
   partyNote: 'Pré-tirés',
-  construire: (idNeuf) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireReserve(), extraScenes: [construireCouloir()] }),
+  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireReserve(cat), extraScenes: [construireCouloir(cat)] }),
 };

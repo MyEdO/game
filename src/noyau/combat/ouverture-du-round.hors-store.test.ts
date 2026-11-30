@@ -1,7 +1,7 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { ligneDeTexte } from '../../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/22-dome';
 import { advanceTurn, resolveRoundBoundary } from '../combatFlow';
 import { startCascade } from '../cascade';
@@ -10,10 +10,12 @@ import { addCondition, hasCondition, COND } from '../../engine/conditions';
 import type { Combatant } from '../../engine/types';
 import { texteDe } from '../../engine/journal.testkit';
 
+const CAT = catalogueDuBanc();
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const scenarioConstruit = scenario.construire(idsDeTest);
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
  * #2916 — chaque franchissement de Round ouvre le Round suivant une fois et une seule (pause de début de
@@ -24,7 +26,7 @@ const scenarioConstruit = scenario.construire(idsDeTest);
 describe('Ouverture du Round après une révélation d’entretien (#2916)', () => {
   /** Combat du Dôme ouvert, au DERNIER tour du Round 1, l'Action et le Mouvement de l'actif déjà dépensés. */
   function dernierTourSaigne(enTete?: (b: Combatant[]) => string): { sorciere: Combatant } {
-    banc.setState({ party: scenario.construire(idsDeTest).party });
+    banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('enc-dome');
     banc.getState().fenetreValider('debutDuRound');

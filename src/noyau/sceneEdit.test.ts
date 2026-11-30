@@ -41,6 +41,9 @@ import { estAbsent, terrainAbsent } from './monde/terrain';
 import { perimeterWallSegs } from './sceneEdit.testkit';
 import { stairFlightCells } from './planDefects';
 import { relaisAEtage } from '../scenes/fixtures/plans.testkit';
+import { catalogueDuBanc } from './banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 /**
  * Toiture DÉRIVÉE du plan (#829, #930) — UN corps de bâtiment reçoit UN toit. La portée de charpente
@@ -676,7 +679,7 @@ describe('deriveArchitectureMasses — les trémies d’une volée sont TOITÉES
  * non bornés se disputeraient le plancher. C'est l'ÉGALITÉ des deux sens qui se mesure ici (#1709).
  */
 describe('deriveArchitectureMasses — l’ORDRE du tableau `architecture` ne décide de rien', () => {
-  const scene = relaisAEtage();
+  const scene = relaisAEtage(CAT);
   const bilan = (s: Scene) => deriveArchitectureMasses(s)
     .map((body) => `${body.id}:${body.masses.length}:${cellsOf(body.masses.flatMap((mass) => mass.footprint)).size}`)
     .sort();

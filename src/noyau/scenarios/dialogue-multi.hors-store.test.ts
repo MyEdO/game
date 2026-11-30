@@ -8,13 +8,15 @@
  */
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { ouvrirDialogue, reponsesDuNoeud } from '../../noyau/dialogue';
 import { scenario } from '../../scenes/test-scenarios/dialogue-multi';
 
+const CAT = catalogueDuBanc();
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-const scenarioConstruit = scenario.construire(idsDeTest);
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 const tablee = scenarioConstruit.scene.dialogues.find((d) => d.id === 'dlg-tablee')!;
 const get = () => banc.getState();
@@ -41,7 +43,7 @@ describe('dialogue-multi — la reprise par `when` dans le dialogue de Gustav', 
   beforeEach(() => {
     banc.setState({
       screen: 'campaign', mode: 'exploration', battle: null, scene: scenarioConstruit.scene, flags: {},
-      party: scenario.construire(idsDeTest).party, dialogueHistory: [], merchant: null, document: null, pendingTest: null,
+      party: scenario.construire(idsDeTest, CAT).party, dialogueHistory: [], merchant: null, document: null, pendingTest: null,
     });
     parlerAGustav();
   });

@@ -6,7 +6,10 @@ import { reachableCells, unreachableDescriptiveZones, reachedFloors } from './ma
 import { walkNeighbors, type Pt } from './monde/path';
 import { startOf, type Scene } from './monde/scene';
 import { GALERIE_DU_RELAIS, POTAGER_DU_RELAIS, relaisAEtage } from '../scenes/fixtures/plans.testkit';
-const zonesPiecesScenarioConstruit = zonesPiecesScenario.construire(idsDeTest);
+import { catalogueDuBanc } from './banc.testkit';
+
+const CAT = catalogueDuBanc();
+const zonesPiecesScenarioConstruit = zonesPiecesScenario.construire(idsDeTest, CAT);
 
 describe('mapQC — harnais QC de cartes (#778)', () => {
   it('démo `zones-pieces` (4 pièces cloisonnées) : les 4 pièces sont toutes atteignables depuis heroStart', () => {
@@ -132,7 +135,7 @@ describe('reachableCells — mêmes cases que le parcours en largeur (#1416)', (
     heroStart: [0, 1],
   });
 
-  const relais = relaisAEtage();
+  const relais = relaisAEtage(CAT);
   const cartes: [string, Scene, { x: number; y: number; z?: number }[]][] = [
     ['zones-pieces', zonesPiecesScenarioConstruit.scene, [startOf(zonesPiecesScenarioConstruit.scene)!, { x: 0, y: 0 }]],
     ['cellule scellée', cellule, [{ x: 1, y: 1 }, { x: 3, y: 1 }, { x: 4, y: 2 }]],

@@ -4,6 +4,9 @@ import { emptyScene, isWalkable, type Scene, type WallSeg } from '../noyau/monde
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { reachable, tileKey, walkNeighbors, type MoveEnv, type Pt } from '../noyau/monde/path';
 import { plancherGrimpable } from '../noyau/monde/escalade.testkit';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 /**
  * SYMÉTRIE du franchissement — la marchabilité est une propriété de l'ARÊTE, pas du sens de parcours :
@@ -36,7 +39,7 @@ function sensUniques(scene: Scene): string[] {
 }
 
 describe('path — le franchissement d’une arête est SYMÉTRIQUE', () => {
-  const relais: Scene = relaisAEtage();
+  const relais: Scene = relaisAEtage(CAT);
 
   it('sur le relais à étage (deux couches, deux volées, portes et cloisons), toute arête franchie l’est dans les deux sens', () => {
     expect(sensUniques(relais)).toEqual([]);

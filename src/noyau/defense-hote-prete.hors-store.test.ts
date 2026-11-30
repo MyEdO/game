@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { scenario } from '../scenes/test-scenarios/entrainement';
 import { maybeOpenDefense } from './combatFlow';
 import { spawnEnemy } from './monde/spawn';
@@ -10,6 +10,8 @@ import { seedBattleRng } from './battleRng';
 import { parseQualityInstance } from '../data/refFormatLivre';
 import { combatAdvanceBlocked } from './combatGate';
 import type { Weapon } from '../engine/types';
+
+const CAT = catalogueDuBanc();
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -24,7 +26,7 @@ const g = () => banc.getState();
 
 function setup(seed: number, { destabilisante = true } = {}) {
   seedBattleRng(seed);
-  const built = scenario.construire(idsDeTest);
+  const built = scenario.construire(idsDeTest, CAT);
   banc.setState({ battle: null, party: built.party });
   g().lancerLaScene(built.scene);
   g().lancerLeCombat('enc-entrainement', undefined, { noSurprise: true });

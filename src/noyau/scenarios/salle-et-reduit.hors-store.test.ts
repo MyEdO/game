@@ -8,7 +8,7 @@ import { distanceDeCombat } from '../monde/footprint';
 describe('« La salle et le réduit » : le combat s’engage sans détour (anti-grind)', () => {
   it('à l’ouverture du combat, chaque héros atteint au contact un gobelin d’un seul Mouvement, en ligne droite dans la salle', () => {
     const banc = ouvrirLeBanc();
-    const { party, scene } = scenario.construire(idsDeTest);
+    const { party, scene } = scenario.construire(idsDeTest, banc.getState().catalogue);
     banc.setState({ party });
     banc.getState().lancerLaScene(scene);
     banc.getState().lancerLeCombat('enc-salle');

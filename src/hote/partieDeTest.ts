@@ -31,5 +31,5 @@ export function nouvelEntete(catalogue: readonly TestScenario[], scenario: strin
  *  unique du lancement (`lancementDuScenario`, `ouvrirLeLancement`). */
 export function ouvrirLaPartie(catalogue: readonly TestScenario[], jeu: JeuOuvert, entete: Entete, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieOuverte {
   const scenario = scenarioDeTest(catalogue, entete.scenario);
-  return ouvrirLeLancement({ ...entete, regles: { ...entete.regles, ...scenario.rules } }, jeu, (idNeuf) => lancementDuScenario(scenario, idNeuf), persisterLeHeros, premierJeton);
+  return ouvrirLeLancement({ ...entete, regles: { ...entete.regles, ...scenario.rules } }, jeu, (idNeuf, cat) => lancementDuScenario(scenario, idNeuf, cat), persisterLeHeros, premierJeton);
 }

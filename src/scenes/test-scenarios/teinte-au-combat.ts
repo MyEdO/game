@@ -3,7 +3,7 @@ import { avecRencontres } from '../../noyau/monde/encounterAuthoring';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { createHero } from '../../engine/character';
 import { itemFromTrappingById, recomputeLoadout } from '../../engine/items';
-import { especeDApparence } from '../../data';
+import { especeDApparence } from '../../engine/authoringAppearance';
 import { herosDeScenario } from './_heros';
 import type { Combatant } from '../../engine/types';
 import type { TestScenario } from './_shared';

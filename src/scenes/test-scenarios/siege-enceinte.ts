@@ -4,6 +4,7 @@ import type { SceneEntity } from '../../noyau/monde/scene';
 import type { Combatant } from '../../engine/types';
 import { buildScene, type MapSpec } from '../../noyau/mapSpec';
 import { projForPiece, type TestScenario } from './_shared';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * SIÈGE COMPLET — défendre l'enceinte, entièrement DÉCLARÉ en UN `MapSpec` (plus aucune plomberie bespoke :
@@ -46,7 +47,8 @@ const gunner = (
   pos: { x: number; y: number },
   trappingId: string,
   label: string,
-  opts: { z?: number; facing?: SceneEntity['facing']; creature?: string; munition?: string } = {},
+  opts: { z?: number; facing?: SceneEntity['facing']; creature?: string; munition?: string },
+  cat: Catalogue,
 ): SceneEntity => ({
   id,
   kind: 'personnage',
@@ -56,10 +58,10 @@ const gunner = (
   ...(opts.z ? { z: opts.z } : {}),
   ...(opts.facing ? { facing: opts.facing } : {}),
   ...(opts.munition ? { inventaire: { [opts.munition]: false } } : {}),
-  combat: { skills: projForPiece(trappingId) },
+  combat: { skills: projForPiece(trappingId, cat) },
 });
 
-export function spec(): MapSpec {
+export function spec(cat: Catalogue): MapSpec {
   const siege: MapSpec = {
     id: 'siege-enceinte',
     label: 'Siège — défendre la muraille',
@@ -210,11 +212,11 @@ export function spec(): MapSpec {
     //    générerait un frais). Tout le RESTE (pièces, archers, gobelins, décor du camp) est posé PAR L'ASCII. ──────
     entities: [
       // Servants de pièce DE REMPART (z1, côté défenseur) — postés à x-1 de leur affût (B(8,38)→(7,38), K(21,37)→(20,37)).
-      gunner('crew-baliste', { x: 7, y: 38 }, 'baliste', 'Servant de baliste', { z: 1, munition: 'carreau-de-baliste' }),
-      gunner('crew-canon', { x: 20, y: 37 }, 'canon-petit', 'Servant de canon', { z: 1, munition: 'boulet-et-poudre' }),
+      gunner('crew-baliste', { x: 7, y: 38 }, 'baliste', 'Servant de baliste', { z: 1, munition: 'carreau-de-baliste' }, cat),
+      gunner('crew-canon', { x: 20, y: 37 }, 'canon-petit', 'Servant de canon', { z: 1, munition: 'boulet-et-poudre' }, cat),
       // Servants de la BATTERIE assaillante (z0, côté assaut, facing S) — à x-1 de leur affût (k(21,15)→(20,15), p(8,2)→(7,2)).
-      gunner('brg-canon', { x: 20, y: 15 }, 'canon-petit', 'Canonnier de siège', { facing: 'S', creature: 'wolfgard-hohmann' }),
-      gunner('brg-cata', { x: 7, y: 2 }, 'catapulte-petite', 'Servant de catapulte', { facing: 'S', creature: 'wolfgard-hohmann' }),
+      gunner('brg-canon', { x: 20, y: 15 }, 'canon-petit', 'Canonnier de siège', { facing: 'S', creature: 'wolfgard-hohmann' }, cat),
+      gunner('brg-cata', { x: 7, y: 2 }, 'catapulte-petite', 'Servant de catapulte', { facing: 'S', creature: 'wolfgard-hohmann' }, cat),
     ],
 
     // ── BINDS des marqueurs → poses. Archers/guetteur = PNJ alliés-IA (arcs). Emplacements = affûts INERTES servis
@@ -280,18 +282,18 @@ export const scenario: TestScenario = {
     'pièces servies (un servant par pièce ; le canon du rempart tire en contrebas) + ARCHERS PNJ alliés-IA ; combat ' +
     'VERTICAL (LdV plongeante, mêlée refusée à travers le vide).',
   partyNote: 'Groupe pré-tiré (Soldat / Chasseur / Sorcier / Tueur) : montez au rempart par la rampe du flanc gauche ; le SOLDAT sait servir les pièces (Baliste/Canon).',
-  construire: (idNeuf) => ({ party: groupe(idNeuf), scene: buildScene(spec()) }),
+  construire: (idNeuf, cat) => ({ party: groupe(idNeuf, cat), scene: buildScene(spec(cat), cat) }),
   autoCombat: 'assaut',
 };
 
-function groupe(idNeuf: FabriqueDId): Combatant[] {
+function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const party = groupeDeScenario(idNeuf, 'soldat', 'chasseur', 'sorcier', 'tueur');
   // Le SOLDAT sait SERVIR les pièces de rempart : on lui octroie la Projectiles du Groupe de CHAQUE pièce
   // (Baliste→Arbalète, Canon→Poudre noire). Sans cette Spé, il ne COMPTE PAS dans l'effectif d'équipe
   // (AA 10 l.230) → la pièce qu'il prend tirerait en sous-effectif. Dérivé des pièces (aucun libellé en dur).
   const gunner0 = party[0];
   for (const tid of ['baliste', 'canon-petit'])
-    for (const ref of projForPiece(tid))
+    for (const ref of projForPiece(tid, cat))
       if (!gunner0.skills.some((s) => s.id === ref.id && s.spec === ref.spec))
         gunner0.skills.push({ id: ref.id, spec: ref.spec, characteristic: 'capacite-de-tir', advances: 20 });
   return party;

@@ -2,6 +2,7 @@ import { groupeDeScenario } from './_heros';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * GRIMPANT (LDB 85 l.160-162, #504) : une créature porteuse escalade une arête `WallSeg.climb` en
@@ -14,7 +15,7 @@ import type { Scene } from '../../noyau/monde/scene';
  * démonstration se joue en 1-2 Rounds (elle arrive au contact, le Chasseur achève au corps-à-corps ou au
  * tir de repli).
  */
-function construireScene(): Scene {
+function construireScene(cat: Catalogue): Scene {
   return buildScene({
     id: 'grimpant',
     label: 'Grimpant — l’araignée escalade',
@@ -33,7 +34,7 @@ function construireScene(): Scene {
     encounters: [
       { id: 'enc-grimpant', enemies: [{ creature: { id: 'araignee-geante' }, pos: { x: 5, y: 8 }, facing: 'N' }] },
     ],
-  });
+  }, cat);
 }
 
 export const scenario: TestScenario = {
@@ -48,6 +49,6 @@ export const scenario: TestScenario = {
     "vitesse pleine — pathing (`reachable`/`pathTo`, `MoveEnv.traverse`) et IA (`chooseEnemyAction`) " +
     "exploitent l'arête automatiquement ; le groupe (hors du Talent Grimpeur) reste bloqué en bas.",
   partyNote: 'Chasseur solo, posté sur le plateau (hors d’atteinte au sol).',
-  construire: (idNeuf) => ({ party: groupeDeScenario(idNeuf, 'chasseur'), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, 'chasseur'), scene: construireScene(cat) }),
   autoCombat: 'enc-grimpant',
 };

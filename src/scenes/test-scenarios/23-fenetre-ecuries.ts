@@ -3,6 +3,7 @@ import { buildScene, type WallSpec } from '../../noyau/mapSpec';
 import { flowFromEffects } from '../../noyau/monde/flow';
 import type { Dialogue, Scene } from '../../noyau/monde/scene';
 import type { TestScenario } from './_shared';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « La fenêtre sur les écuries » — recette de la croisée FRANCHISSABLE et de la porte SECRÈTE (#700) :
@@ -107,7 +108,7 @@ const DIALOGUES: Dialogue[] = [
   },
 ];
 
-function construireScene(): Scene {
+function construireScene(cat: Catalogue): Scene {
   return buildScene({
     id: 'test-fenetre-ecuries',
     label: 'La fenêtre sur les écuries',
@@ -149,7 +150,7 @@ function construireScene(): Scene {
     dialogues: DIALOGUES,
     encounters: [{ id: 'enc-homme-de-main', members: [{ entityId: { id: 'homme-de-main' } }] }],
     startMessage: { texte: 'Le couloir de l’étage. Au nord, la croisée donne sur les écuries ; à l’ouest, la porte du bureau.' },
-  });
+  }, cat);
 }
 
 export const scenario: TestScenario = {
@@ -167,5 +168,5 @@ export const scenario: TestScenario = {
   partyNote:
     'Pré-tirés, à l’étage. Gestes : sauter/se suspendre à la croisée (hors combat, puis en combat via l’homme de main) · ' +
     'remonter par l’escalier de la salle basse · entrer au bureau (découverte à l’approche) · Fouiller la pièce.',
-  construire: (idNeuf) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireScene(cat) }),
 };

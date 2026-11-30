@@ -3,7 +3,6 @@
  * écran 'dataEditor'). Les *.json de ce dossier sont la SOURCE CANONIQUE app-owned, curée à la main :
  * aucune migration ne les régénère.
  */
-import type { EspeceDApparence } from '../engine/authoringAppearance';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from './schemas/dataLabel';
 import type { TrappingData } from './schemas/trappings.types';
@@ -66,7 +65,6 @@ import { effectiveEntry } from '../engine/variants';
 import { CATEGORY_BY_SOURCE_KIND, type CouleurDePersonnage, type EffectSource } from '../engine/types';
 import characteristicsJson from './characteristics.json';
 import speciesJson from './species.json';
-import speciesRaceJson from './speciesRace.json';
 import classesJson from './classes.json';
 import careersJson from './careers.json';
 import careerLevelsJson from './careerLevels.json';
@@ -163,7 +161,6 @@ import type * as calendarPhasesDef from './schemas/defs/calendarPhases';
 import type * as merchantsDef from './schemas/defs/merchants';
 import type * as buildingsDef from './schemas/defs/buildings';
 import type * as structuresDef from './schemas/defs/structures';
-import type * as speciesRaceDef from './schemas/defs/speciesRace';
 import type * as calendarWeekdaysDef from './schemas/defs/calendarWeekdays';
 import type * as qualitySubtypesDef from './schemas/defs/qualitySubtypes';
 import type * as qualityTypesDef from './schemas/defs/qualityTypes';
@@ -1444,14 +1441,6 @@ export function speciesSize(sp: SpeciesData): import('../engine/size').SizeCateg
  *  (`names-species-keyspaces.test.ts`) : une seule est la Taille de la race ; aucune ou plusieurs, elle est indéterminée. */
 export function taillesDeLaRace(race: string): import('../engine/size').SizeCategory[] {
   return [...new Set(species.filter((sp) => sp.refChar === race).map(speciesSize))];
-}
-/** Espèce d'apparence par DÉFAUT, entrée du plan de bestiaire déclarée en donnée (`speciesRace.json` `default`). */
-export const DEFAULT_RACE_ID: string = datasetDe<typeof speciesRaceDef>(speciesRaceJson).default.id;
-/** Espèce d'APPARENCE (clé `appearance.species`) d'un id d'espèce RULES : l'id passe tel quel ; sans
- *  argument, `DEFAULT_RACE_ID`.
- *  Pont UNIQUE règles→apparence (pregens/draft/creator/defaultAppearance). */
-export function especeDApparence(rulesId: string | undefined): EspeceDApparence {
-  return (rulesId ?? DEFAULT_RACE_ID) as EspeceDApparence;
 }
 
 /** Affichage SINGULIER de l'espèce d'un INDIVIDU (« Humain (Reiklander) ») : les `label` du catalogue

@@ -1,6 +1,6 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { scenario } from '../../scenes/test-scenarios/duel-naval';
 import { targetArc, headingToBear } from '../../noyau/monde/fireArc';
@@ -16,16 +16,18 @@ import { fr } from '../../i18n/messages/fr';
 import { draineCascade, poseSurDeNonTombe } from '../../noyau/cascade.testkit';
 import { texteDe } from '../../engine/journal.testkit';
 
+const CAT = catalogueDuBanc();
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-const scenarioConstruit = scenario.construire(idsDeTest);
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /** Lance le scénario duel dans le store (comme `__wfrp.scenario`), Round 1 acquitté, RNG SEMÉE. */
 function launch(seed: number) {
   const g = banc.getState();
   g.ensemencerLeTirage(seed);
   seedBattleRng(seed);
-  g.fixerLeGroupe(scenario.construire(idsDeTest).party);
+  g.fixerLeGroupe(scenario.construire(idsDeTest, CAT).party);
   g.lancerLaScene(scenarioConstruit.scene);
   g.lancerLeCombat('duel');
   if (banc.getState().pendingRoundStart) banc.getState().fenetreValider('debutDuRound');

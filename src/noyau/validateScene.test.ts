@@ -18,6 +18,9 @@ import { METRES_PER_LEVEL } from './monde/relief';
 import type { WorldMap, MapPlace, PlacePoi } from './worldMap';
 import type { SeatAssignments } from './monde/seating';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
+import { catalogueDuBanc } from './banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 function base() {
   const s = emptyScene('scene-test', 5, 5);
@@ -28,7 +31,7 @@ const msgs = (w: Warning[]) => w.map((x) => x.message);
 
 describe('validateScene', () => {
   it('le verdict de l’éditeur suit les objets de campagne, y compris quand seul le narratif change', () => {
-    const objet = objetDeCampagne({ id: 'hache-du-projet', shape: { id: 'hache' }, formChoices: ['hache'] });
+    const objet = objetDeCampagne({ id: 'hache-du-projet', shape: { id: 'hache' }, formChoices: ['hache'] }, CAT);
     const narratif = { ...emptyNarratif(), objets: [objet] };
     const s = base();
     s.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 },
@@ -39,7 +42,7 @@ describe('validateScene', () => {
     expect(change.some((w) => w.message.includes(objet.id) && w.message.includes('hache_naine'))).toBe(true);
   });
   it('avec un narratif, un objet donné ni au catalogue ni dans la campagne est refusé, à son lieu', () => {
-    const narratif = { ...emptyNarratif(), objets: [objetDeCampagne()] };
+    const narratif = { ...emptyNarratif(), objets: [objetDeCampagne({}, CAT)] };
     const s = base();
     s.entities.push({ id: 'coffre', kind: 'prop', decor: { id: 'coffre' }, pos: { x: 2, y: 2 },
       usable: { actions: [{ id: 'ouvrir', label: 'Ouvrir', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'giveTrapping', objet: { id: 'objet-fantome' } }] } } }] } });
@@ -788,12 +791,12 @@ describe('validateScene — une écriture rend les avertissements d’une valida
   /** Un projet de deux scènes bâties (relais à étage, fenêtre sur les écuries), reliées par sa carte du monde, et
    *  un narratif qui porte un objet de campagne. */
   const projetDeTest = () => {
-    const scenes = [relaisAEtage(), fenetreEcuries.construire(idsDeTest).scene];
+    const scenes = [relaisAEtage(CAT), fenetreEcuries.construire(idsDeTest, CAT).scene];
     const worldMap: WorldMap = {
       id: 'carte-de-test', label: 'Carte de test', routes: [],
       places: scenes.map((scene, i) => ({ id: `lieu-${i}`, label: scene.label, pos: { x: i, y: 0 }, scene: { id: scene.id } })),
     };
-    return { scenes, worldMap, narratif: { ...emptyNarratif(), objets: [objetDeCampagne()] } };
+    return { scenes, worldMap, narratif: { ...emptyNarratif(), objets: [objetDeCampagne({}, CAT)] } };
   };
 
   /** Les retouches de l'éditeur sur la première scène du projet, par ses écrivains réels, et une écriture au

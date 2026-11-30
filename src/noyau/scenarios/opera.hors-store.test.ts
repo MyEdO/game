@@ -5,7 +5,7 @@ import { validateScene } from '../../noyau/validateScene';
 import { isWalkable, layerTiles } from '../../noyau/monde/scene';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { pathTo } from '../../noyau/monde/path';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { applyEffects, runFlow } from '../../noyau/combatEffects';
 import { testAnnonce } from '../../noyau/dialogue';
 import { condCtx } from '../../noyau/bourseFlow';
@@ -14,9 +14,11 @@ import { scenario } from '../../scenes/test-scenarios/opera';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import type { Difficulty } from '../../engine/types';
 
+const CAT = catalogueDuBanc();
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-const scenarioConstruit = scenario.construire(idsDeTest);
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
  * La salle est COMPILÉE depuis un `MapSpec` par `buildScene` (headless-editor) : la grille

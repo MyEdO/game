@@ -5,13 +5,16 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { flowEffects } from '../../engine/flowCore';
-import { byId, findCreatureById } from '../../data';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { scenario } from './95-poursuite-terrestre';
-const scenarioConstruit = scenario.construire(idsDeTest);
+import { catalogueDuBanc } from '../../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 describe('Scénario 95 — Poursuite terrestre', () => {
   it('un groupe fixe (pré-tirés) part de la scène', () => {
-    expect(scenario.construire(idsDeTest).party.length).toBeGreaterThan(0);
+    expect(scenario.construire(idsDeTest, CAT).party.length).toBeGreaterThan(0);
     expect(scenarioConstruit.scene.entities.find((e) => e.kind === 'heroStart')).toBeTruthy();
   });
 
@@ -31,8 +34,8 @@ describe('Scénario 95 — Poursuite terrestre', () => {
     const trigger = scenarioConstruit.scene.triggers.find((t) => t.id === 'depart-poursuite')!;
     const startPursuit = flowEffects(trigger.flow).find((e) => e.type === 'startPursuit');
     if (startPursuit?.type !== 'startPursuit') throw new Error('type narrowing');
-    expect(byId('skill', startPursuit.skill.id)).toBeTruthy();
-    expect(findCreatureById('humain')).toBeTruthy();
+    expect(entreeDe('skills', startPursuit.skill.id, CAT)).toBeTruthy();
+    expect(entreeDe('creatures', 'humain', CAT)).toBeTruthy();
   });
 
   it('la rencontre de secours au rattrapage porte 3 brigands cachés jusqu’au combat', () => {

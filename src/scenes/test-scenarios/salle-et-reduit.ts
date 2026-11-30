@@ -2,6 +2,7 @@ import { groupeDeScenario } from './_heros';
 import { buildScene, type WallSpec } from '../../noyau/mapSpec';
 import { toggleDoorIn, type Scene } from '../../noyau/monde/scene';
 import type { TestScenario } from './_shared';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « La salle et le réduit » (#5200) : ce que le groupe connaît d'une scène murée, au combat. Plan (8 × 5) :
@@ -37,7 +38,7 @@ const MURS: WallSpec[] = [
   { x: 7, y: 4, side: 'N' },
 ];
 
-const construireScene = (): Scene => toggleDoorIn(buildScene({
+const construireScene = (cat: Catalogue): Scene => toggleDoorIn(buildScene({
   id: 'test-salle-et-reduit',
   label: 'La salle et le réduit',
   desc: 'Une salle de pierre murée ; une porte fermée garde un réduit.',
@@ -60,7 +61,7 @@ const construireScene = (): Scene => toggleDoorIn(buildScene({
       { creature: { id: 'gobelin' }, pos: { x: 4, y: 2 }, facing: 'O' },
     ],
   }],
-}), PORTE_FERMEE.x, PORTE_FERMEE.y, PORTE_FERMEE.side);
+}, cat), PORTE_FERMEE.x, PORTE_FERMEE.y, PORTE_FERMEE.side);
 
 export const scenario: TestScenario = {
   id: 'salle-et-reduit',
@@ -72,6 +73,6 @@ export const scenario: TestScenario = {
     'Ce que le groupe connaît d’une scène au combat (#5200) : la salle murée, sa porte ouverte et sa porte fermée, ses ' +
     'décors et la bourse posée ; le réduit derrière la porte fermée, son coffre compris, reste inconnu.',
   partyNote: 'Soldat et Tueur, face à deux gobelins.',
-  construire: (idNeuf) => ({ party: groupeDeScenario(idNeuf, 'soldat', 'tueur'), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, 'soldat', 'tueur'), scene: construireScene(cat) }),
   autoCombat: 'enc-salle',
 };
