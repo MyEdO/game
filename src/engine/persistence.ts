@@ -47,6 +47,7 @@ export const REPORT_DE_COMBATTANT = {
   lastShantyQuart: rencontre(COQUE), upgrades: rencontre(COQUE), mannedPoste: rencontre(COQUE),
   singingShanty: rencontre(REGLE), // MDG 09 l.38
   teamCommanderId: rencontre(REGLE), // AA 13 l.29-35
+  patron: PERSISTE, // LDB 75 l.11
   species: PERSISTE, career: PERSISTE, careerHistory: PERSISTE,
   offTerrain: rencontre(POSITION), surSesPonts: rencontre(POSITION), size: PERSISTE, footprint: PERSISTE, bodyShape: PERSISTE,
   structureEdge: rencontre(COQUE), inert: rencontre(COQUE), aiControlled: rencontre('pilotage d’un allié PNJ de la rencontre'),

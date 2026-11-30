@@ -8,19 +8,22 @@ import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
 import type { EtatDeJeu } from './etat';
 import { brouillonTenu } from './acteDeSoin';
-import { membresDeLaCompagnieDuGroupe } from './compagnies';
+import { herosPlaces, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
+import { ecrireActeur } from './monde/combatants';
 
 /**
- * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose six
+ * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose sept
  * observations de la même écriture : les Blessures des combattants touchés (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
- * du panier qui l'a quitté (`payeurParti`), puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les quatre
+ * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place (`patronParti`, sur les Blessures
+ * réconciliées), puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les cinq
  * premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
  */
 export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
   const scene = chaisesLevees(prev, s);
   const ecriture = { ...blessuresSuivies(prev, s), ...(scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s) };
+  Object.assign(ecriture, patronParti(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, brouillonTenu({ ...s, ...ecriture }));
   return Object.keys(ecriture).length ? ecriture : null;
@@ -105,6 +108,21 @@ function payeurParti(prev: EtatDeJeu, s: EtatDeJeu): Pick<EtatDeJeu, 'merchant'>
   const m = s.merchant;
   const memes = s.party === prev.party && s.compagnies === prev.compagnies && s.compagnieDuGroupe === prev.compagnieDuGroupe;
   return memes || !m?.payeur || membresDeLaCompagnieDuGroupe(s).some((h) => h.id === m.payeur) ? null : { merchant: { ...m, payeur: undefined } };
+}
+
+/** L'HOMME DE MAIN DONT LE PATRON A QUITTÉ SA PLACE (renvoyé, remplacé sous un autre id) N'EN A PLUS, par la même
+ *  observation que `meneurParti`, sur les héros placés (`placeDuHeros`) : il reprend le siège que tenait son patron
+ *  (`net.ownership` de `prev`). Un patron mort reste placé et garde ses Hommes de main. LDB 75 l.11 */
+function patronParti(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
+  if (s.party === prev.party && s.compagnies === prev.compagnies) return null;
+  const orphelins = herosPlaces(s).filter((h) => h.patron !== undefined && !placeDuHeros(s, h.patron));
+  if (!orphelins.length) return null;
+  const ownership = { ...s.net.ownership };
+  for (const h of orphelins) ownership[h.id] = prev.net.ownership[h.patron!] ?? 0;
+  return {
+    ...ecrireActeur(s, orphelins.map((h) => h.id), ({ patron: _ancien, ...h }) => h),
+    net: { ...s.net, ownership },
+  };
 }
 
 /** Les entrées de la vision du groupe (`VisionInput`, `visionState.ts`). */
