@@ -18,6 +18,7 @@ import type { Combatant } from '../../../src/engine/types';
 import { maxBy } from '../../../src/engine/pick';
 import { testValue } from '../../../src/engine/skills';
 import { ouvrir, recharger, sauver } from '../partie';
+import { FOUILLES, RANGEES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -55,6 +56,7 @@ function brouillonMene(d: CreatorDraft): CreatorDraft {
 }
 
 describe('recette du projet malepierre', () => {
+  poserLaTableDesSites();
   it('la partie jouée, sauvée puis rechargée par son point d’entrée garde son état par sa seule sauvegarde', () => {
     const o = ouvrir(1);
     expect(o.partie.envoyer({ type: 'laisserPasserLeTemps', args: [60] }).issue).toBe('appliquee');
@@ -125,5 +127,27 @@ describe('recette du projet malepierre', () => {
     expect(patrons(s.party)).toEqual(attendus);
     expect(patrons(s.party).filter((p) => p === successeur)).toHaveLength(3);
     expect(patrons(recharger(relue(sauver(o, DATE))).partie.etat().party)).toEqual(attendus);
+  });
+
+  it('la bande entre au site par le dé à graine fixe puis par sa rangée, fouille, reçoit le butin, et le site revient de la sauvegarde avec ses fouilles closes', () => {
+    const o = ouvrir(13);
+    expect(o.partie.envoyer({ type: 'creerLaCompagnie', args: ['Bande du joueur'] }).issue).toBe('appliquee');
+    for (let i = 0; i < 3; i++) {
+      expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(13, i)) }] }).issue, `recrue ${i}`).toBe('appliquee');
+    }
+    expect(o.partie.envoyer({ type: 'entrerAuSite', args: [] }).issue).toBe('appliquee');
+    const etape = o.partie.etat().pendingCascade!.participants[0];
+    expect(o.partie.envoyer({ type: 'jetLancer', args: ['cascadeTirage', etape.id] }).issue).toBe('appliquee');
+    expect(o.partie.envoyer({ type: 'jetValider', args: ['cascade'] }).issue).toBe('appliquee');
+    expect(o.partie.etat().site).toMatchObject({ surPiste: false, closes: [] });
+
+    expect(o.partie.envoyer({ type: 'entrerAuSite', args: [RANGEES.profanee] }).issue).toBe('appliquee');
+    const [heros] = o.partie.etat().party;
+    expect(o.partie.envoyer({ type: 'fouillerLeSite', args: [heros.id, FOUILLES.sansTest] }).issue).toBe('appliquee');
+    const recus = o.partie.etat().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'acquisition' && e.fait.cible === heros.id);
+    expect(recus.length, 'la fouille ne rapporte aucun objet').toBeGreaterThan(0);
+    const site = o.partie.etat().site;
+    expect(site?.closes).toEqual([FOUILLES.sansTest]);
+    expect(recharger(relue(sauver(o, DATE))).partie.etat().site).toEqual(site);
   });
 });

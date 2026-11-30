@@ -174,6 +174,8 @@ const doc = document(
     }), { gap: { label: "écart" }, roundTo: { label: "arrondi" } }).optional(),
     sceneKind: sceneKindSchema.optional(),
     rounds: z.number().optional(),
+    /** Lustria 84 l.44 */
+    jours: z.number().int().min(1).optional(),
     hold: nommerChamps(z.strictObject({
       breakpoint: z.number(),
       maxRounds: z.number(),
@@ -257,6 +259,7 @@ const doc = document(
       hint: 'Nature de la Scène de Round (test/combat/menace/tenue de position/rassemblement)',
     },
     rounds: { label: 'Durée en Rounds', hint: 'Durée indicative de la Scène' },
+    jours: { label: 'Durée en jours', hint: 'Les jours que l’Activité fait passer' },
     hold: {
       label: 'Tenue de position',
       hint: 'Seuil de rupture, Rounds max, bonus d’opposition cumulatif par Round tenu',

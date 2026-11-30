@@ -374,7 +374,7 @@ export interface TravelActivityResult {
   target?: number;
   sl: number;
   success: boolean;
-  /** Effets mécaniques de réussite (GameOp) à passer à `applyOps`. */
+  /** Effets mécaniques (GameOp) à passer à `applyOps` : `onSuccess` sur réussite, puis les bandes `outcomes` du jet. */
   ops: GameOp[];
   /** Issue de portée Étape, interprétée par la boucle de voyage. */
   stageOutcome?: StageOutcome;
@@ -489,6 +489,7 @@ export function refusCandidatActivite(actor: Combatant, def: ActivityDef): Playe
 
 /** Issue d'une Activité de voyage à partir d'un JET DÉJÀ résolu par la cascade : `success`/`sl` viennent
  *  de l'étape. `roll==null` (Activité sans Test) → issue directe (Récupérer), sauf spec FERMÉE (`refus`).
+ *  Les ops des bandes `outcomes` que `matchOutcomes` retient pour le jet suivent celles d'`onSuccess`.
  *  Un Test que le héros ne peut pas tenter (`EchecSansJet`) est un échec : ni dé ni cible, conséquence
  *  d'échec (LDB 09 l.30 ; #2588 Q1). PUR. */
 export function applyTravelActivityResult(
@@ -509,7 +510,8 @@ export function applyTravelActivityResult(
   }
   out.sl = issue.sl;
   out.success = issue.success;
-  out.ops = issue.success ? (def.onSuccess ?? []) : [];
+  const bandes = matchOutcomes(def, { success: issue.success, sl: issue.sl, roll: estJete(issue) ? issue.roll : null }).flatMap((o) => o.ops ?? []);
+  out.ops = [...(issue.success ? (def.onSuccess ?? []) : []), ...bandes];
   out.extenue = !issue.success && !!def.failExtenue;
   return out;
 }

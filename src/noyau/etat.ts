@@ -88,6 +88,7 @@ import type { NarratifBlock, OuvertureBlock } from '../data/schemas/defs-scenes/
 import type { ChapitreDepuis, ChapterRecap } from './chapitreRecap';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { EtatDeContagion } from './expositionAMaladie';
+import type { EtatDuSite } from './sites';
 
 /** Source unique des écrans valides — `Ecran` en dérive (`typeof SCREENS[number]`) : un id absent
  *  ici échoue à la garde DEV `__wfrp.screen` (state/devtools.ts) au lieu de router silencieusement
@@ -512,6 +513,8 @@ export interface EtatDeJeu {
   compagnies: Compagnie[];
   /** La compagnie dont le groupe engagé (`party`) fait partie ; null sans compagnie. MyEdO/game#5251 */
   compagnieDuGroupe: IdDeCompagnie | null;
+  /** Le site où se tient le groupe (`entrerAuSite`) ; null hors de tout site. Lustria 84 l.9 */
+  site: EtatDuSite | null;
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
   meneurChoisi: IdDeHeros | null;
   scene: Scene | null;
@@ -940,6 +943,7 @@ export function etatInitialDuJeu(): EtatDeJeu {
     contenuDuProjet: null,
     compagnies: [],
     compagnieDuGroupe: null,
+    site: null,
     meneurChoisi: null,
     scene: null,
     campaignNarratif: null,

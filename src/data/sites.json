@@ -1,0 +1,207 @@
+{
+  "id": "cite-temple",
+  "type": "sites",
+  "label": "Cité-temple",
+  "source": {
+    "book": "lustria",
+    "page": 207
+  },
+  "borneHauteOuverte": true,
+  "die": {
+    "n": 1,
+    "sides": 100
+  },
+  "entries": [
+    {
+      "id": "rien-ne-subsiste",
+      "min": 1,
+      "max": 5,
+      "label": "Rien ne subsiste",
+      "descRef": {
+        "book": "lustria",
+        "ch": "84",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "the-difference-between-defences-and-consequences",
+            "secOcc": 1,
+            "row": "Nothing Remains",
+            "col": "Description",
+            "sum": "310255ad0f7cf052"
+          }
+        ]
+      },
+      "fouilles": [
+        "restes-d-expedition"
+      ],
+      "surPiste": true
+    },
+    {
+      "id": "cite-ensevelie",
+      "min": 6,
+      "max": 15,
+      "label": "Cité ensevelie",
+      "descRef": {
+        "book": "lustria",
+        "ch": "84",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "the-difference-between-defences-and-consequences",
+            "secOcc": 1,
+            "row": "Buried City",
+            "col": "Description",
+            "sum": "fcc6075fbd7e7c14"
+          }
+        ]
+      },
+      "fouilles": [
+        "excaver-la-pyramide"
+      ]
+    },
+    {
+      "id": "cite-engloutie",
+      "min": 16,
+      "max": 25,
+      "label": "Cité engloutie",
+      "descRef": {
+        "book": "lustria",
+        "ch": "84",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "the-difference-between-defences-and-consequences",
+            "secOcc": 1,
+            "row": "Sunken City",
+            "col": "Description",
+            "sum": "eeb3409c8ca4006b"
+          }
+        ]
+      },
+      "fouilles": [
+        "plonger-dans-les-ruines"
+      ]
+    },
+    {
+      "id": "cite-profanee",
+      "min": 26,
+      "max": 40,
+      "label": "Cité profanée",
+      "descRef": {
+        "book": "lustria",
+        "ch": "84",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "the-difference-between-defences-and-consequences",
+            "secOcc": 1,
+            "row": "Defiled City",
+            "col": "Description",
+            "sum": "269b99a0e72a452b"
+          }
+        ]
+      },
+      "fouilles": [
+        "butin-des-profanateurs"
+      ]
+    },
+    {
+      "id": "cite-pillee",
+      "min": 41,
+      "max": 55,
+      "label": "Cité pillée",
+      "descRef": {
+        "book": "lustria",
+        "ch": "84",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "the-difference-between-defences-and-consequences",
+            "secOcc": 1,
+            "row": "Plundered City",
+            "col": "Description",
+            "sum": "89b01340cc63126f"
+          }
+        ]
+      },
+      "maison": "Bornes 41-55 : le livre imprime 41-45 (Lustria 84 l.29), laissant 46-55 sans rangée entre 41-45 et 56-70 ; lu comme une coquille d’un chiffre (#5274, arbitrage A1, vérification au folio 207 inscrite au ticket).",
+      "fouilles": [
+        "fouiller-apres-les-pillards"
+      ]
+    },
+    {
+      "id": "cite-abandonnee",
+      "min": 56,
+      "max": 70,
+      "label": "Cité abandonnée",
+      "descRef": {
+        "book": "lustria",
+        "ch": "84",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "the-difference-between-defences-and-consequences",
+            "secOcc": 1,
+            "row": "Abandoned City",
+            "col": "Description",
+            "sum": "09c58413d1de2096"
+          }
+        ]
+      },
+      "fouilles": [
+        "restes-de-monstres",
+        "chercher-les-oeufs",
+        "creuser-l-or"
+      ]
+    },
+    {
+      "id": "cite-en-ruine",
+      "min": 71,
+      "max": 85,
+      "label": "Cité en ruine",
+      "descRef": {
+        "book": "lustria",
+        "ch": "84",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "the-difference-between-defences-and-consequences",
+            "secOcc": 1,
+            "row": "Ruined City",
+            "col": "Description",
+            "sum": "1bf2a42524b2c692"
+          }
+        ]
+      },
+      "fouilles": [
+        "fouiller-la-cite"
+      ],
+      "repetable": true
+    },
+    {
+      "id": "cite-vivante",
+      "min": 86,
+      "max": null,
+      "label": "Cité vivante",
+      "descRef": {
+        "book": "lustria",
+        "ch": "84",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "the-difference-between-defences-and-consequences",
+            "secOcc": 1,
+            "row": "Living City",
+            "col": "Description",
+            "sum": "697bfc47617ae3f0"
+          }
+        ]
+      },
+      "fouilles": [
+        "piller-la-cite-vivante"
+      ],
+      "repetable": true
+    }
+  ],
+  "maison": "Une fouille que sa rangée ne dit pas répétable (seules « every day of searching » et « accumulate », Lustria 84 l.50-51, le sont) se close à sa première trouvaille ; un échec sans trouvaille coûte ses jours et se retente. Chaque fouille fait passer ses jours au groupe (#5274 A11, A12)."
+}

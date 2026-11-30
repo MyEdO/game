@@ -42,6 +42,7 @@ import {
   marchandEnVue,
   interludeEnVue,
   marcheEnVue,
+  siteEnVue,
   conversationEnVue,
   toDate,
   dayPhase,
@@ -54,6 +55,7 @@ import {
   type MarchandEnVue,
   type InterludeEnVue,
   type MarcheEnVue,
+  type SiteEnVue,
   type ConversationEnVue,
   type Combatant,
   type ConsequenceEnVue,
@@ -160,8 +162,8 @@ export interface EtapeProjetee {
 
 /** La projection : ce que la vue montre, et rien de plus. Les listes `cibles`, `offres`, `voisins`, `gestes` et
  *  `entites` sont bornées (`BornesDeLaProjection`), le reste compté ; `jets`, `exploration.heros`, `voyage`, `carte`,
- *  `recit`, `repos`, `marchand`, `marche`, `interlude` et `conversation` ne le sont pas, la donnée de la fenêtre, du
- *  groupe, de la carte, du trajet, de l'échoppe, du marché, de l'interlude ou du dialogue les borne. */
+ *  `recit`, `repos`, `marchand`, `marche`, `site`, `interlude` et `conversation` ne le sont pas, la donnée de la fenêtre,
+ *  du groupe, de la carte, du trajet, de l'échoppe, du marché, du site, de l'interlude ou du dialogue les borne. */
 export interface Projection {
   pas: number;
   ecran: Jeu['screen'];
@@ -180,6 +182,8 @@ export interface Projection {
   marchand: MarchandEnVue | null;
   /** Le marché de cargaison qui tient la main (`marcheEnVue`), `null` sans lui. */
   marche: MarcheEnVue | null;
+  /** Le site où se tient le groupe (`siteEnVue`), `null` hors de tout site. */
+  site: SiteEnVue | null;
   /** L'interlude qui tient la main (`interludeEnVue`), `null` sans lui. */
   interlude: InterludeEnVue | null;
   /** La conversation en cours (`conversationEnVue`), `null` hors dialogue. */
@@ -408,6 +412,7 @@ export function projeter(etat: Jeu, pas: number, journal: number, bornes: Bornes
     repos: reposEnVue(etat),
     marchand: marchandEnVue(etat),
     marche: marcheEnVue(etat),
+    site: siteEnVue(etat),
     interlude: interludeEnVue(etat),
     conversation: conversationEnVue(etat),
     fenetre: fenetreProjetee ? { cle: fenetreProjetee.cle, proprietaire: proprietaireDeLaFenetre(etat, fenetreProjetee.proprietaire), gestes: fenetreProjetee.gestes, fermes: fermesDe(etat, fenetreProjetee), pid: fenetreProjetee.pid ?? null, ...etapeDe(etat, fenetreProjetee) } : null,

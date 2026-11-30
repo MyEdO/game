@@ -1,0 +1,235 @@
+/**
+ * LES SITES À FOUILLER — l'entrée du groupe sur un site, la rangée de la table des sites (`sites.json`) que désigne son
+ * dé ou sa destination connue, les fouilles que la rangée offre (des Activités, issue par `appliquerIssueActivite`) et
+ * les conséquences qu'emporte la prise d'un objet (`trappings.json`, `consequences`). Lustria 84 l.9-51 ;
+ * Lustria 85 l.23-51.
+ */
+import { categorieDeLaNiche, activityStakeRef, dataLabel, deDesSites, findTrappingById, flowStakeRef, rangeesDesSites, tableDesSites } from '../data';
+import { DATASET_DE_LA_CATEGORIE, type CleDeDataset } from '../data/schemas/_cles-de-dataset.generated';
+import { memoParVersion } from '../data/versionDataset';
+import { activityById, travelActivitySpec, type ActivityDef, type TravelActivitySpec } from '../engine/activities';
+import { MINUTES_PER_DAY } from '../engine/clock';
+import { faitsDe, type Applique } from '../engine/faits';
+import { entreeDeDonnee } from '../engine/journal';
+import { nomDe } from '../engine/nom';
+import { findTableEntry, tableOuverte } from '../engine/tables';
+import type { EchecSansJet } from '../engine/tests';
+import type { Combatant } from '../engine/types';
+import { t } from '../i18n';
+import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
+import { appliquerIssueActivite } from './activityIssue';
+import type { TableStepDef } from './cascade';
+import { cloturer, comptePorteursDeSuite, MAIN_RENDUE } from './combatEffects';
+import type { Jeu } from './etat';
+import type { Get, Set } from './flowTypes';
+import type { GesteFermable } from './actionsDuNoyau';
+import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import { recapDe } from './recapLine';
+import { refuserGeste } from './refusVisible';
+import { composeRollLabel, monoStep, openSequence, tableStep } from './rollSeam';
+import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+
+/** Le site où se tient le groupe : sa rangée de la table des sites, la piste d'une autre expédition déclarée à l'entrée
+ *  (Lustria 84 l.44) et les fouilles non répétables déjà soldées. */
+export interface EtatDuSite {
+  rangee: string;
+  surPiste: boolean;
+  closes: string[];
+}
+
+const FICHIER_DES_SITES = 'sites.json';
+
+/** Les datasets du seam qui portent les rangées de `sites.json`, témoin de la famille tirable. */
+const DATASETS_DES_SITES: readonly CleDeDataset[] = Object.values(DATASET_DE_LA_CATEGORIE)
+  .filter((d) => d.fichier === FICHIER_DES_SITES)
+  .map((d) => d.cle);
+
+type RangeeDeSite = (typeof rangeesDesSites)[number];
+
+const TABLE_DES_SITES = 'sites';
+const rangeeParId = (id: string): RangeeDeSite | undefined => rangeesDesSites.find((r) => r.id === id);
+/** La catégorie Codex des rangées de la table des sites. */
+const categorieDesRangees = (): string => garanti(categorieDeLaNiche(FICHIER_DES_SITES, 'entries'), FICHIER_DES_SITES, 'catégorie des rangées des sites');
+
+/** La table des sites, tirable, sa dernière rangée ouverte (Lustria 84 l.11). */
+const tablesDesSites = memoParVersion(DATASETS_DES_SITES, () => {
+  const rows = tableOuverte(rangeesDesSites);
+  return new Map<string, TableStepDef>([[TABLE_DES_SITES, {
+    label: tableDesSites.label,
+    die: deDesSites(),
+    rows: rows.map((r) => ({ min: r.min, max: r.max, id: r.id, label: r.label })),
+    lines: (die) => [findTableEntry(rows, die).label],
+    entryCategory: categorieDesRangees(),
+  }]]);
+});
+
+const ETAPE_DE_DECOUVERTE = 'entreeAuSite';
+const ETAPE_DE_FOUILLE = 'fouilleDuSite';
+/** Les genres d'étape que ce module déclare (`GenreDEtape`, `tablesPosees.ts`). */
+export const GENRES_D_ETAPE = [ETAPE_DE_DECOUVERTE, ETAPE_DE_FOUILLE] as const;
+
+/** Refus d'entrer sur un site : rangée hors de la table des sites, modificateur du dé qui n'est pas un entier positif ou
+ *  nul (Lustria 84 l.11) ; `null` : le groupe entre. PUR. */
+export function refusDEntrerAuSite(rangee?: string, modificateur = 0): string | null {
+  if (rangee !== undefined && !rangeeParId(rangee)) return t('site.refus.rangeeInconnue', { id: rangee });
+  return Number.isInteger(modificateur) && modificateur >= 0 ? null : t('site.refus.modificateur');
+}
+
+/** Le site où se tient le groupe et sa rangée ; `null` hors de tout site. */
+function rangeeEnCours(s: Pick<Jeu, 'site'>): { etat: EtatDuSite; rangee: RangeeDeSite } | null {
+  const etat = s.site;
+  if (!etat) return null;
+  return { etat, rangee: garanti(rangeeParId(etat.rangee), etat.rangee, 'rangée du site en cours') };
+}
+
+/** Refus de la fouille `fouille` par le héros `heros` : hors de tout site, fouille que la rangée n'offre pas, fouille
+ *  de piste hors piste (Lustria 84 l.44), fouille close (#5274 A11), héros hors du groupe, mort ou absent de la
+ *  scène ; `null` : il fouille. PUR. */
+export function refusDeFouillerLeSite(s: Pick<Jeu, 'site' | 'party'>, heros: string, fouille: string): string | null {
+  const enCours = rangeeEnCours(s);
+  if (!enCours) return t('site.refus.horsSite');
+  if (!enCours.rangee.fouilles.some((id) => id === fouille)) return t('site.refus.fouilleAbsente', { rangee: enCours.rangee.label });
+  if (enCours.rangee.surPiste && !enCours.etat.surPiste) return t('site.refus.horsPiste');
+  if (enCours.etat.closes.includes(fouille)) return t('site.refus.close');
+  const h = s.party.find((x) => x.id === heros);
+  if (!h) return t('pf.horsDuGroupe');
+  return h.dead || h.outOfRencontre ? t('site.refus.horsDEtat', { name: nomDe(h) }) : null;
+}
+
+/** Pose le site, sa rangée et la piste déclarée ; l'entrée qui désigne la rangée. Lustria 84 l.9-11 */
+function poserLeSite(set: Set, rangee: string, surPiste: boolean): Applique {
+  set({ site: { rangee, surPiste, closes: [] } });
+  return [entreeDeDonnee({ category: categorieDesRangees(), id: rangee })];
+}
+
+/** Applique au héros l'issue de sa fouille (`appliquerIssueActivite`), close une fouille non répétable à sa première
+ *  trouvaille (#5274 A11) et dit chaque conséquence qu'un objet reçu déclenche (`consequences` de l'objet), une fois
+ *  (Lustria 85 l.23-51 ; #5274 A3).
+ *  Rend ce qu'elle a appliqué. */
+function resoudreLaFouille(
+  get: Get, set: Set, hero: Combatant, def: ActivityDef, spec: TravelActivitySpec,
+  roll: { roll: number; target: number; sl: number; success: boolean } | EchecSansJet | null,
+): Applique {
+  const { applique } = appliquerIssueActivite(get, hero, def, spec, roll);
+  set({ party: [...get().party] });
+  const enCours = garanti(rangeeEnCours(get()), def.id, 'site de la fouille');
+  const faits = faitsDe(applique);
+  if (!enCours.rangee.repetable && faits.some((f) => f.genre === 'acquisition' || f.genre === 'argent')) {
+    set({ site: { ...enCours.etat, closes: [...enCours.etat.closes, def.id] } });
+  }
+  const flags = get().flags;
+  const declenchees = [...new Set(faits.flatMap((f) => (f.genre === 'acquisition' && 'trapping' in f.objet
+    ? (findTrappingById(f.objet.trapping)?.consequences ?? [])
+    : [])))].filter((id) => !flags[id]);
+  if (declenchees.length) set({ flags: { ...flags, ...tableTotale(declenchees, () => true) } });
+  return [...applique, ...declenchees.map((id) => entreeDeDonnee({ category: 'regles', id }))];
+}
+
+/** La fouille `fouille` ouverte au héros : un Test par la porte des Tests, sinon (Activité sans Test, ou Test que le
+ *  héros ne peut pas tenter) l'issue directe ; puis ses jours passent au groupe. Lustria 84 l.44-51 ; #5274 A12 */
+function fouiller(get: Get, set: Set, hero: Combatant, fouille: string): void {
+  const def = garanti(activityById(fouille), fouille, 'Activité de fouille');
+  const spec = garanti(travelActivitySpec(hero, def), def.id, 'spec de fouille');
+  const avant = comptePorteursDeSuite(get());
+  if (spec.target == null || spec.refus != null) {
+    for (const l of recapDe(resoudreLaFouille(get, set, hero, def, spec, null))) get().ecrireAuJournal(l.entree);
+  } else {
+    const etape = monoStep({
+      id: `${ETAPE_DE_FOUILLE}-${hero.id}-${def.id}`, kind: ETAPE_DE_FOUILLE, actor: hero,
+      label: composeRollLabel(hero, def.label, spec.test), difficulty: spec.difficulty, rollLabel: def.label,
+      stake: activityStakeRef(def.id),
+      ligne: { test: spec.test, surLaCible: spec.mods },
+      meta: { activityId: def.id, differeLaSuite: true },
+    });
+    if (etape) openSequence(get, set, { title: def.label, icon: 'interface/rechercher', purpose: 'test', steps: [etape] });
+  }
+  if (def.jours) {
+    cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: def.jours * MINUTES_PER_DAY }]);
+  }
+}
+
+export function creerActionsDesSites(get: Get, set: Set) {
+  return {
+    entrerAuSite: (rangee, modificateur = 0, surPiste = false) => {
+      const refus = refusDEntrerAuSite(rangee, modificateur);
+      if (refus) return void refuserGeste(get, set, refus);
+      if (rangee !== undefined) {
+        for (const entree of poserLeSite(set, rangee, surPiste)) get().ecrireAuJournal(entree);
+        return;
+      }
+      const etape = tableStep({
+        id: ETAPE_DE_DECOUVERTE, kind: ETAPE_DE_DECOUVERTE, label: dataLabel(tableDesSites.label), icon: 'navigation/des', worldOwner: true,
+        table: { tableId: TABLE_DES_SITES, ...(modificateur ? { mod: modificateur } : {}) },
+        stake: flowStakeRef('site-decouverte'),
+        meta: { surPiste },
+      });
+      if (etape) openSequence(get, set, { title: tableDesSites.label, icon: 'navigation/des', purpose: 'test', steps: [etape] });
+    },
+    fouillerLeSite: (heros, fouille) => {
+      const refus = refusDeFouillerLeSite(get(), heros, fouille);
+      if (refus) return void refuserGeste(get, set, refus);
+      fouiller(get, set, garanti(get().party.find((h) => h.id === heros), heros, 'héros qui fouille'), fouille);
+    },
+  } satisfies FabriqueDuNoyau;
+}
+
+/** Une fouille de la rangée en vue : son Activité, ses jours, sa répétition, sa piste, si elle est close, et son geste
+ *  par héros du groupe avec son refus. */
+export interface FouilleEnVue {
+  activite: string;
+  nom: string;
+  jours: number;
+  repetable: boolean;
+  surPiste: boolean;
+  close: boolean;
+  gestes: (GesteFermable & { heros: string })[];
+}
+
+/** Le site où se tient le groupe : sa rangée, les règles que ses fouilles désignent (défenses et butin, #5274 A2), la
+ *  piste déclarée et les fouilles de la rangée. */
+export interface SiteEnVue {
+  rangee: { id: string; nom: string };
+  regles: string[];
+  surPiste: boolean;
+  fouilles: FouilleEnVue[];
+}
+
+/** Le site où se tient le groupe (`EtatDeJeu.site`) ; `null` hors de tout site. PUR. */
+export function siteEnVue(s: Jeu): SiteEnVue | null {
+  const enCours = rangeeEnCours(s);
+  if (!enCours) return null;
+  const { etat, rangee } = enCours;
+  const defs = rangee.fouilles.map((id) => garanti(activityById(id), id, 'Activité de fouille'));
+  return {
+    rangee: { id: rangee.id, nom: rangee.label },
+    regles: [...new Set(defs.flatMap((d) => (d.rule ? [d.rule.id] : [])))],
+    surPiste: etat.surPiste,
+    fouilles: defs.map((def) => ({
+      activite: def.id, nom: def.label, jours: def.jours ?? 0, repetable: !!rangee.repetable, surPiste: !!rangee.surPiste,
+      close: etat.closes.includes(def.id),
+      gestes: s.party.map((h) => ({ heros: h.id, geste: { verbe: 'fouillerLeSite', args: [h.id, def.id] }, refus: refusDeFouillerLeSite(s, h.id, def.id) })),
+    })),
+  };
+}
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  appliers: {
+    /** Lustria 84 l.11 */
+    [ETAPE_DE_DECOUVERTE]: (_get, set, step) => {
+      const rangee = step.table?.result?.id;
+      if (!rangee) return;
+      return { applique: poserLeSite(set, rangee, step.meta?.surPiste === true) };
+    },
+    /** Lustria 84 l.44-51 */
+    [ETAPE_DE_FOUILLE]: (get, set, step, hero) => {
+      if (!step.result || !hero) return;
+      const def = typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId) : undefined;
+      const spec = def ? travelActivitySpec(hero, def) : null;
+      if (!def || !spec) return;
+      return { applique: resoudreLaFouille(get, set, hero, def, spec, step.result) };
+    },
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  famillesTirables: [tablesDesSites],
+} satisfies FragmentDeTables;

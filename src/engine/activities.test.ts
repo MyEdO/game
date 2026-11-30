@@ -17,7 +17,7 @@ import type { RNG } from './dice';
 import { toBrass } from './money';
 import { AVAILABILITIES } from './types';
 import { parseRefKey } from './careerSlots';
-import { ACTIVITIES } from '../data';
+import { ACTIVITIES, rangeesDesSites } from '../data';
 import { craftTarget, apprenticeshipTutorCost, entrainementTutorCost, entrainementTutorRange, entrainementOptions, cleDEntrainement, libelleDEntrainement, bankWithdrawOutcome, seuilDePerteBancaire, statusIncome, activitiesFor, activityById,
   aggregateActivityOutcomes, STAGE_OUTCOME_AGG, type TravelActivityResult,
   defaultTravelRole, stageAssignmentFromRoles, matchOutcomes, activityAvailableAt, type ActivityDef } from './activities';
@@ -223,10 +223,11 @@ describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.
 });
 
 describe('catalogue d’Activités data-driven (activities.json)', () => {
-  it('ids uniques et contextes non vides', () => {
+  it('ids uniques ; une Activité sans contexte d’offre est une fouille que désigne une rangée de site', () => {
     const ids = ACTIVITIES.map((a) => a.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const a of ACTIVITIES) expect(a.contexts.length).toBeGreaterThan(0);
+    const fouilles = new Set(rangeesDesSites.flatMap((r) => r.fouilles));
+    expect(ACTIVITIES.filter((a) => !a.contexts.length).map((a) => a.id).sort()).toEqual([...fouilles].sort());
   });
 
   it('les 8 Activités de voyage EDOC sont présentes (contexte "voyage")', () => {
