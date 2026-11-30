@@ -17,6 +17,7 @@ import { chargerLaSave, exporterLaSauvegarde, lireSave, refusDeSauvegarde, snaps
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { avecSequelles } from '../engine/trauma';
 import { actorIn } from './monde/combatants';
+import { donneeDe, faitDEtat } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -157,9 +158,9 @@ describe('#1657 B3-1 — le Test d’une Blessure critique naît comme une ÉTAP
     subirCritique(enemy, 'tete', 66);
 
     expect(etapeTest(), 'un porteur sans siège ne reçoit pas de fenêtre : la voie inline tranche').toBeFalsy();
-    expect(banc.getState().pendingLogQueue.map((l) => l.entree.texte)).toEqual([
+    expect(banc.getState().pendingLogQueue.map((l) => donneeDe(l.entree))).toEqual([
       'e — Test de Résistance Intermédiaire (+0) : 63/35, échec (DR -3).', // valeur NUE de la porte, pas un calcul maison
-      'e reçoit 1 État Sonné.', // LDB 18 l.72 — la branche `echec`, appliquée sur l'issue de la porte
+      faitDEtat('e', 'sonne'), // LDB 18 l.72 — la branche `echec`, appliquée sur l'issue de la porte
     ]);
     expect(stacks(enemy, 'sonne')).toBe(1);
   });
@@ -260,10 +261,10 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     const enemy = mk('e', 'ennemi');
     combat(mk('h', 'heros'), enemy);
     subirCritique(enemy, 'brasG', 95);
-    expect(banc.getState().pendingLogQueue.map((l) => l.entree.texte)).toEqual([
+    expect(banc.getState().pendingLogQueue.map((l) => donneeDe(l.entree))).toEqual([
       'e — Test de Résistance Difficile (−20) : 63/15, échec (DR -5).',
-      'e reçoit 1 État Sonné.',
-      'e reçoit 1 État À Terre.',
+      faitDEtat('e', 'sonne'),
+      faitDEtat('e', 'a-terre'),
       'e : Amputation et Main/bras amputé (Bras gauche).',
       'e — Test de Résistance (Plaie d’amputation) Difficile (−20) : 1/5, réussi (DR +1).',
     ]);
@@ -279,7 +280,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     const crit = resolveCritique('ldb', enemy, 'brasG', battleRng(), { forcedRoll: 95 });
     const coup: AttackResult = { hit: true, attackerRoll: 33, netSL: 3, location: 'brasG', damage: 20, woundsLost: 20, critical: false, advantageTo: null, defenderDefeated: false, log: 'h touche e.' };
     applyAttackResult(banc.getState, banc.setState, hero, enemy, POINGS, coup, { critiques: [{ crit, deviation: 'subir' }] });
-    const journal = banc.getState().battle!.log.map(({ kind, entree }) => ({ kind, text: entree.texte }));
+    const journal = banc.getState().battle!.log.map(({ kind, entree }) => ({ kind, text: donneeDe(entree) }));
     const critique = journal.findIndex((e) => e.text === 'Blessure critique (Bras gauche) — Main mutilée.');
     const test = journal.findIndex((e) => e.text === 'e — Test de Résistance Difficile (−20) : 63/15, échec (DR -5).');
     expect(journal[0]).toEqual({ kind: 'attaque', text: 'h touche e.' });
@@ -287,8 +288,8 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     expect(test, 'le Test du Critique suit sa ligne').toBeGreaterThan(critique);
     expect(journal.slice(test, test + 6)).toEqual([
       { kind: 'detail', text: 'e — Test de Résistance Difficile (−20) : 63/15, échec (DR -5).' },
-      { kind: 'detail', text: 'e reçoit 1 État Sonné.' },
-      { kind: 'detail', text: 'e reçoit 1 État À Terre.' },
+      { kind: 'detail', text: faitDEtat('e', 'sonne') },
+      { kind: 'detail', text: faitDEtat('e', 'a-terre') },
       { kind: 'detail', text: 'e : Amputation et Main/bras amputé (Bras gauche).' },
       { kind: 'detail', text: 'e — Test de Résistance (Plaie d’amputation) Difficile (−20) : 1/5, réussi (DR +1).' },
       { kind: 'mort', text: 'e est mis hors de combat !' },

@@ -3,6 +3,7 @@ import { fireTriggers } from './triggeredEffects';
 import type { Combatant } from '../engine/types';
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 /**
  * Instable (LDB 85 l.177) — MIGRÉ en DONNÉES (trait `instable` effects onRoundEnd) : « Chaque fois qu'elle
@@ -45,7 +46,7 @@ describe('Instable — perte de PB = écart d’Avantage avec l’adversaire Eng
     const lines = roundEnd(battle([z, h]) as never, z);
     expect(z.wounds.current).toBeLessThanOrEqual(0);
     expect(z.dead).toBe(true);
-    expect(lines.map((e) => e.texte).join(' ')).toMatch(/délite/i);
+    expect(lines.map((e) => texteDe(e)).join(' ')).toMatch(/délite/i);
   });
   it('créature SANS Instable → inerte (pas de perte relationnelle)', () => {
     const z = mk({ traits: [{ id: 'bestial' }] as never, advantage: 0, engagedWith: ['h'] as never });

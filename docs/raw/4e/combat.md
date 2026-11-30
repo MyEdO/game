@@ -5609,6 +5609,10 @@ Le combat de masse oppose deux camps, chacun doté d'un **Attribut de Puissance*
 
 **Option : le Coût de la Guerre** — l'entretien quotidien d'une armée = la somme des Statuts de chaque soldat (100 chevaliers à Statut Argent 5 → 500 pistoles d'argent/jour). Payer la moitié = **−10 à tous les Tests de Puissance**. Ne rien payer → l'armée se disperse en 2 jours ; un Test de **Commandement Intermédiaire (+0)** réussi la fait tenir DR jours de plus, mais avec **−20 à tous les Tests de Puissance** [ADE II 08 l.55-56].
 
+**Preuve d’implémentation :** ADE II 08 l.56
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatpuissance-le-score-d-armee)
+
 ### Activités de bataille (Entre deux aventures)
 
 Préparatifs avant la bataille, résolus par un Test de Compétence (max **3 Activités** par Personnage). Une Activité ratée n'est pas réessayable sans une approche différente [ADE II 08 l.65-67].

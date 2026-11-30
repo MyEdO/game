@@ -535,13 +535,13 @@ export const TABLES = {
         const who = nomOuAbsence(actorIn(get(), row.id), 'combattant', row.id);
         lines.push(t('pursuit.row', { who, label: row.label ?? t('step.pursuitMouvement'), dr: drSigne(dr) }));
       }
-      return { applique: { lignes: lines.map((x) => ligneDeTexte(x)), faits: [] } };
+      return { applique: lines.map((x) => ligneDeTexte(x)) };
     },
     /** Applier de l'étape de DÉCISION (l.94) : la voie choisie est lue par le réducteur de clôture — ici,
      *  seule la phrase de ce qui a été décidé entre au récit. */
     [PURSUIT_CHOICE_KIND]: (_get, _set, step) => {
       const choisi = step.options?.find((o) => o.key === step.chosen);
-      return choisi ? { applique: { lignes: [ligneDeTexte(choisi.label)], faits: [] } } : undefined;
+      return choisi ? { applique: [ligneDeTexte(choisi.label)] } : undefined;
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   sequences: {

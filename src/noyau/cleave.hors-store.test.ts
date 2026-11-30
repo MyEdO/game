@@ -15,7 +15,7 @@ import type { AttackResult } from '../engine/combat';
 import type { BattleState } from './etat';
 import { draineCascade } from './cascade.testkit';
 import { reluDans } from './combatDeTest.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { currentTargetingMode } from './targetingModes';
 import { spawnEnemy } from './monde/spawn';
@@ -180,6 +180,7 @@ describe('Balayage en combat (store)', () => {
     battle.combatants.push(monture);
     primaire.pos = { x: 9, y: 10 };
     primaire.kind = 'pnj';
+    primaire.porteurDeFiche = FICHE_DE_TEST;
     primaire.aiControlled = true;
     primaire.important = false;
     primaire.conditions = [{ id: 'surpris', value: 1 }];

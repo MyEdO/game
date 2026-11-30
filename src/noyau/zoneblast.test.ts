@@ -5,6 +5,7 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { donneeDe } from '../engine/journal.testkit';
 
 const hero = (id: string, current: number): Combatant =>
   (blessuresSurLeProfil({ id, name: id, label: id, kind: 'heros', dead: false, wounds: blessuresDeBase(30, current), advantage: 0, conditions: [],
@@ -20,12 +21,15 @@ function fakeStore(party: Combatant[], partyPos: { x: number; y: number }) {
 }
 
 describe('zoneBlast — souffle de zone (hors combat : le groupe à partyPos)', () => {
-  it('groupe DANS le rayon (Chebyshev) → dégâts + État', () => {
+  it('groupe DANS le rayon (Chebyshev) → dégâts + État, une entrée de fait par conséquence', () => {
     const f = fakeStore([hero('A', 30)], { x: 5, y: 5 });
     applyEffects(f.get, f.set, [{ type: 'zoneBlast', center: { x: 6, y: 5 }, radius: 2, ops: [{ op: 'wounds', amount: 15 }, { op: 'condition', id: { id: 'en-flammes' } }] } as Effect]);
     expect(f.state().party[0].wounds.current).toBe(15);
     expect(hasCondition(f.state().party[0], 'en-flammes')).toBe(true);
-    expect(f.ecrit.map((e) => e.texte)).toEqual(['Souffle de zone : A subit 15 Blessure(s) (ignorant BE et PA). · A reçoit 1 État En flammes..']);
+    expect(f.ecrit.map(donneeDe)).toEqual([
+      { genre: 'blessures', cible: 'A', camp: 'groupe', valeur: -15, mitigation: 'sans' },
+      { genre: 'etat', cible: 'A', camp: 'groupe', id: 'en-flammes', valeur: 1 },
+    ]);
   });
 
   it('groupe HORS du rayon → intact', () => {

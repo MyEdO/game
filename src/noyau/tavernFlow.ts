@@ -37,7 +37,7 @@ import { resolveOpposed, isDoubleRoll, evaluateTest, evaluateCombinedTest, estJe
 import { isDrunk } from '../engine/drunkenness';
 import { hasCondition } from '../engine/conditions';
 import { applyOps, avantageDeCampSansFiche } from '../engine/ops';
-import { testValue, type TestDesigne } from '../engine/skills';
+import { peutTenter, refusNePeutTenter, testValue, type TestDesigne } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { advantageCap, advantageCapFor } from '../engine/advantage';
@@ -117,7 +117,8 @@ import type { RNG } from '../engine/dice';
 import { actorIn } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
-import { pnjAuProfil, sceneNpc } from './monde/sceneNpc';
+import { acteurOuPnjDeScene, ficheDuPnjDeScene, pnjAuProfil, sceneNpc } from './monde/sceneNpc';
+import { garderLesFichesDesPnj } from './combatPlacement';
 import type { TrappingResolver } from '../engine/items';
 import { objetDuNarratif, presetDuNarratif, type ResolveurDePreset } from './monde/resolveursDuNarratif';
 import type { Scene } from './monde/scene';
@@ -135,7 +136,7 @@ import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 /**
  * Adversaire d'une partie — TROIS formes, chacune JOUE une fiche (`tavernGameValue`) :
  *  · `heros` : un compagnon du groupe ;
- *  · `pnj` : un PNJ de la SCÈNE (`sceneNpc`) — `NADJ 04 l.72`, `EDO 01 l.200` ;
+ *  · `pnj` : un PNJ de la SCÈNE (`ficheDuPnjDeScene`) — `NADJ 04 l.72`, `EDO 01 l.200` ;
  *  · `profil` : un habitué sans entité de scène, au profil standard choisi (`pnjAuProfil`, `LDB 77 l.7`).
  */
 export type TavernOpponent =
@@ -189,8 +190,7 @@ export function tavernGameValue(hero: Combatant, game: TavernGame): number {
  *  SOURCE UNIQUE — sans elle, un site lirait `party` seul et le PNJ à fiche redeviendrait anonyme. */
 function tavernActor(get: Get<Jeu>, id: string | undefined): Combatant | undefined {
   if (!id) return undefined;
-  const s = get();
-  return actorIn(s, id) ?? sceneNpc(s.scene, id, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif));
+  return acteurOuPnjDeScene(get(), id);
 }
 
 /**
@@ -326,7 +326,8 @@ export interface TavernPayload {
   side?: string;
   /** TEST COMBINÉ : marques, échecs de seconde lecture, effacements, rang du tour (Cerevis l.90). */
   combined?: TavernCombinedState;
-  /** Fiche d'un vis-à-vis hors du groupe, tenue pendant le Test combiné. */
+  /** Fiche de l'habitué sans entité de scène (`pnjAuProfil`), tenue pendant le Test combiné ; un PNJ de scène garde la
+   *  sienne au registre (`garderLesFichesDesPnj`). */
   ficheAdverseDeLaPartie?: Combatant;
   /** SPÉCIAUX de chaque siège à fiche, par id de fiche, figés à l'ouverture (`specialsApplicables`,
    *  NADJ 16 l.82). Un siège absent n'en a aucun. */
@@ -449,13 +450,14 @@ function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie): Partie
   const refusDuVisAVis = refusDAdversaire(s, game.id, challenger.id, opp.kind, opp.id);
   if (refusDuVisAVis) return { refus: refusDuVisAVis };
   const opponentActor = opp.kind === 'heros' ? s.party.find((h) => h.id === opp.id && h.id !== challenger.id)
-    : opp.kind === 'pnj' ? sceneNpc(s.scene, opp.id, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif))
+    : opp.kind === 'pnj' ? ficheDuPnjDeScene(s, opp.id)
       : pnjAuProfil(opp.id, HABITUE);
   if (!!game.team !== (opts.allyProfil !== undefined)) {
     return { refus: t(game.team ? 'tavern.equipeSansCoequipier' : 'tavern.coequipierHorsEquipe', { jeu: game.label }) };
   }
   const allie = opts.allyProfil === undefined ? undefined : pnjAuProfil(opts.allyProfil, HABITUE);
   if (!opponentActor) return { refus: t('tavern.adversaireAbsent', { jeu: game.label }) };
+  if (!peutTenter(opponentActor)) return { refus: refusNePeutTenter(opponentActor, { action: game.label }) };
   if (opts.allyProfil !== undefined && !allie) return { refus: t('tavern.coequipierSansProfil', { jeu: game.label, profil: opts.allyProfil }) };
   // MISE : celle d'un jeu de POT (« chaque joueur ajoute une mise égale au pot », l.17), qui sort de la
   // bourse du CHALLENGER (il paie s'il perd, encaisse s'il gagne) : plafonnée à SA bourse.
@@ -502,7 +504,7 @@ export function jouerALaTaverne(get: Get, set: Set, heroId: string, opts: Reglag
     chargeUtile: {
       gameId: game.id, challengerId: challenger.id, opponentValue, opponentName,
       ...(opponentId ? { opponentId } : {}), stakeBrass,
-      ...(game.combined && opp.kind !== 'heros' ? { ficheAdverseDeLaPartie: opponentActor } : {}),
+      ...(game.combined && opp.kind === 'profil' ? { ficheAdverseDeLaPartie: opponentActor } : {}),
       ...(allie ? { allyValue: tavernGameValue(allie, game) } : {}),
       ...(Object.keys(specials).length ? { specials } : {}),
       ...(game.pot
@@ -610,7 +612,7 @@ function optionOf(game: TavernGame, choix: number | undefined): TavernOption {
 }
 
 /** Le PORTEUR de l'Avantage d'un siège : sa fiche quand la séquence la suit (`actorIn`), sinon le
- *  point que son camp porte (`TavernPayload.advantage`) — un PNJ de scène (`sceneNpc`) ou un habitué
+ *  point que son camp porte (`TavernPayload.advantage`) — un PNJ de scène (`ficheDuPnjDeScene`) ou un habitué
  *  n'a pas de fiche suivie. */
 function porteurDAvantage(get: Get, p: TavernPayload, h: Combatant | undefined, camp: CampDeTaverne): Combatant | number {
   return h && actorIn(get(), h.id) ? h : (p.advantage?.[camp] ?? 0);
@@ -846,7 +848,7 @@ function effetsDeLaSanction(
   get: Get, gameId: string, acteur: Combatant | undefined, ops: SequenceThrowerPenalty['ops'],
 ): EntreeDuJournal[] {
   if (!acteur || !ops?.length) return [];
-  return applyOps(acteur, [...ops], { idNeuf: get().forgerUnId, rng: battleRng(), source: { kind: 'jeuDeTaverne', id: gameId } }).lignes;
+  return applyOps(acteur, [...ops], { idNeuf: get().forgerUnId, rng: battleRng(), source: { kind: 'jeuDeTaverne', id: gameId } });
 }
 
 /** Le Test PROPRE d'une rangée de taverne : le verdict du d100 (`evaluateTest`, LDB 12 l.25-28), jamais
@@ -1679,7 +1681,7 @@ function potSettle(
     : potIssue(solde);
   for (const [heroId, montant] of Object.entries(rendu)) {
     if (montant > 0) creditBourse(get, set, heroId, fromBrass(montant));
-    else if (montant < 0) payWithAllocation(get, set, { debits: soloPayer(heroId, fromBrass(-montant)), purpose: 'jeu de taverne' });
+    else if (montant < 0) payWithAllocation(get, set, { debits: soloPayer(heroId, fromBrass(-montant)), motif: 'jeuDeTaverne' });
   }
   const mien = rendu[p.challengerId] ?? 0;
   const abandon = fin === 'abandon';
@@ -2458,7 +2460,8 @@ function combinedBoit(get: Get, set: Set, seq: SequenceState<TavernPayload>, ste
   const acteurDuBanc = actorIn(get(), acteur.id);
   const buveur = acteurDuBanc ?? structuredClone(acteur);
   const lignes = effetsDeLaSanction(get, game.id, buveur, ops);
-  if (!acteurDuBanc) setSequenceChargeUtile(get, set, { ...p, ficheAdverseDeLaPartie: buveur });
+  if (p.ficheAdverseDeLaPartie) setSequenceChargeUtile(get, set, { ...p, ficheAdverseDeLaPartie: buveur });
+  else if (!acteurDuBanc) garderLesFichesDesPnj(get, set, [buveur]);
   return lignes;
 }
 
@@ -2622,7 +2625,7 @@ function finalizeTavernGame(
   const netBrass = fin.netBrass;
   // Gain → crédit du challenger ; perte → débit de SA bourse (soloPayer, plafonné à la mise déjà bornée à sa bourse).
   if (fin.verse && netBrass > 0) creditBourse(get, set, challenger.id, fromBrass(netBrass));
-  else if (fin.verse && netBrass < 0) payWithAllocation(get, set, { debits: soloPayer(challenger.id, fromBrass(-netBrass)), purpose: 'jeu de taverne' });
+  else if (fin.verse && netBrass < 0) payWithAllocation(get, set, { debits: soloPayer(challenger.id, fromBrass(-netBrass)), motif: 'jeuDeTaverne' });
   // LE texte de la partie, lu par la modale (`detail`) ET par le journal : l'abandon y est dit une fois.
   const texte = !fin.abandon ? fin.detail
     : rounds > 0 ? t('tavern.abandonDetail', { who: nomDe(challenger), detail: fin.detail }) : t('tavern.abandonSeul', { who: nomDe(challenger) });
@@ -2667,7 +2670,7 @@ export const TABLES = {
     [TAVERN_ROUND_KIND]: (get, set, step) => {
       const dr = (n: number) => `${n >= 0 ? '+' : ''}${n} DR`;
       if (step.participants) {
-        const lines = step.participants.map((row) => {
+        const lines = step.participants.map((row): EntreeDuJournal => {
           // Le porteur se résout par l'accesseur de la TABLE (`tavernActor`), pas par celui du combat :
           // un adversaire à FICHE est une entité de SCÈNE, qu'`actorIn` ne trouve pas — sa rangée
           // retombait alors sur `row.label`, qui est le libellé de son TEST. Le journal disait « Force :
@@ -2678,7 +2681,7 @@ export const TABLES = {
           return ligneDeTexte(`${who} : ${dr(row.result?.sl ?? 0)}.`);
         });
         lines.push(...torchonRate(get, set, step.participants));
-        return { applique: { lignes: lines, faits: [] } };
+        return { applique: lines };
       }
       if (!step.result) return {};
       // MANCHE MONO à jet adverse FIGÉ : le journal nomme les DEUX camps, comme la BANDE ci-dessus et
@@ -2693,7 +2696,7 @@ export const TABLES = {
         const sien = opposedAttackerLabel(opp);
         lignes.push(`${opp.attackerName}${sien ? ` — ${sien}` : ''} : ${dr(opp.aT.sl)}.`);
       }
-      return { applique: { lignes: lignes.map((x) => ligneDeTexte(x)), faits: [] } };
+      return { applique: lignes.map((x) => ligneDeTexte(x)) };
     },
     /** APPLIER du CHOIX d'option : le dernier choix committé APPEND la bande du tour à la MÊME fenêtre —
      *  les rangées ne peuvent être montées qu'une fois toutes les options connues (la Difficulté et la
@@ -2709,20 +2712,20 @@ export const TABLES = {
       const apres: TavernPayload = { ...seq.chargeUtile, choices: { ...retenu, ...(step.actorId ? { [step.actorId]: Number(step.chosen ?? 0) } : {}) } };
       setSequenceChargeUtile(get, set, apres);
       const option = step.options?.find((o) => o.key === step.chosen);
-      if (reste) return option ? { applique: { lignes: [ligneDeTexte(option.label)], faits: [] } } : {};
+      if (reste) return option ? { applique: [ligneDeTexte(option.label)] } : {};
       const monte = equipeBande(get, { ...seq, chargeUtile: apres });
       if (monte) {
         setSequenceChargeUtile(get, set, { ...apres, teams: monte.teams });
         pushStep(set, monte.band, SEQUENCE_PURPOSE);
       }
-      return option ? { applique: { lignes: [ligneDeTexte(option.label)], faits: [] } } : {};
+      return option ? { applique: [ligneDeTexte(option.label)] } : {};
     },
     [TAVERN_DRINK_KIND]: (get, set, step) => {
       if (!step.result || !step.actorId) return {};
       const seq = activeSequence<TavernPayload>(get);
-      if (seq?.chargeUtile.combined?.echeances?.length) return { applique: { lignes: combinedBoit(get, set, seq, step), faits: [] } };
+      if (seq?.chargeUtile.combined?.echeances?.length) return { applique: combinedBoit(get, set, seq, step) };
       const { camp, who } = lirePinte(step.meta);
-      return { applique: { lignes: torchonBoit(get, set, step.actorId, camp, who, step.result.success), faits: [] } };
+      return { applique: torchonBoit(get, set, step.actorId, camp, who, step.result.success) };
     },
     /** APPLIER du lancer : la ligne de récit de ce qui est tombé, et — pour un joueur tenu par un siège
      *  dont la plage OFFRE le choix — l'étape « remettre ou abandonner » appendée à la MÊME fenêtre
@@ -2758,7 +2761,7 @@ export const TABLES = {
       }
       // La fenêtre dit ce que CE lancer produit (issue rendue par la famille), pas seulement la plage où
       // il tombe : sans elle, une cible atteinte se lit comme une manche qui passe.
-      return { applique: { lignes: [ligneDeTexte(potTotalLigne(seq.parametres, p, garanti(joueur, Number(step.meta?.seat ?? p.seat ?? 0), 'siège du pot'), total, cible))], faits: [] } };
+      return { applique: [ligneDeTexte(potTotalLigne(seq.parametres, p, garanti(joueur, Number(step.meta?.seat ?? p.seat ?? 0), 'siège du pot'), total, cible))] };
     },
     /** APPLIERS des deux CHOIX d'un jeu de mise : ils n'appliquent rien — le choix committé est LU par
      *  la clôture, seul juge de la manche (patron du réducteur unique). */
@@ -2800,7 +2803,7 @@ export const TABLES = {
         });
         if (etape) pushStep(set, etape, SEQUENCE_PURPOSE);
       }
-      return { applique: { lignes: [ligneDeTexte(t('tavern.volleyJet', { who: qui, dr: lu.turn.sl }))], faits: [] } };
+      return { applique: [ligneDeTexte(t('tavern.volleyJet', { who: qui, dr: lu.turn.sl }))] };
     },
     /** APPLIERS des CHOIX d'une volée (ligne visée, gain) et du camp mené : ils n'appliquent rien — le
      *  choix committé est LU par la clôture, seul juge (patron du réducteur unique). */

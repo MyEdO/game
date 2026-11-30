@@ -77,7 +77,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(specialisations.size).toBeGreaterThan(1);
   });
 
-  // Guide de Frenchy, chap. 26, lignes 295, 322, 353, 400, 632, 674, 759, 787, 827 ; LDB 08 l.3602 ; LDB 67 l.5
+  // Guide de Frenchy, chap. 26, lignes 295, 322, 353, 400, 632, 674, 759, 787, 827 ; LDB 08 l.3606 ; LDB 67 l.5
   it.each([
     'herboriste', 'maistre-herboriste', 'rebouteux', 'maitre-des-taillis',
     'druide-de-la-foi-antique', 'haut-druide-de-la-foi-antique',

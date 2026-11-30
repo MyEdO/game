@@ -20,6 +20,7 @@ Cette fiche couvre la **dépense de PX** en 5e : coût des Augmentations de Cara
 - [Perte d'un niveau et reprise](#perte-dun-niveau-et-reprise)
 - [Change Career — changer de carrière](#change-career--changer-de-carrière)
 - [Training et Unusual Learning — l'hors-carrière payé à un tuteur](#training-et-unusual-learning--lhors-carrière-payé-à-un-tuteur)
+- [Hommes de main (Henchmen)](#hommes-de-main-henchmen)
 
 ---
 
@@ -130,3 +131,11 @@ La carrière de cet exemple, *Soldier*, imprime son *Advance Scheme* (`CRB 018 l
 > « This Endeavour allows you to learn the first level of a Talent outside your Career. It cannot be used to gain additional levels in a Talent you already possess. » — `CRB 048 l.224`
 
 > « Once you have found a tutor, training costs 4d10 silver shillings. » — `CRB 048 l.226`
+
+## Hommes de main (Henchmen)
+
+Le texte reprend celui du cœur 4e ([`../4e/avancement.md`](../4e/avancement.md#hommes-de-main--la-moitié-des-px-de-leur-joueur)). Un Homme de main est un membre permanent du groupe, à fiche complète, lié à un joueur. Il gagne la moitié des PX de ce joueur, arrondie à l'inférieur, et c'est le joueur qui les dépense pour lui (`CRB 101 l.17`). La lecture retenue pour le jeu est la même qu'en 4e : seul revenu, arrondi par gain, cérémonie pour les bêtes (#4907).
+
+> « The Henchman earns half the XP of that player, rounding down, which the player may spend on the Henchman's behalf. » — `CRB 101 l.17`
+
+La paie d'un *Hireling* (`CRB 101 l.5-13`, dont « A weekly cost: equal to their status tier times 24 », `l.13`) relève de #5222.

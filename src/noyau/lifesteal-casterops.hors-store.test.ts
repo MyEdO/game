@@ -10,6 +10,7 @@ import type { CastResult, MissileResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { faitsDe } from '../engine/faits';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -57,8 +58,8 @@ describe('zone de soin (op:heal) — Sang de la Terre', () => {
     const caster = herosDeScenario(idsDeTest, 'sorcier'); // BFM connu via ses caracs
     const victim = blessuresSurLeProfil({ ...caster, id: 'v', label: 'V', wounds: blessuresDeBase(30, 5) }) as Combatant;
     const bfm = Math.floor(caster.characteristics['force-mentale'] / 10);
-    const log = applyOps(victim, [{ op: 'heal', amount: { bonusOf: 'force-mentale' } }], { idNeuf: idsDeTest, rng: desDuTest, caster, label: 'Sang de la Terre' }).lignes;
+    const log = applyOps(victim, [{ op: 'heal', amount: { bonusOf: 'force-mentale' } }], { idNeuf: idsDeTest, rng: desDuTest, caster, label: 'Sang de la Terre' });
     expect(victim.wounds.current).toBe(5 + bfm);
-    expect(log.map((e) => e.texte).join(' ')).toContain('regagne');
+    expect(faitsDe(log)).toContainEqual(expect.objectContaining({ genre: 'blessures', cible: 'v', valeur: bfm }));
   });
 });

@@ -1,14 +1,99 @@
-# Archives of the Empire - Volume III - Index
+# Archives of the Empire - Volume III — Index
 
-- [Credits](<01 - Credits.md>) — p. 2
-- [Contents](<02 - Contents.md>) — p. 3
-- [Front Matter](<03 - Front Matter.md>) — p. 4-5
-- [1. Legitimate Business Enterprises](<04 - 1. Legitimate Business Enterprises.md>) — p. 6-33
-- [2. Suits of Steel](<05 - 2. Suits of Steel.md>) — p. 34-38
-- [3. The Cult of Handrich](<06 - 3. The Cult of Handrich.md>) — p. 39-47
-- [4. Minor Gods, Folk Worship & Hedgecraft](<07 - 4. Minor Gods, Folk Worship & Hedgecraft.md>) — p. 48-64
-- [5. The Cult of Rhya](<08 - 5. The Cult of Rhya.md>) — p. 65-74
-- [6. Animal Familiars](<09 - 6. Animal Familiars.md>) — p. 75-82
-- [7. Altdorf - A World to Itself](<10 - 7. Altdorf - A World to Itself.md>) — p. 83-84
-- [8. Alternative Channelling](<11 - 8. Alternative Channelling.md>) — p. 85-88
-- [9. Lord Adalbert Knopp-Inzel](<12 - 9. Lord Adalbert Knopp-Inzel.md>) — p. 89-96
+- [Cover](<01 - Cover.md>)
+- [Credits](<02 - Credits.md>) — folio 2
+- [Contents](<03 - Contents.md>) — folio 3
+- [Front Matter](<04 - Front Matter.md>) — folio 4
+- [Legitimate Business Enterprises](<05 - Legitimate Business Enterprises.md>) — folio 6
+- [Starting an Enterprise](<06 - Starting an Enterprise.md>) — folio 6
+- [Creditors](<07 - Creditors.md>) — folio 8
+- [Expansion](<08 - Expansion.md>) — folio 9
+- [Enterprise Events](<09 - Enterprise Events.md>) — folio 9
+- [Courier Service](<10 - Courier Service.md>) — folio 12
+- [Crafting Workshop](<11 - Crafting Workshop.md>) — folio 13
+- [Criminal Gang](<12 - Criminal Gang.md>) — folio 15
+- [Holy Temple](<13 - Holy Temple.md>) — folio 17
+- [Knightly Order](<14 - Knightly Order.md>) — folio 19
+- [Tavern](<15 - Tavern.md>) — folio 21
+- [Market Parlour](<16 - Market Parlour.md>) — folio 23
+- [Noble Estate](<17 - Noble Estate.md>) — folio 25
+- [Performance Troupe](<18 - Performance Troupe.md>) — folio 27
+- [Publishing House](<19 - Publishing House.md>) — folio 29
+- [Example Creditor](<20 - Example Creditor.md>) — folio 30
+- [Three Unusual Shops](<21 - Three Unusual Shops.md>) — folio 31
+- [Suits of Steel](<22 - Suits of Steel.md>) — folio 34
+- [Armour Damage](<23 - Armour Damage.md>) — folio 34
+- [Repairing Armour](<24 - Repairing Armour.md>) — folio 35
+- [Armour Rules](<25 - Armour Rules.md>) — folio 36
+- [Armour](<26 - Armour.md>) — folio 37
+- [Helmet Designs](<27 - Helmet Designs.md>) — folio 38
+- [The Cult of Handrich](<28 - The Cult of Handrich.md>) — folio 39
+- [Foundation of the Cult](<29 - Foundation of the Cult.md>) — folio 40
+- [Handrich in the Empire](<30 - Handrich in the Empire.md>) — folio 40
+- [Beliefs](<31 - Beliefs.md>) — folio 42
+- [Worshippers](<32 - Worshippers.md>) — folio 44
+- [Priest of Handrich](<33 - Priest of Handrich.md>) — folio 46
+- [Miracles of Handrich](<34 - Miracles of Handrich.md>) — folio 47
+- [Minor Gods, Folk Worship & Hedgecraft](<35 - Minor Gods, Folk Worship & Hedgecraft.md>) — folio 48
+- [Human Religion](<36 - Human Religion.md>) — folio 48
+- [The Old Faith](<37 - The Old Faith.md>) — folio 49
+- [Hearth and Home](<38 - Hearth and Home.md>) — folio 50
+- [Minor Gods](<39 - Minor Gods.md>) — folio 50
+- [The Cult of Khaine](<40 - The Cult of Khaine.md>) — folio 50
+- [Penances](<41 - Penances.md>) — folio 51
+- [Strictures](<42 - Strictures.md>) — folio 51
+- [The Cult of Solkan](<43 - The Cult of Solkan.md>) — folio 52
+- [Penances](<44 - Penances.md>) — folio 53
+- [Strictures](<45 - Strictures.md>) — folio 53
+- [Priest of Solkan](<46 - Priest of Solkan.md>) — folio 54
+- [Miracles of Solkan](<47 - Miracles of Solkan.md>) — folio 55
+- [Cult of the Old Faith](<48 - Cult of the Old Faith.md>) — folio 56
+- [Albion and the Truthsayers](<49 - Albion and the Truthsayers.md>) — folio 57
+- [The Dwindling of the Old Faith](<50 - The Dwindling of the Old Faith.md>) — folio 58
+- [Penances](<51 - Penances.md>) — folio 58
+- [Strictures](<52 - Strictures.md>) — folio 58
+- [Priests of the Old Faith](<53 - Priests of the Old Faith.md>) — folio 58
+- [Living at the Hedge](<54 - Living at the Hedge.md>) — folio 59
+- [Magic and Knowledge](<55 - Magic and Knowledge.md>) — folio 60
+- [The Lore of Hedgecraft](<56 - The Lore of Hedgecraft.md>) — folio 62
+- [The Cult of Rhya](<57 - The Cult of Rhya.md>) — folio 65
+- [Foundation of the Cult](<58 - Foundation of the Cult.md>) — folio 66
+- [Aspects of the Goddess](<59 - Aspects of the Goddess.md>) — folio 67
+- [Mitterfruhl - 'Spring Growth'](<60 - Mitterfruhl - 'Spring Growth'.md>) — folio 70
+- [Sonnstill](<61 - Sonnstill.md>) — folio 70
+- [Mittherbst - 'Less Growth'](<62 - Mittherbst - 'Less Growth'.md>) — folio 70
+- [Priestess of Rhya](<63 - Priestess of Rhya.md>) — folio 72
+- [Miracles of Rhya](<64 - Miracles of Rhya.md>) — folio 74
+- [Animal Familiars](<65 - Animal Familiars.md>) — folio 75
+- [Magical Traditions](<66 - Magical Traditions.md>) — folio 75
+- [NPC Animal Familiars](<67 - NPC Animal Familiars.md>) — folio 76
+- [Animal Familiar Generation](<68 - Animal Familiar Generation.md>) — folio 78
+- [Finding a Gifted Animal](<69 - Finding a Gifted Animal.md>) — folio 79
+- [Bonding With Animal Familiars](<70 - Bonding With Animal Familiars.md>) — folio 80
+- [New Talents & Creature Traits](<71 - New Talents & Creature Traits.md>) — folio 81
+- [Animal Familiar Career](<72 - Animal Familiar Career.md>) — folio 82
+- [Altdorf - A World to Itself](<73 - Altdorf - A World to Itself.md>) — folio 83
+- [South Bankers](<74 - South Bankers.md>) — folio 83
+- [Eastenders](<75 - Eastenders.md>) — folio 83
+- [The City North](<76 - The City North.md>) — folio 84
+- [Alternative Channelling](<77 - Alternative Channelling.md>) — folio 85
+- [Channelling Test](<78 - Channelling Test.md>) — folio 85
+- [Cants](<79 - Cants.md>) — folio 86
+- [The Lore of Beasts](<80 - The Lore of Beasts.md>) — folio 87
+- [The Lore of Death](<81 - The Lore of Death.md>) — folio 87
+- [The Lore of Fire](<82 - The Lore of Fire.md>) — folio 87
+- [The Lore of Heavens](<83 - The Lore of Heavens.md>) — folio 87
+- [The Lore of Metal](<84 - The Lore of Metal.md>) — folio 88
+- [The Lore of Life](<85 - The Lore of Life.md>) — folio 88
+- [The Lore of Light](<86 - The Lore of Light.md>) — folio 88
+- [The Lore of Shadows](<87 - The Lore of Shadows.md>) — folio 88
+- [Lord Adalbert Knopp-Inzel](<88 - Lord Adalbert Knopp-Inzel.md>) — folio 89
+- [Encountering Adalbert](<89 - Encountering Adalbert.md>) — folio 89
+- [Lord Adalbert](<90 - Lord Adalbert.md>) — folio 90
+- [The Knight's Retinue](<91 - The Knight's Retinue.md>) — folio 92
+- [Brother Samhel, Priest of Morr](<92 - Brother Samhel, Priest of Morr.md>) — folio 92
+- [Ella Terenz, Con Artist](<93 - Ella Terenz, Con Artist.md>) — folio 93
+- [Ridrek Blackhelm, Dwarf Fool](<94 - Ridrek Blackhelm, Dwarf Fool.md>) — folio 94
+- [Leonard, Squire](<95 - Leonard, Squire.md>) — folio 94
+- [Index](<96 - Index.md>) — folio 95
+- [Back Cover](<97 - Back Cover.md>) — folio 96

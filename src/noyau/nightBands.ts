@@ -135,7 +135,7 @@ export function bandeDeNuit(rowFn: NightRowApplier, bandFn?: NightBandApplier): 
       const hero = porteurParId(get(), row.id);
       if (!hero || !row.result) { row.outcome = []; continue; }
       const out = rowFn(get, set, step, row, hero, ctx);
-      const lines = denouerLaRangee(row, out?.applique ?? { lignes: [], faits: [] });
+      const lines = denouerLaRangee(row, out?.applique ?? []);
       for (const l of lines) get().ecrireAuJournal(l.entree);
       if (out?.insert?.length) insert.push(...out.insert);
     }

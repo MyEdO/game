@@ -71,7 +71,7 @@ describe('payer en objets : un coût en trapping prélevé sur les inventaires d
 
   it('l’op est inerte dans `applyOps` : le paiement se résout à la feuille d’Effet', () => {
     const h = get().party[0];
-    expect(applyOps(h, [{ op: 'payerEnObjets', objet: { id: TROPHEE }, count: 1 }], { idNeuf: idsDeTest, rng: makeRNG(1) } as never).lignes).toEqual([]);
+    expect(applyOps(h, [{ op: 'payerEnObjets', objet: { id: TROPHEE }, count: 1 }], { idNeuf: idsDeTest, rng: makeRNG(1) } as never)).toEqual([]);
     expect(unitesDuTrapping([h], TROPHEE)).toBe(2);
   });
 });

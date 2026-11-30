@@ -11,6 +11,7 @@ import { stacks, syncDerivedConditions } from './conditions';
 import type { Combatant } from './types';
 import { deFixe, desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { texteDe } from './journal.testkit';
 
 /**
  * Jalon 2.6 — Ops maladies/soins : Amère catharsis (cureDisease + échelle DR), Bénédiction de
@@ -52,9 +53,9 @@ describe('reduceDiseaseDays — Bénédiction de Convalescence (LDB 41) + extens
     const c = dummy({ diseases: [sick('infection-mineure', 5)] });
     applyOps(c, [{ op: 'reduceDiseaseDays', days: 1, oncePerDisease: true }], { idNeuf: idsDeTest, rng: desDuTest });
     expect(c.diseases![0].minutesLeft).toBe(4 * MINUTES_PER_DAY);
-    const log = applyOps(c, [{ op: 'reduceDiseaseDays', days: 1, oncePerDisease: true }], { idNeuf: idsDeTest, rng: desDuTest }).lignes; // 2e tentative : sans objet
+    const log = applyOps(c, [{ op: 'reduceDiseaseDays', days: 1, oncePerDisease: true }], { idNeuf: idsDeTest, rng: desDuTest }); // 2e tentative : sans objet
     expect(c.diseases![0].minutesLeft).toBe(4 * MINUTES_PER_DAY);
-    expect(log.map((e) => e.texte), 'une op sans objet ne produit rien').toEqual([]);
+    expect(log.map((e) => texteDe(e)), 'une op sans objet ne produit rien').toEqual([]);
   });
   it('sans verrou (herbes « 1 dose/jour ») : reprise possible ; `disease` SCOPE la maladie ciblée', () => {
     const c = dummy({ diseases: [sick('infection-mineure', 5), sick('verole-du-tanneur', 9)] });
@@ -107,8 +108,8 @@ describe('preventInfection — Cautériser (LDB 47) & cureCriticalWound — Larm
   it('cureCriticalWound sur une amputation seule : sans objet (sa raison le dit), l’op ne produit rien', () => {
     const c = dummy({ traumas: [{ uid: 't2', label: 'Main/bras amputé (brasD)', location: 'brasD' }] });
     expect(opSansObjet(c, { op: 'cureCriticalWound' })).toMatch(/amputations sont hors d'atteinte/);
-    const log = applyOps(c, [{ op: 'cureCriticalWound' }], { idNeuf: idsDeTest, rng: desDuTest }).lignes;
-    expect(log.map((e) => e.texte)).toEqual([]);
+    const log = applyOps(c, [{ op: 'cureCriticalWound' }], { idNeuf: idsDeTest, rng: desDuTest });
+    expect(log.map((e) => texteDe(e))).toEqual([]);
     expect(c.traumas).toHaveLength(1);
   });
 });

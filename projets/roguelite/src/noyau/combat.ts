@@ -110,7 +110,7 @@ export function jouerLeCombat(groupe: readonly Combatant[], ennemis: readonly st
   function releve() {
     const b = o.partie.etat().battle;
     if (!b) return;
-    const lignes = b.log.slice(vus).map((l) => redigerLEntree(l.entree)).filter((t) => !!t);
+    const lignes = b.log.slice(vus).flatMap((l) => redigerLEntree(l.entree) ?? []);
     vus = b.log.length;
     const montee = (c: Combatant) => !!c.riderId && b.combatants.some((r) => r.id === c.riderId && !r.dead);
     const pions = b.combatants.filter((c) => c.pos && !montee(c)).map((c): PionDuPlateau => ({
@@ -129,7 +129,7 @@ export function jouerLeCombat(groupe: readonly Combatant[], ennemis: readonly st
   }
 
   try {
-    const r = jouerLaRencontre(o, o.lancement);
+    const r = jouerLaRencontre(o, [o.lancement]);
     if (r.issue === 'impasse') return { issue: 'impasse', pas, groupe: groupe.map((h) => structuredClone(h)), morts: [], destinDepense: {}, largeur, hauteur };
     const rendu = r.issue === 'victoire' ? ramasser(groupe, r.groupe, r.auSol) : r.groupe;
     return { issue: r.issue, pas, groupe: rendu, morts: rendu.filter((c) => c.dead).map((c) => c.id), destinDepense: r.destinDepense, largeur, hauteur };

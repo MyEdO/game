@@ -24,6 +24,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { openCastCascade } from './combatFlow';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -101,7 +102,7 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
     const refus = vi.fn();
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'jetAnnuler', ['contreSort'], refus)).toBe('appliquee');
     expect(banc.getState().pendingCounterspell).toBeNull();
-    expect(banc.getState().journal.map((e) => e.texte)).toContainEqual(expect.stringMatching(/^Explosion : zone hors de portée/));
+    expect(banc.getState().journal.map((e) => texteDe(e))).toContainEqual(expect.stringMatching(/^Explosion : zone hors de portée/));
     expect(refus).not.toHaveBeenCalled();
   });
 

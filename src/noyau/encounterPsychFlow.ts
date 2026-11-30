@@ -16,11 +16,9 @@ import type { IconId } from '../data/schemas/icons';
 import type { PlayerText } from '../i18n/playerText';
 import type { Get, Set } from './flowTypes';
 import { Combatant } from '../engine/types';
-import { Scene } from './monde/scene';
 import type { CascadeStep, BatchParticipant } from './pendings';
-import { ficheDEntite, nomDIndividu } from './monde/sceneNpc';
-import type { TrappingResolver } from '../engine/items';
-import { objetDuNarratif, presetDuNarratif, type ResolveurDePreset } from './monde/resolveursDuNarratif';
+import { ficheExigeeDuPnjDeScene, nomDIndividu, type EtatDesFichesDePnj } from './monde/sceneNpc';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { enEmbuscade } from './visionDuGroupe';
 import { etiquetteDeScene, etiquettesDesObjetsPortes } from './monde/porteurs';
 import { encounterPsych } from '../engine/encounterPsych';
@@ -73,17 +71,13 @@ export interface PendingEncounterPsych {
   rerolled?: boolean;
 }
 
-/** PNJ « personnage » présents dans la scène, dérivés en Combatant (groups/causesPeur/Terreur/size).
+/** Les fiches des PNJ « personnage » présents dans la scène (`ficheDuPnjDeScene` : groups/causesPeur/Terreur/size).
  *  Un embusqueur caché n'inspire pas la Peur avant le combat. */
-export function sceneFearSources(scene: Scene, presetDe: ResolveurDePreset, resolveTrapping?: TrappingResolver): Combatant[] {
-  return (scene.entities ?? [])
+export function sceneFearSources(s: EtatDesFichesDePnj): Combatant[] {
+  return (s.scene?.entities ?? [])
     .filter((e) => e.kind === 'personnage' && !enEmbuscade(e))
-    .map((e) => ficheDEntite(e, presetDe, resolveTrapping));
+    .map((e) => ficheExigeeDuPnjDeScene(s, e));
 }
-
-/** Les sources de Peur/Terreur de la scène en cours (`sceneFearSources`) ; aucune hors scène. */
-const sourcesDeLaScene = ({ scene, campaignNarratif }: ReturnType<Get>): Combatant[] =>
-  scene ? sceneFearSources(scene, presetDuNarratif(campaignNarratif), objetDuNarratif(campaignNarratif)) : [];
 
 /** DÉCLARATION COMMUNE d'une bande — telle qu'elle vit sur l'ÉTAPE (`CascadeStep.psychologieDeRencontre`). */
 type PsychBandDecl = NonNullable<CascadeStep['psychologieDeRencontre']>;
@@ -145,7 +139,7 @@ export function openEncounterPsych(get: Get, set: Set): void {
   if (party.some(endEncounterPsych)) set({ party });
   const s = get();
   if (s.pendingCascade || !s.scene) return;
-  const npcs = sourcesDeLaScene(s);
+  const npcs = sceneFearSources(s);
   const resolveTrapping = objetDuNarratif(s.campaignNarratif);
   const sourcesDeRencontre: SourceEnVue[] = [
     ...npcs.map(sourceCombattant),
@@ -158,6 +152,7 @@ export function openEncounterPsych(get: Get, set: Set): void {
   // (pose authorée d'un Amour, Peur héritée) : le roster de la rencontre est le groupe + les PNJ présents.
   // Ordre imposé : après la borne, sinon le refresh ne verrait que ce qu'elle vient d'effacer.
   const refreshed = get().party.map((h) => ({ ...h }));
+  // Le `psychState` des PNJ, propre à la rencontre (`REPORT_DE_COMBATTANT`), se joue sur leurs copies, jamais gardé.
   if (refreshAllDefendedPsych([...refreshed, ...npcs])) set({ party: refreshed });
   const dues: PsychDue[] = [];
   for (const hero of get().party) {
@@ -216,7 +211,7 @@ export function openScriptedPsych(get: Get, set: Set, kind: 'peur' | 'terreur', 
  * décide que de l'ISSUE et du cumul. SOURCE UNIQUE de la résolution par héros — l'applier de bande
  * l'appelle pour CHACUNE de ses rangées. Issue de modale = `describeEncounterPsych` (les lignes
  * génériques d'`applyOps` sont couvertes par ce verdict rédigé). La Terreur subie se mémorise par
- * `subirLaTerreur`, sa cause lue parmi les sources de la scène (`sourcesDeLaScene`) ; elle peut ajouter son étape
+ * `subirLaTerreur`, sa cause lue parmi les sources de la scène (`sceneFearSources`) ; elle peut ajouter son étape
  * `cibleAcquise`.
  */
 function resolvePsychRow(get: Get, set: Set, hero: Combatant, ep: PsychBandDecl, r: { success: boolean; sl: number }, immune: boolean, sansPeur: boolean): Applique {
@@ -228,7 +223,7 @@ function resolvePsychRow(get: Get, set: Set, hero: Combatant, ep: PsychBandDecl,
   // (LDB 21 l.56), sans quoi l'immunité du Round vaudrait une Peur vaincue à jamais.
   if (immune) {
     applyOps(hero, psychBranchOps(ep, { success: true, calmeDR: ep.indice, surmontee: true }), { idNeuf: get().forgerUnId, rng: battleRng(), source: { kind: 'psychologie', id: ep.kind } });
-    return { lignes: [ligneDeTexte(t('cf.immunitePsychologique', { name: nomDe(hero) }))], faits: [] };
+    return [ligneDeTexte(t('cf.immunitePsychologique', { name: nomDe(hero) }))];
   }
   const res = psychResolution(ep.kind); // mode + conséquences en DONNÉES (psychology.json)
   const brise = r.success ? 0 : failConditionAmount(res.failAmount, ep.indice, r.sl);
@@ -239,9 +234,9 @@ function resolvePsychRow(get: Get, set: Set, hero: Combatant, ep: PsychBandDecl,
     heroId: hero.id, kind: ep.kind, sourceId: ep.sourceId, sourceName: ep.sourceName, indice: ep.indice, cible: ep.cible,
     result: { success: r.success, brise, sl: r.sl },
   };
-  const phobie = res.mode === 'terreur' ? subirLaTerreur(get, set, hero, { etat: res.failCondition, nombre: brise }, sourcesDeLaScene(get()).find((n) => n.id === ep.sourceId)) : null;
+  const phobie = res.mode === 'terreur' ? subirLaTerreur(get, set, hero, { etat: res.failCondition, nombre: brise }, sceneFearSources(get()).find((n) => n.id === ep.sourceId)) : null;
   // Immunités croisées (LDB 21) : un effet psy dominant (Peur/Terreur) annule l'Animosité/Préjugé.
-  return { lignes: [describeEncounterPsych(pe, nomDe(hero)), ...(phobie ? [phobie] : []), ...supersededLines(hero)].map((x) => ligneDeTexte(x)), faits: [] };
+  return [describeEncounterPsych(pe, nomDe(hero)), ...(phobie ? [phobie] : []), ...supersededLines(hero)].map((x) => ligneDeTexte(x));
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

@@ -5,6 +5,7 @@
  * négoce).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
@@ -12,7 +13,7 @@ import { battleRng } from './battleRng';
 import { applyEffects } from './combatEffects';
 import { jetsEnVue, type ConsequenceEnVue } from './jetsEnVue';
 import { createHero } from '../engine/character';
-import { texteDuFait, type FaitDeCorruption } from '../engine/faits';
+import { type FaitDeCorruption } from '../engine/faits';
 import { bargainBuyFactor } from '../engine/bargain';
 import { sellGain } from './merchantFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -59,7 +60,7 @@ describe('la fenêtre de Corruption prévoit le gain que sa validation applique 
   function valideEtCompare(h: Combatant, prevu: FaitDeCorruption): void {
     const avant = h.corruption ?? 0;
     get().jetValider('corruption');
-    expect(get().journal.map((e) => e.texte), 'la ligne du fait prévu est celle que l’application journalise').toContain(texteDuFait(prevu, 'Sigmund'));
+    expect(get().journal, 'le fait prévu est celui que l’application journalise').toContainEqual(expect.objectContaining({ sorte: 'fait', fait: prevu }));
     expect(h.corruption ?? 0).toBe('total' in prevu ? prevu.total : avant);
   }
 
@@ -86,12 +87,12 @@ describe('la fenêtre de Corruption prévoit le gain que sa validation applique 
 
   it('qui ne reçoit pas la Corruption (LDB 19 l.29, l.70) : rien de prévu, rien d’appliqué', () => {
     const h = expositionRatee();
-    const sansRegles = { ...h, kind: 'ennemi', followsCharacterRules: false } as Combatant;
+    const sansRegles = { ...h, kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, followsCharacterRules: false } as Combatant;
     set({ party: [sansRegles] });
     expect(consequences()).toEqual([]);
     get().jetValider('corruption');
     expect(sansRegles.corruption ?? 0).toBe(0);
-    expect(get().journal.filter((l) => l.texte.includes('Corruption'))).toEqual([]);
+    expect(get().journal.filter((l) => (l.sorte === 'fait' ? l.fait.genre === 'corruption' : l.texte.includes('Corruption')))).toEqual([]);
   });
 });
 
@@ -272,7 +273,7 @@ describe('le négoce de cargaison prévoit le prix que sa validation applique (M
   /** La bourse ramenée entre le plancher et le prix affiché du devis `devis`, le marchand l'emporte (dés bas contre un
    *  dé 100) : la fenêtre ne prévoit rien, la validation ne tire aucun dé et n'applique rien. */
   function refusApresLeJet(devis: { plancherGold: number; estimationGold: number }, acheter: () => void, genre: string): void {
-    payFromGroup(get, set, fromBrass(toBrass(partyMoneyTotal(get)) - toBrass(toMoney({ gold: (devis.plancherGold + devis.estimationGold) / 2 }))), { purpose: 'test' });
+    payFromGroup(get, set, fromBrass(toBrass(partyMoneyTotal(get)) - toBrass(toMoney({ gold: (devis.plancherGold + devis.estimationGold) / 2 }))), { motif: 'perte' });
     lesDesA(1, 1, acheter);
     const r = validerLeNegoce(genre, 100);
     expect(r.prevus).toEqual([]);

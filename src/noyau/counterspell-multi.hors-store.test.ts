@@ -10,6 +10,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { entreesDuContreSort } from './combatDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -113,7 +114,7 @@ describe('Contre-sort à plusieurs candidats — N tenteurs (flux multi)', () =>
     const res = banc.getState().pendingCast!.result!;
     expect(res.dispelled, 'un succès quelconque dissipe (l.156 : « Sur un succès, vous dissipez le Sort »)').toBe(true);
     expect(res.cast).toBe(false);
-    expect(entreesDuContreSort(banc.getState, h1.id).map((e) => [e.actorId, e.entree.texte])).toEqual([[E2.id, 'DISSIPÉ']]);
+    expect(entreesDuContreSort(banc.getState, h1.id).map((e) => [e.actorId, texteDe(e.entree)])).toEqual([[E2.id, 'DISSIPÉ']]);
   });
 
   it('ÉCHEC COLLECTIF : le Sort se résout au MEILLEUR DR opposé, pas au premier venu', () => {
@@ -127,7 +128,7 @@ describe('Contre-sort à plusieurs candidats — N tenteurs (flux multi)', () =>
     banc.getState().jetValider('contreSort');
     const res = banc.getState().pendingCast!.result!;
     expect(res.dispelled).toBeFalsy();
-    expect(entreesDuContreSort(banc.getState, h1.id).map((e) => [e.actorId, e.entree.texte]), 'le DR retenu est le plus haut des Contre-sorts ratés').toEqual([[E2.id, 'MEILLEUR']]);
+    expect(entreesDuContreSort(banc.getState, h1.id).map((e) => [e.actorId, texteDe(e.entree)]), 'le DR retenu est le plus haut des Contre-sorts ratés').toEqual([[E2.id, 'MEILLEUR']]);
     expect(res.sl, 'DR net du lanceur = incantation − meilleur DR opposé').toBe(4);
   });
 
@@ -203,7 +204,7 @@ describe('Contre-sort à plusieurs candidats — N tenteurs (flux multi)', () =>
     const { heroes, E } = setup();
     const [h1] = heroes;
     enemyCast(E, h1);
-    const castLog = banc.getState().pendingCast!.result!.log.texte;
+    const castLog = texteDe(banc.getState().pendingCast!.result!.log);
     openCounter([h1.id]);
     // PHASE 1 (#1042/#1059) : la porte de sortie s'ouvre une fois la composition arrêtée — ici le seul
     // candidat déclare qu'il contrera, puis renonce sans jeter.

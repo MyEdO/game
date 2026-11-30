@@ -44,7 +44,7 @@ beforeEach(() => {
   avecLesTables({ appliers: {
     'mesure-quantite': (_g, _s, step) => {
       retenus.push(step.amount ?? -1);
-      return { applique: { lignes: [ligneDeTexte(`retenu ${step.amount}`)], faits: [] } };
+      return { applique: [ligneDeTexte(`retenu ${step.amount}`)] };
     },
   } });
 });

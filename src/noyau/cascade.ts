@@ -24,6 +24,9 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { Applique, FaitApplique } from '../engine/faits';
+import { sortieDeRencontre } from '../engine/persistence';
+import { ficheDuPnjDeScene } from './monde/sceneNpc';
+import { garderLesFichesDesPnj } from './combatPlacement';
 import type { Combatant, Difficulty } from '../engine/types';
 import { sommeDesModificateursDR } from '../engine/combat';
 import { roll, d100, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
@@ -87,6 +90,7 @@ import { tenuParUnHumain } from './sieges';
 import { jouerLaPaireDuJet, jouerLeDrive, prendreLesReglagesDeLaDecision, TOUT_RESOUDRE } from './combatAuto';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
 import { noterAuProcesVerbal } from './voyageCadence';
+import { faitsDe } from '../engine/faits';
 
 /**
  * Conséquence d'une étape, appliquée à la VALIDATION. Mute le héros (via get/set), renvoie ce qu'il a
@@ -155,7 +159,7 @@ export type AnnonceDEtape = (s: Jeu, step: CascadeStep) => Applique;
  *  posé ; aucun pour une autre étape. */
 export function faitsAnnonces(s: Jeu, step: CascadeStep): FaitApplique[] {
   const lisible = stepInteraction(step) === 'affichage' || estJete(step.result);
-  return lisible ? tablesPosees().annonces[step.kind]?.(s, step).faits ?? [] : [];
+  return lisible ? faitsDe(tablesPosees().annonces[step.kind]?.(s, step) ?? []) : [];
 }
 
 /** La conséquence d'un `kind`, lue aux tables posées (`TablesDuJeu.appliers`). L'affichage de
@@ -1346,9 +1350,9 @@ function echecsDeLEtape(step: CascadeStep): Cloture[] {
 /** LA conséquence d'une RANGÉE de bande, posée sur elle (`outcome`, `faits`) : le pendant, rangée par rangée, de ce
  *  que `commitStep` pose sur l'étape. Rend les lignes posées, que l'appelant journalise. */
 export function denouerLaRangee(row: BatchParticipant, a: Applique): RecapLine[] {
-  const lignes = recapDe(a.lignes);
+  const lignes = recapDe(a);
   row.outcome = lignes;
-  if (a.faits.length) row.faits = a.faits;
+  if (faitsDe(a).length) row.faits = faitsDe(a);
   return lignes;
 }
 
@@ -1418,7 +1422,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
     // `applique` (#295 Lot 0, #4574) : rendu en LIGNES STRUCTURÉES (#349, `recapDe`) — seule voie de
     // dénouement. Le journal reçoit les mêmes entrées (`l.entree`), par le routage UNIQUE `journaliser` : combat
     // ouvert → `battle.log`, sinon `journal`.
-    lines = out?.applique ? recapDe(out.applique.lignes) : [];
+    lines = out?.applique ? recapDe(out.applique) : [];
     if (out?.dejaDites) assertDejaDitesPorteSesLignes(step, lines);
     else journaliser(get, set, lines.map((l) => l.entree), 'information', { actorId: step.actorId });
     const differe = comptePorteursDeSuite(get()) > differesAvant ? MAIN_RENDUE : undefined;
@@ -1440,7 +1444,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // étape d'AFFICHAGE porte son contenu d'avance (`outcome` pré-rempli) avec un applier muet → on le
   // PRÉSERVE (sinon le journal vide l'effacerait à la validation).
   const shown = lines.length ? lines : (step.outcome ?? []);
-  const faits = out?.applique?.faits ?? [];
+  const faits = faitsDe(out?.applique ?? []);
   // Pilote INTERACTIF (`liveMerge`) : l'applier d'une conséquence de combat FOLDÉE (déviation) re-déclenche
   // le reste de l'attaque, qui APPEND des étapes au pending (via pushReveal). On repart alors des
   // participants COURANTS (post-applier) pour préserver ces appends — le pending est EN PHASE ici
@@ -1566,12 +1570,31 @@ export function resumeSuspendedCascade(get: Get, set: Set): boolean {
 }
 
 /** LA REPRISE PARTAGÉE de la pile (#942 L1, #4006) : hors combat et slot libre, la tête de `suspendedCascades`
- *  revient (`resumeSuspendedCascade`). Une séquence parquée par `lancerLeCombat` reste au teardown du combat
- *  (`sortiesDIssueDeCombat`). Lue par la clôture de cascade (`dispatchCascadeDone`), par la sortie d'hôte
- *  (`sortirDeLHote`) et par le pilote immédiat qui vient de parquer sa séquence sous ce qu'un applier a ouvert
- *  (`piloteImmediat`). */
+ *  revient (`resumeSuspendedCascade`), puis le PNJ hébergé que plus rien ne porte sort (`libererLePnjHeberge`). Une
+ *  séquence parquée par `lancerLeCombat` reste au teardown du combat (`sortiesDIssueDeCombat`). Lue par la clôture de
+ *  cascade (`dispatchCascadeDone`), par la sortie d'hôte (`sortirDeLHote`) et par le pilote immédiat qui vient de
+ *  parquer sa séquence sous ce qu'un applier a ouvert (`piloteImmediat`). */
 export function reprendreLaPile(get: Get, set: Set): void {
-  if (!enSortieDHote.has(get) && !get().battle && !get().pendingCascade) resumeSuspendedCascade(get, set);
+  if (enSortieDHote.has(get)) return;
+  if (!get().battle && !get().pendingCascade) resumeSuspendedCascade(get, set);
+  libererLePnjHeberge(get, set);
+}
+
+/** LA SORTIE UNIQUE du PNJ hébergé (`pnjHeberge`) : il quitte les acteurs en jeu quand plus rien ne le porte — ni
+ *  l'incantation (`pendingCast`), ni une étape de la séquence au slot ou en pile (`porteursDeLEtape`), Colère des dieux
+ *  et Test qui la suit compris —, et sa fiche se garde (`garderLesFichesDesPnj`) au sortir de cette rencontre
+ *  (`sortieDeRencontre`), comme la cible d'une série d'attaques subies (`fermerLaSerieSubie`). #5166 #2333 */
+export function libererLePnjHeberge(get: Get, set: Set): void {
+  const s = get();
+  const heberge = s.pnjHeberge?.combattant;
+  if (heberge === undefined || s.pendingCast?.casterId === heberge.id) return;
+  if ([s.pendingCascade, ...s.suspendedCascades].some((c) => c?.participants.some((st) => porteursDeLEtape(st).includes(heberge.id)))) return;
+  set({ pnjHeberge: null });
+  const avant = ficheDuPnjDeScene(get(), heberge.id);
+  if (!avant) return;
+  const sortie: Applique = [];
+  garderLesFichesDesPnj(get, set, [sortieDeRencontre(avant, heberge, sortie)]);
+  if (sortie.length) get().ecrireAuJournal(sortie);
 }
 
 /** La séquence du slot est celle d'un pilote À CONTEXTE, hors combat (#4075) : la condition sous laquelle
@@ -1737,7 +1760,7 @@ function franchirLesHotesOrphelins(get: Get, p: PendingCascade): PendingCascade 
 function annoncerALArrivee(get: Get, p: PendingCascade): PendingCascade {
   const st = p.participants[p.cursor];
   const annonce = st && !st.outcome?.length && stepInteraction(st) === 'affichage' ? tablesPosees().annonces[st.kind] : undefined;
-  const outcome = annonce ? recapDe(annonce(get(), st).lignes) : [];
+  const outcome = annonce ? recapDe(annonce(get(), st)) : [];
   if (!outcome.length) return p;
   return { ...p, participants: p.participants.map((x, k) => (k === p.cursor ? { ...x, outcome } : x)) };
 }

@@ -39,6 +39,8 @@ import type { CampaignVessel } from './etat';
 import { nomDe } from '../engine/nom';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { texteDe } from '../engine/journal.testkit';
+import { faitsDe } from '../engine/faits';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -90,7 +92,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(s.serieSubie!.assaillant).toMatchObject({ label: 'Rats géants', kind: 'ennemi' });
     expect(s.serieSubie!.assaillant.pos).toBeUndefined();
     expect(s.party[0]).not.toBe(H);
-    expect(s.party[0]).toEqual(entreeEnRencontre(H, { lignes: [], faits: [] }));
+    expect(s.party[0]).toEqual(entreeEnRencontre(H, []));
   });
 
   it('un seul univers des combattants de la série : `porteurParId`, `actorIn` et `sansCorps` voient l’assaillant, lui seul hors du groupe, jusqu’à la fermeture', () => {
@@ -181,7 +183,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const s = banc.getState();
     expect(res.hit && !!res.woundsLost).toBe(true);
     expect(s.party[0].wounds.current).toBe(avant - res.woundsLost!);
-    expect(s.journal.map((e) => e.texte)).toContain(ligneDuCoup(res));
+    expect(s.journal.map((e) => texteDe(e))).toContain(ligneDuCoup(res));
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 6 });
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
   });
@@ -193,7 +195,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const s = banc.getState();
     expect(res.hit).toBe(false);
     expect(s.party[0].wounds.current).toBe(avant);
-    expect(s.journal.map((e) => e.texte)).toContain(ligneDuCoup(res));
+    expect(s.journal.map((e) => texteDe(e))).toContain(ligneDuCoup(res));
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 6 });
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
   });
@@ -241,7 +243,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(etape.deviation, 'le pli pose le Critique hors bataille').toBeTruthy();
     expect(s.party[0].criticalWounds).toBe(1);
     expect(s.party[0].wounds.current).toBe(H.wounds.current - coup.woundsLost! - 1);
-    expect(s.journal.some((l) => l.texte.includes(etape.table!.result!.lines[0]))).toBe(true);
+    expect(s.journal.some((l) => texteDe(l).includes(etape.table!.result!.lines[0]))).toBe(true);
     expect(s.serieSubie).toMatchObject({ restantes: 1 });
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
     expect(defendre(banc, 5).hit).toBe(false);
@@ -408,8 +410,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     g().jetValider('cascade');
 
     expect(stacks(g().party[0], 'sonne')).toBe(0);
-    const retrait = t('op.etatRetire', { name: nomDe(H), what: t('op.etatsCertains', { n: 2 }), cond: 'Sonné' });
-    expect(g().journal.map((e) => e.texte).filter((ligne) => ligne === retrait)).toEqual([retrait]);
+    expect(faitsDe(g().journal).filter((f) => f.genre === 'etat' && f.id === 'sonne' && f.valeur < 0)).toEqual([{ genre: 'etat', cible: H.id, camp: 'groupe', id: 'sonne', valeur: -2 }]);
     expect(g().serieSubie).toMatchObject({ restantes: 1 });
     expect(g().pendingDefense).toMatchObject({ defenderId: H.id });
     expect(defendre(banc, 5).hit).toBe(false);
@@ -546,7 +547,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   it('Piège-lame en Parade, « Coup Critique » : le Critique placé sur l’assaillant se dit, la série se poursuit : LDB 62 l.278, LDB 14 l.3', () => {
     const { banc, H } = piegeALameDansLaSerie('critique');
     const s = banc.getState();
-    expect(s.journal.map((e) => e.texte)).toContain(t('cf.critiqueEnDefense', { name: nomDe(H) }));
+    expect(s.journal.map((e) => texteDe(e))).toContain(t('cf.critiqueEnDefense', { name: nomDe(H) }));
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 1 });
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
   });
@@ -638,7 +639,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const s = banc.getState();
     expect(s.serieSubie).toMatchObject({ restantes: 1 });
     expect(s.serieSubie!.assaillant.loseNextAction).toBe(false);
-    expect(s.journal.map((e) => e.texte)).toContain(t('cf.perdLAction', { name: nomDe(s.serieSubie!.assaillant) }));
+    expect(s.journal.map((e) => texteDe(e))).toContain(t('cf.perdLAction', { name: nomDe(s.serieSubie!.assaillant) }));
     expect(s.pendingDefense).not.toBeNull();
     defendre(banc, 5);
     expect(banc.getState().serieSubie).toBeNull();
@@ -652,8 +653,8 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     defendre(banc, 5);
     const s = banc.getState();
     const nom = nomDe(s.serieSubie!.assaillant);
-    expect(s.journal.map((e) => e.texte).some(ligneDOups(nom, 'Vous ne tenez pas votre arme')), s.journal.map((e) => e.texte).join(' | ')).toBe(true);
-    expect(s.journal.map((e) => e.texte)).toContain(t('cf.perdLAction', { name: nom }));
+    expect(s.journal.map((e) => texteDe(e)).some(ligneDOups(nom, 'Vous ne tenez pas votre arme')), s.journal.map((e) => texteDe(e)).join(' | ')).toBe(true);
+    expect(s.journal.map((e) => texteDe(e))).toContain(t('cf.perdLAction', { name: nom }));
     expect(s.serieSubie).toMatchObject({ restantes: 1 });
     expect(s.serieSubie!.assaillant.loseNextAction).toBe(false);
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id });
@@ -663,7 +664,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const { banc } = serieOuverte([66, 23, 95], 3);
     defendre(banc, 5);
     const s = banc.getState();
-    expect(s.journal.map((e) => e.texte)).toContain(t('cf.maladresseSeSonne'));
+    expect(s.journal.map((e) => texteDe(e))).toContain(t('cf.maladresseSeSonne'));
     expect(s.serieSubie!.assaillant.conditions).toContainEqual({ id: 'sonne', value: 1 });
     expect(s.serieSubie).toMatchObject({ restantes: 2 });
   });
@@ -681,7 +682,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const { banc, H } = serieOuverte([20, 23, 75], 3);
     maladresseDuHeros(banc);
     const s = banc.getState();
-    expect(s.journal.map((e) => e.texte).some(ligneDOups(H.label, 'Vous ne tenez pas votre arme')), s.journal.map((e) => e.texte).join(' | ')).toBe(true);
+    expect(s.journal.map((e) => texteDe(e)).some(ligneDOups(H.label, 'Vous ne tenez pas votre arme')), s.journal.map((e) => texteDe(e)).join(' | ')).toBe(true);
     expect(s.party[0].loseNextAction).toBe(true);
     expect(s.serieSubie).toMatchObject({ restantes: 2 });
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
@@ -737,7 +738,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const assaillant = s.serieSubie!.assaillant;
     expect(s.pendingDefense).toBeNull();
     expect(s.party[0].wounds.current).toBe(0);
-    expect(s.journal.map((e) => e.texte).join(' ')).toContain(t('cf.achevementSansDefense', { name: nomDe(assaillant), foe: nomDe(H) }));
+    expect(s.journal.map((e) => texteDe(e)).join(' ')).toContain(t('cf.achevementSansDefense', { name: nomDe(assaillant), foe: nomDe(H) }));
     expect(s.pendingFateSave).toMatchObject({ heroId: H.id, foeId: assaillant.id });
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 7 });
   });
@@ -780,8 +781,8 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     const s = banc.getState();
     expect(s.serieSubie).toBeNull();
     expect(s.party).toEqual([H]);
-    expect(s.journal.map((e) => e.texte).join('\n')).toContain(t('eff.membreDuBordAttaque', { assaillant: 'Rats géants', role: 'Timonier' }));
-    expect(s.journal.map((e) => e.texte).join('\n')).not.toContain(t('eff.membreAuHasardMarin'));
+    expect(s.journal.map((e) => texteDe(e)).join('\n')).toContain(t('eff.membreDuBordAttaque', { assaillant: 'Rats géants', role: 'Timonier' }));
+    expect(s.journal.map((e) => texteDe(e)).join('\n')).not.toContain(t('eff.membreAuHasardMarin'));
   });
 
   it('chaque âme présente pèse une part égale du tirage, un héros comme un membre de l’effectif ; parmi l’effectif, un rôle pèse son compte parmi les postes, que les inscrits soient moins ou plus nombreux que l’effectif présent (MDG 15 l.161, l.176 ; MDG 14 l.15)', () => {
@@ -849,7 +850,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     const s = banc.getState();
     expect(s.vessel).toMatchObject({ crew: [{ roleId: 'timonier', count: 15 }] });
     expect(s.vessel!.crewLost).toBeUndefined();
-    expect(s.journal.map((e) => e.texte).join('\n')).toContain(t('eff.membreDuBordRevient', { role: 'Timonier' }));
+    expect(s.journal.map((e) => texteDe(e)).join('\n')).toContain(t('eff.membreDuBordRevient', { role: 'Timonier' }));
   });
 
   // Navigateur : profil « Officier » sans Armure, MDG 14 l.342-353 ; LDB 63 l.30.
@@ -863,7 +864,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     const s = banc.getState();
     expect(s.serieSubie).toBeNull();
     expect(s.vessel).toMatchObject({ crewLost: 1, crew: [{ roleId: 'navigateur', count: 14 }] });
-    expect(s.journal.map((e) => e.texte).join('\n')).toContain(t('eff.membreDuBordMort', { role: 'Navigateur' }));
+    expect(s.journal.map((e) => texteDe(e)).join('\n')).toContain(t('eff.membreDuBordMort', { role: 'Navigateur' }));
   });
 
   it('un recueilli sans solde tiré meurt : l’effectif perd un membre, son rôle aux recueillis aussi (LDB 18 l.34 ; MDG 15 l.258)', () => {

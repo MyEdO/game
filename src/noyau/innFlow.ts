@@ -27,9 +27,8 @@ import { t } from '../i18n';
 import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { type Applique, absorberDans } from '../engine/faits';
+import { type Applique } from '../engine/faits';
 import { ligneDeTexte } from '../engine/journal';
-import { tonnerLApplication } from './recapLine';
 
 const ACTIVITY_ID = 'recueillir-informations';
 const INN_GOSSIP_KIND = 'rumeurDAuberge';
@@ -79,10 +78,10 @@ export const TABLES = {
       }
       const def = activityById(ACTIVITY_ID);
       // EDOC 8 l.153 : aucune rumeur récoltée — branche d'ÉCHEC (#349, dette 1 : ton dérivé, pas une chaîne muette).
-      const applique: Applique = { lignes: [ligneDeTexte(t('auberge.rumeurAucune'), { ton: 'echec' })], faits: [] };
+      const applique: Applique = [ligneDeTexte(t('auberge.rumeurAucune'), { ton: 'echec' })];
       if (def?.failExtenue && hero) {
         const op: GameOp = { op: 'condition', id: { id: 'extenue' }, value: 1 }; // EDOC 8 l.133
-        absorberDans(applique, tonnerLApplication(applyOps(hero, [op], { idNeuf: get().forgerUnId, rng: battleRng(), source: { kind: 'activite', id: ACTIVITY_ID } })));
+        applique.push(...applyOps(hero, [op], { idNeuf: get().forgerUnId, rng: battleRng(), source: { kind: 'activite', id: ACTIVITY_ID } }));
         set({ party: [...get().party] });
       }
       return { applique };
