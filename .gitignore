@@ -129,6 +129,7 @@ __pycache__/
 /hotes/godot/projet/scripts/noyau.generated.gd
 /hotes/godot/pont/CONTRAT.md
 /src/**/*.generated.ts
+/projets/*/formats.generated.ts
 /src/data/schemas/_fichiers-de-l-atelier.generated.json
 # fin des cibles pures
 

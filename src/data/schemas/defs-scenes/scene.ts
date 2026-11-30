@@ -38,7 +38,7 @@ import {
   settlementSchema,
 } from '../grammaire/valeurs';
 import { joursDeReassortSchema, licencesDeGuildeSchema, majorationDAchatSchema, tauxDeRachatSchema } from '../defs/merchants';
-import { conditionSchema, executeesDe, testDeSceneSchema, variante } from '../grammaire/mecanique';
+import { conditionSchema, executeesDe, porteeDeCotisationSchema, testDeSceneSchema, variante } from '../grammaire/mecanique';
 import { navalTraitRefSchema, optionalSwapSchema, traitInstanceSchema } from '../grammaire/reference';
 import {
   competenceChiffreeSchema,
@@ -213,7 +213,8 @@ export const marchandDeSceneSchema = nommerChamps(z.strictObject({
   guild: z.boolean().optional(),
   marketMode: marketModeSchema.optional(),
   tenirComptes: z.boolean().optional(),
-}), { archetype: { label: "archétype" , texte: { regime: "technique"} }, settlement: { label: "colonne de Disponibilité hors lieu" }, rayon: { label: 'rayon', hint: 'Les seuls objets vendus, toujours en stock, à la place du catalogue de l’archétype', texte: { regime: 'technique' } }, resaleRate: { label: "taux de revente" }, buyMarkup: { label: "majoration d’achat" }, restockDays: { label: "jours de réapprovisionnement" }, licencesDeGuilde: { label: 'Licences de Guilde appropriées', hint: 'Remplace les licences appropriées de l’archétype pour ce négoce' }, guild: { label: "guilde" }, marketMode: { label: "régime de marché"  }, tenirComptes: { label: "tenir les comptes" } });
+  portee: porteeDeCotisationSchema.optional(),
+}), { archetype: { label: "archétype" , texte: { regime: "technique"} }, settlement: { label: "colonne de Disponibilité hors lieu" }, rayon: { label: 'rayon', hint: 'Les seuls objets vendus, toujours en stock, à la place du catalogue de l’archétype', texte: { regime: 'technique' } }, resaleRate: { label: "taux de revente" }, buyMarkup: { label: "majoration d’achat" }, restockDays: { label: "jours de réapprovisionnement" }, licencesDeGuilde: { label: 'Licences de Guilde appropriées', hint: 'Remplace les licences appropriées de l’archétype pour ce négoce' }, guild: { label: "guilde" }, marketMode: { label: "régime de marché"  }, tenirComptes: { label: "tenir les comptes" }, portee: { label: "cotisation et répartition des achats" } });
 
 /** L'inventaire d'auteur d'un personnage : chaque objet par son id, vrai s'il le porte (`isWearable` ;
  *  une arme se tient par les sets d'armes). Il devient les objets du combattant au spawn. LDB 77 l.7, #3684 */

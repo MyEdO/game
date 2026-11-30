@@ -4,7 +4,7 @@
  * maître, jusqu'à la dernière, abattre l'Autel du Chaos. Chaque étape se solde par l'état de la partie ou par l'écran
  * ouvert. Quêtes, étapes, ordre et textes : valeurs d'adaptation, MyEdO/game#5129.
  */
-import type { Etat } from './etat';
+import type { PartieDuRoguelite } from './etat';
 import { DESTINATIONS, type IdBatiment } from './valeurs';
 import { noter } from './outils';
 
@@ -17,13 +17,13 @@ export interface Tutoriel { vus: EcranVu[] }
 
 /** `quete` : le nom de la quête dont l'étape fait partie ; `mene` : l'écran que le geste de l'étape ouvre, sans lui
  *  l'étape se joue sur l'écran où l'on est. */
-export interface Etape { id: string; quete: string; titre: string; consigne: string; mene?: IdBatiment | 'depart'; soldee: (e: Etat) => boolean }
+export interface Etape { id: string; quete: string; titre: string; consigne: string; mene?: IdBatiment | 'depart'; soldee: (e: PartieDuRoguelite) => boolean }
 
 /** Le nom de la quête de la route `d`, la `i`-ième : la dernière abat l'Autel. */
 const quete = (d: (typeof DESTINATIONS)[number], i: number): string => (i === DESTINATIONS.length - 1 ? `Abattre l’${d.nom}` : d.nom);
 
-const vu = (e: Etat, ecran: EcranVu): boolean => !!e.tutoriel?.vus.includes(ecran);
-const dejaParti = (e: Etat): boolean => !!e.expedition || vu(e, 'retour');
+const vu = (e: PartieDuRoguelite, ecran: EcranVu): boolean => !!e.tutoriel?.vus.includes(ecran);
+const dejaParti = (e: PartieDuRoguelite): boolean => !!e.expedition || vu(e, 'retour');
 
 /** La première quête d'une partie neuve, le tutoriel. */
 const RELEVER_GRISEFOSSE = 'Relever Grisefosse';
@@ -59,7 +59,7 @@ export const TUTORIEL: readonly Etape[] = ([
 export const ROUTES: readonly Etape[] = DESTINATIONS.flatMap((d, i): Etape[] => [
   ...(d.palier ? [{ id: `ouvrir-${d.id}`, quete: quete(d, i), titre: 'Ouvrir la route', mene: 'cartographe' as const,
     consigne: 'Le Cartographe ouvre la route suivante contre de l’or et des trophées rapportés.',
-    soldee: (e: Etat) => e.batiments.cartographe >= d.palier }] : []),
+    soldee: (e: PartieDuRoguelite) => e.batiments.cartographe >= d.palier }] : []),
   { id: `maitre-${d.id}`, quete: quete(d, i), titre: 'Vaincre son maître', mene: 'depart',
     consigne: d.recit,
     soldee: (e) => e.bossVaincus.includes(d.id) },
@@ -67,21 +67,21 @@ export const ROUTES: readonly Etape[] = DESTINATIONS.flatMap((d, i): Etape[] => 
 
 /** L'étape en cours : la première que la partie n'a pas soldée, le tutoriel d'abord s'il court ; `null` une fois
  *  l'Autel abattu. Sa quête est la quête en cours. */
-export const etapeEnCours = (e: Etat): Etape | null => (e.tutoriel ? [...TUTORIEL, ...ROUTES] : ROUTES).find((q) => !q.soldee(e)) ?? null;
+export const etapeEnCours = (e: PartieDuRoguelite): Etape | null => (e.tutoriel ? [...TUTORIEL, ...ROUTES] : ROUTES).find((q) => !q.soldee(e)) ?? null;
 
 /** Note l'écran ouvert ou le retour vécu ; le tutoriel soldé s'efface. */
-export function voir(e: Etat, ecran: EcranVu): void {
+export function voir(e: PartieDuRoguelite, ecran: EcranVu): void {
   if (!e.tutoriel) return;
-  if (!e.tutoriel.vus.includes(ecran)) e.tutoriel.vus.push(ecran);
+  if (!e.tutoriel.vus.includes(ecran)) e.modifierContenu((c) => { c.tutoriel!.vus.push(ecran); });
   solderLeTutoriel(e);
 }
 
 /** Efface le tutoriel dont toutes les étapes sont soldées, et le dit à la chronique. */
-export function solderLeTutoriel(e: Etat): void {
+export function solderLeTutoriel(e: PartieDuRoguelite): void {
   if (!e.tutoriel || !TUTORIEL.every((q) => q.soldee(e))) return;
-  e.tutoriel = null;
+  e.modifierContenu((c) => { c.tutoriel = null; });
   noter(e, 'La compagnie connaît le métier : à elle de relever Grisefosse.');
 }
 
 /** Passe le tutoriel, depuis les réglages. */
-export function passerLeTutoriel(e: Etat): void { e.tutoriel = null; }
+export function passerLeTutoriel(e: PartieDuRoguelite): void { e.modifierContenu((c) => { c.tutoriel = null; }); }

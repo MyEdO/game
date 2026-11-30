@@ -5,7 +5,7 @@
  */
 import type { Combatant } from '../engine/types';
 import type { Get, Set } from './flowTypes';
-import type { Jeu, LieuDuMembre, MembreDeLaReserve, SceneDuLieu, SejourDeLaReserve } from './etat';
+import type { CampaignDoc, Jeu, LieuDuMembre, MembreDeLaReserve, SceneDuLieu, SejourDeLaReserve } from './etat';
 import type { Scene } from './monde/scene';
 import type { PendingRest, RestFood, RestLodging } from './restFlow';
 import type { IdDeMembre, IdDeScene } from './designations';
@@ -13,7 +13,7 @@ import { reposDeLaScene } from './monde/scene';
 import { offresDeLAubergeDeScene } from './worldMap';
 import { appariementEnChambres, chambreDeTroupe, lodgingOptions, pitancesDuLieu, prixDeLOffre } from './restFlow';
 import { compagnieParId, reserveDuGroupe } from './compagnies';
-import { sceneDuRegistre } from './monde/registreDesScenes';
+import { registerScene, sceneDuRegistre } from './monde/registreDesScenes';
 import { refuserGeste } from './refusVisible';
 import { toBrass } from '../engine/money';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
@@ -38,11 +38,17 @@ export interface ServiceDuLieu {
  *  (`reposDeLaScene`, les offres d'une auberge sans offre propre étant celles du catalogue), la chambre de troupe, sinon
  *  le premier couchage sous toit, et la première pitance du lieu (`pitancesDuLieu`). LDB 66 */
 export function serviceDuLieu(h: Combatant, scene: SceneDuLieu): ServiceDuLieu {
+  const { nuit, chambre, autreCouchage, pitance } = offresDuLieu(scene);
+  const couchage = chambre ? appariementEnChambres([h], chambre)[h.id] : autreCouchage;
+  return { nuit, couchage, pitance };
+}
+
+function offresDuLieu(scene: SceneDuLieu) {
   const { places, quality, offres } = reposDeLaScene(scene);
   const nuit = { places, quality, offres: offres ?? (places.auberge ? offresDeLAubergeDeScene() : []) };
   const chambre = chambreDeTroupe(nuit);
-  const couchage = chambre ? appariementEnChambres([h], chambre)[h.id] : lodgingOptions(nuit).find((l) => l === 'commune' || l === 'maison') ?? null;
-  return { nuit, couchage, pitance: pitancesDuLieu(nuit)[0] ?? null };
+  const autreCouchage = lodgingOptions(nuit).find((l) => l === 'commune' || l === 'maison') ?? null;
+  return { nuit, chambre, autreCouchage, pitance: pitancesDuLieu(nuit)[0] ?? null };
 }
 
 /** Le lieu qui porte la borne `minute`. Un déplacement à la borne vient après son entretien. */
@@ -60,12 +66,13 @@ export function sejourEnAttente(sejour: SejourDeLaReserve, dernierJour: number, 
   return prochaineAube <= sejour.jusqua;
 }
 
-/** Le prix en sous de cuivre de ce que le membre prend au lieu (`serviceDuLieu`) : la chambre de troupe, la salle commune,
- *  le repas, chacun au prix de son offre (`prixDeLOffre`). LDB 66 l.12-16 */
-function prixDuService(h: Combatant, scene: SceneDuLieu): number {
-  const { nuit, couchage, pitance } = serviceDuLieu(h, scene);
-  const prises = [chambreDeTroupe(nuit), couchage === 'commune' ? 'commune' : undefined, pitance === 'repas' ? 'repas' : undefined];
-  return nuit.offres.filter((o) => prises.includes(o.id)).reduce((n, o) => n + toBrass(prixDeLOffre(o, nuit.quality)), 0);
+/** LDB 66 l.12-16 */
+function refusDuServiceDuLieu(scene: SceneDuLieu, sousToitRequis = false): string | null {
+  const { nuit, chambre, autreCouchage, pitance } = offresDuLieu(scene);
+  const prises = [chambre ?? (autreCouchage === 'commune' ? 'commune' : undefined), pitance === 'repas' ? 'repas' : undefined];
+  const prix = nuit.offres.filter((o) => prises.includes(o.id)).reduce((n, o) => n + toBrass(prixDeLOffre(o, nuit.quality)), 0);
+  if (prix > 0) return t('reserve.lieuPayant', { lieu: scene.label });
+  return !chambre && !autreCouchage && (sousToitRequis || nuit.places.camp) ? t('reserve.lieuACiel', { lieu: scene.label }) : null;
 }
 
 /** Raison du refus d'installer le membre `membreId` à la scène `sceneId` du registre, ou à aucun lieu sans elle : membre
@@ -77,10 +84,7 @@ export function refusDInstallerLeMembre(s: Pick<Jeu, 'compagnies' | 'compagnieDu
   if (sceneId === undefined) return null;
   const scene = sceneDuRegistre(sceneId);
   if (!scene) return t('reserve.lieuInconnu', { scene: sceneId });
-  const lieu = sceneDuLieu(scene);
-  if (prixDuService(membre.heros, lieu) > 0) return t('reserve.lieuPayant', { lieu: scene.label });
-  const { nuit, couchage } = serviceDuLieu(membre.heros, lieu);
-  return couchage === null && nuit.places.camp ? t('reserve.lieuACiel', { lieu: scene.label }) : null;
+  return refusDuServiceDuLieu(sceneDuLieu(scene));
 }
 
 /** Installe le membre `membreId` de la réserve de la compagnie du groupe à la scène `sceneId` du registre, depuis la
@@ -105,7 +109,39 @@ export function installerLeMembre(get: Get, set: Set, membreId: IdDeMembre, scen
       ? { ...m, lieu, sejoursPasses: [...(m.sejoursPasses ?? []), sejour] }
       : { ...m, lieu };
   };
-  set({
-    compagnies: s.compagnies.map((c) => (c === compagnie ? { ...c, reserve: c.reserve.map(changerDeLieu) } : c)),
-  });
+  publierLesLieux(set, s.compagnies.map((c) => (c === compagnie ? { ...c, reserve: c.reserve.map(changerDeLieu) } : c)));
+}
+
+function publierLesLieux(set: Set, compagnies: Jeu['compagnies'], campaignDoc?: CampaignDoc): void {
+  set({ compagnies, ...(campaignDoc ? { campaignDoc } : {}) });
+}
+
+type RenouvellementDuLieu = { doc: CampaignDoc; scene: Scene };
+
+/** LDB 09 l.265 ; LDB 66 l.12-16 */
+export function preparerLeReposDuLieu(s: Jeu, sceneId: string, rest: NonNullable<Scene['rest']>): RenouvellementDuLieu | { refus: string } {
+  const doc = s.campaignDoc;
+  const source = doc?.scenes.find((scene) => scene.id === sceneId);
+  if (!doc || !source || !sceneDuRegistre(sceneId)) return { refus: t('reserve.lieuInconnu', { scene: sceneId }) };
+  const scene = { ...source, rest: structuredClone(rest) };
+  const refus = refusDuServiceDuLieu(sceneDuLieu(scene), true);
+  if (refus) return { refus };
+  for (const { reserve } of s.compagnies) for (const { heros, lieu } of reserve) {
+    if (!lieu || lieu.scene.id !== sceneId || heros.dead) continue;
+    const couchage = serviceDuLieu(heros, lieu.scene).couchage !== null;
+    if (sejourEnAttente({ ...lieu, jusqua: s.gameTime }, s.lastUpkeepDay, s.derniereAubeDeLaReserve, couchage)) {
+      return { refus: t('jet.ferme.etapesDues') };
+    }
+  }
+  return { doc, scene };
+}
+
+/** LDB 09 l.265 */
+export function renouvelerLeReposDuLieu(s: Jeu, set: Set, { doc, scene }: RenouvellementDuLieu): void {
+  const vue = sceneDuLieu(registerScene(scene));
+  const compagnies = s.compagnies.map((c) => ({
+    ...c,
+    reserve: c.reserve.map((m) => (m.lieu?.scene.id === scene.id ? { ...m, lieu: { ...m.lieu, scene: vue } } : m)),
+  }));
+  publierLesLieux(set, compagnies, { ...doc, scenes: doc.scenes.map((source) => (source.id === scene.id ? scene : source)) });
 }

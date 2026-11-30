@@ -3,16 +3,19 @@
  * noyau.
  */
 import {
-  arena,
   diseaseLabel,
   skills,
   symptomLabel,
   type QualiteDeRepos,
   verbeDeJetDe,
   type GesteDuJeu,
-  prixDeLOffre,
   estOperation,
   gesteDeSoins,
+  brouillonTenu,
+  refusDuPatient,
+  VERBE_DE_REGLAGE,
+  VERBE_DE_SORTIE,
+  type Jeu,
   peutTenter,
   probabiliteDeReussite,
   makeRNG,
@@ -22,8 +25,6 @@ import {
   cappedHealAmount,
   HEAL_SKILL,
   type HealMode,
-  PA_PER_CO,
-  toBrass,
   surgeryTraumas,
   type Combatant,
 } from '../../../../src/noyau';
@@ -32,7 +33,8 @@ import { applyHealWounds } from '../../../../src/engine/healing';
 import type { EntreeDuJournal } from '../../../../src/engine/journal';
 import { cureCriticalWounds, hasTreatableTrauma, treatTrauma, removeSurgicalTrauma } from '../../../../src/engine/trauma';
 import type { Visee } from './epreuve';
-import { lignesDuJournal, ouvrirEnAuto } from './partie';
+import type { PartieAuGroupe } from '../../../../src/hote/partie';
+import { lignesDuJournal, piloterLaPartie } from './partie';
 
 export type { QualiteDeRepos };
 
@@ -97,11 +99,6 @@ export function opererLesBlessures(c: Combatant): string[] {
 /** Guérit `n` Blessures critiques de convalescence, jamais une amputation (`cureCriticalWounds`). LDB 42 */
 export const guerirDesSequelles = (c: Combatant, n: number): string[] => cureCriticalWounds(c, n);
 
-/** Le prix en CO de `nuits` nuits d'auberge en chambre privée, repas compris, de qualité `qualite` (`prixDeLOffre`).
- *  LDB 66 l.5, l.12-16, l.28 */
-export const prixDuSejourALAuberge = (qualite: QualiteDeRepos, nuits: number): number =>
-  (nuits * (toBrass(prixDeLOffre({ id: 'chambre' }, qualite)) + toBrass(prixDeLOffre({ id: 'repas' }, qualite)))) / PA_PER_CO;
-
 /** Le héros peut-il tenter la Guérison ? LDB 09 l.30 */
 export const saitSoigner = (c: Combatant): boolean => peutTenter(c, { skill: { id: HEAL_SKILL } });
 
@@ -114,59 +111,51 @@ export type VerdictDuSoin = { soigneur: string; patient: string; acte: HealMode;
  *  sur un refus. */
 export type IssueDuSoin = { groupe: Combatant[]; journal: string[] } & VerdictDuSoin;
 
-/** Ouvre l'infirmerie du noyau sur une place dégagée, le `soigneur` et le `patient` seuls au groupe : `ouvrirLeMedecin`
- *  puis l'acte du brouillon (`pendingHeal`). Le noyau confie l'acte au meilleur soigneur des deux (`bestHealerFor`),
- *  l'autre le soutient : si ce n'est pas le soigneur choisi, le verdict est un refus. Une opération (`estOperation`)
- *  ne se joue pas au camp. LDB 09 l.30 */
-function ouvrirLeSoin(soigneur: Combatant, patient: Combatant, graine: number) {
-  const groupe = [soigneur, patient];
+/** Le verdict repose sur le même brouillon que la fenêtre de l'infirmerie, sans ouvrir de partie ni tirer de dé. */
+export function verdictDuSoin(soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'party' | 'compagnies'>): VerdictDuSoin {
+  const refus = refusDuPatient(monde, patient.id);
+  if (refus) return { refus };
+  const { pendingHeal: soin } = brouillonTenu({ ...monde, battle: null, medic: { patientId: patient.id }, pendingHeal: null, pendingSurgery: null });
+  if (!soin) return { refus: `${patient.label} : rien à soigner.` };
+  if (soin.healerId !== soigneur.id) {
+    const nom = monde.party.find((c) => c.id === soin.healerId)?.label ?? soin.healerName;
+    return { refus: `${nom} est meilleur·e en Guérison : à lui ou à elle de soigner.` };
+  }
+  if (estOperation(soin.mode)) return { refus: `Il ne reste à ${patient.label} qu’une opération, que le camp ne permet pas.` };
+  return { soigneur: soin.healerId, patient: soin.targetId, acte: soin.mode, cible: soin.target };
+}
+
+/** Le soin en route se joue dans l'infirmerie de la partie, avec son soigneur effectivement choisi. LDB 09 l.30 */
+export function soignerUnCompagnon(o: PartieAuGroupe, soigneur: Combatant, patient: Combatant): IssueDuSoin {
   const journal: string[] = [];
+  const etat = () => o.partie.etat();
+  const verdict = verdictDuSoin(soigneur, patient, etat());
+  if ('refus' in verdict) return { groupe: etat().party, journal, ...verdict };
   let refus: string | undefined;
-  const { partie, envoyer, pomper, jouerDansLaFenetre } = ouvrirEnAuto(
-    graine,
-    () => ({ party: groupe.map((c) => structuredClone(c)), scene: arena({ id: 'camp', label: 'Camp', w: 8, h: 8 }), projet: null }),
-    (r) => { journal.push(...lignesDuJournal(r)); if (r.refus) refus ??= r.refus; },
-  );
-  const rendre = (): Combatant[] => { const g = partie.etat().party.map((c) => structuredClone(c)); partie.fermer(); return g; };
-  pomper();
-  const offre = gesteDeSoins(partie.etat(), patient.id);
-  if (offre.refus) refus = offre.refus;
-  else envoyer(offre.geste.verbe, offre.geste.args);
-  pomper();
-  const brouillon = partie.etat().pendingHeal;
-  const verdict: VerdictDuSoin = refus || !brouillon
-    ? { refus: refus ?? journal[journal.length - 1] ?? `${patient.label} : rien à soigner.` }
-    : brouillon.healerId !== soigneur.id
-      ? { refus: `${groupe.find((c) => c.id === brouillon.healerId)?.label ?? brouillon.healerName} est meilleur·e en Guérison : à lui ou à elle de soigner.` }
-      : estOperation(brouillon.mode)
-        ? { refus: `Il ne reste à ${patient.label} qu’une opération, que le camp ne permet pas.` }
-        : { soigneur: brouillon.healerId, patient: brouillon.targetId, acte: brouillon.mode, cible: brouillon.target };
-  return { verdict, journal, jouerDansLaFenetre, pomper, rendre };
-}
-
-/** Le verdict de l'infirmerie du noyau sur le soin du `patient` par le `soigneur` (`ouvrirLeSoin`), sans jet. */
-export function verdictDuSoin(soigneur: Combatant, patient: Combatant): VerdictDuSoin {
-  const { verdict, rendre } = ouvrirLeSoin(soigneur, patient, 0);
-  rendre();
-  return verdict;
-}
-
-/** Le `soigneur` soigne le `patient` par l'infirmerie du noyau : le verdict d'`ouvrirLeSoin`, puis s'il retient l'acte
- *  `jetLancer('soins')` et `jetValider('soins')`. LDB 09 l.30 */
-export function soignerUnCompagnon(soigneur: Combatant, patient: Combatant, graine: number): IssueDuSoin {
-  const { verdict, journal, jouerDansLaFenetre, pomper, rendre } = ouvrirLeSoin(soigneur, patient, graine);
-  if ('refus' in verdict) return { groupe: rendre(), journal, ...verdict };
-  const duSoin = (verbe: 'lancer' | 'valider') => (g: GesteDuJeu) => g.flux === 'soins' && verbeDeJetDe(g.verbe) === verbe;
-  jouerDansLaFenetre(duSoin('lancer'));
-  jouerDansLaFenetre(duSoin('valider'));
-  pomper();
-  return { groupe: rendre(), journal, ...verdict };
+  const { envoyer, pomper, jouerDansLaFenetre } = piloterLaPartie(o, (r) => {
+    journal.push(...lignesDuJournal(r));
+    refus ??= r.refus;
+  });
+  const offre = gesteDeSoins(etat(), patient.id);
+  if (offre.refus) return { groupe: etat().party, journal, refus: offre.refus };
+  envoyer(offre.geste.verbe, offre.geste.args);
+  const soin = etat().pendingHeal;
+  if (!refus && soin && soin.healerId !== soigneur.id) envoyer(VERBE_DE_REGLAGE, ['soins', 'soigneur', soigneur.id]);
+  if (!refus && !etat().pendingHeal) refus = `${patient.label} : rien à soigner.`;
+  if (!refus) {
+    const duSoin = (verbe: 'lancer' | 'valider') => (g: GesteDuJeu) => g.flux === 'soins' && verbeDeJetDe(g.verbe) === verbe;
+    jouerDansLaFenetre(duSoin('lancer'));
+    jouerDansLaFenetre(duSoin('valider'));
+    pomper();
+  }
+  if (etat().medic) envoyer(VERBE_DE_SORTIE, ['infirmerie']);
+  return { groupe: etat().party, journal, ...(refus ? { refus } : verdict) };
 }
 
 /** Ce que le `soigneur` vise au soin du `patient` : la Guérison, la cible du Test que l'infirmerie du noyau retient
  *  (`verdictDuSoin`) et ses chances ; sinon le refus du noyau. */
-export function viseeDuSoin(soigneur: Combatant, patient: Combatant): Visee | { refus: string } {
-  const v = verdictDuSoin(soigneur, patient);
+export function viseeDuSoin(soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'party' | 'compagnies'>): Visee | { refus: string } {
+  const v = verdictDuSoin(soigneur, patient, monde);
   return 'refus' in v ? v : {
     competence: skills.find((s) => s.id === HEAL_SKILL)?.label ?? HEAL_SKILL,
     cible: v.cible,

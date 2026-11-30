@@ -13,8 +13,9 @@ import {
 export const ciblesLitterales = (cibles) => cibles.filter((cible) => !cible.includes('*'))
 
 /** Les dossiers hors de `src/` que le vérificateur de types résout pour un générateur : `scripts/gen-noyau-godot.mjs`
- *  lit `hotes/godot/pont/pont.ts`, qui importe `hotes/godot/asset`. Un export qui rejoue `GENERATORS` les porte. */
-export const LUS_PAR_LES_GENERATEURS = Object.freeze(['hotes/godot/pont', 'hotes/godot/asset'])
+ *  lit `hotes/godot/pont/pont.ts`, qui importe `hotes/godot/asset`. `scripts/gen-formats.mjs` lit le `format.ts` de chaque projet
+ *  et résout leurs imports de types. Un export qui rejoue `GENERATORS` les porte. */
+export const LUS_PAR_LES_GENERATEURS = Object.freeze(['hotes/godot/pont', 'hotes/godot/asset', 'projets'])
 
 /** La forme fermée d'une déclaration de générateur, commune au registre et au lanceur. */
 export function validerDeclaration(g) {
@@ -37,7 +38,7 @@ export function validerDeclaration(g) {
  *  suit (`valeursDAcquisition`). */
 export const GENERATORS = Object.freeze([
   { runner: 'node', script: 'scripts/gen-registry.mjs', targets: SORTIES_DU_REGISTRE },
-  { runner: 'node', script: 'scripts/gen-formats.mjs', targets: [SORTIE_DES_FORMATS] },
+  { runner: 'node', script: 'scripts/gen-formats.mjs', targets: [SORTIE_DES_FORMATS, 'projets/*/formats.generated.ts'] },
   { runner: 'node', script: 'scripts/gen-verbes.mjs', targets: [SORTIE_DES_VERBES, SORTIE_NOMS_DE_PARAMETRE] },
   { runner: 'node', script: 'scripts/gen-combattants-de-l-etat.mjs', targets: [SORTIE_COMBATTANTS_DE_L_ETAT] },
   { runner: 'node', script: 'scripts/gen-noyau-godot.mjs', targets: [SORTIE_NOYAU_GODOT] },

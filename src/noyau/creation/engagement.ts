@@ -13,23 +13,32 @@ import type { RosterEntry } from '../persistance/roster';
 import type { IdDePretire } from '../designations';
 import type { HorsDesignation } from '../actionsDuNoyau';
 import { decidingSeat, refusDeDecisionDeGroupe } from '../netOwnership';
-import { refusDEntree, refusDeComposerLeHeros, refusDeRecruter, type EtatDeLEntree } from '../partyFlow';
+import { applyEquip, designationDeCompetence, refusDEntree, refusDeComposerLeHeros, refusDeRecruter, type EtatDeLEntree } from '../partyFlow';
 import { buildHero, draftLevel, draftWealth, stepIds, validateStep, type CreatorDraft } from './brouillon';
 import { porterAuNiveau } from '../monde/planDuNiveau';
 import { careerLabelFor, findSpeciesById, pregens } from '../../data';
 import { idDuPretire, possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../data/pregens';
 import type { RNG } from '../../engine/dice';
 import { carriereActuelle } from '../../engine/pnjDeCarriere';
-import { armuresRapides, recomputeLoadout } from '../../engine/items';
+import { armuresRapides, isWearable, recomputeLoadout, type DotationResolue } from '../../engine/items';
+import type { RefDesignee } from '../../data/schemas/grammaire/ref';
+import { recevoirLesObjetsDuCatalogue } from '../remiseDObjets';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
+import { nomDe } from '../../engine/nom';
+
+/** La fiche de recrutement peut prévoir des spécialisations et des objets hors de sa dotation de création. */
+export type InitialisationDuRecrute = {
+  designations: { niveau: number; ref: RefDesignee }[];
+  dotations: DotationResolue[];
+};
 
 /** Ce qu'un siège engage au groupe : un brouillon de création, l'id du héros qu'il bâtit posé quand le roster du siège le
  *  garde (absent : un id neuf), l'id de son entrée de roster quand ce n'est pas le sien (`Combatant.idDeRoster`) et le
  *  niveau de sa carrière où il entre (absent : le premier) ; ou un pré-tiré par son id. Le noyau en bâtit le héros
  *  (`herosDeLEngagement`). */
 export type HerosEngage =
-  | { brouillon: HorsDesignation<CreatorDraft>; id?: HorsDesignation<string>; idDeRoster?: HorsDesignation<IdDeHerosDuRoster>; niveau?: number }
+  | { brouillon: HorsDesignation<CreatorDraft>; id?: HorsDesignation<string>; idDeRoster?: HorsDesignation<IdDeHerosDuRoster>; niveau?: number; initialisation?: HorsDesignation<InitialisationDuRecrute> }
   | { pretire: IdDePretire };
 
 /** La première étape invalide du brouillon `d` (`validateStep`) ; `null` s'il est complet. */
@@ -49,7 +58,7 @@ export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'co
   if (h.niveau !== undefined && !draftLevel(h.brouillon, h.niveau)) {
     return { refus: t('party.niveauHorsCarriere', { carriere: careerLabelFor({ career: h.brouillon.careerId }), niveau: h.niveau }) };
   }
-  const refusDuSiege = (h.niveau ?? 1) > 1 ? refusDeDecisionDeGroupe(s) : null;
+  const refusDuSiege = ((h.niveau ?? 1) > 1 || h.initialisation) ? refusDeDecisionDeGroupe(s) : null;
   if (refusDuSiege) return { refus: refusDuSiege };
   return { id: h.id };
 }
@@ -65,7 +74,20 @@ export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG
     recomputeLoadout(hero);
     return hero;
   }
-  const hero = porterAuNiveau(buildHero(h.brouillon, idNeuf, h.id), h.niveau ?? 1);
+  let hero = buildHero(h.brouillon, idNeuf, h.id);
+  for (const { niveau, ref } of h.initialisation?.designations ?? []) {
+    const verdict = designationDeCompetence(hero, niveau, ref);
+    if ('heros' in verdict) hero = verdict.heros;
+  }
+  hero = porterAuNiveau(hero, h.niveau ?? 1);
+  if (h.initialisation?.dotations.length) {
+    const remise = recevoirLesObjetsDuCatalogue(hero, h.initialisation.dotations, idNeuf);
+    hero = remise.heros;
+    for (const i of remise.objets) {
+      if (isWearable(i)) applyEquip({ items: hero.items ?? [], loadouts: hero.loadouts }, i.uid, true, nomDe(hero));
+    }
+    recomputeLoadout(hero);
+  }
   return h.idDeRoster ? { ...hero, idDeRoster: h.idDeRoster } : hero;
 }
 

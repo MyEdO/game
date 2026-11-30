@@ -16,8 +16,9 @@ import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { ecrireActeur } from './monde/combatants';
-import { effectifDeLaCompagnie, membreParId, type EtatDesCompagnies } from './compagnies';
+import { effectifDeLaCompagnie, membreParId, membresDeLaCompagnieDuGroupe, type EtatDesCompagnies } from './compagnies';
 import type { IdDeCompagnie } from './designations';
+import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import { t, type MsgKey } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -33,9 +34,13 @@ export function refusDeBourse(hero: Combatant, cout: Money, cle: MsgKey, params?
 
 /** Somme des bourses des héros — SEULE source d'un affichage d'argent agrégé (il n'y a pas de bourse
  *  de groupe : l'argent vit sur les héros). */
-export function partyMoneyTotal(get: Get<Jeu>): Money {
-  return totalDesBourses(get().party);
+export function partyMoneyTotal(get: Get<Jeu>, portee?: PorteeDeCotisation): Money {
+  return totalDesBourses(porteursDeLaCotisation(get(), portee));
 }
+
+/** Les porteurs que la cotisation peut solliciter, dans leur ordre de prélèvement. MyEdO/game#5251 */
+export const porteursDeLaCotisation = (s: EtatDesCompagnies, portee?: PorteeDeCotisation): Combatant[] =>
+  portee === 'compagnie' ? membresDeLaCompagnieDuGroupe(s) : s.party;
 
 /** Somme des bourses d'un groupe donné (forme PURE de `partyMoneyTotal`, pour un verdict sur un état). */
 export function totalDesBourses(party: Combatant[]): Money {
@@ -55,11 +60,13 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 }
 
 /** Ce que lit le `ConditionCtx` de scène. */
-export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats'>;
+export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats'> & Partial<Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>>;
 
 /** `condCtx` d'un état lu : forme PURE, pour un verdict sur un état. */
 export function conditionCtxDe(s: EtatDesConditions): ConditionCtx {
-  return conditionCtx({ flags: s.flags, gameTime: s.gameTime, party: s.party, money: totalDesBourses(s.party), etats: s.etats });
+  const ctx = conditionCtx({ flags: s.flags, gameTime: s.gameTime, party: s.party, money: totalDesBourses(s.party), etats: s.etats });
+  const porteurs = porteursDeLaCotisation({ ...s, compagnies: s.compagnies ?? [], compagnieDuGroupe: s.compagnieDuGroupe ?? null }, 'compagnie');
+  return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) } };
 }
 
 /** Ce qu'une somme paie (`motif`) et pour qui (`beneficiaires`, la part de chacun ; défaut : les payeurs). */
@@ -101,7 +108,7 @@ function ecrireBourses(
 
 /** Crédite la Bourse d'UN héros (atomique, jamais refusée — créditer ne peut pas échouer). */
 export function creditBourse(get: Get, set: Set, heroId: string, m: Money): void {
-  set((s) => ecrireBourses(s, get().forgerUnId, { [heroId]: (actuel) => moneyAdd(actuel, m) }));
+  set((s) => patchDuCredit(s, get().forgerUnId, { [heroId]: m }));
 }
 
 /** Débite la Bourse d'UN héros pour la dépense `depense` — refusé (aucune mutation) si insolvable. Renvoie le succès. */
@@ -139,31 +146,38 @@ export function payWithAllocation(
  *  coût des bourses (ORDRE du groupe, chaque héros jusqu'à son solde), ATOMIQUEMENT via `payWithAllocation`
  *  (l'allocation gloutonne est bâtie en cuivre par `toBrass`/`fromBrass`). Sans bénéficiaires, la dépense se
  *  répartit par tête sur les héros vivants du groupe (`perHead`). Renvoie le succès. */
-export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense): boolean {
-  if (!canAfford(partyMoneyTotal(get), cost)) return false;
-  let remaining = toBrass(cost);
+export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, portee?: PorteeDeCotisation): boolean {
+  const porteurs = porteursDeLaCotisation(get(), portee);
+  if (!canAfford(totalDesBourses(porteurs), cost)) return false;
+  return payWithAllocation(get, set, { debits: debitsDesPorteurs(porteurs, toBrass(cost)), motif: depense.motif,
+    beneficiaires: depense.beneficiaires ?? perHead(porteurs.filter((h) => !h.dead), cost) });
+}
+
+/** Répartit le débit dans l'ordre des porteurs jusqu'au montant, ou jusqu'à épuisement de leurs bourses. */
+function debitsDesPorteurs(porteurs: readonly Combatant[], aDebiter: number): Record<string, Money> {
+  let restant = aDebiter;
   const debits: Record<string, Money> = {};
-  for (const h of get().party) {
-    if (remaining <= 0) break;
-    const take = Math.min(remaining, toBrass(bourseOf(h)));
-    if (take > 0) {
-      debits[h.id] = fromBrass(take);
-      remaining -= take;
-    }
+  for (const h of porteurs) {
+    if (restant <= 0) break;
+    const part = Math.min(restant, toBrass(bourseOf(h)));
+    if (part <= 0) continue;
+    debits[h.id] = fromBrass(part);
+    restant -= part;
   }
-  return payWithAllocation(get, set, { debits, motif: depense.motif, beneficiaires: depense.beneficiaires ?? perHead(get().party.filter((h) => !h.dead), cost) });
+  return debits;
 }
 
 /** PAIEMENT EN OBJETS du groupe, miroir objet de `payFromGroup` : `nombre` unités du trapping `objet` prises dans les
  *  inventaires des héros, dans l'ORDRE du groupe, chacun jusqu'à son stock, TOUT ou RIEN : un stock court refuse, sans
  *  AUCUNE mutation. Rend la ligne que le journal en dit, le refus ou le paiement, l'objet nommé par la campagne
  *  (`objetDuNarratif`). */
-export function payerEnObjets(get: Get, set: Set, objet: string, nombre: number): string {
+export function payerEnObjets(get: Get, set: Set, objet: string, nombre: number, portee?: PorteeDeCotisation): string {
   const s = get();
+  const porteurs = porteursDeLaCotisation(s, portee);
   const item = giveTrappingLabel({ objet: { id: objet } }, objetDuNarratif(s.campaignNarratif));
-  const stock = unitesDuTrapping(s.party, objet);
+  const stock = unitesDuTrapping(porteurs, objet);
   if (stock < nombre) return t('eff.paiementEnObjetsRefuse', { item, n: nombre, stock });
-  const prises = prisesDuTrapping(s.party, objet, nombre);
+  const prises = prisesDuTrapping(porteurs, objet, nombre);
   set((etat) => ecrireActeur(etat, Object.keys(prises), (h) => {
     const porteur = structuredClone(h);
     retirerLesUnites(porteur, prises[h.id]!);
@@ -175,38 +189,33 @@ export function payerEnObjets(get: Get, set: Set, objet: string, nombre: number)
 /** DRAINE le groupe pour une PERTE SCRIPTÉE (`giveMoney` négatif) — GLOUTON PLAFONNÉ, miroir de
  *  `payFromGroup` mais jamais tout-ou-rien : une perte supérieure au total du groupe vide TOUTES les
  *  bourses (jusqu'à 0) au lieu d'être esquivée. Prend `min(cost, total)`, dans l'ORDRE du groupe. */
-export function drainGroup(get: Get, set: Set, cost: Money): void {
-  let remaining = Math.min(toBrass(cost), toBrass(partyMoneyTotal(get)));
-  if (remaining <= 0) return;
-  const debits: Record<string, Money> = {};
-  for (const h of get().party) {
-    if (remaining <= 0) break;
-    const take = Math.min(remaining, toBrass(bourseOf(h)));
-    if (take > 0) {
-      debits[h.id] = fromBrass(take);
-      remaining -= take;
-    }
-  }
-  payWithAllocation(get, set, { debits, motif: 'perte' });
+export function drainGroup(get: Get, set: Set, cost: Money, portee?: PorteeDeCotisation): void {
+  const debits = debitsDesPorteurs(porteursDeLaCotisation(get(), portee), toBrass(cost));
+  if (Object.keys(debits).length) payWithAllocation(get, set, { debits, motif: 'perte' });
 }
 
 /** MOUVEMENT de la BOURSE DU GROUPE de `brass` sous de cuivre, sans bénéficiaire unique : un gain se répartit
  *  par tête (`distributeCredit`), une perte se draine (`drainGroup`, plafonnée). Couture unique de l'Effet
  *  `giveMoney` et de l'op `money` à `groupe`. */
-export function mouvementDeLaBourseDuGroupe(get: Get, set: Set, brass: number): void {
-  if (brass > 0) distributeCredit(get, set, fromBrass(brass));
-  else if (brass < 0) drainGroup(get, set, fromBrass(-brass));
+export function mouvementDeLaBourseDuGroupe(get: Get, set: Set, brass: number, portee?: PorteeDeCotisation): void {
+  if (brass > 0) {
+    const montant = fromBrass(brass);
+    distributeCredit(get, set, montant, perHead(porteursDeLaCotisation(get(), portee), montant));
+  } else if (brass < 0) drainGroup(get, set, fromBrass(-brass), portee);
 }
 
 /** Crédite une somme, répartie par `allocation` (héros→montant) — défaut : PAR TÊTE (`perHead`), reste
  *  au doyen. Miroir crédit de `payWithAllocation`. Un remboursement (`rembourse`) retire la dépense remboursée du
  *  train de vie de ses bénéficiaires. No-op si le groupe est vide. */
 export function distributeCredit(get: Get, set: Set, m: Money, allocation?: Record<string, Money>, rembourse?: Required<Depense>): void {
-  const party = get().party;
-  if (!party.length) return;
-  const alloc = allocation ?? perHead(party, m);
+  const alloc = allocation ?? perHead(get().party, m);
+  if (!Object.keys(alloc).length) return;
+  set((s) => patchDuCredit(s, get().forgerUnId, alloc, rembourse));
+}
+
+export function patchDuCredit(s: Jeu, idNeuf: FabriqueDId, allocation: Record<string, Money>, rembourse?: Required<Depense>): ReturnType<typeof ecrireBourses> {
   const compte = rembourse && { ...rembourse, sens: -1 as const };
-  set((s) => ecrireBourses(s, get().forgerUnId, Object.fromEntries(Object.entries(alloc).map(([id, m]) => [id, (actuel: Money) => moneyAdd(actuel, m)])), compte));
+  return ecrireBourses(s, idNeuf, Object.fromEntries(Object.entries(allocation).map(([id, m]) => [id, (actuel: Money) => moneyAdd(actuel, m)])), compte);
 }
 
 /** Allocation « un seul payeur » (achat personnel) — utilitaire pour `payWithAllocation`. */

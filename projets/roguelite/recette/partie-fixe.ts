@@ -1,24 +1,23 @@
-// Une partie fixe pour les instantanés : graine 42, bourse de 900 CO posée sans déplacer le tirage de la partie neuve,
-// bâtiments au premier palier, PX à dépenser, une séquelle ; une partie en cours, sans tutoriel.
-// Usage : npx tsx projets/roguelite/recette/partie-fixe.ts > fixe.json
+// Partie fixe de la recette, produite par la même SaveGame que l'hôte.
 import * as J from '../src/jeu';
 import { poserLaBourse } from '../src/jeu/bourse.testkit';
-import { poserLesReglesDuRoguelite } from '../src/noyau';
+import { auComptoir } from '../src/jeu/outils';
+import { opsSurUnMembre, sauvegarderLaPartieDuRoguelite, TROPHEE } from '../src/noyau';
+import { CLE_DE_LA_SAUVEGARDE } from '../src/sauvegarde';
 
-/** La partie fixe des instantanés. */
-function partieFixe(): J.Etat {
+function partieFixe() {
   const e = J.nouvellePartie(42);
-  const graine = e.graine;
-  poserLaBourse(e, 900);
-  e.graine = graine;
-  e.trophees = 5;
-  for (const k of Object.keys(e.batiments) as J.IdBatiment[]) e.batiments[k] = 1;
-  for (const h of e.roster) h.c.xp = 400;
-  e.tutoriel = null;
-  return e;
+  try {
+    poserLaBourse(e, 900);
+    auComptoir(e, opsSurUnMembre(e.roster[0].c.id, [{ op: 'giveTrapping', objet: { id: TROPHEE }, count: 5 }]));
+    e.modifierContenu((contenu) => {
+      for (const k of Object.keys(contenu.batiments) as J.IdBatiment[]) contenu.batiments[k] = 1;
+      contenu.tutoriel = null;
+    });
+    const save = sauvegarderLaPartieDuRoguelite(e.session, '2026-11-30T00:00:00.000Z');
+    for (const h of save.data.party) h.xp = 400;
+    return { cle: CLE_DE_LA_SAUVEGARDE, save };
+  } finally { e.session.partie.fermer(); }
 }
 
-if (import.meta.main) {
-  poserLesReglesDuRoguelite();
-  process.stdout.write(JSON.stringify(partieFixe()));
-}
+if (import.meta.main) process.stdout.write(JSON.stringify(partieFixe()));

@@ -2,7 +2,7 @@
 // erreur de page, l'ordre garde les héros à terre, Échap mène à l'issue avant de fermer. Captures en cours de combat,
 // un héros à terre si possible, à 1280 × 720 et 1920 × 1080.
 // Usage : node projets/roguelite/recette/rejeu.mjs <dossier-des-captures> <partie-fixe.json>
-import { CAPTURES, erreurs, lancer, page, recharger, surLaPartieFixe } from './commun.mjs';
+import { CAPTURES, erreurs, lancer, page, recharger, surLaPartieFixe, contenu } from './commun.mjs';
 
 const fixe = surLaPartieFixe();
 const b = await lancer();
@@ -12,7 +12,7 @@ for (const [l, h] of [[1280, 720], [1920, 1080]]) {
   let p = await page(b, [l, h], fixe);
   for (const a of ['ouvrir-depart', 'preparer', 'partir']) await p.evaluate((x) => document.querySelector(`[data-a="${x}"]`).click(), a);
   p = await recharger(p, (e) => {
-    const s = e.expedition.salles[e.expedition.index];
+    const s = contenu(e).expedition.salles[contenu(e).expedition.index];
     s.type = 'combat';
     s.ennemis = ['orc', 'orc', 'gobelin', 'gobelin', 'gobelin', 'chamane-gobelin-des-forets'];
   }, '[data-a="avancer"]');

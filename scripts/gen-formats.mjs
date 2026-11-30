@@ -19,6 +19,8 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { libererSessions, repoProgram } from './guards/lib/tsProgram.mjs'
+import { listerEntrees } from './guards/lib/lister.mjs'
+import { porteDeTousLesProjets } from './guards/lib/porteDesProjets.mjs'
 import { lancerDepuisCLI } from './docs/lib/ecriture-derives.mjs'
 
 const require = createRequire(import.meta.url)
@@ -36,6 +38,19 @@ export const RACINES = [
   { constante: 'FORMAT_EXPORT_HEROS', module: 'src/noyau/persistance/roster.ts', type: 'ExportDeHeros' },
   { constante: 'FORMAT_CALQUES', module: 'src/noyau/edition/calque.ts', type: 'CalquesStockes' },
 ]
+
+/** Chaque projet déclare sa racine `ContenuDuProjet` dans son `format.ts`. MyEdO/game#5251 */
+function racinesDesProjets() {
+  const projets = path.join(RACINE_DU_DEPOT, 'projets')
+  return listerEntrees(projets, { porte: porteDeTousLesProjets }).entrees
+    .filter((d) => d.nature === 'directory').map((d) => `projets/${d.nom}`).sort()
+    .flatMap((dossier) => {
+      const module = `${dossier}/format.ts`
+      return listerEntrees(path.join(RACINE_DU_DEPOT, dossier), { porte: porteDeTousLesProjets }).entrees.some((e) => e.nom === 'format.ts' && e.nature === 'file') ? [{
+        sortie: `${dossier}/formats.generated.ts`, constante: 'FORMAT_CONTENU', module, type: 'ContenuDuProjet',
+      }] : []
+    })
+}
 
 /** Fichier virtuel qui nomme chaque racine (`R<i>`), ajouté au programme du dépôt. */
 const SONDE = 'src/__formats_sonde.ts'
@@ -174,7 +189,7 @@ export class FormatNonDerivable extends Error {
  * alias de sonde ajoutés à ceux des `racines`. REND `lire({ checker, alias })`, `alias` = nom → déclaration.
  */
 function dansLeProgramme({ racineDuDepot = RACINE_DU_DEPOT, racines = RACINES, recouvrement = {}, avant = [], extra = '' }, lire) {
-  const prog = repoProgram(racineDuDepot, (_, cle) => [...avant.map((f) => `${cle}/${f}`), `${cle}/${SONDE}`], { [SONDE]: texteDeSonde(racines) + extra, ...recouvrement })
+  const prog = repoProgram(racineDuDepot, (_, cle) => [...avant.map((f) => `${cle}/${f}`), `${cle}/${SONDE}`], { [SONDE]: texteDeSonde(racines) + extra, ...recouvrement }, {}, { porte: porteDeTousLesProjets })
   const erreurs = []
   try {
     const { checker, program } = prog
@@ -215,23 +230,32 @@ export function defsDeSequence(options = {}) {
   })
 }
 
-/** Contrat `rendre()` de `GENERATORS` (scripts/docs/build-all.mjs) : cible → texte, sans écrire. */
-export function rendre() {
-  return new Map([[SORTIE, texteDeSortie(calculerFormats())]])
+/** Les formats regroupés par cible, calculés par le même programme de types. */
+function formatsParSortie() {
+  const projets = racinesDesProjets()
+  const formats = calculerFormats({ racines: [...RACINES, ...projets] })
+  return new Map([[SORTIE, formats.slice(0, RACINES.length)],
+    ...projets.map(({ sortie }, i) => [sortie, [formats[RACINES.length + i]]])])
 }
 
 const texteDeSortie = (formats) =>
   `// GÉNÉRÉ par scripts/gen-formats.mjs (#2404) — jamais édité, jamais commité.\n`
   + formats.map((e) => `export const ${e.constante} = '${e.format}';\n`).join('')
 
+/** Contrat `rendre()` de `GENERATORS` (scripts/docs/build-all.mjs) : cible → texte, sans écrire. */
+export function rendre() {
+  return new Map([...formatsParSortie()].map(([sortie, formats]) => [sortie, texteDeSortie(formats)]))
+}
+
 export function* produire() {
-  const formats = calculerFormats()
-  for (const e of formats) console.log(`gen-formats — ${e.constante} = ${e.format} (${e.noeuds} nœuds)`)
-  yield {
-    out: texteDeSortie(formats),
-    path: SORTIE,
-    staleMsg: `gen-formats — ${SORTIE} est PÉRIMÉ (diverge des types persistés).`,
-    rerunMsg: '  → relancer `npm run gen`.',
+  for (const [sortie, formats] of formatsParSortie()) {
+    for (const e of formats) console.log(`gen-formats — ${e.constante} = ${e.format} (${e.noeuds} nœuds)`)
+    yield {
+      out: texteDeSortie(formats),
+      path: sortie,
+      staleMsg: `gen-formats — ${sortie} est PÉRIMÉ (diverge des types persistés).`,
+      rerunMsg: '  → relancer `npm run gen`.',
+    }
   }
 }
 

@@ -1,3 +1,4 @@
+export type { InitialisationDuRecrute } from './creation/engagement';
 /**
  * LA SURFACE DU NOYAU (#2817 D9) pour un hôte qui n'est pas le web : la partie et les événements de ses appels, les types de l'état et de
  * l'intention, et les lecteurs de sa vue (#2898) : le tour, les offres du registre, la fenêtre ouverte, ses jets,
@@ -7,12 +8,22 @@
  * (`murs/reexportation`, `scripts/guards/lib/couchesLint.mjs`).
  */
 export * from './vocabulaireDesModeles';
-export { creerPartie, type Partie, type Intention, type EntreesDeLaPartie, type ResultatDeLAppel, type Evenement, type LigneDuJournal } from './partie';
+export {
+  creerPartie,
+  refusDeRenouvelerLeReposDuLieu,
+  type Partie,
+  type Intention,
+  type EntreesDeLaPartie,
+  type ResultatDeLAppel,
+  type Evenement,
+  type LigneDuJournal,
+} from './partie';
 export { EVT, type ChargeDAttaque, type TestJete } from './bus';
-export { lancementDuProjet, type LancementDeScenario } from './lancementDeScenario';
+export { lancementDuProjet, type EntreeEnScene, type LancementDeScenario } from './lancementDeScenario';
 export { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
 export { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
 export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
+export { effectifDeLaCompagnie, membreParId, membresDeLaCompagnieDuGroupe, placeDuHeros, reserveDuGroupe } from './compagnies';
 export type { JeuDuNoyau } from './machinerieDuNoyau';
 export type { Get } from './flowTypes';
 export type { Jeton } from './plateforme';
@@ -33,6 +44,7 @@ export { nomDeSource, type Applique, type DureeDEtat, type FaitApplique, type Fa
 export { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
 export {
+  campaignStart,
   dayIndex,
   dayPhase,
   formatImperial,
@@ -548,7 +560,9 @@ export {
   gesteDAchatDuSort,
   partieEnCours,
   refusDeLancer,
+  refusDeMettreEnReserve,
   refusDeRenvoyer,
+  refusEmplacementDeMain,
   simulerAchatsDeProgression,
 } from './partyFlow';
 export { buildHero, especesOffertes, type CreatorDraft } from './creation/brouillon';
@@ -595,6 +609,6 @@ export {
 } from './persistance/bibliotheque';
 export { ProjetRefuse, documentDeProjet, lieuDuGroupe, nomDuPoi, placeServices, type ProjectDoc } from './worldMap';
 export { refusDeConsommer } from './consumableFlow';
-export { estOperation } from './acteDeSoin';
+export { brouillonTenu, estOperation, refusDuPatient } from './acteDeSoin';
 export type { DoctrineId } from './monde/ai';
 export type { Catalogue } from '../data/schemas/catalogue/catalogue';
