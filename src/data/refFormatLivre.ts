@@ -1,46 +1,29 @@
 /**
- * PORTE UNIQUE du FORMAT LIVRE d'une référence de statbloc — « Compétence (Spéc) Valeur »,
- * « Talent (Spéc) Niveau », « Trait (Argument) Indice » : le RENDU vit dans `src/data`
- * (`skillRefLabel`/`talentRefLabel`) et dans `formatTrait` (`engine/traits/dispatch.ts`), le PARSE
- * INVERSE vit ici. Round-trips verrouillés par `statblock-skillref-roundtrip.test.ts` et
- * `label-logic-guard.test.ts` (`ALLER_RETOUR`).
- *
- * Consommateurs : les éditeurs de statbloc (`StatblockEditor`, atelier du Codex `CodexEdit`,
- * `StructFields`, `OptionalTraitsPicker`), l'éditeur d'op (`GameOpEditor`) et celui d'arme (`WeaponField`,
- * « Qualité Indice », inverse de `qualityRefLabel`). `spec` rend un `id` dès
- * qu'elle en RÉSOUT un — d'abord au catalogue de l'entrée, sinon au registre partagé (`specIdOf`) ; sur
- * un domaine à spécialisations OUVERTES, le verbatim saisi est conservé en dernier ressort
- * (« Savoir (Zorglub) » persiste « Zorglub »), faute d'id à désigner. Doctrine « toute LOGIQUE est
- * keyée par id STABLE » (AGENTS.md).
+ * Lecture d'une saisie au format livre pour l'atelier du Codex. La saisie produit une référence
+ * de statbloc avec l'identifiant que désigne le catalogue passé.
  */
-import {
-  byId,
-  caracDuSigle,
-  findSkill,
-  findTalent,
-  findTalentById,
-  findTraitById,
-  qualityIdByLabel,
-  specCatalogOf,
-  specIdByLabel,
-  specLabel,
-  traitIdByLabel,
-  emplacementsDesPiecesDuCatalogue,
-  type SkillRef,
-  type TalentRef,
-  type TraitData,
-} from './index';
-import { ARG_JOKER, traitAdmet } from './schemas/grammaire/reference';
-import { specAuCatalogue } from './schemas/catalogue/ids';
-import type { Catalogue } from './schemas/catalogue/catalogue';
-import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { slugId } from './schemas/slug';
-import { parseStatEntry } from '../engine/statEntry';
 import { classerParenthese, lireMatiere } from '../engine/classementDeTrait';
-import type { TraitPose } from './schemas/grammaire/reference';
+import { parseStatEntry } from '../engine/statEntry';
+import { DIFFICULTY_NAMES, type Difficulty, type QualityInstance } from '../engine/types';
 import { t } from '../i18n';
 import { norm } from '../lib/normalize';
-import { DIFFICULTY_NAMES, type Difficulty, type QualityInstance } from '../engine/types';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { ARG_JOKER, traitAdmet, type TraitPose } from './schemas/grammaire/reference';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from './schemas/catalogue/catalogue';
+import {
+  caracDuSigle,
+  emplacementsDesPiecesDuCatalogue,
+  skillIdByLabel,
+  talentIdByLabel,
+  qualityIdByLabel,
+  specDeRefByLabel,
+  specIdByLabel,
+  traitIdByLabel,
+  type SkillRef,
+  type TalentRef,
+} from './index';
+
+type TraitData = EntreeDuDataset<'traits'>;
 
 /** Saisie « (Au choix) » : un EMPLACEMENT, jamais une spécialisation (#1548). Le mot lu est celui que
  *  l'affichage compose (`ref.motAuChoix`, `choixLabel`). */
@@ -55,21 +38,8 @@ function branchesOu(arg: string): string[] {
   return arg.split(new RegExp(`\\s+${liant}\\s+`, 'i')).map((x) => x.trim());
 }
 
-/**
- * Libellé FR d'une spécialisation → son `id`. Deux étages, car ce qui est ÉNUMÉRABLE (`specCatalogOf`)
- * est un SOUS-ENSEMBLE de ce qui est DÉSIGNÉ (`specAuCatalogue`) quand la def désigne une `specsSource` :
- * (1) l'entrée du catalogue dont le libellé est ce texte ; (2) sinon le slug du texte, s'il RÉSOUT au
- * registre partagé — un statbloc RAW porte des spécs réelles hors du pool joueur (Focalisation
- * « Magie des mers de Triton »). Verbatim en dernier ressort : domaine OUVERT, spéc libre saisie par
- * l'auteur (`LDB 09 l.40`).
- */
-function specIdOf(ds: 'skills' | 'talents', refId: string, label: string, cat: Catalogue): string {
-  const def = ds === 'skills' ? byId('skill', refId) : findTalentById(refId);
-  if (!def) return label;
-  const auCatalogue = specCatalogOf(def).find((id) => specLabel(ds, refId, id) === label);
-  if (auCatalogue) return auCatalogue;
-  const candidat = slugId(label);
-  return specAuCatalogue(ds === 'skills' ? 'skill' : 'talent', refId, candidat, cat) ? candidat : label;
+function specIdOf(label: string, ds: 'skills' | 'talents', refId: string, cat: Catalogue): string {
+  return specDeRefByLabel(label, ds, refId, cat);
 }
 
 /** Parse une saisie « Compétence (Spéc) Valeur » → `SkillRef` (forme unique `{id, spec?|choix?, value}`).
@@ -77,14 +47,14 @@ function specIdOf(ds: 'skills' | 'talents', refId: string, label: string, cat: C
  *  une spéc concrète revient à son `id` (le round-trip d'édition passe par le libellé d'affichage). */
 export function parseSkillRef(text: string, cat: Catalogue = catalogueDuProcessus()): SkillRef {
   const p = parseStatEntry(text);
-  const id = findSkill(p.name)?.id ?? slugId(p.name);
+  const id = skillIdByLabel(p.name, cat);
   const value = p.indice ?? 0;
   const arg = p.arg?.trim();
   if (!arg) return { id, value };
   if (saisieAuChoix(arg)) return { id, choix: true, value };
   const branches = branchesOu(arg);
-  if (branches.length > 1) return { id, choix: branches.map((x) => specIdOf('skills', id, x, cat)), value };
-  return { id, spec: specIdOf('skills', id, arg, cat), value };
+  if (branches.length > 1) return { id, choix: branches.map((x) => specIdOf(x, 'skills', id, cat)), value };
+  return { id, spec: specIdOf(arg, 'skills', id, cat), value };
 }
 
 /** Parse une saisie « Talent (Spéc) Niveau » → `TalentRef` (id stable + spec en id + `times` ≥2).
@@ -92,36 +62,36 @@ export function parseSkillRef(text: string, cat: Catalogue = catalogueDuProcessu
  *  survivent à l'aller-retour d'édition — un niveau absent vaut 1 (jamais écrit). */
 export function parseTalentRef(text: string, cat: Catalogue = catalogueDuProcessus()): TalentRef {
   const p = parseStatEntry(text);
-  const id = findTalent(p.name)?.id ?? slugId(p.name);
+  const id = talentIdByLabel(p.name, cat);
   const arg = p.arg?.trim();
   return {
     id,
-    ...(arg ? { spec: specIdOf('talents', id, arg, cat) } : {}),
+    ...(arg ? { spec: specIdOf(arg, 'talents', id, cat) } : {}),
     ...(p.indice != null && p.indice > 1 ? { times: p.indice } : {}),
   };
 }
 
 /** Nom de Trait SAISI → son `id` (`traitIdByLabel`, casse ignorée) ; inconnu du registre → slug du
  *  texte (« Arme », « Griffes »). */
-function idDeTraitSaisi(nom: string): string {
-  return traitIdByLabel(nom) ?? slugId(nom);
+function idDeTraitSaisi(nom: string, cat: Catalogue): string {
+  return traitIdByLabel(nom, cat);
 }
 
 /** Argument SAISI d'un Trait à registre (`specsSource`) : le libellé d'une entrée du registre revient
  *  à son id (`specIdByLabel`) ; un joker ou un texte libre reste verbatim. Sans registre, le texte est
  *  l'argument. Une saisie est UNE spécialisation : une liste jointe reste verbatim, et le schéma
  *  d'instance la refuse sur un registre fermé. */
-function argDeTraitSaisi(def: TraitData | undefined, texte: string): string {
+function argDeTraitSaisi(def: TraitData | undefined, texte: string, cat: Catalogue): string {
   const source = def?.specsSource;
   if (!source || ARG_JOKER.test(texte.trim())) return texte;
-  return specIdByLabel(texte, source) ?? texte.trim();
+  return specIdByLabel(texte, source, cat) ?? texte.trim();
 }
 
 /** Une parenthèse qui nomme un Trait du registre (« Venin », « Venin (Complexe) »). */
-const nommeUnTrait = (texte: string): boolean => !!findTraitById(idDeTraitSaisi(parseStatEntry(texte).name));
+const nommeUnTrait = (texte: string, cat: Catalogue): boolean =>
+  !!entreeDe('traits', idDeTraitSaisi(parseStatEntry(texte).name, cat), cat);
 
-/** « Poison, Difficulté Difficile (–20) » → l'Aspect et la Difficulté qui le suit (MDG 16 l.226) ; un texte
- *  sans Difficulté reconnue reste l'Aspect. */
+/** MDG 16 l.226 */
 function aspectEtDifficulte(texte: string): { aspect?: string; difficulte?: Difficulty } {
   const m = /^(?:(.*?),\s*)?Difficulté\s+(.+)$/i.exec(texte.trim());
   const nom = m ? norm(m[2].replace(/\s*\(.*\)\s*$/, '')) : undefined;
@@ -135,20 +105,18 @@ function aspectEtDifficulte(texte: string): { aspect?: string; difficulte?: Diff
  *  compte, portée). Inverse de `formatTrait`. */
 export function parseTraitInstance(text: string, cat: Catalogue = catalogueDuProcessus()): TraitPose {
   const p = parseStatEntry(text);
-  const trait: TraitPose = { id: idDeTraitSaisi(p.name) };
-  const def = findTraitById(trait.id);
+  const trait: TraitPose = { id: idDeTraitSaisi(p.name, cat) };
+  const def = entreeDe('traits', trait.id, cat);
   const value = p.bonus ?? p.indice;
-  // Sur un Trait d'attaque, une parenthèse qui nomme un Trait en est un Trait conféré (ZI 03 l.75, l.77).
+  // ZI 03 l.75, l.77
   const groupes = [p.arg, ...(p.suites ?? [])].filter((g): g is string => g != null);
-  const conferes = traitAdmet(trait.id, 'confere', cat) ? groupes.filter(nommeUnTrait) : [];
-  // La parenthèse d'un Trait à Indice imprimé se classe (`classerParenthese`) ; celle d'un Trait qui admet
-  // l'Indice par Localisation peut désigner des Localisations ou des pièces du catalogue.
-  const pieces = traitAdmet(trait.id, 'parLocalisation', cat) ? emplacementsDesPiecesDuCatalogue() : undefined;
+  const conferes = traitAdmet(trait.id, 'confere', cat) ? groupes.filter((g) => nommeUnTrait(g, cat)) : [];
+  const pieces = traitAdmet(trait.id, 'parLocalisation', cat) ? emplacementsDesPiecesDuCatalogue(cat) : undefined;
   let aspect: string | undefined;
   if (value != null) trait.value = value;
   if (p.plage) trait.plage = p.plage;
   for (const g of groupes.filter((x) => !conferes.includes(x))) {
-    const classe = p.plage == null && def?.indice ? classerParenthese(g, { indice: value, pieces, caracs: caracDuSigle }) : undefined;
+    const classe = p.plage == null && def?.indice ? classerParenthese(g, { indice: value, pieces, caracs: (sigle) => caracDuSigle(sigle, cat) }) : undefined;
     if (!classe) aspect ??= g;
     else if ('plage' in classe) trait.plage = classe.plage;
     else if ('parLocalisation' in classe) {
@@ -160,11 +128,11 @@ export function parseTraitInstance(text: string, cat: Catalogue = catalogueDuPro
       trait.value = classe.indice;
     }
   }
-  // La matière de l'Armure se lit à ses pièces (leur Groupe) ou à son Aspect. LDB 63 l.41-58 ; LDB 85 l.39
+  // LDB 63 l.41-58 ; LDB 85 l.39
   const matiere = traitAdmet(trait.id, 'matiere', cat) ? groupes.filter((x) => !conferes.includes(x)).map((g) => lireMatiere(g, { indice: value, pieces })).find((m) => m !== undefined) : undefined;
   if (matiere) trait.matiere = matiere;
   const lu = aspect != null && traitAdmet(trait.id, 'difficulte', cat) ? aspectEtDifficulte(aspect) : { aspect };
-  if (lu.aspect != null) trait.arg = argDeTraitSaisi(def, lu.aspect);
+  if (lu.aspect != null) trait.arg = argDeTraitSaisi(def, lu.aspect, cat);
   if (lu.difficulte) trait.difficulte = lu.difficulte;
   if (conferes.length) trait.confere = conferes.map((c) => parseTraitInstance(c, cat));
   if (p.count != null) trait.count = p.count;
@@ -172,28 +140,24 @@ export function parseTraitInstance(text: string, cat: Catalogue = catalogueDuPro
   return trait;
 }
 
-/** Sépare un éventuel Indice de fin (« X 3 » / « X (3) » / « X (1A) ») du libellé. L'UNITÉ qui suit la valeur
- *  (`QualityData.indice.unite`, rendue par `qualityRefLabel`, `AA 08 l.136` « Taillade (1A) ») est absorbée :
- *  sans ça, un aller-retour prose→structure perdrait l'Indice de Taillade. Une majoration (« X +1 », munition seule,
- *  #4346) n'est pas un Indice : le libellé reste entier, et `parseQuality` la refuse. */
+/** AA 08 l.136 */
 export function splitIndice(raw: string): { label: string; indice?: number } {
   const m = raw.trim().match(/^(.*?[^\s+])\s*\(?(\d+)\s*[A-Za-zÀ-ÿ]*\)?\s*$/);
   if (m && m[2] != null && m[1].trim()) return { label: m[1].trim(), indice: parseInt(m[2], 10) };
   return { label: raw.trim() };
 }
 
-/** Parse une saisie « Qualité Indice » (« Solide 3 », « précise ») → son id stable et son Indice, ou `null` si
- *  aucune qualité ne porte ce libellé (`qualityIdByLabel`, casse ignorée, ou l'id lui-même). */
-export function parseQuality(raw: string): { id: string; indice?: number } | null {
+/** Parse une saisie « Qualité Indice » en id stable et Indice, ou rend `null` si le libellé ne se résout pas. */
+export function parseQuality(raw: string, cat: Catalogue = catalogueDuProcessus()): { id: string; indice?: number } | null {
   const { label, indice } = splitIndice(raw);
-  const id = qualityIdByLabel(label);
+  const id = qualityIdByLabel(label, cat);
   return id ? { id, indice } : null;
 }
 
 /** Parse une saisie « Qualité Indice » → `QualityInstance` (`{ id, value? }`), ou `null` si inconnue. Inverse de
  *  `qualityRefLabel`. */
-export function parseQualityInstance(raw: string): QualityInstance | null {
-  const p = parseQuality(raw);
+export function parseQualityInstance(raw: string, cat: Catalogue = catalogueDuProcessus()): QualityInstance | null {
+  const p = parseQuality(raw, cat);
   if (!p) return null;
   return p.indice != null ? { id: p.id, value: p.indice } : { id: p.id };
 }
