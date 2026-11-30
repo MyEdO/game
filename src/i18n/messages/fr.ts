@@ -3127,6 +3127,15 @@ export const fr = {
   'carte.refus.enCombat': 'Pas de carte du monde en combat.',
   'carte.refus.sansCarte': 'Aucune carte du monde dans cette partie.',
   'combat.refus.rencontreInconnue': 'Rencontre « {id} » introuvable dans cette scène.',
+  'combat.refus.adversaireAttendu': 'La rencontre « {id} » attend une compagnie adverse, nommée au lancement.',
+  'combat.refus.adversaireSansEmplacement': 'La rencontre « {id} » n’a pas d’emplacement adverse : aucune compagnie ne peut l’y tenir.',
+  'combat.refus.compagnieInconnue': 'Compagnie « {id} » inconnue.',
+  'combat.refus.compagnieDuGroupe': 'La compagnie « {id} » est celle du groupe : elle ne tient pas le camp adverse.',
+  'combat.refus.adversaireVide': 'La compagnie adverse n’engage aucun membre.',
+  'combat.refus.adversaireTropNombreux': 'La compagnie adverse engage {n} membres, plus que la taille du groupe ({max}).',
+  'combat.refus.membreHorsReserve': '« {id} » n’est pas dans la réserve de la compagnie « {compagnie} ».',
+  'combat.refus.membreEnDouble': '{name} est engagé deux fois.',
+  'combat.refus.membreMort': '{name} est mort : il ne combat pas.',
   'mf.marchandAbsent': 'Aucun marchand « {id} » dans cette scène.',
 
   // ── #1318 V8c₂ — STORE (`store.*`) : les lignes de journal des actions du jeu et du store

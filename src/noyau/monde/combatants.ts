@@ -16,6 +16,7 @@ import type { BattleState, Jeu } from '../etat';
 import type { Dir8 } from '../../geometry/dir8';
 import type { Pt } from './path';
 import { tablesPosees } from '../tablesPosees';
+import { herosPlaces } from '../compagnies';
 import { ecrireLesBlessuresDeLaBete } from '../../engine/possession';
 
 /** Le report de fin de rencontre est-il fait (`battle.over`, posé après `finalizeBattle`) ? #4860 */
@@ -24,15 +25,17 @@ export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
 }
 
 /** Les combattants où se cherche un acteur, choisis par l'état : la file de combat ; après le report
- *  (`apresLeReport`), le groupe et les combattants de la file hors du groupe (par id) ; hors combat, le groupe, les
- *  combattants de la série d'attaques subies (`combattantsDeLaSerie`) et le PNJ de scène qui incante (`pnjHeberge`). Le
- *  pool de tous les lecteurs de héros ; `porteurParId` y ajoute les héros hors de la file. #4860 */
-export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'serieSubie' | 'pnjHeberge'>>): readonly Combatant[] {
+ *  (`apresLeReport`), les héros placés (`herosPlaces` : le groupe, puis les réserves, #5252) et les combattants de la
+ *  file hors d'eux (par id) ; hors combat, le groupe, les combattants de la série d'attaques subies
+ *  (`combattantsDeLaSerie`) et le PNJ de scène qui incante (`pnjHeberge`). Le pool de tous les lecteurs de héros ;
+ *  `porteurParId` y ajoute les héros hors de la file. #4860 */
+export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'serieSubie' | 'pnjHeberge'>>): readonly Combatant[] {
   const party = s.party ?? [];
   if (!s.battle) return [...party, ...combattantsDeLaSerie(s), ...(s.pnjHeberge ? [s.pnjHeberge.combattant] : [])];
   if (!s.battle.over) return s.battle.combatants;
-  const groupe = new Set(party.map((h) => h.id));
-  return [...party, ...s.battle.combatants.filter((c) => !groupe.has(c.id))];
+  const places = herosPlaces({ party, compagnies: s.compagnies ?? [] });
+  const ids = new Set(places.map((h) => h.id));
+  return [...places, ...s.battle.combatants.filter((c) => !ids.has(c.id))];
 }
 
 /** Acteur d'une action joueur résolu dans le bon ensemble (`acteursEnJeu`). */

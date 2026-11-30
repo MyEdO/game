@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isPersistentCondition, carryOverState, entreeEnRencontre } from './persistence';
+import { isPersistentCondition, carryOverState, entreeEnRencontre, sortieDeRencontre } from './persistence';
 import { releaseConditionLocks } from './conditions';
 import type { Condition } from './flowCore';
 import { etats, findConditionById } from '../data';
@@ -117,5 +117,14 @@ describe('persistence — un État dont le verrou tient sort de la rencontre (LD
   });
   it('Inconscient jusqu’à la fin de la rencontre tombe malgré son verrou d’acte (LDB 18 l.53)', () => {
     auxDeuxCoutures(baseCombatant({ conditions: [{ id: 'inconscient', value: 1, finDeRencontre: true }] }), 'inconscient', false);
+  });
+});
+
+describe('persistence — le camp est un état de la rencontre (#5252, D3 de #5199)', () => {
+  it('un héros entré en camp ennemi en sort héros, ses Blessures reportées', () => {
+    const h = baseCombatant();
+    const adverse: Combatant = { ...entreeEnRencontre(h, { lignes: [], faits: [] }), kind: 'ennemi', wounds: blessuresDeBase(12, 5) };
+    const sorti = sortieDeRencontre(h, adverse, { lignes: [], faits: [] });
+    expect([sorti.kind, sorti.wounds.current]).toEqual(['heros', 5]);
   });
 });

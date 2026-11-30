@@ -69,7 +69,7 @@ describe('Bestiaire non officiel, livre de la base commune (#4916)', () => {
       scene: buildScene({ id: 'arene', label: 'Arène', size: [14, 8], terrain: 'herbe', heroStart: [2, 4], ambientLight: 'jour', encounters: [rencontre('rencontre', ['jaguars'])] }),
     }), () => {});
     try {
-      const issue = jouerLaRencontre(o, o.lancement);
+      const issue = jouerLaRencontre(o, [o.lancement]);
       expect(['victoire', 'defaite']).toContain(issue.issue);
       expect(o.partie.etat().battle).toBeNull();
     } finally {

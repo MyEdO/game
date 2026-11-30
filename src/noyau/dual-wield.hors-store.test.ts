@@ -12,7 +12,7 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { emptyScene } from './monde/scene';
 import type { Combatant, Weapon, Main } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout, loadWeapon } from '../engine/items';
@@ -40,7 +40,7 @@ const mkHero = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProf
 }) as unknown as Combatant);
 
 const mkFoe = (id: string, x: number): Combatant => (blessuresSurLeProfil({
-  id, name: id, kind: 'ennemi', pos: { x, y: 0 }, size: 'moyenne',
+  id, name: id, kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x, y: 0 }, size: 'moyenne',
   characteristics: CHARS(30), skills: [], talents: [], advantage: 0, conditions: [],
   wounds: blessuresDeBase(10),
   weapons: [{ name: 'Griffe', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }], armour: ARM(),
@@ -454,6 +454,7 @@ describe('Maniement de deux armes au tir (LDB 10 l.767-773 ; LDB 14 l.138)', () 
     const e = tireur(objet('arme-simple', 'e1'), objet('pistolet', 'p2'), []);
     expect(paireDesDeuxArmes(g, e), 'le héros sans munition ne tire pas').toBeUndefined();
     e.kind = 'ennemi';
+    e.porteurDeFiche = FICHE_DE_TEST;
     expect(paireDesDeuxArmes(g, e)?.secondaire.uid).toBe('p2');
   });
 

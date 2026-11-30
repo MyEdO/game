@@ -33,7 +33,7 @@ import { journaliser } from './combatLog';
 import { surfaceOf } from './rollSeam';
 import { gainCorruption } from './corruptionFlow';
 import { recoitLaCorruption } from '../engine/corruption';
-import { estHerosJouable } from '../engine/relations';
+import { estUnHeros } from '../engine/relations';
 
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { PORTEURS_D_ETAPE } from './slotsDeJet';
@@ -135,7 +135,7 @@ export function actorInfluenceView(
   over?: { fortune?: number; resilience?: number },
 ): RollActorView {
   return {
-    peutPactiser: !!actor && estHerosJouable(actor) && recoitLaCorruption(actor),
+    peutPactiser: !!actor && estUnHeros(actor) && recoitLaCorruption(actor),
     fortune: over?.fortune ?? actor?.fortune ?? 0,
     resilience: over?.resilience ?? (actor ? resilienceDe(actor) : 0),
     freeReroll: freeRerollAvailable(actor),

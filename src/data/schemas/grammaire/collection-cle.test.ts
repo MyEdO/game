@@ -26,14 +26,18 @@ import {
   listeCle,
   marquerCollection,
   marqueDeRecord,
+  controlerSousPortee,
+  idsDeLaPortee,
   noeudsDeLElement,
+  ouvrirPortees,
   refusDeCharge,
+  sitesDeLaPortee,
   type MarqueDeCollection,
 } from './collection-cle';
 import { descendre, enfantsDe, ouverts, pasDeDonnee } from './descente';
 import { champsDeChoix } from './choixDeCreation';
 import { schema as schemaDesTailles } from '../defs/sizes';
-import { idDe } from './ref';
+import { idDe, ref, type PorteeLocale } from './ref';
 import { conditionSchema } from './mecanique';
 import { estListeSansCle, listeSansCle } from './liste-sans-cle';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
@@ -316,5 +320,45 @@ describe('élément d’un RECORD marqué — `noeudsDeLElement`', () => {
     const elements = noeudsDeLElement([marquerCollection(z.strictObject({ entries: z.record(z.string(), val), autre: z.record(z.string(), z.number()) }), marque)], marque);
     expect(elements).toHaveLength(1);
     expect(elements[0]).toBe(val);
+  });
+});
+
+describe('portée locale sur un RECORD marqué — la clé du record est l’id (#5252)', () => {
+  const POINTS: PorteeLocale = { collection: 'points', catalogue: 'points de la fixture' };
+  const point = z.strictObject({ x: z.number() });
+  const cible = controlerSousPortee(ref(POINTS), POINTS, (valeur, entree) =>
+    typeof valeur === 'object' && valeur !== null && 'id' in valeur && typeof valeur.id === 'string' && entree(valeur.id) === undefined
+      ? [{ path: ['id'], message: `« ${valeur.id} » : entrée refusée` }]
+      : []);
+  const schema = ouvrirPortees(z.strictObject({ points: marquerCollection(z.record(z.string(), point), marqueDeRecord()), cible: cible.optional() }), [POINTS]);
+  const valeur = { points: { nord: { x: 1 }, sud: { x: 2 } }, cible: { id: 'sud' } };
+  const messages = (v: unknown): string[] => {
+    const r = schema.safeParse(v);
+    return r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} : ${i.message}`);
+  };
+
+  it('une référence à une clé du record est résolue', () => {
+    expect(schema.safeParse(valeur).success).toBe(true);
+    expect(sitesDeLaPortee(schema, valeur, POINTS)).toEqual([{ chemin: ['cible', 'id'], id: 'sud', parCle: false }]);
+  });
+
+  it('une référence pendante est refusée au parse, son id nommé', () => {
+    expect(messages({ ...valeur, cible: { id: 'est' } }).join('\n')).toContain('« est » est absent du catalogue des points de la fixture');
+  });
+
+  it('les choix offerts sont les clés du record', () => {
+    expect(idsDeLaPortee(schema, valeur, POINTS)).toEqual(['nord', 'sud']);
+  });
+
+  it('une entrée que son propre nœud refuse n’est pas résolue sous portée', () => {
+    expect(messages({ ...valeur, points: { ...valeur.points, sud: { x: 'deux' } } })).toContain('cible.id : « sud » : entrée refusée');
+  });
+
+  it('avec `sous`, les entrées sont celles de la carte portée par ce champ', () => {
+    const sous = ouvrirPortees(z.strictObject({ points: marquerCollection(z.strictObject({ entries: z.record(z.string(), point) }), marqueDeRecord({ sous: 'entries' })), cible: ref(POINTS) }), [POINTS]);
+    const v = { points: { entries: { nord: { x: 1 } } }, cible: { id: 'nord' } };
+    expect(idsDeLaPortee(sous, v, POINTS)).toEqual(['nord']);
+    expect(sous.safeParse(v).success).toBe(true);
+    expect(sous.safeParse({ ...v, cible: { id: 'sud' } }).success).toBe(false);
   });
 });
