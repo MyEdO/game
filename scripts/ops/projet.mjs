@@ -48,7 +48,7 @@ describe('recette du projet ${nom}', () => {
     const o = ouvrir(1);
     expect(o.partie.envoyer({ type: 'laisserPasserLeTemps', args: [60] }).issue).toBe('appliquee');
     const avant = sauver(o, DATE);
-    const lue = lireSave(exporterLaSauvegarde(avant));
+    const lue = lireSave(exporterLaSauvegarde(avant), null);
     if (typeof lue === 'string') throw new Error(\`sauvegarde refusée : \${lue}\`);
     const rechargee = recharger(lue);
     expect(rechargee.partie.etat().tailleDuGroupe).toBe(o.partie.etat().tailleDuGroupe);
