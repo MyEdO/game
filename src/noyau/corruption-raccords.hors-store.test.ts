@@ -39,7 +39,7 @@ describe('Corruption personnelle au combat (#4096)', () => {
     banc.getState().lancerLaScene(scene, campaignNarratif ?? undefined);
     banc.getState().lancerLeCombat(encounter.id, undefined, { noSurprise: true });
     const acteurs = banc.getState().battle!.combatants;
-    return { membre: acteurs.find((c) => c.id === encounter.members![0].entityId)!, heros: acteurs.find((c) => c.id === a.id)! };
+    return { membre: acteurs.find((c) => c.id === encounter.members![0].entityId.id)!, heros: acteurs.find((c) => c.id === a.id)! };
   }
 
   function reprendreLaCorruption(c: Combatant) {

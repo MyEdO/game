@@ -51,7 +51,7 @@ import {
   wallSideSchema,
 } from './communs';
 import { sceneFlowSchema } from './effets';
-import { affinerAvecCatalogues, idDe, recordDIds, ref, refOuSpec, refs, type PorteeLocale } from '../grammaire/ref';
+import { affinerAvecCatalogues, idDActeur, idDe, recordDIds, ref, refOuSpec, refs, type PorteeLocale } from '../grammaire/ref';
 import { porteLeMarqueur } from '../catalogue/marqueurs';
 import { champsDeChoix } from '../grammaire/choixDeCreation';
 import { parcoursDe, refusDuParcours, type ParcoursDeCarriere } from '../../../engine/pnjDeCarriere';
@@ -81,6 +81,9 @@ export const PIECES_DE_LA_SCENE = { collection: 'effectZones', catalogue: 'zones
 export const MEMBRES_DE_LA_RENCONTRE = { collection: 'members', catalogue: 'membres de la rencontre' } as const satisfies PorteeLocale;
 /** Les montures de la rencontre, ses membres qui portent `mount`, que désigne la monture chevauchée d'un membre. #3606 */
 export const MONTURES_DE_LA_RENCONTRE = { collection: 'members', catalogue: 'montures de la rencontre', retient: [{ champ: 'mount' }] } as const satisfies PorteeLocale;
+/** Les portées locales qu'ouvre la rencontre (`encounterDefSchema`) : ses membres, chacun désigné par l'id de son
+ *  personnage de la scène. */
+export const PORTEES_DE_LA_RENCONTRE: readonly PorteeLocale[] = [MEMBRES_DE_LA_RENCONTRE, MONTURES_DE_LA_RENCONTRE];
 /** Les points d'entrée de la scène, que désigne l'adversaire d'une rencontre. #5252 */
 export const POINTS_D_ENTREE_DE_LA_SCENE = { collection: 'entryPoints', catalogue: 'points d’entrée de la scène' } as const satisfies PorteeLocale;
 
@@ -98,8 +101,8 @@ export const authoredShipPosteSchema = nommerChamps(z.strictObject({
   /** Absent : pivot libre (`inFireArc`). */
   side: posteSideSchema.optional(),
   cover: deckCoverSchema.optional(),
-  /** `crewIds[0]` : le chef de pièce. */
-  crewIds: z.array(z.string()).optional(),
+  /** `crewIds[0]` : le chef de pièce ; un personnage de la scène ou un héros du groupe (`idDActeur`, #5403). */
+  crewIds: z.array(idDActeur(PERSONNAGES_DE_LA_SCENE)).optional(),
   /** LDB 62 l.229/231 */
   chambered: z.number().optional(),
   /** MDG 12 / LDB 62 l.333 */
@@ -115,7 +118,7 @@ export const authoredShipPosteSchema = nommerChamps(z.strictObject({
 /** `SeatOccupant` (`noyau/monde/seating.ts:53`) — un RANG du groupe (jamais un id de héros) ou un PNJ de la scène. */
 export const seatOccupantSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('groupe'), rang: z.number() }), { kind: { label: "type"  }, rang: { label: "rang" } }),
-  nommerChamps(z.strictObject({ kind: z.literal('entite'), entityId: z.string() }), { kind: { label: "type"  }, entityId: { label: "entité" , texte: { regime: "technique"} } }),
+  nommerChamps(z.strictObject({ kind: z.literal('entite'), entityId: ref(PERSONNAGES_DE_LA_SCENE) }), { kind: { label: "type"  }, entityId: { label: "entité" , texte: { regime: "technique"} } }),
 ]);
 
 // ── Entité de scène ─────────────────────────────────────────────────────────────────────────────
@@ -248,7 +251,8 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
   statblock: customStatblockSchema.optional(),
   /** Id d'un preset de `narratif.presetsPnj` — FK intra-document (vérifiée par `projetSchema`). */
   presetId: z.string().optional(),
-  crewIds: z.array(z.string()).optional(),
+  /** L'équipage exposé : des personnages de la scène ou des héros du groupe (`idDActeur`, #5403). */
+  crewIds: z.array(idDActeur(PERSONNAGES_DE_LA_SCENE)).optional(),
   postes: z.array(authoredShipPosteSchema).optional(),
   upgrades: listeSansCle(z.array(navalTraitRefSchema)).optional(),
   dialogueId: ref(DIALOGUES_DE_LA_SCENE).optional(),
@@ -710,8 +714,8 @@ export const victoryConditionSchema = z.discriminatedUnion('type', [
  *  ELLE qui porte le profil (ref/statblock/apparence/arme/label/facing/combat). Le membre n'ajoute
  *  que le contexte propre à CETTE rencontre (camp, monture). */
 export const encounterMemberSchema = nommerChamps(z.strictObject({
-  /** id de la `SceneEntity` enrôlée. */
-  entityId: z.string(),
+  /** La `SceneEntity` enrôlée. */
+  entityId: ref(PERSONNAGES_DE_LA_SCENE),
   /** Camp au spawn : 'allie' pose un combattant du côté des héros (ex. monture prêtée). Défaut 'ennemi'. */
   side: equipeSchema.optional(),
   /** Coque qui représente le navire de campagne dans cette rencontre. */
@@ -731,7 +735,7 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
   /** Membres référençant des entités de la scène (peuplés par l'éditeur, ou à l'authoring via
    *  `buildEncounter`). SOURCE UNIQUE lue par le runtime — chaque membre pointe une `SceneEntity`
    *  'personnage' qui porte tout le profil (ref/statblock/apparence/arme/`combat.hiddenUntilCombat`). */
-  members: listeCle(encounterMemberSchema, 'entityId').optional(),
+  members: listeCle(encounterMemberSchema, { nom: 'entityId', de: (m) => m.entityId.id }).optional(),
   /** Scène/flag déclenché à la victoire — Flow (UN seul format avec `Trigger.flow`/`DialogueChoice.flow`).
    *  Aplati en `Effect[]` par `finishVictory` (la déférence transition/dialogue + la mesure de récompense
    *  restent sur la séquence plate). */
@@ -778,7 +782,7 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
   couvre: couvreSchema.optional(),
   /** Camp adverse tenu par une compagnie de héros, nommée au lancement : le point d'entrée où il se déploie. #5252, D3 de #5199 */
   adversaire: ref(POINTS_D_ENTREE_DE_LA_SCENE).optional(),
-}), [MEMBRES_DE_LA_RENCONTRE, MONTURES_DE_LA_RENCONTRE]), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "siège" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, adversaire: { label: "adversaire" } });
+}), PORTEES_DE_LA_RENCONTRE), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "siège" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, adversaire: { label: "adversaire" } });
 
 // ── Couches, zones, murs ────────────────────────────────────────────────────────────────────────
 

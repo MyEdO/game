@@ -118,7 +118,7 @@ export function buildEncounter(a: AuthoredEncounter): BuiltEncounter {
     return ent;
   });
   const members: EncounterMember[] = a.enemies.map((e, i) => {
-    const m: EncounterMember = { entityId: ids[i] };
+    const m: EncounterMember = { entityId: { id: ids[i] } };
     if (e.side) m.side = e.side;
     if (e.navireDeCampagne) m.navireDeCampagne = true;
     if (e.ai) m.ai = e.ai;

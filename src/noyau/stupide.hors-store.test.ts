@@ -198,7 +198,7 @@ describe('Stupide : l’IA qui perd son tour ne joue aucun geste de son budget (
   it('à côté d’une monture libre, elle n’enfourche pas', () => {
     const contenu = scenario.construire(idsDeTest);
     const enc = contenu.scene.encounters!.find((e) => e.id === 'enc-entrainement')!;
-    const gobelin = enc.members!.find((m) => contenu.scene.entities.find((x) => x.id === m.entityId)?.creature?.id === 'gobelin')!;
+    const gobelin = enc.members!.find((m) => contenu.scene.entities.find((x) => x.id === m.entityId.id)?.creature?.id === 'gobelin')!;
     Object.assign(gobelin, { side: 'allie', ai: true });
     ouvrirLeCombat(banc, contenu.scene, contenu.party, 'enc-entrainement');
     const b = g().battle!;

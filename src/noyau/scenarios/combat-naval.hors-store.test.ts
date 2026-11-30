@@ -56,7 +56,7 @@ describe('Scène compilée par buildScene — équivalence de map', () => {
 
   it('roster de 5 ennemis aux ids déterministes, ordre d’index préservé (cogue 0, pirates 1-3, barge 4)', () => {
     const members = scene.encounters.find((e) => e.id === 'enc-naval')!.members ?? [];
-    expect(members.map((m) => m.entityId)).toEqual([
+    expect(members.map((m) => m.entityId.id)).toEqual([
       'enemy-enc-naval-0',
       'enemy-enc-naval-1',
       'enemy-enc-naval-2',
@@ -75,7 +75,7 @@ describe('Scène compilée par buildScene — équivalence de map', () => {
 
   it('la barge amie (index 4) est côté ally, cap Nord, avec ses 2 postes de pierrier servis par les canonniers', () => {
     const members = scene.encounters.find((e) => e.id === 'enc-naval')!.members ?? [];
-    expect(members[4]).toEqual({ entityId: 'enemy-enc-naval-4', side: 'allie' });
+    expect(members[4]).toEqual({ entityId: { id: 'enemy-enc-naval-4' }, side: 'allie' });
     const barge = scene.entities.find((e) => e.id === 'enemy-enc-naval-4')!;
     expect(barge.facing).toBe('N');
     expect(barge.postes).toHaveLength(2);

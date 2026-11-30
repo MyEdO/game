@@ -285,7 +285,7 @@ function construireScene(): Scene {
     encounters: [
       {
         id: 'enc-etudiants',
-        members: [{ entityId: 'etudiant-1' }, { entityId: 'etudiant-2' }],
+        members: [{ entityId: { id: 'etudiant-1' } }, { entityId: { id: 'etudiant-2' } }],
         onVictory: flowFromEffects([
           { type: 'journal', desc: 'Les deux étudiants sont maîtrisés et remis à la garde — ils passeront la nuit en cellule.' },
           { type: 'setFlag', flag: 'etudiantsArretes' },

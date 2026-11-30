@@ -3,6 +3,7 @@
  * une architecture, décaler une sélection, poser une volée — sans écran ni rendu, avec les bornes
  * et refus de l'éditeur. `editEntity` refuse l'identité (`id`, `kind`) par un refus nommé.
  */
+import { HORS_PROJET } from './monde/idsDEntites';
 import { describe, expect, it } from 'vitest';
 import { emptyScene, heightAt, tileAt, type Scene } from './monde/scene';
 import {
@@ -14,7 +15,7 @@ import { semencesDeScene } from '../data';
 import { buildScene, type MapSpec } from './mapSpec';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
-const GESTE: GesteDOutil = { z: 0, brush: 1, encId: '', encRef: 'mutant' };
+const GESTE: GesteDOutil = { z: 0, brush: 1, encId: '', encRef: 'mutant', autres: HORS_PROJET };
 const vide = (): Scene => emptyScene('scene-geste', 6, 4);
 
 describe('appliquerOutil — un outil appliqué à une case', () => {
@@ -44,13 +45,13 @@ describe('appliquerOutil — un outil appliqué à une case', () => {
   it('l’outil de rencontre pose un ennemi et rend la rencontre qu’il a complétée', () => {
     const out = appliquerOutil(vide(), { mode: 'rencontre' }, { x: 3, y: 2 }, GESTE, catalogueDuProcessus())!;
     expect(out.encId).toBe(out.scene.encounters[0].id);
-    expect(out.sel).toEqual({ type: 'entity', id: out.scene.encounters[0].members![0].entityId });
+    expect(out.sel).toEqual({ type: 'entity', id: out.scene.encounters[0].members![0].entityId.id });
   });
 
   it('l’outil de rencontre sur un décor pose un ennemi à côté de lui, sans enrôler le décor', () => {
     const tonneau = appliquerOutil(vide(), { mode: 'entite', kind: 'prop', ref: 'tonneau' }, { x: 3, y: 2 }, GESTE, catalogueDuProcessus())!.scene;
     const out = appliquerOutil(tonneau, { mode: 'rencontre' }, { x: 3, y: 2 }, GESTE, catalogueDuProcessus())!;
-    const membre = out.scene.entities.find((e) => e.id === out.scene.encounters[0].members![0].entityId)!;
+    const membre = out.scene.entities.find((e) => e.id === out.scene.encounters[0].members![0].entityId.id)!;
     expect(membre.kind).toBe('personnage');
     expect(out.scene.entities).toHaveLength(2);
   });

@@ -194,13 +194,13 @@ scenes.push(scene({
       // son pavillon avant le naufrage complet.
       victoryCondition: { type: 'woundsThreshold', targetId: { id: 'cogue-pirate' }, atOrBelowPercent: 40 },
       members: [
-        { entityId: 'louve-grise', side: 'allie', navireDeCampagne: true },
-        { entityId: 'cogue-pirate', side: 'ennemi' },
-        { entityId: 'pirate-1', side: 'ennemi' },
-        { entityId: 'pirate-2', side: 'ennemi' },
-        { entityId: 'chef-pirate-1', side: 'ennemi' },
-        { entityId: 'cogue-helm', side: 'ennemi' },
-        { entityId: 'cogue-gun', side: 'ennemi' },
+        { entityId: { id: 'louve-grise' }, side: 'allie', navireDeCampagne: true },
+        { entityId: { id: 'cogue-pirate' }, side: 'ennemi' },
+        { entityId: { id: 'pirate-1' }, side: 'ennemi' },
+        { entityId: { id: 'pirate-2' }, side: 'ennemi' },
+        { entityId: { id: 'chef-pirate-1' }, side: 'ennemi' },
+        { entityId: { id: 'cogue-helm' }, side: 'ennemi' },
+        { entityId: { id: 'cogue-gun' }, side: 'ennemi' },
       ],
       onVictory: flowOf([
         { type: 'setFlag', flag: 'sel-embuscade-vaincue' },
