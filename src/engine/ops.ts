@@ -106,7 +106,6 @@ import {
   type TrappingResolver,
 } from './items';
 import { bourseBrass, setBourseBrass } from './bourse';
-import { fromBrass } from './money';
 import { itemCapability } from './capabilities';
 import { isWeaponActive, objetSourceDeLArme } from './weaponLoad';
 import { retraitsDits } from './weaponDamage';
@@ -1895,7 +1894,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'giveTrapping': {
         const n = Math.max(1, (o.count === undefined ? 1 : Math.round(formuleDuCtx(o.count, ref, ctx))) + slBonus(ctx.sl, o.perSL));
-        const price = o.price && fromBrass(Math.round(formuleDuCtx(o.price.brass, ref, ctx)));
+        const price = o.price && { gold: Math.round(formuleDuCtx(o.price.gold, ref, ctx)), silver: Math.round(formuleDuCtx(o.price.silver, ref, ctx)), brass: Math.round(formuleDuCtx(o.price.brass, ref, ctx)) };
         for (let i = 0; i < n; i++) {
           recevoirLObjet(target, itemFromGive({ ...o, trappingId: o.objet?.id, price }, ctx.idNeuf, source, ctx.resolveTrapping, contexteDeNaissanceDObjet(target)));
         }

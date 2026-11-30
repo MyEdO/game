@@ -2843,17 +2843,14 @@
           "id": "ornements-d-or"
         },
         "price": {
-          "brass": {
-            "times": {
-              "of": {
-                "dice": {
-                  "n": 1,
-                  "sides": 10
-                }
-              },
-              "factor": 240
+          "gold": {
+            "dice": {
+              "n": 1,
+              "sides": 10
             }
-          }
+          },
+          "silver": 0,
+          "brass": 0
         }
       }
     ],
