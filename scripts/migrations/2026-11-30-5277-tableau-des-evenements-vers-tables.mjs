@@ -8,7 +8,7 @@
  *
  * Entrées : `src/data/interludeEvents.json`, `src/data/tables.json`, `Source/` (chapitre 22 du LDB).
  * FAIL-FAST : une rangée sans ops déclarées, ou une adresse qui ne résout pas, arrête tout (exit 1), sans écriture.
- * Rejouée sur l'arbre migré (`interludeEvents.json` absent, document présent dans `tables.json`) : no-op.
+ * Sans le fichier historique, rien ne se migre, même si la table a été retirée du corpus depuis.
  */
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -63,12 +63,12 @@ const sectionDe = (rangee) => `${deux(rangee.min)}-${deux(rangee.max)}-${rangee.
 
 const tables = JSON.parse(readFileSync(CIBLE, 'utf8'));
 if (!existsSync(SOURCE)) {
-  if (!tables.some((t) => t.id === ID)) { console.error(`${ID} : ni dans interludeEvents.json, ni dans tables.json`); process.exit(1); }
-  console.log('déjà migré');
+  console.log('interludeEvents.json : source historique absente, rien à écrire');
   process.exit(0);
 }
 const doc = JSON.parse(readFileSync(SOURCE, 'utf8'));
 const chapitre = lireChapitre(doc.source.book, '22');
+if (!chapitre) throw new Error(`${ID} : chapitre 22 de ${doc.source.book} introuvable`);
 const erreurs = [];
 const entries = doc.entries.map((r) => {
   const ops = OPS[r.id];

@@ -8,7 +8,8 @@
  * `ops: []` ; ce qu'elle attend est dit au manifeste RAW (`src/data/raw.manifest.json`).
  *
  * Entrées : `src/data/tables.json`, `Source/` (chapitres 046 et 047 du CRB). FAIL-FAST : une adresse qui ne résout pas,
- * ou une rangée sans ops déclarées arrête tout (exit 1), sans écriture. Rejouée sur sa propre sortie, elle n'écrit rien.
+ * ou une rangée sans ops déclarées arrête tout (exit 1), sans écriture. Seul le Tableau du LDB à sa forme L2a ouvre
+ * ce geste : une table retirée ou révisée depuis ne recrée ni sa donnée ni les deux tables du CRB.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,10 +17,13 @@ import { fileURLToPath } from 'node:url';
 import { lireChapitre } from '../source/lecteur-fs.mjs';
 import { estErreur, fragmentBlocs, unitesDeLAdresse } from '../../src/data/schemas/source/decoupe.ts';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
+import { empreinteDeForme } from './lib/formeDAvant.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const CIBLE = join(ROOT, 'src/data/tables.json');
 const CRB = 'core-rulebook-5e';
+/** Tableau après le déplacement L2a, avant ses conséquences et les deux tables du CRB (`f84f70acaa`). */
+const FORME_LDB_L2A = '28681709abb97ee2dc1f98182d2c0da9ee5e4c526f0641e3eb3626acd77f9dca';
 
 const RIEN = { kind: 'sequence', etapes: [] };
 /** Une feuille d'ops portée par le héros qui tire la rangée (`avecLePorteur`). */
@@ -161,18 +165,20 @@ const tables = JSON.parse(readFileSync(CIBLE, 'utf8'));
 const erreurs = [];
 
 const ldb = tables.find((t) => t.id === 'tableau-des-evenements');
-if (!ldb) erreurs.push('tableau-des-evenements absent de tables.json');
-else {
-  for (const [id, patch] of Object.entries(LDB())) {
-    const r = ldb.entries.find((x) => x.id === id);
-    if (!r) { erreurs.push(`tableau-des-evenements › ${id} : rangée absente`); continue; }
-    Object.assign(r, patch);
-  }
+if (!ldb || empreinteDeForme(ldb) !== FORME_LDB_L2A) {
+  console.log('tables.json : forme L2a absente, rien à écrire');
+  process.exit(0);
+}
+for (const [id, patch] of Object.entries(LDB())) {
+  const r = ldb.entries.find((x) => x.id === id);
+  if (!r) { erreurs.push(`tableau-des-evenements › ${id} : rangée absente`); continue; }
+  Object.assign(r, patch);
 }
 
 /** Le document CRB du chapitre `ch` : une rangée par section titrée d'une fourchette, dans l'ordre du chapitre. */
 function documentDuCrb(id, label, ch, page, note, rangees) {
   const chapitre = lireChapitre(CRB, ch);
+  if (!chapitre) throw new Error(`${id} : chapitre ${ch} du CRB introuvable`);
   const entries = chapitre.sections.flatMap((s) => {
     const m = /^(\d\d)-(\d\d)-(.+)$/.exec(s.slug ?? '');
     if (!m) return [];
@@ -190,15 +196,14 @@ function documentDuCrb(id, label, ch, page, note, rangees) {
   return { id, type: 'tables', label, source: { book: CRB, page, note }, die: { n: 1, sides: 100 }, entries };
 }
 
-const regionaux = documentDuCrb('evenements-regionaux', 'Regional Events', '046', 192, 'REGIONAL EVENTS, CRB 046 (pp.192-193)', REGIONAUX());
-const personnage = documentDuCrb('evenements-de-personnage', 'Character Events', '047', 194, 'CHARACTER EVENTS, CRB 047 (pp.194-195)', PERSONNAGE());
-for (const d of [regionaux, personnage]) for (const e of d?.entries ?? []) if (!e.label) erreurs.push(`${d.id} › ${e.id} : titre introuvable`);
+const nouveaux = [
+  ['evenements-regionaux', 'Regional Events', '046', 192, 'REGIONAL EVENTS, CRB 046 (pp.192-193)', REGIONAUX],
+  ['evenements-de-personnage', 'Character Events', '047', 194, 'CHARACTER EVENTS, CRB 047 (pp.194-195)', PERSONNAGE],
+]
+  .filter(([id]) => !tables.some((t) => t.id === id))
+  .map(([id, label, ch, page, note, rangees]) => documentDuCrb(id, label, ch, page, note, rangees()));
+for (const d of nouveaux) for (const e of d.entries) if (!e.label) erreurs.push(`${d.id} › ${e.id} : titre introuvable`);
 if (erreurs.length) { console.error(erreurs.join('\n')); process.exit(1); }
-for (const d of [regionaux, personnage]) {
-  const i = tables.findIndex((t) => t.id === d.id);
-  if (i >= 0) tables[i] = d; else tables.push(d);
-}
-const texte = serializeDataset(tables);
-if (texte === readFileSync(CIBLE, 'utf8')) { console.log('tables.json : déjà migré, rien à écrire'); process.exit(0); }
-writeFileSync(CIBLE, texte);
-console.log(`tables.json : tableau-des-evenements complété, ${regionaux.entries.length} + ${personnage.entries.length} rangées CRB`);
+tables.push(...nouveaux);
+writeFileSync(CIBLE, serializeDataset(tables));
+console.log(`tables.json : tableau-des-evenements complété, ${nouveaux.reduce((n, d) => n + d.entries.length, 0)} rangées CRB ajoutées`);

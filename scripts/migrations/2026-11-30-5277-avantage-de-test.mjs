@@ -9,13 +9,14 @@
  * « pendant la prochaine aventure » est sa portée par défaut. Les Tests sociaux sont les Tests de Sociabilité du moteur
  * (`isSocialTest`, `src/engine/skills.ts`).
  *
- * FAIL-FAST : une rangée ou une entrée introuvable arrête tout (exit 1), sans écriture. Rejouée sur sa propre sortie,
- * elle n'écrit rien.
+ * Forme d'avant seule : une table ou le jeton absent ou révisé passe sans écriture. Pour une table à compléter,
+ * une source documentaire introuvable arrête tout (exit 1), sans écriture.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
+import { empreinteDeForme, remplacerLaFormeDAvant } from './lib/formeDAvant.mjs';
 import { lireChapitre } from '../source/lecteur-fs.mjs';
 import { estErreur, fragmentBlocs, unitesDeLAdresse } from '../../src/data/schemas/source/decoupe.ts';
 
@@ -24,6 +25,13 @@ const TABLES = join(ROOT, 'src/data/tables.json');
 const ACTIVITES = join(ROOT, 'src/data/activities.json');
 const REGLES = join(ROOT, 'src/data/regles.json');
 const CRB = 'core-rulebook-5e';
+
+/** Empreintes des tables d'événements après L2b, avant leurs règles et l'Avantage de Test (`781bc9cf04`). */
+const FORMES_L2B = {
+  'tableau-des-evenements': '17b01b9c59ec9ffbda56b38b80e3874b0eee6ada545c0a4628b9ab00df67eb47',
+  'evenements-regionaux': '2ebd1a0938b3ff9c08a0c871a41fdfd64457e5cf489b2dcf250cf394a05876b0',
+  'evenements-de-personnage': '91ccff8c061a1fd32e1672f2453402b4f73ac08ab3cbaaa6b0fd8cae6bc24d06',
+};
 
 /** La règle de chaque table d'événements : celle du LDB existe, celles du CRB naissent du paragraphe d'ouverture de leur
  *  section de tête (`sec`). */
@@ -75,10 +83,10 @@ const contient = (liste, op) => liste.some((o) => JSON.stringify(o) === JSON.str
 const ajouter = (liste, ops) => { for (const op of ops) if (!contient(liste, op)) liste.push(op); };
 
 const tables = JSON.parse(readFileSync(TABLES, 'utf8'));
-for (const [docId, rangees] of Object.entries(RANGEES)) {
-  const doc = tables.find((t) => t.id === docId);
-  if (!doc) { erreurs.push(`tables.json : document ${docId} introuvable`); continue; }
-  for (const [rid, patch] of Object.entries(rangees)) {
+const aCompleter = tables.filter((table) => Object.hasOwn(FORMES_L2B, table.id) && empreinteDeForme(table) === FORMES_L2B[table.id]);
+for (const doc of aCompleter) {
+  const docId = doc.id;
+  for (const [rid, patch] of Object.entries(RANGEES[docId] ?? {})) {
     const r = doc.entries.find((e) => e.id === rid);
     if (!r) { erreurs.push(`${docId} › ${rid} : rangée introuvable`); continue; }
     if (patch.ops) ajouter(r.ops, patch.ops);
@@ -94,31 +102,32 @@ for (const [docId, rangees] of Object.entries(RANGEES)) {
 // CRB 048 l.212 : l'Avantage sur un Test concernant la cible, une fois pendant la prochaine aventure.
 const activites = JSON.parse(readFileSync(ACTIVITES, 'utf8'));
 const marque = activites.find((a) => a.id === 'observer-une-cible-5e');
-const jeton = marque?.outcomes?.find((o) => o.on === 'reussite')?.ops?.find((o) => o.op === 'grantReverseToken');
-if (!jeton) erreurs.push('activities.json › observer-une-cible-5e : jeton de la réussite introuvable');
-else jeton.sens = 'avantage';
+const reussite = marque?.outcomes?.find((o) => o.on === 'reussite');
+const jetonDAvant = { op: 'grantReverseToken' };
+const activitesModifiees = remplacerLaFormeDAvant(reussite?.ops, jetonDAvant, [{ ...jetonDAvant, sens: 'avantage' }]);
 
 const regles = JSON.parse(readFileSync(REGLES, 'utf8'));
-for (const [tableId, r] of Object.entries(REGLE_DE_LA_TABLE)) {
-  const table = tables.find((t) => t.id === tableId);
-  if (!table) { erreurs.push(`tables.json : document ${tableId} introuvable`); continue; }
+let reglesModifiees = false;
+for (const table of aCompleter) {
+  const r = REGLE_DE_LA_TABLE[table.id];
   table.rule = { id: r.id, type: 'regle' };
   if (!r.ch) { if (!regles.some((x) => x.id === r.id)) erreurs.push(`regles.json : ${r.id} introuvable`); continue; }
   const chapitre = lireChapitre(CRB, r.ch);
-  const tete = chapitre.sections.find((x) => x.slug === r.sec);
+  const tete = chapitre?.sections.find((x) => x.slug === r.sec);
   if (!tete) { erreurs.push(`${r.id} : section ${r.sec} absente du chapitre ${r.ch}`); continue; }
   const descRef = { book: CRB, ch: r.ch, parts: [fragmentBlocs(chapitre, { sec: tete.slug, secOcc: tete.occ, b0: 0, b1: 0 })] };
   const unites = unitesDeLAdresse(chapitre, descRef);
   if (estErreur(unites)) { erreurs.push(`${r.id} : ${unites.error} ${unites.detail}`); continue; }
   const entree = { id: r.id, type: 'regles', label: r.label, descRef, source: { book: CRB, page: r.page, note: r.note } };
-  const i = regles.findIndex((x) => x.id === r.id);
-  if (i >= 0) regles[i] = entree; else regles.push(entree);
+  if (!regles.some((x) => x.id === r.id)) {
+    regles.push(entree);
+    reglesModifiees = true;
+  }
 }
 
 if (erreurs.length) { console.error(erreurs.join('\n')); process.exit(1); }
-for (const [cible, donnee] of [[TABLES, tables], [ACTIVITES, activites], [REGLES, regles]]) {
-  const texte = serializeDataset(donnee);
-  if (texte === readFileSync(cible, 'utf8')) { console.log(`${cible} : déjà migré, rien à écrire`); continue; }
-  writeFileSync(cible, texte);
+for (const [cible, donnee, modifie] of [[TABLES, tables, aCompleter.length], [ACTIVITES, activites, activitesModifiees], [REGLES, regles, reglesModifiees]]) {
+  if (!modifie) { console.log(`${cible} : aucune forme d’avant, rien à écrire`); continue; }
+  writeFileSync(cible, serializeDataset(donnee));
   console.log(`${cible} : écrit`);
 }
