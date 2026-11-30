@@ -1,5 +1,5 @@
 // Comparateur du SCHÉMA DE PROGRESSION (#905) : joint l'artefact `src/data/progression-schemas.derived.json`
-// — lu dans les PDF de `Source/` par `scripts/data/gen-progression-schemas.py` — au `characteristics`
+// — lu dans les PDF de `Source/` (relevé `scripts/raw/releve-schemas-de-progression.py`) — au `characteristics`
 // de chaque niveau de `careerLevels.json`.
 //
 // CE QUE LA GARDE EXISTANTE NE VOYAIT PAS : `src/data/refs-migrated.test.ts` ne contrôle que la

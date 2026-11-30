@@ -1,5 +1,5 @@
 # LECTEUR GÉOMÉTRIQUE de page de livre (#1739) : ce que la page IMPRIME et OÙ — caractères avec police,
-# taille et bbox, aplats (`LTRect`), spans, folio imprimé. pdfminer.six, mesuré en 20251107.
+# taille et bbox, aplats (`LTRect`), formes vectorielles (`LTCurve`), spans, folio imprimé. pdfminer.six, mesuré en 20251107.
 # `scripts/raw/lib/pdf-extract.py` ne rend que du texte (pypdf) : toute lecture qui a besoin de la
 # police, de la taille ou de la position passe ICI.
 # Le chemin du PDF ne se construit pas ici : `pdfs_de` le demande à la CLI de la couture `pdfDe`
@@ -11,14 +11,14 @@ import subprocess
 from collections import namedtuple
 
 from pdfminer.high_level import extract_pages
-from pdfminer.layout import LAParams, LTChar, LTRect
+from pdfminer.layout import LAParams, LTChar, LTCurve, LTRect
 
 PDF_DE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pdf-de.mjs")
 
 # Police du folio imprimé, en minuscules et sans préfixe de sous-ensemble (LDB, CRB : `DwarvenAxeBB`).
 POLICE_FOLIO = "dwarvenaxe"
 
-Page = namedtuple("Page", "numero largeur hauteur chars rects")
+Page = namedtuple("Page", "numero largeur hauteur chars rects courbes")
 Span = namedtuple("Span", "texte police taille x0 y0 x1 y1")
 
 
@@ -43,11 +43,12 @@ def police_de(c):
 
 
 def lire_pages(pdf_path, pages=None):
-    """Les pages du PDF, dans l'ordre : `Page(numero, largeur, hauteur, chars, rects)`.
+    """Les pages du PDF, dans l'ordre : `Page(numero, largeur, hauteur, chars, rects, courbes)`.
 
     `pages` : index PDF 0-based à lire (défaut : toutes). `numero` est l'index PDF 1-based.
     `chars` et `rects` sont TOUS les `LTChar` et `LTRect` de la page, dans l'ordre de l'analyse de mise
-    en page (`LAParams()`), aplats vides compris : le filtre est au consommateur.
+    en page (`LAParams()`), aplats vides compris : le filtre est au consommateur. `courbes` : les
+    `LTCurve` propres de la page (ni `LTRect` ni `LTLine`, ses sous-classes), pleines ou non.
     """
     for i, page in enumerate(extract_pages(pdf_path, page_numbers=pages, laparams=LAParams())):
         objs = list(walk(page))
@@ -57,6 +58,7 @@ def lire_pages(pdf_path, pages=None):
             page.height,
             [o for o in objs if isinstance(o, LTChar)],
             [o for o in objs if isinstance(o, LTRect)],
+            [o for o in objs if type(o) is LTCurve],
         )
 
 

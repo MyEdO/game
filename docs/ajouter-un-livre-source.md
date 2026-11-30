@@ -228,7 +228,7 @@ donnée. `onglets` se LIT au PDF, jamais à la main : `python scripts/raw/onglet
 `--check` la relit sans rien écrire et rapporte les pages impaires sans onglet ; un livre sans
 `gabaritOnglet` est refusé et nommé. La sonde passe par le **lecteur géométrique**
 `scripts/raw/lib/pdf_geometrie.py` (pdfminer : caractères avec police, taille et bbox, aplats, spans,
-folio imprimé — le même que `scripts/data/gen-progression-schemas.py`). Hors CI (pas de PDF) : la
+folio imprimé — le même que `scripts/raw/releve-schemas-de-progression.py`). Hors CI (pas de PDF) : la
 donnée committée fait foi.
 
 **Les TITRES D'ENTRÉE** — clé `gabaritTitre`, REQUISE à côté de `gabaritOnglet` : les typographies

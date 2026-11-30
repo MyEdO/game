@@ -4,7 +4,7 @@
  * (3/1/1/1) et la DISJONCTION — une PERMUTATION entre deux niveaux les satisfait toutes les deux
  * (mesuré sur `tueur`, LDB folio 76, niveaux 3 et 4 intervertis, garde verte).
  *
- * La lecture des PDF vit dans `scripts/data/gen-progression-schemas.py` et se fige dans l'artefact
+ * La lecture des PDF vit dans `scripts/raw/releve-schemas-de-progression.py` ; elle est figée dans l'artefact
  * committé `progression-schemas.derived.json` (le PDF n'est pas rejouable en CI). La COMPARAISON vit
  * dans `scripts/guards/lib/progressionSchemas.mjs` — partagée avec l'étape `docs:check`
  * (`scripts/data/check-progression-schemas.mjs`) : un seul comparateur, deux points d'entrée.
@@ -139,7 +139,7 @@ describe('schémas de progression (PDF -> careerLevels.json)', () => {
 
   it("l'artefact couvre EXACTEMENT les livres qui portent des niveaux de Carrière, et porte son ENVELOPPE de document", () => {
     // Vérité INDÉPENDANTE de l'artefact : les livres qui portent un niveau de Carrière dans la DONNÉE.
-    // L'artefact, lui, tient sa liste du lecteur de PDF (`gen-progression-schemas.py`, champ
+    // L'artefact, lui, tient sa liste du lecteur de PDF (`releve-schemas-de-progression.py`, champ
     // `livres`) — les deux se rejoignent ou l'extraction a sauté un livre. Aucune liste n'est
     // écrite ici : un livre à Carrières de plus se MESURE au lieu de se recopier (#1825).
     const porteursDeCarriere = [...new Set(careerLevels.map((l) => l.source.book))].sort();

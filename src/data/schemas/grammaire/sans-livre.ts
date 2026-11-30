@@ -44,7 +44,7 @@ export const SANS_LIVRE_DEFINITIF: Readonly<Record<string, string>> = {
   actions: 'vocabulaire des actes du moteur — une action porte un folio quand une règle la nomme, jamais par construction',
   books: 'index d’app des livres eux-mêmes — un livre ne se cite pas lui-même',
   'progression-schemas.derived':
-    'artefact GÉNÉRÉ par scripts/data/gen-progression-schemas.py — la provenance est PORTÉE PAR CHAQUE BANDE (book, page = folio imprimé, page PDF, ordonnée), relevée sur la page ; une source racine recopierait à la main ce que le générateur mesure',
+    'artefact DÉRIVÉ du relevé scripts/raw/releve-schemas-de-progression.py — la provenance est PORTÉE PAR CHAQUE BANDE (book, page = folio imprimé, page PDF, ordonnée), relevée sur la page ; une source racine recopierait à la main ce que le relevé mesure',
   // Catalogues d'application : l'objet décrit est le dépôt ou son contenu, pas une règle. Décision
   // utilisateur du 2026-11-04 : « Oui, sans livre définitif ».
   groups:
