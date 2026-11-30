@@ -7,6 +7,7 @@
 import { afterEach, describe, it, expect } from 'vitest';
 import { departDeLaCarte, drainer, suiteDe, table, gestesDessines } from './pont.testkit';
 import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
+import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import type { SaveGame } from '../../../src/noyau/index';
 import type { Bouton, Choix, Element, Entite, Ligne, Plan } from '../../../src/hote/elements';
 import type { Pont, Suite } from './pont';
@@ -117,14 +118,14 @@ describe('le voyage par le pont', () => {
     };
     expect(p.appel('sauvegarder', { sauvegarder: 1 }).ok, 'le scénario de test s’écrit à la main').toBe(true);
     explorer(p.suite);
-    expect(p.stockage.getItem(cleDEmplacement(AUTO_SLOT)), 'un scénario de test ne garde aucun point de reprise').toBeNull();
+    expect(p.stockage.getItem(cleDEmplacement(contenuDeTest, AUTO_SLOT)), 'un scénario de test ne garde aucun point de reprise').toBeNull();
 
     // La sauvegarde du scénario, posée en campagne : l'identité d'un document de projet.
-    const save = JSON.parse(p.stockage.getItem(cleDEmplacement(1))!) as SaveGame;
-    p.stockage.setItem(cleDEmplacement(1), JSON.stringify({ ...save, data: { ...save.data, campaignDoc: { ...save.data.campaignDoc, projet: { id: 'campagne-de-test' } } } }));
+    const save = JSON.parse(p.stockage.getItem(cleDEmplacement(contenuDeTest, 1))!) as SaveGame;
+    p.stockage.setItem(cleDEmplacement(contenuDeTest, 1), JSON.stringify({ ...save, data: { ...save.data, campaignDoc: { ...save.data.campaignDoc, projet: { id: 'campagne-de-test' } } } }));
     p.appel('quitter');
     const arrivee = explorer(suiteDe(p.appel('charger', { charger: 1 })));
-    const garde = JSON.parse(p.stockage.getItem(cleDEmplacement(AUTO_SLOT)) ?? 'null') as SaveGame | null;
+    const garde = JSON.parse(p.stockage.getItem(cleDEmplacement(contenuDeTest, AUTO_SLOT)) ?? 'null') as SaveGame | null;
     expect(garde?.data.scene?.id, 'le point de reprise est la scène où le groupe vient d’entrer').toBe(arrivee.vue.projection.scene!.id);
     expect(garde?.data.scene?.id).not.toBe(save.data.scene?.id);
   });

@@ -5,7 +5,7 @@ import { t, type MsgKey } from '../i18n';
 import type { IconId } from '../noyau/index';
 import type { Stockage } from '../lib/stockage';
 import type { Bouton, EntreeDeLAccueil } from './elements';
-import { AUTO_SLOT, SAVE_SLOTS, lireLaSauvegarde } from './sauvegardes';
+import { AUTO_SLOT, SAVE_SLOTS, lireLaSauvegarde, type JeuQuiSauvegarde } from './sauvegardes';
 
 /**
  * @contrat Vue
@@ -42,9 +42,9 @@ const ICONES = {
   reglages: 'interface/reglages',
 } as const satisfies Record<EntreeDeLAccueil | 'reglages', IconId>;
 
-/** La zone de l'accueil sur `stockage`. */
-export function zonesDeLAccueil(stockage: Stockage | null): ZonesDeLAccueil {
-  const aReprendre = [AUTO_SLOT, ...SAVE_SLOTS].some((slot) => lireLaSauvegarde(stockage, slot) !== null);
+/** La zone de l'accueil sur `stockage`, que « Reprendre » lit aux sauvegardes du jeu `jeu`. */
+export function zonesDeLAccueil(stockage: Stockage | null, jeu: JeuQuiSauvegarde): ZonesDeLAccueil {
+  const aReprendre = [AUTO_SLOT, ...SAVE_SLOTS].some((slot) => lireLaSauvegarde(stockage, jeu, slot) !== null);
   const refus: Partial<Record<EntreeDeLAccueil, string>> = aReprendre ? {} : { reprendre: t('ecran.accueil.reprendre.aucune') };
   return {
     'accueil.gestes': [

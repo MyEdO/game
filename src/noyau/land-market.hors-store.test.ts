@@ -248,7 +248,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
       const save = exporterLaSauvegarde(snapshotSave(get(), '2026-11-21T00:00:00.000Z'));
 
       setObjectDataset('landCargo', { ...fiche, prixDuLivre: { ...fiche.prixDuLivre, encParPrix: 5 } });
-      const relue = lireSave(save);
+      const relue = lireSave(save, null);
       if (typeof relue === 'string') throw new Error(relue);
       set(chargerLaSave(relue).etat);
       get().evaluerLeVin(id);
