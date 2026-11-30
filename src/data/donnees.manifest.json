@@ -68,12 +68,6 @@
         },
         {
           "files": [
-            "speciesRace.json"
-          ],
-          "desc": "Correspondance espèce → race d’apparence (`default` + `rules`)"
-        },
-        {
-          "files": [
             "groups.json"
           ],
           "desc": "Groupes de races/familles (clé des `specs` de compétence/talent)"

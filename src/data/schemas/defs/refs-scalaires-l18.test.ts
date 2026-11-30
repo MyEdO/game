@@ -1,9 +1,8 @@
 /**
  * #2968 L18 — le Type de Souffle d'un Domaine des Arcanes (`domains.json › arcane`) se désigne par
  * `ref('breathType')`, la règle optionnelle qu'exige une espèce ou une Caractéristique alternative
- * (`species.json › gatedByRule`, `skills.json › altChar.gatedByRule`) par `ref('regleOptionnelle')`, l'espèce
- * d'apparence par défaut (`speciesRace.json › default`) par `ref('planDeBestiaire')` : `{ id }` refiné au parse
- * contre l'index des ids. Une action armée (`actions.json › armed`) le dit par `true`, son `mode` étant ce
+ * (`species.json › gatedByRule`, `skills.json › altChar.gatedByRule`) par `ref('regleOptionnelle')` : `{ id }`
+ * refiné au parse contre l'index des ids. Une action armée (`actions.json › armed`) le dit par `true`, son `mode` étant ce
  * qu'elle arme. Fixtures : référence connue, inconnue, d'un autre catalogue, écrite en id nu, et les
  * références d'un document entier.
  */
@@ -12,13 +11,11 @@ import type { z } from 'zod';
 import { schema as schemaDomaines } from './domains';
 import { schema as schemaEspeces } from './species';
 import { schema as schemaCompetences } from './skills';
-import { schema as schemaEspeceParDefaut } from './speciesRace';
 import { schema as schemaActions } from './actions';
 import { mesureDuParse } from '../grammaire/ref';
 import domainsJson from '../../domains.json';
 import speciesJson from '../../species.json';
 import skillsJson from '../../skills.json';
-import speciesRaceJson from '../../speciesRace.json';
 import actionsJson from '../../actions.json';
 import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
@@ -55,14 +52,9 @@ const PORTEURS = [
     connue: 'test-metier-int', etrangere: 'poursuite', catalogue: 'règles optionnelles',
     avec: (v: unknown) => retouche(skillsJson, RANG_COMPETENCE, (e) => ({ ...e, altChar: { ...(e.altChar as Entree), gatedByRule: v } })),
   },
-  {
-    porteur: 'speciesRace.json › default', schema: schemaEspeceParDefaut, chemin: 'default',
-    connue: 'nain', etrangere: 'humains-reiklander', catalogue: 'espèces du plan de bestiaire',
-    avec: (v: unknown) => ({ ...speciesRaceJson, default: v }),
-  },
 ];
 
-describe('#2968 L18 — Type de Souffle, règle optionnelle requise et espèce d’apparence par défaut désignés par `ref(type)`', () => {
+describe('#2968 L18 — Type de Souffle et règle optionnelle requise désignés par `ref(type)`', () => {
   it('les documents réels parsent, et leurs références sont des repères au parse de mesure', () => {
     const compte = (schema: z.ZodType, doc: unknown, type: string) => {
       expect(parserSousCatalogue(schema, doc, catalogueDuProcessus()).success).toBe(true);
@@ -71,7 +63,6 @@ describe('#2968 L18 — Type de Souffle, règle optionnelle requise et espèce d
     expect(compte(schemaDomaines, domainsJson, 'breathType')).toBe(domainsJson.filter((d) => 'arcane' in d).length);
     expect(compte(schemaEspeces, speciesJson, 'regleOptionnelle')).toBe(speciesJson.filter((s) => 'gatedByRule' in s).length);
     expect(compte(schemaCompetences, skillsJson, 'regleOptionnelle')).toBe(skillsJson.filter((s) => s.altChar?.gatedByRule).length);
-    expect(compte(schemaEspeceParDefaut, speciesRaceJson, 'planDeBestiaire')).toBe(1);
   });
 
   it.each(PORTEURS)('$porteur : une référence connue parse', ({ schema, avec, connue }) => {

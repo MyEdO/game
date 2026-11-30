@@ -1,8 +1,0 @@
-{
-  "id": "species-race",
-  "type": "speciesRace",
-  "label": "Race d’apparence par défaut",
-  "default": {
-    "id": "humain"
-  }
-}
