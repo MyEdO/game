@@ -18,6 +18,7 @@ import { setEnTete } from '../data/overrides';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { texteDe } from './journal.testkit';
 
 /**
  * #1657 B3-2b-c — TOMBER DU GRÉEMENT (MDG 13 l.678-688).
@@ -65,7 +66,7 @@ const opsDEchec = (min: number): GameOp[] => {
   return fail.effet.ops;
 };
 
-/** Le patrouilleur : 25 m → Taille MOYENNE (MDG 12 l.126, 21-35) ; sa Taille est LUE, pas supposée. */
+/** Le patrouilleur : 25 m → Taille MOYENNE (MDG 12 l.126 : 21-35) ; sa Taille est LUE, pas supposée. */
 const MOYENNE = coque('bateau-de-patrouille', [{ id: 'nid-de-pie' }]);
 
 describe('les CINQ rangées du gréement jouent leur Test (MDG 13, règle 7 : plus rien en prose seule)', () => {
@@ -131,10 +132,10 @@ describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA
       const be = 3; // Endurance 31 → BE 3
       // La ligne de chute ouvre le journal de chaque op ; les lignes de ses États la suivent.
       const lignes = [
-        applyOps(gabier, ops, { idNeuf: idsDeTest, rng: makeRNG(seed), hull: MOYENNE }).lignes[0],
-        applyOps(vigie, ops, { idNeuf: idsDeTest, rng: makeRNG(seed), hull: MOYENNE }).lignes[0],
+        applyOps(gabier, ops, { idNeuf: idsDeTest, rng: makeRNG(seed), hull: MOYENNE })[0],
+        applyOps(vigie, ops, { idNeuf: idsDeTest, rng: makeRNG(seed), hull: MOYENNE })[0],
       ];
-      const metres = lignes.map((l) => Number(/chute de (\d+) m/.exec(l.texte)![1]));
+      const metres = lignes.map((l) => Number(/chute de (\d+) m/.exec(texteDe(l))![1]));
       expect(metres[0], `seed ${seed} : gréement = 2d10 m`).toBeGreaterThanOrEqual(2);
       expect(metres[0], `seed ${seed} : gréement = 2d10 m`).toBeLessThanOrEqual(20);
       expect(metres[1], 'nid-de-pie : 25 m, hauteur FIXE du livre').toBe(25);
@@ -215,7 +216,7 @@ describe('l’op `fall` NOMME ses anomalies (règle 7 : jamais un repli muet)', 
 
   it('hors contexte de coque : anomalie nommée, jamais une chute de 0 m', () => {
     const c = cible();
-    expect(() => applyOps(c, opsDEchec(10), { idNeuf: idsDeTest, rng: makeRNG(1) }).lignes).toThrow(/aucune Taille de coque/);
+    expect(() => applyOps(c, opsDEchec(10), { idNeuf: idsDeTest, rng: makeRNG(1) })).toThrow(/aucune Taille de coque/);
     expect(c.wounds.current, 'rien n’a été appliqué en douce').toBe(200);
   });
 
@@ -225,7 +226,7 @@ describe('l’op `fall` NOMME ses anomalies (règle 7 : jamais un repli muet)', 
     expect(tables.some((table) => table.id === 'tomberDuGreement')).toBe(true);
     setEnTete('shipCriticalsCoque', [{ ancetre: '', champ: 'tablesDeChute', valeur: [] }]);
     try {
-      expect(() => applyOps(cible(), ops, { idNeuf: idsDeTest, rng: makeRNG(1), hull: MOYENNE }).lignes)
+      expect(() => applyOps(cible(), ops, { idNeuf: idsDeTest, rng: makeRNG(1), hull: MOYENNE }))
         .toThrow(/table de hauteur inconnue.*tomberDuGreement/);
     } finally {
       setEnTete('shipCriticalsCoque', [{ ancetre: '', champ: 'tablesDeChute', valeur: tables }]);
@@ -234,9 +235,9 @@ describe('l’op `fall` NOMME ses anomalies (règle 7 : jamais un repli muet)', 
 
   it('station sans colonne de hauteur : anomalie nommée', () => {
     const pontier = marin('pontier', { shipStation: 'pont' } as Partial<Combatant>);
-    expect(() => applyOps(pontier, opsDEchec(10), { idNeuf: idsDeTest, rng: makeRNG(1), hull: MOYENNE }).lignes).toThrow(/colonne de hauteur/);
+    expect(() => applyOps(pontier, opsDEchec(10), { idNeuf: idsDeTest, rng: makeRNG(1), hull: MOYENNE })).toThrow(/colonne de hauteur/);
     const sansStation = marin('sans-station');
-    expect(() => applyOps(sansStation, opsDEchec(10), { idNeuf: idsDeTest, rng: makeRNG(1), hull: MOYENNE }).lignes).toThrow(/colonne de hauteur/);
+    expect(() => applyOps(sansStation, opsDEchec(10), { idNeuf: idsDeTest, rng: makeRNG(1), hull: MOYENNE })).toThrow(/colonne de hauteur/);
   });
 });
 
@@ -284,7 +285,7 @@ describe('« 3 × mètres + 1d10 » n’a qu’UN foyer dans `src/**`', () => {
     applyOps(parLOp, opsDEchec(10), { idNeuf: idsDeTest, rng: makeRNG(7), hull: MOYENNE });
     // 25 m = la colonne nid-de-pie d'une coque Moyenne (entière : aucun dé de hauteur), et le 1d10 de
     // Dégâts est le PREMIER tirage de la même graine — la brique reçoit exactement ce que l'op tire.
-    applyFall(parLaBrique, 25, rollDes(1, 10, makeRNG(7)), { lignes: [], faits: [] });
+    applyFall(parLaBrique, 25, rollDes(1, 10, makeRNG(7)), []);
     expect(parLOp.wounds.current).toBe(parLaBrique.wounds.current);
     expect(hasCondition(parLOp, 'a-terre')).toBe(hasCondition(parLaBrique, 'a-terre'));
   });

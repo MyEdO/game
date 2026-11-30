@@ -456,8 +456,8 @@ function competenceOfferte(def: Pick<ActivityDef, 'freeSkill'>, ref: RefDesignee
   return (def.freeSkill ?? []).some((r) => refCouvre(r, ref));
 }
 
-/** Compétences offertes au choix d'une Activité à compétence LIBRE (Pratiquer une Compétence, EDOC 8
- *  l.172), dans sa liste `freeSkill` : celles de la fiche de l'acteur, puis les Compétences de BASE du
+/** Compétences offertes au choix d'une Activité à compétence LIBRE (Pratiquer une Compétence,
+ *  EDOC 8 l.172), dans sa liste `freeSkill` : celles de la fiche de l'acteur, puis les Compétences de BASE du
  *  catalogue absentes de sa fiche — une Compétence GROUPÉE par chacune de ses Spécialisations
  *  (`specPoolOf`), jamais nue (LDB 09 l.25, l.30, l.36, l.44, l.46) —, chacune FERMÉE avec son refus
  *  nommé s'il ne peut pas la tenter (`peutTenter` ; #2588). PUR. */

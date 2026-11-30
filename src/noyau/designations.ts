@@ -12,6 +12,7 @@ import { portesDuMobile } from './marcheDuGroupe';
 import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu } from './lieuFlow';
 import { couchagesDeLaNuit } from './restFlow';
 import { libelleDuLitteral } from './libelles';
+import { scenesDuRegistre } from './monde/registreDesScenes';
 import { itemLabel } from '../engine/items';
 import { findMoraleFactor } from '../engine/crewMorale';
 import {
@@ -62,6 +63,8 @@ export type IdDeMembre = string;
 export type IdDeHerosPlace = string;
 /** Une compagnie de la partie (`EtatDeJeu.compagnies`). MyEdO/game#5251 */
 export type IdDeCompagnie = string;
+/** Une scène du registre (`scenesDuRegistre`), le lieu où s'installe un membre de la réserve. MyEdO/game#5302 */
+export type IdDeScene = string;
 /** Un porteur d'objets : un membre de la compagnie du groupe ou une possession (`resolveCarrier`, `monde/carrier.ts`). */
 export type IdDePorteur = string;
 /** Une possession du groupe, par son `uid`. */
@@ -289,6 +292,7 @@ export const DESIGNATIONS = {
   IdDeMembre: { mot: 'id de membre', lire: (s) => ids(membresDeLaCompagnieDuGroupe(s)), nom: (s) => parLabel(membresDeLaCompagnieDuGroupe(s)) },
   IdDeHerosPlace: { mot: 'id de héros placé', lire: (s) => ids(herosPlaces(s)), nom: (s) => parLabel(herosPlaces(s)) },
   IdDeCompagnie: { mot: 'id de compagnie', lire: (s) => ids(s.compagnies), nom: (s) => parLabel(s.compagnies) },
+  IdDeScene: { mot: 'id de scène', lire: () => ids(scenesDuRegistre()), nom: () => parLabel(scenesDuRegistre()) },
   IdDePorteur: {
     mot: 'id de porteur',
     lire: (s) => [...ids(herosHorsScene(s)), ...s.possessions.map((p) => p.uid)],

@@ -181,14 +181,15 @@ describe('parseChapitre — blocs, folios, sections', () => {
     expect((blocs('21', 'terreur-indice', 0, 0) as Resolu).folios).toEqual([191]);
   });
 
-  // `08 - Statut.md` répète « Évolution de Carrière » ×31 : `secOcc` est la seule chose qui distingue.
+  // `05 - _gjdgxs.md:13` et `05 - _gjdgxs.md:99` : « Sur les nains… » ×4, `secOcc` seul les distingue.
   it('titres dupliqués : occ=2 résout une section différente d\'occ=1', () => {
-    const s1 = sectionOf('08', 'evolution-de-carriere', 1);
-    const s2 = sectionOf('08', 'evolution-de-carriere', 2);
-    expect(s1.line).not.toBe(s2.line);
-    const r1 = blocs('08', 'evolution-de-carriere', 0, 0, { secOcc: 1 }) as Resolu;
-    const r2 = blocs('08', 'evolution-de-carriere', 0, 0, { secOcc: 2 }) as Resolu;
-    expect(r1.md).not.toBe(r2.md);
+    const s1 = sectionOf('05', 'sur-les-nains', 1);
+    const s2 = sectionOf('05', 'sur-les-nains', 2);
+    expect([s1.line, s2.line]).toEqual([13, 99]);
+    const r1 = blocs('05', 'sur-les-nains', 0, 0, { secOcc: 1 }) as Resolu;
+    const r2 = blocs('05', 'sur-les-nains', 0, 0, { secOcc: 2 }) as Resolu;
+    expect(r1.md).toMatch(/^« \*Ce sont nos alliés/);
+    expect(r2.md).toMatch(/^\*« Ma tante Bessie/);
   });
 });
 
@@ -567,7 +568,7 @@ describe('parseTable — la bannière de table, absorbée SOUS GARDE', () => {
     expect(t.headers[0]).toBe('');
   });
 
-  it('tout titre absorbé du corpus a au moins 4 lettres', () => {
+  it('tout titre absorbé du corpus a au moins 3 lettres (bandeaux de statbloc CAT, FOX, OWL : ADE3 67)', () => {
     const lettres = (s: string) => [...s].filter((c) => /\p{L}/u.test(c)).length;
     const titres = new Set<string>();
     for (const { bookId, graphie } of chapitresDuCorpus()) {
@@ -577,8 +578,8 @@ describe('parseTable — la bannière de table, absorbée SOUS GARDE', () => {
       }
     }
     expect(titres.size, 'aucun titre absorbé lu : le corpus n’est pas parcouru').toBeGreaterThan(0);
-    const tropCourts = [...titres].filter((t) => lettres(t) < 4).sort();
-    expect(tropCourts, 'titres absorbés de moins de 4 lettres').toEqual([]);
+    const tropCourts = [...titres].filter((t) => lettres(t) < 3).sort();
+    expect(tropCourts, 'titres absorbés de moins de 3 lettres').toEqual([]);
   });
 
   it('CONTRAT POSITIF : l’absorption rend adressables des cellules qui ne l’étaient pas', () => {

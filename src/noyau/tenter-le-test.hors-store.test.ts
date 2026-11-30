@@ -18,6 +18,7 @@ import { EVT, type TestJete } from './bus';
 import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import { texteDe } from '../engine/journal.testkit';
 
 /** Trois héros sans Compétence acquise ; C voit le mieux (Initiative 90), A ouvre le groupe. */
 const groupe = (): Combatant[] => ['A', 'B', 'C'].map((label, i) => {
@@ -54,7 +55,7 @@ function testsJetes(partie: Partie, ...resultats: ResultatDeLAppel[]): TestJete[
 }
 
 /** Les lignes écrites au journal par `resultat`. */
-const lignesDuJournal = (resultat: ResultatDeLAppel): string[] => resultat.journal.flatMap((l) => (l.de === 'journal' ? [l.entree.texte] : []));
+const lignesDuJournal = (resultat: ResultatDeLAppel): string[] => resultat.journal.flatMap((l) => (l.de === 'journal' ? [texteDe(l.entree)] : []));
 
 describe('tenterLeTest : un Test de Compétence par un verbe public', () => {
   it.each(['auto', 'manuel'] as const)('cadence %s : le héros désigné jette, son issue est l’événement du Test', (cadence) => {

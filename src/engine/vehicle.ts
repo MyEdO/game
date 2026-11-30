@@ -27,7 +27,7 @@ import { COND } from './conditions';
 import type { MilieuDeNavigation } from './shipBuild';
 
 export type CombatantAvecMilieuNaval = Combatant & {
-  /** MSRC 07 l.48–58, l.72–94 ; MDG 13 l.571–582, l.656–664. */
+  /** MSRC 07 l.48-58, l.72-94 ; MDG 13 l.571-582, l.656-664. */
   milieuNaval?: MilieuDeNavigation;
 };
 
@@ -56,8 +56,8 @@ export interface VehicleProblemResult {
  *  porte (`vehicleWounds`). EDOC 07 l.259-264. */
 export function applyVehicleProblem(vehicle: Combatant, roll: number, rng: RNG, idNeuf: FabriqueDId): VehicleProblemResult {
   const entry = rollVehicleProblem(roll);
-  const lines = [ligneDeTexte(t('tf.ennuiDeVehicule', { label: entry.label }))];
-  if (entry.vehicleWounds) lines.push(...applyOps(vehicle, [{ op: 'wounds', amount: entry.vehicleWounds, ignoreTB: false, ignoreAP: true, min: 1 }], { rng, idNeuf }).lignes);
+  const lines: EntreeDuJournal[] = [ligneDeTexte(t('tf.ennuiDeVehicule', { label: entry.label }))];
+  if (entry.vehicleWounds) lines.push(...applyOps(vehicle, [{ op: 'wounds', amount: entry.vehicleWounds, ignoreTB: false, ignoreAP: true, min: 1 }], { rng, idNeuf }));
   return { entry, lines };
 }
 

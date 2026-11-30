@@ -2,7 +2,13 @@
 import type { Combatant } from '../engine/types';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { flowHasTest, spellOps } from '../engine/flowCore';
-import { endOfRound, bleedDeathRoll, tickDeath } from '../engine/conditions';
+import {
+  endOfRound,
+  bleedDeathRoll,
+  tickDeath,
+  tickDurations,
+  inDeathCondition,
+} from '../engine/conditions';
 import { fateSaveOrDie } from '../engine/fortune';
 import { t } from '../i18n';
 import { battleRng } from './battleRng';
@@ -44,28 +50,49 @@ function infligeDesDegats({ effet }: EffetDEtatEnFinDeRound): boolean {
   return spellOps(effet.flow, 'target').some((op) => op.op === 'wounds');
 }
 
-function faitPasserUnRound(c: Combatant): boolean {
-  return (c.activeEffects ?? []).some((e) => !e.awaitingExtension && (e.opsPerRound != null || e.duration.scale === 'rounds'))
+/** `c` porte-t-il une durée en Rounds que `tickDurations` décompte ? */
+function porteUneDureeEnRounds(c: Combatant): boolean {
+  return (c.activeEffects ?? []).some((e) => !e.awaitingExtension && e.duration.scale === 'rounds')
     || c.conditions.some((x) => x.roundsLeft != null)
     || (c.castPenalties ?? []).some((p) => p.roundsLeft != null);
+}
+
+function faitPasserUnRound(c: Combatant): boolean {
+  return (c.activeEffects ?? []).some((e) => !e.awaitingExtension && e.opsPerRound != null) || porteUneDureeEnRounds(c);
+}
+
+/** Les `rounds` écoulés sur les fiches gardées des PNJ de scène (`fichesDesPnj`), part déterministe : leurs durées en
+ *  Rounds (`tickDurations`). Leur agonie, leurs effets de fin de Round et la prolongation d'une durée « + » restent à
+ *  #5350. #2333 */
+function ecoulerLesRoundsDesPnj(get: Get, set: Set, rounds: number): void {
+  const lignes: EntreeDuJournal[] = [];
+  const fichesDesPnj = get().fichesDesPnj.map((g) => {
+    const fiche = structuredClone(g.fiche);
+    for (let r = 0; r < rounds && porteUneDureeEnRounds(fiche); r++) lignes.push(...tickDurations(fiche));
+    return { ...g, fiche };
+  });
+  if (fichesDesPnj.length) set({ fichesDesPnj });
+  if (lignes.length) get().ecrireAuJournal(lignes);
 }
 
 function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly EntreeDuJournal[]): void {
   journaliser(get, set, [...lignes, ...drainPendingLog(get, set).map((event) => event.entree)], 'etat', { actorId: c.id });
 }
 
-/** LDB 16 l.105 ; LDB 18 l.15 */
+/** LDB 16 l.105 ; LDB 18 l.15, l.34 */
 function traiterLAgonie(c: Combatant): EntreeDuJournal[] {
   const { died, log } = bleedDeathRoll(c, battleRng());
-  if (!died) return [...log, ...tickDeath(c)];
+  const lignes = died ? log : [...log, ...tickDeath(c)];
+  if (!died && !inDeathCondition(c)) return lignes;
   const nom = fateSaveOrDie(c) ? 'upkeep.fateSaved' : 'upkeep.succumb';
-  return [...log, ligneDeTexte(t(nom, { name: nomDe(c) }))];
+  return [...lignes, ligneDeTexte(t(nom, { name: nomDe(c) }))];
 }
 
 /** Les Rounds que `minutes` font passer hors combat, joués par l'entretien du groupe. */
 export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: number): SignalDeSuite {
   const rounds = Math.floor(minutes / TIME_COST.combatRound);
   if (get().battle || rounds <= 0) return undefined;
+  ecoulerLesRoundsDesPnj(get, set, rounds);
   return reprendreEntretienDesRounds(get, set, { rounds, porteurs: get().party.map((c) => c.id), index: 0, roundActif: false });
 }
 

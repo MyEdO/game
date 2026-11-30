@@ -52,8 +52,8 @@ export interface BattleZone {
   /** BARRIÈRE : les cases sont infranchissables pour les créatures gatées (cf. `SceneEffectZone.barrier`) —
    *  injectées dans `occupied()`, donc respectées par TOUT déplacement (joueur, IA, poussée, téléport). */
   barrier?: { blockGroups?: string[] };
-  /** GATE de la zone (barrière + `perRound`) restreint aux créatures PROFANES (Protection de Phâ, LDB 48
-   *  p.249 : « les créatures profanes ne peuvent pas entrer… celles déjà à l'intérieur gagnent Brisé »). */
+  /** GATE de la zone (barrière + `perRound`) restreint aux créatures PROFANES (Protection de Phâ,
+   *  LDB 48 l.387/393). */
   gate?: 'profane';
   /** Aucun gain de Corruption pour les occupants tant que la zone est active (Protection de Phâ). */
   noCorruption?: boolean;
@@ -217,7 +217,7 @@ export function crossZones(
     if (!path.some((p) => zoneCovers(z, p))) continue;
     if (zoneSansEffetSur(z, mover, cat)) { lines.push(ligneDeTexte(t('cf.immuniteAuDomaine', { name: nomDe(mover), spell: z.label }))); continue; }
     lines.push(ligneDeTexte(t('cf.traverseeDeZone', { name: nomDe(mover), zone: z.label })));
-    lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), rng, label: z.label, resolveTrapping, catalogue: cat }).lignes);
+    lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), rng, label: z.label, resolveTrapping, catalogue: cat }));
   }
   return lines;
 }
@@ -240,7 +240,7 @@ export function zonesRoundTick(
     for (const c of combatants) {
       if (!c.pos || c.dead || isOutOfAction(c)) continue;
       if (!zoneCovers(z, c.pos) || !zoneTargets(z, c, cat) || zoneSansEffetSur(z, c, cat)) continue;
-      for (const entree of applyOps(c, z.perRound, { idNeuf, caster, rng, label: z.label, resolveTrapping, catalogue: cat }).lignes) out.push({ entree, combatant: c });
+      for (const entree of applyOps(c, z.perRound, { idNeuf, caster, rng, label: z.label, resolveTrapping, catalogue: cat })) out.push({ entree, combatant: c });
     }
   }
   return out;

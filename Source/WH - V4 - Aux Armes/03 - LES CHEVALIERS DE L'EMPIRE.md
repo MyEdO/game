@@ -190,7 +190,7 @@ Les chevaliers errants sont des gens aussi divers que leurs origines. Ils porten
 
 ## **Évolution de Carrière**
 
-<sup>h</sup> **Écuyer – Argent 1**
+#### h **Écuyer – Argent 1**
 
 **Compétences :** Athlétisme, Chevaucher (Cheval), *Corps à Corps (Cavalerie)*, Emprise sur les animaux, Guérison, Métier (Maréchal-ferrant), Ragot, Résistance à l'alcool, Soin aux animaux, Survie en extérieur
 
@@ -239,7 +239,7 @@ Mais les fidèles d'Ulric n'aiment pas se contenter de monter la garde passiveme
 
 ## **Évolution de Carrière**
 
-<sup>h</sup> **Novice – Argent 3**
+#### h **Novice – Argent 3**
 
 **Compétences :** Athlétisme, Chevaucher (Cheval), Corps à Corps (Base), *Corps à Corps (Cavalerie)*, Emprise sur les animaux, Guérison, Métier (Maréchal-ferrant), Savoir (Héraldique), Soin aux animaux, Survie en extérieur
 
@@ -317,7 +317,7 @@ Les Soleils flamboyants sont connus pour leur étude de la stratégie et des tac
 
 ## **Évolution de Carrière**
 
-<sup>h</sup> **Novice – Argent 3**
+#### h **Novice – Argent 3**
 
 **Compétences :** Athlétisme, Chevaucher (Cheval), Corps à Corps (Base), *Corps à Corps (Cavalerie)*, Emprise sur les animaux, Guérison, Langue (Classique), Savoir (Guerre), Savoir (Héraldique), Soin aux animaux
 
@@ -397,7 +397,7 @@ L'ordre est renommé pour ses prouesses au combat, pour sa haine fanatique des m
 
 ## **Évolution de Carrière**
 
-<sup>h</sup> **Écuyer – Argent 3**
+#### h **Écuyer – Argent 3**
 
 **Compétences :** Athlétisme, Chevaucher (Cheval), Corps à Corps (Base), *Corps à Corps (Cavalerie)*, Emprise sur les animaux, Guérison, Métier (Maréchal-ferrant), Savoir (Empire), Savoir (Héraldique), Soin aux animaux
 
@@ -421,7 +421,7 @@ L'ordre est renommé pour ses prouesses au combat, pour sa haine fanatique des m
 
 **Possessions :** barde, petite unité de Chevaliers Panthères
 
-## **Commandant de compagnie (cercle intérieur) – Or 4**
+#### **Commandant de compagnie (cercle intérieur) – Or 4**
 
 **Compétences :** Savoir (Au choix), Signes secrets (Chevaliers Panthères)
 

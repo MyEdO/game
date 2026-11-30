@@ -10,7 +10,7 @@ import { combatTestPenalty, testStatePenalty, testStatePenaltyParts } from '../e
 import { testValue, testValueParts, skillBaseValue, rawCombatTestBase } from '../engine/skills';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { effectiveChar } from '../engine/characteristics';
-import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { crewRoleValue } from '../engine/crewMorale';
 import { clampTarget, exactDifficultyFromModifier } from '../engine/tests';
 import { rule, setRule } from '../engine/policy';
@@ -194,7 +194,7 @@ describe('Fin de rencontre (combatFlow) — Contraction et Corruption', () => {
       id: 'sv', label: 'Survivant', conditions: ETAT, tookCriticalThisFight: true,
       skills: [{ id: 'resistance', advances: 10, characteristic: 'endurance' }] as never,
     } as never);
-    const bete = hero({ id: 'be', label: 'Bête', kind: 'ennemi', dead: true, traits: [{ id: 'corruption', arg: 'mineure' }] } as never);
+    const bete = hero({ id: 'be', label: 'Bête', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, dead: true, traits: [{ id: 'corruption', arg: 'mineure' }] } as never);
     setBattle([survivant, bete], 'sv');
     survivant.diseaseExposure = [{ disease: 'courante-galopante', difficulty: 'intermediaire' }] as never;
 
@@ -266,8 +266,8 @@ describe('Résilience d’un contributeur d’équipage (shipManeuver) — cible
   it('ÉCRÊTAGE aux bornes : une valeur de rôle à 110 force un DR 9 (cible 99)', () => {
     // Un jet FORCÉ par la Résilience vise la MÊME cible qu'un jet roulé : `clampTarget`
     // (`engine/tests.ts`) la borne à `targetMax`, et le DR se compte sur cette cible (LDB 12 l.92).
-    // `targetMax` vaut 99 tant que la règle optionnelle « Tests supérieurs à 100 % » (LDB 12
-    // l.73-77, `test-plus-de-100`) est inactive — c'est le régime par défaut mesuré ici.
+    // `targetMax` vaut 99 tant que la règle optionnelle « Tests supérieurs à 100 % »
+    // (LDB 12 l.73-77, `test-plus-de-100`) est inactive — c'est le régime par défaut mesuré ici.
     const barreur = hero({
       id: 'ba', label: 'Barreur', conditions: ETAT,
       characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 40, force: 35, endurance: 40, initiative: 30, agilite: 105, dexterite: 32, intelligence: 40, 'force-mentale': 35, sociabilite: 30 },

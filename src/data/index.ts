@@ -1346,8 +1346,8 @@ export function tableDesRacesAleatoires(races: ReadonlySet<RaceKey>): (typeof es
  *  NADJ 15 l.173) — app-owned éditable au Codex (`setDataset`), même référence ; chaque rangée tire l'une des deux
  *  natures (`affinerDataset` de `schemas/defs/mutation-nature.ts`). */
 export const mutationNature = datasetDe<typeof tableauDeLaNatureDeMutation>(mutationNatureJson);
-/** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 15 l.404-418 ; MSRC 13
- *  l.69-78) — app-owned éditable au Codex (`setDataset`), même référence. */
+/** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 15 l.404-418 ;
+ *  MSRC 13 l.69-78) — app-owned éditable au Codex (`setDataset`), même référence. */
 export const cargaisonsAleatoires = datasetDe<typeof tableauDesCargaisons>(cargaisonsAleatoiresJson);
 /** Événements « Entre deux aventures » (LDB d100) — app-owned éditable ; consommé par `interludeEvents.ts`. */
 export const interludeEvents = rangeesDe<typeof tableauDesEvenements>(interludeEventsJson);
@@ -1483,8 +1483,8 @@ export function carrieresTirables(sp: SpeciesData, avecPortion: boolean): Career
   return careers.filter((c) => ids.has(c.id));
 }
 /**
- * Carrières accessibles à une espèce (Tableau des Classes et Carrières aléatoires, LDB 05
- * l.197+, l.360) : celles que son tirage offre, avec ou sans le remplacement (`carrieresTirables`).
+ * Carrières accessibles à une espèce (Tableau des Classes et Carrières aléatoires,
+ * LDB 05 l.214/266) : celles que son tirage offre, avec ou sans le remplacement (`carrieresTirables`).
  * `ignoreRestrictions` = LDB 05 l.314-316 : toutes les carrières ouvertes (`ouvertParSaRegle`).
  */
 export function careersForSpecies(sp: SpeciesData, ignoreRestrictions = false): CareerData[] {

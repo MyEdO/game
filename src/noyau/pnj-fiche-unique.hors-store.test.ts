@@ -24,6 +24,7 @@ import { validateScene } from './validateScene';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -94,7 +95,7 @@ describe('#1882 — réf. de personnage MORTE : aucun mannequin, nulle part', ()
     pose([MORT]);
     applyEffects(get, set, [{ type: 'medicalAid', entityId: { id: 'fantome' }, acts: [{ act: 'blessures', cost: { silver: 5 } }] }]);
     expect(get().medic).toBeFalsy();
-    expect(get().journal.some((l) => l.texte.includes('« fantome »'))).toBe(true);
+    expect(get().journal.some((l) => texteDe(l).includes('« fantome »'))).toBe(true);
   });
 });
 

@@ -16,6 +16,8 @@ import { nommerChamps, nommerNoeud, nomDeNoeud } from '../grammaire/meta';
 import { z } from 'zod';
 import { avecApparenceDObjetDonne, objetDonneSchema } from '../grammaire/valeurs';
 import { ouverts } from '../grammaire/descente';
+import { controlerSousPortee } from '../grammaire/collection-cle';
+import { estObjet } from '../../../lib/objet.mjs';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { proseNommee } from '../grammaire/prose';
 import {
@@ -197,7 +199,17 @@ export const giveMoneySchema = nommerChamps(z.strictObject({
  *  authore ses propres octrois via cette action, à tout point narratif (victoire, objectif, dialogue…). */
 export const giveXpSchema = nommerChamps(z.strictObject({ type: z.literal('giveXp'), amount: z.number() }), { type: { label: "type"  }, amount: { label: "quantité" } });
 
-export const startCombatSchema = nommerChamps(z.strictObject({ type: z.literal('startCombat'), encounter: ref(RENCONTRES_DE_LA_SCENE) }), { type: { label: "type"  }, encounter: { label: "rencontre" , texte: { regime: "technique"} } });
+/** La rencontre d'un `startCombat` : jamais une rencontre à `adversaire`, que seule l'entrée en scène lance, en nommant sa
+ *  compagnie. #5252 */
+const rencontreDeStartCombat = controlerSousPortee(ref(RENCONTRES_DE_LA_SCENE), RENCONTRES_DE_LA_SCENE, (valeur, entree) => {
+  const id = estObjet(valeur) && typeof valeur.id === 'string' ? valeur.id : undefined;
+  const rencontre = id === undefined ? undefined : entree(id);
+  return estObjet(rencontre) && rencontre.adversaire !== undefined
+    ? [{ path: ['id'], message: `la rencontre « ${id} » oppose une compagnie de héros (adversaire) : elle s’ouvre à l’entrée en scène, qui nomme la compagnie, jamais par un effet « startCombat ».` }]
+    : [];
+});
+
+export const startCombatSchema = nommerChamps(z.strictObject({ type: z.literal('startCombat'), encounter: rencontreDeStartCombat }), { type: { label: "type"  }, encounter: { label: "rencontre" , texte: { regime: "technique"} } });
 
 /** Combat de masse / Puissance de Bataille : ouvre l'écran de bataille sur le
  *  `MassBattleSpec` AUTHORÉ (armées, Rounds prévus, situations de Scènes par Round, rencontres des
@@ -453,8 +465,8 @@ export const learnSpellSchema = nommerChamps(z.strictObject({
 /** Incantation SCRIPTÉE (#98) : rituel scénique, piège magique, PNJ qui lance à un beat précis (dialogue,
  *  trigger, effet différé). `casterId`/`targetId` = id STABLE d'un combattant — un combattant EN COMBAT
  *  (`Combatant.id === SceneEntity.id`) ou un héros du GROUPE hors combat (`actorIn`, noyau/combatOrParty) ;
- *  un PNJ hors combat n'a pas de Combatant à faire incanter — pas de pseudo-combat inventé pour ce cas
- *  (le lanceur doit alors être en combat). `targetId` absent = le lanceur (soi/zone). `mode:'jet'`
+ *  `casterId` désigne aussi, hors rencontre, un personnage de la scène à fiche, hébergé le temps de son
+ *  incantation (`EtatDeJeu.pnjHeberge`), sans bataille ouverte. `targetId` absent = le lanceur (soi/zone). `mode:'jet'`
  *  (défaut) route par le flux d'incantation STANDARD (`castSpell`, cadence-aware ; modale influençable
  *  si le lanceur est piloté par un humain — jamais un jet silencieux). `mode:'forcerLaReussite'` = arbitrage
  *  D'AUTEUR explicite (rituel garanti, sans jet) : le sort réussit à DR = NI et son Flow se joue par le

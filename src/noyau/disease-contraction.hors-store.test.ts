@@ -7,7 +7,7 @@ import { seedBattleRng, battleRng } from './battleRng';
 import { setRule } from '../engine/policy';
 import { spawnEnemy } from './monde/spawn';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -133,7 +133,7 @@ describe('Fin de combat — prédicat personnage-vs-créature (#143, followsChar
   const e30 = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
   const enemy = (p: Partial<Combatant>): Combatant =>
     (blessuresSurLeProfil({
-      id: 'e', label: 'E', kind: 'ennemi',
+      id: 'e', label: 'E', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST,
       characteristics: e30,
       wounds: blessuresDeBase(12), advantage: 0, conditions: [], skills: [], talents: [],
       weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -178,6 +178,16 @@ describe('Fin de combat — prédicat personnage-vs-créature (#143, followsChar
     banc.setState({ party: [] });
     resolveCombatEnd();
     expect(npc.corruption ?? 0).toBeGreaterThan(0);
+  });
+
+  it('un allié à fiche porteur de Corruption (mineure) expose les héros, quel que soit son camp (LDB 19 l.27, l.41)', () => {
+    seedBattleRng(4); // roll 93 > cible ~30 (Résistance Intermédiaire, E 30) → échec garanti → gain de Corruption
+    const allieCorrompu = enemy({ id: 'allie', kind: 'heros', traits: [{ id: 'corruption', arg: 'mineure' }] });
+    const heros = enemy({ id: 'h', kind: 'heros', porteurDeFiche: undefined });
+    setBattle([allieCorrompu, heros]);
+    banc.setState({ party: [] });
+    resolveCombatEnd();
+    expect(heros.corruption ?? 0).toBeGreaterThan(0);
   });
 });
 

@@ -53,6 +53,7 @@ import { nomDe } from '../engine/nom';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { creneauxDuHeros, designationDeCompetence } from './partyFlow';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -601,7 +602,7 @@ describe('Boucle de jeu (store)', () => {
     // L'action est consommée, l'incantation journalisée, et la modale fermée.
     expect(st.battle!.acted).toBe(true);
     expect(st.battle!.action).toBeNull();
-    expect(st.battle!.log.some((l) => l.entree.texte.includes('Fléchette'))).toBe(true);
+    expect(st.battle!.log.some((l) => texteDe(l.entree).includes('Fléchette'))).toBe(true);
     expect(st.pendingCast).toBeNull();
   });
 
@@ -622,7 +623,7 @@ describe('Boucle de jeu (store)', () => {
     banc.getState().jetValider('incantation'); // « Appliquer »
     st = banc.getState();
     const after = st.battle!.combatants.find((c) => c.id === heroC.id)!;
-    const failed = st.battle!.log.some((l) => l.entree.texte.includes('échoue'));
+    const failed = st.battle!.log.some((l) => texteDe(l.entree).includes('échoue'));
     if (!failed) {
       expect(after.activeEffects?.some((e) => e.characteristic === 'capacite-de-combat' && e.bonus === 10)).toBe(true);
     }
@@ -1743,7 +1744,7 @@ describe('jouerAction — l’exécuteur unique des gestes authorés', () => {
   it('le journal NOMME le geste joué (et non « Vous fouillez » pour toute action)', () => {
     poser([{ id: 'ouvrir', label: 'Ouvrir', flow: don(1) }]);
     banc.getState().jouerAction('coffre', 'ouvrir');
-    expect(banc.getState().journal.map((e) => e.texte).join(' ')).toContain('Coffre : Ouvrir…');
+    expect(banc.getState().journal.map((e) => texteDe(e)).join(' ')).toContain('Coffre : Ouvrir…');
   });
 
   /**
@@ -1760,7 +1761,7 @@ describe('jouerAction — l’exécuteur unique des gestes authorés', () => {
     banc.setState({ scene: { ...scene, entities: scene.entities.map((e) => (e.id === 'coffre' ? { ...e, z: 1 } : e)) }, journal: [] });
     banc.getState().jouerAction('coffre', 'fouiller');
     expect(or(), 'aucun butin : le geste n’a pas été joué').toBe(0);
-    expect(banc.getState().journal.map((e) => e.texte), 'le refus est dit, et lui seul').toEqual([t('jouerAction.refus.horsDePortee', { action: 'Fouiller' })]);
+    expect(banc.getState().journal.map((e) => texteDe(e)), 'le refus est dit, et lui seul').toEqual([t('jouerAction.refus.horsDePortee', { action: 'Fouiller' })]);
     expect(banc.getState().flags[cleActionJouee('coffre', 'fouiller')], 'ni drapeau d’épuisement').toBeUndefined();
 
     // TÉMOIN — le MÊME ordre, le décor ramené de plain-pied : rien d'autre n'a changé.
@@ -1919,7 +1920,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     expect([line.effect.detectTriedBy, line.effect.identified]).toEqual([['a'], false]);
     banc.getState().evaluerLObjet(uid, 'detection');
     expect(banc.getState().pendingAppraise).toBeNull();
-    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe(t('mf.detectionDejaTentee', { label: line.label }));
+    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('mf.detectionDejaTentee', { label: line.label }));
   });
 
   it('Détection d’artefact (LDB 10 l.336) : un second détecteur tente le même artefact ; DR≥1 → identifié', () => {
@@ -2428,7 +2429,7 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
     const e1 = st.battle!.combatants.find((c) => c.id === E.id)!;
     expect(e1.loseNextAction).toBe(true);      // a tiré → tour normal épuisé (Action + Mouvement)
     expect(e1.loseNextMovement).toBe(true);
-    expect(st.battle!.log.some((l) => /Tir rapide/.test(l.entree.texte))).toBe(true); // interruption journalisée
+    expect(st.battle!.log.some((l) => /Tir rapide/.test(texteDe(l.entree)))).toBe(true); // interruption journalisée
   });
 });
 
@@ -3511,7 +3512,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().evaluerLObjet('m');
     expect(banc.getState().pendingAppraise).toBeNull();
-    expect(banc.getState().journal.map((e) => e.texte).slice(-1)[0]).toBe('Personne dans le groupe ne peut tenter le Test d’Évaluation.');
+    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe('Personne dans le groupe ne peut tenter le Test d’Évaluation.');
   });
 
   it('jetValider@evaluation : succès → identified=true (révèle l’objet) (#2e)', () => {

@@ -9,7 +9,7 @@
 // Un livre de CŒUR n'a pas de voie de stock : son sens A est à tolérance ZÉRO, dans la GATE
 // (`ecartsTrousDurs`, volet `coeur`) et verrouillé ici en régime, jamais en nombre.
 // Les tests suivants fixent le vocabulaire de couverture : une fiche qui ne cite QU'en graphie folio
-// des fiches de l'Atlas (`ABBR NN p.X`, #606) crédite son chapitre via `folioSpan`/`folioRange`, à
+// des fiches de l'Atlas (`ABBR NN p.X`, #606) crédite son chapitre via `ancresDuFolio`/`folioRange`, à
 // l'égal d'une réf ligne.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -74,7 +74,7 @@ test('non-régression : Sens A des livres de CŒUR sur le vrai repo = 0 chapitre
 })
 
 test("Sens A LDB (#606) : une fiche qui ne cite QU'en folio (`ABBR NN p.X`) credite bien son chapitre", () => {
-  // `folioSpan`/`folioRange` resolvent contre le VRAI `Source/` (via `books.json`, pas les dirs isolés
+  // `ancresDuFolio`/`folioRange` resolvent contre le VRAI `Source/` (via `books.json`, pas les dirs isolés
   // de `withFixtures`) : le folio 132 du LDB tombe reellement dans le chapitre 10 (Talents), l.3-89 --
   // un code fixture citant une ligne DANS cette plage doit se retrouver couvert par la seule ref folio.
   withFixtures(
@@ -346,6 +346,28 @@ test('Sens A LDB : chapitre cité, ligne dans ±TOL → couvert', () => {
       const data = computeReconciliation(opts)
       assert.equal(data.hardA.length, 0)
       assert.equal(data.softA.length, 0)
+    },
+  )
+})
+
+test('Sens A LDB : une liste de plages pine CHAQUE ancre, la ligne entre deux ancres reste un trou fin', () => {
+  withFixtures(
+    { 'a.ts': '// règle LDB 6 l.240\n' },
+    { 'fiche.md': 'LDB 6 l.192-198/275-285\n' },
+    (opts) => {
+      const data = computeReconciliation(opts)
+      assert.deepEqual([data.hardA.length, data.softA.length, data.softA[0]?.missCount], [0, 1, 1])
+    },
+  )
+})
+
+test('Sens A LDB (#4397) : une réf de CODE se juge ANCRE PAR ANCRE — la seconde ancre non couverte est un trou fin', () => {
+  withFixtures(
+    { 'a.ts': '// règle LDB 6 l.3/500\n' },
+    { 'fiche.md': 'LDB 6 l.3\n' },
+    (opts) => {
+      const data = computeReconciliation(opts)
+      assert.deepEqual([data.hardA.length, data.softA.length, data.softA[0]?.missCount, data.softA[0]?.ex.map((e) => e.line)], [0, 1, 1, [500]])
     },
   )
 })

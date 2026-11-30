@@ -25,8 +25,8 @@ export interface PorteurDeStatut {
 /** Statut d'un personnage dont la carrière ou le niveau est introuvable dans la donnée. */
 const STATUT_SANS_CARRIERE: Status = { tier: 'bronze', standing: 1 };
 
-/** Statut de CARRIÈRE (`CareerLevelData.status` du niveau atteint), brique d'`actorStatus`. LDB 08 l.9 */
-export function statutDeCarriere(c: PorteurDeStatut): Status {
+/** Statut TENU : celui du niveau de carrière atteint (`CareerLevelData.status`), brique d'`actorStatus`. LDB 08 l.9 */
+export function statutTenu(c: PorteurDeStatut): Status {
   const levels = levelsForCareer(c.career ?? '');
   const lvl = findCareerById(c.career ?? '') ? levels[Math.max(0, (c.careerLevel ?? 1) - 1)] : undefined;
   return lvl ? lvl.status : STATUT_SANS_CARRIERE;
@@ -48,10 +48,10 @@ export function decalerLeStatut(statut: Status, delta: number): Status {
   return { tier, standing };
 }
 
-/** Statut EFFECTIF : le Statut de carrière décalé de la SOMME des `statusMod` actifs. SEUL lecteur du
- *  Statut d'un personnage. LDB 08 l.101, LDB 23 l.234 */
+/** Statut PERÇU : le Statut tenu (`statutTenu`) décalé de la SOMME des `statusMod` actifs. SEUL lecteur du
+ *  Statut perçu d'un personnage. LDB 08 l.93-101, LDB 23 l.234 */
 export function actorStatus(c: PorteurDeStatut): Status {
-  return decalerLeStatut(statutDeCarriere(c), (c.activeEffects ?? []).reduce((s, e) => s + (e.statusMod ?? 0), 0));
+  return decalerLeStatut(statutTenu(c), (c.activeEffects ?? []).reduce((s, e) => s + (e.statusMod ?? 0), 0));
 }
 
 function ecartDEchelon(actor: Status, target: Status): number {
@@ -99,7 +99,7 @@ type ModDeBase = (actor: Status, target: Status, mendicite: boolean) => number;
 const PAS_DU_STATUT = 10;
 
 const MOD_DE_BASE_DU_STATUT = {
-  /** LDB 08 l.57,63. */
+  /** LDB 08 l.57/63. */
   charme: (actor, target, mendicite) => {
     if (mendicite) return PAS_DU_STATUT;
     const ecart = rule('social-statut-meme-echelon') ? ecartDeStatut(actor, target) : ecartDEchelon(actor, target);
@@ -119,7 +119,7 @@ export function estUneCompetenceDeStatut(id: IdDeCompetence | undefined): id is 
   return id !== undefined && Object.prototype.hasOwnProperty.call(MOD_DE_BASE_DU_STATUT, id);
 }
 
-/** LDB 08 l.44-46,59. */
+/** LDB 08 l.44-46/59. */
 const MOD_SOUS_LA_REACTION: Record<IssueDeReaction, (base: number, competence: CompetenceDeStatut, avis: AvisSurLeStatut) => number> = {
   'braver-le-statut': () => 0,
   'reactions-classiques': (base) => base,
@@ -132,7 +132,7 @@ const MOD_SOUS_LA_REACTION: Record<IssueDeReaction, (base: number, competence: C
   },
 };
 
-/** LDB 08 l.46,57,59,63,73,77,83. */
+/** LDB 08 l.46/57/59/63/73/77/83. */
 export function ligneDeStatut(
   competence: CompetenceDeStatut,
   actor: Status,

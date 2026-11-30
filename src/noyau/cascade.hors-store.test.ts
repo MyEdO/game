@@ -32,6 +32,7 @@ import { jouerLesClotures, pushReveal } from './combatEffects';
 import type { CascadeStep, BatchParticipant } from './pendings';
 import type { Combatant } from '../engine/types';
 import { ligneDeTexte } from '../engine/journal';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -51,7 +52,7 @@ describe('Cascade séquentielle influençable', () => {
     // Conséquence synthétique : note l'étape validée + une ligne de journal.
     appliers = {};
     avecLesTables({ appliers });
-    appliers.tally = spyApplier(applied, (step) => ({ kind: step.kind, success: !!step.result?.success }), (step) => ({ applique: { lignes: [ligneDeTexte(`${step.label} → ${step.result?.success ? 'réussi' : 'raté'}`)], faits: [] } }));
+    appliers.tally = spyApplier(applied, (step) => ({ kind: step.kind, success: !!step.result?.success }), (step) => ({ applique: [ligneDeTexte(`${step.label} → ${step.result?.success ? 'réussi' : 'raté'}`)] }));
   });
 
   function hero() {
@@ -81,7 +82,7 @@ describe('Cascade séquentielle influençable', () => {
     banc.getState().jetValider('cascade');
     expect(applied).toHaveLength(2);
     expect(banc.getState().pendingCascade).toBeNull(); // finalisée
-    expect(banc.getState().journal.some((l) => l.texte.startsWith('s1'))).toBe(true); // journal des conséquences
+    expect(banc.getState().journal.some((l) => texteDe(l).startsWith('s1'))).toBe(true); // journal des conséquences
   });
 
   it('« Étape suivante » est un no-op tant que l’étape courante n’est pas lancée', () => {
@@ -160,7 +161,7 @@ describe('Cascade séquentielle influençable', () => {
   it('étape « choix » : no-op sans choix, puis l’option pilote la conséquence + insertion', () => {
     const h = hero();
     appliers.pick = spyApplier(applied, (step) => ({ kind: step.kind, success: step.chosen === 'devier' }), (step) => (step.chosen === 'devier' ? { insert: [displayStep({ id: 'suite', kind: cleDeFixture('note'), actorId: h.id, label: fixtureText('Suite')})] } : {}));
-    appliers.note = spyApplier(applied, (step) => ({ kind: step.kind, success: true }), (step) => ({ applique: { lignes: [ligneDeTexte(`${step.id}`)], faits: [] } }));
+    appliers.note = spyApplier(applied, (step) => ({ kind: step.kind, success: true }), (step) => ({ applique: [ligneDeTexte(`${step.id}`)] }));
     const choix: CascadeStep = { id: 'c', kind: cleDeFixture('pick'), actorId: h.id, options: [{ key: 'devier', label: fixtureText('Dévier') }, { key: 'subir', label: fixtureText('Subir') }]};
     startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [choix] });
     expect(fermeturesDuFlux(banc.getState(), 'cascade').valider, 'la validation attend le choix').toBe('choixDu');
@@ -178,7 +179,7 @@ describe('Cascade séquentielle influençable', () => {
 
   it('étape « affichage » : validée sans jet ni choix', () => {
     const h = hero();
-    appliers.note = spyApplier(applied, () => ({ kind: 'note', success: true }), (step) => ({ applique: { lignes: [ligneDeTexte(`${step.id}`)], faits: [] } }));
+    appliers.note = spyApplier(applied, () => ({ kind: 'note', success: true }), (step) => ({ applique: [ligneDeTexte(`${step.id}`)] }));
     const aff: CascadeStep = { id: 'd', kind: cleDeFixture('note'), actorId: h.id};
     startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [aff] });
     banc.getState().jetValider('cascade'); // affichage → acquitté directement, cascade finalisée
@@ -379,7 +380,7 @@ describe('Cascade séquentielle influençable', () => {
     const h1 = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Timonier', seed: 2 });
     const h2 = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Vigie', seed: 3 });
     banc.setState({ party: [h1, h2] });
-    appliers['crew-batch'] = spyApplier(applied, (step) => ({ kind: step.kind, success: !!step.result?.success }), (step) => ({ applique: { lignes: [ligneDeTexte(`${step.label} → DR ${step.result?.sl}`)], faits: [] } }));
+    appliers['crew-batch'] = spyApplier(applied, (step) => ({ kind: step.kind, success: !!step.result?.success }), (step) => ({ applique: [ligneDeTexte(`${step.label} → DR ${step.result?.sl}`)] }));
     const participants: BatchParticipant[] = [
       { teste: TESTE_DE_TEST, id: h1.id, label: 'Timonier', essential: true, interactive: true, base: 40, target: 40, result: null },
       { teste: TESTE_DE_TEST, id: h2.id, label: 'Vigie', essential: false, interactive: true, base: 40, target: 40, result: null },
@@ -399,7 +400,7 @@ describe('Cascade séquentielle influençable', () => {
     banc.getState().jetValider('cascade'); // agrège (essentiel ×2, MDG 14 l.19) puis applique
     expect(applied).toHaveLength(1);
     expect(banc.getState().pendingCascade).toBeNull();
-    expect(banc.getState().journal.some((l) => l.texte.startsWith('Progression → DR'))).toBe(true);
+    expect(banc.getState().journal.some((l) => texteDe(l).startsWith('Progression → DR'))).toBe(true);
   });
 
   /**
@@ -411,11 +412,11 @@ describe('Cascade séquentielle influençable', () => {
     const h = hero();
     appliers.deja = (get, set) => {
       journaliser(get, set, [ligneDeTexte('la conclusion, dite par l’applier')], 'information', { actorId: h.id });
-      return { applique: { lignes: [ligneDeTexte('la conclusion, dite par l’applier')], faits: [] }, dejaDites: true };
+      return { applique: [ligneDeTexte('la conclusion, dite par l’applier')], dejaDites: true };
     };
     startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [{ id: 'd', kind: cleDeFixture('deja'), actorId: h.id }] });
     banc.getState().jetValider('cascade');
-    expect(banc.getState().journal.map((e) => e.texte).filter((l) => l === 'la conclusion, dite par l’applier'),
+    expect(banc.getState().journal.map((e) => texteDe(e)).filter((l) => l === 'la conclusion, dite par l’applier'),
       'le goulot ne la ré-écrit pas').toHaveLength(1);
   });
 
@@ -715,7 +716,7 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
   const bande = (h: Combatant, label: string) => buildBand(g, { id: `bande-${label}`, kind: cleDeFixture('repriseNeutre'), label: fixtureText(label), difficulty: 'intermediaire', porteurs: [{ actor: h, ligne }] })!;
   /** Les bandes au compte rendu du trajet, nommées par leur rubrique. */
   const auProcesVerbal = () => (g().travelPlan!.procesVerbal ?? []).map((e) => String(e.group));
-  const desDeBrawnAuJournal = () => g().journal.filter((l) => l.texte.includes('Brawn'));
+  const desDeBrawnAuJournal = () => g().journal.filter((l) => texteDe(l).includes('Brawn'));
   const combat = (): CascadeStep => ({ id: 'combat', kind: cleDeFixture('repriseCombat'), label: fixtureText('Combat') });
 
   it('`rowSurface` déclarée au lancement, parquée au slot sur un choix sans défaut : « Suivant » écrit la bande au compte rendu du trajet à son commit, sans redire ses dés au journal', () => {

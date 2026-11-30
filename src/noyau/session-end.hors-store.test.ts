@@ -16,6 +16,7 @@ import { libelleDeLaFermeture } from './libelles';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { resolveMax } from '../engine/talentEffects';
 import { t } from '../i18n';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -23,7 +24,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** Le scénario termine la séance : l'Effet `sessionEnd`. */
 const finDeSeanceDuScenario = (): void => { applyEffects(banc.getState, banc.setState, [{ type: 'sessionEnd' }]); };
 /** Le dernier texte du journal. */
-const dernierTexte = (): string | undefined => banc.getState().journal.map((e) => e.texte).slice(-1)[0];
+const dernierTexte = (): string | undefined => banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0];
 /** Solo, le MJ au siège 0. */
 const SOLO_AVEC_MJ: NetState = { ...initialNet(), gmSeat: 0 };
 

@@ -397,7 +397,6 @@ export const SPELL_NARRATIF_PARAPHRASE_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'lame-de-fond', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'lames-d-azur', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'langue-bestiale', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'larmes-de-shallya', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'le-labyrinthe-de-cristal', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'le-second-signe-d-amul', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'lentille-celeste', occurrence: 1 },

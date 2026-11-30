@@ -900,6 +900,69 @@
     },
     {
       "famille": "br-litteral",
+      "fichier": "Source/Deft Steps Light Fingers/096 - Bribery.md",
+      "ref": "bribery#1 :: d10|integrity|price",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-30",
+      "preuve": "PDF p.98 : la table WILLINGNESS TO TAKE A BRIBE imprime dans la cellule Price de la ligne Pliable une liste en colonne de quatre catégories en gras (Trivial:, Moderate:, Serious:, Henious:), chacune sur sa ligne."
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Deft Steps Light Fingers/113 - Wilderness Travel Events.md",
+      "ref": "wilderness-travel-events#1 :: d10|result",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-30",
+      "preuve": "PDF p.117 : la ligne Mountain Sickness imprime une liste à puces en colonne (Contraction, Incubation, Duration, Symptoms), un item par ligne."
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Deft Steps Light Fingers/113 - Wilderness Travel Events.md",
+      "ref": "wilderness-travel-events#1 :: d10|result",
+      "occurrence": 2,
+      "lot": "#5224",
+      "date": "2026-11-30",
+      "preuve": "PDF p.118 : la ligne Swamp Fever imprime une liste à puces de quatre items en colonne, un item par ligne."
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Deft Steps Light Fingers/114 - Sites in the Wilds.md",
+      "ref": "ancient-tombs#1 :: d10|entrance|inhabitants|loot|features",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-30",
+      "preuve": "PDF p.121 : la table des tombes imprime dans les cellules Entrance et Features un nom en gras puis ses items empilés (Pick Lock, Toughness, Wounds), un par ligne."
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Lustria/55 - Roleplaying Lizardmen.md",
+      "ref": "lizardmen-and-injury#1 :: old one influence|skink temperament|saurus temperament",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-30",
+      "preuve": "PDF p.135 : la table des tempéraments imprime dans ses cellules des listes d'items en colonne, un item par ligne."
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Lustria/56 - Skinks.md",
+      "ref": "using-skinks-in-your-game#1 :: caste|description|example roles|profile changes|traits, skills, talents",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-30",
+      "preuve": "PDF p.138 : la table des castes skinks imprime dans ses cellules des listes d'items en colonne (rôles, Traits, Compétences, Talents), un item par ligne."
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Lustria/62 - Skills, Talents, and Traits.md",
+      "ref": "marks-of-the-old-ones#1 :: sacred marking|marking|portent|profile|traits|talents",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-30",
+      "preuve": "PDF p.151 : la table MARKS OF THE OLD ONES imprime dans ses cellules des listes d'items en colonne, un item par ligne."
+    },
+    {
+      "famille": "br-litteral",
       "fichier": "Source/WH - V4 - Aux Armes/01 - CREDITS.md",
       "ref": "sommaire#1 :: i aux armes !|vi le culte de myrmidia|ix le combat monté",
       "occurrence": 1,
@@ -4118,6 +4181,24 @@
     },
     {
       "famille": "cle-de-ligne-ambigue",
+      "fichier": "Source/Archives of the Empire - Volume III/24 - Repairing Armour.md",
+      "ref": "repairing-armour-with-the-trade-skill#1 :: plate",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-30",
+      "preuve": "PDF p.35 : la section imprime deux tables SANS titre, l'une sous l'autre, toutes deux en-têtées « Type of Armour », et chacune porte une ligne « Plate » (compétence de réparation, puis DR requis)."
+    },
+    {
+      "famille": "cle-de-ligne-ambigue",
+      "fichier": "Source/Deft Steps Light Fingers/100 - Building an Outlaw Fiefdom.md",
+      "ref": "outlaw-chief#1 :: 4",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-30",
+      "preuve": "PDF p.103 : le profil de l'OUTLAW CHIEF imprime M 4, et la table de Traits qui suit imprime une ligne de clé 4 ; aucun titre imprimé ne sépare le profil de la table, la valeur M du profil n'est jamais adressée."
+    },
+    {
+      "famille": "cle-de-ligne-ambigue",
       "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
       "ref": "generer-les-cargaisons-disponibles#1 :: armes",
       "occurrence": 1,
@@ -5020,6 +5101,15 @@
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
+    },
+    {
+      "famille": "donnee-en-tete",
+      "fichier": "Source/Lustria/26 - Sites within Quetza.md",
+      "ref": "the-cauldron-of-a-thousand-poxes#1 :: 01-11|black plague (see wfrp page 186)",
+      "occurrence": 1,
+      "lot": "#5224",
+      "date": "2026-11-30",
+      "preuve": "PDF p.57 : la table THE POXES OF THE CAULDRON imprime son bandeau puis directement la ligne « 01-11 | Black Plague (see WFRP page 186) », sans ligne d'en-tête de colonnes."
     },
     {
       "famille": "donnee-en-tete",

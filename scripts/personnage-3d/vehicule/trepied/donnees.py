@@ -1,7 +1,7 @@
 """Données des pièces sur trépied à pivot (#2987), en mètres : le trépied de bois ferré et son pivot vertical, puis la
 pièce que chacun porte dans sa fourche, un GLB par pièce pour les engins `armes-de-siege` de `src/data/trappings.json`
-que nomment ses `definitions`. Aucune illustration au corpus : proportions d'adaptation d'après les descriptions de AA
-p.123, le pierrier « monté sur un pivot ou sur un trépied », le canon à répétition, arme d'épaule (« s'enfonce
+que nomment ses `definitions`. Aucune illustration au corpus : proportions d'adaptation d'après les descriptions de
+AA 10 l.173/158/163, le pierrier « monté sur un pivot ou sur un trépied », le canon à répétition, arme d'épaule (« s'enfonce
 violemment dans son épaule »), posé sur le même trépied parce que le jeu le place seul comme emplacement d'engin, sans
 porteur. Repère de `maille.py` : la bouche vers l'avant ; l'emprise est recentrée en x et y, z = 0 reste le sol."""
 
@@ -36,7 +36,7 @@ FOURCHE = {
     "bras": (0.110, 0.135, 1.16, 0.05),      # x intérieur, x extérieur, z haut, profondeur
 }
 
-# Le pierrier (AA p.123) : un tromblon massif de bronze, sa queue de manœuvre vers l'arrière.
+# Le pierrier (AA 10 l.173) : un tromblon massif de bronze, sa queue de manœuvre vers l'arrière.
 PIERRIER = {
     "definitions": ("pierrier",),
     "segments": 14,
@@ -55,7 +55,7 @@ PIERRIER = {
     "tir": {"recul": 0.0, "ressaut": 6},   # bouche levée au départ (degrés) : `clips.tirer`
 }
 
-# Le canon à répétition (AA p.123) : sept canons en barillet hexagonal, manivelle circulaire, leviers, crosse d'épaule.
+# Le canon à répétition (AA 10 l.158) : sept canons en barillet hexagonal, manivelle circulaire, leviers, crosse d'épaule.
 CANON_A_REPETITION = {
     "definitions": ("canon-a-repetition",),
     "materiaux": {"laiton": ("accent", "laiton-dore")},

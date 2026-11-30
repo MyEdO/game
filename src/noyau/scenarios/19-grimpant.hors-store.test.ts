@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/19-grimpant';
 import { runEnemyAI } from '../../noyau/combatFlow';
+import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -25,8 +26,8 @@ function startGrimpant(): { spider: import('../../engine/types').Combatant } {
 }
 
 /** Les tours de l'araignée, un par Round, jusqu'au plateau ou à son 2e tour libre (borne `TOURS_MAX`) : sa porte de Peur
- *  se rouvre à chaque tour comme au changement de tour (`advanceTurn`). Source de Peur : LDB 85 l.59 ; retenue : LDB 21
- *  l.27. */
+ *  se rouvre à chaque tour comme au changement de tour (`advanceTurn`). Source de Peur : LDB 85 l.59 ; retenue :
+ *  LDB 21 l.27. */
 const TOURS_MAX = 40;
 function toursJusquAuPlateau(id: string): void {
   let joues = 0;
@@ -67,6 +68,6 @@ describe('Grimpant — l’araignée escalade (grimpant)', () => {
     const { spider } = startGrimpant();
     toursJusquAuPlateau(spider.id);
     const log = banc.getState().battle!.log;
-    expect(log.some((l) => l.entree.texte.includes('escalade la paroi sans effort'))).toBe(true);
+    expect(log.some((l) => texteDe(l.entree).includes('escalade la paroi sans effort'))).toBe(true);
   });
 });

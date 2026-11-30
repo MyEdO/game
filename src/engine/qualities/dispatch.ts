@@ -85,7 +85,7 @@ export function hasQuality(w: QualityCarrier | undefined, id: QualityId): boolea
 }
 
 /** La qualité d'`id` est-elle un Atout (≠ Défaut) ? Lu dans la DONNÉE (`qualities.json` champ `polarite`). Qualité
- *  inconnue → false (pas un Atout). LDB 62 l.184,188 */
+ *  inconnue → false (pas un Atout). LDB 62 l.184/188 */
 export function isAtoutQuality(id: string): boolean {
   return findQualityById(id)?.polarite === 'atout';
 }
@@ -107,8 +107,8 @@ export function qualitySum(w: QualityCarrier | undefined, field: 'attackMod' | '
   return n;
 }
 
-/** Bypass d'armure déclarés par les qualités PRÉSENTES sur l'objet (Perforante `bypass:'nonMetal'`, LDB
- *  62 l.270) — lu via `weaponPassiveOps` (altérations d'arme comprises). Un objet peut cumuler plusieurs
+/** Bypass d'armure déclarés par les qualités PRÉSENTES sur l'objet (Perforante `bypass:'nonMetal'`,
+ *  LDB 62 l.270) — lu via `weaponPassiveOps` (altérations d'arme comprises). Un objet peut cumuler plusieurs
  *  bypass (qualité + `Weapon.bypass` d'enchantement) : chacun est appliqué au reliquat, cf. `woundsCalc`. */
 export function qualityArmourBypasses(w: QualityCarrier | undefined): ArmourBypass[] {
   return weaponPassiveOps(w)

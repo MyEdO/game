@@ -28,8 +28,8 @@ beforeEach(() => {
 const cat = () => banc.getState().catalogue;
 
 /**
- * MUTATION de Corruption en étapes à TABLE (#942 L5) — les TROIS tirages de la dissolution (LDB 19
- * l.73-83 : « effectuez un lancer de pourcentage et reportez-vous au tableau qui suit pour définir si
+ * MUTATION de Corruption en étapes à TABLE (#942 L5) — les TROIS tirages de la dissolution
+ * (LDB 19 l.73-83 : « effectuez un lancer de pourcentage et reportez-vous au tableau qui suit pour définir si
  * c'est votre corps ou votre esprit qui va renaître », puis le Tableau de Corruption, puis la
  * sous-table « Tête bestiale » EDOC 12) passent par le résolveur d'étape UNIQUE (`rollTableStep`) et
  * se CHAÎNENT par insertion. Le lookup mécanique reste au moteur (`mutationKindFor` / `mutationAt`).

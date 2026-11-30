@@ -63,7 +63,7 @@ describe('money — monnaie impériale (LDB 57 : 1 CO=20 SC=240 PA, 1 SC=12 PA)'
     expect(formatMoney({ gold: 0, silver: 0, brass: 5 })).toBe('5 sc'); // sous seuls
     expect(formatMoney({ gold: 0, silver: 0, brass: 0 })).toBe('0 sc');
   });
-  it('spellMoney : épellation française complète (#354, LDB 57 l.25/31/33 — couronne d\'or, pistole d\'argent, sou de cuivre)', () => {
+  it('spellMoney : épellation française complète (#354, LDB 57 l.11/13 — couronne d\'or, pistole d\'argent, sou de cuivre)', () => {
     expect(spellMoney({ gold: 1, silver: 0, brass: 0 })).toBe("1 couronne d'or"); // or seul, singulier
     expect(spellMoney({ gold: 2, silver: 0, brass: 0 })).toBe("2 couronnes d'or"); // or seul, pluriel
     expect(spellMoney({ gold: 0, silver: 10, brass: 0 })).toBe('10 pistoles d\'argent'); // pistoles seules (« 10/– »)

@@ -20,8 +20,8 @@ export const NAVAL_PROGRESSION: PalierDeProgressionNavale[] = rangeesDe<typeof p
  *  (MDG 13 l.71, l.75) sont ouvertes. Mémoïsée sur le dataset, que le Codex édite. */
 const progression = memoParVersion('navalProgression', () => tableOuverte(NAVAL_PROGRESSION));
 
-/** Déplacement effectif d'un navire de Mouvement `baseM` selon le DR du Test de Navigation (MDG 13
- *  l.68-75). PUR. */
+/** Déplacement effectif d'un navire de Mouvement `baseM` selon le DR du Test de Navigation
+ *  (MDG 13 l.68-75). PUR. */
 export function progressionMovement(baseM: number, dr: number): number {
   switch (findTableEntry(progression(), dr).mode) {
     case 'plus2': return baseM + 2;

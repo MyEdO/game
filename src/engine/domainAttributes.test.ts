@@ -31,6 +31,7 @@ import { applyTriggeredEffects } from '../noyau/triggeredEffects';
 import type { Get } from '../noyau/flowTypes';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { texteDe } from './journal.testkit';
 
 type DomaineDeTest = NonNullable<LivreDeTest['domains.json']>[number];
 type Rider = NonNullable<DomaineDeTest['effects']>[number];
@@ -120,7 +121,7 @@ const CATALOGUE = catalogueDeTest({
  *  les vues d'acteur du lanceur/cible). `caster` adverse = camp ≠ (hero vs enemy). `domainId` = id STABLE. */
 const applyDomain = (caster: Combatant, target: Combatant, domainId: string, rng: RNG = seq([])): string[] => {
   const lines: string[] = [];
-  for (const eff of domainOnHitEffects({ domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { idNeuf: idsDeTest, rng, caster, catalogue: CATALOGUE }).map((e) => e.texte));
+  for (const eff of domainOnHitEffects({ domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { idNeuf: idsDeTest, rng, caster, catalogue: CATALOGUE }).map((e) => texteDe(e)));
   return lines;
 };
 

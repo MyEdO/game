@@ -37,7 +37,7 @@ export function soignerAuTemple(e: Etat, id: string): string | null {
   const refus = cotiser(e, prix);
   if (refus) return refus;
   soigner(h.c, h.c.wounds.max);
-  purgerEtats(h.c, () => true, { lignes: [], faits: [] });
+  purgerEtats(h.c, () => true, []);
   if (e.batiments.temple >= 3 && (h.c.fate ?? 0) === 0) h.c.fate = 1;
   return null;
 }

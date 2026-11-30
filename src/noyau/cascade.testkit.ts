@@ -15,6 +15,7 @@ import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
 import { lignesDe } from '../engine/modLine.testkit';
 import type { TestDesigne } from '../engine/skills';
+import { texteDe } from '../engine/journal.testkit';
 
 /** Ce que teste une étape ou une rangée de fixture qui ne juge que le dé contre sa cible (calque de `JET_DE_TEST`). */
 export const TESTE_DE_TEST: TestDesigne = { characteristic: 'capacite-de-combat' };
@@ -189,13 +190,13 @@ export function draineEtLit(get: () => Jeu, max = 200): string[] {
     for (const s of get().pendingCascade?.participants ?? []) {
       // Une révélation porte SES lignes deux fois (charge `reveal` + conséquence rendue) : c'est UN
       // rendu, pas deux — sans quoi « combien de fois le joueur l'a-t-il lu ? » compterait faux.
-      const lignes = [...new Set([...(s.outcome ?? []).map((l) => l.entree.texte), ...(s.reveal?.lines ?? []).map((l) => l.texte)])];
+      const lignes = [...new Set([...(s.outcome ?? []).map((l) => texteDe(l.entree)), ...(s.reveal?.lines ?? []).map((l) => texteDe(l))])];
       if (lignes.length) parEtape.set(s.id, lignes);
     }
   };
   capte();
   for (let i = 0; i < max && get().pendingCascade; i++) { avanceEtapeCascade(get); capte(); }
-  return [...get().journal.map((e) => e.texte), ...(get().battle?.log ?? []).map((e) => e.entree.texte), ...[...parEtape.values()].flat()];
+  return [...get().journal.map((e) => texteDe(e)), ...(get().battle?.log ?? []).map((e) => texteDe(e.entree)), ...[...parEtape.values()].flat()];
 }
 
 /**
@@ -219,7 +220,7 @@ export function draineCascadeDifferee(get: () => Jeu, avancerTimers: () => void,
 
 /** Les textes des lignes que rend l'application d'un applier (`out.applique`, lue par `recapDe`), dans leur ordre (#4574). */
 export function lignesDeLApplier(out: { applique?: Applique } | void | undefined): string[] {
-  return (out?.applique ? recapDe(out.applique.lignes) : []).map((l) => l.entree.texte);
+  return (out?.applique ? recapDe(out.applique) : []).map((l) => texteDe(l.entree));
 }
 
 /** Un applier-espion : `mapper(step)` alimente `applied`, `out(step)` (défaut : rien) fournit la

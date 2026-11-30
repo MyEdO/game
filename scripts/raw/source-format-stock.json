@@ -1173,28 +1173,10 @@
     },
     {
       "famille": "html-residuel",
-      "fichier": "Source/WH - V4 - Aux Armes/02 - INTRODUCTION.md",
-      "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 7,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "html-residuel",
       "fichier": "Source/WH - V4 - Aux Armes/03 - LES CHEVALIERS DE L'EMPIRE.md",
       "ref": "<sup>",
       "occurrence": 1,
-      "nombre": 5,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "html-residuel",
-      "fichier": "Source/WH - V4 - Aux Armes/04 - LES CHIENS DE GUERRE.md",
-      "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 3,
+      "nombre": 1,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -1212,7 +1194,7 @@
       "fichier": "Source/WH - V4 - Aux Armes/06 - LE CULTE DE MYRMIDIA.md",
       "ref": "<sup>",
       "occurrence": 1,
-      "nombre": 2,
+      "nombre": 1,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -1246,15 +1228,6 @@
     {
       "famille": "html-residuel",
       "fichier": "Source/WH - V4 - La Mer de Griffe/09 - La classe Cotier.md",
-      "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 9,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "html-residuel",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/11 - Le culte de Stromfels.md",
       "ref": "<sup>",
       "occurrence": 1,
       "nombre": 1,
@@ -1515,19 +1488,10 @@
     },
     {
       "famille": "html-residuel",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/03 - Travaux arcaniques.md",
-      "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 4,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "html-residuel",
       "fichier": "Source/Warhammer v4 - Les Vents de Magie/04 - Hysh - Domaine de la Lumiere.md",
       "ref": "<sup>",
       "occurrence": 1,
-      "nombre": 4,
+      "nombre": 3,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -1536,16 +1500,7 @@
       "fichier": "Source/Warhammer v4 - Les Vents de Magie/05 - Chamon - Domaine du Metal.md",
       "ref": "<sup>",
       "occurrence": 1,
-      "nombre": 10,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "html-residuel",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/06 - Ghyran - Domaine de la Vie.md",
-      "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 1,
+      "nombre": 9,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -1554,25 +1509,7 @@
       "fichier": "Source/Warhammer v4 - Les Vents de Magie/07 - Azyr - Domaine des Cieux.md",
       "ref": "<sup>",
       "occurrence": 1,
-      "nombre": 8,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "html-residuel",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/08 - Ulgu - Domaine des Ombres.md",
-      "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "html-residuel",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/09 - Shyish - Domaine de la Mort.md",
-      "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 1,
+      "nombre": 7,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -1581,16 +1518,7 @@
       "fichier": "Source/Warhammer v4 - Les Vents de Magie/10 - Aqshy - Domaine du Feu.md",
       "ref": "<sup>",
       "occurrence": 1,
-      "nombre": 7,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "html-residuel",
-      "fichier": "Source/Warhammer v4 - Les Vents de Magie/11 - Ghur - Domaine de la Bete.md",
-      "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 1,
+      "nombre": 6,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },

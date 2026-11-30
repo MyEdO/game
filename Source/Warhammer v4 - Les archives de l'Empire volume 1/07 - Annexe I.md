@@ -39,7 +39,7 @@ Les rares érudits qui ont appris l'existence des Chevaucheurs de blaireau grâc
 
 ## **Évolution de Carrière**
 
-h **Taquineur de blaireau - Argent 1**
+#### h **Taquineur de blaireau - Argent 1**
 
 **Compétences :** *Chevaucher (Blaireau)*, Dressage (Blaireau), Emprise sur les animaux, Esquive, Métier (au choix), Perception, Projectiles (Fronde), Ragot
 
@@ -92,7 +92,7 @@ Les Chevaucheurs de blaireau sont trop peu nombreux pour former une unité de ca
 
 ## **Évolution de Carrière**
 
-h **Garde novice – Bronze 4**
+#### h **Garde novice – Bronze 4**
 
 **Compétences :** Discrétion (Rurale), Intuition, Métier (au choix), Orientation, Perception, *Projectiles (Fronde)*, Ragot, Savoir (Le Moot)
 
@@ -143,7 +143,7 @@ Les Patrouilleurs des karak passent souvent plusieurs mois d'affilée sur le ter
 
 ## **Évolution de Carrière**
 
-h **Coureur des forts – Bronze 3**
+#### h **Coureur des forts – Bronze 3**
 
 **Compétences :** Corps à corps (Base), Escalade, Esquive, *Métier (Cartographe)*, Perception, Ramer, Résistance, Survie en extérieur
 

@@ -114,7 +114,7 @@ export function isSorceryDomain(spell: SpellDomainRef, cat: Catalogue = catalogu
 export function domainCasterOps(caster: Combatant, spell: SpellDomainRef, rng: RNG, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   const ops = entreeDe('domains', spell.domainId?.id, cat)?.casterOps;
   if (!ops?.length) return [];
-  return applyOps(caster, ops, { rng, idNeuf, label: 'Attribut de domaine', catalogue: cat }).lignes;
+  return applyOps(caster, ops, { rng, idNeuf, label: 'Attribut de domaine', catalogue: cat });
 }
 
 /**

@@ -28,6 +28,7 @@ import { draineCascade } from './cascade.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { pratiquer } from './interlude.testkit';
 import { nomDe } from '../engine/nom';
+import { texteDe } from '../engine/journal.testkit';
 
 /**
  * CÂBLAGE des Tests nommés (#2779, #1173) : la compétence et la Difficulté d'un Test que nomme une règle
@@ -260,9 +261,9 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     for (let graine = 1; graine <= 60; graine++) {
       E.corruption = 99;
       g().ensemencerLeTirage(graine);
-      const lignes = gainCorruption(g, banc.setState, E, 1).lignes;
+      const lignes = gainCorruption(g, banc.setState, E, 1);
       expect(g().pendingCorruption).toBeNull();
-      expect(lignes.some((l) => l.texte.includes(t('cor.contained', { name: nomDe(E) }))), `graine ${graine}`).toBe(reussit(graine, skill, d));
+      expect(lignes.some((l) => texteDe(l).includes(t('cor.contained', { name: nomDe(E) }))), `graine ${graine}`).toBe(reussit(graine, skill, d));
       if (reussit(graine, jeuSkill, d) !== reussit(graine, skill, d)) ecarts.competence++;
       if (reussit(graine, skill, jeuDiff) !== reussit(graine, skill, d)) ecarts.difficulte++;
     }

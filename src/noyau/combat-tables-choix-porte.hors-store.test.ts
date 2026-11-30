@@ -25,6 +25,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { nomDe } from '../engine/nom';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -268,7 +269,7 @@ describe('#1262 lot 5b — AFFICHAGES : une conséquence sans dé ne se rend pas
     expect(st.fuite!.moverId).toBe(fuyard.id);
     expect(st.fuite!.foeId).toBe(frappeur.id);
     expect(st.fuite!.broken, 'Test `fuite` raté DR −1 → 1 + 1 États Brisés (LDB 15 l.66)').toBe(2);
-    expect(st.outcome?.map((l) => l.entree.texte), 'l’étape DIT la fuite qu’elle complète, jamais une fenêtre vide').toEqual([
+    expect(st.outcome?.map((l) => texteDe(l.entree)), 'l’étape DIT la fuite qu’elle complète, jamais une fenêtre vide').toEqual([
       t('cs.fuiteReprise', { name: nomDe(fuyard), foe: nomDe(frappeur) }),
       t('cs.panic', { name: nomDe(fuyard), broken: 2 }),
     ]);

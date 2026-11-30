@@ -21,6 +21,7 @@ import type { BattleState } from '../../noyau/etat';
 import type { TestResult } from '../../engine/tests';
 import { makeRNG } from '../../engine/dice';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -73,7 +74,7 @@ function meleeDown(attacker: Combatant, target: Combatant): number {
   while (!isOutOfAction(target) && blows < 20) {
     const res = rederivePassiveAttack(attacker, target, weapon, goodHit, 'melee', { rng: makeRNG(1595) });
     const before = target.wounds.current;
-    if (res.hit && res.woundsLost) loseWounds(target, res.woundsLost, { lignes: [], faits: [] });
+    if (res.hit && res.woundsLost) loseWounds(target, res.woundsLost, []);
     const lost = res.woundsLost ?? 0;
     if (res.hit && critiquesDuCoup(target, { coupCritique: null, prise: true, current: before, touche: true, relance: relanceLaLocalisation(target, { coupCritique: null, prise: true, current: before }), blessures: lost }).mortSubite) appliquerMortSubite(target, []);
     blows++;
@@ -112,7 +113,7 @@ describe('resolveShipUnits — le navire est une UNITÉ (naufrage OU abordage)',
     const lines = resolveShipUnits([hull, a, b]);
     expect(a.outOfRencontre).toBe(true);
     expect(b.outOfRencontre).toBe(true);
-    expect(lines.map((x) => x.texte).join(' ')).toMatch(/sombre/);
+    expect(lines.map((x) => texteDe(x)).join(' ')).toMatch(/sombre/);
   });
 
   it('équipage TOUT vaincu → la coque intacte est prise et quitte le combat (outOfRencontre)', () => {
@@ -229,7 +230,7 @@ describe('Combat naval e2e — VICTOIRE par NAUFRAGE', () => {
     let shots = 0;
     while (cogue.wounds.current > 0 && shots < 20) {
       const res = rederivePassiveAttack(gunner, cogue, piece, goodHit, 'distance', { rng: makeRNG(1595) });
-      if (res.hit && res.woundsLost) loseWounds(cogue, res.woundsLost, { lignes: [], faits: [] });
+      if (res.hit && res.woundsLost) loseWounds(cogue, res.woundsLost, []);
       shots++;
     }
     expect(cogue.wounds.current).toBe(0); // coque à 0 par l'artillerie (Dégâts − BE − Blindage)

@@ -18,6 +18,7 @@ import { t } from '../../i18n';
 import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { refusDeDecisionDeGroupe, withActingSeat } from '../netOwnership';
+import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -30,7 +31,7 @@ const brouillon = (procedure: CleDeProgression, carriere: string): CreatorDraft 
 function recruter(d: CreatorDraft, niveau: number): Combatant {
   banc.getState().recruterLeHeros({ brouillon: d, id: 'n3', niveau });
   const h = banc.getState().party.find((x) => x.id === 'n3');
-  if (!h) throw new Error(banc.getState().journal.slice(-1)[0]?.texte);
+  if (!h) throw new Error(texteDe(banc.getState().journal.slice(-1)[0]));
   return h;
 }
 
@@ -39,7 +40,7 @@ const niveauxValides = (h: Combatant, niveau: number): boolean[] =>
   Array.from({ length: niveau - 1 }, (_, i) => buildAdvancementView(HORS_COMBAT, { ...h, careerLevel: i + 1 }).completed);
 
 describe('entrée d’un héros au niveau N', () => {
-  it.each(['4e', '5e'] as const)('un chasseur entre au niveau 3 en %s : niveaux 1 et 2 validés, PX inchangés, Richesse au Statut du niveau 3, Argent 1 (LDB 08 l.3512)', (procedure) => {
+  it.each(['4e', '5e'] as const)('un chasseur entre au niveau 3 en %s : niveaux 1 et 2 validés, PX inchangés, Richesse au Statut du niveau 3, Argent 1 (LDB 08 l.3514)', (procedure) => {
     const d = brouillon(procedure, 'chasseur');
     const h = recruter(d, 3);
     expect(h.careerLevel).toBe(3);
@@ -63,7 +64,7 @@ describe('entrée d’un héros au niveau N', () => {
     const s = banc.getState();
     expect(s.party).toEqual([]);
     expect(s.prochainId).toBe(avant);
-    expect(s.journal[s.journal.length - 1]?.texte).toBe(t('party.niveauHorsCarriere', { carriere: careerLabelFor({ career: 'chasseur' }), niveau }));
+    expect(texteDe(s.journal[s.journal.length - 1])).toBe(t('party.niveauHorsCarriere', { carriere: careerLabelFor({ career: 'chasseur' }), niveau }));
   });
 
   it('un siège qui ne tient pas les décisions de groupe ne fait entrer qu’au niveau 1, sans consommer d’id', () => {

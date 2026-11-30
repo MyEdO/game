@@ -241,6 +241,12 @@ export const gabaritTitreDe = (bookId, dir = DECOUPES_DIR) => JSON.parse(readTex
  *  absent), lu ICI et nulle part ailleurs. @param {string} bookId @param {string} [dir] @returns {boolean} */
 export const sansFolioDe = (bookId, dir = DECOUPES_DIR) => JSON.parse(readText(join(dir, `${bookId}.json`))).sansFolio === true
 
+/** Indice (0-based) de la 1re ligne de CONTENU d'un chapitre — 1re ligne non blanche après sa ligne 1 —,
+ *  ou `-1` : chapitre SANS ligne de contenu. Définition UNIQUE (#5224), lue par la pose d'ancres
+ *  (`anchor-fill.mjs#planChapter`) et par la famille `sans-folio` de `check-source-format.mjs`.
+ *  @param {string[]} lignes @returns {number} */
+export const premiereLigneDeContenu = (lignes) => lignes.findIndex((l, i) => i > 0 && l.trim())
+
 /** Les ids des livres dont la liste de découpe porte un `gabaritTitre` — la SEULE liste des livres à
  *  gabarit de titre. */
 export const livresATitres = () => livresDecoupes().filter((id) => gabaritTitreDe(id))
@@ -362,16 +368,24 @@ export const looseReDe = (alt) => new RegExp(`\\b(${alt}) (?:ch\\.)?(\\d+)\\b`, 
 // chaque numéro se rend, `refNums`). Le `(?!\d)(?!\s*l\.)` (nombre ENTIER, puis pas de ` l.` derrière — sans le garde
 // de chiffre la regex se rabattrait sur `/2` de `/20 l.72`) distingue `/315` (ligne du MÊME chapitre) de `/20 l.72` (réf
 // MULTI-CHAPITRES `LDB 18 l.298/20 l.72`, où `20` est un CHAPITRE — jamais une ligne du 18).
-export const SUFFIXE_DE_LIGNE = '(?:[-+]\\d+|/\\d+(?!\\d)(?!\\s*l\\.))*'
+const suffixeDe = (marque) => `(?:[-+]\\d+|/\\d+(?!\\d)(?!\\s*${marque}\\.))*`
+export const SUFFIXE_DE_LIGNE = suffixeDe('l')
 export const refReDe = (alt) =>
   new RegExp(`\\b(${alt})(?: (?:ch\\.)?(\\d+))? l\\.(\\d+)(${SUFFIXE_DE_LIGNE})`, 'g')
 export const refRe = () => refReDe(ABBR_ALT)
+// SÉPARATEUR ÉTRANGER au suffixe (#4397) : un nombre collé à `l.<ligne><suffixe>` par un séparateur que `SUFFIXE_DE_LIGNE`
+// ne lit pas — virgule (`l.651,710`, `l.91, 93`), tiret demi-cadratin ou cadratin (`l.417–422`). Ni `refNums`, ni
+// `remapperRef` (reanchor.mjs), ni les bornes ne lisent ce nombre : il ne se vérifie ni ne se ré-ancre. Une virgule ou un
+// tiret suivi de `<chap> l.` ouvre la réf d'un autre chapitre (`continuations`, reanchor.mjs) : hors de la classe.
+export const SEPARATEUR_ETRANGER_RE = () =>
+  new RegExp(`l\\.\\d+${SUFFIXE_DE_LIGNE}[,–—]\\s?(?!\\d+\\s+(?:ch\\.)?l\\.)\\d`, 'g')
 
-// Miroir FOLIO de `refRe` (#606) : la graphie canonique `ABBR NN p.<folio>[-fin][+pts]` (gelee par
+// Miroir FOLIO de `refRe` (#606) : la graphie canonique `ABBR NN p.<folio><suffixe>` (gelee par
 // #585) est aussi une ref de chapitre valide -- jamais captee par la regex ` l.` ci-dessus. Memes
-// groupes de capture que son pendant ` l.`, pour rester un substitut direct cote appelant.
+// groupes de capture et meme grammaire de suffixe que son pendant ` l.`.
+export const SUFFIXE_DE_FOLIO = suffixeDe('p')
 export const refFolioReDe = (alt) =>
-  new RegExp(`\\b(${alt})(?: (?:ch\\.)?(\\d+))? p\\.(\\d+)((?:[-+]\\d+)*)`, 'g')
+  new RegExp(`\\b(${alt})(?: (?:ch\\.)?(\\d+))? p\\.(\\d+)(${SUFFIXE_DE_FOLIO})`, 'g')
 export const refFolioRe = () => refFolioReDe(ABBR_ALT)
 
 // Canonicalise le texte brut matché par refRe (m[1]) vers l'abréviation BOOKS (#434).
@@ -382,10 +396,17 @@ export const bookOfDe = (books) => {
 }
 export const bookOf = bookOfDe(BOOKS)
 
-// Un suffixe est-il une PLAGE (`-fin`) ? Les autres formes (`+pts`, `/compacte`) sont des ancres
-// DISTINCTES, jamais un intervalle : un consommateur qui juge « toutes les lignes citées sont vides »
-// doit les traiter une à une (sans quoi `l.202/213` se lit comme 202→213, lignes pleines comprises).
-export const isRangeSuffix = (suffix) => !!suffix && /^-\d+/.test(suffix)
+// Les ANCRES `[lo, hi]` d'une réf, dans l'ordre : `+n` et `/n` ouvrent chacun une ancre, `-fin` clôt la plage de
+// l'ancre qui le précède. `l.10-25` → [[10,25]] · `l.202/213` → [[202,202],[213,213]] · `l.193-198/277-285` →
+// [[193,198],[277,285]]. Un consommateur qui juge les lignes citées les lit ancre par ancre (#1318, #4397).
+export function ancresDuSuffixe(line, suffix = '') {
+  const ancres = [[Number(line), Number(line)]]
+  for (const [, sep, n] of suffix.matchAll(/([-+/])(\d+)/g)) {
+    if (sep === '-') ancres.at(-1)[1] = Number(n)
+    else ancres.push([Number(n), Number(n)])
+  }
+  return ancres
+}
 
 // Tous les numéros de ligne EXPLICITEMENT cités par une réf : `l.10` → [10] · `l.10-25` → [10,25]
 // (bornes) · `l.10+17` → [10,17] · `l.298/315/369` → [298,315,369] (forme COMPACTE, #1318).
@@ -396,11 +417,10 @@ export function refNums(line, suffix) {
   return [a, ...extra.filter((n) => n !== a)]
 }
 
-// Déplie un suffixe "-285" (intervalle), "+217+220" (points) ou "/315/369" (compacte) → [lo, hi].
-// `hi` = borne HAUTE de tout ce qui est cité : c'est elle que borne `check-code-refs`.
-export function span(line, suffix) {
-  const nums = refNums(line, suffix)
-  return [nums[0], Math.max(...nums)]
+// Borne HAUTE de tout ce qu'une réf cite, seule mesure qui vaille pour la réf entière (borne de
+// chapitre). Ce qu'elle COUVRE se lit ancre par ancre : `ancresDuSuffixe`.
+export function borneHaute(line, suffix) {
+  return Math.max(...refNums(line, suffix))
 }
 
 // Résout (ABRÉV, NN[, range]) → { path, file, dir } du `.md` chapitre, ou null. Lookup par ENTIER
@@ -491,39 +511,29 @@ export function folioRange(abbr, folio, ch = null, registre = REGISTRE_LIVRES) {
   return folioRangeIn(folioIndexOf(abbr, registre), folio, ch)
 }
 
-// (abbr, nn, folioStr, suffix) -> [lo, hi] LIGNES dans le fichier-chapitre `nn`, ou `null` (#606).
-// Convertit une ref folio `ABBR NN p.folio[-fin][+pts]` en plage de LIGNES du MEME chapitre via
-// `folioRange` (ancres `data-folio`), résolue DANS le chapitre `nn` quand le folio y est ancré (page
-// partagée comprise). Ignore proprement (`null`, jamais un throw) : ancre absente (residu #522), ou
-// folio ancré hors du chapitre `nn` (frontiere de chapitre) -- on ne cherche PAS a re-ancrer, juste
-// a ne pas crediter un mauvais chapitre. Un `-fin`/`+pts` dont le second folio est irresolu degrade
-// sur la seule plage du premier folio (jamais un throw ni une plage bancale).
-export function folioSpan(abbr, nn, folioStr, suffix, registre = REGISTRE_LIVRES) {
+// (abbr, nn, folioStr, suffix) -> ANCRES `[lo, hi]` de LIGNES dans le fichier-chapitre `nn` (#606, #4397) :
+// une par ancre de folio d'`ancresDuSuffixe`, convertie via `folioRange` (ancres `data-folio`) et résolue
+// DANS le chapitre `nn`. Un folio non ancré ou ancré hors du chapitre `nn` ne crédite rien (frontière de
+// chapitre) ; la fin `-N` non résolue d'une plage la réduit à son premier folio. `[]` = rien de résolu.
+export function ancresDuFolio(abbr, nn, folioStr, suffix, registre = REGISTRE_LIVRES) {
   const wantCh = Number(nn)
   const resolveInCh = (folio) => {
     const r = folioRange(abbr, folio, wantCh, registre)
-    if (!r || r === 'ambiguous' || r.ch !== wantCh) return null
-    return r
+    return !r || r === 'ambiguous' || r.ch !== wantCh ? null : r
   }
-  const start = resolveInCh(Number(folioStr))
-  if (!start) return null
-  if (!suffix) return [start.lo, start.hi]
-  const range = suffix.match(/^-(\d+)/)
-  if (range) {
-    const end = resolveInCh(Number(range[1]))
-    return end ? [start.lo, end.hi] : [start.lo, start.hi]
+  const ancres = []
+  for (const [de, a] of ancresDuSuffixe(folioStr, suffix)) {
+    const debut = resolveInCh(de)
+    if (!debut) continue
+    const fin = a === de ? debut : resolveInCh(a) ?? debut
+    ancres.push([debut.lo, fin.hi])
   }
-  let hi = start.hi
-  for (const p of (suffix.match(/\+(\d+)/g) || [])) {
-    const end = resolveInCh(Number(p.slice(1)))
-    if (end && end.hi > hi) hi = end.hi
-  }
-  return [start.lo, hi]
+  return ancres
 }
 
 // (#454) Un folio SIMPLE `ABBR N p.X` cité au DERNIER folio du chapitre N, alors que
 // le chapitre N+1 s'ouvre sur X ou X+1, est un CANDIDAT à contenu-en-fin-de-chapitre-qui-a-débordé
-// (cas prouvé : `LDB 48 p.255` — le sujet cité vivait en réalité au tout début de `49 - Sorcellerie.md`,
+// (cas prouvé : `LDB 48`, folio 255 — le sujet cité vivait en réalité au tout début de `49 - Sorcellerie.md`,
 // AVANT sa propre première ancre `data-folio`). Détection STRUCTURELLE PURE (aucun accès disque ici) :
 // ne tranche PAS si le sujet cité vit réellement en N ou en N+1 — seulement que la POSITION rend les
 // deux plausibles. `map` = `folioIndexOf(abbr)`.

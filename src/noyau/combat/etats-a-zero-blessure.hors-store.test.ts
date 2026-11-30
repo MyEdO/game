@@ -1,19 +1,21 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import type { BattleState } from '../etat';
 import { applyAttackResult, applyOups } from '../combatFlow';
-import { seedBattleRng } from '../battleRng';
+import { poserBattleRng, seedBattleRng } from '../battleRng';
 import { draineEtLit } from '../cascade.testkit';
 import { applyOps, cleDeDe } from '../../engine/ops';
 import { suffocationTick } from '../../engine/suffocation';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { desDuTest } from '../../engine/dice.testkit';
+import { deDeLaPartie, desDuTest, deSelonLaPlage } from '../../engine/dice.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { emptyScene } from '../monde/scene';
 import { hasCondition } from '../../engine/conditions';
-import { ligneDeTexte } from '../../engine/journal';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { texteDe, donneeDe, faitDEtat } from '../../engine/journal.testkit';
+import { faitsDe } from '../../engine/faits';
+import type { EntreeDuJournal } from '../../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -47,7 +49,7 @@ function combat(combatants: Combatant[]): void {
   banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test'), gameTime: 12 * 60, pendingCascade: null, pendingFateSave: null });
 }
 
-describe('#4911 — les États posés à 0 Blessure ont leur ligne', () => {
+describe('#4911 — les États posés à 0 Blessure sont dits', () => {
   it('coup Critique sur un porteur d’Hémorragique : À Terre et Inconscient une fois chacun, après la touche, avant « hors de combat »', () => {
     seedBattleRng(1);
     const h = hardi();
@@ -56,14 +58,15 @@ describe('#4911 — les États posés à 0 Blessure ont leur ligne', () => {
     const coup: AttackResult = { hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4, critical: false, advantageTo: null, defenderDefeated: false, log: 'Hardi touche le Gobelin.' };
     applyAttackResult(banc.getState, banc.setState, h, g, GRIFFES, coup);
     draineEtLit(banc.getState);
-    const journal = banc.getState().battle!.log.map((l) => l.entree.texte);
-    const rang = (ligne: string) => journal.indexOf(ligne);
-    expect(journal.filter((l) => l === 'Gobelin reçoit 1 État À Terre.'), 'À Terre une fois').toHaveLength(1);
-    expect(journal.filter((l) => l === 'Gobelin reçoit 1 État Inconscient.'), 'Inconscient une fois').toHaveLength(1);
+    const journal = banc.getState().battle!.log.map((l) => l.entree);
+    const pose = (id: string) => (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.cible === g.id && e.fait.id === id && e.fait.valeur === 1;
+    const rang = (ligne: string) => journal.findIndex((e) => texteDe(e) === ligne);
+    expect(journal.filter(pose('a-terre')), 'À Terre une fois').toHaveLength(1);
+    expect(journal.filter(pose('inconscient')), 'Inconscient une fois').toHaveLength(1);
     expect(rang('Hardi touche le Gobelin.')).toBeGreaterThanOrEqual(0);
-    expect(rang('Gobelin reçoit 1 État À Terre.')).toBeGreaterThan(rang('Hardi touche le Gobelin.'));
-    expect(rang('Gobelin reçoit 1 État Inconscient.')).toBeGreaterThan(rang('Gobelin reçoit 1 État À Terre.'));
-    expect(rang('Gobelin est mis hors de combat !')).toBeGreaterThan(rang('Gobelin reçoit 1 État Inconscient.'));
+    expect(journal.findIndex(pose('a-terre'))).toBeGreaterThan(rang('Hardi touche le Gobelin.'));
+    expect(journal.findIndex(pose('inconscient'))).toBeGreaterThan(journal.findIndex(pose('a-terre')));
+    expect(rang('Gobelin est mis hors de combat !')).toBeGreaterThan(journal.findIndex(pose('inconscient')));
   });
 
   it('Critique dont le Test inline pose l’Inconscient avant la clôture du coup : À Terre posé et dit (LDB 18 l.15)', () => {
@@ -78,39 +81,39 @@ describe('#4911 — les États posés à 0 Blessure ont leur ligne', () => {
     const gobelin = banc.getState().battle!.combatants.find((c) => c.id === 'e1')!;
     expect(hasCondition(gobelin, 'inconscient')).toBe(true);
     expect(hasCondition(gobelin, 'a-terre'), 'À Terre posé malgré l’Inconscient').toBe(true);
-    expect(banc.getState().battle!.log.filter((l) => l.entree.texte === 'Gobelin reçoit 1 État À Terre.'), 'À Terre dit une fois').toHaveLength(1);
+    expect(faitsDe(banc.getState().battle!.log.map((l) => l.entree)).filter((f) => f.genre === 'etat' && f.id === 'a-terre' && f.cible === gobelin.id && f.valeur === 1), 'À Terre dit une fois').toHaveLength(1);
   });
 
-  it('chute : la ligne de chute, puis les lignes de ses États, une fois chacune (LDB 15 l.84)', () => {
+  it('chute : la ligne de chute, puis les faits de ses États, une fois chacun (LDB 15 l.84)', () => {
     const g = gobelinSaignant();
     g.shipStation = 'greement' as never;
     const coque = combattantDeTest({ id: 'hull', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', upgrades: [{ id: 'nid-de-pie' }] });
     const des = new Map([[cleDeDe(0, 'hauteur'), 6], [cleDeDe(0, 'degats'), 9]]);
-    expect(applyOps(g, [{ op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } } as never], { idNeuf: idsDeTest, rng: desDuTest, hull: coque, des }).lignes.map((e) => e.texte))
+    expect(applyOps(g, [{ op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } } as never], { idNeuf: idsDeTest, rng: desDuTest, hull: coque, des }).map(donneeDe))
       .toEqual([
         'Gobelin — Tomber du gréement : chute de 6 m, 3 Blessure(s).',
-        'Gobelin reçoit 1 État À Terre.',
-        'Gobelin reçoit 1 État Inconscient.',
+        faitDEtat(g.id, 'a-terre'),
+        faitDEtat(g.id, 'inconscient'),
       ]);
   });
 
-  it('suffocation : la perte, puis les lignes d’État, puis l’évanouissement (LDB 18 l.346)', () => {
+  it('suffocation : la perte, puis les faits d’État, puis l’évanouissement (LDB 18 l.346)', () => {
     const h = hardi();
     h.wounds.current = 1;
     h.activeEffects = [{ label: 'Ombres étrangleuses', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true }];
-    expect(suffocationTick(h).map((e) => e.texte)).toEqual([
+    expect(suffocationTick(h).map(donneeDe)).toEqual([
       'Hardi suffoque (−1 PB).',
-      'Hardi reçoit 1 État À Terre.',
-      'Hardi reçoit 1 État Inconscient.',
+      faitDEtat(h.id, 'a-terre'),
+      faitDEtat(h.id, 'inconscient'),
       'Hardi s\'évanouit, privé d\'air — mort dans 4 Round(s).',
     ]);
   });
 
-  it('suffocation déjà à 0 Blessure : la ligne d’Inconscient, puis le décompte (LDB 18 l.346)', () => {
+  it('suffocation déjà à 0 Blessure : le fait d’Inconscient, puis le décompte (LDB 18 l.346)', () => {
     const h = hardi();
     h.wounds.current = 0;
     h.activeEffects = [{ label: 'Ombres étrangleuses', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true }];
-    expect(suffocationTick(h).map((e) => e.texte)).toEqual(['Hardi reçoit 1 État Inconscient.', 'Hardi suffoque — mort dans 4 Round(s).']);
+    expect(suffocationTick(h).map(donneeDe)).toEqual([faitDEtat(h.id, 'inconscient'), 'Hardi suffoque — mort dans 4 Round(s).']);
   });
 
   it('Oups ! « se blesse » : la Blessure perdue emporte l’Avantage (LDB 14 l.219)', () => {
@@ -123,8 +126,10 @@ describe('#4911 — les États posés à 0 Blessure ont leur ligne', () => {
   });
 });
 
-describe('#4911 — la passe de Chirurgie dit son Hémorragique par sa prose, une fois (LDB 10 l.184)', () => {
-  it('patient à 1 PB porteur d’1 Hémorragique : la passe manquée le met à 0, Hémorragique nommé une fois, À Terre et Inconscient une fois chacun', () => {
+describe('#4911 — la passe de Chirurgie dit son Hémorragique une fois, par son fait (LDB 10 l.184)', () => {
+  afterEach(() => seedBattleRng(1));
+  it('patient à 1 PB porteur d’1 Hémorragique : la passe manquée le met à 0, Hémorragique nommé une fois, À Terre et Inconscient une fois chacun, puis la Blessure critique de l’excédent', () => {
+    poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 10 ? 6 : max === 100 ? 50 : min))));
     const docteur = combattant({ id: 'doc', label: 'Doc', kind: 'heros', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] } as Partial<Combatant>);
     const patient = combattant({ id: 'p', label: 'Patient', kind: 'heros', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(12, 1), conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] } as Partial<Combatant>);
     banc.setState({ mode: 'exploration', battle: null, party: [docteur, patient], pendingHeal: null, pendingSurgery: null, medic: null, journal: [] });
@@ -134,12 +139,16 @@ describe('#4911 — la passe de Chirurgie dit son Hémorragique par sa prose, un
     banc.getState().jetLancer('chirurgie');
     banc.getState().jetImposerLeResultat('chirurgie', 85); // la cible manquée
     banc.getState().jetValider('chirurgie');
-    expect(banc.getState().party.find((c) => c.id === 'p')!.conditions.find((c) => c.id === 'hemorragique')?.value, 'la passe pose son Hémorragique').toBe(2);
-    expect(banc.getState().journal.slice(1), 'après la ligne du dé imposé').toEqual([
-      'Doc opère Patient — passe : DR -2 (total 0/7), 6 PB + 1 Hémorragie.',
-      'Patient reçoit 1 État À Terre.',
-      'Patient reçoit 1 État Inconscient.',
-      'Patient sombre sur la table — l\'opération est interrompue (stabilisez-le d\'abord).',
-    ].map((x) => ligneDeTexte(x)));
+    expect(banc.getState().party.find((c) => c.id === 'p')!.conditions.find((c) => c.id === 'hemorragique')?.value, '1 porté, 1 de la passe, 2 de la Blessure critique').toBe(4);
+    expect(banc.getState().journal.slice(1).map(donneeDe), 'après la ligne du dé imposé : la passe, ses États, la Critique de l’excédent (corps, 50), le Round').toEqual([
+      'Doc opère Patient — passe : DR -2 (total 0/7), 6 PB.',
+      faitDEtat('p', 'hemorragique'),
+      faitDEtat('p', 'a-terre'),
+      faitDEtat('p', 'inconscient'),
+      'Blessure critique (Corps) — Chairs déchirées.',
+      faitDEtat('p', 'hemorragique', 2),
+      'Gagnez 2 États Hémorragique.',
+      'Patient survit à l\'hémorragie (50 > 40).',
+    ]);
   });
 });

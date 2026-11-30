@@ -17,6 +17,7 @@ import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -24,8 +25,8 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /**
  * #1657 B3-2b-c — LA COQUE SUIT LE COUP JUSQU'À LA CHUTE.
  *
- * La hauteur dont on tombe est celle de la TABLE, lue par (Taille du bateau × station) — `MDG 13
- * l.684`. Elle n'est donc PAS dans le nœud : c'est le CONTEXTE de la coque qui la donne, et ce
+ * La hauteur dont on tombe est celle de la TABLE, lue par (Taille du bateau × station) —
+ * `MDG 13 l.684`. Elle n'est donc PAS dans le nœud : c'est le CONTEXTE de la coque qui la donne, et ce
  * contexte doit survivre à la cadence du héros (le nœud part par la porte, le jet se joue dans une
  * fenêtre, la branche d'échec ne s'applique que plus tard, depuis une étape SÉRIALISÉE).
  *
@@ -50,7 +51,7 @@ function coqueMoyenne(): Combatant {
 
 /** CE QUE LE JOUEUR LIT : une chute jouée COMBAT OUVERT va au journal de COMBAT
  *  (`combatLog.journaliser`, seule surface ouverte alors) ; hors combat, au journal d'exploration. */
-const lu = (): string[] => [...(get().battle?.log ?? []).map((e) => e.entree.texte), ...get().journal.map((e) => e.texte)];
+const lu = (): string[] => [...(get().battle?.log ?? []).map((e) => texteDe(e.entree)), ...get().journal.map((e) => texteDe(e))];
 
 /** Le nœud RÉEL de « Mât brisé » (MDG 13 l.718) — jamais un littéral. */
 const noeudMatBrise = () => rollShipCritical('greement', makeRNG(1), 10, SHIP_CRIT_SET).crewHit!.test!;

@@ -8,14 +8,16 @@
  */
 import {
   chargerLaSave, creerPartie, etatInitialDuJeu, preferenceDef, refusDesSurcharges, ruleOverrides, valeurDEntree,
-  type Cadence, type EntreesDeLaPartie, type EtatDeJeu, type FabriqueDId, type LancementDeScenario, type IdDePreference, type PrefValue, type Jeton, type Partie, type Programme, type ResultatDeLAppel, type SaveGame,
+  type Cadence, type EntreesDeLaPartie, type EtatDeJeu, type FabriqueDId, type LancementDeScenario, type IdDePreference, type PrefValue, type Jeton, type Partie, type Programme, type ResultatDeLAppel, type SaveGame, type SujetDuJet,
 } from '../noyau/index';
 
 /** Ce que le jeu déclare à chaque ouverture de sa partie (`ouvrirAuGroupe`) : le nombre de héros qu'engage son groupe,
- *  et le format du contenu de son projet (`EtatDeJeu.formatDuContenu`), `null` sans contenu de projet. */
+ *  le format du contenu de son projet (`EtatDeJeu.formatDuContenu`), `null` sans contenu de projet, et le critère de
+ *  succession d'un patron mort (`EtatDeJeu.successionDuPatron`), `null` sans succession. */
 export interface JeuOuvert {
   readonly tailleDuGroupe: number;
   readonly formatDuContenu: string | null;
+  readonly successionDuPatron: SujetDuJet | null;
 }
 
 /** Les trois catégories d'erreur d'un geste (plan v3 de #2898, « L'issue d'un geste »). */
@@ -116,13 +118,13 @@ export interface PartieOuverte extends PartieAuGroupe {
 
 /** Ouvre la partie des entrées `entrees` sur l'état `etat` (`creerPartie`) : l'état initial, au groupe, sans scène ni
  *  lancement, dont le groupe se compose par les verbes du noyau avant de se lancer (`Partie.lancer`) ; ou l'état d'une
- *  sauvegarde chargée (`chargerLaSave`). Le jeu `jeu` déclare la taille de son groupe, un entier d'au moins 1, et le
- *  format du contenu de son projet. Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
+ *  sauvegarde chargée (`chargerLaSave`). Le jeu `jeu` déclare la taille de son groupe, un entier d'au moins 1, le
+ *  format du contenu de son projet et la succession d'un patron mort. Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
  *  numérotés à partir de `premierJeton`. */
 export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat: EtatDeJeu = etatInitialDuJeu()): PartieAuGroupe {
-  const { tailleDuGroupe, formatDuContenu } = jeu;
+  const { tailleDuGroupe, formatDuContenu, successionDuPatron } = jeu;
   valider(Number.isInteger(tailleDuGroupe) && tailleDuGroupe >= 1, `taille du groupe non entière ou nulle : ${tailleDuGroupe}`);
-  const partie = creerPartie({ ...etat, tailleDuGroupe, formatDuContenu }, {
+  const partie = creerPartie({ ...etat, tailleDuGroupe, formatDuContenu, successionDuPatron }, {
     graine: entrees.graine,
     reglesMaison: entrees.regles,
     cadence: entrees.cadence,

@@ -42,7 +42,11 @@ import { verdictApprentissage } from '../engine/grimoire';
 import { isMagicMissile } from '../engine/magic';
 import { applyFall } from '../engine/movement';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { sceneNpc } from './monde/sceneNpc';
+import { acteurOuPnjDeScene, ficheDuPnjDeScene, type EtatDesFichesDePnj } from './monde/sceneNpc';
+import {
+  refusDesSortsChoisis,
+  sortsImprimes,
+} from '../engine/sortsDuPnj';
 import { dialoguesDeLaScene } from './monde/scene';
 import {
   bestForTests,
@@ -57,6 +61,7 @@ import {
   socialPsychLines,
   testValue,
   refusPersonneNePeutTenter,
+  refusNePeutTenter,
 } from '../engine/skills';
 import { actorStatus, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux, tirerLaReactionAuStatut, type IssueDeReaction } from '../engine/social';
 import { cibleBrute, probabiliteDeReussite } from '../engine/tests';
@@ -158,6 +163,7 @@ import {
   idDeLaDernierePoussee,
   etapesDeLaFenetre,
   annoterEtapeDeLaFenetre,
+  libererLePnjHeberge,
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
 import { choiceStep, rollStep, hostStep, idDansLaSequence, monoStep, openBand, openChoice, openSequence, pousseSi, pushDie } from './rollSeam';
@@ -196,6 +202,7 @@ import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantageP
 import { poserLeGroupe } from './marcheDuGroupe';
 import { emporterLesObjets, normaliserLesAppuis } from './monde/poseDuDecor';
 import { nomDe } from '../engine/nom';
+import { compagnieParId, type AdversaireDuCombat } from './compagnies';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 /**
@@ -625,7 +632,7 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
     return MAIN_RENDUE;
   }
   const avant = comptePorteursDeSuite(get());
-  const lignes = applyOps(c, rest, ctx).lignes;
+  const lignes = applyOps(c, rest, ctx);
   if (!get().battle) lignes.push(...drainPendingLog(get, set).map((e) => e.entree));
   if (comptePorteursDeSuite(get()) <= avant) return lignes;
   set(touchActors(get()));
@@ -702,9 +709,9 @@ function opsDeLEtape(step: CascadeStep): GameOp[] | null {
 }
 
 function appliquerLesOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx) {
-  const journal = applyOps(cible, ops, ctx).lignes;
+  const journal = applyOps(cible, ops, ctx);
   set(touchActors(get()));
-  return { applique: { lignes: journal, faits: [] } };
+  return { applique: journal };
 }
 
 /** IDENTITÉ de la grappe de dés d'une étape : celle qu'elle DÉCLARE, sinon la SIENNE (elle l'ouvre). */
@@ -1694,17 +1701,43 @@ export function refusDOuvrirLeFlow(s: Jeu, flow: Flow): string | null {
 /** La rencontre `encounterId` de la scène courante. */
 export const rencontreDeLaScene = (s: Pick<Jeu, 'scene'>, encounterId: string) => s.scene?.encounters.find((e) => e.id === encounterId);
 
-/** Pourquoi le combat de la rencontre `encounterId` ne se lance pas : la scène n'a pas cette rencontre ; `null` sinon.
- *  Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. */
-export const refusDeLancerLeCombat = (s: Pick<Jeu, 'scene'>, encounterId: string): string | null =>
-  (rencontreDeLaScene(s, encounterId) ? null : t('combat.refus.rencontreInconnue', { id: encounterId }));
+/** Pourquoi le combat de la rencontre `encounterId` ne se lance pas, sous l'adversaire nommé `adversaire` : la scène n'a
+ *  pas cette rencontre ; la rencontre à `adversaire` sans adversaire nommé, ou l'inverse ; une compagnie inconnue, ou
+ *  celle du groupe ; un membre hors de sa réserve, en double ou mort ; aucun membre, ou plus que `tailleDuGroupe`.
+ *  `null` sinon. Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. #5252 */
+export function refusDeLancerLeCombat(
+  s: Pick<Jeu, 'scene' | 'compagnies' | 'compagnieDuGroupe' | 'tailleDuGroupe'>,
+  encounterId: string,
+  adversaire?: AdversaireDuCombat,
+): string | null {
+  const rencontre = rencontreDeLaScene(s, encounterId);
+  if (!rencontre) return t('combat.refus.rencontreInconnue', { id: encounterId });
+  if (!adversaire) return rencontre.adversaire ? t('combat.refus.adversaireAttendu', { id: encounterId }) : null;
+  if (!rencontre.adversaire) return t('combat.refus.adversaireSansEmplacement', { id: encounterId });
+  const compagnie = compagnieParId(s, adversaire.compagnie);
+  if (!compagnie) return t('combat.refus.compagnieInconnue', { id: adversaire.compagnie });
+  if (compagnie.id === s.compagnieDuGroupe) return t('combat.refus.compagnieDuGroupe', { id: compagnie.id });
+  if (!adversaire.membres.length) return t('combat.refus.adversaireVide');
+  if (adversaire.membres.length > s.tailleDuGroupe) return t('combat.refus.adversaireTropNombreux', { n: adversaire.membres.length, max: s.tailleDuGroupe });
+  const vus = new Set<string>();
+  for (const id of adversaire.membres) {
+    const membre = compagnie.reserve.find((m) => m.heros.id === id)?.heros;
+    if (!membre) return t('combat.refus.membreHorsReserve', { id, compagnie: compagnie.id });
+    if (vus.has(id)) return t('combat.refus.membreEnDouble', { name: nomDe(membre) });
+    if (membre.dead) return t('combat.refus.membreMort', { name: nomDe(membre) });
+    vus.add(id);
+  }
+  return null;
+}
 
-/** Le lanceur, le sort et la cible de l'effet `castSpell`, ou la raison qui l'empêche. PUR. */
+/** Le lanceur — un acteur en jeu ou le PNJ de scène hors rencontre (`acteurOuPnjDeScene`) —, le sort et la cible de
+ *  l'effet `castSpell`, ou la raison qui l'empêche. PUR. */
 function lancerDeLEffet(s: Jeu, e: Extract<Effect, { type: 'castSpell' }>): { caster: Combatant; spell: SpellData; target: Combatant } | { refus: string } {
-  const caster = actorIn(s, e.casterId);
+  const caster = acteurOuPnjDeScene(s, e.casterId);
   if (!caster) return { refus: t('eff.lanceurAbsent', { id: e.casterId }) };
   const spell = findSpellById(e.sort.id);
   if (!spell) return { refus: t('eff.sortAbsent', { id: e.sort.id }) };
+  if (!peutTenter(caster)) return { refus: refusNePeutTenter(caster, { action: spell.label }) };
   return { caster, spell, target: (e.targetId ? actorIn(s, e.targetId) : undefined) ?? caster };
 }
 
@@ -1746,9 +1779,10 @@ function priantDeLaPetitePriere(s: Pick<Jeu, 'party'>, e: Extract<Effect, { type
 
 /** Le soigneur de l'effet `medicalAid` : sa fiche, sa Guérison, son Bonus d'Intelligence et les actes qu'il pratique
  *  (`pratiqueLActe`), ou la raison qu'il ne soigne pas. LDB 09 l.30 ; LDB 10 l.184 ; LDB 75 ; PUR. */
-function soigneurDuSoinPayant(s: Pick<Jeu, 'scene' | 'campaignNarratif'>, e: Extract<Effect, { type: 'medicalAid' }>): MedicNpc | { refus: string } {
-  const npc = sceneNpc(s.scene, e.entityId.id, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif));
+function soigneurDuSoinPayant(s: EtatDesFichesDePnj, e: Extract<Effect, { type: 'medicalAid' }>): MedicNpc | { refus: string } {
+  const npc = ficheDuPnjDeScene(s, e.entityId.id);
   if (!npc) return { refus: t('eff.medecinSansPnj', { id: e.entityId.id || '(aucun)' }) };
+  if (!peutTenter(npc)) return { refus: refusNePeutTenter(npc, { skill: { id: HEAL_SKILL } }) };
   if (!possesses(npc, { id: HEAL_SKILL })) return { refus: t('eff.medecinSansCompetenceDeSoin', { name: nomDe(npc) }) };
   const acts = (e.acts ?? []).filter((a) => pratiqueLActe(npc, a.act));
   if (!acts.length) return { refus: t('eff.medecinSansActe', { name: nomDe(npc) }) };
@@ -2159,12 +2193,9 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (!targets.length) return;
       const resolveTrapping = objetDuNarratif(env.get().campaignNarratif);
       // La géométrie se lit sur le pool ci-dessus ; les Effets s'appliquent à l'acteur en jeu par id (`actorIn`, #4860).
-      const lines = targets.flatMap((c) => {
-        const real = actorIn(env.get(), c.id) ?? c;
-        return applyOps(real, e.ops, { idNeuf: env.get().forgerUnId, rng: battleRng(), resolveTrapping }).lignes.map((l) => l.texte);
-      });
+      const consequences = targets.flatMap((c) => applyOps(actorIn(env.get(), c.id) ?? c, e.ops, { idNeuf: env.get().forgerUnId, rng: battleRng(), resolveTrapping }));
       env.set(touchActors(env.get()));
-      env.get().ecrireAuJournal(ligneDeTexte(t('eff.souffleDeZone', { lines: lines.join(' · ') })));
+      env.get().ecrireAuJournal(consequences);
     },
     refs: (e, ctx) => {
       const out: EffectRefIssue[] = [];
@@ -2254,9 +2285,9 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           lines.push(...r.log);
           damage += r.damage;
         }
-        const consequences: Applique = { lignes: [], faits: [] };
+        const consequences: Applique = [];
         loseWounds(c, damage, consequences);
-        lines.push(...consequences.lignes);
+        lines.push(...consequences);
       }
       if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
     },
@@ -2279,9 +2310,9 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           lines.push(...r.log);
           damage += r.damage;
         }
-        const consequences: Applique = { lignes: [], faits: [] };
+        const consequences: Applique = [];
         loseWounds(c, damage, consequences);
-        lines.push(...consequences.lignes);
+        lines.push(...consequences);
       }
       if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
     },
@@ -2426,7 +2457,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       });
       if (!cible) return;
       const apres = { ...cible };
-      const lines = applyOps(apres, [{ op: 'sinMod', amount }], { idNeuf: env.get().forgerUnId, rng: battleRng() }).lignes;
+      const lines = applyOps(apres, [{ op: 'sinMod', amount }], { idNeuf: env.get().forgerUnId, rng: battleRng() });
       env.mutateHero(cible.id, (h) => ({ ...h, sinPoints: apres.sinPoints }));
       for (const l of lines) env.get().ecrireAuJournal(l);
     },
@@ -2686,17 +2717,33 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const lancer = lancerDeLEffet(get(), e);
       if ('refus' in lancer) return void env.get().ecrireAuJournal(ligneDeTexte(lancer.refus));
       const { caster, spell, target } = lancer;
-      if (e.mode === 'forcerLaReussite') {
+      const forcer = e.mode === 'forcerLaReussite';
+      const missile = forcer ? null : refusDuMissileHorsCombat(get(), spell);
+      if (missile) return void refuserGeste(get, set, missile);
+      // Le PNJ de scène incante hébergé (`pnjHeberge`) : ses écritures et ses étapes le trouvent parmi les acteurs en jeu.
+      if (!actorIn(get(), caster.id)) set({ pnjHeberge: { combattant: caster } });
+      if (forcer) {
         // Exécuteur déclaré par `combatFlow` (table `lancerLeSortGaranti`). #98
         for (const line of tablesPosees().lancerLeSortGaranti(get, set, caster, target, spell.id)) env.get().ecrireAuJournal(line);
         env.get().ecrireAuJournal(ligneDeTexte(t('eff.rituelGaranti', { name: nomDe(caster), sort: spell.label })));
-        return;
-      }
-      const missile = refusDuMissileHorsCombat(get(), spell);
-      if (missile) return void refuserGeste(get, set, missile);
-      tablesPosees().lancerLeSort(get, set, caster, target, spell.id);
+      } else tablesPosees().lancerLeSort(get, set, caster, target, spell.id);
+      libererLePnjHeberge(get, set);
     },
-    refs: (e) => (e.casterId ? [] : [{ level: 'error', message: 'Effet Incanter : lanceur manquant' }]),
+    // Un PNJ de la scène incante de sa fiche : un sort que son profil imprime (`sortsImprimes`), sinon un sort des listes
+    // qu'elle ouvre (`refusDesSortsChoisis`) ; son Talent se juge à l'incantation (`refusDuLancer`).
+    refs: (e, ctx) => {
+      if (!e.casterId) return [{ level: 'error', message: 'Effet Incanter : lanceur manquant' }];
+      if (!ctx.entityIds.has(e.casterId)) return [];
+      const npc = ctx.npcSheet(e.casterId);
+      if (!npc) return [{ level: 'error', message: `Incanter → le PNJ « ${e.casterId} » n'a aucune fiche (ni réf de bestiaire, ni profil, ni preset)` }];
+      const imprimes = sortsImprimes(npc.porteurDeFiche);
+      const refus = !imprimes.length
+        ? refusDesSortsChoisis(npc, [e.sort.id])
+        : imprimes.includes(e.sort.id)
+          ? undefined
+          : t('sortsDuPnj.refus.horsImprimes', { sort: e.sort.id });
+      return refus ? [{ level: 'error', message: `Incanter → le PNJ « ${e.casterId} » : ${refus}` }] : [];
+    },
   },
 
   // ── Tests ──────────────────────────────────────────────────────────────
@@ -2780,15 +2827,15 @@ function openWaterExposure(get: Get, set: SetFn, heroes: readonly Combatant[], e
  *  n'est pas blessé » honoré par `drawWaterDisease`. Déjà porteur → rien de neuf (dédoublonnée). */
 const appliquerLExpositionHydrique: CascadeApplier = (_get, _set, step, hero) => {
   if (!hero || !step.result) return;
-  if (step.result.success) return { applique: { lignes: [ligneDeTexte(t('eff.eauSansContagion', { name: nomDe(hero) }))], faits: [] } };
+  if (step.result.success) return { applique: [ligneDeTexte(t('eff.eauSansContagion', { name: nomDe(hero) }))] };
   const draw = drawWaterDisease(Math.max(0, -step.result.sl), isWounded(hero), battleRng());
   const lines = applyContraction(hero, draw.disease, false, battleRng());
   const rollTxt = draw.modified !== draw.roll ? `${draw.roll} (+${draw.modified - draw.roll} → ${draw.modified})` : String(draw.roll);
   return {
-    applique: { lignes: [
+    applique: [
 ligneDeTexte(t('eff.tirageDeLEau', { roll: rollTxt, disease: diseaseLabel(draw.disease) })),
 ...(lines.length ? lines : [t('eff.eauDejaPorteur', { name: nomDe(hero) })]).map((x) => ligneDeTexte(x)),
-], faits: [] },
+],
   };
 };
 
@@ -2858,9 +2905,9 @@ export const TABLES = {
       const ops = opsDeLEtape(step);
       if (!ops || !step.de?.result) return;
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
-      if (!hero) return { applique: { lignes: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))], faits: [] } };
+      if (!hero) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: {} });
-      if (!ctx) return { applique: { lignes: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))], faits: [] } };
+      if (!ctx) return { applique: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))] };
       const groupe = groupeDe(step);
       const des = new Map<string, number>();
       for (const s of sctx.steps.slice(0, sctx.index + 1)) {
@@ -2878,9 +2925,9 @@ export const TABLES = {
       const op = opsDeLEtape(step)?.[0];
       const choix = step.options?.find(({ key }) => key === step.chosen);
       if (op?.op !== 'grantTrait' || !choix) return;
-      if (!cible || cible.dead) return { applique: { lignes: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))], faits: [] } };
+      if (!cible || cible.dead) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: {} });
-      if (!ctx) return { applique: { lignes: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))], faits: [] } };
+      if (!ctx) return { applique: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))] };
       return appliquerLesOpsReprises(get, set, cible, [resoudreLeChoixDuTrait(op, choix.key)], ctx);
     },
     /** Décision d'un nœud `choix` de `runFlow` (`ouvrirLeChoixDuFlow`) : la branche choisie, sous le libellé et le DR
@@ -2889,14 +2936,14 @@ export const TABLES = {
       if (step.chosen !== 'oui' && step.chosen !== 'non') return;
       const branche = (step.chosen === 'oui' ? step.meta?.choiceYes : step.meta?.choiceNo) ?? EMPTY_FLOW;
       jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl));
-      return { applique: { lignes: [], faits: [] } };
+      return { applique: [] };
     },
     /** Réponse d'un héros à la question des VOLONTAIRES (`demanderLesVolontaires`) : la dernière étape de la
      *  série joue la feuille sur chaque héros qui a dit oui ; la continuation est la suite confiée à l'étape. MDG 15 l.196 */
     volontaireDeFlux: (get, set, step, _hero, sctx) => {
       if (step.chosen !== 'oui' && step.chosen !== 'non') return;
       const feuille = step.meta?.choiceYes;
-      if (!feuille || feuille.kind !== 'effet' || feuille.effet.type !== 'ops') return { applique: { lignes: [], faits: [] } };
+      if (!feuille || feuille.kind !== 'effet' || feuille.effet.type !== 'ops') return { applique: [] };
       const e = feuille.effet;
       const oui = sctx.steps.slice(0, sctx.index + 1)
         .filter((x) => x.kind === 'volontaireDeFlux' && x.id.startsWith(`volontaireDeFlux-${(e.on as CibleDeVolontaires).volontaires}-`) && x.chosen === 'oui' && x.actorId)
@@ -2904,27 +2951,27 @@ export const TABLES = {
       if (!oui.length) get().ecrireAuJournal(ligneDeTexte(t('eff.volontairesAucun', { question: (e.on as CibleDeVolontaires).volontaires })));
       const feuilles: Flow[] = oui.map((heroId) => ({ kind: 'effet', effet: { ...e, on: 'heros', heroId } }));
       jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: feuilles }, step.meta?.flowLabel, step.meta?.flowSl));
-      return { applique: { lignes: [], faits: [] } };
+      return { applique: [] };
     },
     /** Contraction de l'équipage collectif (`appliquerALEquipage`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 15 l.161 */
     [MALADIE_DE_L_EQUIPAGE]: (get, set, step) => ({
-      applique: { lignes: (step.participants ?? []).flatMap((row) =>
-        contracterABord(get, set, row, String(step.meta?.disease ?? ''), battleRng(), { instant: !!step.meta?.instant })?.lignes ?? []).map((x) => ligneDeTexte(x)), faits: [] },
+      applique: (step.participants ?? []).flatMap((row) =>
+        contracterABord(get, set, row, String(step.meta?.disease ?? ''), battleRng(), { instant: !!step.meta?.instant })?.lignes ?? []).map((x) => ligneDeTexte(x)),
     }),
     chuteDe: (get, set, step, hero) => {
       const metres = step.meta?.chuteMetres;
       // Le dé n'a pas encore de résultat : l'étape est ouverte, rien à appliquer — le goulot repassera.
       if (typeof metres !== 'number' || !step.de?.result) return;
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
-      if (!hero) return { applique: { lignes: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))], faits: [] } };
+      if (!hero) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
       const avant = hero.wounds.current;
-      const chute: Applique = { lignes: [], faits: [] };
+      const chute: Applique = [];
       applyFall(hero, metres, step.de.result.total, chute);
       // Ce que LA CHUTE a coûté, lu IMMÉDIATEMENT après elle : la ligne dit sa propre conséquence, pas le
       // solde de tout ce qui suivra (la suite confiée à l'étape est rejouée par le goulot, plus tard).
       const perte = avant - hero.wounds.current;
       set(touchActors(get()));
-      return { applique: { lignes: [ligneDeTexte(t('eff.chuteDeLaCible', { name: nomDe(hero), m: metres, lost: perte })), ...chute.lignes], faits: [] } };
+      return { applique: [ligneDeTexte(t('eff.chuteDeLaCible', { name: nomDe(hero), m: metres, lost: perte })), ...chute] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {

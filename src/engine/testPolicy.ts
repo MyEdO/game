@@ -5,8 +5,8 @@
  * endroit qui décide comment une réussite, un DR et les bandes automatiques sont calculés. Changer
  * une règle de Test (panneau in-game ou défaut du registre) suffit ; aucun autre fichier ne bouge.
  *
- * - bandsMode : 'normal' = RAW (01..autoSuccessMax réussite auto, autoFailMin..00 échec auto, LDB 12
- *   l.46) ; 'inverted' = règle maison (les deux bandes échangées) ; 'off' = aucune bande.
+ * - bandsMode : 'normal' = RAW (01..autoSuccessMax réussite auto, autoFailMin..00 échec auto,
+ *   LDB 12 l.28) ; 'inverted' = règle maison (les deux bandes échangées) ; 'off' = aucune bande.
  * - slMode : 'standard' = DR par différence de dizaines ; 'fast' = sur une réussite, DR = dizaines
  *   du jet (« Calculer Rapidement un DR », LDB 12 l.102).
  */

@@ -71,8 +71,8 @@ import { actorIn, ecrireActeur } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
 import type { CascadeStep, CascadeStepMeta, ContrepartieDeMarchandage, OpposantDeMarchandage } from './pendings';
-import { sceneNpc } from './monde/sceneNpc';
-import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
+import { ficheDuPnjDeScene } from './monde/sceneNpc';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { cleDeBillet, colonneDeDisponibiliteDuMarchand, lieuDeLaScene, lieuDuGroupe, placeServiceMerchantId, type MapPlace } from './worldMap';
 import { echoppesDuLieu, refuserLeServiceFerme } from './lieuFlow';
 import { ajouterLaPossession } from './possessionsFlow';
@@ -435,7 +435,7 @@ function stockApresRecours(set: Set, recours: NonNullable<ReturnType<typeof lire
     merchant: { ...m, stock: lignes },
     merchantStocks: { ...s.merchantStocks, [m.entityId]: { ...stock, stock: lignes } },
   }));
-  return { applique: { lignes: [ligneDeTexte(t('mf.quantiteDisponible', { qty }))], faits: [] } };
+  return { applique: [ligneDeTexte(t('mf.quantiteDisponible', { qty }))] };
 }
 
 /** Carrières « cohérentes » pour la recherche de Disponibilité (LDB 59 l.50) — ids STABLES, pas des
@@ -712,8 +712,8 @@ function payerLesAchats(get: Get, set: Set): void {
   const devis = devisDuPanier(m, contexteDAchat(get(), m));
   const total = devis.total;
   const paye = !devis.refus && (m.payeur === undefined
-    ? payFromGroup(get, set, total, { purpose: 'panier marchand' })
-    : payWithAllocation(get, set, { debits: soloPayer(m.payeur, total), purpose: 'panier marchand' }));
+    ? payFromGroup(get, set, total, { motif: 'achat' })
+    : payWithAllocation(get, set, { debits: soloPayer(m.payeur, total), motif: 'achat' }));
   if (!paye) { refuserGeste(get, set, devis.refus ?? t('mf.bourseInsuffisantePourLePanier')); return; }
   // Crée les objets achetés (par UNITÉ) en attente de répartition + déplète le stock. Une ligne
   // UNITÉ (véhicule/créature-monture, #760) rejoint elle aussi `pendingDistribution` — le joueur
@@ -1012,7 +1012,7 @@ export function objetsAReparer(s: Jeu, resolveTrapping: TrappingResolver): { her
 function reparerLObjet(get: Get, set: Set, uid: string): void {
   const { heros: { id: heroId }, item } = garanti(objetDUnMembre(get(), uid), uid, 'objet réparé');
   const cost = coutDeReparation(item, objetDuNarratif(get().campaignNarratif));
-  payWithAllocation(get, set, { debits: soloPayer(heroId, cost), recipient: heroId, purpose: 'réparation' });
+  payWithAllocation(get, set, { debits: soloPayer(heroId, cost), motif: 'reparation' });
   set((s) => ecrireActeur(s, heroId, (h) => {
     const clone: Combatant = structuredClone(h);
     const it = clone.items?.find((i) => i.uid === uid); if (it) remettreEnEtat(it);
@@ -1056,8 +1056,7 @@ function marchanderLePrix(get: Get, set: Set, mode: ModeDeMarche): void {
   // L'ouverture refuse un archétype inconnu (`openMerchantByArchetype`) : ouvert, il est garanti.
   const arch = garanti(findMerchantArchetypeById(m.archetype), m.archetype, 'marchandage');
   // Le marchand est un PNJ de scène : sa fiche porte le portrait de la ligne adverse.
-  const { scene, campaignNarratif } = get();
-  ouvrirMarchandage(get, set, { kind: 'marchand', mode, titre: msg(mode === 'achat' ? 'out.bargainTitreAchat' : 'out.bargainTitreVente') }, { label: arch.label, valeur: arch.bargainSkill, portrait: sceneNpc(scene, m.entityId, presetDuNarratif(campaignNarratif), objetDuNarratif(campaignNarratif)) });
+  ouvrirMarchandage(get, set, { kind: 'marchand', mode, titre: msg(mode === 'achat' ? 'out.bargainTitreAchat' : 'out.bargainTitreVente') }, { label: arch.label, valeur: arch.bargainSkill, portrait: ficheDuPnjDeScene(get(), m.entityId) });
 }
 
 /** « Conclure » le Marchandage : fige l'issue sur sa contrepartie — les prix de la visite du marchand
@@ -1385,7 +1384,7 @@ export const TABLES = {
         return { merchant: { entityId, archetype, settlement, resaleRate, buyMarkup, backdrop, stock, cart: [], bargainLocked: persisted?.bargainLocked ?? false } };
       });
       return {
-        applique: { lignes: tested.map(stockTraceLine).map((x) => ligneDeTexte(x)), faits: [] },
+        applique: tested.map(stockTraceLine).map((x) => ligneDeTexte(x)),
       };
     },
     [MERCHANT_GUILD_CHOICE]: (get, _set, step) => {
@@ -1407,7 +1406,7 @@ export const TABLES = {
     [MERCHANT_GUILD_GOSSIP]: (get, _set, step) => {
       const recours = lireLeRecoursDeGuilde(get(), step.meta);
       if (!recours || !step.result) return {};
-      if (!step.result.success) return { applique: { lignes: [ligneDeTexte(t('mf.guildeSansPiste'))], faits: [] } };
+      if (!step.result.success) return { applique: [ligneDeTexte(t('mf.guildeSansPiste'))] };
       const relance = worldStep({
         id: `${step.id}:${MERCHANT_GUILD_AVAILABILITY}`,
         kind: MERCHANT_GUILD_AVAILABILITY,
@@ -1416,7 +1415,7 @@ export const TABLES = {
         verdict: { reussite: t('mf.guildeArticleTrouve'), echec: t('mf.guildeArticleAbsent') },
         meta: recours.meta,
       });
-      return { insert: [relance], applique: { lignes: [ligneDeTexte(t('mf.guildePiste'))], faits: [] } };
+      return { insert: [relance], applique: [ligneDeTexte(t('mf.guildePiste'))] };
     },
     [MERCHANT_GUILD_AVAILABILITY]: (get, set, step) => {
       const recours = lireLeRecoursDeGuilde(get(), step.meta);
@@ -1448,11 +1447,11 @@ export const TABLES = {
       const actor = step.actorId ? actorIn(get(), step.actorId) : undefined;
       finalizeSearchAvailability(get, set, entityId, Number(meta.restockPeriod ?? MINUTES_PER_DAY), gossipDay);
       return {
-        applique: { lignes: [ligneDeTexte(stepDetail(
+        applique: [ligneDeTexte(stepDetail(
           actor ? nomDe(actor) : t('eff.groupe'),
           // LDB 59 l.50
           estJete(step.result) ? t(gossipDay ? 'mf.rechercheReussie' : 'mf.rechercheRatee') : t('mf.rechercheSansJet'),
-        ))], faits: [] },
+        ))],
       };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

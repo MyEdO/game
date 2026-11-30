@@ -7,7 +7,7 @@
     "light": {
       "radiusM": 10
     },
-    "maison": "rayon maison : aucun folio ne chiffre un feu de camp — calé sur l’étalon de la bougie (LDB 74 l.43, 10 m), le plus petit que le canon chiffre, un foyer ouvert n’éclairant pas moins qu’une chandelle",
+    "maison": "rayon maison : aucun folio ne chiffre un feu de camp — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m), le plus petit que le canon chiffre, un foyer ouvert n’éclairant pas moins qu’une chandelle",
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -259,7 +259,7 @@
       "radiusM": 10,
       "tone": "chandelle"
     },
-    "maison": "rayon maison : le chandelier PORTE des bougies — calé sur l’étalon de la bougie (LDB 74 l.43, 10 m) ; un chandelier n’est pas une bougie, d’où l’arbitrage plutôt que le folio",
+    "maison": "rayon maison : le chandelier PORTE des bougies — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m) ; un chandelier n’est pas une bougie, d’où l’arbitrage plutôt que le folio",
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -372,7 +372,7 @@
       "radiusM": 20,
       "tone": "lanterne"
     },
-    "maison": "rayon maison : le lampadaire PORTE une lanterne — calé sur l’étalon de la lanterne (LDB 74 l.58, 20 m) ; un lampadaire n’est pas une lanterne de poing, d’où l’arbitrage plutôt que le folio",
+    "maison": "rayon maison : le lampadaire PORTE une lanterne — calé sur l’étalon de la lanterne (LDB 74 l.58 : 20 m) ; un lampadaire n’est pas une lanterne de poing, d’où l’arbitrage plutôt que le folio",
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -8251,7 +8251,7 @@
     "light": {
       "radiusM": 10
     },
-    "maison": "rayon maison : cuve de charbons ardents (def d’art) — même étalon que le feu de camp (bougie, LDB 74 l.43, 10 m), c’est un lit de braises à ciel ouvert",
+    "maison": "rayon maison : cuve de charbons ardents (def d’art) — même étalon que le feu de camp (bougie, LDB 74 l.43 : 10 m), c’est un lit de braises à ciel ouvert",
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -8769,7 +8769,7 @@
         }
       ]
     },
-    "maison": "rayon maison : aucun folio ne chiffre un âtre — même étalon que le feu de camp (bougie, LDB 74 l.43, 10 m), c’est le même foyer ouvert. Couvert maison : un manteau d’âtre maçonné s’apparente au mur de pierre de l’étalon de couvert TOTAL (LDB 14 l.86), et il coupe la vue"
+    "maison": "rayon maison : aucun folio ne chiffre un âtre — même étalon que le feu de camp (bougie, LDB 74 l.43 : 10 m), c’est le même foyer ouvert. Couvert maison : un manteau d’âtre maçonné s’apparente au mur de pierre de l’étalon de couvert TOTAL (LDB 14 l.86), et il coupe la vue"
   },
   {
     "id": "comptoir-droit",
@@ -10105,7 +10105,7 @@
         }
       ]
     },
-    "maison": "rayon maison : l’applique PORTE trois bougies (def d’art : bras à bougies et flammes) — calé sur l’étalon de la bougie (LDB 74 l.43, 10 m), le canon ne chiffrant pas le nombre de mèches"
+    "maison": "rayon maison : l’applique PORTE trois bougies (def d’art : bras à bougies et flammes) — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m), le canon ne chiffrant pas le nombre de mèches"
   },
   {
     "id": "ancre-de-navire",
@@ -12351,7 +12351,7 @@
       "radiusM": 20,
       "tone": "lanterne"
     },
-    "maison": "rayon maison : c’est une lanterne, vitrée et à cage de fer (def d’art) — calé sur l’étalon de la lanterne (LDB 74 l.58, 20 m) ; montée en poupe et non portée, d’où l’arbitrage plutôt que le folio",
+    "maison": "rayon maison : c’est une lanterne, vitrée et à cage de fer (def d’art) — calé sur l’étalon de la lanterne (LDB 74 l.58 : 20 m) ; montée en poupe et non portée, d’où l’arbitrage plutôt que le folio",
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -12858,7 +12858,7 @@
         }
       ]
     },
-    "maison": "rayon maison : le lustre PORTE des bougies (def d’art : bras porte-bougies à flammes) — calé sur l’étalon de la bougie (LDB 74 l.43, 10 m), le canon ne chiffrant pas le nombre de mèches"
+    "maison": "rayon maison : le lustre PORTE des bougies (def d’art : bras porte-bougies à flammes) — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m), le canon ne chiffrant pas le nombre de mèches"
   },
   {
     "id": "mare-sang",
@@ -14807,7 +14807,7 @@
       "page": 309,
       "note": "LDB 74 l.58 « Lanterne »"
     },
-    "maison": "rayon maison : le fanal PORTE une lanterne vitrée (def d’art) — calé sur l’étalon de la lanterne (LDB 74 l.58, 20 m) ; planté sur sa hampe et non porté, d’où l’arbitrage plutôt que le folio",
+    "maison": "rayon maison : le fanal PORTE une lanterne vitrée (def d’art) — calé sur l’étalon de la lanterne (LDB 74 l.58 : 20 m) ; planté sur sa hampe et non porté, d’où l’arbitrage plutôt que le folio",
     "volume": {
       "capIdentite": "S",
       "primitives": [

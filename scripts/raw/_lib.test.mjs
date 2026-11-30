@@ -28,9 +28,9 @@ import {
   refRe,
   refFolioRe,
   allAbbrAlternation,
-  span,
+  borneHaute,
   refNums,
-  isRangeSuffix,
+  ancresDuSuffixe,
   bookOf,
   chapterFile,
   BOOKS,
@@ -242,13 +242,13 @@ test('refRe : "ch.23 l.75" SANS livre ne matche pas (le groupe livre reste oblig
 test('refRe : suffixe plage "l.10-25" préservé avec la forme ch.', () => {
   const m = [...'LDB ch.10 l.10-25'.matchAll(refRe())]
   assert.equal(m.length, 1)
-  assert.equal(span(m[0][3], m[0][4]).join(','), '10,25')
+  assert.deepEqual(ancresDuSuffixe(m[0][3], m[0][4]), [[10, 25]])
 })
 
 test('refRe : suffixe points "l.10+17" préservé avec la forme ch.', () => {
   const m = [...'LDB ch.10 l.10+17'.matchAll(refRe())]
   assert.equal(m.length, 1)
-  assert.equal(span(m[0][3], m[0][4]).join(','), '10,17')
+  assert.deepEqual(ancresDuSuffixe(m[0][3], m[0][4]), [[10, 10], [17, 17]])
 })
 
 // --- UNE graphie : un livre de cœur n'a pas de grammaire propre (#1825) ---
@@ -288,6 +288,13 @@ test('refFolioRe : miroir FOLIO, mêmes groupes, livres de cœur compris', () =>
   }
 })
 
+test('refFolioRe (#4397) : même grammaire de suffixe que la réf à la ligne — `/` lu, `/<chap> p.` laissé à la réf suivante', () => {
+  const suffixes = (t) => [...t.matchAll(refFolioRe())].map((m) => [m[0], m[4]])
+  assert.deepEqual(suffixes('LDB 23 p.196/199'), [['LDB 23 p.196/199', '/199']])
+  assert.deepEqual(suffixes('LDB 48 p.255+257-258'), [['LDB 48 p.255+257-258', '+257-258']])
+  assert.deepEqual(suffixes('LDB 18 p.12/20 p.30'), [['LDB 18 p.12', '']])
+})
+
 // --- Forme COMPACTE `l.A/B/C` (#1318) ---
 // La grammaire rend CHAQUE numéro d'une compacte : un numéro qui dépasse les bornes du chapitre
 // rougit à `check-code-refs` à n'importe quelle place de la compacte, comme cité seul.
@@ -317,7 +324,7 @@ test('refRe : la borne HAUTE d’une compacte est celle que borne check-code-ref
   for (const sigle of SIGLES_COEUR) {
     const m = [...spec(sigle, 18, '222/999').matchAll(refRe())]
     assert.equal(m.length, 1)
-    assert.equal(span(m[0][3], m[0][4]).join(','), '222,999')
+    assert.equal(borneHaute(m[0][3], m[0][4]), 999)
   }
 })
 
@@ -325,22 +332,25 @@ test('refRe : réf MULTI-CHAPITRES — le nombre après `/` suivi de ` l.` est u
   for (const sigle of SIGLES_COEUR) assert.deepEqual(nums(`${spec(sigle, 18, '298')}/20 l.72/20 l.32-49`), [298])
 })
 
-test('isRangeSuffix : seule `-fin` est un intervalle ; `+pts` et `/compacte` sont des ancres distinctes', () => {
-  assert.equal(isRangeSuffix('-25'), true)
-  assert.equal(isRangeSuffix('+17'), false)
-  assert.equal(isRangeSuffix('/213'), false)
-  assert.equal(isRangeSuffix(''), false)
+test('ancresDuSuffixe : `-fin` clôt la plage de l’ancre qui le précède ; `+n` et `/n` ouvrent chacun une ancre', () => {
+  assert.deepEqual(ancresDuSuffixe('10', ''), [[10, 10]])
+  assert.deepEqual(ancresDuSuffixe('10', '-25'), [[10, 25]])
+  assert.deepEqual(ancresDuSuffixe('10', '+17'), [[10, 10], [17, 17]])
+  assert.deepEqual(ancresDuSuffixe('202', '/213'), [[202, 202], [213, 213]])
+  assert.deepEqual(ancresDuSuffixe('193', '-198/277-285'), [[193, 198], [277, 285]])
+  assert.deepEqual(ancresDuSuffixe('230', '+270-276'), [[230, 230], [270, 276]])
+  assert.deepEqual(ancresDuSuffixe('471', '-473/497/499'), [[471, 473], [497, 497], [499, 499]])
 })
 
 // ANGLES MORTS ASSERTÉS (mesurés, pas supposés) — patron de `src/raw-ref-integrity.test.ts` :
 //  a) une réf MULTI-CHAPITRES ne rend QUE son premier chapitre (les chapitres suivants n'ont pas de
 //     sigle de livre, la grammaire les ignore) ;
-//  b) une réf ENROULÉE (coupée par un retour à la ligne au milieu de la réf) est invisible : tous
-//     les scanners lisent LIGNE À LIGNE (#1318).
-test('ANGLES MORTS : multi-chapitres partiel, et réf ENROULÉE sur deux lignes — non vus, dit ici', () => {
+//  b) une réf COUPÉE par un retour à la ligne est invisible : tous les scanners lisent LIGNE À LIGNE
+//     (#1318), et la classe (l) de `citation-graphy-guard.mjs` refuse la coupure (#4397).
+test('ANGLES MORTS : multi-chapitres partiel, et réf COUPÉE sur deux lignes — non vus, dit ici', () => {
   for (const sigle of SIGLES_COEUR)
     assert.deepEqual([...`${spec(sigle, 18, '5')}/20 l.14`.matchAll(refRe())].map((m) => m[2]), ['18']) // le `20` non rendu
-  assert.equal([...`LDB 09 /\n * 18 ${'l.'}382`.matchAll(refRe())].length, 0) // enroulée : rien
+  assert.equal([...`LDB 09\n * ${'l.'}382`.matchAll(refRe())].length, 0) // coupée : rien
 })
 
 test('refRe : "AA ch.5 l.12" matche (forme ch. optionnelle)', () => {
