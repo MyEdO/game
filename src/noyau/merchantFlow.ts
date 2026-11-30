@@ -353,7 +353,7 @@ function tarifsDeLigne(m: MerchantState, id: string, contexte: ContexteDAchat, o
 }
 
 /** Les articles offerts dont la cotation admet le rabais du bénéficiaire choisi, avant leur ajout au panier.
- *  CRB 047 l.41 ; CRB 081 l.11-21 ; CRB 094 l.9ss */
+ *  CRB 047 l.41 */
 export function articlesAuRabaisDIntermede(s: Jeu, m: MerchantState): string[] {
   const beneficiaire = beneficiaireDuRabais(s, m);
   if (!beneficiaire) return [];

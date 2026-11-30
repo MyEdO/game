@@ -93,6 +93,12 @@
     "ticket": "#674"
   },
   {
+    "id": "5e/tests",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Tests & Success Levels (SL)",
+    "ticket": "#1873"
+  },
+  {
     "id": "4e/deplacement#navigation-fluviale-tests-de-navigation-msrc",
     "type": "raw.manifest",
     "label": "Navigation fluviale — Tests de Navigation (MSRC)",

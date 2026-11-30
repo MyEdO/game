@@ -5,11 +5,11 @@
  */
 import { describe, it, expect } from 'vitest';
 import { validateDataset } from '../validate';
-import talentsJson from '../../talents.json';
+import talentsJson from '../../talents.json?raw';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Talent = { id: string; effects?: { flow: unknown }[] };
-const copie = (): Talent[] => JSON.parse(JSON.stringify(talentsJson)) as Talent[];
+const copie = (): Talent[] => JSON.parse(talentsJson) as Talent[];
 const gratuite = { op: 'grantFreeAttack', weapon: 'held', when: 'immediate' };
 const autreOp = { op: 'sbBonus', amount: 1 };
 const feuille = (ops: unknown[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops } });

@@ -397,24 +397,25 @@ function finishInterludeDraw(get: Get, set: Set): Applique {
     const left = activitesNettes(etatDuBudget, heroId);
     perHero[heroId] = { ...perHero[heroId], left, granted: left };
   }
-  set({ interlude: { ...get().interlude!, perHero } });
   if (d.faillite) {
     for (const dep of get().bank ?? []) {
       if (dep.kind === 'investir') pushStep(set, () => etapeDuDeBancaire(get, dep, 'faillite'), INTERLUDE_PURPOSE);
     }
   }
   const etat = get();
-  const achats = echoppesDInterlude(etat).some((echoppe) => echoppe.refus === null);
-  if (achats) set({ interlude: { ...etat.interlude!, phase: 'achats' } });
-  else ouvrirLesActivitesDInterlude(set);
+  const achats = echoppesDInterlude({ ...etat, interlude: { ...etat.interlude!, perHero } }).some((echoppe) => echoppe.refus === null);
+  fixerLaPhaseDInterlude(set, achats ? 'achats' : 'activities', perHero);
   return sortie;
 }
 
-/** La période des achats expire ici, y compris quand aucune échoppe ne peut ouvrir. CRB 044 l.23 ; CRB 047 l.41 */
-function ouvrirLesActivitesDInterlude(set: Set): void {
+/** CRB 044 l.23 ; CRB 047 l.41 */
+function fixerLaPhaseDInterlude(set: Set, phase: 'achats' | 'activities', perHero?: InterludeState['perHero']): void {
   set((s) => {
+    const courant = s.interlude!;
+    const interlude = { ...courant, phase, perHero: perHero ?? courant.perHero };
+    if (phase === 'achats') return { interlude };
     const titulaires = s.party.filter((h) => effetActif(h, EFFET_DU_RABAIS_D_INTERMEDE)).map((h) => h.id);
-    return { ...sansRabaisDIntermede(s, titulaires), interlude: { ...s.interlude!, phase: 'activities' as const } };
+    return { ...sansRabaisDIntermede(s, titulaires), interlude };
   });
 }
 
@@ -1415,20 +1416,23 @@ function ouvrirLeDeBancaire(get: Get, set: Set, dep: BankDeposit, pour: DeBancai
  *  au déposant — après le gaspillage quand il participe à l'interlude ouvert. LDB 23 l.168-172 ; CRB 048 l.59, l.64 */
 function solderLeDepot(get: Get, set: Set, dep: BankDeposit, roll: number | null): EntreeDuJournal[] {
   if (dep.kind === 'mecenat') return [];
-  const h = get().party.find((x) => x.id === dep.heroId);
-  set({ bank: (get().bank ?? []).filter((d) => d.uid !== dep.uid) });
-  if (roll !== null && bankWithdrawOutcome(dep.kind, dep.rate, roll) === 'perdu') {
+  const { party, bank, interlude } = get();
+  const h = party.find((x) => x.id === dep.heroId);
+  const perdu = roll !== null && bankWithdrawOutcome(dep.kind, dep.rate, roll) === 'perdu';
+  const payout = perdu ? 0 : bankPayout(dep.kind, dep.brass, dep.rate);
+  const st = interlude?.perHero[dep.heroId];
+  const retrait = interlude && st && !perdu
+    ? { ...interlude, perHero: { ...interlude.perHero, [dep.heroId]: { ...st, retraitsBrass: (st.retraitsBrass ?? 0) + payout } } }
+    : undefined;
+  set({ bank: (bank ?? []).filter((d) => d.uid !== dep.uid), ...(retrait ? { interlude: retrait } : {}) });
+  if (perdu) {
     return [ligneDeTexte(msg('if.bankLost', {
       name: nomOuAbsence(h, 'heros', dep.heroId), roll, threshold: seuilDePerteBancaire(dep.kind, dep.rate),
       what: msg(dep.kind === 'investir' ? 'if.bankFailBank' : 'if.bankFailStash'),
       money: formatMoney(fromBrass(dep.brass)),
     }))];
   }
-  const payout = bankPayout(dep.kind, dep.brass, dep.rate);
-  const itl = get().interlude;
-  const st = itl?.perHero[dep.heroId];
-  if (itl && st) set({ interlude: { ...itl, perHero: { ...itl.perHero, [dep.heroId]: { ...st, retraitsBrass: (st.retraitsBrass ?? 0) + payout } } } });
-  else creditBourse(get, set, dep.heroId, fromBrass(payout));
+  if (!retrait) creditBourse(get, set, dep.heroId, fromBrass(payout));
   return [ligneDeTexte(msg('if.bankWithdraw', {
     name: nomOuAbsence(h, 'heros', dep.heroId), money: formatMoney(fromBrass(payout)), roll: roll ?? '—',
     extra: dep.kind === 'investir' ? msg('if.bankInterest', { rate: dep.rate }) : '',
@@ -1458,8 +1462,7 @@ function etapeDesChargesDuPouvoir(h: Combatant): CascadeStep | undefined {
   });
 }
 
-/** L'issue du Test de gain des devoirs du rang : un échec coûte un Standing pour de bon (`perdreUnStanding`). CRB 048
- *  l.19-25 */
+/** CRB 048 l.19-25 */
 function appliquerLesChargesDuPouvoir(get: Get, set: Set, step: CascadeStep, hero: Combatant | undefined): EntreeDuJournal[] {
   if (!hero || !step.result || step.result.success) return [];
   const niveau = perdreUnStanding(hero, refLabel('regles', { id: 'charges-du-pouvoir' }));
@@ -1602,7 +1605,7 @@ export function validationsDInterlude(get: Get, set: Set) {
   return {
     interlude: () => {
       const interlude = get().interlude;
-      if (interlude?.phase === 'achats') ouvrirLesActivitesDInterlude(set);
+      if (interlude?.phase === 'achats') fixerLaPhaseDInterlude(set, 'activities');
       else cloreLInterlude(get, set);
     },
   } satisfies Partial<ValidationsDeFenetre>;
