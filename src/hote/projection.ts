@@ -5,6 +5,7 @@
  * règle ne se calcule ici : un champ est un lecteur du noyau, ou un champ de l'état lu tel quel (provenance :
  * `scripts/docs/build-hote-texte.mjs`). Chaque champ est une donnée, que chaque hôte met en forme à sa façon.
  */
+import { depuisBase64 } from '../lib/base64';
 import { garanti } from '../lib/garanti';
 import {
   activeCombatant,
@@ -46,6 +47,12 @@ import {
   conversationEnVue,
   toDate,
   dayPhase,
+  aretesDeLaScene,
+  couleurDeMatiere,
+  tileAt,
+  visionDuMonde,
+  type AreteDessinee,
+  type Scene,
   type CarteEnVue,
   type DayPhaseId,
   type ImperialDate,
@@ -104,6 +111,20 @@ export interface EntiteProjetee {
   genre: string;
   nom: string | null;
   pos: [x: number, y: number, z: number];
+}
+
+/** Le terrain que le groupe connaît, à sa couche, tel qu'un affichage le dessine. */
+export interface TerrainEnVue {
+  /** Les dimensions de la scène, comme `plateauDeLaScene` les nomme. */
+  w: number;
+  h: number;
+  /** Chaque case, rangée par rangée, à la couche du groupe : `null` inconnue ; sinon son terrain, sa couleur
+   *  (`couleurDeMatiere`, le `swatch` du terrain), et 1 explorée ou 2 vue (`visionDuMonde`). */
+  cases: ({ terrain: string; couleur: string; vue: 1 | 2 } | null)[];
+  /** Les arêtes dessinées de la couche (`aretesDeLaScene`) dont une case est connue. */
+  aretes: Pick<AreteDessinee, 'cle' | 'cases' | 'milieu' | 'sens' | 'piece' | 'famille' | 'palette'>[];
+  /** Les décors connus de la couche (`entitesConnues`, genre `prop`). */
+  decors: EntiteProjetee[];
 }
 
 /** Une offre de la vue : l'action, ses candidats ouverts comptés, son coût en mots, la part de l'économie du tour
@@ -307,6 +328,40 @@ export function plateauEnVue(etat: Jeu): CombattantProjete[] {
   return (etat.battle?.combatants ?? []).filter((c) => combattantEnVue(etat, c)).map((c) => combattant(etat, c, undefined));
 }
 
+/** Les entités de la scène que le groupe connaît (`entiteConnue`), chacune à sa case, hors des coques qui se montrent
+ *  par le monde (`seMontreParLeMonde`) ; aucune sans scène. */
+export function entitesConnues(etat: Jeu): EntiteProjetee[] {
+  const { scene } = etat;
+  if (!scene) return [];
+  return scene.entities.filter((e) => !seMontreParLeMonde(scene, e.id) && entiteConnue(etat, e)).map((e) => ({ id: e.id, genre: e.kind, nom: e.label ?? null, pos: [e.pos.x, e.pos.y, e.z ?? 0] }));
+}
+
+/** L'octet de chaque case de la couche `z` de `scene`, rangée par rangée, au plan `sol` du masque de la vision
+ *  (`VisionDuMonde.masque`) : 0 inconnue, 128 explorée, 255 vue. */
+function vueDeLaCouche(etat: Jeu, scene: Scene, z: number): Uint8Array {
+  const { w, h } = scene.dimensions;
+  const rang = scene.layers.findIndex((l) => l.z === z);
+  return depuisBase64(visionDuMonde({ ...etat, scene }).masque).subarray(rang * w * h, (rang + 1) * w * h);
+}
+
+/** Le terrain que le groupe connaît à sa couche (`TerrainEnVue`). */
+export function terrainEnVue(etat: Jeu): TerrainEnVue {
+  const scene = garanti(etat.scene, 'scene', 'scène du terrain en vue');
+  const { w, h } = scene.dimensions;
+  const z = etat.partyPos.z ?? 0;
+  const vue = vueDeLaCouche(etat, scene, z);
+  const connue = (x: number, y: number) => vue[y * w + x] > 0;
+  const cases = Array.from(vue, (octet, i) => {
+    if (octet === 0) return null;
+    const terrain = tileAt(scene, i % w, Math.floor(i / w), z);
+    return { terrain, couleur: couleurDeMatiere({ domain: 'terrain', id: terrain }), vue: octet === 255 ? 2 as const : 1 as const };
+  });
+  const aretes = aretesDeLaScene(scene)
+    .filter((a) => a.cases.every((c) => c.z === z) && a.cases.some((c) => connue(c.x, c.y)))
+    .map(({ cle, cases: bords, milieu, sens, piece, famille, palette }) => ({ cle, cases: bords, milieu, sens, piece, famille, palette }));
+  return { w, h, cases, aretes, decors: entitesConnues(etat).filter((e) => e.genre === 'prop' && e.pos[2] === z) };
+}
+
 /** L'ordre du tour (`battle.order`) réduit aux combattants en vue (`porteurEnVue`). */
 export const ordreEnVue = (etat: Jeu): string[] => (etat.battle?.order ?? []).filter((id) => porteurEnVue(etat, id));
 
@@ -452,7 +507,7 @@ export function projeter(etat: Jeu, pas: number, journal: number, bornes: Bornes
           etage: etat.scene.layers.length > 1 ? (etat.partyPos.z ?? 0) : null,
           cap: capDuGroupe(etat),
           heros: herosMeneurDAbord(etat).map((h) => ({ ...combattant(etat, h, undefined), pos: [etat.partyPos.x, etat.partyPos.y, etat.partyPos.z ?? 0] })),
-          entites: tranche(etat.scene.entities.filter((e) => !seMontreParLeMonde(etat.scene, e.id) && entiteConnue(etat, e)).map((e) => ({ id: e.id, genre: e.kind, nom: e.label ?? null, pos: [e.pos.x, e.pos.y, e.z ?? 0] })), bornes.entites),
+          entites: tranche(entitesConnues(etat), bornes.entites),
         },
     refus: etat.refus,
     journal,

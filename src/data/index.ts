@@ -647,7 +647,7 @@ export type { SpecsSource } from './schemas/grammaire/valeurs';
 export type SkillData = EntreeDe<typeof skillsDef>;
 /** Talent (LDB 10), son id fermé sur l'union générée (`Id<'talent'>`). */
 export type TalentData = EntreeDe<typeof talentsDef>;
-export type { ArmeDerivee, ItemCapabilities, ManiementAlternatif, TrappingData, TrappingTypeId } from './schemas/trappings.types';
+export type { ArmeDerivee, ItemCapabilities, TrappingData, TrappingTypeId } from './schemas/trappings.types';
 /** Groupe d'objet (taxonomie `subType` id-ifiée) : Groupe d'ARME (Base, Escrime, Deux-mains, Armes
  *  d'hast…), famille de MUNITION (Arc, Arbalète, Poudre noire…), type d'ARMURE (Plate, Mailles, Cuir
  *  souple/bouilli) ou catégorie d'INVENTAIRE (Outils, Possessions diverses…). `id` = cible de
@@ -742,17 +742,9 @@ export const etats = datasetDe<typeof etatsDef>(etatsJson);
  *  `PROSE_INLINE_TOLEREE`), app-owned. Routées en tooltip
  *  `CodexRef` (catégorie `regles`). */
 export type RegleData = EntreeDe<typeof reglesDef>;
-/** Un Test que la règle nomme, lu par `engine/reglesChiffrees.ts` (`testDeRegle`). */
-export type TestDeRegleData = NonNullable<RegleData['tests']>[number];
 /** Une valeur que le livre chiffre, lue par `engine/reglesChiffrees.ts`. */
 export type RangeeDeRegleData = NonNullable<RegleData['rangees']>[number];
 export const regles = datasetDe<typeof reglesDef>(reglesJson);
-/** Index VIVANT par `id` STABLE : `regles` est routé par le seam `ARRAYS` d'`overrides.ts`. */
-const regleParId = indexParId('regles', regles);
-/** Résout une fiche de Règle par son `id` STABLE. */
-export function findRegleById(id: string): RegleData | undefined {
-  return regleParId(id);
-}
 /** Tables numériques de Disponibilité & de Troc (LDB 59 « Faire son marché » p.290-291) — app-owned
  *  éditable ; consommé par `engine/disponibilite` (mêmes références). */
 export const disponibilite = datasetDe<typeof disponibiliteDef>(disponibiliteJson);
@@ -985,11 +977,10 @@ export function findNavalPortById(id: string): NavalPortData | undefined {
 
 /** LOT 1 #422 : 4 datasets NAVAUX de contenu (tables MDG 12/13/15) exposés au Codex — mêmes garanties
  *  de référence LIVE (singleton ESM, même fichier physique relu par `engine/seaNavigation.ts`,
- *  `engine/seaPerils.ts`, `engine/seaWeather.ts`, `engine/shipBuild.ts`) que `WATER_EXPOSURE` ci-dessus. Types réutilisés DEPUIS le schéma zod (`schemas/defs/*`, porte
+ *  `engine/seaWeather.ts`, `engine/shipBuild.ts`) que `WATER_EXPOSURE` ci-dessus. Types réutilisés DEPUIS le schéma zod (`schemas/defs/*`, porte
  *  `datasetDe`) — pas de redéclaration divergente. */
 export const seaNavigation = datasetDe<typeof seaNavigationDef>(seaNavigationJson);
-/** Périls en mer (MDG 13 l.423-564), lus par `engine/seaPerils.ts`. */
-export type SeaPerilsData = DatasetDe<typeof seaPerilsDef>;
+/** MDG 13 l.423-564 */
 export const seaPerils = datasetDe<typeof seaPerilsDef>(seaPerilsJson);
 export type SeaWeatherData = DatasetDe<typeof seaWeatherDef>;
 export const seaWeather = datasetDe<typeof seaWeatherDef>(seaWeatherJson);

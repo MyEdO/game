@@ -118,7 +118,8 @@ déclare les seules zones du dépôt.
 | `scenes` | contenu de campagne | `noyau`, `data`, `schemas`, `engine`, feuilles |
 | `hote` | module commun aux hôtes du noyau, et leurs services d'hôte : entropie, stockage web | la porte du noyau, `scenes`, feuilles |
 | `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichages : hôte texte (MCP), hôte Godot | les droits de `hote`, et `hote` |
-| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), et les ouvertures déclarées dans `COUCHES` |
+| `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus et les pions d'un combat rejoué | `hote` et les feuilles |
+| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` et les ouvertures déclarées dans `COUCHES` |
 | `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
 | `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`) |
 | racine de `src/` | tests transverses et leur préparation | toutes les zones, hors des projets |
@@ -207,7 +208,7 @@ porte) ; `tsconfig.json` et `knip.json`, du JSON, ont pour témoin `src/racines-
 Hôtes du noyau (#2898, #2928, #4903 H3) : une zone bâtie sur les droits d'un hôte ou d'un projet, dont la ligne
 importe chaque zone des droits d'un projet (`HOTES_DU_NOYAU`) ; un hôte lit le noyau par ses portes (`SURFACES_DU_NOYAU`) : `src/noyau/index.ts`, et le vocabulaire des modèles 3D `src/noyau/vocabulaireDesModeles.ts` qu'elle réexporte (#5187). Le module commun `hote` (`src/hote/`) importe la porte du noyau, `scenes`, les
 feuilles, et `data` et `schemas`, dont il compose le catalogue d'une partie (#5081) ; un affichage (`texte`, `godot`) a les
-droits d'un hôte plus `hote`, lus d'une seule constante de `COUCHES` (`DROITS_DES_HOTES`). Les affichages vivent sous `hotes/` (#4903), un dossier et une zone chacun :
+droits d'un hôte plus `hote`, lus d'une seule constante de `COUCHES` (`DROITS_DES_HOTES`) ; l'affichage `pions` ne lit que `hote` et les feuilles, sans le noyau. Les affichages vivent sous `hotes/` (#4903), un dossier et une zone chacun :
 leur règle est leur ligne de la table, rien d'autre, et aucun n'importe un autre affichage. Un projet (un jeu ou un
 outil) vit sous `projets/`, un dossier et une zone chacun ; un dossier de `projets/` naît avec sa ligne, par le geste
 `npm run ops:projet -- <nom>` (#5233), après l'inventaire de ses besoins confronté à `docs/primitives.md` et
@@ -681,6 +682,12 @@ hotes/texte/                HÔTE TEXTE du noyau (#2898, zone `texte`) : une par
                             virtuelle), `vue.ts` (projection à ses bornes et rendus bornés), `outils.ts` (les trois
                             outils et leur schéma), `serveur.ts` (ce qu'ils font) ; servi par
                             `scripts/hote-texte.mjs` (SDK MCP, stdio), déclaré par `.mcp.json`.
+hotes/pions/                LE PLATEAU DES PIONS (#5200, zone `pions`) : la carte tactique d'une page web, sans le noyau
+                            (`hote` et les feuilles). `plateau.ts` (`dessinerLePlateau` : le terrain connu,
+                            `terrainEnVue` de `src/hote/projection.ts`, en cases isométriques, arêtes par leur pièce,
+                            décors ; l'`Habillage` du projet dessine le décor hors des cases et les figurines),
+                            `rejeu.ts` (`poserLePas` : les pions d'un `Pas` de `src/hote/combat.ts` à leurs cases, à
+                            terre hors de combat), `pions.css` (que le projet recolle à sa feuille).
 hotes/godot/                HÔTE GODOT du noyau (#2928, zone `godot`) : le pont JSON que Godot appelle, dans la page de
                             l'export web ou, hors d'une page, par un processus Node (`processus.mjs` : `vivant.mjs`
                             sous l'éditeur, #3945, que `npm run godot:ouvrir` ouvre sur le projet ; `embarque.mjs`,

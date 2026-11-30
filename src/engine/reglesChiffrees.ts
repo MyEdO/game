@@ -4,16 +4,11 @@
  * ligne émise est donc celle que le Codex affiche) et ses `tests` (le `FlowTest` d'un Test qu'elle nomme,
  * Difficulté comprise). #1173
  *
- * Le vocabulaire de chaque champ vit dans `ruleRefs.ts` (`RANGEES_DE_REGLE`, `TESTS_DE_REGLE`) ; la donnée
- * doit porter EXACTEMENT ces clés, vérifié pour TOUTES les règles du vocabulaire à la première lecture de
- * l'une d'elles (une clé renommée ou manquante lève là, quelle que soit la règle lue). L'index est construit
- * à la première lecture, pas à l'import (le module est atteint par des cycles d'import du moteur :
- * `grapple`, `ops`), et reconstruit à la lecture qui suit une écriture de `regles` au seam
- * (`memoParVersion`).
+ * À la première lecture d'une fiche sous un catalogue, l'index vérifie ses clés contre le vocabulaire
+ * de `ruleRefs.ts` (`RANGEES_DE_REGLE`, `TESTS_DE_REGLE`).
  */
-import { findRegleById, type RangeeDeRegleData, type RegleData, type TestDeRegleData } from '../data';
-import { memoParVersion } from '../data/versionDataset';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { DIFFICULTY_MODIFIERS, type ModLine } from './types';
 import { findTierEntry } from './tables';
@@ -21,6 +16,10 @@ import {
   RANGEES_DE_REGLE, TESTS_DE_REGLE,
   type CodexTarget, type RegleChiffree, type RangeeDe, type RegleATest, type TestDe,
 } from './ruleRefs';
+
+type RegleData = EntreeDuDataset<'regles'>;
+type RangeeDeRegleData = NonNullable<RegleData['rangees']>[number];
+type TestDeRegleData = NonNullable<RegleData['tests']>[number];
 
 /** Index des entrées d'une fiche, contrôlé contre les clés déclarées dans le vocabulaire. */
 function champDeLaFiche<C extends 'rangees' | 'tests'>(
@@ -36,53 +35,55 @@ function champDeLaFiche<C extends 'rangees' | 'tests'>(
   return lues;
 }
 
-/** Index vivant du processus pour les lecteurs historiques. */
 function indexDuChamp<R extends string, C extends 'rangees' | 'tests'>(
   vocabulaire: Readonly<Record<R, readonly string[]>>, champ: C, nom: string,
-): (id: R) => Map<string, NonNullable<RegleData[C]>[number]> {
-  const index = memoParVersion('regles', () => new Map((Object.keys(vocabulaire) as R[]).map((id) =>
-    [id, champDeLaFiche(id, findRegleById(id), champ, vocabulaire[id], nom)])));
-  return (id) => index().get(id)!;
+): (id: R, cat: Catalogue) => Map<string, NonNullable<RegleData[C]>[number]> {
+  type Entree = NonNullable<RegleData[C]>[number];
+  const fiches = memoParIdentite((_cat: Catalogue) => new Map<R, Map<string, Entree>>());
+  return (id, cat) => {
+    const index = fiches(cat);
+    const connus = index.get(id);
+    if (connus) return connus;
+    const lus = champDeLaFiche(id, entreeDe('regles', id, cat), champ, vocabulaire[id], nom);
+    index.set(id, lus);
+    return lus;
+  };
 }
 
 const rangees = indexDuChamp(RANGEES_DE_REGLE, 'rangees', 'RANGEES_DE_REGLE');
 const tests = indexDuChamp(TESTS_DE_REGLE, 'tests', 'TESTS_DE_REGLE');
-const testsDesFiches = memoParIdentite((_cat: Catalogue) => new Map<RegleATest, Map<string, TestDeRegleData>>());
-
-function testsSousCatalogue(id: RegleATest, cat: Catalogue): Map<string, TestDeRegleData> {
-  const index = testsDesFiches(cat);
-  const connus = index.get(id);
-  if (connus) return connus;
-  const lus = champDeLaFiche(id, entreeDe('regles', id, cat), 'tests', TESTS_DE_REGLE[id], 'TESTS_DE_REGLE');
-  index.set(id, lus);
-  return lus;
-}
 
 /** Un Test que nomme une règle, tel que son ouvreur le pose : compétence, Difficulté et libellé de l'entrée. */
 export type TestNomme = Readonly<TestDeRegleData['test'] & { label: string }>;
 
 /** Le Test `cle` que nomme la règle `id` : une copie neuve à chaque lecture, jamais l'objet de la fiche. */
-export function testDeRegle<R extends RegleATest>(id: R, cle: TestDe<R>, cat?: Catalogue): TestNomme {
-  const entree = (cat ? testsSousCatalogue(id, cat) : tests(id)).get(cle)!;
+export function testDeRegle<R extends RegleATest>(
+  id: R, cle: TestDe<R>, cat: Catalogue = catalogueDuProcessus(),
+): TestNomme {
+  const entree = tests(id, cat).get(cle)!;
   return { ...structuredClone(entree.test), label: entree.label };
 }
 
 /** La rangée `cle` de la règle `id`. */
-export function rangeeDeRegle<R extends RegleChiffree>(id: R, cle: RangeeDe<R>): RangeeDeRegleData {
-  return rangees(id).get(cle)!;
+export function rangeeDeRegle<R extends RegleChiffree>(
+  id: R, cle: RangeeDe<R>, cat: Catalogue = catalogueDuProcessus(),
+): RangeeDeRegleData {
+  return rangees(id, cat).get(cle)!;
 }
 
 /** Les rangées de la règle `id`, dans l'ordre de sa fiche. */
-export function rangeesDeRegle(id: RegleChiffree): RangeeDeRegleData[] {
-  return [...rangees(id).values()];
+export function rangeesDeRegle(id: RegleChiffree, cat: Catalogue = catalogueDuProcessus()): RangeeDeRegleData[] {
+  return [...rangees(id, cat).values()];
 }
 
 /** Le modificateur d'une rangée : celui de son palier, ou sa valeur nue. */
 export const modDeRangee = (r: RangeeDeRegleData): number => (r.palier !== undefined ? DIFFICULTY_MODIFIERS[r.palier] : r.valeur!);
 
 /** Le modificateur de la rangée `cle` de la règle `id`. */
-export function modDeRegle<R extends RegleChiffree>(id: R, cle: RangeeDe<R>): number {
-  return modDeRangee(rangeeDeRegle(id, cle));
+export function modDeRegle<R extends RegleChiffree>(
+  id: R, cle: RangeeDe<R>, cat: Catalogue = catalogueDuProcessus(),
+): number {
+  return modDeRangee(rangeeDeRegle(id, cle, cat));
 }
 
 const ligne = (id: RegleChiffree, r: RangeeDeRegleData, value: number): ModLine =>
@@ -93,8 +94,10 @@ const ligne = (id: RegleChiffree, r: RangeeDeRegleData, value: number): ModLine 
  * transforme le modificateur LU quand une autre règle le module (Salve par tir, Ambidextre, Tireur
  * embusqué) ; il reçoit toujours la valeur de la donnée.
  */
-export function ligneDeRegle<R extends RegleChiffree>(id: R, cle: RangeeDe<R>, opts: { ajuste?: (base: number) => number } = {}): ModLine {
-  const r = rangeeDeRegle(id, cle);
+export function ligneDeRegle<R extends RegleChiffree>(
+  id: R, cle: RangeeDe<R>, opts: { ajuste?: (base: number) => number } = {}, cat: Catalogue = catalogueDuProcessus(),
+): ModLine {
+  const r = rangeeDeRegle(id, cle, cat);
   const base = modDeRangee(r);
   return ligne(id, r, opts.ajuste ? opts.ajuste(base) : base);
 }
@@ -104,7 +107,7 @@ export function ligneDeRegle<R extends RegleChiffree>(id: R, cle: RangeeDe<R>, o
 export const refDeRegle = (id: RegleChiffree): CodexTarget => ({ category: 'regles', id });
 
 /** La ligne du palier (`findTierEntry`) atteint par `n` parmi les rangées à `seuil` ; `null` sous le plus bas. */
-export function ligneParSeuil(id: RegleChiffree, n: number): ModLine | null {
-  const r = findTierEntry(rangeesDeRegle(id).filter((x): x is RangeeDeRegleData & { seuil: number } => x.seuil !== undefined), n);
+export function ligneParSeuil(id: RegleChiffree, n: number, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
+  const r = findTierEntry(rangeesDeRegle(id, cat).filter((x): x is RangeeDeRegleData & { seuil: number } => x.seuil !== undefined), n);
   return r ? ligne(id, r, modDeRangee(r)) : null;
 }
