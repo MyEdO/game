@@ -27,7 +27,7 @@ export interface ProfilDArme {
 /** Ce que porte une arme ou une pièce dont on lit les Dégâts conditionnels. */
 type PorteurDeDegats = QualityCarrier & { damage?: WeaponDamageSpec | null; onHitEffects?: TriggeredEffect[] };
 
-/** LDB 60 l.30–32 ; LDB 62 l.31 */
+/** LDB 60 l.30-32 ; LDB 62 l.31 */
 export function profilDArme(it: ItemInstance | Weapon, force: { bf: number; passif: number }, cat: Catalogue = catalogueDuProcessus()): ProfilDArme {
   const portee = effectiveRange(it.range, force.bf);
   return {
