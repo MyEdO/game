@@ -25,6 +25,7 @@ import { garanti } from '../lib/garanti';
 import type { DocumentDAuteur } from './campagne';
 import { nomDuSiege, worldSeat } from './sieges';
 import { t } from '../i18n';
+import { texteDe } from '../engine/journal.testkit';
 
 /** Les entrées d'un banc : l'état de départ fusionné à `etatInitialDuJeu()` sur l'écran de la campagne, où se joue la
  *  partie, au groupe de `TAILLE_DU_GROUPE_DE_TEST` (la barre de l'actif n'est ouverte que là, `etatDeLaBarre`), et les entrées de D8 (`EntreesDeLaPartie`), par
@@ -72,7 +73,7 @@ export function ouvrirLeBanc(entrees: EntreesDuBanc = {}): Banc {
 export function capterLeJournal(banc: Pick<Banc, 'getState' | 'setState'>): string[] {
   const textes: string[] = [];
   const puits = banc.getState().ecrireAuJournal;
-  banc.setState({ ecrireAuJournal: (msg) => { textes.push(...[msg].flat().map((e) => e.texte)); puits(msg); } });
+  banc.setState({ ecrireAuJournal: (msg) => { textes.push(...[msg].flat().map((e) => texteDe(e))); puits(msg); } });
   return textes;
 }
 
@@ -91,6 +92,10 @@ interface BancPose { banc: Banc; fermer: () => void }
 /** La taille du groupe que déclare le jeu des tests (`EtatDeJeu.tailleDuGroupe`) : celle du banc, et celle qu'un test
  *  donne à l'ouverture d'une partie par l'hôte (`ouvrirAuGroupe`). */
 export const TAILLE_DU_GROUPE_DE_TEST = 4;
+
+/** Ce que déclare le jeu des tests à l'ouverture d'une partie par l'hôte (`ouvrirAuGroupe`) : sa taille du groupe, et
+ *  aucun contenu de projet. */
+export const JEU_DE_TEST = Object.freeze({ tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, formatDuContenu: null });
 
 /** Les entrées de D8 d'un banc sans entrée : la graine 1, aucune règle maison, la cadence et les dés fixés par
  *  défaut, le héros persisté nulle part. */

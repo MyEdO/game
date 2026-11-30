@@ -21,6 +21,7 @@ import { contractDisease, tickDisease, diseasePassiveOps } from './disease';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
 import { findSymptomById, findDiseaseById } from '../data';
 import { deFixe, desDuTest } from './dice.testkit';
+import { texteDe } from './journal.testkit';
 
 const sick = (over: Partial<Combatant> = {}): Combatant =>
   ({ label: 'Cobaye', diseases: [], ...over }) as Combatant;
@@ -75,7 +76,7 @@ describe('Fièvre Cérébrale Pourpre — EDO App.2 p.145', () => {
     tickDisease(c, MINUTES_PER_DAY, deFixe(1), defer);
     const log = specs.flatMap((s) => applique(c, s, { success: true }, desDuTest));
     expect(c.diseases).toHaveLength(0);
-    expect(log.some((l) => /guérit/.test(l.texte))).toBe(true);
+    expect(log.some((l) => /guérit/.test(texteDe(l)))).toBe(true);
   });
 
   it("findDiseaseById résout la maladie", () => {

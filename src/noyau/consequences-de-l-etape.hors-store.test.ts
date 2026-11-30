@@ -25,6 +25,7 @@ import type { AttackResult } from '../engine/combat';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { fixtureText } from '../i18n/fixtureText';
+import { texteDe } from '../engine/journal.testkit';
 
 /** Les genres que le journal dit par leur ligne (`texteDuFait`) : le contrat positif. */
 const GENRES_AVEC_LIGNE: readonly FaitApplique['genre'][] = ['blessures', 'avantage', 'etat', 'corruption', 'argent'];
@@ -183,7 +184,7 @@ describe('la révélation d’une Incantation Imparfaite porte ses faits, sans r
     const faits = revelation.faits ?? [];
     expect(faits.map((f) => [f.genre, f.genre === 'etat' ? f.id : f.valeur])).toEqual([['corruption', 1], ['etat', 'a-terre'], ['etat', 'extenue'], ['corruption', 1]]);
     const lignesDesFaits = faits.filter(avecLigne).map((f) => texteDuFait(f, nomDe(g().party[0]), revelation.reveal!.title));
-    expect(revelation.reveal!.lines.map((l) => l.texte).filter((l) => lignesDesFaits.includes(l)), 'aucune ligne d’un fait dans la révélation').toEqual([]);
+    expect(revelation.reveal!.lines.map((l) => texteDe(l)).filter((l) => lignesDesFaits.includes(l)), 'aucune ligne d’un fait dans la révélation').toEqual([]);
   });
 });
 

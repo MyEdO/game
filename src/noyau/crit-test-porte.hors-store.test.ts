@@ -17,6 +17,7 @@ import { chargerLaSave, exporterLaSauvegarde, lireSave, refusDeSauvegarde, snaps
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { avecSequelles } from '../engine/trauma';
 import { actorIn } from './monde/combatants';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -157,7 +158,7 @@ describe('#1657 B3-1 — le Test d’une Blessure critique naît comme une ÉTAP
     subirCritique(enemy, 'tete', 66);
 
     expect(etapeTest(), 'un porteur sans siège ne reçoit pas de fenêtre : la voie inline tranche').toBeFalsy();
-    expect(banc.getState().pendingLogQueue.map((l) => l.entree.texte)).toEqual([
+    expect(banc.getState().pendingLogQueue.map((l) => texteDe(l.entree))).toEqual([
       'e — Test de Résistance Intermédiaire (+0) : 63/35, échec (DR -3).', // valeur NUE de la porte, pas un calcul maison
       'e reçoit 1 État Sonné.', // LDB 18 l.72 — la branche `echec`, appliquée sur l'issue de la porte
     ]);
@@ -203,7 +204,7 @@ function attendreLeTestDe(entryId: string): CascadeStep {
 
 function relireLaSauvegarde(): void {
   const json = exporterLaSauvegarde(snapshotSave(banc.getState(), '2512-01-01'));
-  const lue = lireSave(json);
+  const lue = lireSave(json, null);
   if (typeof lue === 'string') throw new Error(lue);
   banc.setState(chargerLaSave(lue).etat);
 }
@@ -260,7 +261,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     const enemy = mk('e', 'ennemi');
     combat(mk('h', 'heros'), enemy);
     subirCritique(enemy, 'brasG', 95);
-    expect(banc.getState().pendingLogQueue.map((l) => l.entree.texte)).toEqual([
+    expect(banc.getState().pendingLogQueue.map((l) => texteDe(l.entree))).toEqual([
       'e — Test de Résistance Difficile (−20) : 63/15, échec (DR -5).',
       'e reçoit 1 État Sonné.',
       'e reçoit 1 État À Terre.',
@@ -279,7 +280,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     const crit = resolveCritique('ldb', enemy, 'brasG', battleRng(), { forcedRoll: 95 });
     const coup: AttackResult = { hit: true, attackerRoll: 33, netSL: 3, location: 'brasG', damage: 20, woundsLost: 20, critical: false, advantageTo: null, defenderDefeated: false, log: 'h touche e.' };
     applyAttackResult(banc.getState, banc.setState, hero, enemy, POINGS, coup, { critiques: [{ crit, deviation: 'subir' }] });
-    const journal = banc.getState().battle!.log.map(({ kind, entree }) => ({ kind, text: entree.texte }));
+    const journal = banc.getState().battle!.log.map(({ kind, entree }) => ({ kind, text: texteDe(entree) }));
     const critique = journal.findIndex((e) => e.text === 'Blessure critique (Bras gauche) — Main mutilée.');
     const test = journal.findIndex((e) => e.text === 'e — Test de Résistance Difficile (−20) : 63/15, échec (DR -5).');
     expect(journal[0]).toEqual({ kind: 'attaque', text: 'h touche e.' });

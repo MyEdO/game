@@ -14,9 +14,11 @@ import { t } from '../i18n';
 import { bourseDeLaCompagnie, totalDesBourses } from './bourseFlow';
 import { bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
+import { texteDe } from '../engine/journal.testkit';
+import type { EntreeDuJournal } from '../engine/journal';
 
 /** Le texte de la dernière ligne du journal. */
-const dernier = (journal: readonly { texte: string }[]) => journal[journal.length - 1]?.texte;
+const dernier = (journal: readonly EntreeDuJournal[]) => texteDe(journal[journal.length - 1]);
 const ids = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i + 1}`);
 
 /** Un banc à `taille` héros engagés, ses deux compagnies créées : la première tient le groupe. */
@@ -116,7 +118,7 @@ describe('les compagnies', () => {
     banc.getState().recruterLeHeros(engage('r'), candidats);
     const portes = (placeDuHeros(banc.getState(), 'r')!.heros.conditions ?? []).map((c) => c.id);
     banc.setState((s) => ecrireActeur(s, 'r', (h) => ({ ...h, conditions: [...(h.conditions ?? []), { id: 'etat-inconnu', value: 1 }] })));
-    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-11-29T00:00:00Z')));
+    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-11-29T00:00:00Z')), null);
     if (typeof lue === 'string') throw new Error(lue);
     const { etat, retraits } = chargerLaSave(lue);
     expect(retraits?.etats).toEqual(['etat-inconnu']);
@@ -128,7 +130,7 @@ describe('les compagnies', () => {
     const { banc, bande, candidats } = deuxCompagnies(12);
     for (const id of ids(15, 'b')) banc.getState().recruterLeHeros(engage(id));
     for (const id of ids(15, 'c')) banc.getState().recruterLeHeros(engage(id), candidats);
-    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-11-29T00:00:00Z'))) as SaveGame;
+    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-11-29T00:00:00Z')), null) as SaveGame;
     const { etat } = chargerLaSave(lue);
     expect(etat.compagnieDuGroupe).toBe(bande);
     expect(effectifDeLaCompagnie(etat, bande).map((h) => h.id)).toEqual(ids(15, 'b'));

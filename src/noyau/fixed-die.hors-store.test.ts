@@ -24,6 +24,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { deDeLaTableTiree } from '../engine/tables';
 import { ligneDeTexte } from '../engine/journal';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 /** Les entrées du journal de combat (`journaliser` : combat ouvert → `battle.log`). */
@@ -343,14 +344,14 @@ describe('journal — la marque appartient à l’ÉTAPE qui émet, pas au slot 
     banc.setState({ journal: [] });
     banc.getState().jetValider('cascade'); // conséquence d'E1 : dé SAISI
     const apresE1 = banc.getState().journal;
-    expect(apresE1.map((e) => e.texte).join('\n')).toContain('conséquence de e1');
+    expect(apresE1.map((e) => texteDe(e)).join('\n')).toContain('conséquence de e1');
     expect(apresE1.some((e) => e.deFixe), 'la ligne du dé posé a perdu sa provenance').toBe(true);
     banc.setState({ journal: [] });
     banc.getState().jetLancer('cascadeTirage', 'e2'); // dé NATUREL
     expect(banc.getState().pendingCascade!.participants[1].fixed).toBeUndefined();
     banc.getState().jetValider('cascade'); // conséquence d'E2
     const apresE2 = banc.getState().journal;
-    expect(apresE2.map((e) => e.texte).join('\n')).toContain('conséquence de e2');
+    expect(apresE2.map((e) => texteDe(e)).join('\n')).toContain('conséquence de e2');
     expect(apresE2.some((e) => e.deFixe), 'la marque d’E1 a contaminé la ligne d’E2').toBe(false);
   });
 

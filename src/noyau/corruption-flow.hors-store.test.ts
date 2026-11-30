@@ -17,6 +17,7 @@ import { catalogueDeCorruption, LIVRE_DE_CORRUPTION } from './corruption.testkit
 import { fenetreDeCorruption } from './fenetreDeCorruption';
 import { jetsEnVue } from './jetsEnVue';
 import { FLOWS } from './rollFlowSpecs';
+import { texteDe } from '../engine/journal.testkit';
 
 const REGLES_DE_CORRUPTION = LIVRE_DE_CORRUPTION['regles.json'].map((r) => r.id === 'influences-corruptrices'
   ? { ...r, tests: r.tests.map((test) => test.id === 'spirituelle' ? { ...test, label: 'Test du catalogue de la partie' } : test) }
@@ -54,7 +55,7 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
     banc.getState().jetValider('corruption');
     expect(banc.getState().pendingCorruption).toBeNull();
     expect(banc.getState().party.find((h) => h.id === a.id)!.corruption).toBe(1);
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/Corruption/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Corruption/);
   });
 
   it('nature IMPOSÉE par la source → figée, réglage corruption.nature sans effet', () => {
@@ -97,7 +98,7 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
     const { onCorruptionExposure } = crochetsDeCorruption(banc.getState, banc.setState);
 
     const lignes = onCorruptionExposure(npc, 'mineure', 'spirituelle');
-    expect(lignes[0]?.texte).toMatch(/\d+\/70,/);
+    expect(texteDe(lignes[0])).toMatch(/\d+\/70,/);
     expect(banc.getState().pendingCorruption).toBeNull();
   });
 
@@ -180,7 +181,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     const lines = gainCorruption(banc.getState, banc.setState, a, 1).lignes;
     expect(a.corruption).toBe(1);
     expect(a.mutations ?? []).toHaveLength(0);
-    expect(lines[0].texte).toMatch(/\+1 Point de Corruption/);
+    expect(texteDe(lines[0])).toMatch(/\+1 Point de Corruption/);
   });
 
   it('au-delà du seuil → MODALE de Test de Résistance (kind seuil) ; échec acquitté → mutation + révélation 🧬', () => {
@@ -252,7 +253,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 3, target: 30, sl: 2, success: true } });
     banc.getState().jetValider('corruption');
     expect(banc.getState().party.find((h) => h.id === a.id)!.mutations ?? []).toHaveLength(0);
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/contient sa Corruption/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/contient sa Corruption/);
   });
 
   it('limites dépassées → damné + hors-jeu (dead)', () => {

@@ -18,7 +18,6 @@ import {
   etatInitialDuJeu,
   exporterLaSauvegarde,
   lireSave,
-  metaDeSave,
   pointDeRepriseAGarder,
   refusDeSauvegarde,
   snapshotSave,
@@ -53,8 +52,8 @@ describe('snapshotSave — l’état du JEU, jamais l’interface d’un hôte',
     const jeu = Object.keys(etatInitialDuJeu());
     const cles = Object.keys(save.data);
     expect(cles.filter((k) => !jeu.includes(k)), 'une clé de la save hors `EtatDeJeu`').toEqual([]);
-    expect(jeu.filter((k) => !cles.includes(k))).toEqual(['tailleDuGroupe', 'campaignNarratif']);
-    expect(metaDeSave(save)).toEqual({ version: FORMAT_SAVE, savedAt: '2026-10-27T00:00:00.000Z', sceneLabel: 'Sans scène', gameTime: etatInitialDuJeu().gameTime });
+    expect(jeu.filter((k) => !cles.includes(k))).toEqual(['tailleDuGroupe', 'formatDuContenu', 'campaignNarratif']);
+    expect(save).toMatchObject({ version: FORMAT_SAVE, savedAt: '2026-10-27T00:00:00.000Z', sceneLabel: 'Sans scène', gameTime: etatInitialDuJeu().gameTime });
     expect(save.rules).toEqual({ 'regle-x': true });
   });
 
@@ -67,8 +66,8 @@ describe('snapshotSave — l’état du JEU, jamais l’interface d’un hôte',
 describe('lireSave — format courant', () => {
   it('refuse la save de l’empreinte qui précède les événements racontés en données (#4574), relit la courante', () => {
     const courante = snapshotSave({ ...etatInitialDuJeu(), meneurChoisi: 'b' }, '2026-11-23T06:30:00.000Z');
-    expect(lireSave(exporterLaSauvegarde(courante))).toEqual(courante);
-    expect(lireSave(exporterLaSauvegarde({ ...courante, version: 'e5850d7c5e152ce4' }))).toBe('autreFormat');
+    expect(lireSave(exporterLaSauvegarde(courante), null)).toEqual(courante);
+    expect(lireSave(exporterLaSauvegarde({ ...courante, version: 'e5850d7c5e152ce4' }), null)).toBe('autreFormat');
   });
 
   it('relit l’usure d’un Trait Armure temporisé et la perte d’une arme de Trait dans une rencontre', () => {
@@ -98,7 +97,7 @@ describe('lireSave — format courant', () => {
     lacherLArme(ours, arme);
 
     const save = snapshotSave(etat, '2026-11-21T06:30:00.000Z');
-    const lue = lireSave(exporterLaSauvegarde(save));
+    const lue = lireSave(exporterLaSauvegarde(save), null);
     if (typeof lue === 'string') throw new Error(lue);
     const relue = garanti(chargerLaSave(lue).etat.battle, encounter.id, 'rencontre relue');
     const protege = garanti(relue.combatants.find((c) => c.id === fiche.id), fiche.id, 'combattant relu');
@@ -119,7 +118,7 @@ describe('lireSave — format courant', () => {
     const fiche = combattantDeTest({ kind: 'heros', traits: [{ id: 'armure', value: 2, matiere: 'peau' }] });
     const ancienPorteur = { ...fiche, armour: emptyArmour(2) };
     const ancienne = { ...save, version: '53cdffa19bea1f90', data: { ...save.data, party: [ancienPorteur] } };
-    expect(lireSave(exporterLaSauvegarde(ancienne))).toBe('autreFormat');
+    expect(lireSave(exporterLaSauvegarde(ancienne), null)).toBe('autreFormat');
   });
 
   it('relit la sauvegarde du profil Pertuisane/Fauchard avec ses données intactes', () => {
@@ -144,7 +143,7 @@ describe('lireSave — format courant', () => {
     });
     const courante = snapshotSave({ ...etatInitialDuJeu(), party: [porteur] }, '2026-11-21T06:30:00.000Z');
 
-    expect(lireSave(exporterLaSauvegarde(courante))).toEqual(courante);
+    expect(lireSave(exporterLaSauvegarde(courante), null)).toEqual(courante);
   });
 });
 
@@ -161,7 +160,7 @@ describe('lireSave — reprise ou refus', () => {
       details: { eyes: [{ id: 'gris-pale', colonne: 'elfe-sylvain' }, { id: 'gris-pale', colonne: 'elfe-sylvain' }] },
     });
     const save = snapshotSave({ ...etatInitialDuJeu(), party: [hautElfe, elfeSylvain] }, '2026-11-21T06:30:00.000Z');
-    const lue = lireSave(exporterLaSauvegarde(save));
+    const lue = lireSave(exporterLaSauvegarde(save), null);
     if (typeof lue === 'string') throw new Error(lue);
     const { etat } = chargerLaSave(lue);
     expect(etat.party.map((h) => h.details?.eyes)).toEqual([hautElfe.details?.eyes, elfeSylvain.details?.eyes]);
@@ -169,8 +168,8 @@ describe('lireSave — reprise ou refus', () => {
 
   it('une save écrite par `snapshotSave` se relit telle quelle ; d’un autre format, refusée', () => {
     const save = JSON.parse(JSON.stringify(snapshotSave(etatInitialDuJeu(), 'x'))) as SaveGame;
-    expect(lireSave(JSON.stringify(save))).toEqual(save);
-    expect(lireSave(JSON.stringify({ ...save, version: 'autre-format' }))).toBe('autreFormat');
+    expect(lireSave(JSON.stringify(save), null)).toEqual(save);
+    expect(lireSave(JSON.stringify({ ...save, version: 'autre-format' }), null)).toBe('autreFormat');
   });
 
   it('reprend la coque de voyage dans son milieu et refuse le format antérieur au regroupement', () => {
@@ -183,26 +182,26 @@ describe('lireSave — reprise ou refus', () => {
       hoursPerDay: 6, interrupted: false, vehicle,
     };
     const courante = snapshotSave({ ...base, vessel, travelPlan }, 'x');
-    const relue = lireSave(exporterLaSauvegarde(courante));
+    const relue = lireSave(exporterLaSauvegarde(courante), null);
     if (typeof relue === 'string') throw new Error(relue);
     expect(chargerLaSave(relue).etat.travelPlan?.vehicle).toMatchObject({ creatureId: vehicleId, milieuNaval: 'maritime' });
 
     const ancienne = snapshotSave({ ...base, vessel: { ...vessel, vehicleId: 'barge' } }, 'x');
     for (const version of ['75cda557adb5237f', 'a198864262579dc1']) {
-      expect(lireSave(exporterLaSauvegarde({ ...ancienne, version })), `format ${version}`).toBe('autreFormat');
+      expect(lireSave(exporterLaSauvegarde({ ...ancienne, version }), null), `format ${version}`).toBe('autreFormat');
     }
   });
 
   it('refuse le format qui persistait les semaines de sept jours et les anciennes Cartes marines (#2404)', () => {
     const save = snapshotSave(etatInitialDuJeu(), '2026-11-20T00:00:00.000Z');
-    expect(lireSave(exporterLaSauvegarde({ ...save, version: '188b93914cd22280' }))).toBe('autreFormat');
+    expect(lireSave(exporterLaSauvegarde({ ...save, version: '188b93914cd22280' }), null)).toBe('autreFormat');
   });
 
   it('la lecture rend la save exportée, ou la cause du refus', () => {
     const save = snapshotSave(etatInitialDuJeu(), '2026-10-27T00:00:00.000Z');
-    expect(lireSave(exporterLaSauvegarde(save))).toEqual(save);
-    expect(lireSave('{pas du json')).toBe('illisible');
-    expect(lireSave(JSON.stringify({ ...save, version: 'autre-format' }))).toBe('autreFormat');
+    expect(lireSave(exporterLaSauvegarde(save), null)).toEqual(save);
+    expect(lireSave('{pas du json', null)).toBe('illisible');
+    expect(lireSave(JSON.stringify({ ...save, version: 'autre-format' }), null)).toBe('autreFormat');
   });
 });
 
@@ -235,13 +234,13 @@ describe('lireSave — la porte des scènes (`parseSceneDeProjet`)', () => {
   };
 
   it('une save dont les scènes passent la porte se relit', () => {
-    expect(typeof lireSave(texteDeSave()), 'la save est refusée').toBe('object');
+    expect(typeof lireSave(texteDeSave(), null), 'la save est refusée').toBe('object');
   });
 
   it('un Statut illisible dans une scène (Échelon écrit en libellé, pas en id) : refus `sceneInvalide`', () => {
     const brut = texteDeSave();
     expect(brut, 'témoin : la Condition de Statut est dans la save').toContain('"tier": "argent"');
-    expect(lireSave(brut.split('"tier": "argent"').join('"tier": "Argent"'))).toBe('sceneInvalide');
+    expect(lireSave(brut.split('"tier": "argent"').join('"tier": "Argent"'), null)).toBe('sceneInvalide');
   });
 });
 
@@ -278,7 +277,7 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
     const avant = tirer(interrompue, 8);
     const texte = exporterLaSauvegarde(snapshotSave(interrompue.etat(), 'x'));
     interrompue.fermer();
-    const lue = lireSave(texte);
+    const lue = lireSave(texte, null);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
     const { etat, regles, graine } = chargerLaSave(lue);
     const reprise = creerPartie(etat, { ...entrees, graine, reglesMaison: regles });
@@ -291,8 +290,8 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
 
   it('une save dont l’état du tirage n’est pas une graine (entier de 0 à 2³²−1) est refusée', () => {
     const save = snapshotSave(etatInitialDuJeu(), 'x');
-    expect(typeof lireSave(JSON.stringify(save)), 'témoin : la save telle qu’écrite se lit').toBe('object');
-    for (const tirage of [1.5, -1, 2 ** 32, '7', null]) expect(lireSave(JSON.stringify({ ...save, tirage })), String(tirage)).toBe('autreFormat');
+    expect(typeof lireSave(JSON.stringify(save), null), 'témoin : la save telle qu’écrite se lit').toBe('object');
+    for (const tirage of [1.5, -1, 2 ** 32, '7', null]) expect(lireSave(JSON.stringify({ ...save, tirage }), null), String(tirage)).toBe('autreFormat');
   });
 
   it('élague les règles et les États hors du registre, et les nomme', () => {
@@ -323,7 +322,7 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
   it('les Terreurs subies d’un héros traversent l’écriture et la relecture de la save (ADE II 09 l.9)', () => {
     const terreursSubies = [{ brise: 2, groupes: ['skaven'] }, { brise: 1, groupes: [] }];
     const save = snapshotSave({ ...etatInitialDuJeu(), party: [{ ...heros('h'), terreursSubies }] as unknown as EtatDeJeu['party'] }, 'x');
-    const lue = lireSave(exporterLaSauvegarde(save));
+    const lue = lireSave(exporterLaSauvegarde(save), null);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
     expect(chargerLaSave(lue).etat.party[0].terreursSubies).toEqual(terreursSubies);
   });
@@ -344,11 +343,11 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
 
 describe('refusDeSauvegarde — l’hôte hors combat seul écrit la save', () => {
   it('en combat : `combat` ; d’un autre siège que l’hôte : `invite` ; sinon rien', () => {
-    const enCombat = { battle: {} as BattleState, serieSubie: null };
+    const enCombat = { battle: {} as BattleState, serieSubie: null, pnjHeberge: null };
     expect(refusDeSauvegarde(enCombat, 0)).toBe('combat');
     expect(refusDeSauvegarde(enCombat, 2)).toBe('combat');
-    expect(refusDeSauvegarde({ battle: null, serieSubie: null }, 2)).toBe('invite');
-    expect(refusDeSauvegarde({ battle: null, serieSubie: null }, 0)).toBeNull();
+    expect(refusDeSauvegarde({ battle: null, serieSubie: null, pnjHeberge: null }, 2)).toBe('invite');
+    expect(refusDeSauvegarde({ battle: null, serieSubie: null, pnjHeberge: null }, 0)).toBeNull();
   });
 });
 
@@ -362,10 +361,10 @@ describe('le point de reprise — l’arrivée dans une autre scène d’une cam
 
   it('il se garde pour une campagne lancée, hors combat et au siège de l’hôte ; jamais pour un scénario de test', () => {
     const campagne = { scenes: [], narratif: { chapitres: [] } as unknown as NonNullable<EtatDeJeu['campaignNarratif']>, startSceneId: 's', projet: { id: 'campagne' } };
-    const calme = { battle: null, serieSubie: null };
+    const calme = { battle: null, serieSubie: null, pnjHeberge: null };
     expect(pointDeRepriseAGarder({ ...calme, campaignDoc: campagne }, 0)).toBe(true);
     expect(pointDeRepriseAGarder({ ...calme, campaignDoc: campagne }, 1), 'un invité').toBe(false);
-    expect(pointDeRepriseAGarder({ battle: {} as BattleState, serieSubie: null, campaignDoc: campagne }, 0), 'en combat').toBe(false);
+    expect(pointDeRepriseAGarder({ battle: {} as BattleState, serieSubie: null, pnjHeberge: null, campaignDoc: campagne }, 0), 'en combat').toBe(false);
     expect(pointDeRepriseAGarder({ ...calme, campaignDoc: { ...campagne, projet: null } }, 0), 'un scénario de test').toBe(false);
     expect(pointDeRepriseAGarder({ ...calme, campaignDoc: null }, 0), 'aucun paquet').toBe(false);
   });

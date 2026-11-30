@@ -22,6 +22,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
 import { frapper, horsBataille } from './coupHorsBataille.testkit';
 import { testScene } from '../scenes/test-fixture';
+import { texteDe } from '../engine/journal.testkit';
 
 const caseDe = (banc: Banc, id: string) => ({ ...banc.getState().battle!.combatants.find((c) => c.id === id)!.pos! });
 
@@ -295,7 +296,7 @@ describe('les sièges de la coop : une attribution refusée laisse `net` inchang
     banc.getState().affecterLeHerosAuSiege('absent', 1);
     banc.getState().affecterLeSiegeMJ(7);
     expect(banc.getState().net).toBe(avant);
-    expect(banc.getState().journal.map((e) => e.texte).slice(journal)).toEqual([
+    expect(banc.getState().journal.map((e) => texteDe(e)).slice(journal)).toEqual([
       t('coop.assign.slotTaken'), t('coop.assign.seatUnknown'), t('coop.assign.seatUnknown'), t('coop.assign.heroAbsent'), t('coop.assign.seatUnknown'),
     ]);
   });

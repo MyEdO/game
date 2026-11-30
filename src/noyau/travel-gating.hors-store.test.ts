@@ -19,6 +19,7 @@ import { campaignStart } from '../engine/clock';
 import { ligneDeTexte } from '../engine/journal';
 import type { TravelPlan } from './travelFlow';
 import type { WorldMap } from './worldMap';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -92,8 +93,8 @@ describe('`partirEnVoyage` — le trajet FERMÉ est refusé au départ, au même
 
   it('la MÊME route, chapitre ouvert : le départ a lieu (le refus vient du `when`, pas de la route)', () => {
     get().partirEnVoyage('jumelle-fermable', 'pied');
-    expect(get().journal.map((e) => e.texte).join('\n')).toContain('Altdorf');
-    expect(get().journal.map((e) => e.texte).join('\n')).not.toContain(REFUS);
+    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain('Altdorf');
+    expect(get().journal.map((e) => texteDe(e)).join('\n')).not.toContain(REFUS);
   });
 });
 

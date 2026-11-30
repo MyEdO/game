@@ -45,6 +45,8 @@ export interface ModeleDeProgression {
   changement: { complete: number; incomplet: number; autreClasse: number; descente: boolean };
   /** Les règles optionnelles `progression-mentor` et `progression-saut-de-niveau` s'appliquent-elles ? */
   reglesOptionnelles: boolean;
+  /** La règle optionnelle `conserver-les-apparences` s'applique-t-elle ? */
+  conserverLesApparences: boolean;
   /** Entraînement : tuteur, et coefficient de son prix pour une Compétence avancée. */
   entrainement: { tuteur: TuteurDEntrainement; avancee: number };
   /** Apprentissage d'un Talent hors carrière : Test, Talent absent seul, tuteur `des`d`faces` pistoles d'argent par
@@ -62,6 +64,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     passage: { type: 'completion', cout: 100 }, // LDB 07 l.118, l.124
     changement: { complete: 100, incomplet: 200, autreClasse: 100, descente: true }, // LDB 07 l.118, l.137, l.144
     reglesOptionnelles: true, // LDB 07 l.89, l.140
+    conserverLesApparences: true, // LDB 08 l.93-101
     entrainement: { tuteur: { type: 'tirage', des: 1, faces: 10 }, avancee: 2 }, // LDB 23 l.136
     apprentissage: { test: true, premierNiveauSeul: false, tuteur: { des: 2, faces: 10, parTranche: 100 } }, // LDB 23 l.66-72
     reserves: { resilience: 'resilience', determination: 'resolve', baseDeLaFortune: 'fate', perteDeResilience: 'resilience' }, // LDB 17 l.9-81
@@ -74,6 +77,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     passage: { type: 'cases', seuils: [10, 12, 14], cout: 100 }, // CRB 048 l.45
     changement: { complete: 100, incomplet: 100, autreClasse: 100, descente: false }, // CRB 048 l.72
     reglesOptionnelles: false,
+    conserverLesApparences: false, // CRB 028 l.64-70
     entrainement: { tuteur: { type: 'coutEnPx' }, avancee: 2 }, // CRB 048 l.216
     apprentissage: { test: false, premierNiveauSeul: true, tuteur: { des: 4, faces: 10, parTranche: null } }, // CRB 048 l.224-226
     reserves: { resilience: 'fate', determination: 'fortune', baseDeLaFortune: 'fortuneDeBase', perteDeResilience: 'fortuneDeBase' }, // CRB 116 l.36 ; CRB 025 l.15

@@ -22,6 +22,7 @@ import type { CastResult, MissileResult } from '../engine/magic';
 import { desEnSuite } from '../engine/dice.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -57,10 +58,10 @@ describe('L13 — gates & redirections', () => {
     E.characteristics['force-mentale'] = 30; // cible Accessible 50
     const refused = attackWardGate(E, hero, seq([99]));
     expect(refused.allowed).toBe(false);
-    expect(refused.lines.map((e) => e.texte).join(' ')).toMatch(/ne peut se résoudre|Bénédiction de Protection/);
+    expect(refused.lines.map((e) => texteDe(e)).join(' ')).toMatch(/ne peut se résoudre|Bénédiction de Protection/);
     const allowed = attackWardGate(E, hero, seq([5]));
     expect(allowed.allowed).toBe(true);
-    expect(allowed.lines.map((e) => e.texte).join(' ')).toMatch(/surmonte/);
+    expect(allowed.lines.map((e) => texteDe(e)).join(' ')).toMatch(/surmonte/);
     const noWard = attackWardGate(E, foes[1] ?? hero, seq([99]));
     if (foes[1]) expect(noWard).toEqual({ allowed: true, lines: [] }); // sans bénédiction : aucun Test
   });
@@ -82,7 +83,7 @@ describe('L13 — gates & redirections', () => {
     const suspended = doAttack(banc.getState, banc.setState, E, hero);
     expect(suspended).toBeUndefined();
     expect(hero.wounds.current).toBe(before);
-    expect(banc.getState().battle!.log.map((e) => e.entree.texte).join('\n')).toMatch(/Bénédiction de Protection/);
+    expect(banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n')).toMatch(/Bénédiction de Protection/);
   });
 
   it('B. de Protection (héros attaquant) : le clic DIFFÈRE l’attaque derrière un Test de FM influençable', () => {
@@ -114,7 +115,7 @@ describe('L13 — gates & redirections', () => {
     banc.getState().jetValider('protection');
     expect(banc.getState().pendingWard).toBeNull();
     expect(banc.getState().pendingCascade).not.toBeNull(); // l’attaque a été relancée
-    expect(banc.getState().battle!.log.map((e) => e.entree.texte).join('\n')).toMatch(/surmonte sa honte/);
+    expect(banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n')).toMatch(/surmonte sa honte/);
   });
 
   it('B. de Protection (héros) : Test raté → l’attaque n’a pas lieu, rien n’est consommé', () => {
@@ -132,7 +133,7 @@ describe('L13 — gates & redirections', () => {
     expect(banc.getState().pendingAttack).toBeNull();
     expect(banc.getState().pendingCascade).toBeNull();
     expect(banc.getState().battle!.acted).toBe(false); // l’Action n’est PAS consommée
-    expect(banc.getState().battle!.log.map((e) => e.entree.texte).join('\n')).toMatch(/ne peut se résoudre/);
+    expect(banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n')).toMatch(/ne peut se résoudre/);
   });
 
   it('Martyr : le prêtre encaisse les Dégâts bruts à 2×BE, la cible ne perd rien', () => {
@@ -165,7 +166,7 @@ describe('L13 — gates & redirections', () => {
       hit: true, woundsLost: 5, damage: 10, location: 'corps', defenderDefeated: false,
     };
     applyCast(banc.getState, banc.setState, hero, [E1], findSpellById('attaques-en-chaine')!, res, true);
-    const log = banc.getState().battle!.log.map((e) => e.entree.texte).join('\n');
+    const log = banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n');
     expect(E1.wounds.current).toBe(0);
     expect(log).toMatch(/rebondit sur/);
     expect(E2.wounds.current).toBeLessThan(e2Before); // le rebond a frappé
