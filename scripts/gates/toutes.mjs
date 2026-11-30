@@ -762,7 +762,10 @@ export const ECRIT_LU = {
         '`texteDeBandeau`) sur des textes en mémoire ; `reparer-titres.test.mjs` IMPORTE la réparation des titres ' +
         'd’entrée (#1739), dont l’unique `writeFileSync` vit dans `main()`, derrière sa porte `import.meta.main` ET ' +
         '`--apply` (`main` de scripts/raw/reparer-titres.mjs) — le banc n’appelle que son cœur PUR (`reparerLivre`, ' +
-        '`infidelite`) sur un livre forgé en mémoire',
+        '`infidelite`) sur un livre forgé en mémoire ; `reparer-titres-de-niveau.test.mjs` IMPORTE la réparation des ' +
+        'titres de niveau de carrière (#5341), dont l’unique `writeFileSync` vit dans `main()`, derrière sa porte ' +
+        '`import.meta.main` ET `--apply` (`main` de scripts/raw/reparer-titres-de-niveau.mjs) — le banc n’appelle que ' +
+        'ses fonctions PURES (`reparer`, `infidelite`) sur des textes en mémoire',
       'scripts/raw/*-stock.json':
         'même porte, même module : le recalage des stocks nominatifs (`recalerStock`) rend un TEXTE, ' +
         'que le seul `main()` écrit derrière `import.meta.main` (`main` de scripts/raw/recouper-source.mjs)',

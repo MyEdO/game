@@ -24,7 +24,7 @@ Ranald's Trickster-Priests dance through life spinning a web of falsehoods, hidi
 
 ## **Career Path**
 
-h **Initiate– Brass 1**
+#### h **Initiate– Brass 1**
 
 **Skills:** Bribery, Charm, Cool, Intuition, Entertain (Storytelling), Gossip, Lore (Ranald), Perception, *Pray*, Sleight of Hand
 
