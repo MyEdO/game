@@ -11,6 +11,7 @@ import type { RNG } from '../engine/dice';
 import { desEnSuite } from '../engine/dice.testkit';
 import { emptyScene } from './monde/scene';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -29,7 +30,7 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
     expect(crit.entryId).toBe('choc-au-bras');
     const log: EntreeDuJournal[] = [];
     applyCriticalToTarget(gobelin, 'brasD', 0, log, banc.setState, { prerolled: crit, get: banc.getState });
-    expect(log.filter((l) => l.rattache).map((l) => l.texte)).toContain('Gobelin lâche Hachoir.');
+    expect(log.filter((l) => l.rattache).map((l) => texteDe(l))).toContain('Gobelin lâche Hachoir.');
     expect(gobelin.weapons.some((w) => w.uid === 's1')).toBe(false);
   });
 
@@ -48,7 +49,7 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
       { genre: 'blessures', cible: 'h', camp: 'groupe', valeur: -1, mitigation: 'sans' },
     ]);
     expect(etape.reveal!.details?.map((d) => d.text)).toEqual(['Héros lâche Arme simple.', crit.desc]);
-    expect(log.filter((l) => l.rattache).map((l) => l.texte)).toEqual(['Héros subit 1 Blessure(s) (ignorant BE et PA).', 'Héros lâche Arme simple.', crit.desc]);
+    expect(log.filter((l) => l.rattache).map((l) => texteDe(l))).toEqual(['Héros subit 1 Blessure(s) (ignorant BE et PA).', 'Héros lâche Arme simple.', crit.desc]);
   });
 
   // LDB 18 l.74

@@ -23,6 +23,7 @@ import { emptyScene } from '../monde/scene';
 import { findSpellById } from '../../data';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
+import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -73,7 +74,7 @@ function poserLeDe(actorId: string, n: number): void {
   banc.getState().jetImposerLeResultat('cascadeTirage', n, st!.id);
 }
 
-const lu = (): string => (banc.getState().battle?.log ?? []).map((e) => e.entree.texte).join(' | ');
+const lu = (): string => (banc.getState().battle?.log ?? []).map((e) => texteDe(e.entree)).join(' | ');
 const rebonds = (): number => lu().match(/rebondit sur/g)?.length ?? 0;
 
 describe('LDB 47 l.340 — le rebond attend la fenêtre de SAUVEGARDE de la cible', () => {

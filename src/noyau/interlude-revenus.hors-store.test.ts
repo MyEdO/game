@@ -10,6 +10,7 @@ import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { refusDeRevenus } from './verdictsDInterlude';
 import { pratiquer } from './interlude.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 /** d100 de « Répression du crime » (`interludeEvents.json`, 19-21) : Revenus bloqués aux roublards. */
 const REPRESSION_DU_CRIME = 20;
@@ -33,7 +34,7 @@ describe('refusDeRevenus — le geste Revenus d’un héros dont la Classe est b
     const avant = JSON.stringify(banc.getState().interlude);
     const journal = banc.getState().journal.length;
     pratiquer(banc.getState, heroId, 'revenus');
-    expect(banc.getState().journal.map((e) => e.texte).slice(journal)).toEqual([raison]);
+    expect(banc.getState().journal.map((e) => texteDe(e)).slice(journal)).toEqual([raison]);
     expect(JSON.stringify(banc.getState().interlude), 'une Activité a été consommée').toBe(avant);
     expect(banc.getState().pendingActivity).toBeNull();
   });

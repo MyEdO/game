@@ -12,6 +12,7 @@ import { addCondition, hasCondition, isOutOfAction } from '../engine/conditions'
 import { resetRule, setRule } from '../engine/policy';
 import { t as tr } from '../i18n';
 import { nomDe } from '../engine/nom';
+import { texteDe } from '../engine/journal.testkit';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -28,7 +29,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
     const res = frapper(banc, E, H, [23, 95]);
     expect(res.hit && !!res.woundsLost).toBe(true);
     expect(H.wounds.current).toBe(avant - res.woundsLost!);
-    expect(banc.getState().journal.map((e) => e.texte)).toContain(ligneDuCoup(res));
+    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(ligneDuCoup(res));
     expect(banc.getState().party).not.toBe(groupe);
   });
 
@@ -99,7 +100,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
     expect(H.wounds.current).toBe(hAvant);
     const encaisse = pAvant - pretre.wounds.current;
     expect(encaisse).toBeGreaterThan(0);
-    expect(banc.getState().journal.map((e) => e.texte).join(' ')).toContain(tr('cf.martyrEncaisse', { priest: nomDe(pretre), name: nomDe(H), taken: encaisse }));
+    expect(banc.getState().journal.map((e) => texteDe(e)).join(' ')).toContain(tr('cf.martyrEncaisse', { priest: nomDe(pretre), name: nomDe(H), taken: encaisse }));
   });
 });
 

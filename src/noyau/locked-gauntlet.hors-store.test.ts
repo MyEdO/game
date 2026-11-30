@@ -16,6 +16,7 @@ import { activeCharTestMod, tickDurations } from '../engine/conditions';
 import type { Combatant, Main } from '../engine/types';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { BladeTrapFreeze } from './pendings';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -169,7 +170,7 @@ describe('Main ensanglantée : le gantelet porté retient l’arme et l’Action
       expect(graine, 'une graine d’échec').toBeLessThan(50);
       seedBattleRng(graine);
       const poursuit = aiHandGate(banc.getState, banc.setState, ennemi());
-      if (!banc.getState().battle!.log.some((e) => e.entree.texte.includes('→ échec'))) continue;
+      if (!banc.getState().battle!.log.some((e) => texteDe(e.entree).includes('→ échec'))) continue;
       expect(poursuit).toBe(true);
       expect(ennemi().weapons.map((w) => w.uid)).toEqual(armes);
       return;

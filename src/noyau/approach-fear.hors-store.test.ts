@@ -23,6 +23,7 @@ import { setCadence } from '../engine/cadence';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { actorIn } from './monde/combatants';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -318,7 +319,7 @@ describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => 
     banc.getState().cliquerLaCase({ x: 8, y: 10 }, undefined, { confirm: true });
     finishPlayerAction(banc.getState, banc.setState, [ligneDeTexte('LIGNE-ACTION')]);
     expect(brise(E.id)).toBe(1);
-    const txt = banc.getState().battle!.log.map((l) => l.entree.texte).join('\n');
+    const txt = banc.getState().battle!.log.map((l) => texteDe(l.entree)).join('\n');
     expect(txt).toMatch(/LIGNE-ACTION/);
     expect(txt).toContain(refLabel('skills', testDeRegle('calme-d-approche', 'source-se-rapproche').skill));
     expect(txt).toMatch(/Brisé/);

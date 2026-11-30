@@ -24,6 +24,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { ciblePsy } from '../engine/psych/ciblage';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
+import { texteDe } from '../engine/journal.testkit';
 
 const SOURCE = { kind: 'sort', id: 'colerique' } as const;
 const HEURE = 60;
@@ -193,7 +194,7 @@ describe('Colérique en combat', () => {
     castSpell(banc.getState, banc.setState, e0, S, 'colerique');
     reussirEtJouer(banc, 9);
     expect(accordes(S)).toEqual({ traits: [], echeances: [] });
-    expect(banc.getState().battle!.log.map((l) => l.entree.texte)).toContain('Colérique : aucune personne à désigner pour Soldat, sans effet.');
+    expect(banc.getState().battle!.log.map((l) => texteDe(l.entree))).toContain('Colérique : aucune personne à désigner pour Soldat, sans effet.');
   });
 });
 

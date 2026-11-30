@@ -18,6 +18,7 @@ import { battleRng } from './battleRng';
 import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { testScene } from '../scenes/test-fixture';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -76,8 +77,8 @@ describe('Corruption personnelle au combat (#4096)', () => {
     expect(followsCharacterRules(membre)).toBe(true);
     expect(membre.traits?.map((t) => t.id)).toContain('corruption');
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', heroId: membre.id }]);
-    expect(reprendreLaCorruption(membre).map((e) => e.texte)).toEqual([]);
-    expect(applyOps(membre, [{ op: 'corruption', amount: 1 }], { idNeuf: idsDeTest, rng: battleRng() }).lignes.map((e) => e.texte)).toEqual([]);
+    expect(reprendreLaCorruption(membre).map((e) => texteDe(e))).toEqual([]);
+    expect(applyOps(membre, [{ op: 'corruption', amount: 1 }], { idNeuf: idsDeTest, rng: battleRng() }).lignes.map((e) => texteDe(e))).toEqual([]);
     expect(banc.getState().pendingCorruption).toBeNull();
     expect(banc.getState().corruptionQueue).toEqual([]);
     expect(banc.getState().pendingCascade?.participants.some((p) => p.kind === 'mutationNature') ?? false).toBe(false);
@@ -98,7 +99,7 @@ describe('Corruption personnelle au combat (#4096)', () => {
       appearance: { species: 'cheval' }, pos: { x: 7, y: 11 }, side: 'allie',
     });
     expect(membre).toMatchObject({ kind: 'heros', species: 'cheval' });
-    expect(reprendreLaCorruption(membre).map((e) => e.texte)).toEqual([]);
+    expect(reprendreLaCorruption(membre).map((e) => texteDe(e))).toEqual([]);
     expect(banc.getState().pendingCorruption).toBeNull();
     expect(membre.corruption ?? 0).toBe(0);
   });

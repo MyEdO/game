@@ -25,6 +25,7 @@ import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -61,7 +62,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
     expect(used).toBe(true);
     expect(composants(hero)).toEqual([]);
     const out = applyMiscast(banc.getState, banc.setState, hero, 'majeure', { componentDowngrade: used });
-    expect(out.some((e) => /Majeure → Mineure/.test(e.texte))).toBe(true);
+    expect(out.some((e) => /Majeure → Mineure/.test(texteDe(e)))).toBe(true);
     expect(banc.getState().pendingCascade!.participants[0].table!.tableId).toBe('miscast-mineure');
     avanceEtapeCascade(banc.getState);
     expect(banc.getState().pendingCascade?.participants.find((s) => s.kind === 'incantationImparfaite')?.label).toBe('Imparfaite');
@@ -73,7 +74,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
     banc.setState({ pendingCascade: null });
     const used = useSpellComponent(hero, SPELL, []);
     const out = applyMiscast(banc.getState, banc.setState, hero, 'mineure', { componentDowngrade: used });
-    expect(out.some((e) => /aucun effet/.test(e.texte))).toBe(true);
+    expect(out.some((e) => /aucun effet/.test(texteDe(e)))).toBe(true);
     expect(banc.getState().pendingCascade).toBeNull();
   });
 
@@ -93,7 +94,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
     expect(used).toBe(false);
     expect(composants(hero).map((it) => it.sortLie)).toEqual(['un-autre-sort']);
     const out = applyMiscast(banc.getState, banc.setState, hero, 'mineure', { componentDowngrade: used });
-    expect(out.some((e) => /aucun effet/.test(e.texte))).toBe(false);
+    expect(out.some((e) => /aucun effet/.test(texteDe(e)))).toBe(false);
   });
 
   it('un composant à lier n’est jamais consumé', () => {
@@ -113,7 +114,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
   it('la Colère des dieux n’est jamais dégradée', () => {
     const hero = mageInBattle();
     const out = applyMiscast(banc.getState, banc.setState, hero, 'colere', { componentDowngrade: true });
-    expect(out.some((e) => /Majeure → Mineure|aucun effet/.test(e.texte))).toBe(false);
+    expect(out.some((e) => /Majeure → Mineure|aucun effet/.test(texteDe(e)))).toBe(false);
   });
 });
 

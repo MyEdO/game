@@ -10,6 +10,7 @@ import { porteEntretien, applique } from './upkeepPorte.testkit';
 import type { GameOp } from './ops';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { texteDe } from './journal.testkit';
 
 /** Pénalité aux TESTS d'une Caractéristique due aux maladies actives (LDB 20 l.151-176 : « pénalité […] à
  *  tous vos Tests ») — lit les `testMod{characteristic}` passifs des symptômes. */
@@ -118,7 +119,7 @@ describe('gangrène — progression journalière (l.135+)', () => {
     expect(gangrenes[0].test, 'la porte sait ce qui est testé').toEqual({ skill: { id: 'resistance' } });
     expect(gangrenes[0].difficulty).toBe('accessible');
     const log = gangrenes.flatMap((s) => applique(c, s, { success: false }, desDuTest));
-    expect(log.some((l) => /Gangrène a gagné/.test(l.texte))).toBe(true);
+    expect(log.some((l) => /Gangrène a gagné/.test(texteDe(l)))).toBe(true);
     expect(c.diseases![0].gangreneLost).toBe(true);
   });
 });

@@ -15,9 +15,11 @@ import { t } from '../i18n';
 import { bourseDeLaCompagnie, totalDesBourses } from './bourseFlow';
 import { bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
+import { texteDe } from '../engine/journal.testkit';
+import type { EntreeDuJournal } from '../engine/journal';
 
 /** Le texte de la dernière ligne du journal. */
-const dernier = (journal: readonly { texte: string }[]) => journal[journal.length - 1]?.texte;
+const dernier = (journal: readonly EntreeDuJournal[]) => texteDe(journal[journal.length - 1]);
 const ids = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i + 1}`);
 
 /** Un banc à `taille` héros engagés, ses deux compagnies créées (`deuxCompagnies`) : la première tient le groupe. */

@@ -151,7 +151,8 @@ import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { ev, evLines, journaliser } from './combatLog';
-import type { FateSaveSource } from '../engine/fortune';
+import { fateSaveOrDie, type FateSaveSource } from '../engine/fortune';
+import { reprendreLOperationApresLeDestin } from './medicFlow';
 import { traceLineOf, testTraceLabel } from '../engine/traceLine';
 import { libelleDeTest, libelleDuTestNomme } from './jetsEnVue';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
@@ -458,11 +459,13 @@ function acquireAnimositeOnFate(get: Get, set: Set, hero: Combatant, foeId: stri
   return acquerirLeTrait(get, set, hero, PSY.animosite, ciblesDAnimositeAcquise(hero, tueur));
 }
 
-/** Hors bataille, le Destin résolu rend la main à la série d'attaques subies ouverte (`poursuivreLaSerie`), qui l'attendait.
+/** Hors bataille, le Destin résolu du héros `heroId` rend la main à ce qui l'attendait : la série d'attaques subies
+ *  ouverte (`poursuivreLaSerie`), sinon l'opération dont la passe l'a ouvert (`reprendreLOperationApresLeDestin`).
  *  LDB 17 l.29-32 ; MDG 15 l.163-164 */
-function reprendreHorsBatailleApresLeDestin(get: Get, set: Set): void {
+function reprendreHorsBatailleApresLeDestin(get: Get, set: Set, heroId: string, issue: ChoixDesFenetres['destin']['issue']): void {
   set(touchActors(get()));
   if (get().serieSubie) jouerFlowEntier(poursuivreLaSerie(get, set));
+  else reprendreLOperationApresLeDestin(get, set, heroId, issue);
 }
 
 /** La bataille reprend après le Destin : la limite de Round pour une mort lente ; sinon l'issue, que le Destin différait
@@ -2234,7 +2237,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       journaliser(get, set, [ligneDeTexte(t('cs.fateDodge', { name: nomDe(hero) }))], 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
-      else reprendreHorsBatailleApresLeDestin(get, set);
+      else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'eviter');
     },
     survivre: () => {
       const p = get().pendingFateSave;
@@ -2242,17 +2245,17 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const hero = porteurParId(get(), p.heroId);
       set({ pendingFateSave: null });
       if (!hero) return;
-      hero.fate = (hero.fate ?? 0) - 1;
       if (get().battle) {
+        hero.fate = (hero.fate ?? 0) - 1;
         hero.outOfRencontre = true; // survit mais éjecté de la rencontre (vivant)
         hero.exitReason = 'destin'; // #237 : lu « hors-combat » (endState)
-      }
+      } else fateSaveOrDie(hero); // LDB 17 l.31 ; LDB 18 l.34
       if (!hero.conditions.some((c) => c.id === COND.inconscient)) addCondition(hero, COND.inconscient);
       const anim = acquireAnimositeOnFate(get, set, hero, p.foeId); // ADE II 09 l.15
       journaliser(get, set, [ligneDeTexte(t('cs.fateFlee', { name: nomDe(hero) }))], 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
-      else reprendreHorsBatailleApresLeDestin(get, set);
+      else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'survivre');
     },
     accepter: () => {
       const p = get().pendingFateSave;
@@ -2264,7 +2267,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         journaliser(get, set, [ligneDeTexte(t('cs.succumb', { name: nomDe(hero) }))], 'mort', { actorId: hero.id });
       }
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
-      else reprendreHorsBatailleApresLeDestin(get, set);
+      else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, 'accepter');
     },
   } satisfies Record<ChoixDesFenetres['destin']['issue'], () => void>;
   return {

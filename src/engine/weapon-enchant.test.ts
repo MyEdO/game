@@ -13,6 +13,7 @@ import type { TriggeredEffect, Flow } from './flowCore';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { nomDe } from './nom';
+import { texteDe } from './journal.testkit';
 
 /** Construit un `TriggeredEffect` onHit→victim portant `ops` (forme unifiée des onHit d'arme). */
 const onHitFlow = (ops: unknown[]): TriggeredEffect =>
@@ -79,7 +80,7 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
       idNeuf: idsDeTest, rng: desDuTest, label: miracle, defaultDurationRounds: 4,
     }).lignes;
     expect(item.enchants?.map((e) => e.addQualities) ?? []).toEqual(admis ? [enchantement.addQualities] : []);
-    if (!admis) expect(lignes.map((e) => e.texte)).toContain(t('op.sansArmeAEnchanter', { name: nomDe(c), src: miracle }));
+    if (!admis) expect(lignes.map((e) => texteDe(e))).toContain(t('op.sansArmeAEnchanter', { name: nomDe(c), src: miracle }));
     expect(c.weapons[0]?.qualities.map((q) => q.id)).toEqual([
       'empaleuse', 'taillade', ...(admis ? enchantement.addQualities : []),
     ]);

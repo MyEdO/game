@@ -10,6 +10,7 @@ import { seedBattleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import type { Combatant, ItemInstance, ShipPoste, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -133,7 +134,7 @@ describe('Stock de munitions du poste (MDG 12 l.410-424)', () => {
     expect(poste.loaded).toBe(false); // … mais la pièce a fait feu : déchargée
     expect(poste.reloadProgress).toBe(0);
     expect(poste.ammo![0].qty).toBe(1); // … et son boulet est parti (2 → 1)
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/MANQUE/i); // aucun jet silencieux : le journal le DIT
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/MANQUE/i); // aucun jet silencieux : le journal le DIT
   });
 });
 

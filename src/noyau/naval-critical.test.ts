@@ -15,6 +15,7 @@ import { emptyScene } from './monde/scene';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { jete } from '../engine/tests.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 /**
  * Branchement combat ↔ naval : `applyCriticalToTarget` route une COQUE (`bodyShape:'vehicule'`) vers les
@@ -46,7 +47,7 @@ describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma huma
     expect(log.length).toBeGreaterThan(0);
     // Issue TOUJOURS navale : un Critique de navire (Coque/Gréement/Avirons…) ou un coup à l'Équipage —
     // jamais un Trauma de personnage. (Un coup au Gréement peut être purement narratif, sans État posé.)
-    expect(log.map((l) => l.texte).join('\n')).toMatch(/Critique navire|Équipage/);
+    expect(log.map((l) => texteDe(l)).join('\n')).toMatch(/Critique navire|Équipage/);
   });
 
   it('seed atteignant la Coque → pose un État NAVAL via la langue GameOp (pas de mécanique parallèle)', () => {

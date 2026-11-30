@@ -9,6 +9,7 @@ import { stacks } from '../../engine/conditions';
 import { testScene } from '../../scenes/test-fixture';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -53,7 +54,7 @@ describe('Venin — la touche qui blesse pose Empoisonné à la Difficulté du V
     touche(serpent, H, 4);
     expect(banc.getState().pendingCascade).toBeNull();
     expect(empoisonne(H)).toMatchObject({ value: 1, difficulte: 'difficile' });
-    expect(banc.getState().pendingLogQueue.some((q) => /Résistance/.test(q.entree.texte))).toBe(false);
+    expect(banc.getState().pendingLogQueue.some((q) => /Résistance/.test(texteDe(q.entree)))).toBe(false);
   });
 
   it('Venin sans Difficulté : Empoisonné sans Difficulté propre, son Test de retrait reste Intermédiaire', () => {
