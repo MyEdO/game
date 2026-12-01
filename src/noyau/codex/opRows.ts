@@ -21,19 +21,18 @@ import {
   traitOctroyeLisible,
 } from './humanize';
 import { CHAR_LABELS, HIT_LOCATION_LABELS } from '../../engine/types';
-import { traitLabelById } from '../../engine/traits/dispatch';
 import { giveTrappingLabel } from '../../engine/items';
 import { deDeLaTableTiree, facesDuDe, fourchette } from '../../engine/tables';
 import { statName } from '../../engine/statEntry';
-import {
-  conditionLabel, psychologyLabel, diseaseLabel, symptomLabel, creatureLabel,
-  refLabel, findTrappingById, findEffectTableById, mutationTables, findPsychologyById,
-} from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { findEffectTableById } from '../../data/schemas/catalogue/effectTables';
+import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { cibleDeRef, libelleDeCible } from '../../engine/psych/ciblage';
 import { traitOctroye } from '../../engine/psych/opsPsy';
 import { t } from '../../i18n';
 
-const textRow = (o: GameOp): CodexRow => ({ t: 'text', text: humanizeOp(o) });
+const textRow = (o: GameOp, cat: Catalogue): CodexRow => ({ t: 'text', text: humanizeOp(o, cat) });
 
 
 /**
@@ -55,12 +54,12 @@ function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, sl:
 
 /** Une op → SA ligne Codex. Ancre nominative quand un id résout dans une catégorie EXISTANTE, sinon
  *  repli `humanizeOp`. `ctx` : le DR du jet réalisé, quand la ligne est un VERDICT. */
-export function opRow(o: GameOp, ctx?: OpRowCtx): CodexRow {
+export function opRow(o: GameOp, ctx: OpRowCtx | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): CodexRow {
   switch (o.op) {
     case 'charMod':
-      return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: [`${o.mod >= 0 ? '+' : ''}${o.mod}`, plancher(o), dureePropre(o)].filter((s): s is string => !!s).join(' · ') };
+      return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: [`${o.mod >= 0 ? '+' : ''}${o.mod}`, plancher(o), dureePropre(o, cat)].filter((s): s is string => !!s).join(' · ') };
     case 'charDRBonus':
-      return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: `+${humanizeFormula(o.bonus)} DR` };
+      return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: `+${humanizeFormula(o.bonus, cat)} DR` };
     // Mouvement voyage par sa propre famille d'ops (`moveMod`/`moveScale`, hors `CharKey`) mais
     // s'affiche COMME une Caractéristique (même entrée codex `characteristics/mouvement`, arbitrage
     // user 2026-07-17) — la sémantique moteur ne change pas, seul l'affichage converge.
@@ -73,71 +72,69 @@ export function opRow(o: GameOp, ctx?: OpRowCtx): CodexRow {
         o.ignoreAP === false ? undefined : t('codex.ligne.ignoreLesPa'),
         o.bypassArmour === 'metal' ? t('codex.ligne.perceArmureMetallique') : o.bypassArmour === 'nonMagic' ? t('codex.ligne.perceArmureNonMagique') : undefined,
       ].filter((s) => !!s).join(' · ') || undefined;
-      return { t: 'ref', category: 'characteristics', id: 'blessure', label: t('codex.ligne.blessure'), show: `${humanizeFormula(o.amount)} ${plural(o.amount, t('codex.ligne.blessure'), t('codex.ligne.blessures'))}`, badge };
+      return { t: 'ref', category: 'characteristics', id: 'blessure', label: t('codex.ligne.blessure'), show: `${humanizeFormula(o.amount, cat)} ${plural(o.amount, t('codex.ligne.blessure'), t('codex.ligne.blessures'))}`, badge };
     }
     // PA (Points d'Armure) : aucune entrée Codex glossaire dédiée — repli texte SEC (jamais de lien inventé).
     case 'ap':
-      return { t: 'text', text: `+${humanizeFormula(o.amount)} PA${o.loc ? ` (${HIT_LOCATION_LABELS[o.loc]})` : t('codex.ligne.toutesLocalisations')}` };
+      return { t: 'text', text: `+${humanizeFormula(o.amount, cat)} PA${o.loc ? ` (${HIT_LOCATION_LABELS[o.loc]})` : t('codex.ligne.toutesLocalisations')}` };
     case 'grantTalent':
     case 'grantCareerTalent': {
-      const l = refLabel('talents', o.talent);
-      return { t: 'ref', category: 'talents', id: o.talent.id, label: refLabel('talents', { id: o.talent.id }), show: l };
+      const l = refLabel('talents', o.talent, undefined, cat);
+      return { t: 'ref', category: 'talents', id: o.talent.id, label: refLabel('talents', { id: o.talent.id }, undefined, cat), show: l };
     }
     case 'grantCareerSkill': {
-      const l = refLabel('skills', o.skill);
+      const l = refLabel('skills', o.skill, undefined, cat);
       return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l };
     }
     case 'skillMod': {
-      const l = refLabel('skills', o.skill);
+      const l = refLabel('skills', o.skill, undefined, cat);
       return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: `${o.mod >= 0 ? '+' : ''}${o.mod}` };
     }
     case 'skillDRBonus': {
-      if (!o.skill) return textRow(o); // ancré sur un `testType` naval (hors catégorie Codex) → repli
-      const l = refLabel('skills', o.skill);
-      return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: `+${humanizeFormula(o.bonus)} DR` };
+      if (!o.skill) return textRow(o, cat); // ancré sur un `testType` naval (hors catégorie Codex) → repli
+      const l = refLabel('skills', o.skill, undefined, cat);
+      return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: `+${humanizeFormula(o.bonus, cat)} DR` };
     }
     case 'grantTrait': {
-      const label = traitLabelById(o.trait.id);
+      const label = refLabel('traits', { id: o.trait.id }, undefined, cat);
       const indice = o.trait.value;
-      return { t: 'ref', category: 'traits', id: o.trait.id, label, show: traitOctroyeLisible(o), badge: indice != null && typeof indice !== 'number' ? humanizeFormula(indice) : undefined };
+      return { t: 'ref', category: 'traits', id: o.trait.id, label, show: traitOctroyeLisible(o, undefined, cat), badge: indice != null && typeof indice !== 'number' ? humanizeFormula(indice, cat) : undefined };
     }
     case 'grantPsychTrait': {
       const { type, cible } = traitOctroye(o);
-      const label = psychologyLabel(type);
-      const badge = o.envers ? t('cible.personneChoisie') : cible !== undefined ? libelleDeCible(cible) : undefined;
+      const label = refLabel('psychologies', { id: type }, undefined, cat);
+      const badge = o.envers ? t('cible.personneChoisie') : cible !== undefined ? libelleDeCible(cible, undefined, cat) : undefined;
       return { t: 'ref', category: 'psychologies', id: type, label, show: label, badge };
     }
     case 'removePsychTrait': {
-      if (!o.psychType) return textRow(o); // « au choix » : pas d'ancre
-      const label = psychologyLabel(o.psychType.id);
+      if (!o.psychType) return textRow(o, cat); // « au choix » : pas d'ancre
+      const label = refLabel('psychologies', { id: o.psychType.id }, undefined, cat);
       return { t: 'ref', category: 'psychologies', id: o.psychType.id, label, show: label };
     }
     case 'endPsych': {
-      if (!o.type) return textRow(o); // l'instance de l'effet : pas d'ancre
-      const label = psychologyLabel(o.type.id);
+      if (!o.type) return textRow(o, cat); // l'instance de l'effet : pas d'ancre
+      const label = refLabel('psychologies', { id: o.type.id }, undefined, cat);
       return { t: 'ref', category: 'psychologies', id: o.type.id, label, show: label };
     }
     case 'beginPsych': {
-      const label = psychologyLabel(o.type.id);
-      // L'Indice (Peur 2, Terreur 3) est le BADGE de la chip : c'est le DR à surmonter, pas un nom.
-      // `active:false` = le Trait ciblé RÉSISTÉ (LDB 21 l.19/l.48) : l'issue n'est pas vide, elle porte le
-      // modificateur social « contenu » déclaré par l'entrée (`containedSocialMod`).
-      const mod = o.active === false ? findPsychologyById(o.type.id)?.containedSocialMod : undefined;
+      const label = refLabel('psychologies', { id: o.type.id }, undefined, cat);
+      // LDB 21 l.19, l.25, l.48
+      const mod = o.active === false ? entreeDe('psychologies', o.type.id, cat)?.containedSocialMod : undefined;
       const badge = [
-        (o.cible ? libelleDeCible(cibleDeRef(o.cible)) : undefined) ?? (o.indice != null ? humanizeFormula(o.indice) : undefined),
+        (o.cible ? libelleDeCible(cibleDeRef(o.cible), undefined, cat) : undefined) ?? (o.indice != null ? humanizeFormula(o.indice, cat) : undefined),
         mod != null ? t('codex.ligne.sociabilite', { v: mod < 0 ? '−' : '+', v2: Math.abs(mod) }) : undefined,
       ].filter((s) => !!s).join(' · ') || undefined;
       return { t: 'ref', category: 'psychologies', id: o.type.id, label, show: label, badge };
     }
     case 'condition': {
-      const label = conditionLabel(o.id.id);
+      const label = refLabel('etats', { id: o.id.id }, undefined, cat);
       // Quantité : le nombre RÉSOLU dès que le DR du jet est connu (verdict) — sinon la base, et la
       // progression par DR passe en badge, pour que l'annonce dise la règle ENTIÈRE et jamais un
       // nombre que la résolution démentira.
       const n = resolvedCount(o.value, o.valuePerSL, ctx?.sl);
       const show = n != null ? `${n} × ${label}`
-        : o.value != null && o.value !== 1 ? `${humanizeFormula(o.value)} × ${label}` : label;
-      const duree = dureePropre(o);
+        : o.value != null && o.value !== 1 ? `${humanizeFormula(o.value, cat)} × ${label}` : label;
+      const duree = dureePropre(o, cat);
       const badge = [
         duree ?? (o.perRound ? t('codex.ligne.parRound') : undefined),
         n == null && o.valuePerSL ? humanizePerSL(o.valuePerSL) : undefined,
@@ -145,59 +142,59 @@ export function opRow(o: GameOp, ctx?: OpRowCtx): CodexRow {
       return { t: 'ref', category: 'etats', id: o.id.id, label, show, badge };
     }
     case 'removeCondition': {
-      if (!o.id) return textRow(o); // « au choix » : pas d'ancre
-      const label = conditionLabel(o.id.id);
+      if (!o.id) return textRow(o, cat); // « au choix » : pas d'ancre
+      const label = refLabel('etats', { id: o.id.id }, undefined, cat);
       const n = resolvedCount(o.value, o.valuePerSL, ctx?.sl); // même contrat de quantité que `condition`
       const show = n != null ? `${n} × ${label}` : label;
       const badge = n == null && o.valuePerSL ? humanizePerSL(o.valuePerSL) : undefined;
       return { t: 'ref', category: 'etats', id: o.id.id, label, show, badge };
     }
     case 'giveTrapping': {
-      if (!o.objet) return textRow(o);
-      const label = findTrappingById(o.objet.id)?.label ?? o.objet.id;
-      return { t: 'ref', category: 'trappings', id: o.objet.id, label, show: giveTrappingLabel(o), badge: o.count === undefined || o.count === 1 ? undefined : `×${humanizeFormula(o.count)}` };
+      if (!o.objet) return textRow(o, cat);
+      const label = giveTrappingLabel(o, (id) => entreeDe('trappings', id, cat));
+      return { t: 'ref', category: 'trappings', id: o.objet.id, label, show: label, badge: o.count === undefined || o.count === 1 ? undefined : `×${humanizeFormula(o.count, cat)}` };
     }
     case 'contractDisease': {
-      const label = diseaseLabel(o.disease.id);
+      const label = refLabel('maladies', { id: o.disease.id }, undefined, cat);
       return { t: 'ref', category: 'maladies', id: o.disease.id, label, show: label };
     }
     case 'exposeDisease': {
-      const label = diseaseLabel(o.disease.id);
+      const label = refLabel('maladies', { id: o.disease.id }, undefined, cat);
       return { t: 'ref', category: 'maladies', id: o.disease.id, label, show: label };
     }
     case 'reduceDiseaseDays': {
-      if (!o.disease) return textRow(o); // « une maladie » au choix : pas d'ancre
-      const label = diseaseLabel(o.disease.id);
+      if (!o.disease) return textRow(o, cat); // « une maladie » au choix : pas d'ancre
+      const label = refLabel('maladies', { id: o.disease.id }, undefined, cat);
       const days = o.dice ? `${o.dice.n}d${o.dice.sides}` : String(o.days ?? 1);
       return { t: 'ref', category: 'maladies', id: o.disease.id, label, show: label, badge: `−${days} j` };
     }
     case 'suppressSymptom': {
-      const label = symptomLabel(o.symptom.id);
+      const label = refLabel('symptoms', { id: o.symptom.id }, undefined, cat);
       return { t: 'ref', category: 'symptoms', id: o.symptom.id, label, show: label };
     }
     case 'summon': {
-      const label = creatureLabel(o.creature.id);
-      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `×${humanizeFormula(o.count)}${o.allyOfCaster === false ? ' (hostile)' : ''}` };
+      const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
+      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `×${humanizeFormula(o.count, cat)}${o.allyOfCaster === false ? ' (hostile)' : ''}` };
     }
     case 'scheduleRespawn': {
-      const label = creatureLabel(o.creature.id);
-      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `${humanizeFormula(o.delayDays)} j` };
+      const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
+      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `${humanizeFormula(o.delayDays, cat)} j` };
     }
     case 'polymorph': {
-      const label = creatureLabel(o.creature.id);
+      const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
       return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label };
     }
     case 'transform': {
-      if (!o.creature) return textRow(o); // deltas purs sans forme visuelle référencée
-      const label = creatureLabel(o.creature.id);
+      if (!o.creature) return textRow(o, cat); // deltas purs sans forme visuelle référencée
+      const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
       return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: o.tag };
     }
     case 'rollMutation': {
-      const label = mutationTables.find((t) => t.id === o.table.id)?.label ?? o.table.id;
+      const label = refLabel('mutationTables', { id: o.table.id }, undefined, cat);
       return { t: 'ref', category: 'mutationTables', id: o.table.id, label, show: label };
     }
     default:
-      return textRow(o);
+      return textRow(o, cat);
   }
 }
 
@@ -213,36 +210,36 @@ const MAX_TABLE_DEPTH = 1;
 /** Rangées `[min,max] → ops` d'une table d'effets → lignes Codex (sous-titre de fourchette + ops de la
  *  rangée passées par la MÊME humanisation récursive). SOURCE UNIQUE, composée par la catégorie Codex
  *  « Tables d'effets » (`registry.ts`) ET par l'expansion générique de l'op `rollTable` ci-dessous. */
-export function tableRows(table: { die: DiceSpec; entries: { min: number | null; max: number | null; label?: string; ops: GameOp[] }[] }, depth = 0, ctx?: OpRowCtx): CodexRow[] {
+export function tableRows(table: { die: DiceSpec; entries: { min: number | null; max: number | null; label?: string; ops: GameOp[] }[] }, depth = 0, ctx: OpRowCtx | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): CodexRow[] {
   const faces = facesDuDe(deDeLaTableTiree(table));
   return table.entries.flatMap((r): CodexRow[] => [
     { t: 'sub', label: tableRowRange(r, faces) },
-    ...r.ops.flatMap((o) => opRowsForOp(o, depth, ctx)),
+    ...r.ops.flatMap((o) => opRowsForOp(o, depth, ctx, cat)),
   ]);
 }
 
 /** Une op → SES lignes Codex — 1 pour la plupart des kinds, N pour un `rollTable` (rangées EXPANSÉES,
  *  bornées par `MAX_TABLE_DEPTH`). Réutilisée par `opRows` (liste plate) ET la catégorie « Tables
  *  d'effets » — jamais une 2e implémentation de la projection table → rangées lisibles. */
-function opRowsForOp(o: GameOp, depth: number, ctx?: OpRowCtx): CodexRow[] {
+function opRowsForOp(o: GameOp, depth: number, ctx: OpRowCtx | undefined, cat: Catalogue): CodexRow[] {
   if (o.op === 'rollTable') {
     if (depth >= MAX_TABLE_DEPTH) {
       // Table imbriquée déjà sous une rangée expansée : libellé + lien codex, sinon repli texte
       // (rangées inline sans id à lier) — jamais de ré-expansion (borne l'imbrication).
       if (o.table) {
-        const t = findEffectTableById(o.table.id);
+        const t = findEffectTableById(o.table.id, cat);
         return [{ t: 'ref', category: 'effectTables', id: t.id, label: t.label, show: t.label }];
       }
-      return [textRow(o)];
+      return [textRow(o, cat)];
     }
-    const table = o.table ? findEffectTableById(o.table.id) : o;
-    return tableRows(table, depth + 1, ctx);
+    const table = o.table ? findEffectTableById(o.table.id, cat) : o;
+    return tableRows(table, depth + 1, ctx, cat);
   }
-  return [opRow(o, ctx)];
+  return [opRow(o, ctx, cat)];
 }
 
 /** Une liste d'ops → SES lignes Codex, dans l'ordre (un `rollTable` s'expanse en ses rangées).
  *  `ctx` : le DR du jet réalisé quand ces lignes sont un VERDICT (cf. `OpRowCtx`). */
-export function opRows(ops: GameOp[], ctx?: OpRowCtx): CodexRow[] {
-  return ops.flatMap((o) => opRowsForOp(o, 0, ctx));
+export function opRows(ops: GameOp[], ctx: OpRowCtx | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): CodexRow[] {
+  return ops.flatMap((o) => opRowsForOp(o, 0, ctx, cat));
 }
