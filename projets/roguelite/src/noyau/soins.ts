@@ -128,8 +128,8 @@ const SEUIL_DU_SOIN_DES_BLESSURES = 5;
 
 /** Joue le soin que l'infirmerie tient : son Test lancé puis validé ; une opération, passe après passe, chaque fenêtre
  *  qu'une passe ouvre (critique) refermée, jusqu'à son issue. Entre deux passes, le soigneur arrête l'Hémorragie, rend
- *  des Blessures au patient affaibli, et n'abandonne que si une Blessure critique de plus pouvait le tuer. LDB 09
- *  l.258-259 ; LDB 10 l.184 ; LDB 18 l.34 ; #5485 */
+ *  des Blessures au patient affaibli, et n'abandonne que si une Blessure critique de plus pouvait le tuer.
+ *  LDB 09 l.258-259 ; LDB 10 l.184 ; LDB 18 l.34 ; #5485 */
 function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<PartieEnAuto, 'partie' | 'envoyer' | 'pomper' | 'jouerDansLaFenetre'>): void {
   const jouer = (choisi: (g: GesteDuJeu) => boolean) => { jouerDansLaFenetre(choisi); pomper(); };
   const duJet = (flux: string, verbe: 'lancer' | 'valider') => (g: GesteDuJeu) => g.flux === flux && verbeDeJetDe(g.verbe) === verbe;

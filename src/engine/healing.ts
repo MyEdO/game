@@ -15,7 +15,7 @@ import {
   stacks,
   faitsDesPoses,
   pionsRetirables,
-  raisonVerrouEtat,
+  raisonVerrouDe,
 } from './conditions';
 import { hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
 import { contractDisease } from './disease';
@@ -155,10 +155,7 @@ const SANS_BESOIN = {
 /** Pourquoi `target` n'offre pas le mode de soin `mode` : la raison affichée, ou `null` (le mode s'offre).
  *  Verdict du PATIENT seul — le soigneur, l'offre et la bourse relèvent de `refusDeLActeALInfirmerie` (noyau). */
 export function raisonDeModeDeSoin(target: Combatant, mode: HealMode): string | null {
-  if (!besoinDuMode(target, mode)) {
-    const verrou = mode === 'hemorragie' ? target.conditions.find((x) => x.id === 'hemorragique') : undefined;
-    return (verrou && raisonVerrouEtat(verrou, target)) ?? t(SANS_BESOIN[mode]);
-  }
+  if (!besoinDuMode(target, mode)) return (mode === 'hemorragie' ? raisonVerrouDe(target, 'hemorragique') : undefined) ?? t(SANS_BESOIN[mode]);
   return mode === 'blessures' && target.soinRencontreUtilise ? t('heal.raisonSoinDejaRecu') : null; // LDB 09 l.260
 }
 
