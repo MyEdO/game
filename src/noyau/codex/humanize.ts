@@ -530,6 +530,7 @@ export function humanizeOp(o: GameOp, cat: Catalogue = catalogueDuProcessus()): 
     case 'teleport': return t('codex.op.teleportation', { n: humanizeFormula(o.meters, cat) });
     case 'chain': return t('codex.op.chaine', { n: humanizeFormula(o.maxBounces, cat), m: humanizeFormula(o.hopMeters, cat) });
     case 'perRound': return t('codex.op.parRound', { ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') });
+    case 'aura': return t(o.affects === 'ennemis' ? 'codex.op.aura.ennemis' : o.affects === 'allies' ? 'codex.op.aura.allies' : 'codex.op.aura', { car: CHAR_LABELS[o.rangeChar], ops: o.passive.map((op) => humanizeOp(op, cat)).join(' ; ') });
     case 'tirageDeDivinite': return t('codex.op.tirageDeDivinite', { dieux: o.dieux.map((id) => refLabel('gods', { id }, undefined, cat)).join(', '), ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') });
     case 'rollThreshold': return t('codex.op.seuilDeJet', { faces: o.sides });
     case 'rollTable': return t('codex.op.jetSurTable', {
@@ -571,7 +572,11 @@ export function humanizeOp(o: GameOp, cat: Catalogue = catalogueDuProcessus()): 
     case 'attackKeyword': return t('codex.op.motCleDAttaque');
     case 'mitigateIncoming': return `${t('codex.op.attenuationSubie')}${o.unlessKeyword === 'magic' ? t('codex.op.attenuationSubie.magie') : ''}`;
     case 'moveScale': return `${o.num === 1 && o.den === 2 ? t('codex.op.echelleDeMouvement.moitie') : t('codex.op.echelleDeMouvement', { num: o.num, den: o.den })}${pendant(o, cat)}`;
-    case 'moveMod': return t(o.mod >= 0 ? 'codex.op.modificateurDeMouvement.gagne' : 'codex.op.modificateurDeMouvement.subit', { mod: signe(o.mod) });
+    case 'moveMod': {
+      const echelle = o.perSL ? ` (${humanizePerSL(o.perSL)})` : '';
+      if (typeof o.mod !== 'number') return `${t('codex.op.modificateurDeMouvement.gagne', { mod: humanizeFormula(o.mod, cat) })}${echelle}`;
+      return `${t(o.mod >= 0 ? 'codex.op.modificateurDeMouvement.gagne' : 'codex.op.modificateurDeMouvement.subit', { mod: signe(o.mod) })}${echelle}`;
+    }
     case 'offTerrainMod': return t('codex.op.malusHorsTerrain');
     case 'attrMod': return t('codex.op.modificateurDAttribut', { n: humanizeFormula(o.mod, cat), attr: ATTR_LABEL[o.attr] }) + `${o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''}`;
     case 'maxWeaponHands': return `${t('codex.op.mainsDArmeMax', { n: o.hands })}${pendant(o, cat)}`;

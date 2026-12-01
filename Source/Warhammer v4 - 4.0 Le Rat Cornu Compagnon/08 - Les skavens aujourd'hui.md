@@ -1,0 +1,7 @@
+*Pages PDF 9-10*
+
+### <span id="page-8-0" data-folio="5"></span>**LES SKAVENS AUJOURD'HUI**
+
+À l'heure actuelle, nombreux sont ceux qui pensent que les skavens n'ont jamais existé. Selon eux, les historiens des temps anciens ont transformé les rats qui propageaient la peste en sorte de monstres humanoïdes dotés d'intelligence, soit pour symboliser la terreur et la dévastation que l'épidémie provoquait, soit par simple incapacité à admettre qu'un si grand nombre de personnes (les trois quarts de la population de l'Empire, selon certaines sources) puissent avoir été tuées par une créature aussi petite et banale qu'un rat. D'autres croient que ces légendes sont vraies, mais maintiennent que la campagne du comte Mandred a permis d'anéantir l'entièreté de la race skaven. D'autres encore sont convaincus qu'ils ne sont rien de plus que des hommes-bêtes ressemblant à des rats plutôt qu'à des chèvres ou d'autres animaux.
+
+<span id="page-9-0" data-folio="6"></span>Rien ne pourrait être plus éloigné de la vérité. Les skavens sont bel et bien réels, et leur race est loin d'être éteinte. En effet, ils ont passé plusieurs siècles dans leurs repaires souterrains, se reproduisant, complotant et développant des technologies abominables basées sur la malepierre, un minéral contre nature imprégné de l'essence même du Chaos. Cependant, ils ont retenu l'amère leçon des anciennes Guerres skavens, c'est pourquoi ils se montrent rarement à la surface.

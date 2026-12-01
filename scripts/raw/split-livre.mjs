@@ -16,8 +16,14 @@
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import {
-  mdsDeMarker, mdsDeRestitutions, pagesDeMarker, verifierExtraction, commandeRestitution,
-  couperAuxTitres, racineDExtraction,
+  mdsDeMarker,
+  mdsDeRestitutions,
+  pagesDeMarker,
+  verifierExtraction,
+  commandeRestitution,
+  ligneDeBlocPerdu,
+  tranchesDeListe,
+  racineDExtraction,
 } from './lib/marker-pages.mjs'
 import { deballerSup } from './lib/titres.mjs'
 import { nomAscii } from '../source/nom-ascii.mjs'
@@ -39,8 +45,8 @@ const livre = livreExtraitDe(LIVRE)
 if (!livre) { console.error(`LIVRE INCONNU AU REGISTRE : ${LIVRE}`); process.exit(1) }
 let MARKER_DIR
 try { MARKER_DIR = racineDExtraction(sortieMarkerDe(LIVRE)) } catch (e) { console.error(e.message); process.exit(1) }
-// PDF de référence des VÉRIFICATIONS (`verifierExtraction` : couche texte pypdf des pages que Marker
-// a rendues vides).
+// PDF de référence des VÉRIFICATIONS (`verifierExtraction` : caractères affichés des pages que Marker
+// a rendues vides, lignes affichées des autres).
 let PDF
 try { PDF = pdfRequisDe(LIVRE) } catch (e) { console.error(e.message); process.exit(1) }
 // Tout nom ÉCRIT sous `Source/` passe par `nomAscii` (#1699) : un chemin non ASCII ne naît pas ici.
@@ -58,8 +64,8 @@ try {
 if (!pageText.size) { console.error('AUCUNE PAGE PAGINÉE sous', MARKER_DIR); process.exit(1) }
 
 // VÉRIFICATIONS de l'extraction (bloc partagé avec `marker-split.mjs`) : les restitutions ciblées
-// sont fusionnées, les pages manquantes averties, et une page PERDUE (vide chez Marker, pleine chez
-// pypdf) ARRÊTE le découpage — une planche muette ne se découvre pas après coup dans `Source/`.
+// sont fusionnées, les pages manquantes averties, et une page PERDUE (vide chez Marker, texte affiché
+// au PDF) ARRÊTE le découpage — une planche muette ne se découvre pas après coup dans `Source/`.
 let verif
 try {
   verif = verifierExtraction(pageText, { pdfPath: PDF, restitutions: pagesDeMarker(mdsDeRestitutions(MARKER_DIR)) })
@@ -67,13 +73,16 @@ try {
 pageText = verif.pages
 const lastPage = Math.max(...pageText.keys())
 for (const pg of verif.manquantes) console.warn(`page ${pg} absente de l'extraction (page sans texte ?)`)
+// BLOCS PERDUS (encadré, table jetés par la mise en page d'une page non vide) : imprimés, la découpe
+// continue — la réparation se fait au `.md` découpé (§ 7 de `docs/ajouter-un-livre-source.md`).
+for (const bloc of verif.blocs) console.warn(ligneDeBlocPerdu(bloc))
 if (verif.perdues.length) {
   console.error(`PAGES PERDUES : ${verif.perdues.length} page(s) vide(s) chez Marker alors que le PDF en porte du texte — ré-extraire CHACUNE avant de découper :`)
   // Marker lit la COPIE DE TRAVAIL (`copieMarkerDe`), posée par la CLI de la couture.
   const copie = copieMarkerDe(LIVRE)
   console.error(`  (copie de travail : node scripts/raw/pdf-de.mjs --copie-marker ${LIVRE})`)
-  for (const { page, pypdf } of verif.perdues) {
-    console.error(`  page ${page} (pypdf : ${pypdf} caractères)`)
+  for (const { page, affiches } of verif.perdues) {
+    console.error(`  page ${page} (${affiches} caractères affichés)`)
     console.error(`    ${commandeRestitution(copie, MARKER_DIR, page)}`)
   }
   process.exit(1)
@@ -96,18 +105,11 @@ for (const pg of [...pageText.keys()].sort((a, b) => a - b)) {
   bornes.set(pg, [debut, lignes.length])
 }
 
-// Clé de coupe = RANG dans la liste : un titre se répète d'une section à l'autre (ADE3 : « Penances » ×3).
-const { coupes, introuvables } = couperAuxTitres(lignes, LISTE.map((e, rang) => ({
-  cle: rang,
-  ouverture: e.ouverture ?? null,
-  depuis: bornes.get(e.page)?.[0] ?? 0,
-  avant: bornes.get(e.page)?.[1] ?? lignes.length,
-})))
+const { tranches, introuvables } = tranchesDeListe(lignes, bornes, LISTE)
 if (introuvables.length) {
   console.error(`TITRES D'OUVERTURE INTROUVABLES dans la sortie Marker : ${introuvables.length} / ${LISTE.length}`)
-  for (const i of introuvables) {
-    const e = LISTE[i.cle]
-    console.error(`  p.${e.page} « ${i.ouverture} » → fichier « ${e.titre} »`)
+  for (const { entree, ouverture } of introuvables) {
+    console.error(`  p.${entree.page} « ${ouverture} » → fichier « ${entree.titre} »`)
   }
   if (!DRY) process.exit(1)
   console.error('--dry : le plan ci-dessous OMET ces fichiers ; un découpage réel refuse.')
@@ -117,14 +119,11 @@ if (!DRY) mkdirSync(OUT, { recursive: true })
 // LARGEUR du dossier, arrêtée AVANT le premier fichier : tous les préfixes d'un livre la partagent.
 const LARGEUR = largeurDeChapitre(LISTE.length)
 const plan = []
-for (let c = 0; c < coupes.length; c++) {
-  const de = coupes[c].ligne
-  const a = c + 1 < coupes.length ? coupes[c + 1].ligne : lignes.length
+for (const { entree, de, a } of tranches) {
   const brut = lignes.slice(de, a).join('\n').replace(/\n{3,}/g, '\n\n').trim()
   const body = deballerSup(brut)
   const sups = (brut.match(/<sup>/g) || []).length
   // PLAGE DE PAGES : COPIÉE de la liste, comme pour le re-coupeur — aucun outil ne la calcule.
-  const entree = LISTE[coupes[c].cle]
   const span = spanDe(entree)
   const nom = nomAscii(`${graphieDeChapitre(plan.length + 1, LARGEUR)} - ${entree.titre}.md`)
   if (!DRY) writeFileSync(join(OUT, nom), `${ligne1DePlage(entree.page, entree.pageFin)}\n\n${body}\n`)

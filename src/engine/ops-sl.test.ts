@@ -5,7 +5,7 @@ import { groupMatch } from './groups';
 import { slBonus } from './formule';
 import { stacks } from './conditions';
 import type { Combatant } from './types';
-import { findTraitById } from '../data';
+import { findSpellById, findTraitById } from '../data';
 import type { Flow } from './flowCore';
 import { deFixe, desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -126,5 +126,30 @@ describe('onlyGroups — ops gatées par Groupe de la cible (Feu de l’âme, LD
 
   it('groupMatch : appartenance STRICTE par id — plus de tolérance de pluriel (« Morts-vivants » ne matche PAS l’id « mort-vivant »)', () => {
     expect(groupMatch('Morts-vivants', ['mort-vivant'])).toBe(false);
+  });
+});
+
+describe('Destin crépitant — l’échec à la Résistance pose un État Sonné (LRCC 23 l.235)', () => {
+  /** Ops de la branche d'échec du Test de Résistance du sort, lues dans la donnée réelle. */
+  const opsDeLEchec = (): GameOp[] => {
+    const flow = findSpellById('crepitement-funeste')!.effects as Flow;
+    if (flow.kind !== 'sequence') throw new Error('Destin crépitant : séquence attendue');
+    const test = flow.etapes.find((e) => e.kind === 'test');
+    if (test?.kind !== 'test' || test.echec.kind !== 'effet' || test.echec.effet.type !== 'ops') throw new Error('Destin crépitant : branche d’échec d’ops attendue');
+    return test.echec.effet.ops as GameOp[];
+  };
+
+  it('l’op pose Sonné sans échelle `valuePerSL` ; le « pour chaque DR » d’Incantation est au narratif verbatim (#5363 L3)', () => {
+    const ops = opsDeLEchec();
+    const sonne = ops.find((o) => o.op === 'condition');
+    expect(sonne).toMatchObject({ op: 'condition', id: { id: 'sonne' } });
+    expect(sonne).not.toHaveProperty('valuePerSL');
+    expect(ops.some((o) => o.op === 'narrative' && o.text.includes('pour chaque DR au Test d\'Incantation'))).toBe(true);
+  });
+
+  it.each([-1, -4, 3])('DR de Résistance %i dans le contexte de la branche : il ne multiplie pas l’État posé', (sl) => {
+    const c = dummy();
+    applyOps(c, opsDeLEchec(), { idNeuf: idsDeTest, rng: desDuTest, sl });
+    expect(stacks(c, 'sonne')).toBe(1);
   });
 });

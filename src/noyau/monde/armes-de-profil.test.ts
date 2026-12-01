@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { armesChoisissables, findCreatureById } from '../../data';
+import { armesChoisissables, findCreatureById, findTrappingById } from '../../data';
 import { attackModifiers, combatBaseValue } from '../../engine/combat';
 import { meleeReachRank, reachTiles } from '../../engine/engagement';
 import { loadoutSetActive, recomputeLoadout } from '../../engine/items';
@@ -238,13 +238,13 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     verifierProfil(armeDuCatalogue(porteur('gobelin-de-la-nuit'), 'arme-simple'), 7, [], 'Moyenne');
   });
 
-  // The Horned Rat Companion 04 l.40,43,73-77 ; Guide de Frenchy, chap. 57, lignes 42, 53, 92, 122, 193, 229, 307, 343
+  // LRCC 21 l.95, l.109 ; Guide de Frenchy, chap. 57, lignes 42, 53, 92, 122, 193, 229, 307, 343
   it.each([
     ['coureur-nocturne', 50],
     ['coureur-d-egouts', 80],
     ['assassin', 100],
     ['maitre-assassin', 120],
-  ] as const)('Griffes de Poing : %s', (id, bagarre) => {
+  ] as const)('Griffes de rat : %s', (id, bagarre) => {
     const c = porteur(id);
     const arme = armeDuCatalogue(c, 'griffes-de-poing');
     verifierProfil(arme, 6, ['defensive', 'rapide'], 'Très courte');
@@ -253,7 +253,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(rapideParryMod(arme, armeDuCatalogue(porteur('skaven'), 'arme-simple'))).toBe(-10);
   });
 
-  it('la possession des Griffes de Poing ajoute +10 aux Tests d’Escalade (The Horned Rat Companion 04 l.43)', () => {
+  it('la possession des Griffes de rat ajoute +10 aux Tests d’Escalade (LRCC 21 l.109)', () => {
     const sans = porteur('coureur-nocturne');
     const avec = spawnEnemy({ ref: 'coureur-nocturne' }, 'porteur-griffes', undefined, {
       inventaire: { 'griffes-de-poing': true },
@@ -263,7 +263,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(testValue(avec, escalade) - testValue(sans, escalade)).toBe(10);
   });
 
-  it('le joker exclut les armes sans Dégâts de catalogue et réserve les Griffes au clan Eshin (The Horned Rat Companion 04 l.40,77)', () => {
+  it('le joker exclut les armes sans Dégâts de catalogue et réserve les Griffes de rat au clan Eshin (LRCC 21 l.95)', () => {
     const armes = armesChoisissables();
     expect(armes.find(({ id }) => id === 'griffes-de-poing')).toMatchObject({ reserveeA: 'clan-eshin' });
     expect(armesSansDegatsDeCatalogue.some(([, id]) => armes.some((arme) => arme.id === id))).toBe(false);
@@ -273,6 +273,15 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     const skaven = porteurDuProfil(findCreatureById('skaven')!);
     expect(valeursDeLEmplacement(joker, eshin)).toContain('griffes-de-poing');
     expect(valeursDeLEmplacement(joker, skaven)).not.toContain('griffes-de-poing');
+  });
+
+  it('l’Étoile de jet à malepierre et le Fumigène sont réservés au clan Eshin (LRCC 21 l.258, l.259)', () => {
+    const [joker] = emplacementsDeDotation([{ wildcard: 'arme' }]);
+    const eshin = porteurDuProfil(findCreatureById('coureur-nocturne')!);
+    const skaven = porteurDuProfil(findCreatureById('skaven')!);
+    expect(valeursDeLEmplacement(joker, eshin)).toContain('etoile-de-malepierre');
+    expect(valeursDeLEmplacement(joker, skaven)).not.toContain('etoile-de-malepierre');
+    expect(findTrappingById('bombe-fumigene')!.reserveeA).toEqual({ id: 'clan-eshin' });
   });
 
   it('Griffes & Crocs restent une attaque naturelle qui coexiste avec l’arme tenue', () => {

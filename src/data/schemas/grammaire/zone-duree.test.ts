@@ -13,7 +13,7 @@ type Entree = { id: string; onHitEffects?: { flow: { effet: { ops: Record<string
 const copie = <T>(doc: T): T => JSON.parse(JSON.stringify(doc)) as T;
 const D10 = { dice: { n: 1, sides: 10 } };
 
-/** L'op `zone` de la Bombe fumigène, dans une copie de `trappings.json`. */
+/** L'op `zone` du Fumigène (LRCC 21 l.157), dans une copie de `trappings.json`. */
 function zoneDeLaFumigene(doc: Entree[]): Record<string, unknown> {
   const op = doc.find((t) => t.id === 'bombe-fumigene')?.onHitEffects?.[0].flow.effet.ops[0];
   if (op?.op !== 'zone') throw new Error('bombe-fumigene sans op zone à la touche');

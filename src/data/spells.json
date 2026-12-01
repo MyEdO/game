@@ -10085,6 +10085,13 @@
       "book": "livre-de-base",
       "page": 257
     },
+    "alsoIn": [
+      {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 37,
+        "note": "PDTC 27 l.115"
+      }
+    ],
     "family": "chaos"
   },
   {
@@ -26648,10 +26655,10 @@
   {
     "id": "armure-d-obscurite",
     "type": "spells",
-    "label": "Armure d’Obscurité",
+    "label": "Armure des ténèbres",
     "family": "arcane",
     "ecole": "Magie des Arcanes",
-    "subType": "Ombres (skaven)",
+    "subType": "Ruse (skaven)",
     "cn": 6,
     "range": {
       "kind": "self"
@@ -26661,10 +26668,25 @@
     },
     "duration": {
       "kind": "clock",
-      "value": 40,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "unit": "minutes"
     },
-    "desc": "le sorcier bénéficie de 2 Points d’Armure (corps entier) et d’un Bonus +20 en Discrétion.",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armure-des-tenebres",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "49b250e779a87dfe"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -26676,14 +26698,11 @@
             "ops": [
               {
                 "op": "ap",
-                "amount": 2
+                "amount": 1
               },
               {
-                "op": "skillMod",
-                "skill": {
-                  "id": "discretion"
-                },
-                "mod": 20
+                "op": "narrative",
+                "text": "un bonus de +20 à tous les Tests de Discrétion que vous effectuez dans la pénombre."
               }
             ]
           }
@@ -26691,18 +26710,21 @@
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 377
+      "book": "rat-cornu-compagnon",
+      "page": 48,
+      "note": "LRCC 23 l.429"
     },
-    "titreVO": "Armour of Darkness",
-    "livreVO": {
-      "id": "rat-cornu-compagnon"
-    }
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 377
+      }
+    ]
   },
   {
     "id": "rage-meurtriere-hcvm",
     "type": "spells",
-    "label": "Rage Meurtrière",
+    "label": "Frénésie mortelle",
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Arcanes skaven",
@@ -26716,10 +26738,25 @@
     },
     "duration": {
       "kind": "rounds",
-      "value": 4,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "plus": true
     },
-    "desc": "La cible du sort gagne l’État « Frénésie ». Une cible récalcitrante peut tenter de résister en réussissant un test de Calme (+0). En ce cas, la cible perd 1 PB.",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "frenesie-mortelle",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "04d2f1a602c860d7"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -26765,21 +26802,24 @@
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 374
+      "book": "rat-cornu-compagnon",
+      "page": 43,
+      "note": "LRCC 23 l.129"
     },
-    "titreVO": "Death Frenzy",
-    "livreVO": {
-      "id": "rat-cornu-compagnon"
-    }
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 374
+      }
+    ]
   },
   {
     "id": "pattes-gluantes",
     "type": "spells",
-    "label": "Pattes Gluantes",
+    "label": "Pattes collantes",
     "family": "arcane",
     "ecole": "Magie des Arcanes",
-    "subType": "Ombres (skaven)",
+    "subType": "Ruse (skaven)",
     "cn": 8,
     "range": {
       "kind": "self"
@@ -26789,10 +26829,25 @@
     },
     "duration": {
       "kind": "clock",
-      "value": 7,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "unit": "minutes"
     },
-    "desc": "Le skaven gagne le Trait (_Wallcrawler_) : il peut progresser sur n’importe quelle surface avec sa pleine valeur de Mouvement et sans Tests d’Escalade. Y compris au plafond, la tête à l’envers.",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pattes-collantes",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "f2d325f572365e92"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -26814,18 +26869,24 @@
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 380
+      "book": "rat-cornu-compagnon",
+      "page": 49,
+      "note": "LRCC 23 l.485"
     },
-    "titreVO": "Sticky Paws"
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 380
+      }
+    ]
   },
   {
     "id": "poudre-d-escampette",
     "type": "spells",
-    "label": "Poudre d’Escampette",
+    "label": "Hâte",
     "family": "arcane",
     "ecole": "Magie des Arcanes",
-    "subType": "Ombres (skaven)",
+    "subType": "Ruse (skaven)",
     "cn": 4,
     "range": {
       "kind": "self"
@@ -26838,13 +26899,28 @@
       "value": {
         "sum": [
           {
-            "sl": true
+            "bonusOf": "force-mentale"
           },
-          4
+          {
+            "sl": true
+          }
         ]
       }
     },
-    "desc": "Le skaven obtient un Bonus de +2 en Mouvement. Pour chaque +2 DR au-dessus de +0, le Mouvement peut encore être augmenté de +1.",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hate",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "80f3f36c13e1c04b"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -26852,15 +26928,17 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
                 "op": "moveMod",
-                "mod": 2
-              },
-              {
-                "op": "narrative",
-                "text": "Pour chaque +2 DR au-dessus de +0, le Mouvement peut encore être augmenté de +1."
+                "mod": {
+                  "bonusOf": "force-mentale"
+                },
+                "perSL": {
+                  "every": 2,
+                  "amount": 1
+                }
               }
             ]
           }
@@ -26868,22 +26946,30 @@
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 374
+      "book": "rat-cornu-compagnon",
+      "page": 49,
+      "note": "LRCC 23 l.467"
     },
-    "titreVO": "Swift Scamper"
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 374
+      }
+    ]
   },
   {
     "id": "flamme-verdatre",
     "type": "spells",
-    "label": "Flamme Verdâtre",
+    "label": "Flamme fantomatique",
     "family": "mineure",
     "ecole": "Magie mineure",
     "subType": "Skaven",
     "cn": 0,
     "range": {
       "kind": "distance",
-      "value": 20,
+      "value": {
+        "charOf": "force-mentale"
+      },
       "unit": "m"
     },
     "target": {
@@ -26891,12 +26977,24 @@
       "n": 1
     },
     "duration": {
-      "kind": "special",
-      "text": "1 Heure OU Instantané"
+      "kind": "clock",
+      "value": 1,
+      "unit": "hours"
     },
-    "missile": true,
-    "damage": 5,
-    "desc": "Le mage fait apparaître une bulle gazeuse qui s’enflamme dans les airs. S’il s'en sert de source lumineuse, elle éclaire comme une torche pendant 1 heure. S’il s’en sert de projectile, le mage utilise la Compétence Tir (Jet / Lancer). Le projectile inflige 5 Points de Dégâts (armures OK).",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "flamme-fantomatique",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "f07d53c2345b6967"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -26904,15 +27002,28 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "S’il s'en sert de source lumineuse, elle éclaire comme une torche pendant 1 heure."
+                "op": "grantWeapon",
+                "label": "Flamme fantomatique",
+                "damage": {
+                  "bonusOf": "force-mentale"
+                },
+                "plusBF": true,
+                "subType": {
+                  "id": "lancer"
+                },
+                "range": {
+                  "charOf": "force-mentale"
+                }
               },
               {
-                "op": "narrative",
-                "text": "S’il s’en sert de projectile, le mage utilise la Compétence Tir (Jet / Lancer)."
+                "op": "light",
+                "radiusM": 10,
+                "tone": {
+                  "id": "flamme"
+                }
               }
             ]
           }
@@ -26920,25 +27031,30 @@
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 362
+      "book": "rat-cornu-compagnon",
+      "page": 42,
+      "note": "LRCC 23 l.69 ; lumière : CRB 100 l.64 (VO, nombres seuls)"
     },
-    "titreVO": "Ghostly Flame",
-    "livreVO": {
-      "id": "rat-cornu-compagnon"
-    }
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 362
+      }
+    ]
   },
   {
     "id": "hebetement",
     "type": "spells",
-    "label": "Hébètement",
-    "family": "arcane",
-    "ecole": "Magie des Arcanes",
-    "subType": "Arcanes skaven",
+    "label": "Emprise destructrice",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": "Skaven",
     "cn": 0,
     "range": {
       "kind": "distance",
-      "value": 2,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "unit": "m"
     },
     "target": {
@@ -26948,7 +27064,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Le sorcier envoie une étincelle depuis son doigt vers sa cible. La cible effectue un test de Résistance (+0) VS 1 État « Étourdi ».",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "emprise-destructrice",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "28413f54c5835dd7"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -26983,25 +27112,30 @@
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 362
+      "book": "rat-cornu-compagnon",
+      "page": 42,
+      "note": "LRCC 23 l.49"
     },
-    "titreVO": "Wrack",
-    "livreVO": {
-      "id": "rat-cornu-compagnon"
-    }
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 362
+      }
+    ]
   },
   {
     "id": "crepitement-funeste",
     "type": "spells",
-    "label": "Crépitement Funeste",
+    "label": "Destin crépitant",
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Ruine (skaven)",
     "cn": 5,
     "range": {
       "kind": "distance",
-      "value": 2,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "unit": "m"
     },
     "target": {
@@ -27011,25 +27145,25 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Le sorcier provoque un arc d’énergie verdâtre qui frappe sa cible et inflige 6 Points de Dégâts (armure OK). La cible effectue un Test de Résistance (+0) VS 1 État « Étourdi ».",
+    "missile": true,
+    "damage": 4,
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "destin-crepitant",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "f42ca8e1c291aa1e"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "wounds",
-                "amount": 6,
-                "ignoreTB": false,
-                "ignoreAP": false
-              }
-            ]
-          }
-        },
         {
           "kind": "test",
           "test": {
@@ -27053,6 +27187,10 @@
                   "id": {
                     "id": "sonne"
                   }
+                },
+                {
+                  "op": "narrative",
+                  "text": "Toute personne atteinte par ce sort doit réussir un Test de **Résistance Intermédiaire (+0)** ou gagner un État *Sonné* pour chaque DR au Test d'Incantation."
                 }
               ]
             }
@@ -27061,13 +27199,16 @@
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 362
+      "book": "rat-cornu-compagnon",
+      "page": 45,
+      "note": "LRCC 23 l.235"
     },
-    "titreVO": "Crackling Doom",
-    "livreVO": {
-      "id": "rat-cornu-compagnon"
-    }
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 362
+      }
+    ]
   },
   {
     "id": "depecage",
@@ -27079,7 +27220,9 @@
     "cn": 6,
     "range": {
       "kind": "distance",
-      "value": 2,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "unit": "m"
     },
     "target": {
@@ -27090,26 +27233,43 @@
       "kind": "instant"
     },
     "missile": true,
-    "damage": 6,
+    "damage": 4,
     "ignorePA": true,
-    "desc": "Projectile magique qui inflige 6 Points de Dégâts (pas d’armure).",
+    "ignoreBE": true,
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "depecage",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "7fb58404cf02d5cf"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": []
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 362
+      "book": "rat-cornu-compagnon",
+      "page": 45,
+      "note": "LRCC 23 l.223"
     },
-    "titreVO": "Flensing Ruin",
-    "livreVO": {
-      "id": "rat-cornu-compagnon"
-    }
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 362
+      }
+    ]
   },
   {
     "id": "bouclier-hcvm",
     "type": "spells",
-    "label": "Bouclier",
+    "label": "Malebouclier",
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Ruine (skaven)",
@@ -27122,10 +27282,25 @@
     },
     "duration": {
       "kind": "rounds",
-      "value": 2,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "plus": true
     },
-    "desc": "Le sorcier bénéficie de +10 Points d’Armure. Si un adversaire attaque à mains nues ou avec une arme métallique, il encaisse 7 Points de Dégâts à cause des interférences (pas de PA d’armure métallique).",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "malebouclier",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "0ace6c026430c6bd"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -27137,11 +27312,11 @@
             "ops": [
               {
                 "op": "ap",
-                "amount": 10
+                "amount": 5
               },
               {
                 "op": "narrative",
-                "text": "Si un adversaire attaque à mains nues ou avec une arme métallique, il encaisse 7 Points de Dégâts à cause des interférences (pas de PA d’armure métallique)."
+                "text": "De plus, toute créature qui vous touche (y compris si elle réussit à vous attaquer à mains nues ou avec en main une arme métallique) subit un coup dont les Dégâts sont de 5 + votre Bonus de Force Mentale. Ce coup frappe le membre qui a servi à vous attaquer et ignore les PA des armures en métal."
               }
             ]
           }
@@ -27149,18 +27324,21 @@
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 362
+      "book": "rat-cornu-compagnon",
+      "page": 45,
+      "note": "LRCC 23 l.245"
     },
-    "titreVO": "Warp Shield",
-    "livreVO": {
-      "id": "rat-cornu-compagnon"
-    }
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 362
+      }
+    ]
   },
   {
     "id": "rafale-hurlante",
     "type": "spells",
-    "label": "Rafale Hurlante",
+    "label": "Malevent hurlant",
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Ruine (skaven)",
@@ -27170,8 +27348,10 @@
     },
     "target": {
       "kind": "area",
-      "span": "diameter",
-      "meters": 4,
+      "span": "radius",
+      "meters": {
+        "charOf": "force-mentale"
+      },
       "affects": {
         "kind": "relation",
         "who": "target",
@@ -27180,10 +27360,25 @@
     },
     "duration": {
       "kind": "rounds",
-      "value": 4,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "plus": true
     },
-    "desc": "Les ennemis dans la zone ne peuvent pas voler. Les Tirs des ennemis ont un Malus de -10. Les alliés du sorcier ne sont pas affectés.",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "malevent-hurlant",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "fb1e9ccbbe575c74"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -27202,7 +27397,7 @@
               },
               {
                 "op": "narrative",
-                "text": "Les ennemis dans la zone ne peuvent pas voler."
+                "text": "Les ennemis ne peuvent pas voler dans cette tempête hurlante."
               }
             ]
           }
@@ -27210,25 +27405,30 @@
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 365
+      "book": "rat-cornu-compagnon",
+      "page": 46,
+      "note": "LRCC 23 l.279"
     },
-    "titreVO": "Howling Warpgale",
-    "livreVO": {
-      "id": "rat-cornu-compagnon"
-    }
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 365
+      }
+    ]
   },
   {
     "id": "immuno-deficience",
     "type": "spells",
-    "label": "Immuno - Déficience",
-    "family": "arcane",
-    "ecole": "Magie des Arcanes",
-    "subType": "Arcanes skaven",
+    "label": "Vecteur",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": "Skaven",
     "cn": 0,
     "range": {
       "kind": "distance",
-      "value": 4,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "unit": "m"
     },
     "target": {
@@ -27240,7 +27440,20 @@
       "value": 24,
       "unit": "hours"
     },
-    "desc": "La cible effectue un Test de Résistance (+0). En cas d’échec, elle a un Malus de -20 pour résister aux maladies pendant 24 heures.",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vecteur",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "4dc26c989831de45"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -27273,18 +27486,21 @@
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 387
+      "book": "rat-cornu-compagnon",
+      "page": 43,
+      "note": "LRCC 23 l.101"
     },
-    "titreVO": "Vector",
-    "livreVO": {
-      "id": "rat-cornu-compagnon"
-    }
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 387
+      }
+    ]
   },
   {
     "id": "arme-souillee",
     "type": "spells",
-    "label": "Arme Souillée",
+    "label": "Infecte bénédiction",
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Peste (skaven)",
@@ -27298,9 +27514,22 @@
     },
     "duration": {
       "kind": "special",
-      "text": "8 Minutes +"
+      "text": "(Bonus de Force Mentale) minutes+"
     },
-    "desc": "Le démon frotte 1 arme sur une blessure purulente. Une cible touchée per cette arme ou ces munitions souffre de 1 État « Empoisonné » en plus des dégâts. Les Tests de Résistance se font à (+0).",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "infecte-benediction",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "178a9fd2ad293489"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -27333,10 +27562,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "op": "narrative",
-                "text": "Les Tests de Résistance se font à (+0)."
               }
             ]
           }
@@ -27344,18 +27569,21 @@
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 306
+      "book": "rat-cornu-compagnon",
+      "page": 46,
+      "note": "LRCC 23 l.313"
     },
-    "titreVO": "Bless With Filth",
-    "livreVO": {
-      "id": "rat-cornu-compagnon"
-    }
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 306
+      }
+    ]
   },
   {
     "id": "nuee-de-mouches",
     "type": "spells",
-    "label": "Nuée de Mouches",
+    "label": "Voile de mouches",
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Peste (skaven)",
@@ -27365,15 +27593,32 @@
     },
     "target": {
       "kind": "area",
-      "span": "diameter",
-      "meters": 8
+      "span": "radius",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
     },
     "duration": {
       "kind": "rounds",
-      "value": 8,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "plus": true
     },
-    "desc": "Le démon développe le Trait « Distraction ». Les alliés et ennemis à moins de 3 mètres du démon subissent un Malus de -20 à _TOUS_ leurs Tests.",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "voile-de-mouches",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "6e0b0f07b5b87f0e"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -27384,14 +27629,20 @@
             "on": "caster",
             "ops": [
               {
-                "op": "grantTrait",
-                "trait": {
-                  "id": "perturbant"
-                }
+                "op": "aura",
+                "rangeChar": "force-mentale",
+                "affects": "tous",
+                "passive": [
+                  {
+                    "op": "testMod",
+                    "amount": -20
+                  }
+                ]
               },
               {
-                "op": "narrative",
-                "text": "Les alliés et ennemis à moins de 3 mètres du démon subissent un Malus de -20 à _TOUS_ leurs Tests."
+                "op": "incomingAttackMod",
+                "mode": "distance",
+                "amount": -20
               }
             ]
           }
@@ -27399,35 +27650,53 @@
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 306
+      "book": "rat-cornu-compagnon",
+      "page": 48,
+      "note": "LRCC 23 l.411"
     },
-    "titreVO": "Veil of Flies",
-    "livreVO": {
-      "id": "rat-cornu-compagnon"
-    }
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 306
+      }
+    ]
   },
   {
     "id": "haleine-fetide",
     "type": "spells",
-    "label": "Haleine Fétide",
+    "label": "Souffle pestilentiel",
     "family": "arcane",
     "ecole": "Magie des Arcanes",
     "subType": "Peste (skaven)",
     "cn": 8,
     "range": {
       "kind": "distance",
-      "value": 8,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "unit": "m"
     },
     "target": {
       "kind": "special",
-      "text": "Cône Longueur (8 Mètres) x Largeur (2 Mètres)"
+      "text": "Zone d'effet (ligne de 2 mètres de large)"
     },
     "duration": {
       "kind": "instant"
     },
-    "desc": "Le démon exhale une haleine fétide. Quiconque est dans la zone d’effet effectue un Test de Résistance (-10) VS 8 PB (pas d’armures). Pour chaque +2 DR au-dessus de +0, la largeur peut augmenter de +1 Mètre.",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "souffle-pestilentiel",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "adf817dde5bff84a"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -27451,8 +27720,10 @@
               "ops": [
                 {
                   "op": "wounds",
-                  "amount": 8,
-                  "ignoreTB": false,
+                  "amount": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "ignoreTB": true,
                   "ignoreAP": true
                 }
               ]
@@ -27467,7 +27738,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Pour chaque +2 DR au-dessus de +0, la largeur peut augmenter de +1 Mètre."
+                "text": "Pour chaque +2 DR supplémentaires, vous pouvez étendre la largeur de la ligne d'un mètre."
               }
             ]
           }
@@ -27475,13 +27746,16 @@
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 311
+      "book": "rat-cornu-compagnon",
+      "page": 48,
+      "note": "LRCC 23 l.385"
     },
-    "titreVO": "Pestilent Breath",
-    "livreVO": {
-      "id": "rat-cornu-compagnon"
-    }
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 311
+      }
+    ]
   },
   {
     "id": "avatar-du-rat-cornu",
@@ -27552,7 +27826,7 @@
   {
     "id": "cacophonie-scabreuse",
     "type": "spells",
-    "label": "Cacophonie Scabreuse",
+    "label": "Caresse cacophonique",
     "family": "chaos",
     "ecole": "Magie du Chaos",
     "subType": "Slaanesh",
@@ -27562,8 +27836,10 @@
     },
     "target": {
       "kind": "area",
-      "span": "diameter",
-      "meters": 8,
+      "span": "radius",
+      "meters": {
+        "bonusOf": "force-mentale"
+      },
       "affects": {
         "kind": "relation",
         "who": "target",
@@ -27574,7 +27850,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Le démon hurle des obscénités. Tous les ennemis dans la zone subissent 3 Points de Dégâts par DR + 8 Points de Dégâts (pas d’armure).",
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "caresse-cacophonique",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "20877101b47b46bc"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -27586,7 +27875,7 @@
             "ops": [
               {
                 "op": "wounds",
-                "amount": 8,
+                "amount": 1,
                 "perSL": {
                   "every": 1,
                   "amount": 3
@@ -27600,25 +27889,30 @@
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 290
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 36,
+      "note": "PDTC 27 l.89"
     },
-    "titreVO": "Cacophonic Caress",
-    "livreVO": {
-      "id": "pouvoir-derriere-le-trone-compagnon"
-    }
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 290
+      }
+    ]
   },
   {
     "id": "langue-aceree",
     "type": "spells",
-    "label": "Langue Acérée",
+    "label": "Langue de vipère",
     "family": "chaos",
     "ecole": "Magie du Chaos",
     "subType": "Slaanesh",
     "cn": 6,
     "range": {
       "kind": "distance",
-      "value": 8,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "unit": "m"
     },
     "target": {
@@ -27627,42 +27921,47 @@
     },
     "duration": {
       "kind": "rounds",
-      "value": 8
+      "value": {
+        "bonusOf": "force-mentale"
+      }
     },
-    "desc": "Le démon projette sa langue devenue un instant protractile. La cible subit 11 Points de Dégâts (pas d’armure).",
-    "effects": {
-      "kind": "sequence",
-      "etapes": [
+    "missile": true,
+    "damage": 3,
+    "ignorePA": true,
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "27",
+      "parts": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "wounds",
-                "amount": 11,
-                "ignoreTB": false,
-                "ignoreAP": true
-              }
-            ]
-          }
+          "kind": "blocs",
+          "sec": "langue-de-vipere",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "e84d3d0fb5909360"
         }
       ]
     },
-    "source": {
-      "book": "guide-frenchy",
-      "page": 290
+    "effects": {
+      "kind": "sequence",
+      "etapes": []
     },
-    "titreVO": "Cutting Wit",
-    "livreVO": {
-      "id": "pouvoir-derriere-le-trone-compagnon"
-    }
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 39,
+      "note": "PDTC 27 l.279"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 290
+      }
+    ]
   },
   {
     "id": "courage-du-loup",
     "type": "spells",
-    "label": "Courage du Loup",
+    "label": "Cœur du loup",
     "family": "invocation",
     "ecole": "Invocation",
     "subType": "Ulric",
@@ -27672,8 +27971,10 @@
     },
     "target": {
       "kind": "area",
-      "span": "diameter",
-      "meters": 5,
+      "span": "radius",
+      "meters": {
+        "bonusOf": "sociabilite"
+      },
       "affects": {
         "kind": "relation",
         "who": "target",
@@ -27682,9 +27983,24 @@
     },
     "duration": {
       "kind": "rounds",
-      "value": 5
+      "value": {
+        "bonusOf": "sociabilite"
+      }
     },
-    "desc": "Tous les alliés dans la zone perdent leur État « En Déroute ». Pendant la durée du miracle, ils sont immunisés VS Peur / Terreur / Intimidation.",
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "35",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "c-ur-du-loup",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "3fbd4c1d344cefe6"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -27703,7 +28019,7 @@
               },
               {
                 "op": "narrative",
-                "text": "Pendant la durée du miracle, ils sont immunisés VS Peur / Terreur / Intimidation."
+                "text": "Pour la durée du Miracle, ils sont immunisés contre *Peur*, *Terreur* et les effets de Compétences et de Talents tels qu'Intimidation et Effrayant."
               }
             ]
           }
@@ -27711,13 +28027,16 @@
       ]
     },
     "source": {
-      "book": "guide-frenchy",
-      "page": 93
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 50,
+      "note": "PDTC 35 l.23"
     },
-    "titreVO": "Heart of the Wolf",
-    "livreVO": {
-      "id": "pouvoir-derriere-le-trone-compagnon"
-    }
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 93
+      }
+    ]
   },
   {
     "id": "piste-froide",

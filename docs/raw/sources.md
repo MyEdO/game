@@ -29,6 +29,10 @@ donc une ref de l'Atlas pointe le **même** endroit que le code.
 | **MSR** | T2 — Mort sur le Reik | `Warhammer v4 - 2.0 Mort sur le Reik/` | Créatures, règles spéciales (eau, navires…) |
 | **MSRC** | T2 — Compagnon | `Warhammer v4 - 2.0 Mort sur le Reik Compagnon/` | Créatures, PNJ statblockés |
 | **PDT** | T3 — Le Pouvoir derrière le Trône | `Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone/` | Créatures, règles spéciales |
+| **PDTC** | T3 — Compagnon | `Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/` | Culte d'Ulric (miracles), Sceptre de Jade, PNJ, aventures secondaires, duché de Middenheim |
+| **PDTP** | T3 — Prétirés | `Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Pretires/` | Deux prétirés (Erina Eberhauer, Golthog) |
+| **LRC** | T4 — Le Rat Cornu | `Warhammer v4 - 4.0 Le Rat Cornu/` | Scénario (L'Ennemi Intérieur, tome 4) |
+| **LRCC** | T4 — Compagnon | `Warhammer v4 - 4.0 Le Rat Cornu Compagnon/` | Skavens (histoire, clans, arsenal, magie, bestiaire), carrière Brise-fer, Croc Jaune, Montagnes du Milieu, aventures |
 | **ACE** | Aldorf, la Couronne de l'Empire | `Warhammer v4 - Aldorf la Couronne de l'Empire/` | Objets magiques, gangs, règles de cadre |
 | **AU1** | Aventures à Ubersreik | `Warhammer v4 - Aventures a Ubersreik/` | Contenu de cadre (peu de règles de combat) |
 | **NADJ** | Nuits agitées & dures journées (*Rough Nights & Hard Days*) | `Warhammer v4 - Nuits agitees & dures journees/` | Créatures, jeux de taverne, règles spéciales |
@@ -48,9 +52,3 @@ donc une ref de l'Atlas pointe le **même** endroit que le code.
 **Boîte d'Initiation WFRP 4e** (`Boite d'Initiation WFRP 4e Edition VF/`, `WH4_FR_BI_Livre_Aventure/`,
 `WH4_FR_BI_Livre_Ubersreik/`) — **Starter Set à ruleset simplifié divergent** du LDB.
 **JAMAIS** une source de règles ni de stats.
-
-## Densité par livre (domaine Combat, à titre indicatif)
-
-Nombre de passages-règles de combat repérés au survey du pilote :
-`LDB ×143 · AA ×75 · ZI ×61 · EDO ×24 · EDOC ×18 · ADE II ×17 · NADJ ×12 · MSRC ×11 · MSR ×6 · ADE I ×4 ·
-MCLB ×3 · ACE ×2 · PDT ×1 · AU1 ×0`. (La densité varie selon le domaine.)

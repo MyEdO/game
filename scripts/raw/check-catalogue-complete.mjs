@@ -1,20 +1,25 @@
 // Garde de complétude CATALOGUE↔CHAPITRE (#604, fragilité identifiée par un juge ciblé après la refonte
 // de la mesure de couverture).
-// `classifyHole` (coverage.mjs) marque une section 'catalogue' — et `classify` marque un chapitre `📖` —
-// dès que le CHAPITRE est crédité par un `catalogue-*.md` (`cat`, `catalogChaptersOf`), SANS vérifier
+// `holesOf` (coverage.mjs) marque une section 'catalogue' — et `classify` marque un chapitre `📖` —
+// dès que le CHAPITRE est crédité par un `catalogue-*.md` (`cat`, `catalogChaptersOf`) ou que la section
+// s'ouvre dans la plage de son entrée `enCatalogue`, SANS vérifier
 // que le TITRE de la section figure vraiment dans le bloc `## [ABBR NN]` correspondant. La fiabilité du
-// mark repose ENTIÈREMENT sur la convention « un catalogue transcrit le chapitre EN ENTIER » — mesuré
-// vraie aujourd'hui (0 violation sur 112 chapitres/865 sections, 2026-07-19), mais rien ne l'attrapait si
-// un futur catalogue transcrivait un chapitre MIXTE partiellement (ex. juste le statblock d'une
-// créature) tout en citant `ABBR NN` : les sections de règles omises resteraient marquées `📖` à tort.
+// mark repose ENTIÈREMENT sur la convention « un catalogue transcrit le chapitre en entier, ou dans sa
+// plage » : sans verrou, un catalogue qui transcrirait un chapitre MIXTE partiellement (ex. juste le
+// statblock d'une créature) tout en citant `ABBR NN` laisserait les sections de règles omises marquées
+// `📖` à tort.
 // Ici : verrou STRUCTUREL de cette convention — pour chaque chapitre crédité, chaque section
 // (`sectionsOf` au niveau adaptatif du livre, #604) doit avoir son titre (normalisé comme
 // `check-entity-in-chapter.mjs` : markdown/casse/accents dépouillés, `normalizeLoose`) présent parmi
 // les headings du bloc catalogue. Absence = violation : le `📖` mentirait. Tolérance ZÉRO — pas de
 // baseline (à la différence de `check-entity-in-chapter`, dont le stock historique justifiait un
 // cliquet) : toute régression future doit échouer immédiatement, jamais se glisser sous un seuil.
+// Une entrée `enCatalogue` à PLAGE (`from`/`to`, `docs/ajouter-un-livre-source.md` § registre de
+// chapitres) ne transcrit que sa plage : seules les sections qui s'ouvrent DANS la plage sont dues, la
+// plage mesurée par la découpe même de `build-catalogs.mjs` (`chapterFile(…, { from, to })`, `lo`/`hi`),
+// bornes et appartenance (`bornesDues`, `sectionDue`) partagées avec `holesOf` de coverage.mjs (#5330).
 // Re-run : node scripts/raw/check-catalogue-complete.mjs (npm run raw:check-catalogue-complete).
-import { sectionsOf, catalogChaptersOf, cleanTitle, pagesLues } from './coverage.mjs'
+import { sectionsOf, catalogChaptersOf, cleanTitle, pagesLues, plagesCataloguees, bornesDues, sectionDue } from './coverage.mjs'
 import { chapterFile, niveauDeSectionDe, readText } from './_lib.mjs'
 import { normalizeLoose } from './check-entity-in-chapter.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
@@ -59,8 +64,10 @@ function splitKey(key) {
  *  ABSENT des headings de son bloc catalogue (`blocks`) → violation `{ ab, nn, title, lo, hi }`. Un
  *  chapitre crédité SANS bloc structurel résolu (`blocks` ne le connaît pas) est LUI-MÊME une violation
  *  (toutes SES sections) — la convention qui justifie `📖` n'a alors aucune preuve structurelle du tout.
+ *  Un chapitre dont TOUTES les entrées `enCatalogue` (`plages`) sont à plage ne doit que les sections qui
+ *  s'ouvrent dans l'une d'elles ; une entrée sans `from`, ou aucune entrée, le doit en entier.
  *  Accès disque via `chapterFile`/`readText` (comme `classify` dans coverage.mjs) — pas autrement pur. */
-export function scanIncompleteChapters(catalogCh, blocks) {
+export function scanIncompleteChapters(catalogCh, blocks, plages = plagesCataloguees()) {
   const violations = []
   for (const key of catalogCh) {
     const [ab, nn] = splitKey(key)
@@ -68,10 +75,13 @@ export function scanIncompleteChapters(catalogCh, blocks) {
     const info = chapterFile(ab, nn)
     if (!info) continue
     const text = readText(info.path)
+    const bornes = bornesDues(ab, nn, plages.get(key))
     // Exclut les sections `enfoui` (titre de chapitre VOISIN bavé par l'extraction, #454/H1 orné) :
     // ce n'est pas du contenu du chapitre crédité, un catalogue n'a pas à le transcrire (miroir du
     // `.filter(!enfoui)` de `classify` dans coverage.mjs — même artefact, même exclusion).
-    const sections = sectionsOf(text, niveauDeSectionDe(ab)).filter((s) => !s.isIntro && !s.enfoui)
+    const sections = sectionsOf(text, niveauDeSectionDe(ab))
+      .filter((s) => !s.isIntro && !s.enfoui)
+      .filter((s) => sectionDue(s, bornes))
     const headings = blocks.get(key) || []
     for (const s of sections) {
       const needle = normalizeLoose(cleanTitle(s.title))
@@ -97,7 +107,7 @@ function main() {
     process.exitCode = 1
     return
   }
-  console.log('OK — chaque chapitre crédité par un catalogue y est transcrit EN ENTIER (tolérance zéro, aucune baseline).')
+  console.log('OK — chaque chapitre crédité par un catalogue y est transcrit en entier, ou dans sa plage (tolérance zéro, aucune baseline).')
 }
 
 if (import.meta.main) {

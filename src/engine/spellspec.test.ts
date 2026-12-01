@@ -26,10 +26,11 @@ function hero(p: Partial<Combatant> = {}): Combatant {
 }
 
 /** Applique les effets d'un sort comme applyCast le fait (ops `on:'target'` de `spell.effects`, durée
- *  résolue contre le lanceur). La durée et les effets vivent désormais sur SpellData (données JSON). */
+ *  résolue contre le lanceur au DR du lancer, nul ici). La durée et les effets vivent sur SpellData. */
 function castVia(spell: SpellData, caster: Combatant, target: Combatant): string[] {
-  const rounds = spell.duration?.kind === 'rounds' ? resolveFormula(spell.duration.value, caster, desDuTest) : null;
-  return applyOps(target, spellOps(spell.effects, 'target'), { idNeuf: idsDeTest, rng: desDuTest, caster, label: spell.label, ...(rounds != null ? { defaultDurationRounds: rounds } : {}) }).map((e) => texteDe(e));
+  const sl = 0;
+  const rounds = spell.duration?.kind === 'rounds' ? resolveFormula(spell.duration.value, caster, desDuTest, undefined, undefined, undefined, undefined, undefined, sl) : null;
+  return applyOps(target, spellOps(spell.effects, 'target'), { idNeuf: idsDeTest, rng: desDuTest, caster, label: spell.label, sl, ...(rounds != null ? { defaultDurationRounds: rounds } : {}) }).map((e) => texteDe(e));
 }
 
 describe('specs curées — résolution', () => {

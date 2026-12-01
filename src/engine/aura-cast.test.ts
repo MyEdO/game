@@ -3,7 +3,7 @@ import { castTestTalentDR } from './magic';
 import type { Combatant } from './types';
 
 /**
- * Versant cast↔aura : `TraitData.aura.passive` accepte toute `GameOp` ; le hook `recompute-auras` en
+ * Versant cast↔aura : `TraitData.aura.passive` accepte toute `GameOp` ; `aurasDuCombat` en
  * projette les ops dans `auraMods` des cibles, et le LANCEMENT lit un `skillDRBonus` projeté via
  * `castTestTalentDR` (qui le somme comme un Talent). Un caster dont `auraMods` porte le bonus voit son DR
  * d'incantation augmenté.
@@ -15,7 +15,7 @@ const mk = (over: Partial<Combatant> = {}): Combatant => ({
   ...over,
 }) as unknown as Combatant;
 
-/** Une op d'aura telle que la PROJETTE le hook `recompute-auras` : emballée en `PassiveMod`, avec le
+/** Une op d'aura telle que la PROJETTE `aurasDuCombat` : emballée en `PassiveMod`, avec le
  *  trait émetteur en `src`. */
 const aura = (op: unknown) => ({ op, src: { category: 'traits', id: 'aura-fixture' } });
 

@@ -1,28 +1,23 @@
 # BOÎTES et LIGNES de texte d'un PDF de livre (#1739), telles que pdfminer les LIT : l'analyse de mise
 # en page (`LAParams`) est de la LECTURE et vit ici ; `scripts/raw/lib/colonnes.mjs` ne fait
-# qu'ORDONNER les boîtes, pour la sonde `scripts/raw/sonde-titres.mjs`.
-# `LAParams(all_texts=True)` : les réglages par défaut de pdfminer (ceux de `lire_pages`), plus
-# l'analyse du texte posé dans des figures — les encadrés du CRB en sont (sans lui, leurs caractères
-# restent hors de toute boîte).
+# qu'ORDONNER les boîtes, pour la sonde `scripts/raw/sonde-titres.mjs`. Pages lues par
+# `pages_en_lignes` (`pdf_geometrie.py`).
 # Écrit en UTF-8 dans un FICHIER (jamais stdout : la console Windows est cp1252) :
 #   [{ "page", "largeur", "boites": [{ "x0", "y0", "x1", "y1",
 #      "lignes": [{ "x0", "y0", "x1", "y1", "texte", "spans": [[texte, police, taille]…] }] }],
 #      "cercles": [{ "x0", "y0", "x1", "y1" }] }]
 # `cercles` : les courbes TRACÉES (contour) d'emprise carrée à 1 pt près, de 8 à 25 pt — la pastille
 # d'un appel de figure, que la sonde des titres lit.
-# Une boîte dont le centre sort de la page (la page en regard) n'est pas rendue.
+# Une boîte hors de la page (`dans_la_page`) n'est pas rendue.
 # Usage : python scripts/raw/lib/pdf-lignes.py <id du livre> <sortie.json>
 import json
 import os
 import sys
 
-from pdfminer.high_level import extract_pages
-from pdfminer.layout import LAParams, LTChar, LTContainer, LTCurve, LTTextBoxHorizontal, LTTextLineHorizontal
+from pdfminer.layout import LTChar, LTContainer, LTCurve, LTTextBoxHorizontal, LTTextLineHorizontal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pdf_geometrie import pdfs_de, police_de  # noqa: E402
-
-LAPARAMS = LAParams(all_texts=True)
+from pdf_geometrie import dans_la_page, pages_en_lignes, pdfs_de, police_de  # noqa: E402
 
 
 def boites_de(o):
@@ -65,10 +60,10 @@ def bb(o):
 def main():
     id_, sortie = sys.argv[1], sys.argv[2]
     out = []
-    for n, page in enumerate(extract_pages(pdfs_de([id_])[0], laparams=LAPARAMS), 1):
+    for n, page in enumerate(pages_en_lignes(pdfs_de([id_])[0]), 1):
         boites = []
         for b in boites_de(page):
-            if not 0 <= (b.x0 + b.x1) / 2 <= page.width:
+            if not dans_la_page(b, page.width, page.height):
                 continue
             lignes = [
                 {**bb(l), "texte": l.get_text().strip(), "spans": spans_de(l)}

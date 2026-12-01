@@ -94,6 +94,8 @@ const TEXTE_D_EFFET = {
   chanceInterdite: { pose: 'op.chanceInterdite' },
   maladresseIgnoree: { pose: 'op.maladresseIgnoree', retire: 'cf.maladresseIgnoree' },
   effetDurable: { pose: 'op.effetDurable', retire: 'op.effetDurableLeve' },
+  modificateurDAttaqueSubie: { pose: 'op.modificateurDAttaqueSubie' },
+  aura: { pose: 'op.auraPosee' },
 } satisfies Record<Extract<FaitApplique, { genre: 'effet' }>['effet'], { pose: MsgKey; retire?: MsgKey }>;
 
 /** La phrase d'un fait : `name`, le nom de sa cible à sa naissance ; `source`, le libellé du lot qui l'applique
@@ -129,7 +131,7 @@ function texteDuFait(f: FaitApplique, name: string, source?: string): string | n
     case 'effet': {
       const textes: { pose: MsgKey; retire?: MsgKey } = TEXTE_D_EFFET[f.effet];
       const cle = f.valeur > 0 ? textes.pose : garanti(textes.retire, f.effet, 'texte d’un effet retiré');
-      return t(cle, { name, ...(f.caracteristique ? { what: CHAR_LABELS[f.caracteristique] } : {}), src: nomDeSource({ label: source }) });
+      return t(cle, { name, ...(f.caracteristique ? { what: CHAR_LABELS[f.caracteristique] } : {}), ...(f.modificateur !== undefined ? { mod: `${f.modificateur >= 0 ? '+' : ''}${f.modificateur}` } : {}), src: nomDeSource({ label: source }) });
     }
     default: return null;
   }

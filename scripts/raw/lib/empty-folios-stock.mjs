@@ -2,9 +2,10 @@
 // #1727 T2) — `scripts/raw/empty-folios-perdues-stock.json` et `…-benignes-stock.json`.
 // Le détecteur (`check-folio-continuity.mjs#scanAllEmptyFolios`) dit QUELLES pages n'ont aucun
 // contenu dans le `.md` ; il ne peut pas dire si la page en avait. Le TRI est fait ICI, au PDF du
-// livre (`pdfDuSigle` de `_lib.mjs`, pypdf via `lib/pdf-extract.py`, offset K = folio + offset du livre) :
-//   - la page PDF porte du texte utile  → PERDUE (la vérité citable manque au corpus) ;
-//   - la page PDF n'en porte pas        → BÉNIGNE (pleine page d'illustration, page blanche).
+// livre (`pdfDuSigle` de `_lib.mjs`, lignes AFFICHÉES de `lignesAffichees`, offset K = folio + offset
+// du livre) ; un texte dessiné hors de la page n'est pas affiché, donc pas compté (`lib/pdf-affiche.py`) :
+//   - la page PDF affiche du texte utile  → PERDUE (la vérité citable manque au corpus) ;
+//   - la page PDF n'en affiche pas        → BÉNIGNE (pleine page d'illustration, page blanche).
 // Le tri est donc STRUCTUREL (mesuré), jamais une liste d'exceptions à la main.
 // Le PDF n'est lu QU'ICI, et AUCUN PDF n'est suivi par le dépôt (`git ls-files "*.pdf"` = 0) :
 // l'observé de la CLASSE n'est donc PAS rejouable en CI. `pdfChars` est une mesure TRANSPORTÉE,
@@ -22,17 +23,17 @@
 import { BOOKS, pdfDuSigle } from '../_lib.mjs'
 import { EMPTY_BENIGNES_PATH, EMPTY_PERDUES_PATH, SEUIL_UTILE, scanEmptyFoliosInBook, siteDAncreVide } from '../check-folio-continuity.mjs'
 import { resolveBookOffset, porteUnMot } from '../anchor-fill.mjs'
-import { extractPages } from './pdf-extract.mjs'
+import { lignesAffichees } from './pdf-extract.mjs'
 import { parUnitesDeCode } from '../../guards/lib/lister.mjs'
 import { REMESURE } from '../../guards/lib/stockDeSites.mjs'
 import { exigerRacineAtlas } from './entree-atlas.mjs'
 
-// Caractères utiles d'une page PDF : lignes portant un MOT réel (`porteUnMot` de `anchor-fill.mjs`,
-// qui écarte titre courant, numéro de folio, codes de chapitre et filigrane), espaces retirés.
-export function caracteresUtiles(pageText) {
-  if (!pageText) return 0
-  return pageText
-    .split('\n')
+// Caractères utiles d'une page PDF : ses lignes AFFICHÉES (`lignesAffichees`) portant un MOT réel
+// (`porteUnMot` de `anchor-fill.mjs`, qui écarte titre courant, numéro de folio, codes de chapitre et
+// filigrane), espaces retirés. `null` = page hors du PDF.
+export function caracteresUtiles(lignes) {
+  if (!lignes) return 0
+  return lignes
     .map((l) => l.trim())
     .filter(porteUnMot)
     .join('')
@@ -40,15 +41,16 @@ export function caracteresUtiles(pageText) {
     .length
 }
 
-/** Mesure un livre : `{ abbr, ok, reason?, mesures:[{ ...candidat, pdfChars }] }`. */
-export function mesurerLivre(abbr, dir, { extract = extractPages } = {}) {
+/** Mesure un livre : `{ abbr, ok, reason?, mesures:[{ ...candidat, pdfChars }] }`. `pdf` résout son PDF,
+ *  `lire` rend les lignes affichées de ses pages (`lignesAffichees`). */
+export function mesurerLivre(abbr, dir, { pdf = () => pdfDuSigle(abbr), lire = lignesAffichees } = {}) {
   const candidats = scanEmptyFoliosInBook(abbr, dir)
   if (!candidats.length) return { abbr, ok: true, mesures: [] }
   const off = resolveBookOffset(dir)
   if (!off.ok) return { abbr, ok: false, reason: off.reason, mesures: [] }
   let pdfPath
-  try { pdfPath = pdfDuSigle(abbr) } catch (e) { return { abbr, ok: false, reason: e.message, mesures: [] } }
-  const pages = extract(pdfPath, [...new Set(candidats.map((c) => c.folio + off.offset))])
+  try { pdfPath = pdf() } catch (e) { return { abbr, ok: false, reason: e.message, mesures: [] } }
+  const pages = lire(pdfPath, [...new Set(candidats.map((c) => c.folio + off.offset))])
   const mesures = candidats.map((c) => ({ ...c, pdfChars: caracteresUtiles(pages.get(c.folio + off.offset)) }))
   return { abbr, ok: true, offset: off.offset, mesures }
 }
