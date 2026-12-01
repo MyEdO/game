@@ -76,8 +76,3 @@ function hooksPosesDe(phase: EffectTrigger): readonly CombatHook[] {
 export function runCombatHooks(phase: EffectTrigger, ctx: CombatHookCtx): void {
   for (const h of hooksPosesDe(phase)) if (!h.enabledIf || rule(h.enabledIf)) h.run(ctx);
 }
-
-/** Hooks posés d'un événement (diagnostic + garde-fou de test « chaque événement a ses hooks »). */
-export function combatHooksOf(phase: EffectTrigger): readonly CombatHook[] {
-  return hooksPosesDe(phase);
-}

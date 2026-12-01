@@ -1,0 +1,11 @@
+*Pages PDF 89*
+
+## <span id="page-88-0" data-folio="86"></span>**CONTEXTE**
+
+Skretth, le Prophète gris, est fou : c'est un skaven renégat au rêve irréalisable. Il contrôle un groupuscule de guerriers du clan Skryre, des skavens loyaux, mais égarés. Lui et son groupe ont récemment infiltré la Cité souterraine par une entrée oubliée, absente des cartes utilisées par les skavens : Skretth a vu cela comme un signe.
+
+Le Prophète gris est devenu obsédé par la nécromancie. Il a même passé quelque temps à observer un nécromancien humain, mais son addiction à la racine de mandragore (**WFJDR**, p. 306) ne l'a pas aidé à comprendre les expériences auxquelles il a assisté. Il a alors formulé une folle théorie : le pouvoir de la magie et l'essence vitale sont en fait une seule et même chose. Et donc la malepierre, la source de magie la plus puissante au monde (aux yeux des skavens, en tout cas), doit détenir le secret de la vie et la mort. Il a suivi cette théorie jusqu'à sa conclusion logique, et en a déduit que la force vitale de toute créature pouvait être extraite de son corps sous forme de malepierre. Tout ce qu'il lui reste à faire, c'est comprendre comment.
+
+La perspective de disposer d'une source infinie de malepierre a retourné le cerveau du Prophète gris. Il est frappé par des visions de lui-même en train de prendre le pouvoir sur tous les skavens, puis le monde extérieur. Il passe désormais son temps à mener des expériences malsaines pour découvrir le procédé qui lui permettra d'accomplir son objectif. La Cité souterraine lui fournit tous les spécimens dont il a besoin pour ses rituels maléfiques. Il est aidé dans sa mission par des cultistes humains du Croc Jaune, qui vénèrent les skavens.
+
+L'aventure conduit les Personnages dans la Cité souterraine. Ils découvrent qu'une bande de skavens y ont récemment élu domicile. Avec l'aide de serviteurs humains, ils y conduisent des rituels étranges et des sacrifices ignobles au Rat Cornu, la divinité skaven. Les Personnages doivent essayer d'éradiquer le groupe de skavens, ou au moins de les faire partir, le tout en sauvant un citoyen fortuné de leurs griffes. Le groupe skaven compte de nombreux membres, et les Personnages devront faire preuve de discernement : tout régler par le combat n'est pas envisageable.

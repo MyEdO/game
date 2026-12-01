@@ -236,7 +236,8 @@ function rendu() {
   out += `  \`src/data/schemas/grammaire/valeurs.ts\`), \`when.equals\` défaut \`true\` ; \`desc\`/\`source\` PROPRES\n`
   out += `  portent la règle 5 **par variante** (le walk \`citedEntriesOf\` de \`folioIntegrity.mjs\` la découvre\n`
   out += `  déjà, structurellement identique à une entrée) ; \`combat\` réutilise \`CombatFeature\` tel quel.\n`
-  out += `  Résolution : \`effectiveEntry(entry)\` (\`src/engine/variants.ts\`) — PRIMITIVE UNIQUE, applique la\n`
+  out += `  Le Codex lit les entrées que \`composer\` a rendues effectives avec \`entreeEffective\`.\n`
+  out += `  Côté moteur, \`effectiveEntry(entry)\` (\`src/engine/variants.ts\`) applique la\n`
   out += `  première variante active (\`activeVariant\`) en REPLACE par champ DÉCLARÉ au premier niveau, sinon\n`
   out += `  rend la forme LDB de base. Une variante ne peut republier QUE les champs que son dataset **résout**\n`
   out += `  effectivement (liste blanche \`VARIANT_RESOLVED_FIELDS\` de la def, passée à \`variantOf\` — schéma\n`
@@ -247,7 +248,7 @@ function rendu() {
 `
   out += `
 `
-  out += `  - \`desc\`/\`source\` — Codex, \`effectiveEntry\`, \`${citeLigne('src/noyau/codex/registry.ts', 'const e = effectiveEntry(t);')}\`
+  out += `  - \`desc\`/\`source\` — Codex, \`collectionDuCatalogue\`, \`${citeLigne('src/noyau/codex/registry.ts', "collectionDuCatalogue('talents', cat).map")}\`
 `
   out += `  - \`test\` — \`talentTestSLBonus\`, \`${citeLigne('src/engine/magic.ts', 'export function talentTestSLBonus(')}\`
 `
@@ -263,7 +264,7 @@ function rendu() {
 `
   out += `
 `
-  out += `  - \`desc\`/\`source\` — Codex, \`effectiveEntry\`, \`${citeLigne('src/noyau/codex/registry.ts', 'const t = effectiveEntry(t0);')}\`
+  out += `  - \`desc\`/\`source\` — Codex, \`collectionDuCatalogue\`, \`${citeLigne('src/noyau/codex/registry.ts', "collectionDuCatalogue('traits', cat).map((t) => traitItem")}\`
 `
   out += `
 `

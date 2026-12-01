@@ -13945,7 +13945,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 13 l.197 ; Enc : VO Le Rat Cornu – Compagnon, p.34 (Ratling Gun, 3*, part du tireur principal)."
+      "note": "ZI 13 l.197 ; Enc : LRCC 21 l.254 (Mitrailleuse ratling, 3*, part du tireur principal)."
     },
     "descRef": {
       "book": "zoo-imperial",
@@ -14048,7 +14048,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 13 l.201 ; Enc et Groupe : VO Le Rat Cornu – Compagnon, p.34 (Warpfire Thrower, 2*, part du tireur principal)."
+      "note": "ZI 13 l.201 ; Enc et Groupe : LRCC 21 l.253 (Lance-maleflamme, 2*, part du tireur principal)."
     },
     "descRef": {
       "book": "zoo-imperial",
@@ -14487,6 +14487,9 @@
       },
       {
         "id": "taille"
+      },
+      {
+        "id": "zap"
       }
     ],
     "onHitEffects": [
@@ -14531,13 +14534,6 @@
         }
       }
     ],
-    "passifDArme": [
-      {
-        "op": "armourPierce",
-        "amount": 0,
-        "bypass": "metal"
-      }
-    ],
     "descRef": {
       "book": "zoo-imperial",
       "ch": "13",
@@ -14555,7 +14551,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 13 l.199 ; « Assommé » = État Sonné (VO Stunned). Groupe, Enc, Allonge et Dégâts (hallebarde, +1 Dégâts) : VO Le Rat Cornu – Compagnon, p.35. « Peuvent libérer » lu comme permanent (passifDArme)."
+      "note": "ZI 13 l.199 ; « Assommé » = État Sonné (VO Stunned). Groupe, Enc, Allonge, Dégâts et Atout Zzap ! (hallebarde, +1 Dégâts) : LRCC 21 l.73."
     },
     "shape": {
       "id": "hallebarde"
@@ -14647,8 +14643,8 @@
     ],
     "source": {
       "book": "rat-cornu-compagnon",
-      "page": 35,
-      "note": "Arme simple, +1 Dégâts et Atout ZAP ! (VO Warp-Blades). Folio relevé aux renvois internes du livre (« Warp-blades (see page 35) »), l'extraction n'ayant aucune ancre de folio."
+      "page": 33,
+      "note": "LRCC 21 l.73"
     },
     "shape": {
       "id": "epee"
@@ -14666,7 +14662,7 @@
     "subType": {
       "id": "poudre-noire"
     },
-    "enc": 2,
+    "enc": 1,
     "reserveeA": {
       "id": "skaven"
     },
@@ -14691,8 +14687,8 @@
     ],
     "source": {
       "book": "rat-cornu-compagnon",
-      "page": 34,
-      "note": "Nom VF : Altdorf, la Couronne de l'Empire, chapitre « La Cité souterraine », profil du tireur skaven (« mousquet à malepierre »). Nombres : VO Warpmusket. Folio : début de section « Ranged Weapons » au sommaire du livre, l'extraction n'ayant aucune ancre de folio."
+      "page": 38,
+      "note": "LRCC 21 l.264"
     },
     "shape": {
       "id": "arquebuse"
@@ -14704,14 +14700,14 @@
   {
     "id": "etoile-de-malepierre",
     "type": "trappings",
-    "label": "Étoile de malepierre",
+    "label": "Étoile de jet à malepierre",
     "categorie": "distance",
     "subType": {
       "id": "lancer"
     },
     "enc": 0,
     "reserveeA": {
-      "id": "skaven"
+      "id": "clan-eshin"
     },
     "availability": null,
     "price": null,
@@ -14735,8 +14731,8 @@
     ],
     "source": {
       "book": "rat-cornu-compagnon",
-      "page": 34,
-      "note": "Nombres : VO Warpstone Star. Folio : début de section « Ranged Weapons » au sommaire du livre, l'extraction n'ayant aucune ancre de folio."
+      "page": 38,
+      "note": "LRCC 21 l.258"
     },
     "shape": {
       "id": "couteau_lancer"
@@ -14748,14 +14744,14 @@
   {
     "id": "bombe-fumigene",
     "type": "trappings",
-    "label": "Bombe fumigène",
+    "label": "Fumigène",
     "categorie": "distance",
     "subType": {
       "id": "lancer"
     },
     "enc": 0,
     "reserveeA": {
-      "id": "skaven"
+      "id": "clan-eshin"
     },
     "availability": null,
     "price": null,
@@ -14801,8 +14797,8 @@
     ],
     "source": {
       "book": "rat-cornu-compagnon",
-      "page": 34,
-      "note": "Nombres : VO Smoke Bomb. Folio : début de section « Ranged Weapons » au sommaire du livre, l'extraction n'ayant aucune ancre de folio."
+      "page": 38,
+      "note": "LRCC 21 l.259 ; zone (2 m, 1d10 Rounds) : LRCC 21 l.157."
     },
     "shape": {
       "id": "bombe"
@@ -14817,7 +14813,7 @@
   {
     "id": "griffes-de-poing",
     "type": "trappings",
-    "label": "Griffes de Poing",
+    "label": "Griffes de rat",
     "categorie": "melee",
     "subType": {
       "id": "base"
@@ -14857,8 +14853,8 @@
     },
     "source": {
       "book": "rat-cornu-compagnon",
-      "page": 32,
-      "note": "The Horned Rat Companion 04 l.40, l.43, l.77"
+      "page": 34,
+      "note": "LRCC 21 l.95 ; +10 Escalade : LRCC 21 l.109."
     },
     "shape": {
       "id": "griffe_tigre"
@@ -14867,7 +14863,7 @@
   {
     "id": "encensoir-de-la-peste",
     "type": "trappings",
-    "label": "Encensoir de la peste",
+    "label": "Encensoir à peste",
     "categorie": "melee",
     "subType": {
       "id": "fleau"
@@ -14904,8 +14900,8 @@
     ],
     "source": {
       "book": "rat-cornu-compagnon",
-      "page": 32,
-      "note": "Nombres : VO Plague Censer. Folio : début de section « Melee Weapons » au sommaire du livre, l'extraction n'ayant aucune ancre de folio."
+      "page": 34,
+      "note": "LRCC 21 l.97"
     },
     "shape": {
       "id": "fleau"

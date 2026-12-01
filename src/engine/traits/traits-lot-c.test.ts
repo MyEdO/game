@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  traitCharMods, traitMovementMod, wardSaves,
+  traitCharMods, wardSaves,
   traitAuras,
   immunityTypes, isUnstable,
   bellicosePsychImmune, isMindless, isBestial, isColdBlooded, isStupid,
@@ -34,11 +34,9 @@ function mk(over: Partial<Combatant> = {}): Combatant {
 }
 
 describe('dispatch — parsing et prédicats (LDB 85)', () => {
-  it('modificateurs de profil : Élite, Coriace, Brutal, Rapide, Rusé', () => {
+  it('modificateurs de profil : Élite, Coriace, Brutal, Rusé', () => {
     expect(traitCharMods([{ id: 'elite' }])).toEqual({ 'capacite-de-combat': 20, 'capacite-de-tir': 20, 'force-mentale': 20 });
     expect(traitCharMods([{ id: 'coriace' }, { id: 'brutal' }])).toEqual({ endurance: 20, 'force-mentale': 10, agilite: -10, force: 10 });
-    expect(traitMovementMod([{ id: 'brutal' }])).toBe(-1);
-    expect(traitMovementMod([{ id: 'rapide' }])).toBe(1);
     expect(traitCharMods([{ id: 'ruse' }])).toEqual({ sociabilite: 10, intelligence: 10, initiative: 10 });
   });
   it('sauvegardes : Démoniaque 8+, Protection 9', () => {

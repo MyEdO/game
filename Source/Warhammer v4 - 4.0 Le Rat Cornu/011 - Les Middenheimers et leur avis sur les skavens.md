@@ -1,0 +1,13 @@
+*Pages PDF 14-15*
+
+# <span id="page-13-0" data-folio="10"></span>**LES MIDDENHEIMERS ET LEUR AVIS SUR LES SKAVENS**
+
+Au moment où ils commencent *Le Rat Cornu*, il est possible que les Personnages connaissent déjà de nombreuses personnes à Middenheim et dans les environs, c'est pourquoi ils peuvent essayer de les interroger sur les skavens. Reportez-vous au tableau de la page suivante pour connaître l'attitude de ces contacts, en temps normal.
+
+Les PNJ marqués d'un \* sont des personnes proches du Graf (**remarque :** ce dernier est plus ouvert aux arguments bien ficelés qu'il ne l'était dans *Le Pouvoir derrière le Trône*). Pour chaque personne amenée à un état de Pleine acceptation, le Score de preuves augmente de 1 point. En revanche, pour un état de Déni catégorique, le Score de preuves diminue de 1 point. Les autres PNJ n'ont aucun effet sur le Score de preuves, ils expriment simplement la façon de penser des Middenheimers. Les PNJ en état de Pleine acceptation peuvent aider les Personnages à démasquer les skavens, tandis que les PNJ en état de Déni catégorique peuvent essayer de leur compliquer la tâche.
+
+Pour faire passer un PNJ d'un niveau d'acceptation à un autre, les Personnages doivent effectuer l'une des deux actions suivantes : rendre un récit cohérent et sincère de leur expérience avec les skavens et réussir un Test de **Charme Intermédiaire (+0)**, ou produire des preuves physiques de l'existence ou de l'activité des skavens, par exemple, en montrant un cadavre ou un squelette skaven, ou encore un skaven capturé. Les empreintes de skavens et autres preuves du même acabit (morceaux de fourrure, griffes, moustaches et marques de dents) n'ont pas le même effet.
+
+Ainsi, Dieter Schmiedehammer (Acceptation partielle) pourrait être amené à un état de Pleine acceptation (et donc contribuer à un Score de preuves positif ) si les Personnages lui montraient un seul cadavre de skaven et lui racontaient une rencontre. Breugal (Déni catégorique) devrait quant à lui voir cinq cadavres différents et/ou être convaincu par cinq témoignages pour atteindre le même niveau.
+
+<span id="page-14-0" data-folio="11"></span>Si le Test de **Charme** est raté de 3 DR ou plus, les Personnages risquent de contribuer au déni. Si les preuves qu'ils produisent s'avèrent être fausses, la personne qu'ils espèrent convaincre deviendra encore plus réfractaire. Par exemple, les Personnages peuvent emmener Dieter Schmiedehammer voir Eunice Hasche disséquer un cadavre de skaven (p. 62), mais si son sujet s'avère être un canular, Dieter passe de l'état d'Acceptation partielle à celui de Déni partiel.

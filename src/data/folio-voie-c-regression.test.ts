@@ -12,12 +12,13 @@ import { join } from 'node:path';
 import { auditFolios } from '../../scripts/guards/lib/folioIntegrity.mjs';
 
 const DIR = __dirname;
-/** Entrée témoin : `qualities.json:leger` — folio réel 292 (`60 - Fabrication.md`), attesté aussi par
- *  l'index du LDB. Son ancien folio faux, 286, sert de mutation. */
-const DATASET = 'qualities.json';
-const ID = 'leger';
-const FOLIO_FAUX = 286;
-const FOLIO_REEL = 292;
+/** Entrée témoin : `traits.json:infravision` — section entière du LDB (`85 - Traits de creature.md`
+ *  l.189), folio réel 340 ; sa prose, plus courte que `MIN_DESC`, ne localise rien par la voie B, si
+ *  bien que seule la voie C peut réfuter son folio. */
+const DATASET = 'traits.json';
+const ID = 'infravision';
+const FOLIO_FAUX = 334;
+const FOLIO_REEL = 340;
 
 let bac = '';
 

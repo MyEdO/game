@@ -221,7 +221,7 @@ const LIVRES_SANS_MECANIQUE: ReadonlySet<string> = new Set(['bestiaire-non-offic
 type RawTrait = { id: string; label: string; source: { book: string } } & Partial<Record<(typeof MECHANIC_FIELDS)[number], unknown>>;
 
 /** Les CINQ champs de `TraitData` qui portent une mécanique exécutable (cf. `src/data/index.ts`) :
- *  `passive` (GameOp continus), `effects` (TriggeredEffect), `aura` (projection `recompute-auras`),
+ *  `passive` (GameOp continus), `effects` (TriggeredEffect), `aura` (projection `aurasDuCombat`),
  *  `capabilities` (drapeaux INTERROGÉS par `traitCapability`), `grantsManeuvers` (manœuvres octroyées).
  *  `desc`/`source`/`maison`/`standard`/`indice`/`specs*`/`appearance` n'en sont pas. */
 const MECHANIC_FIELDS = ['passive', 'effects', 'aura', 'capabilities', 'grantsManeuvers'] as const;

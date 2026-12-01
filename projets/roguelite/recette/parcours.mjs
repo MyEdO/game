@@ -2,7 +2,7 @@
 // capture par étape et par taille d'écran (`parcours-<étape>-<largeur>.png`), et les repères qui se vérifient au DOM
 // (pastille, refus et identité au survol, mort et victoire finale).
 // Usage : node projets/roguelite/recette/parcours.mjs <dossier-des-captures> <partie-fixe.json>
-import { CAPTURES, erreurs, lancer, page, recharger, surLaPartieFixe, contenu, membres } from './commun.mjs';
+import { CAPTURES, erreurs, lancer, page, recharger, surLaPartieFixe, contenu, membres, reserve } from './commun.mjs';
 
 const b = await lancer();
 const echecs = [];
@@ -40,7 +40,8 @@ for (const [l, h] of [[1280, 720], [1920, 1080]]) {
       membres(e)[0].xp = 0;
       membres(e)[1].wounds.current = 3;
       membres(e)[2].traumas = [{ id: 'fracture-mineure-bras', label: 'Fracture mineure (bras)', recoveryDays: 20 }];
-      contenu(e).heros[membres(e)[3].id] = { expeditions: 0, victoires: 0, sejour: { ou: 'temple', reste: 3, total: 7 } };
+      const aLHospice = reserve(e).find((m) => m.heros.id === membres(e)[3].id);
+      aLHospice.lieu = { scene: { ...aLHospice.lieu.scene, id: 'grisefosse-hospice' }, depuis: e.data.gameTime - 4 * 24 * 60 };
       return e;
     });
     if (l === 1280) {

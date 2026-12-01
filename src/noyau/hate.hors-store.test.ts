@@ -1,0 +1,55 @@
+/**
+ * Hâte (`poudre-d-escampette`), LRCC 23 l.467 : le Mouvement monte du Bonus de Force Mentale, plus un
+ * point par +2 DR. Lancé du catalogue par `applyCast`, l'appel de la confirmation d'incantation.
+ */
+import { ligneDeTexte } from '../engine/journal';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import type { BattleState } from './etat';
+import { applyCast } from './combatFlow';
+import { seedBattleRng } from './battleRng';
+import { emptyScene } from './monde/scene';
+import type { CastResult } from '../engine/magic';
+import { findSpellById } from '../data';
+import { effectiveMovement } from '../engine/encumbrance';
+import type { Combatant } from '../engine/types';
+import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+
+/** Force Mentale 35 : BFM 3. Mouvement 4. */
+const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 };
+
+const lanceur = (): Combatant =>
+  (blessuresSurLeProfil({
+    id: 'mage', label: 'mage', kind: 'ennemi', characteristics: { ...CHARS },
+    wounds: blessuresDeBase(40), advantage: 0, conditions: [], traumas: [], criticalWounds: 0,
+    weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
+    pos: { x: 0, y: 0 }, fate: 0, resolve: 3, engagedWith: [], size: 'moyenne', activeEffects: [],
+    armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
+  }) as unknown as Combatant);
+
+let banc: Banc;
+
+beforeEach(() => {
+  banc = ouvrirLeBanc();
+  seedBattleRng(1);
+  const mage = lanceur();
+  const battle = {
+    combatants: [mage], order: [mage.id], baseOrder: [mage.id],
+    turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
+    movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
+  } as unknown as BattleState;
+  banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test'), gameTime: 720, party: [], journal: [], pendingCascade: null, pendingFateSave: null, pendingLogQueue: [] });
+});
+
+function mouvementApresHate(sl: number): number {
+  const mage = banc.getState().battle!.combatants[0];
+  const res: CastResult = { cast: true, roll: 44, target: 60, sl, isCritical: false, isFumble: false, log: ligneDeTexte('') };
+  applyCast(banc.getState, banc.setState, mage, [mage], findSpellById('poudre-d-escampette')!, res, false);
+  return effectiveMovement(banc.getState().battle!.combatants[0]);
+}
+
+describe('Hâte — Mouvement + BFM, +1 par +2 DR (LRCC 23 l.467)', () => {
+  it.each([[0, 7], [3, 8], [4, 9]])('DR %i : Mouvement %i', (sl, attendu) => {
+    expect(mouvementApresHate(sl)).toBe(attendu);
+  });
+});

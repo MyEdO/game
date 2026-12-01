@@ -82,7 +82,7 @@ const construireCatalogue = ({
     qualite('solide', { label: 'Solide', indice: { label: 'Indice' }, capabilities: { repetable: true } }),
     qualite('leger'),
     qualite('pratique'),
-    qualite('maudit', { capabilities: { magic: true } }),
+    qualite('maudit', { capabilities: { objetMagique: true } }),
   ],
 });
 const cat = construireCatalogue();
@@ -223,7 +223,7 @@ describe('resolveTrappingChoices — les choix par adresse', () => {
     const catQualites = catalogueDeTest({
       'qualities.json': [
         qualite('atout-objet-de-fixture'),
-        qualite('atout-magique-de-fixture', { capabilities: { magic: true } }),
+        qualite('atout-magique-de-fixture', { capabilities: { objetMagique: true } }),
         qualite('defaut-objet-de-fixture', { polarite: 'defaut' }),
         qualite('atout-d-arme-de-fixture', { subType: 'arme' }),
       ],

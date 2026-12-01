@@ -3,15 +3,9 @@
   "entrees": [
     {
       "fichier": "Source/WH - V4 - Aux Armes/00 - Index.md",
-      "ref": "AA 0 folio -2",
-      "occurrence": 1,
-      "pdfChars": 1706
-    },
-    {
-      "fichier": "Source/WH - V4 - Aux Armes/00 - Index.md",
       "ref": "AA 0 folio 0",
       "occurrence": 1,
-      "pdfChars": 430
+      "pdfChars": 436
     },
     {
       "fichier": "Source/WH - V4 - Aux Armes/03 - LES CHEVALIERS DE L'EMPIRE.md",
@@ -20,28 +14,22 @@
       "pdfChars": 1498
     },
     {
-      "fichier": "Source/WH - V4 - La Mer de Griffe/00 - Index.md",
-      "ref": "MDG 0 folio -3",
-      "occurrence": 1,
-      "pdfChars": 1526
-    },
-    {
       "fichier": "Source/WH - V4 - Le zoo imperial/00 - Index.md",
       "ref": "ZI 0 folio -1",
       "occurrence": 1,
-      "pdfChars": 418
+      "pdfChars": 436
     },
     {
       "fichier": "Source/WH - V4 - Le zoo imperial/00 - Index.md",
       "ref": "ZI 0 folio 0",
       "occurrence": 1,
-      "pdfChars": 1339
+      "pdfChars": 1480
     },
     {
       "fichier": "Source/WH - V4 - Le zoo imperial/01 - TROIS EXPEDITIONS.md",
       "ref": "ZI 1 folio 11",
       "occurrence": 1,
-      "pdfChars": 1276
+      "pdfChars": 1277
     },
     {
       "fichier": "Source/WH - V4 - Le zoo imperial/01 - TROIS EXPEDITIONS.md",
@@ -59,7 +47,7 @@
       "fichier": "Source/WH - V4 - Le zoo imperial/04 - L'abominable Halagrundsor.md",
       "ref": "ZI 4 folio 40",
       "occurrence": 1,
-      "pdfChars": 1652
+      "pdfChars": 1677
     },
     {
       "fichier": "Source/WH - V4 - Le zoo imperial/04 - L'abominable Halagrundsor.md",
@@ -89,7 +77,7 @@
       "fichier": "Source/WH - V4 - Le zoo imperial/05 - Amibe.md",
       "ref": "ZI 5 folio 62",
       "occurrence": 1,
-      "pdfChars": 2136
+      "pdfChars": 2137
     },
     {
       "fichier": "Source/WH - V4 - Le zoo imperial/07 - Chimere.md",
@@ -126,24 +114,6 @@
       "ref": "ZI 13 folio 97",
       "occurrence": 1,
       "pdfChars": 437
-    },
-    {
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre/00 - Index.md",
-      "ref": "EDO 0 folio 1",
-      "occurrence": 1,
-      "pdfChars": 1068
-    },
-    {
-      "fichier": "Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/00 - Index.md",
-      "ref": "MSRC 0 folio 1",
-      "occurrence": 1,
-      "pdfChars": 1083
-    },
-    {
-      "fichier": "Source/Warhammer v4 - 2.0 Mort sur le Reik/00 - Index.md",
-      "ref": "MSR 0 folio 1",
-      "occurrence": 1,
-      "pdfChars": 932
     }
   ]
 }

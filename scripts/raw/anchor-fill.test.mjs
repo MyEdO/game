@@ -196,8 +196,8 @@ test('planChapter : une page-image (filigrane, folio, onglet, titre courant) est
 })
 
 test('caracteresUtiles : le filigrane d’acheteur n’est pas du texte utile (#4397)', () => {
-  assert.equal(caracteresUtiles(`124\nV\nWARHAMMER FANTASY\n${FILIGRANE}\n`), 0)
-  assert.equal(caracteresUtiles(`du texte courant\n${FILIGRANE}`), 'dutextecourant'.length)
+  assert.equal(caracteresUtiles(['124', 'V', 'WARHAMMER FANTASY', FILIGRANE]), 0)
+  assert.equal(caracteresUtiles(['du texte courant', FILIGRANE]), 'dutextecourant'.length)
 })
 
 test('planChapter : la 1re page d’un chapitre qui s’ouvre en milieu de page porte son folio — le même que le chapitre précédent', () => {

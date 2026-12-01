@@ -432,6 +432,8 @@ export function borneHaute(line, suffix) {
 // `to` sont chacun une ancre — texte de heading Markdown (n'importe quel niveau `#`, markup ignoré) OU
 // `folio:NN` pour un `<span … data-folio="NN">` — bornant un extrait VERBATIM ajouté en `.text` (trim).
 // `to` omis = jusqu'à la fin du fichier. Lève si une ancre est introuvable (fail-fast, jamais un extrait silencieux faux).
+// L'extrait porte ses bornes `lo`/`hi` (lignes 1-based, `hi` EXCLUSIF, comme `sectionsOf`) : la garde de
+// complétude des catalogues mesure une plage par CETTE découpe, jamais par une seconde.
 export function chapterFile(abbr, nn, range) {
   const livre = livreDuSigle(abbr)
   if (!livre) return null
@@ -447,7 +449,7 @@ export function chapterFile(abbr, nn, range) {
     endIdx = findAnchor(lines, range.to)
     if (endIdx == null) throw new Error(`chapterFile(${abbr} ${nn}) : ancre de fin "${range.to}" introuvable dans ${res.path}`)
   }
-  return { ...res, text: lines.slice(startIdx, endIdx).join('\n').trim() }
+  return { ...res, text: lines.slice(startIdx, endIdx).join('\n').trim(), lo: startIdx + 1, hi: endIdx + 1 }
 }
 
 // --- Résolution FOLIO imprimé → (chapitre, plage de lignes) (#434) ---
