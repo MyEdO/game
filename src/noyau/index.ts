@@ -41,7 +41,6 @@ export {
   CHAR_KEYS,
   DIFFICULTE_PAR_DEFAUT,
   DIFFICULTY_LABELS,
-  DIFFICULTY_MODIFIERS,
   LOCALISATIONS_DE_COUP,
   locationLabel,
   type Difficulty,
