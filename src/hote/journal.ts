@@ -3,7 +3,7 @@ import { deElide, pluriel, t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
-  CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, DIFFICULTY_MODIFIERS, findCargoById, formatMoney, fromBrass, libelleDuStatut, nomDeSource, refLabel, stepDetail,
+  CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, libelleDuStatut, nomDeSource, refLabel, stepDetail,
   stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, tonDuFait,
   type ContexteDuJet, type DureeDEtat, type EntreeDuJournal, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures,
   type FaitDEtat, type RecapTone, type SujetDuCamp,
@@ -119,7 +119,7 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     const s = e.camp.sujet;
     return {
       label: 'teste' in s
-        ? t('fleuve.detectionLabel', { peril: s.precision ?? '', skill: testSkillLabel(s.teste), mod: drSigne(DIFFICULTY_MODIFIERS[s.difficulte]) })
+        ? t('fleuve.detectionLabel', { peril: s.precision ?? '', skill: testSkillLabel(s.teste), diff: difficulteDuSujet(s) })
         : s.libelle,
       issue: t(e.reussi ? 'fleuve.detectionReussie' : 'fleuve.detectionRatee'),
       nomme: false, dr: true,

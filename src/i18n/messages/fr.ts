@@ -3474,7 +3474,7 @@ export const fr = {
   'fleuve.collision': 'collision !',
   'fleuve.collisionSansBarreur': 'aucun barreur — collision.',
   'fleuve.barreurConnaitLePassage': "{peril} — le barreur connaît le passage et l'évite (Navigation, l.136).",
-  'fleuve.detectionLabel': '{peril} — détection ({skill} {mod})',
+  'fleuve.detectionLabel': '{peril} — détection ({skill} {diff})',
   'fleuve.detectionReussie': 'évité',
   'fleuve.detectionRatee': 'impact !',
   'fleuve.coquePercee': "Coque percée (le bateau coule en {min} min, l.103) — calfatage d'urgence en cours…",
