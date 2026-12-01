@@ -216,7 +216,7 @@ export interface ForcedMarchResult {
   /** Exténué gagnés (0 = a tenu l'allure). */
   gained: number;
   /** Détail du Test pour la ligne de jet (base + mod = cible · d100 · DR). */
-  d: { label: string; base: number; modifier: number; target: number; roll: number; success: boolean; sl: number };
+  d: ReturnType<typeof testDetail>;
 }
 
 const RESISTANCE_DE_MARCHE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
@@ -244,7 +244,7 @@ export function forcedMarchTest(c: Combatant, rng: RNG): ForcedMarchResult | nul
   const base = forcedMarchTarget(c);
   const sujet = { teste: { skill: RESISTANCE_DE_MARCHE.skill }, difficulte: 'intermediaire' } as const;
   const tr = rollTest({ porteur: c.id, teste: sujet.teste }, base, sujet.difficulte, rng);
-  const d = testDetail(refLabel('skills', RESISTANCE_DE_MARCHE.skill), base, tr);
+  const d = testDetail(refLabel('skills', RESISTANCE_DE_MARCHE.skill), base, tr, sujet.difficulte);
   const r = applyForcedMarch(c, tr.success);
   // Test résolu SANS fenêtre (jour de marche) : le journal est sa seule surface.
   const entree: EntreeDuJournal = {

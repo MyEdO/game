@@ -7,6 +7,7 @@ import { FLOW_VERBS } from './flowVerbs';
 import { ligneDeTexte } from '../engine/journal';
 import type { FlowKey } from './flowVerbs';
 import type { Combatant } from '../engine/types';
+import type { RollBreakdown } from '../engine/combat';
 import type { ShipManeuverParticipant } from './pendings';
 import { propulsionDuNavire } from '../engine/shipBuild';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
@@ -28,7 +29,7 @@ const T = 45; // cible de toutes les fixtures
 export const PERDANT = 99; // > cible ET dans la bande d'échec auto (LDB 12 l.28)
 const rate = { roll: 88, target: T, sl: -4, success: false }; // jet RATÉ générique (4 champs)
 const rateTR = { ...rate, isDouble: true };
-const atkDetail = { label: 'Corps à corps', base: T, modifier: 0, target: T, roll: 88, success: false, sl: -4 };
+const atkDetail: RollBreakdown = { label: 'Corps à corps', difficulty: 'intermediaire', base: T, modifier: 0, target: T, roll: 88, success: false, sl: -4 };
 /** Incantation ENNEMIE figée (l'« attaquant » des Tests opposés Contre-sort / Opposition). */
 const ENEMY_CAST = { cast: true, roll: 20, target: 50, sl: 3, isCritical: false, isFumble: false, log: ligneDeTexte('') };
 const atkResult = {

@@ -78,6 +78,11 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     issue: t(e.reussi ? 'wreck.issueSwims' : 'wreck.issueDrowns'),
     nomme: true, dr: false,
   }),
+  dansLeDos: (_c, e) => ({
+    label: stepPrecision(nomDuSujet(e.camp.sujet), t('casc.dansLeDos')),
+    issue: t(e.reussi ? 'casc.autoRowHit' : 'casc.autoRowMiss'),
+    nomme: true, dr: true,
+  }),
   repriseDeControle: (_c, e) => ({
     label: t('tf.repriseDeControle', { name: e.camp.nom ?? '' }),
     issue: t(e.reussi ? 'tf.controleTenu' : 'tf.controlePerdu'),

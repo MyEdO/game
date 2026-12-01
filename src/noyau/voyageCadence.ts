@@ -134,7 +134,7 @@ function dayEntriesFromStep(get: Get, step: CascadeStep): NightEntry[] {
       ...(estJete(res) ? { d: {
         label: part.teste.skill ? refLabel('skills', part.teste.skill) : (part.label ?? actor.label),
         base: part.base, modifier: res.target - part.base, target: res.target, roll: res.roll, success: res.success, sl: res.sl,
-        ...(part.difficulty ? { difficulty: part.difficulty } : {}),
+        difficulty: part.difficulty,
       } } : part.refus ? { issue: [ligneDeTexte(part.refus)] } : {}),
       tone: res.success ? 'reussite' : 'echec',
     })];
