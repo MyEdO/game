@@ -11,6 +11,7 @@ import type { CampaignVessel } from './etat';
 import type { Get, Set } from './flowTypes';
 import { initialNet } from './etat';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { catalogueDuBanc } from './banc.testkit';
 
 /**
  * RECRUTEMENT à quai (#228, escale-hub) — embauche/débarquement salariés (MDG 14 l.293-302).
@@ -25,7 +26,8 @@ function mkStore(vessel: CampaignVessel | null) {
   const log = (msg: EntreeDuJournal | EntreeDuJournal[]) => {
     state = { ...state, journal: [...state.journal.slice(-40), ...[msg].flat()] };
   };
-  const get = (() => ({ ...state, ecrireAuJournal: log })) as unknown as Get;
+  const catalogue = catalogueDuBanc();
+  const get = (() => ({ ...state, catalogue, ecrireAuJournal: log })) as unknown as Get;
   const set = ((patch: Partial<typeof state>) => { state = { ...state, ...patch }; }) as unknown as Set;
   return { get, set, read: () => state };
 }

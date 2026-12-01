@@ -49,6 +49,7 @@ export { canAfford, formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass,
 export { nomDeSource, type DureeDEtat, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
 export { ligneDeTexte, type ContexteDuJet, type EntreeDuJournal, type RecapTone, type SujetDuCamp } from '../engine/journal';
 export { findCargoById } from '../engine/cargo';
+export { strandingPenalty } from '../engine/seaPerils';
 export { stepDetail, stepPrecision } from './rollSeam';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
 export {
@@ -267,7 +268,7 @@ export { documentEnVue, type DocumentEnVue } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { stepInteraction } from './cascade';
 export type { ArmourPoints, Availability, CharKey, Combatant, ConditionInstance, ItemInstance, Main, ModLine } from '../engine/types';
-export { attackTestOf, combatBaseValue, ligneDuCoup, weaponGroupSkillMode, weaponSkillId } from '../engine/combat';
+export { armeDefensiveAUneMain, attackTestOf, combatBaseValue, ligneDuCoup, weaponGroupSkillMode, weaponSkillId } from '../engine/combat';
 export { validTargets } from './targeting';
 export { endTurnArmed } from './endTurnGuard';
 export { quiTientLaMain, withActingSeat } from './netOwnership';

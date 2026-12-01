@@ -70,7 +70,7 @@ import { actorStatus, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux
 import { cibleBrute, probabiliteDeReussite } from '../engine/tests';
 import { restoreFortune } from '../engine/fortune';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
-import { acquisitionPsychoActive, calmeDAcquisition } from '../engine/psychology';
+import { acquisitionPsychoActive, CALME, calmeDAcquisition } from '../engine/psychology';
 import { ouvrirLeTrauma } from './cibleAcquise';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import { contexteDeNaissanceDObjet, itemFromGive, giveTrappingLabel, avecObjet, type TrappingResolver } from '../engine/items';
@@ -122,7 +122,7 @@ import { refusDAmorcerLaBataille } from './massBattleFlow';
 import { refusDuMarchand } from './merchantFlow';
 import { refusDeLaDesignation } from './campagne';
 import { avecSequelles, traumaById, dechirureFractureFicheId, permanentAmputations } from '../engine/trauma';
-import { DAY_PHASES, MINUTES_PER_DAY, dayIndex, minutesUntilNext, scheduleAt, semainesCompletes } from '../engine/clock';
+import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt, semainesCompletes } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rationsDeCale, rationsDuVivre, retirerDuVivre } from '../engine/provisions';
 import { isWeatherWarded, exposureTarget, exposureCoatMods, type ExposureKind } from '../engine/exposure';
@@ -1131,7 +1131,8 @@ function appliquerALEquipage(env: EffectEnv, equipage: PorteurABord, e: EffectOp
     if (o.op !== 'exposeDisease' && o.op !== 'contractDisease') { ecartees++; continue; }
     if (env.get().battle) throw new Error(t('eff.maladieDeLEquipageEnCombat'));
     if (o.op === 'exposeDisease') { expositions = exposerALaMaladie(expositions, o); continue; }
-    contractDiseaseOnce(equipage.porteur, o.disease.id, ctx.rng).forEach((l) => env.get().ecrireAuJournal(ligneDeTexte(l)));
+    contractDiseaseOnce(equipage.porteur, o.disease.id, ctx.rng, undefined, env.get().catalogue)
+      .forEach((l) => env.get().ecrireAuJournal(ligneDeTexte(l)));
     equipage.ecrire();
   }
   if (ecartees) env.get().ecrireAuJournal(ligneDeTexte(t('eff.membreAuHasardMarin')));
@@ -1998,7 +1999,8 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // Pile keyée par id STABLE : re-poser le même id MET À JOUR le texte (et le remonte en tête), sinon
       // AJOUTE en fin (le plus récent = surface HUD). #238 « personne ne lit le journal » → archivé aussi.
       const hasSched = e.afterMinutes != null || e.afterDays != null || e.atDate != null || e.atHour != null || e.atMinute != null;
-      const deadline = hasSched ? scheduleAt(env.get().gameTime, e) : undefined;
+      const { gameTime, catalogue } = env.get();
+      const deadline = hasSched ? scheduleAt(gameTime, e, catalogue) : undefined;
       env.set((s: Jeu) => {
         const rest = s.objectives.filter((o) => o.id !== e.id);
         return { objectives: [...rest, { id: e.id, text: texte, deadline }] };
@@ -2339,26 +2341,29 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   inflictDisease: {
     group: 'Afflictions', label: libelleEffet('inflictDisease'), icon: 'medical/infection',
     make: () => ({ type: 'inflictDisease', disease: diseaseNames()[0] ?? '', heroId: '' }),
-    refusDOuverture: (e, s) => {
+    refusDOuverture: (e, s: Jeu & Partial<CatalogueDeLaPartie>) => {
       const cible = choisirHeros(s, e.heroId);
       if (!cible) return t('eff.aucuneCible');
-      return porteLaMaladie(cible, e.disease) ? t('eff.maladieDejaPortee', { name: nomDe(cible), disease: e.disease }) : null;
+      return porteLaMaladie(cible, e.disease)
+        ? t('eff.maladieDejaPortee', { name: nomDe(cible), disease: refLabelDuCatalogue('maladies', { id: e.disease }, undefined, catalogueDu(s)) })
+        : null;
     },
     apply: (e, env) => {
-      // Maladie (LDB 20) infligée par l'auteur (nourriture avariée, contact infecté…). Incubation/durée
-      // tirées à la contraction ; les symptômes se déclareront au repos. Dédoublonnée par nom.
+      // LDB 20 l.10-14
       const porte = (h: Combatant) => porteLaMaladie(h, e.disease);
       const cible = env.hero(e.heroId);
       if (!cible || porte(cible)) return;
-      const dz = contractDisease(e.disease, battleRng());
+      const { catalogue } = env.get();
+      const dz = contractDisease(e.disease, battleRng(), undefined, catalogue);
       if (!dz) return;
       const whoId = cible.id;
       const who = env.mutateHero(whoId, (h) => (porte(h) ? h : { ...h, diseases: [...(h.diseases ?? []), { ...dz }] }));
       if (who) {
-        const line = ligneDeTexte(t('eff.maladieContractee', { name: nomDe(who), disease: e.disease }));
+        const disease = refLabelDuCatalogue('maladies', { id: e.disease }, undefined, catalogue);
+        const line = ligneDeTexte(t('eff.maladieContractee', { name: nomDe(who), disease }));
         env.get().ecrireAuJournal(line);
         // VISIBLE (le journal seul ne suffit pas) : effet d'AUTEUR → révélation témoin.
-        env.pushReveal({ kind: 'effet', title: t('eff.titreDeMaladie', { disease: e.disease }), lines: [line], subjectId: whoId });
+        env.pushReveal({ kind: 'effet', title: t('eff.titreDeMaladie', { disease }), lines: [line], subjectId: whoId });
       }
     },
   },
@@ -2498,9 +2503,10 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // ADE II 09 l.21
       const cible = env.hero(e.heroId);
       if (!cible) return;
-      const calme = calmeDAcquisition(cible, 'accessible', battleRng());
+      const difficulte: Difficulty = 'accessible';
+      const calme = calmeDAcquisition(cible, difficulte, battleRng());
       if (!calme) return;
-      const line = ligneDeTexte(t(calme.success ? 'eff.ambitionEncaissee' : 'eff.ambitionTraumatisme', { name: nomDe(cible), roll: calme.roll, target: calme.target }));
+      const line: EntreeDuJournal = { sorte: 'jet', camp: { nom: nomDe(cible), sujet: { teste: CALME, difficulte }, roll: calme.roll, cible: calme.target, dr: calme.sl }, reussi: calme.success, contexte: { id: 'ambitionAneantie' } };
       env.get().ecrireAuJournal(line);
       if (calme.success) return;
       env.pushReveal({ kind: 'effet', title: t('eff.titreDAmbition'), lines: [line], subjectId: cible.id });
@@ -2611,10 +2617,11 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     apply: (e, env) => {
       // Saut EN AVANT jusqu'à la prochaine occurrence de la phase/heure visée (le temps ne recule jamais).
       // `phase` ⊕ `hour` (XOR porté par `setTimeSchema`, defs-scenes/effets.ts).
+      const s = env.get();
       const target = e.phase !== undefined
-        ? (DAY_PHASES.find((p) => p.id === e.phase)?.seuil ?? 0)
+        ? ancreDePhase(collectionDuCatalogue('calendarPhases', s.catalogue), e.phase)
         : (e.hour ?? 0) * 60 + (e.minute ?? 0);
-      env.get().avancerLeTemps(minutesUntilNext(env.get().gameTime, target));
+      s.avancerLeTemps(minutesUntilNext(s.gameTime, target));
     },
   },
   delayedEffect: {
@@ -2623,8 +2630,8 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     refusDOuverture: sansRefus,
     apply: (e, env) => {
       // Échéance absolue (minute `gameTime`), résolue par `scheduleAt` (engine/clock — source unique).
-      const now = env.get().gameTime;
-      const executeAt = scheduleAt(now, e);
+      const { gameTime, catalogue } = env.get();
+      const executeAt = scheduleAt(gameTime, e, catalogue);
       env.set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt, flow: e.flow, cancelFlag: e.cancelFlag }] }));
     },
   },
@@ -2673,7 +2680,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           uid: env.get().forgerUnId('navire'),
           vehicleId: e.navire.id,
           ...(e.label?.trim() ? { label: e.label.trim() } : {}), // #230 — nom d'instance (affichage)
-          morale: { score: e.morale ?? moraleBase(), lastMoraleWeek: semainesCompletes(dayIndex(env.get().gameTime)), factors: [] }, // MDG 14 l.143
+          morale: { score: e.morale ?? moraleBase(), lastMoraleWeek: semainesCompletes(dayIndex(env.get().gameTime), env.get().catalogue), factors: [] }, // MDG 14 l.143
           ...(e.hullMax != null ? { wounds: { current: e.hullCurrent ?? e.hullMax, max: e.hullMax } } : {}),
           ...(e.saboteurDR != null ? { saboteurDR: e.saboteurDR } : {}),
           ...(e.waterLitres != null ? { waterLitres: Math.max(0, e.waterLitres) } : {}),
@@ -2916,7 +2923,7 @@ const appliquerLExpositionHydrique: CascadeApplier = (get, _set, step, hero) => 
   if (step.result.success) return { applique: [ligneDeTexte(t('eff.eauSansContagion', { name: nomDe(hero) }))] };
   const cat = get().catalogue;
   const draw = drawWaterDisease(Math.max(0, -step.result.sl), isWounded(hero), battleRng(), cat);
-  const lines = applyContraction(hero, draw.disease, false, battleRng());
+  const lines = applyContraction(hero, draw.disease, false, battleRng(), undefined, cat);
   const rollTxt = draw.modified !== draw.roll ? `${draw.roll} (+${draw.modified - draw.roll} → ${draw.modified})` : String(draw.roll);
   return {
     applique: [

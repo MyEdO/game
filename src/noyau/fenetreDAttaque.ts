@@ -8,6 +8,8 @@
  */
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { catalogueDu } from '../engine/catalogueDu';
 import { FLOWS, refusDAnnulerLAttaque } from './rollFlowSpecs';
 import { composeRollLabel, type RollLabelRef } from './rollSeam';
 import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
@@ -149,7 +151,7 @@ function refDuNomDuJet(attaquant: Combatant, arme: Weapon | undefined, kind: 'me
 }
 
 /** La fenêtre d'attaque ouverte (`pendingAttack`), `null` sans attaque en attente. PUR. */
-export function fenetreDAttaque(s: Jeu): FenetreDAttaque | null {
+export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreDAttaque | null {
   const pa = s.pendingAttack;
   const battle = s.battle;
   if (!pa || !battle) return null;
@@ -197,11 +199,12 @@ export function fenetreDAttaque(s: Jeu): FenetreDAttaque | null {
   // LDB 13 l.135
   const defenseAuTir = !res && tir ? bestRangedDefense(resolveTrapping, attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme), true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible)) : undefined;
   const esquive = defenseDodgeMods(s, cible);
+  const cat = catalogueDu(s);
   const annonce = res
     ? undefined
     : tir
-      ? (defenseAuTir ? previewDefense(cible, { mode: defenseAuTir.mode, parryWeapon: defenseAuTir.parryWeapon, vsWeapon: arme, dodgeMods: esquive }) : undefined)
-      : isInanimate(cible) ? undefined : previewDefense(cible, { vsWeapon: arme, dodgeMods: esquive });
+      ? (defenseAuTir ? previewDefense(cible, { mode: defenseAuTir.mode, parryWeapon: defenseAuTir.parryWeapon, vsWeapon: arme, dodgeMods: esquive }, cat) : undefined)
+      : isInanimate(cible) ? undefined : previewDefense(cible, { vsWeapon: arme, dodgeMods: esquive }, cat);
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
   const inversion = FLOWS.attaque.reverseAvailable(get) ? { apercu: FLOWS.attaque.reversePreview(get) } : null;
   const bloque = apercu && (apercu.blocked || !apercu.inRange) ? t(apercu.blocked ? 'attaque.sansLigneDeVue' : 'attaque.horsDePortee') : null;

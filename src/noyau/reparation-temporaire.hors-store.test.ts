@@ -20,7 +20,7 @@ import { setRule, resetRule, rule } from '../engine/policy';
 import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
-import { DIFFICULTY_LABELS, DIFFICULTY_MODIFIERS, type Combatant, type Difficulty, type SkillInstance } from '../engine/types';
+import { DIFFICULTY_MODIFIERS, type Combatant, type Difficulty, type SkillInstance } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { GenreDeCascade } from './tablesPosees';
@@ -343,7 +343,7 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 7 l.115-
     const breche = percer()?.insert?.find((s) => s.kind === 'fleuveReparationDeBreche');
     expect(breche?.difficulty).toBe('tresDifficile');
     set({ party: [{ ...get().party[0], aiControlled: true }] });
-    expect(lignesDeLApplier(percer()).join(' ')).toContain(`(Métier ${DIFFICULTY_LABELS.tresDifficile})`);
+    expect((percer()?.applique ?? []).filter((e) => e.sorte === 'jet' && e.contexte?.id === 'calfatage').map((e) => e.sorte === 'jet' && 'teste' in e.camp.sujet && e.camp.sujet.difficulte)).toEqual(['tresDifficile']);
   });
 
   it('sur le navire de campagne, le marqueur vit au navire : une nouvelle descente joue encore le Test', () => {

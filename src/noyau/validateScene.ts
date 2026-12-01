@@ -253,7 +253,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
       // compris (#360), chacun sous un id unique (#4277).
       const sceneDuLieu = project.find((sc) => sc.id === p.scene.id);
       // L'offre de repos d'un lieu à hébergement a UN porteur, l'établissement (`PlaceService.rest`), jamais sa scène. #4277
-      const hebergement = (p.services ?? []).find(estUnHebergement);
+      const hebergement = (p.services ?? []).find((s) => estUnHebergement(s, cat));
       if (sceneDuLieu && hebergement) {
         const nom = hebergement.label ?? hebergement.id;
         const addScene = (message: string) => out.push({ level: 'error', sceneId: sceneDuLieu.id, scope: 'scene', refId: sceneDuLieu.id, message });
@@ -262,7 +262,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
         if ((sceneDuLieu.restZones ?? []).some((z) => z.quality)) addScene(`Scène « ${sceneDuLieu.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : la qualité du repos se règle sur l’établissement, retire-la des zones de repos`);
         if (sceneAubergeOffer(sceneDuLieu)) addScene(`Scène « ${sceneDuLieu.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : l’auberge est celle de l’établissement, retire-la de la scène`);
       }
-      const resolus = placeServices(p, sceneDuLieu);
+      const resolus = placeServices(p, sceneDuLieu, cat);
       if (colonneDeDisponibiliteDuMarchand(undefined, p) === undefined)
         for (const svc of resolus)
           if (svc.merchantArchetype !== undefined) addWm(p.id, `Lieu « ${p.label} » → l’échoppe « ${svc.label} » ouvre un marchand, mais le lieu n’a pas de Taille : pose-lui une Taille`);

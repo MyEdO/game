@@ -19,6 +19,9 @@ import { evalCondition, walkFlow } from './flowCore';
 import { conditionLockCtx } from './actorView';
 import { tickRound, type Duration } from './duration';
 import { conditionIds, conditionLabel, findConditionById, findPsychologyById, findSpellById, refLabel, skills } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { indexParId } from '../data/versionDataset';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema, type GatingDeStatut } from '../data/schemas/grammaire/valeurs';
@@ -78,9 +81,9 @@ export const stacks = (c: Combatant, name: string) => { etatExige(name); return 
  *  *Inconscient* ne se cumule pas – soit vous êtes *Inconscient*, soit vous ne l'êtes pas. »), l.37
  *  (À Terre), l.137 (Surpris). SOURCE UNIQUE du plafond, lue par la pose NATIVE (`addCondition`) comme
  *  par la réconciliation des États DÉRIVÉS : deux causes, un seul pion. */
-export function etatNonCumulable(id: string): boolean {
-  etatExige(id);
-  return findConditionById(id)?.nonCumulable === true;
+export function etatNonCumulable(id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  etatExige(id, cat);
+  return entreeDe('etats', id, cat)?.nonCumulable === true;
 }
 
 /** Marqueurs NARRATIFS hors LDB 16 (PAS des États `etats.json`, cf. `data-wellformed.test`) : Pétrifié
@@ -97,13 +100,13 @@ const marqueurParId = indexParId('etats', NARRATIVE_MARKERS);
  *  (`NARRATIVE_MARKERS`), `undefined` hors des deux. SOURCE UNIQUE du jeu d'ids d'État connus : le
  *  prédicat d'une frontière (`!!etatConnu(id)` : console `devtools.condition`), la sévérité (`conditionSeverity`) et l'icone
  *  (`gameIso/effectIcons.conditionMeta`) le composent. */
-export function etatConnu(id: string): { label: string; severity?: number; icon?: IconId } | undefined {
-  return findConditionById(id) ?? marqueurParId(id);
+export function etatConnu(id: string, cat?: Catalogue): { label: string; severity?: number; icon?: IconId } | undefined {
+  return (cat === undefined ? findConditionById(id) : entreeDe('etats', id, cat)) ?? marqueurParId(id);
 }
 
 /** L'État `id` que `etatConnu` résout ; un id hors des deux LÈVE (#1463 LD.1, #2995). */
-export function etatExige(id: string): { label: string; severity?: number; icon?: IconId } {
-  const etat = etatConnu(id);
+export function etatExige(id: string, cat?: Catalogue): { label: string; severity?: number; icon?: IconId } {
+  const etat = etatConnu(id, cat);
   if (!etat) throw new Error(t('etats.inconnu', { id }));
   return etat;
 }
@@ -175,8 +178,8 @@ export function recoveredStacks(dr: number, stacks: number, success: boolean): n
  *  RIEN : la pose PREND POSSESSION du pion déjà là (la contribution DÉRIVÉE tombe à 0, le marquage —
  *  la source affichée — reste), de sorte que le fait passif qui retombe n'emporte plus le pion de
  *  l'autre cause. */
-function empileSurPionExistant(existing: ConditionInstance, value: number): void {
-  if (!etatNonCumulable(existing.id)) { existing.value += value; return; }
+function empileSurPionExistant(existing: ConditionInstance, value: number, cat: Catalogue): void {
+  if (!etatNonCumulable(existing.id, cat)) { existing.value += value; return; }
   if (existing.derivedFrom) existing.derivedFrom = { ...existing.derivedFrom, stacks: 0 };
 }
 
@@ -189,9 +192,9 @@ export function appliquerMortSubite(target: Combatant, log: EntreeDuJournal[]): 
 
 /** La Difficulté du Test qui retire l'État `id` quand sa pose n'en dicte aucune : le défaut de son Test
  *  `argDifficulty` (`etats.json`). LDB 16 l.70 ; LDB 85 l.425 */
-function difficulteParDefaut(id: string): Difficulty | undefined {
+function difficulteParDefaut(id: string, cat: Catalogue): Difficulty | undefined {
   let defaut: Difficulty | undefined;
-  for (const e of findConditionById(id)?.effects ?? []) {
+  for (const e of entreeDe('etats', id, cat)?.effects ?? []) {
     // lecture déclarée : la Difficulté authorée est le défaut de l'argument d'instance (`argDifficulty`)
     walkFlow(e.flow, (n) => { if (!defaut && n.kind === 'test' && n.test.argDifficulty) defaut = n.test.difficulty; });
   }
@@ -200,8 +203,8 @@ function difficulteParDefaut(id: string): Difficulty | undefined {
 
 /** Des poisons de Difficultés différentes : l'État garde la plus dure, une pose sans Difficulté valant le
  *  défaut de son Test (`difficulteParDefaut`). LDB 16 l.70 ; #3060 */
-function durcirDifficulte(existing: ConditionInstance, difficulte: Difficulty | undefined): void {
-  const defaut = difficulteParDefaut(existing.id);
+function durcirDifficulte(existing: ConditionInstance, difficulte: Difficulty | undefined, cat: Catalogue): void {
+  const defaut = difficulteParDefaut(existing.id, cat);
   const rang = (d: Difficulty | undefined) => { const eff = d ?? defaut; return eff ? DIFFICULTY_LADDER.indexOf(eff) : -1; };
   if (rang(difficulte) <= rang(existing.difficulte)) return;
   if (difficulte) existing.difficulte = difficulte;
@@ -211,18 +214,18 @@ function durcirDifficulte(existing: ConditionInstance, difficulte: Difficulty | 
 type PoseDEtat = Pick<ConditionInstance, 'escapeStrength' | 'escapeThreshold' | 'entangleOnFail' | 'struggleDamage' | 'difficulte' | 'derivedFrom'> & ConditionLocks;
 type DureeDEtat = { roundsLeft: number } | { untilTime: number } | { finDeRencontre: true };
 
-function poserEtat(c: Combatant, id: string, value: number, pose: PoseDEtat, duree?: DureeDEtat): void {
-  etatExige(id);
+function poserEtat(c: Combatant, id: string, value: number, pose: PoseDEtat, duree: DureeDEtat | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): void {
+  etatExige(id, cat);
   if (!groupAdvantage()) c.advantage = 0; // LDB 16 l.7
   const { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, lockedUntil, unlockBy, difficulte, derivedFrom } = pose;
   const existing = c.conditions.find((x) => x.id === id);
   if (existing) {
-    empileSurPionExistant(existing, value);
+    empileSurPionExistant(existing, value, cat);
     if (escapeStrength != null) existing.escapeStrength = Math.max(existing.escapeStrength ?? 0, escapeStrength);
     if (escapeThreshold != null) existing.escapeThreshold = Math.max(existing.escapeThreshold ?? 0, escapeThreshold);
     if (entangleOnFail) existing.entangleOnFail = true;
     if (struggleDamage != null) existing.struggleDamage = Math.max(existing.struggleDamage ?? 0, struggleDamage);
-    durcirDifficulte(existing, difficulte);
+    durcirDifficulte(existing, difficulte, cat);
     if (lockedUntil != null) existing.lockedUntil = lockedUntil;
     if (unlockBy != null) existing.unlockBy = unlockBy;
     if (derivedFrom) existing.derivedFrom = derivedFrom;
@@ -232,7 +235,7 @@ function poserEtat(c: Combatant, id: string, value: number, pose: PoseDEtat, dur
     else if ('untilTime' in duree && existing.untilTime != null) existing.untilTime = Math.max(existing.untilTime, duree.untilTime);
   } else {
     c.conditions.push({
-      id, value: etatNonCumulable(id) ? Math.min(1, value) : value, ...duree,
+      id, value: etatNonCumulable(id, cat) ? Math.min(1, value) : value, ...duree,
       ...(escapeStrength != null ? { escapeStrength } : {}),
       ...(escapeThreshold != null ? { escapeThreshold } : {}),
       ...(entangleOnFail ? { entangleOnFail } : {}),
@@ -246,8 +249,20 @@ function poserEtat(c: Combatant, id: string, value: number, pose: PoseDEtat, dur
   onConditionGained?.(c, id);
 }
 
-export function addCondition(c: Combatant, name: string, value = 1, escapeStrength?: number, escapeThreshold?: number, entangleOnFail?: boolean, struggleDamage?: number, locks?: ConditionLocks, difficulte?: Difficulty, finDeRencontre?: true): void {
-  poserEtat(c, name, value, { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, ...locks, difficulte }, finDeRencontre ? { finDeRencontre } : undefined);
+export function addCondition(
+  c: Combatant,
+  name: string,
+  value = 1,
+  escapeStrength: number | undefined = undefined,
+  escapeThreshold: number | undefined = undefined,
+  entangleOnFail: boolean | undefined = undefined,
+  struggleDamage: number | undefined = undefined,
+  locks: ConditionLocks | undefined = undefined,
+  difficulte: Difficulty | undefined = undefined,
+  finDeRencontre: true | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): void {
+  poserEtat(c, name, value, { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, ...locks, difficulte }, finDeRencontre ? { finDeRencontre } : undefined, cat);
 }
 
 export function addTimedCondition(c: Combatant, name: string, value: number, rounds: number, escapeStrength?: number, escapeThreshold?: number, entangleOnFail?: boolean, struggleDamage?: number, difficulte?: Difficulty): void {
@@ -265,8 +280,8 @@ export function addClockCondition(c: Combatant, name: string, value: number, unt
  *    son origine — À Terre à 0 Blessure, LDB 18 l.15.
  *  Le prédicat s'évalue contre la vue du porteur (`conditionLockCtx`) ; les sujets hors de cette vue sont
  *  refusés AU PARSE. Tant qu'un verrou tient, `removeCondition` est inerte sur cet État. */
-export function isConditionLocked(inst: ConditionInstance, c: Combatant): boolean {
-  return raisonVerrouEtat(inst, c) !== undefined;
+export function isConditionLocked(inst: ConditionInstance, c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return raisonVerrouEtat(inst, c, cat) !== undefined;
 }
 
 /** POURQUOI cet État ne se lève pas maintenant — la raison DU VERROU QUI TIENT, `undefined` si aucun.
@@ -274,10 +289,10 @@ export function isConditionLocked(inst: ConditionInstance, c: Combatant): boolea
  *  (`unlockBy`), le prédicat posé par le Critique (`lockedUntil` d'instance), puis celui du TYPE
  *  (`EtatData.lockedUntil`, dont la raison est la donnée `lockedReason`). `isConditionLocked` lit ce
  *  même verdict : une seule évaluation, jamais deux copies du OU. */
-export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant): string | undefined {
+export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   const acte = acteQuiLeve(inst);
   if (acte != null) return t(inst.unlockBy == null ? 'cond.lockedJusquALaFinDeLaRencontre' : 'cond.lockedByAct', { acte: libelleDeValeur(acteDeDeverrouillageSchema, acte) });
-  const type = findConditionById(inst.id);
+  const type = entreeDe('etats', inst.id, cat);
   if (!inst.lockedUntil && !type?.lockedUntil) return undefined; // aucun prédicat : rien à projeter
   const vue = conditionLockCtx(c);
   if (inst.lockedUntil && !evalCondition(inst.lockedUntil, vue)) return t('cond.locked');
@@ -317,7 +332,9 @@ export function aUnVerrouLevePar(c: Combatant, act: import('./types').ConditionU
 /** Applique un acte de soin `act` : RETIRE tout État dont le verrou `unlockBy` est levé par cet acte (LDB 18 :
  *  « ne peut être retiré QUE par [acte] » ⇒ l'acte est ce qui le soigne). SOURCE UNIQUE appelée à chaque point
  *  de soin (`receiveMedicalAid`/soin magique → medicalAid/magic ; fin de Chirurgie → surgery). Pur ; renvoie le journal. */
-export function releaseConditionLocks(c: Combatant, act: import('./types').ConditionUnlock): Applique {
+export function releaseConditionLocks(
+  c: Combatant, act: import('./types').ConditionUnlock, cat: Catalogue = catalogueDuProcessus(),
+): Applique {
   const sortie: Applique = [];
   for (const inst of [...c.conditions]) {
     const acte = acteQuiLeve(inst);
@@ -326,7 +343,7 @@ export function releaseConditionLocks(c: Combatant, act: import('./types').Condi
     delete inst.finDeRencontre;
     const avant = inst.value;
     const consequences: Applique = [];
-    removeCondition(c, inst.id, avant, consequences); // l'acte SOIGNE l'État (LDB 18 : retiré par cet acte)
+    removeCondition(c, inst.id, avant, consequences, cat); // LDB 18 l.53, l.308-311
     const apres = c.conditions.find((x) => x.id === inst.id)?.value ?? 0;
     sortie.push(entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: inst.id, valeur: apres - avant, verrouLeve: true }));
     sortie.push(...consequences);
@@ -350,22 +367,22 @@ export function hasSurgeryLockedCondition(c: Combatant): boolean {
  */
 /** Pions de l'État `name` qu'un retrait peut ôter à `c` : aucun si l'État est absent ou verrouillé (LDB 18),
  *  hors pions qu'un canal passif porte ; tous par sa source (`parSaSource`). */
-export function pionsRetirables(c: Combatant, name: string, parSaSource = false): number {
-  etatExige(name);
+export function pionsRetirables(c: Combatant, name: string, parSaSource = false, cat: Catalogue = catalogueDuProcessus()): number {
+  etatExige(name, cat);
   const existing = c.conditions.find((x) => x.id === name);
-  if (!existing || (!parSaSource && isConditionLocked(existing, c))) return 0;
+  if (!existing || (!parSaSource && isConditionLocked(existing, c, cat))) return 0;
   return Math.max(0, existing.value - (parSaSource ? 0 : existing.derivedFrom?.stacks ?? 0));
 }
 
-function retireEtat(c: Combatant, name: string, value: number, parSaSource: boolean, a: Applique): void {
+function retireEtat(c: Combatant, name: string, value: number, parSaSource: boolean, a: Applique, cat: Catalogue): void {
   const existing = c.conditions.find((x) => x.id === name);
-  const n = Math.min(value, pionsRetirables(c, name, parSaSource));
+  const n = Math.min(value, pionsRetirables(c, name, parSaSource, cat));
   if (!existing || n <= 0) return;
   existing.value -= n;
   if (existing.value <= 0) {
     const avant = new Set(c.conditions.map((x) => x.id));
     c.conditions = c.conditions.filter((x) => x.id !== name);
-    sortirEtats(c, [name], avant, () => true, a);
+    sortirEtats(c, [name], avant, () => true, a, cat);
   }
   // POINT UNIQUE de retrait d'État → une Blessure critique dont tous les États associés sont tombés
   // est GUÉRIE (LDB 18 l.304) : octroie la cicatrice post-guérison (Blessure spectaculaire / Nez cassé, l.61/72).
@@ -374,28 +391,28 @@ function retireEtat(c: Combatant, name: string, value: number, parSaSource: bool
 
 /** Les États que la sortie de `id` pose à un porteur qui portait `portes` juste avant : `EtatData.aLaSortie`, hors
  *  la pose dont l'`unlessCondition` est portée. #4993 */
-function posesDeSortie(id: string, portes: ReadonlySet<string>): string[] {
-  return (findConditionById(id)?.aLaSortie ?? []).flatMap((o) => (o.op === 'condition' && !(o.unlessCondition && portes.has(o.unlessCondition.id)) ? [o.id.id] : []));
+function posesDeSortie(id: string, portes: ReadonlySet<string>, cat: Catalogue): string[] {
+  return (entreeDe('etats', id, cat)?.aLaSortie ?? []).flatMap((o) => (o.op === 'condition' && !(o.unlessCondition && portes.has(o.unlessCondition.id)) ? [o.id.id] : []));
 }
 
 /** LA SORTIE des États `ids`, dont la dernière instance vient de quitter `c`, qui portait `portesAvant` : la
  *  conséquence que chacun déclare (`posesDeSortie`) est posée, chaque pose émise dans `a`, hors celle que `garde`
  *  refuse au porteur. LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 07 l.11. */
-function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: ReadonlySet<string>, garde: (x: ConditionInstance) => boolean, a: Applique): void {
+function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: ReadonlySet<string>, garde: (x: ConditionInstance) => boolean, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   for (const id of ids) {
     // Main ensanglantée (AA 07 l.117) : les gates de main (op `handGate`) durent « tant que vous êtes sous
     // l'effet de cet État ».
     if (id === COND.hemorragique) delete c.handGates;
-    for (const pose of posesDeSortie(id, portesAvant)) {
+    for (const pose of posesDeSortie(id, portesAvant, cat)) {
       if (!garde({ id: pose, value: 1 })) continue;
-      for (const f of faitsDesPoses(c, [pose], () => addCondition(c, pose))) a.push(entreeDeFait(c, f));
+      for (const f of faitsDesPoses(c, [pose], () => poserEtat(c, pose, 1, {}, undefined, cat))) a.push(entreeDeFait(c, f));
     }
   }
 }
 
 /** Retire `value` pions de l'État `name` ; la sortie de sa dernière instance est émise dans `a` (`sortirEtats`). */
-export function removeCondition(c: Combatant, name: string, value: number, a: Applique): void {
-  retireEtat(c, name, value, false, a);
+export function removeCondition(c: Combatant, name: string, value: number, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
+  retireEtat(c, name, value, false, a, cat);
 }
 
 /** PURGE : retire de `c` toute instance d'État que `pred` désigne, verrou compris, par la même sortie que
@@ -510,20 +527,20 @@ const reconciliationEnCours = new WeakSet<Combatant>();
  * IDEMPOTENTE : rejouée sans changement du fait source, elle n'écrit rien et rend un journal vide.
  * Mute `c`, renvoie le journal et ses faits.
  */
-export function syncDerivedConditions(c: Combatant): Applique {
+export function syncDerivedConditions(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Applique {
   if (reconciliationEnCours.has(c)) return [];
   reconciliationEnCours.add(c);
   try {
-    return reconcilierEtatsDerives(c);
+    return reconcilierEtatsDerives(c, cat);
   } finally {
     reconciliationEnCours.delete(c);
   }
 }
 
-function reconcilierEtatsDerives(c: Combatant): Applique {
+function reconcilierEtatsDerives(c: Combatant, cat: Catalogue): Applique {
   // `rounds` : le reste du porteur le plus long, `null` dès qu'un porteur ne dure pas en Rounds.
   const cible = new Map<string, { stacks: number; src?: CodexTarget; rounds: number | null }>();
-  for (const m of passiveMods(c)) {
+  for (const m of passiveMods(c, cat)) {
     if (m.op.op !== 'condition') continue;
     const n = typeof m.op.value === 'number' ? m.op.value : 1;
     const r = m.duration?.scale === 'rounds' ? m.duration.left : null;
@@ -545,7 +562,7 @@ function reconcilierEtatsDerives(c: Combatant): Applique {
     // donc qu'un — et AUCUN si un pion NATIF (KO à 0 PB) occupe déjà la place : les deux causes
     // partagent le pion, chacune le tient à son tour sans jamais en ajouter un second.
     let cibleN = voulu?.stacks ?? 0;
-    if (cibleN > 0 && etatNonCumulable(id)) cibleN = (inst?.value ?? 0) - porteN > 0 ? 0 : 1;
+    if (cibleN > 0 && etatNonCumulable(id, cat)) cibleN = (inst?.value ?? 0) - porteN > 0 ? 0 : 1;
     if (cibleN === porteN) {
       // Rien à poser ni à retirer, mais le MARQUAGE dit qui porte le fait : le pion natif partagé
       // reste nommé par le fait tant qu'il dure, et redevient anonyme quand le fait cesse.
@@ -559,14 +576,14 @@ function reconcilierEtatsDerives(c: Combatant): Applique {
     const fait = { genre: 'etat', cible: c.id, camp: campOf(c), id, porte: src ? { src } : {} } as const;
     if (cibleN > porteN) {
       c.conditions = portees; // la liste EXISTE dès qu'on y pose (porteur forgé sans `conditions`)
-      poserEtat(c, id, cibleN - porteN, { derivedFrom: { stacks: cibleN, ...(src ? { src } : {}) } });
+      poserEtat(c, id, cibleN - porteN, { derivedFrom: { stacks: cibleN, ...(src ? { src } : {}) } }, undefined, cat);
       // #4948
       const r = voulu?.rounds;
       sortie.push(entreeDeFait(c, { ...fait, valeur: cibleN - porteN, ...(r != null ? { duree: { rounds: r } } : {}) }));
       continue;
     }
     const consequences: Applique = [];
-    retireEtat(c, id, porteN - cibleN, true, consequences); // la réconciliation EST la source du pion marqué : rien ne l'arrête
+    retireEtat(c, id, porteN - cibleN, true, consequences, cat); // la réconciliation EST la source du pion marqué : rien ne l'arrête
     const apres = c.conditions.find((x) => x.id === id);
     if (apres) apres.derivedFrom = cibleN > 0 ? { stacks: cibleN, ...(src ? { src } : {}) } : undefined;
     sortie.push(entreeDeFait(c, { ...fait, valeur: cibleN - porteN }));
@@ -601,17 +618,17 @@ function effectGlobalTestMod(e: ActiveEffect): number {
  *  entre eux (LDB 46 l.119) et une même Prière (LDB 40 l.19) gardent meilleur bonus et pire pénalité
  *  (`retenirParPool`) ; le reste se somme (LDB 14 l.95). Hors du pool des États (LDB 16 l.13) et
  *  du gate `ignoreStatePenalties`. */
-function effectGlobalTestLines(c: Combatant): ModLine[] {
-  const lignes: (ModLine & { pool?: string })[] = (c.activeEffects ?? []).map((e) => ({ label: e.label, value: effectGlobalTestMod(e), famille: 'jet', ref: effectRef(e), pool: effectPool(e) }));
+function effectGlobalTestLines(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
+  const lignes: (ModLine & { pool?: string })[] = (c.activeEffects ?? []).map((e) => ({ label: e.label, value: effectGlobalTestMod(e), famille: 'jet', ref: effectRef(e), pool: effectPool(e, cat) }));
   return retenirParPool(lignes).map(({ pool: _pool, ...ligne }) => ligne);
 }
 
 /** Les `testMod` portés par les États du combattant (kind `etat`), déjà ×pions (perStack) par le
  *  collecteur, AVEC l'identité Codex de l'État/état psy qui les porte (`PassiveMod.src`). Lus en
  *  « PIRE seul » par combatTestPenaltyParts/testStatePenalty (non-cumul, LDB 16 l.13). */
-function etatTestMods(c: Combatant): { op: Extract<GameOp, { op: 'testMod' }>; src?: CodexTarget }[] {
+function etatTestMods(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { op: Extract<GameOp, { op: 'testMod' }>; src?: CodexTarget }[] {
   const out: { op: Extract<GameOp, { op: 'testMod' }>; src?: CodexTarget }[] = [];
-  for (const m of passiveMods(c)) if (m.kind === 'etat' && m.op.op === 'testMod') out.push({ op: m.op, src: m.src });
+  for (const m of passiveMods(c, cat)) if (m.kind === 'etat' && m.op.op === 'testMod') out.push({ op: m.op, src: m.src });
   return out;
 }
 
@@ -649,8 +666,8 @@ function poolWinner(cand: PoolCandidate[]): PoolCandidate | undefined {
  *  entité identifiable : l'aura PROJETÉE par un tiers (`Combatant.auraMods`, dont le hook d'arène ne
  *  propage pas toujours le trait émetteur) — « Aura » y est un nom de famille assumé, verrouillé par
  *  `etat-test-penalty.test.ts`. Ajouter une famille ici = un ARBITRAGE, pas un défaut technique. */
-function srcLabel(src: CodexTarget | undefined, nature: string): string {
-  return src ? refLabel(src.category, { id: src.id }) : nature;
+function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue = catalogueDuProcessus()): string {
+  return src ? libelleDeRef(src.category, { id: src.id }, undefined, cat) : nature;
 }
 
 // Le convertisseur UNIQUE `PassiveMod` → composante nommée (`passivePartLine`) vit dans `trauma.ts`,
@@ -769,13 +786,13 @@ export function activeCharTestMod(c: Combatant, ck: import('./types').CharKey, c
  * Magnitudes/portées en DONNÉES (`etats.json` passive `testMod` : `movementOnly`/`sense`/`diseases`/
  * `exceptSkills`), portées lues contre le CONTEXTE du Test (`etatScopeApplies`).
  */
-export function testStatePenaltyParts(c: Combatant, skill?: string, ctx: Omit<EtatTestCtx, 'skill'> = {}): ModLine[] {
+export function testStatePenaltyParts(c: Combatant, skill: string | undefined = undefined, ctx: Omit<EtatTestCtx, 'skill'> = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   const out: ModLine[] = [];
   let cand: PoolCandidate[] = [];
   // Endurance de l'anachorète (LDB 42) : aucune pénalité d'État pour la durée (les modificateurs de
   // Sort/symptôme restent). Pas d'État du tout : rien à mettre au pool non plus.
   if (c.conditions?.length && !hasActiveFlag(c, 'ignoreStatePenalties')) {
-    for (const m of etatTestMods(c)) {
+    for (const m of etatTestMods(c, cat)) {
       if (m.op.movementOnly && !impliqueDeplacement({ ...ctx, skill })) continue; // LDB 16 l.35, l.64
       if (!etatScopeApplies(m.op, { ...ctx, skill })) continue;
       if (m.op.exceptSkills?.some((r) => r.id === skill)) continue; // LDB 16 l.52
@@ -784,19 +801,19 @@ export function testStatePenaltyParts(c: Combatant, skill?: string, ctx: Omit<Et
     cand = dropWorst(cand, ignoredStatesCount(c)); // « peut ignorer un État » (MDG 09 l.244)
   }
   const best = poolWinner(cand);
-  if (best?.amount) out.push({ label: srcLabel(best.src, best.nature), value: best.amount, famille: 'jet', ref: best.src });
-  out.push(...effectGlobalTestLines(c));
-  for (const m of passiveGlobalTestParts(c)) {
+  if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
+  out.push(...effectGlobalTestLines(c, cat));
+  for (const m of passiveGlobalTestParts(c, cat)) {
     const { amount } = m.op as Extract<GameOp, { op: 'testMod' }>;
-    if (amount) out.push(passivePartLine(m, amount)); // nommé par le SYMPTÔME émetteur (`src`), jamais « Symptôme »
+    if (amount) out.push(passivePartLine(m, amount, cat)); // nommé par le SYMPTÔME émetteur (`src`), jamais « Symptôme »
   }
   return out;
 }
 
 /** Σ de `testStatePenaltyParts` — la VALEUR que roule `testValue` (l'affichage et le jet ne peuvent
  *  pas diverger : ils lisent les mêmes composantes), miroir de `combatTestPenalty`. */
-export function testStatePenalty(c: Combatant, skill?: string, ctx: Omit<EtatTestCtx, 'skill'> = {}): number {
-  return testStatePenaltyParts(c, skill, ctx).reduce((s, p) => s + p.value, 0);
+export function testStatePenalty(c: Combatant, skill: string | undefined = undefined, ctx: Omit<EtatTestCtx, 'skill'> = {}, cat: Catalogue = catalogueDuProcessus()): number {
+  return testStatePenaltyParts(c, skill, ctx, cat).reduce((s, p) => s + p.value, 0);
 }
 
 /**
@@ -967,7 +984,7 @@ export function effetActif(c: Pick<Combatant, 'activeEffects'>, effectId: string
  *  Un effet retiré emporte les États qu'il PORTAIT (`ActiveEffect.passive`, #1695, LDB 48 l.495) : la
  *  réconciliation clôt donc CE point unique, jamais chaque appelant. `recueil` reçoit ce qu'elle dit,
  *  lignes et faits — un appelant qui n'a pas de journal l'omet (l'État part quand même). */
-export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boolean, recueil?: Applique): ActiveEffect[] {
+export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boolean, recueil: Applique | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ActiveEffect[] {
   if (!c.activeEffects?.length) return [];
   const removed = c.activeEffects.filter(pred);
   if (!removed.length) return [];
@@ -980,9 +997,9 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   dropExpiredGrantedPsych(c, removed); // Traits psy accordés (op grantPsychTrait à durée) retirés APRÈS la restitution : un Trait échu pendant une suspension n'est pas rendu
   // États PORTÉS par l'effet (#1695) : ils partent au MÊME geste. IDEMPOTENTE. La réconciliation est
   // INCONDITIONNELLE — un `log?.push(...sync())` l'aurait court-circuitée chez tout appelant sans journal.
-  const portes = syncDerivedConditions(c);
+  const portes = syncDerivedConditions(c, cat);
   if (recueil) recueil.push(...portes);
-  c.wounds = blessuresReconciliees(c);
+  c.wounds = blessuresReconciliees(c, cat);
   return removed;
 }
 
@@ -1107,19 +1124,16 @@ export function tickDurations(c: Combatant): EntreeDuJournal[] {
 /** Ce que teste la nuit d'un Personnage aux Cauchemars. LDB 21 l.95 */
 export const TEST_DES_CAUCHEMARS: TestDesigne = { skill: { id: 'calme' } };
 
-/**
- * Cauchemars (trauma psychologique, LDB 21 l.95) : chaque nuit, un Personnage marqué effectue un
- * Test de **Calme Facile (+40)** ; sur un échec, il est en proie à de terribles cauchemars et gagne
- * un État **Exténué**. Pur ; mute `c`, renvoie le journal.
- *
- * `calme` = la valeur de la PORTE (`testValue(c, TEST_DES_CAUCHEMARS)`), passée par l'appelant : `testValue` vit
- * dans `skills.ts`, qui importe CE module — le cycle interdit de la lire ici (#1657 B3-3).
- */
-export function nightmareCheck(c: Combatant, calme: number, rng: RNG, out?: { base: number; result: TestResult }[]): string[] {
-  const res = rollTest({ porteur: c.id, teste: TEST_DES_CAUCHEMARS }, calme, 'facile', rng); // Calme Facile (+40), palier canonique
+/** LDB 21 l.95 */
+export function nightmareCheck(
+  c: Combatant, calme: number, rng: RNG,
+  out: { base: number; result: TestResult }[] | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): string[] {
+  const res = rollTest({ porteur: c.id, teste: TEST_DES_CAUCHEMARS }, calme, 'facile', rng);
   out?.push({ base: calme, result: res });
   if (res.success) return [t('cond.nightmareNone', { name: nomDe(c) })];
-  addCondition(c, COND.extenue);
+  poserEtat(c, COND.extenue, 1, {}, undefined, cat);
   return [t('cond.nightmare', { name: nomDe(c) })];
 }
 
@@ -1237,10 +1251,10 @@ export function faitsDesPoses(c: Combatant, ids: readonly ConditionId[], poser: 
 
 /** Reprendre connaissance (LDB 18 l.15) : retire l'Inconscient, sauf verrou (LDB 16 l.105). Vrai si le porteur
  *  s'est réveillé. SOURCE UNIQUE du réveil par les PB (soin `applyHealWounds`, repos `restDay`). */
-export function reprendreConnaissance(c: Combatant, a: Applique): boolean {
+export function reprendreConnaissance(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): boolean {
   const inc = c.conditions.find((x) => x.id === COND.inconscient);
-  if (!inc || isConditionLocked(inc, c)) return false;
-  removeCondition(c, COND.inconscient, inc.value, a);
+  if (!inc || isConditionLocked(inc, c, cat)) return false;
+  removeCondition(c, COND.inconscient, inc.value, a, cat);
   return true;
 }
 

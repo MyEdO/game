@@ -6,6 +6,7 @@
 import type { IdDEtablissement } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { lieuDuGroupe, placeServices, refusDAcces, type MapPlace, type PlacePoi, type ResolvedPlaceService, type ServiceDHebergement } from './worldMap';
@@ -15,6 +16,7 @@ import { refuserGeste } from './refusVisible';
 import { fenetreDuJeu } from './combatAuto';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
+import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
 
 /** Le groupe arrive au lieu `to` au bout d'un trajet : il s'y tient, son écran tient la main. */
@@ -27,9 +29,9 @@ export const quitterLeLieu = { lieu: null, lieuOuvert: false, enSceneDepuis: nul
 
 /** Les services du lieu où se tient le groupe (`placeServices`, à l'offre de repos de la scène du lieu) ; aucun hors de
  *  tout lieu. */
-export function servicesDuLieu(s: Pick<Jeu, 'lieu' | 'worldMap'>): ResolvedPlaceService[] {
+export function servicesDuLieu(s: Pick<Jeu, 'lieu' | 'worldMap'> & Partial<CatalogueDeLaPartie>): ResolvedPlaceService[] {
   const ici = lieuDuGroupe(s);
-  return ici ? placeServices(ici, sceneDuRegistre(ici.scene.id)) : [];
+  return ici ? placeServices(ici, sceneDuRegistre(ici.scene.id), catalogueDu(s)) : [];
 }
 
 /** La raison de la fermeture du service `svc` du lieu (son accès réservé, `refusDAcces`), ou `null` : il est ouvert. */
@@ -55,13 +57,13 @@ export function refuserLeServiceFerme(get: Get, set: Set, id: string | undefined
 export type Echoppe = ResolvedPlaceService & { id: IdDEtablissement; merchantArchetype: string };
 
 /** Les échoppes du lieu où se tient le groupe : ce qu'ouvre `ouvrirLaBoutique`. */
-export function echoppesDuLieu(s: Pick<Jeu, 'lieu' | 'worldMap'>): Echoppe[] {
+export function echoppesDuLieu(s: Pick<Jeu, 'lieu' | 'worldMap'> & Partial<CatalogueDeLaPartie>): Echoppe[] {
   return servicesDuLieu(s).filter((svc): svc is Echoppe => svc.merchantArchetype !== undefined);
 }
 
 /** Les établissements d'hébergement du lieu où se tient le groupe : où `ouvrirLeRepos` et `recueillirLesRumeurs` se
  *  jouent. */
-export function hebergementsDuLieu(s: Pick<Jeu, 'lieu' | 'worldMap'>): ServiceDHebergement[] {
+export function hebergementsDuLieu(s: Pick<Jeu, 'lieu' | 'worldMap'> & Partial<CatalogueDeLaPartie>): ServiceDHebergement[] {
   return servicesDuLieu(s).filter((svc): svc is ServiceDHebergement => svc.category === 'auberge');
 }
 

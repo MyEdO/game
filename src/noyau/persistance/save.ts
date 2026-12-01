@@ -75,7 +75,7 @@ export type DonneesDeSave = Omit<EtatDeJeu, keyof typeof HORS_SAVE>;
  *  JSON, et l'état de son tirage (`battleRng`). */
 export function snapshotSave(etat: EtatDeJeu, savedAt: string, rules: Readonly<Record<string, RuleValue>> = {}): SaveGame {
   const data: Record<string, unknown> = {};
-  for (const k of Object.keys(etatInitialDuJeu()) as (keyof EtatDeJeu)[]) {
+  for (const k of Object.keys(etatInitialDuJeu(etat.gameTime)) as (keyof EtatDeJeu)[]) {
     if (k in HORS_SAVE) continue;
     const v = etat[k];
     data[k] = v === undefined ? null : v;
@@ -333,13 +333,13 @@ export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcess
   const scene = data.scene?.seatAssignments
     ? { ...data.scene, seatAssignments: pruneSeatAssignments(data.scene, (data.party ?? []).length) }
     : data.scene;
-  const vessel = data.vessel ? bornerLesRegistresDuBord(data.vessel) : null;
+  const vessel = data.vessel ? bornerLesRegistresDuBord(data.vessel, cat) : null;
   const reprise = data.vessel && vessel && vessel !== data.vessel ? reprendreUnRetourDEquipageAncien(data, data.vessel, vessel, cat) : {};
   const conseil = vessel && vessel !== data.vessel && data.pendingCouncil?.phase === 'choix'
     ? { ...data.pendingCouncil, wageBrass: weeklyCrewWageBrass(vessel.crew) }
     : data.pendingCouncil ?? null;
   const etat: EtatDeJeu = {
-    ...etatInitialDuJeu(),
+    ...etatInitialDuJeu(save.gameTime),
     ...data,
     ...reprise,
     ...(scene ? { scene } : {}),

@@ -8,7 +8,7 @@
  * (`voyage-heure-de-depart`), privation de sommeil au jour franchi sans nuit (`voyage-privation-de-sommeil`).
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, Scene } from './monde/scene';
 import { WorldMap } from './worldMap';
 import { maxHoursPerDay } from './travelFlow';
@@ -163,7 +163,7 @@ describe('#340 — nuit forcée (privation de sommeil, maison, défaut ON [arbit
   });
 
   it('débrayable : désactivée, franchir un jour sans dormir ne coûte pas d’Exténué', () => {
-    setRule('voyage-privation-de-sommeil', false);
+    banc.recomposer(catalogueDuBanc({ 'voyage-privation-de-sommeil': false }));
     setup(16);
     banc.setState({ gameTime: campaignStart(), lastNightDay: dayIndex(campaignStart()), lastUpkeepDay: dayIndex(campaignStart()) });
     const before = stacks(get().party[0], 'extenue');

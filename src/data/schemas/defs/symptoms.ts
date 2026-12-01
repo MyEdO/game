@@ -1,6 +1,6 @@
 import { nommerChamps } from '../grammaire/meta';
 /**
- * Schéma de `symptoms.json`, d'où dérivent `SymptomData`/`SymptomCapabilities` (`src/data/index.ts`).
+ * Schéma de `symptoms.json` et type des capacités de symptôme.
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
@@ -26,6 +26,8 @@ export const symptomCapabilitiesSchema = nommerChamps(z.strictObject({
   endTest: { label: 'Test de fin' },
   persistentActive: { label: 'Actif en permanence' },
 });
+
+export type SymptomCapabilities = z.output<typeof symptomCapabilitiesSchema>;
 
 /** LDB 20 l.212 */
 const noeudDuCycle = noeudTestFixe(flowSchema, { echecSeulServi: true });

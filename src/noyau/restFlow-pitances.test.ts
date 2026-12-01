@@ -1,13 +1,28 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { describe, it, expect } from 'vitest';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { offresDeLAubergeDeScene } from './worldMap';
 import { foodOptions, nourrituresDeTroupe, type RestPlaces } from './restFlow';
 import { itemFromTrappingById } from '../engine/items';
-import type { Combatant } from '../engine/types';
 
-const sansRation = { items: [] } as unknown as Combatant;
-const avecRation = { items: [itemFromTrappingById('ration', idsDeTest)!] } as unknown as Combatant;
-const nuit = (places: RestPlaces) => ({ places, offres: places.auberge ? offresDeLAubergeDeScene() : [] });
+const source = { book: 'livre-du-banc', page: 1 } as const;
+const catalogue = catalogueDeTest({
+  'lieux-services.json': [{
+    id: 'auberge', type: 'lieux-services', label: 'Auberge du banc', hebergement: true,
+    offres: [{ id: 'repas', source }],
+  }],
+  'trappings.json': [{
+    id: 'vivres-du-banc', type: 'trappings', label: 'Vivres du banc', categorie: 'trapping', subType: null,
+    availability: 'commune', qualities: [], price: null, capabilities: { isRations: true }, source,
+  }],
+});
+
+const sansRation = combattantDeTest({ items: [] });
+const avecRation = combattantDeTest({
+  items: [itemFromTrappingById('vivres-du-banc', idsDeTest, undefined, undefined, catalogue)!],
+});
+const nuit = (places: RestPlaces) => ({ places, offres: places.auberge ? offresDeLAubergeDeScene(catalogue) : [] });
 const LIEUX: [string, ReturnType<typeof nuit>][] = [['auberge', nuit({ auberge: true })], ['maison', nuit({ maison: true })], ['plein air', nuit({ camp: true })], ['auberge et maison', nuit({ auberge: true, maison: true })]];
 
 describe('pitances du repos : le choix de troupe et celui du héros ont une source (#3059)', () => {

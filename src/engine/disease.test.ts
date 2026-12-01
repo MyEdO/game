@@ -1,6 +1,8 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { Combatant, type UpkeepDeferTest } from './types';
+import { catalogueDu } from './catalogueDu';
+import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { Combatant, type CharKey, type UpkeepDeferTest } from './types';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
 import { RNG } from './dice';
 import { MINUTES_PER_DAY } from './clock';
@@ -19,6 +21,100 @@ import type { GameOp } from './ops';
 import { ciblePsy } from './psych/ciblage';
 import { combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
 
+const source = { book: 'livre-du-banc', page: 1 } as const;
+const refs = catalogueDeTest({});
+const symptomeId = (id: string) => idDeFixtureSousCatalogue('symptome', id, undefined, refs);
+const etat = (id: string) => ({ id: idDeFixtureSousCatalogue('etat', id, undefined, refs) });
+const resistance = { id: idDeFixtureSousCatalogue('skill', 'resistance', undefined, refs) };
+const blessurePurulente = { id: idDeFixtureSousCatalogue('maladie', 'blessure-purulente', undefined, refs) };
+
+type MaladieDuBanc = NonNullable<LivreDeTest['maladies.json']>[number];
+type SymptomeDuBanc = NonNullable<LivreDeTest['symptoms.json']>[number];
+type CycleDuBanc = NonNullable<NonNullable<SymptomeDuBanc['onTick']>['test']>;
+type FeuilleDOp = Extract<CycleDuBanc['echec'], { kind: 'effet' }>['effet'];
+type OpsDuCycle = Extract<FeuilleDOp, { type: 'ops' }>['ops'];
+
+const unDix = { n: 1, sides: 10 } as const;
+const enJours = { dice: unDix, unit: 'days' } as const;
+const fixe = (plus: number, unit: MaladieDuBanc['duration']['unit']): MaladieDuBanc['duration'] => ({ dice: { n: 0, sides: 1, plus }, unit });
+const manifestation = (id: string, difficulty?: MaladieDuBanc['symptoms'][number]['difficulty']) => ({ symptomId: symptomeId(id), difficulty });
+const maladie = (
+  id: string, symptoms: MaladieDuBanc['symptoms'], surcharges: Partial<MaladieDuBanc> = {},
+): MaladieDuBanc => ({
+  id, type: 'maladies', label: id, source, contractDifficulty: 'accessible', incubation: enJours, duration: enJours, symptoms, ...surcharges,
+});
+const symptome = (id: string, champs: Omit<SymptomeDuBanc, 'id' | 'type' | 'label' | 'desc' | 'source'>): SymptomeDuBanc =>
+  ({ id, type: 'symptoms', label: id, source, ...champs });
+const cycle = (test: CycleDuBanc['test'], ops: OpsDuCycle): CycleDuBanc => ({
+  kind: 'test', test, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'effet', effet: { type: 'ops', ops, on: 'target' } },
+});
+const physiquesEtSociaux: CharKey[] = ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'agilite', 'dexterite', 'sociabilite'];
+const penalite = (characteristic: CharKey, amount: number) => ({ op: 'testMod' as const, amount, characteristic });
+const localisation = { source, entries: [] };
+const catalogue = catalogueDeTest({
+  'maladies.json': [
+    maladie('infection-mineure', [manifestation('blesse'), manifestation('malaise'), manifestation('persistant', 'facile')]),
+    maladie('blessure-purulente', [manifestation('fievre'), manifestation('persistant', 'intermediaire'), manifestation('malaise'), manifestation('blesse')]),
+    maladie('infection-du-sang', [manifestation('toxine')], { incubation: fixe(0, 'hours') }),
+    maladie('courante-galopante', [manifestation('malaise')], { incubation: { dice: unDix, unit: 'hours' } }),
+    maladie('mal-de-mer', [manifestation('persistant', 'intermediaire')], {
+      incubation: fixe(0, 'hours'), duration: fixe(1, 'hours'), immuneAfterCure: true,
+    }),
+    maladie('vers-de-carie', [manifestation('vers-de-carie')], { duration: fixe(1, 'weeks') }),
+    maladie('vers-du-reik', [manifestation('vers-du-reik')], {
+      duration: fixe(7, 'days'), infectionPassive: [{ op: 'diseaseTestMod', amount: -5 }],
+    }),
+  ],
+  'symptoms.json': [
+    symptome('persistant', { capabilities: { endTest: true } }),
+    symptome('malaise', { passive: [{ op: 'condition', id: etat('extenue'), resolveWindow: 'none' }] }),
+    symptome('fievre', { passive: physiquesEtSociaux.map((caracteristique) => penalite(caracteristique, -10)) }),
+    symptome('blesse', {
+      capabilities: { blocksHealing: true },
+      onTick: { test: cycle({ skill: resistance, difficulty: 'accessible' }, [{ op: 'contractDisease', disease: blessurePurulente }]) },
+    }),
+    symptome('toxine', { onTick: {
+      test: cycle({ skill: resistance, difficulty: 'tresFacile' }, [{ op: 'kill' }]),
+      difficultyBySeverity: { moderee: 'facile', grave: 'accessible' },
+    } }),
+    symptome('crampes-abdominales', { passive: [{ op: 'testMod', amount: -20 }] }),
+    symptome('vers-de-carie', {
+      capabilities: { persistentActive: true },
+      onTick: {
+        afterDays: { semaines: 1 },
+        test: cycle({ characteristic: 'endurance', difficulty: 'accessible' }, [{
+          op: 'rollTable', die: unDix, addNegativeSL: true,
+          entries: [
+            { min: 1, max: 2, ops: [{ op: 'charDamage', characteristic: 'initiative', amount: { dice: unDix } }] },
+            { min: 13, max: 99, ops: [{ op: 'kill' }] },
+          ],
+        }]),
+      },
+    }),
+    symptome('vers-du-reik', {
+      passive: [penalite('agilite', -5)], visiblePassive: [penalite('sociabilite', -10)], visibleLocations: ['tete', 'brasG', 'brasD'],
+      onTick: { afterDays: 7, once: true, ops: [
+        { op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }, { op: 'condition', id: etat('sonne') },
+      ] },
+    }),
+  ],
+  'calendarWeekdays.json': Array.from({ length: 8 }, (_, jour) => ({
+    id: `jour-${jour + 1}`, type: 'calendarWeekdays', label: `Jour ${jour + 1}`, source,
+  })),
+  'localisation.json': {
+    type: 'localisation', id: 'localisation', label: 'Localisations du banc',
+    personnage: { shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 100, loc: 'corps' }] } },
+    navire: localisation, 'navire-fluvial': localisation,
+  },
+  'etats.json': ['extenue', 'sonne'].map((id) => ({ id, type: 'etats', label: id, marqueCouleur: '#6a6a90', source })),
+});
+
+const contracter = (id: string, rng: RNG, opts?: Parameters<typeof contractDisease>[2]) => contractDisease(id, rng, opts, catalogue);
+const avancer = (c: Combatant, minutes: number, rng: RNG, differe: UpkeepDeferTest) =>
+  tickDisease(c, minutes, rng, differe, undefined, undefined, catalogue);
+const consequence = (c: Combatant, spec: Parameters<typeof applique>[1], resultat: Parameters<typeof applique>[2], rng: RNG) =>
+  applique(c, spec, resultat, rng, catalogue);
+
 /** RNG scripté : renvoie les valeurs dans l'ordre (déjà dans les bornes attendues). */
 function seq(values: number[]): RNG {
   return desEnSuite(values);
@@ -35,7 +131,7 @@ const sick = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({ la
 
 describe('disease — cycle de vie (LDB 20, sourcé)', () => {
   it('contractDisease(Infection Mineure) : incubation/durée figées, symptômes sourcés', () => {
-    const dz = contractDisease('infection-mineure', seq([]), { incubation: 3, duration: 5 })!;
+    const dz = contracter('infection-mineure', seq([]), { incubation: 3, duration: 5 })!;
     expect(dz.phase).toBe('incubation');
     expect(dz.minutesLeft).toBe(3 * MINUTES_PER_DAY);
     expect(dz.durationMinutes).toBe(5 * MINUTES_PER_DAY);
@@ -44,43 +140,43 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
   });
 
   it('contractDisease(nom inconnu) → null', () => {
-    expect(contractDisease('Lèpre imaginaire', seq([]))).toBeNull();
+    expect(contracter('Lèpre imaginaire', seq([]))).toBeNull();
   });
 
   // ── Durée unit-aware (heures|jours|minutes) → MINUTES — zéro dette « sous-journalier ≈ 0 jour » ──
   it('incubation en HEURES (Courante Galopante, LDB 20 l.43) : bascule en actif après quelques heures, DANS la journée', () => {
     // incubation 1d10 heures (jet=2 → 120 min), durée 1d10 jours (jet=4).
-    const dz = contractDisease('courante-galopante', seq([2, 4]))!;
+    const dz = contracter('courante-galopante', seq([2, 4]))!;
     expect(dz.phase).toBe('incubation'); // 2 h > 0 : plus jamais arrondi à 0 → vrai temps d'incubation
     expect(dz.minutesLeft).toBe(120);
     const c = sick({ diseases: [dz] });
-    tickDisease(c, 60, seq([]), ignore); // +1 h (sous la journée) → pas encore
+    avancer(c, 60, seq([]), ignore); // +1 h (sous la journée) → pas encore
     expect(c.diseases![0].phase).toBe('incubation');
     expect(c.diseases![0].minutesLeft).toBe(60);
-    tickDisease(c, 60, seq([]), ignore); // +1 h → 2 h écoulées → symptômes ACTIFS
+    avancer(c, 60, seq([]), ignore); // +1 h → 2 h écoulées → symptômes ACTIFS
     expect(c.diseases![0].phase).toBe('active');
     expect(c.diseases![0].minutesLeft).toBe(4 * MINUTES_PER_DAY); // durée mémorisée (4 jours)
   });
 
   it('maladie à l’ÉCHELLE jour : avance jour par jour (comportement existant préservé)', () => {
-    const c = sick({ diseases: [contractDisease('infection-mineure', seq([]), { incubation: 2, duration: 5 })!] });
-    tickDisease(c, MINUTES_PER_DAY, seq([]), ignore); // 1 jour
+    const c = sick({ diseases: [contracter('infection-mineure', seq([]), { incubation: 2, duration: 5 })!] });
+    avancer(c, MINUTES_PER_DAY, seq([]), ignore); // 1 jour
     expect(c.diseases![0].phase).toBe('incubation');
     expect(c.diseases![0].minutesLeft).toBe(1 * MINUTES_PER_DAY);
-    tickDisease(c, MINUTES_PER_DAY, seq([]), ignore); // 2e jour → actif
+    avancer(c, MINUTES_PER_DAY, seq([]), ignore); // 2e jour → actif
     expect(c.diseases![0].phase).toBe('active');
     expect(c.diseases![0].minutesLeft).toBe(5 * MINUTES_PER_DAY);
   });
 
   it('durée en HEURES (Mal de mer « par heure », MDG 14) : la maladie s’achève DANS la journée', () => {
-    const dz = contractDisease('mal-de-mer', seq([]))!; // incubation instantanée (0) ; durée fixe 1 heure
+    const dz = contracter('mal-de-mer', seq([]))!; // incubation instantanée (0) ; durée fixe 1 heure
     expect(dz.phase).toBe('active');
     expect(dz.minutesLeft).toBe(60);
     const c = sick({ diseases: [dz] });
     const { specs, defer } = porteEntretien();
-    tickDisease(c, 60, seq([]), defer); // 1 h écoulée → fin de durée → le Test de fin part À LA PORTE
+    avancer(c, 60, seq([]), defer); // 1 h écoulée → fin de durée → le Test de fin part À LA PORTE
     expect(specs.map((s) => s.kind)).toEqual(['maladie-persistance']);
-    const log = applique(c, specs[0], { success: true }, desDuTest); // issue INJECTÉE : réussite
+    const log = consequence(c, specs[0], { success: true }, desDuTest); // issue INJECTÉE : réussite
     expect(c.diseases).toHaveLength(0); // guérie en moins d’une journée — plus de durée « ≈ 1 jour » parasite
     expect(c.diseaseImmunities).toContain('mal-de-mer');
     expect(log.some((l) => /guérit/.test(texteDe(l)))).toBe(true);
@@ -90,62 +186,62 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     // L'État *Exténué* du Malaise (LDB 20 l.188) est un op `condition` du canal PASSIF du symptôme :
     // il n'est émis que lorsque la maladie est ACTIVE. C'est ce que le collecteur montre ici ; sa
     // matérialisation sur le porteur est le socle `syncDerivedConditions` (voir `rest.hors-store.test.ts`).
-    const extenuePorte = (x: Combatant) => diseasePassiveOps(x).filter((m) => m.op.op === 'condition' && m.op.id.id === 'extenue').length;
-    const c = sick({ diseases: [contractDisease('infection-mineure', seq([]), { incubation: 2, duration: 5 })!] });
+    const extenuePorte = (x: Combatant) => diseasePassiveOps(x, catalogue).filter((m) => m.op.op === 'condition' && m.op.id.id === 'extenue').length;
+    const c = sick({ diseases: [contracter('infection-mineure', seq([]), { incubation: 2, duration: 5 })!] });
     expect(extenuePorte(c)).toBe(0); // incubation = pas encore de symptômes
-    const log = tickDisease(c, 2 * MINUTES_PER_DAY, seq([]), ignore);
+    const log = avancer(c, 2 * MINUTES_PER_DAY, seq([]), ignore);
     expect(c.diseases![0].phase).toBe('active');
     expect(c.diseases![0].minutesLeft).toBe(5 * MINUTES_PER_DAY);
     expect(log.some((l) => /se déclarent/.test(texteDe(l)))).toBe(true);
     expect(extenuePorte(c)).toBe(1);
-    expect(diseaseBlesseCount(c)).toBe(1);
+    expect(diseaseBlesseCount(c, catalogue)).toBe(1);
   });
 
   it('persistant réussi en fin de durée → guérison naturelle', () => {
-    const c = sick({ diseases: [contractDisease('infection-mineure', seq([]), { incubation: 0, duration: 1 })!] });
+    const c = sick({ diseases: [contracter('infection-mineure', seq([]), { incubation: 0, duration: 1 })!] });
     // jour actif : Blessé (Résistance Accessible) puis persistant (Facile) — les DEUX partent à la porte,
     // et les DEUX sont ici réussis (issue INJECTÉE).
     const { specs, defer } = porteEntretien();
-    tickDisease(c, MINUTES_PER_DAY, seq([]), defer);
-    const log = specs.flatMap((s) => applique(c, s, { success: true }, desDuTest));
+    avancer(c, MINUTES_PER_DAY, seq([]), defer);
+    const log = specs.flatMap((s) => consequence(c, s, { success: true }, desDuTest));
     expect(c.diseases!.length).toBe(0);
     expect(log.some((l) => /guérit/.test(texteDe(l)))).toBe(true);
   });
 
   it('blessé raté → développe une Blessure Purulente (l.110)', () => {
-    const c = sick({ diseases: [contractDisease('infection-mineure', seq([]), { incubation: 0, duration: 1 })!] });
+    const c = sick({ diseases: [contracter('infection-mineure', seq([]), { incubation: 0, duration: 1 })!] });
     // Blessé RATÉ → contracte BP (sa durée = 1d10 → 5) ; puis persistant RATÉ d'un échec MINIME (DR 0)
     // → BP (déjà là). L'Infection Mineure s'achève. Les deux issues sont INJECTÉES.
     const { specs, defer } = porteEntretien();
-    tickDisease(c, MINUTES_PER_DAY, seq([]), defer);
+    avancer(c, MINUTES_PER_DAY, seq([]), defer);
     const tick = specs.find((s) => s.kind === 'maladie-test-quotidien')!;
     const persist = specs.find((s) => s.kind === 'maladie-persistance')!;
-    applique(c, tick, { success: false }, seq([5]));
-    applique(c, persist, { success: false, sl: -3 }, seq([5]));
+    consequence(c, tick, { success: false }, seq([5]));
+    consequence(c, persist, { success: false, sl: -3 }, seq([5]));
     expect(c.diseases!.map((d) => d.id)).toEqual(['blessure-purulente']);
     expect(c.diseases![0].phase).toBe('active'); // contractée « instantanément » (l.32)
   });
 
   it('tickDisease(defer) : DIFFÈRE les Tests (cycle Blessé + persistant), n’en roule AUCUN, résolus par les applicateurs', () => {
-    const c = sick({ diseases: [contractDisease('infection-mineure', seq([]), { incubation: 0, duration: 1 })!] });
+    const c = sick({ diseases: [contracter('infection-mineure', seq([]), { incubation: 0, duration: 1 })!] });
     const kinds: string[] = [];
     // seq([]) : si un seul jet était tiré, il renverrait undefined — la cascade ne DOIT rien rouler.
-    const log = tickDisease(c, MINUTES_PER_DAY, seq([]), (spec) => kinds.push(spec.kind));
+    const log = avancer(c, MINUTES_PER_DAY, seq([]), (spec) => kinds.push(spec.kind));
     expect(kinds.sort()).toEqual(['maladie-persistance', 'maladie-test-quotidien']); // Blessé → étape générique 'maladie-test-quotidien'
     expect(c.diseases![0].endTestPending).toBe(true); // la maladie attend la validation de son étape
     expect(log.some((l) => /guérit|persiste|Purulente|Gangrène/.test(texteDe(l)))).toBe(false); // RIEN pré-résolu
     // Résolution à la validation des étapes : le Test de cycle réussi serait un no-op (onFail non appliqué
     // par l'applier `maladie-test-quotidien` côté state) ; persistant réussi → guérison.
-    applyDiseasePersist(c, 'infection-mineure', true, 2, seq([]));
+    applyDiseasePersist(c, 'infection-mineure', true, 2, seq([]), catalogue);
     expect(c.diseases!.length).toBe(0);
   });
 
   /** Le Test différé NOMME le symptôme joué (#1117) : c'est lui qui fait descendre le renvoi de règle
    *  de l'étape à SA fiche (Codex « Symptômes ») au lieu de l'intro du chapitre des maladies. */
   it('tickDisease(defer) : chaque Test différé porte le SYMPTÔME joué dans son meta', () => {
-    const c = sick({ diseases: [contractDisease('infection-mineure', seq([]), { incubation: 0, duration: 1 })!] });
+    const c = sick({ diseases: [contracter('infection-mineure', seq([]), { incubation: 0, duration: 1 })!] });
     const specs: { kind: string; meta?: Record<string, unknown> }[] = [];
-    tickDisease(c, MINUTES_PER_DAY, seq([]), (spec) => specs.push(spec));
+    avancer(c, MINUTES_PER_DAY, seq([]), (spec) => specs.push(spec));
     const bySymptom = Object.fromEntries(specs.map((s) => [s.kind, s.meta?.symptomId]));
     expect(bySymptom['maladie-test-quotidien'], 'le cycle quotidien nomme SON symptôme').toBe('blesse');
     expect(bySymptom['maladie-persistance'], 'la fin de Durée nomme le symptôme Persistant').toBe('persistant');
@@ -153,31 +249,32 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
 
   it('persistant échec stupéfiant (−6) → Infection du Sang', () => {
     // résistance haute pour réussir le blessé (pas de BP parasite), mais on force l'échec stupéfiant du persistant.
-    const c = sick({ diseases: [contractDisease('blessure-purulente', seq([]), { incubation: 0, duration: 1 })!] });
+    const c = sick({ diseases: [contracter('blessure-purulente', seq([]), { incubation: 0, duration: 1 })!] });
     // Blessé RÉUSSI (pas de BP parasite) ; persistant raté d'un échec STUPÉFIANT (DR −10 ≤ −6) →
     // Infection du Sang (sa durée = 1d10 → 5). Issues INJECTÉES.
     const { specs, defer } = porteEntretien();
-    tickDisease(c, MINUTES_PER_DAY, seq([]), defer);
-    applique(c, specs.find((s) => s.kind === 'maladie-test-quotidien')!, { success: true }, desDuTest);
-    const log = applique(c, specs.find((s) => s.kind === 'maladie-persistance')!, { success: false, sl: -10 }, seq([5]));
+    avancer(c, MINUTES_PER_DAY, seq([]), defer);
+    consequence(c, specs.find((s) => s.kind === 'maladie-test-quotidien')!, { success: true }, desDuTest);
+    const log = consequence(c, specs.find((s) => s.kind === 'maladie-persistance')!, { success: false, sl: -10 }, seq([5]));
     expect(c.diseases!.map((d) => d.id)).toContain('infection-du-sang');
     expect(log.some((l) => /stupéfiant/.test(texteDe(l)))).toBe(true);
   });
 
-  it('grantPsychTrait des symptômes actifs (Rage meurtrière) : Haine + Frénésie EFFECTIFS tant que la maladie est active, retirés à la guérison', () => {
+  it('intégration Psychologie du corpus — grantPsychTrait des symptômes actifs (Rage meurtrière) : Haine + Frénésie EFFECTIFS tant que la maladie est active, retirés à la guérison', () => {
+    const stock = catalogueDu({});
     const lowRng: RNG = deFixe(1); // tout Test réussit (roll=1) → cycle/persistant réussis
     // Témoin : aucune maladie → aucun Trait psy dérivé.
     expect(effectivePsychTraits(sick())).toEqual([]);
 
     // Vérole cérébrale à taches vertes ACTIVE (symptôme « Rage meurtrière » manifesté).
-    const dz = contractDisease('verole-cerebrale-a-taches-vertes', lowRng, { incubation: 0, duration: 1 })!;
+    const dz = contractDisease('verole-cerebrale-a-taches-vertes', lowRng, { incubation: 0, duration: 1 }, stock)!;
     expect(dz.phase).toBe('active');
     const c = sick({ diseases: [dz] });
 
     // La donnée du symptôme (passive grantPsychTrait) est CÂBLÉE : Haine dont la Cible est l'id de Groupe
     // `vivant` (Middenheim 131 « toutes les choses vivantes » ; groupMatch, engine/groups.ts:156) + Frénésie.
     // (diseasePsychTraits = le collecteur ; effectivePsychTraits = stockés ∪ dérivés.)
-    expect(diseasePsychTraits(c)).toEqual([
+    expect(diseasePsychTraits(c, stock)).toEqual([
       { type: 'haine', cible: ciblePsy.groupe('vivant') },
       { type: 'frenesie' },
     ]);
@@ -192,21 +289,22 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     // Fin de durée → Test persistant (Accessible) RÉUSSI (issue injectée) → guérison → Traits retirés
     // d'office (dérivation, zéro bookkeeping : la maladie n'est plus active donc plus rien à dériver).
     const { specs, defer } = porteEntretien();
-    tickDisease(c, MINUTES_PER_DAY, lowRng, defer);
-    for (const s of specs) applique(c, s, { success: true }, desDuTest);
+    tickDisease(c, MINUTES_PER_DAY, lowRng, defer, undefined, undefined, stock);
+    for (const s of specs) applique(c, s, { success: true }, desDuTest, stock);
     expect(c.diseases).toHaveLength(0);
     expect(effectivePsychTraits(c)).toEqual([]);
   });
 
-  it('symptôme en INCUBATION : pas encore manifesté → aucun Trait psy dérivé', () => {
-    const dz = contractDisease('verole-cerebrale-a-taches-vertes', deFixe(1), { incubation: 2, duration: 5 })!;
+  it('corpus Psychologie — symptôme en INCUBATION : pas encore manifesté → aucun Trait psy dérivé', () => {
+    const stock = catalogueDu({});
+    const dz = contractDisease('verole-cerebrale-a-taches-vertes', deFixe(1), { incubation: 2, duration: 5 }, stock)!;
     expect(dz.phase).toBe('incubation');
-    expect(diseasePsychTraits(sick({ diseases: [dz] }))).toEqual([]); // dérivation gatée par phase==='active'
+    expect(diseasePsychTraits(sick({ diseases: [dz] }), stock)).toEqual([]); // dérivation gatée par phase==='active'
   });
 
   it('diseasePassiveOps : fièvre = −10 aux TESTS Physiques/Sociaux, rien au Mental (LDB 20 l.170)', () => {
-    const c = sick({ diseases: [contractDisease('blessure-purulente', seq([]), { incubation: 0, duration: 5 })!] });
-    const ops = diseasePassiveOps(c).map((m) => m.op).filter((o): o is Extract<GameOp, { op: 'testMod' }> => o.op === 'testMod');
+    const c = sick({ diseases: [contracter('blessure-purulente', seq([]), { incubation: 0, duration: 5 })!] });
+    const ops = diseasePassiveOps(c, catalogue).map((m) => m.op).filter((o): o is Extract<GameOp, { op: 'testMod' }> => o.op === 'testMod');
     const modOf = (char: string) => ops.filter((o) => o.characteristic === char).map((o) => o.amount);
     expect(modOf('force')).toEqual([-10]);
     expect(modOf('sociabilite')).toEqual([-10]);
@@ -216,27 +314,27 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
 
   describe('Toxine (LDB 20 l.211-215) — Test de Résistance quotidien indexé sur la sévérité, mort à l’échec', () => {
     it('difficulté par défaut Très Facile (+60), onFail = kill', () => {
-      const tick = symptomOnTick({ symptomId: 'toxine' })!;
+      const tick = symptomOnTick({ symptomId: 'toxine' }, catalogue)!;
       expect(tick.difficulty).toBe('tresFacile');
       expect(tick.onFail).toEqual([{ op: 'kill' }]);
     });
 
     it('« Toxine (Modéré) » → Facile (+40)', () => {
-      const tick = symptomOnTick({ symptomId: 'toxine', severity: 'moderee' })!;
+      const tick = symptomOnTick({ symptomId: 'toxine', severity: 'moderee' }, catalogue)!;
       expect(tick.difficulty).toBe('facile');
       expect(tick.onFail).toEqual([{ op: 'kill' }]);
     });
 
     it('« Toxine (Grave) » → Accessible (+20)', () => {
-      const tick = symptomOnTick({ symptomId: 'toxine', severity: 'grave' })!;
+      const tick = symptomOnTick({ symptomId: 'toxine', severity: 'grave' }, catalogue)!;
       expect(tick.difficulty).toBe('accessible');
     });
 
     /** Le Test part à la porte ; on juge la branche sur une issue INJECTÉE, jamais sur un dé tiré ici. */
     const toxine = (over: Partial<Combatant>) => {
-      const c = sick({ diseases: [contractDisease('infection-du-sang', seq([]), { incubation: 0, duration: 5 })!], ...over });
+      const c = sick({ diseases: [contracter('infection-du-sang', seq([]), { incubation: 0, duration: 5 })!], ...over });
       const { specs, defer } = porteEntretien();
-      tickDisease(c, MINUTES_PER_DAY, seq([]), defer);
+      avancer(c, MINUTES_PER_DAY, seq([]), defer);
       const tick = specs.find((s) => s.kind === 'maladie-test-quotidien' && s.meta?.symptomId === 'toxine')!;
       expect(tick, 'la Toxine doit poser SON Test à la porte').toBeTruthy();
       return { c, tick };
@@ -251,14 +349,14 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
 
     it('Test RATÉ (issue injectée) → la cible MEURT (LDB 20 l.215 : « ou vous mourrez »)', () => {
       const { c, tick } = toxine({ fate: 0 });
-      const log = applique(c, tick, { success: false }, desDuTest);
+      const log = consequence(c, tick, { success: false }, desDuTest);
       expect(c.dead).toBe(true);
       expect(log.some((l) => /succombe/.test(texteDe(l)))).toBe(true);
     });
 
     it('Test raté MAIS 1 Point de Destin (LDB 17 l.29-37) → sauvé in extremis, pas mort', () => {
       const { c, tick } = toxine({ fate: 1, wounds: blessuresDeBase(10, 0) });
-      const log = applique(c, tick, { success: false }, desDuTest);
+      const log = consequence(c, tick, { success: false }, desDuTest);
       expect(c.dead).toBeFalsy();
       expect(c.fate).toBe(0);
       expect(log.some((l) => /sauvé/.test(texteDe(l)))).toBe(true);
@@ -266,7 +364,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
 
     it('Test RÉUSSI → aucune conséquence, la maladie continue', () => {
       const { c, tick } = toxine({ fate: 0 });
-      const log = applique(c, tick, { success: true }, desDuTest);
+      const log = consequence(c, tick, { success: true }, desDuTest);
       expect(c.dead).toBeFalsy();
       expect(log).toEqual([]);
     });
@@ -275,14 +373,14 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
   describe('applyContraction', () => {
     it('Test de Résistance réussi → aucune maladie', () => {
       const c = sick();
-      const log = applyContraction(c, 'infection-mineure', true, seq([]));
+      const log = applyContraction(c, 'infection-mineure', true, seq([]), undefined, catalogue);
       expect(c.diseases ?? []).toHaveLength(0);
       expect(log).toHaveLength(0);
     });
 
     it('Test raté → contracte la maladie (incubation/durée tirées ensuite)', () => {
       const c = sick();
-      const log = applyContraction(c, 'infection-mineure', false, seq([3, 5]));
+      const log = applyContraction(c, 'infection-mineure', false, seq([3, 5]), undefined, catalogue);
       expect(c.diseases).toMatchObject([{
         id: 'infection-mineure', phase: 'incubation',
         minutesLeft: 3 * MINUTES_PER_DAY, durationMinutes: 5 * MINUTES_PER_DAY,
@@ -291,8 +389,8 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     });
 
     it('déjà porteur de la maladie → une seule instance', () => {
-      const c = sick({ diseases: [contractDisease('infection-mineure', seq([]), { incubation: 0, duration: 5 })!] });
-      const log = applyContraction(c, 'infection-mineure', false, seq([]));
+      const c = sick({ diseases: [contracter('infection-mineure', seq([]), { incubation: 0, duration: 5 })!] });
+      const log = applyContraction(c, 'infection-mineure', false, seq([]), undefined, catalogue);
       expect(c.diseases!).toHaveLength(1);
       expect(log).toHaveLength(0);
     });
@@ -320,64 +418,72 @@ describe('MSRC 16 — Crampes abdominales : pénalité GLOBALE de Test (testMod,
   it('−20 à TOUS les Tests via testMod global (sans fausser les stats dérivées)', () => {
     const c = fullSick({ diseases: [activeDisease('crampes-abdominales')] });
     // Le passif est un testMod global : consommé par testStatePenalty/combatTestPenalty, JAMAIS un charMod.
-    expect(diseasePassiveOps(c)).toEqual([{ op: { op: 'testMod', amount: -20 }, kind: 'maladie', src: { category: 'symptoms', id: 'crampes-abdominales' } }]);
-    expect(passiveGlobalTestMod(c)).toBe(-20);
-    expect(testStatePenalty(c)).toBe(-20);
-    expect(combatTestPenalty(c)).toBe(-20);
+    expect(diseasePassiveOps(c, catalogue)).toEqual([{ op: { op: 'testMod', amount: -20 }, kind: 'maladie', src: { category: 'symptoms', id: 'crampes-abdominales' } }]);
+    expect(testStatePenalty(c, undefined, undefined, catalogue)).toBe(-20);
     // La Caractéristique de BASE n'est PAS touchée (≠ charMod) → stats dérivées intactes.
     expect(c.characteristics.force).toBe(30);
     // Aucun charMod émis par la maladie (pool non-cumul de caractéristiques vide).
-    expect(passiveMods(c).filter((m) => m.op.op === 'charMod')).toEqual([]);
+    expect(passiveMods(c, catalogue).filter((m) => m.op.op === 'charMod')).toEqual([]);
+  });
+});
+
+describe('Corpus MSRC 16 — passage du symptôme vers les Tests de combat', () => {
+  it('le modificateur global des Crampes abdominales atteint le combat', () => {
+    const c = fullSick({ diseases: [activeDisease('crampes-abdominales')] });
+    expect(passiveGlobalTestMod(c)).toBe(-20);
+    expect(combatTestPenalty(c)).toBe(-20);
   });
 });
 
 describe('MSRC 16 — Vers de carie : phase active PERSISTANTE (dégénérescence quotidienne jusqu’à la Mort, l.90-103)', () => {
-  it('DONNÉE RÉELLE : « Durée : 1 semaine » n’END PAS la maladie — elle reste active et dégénère chaque jour à partir de J+8', () => {
-    const c = fullSick({ diseases: [contractDisease('vers-de-carie', seq([]), { incubation: 0 })!] });
+  it('la durée du corpus vaut une semaine et le cycle continue à dégénérer à partir de J+8', () => {
+    const ficheDuCorpus = contractDisease('vers-de-carie', seq([]), { incubation: 0 }, catalogueDu({}));
+    expect(ficheDuCorpus?.durationMinutes).toBe(8 * MINUTES_PER_DAY);
+    const c = fullSick({ diseases: [contracter('vers-de-carie', seq([]), { incubation: 0 })!] });
     expect(c.diseases![0].durationMinutes).toBe(8 * MINUTES_PER_DAY); // MSRC 16 l.88
     const steps: { kind: string }[] = [];
     const defer = (s: { kind: string }) => steps.push(s);
-    for (let d = 0; d < 7; d++) tickDisease(c, MINUTES_PER_DAY, seq([]), defer);
+    for (let d = 0; d < 7; d++) avancer(c, MINUTES_PER_DAY, seq([]), defer);
     expect(steps.filter((s) => s.kind === 'maladie-test-quotidien')).toHaveLength(0);
-    for (let d = 0; d < 5; d++) tickDisease(c, MINUTES_PER_DAY, seq([]), defer);
+    for (let d = 0; d < 5; d++) avancer(c, MINUTES_PER_DAY, seq([]), defer);
     expect(c.diseases?.length).toBe(1); // TOUJOURS active (persistentActive — pas de guérison à l'épuisement de la Durée)
     expect(steps.filter((s) => s.kind === 'maladie-test-quotidien')).toHaveLength(5);
   });
 
   it('rollTable du symptôme (échec + DR négatif) : Initiative rongée … jusqu’à la Mort', () => {
-    const c = fullSick({ diseases: [contractDisease('vers-de-carie', seq([]), { incubation: 0 })!] });
+    const c = fullSick({ diseases: [contracter('vers-de-carie', seq([]), { incubation: 0 })!] });
     const steps: { meta?: Record<string, unknown> }[] = [];
     const defer = (s: { meta?: Record<string, unknown> }) => steps.push(s);
-    for (let d = 0; d < 8; d++) tickDisease(c, MINUTES_PER_DAY, seq([]), defer);
+    for (let d = 0; d < 8; d++) avancer(c, MINUTES_PER_DAY, seq([]), defer);
     const table = steps.map((s) => s.meta?.opsEchec).find((o): o is import('./ops').GameOp[] => Array.isArray(o) && o[0]?.op === 'rollTable')!;
     const dead = fullSick();
-    applyOps(dead, table, { idNeuf: idsDeTest, rng: deFixe(10), sl: -3 }); // d10=10 + |DR −3| = 13 → Mort
+    applyOps(dead, table, { idNeuf: idsDeTest, rng: deFixe(10), sl: -3, catalogue }); // d10=10 + |DR −3| = 13 → Mort
     expect(dead.dead).toBe(true);
     const dizzy = fullSick();
-    applyOps(dizzy, table, { idNeuf: idsDeTest, rng: desEnSuite([1, 6]), sl: 0 }); // 1-2 → −1d10 Initiative
+    applyOps(dizzy, table, { idNeuf: idsDeTest, rng: desEnSuite([1, 6]), sl: 0, catalogue }); // 1-2 → −1d10 Initiative
     expect(dizzy.characteristics.initiative).toBe(24);
   });
 });
 
 describe('MSRC 16 — Vers du Reik : −10 Soc GATÉ visibilité (l.140) + éclatement au 7ᵉ jour', () => {
   it('−5 Agilité toujours ; −10 Sociabilité SEULEMENT si la cloque est à un endroit VISIBLE (jet de Localisation)', () => {
-    const vis = fullSick({ diseases: [contractDisease('vers-du-reik', seq([]), { incubation: 1 })!] });
-    tickDisease(vis, MINUTES_PER_DAY, seq([5]), ignore); // transition → localisation 5 = Tête (VISIBLE)
+    const vis = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: 1 })!] });
+    avancer(vis, MINUTES_PER_DAY, seq([5]), ignore); // transition → localisation 5 = Tête (VISIBLE)
     expect(vis.diseases![0].blisterLocation).toBe('tete');
-    expect(diseasePassiveOps(vis).map((m) => m.op)).toContainEqual({ op: 'testMod', amount: -5, characteristic: 'agilite' });
-    expect(diseasePassiveOps(vis).map((m) => m.op)).toContainEqual({ op: 'testMod', amount: -10, characteristic: 'sociabilite' });
-    const cov = fullSick({ diseases: [contractDisease('vers-du-reik', seq([]), { incubation: 1 })!] });
-    tickDisease(cov, MINUTES_PER_DAY, seq([50]), ignore); // transition → localisation 50 = Corps (COUVERT)
+    expect(diseasePassiveOps(vis, catalogue).map((m) => m.op)).toContainEqual({ op: 'testMod', amount: -5, characteristic: 'agilite' });
+    expect(diseasePassiveOps(vis, catalogue).map((m) => m.op)).toContainEqual({ op: 'testMod', amount: -10, characteristic: 'sociabilite' });
+    const cov = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: 1 })!] });
+    avancer(cov, MINUTES_PER_DAY, seq([50]), ignore); // transition → localisation 50 = Corps (COUVERT)
     expect(cov.diseases![0].blisterLocation).toBe('corps');
-    expect(diseasePassiveOps(cov).map((m) => m.op)).toContainEqual({ op: 'testMod', amount: -5, characteristic: 'agilite' });
-    expect(diseasePassiveOps(cov).some(({ op: o }) => o.op === 'testMod' && o.characteristic === 'sociabilite')).toBe(false);
+    expect(diseasePassiveOps(cov, catalogue).map((m) => m.op)).toContainEqual({ op: 'testMod', amount: -5, characteristic: 'agilite' });
+    expect(diseasePassiveOps(cov, catalogue).some(({ op: o }) => o.op === 'testMod' && o.characteristic === 'sociabilite')).toBe(false);
   });
 
   it('éclatement au 7ᵉ jour actif (inconditionnel) : 1 Blessure + État Sonné', () => {
-    const c = fullSick({ diseases: [contractDisease('vers-du-reik', seq([]), { incubation: 0 })!] });
-    for (let d = 0; d < 6; d++) tickDisease(c, MINUTES_PER_DAY, seq([]), ignore);
+    const c = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: 0 })!] });
+    for (let d = 0; d < 6; d++) avancer(c, MINUTES_PER_DAY, seq([]), ignore);
     expect(c.wounds.current).toBe(12);
-    tickDisease(c, MINUTES_PER_DAY, seq([]), ignore); // 7ᵉ jour actif → cloque éclate
+    avancer(c, MINUTES_PER_DAY, seq([]), ignore); // 7ᵉ jour actif → cloque éclate
     expect(c.wounds.current).toBe(11);
     expect(c.conditions.find((x) => x.id === 'sonne')?.value).toBe(1);
   });
@@ -392,7 +498,7 @@ import { texteDe } from './journal.testkit';
 describe('MSRC 16 — Vers de carie : Traits de table PERMANENTS (l.103)', () => {
   it('grantTrait SANS durée = effet permanent → survit à la guérison + à un balayage d’effets expirés', () => {
     const c = fullSick();
-    applyOps(c, [{ op: 'grantTrait', trait: { id: 'nerveux' } }], { idNeuf: idsDeTest, rng: seq([]) }); // rangée 9 de la table
+    applyOps(c, [{ op: 'grantTrait', trait: { id: 'nerveux' } }], { idNeuf: idsDeTest, rng: seq([]), catalogue }); // rangée 9 de la table
     expect((c.traits ?? []).some((t) => t.id === 'nerveux')).toBe(true);
     const eff = (c.activeEffects ?? []).find((e) => e.grantedTrait?.id === 'nerveux');
     expect(eff?.duration.scale).toBe('permanent'); // ni horloge ni Rounds → jamais purgé (l.103)
@@ -404,31 +510,31 @@ describe('MSRC 16 — Vers de carie : Traits de table PERMANENTS (l.103)', () =>
 
 describe('MSRC 16 — Vers du Reik : rampe −5/30j sur TOUTE l’infection + décroissance −1/j après la fin (l.138)', () => {
   it('rampe pendant l’incubation (0 → −5 à 30 j → −10 à 60 j)', () => {
-    const c = fullSick({ diseases: [contractDisease('vers-du-reik', seq([]), { incubation: 200, duration: 7 })!] });
+    const c = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: 200, duration: 7 })!] });
     expect(c.diseases![0].phase).toBe('incubation');
-    expect(activeDiseaseTestMod(c, 'peste-noire')).toBe(0); // < 30 j : aucune tranche complète
-    tickDisease(c, 30 * MINUTES_PER_DAY, seq([]), ignore);
-    expect(activeDiseaseTestMod(c, 'peste-noire')).toBe(-5); // 1 période
-    tickDisease(c, 30 * MINUTES_PER_DAY, seq([]), ignore);
-    expect(activeDiseaseTestMod(c, 'peste-noire')).toBe(-10); // 2 périodes
+    expect(activeDiseaseTestMod(c, 'peste-noire', catalogue)).toBe(0); // < 30 j : aucune tranche complète
+    avancer(c, 30 * MINUTES_PER_DAY, seq([]), ignore);
+    expect(activeDiseaseTestMod(c, 'peste-noire', catalogue)).toBe(-5); // 1 période
+    avancer(c, 30 * MINUTES_PER_DAY, seq([]), ignore);
+    expect(activeDiseaseTestMod(c, 'peste-noire', catalogue)).toBe(-10); // 2 périodes
   });
 
   it('la rampe NE tombe PAS à 0 en phase active (scope = infection, pas incubation seule)', () => {
-    const c = fullSick({ diseases: [contractDisease('vers-du-reik', seq([]), { incubation: 0, duration: 7 })!] });
+    const c = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: 0, duration: 7 })!] });
     c.diseases![0].infectedMinutes = 60 * MINUTES_PER_DAY; // 2 périodes accumulées, DÉJÀ en phase active
     expect(c.diseases![0].phase).toBe('active');
-    expect(activeDiseaseTestMod(c, 'peste-noire')).toBe(-10);
+    expect(activeDiseaseTestMod(c, 'peste-noire', catalogue)).toBe(-10);
   });
 
   it('décroissance résiduelle −1/jour jusqu’à 0 après la mort du ver', () => {
-    const c = fullSick({ diseases: [contractDisease('vers-du-reik', seq([]), { incubation: 0, duration: 7 })!] });
+    const c = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: 0, duration: 7 })!] });
     c.diseases![0].infectedMinutes = 60 * MINUTES_PER_DAY; // 2 périodes déjà courues
-    tickDisease(c, 7 * MINUTES_PER_DAY, seq([]), ignore); // épuise la durée active → guérison → résidu figé
+    avancer(c, 7 * MINUTES_PER_DAY, seq([]), ignore); // épuise la durée active → guérison → résidu figé
     expect(c.diseases?.length ?? 0).toBe(0);
     expect(c.residualDiseaseTestMod).toBe(10); // 2 × 5, survit à la mort du ver
-    tickDisease(c, 3 * MINUTES_PER_DAY, seq([]), ignore); // −1/jour × 3
+    avancer(c, 3 * MINUTES_PER_DAY, seq([]), ignore); // −1/jour × 3
     expect(c.residualDiseaseTestMod).toBe(7);
-    tickDisease(c, 7 * MINUTES_PER_DAY, seq([]), ignore); // −7 → 0 → nettoyé
+    avancer(c, 7 * MINUTES_PER_DAY, seq([]), ignore); // −7 → 0 → nettoyé
     expect(c.residualDiseaseTestMod).toBeUndefined();
   });
 });
