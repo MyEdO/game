@@ -56,6 +56,14 @@ export function entreeDe<K extends CleDeListe>(cle: K, id: string | null | undef
   return entreeDeLaCollection(collection, id, cat);
 }
 
+const bibliotheques = new WeakMap<Catalogue, Readonly<Record<string, unknown>>>();
+
+export function bibliothequeDe(cat: Catalogue): Readonly<Record<string, unknown>> {
+  const bibliotheque = bibliotheques.get(cat);
+  if (!bibliotheque) throw new Error('Ce catalogue n’a pas été construit par composer.');
+  return bibliotheque;
+}
+
 const origineParEntreeEffective = new WeakMap<object, object>();
 
 /** La fiche de base de l'entrée lue sous `cat`, avant application de sa variante. */
@@ -124,5 +132,7 @@ export function composer(bibliotheque: Readonly<Record<string, unknown>>, compos
       Array.isArray(racine) && racine.some(aDesVariantes) ? racine.map(projeter) : racine,
     ]),
   );
-  return enCatalogue(effectifs, composition.regles);
+  const cat = enCatalogue(effectifs, composition.regles);
+  bibliotheques.set(cat, bibliotheque);
+  return cat;
 }

@@ -125,8 +125,8 @@ export function herosEnLigne(h: J.Heros): string {
   return `<div class="heros-en-ligne${J.valide(h) ? '' : ' hors'}">${portrait(busteDuHeros(h), 'heros', 'petit')}<span class="qui"><span class="nom-propre petit gothique">${esc(c.label)}</span>${jauge(Math.max(0, c.wounds.current) / Math.max(1, c.wounds.max))}</span></div>`;
 }
 
-/** Ceux qui séjournent au bâtiment `ou` : chacun, ses jours restants et la jauge de son séjour ; un clic ouvre sa fiche. */
-export const sejours = (e: J.PartieDuRoguelite, ou: J.LieuDeSejour): string => e.roster.flatMap((h) => (h.sejour?.ou === ou ? [
+/** Ceux qui séjournent à l'hospice : chacun, ses jours restants et la jauge de son séjour ; un clic ouvre sa fiche. */
+export const sejours = (e: J.PartieDuRoguelite): string => e.roster.flatMap((h) => (h.sejour ? [
   `<button type="button" class="sejour" data-a="heros" data-id="${h.c.id}">${portrait(busteDuHeros(h), 'heros', 'petit')}<span class="qui"><span class="nom-propre petit gothique">${esc(h.c.label)}</span>${sejourDe(h.sejour)}</span></button>`] : [])).join('');
 
 /** L'encombrement porté et sa jauge ; au-delà de la capacité, ses pénalités. LDB 61 l.35-40 */

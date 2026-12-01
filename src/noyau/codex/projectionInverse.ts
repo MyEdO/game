@@ -1,10 +1,10 @@
 import { z } from 'zod';
 import { auChemin } from '../../lib/objet.mjs';
 import { tableTotale } from '../../lib/tableTotale';
-import { defDe, descendre, enfantsDe, ouverts } from '../../data/schemas/grammaire/descente';
+import { defDe, enfantsDe, ouverts } from '../../data/schemas/grammaire/descente';
 import { metaDesChamps, type MetaChamp } from '../../data/schemas/grammaire/meta';
 import { versDisque } from '../../data/schemas/grammaire/prose';
-import { declarationDeFeuilleDId, espaceDe, reperesDuParse, type TypeEntite } from '../../data/schemas/grammaire/ref';
+import { reperesDuParse, type TypeEntite } from '../../data/schemas/grammaire/ref';
 import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
@@ -43,18 +43,6 @@ function compilerProjection(schema: z.ZodType): Projection | undefined {
 function projectionDe(schema: z.ZodType): Projection | undefined {
   if (!projections.has(schema)) projections.set(schema, compilerProjection(schema));
   return projections.get(schema);
-}
-
-/** Espaces des feuilles dont la référence peut basculer entre catalogue et portée locale. */
-export function espacesMixtesDeProjectionInverse(schema: z.ZodType): ReadonlySet<string> {
-  const projection = projectionDe(schema);
-  const espaces = new Set<string>();
-  if (!projection) return espaces;
-  descendre([projection.schema], ({ noeud }) => {
-    const feuille = declarationDeFeuilleDId(noeud);
-    if (feuille?.portee) espaces.add(espaceDe(feuille.type));
-  });
-  return espaces;
 }
 
 /** Une référence directe a au plus un rang de liste et la clef d'une ref enveloppée. */

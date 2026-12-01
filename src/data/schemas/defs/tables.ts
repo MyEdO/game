@@ -36,7 +36,7 @@ const doc = document(
   { borneHauteOuverte: z.boolean().optional(), enjeu: catalogStakeSchema.optional() },
   { borneHauteOuverte: { label: 'Borne haute ouverte' }, enjeu: { label: 'Enjeu du tirage', hint: 'Ce que le tirage de la table met en jeu, et la règle où il renvoie' } },
   {
-    // La vue `effectTableRows` : les rangées à `id` (`rangeesNommees`, `src/data/effectTables.ts`), une fiche chacune.
+    // La vue `effectTableRows` : les rangées à `id` (`rangeesNommees`, `src/data/schemas/catalogue/effectTables.ts`), une fiche chacune.
     codex: { keys: ['effectTables', 'effectTableRows'] },
     edit: { dataset: 'effectTables' },
   },
