@@ -1,11 +1,6 @@
-/**
- * Bourse PERSONNELLE par héros (SOCLE POSSESSIONS §8, #531 — arbitrages user 2026-07-20). La monnaie de
- * groupe (`Jeu.money`) disparaît : chaque héros porte SA bourse (instance `ItemInstance` du
- * trapping `bourse`, id `trappings.json:2747`, champ `money`, LDB 61 l.29). Toute somme entrée/sortie est
- * une ALLOCATION sur une ou plusieurs bourses — la bande peut se cotiser (`payWithAllocation`), le
- * bénéficiaire d'un achat est INDÉPENDANT des payeurs. Miroir de `creditPartyMoney`/`merchantFlow`. Un paiement
- * en objets (`payerEnObjets`) se prélève de même sur les inventaires des héros, tout ou rien.
- */
+/** LDB 64 l.11 */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FabriqueDId } from '../engine/fabriqueDId';
@@ -149,18 +144,15 @@ export interface Depense {
   beneficiaires?: Readonly<Record<string, Money>>;
 }
 
-/** Pose les Bourses : le montant se calcule UNE fois sur le héros lu (`membreParId`), l'instance Bourse
- *  se garantit UNE fois, puis la même s'écrit sur chaque copie (contrat d'`ecrireActeur`, #2312). Une dépense
- *  (`compte`, `sens` 1 au débit, −1 au remboursement) d'un motif qui compte s'écrit au train de vie de chaque
- *  bénéficiaire, sa part. LDB 57 l.30-36 */
+/** LDB 57 l.30-36 */
 function ecrireBourses(
   s: Jeu, idNeuf: FabriqueDId, montants: Record<string, (actuel: Money) => Money>,
-  compte?: { beneficiaires: Readonly<Record<string, Money>>; motif: MotifDeDepense; sens: 1 | -1 },
+  cat: Catalogue, compte?: { beneficiaires: Readonly<Record<string, Money>>; motif: MotifDeDepense; sens: 1 | -1 },
 ): ReturnType<typeof ecrireActeur> {
   const bourses: Record<string, ItemInstance> = {};
   for (const [id, montant] of Object.entries(montants)) {
     const lu = membreParId(s, id);
-    const bourse = lu && bourseInstanceOf(withBourseMoney(lu, montant(bourseOf(lu)), idNeuf));
+    const bourse = lu && bourseInstanceOf(withBourseMoney(lu, montant(bourseOf(lu)), idNeuf, cat));
     if (bourse) bourses[id] = bourse;
   }
   const trains: Record<string, TrainDeVie> = {};
@@ -182,7 +174,8 @@ function ecrireBourses(
 
 /** Crédite la Bourse d'UN héros (atomique, jamais refusée — créditer ne peut pas échouer). */
 export function creditBourse(get: Get, set: Set, heroId: string, m: Money): void {
-  set((s) => patchDuCredit(s, get().forgerUnId, { [heroId]: m }));
+  const { forgerUnId, catalogue } = get();
+  set((s) => patchDuCredit(s, forgerUnId, { [heroId]: m }, undefined, catalogue));
 }
 
 /** Débite la Bourse d'UN héros pour la dépense `depense` — refusé (aucune mutation) si insolvable. Renvoie le succès. */
@@ -210,7 +203,8 @@ export function payWithAllocation(
     if (!hero || !consent(heroId) || !canAfford(bourseOf(hero), m)) return false;
   }
   const compte = { motif: opts.motif, beneficiaires: opts.beneficiaires ?? opts.debits, sens: 1 as const };
-  set((s) => ecrireBourses(s, get().forgerUnId, Object.fromEntries(Object.entries(opts.debits).map(([id, m]) => [id, (actuel: Money) => moneySub(actuel, m)!])), compte));
+  const { forgerUnId, catalogue } = get();
+  set((s) => ecrireBourses(s, forgerUnId, Object.fromEntries(Object.entries(opts.debits).map(([id, m]) => [id, (actuel: Money) => moneySub(actuel, m)!])), catalogue, compte));
   return true;
 }
 
@@ -249,13 +243,13 @@ function debitsDesPorteurs(porteurs: readonly Combatant[], aDebiter: number): Re
 export function payerEnObjets(get: Get, set: Set, objet: string, nombre: number, portee?: PorteeDeCotisation): string {
   const s = get();
   const porteurs = porteursDeLaCotisation(s, portee);
-  const item = giveTrappingLabel({ objet: { id: objet } }, objetDuNarratif(s.campaignNarratif));
+  const item = giveTrappingLabel({ objet: { id: objet } }, objetDuNarratif(s.campaignNarratif, s.catalogue), s.catalogue);
   const stock = unitesDuTrapping(porteurs, objet);
   if (stock < nombre) return t('eff.paiementEnObjetsRefuse', { item, n: nombre, stock });
   const prises = prisesDuTrapping(porteurs, objet, nombre);
   set((etat) => ecrireActeur(etat, Object.keys(prises), (h) => {
     const porteur = structuredClone(h);
-    retirerLesUnites(porteur, prises[h.id]!);
+    retirerLesUnites(porteur, prises[h.id]!, s.catalogue);
     return porteur;
   }));
   return t('eff.paiementEnObjets', { item, n: nombre });
@@ -286,14 +280,18 @@ export function mouvementDeLaBourseDuGroupe(get: Get, set: Set, brass: number, p
  *  au doyen. Miroir crédit de `payWithAllocation`. Un remboursement (`rembourse`) retire la dépense remboursée du
  *  train de vie de ses bénéficiaires. No-op si le groupe est vide. */
 export function distributeCredit(get: Get, set: Set, m: Money, allocation?: Record<string, Money>, rembourse?: Required<Depense>): void {
-  const alloc = allocation ?? perHead(get().party, m);
+  const { party, forgerUnId, catalogue } = get();
+  const alloc = allocation ?? perHead(party, m);
   if (!Object.keys(alloc).length) return;
-  set((s) => patchDuCredit(s, get().forgerUnId, alloc, rembourse));
+  set((s) => patchDuCredit(s, forgerUnId, alloc, rembourse, catalogue));
 }
 
-export function patchDuCredit(s: Jeu, idNeuf: FabriqueDId, allocation: Record<string, Money>, rembourse?: Required<Depense>): ReturnType<typeof ecrireBourses> {
+export function patchDuCredit(
+  s: Jeu, idNeuf: FabriqueDId, allocation: Record<string, Money>, rembourse?: Required<Depense>,
+  cat: Catalogue = catalogueDuProcessus(),
+): ReturnType<typeof ecrireBourses> {
   const compte = rembourse && { ...rembourse, sens: -1 as const };
-  return ecrireBourses(s, idNeuf, Object.fromEntries(Object.entries(allocation).map(([id, m]) => [id, (actuel: Money) => moneyAdd(actuel, m)])), compte);
+  return ecrireBourses(s, idNeuf, Object.fromEntries(Object.entries(allocation).map(([id, m]) => [id, (actuel: Money) => moneyAdd(actuel, m)])), cat, compte);
 }
 
 /** Allocation « un seul payeur » (achat personnel) — utilitaire pour `payWithAllocation`. */

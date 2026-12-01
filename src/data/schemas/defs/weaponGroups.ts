@@ -94,7 +94,7 @@ const doc = document(
   // `combat` : univers des sources `weaponGroupsMelee`/`weaponGroupsRanged` (`grammaire/sourcesDeSpecs.ts`) ;
   // `kind` : la sous-liste `armour`, type d'armure d'une pièce (`subType`, `defs/trappings.ts`) ;
   // `poudre` : la sous-liste des Groupes à poudre (`groupeAPoudre`, `src/engine/weaponGroup.ts`) ;
-  // `siege` : la sous-liste des Groupes d'engins de siège (`groupeDeSiege`, `src/data/index.ts`) ;
+  // `siege` : la sous-liste des Groupes d'engins de siège (`groupeDeSiege`, `src/data/schemas/catalogue/objets.ts`) ;
   // `lancee` : la sous-liste des Groupes d'armes lancées (`isThrownWeapon`, `src/engine/weaponGroup.ts`).
   {
     variantes: VARIANT_RESOLVED_FIELDS,

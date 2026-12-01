@@ -4,14 +4,14 @@
  * pièce, et l'appelant fait naître chaque coup (`toucheAuJetPose`, MDG 12 l.375, EDOC 07 l.332) sur la cible
  * vivante, juste avant de l'appliquer par la couture du coup (`applyAttackResult`).
  */
-import { findTrappingById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { d100, type RNG } from './dice';
 import type { JetDePiece } from './combat';
-import { attackDRAdjust } from './qualities/dispatch';
+import { attackDRAdjust, crewedTeamIndice } from './qualities/dispatch';
 import { mannedPosteWeapon, loadedAmmo, weaponWithAmmo } from './items';
 import { crewedFireWeapon } from './crewedWeapon';
 import { armeSansEquipe, sansEquipe } from './weaponDamage';
-import { crewedTeamIndice } from './qualities/dispatch';
 import { exposedCrew } from './shipCritical';
 import type { Combatant, ShipPoste, Weapon, ItemInstance } from './types';
 
@@ -41,6 +41,7 @@ export function resolveVolley(
   firingShip: Combatant, postes: ShipPoste[], dr: number, success: boolean,
   crew: Combatant[], rng: RNG,
   opts: { merScale?: boolean } = {},
+  cat: Catalogue = catalogueDuProcessus(),
 ): VolleyShot[] {
   const byId = new Map(crew.map((c) => [c.id, c] as const));
   const shipCrew = exposedCrew(crew);
@@ -49,15 +50,15 @@ export function resolveVolley(
     const servants = exposedCrew((poste.crewIds ?? []).map((id) => byId.get(id)).filter((c): c is Combatant => !!c));
     const abstract = !!opts.merScale && !servants.length && shipCrew.length > 0; // MDG 14 l.39
     if (!servants.length && !abstract) continue;
-    let weapon = mannedPosteWeapon(firingShip, poste);
+    let weapon = mannedPosteWeapon(firingShip, poste, cat);
     if (!weapon) continue;
     const tireur = byId.get((poste.crewIds ?? [])[0]) ?? (abstract ? shipCrew[0] : servants[0]);
-    const ammo = loadedAmmo(findTrappingById, tireur, weapon);
-    if (ammo) weapon = weaponWithAmmo(weapon, ammo);
-    const presents = abstract ? crewedTeamIndice(weapon) : servants.length;
-    weapon = crewedFireWeapon(weapon, presents);
+    const ammo = loadedAmmo((id) => entreeDe('trappings', id, cat), tireur, weapon, cat);
+    if (ammo) weapon = weaponWithAmmo(weapon, ammo, cat);
+    const presents = abstract ? crewedTeamIndice(weapon, cat) : servants.length;
+    weapon = crewedFireWeapon(weapon, presents, cat);
     if (sansEquipe(presents)) weapon = armeSansEquipe(weapon); // AA 10 l.148
-    const gunDR = dr + attackDRAdjust(weapon, success); // LDB 62 l.288, l.323
+    const gunDR = dr + attackDRAdjust(weapon, success, cat); // LDB 62 l.288, l.323
     const jet: JetDePiece = { piece: true, label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll: d100(rng), success, sl: gunDR };
     shots.push({ tireur, weapon, ammo, jet, posteUid: poste.item.uid, reload: weapon.reload ?? 0 });
   }

@@ -57,6 +57,11 @@ const cat = catalogueDeTest({
   ],
   'trappings.json': [
     {
+      id: 'mains-nues', type: 'trappings', label: 'Mains nues de la fixture', categorie: 'melee',
+      subType: null, availability: null, qualities: [], price: null, unarmed: true,
+      damage: { plusBF: true, flat: 0 }, source: { ...source, page: 294 },
+    },
+    {
       id: 'chemise-de-mailles', type: 'trappings', label: 'Chemise de mailles', categorie: 'armor',
       subType: { id: 'mailles' }, loc: 'Corps', pa: 2, qualities: [{ id: 'flexible' }],
       availability: null, price: null,
@@ -149,13 +154,17 @@ describe('usure de l’Armure de Trait (LDB 63 l.19, LDB 85 l.39)', () => {
 
   it('l’ours conserve son PA de peau à l’octroi d’une arme, puis perd durablement le PA de la localisation usée', () => {
     const ours = spawnEnemy({ presetId: 'ours-fixture', presetCreature: creature({ ...PEAU, value: 1 }) }, 'ours', undefined);
-    expect(effectiveArmourAt(ours, 'corps')).toBe(1);
+    expect(effectiveArmourAt(ours, 'corps', cat)).toBe(1);
     applyOps(ours, [{ op: 'grantNaturalWeapon', label: 'Morsure', damage: 2 }], ctx());
-    expect(effectiveArmourAt(ours, 'corps')).toBe(1);
-    expect(damageArmour(ours, 'corps')).toMatchObject({ genre: 'objet', valeur: -1, issue: 'usee' });
-    recomputeLoadout(ours);
-    expect(effectiveArmourAt(ours, 'corps')).toBe(0);
-    expect(effectiveArmourAt(ours, 'tete')).toBe(1);
+    expect(ours.weapons).toEqual(expect.arrayContaining([
+      expect.objectContaining({ builtinId: 'mains-nues', label: 'Mains nues de la fixture' }),
+      expect.objectContaining({ label: 'Morsure', natural: true }),
+    ]));
+    expect(effectiveArmourAt(ours, 'corps', cat)).toBe(1);
+    expect(damageArmour(ours, 'corps', cat)).toMatchObject({ genre: 'objet', valeur: -1, issue: 'usee' });
+    recomputeLoadout(ours, cat);
+    expect(effectiveArmourAt(ours, 'corps', cat)).toBe(0);
+    expect(effectiveArmourAt(ours, 'tete', cat)).toBe(1);
     expect(ours.traits?.find((trait) => trait.id === 'armure')?.value).toBe(1);
   });
 
