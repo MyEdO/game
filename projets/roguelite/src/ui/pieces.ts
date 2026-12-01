@@ -27,7 +27,7 @@ import {
 } from '../noyau';
 import { buste } from '../../../../hotes/pions/figures';
 import { apparenceDuCombattant } from '../../../../src/hote/projection';
-import { cadre, jauge, medaillon, picto, PICTOS, plaque, portrait } from '../kit';
+import { cadre, jauge, medaillon, picto, PICTOS, plaque, portrait } from '../../../../hotes/kit/kit';
 
 export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 /** La note du kit : une précision, une aide (`courante`), ou un coût, un refus (`avertissement`). */

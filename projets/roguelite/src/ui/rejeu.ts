@@ -6,7 +6,7 @@
 import { libelleDEtat, nomDeSort, redigerLEntree, type Coup, type IssueDuCombat, type Pas } from '../noyau';
 import { buste } from '../../../../hotes/pions/figures';
 import type { CombattantProjete } from '../../../../src/hote/projection';
-import { cadre, jauge, medaillon, picto, plaque, portrait } from '../kit';
+import { cadre, jauge, medaillon, picto, plaque, portrait } from '../../../../hotes/kit/kit';
 import { gisant, pionsDu as pionsDuPas, poserLePas as poserLesPions } from '../../../../hotes/pions/rejeu';
 import { ECHELLE_DES_FIGURINES, type Habillage, type Plateau } from '../../../../hotes/pions/plateau';
 import { gloserDans } from './bulles';

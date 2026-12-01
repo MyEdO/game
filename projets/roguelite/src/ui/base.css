@@ -1,4 +1,4 @@
-/* Le socle de la page : polices, boutons, et les pièces du kit (`kit.css`) remises dans le flux du jeu. */
+/* Le socle de la page : boutons, et les pièces du kit commun (`hotes/kit/kit.css`) remises dans le flux du jeu. */
 html, body { height: 100%; background: #0d0b1e; color: var(--creme); color-scheme: dark; overflow: hidden; }
 body { font: 16px/1.5 "Spectral", Georgia, serif; }
 button { font: inherit; color: inherit; }
@@ -20,7 +20,7 @@ button.plaque:disabled { cursor: not-allowed; }
 .parchemin { color: var(--encre); }
 .parchemin .glose, .parchemin .sous-titre { color: var(--encre-2); }
 .parchemin .nom-propre { color: var(--sepia); text-shadow: none; }
-.lien { background: none; border: 0; padding: 4px 2px; font-family: "IM Fell English SC", serif; letter-spacing: 1px; color: var(--rouille); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.lien { background: none; border: 0; padding: 4px 2px; font-family: "Fell SC", serif; letter-spacing: 1px; color: var(--rouille); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .lien:disabled { cursor: default; color: var(--encre-2); text-decoration: none; opacity: .6; }
 .gestes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .gestes.colonne { flex-direction: column; align-items: stretch; }
@@ -28,8 +28,8 @@ button.plaque:disabled { cursor: not-allowed; }
 .niveaux { display: inline-flex; gap: 5px; margin-top: 4px; }
 .niveaux i { width: 9px; height: 9px; transform: rotate(45deg); box-shadow: inset 0 0 0 1px var(--trait-encre); }
 .niveaux i.plein { background: linear-gradient(135deg, var(--or-eclat), var(--laiton)); box-shadow: 0 0 0 1px var(--laiton-ombre); }
-.vie { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-family: "IM Fell English SC", serif; letter-spacing: .6px; color: var(--creme-2); }
-.vie .chiffres { font-family: "Open Sans", sans-serif; letter-spacing: 0; color: var(--ivoire); }
+.vie { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-family: "Fell SC", serif; letter-spacing: .6px; color: var(--creme-2); }
+.vie .chiffres { font-family: "Chiffres", sans-serif; letter-spacing: 0; color: var(--ivoire); }
 .parchemin .vie { color: var(--encre-2); }
 .parchemin .vie .chiffres { color: var(--encre); }
 .cartouche { display: flex; align-items: center; gap: 12px; }

@@ -1,6 +1,7 @@
 /**
- * Pièces graphiques reprises du kit des maquettes (branche `chantier/4585-catalogue`, révision cfff50879,
- * `hotes/godot/cibles/propositions/sources/gestes.js`) : cadres, textures de matière ; les pictogrammes sont dessinés ici.
+ * Les primitives du kit d'interface web commun (#5220), en chaînes HTML : cadres, plaques, médaillons, jauges,
+ * portraits, textures de matière et pictogrammes. Elles composent le DOM que dessine `kit.css`, à côté ; elles sont nées
+ * de `hotes/godot/cibles/propositions/sources/gestes.js`.
  */
 const NS = 'http://www.w3.org/2000/svg';
 

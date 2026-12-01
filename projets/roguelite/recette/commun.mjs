@@ -13,10 +13,6 @@ import { SORTIE } from '../construire.mjs';
 /** L'origine sous laquelle la page se charge, servie par `route`. */
 const BASE = 'http://roguelite.recette';
 const CAPTURES = process.argv[2] ?? '.';
-/** Les polices de la page (Google Fonts), prises du réseau à la pose de la référence d'images (`images.mjs --poser`),
- *  rejouées de cette archive à toute autre passe : une police hors de l'archive est une erreur de la page. */
-const POLICES = fileURLToPath(new URL('./polices.har.zip', import.meta.url));
-const POLICE = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 /** La clé publique et le document que pose la partie fixe. */
 const lireLaPartieFixe = () => JSON.parse(readFileSync(process.argv[3], 'utf8'));
 const cleDeLaPartieFixe = () => lireLaPartieFixe().cle;
@@ -72,14 +68,12 @@ async function page(navigateur, [width, height], entrees = {}, attendre = '.ense
     viewport: { width, height },
     storageState: { cookies: [], origins: [{ origin: BASE, localStorage: Object.entries(entrees).map(([name, value]) => ({ name, value })) }] },
   });
-  await contexte.routeFromHAR(POLICES, { url: POLICE, notFound: 'abort', update: process.argv.includes('--poser') });
   await contexte.route(`${BASE}/**`, (r) => {
     const fichier = join(SORTIE, new URL(r.request().url()).pathname);
     return existsSync(fichier) ? r.fulfill({ path: fichier }) : r.fulfill({ status: 404 });
   });
   const p = await contexte.newPage();
   p.on('pageerror', (e) => erreurs.push(e.message));
-  p.on('requestfailed', (r) => { if (POLICE.test(r.url())) erreurs.push(`police hors de l'archive : ${r.url()}`); });
   await p.goto(`${BASE}/recette.html`);
   await p.waitForSelector(attendre);
   return p;

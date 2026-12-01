@@ -1,7 +1,7 @@
 // L'image de chaque écran sur une partie fixe, comparée au pixel (`ecart`) à sa référence, `reference/<écran>.png`, prise
-// sur le navigateur épinglé à la vue 1366×768, les polices rejouées de leur archive (`commun.mjs`) et le rejeu du combat
+// sur le navigateur épinglé à la vue 1366×768, les polices du kit commun servies avec la page (`commun.mjs`) et le rejeu du combat
 // sur une horloge arrêtée (`Page.clock`) : une image absente, en trop ou qui diffère de plus de `SEUIL` rend 1.
-// `--poser` remplace la référence par les images de la passe, et l'archive des polices par celles du réseau.
+// `--poser` remplace la référence par les images de la passe.
 // Usage : node projets/roguelite/recette/images.mjs <dossier> <partie-fixe.json> [--poser]
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -54,8 +54,6 @@ if (await p.$('.carton')) { await image('recit'); await p.click('.carton [data-a
 await p.click('[data-a="rentrer"]'); await image('retour');
 await p.click('.carton [data-a="fermer"]'); await p.click('[data-a="reglages"]'); await image('reglages');
 await p.click('.carton [data-a="reset"]'); await image('recommencer');
-// toutes les polices de la feuille, que l'archive les porte pour chaque recette du lot
-await p.evaluate(() => Promise.all([...document.fonts].map((f) => f.load())));
 await p.context().close(); await b.close();
 const pngs = (dossier) => readdirSync(dossier).filter((f) => f.endsWith('.png')).sort();
 if (process.argv.includes('--poser') && !erreurs.length) {

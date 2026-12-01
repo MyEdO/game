@@ -104,6 +104,7 @@ export const COUCHES = Object.freeze({
   hote: { ...DROITS_D_HOTE, importe: [...DROITS_D_HOTE.importe, 'data', 'schemas'] },
   texte: { dossier: 'hotes/texte', ...DROITS_DES_HOTES },
   pions: { dossier: 'hotes/pions', importe: ['hote', ...FEUILLES], survit: true },
+  kit: { dossier: 'hotes/kit', importe: [], survit: true },
   godot: {
     dossier: 'hotes/godot',
     ...DROITS_DES_HOTES,
@@ -125,7 +126,7 @@ export const COUCHES = Object.freeze({
     paquetsDOutillage: { 'hotes/godot/asset/evaluateur/': ['three'] },
   },
   roguelite: ligneDeProjet('projets/roguelite', {
-    affichages: ['pions'],
+    affichages: ['pions', 'kit'],
     outillage: {
       'projets/roguelite/recette/commun.mjs': ['scripts/recette/navigateur.mjs'],
       'projets/roguelite/recette/images.mjs': ['scripts/recette/ecart.mjs'],
