@@ -38,7 +38,7 @@ export function validerDeclaration(g) {
  *  suit (`valeursDAcquisition`). */
 export const GENERATORS = Object.freeze([
   { runner: 'node', script: 'scripts/gen-registry.mjs', targets: SORTIES_DU_REGISTRE },
-  { runner: 'node', script: 'scripts/gen-formats.mjs', targets: [SORTIE_DES_FORMATS, 'projets/*/formats.generated.ts'] },
+  { runner: 'node', script: 'scripts/gen-formats.mjs', targets: [SORTIE_DES_FORMATS] },
   { runner: 'node', script: 'scripts/gen-verbes.mjs', targets: [SORTIE_DES_VERBES, SORTIE_NOMS_DE_PARAMETRE] },
   { runner: 'node', script: 'scripts/gen-combattants-de-l-etat.mjs', targets: [SORTIE_COMBATTANTS_DE_L_ETAT] },
   { runner: 'node', script: 'scripts/gen-noyau-godot.mjs', targets: [SORTIE_NOYAU_GODOT] },

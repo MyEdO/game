@@ -14,7 +14,6 @@ import {
   type PartieAuGroupe,
   type PartieOuverte as PartieDuLancement,
 } from '../../../../src/hote/partie';
-import { FORMAT_CONTENU } from '../../formats.generated';
 import {
   cleDuGeste,
   effacerLesSurcharges,
@@ -22,6 +21,7 @@ import {
   etatInitialDuJeu,
   fenetreDuJeu,
   fermeturesDeLaFenetre,
+  FORMAT_DES_CONTENUS_DE_PROJET,
   type Intention,
   type EntreeEnScene,
   type SaveGame,
@@ -83,7 +83,7 @@ export const TAILLE_DU_GROUPE = 4;
 
 /** La déclaration que partagent la partie neuve et la lecture de son emplacement. MyEdO/game#5251 */
 export const JEU_DU_ROGUELITE = {
-  id: 'grisefosse', tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: FORMAT_CONTENU, successionDuPatron: null,
+  id: 'grisefosse', tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: FORMAT_DES_CONTENUS_DE_PROJET.roguelite, successionDuPatron: null,
 };
 const PILOTAGE = { cadence: 'auto', desFixes: false } as const;
 const sansPersistance = (): void => {};

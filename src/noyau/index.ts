@@ -603,6 +603,7 @@ export {
   snapshotSave, lireSave, exporterLaSauvegarde, chargerLaSave, refusDeSauvegarde, estUnPointDeReprise, pointDeRepriseAGarder, unpackHouseRules,
   type SaveGame, type ObsoleteCause, type RefusDeSauvegarde, CAUSES_DE_REFUS_DE_SAVE,
 } from './persistance/save';
+export { FORMAT_DES_CONTENUS_DE_PROJET } from './persistance/formats.generated';
 export {
   aEcrire,
   campagneDUneEntree,

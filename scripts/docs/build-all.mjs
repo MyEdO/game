@@ -31,7 +31,6 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { binLocal, envIsole, resoudreOutilLocal } from '../lancer-local.mjs'
 import { correspondGlob, listerArbre, listerDossier } from '../guards/lib/lister.mjs'
-import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
 import { execFileResilient } from '../guards/lib/spawnResilient.mjs'
 import { CODE_DIFFERE, CODE_SOURCE_MODIFIEE } from '../guards/lib/codesDeSortie.mjs'
 import { prendreVerrou, tenantEnUneLigne } from '../test/verrou.mjs'
@@ -190,7 +189,6 @@ export function ciblesSurDisque(cibles, cwd) {
     const prefixes = segments.slice(0, -1).map((_, i) => segments.slice(0, i + 1).join('/'))
     return listerArbre(path.join(cwd, dossier), {
       absent: 'vide',
-      ...(dossier === 'projets' || dossier.startsWith('projets/') ? { porte: porteDeTousLesProjets } : {}),
       descendre: (rel) => prefixes.some((p) => correspondGlob(sous(rel), p)),
     })
       .map(sous)

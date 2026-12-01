@@ -43,11 +43,11 @@ export const RACINES = [
 function racinesDesProjets() {
   const projets = path.join(RACINE_DU_DEPOT, 'projets')
   return listerEntrees(projets, { porte: porteDeTousLesProjets }).entrees
-    .filter((d) => d.nature === 'directory').map((d) => `projets/${d.nom}`).sort()
-    .flatMap((dossier) => {
-      const module = `${dossier}/format.ts`
+    .filter((d) => d.nature === 'directory').map((d) => d.nom).sort()
+    .flatMap((nom) => {
+      const dossier = `projets/${nom}`
       return listerEntrees(path.join(RACINE_DU_DEPOT, dossier), { porte: porteDeTousLesProjets }).entrees.some((e) => e.nom === 'format.ts' && e.nature === 'file') ? [{
-        sortie: `${dossier}/formats.generated.ts`, constante: 'FORMAT_CONTENU', module, type: 'ContenuDuProjet',
+        constante: nom, module: `${dossier}/format.ts`, type: 'ContenuDuProjet',
       }] : []
     })
 }
@@ -230,32 +230,33 @@ export function defsDeSequence(options = {}) {
   })
 }
 
-/** Les formats regroupés par cible, calculés par le même programme de types. */
-function formatsParSortie() {
-  const projets = racinesDesProjets()
-  const formats = calculerFormats({ racines: [...RACINES, ...projets] })
-  return new Map([[SORTIE, formats.slice(0, RACINES.length)],
-    ...projets.map(({ sortie }, i) => [sortie, [formats[RACINES.length + i]]])])
-}
+const formatsDuDepot = () => calculerFormats({ racines: [...RACINES, ...racinesDesProjets()] })
+
+const constanteDesProjets = 'FORMAT_DES_CONTENUS_DE_PROJET'
 
 const texteDeSortie = (formats) =>
   `// GÉNÉRÉ par scripts/gen-formats.mjs (#2404) — jamais édité, jamais commité.\n`
-  + formats.map((e) => `export const ${e.constante} = '${e.format}';\n`).join('')
+  + formats.slice(0, RACINES.length).map((e) => `export const ${e.constante} = '${e.format}';\n`).join('')
+  + `\nexport const ${constanteDesProjets} = {\n`
+  + formats.slice(RACINES.length).map((e) => `  [${JSON.stringify(e.constante)}]: '${e.format}',\n`).join('')
+  + '} as const;\n'
 
 /** Contrat `rendre()` de `GENERATORS` (scripts/docs/build-all.mjs) : cible → texte, sans écrire. */
 export function rendre() {
-  return new Map([...formatsParSortie()].map(([sortie, formats]) => [sortie, texteDeSortie(formats)]))
+  return new Map([[SORTIE, texteDeSortie(formatsDuDepot())]])
 }
 
 export function* produire() {
-  for (const [sortie, formats] of formatsParSortie()) {
-    for (const e of formats) console.log(`gen-formats — ${e.constante} = ${e.format} (${e.noeuds} nœuds)`)
-    yield {
-      out: texteDeSortie(formats),
-      path: sortie,
-      staleMsg: `gen-formats — ${sortie} est PÉRIMÉ (diverge des types persistés).`,
-      rerunMsg: '  → relancer `npm run gen`.',
-    }
+  const formats = formatsDuDepot()
+  for (const [i, e] of formats.entries()) {
+    const nom = i < RACINES.length ? e.constante : `${constanteDesProjets}[${JSON.stringify(e.constante)}]`
+    console.log(`gen-formats — ${nom} = ${e.format} (${e.noeuds} nœuds)`)
+  }
+  yield {
+    out: texteDeSortie(formats),
+    path: SORTIE,
+    staleMsg: `gen-formats — ${SORTIE} est PÉRIMÉ (diverge des types persistés).`,
+    rerunMsg: '  → relancer `npm run gen`.',
   }
 }
 
