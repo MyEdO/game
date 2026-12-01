@@ -23,6 +23,7 @@ import { proseNommee } from '../grammaire/prose';
 import {
   cell2Schema,
   chaosAlignSchema,
+  enumNomme,
   exposureLevelSchema,
   hitLocationSchema,
   moneyPartialSchema,
@@ -36,6 +37,7 @@ import {
   effectOpSchema,
   executeesDe,
   extendedTestSchema,
+  porteeDeCotisationSchema,
   refuserLeVivreDuNavire,
   testDeSceneSchema,
 } from '../grammaire/mecanique';
@@ -56,6 +58,7 @@ import {
 import { waterAppliesToSchema } from '../defs/water-exposure';
 import { testeursHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
 import type { ScheduleSpec } from '../../../engine/clock';
+import type { HealMode } from '../../../engine/healing';
 import { dataLabel } from '../dataLabel';
 import type { PlayerText } from '../../../i18n/playerText';
 
@@ -279,13 +282,20 @@ export const openMerchantSchema = nommerChamps(z.strictObject({ type: z.literal(
 export const openPortSchema = nommerChamps(z.strictObject({ type: z.literal('openPort'), placeId: z.string() }), { type: { label: "type"  }, placeId: { label: "lieu" , texte: { regime: "technique"} } });
 
 /** LDB 75 l.19 */
+/** Les actes de l'infirmerie (`HealMode`), dans l'ordre où elle les présente. */
+const acteDeSoinSchema = enumNomme({
+  blessures: 'Soigner les Blessures', hemorragie: 'Arrêter l’Hémorragie', munition: 'Retirer une munition',
+  traumatisme: 'Soigner la déchirure', chirurgie: 'Opérer', reeducation: 'Rééduquer un membre',
+} satisfies Record<HealMode, string>);
+
 export const medicalAidSchema = nommerChamps(z.strictObject({
   type: z.literal('medicalAid'),
   acts: z
-    .array(nommerChamps(z.strictObject({ act: z.enum(['blessures', 'hemorragie', 'traumatisme', 'chirurgie']), cost: moneyPartialSchema.optional() }), { act: { label: "acte"  }, cost: { label: "coût" } }))
+    .array(nommerChamps(z.strictObject({ act: acteDeSoinSchema, cost: moneyPartialSchema.optional() }), { act: { label: "acte"  }, cost: { label: "coût" } }))
     .optional(),
   entityId: ref(PERSONNAGES_DE_LA_SCENE),
-}), { type: { label: "type"  }, acts: { label: "actes" }, entityId: { label: "entité" , texte: { regime: "technique"} } });
+  portee: porteeDeCotisationSchema.optional(),
+}), { type: { label: "type"  }, acts: { label: "actes" }, entityId: { label: "entité" , texte: { regime: "technique"} }, portee: { label: "cotisation des actes" } });
 
 /** LDB 17 l.41 */
 export const restoreFortuneSchema = nommerChamps(z.strictObject({ type: z.literal('restoreFortune') }), { type: { label: "type"  } });

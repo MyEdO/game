@@ -148,12 +148,13 @@ export function payWithAllocation(
  *  d'un split égal. Si `partyMoneyTotal < cost` → `false`, AUCUNE mutation ; sinon tire GLOUTONNEMENT le
  *  coût des bourses (ORDRE du groupe, chaque héros jusqu'à son solde), ATOMIQUEMENT via `payWithAllocation`
  *  (l'allocation gloutonne est bâtie en cuivre par `toBrass`/`fromBrass`). Sans bénéficiaires, la dépense se
- *  répartit par tête sur les héros vivants du groupe (`perHead`). Renvoie le succès. */
-export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, portee?: PorteeDeCotisation): boolean {
+ *  répartit par tête sur les héros vivants du groupe (`perHead`). Renvoie l'allocation débitée, `null` sur refus. */
+export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, portee?: PorteeDeCotisation): Record<string, Money> | null {
   const porteurs = porteursDeLaCotisation(get(), portee);
-  if (!canAfford(totalDesBourses(porteurs), cost)) return false;
-  return payWithAllocation(get, set, { debits: debitsDesPorteurs(porteurs, toBrass(cost)), motif: depense.motif,
-    beneficiaires: depense.beneficiaires ?? perHead(porteurs.filter((h) => !h.dead), cost) });
+  if (!canAfford(totalDesBourses(porteurs), cost)) return null;
+  const debits = debitsDesPorteurs(porteurs, toBrass(cost));
+  return payWithAllocation(get, set, { debits, motif: depense.motif,
+    beneficiaires: depense.beneficiaires ?? perHead(porteurs.filter((h) => !h.dead), cost) }) ? debits : null;
 }
 
 /** Répartit le débit dans l'ordre des porteurs jusqu'au montant, ou jusqu'à épuisement de leurs bourses. */

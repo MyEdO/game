@@ -1,8 +1,9 @@
 import type { ItemInstance, Weapon, WeaponRangeSpec, AmmoRangeMod, WeaponDamageSpec, Combatant, ReachValue } from './types';
 import type { TriggeredEffect } from './flowCore';
 import { damageString } from './items';
-import { effectiveWeaponDamage, effectiveRange } from './weaponDamage';
-import { improvisedProfile } from './weaponDamage';
+import { effectiveWeaponDamage, effectiveRange, improvisedProfile } from './weaponDamage';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { resolveQualities, type QualityCarrier } from './qualities/dispatch';
 import { siegeMultiplier } from './structures';
 import { t } from '../i18n';
@@ -26,15 +27,14 @@ export interface ProfilDArme {
 /** Ce que porte une arme ou une pièce dont on lit les Dégâts conditionnels. */
 type PorteurDeDegats = QualityCarrier & { damage?: WeaponDamageSpec | null; onHitEffects?: TriggeredEffect[] };
 
-/** Le profil de l'arme `it` (un `ItemInstance` comme un `Weapon` dérivé) pour un porteur de force `force`
- *  (`forceDuPorteur`), injectée dans les Dégâts résolus et la Portée (arme de jet `{bf}` → BF×N). PUR. */
-export function profilDArme(it: ItemInstance | Weapon, force: { bf: number; passif: number }): ProfilDArme {
+/** LDB 60 l.30-32 ; LDB 62 l.31 */
+export function profilDArme(it: ItemInstance | Weapon, force: { bf: number; passif: number }, cat: Catalogue = catalogueDuProcessus()): ProfilDArme {
   const portee = effectiveRange(it.range, force.bf);
   return {
-    degats: it.damage ? { formule: it.damage, total: effectiveWeaponDamage(it as Weapon, force) } : null,
+    degats: it.damage ? { formule: it.damage, total: effectiveWeaponDamage(it as Weapon, force, cat) } : null,
     portee,
     allonge: portee === null ? it.reach ?? null : null,
-    conditionnels: degatsConditionnels(it as PorteurDeDegats),
+    conditionnels: degatsConditionnels(it as PorteurDeDegats, cat),
   };
 }
 
@@ -49,24 +49,20 @@ export function weaponStatParts(p: ProfilDArme): string[] {
   ];
 }
 
-/** Repli d'**Arme improvisée** (LDB 62 l.31, `+BF+1`) — dérivé une fois via `improvisedProfile` (résultat
- *  constant, indépendant de l'entrée) plutôt que retypé en littéral : SOURCE UNIQUE avec l'usure/la Lance
- *  hors Charge/le Bélier hors-porte (`engine/weaponDamage`). */
-const IMPROVISED_DAMAGE: WeaponDamageSpec = improvisedProfile({ label: '', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [] }).damage;
+const armeDeBase: Weapon = { label: '', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [] };
 
 /** Cible SYNTHÉTIQUE « structure » — `siegeMultiplier` ne lit que `bodyShape` (`isStructure`) ; aucune
  *  structure réelle n'existe à l'affichage d'une fiche catalogue (Codex), hors combat. */
-const SIEGE_TARGET = { bodyShape: 'structure' } as Combatant;
+const SIEGE_TARGET = { bodyShape: 'structure' } satisfies Pick<Combatant, 'bodyShape'>;
 
-/** Les Dégâts conditionnels de `w` (`DegatsConditionnels`), lus des capacités de ses qualités par les fonctions
- *  qu'emploie le combat (`resolveQualities`, `siegeMultiplier`, `engine/structures`) ; `aLaTouche` seulement sans
- *  autre condition. PUR. */
-export function degatsConditionnels(w: PorteurDeDegats): DegatsConditionnels[] {
-  const siegeMult = siegeMultiplier({ qualities: w.qualities } as Weapon, SIEGE_TARGET);
-  const conditions: DegatsConditionnels[] = [
-    ...(resolveQualities(w).some((r) => r.caps?.ram) ? [{ genre: 'belier', repli: IMPROVISED_DAMAGE } as const] : []),
-    ...(siegeMult > 1 ? [{ genre: 'siege', mult: siegeMult } as const] : []),
-  ];
+/** ADE II 08 l.249/292 ; VDM 05 l.326 */
+export function degatsConditionnels(w: PorteurDeDegats, cat: Catalogue = catalogueDuProcessus()): DegatsConditionnels[] {
+  const siegeMult = siegeMultiplier(w, SIEGE_TARGET, cat);
+  const conditions: DegatsConditionnels[] = [];
+  if (resolveQualities(w, cat).some((r) => r.caps?.ram)) {
+    conditions.push({ genre: 'belier', repli: improvisedProfile(armeDeBase, undefined, cat).damage });
+  }
+  if (siegeMult > 1) conditions.push({ genre: 'siege', mult: siegeMult });
   return conditions.length || w.damage || !w.onHitEffects?.length ? conditions : [{ genre: 'aLaTouche' }];
 }
 
@@ -77,7 +73,7 @@ const noteDesConditionnels = (conditions: readonly DegatsConditionnels[]): strin
     : null;
 
 /** La note des Dégâts conditionnels de `w` (`degatsConditionnels`), `null` quand les Dégâts imprimés sont fidèles. */
-export const conditionalDamageNote = (w: PorteurDeDegats): string | null => noteDesConditionnels(degatsConditionnels(w));
+export const conditionalDamageNote = (w: PorteurDeDegats, cat: Catalogue = catalogueDuProcessus()): string | null => noteDesConditionnels(degatsConditionnels(w, cat));
 
 /** Libellé d'AFFICHAGE d'une Portée NON résolue (catalogue : Codex/Marchand/Création, sans BF de porteur) :
  *  « 50 m » (mètres fixes) ou « BF×3 m » (formule de jet). null → pas de Portée. Pour les vues qui ne

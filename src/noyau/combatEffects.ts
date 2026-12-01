@@ -104,9 +104,9 @@ import { harvestProfileFor, harvestSizeOf, harvestYield, testsDeRecolte } from '
 import { applySummon } from './summonFlow';
 import { contractDisease, contractDiseaseOnce, exposerALaMaladie, applyContraction, diseaseDefs } from '../engine/disease';
 import { memoParVersion } from '../data/versionDataset';
-import { HEAL_SKILL } from '../engine/healing';
+import { HEAL_SKILL, type HealMode } from '../engine/healing';
 import { ouvrirLeMedecin, refusDeSoins } from './medicFlow';
-import { pratiqueLActe, type MedicNpc } from './acteDeSoin';
+import { pratiqueLActe, refusDeLActeALInfirmerie, type MedicCost, type MedicNpc } from './acteDeSoin';
 import { contagionsDues, crochetDeZone, ouvrirLeNombreDAttaquesSubies, ouvrirLesContagions, refusDuLancer } from './combatFlow';
 import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFlow';
 import { placeById, quaiDuGroupe } from './worldMap';
@@ -1817,10 +1817,13 @@ export function refusDeLancerLeCombat(
 function lancerDeLEffet(s: Jeu, e: Extract<Effect, { type: 'castSpell' }>): { caster: Combatant; spell: SpellData; target: Combatant } | { refus: string } {
   const caster = acteurOuPnjDeScene(s, e.casterId);
   if (!caster) return { refus: t('eff.lanceurAbsent', { id: e.casterId }) };
+  const { targetId = e.casterId } = e;
+  const target = targetId === e.casterId ? caster : actorIn(s, targetId);
+  if (!target) return { refus: t('eff.cibleAbsente', { id: targetId }) };
   const spell = findSpellById(e.sort.id);
   if (!spell) return { refus: t('eff.sortAbsent', { id: e.sort.id }) };
   if (!peutTenter(caster)) return { refus: refusNePeutTenter(caster, { action: spell.label }) };
-  return { caster, spell, target: (e.targetId ? actorIn(s, e.targetId) : undefined) ?? caster };
+  return { caster, spell, target };
 }
 
 /** Un Projectile magique hors combat n'a pas de cible à viser. PUR. */
@@ -1859,8 +1862,8 @@ function priantDeLaPetitePriere(s: Pick<Jeu, 'party'>, e: Extract<Effect, { type
   return estBeni(priant) ? { refus: t('eff.petitePriereBeni', { name: nomDe(priant) }), dite: true } : { priant };
 }
 
-/** Le soigneur de l'effet `medicalAid` : sa fiche, sa Guérison, son Bonus d'Intelligence et les actes qu'il pratique
- *  (`pratiqueLActe`), ou la raison qu'il ne soigne pas. LDB 09 l.30 ; LDB 10 l.184 ; LDB 75 ; PUR. */
+/** Le soigneur de l'effet `medicalAid` : sa fiche, sa Guérison, son Bonus d'Intelligence, les actes qu'il pratique
+ *  (`pratiqueLActe`) et qui les paie, ou la raison qu'il ne soigne pas. LDB 09 l.30 ; LDB 10 l.184 ; LDB 75 ; PUR. */
 function soigneurDuSoinPayant(s: EtatDesFichesDePnj, e: Extract<Effect, { type: 'medicalAid' }>): MedicNpc | { refus: string } {
   const npc = ficheDuPnjDeScene(s, e.entityId.id);
   if (!npc) return { refus: t('eff.medecinSansPnj', { id: e.entityId.id || '(aucun)' }) };
@@ -1874,7 +1877,17 @@ function soigneurDuSoinPayant(s: EtatDesFichesDePnj, e: Extract<Effect, { type: 
     skill: { id: HEAL_SKILL, value: testValue(npc, { skill: { id: HEAL_SKILL } }) },
     intBonus: bonus(effectiveChar(npc, 'intelligence')),
     acts,
+    ...(e.portee ? { portee: e.portee } : {}),
   };
+}
+
+/** Chaque acte du soin payant `e` sur le membre `patientId`, son tarif et son refus à l'infirmerie
+ *  (`refusDeLActeALInfirmerie`), sans l'ouvrir ; sinon la raison que le soigneur ne soigne pas. PUR. */
+export function actesDuSoinPayant(s: Jeu, e: Extract<Effect, { type: 'medicalAid' }>, patientId: string): { act: HealMode; cost?: MedicCost; refus: string | null }[] | { refus: string } {
+  const npc = soigneurDuSoinPayant(s, e);
+  if ('refus' in npc) return npc;
+  const infirmerie = { ...s, medic: { npc, patientId }, pendingSurgery: null };
+  return npc.acts.map((a) => ({ ...a, refus: refusDeLActeALInfirmerie(infirmerie, a.act) }));
 }
 
 /**
