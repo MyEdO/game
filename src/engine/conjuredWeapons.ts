@@ -27,10 +27,11 @@ export function specDArmeInvoquee(
   source: EffectSource | undefined,
   form: ConjureForm | null,
   uid: string,
+  cat: Catalogue = catalogueDuProcessus(),
 ): WeaponSpec & { conjured: true } {
   const modele = form ? resolveTrapping(form.weapon) : op.form ? resolveTrapping(op.form.id) : undefined;
   const subType = form ? modele?.subType?.id : op.subType?.id;
-  const groupe = subType ? entreeDe('weaponGroups', subType, catalogueDuProcessus()) : undefined;
+  const groupe = subType ? entreeDe('weaponGroups', subType, cat) : undefined;
   return {
     label: form ? `${op.label} (${modele?.label ?? form.weapon})` : op.label,
     type: groupe?.kind === 'weapon' && groupe.combat === 'distance' ? 'distance' : 'melee',
@@ -51,15 +52,17 @@ export function specDArmeInvoquee(
 /** Pose l'objet invoqué dans un SET d'armes DÉDIÉ (« Arme invoquée ») et l'active — l'arme devient
  *  l'arme du set actif, convertie par `recomputeLoadout` comme toute arme tenue (zéro injection
  *  parallèle). Garantit d'abord les sets réels (Set I/II) pour une restauration propre. Mute `c`. */
-export function equipConjuredWeapon(c: Combatant, item: ItemInstance): ConjuredSet {
-  ensureDefaultLoadout(c); // sets réels, composés AVANT l'arrivée de l'objet invoqué → restoreLoadoutId pointe un vrai set
+export function equipConjuredWeapon(
+  c: Combatant, item: ItemInstance, cat: Catalogue = catalogueDuProcessus(),
+): ConjuredSet {
+  ensureDefaultLoadout(c, cat); // sets réels, composés AVANT l'arrivée de l'objet invoqué → restoreLoadoutId pointe un vrai set
   c.items = c.items ?? [];
   c.items.push(item);
   const restoreLoadoutId = c.activeLoadoutId;
   const loadoutId = newLoadoutId(c);
   c.loadouts = [...(c.loadouts ?? []), { id: loadoutId, main: item.uid }];
   c.activeLoadoutId = loadoutId;
-  recomputeLoadout(c);
+  recomputeLoadout(c, cat);
   return { itemUid: item.uid, loadoutId, ...(restoreLoadoutId ? { restoreLoadoutId } : {}) };
 }
 
@@ -69,6 +72,7 @@ export function equipConjuredWeapon(c: Combatant, item: ItemInstance): ConjuredS
 export function dropExpiredGrantedWeapons(
   c: Combatant,
   expired: { conjuredSet?: ConjuredSet; naturalWeapon?: unknown; enchantRef?: { itemUid: string; enchantId: string } }[],
+  cat: Catalogue = catalogueDuProcessus(),
 ): void {
   const sets = expired.map((e) => e.conjuredSet).filter((s): s is ConjuredSet => !!s);
   for (const s of sets) {
@@ -87,7 +91,7 @@ export function dropExpiredGrantedWeapons(
       enchantCleared = true;
     }
   }
-  if (sets.length || enchantCleared || expired.some((e) => e.naturalWeapon)) recomputeLoadout(c);
+  if (sets.length || enchantCleared || expired.some((e) => e.naturalWeapon)) recomputeLoadout(c, cat);
 }
 
 /** FORME d'arme invoquée à forme libre (Arme aethyrique : « n'importe quelle forme, n'importe quelle
@@ -99,9 +103,11 @@ export interface ConjureForm {
 }
 
 /** LDB 47 ; #2240 */
-function isConjurableWeapon(it: Pick<ItemInstance, 'qualities' | 'unarmed' | 'improvised' | 'shield'>): boolean {
+function isConjurableWeapon(
+  it: Pick<ItemInstance, 'qualities' | 'unarmed' | 'improvised' | 'shield'>, cat: Catalogue,
+): boolean {
   if (isUnarmed(it) || it.improvised === true || isShieldItem(it)) return false;
-  if (hasQuality(it, 'inoffensive')) return false;
+  if (hasQuality(it, 'inoffensive', cat)) return false;
   return true;
 }
 
@@ -120,10 +126,9 @@ export function conjureFormOptions(caster: Pick<Combatant, 'skills'>, cat: Catal
   }
   if (!groupAdv.size) groupAdv.set('base', 0); // mage sans Spé → armes de base
   const out: { weapon: string; group: string; adv: number }[] = [];
-  const resolveTrapping: TrappingResolver = (id) => entreeDe('trappings', id, cat);
   for (const t of trappingsInstanciables(cat)) {
-    const it = gabaritDObjet(t.id, resolveTrapping);
-    if (it?.kind !== 'melee' || !it.subType || !isConjurableWeapon(it)) continue;
+    const it = gabaritDObjet(t.id, undefined, undefined, cat);
+    if (it?.kind !== 'melee' || !it.subType || !isConjurableWeapon(it, cat)) continue;
     // groupAdv est keyé par id de Groupe ; it.subType EST l'id de Groupe de l'arme → match direct.
     const adv = groupAdv.get(it.subType);
     if (adv == null) continue;
