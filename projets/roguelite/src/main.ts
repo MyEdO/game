@@ -140,9 +140,8 @@ function demarrer(): void {
       case 'fermer-panneau': panneau = null; congediement = null; return rendre();
       case 'ameliorer': return agir(() => J.ameliorer(etat, id as J.IdBatiment));
       case 'recruter': return agir(() => J.recruter(etat, Number(i)));
-      case 'soigner': client = id; return agir(() => J.soignerAuTemple(etat, id));
-      case 'sequelle': client = id; return agir(() => J.guerirUneSequelle(etat, id));
-      case 'hospice': client = id; return agir(() => J.confierALHospice(etat, id, k as J.ActeDHospice));
+      case 'larmes': client = id; return agir(() => J.prierLesLarmes(etat, id));
+      case 'hospice': client = id; return agir(() => J.confierALHospice(etat, id, k as J.ActeDeLHospice));
       case 'client': client = id; return rendre();
       case 'emplacement': emplacement = k as Emplacement; return rendre();
       case 'arme': return agir(() => J.acheterUneArme(etat, id, k!));

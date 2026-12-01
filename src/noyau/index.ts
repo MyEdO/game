@@ -46,7 +46,7 @@ export {
   type Difficulty,
 } from '../engine/types';
 export { formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
-export { nomDeSource, type Applique, type DureeDEtat, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
+export { nomDeSource, type DureeDEtat, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
 export { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
 export {
@@ -75,7 +75,7 @@ export { spellSupportOf } from '../engine/spellspec';
 export { castingKindOf } from '../engine/combatFeatures/dispatch';
 export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
 export { probabiliteDeReussite } from '../engine/tests';
-export { previsualiserLeTest } from './combatEffects';
+export { actesDuSoinPayant, previsualiserLeTest } from './combatEffects';
 export { TIME_COST } from '../engine/timeCost';
 export { encumbrancePenalties } from '../engine/encumbrance';
 export { qualityWearMods, wornArmourPenalty } from '../engine/wearPenalty';
@@ -85,8 +85,7 @@ export { ZONES_D_ARMURE } from '../engine/classementDeTrait';
 export { armourCastDRPenalty } from '../engine/magic';
 export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { corruptionThreshold } from '../engine/corruption';
-export { cappedHealAmount, HEAL_SKILL, type HealMode } from '../engine/healing';
-export { surgeryTraumas } from '../engine/trauma';
+export { HEAL_SKILL, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 export { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';

@@ -31,8 +31,6 @@ import {
   verdictDuSoin,
   previsualiserLeTest,
   viseeDuSoin,
-  purgerEtats,
-  type Applique,
   type IssueDuCombat,
   type Visee,
   deElide,
@@ -73,8 +71,7 @@ import {
 import { PartieDuRoguelite, Heros, Salle, renouvelerLesCandidats } from './etat';
 import { auComptoir, auNoyau, bourseDe, choisir, enCouronnes, heros, jouerDesGestes, mouvoirLaBourse, noter, tirer } from './outils';
 import { voir } from './quete';
-import { installerLesResidents, suivreLesSejours } from './sejours';
-import { redigerLEntree } from '../../../../src/hote/journal';
+import { installerLesResidents } from './sejours';
 
 export const destinationsOuvertes = (e: PartieDuRoguelite) => DESTINATIONS.filter((d) => d.palier <= e.batiments.cartographe);
 /** Le héros porte-t-il un À Terre verrouillé ? LDB 18 l.15 */
@@ -332,7 +329,7 @@ export function agirDansLaSalle(e: PartieDuRoguelite, action: ActionDeSalle, her
       const avant = e.etat.gameTime;
       const r = jouerDesGestes(e, [gesteDeDormir], { label: CAMP.titre });
       if (e.etat.gameTime <= avant) return r.journal[r.journal.length - 1] ?? 'Le groupe n’a pas pu se reposer.';
-      const refus = suivreLesSejours(e, avant, e.etat.gameTime);
+      const refus = installerLesResidents(e);
       return franchir(e, { titre: CAMP.titre, lignes: [CAMP.reposer.recit, ...r.journal, ...(refus ? [refus] : []), ...releverLesMorts(e)] }, 'nuit');
     }
     return 'Action inconnue ici.';
@@ -348,9 +345,8 @@ export function agirDansLaSalle(e: PartieDuRoguelite, action: ActionDeSalle, her
   const a = ACTIONS_A_JET[id];
   const ep = epreuveTentable(h.c, a.epreuves)!;
   const avant = structuredClone(h.c);
-  const heure = e.etat.gameTime;
   const r = jouerLEpreuveDans(e.session, h.c.id, ep);
-  const refusDeSejour = suivreLesSejours(e, heure, e.etat.gameTime);
+  const refusDeSejour = installerLesResidents(e);
   const apres = e.heros(h.c.id)?.c ?? avant;
   if (refusDeSejour) noter(e, refusDeSejour);
   if ('refus' in r) return { titre: s.titre, lignes: r.journal.includes(r.refus) ? r.journal : [...r.journal, r.refus] };
@@ -382,9 +378,8 @@ export function agirDansLaSalle(e: PartieDuRoguelite, action: ActionDeSalle, her
 function combattre(e: PartieDuRoguelite, ennemis: string[], victoire?: FlowDeScene): { issue: IssueDuCombat; lignes: string[]; fin?: RecitDeSalle } {
   const d = destinationCourante(e)!;
   composerLeGroupe(e, ordreDEntree(herosDuGroupe(e)).map((h) => h.c.id));
-  const heure = e.etat.gameTime;
   const issue = combattreDansLaPartie(e.session, ennemis, d, victoire);
-  const refusDeSejour = suivreLesSejours(e, heure, e.etat.gameTime);
+  const refusDeSejour = installerLesResidents(e);
   if (refusDeSejour) noter(e, refusDeSejour);
   if (issue.issue === 'impasse') {
     return { issue, lignes: [], fin: { titre: 'Retraite', combat: issue, fin: 'defaite', lignes: ['Le combat s’enlise ; le groupe décroche en bon ordre.', ...rentrer(e, false)] } };
@@ -524,9 +519,6 @@ export function rentrer(e: PartieDuRoguelite, reussie: boolean): string[] {
   const jours = x.index;
   const lignes = [`Retour à Grisefosse${jours ? ` après ${jours} jour${jours > 1 ? 's' : ''}` : ', sans avoir franchi une salle'} : ${formatMoney(gain)}${trophees ? `, ${trophees} trophée${trophees > 1 ? 's' : ''}` : ''}${x.px ? ` ; ${x.px} PX chacun` : ''}.`];
   noter(e, `${d.nom} : ${reussie ? 'expédition réussie' : toBrass(gain) ? 'retour prudent' : 'déroute'}. ${lignes[0]}`);
-  const sortie: Applique = [];
-  for (const h of herosDuGroupe(e)) purgerEtats(h.c, (c) => !DURABLES.has(c.id) && !isConditionLocked(c, h.c), sortie);
-  lignes.push(...sortie.flatMap((l) => redigerLEntree(l) ?? []));
   e.modifierContenu((c) => { c.expedition = null; });
   agirAuHameau(e.session, [], HAMEAU);
   const refusDesMunitions = ramasserLesMunitions(e, groupe.map((h) => h.c.id), x.munitions);
@@ -555,23 +547,20 @@ export function attendreUneSemaine(e: PartieDuRoguelite): string | null {
   return null;
 }
 
-/** Les États qui survivent à la rencontre une fois le héros ramené au hameau ; les autres retombent avec elle, sauf verrou qui tient (LDB 18 l.15). */
-const DURABLES = new Set(['extenue', 'inconscient']);
-
 /** Joue les journées par l'horloge du noyau, avec une halte à l'aube tant qu'un membre séjourne. MyEdO/game#5121 */
 function passerLeTemps(e: PartieDuRoguelite, minutes: number): { journal: string[]; refus: string | null } {
   const journal: string[] = [];
   const debut = e.etat.gameTime;
   const fin = debut + minutes;
-  let refus = suivreLesSejours(e, debut, debut);
+  let refus = installerLesResidents(e);
   for (let avant = debut; !refus && avant < fin; avant = e.etat.gameTime) {
-    const sejourEnCours = Object.values(e.contenu.heros).some((h) => h.sejour?.ou === 'temple');
+    const sejourEnCours = e.roster.some((h) => h.sejour);
     const borne = Math.min(fin, avant + MINUTES_PER_DAY, sejourEnCours ? aubeApresNuits(avant, 1) : fin);
     const r = jouerDesGestes(e, [(s) => gesteDeLaisserPasserLeTemps(s, borne - avant)]);
     journal.push(...r.journal);
     const apres = e.etat.gameTime;
     if (apres <= avant) return { journal, refus: r.journal[r.journal.length - 1] ?? 'Le temps n’a pas avancé.' };
-    refus = suivreLesSejours(e, avant, apres);
+    refus = installerLesResidents(e);
   }
   return { journal, refus };
 }

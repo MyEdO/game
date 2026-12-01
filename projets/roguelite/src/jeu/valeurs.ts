@@ -15,6 +15,7 @@ import {
   type Designation,
   type QualiteDeRepos,
   type DoctrineId,
+  type HealMode,
   TAILLE_DU_GROUPE,
 } from '../noyau';
 
@@ -35,14 +36,17 @@ export const candidatsAuPalier = (palier: number): number => TAILLE_DU_GROUPE + 
 const candidatsDuPalier = (palier: number, carrieres?: string): Apport =>
   apport('chope', `${candidatsAuPalier(palier)} candidats engagés sans frais${carrieres ? `, ${carrieres}` : ''}`, String(candidatsAuPalier(palier)));
 
-/** Prix des actes de l'hospice, avant la remise du dernier palier. */
-export const PRIX_DE_L_HOSPICE = { panser: 20, operer: 60 } as const;
+/** Les actes que la sœur de Shallya vend à l'hospice, et leur tarif en CO à chaque palier : `null`, l'hospice ne le
+ *  pratique pas à ce palier ; 0, il est gratuit. Valeurs d'adaptation, MyEdO/game#4963, MyEdO/game#5122. */
+export const TARIFS_DE_L_HOSPICE = {
+  blessures: [null, 6, 3, 0], hemorragie: [null, 6, 3, 0], munition: [null, 6, 3, 0], traumatisme: [null, 20, 20, 10], chirurgie: [null, null, 60, 30],
+} as const satisfies Partial<Record<HealMode, readonly (number | null)[]>>;
+export type ActeDeLHospice = keyof typeof TARIFS_DE_L_HOSPICE;
 /** Le prix des Larmes de Shallya de l'hospice à chaque palier ; `null` : l'hospice ne les vend pas à ce palier. */
 export const PRIX_DES_LARMES: readonly (number | null)[] = [null, null, 40, 20];
-/** Le prix du soin de l'hospice par Point de Blessure rendu, à chaque palier ; `null` : l'hospice fermé. Mesure
- *  MyEdO/game#4963. */
-export const PRIX_DU_SOIN_PAR_BLESSURE: readonly (number | null)[] = [null, 2, 1, 0];
-const soinsDuPalier = (palier: number): string => `Soins à ${PRIX_DU_SOIN_PAR_BLESSURE[palier]} CO la Blessure`;
+/** Le miracle que les sœurs prient sur un héros marqué d'une séquelle. LDB 43 l.93-97 */
+export const MIRACLE_DE_L_HOSPICE = 'larmes-de-shallya';
+const soinsDuPalier = (palier: number): string => `Soins à ${TARIFS_DE_L_HOSPICE.blessures[palier]} CO l’acte`;
 
 export const BATIMENTS: readonly Batiment[] = [
   { id: 'relais', nom: 'Auberge relais', role: 'Recrues', paliers: [
@@ -52,9 +56,9 @@ export const BATIMENTS: readonly Batiment[] = [
   ] },
   { id: 'temple', nom: 'Hospice de Shallya', role: 'Soins, chirurgie et remèdes', paliers: [
     { cout: 0, trophees: 0, apports: [apport('lit', 'Fermée : on ne se repose qu’en chambre à l’auberge')] },
-    { cout: 80, trophees: 0, apports: [apport('soin', soinsDuPalier(1), `${PRIX_DU_SOIN_PAR_BLESSURE[1]} CO`), apport('lit', 'les sœurs pansent les plaies à l’hospice'), apport('fiole', 'potions et remèdes communs et limités')] },
-    { cout: 220, trophees: 1, apports: [apport('soin', soinsDuPalier(2), `${PRIX_DU_SOIN_PAR_BLESSURE[2]} CO`), apport('soin', 'un chirurgien opère'), apport('fiole', 'remèdes rares')] },
-    { cout: 450, trophees: 2, apports: [apport('soin', 'Soins gratuits, hospice à moitié prix, +1 Destin à qui n’en a plus', '+1'), apport('fiole', 'remèdes exotiques')] },
+    { cout: 80, trophees: 0, apports: [apport('soin', soinsDuPalier(1), `${TARIFS_DE_L_HOSPICE.blessures[1]} CO`), apport('lit', 'les sœurs soignent les déchirures à l’hospice'), apport('fiole', 'potions et remèdes communs et limités')] },
+    { cout: 220, trophees: 1, apports: [apport('soin', soinsDuPalier(2), `${TARIFS_DE_L_HOSPICE.blessures[2]} CO`), apport('soin', 'les sœurs opèrent et prient les Larmes de Shallya'), apport('fiole', 'remèdes rares')] },
+    { cout: 450, trophees: 2, apports: [apport('soin', 'Soins gratuits ; déchirures, opérations et Larmes à moitié prix', 'gratuits'), apport('fiole', 'remèdes exotiques')] },
   ] },
   { id: 'salle', nom: 'Salle d’armes', role: 'Carrières', paliers: [
     { cout: 0, trophees: 0, apports: [apport('epee', 'Fermée : les PX attendent')] },
@@ -367,8 +371,9 @@ export const OR_INITIAL = 100;
 export const ECHELLE_DES_PRIX = 10;
 /** Jours de repos accordés à tous quand personne n'est plus en état de partir ; durée d'un séjour à l'hospice. */
 export const SEMAINE_DE_REPOS = 7;
-/** La Guérison des sœurs et du chirurgien de l'hospice. */
-export const GUERISON_DE_L_HOSPICE = 45;
+/** La fiche des sœurs de Shallya de l'hospice : Intelligence, Sociabilité, Guérison et Prière. Valeurs d'adaptation,
+ *  MyEdO/game#5122. */
+export const SOEUR_DE_L_HOSPICE = { intelligence: 35, sociabilite: 35, guerison: 45, priere: 45 } as const;
 /** MyEdO/game#5251 */
 export const CHAMBRE_DU_RELAIS: readonly QualiteDeRepos[] = ['pietre', 'normale', 'grande'];
 export const qualiteDeLaChambre = (e: { batiments: { relais: number } }): QualiteDeRepos => CHAMBRE_DU_RELAIS[e.batiments.relais];

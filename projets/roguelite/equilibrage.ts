@@ -74,7 +74,8 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
       payer('soins', () => {
         for (const h of e.roster) {
           const avant = h.c.wounds.current;
-          if (J.blesse(h) && !J.soignerAuTemple(e, h.c.id)) blessures += e.heros(h.c.id)!.c.wounds.current - avant;
+          for (const acte of ['hemorragie', 'blessures'] as const) if (!J.refusDeLHospice(e, h, acte)) J.confierALHospice(e, h.c.id, acte);
+          blessures += e.heros(h.c.id)!.c.wounds.current - avant;
         }
       });
       payer('batiments', () => { for (const b of ORDRE_DES_BATIMENTS) if ((J.palierSuivant(e, b)?.cout ?? Infinity) + RESERVE <= couronnes(e.roster)) J.ameliorer(e, b); });
@@ -148,7 +149,7 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
     console.log(`| ${debut + 1}-${debut + tranche} | ${m((x) => x.jour)} | ${m((x) => x.gagne)} | ${(moyenne(s.map((x) => x.gagne)) / Math.max(1, moyenne(s.map((x) => x.jours)))).toFixed(1)} | ${POSTES.map((p) => m((x) => x.depense[p])).join(' | ')} | ${m((x) => x.blessures)} | ${m((x) => x.or)} |`);
   }
   const hautes = sorties.filter((x) => x.hospice >= 2);
-  console.log(`Hospice au palier 2 ou plus : ${hautes.length} sorties, ${moyenne(hautes.map((x) => x.blessures)).toFixed(0)} Blessures soignées et ${moyenne(hautes.map((x) => x.gagne)).toFixed(0)} CO gagnés par sortie ; le soin gratuit du palier 3 en offre ${J.PRIX_DU_SOIN_PAR_BLESSURE[2]} CO la Blessure.`);
+  console.log(`Hospice au palier 2 ou plus : ${hautes.length} sorties, ${moyenne(hautes.map((x) => x.blessures)).toFixed(0)} Blessures soignées et ${moyenne(hautes.map((x) => x.gagne)).toFixed(0)} CO gagnés par sortie ; le soin gratuit du palier 3 en offre ${J.TARIFS_DE_L_HOSPICE.blessures[2]} CO l’acte.`);
   console.log('\n| Bâtiment | ' + [1, 2, 3].map((p) => `Palier ${p} (jour moyen, parties)`).join(' | ') + ' |\n|---|---|---|---|');
   for (const b of ['relais', 'temple', 'salle', 'forge', 'cartographe']) {
     console.log(`| ${b} | ${[1, 2, 3].map((p) => { const j = paliers.get(`${b}|${p}`) ?? []; return j.length ? `${moyenne(j).toFixed(0)} (${j.length})` : '—'; }).join(' | ')} |`);
