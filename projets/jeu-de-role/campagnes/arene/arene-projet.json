@@ -4773,6 +4773,7 @@
          "cost": {
           "silver": 4
          },
+         "aliment": true,
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -27281,6 +27282,9 @@
      "diligence"
     ],
     "inns": true,
+    "ancreRegionaleDesHaltes": {
+     "id": "arene-hub"
+    },
     "perils": [
      {
       "label": "Charrette de réfugiés",

@@ -85,6 +85,56 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
     expect(avant - toBrass(partyMoneyTotal(banc.getState))).toBe(total);
   });
 
+  it.each([
+    ['bourg', 6, 12],
+    ['autre-bourg', 6, 6],
+    [undefined, 6, undefined],
+    [undefined, 0, 0],
+  ] as const)('tarife le repas à %s (prix de départ %s, prix de halte %s)', (ancre, prix, prixRepas) => {
+    const bourg = emptyScene('bourg', 2, 2);
+    const autre = emptyScene('autre-bourg', 2, 2);
+    const h = withBourseMoney(combattantDeTest({ id: 'mara', kind: 'heros' }), fromBrass(240), idsDeTest);
+    const route = {
+      id: 'route', a: { id: 'depart' }, b: { id: 'arrivee' }, km: 24, modes: ['pied' as const],
+      inns: true, ...(ancre === undefined ? {} : { ancreRegionaleDesHaltes: { id: ancre } }),
+    };
+    const banc = ouvrirLeBanc({ etat: {
+      party: [h], scene: bourg,
+      worldMap: {
+        id: 'carte', label: 'Carte', routes: [route],
+        places: [
+          { id: route.a.id, label: 'Départ', scene: { id: bourg.id }, pos: { x: 0, y: 0 } },
+          { id: route.b.id, label: 'Arrivée', scene: { id: bourg.id }, pos: { x: 1, y: 1 } },
+        ],
+      },
+      travelPlan: {
+        routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied',
+        hoursPerDay: 1, km: route.km, kmDone: 6, interrupted: false,
+      },
+      campaignDoc: {
+        scenes: [bourg, autre], regions: { reikland: ['Reikland', [bourg.id]], ostland: ['Ostland', [autre.id]] },
+        startSceneId: bourg.id, narratif: emptyNarratif(), projet: null,
+      },
+      modificateursDuMarcheDIntermede: [{ source: 'mauvaise-recolte', region: 'reikland', prixDesAlimentsPct: 100 }],
+    } });
+
+    banc.getState().offrirLeRepos({
+      lieu: { route: { de: route.a.id, vers: route.b.id } },
+      places: { auberge: true }, travelHalt: true,
+      offres: [{ id: 'commune', prix: { brass: 5 } }, { id: 'repas', prix: { brass: prix } }],
+    });
+
+    const vue = reposEnVue(banc.getState())!;
+    expect(vue.dormeurs[0].pitance.valeurs.some(({ valeur }) => valeur === 'repas')).toBe(prixRepas !== undefined);
+    banc.getState().fenetreChoisir('repos', 'couchage', 'commune', h.id);
+    banc.getState().fenetreChoisir('repos', 'pitance', prixRepas === undefined ? 'rien' : 'repas', h.id);
+    const total = 5 + (prixRepas ?? 0);
+    expect(toBrass(reposEnVue(banc.getState())!.note!.cout)).toBe(total);
+    const avant = toBrass(partyMoneyTotal(banc.getState));
+    banc.getState().fenetreValider('repos');
+    expect(avant - toBrass(partyMoneyTotal(banc.getState))).toBe(total);
+  });
+
   it.each([false, true])('en région inconnue le repos reste ouvert (repas gratuit : %s)', (gratuit) => {
     const ration = itemFromTrappingById('ration', idsDeTest)!;
     const h = withBourseMoney(combattantDeTest({ id: 'mara', kind: 'heros', items: [ration] }), fromBrass(240), idsDeTest);

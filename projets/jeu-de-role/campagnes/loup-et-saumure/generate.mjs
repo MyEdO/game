@@ -751,6 +751,11 @@ return projectDoc({
   identite: { id: 'loup-et-saumure', label: 'Le Loup et la Saumure', icon: 'scenario/naval', versionContenu: 1, maison: "scénario naval authoré pour le jeu — aucun livre ne le publie (mesuré : absent de `Source/`) ; il compose des règles de la Mer des Griffes, qui portent leur source à leur foyer" },
   scenes,
   worldMap,
+  // MDG 15 l.452,461
+  regions: {
+    nordland: ['Nordland', ['ls-quai-salzenmund', 'ls-epilogue-salzenmund']],
+    kislev: ['Kislev', ['ls-quai-erengrad']],
+  },
   narratif: { ...emptyNarratif(), documents: Object.values(DOCUMENTS) },
 });
 }

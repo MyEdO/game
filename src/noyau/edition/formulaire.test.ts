@@ -1051,8 +1051,16 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
   });
 
   it('la route offre chaque champ de son schéma hors de son identifiant, de ses extrémités et de son sens ; la carte, son libellé, son fond et ses réglages', () => {
-    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'modes', 'billets', 'speed', 'perilDie', 'perils', 'ambush', 'inns', 'sea', 'seaHeading', 'river', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
+    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'modes', 'billets', 'speed', 'perilDie', 'perils', 'ambush', 'inns', 'ancreRegionaleDesHaltes', 'sea', 'seaHeading', 'river', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
     expect(cles(formulaireDe('carte', CARTE, cadre))).toEqual(['label', 'background', 'params']);
+
+    const route = CARTE.routes[0];
+    const ancre = ['ancreRegionaleDesHaltes'];
+    const reference = { id: SALLE.id };
+    expect(choixDuChamp('route', route, ancre, cadre)?.map(({ valeur }) => valeur)).toEqual([reference]);
+    expect(avecLaValeurDuPorteur('route', route, ancre, reference, cadre))
+      .toEqual({ ok: true, valeur: { ...route, ancreRegionaleDesHaltes: reference } });
+    expect(avecLaValeurDuPorteur('route', route, ancre, { id: 'hors-projet' }, cadre).ok).toBe(false);
   });
 
   it('les choix d’un porteur restreignent ceux d’une référence locale : le départ d’un billet d’une route à sens unique, son seul lieu de départ, parmi les lieux de la carte', () => {

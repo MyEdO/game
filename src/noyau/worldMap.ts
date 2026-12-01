@@ -309,6 +309,13 @@ export function regionDuLieu(s: Pick<EtatDeJeu, 'campaignDoc' | 'worldMap'>, lie
 }
 
 /** CRB 046 l.5, l.89 ; LDB 22 l.64 */
+export function regionDeLaHalte(s: Pick<EtatDeJeu, 'campaignDoc' | 'travelPlan' | 'worldMap'>): string | undefined {
+  const routeId = s.travelPlan?.routeId;
+  const route = s.worldMap?.routes.find((r) => r.id === routeId);
+  return regionDeLaScene(s.campaignDoc?.regions, route?.ancreRegionaleDesHaltes?.id);
+}
+
+/** CRB 046 l.5, l.89 ; LDB 22 l.64 */
 export function regionDuGroupe(s: Pick<EtatDeJeu, 'campaignDoc' | 'enSceneDepuis' | 'lieu' | 'lieuOuvert' | 'scene' | 'travelPlan' | 'worldMap'>): string | undefined {
   const regions = s.campaignDoc?.regions;
   if (!regions) return undefined;

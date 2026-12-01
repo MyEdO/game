@@ -93,12 +93,6 @@
     "ticket": "#674"
   },
   {
-    "id": "5e/tests",
-    "type": "raw.manifest",
-    "label": "Atlas RAW — Tests & Success Levels (SL)",
-    "ticket": "#1873"
-  },
-  {
     "id": "4e/deplacement#navigation-fluviale-tests-de-navigation-msrc",
     "type": "raw.manifest",
     "label": "Navigation fluviale — Tests de Navigation (MSRC)",
@@ -118,12 +112,6 @@
     "label": "Maladie (Type)",
     "ticket": "#3040",
     "bloque": "Maladie (Pourriture de Nurgle) du Tableau des effets de l'Allure démoniaque (EDOC 13 l.239) posée sans Type : la maladie est absente de la VF, sa définition VO (Compagnon du Rat Cornu, Aventures à Ubersreik III : livres non extraits au registre `books.json`) n'entre pas dans `maladies.json` (prose d'une entrée VO non extraite, Durée jusqu'à la mort, symptômes par paliers d'un Test hebdomadaire, Difficulté de Contraction par source)"
-  },
-  {
-    "id": "4e/activites#tableau-des-evenements-d100",
-    "type": "raw.manifest",
-    "label": "Tableau des Événements (d100)",
-    "bloque": "Mauvaise récolte (LDB 22 l.64, CRB 046 l.89) : l’éditeur de projet permet de rattacher les scènes à une région. Dans la région du tirage, le prix des aliments double chez le marchand, à l’auberge, à l’avitaillement et pour les cargaisons alimentaires en halle ou au port. Avec une hausse régionale en cours, ces transactions payantes sont refusées lorsque leur région est inconnue. L’interdiction des Revenus aux Ruraux est jouée. Restent à renseigner les régions des projets publiés et à couvrir les transactions alimentaires hors de ces parcours."
   },
   {
     "id": "4e/activites#meteo-defavorable",

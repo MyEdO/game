@@ -77,6 +77,7 @@ const worldMap = {
       km: 24,
       modes: ['pied', 'diligence'],
       inns: true, // relais de diligence : la halte de nuit propose l'auberge (modale de Repos)
+      ancreRegionaleDesHaltes: { id: 'arene-hub' },
       perils: [
         {
           label: 'Charrette de réfugiés',
