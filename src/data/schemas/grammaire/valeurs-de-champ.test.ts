@@ -143,6 +143,7 @@ const NOMMES = [
   'vue|ouie',
   'action|free|charge',
   'base|avancee',
+  'blessures|hemorragie|munition|traumatisme|chirurgie|reeducation',
   // `modificateur` (`reglesOptionnelles.ts`) : la lecture signée d'une règle chiffrée, bonus tel quel, malus en négatif.
   'bonus|malus',
   'capacite-de-combat|capacite-de-tir',
@@ -349,7 +350,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'aucun|retard|quart-de-tour|demi-tour',
   'bete|serviteur|vehicule',
   'bete|vehicule-terrestre',
-  'blessures|hemorragie|traumatisme|chirurgie',
   'bout-portant|courte|moyenne|longue|extreme',
   'brasPrincipal|random',
   'cargaison|greement|coque|avirons|equipements|gouvernail|superstructure',

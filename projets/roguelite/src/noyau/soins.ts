@@ -105,7 +105,7 @@ export type VerdictDuSoin = { soigneur: string; patient: string; acte: HealMode;
 export type IssueDuSoin = { groupe: Combatant[]; journal: string[] } & VerdictDuSoin;
 
 /** Le verdict repose sur le même brouillon que la fenêtre de l'infirmerie, sans ouvrir de partie ni tirer de dé. */
-export function verdictDuSoin(soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'party' | 'compagnies'>): VerdictDuSoin {
+export function verdictDuSoin(soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>): VerdictDuSoin {
   const refus = refusDuPatient(monde, patient.id);
   if (refus) return { refus };
   const { pendingHeal: soin } = brouillonTenu({ ...monde, battle: null, medic: { patientId: patient.id }, pendingHeal: null, pendingSurgery: null });
@@ -147,7 +147,7 @@ export function soignerUnCompagnon(o: PartieAuGroupe, soigneur: Combatant, patie
 
 /** Ce que le `soigneur` vise au soin du `patient` : la Guérison, la cible du Test que l'infirmerie du noyau retient
  *  (`verdictDuSoin`) et ses chances ; sinon le refus du noyau. */
-export function viseeDuSoin(soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'party' | 'compagnies'>): Visee | { refus: string } {
+export function viseeDuSoin(soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>): Visee | { refus: string } {
   const v = verdictDuSoin(soigneur, patient, monde);
   return 'refus' in v ? v : {
     competence: skills.find((s) => s.id === HEAL_SKILL)?.label ?? HEAL_SKILL,
