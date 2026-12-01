@@ -7,6 +7,7 @@ import type { EspeceDApparence } from '../../engine/authoringAppearance';
 import { combattantDeTest, profilDeTest } from '../../engine/combattantDeTest.testkit';
 import { buildWeapon } from '../../engine/items';
 import type { Combatant, FireArc, ItemInstance, ShipPoste } from '../../engine/types';
+import { spawnEnemy } from '../monde/spawn';
 import { formeDuCombattant, porteeDuCombattant, vehiculeDuCombattant } from './combattant';
 
 const ESPECE_JOUABLE = 'combattant-espece-jouable';
@@ -184,14 +185,15 @@ describe('porteeDuCombattant', () => {
   });
 
   it('porte la forme de l’arme tenue à sa main et celle de l’arme rangée au point du trapping', () => {
-    const tenue = buildWeapon({ label: 'Arme tenue', uid: ARME, trappingId: ARME, type: 'melee', hand: 'main', damage: { aucun: true }, shape: { id: FORME } });
+    const tenue = buildWeapon({ label: 'Arme tenue', uid: ARME, trappingId: ARME, type: 'melee', subType: 'cavalerie', hands: 2, hand: 'main', damage: { aucun: true }, shape: { id: FORME } });
     const rangee = objet(ARME_RANGEE, { kind: 'melee', equipped: false, shape: { id: FORME } });
     const c = heros({ weapons: [tenue], items: [rangee], loadouts: [{ id: 'tenue', main: ARME }, { id: 'rangee', main: ARME_RANGEE }] });
     const { portees } = porteeDuCombattant(c, cat)!;
-    expect(portees.filter((p) => p.cle.champ === 'apparence').map((p) => [p.cle.id, p.label, p.point])).toEqual([
-      [FORME, 'Forme de test', 'main'],
-      [FORME, 'Forme de test', RANGEMENT],
+    expect(portees.filter((p) => p.cle.champ === 'apparence').map((p) => [p.cle.id, p.label, p.point, p.mains])).toEqual([
+      [FORME, 'Forme de test', 'main', 2],
+      [FORME, 'Forme de test', RANGEMENT, undefined],
     ]);
+    expect(porteeDuCombattant({ ...c, mountId: 'monture-de-test' }, cat)!.portees.find((p) => p.point === 'main')?.mains).toBe(1);
   });
 
   describe('l’arme générique d’un statbloc et les mains nues (#5409)', () => {
@@ -258,7 +260,10 @@ describe('porteeDuCombattant', () => {
 
   it('dessine les pièces couvrant les localisations de l’armure équipée, avec sa teinte ou celle de son groupe', () => {
     const attendues = [PIECE_VESTE, PIECE_MANCHE].map((piece) => ({ piece, par: armureDeCuir.trappingId, teinte: TEINTE_CUIR }));
-    expect(pieces(heros({ items: [armureDeCuir] }), cat)).toEqual(attendues);
+    const equipe = heros({ items: [armureDeCuir] });
+    expect(pieces(equipe, cat)).toEqual(attendues);
+    expect(porteeDuCombattant(equipe, cat)!.portees.filter((p) => p.cle.champ === 'piece').map((p) => p.groupeDArmure))
+      .toEqual([GROUPE_CUIR, GROUPE_CUIR]);
     expect(pieces(heros({ items: [{ ...armureDeCuir, teinte: 'teinte-personnelle' }] }), cat))
       .toEqual(attendues.map((p) => ({ ...p, teinte: 'teinte-personnelle' })));
   });
@@ -274,6 +279,7 @@ describe('porteeDuCombattant', () => {
     const nu = combattantDeTest({ creatureId: CREATURE, species: ESPECE_DE_RENDU });
     const c = { ...nu, armour: { ...nu.armour, corps: 3 } };
     expect(pieces(c, cat)).toEqual([{ piece: PIECE_VESTE, par: undefined, teinte: TEINTE_METAL }]);
+    expect(porteeDuCombattant(c, cat)!.portees.find((p) => p.cle.id === PIECE_VESTE)?.groupeDArmure).toBe(GROUPE_METAL);
     expect(pieces({ ...c, appearanceOverride: { armurePortee: false } }, cat)).toEqual([]);
     expect(pieces({ ...c, items: [armureDeCuir] }, cat).map((p) => p.teinte)).toEqual([TEINTE_CUIR, TEINTE_CUIR]);
   });
@@ -301,6 +307,9 @@ describe('formeDuCombattant', () => {
     const bete = combattantDeTest({ species: ESPECE_BETE });
     expect(formeDuCombattant(bete, cat)).toEqual({ echelle: 0.8, corps: { id: 'combattant-corps-de-bete', famille: 'quadrupede' } });
     expect(porteeDuCombattant(bete, cat)).toBeNull();
+    const loup = spawnEnemy({ ref: 'loup-funeste' }, 'loup-funeste-de-test', { x: 0, y: 0 });
+    expect(formeDuCombattant(loup)?.corps).toEqual({ id: 'loup', famille: 'quadrupede', palette: { yeux: '#b3201a' } });
+    expect(formeDuCombattant(combattantDeTest({ species: loup.species }))?.corps).toEqual({ id: 'loup', famille: 'quadrupede' });
     expect(formeDuCombattant(heros(), cat)).toEqual({ echelle: 1.1 });
     expect(porteeDuCombattant(heros(), cat)).not.toBeNull();
     const omise = combattantDeTest({ species: ESPECE_ANIMALE });

@@ -108,8 +108,10 @@ export interface Portee {
   cle: CleDePortee;
   label: string;
   point?: string;
+  mains?: 1 | 2;
   par?: { type: 'tenue' | 'trapping'; id: string; label: string };
   teinte?: string;
+  groupeDArmure?: string;
 }
 
 /** La couleur `#rrggbb` de chaque emplacement de palette (`SLOTS`) qu'une palette colore. */
@@ -153,11 +155,11 @@ type VariantesDePieces = Readonly<Partial<Record<string, { id: string }>>> | und
 
 /** Les pièces de `pieces`, chacune sous sa variante de `variantes` (#3446), à défaut elle-même, à l'emplacement de sa pièce
  *  d'accessoire (`emplacementDePiece`), à la `teinte` de l'objet qui les apporte. */
-const portees = (pieces: readonly string[], variantes: VariantesDePieces, apport: Portee['par'], teinte: string | undefined, cat: Catalogue): Portee[] =>
+const portees = (pieces: readonly string[], variantes: VariantesDePieces, apport: Portee['par'], teinte: string | undefined, cat: Catalogue, groupeDArmure?: string): Portee[] =>
   pieces.map((piece) => {
     const id = variantes?.[piece]?.id ?? piece;
     const point = emplacementDePiece(piece, cat);
-    return { cle: { champ: 'piece', id }, label: pieceOuVariante(id, cat)?.label ?? id, ...(point ? { point } : {}), ...(apport ? { par: apport } : {}), ...(teinte ? { teinte } : {}) };
+    return { cle: { champ: 'piece', id }, label: pieceOuVariante(id, cat)?.label ?? id, ...(point ? { point } : {}), ...(apport ? { par: apport } : {}), ...(teinte ? { teinte } : {}), ...(groupeDArmure ? { groupeDArmure } : {}) };
   });
 
 /** Les pièces de l'ensemble qui habille la tenue `tenue`, chacune sous sa variante de `variantes`, apportées par elle. */
@@ -193,9 +195,11 @@ export interface ObjetPorte {
   trappingId?: string;
   candidats: readonly string[];
   prise?: string;
+  mains?: 1 | 2;
   rangement?: string;
   locs?: readonly HitLocation[];
   teinte?: string;
+  groupeDArmure?: string;
 }
 
 const rangementDuTrapping = (objet: TrappingData | undefined): string | undefined => objet?.rangement?.id;
@@ -203,15 +207,15 @@ const rangementDuTrapping = (objet: TrappingData | undefined): string | undefine
 /** Ce que porte `objet`, à sa teinte : ses pièces (`piecesDeLObjet`), chacune sous sa variante de `variantes`, sinon
  *  son premier candidat, avec sa racine s'il en est une variante, à sa prise s'il est tenu, sinon à son `rangement`, à
  *  défaut celui de son trapping (D1) ; sans candidat ou sans point, sa ligne de rapport. */
-function porteesDeLObjet({ nom, trappingId, candidats, prise, rangement, locs, teinte }: ObjetPorte, variantes: VariantesDePieces, cat: Catalogue): { portees: Portee[] } | { rapport: string } {
+function porteesDeLObjet({ nom, trappingId, candidats, prise, mains, rangement, locs, teinte, groupeDArmure }: ObjetPorte, variantes: VariantesDePieces, cat: Catalogue): { portees: Portee[] } | { rapport: string } {
   const habille = trappingId === undefined ? undefined : { type: 'trapping' as const, id: trappingId };
   const habits = piecesDeLObjet(trappingId, locs, cat);
-  if (habits.length) return { portees: portees(habits, variantes, habille && par(habille, cat), teinte, cat) };
+  if (habits.length) return { portees: portees(habits, variantes, habille && par(habille, cat), teinte, cat, groupeDArmure) };
   const point = prise ?? rangement ?? rangementDuTrapping(entreeDe('trappings', trappingId, cat));
   const [apparence] = candidats;
   if (apparence === undefined || point === undefined) return { rapport: t(apparence === undefined ? 'compo.objetSansApparence' : 'compo.objetSansPoint', { objet: nom }) };
   const racine = racineDesCandidats(candidats)!;
-  return { portees: [{ cle: { champ: 'apparence', id: apparence, ...(racine === apparence ? {} : { racine }) }, label: entreeDe('apparences', apparence, cat)?.label ?? apparence, point, ...(habille ? { par: par(habille, cat) } : {}), ...(teinte ? { teinte } : {}) }] };
+  return { portees: [{ cle: { champ: 'apparence', id: apparence, ...(racine === apparence ? {} : { racine }) }, label: entreeDe('apparences', apparence, cat)?.label ?? apparence, point, ...(prise !== undefined && mains !== undefined ? { mains } : {}), ...(habille ? { par: par(habille, cat) } : {}), ...(teinte ? { teinte } : {}) }] };
 }
 
 /** Ce que portent `objets`, chacun par `porteesDeLObjet` sous les `variantes` de pièces, dans leur ordre. */

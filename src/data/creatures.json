@@ -3689,7 +3689,12 @@
       "page": 328
     },
     "appearance": {
-      "species": "loup"
+      "species": "loup",
+      "couleurs": {
+        "yeux": {
+          "id": "yeux-rouges"
+        }
+      }
     },
     "grantGroups": [
       "mort-vivant"

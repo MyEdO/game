@@ -1209,25 +1209,29 @@ const signaler = (ctx: z.RefinementCtx, fautes: readonly FauteDApparence[]): voi
 
 /** OBJET DONNÉ (Effet et GameOp `giveTrapping`) : l'apparence d'un objet du catalogue ou `custom` se juge au catalogue ;
  *  celle d'un objet de la campagne, sous `OBJETS_DU_PROJET` (`controlerSousPortee`). */
-export function avecApparenceDObjetDonne<N extends z.ZodType<{ objet?: { id: string }; apparence?: { id: string } }>>(noeud: N): N {
+export function avecApparenceDObjetDonne<N extends z.ZodType<{ apparence?: { id: string } }>>(
+  noeud: N,
+  refObjet: (valeur: Record<string, unknown>) => unknown = (valeur) => valeur.objet,
+): N {
   let cat!: () => Catalogue;
   const jugee = affinerAvecCatalogues(noeud, (lire) => {
     cat = lire.catalogueLu('trapping', 'apparence');
     const objet: TrappingResolver = (id) => entreeDe('trappings', id, cat());
     return (v, ctx) => {
-      const id = v.objet?.id;
+      const id = estObjet(v) ? idDeLaReference(refObjet(v)) : undefined;
       if (v.apparence && (id === undefined || objet(id))) signaler(ctx, fautesDApparence(id, v.apparence.id, objet, cat(), ['apparence', 'id']));
     };
   });
   return controlerSousPortee(jugee, OBJETS_DU_PROJET, (valeur, entree) => {
-    if (!estObjet(valeur) || !estObjet(valeur.objet) || typeof valeur.objet.id !== 'string' || entree(valeur.objet.id) === undefined) return [];
-    const apparence = idDApparence(valeur.apparence);
-    return apparence === undefined ? [] : fautesDApparence(valeur.objet.id, apparence, resolveurDObjet(entree), cat(), ['apparence', 'id']);
+    if (!estObjet(valeur)) return [];
+    const id = idDeLaReference(refObjet(valeur));
+    const apparence = idDeLaReference(valeur.apparence);
+    return id === undefined || apparence === undefined || entree(id) === undefined ? [] : fautesDApparence(id, apparence, resolveurDObjet(entree), cat(), ['apparence', 'id']);
   });
 }
 
-/** L'id d'une référence d'apparence `{ id }` lisible, `undefined` pour toute autre valeur (refusée par son propre nœud). */
-const idDApparence = (apparence: unknown): string | undefined => (estObjet(apparence) && typeof apparence.id === 'string' ? apparence.id : undefined);
+/** L'id d'une référence `{ id }` lisible. */
+const idDeLaReference = (reference: unknown): string | undefined => (estObjet(reference) && typeof reference.id === 'string' ? reference.id : undefined);
 
 /** Apparence par objet porté, clé = id de trapping du catalogue ou objet de la campagne (`OBJETS_DU_PROJET`) :
  *  `EntityAppearance.apparencesObjets`, presets de personnage (#3086). Ses clés sont celles d'un `recordDIds`, qui laisse
@@ -1244,7 +1248,7 @@ export const apparencesDObjetsSchema: z.ZodType<Partial<Record<string, { id: str
   return controlerSousPortee(jugee, OBJETS_DU_PROJET, (valeur, entree) =>
     estObjet(valeur)
       ? Object.entries(valeur).flatMap(([trappingId, apparence]) => {
-          const id = idDApparence(apparence);
+          const id = idDeLaReference(apparence);
           return id !== undefined && entree(trappingId) !== undefined ? fautesDApparence(trappingId, id, resolveurDObjet(entree), cat(), [trappingId, 'id']) : [];
         })
       : []);

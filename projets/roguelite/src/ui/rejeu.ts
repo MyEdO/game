@@ -3,31 +3,38 @@
  * destination (`poserLePas`, `./habillage`), les coups (fente ou trait, touche, parade, esquive, Critique, sort), l'ordre du round, le journal et
  * la vitesse. Le combat est déjà joué : ce module ne fait que le montrer.
  */
-import type * as J from '../jeu';
 import { libelleDEtat, nomDeSort, redigerLEntree, type Coup, type IssueDuCombat, type Pas } from '../noyau';
-import { buste } from '../figures';
+import { buste } from '../../../../hotes/pions/figures';
+import type { CombattantProjete } from '../../../../src/hote/projection';
 import { cadre, jauge, medaillon, picto, plaque, portrait } from '../kit';
 import { gisant, pionsDu as pionsDuPas, poserLePas as poserLesPions } from '../../../../hotes/pions/rejeu';
 import { ECHELLE_DES_FIGURINES, type Habillage, type Plateau } from '../../../../hotes/pions/plateau';
 import { gloserDans } from './bulles';
-import { gabaritDuPion, habillageDe } from './habillage';
-import { busteDuHeros, esc } from './pieces';
+import { habillageDe } from './habillage';
+import { esc } from './pieces';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 
-/** Les héros du groupe, pour les figurines et les portraits du rejeu. */
-let roster: J.Heros[] = [];
 let rejeu: { issue: IssueDuCombat; suite: string; i: number; vitesse: number; minuteur: number; fin: () => void; habillage: Habillage } | null = null;
 
 /** Un pion du plateau : un combattant projeté posé sur une case (`CombattantProjete`), gisant s'il est hors du combat
  *  ou Inconscient ; `cases` : le côté de son empreinte. */
-interface PionDuPlateau { id: string; label: string; camp: 'heros' | 'ennemi'; creature: string | null; pv: number; max: number; x: number; y: number; cases: number; hors: boolean }
+interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme'> {
+  id: string;
+  label: string;
+  camp: 'heros' | 'ennemi';
+  pv: number;
+  max: number;
+  x: number;
+  y: number;
+  hors: boolean;
+}
 
 /** Les pions du plateau d'un pas (`pionsDu` des pions), du camp des héros ou de leurs adversaires. */
 function pionsDu(p: Pas): PionDuPlateau[] {
   return pionsDuPas(p).map((c) => ({
-    id: c.id, label: c.nom, camp: c.camp === 'heros' ? 'heros' : 'ennemi', creature: c.creature, pv: Math.max(0, c.pb[0]), max: c.pb[1],
-    x: c.pos![0], y: c.pos![1], cases: c.empreinte, hors: gisant(c),
+    id: c.id, label: c.nom, camp: c.camp === 'heros' ? 'heros' : 'ennemi', pv: Math.max(0, c.pb[0]), max: c.pb[1],
+    x: c.pos![0], y: c.pos![1], hors: gisant(c), portee: c.portee, forme: c.forme,
   }));
 }
 
@@ -57,8 +64,7 @@ export function mettreALEchelle() {
 
 /** Ouvre le rejeu de `issue`, habillé de la destination `destination` ; `suite` dit ce que l'issue laisse (le butin),
  *  sous sa bannière ; `fin` rend la main. */
-export function ouvrirLeRejeu(issue: IssueDuCombat, suite: string, fin: () => void, destination: string, heros: J.Heros[]) {
-  roster = heros;
+export function ouvrirLeRejeu(issue: IssueDuCombat, suite: string, fin: () => void, destination: string) {
   const scene = $('#combat');
   scene.hidden = false;
   scene.innerHTML = `<div class="combat-ecran">
@@ -75,7 +81,7 @@ export function ouvrirLeRejeu(issue: IssueDuCombat, suite: string, fin: () => vo
     </div>
     <div class="issue-place" id="combat-fin-place"></div>
   </div>`;
-  rejeu = { issue, suite, i: 0, vitesse: 1, minuteur: 0, fin, habillage: habillageDe(destination, heros) };
+  rejeu = { issue, suite, i: 0, vitesse: 1, minuteur: 0, fin, habillage: habillageDe(destination) };
   poserLePas(issue.pas[0]);
   mettreALEchelle();
   planifier();
@@ -175,12 +181,10 @@ function poserLePas(p: Pas, anime = true) {
   plateau = poserLesPions($('#combat .plateau'), p, rejeu!.habillage);
   for (const q of pions) {
     const el = figureDe(q.id)!;
-    if (!el.querySelector('.pv-fig')) {
-      const g = gabaritDuPion(q, roster);
-      el.dataset.bulle = q.label;
-      el.style.setProperty('--haut', `${(g.bete ? 46 : 74) * g.taille + 14}px`);
-      el.insertAdjacentHTML('beforeend', '<span class="pv-fig"><i></i></span>');
-    }
+    el.dataset.bulle = q.label;
+    const haut = (q.forme?.corps ? 46 : 74) * (q.forme?.echelle ?? 1) + 14;
+    el.style.setProperty('--haut', `${haut}px`);
+    if (!el.querySelector('.pv-fig')) el.insertAdjacentHTML('beforeend', '<span class="pv-fig"><i></i></span>');
     el.classList.toggle('actif', q.id === p.actif);
     (el.querySelector('.pv-fig i') as HTMLElement).style.width = `${(100 * q.pv) / Math.max(1, q.max)}%`;
   }
@@ -200,11 +204,10 @@ function poserLePas(p: Pas, anime = true) {
   $('#tour').className = `tour ${actif?.camp ?? ''}`;
   const parId = new Map(pions.map((q) => [q.id, q]));
   $('#combat .ordre').innerHTML = p.ordre.map((id) => parId.get(id)).filter((q): q is PionDuPlateau => !!q).map((q) => {
-    return `<li class="${q.id === p.actif ? 'actif' : ''}${q.hors ? ' hors' : ''}" data-bulle="${esc(q.label)}">${portrait(buste(gabaritDuPion(q, roster), q.camp), q.camp, 'petit')}</li>`;
+    return `<li class="${q.id === p.actif ? 'actif' : ''}${q.hors ? ' hors' : ''}" data-bulle="${esc(q.label)}">${portrait(buste(q, q.camp), q.camp, 'petit')}</li>`;
   }).join('');
   $('#combat .rang-heros').innerHTML = pions.filter((q) => q.camp === 'heros').map((q) => {
-    const h = roster.find((x) => x.c.id === q.id);
-    return `<div class="carte-heros${q.hors ? ' hors' : ''}${q.id === p.actif ? ' choisi' : ''}">${portrait(h ? busteDuHeros(h) : buste(gabaritDuPion(q, roster), q.camp), 'heros', 'moyen')}<span class="qui"><span class="nom-propre petit gothique">${esc(q.label)}</span><span class="vie"><span>Blessures</span><span class="chiffres">${q.pv} / ${q.max}</span></span>${jauge(q.pv / Math.max(1, q.max), { taille: 'forte' })}</span></div>`;
+    return `<div class="carte-heros${q.hors ? ' hors' : ''}${q.id === p.actif ? ' choisi' : ''}">${portrait(buste(q, q.camp), 'heros', 'moyen')}<span class="qui"><span class="nom-propre petit gothique">${esc(q.label)}</span><span class="vie"><span>Blessures</span><span class="chiffres">${q.pv} / ${q.max}</span></span>${jauge(q.pv / Math.max(1, q.max), { taille: 'forte' })}</span></div>`;
   }).join('');
   const j = $('#combat .journal');
   for (const l of p.journal.flatMap((e) => redigerLEntree(e) ?? [])) {
