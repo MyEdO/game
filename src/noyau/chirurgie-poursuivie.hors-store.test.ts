@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { t } from '../i18n';
@@ -8,7 +8,6 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { avecSequelles, dechirureFractureFicheId, traumaById } from '../engine/trauma';
 import { addCondition, hasCondition, inDeathCondition, raisonVerrouEtat } from '../engine/conditions';
 import { raisonDeModeDeSoin } from '../engine/healing';
-import { setRule, resetRule } from '../engine/policy';
 import { TIME_COST } from '../engine/timeCost';
 import { ligneDeTexte } from '../engine/journal';
 import type { Combatant } from '../engine/types';
@@ -42,7 +41,7 @@ beforeEach(() => {
   des.d100 = 50;
   poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 10 ? des.d10 : max === 100 ? des.d100 : min))));
 });
-afterEach(() => { seedBattleRng(1); resetRule('chirurgie-dr-cible'); });
+afterEach(() => seedBattleRng(1));
 
 const s = () => banc.getState();
 const lePatient = () => s().party.find((c) => c.id === 'p')!;
@@ -132,7 +131,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
   });
 
   it('la passe qui atteint la cible réussit même à 0 PB : la Critique de l’excédent, le Round, puis la Blessure réparée et le Test d’infection', () => {
-    setRule('chirurgie-dr-cible', 5);
+    banc.recomposer(catalogueDuBanc({ 'chirurgie-dr-cible': 5 }));
     opererUnePasse(patient(3), 1);
     const plaie = 'plaie-1';
     expect(lePatient().traumas!.map((x) => x.uid)).toContain(plaie);
@@ -184,7 +183,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
   });
 
   it('« Comment ça a pu rater ? » sur la passe qui atteint la cible : la reprise clôt l’opération (Blessure réparée, Test d’infection)', () => {
-    setRule('chirurgie-dr-cible', 5);
+    banc.recomposer(catalogueDuBanc({ 'chirurgie-dr-cible': 5 }));
     des.d10 = 10;
     des.d100 = 100;
     opererUnePasse(patient(1, { fate: 1 }), 1);

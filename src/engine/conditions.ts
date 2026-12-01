@@ -332,7 +332,9 @@ export function aUnVerrouLevePar(c: Combatant, act: import('./types').ConditionU
 /** Applique un acte de soin `act` : RETIRE tout État dont le verrou `unlockBy` est levé par cet acte (LDB 18 :
  *  « ne peut être retiré QUE par [acte] » ⇒ l'acte est ce qui le soigne). SOURCE UNIQUE appelée à chaque point
  *  de soin (`receiveMedicalAid`/soin magique → medicalAid/magic ; fin de Chirurgie → surgery). Pur ; renvoie le journal. */
-export function releaseConditionLocks(c: Combatant, act: import('./types').ConditionUnlock): Applique {
+export function releaseConditionLocks(
+  c: Combatant, act: import('./types').ConditionUnlock, cat: Catalogue = catalogueDuProcessus(),
+): Applique {
   const sortie: Applique = [];
   for (const inst of [...c.conditions]) {
     const acte = acteQuiLeve(inst);
@@ -341,7 +343,7 @@ export function releaseConditionLocks(c: Combatant, act: import('./types').Condi
     delete inst.finDeRencontre;
     const avant = inst.value;
     const consequences: Applique = [];
-    removeCondition(c, inst.id, avant, consequences); // l'acte SOIGNE l'État (LDB 18 : retiré par cet acte)
+    removeCondition(c, inst.id, avant, consequences, cat); // LDB 18 l.53, l.308-311
     const apres = c.conditions.find((x) => x.id === inst.id)?.value ?? 0;
     sortie.push(entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: inst.id, valeur: apres - avant, verrouLeve: true }));
     sortie.push(...consequences);

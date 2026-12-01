@@ -1082,9 +1082,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   const soigner = (qui: Combatant, n: number, magique: boolean, vol?: true) => {
     const avant = qui.wounds.current;
     const sortieDuSaignement: Applique = [];
-    const saignement = magique ? faitsDesPoses(qui, [COND.hemorragique], () => removeCondition(qui, COND.hemorragique, cappedHealAmount(qui, n), sortieDuSaignement)) : [];
+    const saignement = magique
+      ? faitsDesPoses(qui, [COND.hemorragique], () => removeCondition(qui, COND.hemorragique, cappedHealAmount(qui, n), sortieDuSaignement, cat))
+      : [];
     let reveil: Applique | undefined;
-    const suite = applyHealWounds(qui, n, { log: (_, reveille) => { reveil = reveille; return []; } });
+    const suite = applyHealWounds(qui, n, { log: (_, reveille) => { reveil = reveille; return []; } }, cat);
     const regagnees = qui.wounds.current - avant;
     if (!vol || regagnees > 0) emettre(qui, { genre: 'blessures', ...sur(qui), valeur: regagnees, ...(vol ? { vol } : {}) });
     for (const f of saignement) emettre(qui, f);
@@ -1176,7 +1178,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Plafonné par munition Empaleuse logée (LDB 62 l.250) ; aucun verrou « soin de rencontre » (Guérison seulement).
         soigner(target, n, ctx.sourceSpellId != null);
         lines.push(...receiveMedicalAid(target).map((x) => ligneDeTexte(x))); // sort/prière de soin = Aide Médicale (LDB 18 l.311)
-        absorber(releaseConditionLocks(target, ctx.sourceSpellId != null ? 'magic' : 'medicalAid')); // verrous d'État (LDB 18) : soin d'un sort = magie (⊇ Aide Médicale) ; potion/objet = Aide Médicale
+        absorber(releaseConditionLocks(target, ctx.sourceSpellId != null ? 'magic' : 'medicalAid', cat)); // LDB 18 l.53, l.308-311
         break;
       }
       case 'healCaster': {
@@ -1184,7 +1186,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const n = Math.max(0, formuleDuCtx(o.amount, ref, ctx));
         soigner(who, n, true);
         lines.push(...receiveMedicalAid(who).map((x) => ligneDeTexte(x))); // sort/prière de soin = Aide Médicale (LDB 18 l.311)
-        absorber(releaseConditionLocks(who, 'magic')); // healCaster = soin d'un sort → magie (lève aussi les verrous Aide Médicale, LDB 18)
+        absorber(releaseConditionLocks(who, 'magic', cat)); // LDB 18 l.53, l.308-311
         break;
       }
       case 'gainAdvantage': {
@@ -1627,7 +1629,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'aideMedicale': {
         lines.push(...receiveMedicalAid(target).map((x) => ligneDeTexte(x)));
-        absorber(releaseConditionLocks(target, 'medicalAid')); // LDB 18 l.308-311
+        absorber(releaseConditionLocks(target, 'medicalAid', cat)); // LDB 18 l.308-311
         break;
       }
       case 'exposeDisease': {
