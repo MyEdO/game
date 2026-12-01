@@ -2,10 +2,10 @@
  * LE PLATEAU DES PIONS (#5200) : la carte tactique d'une scène telle que le groupe la connaît (`TerrainEnVue`,
  * `src/hote/projection.ts`), dessinée en cases isométriques (`src/geometry/iso.ts`) : les cases connues teintes de
  * leur terrain, voilées si elles ne sont qu'explorées, les arêtes par leur pièce, les décors en volumes. Le projet
- * qui l'affiche l'habille (`Habillage`) : le décor hors des cases, et la figurine de chaque pion.
+ * qui l'affiche l'habille (`Habillage`) : le décor hors des cases.
  */
 import { depth, diamondPath, tileCenter, TH, TW, type Dims } from '../../src/geometry/iso';
-import type { CombattantProjete, TerrainEnVue } from '../../src/hote/projection';
+import type { TerrainEnVue } from '../../src/hote/projection';
 
 /** Ce qu'un habillage sait du plateau qu'il entoure : ses dimensions en cases, le point du dessin d'une coordonnée de
  *  grille (continue, hors de la carte comprise) et la boîte du dessin. */
@@ -16,11 +16,9 @@ export interface CadreDuPlateau {
   boite: Boite;
 }
 
-/** Le point d'entrée d'affichage d'un projet : le décor hors des cases (`autour`, dessiné sous elles) et la figurine
- *  d'un pion (boîte 100 × 150, pied en (50, 130)). */
+/** Le décor d'un projet hors des cases, dessiné sous elles. */
 export interface Habillage {
   autour?(cadre: CadreDuPlateau): string;
-  figurine(pion: CombattantProjete): string;
 }
 
 /** Un rectangle du dessin, en pixels. */

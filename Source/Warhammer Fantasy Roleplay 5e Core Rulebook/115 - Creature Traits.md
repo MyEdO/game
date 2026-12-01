@@ -22,17 +22,17 @@ The creature loves to win a fight. As long as they possess Momentum, they are im
 
 The creature has no rational thought or language. It shies away from fire and gains a *Broken* Condition if struck and wounded by it. In defence, it only uses the *Dodge* Skill. If it loses more than half its Wounds, it will attempt to Flee unless protecting its young or cornered, or unless it has the *Territorial* Trait. If so, it enters *Frenzy* (see page 184).
 
-#### **Bite**
+### **Bite**
 
 The creature may lose Momentum to make a Free Attack. The Damage equals Rating and includes their Strength Bonus already.
 
 **Free Attack** - Weapon Skill or Ballistic Skill attack that does not use your Action on your Turn.
 
-## **Blessed (Deity)**
+### **Blessed (Deity)**
 
 The creature can enact Blessings, the relevant deity is indicated in parentheses. A creature with this Trait has a Pray Skill at Fel + 10 (or more at the GM's discretion).
 
-## <span id="page-356-0" data-folio="357"></span>**Bounce**
+### <span id="page-356-0" data-folio="357"></span>**Bounce**
 
 The creature can bounce high, perhaps with powerful limbs, magic, or stubby wings. When Charging, Leaping, or Sprinting, they double their Movement Attribute and can ignore all intervening terrain and creatures as they leap over them.
 
@@ -49,7 +49,7 @@ The creature's breath is a powerful weapon. As a ranged attack, they can activat
 
 The creature is immune to their own *Breath*. This attack is *Magical*.
 
-## **Champion**
+### **Champion**
 
 The creature is an extraordinarily skilled warrior. If they win an Opposed Test when defending in melee combat, they can cause Damage just as if they were the attacker.
 
@@ -77,7 +77,7 @@ The creature's blood is corrosive. Every time they are wounded, blood splashes f
 
 The creature is tainted by Chaos, or perhaps suffused with Dark Magics. They are a Corrupting Influence with a Strength marked in parentheses. See page 187.
 
-#### **Dark Vision**
+### **Dark Vision**
 
 The creature can see in the dark as if it were daylight.
 
@@ -99,7 +99,7 @@ The creature distracts or confuses foes, possibly exuding a soporific musk or na
 
 The creature's form is insubstantial, allowing them to pass through solid objects. They can only be harmed by *Magical*  attacks and all their attacks are *Magical*.
 
-# **Fear (Rating)**
+### **Fear (Rating)**
 
 The creature causes supernatural *Fear* in other creatures. Opponents must make an Extended Psychology Test (page 183). Until they have accumulated more SL than the creature's *Fear* Rating (1, if not stated), they cannot gain Momentum, and melee attacks against them benefit from Advantage. See page 183 for *Fear* rules.
 
@@ -153,7 +153,7 @@ The creature's hide is infested with biting fleas or similar. All opponents suff
 
 The creature has more than one head. If a Critical Wound affecting the head stuns, kills, or renders the creature unconscious it will only affect the creature once all the heads are either disabled or affected to a similar degree. If the creature has the *Bite*, *Horns*, or *Tongue* Traits it can make a number of Free Attacks equal to the number of healthy heads. The creature benefits from +2 SL to Perception Tests whilst it has at least two healthy heads.
 
-# **Mark of Chaos (God)**
+### **Mark of Chaos (God)**
 
 One of the dark powers has marked this creature with a physical brand, proclaiming it one of their favoured servants. The exact effects of this mark depend on which of the Chaos gods bestowed the Mark.
 
@@ -177,7 +177,7 @@ The creature is resistant to magic. Any Casting Test to cast a Spell that would 
 
 The creature has Chaos on the mind. Roll on the **Mental Corruption Table** found on page 189.
 
-# **Miracles (Deity)**
+### **Miracles (Deity)**
 
 The creature can enact Miracles; the relevant deity is indicated in parentheses. A creature with this Trait has a Pray Skill at Fel + 10 (or more at the GM's discretion).
 
@@ -185,7 +185,7 @@ The creature can enact Miracles; the relevant deity is indicated in parentheses.
 
 The creature bears a Mutation. Roll on the **Physical Corruption Table** found on page 189.
 
-## **Night Vision**
+### **Night Vision**
 
 The creature can see very well in natural darkness. They can see clearly in such darkness for 20 yards and can extend the effective illumination distance of any light sources by a further 20 yards.
 
@@ -255,11 +255,11 @@ So, you would need 4 *Size (Average)* creatures to outnumber a *Size (Large)* cr
 
 Conversely, for the sake of larger opponents being daunting enough, they do not themselves count as multiple opponents when working out if they receive a bonus for outnumbering themselves. 2 *Size (Large)* Ogres outnumber 1 *Size (Average)* Human 2 to 1, not 4 to 1.
 
-#### <span id="page-360-0" data-folio="361"></span>**Stomp**
+### <span id="page-360-0" data-folio="361"></span>**Stomp**
 
 Creatures that are larger than their opponents may lose Momentum to make one Stomp as a Free Attack, kicking downwards or otherwise bashing smaller opponents out of the way. This attack has a Damage equal to their Strength Bonus and uses *Melee (Brawling)*.
 
-# **Wounds**
+### **Wounds**
 
 Larger creatures have more Wounds:
 
@@ -283,7 +283,7 @@ The creature can cast spells; the specific Lore(s) of Magic are indicated in par
 
 The creature has a long stride, perhaps because it is a quadruped or has especially long legs. Multiply Run Movement by 1.5 when Running.
 
-## **Stealthy**
+### **Stealthy**
 
 The creature is especially stealthy. They are granted the Stealth (Rural) Skill at Ag +10. This number may be increased at the GM's discretion.
 
@@ -291,7 +291,7 @@ The creature is especially stealthy. They are granted the Stealth (Rural) Skill 
 
 The creature is at home in the listed terrain. They suffer no penalties for moving through the listed terrain and add +1 SL to Athletics and Stealth Tests in the listed terrain.
 
-# **ADJUSTING A CREATURE'S SIZE**
+### **ADJUSTING A CREATURE'S SIZE**
 
 If you wish to use Size to make a creature bigger then increase *Strength* and *Toughness* by +10 and reduce *Agility* by -5 per step of size you increase the creature. Reverse this if you wish to make a creature smaller.
 
@@ -299,15 +299,15 @@ If you wish to use Size to make a creature bigger then increase *Strength* and *
 
 *Its Wounds would increase to 26, its fangs would inflict +5 Damage and its Bite would increase to +6 Damage.*
 
-# <span id="page-361-0" data-folio="362"></span>**Stupid**
+### <span id="page-361-0" data-folio="362"></span>**Stupid**
 
 While not devoid of self-awareness (and so lacking the *Bestial* Trait), the creature is stupid. If they are near any allies without the *Stupid* Trait, they guide them and nothing happens. Otherwise, they must pass an **Easy (+4 SL) Intelligence** Test at the start of each Round or become very confused. Should this occur, they will drool, perhaps sitting down or picking their nose, doing little of use, losing both their Move and Action for that Turn.
 
-# **Swarm**
+### **Swarm**
 
 Swarms are large numbers of the same creature acting as one. The swarm counts as a single creature that ignores the Psychology rules (see page 183), and can ignore the Engaged rules when using its Move. All opponents Engaged with a Swarm automatically lose 1 Wound at the end of every Round as the Swarm overwhelms anything close. The Swarm has five times the Wounds of a normal example of the creature and gains +10 Weapon Skill. Any attempts to shoot the Swarm gain a +40 bonus to hit. Swarms ignore all the *Size*  Creature Trait rules.
 
-# **Tail**
+### **Tail**
 
 The creature's tail is capable of sweeping foes from their feet. They may lose Momentum to make a Free Attack that does SB +2 Damage. Smaller-*Size* targets that suffer any Wounds from the attack also gain the *Prone* Condition.
 
@@ -319,19 +319,19 @@ The creature has a number of tentacles equal to #. They gain one Free Attack per
 
 This creature is protective of a particular area or location. They will fight to the death to protect it and will not normally pursue enemies if they flee this area.
 
-# **Terror (Rating)**
+### **Terror (Rating)**
 
 The creature supernaturally causes bone-chilling *Terror*. When first encountering the creature, opponents must make a Psychology Test (page 183). On a failure, opponents gain *Broken* Conditions equal to the *Terror* Rating, plus 1 for each negative SL. Regardless of the result, it also causes *Fear* (page 183) with an equal *Fear* Rating.
 
-# **Tongue**
+### **Tongue**
 
 The creature's prehensile tongue can wrap itself around prey, dragging it to a grisly end. They may lose Momentum to make a Free Attack. This is a Ranged Attack that does Damage of SB +0. It is up to the GM to decide on the range, though a default is 3 yards for creatures of *Size (Small to Large)* and 12 yards for larger creatures. If the attack hits, the target receives 1 *Entangled* Condition and, if a smaller *Size*, is dragged towards the creature, and is Engaged in melee combat. The creature can then choose whether to release the target, perform a Free Attack using its *Weapon* Trait, or keep the target wrapped in their tongue, initiating a Grapple (see page 167).
 
-# <span id="page-362-0" data-folio="363"></span>**Tracker**
+### <span id="page-362-0" data-folio="363"></span>**Tracker**
 
 Trackers are adept at following their prey, generally through scent or hearing. The creature is granted the Track Skill at Int +10. This number may be increased at the GM's discretion.
 
-# **Trained (Trained Skills)**
+### **Trained (Trained Skills)**
 
 This Trait represents animals that have been trained through the *Animal Training* Skill. The skills the animal knows are marked in the parentheses. Feel free to create your own *Trained* skills.
 
@@ -353,11 +353,11 @@ This Trait represents animals that have been trained through the *Animal Trainin
 
 **War:** The animal is trained for war, gaining +10 *Weapon Skill*. It can also ignore *Skittish* for loud noises.
 
-#### **Undead**
+### **Undead**
 
 The undead are neither living nor dead, meaning they are not reliant on the usual prerequisites for life such as air, food, water, and so on. This Trait most commonly comes into use when spells, Miracles, or other abilities affect *Undead* only.
 
-# **Unstable**
+### **Unstable**
 
 The creature's corpus is maintained by foul magics that are inherently unstable in the material realm. Whenever they end a Round Engaged with any opponents who possess Momentum when they do not, the creature is driven back, and the magics holding them together weaken and the creature loses 2 Wounds. If the creature ever reaches 0 Wounds, the magics holding them in place collapse, and they are destroyed or driven back from whence they came.
 
@@ -365,7 +365,7 @@ The creature's corpus is maintained by foul magics that are inherently unstable 
 
 The creature feeds on blood and draws great physical strength from this act. Whenever they perform a successful Bite attack against an appropriate opponent, they heal as many Wounds as the opponent loses. Drinking blood in this way is the *only* way they can heal.
 
-# **Venom (Difficulty)**
+### **Venom (Difficulty)**
 
 The creature's attacks are poisoned or envenomed. When they cause Wounds, their opponent gains a *Poisoned* Condition. Some poisons are more potent than others, and the listed Difficulty should apply to Tests made to recover from the *Poisoned* Condition. See page 186.
 
@@ -373,7 +373,7 @@ The creature's attacks are poisoned or envenomed. When they cause Wounds, their 
 
 Under duress, the creature can spew a stream of corrosive spew, dowsing their opponents in foul, semi-digested filth. If the creature starts their Turn engaged in combat, they can give up their Move and Action to activate their *Vomit*. The attacker performs an Opposed Ballistic Skill/Dodge Test against all targets within 2 yards (the attacker's single roll opposed by each individual target). The Test is Easy (+4 SL) for the vomiting creature, due to the close range, and Challenging (+0 SL) for opponents. All losing targets suffer a hit with TB +4 Damage and receive a *Stunned* condition. All weapons and armour carried by affected targets suffer 1 Damage as stomach acid corrodes them away. A creature may only *Vomit* once every 12 hours.
 
-# **Ward (Rating)**
+### **Ward (Rating)**
 
 Perhaps because they are magical, wear a special talisman, or are just plain lucky, some blows just seem to miss. Roll 1d10 after any blow is received: if the roll is Rating or higher, the blow is ignored, even if it is a Critical.
 
@@ -381,6 +381,6 @@ Perhaps because they are magical, wear a special talisman, or are just plain luc
 
 The creature can effortlessly scale vertical surfaces and even traverse ceilings, ready to drop on unwary prey. They move at full Movement across any appropriate surface and automatically pass all Climb Tests.
 
-# **Web (Rating)**
+### **Web (Rating)**
 
 The creature can create webbing to trap unwary foes. Whenever they successfully hit, opponents gain 1 *Entangled* Condition, with a Strength of the Rating given. See page 186.

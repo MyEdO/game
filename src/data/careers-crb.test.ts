@@ -31,7 +31,7 @@ describe('Au tirage, la Carrière du CRB s’offre à la place de sa jumelle, au
     expect(offreDuJet(espece('humains-reiklander'), { id: 'soldat' })).toEqual(['soldat', 'soldat-5e']);
   });
 
-  it('la Classe borne l’espèce : le Tueur du CRB aux seuls Nains (CRB 018 l.3057)', () => {
+  it('la Classe borne l’espèce : le Tueur du CRB aux seuls Nains (CRB 018 l.3039)', () => {
     setRule(REGLE, true);
     expect(carrieresTirables(espece('nains'), false).map((c) => c.id)).toContain('tueur-5e');
     expect(carrieresTirables(espece('humains-reiklander'), false).map((c) => c.id)).not.toContain('tueur-5e');
@@ -42,10 +42,10 @@ describe('Au tirage, la Carrière du CRB s’offre à la place de sa jumelle, au
   });
 });
 
-describe('soldat-5e : les listes de CRB 018 l.3209-3239, en ids 4e', () => {
+describe('soldat-5e : les listes de CRB 018 l.3191-3221, en ids 4e', () => {
   const [recrue, soldat, sergent, officier] = niveauxDe('soldat-5e');
 
-  it('Recrue — CRB 018 l.3209-3213 ; Schéma CRB 018 l.3203-3205', () => {
+  it('Recrue — CRB 018 l.3191-3195 ; Schéma CRB 018 l.3185-3187', () => {
     expect(recrue.skills).toEqual([
       { id: 'athletisme' }, { id: 'escalade' }, { id: 'calme' }, { id: 'esquive' }, { id: 'resistance' }, { id: 'pari' },
       { id: 'langue', spec: 'bataille' }, { id: 'corps-a-corps', choix: true }, { id: 'corps-a-corps', spec: 'base' },
@@ -57,7 +57,7 @@ describe('soldat-5e : les listes de CRB 018 l.3209-3239, en ids 4e', () => {
   });
 
   // Niveaux 2-4 : cases verte, argent et or du Schéma (CRB 018 l.41), lues dans le PDF au folio 96.
-  it('Soldat — CRB 018 l.3217-3221', () => {
+  it('Soldat — CRB 018 l.3199-3203', () => {
     expect(soldat.skills).toEqual([
       { id: 'resistance-a-l-alcool' }, { id: 'divertissement', spec: 'narration' }, { id: 'intimidation' },
       { id: 'survie-en-exterieur' }, { id: 'perception' }, { id: 'musicien', choix: ['tambour', 'flute', 'cor'] },
@@ -67,14 +67,14 @@ describe('soldat-5e : les listes de CRB 018 l.3209-3239, en ids 4e', () => {
     expect(soldat.characteristics).toEqual(['force-mentale']);
   });
 
-  it('Sergent — CRB 018 l.3225-3229', () => {
+  it('Sergent — CRB 018 l.3207-3211', () => {
     expect(sergent.skills).toEqual([{ id: 'guerison' }, { id: 'commandement' }, { id: 'savoir', spec: 'guerre' }, { id: 'orientation' }]);
     expect(sergent.talents).toEqual([{ id: 'vigilance' }, { id: 'combattant-en-espace-clos' }, { id: 'inebranlable' }, { id: 'seigneur-de-guerre' }]);
     expect(sergent.status).toEqual({ tier: 'argent', standing: 3 });
     expect(sergent.characteristics).toEqual(['endurance']);
   });
 
-  it('Officier — CRB 018 l.3233-3237', () => {
+  it('Officier — CRB 018 l.3215-3219', () => {
     expect(officier.skills).toEqual([{ id: 'savoir', spec: 'heraldique' }, { id: 'chevaucher', spec: 'cheval' }]);
     expect(officier.talents).toEqual([{ id: 'exaltant' }, { id: 'orateur' }, { id: 'lire-ecrire' }, { id: 'coeur-vaillant' }]);
     expect(officier.status).toEqual({ tier: 'or', standing: 1 });

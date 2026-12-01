@@ -2,7 +2,8 @@
 //
 // Une entrée de `src/data/*.json` peut citer sa source DEUX fois : par `source: {book, page}` (le
 // folio IMPRIMÉ) et par une citation à la LIGNE de l'extraction Marker (`source.note` ou le champ
-// `ref` frère, forme `<ABRÉV> <chapitre> l.<ligne>`). Les deux doivent désigner le même endroit :
+// `ref` frère, forme `<ABRÉV> <chapitre> l.<ligne>`). Chaque item `alsoIn[]` se cite de même, par
+// `{book, page}` et les réfs à la ligne de sa `note`. Les deux doivent désigner le même endroit :
 // l'extraction sème des ancres `<span … data-folio="N">`, donc la ligne citée tombe sous une ancre,
 // et cette ancre EST le folio de l'entrée. Quand les deux divergent, l'un des deux ment — et le
 // mensonge est indétectable à la lecture (les deux ont l'air d'une citation).
@@ -36,6 +37,13 @@ export function parseLineCitation(cite) {
   const m = LINE_CITE_RE.exec(cite.trim())
   if (!m) return null
   return { abbr: m[1].trim(), chapter: Number(m[2]), line: Number(m[3]) }
+}
+
+/** Les réfs à la ligne d'une `note` d'item `alsoIn[]`, une par segment séparé de `;` qui en est une
+ *  (« MDG 16 l.515 ; MDG 16 l.534 » → deux réfs). PUR. @param {unknown} note @returns {string[]} */
+export function refsALaLigne(note) {
+  if (typeof note !== 'string') return []
+  return note.split(';').map((r) => r.trim()).filter((r) => parseLineCitation(r))
 }
 
 /** Toutes les ancres `data-folio` d'un chapitre, dans l'ordre. PUR.
@@ -132,7 +140,9 @@ function continues(chapterLines, ch, folio) {
 }
 
 /** Toute entrée d'un dataset qui porte À LA FOIS `source:{book,page}` et une citation à la ligne
- *  (`source.note` ou le champ `ref` frère). PUR (aucun disque) — `data` est le JSON déjà parsé.
+ *  (`source.note` ou le champ `ref` frère), et une citation par réf à la ligne de chaque item
+ *  `alsoIn[i]` à `{book, page}`, d'id `<id>.alsoIn[i]`. PUR (aucun disque) — `data` est le JSON
+ *  déjà parsé.
  *  @param {unknown} data @param {string} file
  *  @returns {{file:string,id:string,book:string,page:number,cite:string}[]} */
 export function citedEntries(data, file) {
@@ -140,10 +150,17 @@ export function citedEntries(data, file) {
   const walk = (node, path) => {
     if (Array.isArray(node)) return node.forEach((v, i) => walk(v, `${path}[${i}]`))
     if (!node || typeof node !== 'object') return
+    const id = typeof node.id === 'string' ? node.id : path || '(racine)'
     const s = node.source
     if (estObjet(s) && typeof s.book === 'string' && typeof s.page === 'number') {
       const cite = typeof s.note === 'string' ? s.note : typeof node.ref === 'string' ? node.ref : null
-      if (cite) out.push({ file, id: typeof node.id === 'string' ? node.id : path || '(racine)', book: s.book, page: s.page, cite })
+      if (cite) out.push({ file, id, book: s.book, page: s.page, cite })
+    }
+    if (Array.isArray(node.alsoIn)) {
+      node.alsoIn.forEach((a, i) => {
+        if (!estObjet(a) || typeof a.book !== 'string' || typeof a.page !== 'number') return
+        for (const cite of refsALaLigne(a.note)) out.push({ file, id: `${id}.alsoIn[${i}]`, book: a.book, page: a.page, cite })
+      })
     }
     for (const [k, v] of Object.entries(node)) if (k !== 'source') walk(v, `${path}.${k}`)
   }

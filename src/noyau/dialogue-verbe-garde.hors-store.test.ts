@@ -9,15 +9,23 @@
  * Contrats POSITIFS : l'état ne bouge pas (nœud, archive, bourse, pending). Le prédicat unique des portes d'une
  * réponse est `conversationRepond`.
  */
+import { dialogueChoiceSchema } from '../data/schemas/defs-scenes/scene';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { zonesDeLEcran } from '../hote/ecran';
+import { fenetreADessiner } from '../hote/gestes';
+import { projeter } from '../hote/projection';
+import { SANS_ROSTER } from '../hote/roster';
+import { t } from '../i18n';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { partyMoneyTotal } from './bourseFlow';
 import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
-import { toBrass } from '../engine/money';
+import { formatMoney, fromBrass, toBrass } from '../engine/money';
 import type { Combatant } from '../engine/types';
-import type { Dialogue } from './monde/scene';
+import { emptyScene, type Dialogue } from './monde/scene';
+import { emptyNarratif } from './monde/campaignNarratif';
+import { flowFromEffects } from './monde/flow';
 import type { Jeu } from './etat';
 
 const hero = (brass = 0): Combatant =>
@@ -93,6 +101,80 @@ describe('dialogue.reponse — un id que le joueur ne peut PAS choisir est refus
     banc.getState().fenetreChoisir('dialogue', 'reponse', 'inconnu');
     expect(banc.getState().dialogue?.nodeId).toBe('n1');
     expect(banc.getState().dialogueHistory).toHaveLength(0);
+  });
+});
+
+// LDB 22 l.64 ; CRB 046 l.5, l.89
+describe('dialogue.reponse — le prix des aliments après une mauvaise récolte', () => {
+  const repas = flowFromEffects([{ type: 'mealParty' }]);
+  const menu: Dialogue = {
+    id: 'carte', start: { id: 'n1' },
+    nodes: [{ id: 'n1', desc: 'Bienvenue.', choices: [
+      { id: 'repas', label: 'Repas', cost: { brass: 4 }, aliment: true, flow: repas },
+      { id: 'peage', label: 'Péage', cost: { brass: 4 }, flow: repas },
+      { id: 'invitation', label: 'Invitation', cost: { brass: 0 }, aliment: true, flow: repas },
+    ] }],
+  };
+
+  function installerLeMenu(id: string, fonds = 12) {
+    const scene = emptyScene(id, 2, 2);
+    monter({
+      scene,
+      campaignDoc: {
+        scenes: [scene], regions: { reikland: ['Reikland', ['bourg']], ostland: ['Ostland', ['ailleurs']] },
+        startSceneId: id, narratif: emptyNarratif(), projet: null,
+      },
+      modificateursDuMarcheDIntermede: [{ source: 'mauvaise-recolte', region: 'reikland', prixDesAlimentsPct: 100 }],
+      party: [{ ...hero(fonds), hunger: { days: 2, tests: 0, failures: 0 } }],
+      dialogue: { dialogue: menu, nodeId: 'n1', session: 1 },
+    });
+  }
+
+  function boutonDeReponse(id: string) {
+    const s = banc.getState();
+    const vue = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
+    return zonesDeLEcran(s, vue, fenetreADessiner(s), null, SANS_ROSTER, [])['dialogue.reponses'].find((e) => e.id === `reponse/${id}`);
+  }
+
+  it.each([
+    { lieu: 'bourg', prix: 8 },
+    { lieu: 'ailleurs', prix: 4 },
+  ])('affiche et débite le repas au prix courant à $lieu', ({ lieu, prix }) => {
+    installerLeMenu(lieu);
+    expect(boutonDeReponse('repas')).toMatchObject({ libelle: `Repas ${formatMoney(fromBrass(prix))}`, refus: null });
+    banc.getState().fenetreChoisir('dialogue', 'reponse', 'repas');
+    expect(toBrass(partyMoneyTotal(banc.getState))).toBe(12 - prix);
+    expect(banc.getState().party[0].hunger).toMatchObject({ days: 0, coveredDay: true });
+    expect(banc.getState().dialogueHistory).toHaveLength(1);
+  });
+
+  it('refuse la cotation régionale avant la solvabilité et laisse passer les autres réponses', () => {
+    installerLeMenu('inconnu', 3);
+    const avant = banc.getState();
+    expect(boutonDeReponse('repas')).toMatchObject({ refus: t('if.prixDesAlimentsRegionInconnue') });
+    banc.getState().fenetreChoisir('dialogue', 'reponse', 'repas');
+    expect(banc.getState().dialogue).toBe(avant.dialogue);
+    expect(banc.getState().dialogueHistory).toBe(avant.dialogueHistory);
+    expect(banc.getState().party).toBe(avant.party);
+    expect(toBrass(partyMoneyTotal(banc.getState))).toBe(3);
+
+    installerLeMenu('inconnu', 4);
+    expect(boutonDeReponse('peage')).toMatchObject({ libelle: `Péage ${formatMoney(fromBrass(4))}`, refus: null });
+    banc.getState().fenetreChoisir('dialogue', 'reponse', 'peage');
+    expect(toBrass(partyMoneyTotal(banc.getState))).toBe(0);
+    expect(banc.getState().party[0].hunger).toMatchObject({ days: 0, coveredDay: true });
+
+    installerLeMenu('inconnu', 0);
+    expect(boutonDeReponse('invitation')).toMatchObject({ libelle: `Invitation ${formatMoney(fromBrass(0))}`, refus: null });
+    banc.getState().fenetreChoisir('dialogue', 'reponse', 'invitation');
+    expect(toBrass(partyMoneyTotal(banc.getState))).toBe(0);
+    expect(banc.getState().party[0].hunger).toMatchObject({ days: 0, coveredDay: true });
+  });
+
+  it('un choix marqué comme aliment déclare son coût même s’il vaut zéro', () => {
+    const choix = { id: 'repas', label: 'Repas', aliment: true };
+    expect(dialogueChoiceSchema.safeParse(choix).success).toBe(false);
+    expect(dialogueChoiceSchema.safeParse({ ...choix, cost: { brass: 0 } }).success).toBe(true);
   });
 });
 

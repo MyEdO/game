@@ -189,9 +189,9 @@ describe('#2903 — Annuler un jet par intention : seul le siège du porteur ref
     banc.getState().ouvrirLInterlude(3);
     draineCascade(banc.getState);
     const itl = banc.getState().interlude!;
-    itl.perHero[h.id] = { ...itl.perHero[h.id], fx: undefined, left: 2 };
+    itl.perHero[h.id] = { ...itl.perHero[h.id], modificateurs: undefined, left: 2 };
     banc.setState({
-      interlude: { ...itl },
+      interlude: { ...itl, modificateurs: undefined },
       net: { ...NET0, mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { [h.id]: 1 }, slots: [1, 0, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } },
     });
     expect(applyIntent(1, 'fenetreChoisir', ['interlude', 'activite', 'revenus', h.id])).toBe('appliquee');

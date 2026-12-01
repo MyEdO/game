@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { oupsMisfire, oupsTable } from './oups';
 
-const CHAPITRE = 'Source/Warhammer v4 - Livre de base version corrigee/14 - _GoBack.md';
+const CHAPITRE = 'Source/Warhammer v4 - Livre de base version corrigee/14 - Critiques et Maladresses.md';
 const LIGNES = readFileSync(CHAPITRE, 'utf8').split('\n');
 
 /** Les bandes du Tableau des Oups ! : `min-max` (00 vaut 100) → le texte de la cellule. */

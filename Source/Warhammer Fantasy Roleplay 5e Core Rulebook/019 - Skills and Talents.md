@@ -14,4 +14,4 @@ All Skills are associated with a single Characteristic, noted in the Skill's des
 
 | Name  | Characteristic |  | Adv | Skill |
 |-------|----------------|--|-----|-------|
-| Charm | Fel            |  | +10 | 51    |
+| Charm | Fel            | 41 | +10 | 51    |

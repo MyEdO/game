@@ -1,0 +1,11 @@
+*Pages PDF 81-82*
+
+## <span id="page-80-0" data-folio="78"></span>**Dame Isolde von Strudeldorf**
+
+Dame Isolde (**L'Ennemi dans l'Ombre**, p. 21) peut faire partie de la petite noblesse qui vient chaque année des quatre coins de l'Empire pour assister au Carnaval de Middenheim. Elle est accompagnée par sa femme de chambre Janna, son garde du corps Marie, et peut-être de quelques autres domestiques.
+
+En référence à leur première rencontre, dame Isolde peut faire une scène pour accaparer une calèche ou une chambre à l'auberge déjà occupée par les Personnages. Elle est aussi hautaine que dans leurs souvenirs : elle refuse catégoriquement de partager une diligence avec des roturiers, ou de les laisser occuper une chambre dont elle a clairement plus besoin qu'eux. Après tout, de la racaille pareille, ça devrait se contenter de la salle commune, ou même du caniveau !
+
+Ou alors, la situation peut être inversée : les Personnages tombent sur elle alors qu'elle vient de subir une attaque ou un accident de calèche, et décident de la sauver. Les mutants et les hommes-bêtes représentent un danger constant, même sur des chemins sûrs et très fréquentés comme la grande route entre Altdorf et Middenheim. Parmi les autres dangers qui menacent les voyageurs, on trouve les Fils d'Ulric, qui sont loin d'attirer la sympathie d'une personne comme dame Isolde, avec son accent du sud et ses manières autoritaires. Quoi qu'il arrive, n'attendez aucun changement dans sa personnalité : elle récompense les Personnages pour leur aide, comme il est d'usage pour une Dame de son rang, mais une fois la transaction terminée (et pour elle, ce n'est rien de plus que ça, une transaction), elle n'a aucune raison de les traiter différemment. Peu importe les obstacles qu'ils peuvent surmonter ensemble, elle reste une noble, et les Personnages restent… eh bien, ce qu'ils sont.
+
+<span id="page-81-0" data-folio="79"></span>Dame Isolde peut faire des apparitions pendant le Carnaval, en retardant les Personnages ou en s'attirant des ennuis justement quand ils sont pressés. Elle les reconnaîtra et les appellera à l'aide : après tout, la raison d'être des classes inférieures est de servir les classes supérieures. Et puis, ce n'est pas comme s'ils ne l'avaient jamais aidée auparavant. Ils sont quasiment déjà ses serviteurs, quand on y pense.

@@ -153,7 +153,7 @@ côté attaquant ET défenseur. **`src/data/oups.ts`** (verbatim, comme `critica
 **`engine/oups.ts`** `rollOups(...)` table-driven (RNG seedé) ; Incident de Tir prioritaire (arme
 poudre/mécanique/explosive + jet **pair**).
 
-| d100 | Effet canon (`14-_GoBack` l.16-46) | `kind` | Traitement |
+| d100 | Effet canon (`14 - Critiques et Maladresses` l.16-46) | `kind` | Traitement |
 |---|---|---|---|
 | 01-20 | Perd 1 Blessure, ignore BE+PA | `selfWound` | `wounds.current -= 1` |
 | 21-40 | Arme abîmée (1 Dégât) **+ agir en dernier** | `weaponDamageActLast` | 1 Dégât d'arme (C) + `actLastNextRound` |

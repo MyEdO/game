@@ -73,19 +73,24 @@ Armures : Armure légère (armure-legere), Armure moyenne (armure-moyenne), Armu
 
 ## Auberge relais
 
-| Palier | Chambre | Prix de la semaine |
-|---|---|---|
-| 0 | pietre | 19 CO 5/– |
-| 1 | normale | 38 CO 10/– |
-| 2 | grande | 77 CO |
+Les personnes restées au hameau sont nourries et logées gratuitement.
+
+| Palier | Chambre |
+|---|---|
+| 0 | pietre |
+| 1 | normale |
+| 2 | grande |
 
 ## Hospice
 
-| Palier | Soin par Blessure rendue |
-|---|---|
-| 1 | 2 CO |
-| 2 | 1 CO |
-| 3 | 0 sc |
+| Acte | Palier 1 | Palier 2 | Palier 3 |
+|---|---|---|---|
+| blessures | 6 CO | 3 CO | gratuit |
+| hemorragie | 6 CO | 3 CO | gratuit |
+| munition | 6 CO | 3 CO | gratuit |
+| traumatisme | 20 CO | 20 CO | 10 CO |
+| chirurgie | – | 60 CO | 30 CO |
+| Larmes de Shallya | – | 40 CO | 20 CO |
 
 Cataplasme de guérison (cataplasme-de-guerison), Soude commune (soude-commune), Potion de guérison (potion-de-guerison), Potion de vitalité (potion-de-vitalite), Racine des tombes (racine-des-tombes), Faxtoryll (faxtoryll)
 

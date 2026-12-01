@@ -8,7 +8,7 @@
 
 ## SECTION A --- LDB Talents (Livre de Base)
 
-> Source : `Source/Warhammer v4 - Livre de base version corrigee/10 - Talents.md` + `11 - _3znysh7.md`
+> Source : `Source/Warhammer v4 - Livre de base version corrigee/10 - Talents.md` + `11 - Sens de l'orientation.md`
 > Chapitres PDF p.134-150. 169 talents LDB dans talents.json.
 
 ### Presentation
@@ -1192,7 +1192,7 @@ Si vous obtenez un 9 à un Test d'Incantation ou de Focalisation effectué dans 
 
 ### NADJ --- Nuits Agitées & Dures Journées
 
-> Source : `Source/Warhammer v4 - Nuits agitees & dures journees/15 - _GoBack.md` (section Gnomes, Nouveau Talent)
+> Source : `Source/Warhammer v4 - Nuits agitees & dures journees/15 - Le Peuple des Landes.md` (section Gnomes, Nouveau Talent)
 
 #### Empreint d'Ulgu
 **Source :** NADJ 15 p.88 l.47 (section Peuple des Landes / Sorciers Gnomes)  

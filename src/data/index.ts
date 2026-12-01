@@ -76,17 +76,18 @@ import structureCriticalsJson from './structure-criticals.json';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from './schemas/rangees';
 import { deDeLaTableTiree, type DeDeTable } from '../engine/tables';
 import {
+  ouvertParSaRegle as ouvertSousLeCatalogue,
+  offertASonEdition as offertSousLeCatalogue,
+  type Catalogue,
   collectionDuCatalogue,
   entreeBruteDe,
   entreeDe,
-  ouvertParSaRegle as ouvertSousLeCatalogue,
-  type Catalogue,
 } from './schemas/catalogue/catalogue';
+export { offertSousSonEffet } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { stakeRef as enjeuSousCatalogue, type CatalogStake } from './schemas/catalogue/enjeuDeCascade';
 import {
   advancementLabel as advancementLabelSousCatalogue,
-  bookAbr as bookAbrSousCatalogue,
   careerLabelFor as careerLabelForSousCatalogue,
   charAbr as charAbrSousCatalogue,
   choixLabel as choixLabelSousCatalogue,
@@ -104,7 +105,6 @@ import {
   talentRefLabel as talentRefLabelSousCatalogue,
   testSkillLabel as testSkillLabelSousCatalogue,
   trappingRefLabel as trappingRefLabelSousCatalogue,
-  weaponGroupLabel as weaponGroupLabelSousCatalogue,
   type AdvancementRef,
   type PorteurDeSexe,
   type TestDeclare,
@@ -199,14 +199,13 @@ import type * as couleurDesYeux from './schemas/defs/eyes';
 import type * as couleurDesCheveux from './schemas/defs/hairs';
 import type * as tableauDesOups from './schemas/defs/oups';
 import type * as tableDesTalentsAleatoires from './schemas/defs/talents-aleatoires';
-import { tableDeCarrieres as tableAvecPortion } from './schemas/defs/carrieres-aleatoires';
+import * as carrieresSousCatalogue from './schemas/catalogue/carrieresAleatoires';
 import type * as tableDesCarrieresAleatoires from './schemas/defs/carrieres-aleatoires';
 import type * as tableauDesRacesAleatoires from './schemas/defs/especes-aleatoires';
 import type * as tableauDeLaNatureDeMutation from './schemas/defs/mutation-nature';
 import type * as especesCrbDef from './schemas/defs/especesCrb';
 import type * as tableauDesCargaisons from './schemas/defs/cargaisons-aleatoires';
 import type * as sitesDef from './schemas/defs/sites';
-import type * as tableauDesEvenements from './schemas/defs/interludeEvents';
 import type * as tableDesPeripeties from './schemas/defs/peripeties';
 import { catalogueDesEngins, findTrappingById as trappingBrutParId, findSiegeEngineById } from './apparencesObjets';
 export { catalogueDesEngins, trappings, apparences, findSiegeEngineById, findApparenceById } from './apparencesObjets';
@@ -283,7 +282,6 @@ import mutationNatureJson from './mutation-nature.json';
 import especesCrbJson from './especesCrb.json';
 import cargaisonsAleatoiresJson from './cargaisons-aleatoires.json';
 import sitesJson from './sites.json';
-import interludeEventsJson from './interludeEvents.json';
 import tavernGamesJson from './tavernGames.json';
 import peripetiesJson from './peripeties.json';
 import massBattleJson from './mass-battle.json';
@@ -437,6 +435,8 @@ const STAKE_ENTRY_POOLS = {
   // La COMPÉTENCE testée est le foyer quand le jet n'existe que par elle (cumuler l'Avantage :
   // Intuition/Savoir/Survie/Prière portent chacune SA phrase de combat, LDB 09).
   skills: (id) => !!byId('skill', id),
+  // La RANGÉE tirée d'une table d'effets (rangée à `id`) : le foyer du Test qu'elle exige (`consequence`).
+  effectTableRows: (id) => rangeesNommees().some((r) => r.rangee.id === id),
 } satisfies Record<CategorieNommeeAPool, PoolDEntrees>;
 
 /** Le pool de la catégorie `categorie`, `undefined` quand elle n'en a pas (`categorieAPool`). */
@@ -705,7 +705,7 @@ export type SpellData = EntreeDe<typeof spellsDef>;
 /** Signe astral (ADE II 3), une rangée du Tableau des Signes astrologiques (`stars.json`). */
 export type StarData = RangeeDe<typeof signesAstrologiques>;
 /** Lieu (Glorieux Reikland, LDB) : hiérarchie par `parent` (label d'un autre lieu). */
-export type LocationData = EntreeDe<typeof locationsDef>;
+type LocationData = EntreeDe<typeof locationsDef>;
 /** Ouvrage WFRP4 référencé (bibliographie). `desc` = présentation en texte/Markdown (règle 5). */
 export type BookData = EntreeDe<typeof booksDef>;
 /** Une espèce du plan de bestiaire (`planDeBestiaire.json`, #2993) : la base humanoïde à sa race de rendu, un corps
@@ -796,7 +796,8 @@ export const mutations = datasetDe<typeof mutationsDef>(mutationsJson);
 export const mutationTables = datasetDe<typeof tablesDeCorruption>(mutationTablesJson);
 /** Tables d'EFFETS référençables (`tables.json`, tirées par l'op `rollTable` variante `table: { id }`) —
  *  chargement et recherche par id dans `data/effectTables.ts`, depuis le schéma du dataset. */
-export { effectTables, findEffectTableById } from './effectTables';
+export { effectTables, findEffectTableById, rangeesNommees } from './effectTables';
+import { rangeesNommees } from './effectTables';
 const mutationParId = indexParId('mutations', mutations);
 /** Résout une Mutation (entité) par son `id` STABLE — lookup DONNÉE sans cycle (le résolveur de tirage
  *  `mutationById` de `data/mutations` importe le moteur → réservé au runtime de corruption). */
@@ -818,6 +819,8 @@ export function findTrappingById(id: string | null | undefined): TrappingData | 
 export const trappingsInstanciables = (): TrappingData[] => trappingsInstanciablesSousCatalogue(catalogueDuProcessus());
 /** `ouvertParSaRegle` du catalogue sur `catalogueDuProcessus()` (#5069, fossile 3). */
 export const ouvertParSaRegle = (e: CareerData | SpeciesData | TrappingData): boolean => ouvertSousLeCatalogue(e, catalogueDuProcessus());
+/** `offertASonEdition` du catalogue sur `catalogueDuProcessus()`. */
+export const offertASonEdition = (e: { readonly source: { readonly book: string } }, edition: string): boolean => offertSousLeCatalogue(e, edition, catalogueDuProcessus());
 export function bandeDe(trappingId: string): TrappingData | undefined {
   return objetsSousCatalogue.bandeDe(trappingId, catalogueDuProcessus());
 }
@@ -861,7 +864,6 @@ export type FamilleDuKit = StructureAppearanceDef['kit'];
 const massBattle = datasetDe<typeof massBattleDef>(massBattleJson);
 export const massBattlePowerEstimate = massBattle.powerEstimate;
 export const massBattleMightModifiers = massBattle.mightModifiers;
-export const massBattleWarMachines = massBattle.warMachines;
 export const massBattleStructures = massBattle.structures;
 export const massBattleHazards = massBattle.hazards.entries;
 /** Le dé des Facteurs environnementaux (ADE II 08 l.311), lu sur leur nœud à l'appel. */
@@ -1215,12 +1217,7 @@ export const piecesDeLObjet = (trappingId: string | undefined, locs?: readonly H
 /** Presets de personnage entier (`presets-de-personnage.json`, #3086). */
 export const presetsDePersonnage = datasetDe<typeof presetsDePersonnageDef>(presetsDePersonnageJson);
 export const findPresetDePersonnageById = indexParId('presetsDePersonnage', presetsDePersonnage);
-export const locations = datasetDe<typeof locationsDef>(locationsJson);
-const lieuParId = indexParId('locations', locations);
-/** Résout un Lieu par son `id` STABLE (cible de `LocationData.parent`). Le libellé ne sert qu'à l'affichage. */
-export function findLocationById(id: string | null | undefined): LocationData | undefined {
-  return lieuParId(id);
-}
+export const locations: LocationData[] = datasetDe<typeof locationsDef>(locationsJson);
 export const books = datasetDe<typeof booksDef>(booksJson);
 const livreParId = indexParId('books', books);
 /** Résout un Livre par son `id` STABLE (cible de `source.book`) — `abbr`/`label` ne servent qu'à l'affichage. */
@@ -1231,10 +1228,6 @@ export function findBookById(id: string | null | undefined): BookData | undefine
  *  par son `id` (l'id si inconnu), puis la page. */
 export function sourceRefLabel(ref: Pick<SourceRef, 'book' | 'page'>): PlayerText {
   return t('ref.sourcePage', { livre: dataLabel(livreParId(ref.book)?.label, ref.book), page: ref.page });
-}
-/** Acronyme d'un livre depuis l'`id` porté par `source.book` (fallback = l'id si inconnu). */
-export function bookAbr(id: string | null | undefined): PlayerText {
-  return bookAbrSousCatalogue(id, catalogueDuProcessus());
 }
 /** Le libellé d'AUTHORING d'une entrée : son libellé marqué du sigle de son livre (forme de `bookMarker.ts`, « Baliste
  *  (AA) »), qui distingue deux entrées homonymes de livres différents ; jamais rendu au joueur. */
@@ -1268,41 +1261,30 @@ export const tableDeTalents = ({ id }: TirageDeTalents['table']) => {
  *  par colonne imprimée, les portions (MDG 09 l.9) et les variantes (AA 02 l.109-128) — app-owned éditable au
  *  Codex (`setDataset`), même référence. */
 export const carrieresAleatoires = datasetDe<typeof tableDesCarrieresAleatoires>(carrieresAleatoiresJson);
-/** La colonne de base `id`, lue à l'appel. */
-type DocumentDeCarrieres<K extends (typeof carrieresAleatoires)[number]['kind']> = Extract<(typeof carrieresAleatoires)[number], { kind: K }>;
+/** LDB 05 l.214-299 */
 export const colonneDeCarrieres = (id: string) =>
-  garanti(carrieresAleatoires.find((d): d is DocumentDeCarrieres<'colonne'> => d.id === id && d.kind === 'colonne'), id, 'colonne du Tableau des Classes et Carrières aléatoires');
-/** La portion qui remplace une étendue de la colonne `colonne` (MDG 09 l.9), lue à l'appel. */
-export const portionDeLaColonne = (colonne: string) => carrieresAleatoires.find((d) => d.kind === 'portion' && d.colonne === colonne);
-/** Le document dont le tirage de `d` lit le dé : `d` lui-même, ou la colonne dont la portion `d` est une tranche (MDG 09 l.9). */
-export const porteurDuDeDeCarrieres = (d: (typeof carrieresAleatoires)[number]) => (d.colonne !== undefined ? colonneDeCarrieres(d.colonne) : d);
-/** La table effective de la colonne `colonne`, avec ou sans sa portion, et son dé : lue par `rollCareer`. */
+  carrieresSousCatalogue.colonneDeCarrieres(id, catalogueDuProcessus());
+/** MDG 09 l.9 */
+export const portionDeLaColonne = (colonne: string) =>
+  carrieresSousCatalogue.portionDeLaColonne(colonne, catalogueDuProcessus());
+/** LDB 05 l.210-214 ; MDG 09 l.9 */
 export function tableDeCarrieres(colonne: string, avecPortion: boolean): { die: DeDeTable; entries: RangeeDe<typeof tableDesCarrieresAleatoires>[] } {
-  const base = colonneDeCarrieres(colonne);
-  return { die: deDeLaTableTiree(base), entries: tableAvecPortion(base.entries, avecPortion ? portionDeLaColonne(colonne)?.entries : undefined) };
+  return carrieresSousCatalogue.tableDeCarrieres(colonne, avecPortion, catalogueDuProcessus());
 }
-/** Carrière admise au tirage de `sp` : ouverte, et sa race dans `races`. */
-const admiseAuTirage = (c: CareerData | undefined, sp: SpeciesData) => c !== undefined && ouvertParSaRegle(c) && c.races?.includes(sp.refChar) === true;
-/** Les carrières que l'espèce `sp` peut choisir à la place de `tiree` (`aLaPlaceDe`, bornée à `especesALaPlaceDe`), admises
- *  au tirage. ADE I 07 l.9-23 ; Middenheim 09 l.57 ; AA 05 l.135-140 ; VDM 03 l.11 */
+/** ADE I 07 l.9-23 ; Middenheim 09 l.57 ; AA 05 l.135-140 ; VDM 03 l.11 */
 export function substitutionsDe(tiree: string, sp: SpeciesData): string[] {
-  return careers.filter((c) => c.aLaPlaceDe?.id === tiree && (c.especesALaPlaceDe?.some((e) => e === sp.id) ?? true) && admiseAuTirage(c, sp)).map((c) => c.id);
+  return carrieresSousCatalogue.substitutionsDe(tiree, sp, catalogueDuProcessus());
 }
-/** La table de variante de la carrière `tiree` pour l'espèce `sp` : celle qui porte `tiree`, quand la colonne de `sp`
- *  est un tableau du Livre de base (`tableauDuLdb`). AA 02 l.109-128 ; VDM 03 l.17-31 */
-export function varianteDe(tiree: string, sp: SpeciesData): DocumentDeCarrieres<'variante'> | undefined {
-  if (!colonneDeCarrieres(sp.refCareer).tableauDuLdb) return undefined;
-  return carrieresAleatoires.find((d): d is DocumentDeCarrieres<'variante'> => d.kind === 'variante' && d.carriere === tiree);
+/** AA 02 l.109-128 ; VDM 03 l.17-31 */
+export function varianteDe(tiree: string, sp: SpeciesData) {
+  return carrieresSousCatalogue.varianteDe(tiree, sp, catalogueDuProcessus());
 }
 /** Un jet de carrière : son d100 et la carrière tirée, puis le second lancer sur sa variante (`varianteDe`) s'il a été
  *  fait. AA 02 l.109-113 ; VDM 03 l.17-19 */
 export interface JetDeCarriere { roll: number; id: string; second?: { roll: number; id: string } }
-/** Ce que le jet `jet` offre à l'espèce `sp` : la carrière qu'il désigne, puis ses substitutions (`substitutionsDe`).
- *  Le second lancer désigne la carrière qu'il atteint si elle est admise au tirage de `sp`, sinon la tirée.
- *  AA 02 l.109-113 ; VDM 03 l.17-19 ; ADE I 07 l.9-23 */
+/** AA 02 l.109-113 ; VDM 03 l.17-19 ; ADE I 07 l.9-23 */
 export function offreDuJet(sp: SpeciesData, jet: { id: string; second?: { id: string } }): string[] {
-  const finale = jet.second && admiseAuTirage(findCareerById(jet.second.id), sp) ? jet.second.id : jet.id;
-  return [finale, ...substitutionsDe(finale, sp)];
+  return carrieresSousCatalogue.offreDuJet(sp, jet, catalogueDuProcessus());
 }
 /** Les documents du Tableau des Races aléatoires, un par table imprimée (LDB 04 l.93-101 ; NADJ 14 l.66-75 ;
  *  ADE II 02 l.112-121), chaque rangée l'espèce nominale de sa race — app-owned éditable au Codex (`setDataset`),
@@ -1330,8 +1312,6 @@ export const tableDesSites = datasetDe<typeof sitesDef>(sitesJson);
 export const rangeesDesSites = rangeesDe<typeof sitesDef>(tableDesSites);
 /** Le dé de tirage VIVANT de la table des sites. Lustria 84 l.11 */
 export const deDesSites = (): DeDeTable => deDeTirageDe<typeof sitesDef>(tableDesSites);
-/** Événements « Entre deux aventures » (LDB d100) — app-owned éditable ; consommé par `interludeEvents.ts`. */
-export const interludeEvents = rangeesDe<typeof tableauDesEvenements>(interludeEventsJson);
 /** Péripéties de voyage (1d10) — app-owned éditable ; consommé par `peripeties.ts` (même référence). */
 type Peripetie = RangeeDe<typeof tableDesPeripeties>;
 export const peripeties: Peripetie[] = rangeesDe<typeof tableDesPeripeties>(peripetiesJson);
@@ -1386,11 +1366,8 @@ export function findSpeciesById(id: string | undefined): SpeciesData | undefined
 }
 /** La création du livre de base 5e de chaque espèce du CRB, keyée par l'id de son espèce (`especesCrb.json`). CRB 008-012 */
 export const especesCrb = datasetDe<typeof especesCrbDef>(especesCrbJson);
-/** Les profils standard (`LDB 77 l.7`) des espèces `especes` : les fiches qu'elles désignent par `profilStandard`,
- *  sans doublon, dans leur ordre. */
-export const profilsStandardDe = (especes: readonly SpeciesData[]): string[] => [...new Set(especes.flatMap((s) => (s.profilStandard ? [s.profilStandard.id] : [])))];
 /** Les profils standard (`profilsStandardDe`) de `species.json`. */
-export const profilsStandard = (): string[] => profilsStandardDe(species);
+export const profilsStandard = (): string[] => porteursSousCatalogue.profilsStandardDe(species);
 /** La fiche spawnable non créature que désigne `id` : coque de `vehicles.json` (facette `hull`, MDG 13) ou engin du
  *  catalogue des engins de siège (AA 10, ADE II 08), réduite à son libellé et sa source ; la clé `definition` d'un élément 3D
  *  `vehicule` la nomme (#2987). */
@@ -1446,24 +1423,13 @@ export function speciesSingular(speciesId: string | undefined): PlayerText {
   const race = t(`espece.individu.${sp.refChar}`);
   return sp.variant ? dataLabel(`${race} (${sp.variant})`) : race;
 }
-/** Les carrières que le tirage de `sp` peut offrir sur sa table effective (`tableDeCarrieres`), avec ou sans sa
- *  portion : l'offre de chaque rangée (`offreDuJet`), sans second lancer ou avec chaque rangée de sa variante (`varianteDe`). */
+/** LDB 05 l.208-214 ; MDG 09 l.9 ; AA 02 l.109-128 ; VDM 03 l.17-31 */
 export function carrieresTirables(sp: SpeciesData, avecPortion: boolean): CareerData[] {
-  const ids = new Set(tableDeCarrieres(sp.refCareer, avecPortion).entries.flatMap(({ id }) => [
-    ...offreDuJet(sp, { id }),
-    ...(varianteDe(id, sp)?.entries ?? []).flatMap((second) => offreDuJet(sp, { id, second })),
-  ]));
-  return careers.filter((c) => ids.has(c.id));
+  return carrieresSousCatalogue.carrieresTirables(sp, avecPortion, catalogueDuProcessus());
 }
-/**
- * Carrières accessibles à une espèce (Tableau des Classes et Carrières aléatoires,
- * LDB 05 l.214/266) : celles que son tirage offre, avec ou sans le remplacement (`carrieresTirables`).
- * `ignoreRestrictions` = LDB 05 l.314-316 : toutes les carrières ouvertes (`ouvertParSaRegle`).
- */
+/** LDB 05 l.208-214, l.314-316 ; MDG 09 l.9 */
 export function careersForSpecies(sp: SpeciesData, ignoreRestrictions = false): CareerData[] {
-  if (ignoreRestrictions) return careers.filter(ouvertParSaRegle);
-  const ids = new Set([false, true].flatMap((avecPortion) => carrieresTirables(sp, avecPortion).map((c) => c.id)));
-  return careers.filter((c) => ids.has(c.id));
+  return carrieresSousCatalogue.careersForSpecies(sp, ignoreRestrictions, catalogueDuProcessus());
 }
 const carriereParId = indexParId('careers', careers);
 /** Résout une Carrière par son `id` STABLE. Le libellé ne sert qu'à l'affichage. */
@@ -1544,10 +1510,6 @@ const sousTypeQualiteParId = indexParId('qualitySubtypes', qualitySubtypes);
 export function findQualitySubtypeById(id: string | null | undefined): QualitySubtypeData | undefined {
   return sousTypeQualiteParId(id);
 }
-/** Libellé d'affichage d'un sous-type de Qualité par son id (repli sur l'id). SOURCE UNIQUE du nom. */
-export function qualitySubtypeLabel(id: string | null | undefined): PlayerText {
-  return dataLabel(id ? sousTypeQualiteParId(id)?.label : '', id ?? '');
-}
 /** Type d'une QUALITÉ : Atout (bénéfique) / Défaut (handicap) — classification RAW (LDB 62/63). */
 export type QualityTypeData = EntreeDe<typeof qualityTypesDef>;
 export const qualityTypes = datasetDe<typeof qualityTypesDef>(qualityTypesJson);
@@ -1555,10 +1517,6 @@ const typeQualiteParId = indexParId('qualityTypes', qualityTypes);
 /** Résout un type de Qualité par son `id` STABLE (= `QualityData.polarite`). */
 export function findQualityTypeById(id: string | null | undefined): QualityTypeData | undefined {
   return typeQualiteParId(id);
-}
-/** Libellé d'affichage d'un type de Qualité par son id (repli sur l'id). SOURCE UNIQUE du nom. */
-export function qualityTypeLabel(id: string | null | undefined): PlayerText {
-  return dataLabel(id ? typeQualiteParId(id)?.label : '', id ?? '');
 }
 export const weaponGroupBrutParId = (id: string | null | undefined): WeaponGroupData | undefined =>
   entreeBruteDe('weaponGroups', id, catalogueDuProcessus());
@@ -1569,10 +1527,6 @@ export function findWeaponGroupById(id: string | null | undefined): WeaponGroupD
 /** Matière du Groupe d'armure `id` (`material`), `undefined` hors d'un Groupe d'armure. LDB 63 l.41-58 */
 export function matiereDuGroupe(id: string | null | undefined): MatiereDArmure | undefined {
   return objetsSousCatalogue.matiereDuGroupe(id, catalogueDuProcessus());
-}
-/** Libellé d'affichage d'un Groupe d'objet par son id (repli sur l'id). SOURCE UNIQUE du nom de Groupe. */
-export function weaponGroupLabel(id: string | null | undefined): PlayerText {
-  return weaponGroupLabelSousCatalogue(id, catalogueDuProcessus());
 }
 const groupeParId = indexParId('groups', groups);
 /** Résout un Groupe d'APPARTENANCE par son `id` STABLE (cible de Trait psy, filtre onlyGroups/exceptGroups). */
@@ -1615,10 +1569,7 @@ export function findCreatureById(id: string | undefined): CreatureData | undefin
 export function creatureLabel(id: string): PlayerText {
   return dataLabel(creatureParId(id)?.label, id);
 }
-/** Seul lecteur autorisé de la nommé-ité (jamais via `title`) : `true` si la créature est un individu nommé. */
-export function isNamed(c: CreatureData): boolean {
-  return c.named === true;
-}
+export { isNamed } from './schemas/catalogue/porteurs';
 /** Sort par LIBELLÉ — bord AUTHORING/affichage ; rend l'entrée EFFECTIVE, comme `findSpellById`. */
 export function findSpell(label: string): SpellData | undefined {
   return effectiveEntry(spells.find((s) => s.label === label));
@@ -1864,12 +1815,6 @@ export function choixLabel(category: string, id: string, choix: NonNullable<RefA
  *  aléatoires », « Magie des Arcanes (Bête) ». SOURCE UNIQUE (Codex + résolution création). */
 export function advancementLabel(category: string, a: AdvancementRef): PlayerText {
   return advancementLabelSousCatalogue(category, a, catalogueDuProcessus());
-}
-/** id de base d'un `AdvancementRef` SIMPLE (référence, avec ou sans régime de spécialisation) — pour
- *  matcher par id une compétence/un talent POSSÉDÉ (ex. compétence de revenus). undefined pour un
- *  choix ou un tirage de table. */
-export function advancementBaseId(a: AdvancementRef): string | undefined {
-  return 'id' in a ? a.id : undefined;
 }
 export function trappingRefLabel(ref: BrancheDeDotation): PlayerText {
   return trappingRefLabelSousCatalogue(ref, catalogueDuProcessus());

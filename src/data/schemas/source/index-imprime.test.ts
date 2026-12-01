@@ -75,10 +75,10 @@ describe('lireIndexImprime — CRB `121 - Index.md`', () => {
 
   it('cas nommés : repli, première cellule vide, complément en minuscule, Skill nu', () => {
     expect(entree('Beacon of Righteous Virtue', 'Miracle')).toMatchObject({ pages: [226], ligne: 32, fin: 33 });
-    expect(entree('Halfling (as NPC)')).toMatchObject({ pages: [319], ligne: 164 });
+    expect(entree('Halfling (as NPC)')).toMatchObject({ pages: [319], ligne: 162 });
     expect(entree('Dwarfs (as Characters)')).toMatchObject({ pages: [28] });
     expect(entree('Art', 'Skill')).toMatchObject({ pages: [111] });
-    expect(entree('Using the Heal', 'Skill')).toMatchObject({ pages: [170], ligne: 325 });
+    expect(entree('Using the Heal', 'Skill')).toMatchObject({ pages: [170], ligne: 323 });
   });
 });
 

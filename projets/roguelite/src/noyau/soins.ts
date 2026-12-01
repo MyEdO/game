@@ -3,36 +3,38 @@
  * noyau.
  */
 import {
-  arena,
   diseaseLabel,
   skills,
   symptomLabel,
   type QualiteDeRepos,
   verbeDeJetDe,
   type GesteDuJeu,
-  prixDeLOffre,
   estOperation,
   gesteDeSoins,
+  brouillonTenu,
+  refusDuPatient,
+  VERBE_DE_CHOIX,
+  VERBE_DE_REGLAGE,
+  VERBE_DE_SORTIE,
+  type Jeu,
   peutTenter,
   probabiliteDeReussite,
-  makeRNG,
   maladieDeclaree,
   MINUTES_PER_DAY,
   corruptionThreshold,
-  cappedHealAmount,
   HEAL_SKILL,
   type HealMode,
-  PA_PER_CO,
-  toBrass,
-  surgeryTraumas,
   type Combatant,
+  actesDuSoinPayant,
+  membresDeLaCompagnieDuGroupe,
+  fenetreDuJeu,
+  type FlowDeScene,
 } from '../../../../src/noyau';
-import { rollTest } from '../../../../src/engine/tests';
-import { applyHealWounds } from '../../../../src/engine/healing';
-import type { EntreeDuJournal } from '../../../../src/engine/journal';
-import { cureCriticalWounds, hasTreatableTrauma, treatTrauma, removeSurgicalTrauma } from '../../../../src/engine/trauma';
 import type { Visee } from './epreuve';
-import { lignesDuJournal, ouvrirEnAuto } from './partie';
+import type { PartieAuGroupe } from '../../../../src/hote/partie';
+import { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
+import { entrerEnAuto, lignesDuJournal, piloterLaPartie, type PartieEnAuto } from './partie';
+import { gesteSur, sceneDeLaPlace, type Place } from './hameau';
 
 export type { QualiteDeRepos };
 
@@ -50,57 +52,10 @@ export const maladies = (c: Combatant): { label: string; declaree: boolean; jour
 export const souillure = (c: Combatant): { points: number; seuil: number; mutations: string[] } =>
   ({ points: c.corruption ?? 0, seuil: corruptionThreshold(c), mutations: (c.mutations ?? []).map((m) => m.label) });
 
-/** `pv` Points de Blessure regagnés par un soin (`applyHealWounds`) : un Inconscient guéri revient à lui. */
-export const soigner = (c: Combatant, pv: number): EntreeDuJournal[] => applyHealWounds(c, pv);
-/** Les Points de Blessure qu'un soin complet (`soigner(c, c.wounds.max)`) rend effectivement (`cappedHealAmount`). */
-export const blessuresARendre = (c: Combatant): number => cappedHealAmount(c, c.wounds.max);
-
 /** Les séquelles portées (`traumas`) et leur issue : jours de convalescence restants, chirurgie exigée (LDB 18 l.208,
  *  l.239), sinon permanente. */
 export const sequelles = (c: Combatant): { label: string; jours?: number; chirurgie: boolean; desc?: string }[] =>
   (c.traumas ?? []).map((t) => ({ label: t.label, chirurgie: !!t.needsSurgery, ...(t.recoveryDays != null ? { jours: t.recoveryDays } : {}), ...(t.desc ? { desc: t.desc } : {}) }));
-
-/** Ce qu'un soigneur peut encore faire des séquelles : des plaies à panser par la Guérison (LDB 18 l.204, l.222), des
- *  blessures à opérer (LDB 18 l.208, l.239). */
-export const plaiesASoigner = (c: Combatant): { panser: boolean; operer: number } => ({ panser: panserSert(c), operer: surgeryTraumas(c).length });
-
-/** Panser changerait-il une plaie ? Joué sur une copie, chaque Test réussi : une déchirure majeure n'est que
- *  diagnostiquée (LDB 18 l.231), une déchirure mineure raccourcit, une fracture est réduite. */
-function panserSert(c: Combatant): boolean {
-  if (!hasTreatableTrauma(c)) return false;
-  const copie = structuredClone(c);
-  const etatDe = (x: Combatant) => JSON.stringify((x.traumas ?? []).map((t) => [t.recoveryDays, t.fractureSet]));
-  const avant = etatDe(copie);
-  while (hasTreatableTrauma(copie)) treatTrauma(copie, 0, true);
-  return etatDe(copie) !== avant;
-}
-
-/** Un soigneur de Guérison `valeur` panse chaque plaie qui le permet : un Test par plaie, le jet consommé même raté
- *  (`treatTrauma`). LDB 18 l.204, l.222 */
-export function panserLesPlaies(c: Combatant, valeur: number, graine: number): string[] {
-  const rng = makeRNG(graine);
-  const lignes: string[] = [];
-  while (hasTreatableTrauma(c)) {
-    const r = rollTest({ porteur: null, teste: { skill: { id: HEAL_SKILL } } }, valeur, 'intermediaire', rng);
-    lignes.push(...treatTrauma(c, r.sl, r.success));
-  }
-  return lignes;
-}
-
-/** L'opération réussie de chaque blessure qui exige la Chirurgie (`removeSurgicalTrauma`). LDB 10 l.184 */
-export function opererLesBlessures(c: Combatant): string[] {
-  const lignes: string[] = [];
-  while (surgeryTraumas(c).length) lignes.push(...removeSurgicalTrauma(c));
-  return lignes;
-}
-
-/** Guérit `n` Blessures critiques de convalescence, jamais une amputation (`cureCriticalWounds`). LDB 42 */
-export const guerirDesSequelles = (c: Combatant, n: number): string[] => cureCriticalWounds(c, n);
-
-/** Le prix en CO de `nuits` nuits d'auberge en chambre privée, repas compris, de qualité `qualite` (`prixDeLOffre`).
- *  LDB 66 l.5, l.12-16, l.28 */
-export const prixDuSejourALAuberge = (qualite: QualiteDeRepos, nuits: number): number =>
-  (nuits * (toBrass(prixDeLOffre({ id: 'chambre' }, qualite)) + toBrass(prixDeLOffre({ id: 'repas' }, qualite)))) / PA_PER_CO;
 
 /** Le héros peut-il tenter la Guérison ? LDB 09 l.30 */
 export const saitSoigner = (c: Combatant): boolean => peutTenter(c, { skill: { id: HEAL_SKILL } });
@@ -114,62 +69,138 @@ export type VerdictDuSoin = { soigneur: string; patient: string; acte: HealMode;
  *  sur un refus. */
 export type IssueDuSoin = { groupe: Combatant[]; journal: string[] } & VerdictDuSoin;
 
-/** Ouvre l'infirmerie du noyau sur une place dégagée, le `soigneur` et le `patient` seuls au groupe : `ouvrirLeMedecin`
- *  puis l'acte du brouillon (`pendingHeal`). Le noyau confie l'acte au meilleur soigneur des deux (`bestHealerFor`),
- *  l'autre le soutient : si ce n'est pas le soigneur choisi, le verdict est un refus. Une opération (`estOperation`)
- *  ne se joue pas au camp. LDB 09 l.30 */
-function ouvrirLeSoin(soigneur: Combatant, patient: Combatant, graine: number) {
-  const groupe = [soigneur, patient];
+/** Le verdict repose sur le même brouillon que la fenêtre de l'infirmerie, sans ouvrir de partie ni tirer de dé. */
+export function verdictDuSoin(soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>): VerdictDuSoin {
+  const refus = refusDuPatient(monde, patient.id);
+  if (refus) return { refus };
+  const { pendingHeal: soin } = brouillonTenu({ ...monde, battle: null, medic: { patientId: patient.id }, pendingHeal: null, pendingSurgery: null });
+  if (!soin) return { refus: `${patient.label} : rien à soigner.` };
+  if (soin.healerId !== soigneur.id) {
+    const nom = monde.party.find((c) => c.id === soin.healerId)?.label ?? soin.healerName;
+    return { refus: `${nom} est meilleur·e en Guérison : à lui ou à elle de soigner.` };
+  }
+  if (estOperation(soin.mode)) return { refus: `Il ne reste à ${patient.label} qu’une opération, que le camp ne permet pas.` };
+  return { soigneur: soin.healerId, patient: soin.targetId, acte: soin.mode, cible: soin.target };
+}
+
+/** Le soin en route se joue dans l'infirmerie de la partie, avec son soigneur effectivement choisi. LDB 09 l.30 */
+export function soignerUnCompagnon(o: PartieAuGroupe, soigneur: Combatant, patient: Combatant): IssueDuSoin {
   const journal: string[] = [];
+  const etat = () => o.partie.etat();
+  const verdict = verdictDuSoin(soigneur, patient, etat());
+  if ('refus' in verdict) return { groupe: etat().party, journal, ...verdict };
   let refus: string | undefined;
-  const { partie, envoyer, pomper, jouerDansLaFenetre } = ouvrirEnAuto(
-    graine,
-    () => ({ party: groupe.map((c) => structuredClone(c)), scene: arena({ id: 'camp', label: 'Camp', w: 8, h: 8 }), projet: null }),
-    (r) => { journal.push(...lignesDuJournal(r)); if (r.refus) refus ??= r.refus; },
-  );
-  const rendre = (): Combatant[] => { const g = partie.etat().party.map((c) => structuredClone(c)); partie.fermer(); return g; };
-  pomper();
-  const offre = gesteDeSoins(partie.etat(), patient.id);
-  if (offre.refus) refus = offre.refus;
-  else envoyer(offre.geste.verbe, offre.geste.args);
-  pomper();
-  const brouillon = partie.etat().pendingHeal;
-  const verdict: VerdictDuSoin = refus || !brouillon
-    ? { refus: refus ?? journal[journal.length - 1] ?? `${patient.label} : rien à soigner.` }
-    : brouillon.healerId !== soigneur.id
-      ? { refus: `${groupe.find((c) => c.id === brouillon.healerId)?.label ?? brouillon.healerName} est meilleur·e en Guérison : à lui ou à elle de soigner.` }
-      : estOperation(brouillon.mode)
-        ? { refus: `Il ne reste à ${patient.label} qu’une opération, que le camp ne permet pas.` }
-        : { soigneur: brouillon.healerId, patient: brouillon.targetId, acte: brouillon.mode, cible: brouillon.target };
-  return { verdict, journal, jouerDansLaFenetre, pomper, rendre };
-}
-
-/** Le verdict de l'infirmerie du noyau sur le soin du `patient` par le `soigneur` (`ouvrirLeSoin`), sans jet. */
-export function verdictDuSoin(soigneur: Combatant, patient: Combatant): VerdictDuSoin {
-  const { verdict, rendre } = ouvrirLeSoin(soigneur, patient, 0);
-  rendre();
-  return verdict;
-}
-
-/** Le `soigneur` soigne le `patient` par l'infirmerie du noyau : le verdict d'`ouvrirLeSoin`, puis s'il retient l'acte
- *  `jetLancer('soins')` et `jetValider('soins')`. LDB 09 l.30 */
-export function soignerUnCompagnon(soigneur: Combatant, patient: Combatant, graine: number): IssueDuSoin {
-  const { verdict, journal, jouerDansLaFenetre, pomper, rendre } = ouvrirLeSoin(soigneur, patient, graine);
-  if ('refus' in verdict) return { groupe: rendre(), journal, ...verdict };
-  const duSoin = (verbe: 'lancer' | 'valider') => (g: GesteDuJeu) => g.flux === 'soins' && verbeDeJetDe(g.verbe) === verbe;
-  jouerDansLaFenetre(duSoin('lancer'));
-  jouerDansLaFenetre(duSoin('valider'));
-  pomper();
-  return { groupe: rendre(), journal, ...verdict };
+  const { envoyer, pomper, jouerDansLaFenetre } = piloterLaPartie(o, (r) => {
+    journal.push(...lignesDuJournal(r));
+    refus ??= r.refus;
+  });
+  const offre = gesteDeSoins(etat(), patient.id);
+  if (offre.refus) return { groupe: etat().party, journal, refus: offre.refus };
+  envoyer(offre.geste.verbe, offre.geste.args);
+  const soin = etat().pendingHeal;
+  if (!refus && soin && soin.healerId !== soigneur.id) envoyer(VERBE_DE_REGLAGE, ['soins', 'soigneur', soigneur.id]);
+  if (!refus && !etat().pendingHeal) refus = `${patient.label} : rien à soigner.`;
+  if (!refus) jouerLeSoin({ partie: o.partie, envoyer, pomper, jouerDansLaFenetre });
+  if (etat().medic) envoyer(VERBE_DE_SORTIE, ['infirmerie']);
+  return { groupe: etat().party, journal, ...(refus ? { refus } : verdict) };
 }
 
 /** Ce que le `soigneur` vise au soin du `patient` : la Guérison, la cible du Test que l'infirmerie du noyau retient
  *  (`verdictDuSoin`) et ses chances ; sinon le refus du noyau. */
-export function viseeDuSoin(soigneur: Combatant, patient: Combatant): Visee | { refus: string } {
-  const v = verdictDuSoin(soigneur, patient);
+export function viseeDuSoin(soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>): Visee | { refus: string } {
+  const v = verdictDuSoin(soigneur, patient, monde);
   return 'refus' in v ? v : {
     competence: skills.find((s) => s.id === HEAL_SKILL)?.label ?? HEAL_SKILL,
     cible: v.cible,
     chances: Math.round(100 * probabiliteDeReussite(v.cible)),
   };
 }
+
+/** Plafond des passes d'une opération que `jouerLeSoin` joue à la suite. */
+const PLAFOND_DE_PASSES = 40;
+
+/** Joue le soin que l'infirmerie tient : son Test lancé puis validé ; une opération, passe après passe, chaque fenêtre
+ *  qu'une passe ouvre (critique) refermée, jusqu'à son issue, ou abandonnée quand le patient n'a plus de Blessures ou au
+ *  plafond des passes (`PLAFOND_DE_PASSES`). LDB 09 l.30 ; LDB 10 l.182-184 */
+function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<PartieEnAuto, 'partie' | 'envoyer' | 'pomper' | 'jouerDansLaFenetre'>): void {
+  const jouer = (choisi: (g: GesteDuJeu) => boolean) => { jouerDansLaFenetre(choisi); pomper(); };
+  const duJet = (flux: string, verbe: 'lancer' | 'valider') => (g: GesteDuJeu) => g.flux === flux && verbeDeJetDe(g.verbe) === verbe;
+  const fermerLaPasse = () => {
+    for (let cle = fenetreDuJeu(partie.etat() as never)?.cle; cle && cle !== 'infirmerie'; cle = fenetreDuJeu(partie.etat() as never)?.cle) {
+      jouer((g) => g.fenetre === cle);
+    }
+  };
+  jouer(duJet('soins', 'lancer'));
+  if (partie.etat().pendingHeal) jouer(duJet('soins', 'valider'));
+  const sansBlessures = () => {
+    const s = partie.etat();
+    return (membresDeLaCompagnieDuGroupe(s).find((c) => c.id === s.medic?.patientId)?.wounds.current ?? 0) === 0;
+  };
+  for (let n = 0; partie.etat().pendingSurgery; n++) {
+    fermerLaPasse();
+    if (!partie.etat().pendingSurgery) break;
+    if (n >= PLAFOND_DE_PASSES || (n > 0 && sansBlessures())) {
+      envoyer(VERBE_DE_CHOIX, ['infirmerie', 'abandon', true]);
+      pomper();
+      break;
+    }
+    jouer(duJet('chirurgie', 'lancer'));
+    jouer(duJet('chirurgie', 'valider'));
+  }
+  fermerLaPasse();
+}
+
+/** Ce qu'un soin, un geste ou une prière d'un PNJ de la place laisse : le journal du noyau, et son refus s'il y en a un. */
+export interface IssueDuPnj { journal: string[]; refus?: string }
+
+/** Joue `jouer` dans la place `place`, la partie entrée en cadence automatique, en relève le journal et le premier refus. */
+function aLaPlace(o: PartieAuGroupe, place: Place, jouer: (p: PartieEnAuto, refus: () => string | undefined) => string | undefined): IssueDuPnj {
+  const journal: string[] = [];
+  let refus: string | undefined;
+  const p = entrerEnAuto(o, { scene: sceneDeLaPlace(o.partie.etat().forgerUnId('scene'), place) }, (r) => {
+    journal.push(...lignesDuJournal(r));
+    refus ??= r.refus;
+  });
+  refus ??= jouer(p, () => refus);
+  return { journal, ...(refus ? { refus } : {}) };
+}
+
+/** L'action de PNJ `action` de l'entité `entite` de la place, son refus d'offre compris (`gesteSur`). */
+function jouerLAction(p: PartieEnAuto, entite: string, action: string): string | undefined {
+  const offre = gesteSur(entite, action)(p.partie.etat());
+  if (!offre || offre.refus) return offre?.refus ?? `${entite} n’offre pas « ${action} ».`;
+  p.envoyer(offre.geste.verbe, offre.geste.args);
+  p.pomper();
+  return undefined;
+}
+
+/** Le soin que le PNJ `entite` de la place vend par son action `action` (effet `medicalAid`) : l'acte `acte` sur le
+ *  membre `patientId` de la compagnie, joué par l'infirmerie du noyau, qui en débite le tarif ; l'infirmerie refermée.
+ *  LDB 09 l.30 ; LDB 75 */
+export function soignerParUnPnj(o: PartieAuGroupe, place: Place, entite: string, action: string, patientId: string, acte: HealMode): IssueDuPnj {
+  return aLaPlace(o, place, (p, refus) => {
+    const offert = jouerLAction(p, entite, action);
+    if (offert) return offert;
+    if (!refus()) p.envoyer(VERBE_DE_CHOIX, ['infirmerie', 'patient', patientId]);
+    if (!refus()) p.envoyer(VERBE_DE_REGLAGE, ['soins', 'mode', acte]);
+    if (!refus()) jouerLeSoin(p);
+    if (p.partie.etat().medic) p.envoyer(VERBE_DE_SORTIE, ['infirmerie']);
+    return undefined;
+  });
+}
+
+/** La prière que le PNJ `entite` de la place dit par son action `action` (effet `castSpell`) sur le membre `heroId` de
+ *  la réserve, qui la reçoit engagé le temps de la prière, puis rendu à la réserve. LDB 40 l.13 ; LDB 43 l.93-97 */
+export function prierParUnPnj(o: PartieAuGroupe, place: Place, entite: string, action: string, heroId: string): IssueDuPnj {
+  return aLaPlace(o, place, (p) => {
+    p.envoyer(NOM_DE_VERBE.engagerLeHeros, [heroId]);
+    const refus = jouerLAction(p, entite, action);
+    p.envoyer(NOM_DE_VERBE.mettreEnReserve, [heroId]);
+    return refus;
+  });
+}
+
+/** Les actes que le soin `effet` (`medicalAid`) d'un PNJ de la place offre au membre `patientId` : chacun avec son
+ *  tarif et son refus (`actesDuSoinPayant`), lus sur la partie `etat` posée dans la place ; ou le refus du soigneur. */
+export const actesALaPlace = (etat: Jeu, place: Place, effet: Extract<Extract<FlowDeScene, { kind: 'effet' }>['effet'], { type: 'medicalAid' }>, patientId: string) =>
+  actesDuSoinPayant({ ...etat, scene: sceneDeLaPlace('place-du-soin', place) }, effet, patientId);

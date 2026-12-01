@@ -300,9 +300,9 @@ locaux restent liés à leur ouvreur.
 
 Le graphe combine ces références avec les calculs du Codex, dont les carrières accessibles à une
 espèce, les qualités effectives des objets et les états infligés par les effets actifs. Un
-niveau de carrière désigne sa carrière et porte son rang en détail. L'index suit la version
-des données et se reconstruit à la première lecture qui suit une édition ou un changement de
-règle optionnelle.
+niveau de carrière désigne sa carrière et porte son rang en détail. L'index se construit à la première lecture
+du couple bibliothèque (formes auteur) et catalogue (valeurs effectives et résolution des références).
+Le couple de transition suit les écritures et les changements de règle par recomposition du catalogue.
 
 Le tableau compte, pour chaque couple de catégories observé, les renvois retournés par
 \`reverseGroups\`, une fois par fiche cible et identifiant de référant.

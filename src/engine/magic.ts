@@ -102,7 +102,7 @@ export function hasTalent(c: Combatant, talentId: string, cat: Catalogue = catal
 }
 
 /** Test de la famille Incantation : sa Compétence, et si la Caractéristique d'incantation que porte un Trait du
- *  lanceur la remplace (`TraitCapabilities.castingChar`). ADE II 2 l.775 */
+ *  lanceur la remplace (`TraitCapabilities.castingChar`). ADE II 2 l.771 */
 export interface TestDIncantation {
   skill: RefDesignee;
   caracDuLanceur?: true;
@@ -269,7 +269,7 @@ export function prayerTalentMissing(c: Combatant, spell: SpellLike, cat: Catalog
  * Caractéristique d'un Test d'incantation — POINT UNIQUE, lu par la valeur du Test (`castingValue`)
  * comme par le plafond de Soutien (LDB 12 l.198). Carac d'instance (data-driven, `skills.ts`) sinon
  * celle de `skills.json`. Surcharge par un Trait du lanceur quand le Test la déclare (`caracDuLanceur`) :
- * capacité `castingChar` du Trait, aucun sniff d'espèce. ADE II 2 l.775
+ * capacité `castingChar` du Trait, aucun sniff d'espèce. ADE II 2 l.771
  */
 export function castingCharKey(c: Combatant, test: TestDIncantation, cat: Catalogue = catalogueDuProcessus()): CharKey {
   const duTrait = test.caracDuLanceur ? (c.traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities?.castingChar).find((k) => k !== undefined) : undefined;
@@ -488,9 +488,9 @@ export function talentTestSLBonus(
  *  PLUS les auras de +DR (`skillDRBonus` ; projection des auras : `src/engine/conditions.ts`,
  *  vocabulaire des déclencheurs : `docs/vocabulaire-mecanique.md`). Le
  *  casting n'a pas de vue de combat → les `when` ne s'appliquent pas (aucun talent d'incantation n'en a). */
-export function castTestTalentDR(c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus()): number {
+export function castTestTalentDR(c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus(), domaine?: string): number {
   // + hors de son terrain : −DR à TOUS les Tests, l'incantation comprise (Créature marine, MDG 16 l.17).
-  return talentTestSLBonus(c, { skill }, undefined, cat) + skillDRBonus(c, skill) + offTerrainTestDR(c);
+  return talentTestSLBonus(c, { skill }, undefined, cat) + skillDRBonus(c, skill, domaine) + offTerrainTestDR(c);
 }
 
 /**
@@ -574,11 +574,11 @@ export function consignerLaPriere(c: PorteurDePrieres, spellId: string, cibleIds
 
 /**
  * Durée d'un sort à l'échelle de l'HORLOGE (LDB 47), en minutes à partir de `now`, depuis la durée
- * STRUCTURÉE : `{clock}` (« 1 heure », « (Bonus de FM) jours »…) résolu contre le lanceur, `{untilDawn}`
+ * STRUCTURÉE : `{clock}` (« 1 heure », « (Bonus de FM) jours »…) résolu contre le lanceur au DR `sl` du lancer, `{untilDawn}`
  * (« Jusqu'au lever du soleil » = prochaine aube ; à l'aube pile, un cycle entier). Null pour les autres
  * échelles (Rounds / Instantané / Spécial) — l'appelant n'invente RIEN. Zéro parsing de chaîne.
  */
-export function durationClockMinutes(duration: SpellDuration | null | undefined, caster: Combatant, now: number, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number | null {
+export function durationClockMinutes(duration: SpellDuration | null | undefined, caster: Combatant, now: number, sl: number, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number | null {
   if (!duration) return null;
   if (duration.kind === 'untilDawn') {
     const toDawn = minutesUntilNext(now, dawnMinute());
@@ -586,7 +586,7 @@ export function durationClockMinutes(duration: SpellDuration | null | undefined,
   }
   if (duration.kind !== 'clock') return null;
   const UNIT = { minutes: 1, hours: 60, days: MINUTES_PER_DAY };
-  return resolveFormula(duration.value, caster, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) * UNIT[duration.unit];
+  return resolveFormula(duration.value, caster, rng, undefined, undefined, undefined, undefined, undefined, sl, cat) * UNIT[duration.unit];
 }
 
 /**
@@ -772,7 +772,7 @@ export function castTestDRMods(caster: Combatant, kind: CastTestKind, ctx: CastT
   const pen = kind === 'dissipation' ? 0 : armourCastDRPenalty(caster, undefined, cat);
   // LDB 10 l.19 — appliqué au JET (pas à l'évaluation : `rederiveCastSL`, Chance « +1 DR », repart
   // du DR déjà boosté).
-  const tal = success ? castTestTalentDR(caster, skill, cat) : 0;
+  const tal = success ? castTestTalentDR(caster, skill, cat, spell?.domainId?.id) : 0;
   // MDG 02 l.178-186 · VDM 04 l.48-56 : indexés sur le Domaine du SORT.
   const seaDR = success && spell
     ? (kind === 'focalisation'

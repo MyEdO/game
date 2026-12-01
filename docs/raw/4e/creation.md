@@ -776,8 +776,8 @@ Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 202
 
 | Ref code | Source |
 |----------|--------|
-| `LDB 04 l.XX` | Livre de Base VF corrigé, chapitre 04 (_GoBack) |
-| `LDB 05 l.XX` | Livre de Base VF corrigé, chapitre 05 (_gjdgxs) |
+| `LDB 04 l.XX` | Livre de Base VF corrigé, chapitre 04 (Les pouvoirs en place) |
+| `LDB 05 l.XX` | Livre de Base VF corrigé, chapitre 05 (Humains (Reiklanders)) |
 | `LDB 10 l.714` | Livre de Base VF corrigé, chapitre 10 — Magie mineure à la création |
 | `Middenheim ANNEXE II l.XX` | Middenheim la Cité du Loup Blanc, Annexe II |
 | `ADE I ANNEXE I l.XX` | Archives de l'Empire vol. 1, Annexe I |

@@ -19,9 +19,11 @@
 import type { Combatant, Weapon, StructureData } from './types';
 import { traitsDuPorteur } from './statEntry';
 import { indiceSurLeProfil } from './formule';
-import { resolveQualities } from './qualities/dispatch';
+import { resolveQualities, type QualityCarrier } from './qualities/dispatch';
 import { hasCapability } from './capabilities';
 import { findStructureById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { inanimateCombatant } from './inanimate';
 import { isVehicle } from './coque';
 import { chebyshev } from './grid';
@@ -65,10 +67,8 @@ export function isInanimate(c: Pick<Combatant, 'bodyShape' | 'inert'>): boolean 
   return isStructure(c) || isVehicle(c) || !!c.inert;
 }
 
-/** L'arme porte-t-elle la capacité de qualité `cap` (`siege`/`ram`) ? Lue dans la DONNÉE (`qualities.json`)
- *  par le MÊME résolveur que tous les Atouts d'arme — aucun test par libellé. */
-function weaponHasCap(weapon: Pick<Weapon, 'qualities'> | undefined, cap: 'siege' | 'ram'): boolean {
-  return resolveQualities(weapon).some((r) => !!r.caps?.[cap]);
+function weaponHasCap(weapon: QualityCarrier | undefined, cap: 'siege' | 'ram', cat: Catalogue): boolean {
+  return resolveQualities(weapon, cat).some((r) => !!r.caps?.[cap]);
 }
 
 /** Catégorie physique de la structure cible (`porte`/`mur`), lue dans le catalogue par son `id` (posé sur
@@ -89,46 +89,31 @@ export function structureTaille(target: Pick<Combatant, 'bodyShape' | 'creatureI
   return target.creatureId ? findStructureById(target.creatureId)?.taille : undefined;
 }
 
-/** Le Bélier (cap `ram`) frappe-t-il une cible qui n'est PAS une porte ? (ADE II 8 l.249) — hors-porte,
- *  le résolveur de coup (`applyHit`) le transforme alors en Arme improvisée. */
+/** ADE II 08 l.249 */
 export function ramVsNonDoor(weapon: Pick<Weapon, 'qualities'> | undefined, target: Combatant): boolean {
-  return weaponHasCap(weapon, 'ram') && structureKind(target) !== 'porte';
+  return weaponHasCap(weapon, 'ram', catalogueDuProcessus()) && structureKind(target) !== 'porte';
 }
 
-/**
- * La structure `target` est-elle IMPARABLE par cette `weapon` (le coup ne l'abîme pas → 0 Blessure) ?
- *  - **Impénétrable** (`structImpenetrable`, l.300) : imparable par TOUTE arme sans l'Atout Siège.
- *  - **Résistant** (`structResistant`, l.296) : imparable par une Arme À DISTANCE sans Siège (le corps à corps passe).
- * Le Bélier hors-porte est traité en amont (`applyHit`) comme une Arme improvisée (`ramVsNonDoor`, ADE II 08 l.249).
- */
+/** ADE II 08 l.296/300 */
 export function structureImmune(weapon: Weapon | undefined, target: Combatant): boolean {
-  const siege = weaponHasCap(weapon, 'siege');
+  const siege = weaponHasCap(weapon, 'siege', catalogueDuProcessus());
   if (!siege && hasCapability(target, 'structImpenetrable')) return true;
   if (!siege && weapon?.type === 'distance' && hasCapability(target, 'structResistant')) return true;
   return false;
 }
 
-/** Multiplicateur de Dégâts de l'Atout Siège (ADE II 08 l.292) : ×2 pour une arme à Atout Siège frappant une
- *  STRUCTURE, ×1 sinon. Appliqué au TOTAL de Dégâts entrant (avant Bonus d'Endurance) par `woundsFromHit`. */
-export function siegeMultiplier(weapon: Weapon | undefined, target: Combatant): number {
-  return isStructure(target) && weaponHasCap(weapon, 'siege') ? 2 : 1;
+/** ADE II 08 l.292 */
+export function siegeMultiplier(weapon: QualityCarrier | undefined, target: Pick<Combatant, 'bodyShape'>, cat: Catalogue = catalogueDuProcessus()): number {
+  return isStructure(target) && weaponHasCap(weapon, 'siege', cat) ? 2 : 1;
 }
 
-/**
- * Combien de fois compter le Bonus d'Endurance de la Structure `target` face à un attaquant de Taille
- * `attackerSize` (`AA 10 l.98`) : `1` hors Structure, hors écart, ou pour une arme à Atout Siège ; sinon
- * `1 + écart de catégories` (Taille de la Structure au-dessus de celle de l'attaquant). La Taille de la
- * Structure est la DONNÉE `StructureData.taille`, lue au catalogue par `structureTaille` — elle ne compte
- * que POUR CE TERME-LÀ ; absente des deux côtés, `effectiveSize` la rabat sur Moyenne (`LDB 14 l.128`) —
- * écart nul, aucun effet. Lu par `woundsFromHit` (le BE) ET par le journal du coup (`applyHit`), source
- * UNIQUE du terme.
- */
+/** AA 10 l.98 ; LDB 14 l.128 */
 export function structureEnduranceMult(
   weapon: Pick<Weapon, 'qualities'> | undefined,
   target: Pick<Combatant, 'bodyShape' | 'creatureId'>,
   attackerSize: SizeCategory | undefined,
 ): number {
-  if (!isStructure(target) || weaponHasCap(weapon, 'siege')) return 1;
+  if (!isStructure(target) || weaponHasCap(weapon, 'siege', catalogueDuProcessus())) return 1;
   return 1 + Math.max(0, sizeGap(structureTaille(target), attackerSize));
 }
 
@@ -166,6 +151,6 @@ export function structureCombatant(struct: StructureData, id = `structure-${stru
     bodyShape: 'structure',
     hull: { e: struct.char.BE * 10, woundsB: struct.char.B }, // ADE II donne le Bonus d'Endurance ⇒ E = BE × 10 (verbatim)
   });
-  c.traits = traitsDuPorteur(struct.traits, { id, indice: indiceSurLeProfil(c) });
+  c.traits = traitsDuPorteur(struct.traits, { id, indice: indiceSurLeProfil(c, catalogueDuProcessus()) });
   return c;
 }

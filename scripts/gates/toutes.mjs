@@ -842,7 +842,7 @@ export const ECRIT_LU = {
     lit: ['docs/raw/', 'Source/', 'src/data/books.json', 'src/data/schemas/source/', 'src/lib/regex.ts', 'scripts/raw/', 'scripts/guards/lib/', 'scripts/port-dev.mjs'],
     raison: RETRAIT_WORKTREE_FERME +
       'LIT le registre de livres, le normaliseur de références, ' +
-      'le stock NOMINATIF des sauts de folio (scripts/raw/folio-gaps-stock.json) et les deux stocks des ancres ' +
+      'les chapitres extraits (où tout saut, toute jonction ou ancre dupliquée de folio et tout en-tête hors des pages ancrées est rouge, sans stock) et les deux stocks des ancres ' +
       'sans contenu (scripts/raw/empty-folios-perdues-stock.json, scripts/raw/empty-folios-benignes-stock.json) ; ' +
       'aucune écriture n’est atteinte',
   },

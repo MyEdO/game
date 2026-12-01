@@ -1,18 +1,21 @@
 /**
  * #3114, #3113, #3111 — ce que le SCHÉMA de `garde-robe.json` tient au parse : une pièce d'accessoire nomme son
- * emplacement et elle seule, un ensemble habille UNE chose qu'aucun autre n'habille, toute référence
+ * emplacement de montage, un ensemble habille UNE chose qu'aucun autre n'habille, toute référence
  * interne (emplacement, pièces) résout dans sa sous-liste, l'id d'une tête est celui d'une race de rendu et
  * aucune autre ligne ne porte un id de race, une tête ou une coiffure ne porte aucune clé de charge, les
  * espèces jouables ont chacune leur tête, un emblème porte un document SVG complet à `viewBox` carré, seule une pièce
- * d'armure couvre des localisations, et une carrière est la tenue d'une tenue au plus (#3456).
+ * d'armure couvre des localisations, une tenue habille une carrière et un culte de manière unique (#3456, #5408).
  */
 import { describe, expect, it } from 'vitest';
-import { cleDHabille, schema, type HabilleDEnsemble } from './garde-robe';
+import { cleDHabille, schema, type HabilleDEnsemble, type TenueId } from './garde-robe';
 import gardeRobeJson from '../../garde-robe.json';
+import raceAppearanceJson from '../../raceAppearance.json';
 import speciesJson from '../../species.json';
 import { findCoiffureById, findEnsembleParHabille, findPieceById, findTeteById, gardeRobe } from '../../index';
 import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDeTest, type LivreDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { catalogueAvec } from '../../catalogueAvec.testkit';
 
 type Entree = { id: string; [k: string]: unknown };
 const avec = (id: string, champs: Record<string, unknown>): Entree[] => {
@@ -20,8 +23,8 @@ const avec = (id: string, champs: Record<string, unknown>): Entree[] => {
   Object.assign(doc.find((e) => e.id === id)!, champs);
   return doc;
 };
-const refus = (doc: unknown): string => {
-  const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
+const refus = (doc: unknown, cat = catalogueDuProcessus()): string => {
+  const r = parserSousCatalogue(schema, doc, cat);
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
 };
@@ -36,8 +39,10 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
     expect(refus(avec('insigne', { emplacement: undefined }))).toMatch(/pièce d’accessoire « insigne » EXIGE son emplacement/);
   });
 
-  it('une pièce non accessoire avec emplacement est refusée', () => {
-    expect(refus(avec('casque', { emplacement: { id: 'tete' } }))).toMatch(/« casque » n’est pas un accessoire/);
+  it('un vêtement peut habiller un emplacement, alors qu’une armure couvre des localisations', () => {
+    const cat = catalogueDuProcessus();
+    expect(parserSousCatalogue(schema, avec('chemise', { emplacement: { id: 'tete' } }), cat).success).toBe(true);
+    expect(refus(avec('casque', { emplacement: { id: 'tete' } }))).toMatch(/« casque » ne porte aucun emplacement/);
   });
 
   it('un emplacement inconnu est refusé', () => {
@@ -100,11 +105,27 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
     expect(refus(avec('casque', { localisations: ['nuque'] }))).toBeTruthy();
   });
 
-  it('une tenue nomme des carrières connues, chacune la tenue d’une seule tenue (#3456)', () => {
-    expect(refus(avec('uniforme-de-soldat', { carrieres: ['astronaute'] }))).toBeTruthy();
-    const doc = avec('uniforme-de-soldat', {});
-    doc.push({ id: 'uniforme-bis', type: 'garde-robe', label: 'Uniforme bis', kind: 'tenue', carrieres: ['soldat'] });
-    expect(refus(doc)).toMatch(/la carrière « soldat » est la tenue de « uniforme-de-soldat » et de « uniforme-bis »/);
+  it('une carrière et son culte désignent au plus une tenue', () => {
+    const id = 'uniforme-de-soldat';
+    expect(refus(avec(id, { carrieres: ['astronaute'] }))).toBeTruthy();
+    const tenue = 'uniforme-bis' as TenueId;
+    const ajouts = [
+      { id: tenue, type: 'garde-robe', label: 'Uniforme bis', kind: 'tenue', carrieres: ['soldat'], dieux: ['sigmar'] },
+      { id: 'ensemble-de-test', type: 'garde-robe', label: 'Ensemble de test', kind: 'ensemble',
+        habille: { type: 'tenue', id: tenue }, pieces: ['chemise'] },
+    ] satisfies NonNullable<LivreDeTest['garde-robe.json']>;
+    const cat = catalogueAvec({ 'garde-robe.json': ajouts });
+    const avecCulte = [...gardeRobeJson, ...ajouts];
+    const r = parserSousCatalogue(schema, avecCulte, cat);
+    expect(r.success, r.success ? '' : r.error.message).toBe(true);
+    const duplique = [...avec(id, { dieux: ['sigmar'] }), ...ajouts];
+    expect(refus(duplique, cat)).toMatch(/la carrière « soldat » au culte « sigmar » a deux tenues, « uniforme-de-soldat » et « uniforme-bis »/);
+  });
+
+  it('une tenue de culte exige sa carrière, un dieu du catalogue et un ensemble', () => {
+    expect(refus(avec('uniforme-de-soldat', { carrieres: undefined, dieux: ['sigmar'] }))).toMatch(/porte un culte sans carrière/);
+    expect(refus(avec('uniforme-de-soldat', { dieux: ['culte-inconnu'] }))).toMatch(/« culte-inconnu » est absent du catalogue des dieux/);
+    expect(refus(gardeRobeJson.filter((e) => e.id !== 'tenue-uniforme-de-soldat'))).toMatch(/aucun ensemble n’habille la tenue « uniforme-de-soldat »/);
   });
 
   it('une pièce inconnue dans un ensemble est refusée', () => {
@@ -121,11 +142,19 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
 
   it('une tête à l’id d’une race de rendu et une coiffure, toutes deux sans charge, parsent', () => {
     const doc = [
-      { id: 'humain', type: 'garde-robe', label: 'Tête de test', kind: 'tete' },
+      { id: 'race-de-test', type: 'garde-robe', label: 'Tête de test', kind: 'tete' },
       { id: 'coiffure-test', type: 'garde-robe', label: 'Coiffure de test', kind: 'coiffure' },
     ];
-    const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());
-    expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join('\n')).toBe(true);
+    const cat = catalogueDeTest({ 'raceAppearance.json': [
+      { id: 'race-de-test', label: 'Race de test', type: 'raceAppearance', gabarit: { id: 'elance' } },
+    ] });
+    const r = parserSousCatalogue(schema, doc, cat);
+    expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
+  });
+
+  it('chaque race de rendu livrée a sa tête dans la garde-robe', () => {
+    const tetes = new Set(gardeRobeJson.filter((e) => e.kind === 'tete').map((e) => e.id));
+    expect(raceAppearanceJson.filter((race) => !tetes.has(race.id)).map((race) => race.id)).toEqual([]);
   });
 
   it('une tête dont l’id n’est aucune race de `raceAppearance.json` est refusée', () => {
@@ -133,7 +162,8 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
   });
 
   it('une ligne autre qu’une tête à l’id d’une race de `raceAppearance.json` est refusée', () => {
-    expect(refus(avec('crane-rase', { id: 'vampire' }))).toMatch(/« vampire » \(kind « coiffure »\) porte l’id d’une race de rendu \(raceAppearance\.json\), que seule une tête porte/);
+    expect(refus(gardeRobeJson.filter((e) => e.id !== 'vampire').map((e) =>
+      e.id === 'crane-rase' ? { ...e, id: 'vampire' } : e))).toMatch(/« vampire » \(kind « coiffure »\) porte l’id d’une race de rendu \(raceAppearance\.json\), que seule une tête porte/);
   });
 
   it('chaque espèce jouable a sa tête, une par colonne d’apparence (`species.json › refChar`)', () => {

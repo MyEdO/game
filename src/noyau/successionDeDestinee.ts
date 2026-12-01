@@ -1,0 +1,102 @@
+import { estUnHeros } from '../engine/relations';
+import type { Combatant, Destinee } from '../engine/types';
+import { siegeDuHeros } from './sieges';
+import type { Jeu } from './etat';
+import {
+  inscrireLeNouveauParticipant,
+  participantDuSiege,
+  type IdParticipantDeCampagne,
+} from './participantsDeCampagne';
+
+/** CRB 021 l.203 */
+export interface EtatDeSuccessionDeDestinee {
+  titulaireParHeros: Record<string, IdParticipantDeCampagne>;
+  droits: { defuntId: string; participantId: IdParticipantDeCampagne; successeurId?: string }[];
+  retires?: Record<string, HerosRetire>;
+}
+
+type HerosRetire =
+  | { decede: true }
+  | { decede?: never; destinee?: Destinee; fate?: number };
+
+export function etatDuHerosRetire(s: EtatDeSuccessionDeDestinee, id: string): HerosRetire | undefined {
+  return s.retires && Object.prototype.hasOwnProperty.call(s.retires, id) ? s.retires[id] : undefined;
+}
+
+export function aRecuLeDestinDeLaSuccession(s: EtatDeSuccessionDeDestinee, id: string): boolean {
+  return s.droits.some((droit) => droit.successeurId === id);
+}
+
+export function retirerPourLaDestinee(s: EtatDeSuccessionDeDestinee, heros: Combatant): EtatDeSuccessionDeDestinee {
+  const gardeSonDestin = aRecuLeDestinDeLaSuccession(s, heros.id);
+  if (!heros.deces && !heros.destinee && !gardeSonDestin) return s;
+  const retire = heros.deces ? { decede: true as const } : {
+    ...(heros.destinee ? { destinee: heros.destinee } : {}),
+    ...(gardeSonDestin ? { fate: heros.fate ?? 0 } : {}),
+  };
+  return { ...s, retires: { ...s.retires, [heros.id]: retire } };
+}
+
+export function reprendrePourLaDestinee(
+  s: EtatDeSuccessionDeDestinee, heros: Combatant,
+): { heros: Combatant; successionDeDestinee: EtatDeSuccessionDeDestinee } {
+  const retire = etatDuHerosRetire(s, heros.id);
+  if (!retire || retire.decede) return { heros, successionDeDestinee: s };
+  const retires = { ...s.retires };
+  delete retires[heros.id];
+  return { heros: { ...heros, ...retire }, successionDeDestinee: { ...s, retires } };
+}
+
+type CampagneDeLaDestinee = Pick<Jeu, 'net' | 'participantsDeCampagne' | 'successionDeDestinee'>;
+
+/** CRB 021 l.203 */
+export function premierJeuPourLaDestinee(
+  s: CampagneDeLaDestinee,
+  heros: Combatant,
+  siege: number,
+): { heros: Combatant; etat: CampagneDeLaDestinee } {
+  const { net, participantsDeCampagne, successionDeDestinee } = s;
+  const etat = { net, participantsDeCampagne, successionDeDestinee };
+  const { titulaireParHeros, droits } = successionDeDestinee;
+  if (heros.dead || heros.kind !== 'heros' || heros.aiControlled || heros.patron !== undefined
+    || !estUnHeros(heros) || Object.prototype.hasOwnProperty.call(titulaireParHeros, heros.id)) {
+    return { heros, etat };
+  }
+
+  const connu = participantDuSiege(s, siege);
+  const inscription = connu === undefined ? inscrireLeNouveauParticipant(s, siege) : undefined;
+  const participant = connu ?? inscription?.participantId;
+  if (participant === undefined) return { heros, etat };
+
+  let supplement = 0;
+  const droitsApres = droits.map((droit) => {
+    if (droit.participantId !== participant || droit.successeurId !== undefined) return droit;
+    supplement++;
+    return { ...droit, successeurId: heros.id };
+  });
+  return {
+    heros: supplement ? { ...heros, fate: (heros.fate ?? 0) + supplement } : heros,
+    etat: {
+      ...etat,
+      ...inscription?.patch,
+      successionDeDestinee: {
+        ...successionDeDestinee,
+        titulaireParHeros: { ...titulaireParHeros, [heros.id]: participant },
+        droits: supplement ? droitsApres : droits,
+      },
+    },
+  };
+}
+
+export function premierJeuDuGroupePourLaDestinee(
+  s: CampagneDeLaDestinee, groupe: Combatant[],
+): CampagneDeLaDestinee & { party: Combatant[] } {
+  const { net, participantsDeCampagne, successionDeDestinee } = s;
+  let etat = { net, participantsDeCampagne, successionDeDestinee };
+  const party = groupe.map((heros) => {
+    const premierJeu = premierJeuPourLaDestinee(etat, heros, siegeDuHeros(net, heros));
+    etat = premierJeu.etat;
+    return premierJeu.heros;
+  });
+  return { ...etat, party };
+}

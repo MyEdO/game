@@ -27,6 +27,7 @@ const GABARIT = 'composition-gabarit' as Id<'gabarit'>;
 const TETE = 'composition-tete' as Id<'gardeRobe', 'tete'>;
 const COIFFURE = 'composition-coiffure' as Id<'gardeRobe', 'coiffure'>;
 const TENUE = 'composition-tenue' as Id<'gardeRobe', 'tenue'>;
+const COIFFURE_DE_TENUE = 'composition-coiffure-de-tenue' as Id<'gardeRobe', 'coiffure'>;
 const CHEMISE = 'composition-chemise' as Id<'gardeRobe', 'piece'>;
 const CEINTURE = 'composition-ceinture' as Id<'gardeRobe', 'piece'>;
 const GANTS = 'composition-gants' as Id<'gardeRobe', 'piece'>;
@@ -68,7 +69,8 @@ const cat = catalogueDeTest({
   'garde-robe.json': [
     { ...gardeRobe, id: TETE, kind: 'tete', label: 'Tête de test' },
     { ...gardeRobe, id: COIFFURE, kind: 'coiffure', label: 'Coiffure de test' },
-    { ...gardeRobe, id: TENUE, kind: 'tenue', label: 'Tenue de test' },
+    { ...gardeRobe, id: COIFFURE_DE_TENUE, kind: 'coiffure', label: 'Coiffure de tenue' },
+    { ...gardeRobe, id: TENUE, kind: 'tenue', label: 'Tenue de test', coiffure: { id: COIFFURE_DE_TENUE } },
     { ...gardeRobe, id: CHEMISE, kind: 'piece', label: 'Chemise de test', categorie: 'vetement' },
     { ...gardeRobe, id: CEINTURE, kind: 'piece', label: 'Ceinture de test', categorie: 'accessoire', emplacement: { id: FLANC } },
     { ...gardeRobe, id: GANTS, kind: 'piece', label: 'Gants de test', categorie: 'vetement' },
@@ -142,11 +144,31 @@ describe('porteeDeComposition', () => {
     expect(porteeDeComposition(composition, cat)).not.toHaveProperty('palette');
   });
 
+  it('lit la coiffure et les couleurs de la tenue entre les valeurs de la race et celles de la composition', () => {
+    const race = { ...entreeDe('raceAppearance', RACE, cat)!, couleurs: { yeux: { id: YEUX } } };
+    const gardeRobe = cat['garde-robe.json'].map((e) => e.kind === 'tenue' && e.id === TENUE
+      ? { ...e, couleurs: { yeux: { id: YEUX_VERTS } } }
+      : e);
+    const catalogue = catalogueDeTest({ ...cat, 'raceAppearance.json': [race], 'garde-robe.json': gardeRobe });
+    const defaut = porteeDeComposition({ ...composition, coiffure: undefined }, catalogue);
+    expect(defaut.portees.find((p) => p.cle.champ === 'coiffure')?.cle.id).toBe(COIFFURE_DE_TENUE);
+    expect(defaut.palette).toEqual({ yeux: '#22bb44' });
+    const surcharges = porteeDeComposition({ ...composition, couleurs: { yeux: { id: YEUX } } }, catalogue);
+    expect(surcharges.portees.find((p) => p.cle.champ === 'coiffure')?.cle.id).toBe(COIFFURE);
+    expect(surcharges.palette).toEqual({ yeux: '#aa8988' });
+  });
+
   it('porte un objet tenu à sa prise, et range le reste au choix du porteur puis au point du trapping', () => {
     const lue = porteeDeComposition(composition, cat);
     expect(lue.portees).toContainEqual(expect.objectContaining({ cle: { champ: 'apparence', id: FORME }, label: 'Forme de test', point: 'main' }));
     expect(lue.portees.find((p) => p.par?.id === DAGUE)?.point).toBe(DOS);
     expect(porteeDeComposition({ ...composition, rangementsObjets: {} }, cat).portees.find((p) => p.par?.id === DAGUE)?.point).toBe(FLANC);
+  });
+
+  it('un objet porté sans ensemble, ni prise, ni rangement va au rapport sous son id, sans portée', () => {
+    const lue = porteeDeComposition({ ...composition, prises: {}, objets: [LAME] }, cat);
+    expect(lue.rapport).toEqual([`objet « ${LAME} » : ni prise, ni ensemble, ni rangement`]);
+    expect(lue.portees.filter((p) => p.par?.id === LAME)).toEqual([]);
   });
 
   it('garde la catégorie et le point de la pièce dont la variante apporte son libellé (#3446)', () => {

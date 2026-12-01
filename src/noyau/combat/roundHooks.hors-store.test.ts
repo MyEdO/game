@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
 import { setRule, resetRule } from '../../engine/policy';
-import { seedBattleRng } from '../battleRng';
+import { battleRng, seedBattleRng } from '../battleRng';
 import { hasCondition, COND, pendingPlusExtensions } from '../../engine/conditions';
 import { engage } from '../../engine/engagement';
 import type { ActiveEffect, Combatant } from '../../engine/types';
@@ -84,6 +84,20 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
     const c = combatant({ activeEffects: [plusEffect()], characteristics: { endurance: 1, 'force-mentale': 5 } as never });
     runCombatHooks('onRoundEnd', ctx([c]));
     expect(c.activeEffects ?? []).toHaveLength(0);
+  });
+
+  it('un sort à DEUX effets gelés : UN seul Test de Force Mentale, qui vaut pour les deux', () => {
+    const tirageApres = (effets: ActiveEffect[]) => {
+      seedBattleRng(5);
+      const c = combatant({ activeEffects: effets, characteristics: { endurance: 1, 'force-mentale': 95 } as never });
+      runCombatHooks('onRoundEnd', ctx([c]));
+      return { c, suivant: battleRng().int(1, 100) };
+    };
+    const seul = tirageApres([plusEffect()]);
+    const deux = tirageApres([plusEffect(), plusEffect()]);
+    expect(deux.suivant, 'deux effets du même sort consomment le tirage d’UN Test').toBe(seul.suivant);
+    expect(pendingPlusExtensions(deux.c)).toEqual([]);
+    expect(deux.c.activeEffects!.map((e) => e.duration)).toEqual([{ scale: 'rounds', left: 1 }, { scale: 'rounds', left: 1 }]);
   });
 });
 

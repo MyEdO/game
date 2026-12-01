@@ -320,7 +320,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     arriverAAltdorf();
     const avant = etatDeLaReparation();
     const coutAnnonce = toBrass({ gold: 2, silver: 0, brass: 0 });
-    expect(payFromGroup(get, banc.setState, fromBrass(avant.cuivre - coutAnnonce), { motif: 'perte' })).toBe(true);
+    expect(payFromGroup(get, banc.setState, fromBrass(avant.cuivre - coutAnnonce), { motif: 'perte' })).not.toBeNull();
     jouerLOffre('reparerLeNavire');
     distributeCredit(get, banc.setState, { gold: 10, silver: 0, brass: 0 });
     const cuivreAvantTravaux = toBrass(partyMoneyTotal(get));

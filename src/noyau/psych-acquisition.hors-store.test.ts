@@ -60,16 +60,17 @@ describe('#62 — Animosité & Haine sur dépense de Destin (choix `destin.issue
   beforeEach(() => { setRule('psycho-acquisition-optionnelle', true); });
 
   const skaven = () => adversaire(['skaven']);
+  const cause = { genre: 'coup', assaillantId: 'e1' } as const;
 
   it('règle ON + Calme ÉCHOUE → Animosité envers la Cible ; un 2ᵉ échec même Cible → Haine (remplace)', () => {
-    setBattle([hero(), skaven()], { heroId: 'h1', source: 'hit', foeId: 'e1', avantLeCoup: hero() });
+    setBattle([hero(), skaven()], { heroId: 'h1', source: 'hit', cause, avantLeCoup: hero() });
     seedBattleRng(1); // Calme (FM 30) échoue
     banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
     let got = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
     expect(got.psychTraits).toEqual([{ type: 'animosite', cible: ciblePsy.groupe('skaven') }]);
 
     // Deuxième frôlement de la mort face aux mêmes Skavens → l'Animosité devient une Haine.
-    setBattle([got, skaven()], { heroId: 'h1', source: 'hit', foeId: 'e1', avantLeCoup: instantaneAvantLeCoup(got) });
+    setBattle([got, skaven()], { heroId: 'h1', source: 'hit', cause, avantLeCoup: instantaneAvantLeCoup(got) });
     seedBattleRng(1);
     banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
     got = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
@@ -77,7 +78,7 @@ describe('#62 — Animosité & Haine sur dépense de Destin (choix `destin.issue
   });
 
   it('règle ON + Calme RÉUSSIT → aucun Trait acquis', () => {
-    setBattle([hero(), skaven()], { heroId: 'h1', source: 'hit', foeId: 'e1', avantLeCoup: hero() });
+    setBattle([hero(), skaven()], { heroId: 'h1', source: 'hit', cause, avantLeCoup: hero() });
     seedBattleRng(7); // Calme (FM 30) réussit
     banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
     const got = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
@@ -86,7 +87,7 @@ describe('#62 — Animosité & Haine sur dépense de Destin (choix `destin.issue
 
   it('règle OFF → aucune acquisition même sur échec de Calme', () => {
     resetRule('psycho-acquisition-optionnelle'); // défaut = OFF
-    setBattle([hero(), skaven()], { heroId: 'h1', source: 'hit', foeId: 'e1', avantLeCoup: hero() });
+    setBattle([hero(), skaven()], { heroId: 'h1', source: 'hit', cause, avantLeCoup: hero() });
     seedBattleRng(1);
     banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
     const got = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
@@ -94,7 +95,7 @@ describe('#62 — Animosité & Haine sur dépense de Destin (choix `destin.issue
   });
 
   it('mort lente (source slow, sans tueur) → pas d’Animosité (perte de sang, aucun individu)', () => {
-    setBattle([hero()], { heroId: 'h1', source: 'slow' });
+    setBattle([hero()], { heroId: 'h1', source: 'slow', cause: { genre: 'hemorragie' } });
     seedBattleRng(1);
     banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
     const got = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;

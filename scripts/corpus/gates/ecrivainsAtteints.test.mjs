@@ -38,6 +38,8 @@ const ATTENDU = {
     'scripts/gates/testsSansEcriture.test.mjs',
     // #4936 : le dépôt de fixture du corpus sous un `mkdtempSync` d'os.tmpdir(), retiré par `rmSync` en finally ; l'arbre n'est jamais écrit.
     'scripts/guards/lib/projetsLivres.test.mjs',
+    // #5386 : le dépôt forgé du banc (`instanceDeDepot`, os.tmpdir()), retiré par `rmSync` en finally ; l'arbre n'est jamais écrit.
+    'scripts/guards/lib/corpusDesComptes.test.mjs',
     // #5037 : le dépôt de fixture de la porte (`instanceDeDepot`) et les modules lecteurs de la serrure des lectures sous un
     // `mkdtempSync` d'os.tmpdir(), retirés par `rmSync` en finally ; l'arbre n'est jamais écrit.
     'scripts/guards/lib/porteDesProjets.test.mjs',
@@ -723,9 +725,9 @@ const ATTENDU = {
     // retirés par `rmSync`) pour éprouver `mdsDeMarker`/`mdsDeRestitutions` sur le disque. Aucune
     // écriture DANS l'arbre : même classe que `check-source-format.test.mjs` ci-dessus.
     'scripts/raw/lib/marker-pages.test.mjs',
-    // L'extraction pypdf est importée par `empty-folios-stock.mjs` et `marker-pages.mjs`.
-    // `extractPages` n'écrit que la sortie de
-    // `pdf-extract.py` sous un `mkdtempSync` de os.tmpdir(), `rmSync` en finally : aucune écriture
+    // Les lectures page à page du PDF sont importées par `empty-folios-stock.mjs` et `marker-pages.mjs`.
+    // `caracteresAffiches` et `lignesAffichees` n'écrivent que la sortie de `pdf-affiche.py`
+    // sous un `mkdtempSync` de os.tmpdir(), `rmSync` en finally : aucune écriture
     // DANS l'arbre, même classe que `anchor-fill.mjs` ci-dessus.
     'scripts/raw/lib/pdf-extract.mjs',
     'scripts/raw/reanchor-split.mjs',

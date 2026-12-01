@@ -93,6 +93,23 @@ describe('Le Miracle de fixture par un PNJ de scène, sans MJ : le Test part seu
     expect(s().pnjsHeberges).toEqual([]);
   });
 
+  it('une cible absente : la prière est refusée, la prêtresse ne la reporte pas sur elle-même (MyEdO/game#5465)', () => {
+    monte();
+    applyEffects(banc.getState, banc.setState, [{ ...LARMES, targetId: 'absent' }]);
+    expect(texteDe(s().journal[s().journal.length - 1])).toBe(t('eff.cibleAbsente', { id: 'absent' }));
+    expect(critiques()).toBe(CRITIQUES);
+    expect(s().pendingCast).toBeNull();
+    expect(s().pnjsHeberges).toEqual([]);
+  });
+
+  it('désignée comme cible, la prêtresse prie sur elle-même (MyEdO/game#5465)', () => {
+    monte();
+    imposerLesD100(99, 63);
+    applyEffects(banc.getState, banc.setState, [{ ...LARMES, targetId: 'soeur' }]);
+    expect(s().journal.map((l) => texteDe(l)).join('\n'), 'la prière part : sa Maladresse appelle la Colère').toContain(COLERE.avertissement);
+    expect(critiques()).toBe(CRITIQUES);
+  });
+
   it('le PNJ hébergé n’est jamais la cible d’une Corruption sans désignation', () => {
     monte(AVEC_MJ);
     const party = s().party.map((h) => ({ ...h, dead: true }));

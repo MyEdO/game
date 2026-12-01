@@ -1,12 +1,12 @@
 import { metaDesChamps, nommerChamps } from '../grammaire/meta';
 /** LDB 85 */
 import { z } from 'zod';
-import { castingKindSchema, charKeySchema, enumNomme, mutationKindSchema, specsSourceSchema } from '../grammaire/valeurs';
+import { castingKindSchema, charKeySchema, deDeTirageSchema, enumNomme, mutationKindSchema, specsSourceSchema } from '../grammaire/valeurs';
 import { tableTotale } from '../../../lib/tableTotale';
 import { idDe, ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { document } from '../grammaire/document';
-import { mecaniqueDe, passifsDe, porteLaCondition } from '../grammaire/mecanique';
+import { champsDAura, mecaniqueDe, metaDAura, passifsDe, porteLaCondition } from '../grammaire/mecanique';
 
 export const file = 'traits.json';
 export const famille = 'entite';
@@ -90,13 +90,13 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   darkSightTiles: z.number().nullable().optional(),
   /** MSRC 15 */
   wakelessBite: z.boolean().optional(),
-  /** ADE II 2 l.755 */
+  /** ADE II 2 l.751 */
   encumbranceFactor: z.number().optional(),
-  /** ADE II 2 l.755 */
+  /** ADE II 2 l.751 */
   consumptionFactor: z.number().optional(),
-  /** ADE II 2 l.775 */
+  /** ADE II 2 l.771 */
   castingChar: charKeySchema.optional(),
-  /** ADE II 2 l.773 */
+  /** ADE II 2 l.769 */
   castingHunger: z.boolean().optional(),
 }), {
   bonusWoundsBE: { label: 'Bonus de Blessures par Bonus d’Endurance' },
@@ -185,18 +185,12 @@ const doc = document(
     /** Désignateur : `careerTalentAdditions` (`engine/talentEffects.ts`), déplié à l'avancement (`noyau/monde/advancement.ts`). */
     passive: passifsDe(mecaniqueDe({ 'grantCareerTalent.talent': 'specOuChoixFacultatifs' }).gameOp).optional(),
     capabilities: traitCapabilitiesSchema.optional(),
+    /** LDB 85 l.100-118 ; CRB 115 l.334-354 */
+    disciplineDeDressage: z.literal(true).optional(),
+    /** LDB 85 l.106 ; CRB 115 l.338 */
+    bonusDeCaracteristiqueAppris: z.partialRecord(charKeySchema, deDeTirageSchema).optional(),
     suppressesCapabilities: z.array(capaciteDeTraitSchema).optional(),
-    aura: nommerChamps(z
-      .strictObject({
-        rangeChar: charKeySchema,
-        affects: z.enum(['ennemis', 'allies', 'tous']).optional(),
-        passive: passifsDe(),
-      }), {
-      rangeChar: { label: 'Caractéristique de portée' },
-      affects: { label: 'Cibles affectées' },
-      passive: { label: 'Passifs' },
-    })
-      .optional(),
+    aura: nommerChamps(z.strictObject(champsDAura(passifsDe())), metaDAura).optional(),
     standard: z.boolean().optional(),
   },
   {
@@ -240,6 +234,8 @@ const doc = document(
     effects: { label: 'Effets déclenchés' },
     grantsManeuvers: { label: 'Manœuvres accordées', inverseCodex: true },
     passive: { label: 'Effets passifs' },
+    disciplineDeDressage: { label: 'Appris par le Dressage' },
+    bonusDeCaracteristiqueAppris: { label: 'Bonus de caractéristique appris' },
     capabilities: {
       label: 'Capacités mécaniques (liste fermée)',
       hint: 'Sac de flags fermé (vol, immunités, résistances structurelles…)',
@@ -257,6 +253,10 @@ const doc = document(
     exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['indice', 'parLocalisation', 'range', 'specsOpen', 'attaque', 'bfInclus', 'difficulte'] },
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
+        const bonus = v.bonusDeCaracteristiqueAppris as object | undefined;
+        if (bonus !== undefined && Object.keys(bonus).length !== 1) {
+          ctx.addIssue({ code: 'custom', path: ['bonusDeCaracteristiqueAppris'], message: 'Le bonus doit désigner exactement une caractéristique.' });
+        }
         for (const e of (v as { effects?: { trigger: string; flow: unknown }[] }).effects ?? []) {
           if (porteLaCondition(e.flow, 'allieAuContact') && e.trigger !== 'onRoundStart') {
             ctx.addIssue({ code: 'custom', message: `Condition « allieAuContact » sur le déclencheur « ${e.trigger} » : elle ne se lit qu'au début du Round (onRoundStart, LDB 85 l.335).` });

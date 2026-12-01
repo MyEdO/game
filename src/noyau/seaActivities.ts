@@ -4,6 +4,7 @@ import { appliquerIssueActivite } from './activityIssue';
 import { pushStep } from './cascade';
 import { peutTenter, refusNePeutTenter } from '../engine/skills';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { PlayerText } from '../i18n/playerText';
 import { contexteDeNaissanceDObjet, itemFromTrappingById, recevoirLObjet } from '../engine/items';
 import { toBrass, fromBrass, formatMoney, PA_PER_CO } from '../engine/money';
@@ -119,11 +120,12 @@ export function seaActivityRefus(hero: Combatant, def: ActivityDef): PlayerText 
 /** L'Activité choisie de chaque héros de la semaine (`!dead`) : un choix que l'état ouvre encore, la validation de la
  *  semaine fermée sinon (`semaineAReprendre`). PUR. */
 function eligibleSeaActivityPicks(get: Get, picks: Record<string, SeaActivityPick | null>): { hero: Combatant; pick: SeaActivityPick; def: ActivityDef }[] {
+  const s = get();
   const out: { hero: Combatant; pick: SeaActivityPick; def: ActivityDef }[] = [];
-  for (const hero of get().party) {
+  for (const hero of s.party) {
     if (hero.dead || hero.outOfRencontre) continue;
     const pick = picks[hero.id];
-    if (pick) out.push({ hero, pick, def: garanti(activityById(pick.activityId), pick.activityId, 'Activité en mer') });
+    if (pick) out.push({ hero, pick, def: garanti(activityById(pick.activityId, s.catalogue), pick.activityId, 'Activité en mer') });
   }
   return out;
 }
@@ -222,7 +224,7 @@ export function continueSeaActivitiesAfterCascade(get: Get, set: Set): void {
     poserLesActivitesDuNavire(set, { ...pending, file: reste });
     const hero = get().party.find((h) => h.id === pid && !h.dead && !h.outOfRencontre);
     const pick = pending.picks[pid];
-    const def = pick ? activityById(pick.activityId) : undefined;
+    const def = pick ? activityById(pick.activityId, get().catalogue) : undefined;
     if (hero && pick && def) {
       if (def.resolver === 'opportunityTrade') { openNextOpportunityTrade(get, set, hero, pick, def); return; }
       if (def.resolver === 'shipMaintenance') { ouvrirChoixEntretien(get, set, hero, def); return; }
@@ -239,8 +241,8 @@ export function continueSeaActivitiesAfterCascade(get: Get, set: Set): void {
   openSeaHalt(get, set, day);
 }
 
-export function seaActivitiesCatalog(escale?: string): ActivityDef[] {
-  const catalogue = activitiesFor('mer');
+export function seaActivitiesCatalog(escale: string | undefined, cat: Catalogue): ActivityDef[] {
+  const catalogue = activitiesFor('mer', cat);
   return escale === undefined ? catalogue : catalogue.filter((def) => def.resolver === 'shipMaintenance');
 }
 
@@ -617,7 +619,7 @@ function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: Ac
 
 function appliquerEntretien(get: Get, set: Set, step: CascadeStep, hero: Combatant | undefined) {
   const suite = suiteDEntretien(step);
-  const def = suite && activityById(suite.activityId);
+  const def = suite && activityById(suite.activityId, get().catalogue);
   if (step.meta?.equipageVoileImprovisee === true && suite && def?.resolver === 'shipMaintenance') {
     return appliquerVoileImprovisee(get, set, step, def, suite);
   }
@@ -702,7 +704,7 @@ export const TABLES = {
      *  (`appliquerIssueActivite`, source unique terre et mer). */
     'merActiviteGenerique': (get, set, step, hero) => {
       if (!step.result || !hero) return;
-      const def = typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId) : undefined;
+      const def = typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined;
       const spec = def ? travelActivitySpec(hero, def) : null;
       if (!def || !spec) return;
       const { applique } = appliquerIssueActivite(get, hero, def, spec, step.result);

@@ -159,39 +159,39 @@ Blunderbusses are the only weapons listed that use the Small Shot or Improvised 
 
 <span id="page-302-0" data-folio="303"></span>**RANGED WEAPONS**
 
-| Weapon                  | Price  | Enc | Availability | Range  | Damage  | Qualities and Flaws                                       |  |  |  |
-|-------------------------|--------|-----|--------------|--------|---------|-----------------------------------------------------------|--|--|--|
-| BLACKPOWDER*            |        |     |              |        |         |                                                           |  |  |  |
-| (2H)Blunderbuss         | 10 GC  | 2   | Scarce       | 20     | +8      | Blast 3, Dangerous, Reload 3                              |  |  |  |
-| (2H)Handgun             | 16 GC  | 2   | Scarce       | 40     | +10     | Reload 3                                                  |  |  |  |
-| Pistol                  | 20 GC  | 0   | Rare         | 20     | +9      | Pistol, Reload 2                                          |  |  |  |
-| BOW                     |        |     |              |        |         |                                                           |  |  |  |
-| (2H)Bow                 | 4 GC   | 2   | Common       | 50     | +SB + 4 | –                                                         |  |  |  |
-| (2H)Longbow             | 8 GC   | 3   | Scarce       | 60     | +SB + 4 | –                                                         |  |  |  |
-| (2H)Shortbow            | 3 GC   | 1   | Common       | 40     | +SB + 3 | –                                                         |  |  |  |
-| CROSSBOW                |        |     |              |        |         |                                                           |  |  |  |
-| (2H)Crossbow            | 5 GC   | 2   | Common       | 50     | +9      | Reload 1                                                  |  |  |  |
-| Crossbow Pistol         | 6 G    | 0   | Rare         | 20     | +7      | Pistol, Reload 1                                          |  |  |  |
-| (2H)Heavy Crossbow      | 8 GC   | 3   | Scarce       | 60     | +10     | Reload 2                                                  |  |  |  |
-| ENGINEERING*            |        |     |              |        |         |                                                           |  |  |  |
-| (2H)Repeater Handgun    | 50 GC  | 3   | Rare         | 40     | +10     | Repeater 4, Dangerous, Reload 5                           |  |  |  |
-| Repeater Pistol         | 40 GC  | 1   | Rare         | 20     | +9      | Pistol, Repeater 4, Dangerous, Reload 4                   |  |  |  |
-| (2H)Hochland Long Rifle | 100 GC | 3   | Exotic       | 100    | +10     | Precise, Reload 4                                         |  |  |  |
-| ENTANGLING              |        |     |              |        |         |                                                           |  |  |  |
-| Bolas                   | 10/–   | 0   | Rare         | SB × 3 | +SB     | Inflict (Entangled 35), Inflict (Prone), Undamaging*** |  |  |  |
-| (2H)Lasso**             | 6/–    | 1   | Common       | SB x 2 | –       | Inflict (Entangled 45)                                    |  |  |  |
-| Net                     | 6/–    | 1   | Common       | SB     | –       | Inflict (Entangled 50)                                    |  |  |  |
-| EXPLOSIVES*             |        |     |              |        |         |                                                           |  |  |  |
-| Bomb                    | 3 GC   | 0   | Rare         | SB     | 12      | Blast 5, Inflict (Deafened), Dangerous                    |  |  |  |
-| Incendiary              | 1GC    | 0   | Scarce       | SB     | 8       | Blast 4, Inflict (Ablaze), Dangerous                      |  |  |  |
-| SLING                   |        |     |              |        |         |                                                           |  |  |  |
-| Sling                   | 1/–    | 0   | Common       | 40     | +6      | –                                                         |  |  |  |
-| (2H)Staff Sling         | 4/–    | 2   | Common       | 50     | +7      | –                                                         |  |  |  |
-| THROWING                |        |     |              |        |         |                                                           |  |  |  |
-| Javelin                 | 10/6   | 1   | Scarce       | SB × 3 | +SB + 3 | Impale                                                    |  |  |  |
-| Rock                    | –      | 0   | –            | SB × 3 | +SB     | Undamaging                                                |  |  |  |
-| Throwing Axe            | 1 GC   | 1   | Scarce       | SB × 2 | +SB + 3 | Hack                                                      |  |  |  |
-| Throwing Knife          | 18/–   | 0   | Scarce       | SB × 2 | +SB + 2 | –                                                         |  |  |  |
+| Weapon                  | Price  | Enc | Availability | Range  | Damage  | Qualities and Flaws                                       |
+|-------------------------|--------|-----|--------------|--------|---------|-----------------------------------------------------------|
+| BLACKPOWDER*            |        |     |              |        |         |                                                           |
+| (2H)Blunderbuss         | 10 GC  | 2   | Scarce       | 20     | +8      | Blast 3, Dangerous, Reload 3                              |
+| (2H)Handgun             | 16 GC  | 2   | Scarce       | 40     | +10     | Reload 3                                                  |
+| Pistol                  | 20 GC  | 0   | Rare         | 20     | +9      | Pistol, Reload 2                                          |
+| BOW                     |        |     |              |        |         |                                                           |
+| (2H)Bow                 | 4 GC   | 2   | Common       | 50     | +SB + 4 | –                                                         |
+| (2H)Longbow             | 8 GC   | 3   | Scarce       | 60     | +SB + 4 | –                                                         |
+| (2H)Shortbow            | 3 GC   | 1   | Common       | 40     | +SB + 3 | –                                                         |
+| CROSSBOW                |        |     |              |        |         |                                                           |
+| (2H)Crossbow            | 5 GC   | 2   | Common       | 50     | +9      | Reload 1                                                  |
+| Crossbow Pistol         | 6 G    | 0   | Rare         | 20     | +7      | Pistol, Reload 1                                          |
+| (2H)Heavy Crossbow      | 8 GC   | 3   | Scarce       | 60     | +10     | Reload 2                                                  |
+| ENGINEERING*            |        |     |              |        |         |                                                           |
+| (2H)Repeater Handgun    | 50 GC  | 3   | Rare         | 40     | +10     | Repeater 4, Dangerous, Reload 5                           |
+| Repeater Pistol         | 40 GC  | 1   | Rare         | 20     | +9      | Pistol, Repeater 4, Dangerous, Reload 4                   |
+| (2H)Hochland Long Rifle | 100 GC | 3   | Exotic       | 100    | +10     | Precise, Reload 4                                         |
+| ENTANGLING              |        |     |              |        |         |                                                           |
+| Bolas                   | 10/–   | 0   | Rare         | SB × 3 | +SB     | Inflict (Entangled 35), Inflict (Prone), Undamaging*** |
+| (2H)Lasso**             | 6/–    | 1   | Common       | SB x 2 | –       | Inflict (Entangled 45)                                    |
+| Net                     | 6/–    | 1   | Common       | SB     | –       | Inflict (Entangled 50)                                    |
+| EXPLOSIVES*             |        |     |              |        |         |                                                           |
+| Bomb                    | 3 GC   | 0   | Rare         | SB     | 12      | Blast 5, Inflict (Deafened), Dangerous                    |
+| Incendiary              | 1GC    | 0   | Scarce       | SB     | 8       | Blast 4, Inflict (Ablaze), Dangerous                      |
+| SLING                   |        |     |              |        |         |                                                           |
+| Sling                   | 1/–    | 0   | Common       | 40     | +6      | –                                                         |
+| (2H)Staff Sling         | 4/–    | 2   | Common       | 50     | +7      | –                                                         |
+| THROWING                |        |     |              |        |         |                                                           |
+| Javelin                 | 10/6   | 1   | Scarce       | SB × 3 | +SB + 3 | Impale                                                    |
+| Rock                    | –      | 0   | –            | SB × 3 | +SB     | Undamaging                                                |
+| Throwing Axe            | 1 GC   | 1   | Scarce       | SB × 2 | +SB + 3 | Hack                                                      |
+| Throwing Knife          | 18/–   | 0   | Scarce       | SB × 2 | +SB + 2 | –                                                         |
 
 \* All Blackpowder, Engineering, and Explosive weapons have the *Blackpowder* and *Damaging* Qualities.
 

@@ -105,7 +105,7 @@ function kindOf(key: string, v: unknown): FieldKind {
     // Record homogène : valeurs toutes nombres → grille de nombres ; toutes chaînes → grille de textes.
     if (vals.length > 0 && vals.every((x) => typeof x === 'number' || x === null)) return 'recordNumber';
     if (vals.length > 0 && vals.every((x) => typeof x === 'string')) return 'recordText';
-    // Objet de config hétérogène (ex. interludeEvents.fx) → sous-formulaire inféré
+    // Objet de config hétérogène → sous-formulaire inféré
     // (récursif) plutôt que JSON brut — chaque sous-champ retrouve son kind structuré.
     return 'object';
   }
@@ -259,13 +259,15 @@ export function ariteDuNoeud(noeud: unknown): number | undefined {
   return defDe(n)?.type === 'tuple' ? enfantsDe(n).filter((e) => /^\[\d+\]$/.test(e.segment)).length : undefined;
 }
 
-/** Le champ de l'élément de rang `rang` de la liste du champ `liste` (`elementDuNoeud`) : nommé par la liste et son
- *  rang, jamais vidable, puisqu'il se retire de sa liste, ou tient sa position dans un tuple, au contexte de la liste. */
+/** Le champ de l'élément de rang `rang` de la liste du champ `liste` (`elementDuNoeud`), au contexte de la liste. */
 export function champDeLElement(liste: FieldDesc, rang: number): FieldDesc {
   const noeud = elementDuNoeud(liste.noeud, rang);
   const kind = kindDuNoeud('', noeud);
   const bornes = kind === 'number' ? bornesDuNoeud(noeud) : undefined;
-  return { key: String(rang), label: `${liste.label} ${rang + 1}`, kind, nullable: false, noeud, ...(bornes ? { bornes } : {}), ...(liste.contexte ? { contexte: liste.contexte } : {}) };
+  const forme = seuleForme(liste.noeud);
+  const tupleFixe = defDe(forme)?.type === 'tuple' && !enfantsDe(forme).some(({ segment }) => segment === '[...]');
+  const label = (tupleFixe ? nomDeNoeud(noeud)?.nom : undefined) ?? `${liste.label} ${rang + 1}`;
+  return { key: String(rang), label, kind, nullable: false, noeud, ...(bornes ? { bornes } : {}), ...(liste.contexte ? { contexte: liste.contexte } : {}) };
 }
 
 /** Le nœud de la clé et celui de la valeur du nœud quand sa seule forme est un record ; `undefined` sinon. */

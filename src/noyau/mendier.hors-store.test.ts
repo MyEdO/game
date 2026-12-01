@@ -313,7 +313,7 @@ describe('Mendier de bout en bout (bandes de DR, LDB 09 l.97)', () => {
   }
 
   it('l’Activité est au CATALOGUE d’interlude du lieu courant', () => {
-    expect(interludeCatalog(banc.getState()).map((d) => d.id)).toContain('mendier');
+    expect(interludeCatalog(banc.getState(), banc.getState().party[0]).map((d) => d.id)).toContain('mendier');
     expect(banc.getState().pendingActivity).toBeNull();
   });
 

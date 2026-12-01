@@ -1,5 +1,9 @@
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { effectTableDie as deSousCatalogue, findEffectTableById as tableSousCatalogue } from './schemas/catalogue/effectTables';
+import {
+  effectTableDie as deSousCatalogue,
+  findEffectTableById as tableSousCatalogue,
+  rangeesNommees as rangeesNommeesSousCatalogue,
+} from './schemas/catalogue/effectTables';
 import { datasetDe } from './schemas/datasets';
 import type * as tablesDEffets from './schemas/defs/tables';
 import effectTablesJson from './tables.json';
@@ -9,3 +13,4 @@ export const effectTables = datasetDe<typeof tablesDEffets>(effectTablesJson);
 
 export const findEffectTableById = (id: string) => tableSousCatalogue(id, catalogueDuProcessus());
 export const effectTableDie = (id: string) => deSousCatalogue(id, catalogueDuProcessus());
+export const rangeesNommees = () => rangeesNommeesSousCatalogue(catalogueDuProcessus());

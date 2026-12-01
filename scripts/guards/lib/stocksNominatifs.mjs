@@ -151,15 +151,14 @@ const PORTEURS = [
 /** Chemin de dépôt : une racine suivie, puis tout sauf des espaces. */
 const CHEMIN = String.raw`(?:src|scripts|docs|projets)\/[^'"\`\s]+`;
 /** Chemin d'un CHAPITRE EXTRAIT : la racine `Source/` puis un `.md` dont le nom porte des ESPACES
- *  (`"Source/Warhammer v4 - Livre de base version corrigee/08 - Statut.md"`). Racine ajoutée pour
- *  `scripts/raw/folio-gaps-stock.json` (#1711 T4), dont chaque entrée nomme le chapitre où vit le
- *  saut de folio : les dossiers de `Source/` et les fichiers-chapitre portent des espaces par
- *  nature, et `CHEMIN`/`NOM_NU` les excluent tous deux — sans cette racine, le stock resterait hors
+ *  (`"Source/Warhammer v4 - Livre de base version corrigee/08 - Statut.md"`). Racine des
+ *  stocks dont chaque entrée nomme un chapitre extrait (les deux stocks des ancres sans contenu,
+ *  #1727 T2) : les dossiers de `Source/` et les fichiers-chapitre portent des espaces par
+ *  nature, et `CHEMIN`/`NOM_NU` les excluent tous deux — sans cette racine, ces stocks resteraient hors
  *  de vue des deux portes. BORNES : la chaîne COMMENCE par `Source/` et FINIT par `.md`, ESPACES et
  *  APOSTROPHE ASCII admis au milieu (sept répertoires de `Source/` en portent une : « Les archives
  *  de l'Empire volume 1 », « Aldorf la Couronne de l'Empire », « 1.0 L'ennemi dans l'Ombre
- *  Compagnon »…, et 36 des 76 entrées de `scripts/raw/folio-gaps-stock.json` resteraient hors de
- *  vue sans elle) ; aucune quote DOUBLE ni backtick au milieu. Une prose citée à espaces sans
+ *  Compagnon »…) ; aucune quote DOUBLE ni backtick au milieu. Une prose citée à espaces sans
  *  extension, ou un `Source/` sans `.md`, n'en est pas une.
  *  SUR-COMPTAGE DIT : une phrase entière qui commencerait par `Source/` et s'achèverait sur un `.md`
  *  compte pour une entrée — la porte majore, elle n'aveugle pas (même sens que les autres écarts

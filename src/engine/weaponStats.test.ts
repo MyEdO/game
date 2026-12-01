@@ -1,32 +1,36 @@
 import { describe, it, expect } from 'vitest';
+import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { TriggeredEffect } from './flowCore';
 import type { ItemInstance, Weapon } from './types';
 import { weaponStatParts, profilDArme, degatsConditionnels, rangeSpecLabel, ammoRangeModLabel, conditionalDamageNote } from './weaponStats';
 
+const catVide = catalogueDeTest({});
+const idQualiteStructures = idDeFixtureSousCatalogue('quality', 'test-structures', undefined, catVide);
 const item = (o: Partial<ItemInstance>): ItemInstance =>
   ({ uid: 'u', label: 'x', kind: 'melee', qualities: [], enc: 0, equipped: false, ...o }) as ItemInstance;
 
 /** Le texte du profil de `it` pour un porteur de BF `bf`. */
-const texte = (it: ItemInstance | Weapon, bf: number): string[] => weaponStatParts(profilDArme(it, { bf, passif: 0 }));
+const texte = (it: ItemInstance | Weapon, bf: number): string[] => weaponStatParts(profilDArme(it, { bf, passif: 0 }, catVide));
 
 describe('profilDArme (le profil mécanique d’une arme pour son porteur, en données)', () => {
   it('mêlée : formule et total au BF, Allonge, sans Portée', () => {
-    expect(profilDArme(item({ damage: { plusBF: true, flat: 4 }, reach: 'Longue' }), { bf: 3, passif: 0 }))
+    expect(profilDArme(item({ damage: { plusBF: true, flat: 4 }, reach: 'Longue' }), { bf: 3, passif: 0 }, catVide))
       .toEqual({ degats: { formule: { plusBF: true, flat: 4 }, total: 7 }, portee: null, allonge: 'Longue', conditionnels: [] });
   });
 
   it('distance : la Portée en mètres, l’Allonge nulle (LDB 62)', () => {
-    expect(profilDArme(item({ kind: 'distance', damage: { plusBF: true, flat: 3 }, range: 50, reach: 'Moyenne' }), { bf: 4, passif: 0 }))
+    expect(profilDArme(item({ kind: 'distance', damage: { plusBF: true, flat: 3 }, range: 50, reach: 'Moyenne' }), { bf: 4, passif: 0 }, catVide))
       .toEqual({ degats: { formule: { plusBF: true, flat: 3 }, total: 7 }, portee: 50, allonge: null, conditionnels: [] });
   });
 
   it('arme de jet : Portée résolue au BF (spec {bf} → BF×N)', () => {
-    expect(profilDArme(item({ kind: 'distance', damage: { plusBF: true, flat: 0, bare: true }, range: { bf: 3 } }), { bf: 4, passif: 0 }).portee).toBe(12);
-    expect(profilDArme(item({ kind: 'distance', damage: { literal: 'Spécial' }, range: { bf: 3 } }), { bf: 2, passif: 0 }).portee).toBe(6);
+    expect(profilDArme(item({ kind: 'distance', damage: { plusBF: true, flat: 0, bare: true }, range: { bf: 3 } }), { bf: 4, passif: 0 }, catVide).portee).toBe(12);
+    expect(profilDArme(item({ kind: 'distance', damage: { literal: 'Spécial' }, range: { bf: 3 } }), { bf: 2, passif: 0 }, catVide).portee).toBe(6);
   });
 
   it('Dégâts littéraux : total 0 ; sans Dégâts : `degats` nul', () => {
-    expect(profilDArme(item({ damage: { literal: 'Spécial' } }), { bf: 3, passif: 0 }).degats).toEqual({ formule: { literal: 'Spécial' }, total: 0 });
-    expect(profilDArme(item({ damage: undefined, reach: 'Courte' }), { bf: 3, passif: 0 }).degats).toBeNull();
+    expect(profilDArme(item({ damage: { literal: 'Spécial' } }), { bf: 3, passif: 0 }, catVide).degats).toEqual({ formule: { literal: 'Spécial' }, total: 0 });
+    expect(profilDArme(item({ damage: undefined, reach: 'Courte' }), { bf: 3, passif: 0 }, catVide).degats).toBeNull();
   });
 });
 
@@ -62,52 +66,97 @@ describe('weaponStatParts (le profil d’une arme en texte)', () => {
   });
 });
 
-describe('degatsConditionnels — #135 : dégâts CONDITIONNELS dérivés des capacités de qualité (ram/siège), en données', () => {
-  it('Bélier (qualities siege+belier, ADE II 8 l.249/292) : porte uniquement, repli Arme improvisée (+BF+1), ×2 contre une structure', () => {
-    expect(degatsConditionnels({ qualities: [{ id: 'siege' }, { id: 'belier' }], damage: { plusBF: true, flat: 10 } }))
-      .toEqual([{ genre: 'belier', repli: { plusBF: true, flat: 1 } }, { genre: 'siege', mult: 2 }]);
+const qualite = {
+  type: 'qualities', polarite: 'atout', subType: 'arme', desc: 'Qualité de test.',
+  source: { book: 'livre-de-base', page: 294 },
+} as const;
+const belier = { qualities: [{ id: 'test-portes' }, { id: idQualiteStructures }], damage: { plusBF: true, flat: 10 } };
+const armeDeSiege = { qualities: [{ id: idQualiteStructures }], damage: { plusBF: false, flat: 20 } };
+const catalogueDArmement = (flat: number, siege: boolean) => catalogueDeTest({
+  'qualities.json': [
+    { ...qualite, id: 'solide', label: 'Solide', subType: 'objet', indice: { label: 'Indice' } },
+    { ...qualite, id: 'test-portes', label: 'Portes', capabilities: { ram: true } },
+    { ...qualite, id: idQualiteStructures, label: 'Structures', capabilities: siege ? { siege: true } : {} },
+  ],
+  'weaponGroups.json': [{
+    id: 'test-engins', type: 'weaponGroups', label: 'Engins', kind: 'weapon', combat: 'melee', maniement: 'hampe',
+    source: qualite.source, qualities: siege ? [{ id: 'solide', value: 2 }, { id: idQualiteStructures }] : [],
+  }],
+  'trappings.json': [{
+    id: 'arme-improvisee', type: 'trappings', categorie: 'melee', label: 'Repli', subType: { id: 'base' },
+    damage: { plusBF: true, flat }, qualities: [], improvised: true, reach: 'Variable', enc: 'Variable',
+    source: qualite.source, availability: null, price: null,
+  }],
+});
+const catA = catalogueDArmement(3, true);
+const catB = catalogueDArmement(7, false);
+
+const effetALaTouche: TriggeredEffect = {
+  trigger: 'onHit', on: 'victime',
+  flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } }] },
+};
+
+describe('degatsConditionnels — dégâts conditionnels des qualités', () => {
+  it('résout les capacités et le repli du même bélier dans chaque catalogue', () => {
+    const conditionsA = [{ genre: 'belier', repli: { plusBF: true, flat: 3 } }, { genre: 'siege', mult: 2 }];
+    expect(degatsConditionnels(belier, catA)).toEqual(conditionsA);
+    expect(degatsConditionnels(belier, catB)).toEqual([{ genre: 'belier', repli: { plusBF: true, flat: 7 } }]);
+    expect(degatsConditionnels(belier, catA)).toEqual(conditionsA);
   });
 
   it('sans dégâts imprimés mais effet À LA TOUCHE : `aLaTouche` ; sans l’un ni l’autre : aucune', () => {
-    expect(degatsConditionnels({ qualities: [], damage: null, onHitEffects: [{ trigger: 'onHit' } as never] })).toEqual([{ genre: 'aLaTouche' }]);
-    expect(degatsConditionnels({ qualities: [], damage: null })).toEqual([]);
+    expect(degatsConditionnels({ qualities: [], damage: null, onHitEffects: [effetALaTouche] }, catVide)).toEqual([{ genre: 'aLaTouche' }]);
+    expect(degatsConditionnels({ qualities: [], damage: null }, catVide)).toEqual([]);
   });
   it('une condition de qualité exclut `aLaTouche`', () => {
-    expect(degatsConditionnels({ qualities: [{ id: 'siege' }], damage: null, onHitEffects: [{ trigger: 'onHit' } as never] })).toEqual([{ genre: 'siege', mult: 2 }]);
+    expect(degatsConditionnels({ ...armeDeSiege, damage: null, onHitEffects: [effetALaTouche] }, catA)).toEqual([{ genre: 'siege', mult: 2 }]);
   });
 });
 
 describe('conditionalDamageNote — la note des dégâts conditionnels', () => {
-  it('Bélier : porte-uniquement + ×2 structure', () => {
-    const belier = { qualities: [{ id: 'siege' }, { id: 'belier' }], damage: { plusBF: true, flat: 10 } };
-    expect(conditionalDamageNote(belier)).toBe('contre une porte uniquement — sinon Arme improvisée (+BF+1) · ×2 contre une structure');
+  it('affiche le repli et le multiplicateur du catalogue reçu', () => {
+    const noteA = 'contre une porte uniquement — sinon Arme improvisée (+BF+3) · ×2 contre une structure';
+    expect(conditionalDamageNote(belier, catA)).toBe(noteA);
+    expect(conditionalDamageNote(belier, catB)).toBe('contre une porte uniquement — sinon Arme improvisée (+BF+7)');
+    expect(conditionalDamageNote(belier, catA)).toBe(noteA);
   });
 
-  it('Atout Siège seul (canon, ADE II 08 l.292) : uniquement la note ×2', () => {
-    expect(conditionalDamageNote({ qualities: [{ id: 'siege' }], damage: { plusBF: false, flat: 20 } })).toBe('×2 contre une structure');
+  it('Atout Siège seul : uniquement la note ×2', () => {
+    expect(conditionalDamageNote(armeDeSiege, catA)).toBe('×2 contre une structure');
   });
 
-  it('arme normale (aucune capacité conditionnelle) : aucune note', () => {
-    expect(conditionalDamageNote({ qualities: [{ id: 'pointue' }], damage: { plusBF: true, flat: 4 } })).toBeNull();
+  it('aucune note sans capacité conditionnelle ni profil de repli au catalogue', () => {
+    expect(conditionalDamageNote(belier, catVide)).toBeNull();
   });
 
   it('sans dégâts imprimés mais effet À LA TOUCHE : badge générique', () => {
-    expect(conditionalDamageNote({ qualities: [], damage: null, onHitEffects: [{ trigger: 'onHit' } as never] })).toBe('Dégâts conditionnels — voir Effets');
+    expect(conditionalDamageNote({ qualities: [], damage: null, onHitEffects: [effetALaTouche] }, catVide)).toBe('Dégâts conditionnels — voir Effets');
   });
 
   it('sans dégâts ET sans effet à la touche (ex. armure/munition) : aucune note', () => {
-    expect(conditionalDamageNote({ qualities: [], damage: null })).toBeNull();
+    expect(conditionalDamageNote({ qualities: [], damage: null }, catVide)).toBeNull();
   });
 });
 
 describe('weaponStatParts — reporte la note conditionnelle EN PARTIE SUPPLÉMENTAIRE (#135)', () => {
-  it('Bélier tenu en main : « Dégâts…·Allonge…·note conditionnelle »', () => {
-    const w: Weapon = { label: 'Bélier', type: 'melee', damage: { plusBF: true, flat: 10 }, reach: 'Moyenne', qualities: [{ id: 'siege' }, { id: 'belier' }] };
-    expect(texte(w, 4)).toEqual([
-      'Dégâts +BF+10 (14)',
-      'Allonge Moyenne',
-      'contre une porte uniquement — sinon Arme improvisée (+BF+1) · ×2 contre une structure',
+  it('résout le total, l’allonge et les dégâts conditionnels du même bélier dans chaque catalogue', () => {
+    const arme: Weapon = {
+      label: 'Bélier', type: 'melee', damage: { plusBF: true, flat: 10 }, reach: 'Moyenne',
+      qualities: [{ id: 'test-portes' }], weaponGroup: 'test-engins', damageTaken: 3,
+    };
+    const force = { bf: 4, passif: 0 };
+    const profilA = [
+      'Dégâts +BF+10 (13)', 'Allonge Moyenne',
+      'contre une porte uniquement — sinon Arme improvisée (+BF+3) · ×2 contre une structure',
+    ];
+    expect(weaponStatParts(profilDArme(arme, force, catA))).toEqual(profilA);
+    expect(weaponStatParts(profilDArme(arme, force, catB))).toEqual([
+      'Dégâts +BF+10 (11)', 'Allonge Moyenne', 'contre une porte uniquement — sinon Arme improvisée (+BF+7)',
     ]);
+    expect(weaponStatParts(profilDArme(arme, force, catA))).toEqual(profilA);
+    expect(profilDArme({ ...arme, removedTypes: ['atout'] }, force, catA).conditionnels).toEqual([]);
+    expect(profilDArme({ ...arme, removedQualities: [idQualiteStructures] }, force, catA).conditionnels)
+      .toEqual([{ genre: 'belier', repli: { plusBF: true, flat: 3 } }]);
   });
 });
 

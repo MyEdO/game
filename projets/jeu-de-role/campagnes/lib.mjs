@@ -183,8 +183,8 @@ export function scene({ id, label, desc, ambiance = 'exterieur', weather, music,
  *  document s'annonce, et son schéma l'exige — aucun générateur ne le retape. L'IDENTITÉ et la
  *  PROVENANCE (`source` ∨ `maison`) restent à l'appelant : elles nomment SA campagne et ne se devinent
  *  pas. `narratif` par défaut = bloc vide (`emptyNarratif()`, mêmes clés que `NarratifBlock`). */
-export function projectDoc({ identite, scenes, worldMap, narratif = emptyNarratif() }) {
-  return documentDeProjet({ ...identite, type: 'projet' }, scenes, { worldMap, narratif });
+export function projectDoc({ identite, scenes, narratif = emptyNarratif(), ...options }) {
+  return documentDeProjet({ ...identite, type: 'projet' }, scenes, { ...options, narratif });
 }
 
 let propSeq = 0;

@@ -20,25 +20,32 @@ const lignesDesAxes = (table) => Object.entries(table).map(([cle, formes]) => ` 
 /** Le texte de la cible : un verbe par ligne, ses paramètres en JSON ; un flux de jet par ligne, la forme de la valeur
  *  de chacun de ses réglages ; une fenêtre par ligne, la forme de la valeur de chacun de ses choix ; un type récursif
  *  par ligne, sa forme. */
-const texteDeSortie = ({ verbes, reglages, choix, formes }) =>
-  `// GÉNÉRÉ par scripts/gen-verbes.mjs (#2898) — jamais édité, jamais commité.\n`
-  + `import type { Forme, ParametreDeVerbe } from './formes';\n\n`
-  + `/** Les paramètres de chaque verbe de la partie, lus du type de \`ActionsDuNoyau\`. */\n`
-  + `export const VERBES: Readonly<Record<string, readonly ParametreDeVerbe[]>> = {\n`
-  + Object.entries(verbes).map(([verbe, parametres]) => `  ${JSON.stringify(verbe)}: ${JSON.stringify(parametres)},\n`).join('')
-  + `};\n\n`
-  + `/** La forme de la valeur de chaque réglage de chaque flux de jet, lue du type de \`ReglagesDuJet\`. */\n`
-  + `export const REGLAGES: Readonly<Record<string, Readonly<Record<string, Forme>>>> = {\n`
-  + lignesDesAxes(reglages)
-  + `};\n\n`
-  + `/** La forme de la valeur de chaque choix de chaque fenêtre, lue du type de \`ChoixDesFenetres\`. */\n`
-  + `export const CHOIX: Readonly<Record<string, Readonly<Record<string, Forme>>>> = {\n`
-  + lignesDesAxes(choix)
-  + `};\n\n`
-  + `/** La forme de chaque type récursif qu'une forme référence (\`{ genre: 'ref' }\`), par nom. */\n`
-  + `export const FORMES: Readonly<Record<string, Forme>> = {\n`
-  + Object.entries(formes).map(([nom, f]) => `  ${JSON.stringify(nom)}: ${JSON.stringify(f)},\n`).join('')
-  + `};\n`
+const texteDeSortie = ({ verbes, reglages, choix, formes }) => {
+  const noms = Object.keys(verbes)
+  const lignesDesVerbes = (valeur) => noms.map((nom) => `  ${JSON.stringify(nom)}: ${JSON.stringify(valeur(nom))},\n`).join('')
+  return `// GÉNÉRÉ par scripts/gen-verbes.mjs (#2898) — jamais édité, jamais commité.\n`
+    + `import type { Forme, ParametreDeVerbe } from './formes';\n\n`
+    + `/** Les paramètres de chaque verbe de la partie, lus du type de \`ActionsDuNoyau\`. */\n`
+    + `export const VERBES: Readonly<Record<string, readonly ParametreDeVerbe[]>> = {\n`
+    + lignesDesVerbes((nom) => verbes[nom])
+    + `};\n\n`
+    + `/** Les noms des verbes de la partie, lus du type de \`ActionsDuNoyau\`. */\n`
+    + `export const NOM_DE_VERBE = {\n`
+    + lignesDesVerbes((nom) => nom)
+    + `} as const;\n\n`
+    + `/** La forme de la valeur de chaque réglage de chaque flux de jet, lue du type de \`ReglagesDuJet\`. */\n`
+    + `export const REGLAGES: Readonly<Record<string, Readonly<Record<string, Forme>>>> = {\n`
+    + lignesDesAxes(reglages)
+    + `};\n\n`
+    + `/** La forme de la valeur de chaque choix de chaque fenêtre, lue du type de \`ChoixDesFenetres\`. */\n`
+    + `export const CHOIX: Readonly<Record<string, Readonly<Record<string, Forme>>>> = {\n`
+    + lignesDesAxes(choix)
+    + `};\n\n`
+    + `/** La forme de chaque type récursif qu'une forme référence (\`{ genre: 'ref' }\`), par nom. */\n`
+    + `export const FORMES: Readonly<Record<string, Forme>> = {\n`
+    + Object.entries(formes).map(([nom, f]) => `  ${JSON.stringify(nom)}: ${JSON.stringify(f)},\n`).join('')
+    + `};\n`
+}
 
 /** Les noms de champ que la forme `f` porte, à toute profondeur, à travers les types récursifs de `formes`. */
 function nomsDesChamps(f, formes, vus = new Set()) {

@@ -71,6 +71,10 @@ persistance — chaque combat spawn une coque fraîche.
 - `sea: true` → voyage joué sur le navire de campagne (`src/noyau/seaVoyageFlow.ts`, cap `seaHeading`) ;
   `river: true` → descente jouée jour par jour (`src/noyau/riverVoyageFlow.ts`, `riverPerils`/
   `riverExposure`). Terrestre = table de péripéties + `inns` (relais d'auberge).
+- Dans **Fichier → Réglages du projet**, `regions` associe à chaque identifiant de région son nom affiché
+  et la liste des scènes qui en font partie. Sur une route, `ancreRegionaleDesHaltes: { id }` désigne
+  une scène qui partage la région des haltes. Le tarif d’un repas au relais utilise la région de cette
+  scène. Sans ancre rattachée à une région, le relais garde une région indéterminée.
 - `billets[véhicule]` (`RouteBillet`) — BILLET d'auteur d'un passage payant, posé sur la PREMIÈRE route du
   trajet : `prix` par classe du véhicule (sous par place, forfait du trajet), `suite` (routes suivantes
   couvertes, contiguës, dans le mode), `depuis` (exigé si la route n'a pas de `from`), `marchandage`

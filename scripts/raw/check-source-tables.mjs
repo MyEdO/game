@@ -47,6 +47,8 @@ export const FAMILLES = [
   'banniere-suspecte',
   'cle-de-ligne-ambigue',
   'table-avalee-par-titre',
+  'colonne-vide',
+  'rangee-vide',
 ]
 
 /** Nombre d'ATOMES (suites de non-espaces) d'une ligne de titre à partir duquel elle porte une
@@ -111,6 +113,19 @@ export const refDeTable = (sec, occ, headers) =>
  *  `<br>` absorbé par `normText` comme dans la réf ci-dessus). */
 export const cleDeLigne = (row) => normText(row.find((c) => c.trim()) ?? '')
 
+const estVide = (c) => !String(c ?? '').trim()
+
+/** Rangs 0-based des COLONNES d'une table dont toutes les cellules, en-tête compris, sont vides (une
+ *  rangée plus courte que la plus large compte ses cellules manquantes pour vides). */
+export function colonnesVides(table) {
+  const lignes = [table.headers, ...table.rows]
+  const largeur = Math.max(...lignes.map((l) => l.length))
+  return Array.from({ length: largeur }, (_, c) => c).filter((c) => lignes.every((l) => estVide(l[c])))
+}
+
+/** Nombre de RANGÉES de données d'une table dont toutes les cellules sont vides. */
+export const rangeesVides = (table) => table.rows.filter((r) => r.every(estVide)).length
+
 /**
  * Sites de défaut d'UN chapitre (PUR : aucun accès disque). `fichier` est le chemin du chapitre tel que
  * le stock le nomme ; `texte` son markdown (déjà passé par `readText`).
@@ -132,6 +147,10 @@ export function sitesDuChapitre(texte, fichier) {
       if (cellules.some((c) => /<br\s*\/?>/i.test(c))) out.push({ famille: 'br-litteral', fichier, ref })
       if (estCleDePlage(table.headers[0] ?? '')) out.push({ famille: 'donnee-en-tete', fichier, ref })
       if (table.banniereRefusee != null) out.push({ famille: 'banniere-suspecte', fichier, ref })
+      // Un site par colonne ou rangée vide : réparer l'une sur trois se voit (#1727). L'occurrence les
+      // départage, la clé ne porte aucune position.
+      for (const _ of colonnesVides(table)) out.push({ famille: 'colonne-vide', fichier, ref })
+      for (let i = 0; i < rangeesVides(table); i++) out.push({ famille: 'rangee-vide', fichier, ref })
     }
     // Clés de ligne PARTAGÉES : une clé présente dans DEUX tables de la même section rend
     // `ligne-ambigue` à la résolution (`celluleBrute` cherche dans toute la section), sauf si l'adresse
@@ -288,9 +307,9 @@ const QUOI = (comptes) =>
   'entrée (« PDF p.N : … » + `date`). B3 et suivants : une ZONE par train, ' +
   'corrigée à la main au PDF (geste `docs/ajouter-un-livre-source.md` §7) — `18 - Traumatisme`, ' +
   '`10 - Talents`, `61 - Encombrement`, `62 - Les armes`, `85 - Traits`, `08 - Statut`, ' +
-  '`14 - _GoBack`, `40 - Les prières`, `46 - Les règles magiques`, `05 - _gjdgxs` du Livre de base ; ' +
+  '`14 - Critiques et Maladresses`, `40 - Les prières`, `46 - Les règles magiques`, `05 - Humains (Reiklanders)` du Livre de base ; ' +
   'zones portées par tickets existants : #1707 (table de Talents dupliquée), #1519 ' +
-  '(`51 - Magie du Chaos` mal titré), #678 (EDOC `09 - _GoBack.md`, en-têtes orphelins). Le résidu de ' +
+  '(`51 - Magie du Chaos` mal titré), #678 (EDOC `09 - Rencontres.md`, en-têtes orphelins). Le résidu de ' +
   'SCÉNARIO (hors donnée de règle) est porté par #1731. ' +
   'COUVERTURE DITE de `cle-de-ligne-ambigue` : elle nomme les clés partagées ENTRE tables d\'une ' +
   'section — le périmètre d\'UN geste (restituer les headings imprimés). Les clés dupliquées DANS ' +

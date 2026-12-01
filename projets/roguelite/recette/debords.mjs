@@ -2,7 +2,7 @@
 // d'un service, bande des Caractéristiques) ne rogne son contenu, et aucun
 // bouton ni son libellé ne sort de l'écran. Les cadres de liste de la fiche défilent, c'est voulu.
 // Usage : node projets/roguelite/recette/debords.mjs <dossier-des-captures> <partie-fixe.json> [taille]
-import { CAPTURES, erreurs, geste, lancer, page, recharger, surLaPartieFixe } from './commun.mjs';
+import { CAPTURES, erreurs, geste, lancer, page, recharger, surLaPartieFixe, membres } from './commun.mjs';
 
 /** La taille de l'interface éprouvée (`petite`, `moyenne`, `grande`), troisième argument ; `moyenne` par défaut. */
 const TAILLE = process.argv[4] ?? 'moyenne';
@@ -18,8 +18,8 @@ const DOIVENT_TENIR = `.cartouche-lieu-fixe > .fond, .socle-compagnie > .fond, .
   let defauts = 0;
   for (const taille of [[1280, 720], [1366, 768], [1920, 1080]]) {
     let p = await page(b, taille, { 'grisefosse-taille': TAILLE, ...surLaPartieFixe((e) => {
-      for (const h of e.roster) h.c.wounds.current = 1;
-      e.roster[LANCEUR].c.xp = 3000;
+      for (const h of membres(e)) h.wounds.current = 1;
+      membres(e)[LANCEUR].xp = 3000;
     }) });
     const relever = async (ecran) => {
       const rognes = await p.$$eval(DOIVENT_TENIR, (fs) => fs.filter((f) => f.scrollHeight > f.clientHeight + 2 || f.scrollWidth > f.clientWidth + 2).map((f) => f.closest('.cadre')?.className.replace('cadre bois pan ', '') ?? f.className));
@@ -48,7 +48,7 @@ const DOIVENT_TENIR = `.cartouche-lieu-fixe > .fond, .socle-compagnie > .fond, .
     for (const o of ['progression', 'talents', 'sorts', 'equipement']) { const t = await p.$(`[data-a="onglet"][data-k="${o}"]`); if (t) await t.click(); await relever(`fiche ${o}`); }
     await p.click('.croix-ecran');
     // Une compagnie à 1 Blessure ne part pas (`compagnieEpuisee`) : l'expédition s'éprouve sur la compagnie guérie.
-    p = await recharger(p, (e) => { for (const h of e.roster) h.c.wounds.current = h.c.wounds.max; });
+    p = await recharger(p, (e) => { for (const h of membres(e)) h.wounds.current = h.wounds.max; });
     await geste(p, 'ouvrir-depart'); await p.click('[data-a="preparer"]'); await p.click('[data-a="partir"]'); await relever('expédition');
     await p.click('[data-a="avancer"]');
     if (await p.isVisible('#combat')) { await p.waitForTimeout(800); await relever('rejeu'); await p.click('[data-v="0"]'); await relever('issue'); await p.click('#combat-fin'); }

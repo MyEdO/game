@@ -166,7 +166,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
 describe('#5173 — Destin et mort lente hors combat (LDB 17 l.31 ; LDB 18 l.34)', () => {
   it('« Meurs un autre jour » hors bataille sort le héros de la mort lente : le Round suivant ne le tue pas', () => {
     const p = heros({ id: 'p', label: 'Patient', fate: 2, wounds: blessuresDeBase(12, 0), criticalWounds: 5, conditions: [{ id: 'inconscient', value: 1 }] });
-    banc.setState({ mode: 'exploration', battle: null, party: [p], pendingCascade: null, journal: [], pendingFateSave: { heroId: 'p', source: 'hit', avantLeCoup: structuredClone(p) } });
+    banc.setState({ mode: 'exploration', battle: null, party: [p], pendingCascade: null, journal: [], pendingFateSave: { heroId: 'p', source: 'hit', cause: { genre: 'coup' }, avantLeCoup: structuredClone(p) } });
     s().fenetreChoisir('destin', 'issue', 'survivre');
     expect(lePatient().fate).toBe(1);
     expect(inDeathCondition(lePatient())).toBe(false);

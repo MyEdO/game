@@ -9,6 +9,7 @@ import {
   rubriquesDeLaPage,
   tirerUneEspeceOfferte,
   type GesteDuBrouillon,
+  type CreatorDraft,
   type PageDeCreation,
   type RubriqueDeCreation,
   careerLabelFor,
@@ -47,7 +48,7 @@ type OptionDeCreation = ChoixDeCreation['options'][number];
 type OffreDeCreation = Extract<RubriqueDeCreation, { genre: 'geste' }> | OptionDeCreation;
 
 /** CRB 006 l.5 ; CRB 008 l.59 ; CRB 014 l.5-11 ; CRB 015 l.7, l.12 ; CRB 016 l.5 */
-export function nouvelleRecrue(graine: number, carriere: string, espece: string, identite: Identite, utile: (ref: RefDesignee) => boolean): Combatant {
+export function brouillonDeLaRecrue(graine: number, carriere: string, espece: string, identite: Identite, utile: (ref: RefDesignee) => boolean): CreatorDraft {
   const rng = makeRNG(graine);
   let d = brouillonDeLaPartie(graine, 0);
   if (d.procedure !== '5e') throw new Error('Recrue hors de la règle `creation-5e` : les règles du roguelite se posent hors partie au démarrage (`poserLesReglesDuRoguelite`).');
@@ -118,7 +119,14 @@ export function nouvelleRecrue(graine: number, carriere: string, espece: string,
     if (!offertes) throw new Error(`${carriere} × ${espece} : la page ${page} de la création refuse (${refusDeLaPage(d, page)}).`);
     jouer(offertes[rng.int(0, offertes.length - 1)], page);
   }
-  let c = buildHero(d, fabriqueLocale(`r${graine}`));
+  return d;
+}
+
+/** Le profil d'essai d'une recrue, avant son recrutement par une compagnie. */
+export function nouvelleRecrue(graine: number, carriere: string, espece: string, identite: Identite, utile: (ref: RefDesignee) => boolean): Combatant {
+  const d = brouillonDeLaRecrue(graine, carriere, espece, identite, utile);
+  let c = lireLaRecrue(d, graine);
+  const designations = identite.designations ?? [];
   for (const { id, spec, niveau } of designations.filter((x) => x.niveau > 1)) {
     const r = designationDeCompetence(c, niveau, { id, spec });
     if ('refus' in r) throw new Error(`Désignation ${id} (${spec}) au niveau ${niveau} de ${carriere} : ${r.refus}`);
@@ -126,6 +134,9 @@ export function nouvelleRecrue(graine: number, carriere: string, espece: string,
   }
   return c;
 }
+
+/** Aperçu de création pour résoudre les branches de dotation du profil. */
+export const lireLaRecrue = (brouillon: CreatorDraft, graine: number): Combatant => buildHero(brouillon, fabriqueLocale(`r${graine}`));
 
 /** CRB 006 l.9-17 ; CRB 013 l.7-9 */
 export function tirerUneEspece(rng: RNG, carriere: string, especes: readonly string[]): string {

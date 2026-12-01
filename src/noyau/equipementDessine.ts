@@ -9,6 +9,7 @@ import {
   apparencesCandidates,
   apparencesObjetsDe,
   deciderApparencesDesArmes,
+  estUneVraieArme,
   objetDeSlot,
   objetsDeLInventaire,
   peutEtreTenu,
@@ -46,28 +47,32 @@ function projeter<T extends object, K extends keyof T>(src: T, cles: readonly K[
 
 /** L'arme `w` dessinée seule : ses clés, ses mains, ses candidats, et la main que lui donne `mainsDesArmes`. */
 export function armeDeDessin(w: Weapon, maniement: ContexteDeManiement = {}): ArmeDeDessin {
-  const [{ hand }] = mainsDesArmes([w], maniement).tenues;
-  return { ...projeter(w, CLES_ARME), hands: weaponHands(w, maniement), candidats: apparencesCandidates(w), bouclier: isShieldItem(w), hand };
+  const [{ hand, mains }] = mainsDesArmes([w], maniement).tenues;
+  return { ...projeter(w, CLES_ARME), hands: mains, candidats: apparencesCandidates(w), bouclier: isShieldItem(w), hand };
 }
 
+type ArmeTenue = { arme: Weapon; hand: Main; mains: 1 | 2 };
+
 /** Les armes tenues, chacune à sa main, et le surplus, chacun dans l'ordre relatif de `weapons` : la seule attribution
- *  des mains. Les mains explicites passent d'abord ; une arme naturelle ne réserve aucune main. */
-function mainsDesArmes(weapons: readonly Weapon[], maniement: ContexteDeManiement): { tenues: { arme: Weapon; hand: Main }[]; surplus: Weapon[] } {
+ *  des mains. Les mains explicites passent d'abord ; une arme naturelle ou les mains nues (`estUneVraieArme`) ne
+ *  réservent aucune main. */
+function mainsDesArmes(weapons: readonly Weapon[], maniement: ContexteDeManiement): { tenues: ArmeTenue[]; surplus: Weapon[] } {
   const libres = new Set<Main>(MAINS);
-  const tenues: { position: number; arme: Weapon; hand: Main }[] = [];
+  const tenues: (ArmeTenue & { position: number })[] = [];
   const surplus: { position: number; arme: Weapon }[] = [];
   const priorites = weapons.map((w, position) => ({ w, position })).sort((a, b) => Number(a.w.hand === undefined) - Number(b.w.hand === undefined));
   for (const { w, position } of priorites) {
-    const hands = weaponHands(w, maniement);
-    const hand = w.hand ?? (isShieldItem(w) ? 'secondaire' : w.natural || libres.has('main') ? 'main' : 'secondaire');
-    if (w.natural) { tenues.push({ position, arme: w, hand }); continue; }
-    if (!libres.has(hand) || (hands === 2 && libres.size !== 2)) { surplus.push({ position, arme: w }); continue; }
-    tenues.push({ position, arme: w, hand });
+    const mains = weaponHands(w, maniement);
+    const vraie = estUneVraieArme(w);
+    const hand = w.hand ?? (isShieldItem(w) ? 'secondaire' : !vraie || libres.has('main') ? 'main' : 'secondaire');
+    if (!vraie) { tenues.push({ position, arme: w, hand, mains }); continue; }
+    if (!libres.has(hand) || (mains === 2 && libres.size !== 2)) { surplus.push({ position, arme: w }); continue; }
+    tenues.push({ position, arme: w, hand, mains });
     libres.delete(hand);
-    if (hands === 2) libres.clear();
+    if (mains === 2) libres.clear();
   }
   const parPosition = (a: { position: number }, b: { position: number }) => a.position - b.position;
-  return { tenues: tenues.sort(parPosition).map(({ arme, hand }) => ({ arme, hand })), surplus: surplus.sort(parPosition).map((s) => s.arme) };
+  return { tenues: tenues.sort(parPosition).map(({ arme, hand, mains }) => ({ arme, hand, mains })), surplus: surplus.sort(parPosition).map((s) => s.arme) };
 }
 
 /** L'emblème d'un porteur : celui de son apparence d'auteur, sinon celui de sa créature. */
@@ -87,7 +92,7 @@ function armesRangees(c: Combatant, maniement: ContexteDeManiement): Weapon[] {
 
 /** Les armes d'un combattant : tenues, chacune à sa main (`mainsDesArmes`), puis rangées (`armesRangees`, puis le
  *  surplus des mains). */
-export function armesDuCombattant(c: Combatant): { tenues: { arme: Weapon; hand: Main }[]; rangees: Weapon[] } {
+export function armesDuCombattant(c: Combatant): { tenues: ArmeTenue[]; rangees: Weapon[] } {
   const maniement: ContexteDeManiement = { mounted: !!c.mountId };
   const { tenues, surplus } = mainsDesArmes(c.weapons ?? [], maniement);
   return { tenues, rangees: [...armesRangees(c, maniement), ...surplus] };

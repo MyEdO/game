@@ -3,6 +3,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { combatStakeRef } from '../data';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { battle as batailleDeTest } from './pionsEtages.testkit';
 import { createHero } from '../engine/character';
 import {
   startCascade,
@@ -696,7 +697,7 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
   const ligne = { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } } as const;
   const appliers: Record<string, CascadeApplier> = {
     repriseNeutre: () => {},
-    repriseCombat: (_get, set) => { set({ battle: {} as never }); },
+    repriseCombat: (_get, set) => { set({ battle: batailleDeTest([]) }); },
   };
   beforeEach(() => {
     s({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [], net: { ...g().net, mode: 'local', ownership: {} } } as never);

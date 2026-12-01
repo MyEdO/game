@@ -15,7 +15,7 @@ import { horlogeVirtuelle } from '../../noyau/horlogeVirtuelle';
 import { cadence, resetCadence, setCadence, type Cadence } from '../../engine/cadence';
 import { gesteDuVerbe, SANS_PISTE } from '../geste';
 import { tenueDesJetons } from '../partie';
-import { etatInitialDuJeu, type BattleState, type NetState, type TourEnCours } from '../../noyau/etat';
+import { etatInitialDuJeu, initialNet, type BattleState, type NetState, type TourEnCours } from '../../noyau/etat';
 import { creerActionsDuReseau } from '../../noyau/reseau';
 import type { Set } from '../../noyau/flowTypes';
 import { PSY } from '../../engine/psychology';
@@ -36,7 +36,7 @@ const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number })
 
 /** La table : l'hôte au siège 0, l'invité au siège 1, qui possède `h2`. */
 const NET = (mode: 'hote' | 'invite', mySeat: number): NetState => ({
-  mode, mySeat, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
+  ...initialNet(), mode, mySeat, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
   connection: 'connecte', hoteAbsent: false, ownership: { h2: 1 }, slots: [1, 1, 0, 0], rangs: {},
 });
 
