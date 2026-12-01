@@ -66,7 +66,7 @@ export function opRow(o: GameOp, ctx: OpRowCtx | undefined = undefined, cat: Cat
     case 'moveMod':
       return {
         t: 'ref', category: 'characteristics', id: 'mouvement', label: t('codex.ligne.mouvement'), show: t('codex.ligne.mouvement'),
-        badge: [typeof o.mod === 'number' ? `${o.mod >= 0 ? '+' : ''}${o.mod}` : `+${humanizeFormula(o.mod)}`, o.perSL ? humanizePerSL(o.perSL) : undefined].filter((s): s is string => !!s).join(' · '),
+        badge: [typeof o.mod === 'number' ? `${o.mod >= 0 ? '+' : ''}${o.mod}` : `+${humanizeFormula(o.mod, cat)}`, o.perSL ? humanizePerSL(o.perSL) : undefined].filter((s): s is string => !!s).join(' · '),
       };
     case 'moveScale':
       return { t: 'ref', category: 'characteristics', id: 'mouvement', label: t('codex.ligne.mouvement'), show: t('codex.ligne.mouvement'), badge: o.num === 1 && o.den === 2 ? '½' : `×${o.num}/${o.den}` };
