@@ -157,8 +157,8 @@ describe('Médecin (PNJ) — soins payants (LDB 75), via l’infirmerie', () => 
     // TOUT-EN-SCÈNE : le médecin (place) ET Prêtre (chapelle) vivent tous deux dans `arene-hub`.
     const dlgs = [hub.dialogues.find((d) => d.id === 'dlg-medecin')!, hub.dialogues.find((d) => d.id === 'dlg-frere')!];
     const aids = dlgs.flatMap((d) => d.nodes.flatMap((n) => n.choices.flatMap((c) => (c.flow ? flowEffects(c.flow) : []).filter((e) => e.type === 'medicalAid'))));
-    const acts = aids.flatMap((e: any) => e.acts as { act: string; cost?: { silver?: number } }[]);
-    expect(acts.every((a) => (a.cost?.silver ?? 0) >= 4 && (a.cost?.silver ?? 0) <= 6)).toBe(true); // 4-6 pistoles RAW
+    const acts = aids.flatMap((e: any) => e.acts as { act: string; montant?: { brass?: unknown } }[]);
+    expect(acts.every((a) => typeof a.montant?.brass === 'number' && a.montant.brass >= 4 * 12 && a.montant.brass <= 6 * 12)).toBe(true); // 4-6 pistoles RAW
     const medecin = aids.find((e: any) => e.entityId.id === 'medecin') as any;
     expect(new Set(medecin.acts.map((a: { act: string }) => a.act))).toEqual(new Set(['blessures', 'hemorragie', 'traumatisme', 'chirurgie']));
   });

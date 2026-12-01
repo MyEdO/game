@@ -28,7 +28,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
   de Charme en étiquette sur la réponse qui le demande, un prix sur celle qui coûte ; à droite le PNJ, son titre et
   sa réplique. Le testeur se change au bandeau du jet (`jetRegler('test','testeur', id)`).
 - À valider : le coût d'une réponse (« 4 sc ») dit sans payeur, le noyau le prend au total des bourses
-  (`src/noyau/dialogue.ts`, `partyMoneyTotal`).
+  (`src/noyau/bourseFlow.ts`, `refusDuMontant`).
 
 ## jet-de-competence
 - Le même bandeau que le jet d'attaque : le héros, son seuil, les dés, le sceau de réussite et ses DR ; le PNJ en

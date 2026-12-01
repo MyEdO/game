@@ -68,7 +68,7 @@ const construireVillage = (cat: Catalogue): Scene => buildScene({
               flow: flowFromEffects([
                 {
                   type: 'medicalAid', entityId: { id: 'medecin' },
-                  acts: [{ act: 'blessures', cost: { silver: 5 } }, { act: 'hemorragie', cost: { silver: 5 } }],
+                  acts: [{ act: 'blessures', montant: { brass: 60 } }, { act: 'hemorragie', montant: { brass: 60 } }],
                 },
                 { type: 'endDialogue' },
               ]),

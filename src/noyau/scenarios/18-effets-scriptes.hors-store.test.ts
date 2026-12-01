@@ -40,7 +40,7 @@ describe('Scénario « Effets scriptés » : moteurs orphelins câblés à un d�
     const medic = banc.getState().medic;
     expect(medic?.npc?.id).toBe('medecin');
     expect(medic?.npc?.acts.map((a) => a.act)).toEqual(['blessures', 'hemorragie']);
-    expect(medic?.npc?.acts[0].cost).toEqual({ silver: 5 });
+    expect(medic?.npc?.acts[0].montant).toEqual({ gold: 0, silver: 5, brass: 0 });
   });
 
   it('petitePriere : l’autel exauce un non-Béni (option `priere-petites`, seuil relevé par la Compétence Prière)', () => {

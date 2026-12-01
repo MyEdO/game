@@ -8,6 +8,7 @@ import {
 import {
   articleDuCatalogue,
   DISPONIBILITES,
+  formatMoney,
   gabaritDObjet,
   objetsEnRayon,
   porterAuNiveau,
@@ -153,7 +154,8 @@ describe('l’achat paie par les bourses des héros', () => {
     const h = e.roster[0];
     const rations = () => provisionsPortees(e, e.heros(h.c.id)!).find((p) => p.id === 'ration')?.nombre ?? 0;
     const avant = rations();
-    expect(acheterUneProvision(e, h.c.id, 'ration')).toMatch(/^Il faut /);
+    const prix = prixDAchat('ration', ECHELLE_DES_PRIX)!;
+    expect(acheterUneProvision(e, h.c.id, 'ration')).toBe(t('bourse.montantRefuse', { cost: formatMoney(prix) }));
     expect([rations(), couronnes(e.roster)]).toEqual([avant, 0]);
   });
 });

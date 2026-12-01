@@ -80,6 +80,8 @@ import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../../engine/psychology';
 import { touchActors } from '../combatOrParty';
 import { campSpend, spendableAdvantage } from './advantagePool';
 import { t } from '../../i18n';
+import { metaDuPrix, payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix } from '../bourseFlow';
+import { avecLeMontant } from '../../engine/money';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { accorderLAttaqueGratuite, applyFocusInterruption, applyBladeTrap } from '../combatFlow';
 import { ligneDeTexte, type EntreeDuJournal, type SujetDuCamp } from '../../engine/journal';
@@ -637,13 +639,15 @@ function choiceAffordable(get: Get, decider: Combatant | undefined, advantageCos
  * POINT DE DÉCISION d'un nœud `choix` (décision joueur opt-in) — FRÈRE de `resolveFlowTest`, en combat
  * comme hors combat. Le DÉCIDEUR est `ctx.caster` (le porteur de l'effet : Frappe réactive = le héros
  * Chargé ; un sort = son lanceur). `after` = continuation reprise APRÈS la branche choisie.
- *  - coût d'Avantage resté GABARIT, ou coût d'Avantage d'un décideur HORS COMBAT (`LDB 14 l.219`) : le
- *    nœud n'est pas offert, et jamais rendu gratuit ; la branche `non` puis la continuation se jouent.
+ *  - coût d'Avantage resté GABARIT, coût d'Avantage d'un décideur HORS COMBAT (`LDB 14 l.219`), ou `prix` que ses
+ *    payeurs ne couvrent pas (`refusDuPrix`, le décideur payant un prix `heros`, MyEdO/game#5468) : le nœud n'est pas offert, et jamais rendu
+ *    gratuit ; la branche `non` puis la continuation se jouent.
  *  - DÉCIDEUR SURFACÉ (`surfaceOf` : un siège humain QUELCONQUE le tient, cadence manuelle) → étape de
  *    CHOIX `choixDeclenche` dans la cascade (`options` oui/non, `defaultChoice:'non'`, la possession posée
  *    par le mint `choiceStep`) ; les Flows `oui`/`non`, le `cost`, l'`after`, le contexte d'ops PORTÉ
  *    (`porterOpsCtx`) et le contexte `freeAttack` voyagent dans le `meta` (sérialisable).
- *  - sinon (ennemi / cadence auto) → décision AUTO inline : oui si le coût est payable (l'IA saisit la
+ *  - sinon (ennemi / cadence auto) → décision AUTO inline : oui si le coût et le prix sont payables, le prix débité
+ *    avant la branche (`payerLePrix`) (l'IA saisit la
  *    réaction quand elle le peut ; un sort prend son plus haut palier, #3045), sinon non. La branche choisie
  *    est jouée par `runCombatFlow`, suivie de la continuation `after`.
  */
@@ -651,7 +655,8 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
   const decider = ctx.caster ?? ctx.target;
   const cout = node.coutEnAvantage;
   const horsCombat = !decider || !inBattleId(ctx.get().battle, decider.id);
-  if (typeof cout === 'string' || (cout != null && horsCombat)) {
+  const prix = node.prix && resoudreLePrix(ctx.get(), node.prix, decider?.id);
+  if (typeof cout === 'string' || (cout != null && horsCombat) || (prix && refusDuPrix(ctx.get(), prix))) {
     runCombatFlow({ ...ctx }, node.non ?? EMPTY_FLOW);
     if (after !== EMPTY_FLOW) runCombatFlow({ ...ctx }, after);
     return;
@@ -660,7 +665,7 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
     // Décideur surfacé : étape de CHOIX influençable (rendue par le chemin CHOIX générique de CascadeModal),
     // routée au siège qui tient le décideur — l'hôte ne tranche ni ne dépense l'Avantage d'autrui.
     // Le coût (en libellé) est joint au « Oui » ; l'option est tranchée par `jetRegler('cascade', 'choix')`.
-    const yesLabel = cout != null ? `${node.invite} (${cout} Av)` : node.invite;
+    const yesLabel = avecLeMontant(cout != null ? `${node.invite} (${cout} Av)` : node.invite, prix?.montant);
     // Coût hors de portée : l'option reste PRÉSENTE et porte SA cause (rendue au survol/focus/tap par
     // `OptionChooser`, jamais inline) — l'applier refuse déjà la dépense, l'écran cesse de le taire.
     const abordable = choiceAffordable(ctx.get, decider, cout);
@@ -676,6 +681,7 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
       meta: {
         choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, after, differeLaSuite: true,
         ...(cout != null ? { coutEnAvantage: cout } : {}),
+        ...(prix ? metaDuPrix(prix) : {}),
         ...(branchTargetId ? { choiceTargetId: branchTargetId } : {}),
         // CONTEXTE d'ops PORTÉ (sl, horloge, libellé, sort et ENTITÉ PORTEUSE) : la branche le retrouve
         // à la reprise — sans lui, un Test ouvert par le OUI perdrait son enjeu (#1262 V2 L6d) et un effet
@@ -687,7 +693,7 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
     return;
   }
   // Ennemi / héros rapide-auto : décision INLINE (oui si payable). Dépense le coût puis joue la branche.
-  const yes = choiceAffordable(ctx.get, decider, cout);
+  const yes = choiceAffordable(ctx.get, decider, cout) && !(prix && payerLePrix(ctx.get, ctx.set, prix));
   if (yes && cout != null && decider) campSpend(ctx.get, decider, cout); // débite la réserve du camp (mode groupe) / le combattant (LDB)
   runCombatFlow({ ...ctx }, yes ? node.oui : (node.non ?? EMPTY_FLOW));
   if (after !== EMPTY_FLOW) runCombatFlow({ ...ctx }, after);
@@ -943,8 +949,8 @@ export const TABLES = {
     },
     /**
      * Étape de cascade GÉNÉRIQUE `choixDeclenche` — UN applier pour TOUTE décision opt-in (zéro applier par
-     * mécanique). Reconstruit le décideur depuis get()/hero ; sur `chosen==='oui'` ET coût payable, dépense le
-     * coût + joue la branche `oui` (via `runCombatFlow` — peut empiler une étape `testDeclenche` cadence-aware,
+     * mécanique). Reconstruit le décideur depuis get()/hero ; sur `chosen==='oui'` ET coût et prix payables, dépense le
+     * coût, débite le prix (`payerLePrix`) + joue la branche `oui` (via `runCombatFlow` — peut empiler une étape `testDeclenche` cadence-aware,
      * Frappe réactive) ; sinon joue `non`. Puis la continuation `after`, dans le MÊME contexte : la cible de la
      * branche et le contexte d'ops PORTÉ (`ctxRepris`), en combat comme hors combat. Le contexte `freeAttack`
      * sérialisé rejoint l'exécution pour la frappe contre le tiers.
@@ -958,7 +964,9 @@ export const TABLES = {
       const noFlow = step.meta?.choiceNo;
       const fa = step.meta?.freeAttack;
       const freeAttack = fa && typeof fa === 'object' && 'targetId' in fa ? fa : undefined;
-      const can = yes && choiceAffordable(get, hero, cost);
+      const prix = yes ? prixDeLEtape(step.meta, hero.id) : undefined;
+      const prixRefuse = prix && choiceAffordable(get, hero, cost) ? payerLePrix(get, set, prix) : null;
+      const can = yes && !prixRefuse && choiceAffordable(get, hero, cost);
       if (yes && can && cost != null) { campSpend(get, hero, cost); set(touchActors(get())); } // débite la réserve du camp (mode groupe) / le combattant (LDB)
       // Le DÉCIDEUR (`hero`) est le `caster` (porteur). La branche vise `choiceTargetId` (la VICTIME, Déstabilisante ;
       // la cible d'un sort) si présent, sinon le décideur lui-même (Frappe réactive : Test sur soi).
@@ -969,7 +977,7 @@ export const TABLES = {
       const ctx: ExecCtx = { get, set, target: branchTarget, caster: hero, label: step.label ?? 'Réaction', opsCtx: oc, ...(freeAttack ? { freeAttack } : {}) };
       const branche = can ? (yesFlow ?? EMPTY_FLOW) : (noFlow ?? EMPTY_FLOW);
       runCombatFlow(ctx, { kind: 'sequence', etapes: [branche, step.meta?.after ?? EMPTY_FLOW] });
-      return { applique: drainPendingLog(get, set).map((e) => e.entree) };
+      return { applique: [...(prixRefuse ? [ligneDeTexte(prixRefuse)] : []), ...drainPendingLog(get, set).map((e) => e.entree)] };
     },
     /**
      * Étape `personneChoisie` (VDM 10 l.327, « nommer ou désigner la personne ») : le décideur a désigné la

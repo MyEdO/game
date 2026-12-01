@@ -12,4 +12,4 @@ export * from './carrieres';
 export * from './boutiques';
 export * from './expedition';
 export * from './quete';
-export { bourseDe, enCouronnes, refusDeLaBourse, refusDuPrix } from './outils';
+export { bourseDe, enCouronnes, refusDuPrix } from './outils';

@@ -251,7 +251,7 @@ chaîne de nom dupliquée dans la donnée.
   « `N. [Compétence — Difficulté] libellé (coût)` » : le NUMÉRO est le rang de la réponse dans la
   liste VISIBLE (une réponse masquée par son `when` ne prend pas de numéro, et la touche 1-9 adresse
   ce rang-là), le TAG vient du `flow` de la réponse (`testAnnonce`, `src/noyau/dialogue.ts` : nœud
-  `test`, ou effet `extendedTest` — qui ajoute son DR cumulé), et la PUCE de coût vient de son `cost`
+  `test`, ou effet `extendedTest` — qui ajoute son DR cumulé), et la PUCE de coût vient de son `prix`
   (`Coins`). **N'écris JAMAIS la Compétence, « (Test de …) » ni le coût (« — 4 pa », « (4 sous) »)
   dans le `label`** : la mention ment au premier changement de flux ou de prix, et le joueur la lit
   deux fois. Garde ABSOLUE : `src/scenes/dialogue-label-sans-test.test.ts`. Le `label` du

@@ -28,16 +28,12 @@ const classe = (v: unknown) =>
 
 export const hors = (c: Compte, permises: string[]) => Object.keys(c).filter((k) => !permises.includes(k));
 
-/** Signatures d'objet sous `cost` qui nomment autre chose qu'une dénomination de `Money`. */
-export const coutsHorsMonnaie = (signatures: Compte) =>
-  Object.keys(signatures).filter((sig) => sig.split(',').some((k) => !['gold', 'silver', 'brass'].includes(k)));
-
 export function recenserMonnaie(docs: readonly unknown[]) {
   let montants = 0;
   let bronze = 0;
   const etales: Compte = {};
-  const classes: Record<'price' | 'cost', Compte> = { price: {}, cost: {} };
-  const signatures: Record<'price' | 'cost', Compte> = { price: {}, cost: {} };
+  const classes: Record<'price', Compte> = { price: {} };
+  const signatures: Record<'price', Compte> = { price: {} };
   for (const doc of docs) marcherObjets(doc, (o) => {
     const cles = Object.keys(o);
     const den = cles.filter((k) => DENOMINATIONS.includes(k));
@@ -46,11 +42,9 @@ export function recenserMonnaie(docs: readonly unknown[]) {
       if (cles.every((k) => DENOMINATIONS.includes(k))) montants++;
       else inc(etales, String(o.type ?? o.op ?? '(objet sans type)'));
     }
-    for (const nom of ['price', 'cost'] as const) {
-      if (!Object.prototype.hasOwnProperty.call(o, nom)) continue;
-      const v = o[nom];
-      inc(classes[nom], classe(v));
-      if (estObjet(v)) inc(signatures[nom], Object.keys(v).sort().join(','));
+    if (Object.prototype.hasOwnProperty.call(o, 'price')) {
+      inc(classes.price, classe(o.price));
+      if (estObjet(o.price)) inc(signatures.price, Object.keys(o.price).sort().join(','));
     }
   });
   return { montants, bronze, etales, classes, signatures };

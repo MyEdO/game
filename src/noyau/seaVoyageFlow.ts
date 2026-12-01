@@ -2709,8 +2709,8 @@ export function entrerDansLeTourbillon(get: Get, set: Set, whirlpoolId: string, 
 
 /** Jours d'UN travail du chantier (réparation ou pose), tirés de `f` sur le référent du navire de campagne :
  *  au moins un. MDG 15 l.255 ; MDG 12 l.230 ; MDG 12 l.293 */
-function joursDuChantier(get: Get, set: Set, f: Formula, rng: RNG): number {
-  return Math.max(1, Math.round(resolveFormula(f, garanti(referentDuNavire(get, set), 'navire', 'référent du navire au chantier'), rng)));
+function joursDuChantier(s: Jeu, f: Formula, rng: RNG): number {
+  return Math.max(1, Math.round(resolveFormula(f, garanti(referentDuNavire(s), 'navire', 'référent du navire au chantier'), rng)));
 }
 
 /** Devis du CHANTIER naval d'un navire contre la bourse `bourse` du groupe : réparation (ch.13 l.643 ;
@@ -2776,7 +2776,7 @@ export function portRepairVessel(get: Get, set: Set): EntreeDuJournal[] {
   payFromGroup(get, set, toMoney({ gold: cost }), { motif: 'navire' });
   const repare = avecBlessuresDeCoque(get().vessel!, max, max);
   fixerLesCritiquesDuNavire(get, set, { ...repare, reparationTemporaire: undefined }, []);
-  const jours = constructeur ? joursDuChantier(get, set, constructeur.duree, rng) : null;
+  const jours = constructeur ? joursDuChantier(get(), constructeur.duree, rng) : null;
   const duree = jours !== null ? t('sv.dureeJours', { n: jours }) : t('sv.dureeHeures', { n: Math.max(1, heures) });
   get().avancerLeTemps(jours !== null ? jours * MINUTES_PER_DAY : Math.max(1, heures) * 60);
   return [ligneDeTexte(t('sv.hullRefit', { ship: v.label, missing, cost, lissage: lissage ? t('sv.fragSmoothed', { pct: REPARATION.lissageRepairSurcoutPct }) : '', duree, competence, reussis, tests }))];
@@ -3087,7 +3087,7 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return []; }
   const navire = garanti(vessel, 'vessel', 'navire du devis d’Amélioration');
   const { gold, enc, label } = devis;
-  const jours = joursDuChantier(get, set, devis.duree, battleRng());
+  const jours = joursDuChantier(get(), devis.duree, battleRng());
   payFromGroup(get, set, toMoney({ gold }), { motif: 'navire' });
   set({ vessel: { ...navire, upgrades: [...(navire.upgrades ?? []), { id: traitId, ...(units > 1 ? { value: units } : {}) }] } });
   get().avancerLeTemps(jours * MINUTES_PER_DAY);

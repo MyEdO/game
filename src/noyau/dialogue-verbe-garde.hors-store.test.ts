@@ -38,7 +38,7 @@ const dlg: Dialogue = {
     { id: 'n1', desc: '…', choices: [
       { id: 'tenter', label: 'Tenter', next: { id: 'n2' }, flow: { kind: 'test', test: { characteristic: 'force', label: 'Force' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } } },
       { id: 'secret', label: 'Secret', next: { id: 'n2' }, when: { kind: 'flag', expr: 'jamais' } },
-      { id: 'acheter', label: 'Acheter', next: { id: 'n2' }, cost: { gold: 5 } },
+      { id: 'acheter', label: 'Acheter', next: { id: 'n2' }, prix: { montant: { brass: 1200 }, payeur: 'groupe' } },
     ] },
     { id: 'n2', desc: 'Suite', choices: [] },
   ],
@@ -110,9 +110,9 @@ describe('dialogue.reponse — le prix des aliments après une mauvaise récolte
   const menu: Dialogue = {
     id: 'carte', start: { id: 'n1' },
     nodes: [{ id: 'n1', desc: 'Bienvenue.', choices: [
-      { id: 'repas', label: 'Repas', cost: { brass: 4 }, aliment: true, flow: repas },
-      { id: 'peage', label: 'Péage', cost: { brass: 4 }, flow: repas },
-      { id: 'invitation', label: 'Invitation', cost: { brass: 0 }, aliment: true, flow: repas },
+      { id: 'repas', label: 'Repas', prix: { montant: { brass: 4 }, payeur: 'groupe' }, aliment: true, flow: repas },
+      { id: 'peage', label: 'Péage', prix: { montant: { brass: 4 }, payeur: 'groupe' }, flow: repas },
+      { id: 'invitation', label: 'Invitation', prix: { montant: { brass: 0 }, payeur: 'groupe' }, aliment: true, flow: repas },
     ] }],
   };
 
@@ -174,7 +174,7 @@ describe('dialogue.reponse — le prix des aliments après une mauvaise récolte
   it('un choix marqué comme aliment déclare son coût même s’il vaut zéro', () => {
     const choix = { id: 'repas', label: 'Repas', aliment: true };
     expect(dialogueChoiceSchema.safeParse(choix).success).toBe(false);
-    expect(dialogueChoiceSchema.safeParse({ ...choix, cost: { brass: 0 } }).success).toBe(true);
+    expect(dialogueChoiceSchema.safeParse({ ...choix, prix: { montant: { brass: 0 }, payeur: 'groupe' } }).success).toBe(true);
   });
 });
 
