@@ -635,4 +635,5 @@ export { ProjetRefuse, documentDeProjet, lieuDuGroupe, nomDuPoi, placeServices, 
 export { refusDeConsommer } from './consumableFlow';
 export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient } from './acteDeSoin';
 export type { DoctrineId } from './monde/ai';
+export { catalogueDu } from '../engine/catalogueDu';
 export type { Catalogue } from '../data/schemas/catalogue/catalogue';
