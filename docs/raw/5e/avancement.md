@@ -21,6 +21,7 @@ Cette fiche couvre la **dépense de PX** en 5e : coût des Augmentations de Cara
 - [Change Career — changer de carrière](#change-career--changer-de-carrière)
 - [Training et Unusual Learning — l'hors-carrière payé à un tuteur](#training-et-unusual-learning--lhors-carrière-payé-à-un-tuteur)
 - [Hommes de main (Henchmen)](#hommes-de-main-henchmen)
+- [Hirelings — paie](#hirelings--paie)
 
 ---
 
@@ -138,4 +139,18 @@ Le texte reprend celui du cœur 4e ([`../4e/avancement.md`](../4e/avancement.md#
 
 > « The Henchman earns half the XP of that player, rounding down, which the player may spend on the Henchman's behalf. » — `CRB 101 l.17`
 
-La paie d'un *Hireling* (`CRB 101 l.5-13`, dont « A weekly cost: equal to their status tier times 24 », `l.13`) relève de #5222.
+La paie d'un *Hireling* vit dans [Hirelings — paie](#hirelings--paie).
+
+---
+
+## Hirelings — paie
+
+Le texte reprend celui du cœur 4e ([`../4e/economie.md`](../4e/economie.md#mercenaires--paie-au-statut-et-paie-double-du-danger)). Un *Hireling* est payé un montant égal à son Statut pour un travail rapide, le triple pour une journée (`CRB 101 l.5`). Le CRB ajoute le barème à la semaine : 24 fois le Statut (`CRB 101 l.13`). Un travail dangereux double la paie, sauf Test de **Leadership** réussi (`CRB 101 l.7`). Le jeu tient le barème à la semaine : `gages-taux-pct` règle la part laissée au MJ (`CRB 101 l.5`).
+
+> « A weekly cost: equal to their status tier times 24. » — `CRB 101 l.13`
+
+La table (`CRB 101 l.21-26`) suit le barème, sauf le *Doktor* : 5/– × 24 = 6 GC, quand la table dit 5 GC. Le barème suit le texte.
+
+**Sources RAW** : `CRB 101 l.5-13`, `l.21-26`.
+
+**Implémente :** [État calculé](../implemente.generated.md#5eavancementhirelings-paie)

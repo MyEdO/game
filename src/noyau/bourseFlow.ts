@@ -40,14 +40,19 @@ export function partyMoneyTotal(get: Get<Jeu>, portee?: PorteeDeCotisation): Mon
   return totalDesBourses(porteursDeLaCotisation(get(), portee));
 }
 
-/** Qui cotise : toute la compagnie, le seul héros `heros` (absent : personne ne porte la dépense), sinon le groupe.
- *  MyEdO/game#5468 */
-type Cotisation = PorteeDeCotisation | { heros: string | undefined };
+/** Qui cotise : toute la compagnie du groupe, le seul héros `heros` (absent : personne ne porte la dépense), l'effectif
+ *  de la compagnie `compagnie` (le groupe sans compagnie) hormis le héros `sauf`, sinon le groupe.
+ *  MyEdO/game#5468 ; MyEdO/game#5222 */
+type Cotisation = PorteeDeCotisation | { heros: string | undefined } | { compagnie: IdDeCompagnie | null; sauf?: string };
 
 /** Les porteurs que la cotisation peut solliciter, dans leur ordre de prélèvement. MyEdO/game#5251 ; MyEdO/game#5468 */
 export function porteursDeLaCotisation(s: EtatDesCompagnies, cotisation?: Cotisation): Combatant[] {
   if (cotisation === 'compagnie') return membresDeLaCompagnieDuGroupe(s);
   if (cotisation === undefined) return s.party;
+  if ('compagnie' in cotisation) {
+    const effectif = cotisation.compagnie === null ? s.party : effectifDeLaCompagnie(s, cotisation.compagnie);
+    return effectif.filter((h) => h.id !== cotisation.sauf);
+  }
   const id = cotisation.heros;
   const heros = id === undefined ? undefined : s.party.find((h) => h.id === id) ?? membresDeLaCompagnieDuGroupe(s).find((h) => h.id === id);
   return heros ? [heros] : [];
@@ -69,8 +74,16 @@ function cotisationDuPrix(payeur: Prix['payeur'], payeurId: string | undefined):
  *  porteurs (`porteursDeLaCotisation`), ceux que `payFromGroup` débite, ne le couvrent pas ; `null` s'il se paie.
  *  Verdict UNIQUE d'une dépense. */
 export function refusDuMontant(s: EtatDesCompagnies, montant: Money, cotisation?: Cotisation): string | null {
-  if (typeof cotisation === 'object' && cotisation.heros === undefined) return t('bourse.prixSansPayeur');
+  if (typeof cotisation === 'object' && 'heros' in cotisation && cotisation.heros === undefined) return t('bourse.prixSansPayeur');
   return canAfford(totalDesBourses(porteursDeLaCotisation(s, cotisation)), montant) ? null : t('bourse.montantRefuse', { cost: formatMoney(montant) });
+}
+
+/** Paie `montant` de gages par la cotisation `cotisation`, au seul motif des gages, ou rend son refus sans rien débiter.
+ *  LDB 75 l.5 ; MDG 14 l.143 */
+export function payerLesGages(get: Get, set: Set, montant: Money, cotisation?: Cotisation): string | null {
+  const refus = refusDuMontant(get(), montant, cotisation);
+  if (!refus) payFromGroup(get, set, montant, { motif: 'gages' }, cotisation);
+  return refus;
 }
 
 /** Ce que tout prix paie, au seul motif des prix. MyEdO/game#5468 */
