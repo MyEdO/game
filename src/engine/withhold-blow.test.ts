@@ -18,6 +18,7 @@ import type { TriggeredEffect } from './flowCore';
 import { makeRNG } from './dice';
 import { deFixe } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { tirDOrigine } from './tests.testkit';
 
 /**
  * « Retenir vos coups » — LDB 18 l.30 en 'ldb' ; Aux Armes (`Source/WH - V4 - Aux Armes/07 - MISES A JOUR DE L'ETAT HEMORRAGIQUE.md` l.59-61) :
@@ -200,8 +201,8 @@ describe("Retenir ses coups au tir en 'ldb' : la règle de la mêlée retenue (L
   });
 
   it('tir dévié (`resolveStrayRangedHit`) : Coup Critique ignoré sur l’allié touché', () => {
-    const normal = resolveStrayRangedHit(att(), mk(), bowCrit, 33, 60, { rng: makeRNG(1595) }, undefined, false);
-    const withheld = resolveStrayRangedHit(att(), mk(), bowCrit, 33, 60, { rng: makeRNG(1595) }, undefined, true);
+    const normal = resolveStrayRangedHit(att(), mk(), bowCrit, 33, 60, { rng: makeRNG(1595) }, tirDOrigine(33, 60), false);
+    const withheld = resolveStrayRangedHit(att(), mk(), bowCrit, 33, 60, { rng: makeRNG(1595) }, tirDOrigine(33, 60), true);
     expect(normal.critical).toBe(true);
     expect(withheld.critical).toBe(false);
     expect(withheld.woundsLost).toBe(normal.woundsLost);

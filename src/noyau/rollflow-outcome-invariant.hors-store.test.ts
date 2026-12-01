@@ -6,6 +6,7 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { evaluateTest } from '../engine/tests';
+import type { RollBreakdown } from '../engine/combat';
 import { resetRule, setRule } from '../engine/policy';
 import { seedBattleRng } from './battleRng';
 import { FLOWS } from './rollFlowSpecs';
@@ -79,7 +80,7 @@ const LOSE = { roll: 95, target: 40, success: false, sl: -5, isDouble: false };
 const WIN = { roll: 8, target: 40, success: true, sl: 3, isDouble: false };
 
 /** Détail d'attaquant/défenseur (attaque/défense/piétinement). */
-const atkDetail = (win: boolean) => ({ label: 'Corps à corps', base: 45, modifier: 0, target: 45, roll: win ? 20 : 88, success: win, sl: win ? 2 : -4 });
+const atkDetail = (win: boolean): RollBreakdown => ({ label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: win ? 20 : 88, success: win, sl: win ? 2 : -4 });
 
 const fortuneOfA = (): number | undefined => {
   const s = banc.getState();
@@ -129,7 +130,7 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
       attackerId: 'B', defenderId: 'A', weapon: { name: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] },
       location: null, atk: { roll: 30, target: 45, success: true, sl: 1, isDouble: false }, mode: 'esquive',
       def: win ? WIN : LOSE,
-      result: { hit: !win, attackerRoll: 30, netSL: win ? -1 : 5, critical: false, advantageTo: win ? 'defenseur' : 'attaquant', defenderDefeated: false, log: '', attackerDetail: { label: 'Corps à corps', base: 45, modifier: 0, target: 45, roll: 30, success: true, sl: 1 }, defenderDetail: { label: 'Esquive', base: 40, modifier: 0, target: 40, roll: win ? 8 : 95, success: win, sl: win ? 3 : -5 } },
+      result: { hit: !win, attackerRoll: 30, netSL: win ? -1 : 5, critical: false, advantageTo: win ? 'defenseur' : 'attaquant', defenderDefeated: false, log: '', attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 30, success: true, sl: 1 }, defenderDetail: { label: 'Esquive', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: win ? 8 : 95, success: win, sl: win ? 3 : -5 } },
       suite: { mode: 'machine', coup: {} },
     },
   }) },

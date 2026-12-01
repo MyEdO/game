@@ -8,7 +8,7 @@ import { applyHullCriticalToTarget, jouerLesTirsDeBordee } from './combatFlow';
 import { draineCascade } from './cascade.testkit';
 import { spawnEnemy } from './monde/spawn';
 import { emptyScene } from './monde/scene';
-import { toucheAuJetPose, type AttackResult, type RollBreakdown } from '../engine/combat';
+import { toucheAuJetPose, type AttackResult, type JetDePiece } from '../engine/combat';
 import { damageArmour } from '../engine/items';
 import { addCondition, hasCondition, COND } from '../engine/conditions';
 import type { Combatant, Weapon, ItemInstance, HitLocation } from '../engine/types';
@@ -60,20 +60,20 @@ const choix = (cle: 'devier' | 'subir') => () => cle;
 
 // ── Bordée (MDG 14 l.128) ────────────────────────────────────────────────────────────────────────
 const canon: Weapon = { label: 'Canon', type: 'distance', damage: { plusBF: false, flat: 8 }, qualities: [] } as unknown as Weapon;
-const jetDeBordee = (roll: number, sl: number): RollBreakdown => ({ label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll, success: true, sl });
+const jetDeBordee = (roll: number, sl: number): JetDePiece => ({ piece: true, label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll, success: true, sl });
 /** Double réussi : Coup Critique (LDB 13 l.183). */
-const coupCritique = (): RollBreakdown => jetDeBordee(55, 4);
-const coupSimple = (): RollBreakdown => jetDeBordee(74, 2);
+const coupCritique = (): JetDePiece => jetDeBordee(55, 4);
+const coupSimple = (): JetDePiece => jetDeBordee(74, 2);
 const totalPA = (c: Combatant): number => Object.values(c.armour).reduce((n, pa) => n + (pa ?? 0), 0);
 /** Une bordée sur `cible` : un tir par jet. */
-const bordee = (cible: Combatant, tirs: RollBreakdown[], gmSeat?: number): boolean => {
+const bordee = (cible: Combatant, tirs: JetDePiece[], gmSeat?: number): boolean => {
   seedBattleRng(424242);
   poser([mk('heros', 'tireur', { pos: { x: 5, y: 0 } }), cible], gmSeat);
   return jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: cible.id, actedAvant: false, tirs: tirs.map((jet) => ({ tireurId: 'tireur', weapon: canon, jet })) });
 };
 const brute = (p: Partial<Combatant> = {}): Combatant => mk('ennemi', 'brute', { armour: { ...PA3 }, ...p });
 /** PB de la brute après une bordée drainée par `cle`. */
-const pbApres = (tirs: RollBreakdown[], cle: 'devier' | 'subir'): number => {
+const pbApres = (tirs: JetDePiece[], cle: 'devier' | 'subir'): number => {
   bordee(brute(), tirs, 0);
   draineCascade(banc.getState, 200, undefined, choix(cle));
   return enJeu('brute').wounds.current;
@@ -148,7 +148,7 @@ describe('Bordée sur un porteur tenu : la fenêtre de Déviation s’ouvre (LDB
 // ── Marin d'un Critique de coque à l'Équipage (MDG 13 l.584) ────────────────────────────────────
 const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 /** CC réussi, DR 2, 44 en double : Coup Critique (LDB 13). */
-const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 44, success: true, sl: 2 };
+const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 44, success: true, sl: 2, difficulty: 'intermediaire' as const };
 const marinHeros = (pb = 20): Combatant => mk('heros', 'marin', { pos: { x: 6, y: 5 }, armour: { ...PA3 }, items: [piece()], wounds: blessuresDeBase(20, pb) });
 const contre = (att: Combatant, marin: Combatant): AttackResult => toucheAuJetPose(att, structuredClone(marin), hache, jet, 2, { rng: makeRNG(1595) }, false);
 

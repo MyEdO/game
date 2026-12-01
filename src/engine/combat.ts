@@ -495,6 +495,14 @@ export interface SecondReadLine {
   success?: boolean;
 }
 
+/** Le jet d'une pièce de bordée (MDG 14 l.128) : il n'est pas un Test, le Test d'équipage (son DR, son issue) en tient
+ *  lieu ; il n'a donc pas de Difficulté propre. */
+export type JetDePiece = Omit<RollBreakdown, 'difficulty'> & { piece: true };
+
+/** Le jet d'une attaque sur son résultat : le détail d'un Test, ou le jet d'une pièce de bordée. */
+const detailDuJet = (jet: RollBreakdown | JetDePiece): Pick<AttackResult, 'attackerDetail' | 'jetDePiece'> =>
+  ('piece' in jet ? { jetDePiece: jet } : { attackerDetail: jet });
+
 export interface RollBreakdown {
   /** Intitulé du jet : 'Corps à corps' / 'Parade' / 'Esquive' / 'Projectiles'. */
   label: string;
@@ -504,7 +512,7 @@ export interface RollBreakdown {
   /** Difficulté du Test — NATURE du jet, pas un modificateur circonstanciel : elle se lit
    *  sur la LIGNE (texte + valeur) et n'entre JAMAIS dans `mods` (#1072). Sa
    *  valeur reste comprise dans `modifier`/`target`. */
-  difficulty?: Difficulty;
+  difficulty: Difficulty;
   /** Modificateur RÉEL des circonstances quand il ne tombe sur AUCUN cran de l'échelle
    *  (`DifficultyComposition.difficultyCombined`) : présent ⇒ `difficulty` est la DÉCLARÉE et
    *  l'affichage compose « Combinée (+30) ». DÉRIVÉ — aucun site ne le pose à la main. */
@@ -619,6 +627,8 @@ export interface AttackResult {
   defenderDefeated: boolean;
   /** Détail du jet d'attaque (cible, d100, DR) — pour la modale. */
   attackerDetail?: RollBreakdown;
+  /** Le jet d'une pièce de bordée, à la place du détail d'un Test (`JetDePiece`). */
+  jetDePiece?: JetDePiece;
   /** Détail du jet de défense en Test opposé (cible, d100, DR) — absent si non opposé. */
   defenderDetail?: RollBreakdown;
   /** Frappe Mortelle (LDB 14 l.9 / 85 l.299) : touche de mêlée réussie d'un attaquant plus grand
@@ -646,7 +656,7 @@ export function hydrateAttackTR(d: RollBreakdown): TestResult {
 /** Détail d'AFFICHAGE d'un jet de combat. La valeur nue voyage AVEC lui (`nue`, lue sur le
  *  `TestResult` décrit) : sans elle, tout jet réhydraté du détail (Chance, dé posé, ré-opposition)
  *  reprendrait `base` — la valeur TESTÉE — et rouvrirait le départage mixte (`LDB 12 l.160`). */
-const bd = (label: string, base: number, t: TestResult, c?: AttackComposition, mode?: DefenseMode): RollBreakdown => {
+const bd = (label: string, base: number, t: TestResult, c: AttackComposition, mode?: DefenseMode): RollBreakdown => {
   // La Difficulté n'est PAS recomposée ici : elle est POSÉE par qui a roulé le jet, avec les
   // modificateurs qui ont fait la cible. `bd` la relaie — un détail d'affichage ne redécide rien.
   return {
@@ -655,14 +665,14 @@ const bd = (label: string, base: number, t: TestResult, c?: AttackComposition, m
     base,
     ...(t.base != null ? { nue: t.base } : {}),
     modifier: t.target - base,
-    ...(c ? { mods: c.mods, difficulty: c.difficulty } : {}),
-    ...(c?.difficultyCombined != null ? { difficultyCombined: c.difficultyCombined } : {}),
-    ...(c?.difficultyParts ? { difficultyParts: c.difficultyParts } : {}),
-    ...(c?.modsDR ? { modsDR: c.modsDR } : {}),
+    mods: c.mods, difficulty: c.difficulty,
+    ...(c.difficultyCombined != null ? { difficultyCombined: c.difficultyCombined } : {}),
+    ...(c.difficultyParts ? { difficultyParts: c.difficultyParts } : {}),
+    ...(c.modsDR ? { modsDR: c.modsDR } : {}),
     ...cibleMesuree(t),
     roll: t.roll,
     success: t.success,
-    sl: t.sl + sommeDesModificateursDR(c?.modsDR),
+    sl: t.sl + sommeDesModificateursDR(c.modsDR),
   };
 };
 export const DEFENSE_LABEL: Record<'parade' | 'esquive', string> = { parade: t('valeur.parade'), esquive: t('valeur.esquive') };
@@ -794,8 +804,10 @@ function compoDeRepli(mods: ModLine[], site: string): DifficultyComposition {
  * distance, sans env, sans flanc/dos) changerait la Difficulté AFFICHÉE d'une attaque déjà tranchée.
  * `circCombined` se relit de la composition portée (les `difficultyParts` en SONT la somme).
  */
+export function frozenDifficulty(d: RollBreakdown): AttackComposition;
+export function frozenDifficulty(d: RollBreakdown | undefined): AttackComposition | undefined;
 export function frozenDifficulty(d: RollBreakdown | undefined): AttackComposition | undefined {
-  if (!d?.difficulty) return undefined;
+  if (!d) return undefined;
   const parts = d.difficultyParts;
   return {
     difficulty: d.difficulty,
@@ -1036,7 +1048,7 @@ function defenseTestSkill(mode: DefenseMode): RefDesignee | undefined {
 }
 
 /** Le jet est-il le Test d'attaque, ou un Test de défense de Corps à corps ? LDB 13 l.183 ; LDB 62 l.248. */
-function testDArmeOuDeCorpsACorps(b: RollBreakdown): boolean {
+function testDArmeOuDeCorpsACorps(b: Pick<RollBreakdown, 'mode'>): boolean {
   return !b.mode || b.mode === 'parade';
 }
 
@@ -1632,17 +1644,15 @@ export function resolveStrayRangedHit(
   /** Ligne du tir d'ORIGINE : sa Difficulté est TRANSPORTÉE (c'est le même jet), et ce qui sépare
    *  `effTarget` de la cible d'origine devient une ligne NOMMÉE — sans quoi la touche déviée
    *  afficherait une cible chargée sans rien pour l'expliquer (#1153 L4). */
-  origine?: RollBreakdown,
+  origine: RollBreakdown,
   withhold = false, // LDB 18 l.30 ; AA 07 l.59
 ): AttackResult {
   const atk = evaluateTest(roll, effTarget);
   const base = combatValue(attacker, 'distance', weapon);
-  // Sans ligne d'origine il n'y a rien à transporter : l'appelant n'en avait pas (appels directs de
-  // pur calcul de Dégâts). Les DEUX chemins de produit la passent — cf. `attackAt` (`combatFlow`).
   const src = frozenDifficulty(origine);
-  const porte = (src ? src.circCombined : 0) + (src?.mods ?? []).reduce((s, m) => s + m.value, 0);
+  const porte = src.circCombined + src.mods.reduce((s, m) => s + m.value, 0);
   const devie = effTarget - base - porte;
-  const compo: AttackComposition | undefined = src && {
+  const compo: AttackComposition = {
     ...src,
     mods: devie ? [...src.mods, { label: 'Tir dévié', value: devie, famille: 'jet', ref: refDeRegle('tir-dans-un-combat-au-corps-a-corps') }] : src.mods,
   };
@@ -1655,9 +1665,9 @@ export function resolveStrayRangedHit(
  * Touche dont le jet pour toucher est DÉJÀ POSÉ (`atkBd`) : tir dévié (LDB 14 l.136), pièce d'une bordée
  * (MDG 14 l.128). Réussi → `applyHit` ; Critique : LDB 13 l.183, MDG 13 l.656.
  */
-export function toucheAuJetPose(attacker: Combatant, defender: Combatant, weapon: Weapon, atkBd: RollBreakdown, dr: number, tirage: TirageDeLocalisation, withhold = false, dmgProxy?: AttackOptions['dmgProxy']): AttackResult {
+export function toucheAuJetPose(attacker: Combatant, defender: Combatant, weapon: Weapon, atkBd: RollBreakdown | JetDePiece, dr: number, tirage: TirageDeLocalisation, withhold = false, dmgProxy?: AttackOptions['dmgProxy']): AttackResult {
   // Arbitrage A6 du 2026-10-13 (#1765, commentaire 6142721431).
-  if (!atkBd.success) return { hit: false, attackerRoll: atkBd.roll, attackerDetail: atkBd, netSL: dr, critical: false, advantageTo: null, defenderDefeated: false, log: t('touche.manque', { attaquant: nomDe(attacker), cible: nomDe(defender) }) };
+  if (!atkBd.success) return { hit: false, attackerRoll: atkBd.roll, ...detailDuJet(atkBd), netSL: dr, critical: false, advantageTo: null, defenderDefeated: false, log: t('touche.manque', { attaquant: nomDe(attacker), cible: nomDe(defender) }) };
   return applyHit(attacker, defender, weapon, atkBd, dr, isDoubleRoll(atkBd.roll), tirage, undefined, dmgProxy, 0, withhold);
 }
 
@@ -1830,7 +1840,7 @@ function applyHit(
   attacker: Combatant,
   defender: Combatant,
   weapon: Weapon,
-  atkBd: RollBreakdown,
+  atkBd: RollBreakdown | JetDePiece,
   dr: number,
   critical: boolean,
   tirage: TirageDeLocalisation,
@@ -1855,7 +1865,7 @@ function applyHit(
   // non magique (créature non Magique/Démoniaque, arme non magique) passe au travers : 0 Blessure.
   if (incomingDamageNullified(defender, attacker, isMagicWeapon(weapon))) {
     return {
-      hit: true, attackerRoll: atkBd.roll, attackerDetail: atkBd, netSL: dr, location: loc,
+      hit: true, attackerRoll: atkBd.roll, ...detailDuJet(atkBd), netSL: dr, location: loc,
       damage: 0, woundsLost: 0, critical: isCritical, ...(withholding ? { retenu: true as const } : {}), sansPrise: 'ethere', advantageTo: 'attaquant', defenderDefeated: false,
       log: t('touche.ethere', { attaquant: nomDe(attacker), cible: nomDe(defender) }),
     };
@@ -1920,7 +1930,7 @@ function applyHit(
   const coup: AttackResult = {
     hit: true,
     attackerRoll: atkBd.roll,
-    attackerDetail: atkBd,
+    ...detailDuJet(atkBd),
     netSL: dr,
     location: loc,
     ...(relance ? { critLocation: critWoundLocation(tirage.rng, defender.bodyShape, tirage.fige) } : {}),
