@@ -3202,6 +3202,7 @@ export const fr = {
   // Référence `heroId` d'un Effet authoré qui ne désigne aucun héros du groupe (générique, tout Effet).
   'eff.herosInconnu': 'Effet : héros « {id} » introuvable dans le groupe.',
   'eff.lanceurAbsent': 'Effet Incanter : lanceur « {id} » introuvable (en combat, ou héros du groupe hors combat).',
+  'eff.cibleAbsente': 'Effet Incanter : cible « {id} » introuvable (en combat, ou héros du groupe hors combat).',
   'eff.sortAbsent': 'Effet Incanter : sort « {id} » introuvable.',
   'eff.medecinSansPnj': 'Soins impossibles : le médecin « {id} » est absent.',
   'eff.medecinSansCompetenceDeSoin': 'Soins impossibles : {name} ne possède pas la Compétence Guérison.',
