@@ -5,7 +5,7 @@ import { rollDice, RNG, type DiceSpec } from './dice';
 import { findTableEntry } from './tables';
 import { isDoubleRoll } from './tests';
 import { Combatant, Weapon } from './types';
-import { groupeDeLArme } from '../data';
+import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { groupeAPoudre } from './weaponGroup';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -37,18 +37,15 @@ export function isFumble(roll: number, success: boolean, fingersLost = 0): boole
   return unit >= 1 && unit <= fingersLost;
 }
 
-/** L'arme est-elle « à Poudre noire, mécanique ou explosive » ? Son Groupe (`groupeDeLArme`) à poudre
- *  (`groupeAPoudre`) ou `explosifs`, ou une qualité à capacité `firearm`. Lu par l'Incident de Tir et
- *  l'effroi Nerveux. LDB 14 l.34 ; LDB 85 l.249 ; LDB 62 l.178 ; AA 10 l.150, l.165 ; #4345 */
-export function armeAPoudre(w: Weapon): boolean {
+/** LDB 14 l.34 ; LDB 85 l.249 ; LDB 62 l.178 ; AA 10 l.150, l.165 ; #4345 */
+export function armeAPoudre(w: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
   const groupe = groupeDeLArme(w);
-  return groupeAPoudre(groupe) || groupe === 'explosifs' || resolveQualities(w).some((r) => r.caps?.firearm);
+  return groupeAPoudre(groupe, cat) || groupe === 'explosifs' || resolveQualities(w, cat).some((r) => r.caps?.firearm);
 }
 
-/** L'Incident de Tir de cette Maladresse, lu sur le jet du Test de combat qui l'a produite (sa parité,
- *  son dé des unités), ou `null` : la Maladresse va au Tableau des Oups !. LDB 14 l.19, l.34 */
+/** LDB 14 l.19, l.34 */
 export function incidentDeTir(arme: Weapon, jetDeMaladresse: number, cat: Catalogue = catalogueDuProcessus()): OupsResolved | null {
-  if (!armeAPoudre(arme) || jetDeMaladresse % 2 !== 0) return null;
+  if (!armeAPoudre(arme, cat) || jetDeMaladresse % 2 !== 0) return null;
   return { roll: jetDeMaladresse, kind: 'misfire', label: oupsMisfire(cat).label };
 }
 
@@ -77,14 +74,12 @@ export const SOURCE_SOLIDE: SourceDeSauvegarde = Object.freeze({ kind: 'qualite'
 
 const D10_SOLIDE: DiceSpec = Object.freeze({ n: 1, sides: 10 }); // #2097
 
-/** Le SEUIL de la Sauvegarde Solide de l'arme TENUE (`LDB 60 l.30`), ou `null` quand aucun dé n'est à
- *  jouer : arme non Solide, Incassable (`LDB 62 l.262`), ou objet source DÉJÀ détruit. L'`ItemInstance`
- *  SOURCE fait foi, comme à l'usure (`combatFlow.wearActiveWeapon`), qui décide sur ces mêmes faits. */
-function seuilSolide(c: Combatant, weapon: Weapon): number | null {
+/** LDB 60 l.30 ; LDB 62 l.262 */
+function seuilSolide(c: Combatant, weapon: Weapon, cat: Catalogue): number | null {
   const it = objetSourceDeLArme(c, weapon);
   const source = it ?? weapon;
-  if (isUnbreakable(source) || it?.destroyed) return null;
-  const thr = solideSaveThreshold(weapon);
+  if (isUnbreakable(source, cat) || it?.destroyed) return null;
+  const thr = solideSaveThreshold(weapon, cat);
   // Un seuil imperdable ne DEMANDE pas de dé : un dé qui ne décide rien ne s'ouvre pas (`LDB 60 l.30`).
   return thr != null && sauvegardeImperdable(thr) ? null : thr;
 }
@@ -95,10 +90,9 @@ function seuilSolide(c: Combatant, weapon: Weapon): number | null {
 const deSolide = (cle: string, indice: number, arme: string): DemandeDeCasse =>
   ({ cle, spec: D10_SOLIDE, libelle: t('step.sauvegardeSolide', { weapon: arme }), lecture: { kind: 'seuil', indice, source: SOURCE_SOLIDE } });
 
-/** LA LIGNE de journal d'une Sauvegarde Solide (`LDB 60 l.30`) — ÉCRITURE UNIQUE de ses issues : le dé
- *  lu en seuil (`de`), ou le seuil imperdable, qui n'ouvre aucun dé (`de` absent). */
-export function ligneDeSolide(arme: string, seuil: { indice: number; source: SourceDeSauvegarde }, de?: number): string {
-  const trait = formatWardSave(seuil.source, seuil.indice);
+/** LDB 60 l.30 */
+export function ligneDeSolide(arme: string, seuil: { indice: number; source: SourceDeSauvegarde }, de?: number, cat: Catalogue = catalogueDuProcessus()): string {
+  const trait = formatWardSave(seuil.source, seuil.indice, cat);
   if (de == null) return t('cf.solideImperdable', { weapon: arme, trait });
   return t(de >= seuil.indice ? 'cf.solideResiste' : 'cf.solideSeBrise', { weapon: arme, roll: de, trait });
 }
@@ -117,29 +111,24 @@ export function ligneDeSolide(arme: string, seuil: { indice: number; source: Sou
  *
  * L'applier prend la PREMIÈRE non servie par les dés tombés ; toutes servies, la Maladresse s'applique.
  */
-export function desDOups(c: Combatant, weapon: Weapon, r: OupsResolved): DemandeDeCasse[] {
+export function desDOups(c: Combatant, weapon: Weapon, r: OupsResolved, cat: Catalogue = catalogueDuProcessus()): DemandeDeCasse[] {
   const out: DemandeDeCasse[] = [];
-  const indice = casseSurMaladresse(weapon, r) ? seuilSolide(c, weapon) : null;
+  const indice = casseSurMaladresse(weapon, r, cat) ? seuilSolide(c, weapon, cat) : null;
   if (indice != null) out.push(deSolide(CLE_SOLIDE, indice, weapon.label));
-  if (r.kind === 'misfire' && hasQuality(weapon, 'salve')) out.push({ cle: 'salve-table', libelle: t('step.salveMisfire', { weapon: weapon.label }), lecture: { kind: 'table', tableId: TABLE_SALVE_MISFIRE } });
+  if (r.kind === 'misfire' && hasQuality(weapon, 'salve', cat)) out.push({ cle: 'salve-table', libelle: t('step.salveMisfire', { weapon: weapon.label }), lecture: { kind: 'table', tableId: TABLE_SALVE_MISFIRE } });
   return out;
 }
 
 /** La clé de LA Sauvegarde Solide d'une Maladresse — celle que chaque cause de cassure lit. */
 export const CLE_SOLIDE = 'solide';
 
-/** Cette Maladresse casse-t-elle l'arme ? Bâclé (`LDB 60 l.50`) ou Incident de tir (`LDB 14 l.34`). */
-export function casseSurMaladresse(weapon: Weapon, r: OupsResolved): boolean {
-  return hasQuality(weapon, 'bacle') || r.kind === 'misfire';
+/** LDB 60 l.50 ; LDB 14 l.34 */
+export function casseSurMaladresse(weapon: Weapon, r: OupsResolved, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return hasQuality(weapon, 'bacle', cat) || r.kind === 'misfire';
 }
 
-/**
- * LE DÉ de la Sauvegarde Solide d'une lame que le Piège-lame BRISE (`LDB 62 l.280` : « à moins qu'elle
- * ne possède l'Atout Incassable » ; `LDB 60 l.30` nomme justement la Lame piégée comme la source de
- * cassure instantanée contre laquelle Solide sauve). MÊME lecture, MÊME forme que la grappe d'une
- * Maladresse : une seule écriture de la sauvegarde d'un objet. `[]` = aucun dé à jouer.
- */
-export function desDeBrisDeLame(porteur: Combatant, weapon: Weapon): DemandeDeCasse[] {
-  const indice = seuilSolide(porteur, weapon);
+/** LDB 60 l.30 ; LDB 62 l.280 */
+export function desDeBrisDeLame(porteur: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): DemandeDeCasse[] {
+  const indice = seuilSolide(porteur, weapon, cat);
   return indice == null ? [] : [deSolide('piege-a-lame-solide', indice, weapon.label)];
 }

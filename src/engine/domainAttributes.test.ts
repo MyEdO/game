@@ -25,12 +25,12 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { evaluateMissile } from './magic';
-import { hasCondition, stacks, addCondition } from './conditions';
+import { hasCondition, stacks } from './conditions';
 import { runPureFlowLines } from '../noyau/combat/flowEval';
 import { applyTriggeredEffects } from '../noyau/triggeredEffects';
 import type { Get } from '../noyau/flowTypes';
 import { desDuTest, desEnSuite } from './dice.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { texteDe } from './journal.testkit';
 
 type DomaineDeTest = NonNullable<LivreDeTest['domains.json']>[number];
@@ -59,8 +59,13 @@ const chant = {
   desc: 'Annulation du malus par le chant témoin.',
 } as const;
 
+const sourceArmure = { book: 'livre-de-base', page: 300 } as const;
 const CATALOGUE = catalogueDeTest({
   ...LIVRE_D_INCANTATION,
+  'weaponGroups.json': [
+    { id: 'mailles', type: 'weaponGroups', label: 'Mailles', kind: 'armour', material: 'metal', couche: 2, source: sourceArmure },
+    { id: 'cuir-souple', type: 'weaponGroups', label: 'Cuir souple', kind: 'armour', material: 'leather', couche: 0, source: sourceArmure },
+  ],
   'domains.json': [
     {
       id: 'feu', type: 'domains', label: 'Domaine du Feu',
@@ -165,13 +170,30 @@ describe('hasArcaneTalent', () => {
 describe('Métal / Cieux / Ombres — mitigation des Projectiles (LDB 48 l.399/106/588)', () => {
   it('Métal : ignore les PA métalliques ET les ajoute en Dégâts', () => {
     const t = mk({ items: [mail(3), leather(1)], armour: { tete: 0, brasG: 0, brasD: 0, corps: 4, jambeG: 0, jambeD: 0 } as Combatant['armour'] });
-    expect(metalAPAt(t, 'corps')).toBe(3);
+    expect(metalAPAt(t, 'corps', CATALOGUE)).toBe(3);
     const mods = domainMissileMods(t, { domainId: { id: 'metal' } }, 'corps', 4, CATALOGUE);
     expect(mods).toEqual({ apIgnored: 3, bonusDamage: 3 });
   });
   it('Cieux : ignore les PA métalliques, sans bonus', () => {
     const t = mk({ items: [mail(3)], armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 } as Combatant['armour'] });
     expect(domainMissileMods(t, { domainId: { id: 'cieux' } }, 'corps', 3, CATALOGUE)).toEqual({ apIgnored: 3, bonusDamage: 0 });
+  });
+  it('Cieux : lit la matière de la pièce portée dans le catalogue reçu (LDB 48 l.106)', () => {
+    const groupe = {
+      id: 'groupe-armure-prive', type: 'weaponGroups', label: 'Groupe privé', kind: 'armour', couche: 1, source: sourceArmure,
+    } as const;
+    const a = catalogueDeTest({ ...CATALOGUE, 'weaponGroups.json': [{ ...groupe, material: 'metal' }] });
+    const b = catalogueDeTest({ ...CATALOGUE, 'weaponGroups.json': [{ ...groupe, material: 'leather' }] });
+    const porteur = combattantDeTest({
+      items: [{
+        uid: 'piece-de-test', label: 'Pièce de test', kind: 'armor', subType: groupe.id, pa: 3, locs: ['corps'],
+        enc: 0, equipped: true, qualities: [],
+      }],
+    });
+    const sort = { domainId: { id: 'cieux' } };
+    expect(domainMissileMods(porteur, sort, 'corps', 3, a)).toEqual({ apIgnored: 3, bonusDamage: 0 });
+    expect(domainMissileMods(porteur, sort, 'corps', 3, b)).toEqual({ apIgnored: 0, bonusDamage: 0 });
+    expect(domainMissileMods(porteur, sort, 'corps', 3, a)).toEqual({ apIgnored: 3, bonusDamage: 0 });
   });
   it('Ombres : ignore tous les PA non magiques — seuls les PA d’un effet actif (apAll) tiennent', () => {
     const t = mk({
@@ -227,9 +249,10 @@ describe('Riders « à la touche » data-driven (Feu / Lumière / Mort / Vie) �
   });
   it('Vie : purge Exténué/Hémorragique des vivants ; +BFM ignore BE/PA aux Morts-vivants', () => {
     const w = mk({ id: 'w', kind: 'heros' }); // BFM 4
-    const ally = mk({ id: 'a', kind: 'heros' });
-    addCondition(ally, 'extenue', 2);
-    addCondition(ally, 'hemorragique', 3);
+    const ally = mk({
+      id: 'a', kind: 'heros',
+      conditions: [{ id: 'extenue', value: 2 }, { id: 'hemorragique', value: 3 }],
+    });
     applyDomain(w, ally, 'vie');
     expect(stacks(ally, 'extenue')).toBe(0);
     expect(stacks(ally, 'hemorragique')).toBe(0);

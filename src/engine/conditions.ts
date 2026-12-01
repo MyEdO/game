@@ -991,8 +991,8 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   c.activeEffects = c.activeEffects.filter((e) => !pred(e));
   dropExpiredGrantedTraits(c, removed); // traits accordés (op grantTrait) retirés avec leur effet
   dropExpiredGrantedResources(c, removed); // Chance/Destin accordés (gainResource) non dépensés
-  dropExpiredGrantedWeapons(c, removed); // armes invoquées/naturelles accordées : loadout recomposé
-  if (dropExpiredGrantedMutations(c, removed)) recomputeLoadout(c); // mutation TEMPORISÉE (op rollMutation) détachée → loadout recomposé
+  dropExpiredGrantedWeapons(c, removed, cat); // armes invoquées/naturelles accordées : loadout recomposé
+  if (dropExpiredGrantedMutations(c, removed)) recomputeLoadout(c, cat); // mutation TEMPORISÉE (op rollMutation) détachée → loadout recomposé
   restoreSuppressedPsych(c, removed); // Traits psy suspendus (Baume, LDB 43 l.70) restitués
   dropExpiredGrantedPsych(c, removed); // Traits psy accordés (op grantPsychTrait à durée) retirés APRÈS la restitution : un Trait échu pendant une suspension n'est pas rendu
   // États PORTÉS par l'effet (#1695) : ils partent au MÊME geste. IDEMPOTENTE. La réconciliation est

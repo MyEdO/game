@@ -11,7 +11,7 @@
 import type { Weapon, QualityInstance, ArmourBypass, ModLine } from '../types';
 import type { QualityId } from './ids';
 import type { QualityDef } from './types';
-import type { QualityCapabilities } from '../../data';
+import type { QualityCapabilities } from '../../data/schemas/defs/qualities';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { groupeDeLArme, qualityInstance } from '../../data/schemas/catalogue/objets';

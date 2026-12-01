@@ -1,43 +1,26 @@
-/**
- * POUSSÉE d'un engin de siège CREWÉ (ADE II 8 l.256/258 : la baliste/le bélier sont « dotés de roues
- * pour se déplacer sur le champ de bataille » — RAW muet sur un Test ou une vitesse chiffrée). Décision de
- * design (#156, Lot 2) : mouvement SIMPLE (aucun jet), effort collectif de l'Équipe — le CHEF de pièce
- * pousse, l'ENGIN et TOUS les servants du poste (`ShipPoste.crewIds`) translatent du MÊME delta (formation
- * rigide), exactement comme `avancerLeNavire` (`shipManeuver.ts`) déplace une coque + son équipage. Distance
- * plafonnée à une valeur MAISON éditable (`rule('engin-de-siege-vitesse-de-poussee')`, engine/policy.ts).
- *
- * Module FEUILLE (aucune dépendance combatFlow/combatSlice) : mute les combattants, l'appelant (store)
- * re-set `battle` + émet SCENE_DIRTY — MÊME convention que `mount.ts`.
- */
+/** ADE II 08 l.233, l.251, l.253, l.256, l.258 */
 import type { Combatant, ShipPoste, Weapon } from '../engine/types';
-import { groupeDeSiege } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { groupeDeSiege } from '../data/schemas/catalogue/objets';
 import type { BattleState } from './etat';
 import { mannedPosteWeapon } from '../engine/items';
 import { warMachineCrewRequired, warMachineCrewPenalty } from '../engine/warMachineCrew';
 import { exposedCrew } from '../engine/shipCritical';
 import { footprintN, footprintTiles } from './monde/footprint';
 import { moveEnv } from './monde/combatGeometry';
-import { rule } from '../engine/policy';
 import { reachable, tileKey, tileFromKey } from './monde/path';
 import { isWalkable, type Scene } from './monde/scene';
 import { planifierTranslationFormation, posteDeLaBataille } from './monde/shipPostes';
 
-/** L'arme dérivée d'un poste est-elle un engin de siège MOBILE (ADE II 8) : Groupe d'engins de siège
- *  (`groupeDeSiege`) portant la Qualité `equipe` (l.233 — l'Équipe requise, réutilisée comme seuil de
- *  poussée). Un poste NAVAL (bordée de navire, MDG 12) n'a jamais cette combinaison → jamais poussable
- *  ici — la coque, elle, avance par `avancerLeNavire` (cap + Manœuvre), mécanisme DISTINCT jamais mêlé à
- *  celui-ci. PUR. */
-export function isPushableEngine(w: Pick<Weapon, 'subType' | 'qualities'>): boolean {
-  return groupeDeSiege(w.subType) && warMachineCrewRequired(w) > 0;
+/** ADE II 08 l.233, l.256, l.258 */
+export function isPushableEngine(w: Pick<Weapon, 'subType' | 'qualities'>, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return groupeDeSiege(w.subType, cat) && warMachineCrewRequired(w, cat) > 0;
 }
 
-/** L'arme d'un poste servi est-elle une machine de guerre de MÊLÉE (ADE II 8 l.233 — « Toutes les
- *  machines de guerre... utilisent... Projectiles [Machine de guerre], à l'exception du bélier, qui
- *  utilise Force ») : la SEULE de ce type est le bélier, dérivé du type d'arme + de la Qualité `equipe`,
- *  aucun id en dur. #210 : c'est cette pièce (pas le chef qui la sert) qui doit être adjacente pour
- *  frapper. PUR. */
-export function isMeleeWarMachine(w: Pick<Weapon, 'type' | 'qualities'>): boolean {
-  return w.type === 'melee' && warMachineCrewRequired(w) > 0;
+/** ADE II 08 l.233 ; #210 */
+export function isMeleeWarMachine(w: Pick<Weapon, 'type' | 'qualities'>, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return w.type === 'melee' && warMachineCrewRequired(w, cat) > 0;
 }
 
 /** La COQUE/l'affût portant la pièce de MÊLÉE que sert `actor` (#210) : l'adjacence/allonge d'une pièce
@@ -45,49 +28,47 @@ export function isMeleeWarMachine(w: Pick<Weapon, 'type' | 'qualities'>): boolea
  *  sert — le chef reste le testeur/déclencheur, sa position propre ne donne plus la portée. `undefined`
  *  si `actor` ne sert aucune pièce, ou si la pièce servie est à DISTANCE (baliste/canon : géométrie du
  *  chef inchangée, cf. `firedAttackBlock`/`firedWeapon`). KIND-AGNOSTIQUE (aucun id d'arme en dur). PUR. */
-export function meleeWarMachineHullOf(actor: Combatant, combatants: Combatant[]): Combatant | undefined {
+export function meleeWarMachineHullOf(actor: Combatant, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
   const poste = actor.mannedPoste;
   // `poste.item.kind` PORTE déjà le type d'arme (melee/ranged) — filtrer ICI évite de dériver l'arme
   // complète (`mannedPosteWeapon`) pour CHAQUE poste à distance (bordée navale, artillerie) sur CHAQUE
   // calcul de distance : cette dérivation n'est due qu'aux pièces de mêlée, jamais aux autres.
   if (!poste || poste.item.kind !== 'melee') return undefined;
-  const w = mannedPosteWeapon(actor, poste);
-  if (!w || !isMeleeWarMachine(w)) return undefined;
+  const w = mannedPosteWeapon(actor, poste, cat);
+  if (!w || !isMeleeWarMachine(w, cat)) return undefined;
   return posteDeLaBataille(poste.item.uid, combatants)?.porteur;
 }
 
 /** ADE II 08 l.233, l.258. */
-export function pushEligible(active: Combatant): boolean {
+export function pushEligible(active: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   const poste = active.mannedPoste;
   if (!poste || poste.crewIds?.[0] !== active.id) return false;
-  const w = mannedPosteWeapon(active, poste);
-  return !!w && isPushableEngine(w);
+  const w = mannedPosteWeapon(active, poste, cat);
+  return !!w && isPushableEngine(w, cat);
 }
 
 /** ADE II 08 l.233. */
-export function pushCrewOk(poste: ShipPoste, weapon: Weapon, combatants: Combatant[]): boolean {
-  const required = warMachineCrewRequired(weapon);
+export function pushCrewOk(poste: ShipPoste, weapon: Weapon, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
+  const required = warMachineCrewRequired(weapon, cat);
   if (required <= 0) return true;
   const crew = (poste.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c);
   return !warMachineCrewPenalty(exposedCrew(crew).length, required).unusable;
 }
 
-/** Portée de poussée PLAFONNÉE (cases) — PARALLÈLE à `mountMovement` (noyau/mount.ts:154-158), sémantique
- *  DISTINCTE : un engin poussé n'emprunte PAS le Mouvement du chef, seulement la valeur maison éditable
- *  (ADE II 8 l.258 : roues, aucune vitesse chiffrée). N'altère PAS `mountMovement`. PUR. */
-export function pushMovement(): number {
-  return Number(rule('engin-de-siege-vitesse-de-poussee'));
+/** ADE II 08 l.256, l.258 ; #156 */
+export function pushMovement(cat: Catalogue = catalogueDuProcessus()): number {
+  return regle('engin-de-siege-vitesse-de-poussee', cat);
 }
 
 /** État de la case « Pousser » de la console — SOURCE UNIQUE du gate d'affordance, découplée du reste
  *  des conditions de surface (Action dispo / Sonné / Brisé, qui vivent dans `CombatConsole`).
  *  `show` = `active` est chef d'un engin poussable RÉSOLU (arme + affût présents) ; `undercrew` = visible mais
  *  Équipe sous la moitié requise → bouton DÉSACTIVÉ (parité tir sous-effectif, `firedAttackBlock`). PUR. */
-export function pushSlot(active: Combatant, combatants: Combatant[]): { show: boolean; undercrew: boolean } {
-  const poste = pushEligible(active) ? active.mannedPoste : undefined;
-  const w = poste ? mannedPosteWeapon(active, poste) : undefined;
+export function pushSlot(active: Combatant, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): { show: boolean; undercrew: boolean } {
+  const poste = pushEligible(active, cat) ? active.mannedPoste : undefined;
+  const w = poste ? mannedPosteWeapon(active, poste, cat) : undefined;
   const show = !!poste && !!w && !!posteDeLaBataille(poste.item.uid, combatants);
-  return { show, undercrew: show && !pushCrewOk(poste!, w!, combatants) };
+  return { show, undercrew: show && !pushCrewOk(poste!, w!, combatants, cat) };
 }
 
 /** L'empreinte N×N de `hull` ancrée en (x,y) tient-elle (praticable, hors `blocked`) ? Réplique locale de
@@ -108,7 +89,7 @@ function hullFootFits(scene: Scene, x: number, y: number, n: number, blocked: Se
  * bloquerait sa PROPRE case de départ (`occupied` ne connaît que le CHEF, jamais l'engin qu'il pousse) et
  * aucune poussée ne serait jamais possible dès que `footprintN(hull) > 1`. PUR (lit `battle`, ne mute rien).
  */
-export function pushReachable(battle: BattleState, scene: Scene, active: Combatant, hull: Combatant): Map<string, number> {
+export function pushReachable(battle: BattleState, scene: Scene, active: Combatant, hull: Combatant, cat: Catalogue = catalogueDuProcessus()): Map<string, number> {
   if (!active.pos || !hull.pos) return new Map();
   const origin = active.pos;
   const crewIds = new Set(active.mannedPoste?.crewIds ?? []);
@@ -120,7 +101,7 @@ export function pushReachable(battle: BattleState, scene: Scene, active: Combata
   }
   const delta = { x: hull.pos.x - active.pos.x, y: hull.pos.y - active.pos.y };
   const n = footprintN(hull);
-  const raw = reachable(scene, active.pos, pushMovement(), { blocked, foot: 1 });
+  const raw = reachable(scene, active.pos, pushMovement(cat), { blocked, foot: 1 });
   const out = new Map<string, number>();
   for (const [k, d] of raw) {
     const { x, y } = tileFromKey(k);

@@ -1,36 +1,4 @@
-/**
- * Attributs de Domaine (LDB 48 — intros des 8 Couleurs, L14) : l'effet PASSIF dont bénéficie
- * tout Sort « issu du Domaine » (subType du sort — application STRICTE : les Arcanes communs,
- * sans subType, n'en bénéficient pas ; le chapitre 47 ne les rattache pas au Domaine du lanceur).
- *
- * Citations (48 - Magie des Couleurs.md) :
- *  - LDB 48 l.11  : « Chaque fois que vous lancez avec succès un Sort du Domaine de la Bête, vous
- *    pouvez aussi gagner le Trait de créature Peur 1 pour les 1d10 prochains Rounds. »
- *  - LDB 48 l.106 : « Les Sorts infligeant des Dégâts ignorent les PA des armures en métal, et se
- *    dirigent vers toutes les autres cibles dans les 2 mètres, à l'exception de ceux possédant le
- *    Talent Magie des Arcanes (Cieux), infligeant un nombre de Dégâts égal à votre BFM […]. »
- *  - LDB 48 l.203 : « Vous pouvez infliger +1 État Enflammé à quiconque ciblé […] à moins qu'il ne
- *    possède le Talent Magie des Arcanes (Feu). Chaque État Enflammé situé à une distance en
- *    mètres égale à votre BFM ajoute +10 aux tentatives de Focalisation ou d'Incantation… »
- *  - LDB 48 l.302 : « Vous pouvez infliger un État Aveuglé aux cibles […] sauf Talent (Lumière).
- *    Si une cible possède Démoniaque ou Mort-vivant, les Sorts infligent une frappe supplémentaire
- *    de BInt Dégâts qui ignore le Bonus d'Endurance et les PA. »
- *  - LDB 48 l.399 : « Les Sorts infligeant des Dégâts ignorent les PA des armures métalliques, et
- *    infligent un bonus de Dégâts égal au nombre de PA de l'armure métallique portée à la
- *    Localisation frappée. »
- *  - LDB 48 l.501 : « Vous pouvez assigner +1 État Exténué à chaque cible vivante affectée […].
- *    Une cible peut n'avoir qu'un seul État Exténué gagné de cette façon à la fois. »
- *  - LDB 48 l.588 : « les Sorts lancés depuis le Domaine des Ombres ignorent tous les PA non
- *    magiques. »
- *  - LDB 48 l.690 : « +10 pour Incanter ou Focaliser dans un environnement rural […] les créatures
- *    vivantes ciblées se voient retirer tous les États Exténué et Hémorragique, après que tous les
- *    autres effets ont été appliqués […] les Morts-vivants subissent +BFM Dégâts ignorant BE+PA. »
- *
- * Choix jeu-sans-MJ (documentés) : les « vous pouvez » offensifs (Feu/Lumière/Mort) ne sont
- * appliqués qu'aux cibles ADVERSES (un lanceur rationnel n'enflamme pas ses alliés) ; le +10
- * « environnement rural » de la Vie n'est pas câblé (pas de classification de scène) ; l'armure
- * PLATE d'un statblock (matière inconnue) compte comme NON-métal et NON-magique.
- */
+/** LDB 48 l.11, l.106, l.203, l.302, l.399, l.501, l.588, l.690 */
 import type { FabriqueDId } from './fabriqueDId';
 import type { Combatant, HitLocation } from './types';
 import type { TriggeredEffect } from './flowCore';
@@ -70,7 +38,7 @@ export function domainMissileMods(
 ): { apIgnored: number; bonusDamage: number } {
   const missile = entreeDe('domains', spell.domainId?.id, cat)?.missile;
   if (!missile) return { apIgnored: 0, bonusDamage: 0 };
-  const ignored = bypassedAP(target, loc, missile.bypass, totalAP);
+  const ignored = bypassedAP(target, loc, missile.bypass, totalAP, cat);
   return { apIgnored: ignored, bonusDamage: missile.bonusFromBypass ? ignored : 0 };
 }
 

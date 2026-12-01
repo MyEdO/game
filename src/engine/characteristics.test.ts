@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { effectiveChar, volatileCharLines } from './characteristics';
+import { effectiveArmourAt, effectiveChar, volatileCharLines } from './characteristics';
 import { testValue } from './skills';
 import { passiveCharSum, avecSequelles, type SequelleNeuve } from './trauma';
 import { RULE_REF } from './ruleRefs';
@@ -31,6 +31,19 @@ const CAT = catalogueDeTest({
     cn: null, range: null, target: null, duration: null,
     desc: 'Prière de test.', source: { book: 'livre-de-base', page: 1 },
   })),
+});
+
+// LDB 85 l.39
+it('compte les PA du trait privé selon le catalogue reçu', () => {
+  const trait = {
+    id: 'peau-du-banc', type: 'traits', label: 'Peau du banc', source: { book: 'livre-de-base', page: 338 },
+  } as const;
+  const a = catalogueDeTest({ 'traits.json': [{ ...trait, parLocalisation: true }] });
+  const b = catalogueDeTest({ 'traits.json': [trait] });
+  const porteur = mk([], 40, { traits: [{ id: trait.id, value: 3 }] });
+  expect(effectiveArmourAt(porteur, 'corps', a)).toBe(3);
+  expect(effectiveArmourAt(porteur, 'corps', b)).toBe(0);
+  expect(effectiveArmourAt(porteur, 'corps', a)).toBe(3);
 });
 
 describe('effectiveChar — pools de non-cumul (LDB 46 l.119, LDB 40 l.19) ; le reste se somme (LDB 14 l.95)', () => {
