@@ -15,6 +15,8 @@ import { toBrass, type Money } from '../engine/money';
 import { fenetreDuJeu } from './combatAuto';
 import { activeExposureSeverity, nuitDispenseeParPleinAir } from './combatFlow';
 import { couchagesDeLaNuit, noteDAubergeCouverte, restCost, toitDeLaNuit, type CouchageDeLaNuit, type ToitDeLaNuit } from './restFlow';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
 import { totalDesBourses } from './bourseFlow';
@@ -66,13 +68,14 @@ function choix(s: Jeu, h: Combatant, axe: AxeDe<'repos'>): ChoixDeRepos {
 }
 
 /** La nuit à régler, `null` hors de la fenêtre du repos. PUR. */
-export function reposEnVue(s: Jeu): ReposEnVue | null {
+export function reposEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): ReposEnVue | null {
   const p = s.pendingRest;
   if (!p || fenetreDuJeu(s)?.cle !== 'repos') return null;
   const severite = activeExposureSeverity(() => s);
   const abrite = exposureShelterFromTent(s.party);
   const expositions = exposureTestCount(severite, abrite);
-  const cout = restCost(p, s.party);
+  const cat = catalogueDu(s);
+  const cout = restCost(p, s.party, cat);
   const nom = (id: string) => nomDuLieu(s.worldMap, id);
   return {
     lieu: 'nom' in p.lieu ? { nom: p.lieu.nom } : { route: { ...p.lieu.route, deNom: nom(p.lieu.route.de), versNom: nom(p.lieu.route.vers) } },
@@ -96,6 +99,6 @@ export function reposEnVue(s: Jeu): ReposEnVue | null {
         ],
       };
     }),
-    note: toBrass(cout) > 0 ? { cout, bourse: totalDesBourses(s.party), couverte: noteDAubergeCouverte(s) } : null,
+    note: toBrass(cout) > 0 ? { cout, bourse: totalDesBourses(s.party), couverte: noteDAubergeCouverte(s, cat) } : null,
   };
 }

@@ -1,0 +1,225 @@
+import { describe, expect, it } from 'vitest';
+import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { groupeDeLArme } from '../data/schemas/catalogue/objets';
+import { defenseModifiers } from '../engine/combat';
+import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
+import { refDeRegle } from '../engine/reglesChiffrees';
+import { hasQuality } from '../engine/qualities/dispatch';
+import type { Main, ModLine, SkillInstance, Weapon } from '../engine/types';
+import { testScene } from '../scenes/test-fixture';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { seedBattleRng } from './battleRng';
+import { MELEE } from './combatDeTest.testkit';
+import { openAttackCascade } from './combatFlow';
+import { initialNet, type BattleState } from './etat';
+import { fenetreDeDefense } from './fenetreDeDefense';
+import { armeDefensiveAUneMain, gabaritDObjet, profilDArmeDuGabarit } from './index';
+
+const regle = refDeRegle('main-secondaire');
+const ligneDeMainSecondaire = (lignes: ModLine[]) =>
+  lignes.find((ligne) => ligne.ref?.category === regle.category && ligne.ref.id === regle.id)?.value;
+
+const competences: SkillInstance[] = ['base', 'parade'].map((spec) => ({
+  id: 'corps-a-corps', spec, characteristic: 'capacite-de-combat', advances: 12,
+}));
+
+function profil(id: string, cat: Catalogue): Weapon {
+  const gabarit = gabaritDObjet(id, undefined, undefined, cat);
+  expect(gabarit, id).not.toBeNull();
+  return profilDArmeDuGabarit(gabarit!, cat);
+}
+
+function cataloguesDeParade() {
+  const repli = catalogueDuBanc();
+  const documents = bibliothequeDe(repli);
+  const groupes = collectionDuCatalogue('weaponGroups', repli);
+  const B = catalogueDeTest({ ...documents, 'weaponGroups.json': groupes });
+  const defensive = entreeDe('weaponGroups', 'parade', B)!.qualities!.find((qualite) => qualite.id === 'defensive')!;
+  const A = catalogueDeTest({
+    ...documents,
+    'weaponGroups.json': groupes.map((groupe) =>
+      groupe.id === 'base' ? { ...groupe, qualities: [...(groupe.qualities ?? []), defensive] } : groupe),
+  });
+  const arme = profil('arme-simple', B);
+  return { A, B, documents, arme, repli };
+}
+
+function avecLeRepli<T>(repli: Catalogue, jouer: () => T, lireLeCatalogueActuel?: () => Catalogue): T {
+  const avant = catalogueBranche();
+  brancherLeCatalogue(() => repli);
+  try {
+    expect(catalogueBranche()).toBe(repli);
+    return jouer();
+  } finally {
+    brancherLeCatalogue(lireLeCatalogueActuel ?? (avant ? () => avant : null));
+  }
+}
+
+function ouvrirLaDefense(banc: Banc, arme: Weapon): void {
+  seedBattleRng(7);
+  const ennemi = combattantDeTest({
+    id: 'e', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x: 1, y: 0 },
+    engagedWith: [], weapons: [{ ...MELEE, uid: 'attaque', hand: 'main' }],
+  });
+  const armes: Weapon[] = [
+    { ...arme, uid: 'principale', hand: 'main' },
+    { ...arme, uid: 'secondaire', hand: 'secondaire' },
+  ];
+  const heros = combattantDeTest({
+    id: 'h', kind: 'heros', pos: { x: 0, y: 0 }, engagedWith: [], weapons: armes,
+    characteristics: { 'capacite-de-combat': 45 }, skills: competences,
+  });
+  const battle: BattleState = {
+    combatants: [ennemi, heros], order: [ennemi.id, heros.id], baseOrder: [ennemi.id, heros.id],
+    turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
+    movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
+  };
+  banc.abandonner();
+  banc.setState({
+    battle, mode: 'battle', scene: testScene(), pendingDefense: null, pendingAttack: null, pendingCascade: null,
+    net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} },
+  });
+  const g = banc.getState;
+  openAttackCascade(g, banc.setState, {
+    attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'attaque',
+  }, 'Attaque', 'action/attaquer');
+  g().jetLancer('attaque');
+  g().jetValider('attaque');
+  expect(g().pendingDefense?.defenderId).toBe(heros.id);
+  g().jetRegler('defense', 'reaction', 'parade');
+}
+
+// LDB 62 l.151 ; LDB 10 l.50
+describe('Parade sous le catalogue de sa partie', () => {
+  it.each([
+    ['griffes-de-poing', 1, true],
+    ['poing-de-fer', 1, true],
+    ['hallebarde', 2, false],
+    ['epee-batarde', 2, false],
+  ] as const)('le profil public de %s est Défensif et porte %s main(s)', (id, mains, attendu) => {
+    const cat = catalogueDuBanc();
+    const arme = profil(id, cat);
+    expect(arme.hands).toBe(mains);
+    expect(groupeDeLArme(arme)).not.toBe('parade');
+    expect(hasQuality(arme, 'defensive', cat)).toBe(true);
+    expect(armeDefensiveAUneMain(arme, cat)).toBe(attendu);
+  });
+
+  it('applique et retire la qualité héritée du même profil dans la fenêtre, au dé et dans la ligne du résultat', () => {
+    const { A, B, arme, repli } = cataloguesDeParade();
+    const banc = ouvrirLeBanc({ catalogue: A });
+    expect(arme.hands).toBe(1);
+    expect(groupeDeLArme(arme)).toBe('base');
+    expect(arme.qualities?.some((q) => q.id === 'defensive') ?? false).toBe(false);
+    expect(hasQuality(arme, 'defensive', repli)).toBe(false);
+
+    const cibles = avecLeRepli(repli, () => {
+      const parcours: { cat: Catalogue; main: Main; malus?: number }[] = [
+        { cat: A, main: 'secondaire' },
+        { cat: B, main: 'secondaire', malus: -20 },
+        { cat: A, main: 'secondaire' },
+        { cat: B, main: 'main' },
+      ];
+      return parcours.map(({ cat, main, malus }) => {
+        banc.recomposer(cat);
+        ouvrirLaDefense(banc, arme);
+        const g = banc.getState;
+        expect(g().catalogue).toBe(cat);
+        expect(catalogueBranche()).toBe(repli);
+        expect(catalogueBranche()).not.toBe(g().catalogue);
+        expect(armeDefensiveAUneMain(arme, cat)).toBe(cat === A);
+
+        const uid = main === 'main' ? 'principale' : 'secondaire';
+        g().jetRegler('defense', 'armeDeParade', uid);
+        expect(g().pendingDefense).toMatchObject({ mode: 'parade', parryWeaponUid: uid });
+        const fenetre = fenetreDeDefense(g())!;
+        expect(fenetre.parade).toMatchObject({ uid, hand: main });
+        const avant = fenetre.jet!;
+        expect(ligneDeMainSecondaire([...avant.mods, ...(avant.difficultyParts ?? [])]), 'ligne avant le dé').toBe(malus);
+        expect(fenetre.reaction?.options.find((option) => option.valeur === 'parade')?.cible).toBe(avant.target);
+
+        g().jetLancer('defense');
+        const pd = g().pendingDefense!;
+        expect(pd.def?.target, 'cible du dé').toBe(avant.target);
+        const resultat = pd.result!.defenderDetail!;
+        expect(resultat.target).toBe(avant.target);
+        expect(ligneDeMainSecondaire([...(resultat.mods ?? []), ...(resultat.difficultyParts ?? [])]), 'ligne après le dé').toBe(malus);
+        expect(catalogueBranche()).toBe(repli);
+        return avant.target;
+      });
+    }, () => banc.getState().catalogue);
+    const [exemptee, penalisee, deNouveauExemptee] = cibles;
+    expect(penalisee).toBe(exemptee - 20);
+    expect(deNouveauExemptee).toBe(exemptee);
+  });
+
+  it('évite de lire la rangée sous un catalogue partiel pour la main principale, sans arme ou si la Parade est exempte', () => {
+    const { A, arme } = cataloguesDeParade();
+    const cat = catalogueDeTest({ ...bibliothequeDe(A), 'regles.json': [] });
+    const porteur = combattantDeTest({ skills: competences });
+    avecLeRepli(cat, () => {
+      const secondaire = { ...arme, hand: 'secondaire' } as const;
+      expect(entreeDe('regles', 'main-secondaire', cat)).toBeUndefined();
+      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', [], { ...arme, hand: 'main' }, cat))).toBeUndefined();
+      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', [], undefined, cat))).toBeUndefined();
+      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', [], secondaire, cat))).toBeUndefined();
+    });
+  });
+
+  it('maintient la ligne sans Parade ou avec une arme Défensive à deux mains', () => {
+    const { A, B, arme } = cataloguesDeParade();
+    const secondaire = { ...arme, hand: 'secondaire' } as const;
+    const hallebarde = { ...profil('hallebarde', A), hand: 'secondaire' } as const;
+    const sansParade = combattantDeTest({ skills: competences.filter((skill) => skill.spec !== 'parade') });
+    const avecParade = combattantDeTest({ skills: competences });
+    avecLeRepli(B, () => {
+      expect(ligneDeMainSecondaire(defenseModifiers(sansParade, 'parade', [], secondaire, A))).toBe(-20);
+      expect(ligneDeMainSecondaire(defenseModifiers(avecParade, 'parade', [], hallebarde, A))).toBe(-20);
+    });
+  });
+
+  it('lit la spécialisation du porteur dans le document des compétences de son catalogue', () => {
+    const { A, arme } = cataloguesDeParade();
+    const cat = catalogueDeTest({
+      ...bibliothequeDe(A),
+      'skills.json': collectionDuCatalogue('skills', A).map((skill) =>
+        skill.id === 'corps-a-corps' ? { ...skill, specsSource: undefined } : skill),
+    });
+    const porteur = combattantDeTest({ skills: competences });
+    const secondaire = { ...arme, hand: 'secondaire' } as const;
+    avecLeRepli(A, () => {
+      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', [], secondaire, A))).toBeUndefined();
+      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', [], secondaire, cat))).toBe(-20);
+    });
+  });
+
+  it('lit la rangée chiffrée et la capacité du talent Ambidextre dans le catalogue passé', () => {
+    const { B, documents, arme } = cataloguesDeParade();
+    const fiche = entreeDe('regles', 'main-secondaire', B)!;
+    const rangee = fiche.rangees!.find((r) => r.id === 'main-secondaire')!;
+    const catChiffre = catalogueDeTest({
+      ...documents,
+      'regles.json': collectionDuCatalogue('regles', B).map((def) =>
+        def.id === fiche.id
+          ? { ...fiche, rangees: [{ id: rangee.id, label: rangee.label, famille: rangee.famille, valeur: -15 }] }
+          : def),
+    });
+    const repli = catalogueDeTest({
+      ...documents,
+      'talents.json': collectionDuCatalogue('talents', B).map((talent) =>
+        talent.id === 'ambidextre' ? { ...talent, combat: undefined } : talent),
+    });
+    const secondaire = { ...arme, hand: 'secondaire' } as const;
+    const porteur = combattantDeTest();
+    const ambidextre = (times: number) => combattantDeTest({ talents: [{ talentId: 'ambidextre', times }] });
+    avecLeRepli(repli, () => {
+      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', [], secondaire, B))).toBe(-20);
+      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', [], secondaire, catChiffre))).toBe(-15);
+      expect(ligneDeMainSecondaire(defenseModifiers(ambidextre(1), 'parade', [], secondaire, B))).toBe(-10);
+      expect(ligneDeMainSecondaire(defenseModifiers(ambidextre(2), 'parade', [], secondaire, B))).toBeUndefined();
+      expect(ligneDeMainSecondaire(defenseModifiers(ambidextre(1), 'parade', [], secondaire, repli))).toBe(-20);
+    });
+  });
+});

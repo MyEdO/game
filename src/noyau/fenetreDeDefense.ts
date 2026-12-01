@@ -6,6 +6,8 @@
  * qui lit la partie sans écran.
  */
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { catalogueDu } from '../engine/catalogueDu';
 import type { Combatant, Weapon } from '../engine/types';
 import { porteurParId } from './monde/combatants';
 import { avantageDiffere, spendableAdvantage } from './combat/advantagePool';
@@ -67,7 +69,7 @@ export interface FenetreDeDefense {
 const libelleDeParade = (w: Weapon): string => (w.hand === 'secondaire' ? t('defense.secondaire', { arme: w.label }) : w.label);
 
 /** La fenêtre de la Défense en attente (`pendingDefense`), `null` sans Défense. PUR. */
-export function fenetreDeDefense(s: Jeu): FenetreDeDefense | null {
+export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreDeDefense | null {
   const pd = s.pendingDefense;
   if (!pd) return null;
   const attaquant: Combatant | undefined = porteurParId(s, pd.attackerId);
@@ -81,11 +83,12 @@ export function fenetreDeDefense(s: Jeu): FenetreDeDefense | null {
   const parade = parryWeaponOf(defenseur, pd);
   const ouvert = (m: 'parade' | 'esquive') => !pd.modes || pd.modes.includes(m);
   const dodgeMods = defenseDodgeMods(s, defenseur);
+  const cat = catalogueDu(s);
   // Le jet du mode `mode`, sa Compétence sociale posée comme le réglage `defense.reaction` la pose.
   const ligneDu = (mode: DefenseMode) => ligneDeDefense(defenseur, {
     mode, parryWeapon: parade, vsWeapon: pd.weapon, dodgeMods,
     socialBase: defenseSubOf(defenseur, mode === pd.mode ? pd : { ...pd, mode, substituteSkillId: social?.skillId })?.base,
-  });
+  }, cat);
   const reactions: ChoixDeReaction['options'] = [
     ...(['parade', 'esquive'] as const).filter(ouvert).map((m) => ({ valeur: m, libelle: DEFENSE_LABEL[m], cible: ligneDu(m).target })),
     ...(social ? [{ valeur: 'social' as const, libelle: social.libelle, cible: ligneDu('social').target }] : []),

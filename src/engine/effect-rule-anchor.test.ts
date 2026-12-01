@@ -147,7 +147,6 @@ const BASELINE: string[] = [
   'noyau/combatEffects.ts | e.ops | { idNeuf: env.get().forgerUnId, rng: battleRng(), resolveTrapping }', // ops d'un Souffle de zone (effet de scène)
   'noyau/combatFlow.ts | ops | contexte', // ops d'une Blessure critique en combat (`appliquerLesOpsDuCritique` : application et prévision)
   'noyau/combatFlow.ts | outcome.ops | { idNeuf, rng: battleRng() }', // ops de l'issue d'une manœuvre
-  'noyau/medicFlow.ts | penalty | { idNeuf: get().forgerUnId, rng: battleRng(), now, defaultUntilTime: now + d10(battleRng()) * 24 * 60 }', // pénalité posée par un soin raté
   'noyau/seaVoyageFlow.ts | p.scaldOps | { idNeuf: get().forgerUnId, rng: battleRng(), now: get().gameTime }', // brûlure de vapeur (scaldOps) d'une pièce de machine
   'noyau/travelFlow.ts | r.entry.occupantOps | { idNeuf: get().forgerUnId, rng: battleRng() }', // ops subies par l'occupant d'une rencontre de voyage
   'noyau/travelPostes.ts | [op] | { idNeuf: get().forgerUnId, rng: battleRng() }', // Exténué du Test de résistance de traversée (État : ancré par son condId)

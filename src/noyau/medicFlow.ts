@@ -28,7 +28,7 @@ import { addCondition, COND, faitsDesPoses, hasCondition, releaseConditionLocks 
 import { entreeDeFait } from '../engine/faits';
 import { isHealable } from '../engine/healing';
 import { removeSurgicalTrauma, recoverDisabledLimb } from '../engine/trauma';
-import { fromBrass, toBrass, toMoney, type Money } from '../engine/money';
+import { fromBrass, toBrass, toMoney } from '../engine/money';
 import { t } from '../i18n';
 import { distributeCredit, payFromGroup } from './bourseFlow';
 import { touchActors } from './combatOrParty';
@@ -50,12 +50,12 @@ import {
   type MedicNpc,
   type MedicState,
 } from './acteDeSoin';
-import { flowStakeRef } from '../data';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { PendingHeal } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
-import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables } from './tablesPosees';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ChoixDesFenetres, CorpsDesChoix } from './choixDesFenetres';
@@ -123,7 +123,9 @@ function appliquerLaPasse(get: Get, set: Set): void {
   const avant = comptePorteursDeSuite(get());
   if (!recovery) { // LDB 10 l.184
     const avantLaPasse = instantaneAvantLeCoup(patient);
-    for (const f of faitsDesPoses(patient, ['hemorragique'], () => addCondition(patient, 'hemorragique'))) log.push(entreeDeFait(patient, f));
+    const { catalogue } = get();
+    const poserHemorragie = () => addCondition(patient, COND.hemorragique, 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, catalogue);
+    for (const f of faitsDesPoses(patient, [COND.hemorragique], poserHemorragie)) log.push(entreeDeFait(patient, f));
     const plaie = patient.traumas?.find((x) => x.uid === sg.traumaUid);
     perdreDesBlessures(get, set, patient, harm, plaie?.location ?? 'corps', log, avantLaPasse); // #5173 c.7261759180 Q2
   }
@@ -170,13 +172,16 @@ function poursuivreLOperation(get: Get, set: Set): void {
     log.push(...recLog.map((l) => ligneDeTexte(l)));
     // `defaultUntilTime` : la même échéance à toutes les ops sans durée propre.
     if (penalty.length) {
-      const now = get().gameTime;
-      log.push(...applyOps(patient, penalty, { idNeuf: get().forgerUnId, rng: battleRng(), now, defaultUntilTime: now + d10(battleRng()) * 24 * 60 }));
+      const { gameTime: now, forgerUnId: idNeuf, catalogue } = get();
+      log.push(...applyOps(patient, penalty, {
+        idNeuf, rng: battleRng(), now, defaultUntilTime: now + d10(battleRng()) * 24 * 60, catalogue,
+        source: { kind: 'regle', id: 'blessures-critiques' },
+      }));
     }
     return finishPlayerAction(get, set, log, 'soin');
   }
   if (sg.traumaUid) log.push(...removeSurgicalTrauma(patient, sg.traumaUid).map((l) => ligneDeTexte(l)));
-  log.push(...releaseConditionLocks(patient, 'surgery')); // LDB 18
+  log.push(...releaseConditionLocks(patient, 'surgery', get().catalogue)); // LDB 18
   finishPlayerAction(get, set, log, 'soin');
   openContractionCascade(get, set, patient, 'infection-mineure', 'accessible', t('medic.afterSurgery'));
 }
@@ -205,13 +210,13 @@ function abandonnerLOperation(get: Get, set: Set): void {
   fermerLOperation(get, set);
 }
 
-/** L'opération que le brouillon `p` arme, son tarif débité par payeur (`debits`). */
-function operationArmee(s: Pick<Jeu, 'party' | 'compagnies'>, p: PendingHeal, kind: ActeOperatoire, debits: Record<string, Money> | null): NonNullable<MedicState['surgery']> {
-  const drCible = cibleDeLOperation(s, p, kind);
+/** L'opération que le brouillon `p` arme. */
+function operationArmee(s: Pick<JeuDuNoyau, 'party' | 'compagnies' | 'catalogue'>, p: PendingHeal, kind: ActeOperatoire): NonNullable<MedicState['surgery']> {
+  const drCible = cibleDeLOperation(s, p, kind, s.catalogue);
   return {
     kind, difficulty: p.difficulty, healerId: p.healerId, healerName: p.healerName, skill: p.skillValue, support: p.support,
-    intBonus: p.intBonus, ...(p.plaie ? { traumaUid: p.plaie } : {}), drCible, cumDR: 0, ...(debits ? { debits } : {}),
-    stake: flowStakeRef(HEAL_STAKE[kind], { values: { drCible } }),
+    intBonus: p.intBonus, ...(p.plaie ? { traumaUid: p.plaie } : {}), drCible, cumDR: 0,
+    stake: stakeRef('flux', HEAL_STAKE[kind], { values: { drCible } }, s.catalogue),
   };
 }
 
@@ -222,17 +227,20 @@ function operationArmee(s: Pick<Jeu, 'party' | 'compagnies'>, p: PendingHeal, ki
  * sa passe à la place du brouillon. Rend `true` quand le jet du soin reste à tirer.
  */
 export function lancerLActeDeSoin(get: Get, set: Set, p: PendingHeal): boolean {
-  const refus = refusDeLActeALInfirmerie(get(), p.mode);
+  const etat = get();
+  const refus = refusDeLActeALInfirmerie(etat, p.mode);
   if (refus) {
     refuserGesteDuSiege(get, set, refus);
     return false;
   }
-  const m = garanti(get().medic, p.mode, 'infirmerie du lancer');
-  const reprise = m.surgery?.kind === p.mode;
+  const m = garanti(etat.medic, p.mode, 'infirmerie du lancer');
+  const reprise = m.surgery?.kind === p.mode ? m.surgery : undefined;
+  const nouvelle = !reprise && estOperation(p.mode) ? operationArmee(etat, p, p.mode) : undefined;
   const cout = reprise ? undefined : m.npc?.acts.find((a) => a.act === p.mode)?.cost;
   const debits = cout ? payFromGroup(get, set, toMoney(cout), { motif: 'soins', ...(m.patientId ? { beneficiaires: { [m.patientId]: toMoney(cout) } } : {}) }, m.npc?.portee) : null;
-  if (!estOperation(p.mode)) return true;
-  const medic = { ...garanti(get().medic, p.mode, 'infirmerie du lancer'), surgery: reprise ? m.surgery : operationArmee(get(), p, p.mode, debits) };
+  const surgery = reprise ?? (nouvelle && (debits ? { ...nouvelle, debits } : nouvelle));
+  if (!surgery) return true;
+  const medic = { ...garanti(get().medic, p.mode, 'infirmerie du lancer'), surgery };
   set({ medic, pendingHeal: null, pendingSurgery: passeDeLOperation({ ...get(), medic }) });
   return false;
 }

@@ -631,6 +631,13 @@ describe('les concepts de VALEUR sont reconnus à leur noyau (contrats positifs)
     expect(classerValeur('prix', ['prix'], { dataset: 'merchants.json', champ: 'offres', poses: new Set(['billet-de-route']) })).toMatchObject({ concept: 'billet-de-route', statut: 'cible' });
   });
 
+  it('un service à `prix` n’est ni une offre d’auberge ni un billet hors de leur pose (MyEdO/game#5468)', () => {
+    const service = { id: 'offrir', label: 'Offrir', prix: {} };
+    expect(classement(service, 'actions', PAQUET_DE_TEST), 'la clé `prix` seule ne nomme aucun concept.').toBeNull();
+    expect(classement({ prix: {} }, 'choices', PAQUET_DE_TEST)).toBeNull();
+    expect(classerValeur('id,prix,source', ['id', 'prix', 'source'], { dataset: PAQUET_DE_TEST, champ: 'offres', poses: new Set(['offre-d-auberge']) })).toMatchObject({ concept: 'offre-d-auberge', statut: 'cible' });
+  });
+
   it('une clé RÉSERVÉE encore homonyme ne force aucun concept (`count`, `cost`, `skill`)', () => {
     expect(classement({ count: 2, id: 'x' }, 'trappings')).toBeNull();
     expect(classement({ cost: 3, weightEnc: 1 }, 'install')).toBeNull();

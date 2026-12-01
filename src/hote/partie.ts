@@ -7,7 +7,7 @@
  * `partieDeTest.ts`, que ce module n'importe pas (#4836).
  */
 import {
-  chargerLaSave, creerPartie, etatInitialDuJeu, preferenceDef, refusDesSurcharges, valeurDEntree,
+  campaignStart, chargerLaSave, creerPartie, etatInitialDuJeu, preferenceDef, refusDesSurcharges, valeurDEntree,
   type Cadence, type EntreesDeLaPartie, type EtatDeJeu, type FabriqueDId, type LancementDeScenario, type IdDePreference, type PrefValue, type Jeton, type Partie, type Programme, type ResultatDeLAppel, type RuleValue, type SaveGame, type SujetDuJet,
 } from '../noyau/index';
 import { composerLeJeu } from './catalogue';
@@ -124,12 +124,14 @@ export interface PartieOuverte extends PartieAuGroupe {
  *  format du contenu de son projet et la succession d'un patron mort. Son catalogue est la bibliothèque sous les règles
  *  des entrées (`composerLeJeu`). Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
  *  numérotés à partir de `premierJeton`. */
-export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat: EtatDeJeu = etatInitialDuJeu()): PartieAuGroupe {
+export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat?: Partial<EtatDeJeu>): PartieAuGroupe {
   const { tailleDuGroupe, formatDuContenu, successionDuPatron } = jeu;
   valider(Number.isInteger(tailleDuGroupe) && tailleDuGroupe >= 1, `taille du groupe non entière ou nulle : ${tailleDuGroupe}`);
-  const partie = creerPartie({ ...etat, tailleDuGroupe, formatDuContenu, successionDuPatron }, {
+  const catalogue = composerLeJeu(entrees.regles);
+  const initial = etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue));
+  const partie = creerPartie({ ...initial, ...etat, tailleDuGroupe, formatDuContenu, successionDuPatron }, {
     graine: entrees.graine,
-    catalogue: composerLeJeu(entrees.regles),
+    catalogue,
     cadence: entrees.cadence,
     desFixes: entrees.desFixes,
     persisterLeHeros,

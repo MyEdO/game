@@ -1,7 +1,9 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import {
   buildSeaPlan, portRepairVessel, installerLAmelioration, runSeaDay, continueSeaDayAfterCascade,
@@ -1369,6 +1371,45 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     expect(brouillard.mods).toEqual([{ label: 'Brouillard', value: -2, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
   });
 
+  it('le repérage lit la coque hostile et la désignée dans le catalogue du voyage', () => {
+    const ship = { crew: 1, manoeuvre: 0, lengthM: 6, capacity: 1, oars: { m: 2, crew: 1 }, traits: [] };
+    const hostile = { ...vehiculeDuLivreDeTest('hostile-du-reperage'), ship };
+    const repli = { ...vehiculeDuLivreDeTest('allie-du-reperage'), ship };
+    const designee = vehiculeDuLivreDeTest('cogue');
+    const catA = catalogueDeTest({
+      'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du repérage', abbr: 'VIG', language: 'VF', folder: null }],
+      'vehicles.json': [hostile, repli, { ...designee, ship }],
+    });
+    const catB = catalogueDeTest({ ...catA, 'vehicles.json': [hostile, repli, designee] });
+    const scene = avecRencontres({ ...emptyScene('ls-abordage', 17, 10), metresPerTile: 1 }, [{
+      id: 'enc-abordage', enemies: [
+        { vehicule: { id: repli.id }, side: 'allie', pos: { x: 3, y: 5 } },
+        { vehicule: { id: designee.id }, side: 'allie', navireDeCampagne: true, pos: { x: 2, y: 5 } },
+        { vehicule: { id: hostile.id }, pos: { x: 13, y: 5 } },
+      ],
+    }]);
+    for (const catalogue of [catA, catB, catA]) {
+      freshAmbush(abordageMap, scene);
+      set({ vessel: {
+        ...get().vessel!,
+        meteosImposees: [{ label: 'Brouillard du banc', jusqua: get().gameTime + MINUTES_PER_DAY, meteo: { visibilite: { id: 'brouillard' } } }],
+      } });
+      const plan = buildSeaPlan(get, 'r1', 'A', 'B', abordageMap.routes[0], { cadence: 'jourParJour' })!;
+      set({ travelPlan: { ...plan, kmDone: 280 } });
+      const getDuVoyage = () => ({ ...get(), catalogue });
+      const progression: CascadeStep = {
+        id: 'equipage-progression', kind: 'equipage-progression', label: fixtureText('Progression'),
+        result: { roll: 30, target: 40, sl: 1, success: true },
+      };
+      const sortie = applierDe('equipage-progression')!(getDuVoyage, set, progression, undefined, { steps: [], index: 0 });
+      const vigie = sortie?.insert?.find((st) => st.kind === 'equipage-embuscade');
+      expect(vigie).toBeDefined();
+      expect(vigie!.meta?.aggregateDRMods ?? []).toEqual(catalogue === catA
+        ? [{ label: 'Brouillard', value: -2, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]
+        : []);
+    }
+  });
+
   it('sans coque hostile authorée, l’ancrage de route ne devient pas une distance de repérage', () => {
     const degage = jourDAbordageAvecVisibilite('degage');
     expect(jourDAbordageAvecVisibilite('brouillard')).toEqual(degage);
@@ -1883,10 +1924,8 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
   });
 
   describe('#4058 — le frais pourrit (règle `mer-vivres-frais-peremption-jours`, MDG 14 l.238)', () => {
-    afterEach(() => resetRule('mer-vivres-frais-peremption-jours'));
-
     it('le voyage rapide ne mange pas un lot qui pourrit en route : l’équipage passe aux biscuits', () => {
-      setRule('mer-vivres-frais-peremption-jours', 3);
+      banc.recomposer(catalogueDuBanc({ 'mer-vivres-frais-peremption-jours': 3 }));
       // Frais embarqué la veille : pourri au 3e jour de la traversée (jour 2 depuis le départ).
       set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: [
         ...lotsDeCale({ [FRAIS]: 100 }, get().gameTime - 24 * 60), ...cale({ [BISCUITS]: 100 }),
@@ -1900,7 +1939,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     });
 
     it('en mer, le frais pourri sort de la cale au passage de l’horloge, journal à l’appui', () => {
-      setRule('mer-vivres-frais-peremption-jours', 3);
+      banc.recomposer(catalogueDuBanc({ 'mer-vivres-frais-peremption-jours': 3 }));
       set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [FRAIS]: 200, [PRESERVEE]: 10, [BISCUITS]: 10 }) } });
       get().partirEnVoyage('r1', 'mer', { fast: true });
       driveFast();
@@ -1911,7 +1950,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     });
 
     it('à quai, la durée suit la règle : posée à 1 jour, le frais de la veille est jeté, la préservée et les biscuits restent', () => {
-      setRule('mer-vivres-frais-peremption-jours', 1);
+      banc.recomposer(catalogueDuBanc({ 'mer-vivres-frais-peremption-jours': 1 }));
       set({ vessel: { ...get().vessel!, provisions: cale({ [FRAIS]: 12, [PRESERVEE]: 5, [BISCUITS]: 7 }) }, journal: [] });
       get().avancerLeTemps(24 * 60);
       expect(quantitesDeCale(get().vessel!.provisions)).toEqual({ [PRESERVEE]: 5, [BISCUITS]: 7 });
@@ -1984,7 +2023,6 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
   });
 
   describe('#4453 — à bord en mer, un Personnage mange à la cale (arbitrage 2026-11-22 ; MDG 14 l.238 ; LDB 18 l.342)', () => {
-    afterEach(() => resetRule('mer-vivres-frais-peremption-jours'));
     const rations = (n: number) => Array.from({ length: n }, () => itemFromTrappingById('ration', idsDeTest)!);
     const sacs = () => get().party.map(rationCount);
     const regimes = () => get().party.map((h) => h.regimeDeBord?.joursSansVivreFrais);
@@ -2041,7 +2079,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     });
 
     it('un vivre frais de la cale remet à zéro le compte des jours sans vivre frais', () => {
-      setRule('mer-vivres-frais-peremption-jours', 30);
+      banc.recomposer(catalogueDuBanc({ 'mer-vivres-frais-peremption-jours': 30 }));
       set({
         party: get().party.map((h) => ({ ...h, items: rations(5), regimeDeBord: { joursSansVivreFrais: 12, joursDeSoupe: 3 } })),
         vessel: { ...get().vessel!, ...benign, provisions: cale({ [FRAIS]: 500 }) },
@@ -2095,7 +2133,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     // 54 frais : l'équipage (15) en mange les jours 0 à 2, les héros (3) les jours 1 à 3, le soir pour l'un, après minuit
     // pour les autres ; ensuite les biscuits. Sur N jours, chacun compte N − 3 jours sans frais, quelle que soit la cadence.
     it.each(['rapide', 'jourParJour'] as const)('la cadence (%s) ne change ni le vivre mangé ni le compte des jours sans frais', (cadence) => {
-      setRule('mer-vivres-frais-peremption-jours', 30);
+      banc.recomposer(catalogueDuBanc({ 'mer-vivres-frais-peremption-jours': 30 }));
       const debut = get().gameTime;
       set({
         party: get().party.map((h) => ({ ...h, items: rations(5), regimeDeBord: { joursSansVivreFrais: 0, joursDeSoupe: 0 } })),
@@ -3766,7 +3804,7 @@ describe('Exposition en mer — les pénalités subies s’échoient à 24 h, ja
   it('la règle ÉDITABLE `exposition-dissipation-heures` gouverne AUSSI le répit de MER (48 h ⇒ échéance à 48 h)', () => {
     // Le chemin de mer portait 24 h EN DUR : régler la règle sur 48 h laissait la mer court-circuiter le
     // réglage du joueur. Une seule règle pour les deux répits (camp `restFlow` ET jour de mer).
-    setRule('exposition-dissipation-heures', 48);
+    banc.recomposer(catalogueDuBanc({ 'exposition-dissipation-heures': 48 }));
     seedBattleRng(3);
     const t0 = get().gameTime;
     seaDay('glaciale');
@@ -3776,7 +3814,6 @@ describe('Exposition en mer — les pénalités subies s’échoient à 24 h, ja
     expect(echeances.length).toBeGreaterThan(0);
     for (const u of echeances) expect(u).toBeGreaterThanOrEqual(t0 + 48 * 60);
   });
-  afterEach(() => resetRule('exposition-dissipation-heures'));
 });
 
 /**
@@ -4805,7 +4842,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       runSeaDay(get, set);
     };
     const porteurs = () => get().party.filter((h) => (h.diseases ?? []).some((d) => d.id === MALADIE));
-    const titreDeMaladie = t('eff.titreDeMaladie', { disease: MALADIE });
+    const titreDeMaladie = t('eff.titreDeMaladie', { disease: 'Blessure Purulente' });
 
     it('[inflictDisease, exposureNight] : la maladie et le Test passent avant le jour, qui se dénoue une fois', () => {
       set({ worldMap: perilMap([{ type: 'inflictDisease', disease: MALADIE }, { type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }]) } as never);
@@ -4894,7 +4931,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
 
   describe('péril d’auteur à maladie en jour par jour, le jour tenu au slot : la carte de maladie se montre (#4075)', () => {
     const MALADIE = 'blessure-purulente';
-    const titreDeMaladie = t('eff.titreDeMaladie', { disease: MALADIE });
+    const titreDeMaladie = t('eff.titreDeMaladie', { disease: 'Blessure Purulente' });
     const scene = (id: string) => { const s = emptyScene('scene-test', 2, 2); s.id = id; s.label = id; return s; };
     /** Le jour de mer au slot, son péril d'auteur en tête. */
     const jourAuSlot = (effects: NonNullable<WorldMap['routes'][number]['perils']>[number]['effects']) => {

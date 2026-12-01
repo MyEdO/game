@@ -966,6 +966,7 @@ export function pasteEntity(scene: Scene, autres: IdsDesAutresScenes, data: Scen
 /** La géométrie de l'éditeur : une vue où l'on marche et l'empreinte de flottaison des plans de navire ; et les ids
  *  d'entité des autres scènes du projet, que les copies ne reprennent pas. */
 export interface ContexteDesCopies {
+  catalogue: Catalogue;
   autres: IdsDesAutresScenes;
   vue?: Scene;
   flottaison?: (entite: SceneEntity) => readonly Pt[] | undefined;
@@ -978,7 +979,7 @@ function placerDesCopies(scene: Scene, modele: SceneEntity, nombre: number, cont
   const z = modele.z ?? 0;
   const mpt = sceneMetresPerTile(scene);
   const flottaison = contexte.flottaison?.(modele);
-  const navire = flottaison !== undefined || (isMerScene(scene) && estUneCoqueNavale(modele));
+  const navire = flottaison !== undefined || (isMerScene(scene) && estUneCoqueNavale(modele, contexte.catalogue));
   const carte = navire ? scene : (contexte.vue ?? scene);
   const empreinte = flottaison ?? entiteFootTiles(modele, mpt);
   const decalages = empreinte.map((t) => ({ x: t.x - modele.pos.x, y: t.y - modele.pos.y }));
@@ -1181,12 +1182,12 @@ function sansDesignationDuNavire(rencontre: EncounterDef, entityId?: string): En
 }
 
 /** Patche la rencontre `id`. Une nouvelle désignation valide remplace celle d'avant. #4227 */
-export function patchEncounter(scene: Scene, id: string, patch: Partial<EncounterDef>): Scene {
+export function patchEncounter(scene: Scene, id: string, patch: Partial<EncounterDef>, cat: Catalogue): Scene {
   return { ...scene, encounters: scene.encounters.map((avant) => {
     if (avant.id !== id) return avant;
     const apres = champs(avant, patch);
     if (avant.members === apres.members || !apres.members?.some((m) => m.navireDeCampagne !== undefined)) return apres;
-    const eligible = (m: EncounterMember) => m.side === 'allie' && estUneCoqueNavale(scene.entities.find((e) => e.id === m.entityId.id));
+    const eligible = (m: EncounterMember) => m.side === 'allie' && estUneCoqueNavale(scene.entities.find((e) => e.id === m.entityId.id), cat);
     const dejaDesignes = new Set(avant.members?.filter((m) => m.navireDeCampagne && eligible(m)).map((m) => m.entityId.id));
     const designe = apres.members.find((m) => m.navireDeCampagne && !dejaDesignes.has(m.entityId.id) && eligible(m));
     const members = apres.members.map((m) => m.navireDeCampagne === undefined
@@ -1284,7 +1285,7 @@ export function sceneAvecLEntite(scene: Scene, avant: SceneEntity, apres: SceneE
   const patch = patchEntre(avant, apres);
   let ecrite: Scene;
   try {
-    ecrite = editEntity(scene, avant.id, patch);
+    ecrite = editEntity(scene, avant.id, patch, cat);
   } catch (e) {
     if (e instanceof TypeNonNomme) return { ok: false, refus: { regle: e.message } };
     throw e;
@@ -1633,7 +1634,7 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
   dialogue: { ...deLaScene({ creer: addDialogue, renommer: renameDialogue, retirer: removeDialogue, renommerElement: elementDuDialogueRenomme, refusDeRenommer: refusDIdentifierDansLeDialogue }), ecrire: remplace('dialogue') },
   rencontre: {
     ...deLaScene({
-      ecrire: (scene: Scene, avant: EncounterDef, apres: EncounterDef) => ({ ok: true, valeur: patchEncounter(scene, avant.id, patchEntre(avant, apres)) }),
+      ecrire: (scene: Scene, avant: EncounterDef, apres: EncounterDef, cat: Catalogue) => ({ ok: true, valeur: patchEncounter(scene, avant.id, patchEntre(avant, apres), cat) }),
       creer: addEncounter,
       retirer: removeEncounter,
     }),
@@ -1844,11 +1845,11 @@ export function removeMember(scene: Scene, encId: string, entityId: string): Sce
 }
 
 /** Patche le contexte de rencontre d'un membre (camp/monture/chevauche). */
-export function patchMember(scene: Scene, encId: string, entityId: string, patch: Partial<EncounterMember>): Scene {
+export function patchMember(scene: Scene, encId: string, entityId: string, patch: Partial<EncounterMember>, cat: Catalogue): Scene {
   const rencontre = scene.encounters.find((e) => e.id === encId);
   if (!rencontre) return scene;
   const members = (rencontre.members ?? []).map((m) => m.entityId.id === entityId ? { ...m, ...patch } : m);
-  return patchEncounter(scene, encId, { members });
+  return patchEncounter(scene, encId, { members }, cat);
 }
 
 /** Outil « combat » : POSE une entité-personnage de combat (cachée par défaut) à p bornée à la zone jouable
@@ -2153,7 +2154,7 @@ function normaliserLaPose(scene: Scene): Scene {
  *  (`PORTEURS_DU_TYPE`) : un porteur avant, aucun après → `TypeNonNomme`, qui nomme l'entité. Une
  *  entité déjà sans type reçoit tout patch ; sa faute est dite par `validateScene`. Un patch qui
  *  nomme `id` ou `kind` → `IdentiteNonPatchable`. */
-export function editEntity(scene: Scene, id: string, patch: Partial<SceneEntity>): Scene {
+export function editEntity(scene: Scene, id: string, patch: Partial<SceneEntity>, cat?: Catalogue): Scene {
   const identite = Object.keys(patch).filter((cle) => cle === 'id' || cle === 'kind');
   if (identite.length) throw new IdentiteNonPatchable(identite);
   const avant = scene.entities.find((e) => e.id === id);
@@ -2161,7 +2162,8 @@ export function editEntity(scene: Scene, id: string, patch: Partial<SceneEntity>
   const apres = patchee.entities.find((e) => e.id === id);
   const absence = avant && apres && !typeNonNomme(avant) ? typeNonNomme(apres) : undefined;
   if (absence) throw new TypeNonNomme(absence);
-  const perdSaCoqueNavale = estUneCoqueNavale(avant) && !estUneCoqueNavale(apres);
+  const catalogue = avant?.vehicule?.id === apres?.vehicule?.id ? undefined : (cat ?? catalogueDuProcessus());
+  const perdSaCoqueNavale = catalogue && estUneCoqueNavale(avant, catalogue) && !estUneCoqueNavale(apres, catalogue);
   return normaliserLaPose(perdSaCoqueNavale
     ? { ...patchee, encounters: patchee.encounters.map((r) => sansDesignationDuNavire(r, id)) }
     : patchee);

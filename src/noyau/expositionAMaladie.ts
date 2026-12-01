@@ -1,5 +1,5 @@
-import { contractionDue, diseaseDefs, diseaseHasCapability, maladieDeclaree, type Disease } from '../engine/disease';
-import { rule } from '../engine/policy';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { contractionDue, diseaseHasCapability, maladieDeclaree, type Disease } from '../engine/disease';
 import type { ContagionSpec } from './contagion';
 import type { Get, Set } from './flowTypes';
 import type { PorteurABord } from './shipCrew';
@@ -38,8 +38,8 @@ export const cleDeMaladieDeVoyage = (porteurId: string, maladieId: string): stri
 
 /** EDOC 09 l.21 */
 export function incubationPendantLeVoyage(get: Get): InclureIncubation | undefined {
-  const plan = get().travelPlan;
-  if (!plan?.diseasesAtStart || plan.river || plan.sea || !rule('voyage-etapes')) return undefined;
+  const { travelPlan: plan, catalogue } = get();
+  if (!plan?.diseasesAtStart || plan.river || plan.sea || !regle('voyage-etapes', catalogue)) return undefined;
   const auDepart = new Set(plan.diseasesAtStart);
   return (porteurId, maladieId) => auDepart.has(cleDeMaladieDeVoyage(porteurId, maladieId));
 }
@@ -67,6 +67,7 @@ function releverLesSources(
   precedentes: readonly PhaseObservee[],
   debut: number,
   inclureIncubation: InclureIncubation | undefined,
+  cat: Catalogue,
 ) {
   const presentes = new Map(groupes.flatMap((groupe) => groupe.map(({ id, porteur }) => [id, porteur] as const)));
   const observations = new Map(precedentes.map((source) => [cleDeMaladieDeVoyage(source.porteurId, source.maladieId), source]));
@@ -77,7 +78,7 @@ function releverLesSources(
   for (const [porteurId, porteur] of presentes) {
     for (const maladie of porteur.diseases ?? []) {
       const { id: maladieId, phase, minutesLeft, durationMinutes, infectedMinutes = 0 } = maladie;
-      if (!diseaseHasCapability(maladie, 'contagious') || !peutExposer(phase, porteurId, maladieId)) continue;
+      if (!diseaseHasCapability(maladie, 'contagious', cat) || !peutExposer(phase, porteurId, maladieId)) continue;
       const cle = cleDeMaladieDeVoyage(porteurId, maladieId);
       const origine = origineDeLaPhase(observations.get(cle), maladie, debut);
       sources.set(cle, { porteurId, maladieId, origine, phase, minutesLeft, durationMinutes, infectedMinutes });
@@ -87,12 +88,12 @@ function releverLesSources(
 }
 
 /** LDB 20 l.12-13, l.206 */
-function periodeContagieuse(maladie: Disease, origine: number, debut: number, fin: number): Intervalle {
+function periodeContagieuse(maladie: Disease, origine: number, debut: number, fin: number, cat: Catalogue): Intervalle {
   const declaree = maladieDeclaree(maladie);
   const debutContagieux = declaree ? origine : origine + maladie.minutesLeft;
   const duree = declaree ? maladie.minutesLeft : maladie.durationMinutes;
   const attendLeCycle = maladie.endTestPending || maladie.persistDifficulty
-    || diseaseHasCapability(maladie, 'persistentActive') || diseaseDefs()[maladie.id]?.dureeAuFrais;
+    || diseaseHasCapability(maladie, 'persistentActive', cat) || entreeDe('maladies', maladie.id, cat)?.dureeAuFrais;
   return { debut: Math.max(debut, debutContagieux), fin: attendLeCycle ? fin : Math.min(fin, debutContagieux + duree) };
 }
 
@@ -101,6 +102,7 @@ function intervallesParPorteur(
   sources: ReadonlyMap<string, PhaseObservee>,
   debut: number,
   fin: number,
+  cat: Catalogue,
 ) {
   const porteurs = new Map<string, Map<string, Intervalle[]>>();
   for (const groupe of groupes) {
@@ -108,7 +110,7 @@ function intervallesParPorteur(
       for (const maladie of source.porteur.diseases ?? []) {
         const phase = sources.get(cleDeMaladieDeVoyage(source.id, maladie.id));
         if (!phase) continue;
-        const intervalle = periodeContagieuse(maladie, phase.origine, debut, fin);
+        const intervalle = periodeContagieuse(maladie, phase.origine, debut, fin, cat);
         if (intervalle.debut >= intervalle.fin) continue;
         for (const cible of groupe) {
           if (cible.id === source.id || !contractionDue(cible.porteur, maladie.id)) continue;
@@ -182,13 +184,13 @@ function preparerLePasDExposition(
   aLHeure: boolean,
 ): { minutes: number; tests: ContagionSpec[] } {
   if (minutes <= 0) return { minutes: 0, tests: [] };
-  const { gameTime: debut, etatDeContagion: precedent } = get();
+  const { gameTime: debut, etatDeContagion: precedent, catalogue } = get();
   const finMax = debut + minutes;
-  const active = rule('maladie-mode') !== 'off';
+  const active = regle('maladie-mode', catalogue) !== 'off';
   const ensemble = active ? groupes : [];
-  const phases = releverLesSources(ensemble, active ? precedent.sources : [], debut, inclureIncubation);
+  const phases = releverLesSources(ensemble, active ? precedent.sources : [], debut, inclureIncubation, catalogue);
   const contacts: ContactExpose[] = [];
-  for (const [porteurId, maladies] of intervallesParPorteur(ensemble, phases, debut, finMax)) {
+  for (const [porteurId, maladies] of intervallesParPorteur(ensemble, phases, debut, finMax, catalogue)) {
     for (const [maladieId, intervalles] of maladies) contacts.push({
       porteurId, maladieId, intervalles: joindreLesIntervalles(intervalles),
       precedente: precedent.fenetres.find((e) => e.porteurId === porteurId && e.maladieId === maladieId && e.fin === debut),
@@ -203,7 +205,7 @@ function preparerLePasDExposition(
     if (bilan.nombre > 0) tests.push({
       porteurId,
       diseaseName: maladieId,
-      difficulty: diseaseDefs()[maladieId]?.contractDifficulty ?? 'accessible',
+      difficulty: entreeDe('maladies', maladieId, catalogue)?.contractDifficulty ?? 'accessible',
       nombre: bilan.nombre,
     });
     if (bilan.fin === fin) fenetres.push({ porteurId, maladieId, fin, prochaineHeure: bilan.prochaineHeure });
