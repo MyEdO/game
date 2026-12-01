@@ -13,6 +13,7 @@ import { jouerDesGestes } from './outils';
 import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 import { bonus, effectiveChar } from '../../../../src/engine/characteristics';
 import { contractDisease } from '../../../../src/engine/disease';
+import { limiteDeCritiques } from '../../../../src/engine/conditions';
 import { t } from '../../../../src/i18n';
 import { DESIGNATIONS, reserveDuHeros } from '../../../../src/noyau';
 
@@ -350,18 +351,23 @@ describe('le soin de l’hospice', () => {
     } finally { e.session.partie.fermer(); }
   });
 
-  it('opéré, le héros séjourne une semaine à l’hospice, où les sœurs arrêtent l’Hémorragie que l’opération lui laisse', () => {
+  it('opéré, le héros est soigné entre deux passes, la sœur n’abandonne qu’au seuil des Blessures critiques, et il séjourne une semaine à l’hospice', () => {
     const { e, id } = aLHospice(2, 3);
     try {
-      e.heros(id)!.c.traumas = [{ uid: 'plaie', id: 'plaie', label: 'Plaie', location: 'corps', needsSurgery: true } as never];
+      const h = e.heros(id)!.c;
+      h.wounds.current = h.wounds.max;
+      h.traumas = [{ uid: 'plaie', id: 'plaie', label: 'Plaie', location: 'corps', needsSurgery: true } as never];
       expect(confierALHospice(e, id, 'chirurgie')).toBeNull();
-      expect(1000 - couronnes(e.roster)).toBe(TARIFS_DE_L_HOSPICE.chirurgie[2]);
+      const opere = e.heros(id)!.c;
+      expect(opere.dead).toBeFalsy();
+      expect(e.journal.join(' '), 'la sœur arrête l’Hémorragie entre deux passes').toMatch(/Hémorragique stoppé/);
+      expect(opere.traumas?.some((x) => x.needsSurgery), 'l’opération abandonnée').toBe(true);
+      expect(opere.criticalWounds ?? 0, 'au seuil des Blessures critiques (LDB 18 l.34)').toBeGreaterThanOrEqual(limiteDeCritiques(opere));
+      const soinsEntreLesPasses = (1000 - couronnes(e.roster) - TARIFS_DE_L_HOSPICE.chirurgie[2]!) / TARIFS_DE_L_HOSPICE.hemorragie[2]!;
+      expect(Number.isInteger(soinsEntreLesPasses) && soinsEntreLesPasses > 0, 'l’opération, puis chaque soin entre deux passes à son tarif').toBe(true);
       expect(lieu(e, id)?.scene.id).toBe(ID_DE_L_HOSPICE);
       expect(e.heros(id)!.sejour).toEqual({ ou: 'temple', reste: SEMAINE_DE_REPOS, total: SEMAINE_DE_REPOS });
-      expect(e.heros(id)!.c.conditions.some((x) => x.id === 'hemorragique')).toBe(true);
-      expect(refusDeLHospice(e, e.heros(id)!, 'hemorragie')).toBeNull();
-      expect(confierALHospice(e, id, 'hemorragie')).toBeNull();
-      expect(e.heros(id)!.sejour?.reste).toBe(SEMAINE_DE_REPOS);
+      expect(refusDeLHospice(e, e.heros(id)!, 'chirurgie'), 'le héros en séjour se fait réopérer').toBeNull();
     } finally { e.session.partie.fermer(); }
   });
 

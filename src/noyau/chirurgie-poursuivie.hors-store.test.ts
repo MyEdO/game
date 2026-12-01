@@ -6,7 +6,8 @@ import { t } from '../i18n';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { avecSequelles, dechirureFractureFicheId, traumaById } from '../engine/trauma';
-import { hasCondition, inDeathCondition } from '../engine/conditions';
+import { addCondition, hasCondition, inDeathCondition, raisonVerrouEtat } from '../engine/conditions';
+import { raisonDeModeDeSoin } from '../engine/healing';
 import { setRule, resetRule } from '../engine/policy';
 import { TIME_COST } from '../engine/timeCost';
 import { ligneDeTexte } from '../engine/journal';
@@ -100,6 +101,17 @@ describe('#5470 — entre deux passes, les actes immédiats sans perdre le cumul
     draineCascade(s);
     expect(s().medic?.surgery, 'la cible atteinte clôt l’opération').toBeUndefined();
     expect(lePatient().traumas?.some((x) => x.needsSurgery), 'la Fracture opérée').toBe(false);
+  });
+});
+
+describe('#5470 — une Hémorragie que seule la Chirurgie lève (LDB 18)', () => {
+  it('ne s’offre pas au soin, qui dit son verrou', () => {
+    const p = patient(12);
+    addCondition(p, 'hemorragique');
+    const bleed = p.conditions.find((x) => x.id === 'hemorragique')!;
+    bleed.unlockBy = 'surgery';
+    expect(raisonDeModeDeSoin(p, 'hemorragie')).toBe(raisonVerrouEtat(bleed, p));
+    expect(raisonDeModeDeSoin(p, 'hemorragie')).not.toBeNull();
   });
 });
 

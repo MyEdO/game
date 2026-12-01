@@ -67,7 +67,7 @@ export { currentSeason } from '../engine/travelStages';
 export { dailyWaterLitres } from '../engine/seaWeather';
 export { isEngagedWith } from '../engine/engagement';
 export { makeRNG, type RNG } from '../engine/dice';
-export { isConditionLocked, isOutOfAction, raisonVerrouEtat, refusDeDetermination } from '../engine/conditions';
+export { COND, hasCondition, isConditionLocked, isOutOfAction, limiteDeCritiques, raisonVerrouEtat, refusDeDetermination } from '../engine/conditions';
 export { modeleDe } from '../engine/modeleDeProgression';
 export { casesDuNiveau } from '../engine/casesDeCarriere';
 export { spellCost, talentOuvre } from '../engine/grimoire';
@@ -616,6 +616,6 @@ export {
 } from './persistance/bibliotheque';
 export { ProjetRefuse, documentDeProjet, lieuDuGroupe, nomDuPoi, placeServices, type ProjectDoc } from './worldMap';
 export { refusDeConsommer } from './consumableFlow';
-export { brouillonTenu, estOperation, refusDuPatient } from './acteDeSoin';
+export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient } from './acteDeSoin';
 export type { DoctrineId } from './monde/ai';
 export type { Catalogue } from '../data/schemas/catalogue/catalogue';
