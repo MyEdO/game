@@ -22,30 +22,34 @@ import {
   formatMoney,
   refusDuMontant,
   toBrass,
+  ICON_DEFS,
+  type IconId,
   type Money,
 } from '../noyau';
 import { buste } from '../../../../hotes/pions/figures';
 import { apparenceDuCombattant } from '../../../../src/hote/projection';
-import { apercuDe, cadre, caseObjet, esc, glose, jauge, medaillon, picto, PICTOS, plaque, portrait, type Apercu } from '../../../../hotes/kit/kit';
+import { apercuDe, cadre, caseObjet, esc, glose, jauge, medaillon, picto, plaque, portrait, type Apercu } from '../../../../hotes/kit/kit';
 
 // ─── Le héros ───────────────────────────────────────────────────────────────────────────────────────────────
 
 type Porteur = Pick<J.Heros, 'c'>;
+/** Le dessin d'une icône du catalogue (`src/data/schemas/icons`), que les pièces du kit reçoivent. */
+export const icone = (id: IconId): string => ICON_DEFS[id].svg;
 /** Le portrait d'un héros : le buste de sa figurine. */
 export const busteDuHeros = (h: Porteur) => buste(apparenceDuCombattant(h.c), 'heros');
 
 /** Le signe d'une voie de lanceur, par spécialisation (un Collège, un dieu) : sa teinte et son emblème, tracé 24 × 24. */
 const SIGNES_DE_VOIE: Record<string, { teinte: string; trace: string }> = {
-  feu: { teinte: '#e8693a', trace: PICTOS.feu },
+  feu: { teinte: '#e8693a', trace: icone('feu/flamme') },
   lumiere: { teinte: '#fff3c4', trace: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5M5.3 5.3l2.5 2.5M16.2 16.2l2.5 2.5M5.3 18.7l2.5-2.5M16.2 7.8l2.5-2.5"/>' },
   vie: { teinte: '#6cc487', trace: '<path d="M4.5 19.5C4.5 10 10 4.5 19.5 4.5c0 9.5-5.5 15-15 15z"/><path d="M4.5 19.5L14 10"/>' },
   bete: { teinte: '#d0903e', trace: '<path d="M6.5 3.5c1.5 5.5 1.2 11-1.5 17M12.5 3.5c1.5 5.5 1.2 11-1.5 17M18.5 3.5c1.5 5.5 1.2 11-1.5 17"/>' },
   metal: { teinte: '#ecc64e', trace: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.8"/>' },
-  mort: { teinte: '#a67fd6', trace: PICTOS.crane },
+  mort: { teinte: '#a67fd6', trace: icone('journal/mort') },
   sigmar: { teinte: '#e6c36a', trace: '<circle cx="16.5" cy="7.5" r="3.6"/><path d="M13.4 9.2L3.5 14.5M14.8 10.6L9 20.5"/>' },
   ulric: { teinte: '#d3dde4', trace: '<path d="M4.5 3.5l4 4.5h7l4-4.5-.6 8.5L12 20.5 5.1 12z"/><path d="M9.3 12.2l1.4.8M14.7 12.2l-1.4.8"/>' },
   myrmidia: { teinte: '#8fb0e6', trace: '<path d="M12 2v20M10 5l2-3 2 3"/><path d="M6.5 8Q12 6.5 17.5 8v5c0 3.6-5.5 6-5.5 6s-5.5-2.4-5.5-6z"/>' },
-  shallya: { teinte: '#f6efdc', trace: PICTOS.coeur },
+  shallya: { teinte: '#f6efdc', trace: icone('foi/coeur') },
 };
 /** La voie de lanceur d'un héros, lisible d'un coup d'œil : son `nom` court (la spécialisation, entre parenthèses
  *  dans le libellé du Talent : « Feu », « Ulric »), son `signe`, et son `apercu` (les sorts que le noyau en joue). */
@@ -94,8 +98,8 @@ export function carteDeHeros(h: J.Heros, choisi: boolean, geste = 'heros', o: { 
   };
   const s = h.sejour;
   return `<button type="button" class="carte-heros${J.valide(h) ? '' : ' hors'}${s ? ' retrait' : ''}${choisi ? ' choisi' : ''}${o.meilleur ? ' meilleur' : ''}" data-a="${geste}" data-id="${c.id}"${o.refus ? ` disabled data-bulle="${esc(o.refus)}"` : ''}${apercuDe(identite)}>
-    ${s ? `<span class="au-batiment">${lePortrait}${medaillon(J.LIEUX_DE_SEJOUR[s.ou].picto, 'petit')}</span>` : lePortrait}${o.progresse ? '<i class="pastille-progres" aria-label="Peut progresser"></i>' : ''}
-    <span class="qui"><span class="nom-propre petit gothique">${esc(c.label)}</span><span class="sous-titre">${r ? picto(r.picto, 12, 1.8) : ''}${esc(nomDeCarriere(h.c))}</span>
+    ${s ? `<span class="au-batiment">${lePortrait}${medaillon(icone(J.LIEUX_DE_SEJOUR[s.ou].icone), 'petit')}</span>` : lePortrait}${o.progresse ? '<i class="pastille-progres" aria-label="Peut progresser"></i>' : ''}
+    <span class="qui"><span class="nom-propre petit gothique">${esc(c.label)}</span><span class="sous-titre">${r ? picto(icone(r.icone), 12) : ''}${esc(nomDeCarriere(h.c))}</span>
     ${s ? sejourDe(s) : ligneDeVie(c)}<span class="ligne-etat${o.visee ? ' visee' : ''}">${o.visee ? `${esc(o.visee.competence)} ${o.visee.cible} · <b class="chiffres">${o.visee.chances}\u00a0%</b>` : c.conditions.length ? esc(c.conditions.map((e) => libelleDEtat(e.id, e.value)).join(', ')) : s ? `<span class="revient">de retour dans ${s.reste} jour${s.reste > 1 ? 's' : ''}</span>` : !J.valide(h) ? 'hors de combat' : sequelles(c).length ? `<span class="marque">${sequelles(c).length > 1 ? `${sequelles(c).length} séquelles` : esc(sequelles(c)[0].label)}</span>` : maladies(c).length ? `<span class="marque">${maladies(c).length > 1 ? `${maladies(c).length} maladies` : esc(maladies(c)[0].label)}</span>` : `${c.xp ?? 0} PX · Destin ${c.fate ?? 0}`}</span></span>
   </button>`;
 }
@@ -106,7 +110,7 @@ export function herosEnTete(h: J.Heros, taille: 'grand' | 'affiche' = 'grand', m
   const role = J.roleDe(h.c.career);
   const r = role && J.ROLES[role];
   return `<div class="heros-en-tete${J.valide(h) ? '' : ' hors'}">${portraitDeHeros(h, taille)}<div class="qui"><span class="nom-propre moyen gothique">${esc(h.c.label)}</span>
-    <span class="sous-titre">${r ? `${picto(r.picto, 13, 1.8)}${esc(r.nom)} · ` : ''}${esc(carriereDe(h))}</span>${mesure}</div></div>`;
+    <span class="sous-titre">${r ? `${picto(icone(r.icone), 13)}${esc(r.nom)} · ` : ''}${esc(carriereDe(h))}</span>${mesure}</div></div>`;
 }
 
 /** La carte d'un héros en ligne, là où il est déjà choisi (ses sacs) : la même grammaire que la carte,
@@ -158,27 +162,27 @@ export function etiquettesDeSouillure(c: Combatant) {
 
 /** Une entrée : médaillon (ou portrait d'une personne), nom, état ; une action à droite (une plaque) ; l'aperçu au
  *  survol. Talents, sorts, provisions, prières, voyageurs et routes s'y montrent de la même façon. */
-export function entree(o: { icone: string; portrait?: string; nom: string; etat: string; acquis?: boolean; ferme?: boolean; action?: string; apercu: Apercu }) {
-  return `<div class="talent${o.acquis ? ' acquis' : ''}${o.ferme ? ' clos' : ''}"${apercuDe(o.apercu)}>${o.portrait ? portrait(o.portrait, 'heros', 'petit') : medaillon(o.icone, 'moyen', !!o.ferme)}<div class="t"><div class="nom-propre petit gothique">${esc(o.nom)}</div><i>${esc(o.etat)}</i></div>${o.action ?? ''}</div>`;
+export function entree(o: { icone: IconId; portrait?: string; nom: string; etat: string; acquis?: boolean; ferme?: boolean; action?: string; apercu: Apercu }) {
+  return `<div class="talent${o.acquis ? ' acquis' : ''}${o.ferme ? ' clos' : ''}"${apercuDe(o.apercu)}>${o.portrait ? portrait(o.portrait, 'heros', 'petit') : medaillon(icone(o.icone), 'moyen', !!o.ferme)}<div class="t"><div class="nom-propre petit gothique">${esc(o.nom)}</div><i>${esc(o.etat)}</i></div>${o.action ?? ''}</div>`;
 }
 
-const PICTO_D_ARME = new Map<string, string>([
-  ['epee', 'epee'], ['rapiere', 'epee'], ['sabre', 'epee'], ['epee_batarde', 'epee'], ['zweihander', 'epee'],
-  ['hache', 'hache'], ['grande_hache', 'hache'], ['hache_lancer', 'hache'],
-  ['masse', 'marteau'], ['massue', 'marteau'], ['marteau_guerre', 'marteau'],
-  ['lance', 'lance'], ['demi_lance', 'lance'], ['pique_armes', 'lance'], ['hallebarde', 'lance'],
-  ['dague', 'dague'], ['main_gauche', 'dague'], ['couteau', 'dague'],
-  ['baton', 'baton'], ['fleau', 'fleau'], ['fleau_armes', 'fleau'],
-  ['arc', 'arc'], ['arc_court', 'arc'], ['arc_long', 'arc'], ['arc_elfique', 'arc'], ['fronde', 'arc'],
-  ['arbalete', 'arbalete'], ['arbalete_poing', 'arbalete'],
+const PICTO_D_ARME = new Map<string, IconId>([
+  ['epee', 'objet/arme'], ['rapiere', 'objet/arme'], ['sabre', 'objet/arme'], ['epee_batarde', 'objet/arme'], ['zweihander', 'objet/arme'],
+  ['hache', 'objet/hache'], ['grande_hache', 'objet/hache'], ['hache_lancer', 'objet/hache'],
+  ['masse', 'objet/marteau'], ['massue', 'objet/marteau'], ['marteau_guerre', 'objet/marteau'],
+  ['lance', 'objet/lance'], ['demi_lance', 'objet/lance'], ['pique_armes', 'objet/lance'], ['hallebarde', 'objet/lance'],
+  ['dague', 'objet/dague'], ['main_gauche', 'objet/dague'], ['couteau', 'objet/dague'],
+  ['baton', 'objet/baton'], ['fleau', 'objet/fleau'], ['fleau_armes', 'objet/fleau'],
+  ['arc', 'action/tirer'], ['arc_court', 'action/tirer'], ['arc_long', 'action/tirer'], ['arc_elfique', 'action/tirer'], ['fronde', 'action/tirer'],
+  ['arbalete', 'objet/arbalete'], ['arbalete_poing', 'objet/arbalete'],
 ]);
 
-export function iconeDArme(arme: Pick<J.PieceDecrite, 'id' | 'forme' | 'bouclier'> | undefined): string {
-  if (arme?.bouclier) return 'bouclier';
+export function iconeDArme(arme: Pick<J.PieceDecrite, 'id' | 'forme' | 'bouclier'> | undefined): IconId {
+  if (arme?.bouclier) return 'action/se-defendre';
   const forme = arme?.forme ?? (arme?.id ? gabaritDObjet(arme.id)?.shape?.id : undefined);
-  return PICTO_D_ARME.get(forme ?? '') ?? 'epee';
+  return PICTO_D_ARME.get(forme ?? '') ?? 'objet/arme';
 }
-export const iconeDeProvision = (id: string) => (id.startsWith('potion') ? 'fiole' : 'pot');
+export const iconeDeProvision = (id: string): IconId => (id.startsWith('potion') ? 'objet/consommable' : 'objet/pot');
 
 /** L'essentiel d'une pièce portée, en une ligne de chiffres. */
 export const essentielDe = (x: J.PieceDecrite) => [x.degats && `Dégâts ${x.degats}`, x.mains === 2 && 'deux mains', x.allonge && `allonge ${x.allonge.toLowerCase()}`, x.portee && `portée ${x.portee} m`].filter(Boolean).join(' · ');
@@ -191,7 +195,7 @@ export const apercuDeProvision = (id: string): Apercu => { const a = articleDuCa
 
 /** Le sac d'un héros en cases ; `utilisable` : un clic utilise l'objet (en expédition). */
 export const casesDuSac = (e: J.PartieDuRoguelite, h: J.Heros, utilisable: boolean) => J.provisionsPortees(e, h).map((q) => caseObjet({
-  icone: iconeDeProvision(q.id), nom: q.label, apercu: apercuDeProvision(q.id), compte: q.nombre,
+  icone: icone(iconeDeProvision(q.id)), nom: q.label, apercu: apercuDeProvision(q.id), compte: q.nombre,
   ...(utilisable ? { attrs: `data-a="utiliser" data-id="${h.c.id}" data-k="${q.uid}"`, refus: q.refus } : {}),
 })).join('');
 
@@ -200,11 +204,11 @@ export const casesDuSac = (e: J.PartieDuRoguelite, h: J.Heros, utilisable: boole
  *  `formatMoney`). Faute de quoi payer, ou sur un `refus`,
  *  elle est fermée et dit pourquoi au survol ; un prix nul se dit « gratuit ». `suite` : ce qui s'ajoute au prix (des
  *  trophées). */
-export function achat(o: ({ prix: number; avoir: number } | { prix: Money; partie: J.PartieDuRoguelite }) & { verbe: string; attrs: string; refus?: string | null; suite?: string; icone?: string; taille?: 'petite' | 'moyenne' | 'appel' }) {
+export function achat(o: ({ prix: number; avoir: number } | { prix: Money; partie: J.PartieDuRoguelite }) & { verbe: string; attrs: string; refus?: string | null; suite?: string; icone?: IconId; taille?: 'petite' | 'moyenne' | 'appel' }) {
   const refus = o.refus ?? ('avoir' in o ? J.refusDuPrix(o.avoir, o.prix) : refusDuMontant(o.partie.etat, o.prix, 'compagnie'));
   const dit = typeof o.prix === 'number' ? (o.prix ? `${o.prix} PX` : '') : (toBrass(o.prix) ? formatMoney(o.prix) : '');
   const prix = [dit || 'gratuit', o.suite].filter(Boolean).join(' · ');
-  return plaque(`${esc(o.verbe)} · ${esc(prix)}`, o.attrs, { armee: !refus, fermee: !!refus, taille: o.taille ?? 'moyenne', icone: o.icone ?? '', titre: refus ? esc(refus) : '' });
+  return plaque(`${esc(o.verbe)} · ${esc(prix)}`, o.attrs, { armee: !refus, fermee: !!refus, taille: o.taille ?? 'moyenne', icone: o.icone ? icone(o.icone) : '', titre: refus ? esc(refus) : '' });
 }
 
 /** Ce qui se pose à un rectangle de la scène fixe : `data-rect`, que `ajusterLaScene` ancre au bord le plus proche. */

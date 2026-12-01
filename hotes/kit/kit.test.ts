@@ -46,7 +46,7 @@ describe('les primitives du kit', () => {
   });
 
   it('la case d’objet montre son pictogramme, son compte et son nom ; un `refus` la ferme et se dit en bulle', () => {
-    const c = poser(caseObjet({ icone: 'fiole', nom: 'Potion <soin>', apercu: { nom: 'Potion' }, compte: 3, attrs: 'data-a="utiliser"', refus: 'Sac plein' }));
+    const c = poser(caseObjet({ icone: '<path d="M1 1h2"/>', nom: 'Potion <soin>', apercu: { nom: 'Potion' }, compte: 3, attrs: 'data-a="utiliser"', refus: 'Sac plein' }));
     const boite = c.querySelector<HTMLButtonElement>('.case-objet.petite > button.boite-objet')!;
     expect([boite.disabled, boite.dataset.bulle, boite.dataset.a, boite.querySelector('em')?.textContent]).toEqual([true, 'Sac plein', 'utiliser', '3']);
     expect(c.querySelector('.nom-objet')?.textContent).toBe('Potion <soin>');
