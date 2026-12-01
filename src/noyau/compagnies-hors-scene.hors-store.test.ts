@@ -25,7 +25,9 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { marchandEnVue } from './marchandEnVue';
 import { reglagesDesChoix } from './choixDeFenetre';
-import { messageOpHorsDeSaCible } from './combatEffects';
+import { actesDuSoinPayant, messageOpHorsDeSaCible } from './combatEffects';
+import { gestesDExploration } from './gestesDExploration';
+import type { Effect } from '../data/schemas/defs-scenes/effets';
 
 /** Un banc à deux engagés et deux compagnies ; `r` passe à la réserve de la compagnie du groupe. */
 function unMembreEnReserve() {
@@ -166,6 +168,71 @@ describe('à l’échoppe, un membre en réserve (MyEdO/game#5251)', () => {
     expect(banc.getState().pendingAppraise?.success).toBe(true);
     banc.getState().jetValider('evaluation');
     expect(enReserve().items!.find((i) => i.uid === 'anneau-r')!.identified).not.toBe(false);
+  });
+});
+
+/** `unMembreEnReserve`, `r` blessé et seul à avoir une bourse (10 CO), au contact d'une sœur qui vend ses soins
+ *  (`medicalAid`, 5 pa l'acte), payés par le groupe ou, `portee`, par la compagnie. MyEdO/game#5464 */
+function aLHospice(portee?: 'compagnie', act: 'blessures' | 'chirurgie' = 'blessures') {
+  const membre = unMembreEnReserve();
+  const { banc } = membre;
+  const soin: Extract<Effect, { type: 'medicalAid' }> = { type: 'medicalAid', entityId: { id: 'soeur' }, acts: [{ act, cost: { silver: 5 } }], ...(portee ? { portee } : {}) };
+  const scene = emptyScene('hospice', 6, 6);
+  scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 2, y: 2 } });
+  scene.entities.push({
+    id: 'soeur', kind: 'personnage', pos: { x: 3, y: 2 },
+    statblock: { type: 'statblock', label: 'Sœur', char: { intelligence: 40 }, skills: [{ id: 'guerison', value: 80 }], talents: [{ id: 'chirurgie' }] },
+    usable: { actions: [{ id: 'soigner', flow: { kind: 'effet', effet: soin } }] },
+  } as never);
+  banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'hospice', projet: null });
+  banc.setState((s) => ecrireActeur(s, ['g', 'r'], (h) => withBourseMoney(
+    h.id === 'r' ? { ...h, wounds: { ...h.wounds, current: 1 }, conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] } : h, h.id === 'r' ? { gold: 10, silver: 0, brass: 0 } : { gold: 0, silver: 0, brass: 0 }, idsDeTest,
+  )));
+  const bourse = (id: string) => toBrass(bourseOf(garanti(placeDuHeros(banc.getState(), id), id, 'héros placé').heros));
+  const offre = () => gestesDExploration(banc.getState()).find((g) => g.gestes[0]?.verbe === 'jouerAction' && g.gestes[0].args[0] === 'soeur');
+  return { ...membre, soin, bourse, offre };
+}
+
+describe('à l’hospice, un membre en réserve soigné par un PNJ qui vend ses soins (MyEdO/game#5464)', () => {
+  it('payé par le groupe engagé, sans le sou : l’acte est refusé à l’offre, au verdict et au verbe', () => {
+    const { banc, soin, offre } = aLHospice();
+    expect(offre()?.refus).toBe(t('medic.tooExpensive'));
+    expect(actesDuSoinPayant(banc.getState(), soin, 'r')).toEqual([{ act: 'blessures', cost: { silver: 5 }, refus: t('medic.tooExpensive') }]);
+    banc.getState().jouerAction('soeur', 'soigner');
+    expect(banc.getState().medic).toBeNull();
+  });
+
+  it('payé par la compagnie : le réserviste se fait soigner, et sa bourse paie l’acte', () => {
+    const { banc, soin, bourse, offre, enReserve } = aLHospice('compagnie');
+    expect(offre()?.refus).toBeUndefined();
+    expect(actesDuSoinPayant(banc.getState(), soin, 'r')).toEqual([{ act: 'blessures', cost: { silver: 5 }, refus: null }]);
+    const avant = bourse('r');
+    banc.getState().jouerAction('soeur', 'soigner');
+    expect(banc.getState().medic?.patientId).toBe('r');
+    seedBattleRng(1);
+    banc.getState().jetLancer('soins');
+    expect(avant - bourse('r'), 'la compagnie paie le tarif de l’acte').toBe(toBrass({ gold: 0, silver: 5, brass: 0 }));
+    banc.getState().jetValider('soins');
+    expect(enReserve().wounds.current).toBeGreaterThan(1);
+  });
+
+  it('une opération abandonnée avant sa première passe rembourse la compagnie, groupe vide', () => {
+    const { banc, bourse } = aLHospice('compagnie', 'chirurgie');
+    banc.getState().mettreEnReserve('g');
+    expect(banc.getState().party).toEqual([]);
+    const avant = { g: bourse('g'), r: bourse('r') };
+    banc.getState().jouerAction('soeur', 'soigner');
+    banc.getState().jetLancer('soins');
+    expect(banc.getState().pendingSurgery, 'l’opération est armée').toBeTruthy();
+    expect(bourse('r')).toBeLessThan(avant.r);
+    banc.getState().fenetreChoisir('infirmerie', 'abandon', true);
+    expect({ g: bourse('g'), r: bourse('r') }, 'le tarif revient à qui l’a payé, et à lui seul').toEqual(avant);
+  });
+
+  it('une compagnie qui ne couvre pas le tarif : l’acte est refusé', () => {
+    const { banc, soin } = aLHospice('compagnie');
+    banc.setState((s) => ecrireActeur(s, 'r', (h) => withBourseMoney(h, { gold: 0, silver: 4, brass: 0 }, idsDeTest)));
+    expect(actesDuSoinPayant(banc.getState(), soin, 'r')).toEqual([{ act: 'blessures', cost: { silver: 5 }, refus: t('medic.tooExpensive') }]);
   });
 });
 
