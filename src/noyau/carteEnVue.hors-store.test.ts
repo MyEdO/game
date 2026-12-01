@@ -8,6 +8,7 @@ import { placeById, type WorldMap } from './worldMap';
 import { scenario as maritime } from '../scenes/test-scenarios/14-voyage-maritime';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
 import { scenario as voyage } from '../scenes/test-scenarios/voyage';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -15,7 +16,7 @@ const CAT = catalogueDuBanc();
 function departs(carte: WorldMap, route: string, ici: string) {
   const banc = ouvrirLeBanc();
   banc.setState({ worldMap: carte });
-  const tr = trajetsDepuis(banc.getState(), carte, placeById(carte, ici)!).find((x) => x.route === route)!;
+  const tr = trajetsDepuis(banc.getState(), carte, placeById(carte, lieuDeTest(ici))!).find((x) => x.route === route)!;
   return tr.modes.map((m) => m.geste);
 }
 
@@ -48,7 +49,7 @@ describe('la longueur d’un trajet (`trajetsDepuis`) : une distance exacte et s
   function trajet(carte: WorldMap, route: string, ici: string) {
     const banc = ouvrirLeBanc();
     banc.setState({ worldMap: carte });
-    return trajetsDepuis(banc.getState(), carte, placeById(carte, ici)!).find((x) => x.route === route)!;
+    return trajetsDepuis(banc.getState(), carte, placeById(carte, lieuDeTest(ici))!).find((x) => x.route === route)!;
   }
 
   it('à terre, en km, la longueur de la route', () => {

@@ -41,6 +41,7 @@ import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { faitsDe } from '../engine/faits';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -280,7 +281,7 @@ describe('Mendier de bout en bout (bandes de DR, LDB 09 l.97)', () => {
   const carte = (): WorldMap => ({
     id: 'w', label: 'Carte',
     places: [{
-      id: 'halle', label: 'La Halle', pos: { x: 10, y: 10 }, scene: { id: testScene().id },
+      id: lieuDeTest('halle'), label: 'La Halle', pos: { x: 10, y: 10 }, scene: { id: testScene().id },
       taille: 2, richesse: 2, market: { produits: [] },
     }],
     routes: [],

@@ -13,6 +13,7 @@
  *  - Rumeurs commerciales (l.176-303) : Test de Ragot Complexe (−10) → Emplacement aléatoire → rumeur → un
  *    bien correspondant s'y vend le DOUBLE de son prix de base.
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { landCargo, type LandCargoData } from '../data';
 import { d100, roll, rollDice, type RNG } from './dice';
 import { deDeLaTableTiree, findTableEntry, findTableEntryIndex } from './tables';
@@ -210,7 +211,7 @@ export function rumourMatches(rumour: RumourRow, cargoId: string): boolean {
  *  vendent au `mult` du prix de base. Entendue sur un Test de Ragot Complexe (−10) ; le RAW ne lui donne
  *  aucune échéance (« ils peuvent en vendre autant qu'ils le souhaitent ») → non consommée, sans expiration. */
 export interface TradeRumour {
-  placeId: string;
+  placeId: IdDeLieu;
   biens: string[];
   mult: number;
   /** Libellé de la rumeur (Tableau des rumeurs) — affichage. */
@@ -220,13 +221,13 @@ export interface TradeRumour {
 }
 
 /** Une rumeur du board vise-t-elle la vente de `cargoId` au Lieu `placeId` (l.180) ? PUR. */
-export function tradeRumourApplies(r: TradeRumour, placeId: string, cargoId: string): boolean {
+export function tradeRumourApplies(r: TradeRumour, placeId: IdDeLieu, cargoId: string): boolean {
   return r.placeId === placeId && r.biens.includes(cargoId);
 }
 
 /** Multiplicateur de prix de vente de `cargoId` à `placeId` d'après le board (l.180 : ×2 si une rumeur
  *  correspond, 1 sinon). PUR. */
-export function tradeRumourMult(board: readonly TradeRumour[], placeId: string, cargoId: string): number {
+export function tradeRumourMult(board: readonly TradeRumour[], placeId: IdDeLieu, cargoId: string): number {
   const hit = board.find((r) => tradeRumourApplies(r, placeId, cargoId));
   return hit ? hit.mult : 1;
 }

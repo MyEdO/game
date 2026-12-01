@@ -61,8 +61,7 @@ export const TABLES = {
       const cat = get().catalogue;
       get().avancerLeTemps(innGatherInfoMinutes(cat));
       if (step.result?.success) {
-        const placeId = get().lieu ?? '';
-        generateTradeRumour(get, set, placeId, battleRng());
+        generateTradeRumour(get, set, get().lieu, battleRng());
         return {};
       }
       const def = activityById(ACTIVITY_ID, cat);

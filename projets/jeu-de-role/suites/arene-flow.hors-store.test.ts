@@ -11,6 +11,7 @@ import { areneCampaign } from '../campagnes';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
+import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -140,7 +141,7 @@ describe('Arène — la boucle tourne sur le moteur existant (zéro code)', () =
         }
       }
     }
-    const scenes = [...dests].map((id) => placeById(wm, id)!.scene.id);
+    const scenes = [...dests].map((id) => placeById(wm, lieuDeTest(id))!.scene.id);
     // La population des destinations se DÉRIVE de la carte livrée, elle ne se recopie pas (#1709) :
     // une expédition ajoutée ou renommée par le générateur entre dans la mesure sans toucher ce test.
     expect(scenes.length, 'aucune destination : la carte ne mène nulle part').toBeGreaterThan(0);

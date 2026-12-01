@@ -19,6 +19,7 @@
  * Une péripétie qui déclenche un combat/une transition INTERROMPT le voyage : `travelPlan` mémorise
  * la progression (`kmDone`) et la carte propose « Reprendre le voyage » (`reprendreLeVoyage`).
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
 import { garanti } from '../lib/garanti';
 import { buildAuthorPerilSteps } from './authorPerils';
@@ -137,8 +138,8 @@ export type TravelThen =
  *  l'interruption (péripétie) et à l'arrêt (surcharge). */
 export interface TravelRecap {
   /** Les lieux de départ et d'arrivée et la route du trajet, par leur id. */
-  depart: string;
-  arrivee: string;
+  depart: IdDeLieu;
+  arrivee: IdDeLieu;
   route: string;
   mode: TravelMode;
   status: 'arrived' | 'interrupted' | 'stalled';
@@ -158,8 +159,8 @@ export interface TravelRecap {
  *  par `transportCost` : le plan n'en porte pas trace, aucune reprise ne la relit. */
 export interface TravelPlan {
   routeId: string;
-  fromPlaceId: string;
-  toPlaceId: string;
+  fromPlaceId: IdDeLieu;
+  toPlaceId: IdDeLieu;
   mode: TravelMode;
   /** Heure de jeu (`gameTime`) au DÉPART d'un voyage TERRESTRE — la durée de son récapitulatif en part. */
   departAt?: number;
@@ -358,7 +359,7 @@ export interface DevisDeTrajet {
   passage: { offre: OffreDePassage | null; classeId: string; cost: Money | null; abordable: boolean } | null;
 }
 
-export function devisDeTrajet(s: Jeu, route: MapRoute, fromId: string, mode: TravelMode, opts: OptionsDeDepart = {}): DevisDeTrajet {
+export function devisDeTrajet(s: Jeu, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}): DevisDeTrajet {
   const map = garanti(s.worldMap, route.id, 'carte du monde du trajet');
   const base = baseHoursPerDay(map);
   const hours = mode === 'pied'

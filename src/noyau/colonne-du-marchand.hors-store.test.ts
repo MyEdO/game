@@ -13,6 +13,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { rollAvailability } from '../engine/disponibilite';
 import { makeRNG } from '../engine/dice';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -26,7 +27,7 @@ const scene = (id: string, settlement?: Settlement): Scene => {
 
 const carte = (lieu: Partial<MapPlace>): WorldMap => ({
   id: 'carte', label: 'Carte', routes: [],
-  places: [{ id: 'bourg', label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'place' }, services: [{ id: 'forgeron', kind: { id: 'forgeron' } }], ...lieu }],
+  places: [{ id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'place' }, services: [{ id: etablissementDeTest('forgeron'), kind: { id: 'forgeron' } }], ...lieu }],
 });
 
 function monter(worldMap: WorldMap | undefined, scenes: Scene[] = [scene('place')]): void {

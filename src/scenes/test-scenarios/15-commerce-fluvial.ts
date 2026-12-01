@@ -4,7 +4,7 @@ import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/it
 import type { Combatant, ItemInstance } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import type { Scene } from '../../noyau/monde/scene';
-import type { MapPlace, MapRoute, WorldMap } from '../../noyau/worldMap';
+import { carteEcrite, type CarteEcrite, type WorldMap } from '../../noyau/worldMap';
 import { renforcerCompetence, type TestScenario } from './_shared';
 import { REIK_INDEX, hasTradeGoods, reikMarket, type ReikEntry } from './_reik-index';
 import { especeDApparence } from '../../engine/authoringAppearance';
@@ -115,7 +115,7 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
   const entries = RIVER_ORDER.map(byId);
   const scenes: Scene[] = entries.map((e) => quay(e, e.id === START_ID, cat));
 
-  const places: MapPlace[] = entries.map((e, i) => ({
+  const places: CarteEcrite['places'] = entries.map((e, i) => ({
     id: `p-${e.id}`,
     label: e.label,
     // Ruban fluvial schématique : x croît amont→aval, y ondule (sans chevauchement des médaillons).
@@ -137,7 +137,7 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
 
   /** Route de barge entre deux Lieux (voie navigable) — modes barge + pied, sans péripétie (démo commerce ;
    *  les périls de voyage sont couverts par le scénario « Voyage & temps long »). */
-  function bargeRoute(aId: string, bId: string, km: number, id?: string): MapRoute {
+  function bargeRoute(aId: string, bId: string, km: number, id?: string): CarteEcrite['routes'][number] {
     return {
       id: id ?? `r-${aId}-${bId}`,
       a: { id: placeIdOf(aId) }, b: { id: placeIdOf(bId) },
@@ -150,7 +150,7 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
   }
 
   // Chaîne fluviale : chaque Lieu relié au suivant (barge). Distances d'auteur (amont hâché ~30 km, bas Reik plus long).
-  const routes: MapRoute[] = [];
+  const routes: CarteEcrite['routes'] = [];
   for (let i = 0; i < RIVER_ORDER.length - 1; i++) {
     routes.push(bargeRoute(RIVER_ORDER[i], RIVER_ORDER[i + 1], 30));
   }
@@ -171,14 +171,14 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
   grunburgAltdorf.riverExposure = { source: 'aval-grande-ville-8km', mode: 'ingestion', chancePct: 60 };
   routes.push(grunburgAltdorf);
 
-  const carte: WorldMap = {
+  const carte = carteEcrite({
     id: 'reik-commerce-carte',
     // MSRC 13
     label: 'Le Reik marchand (Index géographique)',
     params: { perilDie: 0 },
     places,
     routes,
-  };
+  });
   return { scenes, carte };
 }
 

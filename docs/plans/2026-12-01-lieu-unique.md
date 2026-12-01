@@ -232,6 +232,8 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
   offres, une scène et un accueil, lus par `placeServices`, et une sorte d'organisation a du Muscle, des Ressources
   et de l'Influence (DSLF 059 l.15-21), lus par les factions. Ce qu'elles partagent, la déclaration des niveaux, est
   une forme de `src/data/schemas/grammaire/`, composée par les deux **[N11]**.
+- **Relations** : une liste, lue dans un seul sens (ce que la faction pense de `faction`) ; une faction absente de la
+  liste est `neutre`. Deux factions peuvent ne pas se voir de la même façon.
 - **Camps** : #5210 les déduit des factions et de leurs `relations`.
 - `Favor.owedTo` reste une chaîne tant qu'aucun lot ne lit une Faveur par faction ; il devient une `IdDeFaction`
   avec le créancier d'ADE3 (L6).

@@ -50,6 +50,7 @@ import { baseWithTalents, poserLaDetermination } from '../engine/talentEffects';
 import { HORS_COMBAT } from './monde/planDuNiveau';
 import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -540,10 +541,10 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
     const carte: WorldMap = {
       id: 'c', label: 'c',
       places: [
-        { id: 'pa', label: 'A', pos: { x: 20, y: 50 }, scene: { id: 'hospice' } },
-        { id: 'pb', label: 'B', pos: { x: 70, y: 40 }, scene: { id: 'place' } },
+        { id: lieuDeTest('pa'), label: 'A', pos: { x: 20, y: 50 }, scene: { id: 'hospice' } },
+        { id: lieuDeTest('pb'), label: 'B', pos: { x: 70, y: 40 }, scene: { id: 'place' } },
       ],
-      routes: [{ id: 'r1', a: { id: 'pa' }, b: { id: 'pb' }, km, modes: [mode], perilDie: 0, ...(mode === 'mer' ? { sea: true, seaHeading: 'est' as const } : {}) }],
+      routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km, modes: [mode], perilDie: 0, ...(mode === 'mer' ? { sea: true, seaHeading: 'est' as const } : {}) }],
     };
     banc.setState({ party });
     banc.getState().chargerLeProjet({ scenes: [place, { ...hospice, entities: [...hospice.entities, soeur(true)] }], entryId: entree, worldMap: carte, projet: null });
@@ -620,7 +621,7 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
 
   it('revenu au lieu de l’hospice sans être entré ailleurs, « Explorer » l’y tient de nouveau : le jour complet est veillé (LDB 09 l.265)', () => {
     const { banc, duree, unJour } = projetDeLHospice([malade()], 'hospice');
-    banc.setState({ lieu: 'pa', lieuOuvert: true, enSceneDepuis: null, travelPlan: null });
+    banc.setState({ lieu: lieuDeTest('pa'), lieuOuvert: true, enSceneDepuis: null, travelPlan: null });
     banc.getState().fenetreFermer('ecranDuLieu');
     expect(banc.getState().scene?.id).toBe('hospice');
     expect(banc.getState().enSceneDepuis).toBe(banc.getState().gameTime);

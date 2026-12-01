@@ -110,6 +110,7 @@ import { boutonDeLEdition, gesteDuFormulaire, inspecteurDeLaSession } from '../.
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuBanc } from '../banc.testkit';
 import { prixSchema } from '../../data/schemas/grammaire/mecanique';
+import { etablissementDeTest, lieuDeTest } from '../../engine/lieuDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -651,8 +652,8 @@ describe('les offres déclarées de la scène se retirent dès qu’elles existe
   const jouer = (s: SessionDEdition, ...gestes: GesteDEdition[]) => gestes.reduce(editer, s);
   const sur = (patch: Extract<GesteDEdition, { geste: 'scene' }>['patch']): GesteDEdition => ({ geste: 'scene', patch });
   const BOURG = emptyScene('bourg', 6, 6);
-  const HEBERGEMENT: PlaceService[] = [{ id: 'auberge', kind: { id: 'auberge' } }];
-  const monde = (services?: typeof HEBERGEMENT): WorldMap => ({ ...emptyWorldMap('monde'), places: [{ id: 'x', label: 'X', pos: { x: 50, y: 50 }, scene: { id: 'bourg' }, ...(services ? { services } : {}) }], routes: [] });
+  const HEBERGEMENT: PlaceService[] = [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }];
+  const monde = (services?: typeof HEBERGEMENT): WorldMap => ({ ...emptyWorldMap('monde'), places: [{ id: lieuDeTest('x'), label: 'X', pos: { x: 50, y: 50 }, scene: { id: 'bourg' }, ...(services ? { services } : {}) }], routes: [] });
   const ouvrirSur = (scene: Scene, worldMap: WorldMap) => ouvrirLEdition({ scenes: [scene], narratif: NARRATIF_VIDE, worldMap } as ProjetDEdition, { duDepot: false });
   /** Les erreurs R3 des offres : celles d'une scène de lieu à hébergement qui porte `rest.offres`. */
   const fautesDesOffres = (s: SessionDEdition) => validateScene(projetEdite(s).scenes, projetEdite(s).worldMap, NARRATIF_VIDE)
@@ -1402,7 +1403,7 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
   };
   const CARTE = {
     ...emptyWorldMap('carte'),
-    routes: [{ id: 'route-bois', a: { id: 'x' }, b: { id: 'y' }, km: 1, modes: ['pied'], ambush: { scene: { id: 'clairiere' }, encounter: 'enc-bois' } }],
+    routes: [{ id: 'route-bois', a: { id: lieuDeTest('x') }, b: { id: lieuDeTest('y') }, km: 1, modes: ['pied'], ambush: { scene: { id: 'clairiere' }, encounter: 'enc-bois' } }],
   } satisfies WorldMap;
   const ouverteSurLaCarte = (worldMap: WorldMap) => ouvrirLEdition({ scenes: [CLAIRIERE], narratif: NARRATIF_VIDE, worldMap } as ProjetDEdition, { duDepot: false });
   const choisie = (id: string, worldMap: WorldMap = CARTE) => jouer(ouverteSurLaCarte(worldMap), { geste: 'selectionner', porteur: { sorte: 'rencontre', id } });
@@ -1449,7 +1450,7 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
   });
 
   it('nommer une rencontre qu’une embuscade de route du projet lance la renomme à l’embuscade de chaque route qui vise sa scène, sur un cran ; son retrait reste refusé, la route dite (#3606)', () => {
-    const ailleurs = { id: 'route-ailleurs', a: { id: 'x' }, b: { id: 'y' }, km: 1, modes: ['pied'], ambush: { scene: { id: 'autre' }, encounter: 'enc-bois' } } satisfies WorldMap['routes'][number];
+    const ailleurs = { id: 'route-ailleurs', a: { id: lieuDeTest('x') }, b: { id: lieuDeTest('y') }, km: 1, modes: ['pied'], ambush: { scene: { id: 'autre' }, encounter: 'enc-bois' } } satisfies WorldMap['routes'][number];
     const s = choisie('enc-bois', { ...CARTE, routes: [...CARTE.routes, ailleurs] });
     const renomme = jouer(s, { geste: 'nommer', nom: ' enc-foret ' });
     expect([renomme.sel, ids(renomme), renomme.historique.passe.length]).toEqual([{ type: 'encounter', id: 'enc-foret' }, ['enc-foret', 'enc-pont', 'enc-libre'], s.historique.passe.length + 1]);
@@ -1721,12 +1722,12 @@ describe('les renommages de scène, d’entrée et de dialogue du projet (#3483)
   const monde: WorldMap = {
     ...emptyWorldMap('monde'),
     places: [
-      { id: 'lieu-bourg', label: 'Bourg', pos: { x: 20, y: 20 }, scene: { id: 'charge' }, entry: 'quai' },
-      { id: 'lieu-val', label: 'Val', pos: { x: 60, y: 20 }, scene: { id: 'val' }, entry: 'quai',
+      { id: lieuDeTest('lieu-bourg'), label: 'Bourg', pos: { x: 20, y: 20 }, scene: { id: 'charge' }, entry: 'quai' },
+      { id: lieuDeTest('lieu-val'), label: 'Val', pos: { x: 60, y: 20 }, scene: { id: 'val' }, entry: 'quai',
         poi: [{ id: 'pont', label: 'Pont', pos: { x: 30, y: 25 }, sceneId: { id: 'charge' } }] },
     ],
     routes: [{
-      id: 'route', a: { id: 'lieu-bourg' }, b: { id: 'lieu-val' }, km: 12, modes: ['pied'],
+      id: 'route', a: { id: lieuDeTest('lieu-bourg') }, b: { id: lieuDeTest('lieu-val') }, km: 12, modes: ['pied'],
       ambush: { scene: { id: 'charge' }, entry: 'quai', encounter: 'embuscade' },
       perils: [{ label: 'Détour', chancePct: 10, effects: [transition('charge')] }],
     }],
@@ -1827,8 +1828,8 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
   /** `x` et `y`, reliés par `r`, à pied et en diligence, le billet de diligence vendu depuis `x`. */
   const RELIEE: WorldMap = {
     ...emptyWorldMap('monde'),
-    places: [{ id: 'x', label: 'X', pos: { x: 20, y: 20 }, scene: { id: 'bourg' } }, { id: 'y', label: 'Y', pos: { x: 60, y: 20 }, scene: { id: 'val' } }],
-    routes: [{ id: 'r', a: { id: 'x' }, b: { id: 'y' }, km: 12, modes: ['pied', 'diligence'], billets: { diligence: { prix: {}, depuis: { id: 'x' } } } }],
+    places: [{ id: lieuDeTest('x'), label: 'X', pos: { x: 20, y: 20 }, scene: { id: 'bourg' } }, { id: lieuDeTest('y'), label: 'Y', pos: { x: 60, y: 20 }, scene: { id: 'val' } }],
+    routes: [{ id: 'r', a: { id: lieuDeTest('x') }, b: { id: lieuDeTest('y') }, km: 12, modes: ['pied', 'diligence'], billets: { diligence: { prix: {}, depuis: { id: lieuDeTest('x') } } } }],
   };
 
   it('ouvrir la carte d’un projet qui n’en a pas la crée vide sur un cran, son singulier édité sans sélection ; annuler la retire et rend la scène ; rouvrir le document ouvert est sans objet', () => {
@@ -1959,7 +1960,7 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
   });
 
   it('le départ d’un billet ne s’offre qu’aux extrémités de sa route à double sens, chacune à son nom : un autre lieu de la carte est refusé', () => {
-    const TROIS: WorldMap = { ...RELIEE, places: [...RELIEE.places, { id: 'z', label: 'Z', pos: { x: 80, y: 80 }, scene: { id: 'val' } }] };
+    const TROIS: WorldMap = { ...RELIEE, places: [...RELIEE.places, { id: lieuDeTest('z'), label: 'Z', pos: { x: 80, y: 80 }, scene: { id: 'val' } }] };
     const s = jouer(ouvert(TROIS), { geste: 'document', document: 'carte' }, { geste: 'selectionner', porteur: { sorte: 'route', id: 'r' } });
     const choix = (chemin: Segment[]) => choixDuChamp('route', carte(s).routes[0], chemin, cadreDeLaSession(s))?.map((c) => [c.valeur, c.libelle]);
     expect([choix(['billets', 'diligence', 'depuis']), choix(['billets', 'diligence', 'depuis', 'id'])]).toEqual([[[{ id: 'x' }, 'X'], [{ id: 'y' }, 'Y']], [['x', 'X'], ['y', 'Y']]]);
@@ -2067,8 +2068,8 @@ describe('les points d’intérêt d’un lieu, sur le plan du lieu de la carte 
   const CARTE: WorldMap = {
     ...emptyWorldMap('monde'),
     places: [
-      { id: 'x', label: 'X', pos: { x: 60, y: 60 }, scene: { id: 'bourg' }, poi: [{ id: 'forge', pos: { x: 20, y: 30 }, service: { id: 'forgeron' } }] },
-      { id: 'y', label: 'Y', pos: { x: 20, y: 30 }, scene: { id: 'val' } },
+      { id: lieuDeTest('x'), label: 'X', pos: { x: 60, y: 60 }, scene: { id: 'bourg' }, poi: [{ id: 'forge', pos: { x: 20, y: 30 }, service: { id: 'forgeron' } }] },
+      { id: lieuDeTest('y'), label: 'Y', pos: { x: 20, y: 30 }, scene: { id: 'val' } },
     ],
     routes: [],
   };

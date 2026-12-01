@@ -5,6 +5,7 @@
  * journée déjà close en route (`TravelPlan.log`), le plan de la carte vu du départ (`planDepuis`) et la cadence
  * qu'il joue (`traverseeCommandee`), avec le geste de chaque cadence là où elle a un effet (`cadenceAUnEffet`). Lecteur PUR, lu par la projection des hôtes (`hote/projection.ts`).
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
 import { placeById } from './worldMap';
 import { planDepuis, type PlanDeLaCarte } from './carteEnVue';
@@ -64,7 +65,7 @@ export function journeeEnVue(d: TravelRecapDay): JourneeEnVue {
  *  leur id ; `cadence` : celle que le trajet joue ; `cadences` : chaque cadence et le geste qui la fixe, celle de
  *  `DEFAULT_VOYAGE_ORDERS` en premier, vide là où elle n'a aucun effet. */
 export interface VoyageEnVue {
-  de: string; vers: string; depart: string; arrivee: string; route: string; carte: PlanDeLaCarte; mode: ModeEnVue; voie: VoieDuVoyage; unite: Distance['unite']; km: number; fait: number;
+  de: string; vers: string; depart: IdDeLieu; arrivee: IdDeLieu; route: string; carte: PlanDeLaCarte; mode: ModeEnVue; voie: VoieDuVoyage; unite: Distance['unite']; km: number; fait: number;
   meteo: { id: Weather; nom: string } | null; evenements: EvenementEnVue[]; journees: JourneeEnVue[];
   cadence: VoyageCadence; cadences: { cadence: VoyageCadence; geste: GesteDuNoyau }[];
 }
@@ -74,7 +75,7 @@ export function voyageEnVue(s: Jeu): VoyageEnVue | null {
   const plan = s.travelPlan;
   if (!plan || plan.interrupted || !s.worldMap) return null;
   const map = s.worldMap;
-  const lieu = (id: string) => garanti(placeById(map, id), id, 'lieu du trajet');
+  const lieu = (id: IdDeLieu) => garanti(placeById(map, id), id, 'lieu du trajet');
   const meteo = activeDayWeather(() => s);
   const milieu = vehicleTravel(plan.mode)?.medium;
   return {

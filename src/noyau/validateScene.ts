@@ -27,9 +27,10 @@ import { byId, stakeSpeaks, matieresDe } from '../data';
 import { individusNommes } from '../engine/psych/ciblage';
 import { PENTE_TOIT_DEG, sceneSchema } from '../data/schemas/defs-scenes/scene';
 import { PERSONNAGES_DE_LA_SCENE } from '../data/schemas/defs-scenes/communs';
-import { idsDeLaPortee, ouvrirPortees } from '../data/schemas/grammaire/collection-cle';
+import { idsDeLaPortee, ouvrirPortees, porteesDesignees } from '../data/schemas/grammaire/collection-cle';
 import { OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs';
-import { nommerChamps } from '../data/schemas/grammaire/meta';
+import { metaDesChamps, nommerChamps } from '../data/schemas/grammaire/meta';
+import { LIEUX_DU_PROJET } from '../data/schemas/grammaire/route';
 import { z } from 'zod';
 import { metaNarratif, narratifSchema } from '../data/schemas/defs-scenes/narratif';
 import { worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
@@ -119,29 +120,38 @@ export function architectureSelectionForWarning(warning: Warning): ArchitectureW
   return warning.scope === 'architecture' ? warning.architectureRef ?? null : null;
 }
 
+/** Le projet autour d'un objet validé : son narratif et sa carte, dont la racine du projet ouvre les portées. */
+type ProjetAutour = { readonly narratif?: NarratifBlock; readonly worldMap?: WorldMap | null };
+
 /** Verdict d'un SCHÉMA par objet validé (une scène, la carte), par le mémo CANONIQUE (`memoByRefDeps`),
- *  daté par le catalogue `cat` : les éditions de l'éditeur sont IMMUABLES (`useSceneHistory`),
+ *  daté par le catalogue `cat` et le projet autour : les éditions de l'éditeur sont IMMUABLES (`useSceneHistory`),
  *  seul l'objet modifié se re-parse, et un catalogue neuf (Compendium) re-date tous les
  *  verdicts — les réfs se jugent sous `cat`. */
 const verdictsDeSchema = memoByRefDeps<object, readonly Faute[] | null>();
-const fautesDeSchema = (schema: z.ZodType, objet: object, cat: Catalogue, narratif?: NarratifBlock): readonly Faute[] | null =>
-  verdictsDeSchema(objet, [schema, cat, narratif], () => {
-    if (!narratif) return validerFormeVivante(schema, objet, cat)?.fautes ?? null;
-    const fautes = (validerFormeVivante(sousLesObjetsDuProjet(schema), { narratif: { objets: narratif.objets }, valeur: objet }, cat)?.fautes ?? [])
+const fautesDeSchema = (schema: z.ZodType, objet: object, cat: Catalogue, { narratif, worldMap }: ProjetAutour): readonly Faute[] | null =>
+  verdictsDeSchema(objet, [schema, cat, narratif, worldMap], () => {
+    const autour = { ...(narratif ? { narratif: { objets: narratif.objets } } : {}), ...(worldMap ? { worldMap: { places: worldMap.places } } : {}) };
+    const fautes = (validerFormeVivante(sousLesPorteesDuProjet(schema, narratif !== undefined), { ...autour, valeur: objet }, cat)?.fautes ?? [])
       .filter((f) => f.chemin[0] === 'valeur')
       .map((f) => ({ ...f, chemin: f.chemin.slice(1), lieu: f.lieu.slice(1) }));
     return fautes.length ? fautes : null;
   });
 
-/** `schema` sous la portée des objets de la campagne (`OBJETS_DU_PROJET`), qu'ouvre la racine du projet : la valeur
- *  validée sous `valeur`, les objets du narratif sous `narratif.objets`, comme au projet. */
-const OUVREURS_DES_OBJETS = new Map<z.ZodType, z.ZodType>();
-function sousLesObjetsDuProjet(schema: z.ZodType): z.ZodType {
-  const connu = OUVREURS_DES_OBJETS.get(schema);
+/** `schema` sous les portées que la racine du projet (`projetSchema`) ouvre et qu'il désigne (`porteesDesignees`), à
+ *  leur collection au projet : la valeur validée sous `valeur`, les lieux de la carte sous `worldMap.places` (`LIEUX_DU_PROJET`), et, sous un narratif
+ *  (`avecObjets`), les objets de la campagne sous `narratif.objets` (`OBJETS_DU_PROJET`). */
+const OUVREURS_DU_PROJET = new Map<z.ZodType, Map<boolean, z.ZodType>>();
+function sousLesPorteesDuProjet(schema: z.ZodType, avecObjets: boolean): z.ZodType {
+  const siens = OUVREURS_DU_PROJET.get(schema) ?? new Map<boolean, z.ZodType>();
+  OUVREURS_DU_PROJET.set(schema, siens);
+  const connu = siens.get(avecObjets);
   if (connu) return connu;
   const narratif = nommerChamps(z.strictObject({ objets: narratifSchema.shape.objets }), { objets: metaNarratif.objets });
-  const ouvreur = ouvrirPortees(nommerChamps(z.strictObject({ narratif, valeur: schema }), { narratif: { label: 'Bloc narratif' }, valeur: { label: 'valeur' } }), [OBJETS_DU_PROJET]);
-  OUVREURS_DES_OBJETS.set(schema, ouvreur);
+  const worldMap = nommerChamps(z.strictObject({ places: worldMapSchema.shape.places }), { places: metaDesChamps(worldMapSchema, { exigees: true }).places });
+  const racine = nommerChamps(z.strictObject({ narratif: narratif.optional(), worldMap: worldMap.optional(), valeur: schema }), { narratif: { label: 'Bloc narratif' }, worldMap: { label: 'Carte du monde' }, valeur: { label: 'valeur' } });
+  const designees = porteesDesignees(schema);
+  const ouvreur = ouvrirPortees(racine, (avecObjets ? [OBJETS_DU_PROJET, LIEUX_DU_PROJET] : [LIEUX_DU_PROJET]).filter((portee) => designees.has(portee)));
+  siens.set(avecObjets, ouvreur);
   return ouvreur;
 }
 
@@ -202,9 +212,9 @@ function messageDeFaute(f: ReturnType<typeof fautifDe>, message: string): string
 function fautesDeFormeDuProjet(project: Scene[], cat: Catalogue, worldMap?: WorldMap | null, narratif?: NarratifBlock): Faute[] {
   const sous = (racine: readonly (string | number)[], segment: SegmentDeLieu) => (f: Faute): Faute => ({ ...f, chemin: [...racine, ...f.chemin], lieu: [segment, ...f.lieu] });
   return [
-    ...(worldMap ? fautesDeSchema(worldMapSchema, worldMap, cat, narratif) ?? [] : []).map(sous(['worldMap'], { genre: 'champ', cle: 'worldMap', nom: 'carte du monde' })),
-    ...(narratif ? fautesDeSchema(narratifSchema, narratif, cat, narratif) ?? [] : []).map(sous(['narratif'], { genre: 'champ', cle: 'narratif', nom: 'Bloc narratif' })),
-    ...project.flatMap((scene, i) => (fautesDeSchema(sceneSchema, scene, cat, narratif) ?? []).map(sous(['scenes', i], { genre: 'element', liste: 'scenes', cle: scene.id, nom: 'scène' }))),
+    ...(worldMap ? fautesDeSchema(worldMapSchema, worldMap, cat, { narratif, worldMap }) ?? [] : []).map(sous(['worldMap'], { genre: 'champ', cle: 'worldMap', nom: 'carte du monde' })),
+    ...(narratif ? fautesDeSchema(narratifSchema, narratif, cat, { narratif, worldMap }) ?? [] : []).map(sous(['narratif'], { genre: 'champ', cle: 'narratif', nom: 'Bloc narratif' })),
+    ...project.flatMap((scene, i) => (fautesDeSchema(sceneSchema, scene, cat, { narratif, worldMap }) ?? []).map(sous(['scenes', i], { genre: 'element', liste: 'scenes', cle: scene.id, nom: 'scène' }))),
   ];
 }
 
@@ -231,7 +241,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
       out.push({ level: 'error', sceneId: worldMap.id, scope: 'worldMap', refId, message });
     // Le SCHÉMA de carte (`worldMapSchema`) : unicité des lieux, routes et POI, lieux et routes désignés,
     // cibles exclusives d'un POI — une carte VIVANTE de l'éditeur ne repasse pas par le parse, l'auteur l'apprend ici.
-    for (const faute of fautesDeSchema(worldMapSchema, worldMap, cat, narratif) ?? []) {
+    for (const faute of fautesDeSchema(worldMapSchema, worldMap, cat, { narratif, worldMap }) ?? []) {
       const f = fautifDe(faute.lieu, 'worldMap');
       out.push({ level: 'error', sceneId: worldMap.id, scope: f.scope, refId: f.element?.cle, message: messageDeFaute(f, faute.message) });
     }
@@ -299,7 +309,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
   // Le SCHÉMA du narratif (`narratifSchema`) : un narratif VIVANT de l'éditeur ne repasse pas par le parse, l'auteur
   // l'apprend ici, comme pour la carte.
   if (narratif) {
-    for (const faute of fautesDeSchema(narratifSchema, narratif, cat, narratif) ?? []) {
+    for (const faute of fautesDeSchema(narratifSchema, narratif, cat, { narratif, worldMap }) ?? []) {
       const f = fautifDe(faute.lieu, 'narratif');
       out.push({ level: 'error', sceneId: 'narratif', scope: f.scope, refId: f.element?.cle, message: messageDeFaute(f, faute.message) });
     }
@@ -348,7 +358,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
     // Le SCHÉMA de scène (`sceneSchema`) : il prouve au parse toutes les références de catalogue, la
     // forme de la scène et l'unicité des clés de ses listes ; une scène VIVANTE de l'éditeur ne repasse
     // pas par le parse, l'auteur l'apprend donc ici, rattaché à son fautif (#877, #1897).
-    for (const faute of fautesDeSchema(sceneSchema, s, cat, narratif) ?? []) {
+    for (const faute of fautesDeSchema(sceneSchema, s, cat, { narratif, worldMap }) ?? []) {
       const f = fautifDe(faute.lieu, 'scene');
       add('error', f.scope, f.element?.cle, messageDeFaute(f, faute.message), f.architectureRef);
     }

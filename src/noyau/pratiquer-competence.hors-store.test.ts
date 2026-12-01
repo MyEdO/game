@@ -21,6 +21,7 @@ import type { BatchParticipant } from './pendings';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -40,10 +41,10 @@ const scene = (id: string, label: string): Scene => Object.assign(emptyScene('sc
 const CARTE: WorldMap = {
   id: 'carte-test', label: 'Carte de test',
   places: [
-    { id: 'pa', label: 'Village A', pos: { x: 20, y: 50 }, scene: { id: 'lieu-a-scene' } },
-    { id: 'pb', label: 'Bourg B', pos: { x: 70, y: 40 }, scene: { id: 'lieu-b-scene' } },
+    { id: lieuDeTest('pa'), label: 'Village A', pos: { x: 20, y: 50 }, scene: { id: 'lieu-a-scene' } },
+    { id: lieuDeTest('pb'), label: 'Bourg B', pos: { x: 70, y: 40 }, scene: { id: 'lieu-b-scene' } },
   ],
-  routes: [{ id: 'r1', a: { id: 'pa' }, b: { id: 'pb' }, km: 24, modes: ['pied'], perilDie: 0 }],
+  routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 24, modes: ['pied'], perilDie: 0 }],
 };
 
 /** Rangée du héros dans la bande des postes de l'Étape, montée par le producteur réel : rôle épinglé

@@ -14,6 +14,7 @@ import {
   type CarrierStateSlice,
 } from './carriers';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const chars = (F = 30, E = 30): Characteristics => ({
   'capacite-de-combat': 30, 'capacite-de-tir': 30, force: F, endurance: E, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30,
@@ -97,11 +98,11 @@ describe('primaryCargoCarrier / bulkCargoRefs / persist (#327 lot C)', () => {
 
   it('la barge amarrée rend sa cale accessible au groupe sur le même quai', () => {
     const cargo = [lot('sel', 10)];
-    const vessel = { uid: 'barge', vehicleId: 'barge-fluviale', escale: 'A', cargo, morale: { score: 75, lastMoraleWeek: 0, factors: [] } };
+    const vessel = { uid: 'barge', vehicleId: 'barge-fluviale', escale: lieuDeTest('A'), cargo, morale: { score: 75, lastMoraleWeek: 0, factors: [] } };
     const groupe = [hero('nel')];
     const charrette = vehiclePossession('v1', 'nel', 'charrette');
-    const auQuai = slice({ party: groupe, possessions: [charrette], vessel, lieu: 'A' });
-    const ailleurs = { ...auQuai, lieu: 'B' };
+    const auQuai = slice({ party: groupe, possessions: [charrette], vessel, lieu: lieuDeTest('A') });
+    const ailleurs = { ...auQuai, lieu: lieuDeTest('B') };
     expect(primaryCargoCarrier(auQuai)?.id).toBe(CAMPAIGN_VESSEL_CARRIER_ID);
     expect(bulkCargoRefs(auQuai).map((ref) => ref.lot)).toEqual(cargo);
     expect(carrierById(ailleurs, CAMPAIGN_VESSEL_CARRIER_ID)).toBeUndefined();

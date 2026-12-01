@@ -33,6 +33,8 @@ import type { offreDAubergeSchema } from '../data/schemas/grammaire/hebergement'
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import { garanti } from '../lib/garanti';
+import type { IdDeLieu, IdDEtablissement } from '../lib/idDeLieu';
+import { idDeLieuSchema, idDEtablissementSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { tableTotale } from '../lib/tableTotale';
 import { normalizeScene, reposDeLaScene } from './monde/scene';
 import { isEchangeable, type PortProfile } from '../engine/seaVoyage';
@@ -61,7 +63,7 @@ type PortDuDocument = PortSansReference | (Omit<z.input<typeof portProfileSchema
 
 /** Lieu posé sur la carte. On y arrive par un trajet (`arriverAuLieu`) ; « Explorer » entre dans sa `scene`. */
 export interface MapPlace extends ChampsDAmarrage {
-  id: string;
+  id: IdDeLieu;
   label: string;
   /** Position sur la carte en % du canvas (0-100). */
   pos: { x: number; y: number };
@@ -173,9 +175,8 @@ export function cleDeBillet(routeId: string, vehicule: string, depuis: string): 
   return `${routeId}|${vehicule}|${depuis}`;
 }
 
-/** Le tracé d'une route, hors praticabilité. */
-export type MapRouteTrace = Omit<z.output<typeof mapRouteSchema>, 'when' | 'refus' | 'billets'>
-  & Pick<z.input<typeof mapRouteSchema>, 'billets'>;
+/** Le tracé d'une route, hors praticabilité ; ses billets à leur forme de sortie, par mode de la route. */
+export type MapRouteTrace = Omit<z.output<typeof mapRouteSchema>, 'when' | 'refus' | 'billets'> & { billets?: Partial<Record<string, RouteBillet>> };
 
 /** Réglages RAW de voyage au niveau de la carte. */
 export type WorldMapParams = z.infer<typeof worldMapParamsSchema>;
@@ -191,6 +192,28 @@ export interface WorldMap {
   background?: string;
   places: MapPlace[];
   routes: MapRoute[];
+}
+
+/** Un porteur `T` dont l'`id` s'écrit en texte, avant le parse qui le marque. */
+type IdEcrit<T> = T extends unknown ? Omit<T, 'id'> & { id: string } : never;
+/** Une route dont les extrémités s'écrivent en texte. */
+type RouteEcrite = MapRoute extends infer R ? (R extends unknown ? Omit<R, 'a' | 'b' | 'from'> & { a: { id: string }; b: { id: string }; from?: { id: string } } : never) : never;
+/** Un lieu écrit en TypeScript (scénario de test) : son id et ceux de ses établissements en texte. */
+type LieuEcrit = Omit<MapPlace, 'id' | 'services'> & { id: string; services?: IdEcrit<PlaceService>[] };
+/** Une carte écrite en TypeScript (scénario de test), ses ids de lieu en texte. */
+export type CarteEcrite = Omit<WorldMap, 'places' | 'routes'> & { places: LieuEcrit[]; routes: RouteEcrite[] };
+
+/** Le lieu écrit `l`, ses ids parsés par les feuilles qui les déclarent (`idDeLieuSchema`, `idDEtablissementSchema`). */
+function lieuEcrit(l: LieuEcrit): MapPlace {
+  const { services, ...lieu } = l;
+  return { ...lieu, id: idDeLieuSchema.parse(l.id), ...(services ? { services: services.map((sv) => ({ ...sv, id: idDEtablissementSchema.parse(sv.id) })) } : {}) };
+}
+
+/** La carte écrite `c`, ses lieux (`lieuEcrit`) et les extrémités de ses routes parsés ; la validation du projet
+ *  (`exigerUnProjetJouable`) refuse une extrémité qui ne désigne aucun de ses lieux. */
+export function carteEcrite(c: CarteEcrite): WorldMap {
+  const lieu = (ref: { id: string }) => ({ id: idDeLieuSchema.parse(ref.id) });
+  return { ...c, places: c.places.map(lieuEcrit), routes: c.routes.map(({ a, b, from, ...r }) => ({ ...r, a: lieu(a), b: lieu(b), ...(from ? { from: lieu(from) } : {}) })) };
 }
 
 /** Carte neuve, au libellé de la semence (`semences-de-scene.json`, `carte`) ; l'`id` vient de l'appelant, que l'hôte forge unique (`idDEntropie`, #2817). */
@@ -265,12 +288,12 @@ export function lieuDeLaScene(map: WorldMap | null | undefined, sceneId: string 
   return placeOfScene(map, sceneId) ?? map.places.find((p) => p.poi?.some((poi) => poi.sceneId?.id === sceneId));
 }
 
-export function placeById(map: WorldMap, id: string): MapPlace | undefined {
+export function placeById(map: WorldMap, id: IdDeLieu): MapPlace | undefined {
   return map.places.find((p) => p.id === id);
 }
 
 /** Le nom du lieu `id` de la carte `map`, son absence nommée sans carte ni lieu (`libelleOuAbsence`). */
-export function nomDuLieu(map: WorldMap | null | undefined, id: string) {
+export function nomDuLieu(map: WorldMap | null | undefined, id: IdDeLieu) {
   return libelleOuAbsence(map ? placeById(map, id) : undefined, 'lieu', id);
 }
 
@@ -305,7 +328,7 @@ export function marcheDuLieu(place: MapPlace): LandMarketProfile | undefined {
 }
 
 /** Le lieu où se tient le groupe (`lieu`), `undefined` en route ou hors carte. */
-export function lieuDuGroupe(s: { lieu: string | null; worldMap: WorldMap | null }): MapPlace | undefined {
+export function lieuDuGroupe(s: { lieu: IdDeLieu | null; worldMap: WorldMap | null }): MapPlace | undefined {
   return s.lieu && s.worldMap ? placeById(s.worldMap, s.lieu) : undefined;
 }
 
@@ -314,7 +337,7 @@ function regionDeLaScene(regions: RegionsDeProjet | undefined, id: string | unde
 }
 
 /** CRB 046 l.5, l.89 ; LDB 22 l.64 */
-export function regionDuLieu(s: Pick<EtatDeJeu, 'campaignDoc' | 'worldMap'>, lieuId: string | undefined): string | undefined {
+export function regionDuLieu(s: Pick<EtatDeJeu, 'campaignDoc' | 'worldMap'>, lieuId: IdDeLieu | undefined): string | undefined {
   const lieu = lieuDuGroupe({ lieu: lieuId ?? null, worldMap: s.worldMap });
   return regionDeLaScene(s.campaignDoc?.regions, lieu?.scene.id);
 }
@@ -349,7 +372,7 @@ export function estBateauFluvial(vessel: Pick<CampaignVessel, 'vehicleId'>): boo
 }
 
 /** Le quai du navire de campagne posé au lieu du groupe. MDG 15 l.319 ; MSRC 7 l.109-111 */
-export function quaiDuGroupe(s: { lieu: string | null; worldMap: WorldMap | null }, vessel: Pick<CampaignVessel, 'vehicleId'>): { escale?: string } {
+export function quaiDuGroupe(s: { lieu: IdDeLieu | null; worldMap: WorldMap | null }, vessel: Pick<CampaignVessel, 'vehicleId'>): { escale?: IdDeLieu } {
   const lieu = lieuDuGroupe(s);
   return lieu && (lieu.port || estBateauFluvial(vessel)) ? { escale: lieu.id } : {};
 }
@@ -362,7 +385,7 @@ export type PlaceServiceCategory = 'port' | 'marche' | 'auberge' | 'autre';
  *  profil que le moteur reçoit du lieu (`marcheDuLieu`). */
 interface ServiceResolu {
   /** id de routage : `'port'`, `'marche'`, l'`id` d'un établissement déclaré, ou `'auberge'` (dérivée de la scène). */
-  id: string;
+  id: IdDEtablissement | (typeof SERVICE_CITE)[keyof typeof SERVICE_CITE];
   /** L'entrée du catalogue `lieux-services.json` dont le service est une instance. */
   kind: string;
   label: string;
@@ -428,8 +451,8 @@ export function nomDuPoi(poi: PlacePoi, services: readonly ResolvedPlaceService[
 /** id STABLE du marchand VIRTUEL d'un service de lieu (#369) : le service de catalogue (forgeron…) n'a
  *  aucune `SceneEntity` de scène — l'écran marchand s'ouvre quand même, keyé sur cet id pour son propre
  *  stock persistant (`merchantStocks`). PUR/testable, source unique du format. */
-export function placeServiceMerchantId(placeId: string, serviceId: string): string {
-  return `lieu:${placeId}:${serviceId}`;
+export function placeServiceMerchantId(ref: Required<RefDeLieu>): string {
+  return `lieu:${ref.lieu}:${ref.etablissement}`;
 }
 
 /** Le repos en AUBERGE porté par une scène (`rest.auberge`, ou la première `restZone` qui l'offre), résolu par
@@ -521,7 +544,7 @@ export function produitsDuProfil(
  *  `partirEnVoyage` (`travelFlow.ts`) réévalue `when` au départ, au même niveau que le sens unique `from`.
  *  La VUE lit `routesEtat`, qui rend aussi les trajets fermés — le joueur doit VOIR qu'il ne peut plus
  *  y aller (et pourquoi). */
-export function routesFrom(map: WorldMap, placeId: string, ctx?: ConditionCtx): MapRoute[] {
+export function routesFrom(map: WorldMap, placeId: IdDeLieu, ctx?: ConditionCtx): MapRoute[] {
   return map.routes.filter(
     (r) =>
       (r.a.id === placeId || r.b.id === placeId) &&
@@ -536,7 +559,7 @@ export function routesFrom(map: WorldMap, placeId: string, ctx?: ConditionCtx): 
  *  les routes fermées — le VOYAGE consomme `routesFrom`. `ctx` absent : tout est ouvert. */
 export function routesEtat(
   map: WorldMap,
-  placeId: string,
+  placeId: IdDeLieu,
   ctx?: ConditionCtx,
 ): { route: MapRoute; ouverte: boolean }[] {
   return map.routes
@@ -554,7 +577,7 @@ export function visiblePlaces(map: WorldMap, ctx?: ConditionCtx): MapPlace[] {
 /** Routes que la carte du monde TRACE et rend cliquables depuis `placeId`, dans l'ordre de `map.routes` :
  *  les deux extrémités parmi `visiblePlaces`, et offertes par `routesEtat` (ouvertes ou fermées-consultables).
  *  Lue par le rendu (`WorldMapView`) et l'outillage de recette (`__wfrp.routes`/`clickRoute`). */
-export function routesCliquables(map: WorldMap, placeId: string, ctx?: ConditionCtx): { route: MapRoute; ouverte: boolean }[] {
+export function routesCliquables(map: WorldMap, placeId: IdDeLieu, ctx?: ConditionCtx): { route: MapRoute; ouverte: boolean }[] {
   const visibles = new Set(visiblePlaces(map, ctx).map((p) => p.id));
   const etats = new Map(routesEtat(map, placeId, ctx).map((e) => [e.route.id, e]));
   return map.routes.flatMap((r) => {
@@ -564,7 +587,7 @@ export function routesCliquables(map: WorldMap, placeId: string, ctx?: Condition
 }
 
 /** L'autre extrémité d'une route. */
-export function otherEnd(route: MapRoute, placeId: string): string {
+export function otherEnd(route: MapRoute, placeId: IdDeLieu): IdDeLieu {
   return route.a.id === placeId ? route.b.id : route.a.id;
 }
 
