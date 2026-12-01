@@ -300,6 +300,12 @@ export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Cat
   return undefined;
 }
 
+/** La raison du verrou qui tient l'État `name` de `c` (`raisonVerrouEtat`), `undefined` s'il est absent ou libre. */
+export function raisonVerrouDe(c: Combatant, name: string): string | undefined {
+  const inst = c.conditions.find((x) => x.id === name);
+  return inst && raisonVerrouEtat(inst, c);
+}
+
 /** Blessures que la dépense d'un point de Détermination REND en retirant cet État (`EtatData.resolveHeals`,
  *  LDB 17 l.61) — EFFECTIVES : même plafond que le soin lui-même (`cappedHealAmount`, LDB 62 l.250). */
 export function soinDeDetermination(c: Combatant, conditionId: string): number {
