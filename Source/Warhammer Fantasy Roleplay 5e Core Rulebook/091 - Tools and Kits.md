@@ -61,7 +61,6 @@ If you have an appropriate guild licence, you can use your special contacts to l
 | Pole (3 yards)    | 5/–      | 3   | Common       |
 | Quill Pen         | 3/–      | 0   | Common       |
 | Rake              | 4/6      | 2   | Common       |
-|                   |          |     |              |
 | Reading Lens      | 3 GC     | 0   | Rare         |
 | Saw               | 6/–      | 1   | Common       |
 | Sickle            | 1 GC     | 1   | Common       |

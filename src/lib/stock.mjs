@@ -257,7 +257,7 @@ export const estNeuveOuAccrue = (mesuree, tenue, nombre = (e) => e?.nombre) =>
   tenue === undefined || (nombre(mesuree) != null && nombre(tenue) != null && nombre(mesuree) > nombre(tenue));
 
 /**
- * SURVIE d'une ÉCHÉANCE à une RÉGÉNÉRATION de stock — seule définition du dépôt (#1820), consommée par
+ * SURVIE d'une ÉCHÉANCE à une RÉGÉNÉRATION de stock — seule définition du dépôt, consommée par
  * `entreesRegenerees` (`stockDeSites.mjs`) sous toute politique.
  * `ancien` (les entrées en place) fait SURVIVRE, à CLÉ IDENTIQUE et sans croissance
  * (`estNeuveOuAccrue`), ce qu'un humain a posé sur l'entrée : son échéance (`CHAMPS_D_ECHEANCE` — un

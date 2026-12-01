@@ -435,7 +435,7 @@ test('familles() n’est pas AVEUGLE : un dossier tout-défaut les rend TOUTES',
   assert.deepEqual([...new Set(familles(fichiers))].sort(), [...FAMILLES].sort())
 })
 
-// SURVIE de l'échéance (#1820) : régénérer pour ajouter UNE entrée ne redate pas les autres. La
+// SURVIE de l'échéance : régénérer pour ajouter UNE entrée ne redate pas les autres. La
 // règle est `survieDeLecheance` (`scripts/guards/lib/stock.mjs`) ; ce test-ci tient son CÂBLAGE —
 // `entreesRegenerees`, puis `texteRegenere`, qui est ce que la commande de régénération écrit.
 test('`regenerations` CONSERVE les comptes « à la naissance » du stock en place (#1739)', () => {

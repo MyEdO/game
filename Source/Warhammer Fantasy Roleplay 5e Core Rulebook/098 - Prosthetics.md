@@ -6,14 +6,14 @@ Whether through disease, warfare, or misfortune, it is a relatively common occur
 
 **PROSTHETICS**
 
-| Item         | Cost | Enc | Availability |  |
-|--------------|------|-----|--------------|--|
-| Eyepatch     | 6d   | 0   | Common       |  |
-| False Eye    | 1 GC | 0   | Rare         |  |
-| False Leg    | 16/– | 2   | Scarce       |  |
-| Gilded Nose  | 18/– | 0   | Scarce       |  |
-| Hook         | 3/4  | 1   | Common       |  |
-| Wooden Teeth | 10/– | 0   | Rare         |  |
+| Item         | Cost | Enc | Availability |
+|--------------|------|-----|--------------|
+| Eyepatch     | 6d   | 0   | Common       |
+| False Eye    | 1 GC | 0   | Rare         |
+| False Leg    | 16/– | 2   | Scarce       |
+| Gilded Nose  | 18/– | 0   | Scarce       |
+| Hook         | 3/4  | 1   | Common       |
+| Wooden Teeth | 10/– | 0   | Rare         |
 
 **Eye Patch:** Often decorated, an eye patch is used to cover scarred eye sockets.
 

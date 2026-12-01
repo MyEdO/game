@@ -16,7 +16,7 @@ The skaven know their survival depends upon secrecy and protect it ruthlessly. T
 
 Most skaven are clanrats, hailing from one of the many complex skaven clans that constantly bicker, politic, backstab, and eventually war on each other. They generally act on the orders of higher-status skaven, but are always looking for a way to secure a better position, most often by betrayal. They usually dress in mouldering leather or filthy cloth, with scraps of rusty and tarnished metal serving as makeshift armour. Clanrats are often sent out as scouts or raiders to scavenge for goods, search for warpstone, or raid for slaves.
 
-### **CLANRAT**
+#### **CLANRAT**
 
 | M | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -34,9 +34,7 @@ Most skaven are clanrats, hailing from one of the many complex skaven clans that
 
 **Optional Medium Armour:** +3 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with
-
-*Dodge* or *Melee*
+**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 
@@ -44,13 +42,15 @@ Athletics 40, Climb 40, Dodge 40, Melee (Basic) 35, Perception 45, Track 50, Ste
 
 #### **Traits**
 
-**Infected:** Wounded opponents must take an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound **Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards **Striding Gait (Underground):** Suffer no penalties for moving underground and +1 SL to all Athletics and
+**Infected:** Wounded opponents must take an **Easy (+4 SL) Endurance** Test to avoid a Festering Wound
+
+**Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards
+
+**Striding Gait (Underground):** Suffer no penalties for moving underground and +1 SL to all Athletics and Stealth Tests when underground
 
 #### **Optional Traits**
 
-Stealth Tests when underground
-
- *Disease (Ratte Fever), Mutation, Skittish, Tracker*
+*Disease (Ratte Fever), Mutation, Skittish, Tracker*
 
 # <span id="page-351-0" data-folio="352"></span>**Stormvermin**
 
@@ -58,7 +58,7 @@ The elite fighters of the skaven are the stormvermin: bigger, stronger, tougher,
 
 The Stormvermin has been created by adding the Elite template (see page 353) to the basic Clanrat profile.
 
-### **STORMVERMIN**
+#### **STORMVERMIN**
 
 | M | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -88,7 +88,11 @@ Climb 50, Cool 50, Dodge 60, Intimidate 50, Leadership 25, Melee (Basic 60, Pole
 
 #### **Traits**
 
-**Infected:** Wounded opponents must take an Easy (+4 SL) Endurance Test to avoid a Festering Wound **Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards **Striding Gait (Underground):** Suffer no penalties for moving underground and +1 SL to all Athletics and Stealth Tests when underground
+**Infected:** Wounded opponents must take an Easy (+4 SL) Endurance Test to avoid a Festering Wound
+
+**Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards
+
+**Striding Gait (Underground):** Suffer no penalties for moving underground and +1 SL to all Athletics and Stealth Tests when underground
 
 #### **Optional Traits**
 

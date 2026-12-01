@@ -13,9 +13,8 @@ To those untouched by the blight of Chaos, its corruption appears horrifyingly a
 | M       | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
 |---------|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4       | 30 | 30 | 30 | 30 | 30 | 30 | 30  | 30  | 30 | 30  | 12 |
-|         |    |    |    |    |    |    |     |     |    |     |    |
 
-**Attacks**
+#### **Attacks**
 
 **Hand Weapon:** (35/+7)
 
@@ -29,19 +28,21 @@ To those untouched by the blight of Chaos, its corruption appears horrifyingly a
 
 **Optional Medium Armour:** +3 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with
-
-*Dodge* or *Melee*
+**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 
 Melee (Basic) 35, Ranged (Bow) 35, Secret Signs (Cult) 40
 
-### **Optional Traits**
+#### **Optional Traits**
+
+*Corruption (Minor), Mark of Chaos, Mental Corruption,  Mutation*
 
 # **Mutant**
 
 Few fates are more tragic than succumbing to the mutating touch of Chaos. It strikes without warning or reason, and even infants may be born bearing its taint. Faced with such horror, many parents abandon their mutated children to die in the wilds or be taken in by other mutants and beastmen. However innocent they may be, mutants are a source of terror to the common folk. Most are driven into the service of the Dark Gods through abandonment and bitterness, while others choose death before damnation claims them.
+
+#### **MUTANT**
 
 | M | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -51,21 +52,17 @@ Few fates are more tragic than succumbing to the mutating touch of Chaos. It str
 
 **Hand Weapon:** (35/+7)
 
-on page 189
-
 #### **Skills**
 
 Melee (Basic) 35, Stealth (Rural) 40, Stealth (Urban) 40
 
 #### **Traits**
 
-**Corruption (Minor):** Is a Corrupting Influence with a
+**Corruption (Minor):** Is a Corrupting Influence with a Strength of Minor
 
-Strength of Minor
+**Mutation:** Roll on the **Physical Corruption Table** on page 189
 
-**Mutation:** Roll on the **Physical Corruption Table**
-
-### **Optional Traits**
+#### **Optional Traits**
 
 *Any Creature Traits the GM feels appropriate*
 
@@ -89,9 +86,7 @@ Heavily armoured hulking brutes adorned with ornate spikes and eye-watering symb
 
 **Heavy Armour:** +5 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with
-
-*Dodge* or *Melee*
+**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
 
 #### **Skills**
 

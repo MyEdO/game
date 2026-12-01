@@ -2,7 +2,7 @@
  * Modèles de progression par PX : le héros porte sa clé (`Combatant.progression`, absent = `'4e'`), choisie par clé
  * comme `bodyShape` choisit sa table de localisation (`hitLocationByShape`) ; chaque modèle porte en DONNÉE ce qui
  * diverge, chaque lecteur garde un seul corps. LDB 07 ; LDB 23 l.66-72, l.132-136 ; CRB 018 l.19-27, l.67-73 ;
- * CRB 045 ; CRB 048 l.45, l.72, l.214-226 ; CRB 116 l.36
+ * CRB 045 ; CRB 048 l.45, l.72, l.214-226 ; CRB 116 l.35
  */
 import type { Combatant } from './types';
 
@@ -18,7 +18,7 @@ export type PassageDeNiveau =
  *  en PX de l'Augmentation en sous de cuivre. */
 export type TuteurDEntrainement = { type: 'tirage'; des: number; faces: number } | { type: 'coutEnPx' };
 
-/** Champs du héros qui portent ses réserves (CRB 116 l.36). */
+/** Champs du héros qui portent ses réserves (CRB 116 l.35). */
 export interface ChampsDesReserves {
   /** Champ lu pour la Résilience. */
   resilience: 'resilience' | 'fate';
@@ -80,7 +80,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     conserverLesApparences: false, // CRB 028 l.64-70
     entrainement: { tuteur: { type: 'coutEnPx' }, avancee: 2 }, // CRB 048 l.216
     apprentissage: { test: false, premierNiveauSeul: true, tuteur: { des: 4, faces: 10, parTranche: null } }, // CRB 048 l.224-226
-    reserves: { resilience: 'fate', determination: 'fortune', baseDeLaFortune: 'fortuneDeBase', perteDeResilience: 'fortuneDeBase' }, // CRB 116 l.36 ; CRB 025 l.15
+    reserves: { resilience: 'fate', determination: 'fortune', baseDeLaFortune: 'fortuneDeBase', perteDeResilience: 'fortuneDeBase' }, // CRB 116 l.35 ; CRB 025 l.15
   },
 };
 

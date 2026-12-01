@@ -10,13 +10,9 @@
 
 **Major Festivals:** Spring Equinox, Autumn Equinox
 
-**Important Holy Texts:** *The 1000 Shanties*, *Tales of the Albatross*,
+**Important Holy Texts:** *The 1000 Shanties*, *Tales of the Albatross*, *Liber Manaan*
 
-*Liber Manaan*
-
-waves
-
-**Common Holy Symbols:** Anchors, five-tined crown, tridents,
+**Common Holy Symbols:** Anchors, five-tined crown, tridents, waves
 
 The sea god Manann is Lord of the Oceans. Like his element, he is volatile, powerful, and fierce, but capable of beneficence, tenderness, and even playfulness. During his dark moods his rages can be terrible, but when calm he provides sustenance for his worshippers and brings them safely to port. Priests of the Cult of Manann admire his strength and revere him to placate his moods.
 

@@ -10,12 +10,12 @@ Using these items with Winds other than the one they are intended to work with h
 
 **MAGICAL ITEMS**
 
-| Item                        | Cost  | Enc | Availability |  |
-|-----------------------------|-------|-----|--------------|--|
-| Enchanted Staff             | 15 GC | 0   | Exotic       |  |
-| Practical Wizard's Robes    | 3 GC  | 1   | Exotic       |  |
-| Standard Wizard's Robes     | 9 GC  | 2   | Exotic       |  |
-| Elaborate Wizard's Robes | 27 GC | 3   | Exotic       |  |
+| Item                        | Cost  | Enc | Availability |
+|-----------------------------|-------|-----|--------------|
+| Enchanted Staff             | 15 GC | 0   | Exotic       |
+| Practical Wizard's Robes    | 3 GC  | 1   | Exotic       |
+| Standard Wizard's Robes     | 9 GC  | 2   | Exotic       |
+| Elaborate Wizard's Robes | 27 GC | 3   | Exotic       |
 
 **Enchanted Staff:** Staffs are symbols of power and office to spellcasters, so much so that many of them equip themselves with a mundane staff just to appear serious about their profession. If bearing an Enchanted Staff, reduce the CN of Spells from the associated Lore by 1, to a minimum of 0. An Enchanted Staff acts as an extension of your body for the purposes of touch-range Spells. **Note:** Enchanted Staffs count as non-*Magical* Quarterstaffs.
 

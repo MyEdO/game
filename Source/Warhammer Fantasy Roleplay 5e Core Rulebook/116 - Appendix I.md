@@ -20,16 +20,15 @@ The Difficulty of a Test is now expressed differently, applying an SL modifier r
 
 **DIFFICULTY TABLE**
 
-| Old Expression   | Meaning            |  |
-|------------------|--------------------|--|
-| Very Easy (+60)  | Very Easy (+6 SL)  |  |
-| Easy (+40)       | Easy (+4 SL)       |  |
-| Average (+20)    | Average (+2 SL)    |  |
-| Challenging (+0) | Challenging (+ SL) |  |
-| Difficult (-10)  | Difficult (-1 SL)  |  |
-| Hard (-20)       | Hard (-2 SL)       |  |
-| Very Hard (-30)  | Very Hard (-3 SL)  |  |
-|                  |                    |  |
+| Old Expression   | Meaning            |
+|------------------|--------------------|
+| Very Easy (+60)  | Very Easy (+6 SL)  |
+| Easy (+40)       | Easy (+4 SL)       |
+| Average (+20)    | Average (+2 SL)    |
+| Challenging (+0) | Challenging (+ SL) |
+| Difficult (-10)  | Difficult (-1 SL)  |
+| Hard (-20)       | Hard (-2 SL)       |
+| Very Hard (-30)  | Very Hard (-3 SL)  |
 
 # **Resilience and Resolve**
 
