@@ -12,6 +12,7 @@ import type { offresDAubergeSchema } from '../../data/schemas/grammaire/hebergem
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import type { FlowDeScene, TestDeScene } from '../../data/schemas/defs-scenes/effets';
 import type { Prix } from '../../data/schemas/grammaire/mecanique';
+import type { Id } from '../../data/schemas/grammaire/ref';
 // Les FORMES de la scène : le schéma zod (`data/schemas/defs-scenes/scene.ts`) les DÉCLARE — champs,
 // optionalités, mécanique, réfs RAW —, les types ci-dessous les nomment par `z.infer`. Import de TYPE
 // seul — aucun cycle runtime.
@@ -99,6 +100,8 @@ export interface SceneEntity {
   engin?: { id: string };
   /** PERSONNAGE : soignant de la scène pour les malades du groupe qui s'y tiennent (`veilleursDeLaScene`). LDB 09 l.265 */
   veilleLesMalades?: true;
+  /** PERSONNAGE : la faction dont il est membre (`factions.json`), recopiée sur son combattant (`Combatant.faction`). */
+  faction?: { id: Id<'faction'> };
   /** Profil personnalisé (sinon on utilise le corps). */
   statblock?: CustomStatblock;
   /** Id d'un preset de PNJ nommé du bloc `narratif.presetsPnj` (#671). Présent = l'entité est

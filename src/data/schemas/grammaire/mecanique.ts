@@ -18,6 +18,8 @@ import {
   OBJETS_DU_PROJET,
 } from './valeurs';
 import { proseNommee } from './prose';
+import { relationSchema, tenantDeFactionSchema } from './faction';
+import { refDeLieuSchema } from './lieu';
 import { declarerEnfants, defDe } from './descente';
 import { controlerSousPortee, ouvrirPortees, restreindreSousPortee, type ControleSousPortee } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
@@ -90,7 +92,7 @@ import {
   type TypeEntite,
 } from './ref';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, RACINE_D_APPARENCE } from './sousListes';
-import { customStatblockSchema } from '../defs-scenes/communs';
+import { customStatblockSchema, PERSONNAGES_DE_LA_SCENE } from '../defs-scenes/communs';
 
 /** Régime d'une liste d'ops, posé par sa fabrique (`passifsDe`, `executeesDe`) et lu par IDENTITÉ : une
  *  liste construite à la main n'en a aucun. */
@@ -467,6 +469,20 @@ const nomDOpSkillDRBonus = { op: z.literal('skillDRBonus') };
 const nomDOpRollTable = { op: z.literal('rollTable') };
 const nomDOpGrantWeapon = { op: z.literal('grantWeapon') };
 
+/** Le héros que désigne un état de campagne de forme `heros` (`{ etat }`) : sélecteur de héros (`partySelectorSchema`) et
+ *  tenant désigné (`tenantDesigneSchema`). */
+export const herosDeLEtatSchema = nommerChamps(z.strictObject({ etat: z.string().min(1, 'Sélecteur « etat » : nommez l’état de campagne qui désigne le héros.') }), { etat: { label: "héros désigné par l’état" , texte: { regime: "technique"} } });
+
+/** Le tenant qu'une op du monde ou une Condition de campagne désigne : une faction du catalogue, le héros d'un état de
+ *  campagne de forme `heros`, la compagnie du groupe, ou un PNJ de la scène. MSRC 13 l.185 ; #5473 */
+export const tenantDesigneSchema = z.union([
+  nommerNoeud(tenantDeFactionSchema, { label: 'Une faction' }),
+  nommerNoeud(nommerChamps(z.strictObject({ heros: herosDeLEtatSchema }), { heros: { label: 'héros' } }), { label: 'Le héros d’un état de campagne' }),
+  nommerNoeud(nommerChamps(z.strictObject({ compagnie: z.literal('groupe') }), { compagnie: { label: 'compagnie' } }), { label: 'La compagnie du groupe' }),
+  nommerNoeud(nommerChamps(z.strictObject({ pnj: ref(PERSONNAGES_DE_LA_SCENE) }), { pnj: { label: 'PNJ' } }), { label: 'Un PNJ de la scène' }),
+]);
+export type TenantDesigne = z.output<typeof tenantDesigneSchema>;
+
 /**
  * Payload STRICT par op (`src/engine/ops.ts`, union `GameOp`). Chaque entrée est un contrat POSITIF
  * vérifié sur toutes les occurrences réelles de l'op dans les 2 racines authorées. Une entrée est un
@@ -736,6 +752,11 @@ const DECLARATIONS_D_OPS = {
   /** `payerEnObjets` — paiement en objets du groupe, tout ou rien : `count` unités du trapping `objet` prises dans les
    *  inventaires des héros (`payerEnObjets`, `noyau/bourseFlow.ts`). */
   payerEnObjets: nommerChamps(z.strictObject({ op: z.literal('payerEnObjets'), objet: objetDonneSchema, count: z.number().int().min(1), portee: porteeDeCotisationSchema.optional() }), { op: { label: "opération"  }, objet: { label: "objet" }, count: { label: "nombre" }, ...metaDeLaCotisation }),
+  /** Ops du MONDE de la tenue (`OPS_DE_LA_TENUE`, `engine/faitsDOp.ts`) : jouées sur la carte et les attitudes de l'état
+   *  (`noyau/tenueFlow.ts`). MSRC 13 l.185 ; #5473 */
+  changerDeTenant: nommerChamps(z.strictObject({ op: z.literal('changerDeTenant'), lieu: refDeLieuSchema, tenant: tenantDesigneSchema.nullable() }), { op: { label: "opération" }, lieu: { label: "lieu" }, tenant: { label: "tenant" } }),
+  presenceDeFaction: nommerChamps(z.strictObject({ op: z.literal('presenceDeFaction'), lieu: refDeLieuSchema, faction: ref('faction'), presente: z.boolean() }), { op: { label: "opération" }, lieu: { label: "lieu" }, faction: { label: "faction" }, presente: { label: "présente" } }),
+  poserAttitude: nommerChamps(z.strictObject({ op: z.literal('poserAttitude'), faction: ref('faction'), relation: relationSchema }), { op: { label: "opération" }, faction: { label: "faction" }, relation: { label: "relation" } }),
   /** Ops d'INTERMÈDE (`OPS_D_INTERMEDE`, `engine/faitsDOp.ts`) : jouées sur l'état de l'intermède en cours
    *  (`noyau/opsDuMonde.ts`), pour le héros visé ou, à `groupe`, pour tous les participants. LDB 22 */
   /** CRB 046 l.57, l.85, l.89 ; LDB 22 l.56, l.64 */
@@ -1548,7 +1569,7 @@ export const partyWhoSchema = enumNomme({ any: 'un héros au moins', all: 'tout 
  *  un état de campagne de forme `heros` (`{ etat }`). */
 export const partySelectorSchema = z.union([
   variante('Quantificateur du groupe', partyWhoSchema),
-  nommerChamps(z.strictObject({ etat: z.string().min(1, 'Sélecteur « etat » : nommez l’état de campagne qui désigne le héros.') }), { etat: { label: "héros désigné par l’état" , texte: { regime: "technique"} } }),
+  herosDeLEtatSchema,
 ]);
 
 /** Cause d'effarouchement testée par la Condition `startleCause` (Nerveux, `LDB 85 l.197`). */
@@ -1717,6 +1738,9 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Atteinte VISIBLE (apparence)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('visiblePassive'), who: actorRefSchema }), { kind: { label: "type"  }, who: { label: "acteur"  } }), 'conditionDe', 'condition.visiblePassive')),
     variante('Est un NAVIRE', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('navire'), who: actorRefSchema }), { kind: { label: "type"  }, who: { label: "acteur"  } }), 'conditionDe', 'condition.navire')),
     variante('Cible de l’affliction en vue (psychologie)', reservee('cibleEnVue', conditionCibleEnVueSchema)),
+    variante('Tenant d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('tenant'), lieu: refDeLieuSchema, tenant: tenantDesigneSchema }), { kind: { label: "type" }, lieu: { label: "lieu" }, tenant: { label: "tenant" } }), 'conditionDe', 'condition.tenant')),
+    variante('Faction présente en un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('presente'), lieu: refDeLieuSchema, faction: ref('faction') }), { kind: { label: "type" }, lieu: { label: "lieu" }, faction: { label: "faction" } }), 'conditionDe', 'condition.presente')),
+    variante('Attitude d’une faction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('attitude'), faction: ref('faction'), relation: relationSchema }), { kind: { label: "type" }, faction: { label: "faction" }, relation: { label: "relation" } }), 'conditionDe', 'condition.attitude')),
     variante('TOUS (ET)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('all'), of: listeSansCle(z.array(renvoi)) }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.all')),
     variante('AU MOINS UN (OU)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('any'), of: listeSansCle(z.array(renvoi)) }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.any')),
     variante('NON', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('not'), of: renvoi }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.not')),
@@ -2284,6 +2308,9 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   px: 'Points d’Expérience gagnés',
   objetPerdu: 'Objet perdu',
   payerEnObjets: 'Payer en objets (groupe)',
+  changerDeTenant: 'Changer le tenant d’un lieu',
+  presenceDeFaction: 'Présence d’une faction en un lieu',
+  poserAttitude: 'Attitude d’une faction envers une autre',
   perteDeBourse: 'Perte d’une part de la bourse (intermède)',
   revenusDIntermede: 'Revenus de l’intermède (±%)',
   revenusInterdits: 'Revenus interdits pendant l’intermède',

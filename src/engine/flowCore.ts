@@ -44,6 +44,7 @@ import {
   estOpDeLaBourseDuGroupe,
   estOpDIntermede,
   estOpDeTirageDeDivinite,
+  estOpDeLaTenue,
   estOpDuMarche,
   estOpDuNavire,
   estOpDuPaiementEnObjets,
@@ -60,6 +61,8 @@ import { actorStatus, statusMeets, type PorteurDeStatut } from './social';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
+import { attitudeEnvers, factionsPresentes, memeTenant, tenantDe, tenantDesigne, type MondeEnLecture } from './factions';
+import { refDeLieuDe } from '../data/schemas/grammaire/lieu';
 
 export { poserEnjeu } from './enjeuDuTest';
 
@@ -206,6 +209,9 @@ export interface ConditionCtx {
   /** ÉTATS DE CAMPAGNE posés (`GameState.etats` : id d'état → id de héros ou de valeur) — lus par la
    *  Condition `etat` et le sélecteur `{etat}`. Absent → aucun état n'est défini. */
   etats?: Record<string, string>;
+  /** La vue du monde (carte, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe), lue par les Conditions
+   *  `tenant`, `presente` et `attitude`. Absente → elles sont fausses. #5473 */
+  monde?: MondeEnLecture;
   /** Acteurs du Flow lus par la Condition `compare` (`conditions` = stacks par nom d'État, 0 si absent).
    *  `target` = l'unité affectée (la « cible » du sous-Flow) ; `caster` = le lanceur/porteur. */
   target?: ActorView;
@@ -313,6 +319,13 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
       const party = ctx.party ?? [];
       return party.length > 0 && (cond.who === 'all' ? party.every((h) => h.dead) : party.some((h) => h.dead));
     }
+    case 'tenant': {
+      if (!ctx.monde) return false;
+      const designe = tenantDesigne(cond.tenant, { etats: ctx.etats, compagnieDuGroupe: ctx.monde.compagnieDuGroupe });
+      return designe !== undefined && memeTenant(tenantDe(ctx.monde, refDeLieuDe(cond.lieu)), designe);
+    }
+    case 'presente': return !!ctx.monde && factionsPresentes(ctx.monde, refDeLieuDe(cond.lieu)).includes(cond.faction.id);
+    case 'attitude': return !!ctx.monde && attitudeEnvers(ctx.monde, cond.faction.id, cond.relation.faction.id) === cond.relation.attitude;
     case 'etat': {
       const v = ctx.etats?.[cond.etat];
       return v !== undefined && (cond.value === undefined || v === cond.value);
@@ -617,9 +630,9 @@ const HOOK_BACKED_OPS = new Set(['grantFreeAttack', 'interruptFocus', 'breakBlad
 
 /** Op IMPURE : de `HOOK_BACKED_OPS`, de NAVIRE (`estOpDuNavire`), résolue sur la cible `navire` par
  *  `noyau/navireOps.ts`, de la BOURSE DU GROUPE (`estOpDeLaBourseDuGroupe`), du MARCHÉ D'UN PORT
- *  (`estOpDuMarche`), du PAIEMENT EN OBJETS (`estOpDuPaiementEnObjets`), d'INTERMÈDE (`estOpDIntermede`), du DIEU TIRÉ (`estOpDeTirageDeDivinite`) ou des ATTAQUES SUBIES
+ *  (`estOpDuMarche`), du PAIEMENT EN OBJETS (`estOpDuPaiementEnObjets`), d'INTERMÈDE (`estOpDIntermede`), du DIEU TIRÉ (`estOpDeTirageDeDivinite`), de la TENUE (`estOpDeLaTenue`) ou des ATTAQUES SUBIES
  *  (`estOpDAttaquesSubies`) — `applyOps` les laisse toutes inertes. */
-const estOpImpure = (o: GameOp): boolean => HOOK_BACKED_OPS.has(o.op) || estOpDuNavire(o) || estOpDeLaBourseDuGroupe(o) || estOpDuMarche(o) || estOpDuPaiementEnObjets(o) || estOpDIntermede(o) || estOpDeTirageDeDivinite(o) || estOpDAttaquesSubies(o);
+const estOpImpure = (o: GameOp): boolean => HOOK_BACKED_OPS.has(o.op) || estOpDuNavire(o) || estOpDeLaBourseDuGroupe(o) || estOpDuMarche(o) || estOpDuPaiementEnObjets(o) || estOpDIntermede(o) || estOpDeTirageDeDivinite(o) || estOpDeLaTenue(o) || estOpDAttaquesSubies(o);
 
 /** Le Flow porte-t-il une op IMPURE (cf. `estOpImpure`) ? Si oui, son exécution ne passe jamais par
  *  `runPureFlowLines`, qui l'avalerait. */

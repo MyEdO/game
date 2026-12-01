@@ -14,7 +14,7 @@ import type { ReachId, ProprietesIntrinsequesDObjet, ProprietesIntrinsequesDArme
 import type { CodexTarget, ModProvenance, RangeeDe } from './ruleRefs';
 import type { WallSide as WallSideCanon } from '../data/schemas/defs-scenes/communs';
 import type { ArmourBypass, SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { CibleEtendue, NatureDeMention, RaceKey } from '../data/schemas/grammaire/valeurs';
 import type { StagePosting } from './activities';
 import type { RegimeDeBord } from './disease';
@@ -1388,6 +1388,9 @@ export interface Combatant {
   patron?: string;
   species?: string;
   career?: string;
+  /** La faction dont il est membre (`factions.json`), posée au spawn depuis son entité de scène
+   *  (`SceneEntity.faction`) ; ses `grantGroups` sont lus en direct par `groupesDe`. */
+  faction?: Id<'faction'>;
   /** Carrières JAMAIS PERDUES (LDB « Carrières » — un changement de Carrière n'efface pas les
    *  précédentes) : ids CUMULÉS de toute Carrière un jour PORTÉE (courante comprise), sans doublon —
    *  distingue « appartenez » (LDB 23 l.197, Classe COURANTE) de « n'a jamais appartenu » (AA 12 l.5,
@@ -1571,7 +1574,7 @@ export interface Combatant {
    *  fabriqué ; `atouts`/`defauts` = ids de qualité (runtime). Une invention y vit aussi : `etape` `plan` le temps du Test
    *  du Plan, `pret` du Plan réussi à l'engagement de sa Construction ; `drDuPlan`, les DR du Plan ajoutés à chaque Test
    *  d'Artisanat. CRB 048 l.163-170 */
-  craft?: { trappingId: import('../data/schemas/grammaire/ref').Id<'trapping'>; tier: import('./money').StatusTier; avail: Availability; atouts: string[]; defauts: string[]; drDone: number; drTarget: number; difficulty: Difficulty; etape?: EtapeDInvention; drDuPlan?: number };
+  craft?: { trappingId: Id<'trapping'>; tier: import('./money').StatusTier; avail: Availability; atouts: string[]; defauts: string[]; drDone: number; drTarget: number; difficulty: Difficulty; etape?: EtapeDInvention; drDuPlan?: number };
   /** Rituel en cours de Focalisation (Activité « Accomplir un Rituel », `VDM 02 l.777`) — DONNÉE
    *  PERSISTÉE AU HÉROS (même raison que `craft` ci-dessus). DR cumulé par Round, un Round par
    *  Activité, jusqu'à `drTarget` (NI réduit de moitié, arrondi sup., l.777). Composants/Conditions/

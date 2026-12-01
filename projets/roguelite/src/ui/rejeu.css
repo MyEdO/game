@@ -50,11 +50,11 @@
 .trait.spell { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle, #fff, #9ad0ff 40%, transparent 70%); box-shadow: 0 0 14px #9ad0ff; }
 @keyframes vol { to { translate: var(--dx) var(--dy); } }
 .flottant { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 100; white-space: nowrap; pointer-events: none; animation: monte 1.4s ease-out forwards;
-  font: 700 22px "Open Sans", sans-serif; text-shadow: 0 2px 2px #000, 0 0 8px #000; }
+  font: 700 22px "Chiffres", sans-serif; text-shadow: 0 2px 2px #000, 0 0 8px #000; }
 .flottant.degat { color: #ff8a6c; }
 .flottant.degat.critique { color: #ff4a2c; font-size: 28px; }
 .flottant.critique-mot { top: -6%; font: 600 22px "Grenze Gotisch", serif; color: #ffd27a; }
-.flottant.evite { font: 18px "IM Fell English SC", serif; letter-spacing: 1px; color: var(--creme); }
+.flottant.evite { font: 18px "Fell SC", serif; letter-spacing: 1px; color: var(--creme); }
 .flottant.sur-allie { top: -2%; font: 600 20px "Grenze Gotisch", serif; color: #ff9a3a; }
 .flottant.etat { top: 34%; font: italic 16px "Spectral", serif; color: var(--or-eclat); }
 @keyframes monte { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -34px) scale(1); } }

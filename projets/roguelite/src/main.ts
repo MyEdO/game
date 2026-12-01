@@ -9,7 +9,7 @@ import type { CharKey } from './noyau';
 import { charger, effacer, sauver } from './sauvegarde';
 import type { Vignette } from './vignettes';
 import { DEGRADES_DES_FIGURINES } from '../../../hotes/pions/figures';
-import { poserLesTextures } from './kit';
+import { poserLesTextures } from '../../../hotes/kit/kit';
 import { ajusterLaScene, choisirLaTaille, type Taille } from './ui/ecran';
 import { panneauDeService, type Emplacement } from './ui/services';
 import {

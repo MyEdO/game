@@ -1,10 +1,10 @@
 // Construit l'hôte roguelite pour le navigateur, sous `dist/roguelite/` à la racine du dépôt (ignoré par git, hors de
 // toute zone) : `noyau.js` (la façade du noyau, `src/noyau/`, et tout ce qu'elle tire du dépôt), `jeu.js` (l'interface
 // et la boucle de jeu), qui importe la façade par `./noyau.js`, la page, sa feuille `jeu.css` (celle du plateau des pions
-// comprise) et le kit des maquettes (`kit.css`).
+// comprise) et le kit commun (`hotes/kit` : `kit.css` et ses polices, sous `polices/`).
 // Usage : npm run roguelite:construire
 import { build } from 'vite';
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -49,7 +49,11 @@ async function construire() {
   // de lui, recollées dans l'ordre de la cascade.
   const FEUILLES = ['../../hotes/pions/pions.css', ...['base', 'ecran', 'pieces', 'fiche', 'services', 'lieux', 'rejeu'].map((f) => `src/ui/${f}.css`)];
   writeFileSync(join(SORTIE, 'jeu.css'), FEUILLES.map((f) => readFileSync(join(ici, f), 'utf8')).join('\n'));
-  for (const f of ['index.html', 'kit.css']) copyFileSync(join(ici, f), join(SORTIE, f));
+  copyFileSync(join(ici, 'index.html'), join(SORTIE, 'index.html'));
+  // Le kit commun, que la page lit à côté d'elle : sa feuille et ses polices, que la feuille appelle par `polices/`.
+  const kit = join(ici, '../../hotes/kit');
+  copyFileSync(join(kit, 'kit.css'), join(SORTIE, 'kit.css'));
+  cpSync(join(kit, 'polices'), join(SORTIE, 'polices'), { recursive: true });
   // La page de recette (`recette/`) : la page enveloppée comme l'hôte des artefacts l'enveloppe, jamais publiée.
   writeFileSync(join(SORTIE, 'recette.html'), `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>${readFileSync(join(ici, 'index.html'), 'utf8')}</body></html>`);
 }

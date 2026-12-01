@@ -15,7 +15,7 @@ import type { Condition } from '../../../engine/flowCore';
 
 /**
  * Kinds de `Condition` réellement ÉVALUABLES avec le contexte de la CARTE (`condCtx`,
- * `src/noyau/bourseFlow.ts` : `flags`, `etats`, `gameTime`, `party`, `money`). Les autres kinds lisent
+ * `src/noyau/bourseFlow.ts` : `flags`, `etats`, `gameTime`, `party`, `money`, `monde`). Les autres kinds lisent
  * `target`/`caster`/`sl`/`location`/état de combat — absents ici, et `evalCondition`
  * (`src/engine/flowCore.ts`) les rend alors FAUX : un lieu disparaîtrait de la carte, ou un trajet
  * se fermerait, EN SILENCE et sans qu'aucune donnée ne soit fautive. Le sous-ensemble se vérifie
@@ -26,6 +26,7 @@ import type { Condition } from '../../../engine/flowCore';
 export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
   'skill', 'career', 'species', 'status',
+  'tenant', 'presente', 'attitude',
   'all', 'any', 'not',
 ]);
 

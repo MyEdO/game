@@ -12,7 +12,7 @@
 .enseigne::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; transform: translateX(-50%) rotate(45deg); background: var(--chene-nuit); box-shadow: 1px 1px 0 var(--filet-or); }
 .enseigne:hover, .enseigne.ouverte { transform: translate(-50%, -100%) translateY(-3px); box-shadow: 0 8px 18px var(--ombre-forte), 0 0 0 1px var(--contour), inset 0 0 0 1px var(--filet-or-vif), 0 0 16px var(--halo); }
 .enseigne .nom { display: block; font-size: 17px; line-height: 1.1; color: var(--ivoire); }
-.enseigne .sous { display: block; font: 11.5px "IM Fell English SC", serif; letter-spacing: 1px; color: var(--creme-2); }
+.enseigne .sous { display: block; font: 11.5px "Fell SC", serif; letter-spacing: 1px; color: var(--creme-2); }
 .enseigne.ruine { background: radial-gradient(130% 140% at 50% 0%, var(--fer-mat), var(--fer-sombre) 80%); }
 .enseigne.ruine .nom { color: var(--creme-2); }
 .pastille-soins { position: absolute; top: -5px; left: -5px; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f08a6c, #9b2a18); box-shadow: 0 0 10px rgba(224,85,58,.7), 0 0 0 1px var(--contour); animation: pouls 1.6s ease-in-out infinite; }

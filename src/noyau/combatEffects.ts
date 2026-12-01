@@ -142,7 +142,7 @@ import {
   totalDesBourses,
   porteursDeLaCotisation,
 } from './bourseFlow';
-import { estOpDuMonde, jouerLesOpsDuMonde, type ContexteDuMonde } from './opsDuMonde';
+import { estOpDuMonde, exigeUnReferent, jouerLesOpsDuMonde, refusDOpDuMonde, type ContexteDuMonde } from './opsDuMonde';
 import { groupePosable, setDoorOpen, setDoorRevealed, setDoorTentee } from './monde/scene';
 import { triggersEnJeu, type TriggerEnJeu } from './monde/decouvertePorteSecrete';
 import { computeStateVisible } from './visionState';
@@ -1736,11 +1736,13 @@ function ciblesDesOperations(s: Jeu, on: 'groupe' | 'heros', e: EffectOp): Comba
   return vivants.filter((h) => h.id === id);
 }
 
-/** Le refus des ops de scène `e`, quand aucune ne trouve sa cible : ni op du monde avec référent
- *  (`resoudreLesOpsDuMonde`), ni navire visé (`navireVise`), ni titulaire du rôle (`marinsDuRole`), ni groupe ou héros
- *  visé (`effectTargets`). PUR. */
+/** Le refus des ops de scène `e` : le refus déclaré d'une de ses ops du monde (`refusDOpDuMonde`) ; puis, quand aucune
+ *  ne trouve sa cible : ni op du monde jouée sans référent (`exigeUnReferent`) ou avec le sien (`resoudreLesOpsDuMonde`),
+ *  ni navire visé (`navireVise`), ni titulaire du rôle (`marinsDuRole`), ni groupe ou héros visé (`effectTargets`). PUR. */
 function refusDesOps(s: Jeu, e: EffectOp): string | null {
-  if (e.ops.some((o) => estOpDuMonde(o) && referentDeScene(s, porteeDeLOpDuMonde(o)))) return null;
+  const refus = e.ops.map((o) => refusDOpDuMonde(s, o)).find((r) => r !== null);
+  if (refus !== undefined) return refus;
+  if (e.ops.some((o) => estOpDuMonde(o) && (!exigeUnReferent(o) || referentDeScene(s, porteeDeLOpDuMonde(o))))) return null;
   const on = e.on ?? 'groupe';
   if (on === 'navire') return navireVise(s) ? null : t('eff.navireAbsent');
   if (typeof on === 'object' && 'role' in on) return marinsDuRole(effectTargets(s, 'groupe'), on.role.id).length ? null : t('eff.roleSansTitulaire', { role: refLabel('crewRoles', on.role) });

@@ -1,0 +1,84 @@
+/**
+ * LECTURES DE LA TENUE ET DES FACTIONS (MyEdO/game#5473, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.2, § 3.4,
+ * § 3.6) : le tenant et les factions présentes d'un nœud de la carte, ce qu'une faction pense d'une autre, et le tenant
+ * que désigne une op du monde ou une Condition de campagne. PURES : le noyau leur passe la vue du monde (`MondeEnLecture`).
+ */
+import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
+import type { Attitude, Tenant, TenantDAuteur } from '../data/schemas/grammaire/faction';
+import type { TenantDesigne } from '../data/schemas/grammaire/mecanique';
+import type { Id } from '../data/schemas/grammaire/ref';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+
+/** Ce que porte un nœud de la carte de l'état : son tenant d'auteur et les factions déclarées présentes. */
+export interface NoeudTenu {
+  readonly tenant?: TenantDAuteur;
+  readonly presences?: readonly Id<'faction'>[];
+}
+
+/** Ce qu'une lecture de la tenue lit de la carte : ses lieux et leurs établissements. */
+export interface CarteTenue {
+  readonly places: readonly (NoeudTenu & { readonly id: string; readonly services?: readonly (NoeudTenu & { readonly id: string })[] })[];
+}
+
+/** Les tenants que les ops `changerDeTenant` ont posés en partie, par clé de nœud (`cleDuNoeud`) ; `null` : personne. */
+export type TenantsPoses = Readonly<Partial<Record<string, Tenant | null>>>;
+
+/** Les attitudes que les ops `poserAttitude` ont posées en partie : par faction, puis par faction envers qui. */
+export type AttitudesPosees = Readonly<Partial<Record<Id<'faction'>, Readonly<Partial<Record<Id<'faction'>, Attitude>>>>>>;
+
+/** La vue du monde que lisent les Conditions de campagne : la carte de l'état, les tenants et les attitudes posés, le
+ *  catalogue de la partie, la compagnie du groupe. */
+export interface MondeEnLecture {
+  readonly worldMap: CarteTenue | null;
+  readonly tenants: TenantsPoses;
+  readonly attitudes: AttitudesPosees;
+  readonly cat: Catalogue;
+  readonly compagnieDuGroupe: string | null;
+}
+
+/** Le nœud que désigne `ref` sur la carte `carte` (le lieu, ou l'un de ses établissements) ; `undefined` : il n'y est pas. */
+export function noeudDe(carte: CarteTenue | null, ref: RefDeLieu): NoeudTenu | undefined {
+  const lieu = carte?.places.find((p) => p.id === ref.lieu);
+  return ref.etablissement === undefined ? lieu : lieu?.services?.find((s) => s.id === ref.etablissement);
+}
+
+/** Les factions présentes au nœud `ref` : celles qu'il déclare (`presences`), le nœud seul. */
+export function factionsPresentes(etat: { readonly worldMap: CarteTenue | null }, ref: RefDeLieu): readonly Id<'faction'>[] {
+  return noeudDe(etat.worldMap, ref)?.presences ?? [];
+}
+
+/** Le tenant du nœud `ref` : celui que l'état a posé (`tenants`), sinon le tenant d'auteur du nœud dans la carte de
+ *  l'état ; `null` : personne. */
+export function tenantDe(etat: Pick<MondeEnLecture, 'worldMap' | 'tenants'>, ref: RefDeLieu): Tenant | null {
+  const cle = cleDuNoeud(ref);
+  return cle in etat.tenants ? etat.tenants[cle] ?? null : noeudDe(etat.worldMap, ref)?.tenant ?? null;
+}
+
+/** Ce que la faction `de` pense de la faction `envers` : l'attitude posée en partie, sinon la relation que `de` déclare
+ *  au catalogue, sinon `neutre`. Lue dans un seul sens. */
+export function attitudeEnvers(monde: Pick<MondeEnLecture, 'attitudes' | 'cat'>, de: Id<'faction'>, envers: Id<'faction'>): Attitude {
+  return monde.attitudes[de]?.[envers]
+    ?? entreeDe('factions', de, monde.cat)?.relations?.find((r) => r.faction.id === envers)?.attitude
+    ?? 'neutre';
+}
+
+/** Le tenant `a` (`null` : personne) est-il le tenant `b` ? */
+export function memeTenant(a: Tenant | null, b: Tenant): boolean {
+  if (a === null) return false;
+  if ('faction' in a) return 'faction' in b && a.faction.id === b.faction.id;
+  if ('compagnie' in a) return 'compagnie' in b && a.compagnie.id === b.compagnie.id;
+  if ('pnj' in a) return 'pnj' in b && a.pnj.id === b.pnj.id;
+  return 'heros' in b && a.heros.id === b.heros.id;
+}
+
+/** Le tenant que désigne `d` : la faction, le héros posé à son état de campagne (`etats`), la compagnie du groupe
+ *  (`compagnieDuGroupe`), le PNJ ; `undefined` : l'état n'est pas posé, ou le groupe n'a pas de compagnie. */
+export function tenantDesigne(d: TenantDesigne, ctx: { readonly etats?: Readonly<Record<string, string>>; readonly compagnieDuGroupe: string | null }): Tenant | undefined {
+  if ('faction' in d) return { faction: { id: d.faction.id } };
+  if ('pnj' in d) return { pnj: { id: d.pnj.id } };
+  if ('heros' in d) {
+    const id = ctx.etats?.[d.heros.etat];
+    return id === undefined ? undefined : { heros: { id } };
+  }
+  return ctx.compagnieDuGroupe === null ? undefined : { compagnie: { id: ctx.compagnieDuGroupe } };
+}
