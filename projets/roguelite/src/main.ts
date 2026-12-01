@@ -57,7 +57,6 @@ function toast(msg: string | null) {
 function agir(f: () => string | null | void) {
   const avant = etat.journal[0];
   const err = f();
-  J.solderLeTutoriel(etat);
   sauver(etat);
   rendre();
   const fin = etat.journal.indexOf(avant);
@@ -108,9 +107,9 @@ function rendre() {
 
 // ─── Gestes ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** L'écran ouvert, noté pour le tutoriel (`J.voir`), puis rendu. */
-function voir(ecran: J.EcranVu) {
-  J.voir(etat, ecran);
+/** L'écran ouvert, constaté par son drapeau de fait (`J.faitDeLEcran`), puis rendu. */
+function voir(ecran: J.EcranDeQuete) {
+  toast(J.constater(etat, J.faitDeLEcran(ecran)));
   sauver(etat);
   rendre();
 }

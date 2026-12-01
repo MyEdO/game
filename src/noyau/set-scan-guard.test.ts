@@ -51,8 +51,8 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 // fermeture rappellerait `openCombatEndCascade` et rejouerait l'Exposition à la Corruption. Le « reset »
 // compté est la repose du pending entier, pas une purge (`src/noyau/crit-test-porte.hors-store.test.ts` (vii) le verrouille).
 // +1 totalCalls (#717, mesure exacte 746/301) : `chapitreRecap.armChapterRecapIfDue` POSE le récap de
-// fin de chapitre quand la clôture authorée devient vraie — UN site pour tous les lots d'effets (la
-// couture est appelée en pied d'`applyEffects`), aucun reset de cadre : la borne `chapitreDepuis` et
+// fin de chapitre quand la clôture authorée devient vraie — UN site pour tous les verbes (la
+// couture est appelée en pied d'`appeler`, `relireLesConditionsDEtat`), aucun reset de cadre : la borne `chapitreDepuis` et
 // l'archive `objectifsSoldes` se reposent dans le store, hors périmètre de ce scan.
 // +2 totalCalls (#1657 B3-2, mesure exacte 749/302) : SOLDE NET du coup à l'ÉQUIPAGE d'un Critique
 // de coque passé par la porte. `applyBoatCritical` (fleuve) et `applyVesselCritical` (mer) reflètent

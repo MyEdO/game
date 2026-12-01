@@ -47,6 +47,7 @@ export {
 } from '../engine/types';
 export { avecLeMontant, formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
 export { EMPTY_FLOW } from '../engine/flowCore';
+export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export { nomDeSource, type DureeDEtat, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
 export { ligneDeTexte, type ContexteDuJet, type EntreeDuCoup, type EntreeDuJournal, type RecapTone, type SujetDuCamp } from '../engine/journal';
 export { SIZE_LABEL } from '../engine/size';

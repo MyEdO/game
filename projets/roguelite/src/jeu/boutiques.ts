@@ -56,7 +56,7 @@ import {
 import { PartieDuRoguelite, Heros } from './etat';
 import { enRuine } from './village';
 import { auComptoir, auNoyau, heros, jouerDesGestes } from './outils';
-import { voir } from './quete';
+import { constater, FAIT } from './quete';
 
 /** Le prix de l'objet `id` au hameau : son prix d'achat au marchand du noyau, à l'échelle des prix du hameau
  *  (`prixDAchat`). */
@@ -345,8 +345,7 @@ export function acheterUneProvision(e: PartieDuRoguelite, id: string, objetId: s
   const vivres = VIVRES_DU_DEPART.includes(objetId);
   const achat = acheter(e, h, vivres ? DEPART : hospice(e), objetId);
   if (!achat.neuf) return achat.ligne;
-  if (vivres) voir(e, 'vivres');
-  return null;
+  return vivres ? constater(e, FAIT.vivres) : null;
 }
 
 /** Les vivres, potions et remèdes qu'un héros porte, regroupés : une entrée par objet du catalogue, avec un uid à

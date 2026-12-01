@@ -34,7 +34,7 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { patchDeLEquipement } from './monde/carrier';
 import { detientLAutoriteDuJeu } from './netOwnership';
 import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
-import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
+import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './combatEffects';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refusComposition, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
 import { gabaritDObjet, type DotationResolue } from '../engine/items';
@@ -260,7 +260,10 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     enAppel = proprietaire;
     try {
       const issue = jouer();
-      if (!englobant) rattraperLesInstructionsDeDestinee(get(), set);
+      if (!englobant) {
+        relireLesConditionsDEtat(get, set);
+        rattraperLesInstructionsDeDestinee(get(), set);
+      }
       capter();
       return { issue, evenements: [...vusParLeGroupe(tampon.splice(0)), ...etatsGagnes()], journal: lignes.splice(0) };
     } catch (erreur) {

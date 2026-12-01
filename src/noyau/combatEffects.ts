@@ -5,7 +5,7 @@ import { findTableEntry } from '../engine/tables';
 import { libelleEffet, type Effect, type Flow } from '../data/schemas/defs-scenes/effets';
 import { cibleDeFeuilleSchema, type PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import type { EtatDeJeu, Jeu } from './etat';
+import type { EtatDeJeu, Jeu, Objective } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { crochetDuSol } from './objetsAuSol';
 import type { Get, PatchDeFlux, Set as SetFn } from './flowTypes';
@@ -2001,7 +2001,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const deadline = hasSched ? scheduleAt(gameTime, e, catalogue) : undefined;
       env.set((s: Jeu) => {
         const rest = s.objectives.filter((o) => o.id !== e.id);
-        return { objectives: [...rest, { id: e.id, text: texte, deadline }] };
+        return { objectives: [...rest, { id: e.id, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}) }] };
       });
       env.get().ecrireAuJournal(ligneDeTexte(t('eff.objectifPose', { text: texte })));
     },
@@ -2010,22 +2010,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Narration', label: libelleEffet('clearObjective'), icon: 'interface/fermer',
     make: () => ({ type: 'clearObjective' }),
     refusDOuverture: sansRefus,
-    apply: (e, env) => {
-      const before = env.get().objectives;
-      const done = e.id ? before.find((o) => o.id === e.id) : undefined;
-      // Solder un objectif l'ARCHIVE (`objectifsSoldes`, #717) : même objet, keyage par id STABLE
-      // (re-solder le même id ne le compte pas deux fois). Cette archive est la SEULE dont le récap
-      // de fin de chapitre dérive sa chronique — le journal, lui, est une fenêtre glissante de 40.
-      env.set((s: Jeu) => {
-        const soldes = e.id ? (done ? [done] : []) : before;
-        const dejaLa = new Set(s.objectifsSoldes.map((o) => o.id));
-        return {
-          objectives: e.id ? s.objectives.filter((o) => o.id !== e.id) : [],
-          objectifsSoldes: [...s.objectifsSoldes, ...soldes.filter((o) => !dejaLa.has(o.id))],
-        };
-      });
-      env.get().ecrireAuJournal(ligneDeTexte(done ? t('eff.objectifAccompli', { text: done.text }) : t('eff.objectifsEffaces')));
-    },
+    apply: (e, env) => { solderLesObjectifs(env.get, env.set, e.id ? env.get().objectives.filter((o) => o.id === e.id) : env.get().objectives); },
   },
   setLight: {
     group: 'Narration', label: libelleEffet('setLight'), icon: 'scene/lumiere',
@@ -2955,11 +2940,38 @@ export function applyEffects(get: Get, set: SetFn, effects: Effect[], sl?: numbe
       break;
     }
   }
-  // Couture UNIQUE du cadre de campagne (#717) : la CLÔTURE authorée est une `Condition` — elle se
-  // relit après CHAQUE lot d'effets, jamais par un branchement dans `setFlag` (un `when` peut porter
-  // sur l'horloge, la bourse, le groupe autant que sur un drapeau).
-  armChapterRecapIfDue(get, set);
   return differe;
+}
+
+/** Solde `soldes` : les retire de la pile et les ARCHIVE (`objectifsSoldes`, #717), keyés par id STABLE (re-solder
+ *  le même id ne le compte pas deux fois) ; cette archive est la SEULE dont le récap de fin de chapitre dérive sa
+ *  chronique. Sans objectif soldé, l'état ne change pas. */
+function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[]): void {
+  if (!soldes.length) return;
+  const ids = new Set(soldes.map((o) => o.id));
+  set((s: Jeu) => {
+    const dejaLa = new Set(s.objectifsSoldes.map((o) => o.id));
+    return {
+      objectives: s.objectives.filter((o) => !ids.has(o.id)),
+      objectifsSoldes: [...s.objectifsSoldes, ...soldes.filter((o) => !dejaLa.has(o.id))],
+    };
+  });
+  for (const o of soldes) get().ecrireAuJournal(ligneDeTexte(t('eff.objectifAccompli', { text: o.text })));
+}
+
+/** Solde chaque objectif dont le `quand` est vrai (#5213). */
+function solderLesObjectifsAtteints(get: Get, set: SetFn): void {
+  solderLesObjectifs(get, set, get().objectives.filter((o) => o.quand && evalCondition(o.quand, condCtx(get))));
+}
+
+/** Couture UNIQUE des Conditions d'état authorées (#717, #5213) : le `quand` d'un objectif puis la CLÔTURE du
+ *  chapitre se relisent à la fin de CHAQUE verbe de premier niveau (`partie.ts`, `appeler`), jamais par un
+ *  branchement chez un écrivain de fait (un `when` peut porter sur l'horloge, la bourse, le groupe autant que sur un
+ *  drapeau). L'invité n'a pas l'autorité du jeu. */
+export function relireLesConditionsDEtat(get: Get, set: SetFn): void {
+  if (get().net.mode === 'invite') return;
+  solderLesObjectifsAtteints(get, set);
+  armChapterRecapIfDue(get, set);
 }
 
 /**

@@ -70,7 +70,7 @@ import {
 } from './valeurs';
 import { PartieDuRoguelite, Heros, Salle, renouvelerLesCandidats } from './etat';
 import { auComptoir, auNoyau, bourseDe, choisir, enCouronnes, heros, jouerDesGestes, mouvoirLaBourse, noter, tirer } from './outils';
-import { voir } from './quete';
+import { constater, FAIT, flowDuFait, jouerLeFait } from './quete';
 import { installerLesResidents } from './sejours';
 
 export const destinationsOuvertes = (e: PartieDuRoguelite) => DESTINATIONS.filter((d) => d.palier <= e.batiments.cartographe);
@@ -129,7 +129,8 @@ export function partir(e: PartieDuRoguelite, destinationId: string, groupe: stri
     destination: d.id, salles, index: 0, bourseAuDepart: bourseDe(engages), tropheesAuDepart: tropheesDuGroupe(e), px: 0, prieres: [],
     munitions: Object.fromEntries(engages.map((h) => [h.c.id, munitionsDe(h)])),
   }; });
-  return installerLesResidents(e);
+  const refusDuFait = constater(e, FAIT.expeditionPartie);
+  return installerLesResidents(e) ?? refusDuFait;
 }
 
 const TYPES_DE_MUNITION = new Set(Object.values(MUNITIONS));
@@ -431,7 +432,9 @@ function franchir(e: PartieDuRoguelite, recit: RecitDeSalle, journee: 'a-passer'
   const d = destinationCourante(e)!;
   const salle = x.salles[x.index];
   const px = PX_PAR_SALLE[salle.type];
-  if (px && herosDuGroupe(e).length) auComptoir(e, gainDePX(px), d.nom);
+  const gain = px && herosDuGroupe(e).length ? [gainDePX(px)] : [];
+  const refusDeLaSalle = jouerLeFait(e, { kind: 'sequence', etapes: [...gain, flowDuFait(FAIT.salleFranchie)] }, d.nom);
+  if (refusDeLaSalle) recit.lignes.push(refusDeLaSalle);
   e.modifierContenu((c) => {
     const exp = c.expedition!;
     exp.px += px;
@@ -526,7 +529,8 @@ export function rentrer(e: PartieDuRoguelite, reussie: boolean): string[] {
   const refusDuRetour = installerLesResidents(e);
   if (refusDuRetour) lignes.push(refusDuRetour);
   if (jours) renouvelerLesCandidats(e);
-  voir(e, 'retour');
+  const refusDuFait = constater(e, FAIT.expeditionRentree);
+  if (refusDuFait) lignes.push(refusDuFait);
   return lignes;
 }
 

@@ -56,6 +56,8 @@ export const conditionCondCtxSchema = conditionSchema.superRefine((cond, ctx) =>
     });
   }
 });
+/** La Condition hors combat, telle qu'un document la porte. */
+export type ConditionCondCtx = z.output<typeof conditionCondCtxSchema>;
 
 /** Métacaractères Markdown refusés dans un texte d'identité : il est substitué dans une prose AVANT son parse. */
 const METACARACTERES_MARKDOWN = /[\\`*_[\]<>#|~]/;

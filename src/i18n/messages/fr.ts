@@ -1856,7 +1856,6 @@ export const fr = {
   'eff.px': 'Groupe : +{amount} PX.',
   'eff.objectifPose': 'Objectif : {text}',
   'eff.objectifAccompli': 'Objectif accompli : {text}',
-  'eff.objectifsEffaces': 'Objectifs effacés.',
   // ── Carnet d'enquête (#670, mécanique maison) ──
   'eff.indiceRevele': '« {titre} » — nouvel indice au carnet.',
   'eff.indicePrecise': '« {titre} » — l\'indice se précise.',
