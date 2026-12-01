@@ -84,7 +84,9 @@ import { clotureSchema, ouvertureSchema } from '../../data/schemas/grammaire/cam
 import { refusDeLEntite, sceneEntitySchema, sceneSchema, type EntiteAJuger } from '../../data/schemas/defs-scenes/scene';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { vehiculeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
+import { rectangleDesPonts } from '../../data/schemas/catalogue/poseDesPonts';
+import { massFootprintCells } from '../monde/buildings';
+import { navire, navireDuLivreDeTest, vehiculeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
 import {
   creatures,
   findCreatureById,
@@ -1052,6 +1054,29 @@ describe('le navire de la scène éditée (#3772)', () => {
     for (const [caseOriginale, id] of empreinte) expect(occupees.get(caseOriginale)).toBe(id);
   });
 
+  it('le duplicata sur l’eau réserve les ponts du véhicule sous le catalogue de la session', () => {
+    const fiche = navireDuLivreDeTest();
+    const catA = catalogueDeTest({
+      'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du navire', abbr: 'NAV', language: 'VF', folder: null }],
+      'vehicles.json': [fiche],
+    });
+    const catB = catalogueDeTest({ ...catA, 'vehicles.json': [vehiculeDuLivreDeTest(fiche.id)] });
+    const eau = buildScene({ id: 'eau', label: 'Eau', size: [48, 32], terrain: 'eau', metresPerTile: 2 });
+    const coque = navire('E', { pos: { x: 14, y: 14 } });
+    const projet = { scenes: [{ ...eau, entities: [coque] }], narratif: NARRATIF_VIDE } as ProjetDEdition;
+    for (const [cat, nombre] of [[catA, 2], [catB, 1], [catA, 2]] as const) {
+      const session = ouvrirLEdition(projet, { duDepot: false }, cat);
+      const choisie = editer(session, { geste: 'selectionner', porteur: { sorte: 'entite', id: coque.id } });
+      const scene = sceneEditee(editer(choisie, { geste: 'dupliquer' }));
+      expect(scene.entities).toHaveLength(nombre);
+      if (cat === catA) {
+        const rectangles = scene.entities.map((e) => garanti(rectangleDesPonts(scene, e, cat), e.id, 'rectangle de flottaison'));
+        expect(rectangles.map(({ w, h }) => [w, h])).toEqual([[17, 1], [17, 1]]);
+        expect(massFootprintCells(rectangles).size).toBe(34);
+      }
+    }
+  });
+
   it('dupliquer une coque à l’échelle de la mer la pose sur l’eau hors de l’empreinte 4 × 4 de l’original (#3709)', () => {
     const s = coqueSurLEau(10);
     const duplique = editer(s, { geste: 'dupliquer' });
@@ -1445,7 +1470,7 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
 
   describe('#4227 — désignation du navire de campagne', () => {
     const fiche = vehiculeDuLivreDeTest('navire-du-quai');
-    const routier = vehiculeDuLivreDeTest('vehicule-du-quai');
+    const routier = vehiculeDuLivreDeTest('charrette');
     const ship = { crew: 1, manoeuvre: 0, lengthM: 5, capacity: 1, oars: { m: 2, crew: 1 }, traits: [] };
     const catA = catalogueDeTest({
       'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du quai', abbr: 'QUAI', language: 'VF', folder: null }],
