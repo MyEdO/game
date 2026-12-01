@@ -1,5 +1,6 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { IconId } from '../data/schemas/icons';
-import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schemas/catalogue/effectTables';
 import { findTableEntry } from '../engine/tables';
 import { libelleEffet, type Effect, type Flow } from '../data/schemas/defs-scenes/effets';
@@ -307,12 +308,15 @@ export function pushCombatStep(set: SetFn, step: BuiltCascadeStep | ((index: num
  *  `effet` « donneuse » de CHAQUE action authorée encore jouable (`actionsAuthorees`). `key` =
  *  `<actionId>:eff:<index dans flowEffects(action.flow)>` — elle porte l'action, parce que le ramassage épuise UNE
  *  action, pas un décor. Effets non-objet & branches (test) ignorés. */
-export function entityPickables(ent: SceneEntity, flags: Drapeaux, objetDe: TrappingResolver, objetsAuSol: Jeu['objetsAuSol']): { key: string; label: string }[] {
+export function entityPickables(
+  ent: SceneEntity, flags: Drapeaux, objetDe: TrappingResolver, objetsAuSol: Jeu['objetsAuSol'],
+  cat: Catalogue = catalogueDuProcessus(),
+): { key: string; label: string }[] {
   const out: { key: string; label: string }[] = objetDuSol(ent, objetsAuSol);
   for (const a of actionsAuthorees(ent, flags))
     flowEffects(a.flow).forEach((e, i) => {
       if (flags[cleFeuilleRamassee(ent.id, a.id, i)]) return; // déjà pris, un objet à la fois
-      if (e.type === 'giveTrapping') out.push({ key: `${a.id}:eff:${i}`, label: giveTrappingLabel(e, objetDe) });
+      if (e.type === 'giveTrapping') out.push({ key: `${a.id}:eff:${i}`, label: giveTrappingLabel(e, objetDe, cat) });
       else if (e.type === 'giveMoney') out.push({ key: `${a.id}:eff:${i}`, label: 'Argent' });
     });
   return out;
@@ -382,11 +386,13 @@ function enFlowDeDeclencheur(trig: TriggerEnJeu): Flow {
 /** Sépare d'un lot d'Effets les giveTrapping ATTRIBUABLES (sans heroId) → lignes de butin
  *  « qui l'emporte ? ». Brique partagée écran de victoire / fenêtre de loot. Un giveTrapping
  *  AVEC heroId est un don d'auteur ciblé : il reste dans `rest` et s'applique directement. */
-export function gearFromEffects(effects: Effect[], objetDe: TrappingResolver, idNeuf: FabriqueDId): { gear: LootGear[]; rest: Effect[] } {
+export function gearFromEffects(
+  effects: Effect[], objetDe: TrappingResolver, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus(),
+): { gear: LootGear[]; rest: Effect[] } {
   const gear: LootGear[] = [];
   const rest: Effect[] = [];
   for (const e of effects) {
-    if (e.type === 'giveTrapping' && !e.heroId) gear.push({ uid: idNeuf('it'), label: giveTrappingLabel(e, objetDe), magic: !!e.qualities?.length || e.identified === false, effect: e });
+    if (e.type === 'giveTrapping' && !e.heroId) gear.push({ uid: idNeuf('it'), label: giveTrappingLabel(e, objetDe, cat), magic: !!e.qualities?.length || e.identified === false, effect: e });
     else rest.push(e);
   }
   return { gear, rest };
@@ -398,8 +404,10 @@ export function gearFromEffects(effects: Effect[], objetDe: TrappingResolver, id
  *  d'ambiance de la fenêtre. Sans butin (ou en combat : Ramasser/victoire ont leurs flux),
  *  strictement équivalent à applyEffects. Fenêtre déjà ouverte → le butin s'y AJOUTE. */
 export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title: string, sl?: number, porteur?: PorteurDuFlow): SignalDeSuite {
-  if (get().battle) return applyEffects(get, set, effects, sl, undefined, porteur);
-  const { gear, rest } = gearFromEffects(structuredClone(effects), objetDuNarratif(get().campaignNarratif), get().forgerUnId); // #2097
+  const etat = get();
+  if (etat.battle) return applyEffects(get, set, effects, sl, undefined, porteur);
+  const cat = etat.catalogue;
+  const { gear, rest } = gearFromEffects(structuredClone(effects), objetDuNarratif(etat.campaignNarratif, cat), etat.forgerUnId, cat); // #2097
   // #2689
   const differe = applyEffects(get, set, rest, sl, title, porteur);
   if (differe) {
@@ -441,18 +449,18 @@ export function attribuerLaLigne(get: Get, set: SetFn, key: 'pendingLoot' | 'pen
 }
 
 /** Les créatures que le choix `victoire.depecer` offre : les vaincues de `pendingVictory` à profil de récolte. ZI 13 */
-export function creaturesDeLaRecolte(s: Jeu): string[] {
+export function creaturesDeLaRecolte(s: Jeu, cat: Catalogue = catalogueDuProcessus()): string[] {
   const pv = s.pendingVictory;
   if (!pv) return [];
-  return [...new Set(pv.defeated.flatMap((d) => (d.creatureId && harvestProfileFor(d.creatureId) ? [d.creatureId] : [])))];
+  return [...new Set(pv.defeated.flatMap((d) => (d.creatureId && harvestProfileFor(d.creatureId, cat) ? [d.creatureId] : [])))];
 }
 
 /** Refus du dépeçage de la créature `creatureId` de la victoire : ses pièces sont déjà récoltées ; `null` sinon. */
 export const refusDeDepecer = (s: Jeu, creatureId: string): string | null => (s.pendingVictory?.harvested?.includes(creatureId) ? t('eff.dejaDepecee') : null);
 
 /** Les créatures que le choix `victoire.depecer` accepte : celles de la récolte que rien ne refuse. ZI 13 */
-export function creaturesADepecer(s: Jeu): string[] {
-  return creaturesDeLaRecolte(s).filter((id) => refusDeDepecer(s, id) === null);
+export function creaturesADepecer(s: Jeu, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return creaturesDeLaRecolte(s, cat).filter((id) => refusDeDepecer(s, id) === null);
 }
 
 /** Récolte « Précieuses Entrailles » (ZI) d'une créature vaincue (écran de victoire) : un nœud Flow
@@ -460,11 +468,12 @@ export function creaturesADepecer(s: Jeu): string[] {
  *  l'échec une quantité réduite (un cran de Taille en moins). Les pièces portent leur valeur de marché
  *  (`giveTrapping.price`), revendable au marchand / composant ZI. */
 export function harvestVictoryCreature(get: Get, set: SetFn, creatureId: string) {
+  const cat = get().catalogue;
   const pv = garanti(get().pendingVictory, creatureId, 'écran de victoire (`refusDuChoix`)');
-  const c = garanti(findCreatureById(creatureId), creatureId, 'créature à dépecer');
-  const p = garanti(harvestProfileFor(creatureId), creatureId, 'profil de récolte');
+  const c = garanti(entreeDe('creatures', creatureId, cat), creatureId, 'créature à dépecer');
+  const p = garanti(harvestProfileFor(creatureId, cat), creatureId, 'profil de récolte');
   const name = c.label; // affichage depuis le record (résolu par id)
-  const size = harvestSizeOf(c);
+  const size = harvestSizeOf(c, cat);
   /** Les pièces prélevées au DR `dr` du jet ; aucune quand la quantité tombe à 0. ZI 13 l.316 */
   const pieces = (dr: number): Flow => {
     const { enc, total } = harvestYield(p, size, dr, 'frais');
@@ -632,9 +641,11 @@ export function nePeutPasDifferer(applique: SignalDeSuite, site: string): void {
  *  correspondant du moteur, qui levait déjà au même endroit. */
 export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: EffectOp, base: OpsCtx): EntreeDuJournal[] | typeof MAIN_RENDUE {
   const e = structuredClone(feuille); // #2097
-  const now = base.now ?? get().gameTime;
+  const etat = get();
+  const catalogue = base.catalogue ?? etat.catalogue;
+  const now = base.now ?? etat.gameTime;
   const ctx = leafOpsCtx({
-    ...base, now, resolveTrapping: objetDuNarratif(get().campaignNarratif),
+    ...base, now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
     ...crochetsDeCorruption(get, set), ...crochetDeZone(get),
     onChoixDeTrait: crochetDuChoixDeTrait(get, set),
   }, e);
@@ -793,16 +804,17 @@ export function porterOpsCtx(ctx: OpsCtx): OpsCtxPorte {
  * suspendue puis reprise) : l'appelant le DIT au lieu de jouer la conséquence à moitié.
  */
 export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | null {
-  const hull = porte.hullId ? coqueParId(get(), porte.hullId) : undefined;
+  const etat = get();
+  const hull = porte.hullId ? coqueParId(etat, porte.hullId) : undefined;
   if (porte.hullId && !hull) return null;
-  const caster = porte.casterId ? actorIn(get(), porte.casterId) : undefined;
-  const crew = porte.crewIds?.map((id) => actorIn(get(), id)).filter((m): m is Combatant => !!m);
+  const caster = porte.casterId ? actorIn(etat, porte.casterId) : undefined;
+  const crew = porte.crewIds?.map((id) => actorIn(etat, id)).filter((m): m is Combatant => !!m);
   return {
     ...porte.gele,
     rng: battleRng(),
-    idNeuf: get().forgerUnId,
-    catalogue: get().catalogue,
-    resolveTrapping: objetDuNarratif(get().campaignNarratif),
+    idNeuf: etat.forgerUnId,
+    catalogue: etat.catalogue,
+    resolveTrapping: objetDuNarratif(etat.campaignNarratif, etat.catalogue),
     ...crochetsDeCorruption(get, set),
     ...campAdvantageHooks(get),
     ...crochetDuSol(get, set),
@@ -2074,17 +2086,21 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'giveTrapping', custom: '' }),
     refusDOuverture: (e, s) => refusSansHeros(s, e.heroId),
     apply: (e, env) => {
-      // Résolveur campagne-D'ABORD (`objetDuNarratif`) : un objet de `narratif.objets` gagne (#767).
       const destinataire = env.hero(e.heroId);
+      const etat = env.get();
+      const cat = catalogueDu(etat);
       const price = e.price && { gold: e.price.gold ?? 0, silver: e.price.silver ?? 0, brass: e.price.brass ?? 0 };
-      const it = itemFromGive({ ...e, trappingId: e.objet?.id, price }, env.get().forgerUnId, undefined, objetDuNarratif(env.get().campaignNarratif), destinataire ? contexteDeNaissanceDObjet(destinataire) : undefined);
+      const it = itemFromGive(
+        { ...e, trappingId: e.objet?.id, price }, etat.forgerUnId, undefined, objetDuNarratif(etat.campaignNarratif, cat),
+        destinataire ? contexteDeNaissanceDObjet(destinataire, cat) : undefined, cat,
+      );
       // Butin MAGIQUE (optionnel) : qualités ajoutées, objet non identifié (qualités masquées jusqu'à
       // Évaluation, #2), teinte légendaire. Les qualités restent ACTIVES mécaniquement (registre).
       if (e.identified === false) it.identified = false;
       if (e.magicKnown) it.magicKnown = true; // aura détectée en fenêtre de loot → suit l'objet
       if (e.detectTriedBy) it.detectTriedBy = [...e.detectTriedBy];
       if (e.appraiseTriedDay != null) it.appraiseTriedDay = e.appraiseTriedDay;
-      const who = env.mutateHero(e.heroId, (h) => avecObjet(h, it)); // arrive NON équipé
+      const who = env.mutateHero(e.heroId, (h) => avecObjet(h, it, cat)); // arrive NON équipé
       env.get().ecrireAuJournal(ligneDeTexte(who ? t('eff.recuperation', { name: nomDe(who), item: it.label }) : t('eff.recuperationSansHeros', { item: it.label })));
     },
   },
@@ -2285,11 +2301,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'zoneBlast', center: { x: 0, y: 0 }, radius: 2, ops: [{ op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 15 } } }] }),
     refusDOuverture: (e, s) => refusSansCible(ciblesDuSouffle(s, e)),
     apply: (e, env) => {
-      const targets = ciblesDuSouffle(env.get(), e);
+      const etat = env.get();
+      const targets = ciblesDuSouffle(etat, e);
       if (!targets.length) return;
-      const resolveTrapping = objetDuNarratif(env.get().campaignNarratif);
+      const resolveTrapping = objetDuNarratif(etat.campaignNarratif, etat.catalogue);
       // La géométrie se lit sur le pool ci-dessus ; les Effets s'appliquent à l'acteur en jeu par id (`actorIn`, #4860).
-      const consequences = targets.flatMap((c) => applyOps(actorIn(env.get(), c.id) ?? c, e.ops, { idNeuf: env.get().forgerUnId, rng: battleRng(), resolveTrapping }));
+      const consequences = targets.flatMap((c) => applyOps(actorIn(env.get(), c.id) ?? c, e.ops, {
+        idNeuf: etat.forgerUnId, rng: battleRng(), catalogue: etat.catalogue, resolveTrapping,
+      }));
       env.set(touchActors(env.get()));
       env.get().ecrireAuJournal(consequences);
     },
@@ -2773,16 +2792,16 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   openTavernGames: {
     group: 'Combat & social', label: libelleEffet('openTavernGames'), icon: 'navigation/des',
     make: () => ({ type: 'openTavernGames' }),
-    refusDOuverture: refusDOuvrirLaTaverne,
+    refusDOuverture: (_e, s: Jeu & Partial<CatalogueDeLaPartie>) => refusDOuvrirLaTaverne(catalogueDu(s)),
     // Option facultative : sans effet si éteinte (comme interlude). Le PROPOSEUR est celui qui PARLE
     // (`state.dialogue.speakerId`, posé par l'interaction ou `startDialogue`) quand son entité offre
     // une partie (`SceneEntity.tavernGame`) : la table s'ouvre alors sur SON offre. Aucun PNJ n'est
     // nommé ici — tout proposeur en hérite, et une ouverture hors dialogue reste générique.
     apply: (_e, env) => {
-      if (refusDOuvrirLaTaverne()) return;
-      const { dialogue, scene, campaignNarratif } = env.get();
+      const { catalogue: cat, dialogue, scene, campaignNarratif } = env.get();
+      if (refusDOuvrirLaTaverne(cat)) return;
       const parle = dialogue?.speakerId;
-      const propose = parle && tavernNpcOffers(scene, presetDuNarratif(campaignNarratif), objetDuNarratif(campaignNarratif)).some((o) => o.id === parle);
+      const propose = parle && tavernNpcOffers(scene, presetDuNarratif(campaignNarratif), objetDuNarratif(campaignNarratif, cat), cat).some((o) => o.id === parle);
       env.get().ouvrirLesJeux(propose ? parle : undefined);
     },
   },

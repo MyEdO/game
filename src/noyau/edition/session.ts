@@ -1046,7 +1046,7 @@ function ecrireSurLaSelection<T>(s: SessionDEdition, scene: Scene, lire: (sc: Sc
  *  type d'un décor avec ses défauts de pose (`propRefPatch`), la couche au sol (`coucheEcrite`), la lumière éteinte, l'assise
  *  sans action, un parcours sans carrière, et un inventaire, un équipage ou des entrées couvertes vides (`sansVide`) ;
  *  l'inventaire après l'intention sur un objet (`inventaireApres`). */
-function enPatchDEntite(ent: SceneEntity, patch: PatchDEntite, resolveTrapping: TrappingResolver): Partial<SceneEntity> {
+function enPatchDEntite(ent: SceneEntity, patch: PatchDEntite, resolveTrapping: TrappingResolver, cat: Catalogue): Partial<SceneEntity> {
   const { ref, z, light, assise, objet, parcours, crewIds, couvre, ...reste } = patch;
   const avecCarrieres = parcours && Object.keys(parcours.carrieres).length ? parcours : undefined;
   const usable = { ...ent.usable, assise: assise || undefined };
@@ -1062,7 +1062,7 @@ function enPatchDEntite(ent: SceneEntity, patch: PatchDEntite, resolveTrapping: 
       competencesDeCarriere: avecCarrieres?.competencesDeCarriere,
       dotationsDeCarriere: avecCarrieres?.dotationsDeCarriere,
     }),
-    ...(objet === undefined ? {} : { inventaire: sansVide(inventaireApres(ent.inventaire ?? {}, objet, resolveTrapping)) }),
+    ...(objet === undefined ? {} : { inventaire: sansVide(inventaireApres(ent.inventaire ?? {}, objet, resolveTrapping, cat)) }),
     ...(crewIds === undefined ? {} : { crewIds: sansVide(crewIds) }),
     ...(couvre === undefined ? {} : { couvre: sansVide(couvre) }),
   };
@@ -1233,7 +1233,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     case 'entite': {
       const ent = entiteDeLaSelection(scene, s.sel);
       if (!ent) return s;
-      const patch = enPatchDEntite(ent, g.patch, objetDuNarratif(projetEdite(s).narratif));
+      const patch = enPatchDEntite(ent, g.patch, objetDuNarratif(projetEdite(s).narratif, s.catalogue), s.catalogue);
       return ecrireSurLaSelection(s, editEntity(scene, ent.id, patch, s.catalogue), (sc) => entiteDeLaSelection(sc, s.sel));
     }
     case 'poste': {
