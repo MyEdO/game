@@ -12,7 +12,6 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import type { CounterDeclaration, CounterParticipant } from './pendings';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -219,7 +218,7 @@ describe('#1042/#1059 — Contre-sort : phase de déclaration puis Test Soutenu 
     declare(h2.id, 'passer');
     expect(banc.getState().pendingCounterspell, 'fenêtre close d’office : plus personne ne lance').toBeNull();
     for (const h of [h1, h2]) expect(live(h.id).dispelledThisRound, 'passer ne coûte rien').toBeFalsy();
-    expect(banc.getState().battle!.log.some((e) => texteDe(e.entree).includes('Contre-sort de')),
+    expect(banc.getState().battle!.log.some((e) => e.entree.sorte === 'jet' && e.entree.contexte?.id === 'contreSort'),
       'aucun Contre-sort chanté : la fenêtre ne portait aucun repli IA').toBe(false);
   });
 

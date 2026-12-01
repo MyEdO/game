@@ -49,7 +49,7 @@ const band = (kind: string, parts: BatchParticipant[], over: Partial<CascadeStep
   }) as CascadeStep;
 
 const row = (id: string, over: Partial<BatchParticipant> = {}): BatchParticipant =>
-  ({ teste: TESTE_DE_TEST, id, interactive: true, base: 50, target: 50, result: null, ...over });
+  ({ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id, interactive: true, base: 50, target: 50, result: null, ...over });
 
 beforeEach(() => {
   banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [] });

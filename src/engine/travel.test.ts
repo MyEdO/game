@@ -114,11 +114,11 @@ describe('transportCost — billet implicite (LDB 51 l.178 : prix par km par pas
 });
 
 describe('forcedMarchTest (LDB 51 l.195 : Test de Résistance ou Exténué, +1 si Encombré)', () => {
-  it('échec non surchargé → +1 Exténué (résultat structuré : ligne + jet)', () => {
+  it('échec non surchargé → +1 Exténué (résultat structuré : entrée + jet)', () => {
     const c = hero({ endurance: 1 }); // Résistance ≈ 1 ; jet 53 (seed 6) → échec hors bande auto 01-05
     const r = forcedMarchTest(c, makeRNG(6))!;
     expect(stacks(c, 'extenue')).toBe(1);
-    expect(r.line).toContain('marche forcée');
+    expect(r.entree).toEqual(expect.objectContaining({ sorte: 'jet', reussi: false, contexte: { id: 'marcheForcee', extenue: 1 } }));
     expect(r.gained).toBe(1);
     expect(r.d.success).toBe(false); // le jet est exposé pour la ligne de jet du recap
   });

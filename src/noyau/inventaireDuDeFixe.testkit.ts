@@ -104,7 +104,7 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
     }),
   },
   cascade: {
-    state: { pendingCascade: cascadeDeTest([{ teste: TESTE_DE_TEST, id: 's1', kind: cleDeFixture('test'), actorId: 'H', target: T, rollLabel: 'Test', result: { roll: 88, target: T, sl: -4, success: false } }]) },
+    state: { pendingCascade: cascadeDeTest([{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 's1', kind: cleDeFixture('test'), actorId: 'H', target: T, rollLabel: 'Test', result: { roll: 88, target: T, sl: -4, success: false } }]) },
     pid: 's1',
     read: (s) => ({ roll: P<{ participants: { result: { roll: number } }[] }>(s, 'pendingCascade').participants[0].result.roll, success: P<{ participants: { result: { success: boolean } }[] }>(s, 'pendingCascade').participants[0].result.success }),
   },
@@ -112,7 +112,7 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
   // d100 (`roll ≤ cible`, cf. `partRead`) reviendrait à se fournir la valeur qu'on prétend mesurer :
   // la garde resterait verte alors même que l'accesseur de dé n'écrirait aucune issue.
   cascadeEnBande: {
-    state: { pendingCascade: cascadeDeTest([{ id: 'b1', kind: cleDeFixture('batch'), aggregate: 'none', participants: [{ teste: TESTE_DE_TEST, id: 'H', interactive: true, base: T, target: T, result: { roll: 88, target: T, sl: -4, success: false } }] }]) },
+    state: { pendingCascade: cascadeDeTest([{ id: 'b1', kind: cleDeFixture('batch'), aggregate: 'none', participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'H', interactive: true, base: T, target: T, result: { roll: 88, target: T, sl: -4, success: false } }] }]) },
     pid: 'H',
     read: (s) => {
       const r = P<{ participants: { participants: { result: { roll: number; success: boolean } }[] }[] }>(s, 'pendingCascade').participants[0].participants[0].result;

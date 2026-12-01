@@ -218,10 +218,9 @@ describe('#1479 — PARITÉ DE TRACE : le dé posé d’office par le curseur a 
     const finalisee = advanceCascade(get, set);
     expect(finalisee, 'la séquence se dénoue — le curseur ne reste pas bloqué').toBeTruthy();
     expect(finalisee!.participants[0].result?.roll, 'le BILAN montre le dé qui a été joué').toBe(de);
-    // La ligne dérivée par le socle porte le couple dé/cible (`traceLineOf`) — assez précis pour
-    // qu'une ligne de journal quelconque ne la simule pas.
-    const trace = get().journal.filter((l) => texteDe(l).includes(`${de}/${pose.result!.target}`));
-    expect(trace.length, `aucune ligne de journal pour le dé ${de} — un jet roulé par le socle serait muet`).toBe(1);
+    // L'entrée posée par le socle porte le couple dé/cible.
+    const trace = get().journal.filter((e) => e.sorte === 'jet' && e.camp.roll === de && e.camp.cible === pose.result!.target);
+    expect(trace.length, `aucune entrée de journal pour le dé ${de} — un jet roulé par le socle serait muet`).toBe(1);
   });
 });
 

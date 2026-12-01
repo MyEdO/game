@@ -99,8 +99,9 @@ describe('Lot 4b — Sort à Test interne (Chute) cadence-aware en contexte d’
     banc.getState().jetValider('incantation');
 
     expect(banc.getState().pendingCascade).toBeNull();     // ennemi → jamais d'étape influençable
-    const log = banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n');
-    expect(log).toMatch(/Dextérité/);                         // ligne de parité du Test (traceLineOf) — aucun jet silencieux
-    expect(log).toMatch(/l’objet tenu tombe/);                // la branche ÉCHEC (narration) a bien été jouée inline
+    const entrees = banc.getState().battle!.log.map((e) => e.entree);
+    // l'entrée du Test — aucun jet silencieux
+    expect(entrees).toContainEqual(expect.objectContaining({ sorte: 'jet', camp: expect.objectContaining({ sujet: expect.objectContaining({ teste: { characteristic: 'dexterite' } }) }) }));
+    expect(entrees.map((e) => texteDe(e)).join('\n')).toMatch(/l’objet tenu tombe/); // la branche ÉCHEC (narration) a bien été jouée inline
   });
 });

@@ -1,7 +1,8 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { acheterAuMarche } from '../cargaison.testkit';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
-import { catalogueDuBanc, capterLeJournal, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, capterLeJournal, capterLesEntrees, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { jetDe } from '../../engine/journal.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { testScenarios } from '../../scenes/test-scenarios/index';
@@ -416,6 +417,7 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
     // Le journal du store est plafonné : chaque ligne se capte à son puits (`ecrireAuJournal`), le temps de la descente.
     const puits = get().ecrireAuJournal;
     const journal = capterLeJournal(banc);
+    const entrees = capterLesEntrees(banc);
     const decisions: string[] = [];
     try {
       expect(descendre('commande', decisions), 'aucune fenêtre de jet sur la descente').toEqual([]);
@@ -428,12 +430,14 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
     const jours = journal.filter((l) => /^Progression du jour/.test(l)).length;
     expect(jours, `journal :\n${journal.join('\n')}`).toBeGreaterThan(1);
     // Un dé d'Exposition par jour, et un Test de Résistance par héros pour chaque exposition.
-    expect(journal.filter((l) => /^Exposition hydrique : \d+\/\d+, /.test(l)).length).toBe(jours);
-    const expositions = journal.filter((l) => /^Exposition hydrique : \d+\/\d+, exposition\.$/.test(l)).length;
+    const jets = entrees.flatMap((e) => (e.sorte === 'jet' ? [e] : []));
+    const desDExposition = jets.filter((e) => 'libelle' in e.camp.sujet && e.camp.sujet.libelle === 'Exposition hydrique');
+    expect(desDExposition.length).toBe(jours);
+    const expositions = desDExposition.filter((e) => e.contexte?.id === 'seuil' && e.contexte.verdict === 'exposition').length;
     expect(expositions).toBeGreaterThan(0);
-    expect(journal.filter((l) => / — Résistance : \d+\/\d+, /.test(l)).length).toBe(expositions * get().party.length);
+    expect(jets.filter((e) => jetDe({ skill: 'resistance' }).asymmetricMatch(e)).length).toBe(expositions * get().party.length);
     // MSRC 5 l.13, l.17 ; #2588 (issuecomment-6124973279).
-    expect(journal.filter((l) => / — Agilité : \d+\/\d+, /.test(l)), 'le barreur a Voile : aucune Agilité').toEqual([]);
+    expect(jets.filter((e) => jetDe({ characteristic: 'agilite' }).asymmetricMatch(e)), 'le barreur a Voile : aucune Agilité').toEqual([]);
   });
 
   it('graine 7, JOUR-PAR-JOUR : le même jour ouvre sa fenêtre', () => {

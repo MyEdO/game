@@ -89,7 +89,8 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
     const [entree, ...autres] = entreesDuContreSort(banc.getState, H.id);
     expect(autres).toEqual([]);
     expect(entree).toMatchObject({ kind: 'sort', actorId: E.id, targetId: H.id });
-    expect(journal.filter((e) => texteDe(e.entree).includes(texteDe(entree.entree))), 'aucune autre entrée ne la recopie').toHaveLength(1);
+    expect(entree.entree).toMatchObject({ sorte: 'jet', reussi: dissipe, contexte: { id: 'contreSort' } });
+    expect(journal.filter((e) => e.entree.sorte === 'jet' && e.entree.contexte?.id === 'contreSort'), 'aucune autre entrée ne la recopie').toHaveLength(1);
     expect(journal.filter((e) => texteDe(e.entree).includes(texteDe(ligneDuSort))), 'le Sort se dit une fois, sauf dissipé').toHaveLength(dissipe ? 0 : 1);
   });
 

@@ -178,7 +178,7 @@ describe('partirEnVoyage — à pied', () => {
     expect(st.lieu).toBe('pb');
     expect(st.gameTime - t0).toBe(450); // 30 km ÷ 4 km/h = 7 h 30, d'une traite
     // Marche forcée (LDB 51 l.195) : Tests de Résistance journalisés.
-    expect(st.journal.some((l) => texteDe(l).includes('marche forcée'))).toBe(true);
+    expect(st.journal).toContainEqual(expect.objectContaining({ sorte: 'jet', contexte: expect.objectContaining({ id: 'marcheForcee' }) }));
   });
 });
 

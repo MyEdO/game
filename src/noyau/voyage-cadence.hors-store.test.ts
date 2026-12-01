@@ -160,16 +160,16 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
     banc.setState({ party: get().party.map((h, i) => (i === 0 ? { ...h, skills: [...h.skills, { id: 'voile', characteristic: 'agilite' as const, advances: 10 }] } : h)) });
     get().partirEnVoyage('r1', 'mer', { cadence: 'commande', seaPace: 1 });
     const day = get().travelPlan!.log!.slice(-1)[0]!;
-    const journal = get().journal.map((e) => texteDe(e));
+    const jets = get().journal.flatMap((e) => (e.sorte === 'jet' ? [e] : []));
+    const dit = JSON.stringify(get().journal);
     const rows = (day.entries ?? []).filter((e) => e.d);
     expect(rows.length).toBeGreaterThan(0);
     for (const e of rows) {
-      const de = `${e.d!.roll}/${e.d!.target}`;
-      expect(journal.filter((l) => l.includes(de)), `dé de bande RE-dit au journal (${e.id} — ${de}) :\n${journal.join('\n')}`).toEqual([]);
+      expect(jets.filter((j) => j.camp.roll === e.d!.roll && j.camp.cible === e.d!.target), `dé de bande RE-dit au journal (${e.id}) :\n${dit}`).toEqual([]);
     }
     // Forcer le rythme (MDG 13 l.95-107) : étape MONO du tableau auto-résolu — le journal EST sa seule surface.
-    const monos = journal.filter((l) => /^.+ — (Voile|Ramer) \([^()]+\) : \d+\/\d+, (réussi|échec) \(DR [+-]\d+\)\.$/.test(l));
-    expect(monos.length, `ligne de dé du MONO attendue au journal :\n${journal.join('\n')}`).toBe(1);
+    const monos = jets.filter((j) => 'teste' in j.camp.sujet && ['voile', 'ramer'].includes(j.camp.sujet.teste.skill?.id ?? ''));
+    expect(monos, `entrée de dé du MONO attendue au journal :\n${dit}`).toEqual([expect.objectContaining({ camp: expect.objectContaining({ dr: expect.any(Number) }) })]);
   });
 });
 

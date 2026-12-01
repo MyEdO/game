@@ -109,7 +109,8 @@ describe('Interlude — flux start/end', () => {
     banc.getState().fenetreValider('interlude'); // 21 jours — sans le couvert, la Faim RAW tuerait le groupe
     const party = banc.getState().party;
     party.forEach((h, i) => expect(h.wounds.current, h.label).toBeGreaterThanOrEqual(before[i]));
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).not.toMatch(/dépérit|Faim :/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).not.toMatch(/dépérit/);
+    expect(banc.getState().journal.filter((e) => e.sorte === 'jet' && e.contexte?.id === 'faim'), 'aucun Test de Faim').toEqual([]);
   });
 
   it('« Avec le pouvoir » : Niveau 3 sans Revenus → retombe au Niveau 2 (LDB 23 l.33)', () => {

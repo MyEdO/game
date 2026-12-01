@@ -23,7 +23,8 @@ import { setDataset } from '../data/overrides';
 import type { Combatant, Weapon } from '../engine/types';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
-import { texteDe } from '../engine/journal.testkit';
+import { texteDe, jetDe } from '../engine/journal.testkit';
+import type { EntreeDuJournal } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -58,10 +59,11 @@ const imputees = (id: string, tiersId: string) => Object.entries(vif(id).freeAtt
 /** Les Tests d'Initiative du journal, vus au fil des écritures (journal de combat et file différée). */
 function ecouterLesTestsDInitiative(): { vus: string[]; fin: () => void } {
   const vus: string[] = [];
-  const noter = (l: string) => { if (/Initiative/.test(l) && !vus.includes(l)) vus.push(l); };
+  const initiative = jetDe({ characteristic: 'initiative' });
+  const noter = (e: EntreeDuJournal) => { const l = JSON.stringify(e); if (initiative.asymmetricMatch(e) && !vus.includes(l)) vus.push(l); };
   const fin = banc.subscribe((s) => {
-    for (const x of s.pendingLogQueue ?? []) noter(texteDe(x.entree));
-    for (const e of s.battle?.log ?? []) noter(texteDe(e.entree));
+    for (const x of s.pendingLogQueue ?? []) noter(x.entree);
+    for (const e of s.battle?.log ?? []) noter(e.entree);
   });
   return { vus, fin };
 }

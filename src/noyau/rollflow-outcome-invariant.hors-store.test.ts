@@ -207,7 +207,7 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   }) },
   cascade: { pid: 'st1', make: (win) => ({
     battle: arena(),
-    pendingCascade: cascadeDeTest([{ teste: TESTE_DE_TEST, id: 'st1', kind: cleDeFixture('test'), actorId: 'A', target: 40, rollLabel: 'Test', result: { roll: win ? 8 : 95, target: 40, sl: win ? 3 : -5, success: win } }], { purpose: 'combat' }),
+    pendingCascade: cascadeDeTest([{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'st1', kind: cleDeFixture('test'), actorId: 'A', target: 40, rollLabel: 'Test', result: { roll: win ? 8 : 95, target: 40, sl: win ? 3 : -5, success: win } }], { purpose: 'combat' }),
   }) },
   testEtendu: { pid: 'r1', make: (win) => ({
     battle: arena(),
@@ -234,7 +234,7 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
     pendingCascade: cascadeDeTest([{
       id: 'b1', kind: 'testDeclencheEnBande', aggregate: 'none',
       meta: { opposed: { aT: { roll: 20, target: 60, success: true, sl: 4, isDouble: false, base: 60 }, attackerName: fixtureText('B') } },
-      participants: [{ teste: TESTE_DE_TEST, id: 'A', interactive: true, base: 40, target: 40, result: { roll: 8, target: 40, sl: win ? 9 : 1, success: win } }],
+      participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'A', interactive: true, base: 40, target: 40, result: { roll: 8, target: 40, sl: win ? 9 : 1, success: win } }],
     }], { purpose: 'combat' }),
   }) },
 };
@@ -423,7 +423,7 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
         battle: arena() as never,
         pendingCascade: cascadeDeTest([{
           id: 'b1', kind: 'testDeclencheEnBande', aggregate: 'none',
-          participants: [{ teste: TESTE_DE_TEST, id: 'A', interactive: true, base: 40, target: 40, result: LOSE }],
+          participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'A', interactive: true, base: 40, target: 40, result: LOSE }],
         }], { purpose: 'combat' }),
       });
       banc.getState().jetForcerLaReussite('cascadeEnBande', 'A');

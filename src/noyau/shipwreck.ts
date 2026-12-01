@@ -20,7 +20,6 @@ import { possessionLabel } from '../engine/possession';
 import type { CascadeStep } from './pendings';
 import type { Get, Set } from './flowTypes';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { traceLineOf } from '../engine/traceLine';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
@@ -159,14 +158,13 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
     const nages: Nage[] = [];
     for (const h of swimmers) {
       // Aucune rangée nulle part sur ce chemin (repli sans pilote humain, aucune cascade démarrée) —
-      // le journal est la SEULE surface, et sa ligne se DÉRIVE (`traceLineOf`) comme toute ligne de dé.
+      // le journal est la SEULE surface.
       const value = testValue(h, SUJET_NATATION, undefined, cat);
       const tr = rollSansPilote(get, h, NATATION, value, diff, rng);
-      lines.push(ligneDeTexte(traceLineOf({
-        who: nomDe(h), label: swimTestLabel(diff, cat), roll: tr.roll, target: tr.target, success: tr.success,
-        // LDB 18 l.344
-        issue: tr.success ? t('wreck.issueSwims') : t('wreck.issueDrowns'),
-      })));
+      lines.push({
+        sorte: 'jet', camp: { nom: nomDe(h), sujet: { teste: NATATION, difficulte: diff }, roll: tr.roll, cible: tr.target, dr: tr.sl }, reussi: tr.success,
+        contexte: { id: 'naufrage' },
+      });
       nages.push({ id: h.id, roll: tr.roll, target: tr.target, sl: tr.sl, success: tr.success });
       if (tr.success) { h.outOfRencontre = false; h.exitReason = undefined; } else constaterDeces(h, { genre: 'noyade' });
     }

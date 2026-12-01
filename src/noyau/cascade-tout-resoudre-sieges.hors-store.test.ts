@@ -50,7 +50,7 @@ function installerLaTable(net: Record<string, unknown> = { mode: 'hote', mySeat:
 
 function table(net?: Record<string, unknown>) {
   installerLaTable(net);
-  const row = (id: string): BatchParticipant => ({ teste: TESTE_DE_TEST, id, interactive: true, base: 50, target: 50, result: null });
+  const row = (id: string): BatchParticipant => ({ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id, interactive: true, base: 50, target: 50, result: null });
   const bande: CascadeStep = { id: 'bande', kind: cleDeFixture('bande-partagee'), label: fixtureText('Bande'), aggregate: 'none', participants: [row('h1'), row('h2')], result: null, groupOwner: true };
   startCascade(banc.getState, banc.setState, { title: 'Bande', purpose: 'test', steps: [bande] });
 }

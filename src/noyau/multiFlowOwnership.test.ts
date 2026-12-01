@@ -46,7 +46,7 @@ const base = (over: Partial<Jeu>): Jeu =>
     ...over,
   }) as unknown as Jeu;
 
-const parts = [{ teste: TESTE_DE_TEST, id: H_HOST, base: 40, target: 40, result: null }, { teste: TESTE_DE_TEST, id: H_OWNER, base: 40, target: 40, result: null }];
+const parts = [{ difficulty: 'intermediaire' as const, teste: TESTE_DE_TEST, id: H_HOST, base: 40, target: 40, result: null }, { difficulty: 'intermediaire' as const, teste: TESTE_DE_TEST, id: H_OWNER, base: 40, target: 40, result: null }];
 /** Cascade d'accueil des flux qui vivent en ÉTAPE (owner '*' : la modale ouvrirait TOUT à TOUS). */
 const groupCascade = {
   pendingCascade: cascadeDeTest([{ id: 's0', kind: cleDeFixture('x'), groupOwner: true }]),

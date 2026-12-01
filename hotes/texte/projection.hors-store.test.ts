@@ -170,7 +170,7 @@ describe('le journal', () => {
       expect(r.partie.etat().battle?.over, 'témoin : la partie va jusqu’à la défaite').toBe('defaite');
       expect(textes.filter((t) => t.startsWith('Le combat commence')), 'le journal du combat est recopié après la défaite').toHaveLength(1);
       const log = r.partie.etat().battle!.log;
-      expect(log.some((e) => e.entree.sorte === 'ligne' && / — Résistance : /.test(e.entree.texte)), 'la défaite efface du journal du combat les Tests de fin de combat').toBe(true);
+      expect(log.some((e) => e.entree.sorte === 'jet' && 'teste' in e.entree.camp.sujet && e.entree.camp.sujet.teste.skill?.id === 'resistance'), 'la défaite efface du journal du combat les Tests de fin de combat').toBe(true);
       expect(log, 'le journal du combat et ses entrées captées divergent').toHaveLength(r.journal.filter((l) => l.ligne.de === 'combat').length);
     });
   });

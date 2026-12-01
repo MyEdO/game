@@ -47,7 +47,9 @@ export {
 } from '../engine/types';
 export { formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
 export { nomDeSource, type DureeDEtat, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
-export { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
+export { ligneDeTexte, type ContexteDuJet, type EntreeDuJournal, type RecapTone, type SujetDuCamp } from '../engine/journal';
+export { findCargoById } from '../engine/cargo';
+export { stepDetail, stepPrecision } from './rollSeam';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
 export {
   campaignStart,
