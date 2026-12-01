@@ -15,8 +15,9 @@ import { applierDe } from './cascade';
 import { draineEtapes, draineEtLit, lignesDeLApplier } from './cascade.testkit';
 import { bandStep } from './rollSeam';
 import { groupLabel, psychologyLabel } from '../data';
-import { bibliothequeDe, collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../engine/psychology';
 import { t } from '../i18n';
 import { ciblePsy } from '../engine/psych/ciblage';
@@ -405,7 +406,7 @@ describe('#4056 — Trauma sur Ambition anéantie (Effet d’auteur `ambitionLos
     try {
       expect(banc.getState().catalogue).toBe(A);
       expect(catalogueBranche()).toBe(repli);
-      expect(collectionDuCatalogue('groups', repli).some((g) => g.id === groupe.id)).toBe(false);
+      expect(entreeDe('groups', groupe.id, repli)).toBeUndefined();
 
       ambitionAneantie(1);
       const vues = choisir('phobie', cible);
@@ -414,7 +415,7 @@ describe('#4056 — Trauma sur Ambition anéantie (Effet d’auteur `ambitionLos
       expect(vues.map((v) => v.kind)).toEqual(CHOIX);
       expect(vues[1].options).toContainEqual(expect.objectContaining({ key: cible, label: groupe.label }));
       expect(traitsDuGroupe()).toEqual([{ type: 'phobie', cible }]);
-      const ligne = t('cf.phobieAcquise', { name: 'Hardi', groupe: groupe.label });
+      const ligne = t('cf.phobieAcquise', { name: 'Hardi', groupe: dataLabel(groupe.label) });
       expect(banc.getState().journal.some((entree) => texteDe(entree).startsWith(ligne)), ligne).toBe(true);
     } finally {
       brancherLeCatalogue(() => banc.getState().catalogue);
