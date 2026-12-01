@@ -128,10 +128,9 @@ export function hasTradeGoods(e: ReikEntry): boolean {
   return e.r != null && e.produits.some((p) => p !== 'subsistance');
 }
 
-/** Marché d'auteur (`MarcheDAuteur`) d'une entrée de l'Index — Richesse + Produits verbatim ; sa Taille va au lieu. */
+/** Marché d'auteur (`MarcheDAuteur`) d'une entrée de l'Index — Produits verbatim ; sa Taille et sa Richesse vont au lieu. */
 export function reikMarket(e: ReikEntry): MarcheDAuteur {
   return {
-    richesse: e.r!,
     produits: e.produits,
     ...(e.wineBonus ? { wineBonusEchelons: e.wineBonus } : {}),
   };
