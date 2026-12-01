@@ -323,8 +323,8 @@ export function talentFearIndice(c: Combatant): number {
 }
 
 /** Négociateur : LDB 10 l.818 ; appliqué par `engine/bargain`. */
-export function hasBargainBonus(c: Combatant): boolean {
-  return featuresOf(c).some(({ def }) => def.bargainBonus);
+export function hasBargainBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.bargainBonus);
 }
 
 /** Inversion d'un Test RATÉ de la Compétence `q.skill` (Sociable → Ragot, Pharmacologie →

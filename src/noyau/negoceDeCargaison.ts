@@ -26,13 +26,15 @@ import { recapDe } from './recapLine';
 import type { GenreDEtape } from './tablesPosees';
 import { choiceStep, composeRollLabel, monoStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { findCargoById } from '../engine/cargo';
 import { facteurDuPrixDesAliments, motifDuRefusDuPrixDesAliments } from './opsDIntermede';
 import { regionDuLieu } from './worldMap';
 
 /** LDB 22 l.64 ; CRB 046 l.89 ; MSRC 13 l.127, l.148-160 ; MDG 15 l.335, l.383-399 */
-export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, cargoId: string) {
-  if (!findCargoById(cargoId)?.aliment) return { facteur: 1, refus: null };
+export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, cargoId: string, cat: Catalogue = catalogueDuProcessus()) {
+  if (!findCargoById(cargoId, cat)?.aliment) return { facteur: 1, refus: null };
   const position = { region: regionDuLieu(s, placeId) };
   return { facteur: facteurDuPrixDesAliments(s, position), refus: motifDuRefusDuPrixDesAliments(s, position) };
 }
@@ -42,18 +44,20 @@ export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, car
  *  LDB 12 l.187 */
 export function etapeDeMarchandage(
   s: Jeu, porteur: Combatant, kind: GenreDEtape, actionLabel: string, stake: StakeRef, meta: CascadeStepMeta,
+  cat: Catalogue = catalogueDuProcessus(),
 ): BuiltCascadeStep {
-  const best = garanti(soutenuPar(s.party, { actor: porteur, value: testValue(porteur, MARCHANDAGE) }, MARCHANDAGE), kind, 'Test soutenu du marchandeur');
+  const meneur = { actor: porteur, value: testValue(porteur, MARCHANDAGE, undefined, cat) };
+  const best = garanti(soutenuPar(s.party, meneur, MARCHANDAGE, undefined, cat), kind, 'Test soutenu du marchandeur');
   return garanti(monoStep({
     id: kind,
     kind,
-    label: composeRollLabel(best.actor, actionLabel, MARCHANDAGE),
+    label: composeRollLabel(best.actor, actionLabel, MARCHANDAGE, cat),
     actor: best.actor,
     ligne: { test: MARCHANDAGE, valeur: best.value, soutien: best.support },
     difficulty: 'intermediaire',
     stake,
     meta,
-  }), kind, 'étape de Marchandage');
+  }, cat), kind, 'étape de Marchandage');
 }
 
 /** L'opposition du marchand, à l'achat, ou de l'acheteur, à la vente, figée à l'ouverture de l'étape : son jet `aT`,
@@ -81,12 +85,17 @@ const VAINQUEUR_DU_GROUPE: Readonly<Record<VainqueurOppose, VainqueurOppose>> = 
 /** L'issue du Marchandage de l'étape jetée `step`, le groupe défendant contre le jet figé de son `meta.opposed` ;
  *  `marchandNegociateur` : le marchand porte le Talent Négociateur ; `vendeur` : le fragment du DR de camp.
  *  LDB 12 l.160 ; MSRC 13 l.127, l.158 */
-export function issueDuNegoce(s: Jeu, step: CascadeStep, sens: SensDuPrix, marchandNegociateur: boolean, vendeur: PlayerText | '' = ''): IssueDuNegoce {
+export function issueDuNegoce(
+  s: Jeu, step: CascadeStep, sens: SensDuPrix, marchandNegociateur: boolean,
+  vendeur: PlayerText | '' = '', cat: Catalogue = catalogueDuProcessus(),
+): IssueDuNegoce {
   const jet = garanti(estJete(step.result) ? step.result : undefined, step.id, 'jet du Marchandage');
   const fige = garanti(stepOpposedFreeze(step), step.id, 'opposition figée du Marchandage');
   const acteur = garanti(step.actorId ? actorIn(s, step.actorId) : undefined, step.actorId, 'marchandeur du groupe');
   const opp = resoudreOppositionDeCascade(hydrateTR({ ...jet, base: step.base }), fige, step.base);
-  const pct = variationDuNegoce({ winner: VAINQUEUR_DU_GROUPE[opp.winner], netSL: opp.netSL }, sens, { joueur: hasBargainBonus(acteur), marchand: marchandNegociateur });
+  const pct = variationDuNegoce({ winner: VAINQUEUR_DU_GROUPE[opp.winner], netSL: opp.netSL }, sens, {
+    joueur: hasBargainBonus(acteur, cat), marchand: marchandNegociateur,
+  });
   const effet = sens === 'achat'
     ? pct === 0 ? t('port.priceUnchanged') : pct < 0 ? t('port.discount', { pct: -pct }) : t('port.surcharge', { pct })
     : pct === 0 ? t('port.noEffect') : t('port.pctPlain', { pct: `${pct > 0 ? '+' : ''}${pct}` });

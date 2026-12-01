@@ -136,7 +136,8 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
       const bourse = () => toBrass(partyMoneyTotal(p.etat));
       const lots = () => bulkCarriers(p.etat()).find((c) => c.id === porteur)!.cargo;
       const base = (voie === 'mer' ? 10 : 1) * prixDuLivre(p, offre.cargoId);
-      const devis = formule.devis(p.etat(), porteur, offre.cargoId, 10);
+      const etat = p.etat();
+      const devis = formule.devis(etat, porteur, offre.cargoId, 10, etat.catalogue);
       expect(devis.refus).toBeNull();
       expect(devis.estimationGold).toBe(2 * base);
       const avant = bourse();
@@ -185,7 +186,8 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
       expect(p.etat().pendingCascade).toBeNull();
       expect(bulkCarriers(p.etat()).find((c) => c.id === porteur)!.cargo).toEqual([reserve]);
       expect(toBrass(partyMoneyTotal(p.etat))).toBe(avant);
-      const devis = formule.devis(p.etat(), porteur, autreOffre.cargoId, 10);
+      const etat = p.etat();
+      const devis = formule.devis(etat, porteur, autreOffre.cargoId, 10, etat.catalogue);
       expect(devis.refus).toBeNull();
       expect(devis.estimationGold).toBe(autreOffre.basePrice * 10);
     } finally {

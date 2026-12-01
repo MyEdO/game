@@ -4,13 +4,12 @@
  * (« autant de fois que nécessaire »). Consomme `statusBudgetBrass` (engine/money), jusque-là inerte.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { acheterAuPanier } from './marchand.testkit';
 import { emptyScene } from './monde/scene';
 import { statutLePlusHaut } from '../engine/statut.testkit';
 import { toBrass } from '../engine/money';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
-import { setRule } from '../engine/policy';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
@@ -32,7 +31,7 @@ beforeEach(() => { banc.getState().ensemencerLeTirage(4); });
 
 describe('Tenir les comptes (LDB 59 l.9-11)', () => {
   it('option active : un objet ≤ Statut du groupe est acquis sans débit', () => {
-    setRule('marche-tenir-comptes', true);
+    banc.recomposer(catalogueDuBanc({ 'marche-tenir-comptes': true }));
     banc.setState({ party: [richHero()], scene: merchantScene() });
     creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
@@ -45,7 +44,7 @@ describe('Tenir les comptes (LDB 59 l.9-11)', () => {
   });
 
   it('option désactivée : même achat débité normalement (RAW)', () => {
-    setRule('marche-tenir-comptes', false);
+    banc.recomposer(catalogueDuBanc({ 'marche-tenir-comptes': false }));
     banc.setState({ party: [richHero()], scene: merchantScene() });
     creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');

@@ -12,6 +12,8 @@ import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { fromBrass, PA_PER_CO, type Money } from '../engine/money';
 import { carrierFreeEnc, findCargoById, type CargoCarrier } from '../engine/cargo';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { bulkCarriers, planDeTransfert } from './carriers';
 import { FORMULES_DES_MARCHES, achatDeLOffre, devisDeLAchat, type FenetreDuMarche } from './cargaison';
 import { totalDesBourses } from './bourseFlow';
@@ -55,22 +57,22 @@ const enCo = (gold: number): Money => fromBrass(gold * PA_PER_CO);
 const choix = (fenetre: FenetreDuMarche, axe: AxeDe<FenetreDuMarche>, valeur: string): GesteDuNoyau => ({ verbe: VERBE_DE_CHOIX, args: [fenetre, axe, valeur] });
 
 /** Le marché de cargaison qui tient la main (`fenetreDuJeu`) ; `null` : aucun ne la tient. PUR. */
-export function marcheEnVue(s: Jeu): MarcheEnVue | null {
+export function marcheEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): MarcheEnVue | null {
   const cle = fenetreDuJeu(s)?.cle;
   if (cle !== 'port' && cle !== 'marcheDeTerre') return null;
   const formule = FORMULES_DES_MARCHES[cle];
   const enVue = (c: CargoCarrier): PorteurEnVue => ({ id: c.id, nom: c.label, libre: carrierFreeEnc(c), capacite: c.capacity });
   const compose = formule.brouillon(s)?.offre;
-  const tous = bulkCarriers(s);
+  const tous = bulkCarriers(s, cat);
   return {
     bourse: totalDesBourses(s.party),
     offres: formule.offres(s).map((o): OffreEnVue => ({
       id: o.cargoId, nom: o.label, dispo: o.enc, prixParEnc: enCo(o.basePrice),
       qualite: o.vinEvalue ? { ...o.vinEvalue, nom: garanti(o.qualiteSecreteDuVin, o.cargoId, 'qualité secrète du vin').libelles[o.vinEvalue.rang] } : null,
-      evaluer: o.wine && !o.vinEvalue ? { geste: { verbe: 'evaluerLeVin', args: [o.cargoId] }, refus: refusDEvaluerLeVin(s, o.cargoId) } : null,
+      evaluer: o.wine && !o.vinEvalue ? { geste: { verbe: 'evaluerLeVin', args: [o.cargoId] }, refus: refusDEvaluerLeVin(s, o.cargoId, cat) } : null,
       acheter: {
         geste: choix(cle, 'offre', o.cargoId), compose: compose === o.cargoId,
-        estimation: enCo(devisDeLAchat(s, formule, achatDeLOffre(s, formule, o.cargoId)).estimationGold),
+        estimation: enCo(devisDeLAchat(s, formule, achatDeLOffre(s, formule, o.cargoId, cat), cat).estimationGold),
       },
     })),
     cargaison: tous.filter((c) => c.cargo.length > 0).map((c) => ({
@@ -79,9 +81,9 @@ export function marcheEnVue(s: Jeu): MarcheEnVue | null {
         const vente = formule.refusDuPorteur(s, c.id);
         const plan = planDeTransfert(tous, { fromId: c.id, lotId: l.uid });
         return {
-          uid: l.uid, cargo: l.cargoId, nom: findCargoById(l.cargoId)?.label ?? l.cargoId, enc: l.enc, prixParEnc: enCo(l.basePriceGold),
-          vendre: { geste: choix(cle, 'vendre', l.uid), refus: vente ?? formule.refusDeVente(s, l.cargoId) },
-          brader: { geste: choix(cle, 'jeter', l.uid), refus: vente ?? formule.refusDeBradage(s, l.cargoId) },
+          uid: l.uid, cargo: l.cargoId, nom: findCargoById(l.cargoId, cat)?.label ?? l.cargoId, enc: l.enc, prixParEnc: enCo(l.basePriceGold),
+          vendre: { geste: choix(cle, 'vendre', l.uid), refus: vente ?? formule.refusDeVente(s, l.cargoId, cat) },
+          brader: { geste: choix(cle, 'jeter', l.uid), refus: vente ?? formule.refusDeBradage(s, l.cargoId, cat) },
           deplacer: {
             geste: { verbe: 'deplacerLaCargaison', args: [l.uid, plan.to?.id ?? '', plan.enc] }, refus: plan.refus,
             vers: plan.dests.map(enVue), enc: plan.enc, max: plan.maxEnc,

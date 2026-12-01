@@ -23,6 +23,8 @@ import {
 } from './landMarketFlow';
 import { bulkCarriers, CAMPAIGN_VESSEL_CARRIER_ID, primaryCargoCarrier } from './carriers';
 import type { CargoCarrier } from '../engine/cargo';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 
@@ -36,13 +38,13 @@ export interface BrouillonDAchat { offre: IdDOffreDeCargaison; porteur: IdDePort
 export interface FormuleDeMarche {
   offres: (s: Pick<Jeu, 'port' | 'landMarket'>) => readonly ({ cargoId: string; label: string; enc: number; basePrice: number } & Partial<Pick<LandOffer, 'wine' | 'qualiteSecreteDuVin' | 'vinEvalue'>>)[];
   /** Les porteurs qui chargent un achat et dont les lots se vendent ici. */
-  porteurs: (s: Jeu) => CargoCarrier[];
-  devis: (s: Jeu, porteurId: IdDePorteurDeCargaison, cargoId: IdDOffreDeCargaison, enc?: number) => DevisDeCargaison;
+  porteurs: (s: Jeu, cat: Catalogue) => CargoCarrier[];
+  devis: (s: Jeu, porteurId: IdDePorteurDeCargaison, cargoId: IdDOffreDeCargaison, enc: number | undefined, cat: Catalogue) => DevisDeCargaison;
   /** Pourquoi le porteur `porteurId` ne charge pas d'achat ici, et pourquoi ses lots ne s'y vendent ni ne s'y bradent
    *  (`null` : il charge et vend). */
   refusDuPorteur: (s: Jeu, porteurId: string) => string | null;
-  refusDeVente: (s: Jeu, cargoId: string) => string | null;
-  refusDeBradage: (s: Jeu, cargoId: string) => string | null;
+  refusDeVente: (s: Jeu, cargoId: string, cat: Catalogue) => string | null;
+  refusDeBradage: (s: Jeu, cargoId: string, cat: Catalogue) => string | null;
   /** L'achat en composition ; `undefined` : aucun. */
   brouillon: (s: Pick<Jeu, 'port' | 'landMarket'>) => BrouillonDAchat | undefined;
   /** Pose (ou retire, `undefined`) l'achat en composition. */
@@ -58,10 +60,10 @@ const avecLAchat = <E extends { achat?: BrouillonDAchat }>(etat: E, achat: Broui
   return (achat ? { ...reste, achat } : reste) as E;
 };
 
-/** MDG 15 l.319 : le négoce maritime se fait sur le navire de campagne. */
+/** MDG 15 l.319, l.325 */
 const PORT: FormuleDeMarche = {
   offres: (s) => s.port?.offers ?? [],
-  porteurs: (s) => bulkCarriers(s).filter((c) => c.id === CAMPAIGN_VESSEL_CARRIER_ID),
+  porteurs: (s, cat) => bulkCarriers(s, cat).filter((c) => c.id === CAMPAIGN_VESSEL_CARRIER_ID),
   devis: (s, porteurId, cargoId, enc) => devisDAchatEnPort(s, porteurId, cargoId, enc),
   refusDuPorteur: (_s, porteurId) => (porteurId === CAMPAIGN_VESSEL_CARRIER_ID ? null : t('port.horsDuNavire')),
   refusDeVente: refusDeVenteAuPort,
@@ -73,8 +75,8 @@ const PORT: FormuleDeMarche = {
 const HALLE: FormuleDeMarche = {
   offres: (s) => s.landMarket?.offers ?? [],
   porteurs: bulkCarriers,
-  devis: (s, porteurId, cargoId, enc) => {
-    const d = devisDAchatDeCargaison(s, porteurId, cargoId, enc);
+  devis: (s, porteurId, cargoId, enc, cat) => {
+    const d = devisDAchatDeCargaison(s, porteurId, cargoId, enc, cat);
     return { enc: d.enc, max: d.offre?.enc ?? 0, estimationGold: d.estimationGold, refus: d.refus && raisonDuRefusDAchatDeCargaison(d.refus) };
   },
   refusDuPorteur: () => null,
@@ -98,37 +100,48 @@ export const offresDeCargaison = (s: Pick<Jeu, 'port' | 'landMarket'>): readonly
   formuleOuverte(s)?.offres(s) ?? [];
 
 /** Les porteurs qui chargent un achat au marché `formule`, le porteur de défaut d'abord (`primaryCargoCarrier`). */
-export function porteursDeLAchat(s: Jeu, formule: FormuleDeMarche): CargoCarrier[] {
-  const chargeurs = formule.porteurs(s);
-  const defaut = primaryCargoCarrier(s);
+export function porteursDeLAchat(s: Jeu, formule: FormuleDeMarche, cat: Catalogue = catalogueDuProcessus()): CargoCarrier[] {
+  const chargeurs = formule.porteurs(s, cat);
+  const defaut = primaryCargoCarrier(s, cat);
   return [...chargeurs.filter((c) => c.id === defaut?.id), ...chargeurs.filter((c) => c.id !== defaut?.id)];
 }
 
 /** L'achat de l'offre `cargoId` au marché `formule` : le brouillon s'il la compose, sinon son achat de défaut, sur le
  *  premier porteur qui la charge (`porteursDeLAchat`, à défaut le premier) et l'Enc que son devis retient. */
-export function achatDeLOffre(s: Jeu, formule: FormuleDeMarche, cargoId: IdDOffreDeCargaison): BrouillonDAchat {
+export function achatDeLOffre(
+  s: Jeu, formule: FormuleDeMarche, cargoId: IdDOffreDeCargaison, cat: Catalogue = catalogueDuProcessus(),
+): BrouillonDAchat {
   const brouillon = formule.brouillon(s);
   if (brouillon?.offre === cargoId) return brouillon;
-  const porteurs = porteursDeLAchat(s, formule);
-  const porteur = (porteurs.find((p) => formule.devis(s, p.id, cargoId).refus === null) ?? porteurs[0])?.id ?? '';
-  return { offre: cargoId, porteur, enc: formule.devis(s, porteur, cargoId).enc };
+  const porteurs = porteursDeLAchat(s, formule, cat);
+  const porteur = (porteurs.find((p) => formule.devis(s, p.id, cargoId, undefined, cat).refus === null) ?? porteurs[0])?.id ?? '';
+  return { offre: cargoId, porteur, enc: formule.devis(s, porteur, cargoId, undefined, cat).enc };
 }
 
 /** Le devis de l'achat `achat` au marché `formule`. */
-export const devisDeLAchat = (s: Jeu, formule: FormuleDeMarche, achat: BrouillonDAchat): DevisDeCargaison => formule.devis(s, achat.porteur, achat.offre, achat.enc);
+export const devisDeLAchat = (
+  s: Jeu, formule: FormuleDeMarche, achat: BrouillonDAchat, cat: Catalogue = catalogueDuProcessus(),
+): DevisDeCargaison => formule.devis(s, achat.porteur, achat.offre, achat.enc, cat);
 
 /** Les choix de chaque marché : l'offre, le porteur et l'Enc de l'achat en composition, sa conclusion, la vente et le
  *  bradage d'un lot. */
 export function choixDesMarches(get: Get, set: Set) {
   const choixDu = (fenetre: FenetreDuMarche) => {
     const f = FORMULES_DES_MARCHES[fenetre];
-    const brouillon = () => garanti(f.brouillon(get()), fenetre, 'achat en composition');
+    const brouillon = (s: Jeu) => garanti(f.brouillon(s), fenetre, 'achat en composition');
     return {
-      offre: (cargoId: IdDOffreDeCargaison) => f.poser(get, set, achatDeLOffre(get(), f, cargoId)),
-      porteur: (porteur: IdDePorteurDeCargaison) => f.poser(get, set, { ...brouillon(), porteur, enc: f.devis(get(), porteur, brouillon().offre).enc }),
-      encombrement: (enc: number) => f.poser(get, set, { ...brouillon(), enc }),
+      offre: (cargoId: IdDOffreDeCargaison) => {
+        const s = get();
+        f.poser(get, set, achatDeLOffre(s, f, cargoId, s.catalogue));
+      },
+      porteur: (porteur: IdDePorteurDeCargaison) => {
+        const s = get();
+        const achat = brouillon(s);
+        f.poser(get, set, { ...achat, porteur, enc: f.devis(s, porteur, achat.offre, undefined, s.catalogue).enc });
+      },
+      encombrement: (enc: number) => f.poser(get, set, { ...brouillon(get()), enc }),
       acheter: () => {
-        const achat = brouillon();
+        const achat = brouillon(get());
         f.poser(get, set, undefined);
         f.acheter(get, set, achat.porteur, achat.offre, achat.enc);
       },
