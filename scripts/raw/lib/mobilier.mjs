@@ -25,16 +25,21 @@ export const chiffresDes = (onglets, [lo, hi]) =>
 /** Abréviations de Caractéristique (`src/data/characteristics.json`, champ `abr`). */
 export const ABREVIATIONS = new Set(characteristics.map((c) => c.abr).filter(Boolean))
 
-/** La ligne `i` est-elle l'EN-TÊTE d'une table de PROFIL — suivie de son séparateur, et portant au
- *  moins 3 abréviations de Caractéristique ? PURE. */
+/** La ligne `i` est-elle l'EN-TÊTE d'une table de PROFIL — portant au moins 3 abréviations de
+ *  Caractéristique, et suivie de son séparateur, ou posée sous le séparateur d'un BANDEAU (le nom du
+ *  profil en rangée d'en-tête) ? PURE. */
 export function estEnTeteDeProfil(lignes, i, abreviations = ABREVIATIONS) {
-  if (!lignes[i].trim().startsWith('|') || !estSeparateur(lignes[i + 1] ?? '')) return false
-  return cellulesDe(lignes[i]).filter((c) => abreviations.has(c)).length >= 3
+  if (!estLigneDeTable(lignes[i]) || cellulesDe(lignes[i]).filter((c) => abreviations.has(c)).length < 3) return false
+  return estSeparateur(lignes[i + 1] ?? '') || (estSeparateur(lignes[i - 1] ?? '') && estLigneDeTable(lignes[i - 2] ?? ''))
 }
 
-/** La ligne, ses runs GRAS `**…**` blanchis À LONGUEUR ÉGALE (les positions restent celles de la
- *  ligne). PURE. */
-const horsGras = (ligne) => ligne.replace(/\*\*[^*]*\*\*/g, (m) => ' '.repeat(m.length))
+/** Le jeton qui commence en `debut` suit-il le mot `CHAPITRE` (casse indifférente, gras admis) : la
+ *  numérotation IMPRIMÉE d'un chapitre, jamais son onglet ? PURE. */
+const estNumeroDeChapitre = (ligne, debut) => /(?:^|[^\p{L}])chapitre(?:\*\*)?[ \t]+$/iu.test(ligne.slice(0, debut))
+
+/** La ligne, ses runs GRAS `**…**` et ses balises `<span>` blanchis À LONGUEUR ÉGALE (les positions
+ *  restent celles de la ligne) : un jeton collé derrière une ancre (`<span …></span>I`) est un mot. PURE. */
+const horsGras = (ligne) => ligne.replace(/\*\*[^*]*\*\*/g, (m) => ' '.repeat(m.length)).replace(/<[^>]*>/g, (m) => (stripSpans(m) === '' ? ' '.repeat(m.length) : m))
 
 /**
  * Sites de mobilier d'un texte — PUR. `O` = chiffres d'onglet du fichier ; `folios` = `[lo, hi]`
@@ -44,7 +49,8 @@ const horsGras = (ligne) => ligne.replace(/\*\*[^*]*\*\*/g, (m) => ' '.repeat(m.
  *      paire d'une double page) : un site par nombre, à sa position `debut` — `folio-nu` si rien ne
  *      les suit, `folio-tete` s'ils précèdent du texte ;
  *  (c) un élément de O comme MOT ISOLÉ hors gras (`mot`, avec sa position `debut`) — mot = suite
- *      sans blanc ni `|` ; les cellules d'en-tête d'une table de PROFIL sont exclues.
+ *      sans blanc, `|` ni balise `<span>` ; les cellules d'en-tête d'une table de PROFIL et le numéro qui suit le mot
+ *      `CHAPITRE` sont exclus.
  * @returns {{ ligne: number, classe: 'romain-seul'|'folio-nu'|'folio-tete'|'mot', jeton: string, debut?: number, texte: string }[]}
  */
 export function sitesDeMobilier(texte, { O, folios, abreviations = ABREVIATIONS }) {
@@ -65,7 +71,7 @@ export function sitesDeMobilier(texte, { O, folios, abreviations = ABREVIATIONS 
     }
     if (estEnTeteDeProfil(lignes, i, abreviations)) return
     for (const m of horsGras(l).matchAll(/[^\s|]+/g)) {
-      if (O.has(m[0])) out.push({ ...site, classe: 'mot', jeton: m[0], debut: m.index })
+      if (O.has(m[0]) && !estNumeroDeChapitre(l, m.index)) out.push({ ...site, classe: 'mot', jeton: m[0], debut: m.index })
     }
   })
   return out
@@ -127,12 +133,12 @@ export const estLigneDeTable = (ligne) => ligne.trim().startsWith('|')
  * La ligne, le jeton `[debut, debut + jeton.length)` retiré — PUR. Seules les espaces se
  * normalisent, et au seul point de coupe : dans une cellule de table, le jeton devient autant
  * d'espaces (la cellule reste, les colonnes aussi) ; ailleurs, les blancs qui le bordent se
- * réduisent à UNE espace entre deux textes, à RIEN en bord de ligne.
+ * réduisent à UNE espace entre deux textes, à RIEN en bord de ligne ou contre une ancre `<span>`.
  */
 export function sansJeton(ligne, debut, jeton) {
   if (ligne.slice(debut, debut + jeton.length) !== jeton) throw new Error(`mobilier : « ${jeton} » absent à ${debut} de « ${ligne} »`)
   if (estLigneDeTable(ligne)) return ligne.slice(0, debut) + ' '.repeat(jeton.length) + ligne.slice(debut + jeton.length)
   const gauche = ligne.slice(0, debut).replace(/[ \t]+$/, '')
   const droite = ligne.slice(debut + jeton.length).replace(/^[ \t]+/, '')
-  return gauche && droite ? `${gauche} ${droite}` : gauche + droite
+  return gauche && droite && !gauche.endsWith('</span>') ? `${gauche} ${droite}` : gauche + droite
 }

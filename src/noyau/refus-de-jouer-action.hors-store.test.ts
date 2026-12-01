@@ -11,6 +11,7 @@ import { emptyScene, type ActionAuthoree, type SceneEntity } from './monde/scene
 
 type Flow = ActionAuthoree['flow'];
 import { gestesDExploration } from './gestesDExploration';
+import { estOperation } from './acteDeSoin';
 import { EFFECT_HANDLERS, applyEffects } from './combatEffects';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { draineCascade } from './cascade.testkit';
@@ -63,11 +64,13 @@ function jouerLOffre(porteur = SOEUR, actionId = 'soigner') {
 }
 
 /** Le patient qui porte ce que l'acte traite (`besoinDuMode`). LDB 09 l.256 ; LDB 18 */
-const PATIENTS: Record<Extract<HealMode, 'blessures' | 'hemorragie' | 'traumatisme' | 'chirurgie'>, () => Combatant> = {
+const PATIENTS: Record<HealMode, () => Combatant> = {
   blessures: () => heros({ wounds: blessuresDeBase(12, 6) }),
   hemorragie: () => heros({ conditions: [{ id: 'hemorragique', value: 1 }] }),
   traumatisme: () => heros({ traumas: avecSequelles([], [traumaById(dechirureFractureFicheId('dechirure', 'mineur', 'brasG'), { be: 3, d10: 5 }, 'brasG')]) }),
   chirurgie: () => heros({ conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] }),
+  munition: () => heros({ conditions: [{ id: 'munition-logee', value: 1 }] }),
+  reeducation: () => heros({ traumas: [{ uid: 'luxation', id: 'epaule-luxee', label: 'Épaule luxée', location: 'brasG', drCible: 6 } as never] }),
 };
 const ACTES = Object.keys(PATIENTS) as (keyof typeof PATIENTS)[];
 
@@ -80,7 +83,7 @@ describe('chaque soin `medicalAid` offert : le refus de l’offre est celui que 
     expect(banc.getState().medic?.npc?.acts.map((a) => a.act)).toEqual([acte]);
     expect(banc.getState().pendingHeal?.mode, 'le brouillon de l’acte offert').toBe(acte);
     banc.getState().jetLancer('soins');
-    expect(acte === 'chirurgie' ? banc.getState().pendingSurgery : banc.getState().pendingHeal?.roll, 'l’acte se joue').toBeTruthy();
+    expect(estOperation(acte) ? banc.getState().pendingSurgery : banc.getState().pendingHeal?.roll, 'l’acte se joue').toBeTruthy();
 
     const autre = ACTES[(ACTES.indexOf(acte) + 1) % ACTES.length];
     poser(flow, [PATIENTS[autre]()]);

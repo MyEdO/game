@@ -17,21 +17,27 @@ import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInsta
 
 type ConjuredSet = NonNullable<NonNullable<Combatant['activeEffects']>[number]['conjuredSet']>;
 
-/** #2967 */
+/** L'arme de l'op `grantWeapon`, Dégâts `flat` et Portée `range` (mètres) déjà résolus : son registre (`type`) est
+ *  celui de son Groupe. #2967 ; LRCC 23 l.69 */
 export function specDArmeInvoquee(
   resolveTrapping: TrappingResolver,
   op: Extract<GameOp, { op: 'grantWeapon' }>,
   flat: number,
+  range: number | undefined,
   source: EffectSource | undefined,
   form: ConjureForm | null,
   uid: string,
 ): WeaponSpec & { conjured: true } {
   const modele = form ? resolveTrapping(form.weapon) : op.form ? resolveTrapping(op.form.id) : undefined;
+  const subType = form ? modele?.subType?.id : op.subType?.id;
+  const groupe = subType ? entreeDe('weaponGroups', subType, catalogueDuProcessus()) : undefined;
   return {
     label: form ? `${op.label} (${modele?.label ?? form.weapon})` : op.label,
+    type: groupe?.kind === 'weapon' && groupe.combat === 'distance' ? 'distance' : 'melee',
     damage: { plusBF: !!op.plusBF, flat },
-    subType: form ? modele?.subType?.id : op.subType?.id,
-    reach: form ? modele?.reach : (op.reach ?? null),
+    subType,
+    ...(range === undefined ? {} : { range }),
+    reach: form ? modele?.reach : ('reach' in op ? (op.reach ?? null) : null),
     hands: form ? (modele?.hands ?? 1) : (op.hands ?? 1),
     qualities: (op.qualities ?? []).map((id) => ({ id })),
     conjured: true,

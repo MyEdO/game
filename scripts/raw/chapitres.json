@@ -275,6 +275,691 @@
       "book": "mort-sur-le-reik-compagnon",
       "ch": 19,
       "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 1,
+      "motif": "appareil éditorial du compagnon (couverture, plans, crédits, présentation, hommage) — sans règle"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 2,
+      "motif": "appareil éditorial du compagnon (couverture, plans, crédits, présentation, hommage) — sans règle"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 5,
+      "motif": "appareil éditorial du compagnon (couverture, plans, crédits, présentation, hommage) — sans règle"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 6,
+      "motif": "appareil éditorial du compagnon (couverture, plans, crédits, présentation, hommage) — sans règle"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 7,
+      "motif": "appareil éditorial du compagnon (couverture, plans, crédits, présentation, hommage) — sans règle"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 9,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 10,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 11,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 12,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 13,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 14,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 15,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 16,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 17,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 18,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 19,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 20,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 21,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 22,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 23,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 24,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 29,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 30,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 36,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 37,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 38,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 39,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 40,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 41,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 42,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 43,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 44,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 45,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 46,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 47,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 48,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 49,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 50,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 51,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 52,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 53,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 54,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 55,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 56,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 57,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 59,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 60,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 61,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 62,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 63,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 64,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 65,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 66,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 68,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 69,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 70,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 71,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 72,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 73,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 74,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 75,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 76,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 77,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 78,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 79,
+      "motif": "aides de jeu et personnages prétirés"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 81,
+      "motif": "aides de jeu et personnages prétirés"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 1,
+      "motif": "appareil éditorial du compagnon (couverture, plans, crédits, présentation, hommage) — sans règle"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 2,
+      "motif": "appareil éditorial du compagnon (couverture, plans, crédits, présentation, hommage) — sans règle"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 4,
+      "motif": "appareil éditorial du compagnon (couverture, plans, crédits, présentation, hommage) — sans règle"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 5,
+      "motif": "appareil éditorial du compagnon (couverture, plans, crédits, présentation, hommage) — sans règle"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 6,
+      "motif": "appareil éditorial du compagnon (couverture, plans, crédits, présentation, hommage) — sans règle"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 7,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 8,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 9,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 11,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 12,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 13,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 26,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 27,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 28,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 29,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 30,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 31,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 32,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 33,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 34,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 35,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 36,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 37,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 38,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 39,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 40,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 42,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 43,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 44,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 45,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 46,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 47,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 48,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 49,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 50,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 51,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 52,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 53,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 54,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 55,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 56,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 57,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 58,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 59,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 60,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 61,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 64,
+      "motif": "cadre du compagnon (histoire, géographie, lieux, organisation d’un culte) — prose de campagne"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 65,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 66,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 67,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 68,
+      "motif": "PNJ narratifs de la campagne (rôle, motivations, liens, rencontres) — aide au MJ"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 73,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 74,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 75,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 76,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 77,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 78,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 79,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 80,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 81,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 82,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 83,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 84,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 85,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 86,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 87,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 88,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 89,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 90,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 91,
+      "motif": "aventure ou scène du compagnon — prose de scénario"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 95,
+      "motif": "aides de jeu et personnages prétirés"
     }
   ],
   "enCatalogue": [
@@ -880,6 +1565,191 @@
       "book": "mort-sur-le-reik-compagnon",
       "ch": 14,
       "catalogue": "divers"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 14,
+      "catalogue": "equipement",
+      "from": "*MOSCA* ESTALIENNE",
+      "to": "Et maintenant ?",
+      "title": "*Mosca* estalienne"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 25,
+      "catalogue": "divers"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 26,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 27,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 28,
+      "catalogue": "divin"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 31,
+      "catalogue": "divin"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 32,
+      "catalogue": "divin"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 33,
+      "catalogue": "divin"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 34,
+      "catalogue": "divin"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 35,
+      "catalogue": "divin"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 45,
+      "catalogue": "equipement",
+      "from": "Potion d'ivresse",
+      "to": "Identités secrètes",
+      "title": "Potion d'ivresse"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 58,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 76,
+      "catalogue": "sorts",
+      "from": "NOUVEAU SORT : MOUCHARD",
+      "to": "GROGNARD : OÙ EST PASSÉ KURT ?",
+      "title": "Mouchard"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 10,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 14,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 15,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 16,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 17,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 18,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 19,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 21,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 22,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 23,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 25,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 29,
+      "catalogue": "equipement",
+      "from": "Poisons de Dricht",
+      "to": "HYPOTHÈSES ET ASSASSINATS",
+      "title": "Poisons de Dricht"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 41,
+      "catalogue": "divers"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 62,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 65,
+      "catalogue": "creatures",
+      "from": "PESTICRATE PUTRIDE",
+      "to": "POURRITURE DE NURGLE",
+      "title": "Pesticrate putride"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 65,
+      "catalogue": "divers",
+      "from": "POURRITURE DE NURGLE",
+      "title": "Pourriture de Nurgle"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 70,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 71,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 76,
+      "catalogue": "equipement",
+      "from": "ANNEAU DE SUBDUCTION",
+      "to": "folio:94",
+      "title": "Anneau de subduction"
+    },
+    {
+      "book": "rat-cornu-compagnon",
+      "ch": 93,
+      "catalogue": "creatures"
     },
     {
       "book": "ennemi-dans-l-ombre",

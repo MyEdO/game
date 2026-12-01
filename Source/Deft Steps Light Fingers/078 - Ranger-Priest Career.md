@@ -48,9 +48,7 @@ Weapon
 
 **Talents:** Disarm, Gregarious, Master Orator, Pure Soul **Trappings:** Animal Companion, Subordinate Priests
 
-<span id="page-86-0" data-folio="87"></span>V
-
-Ranger-Priests are just as dedicated to Taal as other priests, but they have chosen to practise by immersing themselves in nature almost permanently. They are renowned for their self-sufficiency when in the wilds and their almost preternatural ability to navigate, deal with wild beasts, and survive on the land.
+<span id="page-86-0" data-folio="87"></span>Ranger-Priests are just as dedicated to Taal as other priests, but they have chosen to practise by immersing themselves in nature almost permanently. They are renowned for their self-sufficiency when in the wilds and their almost preternatural ability to navigate, deal with wild beasts, and survive on the land.
 
 What separates them from particularly pious rangers is that they still have priestly duties. They are expected to guide the followers of Taal in prayer and ritual, teaching them to appreciate his works and respect his domain. Unlike a typical priest, they typically fulfil their priestly duties with only six to eight worshippers at a time — a hunting party, a handful of scouts, or a band of outlaws.
 

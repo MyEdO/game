@@ -3,8 +3,7 @@ import { nommerChamps } from '../grammaire/meta';
  * Schéma de `activities.json` — catalogue UNIQUE des Activités (LDB 23, EDOC 8, MDG 15,
  * ADE II 8 Bataille de masse), miroir strict de `ActivityDef` (`src/engine/activities.ts`)
  * + `OutcomeBand`/`BattleOutcome`/`BattleCond`
- * (`.../activities.ts`). Inventaire réel (40 entrées, script node) : tous les champs déclarés
- * ci-dessous sont observés au moins une fois ; aucun champ de l'interface n'est ABSENT du JSON.
+ * (`.../activities.ts`) : aucun champ de l'interface n'est ABSENT du JSON.
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';

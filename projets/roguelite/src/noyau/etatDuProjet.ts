@@ -1,15 +1,20 @@
 /** Les membres, le temps, les bourses et les drapeaux sont lus dans la partie du noyau. MyEdO/game#5251 */
 import {
-  campaignStart, dayIndex, effectifDeLaCompagnie, membresDeLaCompagnieDuGroupe, placeDuHeros, unitesDuTrapping,
+  campaignStart, dayIndex, effectifDeLaCompagnie, membresDeLaCompagnieDuGroupe, placeDuHeros, reserveDuGroupe, unitesDuTrapping,
   type Combatant, type Intention, type ResultatDeLAppel,
 } from '../../../../src/noyau';
+import { dawnMinute } from '../../../../src/engine/clock';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
 import { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
 import type { ContenuDuProjet, SuiviDuHeros } from '../../format';
+import type { LieuDeSejour } from '../jeu/valeurs';
+import { ID_DE_L_HOSPICE } from './hameau';
 import { piloterLaPartie } from './partie';
 
-/** Un membre tel que le roguelite le présente : le combattant courant et les compteurs de récit. */
-export type HerosEnVue = { c: Combatant } & SuiviDuHeros;
+/** Le séjour d'un membre à l'hospice : les nuits qu'il lui reste à y passer, sur `total`. MyEdO/game#5122 */
+export type Sejour = { ou: LieuDeSejour; reste: number; total: number };
+/** Un membre tel que le roguelite le présente : le combattant courant, les compteurs de récit et son séjour. */
+export type HerosEnVue = { c: Combatant; sejour?: Sejour } & SuiviDuHeros;
 
 export const TROPHEE = 'trophee';
 const suiviNeuf = (): SuiviDuHeros => ({ expeditions: 0, victoires: 0 });
@@ -25,7 +30,8 @@ export const nouveauContenu = (graine: number): ContenuDuProjet => ({
 
 /** Une partie déjà ouverte. Tout geste et toute mutation du contenu entrent par la partie qu'elle tient. */
 export class PartieDuRoguelite {
-  constructor(readonly session: PartieAuGroupe) {}
+  /** `nuitsALHospice` : les nuits qu'un membre installé à l'hospice y séjourne. */
+  constructor(readonly session: PartieAuGroupe, private readonly nuitsALHospice: number) {}
 
   get etat() { return this.session.partie.etat(); }
   get jour() { return dayIndex(this.etat.gameTime) - dayIndex(campaignStart()) + 1; }
@@ -99,5 +105,18 @@ export class PartieDuRoguelite {
     return resultat;
   }
 
-  private presenter(c: Combatant): HerosEnVue { return { c, ...suiviNeuf(), ...this.contenu.heros[c.id] }; }
+  private presenter(c: Combatant): HerosEnVue {
+    const sejour = this.sejourDe(c.id);
+    return { c, ...suiviNeuf(), ...this.contenu.heros[c.id], ...(sejour ? { sejour } : {}) };
+  }
+
+  /** Le séjour du membre, lu de son lieu dans la réserve : installé à l'hospice, les nuits qui lui restent depuis son
+   *  arrivée, tant qu'il en reste. */
+  private sejourDe(id: string): Sejour | undefined {
+    const lieu = reserveDuGroupe(this.etat).find((m) => m.heros.id === id)?.lieu;
+    if (lieu?.scene.id !== ID_DE_L_HOSPICE) return undefined;
+    const aube = dawnMinute();
+    const reste = this.nuitsALHospice - (dayIndex(this.etat.gameTime - aube) - dayIndex(lieu.depuis - aube));
+    return reste > 0 ? { ou: 'temple', reste, total: this.nuitsALHospice } : undefined;
+  }
 }

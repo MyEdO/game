@@ -20,9 +20,7 @@ In addition, one person-day of food is lost or spoiled for every level of failur
 | 9                              | The Bloody Flux: Make an Easy (+40) Endurance Test or contract the Bloody Flux (WFRP Core Rulebook, page 186)                                                         |
 | 10                             | Galloping Trots: Make an Average (+20) Endurance Test or contract the Galloping Trots (WFRP Core Rulebook, page 187)                                                  |
 
-<span id="page-126-0" data-folio="127"></span>VII
-
-## **Journal Endeavour**
+## <span id="page-126-0" data-folio="127"></span>**Journal Endeavour**
 
 It can be useful to keep a detailed account of the entire expedition, either for a Character's own record or for others — an expedition's sponsors want to know where their money went. It could be a valuable resource to those who wish to follow in the party's footsteps and is often more useful than a map. Perhaps a publisher might even be interested in making it available to the wider public. This could turn into a Character's Magnum Opus.
 

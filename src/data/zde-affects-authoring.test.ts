@@ -58,14 +58,14 @@ const ALLIES_SEULS = [
   'en-bon-ordre', // AA 06 l.501-507
   'en-terrain-dangereux', // AA 06 l.513-519
   'distorsion-temporelle', // VDM 04 l.349
-  'courage-du-loup', // HCVM p.93
+  'courage-du-loup', // PDTC 35 l.19
   'waaagh', // HCVM p.481
 ];
 
 /** ZdE dont la source réserve le ciblage aux ENNEMIS du lanceur. */
 const ADVERSAIRES_SEULS = [
-  'rafale-hurlante', // HCVM p.365
-  'cacophonie-scabreuse', // HCVM p.290
+  'rafale-hurlante', // LRCC 23 l.277
+  'cacophonie-scabreuse', // PDTC 27 l.85
 ];
 
 /** ZdE dont la source ne réserve RIEN (`LDB 47 l.28` : tout le monde dans la zone). */

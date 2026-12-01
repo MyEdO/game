@@ -44,6 +44,7 @@ import { recomputeLoadout, type TrappingResolver } from './items';
 import { isFrenzied, isFrenzyCapable, restoreSuppressedPsych } from './psychology';
 import { hasActiveFlag } from './activeFlags';
 import { applyActiveEffect } from './effetsActifs';
+import { isFromSpell } from './dispel';
 import { isVehicle } from './coque';
 import { applyOps, resolveWindowDuration } from './ops';
  // cycle runtime (ops→conditions) : appelés au tick/à la dépense, jamais à l'init du module
@@ -682,7 +683,7 @@ export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}): Mod
     }
     cand = dropWorst(cand, ignoredStatesCount(c)); // « peut ignorer un État » (MDG 09 l.244)
   }
-  // Auras de combat (`auraMods`, hook `recompute-auras`) : un TRAIT, pas un État — hors du gate
+  // Auras de combat (`auraMods`, `aurasDuCombat`) : un trait ou un effet, pas un État — hors du gate
   // `ignoreStatePenalties` (LDB 42) et dans leur PROPRE pool (LDB 85 l.262).
   const auras: PoolCandidate[] = [];
   for (const m of c.auraMods ?? []) if (m.op.op === 'testMod' && m.op.characteristic == null) auras.push({ amount: m.op.amount, nature: t('cond.natureAura'), src: m.src });
@@ -995,25 +996,55 @@ export function spellDurationPlusSource(e: ActiveEffect): boolean {
   return d?.kind === 'rounds' && d.plus === true;
 }
 
-/** Effets d'un combattant en attente d'une offre de prolongation (`awaitingExtension`, LDB 47 l.311) —
- *  requête PURE pour le state layer (collecte de cascade héros / résolution PNJ). */
-export function pendingPlusExtensions(c: Combatant): ActiveEffect[] {
-  return (c.activeEffects ?? []).filter((e) => e.awaitingExtension);
+/** Offre de prolongation d'UN Sort (LDB 47 l.311) : tous les effets GELÉS (`awaitingExtension`) qu'il a posés
+ *  sur ce porteur. Un Sort = (sort, lanceur), l'identité de `isFromSpell` ; `casterId` absent = effet sans
+ *  `spell` (Prière), keyé par son seul `sourceSpellId`. */
+export interface ProlongationEnAttente {
+  readonly sourceSpellId: string;
+  readonly casterId?: string;
+  readonly label: string;
+  readonly effets: readonly ActiveEffect[];
 }
 
-/** Résout l'offre de prolongation (LDB 47 l.311) d'UN effet GELÉ (`awaitingExtension`) : succès (Test de
- *  Force Mentale réussi) → +1 Round, effet dégelé ; refus/échec → expiration NORMALE (mêmes réversions
+/** L'effet `e` appartient-il au Sort de l'offre `o` ? */
+function duSortDe(e: ActiveEffect, o: ProlongationEnAttente): boolean {
+  return o.casterId !== undefined ? isFromSpell(e, o.sourceSpellId, o.casterId) : !e.spell && e.sourceSpellId === o.sourceSpellId;
+}
+
+/** Offres de prolongation en attente d'un combattant, UNE PAR SORT (sort, lanceur ; LDB 47 l.311) — requête PURE
+ *  pour le state layer (collecte de cascade héros / résolution PNJ). */
+export function pendingPlusExtensions(c: Combatant): ProlongationEnAttente[] {
+  const offres: { sourceSpellId: string; casterId?: string; label: string; effets: ActiveEffect[] }[] = [];
+  for (const e of c.activeEffects ?? []) {
+    const sourceSpellId = e.awaitingExtension && (e.spell?.spellId ?? e.sourceSpellId);
+    if (!sourceSpellId) continue;
+    const offre = offres.find((o) => duSortDe(e, o));
+    if (offre) offre.effets.push(e);
+    else offres.push({ sourceSpellId, ...(e.spell && { casterId: e.spell.casterId }), label: e.label, effets: [e] });
+  }
+  return offres;
+}
+
+/** La ligne de fin d'un effet porté par `c` : seul rédacteur de `cond.effectExpire`. */
+export function ligneDeFinDEffet(c: Combatant, label: string): EntreeDuJournal {
+  return ligneDeTexte(t('cond.effectExpire', { name: nomDe(c), label }));
+}
+
+/** Résout l'offre de prolongation (LDB 47 l.311) d'UN Sort, pour TOUS ses effets GELÉS : succès (Test de
+ *  Force Mentale réussi) → +1 Round, effets dégelés ; refus/échec → expiration NORMALE (mêmes réversions
  *  que `removeActiveEffects` — traits/armes/ressources accordés repris). Fonction PARTAGÉE par la
  *  résolution PNJ (inline, hook `end-of-round`) et l'applier de cascade héros (`sortProlongeTest`). */
-export function resolvePlusExtension(c: Combatant, e: ActiveEffect, extended: boolean): EntreeDuJournal[] {
+export function resolvePlusExtension(c: Combatant, offre: ProlongationEnAttente, extended: boolean): EntreeDuJournal[] {
   if (extended) {
-    e.awaitingExtension = undefined;
-    e.duration = { scale: 'rounds', left: 1 };
-    return [ligneDeTexte(t('cond.effectExtended', { name: nomDe(c), label: e.label }))];
+    for (const e of offre.effets) {
+      e.awaitingExtension = undefined;
+      e.duration = { scale: 'rounds', left: 1 };
+    }
+    return [ligneDeTexte(t('cond.effectExtended', { name: nomDe(c), label: offre.label }))];
   }
-  const porte: Applique = []; // États PORTÉS par l'effet gelé (#1695) : leur départ se dit au même journal
-  const removed = removeActiveEffects(c, (x) => x === e, porte);
-  return [...removed.map((x) => ligneDeTexte(t('cond.effectExpire', { name: nomDe(c), label: x.label }))), ...porte];
+  const porte: Applique = []; // États PORTÉS par les effets gelés (#1695) : leur départ se dit au même journal
+  const removed = removeActiveEffects(c, (x) => offre.effets.includes(x), porte);
+  return [...removed.map((x) => ligneDeFinDEffet(c, x.label)), ...porte];
 }
 
 /**
@@ -1041,7 +1072,7 @@ export function tickDurations(c: Combatant): EntreeDuJournal[] {
     }
     const porte: Applique = []; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
     const expired = removeActiveEffects(c, (e) => e.duration.scale === 'rounds' && e.duration.left <= 0 && !e.awaitingExtension, porte);
-    for (const e of expired) log.push(ligneDeTexte(t('cond.effectExpire', { name: nomDe(c), label: e.label })));
+    for (const e of expired) log.push(ligneDeFinDEffet(c, e.label));
     log.push(...porte);
   }
   // États à DURÉE posés par un sort (« qui dure N Rounds ») : décrément, dissipation à 0.
@@ -1057,7 +1088,7 @@ export function tickDurations(c: Combatant): EntreeDuJournal[] {
   if (c.castPenalties?.some((p) => p.roundsLeft != null)) {
     for (const p of c.castPenalties) if (p.roundsLeft != null) p.roundsLeft -= 1;
     const done = c.castPenalties.filter((p) => p.roundsLeft != null && p.roundsLeft <= 0);
-    for (const p of done) log.push(ligneDeTexte(t('cond.effectExpire', { name: nomDe(c), label: p.label })));
+    for (const p of done) log.push(ligneDeFinDEffet(c, p.label));
     c.castPenalties = c.castPenalties.filter((p) => !(p.roundsLeft != null && p.roundsLeft <= 0));
   }
   // Un effet qui vient d'EXPIRER peut avoir porté (ou levé) un fait source d'État dérivé : la fenêtre de

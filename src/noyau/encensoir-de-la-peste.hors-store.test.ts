@@ -1,5 +1,5 @@
 /**
- * Encensoir de la peste (The Horned Rat Companion 03 l.23-31, #4202) : couronnes d'exposition à la
+ * Encensoir à peste (LRCC 21 l.51, LRCC 21 l.97-105, #4202) : couronnes d'exposition à la
  * Corruption au début du Round, porteur compris, tant que l'objet est porté ou tenu (`isHeld`). Câblage par
  * le hook RÉEL de frontière de Round (`runCombatHooks('onRoundEnd')`, `fire-round-start-triggers`), puis
  * le socle `targetsFor` par sa couture publique (`applyTriggeredEffects`).
@@ -45,7 +45,7 @@ function frontiereDeRound(equipe: boolean): Map<string, PendingCorruption['level
   return expositions;
 }
 
-describe('Encensoir de la peste — exposition au début du Round (#4202)', () => {
+describe('Encensoir à peste — exposition au début du Round (#4202)', () => {
   it('équipé : porteur et adjacent Majeure, 4 m Modérée, 6 m Mineure, 10 m rien — une exposition chacun', () => {
     expect(Object.fromEntries(frontiereDeRound(true))).toEqual({
       porteur: ['majeure'], adjacent: ['majeure'], a4m: ['moderee'], a6m: ['mineure'],

@@ -4,7 +4,10 @@ import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
 import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import { CODEX, depuisEnveloppe } from './registry';
-import { books } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { file as fichierDesLivres } from '../../data/schemas/defs/books';
 import { EXEMPTS } from '../../data/schemas/exposition-derivee';
 
 /**
@@ -441,7 +444,7 @@ describe('Codex — défaut d’enveloppe (#1467 L1b)', () => {
   });
 
   it('la VALEUR de `source.book` est une ABRÉVIATION du catalogue, jamais l’id brut du livre', () => {
-    const abreviations = new Set(books.map((b) => b.abbr));
+    const abreviations = new Set(collectionDuCatalogue('books', catalogueDuProcessus()).map((b) => b.abbr));
     const bruts = CODEX.flatMap((c) =>
       c.items
         .filter((i) => i.source && !abreviations.has(i.source.book))
@@ -493,25 +496,27 @@ describe('Codex — défaut d’enveloppe (#1467 L1b)', () => {
 });
 
 describe('depuisEnveloppe — le défaut lui-même', () => {
-  const enveloppe = { id: 'x', label: 'X', desc: 'prose', source: { book: 'livre-de-base', page: 42 } };
+  const livre = { id: 'livre-de-test-enveloppe', type: 'books', label: 'Livre de test', abbr: 'LTE', language: null, folder: null } as const;
+  const cat = catalogueDeTest({ [fichierDesLivres]: [livre] });
+  const enveloppe = { id: 'x', label: 'X', desc: 'prose', source: { book: livre.id, page: 42 } };
 
   it('la source passe par src() : ABRÉVIATION du livre, jamais son id', () => {
-    expect(depuisEnveloppe(enveloppe).source).toEqual({ book: 'LDB', page: 42 });
+    expect(depuisEnveloppe(enveloppe, undefined, cat).source).toEqual({ book: 'LTE', page: 42 });
   });
 
   it('les extras l’emportent sur le défaut (le renommage reste visible au site)', () => {
-    expect(depuisEnveloppe(enveloppe, { desc: 'enjeu', label: 'Autre' })).toMatchObject({ desc: 'enjeu', label: 'Autre' });
+    expect(depuisEnveloppe(enveloppe, { desc: 'enjeu', label: 'Autre' }, cat)).toMatchObject({ desc: 'enjeu', label: 'Autre' });
   });
 
   it('desc ET source absentes restent ABSENTES — ni chaîne vide, ni null', () => {
-    const item = depuisEnveloppe({ id: 'x', label: 'X' });
+    const item = depuisEnveloppe({ id: 'x', label: 'X' }, undefined, cat);
     expect(Object.keys(item)).toEqual(['id', 'label']);
   });
 
   it('`maison` est projetée telle quelle quand la donnée la porte, et sa CLÉ reste absente sinon', () => {
     const raison = 'aucun folio n’imprime de catalogue de sols';
-    expect(depuisEnveloppe({ ...enveloppe, maison: raison }).maison).toBe(raison);
-    expect(Object.keys(depuisEnveloppe({ id: 'x', label: 'X' }))).not.toContain('maison');
+    expect(depuisEnveloppe({ ...enveloppe, maison: raison }, undefined, cat).maison).toBe(raison);
+    expect(Object.keys(depuisEnveloppe({ id: 'x', label: 'X' }, undefined, cat))).not.toContain('maison');
   });
 
   it('la donnée RÉELLE arrive à l’item : toute entrée de `src/data/*.json` portant `maison` le porte au Codex', () => {

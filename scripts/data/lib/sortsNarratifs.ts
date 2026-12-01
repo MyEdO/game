@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { spells, type SpellData } from '../../../src/data/index';
 import { spellSupportOf } from '../../../src/engine/spellspec';
 import { spellEffectOps } from '../../../src/engine/flowCore';
+// @ts-expect-error - résolveur ESM JS (pas de types) — même convention que `vitest.config.ts`
+import { resoudreProse } from '../../source/resoudre.mjs';
 import type { Site } from '../../guards/lib/stock.mjs';
 import { DECROISSANT, type RegenerationDeStock } from '../../guards/lib/stockDeSites.mjs';
 
@@ -27,14 +29,24 @@ const corpsNarratif = (texte: string, label: string): string => {
   return t.startsWith(`${label} : `) ? t.slice(label.length + 3) : t;
 };
 
-/** Les ops `narrative` qui PARAPHRASENT : leur `text` n'est pas une sous-chaîne verbatim de la `desc`
+type Porteur = Pick<SpellData, 'desc' | 'descRef' | 'effects'>;
+
+/** Prose d'un porteur : le texte RÉSOLU de son `descRef` (`resoudreProse`), sinon son `desc` en clair.
+ *  L'adresse fait foi sous les deux formes de la donnée : DISQUE (tsx, sans `desc`) et MATÉRIALISÉE
+ *  (Vite, `desc` injecté à côté du `descRef`). */
+const proseDe = (p: Porteur): string | undefined => {
+  const r = resoudreProse(p.descRef === undefined ? p : { descRef: p.descRef });
+  return r.etat === 'absente' ? undefined : r.md;
+};
+
+/** Les ops `narrative` qui PARAPHRASENT : leur `text` n'est pas une sous-chaîne verbatim de la prose
  *  qui les porte (règle 5 d'`AGENTS.md`), en SITES (`ref` = l'id, une occurrence par op). Une variante
- *  n'est mesurée que si elle porte ses propres `effects`, face à sa propre `desc`. */
-export const sitesNarratifsParaphrases = (): Site[] => spells.flatMap((s) => [
-  s, ...((s as { variants?: Pick<SpellData, 'desc' | 'effects'>[] }).variants ?? []),
+ *  n'est mesurée que si elle porte ses propres `effects`, face à sa propre prose. */
+export const sitesNarratifsParaphrases = (corpus: readonly SpellData[] = spells): Site[] => corpus.flatMap((s) => [
+  s, ...((s as { variants?: Porteur[] }).variants ?? []),
 ].flatMap((porteur, i) => {
   if (i > 0 && !porteur.effects) return [];
-  const desc = (porteur.desc ?? s.desc ?? '').replace(/\s+/g, ' ');
+  const desc = (proseDe(porteur) ?? proseDe(s) ?? '').replace(/\s+/g, ' ');
   return spellEffectOps(porteur.effects)
     .filter((o) => o.op === 'narrative' && !desc.includes(corpsNarratif(o.text, s.label)))
     .map(() => ({ fichier: FICHIER_DES_SORTS, ref: s.id }));

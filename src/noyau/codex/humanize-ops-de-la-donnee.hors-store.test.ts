@@ -1,23 +1,33 @@
-/**
- * Le texte joueur d'une op (`humanizeOp`, `humanize.ts`) sur les ops RÉELLES de la donnée : chaque op des familles
- * ci-dessous se dit en une phrase résolue (aucun gabarit `{…}` laissé, aucun `undefined`), et le sens d'un montant
- * choisit son verbe. `activities`, `mutations`, `maneuvers`, `maladies` et `trappings` portent des `GameOp` ; le
- * dialecte de `miscast.json` (terme `{ sinPoints }`, `engine/miscast.ts`) n'en devient un qu'au tirage
- * (`rollMiscast`), qui lie les Points de Péché du lanceur (LDB 40 l.58) : ses ops se lisent donc après ce tirage.
- */
+// LDB 40 l.58
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
-import { humanizeOp } from './humanize';
+import { humanizeCastBonus, humanizeCondition, humanizeFlowSentence, humanizeOp } from './humanize';
 import { t } from '../../i18n';
 import type { GameOp } from '../../engine/ops';
 import { makeRNG } from '../../engine/dice';
 import { miscastTableId, miscastTableRows, rollMiscast, type MiscastSeverity } from '../../engine/miscast';
-import activities from '../../data/activities.json';
-import mutations from '../../data/mutations.json';
-import { maneuvers } from '../../data';
-import maladies from '../../data/maladies.json';
-import trappings from '../../data/trappings.json';
+import { collectionDuCatalogue, regle } from '../../data/schemas/catalogue/catalogue';
+import { file as fichierDesMaladies } from '../../data/schemas/defs/maladies';
+import { CHAR_KEYS } from '../../engine/types';
+import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
+import type { Flow } from '../../data/schemas/defs-scenes/effets';
+import { walkFlow, type Condition, type EffectOp } from '../../engine/flowCore';
 
+const CAT = catalogueDuProcessus();
+const activities = collectionDuCatalogue('activities', CAT);
+const mutations = collectionDuCatalogue('mutations', CAT);
+const maneuvers = collectionDuCatalogue('maneuvers', CAT);
+const trappings = collectionDuCatalogue('trappings', CAT);
+const domains = collectionDuCatalogue('domains', CAT);
+const spells = collectionDuCatalogue('spells', CAT);
+const etats = collectionDuCatalogue('etats', CAT);
+const talents = collectionDuCatalogue('talents', CAT);
+const traits = collectionDuCatalogue('traits', CAT);
+const groups = collectionDuCatalogue('groups', CAT);
+const maladies = collectionDuCatalogue('maladies', CAT);
+const symptoms = collectionDuCatalogue('symptoms', CAT);
+const skills = collectionDuCatalogue('skills', CAT);
+const creatures = collectionDuCatalogue('creatures', CAT);
 const FAMILLES = new Set([
   'statusMod', 'removeTrait', 'deitySkillMod', 'suppressTalents', 'deityBan', 'prayerForAction', 'reduceToZero',
   'damageWornGear', 'transform', 'endTransform', 'diseaseTestMod', 'aggravateSymptom', 'grantSymptom',
@@ -38,11 +48,11 @@ function opsDe(noeud: unknown, out: GameOp[] = []): GameOp[] {
 function opsDesContrecoups(): GameOp[] {
   return (['mineure', 'majeure', 'colere'] as MiscastSeverity[]).flatMap((gravite) =>
     miscastTableRows(miscastTableId(gravite)).flatMap((rangee) => {
-      const tire = rollMiscast(gravite, makeRNG(1), gravite === 'colere' ? 0 : 3, undefined, rangee.min, catalogueDuProcessus());
+      const tire = rollMiscast(gravite, makeRNG(1), gravite === 'colere' ? 0 : 3, undefined, rangee.min, CAT);
       return opsDe([tire.ops, tire.targetOps]);
     }));
 }
-const OPS = [...opsDe([activities, mutations, maneuvers, maladies, trappings]), ...opsDesContrecoups()];
+const OPS = [...opsDe([activities, mutations, maneuvers, CAT[fichierDesMaladies], trappings]), ...opsDesContrecoups()];
 
 describe('humanizeOp — les ops de la donnée réelle', () => {
   it('chaque famille est portée par la donnée', () => {
@@ -51,7 +61,7 @@ describe('humanizeOp — les ops de la donnée réelle', () => {
 
   it('chaque op se dit en une phrase résolue', () => {
     for (const o of OPS) {
-      const texte = humanizeOp(o);
+      const texte = humanizeOp(o, CAT);
       expect(texte.length, JSON.stringify(o)).toBeGreaterThan(0);
       expect(texte, JSON.stringify(o)).not.toMatch(/\{|\}|undefined|NaN/);
     }
@@ -61,10 +71,130 @@ describe('humanizeOp — les ops de la donnée réelle', () => {
     for (const o of OPS) {
       if (o.op === 'diseaseTestMod') {
         const verbe = o.amount >= 0 ? 'gagne' : 'subit';
-        expect(humanizeOp(o).startsWith(t(`codex.op.modificateurDeTestDeMaladie.${verbe}`, { mod: '' }).split(' ')[0]), JSON.stringify(o)).toBe(true);
+        expect(humanizeOp(o, CAT).startsWith(t(`codex.op.modificateurDeTestDeMaladie.${verbe}`, { mod: '' }).split(' ')[0]), JSON.stringify(o)).toBe(true);
       }
       if (o.op === 'statusMod' && typeof o.amount === 'number') {
-        expect(humanizeOp(o).split(' ')[0], JSON.stringify(o)).toBe(o.amount < 0 ? 'perd' : 'gagne');
+        expect(humanizeOp(o, CAT).split(' ')[0], JSON.stringify(o)).toBe(o.amount < 0 ? 'perd' : 'gagne');
+      }
+    }
+  });
+
+  it('la DONNÉE livrée se lit : Fièvre (Grave) → Inconscient, fenêtre en minutes (LDB 20 l.170)', () => {
+    const fievre = symptoms.find((s) => s.id === 'fievre')!;
+    const op = (fievre.passiveBySeverity?.grave ?? []).find((o) => o.op === 'condition') as GameOp;
+    expect(op, 'la Fièvre (Grave) ne porte plus l’Inconscient en passif').toBeTruthy();
+    const dit = humanizeOp(op, CAT);
+    expect(dit).toContain("gagne l'État *Inconscient*");
+    expect(dit).toContain(`${regle('maladie-conscience-determination-minutes', CAT)} minutes`);
+  });
+});
+
+const AUCUN_ETAT: readonly EtatDeclare[] = [];
+
+/** Ids KEBAB (multi-segment) connus des registres : « en-flammes », « magie-des-arcanes »,
+ *  « force-mentale »… — jamais un mot français de prose (« peut-être »). Une sortie JOUEUR qui en
+ *  contient un a laissé fuir un id BRUT. */
+const KEBAB_IDS: string[] = [
+  ...etats, ...talents, ...traits, ...groups, ...maladies, ...symptoms, ...skills, ...creatures,
+].map((x): string => x.id).concat(CHAR_KEYS).filter((id) => id.includes('-'));
+
+const firstKebab = (s: string): string | undefined => KEBAB_IDS.find((id) => s.includes(id));
+
+/** Conditions (nœuds `si`, gate/difficultyBy des `test`) d'un Flow. */
+function collectConditions(flow: Flow): Condition[] {
+  const out: Condition[] = [];
+  walkFlow(flow, (n) => {
+    if (n.kind === 'si') out.push(n.condition);
+    if (n.kind === 'test') { if (n.test.gate) out.push(n.test.gate); for (const d of n.test.difficultyBy ?? []) out.push(d.cond); }
+  });
+  return out;
+}
+
+/** GameOps des feuilles EffectOp d'un Flow (hors `narrative` — prose verbatim, pas un id). */
+function collectOps(flow: Flow): GameOp[] {
+  const out: GameOp[] = [];
+  walkFlow(flow, (n) => {
+    if (n.kind !== 'effet') return;
+    const e = n.effet as EffectOp;
+    if (e && e.type === 'ops') for (const o of e.ops) if (o.op !== 'narrative') out.push(o);
+  });
+  return out;
+}
+
+describe('humanize — registre JOUEUR', () => {
+  it('rend le rider du Domaine du Feu en phrase lisible (sans →, sans NON(, sans id brut)', () => {
+    const feu = domains.find((d) => d.id === 'feu')!;
+    const phrase = humanizeFlowSentence(feu.effects![0].flow as Flow, AUCUN_ETAT, CAT);
+    // Lisible : État et Talent en libellé.
+    expect(phrase).toContain('En flammes');
+    expect(phrase).toContain('Magie des Arcanes (Feu)');
+    expect(phrase).toContain('adversaire');
+    expect(phrase).toContain('ne possède pas');
+    // Aucune fuite technique.
+    expect(phrase).not.toContain('→');
+    expect(phrase).not.toContain('->');
+    expect(phrase).not.toContain('NON(');
+    expect(firstKebab(phrase)).toBeUndefined();
+  });
+
+  it('op `fall` : la CHUTE dit sa table, jamais son id de table (#1657, MDG 13 l.678)', () => {
+    const chute = humanizeOp({ op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } }, CAT);
+    // MDG 13 l.678, l.684-688
+    expect(chute).toBe(
+      'tombe de la hauteur que dit « Tomber du gréement » (Gréement 1d10/2d10/3d10 m, Nid-de-pie 12/25/40 m, selon la Taille du bateau)',
+    );
+    expect(chute, 'l’id de table a fui à l’écran').not.toContain('tomberDuGreement');
+    expect(chute, 'un id de station a fui à l’écran').not.toContain('nid-de-pie ');
+    // Table inconnue : l'id RESTE visible — un libellé inventé masquerait l'erreur d'authoring.
+    expect(humanizeOp({ op: 'fall', hauteur: { table: { id: 'tomberDeLaLune' } } }, CAT)).toContain('tomberDeLaLune');
+  });
+
+  it('humanizeCastBonus : français JOUEUR, sans jargon ni Markdown (contexte plein texte)', () => {
+    const feu = domains.find((d) => d.id === 'feu')!;
+    expect(humanizeCastBonus(feu.castBonus!, CAT)).toBe('+10 par cible affectée par En flammes dans un rayon égal à votre Bonus de Force Mentale en mètres');
+  });
+});
+
+describe('humanize — GARDE structurelle (toutes les données réelles)', () => {
+  it('domaines : humanize ne jette jamais et ne fuit aucun id/→ brut', () => {
+    for (const d of domains) {
+      for (const e of d.effects ?? []) {
+        const flow = e.flow as Flow;
+        const full = humanizeFlowSentence(flow, AUCUN_ETAT, CAT);
+        expect(full, `${d.id}: →/->/NON(`).not.toMatch(/→|->|NON\(/);
+        for (const c of collectConditions(flow)) {
+          const s = humanizeCondition(c, AUCUN_ETAT, false, CAT);
+          expect(firstKebab(s), `${d.id} cond « ${s} »`).toBeUndefined();
+        }
+        for (const o of collectOps(flow)) {
+          const s = humanizeOp(o, CAT);
+          expect(firstKebab(s), `${d.id} op ${o.op} « ${s} »`).toBeUndefined();
+        }
+      }
+      if (d.castBonus) expect(firstKebab(humanizeCastBonus(d.castBonus, CAT)), d.id).toBeUndefined();
+      for (const o of (d.casterOps ?? []) as GameOp[]) {
+        if (o.op === 'narrative') continue;
+        expect(firstKebab(humanizeOp(o, CAT)), `${d.id} casterOp ${o.op}`).toBeUndefined();
+      }
+    }
+  });
+
+  it('sorts : humanize ne jette jamais et ne fuit aucun id/→ brut', () => {
+    for (const s of spells) {
+      const flow = s.effects as Flow | undefined;
+      if (!flow) continue;
+      // Les `narrative` (prose VERBATIM) peuvent porter un « → » de source → l'arbre si/test (le VRAI
+      // risque « → » d'atelier) est couvert par la garde des DOMAINES (sans narrative). Ici : pas de
+      // « NON( » structurel, et aucun id kebab par condition/op.
+      const full = humanizeFlowSentence(flow, AUCUN_ETAT, CAT);
+      expect(full, `${s.id}: NON(`).not.toContain('NON(');
+      for (const c of collectConditions(flow)) {
+        const str = humanizeCondition(c, AUCUN_ETAT, false, CAT);
+        expect(firstKebab(str), `${s.id} cond « ${str} »`).toBeUndefined();
+      }
+      for (const o of collectOps(flow)) {
+        const str = humanizeOp(o, CAT);
+        expect(firstKebab(str), `${s.id} op ${o.op} « ${str} »`).toBeUndefined();
       }
     }
   });

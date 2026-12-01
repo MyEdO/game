@@ -76,6 +76,8 @@ import {
   cureCriticalWounds,
   receiveMedicalAid,
   traumaPassiveMods,
+  passiveMods,
+  passivePartLine,
   permanentAmputations,
   consolidateAmputations,
   estPlaieAmputation,
@@ -356,7 +358,7 @@ export function skillDRBonus(c: Combatant, skill: RefDesignee, domaine?: string)
   // portent `passiveKind: "intrinseque"` : liste d'annulateurs VIDE, leur DR survit à la Détermination.
   // Une séquelle à `skillDRBonus` SANS `passiveKind` tomberait, elle, en `douleur` (annulée par Insensible).
   for (const m of traumaPassiveMods(c)) if (m.op.op === 'skillDRBonus' && matches(m.op.skill, domaineDe(m.op))) n += valeurSansTirage(m.op.bonus, c);
-  // Auras — `aura.passive` projeté dans `auraMods` par le hook `recompute-auras`. Sommé (le DR cumule),
+  // Auras — `aura.passive` projeté dans `auraMods` par `aurasDuCombat`. Sommé (le DR cumule),
   // comme les passifs de trait.
   for (const m of c.auraMods ?? []) if (m.op.op === 'skillDRBonus' && matches(m.op.skill, domaineDe(m.op))) n += valeurSansTirage(m.op.bonus, c);
   // Effets ACTIFS temporisés (op `skillDRBonus` exécutée — chanson de marin « Jacques Bret », MDG 09 l.228).
@@ -431,9 +433,9 @@ export function charDRBonusOf(c: Combatant, char: CharKey | undefined): number {
   return n;
 }
 
-/** Les modificateurs au Test d'un ATTAQUANT visant `c` (op PASSIVE `incomingAttackMod` de ses traits) pour un
- *  mode d'attaque (`melee`/`distance`, ops `all` comprises), une ligne par trait, à son nom et liée à sa fiche
- *  (Parasité LDB 85 l.257, Nuée l.253). Circonstance : une condition de la CIBLE (`LDB 14 l.48`). */
+/** Les modificateurs au Test d'un ATTAQUANT visant `c` (op `incomingAttackMod` de ses traits et de ses effets actifs) pour un
+ *  mode d'attaque (`melee`/`distance`, ops `all` comprises), une ligne par trait ou par effet, à son nom et liée à sa fiche
+ *  (Parasité LDB 85 l.257, Nuée l.253 ; LRCC 23 l.411). Circonstance : une condition de la CIBLE (`LDB 14 l.48`). */
 export function incomingAttackLines(c: Combatant, mode: 'melee' | 'distance'): ModLine[] {
   const out: ModLine[] = [];
   for (const t of c.traits ?? []) {
@@ -443,6 +445,10 @@ export function incomingAttackLines(c: Combatant, mode: 'melee' | 'distance'): M
       if (op.op === 'incomingAttackMod' && (op.mode === mode || op.mode === 'all')) n += op.amount;
     }
     if (n) out.push({ label: trait!.label, value: n, famille: 'circonstance', ref: { category: 'traits', id: t.id } });
+  }
+  for (const m of passiveMods(c)) {
+    if (m.kind !== 'magique' || m.op.op !== 'incomingAttackMod' || (m.op.mode !== mode && m.op.mode !== 'all')) continue;
+    out.push({ ...passivePartLine(m, m.op.amount), famille: 'circonstance' });
   }
   return out;
 }
@@ -2023,8 +2029,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'grantWeapon': {
         const flat = Math.max(0, formuleDuCtx(o.damage, ref, ctx) + (o.damagePlus ?? 0));
         // #2967
-        const form = o.chooseForm ? (ctx.conjureForm ?? conjureFormOptions(ref)[0]) : null;
-        const item = weaponItem(specDArmeInvoquee(ctx.resolveTrapping ?? findTrappingById, o, flat, source, form, `conjure-${ctx.idNeuf('it')}`));
+        const range = 'range' in o && o.range !== undefined ? Math.max(0, formuleDuCtx(o.range, ref, ctx)) : undefined;
+        const form = 'chooseForm' in o && o.chooseForm ? (ctx.conjureForm ?? conjureFormOptions(ref)[0]) : null;
+        const item = weaponItem(specDArmeInvoquee(ctx.resolveTrapping ?? findTrappingById, o, flat, range, source, form, `conjure-${ctx.idNeuf('it')}`));
         // SET d'armes DÉDIÉ rendu actif (réutilise les loadouts) — le joueur peut rebasculer sur ses
         // armes ; à l'expiration, le set d'origine est restauré (engine/conjuredWeapons).
         // Effets « à la touche » (Épée ardente → En flammes) PORTÉS PAR L'OBJET invoqué (enchant) ;
@@ -2222,6 +2229,19 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (healed > 0) soigner(who, healed, ctx.sourceSpellId != null, true);
         break;
       }
+      case 'incomingAttackMod': {
+        target.activeEffects = target.activeEffects ?? [];
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: durationFromCtx(ctx), passive: [o] });
+        emettre(target, { genre: 'effet', ...sur(target), effet: 'modificateurDAttaqueSubie', valeur: 1, modificateur: o.amount });
+        break;
+      }
+      case 'aura': {
+        const { op: _op, ...aura } = o;
+        target.activeEffects = target.activeEffects ?? [];
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: durationFromCtx(ctx), aura });
+        emettre(target, { genre: 'effet', ...sur(target), effet: 'aura', valeur: 1 });
+        break;
+      }
       case 'skillMod': {
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
@@ -2345,13 +2365,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'moveMod': {
+        const mod = formuleDuCtx(o.mod, ref, ctx) + slBonus(ctx.sl, o.perSL);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
           duration: durationFromCtx(ctx),
-          passive: [o],
+          passive: [{ op: 'moveMod', mod }],
         });
-        lines.push(ligneDeTexte(t('op.modificateurDeMouvement', { name: nomDe(target), mod: `${o.mod >= 0 ? '+' : ''}${o.mod}`, src: nomDeSource(ctx) })));
+        lines.push(ligneDeTexte(t('op.modificateurDeMouvement', { name: nomDe(target), mod: `${mod >= 0 ? '+' : ''}${mod}`, src: nomDeSource(ctx) })));
         break;
       }
       case 'maxWeaponHands': {
@@ -2420,7 +2441,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'critOnRoll':
       case 'offTerrainMod':
         // PASSIFS d'arme (Atouts/Défauts) lus PAR ID par `engine/qualities/dispatch` aux moments de combat —
-        // INERTES dans le moteur d'ops (comme skillDRBonus/incomingAttackMod/attackKeyword/mitigateIncoming).
+        // INERTES dans le moteur d'ops (comme skillDRBonus/attackKeyword/mitigateIncoming).
         // `offTerrainMod` : passif POSITIONNEL (Créature marine/Aquatique), lu par offTerrainMoveCap/TestDR.
         break;
       case 'spendAdvantage': {

@@ -21,6 +21,13 @@ import {
 import { setDataset } from './overrides';
 import { itemFromTrappingById } from '../engine/items';
 import { isMagicWeapon } from '../engine/qualities/dispatch';
+import { resolveMelee, resolveRanged } from '../engine/combat';
+import { weaponFromItem } from '../engine/items';
+import type { RNG } from '../engine/dice';
+import type { Combatant } from '../engine/types';
+import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
+import { poserLeDataset } from './datasetDeTest.testkit';
+import { idDeFixture } from './idDeFixture.testkit';
 import { dotationsDuHeros, dotationsDuPnj, emplacementsDeDotation, porteurDeLEspece, porteurDuProfil, valeursDeLEmplacement } from '../engine/trappingChoices';
 import { craftCatalog, orderCatalog } from '../engine/activities';
 import { INSTANCIABLE_PAR_ID } from './schemas/grammaire/sousListes';
@@ -124,12 +131,12 @@ describe('Effet `giveTrapping` — la feuille sous portée juge un id PRÉSENT',
 
 describe('arme au choix — aucune arme magique (ZI 13 l.862 ; VDM 12 l.3)', () => {
   const qualitesMagiques = (id: string): string[] =>
-    (findTrappingById(id)?.qualities ?? []).filter((r) => findQualityById(r.id)?.capabilities?.magic).map((r) => r.id);
+    (findTrappingById(id)?.qualities ?? []).filter((r) => findQualityById(r.id)?.capabilities?.objetMagique).map((r) => r.id);
   const jokers = careers
     .flatMap((c) => emplacementsDeDotation([...dotationsDuHeros(c.id), ...dotationsDuPnj(c.id, 4)]))
     .filter((e) => e.sorte === 'joker');
 
-  it('`armesChoisissables` n’offre aucune arme à qualité `capabilities.magic`', () => {
+  it('`armesChoisissables` n’offre aucune arme à qualité `capabilities.objetMagique`', () => {
     expect(armesChoisissables().filter((a) => qualitesMagiques(a.id).length > 0).map((a) => a.id)).toEqual([]);
   });
 
@@ -140,6 +147,52 @@ describe('arme au choix — aucune arme magique (ZI 13 l.862 ; VDM 12 l.3)', () 
 
   it.each(['broyeur-d-os', 'silence', 'vision-de-vie', 'baton-enchante'])('%s, instanciée, est une arme magique', (id) => {
     expect(isMagicWeapon(itemFromTrappingById(id, idsDeTest)!)).toBe(true);
+  });
+});
+
+describe('attaque magique sans objet magique : qualité `capabilities.magic` (LRCC 21 l.19 ; ADE II 04 l.214 ; LDB 85 l.134)', () => {
+  const SOURCE = { book: 'livre-de-base', page: 1 } as const;
+  const ATTAQUE_MAGIQUE = 'qualite-d-attaque-magique-de-fixture';
+  const OBJET_MAGIQUE = 'qualite-d-objet-magique-de-fixture';
+  const IMMATERIEL = 'trait-immateriel-de-fixture';
+  const ARME_DE_JET = 'arme-de-jet-de-fixture';
+  const ARME_DE_MELEE = 'arme-de-melee-de-fixture';
+  const qualite = (id: string, capabilities: { magic: true } | { objetMagique: true }) =>
+    ({ id, type: 'qualities', label: id, polarite: 'atout', subType: 'arme', desc: 'Qualité de fixture.', source: SOURCE, capabilities }) as const;
+  const armeDeFixture = (id: string, categorie: 'melee' | 'distance', qualite: string): TrappingData => ({
+    id, label: id, categorie, subType: null, availability: null, price: null, source: SOURCE,
+    damage: { plusBF: true, flat: 3 }, reach: null, ...(categorie === 'distance' ? { range: { bf: 2 } } : {}), qualities: [{ id: idDeFixture('quality', qualite) }],
+  });
+  poserLeDataset('qualities', (livre) => [...livre, qualite(ATTAQUE_MAGIQUE, { magic: true }), qualite(OBJET_MAGIQUE, { objetMagique: true })]);
+  poserLeDataset('traits', (livre) => [...livre, {
+    id: IMMATERIEL, type: 'traits', label: IMMATERIEL, desc: 'Trait de fixture.', source: SOURCE,
+    passive: [{ op: 'mitigateIncoming', mode: 'nullify', unlessKeyword: 'magic' }],
+  }]);
+  poserLeDataset('trappings', (livre) => [...livre, armeDeFixture(ARME_DE_JET, 'distance', ATTAQUE_MAGIQUE), armeDeFixture(ARME_DE_MELEE, 'melee', OBJET_MAGIQUE)]);
+
+  const combattant = (id: string, over: SurchargeDeCombattant = {}): Combatant =>
+    combattantDeTest({ id, label: id, kind: 'heros', characteristics: { 'capacite-de-combat': 50, 'capacite-de-tir': 50 }, pos: { x: 0, y: 0 }, ...over });
+  /** Le d100 de l'attaque vaut 23 (touche sans double) ; tout autre dé prend son minimum. */
+  const des: RNG = { int: (min, max) => (min === 1 && max === 100 ? 23 : min) };
+  const arme = (id: string) => weaponFromItem(itemFromTrappingById(id, idsDeTest)!);
+  const immateriel = () => combattant('d', { traits: [{ id: IMMATERIEL }] });
+
+  it('un immatériel frappé par une arme à qualité d’attaque magique subit ses Dégâts', () => {
+    const res = resolveRanged(findTrappingById, combattant('a'), immateriel(), arme(ARME_DE_JET), des, undefined, undefined, undefined, undefined, 2);
+    expect(res.hit).toBe(true);
+    expect(res.sansPrise).toBeUndefined();
+    expect(res.woundsLost).toBeGreaterThan(0);
+  });
+
+  it('l’arme à qualité d’attaque magique reste une arme choisissable', () => {
+    expect(armesChoisissables().map((a) => a.id)).toContain(ARME_DE_JET);
+  });
+
+  it('une arme à qualité d’objet magique blesse l’immatériel et reste hors des armes choisissables', () => {
+    const res = resolveMelee(combattant('a'), immateriel(), arme(ARME_DE_MELEE), des, { defense: 'aucune' });
+    expect(res.sansPrise).toBeUndefined();
+    expect(res.woundsLost).toBeGreaterThan(0);
+    expect(armesChoisissables().map((a) => a.id)).not.toContain(ARME_DE_MELEE);
   });
 });
 

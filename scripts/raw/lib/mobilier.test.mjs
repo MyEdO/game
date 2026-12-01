@@ -1,5 +1,5 @@
 // Banc du prédicat de MOBILIER DE PAGE (`lib/mobilier.mjs`, #1739) : O tiré de la donnée `onglets`,
-// les trois familles de sites (onglet seul, folios de tête, onglet mot), l'exclusion des en-têtes de PROFIL, le retrait d'un jeton.
+// les trois familles de sites (onglet seul, folios de tête, onglet mot), l'exclusion des en-têtes de PROFIL et des numéros de CHAPITRE, le retrait d'un jeton.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chiffresDes, exempter, exemptionsFausses, fenetreDe, sansJeton, sitesDeMobilier, sitesDuFichier } from './mobilier.mjs'
@@ -26,12 +26,32 @@ test('(b) un chiffre de O comme MOT ISOLÉ hors gras est un site, à sa position
   assert.deepEqual(sites.map((s) => [s.ligne, s.debut]), [[1, 14], [2, 0], [5, 10]])
 })
 
+test('(b) un chiffre de O COLLÉ derrière une ancre `<span>`, en ligne ou en titre, est un mot à sa position (CRB 015:29)', () => {
+  const O = new Set(['I', 'II', 'V'])
+  const ancre = '<span id="page-16-0" data-folio="14"></span>'
+  const t = [`${ancre}I`, `## ${ancre}V`, `${ancre}II You may assign`, `${ancre}Ici`].join('\n')
+  const sites = sitesDeMobilier(t, { O, folios: [0, 0] })
+  assert.deepEqual(sites.map((s) => [s.ligne, s.classe, s.jeton, s.debut]), [
+    [1, 'mot', 'I', ancre.length], [2, 'mot', 'V', 3 + ancre.length], [3, 'mot', 'II', ancre.length],
+  ])
+})
+
 test('(b) les cellules d’EN-TÊTE d’une table de PROFIL (≥ 3 abréviations de Caractéristique) sont exclues ; ses rangées, non', () => {
   const t = ['| CC | CT | F | E | I | Ag |', '|----|----|---|---|---|----|', '| 30 | 25 | 30 | 30 | I | 30 |'].join('\n')
   const sites = sitesDeMobilier(t, { O: new Set(['I']), folios: [0, 0] })
   assert.deepEqual(sites.map((s) => s.ligne), [3])
   const deux = ['| CC | I |', '|----|---|'].join('\n')
   assert.deepEqual(sitesDeMobilier(deux, { O: new Set(['I']), folios: [0, 0] }).map((s) => s.ligne), [1])
+})
+
+test('(b) sous le BANDEAU d’un profil (son nom en rangée d’en-tête), la rangée des abréviations est l’en-tête ; ses valeurs, non', () => {
+  const t = ['|   | LE RAT |   |', '|---|--------|---|', '| CC | I | Ag |', '| 30 | I | 30 |'].join('\n')
+  assert.deepEqual(sitesDeMobilier(t, { O: new Set(['I']), folios: [0, 0] }).map((s) => s.ligne), [4])
+})
+
+test('(b) le numéro qui suit le mot CHAPITRE (casse indifférente, gras admis) est la numérotation imprimée ; ailleurs, un site', () => {
+  const t = ['## <span id="page-8-0"></span>CHAPITRE I HISTOIRE', '# **Chapitre** I', 'voir chapitre I', 'Le chapitreI I', 'TITRE I CHAPITRE'].join('\n')
+  assert.deepEqual(sitesDeMobilier(t, { O: new Set(['I']), folios: [0, 0] }).map((s) => [s.ligne, s.debut]), [[4, 13], [5, 6]])
 })
 
 test('sitesDuFichier tire O et la plage de folios de l’entrée de découpe', () => {
@@ -47,11 +67,11 @@ test('exempter : même fichier et ancre sur une seule ligne hors balises', () =>
     return exempter(occurrences, chemin, texte, [exemption]).map((s) => s.exemption)
   }
   const texte = '<span id="page-8-0"></span>I am no stranger to wandering'
-  assert.deepEqual(lire(texte), [])
+  assert.deepEqual(lire(texte), [exemption])
   const texteAvecJeton = `${texte} I`
-  assert.deepEqual(lire(texteAvecJeton), [exemption])
-  assert.deepEqual(lire(texteAvecJeton, 'S/005 - X.md'), [null])
-  assert.deepEqual(lire(`${texteAvecJeton}\n${texte}`), [null])
+  assert.deepEqual(lire(texteAvecJeton), [exemption, null])
+  assert.deepEqual(lire(texteAvecJeton, 'S/005 - X.md'), [null, null])
+  assert.deepEqual(lire(`${texteAvecJeton}\n${texte}`), [null, null, null])
 })
 
 test('exempter : une exemption couvre ses `jetons` sites de la ligne, PAS UN DE PLUS — un onglet ajouté reste un site', () => {
@@ -72,6 +92,7 @@ test('sansJeton : une espace entre deux textes, rien en bord de ligne ; la cellu
   assert.equal(sansJeton('# V **EXAMPLE OUTCOMES**', 2, 'V'), '# **EXAMPLE OUTCOMES**')
   assert.equal(sansJeton('carry sceptres to XI indicate', 18, 'XI'), 'carry sceptres to indicate')
   assert.equal(sansJeton('| TITRE | V |', 10, 'V'), '| TITRE |   |')
+  assert.equal(sansJeton('<span id="page-38-0"></span>II You may', 28, 'II'), '<span id="page-38-0"></span>You may')
   assert.throws(() => sansJeton('abc', 0, 'V'), /absent/)
 })
 

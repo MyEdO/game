@@ -108,7 +108,7 @@ export interface FaitDePx extends FaitSurUneCible {
 }
 
 /** La nature d'un effet nommé que pose ou retire une op (`FaitDEffet`) : ce qu'il change au porteur. */
-export type NatureDEffetNomme = 'bonusDeDr' | 'chanceInterdite' | 'maladresseIgnoree' | 'effetDurable';
+export type NatureDEffetNomme = 'bonusDeDr' | 'chanceInterdite' | 'maladresseIgnoree' | 'effetDurable' | 'modificateurDAttaqueSubie' | 'aura';
 
 /** Un effet nommé posé sur la cible (`valeur` 1) ou consommé, levé (`valeur` −1) : un `ActiveEffect` dont la source
  *  (`OpsCtx.label`) dit l'origine. */
@@ -118,6 +118,8 @@ export interface FaitDEffet extends FaitSurUneCible {
   valeur: 1 | -1;
   /** La Caractéristique que l'effet vise. */
   caracteristique?: CharKey;
+  /** Le modificateur signé que l'effet porte. */
+  modificateur?: number;
 }
 
 /** La Localisation qu'une Blessure critique frappe. */

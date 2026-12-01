@@ -39,6 +39,7 @@ export interface AlignReport {
 }
 
 export function parseLineCitation(cite: unknown): LineCitation | null;
+export function refsALaLigne(note: unknown): string[];
 export function folioAnchors(lines: string[]): number[];
 export function anchorsAt(lines: string[]): { folio: number; line: number }[];
 export function folioGoverningWhy(

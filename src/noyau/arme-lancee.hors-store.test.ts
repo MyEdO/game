@@ -1,13 +1,16 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyAttackResult, firedAttackBlock } from './combatFlow';
+import { applyAttackResult, applyCast, firedAttackBlock } from './combatFlow';
 import { spawnEnemy } from './monde/spawn';
 import { bus, EVT } from './bus';
 import { draineCascade } from './cascade.testkit';
 import { resolveRanged, type AttackResult } from '../engine/combat';
 import { deMin } from '../engine/dice.testkit';
-import { findTrappingById, findCreatureById } from '../data';
+import { findTrappingById, findCreatureById, findSpellById } from '../data';
+import type { CastResult } from '../engine/magic';
+import { effectiveRange, effectiveWeaponDamage } from '../engine/weaponDamage';
+import { ligneDeTexte } from '../engine/journal';
 import { t as tr } from '../i18n';
 import { seedBattleRng } from './battleRng';
 import { dansLaZoneJouable, emptyScene, isWalkable, type Scene } from './monde/scene';
@@ -164,6 +167,44 @@ describe("l'arme lancée quitte la main et tombe au sol (#4330)", () => {
     const arrivee = lancer(a, e, tenue(a, 'lasso'), false);
     expect(arrivee).toBeUndefined();
     expect(a.weapons.some((w) => w.trappingId === 'lasso')).toBe(true);
+    expect(auSol()).toEqual([]);
+  });
+});
+
+/** Flamme fantomatique, lancée par `mage` (BF 3, BFM 4, FM 45) : la couture de l'incantation réussie. LRCC 23 l.59-69 */
+const FLAMME = 'flamme-verdatre';
+const mage = (): Combatant => {
+  const h = heros('javelot');
+  h.items = [];
+  h.characteristics = { ...CHARS, force: 35, 'force-mentale': 45 };
+  recomputeLoadout(h);
+  return h;
+};
+const incantee: CastResult = { cast: true, roll: 10, target: 60, sl: 5, isCritical: false, isFumble: false, log: ligneDeTexte('') };
+function incanterLaFlamme(a: Combatant, e: Combatant): Weapon {
+  applyCast(banc.getState, banc.setState, a, [e], findSpellById(FLAMME)!, incantee, false);
+  return banc.getState().battle!.combatants.find((c) => c.id === a.id)!.weapons[0];
+}
+
+describe('Flamme fantomatique : une arme de jet conjurée (LRCC 23 l.59-69)', () => {
+  it('le lanceur tient une arme à distance du Groupe Lancer, Dégâts BF+BFM, Portée FM mètres, et éclaire comme une torche', () => {
+    poserLaBataille([mage(), cible()]);
+    const [a, e] = banc.getState().battle!.combatants;
+    const flamme = incanterLaFlamme(a, e);
+    expect({ type: flamme.type, groupe: flamme.subType, conjuree: a.items?.find((i) => i.uid === flamme.uid)?.conjured }).toEqual({ type: 'distance', groupe: 'lancer', conjuree: true });
+    expect(effectiveWeaponDamage(flamme, { bf: 3, passif: 0 })).toBe(7);
+    expect(effectiveRange(flamme.range, 3)).toBe(45);
+    expect(a.activeEffects?.find((x) => x.light)?.light?.radiusM).toBe(10);
+  });
+
+  it('lancée sur une cible : le Sort prend fin (arme et lumière), rien ne tombe au sol', () => {
+    poserLaBataille([mage(), cible()]);
+    const [a, e] = banc.getState().battle!.combatants;
+    const flamme = incanterLaFlamme(a, e);
+    lancer(a, e, flamme, true);
+    expect(a.activeEffects?.filter((x) => x.spell?.spellId === FLAMME) ?? []).toEqual([]);
+    expect(a.items ?? []).toEqual([]);
+    expect(a.weapons.some((w) => w.uid === flamme.uid)).toBe(false);
     expect(auSol()).toEqual([]);
   });
 });

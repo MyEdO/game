@@ -1,0 +1,11 @@
+*Pages PDF 36*
+
+## <span id="page-35-0" data-folio="33"></span>**MÉTHODES**
+
+Le culte du Sceptre de Jade recrute activement des individus de toutes les races, pourvu qu'ils aient un penchant pour l'hédonisme (et s'ils sont riches et nobles, c'est encore mieux). Les cultistes qui n'ont pas de mutations visibles sont souvent très actifs dans la vie publique de leur ville ou cité. Ils vont à toutes les fêtes, tous les bals, et participent à toutes les activités susceptibles de les divertir.
+
+Ils sortent pour se faire des relations et recruter de nouveaux fidèles, en jaugeant leurs penchants et en leur promettant des plaisirs plus grands encore. On appelle parfois cette période de premier contact « la cour ». Elle dure jusqu'à ce que la recrue potentielle soit si dépendante de son vice, si désireuse d'aller plus loin, qu'elle en devienne prête à tout pour y arriver. C'est à ce moment que la nouvelle recrue, contre des promesses d'abandon et de luxure telles qu'elle n'en a jamais connues, est officiellement embrigadée dans une secte.
+
+Les rites d'initiation changent d'une cellule à l'autre : dans certaines, on pratique des lectures rituelles de livres interdits, dans d'autres, les initiés subissent un supplice physique avant de s'adonner à un grand festin. Dans d'autres encore, tout semblant de cérémonie est rejeté : les anciens fidèles accueillent les nouveaux en organisant la fête la plus folle et décadente dont ils sont capables.
+
+Une fois établie dans une cité, une cellule du Sceptre de Jade se mettra en devoir de corrompre les mœurs publiques, surtout chez les classes supérieures. Les nobles et la classe dirigeante consacrent ainsi de moins en moins de temps à leurs obligations (le gouvernement, le commerce et la justice). Leur corruption est de plus en plus flagrante. L'objectif est de faire de la ville un bourbier de décadence et d'hédonisme, dénué de loi et de bonne morale, incapable de se défendre. Cependant, le processus n'a été porté à son terme qu'en quelques rares occasions. Des voix soupçonneuses s'élèvent en général avant qu'il puisse aboutir. Des répurgateurs arrivent alors dans la ville concernée pour interroger et brûler de nombreux innocents (ainsi que la poignée de cultistes qui n'ont pas fui au premier signe de danger).
