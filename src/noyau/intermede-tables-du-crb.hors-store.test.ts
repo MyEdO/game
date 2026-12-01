@@ -173,9 +173,8 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
   });
 
   it('achat au choix : offert au seul porteur qui peut le payer, décidé par lui ; oui = bourse débitée et bonus d’Activité sous sa rangée (LDB 22 l.99)', () => {
-    const r = rangee(LDB, (x) => x.consequence?.kind === 'si' && x.consequence.condition.kind === 'money' && opsDuFlux(x).some((o) => o.op === 'modificateurDActivite' && !o.classes));
-    const cond = (r.consequence as Extract<Noeud, { kind: 'si' }>).condition as Extract<Noeud, { kind: 'si' }>['condition'] & { kind: 'money' };
-    const prix = (cond.atLeast as { brass: number }).brass;
+    const r = rangee(LDB, (x) => x.consequence?.kind === 'choix' && x.consequence.prix?.payeur === 'heros' && opsDuFlux(x).some((o) => o.op === 'modificateurDActivite' && !o.classes));
+    const prix = ((r.consequence as Extract<Noeud, { kind: 'choix' }>).prix!.montant as { brass: number }).brass;
     const bonus = opsDuFlux(r).find((o): o is Extract<OpDeRangee, { op: 'modificateurDActivite' }> => o.op === 'modificateurDActivite')!;
     const deciseurs: (string | undefined)[] = [];
     const { s, h } = intermede([heros('Q', '4e'), heros('P', '4e', 'soldat', 0)], { [ev('Q')]: jetDe(r), [ev('P')]: jetDe(r) }, (e) => { deciseurs.push(e.actorId); return 'oui'; });
