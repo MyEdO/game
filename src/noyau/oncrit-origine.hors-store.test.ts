@@ -13,6 +13,7 @@ import { applyAttackResult } from './combatFlow';
 import type { AttackResult } from '../engine/combat';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -64,7 +65,7 @@ describe('onCrit : chaque Blessure critique non létale, le filtre coupCritique 
 
   const touche = (over: Partial<AttackResult>): AttackResult => ({
     hit: true, attackerRoll: 44, netSL: 4, location: 'corps',
-    damage: 6, woundsLost: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: 'touche', ...over,
+    damage: 6, woundsLost: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, ...over,
   });
 
   it('Blessure critique de DÉPASSEMENT : Taillade joue, la munition ne se loge pas (LDB 62 l.250 ; AA 08 l.87)', () => {

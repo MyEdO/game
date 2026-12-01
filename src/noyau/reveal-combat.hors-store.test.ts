@@ -10,6 +10,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { AttackResult } from '../engine/combat';
 import { MAIN_RENDUE } from './combatEffects';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -34,7 +35,7 @@ describe('Conséquences d’attaque en révélation (store)', () => {
     banc.setState({ pendingCascade: null });
     const res: AttackResult = {
       hit: true, attackerRoll: 33, netSL: 2, critical: true, advantageTo: 'attaquant',
-      defenderDefeated: false, woundsLost: 3, location: 'corps', critLocation: 'corps', log: 'touche !',
+      defenderDefeated: false, woundsLost: 3, location: 'corps', critLocation: 'corps', issue: TOUCHE_DE_TEST,
     } as AttackResult;
     applyAttackResult(banc.getState, banc.setState, hero, enemy, hero.weapons[0], res);
     // La Blessure critique se tire d'abord (étape unique, #1426) — aucun siège ne tenant l'ennemi, le
@@ -105,7 +106,7 @@ describe('Conséquences d’attaque en révélation (store)', () => {
     hero.armour.corps = 3; // PA au corps → la déviation est possible
     const res = {
       hit: true, attackerRoll: 33, netSL: 2, critical: true, advantageTo: 'attaquant',
-      defenderDefeated: false, woundsLost: 3, location: 'corps', critLocation: 'corps', log: 'touche !',
+      defenderDefeated: false, woundsLost: 3, location: 'corps', critLocation: 'corps', issue: TOUCHE_DE_TEST,
     } as AttackResult;
 
     // (1) Le Critique sur le héros armé SUSPEND, en posant une ÉTAPE DE CHOIX (Critique pré-tiré + options).

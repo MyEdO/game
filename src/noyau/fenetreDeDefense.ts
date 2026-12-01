@@ -17,7 +17,7 @@ import { ligneDeDefense, faitsAuJet } from './combatFlow';
 import { defenseDodgeMods } from './mount';
 import { difficultyText } from './difficultyText';
 import type { RollLineParts } from './ligneDeJet';
-import { DEFENSE_LABEL, coupAApplique, issueAuJet, type DefenseMode } from '../engine/combat';
+import { DEFENSE_LABEL, coupAApplique, coupAuJet, type DefenseMode } from '../engine/combat';
 import { combatSubstitute } from '../engine/skillCombatApps';
 import { isUnarmed } from '../engine/items';
 import { refLabel } from '../data';
@@ -30,6 +30,7 @@ import type { ReglageDu } from './reglagesDuJet';
 import type { ReactionDeBouclier } from './pendings';
 import { nomEnVue } from './visionDuGroupe';
 import { garanti } from '../lib/garanti';
+import type { EntreeDuCoup } from '../engine/journal';
 
 /** La réaction de la Défense : chaque mode offert porte la cible de son jet (`ligneDeDefense`), réglé comme le réglage
  *  `defense.reaction` le pose. */
@@ -59,9 +60,9 @@ export interface FenetreDeDefense {
   /** Le jet de la réaction avant le dé, monté comme le flux le jette (`ligneDeDefense`), et le texte de sa
    *  Difficulté (`difficultyText`) ; `null` une fois jeté. */
   jet: (RollLineParts & { difficulte: string }) | null;
-  /** L'issue du coup une fois jeté (`issueAuJet`), son genre, sa ligne et ses faits prévus (`faitsAuJet`) ;
+  /** L'issue du coup une fois jeté : son genre, son entrée au jet (`coupAuJet`) et ses faits prévus (`faitsAuJet`) ;
    *  `null` avant le dé. */
-  issue: { genre: 'critique' | 'degats' | 'parade' | 'esquive'; ligne: string; faits: FaitApplique[] } | null;
+  issue: { genre: 'critique' | 'degats' | 'parade' | 'esquive'; coup: EntreeDuCoup; faits: FaitApplique[] } | null;
 }
 
 /** Le libellé d'une arme de parade : la main secondaire se dit. */
@@ -112,7 +113,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const refusDeLaRiposte = portees != null && plafond != null ? t('defense.refus.ripostesPortees', { n: portees, plafond }) : null;
   const grapple = pd.suite.mode === 'pilotee' ? pd.suite.pa.grapple : pd.suite.coup.grapple;
   const auJet = res && coupAApplique(res, grapple, defenseur);
-  const coup = auJet ? issueAuJet(defenseur, auJet, pd.weapon, attaquant) : null;
+  const coup = auJet ? coupAuJet(defenseur, auJet, pd.weapon, attaquant) : null;
   const differe = pd.suite.mode === 'pilotee' ? avantageDiffere(pd.suite.pa) : !!pd.suite.coup.deferAttackerAdvantage;
   const faits = res ? faitsAuJet(s, res, pd.weapon, attaquant, defenseur, grapple, differe) : [];
   const ligne = res ? null : ligneDu(pd.mode);
@@ -142,6 +143,6 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
       ])
       : null,
     jet: ligne && { ...ligne, difficulte: difficultyText(ligne.difficulty, ligne.difficultyCombined) },
-    issue: res && coup ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : pd.mode === 'parade' ? 'parade' : 'esquive', ligne: coup.ligne, faits } : null,
+    issue: res && coup ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : pd.mode === 'parade' ? 'parade' : 'esquive', coup: coup.entree, faits } : null,
   };
 }

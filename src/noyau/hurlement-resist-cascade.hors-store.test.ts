@@ -14,6 +14,7 @@ import { testScene } from '../scenes/test-fixture';
 
 import { cascadeDeTest, draineCascade } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -91,7 +92,7 @@ describe('Hurlement fantomatique — Test de Résistance influençable (héros m
       hit: false, attackerRoll: 55, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false,
       attackerDetail: { label: 'CC', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 55, success: false, sl: -1 },
       defenderDetail: { label: 'Esquive', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 30, success: true, sl: 1 },
-      log: 'rate',
+      issue: TOUCHE_DE_TEST,
     } as never;
     banc.setState({
       battle: { ...b, acted: true },

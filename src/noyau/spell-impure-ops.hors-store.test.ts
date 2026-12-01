@@ -20,6 +20,7 @@ import type { GameOp } from '../engine/ops';
 import { effectiveChar } from '../engine/characteristics';
 import type { CastResult, MissileResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -74,7 +75,7 @@ describe('résolution au lancement depuis le Flow', () => {
     cible.wounds.current = cible.wounds.max; // ≥ 3 PB encaissables
     banc.setState({ party: [w, cible] as Combatant[] });
     const before = w.wounds.current;
-    const res: CastResult & Partial<MissileResult> = { ...ok(2), hit: true, location: 'corps', damage: 6, woundsLost: 3, defenderDefeated: false };
+    const res: CastResult & Partial<MissileResult> = { ...ok(2), hit: true, location: 'corps', damage: 6, woundsLost: 3, defenderDefeated: false, issue: TOUCHE_DE_TEST };
     applyCast(banc.getState, banc.setState, w, [cible], findSpellById('vol-de-vie')!, res, true);
     // Vol de vie = 1/2 arrondi au supérieur → ceil(3/2) = 2 PB drainés.
     expect(banc.getState().party.find((h) => h.id === w.id)!.wounds.current).toBe(before + 2);

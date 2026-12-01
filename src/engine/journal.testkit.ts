@@ -4,6 +4,8 @@ import type { CampDuJet, EntreeDuJournal } from './journal';
 import type { FaitApplique } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { CharKey } from './types';
+import type { ToucheDuCoup } from './combat';
+import { nomDe } from './nom';
 
 /** La prose d'une entrée : le texte d'une `ligne`, la chaîne vide pour les autres, qui n'en ont pas ; `undefined` sans
  *  entrée. Une entrée sans prose s'asserte sur sa donnée (`donneeDe`). */
@@ -13,7 +15,7 @@ export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
   if (e === undefined) return undefined;
   switch (e.sorte) {
     case 'ligne': return e.texte;
-    case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': return '';
+    case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': return '';
     default: { const jamais: never = e; return jamais; }
   }
 }
@@ -36,6 +38,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'jet': return campEnClair(e.camp);
     case 'opposition': return `${campEnClair(e.attaquant)} ${campEnClair(e.defenseur)}`;
     case 'de': return [e.nom, e.libelle].filter((x) => x != null).join(' ');
+    case 'coup': return 'cible' in e.issue ? `${e.issue.attaquant} ${e.issue.cible}` : e.issue.attaquant;
   }
 }
 
@@ -52,3 +55,6 @@ export const jetDe = (teste: { skill: string } | { characteristic: CharKey }, ca
     sujet: expect.objectContaining({ teste: 'skill' in teste ? expect.objectContaining({ skill: expect.objectContaining({ id: teste.skill }) }) : { characteristic: teste.characteristic } }),
   }),
 });
+
+/** Une touche d'arme de test, pour un `AttackResult` posé à la main dont la phrase n'est pas l'objet du test. */
+export const TOUCHE_DE_TEST: ToucheDuCoup = Object.freeze({ id: 'touche', attaquant: nomDe({ id: 'attaquant', label: 'Attaquant' }), cible: nomDe({ id: 'cible', label: 'Cible' }), mitigation: { pa: 'touches', be: 'deduit' } } as const);

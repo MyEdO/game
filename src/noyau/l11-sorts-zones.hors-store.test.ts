@@ -16,6 +16,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { CastResult, MissileResult } from '../engine/magic';
 import type { Combatant, Weapon } from '../engine/types';
 import type { GameOp } from '../engine/ops';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -119,7 +120,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     const { caster, T } = setup();
     const ok: CastResult & Partial<MissileResult> = {
       cast: true, roll: 30, target: 70, sl: 0, isCritical: false, isFumble: false, log: ligneDeTexte('ok'),
-      hit: true, woundsLost: 0, defenderDefeated: false, location: 'corps',
+      hit: true, woundsLost: 0, defenderDefeated: false, location: 'corps', issue: TOUCHE_DE_TEST,
     };
     applyCast(banc.getState, banc.setState, caster, [T], findSpellById('grands-feux-d-u-zhul')!, ok, true);
     const fire = (banc.getState().battle!.zones ?? []).find((z) => z.label === "Grands feux d'U'Zhul")!;

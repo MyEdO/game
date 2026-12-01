@@ -12,6 +12,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 const DOSSIER = dirname(fileURLToPath(import.meta.url));
 const lire = (rel: string) => readFileSync(join(DOSSIER, rel), 'utf8');
@@ -182,7 +183,7 @@ describe('G5 — postures et KIND du tireur (parité stricte avec `attackEnv`)',
       battle: { ...banc.getState().battle!, turn: banc.getState().battle!.order.indexOf(E.id), acted: false, movementUsed: 0 },
       pendingAttack: {
         attackerId: E.id, targetId: H.id, location: null, tirImmobile: true,
-        result: { hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '' },
+        result: { hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST },
       },
     });
     banc.getState().jetValider('attaque');
@@ -263,7 +264,7 @@ describe('G5 — posture « Dans le tas » (`dansLeTas`)', () => {
     const pa = banc.getState().pendingAttack!;
     expect(pa.tirImmobile, 'le coup part immobile').toBe(true);
     banc.setState({
-      pendingAttack: { ...pa, result: { hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '' } } as never,
+      pendingAttack: { ...pa, result: { hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 3, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } } as never,
     });
     banc.getState().jetValider('attaque');
 

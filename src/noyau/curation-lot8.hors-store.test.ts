@@ -16,6 +16,7 @@ import { woundsFromHit } from '../engine/combat';
 import { effectiveArmourAt } from '../engine/characteristics';
 import type { CastResult, MissileResult } from '../engine/magic';
 import type { Combatant, Weapon } from '../engine/types';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -72,7 +73,7 @@ describe('ops de spec sur la branche Projectile (curées seulement)', () => {
     w.wounds.current = w.wounds.max - 3;
     banc.setState({ party: [w, cible] as Combatant[] });
     const drain = findSpellById('drain')!; // Magie mineure
-    const res: CastResult & Partial<MissileResult> = { ...ok(2), hit: true, location: 'corps', damage: 5, woundsLost: 2, defenderDefeated: false };
+    const res: CastResult & Partial<MissileResult> = { ...ok(2), hit: true, location: 'corps', damage: 5, woundsLost: 2, defenderDefeated: false, issue: TOUCHE_DE_TEST };
     const before = w.wounds.current;
     applyCast(banc.getState, banc.setState, w, [cible], drain, res, true);
     expect(banc.getState().party.find((h) => h.id === w.id)!.wounds.current).toBe(before + 1);

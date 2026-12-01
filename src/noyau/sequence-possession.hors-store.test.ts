@@ -36,6 +36,7 @@ import type { Combatant, Weapon, HitLocation, ArmourPoints } from '../engine/typ
 import type { AttackResult } from '../engine/combat';
 import { MAIN_RENDUE } from './combatEffects';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -178,7 +179,7 @@ describe('#1262 lot 5c — la Déviation Critique appartient à la VICTIME (LDB 
   const hache = { label: 'Hache', name: 'Hache', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [], uid: 'hache-1' } as unknown as Weapon;
   const critHit = (loc: HitLocation): AttackResult => ({
     hit: true, attackerRoll: 44, netSL: 4, location: loc, critLocation: loc, damage: 6, woundsLost: 2,
-    critical: true, advantageTo: 'attaquant', defenderDefeated: false, log: 'touche',
+    critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
   } as unknown as AttackResult);
 
   function blinde(c: Combatant): void {

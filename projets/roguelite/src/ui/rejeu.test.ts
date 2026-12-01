@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { annonceDuCoupSurUnAllie } from './rejeu';
-import { combattreEnAuto, poserLesReglesDuRoguelite, type Coup, type IssueDuCombat } from '../noyau';
+import { combattreEnAuto, poserLesReglesDuRoguelite, redigerLEntree, type Coup, type IssueDuCombat } from '../noyau';
 import { groupeDeTrois as groupe } from '../jeu/groupe.testkit';
 import { t } from '../../../../src/i18n';
 
@@ -21,14 +21,14 @@ describe('le rejeu d’un coup porté sur son propre camp', () => {
     const [coup] = coupsSurUnAllie(issue);
     expect(coup).toMatchObject({ genre: 'distance', touche: true });
     const victime = issue.pas.flatMap((x) => x.plateau).find((q) => q.id === coup.vers)!.nom;
-    expect(coup.ligne).toContain(t('cf.touchePerdueEnMelee', { name: victime }));
-    expect(annonceDuCoupSurUnAllie(coup, true)).toEqual({ flash: 'Touche un allié !', ruban: coup.ligne });
+    expect(coup.coup?.incidents, 'la cause du coup est un incident typé').toContainEqual({ id: 'tirDevieDansLaMelee' });
+    expect(annonceDuCoupSurUnAllie(coup, true)?.ruban).toContain(t('cf.touchePerdueEnMelee', { name: victime }));
   });
 
   it('deux gobelins qui se battent : le rejeu rend le coup tel que le noyau le journalise, sans cause que le noyau ne porte pas', () => {
     const issue = combattreEnAuto(groupe(), ['gobelin', 'gobelin'], 1);
     const coups = coupsSurUnAllie(issue);
     expect(coups.length).toBeGreaterThan(0);
-    for (const c of coups) expect(annonceDuCoupSurUnAllie(c, true)).toEqual({ flash: c.touche ? 'Touche un allié !' : null, ruban: c.ligne });
+    for (const c of coups) expect(annonceDuCoupSurUnAllie(c, true)).toEqual({ flash: c.touche ? 'Touche un allié !' : null, ruban: redigerLEntree(c.coup!) });
   });
 });

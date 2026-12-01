@@ -17,6 +17,7 @@ import { deMin } from '../engine/dice.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { draineCascade, type PoseDe } from './cascade.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 /**
  * Fumigène (LRCC 21 l.157, #4202) : lancée par le chemin d'attaque à distance ordinaire, Dégâts « – » ;
@@ -66,7 +67,7 @@ function lancer(w: Weapon, touche: boolean): { zones: ChargeDeZone[]; avant: num
   const avant = e.wounds.current;
   const res: AttackResult = touche
     ? resolveRanged(findTrappingById, h, e, w, deMin, 6, undefined, [], undefined, 1)
-    : { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, log: 'manque sa cible.' };
+    : { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
   if (touche) expect(res.hit).toBe(true);
   const zones: ChargeDeZone[] = [];
   const off = bus.on(EVT.ANIM_AOE, (d) => { zones.push(d); });
