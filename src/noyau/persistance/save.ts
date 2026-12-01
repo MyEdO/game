@@ -16,6 +16,7 @@ import type { RuleValue } from '../../engine/policy';
 import { weeklyCrewWageBrass } from '../../engine/crewMorale';
 import { reecrireLesOps, walkFlow } from '../../engine/flowCore';
 import { PORT_EVENTS } from '../../engine/seaVoyage';
+import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import type { StakeRef } from '../../data';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { etatInitialDuJeu, initialNet, type CampaignVessel, type EtatDeJeu } from '../etat';
@@ -30,6 +31,7 @@ import { FORMAT_SAVE } from './formats.generated';
 import { exigerUnRefus, parseSceneDeProjet } from '../worldMap';
 import { z } from 'zod';
 import { sceneEntitySchema, sceneSchema } from '../../data/schemas/defs-scenes/scene';
+import { regionsDuPaquetSchema } from '../../data/schemas/defs-scenes/projet';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
@@ -120,6 +122,76 @@ export function unpackHouseRules(data: Record<string, unknown>): { game: Record<
   return { game, rules: rules as Record<string, RuleValue> | undefined };
 }
 
+const participantsDeCampagneSchema = z.array(z.strictObject({ id: z.int().positive(), nom: z.string().refine((nom) => nom.trim().length > 0) }))
+  .refine((participants) => participants.every(({ id }, index) => id === index + 1));
+
+const idParticipantDeSuccession = z.int().nonnegative();
+const idHerosDeSuccession = z.string().min(1);
+const prophetieDeSuccessionSchema = z.union([
+  z.strictObject({ nature: z.enum(['proposee', 'convenue']), texte: z.string().min(1) }),
+  z.strictObject({ nature: z.literal('table'), rangee: z.string().min(1) }),
+]);
+const herosRetireSchema = z.union([
+  z.strictObject({ decede: z.literal(true) }),
+  z.strictObject({ destinee: prophetieDeSuccessionSchema.optional(), fate: z.int().nonnegative().optional() })
+    .refine(({ destinee, fate }) => destinee !== undefined || fate !== undefined),
+]);
+const successionDeDestineeSchema = z.strictObject({
+  titulaireParHeros: z.record(idHerosDeSuccession, idParticipantDeSuccession),
+  droits: z.array(z.strictObject({
+    defuntId: idHerosDeSuccession,
+    participantId: idParticipantDeSuccession,
+    successeurId: idHerosDeSuccession.optional(),
+  })),
+  retires: z.record(idHerosDeSuccession, herosRetireSchema).optional(),
+});
+
+function successionDeDestineeValide(valeur: unknown, nombreParticipants: number): boolean {
+  const lue = successionDeDestineeSchema.safeParse(valeur);
+  if (!lue.success) return false;
+  const { titulaireParHeros, droits, retires } = lue.data;
+  const titulaires = new Map(Object.entries(titulaireParHeros));
+  if ([...titulaires.values()].some((participant) => participant > nombreParticipants)) return false;
+  const successeurs = new Set(droits.map(({ successeurId }) => successeurId));
+  return new Set(droits.map(({ defuntId }) => defuntId)).size === droits.length
+    && droits.every(({ defuntId, participantId, successeurId }) =>
+      titulaires.get(defuntId) === participantId
+      && (successeurId === undefined || (successeurId !== defuntId && titulaires.get(successeurId) === participantId)))
+    && Object.entries(retires ?? {}).every(([id, retire]) => !('fate' in retire) || successeurs.has(id));
+}
+
+const causeDuDecesSchema = z.discriminatedUnion('genre', [
+  z.strictObject({ genre: z.literal('coup'), assaillantId: idHerosDeSuccession.optional() }),
+  z.strictObject({ genre: z.literal('agonie') }),
+  z.strictObject({ genre: z.literal('hemorragie') }),
+  z.strictObject({ genre: z.literal('maladie'), maladieId: z.string().min(1) }),
+  z.strictObject({
+    genre: z.literal('effet'),
+    source: z.strictObject({ kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1) }).optional(),
+  }),
+  z.strictObject({ genre: z.literal('noyade') }),
+]);
+
+const dossiersDeDestineeSchema = z.record(idHerosDeSuccession, z.strictObject({
+  nom: z.string().min(1),
+  prophetie: prophetieDeSuccessionSchema.refine((p) => p.nature !== 'proposee'),
+  cause: causeDuDecesSchema,
+  allies: z.array(idHerosDeSuccession),
+  participantId: idParticipantDeSuccession.optional(),
+  issue: z.enum(['attente', 'conforme', 'ecartee']),
+}));
+
+function dossiersDeDestineeValides(data: DonneesDeSave): boolean {
+  const lus = dossiersDeDestineeSchema.safeParse(data.dossiersDeDestinee);
+  if (!lus.success) return false;
+  const dossiers = Object.entries(lus.data);
+  const titulaires = new Map(Object.entries(data.successionDeDestinee.titulaireParHeros));
+  return dossiers.length === Object.keys(data.dossiersDeDestinee).length
+    && dossiers.every(([defunt, d]) => !d.allies.includes(defunt) && new Set(d.allies).size === d.allies.length
+      && (d.participantId === undefined
+        || (d.participantId <= data.participantsDeCampagne.length && titulaires.get(defunt) === d.participantId)));
+}
+
 /** Validation de l'enveloppe de sauvegarde à la lecture. */
 function isValidSave(s: unknown): s is SaveGame {
   if (!s || typeof s !== 'object') return false;
@@ -127,6 +199,9 @@ function isValidSave(s: unknown): s is SaveGame {
   return version === FORMAT_SAVE
     && typeof savedAt === 'string'
     && !!data && typeof data === 'object'
+    && participantsDeCampagneSchema.safeParse(data.participantsDeCampagne).success
+    && successionDeDestineeValide(data.successionDeDestinee, data.participantsDeCampagne.length)
+    && dossiersDeDestineeValides(data)
     && Number.isInteger(tirage) && tirage >>> 0 === tirage;
 }
 
@@ -173,7 +248,9 @@ const lieuxDuMembreSchema = z.object({
  *  (`parseSceneDeProjet`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), ou une entité qu'une
  *  instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
-  const scenes = [...(data.scene ? [data.scene] : []), ...(data.campaignDoc?.scenes ?? [])];
+  const paquet = data.campaignDoc;
+  const scenes = [...(data.scene ? [data.scene] : []), ...(paquet?.scenes ?? [])];
+  if (paquet?.regions !== undefined && !parserSousCatalogue(regionsDuPaquetSchema, paquet, cat).success) return true;
   const membres = (data.compagnies ?? []).flatMap((c) => c.reserve);
   for (const membre of membres) {
     const lieux = parserSousCatalogue(lieuxDuMembreSchema, membre, cat);

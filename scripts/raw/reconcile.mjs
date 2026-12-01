@@ -397,6 +397,12 @@ export function computeReconciliation({ racines = RACINES_DU_CODE, rawDir = RAWD
   }
 }
 
+/** Une dette de fiche reste pertinente si elle couvre un topic en B1 ou un chapitre en B2 (#1825). */
+export function dettesDeFicheSansObjet({ dettesDeFiche, b2 }) {
+  const fichesSousDette = new Set(b2.flatMap(({ sousDette }) => sousDette.flatMap(({ fiches }) => fiches)))
+  return dettesDeFiche.filter(({ fiche, couverts }) => couverts === 0 && !fichesSousDette.has(fiche))
+}
+
 /** Les fiches qui citent le livre de cœur d'un AUTRE cœur que celui de leur CHEMIN, triées — PUR
  *  (aucun accès fichier). L'entrée est la table bâtie au balayage : relatif -> cœur étranger -> sigles. */
 export function coeursEtrangers(etrangersParFiche) {
@@ -605,6 +611,14 @@ export async function* produire() {
     console.log(`Cœur étranger : aucune des ${data.fichesJugees} fiche(s) ne cite le livre de cœur d'un autre cœur que le sien.`)
   }
 
+  const sansObjet = dettesDeFicheSansObjet(data)
+  if (sansObjet.length) {
+    console.error(`raw:reconcile — ${sansObjet.length} entrée(s) de FICHE SANS OBJET (aucun topic couvert en B1 ni chapitre en B2) :`)
+    for (const { fiche, ticket, total } of sansObjet)
+      console.error(`  ${fiche} (${ticket}) — 0/${total} topic(s), aucun chapitre couvert`)
+    console.error('  → retirer l’entrée de src/data/raw.manifest.json ; fermer ou re-scoper son ticket.')
+  }
+
   const entrees = trousDurs(data)
   const stock = lireStock()
   const { neuves, perimees, coeur } = ecartsTrousDurs(entrees, stock)
@@ -622,7 +636,7 @@ export async function* produire() {
     console.log(`STOCK À DÉCROÎTRE — ${perimees.length} entrée(s) de \`scripts/raw/reconciliation-stock.json\` sans trou mesuré : retirer l'entrée.`)
     for (const p of perimees) console.log(`  ${p}`)
   }
-  if (neuves.length || perimees.length || coeur.length || data.etrangers.length || data.fichesJugees === 0) process.exitCode = 1
+  if (neuves.length || perimees.length || coeur.length || sansObjet.length || data.etrangers.length || data.fichesJugees === 0) process.exitCode = 1
   else console.log(`Cliquet des trous durs : ${entrees.length} trou(s) dur(s), tous au stock (${Object.keys(stock).length} entrée(s)) — aucun neuf, aucun périmé, aucun livre de cœur.`)
   yield {
     out: (await rendre(data)).get(RAPPORT),

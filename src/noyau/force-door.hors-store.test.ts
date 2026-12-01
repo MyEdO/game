@@ -114,7 +114,7 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     const [a] = heroes();
     const { getState: get } = banc;
     banc.setState({ net: { ...get().net, mode: 'hote', ownership: { [a.id]: 1 }, slots: [1, 0, 0, 0] } });
-    get().ouvrirLeTestEtendu({ actorId: a.id, label: 'Test étendu', skillLabel: 'Force', target: 70, drCible: 15 });
+    get().ouvrirLeTestEtendu({ actorId: a.id, label: 'Test étendu', skillLabel: 'Force', characteristic: 'force', target: 70, drCible: 15 });
     const avant = get();
     const cle = cleDuGeste(TOUT_RESOUDRE);
     const motifDeSiege = t('coop.intentRefused');

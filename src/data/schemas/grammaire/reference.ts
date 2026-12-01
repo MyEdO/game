@@ -43,6 +43,7 @@ import {
   refOuSpec,
   refs,
   refTypee,
+  specDe,
   type LecturesDuRaffinement,
   type RefusDeSpec,
   type Parmi,
@@ -77,6 +78,9 @@ export function refusDArgDeTrait(id: string, arg: string, lireForme: (id: string
 const CAPACITES_DE_TRAIT = { plage: 'indice', parLocalisation: 'parLocalisation', matiere: 'parLocalisation', confere: 'attaque', difficulte: 'difficulte' } as const;
 type CapaciteDuTrait = keyof typeof CAPACITES_DE_TRAIT;
 const CHAMPS_A_CAPACITE = Object.keys(CAPACITES_DE_TRAIT) as CapaciteDuTrait[];
+
+/** LDB 09 l.200-202 ; CRB 020 l.61-65 */
+export const specialisationDeDressageSchema = specDe('skill', 'dressage');
 
 export const lireLaCapaciteDuTrait = (lire: LecturesDuRaffinement, champ: CapaciteDuTrait) =>
   lire.catalogue('trait').porteLeMarqueur(CAPACITES_DE_TRAIT[champ]);

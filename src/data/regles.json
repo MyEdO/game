@@ -2859,6 +2859,30 @@
     }
   },
   {
+    "id": "evenements-d-intermede",
+    "type": "regles",
+    "label": "Événements (Entre deux aventures)",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "evenements",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bebb0aacaae48601"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 192,
+      "note": "LDB 22 l.5"
+    }
+  },
+  {
     "id": "disponibilite-des-biens",
     "type": "regles",
     "label": "Disponibilité des biens",
@@ -2904,6 +2928,78 @@
       "book": "mer-des-griffes",
       "page": 134,
       "note": "MDG 15 « ACTIVITÉS EN MER »"
+    }
+  },
+  {
+    "id": "charges-du-pouvoir",
+    "type": "regles",
+    "label": "Burdens of Power",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "burdens-of-power",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "9b8de2720c9fc56f"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 196,
+      "note": "CRB 048 l.17-25"
+    }
+  },
+  {
+    "id": "evenements-regionaux-d-intermede",
+    "type": "regles",
+    "label": "Regional Events",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "046",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "regional-events",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "40fd818d8542d3fe"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 192,
+      "note": "CRB 046 l.5"
+    }
+  },
+  {
+    "id": "evenements-de-personnage-d-intermede",
+    "type": "regles",
+    "label": "Character Events",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "047",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "character-events",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "409e0ae81942dfdd"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 194,
+      "note": "CRB 047 l.5"
     }
   },
   {

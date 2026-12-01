@@ -3,14 +3,24 @@ import type { DiceSpec } from './dice';
 import type { Formula, GameOp, OpsCtx } from './ops';
 import { hullShipSize } from './coque';
 import { findFallTable } from '../data/shipCriticals';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { effectTableDie, issueDeTable } from '../data/schemas/catalogue/effectTables';
+import type { CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
+import { dataLabel } from '../data/schemas/dataLabel';
 
 /** Les ops de NAVIRE : résolues sur la seule cible `navire` d'un EffectOp (`noyau/navireOps.ts`), inertes
  *  partout ailleurs. */
 const OPS_DU_NAVIRE = ['shipMorale', 'manann', 'shipCritical', 'navireMod', 'meteoImposee', 'cargaison', 'provisions', 'equipage', 'perilDeMer', 'navireHostile', 'infestation', 'combatEnMer', 'commission', 'constructeurDEscale', 'rationsDEscale'] as const satisfies readonly GameOp['op'][];
 export type OpDuNavire = Extract<GameOp, { op: (typeof OPS_DU_NAVIRE)[number] }>;
 export const estOpDuNavire = (o: GameOp): o is OpDuNavire => (OPS_DU_NAVIRE as readonly string[]).includes(o.op);
+
+/** Les ops d'INTERMÈDE : jouées sur l'état de l'intermède en cours (`noyau/opsDuMonde.ts`), inertes dans `applyOps`. LDB 22 */
+const OPS_D_INTERMEDE = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'activitesDuGroupe', 'argentParEchelon', 'faveurAcquise', 'incidentDeBete', 'modificateurDuMarche'] as const satisfies readonly GameOp['op'][];
+export type OpDIntermede = Extract<GameOp, { op: (typeof OPS_D_INTERMEDE)[number] }>;
+export const estOpDIntermede = (o: GameOp): o is OpDIntermede => (OPS_D_INTERMEDE as readonly string[]).includes(o.op);
 
 /** Op de la BOURSE DU GROUPE (`money` à `groupe`) : résolue une fois par la feuille de scène qui la porte
  *  (Effet `ops`, `noyau/combatEffects.ts`), inerte dans `applyOps`. */
@@ -23,6 +33,9 @@ export const estOpDuPaiementEnObjets = (o: GameOp): o is Extract<GameOp, { op: '
 /** Op du MARCHÉ D'UN PORT : résolue une fois par la feuille de scène qui la porte (Effet `ops`,
  *  `noyau/combatEffects.ts`), inerte dans `applyOps`. */
 export const estOpDuMarche = (o: GameOp): o is Extract<GameOp, { op: 'marcheDuPort' }> => o.op === 'marcheDuPort';
+/** L'op du DIEU TIRÉ : un dé du MONDE (`demandesDeDesDuMonde`), puis ses ops sur les dévots ; inerte dans `applyOps`.
+ *  CRB 046 l.9 */
+export const estOpDeTirageDeDivinite = (o: GameOp): o is Extract<GameOp, { op: 'tirageDeDivinite' }> => o.op === 'tirageDeDivinite';
 /** L'op des ATTAQUES SUBIES : résolue une fois, sur la cible unique de la feuille `ops` qui la porte ; `applyOps` la
  *  laisse inerte. */
 export const estOpDAttaquesSubies = (o: GameOp): o is Extract<GameOp, { op: 'attaquesSubies' }> => o.op === 'attaquesSubies';
@@ -38,6 +51,8 @@ export function cleDeDe(rang: number, champ: string): string {
   return `#${rang}.${champ}`;
 }
 
+interface TableDeLOp { tableId: string; mod: number; enjeu: CatalogStake }
+
 /**
  * DÉ QU'UNE OP DEMANDE À LA PORTE (#1508) — ce que le moteur FABRIQUE pour que la couche `noyau`
  * OUVRE : quels dés (`spec`), sous quelle clé les reverser (`cle`, cf. `cleDeDe`), ce qu'ils décident
@@ -52,6 +67,7 @@ export interface DemandeDe {
   spec: DiceSpec;
   libelle: PlayerText;
   unite?: string;
+  table?: TableDeLOp;
 }
 
 /**
@@ -66,6 +82,7 @@ export interface DemandeDe {
 interface ChampsDOp {
   fall: 'hauteur' | 'degats';
   zone: 'duree';
+  rollTable: `tirage${number}`;
 }
 
 /** UN dé DÉCLARÉ par une op, avant que son rang ne lui donne sa clé — la forme AUTEUR de `DemandeDe`. */
@@ -74,6 +91,7 @@ export interface DeDeclare<C extends string = string> {
   spec: DiceSpec;
   libelle: PlayerText;
   unite?: string;
+  table?: TableDeLOp;
 }
 
 /** LDB 15 l.80 */
@@ -100,6 +118,29 @@ export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Comba
   return { hauteur, table: table.label };
 }
 
+type OpDeTirage = Extract<GameOp, { op: 'rollTable' }>;
+type ContexteDuTirage = Pick<OpsCtx, 'sl' | 'overcastDurationSteps' | 'chosenTableRolls'>;
+
+const tableAvecIssue = (o: OpDeTirage, cat = catalogueDuProcessus()) => {
+  const table = o.table && entreeDe('effectTables', o.table.id, cat);
+  const issue = table && issueDeTable(table);
+  return table && issue ? { id: table.id, label: table.label, enjeu: issue.enjeu } : undefined;
+};
+
+/** Nombre de tirages de l’op, tirage de base et suppléments selon les étapes retenues. */
+export function nombreDeTirages(o: OpDeTirage, ctx: ContexteDuTirage): number {
+  const alloues = Math.max(0, ctx.overcastDurationSteps ?? 0);
+  const choisis = Math.min(ctx.chosenTableRolls ?? alloues, alloues);
+  return 1 + (o.extraRollsPerStep ? choisis * o.extraRollsPerStep : 0);
+}
+
+/** Modificateur fixe du tirage, augmenté de l’ampleur des DR négatifs si l’op le demande. */
+export const modificateurDeTirage = (o: OpDeTirage, ctx: ContexteDuTirage): number =>
+  (o.mod ?? 0) + (o.addNegativeSL ? Math.max(0, -(ctx.sl ?? 0)) : 0);
+
+/** Clé partagée par la déclaration et la lecture du dé à l’indice `i`. */
+export const champDuTirage = (i: number): ChampsDOp['rollTable'] => `tirage${i}`;
+
 /**
  * DÉCLARATION UNIQUE « quels dés cette op demande à la porte » (#1508) — le registre par `op`, LU aux
  * DEUX bouts du canal : `demandesDeDes` l'énumère pour ouvrir les étapes, et le helper `de(…)`
@@ -124,7 +165,39 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   zone: (o): DeDeclare<ChampsDOp['zone']>[] => (typeof o.durationRounds === 'object' && 'dice' in o.durationRounds
     ? [{ champ: 'duree' as const, spec: o.durationRounds.dice, libelle: t('op.zone.deDuree'), unite: 'Rounds' }]
     : []),
+  rollTable: (o, _target, ctx) => {
+    const cat = ctx.catalogue ?? catalogueDuProcessus();
+    const table = tableAvecIssue(o, cat);
+    if (!table) return [];
+    const spec = effectTableDie(table.id, cat);
+    const mod = modificateurDeTirage(o, ctx);
+    return Array.from({ length: nombreDeTirages(o, ctx) }, (_, i) => ({
+      champ: champDuTirage(i), spec, libelle: dataLabel(table.label), table: { tableId: table.id, mod, enjeu: table.enjeu },
+    }));
+  },
 };
+
+/** LES DÉS qu'une op du MONDE (sans cible `Combatant`, `noyau/opsDuMonde.ts`) déclare, PAR NOM : le pendant de
+ *  `ChampsDOp` pour les ops que l'état du monde joue une fois. */
+interface ChampsDOpDuMonde {
+  tirageDeDivinite: 'divinite';
+}
+
+/** DÉCLARATION des dés d'une op du MONDE (#1508) : même canal que `DES_DUNE_OP` (même clé `cleDeDe`, même `DemandeDe`,
+ *  même porte), sans porteur — `demandesDeDesDuMonde` l'énumère pour ouvrir l'étape de dé de monde, l'op relit le dé
+ *  posé. */
+const DES_DUNE_OP_DU_MONDE: { [K in keyof ChampsDOpDuMonde]: (o: Extract<GameOp, { op: K }>) => DeDeclare<ChampsDOpDuMonde[K]>[] } = {
+  // CRB 046 l.9
+  tirageDeDivinite: (o) => [{ champ: 'divinite', spec: { n: 1, sides: o.dieux.length }, libelle: t('op.tirageDeDivinite.de') }],
+};
+
+/** DÉS QUE CES OPS DU MONDE DEMANDENT À LA PORTE (#1508) : l'énumération de `DES_DUNE_OP_DU_MONDE`, au format de
+ *  `demandesDeDes`. PURE. */
+export function demandesDeDesDuMonde(ops: readonly GameOp[]): DemandeDe[] {
+  const decl = DES_DUNE_OP_DU_MONDE as Partial<Record<GameOp['op'], (op: GameOp) => DeDeclare[]>>;
+  return ops.flatMap((o, rang) => (decl[o.op]?.(o) ?? [])
+    .map((d) => ({ cle: cleDeDe(rang, d.champ), spec: d.spec, libelle: d.libelle, ...(d.unite ? { unite: d.unite } : {}) })));
+}
 
 /**
  * CETTE OP DEMANDE-T-ELLE UN DÉ À LA PORTE ? (#1508) — lecture du MÊME registre que `demandesDeDes`
@@ -135,7 +208,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
  * un appelant de DÉCIDER de son chemin (différable ou non) avant d'avoir de quoi annoncer.
  */
 export function opDemandeUnDe(op: GameOp): boolean {
-  return op.op in DES_DUNE_OP;
+  return op.op === 'rollTable' ? tableAvecIssue(op) !== undefined : op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE;
 }
 
 /** Les dés déclarés, typés par les champs de l’op consommée. */
@@ -164,5 +237,5 @@ export function desDeclaresDe(o: GameOp, target: Combatant, ctx: OpsCtx): DeDecl
  */
 export function demandesDeDes(ops: readonly GameOp[], target: Combatant, ctx: OpsCtx): DemandeDe[] {
   return ops.flatMap((o, rang) => desDeclaresDe(o, target, ctx)
-    .map((d) => ({ cle: cleDeDe(rang, d.champ), spec: d.spec, libelle: d.libelle, ...(d.unite ? { unite: d.unite } : {}) })));
+    .map((d) => ({ cle: cleDeDe(rang, d.champ), spec: d.spec, libelle: d.libelle, ...(d.unite ? { unite: d.unite } : {}), ...(d.table ? { table: d.table } : {}) })));
 }

@@ -14,6 +14,7 @@ function sensPourLaCible(f: FaitApplique): 'gain' | 'perte' | null {
   if (f.genre === 'localisation') return 'perte';
   if (f.genre === 'objet') return f.valeur < 0 || f.issue === 'lachee' ? 'perte' : null;
   if (f.genre === 'corruption' && 'contre' in f) return 'gain';
+  if (f.genre === 'effet') return null;
   if (f.valeur === 0) return null;
   const gain = f.genre === 'etat' || f.genre === 'corruption' || (f.genre === 'prix' && f.sens === 'achat') ? f.valeur < 0 : f.valeur > 0;
   return gain ? 'gain' : 'perte';

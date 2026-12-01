@@ -12,8 +12,8 @@ import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammai
 import { simulerAchatsDeProgression, type GesteDAchatDeProgression } from '../partyFlow';
 import { buildAdvancementView, type EtatDAvancement } from './advancement';
 
-/** L'état d'un achat simulé hors de toute partie : hors combat, aucun drapeau. */
-export const HORS_COMBAT: EtatDAvancement = { battle: null, flags: {} };
+/** L'état d'un achat simulé hors de toute partie : hors combat, aucun drapeau, aucune Activité d'interlude à dépenser. */
+export const HORS_COMBAT: EtatDAvancement = { battle: null, flags: {}, interlude: null, party: [], horsPartie: true };
 
 type VueDAvancement = ReturnType<typeof buildAdvancementView>;
 

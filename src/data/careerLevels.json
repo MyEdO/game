@@ -36,6 +36,9 @@
         "id": "subornation"
       }
     ],
+    "gain": {
+      "id": "charme"
+    },
     "talents": [
       {
         "id": "baratiner"
@@ -76,7 +79,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 53
+      "page": 53,
+      "note": "LDB 08 l.171"
     }
   },
   {
@@ -301,6 +305,10 @@
         "id": "resistance-a-l-alcool"
       }
     ],
+    "gain": {
+      "id": "metier",
+      "choix": true
+    },
     "talents": [
       {
         "id": "artiste",
@@ -345,7 +353,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 54
+      "page": 54,
+      "note": "LDB 08 l.232"
     }
   },
   {
@@ -566,6 +575,9 @@
         "id": "resistance-a-l-alcool"
       }
     ],
+    "gain": {
+      "id": "marchandage"
+    },
     "talents": [
       {
         "id": "chat-de-gouttiere"
@@ -602,7 +614,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 55
+      "page": 55,
+      "note": "LDB 08 l.285"
     }
   },
   {
@@ -848,6 +861,9 @@
         "id": "ragot"
       }
     ],
+    "gain": {
+      "id": "perception"
+    },
     "talents": [
       {
         "id": "chat-de-gouttiere"
@@ -890,7 +906,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 56
+      "page": 56,
+      "note": "LDB 08 l.344"
     }
   },
   {
@@ -1114,6 +1131,9 @@
         "id": "subornation"
       }
     ],
+    "gain": {
+      "id": "marchandage"
+    },
     "talents": [
       {
         "id": "affable"
@@ -1164,7 +1184,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 57
+      "page": 57,
+      "note": "LDB 08 l.413"
     }
   },
   {
@@ -1449,6 +1470,9 @@
         "id": "resistance-a-l-alcool"
       }
     ],
+    "gain": {
+      "id": "charme"
+    },
     "talents": [
       {
         "id": "brouet"
@@ -1484,7 +1508,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 58
+      "page": 58,
+      "note": "LDB 08 l.462"
     }
   },
   {
@@ -1706,6 +1731,9 @@
         "id": "resistance-a-l-alcool"
       }
     ],
+    "gain": {
+      "id": "perception"
+    },
     "talents": [
       {
         "id": "coude-a-coude"
@@ -1742,7 +1770,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 59
+      "page": 59,
+      "note": "LDB 08 l.529"
     }
   },
   {
@@ -1987,6 +2016,10 @@
         "id": "resistance-a-l-alcool"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "base"
+    },
     "talents": [
       {
         "id": "coup-puissant"
@@ -2032,7 +2065,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 60
+      "page": 60,
+      "note": "LDB 08 l.584"
     }
   },
   {
@@ -2265,6 +2299,10 @@
         "id": "resistance-a-l-alcool"
       }
     ],
+    "gain": {
+      "id": "art",
+      "choix": true
+    },
     "talents": [
       {
         "id": "artiste",
@@ -2308,7 +2346,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 61
+      "page": 61,
+      "note": "LDB 08 l.641"
     }
   },
   {
@@ -2537,6 +2576,10 @@
         "id": "subornation"
       }
     ],
+    "gain": {
+      "id": "savoir",
+      "spec": "politique"
+    },
     "talents": [
       {
         "id": "insignifiant"
@@ -2568,7 +2611,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 62
+      "page": 62,
+      "note": "LDB 08 l.690"
     }
   },
   {
@@ -2794,6 +2838,10 @@
         "id": "resistance"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "choix": true
+    },
     "talents": [
       {
         "id": "battement"
@@ -2847,7 +2895,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 63
+      "page": 63,
+      "note": "LDB 08 l.751"
     }
   },
   {
@@ -3090,6 +3139,9 @@
         "id": "resistance"
       }
     ],
+    "gain": {
+      "id": "charme"
+    },
     "talents": [
       {
         "id": "affable"
@@ -3127,7 +3179,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 64
+      "page": 64,
+      "note": "LDB 08 l.810"
     }
   },
   {
@@ -3363,6 +3416,9 @@
         "id": "subornation"
       }
     ],
+    "gain": {
+      "id": "ragot"
+    },
     "talents": [
       {
         "id": "baratiner"
@@ -3407,7 +3463,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 65
+      "page": 65,
+      "note": "LDB 08 l.861"
     }
   },
   {
@@ -3652,6 +3709,9 @@
         "spec": "region"
       }
     ],
+    "gain": {
+      "id": "perception"
+    },
     "talents": [
       {
         "id": "frappe-assommante"
@@ -3694,7 +3754,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 66
+      "page": 66,
+      "note": "LDB 08 l.908"
     }
   },
   {
@@ -3950,6 +4011,9 @@
         "id": "subornation"
       }
     ],
+    "gain": {
+      "id": "commandement"
+    },
     "talents": [
       {
         "id": "chanceux"
@@ -4008,7 +4072,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 67
+      "page": 67,
+      "note": "LDB 08 l.961"
     }
   },
   {
@@ -4327,6 +4392,9 @@
         "id": "resistance"
       }
     ],
+    "gain": {
+      "id": "resistance"
+    },
     "talents": [
       {
         "id": "costaud"
@@ -4357,7 +4425,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 68
+      "page": 68,
+      "note": "LDB 08 l.1016"
     }
   },
   {
@@ -4587,6 +4656,10 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "chevaucher",
+      "spec": "cheval"
+    },
     "talents": [
       {
         "id": "cavalier-emerite"
@@ -4624,7 +4697,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 69
+      "page": 69,
+      "note": "LDB 08 l.1071"
     }
   },
   {
@@ -4861,6 +4935,10 @@
         "id": "soin-aux-animaux"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "cavalerie"
+    },
     "talents": [
       {
         "id": "cavalier-emerite"
@@ -4909,7 +4987,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 70
+      "page": 70,
+      "note": "LDB 08 l.1124"
     }
   },
   {
@@ -5151,6 +5230,9 @@
         "id": "resistance-a-l-alcool"
       }
     ],
+    "gain": {
+      "id": "perception"
+    },
     "talents": [
       {
         "id": "frappe-assommante"
@@ -5191,7 +5273,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 71
+      "page": 71,
+      "note": "LDB 08 l.1179"
     }
   },
   {
@@ -5429,6 +5512,10 @@
         "id": "resistance"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "choix": true
+    },
     "talents": [
       {
         "id": "combat-deloyal"
@@ -5465,7 +5552,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 72
+      "page": 72,
+      "note": "LDB 08 l.1240"
     }
   },
   {
@@ -5720,6 +5808,10 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "base"
+    },
     "talents": [
       {
         "id": "combat-deloyal"
@@ -5757,7 +5849,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 35
+      "page": 35,
+      "note": "ADE II 02 l.921"
     }
   },
   {
@@ -5995,6 +6088,9 @@
         "spec": "theologie"
       }
     ],
+    "gain": {
+      "id": "commandement"
+    },
     "talents": [
       {
         "id": "beni",
@@ -6040,7 +6136,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 73
+      "page": 73,
+      "note": "LDB 08 l.1293"
     }
   },
   {
@@ -6261,6 +6358,10 @@
         "id": "resistance"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "base"
+    },
     "talents": [
       {
         "id": "guerrier-ne"
@@ -6297,7 +6398,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 74
+      "page": 74,
+      "note": "LDB 08 l.1352"
     }
   },
   {
@@ -6539,6 +6641,10 @@
         "id": "ragot"
       }
     ],
+    "gain": {
+      "id": "chevaucher",
+      "spec": "blaireau"
+    },
     "talents": [
       {
         "id": "cavalier-emerite"
@@ -6583,7 +6689,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-1",
-      "page": 88
+      "page": 88,
+      "note": "ADE I 07 l.42"
     }
   },
   {
@@ -6843,6 +6950,10 @@
         "id": "resistance"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "choix": true
+    },
     "talents": [
       {
         "id": "combat-deloyal"
@@ -6887,7 +6998,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 75
+      "page": 75,
+      "note": "LDB 08 l.1405"
     }
   },
   {
@@ -7148,6 +7260,10 @@
         "spec": "trolls"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "base"
+    },
     "talents": [
       {
         "id": "frenesie"
@@ -7194,7 +7310,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 76
+      "page": 76,
+      "note": "LDB 08 l.1468"
     }
   },
   {
@@ -7414,6 +7531,10 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "base"
+    },
     "talents": [
       {
         "id": "affable"
@@ -7450,7 +7571,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 77
+      "page": 77,
+      "note": "LDB 08 l.1527"
     }
   },
   {
@@ -7699,6 +7821,10 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "projectiles",
+      "spec": "arc"
+    },
     "talents": [
       {
         "id": "bon-marcheur",
@@ -7747,7 +7873,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-1",
-      "page": 91
+      "page": 91,
+      "note": "ADE I 07 l.187"
     }
   },
   {
@@ -7992,6 +8119,9 @@
         "id": "soin-aux-animaux"
       }
     ],
+    "gain": {
+      "id": "conduite-d-attelage"
+    },
     "talents": [
       {
         "id": "acrobaties-equestres"
@@ -8030,7 +8160,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 78
+      "page": 78,
+      "note": "LDB 08 l.1586"
     }
   },
   {
@@ -8272,6 +8403,9 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "marchandage"
+    },
     "talents": [
       {
         "id": "bricoleur"
@@ -8321,7 +8455,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 79
+      "page": 79,
+      "note": "LDB 08 l.1643"
     }
   },
   {
@@ -8592,6 +8727,10 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "fleau"
+    },
     "talents": [
       {
         "id": "brouet"
@@ -8626,7 +8765,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 80
+      "page": 80,
+      "note": "LDB 08 l.1706"
     }
   },
   {
@@ -8855,6 +8995,9 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "survie-en-exterieur"
+    },
     "talents": [
       {
         "id": "brouet"
@@ -8889,7 +9032,8 @@
     },
     "source": {
       "book": "middenheim",
-      "page": 154
+      "page": 154,
+      "note": "MCLB 09 l.239"
     }
   },
   {
@@ -9106,6 +9250,9 @@
         "id": "resistance"
       }
     ],
+    "gain": {
+      "id": "resistance"
+    },
     "talents": [
       {
         "id": "fuite"
@@ -9136,7 +9283,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 81
+      "page": 81,
+      "note": "LDB 08 l.1763"
     }
   },
   {
@@ -9364,6 +9512,10 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "metier",
+      "spec": "cartographe"
+    },
     "talents": [
       {
         "id": "bon-marcheur",
@@ -9405,7 +9557,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-1",
-      "page": 90
+      "page": 90,
+      "note": "ADE I 07 l.146"
     }
   },
   {
@@ -9663,6 +9816,9 @@
         "id": "subornation"
       }
     ],
+    "gain": {
+      "id": "perception"
+    },
     "talents": [
       {
         "id": "escroquer"
@@ -9702,7 +9858,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 82
+      "page": 82,
+      "note": "LDB 08 l.1830"
     }
   },
   {
@@ -9962,6 +10119,10 @@
         "spec": "le-moot"
       }
     ],
+    "gain": {
+      "id": "projectiles",
+      "spec": "fronde"
+    },
     "talents": [
       {
         "id": "coeur-vaillant"
@@ -10012,7 +10173,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-1",
-      "page": 89
+      "page": 89,
+      "note": "ADE I 07 l.95"
     }
   },
   {
@@ -10237,6 +10399,9 @@
         "spec": "torture"
       }
     ],
+    "gain": {
+      "id": "intimidation"
+    },
     "talents": [
       {
         "id": "determine"
@@ -10270,7 +10435,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 83
+      "page": 83,
+      "note": "LDB 08 l.1889"
     }
   },
   {
@@ -10522,6 +10688,10 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "divertissement",
+      "choix": true
+    },
     "talents": [
       {
         "id": "affable"
@@ -10555,7 +10725,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 84
+      "page": 84,
+      "note": "LDB 08 l.1938"
     }
   },
   {
@@ -10806,6 +10977,10 @@
         "spec": "plantes"
       }
     ],
+    "gain": {
+      "id": "metier",
+      "spec": "apothicaire"
+    },
     "talents": [
       {
         "id": "concocter"
@@ -10848,7 +11023,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 85
+      "page": 85,
+      "note": "LDB 08 l.2009"
     }
   },
   {
@@ -11079,6 +11255,10 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "metier",
+      "spec": "boucher"
+    },
     "talents": [
       {
         "id": "endurci"
@@ -11123,7 +11303,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 37
+      "page": 37,
+      "note": "ADE II 02 l.1009"
     }
   },
   {
@@ -11369,6 +11550,10 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "savoir",
+      "choix": true
+    },
     "talents": [
       {
         "id": "doue-en-calcul"
@@ -11408,7 +11593,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 86
+      "page": 86,
+      "note": "LDB 08 l.2078"
     }
   },
   {
@@ -11632,6 +11818,10 @@
         "spec": "ingenierie"
       }
     ],
+    "gain": {
+      "id": "metier",
+      "spec": "ingenieur"
+    },
     "talents": [
       {
         "id": "artilleur"
@@ -11669,7 +11859,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 87
+      "page": 87,
+      "note": "LDB 08 l.2127"
     }
   },
   {
@@ -11899,6 +12090,10 @@
         "spec": "theologie"
       }
     ],
+    "gain": {
+      "id": "savoir",
+      "spec": "loi"
+    },
     "talents": [
       {
         "id": "baratiner"
@@ -11933,7 +12128,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 88
+      "page": 88,
+      "note": "LDB 08 l.2198"
     }
   },
   {
@@ -12155,6 +12351,9 @@
         "id": "subornation"
       }
     ],
+    "gain": {
+      "id": "guerison"
+    },
     "talents": [
       {
         "id": "frappe-assommante"
@@ -12188,7 +12387,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 89
+      "page": 89,
+      "note": "LDB 08 l.2259"
     }
   },
   {
@@ -12414,6 +12614,10 @@
         "spec": "theologie"
       }
     ],
+    "gain": {
+      "id": "savoir",
+      "spec": "theologie"
+    },
     "talents": [
       {
         "id": "brouet"
@@ -12448,7 +12652,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 90
+      "page": 90,
+      "note": "LDB 08 l.2316"
     }
   },
   {
@@ -12671,6 +12876,9 @@
         "spec": "theologie"
       }
     ],
+    "gain": {
+      "id": "priere"
+    },
     "talents": [
       {
         "id": "affable"
@@ -12705,7 +12913,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 91
+      "page": 91,
+      "note": "LDB 08 l.2385"
     }
   },
   {
@@ -12945,6 +13154,10 @@
         "spec": "magie"
       }
     ],
+    "gain": {
+      "id": "langue",
+      "spec": "magick"
+    },
     "talents": [
       {
         "id": "harmonisation-aethyrique"
@@ -12978,7 +13191,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 92
+      "page": 92,
+      "note": "LDB 08 l.2446"
     }
   },
   {
@@ -13204,6 +13418,10 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "voile",
+      "choix": true
+    },
     "talents": [
       {
         "id": "combat-deloyal"
@@ -13241,7 +13459,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 93
+      "page": 93,
+      "note": "LDB 08 l.2499"
     }
   },
   {
@@ -13466,6 +13685,13 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "discretion",
+      "choix": [
+        "rurale",
+        "urbaine"
+      ]
+    },
     "talents": [
       {
         "id": "bon-marcheur",
@@ -13517,7 +13743,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 94
+      "page": 94,
+      "note": "LDB 08 l.2562"
     }
   },
   {
@@ -13749,6 +13976,9 @@
         "id": "resistance-a-l-alcool"
       }
     ],
+    "gain": {
+      "id": "resistance"
+    },
     "talents": [
       {
         "id": "combat-deloyal"
@@ -13783,7 +14013,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 95
+      "page": 95,
+      "note": "LDB 08 l.2619"
     }
   },
   {
@@ -14009,6 +14240,9 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "resistance"
+    },
     "talents": [
       {
         "id": "bon-marcheur",
@@ -14049,7 +14283,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 96
+      "page": 96,
+      "note": "LDB 08 l.2670"
     }
   },
   {
@@ -14285,6 +14520,10 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "voile",
+      "choix": true
+    },
     "talents": [
       {
         "id": "bon-marcheur",
@@ -14322,7 +14561,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 97
+      "page": 97,
+      "note": "LDB 08 l.2737"
     }
   },
   {
@@ -14548,6 +14788,10 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "base"
+    },
     "talents": [
       {
         "id": "criminel"
@@ -14584,7 +14828,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 98
+      "page": 98,
+      "note": "LDB 08 l.2804"
     }
   },
   {
@@ -14827,6 +15072,10 @@
         "spec": "voies-fluviales"
       }
     ],
+    "gain": {
+      "id": "savoir",
+      "spec": "voies-fluviales"
+    },
     "talents": [
       {
         "id": "marinier"
@@ -14864,7 +15113,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 99
+      "page": 99,
+      "note": "LDB 08 l.2855"
     }
   },
   {
@@ -15091,6 +15341,10 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "base"
+    },
     "talents": [
       {
         "id": "infatigable"
@@ -15128,7 +15382,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 100
+      "page": 100,
+      "note": "LDB 08 l.2906"
     }
   },
   {
@@ -15369,6 +15624,9 @@
         "id": "subornation"
       }
     ],
+    "gain": {
+      "id": "charme"
+    },
     "talents": [
       {
         "id": "chanceux"
@@ -15412,7 +15670,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 101
+      "page": 101,
+      "note": "LDB 08 l.2969"
     }
   },
   {
@@ -15651,6 +15910,9 @@
         "id": "subornation"
       }
     ],
+    "gain": {
+      "id": "charme"
+    },
     "talents": [
       {
         "id": "attirant"
@@ -15682,7 +15944,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 102
+      "page": 102,
+      "note": "LDB 08 l.3030"
     }
   },
   {
@@ -15899,6 +16162,9 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "intimidation"
+    },
     "talents": [
       {
         "id": "criminel"
@@ -15938,7 +16204,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 103
+      "page": 103,
+      "note": "LDB 08 l.3095"
     }
   },
   {
@@ -16175,6 +16442,10 @@
         "id": "resistance"
       }
     ],
+    "gain": {
+      "id": "discretion",
+      "choix": true
+    },
     "talents": [
       {
         "id": "chat-de-gouttiere"
@@ -16216,7 +16487,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 104
+      "page": 104,
+      "note": "LDB 08 l.3158"
     }
   },
   {
@@ -16470,6 +16742,9 @@
         "spec": "region"
       }
     ],
+    "gain": {
+      "id": "intimidation"
+    },
     "talents": [
       {
         "id": "coup-puissant"
@@ -16504,7 +16779,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 105
+      "page": 105,
+      "note": "LDB 08 l.3217"
     }
   },
   {
@@ -16748,6 +17024,9 @@
         "id": "resistance-a-l-alcool"
       }
     ],
+    "gain": {
+      "id": "evaluation"
+    },
     "talents": [
       {
         "id": "chat-de-gouttiere"
@@ -16791,7 +17070,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 106
+      "page": 106,
+      "note": "LDB 08 l.3270"
     }
   },
   {
@@ -17016,6 +17296,10 @@
         "id": "resistance"
       }
     ],
+    "gain": {
+      "id": "langue",
+      "spec": "magick"
+    },
     "talents": [
       {
         "id": "criminel"
@@ -17061,7 +17345,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 107
+      "page": 107,
+      "note": "LDB 08 l.3323"
     }
   },
   {
@@ -17286,6 +17571,10 @@
         "id": "resistance"
       }
     ],
+    "gain": {
+      "id": "discretion",
+      "spec": "urbaine"
+    },
     "talents": [
       {
         "id": "chat-de-gouttiere"
@@ -17322,7 +17611,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 108
+      "page": 108,
+      "note": "LDB 08 l.3372"
     }
   },
   {
@@ -17555,6 +17845,9 @@
         "id": "resistance"
       }
     ],
+    "gain": {
+      "id": "intimidation"
+    },
     "talents": [
       {
         "id": "escroquer"
@@ -17588,7 +17881,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 109
+      "page": 109,
+      "note": "LDB 08 l.3431"
     }
   },
   {
@@ -17821,6 +18115,9 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "survie-en-exterieur"
+    },
     "talents": [
       {
         "id": "bon-marcheur",
@@ -17872,7 +18169,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 110
+      "page": 110,
+      "note": "LDB 08 l.3496"
     }
   },
   {
@@ -18103,6 +18401,9 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "perception"
+    },
     "talents": [
       {
         "id": "bon-marcheur",
@@ -18147,7 +18448,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 111
+      "page": 111,
+      "note": "LDB 08 l.3543"
     }
   },
   {
@@ -18396,6 +18698,10 @@
         "id": "subornation"
       }
     ],
+    "gain": {
+      "id": "projectiles",
+      "spec": "entraves"
+    },
     "talents": [
       {
         "id": "bon-marcheur",
@@ -18436,7 +18742,8 @@
     },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 36
+      "page": 36,
+      "note": "ADE II 02 l.960"
     }
   },
   {
@@ -18676,6 +18983,10 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "metier",
+      "spec": "herboriste"
+    },
     "talents": [
       {
         "id": "bon-marcheur",
@@ -18717,7 +19028,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 112
+      "page": 112,
+      "note": "LDB 08 l.3588"
     }
   },
   {
@@ -18949,6 +19261,10 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "deux-mains"
+    },
     "talents": [
       {
         "id": "bon-marcheur",
@@ -18991,7 +19307,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 113
+      "page": 113,
+      "note": "LDB 08 l.3641"
     }
   },
   {
@@ -19219,6 +19536,9 @@
         "id": "ragot"
       }
     ],
+    "gain": {
+      "id": "intuition"
+    },
     "talents": [
       {
         "id": "affable"
@@ -19261,7 +19581,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 114
+      "page": 114,
+      "note": "LDB 08 l.3688"
     }
   },
   {
@@ -19473,6 +19794,9 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "intuition"
+    },
     "talents": [
       {
         "id": "bon-marcheur",
@@ -19516,7 +19840,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 115
+      "page": 115,
+      "note": "LDB 08 l.3747"
     }
   },
   {
@@ -19747,6 +20072,9 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "resistance"
+    },
     "talents": [
       {
         "id": "brouet"
@@ -19773,7 +20101,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 116
+      "page": 116,
+      "note": "LDB 08 l.3808"
     }
   },
   {
@@ -20011,6 +20340,10 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "chevaucher",
+      "spec": "cheval"
+    },
     "talents": [
       {
         "id": "claquer-le-fouet"
@@ -20063,7 +20396,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 44
+      "page": 44,
+      "note": "AA 04 l.115"
     }
   },
   {
@@ -20341,6 +20675,10 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "cavalerie"
+    },
     "talents": [
       {
         "id": "cavalier-emerite"
@@ -20388,7 +20726,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 31
+      "page": 31,
+      "note": "AA 03 l.193"
     }
   },
   {
@@ -20637,6 +20976,10 @@
         "id": "soin-aux-animaux"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "cavalerie"
+    },
     "talents": [
       {
         "id": "costaud"
@@ -20688,7 +21031,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 34
+      "page": 34,
+      "note": "AA 03 l.320"
     }
   },
   {
@@ -20940,6 +21284,10 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "cavalerie"
+    },
     "talents": [
       {
         "id": "cavalier-emerite"
@@ -20991,7 +21339,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 32
+      "page": 32,
+      "note": "AA 03 l.242"
     }
   },
   {
@@ -21235,6 +21584,10 @@
         "id": "soin-aux-animaux"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "cavalerie"
+    },
     "talents": [
       {
         "id": "cavalier-emerite"
@@ -21283,7 +21636,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 36
+      "page": 36,
+      "note": "AA 03 l.400"
     }
   },
   {
@@ -21549,6 +21903,10 @@
         "spec": "theologie"
       }
     ],
+    "gain": {
+      "id": "savoir",
+      "spec": "guerre"
+    },
     "talents": [
       {
         "id": "beni",
@@ -21596,7 +21954,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 78
+      "page": 78,
+      "note": "AA 06 l.434"
     }
   },
   {
@@ -21831,6 +22190,10 @@
         "id": "resistance-a-l-alcool"
       }
     ],
+    "gain": {
+      "id": "projectiles",
+      "spec": "arc"
+    },
     "talents": [
       {
         "id": "guerrier-ne"
@@ -21876,7 +22239,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 10
+      "page": 10,
+      "note": "AA 02 l.159"
     }
   },
   {
@@ -22143,6 +22507,10 @@
         "id": "resistance-a-l-alcool"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "armes-d-hast"
+    },
     "talents": [
       {
         "id": "coude-a-coude"
@@ -22179,7 +22547,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 18
+      "page": 18,
+      "note": "AA 02 l.467"
     }
   },
   {
@@ -22417,6 +22786,10 @@
         "id": "resistance-a-l-alcool"
       }
     ],
+    "gain": {
+      "id": "projectiles",
+      "spec": "poudre-noire"
+    },
     "talents": [
       {
         "id": "artilleur"
@@ -22450,7 +22823,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 12
+      "page": 12,
+      "note": "AA 02 l.235"
     }
   },
   {
@@ -22687,6 +23061,10 @@
         "id": "resistance-a-l-alcool"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "deux-mains"
+    },
     "talents": [
       {
         "id": "coude-a-coude"
@@ -22723,7 +23101,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 20
+      "page": 20,
+      "note": "AA 02 l.543"
     }
   },
   {
@@ -22976,6 +23355,10 @@
         "id": "resistance-a-l-alcool"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "armes-d-hast"
+    },
     "talents": [
       {
         "id": "coude-a-coude"
@@ -23016,7 +23399,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 46
+      "page": 46,
+      "note": "AA 04 l.188"
     }
   },
   {
@@ -23262,6 +23646,10 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "projectiles",
+      "spec": "arbalete"
+    },
     "talents": [
       {
         "id": "infatigable"
@@ -23312,7 +23700,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 48
+      "page": 48,
+      "note": "AA 04 l.271"
     }
   },
   {
@@ -23569,6 +23958,9 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "survie-en-exterieur"
+    },
     "talents": [
       {
         "id": "attirant"
@@ -23602,7 +23994,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 22
+      "page": 22,
+      "note": "AA 02 l.619"
     }
   },
   {
@@ -23830,6 +24223,10 @@
         "id": "evaluation"
       }
     ],
+    "gain": {
+      "id": "metier",
+      "spec": "cartographe"
+    },
     "talents": [
       {
         "id": "artiste",
@@ -23864,7 +24261,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 16
+      "page": 16,
+      "note": "AA 02 l.397"
     }
   },
   {
@@ -24104,6 +24502,15 @@
         "id": "evaluation"
       }
     ],
+    "gain": {
+      "id": "projectiles",
+      "choix": [
+        "arbalete",
+        "poudre-noire",
+        "catapulte",
+        "ingenierie"
+      ]
+    },
     "talents": [
       {
         "id": "guerrier-ne"
@@ -24135,7 +24542,8 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 14
+      "page": 14,
+      "note": "AA 02 l.311"
     }
   },
   {
@@ -24444,6 +24852,10 @@
         "id": "resistance"
       }
     ],
+    "gain": {
+      "id": "projectiles",
+      "spec": "poudre-noire"
+    },
     "talents": [
       {
         "id": "infatigable"
@@ -24477,7 +24889,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 64
+      "page": 64,
+      "note": "MDG 09 l.81"
     }
   },
   {
@@ -24713,6 +25126,10 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "divertissement",
+      "spec": "chant"
+    },
     "talents": [
       {
         "id": "bon-marcheur",
@@ -24749,7 +25166,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 66
+      "page": 66,
+      "note": "MDG 09 l.167"
     }
   },
   {
@@ -24964,6 +25382,10 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "voile",
+      "choix": true
+    },
     "talents": [
       {
         "id": "bon-marcheur",
@@ -25002,7 +25424,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 68
+      "page": 68,
+      "note": "MDG 09 l.277"
     }
   },
   {
@@ -25225,6 +25648,10 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "base"
+    },
     "talents": [
       {
         "id": "criminel"
@@ -25261,7 +25688,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 70
+      "page": 70,
+      "note": "MDG 09 l.363"
     }
   },
   {
@@ -25508,6 +25936,9 @@
         "spec": "region"
       }
     ],
+    "gain": {
+      "id": "orientation"
+    },
     "talents": [
       {
         "id": "marinier"
@@ -25544,7 +25975,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 72
+      "page": 72,
+      "note": "MDG 09 l.478"
     }
   },
   {
@@ -25770,6 +26202,9 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "commandement"
+    },
     "talents": [
       {
         "id": "lire-ecrire"
@@ -25804,7 +26239,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 74
+      "page": 74,
+      "note": "MDG 09 l.574"
     }
   },
   {
@@ -26033,6 +26469,9 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "priere"
+    },
     "talents": [
       {
         "id": "beni",
@@ -26073,7 +26512,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 76
+      "page": 76,
+      "note": "MDG 09 l.674"
     }
   },
   {
@@ -26318,6 +26758,9 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "perception"
+    },
     "talents": [
       {
         "id": "bon-marcheur",
@@ -26352,7 +26795,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 78
+      "page": 78,
+      "note": "MDG 09 l.757"
     }
   },
   {
@@ -26586,6 +27030,10 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "base"
+    },
     "talents": [
       {
         "id": "beni",
@@ -26629,7 +27077,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 90
+      "page": 90,
+      "note": "MDG 11 l.105"
     }
   },
   {
@@ -26885,6 +27334,10 @@
         "spec": "science"
       }
     ],
+    "gain": {
+      "id": "metier",
+      "spec": "alchimiste"
+    },
     "talents": [
       {
         "id": "concocter"
@@ -26935,7 +27388,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 36
+      "page": 36,
+      "note": "VDM 03 l.64"
     }
   },
   {
@@ -27168,6 +27622,9 @@
         "id": "resistance-a-l-alcool"
       }
     ],
+    "gain": {
+      "id": "perception"
+    },
     "talents": [
       {
         "id": "guerrier-ne"
@@ -27199,7 +27656,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 38
+      "page": 38,
+      "note": "VDM 03 l.165"
     }
   },
   {
@@ -27452,6 +27910,9 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "perception"
+    },
     "talents": [
       {
         "id": "chanceux"
@@ -27492,7 +27953,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 40
+      "page": 40,
+      "note": "VDM 03 l.264"
     }
   },
   {
@@ -27758,7 +28220,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 56
+      "page": 56,
+      "note": "VDM 04 l.80"
     }
   },
   {
@@ -27996,6 +28459,10 @@
         "spec": "magie"
       }
     ],
+    "gain": {
+      "id": "langue",
+      "spec": "magick"
+    },
     "talents": [
       {
         "id": "harmonisation-aethyrique"
@@ -28029,7 +28496,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 68
+      "page": 68,
+      "note": "VDM 05 l.74"
     }
   },
   {
@@ -28302,6 +28770,10 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "langue",
+      "spec": "magick"
+    },
     "talents": [
       {
         "id": "harmonisation-aethyrique"
@@ -28339,7 +28811,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 80
+      "page": 80,
+      "note": "VDM 06 l.69"
     }
   },
   {
@@ -28581,6 +29054,10 @@
         "spec": "magie"
       }
     ],
+    "gain": {
+      "id": "langue",
+      "spec": "magick"
+    },
     "talents": [
       {
         "id": "harmonisation-aethyrique"
@@ -28617,7 +29094,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 92
+      "page": 92,
+      "note": "VDM 07 l.68"
     }
   },
   {
@@ -28873,6 +29351,10 @@
         "spec": "magie"
       }
     ],
+    "gain": {
+      "id": "langue",
+      "spec": "magick"
+    },
     "talents": [
       {
         "id": "harmonisation-aethyrique"
@@ -28907,7 +29389,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 116
+      "page": 116,
+      "note": "VDM 09 l.72"
     }
   },
   {
@@ -29159,6 +29642,10 @@
         "spec": "magie"
       }
     ],
+    "gain": {
+      "id": "langue",
+      "spec": "magick"
+    },
     "talents": [
       {
         "id": "harmonisation-aethyrique"
@@ -29196,7 +29683,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 128
+      "page": 128,
+      "note": "VDM 10 l.64"
     }
   },
   {
@@ -29457,6 +29945,10 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "langue",
+      "spec": "magick"
+    },
     "talents": [
       {
         "id": "harmonisation-aethyrique"
@@ -29491,7 +29983,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 140
+      "page": 140,
+      "note": "VDM 11 l.74"
     }
   },
   {
@@ -29724,6 +30217,9 @@
         "spec": "magie"
       }
     ],
+    "gain": {
+      "id": "perception"
+    },
     "talents": [
       {
         "id": "lire-ecrire"
@@ -29757,7 +30253,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 42
+      "page": 42,
+      "note": "VDM 03 l.369"
     }
   },
   {
@@ -29971,6 +30468,10 @@
         "spec": "ordre-gris"
       }
     ],
+    "gain": {
+      "id": "langue",
+      "spec": "magick"
+    },
     "talents": [
       {
         "id": "harmonisation-aethyrique"
@@ -30010,7 +30511,8 @@
     },
     "source": {
       "book": "vents-de-la-magie",
-      "page": 104
+      "page": 104,
+      "note": "VDM 08 l.68"
     }
   },
   {
@@ -30249,6 +30751,10 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "savoir",
+      "spec": "politique"
+    },
     "talents": [
       {
         "id": "insignifiant"
@@ -30520,6 +31026,9 @@
         "spec": "urbaine"
       }
     ],
+    "gain": {
+      "id": "charme"
+    },
     "talents": [
       {
         "id": "baratiner"
@@ -30800,6 +31309,10 @@
         "spec": "empoisonneur"
       }
     ],
+    "gain": {
+      "id": "metier",
+      "spec": "apothicaire"
+    },
     "talents": [
       {
         "id": "sens-aiguise",
@@ -31075,6 +31588,10 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "metier",
+      "choix": true
+    },
     "talents": [
       {
         "id": "maitre-artisan",
@@ -31352,6 +31869,10 @@
         "spec": "materiel-artistique"
       }
     ],
+    "gain": {
+      "id": "art",
+      "choix": true
+    },
     "talents": [
       {
         "id": "artiste",
@@ -31636,6 +32157,9 @@
         "id": "crochetage"
       }
     ],
+    "gain": {
+      "id": "intimidation"
+    },
     "talents": [
       {
         "id": "effraction"
@@ -31912,6 +32436,9 @@
         ]
       }
     ],
+    "gain": {
+      "id": "charme"
+    },
     "talents": [
       {
         "id": "insignifiant"
@@ -32181,6 +32708,10 @@
         "id": "natation"
       }
     ],
+    "gain": {
+      "id": "voile",
+      "choix": true
+    },
     "talents": [
       {
         "id": "pecheur"
@@ -32453,6 +32984,10 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "base"
+    },
     "talents": [
       {
         "id": "effraction"
@@ -32765,6 +33300,10 @@
         "spec": "cheval"
       }
     ],
+    "gain": {
+      "id": "chevaucher",
+      "spec": "cheval"
+    },
     "talents": [
       {
         "id": "vigilance"
@@ -33055,6 +33594,9 @@
         "id": "escamotage"
       }
     ],
+    "gain": {
+      "id": "charme"
+    },
     "talents": [
       {
         "id": "tricheur"
@@ -33337,6 +33879,9 @@
         "spec": "cheval"
       }
     ],
+    "gain": {
+      "id": "conduite-d-attelage"
+    },
     "talents": [
       {
         "id": "affinite-avec-les-animaux"
@@ -33620,6 +34165,10 @@
         "id": "perception"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "choix": true
+    },
     "talents": [
       {
         "id": "battement"
@@ -33925,6 +34474,10 @@
         "spec": "ingenieur"
       }
     ],
+    "gain": {
+      "id": "metier",
+      "spec": "ingenieur"
+    },
     "talents": [
       {
         "id": "maitre-artisan",
@@ -34199,6 +34752,10 @@
         "id": "escamotage"
       }
     ],
+    "gain": {
+      "id": "divertissement",
+      "choix": true
+    },
     "talents": [
       {
         "id": "attirant"
@@ -34479,6 +35036,9 @@
         "spec": "cheval"
       }
     ],
+    "gain": {
+      "id": "charme"
+    },
     "talents": [
       {
         "id": "baratiner"
@@ -34757,6 +35317,9 @@
         "spec": "urbaine"
       }
     ],
+    "gain": {
+      "id": "evaluation"
+    },
     "talents": [
       {
         "id": "tricheur"
@@ -35043,6 +35606,10 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "fleau"
+    },
     "talents": [
       {
         "id": "charge-berserk"
@@ -35307,6 +35874,10 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "discretion",
+      "choix": true
+    },
     "talents": [
       {
         "id": "chat-de-gouttiere"
@@ -35610,6 +36181,9 @@
         "id": "perception"
       }
     ],
+    "gain": {
+      "id": "perception"
+    },
     "talents": [
       {
         "id": "maitrise-des-des"
@@ -35908,6 +36482,10 @@
         "spec": "herboriste"
       }
     ],
+    "gain": {
+      "id": "savoir",
+      "spec": "folklore"
+    },
     "talents": [
       {
         "id": "maitre-artisan",
@@ -36185,6 +36763,10 @@
         "spec": "empoisonneur"
       }
     ],
+    "gain": {
+      "id": "metier",
+      "spec": "herboriste"
+    },
     "talents": [
       {
         "id": "maitre-artisan",
@@ -36465,6 +37047,9 @@
         "id": "pistage"
       }
     ],
+    "gain": {
+      "id": "survie-en-exterieur"
+    },
     "talents": [
       {
         "id": "dur-a-cuire"
@@ -36764,6 +37349,9 @@
         "id": "pistage"
       }
     ],
+    "gain": {
+      "id": "perception"
+    },
     "talents": [
       {
         "id": "chat-de-gouttiere"
@@ -37040,6 +37628,9 @@
         "spec": "urbaine"
       }
     ],
+    "gain": {
+      "id": "charme"
+    },
     "talents": [
       {
         "id": "attirant"
@@ -37307,6 +37898,10 @@
         "spec": "marechal-ferrant"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "cavalerie"
+    },
     "talents": [
       {
         "id": "savoir-vivre",
@@ -37613,6 +38208,10 @@
         "id": "recherche"
       }
     ],
+    "gain": {
+      "id": "savoir",
+      "spec": "loi"
+    },
     "talents": [
       {
         "id": "baratiner"
@@ -37881,6 +38480,9 @@
         "id": "orientation"
       }
     ],
+    "gain": {
+      "id": "marchandage"
+    },
     "talents": [
       {
         "id": "baratiner"
@@ -38224,6 +38826,9 @@
         ]
       }
     ],
+    "gain": {
+      "id": "resistance"
+    },
     "talents": [
       {
         "id": "criminel"
@@ -38492,6 +39097,9 @@
         "spec": "vagabond"
       }
     ],
+    "gain": {
+      "id": "resistance"
+    },
     "talents": [
       {
         "id": "robuste"
@@ -38773,6 +39381,9 @@
         "id": "escamotage"
       }
     ],
+    "gain": {
+      "id": "intuition"
+    },
     "talents": [
       {
         "id": "visions-sacrees"
@@ -39038,6 +39649,9 @@
         "spec": "cheval"
       }
     ],
+    "gain": {
+      "id": "commandement"
+    },
     "talents": [
       {
         "id": "savoir-vivre",
@@ -39422,6 +40036,10 @@
         "spec": "brasseur"
       }
     ],
+    "gain": {
+      "id": "savoir",
+      "spec": "theologie"
+    },
     "talents": [
       {
         "id": "beni",
@@ -39683,6 +40301,9 @@
         "spec": "rurale"
       }
     ],
+    "gain": {
+      "id": "intimidation"
+    },
     "talents": [
       {
         "id": "criminel"
@@ -39990,6 +40611,9 @@
         "spec": "rurale"
       }
     ],
+    "gain": {
+      "id": "marchandage"
+    },
     "talents": [
       {
         "id": "fuite"
@@ -40349,6 +40973,9 @@
         "spec": "barbier"
       }
     ],
+    "gain": {
+      "id": "guerison"
+    },
     "talents": [
       {
         "id": "studieux"
@@ -40617,6 +41244,10 @@
         "id": "natation"
       }
     ],
+    "gain": {
+      "id": "savoir",
+      "spec": "voies-fluviales"
+    },
     "talents": [
       {
         "id": "pecheur"
@@ -40884,6 +41515,10 @@
         "spec": "bagarre"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "choix": true
+    },
     "talents": [
       {
         "id": "combat-deloyal"
@@ -41170,6 +41805,9 @@
         "id": "recherche"
       }
     ],
+    "gain": {
+      "id": "priere"
+    },
     "talents": [
       {
         "id": "beni",
@@ -41450,6 +42088,10 @@
         "spec": "bagarre"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "base"
+    },
     "talents": [
       {
         "id": "criminel"
@@ -41787,6 +42429,9 @@
         "spec": "urbaine"
       }
     ],
+    "gain": {
+      "id": "intimidation"
+    },
     "talents": [
       {
         "id": "effraction"
@@ -42074,6 +42719,9 @@
         "spec": "urbaine"
       }
     ],
+    "gain": {
+      "id": "piegeage"
+    },
     "talents": [
       {
         "id": "combattant-en-espace-clos"
@@ -42368,6 +43016,10 @@
         "id": "natation"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "base"
+    },
     "talents": [
       {
         "id": "infatigable"
@@ -42650,6 +43302,9 @@
         "id": "natation"
       }
     ],
+    "gain": {
+      "id": "resistance"
+    },
     "talents": [
       {
         "id": "pecheur"
@@ -42935,6 +43590,9 @@
         "spec": "arbalete"
       }
     ],
+    "gain": {
+      "id": "perception"
+    },
     "talents": [
       {
         "id": "imperturbable"
@@ -43224,6 +43882,10 @@
         "id": "natation"
       }
     ],
+    "gain": {
+      "id": "voile",
+      "choix": true
+    },
     "talents": [
       {
         "id": "pied-marin"
@@ -43505,6 +44167,10 @@
         "id": "recherche"
       }
     ],
+    "gain": {
+      "id": "savoir",
+      "choix": true
+    },
     "talents": [
       {
         "id": "studieux"
@@ -43779,6 +44445,9 @@
         "spec": "rurale"
       }
     ],
+    "gain": {
+      "id": "orientation"
+    },
     "talents": [
       {
         "id": "sens-de-l-orientation"
@@ -44114,6 +44783,9 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "resistance"
+    },
     "talents": [
       {
         "id": "insignifiant"
@@ -44389,6 +45061,10 @@
         "spec": "cor"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "base"
+    },
     "talents": [
       {
         "id": "maniement-de-deux-armes"
@@ -44654,6 +45330,13 @@
         "id": "natation"
       }
     ],
+    "gain": {
+      "id": "discretion",
+      "choix": [
+        "rurale",
+        "urbaine"
+      ]
+    },
     "talents": [
       {
         "id": "criminel"
@@ -44953,6 +45636,10 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "choix": true
+    },
     "talents": [
       {
         "id": "coude-a-coude"
@@ -45242,6 +45929,9 @@
         "choix": true
       }
     ],
+    "gain": {
+      "id": "ragot"
+    },
     "talents": [
       {
         "id": "insignifiant"
@@ -45527,6 +46217,9 @@
         "id": "natation"
       }
     ],
+    "gain": {
+      "id": "resistance"
+    },
     "talents": [
       {
         "id": "combat-deloyal"
@@ -45799,6 +46492,10 @@
         "spec": "urbaine"
       }
     ],
+    "gain": {
+      "id": "discretion",
+      "spec": "urbaine"
+    },
     "talents": [
       {
         "id": "chat-de-gouttiere"
@@ -46078,6 +46775,9 @@
         "spec": "guilde"
       }
     ],
+    "gain": {
+      "id": "marchandage"
+    },
     "talents": [
       {
         "id": "negociateur"
@@ -46373,6 +47073,9 @@
         "id": "survie-en-exterieur"
       }
     ],
+    "gain": {
+      "id": "resistance"
+    },
     "talents": [
       {
         "id": "dur-a-cuire"
@@ -46668,6 +47371,9 @@
         "id": "perception"
       }
     ],
+    "gain": {
+      "id": "evaluation"
+    },
     "talents": [
       {
         "id": "affinite-avec-les-animaux"
@@ -46970,6 +47676,9 @@
         "id": "priere"
       }
     ],
+    "gain": {
+      "id": "commandement"
+    },
     "talents": [
       {
         "id": "beni",
@@ -47236,6 +47945,9 @@
         "id": "perception"
       }
     ],
+    "gain": {
+      "id": "perception"
+    },
     "talents": [
       {
         "id": "criminel"
@@ -47523,6 +48235,10 @@
         ]
       }
     ],
+    "gain": {
+      "id": "langue",
+      "spec": "magick"
+    },
     "talents": [
       {
         "id": "diction-instinctive"
@@ -47804,6 +48520,9 @@
         "id": "perception"
       }
     ],
+    "gain": {
+      "id": "intimidation"
+    },
     "talents": [
       {
         "id": "imperturbable"
@@ -48119,6 +48838,10 @@
         "id": "recherche"
       }
     ],
+    "gain": {
+      "id": "langue",
+      "spec": "magick"
+    },
     "talents": [
       {
         "id": "harmonisation-aethyrique"
@@ -48408,6 +49131,10 @@
         "id": "natation"
       }
     ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "base"
+    },
     "talents": [
       {
         "id": "effraction"

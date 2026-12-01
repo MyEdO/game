@@ -12,7 +12,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   eyes, hairs, calendarMonths, calendarIntercalary, calendarWeekdays,
-  oups, interludeEvents, peripeties, pregens, massBattleHazards,
+  oups, peripeties, pregens, massBattleHazards,
 } from './index';
 
 /** Chaque catalogue normalisé en `{ id, label }[]`. */
@@ -23,7 +23,6 @@ const CATALOGS: Record<string, { id: string; label: string }[]> = {
   calendarIntercalary: calendarIntercalary.map((e) => ({ id: e.id, label: e.label })),
   calendarWeekdays: calendarWeekdays.map((e) => ({ id: e.id, label: e.label })),
   oups: oups.map((e) => ({ id: e.id, label: e.label })),
-  interludeEvents: interludeEvents.map((e) => ({ id: e.id, label: e.label })),
   peripeties: peripeties.map((e) => ({ id: e.id, label: e.label })),
   pregens: pregens.map((e) => ({ id: e.id, label: e.label })),
   massBattleHazards: massBattleHazards.map((e) => ({ id: e.id, label: e.label })),

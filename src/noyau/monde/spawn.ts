@@ -256,10 +256,9 @@ export interface SpawnExtras {
   /** Override DIRECT des caractéristiques (tirage FIGÉ d'une Possession — `Possession.charsRolled`,
    *  LDB 77 l.108 seedé sur l'`uid` d'instance, jamais relancé) — PRIME sur `randomChars`. */
   charsRolled?: Characteristics;
-  /** Traits APPRIS unis aux traits de base (dresse-* octroyés par un Test de Dressage réussi,
-   *  LDB 23 l.130 → LDB 85 l.100-118 — ex. « Dressé (Monture) » d'une bête possédée). Ids seuls (sans value/arg) :
-   *  chaque `dresse-*` est déjà une entrée de trait à part entière. */
+  /** LDB 23 l.130 ; LDB 85 l.100-118 */
   learnedTraits?: string[];
+  valeursDesTraitsAppris?: Record<string, number>;
   /** Coque/navire : `id`s des Combattants d'ÉQUIPAGE exposés (MDG 14) — posés sur le `Combatant`. */
   crewIds?: string[];
   /** Coque/navire : pièces d'artillerie MONTÉES (postes AUTHORÉS, MDG 12-13) — HYDRATÉES (`hydratePoste`)
@@ -280,8 +279,16 @@ export interface SpawnExtras {
 export const traitsDeLIndividu = (
   poses: readonly TraitPose[],
   porteur: PorteurDeTraits,
-  { appris = [], dejaPortes }: { appris?: readonly string[]; dejaPortes?: TraitsDesignes } = {},
-): TraitInstance[] => [...traitsDuPorteur(poses, porteur, dejaPortes), ...appris.map((t) => resoudreTrait({ id: t }))];
+  { appris = [], dejaPortes }: { appris?: readonly Pick<TraitInstance, 'id' | 'value'>[]; dejaPortes?: TraitsDesignes } = {},
+): TraitInstance[] => [...traitsDuPorteur(poses, porteur, dejaPortes), ...appris.map((t) => resoudreTrait(t))];
+
+function posesApprises(poses: readonly TraitPose[], extras?: SpawnExtras): Pick<TraitInstance, 'id' | 'value'>[] {
+  const connus = new Set(poses.map((t) => t.id));
+  return [...new Set(extras?.learnedTraits)].filter((id) => !connus.has(id)).map((id) => {
+    const value = extras?.valeursDesTraitsAppris?.[id];
+    return value === undefined ? { id } : { id, value };
+  });
+}
 
 /** Le porteur d'un profil IMPRIMÉ (« – » → 0, #2304) : ses Indices formulés se lisent sur ce profil. Rendu
  *  d'exploration d'une entité, invocation. Middenheim 04 l.29 */
@@ -339,22 +346,25 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
   if (optSize && optSize !== baseSize) chars = resizeBySteps(chars, SIZE_ORDER[optSize] - SIZE_ORDER[baseSize]);
   // `char.B` du bestiaire, écart figé à la naissance (`blessuresPosees`) : LDB 77 l.91-95 ; ZI 02 l.138-140.
   const profileChanged = !!extras?.randomChars || !!extras?.charsRolled || (optSize != null && optSize !== baseSize);
-  const charsEff = withTraitChars(chars, optPoses);
+  const poses = [...creature.traits, ...optPoses];
+  const appris = posesApprises(poses, extras);
+  const charsEff = withTraitChars(chars, [...optPoses, ...appris]);
   // Traits de l'individu, leurs Indices formulés lus sur ce profil (Middenheim 04 l.29). Variante « swap »
   // (ZI) : RETIRE les Traits qu'elle nomme (Bestial/Dressé/Territorial) — en échange d'un bonus (appliqué
   // plus haut). Traits FACULTATIFS (LDB 76 l.45) fusionnés AVANT toutes les dérivations (armes, armure,
   // psy, nuée…), puis les Traits retirés par les variantes sont ôtés.
-  const individu = traitsDeLIndividu([...creature.traits, ...optPoses], { id, indice: indiceSurLeProfil((k) => charsEff[k]) }, { appris: extras?.learnedTraits });
-  const optTraits = individu.slice(creature.traits.length, creature.traits.length + optPoses.length);
+  const individu = traitsDeLIndividu(poses, { id, indice: indiceSurLeProfil((k) => charsEff[k]) }, { appris });
   const removedBySwap = new Set(swaps.flatMap((s) => s.remove));
   const traits = individu.filter((t) => !removedBySwap.has(t.id));
+  const ajoutes = new Set(individu.slice(creature.traits.length));
+  const liveTraits = traits.filter((t) => ajoutes.has(t));
   // Blessures IMPOSÉES par une variante « swap » (Vouivre : « réduire ses B à 42 ») — remplace la valeur
   // livre ET la formule par Taille.
   const swapWounds = swaps.map((s) => s.wounds).find((w): w is number => w != null);
   const livre = swapWounds ?? (typeof creature.char.B === 'number' && !profileChanged ? creature.char.B : undefined);
   const skills = [...bookSkills, ...skillsFromBook(swapSkillRefs, chars, `spec:swap:${id}`)]; // swap : dérivée sur le profil FINAL (post-Taille)
   const swarm = isSwarm(traits);
-  const imprimes = traits.filter((t) => !optTraits.includes(t));
+  const imprimes = traits.filter((t) => !ajoutes.has(t));
   if (swarm && !isSwarm(imprimes)) chars = applySwarmBuild(chars);
   const movement = typeof creature.char.M === 'number' ? creature.char.M : 4; // facultatifs → liveTraits (effectiveMovement)
   const sansBlessures: Omit<Combatant, 'wounds'> = {
@@ -362,7 +372,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
     label: creature.label,
     creatureId: creature.id, // identité bestiaire STABLE, résolue par id (jamais par `name`)
     kind: 'ennemi',
-    ...(optTraits.length ? { liveTraits: optTraits } : {}), // charMods/Mouvement des facultatifs appliqués en direct
+    ...(liveTraits.length ? { liveTraits } : {}),
     ...(creature.appearance?.species ? { species: creature.appearance.species } : {}), // espèce du record (P2)
     characteristics: chars,
     advantage: 0,
@@ -395,7 +405,8 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
 
 export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x: number; y: number; z?: number }, appearance?: EntityAppearance, extras?: SpawnExtras): Combatant {
   const poses = sb.traits ?? [];
-  const designes = [...poses, ...(extras?.learnedTraits ?? []).map((t) => ({ id: t }))];
+  const appris = posesApprises(poses, extras);
+  const designes = [...poses, ...appris];
   let chars = charsFrom(sb.char);
   // Compétences (refs `SkillRef` structurées, avances dérivées du profil SAISI) + talents du statbloc.
   const skills = skillsFromBook(sb.skills, chars, `spec:${id}`);
@@ -411,7 +422,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
   // Blessures : `char.B` saisi, réputé final avec ses Traits (LDB 77 l.91-95), écart figé à la naissance
   // (`blessuresPosees`) ; sinon, ou si les caractéristiques ont été tirées, la formule par Taille (LDB 85).
   const charsEff = withTraitChars(chars, designes);
-  const traits = traitsDeLIndividu(poses, { id, indice: indiceSurLeProfil((k) => charsEff[k]) }, { appris: extras?.learnedTraits }); // Middenheim 04 l.29
+  const traits = traitsDeLIndividu(poses, { id, indice: indiceSurLeProfil((k) => charsEff[k]) }, { appris }); // Middenheim 04 l.29
   const swarm = isSwarm(traits);
   if (swarm) chars = applySwarmBuild(chars);
   const movement = typeof sb.char.M === 'number' ? (sb.char.M as number) : 4; // traits → liveTraits (effectiveMovement)
@@ -585,7 +596,8 @@ export function spawnEnemy(
 /** Une bête possédée en combattant allié, à l'id de sa possession (`Possession.uid`) : son tirage figé, ses Traits
  *  appris, ses Blessures courantes bornées au maximum du profil. Source unique de la rencontre et du repos. #4804 */
 export function projeterLaBete(p: Possession & { nature: 'bete' }, pos: { x: number; y: number; z?: number } | undefined): Combatant {
-  const c = spawnEnemy('id' in p.ref ? { ref: p.ref.id } : { statblock: p.ref.custom }, p.uid, pos, { charsRolled: p.charsRolled, learnedTraits: p.learnedTraits });
+  const { charsRolled, learnedTraits, valeursDesTraitsAppris } = p;
+  const c = spawnEnemy('id' in p.ref ? { ref: p.ref.id } : { statblock: p.ref.custom }, p.uid, pos, { charsRolled, learnedTraits, valeursDesTraitsAppris });
   c.kind = 'heros';
   if (p.blessures !== undefined) c.wounds.current = Math.min(p.blessures, c.wounds.max);
   return c;

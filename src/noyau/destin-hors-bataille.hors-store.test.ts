@@ -16,14 +16,15 @@ afterEach(() => vi.restoreAllMocks());
 
 /** Le héros du groupe, aucune bataille, frappé par l'assaillant par valeur d'un Critique létal sur double : la mort
  *  que le flux suspend au Destin. */
-function coupLetalHorsBataille(): { banc: Banc; H: Combatant; avant: { wounds: number; crits: number; fate: number } } {
+function coupLetalHorsBataille(): { banc: Banc; H: Combatant; assaillantId: string; avant: { wounds: number; crits: number; fate: number } } {
   const { banc, H, E } = horsBataille(testScene());
   const avant = { wounds: H.wounds.current, crits: H.criticalWounds ?? 0, fate: H.fate ?? 0 };
   expect(avant.fate).toBeGreaterThan(0);
   frapper(banc, E, H, [22, 12, 1, 100]);
   expect(H.criticalWounds ?? 0).toBe(avant.crits + 1);
-  expect(banc.getState().pendingFateSave).toMatchObject({ heroId: H.id, source: 'hit', foeId: E.id });
-  return { banc, H, avant };
+  expect(banc.getState().pendingFateSave).toMatchObject({ heroId: H.id, source: 'hit', cause: { genre: 'coup', assaillantId: E.id } });
+  expect(H).not.toHaveProperty('deces');
+  return { banc, H, assaillantId: E.id, avant };
 }
 
 describe('Destin sacrifié hors bataille (#3892) : LDB 17 l.29-32', () => {
@@ -37,6 +38,7 @@ describe('Destin sacrifié hors bataille (#3892) : LDB 17 l.29-32', () => {
     expect(H.fate).toBe(avant.fate - 1);
     expect(H.wounds.current).toBe(avant.wounds);
     expect(H.criticalWounds ?? 0).toBe(avant.crits);
+    expect(H).not.toHaveProperty('deces');
     expect(H.outOfRencontre).toBeFalsy();
     expect(s.journal.map((e) => texteDe(e))).toContain(tr('cs.fateDodge', { name: nomDe(H) }));
   });
@@ -51,13 +53,14 @@ describe('Destin sacrifié hors bataille (#3892) : LDB 17 l.29-32', () => {
     expect(H.fate).toBe(avant.fate - 1);
     expect(hasCondition(H, COND.inconscient)).toBe(true);
     expect(H.dead).toBeFalsy();
+    expect(H).not.toHaveProperty('deces');
     expect(H.outOfRencontre).toBeFalsy();
     expect(H.exitReason).toBeUndefined();
     expect(s.journal.map((e) => texteDe(e))).toContain(tr('cs.fateFlee', { name: nomDe(H) }));
   });
 
-  it('accepter le sort (l.29) : mort, le Destin intact', () => {
-    const { banc, H, avant } = coupLetalHorsBataille();
+  it('accepter le sort (l.29) : cause du décès conservée, le Destin intact', () => {
+    const { banc, H, assaillantId, avant } = coupLetalHorsBataille();
     const groupe = banc.getState().party;
     banc.getState().fenetreChoisir('destin', 'issue', 'accepter');
     const s = banc.getState();
@@ -65,6 +68,9 @@ describe('Destin sacrifié hors bataille (#3892) : LDB 17 l.29-32', () => {
     expect(s.pendingFateSave).toBeNull();
     expect(H.fate).toBe(avant.fate);
     expect(H.dead).toBe(true);
+    expect(s.party.find((h) => h.id === H.id)).toMatchObject({
+      deces: { genre: 'coup', assaillantId },
+    });
     expect(H.outOfRencontre).toBeFalsy();
     expect(s.journal.map((e) => texteDe(e))).toContain(tr('cs.succumb', { name: nomDe(H) }));
   });

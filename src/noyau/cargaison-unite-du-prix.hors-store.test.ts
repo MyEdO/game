@@ -15,16 +15,28 @@ import { devisDAchatDeCargaison } from './landMarketFlow';
 import { devisDAchatEnPort } from './portFlow';
 import { CAMPAIGN_VESSEL_CARRIER_ID } from './carriers';
 import { composerLeJeu } from '../hote/catalogue';
+import { withBourseMoney } from '../engine/bourse';
+import { PA_PER_CO, fromBrass, toBrass } from '../engine/money';
+import { landDumpingPct, sellOfferPct } from '../engine/landCargo';
+import { dumpingPricePct, offerPricePct } from '../engine/seaVoyage';
+import { t } from '../i18n';
+import { FORMULES_DES_MARCHES } from './cargaison';
+import { acheterAuMarche } from './cargaison.testkit';
+import { draineCascade } from './cascade.testkit';
+import { bulkCarriers } from './carriers';
+import { partyMoneyTotal } from './bourseFlow';
+import { emptyNarratif } from './monde/campaignNarratif';
+import { marcheEnVue } from './marcheEnVue';
 
 const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({}), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
 
-function partie(carte: WorldMap, etat: Partial<EtatDeJeu>): Partie {
+function partie(carte: WorldMap, etat: Partial<EtatDeJeu>, desFixes = false): Partie {
   return creerPartie({
     ...etatInitialDuJeu(),
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), worldMap: carte, lieu: 'A', gameTime: 8 * 60,
     scene: { ...emptyScene('lieu-a', 2, 2), label: 'Lieu', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     ...etat,
-  }, entrees);
+  }, { ...entrees, desFixes });
 }
 
 /** Le prix du LIVRE de la cargaison à la saison de la partie (colonne saisonnière, hors prix à dés). */
@@ -32,6 +44,48 @@ function prixDuLivre(p: Partie, cargoId: string): number {
   const prix = (findCargoById(cargoId) as CargoDef).price;
   if ('dice' in prix) throw new Error(`${cargoId} : prix à dés`);
   return prix[currentSeason(p.etat().gameTime)];
+}
+
+function marcheDeRecolte(voie: 'terre' | 'mer', regionConnue: boolean) {
+  const mer = voie === 'mer';
+  const fenetre = mer ? 'port' : 'marcheDeTerre';
+  const porteur = mer ? CAMPAIGN_VESSEL_CARRIER_ID : 'convoi';
+  const aliment = mer ? 'cereales' : 'vivres';
+  const nonAliment = mer ? 'sel' : 'metal';
+  const offreDe = (cargoId: string) => {
+    const cargo = findCargoById(cargoId)!;
+    if ('dice' in cargo.price) throw new Error(cargoId);
+    return { cargoId, label: cargo.label, enc: 10, basePrice: cargo.price[currentSeason(8 * 60)] / (mer ? 1 : 10) };
+  };
+  const offre = offreDe(aliment);
+  const autreOffre = offreDe(nonAliment);
+  const land = { taille: 4, richesse: 3, produits: ['commerce-terre', 'vivres', 'metal'] };
+  const maritime = { taille: 4, richesse: 4, production: ['commerce-mer', 'cereales', 'sel'] };
+  const ancre = emptyScene('lieu-a', 2, 2);
+  const tactique = emptyScene('ancienne-scene', 2, 2);
+  const carte: WorldMap = {
+    id: 'm', label: 'Carte', routes: [],
+    places: [{ id: 'A', label: 'Marché', pos: { x: 0, y: 0 }, scene: { id: ancre.id }, taille: 4 }],
+  };
+  const pnj = tousLesHerosDeScenario(idsDeTest)[0];
+  const h = withBourseMoney(pnj, fromBrass(1_000 * PA_PER_CO), idsDeTest);
+  const reserve = { uid: 'reserve', cargoId: aliment, enc: 10, basePriceGold: offre.basePrice };
+  const p = partie(carte, {
+    party: [h], scene: tactique,
+    campaignDoc: {
+      scenes: [ancre, tactique], startSceneId: tactique.id, narratif: emptyNarratif(), projet: null, worldMap: carte,
+      regions: { reikland: ['Reikland', [regionConnue ? ancre.id : tactique.id]], ...(regionConnue ? { autre: ['Autre', [tactique.id]] } : {}) },
+    },
+    modificateursDuMarcheDIntermede: [{ source: 'mauvaise-recolte', region: 'reikland', prixDesAlimentsPct: 100 }],
+    ...(mer ? {
+      vessel: { uid: 'navire', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, escale: 'A', cargo: [reserve] },
+      port: { placeId: 'A', label: 'Marché', port: maritime, offers: [offre, autreOffre].map((o) => ({ ...o, surplus: false })) },
+    } : {
+      possessions: [{ uid: porteur, ownerId: h.id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-le-groupe' }, items: [], cargo: [reserve] }],
+      landMarket: { placeId: 'A', label: 'Marché', market: land, offers: [offre, autreOffre].map((o) => ({ ...o, wine: false })) },
+    }),
+  }, true);
+  return { p, fenetre, porteur, offre, autreOffre, reserve, land, maritime } as const;
 }
 
 describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
@@ -69,6 +123,70 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
         const P = prixDuLivre(p, o.cargoId);
         expect(devisDAchatEnPort(p.etat(), CAMPAIGN_VESSEL_CARRIER_ID, o.cargoId, 10).estimationGold, `${o.cargoId} à ${P} CO l’Enc`).toBe(Math.round(10 * P));
       }
+    } finally {
+      p.fermer();
+    }
+  });
+
+  it.each(['terre', 'mer'] as const)('%s : la récolte tarife localement achat, vente et bradage sans changer la base du lot', (voie) => {
+    const { p, fenetre, porteur, offre, reserve, land, maritime } = marcheDeRecolte(voie, true);
+    try {
+      const formule = FORMULES_DES_MARCHES[fenetre];
+      const bourse = () => toBrass(partyMoneyTotal(p.etat));
+      const lots = () => bulkCarriers(p.etat()).find((c) => c.id === porteur)!.cargo;
+      const base = (voie === 'mer' ? 10 : 1) * prixDuLivre(p, offre.cargoId);
+      const devis = formule.devis(p.etat(), porteur, offre.cargoId, 10);
+      expect(devis.refus).toBeNull();
+      expect(devis.estimationGold).toBe(2 * base);
+      const avant = bourse();
+      expect(acheterAuMarche(p.etat, fenetre, porteur, offre.cargoId, 10)).toBeNull();
+      draineCascade(p.etat, 30, undefined, () => 'acheter');
+      expect(bourse()).toBe(avant - 2 * base * PA_PER_CO);
+      const lot = lots().find((l) => l.uid !== reserve.uid)!;
+      expect(lot.basePriceGold).toBe(offre.basePrice);
+      expect(toBrass(marcheEnVue(p.etat())!.cargaison.find((c) => c.id === porteur)!.lots.find((l) => l.uid === lot.uid)!.prixParEnc))
+        .toBe(toBrass(fromBrass(offre.basePrice * PA_PER_CO)));
+
+      const pctVente = voie === 'mer' ? offerPricePct(maritime, offre.cargoId) : sellOfferPct(land);
+      const coVente = 2 * base * pctVente / 100;
+      const produit = voie === 'mer' ? Math.round(coVente) * PA_PER_CO : Math.round(coVente * PA_PER_CO);
+      p.envoyer({ type: 'fenetreChoisir', args: [fenetre, 'vendre', lot.uid] });
+      draineCascade(p.etat, 30, (e) => ['acheteurAuPort', 'acheteurATerre'].includes(e.kind) ? 1 : undefined, () => 'conclure');
+      for (const e of p.relever().evenements) if (e.type === 'programme') p.reprendre(e.jeton);
+      draineCascade(p.etat, 30, undefined, () => 'conclure');
+      expect(bourse()).toBe(avant - 2 * base * PA_PER_CO + produit);
+      expect(lots()).toEqual([reserve]);
+
+      const pctBradage = voie === 'mer' ? dumpingPricePct(maritime, offre.cargoId)! : landDumpingPct(land)!;
+      const coBradage = 2 * base * pctBradage / 100;
+      const bradage = voie === 'mer' ? Math.round(coBradage) * PA_PER_CO : Math.round(coBradage * PA_PER_CO);
+      const avantBradage = bourse();
+      p.envoyer({ type: 'fenetreChoisir', args: [fenetre, 'jeter', reserve.uid] });
+      expect(bourse()).toBe(avantBradage + bradage);
+      expect(lots()).toEqual([]);
+    } finally {
+      p.fermer();
+    }
+  });
+
+  it.each(['terre', 'mer'] as const)('%s : la région inconnue bloque seulement les cargaisons alimentaires', (voie) => {
+    const { p, fenetre, porteur, offre, autreOffre, reserve } = marcheDeRecolte(voie, false);
+    try {
+      const raison = t('if.prixDesAlimentsRegionInconnue');
+      const formule = FORMULES_DES_MARCHES[fenetre];
+      const avant = toBrass(partyMoneyTotal(p.etat));
+      const lot = marcheEnVue(p.etat())!.cargaison.find((c) => c.id === porteur)!.lots[0];
+      expect(lot.vendre.refus).toBe(raison);
+      expect(lot.brader.refus).toBe(raison);
+      expect(acheterAuMarche(p.etat, fenetre, porteur, offre.cargoId, 10)).toBe(raison);
+      p.envoyer({ type: 'fenetreChoisir', args: [fenetre, 'vendre', reserve.uid] });
+      p.envoyer({ type: 'fenetreChoisir', args: [fenetre, 'jeter', reserve.uid] });
+      expect(p.etat().pendingCascade).toBeNull();
+      expect(bulkCarriers(p.etat()).find((c) => c.id === porteur)!.cargo).toEqual([reserve]);
+      expect(toBrass(partyMoneyTotal(p.etat))).toBe(avant);
+      const devis = formule.devis(p.etat(), porteur, autreOffre.cargoId, 10);
+      expect(devis.refus).toBeNull();
+      expect(devis.estimationGold).toBe(autreOffre.basePrice * 10);
     } finally {
       p.fermer();
     }

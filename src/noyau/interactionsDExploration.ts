@@ -1,7 +1,17 @@
 /** Interactions d'exploration : offres d'un décor ou d'un PNJ (`actionsDe`), leur exécuteur unique,
  *  l'assise et la fouille de pièce (#1687). */
 import { ligneDeTexte } from '../engine/journal';
-import { type ActionOfferte, type CapaciteId, cleActionJouee, actionsDe, actionsAuthorees, estCapacite, estUtilisable, objetDuSol } from './monde/usable';
+import {
+  actionsAuthorees,
+  actionsDe,
+  CAPACITES,
+  cleActionJouee,
+  estCapacite,
+  estUtilisable,
+  objetDuSol,
+  type ActionOfferte,
+  type CapaciteId,
+} from './monde/usable';
 import { ramasserHorsCombat } from './objetsAuSol';
 import { type SceneEntity, Scene, dialoguesDeLaScene } from './monde/scene';
 import { ouvrirDialogue } from './dialogue';
@@ -25,6 +35,7 @@ import { TIME_COST } from '../engine/timeCost';
 import { refuserGeste } from './refusVisible';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
+import { fenetreDuJeu } from './combatAuto';
 import { porteurDExploration } from './gesteDArete';
 import { marcherLeChemin } from './marcheDuGroupe';
 import { roomFocusAt } from './monde/rooms';
@@ -74,16 +85,25 @@ export function porteDOffre(scene: Scene, ent: SceneEntity, origine: ActionOffer
   return { ok: false, reason: t('seating.occupied') };
 }
 
+const estLoffreDeCommerce = (offre: ActionOfferte | undefined): boolean =>
+  offre?.origine === 'capacite' && estCapacite(offre.id) && CAPACITES[offre.id].pendantLesAchatsDInterlude === true;
+
 /** Pourquoi l'offre `actionId` de l'entité `entityId` ne se joue pas (`jouerAction`), dans l'ordre : une fenêtre tient
  *  la main, le combat, l'offre absente (hors des offres d'`actionsDe`, d'une entité en embuscade, ou pendant un dialogue),
  *  hors de portée (`aPorteeDe`, sauf l'assise, mesurée à l'abord de sa place), puis le refus d'ouverture du Flow que
  *  l'action authorée joue (`refusDOuvrirLeFlow`) ; `null` : elle se joue. Verdict UNIQUE du verbe et de son offre
  *  (`offresDExploration`). PUR. */
 function refusDeJouerAction(s: Jeu, entityId: string, actionId: string): string | null {
-  if (surfaceTientLaMain(s)) return t('jouerAction.refus.mainTenue');
-  if (s.battle || s.mode !== 'exploration') return t('jouerAction.refus.enCombat');
   const ent = s.scene?.entities.find((e) => e.id === entityId);
   const offre = s.scene && ent && !s.dialogue && !enEmbuscade(ent) ? actionsDe(s.scene, ent, s).find((o) => o.id === actionId) : undefined;
+  const achatDInterlude = s.interlude?.phase === 'achats' && !s.travelPlan
+    && fenetreDuJeu(s)?.cle === 'interlude' && estLoffreDeCommerce(offre) && ent && entiteConnue(s, ent);
+  if (surfaceTientLaMain(s) && !achatDInterlude) return t('jouerAction.refus.mainTenue');
+  if (s.battle || s.mode !== 'exploration') return t('jouerAction.refus.enCombat');
+  if (achatDInterlude) {
+    const refus = refusDeDecisionDeGroupe(s);
+    if (refus) return refus;
+  }
   if (!ent || !offre) return t('jouerAction.refus.offreAbsente', { action: actionId });
   if (offre.origine !== 'assise' && !aPorteeDe(s.partyPos, ent)) return t('jouerAction.refus.horsDePortee', { action: offre.label });
   const action = offre.origine === 'authoree' ? ent.usable?.actions?.find((a) => a.id === actionId) : undefined;
@@ -103,23 +123,39 @@ interface OffresDExplorationParPorteur {
   offres: OffreDExploration[];
 }
 
-/** Les offres d'exploration du champ : un porteur par entité qui offre quelque chose (`actionsDe`) à portée du groupe
- *  (`aPorteeDe`, la portée de `jouerAction`), hors embuscade ; aucune pendant un dialogue. Le porteur d'une entité que
- *  le groupe ne connaît pas (`entiteConnue`) porte le nom neutre `vision.horsDeVue`. */
-export function offresDExploration(s: Jeu): OffresDExplorationParPorteur[] {
+/** Les porteurs et offres à portée du groupe, hors embuscade et dialogue. */
+function decouverteDesOffres(s: Jeu) {
   const { scene } = s;
   if (!scene || s.dialogue) return [];
-  const porteurs: OffresDExplorationParPorteur[] = [];
-  for (const ent of scene.entities) {
-    if (enEmbuscade(ent) || !aPorteeDe(s.partyPos, ent)) continue;
-    const offres = actionsDe(scene, ent, s).map((o) => {
+  return scene.entities.flatMap((ent) => {
+    if (enEmbuscade(ent) || !aPorteeDe(s.partyPos, ent)) return [];
+    const offres = actionsDe(scene, ent, s);
+    if (!offres.length) return [];
+    const connu = entiteConnue(s, ent);
+    const nom = connu ? nomDEntite(ent, presetDuNarratif(s.campaignNarratif)) : t('vision.horsDeVue');
+    return [{ scene, ent, offres, connu, nom }];
+  });
+}
+
+/** Les offres d'exploration du champ et ce qui ferme leur jeu. */
+export function offresDExploration(s: Jeu): OffresDExplorationParPorteur[] {
+  return decouverteDesOffres(s).map(({ scene, ent, offres, nom }) => ({
+    porteurId: ent.id,
+    porteurLabel: nom,
+    offres: offres.map((o) => {
       const refus = refusDeJouerAction(s, ent.id, o.id);
       return { ...o, gate: refus ? { ok: false as const, reason: refus } : porteDOffre(scene, ent, o.origine) };
-    });
-    const porteurLabel = entiteConnue(s, ent) ? nomDEntite(ent, presetDuNarratif(s.campaignNarratif)) : t('vision.horsDeVue');
-    if (offres.length) porteurs.push({ porteurId: ent.id, porteurLabel, offres });
-  }
-  return porteurs;
+    }),
+  }));
+}
+
+/** Les capacités de commerce des PNJ visibles, par la même découverte que leurs offres ordinaires. */
+export function offresDeCommerceDeScene(s: Jeu): { id: string; libelle: string; actionId: string }[] {
+  if (s.battle || s.mode !== 'exploration' || s.travelPlan) return [];
+  return decouverteDesOffres(s).flatMap(({ ent, offres, connu, nom }) => {
+    const commerce = connu ? offres.find(estLoffreDeCommerce) : undefined;
+    return commerce ? [{ id: ent.id, libelle: nom ?? commerce.label, actionId: commerce.id }] : [];
+  });
 }
 
 /**

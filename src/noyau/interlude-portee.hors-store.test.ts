@@ -7,41 +7,44 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { blocageDeRevenus, devisDeDepot, revenusDeLaPeriode } from './verdictsDInterlude';
 import type { BankDeposit } from './interludeFlow';
-import { pratiquer } from './interlude.testkit';
+import { jetSansEffet, pratiquer } from './interlude.testkit';
+import { fortuneMax } from '../engine/talentEffects';
 import { texteDe } from '../engine/journal.testkit';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 const ALTDORF = { id: 'w', label: 'Monde', places: [{ id: 'altdorf', label: 'Altdorf', pos: { x: 0, y: 0 }, scene: SCENE.id }], routes: [] };
 
-/** Dés d'Événement choisis dans la donnée (`interludeEvents.json`). */
+/** Dés d'Événement choisis dans la donnée (Tableau des Événements, `tables.json`). */
 const DE = {
-  sansEffet: 1, repression: 19, prevot: 22, fausseMonnaie: 26, profits: 30, averti: 34, festivites: 37,
+  sansEffet: jetSansEffet('tableau-des-evenements'), repression: 19, prevot: 22, fausseMonnaie: 26, profits: 30, averti: 34, festivites: 37,
   mauvaiseRecolte: 49, complications: 57, nouvelleLune: 64, vieillesDettes: 66, opportunite: 68, miseASac: 77,
   emeutes: 80, suspect: 89,
 };
 
 /** A (soldat) tire `deA`, B (carrière `carriereB`) tire `deB` ; dix CO chacun, les dépôts `bank(a, b)`, deux
  *  semaines, séquence dénouée. */
-function tirage(deA: number, carriereB = 'soldat', deB = DE.sansEffet, bank: (a: string, b: string) => BankDeposit[] = () => []): { banc: Banc; a: string; b: string; chance: number[] } {
+function tirage(deA: number, carriereB = 'soldat', deB = DE.sansEffet, bank: (a: string, b: string) => BankDeposit[] = () => []): { banc: Banc; a: string; b: string; chance: number[]; maxima: number[] } {
   const party = [
     withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 }), { gold: 10, silver: 0, brass: 0 }, idsDeTest),
     withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: carriereB, label: 'B', seed: 2 }), { gold: 10, silver: 0, brass: 0 }, idsDeTest),
   ];
   const chance = party.map((h) => h.fortune ?? 0);
+  const maxima = party.map((h) => fortuneMax(h));
   const banc = ouvrirLeBanc({ graine: 3, desFixes: true, etat: { party, scene: SCENE, worldMap: ALTDORF as never, bank: bank(party[0].id, party[1].id) } });
   banc.actions.ouvrirLInterlude(2);
-  for (const de of [deA, deB]) avanceEtapeCascade(banc.getState, () => de);
-  avanceEtapeCascade(banc.getState); // dénouement de groupe
+  // Une ligne à choix (Complications monstrueuses) est ignorée : son refus est ce que ces sondes mesurent.
+  const des: Record<string, number> = { [`interlude-event-${party[0].id}`]: deA, [`interlude-event-${party[1].id}`]: deB };
+  draineEtapes(banc.getState, 20, (e) => (e.table && !e.table.result ? des[e.id] : undefined), () => 'non');
   expect(banc.getState().interlude?.phase, 'témoin : le tirage est dénoué').toBe('activities');
   const [a, b] = banc.getState().party.map((h) => h.id);
-  return { banc, a, b, chance };
+  return { banc, a, b, chance, maxima };
 }
 
 /** Le gain de Revenus réussis du batelier B, graine 42, sans Événement (`revenusDeB(DE.sansEffet, 'batelier')`). */
@@ -87,9 +90,9 @@ describe('Événements de GROUPE tirés par A : ils valent pour B', () => {
     expect(blocageDeRevenus(banc.getState(), b)).toBe('B ne peut pas entreprendre Revenus (événement : Mauvaise récolte).');
   });
 
-  it('Complications monstrueuses : B, quelle que soit sa Classe, ne peut pas entreprendre Revenus (LDB 22 l.72)', () => {
+  it('Complications monstrueuses ignorée : B, quelle que soit sa Classe, ne peut pas entreprendre Revenus (LDB 22 l.72)', () => {
     const { banc, b } = tirage(DE.complications);
-    expect(blocageDeRevenus(banc.getState(), b)).toBe('B ne peut pas entreprendre Revenus (événement : Complications monstrueuses).');
+    expect(blocageDeRevenus(banc.getState(), b)).toMatch(/^B ne peut pas entreprendre Revenus /);
   });
 
   it('Nouvelle lune : le roublard B gagne 20 % de plus (LDB 22 l.83)', () => {
@@ -105,6 +108,7 @@ describe('Événements de GROUPE tirés par A : ils valent pour B', () => {
   it('Émeutes : le Courtisan B ne peut pas entreprendre Revenus, et le dépôt investi déjà en banque vérifie sa faillite (LDB 22 l.111)', () => {
     const { banc, b } = tirage(DE.emeutes, 'artiste', DE.sansEffet, (_a, b) => [{ uid: 'depot-b', heroId: b, kind: 'investir', brass: 500, rate: 10 }]);
     expect(blocageDeRevenus(banc.getState(), b)).toBe('B ne peut pas entreprendre Revenus (événement : Émeutes).');
+    avanceEtapeCascade(banc.getState, () => 50); // le d100 de faillite, par la porte des jets
     expect(banc.getState().journal.filter((l) => texteDe(l).startsWith('Vérification de faillite') || texteDe(l).includes('la banque a fait faillite')), 'la vérification de faillite est dite au dénouement').toHaveLength(1);
   });
 
@@ -126,9 +130,10 @@ describe('Événements INDIVIDUELS tirés par A : B n’en subit rien', () => {
     expect([restantes(banc, a), restantes(banc, b)]).toEqual([1, 2]);
   });
 
-  it('Un homme averti en vaut deux : seul A gagne un Point de Chance (LDB 22 l.48)', () => {
-    const { banc, chance } = tirage(DE.averti);
-    expect(banc.getState().party.map((h) => h.fortune ?? 0)).toEqual([chance[0] + 1, chance[1]]);
+  it('Un homme averti en vaut deux : seul A gagne +1 au maximum de Chance, pour la prochaine aventure (LDB 22 l.48)', () => {
+    const { banc, chance, maxima } = tirage(DE.averti);
+    expect(banc.getState().party.map((h) => h.fortune ?? 0), 'la Chance courante ne bouge pas').toEqual(chance);
+    expect(banc.getState().party.map((h) => fortuneMax(h))).toEqual([maxima[0] + 1, maxima[1]]);
   });
 
   it('Mise à sac : seule la planque de A est dévalisée (LDB 22 l.107)', () => {

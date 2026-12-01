@@ -18,13 +18,15 @@ const heros = (suite: Suite, nom: string): Entite => suite.vue.zones['fenetre.co
 const parLibelle = (e: Entite) => Object.fromEntries(e.elements.map((x: Element) => [(x as Bouton).libelle, x]));
 const valeur = (c: Element, libelle: string): Bouton => (c as Choix).valeurs.find((v) => v.libelle === libelle)!;
 const SIGMUND = 'Soldat';
+/** Le renoncement d'une rangée à choix, qui ne prend jamais le focus (`CONTRAT.md`, « une rangée de choix n'en prenant pas »). */
+const renoncer = (suite: Suite): Bouton => (suite.vue.zones['fenetre.reglages'].find((e): e is Choix => e.type === 'choix')!).valeurs.find((v) => v.id.endsWith('/"non"'))!;
 
 describe('l’interlude par le pont', () => {
   it('chaque héros compose son Activité, fermée par sa raison, et la pratique ; son jet tient la main, puis l’interlude revient', { timeout: 120_000 }, () => {
     let suite = drainer(appel, appel('demarrer', { scenario: 'bataille-de-masse', graine: 7 })).suite;
     for (let pas = 0; suite.vue.disposition !== 'interlude'; pas++) {
-      expect(pas, 'les dés d’Événement tombent').toBeLessThan(12);
-      suite = jouer(focus(suite));
+      expect(pas, 'les dés d’Événement tombent, la rangée à choix renoncée').toBeLessThan(12);
+      suite = jouer(enFocus(suite.vue) ?? renoncer(suite));
     }
     expect(suite.vue.zones['fenetre.corps'][0], 'la durée de l’interlude').toMatchObject({ id: 'repit/semaines', texte: '3 semaines de répit' });
     const sigmund = heros(suite, SIGMUND);

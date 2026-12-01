@@ -76,7 +76,9 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
     repli: () => {
       get().denouerLeVol('defaite'); // combat perdu = le convoi est pillé (vol-terrestre-defaite-pct, #327)
       const heal = (c: import('../engine/types').Combatant): import('../engine/types').Combatant => {
-        const soigne = { ...c, wounds: { ...c.wounds, current: c.wounds.max }, criticalWounds: 0, dead: false, outOfRencontre: false };
+        const soigne = {
+          ...c, wounds: { ...c.wounds, current: c.wounds.max }, criticalWounds: 0, dead: false, deces: undefined, outOfRencontre: false,
+        };
         purgerEtats(soigne, () => true, []);
         return soigne;
       };

@@ -13,17 +13,18 @@ import type { Combatant } from '../engine/types';
 import { bankPayout, orderCatalog, type GenreDeDepot } from '../engine/activities';
 import { bourseOf } from '../engine/bourse';
 import { formatMoney, fromBrass, PA_PER_SC, toBrass, type Money } from '../engine/money';
-import { interludeEventFor } from '../data/interludeEvents';
-import { interludeCatalog, type BankDeposit } from './interludeFlow';
+import { echoppesDInterlude, interludeCatalog, type BankDeposit } from './interludeFlow';
 import { refusDePrepaDeBataille } from './massBattleFlow';
 import {
-  devisDeDepot, refusDAcquitterUneFaveur, refusDActivite, refusDeCommande, refusDeRetrait,
+  devisDeDepot, evenementDuJet, inventionPlanifiee, prixDeLaCommande, refusDAcquitterUneFaveur, refusDActivite, refusDeCommande, refusDeRetrait, tableDuHeros,
 } from './verdictsDInterlude';
 import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre, type CoutDeLaValeur } from './choixDeFenetre';
 import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
 import { fenetreDuJeu } from './combatAuto';
+import { refusDeDecisionDeGroupe } from './netOwnership';
 import { libelleDuChoix } from './libelles';
 import { garanti } from '../lib/garanti';
+import { findTrappingById } from '../data';
 import { t } from '../i18n';
 import { nomEnVue } from './visionDuGroupe';
 import type { PlayerText } from '../i18n/playerText';
@@ -62,8 +63,12 @@ export interface HerosDInterlude {
   composition: ChoixDInterlude[]; pratiquer: GesteDInterlude | null; activites: ActiviteEnVue[]; depot: DepotAFaire;
 }
 
-/** L'interlude ouvert : sa durée en semaines, ses héros, ses dépôts en banque. */
-export interface InterludeEnVue { semaines: number; heros: HerosDInterlude[]; depots: DepotEnVue[] }
+/** L'interlude ouvert : sa durée en semaines, l'événement régional (`null` sans table régionale ou tant que son dé n'est
+ *  pas tombé), les échoppes du lieu à la phase des achats, ses héros, ses dépôts en banque. */
+export interface InterludeEnVue {
+  semaines: number; regional: { id: string; nom: string } | null;
+  achats: (GesteDInterlude & { id: string })[] | null; heros: HerosDInterlude[]; depots: DepotEnVue[];
+}
 
 type Etat = Pick<Jeu, 'interlude' | 'party' | 'bank' | 'lieu' | 'massBattle' | 'favors'>;
 
@@ -91,19 +96,22 @@ function compositionDuHeros(s: Jeu, h: Combatant): Pick<HerosDInterlude, 'compos
   };
 }
 
-/** Les Activités de `h` que joue leur verbe : Commande, Faveurs dues, puis la préparation de bataille de ce lieu. */
+/** Les Activités de `h` que joue leur verbe : Commande (l'invention planifiée d'abord, CRB 048 l.170), Faveurs dues, puis la préparation de bataille de ce lieu. */
 function activitesDuHeros(s: Etat, h: Combatant): ActiviteEnVue[] {
   const ferme = refusDActivite(s, h.id);
   const parCible = (id: string, libelle: string, gestes: GesteDInterlude[]): ActiviteEnVue => ({ id, libelle, refus: gestes.length ? ferme : ferme ?? t('interlude.sansCible'), cible: true, gestes });
-  const favors = (s.favors ?? []).filter((f) => f.heroId === h.id);
+  const favors = (s.favors ?? []).filter((f) => f.heroId === h.id && f.sens === 'due');
+  const invention = inventionPlanifiee(h)?.resultat;
+  const inventee = invention ? garanti(findTrappingById(invention), invention, 'invention planifiée') : undefined;
+  const aCommander = [...(inventee ? [{ id: inventee.id, label: inventee.label, priceBrass: prixDeLaCommande(h, inventee) }] : []), ...orderCatalog().filter((o) => o.id !== invention)];
   return [
-    parCible('order', t('interlude.commande'), orderCatalog().map((o) => ({
+    parCible('order', t('interlude.commande'), aCommander.map((o) => ({
       libelle: o.label, cout: { prix: fromBrass(o.priceBrass) }, geste: { verbe: 'commanderLObjet', args: [h.id, o.id] }, refus: refusDeCommande(s, h.id, o.id),
     }))),
     ...(favors.length ? [parCible('faveur', t('interlude.faveur'), favors.map((f) => ({
       libelle: f.owedTo, cout: null, geste: { verbe: 'solderLaFaveur', args: [h.id, f.id] }, refus: refusDAcquitterUneFaveur(s, h.id, f.id),
     })))] : []),
-    ...interludeCatalog(s).filter((d) => d.contexts.includes('bataille')).map((def): ActiviteEnVue => {
+    ...interludeCatalog(s, h).filter((d) => d.contexts.includes('bataille')).map((def): ActiviteEnVue => {
       const refus = ferme ?? refusDePrepaDeBataille(garanti(s.massBattle, def.id, 'bataille à préparer'), h, def);
       return { id: def.id, libelle: def.label, refus, cible: false, gestes: [{ libelle: def.label, cout: null, geste: { verbe: 'menerLActionDeBataille', args: [h.id, def.id] }, refus }] };
     }),
@@ -143,10 +151,10 @@ export function libelleDuDepot(d: DepotEnVue): string {
     : t(`interlude.depot.${d.genre}`, { heros, montant });
 }
 
-/** L'Événement de la période que tire le dé `jet`. LDB 22 l.5 */
-const evenementDe = (jet: number): { id: string; nom: string } => {
-  const e = interludeEventFor(jet);
-  return { id: e.id, nom: e.label };
+/** L'événement que tire le dé `jet` sur la table d'intermède `tableId`. LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
+const evenementDe = (tableId: string, jet: number): { id: string; nom: string } => {
+  const { id, label } = evenementDuJet(tableId, jet);
+  return { id, nom: label };
 };
 
 /** L'interlude qui tient la main (`fenetreDuJeu`) ; `null` hors interlude, ou quand une autre fenêtre tient la main (le
@@ -156,10 +164,14 @@ export function interludeEnVue(s: Jeu): InterludeEnVue | null {
   if (!itl || fenetreDuJeu(s)?.cle !== 'interlude') return null;
   return {
     semaines: itl.weeks,
+    regional: itl.regional?.roll == null ? null : evenementDe(itl.regional.tableId, itl.regional.roll),
+    achats: itl.phase === 'achats' ? echoppesDInterlude(s).map((echoppe) => ({
+      ...echoppe, cout: null, refus: refusDeDecisionDeGroupe(s) ?? echoppe.refus,
+    })) : null,
     heros: s.party.filter((h) => !h.dead && itl.perHero[h.id]).map((h) => {
       const st = itl.perHero[h.id];
       return {
-        id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left, recues: st.granted, px: h.xp ?? 0, bourse: bourseOf(h), evenement: st.eventRoll == null ? null : evenementDe(st.eventRoll),
+        id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left, recues: st.granted, px: h.xp ?? 0, bourse: bourseOf(h), evenement: st.eventRoll == null ? null : evenementDe(tableDuHeros(h), st.eventRoll),
         ...compositionDuHeros(s, h), activites: activitesDuHeros(s, h), depot: depotDuHeros(s, h),
       };
     }),

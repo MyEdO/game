@@ -78,7 +78,7 @@ function traiterLAgonie(c: Combatant): EntreeDuJournal[] {
   const { died, log } = bleedDeathRoll(c, battleRng());
   const lignes = died ? log : [...log, ...tickDeath(c)];
   if (!died && !inDeathCondition(c)) return lignes;
-  const nom = fateSaveOrDie(c) ? 'upkeep.fateSaved' : 'upkeep.succumb';
+  const nom = fateSaveOrDie(c, { genre: died ? 'hemorragie' : 'agonie' }) ? 'upkeep.fateSaved' : 'upkeep.succumb';
   return [...lignes, ligneDeTexte(t(nom, { name: nomDe(c) }))];
 }
 

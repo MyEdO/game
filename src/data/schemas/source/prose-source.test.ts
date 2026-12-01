@@ -186,7 +186,9 @@ describe('plugin `wfrp:prose-source` — projets de campagne LIVRÉS (#680)', ()
   it('serveur Vite RÉEL : le preset d’un projet sort avec la prose de son adresse, à l’octet du `Source/`', async () => {
     const racine = mkdtempSync(join(tmpdir(), 'prose-vite-'));
     const rel = 'projets/un-jeu/un-jeu-projet.json';
-    const ref = ACTIVITIES.find((a) => a.descRef)!.descRef!;
+    // Une adresse dont la prose est un passage CONTIGU du livre (une table se matérialise normalisée) : le contrat lu ici.
+    const ref = ACTIVITIES.flatMap((a) => (a.descRef ? [a.descRef] : []))
+      .find((r) => readFileSync(cheminDuDepot(cheminChapitre(r.book, r.ch)), 'utf8').includes((resoudreProse({ descRef: r }) as { md: string }).md))!;
     const [pnj, ...autres] = paquetDeTest.narratif.presetsPnj;
     const doc = { ...paquetDeTest, narratif: { ...paquetDeTest.narratif, presetsPnj: [{ ...pnj, profil: { ...pnj.profil, descRef: ref } }, ...autres] } };
     mkdirSync(join(racine, dirname(rel)), { recursive: true });

@@ -214,13 +214,31 @@ function elementsDeLAdresse(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur
 /** Le plus long passage qu'une adresse de prose montre, en caractères (`coupeAuMot`). */
 const LONGUEUR_DU_PASSAGE = 240;
 
-/** Les éléments du champ record `f` dont les clés sont posées (`clesPosees`), de valeur `valeur`, au chemin `ici`,
- *  « Retirer » `retirer` : présent, son libellé, chacune de ses entrées (`champsDuRecord`), comme les champs d'un objet,
- *  et « Retirer » ; absent, « Ajouter », qui le pose vide (`valeurNeuveDe`), si une clé lui est offerte. */
+/** Les éléments du champ record `f` dont les clés sont posées (`clesPosees`), de valeur `valeur`, au chemin `ici`. */
 function elementsDuRecord(ecrivain: EcrivainDuFormulaire, f: FieldDesc, valeur: unknown, ici: Segment[], retirer: Bouton[]): ElementDuFormulaire[] {
   const id = `valeur/${ici.join('/')}`;
-  if (estObjet(valeur)) return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champsDuRecord(f, valeur, ici), valeur, ici), ...retirer];
-  return champsDuRecord(f, {}, ici).length ? [bouton(`${id}/ajouter`, t('ecran.formulaire.valeur.ajouter', { libelle: f.label }), ecrire(ecrivain, ici, valeurNeuveDe(f.noeud)))] : [];
+  const libelleAjout = t('ecran.formulaire.valeur.ajouter', { libelle: f.label });
+  if (!estObjet(valeur)) return champsDuRecord(f, {}, ici).length ? [bouton(`${id}/ajouter`, libelleAjout, ecrire(ecrivain, ici, valeurNeuveDe(f.noeud)))] : [];
+  const champs = champsDuRecord(f, valeur, ici);
+  const noeudDeListe = recordDuNoeud(f.noeud)!.valeur;
+  if (elementDuNoeud(noeudDeListe) === undefined) return [ligne(id, f.label), ...elementsDuFormulaire(ecrivain, champs, valeur, ici), ...retirer];
+
+  const clesPresentes = new Set(Object.keys(valeur));
+  const presents = champs.filter(({ key }) => clesPresentes.has(key));
+  const neuve = valeurNeuveDe(noeudDeListe);
+  const ajouts = champs.flatMap(({ key, label }) => {
+    const chemin = [...ici, key];
+    return clesPresentes.has(key) || !(f.contexte?.ecrivable(chemin, undefined) ?? true)
+      ? [] : [bouton(`${id}/ajouter/${key}`, label, { type: 'valeur', args: [ecrivain.porteur, chemin, neuve] })];
+  });
+  const ajout = ajouts.length ? [choix(`${id}/ajouter`, libelleAjout, ajouts, 'liste')] : [];
+  const elements = elementsDuFormulaire(ecrivain, presents, valeur, ici);
+  const avecRetraits = ariteDuNoeud(noeudDeListe) !== undefined ? elements : presents.reduce((els, champ) => {
+    const chemin = [...ici, champ.key];
+    return champ.nullable && (champ.contexte?.ecrivable(chemin, valeur[champ.key]) ?? true)
+      ? retraitDeclare(ecrivain, els, chemin) : els;
+  }, elements);
+  return [ligne(id, f.label), ...avecRetraits, ...ajout, ...retirer];
 }
 
 /** Les éléments du champ record à clé ouverte `f` (`recordDuNoeud`, sans `clesPosees`), de valeur `valeur`, au chemin

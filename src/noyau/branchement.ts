@@ -11,7 +11,10 @@
 import type { Get, Set } from './flowTypes';
 import { setConditionGainedHook } from '../engine/conditions';
 import { poserLeNommeur } from '../engine/nom';
-import { poserLObservateurDesJets } from '../engine/tests';
+import { poserLObservateurDesJets, poserLeModulateurDesJets, type JetDeTest } from '../engine/tests';
+import { avantageDuTest } from '../engine/reverseToken';
+import type { ReverseQuery } from '../engine/types';
+import { ecrireActeur, porteurParId } from './monde/combatants';
 import { bus, EVT } from './bus';
 import { chargeDuJet } from './jetsEnVue';
 import { nomEnVue } from './visionDuGroupe';
@@ -38,7 +41,25 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   setConditionGainedHook((c, name) => handleConditionGained(get, set, c, name));
   poserLeNommeur((id) => nomEnVue(get(), id));
   poserLObservateurDesJets((jet, r, origine) => bus.emit(EVT.TEST_JETE, chargeDuJet(jet, r, origine)));
+  poserLeModulateurDesJets((jet, roll, cible) => modulerLeJet(get, set, jet, roll, cible));
   setClotureDeCascade((done) => dispatchCascadeDone(get, set, done));
+}
+
+/** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), lus sur l'état : entre deux aventures tant
+ *  qu'un intermède est ouvert, sur l'Activité que le porteur jette ; les jetons à usage unique qui ont servi lui sont
+ *  retirés. CRB 024 l.46-50 */
+function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: number): { roll: number; dr: number } | undefined {
+  if (jet.porteur === null || 'puissance' in jet.teste) return undefined;
+  const s = get();
+  const c = porteurParId(s, jet.porteur);
+  if (!c) return undefined;
+  const pa = s.pendingActivity;
+  const q: ReverseQuery = { ...jet.teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(pa?.heroId === c.id && pa.activityId ? { activite: pa.activityId } : {}) };
+  const m = avantageDuTest(c, q, roll, cible);
+  if (!m) return undefined;
+  const consommes = new Set(m.consommes.map((e) => (c.activeEffects ?? []).indexOf(e)));
+  if (consommes.size) set(ecrireActeur(get(), c.id, (x) => ({ ...x, activeEffects: (x.activeEffects ?? []).filter((_, i) => !consommes.has(i)) })));
+  return { roll: m.roll, dr: m.dr };
 }
 
 /** Retire ce que `brancherLeJeu` a posé. */
@@ -48,6 +69,7 @@ export function debrancherLeJeu(): void {
   setConditionGainedHook(undefined);
   poserLeNommeur(undefined);
   poserLObservateurDesJets(undefined);
+  poserLeModulateurDesJets(undefined);
   setClotureDeCascade(undefined);
 }
 

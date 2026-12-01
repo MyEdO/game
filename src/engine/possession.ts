@@ -18,6 +18,8 @@ import type { ManannMood, MeteoImposeeDuNavire, ModificateurDuNavire } from './s
 import { findVehicleById, findCreatureById, findSiegeEngineById, tailleDuProfil } from '../data';
 import { SIZE_SHIPBOARD_ENC, type SizeCategory } from './size';
 import type { TraitsDesignes } from './statEntry';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 export type PossessionLocation =
   | { kind: 'avec-le-groupe' }
@@ -71,6 +73,7 @@ export type Possession = PossessionCommon &
         mountInjury?: MountInjury; // EDOC 07 Incidents de Monte
         sansCavalier?: true; // LDB 85 l.112, #4804
         learnedTraits?: string[]; // dresse-* appris (LDB 23 → LDB 85)
+        valeursDesTraitsAppris?: Record<string, number>; // LDB 85 l.106 ; CRB 115 l.338
       }
     | {
         // T3 (LDB 75 + AA 09, #453 prérequis)
@@ -148,9 +151,13 @@ export function possessionRideable(p: Possession): boolean {
 
 /** Profil d'une bête-possession tel que le spawn le projette (`creatureToCombatant`, `statblockToCombatant`) : traits
  *  innés et appris, Taille du profil (`livingSize`, `tailleDuProfil`), id de la fiche du bestiaire. PUR. */
-export function profilDeLaBete(p: Possession & { nature: 'bete' }): { traits: TraitsDesignes; size: SizeCategory; creatureId?: string } {
-  const innate = 'id' in p.ref ? (findCreatureById(p.ref.id)?.traits ?? []) : (p.ref.custom.traits ?? []);
-  return { traits: [...innate, ...(p.learnedTraits ?? []).map((id) => ({ id }))], size: livingSize(p.ref), creatureId: 'id' in p.ref ? p.ref.id : undefined };
+export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Catalogue = catalogueDuProcessus()): { traits: TraitsDesignes; size: SizeCategory; creatureId?: string } {
+  const profil = 'id' in p.ref ? entreeDe('creatures', p.ref.id, catalogue) : p.ref.custom;
+  return {
+    traits: [...(profil?.traits ?? []), ...(p.learnedTraits ?? []).map((id) => ({ id }))],
+    size: tailleDuProfil(profil ?? {}),
+    creatureId: 'id' in p.ref ? p.ref.id : undefined,
+  };
 }
 
 /** La bête `p` après qu'a fini `c`, sa projection (`projeterLaBete`) : ses Blessures courantes, absentes au maximum

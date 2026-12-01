@@ -25,6 +25,16 @@ import { recapDe } from './recapLine';
 import type { GenreDEtape } from './tablesPosees';
 import { choiceStep, composeRollLabel, monoStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
+import { findCargoById } from '../engine/cargo';
+import { facteurDuPrixDesAliments, motifDuRefusDuPrixDesAliments } from './opsDIntermede';
+import { regionDuLieu } from './worldMap';
+
+/** LDB 22 l.64 ; CRB 046 l.89 ; MSRC 13 l.127, l.148-160 ; MDG 15 l.335, l.383-399 */
+export function prixDeCargaisonLocale(s: Jeu, placeId: string | undefined, cargoId: string) {
+  if (!findCargoById(cargoId)?.aliment) return { facteur: 1, refus: null };
+  const position = { region: regionDuLieu(s, placeId) };
+  return { facteur: facteurDuPrixDesAliments(s, position), refus: motifDuRefusDuPrixDesAliments(s, position) };
+}
 
 /** L'étape de Marchandage du genre `kind` : le marchandeur `porteur`, soutenu par le groupe, contre l'opposition figée
  *  de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. MSRC 13 l.127, l.158 ; MDG 15 l.335, l.385 ;
@@ -127,9 +137,13 @@ export function etapeDeConclusion(
   opposition?: CascadeStepMeta,
 ): BuiltCascadeStep {
   const porteur = issue.negociateur ?? garanti(meneurDuMonde(s), kind, 'meneur qui conclut la vente');
-  const vente = garanti(decision.refus ? undefined : decision, kind, 'lot de la vente à conclure');
-  const conclure = { key: 'conclure', label: t('cargo.conclure', { prix: formatMoney(vente.prix) }) };
+  const vente = garanti(decision.refus && !decision.applique.length ? undefined : decision, kind, 'lot de la vente à conclure');
   const renoncer = { key: 'renoncer', label: t('cargo.refuserLeMarche') };
+  if (vente.refus) return garanti(choiceStep({
+    id: kind, kind, label: t('cargo.conclusionDeVente'), actorId: porteur.id,
+    outcome: recapDe(vente.applique), options: [renoncer], defaultChoice: renoncer.key, meta: transaction,
+  }), kind, 'vente refusée');
+  const conclure = { key: 'conclure', label: t('cargo.conclure', { prix: formatMoney(vente.prix) }) };
   const meta = { ...transaction, pct: issue.pct, ligne: issue.ligne };
   const marchander = optionMarchander();
   return garanti(choiceStep({

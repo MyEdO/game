@@ -30,6 +30,10 @@ export interface ChampsDesReserves {
   perteDeResilience: 'resilience' | 'fortuneDeBase';
 }
 
+/** Les devoirs du rang, faute de Revenus : redescendre d'un Niveau depuis le Niveau `niveau` ou au-delà, ou, au
+ *  dernier Niveau de la carrière, le Test de gain quand même, dont l'échec coûte un Standing. */
+export type DevoirsDuPouvoir = { type: 'retrogradation'; niveau: number } | { type: 'testDeGain' };
+
 export interface ModeleDeProgression {
   /** Points ajoutés à la valeur par Augmentation. */
   pas: number;
@@ -53,6 +57,13 @@ export interface ModeleDeProgression {
    *  tranche de `parTranche` PX du Talent (`null` : un seul tirage). */
   apprentissage: { test: boolean; premierNiveauSeul: boolean; tuteur: { des: number; faces: number; parTranche: number | null } };
   reserves: ChampsDesReserves;
+  /** L'intermède : `soinComplet`, toutes les Blessures rendues à son ouverture ; `pieceSansRevenus`, sans Revenus, une
+   *  seule pièce de son Échelon remise à la clôture ; `devoirsDuPouvoir`, ce que coûte de négliger les Revenus en haut de
+   *  sa carrière ; `tableDuPersonnage`, l'id de la table d'événements (`tables.json`) tirée pour lui ; `tableRegionale`,
+   *  l'id de la table tirée une fois pour le groupe à l'ouverture, avant les siennes, s'il en est une ; `faveurRompue`, ce que coûte de rompre une Faveur due : un Niveau
+ *  de carrière (sous `faveur-rumeur-se-repand`) ou un Échelon de Statut ; `devoirElfique`, l'Activité qu'un elfe doit à
+ *  l'ouverture : sous la règle optionnelle `interlude-devoir-elfique` pour trois semaines au moins, ou toujours. */
+  intermede: { soinComplet: boolean; pieceSansRevenus: boolean; devoirsDuPouvoir: DevoirsDuPouvoir; tableDuPersonnage: string; tableRegionale?: string; faveurRompue: 'niveau' | 'echelon'; devoirElfique: 'regleOptionnelle' | 'toujours' };
 }
 
 export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeProgression>> = {
@@ -68,6 +79,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     entrainement: { tuteur: { type: 'tirage', des: 1, faces: 10 }, avancee: 2 }, // LDB 23 l.136
     apprentissage: { test: true, premierNiveauSeul: false, tuteur: { des: 2, faces: 10, parTranche: 100 } }, // LDB 23 l.66-72
     reserves: { resilience: 'resilience', determination: 'resolve', baseDeLaFortune: 'fate', perteDeResilience: 'resilience' }, // LDB 17 l.9-81
+    intermede: { soinComplet: false, pieceSansRevenus: false, devoirsDuPouvoir: { type: 'retrogradation', niveau: 3 }, tableDuPersonnage: 'tableau-des-evenements', faveurRompue: 'niveau', devoirElfique: 'regleOptionnelle' }, // LDB 22 l.5 ; LDB 23 l.5, l.33, l.54-56, l.141
   },
   '5e': {
     pas: 5, // CRB 045 l.15
@@ -81,6 +93,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     entrainement: { tuteur: { type: 'coutEnPx' }, avancee: 2 }, // CRB 048 l.216
     apprentissage: { test: false, premierNiveauSeul: true, tuteur: { des: 4, faces: 10, parTranche: null } }, // CRB 048 l.224-226
     reserves: { resilience: 'fate', determination: 'fortune', baseDeLaFortune: 'fortuneDeBase', perteDeResilience: 'fortuneDeBase' }, // CRB 116 l.35 ; CRB 025 l.15
+    intermede: { soinComplet: true, pieceSansRevenus: true, devoirsDuPouvoir: { type: 'testDeGain' }, tableDuPersonnage: 'evenements-de-personnage', tableRegionale: 'evenements-regionaux', faveurRompue: 'echelon', devoirElfique: 'toujours' }, // CRB 044 l.19, l.21-22 ; CRB 046 l.5 ; CRB 047 l.5 ; CRB 048 l.19, l.35, l.176, l.206
   },
 };
 

@@ -88,7 +88,6 @@ export const STRUCTURES_LOCALES = [
   { fichier: 'src/data#etats', ref: '[].recover', occurrence: 1 },
   { fichier: 'src/data#gods', ref: '[].sinLocks', occurrence: 1 },
   { fichier: 'src/data#grapple', ref: '.win', occurrence: 1 },
-  { fichier: 'src/data#interludeEvents', ref: '.entries[].fx', occurrence: 1 },
   { fichier: 'src/data#land-cargo', ref: '.achat', occurrence: 1 },
   { fichier: 'src/data#land-cargo', ref: '.achat.competenceDuMarchand', occurrence: 1 },
   { fichier: 'src/data#land-cargo', ref: '.qualiteDuVin.entries[]', occurrence: 1 },

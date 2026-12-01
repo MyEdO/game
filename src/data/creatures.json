@@ -875,6 +875,7 @@
     "trappings": [],
     "spells": [],
     "desc": "Les chevaux sont élevés pour différents usages, servant de montures rapides aux Messagers, de destriers robustes pour les Chevaliers et de chevaux de traits pour les fermiers. Ils sont tellement utilisés que le commerce de chevaux est presque une compétition sportive au Reikland. Les maquignons (les vendeurs de chevaux) sans scrupule cherchent à se faire de l'argent sur le dos d'acheteurs ignorants, en lissant la robe et limant les dents des vieux chevaux, ou en leur bourrant les naseaux de petits chiffons pour éponger le mucus. Un acheteur non averti devrait donc se montrer prudent.",
+    "specialisationDeDressage": "cheval",
     "source": {
       "book": "livre-de-base",
       "page": 314
@@ -978,6 +979,7 @@
     "trappings": [],
     "spells": [],
     "desc": "Les chiens sont élevés pour une myriade de raisons à travers le Vieux Monde. Alors que les toutous choyés des courtisans d'Altdorf ne sont une menace que pour la dignité d'un Joueur, les espèces plus grandes, y compris celles élevées pour la guerre ou les combats de chiens, peuvent représenter une menace considérable.",
+    "specialisationDeDressage": "chien",
     "source": {
       "book": "livre-de-base",
       "page": 315
@@ -1249,6 +1251,7 @@
     "trappings": [],
     "spells": [],
     "desc": "Les pigeons sont élevés dans tout le Reikland pour transporter des messages de toutes sortes. Récemment, ils ont gagné en renommée pour le transport de chargements plus mortels, car l'oiseau facilement accessible est devenu populaire parmi les Ingénieurs, qui les utilisent pour déployer leurs « bombes-pigeons » à des degrés divers de réussite.",
+    "specialisationDeDressage": "pigeon",
     "source": {
       "book": "livre-de-base",
       "page": 316
@@ -1816,6 +1819,7 @@
     "trappings": [],
     "spells": [],
     "desc": "Avec leur tête d’aigle et leur corps de lion, les demigriffons sont de puissantes créatures au port altier. Ils arpentent les forêts et les prairies de l’Empire, généralement loin des habitations humaines, chassant seuls. Des demigriffons captifs sont utilisés par les ordres de chevaliers les plus indomptables de l’Empire comme destriers de guerre. Contrairement aux plus grandes montures monstrueuses, généralement capturées jeunes et élevées en captivité, la capture d’un demigriffon adulte est un rite de passage dans certains ordres.",
+    "specialisationDeDressage": "demigriffon",
     "source": {
       "book": "livre-de-base",
       "page": 318
@@ -2634,6 +2638,7 @@
     "trappings": [],
     "spells": [],
     "desc": "Les pégases sont de magnifiques chevaux blancs pourvus d’ailes de cygne. Ce sont des voltigeurs acharnés et inépuisables qui se déplacent en grandes hordes dans les hautes montagnes, semblant prendre beaucoup de plaisir à virevolter dans les courants d’air chaud tourbillonnants. Les pégases font de parfaits destriers et beaucoup de guerriers ou d’éclaireurs ont tenté d’en capturer un. Ils sont très intelligents, et certains pensent qu’ils ne se laissent capturer que s’ils le veulent bien, ce qui a fait naître toutes sortes de légendes romantiques fantaisistes insistant sur le fait que seuls les plus dignes ou les plus vertueux pouvaient être choisis.\n\n*« Ouais, les champs sont verdoyants par ici. Ce sont les pégases, vous voyez. Pas besoin d’acheter de l’engrais pour fertiliser, il tombe du paradis, comme un cadeau des dieux. Attention, faut pas rester sous la horde quand elle passe au-dessus. C’est salissant. Très salissant. »*\n\n– Berthold Bruner, fermier et garde-pégase",
+    "specialisationDeDressage": "pegase",
     "source": {
       "book": "livre-de-base",
       "page": 323
@@ -5596,6 +5601,7 @@
     "trappings": [],
     "spells": [],
     "desc": "En progressant dans votre Carrière de chevalier, vous allez d'abord acquérir un cheval de selle, puis un destrier, un puissant cheval de guerre qui constitue une menace à part entière pour vos ennemis.\n\nS'occuper de cette bête magnifique n'est pas une mince affaire. En campagne ou sur la route, vous devez lui trouver une écurie et le panser, soit en utilisant votre Compétence Soin aux animaux, soit en employant quelqu'un d'autre pour s'en charger. Un destrier bien dressé peut coûter plus de 230 CO, donc remplacer votre monture ne sera pas facile.",
+    "specialisationDeDressage": "cheval",
     "source": {
       "book": "aux-armes",
       "page": 29
@@ -5690,6 +5696,7 @@
     ],
     "spells": [],
     "desc": "Au sein de certains ordres de chevalerie, des chevaliers du cercle intérieur sont assez courageux pour monter des demigriffons au combat. Ils doivent prouver qu'ils sont dignes de cette monture en s'aventurant dans la forêt et en capturant eux-mêmes l'une de ces bêtes terrifiantes. Même s'il est dressé, un demigriffon reste un animal capricieux et féroce. À la bataille, il frappe rapidement avec ses serres et son bec tandis que son cavalier porte des coups d'estoc à l'ennemi avec une hallebarde de cavalerie.\n\nLe demigriffon décrit dans le Livre de Base est un jeune spécimen : celui-ci a passé un certain temps à servir de monture et a connu les réalités de la guerre.",
+    "specialisationDeDressage": "demigriffon",
     "source": {
       "book": "aux-armes",
       "page": 109
@@ -6787,6 +6794,7 @@
     "trappings": [],
     "spells": [],
     "desc": "Dans les hauteurs des chaînes de montagnes du Vieux Monde errent des brutes hirsutes et irascibles. D'énormes bêtes à quatre pattes dont le lourd museau est surmonté d'immenses cornes : les rhinox. Leur amour du froid et leur nature belliqueuse, qui les pousse à charger sur-le-champ tout ce qui s'aventure à moins d'un jet de pierre d'eux, leur ont attiré les faveurs d'Ulric. Ce sont des créatures obstinées : elles ne dévient jamais de la trajectoire qu'elles ont choisie et attaquent tout ce qui n'a pas la même odeur qu'elles. Leur très mauvaise vue est compensée par un odorat extrêmement fin. Les ogres se servent parfois des rhinox comme de bêtes de somme.\n\nTrop buté pour mourir : les rhinox ignorent les effets du premier Dégât Critique qu'ils subissent à chaque combat.",
+    "specialisationDeDressage": "rhinox",
     "source": {
       "book": "zoo-imperial",
       "page": 24
@@ -8980,6 +8988,7 @@
     "trappings": [],
     "spells": [],
     "desc": "Les pégases « déchus » ou « noirs » sont nés d'un programme d'élevage couronnien dévoyé visant à créer un pégase plus rapide en y mêlant une bête issue des Désolations du Chaos. Ce sont des pégases aux couleurs sombres, dotés de grandes ailes semblables à celles d'une chauve-souris et de cornes en dents de scie irrégulières. Chasseurs cruels et rusés, ils aiment tendre des embuscades dévastatrices aux ennemis imprudents ou affaiblis.\n\nAttaque impitoyable : lors du Round où un pégase noir charge, toutes ses attaques ont les Atouts Empaleuse et Perforante.",
+    "specialisationDeDressage": "pegase",
     "source": {
       "book": "zoo-imperial",
       "page": 56
@@ -9341,6 +9350,7 @@
     "trappings": [],
     "spells": [],
     "desc": "Les faucons des Montagnes Grises atteignent de très grandes tailles, avec des envergures moyennes approchant les cinq ou six mètres. Les Bretonniens les tiennent en haute estime pour leur extraordinaire bravoure : ils attaquent fréquemment les hippogriffes qui osent pénétrer sur leur territoire, repoussant ces prédateurs bien plus imposants. On dit que certains elfes chevauchent les plus grands faucons au combat.",
+    "specialisationDeDressage": "faucon",
     "source": {
       "book": "zoo-imperial",
       "page": 62
@@ -22159,6 +22169,7 @@
     "trappings": [],
     "spells": [],
     "desc": "Les halflings, et beaucoup d'humains vivant dans des communautés reculées, élèvent de grands chiens pour tirer les charrettes et les chariots à deux roues. Quelques halflings ont essayé de monter des chiens, mais ce n'est pas très bon pour l'animal. Les halflings ont beau être petits, ils sont rarement légers.",
+    "specialisationDeDressage": "chien",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 22
@@ -22229,6 +22240,7 @@
     "talents": [],
     "trappings": [],
     "spells": [],
+    "specialisationDeDressage": "cheval",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 24
@@ -22303,6 +22315,7 @@
     "talents": [],
     "trappings": [],
     "spells": [],
+    "specialisationDeDressage": "cheval",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 24
@@ -22436,6 +22449,7 @@
     "talents": [],
     "trappings": [],
     "spells": [],
+    "specialisationDeDressage": "cheval",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 24
@@ -22525,6 +22539,7 @@
     "talents": [],
     "trappings": [],
     "spells": [],
+    "specialisationDeDressage": "cheval",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 24
@@ -22721,6 +22736,7 @@
     "talents": [],
     "trappings": [],
     "spells": [],
+    "specialisationDeDressage": "cheval",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 24
@@ -22798,6 +22814,7 @@
     "talents": [],
     "trappings": [],
     "spells": [],
+    "specialisationDeDressage": "blaireau",
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 78
@@ -43409,6 +43426,7 @@
     "talents": [],
     "trappings": [],
     "spells": [],
+    "specialisationDeDressage": "chien",
     "source": {
       "book": "guide-frenchy",
       "page": 179
@@ -43548,6 +43566,7 @@
     ],
     "trappings": [],
     "spells": [],
+    "specialisationDeDressage": "chien",
     "source": {
       "book": "guide-frenchy",
       "page": 180
@@ -43705,6 +43724,7 @@
     ],
     "trappings": [],
     "spells": [],
+    "specialisationDeDressage": "chien",
     "source": {
       "book": "guide-frenchy",
       "page": 181
@@ -43844,6 +43864,7 @@
     ],
     "trappings": [],
     "spells": [],
+    "specialisationDeDressage": "chien",
     "source": {
       "book": "guide-frenchy",
       "page": 182
@@ -78081,6 +78102,7 @@
     "talents": [],
     "trappings": [],
     "spells": [],
+    "specialisationDeDressage": "faucon",
     "source": {
       "book": "bestiaire-non-officiel",
       "page": 25

@@ -81,7 +81,7 @@ export function opRow(o: GameOp, ctx?: OpRowCtx): CodexRow {
     case 'grantTalent':
     case 'grantCareerTalent': {
       const l = refLabel('talents', o.talent);
-      return { t: 'ref', category: 'talents', id: o.talent.id, label: statName(l), show: l };
+      return { t: 'ref', category: 'talents', id: o.talent.id, label: refLabel('talents', { id: o.talent.id }), show: l };
     }
     case 'grantCareerSkill': {
       const l = refLabel('skills', o.skill);

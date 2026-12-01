@@ -45,7 +45,7 @@ describe('fenetreChoisir', () => {
     banc.getState().fenetreChoisir('renier', 'renier', true);
     expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('choix.refus.fermee'));
     const { a } = hoteEtUnInvite(banc);
-    banc.setState({ pendingFateSave: { heroId: a, source: 'slow' } as never });
+    banc.setState({ pendingFateSave: { heroId: a, source: 'slow', cause: { genre: 'agonie' } } as never });
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
     expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0], 'une mort lente ne s’évite pas (LDB 17 l.31)').toBe(t('choix.refus.valeur'));
     expect(banc.getState().pendingFateSave, 'la fenêtre reste ouverte').not.toBeNull();
@@ -79,7 +79,7 @@ describe('fenetreChoisir', () => {
     const banc = ouvrirLeBanc();
     const { b } = hoteEtUnInvite(banc);
     const ouvertes: readonly (readonly [Record<string, unknown>, ArgumentsDuChoix])[] = [
-      [{ pendingFateSave: { heroId: b, source: 'slow' } }, ['destin', 'issue', 'survivre']],
+      [{ pendingFateSave: { heroId: b, source: 'slow', cause: { genre: 'agonie' } } }, ['destin', 'issue', 'survivre']],
       [{ pendingRenounce: { heroId: b, testRoll: 90, testTarget: 30 } }, ['renier', 'renier', false]],
       [{ battle: { order: [b], turn: 0, combatants: [] }, pendingMountTarget: { riderId: 'r', mountId: 'm' } }, ['cibleDeMonture', 'cible', 'r']],
     ];
@@ -94,7 +94,7 @@ describe('fenetreChoisir', () => {
   it('deux fenêtres ouvertes : le choix suit le propriétaire de la fenêtre qu’il nomme, pas la modale qui tient la main', () => {
     const banc = ouvrirLeBanc();
     const { a, b } = hoteEtUnInvite(banc);
-    banc.setState({ pendingFateSave: { heroId: b, source: 'slow' }, pendingRenounce: { heroId: a, testRoll: 90, testTarget: 30 } } as never);
+    banc.setState({ pendingFateSave: { heroId: b, source: 'slow', cause: { genre: 'agonie' } }, pendingRenounce: { heroId: a, testRoll: 90, testTarget: 30 } } as never);
     const s = banc.getState();
     expect(siegeDe(s, modalOwnerOf(s) as string), 'le Destin, à l’invité, tient la main').toBe(1);
     expect([0, 1].filter((siege) => intentAllowedFor(s, siege, 'fenetreChoisir', ['renier', 'renier', true])), 'la mutation se renie au siège de son héros').toEqual([0]);

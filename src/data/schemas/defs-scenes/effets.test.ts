@@ -18,6 +18,7 @@
  *     `FavorLevel`, `CrewHire`) — identité BIDIRECTIONNELLE, donc une dérive d'un côté comme de
  *     l'autre rend `true` inassignable (TS2322).
  */
+import { favorLevelSchema } from '../grammaire/valeurs';
 import { describe, it, expect, expectTypeOf } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,7 +28,7 @@ import type { z } from 'zod';
 import { noeudDuChamp } from '../validate';
 import {
   effectSchema, sceneFlowSchema, setFlagSchema, setObjectiveSchema, delayedEffectSchema,
-  petitePriereSchema, setTimeSchema, startPursuitSchema, livingRefSchema, massBattleSpecSchema, favorLevelSchema,
+  petitePriereSchema, setTimeSchema, startPursuitSchema, livingRefSchema, massBattleSpecSchema,
   crewHireSchema,
   type Effect, type DelayedEffect, type PetitePriere, type FlowDeScene, type TestDeScene,
 } from './effets';

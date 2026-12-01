@@ -13,7 +13,7 @@
  *  - `tirageSurTable(ref(…))` — `{ pick, table }`, pour les Talents d'espèce.
  */
 import type { z } from 'zod';
-import { idDe, pick, ref, refOuSpec, tirageSurTable, unionDeFormes, type TypeEntite } from './ref';
+import { idDe, memeSpecialisation, pick, ref, refOuSpec, tirageSurTable, unionDeFormes, type RefASpecialisation, type TypeEntite } from './ref';
 
 /** LDB 05 l.484, l.514-531 */
 const tirage = tirageSurTable(ref(idDe('talentsAleatoires', undefined, { nue: true })));
@@ -30,3 +30,12 @@ export const talentDEspece = avancement('talent', [tirage]);
 
 /** Un emplacement d'avancement de `type`, à la sortie du parse (`avancement`). */
 export type Avancement<T extends TypeEntite> = z.output<ReturnType<typeof avancement<T>>>;
+
+/** Rang, dans `emplacements`, de la référence qui désigne le même emplacement que `cible` (id, spécialisation et choix
+ *  égaux) ; -1 si aucune. */
+export function rangDeLEmplacement(emplacements: readonly object[], cible: RefASpecialisation): number {
+  return emplacements.findIndex((e) => {
+    const r = e as RefASpecialisation;
+    return r.id === cible.id && memeSpecialisation(r.spec, cible.spec) && JSON.stringify(r.choix) === JSON.stringify(cible.choix);
+  });
+}
