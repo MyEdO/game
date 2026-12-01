@@ -137,6 +137,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
   /** effet, état posé, refus attendu */
   const CAS: [string, Effect, () => Partial<Jeu>, () => string][] = [
     ['castSpell', { type: 'castSpell', casterId: 'absent', sort: { id: 'fleche-aethyrique' }, mode: 'jet' }, () => ({}), () => t('eff.lanceurAbsent', { id: 'absent' })],
+    ['castSpell (cible absente)', { type: 'castSpell', casterId: SOEUR, sort: { id: 'fleche-aethyrique' }, targetId: 'absent', mode: 'jet' }, () => ({}), () => t('eff.cibleAbsente', { id: 'absent' })],
     ['openWorldMap', { type: 'openWorldMap' }, () => ({ worldMap: null }), () => t('carte.refus.sansCarte')],
     ['startCombat', { type: 'startCombat', encounter: { id: 'embuscade' } }, () => ({}), () => t('combat.refus.rencontreInconnue', { id: 'embuscade' })],
     ['openPort', { type: 'openPort', placeId: 'altdorf' }, () => ({ worldMap: null }), () => t('eff.portInconnu', { lieu: 'altdorf' })],

@@ -1817,10 +1817,13 @@ export function refusDeLancerLeCombat(
 function lancerDeLEffet(s: Jeu, e: Extract<Effect, { type: 'castSpell' }>): { caster: Combatant; spell: SpellData; target: Combatant } | { refus: string } {
   const caster = acteurOuPnjDeScene(s, e.casterId);
   if (!caster) return { refus: t('eff.lanceurAbsent', { id: e.casterId }) };
+  const { targetId = e.casterId } = e;
+  const target = targetId === e.casterId ? caster : actorIn(s, targetId);
+  if (!target) return { refus: t('eff.cibleAbsente', { id: targetId }) };
   const spell = findSpellById(e.sort.id);
   if (!spell) return { refus: t('eff.sortAbsent', { id: e.sort.id }) };
   if (!peutTenter(caster)) return { refus: refusNePeutTenter(caster, { action: spell.label }) };
-  return { caster, spell, target: (e.targetId ? actorIn(s, e.targetId) : undefined) ?? caster };
+  return { caster, spell, target };
 }
 
 /** Un Projectile magique hors combat n'a pas de cible à viser. PUR. */
