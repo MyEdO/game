@@ -809,7 +809,7 @@ Le *Lancer pour Toucher* de Corps à corps étant un Test opposé, le **défense
 
 ## Combat à Distance : restrictions et règles de tir
 
-Le combat à distance utilise la Compétence **Projectiles** (pour l'arme employée). Il diffère du Corps à corps sur trois points structurants : ce n'est **pas** un Test opposé par défaut, le défenseur ne gagne **aucun Avantage**, et plusieurs **restrictions** encadrent quand et comment on peut tirer. Cette entrée consolide les règles du chapitre Combat du Livre de base (résumé de l'attaque à distance + section « Combat À Distance » + cas spéciaux), réparties entre deux fichiers source (`13 - Combat.md`, pages PDF 158-161, et `14 - _GoBack.md`, pages PDF 162-165) qui forment un seul et même chapitre Combat.
+Le combat à distance utilise la Compétence **Projectiles** (pour l'arme employée). Il diffère du Corps à corps sur trois points structurants : ce n'est **pas** un Test opposé par défaut, le défenseur ne gagne **aucun Avantage**, et plusieurs **restrictions** encadrent quand et comment on peut tirer. Cette entrée consolide les règles du chapitre Combat du Livre de base (résumé de l'attaque à distance + section « Combat À Distance » + cas spéciaux), réparties entre deux fichiers source (`13 - Combat.md`, pages PDF 158-161, et `14 - Critiques et Maladresses.md`, pages PDF 162-165) qui forment un seul et même chapitre Combat.
 
 ### Prérequis et résolution de base d'un tir
 
@@ -1261,7 +1261,7 @@ L'Empoignade fonctionne entièrement via l'État _Empêtré_ infligé. Sa défin
 - Vous pouvez utiliser votre **Action** pour retirer l'État _Empêtré_ en réussissant un **Test opposé de Force contre la source de cet empêtrement**, et **chaque DR obtenu permet de retirer un État _Empêtré_ supplémentaire**.
 
 **Sources RAW** :
-- `LDB 14 l.153-155` — Combat À Mains Nues : un Test de Corps à corps (Bagarre) réussi à mains nues se gère comme tout Test de Combat, mais ouvre l'option Empoignade. (Note d'édition : le combat couvre les chapitres « 13 » et « 14 » du découpage ; tout le bloc Empoignade vit dans le fichier `14 - _GoBack.md` — le chapitre « 13 - Combat.md » n'en contient rien.)
+- `LDB 14 l.153-155` — Combat À Mains Nues : un Test de Corps à corps (Bagarre) réussi à mains nues se gère comme tout Test de Combat, mais ouvre l'option Empoignade. (Note d'édition : le combat couvre les chapitres « 13 » et « 14 » du découpage ; tout le bloc Empoignade vit dans le fichier `14 - Critiques et Maladresses.md` — le chapitre « 13 - Combat.md » n'en contient rien.)
 - `LDB 14 l.159` — Empoignade : déclarée avant le lancer pour toucher ; victoire au Test opposé → les deux sont Empoignés et l'adversaire gagne l'État _Empêtré_.
 - `LDB 14 l.161` — Début de tour Empoigné : briser si Avantage supérieur (et non considéré _Engagé_ pour le Mouvement) ; sinon Test opposé de Force pour l'Action.
 - `LDB 14 l.163` — Succès option A : BF + DR Dégâts, lancer de Force = Localisation, ignore tous les PA (clefs de bras).

@@ -33,6 +33,7 @@ import {
   ancresDuSuffixe,
   ancresDuFolio,
   SUFFIXE_DE_FOLIO,
+  NOTE_DE_PAGE_PARTAGEE,
 } from './_lib.mjs'
 import { echapperRegex } from '../../src/lib/regex.ts'
 import { graphieDuFichier, numeroDuFichier, plageDeLigne1, titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
@@ -62,13 +63,12 @@ export function cleanTitle(t) {
 //
 // Le VRAI artefact a une signature de CONTENU, posée par l'extraction elle-même : le fichier ne
 // contient que la note de page partagée, sans une ligne de source. PURE (testée).
-const SPLIT_NOTE = /page \d+ partagée avec un chapitre voisin/i
 export function markerSplitStub(text) {
   const reste = text.split('\n')
     .filter((l) => l.trim())
     .filter((l) => plageDeLigne1(l) == null)          // en-tête de découpe
     .filter((l) => !/^#{1,6}\s/.test(l))              // titre (l'ancre Marker elle-même)
-    .filter((l) => !SPLIT_NOTE.test(l))               // la note de page partagée
+    .filter((l) => !NOTE_DE_PAGE_PARTAGEE.test(l))   // la note de page partagée
   return reste.length === 0
 }
 

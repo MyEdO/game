@@ -1516,7 +1516,7 @@ export function createCombatSlice(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
 
-    // ── Action Viser (LDB table des Difficultés, 14 - _GoBack.md l.90 : +20 au prochain tir, sans jet) ──
+    // ── Action Viser (LDB table des Difficultés, 14 - Critiques et Maladresses.md l.90 : +20 au prochain tir, sans jet) ──
     prendreLaVisee: () => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return;

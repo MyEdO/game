@@ -1,7 +1,7 @@
 # Lisibilité du tir + action Viser — Implementation Plan
 
 > Design confirmé (Q&A) : breakdown détaillé + **action Viser (+20)** + portée à l'écran (**overlay de bandes + infobulle au survol**).
-> **Source RETROUVÉE** : la table des Difficultés de Combat est dans `14 - _GoBack.md` l.78-120 (artefact OCR). Valeurs **toutes sourcées** désormais :
+> **Source RETROUVÉE** : la table des Difficultés de Combat est dans `14 - Critiques et Maladresses.md` l.78-120 (artefact OCR). Valeurs **toutes sourcées** désormais :
 > Bout portant +60 (l.82), Courte +40 (l.88), Moyenne +0 (l.96), **Longue −10** (l.99), Extrême −30 (l.118) ; **Viser (dernière action) → +20** (l.90, « pas de Test exigé pour viser ») ; Localisation visée −10 (l.104) ; cible À Terre +20 (l.93). → le « flag » tombe ; on **corrige** `rangeBandModifier` (Longue = −10, pas 0).
 
 **Goal:** Rendre lisibles les modificateurs d'un tir, **ajouter l'action Viser (+20 au prochain tir)**, corriger la bande Longue (−10, sourcé), et montrer la portée/bande à l'écran.
@@ -14,7 +14,7 @@
 
 ## Task 1 — Moteur : corriger la bande Longue + action Viser + modificateurs étiquetés (source unique)
 
-- **Fix sourcé** `rangeBandModifier` : `≤÷10 →+60`, `≤÷2 →+40`, `≤×1 →0`, `≤×2 →−10` (Longue, l.99 — corrige le 0), `≤×3 →−30`, sinon null. Retirer le « à vérifier » (citer `14 - _GoBack.md` l.82-118).
+- **Fix sourcé** `rangeBandModifier` : `≤÷10 →+60`, `≤÷2 →+40`, `≤×1 →0`, `≤×2 →−10` (Longue, l.99 — corrige le 0), `≤×3 →−30`, sinon null. Retirer le « à vérifier » (citer `14 - Critiques et Maladresses.md` l.82-118).
 - `rangeBandName(distTiles, rangeM)` : 'Bout portant'/'Courte portée'/'Moyenne'/'Longue'/'Extrême'/null (mêmes seuils).
 - **Action Viser** : `Combatant.aiming?: boolean`. `battleAim()` (héros, `!acted && canTakeAction`, arme à distance équipée) → `aiming=true`, `acted=true`, **pas de jet** (l.90). Le tir ajoute **+20 « Viser »** si `aiming`, puis le consomme. `aiming` est purgé si le héros engage une AUTRE action (mêlée/incantation/objet/recharger/ramasser) sans tirer.
 - `ModLine { label; value }` + `RollBreakdown.mods?: ModLine[]`.

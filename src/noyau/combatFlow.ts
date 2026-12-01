@@ -4812,7 +4812,7 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee)
 }
 
 // ---------------------------------------------------------------------------
-// Frappe Mortelle — balayage (LDB 14 - _GoBack.md l.9-12 + 85 l.299)
+// Frappe Mortelle — balayage (LDB 14 - Critiques et Maladresses.md l.9-12 + 85 l.299)
 // ---------------------------------------------------------------------------
 
 /** Cibles de balayage à portée de l'arme qui jouera le maillon. LDB 14 l.9 ; LDB 62 l.163-164 */

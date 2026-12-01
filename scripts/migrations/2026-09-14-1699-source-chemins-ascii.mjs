@@ -231,7 +231,7 @@ export function couplesTextuels(mappe) {
  * même nom).
  *
  * N'entre sinon qu'un basename UNIQUE sur tout `Source/`. Un basename porté par plusieurs livres
- * (`00 - Index.md`, `01 - _GoBack.md`…) est AMBIGU : le réécrire à l'aveugle choisirait un livre au
+ * (`00 - Index.md`, `02 - Introduction.md`…) est AMBIGU : le réécrire à l'aveugle choisirait un livre au
  * hasard. Ceux-là sont rendus à part, NOMMÉS, et se corrigent à la main avec leur contexte.
  * @param {readonly string[]} suivis @param {Map<string,string>} mappe
  * @returns {{ uniques: [string, string][], ambigus: [string, string][] }}

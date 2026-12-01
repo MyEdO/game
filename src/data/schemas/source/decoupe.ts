@@ -33,11 +33,11 @@
 //    `line`, à chaque section celui qui court au bout de la ligne de son titre (`folio`), en plus des marqueurs
 //    INTERNES au bloc (`folios`). Une ancre VIDE (`ancreVide`) n'entre ni dans l'un ni dans l'autre.
 //  - RECOLLAGE DE FOLIO : un saut de folio coupe des paragraphes en plein milieu
-//    (`21 - Psychologie.md:45-48`, `05 - _gjdgxs.md:44`). Deux blocs séparés par une coupure PORTEUSE
+//    (`21 - Psychologie.md:45-48`, `05 - Humains (Reiklanders).md:44`). Deux blocs séparés par une coupure PORTEUSE
 //    DE FOLIO (bloc vide réduit à son marqueur, ou bloc suivant ouvert par un marqueur) sont recollés
 //    par une espace quand le bloc précédent ne finit pas par une ponctuation finale (`.!?»”:;`) —
 //    testée SOUS l'habillage markdown, un `…une autre.*` fermant une emphase étant bel et bien
-//    terminé (`05 - _gjdgxs.md:438`) — et que le bloc suivant n'ouvre pas un paragraphe logique
+//    terminé (`05 - Humains (Reiklanders).md:438`) — et que le bloc suivant n'ouvre pas un paragraphe logique
 //    (emphase `*`/`**`, puce, table).
 import { normalize as normalizeCitation, sansBr, brEnSaut } from './normalize.ts';
 import { hash32 } from '../../../lib/hash.ts';
@@ -197,8 +197,8 @@ export const estGraphieDeChapitre = (s: string): boolean =>
 
 /* ─── Ligne 1 d'un fichier d'extraction : `*Pages PDF X*` / `*Pages PDF X-Y*` ─────────────────── */
 
-/** Motif de la LIGNE 1. La borne haute est OPTIONNELLE — un fichier d'UNE page rend `*Pages PDF 48*`
- *  (LDB `06 - Classes.md` l.1). Ancré des DEUX côtés : rien ne suit la plage sur cette ligne. */
+/** Motif de la LIGNE 1. La borne haute est OPTIONNELLE — un fichier d'UNE page rend `*Pages PDF 304*`
+ *  (LDB `66 - Nourriture, boisson et hebergement.md` l.1). Ancré des DEUX côtés : rien ne suit la plage sur cette ligne. */
 export const LIGNE1_PAGES = /^\*Pages PDF (\d+)(?:-(\d+))?\*$/;
 
 /** PLAGE portée par la ligne 1 d'un fichier d'extraction, ou `null` si ce n'en est pas une. SEULE

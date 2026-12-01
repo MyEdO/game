@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { outnumberMod, crowdMod } from './combat';
 import { ligneDeRegle } from './reglesChiffrees';
 
-/** Surnombre en mêlée — LDB « Difficulté de Combat » (14 - _GoBack.md l.85/92) :
+/** Surnombre en mêlée — LDB « Difficulté de Combat » (14 - Critiques et Maladresses.md l.85/92) :
  *  2 contre 1 → +20 (Accessible) ; 3 contre 1 → +40 (Facile). */
 describe('outnumberMod', () => {
   it('seul (1 attaquant) : aucun modificateur', () => {

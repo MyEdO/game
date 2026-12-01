@@ -23,7 +23,7 @@ import {
   woundsFromHit,
 } from './combat';
 
-describe('Portée des tirs (table des Difficultés, 14 - _GoBack.md l.82-118 ; 1 case = 2 m)', () => {
+describe('Portée des tirs (table des Difficultés, 14 - Critiques et Maladresses.md l.82-118 ; 1 case = 2 m)', () => {
   it('Bout portant +40, Courte +20, Moyenne +0, Longue −10, Extrême −30, au-delà = null', () => {
     const R = 50; // Arc : Portée 50 m
     expect(rangeBandModifier(2, R, 2)).toBe(40); // 4 m ≤ 5 (÷10) — Bout portant

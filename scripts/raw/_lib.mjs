@@ -41,6 +41,9 @@ export { estLivreExtrait, livreExtraitDe, readText, REGISTRE_LIVRES }
 // C'est aussi l'ordre d'affichage des rapports : un livre de plus est UNE entrée de `books.json`, zéro ligne ici.
 export const booksDe = (registre) => registre.filter(estLivreExtrait).map((b) => [b.abbr, b.dir])
 export const BOOKS = booksDe(REGISTRE_LIVRES)
+/** Note que la découpe (`marker-split.mjs`) pose dans un fichier BOUCHON, chapitre dont la page vit au
+ *  chapitre voisin. SEULE lecture du dépôt : `coverage.mjs`, `check-folio-continuity.mjs`. */
+export const NOTE_DE_PAGE_PARTAGEE = /page \d+ partagée avec un chapitre voisin/i
 /** L'entrée du registre d'un livre EXTRAIT par son SIGLE — ou `null`. SEULE résolution sigle → livre
  *  de l'outillage, pour les outils qui reçoivent un sigle (ligne de commande, réf `<ABRÉV> <ch>`). */
 export const livreDuSigle = (abbr, registre = REGISTRE_LIVRES) =>

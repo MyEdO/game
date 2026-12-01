@@ -103,8 +103,8 @@ export const CORPUS_DISQUE = {
  * L'ordre est celui de `chapitresDe(bookId)`, et `octets` est la taille du texte TEL QUE SERVI (fins de
  * ligne ramenées au LF par `readText`) — d'où la lecture de chaque chapitre.
  * `titre` vient de `titreDeChapitre` (premier titre de section qui nomme vraiment quelque chose,
- * nettoyé) : le nom de fichier de l'extraction porte des ancres Word (`05 - _gjdgxs.md`,
- * `01 - _GoBack.md`) qu'aucun auteur ne reconnaît — c'est le titre qui NOMME le chapitre à l'écran.
+ * nettoyé) : le nom de fichier est celui de la DÉCOUPE, pas le titre imprimé qui ouvre la section —
+ * c'est le titre qui NOMME le chapitre à l'écran.
  * @param {typeof CORPUS_DISQUE} corpus
  * @returns {Record<string, { abbr: string, chapitres: { ch: string, fichier: string, titre: string, octets: number }[] }>}
  */

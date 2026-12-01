@@ -1,4 +1,4 @@
-*Pages PDF 39-58*
+*Pages PDF 39-57*
 
 # TRAVAUX ARCANIQUES • •
 

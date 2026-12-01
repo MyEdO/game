@@ -14,7 +14,7 @@ import {
 import { cleDeSite, ecartDuVolet } from '../guards/lib/stock.mjs'
 import { ecartDeRegeneration, lireEntreesDeSite, texteEnPlace } from '../guards/lib/stockDeSites.mjs'
 
-// LDB 06 (Source/…/06 - Classes.md) : chapitre réel, court et stable, contient le mot « Classes ».
+// LDB 07 (Source/…/07 - Carrieres.md) : chapitre réel, court et stable, contient le mot « Classes ».
 function withTempDoc(content, fn) {
   const dir = mkdtempSync(join(tmpdir(), 'check-entity-in-chapter-'))
   const path = join(dir, 'fixture.md')
@@ -23,17 +23,17 @@ function withTempDoc(content, fn) {
 }
 
 test('nom PRÉSENT dans le chapitre cité → silence', () => {
-  withTempDoc('### Classes\n**Source :** LDB 6 p.48  \n**Maxi :** 1\n\nDesc.\n', (path) => {
+  withTempDoc('### Classes\n**Source :** LDB 7 p.48  \n**Maxi :** 1\n\nDesc.\n', (path) => {
     assert.equal(scanMissingEntities(path).length, 0)
   })
 })
 
 test('nom ABSENT du chapitre cité → détecté (réf syntaxiquement conforme, cible fausse)', () => {
-  withTempDoc('### Talent Totalement Absent\n**Source :** LDB 6 p.48  \n**Maxi :** 1\n\nDesc.\n', (path) => {
+  withTempDoc('### Talent Totalement Absent\n**Source :** LDB 7 p.48  \n**Maxi :** 1\n\nDesc.\n', (path) => {
     const v = scanMissingEntities(path)
     assert.equal(v.length, 1)
     assert.equal(v[0].name, 'Talent Totalement Absent')
-    assert.equal(v[0].ref, 'LDB 6')
+    assert.equal(v[0].ref, 'LDB 7')
   })
 })
 
@@ -50,13 +50,13 @@ test('chapitre INTROUVABLE → hors sujet ici (périmètre check-refs/check-code
 })
 
 test('parenthèse finale du titre retirée avant comparaison (annotation d\'édition, pas le nom RAW)', () => {
-  withTempDoc('### Classes (mise à jour AA)\n**Source :** LDB 6 p.48  \n', (path) => {
+  withTempDoc('### Classes (mise à jour AA)\n**Source :** LDB 7 p.48  \n', (path) => {
     assert.equal(scanMissingEntities(path).length, 0)
   })
 })
 
 test('titre SANS ligne Source dans les 4 lignes suivantes → pas une entrée, ignoré', () => {
-  withTempDoc('### Un titre de section\n\nDu texte qui ne cite rien.\n\n### Classes\n**Source :** LDB 6 p.48  \n', (path) => {
+  withTempDoc('### Un titre de section\n\nDu texte qui ne cite rien.\n\n### Classes\n**Source :** LDB 7 p.48  \n', (path) => {
     assert.equal(scanMissingEntities(path).length, 0)
   })
 })
