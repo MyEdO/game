@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { addCondition, COND } from '../../../../src/engine/conditions';
+import { COND } from '../../../../src/engine/conditions';
 import { determinationDe, poserLaDetermination } from '../../../../src/engine/talentEffects';
 import { MINUTES_PER_DAY, poserLesReglesDuRoguelite } from '../noyau';
 import {
@@ -60,7 +60,7 @@ describe('À Terre à 0 Blessure, entre deux salles (LDB 18 l.15 ; LDB 17 l.61)'
   });
 });
 
-describe('les purges du retour et des jours passés épargnent un À Terre verrouillé (LDB 18 l.15)', () => {
+describe('le retour et les jours passés épargnent un À Terre verrouillé (LDB 18 l.15)', () => {
   function partieAvecUnResteAuHameau(): { e: PartieDuRoguelite; resteAuHameau: string } {
     const e = nouvellePartie(3);
     const titulaires = e.roster.map((h) => h.c.id);
@@ -72,12 +72,11 @@ describe('les purges du retour et des jours passés épargnent un À Terre verro
     return { e, resteAuHameau };
   }
 
-  it('au retour, le héros du groupe à 0 Blessure reste À Terre ; celui qui a des Blessures se relève', () => {
+  it('au retour, le héros du groupe à 0 Blessure reste À Terre', () => {
     const { e } = partieAvecUnResteAuHameau();
-    const [tombe, debout] = herosDuGroupe(e);
+    const [tombe] = herosDuGroupe(e);
     try {
       tombeDeTest(tombe.c);
-      addCondition(debout.c, COND.aTerre);
       const avant = e.etat.gameTime;
       rentrer(e, false);
       expect(e.etat.gameTime - avant).toBe(MINUTES_PER_DAY);
@@ -85,7 +84,6 @@ describe('les purges du retour et des jours passés épargnent un À Terre verro
       expect(repris.c.wounds.current).toBe(0);
       expect(porteATerre(repris)).toBe(true);
       expect(valide(repris)).toBe(false);
-      expect(porteATerre(e.heros(debout.c.id)!)).toBe(false);
     } finally { e.session.partie.fermer(); }
   });
 

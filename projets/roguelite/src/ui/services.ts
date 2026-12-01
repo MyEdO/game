@@ -7,7 +7,7 @@
  */
 import * as J from '../jeu';
 import {
-  blessuresARendre, deElide, encombrement, formatMoney, fromBrass, maniement, nomDeCreature, protection, talentsAcquis, texteDuTalent, toBrass,
+  deElide, encombrement, formatMoney, fromBrass, maniement, nomDeCreature, protection, talentsAcquis, texteDuTalent, toBrass,
   type Maniement, type Money,
 } from '../noyau';
 import { medaillon, picto, plaque } from '../kit';
@@ -232,24 +232,30 @@ function provisions(e: J.PartieDuRoguelite, h: J.Heros, vente: readonly J.Articl
 function pageDeLaChapelle({ e, servi: h }: Lecture): Page {
   if (!h) return { classe: 'rangee', corps: placard('soin', 'Personne à soigner') };
   const ruine = J.enRuine(e.batiments, 'temple') ? 'L’hospice est en ruine.' : null;
-  const hospice = J.sejourDit(h);
-  const tarif = J.tarifDuSoin(e);
-  const soin = (o: { icone: string; nom: string; effet: string; duree: string; verbe: string; prix: Money | null; attrs: string; refus: string | null }) => {
-    const refus = ruine ?? (o.prix == null ? 'L’hospice agrandi l’offrira.' : hospice ?? o.refus);
-    return `<article class="carte-service soin${refus ? ' clos' : ''}">${vignette(o.icone, !!refus)}<div class="nom-propre moyen gothique">${esc(o.nom)}</div><p class="effet">${esc(o.effet)}</p>${o.duree ? `<span class="sous-titre">${esc(o.duree)}</span>` : ''}
-      ${o.prix == null ? plaque(esc(o.verbe), '', { fermee: true, titre: esc(refus ?? '') }) : achat({ verbe: o.verbe, prix: o.prix, avoir: J.bourseDe(e.roster), attrs: o.attrs, refus })}</article>`;
+  type Geste = { verbe: string; prix: Money | null; attrs: string; refus: string | null };
+  const ferme = (g: Geste) => ruine ?? (g.prix == null ? 'L’hospice agrandi l’offrira.' : g.refus);
+  const bouton = (g: Geste, taille: 'petite' | 'moyenne') => {
+    const refus = ferme(g);
+    return g.prix == null ? plaque(esc(g.verbe), '', { fermee: true, taille, titre: esc(refus ?? '') }) : achat({ verbe: g.verbe, prix: g.prix, avoir: J.bourseDe(e.roster), attrs: g.attrs, refus, taille });
+  };
+  const soin = (o: { icone: string; nom: string; effet: string; duree: string; gestes: Geste[] }) => {
+    const clos = o.gestes.every((g) => ferme(g));
+    return `<article class="carte-service soin${clos ? ' clos' : ''}">${vignette(o.icone, clos)}<div class="nom-propre moyen gothique">${esc(o.nom)}</div><p class="effet">${esc(o.effet)}</p>${o.duree ? `<span class="sous-titre">${esc(o.duree)}</span>` : ''}
+      ${o.gestes.map((g) => bouton(g, o.gestes.length > 1 ? 'petite' : 'moyenne')).join('')}</article>`;
   };
   const id = `data-id="${h.c.id}"`;
+  const acte = (a: J.ActeDeLHospice, verbe: string): Geste => ({ verbe, prix: J.tarifDeLActe(e, a), attrs: `data-a="hospice" ${id} data-k="${a}"`, refus: J.refusDeLHospice(e, h, a) });
+  const test = `Test de Guérison des sœurs (${J.SOEUR_DE_L_HOSPICE.guerison})`;
   const vente = provisions(e, h, J.provisionsEnVente(e));
   const remedes = vente ? `<article class="carte-service remedes"><div class="nom-propre moyen gothique">Potions et remèdes</div>${vente}</article>` : '';
   return {
     classe: 'chapelle',
-    corps: `<div class="porteur">${herosEnTete(h, 'affiche')}${etats(h.c)}${etiquettesDeSequelles(h.c)}${e.roster.some((x) => x.sejour?.ou === 'temple') ? `<div class="rub">À l’hospice</div><div class="sejours">${sejours(e, 'temple')}</div>` : ''}</div>
+    corps: `<div class="porteur">${herosEnTete(h, 'affiche')}${etats(h.c)}${etiquettesDeSequelles(h.c)}${e.roster.some((x) => x.sejour) ? `<div class="rub">À l’hospice</div><div class="sejours">${sejours(e)}</div>` : ''}</div>
       <div class="etal ample" style="--colonnes:4">
-      ${soin({ icone: 'soin', nom: 'Soigner', effet: 'Tous les Points de Blessure, et les États de la rencontre.', duree: J.blesse(h) ? `de ${Math.max(0, h.c.wounds.current)} à ${h.c.wounds.max} Blessures${tarif ? ` · ${blessuresARendre(h.c)} Blessures × ${formatMoney(J.enCouronnes(tarif))}` : ''}` : '', verbe: 'Soigner', prix: J.prixDuSoin(e, h), attrs: `data-a="soigner" ${id}`, refus: J.blesse(h) ? null : 'Aucune blessure.' })}
-      ${soin({ icone: 'lit', nom: 'Panser', effet: 'Les sœurs pansent les plaies : une déchirure mineure guérit plus vite, une fracture est réduite.', duree: `dans la journée · Test de Guérison des sœurs (${J.GUERISON_DE_L_HOSPICE})`, verbe: 'Panser', prix: J.prixDeLHospice(e, 'panser'), attrs: `data-a="hospice" ${id} data-k="panser"`, refus: J.refusDeLHospice(e, h, 'panser') })}
-      ${soin({ icone: 'dague', nom: 'Opérer', effet: 'Le chirurgien opère les blessures qui l’exigent : plaie d’amputation, fracture majeure, artère.', duree: 'une semaine à l’hospice', verbe: 'Opérer', prix: J.prixDeLHospice(e, 'operer'), attrs: `data-a="hospice" ${id} data-k="operer"`, refus: J.refusDeLHospice(e, h, 'operer') })}
-      ${soin({ icone: 'etoile', nom: 'Larmes de Shallya', effet: 'Le miracle guérit une Blessure critique de convalescence, jamais une amputation.', duree: 'une séquelle', verbe: 'Prier', prix: J.prixDeSequelle(e), attrs: `data-a="sequelle" ${id}`, refus: J.sequellesGuerissables(h) ? null : 'Aucune séquelle que la prière puisse guérir.' })}
+      ${soin({ icone: 'soin', nom: 'Soigner', effet: 'Les sœurs soignent les Blessures, arrêtent le saignement, retirent une munition logée.', duree: test, gestes: [acte('blessures', 'Blessures'), acte('hemorragie', 'Hémorragie'), acte('munition', 'Munition')] })}
+      ${soin({ icone: 'lit', nom: 'Soigner la déchirure', effet: 'Une déchirure mineure guérit plus vite, une fracture est réduite.', duree: test, gestes: [acte('traumatisme', 'Soigner')] })}
+      ${soin({ icone: 'dague', nom: 'Opérer', effet: 'Les sœurs opèrent les blessures qui l’exigent : plaie d’amputation, fracture majeure, artère.', duree: 'une semaine à l’hospice', gestes: [acte('chirurgie', 'Opérer')] })}
+      ${soin({ icone: 'etoile', nom: 'Larmes de Shallya', effet: 'Le miracle guérit une Blessure critique de convalescence, jamais une amputation.', duree: `Test de Prière des sœurs (${J.SOEUR_DE_L_HOSPICE.priere})`, gestes: [{ verbe: 'Prier', prix: J.prixDesLarmes(e), attrs: `data-a="larmes" ${id}`, refus: J.refusDesLarmes(e, h) }] })}
       ${remedes}</div>`,
   };
 }
@@ -325,7 +331,7 @@ export function panneauDeService(ctx: Contexte, service: Service): PanneauDeServ
   const progresse = (h: J.Heros) => J.peutProgresser(e, h);
   const socle: Socle = service === 'depart'
     ? { heros: e.roster, geste: 'choisir', choisi: (h) => ctx.choix.has(h.c.id), refus: J.refusDeDepart, consigne: `Choisir le groupe · ${ctx.choix.size} / ${J.TAILLE_DU_GROUPE}` }
-    : pourQui ? { heros: e.roster, refus: (h) => (h.sejour && h.sejour.ou !== service ? J.sejourDit(h) : null), geste: 'client', choisi: (h) => h.c.id === pourQui.c.id, progresse, consigne: 'Choisir le héros à servir' } : { heros: e.roster, geste: 'heros', choisi: () => false, progresse };
+    : pourQui ? { heros: e.roster, refus: (h) => (h.sejour && service !== 'temple' ? J.sejourDit(h) : null), geste: 'client', choisi: (h) => h.c.id === pourQui.c.id, progresse, consigne: 'Choisir le héros à servir' } : { heros: e.roster, geste: 'heros', choisi: () => false, progresse };
   const tete = b ? teteDuBatiment(e, b)
     : destination ? `<div class="enseigne-service">${medaillon('route', 'moyen')}<div><div class="nom-propre petit gothique">${destination.salles} salles</div><div class="sous-titre">maître : ${esc(maitres(destination))}</div></div></div>
       <div class="paliers"><p class="effet">${esc(destination.recit)}</p></div>${plaque('Autre route', 'data-a="batiment" data-id="cartographe"', { icone: 'carte' })}`

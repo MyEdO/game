@@ -2,19 +2,21 @@
 import {
   agirAuHameau, brouillonDeLaRecrue, dotationsDeCarriere, HAMEAU, idDObjet, ID_DE_L_AUBERGE, lireLaRecrue, NOM_DE_VERBE, nouveauContenu,
   ouvrirLaPartieDuRoguelite, PartieDuRoguelite, tirerUneEspece, type HerosEnVue, type InitialisationDuRecrute,
+  type Sejour,
 } from '../noyau';
 import type { SaveGame } from '../noyau';
-import { candidatsAuPalier, ESPECES, estUtile, MUNITIONS, OR_INITIAL, PROFILS, type Profil } from './valeurs';
+import { candidatsAuPalier, ESPECES, estUtile, MUNITIONS, OR_INITIAL, PROFILS, SEMAINE_DE_REPOS, type Profil } from './valeurs';
 import { choisir, enCouronnes, mouvoirLaBourse, noter, prendreUneGraine, tirer } from './outils';
 import { armerLaRecrue } from './boutiques';
 import { installerLesResidents, SCENES_DE_SEJOUR } from './sejours';
 
-export type { Salle, Sejour } from '../../format';
+export type { Salle } from '../../format';
+export type { Sejour };
 export type Heros = HerosEnVue;
 export type { PartieDuRoguelite } from '../noyau';
 
 export function nouvellePartie(graine: number): PartieDuRoguelite {
-  const e = new PartieDuRoguelite(ouvrirLaPartieDuRoguelite({ graine, scenesDeSejour: SCENES_DE_SEJOUR }));
+  const e = new PartieDuRoguelite(ouvrirLaPartieDuRoguelite({ graine, scenesDeSejour: SCENES_DE_SEJOUR }), SEMAINE_DE_REPOS);
   try {
     e.envoyer({ type: NOM_DE_VERBE.creerLaCompagnie, args: ['Compagnie de Grisefosse'] });
     e.envoyer({ type: NOM_DE_VERBE.creerLaCompagnie, args: ['Candidats du relais'] });
@@ -35,7 +37,7 @@ export function nouvellePartie(graine: number): PartieDuRoguelite {
 
 /** La SaveGame validée par son hôte, avec le contenu de cette partie. */
 export function reprendreLaPartie(save: SaveGame): PartieDuRoguelite {
-  return new PartieDuRoguelite(ouvrirLaPartieDuRoguelite({ save }));
+  return new PartieDuRoguelite(ouvrirLaPartieDuRoguelite({ save }), SEMAINE_DE_REPOS);
 }
 
 /** La compagnie de départ : le front et le soigneur ouverts au relais 0, puis deux autres carrières sans doublon. */

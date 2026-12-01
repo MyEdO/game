@@ -1,11 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   agirDansLaSalle, ameliorer, attendreUneSemaine, avancer, bourseDe, compagnieEpuisee, congedier, confierALHospice,
-  nouvellePartie, partir, PRIX_DU_SOIN_PAR_BLESSURE, prixDuSoin, recruter, rentrer, SEMAINE_DE_REPOS,
-  soignerAuTemple, TAILLE_DU_GROUPE, type PartieDuRoguelite,
+  nouvellePartie, partir, prierLesLarmes, PRIX_DES_LARMES, recruter, refusDeLHospice, rentrer, SEMAINE_DE_REPOS,
+  TAILLE_DU_GROUPE, TARIFS_DE_L_HOSPICE, type PartieDuRoguelite,
 } from './index';
 import {
-  aubeApresNuits, dayIndex, formatMoney, gesteDeLaisserPasserLeTemps, ID_DE_L_AUBERGE, ID_DE_L_HOSPICE, makeRNG, MINUTES_PER_DAY, PA_PER_CO,
+  aubeApresNuits, dayIndex, gesteDeLaisserPasserLeTemps, ID_DE_L_AUBERGE, ID_DE_L_HOSPICE, makeRNG, MINUTES_PER_DAY, PA_PER_CO,
   poserLesReglesDuRoguelite, saitSoigner, toBrass,
 } from '../noyau';
 import { relireLaPartie } from './partie.testkit';
@@ -31,6 +31,18 @@ const lieu = (e: PartieDuRoguelite, id: string) => reserveDuHeros(e.etat, id)?.m
 const sansVivres = (e: PartieDuRoguelite) => {
   for (const { c } of e.roster) c.items = (c.items ?? []).filter((i) => i.trappingId !== 'ration');
 };
+
+/** Le héros `id`, d'une plaie qui exige la Chirurgie, opéré à l'hospice puis laissé jusqu'à la veille de la dernière aube
+ *  de son séjour : il lui reste une nuit. */
+function opereALaVeilleDeSaSortie(e: PartieDuRoguelite, id: string): void {
+  const h = e.heros(id)!.c;
+  h.wounds.current = h.wounds.max;
+  h.traumas = [{ uid: 'plaie', id: 'plaie', label: 'Plaie', location: 'corps', needsSurgery: true } as never];
+  expect(confierALHospice(e, id, 'chirurgie')).toBeNull();
+  const depuis = lieu(e, id)!.depuis;
+  jouerDesGestes(e, [(s) => gesteDeLaisserPasserLeTemps(s, aubeApresNuits(depuis, SEMAINE_DE_REPOS - 1) - s.gameTime)]);
+  expect(e.heros(id)!.sejour).toEqual({ ou: 'temple', reste: 1, total: SEMAINE_DE_REPOS });
+}
 
 describe('l’Auberge relais', () => {
   it('installe tous les habitants gratuitement à la qualité du palier, également en bonne santé et sans bourse', () => {
@@ -186,9 +198,7 @@ describe('l’Auberge relais', () => {
     const { e, id } = avecUnBlesse(7);
     try {
       e.batiments.temple = 2;
-      e.heros(id)!.c.traumas = [{ id: 'plaie', label: 'Plaie', needsSurgery: true } as never];
-      expect(confierALHospice(e, id, 'operer')).toBeNull();
-      e.modifierLeSuivi(id, (suivi) => { suivi.sejour!.reste = 1; });
+      opereALaVeilleDeSaSortie(e, id);
       const heure = e.etat.gameTime;
       const aube = aubeApresNuits(heure, 1);
       jouerDesGestes(e, [(s) => gesteDeLaisserPasserLeTemps(s, aube - heure - 1)]);
@@ -210,15 +220,13 @@ describe('l’Auberge relais', () => {
   it('reprise à l’hospice : le patient rejoint l’auberge du palier exactement après sa dernière aube payée', () => {
     const { e, id } = avecUnBlesse(7);
     e.batiments.temple = 2;
-    e.heros(id)!.c.traumas = [{ id: 'plaie', label: 'Plaie', needsSurgery: true } as never];
-    expect(confierALHospice(e, id, 'operer')).toBeNull();
-    e.modifierLeSuivi(id, (suivi) => { suivi.sejour!.reste = 1; });
+    opereALaVeilleDeSaSortie(e, id);
     const p = relireLaPartie(e);
     try {
       expect(lieu(p, id)?.scene.id).toBe(ID_DE_L_HOSPICE);
       expect(ameliorer(p, 'relais')).toBeNull();
       sansVivres(p);
-      for (const h of p.roster) h.c.wounds.current = 1;
+      for (const h of p.roster) { h.c.wounds.current = 1; h.c.conditions = []; }
       const avant = p.etat.gameTime;
       expect(attendreUneSemaine(p)).toBeNull();
       expect(p.etat.gameTime - avant).toBe(SEMAINE_DE_REPOS * MINUTES_PER_DAY);
@@ -291,60 +299,81 @@ describe('le soin de l’hospice', () => {
     return { e, id };
   }
 
-  it('se paie au tarif du palier par Blessure que le soin rend', () => {
+  it('la sœur soigne les Blessures du héros resté au hameau, et la compagnie paie l’acte au tarif du palier', () => {
     for (const palier of [1, 2]) {
       const { e, id } = aLHospice(palier, 3);
-      const h = e.roster[3];
-      const prix = PRIX_DU_SOIN_PAR_BLESSURE[palier]! * (h.c.wounds.max - 3);
-      expect(toBrass(prixDuSoin(e, h)!)).toBe(prix * PA_PER_CO);
-      expect(soignerAuTemple(e, id)).toBeNull();
-      expect(e.heros(id)!.c.wounds.current).toBe(e.heros(id)!.c.wounds.max);
-      expect(1000 - couronnes(e.roster)).toBe(prix);
+      try {
+        expect(e.etat.party).toEqual([]);
+        expect(confierALHospice(e, id, 'blessures')).toBeNull();
+        expect(1000 - couronnes(e.roster)).toBe(TARIFS_DE_L_HOSPICE.blessures[palier]);
+        expect(e.journal[0]).toContain('Sœur de Shallya');
+      } finally { e.session.partie.fermer(); }
     }
   });
 
   it('est gratuit au dernier palier', () => {
     const { e, id } = aLHospice(3, 0);
-    expect(toBrass(prixDuSoin(e, e.roster[3])!)).toBe(0);
-    expect(soignerAuTemple(e, id)).toBeNull();
-    expect(couronnes(e.roster)).toBe(1000);
+    try {
+      expect(confierALHospice(e, id, 'blessures')).toBeNull();
+      expect(couronnes(e.roster)).toBe(1000);
+    } finally { e.session.partie.fermer(); }
   });
 
-  it('au dernier palier, le soin rend un point de Destin au héros qui n’en a plus ; qui en a garde les siens', () => {
-    const { e, id } = aLHospice(3, 0);
-    const h = e.roster[3];
-    h.c.fate = 0;
-    expect(soignerAuTemple(e, id)).toBeNull();
-    expect(e.heros(id)!.c.fate).toBe(1);
-    const autre = aLHospice(3, 0);
-    const avant = autre.e.roster[3].c.fate;
-    expect(avant).toBeGreaterThan(0);
-    expect(soignerAuTemple(autre.e, autre.id)).toBeNull();
-    expect(autre.e.roster[3].c.fate).toBe(avant);
-  });
-
-  it('les soins immédiats du premier palier gardent leur tarif à côté du repos gratuit', () => {
-    const { e, id } = aLHospice(1, 0);
-    expect(toBrass(prixDuSoin(e, e.heros(id)!)!)).toBeGreaterThan(0);
-    expect(lieu(e, id)?.scene.rest?.offres?.every((o) => toBrass({ gold: 0, silver: 0, brass: 0, ...o.prix }) === 0)).toBe(true);
-  });
-
-  it('un soin que les bourses de la compagnie ne couvrent pas est refusé, sans rien débiter ni soigner', () => {
+  it('un acte que les bourses de la compagnie ne couvrent pas est refusé par le noyau, sans rien débiter ni soigner', () => {
     const { e, id } = aLHospice(1, 3);
-    poserLaBourse(e, toBrass(prixDuSoin(e, e.heros(id)!)!) / PA_PER_CO - 1);
-    const bourses = e.roster.map((x) => couronnes([x]));
-    expect(soignerAuTemple(e, id)).toBe(`Il faut ${formatMoney(prixDuSoin(e, e.heros(id)!)!)}.`);
-    expect(e.roster.map((x) => couronnes([x]))).toEqual(bourses);
-    expect(e.heros(id)!.c.wounds.current).toBe(3);
+    try {
+      poserLaBourse(e, TARIFS_DE_L_HOSPICE.blessures[1] - 1);
+      const bourses = e.roster.map((x) => couronnes([x]));
+      expect(refusDeLHospice(e, e.heros(id)!, 'blessures')).toBe(t('medic.tooExpensive'));
+      expect(confierALHospice(e, id, 'blessures')).toBe(t('medic.tooExpensive'));
+      expect(e.roster.map((x) => couronnes([x]))).toEqual(bourses);
+      expect(e.heros(id)!.c.wounds.current).toBe(3);
+    } finally { e.session.partie.fermer(); }
   });
 
-  it('un soin couvert se paie par la cotisation de toute la compagnie quand la bourse du blessé n’y suffit pas', () => {
+  it('un acte couvert se paie par la cotisation de toute la compagnie quand la bourse du blessé n’y suffit pas', () => {
     const { e, id } = aLHospice(1, 3);
-    poserLaBourse(e, 0);
-    const prix = toBrass(prixDuSoin(e, e.heros(id)!)!) / PA_PER_CO;
-    poserLaBourse(e, prix, e.roster.filter((x) => x.c.id !== id));
-    expect(soignerAuTemple(e, id)).toBeNull();
-    expect(couronnes(e.roster)).toBe(0);
-    expect(e.heros(id)!.c.wounds.current).toBe(e.heros(id)!.c.wounds.max);
+    try {
+      poserLaBourse(e, 0);
+      poserLaBourse(e, TARIFS_DE_L_HOSPICE.blessures[1], e.roster.filter((x) => x.c.id !== id));
+      expect(confierALHospice(e, id, 'blessures')).toBeNull();
+      expect(couronnes(e.roster)).toBe(0);
+    } finally { e.session.partie.fermer(); }
+  });
+
+  it('un acte que l’état du héros ne demande pas est refusé avant tout débit', () => {
+    const { e, id } = aLHospice(1, 3);
+    try {
+      expect(refusDeLHospice(e, e.heros(id)!, 'hemorragie')).toBeTruthy();
+      expect(confierALHospice(e, id, 'hemorragie')).toBe(refusDeLHospice(e, e.heros(id)!, 'hemorragie'));
+      expect(couronnes(e.roster)).toBe(1000);
+    } finally { e.session.partie.fermer(); }
+  });
+
+  it('opéré, le héros séjourne une semaine à l’hospice, où les sœurs arrêtent l’Hémorragie que l’opération lui laisse', () => {
+    const { e, id } = aLHospice(2, 3);
+    try {
+      e.heros(id)!.c.traumas = [{ uid: 'plaie', id: 'plaie', label: 'Plaie', location: 'corps', needsSurgery: true } as never];
+      expect(confierALHospice(e, id, 'chirurgie')).toBeNull();
+      expect(1000 - couronnes(e.roster)).toBe(TARIFS_DE_L_HOSPICE.chirurgie[2]);
+      expect(lieu(e, id)?.scene.id).toBe(ID_DE_L_HOSPICE);
+      expect(e.heros(id)!.sejour).toEqual({ ou: 'temple', reste: SEMAINE_DE_REPOS, total: SEMAINE_DE_REPOS });
+      expect(e.heros(id)!.c.conditions.some((x) => x.id === 'hemorragique')).toBe(true);
+      expect(refusDeLHospice(e, e.heros(id)!, 'hemorragie')).toBeNull();
+      expect(confierALHospice(e, id, 'hemorragie')).toBeNull();
+      expect(e.heros(id)!.sejour?.reste).toBe(SEMAINE_DE_REPOS);
+    } finally { e.session.partie.fermer(); }
+  });
+
+  it('les Larmes de Shallya : la sœur prie sur le héros, la compagnie paie la prière, le héros revient à l’auberge', () => {
+    const { e, id } = aLHospice(2, 3);
+    try {
+      e.heros(id)!.c.traumas = [{ uid: 't1', label: 'Déchirure musculaire (Mineure)', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 23, recoveryTotal: 25 }];
+      expect(prierLesLarmes(e, id)).toBeNull();
+      expect(1000 - couronnes(e.roster)).toBe(PRIX_DES_LARMES[2]);
+      expect(e.journal[0]).toContain('Larmes de Shallya');
+      expect(e.etat.party).toEqual([]);
+      expect(lieu(e, id)?.scene.id).toBe(ID_DE_L_AUBERGE);
+    } finally { e.session.partie.fermer(); }
   });
 });

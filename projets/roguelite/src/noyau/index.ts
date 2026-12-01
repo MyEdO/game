@@ -3,7 +3,18 @@
  * build compile à part (`dist/noyau.js`). Chaque domaine vit dans son module ; aucun autre module de l'hôte n'importe
  * un module de ce dossier directement.
  */
-export type { Applique, Combatant, CharKey, DoctrineId, FlowDeScene, InitialisationDuRecrute, ItemInstance, RNG, SaveGame } from '../../../../src/noyau';
+export type {
+  Applique,
+  Combatant,
+  CharKey,
+  DoctrineId,
+  FlowDeScene,
+  HealMode,
+  InitialisationDuRecrute,
+  ItemInstance,
+  RNG,
+  SaveGame,
+} from '../../../../src/noyau';
 export {
   couleurDeMatiere,
   dayIndex,
@@ -35,7 +46,6 @@ export {
 } from '../../../../src/noyau';
 export { aubeApresNuits, dawnMinute } from '../../../../src/engine/clock';
 export { canAfford } from '../../../../src/engine/money';
-export { purgerEtats } from '../../../../src/engine/conditions';
 export { deElide } from '../../../../src/i18n';
 export * from './heros';
 export * from './hameau';
@@ -52,7 +62,7 @@ export {
   ouvrirLaPartieDuRoguelite,
   sauvegarderLaPartieDuRoguelite,
 } from './partie';
-export { drapeauDuBoss, nouveauContenu, PartieDuRoguelite, TROPHEE, type HerosEnVue } from './etatDuProjet';
+export { drapeauDuBoss, nouveauContenu, PartieDuRoguelite, TROPHEE, type HerosEnVue, type Sejour } from './etatDuProjet';
 export type { Coup, IssueDuCombat, Pas } from '../../../../src/hote/combat';
 export { redigerLEntree } from '../../../../src/hote/journal';
 export { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
