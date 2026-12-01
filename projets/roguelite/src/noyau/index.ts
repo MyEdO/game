@@ -4,7 +4,6 @@
  * un module de ce dossier directement.
  */
 export type {
-  Applique,
   Combatant,
   CharKey,
   DoctrineId,
@@ -44,7 +43,7 @@ export {
   PA_PER_CO,
   type Money,
 } from '../../../../src/noyau';
-export { aubeApresNuits, dawnMinute } from '../../../../src/engine/clock';
+export { aubeApresNuits } from '../../../../src/engine/clock';
 export { canAfford } from '../../../../src/engine/money';
 export { deElide } from '../../../../src/i18n';
 export * from './heros';
