@@ -62,7 +62,7 @@ export function appliquerLInstantane(data: Record<string, unknown>, mien: EtatDe
   const entrant = donnees as Partial<EtatDeJeu>;
   const locales = tableTotale(LOCALES_AU_CLIENT, (k) => mien[k]) as Pick<EtatDeJeu, (typeof LOCALES_AU_CLIENT)[number]>;
   const etat: EtatDeJeu = {
-    ...etatInitialDuJeu(),
+    ...etatInitialDuJeu(entrant.gameTime ?? mien.gameTime),
     ...entrant,
     cadenceHote: CADENCE_MODES.find((mode) => mode === cadenceHote) ?? CADENCE_DEFAULT,
     ...reposerPaquetDeCampagne(entrant.campaignDoc),

@@ -1,258 +1,146 @@
-/**
- * #1657 B2b — le cycle quotidien des maladies porte son JET dans le nœud `test` du Flow.
- *
- * Contrat POSITIF, mesuré sur la donnée RÉELLE (`symptoms.json`, `maladies.json`) :
- *  1. le nœud est LU par la grammaire partagée — `noeudTestFixe(flowSchema, { echecSeulServi: true })`
- *     accepte les nœuds de la base, et REFUSE nominativement un nœud sans `difficulty` ;
- *  2. le porteur ne garde que ce qu'il DÉCRIT (QUI/QUAND/CE QU'ON DEVIENT) : `symptomId`,
- *     `afterDays`/`once`, `difficultyBySeverity` ; il ne redit ni le jet ni la conséquence ;
- *  3. le LECTEUR (`symptomOnTick`, `tickDisease`) ne tire sa Difficulté et ses ops QUE du nœud —
- *     vérifié étape par étape sur chaque maladie porteuse (chemin DIFFÉRÉ), la COUVERTURE des
- *     porteurs et des sévérités étant elle-même assertée depuis la donnée ;
- *  4. la branche `reussite` est VIDE partout : le canal `maladie-test-quotidien` (`noyau/restFlow.ts`) n'applique
- *     que l'échec, une branche de réussite peuplée serait ignorée en silence.
- */
+/** LDB 20 l.145, l.212-215 ; EDOC 08 l.104-108 ; #1657 B2b */
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-import { Combatant, type UpkeepDeferTest } from './types';
-import { makeRNG } from './dice';
+import type { z } from 'zod';
+import type { Difficulty } from './types';
 import { MINUTES_PER_DAY } from './clock';
-import { contractDisease, tickDisease, symptomOnTick, diseaseDefs } from './disease';
-import { spellOps, walkFlow } from './flowCore';
-import { flowSchema, noeudTestFixe } from '../data/schemas/grammaire/mecanique';
-import { maladies, symptoms } from '../data';
-import * as defSymptoms from '../data/schemas/defs/symptoms';
-import * as defMaladies from '../data/schemas/defs/maladies';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { contractDisease, symptomOnTick, tickDisease } from './disease';
+import { flowSchema, noeudTestFixe, type gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { schema as schemaDesSymptomes } from '../data/schemas/defs/symptoms';
+import { schema as schemaDesMaladies } from '../data/schemas/defs/maladies';
+import { combattantDeTest } from './combattantDeTest.testkit';
+import { desEnSuite } from './dice.testkit';
+import { porteEntretien } from './upkeepPorte.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
-const DATA = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'data');
-/** Le JSON d'un dataset, LU une fois par run : les sondes le relisent à chaque cas, et la boucle de
- *  vérification par étape l'interroge des milliers de fois. */
-const LUS = new Map<string, Record<string, unknown>[]>();
-const lire = (f: string): Record<string, unknown>[] => {
-  const memo = LUS.get(f);
-  if (memo) return memo;
-  const lu = JSON.parse(readFileSync(join(DATA, f), 'utf8')) as Record<string, unknown>[];
-  LUS.set(f, lu);
-  return lu;
-};
+const vide = catalogueDeTest({});
+const ldb = { book: 'livre-de-base', page: 190 };
+const edoc = { book: 'ennemi-dans-l-ombre-compagnon', page: 33 };
+const resistance = idDeFixtureSousCatalogue('skill', 'resistance', undefined, vide);
+const toxine = idDeFixtureSousCatalogue('symptome', 'toxine-du-banc', undefined, vide);
+const fievre = idDeFixtureSousCatalogue('symptome', 'fievre-du-banc', undefined, vide);
+const maladieId = idDeFixtureSousCatalogue('maladie', 'pneumonie-du-banc', undefined, vide);
+const test = { skill: { id: resistance } };
+type OpDAuteur = z.output<typeof gameOpSchema>;
+const effet = (...ops: OpDAuteur[]) => ({ kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops } });
+const noeud = (difficulty: Difficulty, ...ops: OpDAuteur[]) => ({
+  kind: 'test' as const, test: { ...test, difficulty },
+  reussite: { kind: 'sequence' as const, etapes: [] },
+  echec: effet(...ops),
+});
+const symptome = {
+  id: toxine, type: 'symptoms', label: 'Toxine du banc', source: ldb, desc: 'Fixture.',
+  onTick: { test: noeud('tresFacile', { op: 'kill' }), difficultyBySeverity: { moderee: 'facile', grave: 'accessible' } },
+} satisfies NonNullable<LivreDeTest['symptoms.json']>[number];
+const aggravation = {
+  op: 'aggravateSymptom', disease: { id: maladieId }, symptom: { id: fievre }, severity: 'grave',
+  otherwise: [{ op: 'grantSymptom', disease: { id: maladieId }, symptom: { id: toxine } }],
+} satisfies OpDAuteur;
+const maladie = {
+  id: maladieId, type: 'maladies', label: 'Pneumonie du banc', source: edoc, desc: 'Fixture.',
+  contractDifficulty: 'intermediaire',
+  incubation: { dice: { n: 0, sides: 0 }, unit: 'hours' },
+  duration: { dice: { n: 3, sides: 10 }, unit: 'days' },
+  symptoms: [{ symptomId: fievre }],
+  dailyTest: { symptomId: fievre, test: noeud('intermediaire', aggravation) },
+} satisfies NonNullable<LivreDeTest['maladies.json']>[number];
+const cat = catalogueDeTest({
+  'books.json': [
+    { type: 'books', id: ldb.book, label: 'Livre de base', abbr: 'LDB', language: 'VF', folder: null },
+    { type: 'books', id: edoc.book, label: 'Compagnon', abbr: 'EDOC', language: 'VF', folder: null },
+  ],
+  'skills.json': [{
+    type: 'skills', id: resistance, label: 'Résistance', characteristic: 'endurance', acces: 'base',
+    source: { ...ldb, page: 129, note: 'LDB 09 l.467' },
+  }],
+  'symptoms.json': [symptome, { id: fievre, type: 'symptoms', label: 'Fièvre du banc', source: { ...ldb, page: 189 }, desc: 'Fixture.' }],
+  'maladies.json': [maladie],
+});
 
-/** LE schéma du nœud, tel que les deux defs le composent (`defs/symptoms.ts`, `defs/maladies.ts`). */
-const noeudDuCycle = noeudTestFixe(flowSchema, { echecSeulServi: true });
-
-/** Les porteurs de cycle, LUS dans la donnée — jamais une liste d'ids écrite ici. */
-const cycles = () => symptoms.flatMap((s) => (s.onTick ? [{ id: s.id, tick: s.onTick }] : []));
-const quotidiens = () => maladies.flatMap((m) => (m.dailyTest ? [{ id: m.id, daily: m.dailyTest }] : []));
-
-const sick = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ label: 'Malade', diseases: [], conditions: [], skills: [], traits: [], talents: [], items: [], wounds: blessuresDeBase(12), ...over })) as unknown as Combatant;
-
-describe('cycle de maladie — le JET vit dans le nœud `test` du Flow (#1657 B2b)', () => {
-  it('les porteurs sont LUS par la grammaire partagée, et chacun dit ce qu’il est', () => {
-    const parJet = cycles().filter((c) => c.tick.test);
-    const parEffetCertain = cycles().filter((c) => c.tick.ops);
-    expect(cycles().length, 'la sonde mesure quelque chose').toBeGreaterThan(0);
-    expect(parJet.map((c) => c.id)).toEqual(expect.arrayContaining(['blesse', 'toxine', 'vers-de-carie']));
-    // MSRC 16 l.142 : l'issue de l'éclatement est INVARIANTE — pas une épreuve, donc pas de nœud.
-    expect(parEffetCertain.map((c) => c.id)).toEqual(expect.arrayContaining(['vers-du-reik']));
-    expect(quotidiens().map((m) => m.id)).toEqual(expect.arrayContaining(['pneumonie']));
-
-    for (const { id, tick } of parJet) {
-      expect(parserSousCatalogue(noeudDuCycle, tick.test, catalogueDuProcessus()).success, `symptoms/${id} : nœud refusé par la grammaire`).toBe(true);
-    }
-    for (const { id, daily } of quotidiens()) {
-      expect(parserSousCatalogue(noeudDuCycle, daily.test, catalogueDuProcessus()).success, `maladies/${id} : nœud refusé par la grammaire`).toBe(true);
-      expect(daily.symptomId, `maladies/${id} : le symptôme MIS EN JEU reste sur le porteur`).toBe('fievre');
+describe('schéma des nœuds de cycle de maladie', () => {
+  it('les deux documents acceptent leur forme complète et refusent un Test dont la Difficulté disparaît', () => {
+    const sansDifficulte = <N extends { test: { difficulty: string } }>(n: N) => {
+      const { difficulty: _omise, ...testSansDifficulte } = n.test;
+      return { ...n, test: testSansDifficulte };
+    };
+    expect(parserSousCatalogue(schemaDesSymptomes, [symptome], cat).success).toBe(true);
+    expect(parserSousCatalogue(schemaDesMaladies, [maladie], cat).success).toBe(true);
+    const refusDesSymptomes = parserSousCatalogue(schemaDesSymptomes, [{
+      ...symptome, onTick: { ...symptome.onTick, test: sansDifficulte(symptome.onTick.test) },
+    }], cat);
+    const refusDesMaladies = parserSousCatalogue(schemaDesMaladies, [{
+      ...maladie, dailyTest: { ...maladie.dailyTest, test: sansDifficulte(maladie.dailyTest.test) },
+    }], cat);
+    for (const refus of [refusDesSymptomes, refusDesMaladies]) {
+      expect(refus.success).toBe(false);
+      expect(refus.error?.issues).toContainEqual(expect.objectContaining({
+        path: expect.arrayContaining(['test', 'difficulty']),
+        message: expect.stringContaining('`difficulty` exigée'),
+      }));
     }
   });
 
-  it('MORSURE : un cycle dont le nœud perd sa `difficulty` est REFUSÉ nommément PAR LE DOCUMENT', () => {
-    // Le refus doit venir des DEFS (`noeudTestFixe`, qui exige `difficulty`), pas d'un schéma
-    // reconstruit ici : c'est l'ADOPTION du resserrement qui se vérifie, pas la grammaire seule.
-    for (const [nom, sch, mute] of [
-      ['symptoms.json', defSymptoms.schema, (base: Record<string, unknown>[]) => base.map((s) => {
-        if (s.id !== 'blesse') return s;
-        const tick = structuredClone(s.onTick) as { test: { test: Record<string, unknown> } };
-        delete tick.test.test.difficulty;
-        return { ...s, onTick: tick };
-      })],
-      ['maladies.json', defMaladies.schema, (base: Record<string, unknown>[]) => base.map((m) => {
-        if (!m.dailyTest) return m;
-        const daily = structuredClone(m.dailyTest) as { test: { test: Record<string, unknown> } };
-        delete daily.test.test.difficulty;
-        return { ...m, dailyTest: daily };
-      })],
+  it('le cycle accepte une épreuve ou une conséquence certaine', () => {
+    const valide = (onTick: unknown) => parserSousCatalogue(schemaDesSymptomes, [{ ...symptome, onTick }], cat).success;
+    expect(valide(symptome.onTick)).toBe(true);
+    expect(valide({ ops: [{ op: 'kill' }] })).toBe(true);
+    expect(valide({ ...symptome.onTick, ops: [{ op: 'kill' }] })).toBe(false);
+    expect(valide({ afterDays: 3 })).toBe(false);
+    expect(valide({ ops: [{ op: 'kill' }], difficultyBySeverity: { grave: 'facile' } })).toBe(false);
+  });
+
+  it('refuse la réussite peuplée et les embranchements dans l’échec du cycle', () => {
+    const branche = effet({ op: 'kill' });
+    const avecReussite = { ...symptome.onTick.test, reussite: branche };
+    const avecEmbranchement = { ...symptome.onTick.test, echec: {
+      kind: 'si', condition: { kind: 'flag', expr: 'x' }, alors: branche,
+    } };
+    expect(parserSousCatalogue(noeudTestFixe(flowSchema), avecReussite, cat).success).toBe(true);
+    for (const [n, chemin, attendu] of [
+      [avecReussite, 'reussite', 'ne serait jamais jouée'],
+      [avecEmbranchement, 'echec', 'EMBRANCHEMENT'],
     ] as const) {
-      const base = lire(nom);
-      expect(parserSousCatalogue(sch, base, catalogueDuProcessus()).success, `${nom} : la donnée réelle doit passer`).toBe(true);
-      const refus = parserSousCatalogue(sch, mute(base), catalogueDuProcessus());
-      expect(refus.success, `${nom} : nœud sans Difficulté accepté`).toBe(false);
-      expect(refus.error!.issues.map((i) => i.message).join(' '), nom).toContain('`difficulty` exigée');
-      expect(refus.error!.issues.some((i) => i.path.join('.').endsWith('test.difficulty')), `${nom} : le refus ne NOMME pas la clé`).toBe(true);
+      const refus = parserSousCatalogue(schemaDesSymptomes, [{ ...symptome, onTick: { ...symptome.onTick, test: n } }], cat);
+      expect(refus.success).toBe(false);
+      expect(refus.error?.issues).toContainEqual(expect.objectContaining({
+        path: [0, 'onTick', 'test', chemin],
+        message: expect.stringContaining(attendu),
+      }));
     }
   });
+});
 
-  it('MORSURE : un cycle qui porte À LA FOIS une épreuve et des ops certaines est REFUSÉ par le document', () => {
-    // `doc.schema` est le schéma du DATASET (la liste) : on lui donne la liste réelle, un cycle muté.
-    const base = lire('symptoms.json');
-    const avec = (onTick: unknown) => base.map((s) => (s.id === 'blesse' ? { ...s, onTick } : s));
-    const blesse = base.find((s) => s.id === 'blesse')!;
-    expect(parserSousCatalogue(defSymptoms.schema, base, catalogueDuProcessus()).success, 'la donnée réelle doit passer').toBe(true);
-    const refuse = (onTick: unknown, pourquoi: string) =>
-      expect(parserSousCatalogue(defSymptoms.schema, avec(onTick), catalogueDuProcessus()).success, pourquoi).toBe(false);
-    refuse({ ...(blesse.onTick as object), ops: [{ op: 'kill' }] }, '`test` ET `ops` : le cycle ne dit plus ce qu’il est');
-    refuse({ afterDays: 3 }, 'ni `test` ni `ops` : un cycle sans conséquence');
-    refuse({ ops: [{ op: 'kill' }], difficultyBySeverity: { grave: 'facile' } }, '`difficultyBySeverity` sans jet à indexer');
+describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
+  it.each([
+    { severity: undefined, difficulty: 'tresFacile' },
+    { severity: 'moderee', difficulty: 'facile' },
+    { severity: 'grave', difficulty: 'accessible' },
+  ] as const)('le cycle Toxine transmet $difficulty et sa branche d’échec', ({ severity, difficulty }) => {
+    const inst = { symptomId: toxine, severity };
+    const opsEchec = [{ op: 'kill' }];
+    expect(symptomOnTick(inst, cat)).toEqual({ difficulty, test, onFail: opsEchec });
+
+    const c = combattantDeTest({ diseases: [{
+      id: 'toxine-aigue-du-banc', phase: 'active', symptoms: [inst],
+      minutesLeft: 3 * MINUTES_PER_DAY, durationMinutes: 3 * MINUTES_PER_DAY,
+    }] });
+    const { specs, defer } = porteEntretien();
+    tickDisease(c, MINUTES_PER_DAY, desEnSuite([]), defer, undefined, undefined, cat);
+    expect(specs).toMatchObject([{
+      kind: 'maladie-test-quotidien', difficulty, test,
+      meta: { diseaseName: 'toxine-aigue-du-banc', symptomId: toxine, opsEchec },
+    }]);
   });
 
-  it('le PORTEUR ne garde que ce qu’il décrit : cadence, sévérité, symptôme nommé — jamais le jet', () => {
-    const clesDeCycle = new Set(['test', 'ops', 'difficultyBySeverity', 'afterDays', 'once']);
-    for (const { id, tick } of cycles()) {
-      expect(Object.keys(tick).filter((k) => !clesDeCycle.has(k)), `symptoms/${id}`).toEqual([]);
-      expect('difficulty' in tick!, `symptoms/${id} : la Difficulté est REDITE hors du nœud`).toBe(false);
-      expect('onFail' in tick!, `symptoms/${id} : la conséquence est REDITE hors du nœud`).toBe(false);
-      expect(Boolean(tick.test) !== Boolean(tick.ops), `symptoms/${id} : épreuve ET effet certain, ou ni l'un ni l'autre`).toBe(true);
-    }
-    for (const { id, daily } of quotidiens()) {
-      expect(Object.keys(daily).sort(), `maladies/${id}`).toEqual(['symptomId', 'test']);
-    }
-    // Ordonnancement (MSRC 16 l.90 / l.142) : il cadence le cycle, il ne se joue pas.
-    expect(cycles().filter((c) => c.tick.afterDays !== undefined).map((c) => c.id)).toEqual(expect.arrayContaining(['vers-de-carie', 'vers-du-reik']));
-    expect(cycles().filter((c) => c.tick.once !== undefined).map((c) => c.id)).toEqual(expect.arrayContaining(['vers-du-reik']));
-    // LDB 20 l.215 : la sévérité de l'INSTANCE indexe la Difficulté du nœud — elle reste au porteur.
-    expect(cycles().filter((c) => c.tick.difficultyBySeverity !== undefined).map((c) => c.id)).toEqual(expect.arrayContaining(['toxine']));
-  });
-
-  it('MORSURE : le porteur REFUSE une branche `reussite` peuplée et une branche `echec` à embranchement', () => {
-    // AFFORDANCE MORTE, verrouillée PAR CONSTRUCTION (`noeudTestFixe`, option `echecSeulServi`) : le canal
-    // différé (`bandeDeNuit`, applier `maladie-test-quotidien`, `noyau/restFlow.ts`) rend une liste VIDE sur
-    // une réussite, et `spellOps` extrait les ops À PLAT — un `si` sous `echec` promettrait les ops des
-    // deux côtés. Les deux formes seraient authorables sans effet, donc menteuses.
-    const base = lire('symptoms.json');
-    const avecNoeud = (mute: (n: Record<string, unknown>) => void) => base.map((s) => {
-      if (s.id !== 'blesse') return s;
-      const tick = structuredClone(s.onTick) as Record<string, unknown>;
-      mute(tick.test as Record<string, unknown>);
-      return { ...s, onTick: tick };
-    });
-    const refus = (mute: (n: Record<string, unknown>) => void, chemin: string, extrait: string) => {
-      const r = parserSousCatalogue(defSymptoms.schema, avecNoeud(mute), catalogueDuProcessus());
-      expect(r.success, `${chemin} : accepté`).toBe(false);
-      const issue = r.error!.issues.find((i) => i.path.join('.').endsWith(chemin));
-      expect(issue, `${chemin} : le refus ne NOMME pas la branche`).toBeTruthy();
-      expect(issue!.message).toContain(extrait);
-    };
-    refus((n) => { n.reussite = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'kill' }], on: 'target' } }; },
-      'onTick.test.reussite', 'ne serait jamais jouée');
-    refus((n) => { n.echec = { kind: 'si', condition: { kind: 'flag', expr: 'x' }, alors: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'kill' }], on: 'target' } } }; },
-      'onTick.test.echec', 'EMBRANCHEMENT');
-    // Le MÊME nœud passe le contrat NON resserré : c'est bien `echecSeulServi` qui mord.
-    const nu = structuredClone((base.find((s) => s.id === 'blesse')!.onTick as { test: unknown }).test) as Record<string, unknown>;
-    nu.reussite = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'kill' }], on: 'target' } };
-    expect(parserSousCatalogue(noeudTestFixe(flowSchema), nu, catalogueDuProcessus()).success).toBe(true);
-    expect(parserSousCatalogue(noeudDuCycle, nu, catalogueDuProcessus()).success).toBe(false);
-  });
-  it('la branche `reussite` de chaque nœud est VIDE : le canal différé n’applique que l’échec', () => {
-    const peuplees: string[] = [];
-    const noeuds = [
-      ...cycles().flatMap((c) => (c.tick.test ? [[`symptoms/${c.id}`, c.tick.test] as const] : [])),
-      ...quotidiens().map((m) => [`maladies/${m.id}`, m.daily.test] as const),
-    ];
-    for (const [nom, n] of noeuds) {
-      let blocs = 0;
-      walkFlow(n.reussite, () => { blocs++; });
-      if (blocs !== 1 || spellOps(n.reussite, 'target').length) peuplees.push(nom);
-    }
-    expect(peuplees, 'branche `reussite` peuplée : `restFlow` (applier `maladie-test-quotidien`) l’ignorerait en silence').toEqual([]);
-  });
-
-  it('`symptomOnTick` ne tire sa Difficulté et ses ops QUE du nœud (sévérité comprise)', () => {
-    for (const { id, tick } of cycles()) {
-      const inst = { symptomId: id };
-      const lu = symptomOnTick(inst)!;
-      if (tick.ops) {
-        expect(lu.difficulty, `symptoms/${id} : effet certain, aucune Difficulté`).toBeUndefined();
-        expect(lu.onFail).toEqual(tick.ops);
-        continue;
-      }
-      const node = tick.test;
-      if (!node) throw new Error(`symptoms/${id} : cycle sans épreuve ni effet certain`);
-      expect(lu.difficulty, `symptoms/${id}`).toBe(node.test.difficulty);
-      expect(lu.onFail, `symptoms/${id}`).toEqual(spellOps(node.echec, 'target'));
-      const bySev = tick.difficultyBySeverity;
-      for (const sev of ['moderee', 'grave'] as const) {
-        expect(symptomOnTick({ symptomId: id, severity: sev })!.difficulty, `symptoms/${id}/${sev}`).toBe(bySev?.[sev] ?? node.test.difficulty);
-      }
-    }
-  });
-
-  /**
-   * Les GRAINES ne sont qu'un moyen de faire APPARAÎTRE les symptômes et leurs sévérités ; ce que le
-   * cas prouve est la COUVERTURE, et elle est désormais ASSERTÉE à partir de la DONNÉE (tout porteur
-   * dont le cycle est une épreuve doit avoir produit une étape ; tout symptôme à
-   * `difficultyBySeverity` doit avoir été vu AVEC une sévérité). Mesuré le 2026-09-11 : les cinq
-   * couples (porteur × symptôme × sévérité) sont tous atteints dès la PREMIÈRE graine, et les 39
-   * suivantes n'en ajoutaient aucun — 2 760 étapes vérifiées pour 5 sujets. Dix graines gardent la
-   * marge d'une donnée qui rendrait un symptôme plus rare ; si elle ne suffisait plus, c'est la
-   * couverture qui rougit, jamais un compte d'étapes qui s'amenuise en silence.
-   */
-  const GRAINES = 10;
-
-  it('chaque porteur, sur dix graines : CHAQUE étape différée porte la Difficulté et les ops de SON nœud', () => {
-    const porteurs = ['infection-mineure', 'infection-du-sang', 'peste-noire', 'vers-de-carie', 'vers-du-reik', 'pneumonie'];
-    /** Ce que la DONNÉE déclare pour un symptôme (ou pour la maladie), recalculé depuis le nœud. */
-    const attendu = (diseaseName: string, symptomId: string) => {
-      const daily = diseaseDefs()[diseaseName]?.dailyTest;
-      if (daily && daily.symptomId === symptomId) return { difficulty: daily.test.test.difficulty, onFail: spellOps(daily.test.echec, 'target') };
-      const tick = cycles().find((c) => c.id === symptomId)?.tick;
-      const node = tick?.test;
-      return node ? { difficulty: node.test.difficulty, onFail: spellOps(node.echec, 'target') } : undefined;
-    };
-    let vus = 0;
-    const couverture = new Set<string>();
-    const menteuses: string[] = [];
-    for (const maladie of porteurs) {
-      for (let seed = 1; seed <= GRAINES; seed++) {
-        const rng = makeRNG(seed);
-        const c = sick({ diseases: [contractDisease(maladie, rng, { incubation: 0, duration: 30 })!] });
-        const etapes: { kind: string; difficulty: string; meta?: Record<string, unknown> }[] = [];
-        const defer: UpkeepDeferTest = (spec) => { etapes.push(spec as never); };
-        for (let j = 0; j < 15; j++) tickDisease(c, MINUTES_PER_DAY, rng, defer, 4);
-        for (const e of etapes) {
-          if (e.kind !== 'maladie-test-quotidien') continue; // gangrène/persistant : machinerie stateful, hors nœud
-          vus++;
-          const att = attendu(String(e.meta!.diseaseName), String(e.meta!.symptomId));
-          const sev = c.diseases![0]?.symptoms.find((s) => s.symptomId === e.meta!.symptomId)?.severity;
-          const bySev = cycles().find((x) => x.id === e.meta!.symptomId)?.tick?.difficultyBySeverity;
-          const difficulty = (sev && bySev?.[sev]) || att!.difficulty;
-          couverture.add(`${maladie} | ${String(e.meta!.symptomId)} | ${sev ?? '-'}`);
-          if (e.difficulty !== difficulty || JSON.stringify(e.meta!.opsEchec) !== JSON.stringify(att!.onFail)) {
-            menteuses.push(`${maladie}/seed ${seed}/${String(e.meta!.symptomId)} : ${e.difficulty} vs ${difficulty}`);
-          }
-        }
-      }
-    }
-    expect(vus, 'aucune étape mesurée : la sonde a glissé').toBeGreaterThan(0);
-    // COUVERTURE, dérivée de la donnée : un porteur MUET n'est légitime que si son cycle est un effet
-    // CERTAIN (MSRC 16 l.142 — `vers-du-reik` éclate sans épreuve, donc sans étape différée).
-    const porteursVus = new Set([...couverture].map((c) => c.split(' | ')[0]));
-    const sansEpreuve = cycles().filter((c) => c.tick.ops).map((c): string => c.id);
-    expect(
-      porteurs.filter((p) => !porteursVus.has(p)),
-      'un porteur à ÉPREUVE n’a produit AUCUNE étape différée : la sonde ne le mesure plus',
-    ).toEqual(porteurs.filter((p) => sansEpreuve.includes(p)));
-    // Et le chemin `difficultyBySeverity` est bien EMPRUNTÉ : sinon la Difficulté indexée par la
-    // sévérité ne serait vérifiée par aucune étape de cette boucle.
-    const vusAvecSeverite = new Set([...couverture].filter((c) => !c.endsWith('| -')).map((c) => c.split(' | ')[1]));
-    expect(
-      cycles().filter((c) => c.tick.difficultyBySeverity).map((c) => c.id).filter((id) => !vusAvecSeverite.has(id)),
-      'aucune étape vue AVEC une sévérité pour ce symptôme : le chemin indexé n’est plus prouvé',
-    ).toEqual([]);
-    expect([...new Set(menteuses)].slice(0, 5), 'une étape dont la Difficulté/les ops ne viennent pas du nœud').toEqual([]);
+  it('le Test quotidien déclaré sur la maladie remonte avec le symptôme mis en jeu', () => {
+    const c = combattantDeTest({ diseases: [
+      contractDisease(maladieId, desEnSuite([]), { incubation: 0, duration: 30 }, cat)!,
+    ] });
+    const { specs, defer } = porteEntretien();
+    tickDisease(c, MINUTES_PER_DAY, desEnSuite([]), defer, undefined, undefined, cat);
+    expect(specs).toMatchObject([{
+      kind: 'maladie-test-quotidien', difficulty: 'intermediaire', test,
+      meta: { diseaseName: maladieId, symptomId: fievre, opsEchec: [aggravation] },
+    }]);
   });
 });

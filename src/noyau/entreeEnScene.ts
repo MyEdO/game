@@ -21,7 +21,7 @@ import { premierJeuDuGroupePourLaDestinee } from './successionDeDestinee';
 import { captureMutation, applyMutation as applySceneMutation } from './monde/sceneInstance';
 import { resetFields } from './stateFields';
 import { TIME_COST } from '../engine/timeCost';
-import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
+import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { placeOfScene } from './worldMap';
 import type { Get, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -59,7 +59,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       const groupe = premierJeuDuGroupePourLaDestinee(s, s.party);
       const journal = scene.startMessage ? [ligneDeTexte(scene.startMessage.texte)] : [];
       const capEntrant = start?.facing ?? spawnFacing(pos, rectJouable(scene));
-      const neuf = etatInitialDuJeu();
+      const neuf = etatInitialDuJeu(campaignStart(s.catalogue));
       set({
         ...neuf,
         enSceneDepuis: dayIndex(neuf.gameTime) * MINUTES_PER_DAY,

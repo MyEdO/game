@@ -17,6 +17,7 @@ import type { z } from 'zod';
 import type { RegleOptionnelleId } from './policy';
 import type { FabriqueDId } from './fabriqueDId';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { RNG, roll, type DiceSpec, rollDice, totalDuDe } from './dice';
 import { bonus, effectiveChar, effectiveArmourAt, blessuresReconciliees } from './characteristics';
 import { LOCALISATIONS_DE_COUP } from './localisations';
@@ -737,7 +738,7 @@ function minutesDHorloge(o: OpDuree, ref: Combatant, ctx: OpsCtx): number | unde
   if (!aUneHorloge(o)) return undefined;
   return formuleDuCtx(o.durationMinutes ?? 0, ref, ctx) + formuleDuCtx(o.durationHours ?? 0, ref, ctx) * 60
     + formuleDuCtx(o.durationDays ?? 0, ref, ctx) * MINUTES_PER_DAY
-    + formuleDuCtx(o.durationWeeks ?? 0, ref, ctx) * minutesParSemaine();
+    + formuleDuCtx(o.durationWeeks ?? 0, ref, ctx) * minutesParSemaine(catalogueDu(ctx));
 }
 
 /** Résout `f` dans le contexte `ctx` de l'op qui la porte : TOUS les termes de contexte (`rolled`, `indiceOf`,
@@ -1060,6 +1061,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   const source = structuredClone(ctx.source); // #2097
   const rng = ctx.rng;
   const ref = ctx.caster ?? target;
+  const cat = catalogueDu(ctx);
   const lines: EntreeDuJournal[] = [];
   const sortie: Applique = lines;
   // LA seule émission d'un fait de la classe (#4574) : le fait et sa ligne, ensemble.
@@ -1484,7 +1486,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           cp.untilTime = (ctx.now ?? 0) + h * 60;
           dureeTxt = t('op.frag.heures', { n: h, s: h > 1 ? 's' : '' });
         } else if (o.days != null || o.weeks != null) {
-          const d = formuleDuCtx(o.days ?? 0, ref, ctx) + formuleDuCtx(o.weeks ?? 0, ref, ctx) * joursParSemaine();
+          const d = formuleDuCtx(o.days ?? 0, ref, ctx) + formuleDuCtx(o.weeks ?? 0, ref, ctx) * joursParSemaine(cat);
           cp.untilTime = (ctx.now ?? 0) + d * MINUTES_PER_DAY;
           dureeTxt = t('op.frag.jours', { n: d, s: d > 1 ? 's' : '' });
         }
@@ -1498,7 +1500,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'objetPerdu': {
-        const cat = catalogueDu(ctx);
         const objet = o.tirage === 'plusPrecieux' ? objetLePlusPrecieux(target, cat) : objetAuHasard(target, ctx.rng, cat);
         if (!objet) break;
         retirerLesUnites(target, { [objet.uid]: unitesDeLObjet(objet) }, cat);
@@ -1608,7 +1609,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'cureDisease': {
         const n = Math.max(0, (o.count ?? 1) + slBonus(ctx.sl, o.countPerSL));
-        lines.push(...cureDiseases(target, n));
+        lines.push(...cureDiseases(target, n, cat));
         break;
       }
       case 'reduceDiseaseDays': {
@@ -1616,7 +1617,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `oncePerDisease` = verrou « une fois par maladie » (Bénédiction de Convalescence, LDB 41) ;
         // `daysPerSL` = échelle sur le DR du Test précédent (Gesundheit, MSRC 04 l.184-186).
         const days = (o.dice ? rollDice(o.dice, rng) : (o.days ?? 1)) + slBonus(ctx.sl, o.daysPerSL);
-        lines.push(...blessDiseaseDuration(target, maladieABenir(target, { disease: o.disease?.id, once: o.oncePerDisease })!, days, o.oncePerDisease).map((x) => ligneDeTexte(x)));
+        lines.push(...blessDiseaseDuration(target, maladieABenir(target, { disease: o.disease?.id, once: o.oncePerDisease })!, days, o.oncePerDisease, cat).map((x) => ligneDeTexte(x)));
         break;
       }
       case 'preventInfection': {
@@ -1637,7 +1638,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'contractDisease': {
         // Contraction instantanée (incubation 0) — délègue à la machinerie de maladie (cycle-safe :
         // disease.ts n'importe `ops` qu'en type). Inerte si déjà porteur.
-        lines.push(...contractDiseaseOnce(target, o.disease.id, rng).map((x) => ligneDeTexte(x)));
+        lines.push(...contractDiseaseOnce(target, o.disease.id, rng, undefined, cat).map((x) => ligneDeTexte(x)));
         break;
       }
       case 'kill': {
@@ -1878,20 +1879,20 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           duration: durationFromCtx(ctx),
           diseaseTestMod: { amount: o.amount, ...(o.diseases?.length ? { diseases: o.diseases } : {}) },
         });
-        lines.push(ligneDeTexte(t('op.modificateurDeTestDeMaladie', { name: nomDe(target), mod: `${o.amount >= 0 ? '+' : ''}${o.amount}`, what: o.diseases?.length ? o.diseases.map((d) => refLabel('maladies', { id: d })).join(', ') : t('op.frag.toutesMaladies'), src: nomDeSource(ctx) })));
+        lines.push(ligneDeTexte(t('op.modificateurDeTestDeMaladie', { name: nomDe(target), mod: `${o.amount >= 0 ? '+' : ''}${o.amount}`, what: o.diseases?.length ? o.diseases.map((d) => libelleDeRef('maladies', { id: d }, undefined, cat)).join(', ') : t('op.frag.toutesMaladies'), src: nomDeSource(ctx) })));
         break;
       }
       case 'suppressSymptom': {
         // Suspension d'un symptôme par id (Racine de terre → bubons) — les canaux passive/onTick du
         // symptôme sont ignorés tant que l'effet dure (`symptomSuppressed`), restitués à l'expiration.
         suspendSymptom(target, o.symptom.id, durationFromCtx(ctx), nomDeSource(ctx));
-        lines.push(ligneDeTexte(t('op.symptomeSuspendu', { name: nomDe(target), symptom: refLabel('symptoms', o.symptom), src: nomDeSource(ctx) })));
+        lines.push(ligneDeTexte(t('op.symptomeSuspendu', { name: nomDe(target), symptom: libelleDeRef('symptoms', o.symptom, undefined, cat), src: nomDeSource(ctx) })));
         break;
       }
       case 'aggravateSymptom': {
         // EDOC 08 l.104-108 : échelon d'aggravation. Le symptôme est DÉJÀ à cette sévérité →
         // l'échelon `otherwise` ; symptôme ABSENT → rien (l'échelon suivant ne s'ouvre pas).
-        const r = aggravateDiseaseSymptom(target, o.disease.id, o.symptom.id, o.severity);
+        const r = aggravateDiseaseSymptom(target, o.disease.id, o.symptom.id, o.severity, cat);
         lines.push(...r.log.map((x) => ligneDeTexte(x)));
         if (r.etat === 'deja' && o.otherwise?.length) absorber(applyOps(target, o.otherwise, imbrique()));
         break;
@@ -1900,13 +1901,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // LDB 20 l.159 : l'échelon REDESCEND d'un cran, À DURÉE (celle que déclare le porteur — même
         // canal que `suppressSymptom`). Plus rien à atténuer → l'échelon `otherwise` ; symptôme ABSENT
         // → rien (symétrique exact d'`aggravateSymptom`).
-        const r = attenuateDiseaseSymptom(target, o.disease.id, o.symptom.id, durationFromCtx(ctx), nomDeSource(ctx));
+        const r = attenuateDiseaseSymptom(target, o.disease.id, o.symptom.id, durationFromCtx(ctx), nomDeSource(ctx), cat);
         lines.push(...r.log.map((x) => ligneDeTexte(x)));
         if (r.etat === 'deja' && o.otherwise?.length) absorber(applyOps(target, o.otherwise, imbrique()));
         break;
       }
       case 'grantSymptom': {
-        lines.push(...grantDiseaseSymptom(target, o.disease.id, o.symptom.id, o.severity).map((x) => ligneDeTexte(x)));
+        lines.push(...grantDiseaseSymptom(target, o.disease.id, o.symptom.id, o.severity, cat).map((x) => ligneDeTexte(x)));
         break;
       }
       case 'testDAgir': {
@@ -2496,7 +2497,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   // Toute op qui bouge un fait SOURCE d'État dérivé passe par ici (`aggravateSymptom`/`attenuateSymptom`/
   // `grantSymptom`/`contractDisease`/`suppressSymptom`…) : la réconciliation clôt l'application, une fois,
   // au lieu d'être recopiée sur chaque case. IDEMPOTENTE — les descentes imbriquées n'écrivent rien de plus.
-  absorber(syncDerivedConditions(target));
-  target.wounds = blessuresReconciliees(target);
+  absorber(syncDerivedConditions(target, cat));
+  target.wounds = blessuresReconciliees(target, cat);
   return sortie;
 }
