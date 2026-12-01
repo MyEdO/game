@@ -133,7 +133,7 @@ import { CLES_DE_DATASET, DATASET_DE_LA_CATEGORIE, ESPACES_DU_FICHIER, type CleD
 import type { CollectionDuDataset } from './schemas/_catalogue.generated';
 import { bumperDataset, memoParVersion, versionDuDataset } from './versionDataset';
 import type { EntreeVivante } from './schemas/datasets';
-import { critiqueEntries, type CritEntry } from './criticals';
+import { critiqueEntries } from './criticals';
 import { SHIP_CRITICAL_TABLES, RIVER_CRIT_SET } from './shipCriticals';
 // #422 : famille RÈGLES LDB — Coût des Augmentations (07), % de Disponibilité (59), Accidents de
 // Conduite d'attelage (09) et Ivresse (09), Surchargé par palier (61).
@@ -171,8 +171,6 @@ import { estObjet } from '../lib/objet.mjs';
  *  Péché non lié (`opsAuPecheSchema`), projetés par un renderer DÉDIÉ côté Codex (jamais `passiveSection`). */
 export type MiscastRowEntry = RangeeDe<typeof imparfaites>;
 
-/** Entrée de table de Blessures critiques (LDB 18 ; AA 07), partagée avec le moteur. */
-export type CritTableEntry = CritEntry;
 // Les 8 documents-tables de `criticals.json` (4 Localisations × 2 jeux) — rangées LIVE par id de
 // DOCUMENT (`critiqueEntries`, même référence que le moteur, patron `rangeesDe`).
 const criticalsTete = critiqueEntries('criticals-ldb-tete');
