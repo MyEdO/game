@@ -1,4 +1,4 @@
-// Garde de la PUCE IMPRIMÉE LUE COMME UN JETON (#1820). Les PDF sources impriment leurs listes avec
+// Garde de la PUCE IMPRIMÉE LUE COMME UN JETON. Les PDF sources impriment leurs listes avec
 // un glyphe d'ornement (Core Rulebook 5e : le chiffre `0` de la police `onlyskulls`, un petit
 // crâne) ; l'extraction Marker rend le CODE du glyphe, pas la puce. La ligne extraite porte alors un
 // caractère que la page n'imprime nulle part, et toute fiche d'Atlas qui la cite cite un fantôme.
