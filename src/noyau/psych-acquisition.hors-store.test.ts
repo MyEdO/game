@@ -363,7 +363,7 @@ describe('#4056 — Trauma sur Ambition anéantie (Effet d’auteur `ambitionLos
   /** L'Ambition de `h1` anéantie, son Test de Calme Accessible (+20) seedé par `graine` (Calme 10 + 20 = 30 :
    *  la graine 1 échoue, la graine 7 réussit). */
   const ambitionAneantie = (graine: number) => {
-    banc.setState({ party: [hero({ id: 'h1', characteristics: { ...CHARS, 'force-mentale': 10 } })] });
+    banc.setState({ party: [hero({ id: 'h1', label: 'Hardi', characteristics: { ...CHARS, 'force-mentale': 10 } })] });
     seedBattleRng(graine);
     applyEffects(banc.getState, banc.setState, [{ type: 'ambitionLost', heroId: 'h1' }]);
   };
@@ -416,7 +416,7 @@ describe('#4056 — Trauma sur Ambition anéantie (Effet d’auteur `ambitionLos
       expect(vues[1].options).toContainEqual(expect.objectContaining({ key: cible, label: groupe.label }));
       expect(traitsDuGroupe()).toEqual([{ type: 'phobie', cible }]);
       const ligne = t('cf.phobieAcquise', { name: 'Hardi', groupe: dataLabel(groupe.label) });
-      expect(banc.getState().journal.some((entree) => texteDe(entree).startsWith(ligne)), ligne).toBe(true);
+      expect(banc.getState().journal.map(texteDe)).toContain(ligne);
     } finally {
       brancherLeCatalogue(() => banc.getState().catalogue);
     }
